@@ -1,5 +1,5 @@
 #!/bin/sh
-# One-time setup: download the six files listed in README.md (or use copies already in downloads/) and unpack
+# One-time setup: download the eight files listed in README.md (or use copies already in downloads/) and unpack
 # the toolchain into toolchain/. Needs: curl, 7z, cabextract, python3, wine (with 32-bit support).
 set -e
 cd "$(dirname "$0")"
@@ -25,8 +25,14 @@ SP3_SHA=84f73e718b3671bfd5de3b7764622b07633b572ee826ca3b77602d224c128608
 C2SP3_SHA=a0cc45f83fd0ed009aa4f43df5598105a1049ad9675de0b1089be7cce7d3c153
 CVTRESSP3_SHA=83b602ed8e69e979fc9557f482a4a4c6c9a97b4ad67b879aedeacd2b09e5b20b
 IJL11=ijl11.lib
-IJL11_URL=https://raw.githubusercontent.com/Dragon-Raja-Server/Client/f98d0bb049d4d1e607afcdedbcab1b2826ec1c0c/$IJL11
+IJL11_URL=https://raw.githubusercontent.com/seperaGG/d2hausos-tools/45a4e774fd915c280e489db1ea4bbbac18a0e602/intel-ijl-1.1/$IJL11
 IJL11_SHA=ba187eb00a12d0d90593cbcd994686a618ab7839f1599f7ab7d16ddc9c3d16b6
+VC20=msvc20-2.00.4244.7z
+VC20_URL='https://dl.winworldpc.com/Abandonware%20Applications/PC/Microsoft%20Visual%20C++%202.0%20(2.00.4244).7z'
+VC20_SHA=adc2260534258ee84fdbccf46609ba587d4126113f4ddbc30e9b56eff80ca761
+IMPLODE=IMPLODE.LIB
+IMPLODE_URL=https://raw.githubusercontent.com/seperaGG/d2hausos-tools/45a4e774fd915c280e489db1ea4bbbac18a0e602/pkware-dcl-1.11/$IMPLODE
+IMPLODE_SHA=96f062c932474721b0390b4dd5abd4802e93f3393a60be8b14dd2cf9f7df7490
 WIBO=wibo-i686
 WIBO_URL=https://github.com/decompals/wibo/releases/download/1.2.0/$WIBO
 WIBO_SHA=2575d3b0a2f408b2c2b0850db56f1af5d005a138394a6774eba77b6708ecc304
@@ -47,6 +53,8 @@ fetch $SDK99 $SDK99_URL $SDK99_SHA
 fetch $WIBO $WIBO_URL $WIBO_SHA
 fetch $SP3 $SP3_URL $SP3_SHA
 fetch $IJL11 $IJL11_URL $IJL11_SHA
+fetch $VC20 "$VC20_URL" $VC20_SHA
+fetch $IMPLODE $IMPLODE_URL $IMPLODE_SHA
 
 rm -rf "$TC"; mkdir -p "$W"
 
@@ -64,7 +72,7 @@ with open(sys.argv[1], "rb") as i, open(sys.argv[2], "wb") as o:
         o.write(s[16:2064])' "$W"/*.mdf "$W/vs6.iso"
 rm -f "$W"/*.mdf
 7z x -y -bd -o"$W/vs6" "$W/vs6.iso" VC98/BIN/CL.EXE VC98/BIN/C1.DLL VC98/BIN/C1XX.DLL VC98/BIN/C2.DLL VC98/BIN/LIB.EXE \
-	VC98/BIN/LINK.EXE VC98/BIN/CVTRES.EXE COMMON/MSDEV98/BIN/MSPDB60.DLL COMMON/MSDEV98/BIN/RC.EXE \
+	VC98/BIN/LINK.EXE VC98/BIN/CVTRES.EXE VC98/BIN/MC.EXE COMMON/MSDEV98/BIN/MSPDB60.DLL COMMON/MSDEV98/BIN/RC.EXE \
 	COMMON/MSDEV98/BIN/RCDLL.DLL 'VC98/INCLUDE/*' 'VC98/LIB/*' >/dev/null
 rm -f "$W/vs6.iso"
 mkdir -p "$TC/bin" "$TC/linkbin"
@@ -101,11 +109,13 @@ cp "$W"/sdk/WSock32_Lib.* "$TC/sdklib/wsock32.lib"
 cp "$W"/sdk/User32_Lib.* "$TC/sdklib/user32.lib"
 cp "$W"/sdk/Gdi32_Lib.* "$TC/sdklib/gdi32.lib"
 cp "$W"/sdk/Version_Lib.* "$TC/sdklib/version.lib"
+cp "$W"/sdk/ComDlg32_Lib.* "$TC/sdklib/comdlg32.lib"
 cp "$W"/sdk/ddraw_Lib.* "$TC/sdklib/ddraw.lib"
 cp "$W"/sdk/dsound_Lib.* "$TC/sdklib/dsound.lib"
 cp "$W"/sdk/dxguid_Lib.* "$TC/sdklib/dxguid.lib"
 cp "$W"/sdk/WinMM_Lib.* "$TC/sdklib/winmm.lib"
-cp "$TC"/bin/LINK.EXE "$TC"/bin/CVTRES.EXE "$TC"/bin/MSPDB60.DLL "$TC/linkbin/"
+cp "$TC"/bin/LINK.EXE "$TC"/bin/CVTRES.EXE "$TC"/bin/MSPDB60.DLL "$TC"/bin/CL.EXE "$TC"/bin/C1.DLL "$TC"/bin/C1XX.DLL \
+	"$TC"/bin/C2.DLL "$TC/linkbin/"
 cp "$W"/sdk/Msvcrt_Dll.* "$TC/linkbin/msvcrt.dll"
 echo "$MSVCRT_SHA  $TC/linkbin/msvcrt.dll" | sha256sum -c --quiet
 
@@ -137,6 +147,18 @@ rm -rf "$W"
 # Intel's IJL 1.1 import library (1999), for D2Win: LINK 6.00-made long-format members, as the original linked.
 mkdir -p "$TC/ijl11"
 cp "$DL/$IJL11" "$TC/ijl11/ijl11.lib"
+
+# Visual C++ 2.0 (2.00.4244), for Storm: its LIB.EXE (a front end of its LINK.EXE) writes the old long-format
+# CRTDLL.lib, with its CHKSTK.OBJ and MSVCRT.LIB. PKWARE's Data Compression Library 1.11, Storm's codec.
+echo "unpacking Visual C++ 2.0"
+mkdir -p "$W"
+7z e -so "$DL/$VC20" "Microsoft Visual C++ 2.0 (2.00.4244)/msvc20.iso" >"$W/msvc20.iso"
+7z e -y -bd -o"$TC/vc20" "$W/msvc20.iso" MSVC20/BIN/LIB.EXE MSVC20/BIN/LINK.EXE MSVC20/BIN/LINK.ERR \
+	MSVC20/LIB/CHKSTK.OBJ MSVC20/LIB/MSVCRT.LIB >/dev/null
+rm -f "$W/msvc20.iso"
+mkdir -p "$TC/pkware"
+cp "$DL/$IMPLODE" "$TC/pkware/IMPLODE.LIB"
+rm -rf "$W"
 
 # A Wine prefix for the linker (no Mono/Gecko prompts).
 echo "creating Wine prefix"

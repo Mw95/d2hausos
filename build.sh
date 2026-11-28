@@ -1,11 +1,13 @@
 #!/bin/sh
 # Build the Diablo II 1.00 modules byte-identical to the originals into out/, and check each sha256.
 set -e
-case "$D2SERVER_DLL" in ''|/*) ;; *) D2SERVER_DLL=$(pwd)/$D2SERVER_DLL ;; esac
-case "$D2VIDTST_EXE" in ''|/*) ;; *) D2VIDTST_EXE=$(pwd)/$D2VIDTST_EXE ;; esac
 cd "$(dirname "$0")"
 T="sh $(pwd)/tools/msvc.sh"
-mkdir -p out/D2Net out/D2Lang out/D2MCPClient out/D2Gdi out/D2DDraw out/D2sound out/D2Launch out/D2Multi out/D2Glide out/D2Direct3D out/D2Game out/D2Common out/D2MultiLAN out/Bnclient out/Fog out/D2gfx out/D2Win out/D2CMP out/D2Server out/D2VidTst
+# proprietary inputs (the tables compiled into Bnclient, D2CMP and Storm, Storm's key and palette, the icons of D2Server and D2VidTst): downloaded fresh from the d2hausos-assets
+# repository on every build (tools/fetch-assets.sh); PROP=<dir> uses a local copy instead
+if [ -z "$PROP" ]; then sh tools/fetch-assets.sh out/assets; PROP=$(pwd)/out/assets; fi
+case "$PROP" in /*) ;; *) PROP=$(pwd)/$PROP ;; esac
+mkdir -p out/D2Net out/D2Lang out/D2MCPClient out/D2Gdi out/D2DDraw out/D2sound out/D2Launch out/D2Multi out/D2Glide out/D2Direct3D out/D2Game out/D2Common out/D2MultiLAN out/Bnclient out/Fog out/D2gfx out/D2Win out/D2CMP out/Storm out/D2Server out/D2VidTst
 
 # D2Net.dll
 cd D2Net
@@ -303,7 +305,9 @@ cd ..
 # Bnclient.dll
 cd Bnclient
 O=../out/Bnclient
-C="$T cl /nologo /c /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /Fo$O/"
+C="$T cl /nologo /c /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /I$O /Fo$O/"
+[ -f "$PROP/Bnclient/rdata/0x1001c000.bin" ] || { echo "build.sh: no $PROP/Bnclient/rdata/0x1001c000.bin (PROP: a copy of d2hausos-assets)" >&2; exit 1; }
+python3 ../tools/bin2inc.py "$PROP/Bnclient/rdata/0x1001c000.bin" i8 $O/BnCDKeyDigits.inc
 $C /O2 /Ob2 BnChatName.cpp BnclientMisc.cpp BnMessQueue.cpp BNetGW.cpp BnDownload.cpp grid.cpp BnSend.cpp \
 	BnConnect.cpp GridCrypt.cpp BnCDKey.cpp BnRegister.cpp CACHE.cpp BnName.cpp
 $C /O2 /Ob1 BnConnMsg.cpp GridSha.cpp
@@ -384,7 +388,9 @@ cd ..
 # D2CMP.dll
 cd D2CMP
 O=../out/D2CMP
-C="$T cl /nologo /c /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /FID2CMPLinkNames.h /Fo$O/"
+C="$T cl /nologo /c /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /I$O /FID2CMPLinkNames.h /Fo$O/"
+[ -f "$PROP/D2CMP/data/0x1002f97c.bin" ] || { echo "build.sh: no $PROP/D2CMP/data/0x1002f97c.bin (PROP: a copy of d2hausos-assets)" >&2; exit 1; }
+python3 ../tools/bin2inc.py "$PROP/D2CMP/data/0x1002f97c.bin" u32 $O/PaletteRamps.inc
 $C /O2 /Ob2 /GX CelCmp.cpp
 $C /O2 /Ob2 CelDataHash.cpp Codec.cpp Count.cpp D2CMP.cpp DrwCntxt.cpp FastCmp.cpp FindTiles.cpp GfxHash.cpp \
 	LRUCache.cpp Palette.cpp PalShift.cpp Raw.cpp SpriteCache.cpp SubTile.cpp TileCache.cpp Tilecmp.cpp TileLib.cpp \
@@ -403,8 +409,42 @@ LINK_TIME="2000-05-26 18:52:50" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10
 cp $O/D2CMP.dll ../out/D2CMP.dll
 cd ..
 
-# D2Server.dll (its icon is read from an original D2Server.dll: D2SERVER_DLL=<file> sh build.sh)
-if [ -n "$D2SERVER_DLL" ]; then
+# Storm.dll
+cd Storm
+O=../out/Storm
+mkdir -p $O/inc $O/mc
+for f in rdata/0x10030750.bin rsrc/BLIZZARDKEY.bin rsrc/SYSTEMPALETTE.pcx; do
+	[ -f "$PROP/Storm/$f" ] || { echo "build.sh: no $PROP/Storm/$f (PROP: a copy of d2hausos-assets)" >&2; exit 1; }
+done
+python3 ../tools/bin2inc.py "$PROP/Storm/rdata/0x10030750.bin" u8 $O/inc/HuffWeight.inc
+C="$T cl /nologo /c /Gr /Oy /Gy /MD /W3 /I. /I$O/inc /Fo$O/"
+$C /Ox /YcStorm.h /Fp$O/Storm.pch Pch.cpp
+$C /Ox SBLT.CPP SSTR.CPP SEVT.CPP SGDI.CPP SVID.CPP SDRAW.CPP SCODE.CPP SFILE.CPP SERR.CPP SLOG.CPP SMEM.CPP \
+	SMSG.CPP SREG.CPP SRGN.CPP SRTL.CPP STORM.CPP
+$C /Og /Ot /Ob1 /Gs SBMP.CPP SCMD.CPP STRANS.CPP SCOMP.CPP SDLG.CPP
+$C /O2 SBig.cpp
+CL_TIME="2000-05-26 11:51:29" $C /Ox SNET.CPP
+python3 lib/arextract.py ../toolchain/vc20/MSVCRT.LIB __fltused $O/dllsupp.obj
+cp ../toolchain/vc20/CHKSTK.OBJ $O/CHKSTK.OBJ
+cp lib/CRTDLL.def $O/CRTDLL.def
+(cd $O && $T lib20 /nologo /def:CRTDLL.def /machine:i386 /out:crtimp.lib >/dev/null &&
+	$T lib20 /nologo /out:CRTDLL.lib crtimp.lib CHKSTK.OBJ dllsupp.obj >/dev/null)
+rm -f $O/implode.lib; cp ../toolchain/pkware/IMPLODE.LIB $O/implode.lib
+cp "$PROP/Storm/rsrc/BLIZZARDKEY.bin" $O/BLIZZARDKEY.bin; cp "$PROP/Storm/rsrc/SYSTEMPALETTE.pcx" $O/syspal.pcx
+cp Storm.mc $O/mc/Storm.mc
+(cd $O/mc && $T mc Storm.mc >/dev/null)
+$T rc /i $O /i $O/mc /fo $O/Storm.res Storm.rc >/dev/null
+rm -f ../out/Storm.dll
+LINK_TIME="2000-05-26 18:51:40" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF /OPT:ICF /BASE:0x10000000 /MACHINE:IX86 \
+	/ENTRY:StormDllEntry /NODEFAULTLIB /DEF:Storm.def /OUT:$O/Storm.dll /IMPLIB:$O/Storm.lib $O/Pch.obj $O/SBig.obj \
+	$O/SBLT.obj $O/SBMP.obj $O/SCMD.obj $O/SCODE.obj $O/SCOMP.obj $O/SDLG.obj $O/SDRAW.obj $O/SERR.obj $O/SEVT.obj \
+	$O/SFILE.obj $O/SGDI.obj $O/SLOG.obj $O/SMEM.obj $O/SMSG.obj $O/SNET.obj $O/SREG.obj $O/SRGN.obj $O/SRTL.obj \
+	$O/SSTR.obj $O/STORM.obj $O/STRANS.obj $O/SVID.obj $O/Storm.res $O/CRTDLL.lib kernel32.lib user32.lib gdi32.lib \
+	advapi32.lib comdlg32.lib version.lib $O/implode.lib msvcrt.lib
+cp $O/Storm.dll ../out/Storm.dll
+cd ..
+
+# D2Server.dll
 cd D2Server
 O=../out/D2Server
 C="$T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /Fo$O/"
@@ -417,7 +457,8 @@ $T lib /nologo /out:$O/D2Hell.lib $O/HellArchive.obj >/dev/null
 for m in Storm D2Net D2Common D2Game D2Lang Fog; do
 	$T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null
 done
-python3 lib/mkico.py "$D2SERVER_DLL" $O
+[ -f "$PROP/D2Server/rsrc/IDI_APP.ico" ] || { echo "build.sh: no $PROP/D2Server/rsrc/IDI_APP.ico (PROP: a copy of d2hausos-assets)" >&2; exit 1; }
+cp "$PROP/D2Server/rsrc/IDI_APP.ico" $O/D2ServerApp.ico
 $T rc /i $O /fo $O/D2Server.res D2Server.rc >/dev/null
 rm -f $O/D2Server.ilk ../out/D2Server.dll
 LINK_TIME="2000-05-26 19:15:40" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
@@ -427,10 +468,8 @@ LINK_TIME="2000-05-26 19:15:40" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10
 	$O/Fog.lib kernel32.lib user32.lib gdi32.lib wsock32.lib $O/D2Server.res
 cp $O/D2Server.dll ../out/D2Server.dll
 cd ..
-fi
 
-# D2VidTst.exe (its icon is read from an original D2VidTst.exe: D2VIDTST_EXE=<file> sh build.sh)
-if [ -n "$D2VIDTST_EXE" ]; then
+# D2VidTst.exe
 cd D2VidTst
 O=../out/D2VidTst
 F="/nologo /c /Gr /Oy /Gy /Gf /MT /GX /W3 /I. /I../include /Fo$O/"
@@ -440,7 +479,8 @@ $T cl-sp3 $F /O1 /Ob2 D2Hell/SRC/Fault.cpp
 for m in Storm Fog; do $T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null; done
 rm -f $O/D2Hell.lib
 $T lib /nologo /out:$O/D2Hell.lib $O/Report.obj $O/Fault.obj $O/Window.obj >/dev/null
-python3 lib/mkico.py "$D2VIDTST_EXE" $O
+[ -f "$PROP/D2VidTst/rsrc/104.ico" ] || { echo "build.sh: no $PROP/D2VidTst/rsrc/104.ico (PROP: a copy of d2hausos-assets)" >&2; exit 1; }
+cp "$PROP/D2VidTst/rsrc/104.ico" $O/D2VidTst104.ico
 $T rc /i $O /fo $O/D2VidTst.res D2VidTst.rc >/dev/null
 $T cvtres-sp3 /nologo /readonly /machine:ix86 /out:$O/D2VidTst.rbj $O/D2VidTst.res >/dev/null
 rm -f ../out/D2VidTst.exe
@@ -450,7 +490,6 @@ LINK_TIME="2000-05-04 18:41:02" $T link /nologo /INCREMENTAL:NO /SUBSYSTEM:WINDO
 	kernel32.lib advapi32.lib $O/D2VidTst.rbj
 cp $O/D2VidTst.exe ../out/D2VidTst.exe
 cd ..
-fi
 
 sha256sum -c <<EOF
 7876cc8dfe779102f1218a5c7352a6962c95e366ddd524e454332faf9554d0fc  out/D2Net.dll
@@ -471,14 +510,7 @@ d403adb406b93c76c8c0d1bea131b648754fca3a8337120314bfe3e0f6e3b06c  out/D2sound.dl
 ad23ccc059f07e1cbdef14e30d2ab0ce35d708d6e73af7a35e89d9bea9d08aec  out/D2gfx.dll
 0f64dc8bb63d9962face3426d78d645b6b581f33d090d5f9304ae81b23fa0b8c  out/D2Win.dll
 160f6c255e4c66421639439464fe07fbec219713f70871016c757c88951cb2d1  out/D2CMP.dll
+c9101c860bbac72f43d7c66a9806249661941de4dff46591125171e62397a302  out/Storm.dll
+ccaaeb7800376991482e74f4e0e2c01f16088a197d45d38f39eb16ee50c2513b  out/D2Server.dll
+2c3d08db2d9595a4b2f3462e53be571436a70c9d883abdb008b170e8d95ecc26  out/D2VidTst.exe
 EOF
-if [ -n "$D2SERVER_DLL" ]; then
-	echo "ccaaeb7800376991482e74f4e0e2c01f16088a197d45d38f39eb16ee50c2513b  out/D2Server.dll" | sha256sum -c
-else
-	echo "out/D2Server.dll: not built (set D2SERVER_DLL)"
-fi
-if [ -n "$D2VIDTST_EXE" ]; then
-	echo "2c3d08db2d9595a4b2f3462e53be571436a70c9d883abdb008b170e8d95ecc26  out/D2VidTst.exe" | sha256sum -c
-else
-	echo "out/D2VidTst.exe: not built (set D2VIDTST_EXE)"
-fi

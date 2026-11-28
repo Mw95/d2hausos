@@ -230,7 +230,7 @@
 #define StormSFileDdaBegin(hFile, dwBufferSize, dwFlags) \
 	((BOOL)StormOrdinal254((DWORD)(hFile), (DWORD)(dwBufferSize), (DWORD)(dwFlags)))
 
-#define StormSFileDdaBeginAt(hFile, dwBufferSize, dwFlags, dwOffset, lVolume, lPan, pBuffer) \
+#define StormSFileDdaBeginEx(hFile, dwBufferSize, dwFlags, dwOffset, lVolume, lPan, pBuffer) \
 	((BOOL)StormOrdinal255((DWORD)(hFile), (DWORD)(dwBufferSize), (DWORD)(dwFlags), (DWORD)(dwOffset), \
 		(DWORD)(lVolume), (DWORD)(lPan), (DWORD)(pBuffer)))
 
@@ -332,7 +332,7 @@
 	((BOOL)StormOrdinal287((DWORD)(hFile), (DWORD)(pBuffer), (DWORD)(dwBytes), (DWORD)(pdwRead), \
 		(DWORD)(ptOverlapped), (DWORD)(ptCallback)))
 
-#define StormSFileCancelRequestChecked(pKey) \
+#define StormSFileCancelRequestEx(pKey) \
 	((BOOL)StormOrdinal288((DWORD)(pKey)))
 
 #define StormDestroy() \
@@ -1130,7 +1130,7 @@
 #define StormSFileCloseArchiveRaw StormOrdinal252
 #define StormSFileCloseFileRaw StormOrdinal253
 #define StormSFileDdaBeginRaw StormOrdinal254
-#define StormSFileDdaBeginAtRaw StormOrdinal255
+#define StormSFileDdaBeginExRaw StormOrdinal255
 #define StormSFileDdaDestroyRaw StormOrdinal256
 #define StormSFileDdaEndRaw StormOrdinal257
 #define StormSFileDdaGetPosRaw StormOrdinal258
@@ -1163,7 +1163,7 @@
 #define StormSFileSetDataChunkSizeRaw StormOrdinal285
 #define StormSFileEnableSeekOptimizationRaw StormOrdinal286
 #define StormSFileReadFileExRaw StormOrdinal287
-#define StormSFileCancelRequestCheckedRaw StormOrdinal288
+#define StormSFileCancelRequestExRaw StormOrdinal288
 #define StormDestroyRaw StormOrdinal301
 #define StormGetInstanceRaw StormOrdinal302
 #define StormGetOptionRaw StormOrdinal303

@@ -704,7 +704,7 @@ BOOL __fastcall D2SoundSmpPlayStream(D2SAMPLE *ptSample, const char *pszFile, DW
 	if (!FogSafesockOpenStormFile(pszFile, &hFile))
 		return FALSE;
 	EnterCriticalSection(&sgtCriticalSection);
-	if (!StormSFileDdaBeginAt(hFile, ptSample->dwBufferBytes, fFlag40000 ? 262144 : 0,
+	if (!StormSFileDdaBeginEx(hFile, ptSample->dwBufferBytes, fFlag40000 ? 262144 : 0,
 		dwPosition * 4, 2147483647, 2147483647, ptSample->ptSoundBuffer))
 	{
 		FogSafesockCloseStormFile(hFile);

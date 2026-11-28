@@ -24,6 +24,7 @@ here once its build matches the original; the modules so far:
 | `D2gfx.dll` | 135,168 | `ad23ccc059f07e1cbdef14e30d2ab0ce35d708d6e73af7a35e89d9bea9d08aec` |
 | `D2Win.dll` | 196,608 | `0f64dc8bb63d9962face3426d78d645b6b581f33d090d5f9304ae81b23fa0b8c` |
 | `D2CMP.dll` | 229,376 | `160f6c255e4c66421639439464fe07fbec219713f70871016c757c88951cb2d1` |
+| `Storm.dll` | 262,144 | `c9101c860bbac72f43d7c66a9806249661941de4dff46591125171e62397a302` |
 | `D2Server.dll` | 184,320 | `ccaaeb7800376991482e74f4e0e2c01f16088a197d45d38f39eb16ee50c2513b` |
 | `D2VidTst.exe` | 98,304 | `2c3d08db2d9595a4b2f3462e53be571436a70c9d883abdb008b170e8d95ecc26` |
 
@@ -37,18 +38,15 @@ Debian/Ubuntu: `sudo apt install wine wine32:i386 faketime python3 curl p7zip-fu
 ## Build
 
 ```sh
-sh setup.sh     # one time: downloads ~1.5 GB, unpacks the toolchain into toolchain/
+sh setup.sh     # one time: downloads ~1.6 GB, unpacks the toolchain into toolchain/
 sh build.sh     # builds every module into out/ and checks each sha256
 ```
 
 `build.sh` ends with one `OK` line per module (`out/D2Net.dll: OK`, ...). Use a path without spaces.
 
-`D2Server.dll` holds one icon, which is not part of this repository. To build it, name a `D2Server.dll` of
-Diablo II 1.00 to take the icon from: `D2SERVER_DLL=/path/to/D2Server.dll sh build.sh`. Without it the other
-modules are built and D2Server is skipped.
-
-`D2VidTst.exe` likewise holds an icon that is not part of this repository: `D2VIDTST_EXE=/path/to/D2VidTst.exe`
-(Diablo II 1.00's) builds it; without it D2VidTst is skipped. Both can be given at once.
+Bnclient.dll, D2CMP.dll, Storm.dll, D2Server.dll and D2VidTst.exe also need data that is not in this repository (Blizzard's data: three tables, Storm's public key and palette, two icons). The build
+downloads them on every run from https://github.com/seperaGG/d2hausos-assets (`tools/fetch-assets.sh`, into
+out/assets; needs git and network). `PROP=<dir> sh build.sh` uses a local copy of that repository instead.
 
 ## Downloads
 
@@ -62,7 +60,9 @@ modules are built and D2Server is skipped.
 | Platform SDK, September 1999 (MSDN October 1999 disc 6; only its shell32.lib, for D2gfx, and ddraw.lib, for D2VidTst) | <https://archive.org/download/msdn-disc6-october-1999-x05-05207/1_PLATSDK.iso> | `6ebf3a588079468faded09f1877296887e1d18d26a4298caabfb26a0fce1221b` |
 | wibo 1.2.0 (runs cl and lib on Linux) | <https://github.com/decompals/wibo/releases/download/1.2.0/wibo-i686> | `2575d3b0a2f408b2c2b0850db56f1af5d005a138394a6774eba77b6708ecc304` |
 | Visual C++ 6.0 SP3 back end and cvtres (c2.dll 12.00.8447, cvtres 5.00.1736; decomp.me's msvc6.3 package, for D2VidTst) | <https://github.com/OmniBlade/decomp.me/releases/download/msvcwin9x/msvc6.3.tar.gz> | `84f73e718b3671bfd5de3b7764622b07633b572ee826ca3b77602d224c128608` |
-| Intel JPEG Library 1.1 import library `ijl11.lib` (1999-08-05, Intel's redistributable; for D2Win) | <https://raw.githubusercontent.com/Dragon-Raja-Server/Client/f98d0bb049d4d1e607afcdedbcab1b2826ec1c0c/ijl11.lib> | `ba187eb00a12d0d90593cbcd994686a618ab7839f1599f7ab7d16ddc9c3d16b6` |
+| Visual C++ 2.0 (2.00.4244; its LIB.EXE and LINK.EXE, CHKSTK.OBJ and MSVCRT.LIB, for Storm) | <https://dl.winworldpc.com/Abandonware%20Applications/PC/Microsoft%20Visual%20C++%202.0%20(2.00.4244).7z> (item page <https://winworldpc.com/download/47c39fe2-809a-6218-c39a-11c3a4e284a2>) | `adc2260534258ee84fdbccf46609ba587d4126113f4ddbc30e9b56eff80ca761` |
+| PKWARE Data Compression Library for Win32 1.11, `IMPLODE.LIB` (Storm's codec) | <https://raw.githubusercontent.com/seperaGG/d2hausos-tools/45a4e774fd915c280e489db1ea4bbbac18a0e602/pkware-dcl-1.11/IMPLODE.LIB> | `96f062c932474721b0390b4dd5abd4802e93f3393a60be8b14dd2cf9f7df7490` |
+| Intel JPEG Library 1.1 import library `ijl11.lib` (1999-08-05, Intel's redistributable; for D2Win) | <https://raw.githubusercontent.com/seperaGG/d2hausos-tools/45a4e774fd915c280e489db1ea4bbbac18a0e602/intel-ijl-1.1/ijl11.lib> | `ba187eb00a12d0d90593cbcd994686a618ab7839f1599f7ab7d16ddc9c3d16b6` |
 
 Item pages: <https://archive.org/details/X04-62912>,
 <https://archive.org/details/x05-74598_0600_Platform_SDK_April2000_Edition.iso.7z> (a torrent is offered there too),
@@ -72,12 +72,12 @@ Item pages: <https://archive.org/details/X04-62912>,
 
 | path | what |
 |---|---|
-| `D2Net/`, `D2Lang/`, `D2MCPClient/`, `D2Gdi/`, `D2DDraw/`, `D2sound/`, `D2Launch/`, `D2Multi/`, `D2Glide/`, `D2Direct3D/`, `D2Game/`, `D2Common/`, `D2MultiLAN/`, `Bnclient/`, `Fog/`, `D2gfx/`, `D2Win/`, `D2CMP/`, `D2Server/`, `D2VidTst/` | one directory per module: the source, export `.def` files, and `lib/*.def` for the import libraries of the game DLLs it calls (D2Gdi, D2DDraw, D2Glide and D2Direct3D also have `lib/mklonglib.py` and `lib/*.exports`, which write their old-format smackw32.lib, binkw32.lib and glide3x.lib; D2Launch has `lib/D2WinSyms.c`, the symbols its D2Win.lib is built from; D2Common and D2Server have `hell/`, the D2Hell static library's files (D2gfx's three are HellReport.cpp, D2gfxMisc.cpp and HellWindow.cpp; D2Win's two HellArchive.cpp and HellBits.cpp; D2CMP's two Archive.cpp and D2CmpMisc.cpp); D2Win has `lib/D2gfxSyms.c`, the symbols its D2gfx.lib is built from; D2CMP has `D2CMPLinkNames.h`, the linker names it is compiled with, and `lib/ImageFit1.cpp` and `lib/ImageFit2.cpp`, two empty objects its link counts; D2Common has `lib/renobj.py` and `lib/selfnames.txt`, which rename symbols in copies of its objects before the link; D2MultiLAN has `lib/coffpad.py`, which pads the debug data of its objects before the link; Bnclient has `Bnclient.rc`, its resource (a dialog); D2Server has `D2Server.rc`, its resources, and `lib/mkico.py`, which reads the icon; D2VidTst, an exe, has `D2VidTst.rc` and `lib/mkico.py` likewise, and D2Hell's three files under `D2Hell/SRC/`: Fault.cpp, Window.cpp (the original's names) and Report.cpp) |
+| `D2Net/`, `D2Lang/`, `D2MCPClient/`, `D2Gdi/`, `D2DDraw/`, `D2sound/`, `D2Launch/`, `D2Multi/`, `D2Glide/`, `D2Direct3D/`, `D2Game/`, `D2Common/`, `D2MultiLAN/`, `Bnclient/`, `Fog/`, `D2gfx/`, `D2Win/`, `D2CMP/`, `Storm/`, `D2Server/`, `D2VidTst/` | one directory per module: the source, export `.def` files, and `lib/*.def` for the import libraries of the game DLLs it calls (D2Gdi, D2DDraw, D2Glide and D2Direct3D also have `lib/mklonglib.py` and `lib/*.exports`, which write their old-format smackw32.lib, binkw32.lib and glide3x.lib; D2Launch has `lib/D2WinSyms.c`, the symbols its D2Win.lib is built from; D2Common and D2Server have `hell/`, the D2Hell static library's files (D2gfx's three are HellReport.cpp, D2gfxMisc.cpp and HellWindow.cpp; D2Win's two HellArchive.cpp and HellBits.cpp; D2CMP's two Archive.cpp and D2CmpMisc.cpp); D2Win has `lib/D2gfxSyms.c`, the symbols its D2gfx.lib is built from; D2CMP has `D2CMPLinkNames.h`, the linker names it is compiled with, and `lib/ImageFit1.cpp` and `lib/ImageFit2.cpp`, two empty objects its link counts; D2Common has `lib/renobj.py` and `lib/selfnames.txt`, which rename symbols in copies of its objects before the link; D2MultiLAN has `lib/coffpad.py`, which pads the debug data of its objects before the link; Bnclient has `Bnclient.rc`, its resource (a dialog); Storm has `Storm.rc` and `Storm.mc`, its resources and message table, `lib/CRTDLL.def` for its old-format CRTDLL.lib and `lib/arextract.py`, which takes one object out of a library; D2Server has `D2Server.rc`, its resources; D2VidTst, an exe, has `D2VidTst.rc` likewise, and D2Hell's three files under `D2Hell/SRC/`: Fault.cpp, Window.cpp (the original's names) and Report.cpp) |
 | `include/` | headers shared by the modules |
 | `setup.sh` | makes `toolchain/` from the downloads |
 | `build.sh` | compiles and links every module |
 | `LICENSE` | MIT License |
-| `tools/msvc.sh` | runs `cl`/`lib` (and `cl-sp3`/`cvtres-sp3`, VC6 SP3's back end and cvtres) under wibo and `link`/`rc` under Wine, with the linker on a fixed clock so it writes the original timestamps |
+| `tools/msvc.sh` | runs `cl`/`lib` (and `cl-sp3`/`cvtres-sp3`, VC6 SP3's back end and cvtres; `lib20`, VC 2.0's lib) under wibo and `link`/`rc`/`mc` under Wine, with the linker on a fixed clock so it writes the original timestamps |
 | `tools/sdk-include.py` | rebuilds the SDK's header directory from its cabinet files |
 
 `toolchain/`, `downloads/` and `out/` are created by the scripts and are not part of the repository.
@@ -85,7 +85,7 @@ Item pages: <https://archive.org/details/X04-62912>,
 ## License and disclaimer
 
 The source code and scripts in this folder are released under the MIT License; see [`LICENSE`](LICENSE). The
-license covers only this project's own files. It does not cover the Microsoft tools and SDK and Intel's `ijl11.lib` that
+license covers only this project's own files. It does not cover the Microsoft tools and SDK, Intel's `ijl11.lib` and PKWARE's `IMPLODE.LIB` that
 `setup.sh` downloads, nor any Diablo II game files, which remain the property of their respective owners.
 
 Diablo II Hausos is an unofficial, fan-made project. It is not affiliated with, endorsed, sponsored or approved by

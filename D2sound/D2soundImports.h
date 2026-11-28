@@ -13,7 +13,7 @@ extern "C" DWORD __stdcall StormOrdinal258(DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal260(DWORD);
 extern "C" DWORD __fastcall D2gfxOrdinal10029(void);
 
-#define StormSFileDdaBeginAt(hFile, dwBufferSize, dwFlags, dwOffset, lVolume, lPan, pBuffer) \
+#define StormSFileDdaBeginEx(hFile, dwBufferSize, dwFlags, dwOffset, lVolume, lPan, pBuffer) \
 	((BOOL)StormOrdinal255((DWORD)(hFile), (DWORD)(dwBufferSize), (DWORD)(dwFlags), (DWORD)(dwOffset), \
 		(DWORD)(lVolume), (DWORD)(lPan), (DWORD)(pBuffer)))
 #define StormSFileDdaDestroy() \

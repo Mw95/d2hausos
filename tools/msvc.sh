@@ -1,11 +1,12 @@
 #!/bin/sh
 # Run a Visual C++ 6.0 RTM tool from ../toolchain (made by ../setup.sh):
-#   tools/msvc.sh cl|lib|link|rc|cl-sp3|cvtres-sp3 <arguments>
+#   tools/msvc.sh cl|lib|link|rc|mc|cl-sp3|cvtres-sp3|lib20 <arguments>
 # cl-sp3: cl with VC6 SP3's back end (c2.dll 12.00.8447; toolchain/binsp3), cvtres-sp3: SP3's cvtres 5.00.1736.
-# cl and lib run under wibo, rc under Wine. link runs under Wine, because wibo cannot do an incremental link, and on Microsoft's
+# lib20: Visual C++ 2.0's LIB.EXE (toolchain/vc20).
+# cl and lib run under wibo, rc and mc under Wine. link runs under Wine, because wibo cannot do an incremental link, and on Microsoft's
 # msvcrt.dll, because Wine's own qsort orders the import table differently.
 # LINK_TIME="YYYY-MM-DD hh:mm:ss" (UTC) runs the linker on a frozen clock (libfaketime), so it writes the
-# original timestamps itself.
+# original timestamps itself. CL_TIME="YYYY-MM-DD hh:mm:ss" runs cl the same way (under Wine), for __DATE__ / __TIME__.
 set -e
 TC=$(cd "$(dirname "$0")/.." && pwd)/toolchain
 tool=$1; shift
@@ -16,9 +17,13 @@ case $tool in
 	rc)   exe=RC.EXE ;;
 	cl-sp3)     exe=CL.EXE ;;
 	cvtres-sp3) exe=CVTRES.EXE ;;
+	mc)    exe=MC.EXE ;;
+	lib20) exe=LIB.EXE ;;
 	*) echo "msvc.sh: unknown tool $tool" >&2; exit 2 ;;
 esac
-if [ "$tool" = rc ]; then
+if [ "$tool" = lib20 ]; then exec "$TC/wibo" "$TC/vc20/$exe" "$@"; fi
+if [ "$tool" = cl ] && [ -n "$CL_TIME" ]; then tool=link; LINK_TIME=$CL_TIME; fi
+if [ "$tool" = rc ] || [ "$tool" = mc ]; then
 	export WINEPREFIX=$TC/wineprefix WINEDEBUG=-all
 	export INCLUDE="$(winepath -w "$TC/sdkinclude");$(winepath -w "$TC/include")"
 	exec wine "$TC/bin/$exe" "$@"
