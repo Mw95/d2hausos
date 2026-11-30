@@ -1,0 +1,61 @@
+#include "D2Client.h"
+
+static void __stdcall ScreenOnClickCloseWindow(_PARAMS *ptMsg);
+BOOL __stdcall ScreenDrawEmptyFrame(DWORD dwCount);
+BOOL __cdecl ScreenRunBlank(void);
+static void __stdcall ScreenOnClickIgnoredFirst(_PARAMS *ptMsg);
+static void __stdcall ScreenOnClickIgnoredSecond(_PARAMS *ptMsg);
+static void __stdcall ScreenOnClickIgnoredThird(_PARAMS *ptMsg);
+
+static CLIENTMSGHANDLER sgatScreenHandlers[1] =
+{
+	{ 0, WM_LBUTTONDOWN, ScreenOnClickCloseWindow },
+};
+
+static void __stdcall ScreenOnClickCloseWindow(_PARAMS *ptMsg)
+{
+	SendMessageA((HWND)ptMsg->window, WM_CLOSE, 0, 0);
+	ptMsg->dwHandled = 0;
+	ptMsg->dwResult = 0;
+}
+
+BOOL __stdcall ScreenDrawEmptyFrame(DWORD dwCount)
+{
+	if (D2GfxBeginFrame())
+	{
+		D2gfxScaleClearBackBuffer(0);
+		CursorDraw();
+		D2GfxEndFrameAndPresent();
+	}
+	return FALSE;
+}
+
+BOOL __cdecl ScreenRunBlank(void)
+{
+	CreateInit();
+	WndProcRegister(D2gfxWindowGetHandle(), sgatScreenHandlers, 1);
+	WndProcRegisterOne(D2gfxWindowGetHandle(), 0, WM_LBUTTONDOWN, ScreenOnClickIgnoredFirst);
+	WndProcRegisterOne(D2gfxWindowGetHandle(), 0, WM_LBUTTONDOWN, ScreenOnClickIgnoredSecond);
+	WndProcRegisterOne(D2gfxWindowGetHandle(), 0, WM_LBUTTONDOWN, ScreenOnClickIgnoredThird);
+	ClientPump(ScreenDrawEmptyFrame);
+	CreateFree();
+	return TRUE;
+}
+
+static void __stdcall ScreenOnClickIgnoredFirst(_PARAMS *ptMsg)
+{
+	ptMsg->dwHandled = 0;
+	ptMsg->dwResult = 0;
+}
+
+static void __stdcall ScreenOnClickIgnoredSecond(_PARAMS *ptMsg)
+{
+	ptMsg->dwHandled = 0;
+	ptMsg->dwResult = 0;
+}
+
+static void __stdcall ScreenOnClickIgnoredThird(_PARAMS *ptMsg)
+{
+	ptMsg->dwHandled = 0;
+	ptMsg->dwResult = 0;
+}

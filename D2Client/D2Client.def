@@ -1,0 +1,6 @@
+LIBRARY D2Client
+EXPORTS
+    QueryInterface=?QueryInterface_s6s@@YIPAU_CLIENTINT@@XZ @10004
+    ?QuestsIsInit_h1@@YGKK@Z @10001 NONAME
+    ?QuestsGetState_2kx@@YGKKH@Z @10002 NONAME
+    ?ClientDeactivate_miy@@YAXXZ @10003 NONAME

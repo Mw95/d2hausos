@@ -3,11 +3,11 @@
 set -e
 cd "$(dirname "$0")"
 T="sh $(pwd)/tools/msvc.sh"
-# proprietary inputs (the tables compiled into Bnclient, D2CMP and Storm, Storm's key and palette, the icons of D2Server and D2VidTst): downloaded fresh from the d2hausos-assets
+# proprietary inputs (the tables compiled into Bnclient, D2CMP and Storm, Storm's key and palette, the icons of D2Server, D2Client, D2VidTst, Game and Diablo II.exe): downloaded fresh from the d2hausos-assets
 # repository on every build (tools/fetch-assets.sh); PROP=<dir> uses a local copy instead
 if [ -z "$PROP" ]; then sh tools/fetch-assets.sh out/assets; PROP=$(pwd)/out/assets; fi
 case "$PROP" in /*) ;; *) PROP=$(pwd)/$PROP ;; esac
-mkdir -p out/D2Net out/D2Lang out/D2MCPClient out/D2Gdi out/D2DDraw out/D2sound out/D2Launch out/D2Multi out/D2Glide out/D2Direct3D out/D2Game out/D2Common out/D2MultiLAN out/Bnclient out/Fog out/D2gfx out/D2Win out/D2CMP out/Storm out/D2Server out/D2VidTst
+mkdir -p out/D2Net out/D2Lang out/D2MCPClient out/D2Gdi out/D2DDraw out/D2sound out/D2Launch out/D2Multi out/D2Glide out/D2Direct3D out/D2Game out/D2Common out/D2MultiLAN out/Bnclient out/Fog out/D2gfx out/D2Win out/D2CMP out/Storm out/D2Server out/D2VidTst out/Game out/DiabloII out/D2Client
 
 # D2Net.dll
 cd D2Net
@@ -491,6 +491,107 @@ LINK_TIME="2000-05-04 18:41:02" $T link /nologo /INCREMENTAL:NO /SUBSYSTEM:WINDO
 cp $O/D2VidTst.exe ../out/D2VidTst.exe
 cd ..
 
+# Game.exe (the program as its linker wrote it: the shipped file is that program wrapped by SecuROM 3.17.00, see README)
+cd Game
+O=../out/Game
+$T cl /nologo /c /O2 /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /Fo$O/ GameOptions.cpp GameRunLoop.cpp GameWinMain.cpp
+for m in Storm D2Sound D2Win D2gfx Fog D2MCPClient; do $T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null; done
+for i in 101 102; do
+	[ -f "$PROP/Game/rsrc/$i.ico" ] || { echo "build.sh: no $PROP/Game/rsrc/$i.ico (PROP: a copy of d2hausos-assets)" >&2; exit 1; }
+	cp "$PROP/Game/rsrc/$i.ico" $O/Game$i.ico
+done
+$T rc /i $O /fo $O/Game.res Game.rc >/dev/null
+rm -f ../out/Game.exe
+LINK_TIME="2000-05-26 19:15:51" $T link /nologo /INCREMENTAL:NO /FIXED:NO /SUBSYSTEM:WINDOWS /MACHINE:IX86 \
+	/OUT:$O/Game.exe $O/GameOptions.obj $O/GameRunLoop.obj $O/GameWinMain.obj $O/Storm.lib $O/D2Sound.lib \
+	$O/D2Win.lib $O/D2gfx.lib $O/Fog.lib kernel32.lib user32.lib advapi32.lib $O/D2MCPClient.lib $O/Game.res
+cp $O/Game.exe ../out/Game.exe
+cd ..
+
+# Diablo II.exe (the launcher)
+cd DiabloII
+O=../out/DiabloII
+$T cl-sp3 /nologo /c /O2 /Gr /Oy /Gy /Gf /ML /W3 /I. /Fo$O/ DiabloIIMisc.cpp DiabloIIData.cpp
+[ -f "$PROP/DiabloII/rsrc/101.ico" ] || { echo "build.sh: no $PROP/DiabloII/rsrc/101.ico (PROP: a copy of d2hausos-assets)" >&2; exit 1; }
+cp "$PROP/DiabloII/rsrc/101.ico" $O/DiabloII101.ico
+$T rc /i $O /fo $O/DiabloII.res DiabloII.rc >/dev/null
+$T cvtres-sp3 /nologo /readonly /machine:ix86 /out:$O/DiabloII.rbj $O/DiabloII.res >/dev/null
+rm -f "../out/Diablo II.exe"
+LINK_TIME="2000-05-06 17:14:52" $T link /nologo /INCREMENTAL:NO /SUBSYSTEM:WINDOWS /MACHINE:IX86 \
+	"/OUT:$O/Diablo II.exe" $O/DiabloIIMisc.obj $O/DiabloIIData.obj kernel32.lib user32.lib $O/DiabloII.rbj
+cp "$O/Diablo II.exe" "../out/Diablo II.exe"
+cd ..
+
+# D2Client.dll
+cd D2Client
+O=../out/D2Client
+C="$T cl /nologo /c /Gr /Oy /Gy /Gf /MT /GX /W3 /I. /I../include /Fo$O/"
+$C /O2 /Ob2 CORE/ARCHIVE.cpp CORE/Caption.cpp CORE/Lng.cpp CORE/MemoryPartitions.cpp CORE/Video.cpp CORE/WINMAIN.cpp \
+	CORE/WNDPROC.cpp CREATE/Create.cpp DEBUG/ClientSpotTiming.cpp DEBUG/ClientDisplay.cpp DRAW/dFloor.cpp \
+	DRAW/dLightMap.cpp DRAW/dWall.cpp GAME/EnvFlags.cpp GAME/Env.cpp GAME/Game.cpp GAME/GameUnused.cpp \
+	GAME/Msg.cpp GAME/PalShift.cpp GAME/Record.cpp GAME/Roster.cpp GAME/RosterPets.cpp GAME/SCmd.cpp \
+	GAME/scroll.cpp GAME/Select.cpp GAME/View.cpp GAME/Wall2.cpp MISC/MiscProf.cpp QUEST/Quests.cpp \
+	QUEST/QuestsFX.cpp SKILLS/SkillItem.cpp SKILLS/Skills.cpp SKILLS/SkillsAma.cpp SKILLS/SkillsBar.cpp \
+	SKILLS/SkillsMon.cpp SKILLS/SkillsNec.cpp SKILLS/SkillsPal.cpp SKILLS/SkillsSor.cpp MISC/MiscScreen.cpp \
+	UI/charbutton.cpp UI/char.cpp MISC/MiscChat.cpp UI/CmdTbl.cpp UI/dialog.cpp UI/editbox.cpp UI/GuildStone.cpp \
+	MISC/MiscHelp.cpp MISC/MiscParty.cpp MISC/MiscDisc.cpp UI/inv.cpp MISC/MiscLevelUp.cpp UI/LISTBOX.cpp \
+	UI/mods.cpp UI/npcmenu.cpp UI/panel.cpp UI/Party.cpp UI/QuestLog.cpp UI/showitems.cpp UI/SkillDesc.cpp \
+	UI/spellsel.cpp MISC/MiscSpinner.cpp UI/text.cpp UI/trade.cpp UI/ui.cpp UI/useitem.cpp MISC/MiscWaypoint.cpp \
+	UNIT/CUnit.cpp UNIT/Friendly.cpp UNIT/Item.cpp UNIT/Missile.cpp UNIT/MonRegion.cpp UNIT/Monster.cpp \
+	UNIT/MonUnique.cpp MISC/MiscNpcSpeech.cpp UNIT/Object.cpp UNIT/PlayerList.cpp UNIT/PlrSkills.cpp \
+	UNIT/UnitGfx.cpp UNIT/UnitMode.cpp UNIT/UnitSnd.cpp SOUND/SoundChan.cpp SOUND/SoundEnv.cpp \
+	SOUND/SoundHdr.cpp SOUND/SoundInst.cpp SOUND/SoundSong.cpp MISC/MiscClientMath.cpp MISC/MiscGuild.cpp \
+	ENGINE/CapAVI.cpp ENGINE/Cursor.cpp ENGINE/Gfx.cpp ENGINE/GfxUtil.cpp ENGINE/Particle.cpp \
+	MISC/MiscSmallNumber.cpp STANDIN/Empty01.cpp STANDIN/Empty02.cpp STANDIN/Empty03.cpp STANDIN/Empty04.cpp \
+	STANDIN/Empty05.cpp STANDIN/Empty06.cpp STANDIN/Empty07.cpp STANDIN/Empty08.cpp STANDIN/Empty09.cpp \
+	STANDIN/Empty10.cpp STANDIN/Empty11.cpp STANDIN/Empty12.cpp STANDIN/Empty13.cpp STANDIN/Empty14.cpp \
+	STANDIN/Empty15.cpp STANDIN/Empty16.cpp STANDIN/Empty17.cpp STANDIN/Empty18.cpp STANDIN/Empty19.cpp
+$C /O2 /Ob1 UI/automap.cpp MISC/MiscGuildEmblem.cpp MISC/MiscCmdKeys.cpp UI/Restart.cpp UI/skillstree.cpp \
+	MISC/MiscCritter.cpp UNIT/Player.cpp
+OBJ="$O/ARCHIVE.obj $O/Caption.obj $O/Lng.obj $O/MemoryPartitions.obj $O/Video.obj $O/WINMAIN.obj
+	$O/WNDPROC.obj $O/Create.obj $O/ClientSpotTiming.obj $O/ClientDisplay.obj $O/dFloor.obj
+	$O/dLightMap.obj $O/dWall.obj $O/EnvFlags.obj $O/Env.obj $O/Game.obj $O/GameUnused.obj $O/Msg.obj
+	$O/PalShift.obj $O/Record.obj $O/Roster.obj $O/RosterPets.obj $O/SCmd.obj $O/scroll.obj $O/Select.obj
+	$O/View.obj $O/Wall2.obj $O/MiscProf.obj $O/Quests.obj $O/QuestsFX.obj $O/SkillItem.obj $O/Skills.obj
+	$O/SkillsAma.obj $O/SkillsBar.obj $O/SkillsMon.obj $O/SkillsNec.obj $O/SkillsPal.obj $O/SkillsSor.obj
+	$O/MiscScreen.obj $O/automap.obj $O/charbutton.obj $O/char.obj $O/MiscChat.obj $O/CmdTbl.obj
+	$O/dialog.obj $O/editbox.obj $O/MiscGuildEmblem.obj $O/GuildStone.obj $O/MiscHelp.obj $O/MiscParty.obj
+	$O/MiscDisc.obj $O/inv.obj $O/MiscLevelUp.obj $O/LISTBOX.obj $O/mods.obj $O/npcmenu.obj
+	$O/MiscCmdKeys.obj $O/panel.obj $O/Party.obj $O/QuestLog.obj $O/Restart.obj $O/showitems.obj
+	$O/SkillDesc.obj $O/skillstree.obj $O/spellsel.obj $O/MiscSpinner.obj $O/text.obj $O/trade.obj
+	$O/ui.obj $O/useitem.obj $O/MiscWaypoint.obj $O/CUnit.obj $O/Friendly.obj $O/Item.obj $O/Missile.obj
+	$O/MiscCritter.obj $O/MonRegion.obj $O/Monster.obj $O/MonUnique.obj $O/MiscNpcSpeech.obj $O/Object.obj
+	$O/Player.obj $O/PlayerList.obj $O/PlrSkills.obj $O/UnitGfx.obj $O/UnitMode.obj $O/UnitSnd.obj
+	$O/SoundChan.obj $O/SoundEnv.obj $O/SoundHdr.obj $O/SoundInst.obj $O/SoundSong.obj
+	$O/MiscClientMath.obj $O/MiscGuild.obj $O/CapAVI.obj $O/Cursor.obj $O/Gfx.obj $O/GfxUtil.obj
+	$O/Particle.obj $O/MiscSmallNumber.obj $O/Empty01.obj $O/Empty02.obj $O/Empty03.obj $O/Empty04.obj
+	$O/Empty05.obj $O/Empty06.obj $O/Empty07.obj $O/Empty08.obj $O/Empty09.obj $O/Empty10.obj
+	$O/Empty11.obj $O/Empty12.obj $O/Empty13.obj $O/Empty14.obj $O/Empty15.obj $O/Empty16.obj
+	$O/Empty17.obj $O/Empty18.obj $O/Empty19.obj"
+$C /O1 /Ob2 HellArchive.cpp HellFault.cpp HellReport.cpp HellMem.cpp HellWindow.cpp
+rm -f $O/D2Hell.lib $O/D2HellWindow.lib
+$T lib /nologo /out:$O/D2Hell.lib $O/HellArchive.obj $O/HellFault.obj $O/HellReport.obj $O/HellMem.obj >/dev/null
+$T lib /nologo /out:$O/D2HellWindow.lib $O/HellWindow.obj >/dev/null
+for m in Storm D2CMP D2Common D2MCPClient D2Sound D2gfx D2Lang Fog D2Net D2Game; do
+	$T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null
+done
+$T cl /nologo /c /Fo$O/D2WinSyms.obj lib/D2WinSyms.c >/dev/null
+$T lib /nologo /def:lib/D2Win.def /machine:ix86 /out:$O/D2Win.lib $O/D2WinSyms.obj >/dev/null
+[ -f "$PROP/D2Client/rsrc/102.ico" ] || { echo "build.sh: no $PROP/D2Client/rsrc/102.ico (PROP: a copy of d2hausos-assets)" >&2; exit 1; }
+cp "$PROP/D2Client/rsrc/102.ico" $O/D2Client102.ico
+$T rc /i $O /fo $O/D2Client.res D2Client.rc >/dev/null
+rm -rf $O/ren
+python3 lib/renobj.py lib/objnames.txt $O/ren $OBJ
+REN=$(for o in $OBJ; do printf '%s/ren/%s ' $O ${o#$O/}; done)
+rm -f $O/D2Client.ilk $O/D2Client.dll ../out/D2Client.dll
+LINK_TIME="2000-05-26 19:15:00" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
+	/DEF:D2Client.def "/INCLUDE:?WindowCenter@@YIHPAUHWND__@@0@Z" /OUT:$O/D2Client.dll $REN \
+	$O/Storm.lib $O/D2CMP.lib $O/D2Common.lib $O/D2MCPClient.lib $O/D2Sound.lib $O/D2gfx.lib $O/D2Win.lib \
+	$O/D2Lang.lib $O/Fog.lib $O/D2Net.lib $O/D2Hell.lib $O/D2HellWindow.lib gdi32.lib advapi32.lib winmm.lib \
+	vfw32.lib kernel32.lib user32.lib $O/D2Game.lib $O/D2Client.res
+cp $O/D2Client.dll ../out/D2Client.dll
+cd ..
+
 sha256sum -c <<EOF
 7876cc8dfe779102f1218a5c7352a6962c95e366ddd524e454332faf9554d0fc  out/D2Net.dll
 74ae0debb325048a1ae76f8360f5a826203fa3627fc02f8a62aaa3ae0d305a4b  out/D2Lang.dll
@@ -513,4 +614,7 @@ ad23ccc059f07e1cbdef14e30d2ab0ce35d708d6e73af7a35e89d9bea9d08aec  out/D2gfx.dll
 c9101c860bbac72f43d7c66a9806249661941de4dff46591125171e62397a302  out/Storm.dll
 ccaaeb7800376991482e74f4e0e2c01f16088a197d45d38f39eb16ee50c2513b  out/D2Server.dll
 2c3d08db2d9595a4b2f3462e53be571436a70c9d883abdb008b170e8d95ecc26  out/D2VidTst.exe
+9b2bf163ed7f25eff6596acac8f93cc1b0ddaf0862991e47388ca1abf9581855  out/Game.exe
+02cb5b72f4f7e32b3450c26ca59005a4077ac633adb8898e382abb5a31aa71a2  out/Diablo II.exe
+07725469c3673104d5949ae22c77da53e46ff5d4ec4bc24cba82a47437655a1a  out/D2Client.dll
 EOF

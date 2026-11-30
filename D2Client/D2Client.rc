@@ -1,0 +1,133 @@
+#include <windows.h>
+
+LANGUAGE LANG_NEUTRAL, SUBLANG_NEUTRAL
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 0,1,0,0
+ PRODUCTVERSION 0,1,0,0
+ FILEFLAGSMASK 63L
+ FILEFLAGS 0L
+ FILEOS 4L
+ FILETYPE 1L
+ FILESUBTYPE 0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "000004e4"
+        BEGIN
+            VALUE "Comments", "Developed by Blizzard North\0"
+            VALUE "CompanyName", "Blizzard Entertainment\0"
+            VALUE "FileDescription", "Diablo II\0"
+            VALUE "FileVersion", "0.01\0"
+            VALUE "InternalName", "D2\0"
+            VALUE "LegalCopyright", "Copyright \251 1997-1998\0"
+            VALUE "LegalTrademarks", "Diablo II is a trademark and Blizzard Entertainment is a registered trademark of Davidson and Associates, Inc.\0"
+            VALUE "OriginalFilename", "D2.exe\0"
+            VALUE "ProductName", "Diablo II\0"
+            VALUE "ProductVersion", "0.01\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0, 1252
+    END
+END
+
+101 ACCELERATORS DISCARDABLE
+BEGIN
+    VK_RETURN,      4001,                   VIRTKEY, ALT, NOINVERT
+    "D",            4002,                   VIRTKEY, ALT, NOINVERT
+END
+
+102 ICON DISCARDABLE "D2Client102.ico"
+
+100 DIALOG DISCARDABLE  0, 0, 96, 18
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Diablo II"
+FONT 8, "MS Sans Serif"
+BEGIN
+END
+
+101 DIALOG DISCARDABLE  150, 50, 108, 157
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Choose Game Type"
+FONT 8, "MS Sans Serif"
+BEGIN
+    DEFPUSHBUTTON   "Single Player",1000,7,18,94,14
+    PUSHBUTTON      "Latent Single Player",1001,7,40,94,14
+    PUSHBUTTON      "Battle.Net",1007,7,62,94,14
+    PUSHBUTTON      "Create Multiplayer",1002,7,84,94,14
+    PUSHBUTTON      "Join Multiplayer",1003,7,106,94,14
+    PUSHBUTTON      "Exit",IDCANCEL,7,128,94,14
+END
+
+102 DIALOG DISCARDABLE  110, 70, 186, 95
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Join Multiplayer"
+FONT 8, "MS Sans Serif"
+BEGIN
+    PUSHBUTTON      "Cancel",IDCANCEL,129,74,50,14
+    LISTBOX         1004,7,7,172,57,LBS_NOINTEGRALHEIGHT | WS_VSCROLL |
+                    WS_TABSTOP
+END
+
+103 DIALOG DISCARDABLE  130, 70, 132, 68
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Name Mulitplayer Game"
+FONT 8, "MS Sans Serif"
+BEGIN
+    DEFPUSHBUTTON   "OK",IDOK,7,47,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,75,47,50,14
+    EDITTEXT        1005,7,16,118,14,ES_AUTOHSCROLL
+END
+
+104 DIALOG DISCARDABLE  110, 70, 186, 95
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Player Selection"
+FONT 8, "MS Sans Serif"
+BEGIN
+    DEFPUSHBUTTON   "OK",IDOK,68,74,50,14
+    LISTBOX         1006,7,7,172,57,LBS_NOINTEGRALHEIGHT | WS_VSCROLL |
+                    WS_TABSTOP
+END
+
+105 DIALOG DISCARDABLE  100, 20, 240, 237
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Battle.net"
+FONT 8, "MS Sans Serif"
+BEGIN
+    DEFPUSHBUTTON   "Send",IDOK,183,188,50,14
+    PUSHBUTTON      "Create",1002,7,216,67,14
+    PUSHBUTTON      "Join",1003,93,216,67,14
+    PUSHBUTTON      "Main Menu",IDCANCEL,173,216,60,14
+    EDITTEXT        1009,7,188,167,14,ES_AUTOHSCROLL
+    EDITTEXT        1008,7,7,226,170,ES_MULTILINE | ES_AUTOVSCROLL |
+                    ES_AUTOHSCROLL | WS_VSCROLL
+END
+
+106 DIALOG DISCARDABLE  110, 70, 198, 109
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Battle.net Login"
+FONT 8, "MS Sans Serif"
+BEGIN
+    DEFPUSHBUTTON   "Login",IDOK,7,88,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,141,88,50,14
+    PUSHBUTTON      "New Acount",1010,70,88,59,14
+    LTEXT           "Battle.net Account Name",-1,7,7,184,8
+    EDITTEXT        1011,7,20,184,14,ES_AUTOHSCROLL
+    LTEXT           "Battle.net Account Password",-1,7,42,92,8
+    EDITTEXT        1012,7,58,184,14,ES_AUTOHSCROLL
+END
+
+107 DIALOG DISCARDABLE  110, 75, 198, 100
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "New Battle.net Account"
+FONT 8, "MS Sans Serif"
+BEGIN
+    DEFPUSHBUTTON   "New",IDOK,7,78,70,14
+    PUSHBUTTON      "Cancel",IDCANCEL,121,78,70,14
+    LTEXT           "Enter Battle.net Account Name",-1,7,7,184,8
+    EDITTEXT        1011,7,20,184,14,ES_AUTOHSCROLL
+    LTEXT           "Enter Battle.net Account Password",-1,7,37,184,8
+    EDITTEXT        1012,7,50,184,14,ES_AUTOHSCROLL
+END

@@ -1,0 +1,100 @@
+#ifndef MATCH_GAMEIMPORTS_H
+#define MATCH_GAMEIMPORTS_H
+
+#include <windows.h>
+
+extern "C" DWORD __fastcall FogOrdinal10017(DWORD, DWORD);
+extern "C" DWORD __fastcall FogOrdinal10060(void);
+extern "C" DWORD __fastcall FogOrdinal10065(DWORD, DWORD);
+extern "C" DWORD __fastcall FogOrdinal10074(DWORD, DWORD);
+extern "C" DWORD __cdecl FogOrdinal10110(...);
+extern "C" DWORD __fastcall FogOrdinal10147(DWORD, DWORD);
+extern "C" DWORD __fastcall FogOrdinal10148(void);
+#define FogErrorManagerInit(pszAppName, pfnCallback) \
+	FogOrdinal10017((DWORD)(pszAppName), (DWORD)(pfnCallback))
+#define FogD2QSSocketNop() \
+	FogOrdinal10060()
+#define FogAsyncDataInit(fEnable) \
+	FogOrdinal10065((DWORD)(fEnable), 0)
+#define FogSafesockSetFileOptions(dwOption, dwOption2) \
+	FogOrdinal10074((DWORD)(dwOption), (DWORD)(dwOption2))
+#define FogMemPoolSystemDestroy(ptPoolSystem) \
+	FogOrdinal10110((DWORD)(ptPoolSystem))
+#define FogSafesockGetInstallPath(pszPath, dwSize) \
+	FogOrdinal10147((DWORD)(pszPath), (DWORD)(dwSize))
+#define FogAsyncDataShutdown() \
+	FogOrdinal10148()
+
+extern "C" DWORD __stdcall StormOrdinal421(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
+extern "C" DWORD __stdcall StormOrdinal422(DWORD, DWORD, DWORD, DWORD, DWORD);
+extern "C" DWORD __stdcall StormOrdinal423(DWORD, DWORD, DWORD, DWORD);
+extern "C" DWORD __stdcall StormOrdinal424(DWORD, DWORD, DWORD, DWORD, DWORD);
+extern "C" DWORD __stdcall StormOrdinal425(DWORD, DWORD, DWORD, DWORD);
+extern "C" DWORD __stdcall StormOrdinal426(DWORD, DWORD, DWORD, DWORD);
+#define StormSRegLoadData(pszKey, pszValue, dwFlags, pData, dwBufferSize, pdwDataSize) \
+	((BOOL)StormOrdinal421((DWORD)(pszKey), (DWORD)(pszValue), (DWORD)(dwFlags), (DWORD)(pData), \
+		(DWORD)(dwBufferSize), (DWORD)(pdwDataSize)))
+#define StormSRegSaveData(pszKey, pszValue, dwFlags, pData, dwDataSize) \
+	((BOOL)StormOrdinal424((DWORD)(pszKey), (DWORD)(pszValue), (DWORD)(dwFlags), (DWORD)(pData), (DWORD)(dwDataSize)))
+#define StormSRegLoadString(pszKey, pszValue, dwFlags, pszBuffer, dwBufferChars) \
+	((BOOL)StormOrdinal422((DWORD)(pszKey), (DWORD)(pszValue), (DWORD)(dwFlags), (DWORD)(pszBuffer), \
+		(DWORD)(dwBufferChars)))
+#define StormSRegLoadValue(pszKey, pszValue, dwFlags, pdwValue) \
+	((BOOL)StormOrdinal423((DWORD)(pszKey), (DWORD)(pszValue), (DWORD)(dwFlags), (DWORD)(pdwValue)))
+#define StormSRegSaveString(pszKey, pszValue, dwFlags, pszString) \
+	((BOOL)StormOrdinal425((DWORD)(pszKey), (DWORD)(pszValue), (DWORD)(dwFlags), (DWORD)(pszString)))
+#define StormSRegSaveValue(pszKey, pszValue, dwFlags, dwValue) \
+	((BOOL)StormOrdinal426((DWORD)(pszKey), (DWORD)(pszValue), (DWORD)(dwFlags), (DWORD)(dwValue)))
+
+extern "C" DWORD __stdcall D2WinOrdinal10000(DWORD, DWORD, DWORD, DWORD);
+extern "C" DWORD __stdcall D2WinOrdinal10001(DWORD, DWORD);
+extern "C" DWORD __fastcall D2WinOrdinal10002(void);
+extern "C" DWORD __fastcall D2WinOrdinal10032(void);
+extern "C" DWORD __fastcall D2WinOrdinal10033(void);
+extern "C" DWORD __fastcall D2WinOrdinal10164(DWORD);
+extern "C" DWORD __fastcall D2WinOrdinal10167(void);
+#define D2WinCreateWindow(dwInstance, dwDisplayType, dwWindowed, dwAllowCompressed) \
+	D2WinOrdinal10000((DWORD)(dwInstance), (DWORD)(dwDisplayType), (DWORD)(dwWindowed), \
+		(DWORD)(dwAllowCompressed))
+#define D2WinInitGraphics(dwWindowed, nResolution) \
+	((BOOL)D2WinOrdinal10001((DWORD)(dwWindowed), (DWORD)(nResolution)))
+#define D2WinCloseGraphics() \
+	((BOOL)D2WinOrdinal10002())
+#define D2WinArchiveCloseAll() \
+	D2WinOrdinal10032()
+#define D2WinArchiveOpenInstalled() \
+	((BOOL)D2WinOrdinal10033())
+#define D2WinArchiveOpenPlayDisc(pfnRetry) \
+	((BOOL)D2WinOrdinal10164((DWORD)(pfnRetry)))
+#define D2WinArchiveAskPlayDiscRaw D2WinOrdinal10167
+
+extern "C" DWORD __fastcall D2gfxOrdinal10001(void);
+extern "C" DWORD __stdcall D2gfxOrdinal10013(DWORD);
+extern "C" DWORD __fastcall D2gfxOrdinal10017(void);
+extern "C" DWORD __stdcall D2gfxOrdinal10020(DWORD);
+extern "C" DWORD __fastcall D2gfxOrdinal10022(void);
+extern "C" DWORD __fastcall D2gfxOrdinal10029(void);
+#define D2GfxRelease() \
+	D2gfxOrdinal10001()
+#define D2GfxSetPerspective(fPerspective) \
+	D2gfxOrdinal10013((DWORD)(fPerspective))
+#define D2GfxToggleFlatLighting() \
+	((DWORD (__fastcall *)(void))D2gfxOrdinal10017)()
+#define D2GfxSetGamma(dwGamma) \
+	D2gfxOrdinal10020((DWORD)(dwGamma))
+#define D2GfxEnableVSync() \
+	((DWORD (__fastcall *)(void))D2gfxOrdinal10022)()
+#define D2gfxWindowGetHandle() \
+	((HWND)D2gfxOrdinal10029())
+
+extern "C" DWORD __fastcall D2soundOrdinal10000(void);
+extern "C" DWORD __fastcall D2soundOrdinal10001(void);
+extern "C" DWORD __cdecl D2MCPClientOrdinal10001(...);
+#define D2SoundInit() \
+	D2soundOrdinal10000()
+#define D2SoundShutdown() \
+	D2soundOrdinal10001()
+#define D2MCPClientD2MCPClose() \
+	D2MCPClientOrdinal10001()
+
+#endif

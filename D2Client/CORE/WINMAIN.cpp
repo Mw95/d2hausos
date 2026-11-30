@@ -1,0 +1,397 @@
+#define D2_THIS_FILE "C:\\D2\\Source\\D2Client\\CORE\\WINMAIN.CPP"
+#include "D2Client.h"
+#include "D2Macros.h"
+
+int gnAppMode = 3;
+static const char *const sgpszTitle = "Diablo II";
+
+extern const char *const gpszTitle100ee01c = "Diablo II";
+
+static BOOL __stdcall ClientCmdHelp(CLIENTCMDARG *ptArg, DWORD dwArg);
+static BOOL __stdcall ClientCmdPrecache(CLIENTCMDARG *ptArg, DWORD dwArg);
+static BOOL __stdcall ClientCmdRecord(CLIENTCMDARG *ptArg, DWORD dwArg);
+static BOOL __stdcall ClientCmdPlay(CLIENTCMDARG *ptArg, DWORD dwArg);
+static BOOL __stdcall ClientCmdSet(CLIENTCMDARG *ptArg, DWORD dwArg);
+static BOOL __stdcall ClientCmdMode(CLIENTCMDARG *ptArg, DWORD dwArg);
+
+static const PFNCLIENTSTART sgapfnStart[1] =
+{
+	LngCmdLine,
+};
+
+static const CLIENTCMDOPTION sgatCmdOptions[8] =
+{
+	{ 0, -1, "?", ClientCmdHelp },
+	{ 0, -1, "h", ClientCmdHelp },
+	{ 0, -1, "help", ClientCmdHelp },
+	{ 131072, -1, "set", ClientCmdSet },
+	{ 131072, -1, "mode", ClientCmdMode },
+	{ 0, -1, "c", ClientCmdPrecache },
+	{ 0, -1, "r", ClientCmdRecord },
+	{ 0, -1, "p", ClientCmdPlay },
+};
+
+static const char *sgapszGen100f53ac[5] =
+{
+	NULL, NULL, "GEN", (const char *)1, "D2GEN.LOG",
+};
+
+extern const char *const sgapszUsage[1] =
+{
+	"Available command line options:\n"
+	"  -set[default command line]\t\tSet new default command line string\n"
+	"  -lng[lngfile]\t\t\tUse \"lngfile\" for language resources\n"
+	"  -s[name]\t\t\t\tAttach to server \"name\"\n"
+	"  -mode[mode]\t\t\tStart in [mode], where mode is\n"
+	"  -c\t\t\t\tPrecache\n"
+	"  \t\t\t\tgame\n"
+	"  \t\t\t\tTyler\n"
+	"  \t\t\t\tPath\n"
+	"  \t\t\t\tComposite\n",
+};
+
+PFNAPPMODE gapfnAppMode[7] =
+{
+	NULL,
+	NULL,
+	(PFNAPPMODE)ClientGameMode,
+	ClientStartMode,
+	ClientCloseMode,
+	ClientJoinMode,
+	ClientLeaveMode,
+};
+static const char *sgapszAppModeNames[11] =
+{
+	NULL,
+	NULL,
+	"Game",
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	"Tyler",
+	"Path",
+	"Test",
+	"Composite",
+};
+static struct
+{
+	const char *pszDefaultGameDescription;
+	BOOL fExitOnReturn;
+} sgtAppNameBlock =
+{
+	"",
+	1,
+};
+typedef const char *T_sgpszDefaultGameDescription;
+#define sgpszDefaultGameDescription (*(T_sgpszDefaultGameDescription *)((BYTE *)&sgtAppNameBlock + 0))
+typedef BOOL T_sgfExitOnReturn;
+#define sgfExitOnReturn (*(T_sgfExitOnReturn *)((BYTE *)&sgtAppNameBlock + 4))
+#define sgszModuleFile sgszModuleFile_k1y
+#define sganAppModeStack sganAppModeStack_yz2
+#define sgnResult sgnResult_q8
+#define sgnLastAppmode sgnLastAppmode_k43
+char sgszModuleFile[260];
+int sganAppModeStack[APPMODE_STACK_SIZE];
+INIT_PARAMS *sgptParams;
+HINSTANCE sghInst;
+int sgnResult;
+HACCEL sghAccel;
+BOOL sgfUsageShown;
+int sgnLastAppmode;
+
+void __fastcall ClientSetLeaveAfterVideo(void)
+{
+	sgbLeaveAfterVideo = 1;
+}
+
+void __fastcall ClientResetVideoState(void)
+{
+	sgbLeaveAfterVideo = 0;
+	sgbFastCpu = FogCpuIsSlow() == 0;
+}
+
+void __fastcall ClientAppModePush(int nMode)
+{
+#line 165
+	D2ASSERT(sgnLastAppmode < APPMODE_STACK_SIZE);
+	sganAppModeStack[sgnLastAppmode] = nMode;
+	sgnLastAppmode++;
+}
+
+int __fastcall ClientAppModePop(void)
+{
+	int nMode;
+	int i;
+
+#line 175
+	D2ASSERT(sgnLastAppmode);
+	nMode = sganAppModeStack[0];
+	for (i = 1; i < APPMODE_STACK_SIZE - 1; i++)
+		sganAppModeStack[i - 1] = sganAppModeStack[i];
+	sgnLastAppmode--;
+	return nMode;
+}
+
+static void ClientUsage(void)
+{
+	char szUser[16];
+	DWORD dwSize;
+
+	if (!sgfUsageShown)
+	{
+		sgfUsageShown = TRUE;
+		dwSize = 15;
+		GetUserNameA(szUser, &dwSize);
+		if (StormSStrCmp(szUser, "rseis", 2147483647))
+			MessageBoxA(NULL, sgapszUsage[0], sgpszTitle, 0);
+	}
+}
+
+static BOOL __stdcall ClientCmdHelp(CLIENTCMDARG *ptArg, DWORD dwArg)
+{
+	ClientUsage();
+	return FALSE;
+}
+
+static BOOL __stdcall ClientCmdPrecache(CLIENTCMDARG *ptArg, DWORD dwArg)
+{
+	BYTE *pbBlock;
+	BYTE *pb;
+
+#line 284
+	pbBlock = (BYTE *)D2ALLOC2(100663296);
+	for (pb = pbBlock; pb < pbBlock + 100663296; pb += 4096)
+		*pb = 0;
+#line 287
+	D2FREE2(pbBlock);
+	return TRUE;
+}
+
+static BOOL __stdcall ClientCmdRecord(CLIENTCMDARG *ptArg, DWORD dwArg)
+{
+	RecordSetRecordOption();
+	return TRUE;
+}
+
+static BOOL __stdcall ClientCmdPlay(CLIENTCMDARG *ptArg, DWORD dwArg)
+{
+	RecordReadFileForReplay();
+	return TRUE;
+}
+
+static BOOL __stdcall ClientCmdSet(CLIENTCMDARG *ptArg, DWORD dwArg)
+{
+	return StormSRegSaveString("Diablo II", "Default Command Line", 0, ptArg->pszValue);
+}
+
+static BOOL __stdcall ClientCmdMode(CLIENTCMDARG *ptArg, DWORD dwArg)
+{
+	int nMode;
+
+	for (nMode = 0; nMode < 11; nMode++)
+	{
+		if (sgapszAppModeNames[nMode] && stricmp(sgapszAppModeNames[nMode], ptArg->pszValue) == 0)
+		{
+			gnAppMode = nMode;
+			return TRUE;
+		}
+	}
+	ClientUsage();
+	return FALSE;
+}
+
+void __cdecl ClientDeactivate(void)
+{
+	HWND hWnd;
+
+	hWnd = D2gfxWindowGetHandle();
+	if (hWnd)
+		SendMessageA(hWnd, WM_ACTIVATEAPP, 0, 0);
+	D2gfxWindowShowAppBars();
+}
+
+INIT_PARAMS * __fastcall ClientGetParams(void)
+{
+	return sgptParams;
+}
+
+DWORD __fastcall ClientGetComInt(void)
+{
+	return sgptParams->dwComInt;
+}
+
+const char * __fastcall ClientGetGameName(void)
+{
+	const char *psz;
+
+	if (sgptParams)
+	{
+		psz = sgptParams->szGameName;
+		if (strlen(psz) >= 1)
+			return psz;
+	}
+	return NULL;
+}
+
+const char * __fastcall ClientGetGamePassword(void)
+{
+	const char *psz;
+
+	if (sgptParams)
+	{
+		psz = (const char *)&sgptParams->bGamePassword;
+		if (strlen(psz) >= 1)
+			return psz;
+	}
+	return NULL;
+}
+
+const char * __cdecl ClientGetGameDescription(void)
+{
+	if (sgptParams)
+		return (const char *)&sgptParams->field_21b[23];
+	return sgpszDefaultGameDescription;
+}
+
+const char * __fastcall ClientGetServerIp(void)
+{
+	const char *psz;
+
+	if (sgptParams)
+	{
+		psz = sgptParams->szServerIp;
+		if (strlen(psz) >= 1)
+			return psz;
+	}
+	return NULL;
+}
+
+int __fastcall ClientTestHardcore(void)
+{
+	return (BYTE)sgptParams->wCharFlags & 4;
+}
+
+void __fastcall ClientSetCharacterDied(void)
+{
+	sgptParams->wCharFlags |= 8;
+}
+
+void __cdecl ClientExit(void)
+{
+	gnAppMode = APPMODE_EXIT;
+}
+
+void __fastcall ClientSetExitOnReturn(BOOL fValue)
+{
+	sgfExitOnReturn = fValue;
+}
+
+static BOOL __stdcall ClientCmdLineError(DWORD dwArg);
+static void __stdcall ClientCmdLineUnknown(DWORD dwArg);
+
+static __inline BOOL ClientReadCmdLine(INIT_PARAMS *ptParams)
+{
+	char szCmdLine[260];
+	int i;
+
+	StormSCmdRegisterArgList(sgatCmdOptions, 8);
+	for (i = 0; i < 1; i++)
+	{
+		if (!sgapfnStart[i]())
+			return FALSE;
+	}
+	if (!GameOptionsCopy(ptParams))
+		return FALSE;
+	if (StormSRegLoadString("Diablo II", "Default Command Line", 0, szCmdLine, 260))
+		StormSCmdProcess(szCmdLine, 0, ClientCmdLineError, ClientCmdLineUnknown);
+	{
+		DWORD dwSize;
+
+		dwSize = 15;
+		if (!gszPlrName[0])
+		{
+			if (!GetUserNameA(gszPlrName, &dwSize))
+				wsprintfA(gszPlrName, "%s", "noname");
+		}
+	}
+	return TRUE;
+}
+
+int __stdcall ClientMain(HINSTANCE hInstance, INIT_PARAMS *ptParams)
+{
+	int nResult;
+
+	sgptParams = ptParams;
+	FogMemPoolSystemCompact(0);
+	FogMemPoolSystemDisable(0, 1);
+	sghInst = hInstance;
+	GetModuleFileNameA(hInstance, sgszModuleFile, 260);
+	if (!ClientReadCmdLine(ptParams))
+		return 0;
+	if (!LngInit())
+		return 0;
+	D2WinCreateParent();
+	D2WinSetWindowProc(ClientWndProc);
+	D2WinResizeWindow(0);
+	sghAccel = LoadAcceleratorsA(sghInst, MAKEINTRESOURCEA(101));
+	if (!D2LangStrNewTableArchive(D2WinArchiveGetArchive()))
+		return 0;
+	{
+		char szLocale[4];
+
+		D2LangStrGetLanguageName(szLocale, 0);
+		FogErrorManagerLog("%s is locale\n", szLocale);
+	}
+	D2CommonDataTblsLoadAll(D2WinArchiveGetArchive(), 0, ptParams->dwGameType == 6);
+	sgfExitOnReturn = TRUE;
+	gnAppMode = APPMODE_START;
+	while (gnAppMode != APPMODE_EXIT)
+	{
+		gnAppMode = gapfnAppMode[gnAppMode]();
+#line 651
+		D2ASSERT(gnAppMode < APPMODE_LAST);
+		D2ASSERT(gnAppMode > APPMODE_CONTINUE);
+	}
+	D2WinCloseParent();
+	D2CommonDataTblsFreeAll();
+	D2LangStrDeleteTable();
+	LngFree();
+	D2CommonProfDump();
+	MsgShutdownLocalServer();
+	if (sgfExitOnReturn)
+		nResult = 0;
+	else
+	{
+		switch (ptParams->dwGameType)
+		{
+		case 0:
+			nResult = 4;
+			break;
+		case 2:
+		case 3:
+		case 6:
+		case 7:
+		case 8:
+		case 9:
+			nResult = 3;
+			break;
+		default:
+			nResult = 4;
+			break;
+		}
+	}
+	sgnResult = nResult;
+	return nResult;
+}
+
+static BOOL __stdcall ClientCmdLineError(DWORD dwArg)
+{
+	ClientUsage();
+	return FALSE;
+}
+
+static void __stdcall ClientCmdLineUnknown(DWORD dwArg)
+{
+	ClientUsage();
+}

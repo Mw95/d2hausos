@@ -1,0 +1,4 @@
+LIBRARY D2Sound
+EXPORTS
+    @D2soundOrdinal10001@0 @10001 NONAME
+    @D2soundOrdinal10000@0 @10000 NONAME
