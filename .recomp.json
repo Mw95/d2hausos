@@ -1,0 +1,28 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Diablo II",
+  "system": "PC (Windows)",
+  "type": "decomp",
+  "original": {
+    "revision": "1.00"
+  },
+  "project": "Diablo II Hausos",
+  "status": "complete",
+  "toolchain": "MSVC 6.0",
+  "targets": [
+    "Windows"
+  ],
+  "approach": "Matching decompilation: C/C++ source rebuilt with Visual C++ 6.0 into every 1.00 module byte for byte",
+  "maintainers": [
+    {
+      "name": "seperaGG",
+      "link": "https://github.com/seperaGG"
+    }
+  ],
+  "tags": [
+    "matching",
+    "msvc6",
+    "byte-identical"
+  ],
+  "notes": "23 of the 24 Blizzard modules of Diablo II 1.00 (the DLLs, D2VidTst.exe, Diablo II.exe) rebuild to the original sha256; Game.exe matches every byte its linker wrote (the shipped file is wrapped by SecuROM). The build runs on Linux with Wine and the original toolchain; it needs your own copy of the game's data and downloads no game files."
+}
