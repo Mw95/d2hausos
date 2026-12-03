@@ -176,7 +176,6 @@ static BOOL BnDownloadMakeAd(const BYTE *pbFile, DWORD dwBytes)
 	int nLine;
 	BYTE bCount;
 	BYTE bValue;
-	BYTE b;
 
 	memcpy(&tHeader, pbFile, sizeof(tHeader));
 	if (tHeader.bSignature != 10)
@@ -205,15 +204,15 @@ static BOOL BnDownloadMakeAd(const BYTE *pbFile, DWORD dwBytes)
 	nY = 0;
 	do
 	{
-		b = *pbIn++;
-		if ((b & 192) == 192)
+		bCount = *pbIn++;
+		if ((bCount & 192) == 192)
 		{
-			bCount = b & 63;
+			bCount &= 63;
 			bValue = *pbIn++;
 		}
 		else
 		{
-			bValue = b;
+			bValue = bCount;
 			bCount = 1;
 		}
 		nLeft -= bCount;
@@ -235,7 +234,7 @@ static BOOL BnDownloadMakeAd(const BYTE *pbFile, DWORD dwBytes)
 			nOut++;
 			bCount--;
 		}
-	} while (nY < Height && nLeft > 0);
+	} while (*(volatile int *)&nY < *(volatile int *)&Height && *(volatile int *)&nLeft > 0);
 	tKeyColor.bRed = 0;
 	tKeyColor.bGreen = 0;
 	tKeyColor.bBlue = 0;
@@ -268,20 +267,6 @@ static BOOL BnDownloadMakeAd(const BYTE *pbFile, DWORD dwBytes)
 	return TRUE;
 }
 
-static inline BYTE *BnDownloadCopyData(const BYTE *pbData, DWORD dwBytes)
-{
-	BYTE *pbCopy;
-
-	if (dwBytes && pbData)
-	{
-#line 474
-		pbCopy = (BYTE *)D2ALLOC2(dwBytes);
-		memcpy(pbCopy, pbData, dwBytes);
-		return pbCopy;
-	}
-	return NULL;
-}
-
 static void __fastcall BnDownloadProcess(DWORD dwKind, DWORD dwFlags, DWORD dwFirst, DWORD dwSecond, const FILETIME *ptTime, const char *pszFile, const char *pszText, const BYTE *pbData, DWORD dwBytes)
 {
 	BNAD tAd;
@@ -291,6 +276,7 @@ static void __fastcall BnDownloadProcess(DWORD dwKind, DWORD dwFlags, DWORD dwFi
 	char *pszEntry;
 	char *pszIni;
 	DWORD dwIni;
+	BYTE *pbCopy;
 
 	switch (dwKind)
 	{
@@ -315,7 +301,15 @@ static void __fastcall BnDownloadProcess(DWORD dwKind, DWORD dwFlags, DWORD dwFi
 		else
 			pszTextCopy = NULL;
 		tAd.pszText = pszTextCopy;
-		tAd.pbData = BnDownloadCopyData(pbData, dwBytes);
+		if (dwBytes && pbData)
+		{
+#line 474
+			pbCopy = (BYTE *)D2ALLOC2(dwBytes);
+			memcpy(pbCopy, pbData, dwBytes);
+		}
+		else
+			pbCopy = NULL;
+		tAd.pbData = pbCopy;
 		tAd.dwBytes = dwBytes;
 		BnSendForAdvertisement(pszFile, pszText);
 		sprintf(szLine, "<Received Ad: %s, %s>\n", tAd.pszFile, tAd.pszText);
