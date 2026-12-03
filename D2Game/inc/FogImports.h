@@ -13,7 +13,7 @@ extern "C" DWORD __stdcall FogOrdinal10117(DWORD, DWORD);
 extern "C" DWORD __stdcall FogOrdinal10119(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall FogOrdinal10120(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall FogOrdinal10122(DWORD, DWORD, DWORD);
-extern "C" DWORD __stdcall FogOrdinal10123(DWORD, DWORD);
+extern "C" DWORD __stdcall FogOrdinal10123(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall FogOrdinal10125(DWORD, DWORD);
 extern "C" DWORD __stdcall FogOrdinal10126(DWORD, DWORD);
 extern "C" DWORD __stdcall FogOrdinal10127(DWORD, DWORD);
@@ -28,7 +28,7 @@ extern "C" DWORD __stdcall FogOrdinal10155(DWORD, DWORD);
 	((const char *)FogOrdinal10014((DWORD)(pszHost)))
 
 #define FogQServerCreate(nMode, nNumMsgLists, nPort, fForce98, pfnParse, pfnAccept, pfnClose, pfnLocalSend) \
-	((void *)FogOrdinal10114((DWORD)(nMode), (DWORD)(nNumMsgLists), (DWORD)(nPort), (DWORD)(fForce98), \
+	((void *)FogOrdinal10114((DWORD)(nMode), (DWORD)(nNumMsgLists), (DWORD)(nPort), (DWORD)(fForce98),      \
 		(DWORD)(pfnParse), (DWORD)(pfnAccept), (DWORD)(pfnClose), (DWORD)(pfnLocalSend)))
 
 #define FogQServerDestroy(ptServer, pbData, nBytes) \
@@ -46,8 +46,8 @@ extern "C" DWORD __stdcall FogOrdinal10155(DWORD, DWORD);
 #define FogQServerGetAddressString(ptServer, hSocket, pszAddress) \
 	FogOrdinal10122((DWORD)(ptServer), (DWORD)(hSocket), (DWORD)(pszAddress))
 
-#define FogQServerDisconnect(ptServer, hSocket) \
-	FogOrdinal10123((DWORD)(ptServer), (DWORD)(hSocket))
+#define FogQServerDisconnect(ptServer, hSocket, pszFile, nLine) \
+	FogOrdinal10123((DWORD)(ptServer), (DWORD)(hSocket), (DWORD)(pszFile), (DWORD)(nLine))
 
 #define FogQServerClose(ptServer, hSocket) \
 	FogOrdinal10125((DWORD)(ptServer), (DWORD)(hSocket))
@@ -130,7 +130,7 @@ extern "C" __declspec(dllimport) DWORD gdwBitMasks[];
 	FogOrdinal10075((DWORD)(dwFileName), (DWORD)(dwFileHandleOut))
 #define FogSafesockCloseStormFile(dwArg) FogOrdinal10076((DWORD)(dwArg))
 #define FogSafesockReadStormFile(dwFile, dwBuffer, dwBytes, dwBytesReadOut, dwOverlapped, dwCallback) \
-	FogOrdinal10077((DWORD)(dwFile), (DWORD)(dwBuffer), (DWORD)(dwBytes), (DWORD)(dwBytesReadOut), \
+	FogOrdinal10077((DWORD)(dwFile), (DWORD)(dwBuffer), (DWORD)(dwBytes), (DWORD)(dwBytesReadOut),    \
 		(DWORD)(dwOverlapped), (DWORD)(dwCallback))
 #define FogSafesockGetStormFileSize(dwFile, dwFileSizeHighOut) \
 	FogOrdinal10078((DWORD)(dwFile), (DWORD)(dwFileSizeHighOut))

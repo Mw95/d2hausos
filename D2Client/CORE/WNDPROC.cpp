@@ -105,12 +105,12 @@ int __fastcall ClientPump(PFNCLIENTIDLE pfnIdle)
 
 void __fastcall WndProcRegisterOne(HWND hWnd, DWORD dwType, DWORD id, PFNCLIENTMSG pfnHandler)
 {
-#line 301
+#line 304
 	D2ASSERT(hWnd);
 	switch (dwType)
 	{
 	case CLIENTMSG_MESSAGE:
-#line 305
+#line 308
 		D2ASSERT(id != WM_COMMAND);
 		StormSMsgRegisterMessage(hWnd, id, pfnHandler);
 		break;
@@ -128,12 +128,12 @@ void __fastcall WndProcRegisterOne(HWND hWnd, DWORD dwType, DWORD id, PFNCLIENTM
 
 void __fastcall WndProcUnregisterOne(HWND hWnd, DWORD dwType, DWORD id, PFNCLIENTMSG pfnHandler)
 {
-#line 334
+#line 337
 	D2ASSERT(hWnd);
 	switch (dwType)
 	{
 	case CLIENTMSG_MESSAGE:
-#line 338
+#line 341
 		D2ASSERT(id != WM_COMMAND);
 		StormSMsgUnregisterMessage(hWnd, id, pfnHandler);
 		break;
@@ -153,7 +153,7 @@ void __fastcall WndProcRegister(HWND hWnd, CLIENTMSGHANDLER *ptTable, DWORD dwCo
 {
 	DWORD i;
 
-#line 367
+#line 370
 	D2ASSERT(hWnd);
 	for (i = 0; i < dwCount; i++)
 		WndProcRegisterOne(hWnd, ptTable[i].dwType, ptTable[i].dwId, ptTable[i].pfnHandler);
@@ -162,25 +162,25 @@ void __fastcall WndProcUnregister(HWND hWnd, CLIENTMSGHANDLER *ptTable, DWORD dw
 {
 	DWORD i;
 
-#line 385
+#line 388
 	D2ASSERT(hWnd);
 	for (i = 0; i < dwCount; i++)
 		WndProcUnregisterOne(hWnd, ptTable[i].dwType, ptTable[i].dwId, ptTable[i].pfnHandler);
 }
 
 CLIENTMSGHANDLER sgatWndProcHandlers[6] =
-{
-	{ 0, 2, ClientOnQuit },
-	{ 0, 28, ClientOnActivate },
-	{ 0, 132, ClientOnDefault },
-	{ 1, 40100, WndProcOnClose },
-	{ 1, 4001, WndProcOnUser },
-	{ 0, 1024, WndProcOnIgnore },
+	{
+		{0, 2, ClientOnQuit},
+		{0, 28, ClientOnActivate},
+		{0, 132, ClientOnDefault},
+		{1, 40100, WndProcOnClose},
+		{1, 4001, WndProcOnUser},
+		{0, 1024, WndProcOnIgnore},
 };
 
 BOOL __fastcall WndProcInit(HWND hWnd)
 {
-#line 403
+#line 406
 	D2ASSERT(hWnd);
 	WndProcRegister(hWnd, sgatWndProcHandlers, 6);
 	StormSMsgPushRegisterState(hWnd);

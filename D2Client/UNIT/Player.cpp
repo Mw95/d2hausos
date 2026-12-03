@@ -297,8 +297,7 @@ void __fastcall PlayerUpdate(UNIT *ptUnit)
 				dwBits = D2CommonUnitGetPlayerLevelBits(ptUnit);
 				dwBits |= D2CommonDungeonGetPortalLevelBit(dwLevel);
 				D2CommonUnitSetPlayerLevelBits(ptUnit, dwBits);
-				D2CommonDungeonActSyncAnimFrames(ghAct, D2CommonPathGetPrevRoom(ptUnit->ptPath),
-					D2CommonUnitGetPathRoom(ptUnit));
+				D2CommonDungeonActSyncAnimFrames(ghAct, D2CommonPathGetPrevRoom(ptUnit->ptPath), D2CommonUnitGetPathRoom(ptUnit));
 				fTown = D2CommonDungeonRoomIsTown(hRoom) != 0;
 				if (sgfInTown != fTown && !fTown)
 					UINPCMenuOnLeaveTown(ptUnit);
@@ -604,8 +603,7 @@ void __fastcall PlayerSendCommandToUnit(UNIT *ptUnit)
 	UNIT *ptPlayer = UnitGetPlayer();
 	DWORD dwId = ptUnit->dwId;
 
-	if (D2CommonUnitCalcEdgeDistance(ptUnit, ptPlayer) <= 2
-		&& !D2CommonUnitTestLineBlockedIgnoring(ptUnit, ptPlayer, 2052))
+	if (D2CommonUnitCalcEdgeDistance(ptUnit, ptPlayer) <= 2 && !D2CommonUnitTestLineBlockedIgnoring(ptUnit, ptPlayer, 2052))
 	{
 		UnitModeApplyCommand(19, ptPlayer, UNIT_PLAYER, dwId, 0);
 		return;
@@ -890,8 +888,7 @@ static inline void PlayerMouseObject(PLAYERMOUSE *ptMouse, DWORD dwFlags, DWORD 
 	fOperate = TRUE;
 	if (hObject->dwClassId == 59 && D2CommonStatsGetState(UnitGetPlayer(), 102))
 		fOperate = FALSE;
-	if (D2CommonUnitCalcEdgeDistance(ptMouse->hSelected, ptMouse->hUnit) <= ptObjectData->OperateRange
-		&& !D2CommonUnitTestLineBlockedIgnoring(ptMouse->hUnit, ptMouse->hUnit, 2052))
+	if (D2CommonUnitCalcEdgeDistance(ptMouse->hSelected, ptMouse->hUnit) <= ptObjectData->OperateRange && !D2CommonUnitTestLineBlockedIgnoring(ptMouse->hUnit, ptMouse->hUnit, 2052))
 	{
 		if (fOperate)
 			UnitModeApplyCommand(19, ptMouse->hUnit, UNIT_OBJECT, dwId, 0);
@@ -939,8 +936,7 @@ static inline BOOL PlayerMousePrepare(PLAYERMOUSE *ptMouse)
 		if (hUnit->nKeptCmd == 19)
 		{
 			ptKept = UnitGetFromId(hUnit->dwKeptTargetId, hUnit->dwKeptTargetType);
-			if (ptKept && (DWORD)D2CommonUnitUtilGetDistance(ptKept, ptMouse->dwX,
-				ptMouse->dwY) > 3)
+			if (ptKept && (DWORD)D2CommonUnitUtilGetDistance(ptKept, ptMouse->dwX, ptMouse->dwY) > 3)
 				UnitSndClearKeptCommand(ptMouse->hUnit);
 		}
 		else
@@ -951,8 +947,7 @@ static inline BOOL PlayerMousePrepare(PLAYERMOUSE *ptMouse)
 	fArg = (ptMouse->dwFlags >> 5) & 1;
 	if ((ptMouse->dwFlags & 2) && !ptMouse->hSelected)
 		fArg = TRUE;
-	ptMouse->hSelected = SelectFindSkillTarget(ptMouse->dwSkill, ptMouse->hSelected, &ptMouse->dwX,
-		&ptMouse->dwY, fArg);
+	ptMouse->hSelected = SelectFindSkillTarget(ptMouse->dwSkill, ptMouse->hSelected, &ptMouse->dwX, &ptMouse->dwY, fArg);
 	PlayerCursorGiveUp();
 	return TRUE;
 }
@@ -1137,11 +1132,9 @@ unit:
 			}
 			if (eTOU == UNIT_PLAYER)
 			{
-				if (D2CommonDungeonRoomIsTown(D2CommonUnitGetPathRoom(hSelected))
-					&& D2CommonDungeonRoomIsTown(D2CommonUnitGetPathRoom(hUnit)))
+				if (D2CommonDungeonRoomIsTown(D2CommonUnitGetPathRoom(hSelected)) && D2CommonDungeonRoomIsTown(D2CommonUnitGetPathRoom(hUnit)))
 				{
-					if (D2CommonUnitCalcEdgeDistance(ptMouse->hSelected, ptMouse->hUnit) <= 2
-						&& !D2CommonUnitTestLineBlockedIgnoring(ptMouse->hSelected, ptMouse->hUnit, 2052))
+					if (D2CommonUnitCalcEdgeDistance(ptMouse->hSelected, ptMouse->hUnit) <= 2 && !D2CommonUnitTestLineBlockedIgnoring(ptMouse->hSelected, ptMouse->hUnit, 2052))
 					{
 						UnitModeApplyCommand(19, ptMouse->hUnit, UNIT_PLAYER, dwId, 0);
 						return;
@@ -1322,8 +1315,7 @@ static void __fastcall PlayerUseMouseSkillOnUnit(PLAYERMOUSE *ptMouse, DWORD eTO
 		nUnitY = (int)D2CommonUnitGetY(ptMouse->hUnit);
 		nDX = (int)D2CommonUnitGetX(ptMouse->hSelected) - nUnitX;
 		nDY = (int)D2CommonUnitGetY(ptMouse->hSelected) - nUnitY;
-		PlayerGoTo(ptMouse->dwMoveCmd, ptMouse->hUnit, (DWORD)(nDX * nDR / nDist + nUnitX),
-			(DWORD)(nDY * nDR / nDist + nUnitY));
+		PlayerGoTo(ptMouse->dwMoveCmd, ptMouse->hUnit, (DWORD)(nDX * nDR / nDist + nUnitX), (DWORD)(nDY * nDR / nDist + nUnitY));
 		return;
 	}
 	switch (dwKind)
@@ -1333,8 +1325,7 @@ static void __fastcall PlayerUseMouseSkillOnUnit(PLAYERMOUSE *ptMouse, DWORD eTO
 	}
 	if (!(ptMouse->dwFlags & 32))
 	{
-		if (ptMouse->hSelected->eType == UNIT_MONSTER && ptMouse->hSelected->dwMode == 12
-			&& ptMouse->hUnit->dwClassId == 2)
+		if (ptMouse->hSelected->eType == UNIT_MONSTER && ptMouse->hSelected->dwMode == 12 && ptMouse->hUnit->dwClassId == 2)
 		{
 			dwY = D2CommonUnitGetY(ptMouse->hSelected);
 			PlayerGoTo(ptMouse->dwMoveCmd, ptMouse->hUnit, D2CommonUnitGetX(ptMouse->hSelected), dwY);
@@ -1370,8 +1361,7 @@ static __inline void PlayerGoToObjectSpot(PLAYERMOUSE *ptMouse, OBJECTSTXT *ptOb
 		else
 			tPos.dwY--;
 	}
-	PlayerGoTo(ptMouse->dwMoveCmd, ptMouse->hUnit, ptObjectData->nTgtFX + tPos.dwX,
-		ptObjectData->nTgtFY + tPos.dwY);
+	PlayerGoTo(ptMouse->dwMoveCmd, ptMouse->hUnit, ptObjectData->nTgtFX + tPos.dwX, ptObjectData->nTgtFY + tPos.dwY);
 }
 
 static void __fastcall PlayerInteractWithSelected(PLAYERMOUSE *ptMouse, DWORD eTOU, DWORD dwId)
@@ -1396,12 +1386,10 @@ static void __fastcall PlayerInteractWithSelected(PLAYERMOUSE *ptMouse, DWORD eT
 		nRange = ptObjectData->OperateRange;
 		if (ptMouse->hSelected->dwClassId == 59 && D2CommonStatsGetState(ptPlayer, 102))
 			fOperate = FALSE;
-		if ((int)D2CommonUnitCalcEdgeDistance(ptMouse->hSelected, ptMouse->hUnit) > nRange
-			|| D2CommonUnitTestLineBlockedIgnoring(ptMouse->hUnit, ptMouse->hSelected, 2052))
+		if ((int)D2CommonUnitCalcEdgeDistance(ptMouse->hSelected, ptMouse->hUnit) > nRange || D2CommonUnitTestLineBlockedIgnoring(ptMouse->hUnit, ptMouse->hSelected, 2052))
 		{
 			ptPlayer = UnitGetPlayer();
-			if (UnitSndGetKeptCommand(ptPlayer) == 19 && ptPlayer->dwKeptTargetType == eTOU
-				&& ptPlayer->dwKeptTargetId == dwId)
+			if (UnitSndGetKeptCommand(ptPlayer) == 19 && ptPlayer->dwKeptTargetType == eTOU && ptPlayer->dwKeptTargetId == dwId)
 				return;
 			PlayerGoToObjectSpot(ptMouse, ptObjectData);
 			if (!fOperate)
@@ -1418,12 +1406,10 @@ static void __fastcall PlayerInteractWithSelected(PLAYERMOUSE *ptMouse, DWORD eT
 	case UNIT_ITEM:
 		if (ptMouse->dwFlags & 8)
 			return;
-		if ((int)D2CommonUnitCalcEdgeDistance(hSelected, ptMouse->hUnit) > 4
-			|| D2CommonUnitTestLineBlockedIgnoring(ptMouse->hUnit, ptMouse->hSelected, 2052))
+		if ((int)D2CommonUnitCalcEdgeDistance(hSelected, ptMouse->hUnit) > 4 || D2CommonUnitTestLineBlockedIgnoring(ptMouse->hUnit, ptMouse->hSelected, 2052))
 		{
 			ptPlayer = UnitGetPlayer();
-			if (UnitSndGetKeptCommand(ptPlayer) == 19 && ptPlayer->dwKeptTargetType == eTOU
-				&& ptPlayer->dwKeptTargetId == dwId)
+			if (UnitSndGetKeptCommand(ptPlayer) == 19 && ptPlayer->dwKeptTargetType == eTOU && ptPlayer->dwKeptTargetId == dwId)
 				return;
 			UnitModeApplyCommand(ptMouse->dwUnitCmd, ptMouse->hUnit, eTOU, dwId, 0);
 			UnitSndSetKeptCommand(19, ptMouse->hUnit, eTOU, dwId);
@@ -1434,8 +1420,7 @@ static void __fastcall PlayerInteractWithSelected(PLAYERMOUSE *ptMouse, DWORD eT
 		GameSetClickUsed();
 		return;
 	case UNIT_PLAYER:
-		if ((int)D2CommonUnitCalcEdgeDistance(hSelected, ptMouse->hUnit) <= 4
-			&& !D2CommonUnitTestLineBlockedIgnoring(ptMouse->hUnit, ptMouse->hSelected, 2052))
+		if ((int)D2CommonUnitCalcEdgeDistance(hSelected, ptMouse->hUnit) <= 4 && !D2CommonUnitTestLineBlockedIgnoring(ptMouse->hUnit, ptMouse->hSelected, 2052))
 		{
 			UnitModeApplyCommand(19, ptMouse->hUnit, eTOU, dwId, 0);
 			return;
@@ -1473,8 +1458,7 @@ static void __fastcall PlayerInteractWithSelected(PLAYERMOUSE *ptMouse, DWORD eT
 		{
 			if (ptMouse->hSelected->ptPath)
 				D2CommonPathClearSteps(ptMouse->hSelected->ptPath);
-			MsgSendCommandFourDwords(89, ptMouse->hSelected->eType, ptMouse->hSelected->dwId,
-				D2CommonUnitGetX(ptMouse->hSelected), D2CommonUnitGetY(ptMouse->hSelected));
+			MsgSendCommandFourDwords(89, ptMouse->hSelected->eType, ptMouse->hSelected->dwId, D2CommonUnitGetX(ptMouse->hSelected), D2CommonUnitGetY(ptMouse->hSelected));
 			MonsterSetDataFlag(CMonsterData(ptMouse->hSelected), 8, 1);
 			UnitSndChangeMode(ptMouse->hSelected, 1);
 		}
@@ -1568,8 +1552,7 @@ void __fastcall PlayerRemoveBodyItems(SCMD_67 *ptCmd)
 		D2CommonPathSetCollisionPatternByUnit(hDeadBody, 3);
 		dwY = D2CommonUnitGetY(hUnit);
 
-		fRet = D2CommonStepTeleportUnit(hPath, hDeadBody, D2CommonUnitGetPathRoom(hUnit), D2CommonUnitGetX(hUnit),
-			dwY);
+		fRet = D2CommonStepTeleportUnit(hPath, hDeadBody, D2CommonUnitGetPathRoom(hUnit), D2CommonUnitGetX(hUnit), dwY);
 #line 2393
 		D2ASSERT(fRet);
 		D2CommonPathSetFacingImmediate(hDeadBody->ptPath, D2CommonPathGetFacingRaw((DWORD)hUnit->ptPath));
@@ -1589,9 +1572,7 @@ void __fastcall PlayerRemoveBodyItems(SCMD_67 *ptCmd)
 			hPlayerInv = hUnit->ptInventory;
 			hRight = D2CommonINVENTORYGetLocSlot(hPlayerInv, 4);
 			hLeft = D2CommonINVENTORYGetLocSlot(hPlayerInv, 5);
-			if (hRight && hLeft && !D2CommonITEMSGetTypeTwoHanded(hRight)
-				&& !D2CommonITEMSGetTypeTwoHanded(
-					hLeft) && (DWORD)hItem != D2CommonINVENTORYFindEquippedMatch(hPlayerInv))
+			if (hRight && hLeft && !D2CommonITEMSGetTypeTwoHanded(hRight) && !D2CommonITEMSGetTypeTwoHanded(hLeft) && (DWORD)hItem != D2CommonINVENTORYFindEquippedMatch(hPlayerInv))
 				bComp = 6;
 		}
 		if (bComp != 6)

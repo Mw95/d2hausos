@@ -180,8 +180,7 @@ static BOOL __fastcall SkillsAmaOnStrafeStart(UNIT *ptUnit, int nLevel)
 		return FALSE;
 	dwId = D2CommonSkillsGetNodeType(hSkill);
 	if (!ptTarget)
-		ptTarget = SkillsFindNextUnitInRange(ptUnit, 0xFFFFFFFF, (int)D2CommonSkillsGetTypeParamFive(dwId),
-			0);
+		ptTarget = SkillsFindNextUnitInRange(ptUnit, 0xFFFFFFFF, (int)D2CommonSkillsGetTypeParamFive(dwId), 0);
 	if (!SkillsTestWeaponUsable(ptUnit))
 		return FALSE;
 	nCount = SkillsCountUnitsInRange(ptUnit, (int)D2CommonSkillsGetTypeParamFive(dwId));
@@ -228,8 +227,7 @@ static void __fastcall SkillsAmaOnStrafeUse(UNIT *ptUnit, int nLevel)
 	ptTarget = UnitGetFromId(D2CommonSkillsGetNodeScratchE(hSkill), D2CommonSkillsGetNodeScratchD(hSkill));
 
 	if (!ptTarget)
-		ptTarget = SkillsFindNextUnitInRange(ptUnit, 0xFFFFFFFF, (int)D2CommonSkillsGetTypeParamFive(dwId),
-			0);
+		ptTarget = SkillsFindNextUnitInRange(ptUnit, 0xFFFFFFFF, (int)D2CommonSkillsGetTypeParamFive(dwId), 0);
 	if (ptTarget)
 		D2CommonUnitSetTarget(ptUnit, ptTarget);
 	nX = 0;
@@ -252,8 +250,7 @@ static void __fastcall SkillsAmaOnStrafeUse(UNIT *ptUnit, int nLevel)
 		return;
 	D2CommonSkillsSetNodeScratchC(hSkill, nLeft);
 	if (ptTarget)
-		ptNext = SkillsFindNextUnitInRange(ptUnit, ptTarget->dwId, (int)D2CommonSkillsGetTypeParamFive(dwId),
-			0);
+		ptNext = SkillsFindNextUnitInRange(ptUnit, ptTarget->dwId, (int)D2CommonSkillsGetTypeParamFive(dwId), 0);
 	else
 		ptNext = SkillsFindNextUnitInRange(ptUnit, 0xFFFFFFFF, (int)D2CommonSkillsGetTypeParamFive(dwId), 0);
 	if (!ptNext)

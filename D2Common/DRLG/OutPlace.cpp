@@ -239,8 +239,7 @@ void __fastcall OutdoorsMarkInterior(DRLGLEVEL *ptLevel)
 					nLength * nAbsY / 2;
 				nIndex = nDX + nDY * 2 + 2;
 				OutdoorsStampPreset(ptLevel, x, y, sgcanDesertMiddleDefs[nIndex][0], -1, FALSE);
-				OutdoorsStampPreset(ptLevel, x + nAbsX, y + nAbsY, sgcanDesertMiddleDefs[nIndex][1], -1,
-					FALSE);
+				OutdoorsStampPreset(ptLevel, x + nAbsX, y + nAbsY, sgcanDesertMiddleDefs[nIndex][1], -1, FALSE);
 				break;
 			case 3:
 				x = (ptVertex->nX < ptNext->nX ? ptVertex->nX : ptNext->nX) +
@@ -320,14 +319,11 @@ typedef struct DRLGCHAINROW DRLGCHAINROW;
 
 static BOOL __fastcall sPlaceRoot(DRLGCHAINSTATE *ptState);
 static BOOL __fastcall sPlaceFourSides(DRLGCHAINSTATE *ptState);
-static void __fastcall sAttachA(DRLGCOORDS *ptParent, DRLGCOORDS *ptChild, int nSide,
-	int nGap);
+static void __fastcall sAttachA(DRLGCOORDS *ptParent, DRLGCOORDS *ptChild, int nSide, int nGap);
 static BOOL __fastcall sPlaceEightPlaces(DRLGCHAINSTATE *ptState);
-static void __fastcall sAttachEightPlaces(DRLGCOORDS *ptParent, DRLGCOORDS *ptChild, int nSide,
-	int nGap);
+static void __fastcall sAttachEightPlaces(DRLGCOORDS *ptParent, DRLGCOORDS *ptChild, int nSide, int nGap);
 static BOOL __fastcall sPlaceTownFirstAct(DRLGCHAINSTATE *ptState);
-static void __fastcall sAttachB(DRLGCOORDS *ptParent, DRLGCOORDS *ptChild, int nSide,
-	int nGap);
+static void __fastcall sAttachB(DRLGCOORDS *ptParent, DRLGCOORDS *ptChild, int nSide, int nGap);
 static BOOL __fastcall sPlaceBloodMoor(DRLGCHAINSTATE *ptState);
 static BOOL __fastcall sPlaceBelowParent(DRLGCHAINSTATE *ptState);
 static BOOL __fastcall sPlaceRockyWaste(DRLGCHAINSTATE *ptState);
@@ -340,8 +336,7 @@ static BOOL __fastcall sCheckChainValleyOfKings(DRLGCHAINSTATE *ptState, int nIn
 static BOOL __fastcall sCheckChainMesa(DRLGCHAINSTATE *ptState, int nIndex);
 static BOOL __fastcall sCheckChainDiablo(DRLGCHAINSTATE *ptState, int nIndex);
 static void __fastcall sSetOutdoorFlags(DRLGLEVEL *ptLevel, int nIndex, int *pnSides);
-static void __fastcall sChainLevels(DRLGACTCTX *ptAct, const DRLGCHAINROW *ptTable, PFNCHAINCHECK pfnCheck,
-	PFNCHAINDONE pfnDone);
+static void __fastcall sChainLevels(DRLGACTCTX *ptAct, const DRLGCHAINROW *ptTable, PFNCHAINCHECK pfnCheck, PFNCHAINDONE pfnDone);
 static void __fastcall sLinkOutdoorLevels(DRLGACTCTX *ptAct, int nFirst, int nLast);
 
 static DRLGLEVEL * __fastcall sCarveKurast(DRLGLEVEL *ptLevel);
@@ -378,8 +373,7 @@ static BOOL __fastcall sPlaceFourSides(DRLGCHAINSTATE *ptState)
 			return FALSE;
 		ptState->anSides[ptState->nRow] = nSide;
 	}
-	sAttachA(&ptState->atCoords[ptState->ptTable[ptState->nRow].nParentRow],
-		&ptState->atCoords[ptState->nRow], ptState->anSides[ptState->nRow], 1);
+	sAttachA(&ptState->atCoords[ptState->ptTable[ptState->nRow].nParentRow], &ptState->atCoords[ptState->nRow], ptState->anSides[ptState->nRow], 1);
 	return TRUE;
 }
 
@@ -438,8 +432,7 @@ static BOOL __fastcall sPlaceEightPlaces(DRLGCHAINSTATE *ptState)
 			return FALSE;
 		ptState->anSides[ptState->nRow] = nSide;
 	}
-	sAttachEightPlaces(&ptState->atCoords[ptState->ptTable[ptState->nRow].nParentRow],
-		&ptState->atCoords[ptState->nRow], ptState->anSides[ptState->nRow], 1);
+	sAttachEightPlaces(&ptState->atCoords[ptState->ptTable[ptState->nRow].nParentRow], &ptState->atCoords[ptState->nRow], ptState->anSides[ptState->nRow], 1);
 	return TRUE;
 }
 
@@ -525,11 +518,9 @@ static BOOL __fastcall sPlaceTownFirstAct(DRLGCHAINSTATE *ptState)
 	}
 	nParent = ptState->ptTable[ptState->nRow].nParentRow;
 	if (ptState->anAligns[ptState->nRow] == 1)
-		sAttachA(&ptState->atCoords[nParent], &ptState->atCoords[ptState->nRow],
-			ptState->anSides[ptState->nRow], 2);
+		sAttachA(&ptState->atCoords[nParent], &ptState->atCoords[ptState->nRow], ptState->anSides[ptState->nRow], 2);
 	else
-		sAttachB(&ptState->atCoords[nParent], &ptState->atCoords[ptState->nRow],
-			ptState->anSides[ptState->nRow], 2);
+		sAttachB(&ptState->atCoords[nParent], &ptState->atCoords[ptState->nRow], ptState->anSides[ptState->nRow], 2);
 	return TRUE;
 }
 
@@ -599,11 +590,9 @@ static BOOL __fastcall sPlaceBloodMoor(DRLGCHAINSTATE *ptState)
 	ptState->atCoords[ptState->nRow].nSizeTileY = ptState->anSides[ptState->nRow] % 2 ? 56 : 96;
 	nParent = ptState->ptTable[ptState->nRow].nParentRow;
 	if (ptState->anAligns[ptState->nRow] == 1)
-		sAttachA(&ptState->atCoords[nParent], &ptState->atCoords[ptState->nRow],
-			ptState->anSides[ptState->nRow], 1);
+		sAttachA(&ptState->atCoords[nParent], &ptState->atCoords[ptState->nRow], ptState->anSides[ptState->nRow], 1);
 	else
-		sAttachB(&ptState->atCoords[nParent], &ptState->atCoords[ptState->nRow],
-			ptState->anSides[ptState->nRow], 1);
+		sAttachB(&ptState->atCoords[nParent], &ptState->atCoords[ptState->nRow], ptState->anSides[ptState->nRow], 1);
 	return TRUE;
 }
 
@@ -611,8 +600,7 @@ static BOOL __fastcall sPlaceBelowParent(DRLGCHAINSTATE *ptState)
 {
 	ptState->anFirstSides[ptState->nRow] = 0;
 	ptState->anSides[ptState->nRow] = ptState->anFirstSides[ptState->nRow];
-	sAttachA(&ptState->atCoords[ptState->ptTable[ptState->nRow].nParentRow],
-		&ptState->atCoords[ptState->nRow], ptState->anSides[ptState->nRow], 0);
+	sAttachA(&ptState->atCoords[ptState->ptTable[ptState->nRow].nParentRow], &ptState->atCoords[ptState->nRow], ptState->anSides[ptState->nRow], 0);
 	return TRUE;
 }
 
@@ -637,11 +625,9 @@ static BOOL __fastcall sPlaceRockyWaste(DRLGCHAINSTATE *ptState)
 	}
 	nParent = ptState->ptTable[ptState->nRow].nParentRow;
 	if (ptState->anSides[ptState->nRow] == 1)
-		sAttachA(&ptState->atCoords[nParent], &ptState->atCoords[ptState->nRow],
-			ptState->anSides[ptState->nRow], 0);
+		sAttachA(&ptState->atCoords[nParent], &ptState->atCoords[ptState->nRow], ptState->anSides[ptState->nRow], 0);
 	else
-		sAttachB(&ptState->atCoords[nParent], &ptState->atCoords[ptState->nRow],
-			ptState->anSides[ptState->nRow], 0);
+		sAttachB(&ptState->atCoords[nParent], &ptState->atCoords[ptState->nRow], ptState->anSides[ptState->nRow], 0);
 	return TRUE;
 }
 
@@ -663,8 +649,7 @@ static BOOL __fastcall sPlaceEightPlacesNoGap(DRLGCHAINSTATE *ptState)
 			return FALSE;
 		ptState->anSides[ptState->nRow] = nSide;
 	}
-	sAttachEightPlaces(&ptState->atCoords[ptState->ptTable[ptState->nRow].nParentRow],
-		&ptState->atCoords[ptState->nRow], ptState->anSides[ptState->nRow], 0);
+	sAttachEightPlaces(&ptState->atCoords[ptState->ptTable[ptState->nRow].nParentRow], &ptState->atCoords[ptState->nRow], ptState->anSides[ptState->nRow], 0);
 	return TRUE;
 }
 
@@ -677,14 +662,12 @@ static BOOL __fastcall sPlaceOuterSteppes(DRLGCHAINSTATE *ptState)
 	nParent = ptState->ptTable[ptState->nRow].nParentRow;
 	if (SeedNext(&ptState->tSeed) & 1)
 	{
-		sAttachA(&ptState->atCoords[nParent], &ptState->atCoords[ptState->nRow],
-			ptState->anSides[ptState->nRow], 3);
+		sAttachA(&ptState->atCoords[nParent], &ptState->atCoords[ptState->nRow], ptState->anSides[ptState->nRow], 3);
 		sgdwOuterSteppesFlags = 8388608;
 	}
 	else
 	{
-		sAttachB(&ptState->atCoords[nParent], &ptState->atCoords[ptState->nRow],
-			ptState->anSides[ptState->nRow], 3);
+		sAttachB(&ptState->atCoords[nParent], &ptState->atCoords[ptState->nRow], ptState->anSides[ptState->nRow], 3);
 		sgdwOuterSteppesFlags = 4194304;
 	}
 	return TRUE;
@@ -837,8 +820,7 @@ static BOOL __fastcall sCheckChainTownGraveyard(DRLGCHAINSTATE *ptState, int nIn
 	case 17:
 		for (i = 0; i < 15; i++)
 		{
-			if (i != nIndex && sgctChainAct1A[i].nParentRow == nParent &&
-				ptState->anSides[nIndex] == ptState->anSides[i])
+			if (i != nIndex && sgctChainAct1A[i].nParentRow == nParent && ptState->anSides[nIndex] == ptState->anSides[i])
 				return FALSE;
 		}
 		break;
@@ -948,16 +930,14 @@ static void __fastcall sSetOutdoorFlags(DRLGLEVEL *ptLevel, int nIndex, int *pnS
 	{
 		if ((int)ptLevel->nLevelId != sgcanOutdoorFlags[i][0] && sgcanOutdoorFlags[i][0])
 			continue;
-		if ((int)ptLevel->nLevelId == sgcanOutdoorFlags[i][1] ||
-			(int)ptLevel->nLevelId == sgcanOutdoorFlags[i][2])
+		if ((int)ptLevel->nLevelId == sgcanOutdoorFlags[i][1] || (int)ptLevel->nLevelId == sgcanOutdoorFlags[i][2])
 			continue;
 		if (pnSides[nIndex] == sgcanOutdoorFlags[i][3] && pnSides[nIndex + 1] == sgcanOutdoorFlags[i][4])
 			ptOutdoor->dwFlags |= sgcanOutdoorFlags[i][5];
 	}
 }
 
-static void __fastcall sChainLevels(DRLGACTCTX *ptAct, const DRLGCHAINROW *ptTable, PFNCHAINCHECK pfnCheck,
-	PFNCHAINDONE pfnDone)
+static void __fastcall sChainLevels(DRLGACTCTX *ptAct, const DRLGCHAINROW *ptTable, PFNCHAINCHECK pfnCheck, PFNCHAINDONE pfnDone)
 {
 	DRLGCHAINSTATE tState;
 	const DRLGCHAINROW *ptRow;
@@ -1122,8 +1102,7 @@ static const int sgcanJungleClearingDefs[15] =
 	575, 576, 577, 578, 579, 580, 0, 581, 582, 583, 0, 584, 0, 0, 0,
 };
 
-static void __fastcall sPlaceJungle(DRLGCOORDS *ptFrom, JUNGLEINFO *ptJungle, int nSide, int nWidth,
-	int nHeight);
+static void __fastcall sPlaceJungle(DRLGCOORDS *ptFrom, JUNGLEINFO *ptJungle, int nSide, int nWidth, int nHeight);
 
 static __inline int sJungleAbs(int nValue)
 {
@@ -1376,26 +1355,22 @@ restart:
 			dwDirs = 0;
 			if (*sGridCell(pnMark, nGridW, x, y) == 1)
 			{
-				if (*sGridCell(pnOrder, nGridW, x, y - 1) && *sGridCell(pnOrder, nGridW, x, y - 1) < nBest &&
-					*sGridCell(pnOwner, nGridW, x, y - 1) == nOwner)
+				if (*sGridCell(pnOrder, nGridW, x, y - 1) && *sGridCell(pnOrder, nGridW, x, y - 1) < nBest && *sGridCell(pnOwner, nGridW, x, y - 1) == nOwner)
 				{
 					dwDirs = 8;
 					nBest = *sGridCell(pnOrder, nGridW, x, y - 1);
 				}
-				if (*sGridCell(pnOrder, nGridW, x, y + 1) && *sGridCell(pnOrder, nGridW, x, y + 1) < nBest &&
-					*sGridCell(pnOwner, nGridW, x, y + 1) == nOwner)
+				if (*sGridCell(pnOrder, nGridW, x, y + 1) && *sGridCell(pnOrder, nGridW, x, y + 1) < nBest && *sGridCell(pnOwner, nGridW, x, y + 1) == nOwner)
 				{
 					dwDirs = 4;
 					nBest = *sGridCell(pnOrder, nGridW, x, y + 1);
 				}
-				if (*sGridCell(pnOrder, nGridW, x + 1, y) && *sGridCell(pnOrder, nGridW, x + 1, y) < nBest &&
-					*sGridCell(pnOwner, nGridW, x + 1, y) == nOwner)
+				if (*sGridCell(pnOrder, nGridW, x + 1, y) && *sGridCell(pnOrder, nGridW, x + 1, y) < nBest && *sGridCell(pnOwner, nGridW, x + 1, y) == nOwner)
 				{
 					dwDirs = 2;
 					nBest = *sGridCell(pnOrder, nGridW, x + 1, y);
 				}
-				if (*sGridCell(pnOrder, nGridW, x - 1, y) && *sGridCell(pnOrder, nGridW, x - 1, y) < nBest &&
-					*sGridCell(pnOwner, nGridW, x - 1, y) == nOwner)
+				if (*sGridCell(pnOrder, nGridW, x - 1, y) && *sGridCell(pnOrder, nGridW, x - 1, y) < nBest && *sGridCell(pnOwner, nGridW, x - 1, y) == nOwner)
 				{
 					dwDirs = 1;
 				}
@@ -1449,32 +1424,28 @@ restart:
 					switch ((nRand + k) % 4)
 					{
 					case 0:
-						if (*sGridCell(pnOwner, nGridW, x, y - 1) == nOwner && *sGridCell(pnDirs, nGridW, x, y - 1) &&
-							*sGridCell(pnDirs, nGridW, x, y - 1) < 15)
+						if (*sGridCell(pnOwner, nGridW, x, y - 1) == nOwner && *sGridCell(pnDirs, nGridW, x, y - 1) && *sGridCell(pnDirs, nGridW, x, y - 1) < 15)
 						{
 							dwDirs |= 128;
 							fSearch = FALSE;
 						}
 						break;
 					case 1:
-						if (*sGridCell(pnOwner, nGridW, x, y + 1) == nOwner && *sGridCell(pnDirs, nGridW, x, y + 1) &&
-							*sGridCell(pnDirs, nGridW, x, y + 1) < 15)
+						if (*sGridCell(pnOwner, nGridW, x, y + 1) == nOwner && *sGridCell(pnDirs, nGridW, x, y + 1) && *sGridCell(pnDirs, nGridW, x, y + 1) < 15)
 						{
 							dwDirs |= 64;
 							fSearch = FALSE;
 						}
 						break;
 					case 2:
-						if (*sGridCell(pnOwner, nGridW, x + 1, y) == nOwner &&
-							*sGridCell(pnDirs, nGridW, x + 1, y) && *sGridCell(pnDirs, nGridW, x + 1, y) < 15)
+						if (*sGridCell(pnOwner, nGridW, x + 1, y) == nOwner && *sGridCell(pnDirs, nGridW, x + 1, y) && *sGridCell(pnDirs, nGridW, x + 1, y) < 15)
 						{
 							dwDirs |= 32;
 							fSearch = FALSE;
 						}
 						break;
 					case 3:
-						if (*sGridCell(pnOwner, nGridW, x - 1, y) == nOwner &&
-							*sGridCell(pnDirs, nGridW, x - 1, y) && *sGridCell(pnDirs, nGridW, x - 1, y) < 15)
+						if (*sGridCell(pnOwner, nGridW, x - 1, y) == nOwner && *sGridCell(pnDirs, nGridW, x - 1, y) && *sGridCell(pnDirs, nGridW, x - 1, y) < 15)
 						{
 							dwDirs |= 16;
 							fSearch = FALSE;
@@ -1658,8 +1629,7 @@ restart:
 	return ptJungleLevel;
 }
 
-static void __fastcall sPlaceJungle(DRLGCOORDS *ptFrom, JUNGLEINFO *ptJungle, int nSide, int nWidth,
-	int nHeight)
+static void __fastcall sPlaceJungle(DRLGCOORDS *ptFrom, JUNGLEINFO *ptJungle, int nSide, int nWidth, int nHeight)
 {
 	int nX;
 	int nY;

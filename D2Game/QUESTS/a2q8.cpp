@@ -16,14 +16,12 @@ void __fastcall A2Q8NpcMessage(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall A2Q8Talk(QUEST *pQuest, QUESTPARAM *pqParam);
 BYTE __fastcall A2Q8Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord);
 
-BYTE __fastcall A2Q8StatusFilter(QUEST *pQuest  , UNIT *hPlayer, void *pGameRecord,
-	void *pPlayerRecord, BYTE *pbStatus)
+BYTE __fastcall A2Q8StatusFilter(QUEST *pQuest  , UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
 {
 	return FALSE;
 }
 
-BYTE __fastcall A2Q7Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer,
-	void *pPlayerRecord)
+BYTE __fastcall A2Q7Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord)
 {
 	void *pRecord;
 	GAME *ptGame;
@@ -62,8 +60,7 @@ void __fastcall A2Q8Init(QUEST *pQuest  )
 	pQuest->pActiveFilter = A2Q8Active;
 }
 
-void __fastcall A2Q8NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A2Q8NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	GAME *ptGame;
 	UNIT *hPlayer;
@@ -76,8 +73,7 @@ void __fastcall A2Q8NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam
 	D2CommonQuestRecordSetBit(pRecord, 31, 0);
 }
 
-void __fastcall A2Q8Talk(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A2Q8Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	GAME *ptGame;
 	UNIT *hPlayer;
@@ -106,8 +102,7 @@ void __fastcall A2Q8Talk(QUEST *pQuest  , QUESTPARAM *pqParam
 	QuestsNpcTable(pQuest, (void *)pqParam->field_14, 378, 0);
 }
 
-BYTE __fastcall A2Q8Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer,
-	void *pPlayerRecord)
+BYTE __fastcall A2Q8Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord)
 {
 	void *pRecord;
 	QUEST *pQuest13;

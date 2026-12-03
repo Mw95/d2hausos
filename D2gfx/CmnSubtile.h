@@ -3,10 +3,10 @@
 
 struct D2GFXCMNINFO
 {
- 	BYTE		*pbBuffer;
- 	int			nPitch;
- 	DWORD		dwHeight;
- 	DWORD		field_0c;
+	BYTE *pbBuffer;
+	int nPitch;
+	DWORD dwHeight;
+	DWORD field_0c;
 };
 
 extern D2GFXCMNINFO gtCmnInfo;

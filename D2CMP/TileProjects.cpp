@@ -7,10 +7,10 @@ typedef struct D2TILEPROJECTRECORD D2TILEPROJECTRECORD;
 
 struct D2TILEPROJECTRECORD
 {
- 	char		szName[MAX_PATH];
- 	D2TILEPROJECT	*ptProject;
- 	D2FINDTILEKEY	**pptFindTiles;
- 	D2TILEPROJECTRECORD	*ptNext;
+	char szName[MAX_PATH];
+	D2TILEPROJECT *ptProject;
+	D2FINDTILEKEY **pptFindTiles;
+	D2TILEPROJECTRECORD *ptNext;
 };
 
 static D2TILEPROJECTRECORD *sgptTileProjects;

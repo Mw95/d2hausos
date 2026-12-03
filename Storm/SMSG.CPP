@@ -1,14 +1,14 @@
 #include "Storm.h"
 #include "StormTpl.h"
 
-#define MSG_TYPE_MESSAGE	1397576519
-#define MSG_TYPE_COMMAND	1397576520
-#define MSG_TYPE_KEYDOWN	1397576521
-#define MSG_TYPE_KEYUP		1397576522
+#define MSG_TYPE_MESSAGE 1397576519
+#define MSG_TYPE_COMMAND 1397576520
+#define MSG_TYPE_KEYDOWN 1397576521
+#define MSG_TYPE_KEYUP 1397576522
 
 struct WNDREC : TSLinkedNode<WNDREC>
 {
-	HWND		hWnd;
+	HWND hWnd;
 };
 
 static TSList<WNDREC, TSGetLink<WNDREC> > sgtMsgWindows;
@@ -60,8 +60,7 @@ static WNDREC *__fastcall SMsgFindWindow(HWND hWnd)
 	return NULL;
 }
 
-BOOL __stdcall SMsgDispatchMessage(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL *pfHandled,
-	LRESULT *plResult)
+BOOL __stdcall SMsgDispatchMessage(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL *pfHandled, LRESULT *plResult)
 {
 	MSGPARAMS tParams;
 	HWND hTarget;

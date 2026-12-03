@@ -5,12 +5,12 @@
 
 static int sgnPal10139478;
 
-#define NUM_PALADIN_SKILLS			30
-#define SKILL_PALADIN_FIRST			96
-#define SKILL_CHARGE				107
-#define SkillsGetType(hSkill)		D2CommonSkillsGetNodeTypeRaw(hSkill)
-#define SKILLSPAL_AROUND_X		{ 0, -1, -2, -1, 0, 1, 2, 1 }
-#define SKILLSPAL_AROUND_Y		{ 2, 1, 0, -1, -2, -1, 0, 1 }
+#define NUM_PALADIN_SKILLS 30
+#define SKILL_PALADIN_FIRST 96
+#define SKILL_CHARGE 107
+#define SkillsGetType(hSkill) D2CommonSkillsGetNodeTypeRaw(hSkill)
+#define SKILLSPAL_AROUND_X {0, -1, -2, -1, 0, 1, 2, 1}
+#define SKILLSPAL_AROUND_Y {2, 1, 0, -1, -2, -1, 0, 1}
 
 void __fastcall SkillsPalDrawChargeTrail(UNIT *ptUnit, DWORD dwLight, DWORD dwPreDraw);
 static BOOL __fastcall SkillsPalOnChargeStart(UNIT *ptUnit, int nLevel);
@@ -31,37 +31,37 @@ void __fastcall SkillsPalOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel);
 void __fastcall SkillsPalOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel);
 
 static const SKILLCLASS sgatPaladinSkills[NUM_PALADIN_SKILLS] =
-{
-	{ 0, -1, SkillsPalOnSacrificeStart, 65535, 0, SkillsPalOnSacrificeUse },
-	{ 0, -1, SkillsPalOnSmiteStart, 65535, 0, NULL },
-	{ 0, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, NULL, 65535, 0, NULL },
-	{ 1803, 28, NULL, 55, 0, NULL },
-	{ 0, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, NULL, 65535, 0, NULL },
-	{ 1815, -1, SkillsPalOnZealStart, 65535, 0, SkillsPalOnZealUse },
-	{ 0, -1, SkillsPalOnChargeStart, 65535, 0, SkillsPalOnChargeUse },
-	{ 0, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, SkillsPalOnVengeanceStart, 65535, 0, NULL },
-	{ 1803, -1, NULL, 65535, 0, SkillsPalOnBlessedHammerUse },
-	{ 0, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, SkillsPalOnConversionStart, 65535, 0, NULL },
-	{ 1810, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, NULL, 65535, 0, NULL },
-	{ 0, 28, NULL, 65535, 0, NULL },
-	{ 0, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, NULL, 65535, 0, SkillsPalOnFistOfTheHeavensUse },
-	{ 0, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, NULL, 65535, 0, NULL },
+	{
+		{0, -1, SkillsPalOnSacrificeStart, 65535, 0, SkillsPalOnSacrificeUse},
+		{0, -1, SkillsPalOnSmiteStart, 65535, 0, NULL},
+		{0, -1, NULL, 65535, 0, NULL},
+		{0, -1, NULL, 65535, 0, NULL},
+		{0, -1, NULL, 65535, 0, NULL},
+		{1803, 28, NULL, 55, 0, NULL},
+		{0, -1, NULL, 65535, 0, NULL},
+		{0, -1, NULL, 65535, 0, NULL},
+		{0, -1, NULL, 65535, 0, NULL},
+		{0, -1, NULL, 65535, 0, NULL},
+		{1815, -1, SkillsPalOnZealStart, 65535, 0, SkillsPalOnZealUse},
+		{0, -1, SkillsPalOnChargeStart, 65535, 0, SkillsPalOnChargeUse},
+		{0, -1, NULL, 65535, 0, NULL},
+		{0, -1, NULL, 65535, 0, NULL},
+		{0, -1, NULL, 65535, 0, NULL},
+		{0, -1, SkillsPalOnVengeanceStart, 65535, 0, NULL},
+		{1803, -1, NULL, 65535, 0, SkillsPalOnBlessedHammerUse},
+		{0, -1, NULL, 65535, 0, NULL},
+		{0, -1, NULL, 65535, 0, NULL},
+		{0, -1, NULL, 65535, 0, NULL},
+		{0, -1, SkillsPalOnConversionStart, 65535, 0, NULL},
+		{1810, -1, NULL, 65535, 0, NULL},
+		{0, -1, NULL, 65535, 0, NULL},
+		{0, 28, NULL, 65535, 0, NULL},
+		{0, -1, NULL, 65535, 0, NULL},
+		{0, -1, NULL, 65535, 0, SkillsPalOnFistOfTheHeavensUse},
+		{0, -1, NULL, 65535, 0, NULL},
+		{0, -1, NULL, 65535, 0, NULL},
+		{0, -1, NULL, 65535, 0, NULL},
+		{0, -1, NULL, 65535, 0, NULL},
 };
 
 void __fastcall SkillsPalDrawChargeTrail(UNIT *ptUnit, DWORD dwLight, DWORD dwPreDraw)
@@ -123,8 +123,7 @@ void __fastcall SkillsPalDrawChargeTrail(UNIT *ptUnit, DWORD dwLight, DWORD dwPr
 		ptUnit->nAnimPos = (DWORD)(nFrameNow << 8);
 		if (fPerspective)
 		{
-			D2gfxScaleProjectPointDepth(D2CommonUnitGetXFixed(ptUnit), D2CommonUnitGetYFixed(ptUnit),
-				96, &nScreenX, &nScreenY, 0);
+			D2gfxScaleProjectPointDepth(D2CommonUnitGetXFixed(ptUnit), D2CommonUnitGetYFixed(ptUnit), 96, &nScreenX, &nScreenY, 0);
 			nScreenX += ScrollGetOffsetX();
 			nScreenY += ScrollGetOffsetY();
 		}
@@ -505,7 +504,7 @@ static void __fastcall SkillsPalOnZealUse(UNIT *ptUnit, int nLevel)
 	D2CommonPathTurnToSquare(ptUnit->ptPath, ((int)D2CommonUnitGetX(ptTarget)), ((int)D2CommonUnitGetY(ptTarget)), 0);
 	D2CommonSkillsSetNodeScratchD(hSkill, ptTarget->eType);
 	D2CommonSkillsSetNodeScratchE(hSkill, ptTarget->dwId);
-	SkillsSetMissileSlowerByPercent(ptUnit, (int)D2CommonSkillsGetTypeParamTwo(SkillsGetType (hSkill)));
+	SkillsSetMissileSlowerByPercent(ptUnit, (int)D2CommonSkillsGetTypeParamTwo(SkillsGetType(hSkill)));
 	UnitSndPlayHitSounds(ptUnit, ptUnit->dwMode, 1);
 }
 
@@ -548,8 +547,7 @@ void __fastcall SkillsPalUpdateSanctuary(UNIT *ptUnit)
 			tCreate.nY = (int)D2CommonUnitGetY(ptUnit) + nDY + 2;
 			ptMissile = MissileSpawnFromArgs(&tCreate);
 			if (ptMissile)
-				D2CommonPathSetFacingImmediate(ptMissile->ptPath,
-					D2CommonSeedRand(&ptUnit->tSeed, 64));
+				D2CommonPathSetFacingImmediate(ptMissile->ptPath, D2CommonSeedRand(&ptUnit->tSeed, 64));
 		}
 	}
 }

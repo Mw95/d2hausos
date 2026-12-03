@@ -63,7 +63,7 @@ typedef struct GUILDROSTER GUILDROSTER;
 
 void __stdcall GuildsSetAllChanged(PTGUILDDATA hGuildData, BOOL fSet);
 
-void __stdcall GuildsNothing(DWORD dwUnused1)
+void __stdcall GuildNothing(DWORD dwUnused1)
 {
 }
 
@@ -205,11 +205,9 @@ int __stdcall GuildsWriteRoster(PTGUILDDATA hGuildData, BYTE *pbBuffer, int nSiz
 		return 0;
 	ptGR->wSize = wSize;
 	i = 0;
-	for (pNode = hGuildData->ptMemberList; pNode != NULL && i < (int)hGuildData->bMembers; pNode
-		= pNode->ptNext)
+	for (pNode = hGuildData->ptMemberList; pNode != NULL && i < (int)hGuildData->bMembers; pNode = pNode->ptNext)
 	{
-		FogStringPackPack(&sgtGuildStrPack, pNode->szName, ptGR->atMembers[i].abName,
-			sizeof(ptGR->atMembers[i].abName), FALSE);
+		FogStringPackPack(&sgtGuildStrPack, pNode->szName, ptGR->atMembers[i].abName, sizeof(ptGR->atMembers[i].abName), FALSE);
 		ptGR->atMembers[i].bMemberId = pNode->bMemberId;
 		ptGR->atMembers[i].field_0d = pNode->field_11;
 		ptGR->atMembers[i].field_0e = pNode->field_12;
@@ -314,8 +312,7 @@ static __inline void GuildsUnpackSave(PTGUILDDATA ptGuild)
 	ptGuild->nGuildPostCursor = wLength;
 }
 
-BOOL __stdcall GuildsReceiveSave(PTGUILDDATA hGuildData, DWORD dwUnused, WORD wChunk, WORD wOffset,
-	WORD wTotal, const BYTE *pbChunk)
+BOOL __stdcall GuildsReceiveSave(PTGUILDDATA hGuildData, DWORD dwUnused, WORD wChunk, WORD wOffset, WORD wTotal, const BYTE *pbChunk)
 {
 #line 546
 	D2ASSERT(hGuildData);
@@ -348,8 +345,7 @@ BOOL __stdcall GuildsReceiveSave(PTGUILDDATA hGuildData, DWORD dwUnused, WORD wC
 	return TRUE;
 }
 
-static __inline void GuildsAddMember(PTGUILDDATA ptGuild, const char *pszName, BYTE bMemberId, BYTE bField11,
-	WORD wField12, WORD wFlags, DWORD dwDonated)
+static __inline void GuildsAddMember(PTGUILDDATA ptGuild, const char *pszName, BYTE bMemberId, BYTE bField11, WORD wField12, WORD wFlags, DWORD dwDonated)
 {
 	PTGUILDLISTNODE pNode;
 
@@ -390,10 +386,8 @@ static __inline void GuildsUnpackRoster(PTGUILDDATA ptGuild)
 		FogStringPackCreate(&sgtGuildStrPack, 6, GUILD_NAME_ALPHABET);
 	for (i = 0; i < (int)ptGuild->bMembers; i++)
 	{
-		FogStringPackUnpack(&sgtGuildStrPack, szName, ptGR->atMembers[i].abName,
-			sizeof(ptGR->atMembers[i].abName), sizeof(szName));
-		GuildsAddMember(ptGuild, szName, ptGR->atMembers[i].bMemberId, ptGR->atMembers[i].field_0d,
-			ptGR->atMembers[i].field_0e, ptGR->atMembers[i].field_10, ptGR->atMembers[i].field_12);
+		FogStringPackUnpack(&sgtGuildStrPack, szName, ptGR->atMembers[i].abName, sizeof(ptGR->atMembers[i].abName), sizeof(szName));
+		GuildsAddMember(ptGuild, szName, ptGR->atMembers[i].bMemberId, ptGR->atMembers[i].field_0d, ptGR->atMembers[i].field_0e, ptGR->atMembers[i].field_10, ptGR->atMembers[i].field_12);
 	}
 #line 632
 	D2FREEPOOL(ptGuild->pPool, ptGuild->pbRosterData);
@@ -402,8 +396,7 @@ static __inline void GuildsUnpackRoster(PTGUILDDATA ptGuild)
 	ptGuild->wRosterDataTotalSize = 0;
 }
 
-BOOL __stdcall GuildsReceiveRoster(PTGUILDDATA hGuildData, DWORD dwUnused, WORD wChunk, WORD wOffset,
-	WORD wTotal, const BYTE *pbChunk)
+BOOL __stdcall GuildsReceiveRoster(PTGUILDDATA hGuildData, DWORD dwUnused, WORD wChunk, WORD wOffset, WORD wTotal, const BYTE *pbChunk)
 {
 #line 652
 	D2ASSERT(hGuildData);
@@ -427,8 +420,7 @@ BOOL __stdcall GuildsReceiveRoster(PTGUILDDATA hGuildData, DWORD dwUnused, WORD 
 	hGuildData->wRosterDataReceived += wChunk;
 	if (hGuildData->wRosterDataReceived != wTotal)
 		return TRUE;
-	if (hGuildData->pbRosterData != NULL && hGuildData->wRosterDataReceived
-		== hGuildData->wRosterDataTotalSize)
+	if (hGuildData->pbRosterData != NULL && hGuildData->wRosterDataReceived == hGuildData->wRosterDataTotalSize)
 		GuildsUnpackRoster(hGuildData);
 	if (hGuildData->pbRosterData != NULL)
 	{
@@ -448,7 +440,7 @@ DWORD __stdcall GuildsGetActive(PTGUILDDATA hGuildData)
 	return hGuildData->dwActive;
 }
 
-void __stdcall GuildsSetChanged(PTGUILDDATA hGuildData, BOOL fSet)
+void __stdcall GuildSetChanged(PTGUILDDATA hGuildData, BOOL fSet)
 {
 #line 711
 	D2ASSERT(hGuildData);
@@ -458,7 +450,7 @@ void __stdcall GuildsSetChanged(PTGUILDDATA hGuildData, BOOL fSet)
 		hGuildData->dwFlags &= ~16;
 }
 
-DWORD __stdcall GuildsGetChanged(PTGUILDDATA hGuildData)
+DWORD __stdcall GuildGetChanged(PTGUILDDATA hGuildData)
 {
 #line 728
 	D2ASSERT(hGuildData);
@@ -473,7 +465,7 @@ void __stdcall GuildsSetAllChanged(PTGUILDDATA hGuildData, BOOL fSet)
 		hGuildData->dwFlags |= 64;
 	else
 		hGuildData->dwFlags &= ~64;
-	GuildsSetChanged(hGuildData, fSet);
+	GuildSetChanged(hGuildData, fSet);
 
 }
 
@@ -484,28 +476,28 @@ DWORD __stdcall GuildsGetEmblemChanged(PTGUILDDATA hGuildData)
 	return hGuildData->dwFlags & 64;
 }
 
-BYTE * __stdcall GuildsGetTag(PTGUILDDATA hGuildData)
+BYTE * __stdcall GuildGetTag(PTGUILDDATA hGuildData)
 {
 #line 775
 	D2ASSERT(hGuildData);
 	return hGuildData->szTag;
 }
 
-BYTE * __stdcall GuildsGetName(PTGUILDDATA hGuildData)
+BYTE * __stdcall GuildGetName(PTGUILDDATA hGuildData)
 {
 #line 788
 	D2ASSERT(hGuildData);
 	return hGuildData->szName;
 }
 
-BYTE * __stdcall GuildsGetWebLink(PTGUILDDATA hGuildData)
+BYTE * __stdcall GuildGetWebLink(PTGUILDDATA hGuildData)
 {
 #line 801
 	D2ASSERT(hGuildData);
 	return hGuildData->szWebLink;
 }
 
-void __stdcall GuildsSetWebLink(PTGUILDDATA hGuildData, const void *pSrc)
+void __stdcall GuildSetWebLink(PTGUILDDATA hGuildData, const void *pSrc)
 {
 #line 814
 	D2ASSERT(hGuildData);
@@ -514,14 +506,14 @@ void __stdcall GuildsSetWebLink(PTGUILDDATA hGuildData, const void *pSrc)
 	hGuildData->dwFlags |= 16;
 }
 
-BYTE * __stdcall GuildsGetCharter(PTGUILDDATA hGuildData)
+BYTE * __stdcall GuildGetCharter(PTGUILDDATA hGuildData)
 {
 #line 831
 	D2ASSERT(hGuildData);
 	return hGuildData->szCharter;
 }
 
-void __stdcall GuildsSetCharter(PTGUILDDATA hGuildData, const void *pSrc)
+void __stdcall GuildSetCharter(PTGUILDDATA hGuildData, const void *pSrc)
 {
 #line 844
 	D2ASSERT(hGuildData);
@@ -537,7 +529,7 @@ DWORD __stdcall GuildsGetMembers(PTGUILDDATA hGuildData)
 	return hGuildData->bMembers;
 }
 
-void __stdcall GuildsGetEmblem(PTGUILDDATA hGuildData, BYTE *pbOut1, BYTE *pbOut2, BYTE *pbOut3)
+void __stdcall GuildGetEmblem(PTGUILDDATA hGuildData, BYTE *pbOut1, BYTE *pbOut2, BYTE *pbOut3)
 {
 #line 874
 	D2ASSERT(hGuildData);
@@ -546,7 +538,7 @@ void __stdcall GuildsGetEmblem(PTGUILDDATA hGuildData, BYTE *pbOut1, BYTE *pbOut
 	*pbOut3 = hGuildData->bEmblemColor2;
 }
 
-void __stdcall GuildsSetEmblem(PTGUILDDATA hGuildData, BYTE bVal1, BYTE bVal2, BYTE bVal3)
+void __stdcall GuildSetEmblem(PTGUILDDATA hGuildData, BYTE bVal1, BYTE bVal2, BYTE bVal3)
 {
 #line 890
 	D2ASSERT(hGuildData);
@@ -563,7 +555,7 @@ DWORD __stdcall GuildsGetByteAfterEmblem(PTGUILDDATA hGuildData)
 	return hGuildData->field_228;
 }
 
-DWORD __stdcall GuildsGetFlags(PTGUILDDATA hGuildData)
+DWORD __stdcall GuildGetFlags(PTGUILDDATA hGuildData)
 {
 #line 921
 	D2ASSERT(hGuildData);
@@ -876,8 +868,7 @@ DWORD __stdcall GuildsCopyPostBuffer(PTGUILDDATA hGuildData, void *pDst)
 	return (DWORD)hGuildData->nGuildPostCursor;
 }
 
-void __stdcall GuildsPostReceive(PTGUILDDATA hGuildData, WORD wSize, WORD wOffset, WORD wTotalSize,
-	const void *pData)
+void __stdcall GuildsPostReceive(PTGUILDDATA hGuildData, WORD wSize, WORD wOffset, WORD wTotalSize, const void *pData)
 {
 #line 1393
 	D2ASSERT(hGuildData);

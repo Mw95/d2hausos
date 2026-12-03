@@ -64,15 +64,13 @@ typedef struct HLOCKEDREGION__ { int unused; } *HLOCKEDREGION;
 static TSExportTableSync<RGN, HREGION, HLOCKEDREGION, CCritSect, 1> sgtRgnTable;
 
 void __fastcall SRgnReset(RGN *ptRgn);
-void __fastcall SRgnCombineSource(SOURCEARRAY *ptSources, DWORD dwFirst, DWORD dwCount, BOOL fOverlap,
-	const RECTF *prc, DWORD dwParam, DWORD dwOrder);
+void __fastcall SRgnCombineSource(SOURCEARRAY *ptSources, DWORD dwFirst, DWORD dwCount, BOOL fOverlap, const RECTF *prc, DWORD dwParam, DWORD dwOrder);
 void __fastcall SRgnCompactSources(SOURCEARRAY *ptSources);
 void __fastcall SRgnApplyMode(SOURCEARRAY *ptSources, int nMode);
 void __fastcall SRgnFindParams(RGN *ptRgn, const RECTF *prc);
 void __fastcall SRgnBuildRects(RGN *ptRgn);
 void __fastcall SRgnRectfArrayMerge(RECTFARRAY *ptRects);
-void __fastcall SRgnRectfArrayAddClipped(RECTFARRAY *ptRects, DWORD dwFirst, DWORD dwCount,
-	const RECTF *prc);
+void __fastcall SRgnRectfArrayAddClipped(RECTFARRAY *ptRects, DWORD dwFirst, DWORD dwCount, const RECTF *prc);
 int __cdecl SRgnCompareParams(const void *p1, const void *p2);
 int __cdecl SRgnCompareRects(const void *p1, const void *p2);
 
@@ -111,8 +109,7 @@ static __inline void SRgnSourceClear(SOURCEARRAY *ptSources, DWORD dwIndex)
 	ptSource->dwFlags = 0;
 }
 
-static __inline void SRgnAddSource(SOURCEARRAY *ptSources, const RECTF *prc, DWORD dwParam, DWORD dwOrder,
-	DWORD dwFlags)
+static __inline void SRgnAddSource(SOURCEARRAY *ptSources, const RECTF *prc, DWORD dwParam, DWORD dwOrder, DWORD dwFlags)
 {
 	_SOURCE *ptSource;
 
@@ -178,14 +175,12 @@ void __stdcall SRgnCombineRectf(HANDLE hRgn, const RECTF *prc, DWORD dwParam, in
 		if (nMode == SRGN_OR || nMode == SRGN_PARAM)
 		{
 			if (SRgnRectfIsSet(prc))
-				SRgnAddSource(&ptRgn->tSources, prc, dwParam, ++ptRgn->dwSequence,
-					nMode == SRGN_PARAM ? SOURCE_NOAREA : 0);
+				SRgnAddSource(&ptRgn->tSources, prc, dwParam, ++ptRgn->dwSequence, nMode == SRGN_PARAM ? SOURCE_NOAREA : 0);
 		}
 		else
 		{
 			if (SRgnRectfIsSet(prc))
-				SRgnCombineSource(&ptRgn->tSources, 0, ptRgn->tSources.Count(), FALSE, prc, dwParam,
-					++ptRgn->dwSequence);
+				SRgnCombineSource(&ptRgn->tSources, 0, ptRgn->tSources.Count(), FALSE, prc, dwParam, ++ptRgn->dwSequence);
 			SRgnApplyMode(&ptRgn->tSources, nMode);
 			SRgnCompactSources(&ptRgn->tSources);
 		}
@@ -195,8 +190,7 @@ void __stdcall SRgnCombineRectf(HANDLE hRgn, const RECTF *prc, DWORD dwParam, in
 	sgtRgnTable.Unlock(nLocked);
 }
 
-void __fastcall SRgnCombineSource(SOURCEARRAY *ptSources, DWORD dwFirst, DWORD dwCount, BOOL fOverlap,
-	const RECTF *prc, DWORD dwParam, DWORD dwOrder)
+void __fastcall SRgnCombineSource(SOURCEARRAY *ptSources, DWORD dwFirst, DWORD dwCount, BOOL fOverlap, const RECTF *prc, DWORD dwParam, DWORD dwOrder)
 {
 	BOOL fOverlaps = fOverlap;
 
@@ -246,12 +240,9 @@ void __fastcall SRgnCombineSource(SOURCEARRAY *ptSources, DWORD dwFirst, DWORD d
 			for (DWORD k = 0; k < 5; k++)
 			{
 				if (afIn[k][0])
-					SRgnCombineSource(ptSources, i + 1, dwCount, fOverlaps || afIn[k][1], &atPart[k], dwParam,
-						dwOrder);
+					SRgnCombineSource(ptSources, i + 1, dwCount, fOverlaps || afIn[k][1], &atPart[k], dwParam, dwOrder);
 				if (afIn[k][1])
-					SRgnAddSource(ptSources, &atPart[k], (*ptSources)[i].dwParam, (*ptSources)[i].dwSequence,
-						((*ptSources)[i].dwFlags & ~(SOURCE_NEW | SOURCE_OVERLAP))
-						| (afIn[k][0] ? SOURCE_OVERLAP : 0));
+					SRgnAddSource(ptSources, &atPart[k], (*ptSources)[i].dwParam, (*ptSources)[i].dwSequence, ((*ptSources)[i].dwFlags & ~(SOURCE_NEW | SOURCE_OVERLAP)) | (afIn[k][0] ? SOURCE_OVERLAP : 0));
 			}
 
 			SRgnSourceClear(ptSources, i);
@@ -534,8 +525,7 @@ void __fastcall SRgnRectfArrayMerge(RECTFARRAY *ptRects)
 		{
 			RECTF *aprc[2] = {&(*ptRects)[i], &(*ptRects)[j]};
 
-			if (aprc[0]->flLeft == aprc[1]->flLeft && aprc[0]->flRight == aprc[1]->flRight
-				&& (aprc[0]->flTop == aprc[1]->flBottom || aprc[1]->flTop == aprc[0]->flBottom))
+			if (aprc[0]->flLeft == aprc[1]->flLeft && aprc[0]->flRight == aprc[1]->flRight && (aprc[0]->flTop == aprc[1]->flBottom || aprc[1]->flTop == aprc[0]->flBottom))
 			{
 				aprc[0]->flTop = min(aprc[0]->flTop, aprc[1]->flTop);
 				aprc[0]->flBottom = max(aprc[0]->flBottom, aprc[1]->flBottom);
@@ -574,8 +564,7 @@ void __fastcall SRgnRectfArrayMerge(RECTFARRAY *ptRects)
 		}
 }
 
-void __fastcall SRgnRectfArrayAddClipped(RECTFARRAY *ptRects, DWORD dwFirst, DWORD dwCount,
-	const RECTF *prc)
+void __fastcall SRgnRectfArrayAddClipped(RECTFARRAY *ptRects, DWORD dwFirst, DWORD dwCount, const RECTF *prc)
 {
 	for (DWORD i = dwFirst; i < dwCount; i++)
 	{
@@ -703,9 +692,7 @@ BOOL __stdcall SRgnIsPointInRegionf(HANDLE hRgn, float fX, float fY)
 	BOOL fIn = FALSE;
 
 	for (DWORD i = 0; i < dwSources; ++i)
-		if (!(ptSources[i].dwFlags & SOURCE_NOAREA)
-			&& fX >= ptSources[i].tRect.flLeft && fY >= ptSources[i].tRect.flTop
-			&& fX < ptSources[i].tRect.flRight && fY < ptSources[i].tRect.flBottom)
+		if (!(ptSources[i].dwFlags & SOURCE_NOAREA) && fX >= ptSources[i].tRect.flLeft && fY >= ptSources[i].tRect.flTop && fX < ptSources[i].tRect.flRight && fY < ptSources[i].tRect.flBottom)
 		{
 			fIn = TRUE;
 			break;

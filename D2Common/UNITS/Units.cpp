@@ -566,8 +566,7 @@ void __stdcall UnitUpdateMonsterSpeed(PTUNIT ptUnit)
 	ptUnit->nAnimRate = ptMonStats->nWalkAnimRate * nSpeed / 100;
 }
 
-PTUNITLOOKUPREC __stdcall UnitGetLookupBytes(DWORD dwArg1Unused, DWORD dwIndex, DWORD *pdwWalkVelocity,
-	DWORD *pdwRunVelocity)
+PTUNITLOOKUPREC __stdcall UnitGetLookupBytes(DWORD dwArg1Unused, DWORD dwIndex, DWORD *pdwWalkVelocity, DWORD *pdwRunVelocity)
 {
 	PTUNITLOOKUPREC ptRec;
 
@@ -643,8 +642,7 @@ static __inline void UnitStartAnimSequence(PTUNIT ptUnit)
 	ptUnit->nSeqPos = 0;
 	ptUnit->nSeqRate = 256;
 	ptUnit->nAnimLength = D2CommonSequenceGetFrameCount(ptUnit) << 8;
-	D2CommonTokTblsGetFrameData(ptUnit->hAnimSequence, ptUnit->nSeqPos, &dwOut1, &dwOut2,
-		&dwOut3, &dwOut4);
+	D2CommonTokTblsGetFrameData(ptUnit->hAnimSequence, ptUnit->nSeqPos, &dwOut1, &dwOut2, &dwOut3, &dwOut4);
 	ptUnit->dwSeqMode = dwOut1;
 	ptUnit->nAnimPos = dwOut2 << 8;
 	ptUnit->bAnimEvent = (BYTE)dwOut4;
@@ -912,8 +910,7 @@ void __stdcall UnitStepAnimState(PTUNIT ptUnit)
 			ptUnit->nSeqPos -= ptUnit->nSeqLength;
 		dwOldFrame = ptUnit->dwSeqMode;
 		ptUnit->nAnimLength -= dwRate;
-		D2CommonTokTblsGetFrameData(hAnimSequence, ptUnit->nSeqPos, &dwOut1, &dwOut2,
-			&dwOut3, &dwOut4);
+		D2CommonTokTblsGetFrameData(hAnimSequence, ptUnit->nSeqPos, &dwOut1, &dwOut2, &dwOut3, &dwOut4);
 		ptUnit->dwSeqMode = dwOut1;
 		ptUnit->nAnimPos = dwOut2 << 8;
 		ptUnit->bAnimEvent = (BYTE)dwOut4;
@@ -1265,8 +1262,7 @@ void __stdcall UnitUpdateAnimRate(PTUNIT ptUnit)
 			hLeft = (HUNIT)D2CommonINVENTORYGetLocSlot(dwInventory, 5);
 			if (!D2CommonITEMSTestEffectsActive(hLeft))
 				hLeft = NULL;
-			if (hRight != NULL && hLeft != NULL && D2CommonITEMSIsWeapon(hRight)
-				&& D2CommonITEMSIsWeapon(hLeft))
+			if (hRight != NULL && hLeft != NULL && D2CommonITEMSIsWeapon(hRight) && D2CommonITEMSIsWeapon(hLeft))
 				nSum += 10;
 		}
 		if (nSum < 15)
@@ -1620,8 +1616,7 @@ void __stdcall UnitAddAnimOverlay(PTUNIT ptUnit, DWORD eOverlay, int nFrames)
 	pRecord = (void *)D2CommonStatsFindListByMask(ptUnit, 128);
 	if (pRecord == NULL)
 	{
-		pRecord = (void *)D2CommonStatsAllocList(ptUnit->dwMemPool, 128, pRecord, ptUnit->eType,
-			ptUnit->dwId);
+		pRecord = (void *)D2CommonStatsAllocList(ptUnit->dwMemPool, 128, pRecord, ptUnit->eType, ptUnit->dwId);
 		D2CommonStatsUnitLinkList(ptUnit, pRecord);
 	}
 #line 3630
@@ -1629,7 +1624,7 @@ void __stdcall UnitAddAnimOverlay(PTUNIT ptUnit, DWORD eOverlay, int nFrames)
 #line 3631
 	D2ASSERT(nFrames < 256);
 	D2CommonStatsUnitSetHasOverlay(ptUnit);
-	D2CommonStatsListSetValuePacked(pRecord, 176, eOverlay & 255, nFrames);
+	D2CommonStatsListSetValuePacked(pRecord, 178, eOverlay & 255, nFrames);
 	D2CommonUnitRoomAddToChangedList(ptUnit);
 }
 
@@ -1857,9 +1852,7 @@ int __stdcall UnitCalcArmorClassWithBonus(HUNIT hUnit)
 		{
 #line 3912
 			D2ASSERT(hShield);
-			nValue += D2CommonSkillsCalcParamThreeByLevel(SKILL_HOLY_SHIELD,
-				D2CommonSkillsCalcNodeLevel(hUnit, ptSkill,
-				1)) * D2CommonStatsUnitGetValue(hShield, 31) / 100;
+			nValue += D2CommonSkillsCalcParamThreeByLevel(SKILL_HOLY_SHIELD, D2CommonSkillsCalcNodeLevel(hUnit, ptSkill, 1)) * D2CommonStatsUnitGetValue(hShield, 31) / 100;
 		}
 	}
 	nPercent = (int)D2CommonStatsGetTotalValue(hUnit, 171);
@@ -2014,8 +2007,7 @@ DWORD __stdcall UnitGetWeaponNumber(HUNIT hUnit)
 	return 0;
 }
 
-static BOOL __fastcall UnitTestLineCollision(DWORD dwX1, DWORD dwY1, int nSize1, DWORD dwX2, DWORD dwY2, int nSize2,
-	GAMEROOM *hRoom, DWORD dwMask);
+static BOOL __fastcall UnitTestLineCollision(DWORD dwX1, DWORD dwY1, int nSize1, DWORD dwX2, DWORD dwY2, int nSize2, GAMEROOM *hRoom, DWORD dwMask);
 
 BOOL __stdcall UnitTestLineBlockedToPoint(HUNIT hUnit, DWORD dwX, DWORD dwY, DWORD dwMask)
 {
@@ -2035,8 +2027,7 @@ BOOL __stdcall UnitTestLineBlockedToPoint(HUNIT hUnit, DWORD dwX, DWORD dwY, DWO
 	return UnitTestLineCollision(dwUnitX, dwUnitY, (int)dwSize, dwX, dwY, 2, (GAMEROOM *)dwRoom, dwMask);
 }
 
-static BOOL __fastcall UnitTestLineCollision(DWORD dwX1, DWORD dwY1, int nSize1, DWORD dwX2, DWORD dwY2, int nSize2,
-	GAMEROOM *hRoom, DWORD dwMask)
+static BOOL __fastcall UnitTestLineCollision(DWORD dwX1, DWORD dwY1, int nSize1, DWORD dwX2, DWORD dwY2, int nSize2, GAMEROOM *hRoom, DWORD dwMask)
 {
 	DWORD dwMinX1;
 	DWORD dwMaxX1;
@@ -2140,8 +2131,7 @@ BOOL __stdcall UnitTestLineBlocked(HUNIT hUnit1, HUNIT hUnit2, DWORD dwMask)
 	dwX2 = UnitGetX(hUnit2);
 	dwY2 = UnitGetY(hUnit2);
 	dwSize2 = UnitGetSizeX(hUnit2);
-	return UnitTestLineCollision(dwX1, dwY1, (int)dwSize1, dwX2, dwY2, (int)dwSize2, (GAMEROOM *)dwRoom,
-		dwMask);
+	return UnitTestLineCollision(dwX1, dwY1, (int)dwSize1, dwX2, dwY2, (int)dwSize2, (GAMEROOM *)dwRoom, dwMask);
 }
 
 BOOL __stdcall UnitTestLineBlockedIgnoring(HUNIT hUnit1, HUNIT hUnit2, DWORD dwMask)
@@ -2380,10 +2370,7 @@ BYTE __stdcall UnitTestEquipSlotConflict(HUNIT hUnit, DWORD dwItemArg)
 		dwSlotB = D2CommonINVENTORYGetLocSlot(dwContainer, 5);
 		if (!D2CommonITEMSTestEffectsActive(dwSlotB))
 			dwSlotB = 0;
-		if (dwSlotA != 0 && dwSlotB != 0 &&
-			!D2CommonITEMSGetTypeTwoHanded(dwSlotA) && !D2CommonITEMSGetTypeTwoHanded(dwSlotB) &&
-			hUnit->eType == UNIT_PLAYER && hUnit->dwClassId == 4 &&
-			dwItemArg != D2CommonINVENTORYFindEquippedMatch(dwContainer))
+		if (dwSlotA != 0 && dwSlotB != 0 && !D2CommonITEMSGetTypeTwoHanded(dwSlotA) && !D2CommonITEMSGetTypeTwoHanded(dwSlotB) && hUnit->eType == UNIT_PLAYER && hUnit->dwClassId == 4 && dwItemArg != D2CommonINVENTORYFindEquippedMatch(dwContainer))
 		{
 			return 6;
 		}

@@ -149,7 +149,13 @@ BOOL __fastcall BNetConnect(void)
 	fApplied = gptComInt->pfnApplyPatch(&dwRestart);
 	if (dwRestart)
 	{
+		BOOL fSkipToOpen;
+
+		fSkipToOpen = FALSE;
+		if (geMode == LAUNCHMODE_OPENBATTLENET)
+			fSkipToOpen = TRUE;
 		StormSRegSaveValue("Diablo II", "UseCmdLine", 0, 1);
+		StormSRegSaveValue("Diablo II", "Skip To Open", 0, fSkipToOpen);
 		D2WinCloseGraphics();
 		gptComInt->pfnDisconnect();
 		sgfConnecting = FALSE;
@@ -172,6 +178,17 @@ BOOL __fastcall BNetConnect(void)
 	return gptComInt->pfnIsConnected() != 0;
 }
 
+void __cdecl BNetDelete(void *pv)
+{
+	if (pv)
+		StormSMemFree(pv, "delete", -1, 0);
+}
+
+void * __cdecl BNetNew(DWORD dwSize)
+{
+	return StormSMemAlloc(dwSize, "new", -1, 0);
+}
+
 BOOL __fastcall BNetLogin(INIT_PARAMS *ptParams, BOOL fNewAccount)
 {
 	D2LAUNCHERRINFO tPending;
@@ -185,8 +202,7 @@ BOOL __fastcall BNetLogin(INIT_PARAMS *ptParams, BOOL fNewAccount)
 	}
 	if (sgfLoggedIn)
 	{
-		((void (__cdecl *)(const char *))FogErrorManagerLog)(
-			"WARNING: Trying to log in when already logged in!.");
+		((void (__cdecl *)(const char *))FogErrorManagerLog)("WARNING: Trying to log in when already logged in!.");
 		return TRUE;
 	}
 	MainMenusWaitBox();
@@ -265,17 +281,6 @@ BOOL __fastcall BNetLogin(INIT_PARAMS *ptParams, BOOL fNewAccount)
 	return FALSE;
 }
 
-void __cdecl BNetDelete(void *pv)
-{
-	if (pv)
-		StormSMemFree(pv, "delete", -1, 0);
-}
-
-void * __cdecl BNetNew(DWORD dwSize)
-{
-	return StormSMemAlloc(dwSize, "new", -1, 0);
-}
-
 static BOOL __fastcall BNetError(D2LAUNCHERRINFO *errInfo)
 {
 
@@ -327,7 +332,7 @@ static BOOL __fastcall BNetError(D2LAUNCHERRINFO *errInfo)
 	{
 
 		Unicode awszParm[512];
-#line 519
+#line 523
 		D2ASSERT(errInfo->parm != NULL);
 		Unicode::win2Unicode(awszParm, errInfo->parm, 512);
 		D2LangUnicodestrncpy(awszTitle, (const WORD *)D2LangStrGetStringByIndex(5247), 512);

@@ -4,7 +4,7 @@
 #include "D2Direct3DImports.h"
 #include "D2Macros.h"
 
-#define INVALID_HARDWARE_ADDRESS	0
+#define INVALID_HARDWARE_ADDRESS 0
 
 static inline D3DTEXCACHEITEM *D3DTexUsedPopFront(D3DCACHE *tCache)
 {

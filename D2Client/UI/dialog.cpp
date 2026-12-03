@@ -2,7 +2,7 @@
 #include "D2Client.h"
 #include "D2Macros.h"
 #ifndef WM_MOUSEWHEEL
-#define WM_MOUSEWHEEL	522
+#define WM_MOUSEWHEEL 522
 #endif
 
 static int sgnDialog1013cf18 = 0;
@@ -25,30 +25,30 @@ static void __stdcall UIDialogOnMouseMove(_PARAMS *ptMsg);
 static void __stdcall UIDialogOnMouseWheel(_PARAMS *ptMsg);
 
 static CLIENTMSGHANDLER sgatDialogHandlers[14] =
-{
-	{ 3, VK_SPACE, UIDialogOnSpaceKey },
-	{ 3, VK_SPACE, UIDialogOnSpaceKey },
-	{ 0, WM_LBUTTONUP, UIDialogOnButtonUp },
-	{ 0, WM_LBUTTONDOWN, UIDialogOnButtonDown },
-	{ 0, WM_RBUTTONUP, UIDialogOnButtonUp },
-	{ 0, WM_RBUTTONDOWN, UIDialogOnButtonDown },
-	{ 3, VK_UP, UIDialogOnUpKey },
-	{ 3, VK_DOWN, UIDialogOnDownKey },
-	{ 3, VK_RIGHT, UIDialogOnRightKey },
-	{ 3, VK_LEFT, UIDialogOnLeftKey },
-	{ 3, VK_RETURN, UIDialogOnEnterKey },
-	{ 3, VK_ESCAPE, UIDialogOnEscapeKey },
-	{ 0, WM_CHAR, UIDialogOnChar },
-	{ 0, WM_MOUSEMOVE, UIDialogOnMouseMove },
+	{
+		{3, VK_ESCAPE, UIDialogOnSpaceKey},
+		{3, VK_ESCAPE, UIDialogOnSpaceKey},
+		{0, WM_LBUTTONUP, UIDialogOnButtonUp},
+		{0, WM_LBUTTONDOWN, UIDialogOnButtonDown},
+		{0, WM_RBUTTONUP, UIDialogOnButtonUp},
+		{0, WM_RBUTTONDOWN, UIDialogOnButtonDown},
+		{3, VK_UP, UIDialogOnUpKey},
+		{3, VK_DOWN, UIDialogOnDownKey},
+		{3, VK_RIGHT, UIDialogOnRightKey},
+		{3, VK_LEFT, UIDialogOnLeftKey},
+		{3, VK_RETURN, UIDialogOnEnterKey},
+		{3, VK_ESCAPE, UIDialogOnEscapeKey},
+		{0, WM_CHAR, UIDialogOnChar},
+		{0, WM_MOUSEMOVE, UIDialogOnMouseMove},
 };
 
 static CLIENTMSGHANDLER sgatDialogWheel[1] =
-{
-	{ 0, WM_MOUSEWHEEL, UIDialogOnMouseWheel },
+	{
+		{0, WM_MOUSEWHEEL, UIDialogOnMouseWheel},
 };
 
 static char sgszDialogBackground[] = "dialogbackground";
-static const char *sgapszDialog100fa318[1] = { sgszDialogBackground };
+static const char *sgapszDialog100fa318[1] = {sgszDialogBackground};
 
 static int __fastcall UIDialogFindLineAt(DIALOG *pDialog, _PARAMS *ptMsg);
 static void __stdcall UIDialogOnEscapeKey(_PARAMS *ptMsg);
@@ -56,19 +56,22 @@ static void __stdcall UIDialogOnEnterKey(_PARAMS *ptMsg);
 void __fastcall UIDialogSetHighlightLine(DIALOG *pDialog, int index);
 void __fastcall UIDialogSetBoxFromLines(DIALOG *pDialog);
 
-#define DIALOG_STEP(pDialog, nLine, nStep) \
-	do \
-	{ \
-		(nLine) += (nStep); \
-		if ((nLine) >= (pDialog)->NumLines) \
-			(nLine) = 0; \
-		else if ((nLine) < 0) \
+#define DIALOG_STEP(pDialog, nLine, nStep)     \
+	do                                         \
+	{                                          \
+		(nLine) += (nStep);                    \
+		if ((nLine) >= (pDialog)->NumLines)    \
+			(nLine) = 0;                       \
+		else if ((nLine) < 0)                  \
 			(nLine) = (pDialog)->NumLines - 1; \
 	} while (!(pDialog)->Line[nLine].bSelectable)
 
-#define DIALOG_CLEAR(p) \
-	{ int iClear_; for (iClear_ = 0; iClear_ < (int)(sizeof(DIALOG) / sizeof(DWORD)); iClear_++) \
-		((DWORD *)(p))[iClear_] = 0; }
+#define DIALOG_CLEAR(p)                                                               \
+	{                                                                                 \
+		int iClear_;                                                                  \
+		for (iClear_ = 0; iClear_ < (int)(sizeof(DIALOG) / sizeof(DWORD)); iClear_++) \
+			((DWORD *)(p))[iClear_] = 0;                                              \
+	}
 
 static void __stdcall UIDialogOnMouseMove(_PARAMS *ptMsg)
 {
@@ -113,11 +116,9 @@ static int __fastcall UIDialogFindLineAt(DIALOG *pDialog, _PARAMS *ptMsg)
 	nTop = 0;
 	for (i = 0; i < pDialog->NumLines; i++)
 	{
-		if (pDialog->Line[i].bSelectable == 1 && nX > pDialog->nLeft + 15
-			&& nX < pDialog->nWidth + pDialog->nLeft - 15)
+		if (pDialog->Line[i].bSelectable == 1 && nX > pDialog->nLeft + 15 && nX < pDialog->nWidth + pDialog->nLeft - 15)
 		{
-			if (nY > pDialog->Line[i].nHeight + pDialog->nTop + nTop - 11
-				&& nY < pDialog->Line[i].nHeight + pDialog->nTop + nTop + 4)
+			if (nY > pDialog->Line[i].nHeight + pDialog->nTop + nTop - 11 && nY < pDialog->Line[i].nHeight + pDialog->nTop + nTop + 4)
 				return i;
 		}
 		nTop += pDialog->Line[i].nHeight;
@@ -151,7 +152,7 @@ static void __stdcall UIDialogOnButtonUp(_PARAMS *ptMsg)
 	{
 		for (ptNode = pDialog->ptWidgets; ptNode; ptNode = ptNode->pNext)
 		{
-			if (ptNode->ptWidget && ptNode->ptWidget->OnButtonUp(ptMsg) == 1)
+			if (ptNode->ptWidget && ptNode->ptWidget->OnMouseUp(ptMsg) == 1)
 				return;
 		}
 		return;
@@ -189,7 +190,7 @@ static void __stdcall UIDialogOnButtonDown(_PARAMS *ptMsg)
 	}
 	for (ptNode = pDialog->ptWidgets; ptNode; ptNode = ptNode->pNext)
 	{
-		if (ptNode->ptWidget && ptNode->ptWidget->OnButtonDown(ptMsg) == 1)
+		if (ptNode->ptWidget && ptNode->ptWidget->OnMouseDown(ptMsg) == 1)
 		{
 			ptMsg->dwHandled = 1;
 			ptMsg->dwResult = 0;
@@ -208,8 +209,7 @@ static void __stdcall UIDialogOnButtonDown(_PARAMS *ptMsg)
 	{
 		nX = (int)(WORD)ptMsg->dwLParam;
 		nY = (int)(ptMsg->dwLParam >> 16);
-		if (!(nX >= pDialog->nLeft - 4 && nX <= pDialog->nWidth + pDialog->nLeft + 4
-			&& nY >= pDialog->nTop - 4 && nY <= pDialog->nHeight + pDialog->nTop + 4))
+		if (!(nX >= pDialog->nLeft - 4 && nX <= pDialog->nWidth + pDialog->nLeft + 4 && nY >= pDialog->nTop - 4 && nY <= pDialog->nHeight + pDialog->nTop + 4))
 		{
 			if (UIGetState(21) && UIRestartTestPointOnMiniPanel(nX, nY))
 				return;
@@ -355,7 +355,7 @@ static void __stdcall UIDialogOnRightKey(_PARAMS *ptMsg)
 	D2ASSERT(pDialog != NULL);
 	for (ptNode = pDialog->ptWidgets; ptNode; ptNode = ptNode->pNext)
 	{
-		if (ptNode->ptWidget && ptNode->ptWidget->OnRightKey((DWORD)ptMsg) == 1)
+		if (ptNode->ptWidget && ptNode->ptWidget->OnArrowRight(ptMsg) == 1)
 			return;
 	}
 	if (pDialog->nSelectableLines <= 1)
@@ -380,7 +380,7 @@ static void __stdcall UIDialogOnLeftKey(_PARAMS *ptMsg)
 	D2ASSERT(pDialog != NULL);
 	for (ptNode = pDialog->ptWidgets; ptNode; ptNode = ptNode->pNext)
 	{
-		if (ptNode->ptWidget && ptNode->ptWidget->OnLeftKey((DWORD)ptMsg) == 1)
+		if (ptNode->ptWidget && ptNode->ptWidget->OnArrowLeft(ptMsg) == 1)
 			return;
 	}
 	if (pDialog->nSelectableLines <= 1)
@@ -405,7 +405,7 @@ static void __stdcall UIDialogOnUpKey(_PARAMS *ptMsg)
 	D2ASSERT(pDialog != NULL);
 	for (ptNode = pDialog->ptWidgets; ptNode; ptNode = ptNode->pNext)
 	{
-		if (ptNode->ptWidget && ptNode->ptWidget->OnUpKey((DWORD)ptMsg) == 1)
+		if (ptNode->ptWidget && ptNode->ptWidget->OnArrowUp(ptMsg) == 1)
 			return;
 	}
 	if (pDialog->nSelectableLines <= 1)
@@ -430,7 +430,7 @@ static void __stdcall UIDialogOnDownKey(_PARAMS *ptMsg)
 	D2ASSERT(pDialog != NULL);
 	for (ptNode = pDialog->ptWidgets; ptNode; ptNode = ptNode->pNext)
 	{
-		if (ptNode->ptWidget && ptNode->ptWidget->OnDownKey((DWORD)ptMsg) == 1)
+		if (ptNode->ptWidget && ptNode->ptWidget->OnArrowDown(ptMsg) == 1)
 			return;
 	}
 	if (pDialog->nSelectableLines <= 1)
@@ -557,9 +557,7 @@ void __fastcall UIDialogAddWidget(DIALOG *pDialog, UIWIDGET *ptWidget, DWORD dwU
 	pDialog->ptWidgets->ptWidget = ptWidget;
 }
 
-DIALOG *__fastcall UIDialogCreateWithBackground(int nX, int nY, PFNUIWIDGET pfnAnswer, DWORD dwOutside,
-	int nMenu,
-	DWORD dwTakeChars)
+DIALOG *__fastcall UIDialogCreateWithBackground(int nX, int nY, PFNUIWIDGET pfnAnswer, DWORD dwOutside, int nMenu, DWORD dwTakeChars)
 {
 	D2CELCONTEXT tCelContext;
 	char szPath[260];
@@ -642,10 +640,7 @@ DIALOG *__fastcall UIDialogCreateWithBackground(int nX, int nY, PFNUIWIDGET pfnA
 	return pDialog;
 }
 
-DIALOG *__fastcall UIDialogCreateWithFrame(int nX, int nY, PFNUIWIDGET pfnAnswer, PFNUIWIDGET pfnOutside,
-	DWORD dwTakeChars,
-	DWORD dwTopByUnselectable, BOOL bAutoSize, int nWidth, int nHeight, DWORD dwNoCancelKey,
-		DWORD dwTakeGameKeys)
+DIALOG *__fastcall UIDialogCreateWithFrame(int nX, int nY, PFNUIWIDGET pfnAnswer, PFNUIWIDGET pfnOutside, DWORD dwTakeChars, DWORD dwTopByUnselectable, BOOL bAutoSize, int nWidth, int nHeight, DWORD dwNoCancelKey, DWORD dwTakeGameKeys)
 {
 	DIALOG *pDialog;
 	WORD wKey;
@@ -772,8 +767,7 @@ DWORD __fastcall UIDialogDraw(DIALOG *pDialog)
 		{
 			tCelContext.hCelFile = ptDialog->hBackground;
 			tCelContext.dwFrame = 0;
-			D2gfxScaleDrawCel(&tCelContext, ptDialog->nLeft,
-				ptDialog->nHeight + ptDialog->nTop, -1, 5, 0);
+			D2gfxScaleDrawCel(&tCelContext, ptDialog->nLeft, ptDialog->nHeight + ptDialog->nTop, -1, 5, 0);
 		}
 	}
 	else
@@ -804,8 +798,7 @@ DWORD __fastcall UIDialogDraw(DIALOG *pDialog)
 				tCelContext.hCelFile = UIGetFocusFile();
 				tCelContext.dwFrame = (DWORD)(sgnDialog1013cf1c % 7);
 				D2gfxScaleDrawCel(&tCelContext, nX - 24, nY + 4, -1, 5, 0);
-				D2gfxScaleDrawCel(&tCelContext, pLine->nWidth + nX + 2, nY + 4,
-					-1, 5, 0);
+				D2gfxScaleDrawCel(&tCelContext, pLine->nWidth + nX + 2, nY + 4, -1, 5, 0);
 				sgnDialog1013cf1c++;
 			}
 		}
@@ -871,8 +864,7 @@ static void UIDialogCentreLine(DIALOG *pDialog, int nLine)
 	D2WinFontSet(dwFont);
 }
 
-void __fastcall UIDialogAddLine(DIALOG *pDialog, const WCHAR *pwszText, int nHeight, DWORD dwArg4,
-	DWORD BaseColor, DWORD dwFont, PFNUIWIDGET pfnAnswer, BOOL bSelectable)
+void __fastcall UIDialogAddLine(DIALOG *pDialog, const WCHAR *pwszText, int nHeight, DWORD dwArg4, DWORD BaseColor, DWORD dwFont, PFNUIWIDGET pfnAnswer, BOOL bSelectable)
 {
 	RECT tRect;
 	int nLine, nLength, nTop, i;

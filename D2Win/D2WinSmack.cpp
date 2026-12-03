@@ -2,14 +2,14 @@
 #include "D2Win.h"
 #include "D2Macros.h"
 
-static char sgszSmackFile[260] = { 0 };
+static char sgszSmackFile[260] = {0};
 DWORD sgdwSmackField374 = 0;
 static BOOL sgfSmackReopen = 0;
 
 BOOL __fastcall D2WinSmackDraw(D2WINSMACK *ptData);
 static BOOL __stdcall D2WinSmackMouseDown(_PARAMS *ptMsg);
 
-D2WINSMACK * __fastcall D2WinSmackCreate(int nX, int nY, int nWidth, int nHeight, PFNWINMSG pfnCallback)
+D2WINSMACK *__fastcall D2WinSmackCreate(int nX, int nY, int nWidth, int nHeight, PFNWINMSG pfnCallback)
 {
 	D2WINSMACK *ptData;
 

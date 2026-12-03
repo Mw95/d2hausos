@@ -2,13 +2,13 @@
 #include "D2Client.h"
 #include "D2Macros.h"
 
-PLAYERLISTINFO * __fastcall PlayerListCreate(void);
+PLAYERLISTINFO *__fastcall PlayerListCreate(void);
 void __fastcall PlayerListDestroy(PLAYERLISTINFO *ptInfo);
 void __fastcall PlayerListRemovePlayer(DWORD dwId, DWORD dwId2);
 WORD __fastcall PlayerListGetFlagsWord(DWORD dwId, DWORD dwId2);
 void __fastcall PlayerListSetFlagsWord(DWORD dwId, DWORD dwId2, DWORD dwValue);
 
-PLAYERLISTINFO * __fastcall PlayerListCreate(void)
+PLAYERLISTINFO *__fastcall PlayerListCreate(void)
 {
 	PLAYERLISTINFO *ptInfo;
 

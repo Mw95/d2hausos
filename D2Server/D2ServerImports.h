@@ -4,72 +4,72 @@
 
 extern "C"
 {
-DWORD __stdcall D2CommonOrdinal10553(void);
-DWORD __stdcall D2CommonOrdinal10554(DWORD, DWORD, DWORD);
-DWORD __fastcall D2CommonOrdinal10980(DWORD);
-DWORD __fastcall D2CommonOrdinal10983(void);
-DWORD __fastcall D2CommonOrdinal10984(void);
-DWORD __fastcall D2LangOrdinal10000(DWORD);
-DWORD __fastcall D2LangOrdinal10001(void);
-DWORD __stdcall D2NetOrdinal10003(DWORD, DWORD);
-DWORD __cdecl D2NetOrdinal10004(...);
-DWORD __stdcall D2NetOrdinal10018(DWORD);
-DWORD __stdcall D2NetOrdinal10022(DWORD);
-DWORD __stdcall D2NetOrdinal10023(DWORD);
-DWORD __stdcall D2NetOrdinal10026(DWORD);
-DWORD __stdcall D2gameOrdinal10002(DWORD, DWORD);
-DWORD __cdecl D2gameOrdinal10003(...);
-DWORD __cdecl D2gameOrdinal10006(...);
-DWORD __stdcall D2gameOrdinal10007(DWORD, DWORD, WORD, WORD, DWORD);
-DWORD __cdecl D2gameOrdinal10012(...);
-DWORD __stdcall D2gameOrdinal10014(WORD, void *);
-DWORD __stdcall D2gameOrdinal10015(DWORD, DWORD);
-DWORD __fastcall D2gameOrdinal10016(DWORD, DWORD, WORD);
-DWORD __fastcall D2gameOrdinal10017(DWORD, DWORD, WORD, DWORD, DWORD);
-DWORD __fastcall D2gameOrdinal10018(DWORD, DWORD, WORD, DWORD, DWORD, DWORD, DWORD);
-DWORD __stdcall D2gameOrdinal10019(WORD, DWORD, DWORD);
-DWORD __stdcall D2gameOrdinal10020(DWORD);
-DWORD __stdcall D2gameOrdinal10021(DWORD, DWORD, DWORD);
-DWORD __fastcall D2gameOrdinal10022(DWORD, DWORD, WORD, DWORD);
-DWORD __stdcall D2gameOrdinal10023(DWORD);
-DWORD __cdecl D2gameOrdinal10039(...);
-DWORD __cdecl D2gameOrdinal10040(...);
-DWORD __fastcall D2gameOrdinal10041(DWORD, DWORD);
-DWORD __fastcall D2gameOrdinal10043(DWORD, DWORD);
-DWORD __fastcall D2gameOrdinal10045(DWORD, DWORD);
-DWORD __cdecl D2gameOrdinal10046(...);
-DWORD __stdcall D2gameOrdinal10048(DWORD, DWORD, WORD, WORD, WORD, DWORD);
-DWORD __stdcall D2gameOrdinal10049(DWORD, DWORD, WORD, WORD, WORD, DWORD);
-DWORD __cdecl D2gameOrdinal10050(...);
-DWORD __cdecl D2gameOrdinal10051(...);
-DWORD __fastcall FogOrdinal10012(void);
-DWORD __fastcall FogOrdinal10013(DWORD);
-DWORD __fastcall FogOrdinal10019(DWORD);
-DWORD __cdecl FogOrdinal10020(...);
-DWORD __cdecl FogOrdinal10026(...);
-DWORD __fastcall FogOrdinal10033(DWORD, DWORD, DWORD, DWORD);
-DWORD __fastcall FogOrdinal10036(void);
-DWORD __fastcall FogOrdinal10037(void);
-DWORD __stdcall FogOrdinal10047(DWORD, DWORD, DWORD);
-DWORD __stdcall FogOrdinal10048(DWORD);
-DWORD __stdcall FogOrdinal10049(DWORD, DWORD, WORD);
-DWORD __stdcall FogOrdinal10050(DWORD, DWORD, DWORD);
-DWORD __stdcall FogOrdinal10051(DWORD, DWORD, DWORD);
-DWORD __stdcall FogOrdinal10052(DWORD);
-DWORD __stdcall FogOrdinal10053(DWORD);
-DWORD __stdcall FogOrdinal10055(DWORD, DWORD);
-DWORD __stdcall FogOrdinal10056(DWORD, DWORD, DWORD);
-DWORD __stdcall FogOrdinal10058(DWORD);
-DWORD __cdecl FogOrdinal10113(...);
-DWORD __fastcall FogOrdinal10139(DWORD);
-DWORD __fastcall FogOrdinal10153(void);
-DWORD __cdecl FogOrdinal10154(...);
-DWORD __stdcall StormOrdinal401(DWORD, DWORD, DWORD, DWORD);
-DWORD __stdcall StormOrdinal403(DWORD, DWORD, DWORD, DWORD);
-DWORD __stdcall StormOrdinal501(DWORD, DWORD, DWORD);
-DWORD __stdcall StormOrdinal508(DWORD, DWORD, DWORD);
-DWORD __stdcall StormOrdinal571(DWORD, BYTE);
-DWORD __cdecl StormOrdinal578(...);
+	DWORD __stdcall D2CommonOrdinal10553(void);
+	DWORD __stdcall D2CommonOrdinal10554(DWORD, DWORD, DWORD);
+	DWORD __fastcall D2CommonOrdinal10980(DWORD);
+	DWORD __fastcall D2CommonOrdinal10983(void);
+	DWORD __fastcall D2CommonOrdinal10984(void);
+	DWORD __fastcall D2LangOrdinal10000(DWORD);
+	DWORD __fastcall D2LangOrdinal10001(void);
+	DWORD __stdcall D2NetOrdinal10003(DWORD, DWORD);
+	DWORD __cdecl D2NetOrdinal10004(...);
+	DWORD __stdcall D2NetOrdinal10018(DWORD);
+	DWORD __stdcall D2NetOrdinal10022(DWORD);
+	DWORD __stdcall D2NetOrdinal10023(DWORD);
+	DWORD __stdcall D2NetOrdinal10026(DWORD);
+	DWORD __stdcall D2gameOrdinal10002(DWORD, DWORD);
+	DWORD __cdecl D2gameOrdinal10003(...);
+	DWORD __cdecl D2gameOrdinal10006(...);
+	DWORD __stdcall D2gameOrdinal10007(DWORD, DWORD, WORD, WORD, DWORD);
+	DWORD __cdecl D2gameOrdinal10012(...);
+	DWORD __stdcall D2gameOrdinal10014(WORD, void *);
+	DWORD __stdcall D2gameOrdinal10015(DWORD, DWORD);
+	DWORD __fastcall D2gameOrdinal10016(DWORD, DWORD, WORD);
+	DWORD __fastcall D2gameOrdinal10017(DWORD, DWORD, WORD, DWORD, DWORD);
+	DWORD __fastcall D2gameOrdinal10018(DWORD, DWORD, WORD, DWORD, DWORD, DWORD, DWORD);
+	DWORD __stdcall D2gameOrdinal10019(WORD, DWORD, DWORD);
+	DWORD __stdcall D2gameOrdinal10020(DWORD);
+	DWORD __stdcall D2gameOrdinal10021(DWORD, DWORD, DWORD);
+	DWORD __fastcall D2gameOrdinal10022(DWORD, DWORD, WORD, DWORD);
+	DWORD __stdcall D2gameOrdinal10023(DWORD);
+	DWORD __cdecl D2gameOrdinal10039(...);
+	DWORD __cdecl D2gameOrdinal10040(...);
+	DWORD __fastcall D2gameOrdinal10041(DWORD, DWORD);
+	DWORD __fastcall D2gameOrdinal10043(DWORD, DWORD);
+	DWORD __fastcall D2gameOrdinal10045(DWORD, DWORD);
+	DWORD __cdecl D2gameOrdinal10046(...);
+	DWORD __stdcall D2gameOrdinal10048(DWORD, DWORD, WORD, WORD, WORD, DWORD);
+	DWORD __stdcall D2gameOrdinal10049(DWORD, DWORD, WORD, WORD, WORD, DWORD);
+	DWORD __cdecl D2gameOrdinal10050(...);
+	DWORD __cdecl D2gameOrdinal10051(...);
+	DWORD __fastcall FogOrdinal10012(void);
+	DWORD __fastcall FogOrdinal10013(DWORD);
+	DWORD __fastcall FogOrdinal10019(DWORD);
+	DWORD __cdecl FogOrdinal10020(...);
+	DWORD __cdecl FogOrdinal10026(...);
+	DWORD __fastcall FogOrdinal10033(DWORD, DWORD, DWORD, DWORD);
+	DWORD __fastcall FogOrdinal10036(void);
+	DWORD __fastcall FogOrdinal10037(void);
+	DWORD __stdcall FogOrdinal10047(DWORD, DWORD, DWORD);
+	DWORD __stdcall FogOrdinal10048(DWORD);
+	DWORD __stdcall FogOrdinal10049(DWORD, DWORD, WORD);
+	DWORD __stdcall FogOrdinal10050(DWORD, DWORD, DWORD);
+	DWORD __stdcall FogOrdinal10051(DWORD, DWORD, DWORD);
+	DWORD __stdcall FogOrdinal10052(DWORD);
+	DWORD __stdcall FogOrdinal10053(DWORD);
+	DWORD __stdcall FogOrdinal10055(DWORD, DWORD);
+	DWORD __stdcall FogOrdinal10056(DWORD, DWORD, DWORD);
+	DWORD __stdcall FogOrdinal10058(DWORD);
+	DWORD __cdecl FogOrdinal10113(...);
+	DWORD __fastcall FogOrdinal10139(DWORD);
+	DWORD __fastcall FogOrdinal10153(void);
+	DWORD __cdecl FogOrdinal10154(...);
+	DWORD __stdcall StormOrdinal401(DWORD, DWORD, DWORD, DWORD);
+	DWORD __stdcall StormOrdinal403(DWORD, DWORD, DWORD, DWORD);
+	DWORD __stdcall StormOrdinal501(DWORD, DWORD, DWORD);
+	DWORD __stdcall StormOrdinal508(DWORD, DWORD, DWORD);
+	DWORD __stdcall StormOrdinal571(DWORD, BYTE);
+	DWORD __cdecl StormOrdinal578(...);
 }
 
 #define D2CommonDataTblsFreeAll() \
@@ -123,7 +123,7 @@ DWORD __cdecl StormOrdinal578(...);
 	D2gameOrdinal10020((DWORD)(ptCensus))
 
 #define D2gameGameCountPlayers(wGameId) \
-	((int)((DWORD (__stdcall *)(WORD))D2gameOrdinal10016)((WORD)(wGameId)))
+	((int)((DWORD(__stdcall *)(WORD))D2gameOrdinal10016)((WORD)(wGameId)))
 
 #define D2gameGameCountPlayersRaw D2gameOrdinal10016
 
@@ -144,14 +144,14 @@ DWORD __cdecl StormOrdinal578(...);
 #define D2gameGameGetInfo(wGameId, ptInfo) \
 	((BOOL)D2gameOrdinal10014((WORD)(wGameId), (void *)(ptInfo)))
 
-#define D2gameGameGetPlayerInfo(wGameId, ptInfo, nMax) \
-	((int)((DWORD (__stdcall *)(WORD, void *, DWORD))D2gameOrdinal10017)((WORD)(wGameId), (void *)(ptInfo), \
+#define D2gameGameGetPlayerInfo(wGameId, ptInfo, nMax)                                                     \
+	((int)((DWORD(__stdcall *)(WORD, void *, DWORD))D2gameOrdinal10017)((WORD)(wGameId), (void *)(ptInfo), \
 		(DWORD)(nMax)))
 
 #define D2gameGameGetPlayerInfoRaw D2gameOrdinal10017
 
-#define D2gameGameGetUnitInfo(wGameId, nCount, ptInfo, peTOUs, pdwIds) \
-	((int)((DWORD (__stdcall *)(WORD, DWORD, void *, void *, void *))D2gameOrdinal10018)((WORD)(wGameId), \
+#define D2gameGameGetUnitInfo(wGameId, nCount, ptInfo, peTOUs, pdwIds)                                   \
+	((int)((DWORD(__stdcall *)(WORD, DWORD, void *, void *, void *))D2gameOrdinal10018)((WORD)(wGameId), \
 		(DWORD)(nCount), (void *)(ptInfo), (void *)(peTOUs), (void *)(pdwIds)))
 
 #define D2gameGameGetUnitInfoRaw D2gameOrdinal10018
@@ -162,12 +162,12 @@ DWORD __cdecl StormOrdinal578(...);
 #define D2gameGameProcessMessages() \
 	D2gameOrdinal10003()
 
-#define D2gameGameReceiveData(dwClientId, pbData, wLength, wTotal, bDrop) \
+#define D2gameGameReceiveData(dwClientId, pbData, wLength, wTotal, bDrop)         \
 	D2gameOrdinal10007((DWORD)(dwClientId), (DWORD)(pbData), (wLength), (wTotal), \
 		(DWORD)(bDrop))
 
 #define D2gameGameSendText(wGameId, szText) \
-	((DWORD (__stdcall *)(WORD, void *))D2gameOrdinal10022)((WORD)(wGameId), (void *)(szText))
+	((DWORD(__stdcall *)(WORD, void *))D2gameOrdinal10022)((WORD)(wGameId), (void *)(szText))
 
 #define D2gameGameServerInit() \
 	((BOOL)D2gameOrdinal10046())
@@ -178,16 +178,16 @@ DWORD __cdecl StormOrdinal578(...);
 #define D2gameGameSetEventCallbacks(ptTable) \
 	D2gameOrdinal10023((DWORD)(ptTable))
 
-#define D2gameGuildsReceiveRoster(wGameId, dwUnused, wChunk, wOffset, wTotal, pbChunk) \
+#define D2gameGuildsReceiveRoster(wGameId, dwUnused, wChunk, wOffset, wTotal, pbChunk)  \
 	((BOOL)D2gameOrdinal10049((DWORD)(wGameId), (DWORD)(dwUnused), (wChunk), (wOffset), \
 		(wTotal), (DWORD)(pbChunk)))
 
-#define D2gameGuildsReceiveSave(wGameId, dwUnused, wChunk, wOffset, wTotal, pbChunk) \
+#define D2gameGuildsReceiveSave(wGameId, dwUnused, wChunk, wOffset, wTotal, pbChunk)    \
 	((BOOL)D2gameOrdinal10048((DWORD)(wGameId), (DWORD)(dwUnused), (wChunk), (wOffset), \
 		(wTotal), (DWORD)(pbChunk)))
 
 #define D2gameTaskCreateQueue() \
-	((int)((DWORD (__cdecl *)(void))D2gameOrdinal10041)())
+	((int)((DWORD(__cdecl *)(void))D2gameOrdinal10041)())
 
 #define D2gameTaskFreeQueues() \
 	D2gameOrdinal10040()
@@ -204,7 +204,7 @@ DWORD __cdecl StormOrdinal578(...);
 #define FogAsyncDataGetFreeDiskSpaceRaw FogOrdinal10153
 
 #define FogAsyncDataGetMemoryStatus(pdwAvailPhys, pdwTotalPhys, pdwAvailPageFile, pdwTotalPageFile) \
-	FogOrdinal10154((DWORD)(pdwAvailPhys), (DWORD)(pdwTotalPhys), (DWORD)(pdwAvailPageFile), \
+	FogOrdinal10154((DWORD)(pdwAvailPhys), (DWORD)(pdwTotalPhys), (DWORD)(pdwAvailPageFile),        \
 		(DWORD)(pdwTotalPageFile))
 
 #define FogAsyncDataGetTime() \

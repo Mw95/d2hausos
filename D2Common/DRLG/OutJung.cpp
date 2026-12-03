@@ -13,8 +13,7 @@ void __fastcall sPlaceJungleRows(DRLGLEVEL *ptDrlgLevel);
 void __fastcall sBorderLowerKurast(DRLGLEVEL *ptLevel);
 void __fastcall sBorderKurastBazaar(DRLGLEVEL *ptLevel);
 void __fastcall sBorderUpperKurast(DRLGLEVEL *ptLevel);
-void __fastcall sPlaceDefRange(DRLGLEVEL *ptLevel, int nFirst, int nLast,
-	int nMax);
+void __fastcall sPlaceDefRange(DRLGLEVEL *ptLevel, int nFirst, int nLast, int nMax);
 void __fastcall sLayoutKurast(DRLGLEVEL *ptLevel);
 void __fastcall sStampTravincal(DRLGLEVEL *ptLevel);
 
@@ -54,8 +53,7 @@ void __fastcall sPlaceJungleRows(DRLGLEVEL *ptDrlgLevel)
 	{
 		if (ptDrlgLevel->nLevelId == 76 && y == nHeight - 1)
 		{
-			OutdoorsStampPreset(ptDrlgLevel, 0, y * 4, 573,
-				ptDrlgLevel->pnJungleDefs[nHeight * nWidth - 1] == 0, FALSE);
+			OutdoorsStampPreset(ptDrlgLevel, 0, y * 4, 573, ptDrlgLevel->pnJungleDefs[nHeight * nWidth - 1] == 0, FALSE);
 			nIndex += 2;
 		}
 		else if (ptDrlgLevel->nLevelId == 78 && y == 0)

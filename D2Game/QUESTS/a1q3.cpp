@@ -53,8 +53,7 @@ BOOL __fastcall A1Q3SendStatus(GAME *ptGame, UNIT *hUnit, void *pArg);
 BOOL __fastcall A1Q3UpdatePlayer(GAME *ptGame, UNIT *hUnit, void *pArg);
 BYTE __fastcall A1Q3Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord);
 void __fastcall A1Q3PartyHasItem(GAME *ptGame, UNIT *hUnit, void *pArg);
-BYTE __fastcall A1Q3StatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord,
-	BYTE *pbStatus);
+BYTE __fastcall A1Q3StatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus);
 void __fastcall A1Q3Activate(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall A1Q3NpcMessage(QUEST *pQuestInfo, QUESTPARAM *pqParam);
 void __fastcall A1Q3Talk(QUEST *pQuest, QUESTPARAM *pqParam);
@@ -67,8 +66,7 @@ void __fastcall A1Q3ItemCountDown(QUEST *pQuest, QUESTPARAM *pqParam);
 BYTE __fastcall A1Q3Sequence(QUEST *pQuest);
 void __fastcall A1Q3PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam);
 
-void __fastcall A1Q3PartyCredit(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+void __fastcall A1Q3PartyCredit(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecord;
 
@@ -83,8 +81,7 @@ void __fastcall A1Q3PartyCredit(GAME *ptGame  , UNIT *hUnit
 	D2CommonQuestRecordSetBit(pRecord, 3, 1);
 }
 
-void __fastcall A1Q3Deactivate(GAME *ptGame  , UNIT *hUnit
-)
+void __fastcall A1Q3Deactivate(GAME *ptGame  , UNIT *hUnit )
 {
 	void *pRecord;
 	QUEST *pQuestInfo;
@@ -161,21 +158,18 @@ int __fastcall A1Q3OperateObject(OBJOPERATE *pObjectParam  )
 	return 0;
 }
 
-BOOL __fastcall A1Q3SendStatus(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A1Q3SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecord;
 
 	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
-	if ((D2CommonStepTestGridBit(pRecord, 3, 0) || D2CommonStepTestGridBit(pRecord, 3, 15))
-		&& !D2CommonStepTestGridBit(pRecord, 3, 13) && !D2CommonStepTestGridBit(pRecord, 3, 14))
+	if ((D2CommonStepTestGridBit(pRecord, 3, 0) || D2CommonStepTestGridBit(pRecord, 3, 15)) && !D2CommonStepTestGridBit(pRecord, 3, 13) && !D2CommonStepTestGridBit(pRecord, 3, 14))
 		return FALSE;
 	QuestsSendStatus(ptGame, hUnit, 3);
 	return FALSE;
 }
 
-BOOL __fastcall A1Q3UpdatePlayer(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A1Q3UpdatePlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecord;
 	QUEST *pQuest;
@@ -198,8 +192,7 @@ BOOL __fastcall A1Q3UpdatePlayer(GAME *ptGame  , UNIT *hUnit
 	return FALSE;
 }
 
-BYTE __fastcall A1Q3Active(QUEST *pQuest  , int nNpcClass,
-	UNIT *hPlayer  , void *pPlayerRecord)
+BYTE __fastcall A1Q3Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer  , void *pPlayerRecord)
 {
 	if (nNpcClass == 154)
 	{
@@ -216,8 +209,7 @@ BYTE __fastcall A1Q3Active(QUEST *pQuest  , int nNpcClass,
 	return FALSE;
 }
 
-void __fastcall A1Q3PartyHasItem(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+void __fastcall A1Q3PartyHasItem(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	QUEST *pQuest;
 
@@ -229,9 +221,7 @@ void __fastcall A1Q3PartyHasItem(GAME *ptGame  , UNIT *hUnit
 	((A1Q3RECORD *)pQuest->pQuestRecord)->bPartyHasItem = 1;
 }
 
-BYTE __fastcall A1Q3StatusFilter(QUEST *pQuest  , UNIT *hPlayer
-, void *pGameRecord, void *pPlayerRecord,
-	BYTE *pbStatus)
+BYTE __fastcall A1Q3StatusFilter(QUEST *pQuest  , UNIT *hPlayer , void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
 {
 	A1Q3RECORD *pQuestRecord;
 	WORD wParty;
@@ -340,8 +330,7 @@ void __fastcall A1Q3Init(QUEST *pQuest  )
 	QuestsPlayersClear(&pRecord->tPlayers);
 }
 
-void __fastcall A1Q3Activate(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A1Q3Activate(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A1Q3RECORD *pQuestRecord;
 
@@ -364,8 +353,7 @@ void __fastcall A1Q3Activate(QUEST *pQuest  , QUESTPARAM *pqParam
 	}
 }
 
-void __fastcall A1Q3NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam
-)
+void __fastcall A1Q3NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam )
 {
 	A1Q3RECORD *pQuestRecord;
 	WORD wMessage;
@@ -438,8 +426,7 @@ void __fastcall A1Q3NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam
 	}
 }
 
-void __fastcall A1Q3Talk(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A1Q3Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	void *pRecord;
 	DWORD dwCredited;
@@ -473,8 +460,7 @@ void __fastcall A1Q3Talk(QUEST *pQuest  , QUESTPARAM *pqParam
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, nTable);
 }
 
-void __fastcall A1Q3ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A1Q3ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	void *pRecord;
 	DWORD dwOne;
@@ -509,8 +495,7 @@ void __fastcall A1Q3ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam
 	pQuest->pCallback[QUESTCALLBACK_CHANGEDLEVEL] = NULL;
 }
 
-void __fastcall A1Q3ItemAcquired(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A1Q3ItemAcquired(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	void *pRecord;
 	GAME *ptGame = pqParam->ptGame;
@@ -526,8 +511,7 @@ void __fastcall A1Q3ItemAcquired(QUEST *pQuest  , QUESTPARAM *pqParam
 	QuestsSetStatus(pQuest, 2, NULL, A1Q3SendStatus, TRUE);
 }
 
-void __fastcall A1Q3PlayerJoined(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A1Q3PlayerJoined(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A1Q3RECORD *pQuestRecord;
 
@@ -546,8 +530,7 @@ void __fastcall A1Q3PlayerJoined(QUEST *pQuest  , QUESTPARAM *pqParam
 		pQuest->bStatus = 2;
 }
 
-void __fastcall A1Q3PlayerDropped(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A1Q3PlayerDropped(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A1Q3RECORD *pQuestRecord;
 
@@ -566,14 +549,12 @@ void __fastcall A1Q3PlayerDropped(QUEST *pQuest  , QUESTPARAM *pqParam
 	QuestsSetStatus(pQuest, 3, NULL, A1Q3SendStatus, TRUE);
 }
 
-void __fastcall A1Q3PlayerLeft(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A1Q3PlayerLeft(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	QuestsPlayersRemove(&((A1Q3RECORD *)pQuest->pQuestRecord)->tPlayers, pqParam->hPlayer->dwId);
 }
 
-void __fastcall A1Q3ItemCountDown(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A1Q3ItemCountDown(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A1Q3RECORD *pQuestRecord;
 	UNIT *hObject;
@@ -629,8 +610,7 @@ BYTE __fastcall A1Q3Sequence(QUEST *pQuestInfo  )
 	return FALSE;
 }
 
-void __fastcall A1Q3PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A1Q3PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A1Q3RECORD *pQuestRecord;
 	void *pRecord;
@@ -663,8 +643,7 @@ void __fastcall A1Q3PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam
 	}
 }
 
-void __fastcall A1Q3ObjInit(QUEST *pQuest  , OBJINIT *ptInit
-)
+void __fastcall A1Q3ObjInit(QUEST *pQuest  , OBJINIT *ptInit )
 {
 	A1Q3RECORD *pQuestRecord;
 
@@ -678,8 +657,7 @@ void __fastcall A1Q3ObjInit(QUEST *pQuest  , OBJINIT *ptInit
 	D2CommonUnitSetMode(ptInit->hObject, pQuestRecord->dwObjectMode);
 }
 
-void __fastcall A1Q4SetDone(QUEST *pQuest  , BYTE bTimer,
-	BYTE bNotify)
+void __fastcall A1Q4SetDone(QUEST *pQuest  , BYTE bTimer, BYTE bNotify)
 {
 	A1Q4RECORD *pQuestRecord;
 	UNIT *hObject;

@@ -20,25 +20,25 @@
 #include "../AI/AiTatics.h"
 #include "../SKILLS/Skills.h"
 
-#define UNIT_MONSTER			1
-#define NUM_MONSTERTARGETS		5
-#define PETTYPE_HIRELING		7
+#define UNIT_MONSTER 1
+#define NUM_MONSTERTARGETS 5
+#define PETTYPE_HIRELING 7
 
 struct MONPETINIT
 {
- 	DWORD		dwSeed;
- 	DWORD		dwHireId;
- 	MONKILLSRECORD	tRecord;
+	DWORD dwSeed;
+	DWORD dwHireId;
+	MONKILLSRECORD tRecord;
 };
 typedef struct MONPETINIT MONPETINIT;
 
 #pragma pack(push, 1)
 struct MONTHREATMSG
 {
- 	BYTE		bCmd;
- 	BYTE		bUnitType;
- 	DWORD		dwUnitId;
- 	BYTE		abText[34];
+	BYTE bCmd;
+	BYTE bUnitType;
+	DWORD dwUnitId;
+	BYTE abText[34];
 };
 #pragma pack(pop)
 typedef struct MONTHREATMSG MONTHREATMSG;
@@ -96,7 +96,7 @@ static inline THREATNODE *MonsterAIThreatNodeNew(GAME *ptGame, UNIT *hUnit)
 	return ptNode;
 }
 
-MONSTERDATA * __fastcall MonsterAICreate(GAME *ptGame)
+MONSTERDATA *__fastcall MonsterAICreate(GAME *ptGame)
 {
 	MONSTERDATA *ptMonster;
 
@@ -121,15 +121,14 @@ void __fastcall MonsterAIDestroy(GAME *ptGame, MONSTERDATA *ptMonsterData)
 	MonsterAIFree(ptGame, ptMonster);
 }
 
-HPTRACK * __fastcall MonsterGetHpTrack(MONSTERDATA *ptMonsterData)
+HPTRACK *__fastcall MonsterGetHpTrack(MONSTERDATA *ptMonsterData)
 {
 	if (ptMonsterData)
 		return &ptMonsterData->tHpTrack;
 	return NULL;
 }
 
-void __fastcall MonsterAIPetInit(GAME *ptGame, UNIT *hPlayer, UNIT *hPet,
-	MONPETDESC *ptDesc)
+void __fastcall MonsterAIPetInit(GAME *ptGame, UNIT *hPlayer, UNIT *hPet, MONPETDESC *ptDesc)
 {
 	UNIT *hOld;
 	MONPETINIT tInit;
@@ -206,8 +205,7 @@ void __fastcall MonsterAIPetInit(GAME *ptGame, UNIT *hPlayer, UNIT *hPet,
 	hPet->abComponentVariations[1] = (BYTE)tInit.tRecord.dwComponentTR;
 }
 
-void __fastcall MonsterAIPetLevelUp(GAME *ptGame  ,
-	UNIT *hPlayer  )
+void __fastcall MonsterAIPetLevelUp(GAME *ptGame, UNIT *hPlayer)
 {
 	UNIT *hPet;
 	int nPlayerLevel;
@@ -295,8 +293,7 @@ void __fastcall MonsterAIRemoveThreat(GAME *ptGame, UNIT *hUnit, THREATNODE **pp
 	}
 }
 
-void __fastcall MonsterAITellThreat(GAME *ptGame, UNIT *hUnit, UNIT *hMonster,
-	THREATNODE **pptThreats)
+void __fastcall MonsterAITellThreat(GAME *ptGame, UNIT *hUnit, UNIT *hMonster, THREATNODE **pptThreats)
 {
 	THREATNODE *ptNode;
 
@@ -341,8 +338,7 @@ BOOL __fastcall MonsterAIThreatAcked(UNIT *hMonster, UNIT *hUnit)
 	return FALSE;
 }
 
-void __fastcall MonsterAIDropThreat(GAME *ptGame, UNIT *hUnit, UNIT *hMonster,
-	THREATNODE **pptThreats)
+void __fastcall MonsterAIDropThreat(GAME *ptGame, UNIT *hUnit, UNIT *hMonster, THREATNODE **pptThreats)
 {
 	THREATNODE *ptPrev;
 	THREATNODE *ptNode;
@@ -380,8 +376,7 @@ void __fastcall MonsterAIDropThreat(GAME *ptGame, UNIT *hUnit, UNIT *hMonster,
 	}
 }
 
-void __fastcall MonsterAIAddThreat(GAME *ptGame, UNIT *hUnit, UNIT *hMonster,
-	THREATNODE **pptThreats, DWORD dwArg)
+void __fastcall MonsterAIAddThreat(GAME *ptGame, UNIT *hUnit, UNIT *hMonster, THREATNODE **pptThreats, DWORD dwArg)
 {
 	THREATNODE *ptNode;
 	THREATNODE *ptHead;
@@ -437,8 +432,7 @@ void __fastcall MonsterAIAddThreat(GAME *ptGame, UNIT *hUnit, UNIT *hMonster,
 	SCmdSendQuests(ptClient, S2C_NPC_DIALOG, 1, hMonster->dwId, pRecord, (BYTE)dwArg);
 }
 
-BOOL __fastcall MonsterAISetTargetCmd(UNIT *hMonster  ,
-	int eTargetCmd  , DWORD dwArg)
+BOOL __fastcall MonsterAISetTargetCmd(UNIT *hMonster, int eTargetCmd, DWORD dwArg)
 {
 	MONSTERDATA *ptMonster;
 
@@ -458,7 +452,7 @@ BOOL __fastcall MonsterAISetTargetCmd(UNIT *hMonster  ,
 	return TRUE;
 }
 
-int __fastcall MonsterAIGetTargetCmd(UNIT *hMonster  )
+int __fastcall MonsterAIGetTargetCmd(UNIT *hMonster)
 {
 	MONSTERDATA *ptMonster;
 
@@ -470,7 +464,7 @@ int __fastcall MonsterAIGetTargetCmd(UNIT *hMonster  )
 	return ptMonster->eTargetCmd;
 }
 
-DWORD __fastcall MonsterAIGetTargetCmdArg(UNIT *hMonster  )
+DWORD __fastcall MonsterAIGetTargetCmdArg(UNIT *hMonster)
 {
 	MONSTERDATA *ptMonster;
 
@@ -482,7 +476,7 @@ DWORD __fastcall MonsterAIGetTargetCmdArg(UNIT *hMonster  )
 	return ptMonster->dwTargetCmdArg;
 }
 
-void __fastcall MonsterAIClearTargetCmd(UNIT *hMonster  )
+void __fastcall MonsterAIClearTargetCmd(UNIT *hMonster)
 {
 	MONSTERDATA *ptMonster;
 
@@ -497,7 +491,7 @@ void __fastcall MonsterAIClearTargetCmd(UNIT *hMonster  )
 	ptMonster->dwTargetCmdArg = 0;
 }
 
-BOOL __fastcall MonsterAIThreatTold(UNIT *hMonster  , UNIT *hUnit)
+BOOL __fastcall MonsterAIThreatTold(UNIT *hMonster, UNIT *hUnit)
 {
 	MONSTERDATA *ptMonster;
 	THREATNODE *ptNode;
@@ -517,8 +511,7 @@ BOOL __fastcall MonsterAIThreatTold(UNIT *hMonster  , UNIT *hUnit)
 	return TRUE;
 }
 
-void __fastcall MonsterAIClearThreats(GAME *ptGame, UNIT *hMonster,
-	PFNTHREATCALLBACK pfnCallback)
+void __fastcall MonsterAIClearThreats(GAME *ptGame, UNIT *hMonster, PFNTHREATCALLBACK pfnCallback)
 {
 	MONSTERDATA *ptMonster;
 	THREATNODE **pptThreats;
@@ -542,8 +535,7 @@ void __fastcall MonsterAIClearThreats(GAME *ptGame, UNIT *hMonster,
 	*pptThreats = NULL;
 }
 
-int __fastcall MonsterRegionPickClass(MONREGION *ptRegion, GAMEROOM *hRoom, MONSTATSTXT **pptStats,
-	DWORD nPercent, BOOL bUnique)
+int __fastcall MonsterRegionPickClass(MONREGION *ptRegion, GAMEROOM *hRoom, MONSTATSTXT **pptStats, DWORD nPercent, BOOL bUnique)
 {
 	D2SEED *ptSeed;
 	MISSLEVELDATA *ptLevel;

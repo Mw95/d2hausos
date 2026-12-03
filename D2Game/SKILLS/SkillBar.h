@@ -6,7 +6,7 @@
 BOOL __fastcall SkillsBashStart(GAME *ptGame, UNIT *hUnit, int nLevel);
 BOOL __fastcall SkillsDoubleSwingStart(GAME *ptGame, UNIT *hUnit, int nLevel);
 BOOL __fastcall SkillsDoubleSwing(GAME *ptGame, UNIT *hUnit, int nLevel);
-UNIT * __fastcall SkillsBarNextTarget(GAME *ptGame, UNIT *hUnit);
+UNIT *__fastcall SkillsBarNextTarget(GAME *ptGame, UNIT *hUnit);
 BOOL __fastcall SkillsHowl(GAME *ptGame, UNIT *hUnit, int nLevel);
 BOOL __fastcall SkillsFindPotionStart(GAME *ptGame, UNIT *hUnit, int nLevel);
 BOOL __fastcall SkillsFindPotion(GAME *ptGame, UNIT *hUnit, int nLevel);
@@ -24,7 +24,7 @@ BOOL __fastcall SkillsLeapStep(GAME *ptGame, UNIT *hUnit, DWORD hSkill);
 BOOL __fastcall SkillsLeap(GAME *ptGame, UNIT *hUnit, int nLevel);
 BOOL __fastcall SkillsLeapAttackStart(GAME *ptGame, UNIT *hUnit, int nLevel);
 BOOL __fastcall SkillsLeapAttack(GAME *ptGame, UNIT *hUnit, int nLevel);
-UNIT * __fastcall SkillsLeapAttackTarget(GAME *ptGame, UNIT *hUnit);
+UNIT *__fastcall SkillsLeapAttackTarget(GAME *ptGame, UNIT *hUnit);
 BOOL __fastcall SkillsBattleCry(GAME *ptGame, UNIT *hUnit, int nLevel);
 BOOL __fastcall SkillsFrenzyStart(GAME *ptGame, UNIT *hUnit, int nLevel);
 BOOL __fastcall SkillsFrenzy(GAME *ptGame, UNIT *hUnit, int nLevel);

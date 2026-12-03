@@ -2,104 +2,100 @@
 #include "Storm.h"
 #include "StormTpl.h"
 
-#define CMD_KIND			196608
-#define CMD_KIND_FLAG		0
-#define CMD_KIND_NUMBER		65536
-#define CMD_KIND_STRING		131072
-#define CMD_ARG				50331648
-#define CMD_ARG_OPTIONAL	16777216
-#define CMD_ARG_REQUIRED	33554432
-#define CMD_FLAG_INVERT		1
-#define CMD_FLAG_CASE		256
+#define CMD_KIND 196608
+#define CMD_KIND_FLAG 0
+#define CMD_KIND_NUMBER 65536
+#define CMD_KIND_STRING 131072
+#define CMD_ARG 50331648
+#define CMD_ARG_OPTIONAL 16777216
+#define CMD_ARG_REQUIRED 33554432
+#define CMD_FLAG_INVERT 1
+#define CMD_FLAG_CASE 256
 
-#define CMD_ERROR_INVALID	0x85100065
-#define CMD_ERROR_SYNTAX	0x8510006D
+#define CMD_ERROR_INVALID 0x85100065
+#define CMD_ERROR_SYNTAX 0x8510006D
 
 struct CMDDEF;
 
 struct CMDPARAMS
 {
-	DWORD		dwFlags;
-	DWORD		dwId;
-	const char	*pszName;
-	void		*pVariable;
-	DWORD		dwBits;
-	DWORD		dwMask;
-	DWORD		dwValue;
+	DWORD dwFlags;
+	DWORD dwId;
+	const char *pszName;
+	void *pVariable;
+	DWORD dwBits;
+	DWORD dwMask;
+	DWORD dwValue;
 };
 
-typedef BOOL (__stdcall *PFNCMDCALLBACK)(CMDPARAMS *ptParams, const char *pszValue);
+typedef BOOL(__stdcall *PFNCMDCALLBACK)(CMDPARAMS *ptParams, const char *pszValue);
 
 struct CMDDEF : TSLinkedNode<CMDDEF>
 {
-	DWORD			dwFlags;
-	DWORD			dwId;
-	char			szName[16];
-	int				nNameLength;
-	DWORD			dwBits;
-	DWORD			dwMask;
-	void			*pVariable;
-	DWORD			dwVariableSize;
-	PFNCMDCALLBACK	pfnCallback;
-	BOOL			fSet;
-	DWORD			dwValue;
+	DWORD dwFlags;
+	DWORD dwId;
+	char szName[16];
+	int nNameLength;
+	DWORD dwBits;
+	DWORD dwMask;
+	void *pVariable;
+	DWORD dwVariableSize;
+	PFNCMDCALLBACK pfnCallback;
+	BOOL fSet;
+	DWORD dwValue;
 };
 
 struct CMDPARSE
 {
-	CMDDEF		*ptDef;
-	char		szName[16];
-	int			nNameLength;
+	CMDDEF *ptDef;
+	char szName[16];
+	int nNameLength;
 };
 
 struct CMDERROR
 {
-	DWORD		dwError;
-	const char	*pszArgument;
-	const char	*pszText;
+	DWORD dwError;
+	const char *pszArgument;
+	const char *pszText;
 };
 
-typedef BOOL (__stdcall *PFNCMDEXTRA)(const char *pszArgument);
-typedef BOOL (__stdcall *PFNCMDERROR)(CMDERROR *ptError);
+typedef BOOL(__stdcall *PFNCMDEXTRA)(const char *pszArgument);
+typedef BOOL(__stdcall *PFNCMDERROR)(CMDERROR *ptError);
 
 struct CMDARG
 {
-	DWORD			dwFlags;
-	DWORD			dwId;
-	const char		*pszName;
-	PFNCMDCALLBACK	pfnCallback;
+	DWORD dwFlags;
+	DWORD dwId;
+	const char *pszName;
+	PFNCMDCALLBACK pfnCallback;
 };
 
 typedef char CMDEMPTY[4];
 
 static BOOL sgfCmdOptionalArg = FALSE;
-static CMDEMPTY sgszCmdNoArgument = { 0 };
-static char sgszCmdNoName[4] = { 0 };
+static CMDEMPTY sgszCmdNoArgument = {0};
+static char sgszCmdNoName[4] = {0};
 
-#define SMEM_ZERO			8
+#define SMEM_ZERO 8
 
 static const char *const sgapszCmdErrors[3] =
-{
-	"Invalid argument: %s",
-	"The syntax of the command is incorrect.",
-	"Unable to open response file: %s",
+	{
+		"Invalid argument: %s",
+		"The syntax of the command is incorrect.",
+		"Unable to open response file: %s",
 };
 
-BOOL __stdcall SCmdProcess(const char *pszCommandLine, BOOL fSkipFirst, PFNCMDEXTRA pfnExtra,
-	PFNCMDERROR pfnError);
+BOOL __stdcall SCmdProcess(const char *pszCommandLine, BOOL fSkipFirst, PFNCMDEXTRA pfnExtra, PFNCMDERROR pfnError);
 static void __fastcall SCmdError(PFNCMDERROR pfnError, DWORD dwError, const char *pszArgument);
-static BOOL __fastcall SCmdParseString(const char **ppszString, CMDPARSE *ptParse, CMDDEF **pptArg,
-	PFNCMDEXTRA pfnExtra, PFNCMDERROR pfnError);
-static BOOL __fastcall SCmdProcessToken(const char *pszToken, BOOL fQuoted, CMDPARSE *ptParse,
-	CMDDEF **pptArg, PFNCMDEXTRA pfnExtra, PFNCMDERROR pfnError);
+static BOOL __fastcall SCmdParseString(const char **ppszString, CMDPARSE *ptParse, CMDDEF **pptArg, PFNCMDEXTRA pfnExtra, PFNCMDERROR pfnError);
+static BOOL __fastcall SCmdProcessToken(const char *pszToken, BOOL fQuoted, CMDPARSE *ptParse, CMDDEF **pptArg, PFNCMDEXTRA pfnExtra, PFNCMDERROR pfnError);
 static BOOL __fastcall SCmdSetValue(CMDDEF *ptDef, const char *pszValue, int *pnUsed);
 static void __fastcall SCmdSetFlag(CMDDEF *ptDef, const char *pszValue, int *pnUsed);
 static void __fastcall SCmdSetNumber(CMDDEF *ptDef, const char *pszValue, int *pnUsed);
 static void __fastcall SCmdSetString(CMDDEF *ptDef, const char *pszValue, int *pnUsed);
 static BOOL __fastcall SCmdApplyValue(const char *pszValue, CMDPARSE *ptParse, int *pnUsed);
 static CMDDEF *__fastcall SCmdFindOption(const char *pszName, CMDDEF *ptDef, int nMinLength);
-static BOOL __fastcall SCmdResponseFile(const char *pszFile, CMDPARSE *ptParse, CMDDEF **pptArg,
-	PFNCMDEXTRA pfnExtra, PFNCMDERROR pfnError);
+static BOOL __fastcall SCmdResponseFile(const char *pszFile, CMDPARSE *ptParse, CMDDEF **pptArg, PFNCMDEXTRA pfnExtra, PFNCMDERROR pfnError);
 static BOOL __fastcall SCmdParseOption(const char *pszOption, CMDPARSE *ptParse, PFNCMDERROR pfnError);
 
 typedef TSList<CMDDEF, TSGetLink<CMDDEF> > CMDLIST;
@@ -134,8 +130,7 @@ BOOL __stdcall SCmdIsArgumentSet(DWORD dwId)
 	{
 		ptList = nList ? &sgtCmdOptions : &sgtCmdArgList;
 		nFirst = StormMax((int)ptList->m_terminator.m_next, 0);
-		for (ptDef = (CMDDEF *)nFirst; (INT_PTR)ptDef > 0;
-			ptDef = (nList ? &sgtCmdOptions : &sgtCmdArgList)->LinkNext(ptDef))
+		for (ptDef = (CMDDEF *)nFirst; (INT_PTR)ptDef > 0; ptDef = (nList ? &sgtCmdOptions : &sgtCmdArgList)->LinkNext(ptDef))
 			if (ptDef->dwId == dwId)
 				return ptDef->fSet;
 	}
@@ -153,8 +148,7 @@ BOOL __fastcall SCmdDestroy(void)
 	{
 		ptList = SCmdList(nList);
 		nFirst = StormMax((int)ptList->m_terminator.m_next, 0);
-		for (ptDef = (CMDDEF *)nFirst; (INT_PTR)ptDef > 0;
-			ptDef = (SCmdList(nList))->LinkNext(ptDef))
+		for (ptDef = (CMDDEF *)nFirst; (INT_PTR)ptDef > 0; ptDef = (SCmdList(nList))->LinkNext(ptDef))
 			if ((ptDef->dwFlags & CMD_KIND) == CMD_KIND_STRING && ptDef->dwValue)
 			{
 #line 530
@@ -184,8 +178,7 @@ DWORD __stdcall SCmdGetNum(DWORD dwId)
 	{
 		ptList = nList ? &sgtCmdOptions : &sgtCmdArgList;
 		nFirst = StormMax((int)ptList->m_terminator.m_next, 0);
-		for (ptDef = (CMDDEF *)nFirst; (INT_PTR)ptDef > 0;
-			ptDef = (nList ? &sgtCmdOptions : &sgtCmdArgList)->LinkNext(ptDef))
+		for (ptDef = (CMDDEF *)nFirst; (INT_PTR)ptDef > 0; ptDef = (nList ? &sgtCmdOptions : &sgtCmdArgList)->LinkNext(ptDef))
 			if (ptDef->dwId == dwId)
 				return ptDef->dwValue;
 	}
@@ -209,8 +202,7 @@ BOOL __stdcall SCmdGetString(DWORD dwId, char *pszBuffer, DWORD dwBufferChars)
 	{
 		ptList = nList ? &sgtCmdOptions : &sgtCmdArgList;
 		nFirst = StormMax((int)ptList->m_terminator.m_next, 0);
-		for (ptDef = (CMDDEF *)nFirst; (INT_PTR)ptDef > 0;
-			ptDef = (nList ? &sgtCmdOptions : &sgtCmdArgList)->LinkNext(ptDef))
+		for (ptDef = (CMDDEF *)nFirst; (INT_PTR)ptDef > 0; ptDef = (nList ? &sgtCmdOptions : &sgtCmdArgList)->LinkNext(ptDef))
 			if (ptDef->dwId == dwId)
 			{
 				if (ptDef->dwValue)
@@ -221,8 +213,7 @@ BOOL __stdcall SCmdGetString(DWORD dwId, char *pszBuffer, DWORD dwBufferChars)
 	return FALSE;
 }
 
-BOOL __stdcall SCmdProcess(const char *pszCommandLine, BOOL fSkipFirst, PFNCMDEXTRA pfnExtra,
-	PFNCMDERROR pfnError)
+BOOL __stdcall SCmdProcess(const char *pszCommandLine, BOOL fSkipFirst, PFNCMDEXTRA pfnExtra, PFNCMDERROR pfnError)
 {
 	CMDPARSE tParse;
 	CMDDEF *ptArg;
@@ -292,8 +283,7 @@ static void __fastcall SCmdError(PFNCMDERROR pfnError, DWORD dwError, const char
 	pfnError(&tError);
 }
 
-static BOOL __fastcall SCmdParseString(const char **ppszString, CMDPARSE *ptParse, CMDDEF **pptArg,
-	PFNCMDEXTRA pfnExtra, PFNCMDERROR pfnError)
+static BOOL __fastcall SCmdParseString(const char **ppszString, CMDPARSE *ptParse, CMDDEF **pptArg, PFNCMDEXTRA pfnExtra, PFNCMDERROR pfnError)
 {
 	const char *pszScan;
 	BOOL fQuoted;
@@ -309,14 +299,12 @@ static BOOL __fastcall SCmdParseString(const char **ppszString, CMDPARSE *ptPars
 			if (szToken[0] && !SCmdProcessToken(szToken, fQuoted, ptParse, pptArg, pfnExtra, pfnError))
 				break;
 			*ppszString = pszScan;
-		}
-		while (*pszScan);
+		} while (*pszScan);
 	}
 	return **ppszString == 0;
 }
 
-static BOOL __fastcall SCmdProcessToken(const char *pszToken, BOOL fQuoted, CMDPARSE *ptParse,
-	CMDDEF **pptArg, PFNCMDEXTRA pfnExtra, PFNCMDERROR pfnError)
+static BOOL __fastcall SCmdProcessToken(const char *pszToken, BOOL fQuoted, CMDPARSE *ptParse, CMDDEF **pptArg, PFNCMDEXTRA pfnExtra, PFNCMDERROR pfnError)
 {
 	if (*pszToken == '@' && !fQuoted)
 		return SCmdResponseFile(pszToken + 1, ptParse, pptArg, pfnExtra, pfnError);
@@ -326,7 +314,10 @@ static BOOL __fastcall SCmdProcessToken(const char *pszToken, BOOL fQuoted, CMDP
 		return SCmdParseOption(pszToken + 1, ptParse, pfnError);
 	}
 	if (ptParse->ptDef)
-	{	int nUsed; return SCmdApplyValue(pszToken, ptParse, &nUsed); }
+	{
+		int nUsed;
+		return SCmdApplyValue(pszToken, ptParse, &nUsed);
+	}
 	if (*pptArg)
 	{
 		int nUsed;
@@ -384,8 +375,7 @@ static BOOL __fastcall SCmdSetValue(CMDDEF *ptDef, const char *pszValue, int *pn
 		ptList = SCmdList(nList);
 		nFirst = StormMax((int)ptList->m_terminator.m_next, 0);
 		for (ptOther = (CMDDEF *)nFirst; (INT_PTR)ptOther > 0; ptOther = (SCmdList(nList))->LinkNext(ptOther))
-			if (ptOther->dwId == ptDef->dwId && !((ptOther->dwFlags ^ ptDef->dwFlags) & CMD_KIND)
-				&& ptOther != ptDef)
+			if (ptOther->dwId == ptDef->dwId && !((ptOther->dwFlags ^ ptDef->dwFlags) & CMD_KIND) && ptOther != ptDef)
 			{
 				ptOther->fSet = TRUE;
 				if ((ptOther->dwFlags & CMD_KIND) == CMD_KIND_STRING)
@@ -499,8 +489,7 @@ static CMDDEF *__fastcall SCmdFindOption(const char *pszName, CMDDEF *ptDef, int
 	{
 		if (ptDef->nNameLength > nBest && ptDef->nNameLength <= nLength)
 		{
-			if ((ptDef->dwFlags & CMD_FLAG_CASE) ? !strncmp(ptDef->szName, pszName, ptDef->nNameLength)
-				: !_strnicmp(ptDef->szName, pszName, ptDef->nNameLength))
+			if ((ptDef->dwFlags & CMD_FLAG_CASE) ? !strncmp(ptDef->szName, pszName, ptDef->nNameLength) : !_strnicmp(ptDef->szName, pszName, ptDef->nNameLength))
 			{
 				nBest = ptDef->nNameLength;
 				ptBest = ptDef;
@@ -511,8 +500,7 @@ static CMDDEF *__fastcall SCmdFindOption(const char *pszName, CMDDEF *ptDef, int
 	return ptBest;
 }
 
-static BOOL __fastcall SCmdResponseFile(const char *pszFile, CMDPARSE *ptParse, CMDDEF **pptArg,
-	PFNCMDEXTRA pfnExtra, PFNCMDERROR pfnError)
+static BOOL __fastcall SCmdResponseFile(const char *pszFile, CMDPARSE *ptParse, CMDDEF **pptArg, PFNCMDEXTRA pfnExtra, PFNCMDERROR pfnError)
 {
 	HANDLE hFile;
 	DWORD dwSize;
@@ -521,8 +509,7 @@ static BOOL __fastcall SCmdResponseFile(const char *pszFile, CMDPARSE *ptParse, 
 	const char *pszScan;
 	BOOL fResult;
 
-	hFile = CreateFileA(pszFile, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
-		FILE_FLAG_SEQUENTIAL_SCAN, NULL);
+	hFile = CreateFileA(pszFile, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, NULL);
 	if (hFile == INVALID_HANDLE_VALUE)
 	{
 		if (pfnError)
@@ -554,41 +541,40 @@ static BOOL __fastcall SCmdParseOption(const char *pszOption, CMDPARSE *ptParse,
 	while (*pszOption)
 	{
 
-			nLength = (int)SStrLen(pszOption);
-			nPrefix = SStrLen(szName) < 1 ? 1 : (int)SStrLen(szName);
-			ptDef = NULL;
-			while (nPrefix--)
+		nLength = (int)SStrLen(pszOption);
+		nPrefix = SStrLen(szName) < 1 ? 1 : (int)SStrLen(szName);
+		ptDef = NULL;
+		while (nPrefix--)
+		{
+			if (nLength + nPrefix < 256)
 			{
-				if (nLength + nPrefix < 256)
+				SStrCopy(&szName[nPrefix], pszOption, sizeof(szName));
+				ptDef = SCmdFindOption(szName, SCmdHead(&sgtCmdOptions), 0);
+				if (ptDef)
 				{
-					SStrCopy(&szName[nPrefix], pszOption, sizeof(szName));
-					ptDef = SCmdFindOption(szName, SCmdHead(&sgtCmdOptions), 0);
-					if (ptDef)
-					{
-						nPrefix = ptDef->nNameLength;
-						szName[nPrefix] = 0;
-						break;
-					}
+					nPrefix = ptDef->nNameLength;
+					szName[nPrefix] = 0;
+					break;
 				}
 			}
-			if (!ptDef)
-			{
-				if (pfnError)
-					SCmdError(pfnError, CMD_ERROR_INVALID, pszOption);
-				return FALSE;
-			}
-			pszOption += nPrefix;
-			while (SStrChr("=:", *pszOption))
-				pszOption++;
-			ptParse->ptDef = ptDef;
-			ptParse->nNameLength = nPrefix;
-			SStrCopy(ptParse->szName, szName, 2147483647);
-			if (!*pszOption && (ptDef->dwFlags & CMD_KIND))
-				break;
-			if (!SCmdApplyValue(pszOption, ptParse, &nUsed))
-				return FALSE;
-			pszOption += nUsed;
-
+		}
+		if (!ptDef)
+		{
+			if (pfnError)
+				SCmdError(pfnError, CMD_ERROR_INVALID, pszOption);
+			return FALSE;
+		}
+		pszOption += nPrefix;
+		while (SStrChr("=:", *pszOption))
+			pszOption++;
+		ptParse->ptDef = ptDef;
+		ptParse->nNameLength = nPrefix;
+		SStrCopy(ptParse->szName, szName, 2147483647);
+		if (!*pszOption && (ptDef->dwFlags & CMD_KIND))
+			break;
+		if (!SCmdApplyValue(pszOption, ptParse, &nUsed))
+			return FALSE;
+		pszOption += nUsed;
 	}
 	return TRUE;
 }
@@ -626,8 +612,7 @@ BOOL __stdcall SCmdProcessCommandLine(PFNCMDEXTRA pfnExtra, PFNCMDERROR pfnError
 	return SCmdProcess(GetCommandLineA(), TRUE, pfnExtra, pfnError);
 }
 
-BOOL __stdcall SCmdRegisterArgument(DWORD dwFlags, DWORD dwId, const char *pszName, void *pVariable,
-	DWORD dwVariableSize, DWORD dwBits, DWORD dwMask, PFNCMDCALLBACK pfnCallback);
+BOOL __stdcall SCmdRegisterArgument(DWORD dwFlags, DWORD dwId, const char *pszName, void *pVariable, DWORD dwVariableSize, DWORD dwBits, DWORD dwMask, PFNCMDCALLBACK pfnCallback);
 
 BOOL __stdcall SCmdRegisterArgList(const CMDARG *ptArgs, DWORD dwCount)
 {
@@ -637,14 +622,12 @@ BOOL __stdcall SCmdRegisterArgList(const CMDARG *ptArgs, DWORD dwCount)
 	VALIDATE(ptArgs);
 	VALIDATEEND;
 	for (i = 0; i < dwCount; ptArgs++, i++)
-		if (!SCmdRegisterArgument(ptArgs->dwFlags, ptArgs->dwId, ptArgs->pszName, NULL, 0, 1,
-			0xFFFFFFFF, ptArgs->pfnCallback))
+		if (!SCmdRegisterArgument(ptArgs->dwFlags, ptArgs->dwId, ptArgs->pszName, NULL, 0, 1, 0xFFFFFFFF, ptArgs->pfnCallback))
 			return FALSE;
 	return TRUE;
 }
 
-BOOL __stdcall SCmdRegisterArgument(DWORD dwFlags, DWORD dwId, const char *pszName, void *pVariable,
-	DWORD dwVariableSize, DWORD dwBits, DWORD dwMask, PFNCMDCALLBACK pfnCallback)
+BOOL __stdcall SCmdRegisterArgument(DWORD dwFlags, DWORD dwId, const char *pszName, void *pVariable, DWORD dwVariableSize, DWORD dwBits, DWORD dwMask, PFNCMDCALLBACK pfnCallback)
 {
 	CMDDEF *ptDef;
 	int nLength;

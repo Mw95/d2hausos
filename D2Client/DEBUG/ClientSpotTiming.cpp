@@ -89,10 +89,8 @@ void __fastcall ClientSpotTimingWriteAndReset(void)
 	pFile = fopen("ClientLoopTimes.txt", "w+");
 	if (pFile)
 	{
-		fprintf(pFile, "perf freq\t%d\tFirst\t%d\tLast\t%d\n", dwFreq, sgptSpot[0].anTime[0],
-			sgptSpot[sgdwSpot - 1].anTime[8]);
-		fprintf(pFile, "populate\tprocess\tanimate\tquestupdate\tgfxprocess\tenvironment\tdungeonupdate\t"
-			"automapupdate\t\tTotal");
+		fprintf(pFile, "perf freq\t%d\tFirst\t%d\tLast\t%d\n", dwFreq, sgptSpot[0].anTime[0], sgptSpot[sgdwSpot - 1].anTime[8]);
+		fprintf(pFile, "populate\tprocess\tanimate\tquestupdate\tgfxprocess\tenvironment\tdungeonupdate\t" "automapupdate\t\tTotal");
 		fprintf(pFile, "\n");
 		for (i = 0; i < (int)sgdwSpot; i++)
 		{

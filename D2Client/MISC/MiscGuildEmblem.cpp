@@ -104,8 +104,7 @@ HCELFILE __fastcall GuildEmblemGetPicture(BYTE nIcon)
 static void __cdecl GuildEmblemDrawButtons(void);
 static void __cdecl GuildEmblemSetHoverTexts(void);
 static void __fastcall GuildEmblemDrawHighlight(int nSwatch);
-static void __fastcall GuildEmblemSetPlace(int nX, int nY, DWORD dwIcon, BYTE bColor1, BYTE bColor2,
-	DWORD dwDrawn);
+static void __fastcall GuildEmblemSetPlace(int nX, int nY, DWORD dwIcon, BYTE bColor1, BYTE bColor2, DWORD dwDrawn);
 static void __cdecl GuildEmblemDrawEmblems(void);
 
 void __fastcall GuildEmblemDrawPicker(void)
@@ -224,8 +223,7 @@ void __fastcall GuildEmblemDrawPicker(void)
 	tCelContext.hCelFile = sghGuildEmblemHilite;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = 0;
-	D2gfxScaleDrawCel(&tCelContext, sgatGuildEmblemSwatches[sgdwGuildEmblemColor1].nX,
-		sgatGuildEmblemSwatches[sgdwGuildEmblemColor1].nY, -1, 5, 0);
+	D2gfxScaleDrawCel(&tCelContext, sgatGuildEmblemSwatches[sgdwGuildEmblemColor1].nX, sgatGuildEmblemSwatches[sgdwGuildEmblemColor1].nY, -1, 5, 0);
 	GuildEmblemDrawHighlight((int)sgdwGuildEmblemColor2);
 	GuildEmblemDrawEmblems();
 	GuildEmblemDrawButtons();
@@ -269,12 +267,10 @@ static void __fastcall GuildEmblemDrawHighlight(int nSwatch)
 	tCelContext.hCelFile = sghGuildEmblemHilite;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = 0;
-	D2gfxScaleDrawCel(&tCelContext, sgatGuildEmblemSwatches[nSwatch].nX,
-		sgatGuildEmblemSwatches[nSwatch].nY, -1, 5, 0);
+	D2gfxScaleDrawCel(&tCelContext, sgatGuildEmblemSwatches[nSwatch].nX, sgatGuildEmblemSwatches[nSwatch].nY, -1, 5, 0);
 }
 
-static void __fastcall GuildEmblemSetPlace(int nX, int nY, DWORD dwIcon, BYTE bColor1, BYTE bColor2,
-	DWORD dwDrawn)
+static void __fastcall GuildEmblemSetPlace(int nX, int nY, DWORD dwIcon, BYTE bColor1, BYTE bColor2, DWORD dwDrawn)
 {
 	sgatGuildEmblemIcons[dwIcon].nX = nX;
 	sgatGuildEmblemIcons[dwIcon].nY = nY;
@@ -321,10 +317,8 @@ void __fastcall GuildEmblemDrawChosen(void)
 
 	for (i = 1; i < 33; i++)
 	{
-		if (sgatGuildEmblemIcons[i].dwChosen && sgatGuildEmblemIcons[i].bColor1 != 32
-			&& sgatGuildEmblemIcons[i].bColor2 != 172)
-			UIGuildStoneDrawEmblem((BYTE)sgatGuildEmblemIcons[i].dwIcon, sgatGuildEmblemIcons[i].bColor1,
-				sgatGuildEmblemIcons[i].bColor2);
+		if (sgatGuildEmblemIcons[i].dwChosen && sgatGuildEmblemIcons[i].bColor1 != 32 && sgatGuildEmblemIcons[i].bColor2 != 172)
+			UIGuildStoneDrawEmblem((BYTE)sgatGuildEmblemIcons[i].dwIcon, sgatGuildEmblemIcons[i].bColor1, sgatGuildEmblemIcons[i].bColor2);
 	}
 }
 
@@ -343,8 +337,7 @@ void __stdcall GuildEmblemOnLButtonDown(_PARAMS *ptMsg)
 	nY = (int)(ptMsg->dwLParam >> 16);
 	for (i = 0; i < 20; i++)
 	{
-		if (nX <= sgatGuildEmblemSwatches[i].nX || nX >= sgatGuildEmblemSwatches[i].nX + 26
-			|| nY <= sgatGuildEmblemSwatches[i].nY - 26 || nY >= sgatGuildEmblemSwatches[i].nY)
+		if (nX <= sgatGuildEmblemSwatches[i].nX || nX >= sgatGuildEmblemSwatches[i].nX + 26 || nY <= sgatGuildEmblemSwatches[i].nY - 26 || nY >= sgatGuildEmblemSwatches[i].nY)
 			continue;
 		if (i <= 9)
 		{
@@ -352,8 +345,7 @@ void __stdcall GuildEmblemOnLButtonDown(_PARAMS *ptMsg)
 			dwIndex = sgatGuildEmblemSwatches[i].dwIndex;
 			for (j = 0; j < 20; j++)
 			{
-				if (sgatGuildEmblemSwatches[j].dwChosenColor1
-					&& dwIndex != sgatGuildEmblemSwatches[j].dwIndex)
+				if (sgatGuildEmblemSwatches[j].dwChosenColor1 && dwIndex != sgatGuildEmblemSwatches[j].dwIndex)
 					sgatGuildEmblemSwatches[j].dwChosenColor1 = 0;
 			}
 		}
@@ -363,16 +355,14 @@ void __stdcall GuildEmblemOnLButtonDown(_PARAMS *ptMsg)
 			dwIndex = sgatGuildEmblemSwatches[i].dwIndex;
 			for (j = 0; j < 20; j++)
 			{
-				if (sgatGuildEmblemSwatches[j].dwChosenColor2
-					&& dwIndex != sgatGuildEmblemSwatches[j].dwIndex)
+				if (sgatGuildEmblemSwatches[j].dwChosenColor2 && dwIndex != sgatGuildEmblemSwatches[j].dwIndex)
 					sgatGuildEmblemSwatches[j].dwChosenColor2 = 0;
 			}
 		}
 	}
 	for (i = 1; i < 33; i++)
 	{
-		if (nX <= sgatGuildEmblemIcons[i].nX || nX >= sgatGuildEmblemIcons[i].nX + 48
-			|| nY <= sgatGuildEmblemIcons[i].nY - 64 || nY >= sgatGuildEmblemIcons[i].nY)
+		if (nX <= sgatGuildEmblemIcons[i].nX || nX >= sgatGuildEmblemIcons[i].nX + 48 || nY <= sgatGuildEmblemIcons[i].nY - 64 || nY >= sgatGuildEmblemIcons[i].nY)
 			continue;
 		for (j = 1; j < 33; j++)
 		{
@@ -428,8 +418,7 @@ static __inline DWORD GuildEmblemFindFinished(void)
 
 	for (i = 1; i < 33; i++)
 	{
-		if (sgatGuildEmblemIcons[i].dwChosen && sgatGuildEmblemIcons[i].bColor1 != 32
-			&& sgatGuildEmblemIcons[i].bColor2 != 172)
+		if (sgatGuildEmblemIcons[i].dwChosen && sgatGuildEmblemIcons[i].bColor1 != 32 && sgatGuildEmblemIcons[i].bColor2 != 172)
 			return sgatGuildEmblemIcons[i].dwIcon;
 	}
 	return sgatGuildEmblemIcons[1].dwIcon;
@@ -449,8 +438,7 @@ void __stdcall GuildEmblemOnLButtonUp(_PARAMS *ptMsg)
 	nY = (int)(ptMsg->dwLParam >> 16);
 	for (i = 0; i < 20; i++)
 	{
-		if (nX <= sgatGuildEmblemSwatches[i].nX || nX >= sgatGuildEmblemSwatches[i].nX + 26
-			|| nY <= sgatGuildEmblemSwatches[i].nY - 26 || nY >= sgatGuildEmblemSwatches[i].nY)
+		if (nX <= sgatGuildEmblemSwatches[i].nX || nX >= sgatGuildEmblemSwatches[i].nX + 26 || nY <= sgatGuildEmblemSwatches[i].nY - 26 || nY >= sgatGuildEmblemSwatches[i].nY)
 			continue;
 		if (i <= 9)
 		{
@@ -475,8 +463,7 @@ void __stdcall GuildEmblemOnLButtonUp(_PARAMS *ptMsg)
 	}
 	for (i = 1; i < 33; i++)
 	{
-		if (nX <= sgatGuildEmblemIcons[i].nX || nX >= sgatGuildEmblemIcons[i].nX + 48
-			|| nY <= sgatGuildEmblemIcons[i].nY - 64 || nY >= sgatGuildEmblemIcons[i].nY)
+		if (nX <= sgatGuildEmblemIcons[i].nX || nX >= sgatGuildEmblemIcons[i].nX + 48 || nY <= sgatGuildEmblemIcons[i].nY - 64 || nY >= sgatGuildEmblemIcons[i].nY)
 			continue;
 		nColor1 = GuildEmblemFindPressed(0);
 		nColor2 = GuildEmblemFindPressed(1);
@@ -512,8 +499,7 @@ void __stdcall GuildEmblemOnLButtonUp(_PARAMS *ptMsg)
 	{
 		dwIcon = GuildEmblemFindFinished();
 		UIChangeState(32, 2);
-		MsgSendGuildEmblem((BYTE)dwIcon, (BYTE)((BYTE)sgdwGuildEmblemColor1 + 1),
-			(BYTE)((BYTE)sgdwGuildEmblemColor2 - 9));
+		MsgSendGuildEmblem((BYTE)dwIcon, (BYTE)((BYTE)sgdwGuildEmblemColor1 + 1), (BYTE)((BYTE)sgdwGuildEmblemColor2 - 9));
 		sgdwGuildEmblem1013d6cc = 1;
 		UIChangeState(27, 0);
 	}

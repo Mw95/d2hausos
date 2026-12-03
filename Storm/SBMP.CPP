@@ -91,47 +91,31 @@ struct GIFLZW
 
 typedef void *(__stdcall *PFNBMPALLOC)(DWORD dwBytes);
 
-BOOL __stdcall SBmpAllocLoadImage(const char *pszName, PALETTEENTRY *pPalette, BYTE **ppbBuffer,
-	DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth, DWORD dwRequestedDepth, PFNBMPALLOC pfnAlloc);
-BOOL __fastcall SBmpDecodeTga(const BYTE *pbData, DWORD dwSize, PALETTEENTRY *pPalette, BYTE *pbDest,
-	DWORD dwDestSize, DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth);
+BOOL __stdcall SBmpAllocLoadImage(const char *pszName, PALETTEENTRY *pPalette, BYTE **ppbBuffer, DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth, DWORD dwRequestedDepth, PFNBMPALLOC pfnAlloc);
+BOOL __fastcall SBmpDecodeTga(const BYTE *pbData, DWORD dwSize, PALETTEENTRY *pPalette, BYTE *pbDest, DWORD dwDestSize, DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth);
 BOOL __fastcall SBmpCheckTgaHeader(const TGAHEADER *ptHeader);
-BOOL __fastcall SBmpTgaPalette(const TGAHEADER *ptHeader, const BYTE *pbSource, DWORD dwBytes,
-	PALETTEENTRY *pPalette);
-BOOL __fastcall SBmpTgaPixels(const TGAHEADER *ptHeader, const BYTE *pbSource, int nSourceBytes, BYTE *pbDest,
-	int nDestBytes);
-BOOL __fastcall SBmpDecodeBmp(const BYTE *pbData, DWORD dwSize, PALETTEENTRY *pPalette, BYTE *pbDest,
-	DWORD dwDestSize, DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth);
-void __fastcall SBmpCopyRows(BYTE *pbDest, const BYTE *pbSource, DWORD dwDestSize, int nRowBytes, int nStride,
-	int nRows);
-BOOL __fastcall SBmpDecodePcx(const BYTE *pbData, DWORD dwSize, PALETTEENTRY *pPalette, BYTE *pbDest,
-	DWORD dwDestSize, DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth);
-void __fastcall SBmpPcxPixels(BYTE *pbDest, const BYTE *pbSource, DWORD dwDestBytes, DWORD dwSourceBytes,
-	DWORD dwWidth, DWORD dwLineBytes, int nPlanes);
+BOOL __fastcall SBmpTgaPalette(const TGAHEADER *ptHeader, const BYTE *pbSource, DWORD dwBytes, PALETTEENTRY *pPalette);
+BOOL __fastcall SBmpTgaPixels(const TGAHEADER *ptHeader, const BYTE *pbSource, int nSourceBytes, BYTE *pbDest, int nDestBytes);
+BOOL __fastcall SBmpDecodeBmp(const BYTE *pbData, DWORD dwSize, PALETTEENTRY *pPalette, BYTE *pbDest, DWORD dwDestSize, DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth);
+void __fastcall SBmpCopyRows(BYTE *pbDest, const BYTE *pbSource, DWORD dwDestSize, int nRowBytes, int nStride, int nRows);
+BOOL __fastcall SBmpDecodePcx(const BYTE *pbData, DWORD dwSize, PALETTEENTRY *pPalette, BYTE *pbDest, DWORD dwDestSize, DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth);
+void __fastcall SBmpPcxPixels(BYTE *pbDest, const BYTE *pbSource, DWORD dwDestBytes, DWORD dwSourceBytes, DWORD dwWidth, DWORD dwLineBytes, int nPlanes);
 DWORD __fastcall SBmpGetType(WORD wMagic);
-BOOL __fastcall SBmpLoadTga(HANDLE hFile, PALETTEENTRY *pPalette, BYTE *pbDest, DWORD dwDestSize,
-	DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth);
-BOOL __fastcall SBmpLoadBmp(HANDLE hFile, PALETTEENTRY *pPalette, BYTE *pbDest, DWORD dwDestSize,
-	DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth);
-BOOL __fastcall SBmpLoadPcx(HANDLE hFile, PALETTEENTRY *pPalette, BYTE *pbDest, DWORD dwDestSize,
-	DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth);
-BOOL __fastcall SBmpSaveTga(HANDLE hFile, const PALETTEENTRY *pPalette, const BYTE *pbBuffer, int nWidth,
-	int nHeight, DWORD dwBitDepth, int nStride);
-BOOL __fastcall SBmpSaveBmp(HANDLE hFile, const PALETTEENTRY *pPalette, const BYTE *pbBuffer, int nWidth,
-	int nHeight);
-BOOL __fastcall SBmpSaveGif(HANDLE hFile, const PALETTEENTRY *pPalette, const BYTE *pbBuffer, int nWidth,
-	int nHeight);
+BOOL __fastcall SBmpLoadTga(HANDLE hFile, PALETTEENTRY *pPalette, BYTE *pbDest, DWORD dwDestSize, DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth);
+BOOL __fastcall SBmpLoadBmp(HANDLE hFile, PALETTEENTRY *pPalette, BYTE *pbDest, DWORD dwDestSize, DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth);
+BOOL __fastcall SBmpLoadPcx(HANDLE hFile, PALETTEENTRY *pPalette, BYTE *pbDest, DWORD dwDestSize, DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth);
+BOOL __fastcall SBmpSaveTga(HANDLE hFile, const PALETTEENTRY *pPalette, const BYTE *pbBuffer, int nWidth, int nHeight, DWORD dwBitDepth, int nStride);
+BOOL __fastcall SBmpSaveBmp(HANDLE hFile, const PALETTEENTRY *pPalette, const BYTE *pbBuffer, int nWidth, int nHeight);
+BOOL __fastcall SBmpSaveGif(HANDLE hFile, const PALETTEENTRY *pPalette, const BYTE *pbBuffer, int nWidth, int nHeight);
 int __fastcall SBmpGifCompress(BYTE *pbDest, const BYTE *pbSource, DWORD dwCount);
 void __fastcall SBmpGifClear(GIFLZW *ptLzw, BYTE **ppbOut);
 void __fastcall SBmpGifFlush(GIFLZW *ptLzw, BYTE **ppbOut);
 __inline void __fastcall SBmpGifPutCode(GIFLZW *ptLzw, BYTE **ppbOut, int nCode);
-BOOL __fastcall SBmpSavePcx(HANDLE hFile, const PALETTEENTRY *pPalette, const BYTE *pbBuffer, int nWidth,
-	int nHeight);
+BOOL __fastcall SBmpSavePcx(HANDLE hFile, const PALETTEENTRY *pPalette, const BYTE *pbBuffer, int nWidth, int nHeight);
 void __fastcall SBmpPcxEncodeLine(BYTE **ppbOut, const BYTE **ppbIn, DWORD dwCount);
 const char *__fastcall SBmpGetExtension(const char *pszName);
 
-BOOL __stdcall SBltROP3Clipped(BYTE *pbDest, RECT *prcDest, SIZE *ptDestSize, int nDestPitch,
-	BYTE *pbSource, RECT *prcSource, SIZE *ptSourceSize, int nSourcePitch, DWORD dwPattern, DWORD dwRop)
+BOOL __stdcall SBltROP3Clipped(BYTE *pbDest, RECT *prcDest, SIZE *ptDestSize, int nDestPitch, BYTE *pbSource, RECT *prcSource, SIZE *ptSourceSize, int nSourcePitch, DWORD dwPattern, DWORD dwRop)
 {
 	int nDestX;
 	int nDestY;
@@ -178,13 +162,10 @@ BOOL __stdcall SBltROP3Clipped(BYTE *pbDest, RECT *prcDest, SIZE *ptDestSize, in
 	nHeight = min(nHeight, nSourceHeight);
 	if (nWidth < 1 || nHeight < 1)
 		return TRUE;
-	return SBltROP3Block(pbDest + nDestY * nDestPitch + nDestX,
-		pbSource ? pbSource + nSourceY * nSourcePitch + nSourceX : NULL, nWidth, nHeight, nDestPitch,
-		nSourcePitch, dwPattern, dwRop);
+	return SBltROP3Block(pbDest + nDestY * nDestPitch + nDestX, pbSource ? pbSource + nSourceY * nSourcePitch + nSourceX : NULL, nWidth, nHeight, nDestPitch, nSourcePitch, dwPattern, dwRop);
 }
 
-BOOL __stdcall SBltROP3Tiled(BYTE *pbDest, RECT *prcDest, int nDestPitch, BYTE *pbSource, RECT *prcSource,
-	int nSourcePitch, int nX, int nY, DWORD dwPattern, DWORD dwRop)
+BOOL __stdcall SBltROP3Tiled(BYTE *pbDest, RECT *prcDest, int nDestPitch, BYTE *pbSource, RECT *prcSource, int nSourcePitch, int nX, int nY, DWORD dwPattern, DWORD dwRop)
 {
 	int nTileWidth;
 	int nTileHeight;
@@ -214,16 +195,14 @@ BOOL __stdcall SBltROP3Tiled(BYTE *pbDest, RECT *prcDest, int nDestPitch, BYTE *
 			if (nDestX == prcDest->left)
 				nSourceX += (nX + nTileWidth) % nTileWidth;
 			nColumns = min(prcSource->right - nSourceX, prcDest->right - nDestX);
-			if (!SBltROP3Block(pbDestRow + nDestX, pbSourceRow + nSourceX, nColumns, nRows, nDestPitch,
-				nSourcePitch, dwPattern, dwRop))
+			if (!SBltROP3Block(pbDestRow + nDestX, pbSourceRow + nSourceX, nColumns, nRows, nDestPitch, nSourcePitch, dwPattern, dwRop))
 				return FALSE;
 		}
 	}
 	return TRUE;
 }
 
-BOOL __stdcall SBmpAllocLoadImage(const char *pszName, PALETTEENTRY *pPalette, BYTE **ppbBuffer,
-	DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth, DWORD dwRequestedDepth, PFNBMPALLOC pfnAlloc)
+BOOL __stdcall SBmpAllocLoadImage(const char *pszName, PALETTEENTRY *pPalette, BYTE **ppbBuffer, DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth, DWORD dwRequestedDepth, PFNBMPALLOC pfnAlloc)
 {
 	HANDLE hFile;
 	DWORD dwFileSize;
@@ -284,8 +263,7 @@ BOOL __stdcall SBmpAllocLoadImage(const char *pszName, PALETTEENTRY *pPalette, B
 	return fResult;
 }
 
-BOOL __stdcall SBmpDecodeImage(DWORD dwType, const BYTE *pbData, DWORD dwSize, PALETTEENTRY *pPalette,
-	BYTE *pbDest, DWORD dwDestSize, DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth)
+BOOL __stdcall SBmpDecodeImage(DWORD dwType, const BYTE *pbData, DWORD dwSize, PALETTEENTRY *pPalette, BYTE *pbDest, DWORD dwDestSize, DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth)
 {
 	if (pdwWidth)
 		*pdwWidth = 0;
@@ -311,8 +289,7 @@ BOOL __stdcall SBmpDecodeImage(DWORD dwType, const BYTE *pbData, DWORD dwSize, P
 	return FALSE;
 }
 
-BOOL __fastcall SBmpDecodeTga(const BYTE *pbData, DWORD dwSize, PALETTEENTRY *pPalette, BYTE *pbDest,
-	DWORD dwDestSize, DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth)
+BOOL __fastcall SBmpDecodeTga(const BYTE *pbData, DWORD dwSize, PALETTEENTRY *pPalette, BYTE *pbDest, DWORD dwDestSize, DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth)
 {
 	const TGAHEADER *ptHeader;
 	const BYTE *pbPixels;
@@ -347,8 +324,7 @@ BOOL __fastcall SBmpDecodeTga(const BYTE *pbData, DWORD dwSize, PALETTEENTRY *pP
 	if (pdwBitDepth)
 		*pdwBitDepth = dwBitDepth;
 	if (pPalette && ptHeader->bColorMapType)
-		if (!SBmpTgaPalette(ptHeader, pbData + sizeof(TGAHEADER) + ptHeader->bIdLength, nPaletteBytes,
-				pPalette))
+		if (!SBmpTgaPalette(ptHeader, pbData + sizeof(TGAHEADER) + ptHeader->bIdLength, nPaletteBytes, pPalette))
 			return FALSE;
 	if (pbDest)
 	{
@@ -361,21 +337,14 @@ BOOL __fastcall SBmpDecodeTga(const BYTE *pbData, DWORD dwSize, PALETTEENTRY *pP
 
 BOOL __fastcall SBmpCheckTgaHeader(const TGAHEADER *ptHeader)
 {
-	if (ptHeader->bImageType != 1 && ptHeader->bImageType != 2 && ptHeader->bImageType != 9
-		&& ptHeader->bImageType != 10)
+	if (ptHeader->bImageType != 1 && ptHeader->bImageType != 2 && ptHeader->bImageType != 9 && ptHeader->bImageType != 10)
 		return FALSE;
-	if ((!ptHeader->bColorMapType
-			&& ((ptHeader->bBitDepth == 24 && !(ptHeader->bImageDescriptor & 15))
-				|| (ptHeader->bBitDepth == 32 && (ptHeader->bImageDescriptor & 15) == 8)))
-		|| (ptHeader->bColorMapType == 1 && ptHeader->bBitDepth == 8
-			&& ptHeader->wColorMapStart + ptHeader->wColorMapLength <= 256
-			&& (ptHeader->bColorMapBits == 24 || ptHeader->bColorMapBits == 32)))
+	if ((!ptHeader->bColorMapType && ((ptHeader->bBitDepth == 24 && !(ptHeader->bImageDescriptor & 15)) || (ptHeader->bBitDepth == 32 && (ptHeader->bImageDescriptor & 15) == 8))) || (ptHeader->bColorMapType == 1 && ptHeader->bBitDepth == 8 && ptHeader->wColorMapStart + ptHeader->wColorMapLength <= 256 && (ptHeader->bColorMapBits == 24 || ptHeader->bColorMapBits == 32)))
 		if (!(ptHeader->bImageDescriptor & 192)) return TRUE;
 	return FALSE;
 }
 
-BOOL __fastcall SBmpTgaPalette(const TGAHEADER *ptHeader, const BYTE *pbSource, DWORD dwBytes,
-	PALETTEENTRY *pPalette)
+BOOL __fastcall SBmpTgaPalette(const TGAHEADER *ptHeader, const BYTE *pbSource, DWORD dwBytes, PALETTEENTRY *pPalette)
 {
 	int nEntryBytes;
 	int nEntry;
@@ -415,8 +384,7 @@ static inline void SBmpCopyPixel(BYTE *pbDest, const BYTE *pbSource, int nBytes)
 	}
 }
 
-BOOL __fastcall SBmpTgaPixels(const TGAHEADER *ptHeader, const BYTE *pbSource, int nSourceBytes, BYTE *pbDest,
-	int nDestBytes)
+BOOL __fastcall SBmpTgaPixels(const TGAHEADER *ptHeader, const BYTE *pbSource, int nSourceBytes, BYTE *pbDest, int nDestBytes)
 {
 	int nPixelBytes;
 	int nHeight;
@@ -528,8 +496,7 @@ BOOL __fastcall SBmpTgaPixels(const TGAHEADER *ptHeader, const BYTE *pbSource, i
 	return TRUE;
 }
 
-BOOL __fastcall SBmpDecodeBmp(const BYTE *pbData, DWORD dwSize, PALETTEENTRY *pPalette, BYTE *pbDest,
-	DWORD dwDestSize, DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth)
+BOOL __fastcall SBmpDecodeBmp(const BYTE *pbData, DWORD dwSize, PALETTEENTRY *pPalette, BYTE *pbDest, DWORD dwDestSize, DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth)
 {
 	const BITMAPFILEHEADER *ptFile;
 	const BITMAPINFOHEADER *ptInfo;
@@ -568,8 +535,7 @@ BOOL __fastcall SBmpDecodeBmp(const BYTE *pbData, DWORD dwSize, PALETTEENTRY *pP
 	return TRUE;
 }
 
-void __fastcall SBmpCopyRows(BYTE *pbDest, const BYTE *pbSource, DWORD dwDestSize, int nRowBytes, int nStride,
-	int nRows)
+void __fastcall SBmpCopyRows(BYTE *pbDest, const BYTE *pbSource, DWORD dwDestSize, int nRowBytes, int nStride, int nRows)
 {
 	BYTE *pbEnd;
 	int nBytes;
@@ -597,8 +563,7 @@ void __fastcall SBmpCopyRows(BYTE *pbDest, const BYTE *pbSource, DWORD dwDestSiz
 	} while (nRow--);
 }
 
-BOOL __fastcall SBmpDecodePcx(const BYTE *pbData, DWORD dwSize, PALETTEENTRY *pPalette, BYTE *pbDest,
-	DWORD dwDestSize, DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth)
+BOOL __fastcall SBmpDecodePcx(const BYTE *pbData, DWORD dwSize, PALETTEENTRY *pPalette, BYTE *pbDest, DWORD dwDestSize, DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth)
 {
 	const PCXHEADER *ptHeader;
 	int nWidth;
@@ -623,9 +588,7 @@ BOOL __fastcall SBmpDecodePcx(const BYTE *pbData, DWORD dwSize, PALETTEENTRY *pP
 		dwBytes = (nBitDepth + 7) / 8 * nHeight * nWidth;
 		if (dwDestSize < dwBytes)
 			dwBytes = dwDestSize;
-		SBmpPcxPixels(pbDest, pbData + sizeof(PCXHEADER), dwBytes,
-			dwSize - (nBitDepth == 8 ? 769 : 0) - sizeof(PCXHEADER), nWidth, ptHeader->wLineBytes,
-			ptHeader->bPlanes);
+		SBmpPcxPixels(pbDest, pbData + sizeof(PCXHEADER), dwBytes, dwSize - (nBitDepth == 8 ? 769 : 0) - sizeof(PCXHEADER), nWidth, ptHeader->wLineBytes, ptHeader->bPlanes);
 	}
 	if (pPalette && nBitDepth == 8)
 	{
@@ -642,8 +605,7 @@ BOOL __fastcall SBmpDecodePcx(const BYTE *pbData, DWORD dwSize, PALETTEENTRY *pP
 	return TRUE;
 }
 
-void __fastcall SBmpPcxPixels(BYTE *pbDest, const BYTE *pbSource, DWORD dwDestBytes, DWORD dwSourceBytes,
-	DWORD dwWidth, DWORD dwLineBytes, int nPlanes)
+void __fastcall SBmpPcxPixels(BYTE *pbDest, const BYTE *pbSource, DWORD dwDestBytes, DWORD dwSourceBytes, DWORD dwWidth, DWORD dwLineBytes, int nPlanes)
 {
 	BYTE *pbDestEnd;
 	const BYTE *pbSourceEnd;
@@ -767,8 +729,7 @@ DWORD __fastcall SBmpGetType(WORD wMagic)
 	}
 }
 
-BOOL __stdcall SBmpLoadImage(const char *pszName, PALETTEENTRY *pPalette, BYTE *pbDest, DWORD dwDestSize,
-	DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth)
+BOOL __stdcall SBmpLoadImage(const char *pszName, PALETTEENTRY *pPalette, BYTE *pbDest, DWORD dwDestSize, DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth)
 {
 	HANDLE hFile;
 	DWORD dwType;
@@ -810,8 +771,7 @@ BOOL __stdcall SBmpLoadImage(const char *pszName, PALETTEENTRY *pPalette, BYTE *
 	return fResult;
 }
 
-BOOL __fastcall SBmpLoadTga(HANDLE hFile, PALETTEENTRY *pPalette, BYTE *pbDest, DWORD dwDestSize,
-	DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth)
+BOOL __fastcall SBmpLoadTga(HANDLE hFile, PALETTEENTRY *pPalette, BYTE *pbDest, DWORD dwDestSize, DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth)
 {
 	TGAHEADER tHeader;
 	DWORD dwRead;
@@ -872,8 +832,7 @@ BOOL __fastcall SBmpLoadTga(HANDLE hFile, PALETTEENTRY *pPalette, BYTE *pbDest, 
 	return TRUE;
 }
 
-BOOL __fastcall SBmpLoadBmp(HANDLE hFile, PALETTEENTRY *pPalette, BYTE *pbDest, DWORD dwDestSize,
-	DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth)
+BOOL __fastcall SBmpLoadBmp(HANDLE hFile, PALETTEENTRY *pPalette, BYTE *pbDest, DWORD dwDestSize, DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth)
 {
 	BITMAPINFOHEADER tInfo;
 	BITMAPFILEHEADER tFile;
@@ -910,8 +869,7 @@ BOOL __fastcall SBmpLoadBmp(HANDLE hFile, PALETTEENTRY *pPalette, BYTE *pbDest, 
 	}
 	if (pbDest)
 	{
-		SFileSetFilePointer(hFile, tFile.bfOffBits - (pPalette ? sizeof(atColor) : 0)
-			- sizeof(BITMAPFILEHEADER) - sizeof(BITMAPINFOHEADER), NULL, FILE_CURRENT);
+		SFileSetFilePointer(hFile, tFile.bfOffBits - (pPalette ? sizeof(atColor) : 0) - sizeof(BITMAPFILEHEADER) - sizeof(BITMAPINFOHEADER), NULL, FILE_CURRENT);
 		dwRead = 0;
 #line 486
 		pbBuffer = (BYTE *)SMemAlloc(tInfo.biSizeImage, D2_THIS_FILE, __LINE__, 0);
@@ -929,8 +887,7 @@ BOOL __fastcall SBmpLoadBmp(HANDLE hFile, PALETTEENTRY *pPalette, BYTE *pbDest, 
 	return TRUE;
 }
 
-BOOL __fastcall SBmpLoadPcx(HANDLE hFile, PALETTEENTRY *pPalette, BYTE *pbDest, DWORD dwDestSize,
-	DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth)
+BOOL __fastcall SBmpLoadPcx(HANDLE hFile, PALETTEENTRY *pPalette, BYTE *pbDest, DWORD dwDestSize, DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth)
 {
 	PCXHEADER tHeader;
 	BYTE abPalette[768];
@@ -962,8 +919,7 @@ BOOL __fastcall SBmpLoadPcx(HANDLE hFile, PALETTEENTRY *pPalette, BYTE *pbDest, 
 #line 1078
 		pbBuffer = (BYTE *)SMemAlloc(dwSize, D2_THIS_FILE, __LINE__, 0);
 		SFileReadFile(hFile, pbBuffer, dwSize, NULL, NULL);
-		SBmpPcxPixels(pbDest, pbBuffer, dwDestSize, dwSize - (nBitDepth == 8), nWidth, tHeader.wLineBytes,
-			tHeader.bPlanes);
+		SBmpPcxPixels(pbDest, pbBuffer, dwDestSize, dwSize - (nBitDepth == 8), nWidth, tHeader.wLineBytes, tHeader.bPlanes);
 #line 1087
 		SMemFree(pbBuffer, D2_THIS_FILE, __LINE__, 0);
 	}
@@ -985,14 +941,12 @@ BOOL __fastcall SBmpLoadPcx(HANDLE hFile, PALETTEENTRY *pPalette, BYTE *pbDest, 
 	return TRUE;
 }
 
-BOOL __stdcall SBmpSaveImage(const char *pszName, const PALETTEENTRY *pPalette, const BYTE *pbBuffer,
-	int nWidth, int nHeight, DWORD dwBitDepth)
+BOOL __stdcall SBmpSaveImage(const char *pszName, const PALETTEENTRY *pPalette, const BYTE *pbBuffer, int nWidth, int nHeight, DWORD dwBitDepth)
 {
 	return SBmpSaveImageStride(pszName, pPalette, pbBuffer, nWidth, nHeight, dwBitDepth, 0);
 }
 
-BOOL __stdcall SBmpSaveImageStride(const char *pszName, const PALETTEENTRY *pPalette, const BYTE *pbBuffer,
-	int nWidth, int nHeight, DWORD dwBitDepth, DWORD dwStride)
+BOOL __stdcall SBmpSaveImageStride(const char *pszName, const PALETTEENTRY *pPalette, const BYTE *pbBuffer, int nWidth, int nHeight, DWORD dwBitDepth, DWORD dwStride)
 {
 	const char *pszExt;
 	HANDLE hFile;
@@ -1031,8 +985,7 @@ BOOL __stdcall SBmpSaveImageStride(const char *pszName, const PALETTEENTRY *pPal
 	return fResult;
 }
 
-BOOL __fastcall SBmpSaveTga(HANDLE hFile, const PALETTEENTRY *pPalette, const BYTE *pbBuffer, int nWidth,
-	int nHeight, DWORD dwBitDepth, int nStride)
+BOOL __fastcall SBmpSaveTga(HANDLE hFile, const PALETTEENTRY *pPalette, const BYTE *pbBuffer, int nWidth, int nHeight, DWORD dwBitDepth, int nStride)
 {
 	TGAHEADER tHeader;
 	DWORD dwWritten;
@@ -1091,8 +1044,7 @@ BOOL __fastcall SBmpSaveTga(HANDLE hFile, const PALETTEENTRY *pPalette, const BY
 	return TRUE;
 }
 
-BOOL __fastcall SBmpSaveBmp(HANDLE hFile, const PALETTEENTRY *pPalette, const BYTE *pbBuffer, int nWidth,
-	int nHeight)
+BOOL __fastcall SBmpSaveBmp(HANDLE hFile, const PALETTEENTRY *pPalette, const BYTE *pbBuffer, int nWidth, int nHeight)
 {
 	int nEntry;
 	int nStride;
@@ -1155,8 +1107,7 @@ BOOL __fastcall SBmpSaveBmp(HANDLE hFile, const PALETTEENTRY *pPalette, const BY
 	return TRUE;
 }
 
-BOOL __fastcall SBmpSaveGif(HANDLE hFile, const PALETTEENTRY *pPalette, const BYTE *pbBuffer, int nWidth,
-	int nHeight)
+BOOL __fastcall SBmpSaveGif(HANDLE hFile, const PALETTEENTRY *pPalette, const BYTE *pbBuffer, int nWidth, int nHeight)
 {
 	DWORD dwWritten;
 	BYTE abPalette[768];
@@ -1349,8 +1300,7 @@ void __fastcall SBmpGifPutCode(GIFLZW *ptLzw, BYTE **ppbOut, int nCode)
 	}
 }
 
-BOOL __fastcall SBmpSavePcx(HANDLE hFile, const PALETTEENTRY *pPalette, const BYTE *pbBuffer, int nWidth,
-	int nHeight)
+BOOL __fastcall SBmpSavePcx(HANDLE hFile, const PALETTEENTRY *pPalette, const BYTE *pbBuffer, int nWidth, int nHeight)
 {
 	PCXHEADER tHeader;
 	DWORD dwWritten;

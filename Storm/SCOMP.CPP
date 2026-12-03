@@ -298,9 +298,7 @@ void HUFFTREE::SCompHuffTreeBuild(BYTE bType)
 		ptNode->dwSymbol = nSymbol;
 		ptNode->dwWeight = 1;
 	}
-	for (ptFirst = this->tSortedNodes.Head();
-		ptFirst != NULL && (ptSecond = SCompHuffNodeNext(ptFirst)) != NULL;
-		ptFirst = SCompHuffNodeNext(ptSecond))
+	for (ptFirst = this->tSortedNodes.Head(); ptFirst != NULL && (ptSecond = SCompHuffNodeNext(ptFirst)) != NULL; ptFirst = SCompHuffNodeNext(ptSecond))
 	{
 		ptNode = this->SCompHuffNewNode(LINK_BEFORE);
 		ptNode->dwWeight = ptSecond->dwWeight + ptFirst->dwWeight;
@@ -491,8 +489,7 @@ inline void HUFFETREE::SCompHuffWriteSymbol(HUFFOUTSTREAM *ptStream, DWORD dwSym
 	ptStream->SCompHuffOutStreamBits(dwCode, dwCount);
 }
 
-DWORD HUFFETREE::SCompHuffCompress(HUFFOUTSTREAM *ptStream, const BYTE *pbSource,
-	DWORD dwSize, BYTE bType)
+DWORD HUFFETREE::SCompHuffCompress(HUFFOUTSTREAM *ptStream, const BYTE *pbSource, DWORD dwSize, BYTE bType)
 {
 	const BYTE *pbNext;
 	DWORD dwSymbol;
@@ -525,8 +522,7 @@ DWORD HUFFETREE::SCompHuffCompress(HUFFOUTSTREAM *ptStream, const BYTE *pbSource
 DWORD __cdecl SCompRead(BYTE *pbBuffer, DWORD *pdwSize, void *pParam);
 void __cdecl SCompWrite(BYTE *pbBuffer, DWORD *pdwSize, void *pParam);
 
-void __fastcall SCompImplode(BYTE *pbDest, DWORD *pdwDestSize, BYTE *pbSource, DWORD dwSize, int *pnType,
-	int nLevel)
+void __fastcall SCompImplode(BYTE *pbDest, DWORD *pdwDestSize, BYTE *pbSource, DWORD dwSize, int *pnType, int nLevel)
 {
 	CODECCMP *ptWork;
 	SCOMPBUFS tBufs;
@@ -604,11 +600,9 @@ void __fastcall SCompExplode(BYTE *pbDest, DWORD *pdwDestSize, BYTE *pbSource, D
 }
 
 static void __fastcall SCompWaveLevel(int nLevel, BYTE *pbShift, int *pnType);
-static DWORD __fastcall SCompWaveCompress(BYTE *pbDest, DWORD dwDestSize, const short *psSource, DWORD dwSize,
-	DWORD dwChannels, BYTE bShift);
+static DWORD __fastcall SCompWaveCompress(BYTE *pbDest, DWORD dwDestSize, const short *psSource, DWORD dwSize, DWORD dwChannels, BYTE bShift);
 
-void __fastcall SCompWaveMono(BYTE *pbDest, DWORD *pdwDestSize, BYTE *pbSource, DWORD dwSize, int *pnType,
-	int nLevel)
+void __fastcall SCompWaveMono(BYTE *pbDest, DWORD *pdwDestSize, BYTE *pbSource, DWORD dwSize, int *pnType, int nLevel)
 {
 	BYTE bShift;
 
@@ -669,9 +663,7 @@ struct SCOMPWAVEHEADER
 	BYTE bShift;
 };
 
-static DWORD __fastcall SCompWaveCompress(
-BYTE *pbDest, DWORD dwDestSize, const short *psSource, DWORD dwSize,
-	DWORD dwChannels, BYTE bShift)
+static DWORD __fastcall SCompWaveCompress(BYTE *pbDest, DWORD dwDestSize, const short *psSource, DWORD dwSize, DWORD dwChannels, BYTE bShift)
 {
 	BYTE *pbStart;
 	int anStep[2];
@@ -785,16 +777,14 @@ BYTE *pbDest, DWORD dwDestSize, const short *psSource, DWORD dwSize,
 	return (DWORD)(pbDest - pbStart);
 }
 
-static DWORD __fastcall SCompWaveDecompress(BYTE *pbDest, DWORD dwDestSize, const BYTE *pbSource,
-	DWORD dwSize, DWORD dwChannels);
+static DWORD __fastcall SCompWaveDecompress(BYTE *pbDest, DWORD dwDestSize, const BYTE *pbSource, DWORD dwSize, DWORD dwChannels);
 
 void __fastcall SCompWaveDecompMono(BYTE *pbDest, DWORD *pdwDestSize, BYTE *pbSource, DWORD dwSize)
 {
 	*pdwDestSize = SCompWaveDecompress(pbDest, *pdwDestSize, pbSource, dwSize, 1);
 }
 
-static DWORD __fastcall SCompWaveDecompress(BYTE *pbDest, DWORD dwDestSize, const BYTE *pbSource,
-	DWORD dwSize, DWORD dwChannels)
+static DWORD __fastcall SCompWaveDecompress(BYTE *pbDest, DWORD dwDestSize, const BYTE *pbSource, DWORD dwSize, DWORD dwChannels)
 {
 	BYTE *pbOut;
 	const BYTE *pbHead;
@@ -904,8 +894,7 @@ static DWORD __fastcall SCompWaveDecompress(BYTE *pbDest, DWORD dwDestSize, cons
 	return (DWORD)(pbOut - pbDest);
 }
 
-void __fastcall SCompWaveStereo(BYTE *pbDest, DWORD *pdwDestSize, BYTE *pbSource, DWORD dwSize, int *pnType,
-	int nLevel)
+void __fastcall SCompWaveStereo(BYTE *pbDest, DWORD *pdwDestSize, BYTE *pbSource, DWORD dwSize, int *pnType, int nLevel)
 {
 	BYTE bShift;
 
@@ -918,8 +907,7 @@ void __fastcall SCompWaveDecompStereo(BYTE *pbDest, DWORD *pdwDestSize, BYTE *pb
 	*pdwDestSize = SCompWaveDecompress(pbDest, *pdwDestSize, pbSource, dwSize, 2);
 }
 
-void __fastcall SCompHuffmanCompress(BYTE *pbDest, DWORD *pdwDestSize, BYTE *pbSource, DWORD dwSize,
-	int *pnType, int nLevel)
+void __fastcall SCompHuffmanCompress(BYTE *pbDest, DWORD *pdwDestSize, BYTE *pbSource, DWORD dwSize, int *pnType, int nLevel)
 {
 	HUFFOUTSTREAM tStream;
 
@@ -937,10 +925,8 @@ void __fastcall SCompHuffmanDecompress(BYTE *pbDest, DWORD *pdwDestSize, BYTE *p
 	*pdwDestSize = (&tTree)->SCompHuffDecompress(pbDest, *pdwDestSize, &tStream);
 }
 
-typedef void (__fastcall *PFNSCOMPCOMPRESS)(BYTE *pbDest, DWORD *pdwDestSize, BYTE *pbSource, DWORD dwSize,
-	int *pnType, int nLevel);
-typedef void (__fastcall *PFNSCOMPDECOMPRESS)(BYTE *pbDest, DWORD *pdwDestSize, BYTE *pbSource,
-	DWORD dwSize);
+typedef void (__fastcall *PFNSCOMPCOMPRESS)(BYTE *pbDest, DWORD *pdwDestSize, BYTE *pbSource, DWORD dwSize, int *pnType, int nLevel);
+typedef void (__fastcall *PFNSCOMPDECOMPRESS)(BYTE *pbDest, DWORD *pdwDestSize, BYTE *pbSource, DWORD dwSize);
 
 struct SCOMPMETHOD
 {
@@ -970,8 +956,7 @@ static const SDCMPMETHOD sgatDcmpMethods[4] =
 	{ 8, SCompExplode },
 };
 
-BOOL __stdcall SCompCompress(BYTE *pbDest, DWORD *pdwDestSize, BYTE *pbSource, DWORD dwSize, DWORD dwMethods,
-	int nType, int nLevel)
+BOOL __stdcall SCompCompress(BYTE *pbDest, DWORD *pdwDestSize, BYTE *pbSource, DWORD dwSize, DWORD dwMethods, int nType, int nLevel)
 {
 	DWORD dwDestSize;
 	DWORD dwOutSize;

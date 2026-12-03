@@ -5,8 +5,7 @@
 BOOL __fastcall D2WinImageDraw(D2WINIMAGE *ptImageData);
 static BOOL __stdcall D2WinImageMouseDown(_PARAMS *ptMsg);
 
-D2WINIMAGE * __fastcall D2WinImageCreate(int nX, int nY, int nWidth, int nHeight, HCELFILE hCelFile,
-	PFNWINMSG pfnCallback, D2WINHOTSPOT *ptHotSpots, PFNWINMSG pfnKey)
+D2WINIMAGE * __fastcall D2WinImageCreate(int nX, int nY, int nWidth, int nHeight, HCELFILE hCelFile, PFNWINMSG pfnCallback, D2WINHOTSPOT *ptHotSpots, PFNWINMSG pfnKey)
 {
 	D2WINIMAGE *ptImageData;
 
@@ -114,8 +113,7 @@ BOOL __fastcall D2WinImageDraw(D2WINIMAGE *ptImageData)
 		{
 			for (nCol = 0; nCol < nCols; nCol++)
 			{
-				D2gfxScaleDrawCel(&tCelContext, nLeft + nCol * 256, nY + 256, -1, ptImageData->dwDrawMode,
-					0);
+				D2gfxScaleDrawCel(&tCelContext, nLeft + nCol * 256, nY + 256, -1, ptImageData->dwDrawMode, 0);
 				tCelContext.dwFrame++;
 			}
 			nY += 256;
@@ -124,8 +122,7 @@ BOOL __fastcall D2WinImageDraw(D2WINIMAGE *ptImageData)
 		{
 			for (nCol = 0; nCol < nCols; nCol++)
 			{
-				D2gfxScaleDrawCel(&tCelContext, nLeft + nCol * 256, ptImageData->nY, -1,
-					ptImageData->dwDrawMode, 0);
+				D2gfxScaleDrawCel(&tCelContext, nLeft + nCol * 256, ptImageData->nY, -1, ptImageData->dwDrawMode, 0);
 				tCelContext.dwFrame++;
 			}
 		}
@@ -158,8 +155,7 @@ static BOOL __stdcall D2WinImageMouseDown(_PARAMS *ptMsg)
 		{
 			ptHotSpot = &ptHotSpots[i];
 			nHotY = ptHotSpot->nY;
-			if (nX >= ptHotSpot->nX && nY >= nHotY - ptHotSpot->nHeight
-				&& nX < ptHotSpot->nWidth + ptHotSpot->nX && nY < nHotY)
+			if (nX >= ptHotSpot->nX && nY >= nHotY - ptHotSpot->nHeight && nX < ptHotSpot->nWidth + ptHotSpot->nX && nY < nHotY)
 			{
 				return ptHotSpots[i].pfnCallback(ptMsg);
 			}

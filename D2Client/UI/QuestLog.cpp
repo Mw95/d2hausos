@@ -577,10 +577,10 @@ static struct
 			3725,
 			65535,
 			{
-				{ 1000, 3725 },
-				{ 1001, 3725 },
-				{ 1002, 3725 },
-				{ 3725, 3725 },
+				{ 1000, 678 },
+				{ 1001, 678 },
+				{ 1002, 678 },
+				{ 1000, 679 },
 				{ 3725, 3725 },
 				{ 3729, 3725 },
 				{ 3730, 3725 },
@@ -858,8 +858,7 @@ void __fastcall UIQuestLogDraw(void)
 		do
 		{
 			nSlot = -1;
-			if (ptQuest->bAct == sgQuestLog.nActShown && ptQuest->bInLog && ptQuest->bPicture < 21
-				&& sgQuestLog.ahQuestPictures[ptQuest->bPicture] && sgQuestLog.nPageActiveButtonCount < 6)
+			if (ptQuest->bAct == sgQuestLog.nActShown && ptQuest->bInLog && ptQuest->bPicture < 21 && sgQuestLog.ahQuestPictures[ptQuest->bPicture] && sgQuestLog.nPageActiveButtonCount < 6)
 			{
 				sgQuestLog.atRecs[sgQuestLog.nPageActiveButtonCount].dwQuestRecordIndex
 					= ptQuest->dwQuestRecordIndex;
@@ -878,8 +877,7 @@ void __fastcall UIQuestLogDraw(void)
 					}
 					tCelContext.dwFrame = (DWORD)nFrame;
 					tCelContext.hCelFile = sgQuestLog.ahQuestPictures[ptQuest->bPicture];
-					D2gfxScaleDrawCel(&tCelContext, sgQuestLogButtonPositions[ptQuest->bSlot].nPictureX,
-						sgQuestLogButtonPositions[ptQuest->bSlot].nPictureY, -1, 5, 0);
+					D2gfxScaleDrawCel(&tCelContext, sgQuestLogButtonPositions[ptQuest->bSlot].nPictureX, sgQuestLogButtonPositions[ptQuest->bSlot].nPictureY, -1, 5, 0);
 					dwTick = GetTickCount();
 					if (!sgQuestLog.adwDoneFrameTicks[sgQuestLog.nPageActiveButtonCount])
 						sgQuestLog.adwDoneFrameTicks[sgQuestLog.nPageActiveButtonCount] = dwTick;
@@ -897,16 +895,13 @@ void __fastcall UIQuestLogDraw(void)
 					{
 						tCelContext.hCelFile = sgQuestLog.hQuestDone;
 						tCelContext.dwFrame = ptQuest->bPicture;
-						D2gfxScaleDrawCel(&tCelContext,
-							sgQuestLogButtonPositions[ptQuest->bSlot].nPictureX + (int)sgQuestLog.field_fac,
-							sgQuestLogButtonPositions[ptQuest->bSlot].nPictureY + sgnQuestDoneOffsetY, -1, 5, 0);
+						D2gfxScaleDrawCel(&tCelContext, sgQuestLogButtonPositions[ptQuest->bSlot].nPictureX + (int)sgQuestLog.field_fac, sgQuestLogButtonPositions[ptQuest->bSlot].nPictureY + sgnQuestDoneOffsetY, -1, 5, 0);
 					}
 					else
 					{
 						tCelContext.dwFrame = 24;
 						tCelContext.hCelFile = sgQuestLog.ahQuestPictures[ptQuest->bPicture];
-						D2gfxScaleDrawCel(&tCelContext, sgQuestLogButtonPositions[ptQuest->bSlot].nPictureX,
-							sgQuestLogButtonPositions[ptQuest->bSlot].nPictureY, -1, 5, 0);
+						D2gfxScaleDrawCel(&tCelContext, sgQuestLogButtonPositions[ptQuest->bSlot].nPictureX, sgQuestLogButtonPositions[ptQuest->bSlot].nPictureY, -1, 5, 0);
 					}
 					nSlot = ptQuest->bSlot;
 					sgQuestLog.nPageActiveButtonCount++;
@@ -915,20 +910,17 @@ void __fastcall UIQuestLogDraw(void)
 					sgQuestLog.atRecs[sgQuestLog.nPageActiveButtonCount].bShown = 1;
 					tCelContext.dwFrame = 26;
 					tCelContext.hCelFile = sgQuestLog.ahQuestPictures[ptQuest->bPicture];
-					D2gfxScaleDrawCel(&tCelContext, sgQuestLogButtonPositions[ptQuest->bSlot].nPictureX,
-						sgQuestLogButtonPositions[ptQuest->bSlot].nPictureY, -1, 5, 0);
+					D2gfxScaleDrawCel(&tCelContext, sgQuestLogButtonPositions[ptQuest->bSlot].nPictureX, sgQuestLogButtonPositions[ptQuest->bSlot].nPictureY, -1, 5, 0);
 					nSlot = ptQuest->bSlot;
 					sgQuestLog.nPageActiveButtonCount++;
 					break;
 				case 3:
-					if (sgQuestLog.atRecs[sgQuestLog.nPageActiveButtonCount].wNameId == 928
-						&& sgQuestLog.atRecs[sgQuestLog.nPageActiveButtonCount].bStatus == 7)
+					if (sgQuestLog.atRecs[sgQuestLog.nPageActiveButtonCount].wNameId == 928 && sgQuestLog.atRecs[sgQuestLog.nPageActiveButtonCount].bStatus == 7)
 						fShown = TRUE;
 					sgQuestLog.atRecs[sgQuestLog.nPageActiveButtonCount].bShown = 1;
 					tCelContext.hCelFile = sgQuestLog.ahQuestPictures[ptQuest->bPicture];
 					tCelContext.dwFrame = sgQuestLog.nHeldSlot == ptQuest->bSlot ? 25 : 0;
-					D2gfxScaleDrawCel(&tCelContext, sgQuestLogButtonPositions[ptQuest->bSlot].nPictureX,
-						sgQuestLogButtonPositions[ptQuest->bSlot].nPictureY, -1, 5, 0);
+					D2gfxScaleDrawCel(&tCelContext, sgQuestLogButtonPositions[ptQuest->bSlot].nPictureX, sgQuestLogButtonPositions[ptQuest->bSlot].nPictureY, -1, 5, 0);
 					nSlot = ptQuest->bSlot;
 					sgQuestLog.nPageActiveButtonCount++;
 					break;
@@ -937,15 +929,12 @@ void __fastcall UIQuestLogDraw(void)
 				if (nSlot == sgQuestLog.nSelectedSlot)
 				{
 					tCelContext.dwFrame = 1;
-					D2gfxScaleDrawCel(&tCelContext, sgQuestLogButtonPositions[ptQuest->bSlot].nPictureX - 4,
-						sgQuestLogButtonPositions[ptQuest->bSlot].nPictureY + sgnQuestSocketOffsetY + 5, -1, 5, 0);
+					D2gfxScaleDrawCel(&tCelContext, sgQuestLogButtonPositions[ptQuest->bSlot].nPictureX - 4, sgQuestLogButtonPositions[ptQuest->bSlot].nPictureY + sgnQuestSocketOffsetY + 5, -1, 5, 0);
 				}
 				else
 				{
 					tCelContext.dwFrame = 0;
-					D2gfxScaleDrawCel(&tCelContext, sgQuestLogButtonPositions[ptQuest->bSlot].nPictureX - 4,
-						sgQuestLogButtonPositions[ptQuest->bSlot].nPictureY + (int)sgQuestLog.field_fb0 + 5, -1, 5,
-						0);
+					D2gfxScaleDrawCel(&tCelContext, sgQuestLogButtonPositions[ptQuest->bSlot].nPictureX - 4, sgQuestLogButtonPositions[ptQuest->bSlot].nPictureY + (int)sgQuestLog.field_fb0 + 5, -1, 5, 0);
 				}
 			}
 			nQuest++;
@@ -989,10 +978,9 @@ void __fastcall UIQuestLogDraw(void)
 					k = 0;
 					do
 					{
-						D2WinFontDrawText(ptLine->pwszText, sgnQuestTextX, sgnQuestTextY + k,
-							0, 0);
+						D2WinFontDrawText(ptLine->pwszText, sgnQuestTextX, sgnQuestTextY + k, 0, 0);
 						ptNext = ptLine->ptNext;
-#line 1873
+#line 1924
 						D2FREE2(ptLine->pwszText);
 						D2FREE2(ptLine);
 						k += 20;
@@ -1080,34 +1068,60 @@ static void __fastcall UIQuestLogFillRecord(QUESTLOGREC *ptRec)
 	fStarted = D2CommonStepTestGridBit(hQuest, sgatQuestLogQuests[nIndex].dwQuestRecordIndex, 0);
 	fDone = D2CommonStepTestGridBit(hQuest, sgatQuestLogQuests[nIndex].dwQuestRecordIndex, 13);
 	pQuestLog = sgatQuestLogQuests[nIndex].ptDesc;
-	if (pQuestLog == &sgatQuestDescs[11] && !fStarted && !fDone
-		&& (D2CommonStepTestGridBit(hQuest, 12, 0) || D2CommonStepTestGridBit(hQuest, 12,
-			13)) && bStatus == 1)
+	if (pQuestLog == &sgatQuestDescs[11] && !fStarted && !fDone)
 	{
-		ptRec->wNameId = pQuestLog->wNameId;
-		bStatus = 7;
+		if ((D2CommonStepTestGridBit(hQuest, 12, 0) || D2CommonStepTestGridBit(hQuest, 12, 13)) && bStatus == 1)
+		{
+			ptRec->wNameId = pQuestLog->wNameId;
+			bStatus = 7;
 #line 899
-		D2ASSERT(Unicode::strlen(StrGetStringByIndex( pQuestLog->QuestStatus[bStatus-1].wShortDescriptionId ) ) < QUESTLOG_MAX_CHARS);
-		D2LangUnicodestrcpy(ptRec->wszText,
-			StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId));
-		sgQuestLog.abStatusShown[nIndex] = bStatus;
-		ptRec->wSpeechId = pQuestLog->QuestStatus[bStatus - 1].wSpeechId;
-		ptRec->dwPictureState = 3;
-		ptRec->bHasText = 1;
-		ptRec->bStatus = bStatus;
-		return;
+			D2ASSERT(Unicode::strlen(StrGetStringByIndex( pQuestLog->QuestStatus[bStatus-1].wShortDescriptionId ) ) < QUESTLOG_MAX_CHARS);
+			D2LangUnicodestrcpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId));
+			sgQuestLog.abStatusShown[nIndex] = bStatus;
+			ptRec->wSpeechId = pQuestLog->QuestStatus[bStatus - 1].wSpeechId;
+			ptRec->dwPictureState = 3;
+			ptRec->bHasText = 1;
+			ptRec->bStatus = bStatus;
+			return;
+		}
+		if (D2CommonStepTestGridBit(hQuest, 14, 3) == 1)
+		{
+			ptRec->wNameId = pQuestLog->wNameId;
+			bStatus = 5;
+#line 914
+			D2ASSERT(Unicode::strlen(StrGetStringByIndex( pQuestLog->QuestStatus[bStatus-1].wShortDescriptionId ) ) < QUESTLOG_MAX_CHARS);
+			D2LangUnicodestrcpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId));
+			sgQuestLog.abStatusShown[nIndex] = bStatus;
+			ptRec->wSpeechId = pQuestLog->QuestStatus[bStatus - 1].wSpeechId;
+			ptRec->dwPictureState = 3;
+			ptRec->bHasText = 1;
+			ptRec->bStatus = bStatus;
+			return;
+		}
+		if (D2CommonStepTestGridBit(hQuest, 14, 4) == 1)
+		{
+			ptRec->wNameId = pQuestLog->wNameId;
+			bStatus = 6;
+#line 928
+			D2ASSERT(Unicode::strlen(StrGetStringByIndex( pQuestLog->QuestStatus[bStatus-1].wShortDescriptionId ) ) < QUESTLOG_MAX_CHARS);
+			D2LangUnicodestrcpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId));
+			sgQuestLog.abStatusShown[nIndex] = bStatus;
+			ptRec->wSpeechId = pQuestLog->QuestStatus[bStatus - 1].wSpeechId;
+			ptRec->dwPictureState = 3;
+			ptRec->bHasText = 1;
+			ptRec->bStatus = bStatus;
+			return;
+		}
 	}
 	if (fDone && !fStarted)
 	{
-		if (pQuestLog->field_04 != 65535 && D2CommonStepTestGridBit(hQuest, sgatQuestLogQuests[nIndex].dwQuestRecordIndex, 1)
-			&& pQuestLog != &sgatQuestDescs[19])
+		if (pQuestLog->field_04 != 65535 && D2CommonStepTestGridBit(hQuest, sgatQuestLogQuests[nIndex].dwQuestRecordIndex, 1) && pQuestLog != &sgatQuestDescs[19])
 		{
 			bStatus = (BYTE)(pQuestLog->field_04 + 1);
 			ptRec->wNameId = pQuestLog->wNameId;
-#line 918
+#line 947
 			D2ASSERT(Unicode::strlen(StrGetStringByIndex( pQuestLog->QuestStatus[bStatus-1].wShortDescriptionId ) ) < QUESTLOG_MAX_CHARS);
-			D2LangUnicodestrcpy(ptRec->wszText,
-				StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId));
+			D2LangUnicodestrcpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId));
 			ptRec->bStatusChanged = bStatus != sgQuestLog.abStatusShown[nIndex];
 			{
 			const WORD wSpeechId = pQuestLog->QuestStatus[bStatus - 1].wSpeechId;
@@ -1139,7 +1153,7 @@ static void __fastcall UIQuestLogFillRecord(QUESTLOGREC *ptRec)
 			return;
 		}
 		ptRec->wNameId = pQuestLog->wNameId;
-#line 956
+#line 985
 		D2ASSERT(Unicode::strlen(StrGetStringByIndex( wStringId ) ) < QUESTLOG_MAX_CHARS);
 		D2LangUnicodestrcpy(ptRec->wszText, StrGetStringByIndex(wStringId));
 		ptRec->wSpeechId = pQuestLog->wSpeechId;
@@ -1151,8 +1165,7 @@ static void __fastcall UIQuestLogFillRecord(QUESTLOGREC *ptRec)
 			ptRec->dwPictureState = 0;
 		return;
 	}
-	if (D2CommonStepTestGridBit(hQuest, sgatQuestLogQuests[nIndex].dwQuestRecordIndex, 1)
-		&& D2CommonStepTestGridBit(hQuest, sgatQuestLogQuests[nIndex].dwQuestRecordIndex, 15))
+	if (D2CommonStepTestGridBit(hQuest, sgatQuestLogQuests[nIndex].dwQuestRecordIndex, 1) && D2CommonStepTestGridBit(hQuest, sgatQuestLogQuests[nIndex].dwQuestRecordIndex, 15))
 	{
 		bStatus = 10;
 		ptRec->bStatus = bStatus;
@@ -1162,10 +1175,9 @@ static void __fastcall UIQuestLogFillRecord(QUESTLOGREC *ptRec)
 			return;
 		}
 		ptRec->wNameId = pQuestLog->wNameId;
-#line 982
+#line 1011
 		D2ASSERT(Unicode::strlen(StrGetStringByIndex( pQuestLog->QuestStatus[bStatus-1].wShortDescriptionId ) ) < QUESTLOG_MAX_CHARS);
-		D2LangUnicodestrcpy(ptRec->wszText,
-			StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId));
+		D2LangUnicodestrcpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId));
 		ptRec->wSpeechId = pQuestLog->QuestStatus[bStatus - 1].wSpeechId;
 		sgQuestLog.abStatusShown[nIndex] = bStatus;
 		if (ptRec->dwQuestRecordIndex == 27)
@@ -1195,23 +1207,23 @@ static void __fastcall UIQuestLogFillRecord(QUESTLOGREC *ptRec)
 					char szNumber[8];
 					Unicode wszNumber[10];
 
-					wsprintfA(szNumber, "%d", UIQuestLogMonstersLeft(pQuestLog));
+					sprintf(szNumber, "%d", UIQuestLogMonstersLeft(pQuestLog));
 					D2LangUnicodetoUnicode(wszNumber, szNumber, 9);
 					D2LangUnicodestrcpy(ptRec->wszText, pszTemplate);
-#line 1026
+#line 1055
 					D2ASSERT(Unicode::strlen(pszTemplate) < QUESTLOG_MAX_CHARS - 20);
 					D2LangUnicodestrcat(ptRec->wszText, wszNumber);
 				}
 				else
 				{
-#line 1032
+#line 1061
 					D2ASSERT(Unicode::strlen(StrGetStringByIndex( strQuestA1Q140 ) )< QUESTLOG_MAX_CHARS);
 					D2LangUnicodestrcpy(ptRec->wszText, StrGetStringByIndex(strQuestA1Q140));
 				}
 			}
 			else
 			{
-#line 1039
+#line 1068
 				D2ASSERT(Unicode::strlen(pszTemplate ) < QUESTLOG_MAX_CHARS);
 				D2LangUnicodestrcpy(ptRec->wszText, pszTemplate);
 			}
@@ -1222,8 +1234,8 @@ static void __fastcall UIQuestLogFillRecord(QUESTLOGREC *ptRec)
 			sgQuestLog.abStatusShown[nIndex] = bStatus;
 			{
 			const WORD wSpeechId = pQuestLog->QuestStatus[bStatus - 1].wSpeechId;
-			ptRec->dwPictureState = 3;
 			ptRec->wSpeechId = wSpeechId;
+			ptRec->dwPictureState = 3;
 			}
 			ptRec->bHasText = 1;
 			ptRec->bStatus = bStatus;
@@ -1233,10 +1245,7 @@ static void __fastcall UIQuestLogFillRecord(QUESTLOGREC *ptRec)
 			return;
 		}
 		ptRec->wNameId = pQuestLog->wNameId;
-		if ((!fDone && !D2CommonStepTestGridBit(hQuest, sgatQuestLogQuests[nIndex].dwQuestRecordIndex, 1) && hQuest2
-			&& D2CommonStepTestGridBit(hQuest2, sgatQuestLogQuests[nIndex].dwQuestRecordIndex, 13)
-				&& ptRec->dwQuestRecordIndex != 19)
-			|| D2CommonStepTestGridBit(hQuest, sgatQuestLogQuests[nIndex].dwQuestRecordIndex, 14))
+		if ((!fDone && !D2CommonStepTestGridBit(hQuest, sgatQuestLogQuests[nIndex].dwQuestRecordIndex, 1) && hQuest2 && D2CommonStepTestGridBit(hQuest2, sgatQuestLogQuests[nIndex].dwQuestRecordIndex, 13) && ptRec->dwQuestRecordIndex != 19) || D2CommonStepTestGridBit(hQuest, sgatQuestLogQuests[nIndex].dwQuestRecordIndex, 14))
 			wStringId = (WORD)(3729 + (gnGameType != 0));
 		else
 		{
@@ -1244,7 +1253,7 @@ static void __fastcall UIQuestLogFillRecord(QUESTLOGREC *ptRec)
 			if (wStringId == 3727 && !gnGameType)
 				wStringId = 3729;
 		}
-#line 1107
+#line 1136
 		D2ASSERT(Unicode::strlen(StrGetStringByIndex( wStringId ) ) < QUESTLOG_MAX_CHARS);
 		D2LangUnicodestrcpy(ptRec->wszText, StrGetStringByIndex(wStringId));
 		{
@@ -1266,20 +1275,32 @@ static void __fastcall UIQuestLogFillRecord(QUESTLOGREC *ptRec)
 			ptRec->dwPictureState = D2CommonStepTestGridBit(hQuest, sgatQuestLogQuests[nIndex].dwQuestRecordIndex, 12) ? 1 : 0;
 		return;
 	}
-	if (!D2CommonStepTestGridBit(hQuest2, sgatQuestLogQuests[nIndex].dwQuestRecordIndex, 13))
+	if (D2CommonStepTestGridBit(hQuest2, sgatQuestLogQuests[nIndex].dwQuestRecordIndex, 13))
 	{
-		ptRec->dwPictureState = 2;
-		return;
+		if (ptRec->dwQuestRecordIndex == 21 && !D2CommonStepTestGridBit(hQuest, 21, 0) && D2CommonStepTestGridBit(hQuest, 21, 4) == 1)
+		{
+			wStringId = 989;
+#line 1179
+			D2ASSERT(Unicode::strlen(StrGetStringByIndex( wStringId ) ) < QUESTLOG_MAX_CHARS);
+			D2LangUnicodestrcpy(ptRec->wszText, StrGetStringByIndex(wStringId));
+			ptRec->wSpeechId = 3725;
+			ptRec->bHasText = 1;
+			ptRec->dwPictureState = 3;
+			return;
+		}
+		else
+		{
+			if (fDone || D2CommonStepTestGridBit(hQuest, sgatQuestLogQuests[nIndex].dwQuestRecordIndex, 1))
+			{
+				ptRec->dwPictureState = 2;
+				return;
+			}
+			wStringId = (WORD)(3729 + (gnGameType != 0));
+#line 1201
+			D2ASSERT(Unicode::strlen(StrGetStringByIndex( wStringId ) ) < QUESTLOG_MAX_CHARS);
+		}
 	}
-	if (ptRec->dwQuestRecordIndex == 21 && !D2CommonStepTestGridBit(hQuest, 21, 0)
-		&& D2CommonStepTestGridBit(hQuest, 21, 4) == 1)
-	{
-		wStringId = 989;
-#line 1150
-		D2ASSERT(Unicode::strlen(StrGetStringByIndex( wStringId ) ) < QUESTLOG_MAX_CHARS);
-		D2LangUnicodestrcpy(ptRec->wszText, StrGetStringByIndex(wStringId));
-	}
-	else
+	else if (D2CommonStepTestGridBit(hQuest2, sgatQuestLogQuests[nIndex].dwQuestRecordIndex, 15))
 	{
 		if (fDone || D2CommonStepTestGridBit(hQuest, sgatQuestLogQuests[nIndex].dwQuestRecordIndex, 1))
 		{
@@ -1287,10 +1308,15 @@ static void __fastcall UIQuestLogFillRecord(QUESTLOGREC *ptRec)
 			return;
 		}
 		wStringId = (WORD)(3729 + (gnGameType != 0));
-#line 1172
+#line 1224
 		D2ASSERT(Unicode::strlen(StrGetStringByIndex( wStringId ) ) < QUESTLOG_MAX_CHARS);
-		D2LangUnicodestrcpy(ptRec->wszText, StrGetStringByIndex(wStringId));
 	}
+	else
+	{
+		ptRec->dwPictureState = 2;
+		return;
+	}
+	D2LangUnicodestrcpy(ptRec->wszText, StrGetStringByIndex(wStringId));
 	ptRec->wSpeechId = 3725;
 	ptRec->bHasText = 1;
 	ptRec->dwPictureState = 3;
@@ -1304,8 +1330,7 @@ void __fastcall UIQuestLogSendDoneRecords(void)
 		if (!sgQuestLog.atRecs[i].dwPictureState)
 		{
 			DWORD dwRec = UINPCMenuGetFirstQuestRecord();
-			D2CommonQuestRecordSetBit(dwRec,
-				sgQuestLog.atRecs[i].dwQuestRecordIndex, 12);
+			D2CommonQuestRecordSetBit(dwRec, sgQuestLog.atRecs[i].dwQuestRecordIndex, 12);
 			MsgSendCommandWord(88, (WORD)sgQuestLog.atRecs[i].dwQuestRecordIndex);
 		}
 }
@@ -1313,12 +1338,10 @@ static inline int UIQuestLogButtonAt(int nX, int nY)
 {
 	int i;
 
-#line 1522
+#line 1573
 	D2ASSERT(sgQuestLog.nPageActiveButtonCount <= sizeof(sgQuestLogButtonPositions)/sizeof(QUESTLOGBUTTONPOSITIONT));
 	for (i = 0; i < sgQuestLog.nPageActiveButtonCount; i++)
-		if (nX >= sgQuestLogButtonPositions[i].nButtonX && nX < sgQuestLogButtonPositions[i].nButtonX + 56
-			&& nY >= sgQuestLogButtonPositions[i].nButtonY
-			&& nY < sgQuestLogButtonPositions[i].nButtonY + 52)
+		if (nX >= sgQuestLogButtonPositions[i].nButtonX && nX < sgQuestLogButtonPositions[i].nButtonX + 56 && nY >= sgQuestLogButtonPositions[i].nButtonY && nY < sgQuestLogButtonPositions[i].nButtonY + 52)
 			return i;
 	return -1;
 }
@@ -1467,8 +1490,7 @@ static void __fastcall UIQuestLogBuildActRecords(int nAct, BOOL fReset)
 	ptQuest = sgatQuestLogQuests;
 	for (;;)
 	{
-		if (ptQuest->bAct == nAct && ptQuest->bInLog && ptQuest->bPicture < 21
-			&& sgQuestLog.ahQuestPictures[ptQuest->bPicture])
+		if (ptQuest->bAct == nAct && ptQuest->bInLog && ptQuest->bPicture < 21 && sgQuestLog.ahQuestPictures[ptQuest->bPicture])
 		{
 			QUESTLOGREC tRec;
 
@@ -1525,8 +1547,7 @@ void __stdcall UIQuestLogOnPanelButtonUp(_PARAMS *ptMsg)
 				sgQuestLog.nSelectedSlot = nButton;
 			}
 		}
-		else if (sgQuestLog.bSpeechButtonHeld == 1 && nX > 229 && nX < 260 && nY > 390 && nY < 424
-			&& sgQuestLog.nSelectedSlot != -1)
+		else if (sgQuestLog.bSpeechButtonHeld == 1 && nX > 229 && nX < 260 && nY > 390 && nY < 424 && sgQuestLog.nSelectedSlot != -1)
 		{
 			nRec = -1;
 			for (i = 0; i < sgQuestLog.nPageActiveButtonCount; i++)
@@ -1535,8 +1556,7 @@ void __stdcall UIQuestLogOnPanelButtonUp(_PARAMS *ptMsg)
 					nRec = i;
 					break;
 				}
-			if (nRec != -1 && sgQuestLog.atRecs[nRec].wSpeechId != 3724
-				&& sgQuestLog.atRecs[nRec].wSpeechId != 3725)
+			if (nRec != -1 && sgQuestLog.atRecs[nRec].wSpeechId != 3724 && sgQuestLog.atRecs[nRec].wSpeechId != 3725)
 			{
 				UITextBeginScroll(sgQuestLog.atRecs[nRec].wSpeechId, TRUE);
 				UITextSetDoneCallback(UIQuestLogOnQuestionAnswered, 0);
@@ -1592,8 +1612,7 @@ static __inline void UIQuestLogOpenPanel(void)
 	UIQuestLogLoadCels();
 	sgQuestLog.dwPanelState = 2;
 	ptPlayer = UnitGetPlayer();
-	if (ptPlayer && (dwRoom = D2CommonUnitGetPathRoom(ptPlayer)) != 0
-		&& (dwLevel = D2CommonDungeonRoomGetLevelId(dwRoom)) != 0)
+	if (ptPlayer && (dwRoom = D2CommonUnitGetPathRoom(ptPlayer)) != 0 && (dwLevel = D2CommonDungeonRoomGetLevelId(dwRoom)) != 0)
 		UIQuestLogSelectAct(D2CommonDrlgGetActNum(0, dwLevel));
 	else
 		UIQuestLogSelectAct(0);
@@ -1695,9 +1714,7 @@ void __fastcall UIQuestLogOnPanelClosed(void)
 			if (!sgQuestLog.atRecs[i].dwPictureState)
 			{
 				DWORD dwRec = UINPCMenuGetFirstQuestRecord();
-				D2CommonQuestRecordSetBit(dwRec,
-					sgQuestLog.atRecs[i].dwQuestRecordIndex,
-					12);
+				D2CommonQuestRecordSetBit(dwRec, sgQuestLog.atRecs[i].dwQuestRecordIndex, 12);
 				MsgSendCommandWord(88, (WORD)sgQuestLog.atRecs[i].dwQuestRecordIndex);
 			}
 	sgQuestLog.bOpenButtonHeld = 0;
@@ -1740,8 +1757,7 @@ void __stdcall UIQuestLogOnOpenButtonUp(_PARAMS *ptMsg)
 		nRect = (nScroll == 160) + 2;
 	else
 		nRect = nScroll == 160;
-	if (nX > sgatCloseButtonRects[nRect].nLeft && nX < sgatCloseButtonRects[nRect].nRight && nY > sgatCloseButtonRects[nRect].nTop && nY < sgatCloseButtonRects[nRect].nBottom
-		&& sgQuestLog.bOpenButtonHeld)
+	if (nX > sgatCloseButtonRects[nRect].nLeft && nX < sgatCloseButtonRects[nRect].nRight && nY > sgatCloseButtonRects[nRect].nTop && nY < sgatCloseButtonRects[nRect].nBottom && sgQuestLog.bOpenButtonHeld)
 	{
 		UIChangeState(17, 1);
 		UIQuestLogTogglePanel();
@@ -1809,8 +1825,7 @@ void __fastcall UIQuestLogDrawOpenButton(void)
 	D2gfxScaleDrawCel(&tCelContext, sgatCloseButtonRects[nRect].nLeft, sgatCloseButtonRects[nRect].nBottom, -1, 5, 0);
 	tCelContext.hCelFile = sghLevelButton;
 	tCelContext.dwFrame = sgQuestLog.bOpenButtonHeld && UIQuestLogTestPointerOverOpenButton();
-	D2gfxScaleDrawCel(&tCelContext, sgatCloseButtonRects[nRect].nLeft + 3, sgatCloseButtonRects[nRect].nBottom - 4,
-		-1, 5, 0);
+	D2gfxScaleDrawCel(&tCelContext, sgatCloseButtonRects[nRect].nLeft + 3, sgatCloseButtonRects[nRect].nBottom - 4, -1, 5, 0);
 }
 
 static int UIQuestLogFindQuest(DWORD dwQuest)
@@ -1965,12 +1980,7 @@ BOOL __fastcall UIQuestLogTestQuestFlagsClear(DWORD dwQuest)
 			if (sgatQuestLogQuests[i].dwQuestId == dwQuest)
 			{
 				dwNumber = sgatQuestLogQuests[i].dwQuestRecordIndex;
-				if (dwNumber != 41 && UINPCMenuGetSecondQuestRecord()
-					&& !D2CommonStepTestGridBit(UINPCMenuGetSecondQuestRecord(), dwNumber, 13)
-					&& UINPCMenuGetFirstQuestRecord()
-					&& !D2CommonStepTestGridBit(UINPCMenuGetFirstQuestRecord(), dwNumber, 1)
-					&& !D2CommonStepTestGridBit(UINPCMenuGetFirstQuestRecord(), dwNumber, 0)
-					&& !D2CommonStepTestGridBit(UINPCMenuGetFirstQuestRecord(), dwNumber, 14))
+				if (dwNumber != 41 && UINPCMenuGetSecondQuestRecord() && !D2CommonStepTestGridBit(UINPCMenuGetSecondQuestRecord(), dwNumber, 13) && UINPCMenuGetFirstQuestRecord() && !D2CommonStepTestGridBit(UINPCMenuGetFirstQuestRecord(), dwNumber, 1) && !D2CommonStepTestGridBit(UINPCMenuGetFirstQuestRecord(), dwNumber, 0) && !D2CommonStepTestGridBit(UINPCMenuGetFirstQuestRecord(), dwNumber, 14))
 				{
 					if (dwQuest == 1)
 					{

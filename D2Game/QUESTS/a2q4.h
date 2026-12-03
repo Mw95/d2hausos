@@ -4,8 +4,7 @@
 #include "../D2game.h"
 
 void __fastcall A2Q4StaffMade(GAME *ptGame, UNIT *hUnit);
-BYTE __fastcall A2Q2StatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord,
-	BYTE *pbStatus);
+BYTE __fastcall A2Q2StatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus);
 BOOL __fastcall A2Q4ObjectIdle(GAME *ptGame);
 void __fastcall A2Q4Init(QUEST *pQuest);
 void __fastcall A2Q4ObjInitMonster(QUEST *pQuest, OBJINIT *ptInit);

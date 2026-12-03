@@ -65,8 +65,7 @@ void __fastcall A4Q0Init(QUEST *pQuest  )
 	pQuest->pActiveFilter = A4Q0Active;
 }
 
-void __fastcall A4Q0NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A4Q0NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	UNIT *hPlayer;
 	GAME *ptGame;
@@ -81,8 +80,7 @@ void __fastcall A4Q0NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam
 	D2CommonQuestRecordSetBit(pRecord, 24, 0);
 }
 
-void __fastcall A4Q0Talk(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A4Q0Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	void *pRecordX;
 	GAME *ptGame;
@@ -97,17 +95,17 @@ void __fastcall A4Q0Talk(QUEST *pQuest  , QUESTPARAM *pqParam
 	QuestsNpcTable(pQuest, (void *)pqParam->field_14, (int)pqParam->hEventUnit->dwClassId, 0);
 }
 
-BYTE __fastcall A4Q0Active(QUEST *pQuest  , int nNpcClass,
-	UNIT *hPlayer, void *pPlayerRecord)
+BYTE __fastcall A4Q0Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord)
 {
 	if (nNpcClass == A4Q1_NPC && !D2CommonStepTestGridBit(pPlayerRecord, 24, 0))
 		return TRUE;
 	return FALSE;
 }
 
-BYTE __fastcall A4Q1Active(QUEST *pQuest  , int nNpcClass,
-	UNIT *hPlayer, void *pPlayerRecord)
+BYTE __fastcall A4Q1Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord)
 {
+	if (!pQuest->bActive)
+		return FALSE;
 	if (D2CommonStepTestGridBit(pPlayerRecord, 25, 0))
 		return FALSE;
 	if (nNpcClass == A4Q1_NPC)
@@ -123,8 +121,7 @@ BYTE __fastcall A4Q1Active(QUEST *pQuest  , int nNpcClass,
 	return FALSE;
 }
 
-void __fastcall A4Q1CreditPartyMember(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+void __fastcall A4Q1CreditPartyMember(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecord;
 	GAMEROOM *hRoom;
@@ -194,8 +191,7 @@ BYTE __fastcall A4Q1Sequence(QUEST *pQuestThis  )
 	return FALSE;
 }
 
-void __fastcall A4Q1NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam
-)
+void __fastcall A4Q1NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam )
 {
 	A4Q1RECORD *pQuestRecord;
 	void *pRecord;
@@ -262,8 +258,7 @@ void __fastcall A4Q1NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam
 	QuestsSetStatus(pQuestInfo, 4, NULL, A4Q1SendStatus, TRUE);
 }
 
-BOOL __fastcall A4Q1FlagPlayer(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A4Q1FlagPlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	QUEST *pQuest;
 	void *pRecord;
@@ -292,22 +287,18 @@ BOOL __fastcall A4Q1FlagPlayer(GAME *ptGame  , UNIT *hUnit
 	return FALSE;
 }
 
-BOOL __fastcall A4Q1SendStatus(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A4Q1SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecord;
 
 	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
-	if ((D2CommonStepTestGridBit(pRecord, 25, 0) || D2CommonStepTestGridBit(pRecord, 25, 15))
-		&& !D2CommonStepTestGridBit(pRecord, 25, 13)
-		&& !D2CommonStepTestGridBit(pRecord, 25, 14))
+	if ((D2CommonStepTestGridBit(pRecord, 25, 0) || D2CommonStepTestGridBit(pRecord, 25, 15)) && !D2CommonStepTestGridBit(pRecord, 25, 13) && !D2CommonStepTestGridBit(pRecord, 25, 14))
 		return FALSE;
 	QuestsSendStatus(ptGame, hUnit, 22);
 	return FALSE;
 }
 
-void __fastcall A4Q1Talk(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A4Q1Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	void *pRecord;
 	DWORD dwBit0;
@@ -350,8 +341,12 @@ void __fastcall A4Q1Talk(QUEST *pQuest  , QUESTPARAM *pqParam
 	QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, nTable);
 }
 
-void __fastcall A4Q1UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A1Q2PlayerLeft(QUEST *pQuest  , QUESTPARAM *pqParam )
+{
+	QuestsPlayersRemove(&pQuest->tPlayers, pqParam->hPlayer->dwId);
+}
+
+void __fastcall A4Q1UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A4Q1RECORD *pQuestRecord;
 	void *pRecord;
@@ -373,8 +368,7 @@ void __fastcall A4Q1UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam
 	hPlayer = pqParam->hPlayer;
 	ptGame = pqParam->ptGame;
 			pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
-			if (!D2CommonStepTestGridBit(pRecord, 25, 0)
-				&& !D2CommonStepTestGridBit(pRecord, 25, 1))
+			if (!D2CommonStepTestGridBit(pRecord, 25, 0) && !D2CommonStepTestGridBit(pRecord, 25, 1))
 			{
 				D2CommonQuestRecordSetBit(pRecord, 25, 13);
 				D2CommonQuestRecordSetBit(pRecord, 25, 1);
@@ -393,8 +387,7 @@ void __fastcall A4Q1UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam
 	QuestsAddTimer(pQuest, A4Q1Timer, 3);
 }
 
-BOOL __fastcall A4Q1FlagSeen(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A4Q1FlagSeen(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecord;
 
@@ -408,8 +401,7 @@ BOOL __fastcall A4Q1FlagSeen(GAME *ptGame  , UNIT *hUnit
 	return FALSE;
 }
 
-BOOL __fastcall A4Q1FlagParty(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A4Q1FlagParty(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecordX;
 	WORD wParty;
@@ -423,8 +415,7 @@ BOOL __fastcall A4Q1FlagParty(GAME *ptGame  , UNIT *hUnit
 	return FALSE;
 }
 
-BYTE __fastcall A4Q1Timer(GAME *ptGame  , QUEST *pQuest
-)
+BYTE __fastcall A4Q1Timer(GAME *ptGame  , QUEST *pQuest )
 {
 	A4Q1RECORD *pQuestRecord;
 	GAMEROOM *hRoom;
@@ -438,18 +429,15 @@ BYTE __fastcall A4Q1Timer(GAME *ptGame  , QUEST *pQuest
 	if (pQuestRecord->bSpawnPending)
 	{
 		pQuestRecord->bSpawnPending = 0;
-		hRoom = (GAMEROOM *)D2CommonDungeonActFindRoomByPoint(ptGame->ptAct[3], pQuestRecord->tDeathSpot.dwX,
-			pQuestRecord->tDeathSpot.dwY);
+		hRoom = (GAMEROOM *)D2CommonDungeonActFindRoomByPoint(ptGame->ptAct[3], pQuestRecord->tDeathSpot.dwX, pQuestRecord->tDeathSpot.dwY);
 		if (hRoom)
-			MonsterSpawn(ptGame, hRoom, (int)pQuestRecord->tDeathSpot.dwX, (int)pQuestRecord->tDeathSpot.dwY,
-				A4Q1_MONSTER, 8, -1, 0);
+			MonsterSpawn(ptGame, hRoom, (int)pQuestRecord->tDeathSpot.dwX, (int)pQuestRecord->tDeathSpot.dwY, A4Q1_MONSTER, 8, -1, 0);
 	}
 	pQuestRecord->bTimerPending = 0;
 	return TRUE;
 }
 
-BOOL __fastcall A4Q1CreditNear(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A4Q1CreditNear(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	QUEST *pQuestInfo;
 	GAMEROOM *hRoom;
@@ -494,8 +482,7 @@ BOOL __fastcall A4Q1CreditNear(GAME *ptGame  , UNIT *hUnit
 	return FALSE;
 }
 
-void __fastcall A4Q1ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A4Q1ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	void *pRecordX;
 	GAME *ptGame;
@@ -519,8 +506,7 @@ void __fastcall A4Q1ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam
 	QuestsSetStatus(pQuest, 1, NULL, A4Q1SendStatus, FALSE);
 }
 
-void __fastcall A4Q1Activate(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A4Q1Activate(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A4Q1RECORD *pQuestRecord;
 
@@ -535,8 +521,7 @@ void __fastcall A4Q1Activate(QUEST *pQuest  , QUESTPARAM *pqParam
 	pQuest->pCallback[2] = NULL;
 }
 
-void __fastcall A4Q1PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A4Q1PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	void *pRecord;
 	GAME *ptGame = pqParam->ptGame;
@@ -582,8 +567,7 @@ void __fastcall A4Q1MonsterSeen(GAME *ptGame  )
 	QuestsSetStatus(pQuest, 2, NULL, A4Q1SendStatus, TRUE);
 }
 
-BOOL __fastcall A4Q1NoPlayerNear(GAME *ptGame  , UNIT *hUnit
-)
+BOOL __fastcall A4Q1NoPlayerNear(GAME *ptGame  , UNIT *hUnit )
 {
 	QUEST *pQuest;
 	A4Q1RECORD *pQuestRecord;
@@ -600,8 +584,7 @@ BOOL __fastcall A4Q1NoPlayerNear(GAME *ptGame  , UNIT *hUnit
 	return FALSE;
 }
 
-void __fastcall A4Q1NearPlayer(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+void __fastcall A4Q1NearPlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	if (D2CommonUnitGetProximityMetric(hUnit, ((A4Q1RECORD *)pArg)->hMonster) < 5)
 		((A4Q1RECORD *)pArg)->bPlayerNear = 1;
@@ -612,8 +595,7 @@ UNIT * __fastcall A4Q1UnitEvents(GAME *ptGame  )
 	return SUnitIterate(ptGame, 0, NULL, A4Q1UnitEvent);
 }
 
-BOOL __fastcall A4Q1UnitEvent(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A4Q1UnitEvent(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecordX;
 	pRecordX = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];

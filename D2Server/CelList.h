@@ -83,9 +83,9 @@ template <class T> struct TSLink
 	}
 };
 
-template <class T> struct TSLinkPlace
+template <class T> struct TSGetExplicitLink
 {
-	static TSLink<T> *At(T *ptElement, int nLinkOffset)
+	static TSLink<T> *Link(T *ptElement, int nLinkOffset)
 	{
 		return (TSLink<T> *)((BYTE *)ptElement + nLinkOffset);
 	}
@@ -139,7 +139,7 @@ template <class T, int nOffset> struct TSList
 	TSLink<T> *Link(const T *ptElement)
 	{
 		if (ptElement)
-			return TSLinkPlace<T>::At((T *)ptElement, m_linkoffset);
+			return TSGetExplicitLink<T>::Link((T *)ptElement, m_linkoffset);
 		return &m_terminator;
 	}
 	void UnlinkAll()
@@ -238,9 +238,9 @@ template <class T> struct TSArrayBase
 	static void Destruct(T *ptObject) { ptObject->~T(); }
 };
 
-template <class T> struct TSOwnedArray : TSArrayBase<T>
+template <class T> struct TSFixedArray : TSArrayBase<T>
 {
-	~TSOwnedArray()
+	~TSFixedArray()
 	{
 		DWORD i;
 
@@ -251,12 +251,12 @@ template <class T> struct TSOwnedArray : TSArrayBase<T>
 	}
 	void Clear()
 	{
-		this->~TSOwnedArray<T>();
+		this->~TSFixedArray<T>();
 		Constructor();
 	}
 };
 
-template <class T> struct TSGrowableArray : TSOwnedArray<T>
+template <class T> struct TSGrowableArray : TSFixedArray<T>
 {
 	DWORD		m_chunk;
 
@@ -401,13 +401,12 @@ template <class T, class K> struct TSHashTable
 		for (i = 0; i <= m_hashmask; i++)
 			m_slotlistarray.m_data[i].ChangeLinkOffset(LINKOFFSET(T, m_linktoslot));
 	}
-	virtual void DestroyElement(T *ptElement)
+	virtual void InternalDelete(T *ptElement)
 	{
 		ptElement->~T();
 		STORM_FREE(ptElement, STORM_TYPENAME(T));
 	}
-	virtual T *CreateElement(TSExplicitList<T, LIST_UNSETOFFSET> *ptList, DWORD dwExtraBytes,
-		DWORD dwFlags)
+	virtual T *InternalNew(TSExplicitList<T, LIST_UNSETOFFSET> *ptList, DWORD dwExtraBytes, DWORD dwFlags)
 	{
 		return ptList->NewNode(LINK_AFTER, dwExtraBytes, dwFlags);
 	}
@@ -457,7 +456,7 @@ template <class T, class K> struct TSHashTable
 				ptElement = m_slotlistarray.m_data[dwSlot].Link(ptElement)->m_next;
 			}
 		}
-		ptElement = CreateElement(&m_slotlistarray.m_data[dwSlot], dwExtraBytes, dwFlags);
+		ptElement = InternalNew(&m_slotlistarray.m_data[dwSlot], dwExtraBytes, dwFlags);
 		m_fulllist.LinkNode(ptElement, LINK_BEFORE, NULL);
 		ptElement->m_hashval = dwHashVal;
 		ptElement->m_key = *ptKey;
@@ -500,7 +499,7 @@ template <class T, class K> struct TSHashTable
 				if (fUnlinkOnly)
 					m_slotlistarray[i].UnlinkNode(ptElement);
 				else
-					DestroyElement(ptElement);
+					InternalDelete(ptElement);
 			}
 		}
 	}
@@ -511,7 +510,7 @@ template <class T, class K> struct TSHashTable
 			ptElement->m_linktoslot.Unlink();
 			ptElement->m_linktofull.Unlink();
 		}
-		DestroyElement(ptElement);
+		InternalDelete(ptElement);
 	}
 };
 
@@ -526,13 +525,12 @@ template <class T, class K> struct TSHashTableReuse : TSHashTable<T, K>
 		m_chunksize = 16;
 		m_reuselist.ChangeLinkOffset(LINKOFFSET(T, m_linktoslot));
 	}
-	virtual void DestroyElement(T *ptElement)
+	virtual void InternalDelete(T *ptElement)
 	{
 		ptElement->~T();
 		STORM_FREE(ptElement, STORM_TYPENAME(T));
 	}
-	virtual T *CreateElement(TSExplicitList<T, LIST_UNSETOFFSET> *ptList, DWORD dwExtraBytes,
-		DWORD dwFlags)
+	virtual T *InternalNew(TSExplicitList<T, LIST_UNSETOFFSET> *ptList, DWORD dwExtraBytes, DWORD dwFlags)
 	{
 		return ptList->NewNode(LINK_AFTER, dwExtraBytes, dwFlags);
 		m_reuselist.LinkNode(NULL, LINK_BEFORE, NULL);
@@ -554,13 +552,13 @@ template <class T, class K> struct TSHashTableReuse : TSHashTable<T, K>
 	}
 };
 
-template <class T, class K> struct TSExportTable : TSHashTableReuse<T, K>
+template <class T, class K> struct TSExportTableSimple : TSHashTableReuse<T, K>
 {
 	K			m_key;
 	DWORD		m_sequence;
 	BOOL		m_wrapped;
 
-	TSExportTable()
+	TSExportTableSimple()
 	{
 		m_sequence = ~(DWORD)(INT_PTR)this & 268435455;
 		m_wrapped = FALSE;
@@ -605,7 +603,7 @@ public:
 	void Leave() { LeaveCriticalSection(&m_critsect); }
 };
 
-template <class T, class K> struct TSExportTableSync : TSExportTable<T, K>
+template <class T, class K> struct TSExportTableSync : TSExportTableSimple<T, K>
 {
 	CCritSect	m_sync;
 

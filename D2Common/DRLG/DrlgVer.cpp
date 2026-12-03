@@ -17,8 +17,7 @@ DRLGVERTEX *__fastcall DrlgVerNew(void *pPool, BYTE bFlag)
 	return ptVertex;
 }
 
-static inline void DrlgVerSplitEdges(void *pPool, DRLGVERTEX *ptBottomLeft, DRLGCOORDS *ptCoords, BYTE bFlag,
-	DRLGLEVELLINK *ptLink)
+static inline void DrlgVerSplitEdges(void *pPool, DRLGVERTEX *ptBottomLeft, DRLGCOORDS *ptCoords, BYTE bFlag, DRLGLEVELLINK *ptLink)
 {
 	DRLGCOORDS *ptRect;
 	DRLGVERTEX *ptTopLeft;
@@ -144,8 +143,7 @@ static inline void DrlgVerSplitEdges(void *pPool, DRLGVERTEX *ptBottomLeft, DRLG
 	}
 }
 
-void __fastcall DrlgVerBuildOutline(void *pPool, DRLGVERTEX **pptRing, DRLGCOORDS *ptCoords, BYTE bFlag,
-	DRLGLEVELLINK *ptLinks)
+void __fastcall DrlgVerBuildOutline(void *pPool, DRLGVERTEX **pptRing, DRLGCOORDS *ptCoords, BYTE bFlag, DRLGLEVELLINK *ptLinks)
 {
 	DRLGLEVELLINK *ptLink;
 	DRLGVERTEX *ptBottomLeft;
@@ -186,8 +184,7 @@ void __fastcall DrlgVerBuildOutline(void *pPool, DRLGVERTEX **pptRing, DRLGCOORD
 		ptVertex->nX -= ptCoords->nTileX;
 		ptVertex->nY -= ptCoords->nTileY;
 		ptVertex = ptVertex->ptNext;
-	}
-	while (ptVertex != ptBottomLeft);
+	} while (ptVertex != ptBottomLeft);
 	ptCoords->nSizeTileX++;
 	ptCoords->nSizeTileY++;
 	for (ptLink = ptLinks; ptLink; ptLink = ptLink->ptNext)
@@ -219,8 +216,7 @@ void __fastcall DrlgVerFreeRing(void *pPool, DRLGVERTEX **pptRing)
 				D2FREEPOOL(pPool, ptVertex);
 				break;
 			}
-		}
-		while (ptVertex);
+		} while (ptVertex);
 	}
 	if (ptVertex == NULL)
 	{
@@ -276,13 +272,15 @@ DUNGEONROOM *__fastcall DrlgRoomGetWarpDest(ROOM *ptRoom, BYTE bExit, BYTE *pbEx
 		for (ptWarp = ptDest->ptWarps; ptWarp; ptWarp = ptWarp->ptNext)
 		{
 			if (ptWarp->ptDestRoom == ptRoom)
-				break; }
+				break;
+		}
 		if (!ptWarp)
 			return NULL;
 		*pbExit = ptWarp->bExit;
 		*pptWarpDef = ptWarp->nWarpId == -1 ? NULL : LvlTblsGetWarpDef(ptWarp->nWarpId);
 		if (!ptDest->ptGameRoom)
 			DrlgRoomBuild(ptDest);
-		return ptDest->ptGameRoom; }
+		return ptDest->ptGameRoom;
+	}
 	return NULL;
 }

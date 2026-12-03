@@ -6,9 +6,7 @@ void __fastcall D2WinAccountListClear(D2WINACCOUNTLIST *ptListData);
 static BOOL __fastcall D2WinAccountListDraw(D2WINACCOUNTLIST *ptListData);
 static BOOL __stdcall D2WinAccountListMouseDown(_PARAMS *ptMsg);
 
-D2WINACCOUNTLIST * __fastcall D2WinAccountListCreate(int nX, int nY, int nWidth, int nHeight,
-	DWORD dwControlFlags,
-	D2WINFONTDESC *ptFont)
+D2WINACCOUNTLIST * __fastcall D2WinAccountListCreate(int nX, int nY, int nWidth, int nHeight, DWORD dwControlFlags, D2WINFONTDESC *ptFont)
 {
 	D2WINACCOUNTLIST *ptListData;
 #line 36
@@ -129,8 +127,7 @@ static BOOL __fastcall D2WinAccountListDraw(D2WINACCOUNTLIST *ptListData)
 
 #line 208
 	D2ASSERT(ptListData->eType == D2WIN_ACCOUNTLIST);
-	if (!(ptListData->dwFlags & gdwBitMasks[2]) || !(ptListData->dwFlags & gdwBitMasks[0])
-		|| !ptListData->ptFirst)
+	if (!(ptListData->dwFlags & gdwBitMasks[2]) || !(ptListData->dwFlags & gdwBitMasks[0]) || !ptListData->ptFirst)
 		return FALSE;
 	D2WinFontSet(ptListData->tFont.dwFont);
 	Unicode awszName[256];
@@ -163,8 +160,7 @@ static BOOL __stdcall D2WinAccountListMouseDown(_PARAMS *ptMsg)
 	ptListData = (D2WINACCOUNTLIST *)ptMsg->window;
 #line 269
 	D2ASSERT(ptListData->eType == D2WIN_ACCOUNTLIST);
-	if (!(ptListData->dwFlags & gdwBitMasks[2]) || !(ptListData->dwFlags & gdwBitMasks[0])
-		|| !ptListData->ptFirst)
+	if (!(ptListData->dwFlags & gdwBitMasks[2]) || !(ptListData->dwFlags & gdwBitMasks[0]) || !ptListData->ptFirst)
 		return FALSE;
 	nIndex = (ptListData->nHeight - ptListData->nY + sgtWindowData.tMouse.y + 4) / 20 * 6
 		+ (sgtWindowData.tMouse.x - ptListData->nX) / 120;

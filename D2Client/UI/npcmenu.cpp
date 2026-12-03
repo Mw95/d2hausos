@@ -53,7 +53,7 @@ struct UISTATE
  	DIALOG		*hDialogHireList;
  	DIALOG		*hDialogInterrupt;
  	DWORD		dwPrice;
- 	UILISTBOX	*ptList;
+ 	ListBoxWrapper	*ptList;
  	SCMD_23		tCmd;
  	DWORD		dwItemAnswerPending;
  	WORD		awTextsShown[10];
@@ -228,8 +228,7 @@ static struct
 	BYTE field_e15[3];
 	DWORD nNpcEntries100fce98;
 	BYTE field_e1c[4];
-	NPCENTRY atNpcEntries100fcea0[13];
-	BYTE field_ee3[1];
+	NPCENTRY atNpcEntries100fcea0[12];
 	DWORD nNpcEntries100fcf64;
 	NPCENTRY atNpcEntries100fcf68[3];
 	BYTE field_f15[3];
@@ -572,7 +571,6 @@ static struct
 		{ 514, 0, 1, 23, 5 },
 		{ 515, 0, 1, 23, 3 },
 		{ 516, 0, 1, 23, 3 },
-		{ 517, 0, 1, 23, 5 },
 		{ 518, 0, 1, 23, 5 },
 		{ 519, 0, 1, 23, 5 },
 		{ 520, 0, 1, 23, 5 },
@@ -583,8 +581,7 @@ static struct
 		{ 525, 0, 1, 23, 5 },
 		{ 526, 0, 1, 23, 5 },
 	},
-	{ 0 },
-	13,
+	12,
 	{ { 664, 0, 1, 23, 5 }, { 664, 0, 1, 23, 5 }, { 665, 0, 1, 23, 5 } },
 	{ 0 },
 	3,
@@ -691,24 +688,24 @@ typedef NPCENTRY T_sgatNpcEntries100fcdf0[11];
 #define sgatNpcEntries100fcdf0 (*(T_sgatNpcEntries100fcdf0 *)((BYTE *)&sgtNpcEntryBlock + 3440))
 typedef DWORD T_sgnNpcEntries100fce98;
 #define sgnNpcEntries100fce98 (*(T_sgnNpcEntries100fce98 *)((BYTE *)&sgtNpcEntryBlock + 3608))
-typedef NPCENTRY T_sgatNpcEntries100fcea0[13];
+typedef NPCENTRY T_sgatNpcEntries100fcea0[12];
 #define sgatNpcEntries100fcea0 (*(T_sgatNpcEntries100fcea0 *)((BYTE *)&sgtNpcEntryBlock + 3616))
 typedef DWORD T_sgnNpcEntries100fcf64;
-#define sgnNpcEntries100fcf64 (*(T_sgnNpcEntries100fcf64 *)((BYTE *)&sgtNpcEntryBlock + 3812))
+#define sgnNpcEntries100fcf64 (*(T_sgnNpcEntries100fcf64 *)((BYTE *)&sgtNpcEntryBlock + 3796))
 typedef NPCENTRY T_sgatNpcEntries100fcf68[3];
-#define sgatNpcEntries100fcf68 (*(T_sgatNpcEntries100fcf68 *)((BYTE *)&sgtNpcEntryBlock + 3816))
+#define sgatNpcEntries100fcf68 (*(T_sgatNpcEntries100fcf68 *)((BYTE *)&sgtNpcEntryBlock + 3800))
 typedef DWORD T_sgnNpcEntries100fcf98;
-#define sgnNpcEntries100fcf98 (*(T_sgnNpcEntries100fcf98 *)((BYTE *)&sgtNpcEntryBlock + 3864))
+#define sgnNpcEntries100fcf98 (*(T_sgnNpcEntries100fcf98 *)((BYTE *)&sgtNpcEntryBlock + 3848))
 typedef NPCENTRY T_sgatNpcEntries100fcfa0[3];
-#define sgatNpcEntries100fcfa0 (*(T_sgatNpcEntries100fcfa0 *)((BYTE *)&sgtNpcEntryBlock + 3872))
+#define sgatNpcEntries100fcfa0 (*(T_sgatNpcEntries100fcfa0 *)((BYTE *)&sgtNpcEntryBlock + 3856))
 typedef DWORD T_sgnNpcEntries100fcfd0;
-#define sgnNpcEntries100fcfd0 (*(T_sgnNpcEntries100fcfd0 *)((BYTE *)&sgtNpcEntryBlock + 3920))
+#define sgnNpcEntries100fcfd0 (*(T_sgnNpcEntries100fcfd0 *)((BYTE *)&sgtNpcEntryBlock + 3904))
 typedef NPCENTRY T_sgatNpcEntries100fcfd8[6];
-#define sgatNpcEntries100fcfd8 (*(T_sgatNpcEntries100fcfd8 *)((BYTE *)&sgtNpcEntryBlock + 3928))
+#define sgatNpcEntries100fcfd8 (*(T_sgatNpcEntries100fcfd8 *)((BYTE *)&sgtNpcEntryBlock + 3912))
 typedef DWORD T_sgnNpcEntries100fd034;
-#define sgnNpcEntries100fd034 (*(T_sgnNpcEntries100fd034 *)((BYTE *)&sgtNpcEntryBlock + 4020))
+#define sgnNpcEntries100fd034 (*(T_sgnNpcEntries100fd034 *)((BYTE *)&sgtNpcEntryBlock + 4004))
 typedef NPCRECORD T_sgatNpcRecords[35];
-#define sgatNpcRecords (*(T_sgatNpcRecords *)((BYTE *)&sgtNpcEntryBlock + 4024))
+#define sgatNpcRecords (*(T_sgatNpcRecords *)((BYTE *)&sgtNpcEntryBlock + 4008))
 static int sgnNpcRecords = 35;
 #define sgdwNpcMenu1013de08 sgdwNpcMenu1013de08_hwq
 static DWORD sgdwNpcMenu1013de08;
@@ -1489,53 +1486,41 @@ static void __fastcall UINPCMenuCreateTalkMenu(DWORD dwUnused1, DWORD dwString, 
 #line 1625
 	D2ASSERT(sgUIState.hDialogTalkMenu == NULL);
 	UINPCMenuGetDialogPos(&tPos);
-	sgUIState.hDialogTalkMenu = UIDialogCreateWithFrame(tPos.dwX, tPos.dwY, UINPCMenuOnTalkMenuCancel,
-		UINPCMenuOnTalkMenuOutside,
-		0, 0, 1, 0, 0, 0, 1);
+	sgUIState.hDialogTalkMenu = UIDialogCreateWithFrame(tPos.dwX, tPos.dwY, UINPCMenuOnTalkMenuCancel, UINPCMenuOnTalkMenuOutside, 0, 0, 1, 0, 0, 0, 1);
 	UIDialogSetHighlightMode(sgUIState.hDialogTalkMenu, 1);
-	UIDialogAddLine(sgUIState.hDialogTalkMenu, (const WCHAR *)D2LangStrGetStringByIndex(dwString), 21, 0, 4,
-		1, NULL, FALSE);
+	UIDialogAddLine(sgUIState.hDialogTalkMenu, (const WCHAR *)D2LangStrGetStringByIndex(dwString), 21, 0, 4, 1, NULL, FALSE);
 	hTextList = UITextGetTextList();
 #line 1640
 	D2ASSERT(hTextList != NULL);
 	nTexts = (int)D2CommonTextListCountMenuLines(hTextList);
 	sgUIState.dwRecordIndex = (DWORD)nRecord;
 	if (!sgatNpcRecords[nRecord].bNoIntroduction)
-		UIDialogAddLine(sgUIState.hDialogTalkMenu, (const WCHAR *)D2LangStrGetStringByIndex(3399), 15, 0, 0,
-			1, UINPCMenuOnIntroduction, TRUE);
-	UIDialogAddLine(sgUIState.hDialogTalkMenu, (const WCHAR *)D2LangStrGetStringByIndex(3395), 15, 0, 0, 1,
-		UINPCMenuOnGossip, TRUE);
+		UIDialogAddLine(sgUIState.hDialogTalkMenu, (const WCHAR *)D2LangStrGetStringByIndex(3399), 15, 0, 0, 1, UINPCMenuOnIntroduction, TRUE);
+	UIDialogAddLine(sgUIState.hDialogTalkMenu, (const WCHAR *)D2LangStrGetStringByIndex(3395), 15, 0, 0, 1, UINPCMenuOnGossip, TRUE);
 	for (i = 0; i < nTexts; i++)
 	{
 		wLine = D2CommonTextListFindMenuLineId(hTextList, i);
-		UIDialogAddLine(sgUIState.hDialogTalkMenu, (const WCHAR *)UITextGetKeyString(wLine), 15, 0, 0, 1,
-			UINPCMenuOnTalkTextLine, TRUE);
+		UIDialogAddLine(sgUIState.hDialogTalkMenu, (const WCHAR *)UITextGetKeyString(wLine), 15, 0, 0, 1, UINPCMenuOnTalkTextLine, TRUE);
 	}
 	if (sgUIState.dwNpcClass == 201)
-		UIDialogAddLine(sgUIState.hDialogTalkMenu, (const WCHAR *)D2LangStrGetStringByIndex(3392), 15, 0, 0,
-			1, UINPCMenuOnAboutMerchants, TRUE);
-	if ((sgUIState.dwNpcClass == 265 || sgUIState.dwNpcClass == 244 || sgUIState.dwNpcClass == 245
-		|| sgUIState.dwNpcClass == 246) && (ptPlayer = UnitGetPlayer()) != NULL)
+		UIDialogAddLine(sgUIState.hDialogTalkMenu, (const WCHAR *)D2LangStrGetStringByIndex(3392), 15, 0, 0, 1, UINPCMenuOnAboutMerchants, TRUE);
+	if ((sgUIState.dwNpcClass == 265 || sgUIState.dwNpcClass == 244 || sgUIState.dwNpcClass == 245 || sgUIState.dwNpcClass == 246) && (ptPlayer = UnitGetPlayer()) != NULL)
 	{
 		dwInventory = ptPlayer->ptInventory;
 		if (dwInventory)
 		{
-			for (dwNode = (DWORD)D2CommonINVENTORYGetCategoryListHead(
-				dwInventory); dwNode; dwNode = D2CommonINVENTORYNodeGetNext(dwNode))
+			for (dwNode = (DWORD)D2CommonINVENTORYGetCategoryListHead(dwInventory); dwNode; dwNode = D2CommonINVENTORYNodeGetNext(dwNode))
 			{
 				hItem = (UNIT *)D2CommonINVENTORYNodeGetKeyA(dwNode);
 				if (hItem && D2CommonITEMSGetTypeCode(hItem) == 544763746)
 				{
-					UIDialogAddLine(sgUIState.hDialogTalkMenu,
-						(const WCHAR *)D2LangStrGetStringByIndex(2231), 15, 0, 0, 1,
-						UINPCMenuOnHoradricCube, TRUE);
+					UIDialogAddLine(sgUIState.hDialogTalkMenu, (const WCHAR *)D2LangStrGetStringByIndex(2231), 15, 0, 0, 1, UINPCMenuOnHoradricCube, TRUE);
 					break;
 				}
 			}
 		}
 	}
-	UIDialogAddLine(sgUIState.hDialogTalkMenu, (const WCHAR *)D2LangStrGetStringByIndex(3400), 15, 0, 0, 1,
-		UINPCMenuOnTalkMenuCancel, TRUE);
+	UIDialogAddLine(sgUIState.hDialogTalkMenu, (const WCHAR *)D2LangStrGetStringByIndex(3400), 15, 0, 0, 1, UINPCMenuOnTalkMenuCancel, TRUE);
 }
 
 static BOOL __fastcall UINPCMenuOnTalkMenuCancel(void)
@@ -1624,14 +1609,11 @@ static void __fastcall UINPCMenuRollEntry(NPCRECORD *ptRecord)
 		ptRecord->dwEntry = dwEntry;
 		if ((int)dwEntry >= 2)
 		{
-			if (ptRecord->ptEntries[dwEntry].dwPlayerClass == dwClass
-				|| ptRecord->ptEntries[dwEntry].dwPlayerClass == 5)
+			if (ptRecord->ptEntries[dwEntry].dwPlayerClass == dwClass || ptRecord->ptEntries[dwEntry].dwPlayerClass == 5)
 			{
 				if (!ptRecord->ptEntries[dwEntry].bQuestTest)
 					return;
-				if ((DWORD)D2CommonStepTestGridBit(sgUIState.dwPlayerQuestRecord,
-						ptRecord->ptEntries[dwEntry].dwQuest, 0)
-					== ptRecord->ptEntries[ptRecord->dwEntry].dwQuestTestWanted)
+				if ((DWORD)D2CommonStepTestGridBit(sgUIState.dwPlayerQuestRecord, ptRecord->ptEntries[dwEntry].dwQuest, 0) == ptRecord->ptEntries[ptRecord->dwEntry].dwQuestTestWanted)
 					break;
 			}
 		}
@@ -1641,8 +1623,7 @@ static void __fastcall UINPCMenuRollEntry(NPCRECORD *ptRecord)
 			return;
 		}
 	}
-	if (ptRecord->ptEntries == sgatNpcEntries100fc8c8 && ptRecord->ptEntries[ptRecord->dwEntry].wText == 255
-		&& D2CommonStepTestGridBit(sgUIState.dwGameQuestRecord, 12, 13) == 1)
+	if (ptRecord->ptEntries == sgatNpcEntries100fc8c8 && ptRecord->ptEntries[ptRecord->dwEntry].wText == 255 && D2CommonStepTestGridBit(sgUIState.dwGameQuestRecord, 12, 13) == 1)
 		ptRecord->dwEntry = 2;
 }
 
@@ -1792,18 +1773,15 @@ static BOOL __fastcall UINPCMenuOnHire(void)
 		UINPCMenuCreateMainMenu();
 		return FALSE;
 	}
-	sgUIState.hDialogHireList = UIDialogCreateWithFrame(75, 30, UINPCMenuOnHireListCancel, 0, 0, 0, 0, 490,
-		350, 0, 1);
+	sgUIState.hDialogHireList = UIDialogCreateWithFrame(75, 30, UINPCMenuOnHireListCancel, 0, 0, 0, 0, 490, 350, 0, 1);
 	UIDialogSetHighlightMode(sgUIState.hDialogHireList, 1);
 	Unicode wszTitle[200];
 	nStat = D2CommonStatsUnitGetValue(UnitGetPlayer(), 15);
 	nStat += D2CommonStatsUnitGetValue(UnitGetPlayer(), 14);
 	D2LangUnicodesprintf(200, wszTitle, (DWORD)D2LangStrGetStringByIndex(3364), nStat);
 	UIDialogAddLine(sgUIState.hDialogHireList, (const WCHAR *)wszTitle, 21, 0, 4, 1, NULL, FALSE);
-	UIDialogAddLine(sgUIState.hDialogHireList, (const WCHAR *)D2LangStrGetStringByIndex(3400), 315, 0, 0, 1,
-		UINPCMenuOnHireListCancel, TRUE);
-	sgUIState.ptList = new UILISTBOX(75, 65, 490, 280, 6, 0, 1,
-		UINPCMenuOnHireListSelect);
+	UIDialogAddLine(sgUIState.hDialogHireList, (const WCHAR *)D2LangStrGetStringByIndex(3400), 315, 0, 0, 1, UINPCMenuOnHireListCancel, TRUE);
+	sgUIState.ptList = new ListBoxWrapper(75, 65, 490, 280, 6, 0, 1, UINPCMenuOnHireListSelect);
 	if (!sgUIState.ptList)
 	{
 		if (sgUIState.hDialogHireList)
@@ -1885,14 +1863,12 @@ static BOOL __fastcall UINPCMenuOnHire(void)
 		D2LangUnicodestrcat(wszInfo, (const WORD *)D2LangStrGetStringByIndex(3995));
 		D2LangUnicodestrcat(wszInfo, (const WORD *)D2LangStrGetStringByIndex(3995));
 		if (D2CommonMonsterKillsLogGetString(tRecord.nHireSpecial))
-			D2LangUnicodestrcat(wszInfo,
-				(const WORD *)D2CommonMonsterKillsLogGetString(tRecord.nHireSpecial));
+			D2LangUnicodestrcat(wszInfo, (const WORD *)D2CommonMonsterKillsLogGetString(tRecord.nHireSpecial));
 		sgUIState.ptList->AddEntry((const WORD *)wszName, (const WORD *)wszInfo, NULL, NULL, NULL, NULL, (DWORD)i, 0, 1, 14);
 		nLines++;
 	}
 	if (!nLines)
-		sgUIState.ptList->AddEntry((const WORD *)D2LangStrGetStringByIndex(3365), NULL, NULL, NULL, NULL,
-			NULL, 10, 0, 1, 14);
+		sgUIState.ptList->AddEntry((const WORD *)D2LangStrGetStringByIndex(3365), NULL, NULL, NULL, NULL, NULL, 10, 0, 1, 14);
 	UIDialogSetHighlightLine(sgUIState.hDialogHireList, -1);
 	return TRUE;
 }
@@ -1916,7 +1892,7 @@ static BOOL __fastcall UINPCMenuOnHireListSelect(void)
 	int nRow;
 
 	SoundInstCreateOrReuse(2, NULL, 0, 0, 0);
-	nRow = (int)sgUIState.ptList->GetValue();
+	nRow = (int)sgUIState.ptList->GetSelection();
 	sgdwNpcMenu1013de08 = (DWORD)nRow;
 	sgdwNpcMenu1013dfc8 = sgUIState.dwNpcId;
 	if (nRow >= 10)
@@ -1959,13 +1935,11 @@ static void __fastcall UINPCMenuSendHireRequest(void)
 	}
 	sgUIState.CurrentState = 10;
 	UINPCMenuGetDialogPos(&tPos);
-	sgUIState.hDialogWaiting = UIDialogCreateWithFrame(tPos.dwX, tPos.dwY, UINPCMenuOnWaitingCancel, 0, 0, 0,
-		1, 0, 0, 0, 1);
+	sgUIState.hDialogWaiting = UIDialogCreateWithFrame(tPos.dwX, tPos.dwY, UINPCMenuOnWaitingCancel, 0, 0, 0, 1, 0, 0, 0, 1);
 	sgUIState.dwWaitLimitTick = GetTickCount() + 60000;
 	sgUIState.dwWaitEndTick = 0;
 	UIDialogSetHighlightMode(sgUIState.hDialogWaiting, 0);
-	UIDialogAddLine(sgUIState.hDialogWaiting, (const WCHAR *)D2LangStrGetStringByIndex(3353), 15, 0, 0, 1,
-		NULL, FALSE);
+	UIDialogAddLine(sgUIState.hDialogWaiting, (const WCHAR *)D2LangStrGetStringByIndex(3353), 15, 0, 0, 1, NULL, FALSE);
 }
 
 static BOOL __fastcall UINPCMenuOnWaitingCancel(void)
@@ -2064,13 +2038,10 @@ void __fastcall UINPCMenuOnTransactionResult(SCMD_23 *ptCmd)
 				if (sgUIState.dwSoldFromCursor == 1 && hItem && !CursorGetHeldItem())
 					CursorSetHeldItem(hItem);
 			}
-			sgUIState.hDialogResults = UIDialogCreateWithFrame(CursorGetX(), CursorGetY(),
-				UINPCMenuOnResultsContinue, 0, 0, 1, 1, 0, 0, 0, 1);
+			sgUIState.hDialogResults = UIDialogCreateWithFrame(CursorGetX(), CursorGetY(), UINPCMenuOnResultsContinue, 0, 0, 1, 1, 0, 0, 0, 1);
 			UIDialogSetHighlightMode(sgUIState.hDialogResults, 1);
-			UIDialogAddLine(sgUIState.hDialogResults, (const WCHAR *)D2LangStrGetStringByIndex(wString), 21, 0,
-				1, 1, NULL, FALSE);
-			UIDialogAddLine(sgUIState.hDialogResults, (const WCHAR *)D2LangStrGetStringByIndex(3403), 15, 0, 0,
-				1, UINPCMenuOnResultsContinue, TRUE);
+			UIDialogAddLine(sgUIState.hDialogResults, (const WCHAR *)D2LangStrGetStringByIndex(wString), 21, 0, 1, 1, NULL, FALSE);
+			UIDialogAddLine(sgUIState.hDialogResults, (const WCHAR *)D2LangStrGetStringByIndex(3403), 15, 0, 0, 1, UINPCMenuOnResultsContinue, TRUE);
 		}
 		else
 		{
@@ -2154,13 +2125,11 @@ static BOOL __fastcall UINPCMenuOnIdentify(void)
 #line 2215
 	D2ASSERT(sgUIState.hDialogWaiting == NULL);
 	UINPCMenuGetDialogPos(&tPos);
-	sgUIState.hDialogWaiting = UIDialogCreateWithFrame(tPos.dwX, tPos.dwY, UINPCMenuOnWaitingCancel, 0, 0, 0,
-		1, 0, 0, 0, 1);
+	sgUIState.hDialogWaiting = UIDialogCreateWithFrame(tPos.dwX, tPos.dwY, UINPCMenuOnWaitingCancel, 0, 0, 0, 1, 0, 0, 0, 1);
 	sgUIState.dwWaitLimitTick = GetTickCount() + 60000;
 	sgUIState.dwWaitEndTick = 0;
 	UIDialogSetHighlightMode(sgUIState.hDialogWaiting, 0);
-	UIDialogAddLine(sgUIState.hDialogWaiting, (const WCHAR *)D2LangStrGetStringByIndex(3353), 15, 0, 0, 1,
-		NULL, FALSE);
+	UIDialogAddLine(sgUIState.hDialogWaiting, (const WCHAR *)D2LangStrGetStringByIndex(3353), 15, 0, 0, 1, NULL, FALSE);
 	sgUIState.CurrentState = 10;
 	sgUIState.Transaction = 4;
 	sgUIState.dwItemAnswerPending = 0;
@@ -2170,8 +2139,7 @@ static BOOL __fastcall UINPCMenuOnIdentify(void)
 
 void __fastcall UINPCMenuUpdate(void)
 {
-	if (UnitTestNoControlUnitOrDead() || (UINPCMenuGetActive() && UINPCMenuGetActive()->dwMode == 12)
-		|| !UINPCMenuGetActive())
+	if (UnitTestNoControlUnitOrDead() || (UINPCMenuGetActive() && UINPCMenuGetActive()->dwMode == 12) || !UINPCMenuGetActive())
 	{
 		UINPCMenuDestroyDialogs();
 		UINPCMenuEndInteraction();
@@ -2357,9 +2325,7 @@ static void __fastcall UINPCMenuCreateMainMenu(void)
 	if (sgUIState.dwNpcClass == 252 || sgUIState.dwNpcClass == 198 || sgUIState.dwNpcClass == 150)
 		MsgSendCommandThreeDwords(56, 3, sgUIState.dwNpcId, UnitGetPlayer()->dwId);
 	UINPCMenuGetDialogPos(&tPos);
-	sgUIState.hDialogMainMenu = UIDialogCreateWithFrame(tPos.dwX, tPos.dwY, UINPCMenuOnMainMenuCancel,
-		UINPCMenuOnMainMenuOutside,
-		0, 0, 1, 0, 0, 0, 1);
+	sgUIState.hDialogMainMenu = UIDialogCreateWithFrame(tPos.dwX, tPos.dwY, UINPCMenuOnMainMenuCancel, UINPCMenuOnMainMenuOutside, 0, 0, 1, 0, 0, 0, 1);
 	UIDialogSetHighlightMode(sgUIState.hDialogMainMenu, 1);
 	Unicode wszName[80];
 	Unicode::strcpy(wszName, UnitGetName(UINPCMenuGetActive()));
@@ -2409,8 +2375,7 @@ static void __fastcall UINPCMenuCreateMainMenu(void)
 		else if (sgatNpcMenus[nMenu].awString[i] == 4020)
 		{
 			fNone = FALSE;
-			if (!D2CommonStepTestGridBit(sgUIState.dwPlayerQuestRecord, 4, 0)
-				&& !D2CommonStepTestGridBit(sgUIState.dwPlayerQuestRecord, 4, 1))
+			if (!D2CommonStepTestGridBit(sgUIState.dwPlayerQuestRecord, 4, 0) && !D2CommonStepTestGridBit(sgUIState.dwPlayerQuestRecord, 4, 1))
 				fNone = TRUE;
 			dwPrice = D2CommonITEMSCountUnidentified(UnitGetPlayer());
 			if (dwPrice)
@@ -2436,11 +2401,9 @@ static void __fastcall UINPCMenuCreateMainMenu(void)
 		}
 		else
 			D2LangUnicodestrcpy(wszLine, (const WORD *)D2LangStrGetStringByIndex(sgatNpcMenus[nMenu].awString[i]));
-		UIDialogAddLine(sgUIState.hDialogMainMenu, (const WCHAR *)wszLine, 15, 0, 0, 1, sgatNpcMenus[nMenu].apfn[i],
-			fLine);
+		UIDialogAddLine(sgUIState.hDialogMainMenu, (const WCHAR *)wszLine, 15, 0, 0, 1, sgatNpcMenus[nMenu].apfn[i], fLine);
 	}
-	UIDialogAddLine(sgUIState.hDialogMainMenu, (const WCHAR *)D2LangStrGetStringByIndex(4142), 15, 0, 0, 1,
-		UINPCMenuOnMainMenuCancel, TRUE);
+	UIDialogAddLine(sgUIState.hDialogMainMenu, (const WCHAR *)D2LangStrGetStringByIndex(4142), 15, 0, 0, 1, UINPCMenuOnMainMenuCancel, TRUE);
 }
 
 static BOOL __fastcall UINPCMenuOnMainMenuCancel(void)
@@ -2685,8 +2648,7 @@ void __fastcall UINPCMenuOnLeaveTown(UNIT *ptUnit)
 	if (ptUnit != UnitGetPlayer())
 		return;
 	ptRecord = sgatNpcRecords;
-	for (i = 0; i < sgnNpcRecords;
-		i++, ptRecord++)
+	for (i = 0; i < sgnNpcRecords; i++, ptRecord++)
 	{
 		if (ptRecord->bEntrySaid == 1)
 		{
@@ -2953,8 +2915,7 @@ void __fastcall UINPCMenuOnInteractionStart(BYTE bUnitType, DWORD dwUnitId, BYTE
 
 static BYTE __fastcall UINPCMenuTestClassSkipsMenu(DWORD dwClass)
 {
-	if (dwClass == 146 || dwClass == 266 || dwClass == 378 || dwClass == 251 || dwClass == 377
-		|| dwClass == 331 || dwClass == 406 || dwClass == 408)
+	if (dwClass == 146 || dwClass == 266 || dwClass == 378 || dwClass == 251 || dwClass == 377 || dwClass == 331 || dwClass == 406 || dwClass == 408)
 		return 1;
 	return 0;
 }
@@ -3000,9 +2961,7 @@ static BOOL __fastcall UINPCMenuOnFirstTextDone(DWORD dwContext, BOOL fByInput, 
 			nMenu = 0;
 		}
 	found:
-		if ((!fByInput || !dwButtonDown) && !UINPCMenuTestClassSkipsMenu(sgUIState.dwNpcClass) && nMenu >= 0 &&
-			UINPCMenuGetActive()
-			&& nMenu < sgnNpcMenus && sgatNpcMenus[nMenu].bOpenAfterText)
+		if ((!fByInput || !dwButtonDown) && !UINPCMenuTestClassSkipsMenu(sgUIState.dwNpcClass) && nMenu >= 0 && UINPCMenuGetActive() && nMenu < sgnNpcMenus && sgatNpcMenus[nMenu].bOpenAfterText)
 		{
 			sgUIState.CurrentState = 1;
 			if (UINPCMenuGetActive())
@@ -3105,9 +3064,7 @@ static void __fastcall UINPCMenuCreateInterrupt(void)
 #line 2825
 	D2ASSERT(sgUIState.hDialogInterrupt == NULL);
 	UINPCMenuGetDialogPos(&tPos);
-	sgUIState.hDialogInterrupt = UIDialogCreateWithFrame(tPos.dwX, tPos.dwY, UINPCMenuOnInterruptCancel,
-		UINPCMenuOnInterruptOutside,
-		0, 0, 1, 0, 0, 0, 1);
+	sgUIState.hDialogInterrupt = UIDialogCreateWithFrame(tPos.dwX, tPos.dwY, UINPCMenuOnInterruptCancel, UINPCMenuOnInterruptOutside, 0, 0, 1, 0, 0, 0, 1);
 	UIDialogSetHighlightMode(sgUIState.hDialogInterrupt, 1);
 	Unicode wszName[80];
 	Unicode::strcpy(wszName, UnitGetName(UINPCMenuGetActive()));
@@ -3124,10 +3081,8 @@ static void __fastcall UINPCMenuCreateInterrupt(void)
 	awString[3] = 3389;
 	awString[4] = 3390;
 	nString = UINPCMenuSeedRand(&UnitGetPlayer()->tSeed, 5);
-	UIDialogAddLine(sgUIState.hDialogInterrupt, (const WCHAR *)D2LangStrGetStringByIndex(awString[nString]), 15, 0, 0,
-		1, UINPCMenuOnNews, TRUE);
-	UIDialogAddLine(sgUIState.hDialogInterrupt, (const WCHAR *)D2LangStrGetStringByIndex(4142), 15, 0, 0,
-		1, UINPCMenuOnInterruptCancel, TRUE);
+	UIDialogAddLine(sgUIState.hDialogInterrupt, (const WCHAR *)D2LangStrGetStringByIndex(awString[nString]), 15, 0, 0, 1, UINPCMenuOnNews, TRUE);
+	UIDialogAddLine(sgUIState.hDialogInterrupt, (const WCHAR *)D2LangStrGetStringByIndex(4142), 15, 0, 0, 1, UINPCMenuOnInterruptCancel, TRUE);
 	UIDialogSetHighlightLine(sgUIState.hDialogInterrupt, 1);
 }
 
@@ -3213,10 +3168,8 @@ static void __fastcall UINPCMenuOpenForUnit(UNIT *ptUnit, DWORD dwAfterText)
 	UINPCMenuSetActive(ptUnit);
 	ptUnit->dwFlags0 &= ~CUNITFLAG_02;
 	dwClass = ptUnit->dwClassId;
-	UINPCMenuAddClassLines(dwClass, UINPCMenuGetFirstQuestRecord(), sgtNpcMenuLines.atLines100fc028,
-		sgtNpcMenuLines.nLines100fc028[0]);
-	UINPCMenuAddClassLines(dwClass, UINPCMenuGetSecondQuestRecord(), sgtNpcMenuLines.atLines100fc000,
-		sgtNpcMenuLines.nLines100fc000[0]);
+	UINPCMenuAddClassLines(dwClass, UINPCMenuGetFirstQuestRecord(), sgtNpcMenuLines.atLines100fc028, sgtNpcMenuLines.nLines100fc028[0]);
+	UINPCMenuAddClassLines(dwClass, UINPCMenuGetSecondQuestRecord(), sgtNpcMenuLines.atLines100fc000, sgtNpcMenuLines.nLines100fc000[0]);
 	UINPCMenuStopSound();
 	if (D2CommonStatsUnitGetValue(UnitGetPlayer(), 12) >= 8)
 	{
@@ -3316,14 +3269,12 @@ static BOOL UINPCMenuTestRepairable(UNIT *hItem)
 
 static BOOL UINPCMenuTestNotIdentifiable(UNIT *hItem)
 {
-	if (D2CommonITEMSGetType(hItem) == 4 || D2CommonITEMSDataTestFlags(hItem, 16) == 1
-		|| D2CommonITEMSGetTypeQuest(hItem))
+	if (D2CommonITEMSGetType(hItem) == 4 || D2CommonITEMSDataTestFlags(hItem, 16) == 1 || D2CommonITEMSGetTypeQuest(hItem))
 		return TRUE;
 	return !D2CommonITEMSTestTypeIdentifiable(D2CommonITEMSGetType(hItem));
 }
 
-BOOL __fastcall UINPCMenuStartTransaction(UNIT *ptPlayer, UNIT *hItem, BOOL fOwn, int nX, int nY,
-	DWORD dwFromGrid)
+BOOL __fastcall UINPCMenuStartTransaction(UNIT *ptPlayer, UNIT *hItem, BOOL fOwn, int nX, int nY, DWORD dwFromGrid)
 {
 	DWORD dwMax;
 	DWORD dwKind;
@@ -3348,12 +3299,10 @@ BOOL __fastcall UINPCMenuStartTransaction(UNIT *ptPlayer, UNIT *hItem, BOOL fOwn
 				if (!UINPCMenuTestRepairable(hItem))
 					return FALSE;
 				sgUIState.Transaction = 3;
-				sgUIState.dwPrice = D2CommonITEMSGetPrice(hItem, GameGetDifficulty(), sgUIState.dwPlayerQuestRecord,
-					UINPCMenuGetActive()->dwClassId, 3);
+				sgUIState.dwPrice = D2CommonITEMSGetPrice(hItem, GameGetDifficulty(), sgUIState.dwPlayerQuestRecord, UINPCMenuGetActive()->dwClassId, 3);
 				break;
 			}
-			sgUIState.dwPrice = D2CommonITEMSGetPrice(hItem, GameGetDifficulty(), sgUIState.dwPlayerQuestRecord,
-				UINPCMenuGetActive()->dwClassId, 1);
+			sgUIState.dwPrice = D2CommonITEMSGetPrice(hItem, GameGetDifficulty(), sgUIState.dwPlayerQuestRecord, UINPCMenuGetActive()->dwClassId, 1);
 			if (!D2CommonITEMSTestSellable(hItem))
 				return FALSE;
 			sgUIState.Transaction = 2;
@@ -3368,9 +3317,7 @@ BOOL __fastcall UINPCMenuStartTransaction(UNIT *ptPlayer, UNIT *hItem, BOOL fOwn
 		case 254:
 		case 255:
 		case 405:
-			sgUIState.dwPrice = D2CommonITEMSGetPrice(hItem, GameGetDifficulty(), sgUIState.dwPlayerQuestRecord,
-				UINPCMenuGetActive()->dwClassId,
-				1);
+			sgUIState.dwPrice = D2CommonITEMSGetPrice(hItem, GameGetDifficulty(), sgUIState.dwPlayerQuestRecord, UINPCMenuGetActive()->dwClassId, 1);
 			if (!D2CommonITEMSTestSellable(hItem))
 				return FALSE;
 			sgUIState.Transaction = 2;
@@ -3395,8 +3342,7 @@ BOOL __fastcall UINPCMenuStartTransaction(UNIT *ptPlayer, UNIT *hItem, BOOL fOwn
 		dwKind = 0;
 		if (sgUIState.dwTradeKind)
 			dwKind = 2;
-		sgUIState.dwPrice = D2CommonITEMSGetPrice(hItem, GameGetDifficulty(), sgUIState.dwPlayerQuestRecord,
-			UINPCMenuGetActive()->dwClassId, dwKind);
+		sgUIState.dwPrice = D2CommonITEMSGetPrice(hItem, GameGetDifficulty(), sgUIState.dwPlayerQuestRecord, UINPCMenuGetActive()->dwClassId, dwKind);
 	}
 	sgNpcMenuTrade.bHasItem = 1;
 	sgNpcMenuTrade.dwItemId = hItem->dwId;
@@ -3471,8 +3417,7 @@ static void __fastcall UINPCMenuSendTransaction(BOOL fArg)
 			dwWord = ((DWORD)wWord << 16) | 2;
 		else
 			dwWord = (DWORD)wWord << 16;
-		MsgSendCommandFourDwords(50, sgUIState.dwNpcId, sgNpcMenuTrade.dwItemId, dwWord,
-			sgUIState.dwPrice);
+		MsgSendCommandFourDwords(50, sgUIState.dwNpcId, sgNpcMenuTrade.dwItemId, dwWord, sgUIState.dwPrice);
 		sgUIState.dwBoughtItemSound = ItemGetSound(hItem);
 	}
 	else if (bCmd == 53)
@@ -3481,18 +3426,15 @@ static void __fastcall UINPCMenuSendTransaction(BOOL fArg)
 		MsgSendCommandFourDwords(bCmd, sgUIState.dwNpcId, sgNpcMenuTrade.dwItemId, wWord, dwStat);
 	}
 	else
-		MsgSendCommandFourDwords(bCmd, sgUIState.dwNpcId, sgNpcMenuTrade.dwItemId, wWord,
-			sgUIState.dwPrice);
+		MsgSendCommandFourDwords(bCmd, sgUIState.dwNpcId, sgNpcMenuTrade.dwItemId, wWord, sgUIState.dwPrice);
 #line 3766
 	D2ASSERT(sgUIState.hDialogWaiting == NULL);
 	UINPCMenuGetDialogPos(&tPos);
-	sgUIState.hDialogWaiting = UIDialogCreateWithFrame(tPos.dwX, tPos.dwY, UINPCMenuOnWaitingCancel, 0, 0, 0,
-		1, 0, 0, 0, 1);
+	sgUIState.hDialogWaiting = UIDialogCreateWithFrame(tPos.dwX, tPos.dwY, UINPCMenuOnWaitingCancel, 0, 0, 0, 1, 0, 0, 0, 1);
 	sgUIState.dwWaitLimitTick = GetTickCount() + 60000;
 	sgUIState.dwWaitEndTick = 0;
 	UIDialogSetHighlightMode(sgUIState.hDialogWaiting, 0);
-	UIDialogAddLine(sgUIState.hDialogWaiting, (const WCHAR *)D2LangStrGetStringByIndex(3353), 15, 0, 0, 1,
-		NULL, FALSE);
+	UIDialogAddLine(sgUIState.hDialogWaiting, (const WCHAR *)D2LangStrGetStringByIndex(3353), 15, 0, 0, 1, NULL, FALSE);
 	}
 	else
 	{
@@ -3511,8 +3453,7 @@ static inline void UINPCMenuItemAnswered(DWORD dwItemId, BYTE bKind)
 	DWORD dwCount;
 	DIALOG *hDialog;
 
-	if (!sgUIState.dwItemAnswerPending || sgUIState.tCmd.bResult != bKind
-		|| dwItemId != sgUIState.tCmd.dwItemId)
+	if (!sgUIState.dwItemAnswerPending || sgUIState.tCmd.bResult != bKind || dwItemId != sgUIState.tCmd.dwItemId)
 		return;
 	dwTick = GetTickCount();
 	if (dwTick - sgNpcMenuTrade.dwCancelTick > 1000)
@@ -3650,13 +3591,10 @@ static void __fastcall UINPCMenuOnHireResult(void)
 	sgUIState.CurrentState = 12;
 #line 4336
 	D2ASSERT(sgUIState.hDialogResults == NULL);
-	sgUIState.hDialogResults = UIDialogCreateWithFrame(CursorGetX(), CursorGetY(), UINPCMenuOnResultsContinue, 0,
-		0, 1, 1, 0, 0, 0, 1);
+	sgUIState.hDialogResults = UIDialogCreateWithFrame(CursorGetX(), CursorGetY(), UINPCMenuOnResultsContinue, 0, 0, 1, 1, 0, 0, 0, 1);
 	UIDialogSetHighlightMode(sgUIState.hDialogResults, 1);
-	UIDialogAddLine(sgUIState.hDialogResults, (const WCHAR *)D2LangStrGetStringByIndex(wString), 21, 0, 1,
-		1, NULL, FALSE);
-	UIDialogAddLine(sgUIState.hDialogResults, (const WCHAR *)D2LangStrGetStringByIndex(3403), 15, 0, 0, 1,
-		UINPCMenuOnResultsContinue, TRUE);
+	UIDialogAddLine(sgUIState.hDialogResults, (const WCHAR *)D2LangStrGetStringByIndex(wString), 21, 0, 1, 1, NULL, FALSE);
+	UIDialogAddLine(sgUIState.hDialogResults, (const WCHAR *)D2LangStrGetStringByIndex(3403), 15, 0, 0, 1, UINPCMenuOnResultsContinue, TRUE);
 }
 
 BOOL __fastcall UINPCMenuFormatItemPrice(UNIT *ptItem, DWORD dwOwn, DWORD *pdwValue, WORD *pwszOut, int nMax)
@@ -3696,8 +3634,7 @@ BOOL __fastcall UINPCMenuFormatItemPrice(UNIT *ptItem, DWORD dwOwn, DWORD *pdwVa
 		case 405:
 			if (!D2CommonITEMSTestSellable(ptItem))
 				return FALSE;
-			*pdwValue = D2CommonITEMSGetPrice(ptItem, GameGetDifficulty(), sgUIState.dwPlayerQuestRecord,
-				UINPCMenuGetActive()->dwClassId, 1);
+			*pdwValue = D2CommonITEMSGetPrice(ptItem, GameGetDifficulty(), sgUIState.dwPlayerQuestRecord, UINPCMenuGetActive()->dwClassId, 1);
 			wString = 3331;
 			break;
 		case 244:
@@ -3725,15 +3662,13 @@ BOOL __fastcall UINPCMenuFormatItemPrice(UNIT *ptItem, DWORD dwOwn, DWORD *pdwVa
 				}
 				if (!UINPCMenuTestRepairable(ptItem))
 					return FALSE;
-				*pdwValue = D2CommonITEMSGetPrice(ptItem, GameGetDifficulty(), sgUIState.dwPlayerQuestRecord,
-					UINPCMenuGetActive()->dwClassId, 3);
+				*pdwValue = D2CommonITEMSGetPrice(ptItem, GameGetDifficulty(), sgUIState.dwPlayerQuestRecord, UINPCMenuGetActive()->dwClassId, 3);
 				wString = 3330;
 				break;
 			}
 			if (!D2CommonITEMSTestSellable(ptItem))
 				return FALSE;
-			*pdwValue = D2CommonITEMSGetPrice(ptItem, GameGetDifficulty(), sgUIState.dwPlayerQuestRecord,
-				UINPCMenuGetActive()->dwClassId, 1);
+			*pdwValue = D2CommonITEMSGetPrice(ptItem, GameGetDifficulty(), sgUIState.dwPlayerQuestRecord, UINPCMenuGetActive()->dwClassId, 1);
 			wString = 3331;
 			break;
 		default:
@@ -3745,8 +3680,7 @@ BOOL __fastcall UINPCMenuFormatItemPrice(UNIT *ptItem, DWORD dwOwn, DWORD *pdwVa
 		dwKind = 0;
 		if (sgUIState.dwTradeKind)
 			dwKind = 2;
-		*pdwValue = D2CommonITEMSGetPrice(ptItem, GameGetDifficulty(), sgUIState.dwPlayerQuestRecord,
-			UINPCMenuGetActive()->dwClassId, dwKind);
+		*pdwValue = D2CommonITEMSGetPrice(ptItem, GameGetDifficulty(), sgUIState.dwPlayerQuestRecord, UINPCMenuGetActive()->dwClassId, dwKind);
 		wString = 3329;
 	}
 	pwszString = (const WORD *)D2LangStrGetStringByIndex(wString);
@@ -3776,35 +3710,29 @@ static void __fastcall UINPCMenuCreateConfirm(void)
 #line 4592
 	D2ASSERT(sgUIState.hDialogConfirm == NULL);
 	sgUIState.CurrentState = UIStateGraphicVerifyingAction;
-	sgUIState.hDialogConfirm = UIDialogCreateWithFrame(CursorGetX(), CursorGetY(), UINPCMenuOnConfirmNo, 0, 0, 1,
-		1, 0, 0, 0, 1);
+	sgUIState.hDialogConfirm = UIDialogCreateWithFrame(CursorGetX(), CursorGetY(), UINPCMenuOnConfirmNo, 0, 0, 1, 1, 0, 0, 0, 1);
 
 	UIDialogSetHighlightMode(sgUIState.hDialogConfirm, 1);
 	switch (sgUIState.Transaction)
 	{
 	case 1:
-		UIDialogAddLine(sgUIState.hDialogConfirm, (const WCHAR *)D2LangStrGetStringByIndex(3348), 21, 0, 4,
-			1, NULL, FALSE);
+		UIDialogAddLine(sgUIState.hDialogConfirm, (const WCHAR *)D2LangStrGetStringByIndex(3348), 21, 0, 4, 1, NULL, FALSE);
 		fOwn = FALSE;
 		break;
 	case 2:
-		UIDialogAddLine(sgUIState.hDialogConfirm, (const WCHAR *)D2LangStrGetStringByIndex(3347), 21, 0, 4,
-			1, NULL, FALSE);
+		UIDialogAddLine(sgUIState.hDialogConfirm, (const WCHAR *)D2LangStrGetStringByIndex(3347), 21, 0, 4, 1, NULL, FALSE);
 		fOwn = TRUE;
 		break;
 	case 3:
 		fOwn = TRUE;
-		UIDialogAddLine(sgUIState.hDialogConfirm, (const WCHAR *)D2LangStrGetStringByIndex(3351), 21, 0, 4,
-			1, NULL, FALSE);
+		UIDialogAddLine(sgUIState.hDialogConfirm, (const WCHAR *)D2LangStrGetStringByIndex(3351), 21, 0, 4, 1, NULL, FALSE);
 		break;
 	case 4:
 		fOwn = TRUE;
-		UIDialogAddLine(sgUIState.hDialogConfirm, (const WCHAR *)D2LangStrGetStringByIndex(3350), 21, 0, 4,
-			1, NULL, FALSE);
+		UIDialogAddLine(sgUIState.hDialogConfirm, (const WCHAR *)D2LangStrGetStringByIndex(3350), 21, 0, 4, 1, NULL, FALSE);
 		break;
 	case 5:
-		UIDialogAddLine(sgUIState.hDialogConfirm, (const WCHAR *)D2LangStrGetStringByIndex(3352), 21, 0, 4,
-			1, NULL, FALSE);
+		UIDialogAddLine(sgUIState.hDialogConfirm, (const WCHAR *)D2LangStrGetStringByIndex(3352), 21, 0, 4, 1, NULL, FALSE);
 		fTrade = FALSE;
 		break;
 	default:
@@ -3838,24 +3766,19 @@ static void __fastcall UINPCMenuCreateConfirm(void)
 			}
 			i++;
 		}
-		UIDialogAddLine(sgUIState.hDialogConfirm, (const WCHAR *)wszName, 15, 0, 4, 1, UINPCMenuOnConfirmYes,
-			FALSE);
+		UIDialogAddLine(sgUIState.hDialogConfirm, (const WCHAR *)wszName, 15, 0, 4, 1, UINPCMenuOnConfirmYes, FALSE);
 		sgNpcMenuTrade.wszText[0] = 0;
 		UINPCMenuFormatItemPrice(hItem, (DWORD)fOwn, &dwPrice, (WORD *)sgNpcMenuTrade.wszText, 40);
 		Unicode wszPrice[10];
 		wsprintfA(szPrice, "%d", dwPrice);
 		D2LangUnicodewin2Unicode(wszPrice, szPrice, 9);
 		D2LangUnicodestrcpy(sgNpcMenuTrade.wszText, wszPrice);
-		UIDialogAddLine(sgUIState.hDialogConfirm, (const WCHAR *)D2LangStrGetStringByIndex(3346), 15, 0, 4, 1,
-			UINPCMenuOnConfirmYes, FALSE);
-		UIDialogAddLine(sgUIState.hDialogConfirm, (const WCHAR *)sgNpcMenuTrade.wszText, 15, 0, 4, 1,
-			UINPCMenuOnConfirmYes, FALSE);
+		UIDialogAddLine(sgUIState.hDialogConfirm, (const WCHAR *)D2LangStrGetStringByIndex(3346), 15, 0, 4, 1, UINPCMenuOnConfirmYes, FALSE);
+		UIDialogAddLine(sgUIState.hDialogConfirm, (const WCHAR *)sgNpcMenuTrade.wszText, 15, 0, 4, 1, UINPCMenuOnConfirmYes, FALSE);
 	}
 	}
-	UIDialogAddLine(sgUIState.hDialogConfirm, (const WCHAR *)D2LangStrGetStringByIndex(3344), 15, 0, 0, 1,
-		UINPCMenuOnConfirmYes, TRUE);
-	UIDialogAddLine(sgUIState.hDialogConfirm, (const WCHAR *)D2LangStrGetStringByIndex(3345), 15, 0, 0, 1,
-		UINPCMenuOnConfirmNo, TRUE);
+	UIDialogAddLine(sgUIState.hDialogConfirm, (const WCHAR *)D2LangStrGetStringByIndex(3344), 15, 0, 0, 1, UINPCMenuOnConfirmYes, TRUE);
+	UIDialogAddLine(sgUIState.hDialogConfirm, (const WCHAR *)D2LangStrGetStringByIndex(3345), 15, 0, 0, 1, UINPCMenuOnConfirmNo, TRUE);
 }
 
 static BOOL __fastcall UINPCMenuOnConfirmYes(void)
@@ -4074,9 +3997,7 @@ BOOL __fastcall UINPCMenuTestMainMenuUp(void)
 
 BOOL __fastcall UINPCMenuTestDialogUp(void)
 {
-	if (sgUIState.hDialogConfirm || sgUIState.hDialogResults || sgUIState.hDialogWaiting
-		|| sgUIState.hDialogMainMenu || sgUIState.hDialogTalkMenu || sgUIState.hDialogHireList
-		|| sgUIState.hDialogInterrupt)
+	if (sgUIState.hDialogConfirm || sgUIState.hDialogResults || sgUIState.hDialogWaiting || sgUIState.hDialogMainMenu || sgUIState.hDialogTalkMenu || sgUIState.hDialogHireList || sgUIState.hDialogInterrupt)
 		return TRUE;
 	return FALSE;
 }

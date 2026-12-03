@@ -6,6 +6,7 @@
 #include <time.h>
 #include <eh.h>
 #include <stdlib.h>
+#include <math.h>
 #include <string.h>
 #include "StormImports.h"
 #include "FogLocalSafesock.h"
@@ -24,6 +25,7 @@ void __fastcall AsyncDataTimeShutdown(void);
 void __fastcall AsyncDataShutdown(void);
 void __fastcall MemPerformanceInit(void);
 void __fastcall CpuLogInfo(void);
+const char * __fastcall SafesockGetLocalAddress(void);
 
 typedef struct _MODULEINFO
 {
@@ -41,11 +43,10 @@ static const char *sgpszErrorLevels[10] =
 	"Assertion Failure", "Halt", "Warning", "Missing Dll", "Registry Error",
 };
 static char sgszAppName[4096] = "Diablo II";
-static char sgszLogFile[4096] = "D2Debug.txt";
-static char sgszLogFileRoot[4096] = "C:\\D2Debug.txt";
-static char sgszLogFileNumbered[4096] = "D2Debug%d.txt";
+static char sgszLogFile[4096] = "D2";
 
 ERRORMANAGERSYSINFO gtErrorManagerSysInfo = { 0 };
+static CRITICAL_SECTION sgtLogLock = { 0 };
 static void (__cdecl *sgpfnErrorCallback)(void) = 0;
 static HMODULE sghImageHlp = 0;
 static BOOL sgfInError = 0;
@@ -64,8 +65,7 @@ static BOOL (WINAPI *sgpfnSymGetSymFromAddr)(HANDLE, DWORD, PDWORD, PIMAGEHLP_SY
 static BOOL (WINAPI *sgpfnSymInitialize)(HANDLE, LPSTR, BOOL) = 0;
 static DWORD (WINAPI *sgpfnSymLoadModule)(HANDLE, HANDLE, PSTR, PSTR, DWORD, DWORD) = 0;
 static DWORD (WINAPI *sgpfnSymSetOptions)(DWORD) = 0;
-static BOOL (WINAPI *sgpfnStackWalk)(DWORD, HANDLE, HANDLE, LPSTACKFRAME, PVOID, PREAD_PROCESS_MEMORY_ROUTINE,
-	PFUNCTION_TABLE_ACCESS_ROUTINE, PGET_MODULE_BASE_ROUTINE, PTRANSLATE_ADDRESS_ROUTINE) = 0;
+static BOOL (WINAPI *sgpfnStackWalk)(DWORD, HANDLE, HANDLE, LPSTACKFRAME, PVOID, PREAD_PROCESS_MEMORY_ROUTINE, PFUNCTION_TABLE_ACCESS_ROUTINE, PGET_MODULE_BASE_ROUTINE, PTRANSLATE_ADDRESS_ROUTINE) = 0;
 static FARPROC sgpfnUnDecorateSymbolName = 0;
 static FARPROC sgpfnSplitSymbols = 0;
 static BOOL sgfStackDumpReady = 0;
@@ -84,12 +84,11 @@ struct ERRORMANAGERMODULE
 
 static BOOL __fastcall ErrorManagerCrashReport(HANDLE hThread, CONTEXT *ptContext);
 
-static void __fastcall ErrorManagerLogWrite(const char *pszText, BOOL fTimestamp);
+static __inline void ErrorManagerLogWrite(const char *pszText, BOOL fTimestamp);
 static LONG WINAPI ErrorManagerExceptionFilter(EXCEPTION_POINTERS *ptException);
 static void __fastcall ErrorManagerHexDump(const BYTE *pbData, int nBytes);
 static BOOL __fastcall ErrorManagerStartWatchdog(void);
 static void __cdecl ErrorManagerShutdown(void);
-static BOOL __fastcall ErrorManagerGetModuleDir(char *pszPath, DWORD dwSize);
 char * __cdecl DataArraysSprintf(char *pszBuffer, const char *pszFormat, ...);
 
 static __inline void sDumpStack(void)
@@ -97,8 +96,7 @@ static __inline void sDumpStack(void)
 	DWORD dwNoStackDump;
 
 	dwNoStackDump = 0;
-	StormSRegLoadValue("Diablo II", "NoStackDump", 0,
-		&dwNoStackDump);
+	StormSRegLoadValue("Diablo II", "NoStackDump", 0, &dwNoStackDump);
 	if (dwNoStackDump)
 	{
 		FogErrorManagerLog("sDumpStack: Stack dump turned off in registry");
@@ -110,9 +108,7 @@ static __inline void sDumpStack(void)
 		return;
 	}
 	FogErrorManagerLog("\nImageHelp Stack Crawl:");
-	DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &sghStackDumpThread, 0,
-		FALSE,
-		DUPLICATE_SAME_ACCESS);
+	DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &sghStackDumpThread, 0, FALSE, DUPLICATE_SAME_ACCESS);
 	SetEvent(sghStackDumpEvent);
 	SetThreadPriority(sghStackDumpThread, THREAD_PRIORITY_IDLE);
 	while (!sgfStackDumpDone)
@@ -139,7 +135,7 @@ char * __fastcall ErrorManagerEscapeString(char *destbuf, const char *src, int d
 
 	srcp = src;
 	dst = destbuf;
-#line 143
+#line 136
 	D2ASSERT(destbuf != NULL);
 	if (!src)
 	{
@@ -189,27 +185,28 @@ char * __fastcall ErrorManagerEscapeString(char *destbuf, const char *src, int d
 		bytesleft--;
 	}
 	*dst++ = 0;
-#line 207
+#line 200
 	D2ASSERT(bytesleft >= 0);
-#line 208
+#line 201
 	D2ASSERT(dst - destbuf <= (int) destsize);
 	return destbuf;
 }
 
+extern __inline FILE * __fastcall ErrorManagerOpenLog(SYSTEMTIME *ptTime);
+
 static int __fastcall ErrorManagerOutput(DWORD dwFlags, const char *pszFormat, va_list pArgs)
 {
 	char szBuffer[4096];
-	SYSTEMTIME tTime;
 	int nLength;
 	int nResult;
 
 	szBuffer[0] = 0;
 	if (dwFlags & 4)
 	{
+		SYSTEMTIME tTime;
+
 		GetLocalTime(&tTime);
-		_snprintf(szBuffer, sizeof(szBuffer), "%02d:%02d:%02d.%03d    ", tTime.wHour, tTime.wMinute,
-			tTime.wSecond,
-			tTime.wMilliseconds);
+		_snprintf(szBuffer, sizeof(szBuffer), "%02d:%02d:%02d.%03d    ", tTime.wHour, tTime.wMinute, tTime.wSecond, tTime.wMilliseconds);
 	}
 	nLength = strlen(szBuffer);
 	nResult = _vsnprintf(szBuffer + nLength, sizeof(szBuffer) - nLength, pszFormat, pArgs);
@@ -262,7 +259,7 @@ ERRORMANAGERSYSINFO * __fastcall ErrorManagerGetSysInfo(void)
 	return gtErrorManagerSysInfo.fValid ? &gtErrorManagerSysInfo : NULL;
 }
 
-static __inline BOOL ErrorManagerModuleDirInline(char *pszPath, DWORD dwSize)
+static __inline BOOL ErrorManagerGetModuleDir(char *pszPath, DWORD dwSize)
 {
 	int i;
 
@@ -282,96 +279,173 @@ static __inline BOOL ErrorManagerModuleDirInline(char *pszPath, DWORD dwSize)
 	return TRUE;
 }
 
-void __fastcall ErrorManagerRotateLogs(void);
+#define GREGORIAN_START	(15 + 31L * (10 + 12L * 1582))
 
-void __fastcall ErrorManagerSetLogName(const char *pszName)
+extern __inline long __fastcall ErrorManagerGetDayNumber(int nYear, int nMonth, int nDay)
 {
-	char szDir[MAX_PATH];
-	FILE *pFile;
+	long nDayNumber;
+	int nCentury;
+	int nY;
+	int nM;
 
-	if (ErrorManagerModuleDirInline(szDir, sizeof(szDir)))
-		sprintf(sgszLogFile, "%s\\%s.txt", szDir, pszName);
+	nY = nYear;
+	if (nY == 0)
+		return 0;
+	if (nY < 0)
+		++nY;
+	if (nMonth > 2)
+		nM = nMonth + 1;
 	else
-		strcpy(sgszLogFile, pszName);
-	sprintf(sgszLogFileRoot, "C:\\%s", pszName);
-	sprintf(sgszLogFileNumbered, "%s%%d.txt", pszName);
-	ErrorManagerRotateLogs();
-	pFile = fopen(sgszLogFile, "w");
-	if (!pFile)
 	{
-		pFile = fopen(sgszLogFileRoot, "w");
-		if (!pFile)
-			exit(-1);
+		--nY;
+		nM = nMonth + 13;
 	}
-	fclose(pFile);
+	nDayNumber = (long)(floor(365.25 * nY) + floor(30.6001 * nM) + nDay + 1720995);
+	if (nDay + 31L * (nMonth + 12L * nYear) >= GREGORIAN_START)
+	{
+		nCentury = (int)(0.01 * nY);
+		nDayNumber += 2 - nCentury + (int)(0.25 * nCentury);
+	}
+	return nDayNumber;
 }
 
-void __fastcall ErrorManagerRotateLogs(void)
+void __fastcall ErrorManagerGetDate(long nDayNumber, int *pnYear, int *pnMonth, int *pnDay)
+{
+	long nA;
+	long nAlpha;
+	long nB;
+	long nC;
+	long nD;
+	long nE;
+
+	if (nDayNumber >= GREGORIAN_START)
+	{
+		nAlpha = (long)(((double)(nDayNumber - 1867216) - 0.25) / 36524.25);
+		nA = nDayNumber + 1 + nAlpha - (long)(0.25 * nAlpha);
+	}
+	else
+		nA = nDayNumber;
+	nB = nA + 1524;
+	nC = (long)(6680.0 + ((double)(nB - 2439870) - 122.1) / 365.25);
+	nD = (long)(365 * nC + (0.25 * nC));
+	nE = (long)((nB - nD) / 30.6001);
+	*pnDay = nB - nD - (long)(30.6001 * nE);
+	*pnMonth = nE - 1;
+	if (*pnMonth > 12)
+		*pnMonth -= 12;
+	*pnYear = nC - 4715;
+	if (*pnMonth > 2)
+		--(*pnYear);
+	if (*pnYear <= 0)
+		--(*pnYear);
+}
+
+extern __inline void __fastcall ErrorManagerDeleteOldLogs(const char *pszName)
 {
 	SYSTEMTIME tTime;
 	char szDir[MAX_PATH];
-	char szNew[4096];
-	char szMessage[1024];
-	char szNewName[4096];
-	char szOld[4096];
-	char szOldName[4096];
-	FILE *pFile;
+	char szPath[MAX_PATH];
+	long nDayNumber;
+	int nYear;
+	int nMonth;
+	int nDay;
 	int i;
 
-	if (ErrorManagerModuleDirInline(szDir, sizeof(szDir)))
-		strcat(szDir, "\\");
-	else
-		szDir[0] = 0;
 	GetLocalTime(&tTime);
-
-	for (i = 4; i >= 1; i--)
+	if (ErrorManagerGetModuleDir(szDir, sizeof(szDir)))
+		strcat(szDir, "\\");
+	nYear = tTime.wYear;
+	nMonth = tTime.wMonth;
+	nDay = tTime.wDay;
+	nDayNumber = ErrorManagerGetDayNumber(nYear, nMonth, nDay);
+	nDayNumber -= 5;
+	for (i = 0; i < 10; i++)
 	{
-		sprintf(szOldName, sgszLogFileNumbered, i);
-		sprintf(szOld, "%s%s", szDir, szOldName);
-		pFile = fopen(szOld, "r");
-		if (pFile)
-		{
-			fclose(pFile);
-			sprintf(szNewName, sgszLogFileNumbered, i + 1);
-			sprintf(szNew, "%s%s", szDir, szNewName);
-			DeleteFileA(szNew);
-			MoveFileA(szOld, szNew);
-		}
+		ErrorManagerGetDate(nDayNumber, &nYear, &nMonth, &nDay);
+		sprintf(szPath, "%s%s%02d%02d%02d.txt", szDir, pszName, nYear % 100, nMonth, nDay);
+		DeleteFileA(szPath);
+		nDayNumber--;
 	}
-	sprintf(szNewName, sgszLogFileNumbered, 1);
-	sprintf(szNew, "%s%s", szDir, szNewName);
-	DeleteFileA(szNew);
-	MoveFileA(sgszLogFile, szNew);
-	sprintf(szMessage, "MoveFile: %s to %s\n", sgszLogFile, szNew);
-	OutputDebugStringA(szMessage);
+}
+
+void __fastcall ErrorManagerLogHeader(void)
+{
+	SYSTEMTIME tTime;
+	char szDir[MAX_PATH];
+	char szSystem[4096];
+
+	FogErrorManagerLog("------------------------------------------------------");
+	GetLocalTime(&tTime);
+	FogErrorManagerLog("%02d/%02d/%04d  %02d:%02d:%02d\n", tTime.wDay, tTime.wMonth, tTime.wYear, tTime.wHour, tTime.wMinute, tTime.wSecond);
+	switch (gtErrorManagerSysInfo.dwOsType)
+	{
+	case 1:
+		strcpy(szSystem, "Windows 95");
+		break;
+	case 2:
+		strcpy(szSystem, "Windows 98");
+		break;
+	case 3:
+		strcpy(szSystem, "Windows NT");
+		break;
+	case 4:
+		strcpy(szSystem, "Windows 2000");
+		break;
+	case 5:
+		strcpy(szSystem, "MacOS");
+		break;
+	}
+	FogErrorManagerLog("%s running under %s (Version %.3f)\n", sgszAppName, szSystem, (double)gtErrorManagerSysInfo.flVersion);
+	CpuLogInfo();
+	FogErrorManagerLog("Total Physical Memory: %.2fMB\n", gtErrorManagerSysInfo.dwTotalPhysMemory / 1048576.0f);
+	if (ErrorManagerGetModuleDir(szDir, sizeof(szDir)))
+		FogErrorManagerLog("Application Path: %s\n", szDir);
+	FogErrorManagerLog("Local IP: %s\n", SafesockGetLocalAddress());
+	FogErrorManagerLog("------------------------------------------------------\n\n");
+}
+
+extern __inline void __fastcall ErrorManagerSetLogName(const char *pszName)
+{
+	SYSTEMTIME tTime;
+	char szDir[MAX_PATH];
+
+	GetLocalTime(&tTime);
+	if (ErrorManagerGetModuleDir(szDir, sizeof(szDir)))
+		sprintf(sgszLogFile, "%s\\%s", szDir, pszName);
+	else
+		strcpy(sgszLogFile, pszName);
+	ErrorManagerDeleteOldLogs(pszName);
+	ErrorManagerLogHeader();
+}
+
+static __inline void ErrorManagerSetCallback(void (__cdecl *pfnCallback)(void))
+{
+	sgpfnErrorCallback = pfnCallback;
 }
 
 void __fastcall ErrorManagerInit(const char *pszAppName, void (__cdecl *pfnCallback)(void))
 {
 	MEMORYSTATUS tMemory;
-	char szSystem[256];
-	char szLine[4096];
 	DWORD dwTrace;
 	float flVersion;
-	FILE *pFile;
 	int i;
 
 	dwTrace = 0;
 	if (sgfErrorManagerInit)
 		return;
+	InitializeCriticalSection(&sgtLogLock);
 	sgfErrorManagerInit = TRUE;
 	AsyncDataTimeInit();
-	StormSRegLoadValue("Diablo II", "TraceUnfreedMemory", 0,
-		&dwTrace);
+	StormSRegLoadValue("Diablo II", "TraceUnfreedMemory", 0, &dwTrace);
 	gdwTraceUnfreedMemory = dwTrace;
 	MemPoolSystemInit(NULL, 262144, 32768);
 	SetUnhandledExceptionFilter(ErrorManagerExceptionFilter);
 	MemPerformanceInit();
 	for (i = 0; i < 32; i++)
 	{
-#line 543
+#line 649
 		D2ASSERT(gdwBitMasks[i] == (DWORD)(1 << i));
-#line 544
+#line 650
 		D2ASSERT(gdwInvBitMasks[i] == ~(DWORD)(1 << i));
 	}
 	{
@@ -407,54 +481,10 @@ void __fastcall ErrorManagerInit(const char *pszAppName, void (__cdecl *pfnCallb
 	GetSystemInfo(&gtErrorManagerSysInfo.tSystemInfo);
 	gtErrorManagerSysInfo.fValid = TRUE;
 	strcpy(sgszAppName, pszAppName);
-	{
-		char szDir[MAX_PATH];
-
-		if (ErrorManagerGetModuleDir(szDir, sizeof(szDir)))
-			sprintf(sgszLogFile, "%s\\%s.txt", szDir, "D2Debug");
-		else
-			strcpy(sgszLogFile, "D2Debug");
-	}
-	sprintf(sgszLogFileRoot, "C:\\%s", "D2Debug");
-	sprintf(sgszLogFileNumbered, "%s%%d.txt", "D2Debug");
-	ErrorManagerRotateLogs();
-	pFile = fopen(sgszLogFile, "w");
-	if (!pFile)
-	{
-		pFile = fopen(sgszLogFileRoot, "w");
-		if (!pFile)
-			exit(-1);
-	}
-	fclose(pFile);
+	ErrorManagerSetLogName("D2");
 	atexit(ErrorManagerShutdown);
-	sgpfnErrorCallback = pfnCallback;
-	switch (gtErrorManagerSysInfo.dwOsType)
-	{
-	case 1:
-		strcpy(szSystem, "Windows 95");
-		break;
-	case 2:
-		strcpy(szSystem, "Windows 98");
-		break;
-	case 3:
-		strcpy(szSystem, "Windows NT");
-		break;
-	case 4:
-		strcpy(szSystem, "Windows 2000");
-		break;
-	case 5:
-		strcpy(szSystem, "MacOS");
-		break;
-	}
-	sprintf(szLine, "%s running under %s (Version %.3f)\n", sgszAppName, szSystem,
-		(double)gtErrorManagerSysInfo.flVersion);
-	ErrorManagerLogWrite(szLine, TRUE);
-	CpuLogInfo();
-	ErrorManagerLogWrite(DataArraysSprintf(szLine, "Total Physical Memory: %.2f MB\n",
-		gtErrorManagerSysInfo.dwTotalPhysMemory / 1048576.0f), FALSE);
-	ErrorManagerLogWrite(DataArraysSprintf(szLine, "Application Path: %s\n", __argv[0]), FALSE);
+	ErrorManagerSetCallback(pfnCallback);
 	ErrorManagerStartWatchdog();
-	ErrorManagerLogWrite("----------------------------------------------\n\n", FALSE);
 }
 
 void __fastcall ErrorManagerSetExceptionFilter(void)
@@ -472,6 +502,7 @@ static void __cdecl ErrorManagerShutdown(void)
 		FreeLibrary(sghImageHlp);
 		sghImageHlp = NULL;
 	}
+	DeleteCriticalSection(&sgtLogLock);
 	AsyncDataTimeShutdown();
 }
 
@@ -522,9 +553,7 @@ static LONG WINAPI ErrorManagerExceptionFilter(EXCEPTION_POINTERS *ptException)
 			case EXCEPTION_PRIV_INSTRUCTION:		pszName = "PRIV_INSTRUCTION";		break;
 			case EXCEPTION_STACK_OVERFLOW:			pszName = "STACK_OVERFLOW";			break;
 			default:
-				if (FormatMessageA(FORMAT_MESSAGE_FROM_HMODULE | FORMAT_MESSAGE_IGNORE_INSERTS,
-					GetModuleHandleA("NTDLL.DLL"),
-					dwCode, 0, szName, sizeof(szName), NULL))
+				if (FormatMessageA(FORMAT_MESSAGE_FROM_HMODULE | FORMAT_MESSAGE_IGNORE_INSERTS, GetModuleHandleA("NTDLL.DLL"), dwCode, 0, szName, sizeof(szName), NULL))
 					fCopy = FALSE;
 				break;
 			}
@@ -534,21 +563,14 @@ static LONG WINAPI ErrorManagerExceptionFilter(EXCEPTION_POINTERS *ptException)
 		FogErrorManagerLog("----------------------------------------------\n", 0);
 		FogErrorManagerLog("***** UNHANDLED EXCEPTION: %s (%08x)", szName, ptRecord->ExceptionCode);
 		ptContext = ptException->ContextRecord;
-		FogErrorManagerLog("eax:%08x ebx:%08x ecx:%08x edx:%08x esi:%08x", ptContext->Eax, ptContext->Ebx,
-			ptContext->Ecx,
-			ptContext->Edx, ptContext->Esi);
-		FogErrorManagerLog("edi:%08x ebp:%08x esp:%08x eip:%08x flg:%08x", ptContext->Edi, ptContext->Ebp,
-			ptContext->Esp,
-			ptContext->Eip, ptContext->EFlags);
-		FogErrorManagerLog("cs:%04x ds:%04x es:%04x ss:%04x fs:%04x gs:%04x\n", ptContext->SegCs,
-			ptContext->SegDs,
-			ptContext->SegEs, ptContext->SegSs, ptContext->SegFs, ptContext->SegGs);
+		FogErrorManagerLog("eax:%08x ebx:%08x ecx:%08x edx:%08x esi:%08x", ptContext->Eax, ptContext->Ebx, ptContext->Ecx, ptContext->Edx, ptContext->Esi);
+		FogErrorManagerLog("edi:%08x ebp:%08x esp:%08x eip:%08x flg:%08x", ptContext->Edi, ptContext->Ebp, ptContext->Esp, ptContext->Eip, ptContext->EFlags);
+		FogErrorManagerLog("cs:%04x ds:%04x es:%04x ss:%04x fs:%04x gs:%04x\n", ptContext->SegCs, ptContext->SegDs, ptContext->SegEs, ptContext->SegSs, ptContext->SegFs, ptContext->SegGs);
 		FogErrorManagerLog("Stack bytes:");
 		ErrorManagerHexDump((const BYTE *)(INT_PTR)ptContext->Esp, 768);
 		FogErrorManagerLog("Code bytes:");
 		ErrorManagerHexDump((const BYTE *)(INT_PTR)ptContext->Eip, 16);
-		DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &hThread, 0, FALSE,
-			DUPLICATE_SAME_ACCESS);
+		DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &hThread, 0, FALSE, DUPLICATE_SAME_ACCESS);
 		ErrorManagerCrashReport(hThread, ptException->ContextRecord);
 		CloseHandle(hThread);
 		if (sgpfnErrorCallback)
@@ -613,9 +635,7 @@ void __cdecl ErrorManagerReport(int nLevel, const char *pszFile, int nLine, cons
 		vsprintf(szFormatted, pszFormat, pArgs);
 		va_end(pArgs);
 		if (pszFile)
-			sprintf(szText, "%s\nLocation : %s, line #%d\nExpression : %s", sgpszErrorLevels[nLevel],
-				pszFile, nLine,
-				szFormatted);
+			sprintf(szText, "%s\nLocation : %s, line #%d\nExpression : %s", sgpszErrorLevels[nLevel], pszFile, nLine, szFormatted);
 		else
 			strcpy(szText, szFormatted);
 	}
@@ -652,6 +672,8 @@ void __cdecl ErrorManagerLog(const char *pszFormat, ...)
 	char szText[4096];
 	char szLine[4096];
 	va_list pArgs;
+	SYSTEMTIME tTime;
+	FILE *pFile;
 
 	if (!pszFormat)
 		return;
@@ -659,13 +681,23 @@ void __cdecl ErrorManagerLog(const char *pszFormat, ...)
 	vsprintf(szText, pszFormat, pArgs);
 	va_end(pArgs);
 	sprintf(szLine, "%s\n", szText);
-	ErrorManagerLogWrite(szLine, FALSE);
+	EnterCriticalSection(&sgtLogLock);
+	pFile = ErrorManagerOpenLog(&tTime);
+	if (pFile)
+	{
+		fprintf(pFile, "%02d.%02d.%02d %02d:%02d:%02d  ", tTime.wYear, tTime.wMonth, tTime.wDay, tTime.wHour, tTime.wMinute, tTime.wSecond);
+		fprintf(pFile, szLine);
+		fclose(pFile);
+	}
+	LeaveCriticalSection(&sgtLogLock);
 }
 
 void __cdecl ErrorManagerLogText(const char *pszFormat, ...)
 {
 	char szText[4096];
 	va_list pArgs;
+	SYSTEMTIME tTime;
+	FILE *pFile;
 
 	if (!pszFormat)
 		return;
@@ -673,7 +705,14 @@ void __cdecl ErrorManagerLogText(const char *pszFormat, ...)
 	_vsnprintf(szText, sizeof(szText), pszFormat, pArgs);
 	va_end(pArgs);
 	szText[sizeof(szText) - 1] = 0;
-	ErrorManagerLogWrite(szText, FALSE);
+	EnterCriticalSection(&sgtLogLock);
+	pFile = ErrorManagerOpenLog(&tTime);
+	if (pFile)
+	{
+		fprintf(pFile, szText);
+		fclose(pFile);
+	}
+	LeaveCriticalSection(&sgtLogLock);
 }
 
 BOOL __fastcall ErrorManagerIsInError(void)
@@ -681,52 +720,43 @@ BOOL __fastcall ErrorManagerIsInError(void)
 	return sgfInError;
 }
 
-static void __fastcall ErrorManagerLogWrite(const char *pszText, BOOL fTimestamp)
+extern __inline FILE * __fastcall ErrorManagerOpenLog(SYSTEMTIME *ptTime)
 {
-	FILE *pFile;
-	long tNow;
-	struct tm *ptTime;
-	struct tm tZero;
+	char szPath[260];
 
-	pFile = fopen(sgszLogFile, "a");
-	if (!pFile)
+	GetLocalTime(ptTime);
+	sprintf(szPath, "%s%02d%02d%02d.txt", sgszLogFile, ptTime->wYear % 100, ptTime->wMonth, ptTime->wDay);
+	return fopen(szPath, "a");
+}
+
+static __inline void ErrorManagerLogWrite(const char *pszText, BOOL fTimestamp)
+{
+	SYSTEMTIME tTime;
+	FILE *pFile;
+
+	EnterCriticalSection(&sgtLogLock);
+	pFile = ErrorManagerOpenLog(&tTime);
+	if (pFile)
 	{
-		pFile = fopen(sgszLogFileRoot, "a");
-		if (!pFile)
-			return;
+		if (fTimestamp)
+			fprintf(pFile, "%02d.%02d.%02d %02d:%02d:%02d  ", tTime.wYear, tTime.wMonth, tTime.wDay, tTime.wHour, tTime.wMinute, tTime.wSecond);
+		fprintf(pFile, pszText);
+		fclose(pFile);
 	}
-	if (fTimestamp)
-	{
-		time(&tNow);
-		ptTime = localtime(&tNow);
-		if (!ptTime)
-		{
-			ptTime = &tZero;
-			memset(ptTime, 0, sizeof(*ptTime));
-		}
-		ptTime->tm_year %= 100;
-		fprintf(pFile, "%02d.%02d.%02d %02d:%02d:%02d  ", ptTime->tm_mon + 1, ptTime->tm_mday,
-			ptTime->tm_year,
-			ptTime->tm_hour, ptTime->tm_min, ptTime->tm_sec);
-	}
-	fprintf(pFile, pszText);
-	fclose(pFile);
+	LeaveCriticalSection(&sgtLogLock);
 }
 
 static void __fastcall ErrorManagerHexDump(const BYTE *pbData, int nBytes)
 {
 	FILE *pFile;
+	SYSTEMTIME tTime;
 	UINT nLine;
 	UINT i;
 	char c;
 
-	pFile = fopen(sgszLogFile, "a");
+	pFile = ErrorManagerOpenLog(&tTime);
 	if (!pFile)
-	{
-		pFile = fopen(sgszLogFileRoot, "a");
-		if (!pFile)
-			return;
-	}
+		return;
 	while ((UINT)nBytes > 0)
 	{
 		nLine = nBytes;
@@ -760,8 +790,7 @@ void __cdecl ErrorManagerSeTranslator(unsigned int nCode, EXCEPTION_POINTERS *pt
 {
 	HANDLE hThread;
 
-	DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &hThread, 0, FALSE,
-		DUPLICATE_SAME_ACCESS);
+	DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &hThread, 0, FALSE, DUPLICATE_SAME_ACCESS);
 	ErrorManagerCrashReport(hThread, ptException->ContextRecord);
 	CloseHandle(hThread);
 }
@@ -817,9 +846,7 @@ static BOOL __fastcall ErrorManagerStartWatchdog(void)
 	*(FARPROC *)&sgpfnStackWalk = GetProcAddress(sghImageHlp, "StackWalk");
 	sgpfnUnDecorateSymbolName = GetProcAddress(sghImageHlp, "UnDecorateSymbolName");
 	sgpfnSplitSymbols = GetProcAddress(sghImageHlp, "SplitSymbols");
-	if (!sgpfnSymCleanup || !sgpfnSymFunctionTableAccess || !sgpfnSymGetModuleBase || !sgpfnSymGetModuleInfo
-		|| !sgpfnSymGetOptions || !sgpfnSymGetSymFromAddr || !sgpfnSymInitialize || !sgpfnSymSetOptions
-		|| !sgpfnStackWalk || !sgpfnUnDecorateSymbolName || !sgpfnSymLoadModule || !sgpfnSplitSymbols)
+	if (!sgpfnSymCleanup || !sgpfnSymFunctionTableAccess || !sgpfnSymGetModuleBase || !sgpfnSymGetModuleInfo || !sgpfnSymGetOptions || !sgpfnSymGetSymFromAddr || !sgpfnSymInitialize || !sgpfnSymSetOptions || !sgpfnStackWalk || !sgpfnUnDecorateSymbolName || !sgpfnSymLoadModule || !sgpfnSplitSymbols)
 	{
 		FogErrorManagerLog("Missing functions in imagehlp.dll.  Can't generate better stack crawls!");
 		return FALSE;
@@ -828,26 +855,6 @@ static BOOL __fastcall ErrorManagerStartWatchdog(void)
 	FogErrorManagerLog("imagehlp.dll loaded for better stack crawls.");
 	sghStackDumpEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
 	CreateThread(NULL, 0, ErrorManagerWatchdog, NULL, 0, &dwThreadId);
-	return TRUE;
-}
-
-static BOOL __fastcall ErrorManagerGetModuleDir(char *pszPath, DWORD dwSize)
-{
-	int i;
-
-	pszPath[0] = 0;
-	if (!GetModuleFileNameA(NULL, pszPath, dwSize))
-		return FALSE;
-	for (i = (int)strlen(pszPath) - 1; i > 0; i--)
-	{
-		if (pszPath[i] == '\\' || pszPath[i] == '/' || pszPath[i] == ':')
-			break;
-	}
-	if (i <= 0)
-		return FALSE;
-	if (pszPath[i] == ':')
-		i++;
-	pszPath[i] = 0;
 	return TRUE;
 }
 
@@ -860,7 +867,7 @@ static __inline void ErrorManagerFreeModules(ERRORMANAGERMODULE *ptModule)
 	{
 		ptNext = ptModule->ptNext;
 		pMemory = ptModule;
-#line 1674
+#line 1730
 		MemPoolFree(NULL, &pMemory, D2_THIS_FILE, __LINE__);
 		ptModule = ptNext;
 	}
@@ -957,8 +964,7 @@ static BOOL __fastcall ErrorManagerCrashReport(HANDLE hThread, CONTEXT *ptContex
 			ptNext = ptModule->ptNext;
 			strcpy(szPath, ptModule->szImagePath);
 			strcpy(szModule, ptModule->szModuleName);
-			if (!sgpfnSymLoadModule(hProcess, NULL, szPath, szModule, ptModule->dwBaseAddress,
-				ptModule->dwImageSize))
+			if (!sgpfnSymLoadModule(hProcess, NULL, szPath, szModule, ptModule->dwBaseAddress, ptModule->dwImageSize))
 				FogErrorManagerLog("Error (%d) loading symbols for '%s'", GetLastError(), szModule);
 			else
 				FogErrorManagerLog("Symbols Loaded for '%s'", szModule);
@@ -976,20 +982,15 @@ static BOOL __fastcall ErrorManagerCrashReport(HANDLE hThread, CONTEXT *ptContex
 		FogErrorManagerLog("\nStack Crawl:");
 		for (i = 0; i < 512; i++)
 		{
-			if (!sgpfnStackWalk(IMAGE_FILE_MACHINE_I386, hProcess, hThread, &tFrame, ptContext, NULL,
-				sgpfnSymFunctionTableAccess, ErrorManagerGetModuleBase, NULL))
+			if (!sgpfnStackWalk(IMAGE_FILE_MACHINE_I386, hProcess, hThread, &tFrame, ptContext, NULL, sgpfnSymFunctionTableAccess, ErrorManagerGetModuleBase, NULL))
 			{
 				FogErrorManagerLog("Stack walk error: %d\n", GetLastError());
 				break;
 			}
 			if (i > 1)
 			{
-				FogErrorManagerLog("%3d  %c%c  addr:%08lx  ret:%08lx  frame:%08lx  stack:%08lx", i - 1,
-					tFrame.Far ? 'F' : '.', tFrame.Virtual ? 'V' : '.', tFrame.AddrPC.Offset,
-						tFrame.AddrReturn.Offset,
-					tFrame.AddrFrame.Offset, tFrame.AddrStack.Offset);
-				if (tFrame.AddrPC.Offset && ErrorManagerDescribeAddress(hProcess, tFrame.AddrPC.Offset,
-					szDescription))
+				FogErrorManagerLog("%3d  %c%c  addr:%08lx  ret:%08lx  frame:%08lx  stack:%08lx", i - 1, tFrame.Far ? 'F' : '.', tFrame.Virtual ? 'V' : '.', tFrame.AddrPC.Offset, tFrame.AddrReturn.Offset, tFrame.AddrFrame.Offset, tFrame.AddrStack.Offset);
+				if (tFrame.AddrPC.Offset && ErrorManagerDescribeAddress(hProcess, tFrame.AddrPC.Offset, szDescription))
 					FogErrorManagerLog("%s", szDescription);
 			}
 		}
@@ -1021,8 +1022,7 @@ static DWORD WINAPI ErrorManagerGetModuleBase(HANDLE hProcess, DWORD dwAddress)
 		hFile = NULL;
 		if (dwLength)
 			hFile = CreateFileA(szFile, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
-		sgpfnSymLoadModule(hProcess, hFile, dwLength ? szFile : NULL, NULL,
-			(DWORD)(INT_PTR)tMemory.AllocationBase, 0);
+		sgpfnSymLoadModule(hProcess, hFile, dwLength ? szFile : NULL, NULL, (DWORD)(INT_PTR)tMemory.AllocationBase, 0);
 		return (DWORD)(INT_PTR)tMemory.AllocationBase; }
 	return 0;
 }
@@ -1136,9 +1136,8 @@ static ERRORMANAGERMODULE * __fastcall ErrorManagerListModulesToolhelp(DWORD dwP
 	{
 		do
 		{
-			FogErrorManagerLog("[Module Entry]  Base Addr:%08lXh  Base Size:%9lu   Name:%-15.15s  Path:%s",
-				tEntry.modBaseAddr, tEntry.modBaseSize, tEntry.szModule, tEntry.szExePath);
-#line 1765
+			FogErrorManagerLog("[Module Entry]  Base Addr:%08lXh  Base Size:%9lu   Name:%-15.15s  Path:%s", tEntry.modBaseAddr, tEntry.modBaseSize, tEntry.szModule, tEntry.szExePath);
+#line 1821
 			ptModule = (ERRORMANAGERMODULE *)MemPoolAlloc(NULL, 528, D2_THIS_FILE, __LINE__); if (!ptModule) FogErrorManagerReport(2, D2_THIS_FILE, __LINE__, "");
 
 			for (i = 0; i < (int)(sizeof(ERRORMANAGERMODULE) / 4); i++)
@@ -1208,9 +1207,8 @@ static ERRORMANAGERMODULE * __fastcall ErrorManagerListModulesPsapi(DWORD dwProc
 			goto FileNameFailed;
 		if (!pfnGetBaseName(hProcess, ahModules[i], szName, 255))
 			goto BaseNameFailed;
-		FogErrorManagerLog("[Module Entry]  Base Addr:%08lXh  Base Size:%9lu   Name:%-15.15s  Path:%s\n",
-			tInfo.lpBaseOfDll, tInfo.SizeOfImage, szName, szPath);
-#line 1873
+		FogErrorManagerLog("[Module Entry]  Base Addr:%08lXh  Base Size:%9lu   Name:%-15.15s  Path:%s\n", tInfo.lpBaseOfDll, tInfo.SizeOfImage, szName, szPath);
+#line 1929
 		ptModule = (ERRORMANAGERMODULE *)MemPoolAlloc(NULL, 528, D2_THIS_FILE, __LINE__); if (!ptModule) FogErrorManagerReport(2, D2_THIS_FILE, __LINE__, "");
 		for (k = 0; k < (int)(sizeof(ERRORMANAGERMODULE) / 4); k++)
 			((DWORD *)ptModule)[k] = 0;
@@ -1268,8 +1266,7 @@ void * __fastcall ErrorManagerRealloc(void *pMemory, int nSize, const char *pszF
 	return pNew;
 }
 
-void * __fastcall ErrorManagerPoolAlloc(D2POOLSYSTEM *pPool, int nSize, const char *pszFile, int nLine,
-	int nUnused)
+void * __fastcall ErrorManagerPoolAlloc(D2POOLSYSTEM *pPool, int nSize, const char *pszFile, int nLine, int nUnused)
 {
 	void *pMemory;
 
@@ -1279,15 +1276,13 @@ void * __fastcall ErrorManagerPoolAlloc(D2POOLSYSTEM *pPool, int nSize, const ch
 	return pMemory;
 }
 
-BOOL __fastcall ErrorManagerPoolFree(D2POOLSYSTEM *pPool, void *pMemory, const char *pszFile, int nLine,
-	int nUnused)
+BOOL __fastcall ErrorManagerPoolFree(D2POOLSYSTEM *pPool, void *pMemory, const char *pszFile, int nLine, int nUnused)
 {
 	MemPoolFree(sgfPoolsEnabled ? pPool : NULL, &pMemory, pszFile, nLine);
 	return TRUE;
 }
 
-void * __fastcall ErrorManagerPoolRealloc(D2POOLSYSTEM *pPool, void *pMemory, int nSize, const char *pszFile,
-	int nLine, int nUnused)
+void * __fastcall ErrorManagerPoolRealloc(D2POOLSYSTEM *pPool, void *pMemory, int nSize, const char *pszFile, int nLine, int nUnused)
 {
 	void *pNew;
 

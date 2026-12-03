@@ -22,26 +22,17 @@ BOOL __fastcall D2WinEditBoxOnChar(D2WINEDITBOX *hChild, char chKey);
 BOOL __fastcall D2WinEditBoxOnKeyDown(D2WINEDITBOX *hChild, char chKey);
 void __fastcall D2WinButtonClick(_PARAMS *ptMsg);
 
-D2WINEDITBOX * __fastcall D2WinEditBoxCreate(int nX, int nY, int nWidth, int nHeight, int nMarginX,
-	int nMarginY, HCELFILE hCelFile, PFNEDITRETURN pfnReturn, PFNWINMSG pfnCallback, DWORD dwEditFlags,
-	D2WINFONTDESC *ptFont);
+D2WINEDITBOX * __fastcall D2WinEditBoxCreate(int nX, int nY, int nWidth, int nHeight, int nMarginX, int nMarginY, HCELFILE hCelFile, PFNEDITRETURN pfnReturn, PFNWINMSG pfnCallback, DWORD dwEditFlags, D2WINFONTDESC *ptFont);
 DWORD __fastcall D2WinEditBoxDestroy(D2WINEDITBOX *hChild);
-D2WINIMAGE * __fastcall D2WinImageCreate(int nX, int nY, int nWidth, int nHeight, HCELFILE hCelFile,
-	PFNWINMSG pfnCallback, D2WINHOTSPOT *ptHotSpots, PFNWINMSG pfnKey);
+D2WINIMAGE * __fastcall D2WinImageCreate(int nX, int nY, int nWidth, int nHeight, HCELFILE hCelFile, PFNWINMSG pfnCallback, D2WINHOTSPOT *ptHotSpots, PFNWINMSG pfnKey);
 DWORD __fastcall D2WinImageDestroy(D2WINIMAGE *ptImageData);
-D2WINANIMIMAGE * __fastcall D2WinAnimImageCreate(int nX, int nY, int nWidth, int nHeight, HCELFILE hCelFile,
-	int nSpeed, PFNWINMSG pfnCallback, D2WINANIMSTATE *ptStates, DWORD dwDrawMode, PFNWINMSG pfnHover);
+D2WINANIMIMAGE * __fastcall D2WinAnimImageCreate(int nX, int nY, int nWidth, int nHeight, HCELFILE hCelFile, int nSpeed, PFNWINMSG pfnCallback, D2WINANIMSTATE *ptStates, DWORD dwDrawMode, PFNWINMSG pfnHover);
 DWORD __fastcall D2WinAnimImageDestroy(D2WINANIMIMAGE *ptAnim);
-D2WINBUTTON * __fastcall D2WinButtonCreate(int nX, int nY, int nWidth, int nHeight, HCELFILE hCelFile,
-	PFNWINMSG pfnCallback, DWORD dwKey, int nFirstCel, DWORD dwButtonFlags, DWORD dwStringId,
-	PFNWINMSG pfnHover);
+D2WINBUTTON * __fastcall D2WinButtonCreate(int nX, int nY, int nWidth, int nHeight, HCELFILE hCelFile, PFNWINMSG pfnCallback, DWORD dwKey, int nFirstCel, DWORD dwButtonFlags, DWORD dwStringId, PFNWINMSG pfnHover);
 DWORD __fastcall D2WinButtonDestroy(D2WINBUTTON *ptBtnData);
-D2WINLIST * __fastcall D2WinListCreate(int nX, int nY, int nWidth, int nHeight, D2WINLISTENTRY *ptEntries,
-	D2WINFONTDESC *ptFont);
+D2WINLIST * __fastcall D2WinListCreate(int nX, int nY, int nWidth, int nHeight, D2WINLISTENTRY *ptEntries, D2WINFONTDESC *ptFont);
 DWORD __fastcall D2WinListDestroy(D2WINLIST *ptListData);
-D2WINACCOUNTLIST * __fastcall D2WinAccountListCreate(int nX, int nY, int nWidth, int nHeight,
-	DWORD dwControlFlags,
-	D2WINFONTDESC *ptFont);
+D2WINACCOUNTLIST * __fastcall D2WinAccountListCreate(int nX, int nY, int nWidth, int nHeight, DWORD dwControlFlags, D2WINFONTDESC *ptFont);
 DWORD __fastcall D2WinAccountListDestroy(D2WINACCOUNTLIST *ptListData);
 typedef void (__stdcall *PFNWINLOOP)(int nPass);
 
@@ -125,8 +116,7 @@ static D2WINMSGENTRY sgatMessages[NUM_WINDOW_MESSAGES] =
 
 static BOOL sgfLoop = TRUE;
 
-DWORD __stdcall D2WinCreateWindow(DWORD dwInstance, DWORD dwDisplayType, DWORD dwWindowed,
-	DWORD dwAllowCompressed)
+DWORD __stdcall D2WinCreateWindow(DWORD dwInstance, DWORD dwDisplayType, DWORD dwWindowed, DWORD dwAllowCompressed)
 {
 	D2CMPSpriteCacheLoadSettings(dwAllowCompressed);
 	return D2GfxInit(dwInstance, D2WinMainWindowProc, dwDisplayType, dwWindowed);
@@ -421,44 +411,27 @@ D2WINCONTROL * __stdcall D2WinCreateChild(D2WIN_STRUCT *ptWindow)
 	switch (ptWindow->eType)
 	{
 	case D2WIN_TEXTBOX:
-		return D2WinTextBoxCreate(ptWindow->nX, ptWindow->nY, ptWindow->dwWidth,
-			ptWindow->dwHeight, ptWindow->field_14, ptWindow->field_18, hCelFile,
-			(PFNWINMSG)ptWindow->dwCallback, ptWindow->dwFlags, (D2WINFONTDESC *)ptWindow->field_28,
-			(D2WINTEXTBOXBAR *)ptWindow->field_24);
+		return D2WinTextBoxCreate(ptWindow->nX, ptWindow->nY, ptWindow->dwWidth, ptWindow->dwHeight, ptWindow->field_14, ptWindow->field_18, hCelFile, (PFNWINMSG)ptWindow->dwCallback, ptWindow->dwFlags, (D2WINFONTDESC *)ptWindow->field_28, (D2WINTEXTBOXBAR *)ptWindow->field_24);
 	case D2WIN_EDITBOX:
-		return D2WinEditBoxCreate(ptWindow->nX, ptWindow->nY, ptWindow->dwWidth,
-			ptWindow->dwHeight, ptWindow->field_14, ptWindow->field_18, hCelFile,
-			(PFNEDITRETURN)ptWindow->field_24, (PFNWINMSG)ptWindow->dwCallback, ptWindow->dwFlags,
-			(D2WINFONTDESC *)ptWindow->field_28);
+		return D2WinEditBoxCreate(ptWindow->nX, ptWindow->nY, ptWindow->dwWidth, ptWindow->dwHeight, ptWindow->field_14, ptWindow->field_18, hCelFile, (PFNEDITRETURN)ptWindow->field_24, (PFNWINMSG)ptWindow->dwCallback, ptWindow->dwFlags, (D2WINFONTDESC *)ptWindow->field_28);
 	case D2WIN_IMAGE:
-		return D2WinImageCreate(ptWindow->nX, ptWindow->nY, ptWindow->dwWidth,
-			ptWindow->dwHeight, hCelFile, (PFNWINMSG)ptWindow->dwCallback, (D2WINHOTSPOT *)ptWindow->field_24,
-			(PFNWINMSG)ptWindow->field_28);
+		return D2WinImageCreate(ptWindow->nX, ptWindow->nY, ptWindow->dwWidth, ptWindow->dwHeight, hCelFile, (PFNWINMSG)ptWindow->dwCallback, (D2WINHOTSPOT *)ptWindow->field_24, (PFNWINMSG)ptWindow->field_28);
 	case D2WIN_ANIMIMAGE:
-		return D2WinAnimImageCreate(ptWindow->nX, ptWindow->nY, ptWindow->dwWidth,
-			ptWindow->dwHeight, hCelFile, ptWindow->field_14, (PFNWINMSG)ptWindow->dwCallback,
-			(D2WINANIMSTATE *)ptWindow->field_24, ptWindow->field_18, (PFNWINMSG)ptWindow->field_28);
+		return D2WinAnimImageCreate(ptWindow->nX, ptWindow->nY, ptWindow->dwWidth, ptWindow->dwHeight, hCelFile, ptWindow->field_14, (PFNWINMSG)ptWindow->dwCallback, (D2WINANIMSTATE *)ptWindow->field_24, ptWindow->field_18, (PFNWINMSG)ptWindow->field_28);
 	case D2WIN_SCROLLBAR:
-		return D2WinScrollbarCreate(ptWindow->nX, ptWindow->nY, ptWindow->dwWidth,
-			ptWindow->dwHeight, hCelFile, (PFNWINMSG)ptWindow->dwCallback);
+		return D2WinScrollbarCreate(ptWindow->nX, ptWindow->nY, ptWindow->dwWidth, ptWindow->dwHeight, hCelFile, (PFNWINMSG)ptWindow->dwCallback);
 	case D2WIN_BUTTON:
-		return D2WinButtonCreate(ptWindow->nX, ptWindow->nY, ptWindow->dwWidth,
-			ptWindow->dwHeight, hCelFile, (PFNWINMSG)ptWindow->dwCallback, ptWindow->field_14,
-			ptWindow->field_24, ptWindow->dwFlags, ptWindow->field_18, (PFNWINMSG)ptWindow->field_28);
+		return D2WinButtonCreate(ptWindow->nX, ptWindow->nY, ptWindow->dwWidth, ptWindow->dwHeight, hCelFile, (PFNWINMSG)ptWindow->dwCallback, ptWindow->field_14, ptWindow->field_24, ptWindow->dwFlags, ptWindow->field_18, (PFNWINMSG)ptWindow->field_28);
 	case D2WIN_LIST:
-		return D2WinListCreate(ptWindow->nX, ptWindow->nY, ptWindow->dwWidth,
-			ptWindow->dwHeight, (D2WINLISTENTRY *)ptWindow->field_24, (D2WINFONTDESC *)ptWindow->field_28);
+		return D2WinListCreate(ptWindow->nX, ptWindow->nY, ptWindow->dwWidth, ptWindow->dwHeight, (D2WINLISTENTRY *)ptWindow->field_24, (D2WINFONTDESC *)ptWindow->field_28);
 	case D2WIN_TIMER:
 		return TimerCreate(ptWindow->nX, (PFNWINMSG)ptWindow->dwCallback);
 	case D2WIN_SMACK:
-		return D2WinSmackCreate(ptWindow->nX, ptWindow->nY, ptWindow->dwWidth,
-			ptWindow->dwHeight, (PFNWINMSG)ptWindow->dwCallback);
+		return D2WinSmackCreate(ptWindow->nX, ptWindow->nY, ptWindow->dwWidth, ptWindow->dwHeight, (PFNWINMSG)ptWindow->dwCallback);
 	case D2WIN_PROGRESSBAR:
-		return D2WinProgressBarCreate(ptWindow->nX, ptWindow->nY, ptWindow->dwWidth,
-			ptWindow->dwHeight);
+		return D2WinProgressBarCreate(ptWindow->nX, ptWindow->nY, ptWindow->dwWidth, ptWindow->dwHeight);
 	case D2WIN_ACCOUNTLIST:
-		return D2WinAccountListCreate(ptWindow->nX, ptWindow->nY, ptWindow->dwWidth,
-			ptWindow->dwHeight, ptWindow->dwFlags, (D2WINFONTDESC *)ptWindow->field_28);
+		return D2WinAccountListCreate(ptWindow->nX, ptWindow->nY, ptWindow->dwWidth, ptWindow->dwHeight, ptWindow->dwFlags, (D2WINFONTDESC *)ptWindow->field_28);
 	default:
 		return NULL;
 	}
@@ -749,8 +722,7 @@ static void __stdcall D2WinMainOnChar(_PARAMS *ptMsg)
 	DWORD dwKey;
 
 	dwKey = ptMsg->dwWParam;
-	if (sgtWindowData.field_28 && D2WinMainTakesInput(sgtWindowData.field_28)
-		&& D2WinEditBoxOnChar((D2WINEDITBOX *)sgtWindowData.field_28, dwKey))
+	if (sgtWindowData.field_28 && D2WinMainTakesInput(sgtWindowData.field_28) && D2WinEditBoxOnChar((D2WINEDITBOX *)sgtWindowData.field_28, dwKey))
 	{
 		StormSMsgBreakHandlerChain(ptMsg);
 		return;
@@ -794,8 +766,7 @@ static void __stdcall D2WinMainOnKeyDown(_PARAMS *ptMsg)
 	DWORD dwKey;
 
 	dwKey = ptMsg->dwWParam;
-	if (sgtWindowData.field_28 && D2WinMainTakesInput(sgtWindowData.field_28)
-		&& D2WinEditBoxOnKeyDown((D2WINEDITBOX *)sgtWindowData.field_28, dwKey))
+	if (sgtWindowData.field_28 && D2WinMainTakesInput(sgtWindowData.field_28) && D2WinEditBoxOnKeyDown((D2WINEDITBOX *)sgtWindowData.field_28, dwKey))
 	{
 		StormSMsgBreakHandlerChain(ptMsg);
 		return;
@@ -835,8 +806,7 @@ static void __stdcall D2WinMainOnSysCommand(_PARAMS *ptMsg)
 	WORD wCommand;
 
 	wCommand = (WORD)ptMsg->dwWParam & 65520;
-	if (wCommand == SC_TASKLIST || wCommand == SC_KEYMENU || (wCommand == SC_MOVE
-		&& D2gfxWindowTestFullScreen()))
+	if (wCommand == SC_TASKLIST || wCommand == SC_KEYMENU || (wCommand == SC_MOVE && D2gfxWindowTestFullScreen()))
 	{
 		ptMsg->dwHandled = 1;
 		ptMsg->dwResult = 0;
@@ -870,8 +840,7 @@ static __inline void sScreenshotWrite(BYTE *pbPixels, int nWidth, int nHeight)
 	{
 		sprintf(szName, "Screenshot%d.jpg", sgnScreenshot);
 		sgnScreenshot++;
-		hFile = FogSafesockCreateFile(szName, GENERIC_READ, 0, 0, OPEN_EXISTING,
-			FILE_ATTRIBUTE_NORMAL, 0);
+		hFile = FogSafesockCreateFile(szName, GENERIC_READ, 0, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
 		if (hFile == INVALID_HANDLE_VALUE)
 			break;
 		FogSafesockCloseHandle(hFile);
@@ -974,8 +943,7 @@ static void __stdcall D2WinMainOnMouseButton(_PARAMS *ptMsg)
 		{
 			nY = sgtWindowData.tMouse.y;
 			nX = sgtWindowData.tMouse.x;
-			if (ptChild->pfnHitTest ? ptChild->pfnHitTest(ptChild)
-				: D2WinMainChildHasPoint(ptChild, nX, nY))
+			if (ptChild->pfnHitTest ? ptChild->pfnHitTest(ptChild) : D2WinMainChildHasPoint(ptChild, nX, nY))
 			{
 				ptMsg->window = ptChild;
 				if (ptChild->pfnMouseDown)

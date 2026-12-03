@@ -18,8 +18,7 @@ void __fastcall RawBuildCelFile(CELLIST *ptList, D2CELFILE *pFile)
 	i = 0;
 	ptEntries = &ptList->tEntries;
 	dwFrames = ptList->nCels / ptList->dwNumDirections;
-	for (ptEntry = ptEntries->Head(); (INT_PTR)ptEntry > 0;
-		ptEntry = ptEntries->LinkNext(ptEntry))
+	for (ptEntry = ptEntries->Head(); (INT_PTR)ptEntry > 0; ptEntry = ptEntries->LinkNext(ptEntry))
 	{
 		dwSize = 3 * ptEntry->field_0c * ptEntry->field_10;
 #line 34
@@ -37,8 +36,7 @@ void __fastcall RawBuildCelFile(CELLIST *ptList, D2CELFILE *pFile)
 			dwTurn = (i / dwFrames << 6) / ptList->dwNumDirections;
 		else
 			dwTurn = 1;
-		pFile->aptCels[CelGetGameDirection(dwTurn,
-			ptList->dwNumDirections) * dwFrames + i % dwFrames] = pCel;
+		pFile->aptCels[CelGetGameDirection(dwTurn, ptList->dwNumDirections) * dwFrames + i % dwFrames] = pCel;
 		i++;
 	}
 }

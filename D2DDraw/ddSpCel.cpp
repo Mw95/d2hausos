@@ -4,12 +4,12 @@
 #include "D2Macros.h"
 #include "ddCel.h"
 
-static DWORD sgadwEnvKind[8] = { 2, 2, 2, 1, 1, 0, 1, 0 };
+static DWORD sgadwEnvKind[8] = {2, 2, 2, 1, 1, 0, 1, 0};
 
 int gnDdClipRight = 0;
 int gnDdClipLeft = 0;
 
-BYTE * __fastcall DdGetEnvValue(int nIndex, DWORD *pdwKind)
+BYTE *__fastcall DdGetEnvValue(int nIndex, DWORD *pdwKind)
 {
 	*pdwKind = sgadwEnvKind[nIndex];
 	switch (nIndex)
@@ -44,14 +44,12 @@ void __fastcall DdSmackInit(BOOL fWide)
 	}
 }
 
-BOOL __fastcall DdDrawCelSkip(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode,
-	DWORD dwUnused, const BYTE *pbPreMap)
+BOOL __fastcall DdDrawCelSkip(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, DWORD dwUnused, const BYTE *pbPreMap)
 {
 	return DdDrawCel(ptCelContext, nX, nY, dwColor, nMode, pbPreMap);
 }
 
-BOOL __fastcall DdDrawCel(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode,
-	const BYTE *pbPreMap)
+BOOL __fastcall DdDrawCel(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, const BYTE *pbPreMap)
 {
 	DWORD dwKind;
 	int nColor;
@@ -69,13 +67,11 @@ BOOL __fastcall DdDrawCel(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwCo
 		pbColorMap = gptEnvInfo->apbColorMaps[nColor >> 3];
 	if (nMode == 7)
 		pbColorMap = gptEnvInfo->pbBrightColorMap;
-	D2CMPCelContextDraw(ptCelContext, nX, nY, gnDdClipLeft, gnDdClipRight, gpbSurface,
-		gnBufferHeight, gnBufferWidth, pbColorMap, pbBlend, pbPreMap);
+	D2CMPCelContextDraw(ptCelContext, nX, nY, gnDdClipLeft, gnDdClipRight, gpbSurface, gnBufferHeight, gnBufferWidth, pbColorMap, pbBlend, pbPreMap);
 	return TRUE;
 }
 
-BOOL __fastcall DdDrawCelPreMap(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode,
-	int nPreMap)
+BOOL __fastcall DdDrawCelPreMap(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, int nPreMap)
 {
 	DWORD dwKind;
 	int nColor;
@@ -97,7 +93,6 @@ BOOL __fastcall DdDrawCelPreMap(D2CELCONTEXT *ptCelContext, int nX, int nY, DWOR
 		pbColorMap = gptEnvInfo->pbBrightColorMap;
 	if (nPreMap)
 		pbPreMap = gptEnvInfo->apbPreMaps[nPreMap];
-	D2CMPCelContextDraw(ptCelContext, nX, nY, gnDdClipLeft, gnDdClipRight, gpbSurface,
-		gnBufferHeight, gnBufferWidth, pbColorMap, pbBlend, pbPreMap);
+	D2CMPCelContextDraw(ptCelContext, nX, nY, gnDdClipLeft, gnDdClipRight, gpbSurface, gnBufferHeight, gnBufferWidth, pbColorMap, pbBlend, pbPreMap);
 	return TRUE;
 }

@@ -158,8 +158,7 @@ __inline PARTY *PartyFind(GAME *ptGame, WORD wParty)
 	return NULL;
 }
 
-BOOL __fastcall PartyAddPlayer(GAME *ptGame  , WORD wParty,
-	UNIT *hPlayer  )
+BOOL __fastcall PartyAddPlayer(GAME *ptGame  , WORD wParty, UNIT *hPlayer  )
 {
 	PARTY *ptParty;
 	PARTYMEMBER *ptNode;
@@ -202,8 +201,7 @@ BOOL __fastcall PartyAddPlayer(GAME *ptGame  , WORD wParty,
 	return TRUE;
 }
 
-void __fastcall PartyRemovePlayer(GAME *ptGame  , UNIT *hPlayer
-)
+void __fastcall PartyRemovePlayer(GAME *ptGame  , UNIT *hPlayer )
 {
 	PARTY *ptParty;
 	PARTYMEMBER *ptMember;
@@ -255,8 +253,7 @@ void __fastcall PartyRemovePlayer(GAME *ptGame  , UNIT *hPlayer
 	PartyRemove(ptGame, wParty);
 }
 
-int __fastcall PartyGetLevelSum(GAME *ptGame  , UNIT *hUnit
-)
+int __fastcall PartyGetLevelSum(GAME *ptGame  , UNIT *hUnit )
 {
 	int nLevels;
 
@@ -267,16 +264,14 @@ int __fastcall PartyGetLevelSum(GAME *ptGame  , UNIT *hUnit
 	return nLevels;
 }
 
-void __fastcall PartyAddLevel(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+void __fastcall PartyAddLevel(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	if (SUnitIsDead(hUnit))
 		return;
 	*(int *)pArg += D2CommonStatsUnitGetValue(hUnit, STAT_LEVEL);
 }
 
-void __fastcall PartyCountLiving(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+void __fastcall PartyCountLiving(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	if (!hUnit)
 		return;
@@ -285,8 +280,7 @@ void __fastcall PartyCountLiving(GAME *ptGame  , UNIT *hUnit
 	(*(int *)pArg)++;
 }
 
-void __fastcall PartyForEach(GAME *ptGame  , WORD wParty,
-	PFNPARTYCALLBACK pfnCallback, void *pArg)
+void __fastcall PartyForEach(GAME *ptGame  , WORD wParty, PFNPARTYCALLBACK pfnCallback, void *pArg)
 {
 	PARTY *ptParty;
 	PARTYMEMBER *ptMember;
@@ -302,8 +296,7 @@ void __fastcall PartyForEach(GAME *ptGame  , WORD wParty,
 	}
 }
 
-void __fastcall PartyForEachInLevel(GAME *ptGame  , UNIT *hUnit
-, PFNPARTYCALLBACK pfnCallback, void *pArg)
+void __fastcall PartyForEachInLevel(GAME *ptGame  , UNIT *hUnit , PFNPARTYCALLBACK pfnCallback, void *pArg)
 {
 	PARTY *ptParty;
 	PARTYMEMBER *ptMember;
@@ -363,8 +356,7 @@ static __inline void PartyCalcGold(UNIT *hUnit, int *pnGive, int *pnLeft, int nG
 	}
 }
 
-int __fastcall PartyShareGold(GAME *ptGame  , UNIT *hUnit
-, int nGold)
+int __fastcall PartyShareGold(GAME *ptGame  , UNIT *hUnit , int nGold)
 {
 	PARTY *ptParty;
 	PARTYMEMBER *ptMember;
@@ -413,8 +405,7 @@ int __fastcall PartyShareGold(GAME *ptGame  , UNIT *hUnit
 	return nLeft;
 }
 
-void __fastcall PartySendLives(GAME *ptGame  , UNIT *hUnit
-)
+void __fastcall PartySendLives(GAME *ptGame  , UNIT *hUnit )
 {
 	PARTY *ptParty;
 	PARTYMEMBER *ptMember;
@@ -437,8 +428,7 @@ void __fastcall PartySendLives(GAME *ptGame  , UNIT *hUnit
 	}
 }
 
-WORD __fastcall PartyGetId(GAME *ptGame  , UNIT *hPlayer
-)
+WORD __fastcall PartyGetId(GAME *ptGame  , UNIT *hPlayer )
 {
 	PARTY *ptParty;
 	PARTYMEMBER *ptMember;

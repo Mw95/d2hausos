@@ -80,8 +80,7 @@ void __fastcall CmnSubtileDrawFlat(BYTE *pbData, BYTE *pbRow, BYTE *pbTable)
 	}
 }
 
-void __fastcall CmnSubtileDrawGouraud(BYTE *pbData, BYTE *pbRow, int nLeft, int nLeftStep, int nRight,
-	int nRightStep)
+void __fastcall CmnSubtileDrawGouraud(BYTE *pbData, BYTE *pbRow, int nLeft, int nLeftStep, int nRight, int nRightStep)
 {
 	BYTE *pbSrc, *pbDst, *pbRun, *pbLine;
 	int nRow, nIdx;
@@ -169,8 +168,7 @@ void __fastcall CmnSubtileDrawFlatRle(BYTE *pbSrc, BYTE *pbRow, BYTE *pbTable, i
 	}
 }
 
-void __fastcall CmnSubtileDrawGouraudRle(BYTE *pbSrc, BYTE *pbRow, int nLeft, int nLeftStep,
-	int nRight, int nRightStep, int nRows, int nShift)
+void __fastcall CmnSubtileDrawGouraudRle(BYTE *pbSrc, BYTE *pbRow, int nLeft, int nLeftStep, int nRight, int nRightStep, int nRows, int nShift)
 {
 	BYTE *pbDst, *pbRun;
 	int nSkip, nRun;
@@ -234,8 +232,7 @@ void __fastcall CmnSubtileDrawGouraudRle(BYTE *pbSrc, BYTE *pbRow, int nLeft, in
 	}
 }
 
-void __fastcall CmnSubtileDrawFlatRleClip(int nX, int nY, BYTE *pbSrc, BYTE *pbRow, BYTE *pbTable,
-	int nRows)
+void __fastcall CmnSubtileDrawFlatRleClip(int nX, int nY, BYTE *pbSrc, BYTE *pbRow, BYTE *pbTable, int nRows)
 {
 	BYTE *pbDst, *pbNextSrc, *pbNextDst;
 	int nRow, nSkip, nRun, nPos, nLeft, nRight, nCount;
@@ -320,8 +317,7 @@ void __fastcall CmnSubtileDrawFlatRleClip(int nX, int nY, BYTE *pbSrc, BYTE *pbR
 	}
 }
 
-void __fastcall CmnSubtileDrawGouraudRleClip(int nX, int nY, BYTE *pbSrc, BYTE *pbRow, int nLeft,
-	int nLeftStep, int nRight, int nRightStep, int nRows, int nShift)
+void __fastcall CmnSubtileDrawGouraudRleClip(int nX, int nY, BYTE *pbSrc, BYTE *pbRow, int nLeft, int nLeftStep, int nRight, int nRightStep, int nRows, int nShift)
 {
 	BYTE *pbDst, *pbRun, *pbNextSrc, *pbNextDst;
 	int nRow, nSkip, nRun, nPos, nClipLeft, nClipRight;
@@ -615,8 +611,7 @@ void __fastcall CmnSubtileBlitBlockGouraud(BYTE *pbData, int nX, int nY, int *pn
 	if (nY >= sgnBlockInTop && nY < sgnBlockInBottom && nX >= sgnBlockInLeft && nX < sgnBlockInRight)
 		CmnSubtileDrawGouraudRle(pbData, pbDst, nLeft, nLeftStep, nRight, nRightStep, BLOCK_ROWS, 8);
 	else
-		CmnSubtileDrawGouraudRleClip(nX, nY, pbData, pbDst, nLeft, nLeftStep, nRight, nRightStep, BLOCK_ROWS,
-			8);
+		CmnSubtileDrawGouraudRleClip(nX, nY, pbData, pbDst, nLeft, nLeftStep, nRight, nRightStep, BLOCK_ROWS, 8);
 }
 
 void __fastcall CmnSubtileBlitBlockAlpha(BYTE *pbData, int nX, int nY, BYTE bAlpha)
@@ -841,8 +836,7 @@ void __fastcall CmnSubtileDrawDiamondGouraud(D2GFXTILEPART *ptPart, BYTE *pbDst,
 		CmnSubtileDrawGouraud(ptPart->ptData, pbDst, nLeft, nLeftStep, nRight, nRightStep);
 }
 
-void __fastcall CmnSubtileDrawDiamondFlatClip(D2GFXTILEPART *ptPart, int nX, int nY, BYTE *pbDst,
-	BYTE bLight)
+void __fastcall CmnSubtileDrawDiamondFlatClip(D2GFXTILEPART *ptPart, int nX, int nY, BYTE *pbDst, BYTE bLight)
 {
 	BYTE *pbTable, *pbRow, *pbOut, *pbSrc, *pbEnd;
 	int nRow, nFirst, nEnd, nPos, nLeft, nRight;
@@ -881,8 +875,7 @@ void __fastcall CmnSubtileDrawDiamondFlatClip(D2GFXTILEPART *ptPart, int nX, int
 	}
 }
 
-void __fastcall CmnSubtileDrawDiamondGouraudClip(D2GFXTILEPART *ptPart, int nX, int nY, BYTE *pbDst,
-	int *pnLight)
+void __fastcall CmnSubtileDrawDiamondGouraudClip(D2GFXTILEPART *ptPart, int nX, int nY, BYTE *pbDst, int *pnLight)
 {
 	BYTE *pbRow, *pbOut, *pbSrc, *pbRun, *pbEnd;
 	int nLeft, nRight, nLeftStep, nRightStep, nRow, nFirst, nEnd, nPos, nClipLeft, nClipRight;
@@ -893,8 +886,7 @@ void __fastcall CmnSubtileDrawDiamondGouraudClip(D2GFXTILEPART *ptPart, int nX, 
 	nRightStep = pnLight[2] - pnLight[1];
 	if (ptPart->wFlags & 4)
 	{
-		CmnSubtileDrawGouraudRleClip(nX, nY, ptPart->ptData, pbDst, nLeft, nLeftStep, nRight, nRightStep,
-			SUBTILE_ROWS, 7);
+		CmnSubtileDrawGouraudRleClip(nX, nY, ptPart->ptData, pbDst, nLeft, nLeftStep, nRight, nRightStep, SUBTILE_ROWS, 7);
 		return;
 	}
 	nFirst = sgnClipTop - nY;
@@ -956,8 +948,7 @@ void __fastcall CmnSubtileDrawTile(D2GFXTILE *ptTile, int nX, int nY, D2GFXLIGHT
 		{
 			nPartX = ptPart->sOffsetX + nX;
 			nPartY = ptPart->sOffsetY + nY;
-			if (nPartY >= sgnPartTop && nPartY < sgnPartBottom && nPartX >= sgnPartLeft
-				&& nPartX < sgnPartRight)
+			if (nPartY >= sgnPartTop && nPartY < sgnPartBottom && nPartX >= sgnPartLeft && nPartX < sgnPartRight)
 			{
 				int anCorner[4];
 
@@ -1005,8 +996,7 @@ void __fastcall CmnSubtileDrawTile(D2GFXTILE *ptTile, int nX, int nY, D2GFXLIGHT
 						anCorner[3] = (nLight21 + nLight22 + nLight32 + nLight31) >> 2;
 					}
 				}
-				if (nPartY >= sgnPartInTop && nPartY < sgnPartInBottom && nPartX >= sgnPartInLeft
-					&& nPartX < sgnPartInRight)
+				if (nPartY >= sgnPartInTop && nPartY < sgnPartInBottom && nPartX >= sgnPartInLeft && nPartX < sgnPartInRight)
 				{
 					if (fFlat)
 					{
@@ -1024,8 +1014,7 @@ void __fastcall CmnSubtileDrawTile(D2GFXTILE *ptTile, int nX, int nY, D2GFXLIGHT
 						nRight = pnLight[1] << 4;
 						nRightStep = pnLight[2] - pnLight[1];
 						if (ptPart->wFlags & 4)
-							CmnSubtileDrawGouraudRle(ptPart->ptData, pbDst, nLeft, nLeftStep, nRight, nRightStep,
-								SUBTILE_ROWS, 7);
+							CmnSubtileDrawGouraudRle(ptPart->ptData, pbDst, nLeft, nLeftStep, nRight, nRightStep, SUBTILE_ROWS, 7);
 						else
 							CmnSubtileDrawGouraud(ptPart->ptData, pbDst, nLeft, nLeftStep, nRight, nRightStep);
 					}

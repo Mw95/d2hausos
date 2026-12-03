@@ -16,10 +16,10 @@
 	((BOOL)StormOrdinal274((DWORD)(dwMode), (DWORD)(pfnCallback)))
 #define StormSFileEnableSeekOptimization(fEnable) \
 	StormOrdinal286((DWORD)(fEnable))
-#define StormSFileReadFileEx(hFile, pBuffer, dwBytes, pdwRead, ptOverlapped, ptCallback) \
+#define StormSFileReadFileEx(hFile, pBuffer, dwBytes, pdwRead, ptOverlapped, ptCallback)         \
 	((BOOL)StormOrdinal287((DWORD)(hFile), (DWORD)(pBuffer), (DWORD)(dwBytes), (DWORD)(pdwRead), \
 		(DWORD)(ptOverlapped), (DWORD)(ptCallback)))
-#define StormSRegLoadString(pszKey, pszValue, dwFlags, pszBuffer, dwBufferChars) \
+#define StormSRegLoadString(pszKey, pszValue, dwFlags, pszBuffer, dwBufferChars)                     \
 	((BOOL)StormOrdinal422((DWORD)(pszKey), (DWORD)(pszValue), (DWORD)(dwFlags), (DWORD)(pszBuffer), \
 		(DWORD)(dwBufferChars)))
 #define StormSRegSaveString(pszKey, pszValue, dwFlags, pszString) \
@@ -48,6 +48,6 @@ extern "C" DWORD __stdcall StormOrdinal571(DWORD, BYTE);
 extern "C" DWORD __stdcall StormOrdinal572(DWORD, BYTE);
 extern "C" DWORD __stdcall StormOrdinal253(DWORD);
 extern "C" DWORD __cdecl StormOrdinal578(...);
-#define StormSStrPrintf	StormOrdinal578
+#define StormSStrPrintf StormOrdinal578
 
 #endif

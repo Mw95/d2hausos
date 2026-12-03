@@ -8,7 +8,7 @@ BOOL __fastcall TimerUpdate(D2WINTIMER *ptTimerData);
 BOOL __fastcall TimerUpdatePeriodic(D2WINTIMER *ptTimerData);
 static BOOL __stdcall TimerOnKey(_PARAMS *ptMsg);
 
-D2WINTIMER * __fastcall TimerCreate(int nDelay, PFNWINMSG pfnCallback)
+D2WINTIMER *__fastcall TimerCreate(int nDelay, PFNWINMSG pfnCallback)
 {
 	D2WINTIMER *ptTimerData;
 

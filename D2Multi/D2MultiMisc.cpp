@@ -2,11 +2,11 @@
 #include "D2Multi.h"
 
 static HINSTANCE sghInstance = 0;
-static DWORD PLACEHOLDER_UnreferencedData_10028934[3] = { 0 };
+static DWORD PLACEHOLDER_UnreferencedData_10028934[3] = {0};
 
 static _STDINT sgtInterface =
-{
-	ChatDlgRun,
+	{
+		ChatDlgRun,
 };
 
 extern "C" BOOL WINAPI DllMain(HINSTANCE hInstance, DWORD dwReason, LPVOID lpReserved)
@@ -15,7 +15,7 @@ extern "C" BOOL WINAPI DllMain(HINSTANCE hInstance, DWORD dwReason, LPVOID lpRes
 	return TRUE;
 }
 
-_STDINT * __cdecl QueryInterface(void)
+_STDINT *__cdecl QueryInterface(void)
 {
 	return &sgtInterface;
 }

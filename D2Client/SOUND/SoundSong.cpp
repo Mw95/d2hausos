@@ -122,8 +122,7 @@ void __fastcall SoundSongUpdate(DWORD dwTick)
 		SoundInstCreateOrReuse(sgeSoundSong, NULL, 0, dwFlags, dwPlace);
 		sgdwSoundSongStartTick = dwTick;
 	}
-	if (sgdwSoundSongLevel != sgdwSoundSongLevelSounds
-		&& dwTick - sgdwSoundSongLevelTick >= SOUNDSONG_LEVELSOUNDS)
+	if (sgdwSoundSongLevel != sgdwSoundSongLevelSounds && dwTick - sgdwSoundSongLevelTick >= SOUNDSONG_LEVELSOUNDS)
 	{
 		UnitSndPlayLevelSong();
 		sgdwSoundSongLevelSounds = sgdwSoundSongLevel;
@@ -148,8 +147,7 @@ void __fastcall SoundSongUpdate(DWORD dwTick)
 	}
 }
 
-DWORD __fastcall SoundSongScheduleQuest(int eSound, DWORD dwDelay, DWORD dwLength, DWORD nBlock, int eVoice,
-	DWORD dwVoiceDelay, BOOL fVoice)
+DWORD __fastcall SoundSongScheduleQuest(int eSound, DWORD dwDelay, DWORD dwLength, DWORD nBlock, int eVoice, DWORD dwVoiceDelay, BOOL fVoice)
 {
 	SOUNDHEADER *ptHeader;
 	DWORD hInst;

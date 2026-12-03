@@ -19,36 +19,35 @@
 
 struct MONMODEINFO
 {
- 	DWORD		field_00;
- 	DWORD		field_04;
- 	DWORD		field_08;
- 	DWORD		field_0c;
- 	DWORD		field_10;
- 	DWORD		field_14;
+	DWORD field_00;
+	DWORD field_04;
+	DWORD field_08;
+	DWORD field_0c;
+	DWORD field_10;
+	DWORD field_14;
 };
 typedef struct MONMODEINFO MONMODEINFO;
 static const MONMODEINFO sgatMonModeInfo[16] =
-{
-	{ 0, 1, 0, 0, 8, 8 },
-	{ 0, 0, 0, 0, 7, 7 },
-	{ 1, 1, 1, 0, 1, 0 },
-	{ 0, 0, 0, 0, 6, 6 },
-	{ 1, 1, 0, 1, 11, 10 },
-	{ 1, 1, 0, 1, 17, 16 },
-	{ 1, 1, 0, 0, 18, 18 },
-	{ 1, 1, 0, 1, 4, 5 },
-	{ 1, 1, 0, 1, 12, 13 },
-	{ 1, 1, 0, 1, 14, 15 },
-	{ 1, 1, 0, 1, 26, 27 },
-	{ 1, 1, 0, 1, 28, 29 },
-	{ 0, 0, 0, 0, 9, 9 },
-	{ 0, 1, 1, 0, 20, 20 },
-	{ 1, 1, 0, 1, 12, 13 },
-	{ 1, 1, 1, 0, 23, 24 },
+	{
+		{0, 1, 0, 0, 8, 8},
+		{0, 0, 0, 0, 7, 7},
+		{1, 1, 1, 0, 1, 0},
+		{0, 0, 0, 0, 6, 6},
+		{1, 1, 0, 1, 11, 10},
+		{1, 1, 0, 1, 17, 16},
+		{1, 1, 0, 0, 18, 18},
+		{1, 1, 0, 1, 4, 5},
+		{1, 1, 0, 1, 12, 13},
+		{1, 1, 0, 1, 14, 15},
+		{1, 1, 0, 1, 26, 27},
+		{1, 1, 0, 1, 28, 29},
+		{0, 0, 0, 0, 9, 9},
+		{0, 1, 1, 0, 20, 20},
+		{1, 1, 0, 1, 12, 13},
+		{1, 1, 1, 0, 23, 24},
 };
 
-void __fastcall MonsterSendMode(GAME *ptGame, UNIT *hMonster  ,
-	CLIENT *hClient  )
+void __fastcall MonsterSendMode(GAME *ptGame, UNIT *hMonster, CLIENT *hClient)
 {
 	const MONMODEINFO *ptModeInfo;
 	UNIT *hTarget;
@@ -175,11 +174,9 @@ void __fastcall MonsterSendMode(GAME *ptGame, UNIT *hMonster  ,
 		if (dwMode == 13)
 		{
 			if (dwCmd == 97)
-				SCmdSendMonsterKnockback(hClient, 97, hMonster->dwId, (BYTE)dwInfo, (BYTE)dwParam1,
-					dwParam2, bField0, bField1, bField2);
+				SCmdSendMonsterKnockback(hClient, 97, hMonster->dwId, (BYTE)dwInfo, (BYTE)dwParam1, dwParam2, bField0, bField1, bField2);
 			else
-				SCmdSendMonsterKnockbackTo(hClient, dwCmd, hMonster->dwId, (BYTE)dwInfo, (WORD)dwParam1,
-					(WORD)dwParam2, bField0, bField1, bField2);
+				SCmdSendMonsterKnockbackTo(hClient, dwCmd, hMonster->dwId, (BYTE)dwInfo, (WORD)dwParam1, (WORD)dwParam2, bField0, bField1, bField2);
 			return;
 		}
 		if (!ptModeInfo->field_08)
@@ -188,33 +185,24 @@ void __fastcall MonsterSendMode(GAME *ptGame, UNIT *hMonster  ,
 			{
 				if (dwCmd == 97)
 				{
-					SCmdSendMonsterAttack(hClient, S2C_UNIT_ANIM_POS, hMonster->dwId, (BYTE)dwInfo,
-						(BYTE)dwParam1, dwParam2, bField0, (WORD)D2CommonUnitGetX(hMonster),
-						(WORD)D2CommonUnitGetY(hMonster));
+					SCmdSendMonsterAttack(hClient, S2C_UNIT_ANIM_POS, hMonster->dwId, (BYTE)dwInfo, (BYTE)dwParam1, dwParam2, bField0, (WORD)D2CommonUnitGetX(hMonster), (WORD)D2CommonUnitGetY(hMonster));
 				}
 				else
 				{
-					SCmdSendMonsterAttackTo(hClient, 100, hMonster->dwId, (BYTE)dwInfo, (WORD)dwParam1,
-						(WORD)dwParam2, bField0, bField1, (WORD)D2CommonUnitGetX(hMonster),
-						(WORD)D2CommonUnitGetY(hMonster));
+					SCmdSendMonsterAttackTo(hClient, 100, hMonster->dwId, (BYTE)dwInfo, (WORD)dwParam1, (WORD)dwParam2, bField0, bField1, (WORD)D2CommonUnitGetX(hMonster), (WORD)D2CommonUnitGetY(hMonster));
 				}
 				return;
 			}
 			if (dwCmd == 97)
-				SCmdSendMonsterInPlace(hClient, 99, hMonster->dwId, (BYTE)dwInfo, (BYTE)dwParam1, dwParam2,
-					bField0);
+				SCmdSendMonsterInPlace(hClient, 99, hMonster->dwId, (BYTE)dwInfo, (BYTE)dwParam1, dwParam2, bField0);
 			else
-				SCmdSendMonsterInPlaceTo(hClient, S2C_UNIT_MOVE_SHORT, hMonster->dwId, (BYTE)dwInfo,
-					(WORD)dwParam1,
-					(WORD)dwParam2, bField0, bField1);
+				SCmdSendMonsterInPlaceTo(hClient, S2C_UNIT_MOVE_SHORT, hMonster->dwId, (BYTE)dwInfo, (WORD)dwParam1, (WORD)dwParam2, bField0, bField1);
 			return;
 		}
 		if (dwCmd == 97)
-			SCmdSendMonsterMove(hClient, 97, hMonster->dwId, (BYTE)dwInfo, (BYTE)dwParam1, dwParam2,
-				bField3);
+			SCmdSendMonsterMove(hClient, 97, hMonster->dwId, (BYTE)dwInfo, (BYTE)dwParam1, dwParam2, bField3);
 		else
-			SCmdSendMonsterMoveTo(hClient, dwCmd, hMonster->dwId, (BYTE)dwInfo, (WORD)dwParam1,
-				(WORD)dwParam2, bField3);
+			SCmdSendMonsterMoveTo(hClient, dwCmd, hMonster->dwId, (BYTE)dwInfo, (WORD)dwParam1, (WORD)dwParam2, bField3);
 		return;
 	}
 	pSkill = (void *)D2CommonUnitGetSkillThirdCached(hMonster);
@@ -229,10 +217,8 @@ void __fastcall MonsterSendMode(GAME *ptGame, UNIT *hMonster  ,
 	dwUnitId = hMonster->dwId;
 	if (hTarget && ClientSeesUnit(hTarget, hClient))
 	{
-		SCmdSendUnitAt(hClient, 1, dwUnitId, (BYTE)hTarget->eType, hTarget->dwId,
-			(WORD)dwNodeType, wSkillArg, bCombined);
+		SCmdSendUnitAt(hClient, 1, dwUnitId, (BYTE)hTarget->eType, hTarget->dwId, (WORD)dwNodeType, wSkillArg, bCombined);
 		return;
 	}
-	SCmdSendTargetPoint(hClient, 1, dwUnitId, (WORD)D2CommonPathGetTargetXRaw((DWORD)hMonster->ptPath),
-		(WORD)D2CommonPathGetTargetYRaw((DWORD)hMonster->ptPath), (WORD)dwNodeType, wSkillArg, bCombined);
+	SCmdSendTargetPoint(hClient, 1, dwUnitId, (WORD)D2CommonPathGetTargetXRaw((DWORD)hMonster->ptPath), (WORD)D2CommonPathGetTargetYRaw((DWORD)hMonster->ptPath), (WORD)dwNodeType, wSkillArg, bCombined);
 }

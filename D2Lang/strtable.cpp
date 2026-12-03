@@ -236,8 +236,7 @@ BOOL __fastcall StrNewTable(HD2ARCHIVE hArchive)
 	memset(sgpUnicode, 0, pHeader->iHashTableSize * sizeof(Unicode *));
 	sgnRefCount++;
 	nTotal = 0;
-	pNode = (STRTABLENODE *)((WORD *)((BYTE *)sghStringTable + sizeof(STRTABLEHEADER)) +
-		pHeader->usNumElements);
+	pNode = (STRTABLENODE *)((WORD *)((BYTE *)sghStringTable + sizeof(STRTABLEHEADER)) + pHeader->usNumElements);
 	for (i = 0; i < pHeader->iHashTableSize; i++)
 	{
 		pszText = (char *)sghStringTable + pNode[i].dwStringOffset;
@@ -352,8 +351,7 @@ WORD __stdcall StrGetStringIndexByKey(const char *pszKey, Unicode **ppString)
 		*ppString = &sgtEmpty;
 		return 0;
 	}
-	pNodes = (STRTABLENODE *)((WORD *)((BYTE *)sghStringTable + sizeof(STRTABLEHEADER)) +
-		sghStringTable->usNumElements);
+	pNodes = (STRTABLENODE *)((WORD *)((BYTE *)sghStringTable + sizeof(STRTABLEHEADER)) + sghStringTable->usNumElements);
 	{
 		const char *pszHash = pszKey;
 		DWORD dwHash = 0;
@@ -375,8 +373,7 @@ WORD __stdcall StrGetStringIndexByKey(const char *pszKey, Unicode **ppString)
 	while (nTries < sghStringTable->dwMaxTries)
 	{
 		nTries++;
-		if (pNodes[iHash].bUsed == 1 &&
-			!::strcmp((char *)sghStringTable + pNodes[iHash].dwKeyOffset, pszKey))
+		if (pNodes[iHash].bUsed == 1 && !::strcmp((char *)sghStringTable + pNodes[iHash].dwKeyOffset, pszKey))
 		{
 #line 534
 			D2ASSERT(sgpUnicode[iHash] != NULL);

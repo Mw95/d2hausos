@@ -5,9 +5,9 @@
 
 DWORD __fastcall ObjectRgnCreate(GAME *ptGame);
 void __fastcall ObjectRgnFree(GAME *ptGame);
-OBJRGNLEVEL * __fastcall ObjectRgnGetLevel(GAME *ptGame, int nLevelId);
-D2SEED * __fastcall ObjectRgnGetSeed(GAME *ptGame, GAMEROOM *hRoom);
-SHRINEPOP * __fastcall ObjectRgnGetShrinePop(GAME *ptGame);
+OBJRGNLEVEL *__fastcall ObjectRgnGetLevel(GAME *ptGame, int nLevelId);
+D2SEED *__fastcall ObjectRgnGetSeed(GAME *ptGame, GAMEROOM *hRoom);
+SHRINEPOP *__fastcall ObjectRgnGetShrinePop(GAME *ptGame);
 void __fastcall ObjectRgnAddNode(GAME *ptGame, UNIT *hPlayer, GAMEROOM *hRoom);
 void __fastcall ObjectRgnInitObject(OBJINIT *ptInit);
 BYTE __fastcall ObjectRgnSpotsFull(GAME *ptGame, int nLevelId);

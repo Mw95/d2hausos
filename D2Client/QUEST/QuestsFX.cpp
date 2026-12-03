@@ -3,31 +3,31 @@
 #include "../DataTbls.h"
 #include "D2Macros.h"
 
-#define NUM_QUEST_TRIGGERS	15
+#define NUM_QUEST_TRIGGERS 15
 
-typedef void (__fastcall *PFNQUESTTRIGGER)(void);
+typedef void(__fastcall *PFNQUESTTRIGGER)(void);
 
 struct QUESTFXLIGHT
 {
- 	DWORD		dwActive;
- 	int			nIntensity;
- 	BYTE		bRed;
- 	BYTE		bGreen;
- 	BYTE		bBlue;
- 	BYTE		unobserved_0b[1];
- 	int			nRiseFrames;
- 	int			nFallFrames;
- 	int			nHoldFrames;
- 	int			nTotalFrames;
- 	int			nFrame;
- 	int			nAngle;
- 	int			nLevelId;
+	DWORD dwActive;
+	int nIntensity;
+	BYTE bRed;
+	BYTE bGreen;
+	BYTE bBlue;
+	BYTE unobserved_0b[1];
+	int nRiseFrames;
+	int nFallFrames;
+	int nHoldFrames;
+	int nTotalFrames;
+	int nFrame;
+	int nAngle;
+	int nLevelId;
 };
 
 typedef long double QUESTSFXX87;
 
-typedef float (__stdcall *PFNQUESTSFXANGLE)(int nAngle);
-#define QuestsFXCosine	((PFNQUESTSFXANGLE)FogD2QSSocketCosineRaw)
+typedef float(__stdcall *PFNQUESTSFXANGLE)(int nAngle);
+#define QuestsFXCosine ((PFNQUESTSFXANGLE)FogD2QSSocketCosineRaw)
 
 int sgnDenOfEvilLightFrame = -1;
 int sgnDiabloLightFrame = -1;
@@ -48,22 +48,22 @@ static void __fastcall QuestsFXOnHellforge(void);
 static void __fastcall QuestsFXOnDiabloDeathLight(void);
 
 PFNQUESTTRIGGER sgapfnQuestTriggers[NUM_QUEST_TRIGGERS] =
-{
-	QuestsFXOnDenOfEvilLight,
-	QuestsFXOnCairnStones,
-	NULL,
-	QuestsFXOnHoradricStaff,
-	NULL,
-	NULL,
-	QuestsFXOnTaintedSun,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	QuestsFXOnDiabloAppears,
-	QuestsFXOnDiabloDeathLight,
-	QuestsFXOnHellforge,
+	{
+		QuestsFXOnDenOfEvilLight,
+		QuestsFXOnCairnStones,
+		NULL,
+		QuestsFXOnHoradricStaff,
+		NULL,
+		NULL,
+		QuestsFXOnTaintedSun,
+		NULL,
+		NULL,
+		NULL,
+		NULL,
+		NULL,
+		QuestsFXOnDiabloAppears,
+		QuestsFXOnDiabloDeathLight,
+		QuestsFXOnHellforge,
 };
 
 void __fastcall QuestsFXStartLight(int nRise, int nHold, int nFall, int nLevel)
@@ -477,10 +477,8 @@ static void __fastcall QuestsFXAddDenOfEvilMissiles(GAMEROOM *hRoom)
 	{
 		if (nTry >= 25)
 			break;
-		nX = atCoords[0].nX + (atCoords[0].nWidth ? (int)D2CommonSeedRand(pSeed,
-			atCoords[0].nWidth) : 0);
-		nY = atCoords[0].nY + (atCoords[0].nHeight ? (int)D2CommonSeedRand(pSeed,
-			atCoords[0].nHeight) : 0);
+		nX = atCoords[0].nX + (atCoords[0].nWidth ? (int)D2CommonSeedRand(pSeed, atCoords[0].nWidth) : 0);
+		nY = atCoords[0].nY + (atCoords[0].nHeight ? (int)D2CommonSeedRand(pSeed, atCoords[0].nHeight) : 0);
 		tArgs.nX = nX;
 		tArgs.nY = nY;
 		if (!D2CommonCollisnTestPoint(hRoom, nX, nY, 5))
@@ -502,20 +500,17 @@ void __fastcall QuestsFXUpdate(void)
 
 	if (sgtQuestLight.dwActive)
 	{
-		D2CommonEnvGetColor(ghAct, &sgtQuestLight.bRed, &sgtQuestLight.bGreen,
-			&sgtQuestLight.bBlue);
+		D2CommonEnvGetColor(ghAct, &sgtQuestLight.bRed, &sgtQuestLight.bGreen, &sgtQuestLight.bBlue);
 		nIntensity = D2CommonEnvGetIntensity(ghAct);
 		if (sgtQuestLight.nFrame < sgtQuestLight.nRiseFrames)
 		{
-			sgtQuestLight.nIntensity = (int)(__int64)((QUESTSFXX87)QuestsFXCosine(sgtQuestLight.nAngle)
-				* nIntensity);
+			sgtQuestLight.nIntensity = (int)(__int64)((QUESTSFXX87)QuestsFXCosine(sgtQuestLight.nAngle) * nIntensity);
 			nStep = 128;
 			sgtQuestLight.nAngle += nStep / sgtQuestLight.nRiseFrames;
 		}
 		else if (sgtQuestLight.nFrame >= sgtQuestLight.nTotalFrames - sgtQuestLight.nFallFrames)
 		{
-			sgtQuestLight.nIntensity = (int)(__int64)((QUESTSFXX87)QuestsFXCosine(sgtQuestLight.nAngle)
-				* nIntensity);
+			sgtQuestLight.nIntensity = (int)(__int64)((QUESTSFXX87)QuestsFXCosine(sgtQuestLight.nAngle) * nIntensity);
 			nStep = -128;
 			sgtQuestLight.nAngle += nStep / sgtQuestLight.nRiseFrames;
 		}
@@ -536,8 +531,7 @@ void __fastcall QuestsFXUpdate(void)
 		if (sgnDenOfEvilLightFrame >= 30)
 		{
 			sgfDenOfEvilLightDone = 1;
-			for (ptRoom = (GAMEROOM *)D2CommonDungeonActGetFirstRoom(ghAct); ptRoom;
-				ptRoom = ptRoom->ptActNext)
+			for (ptRoom = (GAMEROOM *)D2CommonDungeonActGetFirstRoom(ghAct); ptRoom; ptRoom = ptRoom->ptActNext)
 			{
 				if (D2CommonDungeonRoomGetLevelId(ptRoom) == 8)
 					QuestsFXAddDenOfEvilMissiles(ptRoom);
@@ -571,8 +565,7 @@ void __fastcall QuestsFXDrawGameEndsText(void)
 		return;
 	Unicode wszText[256];
 	nLeft = sgdwGameEndsTime - nNow;
-	D2LangUnicodesprintf(256, (DWORD)wszText, (DWORD)D2LangStrGetStringByIndex(5097),
-		nLeft);
+	D2LangUnicodesprintf(256, (DWORD)wszText, (DWORD)D2LangStrGetStringByIndex(5097), nLeft);
 	dwFont = D2WinFontSet(13);
 	nX = 320 - D2WinFontGetTextWidth(wszText) / 2;
 	D2WinFontDrawText(wszText, nX, 375, 9, 1);

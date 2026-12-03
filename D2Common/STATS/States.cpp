@@ -188,8 +188,7 @@ BOOL __stdcall StatsTestStateInOverlayGroup(int nShift)
 }
 
 #pragma auto_inline(off)
-static BOOL __fastcall StatsTestStateInSet(int nShift, DWORD dwFlagBlock0, DWORD dwFlagBlock1,
-	DWORD dwFlagBlock2, DWORD dwFlagBlock3, DWORD dwFlagBlock4)
+static BOOL __fastcall StatsTestStateInSet(int nShift, DWORD dwFlagBlock0, DWORD dwFlagBlock1, DWORD dwFlagBlock2, DWORD dwFlagBlock3, DWORD dwFlagBlock4)
 {
 	DWORD dwFlags;
 	int nFlagBlock;

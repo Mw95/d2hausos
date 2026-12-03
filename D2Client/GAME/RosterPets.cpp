@@ -6,8 +6,7 @@ static ROSTERPET *sgptRosterPets;
 
 void __fastcall RosterPetsFreeAll(void);
 void __fastcall RosterPetsAddOrUpdate(DWORD dwId, DWORD dwOwner, DWORD dwKind, DWORD dwClass);
-void __fastcall RosterPetsAddOrUpdateInfo(DWORD dwId, DWORD dwOwner, DWORD dwKind, DWORD dwClass,
-	ROSTERPETARGS *ptArgs);
+void __fastcall RosterPetsAddOrUpdateInfo(DWORD dwId, DWORD dwOwner, DWORD dwKind, DWORD dwClass, ROSTERPETARGS *ptArgs);
 void __fastcall RosterPetsRemove(DWORD dwId);
 int __fastcall RosterPetsGetOwnerRelation(DWORD dwId);
 ROSTERPETARGS * __fastcall RosterPetsFindInfo(DWORD dwId);
@@ -72,8 +71,7 @@ void __fastcall RosterPetsAddOrUpdate(DWORD dwId, DWORD dwOwner, DWORD dwKind, D
 	sgptRosterPets = ptPet;
 }
 
-void __fastcall RosterPetsAddOrUpdateInfo(DWORD dwId, DWORD dwOwner, DWORD dwKind, DWORD dwClass,
-	ROSTERPETARGS *ptArgs)
+void __fastcall RosterPetsAddOrUpdateInfo(DWORD dwId, DWORD dwOwner, DWORD dwKind, DWORD dwClass, ROSTERPETARGS *ptArgs)
 {
 	ROSTERPET *ptPet;
 	MONUNIQUE100B4080 tUnique;
@@ -170,8 +168,7 @@ BOOL __fastcall RosterPetsTestHostile(UNIT *ptUnit, UNIT *ptOther)
 	dwId = ptUnit->dwId;
 	if (!ptPet)
 	{
-		if (ptUnit->eType != UNIT_MONSTER || ptOther->eType != UNIT_MONSTER
-			|| !D2CommonStatsUnitsTestSameAlignment(ptUnit, ptOther))
+		if (ptUnit->eType != UNIT_MONSTER || ptOther->eType != UNIT_MONSTER || !D2CommonStatsUnitsTestSameAlignment(ptUnit, ptOther))
 			return TRUE;
 		return FALSE;
 	}

@@ -26,8 +26,8 @@ extern "C" DWORD __stdcall D2CMPOrdinal10098(DWORD, DWORD);
 	((BYTE *)D2CMPOrdinal10098((DWORD)(eClass), (DWORD)(eTransform)))
 #define D2CMPTileLibraryAddProject(ptTileLibrary, szName) \
 	D2CMPOrdinal10087((DWORD)(ptTileLibrary), (DWORD)(szName))
-#define D2CMPTileLibraryFindTiles(ptTileLibrary, dwValue1, dwValue2, dwValue3, pptTiles, nMax) \
-	((int)((DWORD (__stdcall *)(void *, DWORD, DWORD, DWORD, void *, \
+#define D2CMPTileLibraryFindTiles(ptTileLibrary, dwValue1, dwValue2, dwValue3, pptTiles, nMax)   \
+	((int)((DWORD(__stdcall *)(void *, DWORD, DWORD, DWORD, void *,                              \
 		DWORD))D2CMPOrdinal10088)((void *)(ptTileLibrary), (DWORD)(dwValue1), (DWORD)(dwValue2), \
 		(DWORD)(dwValue3), (void *)(pptTiles), (DWORD)(nMax)))
 #define D2CMPTileGetRarity(hTile) \

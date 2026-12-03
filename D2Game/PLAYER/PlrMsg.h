@@ -13,14 +13,12 @@ int __fastcall PlrMsgInteract(UNIT *hPlayer, DWORD dwUnitType, DWORD dwUnitId, B
 void __fastcall PlrMsgSendChatAll(GAME *ptGame, const char *szText, BYTE bColor);
 void __fastcall PlrMsgSendTextAll(GAME *ptGame, char *szText, BYTE bColor);
 void __fastcall PlrMsgSendSystemMsgAll(GAME *ptGame, GAMEPLAYERMSG *ptMsg);
-void __fastcall PlrMsgWarpToLevel(GAME *ptGame, UNIT *hUnit, DWORD dwLevelId,
-	DWORD dwArg);
+void __fastcall PlrMsgWarpToLevel(GAME *ptGame, UNIT *hUnit, DWORD dwLevelId, DWORD dwArg);
 
 void __fastcall PlrMsgStateEnd(UNIT *hUnit, DWORD dwState);
 int __fastcall PlrMsgHandleCommand(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSize);
 void __fastcall PlrMsgSendKilled(GAME *ptGame, UNIT *hKiller, UNIT *hDead);
 void __fastcall PlrMsgSetSaveEnabled(DWORD dwEnabled);
-int __fastcall PlrMsgLoadItem(GAME *ptGame, UNIT *hUnit, struct ITEMSAVE *ptItemSave, UNIT **phParent,
-	int *pnAttached);
+int __fastcall PlrMsgLoadItem(GAME *ptGame, UNIT *hUnit, struct ITEMSAVE *ptItemSave, UNIT **phParent, int *pnAttached);
 
 #endif

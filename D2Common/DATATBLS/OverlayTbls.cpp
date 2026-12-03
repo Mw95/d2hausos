@@ -38,8 +38,7 @@ void __fastcall OverlayTblsLoad(void *pBuffer, int nBufferSize)
 		{ "end", EXCEL_TYPE_END, 0, 0 },
 	};
 
-	sgptOverlayStats = (PTOVERLAYTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize,
-		(int *)&sgnNumOverlayStats, sizeof(OVERLAYTXT));
+	sgptOverlayStats = (PTOVERLAYTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, (int *)&sgnNumOverlayStats, sizeof(OVERLAYTXT));
 #line 56
 	D2WARN(sgnNumOverlayStats == NUM_OVERLAY_CLASSES);
 }
@@ -108,8 +107,7 @@ int __stdcall OverlayTblsGetTrans(int eOverlay)
 	return ptStats->Trans;
 }
 
-BOOL __stdcall OverlayTblsGetLight(int eOverlay, int *pnInitRadius, int *pnRadius, BYTE *pbRed, BYTE *pbGreen,
-	BYTE *pbBlue)
+BOOL __stdcall OverlayTblsGetLight(int eOverlay, int *pnInitRadius, int *pnRadius, BYTE *pbRed, BYTE *pbGreen, BYTE *pbBlue)
 {
 	PTOVERLAYTXT ptStats;
 

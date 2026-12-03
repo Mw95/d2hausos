@@ -14,7 +14,7 @@ struct __declspec(dllimport) Unicode
 	WORD wChar;
 	Unicode(WORD wCh = 0);
 	static int __fastcall strlen(const Unicode *pwszStr);
-	static char * __fastcall toUtf(char *pszDest, const Unicode *pwszSrc, int nCount);
+	static char *__fastcall toUtf(char *pszDest, const Unicode *pwszSrc, int nCount);
 };
 
 struct _PARAMS;
@@ -92,65 +92,65 @@ struct D2MCPGAMELIST
 
 struct _STDINT
 {
-	int (__fastcall *pfnRun)(INIT_PARAMS *pOptions);
+	int(__fastcall *pfnRun)(INIT_PARAMS *pOptions);
 };
 
-typedef int (__stdcall *PFNWINLOOP)(DWORD dwUnused);
-typedef int (__stdcall *PFNEDITKEY)(void *pvEdit, int nPos, char *pchKey);
-typedef int (__stdcall *PFNEDITPOST)(_PARAMS *ptParams);
+typedef int(__stdcall *PFNWINLOOP)(DWORD dwUnused);
+typedef int(__stdcall *PFNEDITKEY)(void *pvEdit, int nPos, char *pchKey);
+typedef int(__stdcall *PFNEDITPOST)(_PARAMS *ptParams);
 
-#define MAX_GAMELIST		1000
-#define GAMELIST_TICKS		5000
-#define DETAIL_TICKS		1000
-#define GAMETYPE_LANCREATE	8
-#define GAMETYPE_LANJOIN	9
+#define MAX_GAMELIST 1000
+#define GAMELIST_TICKS 5000
+#define DETAIL_TICKS 1000
+#define GAMETYPE_LANCREATE 8
+#define GAMETYPE_LANJOIN 9
 
 extern "C"
 {
-void * __stdcall SMemAlloc(unsigned int nBytes, const char *pszFile, int nLine, DWORD dwFlags);
-BOOL __stdcall SMemFree(void *pMemory, const char *pszFile, int nLine, DWORD dwFlags);
+	void *__stdcall SMemAlloc(unsigned int nBytes, const char *pszFile, int nLine, DWORD dwFlags);
+	BOOL __stdcall SMemFree(void *pMemory, const char *pszFile, int nLine, DWORD dwFlags);
 
-int __stdcall D2NetClientInit(int nMode, const char *pszHost);
-int __stdcall D2NetClientClose(void);
-int __stdcall D2NetGetRemoteConnection(void);
-int __stdcall D2NetSendToServer(BYTE bQueue, const BYTE *pbData, int nSize);
-int __stdcall D2NetGetCltSysMsg(BYTE *pbBuffer, DWORD dwSize);
+	int __stdcall D2NetClientInit(int nMode, const char *pszHost);
+	int __stdcall D2NetClientClose(void);
+	int __stdcall D2NetGetRemoteConnection(void);
+	int __stdcall D2NetSendToServer(BYTE bQueue, const BYTE *pbData, int nSize);
+	int __stdcall D2NetGetCltSysMsg(BYTE *pbBuffer, DWORD dwSize);
 
-int __fastcall StrNewTable(DWORD hArchive);
-void __fastcall StrDeleteTable(void);
-const Unicode * __fastcall StrGetStringByIndex(WORD wStringId);
+	int __fastcall StrNewTable(DWORD hArchive);
+	void __fastcall StrDeleteTable(void);
+	const Unicode *__fastcall StrGetStringByIndex(WORD wStringId);
 
-BOOL __stdcall D2WinSetBackground(HCELFILE hCelFile);
-int __stdcall D2WinLoop(PFNWINLOOP pfnPass);
-BOOL __stdcall D2WinQuitLoop(void);
-BOOL __stdcall D2WinSetCursor(HCELFILE hCelFile);
-BOOL __stdcall D2WinSetKeyFocus(HCHILDDATA hChild);
-BOOL __stdcall D2WinResizeWindow(int nResolution);
-BOOL __stdcall D2WinCreateParent(void);
-BOOL __stdcall D2WinCloseParent(void);
-HCHILDDATA __stdcall D2WinCreateChild(D2WIN_STRUCT *ptWindow);
-void __stdcall D2WinDestroyChild(HCHILDDATA *phChild);
-BOOL __fastcall D2WinChildSetEnabled(HCHILDDATA hChild, BOOL fEnabled);
-DWORD __fastcall D2WinArchiveGetArchive(void);
-HCELFILE __fastcall D2WinArchiveLoadCel(const char *pszName, DWORD dwType);
-void __fastcall D2WinArchiveFreeCel(HCELFILE hCelFile);
-BOOL __fastcall D2WinTextBoxAddLineUnicode(HCHILDDATA hChild, const Unicode *pwszText);
-BOOL __fastcall D2WinTextBoxAddLineUTF(HCHILDDATA hChild, const char *pszText);
-BOOL __fastcall D2WinClearTextBox(HCHILDDATA hChild);
-const Unicode * __fastcall D2WinTextBoxGetSelectedLine(HCHILDDATA hChild);
-int __fastcall D2WinTextBoxGetSelectedNum(HCHILDDATA hChild);
-int __fastcall D2WinTextBoxSetSelectedNum(HCHILDDATA hChild, int nLine);
-BOOL __fastcall D2WinTextBoxSetNumColumns(HCHILDDATA hChild, int nNumColumns);
-BOOL __fastcall D2WinTextBoxAddColumnTextUTF(HCHILDDATA hChild, const char *pszText, int nLine, int nColumn);
-BOOL __fastcall D2WinTextBoxSetColumnX(HCHILDDATA hChild, int nColumn, int nX);
-int __fastcall D2WinTextBoxGetLastLineNum(HCHILDDATA hChild);
-void __fastcall D2WinEditBoxSetKeyProc(HCHILDDATA hChild, PFNEDITKEY pfnKeyProc);
-void __fastcall D2WinEditBoxSetKeyPostProc(HCHILDDATA hChild, PFNEDITPOST pfnKeyPostProc);
-BOOL __fastcall D2WinEditBoxSetStringUnicode(HCHILDDATA hChild, const Unicode *pwszText);
-BOOL __fastcall D2WinEditBoxSetStringUTF(HCHILDDATA hChild, const char *pszText);
-const Unicode * __fastcall D2WinEditBoxGetString(HCHILDDATA hChild);
-int __stdcall D2WinEditBoxNumericCallback(void *pvEdit, int nPos, char *pchKey);
-void __fastcall D2WinEditBoxSetTabNext(HCHILDDATA hChild, HCHILDDATA hNext);
+	BOOL __stdcall D2WinSetBackground(HCELFILE hCelFile);
+	int __stdcall D2WinLoop(PFNWINLOOP pfnPass);
+	BOOL __stdcall D2WinQuitLoop(void);
+	BOOL __stdcall D2WinSetCursor(HCELFILE hCelFile);
+	BOOL __stdcall D2WinSetKeyFocus(HCHILDDATA hChild);
+	BOOL __stdcall D2WinResizeWindow(int nResolution);
+	BOOL __stdcall D2WinCreateParent(void);
+	BOOL __stdcall D2WinCloseParent(void);
+	HCHILDDATA __stdcall D2WinCreateChild(D2WIN_STRUCT *ptWindow);
+	void __stdcall D2WinDestroyChild(HCHILDDATA *phChild);
+	BOOL __fastcall D2WinChildSetEnabled(HCHILDDATA hChild, BOOL fEnabled);
+	DWORD __fastcall D2WinArchiveGetArchive(void);
+	HCELFILE __fastcall D2WinArchiveLoadCel(const char *pszName, DWORD dwType);
+	void __fastcall D2WinArchiveFreeCel(HCELFILE hCelFile);
+	BOOL __fastcall D2WinTextBoxAddLineUnicode(HCHILDDATA hChild, const Unicode *pwszText);
+	BOOL __fastcall D2WinTextBoxAddLineUTF(HCHILDDATA hChild, const char *pszText);
+	BOOL __fastcall D2WinClearTextBox(HCHILDDATA hChild);
+	const Unicode *__fastcall D2WinTextBoxGetSelectedLine(HCHILDDATA hChild);
+	int __fastcall D2WinTextBoxGetSelectedNum(HCHILDDATA hChild);
+	int __fastcall D2WinTextBoxSetSelectedNum(HCHILDDATA hChild, int nLine);
+	BOOL __fastcall D2WinTextBoxSetNumColumns(HCHILDDATA hChild, int nNumColumns);
+	BOOL __fastcall D2WinTextBoxAddColumnTextUTF(HCHILDDATA hChild, const char *pszText, int nLine, int nColumn);
+	BOOL __fastcall D2WinTextBoxSetColumnX(HCHILDDATA hChild, int nColumn, int nX);
+	int __fastcall D2WinTextBoxGetLastLineNum(HCHILDDATA hChild);
+	void __fastcall D2WinEditBoxSetKeyProc(HCHILDDATA hChild, PFNEDITKEY pfnKeyProc);
+	void __fastcall D2WinEditBoxSetKeyPostProc(HCHILDDATA hChild, PFNEDITPOST pfnKeyPostProc);
+	BOOL __fastcall D2WinEditBoxSetStringUnicode(HCHILDDATA hChild, const Unicode *pwszText);
+	BOOL __fastcall D2WinEditBoxSetStringUTF(HCHILDDATA hChild, const char *pszText);
+	const Unicode *__fastcall D2WinEditBoxGetString(HCHILDDATA hChild);
+	int __stdcall D2WinEditBoxNumericCallback(void *pvEdit, int nPos, char *pchKey);
+	void __fastcall D2WinEditBoxSetTabNext(HCHILDDATA hChild, HCHILDDATA hNext);
 }
 
 extern HCHILDDATA hButtonChild[1];

@@ -2,8 +2,7 @@
 #define D2RE_D2VIDTST_FAULT_H
 
 typedef BOOL (__stdcall *PFNMESSAGESOURCE)(DWORD dwError, char *pszBuffer, int nSize);
-typedef void (__stdcall *PFNASSERTHOOK)(const char *pszFile, int nLine,
-	const char *pszExpression);
+typedef void (__stdcall *PFNASSERTHOOK)(const char *pszFile, int nLine, const char *pszExpression);
 
 inline void * __cdecl operator new(unsigned int nSize, void *pMemory) { return pMemory; }
 inline void __cdecl operator delete(void *, void *) { }

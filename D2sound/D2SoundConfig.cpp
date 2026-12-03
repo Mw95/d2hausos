@@ -23,23 +23,17 @@ void __fastcall D2SoundLoadConfig(void)
 	sgtOptions.dwMasterVolume = 100;
 	sgtOptions.dwNpcSpeech = 2;
 	sgtOptions.dwOptionsMusic = 1;
-	if (StormSRegLoadValue("Diablo II", "Sound Mixer", 0,
-		&dwValue) && dwValue < 3)
+	if (StormSRegLoadValue("Diablo II", "Sound Mixer", 0, &dwValue) && dwValue < 3)
 		sgtOptions.dwSoundMixer = dwValue;
-	if (StormSRegLoadValue("Diablo II", "Master Volume", 0,
-		&dwValue) && dwValue <= 100)
+	if (StormSRegLoadValue("Diablo II", "Master Volume", 0, &dwValue) && dwValue <= 100)
 		sgtOptions.dwMasterVolume = dwValue;
-	if (StormSRegLoadValue("Diablo II", "Music Volume", 0,
-		&dwValue) && dwValue <= 100)
+	if (StormSRegLoadValue("Diablo II", "Music Volume", 0, &dwValue) && dwValue <= 100)
 		sgtOptions.dwMusicVolume = dwValue;
-	if (StormSRegLoadValue("Diablo II", "Positional Bias", 0,
-		&dwValue) && dwValue <= 100)
+	if (StormSRegLoadValue("Diablo II", "Positional Bias", 0, &dwValue) && dwValue <= 100)
 		sgtOptions.dwPositionalBias = dwValue;
-	if (StormSRegLoadValue("Diablo II", "NPC Speech", 0,
-		&dwValue) && dwValue < 3)
+	if (StormSRegLoadValue("Diablo II", "NPC Speech", 0, &dwValue) && dwValue < 3)
 		sgtOptions.dwNpcSpeech = dwValue;
-	if (StormSRegLoadValue("Diablo II", "Options Music", 0,
-		&dwValue) && dwValue <= 1)
+	if (StormSRegLoadValue("Diablo II", "Options Music", 0, &dwValue) && dwValue <= 1)
 		sgtOptions.dwOptionsMusic = dwValue;
 }
 

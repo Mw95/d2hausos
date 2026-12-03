@@ -51,7 +51,8 @@ struct UNIT
  	BYTE		bAnimEvent;
  	BYTE		unobserved_59[92 - 89];
  	struct UNITANIMREC	*ptAnimRecord;
- 	BYTE		unobserved_60[108 - 96];
+ 	BYTE		unobserved_60[104 - 96];
+ 	void		*hStats;
  	void		*uTypeData;
  	BYTE		abComponentVariations[16];
  	void		*ptInventory;
@@ -215,10 +216,16 @@ struct ARENA
 };
 
 struct CLIENT;
-typedef void (__fastcall *PFNLEAVEGAME)(DWORD dwGameId, WORD wClass, DWORD dwLevel, __int64 nExperience,
-	WORD wFlags, const char *pszName, BYTE *pbSummary);
+typedef void (__fastcall *PFNLEAVEGAME)(DWORD dwGameId, WORD wClass, DWORD dwLevel, __int64 nExperience, WORD wFlags, const char *pszName, BYTE *pbSummary);
 typedef void (__cdecl *PFNSERVERLOGMESSAGE)(int nLevel, const char *pszFormat, ...);
 typedef void (__fastcall *PFNSAVEDATABASEGUILD)(const char *pszTag, const BYTE *pbData, int nLength);
+struct WATCHERINFO
+{
+ 	DWORD		adwStats[10];
+ 	char		szDescription[128];
+ 	DWORD		adwCounts[5];
+};
+typedef void (__fastcall *PFNGETWATCHERINFO)(struct WATCHERINFO *ptInfo);
 struct EVENTCALLBACKTABLE
 {
  	void		*fpCloseGame;
@@ -233,6 +240,7 @@ struct EVENTCALLBACKTABLE
  	void		*pfnGuildEvent;
  	void		*pfnReportPlayer;
  	void		*pfnLevelUp;
+ 	PFNGETWATCHERINFO	pfnGetWatcherInfo;
 };
 
 #pragma pack(push, 1)
@@ -503,15 +511,11 @@ typedef TSExportTableSync<GAME, HASHKEY_NONE> GAMEDATATBL;
 
 typedef void (__fastcall *PFNCLOSEGAME)(WORD wGameId);
 typedef void (__fastcall *PFNGETDATABASECHARACTER)(char *szName, DWORD dwClientId);
-typedef void (__fastcall *PFNSAVEDATABASECHARACTER)(const char *pszName, const char *pszAccount,
-	BYTE *pbData, int nLength, DWORD dwTokenResult);
-typedef void (__fastcall *PFNENTERGAME)(DWORD dwGameId, char *szName, WORD wClass, DWORD dwLevel,
-	DWORD dwArg);
-typedef BOOL (__fastcall *PFNFINDPLAYERTOKEN)(char *szName, DWORD dwToken, WORD wGameId, char *szAccount,
-	DWORD *pdwResult);
+typedef void (__fastcall *PFNSAVEDATABASECHARACTER)(const char *pszName, const char *pszAccount, BYTE *pbData, int nLength, DWORD dwTokenResult);
+typedef void (__fastcall *PFNENTERGAME)(DWORD dwGameId, char *szName, WORD wClass, DWORD dwLevel, DWORD dwArg);
+typedef BOOL (__fastcall *PFNFINDPLAYERTOKEN)(char *szName, DWORD dwToken, WORD wGameId, char *szAccount, DWORD *pdwResult);
 typedef void (__fastcall *PFNUNLOCKDATABASECHARACTER)(char *szName);
-typedef void (__fastcall *PFNCALLBACK28)(char *szName, WORD wClass, DWORD dwLevel, __int64 nExperience,
-	DWORD dwFlags);
+typedef void (__fastcall *PFNCALLBACK28)(char *szName, WORD wClass, DWORD dwLevel, __int64 nExperience, DWORD dwFlags);
 
 #pragma pack(push, 1)
 struct GAMEPLAYERMSG
@@ -1758,10 +1762,8 @@ struct QUESTPARAM
 typedef struct QUESTPARAM QUESTPARAM;
 
 typedef void (__fastcall *PFNQUESTCALLBACK)(struct QUEST *pQuest, QUESTPARAM *pqParam);
-typedef BYTE (__fastcall *PFNQUESTSTATUSFILTER)(struct QUEST *pQuest, UNIT *hPlayer, void *pGameRecord,
-	void *pPlayerRecord, BYTE *pbStatus);
-typedef BYTE (__fastcall *PFNQUESTACTIVEFILTER)(struct QUEST *pQuest, int nNpcClass, UNIT *hPlayer,
-	void *pPlayerRecord);
+typedef BYTE (__fastcall *PFNQUESTSTATUSFILTER)(struct QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus);
+typedef BYTE (__fastcall *PFNQUESTACTIVEFILTER)(struct QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord);
 typedef BYTE (__fastcall *PFNQUESTSEQUENCE)(struct QUEST *pQuest);
 typedef BYTE (__fastcall *PFNQUESTTIMER)(GAME *ptGame, struct QUEST *pQuest);
 typedef void (__fastcall *PFNQUESTINIT)(struct QUEST *pQuest);
@@ -1948,7 +1950,8 @@ struct A2Q4RECORD
  	BYTE		field_02;
  	BYTE		field_03;
  	BYTE		bStatus2Pending;
- 	BYTE		unobserved_05[7];
+ 	BYTE		unobserved_05[3];
+ 	GAMEROOM	*hTomeRoom;
  	BYTE		bFirstJerhynOut;
  	BYTE		bJerhynSpawned;
  	BYTE		bBlockerMode2Set;
@@ -2232,6 +2235,7 @@ struct A4Q3RECORD
  	int			nHammers;
  	int			nGemsPerDrop;
  	BYTE		unobserved_18[4];
+ 	BYTE		bStoneGiven;
 };
 typedef struct A4Q3RECORD A4Q3RECORD;
 
@@ -2508,5 +2512,7 @@ struct SKILLEFFECT
  	PFNAREAAFFECT	pfnAreaAffect;
 };
 typedef struct SKILLEFFECT SKILLEFFECT;
+
+void __stdcall GameGetMemoryInfo(DWORD *pdwPoolSize, DWORD *pdwMaxPoolSize);
 
 #endif

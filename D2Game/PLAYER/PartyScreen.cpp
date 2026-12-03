@@ -146,8 +146,7 @@ void __fastcall PartyScreenOnHostile(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, D
 		PlayerListSendFlags(ptGame, hTarget, hUnit);
 		return;
 	}
-	if (!PlayerListTestFlag(hUnit, hTarget, 8)
-		&& D2CommonStatsUnitGetValue(hTarget, STAT_LEVEL) < PARTY_MIN_LEVEL)
+	if (!PlayerListTestFlag(hUnit, hTarget, 8) && D2CommonStatsUnitGetValue(hTarget, STAT_LEVEL) < PARTY_MIN_LEVEL)
 		return;
 	fDeclared = FALSE;
 	if (dwArg)
@@ -267,8 +266,7 @@ static const PARTYCOMMAND sgcptPartyCommands[10] =
 	{ PartyScreenOnLeave },
 };
 
-void __fastcall PartyScreenCommand(GAME *ptGame, UNIT *hUnit, int eCommand  ,
-	DWORD dwUnitId, DWORD dwArg)
+void __fastcall PartyScreenCommand(GAME *ptGame, UNIT *hUnit, int eCommand  , DWORD dwUnitId, DWORD dwArg)
 {
 	UNIT *hTarget;
 

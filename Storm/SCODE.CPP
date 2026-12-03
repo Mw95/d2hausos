@@ -443,8 +443,7 @@ BOOL CODEGEN::SCodeGenerate(const char *pszSpec, const char **ppszError)
 							default:
 								__assume(0);
 							}
-							if (ptOperand->bField == nForm && anFields[nForm] == nUse &&
-								(nSlot == 0 || nSlot == 1 || nSlot == 2 || !chOp || !SStrChr("&|^+-", chOp)))
+							if (ptOperand->bField == nForm && anFields[nForm] == nUse && (nSlot == 0 || nSlot == 1 || nSlot == 2 || !chOp || !SStrChr("&|^+-", chOp)))
 							{
 								if (*pbSlot && !ptOperand->bIndex)
 								{
@@ -459,9 +458,7 @@ BOOL CODEGEN::SCodeGenerate(const char *pszSpec, const char **ppszError)
 									{
 										for (bField = 9; bField >= 1; bField--)
 										{
-											if (bField != CODEFIELD_W && (anFields[bField] == CODEUSE_NONE ||
-												(anFields[bField] == CODEUSE_REGISTER &&
-												!SStrChr(pch, sgcszCodeFields[bField]))))
+											if (bField != CODEFIELD_W && (anFields[bField] == CODEUSE_NONE || (anFields[bField] == CODEUSE_REGISTER && !SStrChr(pch, sgcszCodeFields[bField]))))
 											{
 												bReg = bField;
 												break;
@@ -476,8 +473,7 @@ BOOL CODEGEN::SCodeGenerate(const char *pszSpec, const char **ppszError)
 													bOwner = 0;
 													for (nOperand = 0; nOperand < 5; nOperand++)
 														if (abSlotRegs[nOperand] == bField)
-															bOwner = (BYTE)(SStrChr(sgcszCodeFields,
-																sgcszCodeSlots[nOperand]) - sgcszCodeFields);
+															bOwner = (BYTE)(SStrChr(sgcszCodeFields, sgcszCodeSlots[nOperand]) - sgcszCodeFields);
 													if (bOwner)
 														bReg = SCodeFieldRead(pch, bOwner, FALSE) ? 0 : bField;
 												}
@@ -486,10 +482,7 @@ BOOL CODEGEN::SCodeGenerate(const char *pszSpec, const char **ppszError)
 									}
 									if (!bReg)
 									{
-										if (tDest.bField && !tDest.bIndex && !tDest.bByte && !tDest.bPointer &&
-											anFields[tDest.bField] == CODEUSE_REGISTER &&
-											tSource.bField != tDest.bField &&
-											!SCodeFieldRead(pch, tDest.bField, TRUE))
+										if (tDest.bField && !tDest.bIndex && !tDest.bByte && !tDest.bPointer && anFields[tDest.bField] == CODEUSE_REGISTER && tSource.bField != tDest.bField && !SCodeFieldRead(pch, tDest.bField, TRUE))
 											bReg = tDest.bField;
 										else if (tSource.bField != CODEFIELD_W)
 											bReg = CODEFIELD_W;
@@ -517,8 +510,7 @@ BOOL CODEGEN::SCodeGenerate(const char *pszSpec, const char **ppszError)
 				}
 				else
 				{
-			if (!SCodeFieldRead(pch + 1, tDest.bField, TRUE) && anFields[tDest.bField] != CODEUSE_POINTER &&
-						!tDest.bIndex && !tDest.bPointer)
+			if (!SCodeFieldRead(pch + 1, tDest.bField, TRUE) && anFields[tDest.bField] != CODEUSE_POINTER && !tDest.bIndex && !tDest.bPointer)
 						tStep = tDest;
 					else if (tSource.bField == CODEFIELD_W && !tSource.bIndex && !tSource.bPointer)
 						tStep = tSource;
@@ -529,17 +521,14 @@ BOOL CODEGEN::SCodeGenerate(const char *pszSpec, const char **ppszError)
 						for (nSide = 0; nSide <= 1; nSide++)
 						{
 							ptOperand = nSide ? &tOperand : &tSource;
-							if (!(ptOperand->bIndex || ptOperand->bPointer) &&
-								(anFields[ptOperand->bField] == CODEUSE_REGISTER ||
-								anFields[ptOperand->bField] == CODEUSE_ALLOCATED))
+							if (!(ptOperand->bIndex || ptOperand->bPointer) && (anFields[ptOperand->bField] == CODEUSE_REGISTER || anFields[ptOperand->bField] == CODEUSE_ALLOCATED))
 							{
 								bRead = ptOperand->bField;
 								if (anFields[ptOperand->bField] == CODEUSE_ALLOCATED)
 								{
 									for (nOperand = 0; nOperand < 5; nOperand++)
 										if (abSlotRegs[nOperand] == ptOperand->bField)
-											bRead = (BYTE)(SStrChr(sgcszCodeFields, sgcszCodeSlots[nOperand]) -
-												sgcszCodeFields);
+											bRead = (BYTE)(SStrChr(sgcszCodeFields, sgcszCodeSlots[nOperand]) - sgcszCodeFields);
 								}
 						if (!SCodeFieldRead(pch + 1, bRead, FALSE))
 									tStep = *ptOperand;
@@ -650,8 +639,7 @@ BOOL CODEGEN::SCodeGenerate(const char *pszSpec, const char **ppszError)
 				break;
 			}
 			bX = ptFirst->tDest.bField;
-			if (ptNext->tDest.bField == bX || ptNext->tSource.bField == bX ||
-				ptNext->tDest.bIndex == bX || ptNext->tSource.bIndex == bX)
+			if (ptNext->tDest.bField == bX || ptNext->tSource.bField == bX || ptNext->tDest.bIndex == bX || ptNext->tSource.bIndex == bX)
 				break;
 		}
 	}
@@ -724,23 +712,15 @@ BOOL CODEGEN::SCodeGenerate(const char *pszSpec, const char **ppszError)
 	ptPrev = ptGen->tInstList.Head();
 	for (ptInst = ptPrev->m_link.Next(); ptInst; ptInst = ptInst->m_link.Next())
 	{
-		if ((ptInst->tSource.bField && ptInst->tSource.bField == ptPrev->tDest.bField) ||
-			(ptInst->tSource.bIndex && ptInst->tSource.bIndex == ptPrev->tDest.bField) ||
-			(ptInst->tDest.bField && ptInst->tDest.bField == ptPrev->tDest.bField &&
-			ptInst->dwOp != CODEOP_MOVE))
+		if ((ptInst->tSource.bField && ptInst->tSource.bField == ptPrev->tDest.bField) || (ptInst->tSource.bIndex && ptInst->tSource.bIndex == ptPrev->tDest.bField) || (ptInst->tDest.bField && ptInst->tDest.bField == ptPrev->tDest.bField && ptInst->dwOp != CODEOP_MOVE))
 		{
 			int anWritten[10];
 
 			SMemZero(anWritten, sizeof(anWritten));
 			SMemZero(anRead, sizeof(anRead));
-			for (ptNext = ptInst; (INT_PTR)ptNext > 0;
-				ptNext = ptGen->tInstList.LinkNext(ptNext))
+			for (ptNext = ptInst; (INT_PTR)ptNext > 0; ptNext = ptGen->tInstList.LinkNext(ptNext))
 			{
-				if ((DWORD)ptNext > (DWORD)ptInst &&
-					!(ptNext->tSource.bField && anWritten[ptNext->tSource.bField]) &&
-					!(ptNext->tSource.bIndex && anWritten[ptNext->tSource.bIndex]) &&
-					(!ptNext->tDest.bField ||
-					(!anWritten[ptNext->tDest.bField] && !anRead[ptNext->tDest.bField])))
+				if ((DWORD)ptNext > (DWORD)ptInst && !(ptNext->tSource.bField && anWritten[ptNext->tSource.bField]) && !(ptNext->tSource.bIndex && anWritten[ptNext->tSource.bIndex]) && (!ptNext->tDest.bField || (!anWritten[ptNext->tDest.bField] && !anRead[ptNext->tDest.bField])))
 				{
 					ptGen->tInstList.LinkNode(ptNext, LINK_BEFORE, ptInst);
 					break;
@@ -770,8 +750,7 @@ BOOL CODEGEN::SCodeGenerate(const char *pszSpec, const char **ppszError)
 	}
 
 	ptGen->tBody.dwBytes = (DWORD)(pbOut - ptGen->Body());
-	ptGen->tEnd.dwBytes = (DWORD)(ptGen->WriteEnd(ptGen->tEnd.pbBuffer) -
-		ptGen->tEnd.pbBuffer);
+	ptGen->tEnd.dwBytes = (DWORD)(ptGen->WriteEnd(ptGen->tEnd.pbBuffer) - ptGen->tEnd.pbBuffer);
 	ptGen->SCodeGenClear();
 	return TRUE;
 
@@ -785,10 +764,7 @@ int CODEGEN::SCodeGenMaxSize(BYTE bField)
 	nMax = 0;
 	STORM_ITERATE(INST, ptGen->tInstList, ptInst)
 	{
-		if ((ptInst->tDest.bField == bField && !ptInst->tDest.bIndex &&
-			ptInst->tDest.bPointer) ||
-			(ptInst->tSource.bField == bField && !ptInst->tSource.bIndex &&
-			ptInst->tSource.bPointer))
+		if ((ptInst->tDest.bField == bField && !ptInst->tDest.bIndex && ptInst->tDest.bPointer) || (ptInst->tSource.bField == bField && !ptInst->tSource.bIndex && ptInst->tSource.bPointer))
 		{
 			if (ptInst->field_14 > nMax)
 				nMax = ptInst->field_14;
@@ -797,8 +773,7 @@ int CODEGEN::SCodeGenMaxSize(BYTE bField)
 	return nMax;
 }
 
-void CODEGEN::SCodeGenAddInst(int nSize, CODEOPERAND tDest, CODEOPERAND tSource,
-	CODEOPERAND tOperand, char chOp)
+void CODEGEN::SCodeGenAddInst(int nSize, CODEOPERAND tDest, CODEOPERAND tSource, CODEOPERAND tOperand, char chOp)
 {
 	CODEGEN *ptGen = this;
 	BYTE bDestByte;
@@ -829,9 +804,7 @@ void CODEGEN::SCodeGenAddInst(int nSize, CODEOPERAND tDest, CODEOPERAND tSource,
 		if (tOperand.bField && !bOperandByte && !tOperand.bIndex && !tOperand.bPointer)
 			tOperand.bByte = 1;
 	}
-	if ((tOperand.bField && chOp && (CODE_SAME(tDest, tOperand) && !CODE_SAME(tDest, tSource))) ||
-		((tSource.bField == CODEFIELD_0 || tSource.bField == CODEFIELD_1) &&
-		tOperand.bField != CODEFIELD_0 && tOperand.bField != CODEFIELD_1))
+	if ((tOperand.bField && chOp && (CODE_SAME(tDest, tOperand) && !CODE_SAME(tDest, tSource))) || ((tSource.bField == CODEFIELD_0 || tSource.bField == CODEFIELD_1) && tOperand.bField != CODEFIELD_0 && tOperand.bField != CODEFIELD_1))
 	{
 		tSwap = tSource;
 		tSource = tOperand;
@@ -951,15 +924,13 @@ BYTE * CODEEMIT::WriteInst(BYTE *pbOut, INST *ptInst)
 		}
 		return pbOut;
 	}
-	if (ptInst->dwOp == CODEOP_MOVE && ptInst->tDest.bField == CODEFIELD_0 &&
-		!ptInst->tSource.bPointer && !ptInst->tSource.bIndex)
+	if (ptInst->dwOp == CODEOP_MOVE && ptInst->tDest.bField == CODEFIELD_0 && !ptInst->tSource.bPointer && !ptInst->tSource.bIndex)
 	{
 		ptInst->dwOp = CODEOP_XOR;
 		ptInst->tDest = sgtCodeNone;
 	}
 	nForm = 0;
-	if (ptInst->tSource.bField == CODEFIELD_0 || ptInst->tSource.bField == CODEFIELD_1 ||
-		!ptInst->tSource.bField)
+	if (ptInst->tSource.bField == CODEFIELD_0 || ptInst->tSource.bField == CODEFIELD_1 || !ptInst->tSource.bField)
 		nForm = 2;
 	else if (ptInst->tDest.bPointer || ptInst->tDest.bIndex)
 		nForm = 1;
@@ -979,8 +950,7 @@ BYTE * CODEEMIT::WriteInst(BYTE *pbOut, INST *ptInst)
 		ptReg = &ptInst->tDest;
 		ptMem = &ptInst->tSource;
 	}
-	if (ptMem->bPointer && !ptMem->bIndex &&
-		(ptMem->bField == CODEFIELD_S || ptMem->bField == CODEFIELD_D))
+	if (ptMem->bPointer && !ptMem->bIndex && (ptMem->bField == CODEFIELD_S || ptMem->bField == CODEFIELD_D))
 		bModRM = sgcabCodeRegs[ptMem->bField];
 	else if (ptMem->bPointer || ptMem->bIndex)
 	{
@@ -1029,8 +999,7 @@ BYTE * CODEEMIT::WriteEnd(BYTE *pbOut)
 	return pbOut + 4;
 }
 
-BOOL __stdcall SCodeCompile(const char *pszPrologue, const char *pszCode, const char **ppszError,
-	DWORD dwMaxIterations, DWORD dwFlags, HANDLE *phCode)
+BOOL __stdcall SCodeCompile(const char *pszPrologue, const char *pszCode, const char **ppszError, DWORD dwMaxIterations, DWORD dwFlags, HANDLE *phCode)
 {
 	char szPrologue[256];
 	char szCode[256];
@@ -1116,8 +1085,7 @@ BOOL __stdcall SCodeCompile(const char *pszPrologue, const char *pszCode, const 
 			SMemCopy(pbTail, tGen.End(), tGen.EndBytes());
 			for (dwCopy = 0; dwCopy <= dwCopies; dwCopy++)
 			{
-				ptStream->apbPrologueEntries[dwCopy] = ptStream->pbPrologue + tGen.BodyBytes() * (dwCopies
-					- dwCopy);
+				ptStream->apbPrologueEntries[dwCopy] = ptStream->pbPrologue + tGen.BodyBytes() * (dwCopies - dwCopy);
 				ptStream->apbTailEntries[dwCopy] = ptStream->pbTail + tGen.BodyBytes() * (dwCopies - dwCopy);
 			}
 		}
@@ -1215,8 +1183,7 @@ BOOL __stdcall SCodeExecute(HANDLE hCode, SCODEPARAM *ptParam)
 			{
 				ptCode->pbEntry = ptCode->apbPrologueEntries[dwBeforeDwords];
 				*(DWORD *)(ptCode->pbPrologue + ptCode->dwPrologueBytes - 4) =
-					(DWORD)ptCode->apbEntries[dwDwordCount] - (DWORD)(ptCode->pbPrologue
-						+ ptCode->dwPrologueBytes);
+					(DWORD)ptCode->apbEntries[dwDwordCount] - (DWORD)(ptCode->pbPrologue + ptCode->dwPrologueBytes);
 				*(DWORD *)(ptCode->pbBody + ptCode->dwBodyBytes - 4)
 					= (DWORD)ptCode->apbTailEntries[dwAfterDwords] -
 					(DWORD)(ptCode->pbBody + ptCode->dwBodyBytes);
@@ -1314,8 +1281,7 @@ CodeRowsDone:
 	}
 	return TRUE;
 }
-BOOL __stdcall SCodeGetJumps(HANDLE hCode, BYTE ***pppbEntries, DWORD **ppdwPrologueJump,
-	DWORD **ppdwBodyJump, DWORD **ppdwTailJump)
+BOOL __stdcall SCodeGetJumps(HANDLE hCode, BYTE ***pppbEntries, DWORD **ppdwPrologueJump, DWORD **ppdwBodyJump, DWORD **ppdwTailJump)
 {
 	STREAM *ptStream;
 	ptStream = (STREAM *)hCode;
@@ -1352,7 +1318,6 @@ BOOL __stdcall SCodeGetListing(const char *pszCode, char *pszBuffer, DWORD dwBuf
 		*pszBuffer = 0;
 		return FALSE;
 	}
-	SStrCopy(pszBuffer, (const char *)tGen.Body(),
-		dwBufferSize >= tGen.BodyBytes() + 1 ? tGen.BodyBytes() + 1 : dwBufferSize);
+	SStrCopy(pszBuffer, (const char *)tGen.Body(), dwBufferSize >= tGen.BodyBytes() + 1 ? tGen.BodyBytes() + 1 : dwBufferSize);
 	return TRUE;
 }

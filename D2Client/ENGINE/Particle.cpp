@@ -135,8 +135,7 @@ void __stdcall ParticleSetSpeed(UNIT *ptUnit, DWORD dwSpeedX, DWORD dwSpeedY, DW
 	}
 }
 
-void __stdcall ParticleSetAcceleration(UNIT *ptUnit, DWORD dwAccelX, DWORD dwAccelY, DWORD dwAccelZ,
-	DWORD dwWhole)
+void __stdcall ParticleSetAcceleration(UNIT *ptUnit, DWORD dwAccelX, DWORD dwAccelY, DWORD dwAccelZ, DWORD dwWhole)
 {
 	PARTICLE *ptParticle = GfxUnitGetParticle(ptUnit);
 	if (!ptParticle)
@@ -271,16 +270,14 @@ void __stdcall ParticleUpdate(UNIT *ptUnit)
 		D2CommonEnvScreenToTilePair(&ptParticle->nX, &ptParticle->nY);
 		ptParticle->nZ = -(ptParticle->nScreenHeight << 11);
 	}
-	else if (!(dwFlags & 32) && ptParticle->nX >> 11 <= ptParticle->nEndX
-			&& ptParticle->nY >> 11 <= ptParticle->nEndY && ptParticle->nZ >> 11 <= ptParticle->nEndZ)
+	else if (!(dwFlags & 32) && ptParticle->nX >> 11 <= ptParticle->nEndX && ptParticle->nY >> 11 <= ptParticle->nEndY && ptParticle->nZ >> 11 <= ptParticle->nEndZ)
 	{
 		ptParticle->nX = ptParticle->nEndX << 11;
 		ptParticle->nY = ptParticle->nEndY << 11;
 		ptParticle->nZ = ptParticle->nEndZ << 11;
 		ptParticle->dwFlags = dwFlags | 1;
 	}
-	else if ((dwFlags & 32) && ptParticle->nX >> 11 >= ptParticle->nEndX
-			&& ptParticle->nY >> 11 >= ptParticle->nEndY && ptParticle->nZ >> 11 >= ptParticle->nEndZ)
+	else if ((dwFlags & 32) && ptParticle->nX >> 11 >= ptParticle->nEndX && ptParticle->nY >> 11 >= ptParticle->nEndY && ptParticle->nZ >> 11 >= ptParticle->nEndZ)
 	{
 		ptParticle->nX = ptParticle->nEndX << 11;
 		ptParticle->nY = ptParticle->nEndY << 11;
@@ -301,7 +298,8 @@ void __fastcall ParticleSetFall(UNIT *ptUnit, DWORD dwHeight, DWORD dwSteps)
 	int nSteps;
 	int nFall;
 
-	if (ptParticle) {
+	if (ptParticle)
+	{
 		ptParticle->dwFlags |= 2;
 		ptParticle->nSteps = (int)dwSteps;
 		if ((int)dwSteps < 1)
@@ -315,7 +313,8 @@ void __fastcall ParticleSetFall(UNIT *ptUnit, DWORD dwHeight, DWORD dwSteps)
 		ptParticle->nSpeedX = 0;
 		nFall = ptParticle->nAccelZ * nSteps * nSteps;
 		ptParticle->nSpeedY = 0;
-		ptParticle->nSpeedZ = (-(int)(dwHeight << 11) - nFall / 2) / nSteps; }
+		ptParticle->nSpeedZ = (-(int)(dwHeight << 11) - nFall / 2) / nSteps;
+	}
 }
 
 void __fastcall ParticleSetOnSourceUnit(UNIT *ptUnit)

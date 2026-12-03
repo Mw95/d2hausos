@@ -11,8 +11,7 @@ void __fastcall UnitModeWalkToPoint(UNIT *hUnit, int nX, int nY);
 DWORD __fastcall UnitModeFindPathToUnit(UNIT *ptUnit, DWORD eTOU, DWORD dwId);
 BOOL __fastcall UnitModeUpdateWalkStep(UNIT *hUnit);
 void __fastcall UnitModeSendActionOnUnit(WORD wTOU, DWORD dwId);
-void __fastcall UnitModeSendCommandMessage(DWORD dwCmd, UNIT *ptUnit, DWORD dwArg3, DWORD dwArg4,
-	DWORD dwUnused5);
+void __fastcall UnitModeSendCommandMessage(DWORD dwCmd, UNIT *ptUnit, DWORD dwArg3, DWORD dwArg4, DWORD dwUnused5);
 void __fastcall UnitModeApplyCommand(DWORD dwCmd, UNIT *ptUnit, DWORD dwArg3, DWORD dwArg4, DWORD dwUnused5);
 BOOL __fastcall UnitModeDispatchByType(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptArgs, DWORD dwForce);
 
@@ -50,10 +49,7 @@ DWORD __fastcall UnitModeFindPathToPoint(UNIT *ptUnit, DWORD dwX, DWORD dwY)
 	return D2CommonPathCompute(hPath, ptUnit);
 }
 
-void __fastcall UnitModeApplyServerPosition(UNIT *ptUnit, DWORD dwServerX, DWORD dwServerY,
-	DWORD dwToleranceKind,
-	DWORD dwTargetX,
-	DWORD dwTargetY)
+void __fastcall UnitModeApplyServerPosition(UNIT *ptUnit, DWORD dwServerX, DWORD dwServerY, DWORD dwToleranceKind, DWORD dwTargetX, DWORD dwTargetY)
 {
 	int nX = (int)dwServerX;
 	int nY = (int)dwServerY;
@@ -387,8 +383,7 @@ void __fastcall UnitModeSendActionOnUnit(WORD wTOU, DWORD dwId)
 	MsgSendCommandTwoDwords(19, wTOU, dwId);
 }
 
-void __fastcall UnitModeSendCommandMessage(DWORD dwCmd, UNIT *ptUnit, DWORD dwArg3, DWORD dwArg4,
-	DWORD dwUnused5)
+void __fastcall UnitModeSendCommandMessage(DWORD dwCmd, UNIT *ptUnit, DWORD dwArg3, DWORD dwArg4, DWORD dwUnused5)
 {
 	if (dwCmd == 19)
 		return;
@@ -580,8 +575,7 @@ void __fastcall UnitModeRunKeptCommand(UNIT *ptUnit)
 					hSkill = D2CommonUnitGetRightSkill(ptUnit);
 					break;
 				}
-				if (hSkill
-					&& ((SKILLSTXT *)D2CommonDataTblsGetSkill(D2CommonSkillsGetNodeType(hSkill)))->SelectDead)
+				if (hSkill && ((SKILLSTXT *)D2CommonDataTblsGetSkill(D2CommonSkillsGetNodeType(hSkill)))->SelectDead)
 					break;
 				SelectSetUnitHeld(0);
 				return;

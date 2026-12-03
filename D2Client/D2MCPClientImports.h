@@ -125,17 +125,17 @@
 
 #ifndef D2MCPClientToMCPSendBareFirst
 #define D2MCPClientToMCPSendBareFirst() \
-	((BOOL)((DWORD (__cdecl *)(void))D2MCPClientOrdinal10024)())
+	((BOOL)((DWORD(__cdecl *)(void))D2MCPClientOrdinal10024)())
 #endif
 
 #ifndef D2MCPClientToMCPSendBareSecond
 #define D2MCPClientToMCPSendBareSecond() \
-	((BOOL)((DWORD (__cdecl *)(void))D2MCPClientOrdinal10025)())
+	((BOOL)((DWORD(__cdecl *)(void))D2MCPClientOrdinal10025)())
 #endif
 
 #ifndef D2MCPClientToMCPSendBareThird
 #define D2MCPClientToMCPSendBareThird() \
-	((BOOL)((DWORD (__cdecl *)(void))D2MCPClientOrdinal10026)())
+	((BOOL)((DWORD(__cdecl *)(void))D2MCPClientOrdinal10026)())
 #endif
 
 #ifndef D2MCPClientToMCPSendLadder
@@ -250,7 +250,7 @@
 
 #ifndef D2MCPClientToMCPSendNewsRequest
 #define D2MCPClientToMCPSendNewsRequest() \
-	((BOOL)((DWORD (__cdecl *)(void))D2MCPClientOrdinal10049)())
+	((BOOL)((DWORD(__cdecl *)(void))D2MCPClientOrdinal10049)())
 #endif
 
 #ifndef D2MCPClientD2MCPConnectRaw

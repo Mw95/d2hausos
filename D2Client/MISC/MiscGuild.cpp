@@ -1,7 +1,6 @@
 #include "D2Client.h"
 
-BOOL __fastcall GuildReceiveSavePiece(BYTE *pbArg1, WORD wChunkSize, WORD wOffset, WORD wTotalSize,
-	BYTE *pbArg5)
+BOOL __fastcall GuildReceiveSavePiece(BYTE *pbArg1, WORD wChunkSize, WORD wOffset, WORD wTotalSize, BYTE *pbArg5)
 {
 	if (!wTotalSize || !wChunkSize)
 		return FALSE;
@@ -10,8 +9,7 @@ BOOL __fastcall GuildReceiveSavePiece(BYTE *pbArg1, WORD wChunkSize, WORD wOffse
 	D2CommonGuildsReceiveSave(sgtGame.dwGuildData, pbArg1, wChunkSize, wOffset, wTotalSize, pbArg5);
 	return TRUE;
 }
-BOOL __fastcall GuildReceiveRosterPiece(BYTE *pbArg1, WORD wChunkSize, WORD wOffset, WORD wTotalSize,
-	BYTE *pbArg5)
+BOOL __fastcall GuildReceiveRosterPiece(BYTE *pbArg1, WORD wChunkSize, WORD wOffset, WORD wTotalSize, BYTE *pbArg5)
 {
 	if (!wTotalSize || !wChunkSize)
 		return FALSE;

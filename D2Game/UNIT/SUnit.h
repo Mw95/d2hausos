@@ -3,7 +3,7 @@
 
 #include "../D2game.h"
 
-typedef void (__fastcall *PFNSUNITCALLBACK)(GAME *ptGame, UNIT *hUnit, void *pArg);
+typedef void(__fastcall *PFNSUNITCALLBACK)(GAME *ptGame, UNIT *hUnit, void *pArg);
 
 void __fastcall SUnitFree(GAME *ptGame, UNIT *ptUnit);
 UNIT *__fastcall SUnitGetNextInList(UNIT *ptUnit);
@@ -11,8 +11,7 @@ void __fastcall SUnitUpdateClients(GAME *ptGame, UNIT *ptUnit, GAMEROOM *hPrevRo
 void __fastcall SUnitFreeTiles(GAME *ptGame);
 void __fastcall SUnitWarp(GAME *ptGame, UNIT *hTarget, UNIT *hTile);
 void __fastcall SUnitInitSeed(UNIT *ptUnit, D2SEED *ptSeed);
-UNIT *__fastcall SUnitCreate(DWORD eType, DWORD dwClassId, int nX, int nY, GAME *ptGame, GAMEROOM *hRoom,
-	DWORD dwFlags, DWORD dwMode, DWORD dwUnitId);
+UNIT *__fastcall SUnitCreate(DWORD eType, DWORD dwClassId, int nX, int nY, GAME *ptGame, GAMEROOM *hRoom, DWORD dwFlags, DWORD dwMode, DWORD dwUnitId);
 UNIT *__fastcall SUnitFind(GAME *ptGame, DWORD eType, DWORD dwId);
 UNIT *__fastcall SUnitGetOwner(GAME *ptGame, UNIT *ptUnit);
 void __fastcall SUnitPlace(UNIT *ptUnit, int nX, int nY, GAME *ptGame, GAMEROOM *hRoom, BOOL bNoFlag);
@@ -22,8 +21,7 @@ CLIENT *__fastcall SUnitGetClient(UNIT *ptUnit);
 void __fastcall SUnitReset(GAME *ptGame, UNIT *ptUnit);
 void __fastcall SUnitSetEvent(UNIT *ptUnit, WORD wEvent, UNIT *hOther);
 void __fastcall SUnitResetAnim(UNIT *ptUnit);
-UNIT *__fastcall SUnitSpawnPreset(GAME *ptGame, GAMEROOM *hRoom, int eType, int nClass, int nX, int nY,
-	DWORD dwMode, DWORD dwUnused);
+UNIT *__fastcall SUnitSpawnPreset(GAME *ptGame, GAMEROOM *hRoom, int eType, int nClass, int nX, int nY, DWORD dwMode, DWORD dwUnused);
 void __fastcall SUnitSpawnRoomPresets(GAME *ptGame, GAMEROOM *hRoom);
 void __fastcall SUnitUpdateTarget(GAME *ptGame, UNIT *hUnit);
 UNIT *__stdcall SUnitGetTarget(GAME *ptGame, UNIT *hUnit);
@@ -56,8 +54,7 @@ BOOL __fastcall SUnitIsTargetAlly(GAME *ptGame, UNIT *hUnit, UNIT *hOther, int n
 BOOL __fastcall SUnitIsAlly(GAME *ptGame, UNIT *hUnit, UNIT *hOther);
 void __fastcall SUnitSetAlignment(UNIT *hUnit, BYTE eAlignNew);
 void __fastcall SUnitSetStateEndLinked(UNIT *hUnit, BOOL bSet);
-BOOL __fastcall SUnitMoveToRoom(GAME *ptGame, UNIT *hUnit, GAMEROOM *hRoom, int nX, int nY, BOOL bExact,
-	BOOL bTeleported);
+BOOL __fastcall SUnitMoveToRoom(GAME *ptGame, UNIT *hUnit, GAMEROOM *hRoom, int nX, int nY, BOOL bExact, BOOL bTeleported);
 WORD __fastcall SUnitGetParty(UNIT *hUnit);
 
 #endif

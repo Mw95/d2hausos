@@ -166,8 +166,7 @@ DWORD __stdcall D2QSSocketReceiveThread(void *pContext)
 		Sleep(0);
 	while (!pSocket->fStop)
 	{
-		if (!pSocket->ptConnection || pSocket->ptConnection->fClosing
-			|| pSocket->ptConnection->dwFailedStep)
+		if (!pSocket->ptConnection || pSocket->ptConnection->fClosing || pSocket->ptConnection->dwFailedStep)
 			break;
 		fReadable = SafesockCanRead(pSocket->ptConnection);
 		if (!pSocket->ptConnection || pSocket->ptConnection->fClosing)
@@ -206,8 +205,7 @@ DWORD __stdcall D2QSSocketConnectThread(void *pContext)
 	D2QSSOCKET *pSocket;
 
 	pSocket = (D2QSSOCKET *)pContext;
-	pSocket->ptConnection = SafesockConnect(pSocket->szIpAddr, pSocket->dwPort,
-		D2QSSocketReceiveThread, pSocket, pSocket->szName);
+	pSocket->ptConnection = SafesockConnect(pSocket->szIpAddr, pSocket->dwPort, D2QSSocketReceiveThread, pSocket, pSocket->szName);
 	return TRUE;
 }
 
@@ -217,8 +215,7 @@ void __stdcall D2QSSocketStart(D2QSSOCKET *pSocket)
 		return;
 	pSocket->fStop = FALSE;
 	pSocket->hMsgEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
-	pSocket->hConnectThread = CreateThread(NULL, 0, D2QSSocketConnectThread, pSocket, 0,
-		&pSocket->dwConnectThreadId);
+	pSocket->hConnectThread = CreateThread(NULL, 0, D2QSSocketConnectThread, pSocket, 0, &pSocket->dwConnectThreadId);
 	while (WaitForSingleObject(pSocket->hConnectThread, 0))
 		Sleep(10);
 }
@@ -230,8 +227,7 @@ HANDLE __stdcall D2QSSocketStartAsync(D2QSSOCKET *pSocket)
 		return NULL;
 	pSocket->fStop = FALSE;
 	pSocket->hMsgEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
-	pSocket->hConnectThread = CreateThread(NULL, 0, D2QSSocketConnectThread, pSocket, 0,
-		&pSocket->dwConnectThreadId);
+	pSocket->hConnectThread = CreateThread(NULL, 0, D2QSSocketConnectThread, pSocket, 0, &pSocket->dwConnectThreadId);
 	return pSocket->hConnectThread;
 }
 void __stdcall D2QSSocketStop(D2QSSOCKET *pSocket)
@@ -245,11 +241,11 @@ D2QSSOCKET * __stdcall D2QSSocketCreate(const char *szIpAddr, DWORD nPort, const
 	D2QSSOCKET *pSocket;
 	int i;
 
-#line 425
+#line 432
 	D2ASSERT(szIpAddr);
-#line 426
+#line 433
 	D2ASSERT(strlen(szIpAddr) < MAX_PATH-1);
-#line 428
+#line 435
 	pSocket = (D2QSSOCKET *)D2ALLOC2(sizeof(D2QSSOCKET));
 	if (pSocket)
 	{
@@ -289,7 +285,7 @@ void __stdcall D2QSSocketDestroy(D2QSSOCKET *pSocket)
 		SafesockClose(pSocket->ptConnection);
 		pSocket->ptConnection = NULL;
 	}
-#line 475
+#line 482
 	D2FREE2(pSocket);
 }
 

@@ -3,13 +3,13 @@
 #include "D2Macros.h"
 
 VIDEOENTRY gatVideos[6] =
-{
-	{ 0, "d2_promo.bik" },
-	{ 1, "d2intro%s.bik", 1, 1 },
-	{ 2, "ACT02START%s.BIK", 1, 1 },
-	{ 3, "ACT03START%s.BIK", 1, 1 },
-	{ 4, "ACT04START%s.BIK", 1, 1 },
-	{ 5, "ACT04END%s.BIK", 1, 1 },
+	{
+		{0, "d2_promo.bik"},
+		{1, "d2intro%s.bik", 1, 1},
+		{2, "ACT02START%s.BIK", 1, 1},
+		{3, "ACT03START%s.BIK", 1, 1},
+		{4, "ACT04START%s.BIK", 1, 1},
+		{5, "ACT04END%s.BIK", 1, 1},
 };
 int NumVideos = 6;
 BYTE sgbLeaveAfterVideo;
@@ -22,18 +22,19 @@ void __fastcall VideoRaiseAuxBattleNet(int nVideo)
 {
 	char szValue[100];
 	BYTE bNeeded;
-	BYTE bLast;
-	BYTE abAddress[3];
+	int nAddress1;
+	int nAddress2;
+	int nAddress3;
+	int nLast;
 	BYTE bHave;
 	int nId;
 
 	nId = gatVideos[nVideo].nId;
-	bLast = 34;
+	nLast = 34;
 	if (StormSRegLoadString("Diablo II", "Aux Battle.net", 0, szValue, sizeof(szValue)))
 	{
-		sscanf(szValue, "%d.%d.%d.%d", (int *)&abAddress[3], (int *)&abAddress[2], (int *)&abAddress[1],
-			(int *)&bLast);
-		bHave = bLast;
+		sscanf(szValue, "%d.%d.%d.%d", &nAddress1, &nAddress2, &nAddress3, &nLast);
+		bHave = (BYTE)nLast;
 		if (bHave & 16)
 			bHave = 5;
 		else if (bHave & 8)
@@ -72,22 +73,22 @@ void __fastcall VideoRaiseAuxBattleNet(int nVideo)
 		switch (bNeeded)
 		{
 		case 5:
-			bLast = 50;
+			nLast = 50;
 			break;
 		case 4:
-			bLast = 42;
+			nLast = 42;
 			break;
 		case 3:
-			bLast = 98;
+			nLast = 98;
 			break;
 		case 2:
-			bLast = 38;
+			nLast = 38;
 			break;
 		default:
-			bLast = 34;
+			nLast = 34;
 			break;
 		}
-		sprintf(szValue, "%d.%d.%d.%d", 216, 148, 246, bLast);
+		sprintf(szValue, "%d.%d.%d.%d", 216, 148, 246, nLast);
 		StormSRegSaveString("Diablo II", "Aux Battle.net", 0, szValue);
 	}
 }
@@ -99,7 +100,7 @@ void __fastcall VideoPlay(int VideoId)
 	char szLocale[4];
 	DWORD dwMode;
 
-#line 180
+#line 181
 	D2ASSERT(VideoId < NumVideos);
 	VideoRaiseAuxBattleNet(VideoId);
 	if (sgbVideoPlaying)

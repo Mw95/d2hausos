@@ -3,8 +3,8 @@
 #include "D2Macros.h"
 #line 9
 
-#define NUM_ICLASSES		9
-#define NUM_ITRANSFORMS		21
+#define NUM_ICLASSES 9
+#define NUM_ITRANSFORMS 21
 
 static BYTE sgabItemTransforms[NUM_ICLASSES][5 * NUM_ITRANSFORMS][256];
 
@@ -50,7 +50,7 @@ void WINAPI PalShiftSetLevel(int nLevel)
 		sgnPalShiftLevel = nLevel;
 }
 
-BYTE * WINAPI PalShiftGetTransform(int eClass, int eTransform)
+BYTE *WINAPI PalShiftGetTransform(int eClass, int eTransform)
 {
 #line 100
 	D2ASSERT(eClass < NUM_ICLASSES && eTransform < NUM_ITRANSFORMS);

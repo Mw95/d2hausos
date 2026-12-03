@@ -8,180 +8,182 @@ extern "C" __declspec(dllimport) DWORD gdwInvBitMasks[];
 
 extern "C"
 {
-DWORD __stdcall D2WinOrdinal10001(DWORD, DWORD);
-DWORD __fastcall D2WinOrdinal10002(void);
-DWORD __stdcall D2WinOrdinal10003(DWORD);
-DWORD __stdcall D2WinOrdinal10004(DWORD);
-DWORD __stdcall D2WinOrdinal10005(DWORD);
-DWORD __fastcall D2WinOrdinal10006(void);
-DWORD __stdcall D2WinOrdinal10007(DWORD);
-DWORD __stdcall D2WinOrdinal10008(DWORD);
-DWORD __stdcall D2WinOrdinal10010(DWORD);
-DWORD __cdecl D2WinOrdinal10011(...);
-DWORD __fastcall D2WinOrdinal10012(void);
-DWORD __stdcall D2WinOrdinal10013(DWORD);
-DWORD __stdcall D2WinOrdinal10014(DWORD);
-DWORD __fastcall D2WinOrdinal10018(DWORD, DWORD, DWORD);
-DWORD __fastcall D2WinOrdinal10020(DWORD);
-DWORD __fastcall D2WinOrdinal10021(DWORD, DWORD);
-DWORD __fastcall D2WinOrdinal10023(DWORD, DWORD);
-DWORD __stdcall D2WinOrdinal10024(DWORD, DWORD);
-DWORD __stdcall D2WinOrdinal10025(DWORD);
-DWORD __stdcall D2WinOrdinal10026(DWORD, DWORD);
-DWORD __stdcall D2WinOrdinal10027(DWORD);
-DWORD __stdcall D2WinOrdinal10029(DWORD);
-DWORD __stdcall D2WinOrdinal10031(DWORD);
-DWORD __fastcall D2WinOrdinal10034(void);
-DWORD __fastcall D2WinOrdinal10035(DWORD, DWORD);
-DWORD __fastcall D2WinOrdinal10037(DWORD);
-DWORD __fastcall D2WinOrdinal10038(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
-DWORD __fastcall D2WinOrdinal10040(DWORD, DWORD);
-DWORD __fastcall D2WinOrdinal10041(DWORD, DWORD);
-DWORD __fastcall D2WinOrdinal10042(DWORD, DWORD, DWORD);
-DWORD __fastcall D2WinOrdinal10043(DWORD);
-DWORD __fastcall D2WinOrdinal10045(DWORD);
-DWORD __fastcall D2WinOrdinal10046(DWORD, DWORD);
-DWORD __fastcall D2WinOrdinal10047(DWORD, DWORD, DWORD, BYTE);
-DWORD __fastcall D2WinOrdinal10049(DWORD, DWORD);
-DWORD __fastcall D2WinOrdinal10050(DWORD);
-DWORD __fastcall D2WinOrdinal10051(DWORD);
-DWORD __fastcall D2WinOrdinal10055(DWORD, DWORD, DWORD);
-DWORD __fastcall D2WinOrdinal10058(DWORD, DWORD, DWORD);
-DWORD __fastcall D2WinOrdinal10067(DWORD, DWORD);
-DWORD __fastcall D2WinOrdinal10068(DWORD, DWORD);
-DWORD __fastcall D2WinOrdinal10071(DWORD, DWORD);
-DWORD __fastcall D2WinOrdinal10072(DWORD);
-DWORD __stdcall D2WinOrdinal10073(DWORD, DWORD, DWORD);
-DWORD __stdcall D2WinOrdinal10074(DWORD, DWORD, DWORD);
-DWORD __fastcall D2WinOrdinal10075(DWORD, DWORD);
-DWORD __fastcall D2WinOrdinal10076(DWORD, DWORD);
-DWORD __stdcall D2WinOrdinal10080(DWORD, DWORD, DWORD);
-DWORD __stdcall D2WinOrdinal10081(DWORD, DWORD);
-DWORD __stdcall D2WinOrdinal10082(DWORD, DWORD);
-DWORD __stdcall D2WinOrdinal10083(DWORD);
-DWORD __stdcall D2WinOrdinal10089(DWORD);
-DWORD __fastcall D2WinOrdinal10097(DWORD);
-DWORD __stdcall D2WinOrdinal10098(DWORD, DWORD);
-DWORD __fastcall D2WinOrdinal10099(DWORD);
-DWORD __fastcall D2WinOrdinal10106(DWORD, DWORD);
-DWORD __fastcall D2WinOrdinal10120(DWORD);
-DWORD __fastcall D2WinOrdinal10128(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
-DWORD __stdcall D2WinOrdinal10135(DWORD, DWORD);
-DWORD __fastcall D2WinOrdinal10136(DWORD, DWORD);
-DWORD __stdcall D2WinOrdinal10137(DWORD, DWORD, DWORD, DWORD);
-DWORD __stdcall D2WinOrdinal10142(DWORD, BYTE);
-DWORD __stdcall D2WinOrdinal10144(DWORD, DWORD);
-DWORD __stdcall D2WinOrdinal10145(DWORD, DWORD);
-DWORD __stdcall D2WinOrdinal10146(DWORD, DWORD);
-DWORD __stdcall D2WinOrdinal10149(DWORD, DWORD);
-DWORD __stdcall D2WinOrdinal10151(DWORD, BYTE, BYTE, BYTE);
-DWORD __stdcall D2WinOrdinal10154(DWORD, DWORD, DWORD);
-DWORD __fastcall D2WinOrdinal10164(DWORD);
-DWORD __fastcall D2WinOrdinal10165(DWORD);
-DWORD __fastcall D2WinOrdinal10166(void);
-DWORD __fastcall D2WinOrdinal10173(DWORD);
-DWORD __fastcall D2WinOrdinal10175(DWORD);
-DWORD __fastcall D2WinOrdinal10178(void);
-DWORD __stdcall D2WinCutsceneCloseWindow(DWORD);
-DWORD __fastcall D2WinCutsceneCreateWindow(void);
-DWORD __stdcall D2WinSetQuitCallback(DWORD);
+	DWORD __stdcall D2WinOrdinal10001(DWORD, DWORD);
+	DWORD __fastcall D2WinOrdinal10002(void);
+	DWORD __stdcall D2WinOrdinal10003(DWORD);
+	DWORD __stdcall D2WinOrdinal10004(DWORD);
+	DWORD __stdcall D2WinOrdinal10005(DWORD);
+	DWORD __fastcall D2WinOrdinal10006(void);
+	DWORD __stdcall D2WinOrdinal10007(DWORD);
+	DWORD __stdcall D2WinOrdinal10008(DWORD);
+	DWORD __stdcall D2WinOrdinal10010(DWORD);
+	DWORD __cdecl D2WinOrdinal10011(...);
+	DWORD __fastcall D2WinOrdinal10012(void);
+	DWORD __stdcall D2WinOrdinal10013(DWORD);
+	DWORD __stdcall D2WinOrdinal10014(DWORD);
+	DWORD __fastcall D2WinOrdinal10018(DWORD, DWORD, DWORD);
+	DWORD __fastcall D2WinOrdinal10020(DWORD);
+	DWORD __fastcall D2WinOrdinal10021(DWORD, DWORD);
+	DWORD __fastcall D2WinOrdinal10023(DWORD, DWORD);
+	DWORD __stdcall D2WinOrdinal10024(DWORD, DWORD);
+	DWORD __stdcall D2WinOrdinal10025(DWORD);
+	DWORD __stdcall D2WinOrdinal10026(DWORD, DWORD);
+	DWORD __stdcall D2WinOrdinal10027(DWORD);
+	DWORD __stdcall D2WinOrdinal10029(DWORD);
+	DWORD __stdcall D2WinOrdinal10031(DWORD);
+	DWORD __fastcall D2WinOrdinal10034(void);
+	DWORD __fastcall D2WinOrdinal10035(DWORD, DWORD);
+	DWORD __fastcall D2WinOrdinal10037(DWORD);
+	DWORD __fastcall D2WinOrdinal10038(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
+	DWORD __fastcall D2WinOrdinal10040(DWORD, DWORD);
+	DWORD __fastcall D2WinOrdinal10041(DWORD, DWORD);
+	DWORD __fastcall D2WinOrdinal10042(DWORD, DWORD, DWORD);
+	DWORD __fastcall D2WinOrdinal10043(DWORD);
+	DWORD __fastcall D2WinOrdinal10045(DWORD);
+	DWORD __fastcall D2WinOrdinal10046(DWORD, DWORD);
+	DWORD __fastcall D2WinOrdinal10047(DWORD, DWORD, DWORD, BYTE);
+	DWORD __fastcall D2WinOrdinal10049(DWORD, DWORD);
+	DWORD __fastcall D2WinOrdinal10050(DWORD);
+	DWORD __fastcall D2WinOrdinal10051(DWORD);
+	DWORD __fastcall D2WinOrdinal10055(DWORD, DWORD, DWORD);
+	DWORD __fastcall D2WinOrdinal10058(DWORD, DWORD, DWORD);
+	DWORD __fastcall D2WinOrdinal10067(DWORD, DWORD);
+	DWORD __fastcall D2WinOrdinal10068(DWORD, DWORD);
+	DWORD __fastcall D2WinOrdinal10071(DWORD, DWORD);
+	DWORD __fastcall D2WinOrdinal10072(DWORD);
+	DWORD __stdcall D2WinOrdinal10073(DWORD, DWORD, DWORD);
+	DWORD __stdcall D2WinOrdinal10074(DWORD, DWORD, DWORD);
+	DWORD __fastcall D2WinOrdinal10075(DWORD, DWORD);
+	DWORD __fastcall D2WinOrdinal10076(DWORD, DWORD);
+	DWORD __stdcall D2WinOrdinal10080(DWORD, DWORD, DWORD);
+	DWORD __stdcall D2WinOrdinal10081(DWORD, DWORD);
+	DWORD __stdcall D2WinOrdinal10082(DWORD, DWORD);
+	DWORD __stdcall D2WinOrdinal10083(DWORD);
+	DWORD __stdcall D2WinOrdinal10089(DWORD);
+	DWORD __fastcall D2WinOrdinal10097(DWORD);
+	DWORD __stdcall D2WinOrdinal10098(DWORD, DWORD);
+	DWORD __fastcall D2WinOrdinal10099(DWORD);
+	DWORD __fastcall D2WinOrdinal10106(DWORD, DWORD);
+	DWORD __fastcall D2WinOrdinal10114(const WORD *);
+	DWORD __fastcall D2WinOrdinal10118(void);
+	DWORD __fastcall D2WinOrdinal10120(DWORD);
+	DWORD __fastcall D2WinOrdinal10128(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
+	DWORD __stdcall D2WinOrdinal10135(DWORD, DWORD);
+	DWORD __fastcall D2WinOrdinal10136(DWORD, DWORD);
+	DWORD __stdcall D2WinOrdinal10137(DWORD, DWORD, DWORD, DWORD);
+	DWORD __stdcall D2WinOrdinal10142(DWORD, BYTE);
+	DWORD __stdcall D2WinOrdinal10144(DWORD, DWORD);
+	DWORD __stdcall D2WinOrdinal10145(DWORD, DWORD);
+	DWORD __stdcall D2WinOrdinal10146(DWORD, DWORD);
+	DWORD __stdcall D2WinOrdinal10149(DWORD, DWORD);
+	DWORD __stdcall D2WinOrdinal10151(DWORD, BYTE, BYTE, BYTE);
+	DWORD __stdcall D2WinOrdinal10154(DWORD, DWORD, DWORD);
+	DWORD __fastcall D2WinOrdinal10164(DWORD);
+	DWORD __fastcall D2WinOrdinal10165(DWORD);
+	DWORD __fastcall D2WinOrdinal10166(void);
+	DWORD __fastcall D2WinOrdinal10173(DWORD);
+	DWORD __fastcall D2WinOrdinal10175(DWORD);
+	DWORD __fastcall D2WinOrdinal10178(void);
+	DWORD __stdcall D2WinCutsceneCloseWindow(DWORD);
+	DWORD __fastcall D2WinCutsceneCreateWindow(void);
+	DWORD __stdcall D2WinSetQuitCallback(DWORD);
 }
 
 extern "C"
 {
-DWORD __fastcall D2LangOrdinal10000(DWORD);
-DWORD __fastcall D2LangOrdinal10001(void);
-DWORD __fastcall D2LangOrdinal10004(WORD);
-DWORD __stdcall D2LangOrdinal10006(DWORD, DWORD);
-__declspec(dllimport) DWORD __fastcall D2LangOrdinal10017(DWORD);
-__declspec(dllimport) DWORD __fastcall D2LangOrdinal10033(DWORD, DWORD);
-__declspec(dllimport) DWORD __fastcall D2LangOrdinal10035(DWORD, DWORD);
-__declspec(dllimport) DWORD __fastcall D2LangOrdinal10037(DWORD, DWORD);
-__declspec(dllimport) DWORD __fastcall D2LangOrdinal10039(DWORD);
-__declspec(dllimport) DWORD __fastcall D2LangOrdinal10042(DWORD, DWORD, DWORD);
-__declspec(dllimport) DWORD __fastcall D2LangOrdinal10043(DWORD, DWORD, DWORD);
-__declspec(dllimport) DWORD __fastcall D2LangOrdinal10044(DWORD, DWORD);
-__declspec(dllimport) DWORD __fastcall D2LangOrdinal10049(DWORD, DWORD, DWORD);
-__declspec(dllimport) DWORD __fastcall D2LangOrdinal10051(DWORD, DWORD, DWORD);
-__declspec(dllimport) DWORD __fastcall D2LangOrdinal10053(DWORD, DWORD, DWORD);
-__declspec(dllimport) DWORD __fastcall D2LangOrdinal10055(DWORD, DWORD);
-__declspec(dllimport) DWORD __fastcall D2LangOrdinal10059(DWORD, DWORD, DWORD);
+	DWORD __fastcall D2LangOrdinal10000(DWORD);
+	DWORD __fastcall D2LangOrdinal10001(void);
+	DWORD __fastcall D2LangOrdinal10004(WORD);
+	DWORD __stdcall D2LangOrdinal10006(DWORD, DWORD);
+	__declspec(dllimport) DWORD __fastcall D2LangOrdinal10017(DWORD);
+	__declspec(dllimport) DWORD __fastcall D2LangOrdinal10033(DWORD, DWORD);
+	__declspec(dllimport) DWORD __fastcall D2LangOrdinal10035(DWORD, DWORD);
+	__declspec(dllimport) DWORD __fastcall D2LangOrdinal10037(DWORD, DWORD);
+	__declspec(dllimport) DWORD __fastcall D2LangOrdinal10039(DWORD);
+	__declspec(dllimport) DWORD __fastcall D2LangOrdinal10042(DWORD, DWORD, DWORD);
+	__declspec(dllimport) DWORD __fastcall D2LangOrdinal10043(DWORD, DWORD, DWORD);
+	__declspec(dllimport) DWORD __fastcall D2LangOrdinal10044(DWORD, DWORD);
+	__declspec(dllimport) DWORD __fastcall D2LangOrdinal10049(DWORD, DWORD, DWORD);
+	__declspec(dllimport) DWORD __fastcall D2LangOrdinal10051(DWORD, DWORD, DWORD);
+	__declspec(dllimport) DWORD __fastcall D2LangOrdinal10053(DWORD, DWORD, DWORD);
+	__declspec(dllimport) DWORD __fastcall D2LangOrdinal10055(DWORD, DWORD);
+	__declspec(dllimport) DWORD __fastcall D2LangOrdinal10059(DWORD, DWORD, DWORD);
 }
 
 extern "C"
 {
-DWORD __fastcall D2gfxOrdinal10029(void);
-DWORD __stdcall D2gfxOrdinal10033(DWORD, DWORD, DWORD);
-DWORD __stdcall D2gfxOrdinal10035(DWORD, DWORD);
-DWORD __stdcall D2gfxOrdinal10036(DWORD);
-DWORD __stdcall D2gfxOrdinal10037(DWORD);
-DWORD __stdcall D2gfxOrdinal10076(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
+	DWORD __fastcall D2gfxOrdinal10029(void);
+	DWORD __stdcall D2gfxOrdinal10033(DWORD, DWORD, DWORD);
+	DWORD __stdcall D2gfxOrdinal10035(DWORD, DWORD);
+	DWORD __stdcall D2gfxOrdinal10036(DWORD);
+	DWORD __stdcall D2gfxOrdinal10037(DWORD);
+	DWORD __stdcall D2gfxOrdinal10076(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
 }
 
 extern "C"
 {
-DWORD __fastcall D2soundOrdinal10027(DWORD);
-DWORD __fastcall D2soundOrdinal10029(DWORD);
-DWORD __fastcall D2soundOrdinal10031(void);
-DWORD __fastcall D2soundOrdinal10034(DWORD);
-DWORD __fastcall D2soundOrdinal10036(void);
-DWORD __fastcall D2soundOrdinal10037(void);
-DWORD __fastcall D2soundOrdinal10038(DWORD);
-DWORD __fastcall D2soundOrdinal10039(DWORD);
-DWORD __fastcall D2soundOrdinal10040(void);
-DWORD __fastcall D2soundOrdinal10042(void);
-DWORD __fastcall D2soundOrdinal10069(void);
+	DWORD __fastcall D2soundOrdinal10027(DWORD);
+	DWORD __fastcall D2soundOrdinal10029(DWORD);
+	DWORD __fastcall D2soundOrdinal10031(void);
+	DWORD __fastcall D2soundOrdinal10034(DWORD);
+	DWORD __fastcall D2soundOrdinal10036(void);
+	DWORD __fastcall D2soundOrdinal10037(void);
+	DWORD __fastcall D2soundOrdinal10038(DWORD);
+	DWORD __fastcall D2soundOrdinal10039(DWORD);
+	DWORD __fastcall D2soundOrdinal10040(void);
+	DWORD __fastcall D2soundOrdinal10042(void);
+	DWORD __fastcall D2soundOrdinal10069(void);
 }
 
 extern "C"
 {
-DWORD __stdcall D2MCPClientOrdinal10000(DWORD);
-DWORD __stdcall D2MCPClientOrdinal10001(void);
-DWORD __cdecl D2MCPClientOrdinal10002(...);
-DWORD __cdecl D2MCPClientOrdinal10003(...);
-DWORD __stdcall D2MCPClientOrdinal10008(DWORD, DWORD, WORD);
-DWORD __stdcall D2MCPClientOrdinal10009(DWORD);
-DWORD __fastcall D2MCPClientOrdinal10021(WORD);
-DWORD __stdcall D2MCPClientOrdinal10028(DWORD);
-DWORD __cdecl D2MCPClientOrdinal10029(...);
-DWORD __stdcall D2MCPClientOrdinal10030(DWORD);
-DWORD __cdecl D2MCPClientOrdinal10031(...);
-DWORD __stdcall D2MCPClientOrdinal10032(DWORD);
-DWORD __cdecl D2MCPClientOrdinal10033(...);
-DWORD __cdecl D2MCPClientOrdinal10046(...);
+	DWORD __stdcall D2MCPClientOrdinal10000(DWORD);
+	DWORD __stdcall D2MCPClientOrdinal10001(void);
+	DWORD __cdecl D2MCPClientOrdinal10002(...);
+	DWORD __cdecl D2MCPClientOrdinal10003(...);
+	DWORD __stdcall D2MCPClientOrdinal10008(DWORD, DWORD, WORD);
+	DWORD __stdcall D2MCPClientOrdinal10009(DWORD);
+	DWORD __fastcall D2MCPClientOrdinal10021(WORD);
+	DWORD __stdcall D2MCPClientOrdinal10028(DWORD);
+	DWORD __cdecl D2MCPClientOrdinal10029(...);
+	DWORD __stdcall D2MCPClientOrdinal10030(DWORD);
+	DWORD __cdecl D2MCPClientOrdinal10031(...);
+	DWORD __stdcall D2MCPClientOrdinal10032(DWORD);
+	DWORD __cdecl D2MCPClientOrdinal10033(...);
+	DWORD __cdecl D2MCPClientOrdinal10046(...);
 }
 
 extern "C"
 {
-DWORD __stdcall D2NetOrdinal10000(DWORD, DWORD);
-DWORD __cdecl D2NetOrdinal10001(...);
-DWORD __stdcall D2NetOrdinal10008(DWORD, DWORD);
-DWORD __cdecl D2NetOrdinal10025(...);
+	DWORD __stdcall D2NetOrdinal10000(DWORD, DWORD);
+	DWORD __cdecl D2NetOrdinal10001(...);
+	DWORD __stdcall D2NetOrdinal10008(DWORD, DWORD);
+	DWORD __cdecl D2NetOrdinal10025(...);
 }
 
 extern "C"
 {
-DWORD __fastcall FogOrdinal10012(void);
-DWORD __stdcall FogOrdinal10063(DWORD);
-BYTE __stdcall FogOrdinal10064(DWORD, DWORD);
-DWORD __fastcall FogOrdinal10080(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
-DWORD __fastcall FogOrdinal10081(DWORD);
-DWORD __fastcall FogOrdinal10082(DWORD);
-DWORD __fastcall FogOrdinal10083(DWORD, DWORD, DWORD, DWORD, DWORD);
-DWORD __fastcall FogOrdinal10084(DWORD, DWORD, DWORD, DWORD, DWORD);
-DWORD __fastcall FogOrdinal10086(DWORD, DWORD);
-DWORD __fastcall FogOrdinal10136(DWORD);
+	DWORD __fastcall FogOrdinal10012(void);
+	DWORD __stdcall FogOrdinal10063(DWORD);
+	BYTE __stdcall FogOrdinal10064(DWORD, DWORD);
+	DWORD __fastcall FogOrdinal10080(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
+	DWORD __fastcall FogOrdinal10081(DWORD);
+	DWORD __fastcall FogOrdinal10082(DWORD);
+	DWORD __fastcall FogOrdinal10083(DWORD, DWORD, DWORD, DWORD, DWORD);
+	DWORD __fastcall FogOrdinal10084(DWORD, DWORD, DWORD, DWORD, DWORD);
+	DWORD __fastcall FogOrdinal10086(DWORD, DWORD);
+	DWORD __fastcall FogOrdinal10136(DWORD);
 }
 
 extern "C"
 {
-DWORD __stdcall StormOrdinal412(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
-DWORD __stdcall StormOrdinal422(DWORD, DWORD, DWORD, DWORD, DWORD);
-DWORD __stdcall StormOrdinal425(DWORD, DWORD, DWORD, DWORD);
-DWORD __stdcall StormOrdinal426(DWORD, DWORD, DWORD, DWORD);
-DWORD __stdcall StormOrdinal491(DWORD, DWORD, DWORD);
-DWORD __stdcall StormOrdinal508(const char *, const char *, DWORD);
-DWORD __cdecl StormOrdinal578(...);
+	DWORD __stdcall StormOrdinal412(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
+	DWORD __stdcall StormOrdinal422(DWORD, DWORD, DWORD, DWORD, DWORD);
+	DWORD __stdcall StormOrdinal425(DWORD, DWORD, DWORD, DWORD);
+	DWORD __stdcall StormOrdinal426(DWORD, DWORD, DWORD, DWORD);
+	DWORD __stdcall StormOrdinal491(DWORD, DWORD, DWORD);
+	DWORD __stdcall StormOrdinal508(const char *, const char *, DWORD);
+	DWORD __cdecl StormOrdinal578(...);
 }
 
 #define D2WinInitGraphics(dwWindowed, nResolution) \
@@ -262,14 +264,14 @@ DWORD __cdecl StormOrdinal578(...);
 #define D2WinArchiveFreeCel(hCelFile) \
 	D2WinOrdinal10037((DWORD)(hCelFile))
 
-#define D2WinTextBoxCreate(nX, nY, nWidth, nHeight, nMarginX, nMarginY, hCelFile, pfnCallback, dwTextFlags, \
-		ptFont, ptBar) \
-	((void *)D2WinOrdinal10038((DWORD)(nX), (DWORD)(nY), (DWORD)(nWidth), (DWORD)(nHeight), \
+#define D2WinTextBoxCreate(nX, nY, nWidth, nHeight, nMarginX, nMarginY, hCelFile, pfnCallback, dwTextFlags,  \
+	ptFont, ptBar)                                                                                           \
+	((void *)D2WinOrdinal10038((DWORD)(nX), (DWORD)(nY), (DWORD)(nWidth), (DWORD)(nHeight),                  \
 		(DWORD)(nMarginX), (DWORD)(nMarginY), (DWORD)(hCelFile), (DWORD)(pfnCallback), (DWORD)(dwTextFlags), \
 		(DWORD)(ptFont), (DWORD)(ptBar)))
 
 #define D2WinTextBoxAddLineUnicode(hChild, pwszText) \
-	((BOOL)((DWORD (__fastcall *)(DWORD, DWORD))D2WinOrdinal10040)((DWORD)(hChild), (DWORD)(pwszText)))
+	((BOOL)((DWORD(__fastcall *)(DWORD, DWORD))D2WinOrdinal10040)((DWORD)(hChild), (DWORD)(pwszText)))
 
 #define D2WinTextBoxAddLineUTF(hChild, pszText) \
 	((BOOL)D2WinOrdinal10041((DWORD)(hChild), (DWORD)(pszText)))
@@ -353,12 +355,18 @@ DWORD __cdecl StormOrdinal578(...);
 	((int)D2WinOrdinal10099((DWORD)(ptAnim)))
 
 #define D2WinButtonClick(ptMsg) \
-	((DWORD (__fastcall *)(void *))D2WinOrdinal10106)((void *)(ptMsg))
+	((DWORD(__fastcall *)(void *))D2WinOrdinal10106)((void *)(ptMsg))
 
 #define D2WinFontSet(eFont) \
 	D2WinOrdinal10120((DWORD)(eFont))
 
-#define D2WinListCreate(nX, nY, nWidth, nHeight, ptEntries, ptFont) \
+#define D2WinFontGetTextWidth(pwszText) \
+	((int)D2WinOrdinal10114((const WORD *)(pwszText)))
+
+#define D2WinFontGetHeight() \
+	((int)D2WinOrdinal10118())
+
+#define D2WinListCreate(nX, nY, nWidth, nHeight, ptEntries, ptFont)                         \
 	((void *)D2WinOrdinal10128((DWORD)(nX), (DWORD)(nY), (DWORD)(nWidth), (DWORD)(nHeight), \
 		(DWORD)(ptEntries), (DWORD)(ptFont)))
 
@@ -493,7 +501,7 @@ DWORD __cdecl StormOrdinal578(...);
 #define D2gfxWindowCloseSmack(dwArg) \
 	D2gfxOrdinal10037((DWORD)(dwArg))
 
-#define D2gfxScaleDrawCel(dwCelContext, dwX, dwY, dwColor, dwMode, dwPreMap) \
+#define D2gfxScaleDrawCel(dwCelContext, dwX, dwY, dwColor, dwMode, dwPreMap)                                \
 	D2gfxOrdinal10076((DWORD)(dwCelContext), (DWORD)(dwX), (DWORD)(dwY), (DWORD)(dwColor), (DWORD)(dwMode), \
 		(DWORD)(dwPreMap))
 
@@ -501,16 +509,16 @@ DWORD __cdecl StormOrdinal578(...);
 	D2soundOrdinal10027((DWORD)(nVolume))
 
 #define D2SoundSmpMusicStop() \
-	((DWORD (__fastcall *)(void))D2soundOrdinal10031)()
+	((DWORD(__fastcall *)(void))D2soundOrdinal10031)()
 
 #define D2SoundSmpMusicSetState(dwState) \
 	D2soundOrdinal10034((DWORD)(dwState))
 
 #define D2SoundFastInit() \
-	((DWORD (__fastcall *)(void))D2soundOrdinal10036)()
+	((DWORD(__fastcall *)(void))D2soundOrdinal10036)()
 
 #define D2SoundFastShutdown() \
-	((DWORD (__fastcall *)(void))D2soundOrdinal10037)()
+	((DWORD(__fastcall *)(void))D2soundOrdinal10037)()
 
 #define D2SoundFastLoad(pszFile) \
 	D2soundOrdinal10038((DWORD)(pszFile))
@@ -519,13 +527,13 @@ DWORD __cdecl StormOrdinal578(...);
 	D2soundOrdinal10039((DWORD)(pszFile))
 
 #define D2SoundFastIsPlaying() \
-	((BOOL)((DWORD (__fastcall *)(void))D2soundOrdinal10040)())
+	((BOOL)((DWORD(__fastcall *)(void))D2soundOrdinal10040)())
 
 #define D2SoundFastFadeAll() \
-	((DWORD (__fastcall *)(void))D2soundOrdinal10042)()
+	((DWORD(__fastcall *)(void))D2soundOrdinal10042)()
 
 #define D2SoundGetOptionsMusic() \
-	((DWORD (__fastcall *)(void))D2soundOrdinal10069)()
+	((DWORD(__fastcall *)(void))D2soundOrdinal10069)()
 
 #define D2SoundSmpFadeOutMasterRaw D2soundOrdinal10029
 
@@ -592,9 +600,9 @@ DWORD __cdecl StormOrdinal578(...);
 #define FogD2QSSocketWriteSevenBitPair(pbData, dwValue) \
 	FogOrdinal10064((DWORD)(pbData), (DWORD)(dwValue))
 
-#define FogSafesockCreateFile(pszFileName, dwDesiredAccess, dwShareMode, lpSecurityAttributes, \
-		dwCreationDisposition, dwFlagsAndAttributes, hTemplateFile) \
-	((HANDLE)FogOrdinal10080((DWORD)(pszFileName), (DWORD)(dwDesiredAccess), (DWORD)(dwShareMode), \
+#define FogSafesockCreateFile(pszFileName, dwDesiredAccess, dwShareMode, lpSecurityAttributes,        \
+	dwCreationDisposition, dwFlagsAndAttributes, hTemplateFile)                                       \
+	((HANDLE)FogOrdinal10080((DWORD)(pszFileName), (DWORD)(dwDesiredAccess), (DWORD)(dwShareMode),    \
 		(DWORD)(lpSecurityAttributes), (DWORD)(dwCreationDisposition), (DWORD)(dwFlagsAndAttributes), \
 		(DWORD)(hTemplateFile)))
 
@@ -604,11 +612,11 @@ DWORD __cdecl StormOrdinal578(...);
 #define FogSafesockCloseHandle(hObject) \
 	((BOOL)FogOrdinal10082((DWORD)(hObject)))
 
-#define FogSafesockReadFile(hFile, lpBuffer, dwToRead, lpdwRead, lpOverlapped) \
+#define FogSafesockReadFile(hFile, lpBuffer, dwToRead, lpdwRead, lpOverlapped)                      \
 	((BOOL)FogOrdinal10083((DWORD)(hFile), (DWORD)(lpBuffer), (DWORD)(dwToRead), (DWORD)(lpdwRead), \
 		(DWORD)(lpOverlapped)))
 
-#define FogSafesockWriteFile(hFile, lpBuffer, dwToWrite, lpdwWritten, lpOverlapped) \
+#define FogSafesockWriteFile(hFile, lpBuffer, dwToWrite, lpdwWritten, lpOverlapped)                     \
 	((BOOL)FogOrdinal10084((DWORD)(hFile), (DWORD)(lpBuffer), (DWORD)(dwToWrite), (DWORD)(lpdwWritten), \
 		(DWORD)(lpOverlapped)))
 
@@ -616,13 +624,13 @@ DWORD __cdecl StormOrdinal578(...);
 	((BOOL)FogOrdinal10086((DWORD)(pszPath), (DWORD)(dwSize)))
 
 #define FogCpuIsSlow() \
-	((BOOL)((DWORD (__fastcall *)(void))FogOrdinal10136)())
+	((BOOL)((DWORD(__fastcall *)(void))FogOrdinal10136)())
 
-#define StormSMsgDispatchMessage(hWnd, uMsg, wParam, lParam, pfHandled, plResult) \
+#define StormSMsgDispatchMessage(hWnd, uMsg, wParam, lParam, pfHandled, plResult)          \
 	((BOOL)StormOrdinal412((DWORD)(hWnd), (DWORD)(uMsg), (DWORD)(wParam), (DWORD)(lParam), \
 		(DWORD)(pfHandled), (DWORD)(plResult)))
 
-#define StormSRegLoadString(pszKey, pszValue, dwFlags, pszBuffer, dwBufferChars) \
+#define StormSRegLoadString(pszKey, pszValue, dwFlags, pszBuffer, dwBufferChars)                     \
 	((BOOL)StormOrdinal422((DWORD)(pszKey), (DWORD)(pszValue), (DWORD)(dwFlags), (DWORD)(pszBuffer), \
 		(DWORD)(dwBufferChars)))
 

@@ -450,7 +450,7 @@ int __fastcall SCmdGetPlayerActNum(void)
 	hRoom = UnitGetControlRoom();
 	if (hRoom)
 		return D2CommonDrlgGetActNum(0, D2CommonDungeonRoomGetLevelId(hRoom));
-#line 1469
+#line 1472
 	D2FATAL("Could not get act!");
 
 	return D2CommonDrlgGetActNum(0, D2CommonDungeonRoomGetLevelId(hRoom));
@@ -479,7 +479,10 @@ static void __fastcall SCmdOnGameLeave(BYTE *pbCmd)
 		if (!GameGetLeaveSent())
 			GameLeaveWithReason(8);
 	}
+	if (gnGameType == 4)
+		GameLeaveWithReason(7);
 	sgfLeave = TRUE;
+	ClientSetExitOnReturn(FALSE);
 }
 
 static void __fastcall SCmdOnRoomEnter(BYTE *pbCmd)
@@ -488,7 +491,7 @@ static void __fastcall SCmdOnRoomEnter(BYTE *pbCmd)
 	UNIT *ptPlayer;
 	DWORD hRoom; WORD wX = ptCmd->wX; WORD wY = ptCmd->wY;
 
-#line 1521
+#line 1529
 	D2ASSERT(ghAct);
 	ptPlayer = UnitGetPlayer();
 	hRoom = ptPlayer ? D2CommonUnitGetPathRoom(ptPlayer) : 0;
@@ -501,7 +504,7 @@ static void __fastcall SCmdOnRoomLeave(BYTE *pbCmd)
 	UNIT *ptPlayer;
 	DWORD hRoom; WORD wX = ptCmd->wX; WORD wY = ptCmd->wY;
 
-#line 1541
+#line 1549
 	D2ASSERT(ghAct);
 	ptPlayer = UnitGetPlayer();
 	hRoom = ptPlayer ? D2CommonUnitGetPathRoom(ptPlayer) : 0;
@@ -514,8 +517,7 @@ static void __fastcall SCmdOnUnitSpawn(BYTE *pbCmd)
 	UNIT *ptUnit;
 	WORD wX = ptCmd->wX; WORD wY = ptCmd->wY; DWORD dwId = ptCmd->dwId; int bType = ptCmd->bType;
 
-	ptUnit = UnitCreateById(dwId, ptCmd->bClassId, wX, wY,
-		bType, 0);
+	ptUnit = UnitCreateById(dwId, ptCmd->bClassId, wX, wY, bType, 0);
 	if (ptUnit && ptUnit->eType == UNIT_MONSTER)
 		GfxUnitLoadAllMonsterSets(ptUnit);
 }
@@ -524,8 +526,7 @@ static void __fastcall SCmdOnObjectSpawn(BYTE *pbCmd)
 {
 	SCMD_4A *ptCmd = (SCMD_4A *)pbCmd;
 
-	UnitCreateObject(ptCmd->dwId, ptCmd->wClassId, ptCmd->wX, ptCmd->wY, ptCmd->bType, 0,
-		ptCmd->bMode, ptCmd->field_0d);
+	UnitCreateObject(ptCmd->dwId, ptCmd->wClassId, ptCmd->wX, ptCmd->wY, ptCmd->bType, 0, ptCmd->bMode, ptCmd->field_0d);
 }
 
 static void __fastcall SCmdOnQuestLogStates(BYTE *pbCmd)
@@ -712,7 +713,7 @@ static void __fastcall SCmdOnUnitOverlay(BYTE *pbCmd)
 	ptUnit = UnitGetFromId(dwId, ptCmd->bType);
 	if (!ptUnit)
 		return;
-#line 1906
+#line 1914
 	D2ASSERT(ptCmd->bOverlay < NUM_OVERLAY_CLASSES);
 	UnitAddOverlay(ptUnit, ptCmd->bOverlay, ptCmd->bFrames);
 }
@@ -727,9 +728,7 @@ static void __fastcall sSCmd_UnitChangeState(BYTE *pbCmd)
 	ptUnit = UnitGetFromId(dwId, ptCmd->bType);
 	if (!ptUnit)
 	{
-		FogErrorManagerLog(
-			"WARNING: sSCmd_UnitChangeState, Attempt to change state on a unit the client doesn't"
-			" have!  Type: %d, Id: %d\n", ptCmd->bType, dwId);
+		FogErrorManagerLog("WARNING: sSCmd_UnitChangeState, Attempt to change state on a unit the client doesn't" " have!  Type: %d, Id: %d\n", ptCmd->bType, dwId);
 		return;
 	}
 	PlrSkillsUpdateStatesFromServer(ptUnit, abData);
@@ -746,8 +745,7 @@ static void __fastcall sSCmd_UnitChangeStateVal(BYTE *pbCmd)
 	ptUnit = UnitGetFromId(dwId, ptCmd->bType);
 	if (!ptUnit)
 	{
-		FogErrorManagerLog("WARNING: sSCmd_UnitChangeStateVal, Attempt to change state on a unit the client"
-			" doesn't have!  Type: %d, Id: %d\n", ptCmd->bType, dwId);
+		FogErrorManagerLog("WARNING: sSCmd_UnitChangeStateVal, Attempt to change state on a unit the client" " doesn't have!  Type: %d, Id: %d\n", ptCmd->bType, dwId);
 		return;
 	}
 	PlrSkillsAddState(ptUnit, dwState, dwValue);
@@ -765,9 +763,7 @@ static void __fastcall sSCmd_UnitChangeStateValVal(BYTE *pbCmd)
 	ptUnit = UnitGetFromId(dwId, ptCmd->bType);
 	if (!ptUnit)
 	{
-		FogErrorManagerLog(
-			"WARNING: sSCmd_UnitChangeStateValVal, Attempt to change state on a unit the client"
-			" doesn't have!  Type: %d, Id: %d\n", ptCmd->bType, dwId);
+		FogErrorManagerLog("WARNING: sSCmd_UnitChangeStateValVal, Attempt to change state on a unit the client" " doesn't have!  Type: %d, Id: %d\n", ptCmd->bType, dwId);
 		return;
 	}
 	PlrSkillsAddStateTwoValues(ptUnit, dwState, dwValue1, dwValue2);
@@ -794,7 +790,7 @@ static void __fastcall SCmdOnUnitPlace(BYTE *pbCmd)
 		return;
 	if (D2CommonDungeonRoomIsNone(D2CommonUnitGetPathRoom(ptUnit)))
 	{
-#line 2027
+#line 2035
 		D2FATAL("Why are we handling a guild function when there are no guilds?");
 	}
 	GameExtendLatenessGrace(3000);
@@ -807,7 +803,7 @@ static void __fastcall SCmdOnUnitModeData(UNIT *hUnit, BYTE *pbCmd)
 
 	if (hUnit == UnitGetPlayer())
 		return;
-#line 2061
+#line 2069
 	D2ASSERT(hUnit);
 	tArgs.field_00 = (DWORD)ptCmd->field_06 >> 1;
 	tArgs.field_04 = (DWORD)ptCmd->field_08;
@@ -821,7 +817,7 @@ static void __fastcall SCmdOnUnitPositions(BYTE *pbCmd)
 	UNIT *ptUnit;
 	int i;
 
-#line 2079
+#line 2087
 	D2ASSERT(ptCmd->bNumUpdates != 0);
 	ptEntry = ptCmd->atUpdates;
 	for (i = 0; i < (int)ptCmd->bNumUpdates; i++)
@@ -933,10 +929,10 @@ static void __fastcall SCmdOnSkillValue(BYTE *pbCmd)
 		return;
 	wSkill = ptCmd->wSkillId;
 	hUnit = UnitGetFromId(ptCmd->dwId, UNIT_PLAYER);
-#line 2245
+#line 2253
 	D2ASSERT(hUnit);
 	hSkill = D2CommonSkillsFindByKey(hUnit, wSkill);
-#line 2248
+#line 2256
 	D2ASSERT(hSkill);
 	D2CommonSkillsSetNodeCount(hSkill, ptCmd->field_09);
 }
@@ -1258,11 +1254,11 @@ static void __fastcall SCmdOnEnvCycle(BYTE *pbCmd)
 	DWORD dwCycle = ptCmd->dwCycle;
 	DWORD dwAngle = ptCmd->dwAngle;
 
-#line 2775
+#line 2783
 	D2ASSERT(ghAct);
 	D2CommonEnvSetCycle(ghAct, UnitGetControlRoom(), dwCycle, dwAngle, ptCmd->bAlt);
 }
-#line 2778
+#line 2786
 
 static void __fastcall SCmdOnQuestMessage(BYTE *pbCmd)
 {
@@ -1327,8 +1323,7 @@ static void __fastcall SCmdOnMonsterSpawnUnique(BYTE *pbCmd)
 	tArgs.dwFlags = ptCmd->wFlags;
 	tArgs.dwPlayerId = ptCmd->dwPlayerId;
 	tArgs.dwMode = ptCmd->bMode;
-	ptUnit = UnitCreateMonster(&tArgs, ptCmd->abComponentVariations, ptCmd->abUniqueMods, wNameNumber,
-		0);
+	ptUnit = UnitCreateMonster(&tArgs, ptCmd->abComponentVariations, ptCmd->abUniqueMods, wNameNumber, 0);
 	if (ptUnit)
 	{
 		D2CommonStatsUnitSetValue(ptUnit, 7, 32768);
@@ -1387,9 +1382,7 @@ static void __fastcall SCmdOnRosterEntry(BYTE *pbCmd)
 	SCMD_54 *ptCmd = (SCMD_54 *)pbCmd;
 	char *pszText = ptCmd->szText;
 
-	RosterAddPlayer(ptCmd->dwUnitId, ptCmd->bClassId, (char *)ptCmd->abName, ptCmd->wLevel,
-		ptCmd->wParty, ptCmd->field_1a, ptCmd->wButton, ptCmd->field_1e, pszText,
-		pszText + strlen(pszText) + 1);
+	RosterAddPlayer(ptCmd->dwUnitId, ptCmd->bClassId, (char *)ptCmd->abName, ptCmd->wLevel, ptCmd->wParty, ptCmd->field_1a, ptCmd->wButton, ptCmd->field_1e, pszText, pszText + strlen(pszText) + 1);
 }
 
 static void __fastcall SCmdOnRosterRemove(BYTE *pbCmd)
@@ -1420,9 +1413,10 @@ static void __fastcall SCmdOnNpcGreeting(BYTE *pbCmd)
 static void __fastcall SCmdOnWornItemsRemove(BYTE *pbCmd)
 {
 	SCMD_0A *ptCmd = (SCMD_0A *)pbCmd;
+	DWORD dwId = ptCmd->dwId;
 	UNIT *ptUnit;
 
-	ptUnit = UnitGetFromId(ptCmd->dwId, ptCmd->bType);
+	ptUnit = UnitGetFromId(dwId, ptCmd->bType);
 	if (ptUnit)
 		ItemRemoveWornItems(ptUnit);
 }
@@ -1434,7 +1428,7 @@ static void __fastcall SCmdOnPlayerInfoValue(BYTE *pbCmd)
 	DWORD dwBits = ptCmd->field_01;
 
 	hUnit = UnitGetControlUnit();
-#line 3082
+#line 3091
 	D2ASSERT(hUnit);
 	D2CommonUnitSetPlayerLevelBits(hUnit, dwBits);
 }
@@ -1444,7 +1438,7 @@ static void __fastcall SCmdOnPortalLevel(BYTE *pbCmd)
 	SCMD_59 tCmd;
 
 	tCmd = *(SCMD_59 *)pbCmd;
-#line 3094
+#line 3103
 	D2ASSERT(UnitGetControlUnit());
 	ObjectSetPortalInfo(&tCmd);
 }
@@ -1527,8 +1521,7 @@ static void __fastcall SCmdOnRosterPartyButton(BYTE *pbCmd)
 {
 	SCMD_68 *ptCmd = (SCMD_68 *)pbCmd;
 
-	RosterSetLevelPartyButton(ptCmd->dwUnitId, ptCmd->wParty, ptCmd->wLevel, ptCmd->field_09,
-		ptCmd->wButton);
+	RosterSetLevelPartyButton(ptCmd->dwUnitId, ptCmd->wParty, ptCmd->wLevel, ptCmd->field_09, ptCmd->wButton);
 }
 
 static void __fastcall SCmdOnTradeEvent(BYTE *pbCmd)
@@ -1606,8 +1599,7 @@ static void __fastcall SCmdOnMonRegionSeed(BYTE *pbCmd)
 	SCMD_55 *ptCmd = (SCMD_55 *)pbCmd;
 
 	MonRegionRegenerate(ptCmd->field_01);
-	GfxLoadActPaletteShifts(D2CommonDrlgGetActNum(0,
-		D2CommonDungeonRoomGetLevelId(D2CommonUnitGetPathRoom(UnitGetPlayer()))));
+	GfxLoadActPaletteShifts(D2CommonDrlgGetActNum(0, D2CommonDungeonRoomGetLevelId(D2CommonUnitGetPathRoom(UnitGetPlayer()))));
 }
 
 static void __fastcall SCmdOnRosterOrPetValues(BYTE *pbCmd)
@@ -1651,8 +1643,7 @@ static void __fastcall SCmdOnGuildSavePiece(BYTE *pbCmd)
 	SCMD_76 *ptCmd = (SCMD_76 *)pbCmd;
 
 	if (ptCmd->bCmd == 118)
-		GuildReceiveSavePiece(ptCmd->field_01, ptCmd->wChunkSize, ptCmd->wOffset, ptCmd->wTotalSize,
-			ptCmd->abChunk);
+		GuildReceiveSavePiece(ptCmd->field_01, ptCmd->wChunkSize, ptCmd->wOffset, ptCmd->wTotalSize, ptCmd->abChunk);
 }
 
 static void __fastcall SCmdOnGuildRosterPiece(BYTE *pbCmd)
@@ -1660,8 +1651,7 @@ static void __fastcall SCmdOnGuildRosterPiece(BYTE *pbCmd)
 	SCMD_76 *ptCmd = (SCMD_76 *)pbCmd;
 
 	if (ptCmd->bCmd == 123)
-		GuildReceiveRosterPiece(ptCmd->field_01, ptCmd->wChunkSize, ptCmd->wOffset, ptCmd->wTotalSize,
-			ptCmd->abChunk);
+		GuildReceiveRosterPiece(ptCmd->field_01, ptCmd->wChunkSize, ptCmd->wOffset, ptCmd->wTotalSize, ptCmd->abChunk);
 }
 
 static void __fastcall SCmdOnGuildCounter(BYTE *pbCmd)
@@ -1771,19 +1761,19 @@ static UNITPACKETS *SCmdGrowUnitPackets(UNIT *ptUnit)
 	ptGrown = UnitGetPackets(ptUnit);
 	if (!ptGrown)
 	{
-#line 3975
+#line 3984
 		ptGrown = (UNITPACKETS *)D2ALLOC2(sizeof(UNITPACKETS));
 		memset(ptGrown, 0, sizeof(UNITPACKETS));
 		UnitSetPackets(ptUnit, ptGrown);
 	}
 	nTotal = ptGrown->nTotal + 5;
-#line 3980
+#line 3989
 	pbData = (BYTE *)D2ALLOC2(nTotal * sgnMaxUnitPacketDataSize);
 	memset(pbData, 0, nTotal * sgnMaxUnitPacketDataSize);
 	if (ptGrown->pbData)
 	{
 		memcpy(pbData, ptGrown->pbData, ptGrown->nTotal * sgnMaxUnitPacketDataSize);
-#line 3984
+#line 3993
 		D2FREE2(ptGrown->pbData);
 	}
 	ptGrown->pbData = pbData;
@@ -1798,7 +1788,7 @@ static void SCmdQueueUnitPacket(UNIT *ptUnit, BYTE *pbPacket, int nSize)
 	ptPacket = UnitGetPackets(ptUnit);
 	if (!ptPacket || ptPacket->nUsed + 1 == ptPacket->nTotal)
 		ptPacket = SCmdGrowUnitPackets(ptUnit);
-#line 4000
+#line 4009
 	D2ASSERT(nSize <= sgnMaxUnitPacketDataSize);
 	memcpy(ptPacket->pbData + ptPacket->nUsed * sgnMaxUnitPacketDataSize, pbPacket, nSize);
 	ptPacket->nUsed++;
@@ -1835,11 +1825,11 @@ void __fastcall SCmdDispatch(BYTE *pbData, int nDataSize)
 		ptHdr = (SPktHdr *)pbBuffer;
 		packetSize = ptHdr->wSize;
 		bCmd = pbBuffer[2];
-#line 4351
+#line 4360
 		D2ASSERT(bCmd < NUM_SCMDS);
 		nCmd = bCmd;
 		ptMsgStruct = &sgatSCmds[nCmd];
-#line 4358
+#line 4367
 		D2ASSERT((ptMsgStruct->nCmdSize == -1) || (packetSize == (ptMsgStruct->nCmdSize+sizeof(SPktHdr))));
 		fSizeOk = (ptMsgStruct->nCmdSize == -1) || (packetSize == (ptMsgStruct->nCmdSize + sizeof(SPktHdr)));
 		if (fSizeOk)
@@ -1907,9 +1897,9 @@ void __fastcall SCmdFreeUnitPackets(UNIT *ptUnit)
 	ptPacket = UnitGetPackets(ptUnit);
 	if (!ptPacket)
 		return;
-#line 4523
+#line 4532
 	D2FREE2(ptPacket->pbData);
-#line 4524
+#line 4533
 	D2FREE2(ptPacket);
 	UnitSetPackets(ptUnit, NULL);
 }
@@ -1926,19 +1916,19 @@ void __fastcall SCmdProcessUnitPackets(UNIT *ptUnit)
 	ptPacket = UnitGetPackets(ptUnit);
 	if (!ptPacket)
 		return;
-#line 4538
+#line 4547
 	D2ASSERT(ptPacket->nUsed <= ptPacket->nTotal);
 	for (i = 0; i < ptPacket->nUsed; i++)
 	{
 		pbPacket = ptPacket->pbData + sgnMaxUnitPacketDataSize * i;
 		bCmd = pbPacket[2];
-#line 4547
+#line 4556
 		D2ASSERT(bCmd < NUM_SCMDS);
 		ptMsgStruct = &sgatSCmds[bCmd];
 		packetSize = ((SPktHdr *)pbPacket)->wSize;
-#line 4550
+#line 4559
 		D2ASSERT((ptMsgStruct->nCmdSize == -1) || (packetSize == ptMsgStruct->nCmdSize+sizeof(SPktHdr)));
-#line 4552
+#line 4561
 		D2ASSERT(ptMsgStruct->pfProcessUnit);
 		ptMsgStruct->pfProcessUnit(ptUnit, pbPacket + 2);
 	}

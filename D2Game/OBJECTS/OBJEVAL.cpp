@@ -30,8 +30,7 @@ int __fastcall ObjectEvalGetLinkValue(UNIT *hObject)
 	return -1;
 }
 
-static DWORD ObjectEvalRollDamage(UNIT *hObject,
-	DWORD nMinD  , DWORD nMaxD  )
+static DWORD ObjectEvalRollDamage(UNIT *hObject, DWORD nMinD  , DWORD nMaxD  )
 {
 	DWORD dwRoll;
 	MISSOBJECTSTXT *ptObjectData;
@@ -141,13 +140,9 @@ void __fastcall ObjectEvalUpdate(GAME *ptGame, UNIT *hObject)
 		default:
 			return;
 		}
-		EventAdd(ptGame, hObject, 8, (int)D2CommonSeedRand(
-			ObjectRgnGetSeed(ptGame, (GAMEROOM *)D2CommonUnitGetPathRoom(hObject)), 250)
-			+ ptGame->nFrame + 25);
+		EventAdd(ptGame, hObject, 8, (int)D2CommonSeedRand(ObjectRgnGetSeed(ptGame, (GAMEROOM *)D2CommonUnitGetPathRoom(hObject)), 250) + ptGame->nFrame + 25);
 		D2CommonUnitSetMode(hObject, 1);
-		EventAdd(ptGame, hObject, 1,
-			(int)((DWORD)((MISSOBJECTSTXT *)D2CommonObjTblsGetObject(hObject->dwClassId))->FrameCnt[1] >> 8)
-			+ ptGame->nFrame + 1);
+		EventAdd(ptGame, hObject, 1, (int)((DWORD)((MISSOBJECTSTXT *)D2CommonObjTblsGetObject(hObject->dwClassId))->FrameCnt[1] >> 8) + ptGame->nFrame + 1);
 		return;
 	}
 	nEnv = D2CommonEnvGetCycleValue(ptGame->ptAct[0]);
@@ -164,10 +159,7 @@ void __fastcall ObjectEvalUpdate(GAME *ptGame, UNIT *hObject)
 		if (wMode == 0)
 		{
 			D2CommonUnitSetMode(hObject, 1);
-			EventAdd(ptGame, hObject, 1,
-				(int)((DWORD)((MISSOBJECTSTXT *)D2CommonObjTblsGetObject(
-					hObject->dwClassId))->FrameCnt[1] >> 8)
-				+ ptGame->nFrame + 1);
+			EventAdd(ptGame, hObject, 1, (int)((DWORD)((MISSOBJECTSTXT *)D2CommonObjTblsGetObject(hObject->dwClassId))->FrameCnt[1] >> 8) + ptGame->nFrame + 1);
 		}
 		EventAdd(ptGame, hObject, 8, ptGame->nFrame + 1000);
 		return;

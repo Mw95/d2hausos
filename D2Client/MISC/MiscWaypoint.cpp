@@ -260,8 +260,7 @@ void __fastcall WpOpenPanel(SCMD_5C *ptCmd)
 		return;
 	GameButtonsRelease();
 	ptPlayer = UnitGetPlayer();
-	if (ptPlayer && (hRoom = D2CommonUnitGetPathRoom(ptPlayer)) != 0
-		&& (dwLevel = D2CommonDungeonRoomGetLevelId(hRoom)) != 0)
+	if (ptPlayer && (hRoom = D2CommonUnitGetPathRoom(ptPlayer)) != 0 && (dwLevel = D2CommonDungeonRoomGetLevelId(hRoom)) != 0)
 		WpSetTab(D2CommonDrlgGetActNum(0, dwLevel));
 	else
 		WpSetTab(0);
@@ -377,8 +376,7 @@ static __inline int WpEntryAt(int nX, int nY)
 
 	for (i = 0; i < 9; i++)
 	{
-		if (sgatWpEntry[i].fActive && nX > sgatWpSlot[i].nX && nX < sgatWpSlot[i].nX + 280
-			&& nY > sgatWpSlot[i].nY && nY < sgatWpSlot[i].nY + 30)
+		if (sgatWpEntry[i].fActive && nX > sgatWpSlot[i].nX && nX < sgatWpSlot[i].nX + 280 && nY > sgatWpSlot[i].nY && nY < sgatWpSlot[i].nY + 30)
 			return i;
 	}
 	return -1;

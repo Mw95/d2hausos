@@ -61,8 +61,7 @@ void __fastcall DrlgGridApply(DRLGGRID *ptGrid, int nX, int nY, int nValue, int 
 
 void __fastcall DrlgGridApplyAtPoint(DRLGGRID *ptGrid, DRLGVERTEX *ptPoint, int nValue, int nOp)
 {
-	scpfnGridFunction[nOp](&ptGrid->pnCells[ptGrid->pnRowStarts[ptPoint->nY] + ptPoint->nX],
-		nValue);
+	scpfnGridFunction[nOp](&ptGrid->pnCells[ptGrid->pnRowStarts[ptPoint->nY] + ptPoint->nX], nValue);
 }
 
 int *__fastcall DrlgGridGetCell(DRLGGRID *ptGrid, int nX, int nY)
@@ -141,8 +140,7 @@ void __fastcall DrlgGridApplyLine(DRLGGRID *ptGrid, DRLGVERTEX *ptVertex, int nV
 	ptNext = ptVertex->ptNext;
 	if (ptVertex->nX == ptNext->nX && ptVertex->nY == ptNext->nY)
 	{
-		scpfnGridFunction[nOp](&ptGrid->pnCells[ptGrid->pnRowStarts[ptVertex->nY] + ptVertex->nX],
-			nValue);
+		scpfnGridFunction[nOp](&ptGrid->pnCells[ptGrid->pnRowStarts[ptVertex->nY] + ptVertex->nX], nValue);
 		return;
 	}
 	if (ptVertex->nX == ptNext->nX)
@@ -189,13 +187,11 @@ void __fastcall DrlgGridApplyLine(DRLGGRID *ptGrid, DRLGVERTEX *ptVertex, int nV
 		else
 			nY++;
 	}
-	scpfnGridFunction[nOp](&ptGrid->pnCells[ptGrid->pnRowStarts[ptVertex->nY] + ptVertex->nX],
-		nValue);
+	scpfnGridFunction[nOp](&ptGrid->pnCells[ptGrid->pnRowStarts[ptVertex->nY] + ptVertex->nX], nValue);
 	if (fEnd)
 	{
 		ptNext = ptVertex->ptNext;
-		scpfnGridFunction[nOp](&ptGrid->pnCells[ptGrid->pnRowStarts[ptNext->nY] + ptNext->nX],
-			nValue);
+		scpfnGridFunction[nOp](&ptGrid->pnCells[ptGrid->pnRowStarts[ptNext->nY] + ptNext->nX], nValue);
 	}
 }
 
@@ -216,8 +212,7 @@ void __fastcall DrlgGridOrPoints(DRLGGRID *ptGrid, DRLGVERTEX *ptPoint, int nVal
 	}
 }
 
-void __fastcall DrlgGridApplyThickLine(DRLGGRID *ptGrid, DRLGVERTEX *ptVertex, DRLGCOORDS *ptRect, int nValue,
-	int nOp, int nWidth)
+void __fastcall DrlgGridApplyThickLine(DRLGGRID *ptGrid, DRLGVERTEX *ptVertex, DRLGCOORDS *ptRect, int nValue, int nOp, int nWidth)
 {
 	int nX;
 	int nY;
@@ -370,8 +365,7 @@ void __fastcall DrlgGridAllocRows(void *pPool, DRLGGRID *ptGrid, int *pnCells, i
 	ptGrid->dwIsView = 1;
 }
 
-void __fastcall DrlgGridAllocView(void *pPool, DRLGGRID *ptGrid, int *pnCells, DRLGCOORDS *ptCoords,
-	int nStride)
+void __fastcall DrlgGridAllocView(void *pPool, DRLGGRID *ptGrid, int *pnCells, DRLGCOORDS *ptCoords, int nStride)
 {
 	int i;
 	int nOffset;
@@ -390,8 +384,7 @@ void __fastcall DrlgGridAllocView(void *pPool, DRLGGRID *ptGrid, int *pnCells, D
 	ptGrid->dwIsView = 1;
 }
 
-void __fastcall DrlgGridInitView(DRLGGRID *ptGrid, int *pnCells, DRLGCOORDS *ptCoords, int nStride,
-	int *pnRowOffsets)
+void __fastcall DrlgGridInitView(DRLGGRID *ptGrid, int *pnCells, DRLGCOORDS *ptCoords, int nStride, int *pnRowOffsets)
 {
 	int i;
 	int nOffset;

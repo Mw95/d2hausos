@@ -119,8 +119,7 @@ BOOL __fastcall UICharSplitText(WORD *pwszText, WORD **ppwszSecond)
 
 static int __fastcall UICharCalcChanceToHit(int nToHit);
 
-static __inline void UICharDrawStat(UNIT *ptPlayer, const CHARSTAT *ptStat, DWORD *pdwColor, char *szNumber,
-	Unicode *wszNumber, int *pnWidth, int *pnHeight)
+static __inline void UICharDrawStat(UNIT *ptPlayer, const CHARSTAT *ptStat, DWORD *pdwColor, char *szNumber, Unicode *wszNumber, int *pnWidth, int *pnHeight)
 {
 	const WORD *pwszText;
 	UNIT *ptUnit;
@@ -135,8 +134,7 @@ static __inline void UICharDrawStat(UNIT *ptPlayer, const CHARSTAT *ptStat, DWOR
 	DWORD dwFont;
 
 	fSmall = FALSE;
-	dwValue = (ptStat->dwUseTotalValue == 1 ? D2CommonOrdinal10497 : D2CommonOrdinal10499)(
-		(DWORD)ptPlayer, (DWORD)ptStat->dwStat);
+	dwValue = (ptStat->dwUseTotalValue == 1 ? D2CommonOrdinal10497 : D2CommonOrdinal10499)((DWORD)ptPlayer, (DWORD)ptStat->dwStat);
 	dwBase = D2CommonStatsUnitGetBaseValue(ptPlayer, ptStat->dwStat);
 	switch (ptStat->dwStat)
 	{
@@ -166,8 +164,7 @@ static __inline void UICharDrawStat(UNIT *ptPlayer, const CHARSTAT *ptStat, DWOR
 		break;
 	case 11:
 		dwValue = D2CommonStatsUnitCalcMaxStamina(ptPlayer);
-		if (D2CommonStatsUnitGetBonusValue(ptPlayer, 162) || D2CommonStatsUnitGetBonusValue(ptPlayer,
-			11))
+		if (D2CommonStatsUnitGetBonusValue(ptPlayer, 162) || D2CommonStatsUnitGetBonusValue(ptPlayer, 11))
 			*pdwColor = 3;
 		dwValue >>= 8;
 		wsprintfA(szNumber, "%ld", dwValue);
@@ -230,8 +227,7 @@ static __inline void UICharDrawStat(UNIT *ptPlayer, const CHARSTAT *ptStat, DWOR
 		if (D2CommonStatsUnitTestArmorClassRaised(ptPlayer))
 			*pdwColor = 3;
 		dwInventory = ptPlayer->ptInventory;
-		if (D2CommonINVENTORYFindShieldInHands(dwInventory, 0)
-			&& D2CommonStatsGetState(ptPlayer, 101))
+		if (D2CommonINVENTORYFindShieldInHands(dwInventory, 0) && D2CommonStatsGetState(ptPlayer, 101))
 			*pdwColor = 3;
 		if (D2CommonStatsUnitTestArmorClassLowered(ptPlayer))
 			*pdwColor = 1;
@@ -340,12 +336,10 @@ void __fastcall UICharDraw(void)
 		{
 			tCelContext.hCelFile = sghLevelSocket;
 			tCelContext.dwFrame = 0;
-			D2gfxScaleDrawCel(&tCelContext, sgatCharStatButtons[i].nX + 5, sgatCharStatButtons[i].nY + 5,
-				-1, 5, 0);
+			D2gfxScaleDrawCel(&tCelContext, sgatCharStatButtons[i].nX + 5, sgatCharStatButtons[i].nY + 5, -1, 5, 0);
 			tCelContext.hCelFile = sghLevelButton;
 			tCelContext.dwFrame = sgatCharStatButtons[i].fPressed != 0;
-			D2gfxScaleDrawCel(&tCelContext, sgatCharStatButtons[i].nX + 8, sgatCharStatButtons[i].nY + 1,
-				-1, 5, 0);
+			D2gfxScaleDrawCel(&tCelContext, sgatCharStatButtons[i].nX + 8, sgatCharStatButtons[i].nY + 1, -1, 5, 0);
 		}
 	}
 	D2WinFontSet(6);
@@ -415,8 +409,7 @@ void __fastcall UICharDraw(void)
 	if (fOverLeft || fOverRight)
 	{
 		GfxDrawRect(sgatCharHitHints[nHint].nBoxX, sgatCharHitHints[nHint].nBoxY, 155, 30, sgbChar1013bb6c, 2);
-		D2WinFontDrawText((const WORD *)D2LangStrGetStringByIndex(4159),
-			sgatCharHitHints[nHint].nTitleX, sgatCharHitHints[nHint].nTitleY, 0, 0);
+		D2WinFontDrawText((const WORD *)D2LangStrGetStringByIndex(4159), sgatCharHitHints[nHint].nTitleX, sgatCharHitHints[nHint].nTitleY, 0, 0);
 		ptUnit = UnitGetPlayer();
 		dwLevel = D2CommonStatsUnitGetValue(ptUnit, 12);
 		D2LangUnicodesprintf(128, (WORD *)wszHint, (DWORD)D2LangStrGetStringByIndex(4160), dwLevel, nHit);

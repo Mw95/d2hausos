@@ -182,8 +182,7 @@ BOOL __stdcall MonsterUnitTestFieldC(HUNIT ptUnit)
 	return FALSE;
 }
 
-void __stdcall MonsterGetSpecialPosition(HUNIT hUnit, int *pnClass, int *pnX, int *pnY, int *pnMode,
-	DWORD dwUnused)
+void __stdcall MonsterGetSpecialPosition(HUNIT hUnit, int *pnClass, int *pnX, int *pnY, int *pnMode, DWORD dwUnused)
 {
 	DWORD dwFirst;
 	DWORD dwBase;

@@ -39,31 +39,29 @@ BOOL __stdcall ScaleTestPerspectiveRange(int nX, int nY)
 
 void __stdcall ScaleProjectPoint(DWORD dwX, DWORD dwY, DWORD dwZ, DWORD dwScreenX, DWORD dwScreenY)
 {
-#line 141
-	D2ASSERT(gtGfxSystem.eDispType == DISPLAYTYPE_GLIDE || gtGfxSystem.eDispType == DISPLAYTYPE_OPENGL ||
-		gtGfxSystem.eDispType == DISPLAYTYPE_RAVE || gtGfxSystem.eDispType == DISPLAYTYPE_DIRECT3D);
-#line 143
+#line 139
+	D2ASSERT(IsDisplayTypeAccelerated(gtGfxSystem.eDispType));
+#line 140
 	D2ASSERT(gtGfxOptions.fPerspective);
 	gpfnGraphics->field_64(dwX, dwY, dwZ, dwScreenX, dwScreenY);
 }
 
-void __stdcall ScaleProjectPointDepth(DWORD dwX, DWORD dwY, DWORD dwZ, DWORD dwScreenX, DWORD dwScreenY,
-	DWORD dwFar)
+void __stdcall ScaleProjectPointDepth(DWORD dwX, DWORD dwY, DWORD dwZ, DWORD dwScreenX, DWORD dwScreenY, DWORD dwFar)
 {
-#line 154
+#line 151
 	D2ASSERT(gtGfxSystem.eDispType == DISPLAYTYPE_GLIDE || gtGfxSystem.eDispType == DISPLAYTYPE_OPENGL ||
 		gtGfxSystem.eDispType == DISPLAYTYPE_RAVE || gtGfxSystem.eDispType == DISPLAYTYPE_DIRECT3D);
-#line 156
+#line 153
 	D2ASSERT(gtGfxOptions.fPerspective);
 	gpfnGraphics->field_68(dwX, dwY, 0, dwScreenX, dwScreenY, dwFar);
 }
 
 DWORD __fastcall ScaleResetPerspectiveDepth(void)
 {
-#line 170
+#line 167
 	D2ASSERT(gtGfxSystem.eDispType == DISPLAYTYPE_GLIDE || gtGfxSystem.eDispType == DISPLAYTYPE_OPENGL ||
 		gtGfxSystem.eDispType == DISPLAYTYPE_RAVE || gtGfxSystem.eDispType == DISPLAYTYPE_DIRECT3D);
-#line 172
+#line 169
 	D2ASSERT(gtGfxOptions.fPerspective);
 	return gpfnGraphics->field_6c();
 }

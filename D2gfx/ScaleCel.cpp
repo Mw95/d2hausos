@@ -1,25 +1,21 @@
 #include "D2gfx.h"
 
-void __stdcall ScaleDrawCelPerspective(DWORD dwCelContext, DWORD dwX, DWORD dwY, DWORD dwColor, DWORD dwMode,
-	DWORD dwBoundary, DWORD dwPreMap)
+void __stdcall ScaleDrawCelPerspective(DWORD dwCelContext, DWORD dwX, DWORD dwY, DWORD dwColor, DWORD dwMode, DWORD dwBoundary, DWORD dwPreMap)
 {
 	gpfnGraphics->field_80(dwCelContext, dwX, dwY, dwColor, dwMode, dwBoundary, dwPreMap);
 }
 
-DWORD __stdcall ScaleDrawCel(DWORD dwCelContext, DWORD dwX, DWORD dwY, DWORD dwColor, DWORD dwMode,
-	DWORD dwPreMap)
+DWORD __stdcall ScaleDrawCel(DWORD dwCelContext, DWORD dwX, DWORD dwY, DWORD dwColor, DWORD dwMode, DWORD dwPreMap)
 {
 	return gpfnGraphics->field_84(dwCelContext, dwX, dwY, dwColor, dwMode, dwPreMap);
 }
 
-void __stdcall ScaleDrawCelPalette(DWORD dwCelContext, DWORD dwX, DWORD dwY, DWORD dwColor, DWORD dwMode,
-	DWORD dwPaletteIndex)
+void __stdcall ScaleDrawCelPalette(DWORD dwCelContext, DWORD dwX, DWORD dwY, DWORD dwColor, DWORD dwMode, DWORD dwPaletteIndex)
 {
 	gpfnGraphics->field_88(dwCelContext, dwX, dwY, dwColor, dwMode, dwPaletteIndex);
 }
 
-void __stdcall ScaleDrawSpriteRows(DWORD dwCelContext, DWORD dwX, DWORD dwY, DWORD dwFromBottom, DWORD dwRows,
-	DWORD dwMode)
+void __stdcall ScaleDrawSpriteRows(DWORD dwCelContext, DWORD dwX, DWORD dwY, DWORD dwFromBottom, DWORD dwRows, DWORD dwMode)
 {
 	if (dwRows)
 		gpfnGraphics->field_8c(dwCelContext, dwX, dwY, dwFromBottom, dwRows, dwMode);

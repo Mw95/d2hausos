@@ -129,8 +129,13 @@ static void __fastcall sRoomLeaveNothingC(ROOM *ptRoom)
 
 static void __fastcall sRoomLeaveUnloadIfFree(ROOM *ptRoom)
 {
-	if (!sRoomIsFree(ptRoom, 4))
-		return;
+	DWORD i;
+
+	for (i = 0; i < 4; i++)
+	{
+		if (ptRoom->awHoldCounts[i])
+			return;
+	}
 	sRoomUnlink(ptRoom);
 	if ((BYTE)ptRoom->ptLevel->ptAct->dwFlags & 1)
 		RoomTileUnload(ptRoom, FALSE);
@@ -299,8 +304,7 @@ DUNGEONROOM *__fastcall DrlgActGetNextActiveRoom(DRLGACTCTX *ptAct, ROOM *ptRoom
 	return NULL;
 }
 
-void __fastcall DrlgGetBuiltCounts(DWORD *pdwClientBuilt, DWORD *pdwClientCount, DWORD *pdwServerBuilt,
-	DWORD *pdwServerCount)
+void __fastcall DrlgGetBuiltCounts(DWORD *pdwClientBuilt, DWORD *pdwClientCount, DWORD *pdwServerBuilt, DWORD *pdwServerCount)
 {
 	*pdwClientBuilt = sgdwClientBuilt;
 	*pdwClientCount = sgdwClientCount;

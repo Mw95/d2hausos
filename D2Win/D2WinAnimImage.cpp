@@ -6,8 +6,7 @@ static BOOL __fastcall D2WinAnimImageHitTest(D2WINANIMIMAGE *ptAnim);
 BOOL __fastcall D2WinAnimImageDraw(D2WINANIMIMAGE *ptAnim);
 static BOOL __stdcall D2WinAnimImageMouseDown(_PARAMS *ptMsg);
 
-D2WINANIMIMAGE * __fastcall D2WinAnimImageCreate(int nX, int nY, int nWidth, int nHeight, HCELFILE hCelFile,
-	int nSpeed, PFNWINMSG pfnCallback, D2WINANIMSTATE *ptStates, DWORD dwDrawMode, PFNWINMSG pfnHover)
+D2WINANIMIMAGE * __fastcall D2WinAnimImageCreate(int nX, int nY, int nWidth, int nHeight, HCELFILE hCelFile, int nSpeed, PFNWINMSG pfnCallback, D2WINANIMSTATE *ptStates, DWORD dwDrawMode, PFNWINMSG pfnHover)
 {
 	D2WINANIMIMAGE *ptAnim;
 
@@ -238,8 +237,7 @@ BOOL __fastcall D2WinAnimImageDraw(D2WINANIMIMAGE *ptAnim)
 				ptAnim->nFrame = nFrame;
 				break;
 			default:
-				ptAnim->nFrame = (int)((GetTickCount() - ptAnim->dwStartTick) / (DWORD)nDelay
-					% (DWORD)(nFrames - 1));
+				ptAnim->nFrame = (int)((GetTickCount() - ptAnim->dwStartTick) / (DWORD)nDelay % (DWORD)(nFrames - 1));
 				break;
 			}
 		}

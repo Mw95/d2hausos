@@ -392,8 +392,7 @@ void __fastcall CursorDraw(void)
 
 	if (!sgfCursorShown)
 		return;
-	if (sgptCursorItem && sgptCursorItem->eType == UNIT_ITEM && (int)sgdwCursorState < 6
-		&& (int)sgdwCursorState < 8)
+	if (sgptCursorItem && sgptCursorItem->eType == UNIT_ITEM && (int)sgdwCursorState < 6 && (int)sgdwCursorState < 8)
 	{
 		for (i = 0; i < (int)(sizeof tCelContext / sizeof(DWORD)); i++)
 			((DWORD *)&tCelContext)[i] = 0;
@@ -404,8 +403,7 @@ void __fastcall CursorDraw(void)
 #line 634
 		D2ASSERT(tCelContext.hCel);
 		dwHeight = D2CMPCelGetHeight(tCelContext.hCel);
-		GfxItemDrawInPanel(sgptCursorItem, sgnCursorX - (int)(D2CMPCelGetWidth(tCelContext.hCel) >> 1)
-			+ sgnCursorLeft, sgnCursorY - (int)(dwHeight >> 1));
+		GfxItemDrawInPanel(sgptCursorItem, sgnCursorX - (int)(D2CMPCelGetWidth(tCelContext.hCel) >> 1) + sgnCursorLeft, sgnCursorY - (int)(dwHeight >> 1));
 		return;
 	}
 	sgatCursors[sgnCursorType].pfnDraw();
@@ -431,8 +429,7 @@ void __fastcall CursorDrawAllPictures(void)
 #line 696
 		D2ASSERT(tCelContext.hCel);
 		dwHeight = D2CMPCelGetHeight(tCelContext.hCel);
-		GfxItemDrawInPanel(sgptCursorItem, sgnCursorX - (int)(D2CMPCelGetWidth(tCelContext.hCel) >> 1)
-			+ sgnCursorLeft, sgnCursorY - (int)(dwHeight >> 1));
+		GfxItemDrawInPanel(sgptCursorItem, sgnCursorX - (int)(D2CMPCelGetWidth(tCelContext.hCel) >> 1) + sgnCursorLeft, sgnCursorY - (int)(dwHeight >> 1));
 		return;
 	}
 	if (sgnCursorType < NUM_CURSORS)
@@ -460,9 +457,9 @@ void __fastcall CursorSetGameAreaPos(int nX, int nY)
 {
 	RECT tRect;
 
-#line 775
+#line 780
 	D2ASSERT(nX >= 0);
-#line 776
+#line 781
 	D2ASSERT(nY >= 0);
 	if (!D2gfxWindowTestFullScreen())
 	{

@@ -33,10 +33,10 @@ void WINAPI D3DEngineOpen(void)
 	int k;
 	int nIndex;
 
-	tDesc.field_04 = 0;
 	fScaleU = 160.0f / gnFloorCells * 0.1f;
 	D3D_FLOAT_STORE(fScaleU);
 	tDesc.dwSize = sizeof(tDesc);
+	tDesc.field_04 = 65536;
 	tDesc.field_08 = 452;
 	tDesc.dwNumVertices = 36;
 	fScaleV = 80.0f / gnFloorRows * 0.1f;
@@ -116,8 +116,7 @@ void WINAPI D3DEngineClose(void)
 	}
 }
 
-void __fastcall D3DDrawTile(D3DTILE *pTile, const D3DTILEPOINT *ptPoints, DWORD dwX, DWORD dwY,
-	DWORD dwTileX, DWORD dwTileY, BYTE bAlpha, DWORD dwBoundaryMode, int nFilter)
+void __fastcall D3DDrawTile(D3DTILE *pTile, const D3DTILEPOINT *ptPoints, DWORD dwX, DWORD dwY, DWORD dwTileX, DWORD dwTileY, BYTE bAlpha, DWORD dwBoundaryMode, int nFilter)
 {
 	D3DTLVERTEX *ptVertices;
 	const BYTE *pbRow;
@@ -138,26 +137,22 @@ void __fastcall D3DDrawTile(D3DTILE *pTile, const D3DTILEPOINT *ptPoints, DWORD 
 	if (gptDrawCtx->dwFlatLighting)
 	{
 		pbRow = gabLightTable[ptPoints[0].nLightRow];
-		ptVertices[0].dwColor = (((((DWORD)bAlpha << 8) | pbRow[ptPoints[0].bRed]) << 8
-			| pbRow[ptPoints[0].bGreen]) << 8) | pbRow[ptPoints[0].bBlue];
+		ptVertices[0].dwColor = (((((DWORD)bAlpha << 8) | pbRow[ptPoints[0].bRed]) << 8 | pbRow[ptPoints[0].bGreen]) << 8) | pbRow[ptPoints[0].bBlue];
 		ptVertices[0].field_14 = 0;
 		ptVertices[0].flX = (float)ptPoints[0].nX;
 		ptVertices[0].flY = (float)ptPoints[0].nY;
 		pbRow = gabLightTable[ptPoints[5].nLightRow];
-		ptVertices[5].dwColor = (((((DWORD)bAlpha << 8) | pbRow[ptPoints[5].bRed]) << 8
-			| pbRow[ptPoints[5].bGreen]) << 8) | pbRow[ptPoints[5].bBlue];
+		ptVertices[5].dwColor = (((((DWORD)bAlpha << 8) | pbRow[ptPoints[5].bRed]) << 8 | pbRow[ptPoints[5].bGreen]) << 8) | pbRow[ptPoints[5].bBlue];
 		ptVertices[5].field_14 = 0;
 		ptVertices[5].flX = (float)ptPoints[5].nX;
 		ptVertices[5].flY = (float)ptPoints[5].nY;
 		pbRow = gabLightTable[ptPoints[35].nLightRow];
-		ptVertices[35].dwColor = (((((DWORD)bAlpha << 8) | pbRow[ptPoints[35].bRed]) << 8
-			| pbRow[ptPoints[35].bGreen]) << 8) | pbRow[ptPoints[35].bBlue];
+		ptVertices[35].dwColor = (((((DWORD)bAlpha << 8) | pbRow[ptPoints[35].bRed]) << 8 | pbRow[ptPoints[35].bGreen]) << 8) | pbRow[ptPoints[35].bBlue];
 		ptVertices[35].field_14 = 0;
 		ptVertices[35].flX = (float)ptPoints[35].nX;
 		ptVertices[35].flY = (float)ptPoints[35].nY;
 		pbRow = gabLightTable[ptPoints[30].nLightRow];
-		ptVertices[30].dwColor = (((((DWORD)bAlpha << 8) | pbRow[ptPoints[30].bRed]) << 8
-			| pbRow[ptPoints[30].bGreen]) << 8) | pbRow[ptPoints[30].bBlue];
+		ptVertices[30].dwColor = (((((DWORD)bAlpha << 8) | pbRow[ptPoints[30].bRed]) << 8 | pbRow[ptPoints[30].bGreen]) << 8) | pbRow[ptPoints[30].bBlue];
 		ptVertices[30].field_14 = 0;
 		ptVertices[30].flX = (float)ptPoints[30].nX;
 		ptVertices[30].flY = (float)ptPoints[30].nY;
@@ -173,8 +168,7 @@ void __fastcall D3DDrawTile(D3DTILE *pTile, const D3DTILEPOINT *ptPoints, DWORD 
 	for (i = 0; i < 36; i++)
 	{
 		pbRow = gabLightTable[ptPoints[i].nLightRow];
-		ptVertices->dwColor = (((((DWORD)bAlpha << 8) | pbRow[ptPoints[i].bRed]) << 8
-			| pbRow[ptPoints[i].bGreen]) << 8) | pbRow[ptPoints[i].bBlue];
+		ptVertices->dwColor = (((((DWORD)bAlpha << 8) | pbRow[ptPoints[i].bRed]) << 8 | pbRow[ptPoints[i].bGreen]) << 8) | pbRow[ptPoints[i].bBlue];
 		ptVertices->field_14 = 0;
 		ptVertices->flX = (float)ptPoints[i].nX;
 		ptVertices->flY = (float)ptPoints[i].nY;

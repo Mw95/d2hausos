@@ -111,8 +111,7 @@ void __fastcall CritterSpawnRoom(GAMEROOM *ptRoom)
 	}
 }
 
-DWORD __fastcall CritterFindInNearRooms(UNIT *ptUnit, DWORD dwContext1, DWORD dwContext2,
-	PFNMISSILEFIND pfnFind)
+DWORD __fastcall CritterFindInNearRooms(UNIT *ptUnit, DWORD dwContext1, DWORD dwContext2, PFNMISSILEFIND pfnFind)
 {
 	DWORD dwRoom;
 	DUNGEONROOM **pptNear;
@@ -369,8 +368,7 @@ static DWORD __fastcall CritterFindNearest(UNIT *ptUnit, UNIT *ptOther, UNIT **p
 {
 	int nDist;
 
-	if (ptUnit != ptOther && (ptOther->eType == UNIT_PLAYER
-		|| (ptOther->eType == UNIT_MONSTER && ptOther->dwClassId != 149)))
+	if (ptUnit != ptOther && (ptOther->eType == UNIT_PLAYER || (ptOther->eType == UNIT_MONSTER && ptOther->dwClassId != 149)))
 	{
 		nDist = (int)D2CommonUnitGetProximityMetric(ptUnit, ptOther);
 		if (nDist < *pnDist)
@@ -410,8 +408,7 @@ static BOOL __fastcall CritterStepAway(UNIT *ptUnit, UNIT *ptTarget, BYTE bStep,
 		nStepY = 1;
 	hPath = ptUnit->ptPath;
 	dwSize = D2CommonPathGetCollisionMask(hPath);
-	if (D2CommonCollisnTestSize(D2CommonUnitGetPathRoom(ptUnit), dwX + nStepX, dwY + nStepY, 1,
-		dwSize))
+	if (D2CommonCollisnTestSize(D2CommonUnitGetPathRoom(ptUnit), dwX + nStepX, dwY + nStepY, 1, dwSize))
 		return FALSE;
 	tArgs.field_08 = 0;
 	tArgs.field_00 = bStep * nStepX + dwX;

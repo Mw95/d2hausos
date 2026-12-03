@@ -4,8 +4,7 @@
 #include "../D2game.h"
 #include "Skills.h"
 
-static __inline void *SkillsSetCurseState(UNIT *hSource, UNIT *hTarget, int nSkill, int nLevel, DWORD dwStatId,
-	int nStatValue, DWORD dwState)
+static __inline void *SkillsSetCurseState(UNIT *hSource, UNIT *hTarget, int nSkill, int nLevel, DWORD dwStatId, int nStatValue, DWORD dwState)
 {
 	SKILLSTATE tData;
 

@@ -59,10 +59,8 @@ void __fastcall GlideFloorGridInit(void)
 				nP--;
 			}
 			ptVertex->field_0c = 1.0f;
-			ptVertex->flS = (float)(int)(((float)(a - b) * GL_GRID_CELL
-				+ (float)(nQ + 80) * GL_GRID_STEP_S) * GL_GRID_SCALE_S);
-			ptVertex->flT = (float)(int)(((float)(a + b) * GL_GRID_CELL + (float)nP * GL_GRID_STEP_T)
-				* GL_GRID_SCALE_T);
+			ptVertex->flS = (float)(int)(((float)(a - b) * GL_GRID_CELL + (float)(nQ + 80) * GL_GRID_STEP_S) * GL_GRID_SCALE_S);
+			ptVertex->flT = (float)(int)(((float)(a + b) * GL_GRID_CELL + (float)nP * GL_GRID_STEP_T) * GL_GRID_SCALE_T);
 			ptVertex++;
 		}
 	}
@@ -83,8 +81,7 @@ static inline DWORD GlideTilePointColor(const GLTILEPOINT *ptPoint)
 		| pbRow[ptPoint->bBlue];
 }
 
-void __fastcall GlideDrawTile(GLTILE *pTile, const GLTILEPOINT *ptPoints, DWORD dwX, DWORD dwY,
-	DWORD dwTileX, DWORD dwTileY, BYTE bAlpha, DWORD dwBoundaryMode, int nFilter)
+void __fastcall GlideDrawTile(GLTILE *pTile, const GLTILEPOINT *ptPoints, DWORD dwX, DWORD dwY, DWORD dwTileX, DWORD dwTileY, BYTE bAlpha, DWORD dwBoundaryMode, int nFilter)
 {
 	int i;
 

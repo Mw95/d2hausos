@@ -57,8 +57,7 @@ static DWORD sgdwSkillstree10142e1c = 0;
 #define SKILLSTREE_COLUMN_X(bColumn)	((bColumn) == 1 ? 335 : (bColumn) == 2 ? 404 \
 	: (bColumn) == 3 ? 473 : 0)
 
-static void __fastcall UISkillstreeDrawSkill(int nSkill, const SKILLSTXT *ptSkillTxt, int nLevel, int nState,
-	int nMode);
+static void __fastcall UISkillstreeDrawSkill(int nSkill, const SKILLSTXT *ptSkillTxt, int nLevel, int nState, int nMode);
 static void __fastcall UISkillstreeDrawTabHover(DWORD dwPage);
 static void __fastcall UISkillstreeDrawCloseButton(void);
 static BOOL __fastcall UISkillstreeIsCursorInBox(int nX, int nY, int nWidth, int nHeight);
@@ -102,8 +101,7 @@ static __inline int UISkillstreeFindSkillLevel(UNIT *ptPlayer, const SKILLSTXT *
 {
 	DWORD dwSkill;
 
-	for (dwSkill = D2CommonUnitGetFirstSkill(ptPlayer); dwSkill;
-		dwSkill = D2CommonSkillsNodeGetNext(dwSkill))
+	for (dwSkill = D2CommonUnitGetFirstSkill(ptPlayer); dwSkill; dwSkill = D2CommonSkillsNodeGetNext(dwSkill))
 	{
 		if (D2CommonSkillsGetNodeTypeRecord(dwSkill) == (DWORD)ptSkillTxt)
 			nLevel = (int)D2CommonSkillsCalcNodeLevel(ptPlayer, dwSkill, 1);
@@ -136,8 +134,7 @@ void __fastcall UISkillstreeDrawWithPoints(void)
 		if (D2CommonSkillsTestPrerequisites(ptPlayer, ptSkillTxt, sgdwSkillstree10142dfc + i))
 		{
 			dwSkill = D2CommonSkillsFindByKey(ptPlayer, sgdwSkillstree10142dfc + i);
-			if ((dwSkill == 0 || (int)D2CommonSkillsCalcNodeLevel(ptPlayer, dwSkill, 0) < 20)
-				&& D2CommonSkillsTestStatRequirements(ptPlayer, ptSkillTxt, sgdwSkillstree10142dfc + i))
+			if ((dwSkill == 0 || (int)D2CommonSkillsCalcNodeLevel(ptPlayer, dwSkill, 0) < 20) && D2CommonSkillsTestStatRequirements(ptPlayer, ptSkillTxt, sgdwSkillstree10142dfc + i))
 			{
 				if (sganSkillstree10142d80[i] != 1)
 				{
@@ -151,9 +148,7 @@ void __fastcall UISkillstreeDrawWithPoints(void)
 				sganSkillstree10142d08[i] = 5;
 			}
 			nLevel = UISkillstreeFindSkillLevel(ptPlayer, ptSkillTxt, nLevel);
-			UISkillstreeDrawSkill((int)(sgdwSkillstree10142dfc + i), ptSkillTxt, nLevel,
-				sganSkillstree10142d80[i],
-				sganSkillstree10142d08[i]);
+			UISkillstreeDrawSkill((int)(sgdwSkillstree10142dfc + i), ptSkillTxt, nLevel, sganSkillstree10142d80[i], sganSkillstree10142d08[i]);
 		}
 		else
 		{
@@ -161,19 +156,14 @@ void __fastcall UISkillstreeDrawWithPoints(void)
 			sganSkillstree10142d08[i] = 5;
 			nLevel = UISkillstreeFindSkillLevel(ptPlayer, ptSkillTxt, nLevel);
 			if (nLevel)
-				UISkillstreeDrawSkill((int)(sgdwSkillstree10142dfc + i), ptSkillTxt, nLevel,
-					sganSkillstree10142d80[i],
-					sganSkillstree10142d08[i]);
+				UISkillstreeDrawSkill((int)(sgdwSkillstree10142dfc + i), ptSkillTxt, nLevel, sganSkillstree10142d80[i], sganSkillstree10142d08[i]);
 			else
-				UISkillstreeDrawSkill((int)(sgdwSkillstree10142dfc + i), ptSkillTxt, 0,
-					sganSkillstree10142d80[i],
-					sganSkillstree10142d08[i]);
+				UISkillstreeDrawSkill((int)(sgdwSkillstree10142dfc + i), ptSkillTxt, 0, sganSkillstree10142d80[i], sganSkillstree10142d08[i]);
 		}
 	}
 }
 
-static void __fastcall UISkillstreeDrawSkill(int nSkill, const SKILLSTXT *ptSkillTxt, int nLevel, int nState,
-	int nMode)
+static void __fastcall UISkillstreeDrawSkill(int nSkill, const SKILLSTXT *ptSkillTxt, int nLevel, int nState, int nMode)
 {
 
 	D2CELCONTEXT tCelContext;
@@ -266,8 +256,7 @@ void __fastcall UISkillstreeDrawNoPoints(void)
 		sganSkillstree10142d80[i] = -1;
 		sganSkillstree10142d08[i] = 5;
 		nLevel = 0;
-		for (dwSkill = D2CommonUnitGetFirstSkill(ptPlayer); dwSkill;
-			dwSkill = D2CommonSkillsNodeGetNext(dwSkill))
+		for (dwSkill = D2CommonUnitGetFirstSkill(ptPlayer); dwSkill; dwSkill = D2CommonSkillsNodeGetNext(dwSkill))
 		{
 			if (D2CommonSkillsGetNodeTypeRecord(dwSkill) == (DWORD)ptSkillTxt)
 			{
@@ -279,9 +268,7 @@ void __fastcall UISkillstreeDrawNoPoints(void)
 				}
 			}
 		}
-		UISkillstreeDrawSkill((int)(sgdwSkillstree10142dfc + i), ptSkillTxt, nLevel,
-			sganSkillstree10142d80[i],
-			sganSkillstree10142d08[i]);
+		UISkillstreeDrawSkill((int)(sgdwSkillstree10142dfc + i), ptSkillTxt, nLevel, sganSkillstree10142d80[i], sganSkillstree10142d08[i]);
 	}
 }
 
@@ -527,14 +514,11 @@ Lower:
 	{
 		GfxDrawRect(551, nTabY + 5, 90, 20, sgbSkillstree10142e18, 6);
 		if (fLower)
-			UICharDrawTextCentered(551, nTabY + 20, 90, (const WORD *)D2LangStrGetStringByIndex(4226),
-				0);
+			UICharDrawTextCentered(551, nTabY + 20, 90, (const WORD *)D2LangStrGetStringByIndex(4226), 0);
 		if (fMiddle)
-			UICharDrawTextCentered(551, nTabY + 20, 90, (const WORD *)D2LangStrGetStringByIndex(4225),
-				0);
+			UICharDrawTextCentered(551, nTabY + 20, 90, (const WORD *)D2LangStrGetStringByIndex(4225), 0);
 		if (fUpper)
-			UICharDrawTextCentered(551, nTabY + 20, 90, (const WORD *)D2LangStrGetStringByIndex(4224),
-				0);
+			UICharDrawTextCentered(551, nTabY + 20, 90, (const WORD *)D2LangStrGetStringByIndex(4224), 0);
 	}
 }
 
@@ -637,8 +621,7 @@ void __stdcall UISkillstreeOnMouseDown(_PARAMS *ptMsg)
 				if (nY > nRowY - 48 && nY < nRowY)
 				{
 					nColumnX = SKILLSTREE_COLUMN_X(ptSkillTxt->skillcolumn);
-					if (nX > nColumnX && nX < nColumnX + 48 && sganSkillstree10142d80[i] == 0
-						&& !ptSkillTxt->Passive)
+					if (nX > nColumnX && nX < nColumnX + 48 && sganSkillstree10142d80[i] == 0 && !ptSkillTxt->Passive)
 					{
 						MsgSendCommandTwoWords(60, 0, (WORD)ptSkillTxt->dwSkillId);
 						UIChangeState(4, 1);

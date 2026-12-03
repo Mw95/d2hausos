@@ -136,8 +136,7 @@ void __fastcall LevelFreeRoomNodes(GAME *ptGame)
 		ptAct = *pptAct;
 		if (!ptAct || !ptAct->dwRoomNodesAdded)
 			continue;
-		for (hRoom = (GAMEROOM *)D2CommonDungeonActGetFirstActiveRoom(ptAct); hRoom;
-			hRoom = (GAMEROOM *)D2CommonDungeonActGetNextActiveRoom(ptAct, hRoom))
+		for (hRoom = (GAMEROOM *)D2CommonDungeonActGetFirstActiveRoom(ptAct); hRoom; hRoom = (GAMEROOM *)D2CommonDungeonActGetNextActiveRoom(ptAct, hRoom))
 			D2CommonDungeonRoomFreeNodes(hRoom);
 		ptAct->dwRoomNodesAdded = 0;
 	}
@@ -152,8 +151,7 @@ void __fastcall LevelRoomEnterView(GAME *ptGame, GAMEROOM *hRoom, CLIENT *ptClie
 #line 204
 	D2ASSERT(hRoom);
 	D2CommonDungeonRoomCopyRects(hRoom, atRect);
-	SCmdSendRoom(ptClient, D2CommonDungeonRoomGetLevelId(hRoom), (WORD)atRect[1].nX,
-		(WORD)atRect[1].nY);
+	SCmdSendRoom(ptClient, D2CommonDungeonRoomGetLevelId(hRoom), (WORD)atRect[1].nX, (WORD)atRect[1].nY);
 	D2CommonDungeonRoomAddClient(hRoom, ptClient);
 	if (hRoom->nNumClients <= 1)
 	{
@@ -185,8 +183,7 @@ void __fastcall LevelRoomLeaveView(GAME *ptGame, GAMEROOM *hRoom, CLIENT *ptClie
 				MonsterRemoveEvents(ptGame, hUnit); break; }
 	}
 	D2CommonDungeonRoomCopyRects(hRoom, atRect);
-	SCmdSendRoomLeave(ptClient, D2CommonDungeonRoomGetLevelId(hRoom), (WORD)atRect[1].nX,
-		(WORD)atRect[1].nY);
+	SCmdSendRoomLeave(ptClient, D2CommonDungeonRoomGetLevelId(hRoom), (WORD)atRect[1].nX, (WORD)atRect[1].nY);
 }
 
 void __fastcall LevelUnitNotifyNear(GAME *ptGame, GAMEROOM *hRoomCenter, UNIT *hUnit)
@@ -258,8 +255,7 @@ void __fastcall LevelSendActInit(GAME *ptGame, CLIENT *ptClient)
 	SCmdSendEnv(ptClient, &tPacket);
 }
 
-void __fastcall LevelChangeAct(GAME *ptGame, CLIENT *ptClient, DWORD dwLevelId,
-	DWORD dwArg)
+void __fastcall LevelChangeAct(GAME *ptGame, CLIENT *ptClient, DWORD dwLevelId, DWORD dwArg)
 {
 	BYTE bNewAct;
 	UNIT *hUnit;
@@ -282,8 +278,7 @@ void __fastcall LevelChangeAct(GAME *ptGame, CLIENT *ptClient, DWORD dwLevelId,
 	D2ASSERT(hUnit);
 	if (hUnit->eType == UNIT_PLAYER)
 		PlayerPetsClearAll(ptGame, hUnit);
-	hRoom = (GAMEROOM *)D2CommonDungeonGetActStartRoom(ptGame->ptAct[bNewAct], dwLevelId, dwArg, &nX,
-		&nY, D2CommonUnitGetSizeX(hUnit));
+	hRoom = (GAMEROOM *)D2CommonDungeonGetActStartRoom(ptGame->ptAct[bNewAct], dwLevelId, dwArg, &nX, &nY, D2CommonUnitGetSizeX(hUnit));
 	if (!hRoom)
 		return;
 	ptPath = hUnit->ptPath;
@@ -307,8 +302,7 @@ void __fastcall LevelChangeAct(GAME *ptGame, CLIENT *ptClient, DWORD dwLevelId,
 	D2CommonUnitRoomAddToChangedList(hUnit);
 }
 
-void __fastcall LevelWarpUnit(GAME *ptGame, UNIT *hUnit, DWORD dwLevelId,
-	DWORD dwArg)
+void __fastcall LevelWarpUnit(GAME *ptGame, UNIT *hUnit, DWORD dwLevelId, DWORD dwArg)
 {
 	BYTE bAct;
 	CLIENT *hClient;
@@ -331,8 +325,7 @@ void __fastcall LevelWarpUnit(GAME *ptGame, UNIT *hUnit, DWORD dwLevelId,
 		LevelChangeAct(ptGame, hClient, dwLevelId, dwArg);
 		return;
 	}
-	hRoom = (GAMEROOM *)D2CommonDungeonGetActStartRoom(ptGame->ptAct[bAct], dwLevelId, dwArg, &nX,
-		&nY, D2CommonUnitGetSizeX(hUnit));
+	hRoom = (GAMEROOM *)D2CommonDungeonGetActStartRoom(ptGame->ptAct[bAct], dwLevelId, dwArg, &nX, &nY, D2CommonUnitGetSizeX(hUnit));
 	if (hRoom)
 		SUnitMoveToRoom(ptGame, hUnit, hRoom, nX, nY, 0, 0);
 }
@@ -348,8 +341,7 @@ __inline void LevelInitActI(GAME *ptGame, char bAct)
 		eLevelId = D2CommonDungeonActGetTownLevelId(bAct);
 #line 394
 	D2ASSERT(eLevelId < NUM_LEVEL_IDS);
-	ptGame->ptAct[(BYTE)bAct] = (ACT *)((DWORD (__stdcall *)(BYTE, DWORD, DWORD, GAME *, void *, int, DWORD,
-		DWORD))D2CommonOrdinal10037)(bAct, ptGame->dwSeed, 0, ptGame, ptGame->pMemPool, eLevelId, 0, 0);
+	ptGame->ptAct[(BYTE)bAct] = (ACT *)((DWORD (__stdcall *)(BYTE, DWORD, DWORD, GAME *, void *, int, DWORD, DWORD))D2CommonOrdinal10037)(bAct, ptGame->dwSeed, 0, ptGame, ptGame->pMemPool, eLevelId, 0, 0);
 	A2Q3ActLoaded(ptGame, bAct);
 }
 
@@ -390,7 +382,6 @@ void __fastcall LevelUpdateChangedUnits(GAME *ptGame)
 		((ACT *)*pptAct)->dwUnitsChanged = 0;
 	}
 	ArenaClearTagSendFlag(ptGame);
-	PlrTradeUpdateAll(ptGame);
 }
 
 #pragma pack(push, 1)
@@ -404,8 +395,7 @@ struct LEVELSYSPACKET
 };
 #pragma pack(pop)
 
-DWORD __fastcall LevelSendSysPlayer(DWORD dwClientId, WORD wGameId,
-	WORD wNumPlayers, const char *szName)
+DWORD __fastcall LevelSendSysPlayer(DWORD dwClientId, WORD wGameId, WORD wNumPlayers, const char *szName)
 {
 	LEVELSYSPACKET tPacket;
 

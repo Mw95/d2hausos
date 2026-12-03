@@ -155,13 +155,10 @@ void __cdecl ArchiveDumpMemory(void)
 	dwMax = 0;
 	dwRegions = 0;
 	nHeaps = 0;
-	ArchiveFilePrintf(hFile,
-		"      SIZE|    BLOCKS|  RESERVED| COMMITTED|       MAX|   REGIONS|FILENAME:LINE\n");
+	ArchiveFilePrintf(hFile, "      SIZE|    BLOCKS|  RESERVED| COMMITTED|       MAX|   REGIONS|FILENAME:LINE\n");
 	for (ptRec = tHeaps.Head(), dwBytes = 0; (INT_PTR)ptRec > 0; ptRec = tHeaps.LinkNext(ptRec))
 	{
-		ArchiveFilePrintf(hFile, "%10d|%10d|%10d|%10d|%10d|%10d|%s:%d\n", ptRec->tInfo.dwBytes,
-			ptRec->tInfo.dwBlocks, ptRec->tInfo.dwReserved, ptRec->tInfo.dwCommitted, ptRec->tInfo.dwMax,
-			ptRec->tInfo.dwRegions, ptRec->tInfo.szFile, ptRec->tInfo.dwLine);
+		ArchiveFilePrintf(hFile, "%10d|%10d|%10d|%10d|%10d|%10d|%s:%d\n", ptRec->tInfo.dwBytes, ptRec->tInfo.dwBlocks, ptRec->tInfo.dwReserved, ptRec->tInfo.dwCommitted, ptRec->tInfo.dwMax, ptRec->tInfo.dwRegions, ptRec->tInfo.szFile, ptRec->tInfo.dwLine);
 		dwBytes += ptRec->tInfo.dwBytes;
 		dwBlocks += ptRec->tInfo.dwBlocks;
 		dwReserved += ptRec->tInfo.dwReserved;
@@ -192,12 +189,10 @@ void __cdecl ArchiveDumpMemory(void)
 			pdwEnd = (DWORD *)((BYTE *)pdwBlock + tBlock.dwBytes);
 			for (pdw = pdwBlock; pdw < pdwEnd; pdw++)
 			{
-				if (pdw[0] == 1280262468 && pdw[1] == 1179992907 && pdw[2] == 1414023507
-					&& pdw[3] == 1313822496)
+				if (pdw[0] == 1280262468 && pdw[1] == 1179992907 && pdw[2] == 1414023507 && pdw[3] == 1313822496)
 				{
 					ptMark = (ARCHIVELOADMARK *)pdw;
-					ArchiveFilePrintf(hFile, "%8d\t%50s\t(%s:%d)\n", ptMark->dwBytes, ptMark->szName,
-						ptMark->szFile, ptMark->dwLine);
+					ArchiveFilePrintf(hFile, "%8d\t%50s\t(%s:%d)\n", ptMark->dwBytes, ptMark->szName, ptMark->szFile, ptMark->dwLine);
 					dwBytes += ptMark->dwBytes;
 					dwAlloc += tBlock.dwBytes;
 					nBlocks++;

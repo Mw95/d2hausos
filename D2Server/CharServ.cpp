@@ -79,8 +79,7 @@ BOOL __fastcall CharServRecvPiece(const BYTE *pbMsg, int nLength)
 {
 	const CHARSERVPIECE *ptPiece = (const CHARSERVPIECE *)pbMsg;
 
-	D2gameGameReceiveData(ptPiece->dwClientId, ptPiece->abData, ptPiece->wLength, ptPiece->wTotal,
-		ptPiece->dwDrop);
+	D2gameGameReceiveData(ptPiece->dwClientId, ptPiece->abData, ptPiece->wLength, ptPiece->wTotal, ptPiece->dwDrop);
 	return TRUE;
 }
 
@@ -130,8 +129,7 @@ BOOL __fastcall CharServSend(const BYTE *pbRecord, int nLength)
 	dwServ = sgnCharServ;
 	for (i = 0; i < IniGetNumCharServ(); i++)
 	{
-		if (sgatCharServ[dwServ].pConnection
-			&& FogD2QSSocketSend(sgatCharServ[dwServ].pConnection, pbRecord, nLength))
+		if (sgatCharServ[dwServ].pConnection && FogD2QSSocketSend(sgatCharServ[dwServ].pConnection, pbRecord, nLength))
 			break;
 		dwServ = (dwServ + 1) % IniGetNumCharServ();
 	}
@@ -139,9 +137,7 @@ BOOL __fastcall CharServSend(const BYTE *pbRecord, int nLength)
 	return i < IniGetNumCharServ();
 }
 
-BOOL __fastcall CharServSendChecksummedData(const char *pszText1, const char *pszText2, const BYTE *pbData,
-	int nLength,
-	DWORD dwArg)
+BOOL __fastcall CharServSendChecksummedData(const char *pszText1, const char *pszText2, const BYTE *pbData, int nLength, DWORD dwArg)
 {
 	CHARSERVREC1 tRecord;
 	char *pszText;
@@ -167,8 +163,7 @@ BOOL __fastcall CharServSendChecksummedData(const char *pszText1, const char *ps
 	return CharServSend((const BYTE *)&tRecord, nText);
 }
 
-BOOL __fastcall CharServSaveCharacter(const char *pszName, const char *pszAccount, const BYTE *pbData,
-	int nLength, DWORD dwArg)
+BOOL __fastcall CharServSaveCharacter(const char *pszName, const char *pszAccount, const BYTE *pbData, int nLength, DWORD dwArg)
 {
 	CHARSERVREC2 tRecord;
 	char *pszText;
@@ -262,8 +257,7 @@ DWORD WINAPI CharServThread(LPVOID pvParam)
 	{
 		tAddress.s_addr = IniGetCharServ(i);
 		StormSStrCopy(sgatCharServ[i].szAddress, inet_ntoa(tAddress), 2147483647);
-		ServerLog(TRUE, "[CHARACTER SERVER]  Connecting to Character Server at %s",
-			sgatCharServ[i].szAddress);
+		ServerLog(TRUE, "[CHARACTER SERVER]  Connecting to Character Server at %s", sgatCharServ[i].szAddress);
 	}
 	for (;;)
 	{
@@ -272,8 +266,7 @@ DWORD WINAPI CharServThread(LPVOID pvParam)
 			if (sgatCharServ[i].szAddress && sgatCharServ[i].szAddress[0] != '0')
 			{
 				sprintf(szName, "Game Server->Char Server #%d", i);
-				sgatCharServ[i].pConnection = FogD2QSSocketCreate(sgatCharServ[i].szAddress, 6113,
-					szName);
+				sgatCharServ[i].pConnection = FogD2QSSocketCreate(sgatCharServ[i].szAddress, 6113, szName);
 				FogD2QSSocketSetDispatcher(sgatCharServ[i].pConnection, 0, 0);
 				FogD2QSSocketStart(sgatCharServ[i].pConnection);
 				bHello = 5;
@@ -295,8 +288,7 @@ DWORD WINAPI CharServThread(LPVOID pvParam)
 	sgnCharServ = (dwStart + 1) % IniGetNumCharServ();
 	while (sgnCharServ != dwStart && !sgatCharServ[sgnCharServ].pConnection)
 		sgnCharServ = (sgnCharServ + 1) % IniGetNumCharServ();
-	ServerLog(TRUE, "[CHARACTER SERVER]  Chose Primary Character Server: %s",
-		sgatCharServ[sgnCharServ].szAddress);
+	ServerLog(TRUE, "[CHARACTER SERVER]  Chose Primary Character Server: %s", sgatCharServ[sgnCharServ].szAddress);
 	return 1;
 }
 
@@ -374,8 +366,7 @@ BOOL __fastcall CharServWatchdog(void)
 			if (!sgatCharServ[i].pConnection)
 			{
 				StormSStrPrintf((DWORD)szName, 256, (DWORD)"Game Server->Char Server #%d", i);
-				sgatCharServ[i].pConnection = FogD2QSSocketCreate(sgatCharServ[i].szAddress, 6113,
-					szName);
+				sgatCharServ[i].pConnection = FogD2QSSocketCreate(sgatCharServ[i].szAddress, 6113, szName);
 				sgatCharServ[i].hThread = FogD2QSSocketStartAsync(sgatCharServ[i].pConnection);
 			}
 			else

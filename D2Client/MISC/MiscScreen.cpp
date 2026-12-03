@@ -8,8 +8,8 @@ static void __stdcall ScreenOnClickIgnoredSecond(_PARAMS *ptMsg);
 static void __stdcall ScreenOnClickIgnoredThird(_PARAMS *ptMsg);
 
 static CLIENTMSGHANDLER sgatScreenHandlers[1] =
-{
-	{ 0, WM_LBUTTONDOWN, ScreenOnClickCloseWindow },
+	{
+		{0, WM_LBUTTONDOWN, ScreenOnClickCloseWindow},
 };
 
 static void __stdcall ScreenOnClickCloseWindow(_PARAMS *ptMsg)

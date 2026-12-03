@@ -132,10 +132,8 @@ void __fastcall ClientStatsUpdateAndDraw(void)
 	D2gfxScaleDrawText(160, 2, "Ping: %d", GameGetPing());
 	tMemory.dwLength = sizeof(MEMORYSTATUS);
 	GlobalMemoryStatus(&tMemory);
-	D2gfxScaleDrawText(10, 16, "Phys:%d/%dm", ((tMemory.dwTotalPhys - tMemory.dwAvailPhys) >> 20) + 1,
-		(tMemory.dwTotalPhys >> 20) + 1);
-	D2gfxScaleDrawText(160, 16, "Page:%d/%dm",
-		((tMemory.dwTotalPageFile - tMemory.dwAvailPageFile) >> 20) + 1, (tMemory.dwTotalPageFile >> 20) + 1);
+	D2gfxScaleDrawText(10, 16, "Phys:%d/%dm", ((tMemory.dwTotalPhys - tMemory.dwAvailPhys) >> 20) + 1, (tMemory.dwTotalPhys >> 20) + 1);
+	D2gfxScaleDrawText(160, 16, "Page:%d/%dm", ((tMemory.dwTotalPageFile - tMemory.dwAvailPageFile) >> 20) + 1, (tMemory.dwTotalPageFile >> 20) + 1);
 	switch ((DWORD)D2GfxGetDisplayType())
 	{
 	case 1:
@@ -178,35 +176,27 @@ void __fastcall ClientStatsUpdateAndDraw(void)
 		return;
 	if (ptCounters->dwFloorBytes)
 	{
-		sprintf(szText, "Floor Cache: (%.2fK) Misses: %d\n",
-			(double)((DWORD)ptCounters->dwFloorBytes * 0.0009765625f), ptCounters->dwFloorMisses);
+		sprintf(szText, "Floor Cache: (%.2fK) Misses: %d\n", (double)((DWORD)ptCounters->dwFloorBytes * 0.0009765625f), ptCounters->dwFloorMisses);
 		D2gfxScaleDrawText(10, 20, szText);
 	}
 	if (ptCounters->dwSubtileBytes)
 	{
-		sprintf(szText, "Subtile Cache: (%.2fK) Misses: %d\n",
-			(double)((DWORD)ptCounters->dwSubtileBytes * 0.0009765625f), ptCounters->dwSubtileMisses);
+		sprintf(szText, "Subtile Cache: (%.2fK) Misses: %d\n", (double)((DWORD)ptCounters->dwSubtileBytes * 0.0009765625f), ptCounters->dwSubtileMisses);
 		D2gfxScaleDrawText(10, 30, szText);
 	}
 	if (ptCounters->adwSpriteBytes[0])
 	{
-		sprintf(szText, "Sprite Cache 1: (%.2fK) Misses: %d, Accesses Per Frame: %d\n",
-			(double)((DWORD)ptCounters->adwSpriteBytes[0] * 0.0009765625f), ptCounters->adwSpriteMisses[0],
-			ptCounters->adwSpriteAccesses[0]);
+		sprintf(szText, "Sprite Cache 1: (%.2fK) Misses: %d, Accesses Per Frame: %d\n", (double)((DWORD)ptCounters->adwSpriteBytes[0] * 0.0009765625f), ptCounters->adwSpriteMisses[0], ptCounters->adwSpriteAccesses[0]);
 		D2gfxScaleDrawText(10, 40, szText);
 	}
 	if (ptCounters->adwSpriteBytes[1])
 	{
-		sprintf(szText, "Sprite Cache 2: (%.2fK) Misses: %d, Accesses Per Frame: %d\n",
-			(double)((DWORD)ptCounters->adwSpriteBytes[1] * 0.0009765625f), ptCounters->adwSpriteMisses[1],
-			ptCounters->adwSpriteAccesses[1]);
+		sprintf(szText, "Sprite Cache 2: (%.2fK) Misses: %d, Accesses Per Frame: %d\n", (double)((DWORD)ptCounters->adwSpriteBytes[1] * 0.0009765625f), ptCounters->adwSpriteMisses[1], ptCounters->adwSpriteAccesses[1]);
 		D2gfxScaleDrawText(10, 50, szText);
 	}
 	if (ptCounters->adwSpriteBytes[2])
 	{
-		sprintf(szText, "Sprite Cache 3: (%.2fK) Misses: %d, Accesses Per Frame: %d\n",
-			(double)((DWORD)ptCounters->adwSpriteBytes[2] * 0.0009765625f), ptCounters->adwSpriteMisses[2],
-			ptCounters->adwSpriteAccesses[2]);
+		sprintf(szText, "Sprite Cache 3: (%.2fK) Misses: %d, Accesses Per Frame: %d\n", (double)((DWORD)ptCounters->adwSpriteBytes[2] * 0.0009765625f), ptCounters->adwSpriteMisses[2], ptCounters->adwSpriteAccesses[2]);
 		D2gfxScaleDrawText(10, 60, szText);
 	}
 }

@@ -31,9 +31,7 @@ void __fastcall MemInitCaches(DWORD dwArg, BOOL fArg)
 	dwPhysical = pSysInfo->dwTotalPhysMemory;
 	if (dwPhysical < 21483520)
 	{
-		FogErrorManagerLog(
-			"This machine doesn't have enough physical memory (> %.2f MB) for minimal performance!",
-			dwPhysical * (1.0f / 1048576.0f));
+		FogErrorManagerLog("This machine doesn't have enough physical memory (> %.2f MB) for minimal performance!", dwPhysical * (1.0f / 1048576.0f));
 		exit(-1);
 	}
 	dwFree = dwPhysical - 11534336;

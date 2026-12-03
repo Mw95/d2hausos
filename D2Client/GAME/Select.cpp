@@ -279,8 +279,7 @@ void __fastcall SelectUpdateUnderCursor(void)
 		SelectSetUnit(NULL);
 		return;
 	}
-	if (sgfSelectNot && nX > sgtSelectNot.left && nX < sgtSelectNot.right && nY > sgtSelectNot.top
-		&& nY < sgtSelectNot.bottom)
+	if (sgfSelectNot && nX > sgtSelectNot.left && nX < sgtSelectNot.right && nY > sgtSelectNot.top && nY < sgtSelectNot.bottom)
 	{
 		SelectSetUnit(NULL);
 		return;
@@ -344,9 +343,7 @@ void __fastcall SelectUpdateUnderCursor(void)
 			nCount++;
 			if (ptUnit == UnitGetControlUnit())
 				continue;
-			if (ptUnit->eType == UNIT_ROOMTILE && UnitTestPointOnWarpTile(ptUnit, nPlayerX, nPlayerY)
-				&& UnitTestPointOnWarpTile(ptUnit, nX, nY) && D2CommonUnitTestModeGroup(ptPlayer)
-				&& GameGetLeftButtonDown())
+			if (ptUnit->eType == UNIT_ROOMTILE && UnitTestPointOnWarpTile(ptUnit, nPlayerX, nPlayerY) && UnitTestPointOnWarpTile(ptUnit, nX, nY) && D2CommonUnitTestModeGroup(ptPlayer) && GameGetLeftButtonDown())
 			{
 				dwTick = GameGetTileClickWaitTick();
 				if (GameGetTickNow() < dwTick)
@@ -375,7 +372,12 @@ void __fastcall SelectUpdateUnderCursor(void)
 			eBest = ptBest->eType;
 			nRankUnit = sganSelectOrder[eType];
 			nRankBest = sganSelectOrder[eBest];
-			if (eType == UNIT_MONSTER && D2CommonMonsterUnitTestFieldC(ptUnit))
+			if (eType == UNIT_PLAYER)
+			{
+				if (UnitIsDead(ptUnit))
+					nRankUnit = 1;
+			}
+			else if (eType == UNIT_MONSTER && D2CommonMonsterUnitTestFieldC(ptUnit))
 				nRankUnit = -8;
 			if (eBest == UNIT_MONSTER && D2CommonMonsterUnitTestFieldC(ptBest))
 				nRankBest = -8;
@@ -443,8 +445,7 @@ void __fastcall SelectSetNoSelectRect(RECT *ptRect)
 		sgfSelectNot = FALSE;
 }
 
-UNIT * __fastcall SelectFindSkillTarget(DWORD hSkill, UNIT *ptSelected, DWORD *pdwX, DWORD *pdwY,
-	BOOL fAtPosition)
+UNIT * __fastcall SelectFindSkillTarget(DWORD hSkill, UNIT *ptSelected, DWORD *pdwX, DWORD *pdwY, BOOL fAtPosition)
 {
 	UNITFINDARGS tQuery;
 	UNITFINDDATA tFound;
@@ -474,8 +475,7 @@ UNIT * __fastcall SelectFindSkillTarget(DWORD hSkill, UNIT *ptSelected, DWORD *p
 			ptSelected = NULL;
 		}
 	}
-	if (!ptSelected && *pdwX == D2CommonUnitGetX(ptPlayer)
-		&& *pdwY == D2CommonUnitGetY(ptPlayer))
+	if (!ptSelected && *pdwX == D2CommonUnitGetX(ptPlayer) && *pdwY == D2CommonUnitGetY(ptPlayer))
 		SkillsCalcAheadPosition(ptPlayer, (int *)pdwX, (int *)pdwY);
 	if (ptSkill->SearchMonsterNear)
 	{
@@ -493,8 +493,7 @@ UNIT * __fastcall SelectFindSkillTarget(DWORD hSkill, UNIT *ptSelected, DWORD *p
 		pfnFind = NULL;
 		if (D2CommonSkillsGetNodeType(hSkill) == 90)
 		{
-			if (ptSelected && ptSelected->eType == UNIT_ITEM
-				&& D2CommonITEMSTestTypeBitfieldSecondBit(ptSelected->dwClassId))
+			if (ptSelected && ptSelected->eType == UNIT_ITEM && D2CommonITEMSTestTypeBitfieldSecondBit(ptSelected->dwClassId))
 				return ptSelected;
 			dwFlags = 32;
 			pfnFind = (void *)SelectOnSearchItem;
@@ -506,8 +505,7 @@ UNIT * __fastcall SelectFindSkillTarget(DWORD hSkill, UNIT *ptSelected, DWORD *p
 		tQuery.nDistance = 9;
 		tQuery.nX = (int)*pdwX;
 		tQuery.nY = (int)*pdwY;
-		D2CommonUnitFindsInit(0, &tFound, UnitGetControlRoom(), tQuery.nX, tQuery.nY, 9,
-			pfnFind, &tQuery);
+		D2CommonUnitFindsInit(0, &tFound, UnitGetControlRoom(), tQuery.nX, tQuery.nY, 9, pfnFind, &tQuery);
 		tFound.dwFlags = dwFlags;
 		D2CommonUnitFindsFindUnits(&tFound);
 		nBest = 10;

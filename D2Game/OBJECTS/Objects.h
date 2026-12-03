@@ -8,10 +8,8 @@ void __fastcall ObjectPopulateRoom(GAME *ptGame, GAMEROOM *hRoom);
 void __fastcall ObjectFreeAll(GAME *ptGame);
 BYTE __fastcall ObjectRegenerateMax(MISSOBJECTSTXT *ptTypeData);
 
-UNIT *__fastcall ObjectPresetCreate(GAME *ptGame, GAMEROOM *hRoom, int nClass, int nX, int nY,
-	DWORD dwArg);
-void __fastcall ObjectInitUnit(GAME *ptGame, UNIT *hObject, DWORD dwUnitId, GAMEROOM *hRoom,
-	int nX, int nY);
+UNIT *__fastcall ObjectPresetCreate(GAME *ptGame, GAMEROOM *hRoom, int nClass, int nX, int nY, DWORD dwArg);
+void __fastcall ObjectInitUnit(GAME *ptGame, UNIT *hObject, DWORD dwUnitId, GAMEROOM *hRoom, int nX, int nY);
 void __fastcall ObjectFreeUnit(GAME *ptGame, UNIT *hObject);
 BYTE __fastcall ObjectRegenerateModes(void);
 int __fastcall ObjectEvalGetLinkValue(UNIT *hObject);

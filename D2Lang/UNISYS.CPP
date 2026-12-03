@@ -13,7 +13,7 @@ static inline void __cdecl operator delete[](void *pMemory)
 		StormSMemFree(pMemory, "delete[]", -1, 0);
 }
 
-static inline void * __cdecl operator new[](unsigned int nSize)
+static inline void *__cdecl operator new[](unsigned int nSize)
 {
 	return StormSMemAlloc(nSize, "new[]", -1, 0);
 }
@@ -24,8 +24,8 @@ typedef struct SYSMAPPAIR SYSMAPPAIR, *PTSYSMAPPAIR;
 
 struct SYSMAPPAIR
 {
- 	WORD		wSysCode;
- 	WORD		wUnit;
+	WORD wSysCode;
+	WORD wUnit;
 };
 
 static WORD sgwSysMapCount;
@@ -151,7 +151,7 @@ int __fastcall Unicode::loadSysMap(HD2ARCHIVE hArchive, const char *pszFileName)
 	return 1;
 }
 
-Unicode * __fastcall Unicode::sys2Unicode(Unicode *pszDst, const char *pszSrc, int nCount)
+Unicode *__fastcall Unicode::sys2Unicode(Unicode *pszDst, const char *pszSrc, int nCount)
 {
 	WORD wCode;
 	int nUnit;
@@ -179,7 +179,7 @@ Unicode * __fastcall Unicode::sys2Unicode(Unicode *pszDst, const char *pszSrc, i
 		}
 		else
 		{
-Single:
+		Single:
 			wCode = (BYTE)*pszSrc;
 			pszSrc++;
 		}
@@ -189,8 +189,7 @@ Single:
 		{
 			nLo = 0;
 			nHi = sgwSysMapCount - 1;
-			if (wCode < sgptSysMapPairs[sgpwSysMapIndex[0]].wSysCode ||
-				wCode > sgptSysMapPairs[sgpwSysMapIndex[nHi]].wSysCode)
+			if (wCode < sgptSysMapPairs[sgpwSysMapIndex[0]].wSysCode || wCode > sgptSysMapPairs[sgpwSysMapIndex[nHi]].wSysCode)
 				nMid = -1;
 			else
 			{
@@ -226,7 +225,7 @@ Single:
 	return pszDst;
 }
 
-char * __fastcall Unicode::unicode2Sys(char *pszDst, const Unicode *pszSrc, int nCount)
+char *__fastcall Unicode::unicode2Sys(char *pszDst, const Unicode *pszSrc, int nCount)
 {
 	SYSMAPPAIR tKey;
 	SYSMAPPAIR *ptFound;
@@ -245,8 +244,7 @@ char * __fastcall Unicode::unicode2Sys(char *pszDst, const Unicode *pszSrc, int 
 		else
 		{
 			tKey.wUnit = pszSrc->wUnit;
-			ptFound = (SYSMAPPAIR *)bsearch(&tKey, sgptSysMapPairs, sgwSysMapCount, sizeof(SYSMAPPAIR),
-				UnisysComparePairs);
+			ptFound = (SYSMAPPAIR *)bsearch(&tKey, sgptSysMapPairs, sgwSysMapCount, sizeof(SYSMAPPAIR), UnisysComparePairs);
 			if (!ptFound)
 				continue;
 			nCode = ptFound->wSysCode;
@@ -266,7 +264,7 @@ char * __fastcall Unicode::unicode2Sys(char *pszDst, const Unicode *pszSrc, int 
 		pszDst[nBytes++] = (char)((WORD)nCode >> 8);
 		pszDst[nBytes++] = (char)nCode;
 		continue;
-Single:
+	Single:
 		pszDst[nBytes++] = (char)nCode;
 	}
 	if (!pszSrc->wUnit && nBytes < nCount)
@@ -300,8 +298,7 @@ unsigned long __fastcall Unicode::sysWidth(const Unicode *pszStr, int nCount)
 		else
 		{
 			tKey.wUnit = pszStr[i].wUnit;
-			ptFound = (SYSMAPPAIR *)bsearch(&tKey, sgptSysMapPairs, sgwSysMapCount, sizeof(SYSMAPPAIR),
-				UnisysComparePairs);
+			ptFound = (SYSMAPPAIR *)bsearch(&tKey, sgptSysMapPairs, sgwSysMapCount, sizeof(SYSMAPPAIR), UnisysComparePairs);
 			if (!ptFound)
 				continue;
 			nCode = ptFound->wSysCode;
@@ -323,12 +320,12 @@ unsigned long __fastcall Unicode::sysWidth(const Unicode *pszStr, int nCount)
 					if (j >= sgbNumLeadRanges)
 						goto TwoBytes;
 				}
-OneByte:
+			OneByte:
 				nBytes++;
 				continue;
 			}
 		}
-TwoBytes:
+	TwoBytes:
 		nBytes += 2;
 	}
 	return nBytes;
@@ -360,9 +357,9 @@ unsigned long __fastcall Unicode::unicodeWidth(const char *pszStr, int nBytes)
 			nPos += 2;
 			goto Counted;
 		}
-OneByte:
+	OneByte:
 		nPos++;
-Counted:
+	Counted:
 		nUnits++;
 	}
 	return nUnits;

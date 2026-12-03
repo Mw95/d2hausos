@@ -1,7 +1,7 @@
 #include "D2Client.h"
 
-HCELFILE sghLevelButton = { 0 };
-HCELFILE sghLevelSocket = { 0 };
+HCELFILE sghLevelButton = {0};
+HCELFILE sghLevelSocket = {0};
 static DWORD sgdwListbox1013ddf4 = 0;
 static DWORD sgdwListbox1013ddf8 = 0;
 

@@ -7,10 +7,8 @@ void __fastcall PlayerInitUnit(GAME *ptGame, UNIT *hUnit, DWORD dwUnitId);
 void __fastcall PlayerFreeUnit(GAME *ptGame, UNIT *hPlayer);
 void __fastcall PlayerFreeAll(GAME *ptGame);
 void __fastcall PlayerClearTarget(GAME *ptGame, UNIT *hUnit, UNIT *hTarget);
-void __fastcall PlayerStartMode(GAME *ptGame, UNIT *hUnit, DWORD dwX,
-	DWORD dwY);
-void __fastcall PlayerAddStartItem(GAME *ptGame, UNIT *hPlayer,
-	INITITEM *ptInitItem  );
+void __fastcall PlayerStartMode(GAME *ptGame, UNIT *hUnit, DWORD dwX, DWORD dwY);
+void __fastcall PlayerAddStartItem(GAME *ptGame, UNIT *hPlayer, INITITEM *ptInitItem);
 void __fastcall PlayerAddStartItems(UNIT *hPlayer, GAME *ptGame, BYTE bType);
 void __fastcall PlayerSendItems(UNIT *hPlayer, CLIENT *ptClient);
 BOOL __fastcall PlayerIsBusy(UNIT *hUnit);
@@ -23,9 +21,8 @@ DWORD __fastcall PlayerGetPortalId(UNIT *hPlayer);
 void __fastcall PlayerRemovePortal(GAME *ptGame, UNIT *hPlayer);
 BOOL __fastcall PlayerDropGold(GAME *ptGame, UNIT *hPlayer, DWORD dwUnitId, DWORD dwAmount);
 int __fastcall PlayerInteract(GAME *ptGame, UNIT *hPlayer, DWORD dwArg);
-BOOL __fastcall PlayerSetClientPair(GAME *ptGame, UNIT *hPlayer, int nIndex,
-	DWORD dwSkillId, DWORD dwHand);
+BOOL __fastcall PlayerSetClientPair(GAME *ptGame, UNIT *hPlayer, int nIndex, DWORD dwSkillId, DWORD dwHand);
 int __fastcall PlayerCountAlive(GAME *ptGame);
-void __fastcall PlayerDeathPenalty(GAME *ptGame, UNIT *hPlayer);
+void __fastcall PlayerDeathPenalty(GAME *ptGame, UNIT *hPlayer, UNIT *hKiller);
 
 #endif

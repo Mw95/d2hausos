@@ -40,8 +40,7 @@ int __fastcall MonsterRegionGetKind(MONREGION *ptRegion, GAMEROOM *hRoom)
 	if (bCount < ptRegion->bMonUMin && (nRooms = ptRegion->nRooms) != 0)
 	{
 		nPop = ptRegion->dwRoomsPopulated;
-		if ((int)D2CommonSeedRand(hRoom ? (DWORD)&ROOM5(hRoom)->tSeed : 0, 100)
-			< (int)(nPop * 100) / nRooms)
+		if ((int)D2CommonSeedRand(hRoom ? (DWORD)&ROOM5(hRoom)->tSeed : 0, 100) < (int)(nPop * 100) / nRooms)
 			return 0;
 	}
 	if (bCount < bMax2)
@@ -171,8 +170,7 @@ void __fastcall MonsterEvalSetDamage(UNIT *hUnit, int eMode)
 	}
 }
 
-WORD __fastcall MonsterEvalHit(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg,
-	DWORD dwUnused)
+WORD __fastcall MonsterEvalHit(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg, DWORD dwUnused)
 {
 	if (!dwUnused)
 		return SUnitDmgHit(ptGame, hUnit, hTarget, (int)dwArg);
@@ -194,8 +192,7 @@ void __fastcall MonsterEvalAttack(UNIT *hUnit, GAME *ptGame)
 	SUnitDmgHold(ptGame, hUnit, hTarget, &tDamage);
 }
 
-void __fastcall MonsterEvalDamageFlags(GAME *ptGame, UNIT *hAttacker, UNIT *hUnit,
-	DAMAGE *ptDamage)
+void __fastcall MonsterEvalDamageFlags(GAME *ptGame, UNIT *hAttacker, UNIT *hUnit, DAMAGE *ptDamage)
 {
 	if (!(ptDamage->wFlags & 4))
 		return;

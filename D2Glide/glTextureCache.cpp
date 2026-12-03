@@ -122,8 +122,7 @@ DWORD __fastcall GlideTextureCacheInit(GLCACHE *tCache, DWORD dwBase, DWORD dwLi
 	{
 		for (i = 1; i < tCache->nMaxNumItems - 1; i++)
 		{
-			if (((GLTEXCACHEITEM *)tCache->tItems)[i].dwAddress < GLIDE_TEXMEM_BOUNDARY
-				&& tCache->dwItemBytes + ((GLTEXCACHEITEM *)tCache->tItems)[i].dwAddress > GLIDE_TEXMEM_BOUNDARY)
+			if (((GLTEXCACHEITEM *)tCache->tItems)[i].dwAddress < GLIDE_TEXMEM_BOUNDARY && tCache->dwItemBytes + ((GLTEXCACHEITEM *)tCache->tItems)[i].dwAddress > GLIDE_TEXMEM_BOUNDARY)
 			{
 				((GLTEXCACHEITEM *)tCache->tItems)[i - 1].ptNext = &((GLTEXCACHEITEM *)tCache->tItems)[i + 1];
 				((GLTEXCACHEITEM *)tCache->tItems)[i + 1].ptPrev = &((GLTEXCACHEITEM *)tCache->tItems)[i - 1];
@@ -133,9 +132,7 @@ DWORD __fastcall GlideTextureCacheInit(GLCACHE *tCache, DWORD dwBase, DWORD dwLi
 				break;
 			}
 		}
-		if (((GLTEXCACHEITEM *)tCache->tItems)[tCache->nMaxNumItems - 1].dwAddress < GLIDE_TEXMEM_BOUNDARY
-			&& tCache->dwItemBytes + ((GLTEXCACHEITEM *)tCache->tItems)[tCache->nMaxNumItems - 1].dwAddress
-				> GLIDE_TEXMEM_BOUNDARY)
+		if (((GLTEXCACHEITEM *)tCache->tItems)[tCache->nMaxNumItems - 1].dwAddress < GLIDE_TEXMEM_BOUNDARY && tCache->dwItemBytes + ((GLTEXCACHEITEM *)tCache->tItems)[tCache->nMaxNumItems - 1].dwAddress > GLIDE_TEXMEM_BOUNDARY)
 		{
 			((GLTEXCACHEITEM *)tCache->tItems)[tCache->nMaxNumItems - 1].ptPrev = NULL;
 			((GLTEXCACHEITEM *)tCache->tItems)[tCache->nMaxNumItems - 2].ptNext = NULL;

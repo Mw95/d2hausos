@@ -6,59 +6,57 @@
 
 struct GDIDRAWCTX
 {
- 	BYTE		unobserved_000[20];
- 	DWORD		dwBlendShadow;
+	BYTE unobserved_000[20];
+	DWORD dwBlendShadow;
 };
 
 struct GDIBLITTABLE
 {
- 	void		(__fastcall *pfnSetSurface)(BYTE *pbSurface, int nWidth, int nHeight,
-					DWORD dwZero);
- 	DWORD		(__fastcall *pfnDrawBlock)(void *pData, int nX, int nY);
- 	void		*unobserved_008;
- 	DWORD		(__fastcall *pfnDrawTile)(void *ptTile, int nX, DWORD dwY, DWORD dwVertices);
- 	DWORD		(__fastcall *pfnDrawBlockShaded)(void *pData, int nX, int nY, const void *pShade);
- 	DWORD		(__fastcall *pfnDrawBlockFlags)(void *pData, int nX, int nY, DWORD dwFlags);
- 	DWORD		(__fastcall *pfnDrawBlockShadedArg)(void *pData, int nX, int nY,
-					const void *pShade, DWORD dwArg);
+	void(__fastcall *pfnSetSurface)(BYTE *pbSurface, int nWidth, int nHeight, DWORD dwZero);
+	DWORD(__fastcall *pfnDrawBlock)(void *pData, int nX, int nY);
+	void *unobserved_008;
+	DWORD(__fastcall *pfnDrawTile)(void *ptTile, int nX, DWORD dwY, DWORD dwVertices);
+	DWORD(__fastcall *pfnDrawBlockShaded)(void *pData, int nX, int nY, const void *pShade);
+	DWORD(__fastcall *pfnDrawBlockFlags)(void *pData, int nX, int nY, DWORD dwFlags);
+	DWORD(__fastcall *pfnDrawBlockShadedArg)(void *pData, int nX, int nY, const void *pShade, DWORD dwArg);
 };
 
 struct GDIENVINFO
 {
- 	BYTE		*pbBlendMode2;
- 	BYTE		*pbBlendMode1;
- 	BYTE		*pbBlendMode0;
- 	BYTE		*apbColorMaps[32];
- 	BYTE		unobserved_08c[208 - 140];
- 	BYTE		*apbPreMaps[13];
- 	BYTE		*pbBlendMode3;
- 	BYTE		*pbBlendMode4;
- 	BYTE		*pbBlendMode6;
- 	BYTE		unobserved_110[280 - 272];
- 	BYTE		*pbBrightColorMap;
- 	BYTE		unobserved_11c[288 - 284];
+	BYTE *pbBlendMode2;
+	BYTE *pbBlendMode1;
+	BYTE *pbBlendMode0;
+	BYTE *apbColorMaps[32];
+	BYTE unobserved_08c[208 - 140];
+	BYTE *apbPreMaps[13];
+	BYTE *pbBlendMode3;
+	BYTE *pbBlendMode4;
+	BYTE *pbBlendMode6;
+	BYTE unobserved_110[280 - 272];
+	BYTE *pbBrightColorMap;
+	BYTE unobserved_11c[288 - 284];
 };
 
 typedef struct D2CEL D2CEL;
 
 struct D2CELCONTEXT
 {
- 	D2CEL		*hCel;
+	D2CEL *hCel;
 };
 
 struct D2GDITILEPART
 {
- 	short		sOffsetX;
- 	short		sOffsetY;
- 	BYTE		unobserved_04[12];
- 	void		*ptData;
+	short sOffsetX;
+	short sOffsetY;
+	BYTE unobserved_04[12];
+	void *ptData;
 };
 
 struct D2GDITILE
 {
- 	BYTE		unobserved_00[80];
- 	int			nCompCount;
- 	D2GDITILEPART *ptCompArray;
+	BYTE unobserved_00[80];
+	int nCompCount;
+	D2GDITILEPART *ptCompArray;
 };
 
 extern BYTE *gpbOffscreenBuffer;
@@ -98,30 +96,22 @@ void __fastcall GdiFillSquare(const POINT *ptCenter, BYTE bSize, BYTE bColor);
 void __fastcall GdiClearBackBuffer(BOOL fAbovePanel);
 
 struct GDISMACKVIDEO;
-DWORD __fastcall GdiDrawTile(D2GDITILE *ptTile, DWORD dwVertices, int nX, DWORD dwY, DWORD dwTileX,
-	DWORD dwTileY, DWORD dwAlpha, int nBoundaryMode, DWORD dwFilter);
+DWORD __fastcall GdiDrawTile(D2GDITILE *ptTile, DWORD dwVertices, int nX, DWORD dwY, DWORD dwTileX, DWORD dwTileY, DWORD dwAlpha, int nBoundaryMode, DWORD dwFilter);
 void __fastcall GdiSmackOpen(const char *pszFileName, GDISMACKVIDEO *ptVideo);
 void __fastcall GdiSmackUpdate(GDISMACKVIDEO *ptVideo);
 void __fastcall GdiSmackClose(GDISMACKVIDEO *ptVideo);
-BYTE * __fastcall GdiGetEnvValue(int nIndex, DWORD *pdwKind);
+BYTE *__fastcall GdiGetEnvValue(int nIndex, DWORD *pdwKind);
 void __fastcall GdiSmackInit(BOOL fWide);
-BOOL __fastcall GdiDrawCelSkip(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode,
-	DWORD dwUnused, const BYTE *pbPreMap);
-BOOL __fastcall GdiDrawCel(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode,
-	const BYTE *pbPreMap);
-BOOL __fastcall GdiDrawCelPreMap(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode,
-	int nPreMap);
+BOOL __fastcall GdiDrawCelSkip(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, DWORD dwUnused, const BYTE *pbPreMap);
+BOOL __fastcall GdiDrawCel(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, const BYTE *pbPreMap);
+BOOL __fastcall GdiDrawCelPreMap(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, int nPreMap);
 
-void __fastcall GdiSpriteDrawRows(D2CELCONTEXT *ptCelContext, int nX, int nY, int nFromBottom, int nRows,
-	int nMode);
+void __fastcall GdiSpriteDrawRows(D2CELCONTEXT *ptCelContext, int nX, int nY, int nFromBottom, int nRows, int nMode);
 void __fastcall GdiSpriteDrawShadow(D2CELCONTEXT *ptCelContext, int nX, int nY);
 void WINAPI GdiSpriteStub(DWORD dwY, DWORD dwColor);
 void __fastcall GdiSpriteWarp(int nX, int nY);
-BOOL __fastcall GdiSpriteDrawUnitBlocks(D2GDITILE *ptTile, int nX, int nY, DWORD dwUnused,
-	int nBoundaryMode);
-BOOL __fastcall GdiSpriteDrawWallShaded(D2GDITILE *ptTile, int nX, int nY, const BYTE *pbShadeTable,
-	int nBoundaryMode, DWORD dwAlpha);
-BOOL __fastcall GdiSpriteDrawWallLow(D2GDITILE *ptTile, int nX, int nY, const BYTE *pbShadeTable,
-	int nBoundaryMode);
+BOOL __fastcall GdiSpriteDrawUnitBlocks(D2GDITILE *ptTile, int nX, int nY, DWORD dwUnused, int nBoundaryMode);
+BOOL __fastcall GdiSpriteDrawWallShaded(D2GDITILE *ptTile, int nX, int nY, const BYTE *pbShadeTable, int nBoundaryMode, DWORD dwAlpha);
+BOOL __fastcall GdiSpriteDrawWallLow(D2GDITILE *ptTile, int nX, int nY, const BYTE *pbShadeTable, int nBoundaryMode);
 
 #endif

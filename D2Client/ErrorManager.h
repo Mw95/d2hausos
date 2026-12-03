@@ -5,12 +5,12 @@
 
 struct ERRORMANAGERSYSINFO
 {
- 	BOOL		fValid;
- 	DWORD		dwOsType;
- 	float		flVersion;
- 	DWORD		dwTotalPhysMemory;
- 	DWORD		unobserved_10;
- 	SYSTEM_INFO	tSystemInfo;
+	BOOL fValid;
+	DWORD dwOsType;
+	float flVersion;
+	DWORD dwTotalPhysMemory;
+	DWORD unobserved_10;
+	SYSTEM_INFO tSystemInfo;
 };
 
 extern ERRORMANAGERSYSINFO gtErrorManagerSysInfo;

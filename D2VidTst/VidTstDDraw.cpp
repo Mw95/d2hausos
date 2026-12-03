@@ -30,12 +30,10 @@ BOOL __fastcall DDrawDetect(HINSTANCE hInstance)
 		FogErrorManagerLog("Detecting boards which support DirectDraw...");
 		sgnDDrawDevices = 0;
 		SetLastError(0);
-		sghDDrawWindow = CreateWindowExA(WS_EX_APPWINDOW, gszEnumClass, sgszDDrawWindowName,
-			WS_POPUP | WS_MINIMIZE, 0, 0, 640, 480, NULL, NULL, hInstance, NULL);
+		sghDDrawWindow = CreateWindowExA(WS_EX_APPWINDOW, gszEnumClass, sgszDDrawWindowName, WS_POPUP | WS_MINIMIZE, 0, 0, 640, 480, NULL, NULL, hInstance, NULL);
 		if (!sghDDrawWindow)
 		{
-			FogErrorManagerLog("***** Failed to create window for DirectDraw enumeration= %d",
-				GetLastError());
+			FogErrorManagerLog("***** Failed to create window for DirectDraw enumeration= %d", GetLastError());
 			return FALSE;
 		}
 		hResult = DirectDrawEnumerateA(sEnumerateDDrawDevices, NULL);
@@ -92,8 +90,7 @@ BOOL __stdcall sEnumerateDDrawDevices(GUID *ptGuid, LPSTR pszDescription, LPSTR 
 		{
 			if (sgnDDrawDevices >= VIDTST_DISPLAYS)
 			{
-				FogErrorManagerLog("***** Exceeded Maximum Display Count (%d >= %d)", sgnDDrawDevices,
-					VIDTST_DISPLAYS);
+				FogErrorManagerLog("***** Exceeded Maximum Display Count (%d >= %d)", sgnDDrawDevices, VIDTST_DISPLAYS);
 				return FALSE;
 			}
 			ptInfoDev = &sgatDDrawDevices[sgnDDrawDevices];
@@ -137,8 +134,7 @@ BOOL __stdcall sEnumerateDDrawDevices(GUID *ptGuid, LPSTR pszDescription, LPSTR 
 				VidTstLogDDrawError("SetCooperativeLevel failed", hResult);
 				break;
 			}
-			hResult = sgpDDraw->lpVtbl->pfnEnumDisplayModes(sgpDDraw, 0, NULL, ptInfoDev,
-				(PFNVTENUMMODES)VidTstEnumDDrawModes);
+			hResult = sgpDDraw->lpVtbl->pfnEnumDisplayModes(sgpDDraw, 0, NULL, ptInfoDev, (PFNVTENUMMODES)VidTstEnumDDrawModes);
 			if (hResult != 0)
 			{
 				VidTstLogDDrawError("EnumDisplayModes", hResult);
@@ -211,8 +207,7 @@ BOOL __stdcall sEnumerateDDrawDevices(GUID *ptGuid, LPSTR pszDescription, LPSTR 
 			}
 			ptInfoDev->dwVidMemTotal = tCaps.dwVidMemTotal;
 			ptInfoDev->dwVidMemFree = tCaps.dwVidMemFree;
-			FogErrorManagerLog("\t\tVideo Memory Total= %2.3f MB, Free= %2.3f MB",
-				ptInfoDev->dwVidMemTotal / VIDTST_MB, tCaps.dwVidMemFree / VIDTST_MB);
+			FogErrorManagerLog("\t\tVideo Memory Total= %2.3f MB, Free= %2.3f MB", ptInfoDev->dwVidMemTotal / VIDTST_MB, tCaps.dwVidMemFree / VIDTST_MB);
 
 			if (sgnDDrawDevices == 0)
 			{
@@ -283,8 +278,7 @@ BOOL __stdcall VidTstEnumDDrawModes(VTSURFDESC1 *ptDesc, VTDDRAWDEVICE *ptDevice
 			goto stop;
 		if (ptDevice->nModes >= VIDTST_MODES)
 		{
-			FogErrorManagerLog("***** Exceeded Maximum Display Mode Count (%d >= %d)", ptDevice->nModes,
-				VIDTST_MODES);
+			FogErrorManagerLog("***** Exceeded Maximum Display Mode Count (%d >= %d)", ptDevice->nModes, VIDTST_MODES);
 			goto stop;
 		}
 		if (ptDesc->dwBits == 32 && ptDesc->dwWidth == 640 && ptDesc->dwHeight == 480)
@@ -293,11 +287,9 @@ BOOL __stdcall VidTstEnumDDrawModes(VTSURFDESC1 *ptDesc, VTDDRAWDEVICE *ptDevice
 			dwFlags = gdwBitMasks[1];
 		else if (ptDesc->dwBits == 16 && ptDesc->dwWidth == 640 && ptDesc->dwHeight == 480)
 			dwFlags = gdwBitMasks[2];
-		else if (ptDesc->dwBits == 8 && ptDesc->dwWidth == sgadwDDrawWidths[0]
-			&& ptDesc->dwHeight == sgadwDDrawHeights[0])
+		else if (ptDesc->dwBits == 8 && ptDesc->dwWidth == sgadwDDrawWidths[0] && ptDesc->dwHeight == sgadwDDrawHeights[0])
 			dwFlags = gdwBitMasks[4];
-		else if (ptDesc->dwBits == 8 && ptDesc->dwWidth == sgadwDDrawWidths[1]
-			&& ptDesc->dwHeight == sgadwDDrawHeights[1])
+		else if (ptDesc->dwBits == 8 && ptDesc->dwWidth == sgadwDDrawWidths[1] && ptDesc->dwHeight == sgadwDDrawHeights[1])
 			dwFlags = gdwBitMasks[3];
 		else
 			return TRUE;
@@ -309,8 +301,7 @@ BOOL __stdcall VidTstEnumDDrawModes(VTSURFDESC1 *ptDesc, VTDDRAWDEVICE *ptDevice
 				VidTstLogDDrawError("SetCooperativeLevel (mode enumeration) failed!", hResult);
 				break;
 			}
-			hResult = sgpDDraw->lpVtbl->pfnSetDisplayMode(sgpDDraw, ptDesc->dwWidth, ptDesc->dwHeight,
-				ptDesc->dwBits);
+			hResult = sgpDDraw->lpVtbl->pfnSetDisplayMode(sgpDDraw, ptDesc->dwWidth, ptDesc->dwHeight, ptDesc->dwBits);
 			if (hResult != 0)
 			{
 				VidTstLogDDrawError("SetDisplayMode (mode enumeration) failed!", hResult);

@@ -29,8 +29,8 @@
 #endif
 
 #ifndef D2LangStrComputeCRC
-#define D2LangStrComputeCRC(pusCRC, pbData, dwIndexStart, dwIndexEnd) \
-	((void (__stdcall *)(void *, void *, DWORD, DWORD))D2LangOrdinal10005)((void *)(pusCRC), \
+#define D2LangStrComputeCRC(pusCRC, pbData, dwIndexStart, dwIndexEnd)                       \
+	((void(__stdcall *)(void *, void *, DWORD, DWORD))D2LangOrdinal10005)((void *)(pusCRC), \
 		(void *)(pbData), (DWORD)(dwIndexStart), (DWORD)(dwIndexEnd))
 #endif
 
@@ -80,8 +80,8 @@
 #endif
 
 #ifndef D2LangUnicodecompare
-#define D2LangUnicodecompare(ptThis, tOther) \
-	((int)((DWORD (__fastcall *)(void *, DWORD))D2LangOrdinal10020)((void *)(ptThis), \
+#define D2LangUnicodecompare(ptThis, tOther)                                         \
+	((int)((DWORD(__fastcall *)(void *, DWORD))D2LangOrdinal10020)((void *)(ptThis), \
 		(DWORD)(tOther)))
 #endif
 
@@ -131,14 +131,14 @@
 #endif
 
 #ifndef D2LangUnicodeloadSysMap
-#define D2LangUnicodeloadSysMap(hArchive, pszFileName) \
-	((int)((DWORD (__fastcall *)(void *, void *))D2LangOrdinal10031)((void *)(hArchive), \
+#define D2LangUnicodeloadSysMap(hArchive, pszFileName)                                  \
+	((int)((DWORD(__fastcall *)(void *, void *))D2LangOrdinal10031)((void *)(hArchive), \
 		(void *)(pszFileName)))
 #endif
 
 #ifndef D2LangUnicodesprintf
 #define D2LangUnicodesprintf \
-	((DWORD (__cdecl *)(...))Unicode::sprintf)
+	((DWORD(__cdecl *)(...))Unicode::sprintf)
 #endif
 
 #ifndef D2LangUnicodestrcat
@@ -158,7 +158,7 @@
 
 #ifndef D2LangUnicodestrcoll
 #define D2LangUnicodestrcoll(pszStr1, pszStr2) \
-	((int)((DWORD (__fastcall *)(void *, void *))D2LangOrdinal10036)((void *)(pszStr1), (void *)(pszStr2)))
+	((int)((DWORD(__fastcall *)(void *, void *))D2LangOrdinal10036)((void *)(pszStr1), (void *)(pszStr2)))
 #endif
 
 #ifndef D2LangUnicodestrcpy
@@ -258,7 +258,7 @@
 
 #ifndef D2LangUnicodeunloadSysMap
 #define D2LangUnicodeunloadSysMap() \
-	((DWORD (__fastcall *)(void))D2LangOrdinal10056)()
+	((DWORD(__fastcall *)(void))D2LangOrdinal10056)()
 #endif
 
 #ifndef D2LangUnicodeutfnwidth

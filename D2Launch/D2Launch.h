@@ -9,8 +9,8 @@
 #include "Game.h"
 #include "D2LaunchImports.h"
 
-#define MAX_CHILDREN		64
-#define NUM_CONTROLS		184
+#define MAX_CHILDREN 64
+#define NUM_CONTROLS 184
 
 enum
 {
@@ -20,134 +20,133 @@ enum
 	LAUNCHMODE_OPENBATTLENET = 3
 };
 
-typedef int (__fastcall *PFNCOMINTVALUE)(void);
+typedef int(__fastcall *PFNCOMINTVALUE)(void);
 
 struct D2COMINTCHARS;
 struct D2LAUNCHERRINFO;
-typedef BOOL (__fastcall *PFNCOMINTERROR)(D2LAUNCHERRINFO *errInfo);
-typedef BOOL (__fastcall *PFNCOMINTGET)(DWORD *pdwValue);
-typedef void (__fastcall *PFNCOMINTSTAGE)(int *pnStage);
-typedef D2COMINTCHARS * (__fastcall *PFNCOMINTCHARS)(DWORD dwArg);
-typedef void (__fastcall *PFNCOMINTTEXT)(const char *pszText);
-typedef BOOL (__fastcall *PFNCOMINTTEXT2)(const char *pszFirst, const char *pszSecond);
-typedef HANDLE (__fastcall *PFNCOMINTHANDLE)(void);
-typedef void (__fastcall *PFNCOMINTVOID)(void);
+typedef BOOL(__fastcall *PFNCOMINTERROR)(D2LAUNCHERRINFO *errInfo);
+typedef BOOL(__fastcall *PFNCOMINTGET)(DWORD *pdwValue);
+typedef void(__fastcall *PFNCOMINTSTAGE)(int *pnStage);
+typedef D2COMINTCHARS *(__fastcall *PFNCOMINTCHARS)(DWORD dwArg);
+typedef void(__fastcall *PFNCOMINTTEXT)(const char *pszText);
+typedef BOOL(__fastcall *PFNCOMINTTEXT2)(const char *pszFirst, const char *pszSecond);
+typedef HANDLE(__fastcall *PFNCOMINTHANDLE)(void);
+typedef void(__fastcall *PFNCOMINTVOID)(void);
 struct D2COMINTREALMS;
 struct D2COMINTREPLY;
-typedef D2COMINTREALMS * (__fastcall *PFNCOMINTREALMS)(const char *pszText);
-typedef D2COMINTREPLY * (__fastcall *PFNCOMINTREPLY)(const char *pszRealm,
-	const char *pszText);
-typedef DWORD (__fastcall *PFNCOMINTFETCH)(const char *pszFile, DWORD dwLength);
+typedef D2COMINTREALMS *(__fastcall *PFNCOMINTREALMS)(const char *pszText);
+typedef D2COMINTREPLY *(__fastcall *PFNCOMINTREPLY)(const char *pszRealm, const char *pszText);
+typedef DWORD(__fastcall *PFNCOMINTFETCH)(const char *pszFile, DWORD dwLength);
 
 struct D2COMINT
 {
- 	PFNCOMINTHANDLE	pfnConnect;
- 	PFNCOMINTTEXT2	pfnLogin;
- 	PFNCOMINTVALUE	pfnLoginResult;
- 	PFNCOMINTVALUE	pfnDisconnect;
- 	DWORD		unobserved_10[5];
- 	PFNCOMINTERROR	pfnGetError;
- 	DWORD		unobserved_28[5];
- 	PFNCOMINTREALMS	pfnRequestRealmList;
- 	PFNCOMINTREPLY	pfnRequestRealmLogon;
- 	PFNCOMINTGET	pfnApplyPatch;
- 	PFNCOMINTVALUE	pfnGetProgress;
- 	PFNCOMINTFETCH	pfnDownloadPatch;
- 	DWORD		unobserved_50[2];
- 	PFNCOMINTVALUE	pfnGetVersion;
- 	PFNCOMINTTEXT2	pfnCreateAccount;
- 	PFNCOMINTGET	pfnCreateAccountResult;
- 	PFNCOMINTCHARS	pfnRequestCharacterList;
- 	DWORD		unobserved_68;
- 	PFNCOMINTTEXT	pfnDeleteCharacter;
- 	PFNCOMINTVALUE	pfnIsConnected;
- 	DWORD		unobserved_74;
- 	PFNCOMINTVOID	pfnCancelDownload;
- 	DWORD		unobserved_7c[3];
- 	PFNCOMINTSTAGE	pfnGetStage;
+	PFNCOMINTHANDLE pfnConnect;
+	PFNCOMINTTEXT2 pfnLogin;
+	PFNCOMINTVALUE pfnLoginResult;
+	PFNCOMINTVALUE pfnDisconnect;
+	DWORD unobserved_10[5];
+	PFNCOMINTERROR pfnGetError;
+	DWORD unobserved_28[5];
+	PFNCOMINTREALMS pfnRequestRealmList;
+	PFNCOMINTREPLY pfnRequestRealmLogon;
+	PFNCOMINTGET pfnApplyPatch;
+	PFNCOMINTVALUE pfnGetProgress;
+	PFNCOMINTFETCH pfnDownloadPatch;
+	DWORD unobserved_50[2];
+	PFNCOMINTVALUE pfnGetVersion;
+	PFNCOMINTTEXT2 pfnCreateAccount;
+	PFNCOMINTGET pfnCreateAccountResult;
+	PFNCOMINTCHARS pfnRequestCharacterList;
+	DWORD unobserved_68;
+	PFNCOMINTTEXT pfnDeleteCharacter;
+	PFNCOMINTVALUE pfnIsConnected;
+	DWORD unobserved_74;
+	PFNCOMINTVOID pfnCancelDownload;
+	DWORD unobserved_7c[3];
+	PFNCOMINTSTAGE pfnGetStage;
 };
 
 struct D2LAUNCHERRINFO
 {
- 	DWORD		dwReason;
- 	const char	*parm;
+	DWORD dwReason;
+	const char *parm;
 };
 
 struct D2COMINTCHARS
 {
- 	DWORD		unobserved_00;
- 	int			nMaxCharacters;
- 	int			nCount;
- 	char		szTexts[1];
+	DWORD unobserved_00;
+	int nMaxCharacters;
+	int nCount;
+	char szTexts[1];
 };
 
 struct D2COMINTREALMS
 {
- 	DWORD		unobserved_00;
- 	int			nCount;
- 	char		abEntries[1];
+	DWORD unobserved_00;
+	int nCount;
+	char abEntries[1];
 };
 
 struct D2LAUNCHSHARDINFO
 {
- 	DWORD		adwInfo[7];
+	DWORD adwInfo[7];
 };
 
 struct D2LAUNCHSHARD
 {
- 	D2LAUNCHSHARDINFO tInfo;
- 	char		*pszName;
- 	char		*pszDescription;
+	D2LAUNCHSHARDINFO tInfo;
+	char *pszName;
+	char *pszDescription;
 };
 
 struct D2COMINTREPLY
 {
- 	DWORD		dwLength;
- 	DWORD		field_04;
- 	DWORD		dwReason;
+	DWORD dwLength;
+	DWORD field_04;
+	DWORD dwReason;
 };
 
-#define BNET_ACCOUNT(ptParams)		((char *)&(ptParams)->abAccountLogin[0])
-#define BNET_PASSWORD(ptParams)		((char *)&(ptParams)->abAccountLogin[24])
+#define BNET_ACCOUNT(ptParams) ((char *)&(ptParams)->abAccountLogin[0])
+#define BNET_PASSWORD(ptParams) ((char *)&(ptParams)->abAccountLogin[24])
 
 struct D2LAUNCHBAR
 {
- 	D2WINTEXTBOXBAR	tBar;
- 	DWORD		field_0c;
+	D2WINTEXTBOXBAR tBar;
+	DWORD field_0c;
 };
 
 struct D2CHARSELENTRY
 {
- 	char		szName[128];
- 	char		szRealm[128];
- 	BYTE		abGfx[16];
- 	BYTE		abColors[16];
- 	BYTE		bClass;
- 	BYTE		unobserved_121;
- 	WORD		wLevel;
- 	WORD		wFlags;
- 	WORD		wField126;
- 	WORD		wGuildFlags;
- 	char		szGuildTag[4];
- 	BYTE		bEmblemIcon;
- 	BYTE		bEmblemColor1;
- 	BYTE		bEmblemColor2;
- 	BYTE		unobserved_131[3];
- 	D2COMPOSITEUNIT	*hUnit;
- 	D2CHARSELENTRY	*ptNext;
+	char szName[128];
+	Unicode wszRealm[128];
+	BYTE abGfx[16];
+	BYTE abColors[16];
+	BYTE bClass;
+	BYTE unobserved_121;
+	WORD wLevel;
+	WORD wFlags;
+	WORD wField126;
+	WORD wGuildFlags;
+	char szGuildTag[4];
+	BYTE bEmblemIcon;
+	BYTE bEmblemColor1;
+	BYTE bEmblemColor2;
+	BYTE unobserved_131[3];
+	D2COMPOSITEUNIT *hUnit;
+	D2CHARSELENTRY *ptNext;
 };
 
 struct SAVEHEADER;
 typedef SAVEHEADER TPLAYERtSaveHeader;
 
-#define D2CompTitleOf(eClass, nNumber, fHigher) \
-	(((const char * (__stdcall *)(DWORD, DWORD, DWORD))D2WinD2CompGetTitleOfRaw)((eClass), (nNumber), \
+#define D2CompTitleOf(eClass, nNumber, fHigher)                                                      \
+	(((const char *(__stdcall *)(DWORD, DWORD, DWORD))D2WinD2CompGetTitleOfRaw)((eClass), (nNumber), \
 		(fHigher)))
 
 #define D2LangStrNewTableArchive(hArchive) \
-	(((DWORD (__fastcall *)(DWORD))D2LangStrNewTableRaw)((DWORD)(hArchive)))
+	(((DWORD(__fastcall *)(DWORD))D2LangStrNewTableRaw)((DWORD)(hArchive)))
 
-typedef void (__fastcall *PFNLAUNCHPENDING)(void);
+typedef void(__fastcall *PFNLAUNCHPENDING)(void);
 
 enum
 {
@@ -159,15 +158,15 @@ enum
 	LAUNCHCLASS_BARBARIAN = 4
 };
 
-extern const char * const gszPaletteCharDat;
-extern const char * const gszPaletteCharPl2;
-extern const char * const gszPaletteSkyDat;
-extern const char * const gszPaletteSkyPl2;
+extern const char *const gszPaletteCharDat;
+extern const char *const gszPaletteCharPl2;
+extern const char *const gszPaletteSkyDat;
+extern const char *const gszPaletteSkyPl2;
 
-extern D2COMINT * gptComInt;
+extern D2COMINT *gptComInt;
 extern BOOL gfHardcoreAvailable;
 extern PFNLAUNCHPENDING gpfnPending;
-extern INIT_PARAMS * gptParams;
+extern INIT_PARAMS *gptParams;
 extern int geMode;
 extern BOOL gfConnectBoxCancelled;
 extern HCELFILE ghCelCharSelectBckg;
@@ -185,7 +184,7 @@ BOOL __stdcall BNetNewAccountLoop(DWORD dwArg);
 BOOL __fastcall BNetConnect(void);
 BOOL __fastcall BNetLogin(INIT_PARAMS *ptParams, BOOL fNewAccount);
 void __cdecl BNetDelete(void *pv);
-void * __cdecl BNetNew(DWORD dwSize);
+void *__cdecl BNetNew(DWORD dwSize);
 void __fastcall BNetLeave(void);
 BOOL __stdcall BNetConnectLoop(DWORD dwArg);
 void __fastcall BNetClear(void);
@@ -199,7 +198,7 @@ BOOL __fastcall CharSelNameValid(const char *pszName);
 BOOL __fastcall CharSelScan(void);
 BOOL __fastcall CharSelShowSelected(void);
 BOOL __stdcall CharSelOnSlot(_PARAMS *ptMsg);
-D2WINCONTROL * __fastcall CharSelDifficultyBox(int nTitle);
+D2WINCONTROL *__fastcall CharSelDifficultyBox(int nTitle);
 BOOL __stdcall CharSelOnOk(_PARAMS *ptMsg);
 void __fastcall CharSelStart(DWORD dwUnused, BYTE bDifficulty);
 BOOL __stdcall CharSelOnDifficultyNormal(_PARAMS *ptMsg);
@@ -222,17 +221,14 @@ BOOL __stdcall MainMenusMcpLoopCreateCharacter(DWORD dwArg);
 BOOL __stdcall MainMenusMcpLoopSelectCharacter(DWORD dwArg);
 BOOL __stdcall MainMenusMcpLoopDeleteCharacter(DWORD dwArg);
 BOOL __fastcall MainMenusLoadPalette(const char *pszDat, const char *pszPl2);
-D2WINCONTROL * __fastcall MainMenusCreateBoxChild(int nControl);
+D2WINCONTROL *__fastcall MainMenusCreateBoxChild(int nControl);
 void __fastcall MainMenusDestroyBoxChildren(void);
-D2WINCONTROL * __fastcall MainMenusCreateChild(int nControl);
+D2WINCONTROL *__fastcall MainMenusCreateChild(int nControl);
 void __fastcall MainMenusClear(void);
 BOOL __stdcall MainMenusOnToLogin(_PARAMS *ptMsg);
-void __fastcall MainMenusTitleBox(const WORD *pwszTitle, const WORD *pwszText,
-	PFNLAUNCHPENDING pfnAfter);
-void __fastcall MainMenusTitleBoxLarge(const WORD *pwszTitle, const WORD *pwszText, const WORD *pwszText2,
-	PFNLAUNCHPENDING pfnAfter);
-void __fastcall MainMenusParmBox(const WORD *pwszTitle, const WORD *pwszText, const WORD *pwszParm,
-	const WORD *pwszText2, PFNLAUNCHPENDING pfnAfter);
+void __fastcall MainMenusTitleBox(const WORD *pwszTitle, const WORD *pwszText, PFNLAUNCHPENDING pfnAfter);
+void __fastcall MainMenusTitleBoxLarge(const WORD *pwszTitle, const WORD *pwszText, const WORD *pwszText2, PFNLAUNCHPENDING pfnAfter);
+void __fastcall MainMenusParmBox(const WORD *pwszTitle, const WORD *pwszText, const WORD *pwszParm, const WORD *pwszText2, PFNLAUNCHPENDING pfnAfter);
 void __fastcall MainMenusCancelBox(const WORD *pwszText, PFNLAUNCHPENDING pfnAfter);
 void __fastcall MainMenusOkBox(const WORD *pwszText, PFNLAUNCHPENDING pfnAfter);
 void __fastcall MainMenusMessageBox(const WORD *pwszText, PFNLAUNCHPENDING pfnAfter);
@@ -269,8 +265,7 @@ BOOL __stdcall MainMenusOnNewCharOk(_PARAMS *ptMsg);
 void __fastcall MainMenusOpenClassSelect(void);
 BOOL __stdcall MainMenusOnHardcoreBox(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnHero(_PARAMS *ptMsg);
-BOOL __fastcall MainMenusClassDescribe(BOOL fOver, int nClass, int nNameString,
-	int nTextString);
+BOOL __fastcall MainMenusClassDescribe(BOOL fOver, int nClass, int nNameString, int nTextString);
 BOOL __stdcall MainMenusOnHoverSorceress(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnHoverAmazon(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnHoverNecromancer(_PARAMS *ptMsg);
@@ -320,8 +315,7 @@ BOOL __stdcall MainMenusConnectLoop(DWORD dwArg);
 BOOL __stdcall MainMenusOnJoinOk(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnCreateOnRealm(_PARAMS *ptMsg);
 BOOL __fastcall MainMenusEnterRealm(const char *pszName, const char *pszRealm);
-BOOL __fastcall MainMenusStart(const char *pszName, WORD wFlags, BYTE bClass,
-	const char *pszRealm);
+BOOL __fastcall MainMenusStart(const char *pszName, WORD wFlags, BYTE bClass, const char *pszRealm);
 BOOL __stdcall MainMenusOnNewCharacter(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnIntro(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnTitleEnd(_PARAMS *ptMsg);
@@ -347,15 +341,12 @@ BOOL __stdcall MainMenusOnAccountCancel(_PARAMS *ptMsg);
 void __fastcall MainMenusLoadClassCels(void);
 
 BOOL __stdcall MainMenusOnDifficultyCancel(_PARAMS *ptMsg);
-void __fastcall SaveLoadNew(const char *pszName, BYTE bClass, BYTE *pbSummary,
-	WORD wFlags);
+void __fastcall SaveLoadNew(const char *pszName, BYTE bClass, BYTE *pbSummary, WORD wFlags);
 void __fastcall SaveLoadSetExtraFlag(BOOL fSet);
 BOOL __fastcall SaveLoadWrite(const char *pszName, const BYTE *pbExtra);
 void __fastcall SaveLoadDelete(const char *pszFileName);
-void __fastcall SaveLoadRead(const char *pszFileName, BYTE *pbClass, WORD *pwLevel, BOOL *pfExtra,
-	BYTE *pbExtra);
-void __fastcall SaveLoadWriteSummary(const char *pszName, const BYTE *pbSummary,
-	const BYTE *pbExtra);
+void __fastcall SaveLoadRead(const char *pszFileName, BYTE *pbClass, WORD *pwLevel, BOOL *pfExtra, BYTE *pbExtra);
+void __fastcall SaveLoadWriteSummary(const char *pszName, const BYTE *pbSummary, const BYTE *pbExtra);
 BOOL __fastcall SaveLoadSummary(const char *pszFileName, BYTE *pbSummary);
 void __fastcall MainMenusBackground(void);
 

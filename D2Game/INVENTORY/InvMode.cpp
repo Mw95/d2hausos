@@ -31,8 +31,7 @@ static DWORD PLACEHOLDER_UnreferencedData_100aa2e4[6] =
 	1, 4, 8, 32, 64, 128,
 };
 
-void __fastcall INVENTORYModeSendItems(GAME *ptGame, UNIT *hUnit, CLIENT *ptClient,
-	void *hOtherInventory)
+void __fastcall INVENTORYModeSendItems(GAME *ptGame, UNIT *hUnit, CLIENT *ptClient, void *hOtherInventory)
 {
 	void *hInventory;
 	void *hItemInventory;
@@ -46,8 +45,7 @@ void __fastcall INVENTORYModeSendItems(GAME *ptGame, UNIT *hUnit, CLIENT *ptClie
 	D2ASSERT(hInventory);
 	if (hOtherInventory)
 		hInventory = hOtherInventory;
-	for (ptNode = D2CommonINVENTORYGetDeltaListHead(hInventory); ptNode;
-		ptNode = (void *)D2CommonINVENTORYNodeGetKeyB(ptNode))
+	for (ptNode = D2CommonINVENTORYGetDeltaListHead(hInventory); ptNode; ptNode = (void *)D2CommonINVENTORYNodeGetKeyB(ptNode))
 	{
 		hItem = SUnitFind(ptGame, UNIT_ITEM, D2CommonINVENTORYNodeGetDeltaItemId(ptNode));
 		if (!hItem)
@@ -58,8 +56,7 @@ void __fastcall INVENTORYModeSendItems(GAME *ptGame, UNIT *hUnit, CLIENT *ptClie
 		hItemInventory = hItem->ptInventory;
 #line 253
 		D2ASSERT(hItemInventory);
-		for (ptItemNode = D2CommonINVENTORYGetDeltaListHead(hItemInventory); ptItemNode;
-			ptItemNode = (void *)D2CommonINVENTORYNodeGetKeyB(ptItemNode))
+		for (ptItemNode = D2CommonINVENTORYGetDeltaListHead(hItemInventory); ptItemNode; ptItemNode = (void *)D2CommonINVENTORYNodeGetKeyB(ptItemNode))
 		{
 			hSubItem = SUnitFind(ptGame, UNIT_ITEM, D2CommonINVENTORYNodeGetDeltaItemId(ptItemNode));
 			if (hSubItem)
@@ -68,8 +65,7 @@ void __fastcall INVENTORYModeSendItems(GAME *ptGame, UNIT *hUnit, CLIENT *ptClie
 	}
 }
 
-BOOL __fastcall INVENTORYModeSendItem(UNIT *hUnit, UNIT *hItem, UNIT *hUnused,
-	CLIENT *ptClient)
+BOOL __fastcall INVENTORYModeSendItem(UNIT *hUnit, UNIT *hItem, UNIT *hUnused, CLIENT *ptClient)
 {
 	UNIT *hPlayer;
 	GAME *ptGame;
@@ -244,8 +240,7 @@ void __fastcall INVENTORYModeResetItems(GAME *ptGame, UNIT *hUnit)
 	if (!hInventory)
 		return;
 	D2CommonUnitSetChanged(hUnit, 0);
-	for (ptNode = D2CommonINVENTORYGetDeltaListHead(hInventory); ptNode;
-		ptNode = (void *)D2CommonINVENTORYNodeGetKeyB(ptNode))
+	for (ptNode = D2CommonINVENTORYGetDeltaListHead(hInventory); ptNode; ptNode = (void *)D2CommonINVENTORYNodeGetKeyB(ptNode))
 	{
 		hItem = SUnitFind(ptGame, UNIT_ITEM, D2CommonINVENTORYNodeGetDeltaItemId(ptNode));
 		if (!hItem)
@@ -261,8 +256,7 @@ void __fastcall INVENTORYModeResetItems(GAME *ptGame, UNIT *hUnit)
 			hItemInventory = hItem->ptInventory;
 #line 451
 			D2ASSERT(hItemInventory);
-			for (ptItemNode = D2CommonINVENTORYGetDeltaListHead(hItemInventory); ptItemNode;
-				ptItemNode = (void *)D2CommonINVENTORYNodeGetKeyB(ptItemNode))
+			for (ptItemNode = D2CommonINVENTORYGetDeltaListHead(hItemInventory); ptItemNode; ptItemNode = (void *)D2CommonINVENTORYNodeGetKeyB(ptItemNode))
 			{
 				hSubItem = SUnitFind(ptGame, UNIT_ITEM, D2CommonINVENTORYNodeGetDeltaItemId(ptItemNode));
 				if (hSubItem)

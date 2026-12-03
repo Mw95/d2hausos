@@ -6,8 +6,7 @@ static PLAYERTOKEN *sgptTokens;
 
 static void __fastcall PlayerTokenExpire(void);
 
-BOOL __fastcall PlayerTokenAdd(const char *pszName, const char *pszAccount, DWORD dwArg, DWORD dwToken,
-	DWORD dwGameId)
+BOOL __fastcall PlayerTokenAdd(const char *pszName, const char *pszAccount, DWORD dwArg, DWORD dwToken, DWORD dwGameId)
 {
 	PLAYERTOKEN *ptToken;
 	int i;
@@ -42,8 +41,7 @@ BOOL __fastcall PlayerTokenAdd(const char *pszName, const char *pszAccount, DWOR
 	return TRUE;
 }
 
-BOOL __fastcall PlayerTokenFind(const char *pszName, DWORD dwToken, DWORD dwGameId, char *pszAccount,
-	DWORD *pdwArg)
+BOOL __fastcall PlayerTokenFind(const char *pszName, DWORD dwToken, DWORD dwGameId, char *pszAccount, DWORD *pdwArg)
 {
 	PLAYERTOKEN *ptToken;
 	PLAYERTOKEN **pptLink;
@@ -57,8 +55,7 @@ BOOL __fastcall PlayerTokenFind(const char *pszName, DWORD dwToken, DWORD dwGame
 		if (!StormSStrCmp(ptToken->szName, pszName, 2147483647))
 		{
 			*pptLink = ptToken->ptNext;
-			if (ptToken->dwToken == dwToken && ptToken->dwGameId == dwGameId
-				&& dwNow - ptToken->dwTick <= TOKEN_LIFETIME)
+			if (ptToken->dwToken == dwToken && ptToken->dwGameId == dwGameId && dwNow - ptToken->dwTick <= TOKEN_LIFETIME)
 				fResult = TRUE;
 			else
 				fResult = FALSE;

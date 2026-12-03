@@ -4,7 +4,7 @@
 #include "D2Direct3DImports.h"
 #include "D2Macros.h"
 
-#define INVALID_HARDWARE_ADDRESS	0
+#define INVALID_HARDWARE_ADDRESS 0
 
 static inline D3DCACHEITEM *D3DFloorUsedPopFront(D3DCACHE *tCache)
 {
@@ -109,8 +109,7 @@ DWORD __fastcall D3DFloorCacheInit(D3DCACHE *tCache, DWORD dwBase, DWORD dwLimit
 			ptItem->ptNext = (D3DCACHEITEM *)tCache->tItems + (i + 1);
 		if (i > 0)
 			ptItem->ptPrev = (D3DCACHEITEM *)tCache->tItems + (i - 1);
-		if (!D3DCreateDeviceTexture(&ptItem->lpddsDeviceSurface, &ptItem->lptexDevice, gnFloorCells,
-			gnFloorRows))
+		if (!D3DCreateDeviceTexture(&ptItem->lpddsDeviceSurface, &ptItem->lptexDevice, gnFloorCells, gnFloorRows))
 		{
 			if (ptItem->ptPrev)
 				ptItem->ptPrev->ptNext = NULL;

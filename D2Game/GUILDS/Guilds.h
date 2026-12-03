@@ -18,16 +18,14 @@ void __fastcall GuildsSendSave(GAME *ptGame, CLIENT *ptClient);
 void __fastcall GuildsSendRoster(GAME *ptGame, CLIENT *ptClient);
 void __fastcall GuildsSendPosts(GAME *ptGame, CLIENT *ptClient);
 void __fastcall GuildsPost(GAME *ptGame, CLIENT *ptClient, char *pszText);
-UNIT * __fastcall GuildsGetHall(GAME *ptGame);
-void * __fastcall GuildsGetData(GAME *ptGame);
+UNIT *__fastcall GuildsGetHall(GAME *ptGame);
+void *__fastcall GuildsGetData(GAME *ptGame);
 void __fastcall GuildsSpawnRankObject(GAME *ptGame, int nLevelId, BYTE bRank);
 void __fastcall GuildsSave(GAME *ptGame);
 void __fastcall GuildsLoadItems(GAME *ptGame, UNIT *hUnit, BYTE *pbData, WORD wLength);
 void __fastcall GuildsLoadVaultItems(GAME *ptGame, UNIT *hUnit);
 void __fastcall GuildsLoadTrophyCaseItems(GAME *ptGame, UNIT *hUnit);
-BOOL __stdcall GuildsReceiveSave(WORD wGameId, DWORD dwUnused, WORD wChunk, WORD wOffset, WORD wTotal,
-	const BYTE *pbChunk);
-BOOL __stdcall GuildsReceiveRoster(WORD wGameId, DWORD dwUnused, WORD wChunk, WORD wOffset, WORD wTotal,
-	const BYTE *pbChunk);
+BOOL __stdcall GuildsReceiveSave(WORD wGameId, DWORD dwUnused, WORD wChunk, WORD wOffset, WORD wTotal, const BYTE *pbChunk);
+BOOL __stdcall GuildsReceiveRoster(WORD wGameId, DWORD dwUnused, WORD wChunk, WORD wOffset, WORD wTotal, const BYTE *pbChunk);
 
 #endif

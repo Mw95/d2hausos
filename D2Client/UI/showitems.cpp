@@ -25,11 +25,9 @@ struct SHOWITEM
 static SHOWITEM sgatShowItems[32];
 static int sgnNumShowItems = 0;
 
-int __fastcall UIShowItemsPlaceBox(int *pnLeft, int *pnTop, int *pnRight, int *pnBottom, int nTry, int nMaxX,
-	int nMinX);
+int __fastcall UIShowItemsPlaceBox(int *pnLeft, int *pnTop, int *pnRight, int *pnBottom, int nTry, int nMaxX, int nMinX);
 
-int __fastcall UIShowItemsPlaceBox(int *pnLeft, int *pnTop, int *pnRight, int *pnBottom, int nTry, int nMaxX,
-	int nMinX)
+int __fastcall UIShowItemsPlaceBox(int *pnLeft, int *pnTop, int *pnRight, int *pnBottom, int nTry, int nMaxX, int nMinX)
 {
 	int nLeft, nTop;
 	int nMove;
@@ -235,8 +233,7 @@ void __fastcall UIShowItemsDraw(void)
 					dwColor = 2;
 					break;
 				default:
-					if (D2CommonITEMSDataTestFlags(ptItem, 2048) && D2CommonITEMSGetTypeHasInv(ptItem)
-						&& D2CommonITEMSGetTypeGemSockets(ptItem) > 0)
+					if (D2CommonITEMSDataTestFlags(ptItem, 2048) && D2CommonITEMSGetTypeHasInv(ptItem) && D2CommonITEMSGetTypeGemSockets(ptItem) > 0)
 						dwColor = 5;
 					break;
 				}
@@ -249,8 +246,7 @@ void __fastcall UIShowItemsDraw(void)
 		}
 	}
 	for (i = 0; i < sgnNumShowItems; i++)
-		D2WinFontDrawBoxedText((WORD *)sgatShowItems[i].wszName, sgatShowItems[i].nLeft, sgatShowItems[i].nBottom,
-			sgatShowItems[i].dwRectColor, sgatShowItems[i].dwRectMode, sgatShowItems[i].dwColor);
+		D2WinFontDrawBoxedText((WORD *)sgatShowItems[i].wszName, sgatShowItems[i].nLeft, sgatShowItems[i].nBottom, sgatShowItems[i].dwRectColor, sgatShowItems[i].dwRectMode, sgatShowItems[i].dwColor);
 	if (!fOver)
 	{
 		SelectClear();

@@ -4,9 +4,9 @@
 #include "D2Macros.h"
 #line 12
 
-#define MAX_TILEPROJECT		32
+#define MAX_TILEPROJECT 32
 
-void WINAPI TileLibrarySetHardwareFree(void (__fastcall *pfnFree)(D2TILE *ptTile))
+void WINAPI TileLibrarySetHardwareFree(void(__fastcall *pfnFree)(D2TILE *ptTile))
 {
 	TileCacheSetHardwareFree(pfnFree);
 }
@@ -31,8 +31,7 @@ void WINAPI TileLibraryAddProject(D2FINDTILEKEY ***ptTileLibrary, const char *sz
 	D2ASSERT(ii < MAX_TILEPROJECT);
 }
 
-int WINAPI TileLibraryFindTiles(D2FINDTILEKEY ***ptTileLibrary, DWORD dwValue1, DWORD dwValue2,
-	DWORD dwValue3, D2TILE **pptTiles, int nMax)
+int WINAPI TileLibraryFindTiles(D2FINDTILEKEY ***ptTileLibrary, DWORD dwValue1, DWORD dwValue2, DWORD dwValue3, D2TILE **pptTiles, int nMax)
 {
 	int nLeft;
 	int nFound;
@@ -112,7 +111,7 @@ DWORD WINAPI TileGetHeight(D2TILE *hTile)
 	return hTile->dwHeight;
 }
 
-BYTE * WINAPI TileGetCollisionMask(D2TILE *hTile)
+BYTE *WINAPI TileGetCollisionMask(D2TILE *hTile)
 {
 #line 94
 	D2WARN(hTile);

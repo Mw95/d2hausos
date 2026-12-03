@@ -29,8 +29,7 @@ static void __fastcall D2SoundReleaseEax(void);
 BOOL __fastcall D2SoundEaxReset(int eVersion);
 const char * __fastcall D2SoundErrorString(HRESULT hResult);
 
-BOOL CALLBACK D2SoundEnumDriversCallback(LPGUID lpGuid, LPCSTR pszDescription, LPCSTR pszModule,
-	LPVOID lpContext)
+BOOL CALLBACK D2SoundEnumDriversCallback(LPGUID lpGuid, LPCSTR pszDescription, LPCSTR pszModule, LPVOID lpContext)
 {
 	if (!lpGuid || sgfDriverSeen)
 		return TRUE;
@@ -136,16 +135,14 @@ static void __fastcall D2SoundCreateDevice(void)
 	hResult = DirectSoundCreate(NULL, &sglpDirectSound, NULL);
 	if (FAILED(hResult))
 	{
-		FogErrorManagerLog("DirectSound error: %s returned on DirectSoundCreate",
-			D2SoundErrorString(hResult));
+		FogErrorManagerLog("DirectSound error: %s returned on DirectSoundCreate", D2SoundErrorString(hResult));
 		D2SoundShutdown();
 		return;
 	}
 	hResult = sglpDirectSound->SetCooperativeLevel(D2gfxWindowGetHandle(), DSSCL_PRIORITY);
 	if (FAILED(hResult))
 	{
-		FogErrorManagerLog("DirectSound error: %s returned on SetCooperativeLevel",
-			D2SoundErrorString(hResult));
+		FogErrorManagerLog("DirectSound error: %s returned on SetCooperativeLevel", D2SoundErrorString(hResult));
 		D2SoundShutdown();
 		return;
 	}
@@ -199,26 +196,14 @@ static void __fastcall D2SoundCreateDevice(void)
 		tDesc3D.lpwfxFormat = &tFormat3D;
 		if (sgeEax == SOUNDEAX_NONE)
 		{
-			if (FAILED(hResult = sglpDirectSound->CreateSoundBuffer((LPCDSBUFFERDESC)&tDesc3D, &sglp3DSource, NULL))
-				|| FAILED(hResult = sglp3DSource->QueryInterface(IID_IDirectSound3DBuffer, (LPVOID *)&sglp3DBuffer))
-				|| FAILED(hResult = sglp3DBuffer->QueryInterface(IID_IKsPropertySet, (LPVOID *)&sglpPropertySet))
-				|| FAILED(hResult = sglpPropertySet->QuerySupport(gtGuidEax2, 1, &ulSupport))
-				|| (ulSupport & (KSPROPERTY_SUPPORT_GET | KSPROPERTY_SUPPORT_SET))
-					!= (KSPROPERTY_SUPPORT_GET | KSPROPERTY_SUPPORT_SET)
-				|| !D2SoundEaxReset(SOUNDEAX_2))
+			if (FAILED(hResult = sglpDirectSound->CreateSoundBuffer((LPCDSBUFFERDESC)&tDesc3D, &sglp3DSource, NULL)) || FAILED(hResult = sglp3DSource->QueryInterface(IID_IDirectSound3DBuffer, (LPVOID *)&sglp3DBuffer)) || FAILED(hResult = sglp3DBuffer->QueryInterface(IID_IKsPropertySet, (LPVOID *)&sglpPropertySet)) || FAILED(hResult = sglpPropertySet->QuerySupport(gtGuidEax2, 1, &ulSupport)) || (ulSupport & (KSPROPERTY_SUPPORT_GET | KSPROPERTY_SUPPORT_SET)) != (KSPROPERTY_SUPPORT_GET | KSPROPERTY_SUPPORT_SET) || !D2SoundEaxReset(SOUNDEAX_2))
 				D2SoundReleaseEax();
 			else
 				sgeEax = SOUNDEAX_2;
 		}
 		if (sgeEax == SOUNDEAX_NONE)
 		{
-			if (FAILED(hResult = sglpDirectSound->CreateSoundBuffer((LPCDSBUFFERDESC)&tDesc3D, &sglp3DSource, NULL))
-				|| FAILED(hResult = sglp3DSource->QueryInterface(IID_IDirectSound3DBuffer, (LPVOID *)&sglp3DBuffer))
-				|| FAILED(hResult = sglp3DBuffer->QueryInterface(IID_IKsPropertySet, (LPVOID *)&sglpPropertySet))
-				|| FAILED(hResult = sglpPropertySet->QuerySupport(gtGuidEax1, 0, &ulSupport))
-				|| (ulSupport & (KSPROPERTY_SUPPORT_GET | KSPROPERTY_SUPPORT_SET))
-					!= (KSPROPERTY_SUPPORT_GET | KSPROPERTY_SUPPORT_SET)
-				|| !D2SoundEaxReset(SOUNDEAX_1))
+			if (FAILED(hResult = sglpDirectSound->CreateSoundBuffer((LPCDSBUFFERDESC)&tDesc3D, &sglp3DSource, NULL)) || FAILED(hResult = sglp3DSource->QueryInterface(IID_IDirectSound3DBuffer, (LPVOID *)&sglp3DBuffer)) || FAILED(hResult = sglp3DBuffer->QueryInterface(IID_IKsPropertySet, (LPVOID *)&sglpPropertySet)) || FAILED(hResult = sglpPropertySet->QuerySupport(gtGuidEax1, 0, &ulSupport)) || (ulSupport & (KSPROPERTY_SUPPORT_GET | KSPROPERTY_SUPPORT_SET)) != (KSPROPERTY_SUPPORT_GET | KSPROPERTY_SUPPORT_SET) || !D2SoundEaxReset(SOUNDEAX_1))
 				D2SoundReleaseEax();
 			else
 				sgeEax = SOUNDEAX_1;

@@ -5,13 +5,13 @@
 
 #pragma push_macro("D2_THIS_FILE")
 #undef D2_THIS_FILE
-#define D2_THIS_FILE	"\\d2\\source\\d2headers\\Linklist.h"
+#define D2_THIS_FILE "\\d2\\source\\d2headers\\Linklist.h"
 #include "D2Macros.h"
 
 struct LINK
 {
- 	struct LINK	*ptPrev;
- 	struct LINK	*ptNext;
+	struct LINK *ptPrev;
+	struct LINK *ptNext;
 };
 typedef struct LINK LINK;
 

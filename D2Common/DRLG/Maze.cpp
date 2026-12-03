@@ -21,8 +21,7 @@ static ROOM *__fastcall sFindNorthRoom(DRLGLEVEL *ptLevel);
 static ROOM *__fastcall sSetRoomPreset(ROOM *ptRoom, int nDef, int nFile, BOOL fUnfixed);
 static BOOL __fastcall sRoomIsUnfixed(ROOM *ptRoom);
 static DWORD __fastcall sSeedBits(D2SEED *ptSeed, DWORD dwMask);
-static ROOM *__fastcall sReplaceRoomPreset(DRLGLEVEL *ptLevel, int nDef, int nNewDef, int nFile,
-	BOOL fUnfixed);
+static ROOM *__fastcall sReplaceRoomPreset(DRLGLEVEL *ptLevel, int nDef, int nNewDef, int nFile, BOOL fUnfixed);
 static ROOM *__fastcall sAddRoomInDir(ROOM *ptSource, int nDirection, BOOL fMerge);
 static void __fastcall sBuildRing(DRLGLEVEL *ptLevel, int nRooms);
 static BOOL __fastcall sTryPlaceRoom(ROOM *ptRoom, ROOM *ptSource, int nDirection);
@@ -33,20 +32,17 @@ static void __fastcall sStartTombs(DRLGLEVEL *ptLevel);
 static void __fastcall sBuildArcaneRooms(DRLGLEVEL *ptLevel);
 static void __fastcall sSetRoomFile(ROOM *ptRoom, int nFile);
 static ROOM *__fastcall sNewRoomInDir(ROOM *ptSource, int nDirection, BOOL fMerge);
-static void __fastcall sPlaceWarpRoom(DRLGLEVEL *ptLevel, const MAZEWARPDEF *ptWarp,
-	int *pnDirection);
+static void __fastcall sPlaceWarpRoom(DRLGLEVEL *ptLevel, const MAZEWARPDEF *ptWarp, int *pnDirection);
 static void __fastcall sPlaceCatacombsWarps(DRLGLEVEL *ptLevel);
 static void __fastcall sPlaceCaveWarps(DRLGLEVEL *ptLevel);
 static void __fastcall sPlaceCryptWarps(DRLGLEVEL *ptLevel);
 static void __fastcall sPlaceJailWarps(DRLGLEVEL *ptLevel);
 static void __fastcall sStartCatacombs(DRLGLEVEL *ptLevel);
 static void __fastcall sPlaceSewerWarpsActTwo(DRLGLEVEL *ptLevel);
-static ROOM *__fastcall sAddWarpRoom(DRLGLEVEL *ptLevel, int nDirection, int nDef,
-	int nFile);
+static ROOM *__fastcall sAddWarpRoom(DRLGLEVEL *ptLevel, int nDirection, int nDef, int nFile);
 static BOOL __fastcall sTestAddRoomInDir(ROOM *ptRoom, int nDirection);
 static void __fastcall sPlaceTombStuff(DRLGLEVEL *ptLevel);
-static ROOM *__fastcall sAddRoomWithPreset(ROOM *ptSource, int nDirection, int nDef, int nFile,
-	BOOL fChamber);
+static ROOM *__fastcall sAddRoomWithPreset(ROOM *ptSource, int nDirection, int nDef, int nFile, BOOL fChamber);
 static void __fastcall sPlaceLairWarps(DRLGLEVEL *ptLevel);
 static void __fastcall sPlaceArcaneWarps(DRLGLEVEL *ptLevel);
 static void __fastcall sPlaceDungeonWarps(DRLGLEVEL *ptLevel);
@@ -513,8 +509,7 @@ static ROOM *__fastcall sSetRoomPreset(ROOM *ptRoom, int nDef, int nFile, BOOL f
 	return ptRoom;
 }
 
-static ROOM *__fastcall sReplaceRoomPreset(DRLGLEVEL *ptLevel, int nDef, int nNewDef, int nFile,
-	BOOL fUnfixed)
+static ROOM *__fastcall sReplaceRoomPreset(DRLGLEVEL *ptLevel, int nDef, int nNewDef, int nFile, BOOL fUnfixed)
 {
 	ROOM *ptRoom;
 	PTPRESETINFO ptInfo;
@@ -932,8 +927,7 @@ static void __fastcall sPlaceTombStuff(DRLGLEVEL *ptLevel)
 		ptWarp = &sgcatMazeWarps[24][nDirection];
 		sPlaceWarpRoom(ptLevel, ptWarp, &nDirection);
 	}
-	if ((int)ptLevel->nLevelId >= 66 && (int)ptLevel->nLevelId <= 72 &&
-		(int)ptLevel->nLevelId != ptLevel->ptAct->nTombLevelIdA)
+	if ((int)ptLevel->nLevelId >= 66 && (int)ptLevel->nLevelId <= 72 && (int)ptLevel->nLevelId != ptLevel->ptAct->nTombLevelIdA)
 	{
 		ptWarp = &sgcatMazeWarps[24][nDirection];
 		sPlaceWarpRoom(ptLevel, ptWarp, &nDirection);
@@ -965,8 +959,7 @@ static void __fastcall sPlaceTombStuff(DRLGLEVEL *ptLevel)
 	}
 }
 
-static ROOM *__fastcall sAddRoomWithPreset(ROOM *ptSource, int nDirection, int nDef, int nFile,
-	BOOL fChamber)
+static ROOM *__fastcall sAddRoomWithPreset(ROOM *ptSource, int nDirection, int nDef, int nFile, BOOL fChamber)
 {
 	ROOM *ptRoom;
 
@@ -1337,8 +1330,7 @@ static void __fastcall sRoomsToPresets(DRLGLEVEL *ptLevel)
 			}
 		}
 rooms:
-		ptNew = PresetRegionToRooms(ptLevel, ptRegion, 0,
-			ptCoords->nSizeTileX <= 12 && ptCoords->nSizeTileY <= 12);
+		ptNew = PresetRegionToRooms(ptLevel, ptRegion, 0, ptCoords->nSizeTileX <= 12 && ptCoords->nSizeTileY <= 12);
 		for (ptLink = ptRoom->ptLinks; ptLink; ptLink = ptLink->ptNext)
 		{
 			if (ptLink->nKind == 1)

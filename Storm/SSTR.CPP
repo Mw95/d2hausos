@@ -739,8 +739,7 @@ __int64 __stdcall SStrToInt64(const char *pszString)
 	return nResult;
 }
 
-void __stdcall SStrTokenize(const char **ppszString, char *pszBuffer, DWORD dwBufferChars,
-	const char *pszWhitespace, BOOL *pfQuoted)
+void __stdcall SStrTokenize(const char **ppszString, char *pszBuffer, DWORD dwBufferChars, const char *pszWhitespace, BOOL *pfQuoted)
 {
 	BOOL fQuotes;
 	BOOL fInQuotes;

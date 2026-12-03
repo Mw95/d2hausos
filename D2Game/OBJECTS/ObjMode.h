@@ -3,12 +3,12 @@
 
 #include "../D2game.h"
 
-#define NUM_OPERATE_FUNCTIONS	60
+#define NUM_OPERATE_FUNCTIONS 60
 
-typedef void (__fastcall *PFNOBJEVENT)(GAME *ptGame, UNIT *hObject);
-typedef int (__fastcall *PFNOBJECTOPERATE)(OBJOPERATE *pObjectParam);
-typedef void (__fastcall *PFNOBJTRAP)(GAME *ptGame, UNIT *hObject);
-typedef void (__fastcall *PFNSHRINE)(OBJOPERATE *pObjectParam, SHRINESTXT *ptShrineData);
+typedef void(__fastcall *PFNOBJEVENT)(GAME *ptGame, UNIT *hObject);
+typedef int(__fastcall *PFNOBJECTOPERATE)(OBJOPERATE *pObjectParam);
+typedef void(__fastcall *PFNOBJTRAP)(GAME *ptGame, UNIT *hObject);
+typedef void(__fastcall *PFNSHRINE)(OBJOPERATE *pObjectParam, SHRINESTXT *ptShrineData);
 
 void __fastcall ObjectModeEventEndOperate(GAME *ptGame, UNIT *hObject);
 void __fastcall ObjectModeEventShrineReset(GAME *ptGame, UNIT *hObject);
@@ -66,29 +66,23 @@ void __fastcall ObjectModeTrapPoison(GAME *ptGame, UNIT *hObject);
 void __fastcall ObjectModeTrapNova(GAME *ptGame, UNIT *hObject);
 void __fastcall ObjectModeTrapSetOff(OBJOPERATE *pObjectParam, BYTE bTrapType);
 
-void __fastcall ObjectModeShrineRefillLife(OBJOPERATE *pObjectParam,
-	SHRINESTXT *ptShrineData);
-void __fastcall ObjectModeShrineRefillMana(OBJOPERATE *pObjectParam,
-	SHRINESTXT *ptShrineData);
+void __fastcall ObjectModeShrineRefillLife(OBJOPERATE *pObjectParam, SHRINESTXT *ptShrineData);
+void __fastcall ObjectModeShrineRefillMana(OBJOPERATE *pObjectParam, SHRINESTXT *ptShrineData);
 void __fastcall ObjectModeShrineRefill(OBJOPERATE *pObjectParam, SHRINESTXT *ptShrineData);
-void __fastcall ObjectModeShrineLifeToMana(OBJOPERATE *pObjectParam,
-	SHRINESTXT *ptShrineData);
-void __fastcall ObjectModeShrineManaToLife(OBJOPERATE *pObjectParam,
-	SHRINESTXT *ptShrineData);
+void __fastcall ObjectModeShrineLifeToMana(OBJOPERATE *pObjectParam, SHRINESTXT *ptShrineData);
+void __fastcall ObjectModeShrineManaToLife(OBJOPERATE *pObjectParam, SHRINESTXT *ptShrineData);
 void __fastcall ObjectModeShrineReverse(OBJOPERATE *pObjectParam, SHRINESTXT *ptShrineData);
 void __fastcall ObjectModeShrinePortal(OBJOPERATE *pObjectParam, SHRINESTXT *ptShrineData);
 void __fastcall ObjectModeShrineGem(OBJOPERATE *pObjectParam, SHRINESTXT *ptShrineData);
 BOOL __fastcall ObjectModeCreateGem(GAME *ptGame, UNIT *hPlayer, int nItemIndex, UNIT *hOldItem);
-void __fastcall ObjectModeShrineExploding(OBJOPERATE *pObjectParam,
-	SHRINESTXT *ptShrineData);
+void __fastcall ObjectModeShrineExploding(OBJOPERATE *pObjectParam, SHRINESTXT *ptShrineData);
 BOOL __fastcall ObjectModeShrineExplodingTest(UNIT *hUnit);
 void __fastcall ObjectModeShrineMonster(OBJOPERATE *pObjectParam, SHRINESTXT *ptShrineData);
 BOOL __fastcall ObjectModeShrineMonsterTest(UNIT *hUnit, UNIT *hPlayer);
 void __fastcall ObjectModeShrineItemsOpm(OBJOPERATE *pObjectParam, SHRINESTXT *ptShrineData);
 void __fastcall ObjectModeShrineItemsGpm(OBJOPERATE *pObjectParam, SHRINESTXT *ptShrineData);
 void __fastcall ObjectModeShrineCombat(OBJOPERATE *pObjectParam, SHRINESTXT *ptShrineData);
-void __fastcall ObjectModeShrineStatDouble(OBJOPERATE *pObjectParam,
-	SHRINESTXT *ptShrineData);
+void __fastcall ObjectModeShrineStatDouble(OBJOPERATE *pObjectParam, SHRINESTXT *ptShrineData);
 void __fastcall ObjectModeShrineStatDoubleEnd(UNIT *hUnit, DWORD dwState);
 void __fastcall ObjectModeShrineStat(OBJOPERATE *pObjectParam, SHRINESTXT *ptShrineData);
 void __fastcall ObjectModeShrineSkill(OBJOPERATE *pObjectParam, SHRINESTXT *ptShrineData);

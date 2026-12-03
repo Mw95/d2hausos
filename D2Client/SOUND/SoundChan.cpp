@@ -74,16 +74,13 @@ static SOUNDCHANNEL *SoundChanTake(SOUNDINST *ptInst, DWORD dwFlags)
 	for (i = 0; i < NUM_SOUNDCHANNELS; i++)
 	{
 		ptChannel = &sgatSoundChannels[i];
-		if (!ptChannel->ptInst && ptChannel->dwFlags == dwFlags
-			&& !((BOOL (__fastcall *)(struct D2SAMPLE *))D2SoundSmpIsPlayingRaw)(ptChannel->ptSample))
+		if (!ptChannel->ptInst && ptChannel->dwFlags == dwFlags && !((BOOL (__fastcall *)(struct D2SAMPLE *))D2SoundSmpIsPlayingRaw)(ptChannel->ptSample))
 			return ptChannel;
 	}
 	ptLowest = NULL;
 	for (i = 0; i < NUM_SOUNDCHANNELS; i++)
 	{
-		if (sgatSoundChannels[i].dwFlags == dwFlags && sgatSoundChannels[i].ptInst
-			&& (!ptLowest
-			|| SoundInstTestOrderedBefore(ptLowest->ptInst, sgatSoundChannels[i].ptInst, TRUE, TRUE)))
+		if (sgatSoundChannels[i].dwFlags == dwFlags && sgatSoundChannels[i].ptInst && (!ptLowest || SoundInstTestOrderedBefore(ptLowest->ptInst, sgatSoundChannels[i].ptInst, TRUE, TRUE)))
 			ptLowest = &sgatSoundChannels[i];
 	}
 	if (!ptLowest || !SoundInstTestOrderedBefore(ptInst, ptLowest->ptInst, FALSE, FALSE))
@@ -105,8 +102,7 @@ SOUNDCHANNEL * __fastcall SoundChanPlayInst(SOUNDINST *ptInst)
 	if (!(ptInst->dwFlags & 1))
 		ptInst->nSound = SoundHdrRollGroupSound(ptInst->nSound);
 	ptFound = SoundChannelFind(ptInst->nSound);
-	if (ptFound && !ptFound->ptInst->dwStopped && ptInst->dwStartTick - ptFound->ptInst->dwStartTick < 2
-		&& ptFound->ptInst->bPriority >= ptInst->bPriority)
+	if (ptFound && !ptFound->ptInst->dwStopped && ptInst->dwStartTick - ptFound->ptInst->dwStartTick < 2 && ptFound->ptInst->bPriority >= ptInst->bPriority)
 		return NULL;
 	ptHeader = SoundHdrGet(ptInst->nSound);
 	ptFirst->nPrevPlayed = ptFirst->nLastPlayed;
@@ -141,9 +137,7 @@ SOUNDCHANNEL * __fastcall SoundChanPlayInst(SOUNDINST *ptInst)
 		D2SoundSmpSetLoop(ptChannel->ptSample, ptHeader->Loop);
 		if (ptHeader->bNumBlocks == 1)
 			D2SoundSmpSetLoopBlockStart(ptChannel->ptSample, ptHeader->adwBlocks[0] * 2);
-		if (!((BOOL (__fastcall *)(struct D2SAMPLE *, void *,
-			DWORD))D2SoundSmpSetWaveRaw)(
-				(ptChannel->ptSample), (ptHeader->pbWaveData), (ptHeader->dwWaveSize)))
+		if (!((BOOL (__fastcall *)(struct D2SAMPLE *, void *, DWORD))D2SoundSmpSetWaveRaw)((ptChannel->ptSample), (ptHeader->pbWaveData), (ptHeader->dwWaveSize)))
 			return NULL;
 	}
 	ptChannel->ptInst = ptInst;
@@ -164,9 +158,7 @@ SOUNDCHANNEL * __fastcall SoundChanPlayInst(SOUNDINST *ptInst)
 	else
 	{
 		SoundHdrWriteFilename(ptInst->nSound, szPath);
-		if (!((BOOL (__fastcall *)(struct D2SAMPLE *, const char *, DWORD,
-			BOOL))D2SoundSmpPlayStreamRaw)(
-				(ptChannel->ptSample), (szPath), (ptInst->dwStreamStart), (ptHeader->Loop)))
+		if (!((BOOL (__fastcall *)(struct D2SAMPLE *, const char *, DWORD, BOOL))D2SoundSmpPlayStreamRaw)((ptChannel->ptSample), (szPath), (ptInst->dwStreamStart), (ptHeader->Loop)))
 		{
 			ptChannel->ptInst = NULL;
 			return NULL;
@@ -239,8 +231,7 @@ void __fastcall SoundChanUpdateSample(SOUNDCHANNEL *ptChannel)
 	if (sgnSoundInst1011ae60 != 100)
 	{
 		eSound = ptInst->nSound;
-		if (!(eSound >= 3554 && eSound <= 3586) && !(eSound >= 45 && eSound <= 64)
-			&& !(eSound >= 1 && eSound <= 13))
+		if (!(eSound >= 3554 && eSound <= 3586) && !(eSound >= 45 && eSound <= 64) && !(eSound >= 1 && eSound <= 13))
 			nVolume = sgnSoundInst1011ae60 * nVolume / 100;
 	}
 	if (sgnSoundInst1011ae64 != 100 && !ptHeader->Solo)
@@ -257,15 +248,13 @@ void __fastcall SoundChanUpdateSample(SOUNDCHANNEL *ptChannel)
 				nVolume = (nBias * 255 / 50 + 255) * nVolume / 255;
 		}
 	}
-	if (nVolume == ptChannel->nVolume && ptInst->flReverbMix == ptChannel->flReverbMix
-		&& !memcmp(pflPos, ptChannel->afPos, sizeof(ptInst->afPos)))
+	if (nVolume == ptChannel->nVolume && ptInst->flReverbMix == ptChannel->flReverbMix && !memcmp(pflPos, ptChannel->afPos, sizeof(ptInst->afPos)))
 		return;
 
 	nLevel = nVolume;
 	flDistance = SoundSongCalcDistance(pflPos[0], pflPos[1]);
 	if (flDistance > flNear)
-		nLevel = (int)(__int64)((flFar - flDistance) * nVolume
-			/ (flFar - flNear));
+		nLevel = (int)(__int64)((flFar - flDistance) * nVolume / (flFar - flNear));
 	nLevel = ptHeader->Volume * nLevel / 255;
 	flX = pflPos[0] * 0.003125f;
 	flY = pflPos[1] * 0.003125f;
@@ -276,8 +265,7 @@ void __fastcall SoundChanUpdateSample(SOUNDCHANNEL *ptChannel)
 		int nPan;
 
 		D2SoundUtilCalcVolumePan(flX, flY, flZ, &nHeard, &nPan);
-		((HRESULT (__fastcall *)(struct D2SAMPLE *, int))D2SoundSmpSetPanRaw)((ptChannel->ptSample),
-			(nPan));
+		((HRESULT (__fastcall *)(struct D2SAMPLE *, int))D2SoundSmpSetPanRaw)((ptChannel->ptSample), (nPan));
 		nLevel = nHeard * nLevel / 255;
 	}
 	if (ptChannel->dwFlags & 2)
@@ -305,12 +293,9 @@ void __fastcall SoundChanReleaseFinished(void)
 
 	for (i = 0; i < NUM_SOUNDCHANNELS; i++)
 	{
-		if (sgatSoundChannels[i].ptInst && !SoundHdrGet(sgatSoundChannels[i].ptInst->nSound)->Loop
-			&& !((BOOL (__fastcall *)(struct D2SAMPLE *))D2SoundSmpIsPlayingRaw)(
-				sgatSoundChannels[i].ptSample))
+		if (sgatSoundChannels[i].ptInst && !SoundHdrGet(sgatSoundChannels[i].ptInst->nSound)->Loop && !((BOOL (__fastcall *)(struct D2SAMPLE *))D2SoundSmpIsPlayingRaw)(sgatSoundChannels[i].ptSample))
 		{
-			if (((BOOL (__fastcall *)(struct D2SAMPLE *))D2SoundSmpIsStreamRaw)(
-					sgatSoundChannels[i].ptSample))
+			if (((BOOL (__fastcall *)(struct D2SAMPLE *))D2SoundSmpIsStreamRaw)(sgatSoundChannels[i].ptSample))
 				SoundChanStop(&sgatSoundChannels[i]);
 			SoundChanReleaseInst(&sgatSoundChannels[i]);
 		}
@@ -505,9 +490,7 @@ SOUNDCHANNEL * __fastcall SoundChannelFind(int eSound)
 	ptFound = NULL;
 	for (i = 0; i < NUM_SOUNDCHANNELS; i++)
 	{
-		if (((BOOL (__fastcall *)(struct D2SAMPLE *))D2SoundSmpIsPlayingRaw)(sgatSoundChannels[i].ptSample)
-			&& sgatSoundChannels[i].ptInst && sgatSoundChannels[i].ptInst->nSound == eSound
-			&& (!ptFound || sgatSoundChannels[i].ptInst->dwStartTick < ptFound->ptInst->dwStartTick))
+		if (((BOOL (__fastcall *)(struct D2SAMPLE *))D2SoundSmpIsPlayingRaw)(sgatSoundChannels[i].ptSample) && sgatSoundChannels[i].ptInst && sgatSoundChannels[i].ptInst->nSound == eSound && (!ptFound || sgatSoundChannels[i].ptInst->dwStartTick < ptFound->ptInst->dwStartTick))
 			ptFound = &sgatSoundChannels[i];
 	}
 	return ptFound;

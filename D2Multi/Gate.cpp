@@ -127,7 +127,7 @@ static void __fastcall GateUpdateCreateOk(void);
 
 const char * __fastcall GateNextString(const char *pszStr)
 {
-#line 163
+#line 164
 	D2ASSERT(pszStr);
 	while (*pszStr)
 		pszStr++;
@@ -604,11 +604,9 @@ void __fastcall GateOpenCreate(void)
 		D2WinEditBoxSetKeyPostProc(sghCreateLevel, GateLevelPost);
 		D2WinChildSetEnabled(sghCreateLevel, FALSE);
 		sghCreateText62 = (D2WINCONTROL *)D2WinCreateChild(&gatControls[62]);
-		D2WinTextBoxAddColorLineUnicode(sghCreateText62, (const WORD *)D2LangStrGetStringByIndex(5259), 5,
-			0);
+		D2WinTextBoxAddColorLineUnicode(sghCreateText62, (const WORD *)D2LangStrGetStringByIndex(5259), 5, 0);
 		sghCreateText63 = (D2WINCONTROL *)D2WinCreateChild(&gatControls[63]);
-		D2WinTextBoxAddColorLineUnicode(sghCreateText63, (const WORD *)D2LangStrGetStringByIndex(5260), 5,
-			0);
+		D2WinTextBoxAddColorLineUnicode(sghCreateText63, (const WORD *)D2LangStrGetStringByIndex(5260), 5, 0);
 		sghPlayersUp = (D2WINCONTROL *)D2WinCreateChild(&gatControls[78]);
 		sghPlayersDown = (D2WINCONTROL *)D2WinCreateChild(&gatControls[79]);
 		sghLevelUp = (D2WINCONTROL *)D2WinCreateChild(&gatControls[80]);
@@ -634,14 +632,11 @@ void __fastcall GateOpenCreate(void)
 		D2WinEditBoxSetTabNext(sghCreatePassword, sghCreateDesc);
 		D2WinEditBoxSetTabNext(sghCreateDesc, sghCreateName);
 		sghCreateText61 = (D2WINCONTROL *)D2WinCreateChild(&gatControls[61]);
-		D2WinTextBoxAddColorLineUnicode(sghCreateText61, (const WORD *)D2LangStrGetStringByIndex(5258), 5,
-			0);
+		D2WinTextBoxAddColorLineUnicode(sghCreateText61, (const WORD *)D2LangStrGetStringByIndex(5258), 5, 0);
 		sghCreateText62 = (D2WINCONTROL *)D2WinCreateChild(&gatControls[62]);
-		D2WinTextBoxAddColorLineUnicode(sghCreateText62, (const WORD *)D2LangStrGetStringByIndex(5259), 5,
-			0);
+		D2WinTextBoxAddColorLineUnicode(sghCreateText62, (const WORD *)D2LangStrGetStringByIndex(5259), 5, 0);
 		sghCreateText63 = (D2WINCONTROL *)D2WinCreateChild(&gatControls[63]);
-		D2WinTextBoxAddColorLineUnicode(sghCreateText63, (const WORD *)D2LangStrGetStringByIndex(5260), 5,
-			0);
+		D2WinTextBoxAddColorLineUnicode(sghCreateText63, (const WORD *)D2LangStrGetStringByIndex(5260), 5, 0);
 		sghCreate71 = (D2WINCONTROL *)D2WinCreateChild(&gatControls[71]);
 		D2WinChildSetVisible(sghCreate71, TRUE);
 		sghCreate82 = (D2WINCONTROL *)D2WinCreateChild(&gatControls[82]);
@@ -666,12 +661,10 @@ void __fastcall GateOpenCreate(void)
 		ChatDlgGreyRadio(sghHell);
 	}
 	if (nSteps >= 4)
-		D2WinTextBoxAddColorLineUnicode(sghNightmareText, (const WORD *)D2LangStrGetStringByIndex(5155), 4,
-			0);
+		D2WinTextBoxAddColorLineUnicode(sghNightmareText, (const WORD *)D2LangStrGetStringByIndex(5155), 4, 0);
 	else
 	{
-		D2WinTextBoxAddColorLineUnicode(sghNightmareText, (const WORD *)D2LangStrGetStringByIndex(5155), 5,
-			0);
+		D2WinTextBoxAddColorLineUnicode(sghNightmareText, (const WORD *)D2LangStrGetStringByIndex(5155), 5, 0);
 		ChatDlgGreyRadio(sghNightmare);
 	}
 	sghNormalText = (D2WINCONTROL *)D2WinCreateChild(&gatControls[75]);
@@ -731,10 +724,8 @@ BOOL __stdcall GateOnLevelCheck(_PARAMS *ptMsg)
 		D2WinChildSetEnabled(sghCreateLevel, TRUE);
 		D2WinChildSetEnabled(sghLevelUp, TRUE);
 		D2WinChildSetEnabled(sghLevelDown, TRUE);
-		D2WinTextBoxAddColorLineUnicode(sghCreateText62, (const WORD *)D2LangStrGetStringByIndex(5259), 7,
-			0);
-		D2WinTextBoxAddColorLineUnicode(sghCreateText63, (const WORD *)D2LangStrGetStringByIndex(5260), 7,
-			0);
+		D2WinTextBoxAddColorLineUnicode(sghCreateText62, (const WORD *)D2LangStrGetStringByIndex(5259), 7, 0);
+		D2WinTextBoxAddColorLineUnicode(sghCreateText63, (const WORD *)D2LangStrGetStringByIndex(5260), 7, 0);
 	}
 	else
 	{
@@ -745,10 +736,8 @@ BOOL __stdcall GateOnLevelCheck(_PARAMS *ptMsg)
 		D2WinChildSetEnabled(sghCreateLevel, FALSE);
 		D2WinChildSetEnabled(sghLevelUp, FALSE);
 		D2WinChildSetEnabled(sghLevelDown, FALSE);
-		D2WinTextBoxAddColorLineUnicode(sghCreateText62, (const WORD *)D2LangStrGetStringByIndex(5259), 5,
-			0);
-		D2WinTextBoxAddColorLineUnicode(sghCreateText63, (const WORD *)D2LangStrGetStringByIndex(5260), 5,
-			0);
+		D2WinTextBoxAddColorLineUnicode(sghCreateText62, (const WORD *)D2LangStrGetStringByIndex(5259), 5, 0);
+		D2WinTextBoxAddColorLineUnicode(sghCreateText63, (const WORD *)D2LangStrGetStringByIndex(5260), 5, 0);
 	}
 	GateUpdateCreateOk();
 	return TRUE;
@@ -985,7 +974,7 @@ BOOL __stdcall GateOnCreate(_PARAMS *ptMsg)
 	if (!D2MCPClientD2MCPIsConnected())
 	{
 		wFlags = gptParams->wCharFlags;
-		t.szStat[0] = (char)(((wFlags & 4) ? 3 : 0) + ((wFlags >> 10) & 7) + '1');
+		t.szStat[0] = (char)(((wFlags & 4) ? 3 : 0) + sgnDifficulty + '1');
 		StormSStrCopy(&t.szStat[1], t.tCreate.szDescription, 2147483647);
 		gptComInt->pfnSend1C(t.tCreate.szGameName, t.tCreate.szPassword, t.szStat);
 		ChatDlgMessageBoxCancel((const WORD *)D2LangStrGetStringByIndex(5243), NULL);
@@ -1060,8 +1049,7 @@ BOOL __stdcall GateOnJoin(_PARAMS *ptMsg)
 	{
 		if (!strcmp(sgatShown[i].szName, szName))
 		{
-			ChatDlgJoinGame(sgatShown[i].wId, szName, szPassword,
-				FogSafesockAddressToString(sgatShown[i].dwAddress));
+			ChatDlgJoinGame(sgatShown[i].wId, szName, szPassword, FogSafesockAddressToString(sgatShown[i].dwAddress));
 			GateCloseJoin();
 			ChatDlgMessageBoxCancel((const WORD *)D2LangStrGetStringByIndex(5243), NULL);
 			return TRUE;
@@ -1197,8 +1185,7 @@ void __fastcall GateShowProfile(const char *pszAccount)
 	D2WinButtonSetPressed(gahLobby[6], FALSE);
 	D2WinButtonSetPressed(gahLobby[8], FALSE);
 	D2WinButtonSetPressed(gahLobby[9], FALSE);
-	if (!ChatDlgGetProfile(pszAccount, tProfile.szSex, tProfile.szAge, tProfile.szLocation,
-		tProfile.szDescription))
+	if (!ChatDlgGetProfile(pszAccount, tProfile.szSex, tProfile.szAge, tProfile.szLocation, tProfile.szDescription))
 		return;
 	ChatDlgClearPanels();
 	sgnPanel = 1;
@@ -1297,8 +1284,7 @@ BOOL __stdcall GateOnPanelOk(_PARAMS *ptMsg)
 		Unicode::unicode2Win(t.tProfile.szAge, pwszAge, 4);
 		Unicode::unicode2Win(t.tProfile.szLocation, pwszLocation, 40);
 		Unicode::unicode2Win(t.tProfile.szDescription, pwszDescription, 200);
-		if (!ChatDlgSetProfile(t.pszAccount, t.tProfile.szSex, t.tProfile.szAge, t.tProfile.szLocation,
-			t.tProfile.szDescription))
+		if (!ChatDlgSetProfile(t.pszAccount, t.tProfile.szSex, t.tProfile.szAge, t.tProfile.szLocation, t.tProfile.szDescription))
 			return TRUE;
 	}
 	GateClosePanel();

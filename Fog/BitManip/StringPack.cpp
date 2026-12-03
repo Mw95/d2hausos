@@ -4,7 +4,7 @@
 #include "BitManip.h"
 #include "D2Macros.h"
 
-#define STRPACK_CODE(pStrPack, c)	(((BYTE *)(pStrPack) + 4)[(signed char)(c)])
+#define STRPACK_CODE(pStrPack, c) (((BYTE *)(pStrPack) + 4)[(signed char)(c)])
 
 void __stdcall BitManipInitBuffer(BITBUFFER *ptBuffer, BYTE *pbData, int nBytes);
 void __stdcall BitManipWrite(BITBUFFER *ptBuffer, int nValue, int nBits);
@@ -57,8 +57,7 @@ void __stdcall StringPackCreate(STRPACK *pStrPack, int nMaxBits, const char *szA
 	pStrPack->nPackedBits = StringPackBitsNeeded(bCount);
 }
 
-void __stdcall StringPackPack(const STRPACK *pStrPack, const char *szString, BYTE *pbBuffer, int nBytes,
-	BOOL fReserveEnd)
+void __stdcall StringPackPack(const STRPACK *pStrPack, const char *szString, BYTE *pbBuffer, int nBytes, BOOL fReserveEnd)
 {
 	BITBUFFER tBuffer;
 	int nChars = 0;
@@ -88,8 +87,7 @@ void __stdcall StringPackPack(const STRPACK *pStrPack, const char *szString, BYT
 		BitManipWrite(&tBuffer, 0, nBits);
 }
 
-void __stdcall StringPackUnpack(const STRPACK *pStrPack, char *szString, BYTE *pbBuffer, int nBytes,
-	int nMaxChars)
+void __stdcall StringPackUnpack(const STRPACK *pStrPack, char *szString, BYTE *pbBuffer, int nBytes, int nMaxChars)
 {
 	BITBUFFER tBuffer;
 	int nOut = 0;

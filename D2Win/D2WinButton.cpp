@@ -7,9 +7,7 @@ static BOOL __stdcall D2WinButtonMouseDown(_PARAMS *ptMsg);
 static BOOL __stdcall D2WinButtonMouseUp(_PARAMS *ptMsg);
 static BOOL __stdcall D2WinButtonKey(_PARAMS *ptMsg);
 
-D2WINBUTTON * __fastcall D2WinButtonCreate(int nX, int nY, int nWidth, int nHeight, HCELFILE hCelFile,
-	PFNWINMSG pfnCallback, DWORD dwKey, int nFirstCel, DWORD dwButtonFlags, DWORD dwStringId,
-	PFNWINMSG pfnHover)
+D2WINBUTTON * __fastcall D2WinButtonCreate(int nX, int nY, int nWidth, int nHeight, HCELFILE hCelFile, PFNWINMSG pfnCallback, DWORD dwKey, int nFirstCel, DWORD dwButtonFlags, DWORD dwStringId, PFNWINMSG pfnHover)
 {
 	D2WINBUTTON *ptBtnData;
 
@@ -239,10 +237,6 @@ BOOL __fastcall D2WinButtonDraw(D2WINBUTTON *ptBtnData)
 	{
 		ptBtnData->nClickFrames = 0;
 		ptBtnData->fMouseInside = TRUE;
-		tMsg.window = ptBtnData;
-		sgtWindowData.deadChildrenLocked++;
-		ptBtnData->pfnMouseUp(&tMsg);
-		sgtWindowData.deadChildrenLocked--;
 	}
 	else if (ptBtnData->nClickFrames)
 	{
@@ -274,7 +268,7 @@ static BOOL __stdcall D2WinButtonMouseDown(_PARAMS *ptMsg)
 	BOOL fPress = TRUE;
 
 	ptBtnData = (D2WINBUTTON *)ptMsg->window;
-#line 385
+#line 387
 	D2ASSERT(ptBtnData->eType == D2WIN_BUTTON);
 	if (!(ptBtnData->dwFlags & gdwBitMasks[2]) || !(ptBtnData->dwFlags & gdwBitMasks[0]))
 		return FALSE;
@@ -297,7 +291,7 @@ static BOOL __stdcall D2WinButtonMouseDown(_PARAMS *ptMsg)
 			D2SoundFastPlay("data\\global\\sfx\\cursor\\button.wav");
 		if ((ptBtnData->dwButtonFlags & 3) && ptBtnData->pfnCallback)
 		{
-#line 421
+#line 423
 			D2ASSERT(sgtWindowData.deadChildrenLocked > 0);
 			ptBtnData->pfnCallback(ptMsg);
 		}
@@ -311,7 +305,7 @@ static BOOL __stdcall D2WinButtonMouseUp(_PARAMS *ptMsg)
 	BOOL fResult;
 
 	ptBtnData = (D2WINBUTTON *)ptMsg->window;
-#line 438
+#line 440
 	D2ASSERT(ptBtnData->eType == D2WIN_BUTTON);
 	fResult = FALSE;
 	ptBtnData->dwFlags |= gdwBitMasks[1];
@@ -325,7 +319,7 @@ static BOOL __stdcall D2WinButtonMouseUp(_PARAMS *ptMsg)
 		ptBtnData->fPressed = FALSE;
 		if (ptBtnData->fMouseInside && ptBtnData->pfnCallback)
 		{
-#line 455
+#line 457
 			D2ASSERT(sgtWindowData.deadChildrenLocked > 0);
 			fResult = ptBtnData->pfnCallback(ptMsg);
 		}
@@ -339,18 +333,26 @@ static BOOL __stdcall D2WinButtonKey(_PARAMS *ptMsg)
 {
 	D2WINBUTTON *ptBtnData;
 	BOOL fResult;
+	_PARAMS tMsg;
 
 	ptBtnData = (D2WINBUTTON *)ptMsg->window;
-#line 477
+#line 479
 	D2ASSERT(ptBtnData->eType == D2WIN_BUTTON);
 	fResult = FALSE;
 	if (ptMsg->dwMessage != WM_CHAR) {
 		if (ptBtnData->dwKey == ptMsg->dwWParam && ptBtnData->pfnMouseDown)
 		{
 			ptBtnData->nClickFrames = 1;
-#line 487
+#line 489
 			D2ASSERT(sgtWindowData.deadChildrenLocked > 0);
 			fResult = ptBtnData->pfnMouseDown(ptMsg);
+			if (ptBtnData->pfnMouseUp)
+			{
+				tMsg.window = ptMsg->window;
+				sgtWindowData.deadChildrenLocked++;
+				ptBtnData->pfnMouseUp(&tMsg);
+				sgtWindowData.deadChildrenLocked--;
+			}
 		}
 	}
 	return fResult;

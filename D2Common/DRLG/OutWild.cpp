@@ -49,10 +49,7 @@ void __fastcall OutWildGenerate(DRLGLEVEL *ptLevel)
 		for (;;)
 		{
 			ptNext = ptVertex->ptNext;
-			if ((ptVertex->nX < ptNext->nX && ptPrev->nY > ptVertex->nY &&
-					!(ptVertex->dwFlags & 1) && !(ptPrev->dwFlags & 1)) ||
-				(ptVertex->nY > ptNext->nY && ptPrev->nX > ptVertex->nX &&
-					!(ptVertex->dwFlags & 1) && !(ptPrev->dwFlags & 1)))
+			if ((ptVertex->nX < ptNext->nX && ptPrev->nY > ptVertex->nY && !(ptVertex->dwFlags & 1) && !(ptPrev->dwFlags & 1)) || (ptVertex->nY > ptNext->nY && ptPrev->nX > ptVertex->nX && !(ptVertex->dwFlags & 1) && !(ptPrev->dwFlags & 1)))
 			{
 				ptStart = ptVertex;
 				ptLast = NULL;
@@ -232,8 +229,7 @@ static void __fastcall sPlaceColumn(DRLGLEVEL *ptLevel, int nX)
 			if (!OutdoorsCellIsFree(ptLevel, nX + 2, y))
 				continue;
 		}
-		if ((DrlgGridGet(&ptBridgeOutdoor->tCellFlagGrid, nX, y) & 983040) == 196608 &&
-			(DrlgGridGet(&ptBridgeOutdoor->tCellFlagGrid, nX + 1, y) & 983040) == 196608)
+		if ((DrlgGridGet(&ptBridgeOutdoor->tCellFlagGrid, nX, y) & 983040) == 196608 && (DrlgGridGet(&ptBridgeOutdoor->tCellFlagGrid, nX + 1, y) & 983040) == 196608)
 		{
 			OutdoorsStampPreset(ptLevel, nX, y, 28, 1, FALSE);
 			OutdoorsStampPreset(ptLevel, nX + 1, y, 28, nBridge ? 3 : 2, FALSE);
@@ -247,10 +243,7 @@ static BOOL __fastcall sIsConcave(DRLGVERTEX *ptVertex)
 	DRLGVERTEX *ptNext;
 
 	ptNext = ptVertex->ptNext;
-	if ((ptVertex->nX < ptVertex->ptNext->nX && ptVertex->ptNext->nY < ptVertex->ptNext->ptNext->nY &&
-			!(ptVertex->dwFlags & 1) && !(ptVertex->ptNext->dwFlags & 1)) ||
-		(ptVertex->nY > ptNext->nY && ptNext->nX < ptNext->ptNext->nX &&
-			!(ptVertex->dwFlags & 1) && !(ptNext->dwFlags & 1)))
+	if ((ptVertex->nX < ptVertex->ptNext->nX && ptVertex->ptNext->nY < ptVertex->ptNext->ptNext->nY && !(ptVertex->dwFlags & 1) && !(ptVertex->ptNext->dwFlags & 1)) || (ptVertex->nY > ptNext->nY && ptNext->nX < ptNext->ptNext->nX && !(ptVertex->dwFlags & 1) && !(ptNext->dwFlags & 1)))
 		return TRUE;
 	return FALSE;
 }

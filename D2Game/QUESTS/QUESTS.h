@@ -4,13 +4,13 @@
 #include "../D2game.h"
 
 void __fastcall QuestsFreeUnitLinks(GAME *ptGame, QUESTLINK *pHead);
-QUEST * __fastcall QuestsFind(GAME *ptGame, int nId);
+QUEST *__fastcall QuestsFind(GAME *ptGame, int nId);
 void __fastcall QuestsAttachLevelQuest(GAME *ptGame, UNIT *hUnit, GAMEROOM *hRoom, BOOL fAttach);
 BOOL __fastcall QuestsAttachUnit(GAME *ptGame, UNIT *hUnit, int nQuest);
 void __fastcall QuestsNpcTable(QUEST *pQuest, void *pArg, int nNpcClass, int nIndex);
 void __fastcall QuestsInit(GAME *ptGame);
 void __fastcall QuestsFree(GAME *ptGame);
-D2SEED * __fastcall QuestsGetSeed(GAME *ptGame);
+D2SEED *__fastcall QuestsGetSeed(GAME *ptGame);
 void __fastcall QuestsUnitKilled(GAME *ptGame, UNIT *hUnit, UNIT *hKiller);
 void __fastcall QuestsUnitCallback(QUESTPARAM *pqParam, BYTE fForce);
 void __fastcall QuestsLevelChange(GAME *ptGame, DWORD dwLevelOld, DWORD dwLevelNew, UNIT *hUnit);
@@ -27,8 +27,7 @@ void __fastcall QuestsSendAllStatus(GAME *ptGame, UNIT *hPlayer);
 void __fastcall QuestsDebugMessage(GAME *ptGame, const char *szText, const char *szFile, int nLine);
 void __fastcall QuestsRemoveItem(GAME *ptGame, UNIT *hUnit, DWORD dwType);
 void __fastcall QuestsSendStatus(GAME *ptGame, UNIT *hPlayer, BYTE bQuest);
-void __fastcall QuestsSetStatus(QUEST *pQuest, DWORD dwStatus, void *pArg, PFNSUNITITERATE pfnIterate,
-	BYTE fIterate);
+void __fastcall QuestsSetStatus(QUEST *pQuest, DWORD dwStatus, void *pArg, PFNSUNITITERATE pfnIterate, BYTE fIterate);
 void __fastcall QuestsSetState(QUEST *pQuest, int nState, const char *szFile, int nLine);
 void __fastcall QuestsMonsterMessage(GAME *ptGame, UNIT *hUnit, DWORD dwMonsterId, WORD wMessage);
 void __fastcall QuestsPlayerStarted(GAME *ptGame, UNIT *hUnit, BOOL fJoined);
@@ -50,10 +49,9 @@ void __fastcall QuestsObjectOperate(GAME *ptGame, UNIT *hObject);
 void __fastcall QuestsInitLamTome(OBJINIT *ptInit);
 void __fastcall QuestsOfferFigurineMonster(GAME *ptGame, UNIT *hMonster);
 void __fastcall QuestsReleasePickedMonster(GAME *ptGame, UNIT *hUnit);
-UNIT * __fastcall QuestsCreateItem(GAME *ptGame, UNIT *hUnit, DWORD dwCode, int nLevel, DWORD dwQuality);
+UNIT *__fastcall QuestsCreateItem(GAME *ptGame, UNIT *hUnit, DWORD dwCode, int nLevel, DWORD dwQuality);
 void __fastcall QuestsSendIntroduced(GAME *ptGame, UNIT *hUnit, BYTE bAct);
-void __fastcall QuestsChangedLevel(GAME *ptGame, UNIT *hUnit, QUESTLEVELMSG *ptMsg, DWORD dwLevelNew,
-	DWORD dwLevelOld);
+void __fastcall QuestsChangedLevel(GAME *ptGame, UNIT *hUnit, QUESTLEVELMSG *ptMsg, DWORD dwLevelNew, DWORD dwLevelOld);
 void __fastcall QuestsObjectLevel(GAME *ptGame, UNIT *hPlayer, DWORD dwLevelId, UNIT *hObject);
 void __fastcall QuestsPlayersAdd(QUESTPLAYERS *pPlayers, DWORD dwUnitId);
 BOOL __fastcall QuestsPlayersRemove(QUESTPLAYERS *pPlayers, DWORD dwUnitId);
@@ -61,8 +59,7 @@ BOOL __fastcall QuestsPlayersFind(QUESTPLAYERS *pPlayers, DWORD dwUnitId);
 BOOL __fastcall QuestsHasPlayer(QUEST *pQuest, DWORD dwUnitId);
 void __fastcall QuestsPlayersClear(QUESTPLAYERS *pPlayers);
 void __fastcall QuestsPlayerLeft(QUEST *pQuest, QUESTPARAM *pqParam);
-void __fastcall QuestsFindSpot(GAMEROOM *hRoom, GAMECOORD *ptCoord, int nSize, DWORD dwFlags,
-	GAMEROOM **phRoom);
+void __fastcall QuestsFindSpot(GAMEROOM *hRoom, GAMECOORD *ptCoord, int nSize, DWORD dwFlags, GAMEROOM **phRoom);
 void __fastcall QuestsPlayerDone(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall QuestsSendPlayerRecord(GAME *ptGame, UNIT *hUnit);
 void __fastcall QuestsPlayersSetStatus(GAME *ptGame, QUESTPLAYERS *pPlayers, int nQuest, DWORD dwEvent);

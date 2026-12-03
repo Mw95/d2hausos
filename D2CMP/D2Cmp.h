@@ -326,14 +326,11 @@ struct D2TILEPROJECT
 typedef void (__fastcall *PFNFREEHARDWARE)(D2CELSLOT *ptSlot);
 
 int __fastcall CountSame(const BYTE *pSrc, const BYTE *pEnd, int nMax, int *pnAtEnd, int *pnRestSame);
-int __fastcall CountValue(BYTE bValue, const BYTE *pSrc, const BYTE *pEnd, int nMax, int *pnAtEnd,
-	int *pnRestSame);
-int __fastcall CountUntil(const BYTE *pSrc, const BYTE *pEnd, BYTE bValue, int nMax, int *pnAtEnd,
-	int *pnRestSame);
+int __fastcall CountValue(BYTE bValue, const BYTE *pSrc, const BYTE *pEnd, int nMax, int *pnAtEnd, int *pnRestSame);
+int __fastcall CountUntil(const BYTE *pSrc, const BYTE *pEnd, BYTE bValue, int nMax, int *pnAtEnd, int *pnRestSame);
 
 BYTE * __fastcall SubTileEncodeBlock(const BYTE *pbPixels, int *pnSize);
-void __fastcall SubTileConvertComp(D2TILECOMP *ptComp8, const D2TILECOMP *ptComp24, DWORD dwKeyColor,
-	BYTE (WINAPI *pfnQuantize)(BYTE bColor0, BYTE bColor1, BYTE bColor2));
+void __fastcall SubTileConvertComp(D2TILECOMP *ptComp8, const D2TILECOMP *ptComp24, DWORD dwKeyColor, BYTE (WINAPI *pfnQuantize)(BYTE bColor0, BYTE bColor1, BYTE bColor2));
 void __fastcall SubTileCompress(D2TILECOMP *ptComp);
 
 struct D2DRAWCONTEXT
@@ -343,14 +340,11 @@ struct D2DRAWCONTEXT
 };
 
 void __fastcall FastCmpCelRemapColors(D2CEL *pCel, const BYTE *pbMap);
-void __fastcall FastCmpConvert24Bit(D2CELFILE *pSrc, D2CELFILE *pDst,
-	BYTE (WINAPI *pfnMatch)(BYTE bColor0, BYTE bColor1, BYTE bColor2), DWORD dwKeyColor);
+void __fastcall FastCmpConvert24Bit(D2CELFILE *pSrc, D2CELFILE *pDst, BYTE (WINAPI *pfnMatch)(BYTE bColor0, BYTE bColor1, BYTE bColor2), DWORD dwKeyColor);
 
-void __fastcall FastCmpDrawShadow(D2CEL *pCel, BYTE *pbDst, int nX, int nClipLeft, int nClipRight,
-	DWORD dwStride, DWORD dwSkipRows, DWORD dwRows, const BYTE *pbTable, DWORD dwColor);
+void __fastcall FastCmpDrawShadow(D2CEL *pCel, BYTE *pbDst, int nX, int nClipLeft, int nClipRight, DWORD dwStride, DWORD dwSkipRows, DWORD dwRows, const BYTE *pbTable, DWORD dwColor);
 
-void __fastcall FastCmpDecode(D2CEL *pCel, BYTE *pbDst, int nX, int nClipLeft, int nClipRight, int dwStride,
-	UINT nLinesToSkip, UINT nLinesToDraw, const BYTE *pbColorMap, const BYTE *pbBlend, const BYTE *pbPreMap);
+void __fastcall FastCmpDecode(D2CEL *pCel, BYTE *pbDst, int nX, int nClipLeft, int nClipRight, int dwStride, UINT nLinesToSkip, UINT nLinesToDraw, const BYTE *pbColorMap, const BYTE *pbBlend, const BYTE *pbPreMap);
 
 void __fastcall RawCelForEachPixel(D2CEL *pCel, void (WINAPI *pfnPixel)(DWORD), DWORD dwKeyColor);
 
@@ -359,11 +353,9 @@ BYTE __fastcall FindTilesHashKey(DWORD dwValue3, DWORD dwValue2, DWORD dwValue1)
 D2FINDTILEKEY ** __fastcall FindTilesCreate(void);
 void __fastcall FindTilesFree(D2FINDTILEKEY **ptHash);
 void __fastcall FindTilesAdd(D2FINDTILEKEY **ptHash, D2TILE *ptTile);
-int __fastcall FindTilesGet(D2FINDTILEKEY **ptHash, D2TILE **hTileList, DWORD dwMax, DWORD dwValue1,
-	DWORD dwValue2, DWORD dwValue3);
+int __fastcall FindTilesGet(D2FINDTILEKEY **ptHash, D2TILE **hTileList, DWORD dwMax, DWORD dwValue1, DWORD dwValue2, DWORD dwValue3);
 
-void __fastcall LRUCacheInit(D2LRUCACHE *ptCache, void *pPool, DWORD dwMaxAllocated,
-	void (__fastcall *pfnFree)(D2LRUBLOCK *ptBlock), DWORD dwMaxBlocks);
+void __fastcall LRUCacheInit(D2LRUCACHE *ptCache, void *pPool, DWORD dwMaxAllocated, void (__fastcall *pfnFree)(D2LRUBLOCK *ptBlock), DWORD dwMaxBlocks);
 void __fastcall LRUCacheDestroy(D2LRUCACHE *ptCache);
 D2LRUBLOCK * __fastcall LRUCacheAlloc(D2LRUCACHE *ptCache, DWORD dwSize, void *pOwner);
 void __fastcall LRUCacheFree(D2LRUCACHE *ptCache, D2LRUBLOCK *ptBlock);
@@ -383,31 +375,26 @@ void WINAPI TileProjectsGet(D2FINDTILEKEY ***pptHash, const char *szName);
 
 void __fastcall CelDataHashInit(D2CELDATAHASH *ptHashTable);
 D2CELDATAELEMENT * __fastcall CelDataHashFind(D2CELDATAHASH *ptHashTable, const char *pszFileName);
-D2CELDATAELEMENT * __fastcall CelDataHashAdd(void *pPool, D2CELDATAHASH *ptHashTable, D2LRUBLOCK *lpBlock,
-	const char *pszFileName);
+D2CELDATAELEMENT * __fastcall CelDataHashAdd(void *pPool, D2CELDATAHASH *ptHashTable, D2LRUBLOCK *lpBlock, const char *pszFileName);
 void __fastcall CelDataHashRemove(void *pPool, D2CELDATAHASH *ptHashTable, D2CELDATAELEMENT *ptElement);
 void __fastcall CelDataHashNothing(D2CELDATAHASH *ptHashTable);
 
 void __fastcall GfxHashInit(D2GFXHASH *ptHashTable);
 DWORD __fastcall GfxHashDirBlock(D2CELCONTEXT *ptCelContext, DWORD *pdwBlockSize, D2CELDATA *ptCelData);
-D2GFXELEMENT * __fastcall GfxHashFind(D2GFXHASH *ptHashTable, D2CELCONTEXT *ptCelContext, DWORD *pdwDirBlock,
-	DWORD *pdwBlockSize, D2CELDATA *ptCelData);
-D2GFXELEMENT * __fastcall GfxHashAdd(void *pPool, D2GFXHASH *ptHashTable, D2GFXNODE *ptGfxNode,
-	D2CELCONTEXT *ptCelContext, D2CELDATA *ptCelData);
+D2GFXELEMENT * __fastcall GfxHashFind(D2GFXHASH *ptHashTable, D2CELCONTEXT *ptCelContext, DWORD *pdwDirBlock, DWORD *pdwBlockSize, D2CELDATA *ptCelData);
+D2GFXELEMENT * __fastcall GfxHashAdd(void *pPool, D2GFXHASH *ptHashTable, D2GFXNODE *ptGfxNode, D2CELCONTEXT *ptCelContext, D2CELDATA *ptCelData);
 void __fastcall GfxHashRemove(void *pPool, D2GFXHASH *ptHashTable, D2GFXELEMENT *ptElement);
 void __fastcall GfxHashNothing(D2GFXHASH *ptHashTable);
 
 void __fastcall CodecInit(void);
 void __fastcall CodecShutdown(void);
 BOOL __fastcall CodecReadHeader(const char *pszFileName, D2CELDATA *ptCelData);
-BYTE * __fastcall CodecDecodeSprite(DWORD *pdwData, void *pPool, int nSize, D2CELDATA *ptCelData,
-	D2GFXBLOCK *ptGfxBlock, int nFirst, int nCount, DWORD *pdwSize, const char *pszFileName);
+BYTE * __fastcall CodecDecodeSprite(DWORD *pdwData, void *pPool, int nSize, D2CELDATA *ptCelData, D2GFXBLOCK *ptGfxBlock, int nFirst, int nCount, DWORD *pdwSize, const char *pszFileName);
 
 DWORD __cdecl GetFirstBit(DWORD dwValue);
 void * __fastcall MemVirtualAlloc(DWORD dwSize);
 void __fastcall MemVirtualFree(void *pMemory);
-void __fastcall MemCopyRect(BYTE *pbDst, const BYTE *pbSrc, int nDstPitch, int nSrcPitch, DWORD nRows,
-	DWORD dwWidth);
+void __fastcall MemCopyRect(BYTE *pbDst, const BYTE *pbSrc, int nDstPitch, int nSrcPitch, DWORD nRows, DWORD dwWidth);
 BOOL __fastcall MemCompare(const BYTE *pbFirst, const BYTE *pbSecond, DWORD dwSize);
 
 DWORD WINAPI CelGetGameDirection(DWORD nGameDirection, DWORD nLevelOfRotation);

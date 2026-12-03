@@ -28,8 +28,7 @@ void __fastcall SkillsResistFireAffect(GAME *ptGame, UNIT *hUnit, UNIT *hTarget,
 BOOL __fastcall SkillsResistFire(GAME *ptGame, UNIT *hUnit, int nLevel);
 void __fastcall SkillsResistColdAffect(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel, DWORD dwArg);
 BOOL __fastcall SkillsResistCold(GAME *ptGame, UNIT *hUnit, int nLevel);
-void __fastcall SkillsResistLightningAffect(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel,
-	DWORD dwArg);
+void __fastcall SkillsResistLightningAffect(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel, DWORD dwArg);
 BOOL __fastcall SkillsResistLightning(GAME *ptGame, UNIT *hUnit, int nLevel);
 void __fastcall SkillsSalvationAffect(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel, DWORD dwArg);
 BOOL __fastcall SkillsSalvation(GAME *ptGame, UNIT *hUnit, int nLevel);

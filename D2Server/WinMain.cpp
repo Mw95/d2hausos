@@ -24,21 +24,16 @@
 typedef void (__fastcall *PFNSTARTUP)(INIT_PARAMS *pOptions);
 
 typedef BOOL (__fastcall *PFNEVCLOSEGAME)(DWORD dwGameId);
-typedef BOOL (__fastcall *PFNEVLEAVEGAME)(DWORD dwGameId, DWORD dwClass, DWORD dwLevel, DWORD dwExperience,
-	DWORD dwExperienceHigh, DWORD dwFlags, const char *pszName, const char *pszSummary);
+typedef BOOL (__fastcall *PFNEVLEAVEGAME)(DWORD dwGameId, DWORD dwClass, DWORD dwLevel, DWORD dwExperience, DWORD dwExperienceHigh, DWORD dwFlags, const char *pszName, const char *pszSummary);
 typedef BOOL (__fastcall *PFNEVGETCHARACTER)(const char *pszName, DWORD dwClientId);
-typedef BOOL (__fastcall *PFNEVSAVECHARACTER)(const char *pszName, const char *pszAccount, const BYTE *pbData,
-	int nLength, DWORD dwArg);
+typedef BOOL (__fastcall *PFNEVSAVECHARACTER)(const char *pszName, const char *pszAccount, const BYTE *pbData, int nLength, DWORD dwArg);
 typedef BOOL (__cdecl *PFNEVLOG)(BOOL fToFile, char *pszFormat, ...);
-typedef BOOL (__fastcall *PFNEVENTERGAME)(DWORD dwArg, const char *pszText, WORD wClass, WORD wLevel,
-	WORD wArg3);
-typedef BOOL (__fastcall *PFNEVFINDTOKEN)(const char *pszName, DWORD dwToken, DWORD dwGameId,
-	char *pszAccount, DWORD *pdwArg);
+typedef BOOL (__fastcall *PFNEVENTERGAME)(DWORD dwArg, const char *pszText, WORD wClass, WORD wLevel, WORD wArg3);
+typedef BOOL (__fastcall *PFNEVFINDTOKEN)(const char *pszName, DWORD dwToken, DWORD dwGameId, char *pszAccount, DWORD *pdwArg);
 typedef BOOL (__fastcall *PFNEVSAVEGUILD)(const char *pszTag, const BYTE *pbData, int nLength);
 typedef BOOL (__fastcall *PFNEVUNLOCK)(const char *pszName);
 typedef BOOL (__fastcall *PFNEVENT9)(const char *pszText1, BYTE bArg, const char *pszText2, DWORD dwArg);
-typedef BOOL (__fastcall *PFNEVENT10)(const char *pszName, WORD wClass, DWORD dwLevel,
-	unsigned __int64 qwExperience, DWORD dwFlags);
+typedef BOOL (__fastcall *PFNEVENT10)(const char *pszName, WORD wClass, DWORD dwLevel, unsigned __int64 qwExperience, DWORD dwFlags);
 typedef BOOL (__fastcall *PFNEVENT11)(DWORD dwArg, const char *pszText, WORD wClass, BYTE bArg);
 struct SERVEREVENTS
 {
@@ -185,12 +180,10 @@ BOOL __fastcall ServerEnterGame(DWORD dwArg, const char *pszText, WORD wClass, W
 	return ToMCPSendPlayerEntered(dwArg, pszText, wClass, wLevel, wArg3);
 }
 
-BOOL __fastcall ServerLeaveGame(DWORD dwGameId, DWORD dwClass, DWORD dwLevel, DWORD dwExperience,
-	DWORD dwExperienceHigh, DWORD dwFlags, const char *pszName, const char *pszSummary)
+BOOL __fastcall ServerLeaveGame(DWORD dwGameId, DWORD dwClass, DWORD dwLevel, DWORD dwExperience, DWORD dwExperienceHigh, DWORD dwFlags, const char *pszName, const char *pszSummary)
 {
 	CharServUnlockCharacter(pszName);
-	return ToMCPPlayerLeft(dwGameId, dwClass, dwLevel, dwExperience, dwExperienceHigh, dwFlags, pszName,
-		pszSummary);
+	return ToMCPPlayerLeft(dwGameId, dwClass, dwLevel, dwExperience, dwExperienceHigh, dwFlags, pszName, pszSummary);
 }
 
 BOOL __fastcall ServerLoadCharacter(const char *pszName, DWORD dwClientId)
@@ -198,8 +191,7 @@ BOOL __fastcall ServerLoadCharacter(const char *pszName, DWORD dwClientId)
 	return CharServLoadCharacter(pszName, dwClientId);
 }
 
-BOOL __fastcall ServerSaveCharacter(const char *pszName, const char *pszAccount, const BYTE *pbData,
-	int nLength, DWORD dwArg)
+BOOL __fastcall ServerSaveCharacter(const char *pszName, const char *pszAccount, const BYTE *pbData, int nLength, DWORD dwArg)
 {
 	if ((int)*(const WORD *)pbData != nLength)
 	{
@@ -225,9 +217,7 @@ BOOL __fastcall ServerSendTwoTexts(const char *pszText1, BYTE bArg, const char *
 	return ToMCPSendTwoTexts(pszText1, bArg, pszText2, dwArg);
 }
 
-BOOL __fastcall ServerSendCharacterInfo(const char *pszName, WORD wClass, DWORD dwLevel,
-	unsigned __int64 qwExperience,
-	DWORD dwFlags)
+BOOL __fastcall ServerSendCharacterInfo(const char *pszName, WORD wClass, DWORD dwLevel, unsigned __int64 qwExperience, DWORD dwFlags)
 {
 	return ToMCPCharInfo(pszName, wClass, dwLevel, qwExperience, dwFlags);
 }
@@ -425,10 +415,7 @@ DWORD WINAPI ServerHousekeepThread(LPVOID pvParam)
 				PerfCloseDialog();
 			if (ConsoleGetDialog())
 				ConsoleCloseDialog();
-			FogErrorManagerLog(
-				"FATAL: Lost connection to character server.  Check character server ip address\n"
-				"in registry or verify that this computer's ip address is listed in the accept\n"
-				"list on the character server in cs.ini.");
+			FogErrorManagerLog("FATAL: Lost connection to character server.  Check character server ip address\n" "in registry or verify that this computer's ip address is listed in the accept\n" "list on the character server in cs.ini.");
 			sgfShutdown = TRUE;
 		}
 		Sleep(1);
@@ -491,8 +478,7 @@ int __stdcall ServerWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, INIT_P
 	FogErrorManagerSetPoolsEnabled(TRUE);
 	CharServOpenArchives();
 	ServerRunStartup(pOptions);
-	ghStatusDialog = CreateDialogParamA(sghServerInstance, MAKEINTRESOURCE(IDD_STATUS), NULL, ServerDlgProc,
-		0);
+	ghStatusDialog = CreateDialogParamA(sghServerInstance, MAKEINTRESOURCE(IDD_STATUS), NULL, ServerDlgProc, 0);
 	ShowWindow(ghStatusDialog, nCmdShow);
 	UpdateWindow(ghStatusDialog);
 	FogErrorManagerSetLogName("D2SDebug");
@@ -559,8 +545,7 @@ int __stdcall ServerWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, INIT_P
 				if (PeekMessageA(&tMsg, NULL, 0, 0, PM_NOREMOVE))
 				{
 					fRunning = GetMessageA(&tMsg, NULL, 0, 0);
-					if (!IsDialogMessageA(PerfGetDialog(), &tMsg)
-						|| !IsDialogMessageA(ConsoleGetDialog(), &tMsg))
+					if (!IsDialogMessageA(PerfGetDialog(), &tMsg) || !IsDialogMessageA(ConsoleGetDialog(), &tMsg))
 					{
 						TranslateMessage(&tMsg);
 						DispatchMessageA(&tMsg);

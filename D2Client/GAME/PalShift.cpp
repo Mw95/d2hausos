@@ -8,7 +8,7 @@ DWORD sgdw1012fc14 = 0;
 BYTE sgaabRandTransform[30][256] = {0};
 BOOL sgfRandTransform = 0;
 BYTE *sgptBlood = 0;
-#define NUM_RANDTABLES	30
+#define NUM_RANDTABLES 30
 
 static inline int PalShiftCode(int nClass)
 {
@@ -167,7 +167,7 @@ void __fastcall PalShiftReload(void)
 	PalShiftLoadClass(364);
 }
 
-BYTE * __fastcall PalShiftFindTable(UNIT *ptUnit)
+BYTE *__fastcall PalShiftFindTable(UNIT *ptUnit)
 {
 	PALSHIFT *ptShift;
 	int eTransform;

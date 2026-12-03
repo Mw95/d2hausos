@@ -246,8 +246,7 @@ void __fastcall HelpDrawHint(void)
 	int nX;
 	int i;
 
-	if (UIGetState(4) || UIGetState(3) || UIGetState(1) || UIGetState(12) || UIGetState(23)
-		|| UIGetState(25))
+	if (UIGetState(4) || UIGetState(3) || UIGetState(1) || UIGetState(12) || UIGetState(23) || UIGetState(25))
 	{
 		sgfHelpHintOff = TRUE;
 		return;
@@ -267,16 +266,14 @@ void __fastcall HelpDrawHint(void)
 	{
 		for (i = 0; i < 15; i++)
 			((DWORD *)wszKey)[i] = 0;
-		D2LangUnicodesprintf(30, wszKey, (const WORD *)D2LangStrGetStringByIndex(4178),
-			UICmdTblFormatKeyShortName(6, 1));
+		D2LangUnicodesprintf(30, wszKey, (const WORD *)D2LangStrGetStringByIndex(4178), UICmdTblFormatKeyShortName(6, 1));
 		Unicode::strcat(wszText, wszKey);
 	}
 	if (UICmdTblFindKey(6, 0) != 65535)
 	{
 		for (i = 0; i < 15; i++)
 			((DWORD *)wszKey)[i] = 0;
-		D2LangUnicodesprintf(30, wszKey, (const WORD *)D2LangStrGetStringByIndex(4178),
-			UICmdTblFormatKeyShortName(6, 0));
+		D2LangUnicodesprintf(30, wszKey, (const WORD *)D2LangStrGetStringByIndex(4178), UICmdTblFormatKeyShortName(6, 0));
 		Unicode::strcat(wszText, wszKey);
 	}
 	nX = 582 - D2WinFontGetTextWidth(wszText) / 2;

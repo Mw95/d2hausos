@@ -68,8 +68,7 @@ void __fastcall PlrEvalInit(GAME *ptGame, UNIT *hPlayer, BYTE bAct  )
 	D2CommonStatsUnitSetValue(hPlayer, STATS_STAMINA, nStamina);
 	D2CommonStatsUnitSetValue(hPlayer, STATS_MAXSTAMINA, nStamina);
 	D2CommonStatsUnitSetValue(hPlayer, STATS_LEVEL, 1);
-	D2CommonStatsUnitSetValue(hPlayer, STATS_NEXTEXP,
-		D2CommonDataTblsGetExperience(dwClass, 1));
+	D2CommonStatsUnitSetValue(hPlayer, STATS_NEXTEXP, D2CommonDataTblsGetExperience(dwClass, 1));
 	D2CommonStatsUnitSetValue(hPlayer, STATS_ATTACKRATE, 100);
 	D2CommonStatsUnitSetValue(hPlayer, STATS_VELOCITYPERCENT, 75);
 	D2CommonStatsUnitSetValue(hPlayer, STATS_OTHER_ANIMRATE, 100);
@@ -116,8 +115,7 @@ void __fastcall PlrEvalLevelUp(UNIT *hPlayer, GAME *ptGame)
 
 	dwClass = hPlayer->dwClassId;
 	nOldLevel = D2CommonStatsUnitGetBaseValue(hPlayer, STATS_LEVEL);
-	nNewLevel = D2CommonDataTblsGetLevelFromExperience(dwClass, D2CommonStatsUnitGetValue(hPlayer,
-		STATS_EXPERIENCE));
+	nNewLevel = D2CommonDataTblsGetLevelFromExperience(dwClass, D2CommonStatsUnitGetValue(hPlayer, STATS_EXPERIENCE));
 	D2CommonStatsUnitSetValue(hPlayer, STATS_LEVEL, nNewLevel);
 	D2CommonStatsUnitSetValue(hPlayer, STATS_NEXTEXP, D2CommonDataTblsGetExperience(dwClass, nNewLevel));
 	nLevelDiff = nNewLevel - nOldLevel;
@@ -144,8 +142,7 @@ void __fastcall PlrEvalLevelUp(UNIT *hPlayer, GAME *ptGame)
 	SUnitSetEvent(hPlayer, 2, hPlayer);
 	SUnitForEachPlayer(ptGame, PlrEvalLevelUpEach, hPlayer);
 	if (ptEventCallbackTable && ptEventCallbackTable->pfnLevelUp)
-		((PFNEVENTLEVELUP)ptEventCallbackTable->pfnLevelUp)(ptGame->wGameId, (DWORD)D2CommonUnitGetPlayerName(hPlayer),
-			(WORD)hPlayer->dwClassId, nNewLevel);
+		((PFNEVENTLEVELUP)ptEventCallbackTable->pfnLevelUp)(ptGame->wGameId, (DWORD)D2CommonUnitGetPlayerName(hPlayer), (WORD)hPlayer->dwClassId, nNewLevel);
 }
 
 void __fastcall PlrEvalLevelUpEach(GAME *ptGame, UNIT *hUnit, void *pArg)

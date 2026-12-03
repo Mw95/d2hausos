@@ -3,8 +3,7 @@
 #include "D2Macros.h"
 #line 10
 
-void __fastcall LRUCacheInit(D2LRUCACHE *ptCache, void *pPool, DWORD dwMaxAllocated,
-	void (__fastcall *pfnFree)(D2LRUBLOCK *ptBlock), DWORD dwMaxBlocks)
+void __fastcall LRUCacheInit(D2LRUCACHE *ptCache, void *pPool, DWORD dwMaxAllocated, void (__fastcall *pfnFree)(D2LRUBLOCK *ptBlock), DWORD dwMaxBlocks)
 {
 	int i;
 	D2LRUBLOCK *ptBlocks;
@@ -85,8 +84,7 @@ static __inline D2LRUBLOCK *LRUCacheUseFree(D2LRUCACHE *ptCache, DWORD dwSize)
 {
 	D2LRUBLOCK *ptBlock;
 
-	if (ptCache->dwNumUsedBlocks == ptCache->dwMaxBlocks
-		|| ptCache->dwAllocated + dwSize > ptCache->dwMaxAllocated)
+	if (ptCache->dwNumUsedBlocks == ptCache->dwMaxBlocks || ptCache->dwAllocated + dwSize > ptCache->dwMaxAllocated)
 		return NULL;
 	ptBlock = LRUCacheTakeFree(ptCache);
 	LRUCacheAppendUsed(ptCache, ptBlock);
@@ -219,8 +217,7 @@ void __fastcall LRUCacheTouch(D2LRUCACHE *ptCache, D2LRUBLOCK *ptBlock)
 	LRUCacheAppendUsed(ptCache, ptBlock);
 }
 
-void __fastcall LRUCacheForEach(D2LRUCACHE *ptCache,
-	BOOL (__fastcall *pfnVisit)(D2LRUBLOCK *ptBlock, DWORD dwArg), DWORD dwArg)
+void __fastcall LRUCacheForEach(D2LRUCACHE *ptCache, BOOL (__fastcall *pfnVisit)(D2LRUBLOCK *ptBlock, DWORD dwArg), DWORD dwArg)
 {
 	D2LRUBLOCK *ptBlock;
 

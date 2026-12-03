@@ -4,7 +4,7 @@
 #include "D2Win.imports.h"
 
 #ifndef D2WinCreateWindow
-#define D2WinCreateWindow(dwInstance, dwDisplayType, dwWindowed, dwAllowCompressed) \
+#define D2WinCreateWindow(dwInstance, dwDisplayType, dwWindowed, dwAllowCompressed)     \
 	D2WinOrdinal10000((DWORD)(dwInstance), (DWORD)(dwDisplayType), (DWORD)(dwWindowed), \
 		(DWORD)(dwAllowCompressed))
 #endif
@@ -195,9 +195,9 @@
 #endif
 
 #ifndef D2WinTextBoxCreate
-#define D2WinTextBoxCreate(nX, nY, nWidth, nHeight, nMarginX, nMarginY, hCelFile, pfnCallback, dwTextFlags, \
-		ptFont, ptBar) \
-	((void *)D2WinOrdinal10038((DWORD)(nX), (DWORD)(nY), (DWORD)(nWidth), (DWORD)(nHeight), \
+#define D2WinTextBoxCreate(nX, nY, nWidth, nHeight, nMarginX, nMarginY, hCelFile, pfnCallback, dwTextFlags,  \
+	ptFont, ptBar)                                                                                           \
+	((void *)D2WinOrdinal10038((DWORD)(nX), (DWORD)(nY), (DWORD)(nWidth), (DWORD)(nHeight),                  \
 		(DWORD)(nMarginX), (DWORD)(nMarginY), (DWORD)(hCelFile), (DWORD)(pfnCallback), (DWORD)(dwTextFlags), \
 		(DWORD)(ptFont), (DWORD)(ptBar)))
 #endif
@@ -209,7 +209,7 @@
 
 #ifndef D2WinTextBoxAddLineUnicode
 #define D2WinTextBoxAddLineUnicode(hChild, pwszText) \
-	((BOOL)((DWORD (__fastcall *)(DWORD, DWORD))D2WinOrdinal10040)((DWORD)(hChild), (DWORD)(pwszText)))
+	((BOOL)((DWORD(__fastcall *)(DWORD, DWORD))D2WinOrdinal10040)((DWORD)(hChild), (DWORD)(pwszText)))
 #endif
 
 #ifndef D2WinTextBoxAddLineUTF
@@ -278,8 +278,8 @@
 #endif
 
 #ifndef D2WinTextBoxAddColumnTextUnicode
-#define D2WinTextBoxAddColumnTextUnicode(hChild, pwszText, nLine, nColumn) \
-	((BOOL)((DWORD (__fastcall *)(DWORD, DWORD, DWORD, DWORD))D2WinOrdinal10054)((DWORD)(hChild), \
+#define D2WinTextBoxAddColumnTextUnicode(hChild, pwszText, nLine, nColumn)                       \
+	((BOOL)((DWORD(__fastcall *)(DWORD, DWORD, DWORD, DWORD))D2WinOrdinal10054)((DWORD)(hChild), \
 		(DWORD)(pwszText), (DWORD)(nLine), (DWORD)(nColumn)))
 #endif
 
@@ -304,7 +304,7 @@
 #endif
 
 #ifndef D2WinScrollbarCreate
-#define D2WinScrollbarCreate(nX, nY, nWidth, nHeight, hCelFile, pfnCallback) \
+#define D2WinScrollbarCreate(nX, nY, nWidth, nHeight, hCelFile, pfnCallback)                \
 	((void *)D2WinOrdinal10059((DWORD)(nX), (DWORD)(nY), (DWORD)(nWidth), (DWORD)(nHeight), \
 		(DWORD)(hCelFile), (DWORD)(pfnCallback)))
 #endif
@@ -335,9 +335,9 @@
 #endif
 
 #ifndef D2WinEditBoxCreate
-#define D2WinEditBoxCreate(nX, nY, nWidth, nHeight, nMarginX, nMarginY, hCelFile, pfnReturn, pfnCallback, \
-		dwEditFlags, ptFont) \
-	((void *)D2WinOrdinal10065((DWORD)(nX), (DWORD)(nY), (DWORD)(nWidth), (DWORD)(nHeight), \
+#define D2WinEditBoxCreate(nX, nY, nWidth, nHeight, nMarginX, nMarginY, hCelFile, pfnReturn, pfnCallback,  \
+	dwEditFlags, ptFont)                                                                                   \
+	((void *)D2WinOrdinal10065((DWORD)(nX), (DWORD)(nY), (DWORD)(nWidth), (DWORD)(nHeight),                \
 		(DWORD)(nMarginX), (DWORD)(nMarginY), (DWORD)(hCelFile), (DWORD)(pfnReturn), (DWORD)(pfnCallback), \
 		(DWORD)(dwEditFlags), (DWORD)(ptFont)))
 #endif
@@ -399,7 +399,7 @@
 
 #ifndef D2WinImageCreate
 #define D2WinImageCreate(nX, nY, nWidth, nHeight, hCelFile, pfnCallback, ptHotSpots, pfnKey) \
-	((void *)D2WinOrdinal10077((DWORD)(nX), (DWORD)(nY), (DWORD)(nWidth), (DWORD)(nHeight), \
+	((void *)D2WinOrdinal10077((DWORD)(nX), (DWORD)(nY), (DWORD)(nWidth), (DWORD)(nHeight),  \
 		(DWORD)(hCelFile), (DWORD)(pfnCallback), (DWORD)(ptHotSpots), (DWORD)(pfnKey)))
 #endif
 
@@ -459,7 +459,7 @@
 #endif
 
 #ifndef D2WinSmackCreate
-#define D2WinSmackCreate(nX, nY, nWidth, nHeight, pfnCallback) \
+#define D2WinSmackCreate(nX, nY, nWidth, nHeight, pfnCallback)                              \
 	((void *)D2WinOrdinal10090((DWORD)(nX), (DWORD)(nY), (DWORD)(nWidth), (DWORD)(nHeight), \
 		(DWORD)(pfnCallback)))
 #endif
@@ -486,9 +486,9 @@
 
 #ifndef D2WinAnimImageCreate
 #define D2WinAnimImageCreate(nX, nY, nWidth, nHeight, hCelFile, nSpeed, pfnCallback, ptStates, dwDrawMode, \
-		pfnHover) \
-	((void *)D2WinOrdinal10095((DWORD)(nX), (DWORD)(nY), (DWORD)(nWidth), (DWORD)(nHeight), \
-		(DWORD)(hCelFile), (DWORD)(nSpeed), (DWORD)(pfnCallback), (DWORD)(ptStates), (DWORD)(dwDrawMode), \
+	pfnHover)                                                                                              \
+	((void *)D2WinOrdinal10095((DWORD)(nX), (DWORD)(nY), (DWORD)(nWidth), (DWORD)(nHeight),                \
+		(DWORD)(hCelFile), (DWORD)(nSpeed), (DWORD)(pfnCallback), (DWORD)(ptStates), (DWORD)(dwDrawMode),  \
 		(DWORD)(pfnHover)))
 #endif
 
@@ -513,9 +513,9 @@
 #endif
 
 #ifndef D2WinButtonCreate
-#define D2WinButtonCreate(nX, nY, nWidth, nHeight, hCelFile, pfnCallback, dwKey, nFirstCel, dwButtonFlags, \
-		dwStringId, pfnHover) \
-	((void *)D2WinOrdinal10100((DWORD)(nX), (DWORD)(nY), (DWORD)(nWidth), (DWORD)(nHeight), \
+#define D2WinButtonCreate(nX, nY, nWidth, nHeight, hCelFile, pfnCallback, dwKey, nFirstCel, dwButtonFlags,   \
+	dwStringId, pfnHover)                                                                                    \
+	((void *)D2WinOrdinal10100((DWORD)(nX), (DWORD)(nY), (DWORD)(nWidth), (DWORD)(nHeight),                  \
 		(DWORD)(hCelFile), (DWORD)(pfnCallback), (DWORD)(dwKey), (DWORD)(nFirstCel), (DWORD)(dwButtonFlags), \
 		(DWORD)(dwStringId), (DWORD)(pfnHover)))
 #endif
@@ -547,7 +547,7 @@
 
 #ifndef D2WinButtonClick
 #define D2WinButtonClick(ptMsg) \
-	((void (__fastcall *)(void *))D2WinOrdinal10106)((void *)(ptMsg))
+	((void(__fastcall *)(void *))D2WinOrdinal10106)((void *)(ptMsg))
 #endif
 
 #ifndef D2WinButtonSetFirstCel
@@ -571,19 +571,19 @@
 #endif
 
 #ifndef D2WinFontDrawTextWithMode
-#define D2WinFontDrawTextWithMode(pwszText, nX, nY, dwColor, fCenter, dwDrawMode) \
+#define D2WinFontDrawTextWithMode(pwszText, nX, nY, dwColor, fCenter, dwDrawMode)                             \
 	D2WinOrdinal10111((const WORD *)(pwszText), (DWORD)(nX), (DWORD)(nY), (DWORD)(dwColor), (DWORD)(fCenter), \
 		(DWORD)(dwDrawMode))
 #endif
 
 #ifndef D2WinFontDrawTextRows
-#define D2WinFontDrawTextRows(pwszText, nX, nY, dwUnused4, nFirstRow, nRows) \
+#define D2WinFontDrawTextRows(pwszText, nX, nY, dwUnused4, nFirstRow, nRows)                                      \
 	D2WinOrdinal10112((const WORD *)(pwszText), (DWORD)(nX), (DWORD)(nY), (DWORD)(dwUnused4), (DWORD)(nFirstRow), \
 		(DWORD)(nRows))
 #endif
 
 #ifndef D2WinFontDrawHoverTextAt
-#define D2WinFontDrawHoverTextAt(pwszText, nX, nY, dwColor, nAlign, nPercent) \
+#define D2WinFontDrawHoverTextAt(pwszText, nX, nY, dwColor, nAlign, nPercent)                                \
 	D2WinOrdinal10113((const WORD *)(pwszText), (DWORD)(nX), (DWORD)(nY), (DWORD)(dwColor), (DWORD)(nAlign), \
 		(DWORD)(nPercent))
 #endif
@@ -634,7 +634,7 @@
 #endif
 
 #ifndef D2WinFontSetHoverTextBar
-#define D2WinFontSetHoverTextBar(pwszText, nX, nY, dwColor, nAlign, nPercent) \
+#define D2WinFontSetHoverTextBar(pwszText, nX, nY, dwColor, nAlign, nPercent)                                \
 	D2WinOrdinal10123((const WORD *)(pwszText), (DWORD)(nX), (DWORD)(nY), (DWORD)(dwColor), (DWORD)(nAlign), \
 		(DWORD)(nPercent))
 #endif
@@ -645,25 +645,25 @@
 #endif
 
 #ifndef D2WinFontDrawBoxedText
-#define D2WinFontDrawBoxedText(pwszText, nX, nY, dwRectColor, dwRectMode, dwColor) \
+#define D2WinFontDrawBoxedText(pwszText, nX, nY, dwRectColor, dwRectMode, dwColor)              \
 	D2WinOrdinal10125((const WORD *)(pwszText), (DWORD)(nX), (DWORD)(nY), (DWORD)(dwRectColor), \
 		(DWORD)(dwRectMode), (DWORD)(dwColor))
 #endif
 
 #ifndef D2WinFontDrawFramedText
-#define D2WinFontDrawFramedText(pwszText, nX, nY, dwRectColor, dwRectMode, dwColor) \
+#define D2WinFontDrawFramedText(pwszText, nX, nY, dwRectColor, dwRectMode, dwColor)             \
 	D2WinOrdinal10126((const WORD *)(pwszText), (DWORD)(nX), (DWORD)(nY), (DWORD)(dwRectColor), \
 		(DWORD)(dwRectMode), (DWORD)(dwColor))
 #endif
 
 #ifndef D2WinFontDrawCelFile
-#define D2WinFontDrawCelFile(hCelFile, nX, nY, eAlign, dwDrawMode, dwColor) \
+#define D2WinFontDrawCelFile(hCelFile, nX, nY, eAlign, dwDrawMode, dwColor)                              \
 	D2WinOrdinal10127((DWORD)(hCelFile), (DWORD)(nX), (DWORD)(nY), (DWORD)(eAlign), (DWORD)(dwDrawMode), \
 		(DWORD)(dwColor))
 #endif
 
 #ifndef D2WinListCreate
-#define D2WinListCreate(nX, nY, nWidth, nHeight, ptEntries, ptFont) \
+#define D2WinListCreate(nX, nY, nWidth, nHeight, ptEntries, ptFont)                         \
 	((void *)D2WinOrdinal10128((DWORD)(nX), (DWORD)(nY), (DWORD)(nWidth), (DWORD)(nHeight), \
 		(DWORD)(ptEntries), (DWORD)(ptFont)))
 #endif
@@ -674,13 +674,13 @@
 #endif
 
 #ifndef D2WinListAddItemUnicode
-#define D2WinListAddItemUnicode(ptListData, pszStr, pfnCallback, bChar, dwKey, fFirst, fSelect) \
+#define D2WinListAddItemUnicode(ptListData, pszStr, pfnCallback, bChar, dwKey, fFirst, fSelect)   \
 	D2WinOrdinal10130((DWORD)(ptListData), (DWORD)(pszStr), (DWORD)(pfnCallback), (DWORD)(bChar), \
 		(DWORD)(dwKey), (DWORD)(fFirst), (DWORD)(fSelect))
 #endif
 
 #ifndef D2WinListAddItemUTF
-#define D2WinListAddItemUTF(ptListData, pszStr, pfnCallback, bChar, dwKey, fFirst, fSelect) \
+#define D2WinListAddItemUTF(ptListData, pszStr, pfnCallback, bChar, dwKey, fFirst, fSelect)       \
 	D2WinOrdinal10131((DWORD)(ptListData), (DWORD)(pszStr), (DWORD)(pfnCallback), (DWORD)(bChar), \
 		(DWORD)(dwKey), (DWORD)(fFirst), (DWORD)(fSelect))
 #endif
@@ -716,7 +716,7 @@
 #endif
 
 #ifndef D2WinD2CompReset
-#define D2WinD2CompReset(ptUnit, eClass, eMode, pbCodes, pbColors) \
+#define D2WinD2CompReset(ptUnit, eClass, eMode, pbCodes, pbColors)                               \
 	((BOOL)D2WinOrdinal10138((DWORD)(ptUnit), (DWORD)(eClass), (DWORD)(eMode), (DWORD)(pbCodes), \
 		(DWORD)(pbColors)))
 #endif
@@ -763,8 +763,8 @@
 
 #ifndef D2WinD2CompSetUserData
 #define D2WinD2CompSetUserData(hCompositeUnit, pwszAccount, pwszCharacter, pwszBraced, pwszRealm, nLevel, \
-		dwProduct) \
-	D2WinOrdinal10147((DWORD)(hCompositeUnit), (DWORD)(pwszAccount), (DWORD)(pwszCharacter), \
+	dwProduct)                                                                                            \
+	D2WinOrdinal10147((DWORD)(hCompositeUnit), (DWORD)(pwszAccount), (DWORD)(pwszCharacter),              \
 		(DWORD)(pwszBraced), (DWORD)(pwszRealm), (DWORD)(nLevel), (DWORD)(dwProduct))
 #endif
 
@@ -795,7 +795,7 @@
 
 #ifndef D2WinD2CompGetTitle
 #define D2WinD2CompGetTitle(eClass, nRank) \
-	((const char *)((DWORD (__stdcall *)(DWORD, DWORD))D2WinOrdinal10153)((DWORD)(eClass), (DWORD)(nRank)))
+	((const char *)((DWORD(__stdcall *)(DWORD, DWORD))D2WinOrdinal10153)((DWORD)(eClass), (DWORD)(nRank)))
 #endif
 
 #ifndef D2WinD2CompGetTitleOf
@@ -804,7 +804,7 @@
 #endif
 
 #ifndef D2WinAccountListCreate
-#define D2WinAccountListCreate(nX, nY, nWidth, nHeight, dwControlFlags, ptFont) \
+#define D2WinAccountListCreate(nX, nY, nWidth, nHeight, dwControlFlags, ptFont)             \
 	((void *)D2WinOrdinal10155((DWORD)(nX), (DWORD)(nY), (DWORD)(nWidth), (DWORD)(nHeight), \
 		(DWORD)(dwControlFlags), (DWORD)(ptFont)))
 #endif
@@ -881,7 +881,7 @@
 
 #ifndef D2WinPaletteSetAct
 #define D2WinPaletteSetAct(bAct) \
-	((BOOL)((DWORD (__fastcall *)(BYTE))D2WinOrdinal10170)((BYTE)(bAct)))
+	((BOOL)((DWORD(__fastcall *)(BYTE))D2WinOrdinal10170)((BYTE)(bAct)))
 #endif
 
 #ifndef D2WinPaletteCopyPL2Tables

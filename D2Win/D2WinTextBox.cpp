@@ -2,23 +2,17 @@
 #include "D2Win.h"
 #include "D2Macros.h"
 
-void __fastcall D2WinFontDrawTextWindow(const WORD *pwszText, int nX, int nY, DWORD dwColor, int nOffset,
-	int nWidth);
-void __fastcall D2WinFontDrawTextInBox(const WORD *pwszText, int nX, int nY, int nWidth, DWORD dwRectColor,
-	DWORD dwRectMode, DWORD dwColor);
+void __fastcall D2WinFontDrawTextWindow(const WORD *pwszText, int nX, int nY, DWORD dwColor, int nOffset, int nWidth);
+void __fastcall D2WinFontDrawTextInBox(const WORD *pwszText, int nX, int nY, int nWidth, DWORD dwRectColor, DWORD dwRectMode, DWORD dwColor);
 
 BOOL __fastcall D2WinClearTextBox(D2WINTEXTBOX *hChild);
-BOOL __fastcall D2WinTextBoxAddColorLineUnicode(D2WINTEXTBOX *hChild, const WORD *pwszText, DWORD dwColor,
-	BYTE bBroken);
-BOOL __fastcall D2WinTextBoxSetColumnText(D2WINTEXTBOX *hChild, const WORD *pwszText, int nLine,
-	int nColumn);
+BOOL __fastcall D2WinTextBoxAddColorLineUnicode(D2WINTEXTBOX *hChild, const WORD *pwszText, DWORD dwColor, BYTE bBroken);
+BOOL __fastcall D2WinTextBoxSetColumnText(D2WINTEXTBOX *hChild, const WORD *pwszText, int nLine, int nColumn);
 BOOL __fastcall D2WinTextBoxDraw(D2WINTEXTBOX *ptChild);
 static BOOL __stdcall D2WinTextBoxMouseDown(_PARAMS *pParams);
 static BOOL __stdcall D2WinTextBoxOnKey(_PARAMS *pParams);
 
-D2WINTEXTBOX * __fastcall D2WinTextBoxCreate(int nX, int nY, int nWidth, int nHeight, int nMarginX,
-	int nMarginY, HCELFILE hCelFile, PFNWINMSG pfnCallback, DWORD dwTextFlags, D2WINFONTDESC *ptFont,
-	D2WINTEXTBOXBAR *ptBar)
+D2WINTEXTBOX * __fastcall D2WinTextBoxCreate(int nX, int nY, int nWidth, int nHeight, int nMarginX, int nMarginY, HCELFILE hCelFile, PFNWINMSG pfnCallback, DWORD dwTextFlags, D2WINFONTDESC *ptFont, D2WINTEXTBOXBAR *ptBar)
 {
 	D2WINTEXTBOX *ptTextData;
 
@@ -252,8 +246,7 @@ static inline BOOL D2WinTextBoxAddBrokenLine(D2WINTEXTBOX *ptTextData, const WOR
 	return TRUE;
 }
 
-BOOL __fastcall D2WinTextBoxAddColorLineUnicode(D2WINTEXTBOX *hChild, const WORD *pwszText, DWORD dwColor,
-	BYTE bBroken)
+BOOL __fastcall D2WinTextBoxAddColorLineUnicode(D2WINTEXTBOX *hChild, const WORD *pwszText, DWORD dwColor, BYTE bBroken)
 {
 	D2WINTEXTBOX *ptTextData;
 	D2WINTEXTLINE *ptLine;
@@ -322,15 +315,13 @@ BOOL __fastcall D2WinTextBoxAddColorLineUnicode(D2WINTEXTBOX *hChild, const WORD
 	if (ptTextData->ptScrollbar)
 	{
 		nValue = D2WinScrollbarGetValue(ptTextData->ptScrollbar);
-		D2WinScrollbarSetMaxValue(ptTextData->ptScrollbar,
-			ptTextData->nNumLines - sTextBoxGetVisibleLines(ptTextData));
+		D2WinScrollbarSetMaxValue(ptTextData->ptScrollbar, ptTextData->nNumLines - sTextBoxGetVisibleLines(ptTextData));
 		D2WinScrollbarSetValue(ptTextData->ptScrollbar, fMoved ? ptTextData->nTopLine : nValue);
 	}
 	return TRUE;
 }
 
-BOOL __fastcall D2WinTextBoxAddColumnTextUTF(D2WINTEXTBOX *hChild, const char *pszText, int nLine,
-	int nColumn)
+BOOL __fastcall D2WinTextBoxAddColumnTextUTF(D2WINTEXTBOX *hChild, const char *pszText, int nLine, int nColumn)
 {
 	Unicode wszText[1024];
 
@@ -338,14 +329,12 @@ BOOL __fastcall D2WinTextBoxAddColumnTextUTF(D2WINTEXTBOX *hChild, const char *p
 	return D2WinTextBoxSetColumnText(hChild, (const WORD *)wszText, nLine, nColumn);
 }
 
-BOOL __fastcall D2WinTextBoxAddColumnTextUnicode(D2WINTEXTBOX *hChild, const WORD *pwszText, int nLine,
-	int nColumn)
+BOOL __fastcall D2WinTextBoxAddColumnTextUnicode(D2WINTEXTBOX *hChild, const WORD *pwszText, int nLine, int nColumn)
 {
 	return D2WinTextBoxSetColumnText(hChild, pwszText, nLine, nColumn);
 }
 
-BOOL __fastcall D2WinTextBoxSetColumnText(D2WINTEXTBOX *hChild, const WORD *pwszText, int nLine,
-	int nColumn)
+BOOL __fastcall D2WinTextBoxSetColumnText(D2WINTEXTBOX *hChild, const WORD *pwszText, int nLine, int nColumn)
 {
 	D2WINTEXTBOX *ptTextData;
 	D2WINTEXTLINE *ptLine;
@@ -678,8 +667,7 @@ BOOL __fastcall D2WinTextBoxDraw(D2WINTEXTBOX *ptChild)
 				nFit++;
 			}
 			wszText[nFit] = 0;
-			if (ptTextData->nSelectedNum == ptTextData->nTopLine + nRow
-				&& (ptTextData->dwTextBoxFlags & TEXTBOX_SELECT))
+			if (ptTextData->nSelectedNum == ptTextData->nTopLine + nRow && (ptTextData->dwTextBoxFlags & TEXTBOX_SELECT))
 			{
 				if (nColumn == 0)
 					D2WinFontDrawTextInBox((const WORD *)wszText, nX, nY, nInnerWidth, bColor, 5, 0);
@@ -688,8 +676,7 @@ BOOL __fastcall D2WinTextBoxDraw(D2WINTEXTBOX *ptChild)
 			}
 			else if (ptTextData->dwTextBoxFlags & TEXTBOX_MARQUEE)
 			{
-				D2WinFontDrawTextWindow(ptLine->szText[nColumn], nX, nY, ptLine->dwColor,
-					ptTextData->nScrollOffset, nInnerWidth);
+				D2WinFontDrawTextWindow(ptLine->szText[nColumn], nX, nY, ptLine->dwColor, ptTextData->nScrollOffset, nInnerWidth);
 			}
 			else if (ptTextData->dwTextBoxFlags & TEXTBOX_ROLL)
 			{

@@ -48,8 +48,7 @@ void __fastcall A2Q8IntroInit(QUEST *pQuest  )
 	pQuest->pActiveFilter = A3Q0IntroActive;
 }
 
-void __fastcall A2Q8IntroMet(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A2Q8IntroMet(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	int nNpcClass;
 	WORD wMessage;
@@ -85,8 +84,7 @@ void __fastcall A2Q8IntroMet(QUEST *pQuest  , QUESTPARAM *pqParam
 	}
 }
 
-void __fastcall A3Q0IntroTalk(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A3Q0IntroTalk(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	UNIT *hPlayer;
 	int nNpcClass;
@@ -125,15 +123,7 @@ void __fastcall A3Q0IntroTalk(QUEST *pQuest  , QUESTPARAM *pqParam
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 0);
 }
 
-BYTE __fastcall A3Q0IntroStatusFilter(QUEST *pQuest  , UNIT *hPlayer,
-	void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
-{
-	*pbStatus = 0;
-	return FALSE;
-}
-
-BYTE __fastcall A3Q0IntroActive(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer,
-	void *pPlayerRecord)
+BYTE __fastcall A3Q0IntroActive(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord)
 {
 	if (nNpcClass == 245 && !PlrIntroTestMet(hPlayer, pQuest->ptGame, nNpcClass))
 		return TRUE;
@@ -164,8 +154,7 @@ void __fastcall A3Q0Init(QUEST *pQuest  )
 	pQuest->pActiveFilter = A3Q0Active;
 }
 
-void __fastcall A3Q0NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A3Q0NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	WORD wMessage;
 	void *pRecord;
@@ -184,8 +173,7 @@ void __fastcall A3Q0NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam
 	QuestsSetRecordBit(pQuest->ptGame, 16, 13);
 }
 
-void __fastcall A3Q0Talk(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A3Q0Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	GAME *ptGame;
 	UNIT *hPlayer;
@@ -203,16 +191,14 @@ void __fastcall A3Q0Talk(QUEST *pQuest  , QUESTPARAM *pqParam
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, 253, 0);
 }
 
-BYTE __fastcall A3Q0Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer,
-	void *pPlayerRecord)
+BYTE __fastcall A3Q0Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord)
 {
 	if (nNpcClass == 253 && !D2CommonStepTestGridBit(pPlayerRecord, 16, 0))
 		return TRUE;
 	return FALSE;
 }
 
-void __fastcall A3Q0PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A3Q0PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	GAME *ptGame = pqParam->ptGame;
 	void *pRecord;

@@ -155,8 +155,7 @@ DWORD __fastcall Wall2BuildCells(CLIENTVIEW *hView, DWORD dwArg)
 	pWall->dwSquareSide = dwSide;
 	tContext.dwArg = dwArg;
 	tContext.pWall = hView;
-	SetRect(&tContext.tRect, hView->nX, hView->nY, hView->nX - hView->tRect.left + hView->tRect.right,
-		hView->tRect.bottom - hView->tRect.top + hView->nY);
+	SetRect(&tContext.tRect, hView->nX, hView->nY, hView->nX - hView->tRect.left + hView->tRect.right, hView->tRect.bottom - hView->tRect.top + hView->nY);
 	sgtViewRect = tContext.tRect;
 	pWall->dwNumNodes = 0;
 	pWall->dwFlags = 0;
@@ -314,8 +313,7 @@ static BOOL __stdcall Wall2AddRoom(GAMEROOM *hRoom, WALL2CONTEXT *ptContext)
 
 	pWall = &ptContext->pWall->tFrame;
 	D2CommonDungeonRoomGetScaledBounds(hRoom, &tRoom);
-	if (tRoom.left > ptContext->tRect.right || tRoom.top > ptContext->tRect.bottom + 400
-		|| tRoom.right < ptContext->tRect.left - 200 || tRoom.bottom < ptContext->tRect.top)
+	if (tRoom.left > ptContext->tRect.right || tRoom.top > ptContext->tRect.bottom + 400 || tRoom.right < ptContext->tRect.left - 200 || tRoom.bottom < ptContext->tRect.top)
 		return TRUE;
 	patTiles = (DRLGTILE *)D2CommonDungeonRoomGetFirstTileArray(hRoom, &dwTiles);
 	for (i = 0; i < dwTiles; i++)
@@ -377,8 +375,7 @@ static BOOL __stdcall Wall2AddRoom(GAMEROOM *hRoom, WALL2CONTEXT *ptContext)
 		nHeight = (int)D2CMPTileGetHeight(ptTile->pTile);
 		if (ptTile->nScreenX > ptContext->tRect.right || ptTile->nScreenX < ptContext->tRect.left - 160)
 			continue;
-		if (ptTile->nScreenY + nHeight > ptContext->tRect.bottom
-			|| ptTile->nScreenY - nHeight < ptContext->tRect.top)
+		if (ptTile->nScreenY + nHeight > ptContext->tRect.bottom || ptTile->nScreenY - nHeight < ptContext->tRect.top)
 			continue;
 		if (!Wall2InGrid(pWall, lTileX, lTileY))
 			continue;

@@ -7,10 +7,10 @@
 
 struct D2NETCLIENT
 {
- 	DWORD		unobserved_00[5];
- 	BYTE		abBuffer[1976];
- 	DWORD		dwBufferedBytes;
- 	DWORD		unobserved_7d0;
+	DWORD unobserved_00[5];
+	BYTE abBuffer[1976];
+	DWORD dwBufferedBytes;
+	DWORD unobserved_7d0;
 };
 
 static CRITICAL_SECTION sgtClientLock;
@@ -58,14 +58,14 @@ DWORD WINAPI ClientConnectThread(void *pParam)
 	sgfClientStop = FALSE;
 	if (WSAStartup(257, &sgtWsaData))
 	{
-#line 104
+#line 102
 		D2FATAL("WSAStartup");
 	}
 	sghSocket = socket(AF_INET, SOCK_STREAM, 0);
 	if (sghSocket == INVALID_SOCKET)
 	{
 		WSAGetLastError();
-#line 110
+#line 108
 		D2FATAL("Socket");
 	}
 	memset(&sgtServerAddr, 0, sizeof(sgtServerAddr));
@@ -152,7 +152,7 @@ void __cdecl operator delete(void *pMemory)
 		StormSMemFree(pMemory, "delete", -1, 0);
 }
 
-void * __cdecl operator new(unsigned int nSize)
+void *__cdecl operator new(unsigned int nSize)
 {
 	return StormSMemAlloc(nSize, "new", -1, 0);
 }
@@ -257,11 +257,11 @@ DWORD WINAPI ClientReceiveThread(void *pParam)
 						break;
 					ptHdr = (D2NETHDR *)sgptClient->abBuffer;
 					msgSize = ptHdr->wSize;
-		#line 307
+#line 311
 					D2ASSERT(msgSize <= MAX_MSG_SIZE);
 					if (msgSize > (int)sgptClient->dwBufferedBytes)
 						break;
-		#line 312
+#line 316
 					ptMsg = (D2NETMSG *)D2ALLOC2(sizeof(D2NETMSG));
 					memcpy(ptMsg, sgptClient->abBuffer + 4, msgSize - 4);
 					ptMsg->nSize = msgSize - 4;
@@ -274,16 +274,26 @@ DWORD WINAPI ClientReceiveThread(void *pParam)
 						ptTail = sgptQueue1;
 					else if (ptHdr->bQueue == 0)
 						ptTail = sgptQueue0;
-					else
+					else if (ptHdr->bQueue == 2)
 						ptTail = sgptQueue2;
+					else
+					{
+#line 341
+						D2FATAL("Bad message type");
+					}
 					if (!ptTail)
 					{
 						if (ptHdr->bQueue == 1)
 							sgptQueue1 = ptMsg;
 						else if (ptHdr->bQueue == 0)
 							sgptQueue0 = ptMsg;
-						else
+						else if (ptHdr->bQueue == 2)
 							sgptQueue2 = ptMsg;
+						else
+						{
+#line 352
+							D2FATAL("Bad message type");
+						}
 					}
 					else
 					{
@@ -292,8 +302,7 @@ DWORD WINAPI ClientReceiveThread(void *pParam)
 						ptTail->ptNext = ptMsg;
 					}
 					nLen = msgSize;
-					memcpy(sgptClient->abBuffer, sgptClient->abBuffer + nLen,
-						sizeof(sgptClient->abBuffer) - nLen);
+					memcpy(sgptClient->abBuffer, sgptClient->abBuffer + nLen, sizeof(sgptClient->abBuffer) - nLen);
 					sgptClient->dwBufferedBytes -= nLen;
 				}
 				LeaveCriticalSection(&sgtClientLock);
@@ -319,7 +328,7 @@ int WINAPI D2NetSendToServer(BYTE bQueue, const BYTE *pbData, int nSize)
 		tPkt.tHdr.bQueue = bQueue;
 		tPkt.tHdr.bMagic = D2NET_MAGIC;
 		tPkt.tHdr.wSize = (WORD)(nSize + 4);
-#line 472
+#line 486
 		D2ASSERT(tPkt.tHdr.wSize <= MAX_MSG_SIZE);
 		memcpy(tPkt.abData, pbData, nSize);
 		return ServerLocalSend(&tPkt);
@@ -327,7 +336,7 @@ int WINAPI D2NetSendToServer(BYTE bQueue, const BYTE *pbData, int nSize)
 	tPkt.tHdr.bMagic = D2NET_MAGIC;
 	tPkt.tHdr.bQueue = bQueue;
 	tPkt.tHdr.wSize = (WORD)(nSize + 4);
-#line 493
+#line 507
 	D2ASSERT(tPkt.tHdr.wSize <= MAX_MSG_SIZE);
 	memcpy(tPkt.abData, pbData, nSize);
 	nResult = send(sghSocket, (const char *)&tPkt, nSize + 4, 0);
@@ -347,25 +356,42 @@ void __fastcall ClientLocalReceive(const D2NETPKT *ptPkt)
 	WORD packetSize;
 	int nSize;
 
-#line 533
+#line 547
 	ptMsg = (D2NETMSG *)D2ALLOC2(sizeof(D2NETMSG));
 	packetSize = ptPkt->tHdr.wSize;
-#line 535
+#line 549
 	D2ASSERT(packetSize <= MAX_MSG_SIZE);
 	nSize = packetSize - 4;
-#line 537
+#line 551
 	D2ASSERT(nSize > 0);
 	memcpy(ptMsg, ptPkt->abData, nSize);
 	ptMsg->nSize = nSize;
 	ptMsg->dwQueuedTick = GetTickCount();
 	ptMsg->ptNext = NULL;
-	ptTail = ptPkt->tHdr.bQueue == 1 ? sgptQueue1 : sgptQueue0;
+	if (ptPkt->tHdr.bQueue == 1)
+		ptTail = sgptQueue1;
+	else if (ptPkt->tHdr.bQueue == 0)
+		ptTail = sgptQueue0;
+	else if (ptPkt->tHdr.bQueue == 2)
+		ptTail = sgptQueue2;
+	else
+	{
+#line 572
+		D2FATAL("Bad message type");
+	}
 	if (!ptTail)
 	{
 		if (ptPkt->tHdr.bQueue == 1)
 			sgptQueue1 = ptMsg;
-		else
+		else if (ptPkt->tHdr.bQueue == 0)
 			sgptQueue0 = ptMsg;
+		else if (ptPkt->tHdr.bQueue == 2)
+			sgptQueue2 == ptMsg;
+		else
+		{
+#line 583
+			D2FATAL("Bad message type");
+		}
 		return;
 	}
 	while (ptTail->ptNext)

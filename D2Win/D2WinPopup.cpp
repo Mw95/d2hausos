@@ -94,8 +94,7 @@ BOOL __stdcall PopupOnClick(_PARAMS *ptMsg)
 	ptData = sgptPopup;
 #line 144
 	D2ASSERT(ptData->eType == D2WIN_POPUP);
-	if ((gdwBitMasks[2] & ptData->dwFlags) && (gdwBitMasks[0] & ptData->dwFlags) && ptData->nHoverIndex != -1
-		&& ptData->atEntries[ptData->nHoverIndex].pfnCallback)
+	if ((gdwBitMasks[2] & ptData->dwFlags) && (gdwBitMasks[0] & ptData->dwFlags) && ptData->nHoverIndex != -1 && ptData->atEntries[ptData->nHoverIndex].pfnCallback)
 	{
 		ptData->atEntries[ptData->nHoverIndex].pfnCallback();
 		return TRUE;
@@ -139,8 +138,7 @@ static BOOL __fastcall PopupDraw(D2WINPOPUP *ptData)
 	D2WinFontSet(1);
 	for (i = 0; i < ptData->nNumEntries; i++)
 	{
-		D2WinFontDrawText(ptData->atEntries[i].wszText, ptData->nX,
-			ptData->nY + (i - ptData->nNumEntries + 1) * 20, i == ptData->nHoverIndex ? 3 : 0, FALSE);
+		D2WinFontDrawText(ptData->atEntries[i].wszText, ptData->nX, ptData->nY + (i - ptData->nNumEntries + 1) * 20, i == ptData->nHoverIndex ? 3 : 0, FALSE);
 	}
 	return TRUE;
 }

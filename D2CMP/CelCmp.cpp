@@ -14,15 +14,12 @@ static void (__fastcall * const sgpfnEncodeFunc[NUM_CELFORMATS])(CELLIST *ptList
 {
 	FastCmpBuildCelFile, NULL
 };
-static void (__fastcall * const sgpfnDecodeFunc[NUM_CELFORMATS])(D2CEL *pCel, BYTE *pbDst, int nX,
-	int nClipLeft, int nClipRight, int dwStride, UINT nLinesToSkip, UINT nLinesToDraw,
-	const BYTE *pbColorMap, const BYTE *pbBlend, const BYTE *pbPreMap) =
+static void (__fastcall * const sgpfnDecodeFunc[NUM_CELFORMATS])(D2CEL *pCel, BYTE *pbDst, int nX, int nClipLeft, int nClipRight, int dwStride, UINT nLinesToSkip, UINT nLinesToDraw, const BYTE *pbColorMap, const BYTE *pbBlend, const BYTE *pbPreMap) =
 {
 	FastCmpDecode, NULL
 };
 
-typedef void (__fastcall *PFNCELCONVERT)(D2CELFILE *pSrc, D2CELFILE *pDst,
-	BYTE (WINAPI *pfnMatch)(BYTE, BYTE, BYTE), DWORD dwKeyColor);
+typedef void (__fastcall *PFNCELCONVERT)(D2CELFILE *pSrc, D2CELFILE *pDst, BYTE (WINAPI *pfnMatch)(BYTE, BYTE, BYTE), DWORD dwKeyColor);
 static const PFNCELCONVERT sgpfnConvertFunc[2] =
 {
 	FastCmpConvert24Bit,
@@ -425,8 +422,7 @@ DWORD WINAPI CelListCreate(int format, DWORD dwNumDirections, const DWORD *pdwKe
 	return dwHandle;
 }
 
-void WINAPI CelListAddImage(DWORD dwHandle, const BYTE *pbImage, DWORD dwImageByteStride, DWORD dwPixelHeight,
-	DWORD dwPixelWidth, DWORD dwOffsetX, DWORD dwOffsetY, DWORD dwValue)
+void WINAPI CelListAddImage(DWORD dwHandle, const BYTE *pbImage, DWORD dwImageByteStride, DWORD dwPixelHeight, DWORD dwPixelWidth, DWORD dwOffsetX, DWORD dwOffsetY, DWORD dwValue)
 {
 	CELLIST *ptList;
 	TCELENTRY *ptEntry;
@@ -464,13 +460,7 @@ void WINAPI CelListFree(DWORD dwHandle)
 
 	ptList = sgtCelLists.Lock(dwHandle, &nLocked, FALSE);
 	D2_OPAQUE(ptList);
-	for (TCELENTRY *ptEntry = ptList->tEntries.Head(), *ptDelete = NULL; (INT_PTR)ptEntry > 0;
-		ptDelete
-			? (ptEntry = ptList->tEntries.FreeElement(ptEntry),
-				ptEntry = (INT_PTR)ptDelete > 0 ? ptEntry : NULL,
-				ptDelete = NULL,
-				ptEntry)
-			: ptEntry = ptList->tEntries.LinkNext(ptEntry))
+	for (TCELENTRY *ptEntry = ptList->tEntries.Head(), *ptDelete = NULL; (INT_PTR)ptEntry > 0; ptDelete ? (ptEntry = ptList->tEntries.FreeElement(ptEntry), ptEntry = (INT_PTR)ptDelete > 0 ? ptEntry : NULL, ptDelete = NULL, ptEntry) : ptEntry = ptList->tEntries.LinkNext(ptEntry))
 	{
 #line 569
 		D2FREE2(ptEntry->field_20);
@@ -518,8 +508,7 @@ void * WINAPI CelFileCheckHandle(void *hFile, DWORD dwUnused)
 	return hFile;
 }
 
-BOOL WINAPI CelFileConvert24Bit(D2CELFILE *pFile, D2CELFILE **ppFile,
-	BYTE (WINAPI *pfnMatch)(BYTE, BYTE, BYTE), DWORD dwKeyColor)
+BOOL WINAPI CelFileConvert24Bit(D2CELFILE *pFile, D2CELFILE **ppFile, BYTE (WINAPI *pfnMatch)(BYTE, BYTE, BYTE), DWORD dwKeyColor)
 {
 	D2CELFILE *pNewFile;
 	DWORD dwCels;
@@ -616,8 +605,7 @@ void WINAPI CelFileForEachPixel(D2CELFILE *pFile, void (WINAPI *pfnPixel)(DWORD)
 	for (nDirection = 0; nDirection < pFile->dwNumDirections; nDirection++)
 	{
 		for (nFrame = 0; nFrame < pFile->dwCelsPerDirection; nFrame++)
-			RawCelForEachPixel(pFile->aptCels[pFile->dwCelsPerDirection * nDirection + nFrame], pfnPixel,
-				pFile->dwKeyColor);
+			RawCelForEachPixel(pFile->aptCels[pFile->dwCelsPerDirection * nDirection + nFrame], pfnPixel, pFile->dwKeyColor);
 	}
 }
 
@@ -668,8 +656,7 @@ BOOL WINAPI CelFileSerialize(D2CELFILE *pFile, D2CELFILE **ppSerializedFile, DWO
 	return TRUE;
 }
 
-void WINAPI CelFileLoadSerialized(D2CELFILE *pFile, D2CELFILE **ppFile, DWORD dwUnused3, DWORD dwUnused4,
-	int nSpecVersion, DWORD dwUnused6)
+void WINAPI CelFileLoadSerialized(D2CELFILE *pFile, D2CELFILE **ppFile, DWORD dwUnused3, DWORD dwUnused4, int nSpecVersion, DWORD dwUnused6)
 {
 	D2CELSLOT *ptSlot;
 	DWORD dwSize;
@@ -736,9 +723,7 @@ void WINAPI CelFileRemapColors(D2CELFILE *pCelFile, const BYTE *pbMap)
 		sgpfnRemapFunc[pCelFile->format](pCelFile->aptCels[i], pbMap);
 }
 
-void WINAPI CelContextDraw(D2CELCONTEXT *pCelContext, int nX, int nY, int nClipLeft, int nClipRight,
-	BYTE *pDestSurface, int nSurfaceHeight, DWORD dwStride, const BYTE *pbColorMap, const BYTE *pbBlend,
-	const BYTE *pbPreMap)
+void WINAPI CelContextDraw(D2CELCONTEXT *pCelContext, int nX, int nY, int nClipLeft, int nClipRight, BYTE *pDestSurface, int nSurfaceHeight, DWORD dwStride, const BYTE *pbColorMap, const BYTE *pbBlend, const BYTE *pbPreMap)
 {
 	D2CELFILE *pCelFile;
 	D2CEL *pCel;
@@ -784,8 +769,7 @@ void WINAPI CelContextDraw(D2CELCONTEXT *pCelContext, int nX, int nY, int nClipL
 		eFormat = pCelFile->format;
 #line 1064
 	D2ASSERT(sgpfnDecodeFunc[eFormat]);
-	sgpfnDecodeFunc[eFormat](pCel, pbDest, nX, nClipLeft, nClipRight, dwStride, nSkip, nLines, pbColorMap,
-		pbBlend, pbPreMap);
+	sgpfnDecodeFunc[eFormat](pCel, pbDest, nX, nClipLeft, nClipRight, dwStride, nSkip, nLines, pbColorMap, pbBlend, pbPreMap);
 }
 
 BOOL WINAPI CelFileCopy24Bit(D2CELFILE *pCelFile, DWORD nDirection, DWORD nFrame, BYTE *pbDest)
@@ -797,14 +781,11 @@ BOOL WINAPI CelFileCopy24Bit(D2CELFILE *pCelFile, DWORD nDirection, DWORD nFrame
 #line 1096
 	D2ASSERT(pCelFile->dwFlags & CELFILE_24BIT);
 	nCel = CelGetGameDirection(nDirection, pCelFile->dwNumDirections) * pCelFile->dwCelsPerDirection + nFrame;
-	memcpy(pbDest, pCelFile->aptCels[nCel]->abData,
-		pCelFile->aptCels[nCel]->dwHeight * pCelFile->aptCels[nCel]->dwWidth * 3);
+	memcpy(pbDest, pCelFile->aptCels[nCel]->abData, pCelFile->aptCels[nCel]->dwHeight * pCelFile->aptCels[nCel]->dwWidth * 3);
 	return TRUE;
 }
 
-void WINAPI CelContextDrawRows(D2CELCONTEXT *pCelContext, int nX, int nY, int nClipLeft, int nClipRight,
-	BYTE *pDestSurface, int nSurfaceHeight, DWORD dwStride, const BYTE *pbColorMap, const BYTE *pbBlend,
-	int nFromBottom, int nRows, const BYTE *pbPreMap)
+void WINAPI CelContextDrawRows(D2CELCONTEXT *pCelContext, int nX, int nY, int nClipLeft, int nClipRight, BYTE *pDestSurface, int nSurfaceHeight, DWORD dwStride, const BYTE *pbColorMap, const BYTE *pbBlend, int nFromBottom, int nRows, const BYTE *pbPreMap)
 {
 	D2CELFILE *pCelFile;
 	D2CEL *pCel;
@@ -836,12 +817,10 @@ void WINAPI CelContextDrawRows(D2CELCONTEXT *pCelContext, int nX, int nY, int nC
 		nLast = nSurfaceHeight - 1;
 #line 1165
 	D2ASSERT(sgpfnDecodeFunc[pCelFile->format]);
-	sgpfnDecodeFunc[pCelFile->format](pCel, pDestSurface + nLast * dwStride + nX, nX, nClipLeft, nClipRight,
-		dwStride, nY - nLast, nLast - nFirst, pbColorMap, pbBlend, pbPreMap);
+	sgpfnDecodeFunc[pCelFile->format](pCel, pDestSurface + nLast * dwStride + nX, nX, nClipLeft, nClipRight, dwStride, nY - nLast, nLast - nFirst, pbColorMap, pbBlend, pbPreMap);
 }
 
-void WINAPI CelContextDrawShadow(D2CELCONTEXT *pCelContext, int nX, int nY, int nClipLeft, int nClipRight,
-	BYTE *pDestSurface, int nSurfaceHeight, DWORD dwStride, const BYTE *pbTable, DWORD dwColor)
+void WINAPI CelContextDrawShadow(D2CELCONTEXT *pCelContext, int nX, int nY, int nClipLeft, int nClipRight, BYTE *pDestSurface, int nSurfaceHeight, DWORD dwStride, const BYTE *pbTable, DWORD dwColor)
 {
 	D2CELFILE *pCelFile;
 	D2CEL *pCel;
@@ -878,8 +857,7 @@ void WINAPI CelContextDrawShadow(D2CELCONTEXT *pCelContext, int nX, int nY, int 
 		nY = nSurfaceHeight - 1;
 	}
 	nX -= nSkip;
-	FastCmpDrawShadow(pCel, pDestSurface + nY * dwStride + nX, nX, nClipLeft, nClipRight, dwStride, nSkip,
-		nRows, pbTable, dwColor);
+	FastCmpDrawShadow(pCel, pDestSurface + nY * dwStride + nX, nX, nClipLeft, nClipRight, dwStride, nSkip, nRows, pbTable, dwColor);
 }
 
 BOOL WINAPI ValidCelContext(D2CELCONTEXT *pCelContext)
@@ -909,8 +887,7 @@ D2CEL * WINAPI CelContextGetCel(D2CELCONTEXT *pCelContext)
 #line 1284
 	D2ASSERT(ValidCelContext( pCelContext ));
 	pFile = pCelContext->hCelFile;
-	return pFile->aptCels[CelGetGameDirection(pCelContext->dwDirection,
-		pFile->dwNumDirections) * pFile->dwCelsPerDirection + pCelContext->dwFrame];
+	return pFile->aptCels[CelGetGameDirection(pCelContext->dwDirection, pFile->dwNumDirections) * pFile->dwCelsPerDirection + pCelContext->dwFrame];
 }
 
 DWORD WINAPI CelGetWidth(D2CEL *pCel)

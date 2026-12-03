@@ -102,8 +102,7 @@ void __fastcall D2SoundFastPlay(const char *pszFile)
 		{
 			for (i = 0; i < FAST_SAMPLES; i++)
 			{
-				if (sgaptFastSamples[i]->dwFlags == (DWORD)ptSound->fStereo
-					&& !D2SoundSmpIsPlaying(sgaptFastSamples[i]))
+				if (sgaptFastSamples[i]->dwFlags == (DWORD)ptSound->fStereo && !D2SoundSmpIsPlaying(sgaptFastSamples[i]))
 					break;
 			}
 			if (i < FAST_SAMPLES)

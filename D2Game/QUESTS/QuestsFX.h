@@ -8,8 +8,7 @@ void __fastcall QuestsFXInit(QUEST *pQuest);
 void __fastcall QuestsFXTalk(QUEST *pQuest, QUESTPARAM *pqParam);
 BYTE __fastcall QuestsFXActive(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord);
 void __fastcall QuestsFXOnBloodravenDeath(GAME *ptGame, UNIT *hUnit);
-void __fastcall QuestsFXAffectNear(GAME *ptGame, UNIT *hUnit, int nRange, int nDelayMin, int nDelayMax,
-	BOOL fUndead);
+void __fastcall QuestsFXAffectNear(GAME *ptGame, UNIT *hUnit, int nRange, int nDelayMin, int nDelayMax, BOOL fUndead);
 void __fastcall QuestsFXOnMephistoDeath(GAME *ptGame, UNIT *hUnit);
 void __fastcall QuestsFXOnAndarielDeath(GAME *ptGame, UNIT *hUnit);
 void __fastcall QuestsFXOnRadamentDeath(GAME *ptGame, UNIT *hUnit);

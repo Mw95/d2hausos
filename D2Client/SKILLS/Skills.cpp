@@ -37,9 +37,7 @@ void __fastcall SkillsOnModeStartAtUnit(UNIT *ptUnit, UNITMODEARGS *ptArgs);
 static void __fastcall SkillsOnSkillStart(UNIT *ptUnit, int nSkillId, DWORD dwUnused3, int nLevel);
 static void __fastcall SkillsSetAttackOrLeftHandSwing(UNIT *ptUnit, UNITMODEARGS *ptArgs);
 void __fastcall SkillsOnModeStartAtPlace(UNIT *ptUnit, UNITMODEARGS *ptArgs);
-void __fastcall SkillsSpawnMissileCircleAtUnit(UNIT *ptUnit, UNIT *ptCenter, DWORD dwMissile,
-	DWORD dwMissile2,
-	DWORD dwLevel, DWORD dwVelocity);
+void __fastcall SkillsSpawnMissileCircleAtUnit(UNIT *ptUnit, UNIT *ptCenter, DWORD dwMissile, DWORD dwMissile2, DWORD dwLevel, DWORD dwVelocity);
 static void __fastcall SkillsSpawnMissileCircle(CMISSILEARGS *ptCreate, CMISSILEARGS *ptCreate2);
 void __fastcall SkillsSpawnMissileRings(int nMissiles, CMISSILEARGS *ptCreate);
 void __fastcall SkillsUpdateActiveStates(UNIT *ptUnit);
@@ -54,8 +52,7 @@ UNIT * __fastcall SkillsFindNextUnitInRange(UNIT *ptUnit, DWORD dwUnitId, int nR
 int __fastcall SkillsCountUnitsInRange(UNIT *ptUnit, int nRange);
 DWORD __fastcall SkillsGetMaskForWeaponClass(UNIT *ptUnit);
 void __fastcall SkillsSetMissileSlowerByPercent(UNIT *ptMissile, int nPercent);
-void __fastcall SkillsSpawnMissilesAroundAim(UNIT *ptUnit, DWORD dwMissile, DWORD dwCount, DWORD dwSpread,
-	DWORD dwLevel);
+void __fastcall SkillsSpawnMissilesAroundAim(UNIT *ptUnit, DWORD dwMissile, DWORD dwCount, DWORD dwSpread, DWORD dwLevel);
 void __fastcall SkillsCreateDelayEvent(UNIT *ptUnit);
 static void __fastcall SkillsOnDelayEnd(UNIT *ptUnit, DWORD dwUnused2);
 static const SKILLCHART sgatSkillChart[NUM_COMMON_SKILLS] =
@@ -300,20 +297,15 @@ BOOL __fastcall SkillsTestWeaponUsable(UNIT *ptUnit)
 	if (dwKind == 27 || dwKind == 35)
 	{
 		fWeaponOnly = FALSE;
-		if (!D2CommonSkillsGetNodeType(D2CommonUnitGetSkillThirdCached(ptUnit))
-			&& D2CommonStatsGetTotalValue(ptWeapon, 157))
+		if (!D2CommonSkillsGetNodeType(D2CommonUnitGetSkillThirdCached(ptUnit)) && D2CommonStatsGetTotalValue(ptWeapon, 157))
 			return TRUE;
 	}
 	hInventory = ptUnit->ptInventory;
 	ptItem = (UNIT *)D2CommonINVENTORYGetLocSlot(hInventory, 4);
-	if (ptItem && (!fWeaponOnly || ptItem == ptWeapon)
-		&& (D2CommonITEMSGetTypeStackable(ptItem) || D2CommonITEMSGetTypeThrowable(ptItem)
-			|| D2CommonStatsGetTotalValue(ptItem, 125)))
+	if (ptItem && (!fWeaponOnly || ptItem == ptWeapon) && (D2CommonITEMSGetTypeStackable(ptItem) || D2CommonITEMSGetTypeThrowable(ptItem) || D2CommonStatsGetTotalValue(ptItem, 125)))
 		return D2CommonITEMSValidateQuantity(ptItem);
 	ptItem = (UNIT *)D2CommonINVENTORYGetLocSlot(hInventory, 5);
-	if (ptItem && (!fWeaponOnly || ptItem == ptWeapon)
-		&& (D2CommonITEMSGetTypeStackable(ptItem) || D2CommonITEMSGetTypeThrowable(ptItem)
-			|| D2CommonStatsGetTotalValue(ptItem, 125)))
+	if (ptItem && (!fWeaponOnly || ptItem == ptWeapon) && (D2CommonITEMSGetTypeStackable(ptItem) || D2CommonITEMSGetTypeThrowable(ptItem) || D2CommonStatsGetTotalValue(ptItem, 125)))
 		return D2CommonITEMSValidateQuantity(ptItem);
 	return FALSE;
 }
@@ -366,8 +358,7 @@ void __fastcall SkillsSetUnitMissileLight(UNIT *ptUnit, DWORD dwMissile)
 	ptMissileTxt = (MISSILESTXT *)D2CommonMissileTblsGetMissile(dwMissile);
 	if (!ptMissileTxt->Light)
 		return;
-	ptLight = DLightMapCreateLight(ptUnit, 1, 1, 255, ptMissileTxt->Red, ptMissileTxt->Green,
-		ptMissileTxt->Blue);
+	ptLight = DLightMapCreateLight(ptUnit, 1, 1, 255, ptMissileTxt->Red, ptMissileTxt->Green, ptMissileTxt->Blue);
 	DLightMapSetRadius(ptLight, ptMissileTxt->Light);
 	ptOld = (LIGHT *)D2CommonSkillsExchangeSelected(ptUnit, ptLight);
 	if (ptOld)
@@ -647,8 +638,7 @@ static void __fastcall SkillsOnSkillStart(UNIT *ptUnit, int nSkillId, DWORD dwUn
 	if (!D2CommonStatsGetState(ptUnit, 12) || nSkillId != 41)
 		UnitSndChangeMode(ptUnit, 1);
 	ptTarget = UnitFindPathTarget(ptUnit);
-	if (ptTarget && ((SKILLSTXT *)D2CommonDataTblsGetSkill(nSkillId))->SearchEnemyXY
-		&& ptTarget->eType == UNIT_MONSTER && ptTarget->dwMode == 12)
+	if (ptTarget && ((SKILLSTXT *)D2CommonDataTblsGetSkill(nSkillId))->SearchEnemyXY && ptTarget->eType == UNIT_MONSTER && ptTarget->dwMode == 12)
 	{
 		switch (nSkillId)
 		{
@@ -795,9 +785,7 @@ void __fastcall SkillsOnModeStartAtPlace(UNIT *ptUnit, UNITMODEARGS *ptArgs)
 	SkillsOnSkillStart(ptUnit, (int)ptArgs->field_00, ptArgs->field_04, ptArgs->field_10);
 }
 
-void __fastcall SkillsSpawnMissileCircleAtUnit(UNIT *ptUnit, UNIT *ptCenter, DWORD dwMissile,
-	DWORD dwMissile2,
-	DWORD dwLevel, DWORD dwVelocity)
+void __fastcall SkillsSpawnMissileCircleAtUnit(UNIT *ptUnit, UNIT *ptCenter, DWORD dwMissile, DWORD dwMissile2, DWORD dwLevel, DWORD dwVelocity)
 {
 	CMISSILEARGS tCreate;
 	CMISSILEARGS tCreate2;
@@ -1016,9 +1004,7 @@ UNIT * __fastcall SkillsFindNextTarget(SKILLFINDTARGET *ptTarget)
 			continue;
 		if ((ptTarget->dwFlags & 4) && !D2CommonUnitTestPositionClear(ptTarget->hUnit, ptUnit, 0))
 			continue;
-		if ((ptTarget->dwFlags & 8)
-			&& !D2CommonSkillsAddFieldB(D2CommonUnitGetX(ptTarget->hUnit),
-				D2CommonUnitGetY(ptTarget->hUnit), ptUnit, ptTarget->dwCollisionMask))
+		if ((ptTarget->dwFlags & 8) && !D2CommonSkillsAddFieldB(D2CommonUnitGetX(ptTarget->hUnit), D2CommonUnitGetY(ptTarget->hUnit), ptUnit, ptTarget->dwCollisionMask))
 			continue;
 		if (dwId > ptTarget->dwUnitId && dwId < dwNextId)
 		{
@@ -1061,16 +1047,14 @@ static void __fastcall SkillsFindUnitsNearPoint(SKILLFINDTARGET *ptTarget, UNITF
 	tArgs.nDistance = ptTarget->nRange;
 	tArgs.pFieldPair = (void *)D2CommonFieldTblsAllocPair();
 	D2CommonFieldTblsSetPair(tArgs.pFieldPair, ptTarget->nX, ptTarget->nY);
-	hRoom = (DWORD)D2CommonDungeonFindRoomGame(D2CommonUnitGetPathRoom(ptTarget->hUnit), ptTarget->nX,
-		ptTarget->nY);
+	hRoom = (DWORD)D2CommonDungeonFindRoomGame(D2CommonUnitGetPathRoom(ptTarget->hUnit), ptTarget->nX, ptTarget->nY);
 	if (!hRoom)
 	{
 		D2CommonFieldTblsFreePair(tArgs.pFieldPair);
 		ptFind->nNumUnits = 0;
 		return;
 	}
-	D2CommonUnitFindsInit(0, ptFind, hRoom, ptTarget->nX, ptTarget->nY,
-		ptTarget->nRange, 0, &tArgs);
+	D2CommonUnitFindsInit(0, ptFind, hRoom, ptTarget->nX, ptTarget->nY, ptTarget->nRange, 0, &tArgs);
 	ptFind->dwFlags = dwFlags;
 	D2CommonUnitFindsFindUnits(ptFind);
 	D2CommonFieldTblsFreePair(tArgs.pFieldPair);
@@ -1146,8 +1130,7 @@ void __fastcall SkillsSetMissileSlowerByPercent(UNIT *ptMissile, int nPercent)
 	ptMissile->nAnimPos = (DWORD)(((100 - nPercent) * ((int)ptMissile->nAnimPos >> 8) / 100) << 8);
 }
 
-void __fastcall SkillsSpawnMissilesAroundAim(UNIT *ptUnit, DWORD dwMissile, DWORD dwCount, DWORD dwSpread,
-	DWORD dwLevel)
+void __fastcall SkillsSpawnMissilesAroundAim(UNIT *ptUnit, DWORD dwMissile, DWORD dwCount, DWORD dwSpread, DWORD dwLevel)
 {
 	UNIT *ptTarget;
 	int nX;

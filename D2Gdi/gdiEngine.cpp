@@ -445,8 +445,7 @@ void __fastcall GdiFillSquare(const POINT *ptCenter, BYTE bSize, BYTE bColor)
 	if (!bSize)
 		return;
 	bSize--;
-	SetRect(&rc, ptCenter->x - bSize, ptCenter->y - bSize, ptCenter->x + bSize + 1,
-		ptCenter->y + bSize + 1);
+	SetRect(&rc, ptCenter->x - bSize, ptCenter->y - bSize, ptCenter->x + bSize + 1, ptCenter->y + bSize + 1);
 	GdiFillRect(&rc, bColor);
 }
 

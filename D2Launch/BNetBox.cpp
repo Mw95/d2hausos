@@ -1,7 +1,7 @@
 #include "D2Launch.h"
 
-static D2WINCONTROL * sgptConnectStage = 0;
-static D2WINCONTROL * sgptConnectDots = 0;
+static D2WINCONTROL *sgptConnectStage = 0;
+static D2WINCONTROL *sgptConnectDots = 0;
 static int sgnConnectString = 0;
 static HANDLE sghConnect = 0;
 static DWORD sgdwConnectStart = 0;
@@ -98,9 +98,7 @@ void __fastcall BNetConnectShow(void)
 	}
 	D2WinClearTextBox(sgptConnectStage);
 	if (sgnConnectString >= 0)
-		D2WinTextBoxAddColorLineUnicode(sgptConnectStage,
-			(const WORD *)D2LangStrGetStringByIndex(sgnConnectString), 0,
-			0);
+		D2WinTextBoxAddColorLineUnicode(sgptConnectStage, (const WORD *)D2LangStrGetStringByIndex(sgnConnectString), 0, 0);
 	nDots = (int)((GetTickCount() - sgdwConnectStart) / 250 % 20 + 1);
 	sprintf(szDots, "%.*s", nDots, "....................");
 	D2WinClearTextBox(sgptConnectDots);

@@ -20,10 +20,9 @@ struct LISTBOXLINE
  	DWORD		dwFont;
 };
 
-struct UILISTBOXINNER : UIWIDGET
+struct ListBoxImplementation : UIWIDGET
 {
-	UILISTBOXINNER(int nX, int nY, int nWidth, int nHeight, int nGap, DWORD dwColour, DWORD dwFont,
-		PFNUIWIDGET pfnAnswer);
+	ListBoxImplementation(int nX, int nY, int nWidth, int nHeight, int nGap, DWORD dwColour, DWORD dwFont, PFNUIWIDGET pfnAnswer);
 	int LinesShown(void);
 	BOOL OnUpArrow(_PARAMS *ptMsg);
 	BOOL OnDownArrow(_PARAMS *ptMsg);
@@ -34,24 +33,22 @@ struct UILISTBOXINNER : UIWIDGET
 	int LineAt(_PARAMS *ptMsg);
 	DWORD GetEntryValue(int Selection);
 	int DrawTrack(D2CELCONTEXT *ptCelContext);
-	virtual ~UILISTBOXINNER();
+	virtual ~ListBoxImplementation();
 	virtual void Draw(void);
 	virtual DWORD OnMouseWheel(_PARAMS *ptMsg);
-	virtual DWORD OnButtonDown(_PARAMS *ptMsg);
-	virtual DWORD OnButtonUp(_PARAMS *ptMsg);
+	virtual int OnMouseDown(_PARAMS *ptMsg);
+	virtual int OnMouseUp(_PARAMS *ptMsg);
 	virtual DWORD OnMouseMove(_PARAMS *ptMsg);
 	virtual DWORD OnChar(_PARAMS *ptMsg);
-	virtual DWORD OnUpKey(DWORD dwArg);
-	virtual DWORD OnDownKey(DWORD dwArg);
-	virtual DWORD OnRightKey(DWORD dwArg);
-	virtual DWORD OnLeftKey(DWORD dwArg);
-	virtual DWORD GetValue(void);
+	virtual int OnArrowUp(_PARAMS *ptMsg);
+	virtual int OnArrowDown(_PARAMS *ptMsg);
+	virtual int OnArrowRight(_PARAMS *ptMsg);
+	virtual int OnArrowLeft(_PARAMS *ptMsg);
+	virtual int GetSelection(void);
 	virtual void DrawThumb(void);
 	virtual DWORD GetNumEntries(void);
 	virtual void RemoveAllEntries(void);
-	virtual void AddEntry(const WORD *pwszText1, const WORD *pwszText2, const WORD *pwszText3,
-		const WORD *pwszText4, const WORD *pwszText5, const WORD *pwszText6, DWORD dwValue, DWORD dwColour,
-		BOOL fListColour, DWORD dwFont);
+	virtual void AddEntry(const WORD *pwszText1, const WORD *pwszText2, const WORD *pwszText3, const WORD *pwszText4, const WORD *pwszText5, const WORD *pwszText6, DWORD dwValue, DWORD dwColour, BOOL fListColour, DWORD dwFont);
  	DWORD		field_04;
  	LISTBOXLINE	atLines[LISTBOX_MAX_ENTRIES];
  	int			nBoxX;
@@ -105,8 +102,7 @@ UIWIDGET::~UIWIDGET()
 {
 }
 
-UILISTBOXINNER::UILISTBOXINNER(int nX, int nY, int nWidth, int nHeight, int nGap, DWORD dwColour,
-	DWORD dwFont, PFNUIWIDGET pfnAnswer)
+ListBoxImplementation::ListBoxImplementation(int nX, int nY, int nWidth, int nHeight, int nGap, DWORD dwColour, DWORD dwFont, PFNUIWIDGET pfnAnswer)
 {
 	int i;
 
@@ -150,16 +146,16 @@ UILISTBOXINNER::UILISTBOXINNER(int nX, int nY, int nWidth, int nHeight, int nGap
 	nLinesShown = 1;
 }
 
-UILISTBOXINNER::~UILISTBOXINNER()
+ListBoxImplementation::~ListBoxImplementation()
 {
 }
 
-DWORD UILISTBOXINNER::GetNumEntries(void)
+DWORD ListBoxImplementation::GetNumEntries(void)
 {
 	return mNumEntries;
 }
 
-void UILISTBOXINNER::RemoveAllEntries(void)
+void ListBoxImplementation::RemoveAllEntries(void)
 {
 	int i;
 
@@ -175,7 +171,7 @@ void UILISTBOXINNER::RemoveAllEntries(void)
 	mNumEntries = 0;
 }
 
-void UILISTBOXINNER::DrawThumb(void)
+void ListBoxImplementation::DrawThumb(void)
 {
 	D2CELCONTEXT tCelContext;
 	int nHeight;
@@ -257,7 +253,7 @@ void UILISTBOXINNER::DrawThumb(void)
 	nThumbLast = nTo;
 }
 
-int UILISTBOXINNER::LinesShown(void)
+int ListBoxImplementation::LinesShown(void)
 {
 	int nCount;
 	int nHeight;
@@ -294,7 +290,7 @@ int UILISTBOXINNER::LinesShown(void)
 	return nCount;
 }
 
-inline int UILISTBOXINNER::DrawTrack(D2CELCONTEXT *ptCelContext)
+inline int ListBoxImplementation::DrawTrack(D2CELCONTEXT *ptCelContext)
 {
 	int i;
 
@@ -306,7 +302,7 @@ inline int UILISTBOXINNER::DrawTrack(D2CELCONTEXT *ptCelContext)
 	return i;
 }
 
-void UILISTBOXINNER::Draw(void)
+void ListBoxImplementation::Draw(void)
 {
 	RECT tRect;
 	D2CELCONTEXT tCelContext;
@@ -332,8 +328,7 @@ void UILISTBOXINNER::Draw(void)
 	D2gfxScaleDrawCel(&tCelContext, nSliderX, nSliderY, -1, 5, 0);
 	i = DrawTrack(&tCelContext);
 	tCelContext.dwFrame = dwDownHeld ? 10 : 8;
-	D2gfxScaleDrawCel(&tCelContext, nSliderX, nSliderY + i * 12, -1, 5,
-		0);
+	D2gfxScaleDrawCel(&tCelContext, nSliderX, nSliderY + i * 12, -1, 5, 0);
 	nTexts = 0;
 	nShown = LinesShown();
 	nLinesDrawn = 0;
@@ -348,38 +343,32 @@ void UILISTBOXINNER::Draw(void)
 		D2WinFontSet(atLines[nLine].dwFont != 14 ? atLines[nLine].dwFont : dwListFont);
 		if (atLines[nLine].wszText1[0].wChar)
 		{
-			D2WinFontDrawText(atLines[nLine].wszText1, nBoxX + 32,
-				nLineSpacing * nLinesDrawn + nTextHeight * nTexts + nBoxY + 25, dwColour, 0);
+			D2WinFontDrawText(atLines[nLine].wszText1, nBoxX + 32, nLineSpacing * nLinesDrawn + nTextHeight * nTexts + nBoxY + 25, dwColour, 0);
 			nTexts++;
 		}
 		if (atLines[nLine].wszText2[0].wChar)
 		{
-			D2WinFontDrawText(atLines[nLine].wszText2, nBoxX + 32,
-				nLineSpacing * nLinesDrawn + nTextHeight * nTexts + nBoxY + 25, dwColour, 0);
+			D2WinFontDrawText(atLines[nLine].wszText2, nBoxX + 32, nLineSpacing * nLinesDrawn + nTextHeight * nTexts + nBoxY + 25, dwColour, 0);
 			nTexts++;
 		}
 		if (atLines[nLine].wszText3[0].wChar)
 		{
-			D2WinFontDrawText(atLines[nLine].wszText3, nBoxX + 32,
-				nLineSpacing * nLinesDrawn + nTextHeight * nTexts + nBoxY + 25, dwColour, 0);
+			D2WinFontDrawText(atLines[nLine].wszText3, nBoxX + 32, nLineSpacing * nLinesDrawn + nTextHeight * nTexts + nBoxY + 25, dwColour, 0);
 			nTexts++;
 		}
 		if (atLines[nLine].wszText4[0].wChar)
 		{
-			D2WinFontDrawText(atLines[nLine].wszText4, nBoxX + 32,
-				nLineSpacing * nLinesDrawn + nTextHeight * nTexts + nBoxY + 25, dwColour, 0);
+			D2WinFontDrawText(atLines[nLine].wszText4, nBoxX + 32, nLineSpacing * nLinesDrawn + nTextHeight * nTexts + nBoxY + 25, dwColour, 0);
 			nTexts++;
 		}
 		if (atLines[nLine].wszText5[0].wChar)
 		{
-			D2WinFontDrawText(atLines[nLine].wszText5, nBoxX + 32,
-				nLineSpacing * nLinesDrawn + nTextHeight * nTexts + nBoxY + 25, dwColour, 0);
+			D2WinFontDrawText(atLines[nLine].wszText5, nBoxX + 32, nLineSpacing * nLinesDrawn + nTextHeight * nTexts + nBoxY + 25, dwColour, 0);
 			nTexts++;
 		}
 		if (atLines[nLine].wszText6[0].wChar)
 		{
-			D2WinFontDrawText(atLines[nLine].wszText6, nBoxX + 32,
-				nLineSpacing * nLinesDrawn + nTextHeight * nTexts + nBoxY + 25, dwColour, 0);
+			D2WinFontDrawText(atLines[nLine].wszText6, nBoxX + 32, nLineSpacing * nLinesDrawn + nTextHeight * nTexts + nBoxY + 25, dwColour, 0);
 			nTexts++;
 		}
 		nLinesDrawn++;
@@ -390,18 +379,16 @@ void UILISTBOXINNER::Draw(void)
 	if (OnUpArrow(&tMsg) && dwUpHeld == 1)
 	{
 		if (++dwArrowHeldFrames && dwArrowHeldFrames % 15)
-			OnUpKey((DWORD)&tMsg);
+			OnArrowUp(&tMsg);
 	}
 	else if (OnDownArrow(&tMsg) && dwDownHeld == 1)
 	{
 		if (++dwArrowHeldFrames && dwArrowHeldFrames % 15)
-			OnDownKey((DWORD)&tMsg);
+			OnArrowDown(&tMsg);
 	}
 }
 
-void UILISTBOXINNER::AddEntry(const WORD *pwszText1, const WORD *pwszText2, const WORD *pwszText3,
-	const WORD *pwszText4, const WORD *pwszText5, const WORD *pwszText6, DWORD dwValue, DWORD dwColour,
-	BOOL fListColour, DWORD dwFont)
+void ListBoxImplementation::AddEntry(const WORD *pwszText1, const WORD *pwszText2, const WORD *pwszText3, const WORD *pwszText4, const WORD *pwszText5, const WORD *pwszText6, DWORD dwValue, DWORD dwColour, BOOL fListColour, DWORD dwFont)
 {
 	if (mNumEntries >= LISTBOX_MAX_ENTRIES)
 		return;
@@ -452,7 +439,7 @@ void UILISTBOXINNER::AddEntry(const WORD *pwszText1, const WORD *pwszText2, cons
 	mNumEntries++;
 }
 
-BOOL UILISTBOXINNER::OnUpArrow(_PARAMS *ptMsg)
+BOOL ListBoxImplementation::OnUpArrow(_PARAMS *ptMsg)
 {
 	int nX = (WORD)ptMsg->dwLParam;
 	int nY = (int)(ptMsg->dwLParam >> 16);
@@ -462,29 +449,27 @@ BOOL UILISTBOXINNER::OnUpArrow(_PARAMS *ptMsg)
 	return FALSE;
 }
 
-BOOL UILISTBOXINNER::OnDownArrow(_PARAMS *ptMsg)
+BOOL ListBoxImplementation::OnDownArrow(_PARAMS *ptMsg)
 {
 	int nX = (WORD)ptMsg->dwLParam;
 	int nY = (int)(ptMsg->dwLParam >> 16);
 
-	if (nX > nSliderX && nX < nSliderX + 16 && nY > nSliderY + nTrackPieces * 12 - 12
-		&& nY < nSliderY + nTrackPieces * 12)
+	if (nX > nSliderX && nX < nSliderX + 16 && nY > nSliderY + nTrackPieces * 12 - 12 && nY < nSliderY + nTrackPieces * 12)
 		return TRUE;
 	return FALSE;
 }
 
-BOOL UILISTBOXINNER::OnTrack(_PARAMS *ptMsg)
+BOOL ListBoxImplementation::OnTrack(_PARAMS *ptMsg)
 {
 	int nX = (WORD)ptMsg->dwLParam;
 	int nY = (int)(ptMsg->dwLParam >> 16);
 
-	if (nX > nSliderX && nX < nSliderX + 16 && nY < nSliderY + nTrackPieces * 12 - 12
-		&& nY > nSliderY)
+	if (nX > nSliderX && nX < nSliderX + 16 && nY < nSliderY + nTrackPieces * 12 - 12 && nY > nSliderY)
 		return TRUE;
 	return FALSE;
 }
 
-BOOL UILISTBOXINNER::Page(_PARAMS *ptMsg)
+BOOL ListBoxImplementation::Page(_PARAMS *ptMsg)
 {
 	int nY;
 	WORD nCount;
@@ -526,30 +511,29 @@ BOOL UILISTBOXINNER::Page(_PARAMS *ptMsg)
 	return FALSE;
 }
 
-BOOL UILISTBOXINNER::InBox(_PARAMS *ptMsg)
+BOOL ListBoxImplementation::InBox(_PARAMS *ptMsg)
 {
 	int nX = (WORD)ptMsg->dwLParam;
 	int nY = (int)(ptMsg->dwLParam >> 16);
 
-	if (nX > nBoxX && nX < nBoxX + nBoxWidth && nY > nBoxY
-		&& nY < nBoxY + nBoxHeight)
+	if (nX > nBoxX && nX < nBoxX + nBoxWidth && nY > nBoxY && nY < nBoxY + nBoxHeight)
 		return TRUE;
 	return FALSE;
 }
 
-DWORD UILISTBOXINNER::OnMouseWheel(_PARAMS *ptMsg)
+DWORD ListBoxImplementation::OnMouseWheel(_PARAMS *ptMsg)
 {
 	short nDelta = (short)(ptMsg->dwWParam >> 16);
 
 	if (nDelta > 0)
 	{
 		nSelectedIndex = nTopIndex;
-		OnUpKey((DWORD)ptMsg);
+		OnArrowUp(ptMsg);
 	}
 	else if (nDelta < 0)
 	{
 		nSelectedIndex = nLinesShown + nTopIndex - 1;
-		OnDownKey((DWORD)ptMsg);
+		OnArrowDown(ptMsg);
 	}
 	ptMsg->dwHandled = 1;
 	ptMsg->dwResult = 0;
@@ -557,7 +541,7 @@ DWORD UILISTBOXINNER::OnMouseWheel(_PARAMS *ptMsg)
 	return 1;
 }
 
-DWORD UILISTBOXINNER::OnButtonDown(_PARAMS *ptMsg)
+int ListBoxImplementation::OnMouseDown(_PARAMS *ptMsg)
 {
 	int nX;
 	int nY;
@@ -572,14 +556,12 @@ DWORD UILISTBOXINNER::OnButtonDown(_PARAMS *ptMsg)
 		dwUpHeld = 1;
 		dwArrowHeldFrames = 0;
 	}
-	else if (nX > nSliderX && nX < nSliderX + 16 && nY > nSliderY + nTrackPieces * 12 - 12
-		&& nY < nSliderY + nTrackPieces * 12)
+	else if (nX > nSliderX && nX < nSliderX + 16 && nY > nSliderY + nTrackPieces * 12 - 12 && nY < nSliderY + nTrackPieces * 12)
 	{
 		dwDownHeld = 1;
 		dwArrowHeldFrames = 0;
 	}
-	else if (nX > nSliderX && nX < nSliderX + 16 && nY < nSliderY + nTrackPieces * 12 - 12
-		&& nY > nSliderY)
+	else if (nX > nSliderX && nX < nSliderX + 16 && nY < nSliderY + nTrackPieces * 12 - 12 && nY > nSliderY)
 	{
 		field_12de8 = nY;
 		dwTrackHeld = 1;
@@ -589,7 +571,7 @@ DWORD UILISTBOXINNER::OnButtonDown(_PARAMS *ptMsg)
 	return 1;
 }
 
-DWORD UILISTBOXINNER::OnButtonUp(_PARAMS *ptMsg)
+int ListBoxImplementation::OnMouseUp(_PARAMS *ptMsg)
 {
 	int nLine;
 
@@ -603,7 +585,7 @@ DWORD UILISTBOXINNER::OnButtonUp(_PARAMS *ptMsg)
 	{
 		dwUpHeld = 0;
 		if (OnUpArrow(ptMsg))
-			OnUpKey((DWORD)ptMsg);
+			OnArrowUp(ptMsg);
 		nPressedLine = -1;
 		return 0;
 	}
@@ -611,7 +593,7 @@ DWORD UILISTBOXINNER::OnButtonUp(_PARAMS *ptMsg)
 	{
 		dwDownHeld = 0;
 		if (OnDownArrow(ptMsg))
-			OnDownKey((DWORD)ptMsg);
+			OnArrowDown(ptMsg);
 		nPressedLine = -1;
 		return 0;
 	}
@@ -633,7 +615,7 @@ DWORD UILISTBOXINNER::OnButtonUp(_PARAMS *ptMsg)
 	return 1;
 }
 
-void UILISTBOXINNER::KeepInView(void)
+void ListBoxImplementation::KeepInView(void)
 {
 	int nLine = nSelectedIndex;
 
@@ -643,7 +625,7 @@ void UILISTBOXINNER::KeepInView(void)
 		nTopIndex++;
 }
 
-DWORD UILISTBOXINNER::OnUpKey(DWORD dwArg)
+int ListBoxImplementation::OnArrowUp(_PARAMS *ptMsg)
 {
 	if (nSelectedIndex > 0)
 	{
@@ -654,7 +636,7 @@ DWORD UILISTBOXINNER::OnUpKey(DWORD dwArg)
 	return 1;
 }
 
-DWORD UILISTBOXINNER::OnDownKey(DWORD dwArg)
+int ListBoxImplementation::OnArrowDown(_PARAMS *ptMsg)
 {
 	if (nSelectedIndex < (int)mNumEntries - 1)
 	{
@@ -665,17 +647,17 @@ DWORD UILISTBOXINNER::OnDownKey(DWORD dwArg)
 	return 1;
 }
 
-DWORD UILISTBOXINNER::OnLeftKey(DWORD dwArg)
+int ListBoxImplementation::OnArrowLeft(_PARAMS *ptMsg)
 {
 	return 0;
 }
 
-DWORD UILISTBOXINNER::OnRightKey(DWORD dwArg)
+int ListBoxImplementation::OnArrowRight(_PARAMS *ptMsg)
 {
 	return 0;
 }
 
-int UILISTBOXINNER::LineAt(_PARAMS *ptMsg)
+int ListBoxImplementation::LineAt(_PARAMS *ptMsg)
 {
 	int nX;
 	int nY;
@@ -717,14 +699,14 @@ int UILISTBOXINNER::LineAt(_PARAMS *ptMsg)
 	return -1;
 }
 
-DWORD UILISTBOXINNER::OnMouseMove(_PARAMS *ptMsg)
+DWORD ListBoxImplementation::OnMouseMove(_PARAMS *ptMsg)
 {
 	if (InBox(ptMsg))
 		LineAt(ptMsg);
 	return 0;
 }
 
-DWORD UILISTBOXINNER::OnChar(_PARAMS *ptMsg)
+DWORD ListBoxImplementation::OnChar(_PARAMS *ptMsg)
 {
 	if (pfnCallback)
 	{
@@ -741,12 +723,12 @@ DWORD UILISTBOXINNER::OnChar(_PARAMS *ptMsg)
 	return 0;
 }
 
-DWORD UILISTBOXINNER::GetValue(void)
+int ListBoxImplementation::GetSelection(void)
 {
 	return (DWORD)nSelectedIndex;
 }
 
-DWORD UILISTBOXINNER::GetEntryValue(int Selection)
+DWORD ListBoxImplementation::GetEntryValue(int Selection)
 {
 	if (Selection >= 0 && Selection < (int)mNumEntries && Selection < LISTBOX_MAX_ENTRIES)
 		return atLines[Selection].dwValue;
@@ -759,92 +741,88 @@ DWORD UILISTBOXINNER::GetEntryValue(int Selection)
 	return 0;
 }
 
-UILISTBOX::~UILISTBOX()
+ListBoxWrapper::~ListBoxWrapper()
 {
 	if (ptInner)
 		delete ptInner;
 }
 
-UILISTBOX::UILISTBOX(int nX, int nY, int nWidth, int nHeight, int nGap, DWORD dwColour, DWORD dwFont,
-	PFNUIWIDGET pfnAnswer)
+ListBoxWrapper::ListBoxWrapper(int nX, int nY, int nWidth, int nHeight, int nGap, DWORD dwColour, DWORD dwFont, PFNUIWIDGET pfnAnswer)
 {
-	ptInner = new UILISTBOXINNER(nX, nY, nWidth, nHeight, nGap, dwColour, dwFont, pfnAnswer);
+	ptInner = new ListBoxImplementation(nX, nY, nWidth, nHeight, nGap, dwColour, dwFont, pfnAnswer);
 }
 
-DWORD UILISTBOX::OnDownKey(DWORD dwArg)
+int ListBoxWrapper::OnArrowDown(_PARAMS *ptMsg)
 {
-	return ptInner->OnDownKey(dwArg);
+	return ptInner->OnArrowDown(ptMsg);
 }
 
-DWORD UILISTBOX::OnUpKey(DWORD dwArg)
+int ListBoxWrapper::OnArrowUp(_PARAMS *ptMsg)
 {
-	return ptInner->OnUpKey(dwArg);
+	return ptInner->OnArrowUp(ptMsg);
 }
 
-DWORD UILISTBOX::OnRightKey(DWORD dwArg)
+int ListBoxWrapper::OnArrowRight(_PARAMS *ptMsg)
 {
-	return ptInner->OnRightKey(dwArg);
+	return ptInner->OnArrowRight(ptMsg);
 }
 
-DWORD UILISTBOX::OnLeftKey(DWORD dwArg)
+int ListBoxWrapper::OnArrowLeft(_PARAMS *ptMsg)
 {
-	return ptInner->OnLeftKey(dwArg);
+	return ptInner->OnArrowLeft(ptMsg);
 }
 
-DWORD UILISTBOX::OnButtonDown(_PARAMS *ptMsg)
+int ListBoxWrapper::OnMouseDown(_PARAMS *ptMsg)
 {
-	return ptInner->OnButtonDown(ptMsg);
+	return ptInner->OnMouseDown(ptMsg);
 }
 
-DWORD UILISTBOX::OnButtonUp(_PARAMS *ptMsg)
+int ListBoxWrapper::OnMouseUp(_PARAMS *ptMsg)
 {
-	return ptInner->OnButtonUp(ptMsg);
+	return ptInner->OnMouseUp(ptMsg);
 }
 
-DWORD UILISTBOX::OnMouseMove(_PARAMS *ptMsg)
+DWORD ListBoxWrapper::OnMouseMove(_PARAMS *ptMsg)
 {
 	return ptInner->OnMouseMove(ptMsg);
 }
 
-DWORD UILISTBOX::OnChar(_PARAMS *ptMsg)
+DWORD ListBoxWrapper::OnChar(_PARAMS *ptMsg)
 {
 	return ptInner->OnChar(ptMsg);
 }
 
-DWORD UILISTBOX::GetValue(void)
+int ListBoxWrapper::GetSelection(void)
 {
-	return ptInner->GetValue();
+	return ptInner->GetSelection();
 }
 
-void UILISTBOX::Draw(void)
+void ListBoxWrapper::Draw(void)
 {
 	ptInner->Draw();
 }
 
-void UILISTBOX::AddEntry(const WORD *pwszText1, const WORD *pwszText2, const WORD *pwszText3,
-	const WORD *pwszText4, const WORD *pwszText5, const WORD *pwszText6, DWORD dwValue, DWORD dwColour,
-	BOOL fListColour, DWORD dwFont)
+void ListBoxWrapper::AddEntry(const WORD *pwszText1, const WORD *pwszText2, const WORD *pwszText3, const WORD *pwszText4, const WORD *pwszText5, const WORD *pwszText6, DWORD dwValue, DWORD dwColour, BOOL fListColour, DWORD dwFont)
 {
-	ptInner->AddEntry(pwszText1, pwszText2, pwszText3, pwszText4, pwszText5, pwszText6, dwValue, dwColour,
-		fListColour, dwFont);
+	ptInner->AddEntry(pwszText1, pwszText2, pwszText3, pwszText4, pwszText5, pwszText6, dwValue, dwColour, fListColour, dwFont);
 }
 
-DWORD UILISTBOX::GetEntryValue(DWORD dwLine)
+DWORD ListBoxWrapper::GetEntryValue(DWORD dwLine)
 {
 	return ptInner->GetEntryValue((int)dwLine);
 }
 
-DWORD UILISTBOX::GetNumEntries(void)
+DWORD ListBoxWrapper::GetNumEntries(void)
 {
 	return ptInner->GetNumEntries();
 }
 
-void UILISTBOX::RemoveAllEntries(void)
+void ListBoxWrapper::RemoveAllEntries(void)
 {
 	ptInner->RemoveAllEntries();
 }
 
-DWORD UILISTBOX::OnMouseWheel(_PARAMS *ptMsg)
+DWORD ListBoxWrapper::OnMouseWheel(_PARAMS *ptMsg)
 {
 	return ptInner->OnMouseWheel(ptMsg);
 }

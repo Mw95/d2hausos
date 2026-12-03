@@ -12,15 +12,13 @@ struct DDDRAWCTX
 
 struct DDBLITTABLE
 {
- 	void		(__fastcall *pfnSetSurface)(BYTE *pbSurface, int nWidth, int nHeight,
-					DWORD dwZero);
+ 	void		(__fastcall *pfnSetSurface)(BYTE *pbSurface, int nWidth, int nHeight, DWORD dwZero);
  	DWORD		(__fastcall *pfnDrawBlock)(void *pData, int nX, int nY);
  	void		*unobserved_008;
  	DWORD		(__fastcall *pfnDrawTile)(void *ptTile, int nX, DWORD dwY, DWORD dwVertices);
  	DWORD		(__fastcall *pfnDrawBlockShaded)(void *pData, int nX, int nY, const void *pShade);
  	DWORD		(__fastcall *pfnDrawBlockFlags)(void *pData, int nX, int nY, DWORD dwFlags);
- 	DWORD		(__fastcall *pfnDrawBlockShadedArg)(void *pData, int nX, int nY,
-					const void *pShade, DWORD dwArg);
+ 	DWORD		(__fastcall *pfnDrawBlockShadedArg)(void *pData, int nX, int nY, const void *pShade, DWORD dwArg);
 };
 
 struct DDENVINFO
@@ -82,8 +80,7 @@ extern int gnDdClipRight;
 extern int gnDdClipLeft;
 extern BYTE *gpbDebugFont;
 
-void __fastcall DDrawPlayBinkFile(const char *pszFileName, int nMode,
-	void (__stdcall *pfnTick)(void));
+void __fastcall DDrawPlayBinkFile(const char *pszFileName, int nMode, void (__stdcall *pfnTick)(void));
 
 void __fastcall DdLogError(const char *pszMessage, HRESULT hResult);
 
@@ -103,32 +100,24 @@ void __fastcall DdFillSquare(const POINT *ptCenter, BYTE bSize, BYTE bColor);
 void __fastcall DdClearRender(BOOL fAbovePanel);
 
 struct DDSMACKVIDEO;
-DWORD __fastcall DdDrawTile(D2DDTILE *ptTile, DWORD dwVertices, int nX, DWORD dwY, DWORD dwTileX,
-	DWORD dwTileY, DWORD dwAlpha, int nBoundaryMode, DWORD dwFilter);
+DWORD __fastcall DdDrawTile(D2DDTILE *ptTile, DWORD dwVertices, int nX, DWORD dwY, DWORD dwTileX, DWORD dwTileY, DWORD dwAlpha, int nBoundaryMode, DWORD dwFilter);
 void __fastcall DdSmackOpen(const char *pszFileName, DDSMACKVIDEO *ptVideo);
 void __fastcall DdSmackUpdate(DDSMACKVIDEO *ptVideo);
 void __fastcall DdSmackClose(DDSMACKVIDEO *ptVideo);
 BYTE * __fastcall DdGetEnvValue(int nIndex, DWORD *pdwKind);
 void __fastcall DdSmackInit(BOOL fWide);
-BOOL __fastcall DdDrawCelSkip(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode,
-	DWORD dwUnused, const BYTE *pbPreMap);
-BOOL __fastcall DdDrawCel(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode,
-	const BYTE *pbPreMap);
-BOOL __fastcall DdDrawCelPreMap(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode,
-	int nPreMap);
+BOOL __fastcall DdDrawCelSkip(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, DWORD dwUnused, const BYTE *pbPreMap);
+BOOL __fastcall DdDrawCel(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, const BYTE *pbPreMap);
+BOOL __fastcall DdDrawCelPreMap(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, int nPreMap);
 
-void __fastcall DdSpriteDrawRows(D2CELCONTEXT *ptCelContext, int nX, int nY, int nFromBottom, int nRows,
-	int nMode);
+void __fastcall DdSpriteDrawRows(D2CELCONTEXT *ptCelContext, int nX, int nY, int nFromBottom, int nRows, int nMode);
 void __fastcall DdSpriteDrawShadow(D2CELCONTEXT *ptCelContext, int nX, int nY);
 void WINAPI DdSpriteStub(DWORD dwY, DWORD dwColor);
 void __fastcall DdSpriteWarp(int nX, int nY);
-BOOL __fastcall DdSpriteDrawUnitBlocks(D2DDTILE *ptTile, int nX, int nY, DWORD dwUnused,
-	int nBoundaryMode);
+BOOL __fastcall DdSpriteDrawUnitBlocks(D2DDTILE *ptTile, int nX, int nY, DWORD dwUnused, int nBoundaryMode);
 
-BOOL __fastcall DdSpriteDrawWallShaded(D2DDTILE *ptTile, int nX, int nY, const BYTE *pbShadeTable,
-	int nBoundaryMode, DWORD dwAlpha);
+BOOL __fastcall DdSpriteDrawWallShaded(D2DDTILE *ptTile, int nX, int nY, const BYTE *pbShadeTable, int nBoundaryMode, DWORD dwAlpha);
 
-BOOL __fastcall DdSpriteDrawWallLow(D2DDTILE *ptTile, int nX, int nY, const BYTE *pbShadeTable,
-	int nBoundaryMode);
+BOOL __fastcall DdSpriteDrawWallLow(D2DDTILE *ptTile, int nX, int nY, const BYTE *pbShadeTable, int nBoundaryMode);
 
 #endif

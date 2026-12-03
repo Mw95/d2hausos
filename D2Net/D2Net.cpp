@@ -88,8 +88,7 @@ BOOL __fastcall D2NetServerLocalSend(void *pServer, const D2NETPKT *ptPkt, int n
 	return TRUE;
 }
 
-int __fastcall D2NetServerParse(const BYTE *pbData, int nBytes, int *pnPacket, int *pnHeader, int *pnType,
-	int *pnFlood, SOCKET hSocket, DWORD dwOwner)
+int __fastcall D2NetServerParse(const BYTE *pbData, int nBytes, int *pnPacket, int *pnHeader, int *pnType, int *pnFlood, SOCKET hSocket, DWORD dwOwner)
 {
 	const D2NETHDR *ptHdr;
 	BYTE bMagic;
@@ -104,17 +103,25 @@ int __fastcall D2NetServerParse(const BYTE *pbData, int nBytes, int *pnPacket, i
 	if (bMagic != D2NET_MAGIC)
 		return 4;
 	bQueue = ptHdr->bQueue;
-	if (bQueue != 0 && bQueue != 1)
+	if (bQueue != 0 && bQueue != 1 && bQueue != 2)
 		return 4;
 	if (wSize > MAX_MSG_SIZE)
 		return 4;
 	if ((int)wSize > nBytes)
 		return 3;
+	if (wSize < sizeof(D2NETHDR))
+		return 4;
 	*pnHeader = 4;
 	*pnPacket = wSize;
 	*pnType = ptHdr->bQueue;
 	*pnFlood = 100;
-	return ptHdr->bQueue ? 1 : 2;
+	if (ptHdr->bQueue == 0)
+		return 2;
+	if (ptHdr->bQueue == 1)
+		return 1;
+	if (ptHdr->bQueue == 2)
+		return 1;
+	return 2;
 }
 
 BOOL __fastcall D2NetServerAccept(void *pServer, SOCKET hSocket)

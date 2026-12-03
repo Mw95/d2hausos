@@ -5,7 +5,7 @@
 #include "ErrorManager.h"
 #include "mem.h"
 
-static CRITICAL_SECTION sgtTimeLock = { 0 };
+static CRITICAL_SECTION sgtTimeLock = {0};
 static BYTE sgbTimeInit = 0;
 static DWORD sgdwTimeTick = 0;
 static DWORD sgdwTime = 0;

@@ -11,8 +11,7 @@ DWORD __fastcall SeedNext(D2SEED *ptSeed);
 int __fastcall PathFindAStar(PTPATHINFO ptPathInfo);
 int __stdcall PathUtilGetDistance(struct TARGETCOORD tFrom, struct TARGETCOORD tTo);
 
-static BOOL __fastcall PathMiscTestDirections(PTPATHINFO ptPathInfo, struct TARGETCOORD tFrom, int *pnTestDir,
-	int *pnDir);
+static BOOL __fastcall PathMiscTestDirections(PTPATHINFO ptPathInfo, struct TARGETCOORD tFrom, int *pnTestDir, int *pnDir);
 static BOOL __fastcall PathMiscMoveToward(PTPATH ptPath, struct TARGETCOORD *ptGameCoord);
 static BOOL __fastcall PathMiscLine(PTPATH ptPath, struct TARGETCOORD tStart, struct TARGETCOORD *ptEnd);
 
@@ -36,8 +35,7 @@ static __inline int ABS(int nValue)	{ return nValue < 0 ? -nValue : nValue; }
 static __inline int MAX(int nA, int nB)	{ return nA > nB ? nA : nB; }
 #define GAME_FIXED_SHIFT	16
 
-void __fastcall StepCalcSquareVector(struct TARGETCOORD tFrom, struct TARGETCOORD tTo, int *pnVector,
-	int *pnDir);
+void __fastcall StepCalcSquareVector(struct TARGETCOORD tFrom, struct TARGETCOORD tTo, int *pnVector, int *pnDir);
 void __fastcall PathUtilClampStep(int *pnX, int *pnY);
 
 int __fastcall PathMiscWalkTurning(PTPATHINFO ptPathInfo)
@@ -101,8 +99,7 @@ int __fastcall PathMiscWalkTurning(PTPATHINFO ptPathInfo)
 	return nSteps;
 }
 
-static BOOL __fastcall PathMiscTestDirections(PTPATHINFO ptPathInfo, struct TARGETCOORD tFrom, int *pnTestDir,
-	int *pnDir)
+static BOOL __fastcall PathMiscTestDirections(PTPATHINFO ptPathInfo, struct TARGETCOORD tFrom, int *pnTestDir, int *pnDir)
 {
 	GAMEROOM *hRoom;
 	DWORD dwPattern;
@@ -140,8 +137,7 @@ static BOOL __fastcall PathMiscTestDirections(PTPATHINFO ptPathInfo, struct TARG
 	return FALSE;
 }
 
-static __inline BOOL PathMiscVelocityLine(PTPATH ptPath, struct TARGETCOORD tStart, struct TARGETCOORD tEnd,
-	struct STEPVELOCITY *ptVelocity)
+static __inline BOOL PathMiscVelocityLine(PTPATH ptPath, struct TARGETCOORD tStart, struct TARGETCOORD tEnd, struct STEPVELOCITY *ptVelocity)
 {
 	GAMEROOM *hRoom;
 	DWORD dwPattern;
@@ -388,8 +384,7 @@ static BOOL __fastcall PathMiscLine(PTPATH ptPath, struct TARGETCOORD tStart, st
 			{
 				tCur.wY += (WORD)nStepY;
 				nError -= nLenX;
-				if (nError > 0 && D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tCur.wX, tCur.wY, dwPattern,
-					dwMask))
+				if (nError > 0 && D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tCur.wX, tCur.wY, dwPattern, dwMask))
 				{
 					*ptEnd = tFree;
 					return FALSE;
@@ -432,8 +427,7 @@ static BOOL __fastcall PathMiscLine(PTPATH ptPath, struct TARGETCOORD tStart, st
 			{
 				tCur.wX += (WORD)nStepX;
 				nError -= nLenY;
-				if (nError > 0 && D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tCur.wX, tCur.wY, dwPattern,
-					dwMask))
+				if (nError > 0 && D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tCur.wX, tCur.wY, dwPattern, dwMask))
 				{
 					*ptEnd = tFree;
 					return FALSE;
@@ -660,8 +654,7 @@ void __fastcall PathMiscMissileA(PTPATH ptPath, D2SEED *ptSeed)
 	ptPath->dwNumSteps = nSteps + 1;
 }
 
-void __fastcall PathMiscStepVelocity(int nSpeed, struct STEPVELOCITY *ptStep, struct TARGETCOORD tFrom,
-	struct TARGETCOORD tTo)
+void __fastcall PathMiscStepVelocity(int nSpeed, struct STEPVELOCITY *ptStep, struct TARGETCOORD tFrom, struct TARGETCOORD tTo)
 {
 	int nDir;
 

@@ -27,8 +27,7 @@ void __fastcall SUnitDmgScaleExp(UNIT *hPlayer, int *pnExp, int nLevel, int nMon
 void __fastcall SUnitDmgShareExp(GAME *ptGame, UNIT *hPlayer, void *pArg);
 DWORD __fastcall SUnitDmgBlock(UNIT *hAttacker, UNIT *hTarget, BOOL bMissile, BOOL bBlock);
 DWORD __fastcall SUnitDmgEvade(UNIT *hAttacker, UNIT *hTarget, BOOL bMissile);
-typedef BOOL (__fastcall *PFNSPLASHTEST)(GAME *ptGame, UNIT *hSource, UNIT *hUnit);
-BOOL __fastcall SUnitDmgSplash(GAME *ptGame, UNIT *hSource, int nX, int nY, int nRadius, DAMAGE *ptDamage,
-	BOOL bOwner, BOOL bOwnerOwner, PFNSPLASHTEST pfnCallBack, DWORD dwFlags);
+typedef BOOL(__fastcall *PFNSPLASHTEST)(GAME *ptGame, UNIT *hSource, UNIT *hUnit);
+BOOL __fastcall SUnitDmgSplash(GAME *ptGame, UNIT *hSource, int nX, int nY, int nRadius, DAMAGE *ptDamage, BOOL bOwner, BOOL bOwnerOwner, PFNSPLASHTEST pfnCallBack, DWORD dwFlags);
 
 #endif

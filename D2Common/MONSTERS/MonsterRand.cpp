@@ -955,12 +955,12 @@ DWORD __stdcall MonsterRandGetComponentCode(PTUNIT hUnit, DWORD nComponent, DWOR
 	DWORD nClass;
 	DWORD dwIndex;
 
-#line 3110
+#line 3173
 	D2ASSERT(hUnit);
-#line 3111
+#line 3174
 	D2ASSERT(nComponent < NUM_COMPONENTS);
 	nClass = hUnit->dwClassId;
-#line 3119
+#line 3182
 	D2ASSERT(nClass < NUM_MONSTERCLASS);
 
 	pdwBlock = (const DWORD *)sgcadwMonComponentCodes[nClass];
@@ -969,8 +969,7 @@ DWORD __stdcall MonsterRandGetComponentCode(PTUNIT hUnit, DWORD nComponent, DWOR
 		if (pdwBlock[nComponent] == 0)
 			return 0;
 		pdwRun = (const DWORD *)pdwBlock[nComponent];
-		if (D2CommonUnitGetPathRoom(hUnit) != 0
-			&& DrlgGetActNum((int)D2CommonDungeonRoomGetLevelId(D2CommonUnitGetPathRoom(hUnit))) == 1)
+		if (D2CommonUnitGetPathRoom(hUnit) != 0 && DrlgGetActNum((int)D2CommonDungeonRoomGetLevelId(D2CommonUnitGetPathRoom(hUnit))) == 1)
 		{
 			dwIndex = D2CommonMonsterUnitGetTypeLocalIndex(hUnit);
 			if (dwIndex == 0)
@@ -988,9 +987,9 @@ DWORD __stdcall MonsterRandGetClassComponentCode(DWORD nClass, DWORD nComponent,
 	const DWORD *pdwBlock;
 	const DWORD *pdwRun;
 
-#line 3154
+#line 3217
 	D2ASSERT(nComponent < NUM_COMPONENTS);
-#line 3156
+#line 3219
 	D2ASSERT(nClass < NUM_MONSTERCLASS);
 
 	pdwBlock = (const DWORD *)sgcadwMonComponentCodes[nClass];
@@ -1007,8 +1006,7 @@ static __inline int sRollBelow(struct D2SEED *hRand, int nRange)
 	return nRange ? (int)D2CommonSeedRand(hRand, nRange) : 0;
 }
 
-void __stdcall MonsterRandRollVariations(struct D2SEED *hRand, PTMONPOPSLOT ptMonsterNode,
-	DWORD nMax)
+void __stdcall MonsterRandRollVariations(struct D2SEED *hRand, PTMONPOPSLOT ptMonsterNode, DWORD nMax)
 {
 	const BYTE *pbRow;
 	BYTE *pbVar;
@@ -1021,11 +1019,11 @@ void __stdcall MonsterRandRollVariations(struct D2SEED *hRand, PTMONPOPSLOT ptMo
 	BYTE bSlot, bValue;
 	BOOL fDuplicate;
 
-#line 3181
+#line 3244
 	D2ASSERT(hRand);
-#line 3182
+#line 3245
 	D2ASSERT(ptMonsterNode);
-#line 3183
+#line 3246
 	D2ASSERT(ptMonsterNode->nClass < NUM_MONSTERCLASS);
 
 	pbRow = sgcbMonComponentTable[ptMonsterNode->nClass];
@@ -1046,8 +1044,7 @@ retry:
 		nTotal = ptMonsterNode->bTotalVariations;
 		for (j = 0, pbPair = pbVar; j < nTotal; pbPair += 2, j++)
 		{
-			if (pbPair[0] == bSlot
-				&& pbPair[1] == bValue)
+			if (pbPair[0] == bSlot && pbPair[1] == bValue)
 			{
 				fDuplicate = TRUE;
 				break;
@@ -1058,7 +1055,7 @@ retry:
 		pbVar[nTotal * 2] = bSlot;
 		pbVar[nTotal * 2 + 1] = bValue;
 		ptMonsterNode->bTotalVariations++;
-#line 3238
+#line 3301
 		D2ASSERT(ptMonsterNode->bTotalVariations <= MONSTERS_MAX_COMPOSITE);
 	}
 }

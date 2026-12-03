@@ -64,6 +64,9 @@ void __fastcall D2WinOrdinal10166(void) { }
 void __fastcall D2WinOrdinal10045(int a0) { }
 void __fastcall D2WinOrdinal10051(int a0) { }
 void __fastcall D2WinOrdinal10046(int a0, int a1) { }
+void __fastcall D2WinOrdinal10114(int a0) { }
+void __fastcall D2WinOrdinal10118(void) { }
+void __fastcall D2WinOrdinal10120(int a0) { }
 int D2WinEditBoxDeselect;
 int D2WinEditBoxSelectAll;
 int D2WinNukeCaches;

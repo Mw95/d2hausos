@@ -5,31 +5,30 @@
 
 struct SMACK
 {
- 	DWORD		unobserved_000;
- 	DWORD		dwWidth;
- 	DWORD		dwHeight;
- 	DWORD		dwNumFrames;
- 	BYTE		unobserved_010[104 - 16];
- 	DWORD		dwNewPalette;
- 	BYTE		abPalette[768];
- 	BYTE		unobserved_36c[884 - 876];
- 	DWORD		dwFrameNum;
+	DWORD unobserved_000;
+	DWORD dwWidth;
+	DWORD dwHeight;
+	DWORD dwNumFrames;
+	BYTE unobserved_010[104 - 16];
+	DWORD dwNewPalette;
+	BYTE abPalette[768];
+	BYTE unobserved_36c[884 - 876];
+	DWORD dwFrameNum;
 };
 
 struct DDSMACKVIDEO
 {
- 	SMACK		*ptSmack;
- 	int			nX;
- 	int			nY;
+	SMACK *ptSmack;
+	int nX;
+	int nY;
 };
 
-static BYTE sgabSmackColorMap[256] = { 0 };
+static BYTE sgabSmackColorMap[256] = {0};
 static BYTE *sgpbSmackFrame = NULL;
 static DWORD sgfSmackActive = FALSE;
 static DWORD sgfSmackColorMap = FALSE;
 
-DWORD __fastcall DdDrawTile(D2DDTILE *ptTile, DWORD dwVertices, int nX, DWORD dwY, DWORD dwTileX,
-	DWORD dwTileY, DWORD dwAlpha, int nBoundaryMode, DWORD dwFilter)
+DWORD __fastcall DdDrawTile(D2DDTILE *ptTile, DWORD dwVertices, int nX, DWORD dwY, DWORD dwTileX, DWORD dwTileY, DWORD dwAlpha, int nBoundaryMode, DWORD dwFilter)
 {
 	DWORD dwResult;
 
@@ -71,9 +70,7 @@ void __fastcall DdSmackOpen(const char *pszFileName, DDSMACKVIDEO *ptVideo)
 #line 73
 	sgpbSmackFrame = (BYTE *)D2ALLOC2(ptInfo->dwWidth * ptSmack->dwHeight);
 	memset(sgpbSmackFrame, 0, ptInfo->dwWidth * ptSmack->dwHeight);
-	SmackToBuffer((DWORD)ptVideo->ptSmack, 0, 0, ptSmack->dwWidth, ptSmack->dwHeight,
-		(DWORD)sgpbSmackFrame,
-		0);
+	SmackToBuffer((DWORD)ptVideo->ptSmack, 0, 0, ptSmack->dwWidth, ptSmack->dwHeight, (DWORD)sgpbSmackFrame, 0);
 	sgfSmackActive = TRUE;
 	sgfSmackColorMap = FALSE;
 }
@@ -99,8 +96,7 @@ void __fastcall DdSmackUpdate(DDSMACKVIDEO *ptVideo)
 		if (ptSmack->dwNewPalette)
 		{
 			for (i = 0; i < 256; i++)
-				sgabSmackColorMap[i] = (BYTE)D2CMPPaletteFindNearest(gatPaletteEntries, 256,
-					ptSmack->abPalette[i * 3], ptSmack->abPalette[i * 3 + 1], ptSmack->abPalette[i * 3 + 2]);
+				sgabSmackColorMap[i] = (BYTE)D2CMPPaletteFindNearest(gatPaletteEntries, 256, ptSmack->abPalette[i * 3], ptSmack->abPalette[i * 3 + 1], ptSmack->abPalette[i * 3 + 2]);
 			sgfSmackColorMap = TRUE;
 		}
 		SmackDoFrame((DWORD)ptSmack);
@@ -116,11 +112,11 @@ void __fastcall DdSmackUpdate(DDSMACKVIDEO *ptVideo)
 	ptSmack = ptVideo->ptSmack;
 	pbSrc = sgpbSmackFrame;
 	pbDest = gpbSurface + gnBufferWidth * (ptVideo->nY - (int)ptSmack->dwHeight) + ptVideo->nX;
-	for (dwRows = ptSmack->dwHeight; dwRows--; )
+	for (dwRows = ptSmack->dwHeight; dwRows--;)
 	{
 		pbLineSrc = pbSrc;
 		pbLineDest = pbDest;
-		for (x = ptSmack->dwWidth; x--; )
+		for (x = ptSmack->dwWidth; x--;)
 			*pbLineDest++ = sgabSmackColorMap[*pbLineSrc++];
 		pbDest += gnBufferWidth;
 		pbSrc += ptSmack->dwWidth;

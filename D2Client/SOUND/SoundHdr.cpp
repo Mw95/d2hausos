@@ -209,8 +209,7 @@ static void __fastcall SoundHdrLoadTables(void)
 #line 242
 	sgptSoundHeaderTable = (SOUNDHEADER *)D2ALLOC2(NUM_SOUNDS * sizeof(SOUNDHEADER));
 	memset(sgptSoundHeaderTable, 0, NUM_SOUNDS * sizeof(SOUNDHEADER));
-	D2CommonExcelParseRecords(hFile, atSoundCols, sgptSoundHeaderTable, NUM_SOUNDS,
-		sizeof(SOUNDHEADER));
+	D2CommonExcelParseRecords(hFile, atSoundCols, sgptSoundHeaderTable, NUM_SOUNDS, sizeof(SOUNDHEADER));
 	D2CommonExcelFileFree(hFile);
 
 	wsprintfA(szPath, "%s\\soundenviron.txt", "DATA\\GLOBAL\\EXCEL");
@@ -226,8 +225,7 @@ static void __fastcall SoundHdrLoadTables(void)
 	pdwClear = (DWORD *)sgptSoundEnvironTable;
 	for (i = 0; i < NUM_ESOUNDENVIRONS * (int)sizeof(SOUNDENVIRON) / 4; i++)
 		pdwClear[i] = 0;
-	D2CommonExcelParseRecords(hFile, atEnvironCols, sgptSoundEnvironTable, NUM_ESOUNDENVIRONS,
-		sizeof(SOUNDENVIRON));
+	D2CommonExcelParseRecords(hFile, atEnvironCols, sgptSoundEnvironTable, NUM_ESOUNDENVIRONS, sizeof(SOUNDENVIRON));
 	D2CommonExcelFileFree(hFile);
 
 	nGroup = 1;
@@ -336,8 +334,7 @@ void __fastcall SoundHdrUpdateWaves(DWORD dwTick)
 				continue;
 			SoundHdrLoadWave(eSound, fFirst, TRUE);
 		}
-		if (ptHeader->eDataState == ESOUNDDATASTATE_ASYNCLOADING
-			&& FogAsyncDataIsLoaded(ptHeader->dwAsyncHandle))
+		if (ptHeader->eDataState == ESOUNDDATASTATE_ASYNCLOADING && FogAsyncDataIsLoaded(ptHeader->dwAsyncHandle))
 			SoundHdrAsyncDone(ptHeader);
 	}
 	sgdwSoundHdr10145f08 = dwTick;

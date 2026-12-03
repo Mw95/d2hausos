@@ -30,8 +30,7 @@ static QUESTNPCTABLE sgtA3Q4Npcs[9] =
 	{ { { 410, 0, { 0, 0 }, 2 } }, 0 },
 };
 
-BYTE __fastcall A3Q4StatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord,
-	BYTE *pbStatus);
+BYTE __fastcall A3Q4StatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus);
 void __fastcall A3Q4FlagParty(GAME *ptGame, UNIT *hUnit, void *pArg);
 void __fastcall A3Q4Talk(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall A3Q4ChangedLevel(QUEST *pQuest, QUESTPARAM *pqParam);
@@ -45,8 +44,7 @@ void __fastcall A3Q4PlayerDropped(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall A3Q4PlayerJoined(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall A3Q4UnitKilled(QUEST *pQuest, QUESTPARAM *pqParam);
 
-BYTE __fastcall A3Q4StatusFilter(QUEST *pQuest  , UNIT *hPlayer,
-	void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
+BYTE __fastcall A3Q4StatusFilter(QUEST *pQuest  , UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
 {
 	UNIT *hBird;
 	UNIT *hFigurine;
@@ -105,8 +103,7 @@ BYTE __fastcall A3Q4StatusFilter(QUEST *pQuest  , UNIT *hPlayer,
 	return TRUE;
 }
 
-void __fastcall A3Q4FlagParty(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+void __fastcall A3Q4FlagParty(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	QUEST *pQuest;
 	void *pRecord;
@@ -156,8 +153,7 @@ void __fastcall A3Q4Init(QUEST *pQuest  )
 	pQuestRecord->bPickAllowed = 1;
 }
 
-void __fastcall A3Q4Talk(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A3Q4Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	void *pRecord;
 	int nNpcClass;
@@ -209,15 +205,13 @@ void __fastcall A3Q4Talk(QUEST *pQuest  , QUESTPARAM *pqParam
 	QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 1);
 }
 
-void __fastcall A3Q4ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A3Q4ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	if (pqParam->field_14 == 75)
 		QuestsPlayerLeft(pQuest, pqParam);
 }
 
-void __fastcall A3Q4NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam
-)
+void __fastcall A3Q4NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam )
 {
 	A3Q4RECORD *pQuestRecord;
 	void *pRecord;
@@ -342,8 +336,7 @@ void __fastcall A3Q4NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam
 	pQuestInfo->pCallback[2] = A3Q4Activate;
 }
 
-void __fastcall A3Q4Activate(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A3Q4Activate(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A3Q4RECORD *pQuestRecord;
 	WORD wNpcClass;
@@ -384,22 +377,18 @@ void __fastcall A3Q4Activate(QUEST *pQuest  , QUESTPARAM *pqParam
 	pQuestRecord->bStatus3Pending = 0;
 }
 
-BOOL __fastcall A3Q4SendStatus(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A3Q4SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecord;
 
 	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
-	if ((D2CommonStepTestGridBit(pRecord, 20, 0) || D2CommonStepTestGridBit(pRecord, 20, 15))
-		&& !D2CommonStepTestGridBit(pRecord, 20, 13)
-		&& !D2CommonStepTestGridBit(pRecord, 20, 14))
+	if ((D2CommonStepTestGridBit(pRecord, 20, 0) || D2CommonStepTestGridBit(pRecord, 20, 15)) && !D2CommonStepTestGridBit(pRecord, 20, 13) && !D2CommonStepTestGridBit(pRecord, 20, 14))
 		return FALSE;
 	QuestsSendStatus(ptGame, hUnit, 18);
 	return FALSE;
 }
 
-void __fastcall A3Q4ItemAcquired(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A3Q4ItemAcquired(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	void *pRecord;
 	DWORD dwCode;
@@ -455,8 +444,7 @@ BYTE __fastcall A3Q4Sequence(QUEST *pQuestInfo  )
 	return bNext;
 }
 
-void __fastcall A3Q4PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A3Q4PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A3Q4RECORD *pQuestRecord;
 	void *pRecord;
@@ -513,8 +501,7 @@ inactive:
 	pQuestRecord->bFigurinePending = 0;
 }
 
-void __fastcall A3Q4PlayerDropped(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A3Q4PlayerDropped(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A3Q4RECORD *pQuestRecord;
 
@@ -532,8 +519,7 @@ void __fastcall A3Q4PlayerDropped(QUEST *pQuest  , QUESTPARAM *pqParam
 	QuestsSetStatus(pQuest, 6, NULL, A3Q4SendStatus, TRUE);
 }
 
-void __fastcall A3Q4PlayerJoined(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A3Q4PlayerJoined(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A3Q4RECORD *pQuestRecord;
 	BYTE fBird;
@@ -580,8 +566,7 @@ BOOL __fastcall A3Q4MonsterAct(QUEST *pQuest  , UNIT *hMonster)
 	return TRUE;
 }
 
-void __fastcall A3Q4UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A3Q4UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A3Q4RECORD *pQuestRecord;
 	int nLevel;
@@ -611,8 +596,7 @@ void __fastcall A3Q4UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam
 	pQuestRecord->bMonsterPicked = 0;
 }
 
-void __fastcall A3Q4UnitAct(QUEST *pQuest  , UNIT *hUnit
-)
+void __fastcall A3Q4UnitAct(QUEST *pQuest  , UNIT *hUnit )
 {
 	A3Q4RECORD *pQuestRecord;
 

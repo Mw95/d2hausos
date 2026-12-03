@@ -348,8 +348,7 @@ void __fastcall UIPanelDrawHostilePic(void)
 	nY = 0;
 	if (!RosterTestAnyHostileToOwn())
 		return;
-	if (UIGetState(23) || UIGetState(25) || UIGetState(12) || UIGetState(24) || UIGetState(3)
-		|| UIGetState(1) || UIGetState(4))
+	if (UIGetState(23) || UIGetState(25) || UIGetState(12) || UIGetState(24) || UIGetState(3) || UIGetState(1) || UIGetState(4))
 		return;
 	tCelContext.hCelFile = sghPanelHostilePic;
 	tCelContext.dwDirection = 0;
@@ -395,8 +394,7 @@ void __fastcall UIPanelDrawSkillButtons(void)
 	ptSkillTxt = (SKILLSTXT *)D2CommonSkillsGetNodeTypeRecord(dwSkill);
 	if (dwSkill)
 		dwFlag = UISpellselCalcIconMode(ptPlayer, dwSkill);
-	if ((int)ptSkillTxt->dwSkillId >= 6
-		&& ((int)ptSkillTxt->dwSkillId < 217 || (int)ptSkillTxt->dwSkillId > 220))
+	if ((int)ptSkillTxt->dwSkillId >= 6 && ((int)ptSkillTxt->dwSkillId < 217 || (int)ptSkillTxt->dwSkillId > 220))
 	{
 		if (D2CommonDungeonRoomIsTown(dwRoom) && !ptSkillTxt->InTown)
 			dwFlag = 1;
@@ -553,8 +551,7 @@ void __fastcall UIPanelDrawHandWarnings(void)
 				continue;
 			ptItemTxt = (ITEMSTXT *)D2CommonItemTblsGetItemStats(ptItem->dwClassId);
 			dwCount = D2CommonStatsUnitGetValue(ptItem, 70);
-			for (dwNode = (DWORD)D2CommonINVENTORYGetCategoryListHead(
-				dwInventory); dwNode; dwNode = D2CommonINVENTORYNodeGetNext(dwNode))
+			for (dwNode = (DWORD)D2CommonINVENTORYGetCategoryListHead(dwInventory); dwNode; dwNode = D2CommonINVENTORYNodeGetNext(dwNode))
 			{
 				ptOther = (UNIT *)D2CommonINVENTORYNodeGetKeyA(dwNode);
 				if (ptOther == ptItem || D2CommonITEMSDataGetPage(ptOther))
@@ -785,11 +782,9 @@ static void UIPanelDrawLifeGlobe(void)
 			if (nPart > nRows)
 			{
 				if (D2GfxGetDisplayType() == 6)
-					D2gfxScaleDrawSpriteRows(&tCelContext, 28, 467, nRows,
-						nPart - nRows, 0);
+					D2gfxScaleDrawSpriteRows(&tCelContext, 28, 467, nRows, nPart - nRows, 0);
 				else
-					D2gfxScaleDrawSpriteRows(&tCelContext, 29, 467, nRows,
-						nPart - nRows, 0);
+					D2gfxScaleDrawSpriteRows(&tCelContext, 29, 467, nRows, nPart - nRows, 0);
 			}
 		}
 		tCelContext.dwFrame = D2CommonStatsGetState(UnitGetPlayer(), 2) ? 2 : 0;
@@ -842,11 +837,9 @@ static void UIPanelDrawManaGlobe(void)
 			if (nPart > nRows)
 			{
 				if (D2GfxGetDisplayType() == 6)
-					D2gfxScaleDrawSpriteRows(&tCelContext, 528, 467, nRows,
-						nPart - nRows, 0);
+					D2gfxScaleDrawSpriteRows(&tCelContext, 528, 467, nRows, nPart - nRows, 0);
 				else
-					D2gfxScaleDrawSpriteRows(&tCelContext, 529, 467, nRows,
-						nPart - nRows, 0);
+					D2gfxScaleDrawSpriteRows(&tCelContext, 529, 467, nRows, nPart - nRows, 0);
 			}
 		}
 		switch (D2GfxGetDisplayType())
@@ -1001,8 +994,7 @@ static void __fastcall UIPanelDrawRunButtonText(void)
 	{
 		for (i = 0; i < 15; i++)
 			((DWORD *)wszKey)[i] = 0;
-		D2LangUnicodesprintf(30, wszKey, (const WORD *)D2LangStrGetStringByIndex(4178),
-			UICmdTblFormatKeyShortName(35, 1));
+		D2LangUnicodesprintf(30, wszKey, (const WORD *)D2LangStrGetStringByIndex(4178), UICmdTblFormatKeyShortName(35, 1));
 
 		D2LangUnicodestrcat(wszText, wszKey);
 	}
@@ -1010,8 +1002,7 @@ static void __fastcall UIPanelDrawRunButtonText(void)
 	{
 		for (i = 0; i < 15; i++)
 			((DWORD *)wszKey)[i] = 0;
-		D2LangUnicodesprintf(30, wszKey, (const WORD *)D2LangStrGetStringByIndex(4178),
-			UICmdTblFormatKeyShortName(35, 0));
+		D2LangUnicodesprintf(30, wszKey, (const WORD *)D2LangStrGetStringByIndex(4178), UICmdTblFormatKeyShortName(35, 0));
 
 		D2LangUnicodestrcat(wszText, wszKey);
 	}
@@ -1238,11 +1229,7 @@ static void __fastcall UIPanelDrawBelt(void)
 			fFlag = D2CommonITEMSDataTestFlags(ptItem, 4);
 		else
 			fFlag = D2CommonITEMSDataTestFlags(ptItem, 4);
-		if (fFlag
-			|| !((WORD)nBox > *(WORD *)(sgadwPanelBeltKeys + nBox) ? D2CommonITEMSGetTypeUseable(ptItem)
-				: (WORD)nBox > *((WORD *)(sgadwPanelBeltKeys + nBox) + 1) ? D2CommonITEMSGetTypeUseable(ptItem)
-				: D2CommonITEMSGetTypeUseable(ptItem))
-			|| ItemTestStatListOrPlayerState(ptItem))
+		if (fFlag || !((WORD)nBox > *(WORD *)(sgadwPanelBeltKeys + nBox) ? D2CommonITEMSGetTypeUseable(ptItem) : (WORD)nBox > *((WORD *)(sgadwPanelBeltKeys + nBox) + 1) ? D2CommonITEMSGetTypeUseable(ptItem) : D2CommonITEMSGetTypeUseable(ptItem)) || ItemTestStatListOrPlayerState(ptItem))
 			UIPanelDrawBeltBoxSquare(dwPlace, 0);
 		else if (ptItem == sgptPanelBeltItem && sgfPanelBeltHover)
 			UIPanelDrawBeltBoxSquare(dwPlace, 1);

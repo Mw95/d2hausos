@@ -195,12 +195,14 @@ static DWORD __stdcall QServer98Thread(void *pContext)
 					closesocket(hAccepted);
 				else if (QServerAddressFull(ptServer, &tAddress.sin_addr.s_addr))
 				{
-					QServerDropAddress(ptServer, &tAddress.sin_addr.s_addr);
+#line 218
+					QServerDropAddress(ptServer, &tAddress.sin_addr.s_addr, D2_THIS_FILE, __LINE__);
 					closesocket(hAccepted);
 				}
 				else if (!QServerAllowConnect(ptServer, &tAddress.sin_addr.s_addr))
 				{
-					QServerBlockAddress(ptServer, tAddress.sin_addr);
+#line 224
+					QServerBlockAddress(ptServer, tAddress.sin_addr, D2_THIS_FILE, __LINE__);
 					closesocket(hAccepted);
 				}
 				else
@@ -242,7 +244,8 @@ static DWORD __stdcall QServer98Thread(void *pContext)
 				if (nResult == SOCKET_ERROR || !nResult)
 					QServerRemoveClient(ptServer, hSocket);
 				else
-					QServerDisconnect(ptServer, hSocket);
+#line 301
+					QSHackList(ptServer, hSocket);
 			}
 			LeaveCriticalSection(&ptServer->tLock);
 		}

@@ -450,8 +450,7 @@ private:
 		ptElement->~T();
 		STORM_FREE(ptElement, STORM_TYPENAME(T));
 	}
-	virtual T *InternalNew(TSExplicitList<T, LIST_UNSETOFFSET> *ptList, DWORD dwExtraBytes,
-		DWORD dwFlags)
+	virtual T *InternalNew(TSExplicitList<T, LIST_UNSETOFFSET> *ptList, DWORD dwExtraBytes, DWORD dwFlags)
 	{
 		return ptList->NewNode(LINK_AFTER, dwExtraBytes, dwFlags);
 	}
@@ -592,8 +591,7 @@ private:
 		ptElement->~T();
 		STORM_FREE(ptElement, STORM_TYPENAME(T));
 	}
-	virtual T *InternalNew(TSExplicitList<T, LIST_UNSETOFFSET> *ptList, DWORD dwExtraBytes,
-		DWORD dwFlags)
+	virtual T *InternalNew(TSExplicitList<T, LIST_UNSETOFFSET> *ptList, DWORD dwExtraBytes, DWORD dwFlags)
 	{
 		if (N)
 		{

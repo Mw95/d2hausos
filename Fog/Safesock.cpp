@@ -9,6 +9,8 @@
 #include "Safesock.h"
 #include "D2Macros.h"
 
+void __cdecl ErrorManagerLog(const char *pszFormat, ...);
+
 static DWORD sgdwFileOption = 0;
 
 void __fastcall SafesockSetFileOptions(DWORD dwOption, DWORD dwOption2)
@@ -38,9 +40,7 @@ DWORD __fastcall SafesockCloseStormFile(DWORD dwArg)
 	return StormOrdinal253(dwArg);
 }
 
-DWORD __fastcall SafesockReadStormFile(DWORD dwFile, DWORD dwBuffer, DWORD dwBytes, DWORD dwBytesReadOut,
-	DWORD dwOverlapped,
-	DWORD dwCallback)
+DWORD __fastcall SafesockReadStormFile(DWORD dwFile, DWORD dwBuffer, DWORD dwBytes, DWORD dwBytesReadOut, DWORD dwOverlapped, DWORD dwCallback)
 {
 	return StormSFileReadFileEx(dwFile, dwBuffer, dwBytes, dwBytesReadOut, dwOverlapped, dwCallback);
 }
@@ -49,17 +49,13 @@ DWORD __fastcall SafesockGetStormFileSize(DWORD dwFile, DWORD dwFileSizeHighOut)
 	return StormSFileGetFileSize(dwFile, dwFileSizeHighOut);
 }
 
-DWORD __fastcall SafesockSetStormFilePointer(DWORD dwFile, DWORD dwDistance, DWORD dwDistanceHighOut,
-	DWORD dwMethod)
+DWORD __fastcall SafesockSetStormFilePointer(DWORD dwFile, DWORD dwDistance, DWORD dwDistanceHighOut, DWORD dwMethod)
 {
 	return StormSFileSetFilePointer(dwFile, dwDistance, dwDistanceHighOut, dwMethod);
 }
-HANDLE __fastcall SafesockCreateFile(LPCSTR pszFileName, DWORD dwDesiredAccess, DWORD dwShareMode,
-	LPSECURITY_ATTRIBUTES lpSecurityAttributes, DWORD dwCreationDisposition, DWORD dwFlagsAndAttributes,
-	HANDLE hTemplateFile)
+HANDLE __fastcall SafesockCreateFile(LPCSTR pszFileName, DWORD dwDesiredAccess, DWORD dwShareMode, LPSECURITY_ATTRIBUTES lpSecurityAttributes, DWORD dwCreationDisposition, DWORD dwFlagsAndAttributes, HANDLE hTemplateFile)
 {
-	return CreateFileA(pszFileName, dwDesiredAccess, dwShareMode, lpSecurityAttributes, dwCreationDisposition,
-		dwFlagsAndAttributes, hTemplateFile);
+	return CreateFileA(pszFileName, dwDesiredAccess, dwShareMode, lpSecurityAttributes, dwCreationDisposition, dwFlagsAndAttributes, hTemplateFile);
 }
 
 BOOL __fastcall SafesockDeleteFile(LPCSTR pszFileName)
@@ -72,20 +68,17 @@ BOOL __fastcall SafesockCloseHandle(HANDLE hObject)
 	return CloseHandle(hObject);
 }
 
-BOOL __fastcall SafesockReadFile(HANDLE hFile, LPVOID lpBuffer, DWORD dwToRead, LPDWORD lpdwRead,
-	LPOVERLAPPED lpOverlapped)
+BOOL __fastcall SafesockReadFile(HANDLE hFile, LPVOID lpBuffer, DWORD dwToRead, LPDWORD lpdwRead, LPOVERLAPPED lpOverlapped)
 {
 	return ReadFile(hFile, lpBuffer, dwToRead, lpdwRead, lpOverlapped);
 }
 
-BOOL __fastcall SafesockWriteFile(HANDLE hFile, LPCVOID lpBuffer, DWORD dwToWrite, LPDWORD lpdwWritten,
-	LPOVERLAPPED lpOverlapped)
+BOOL __fastcall SafesockWriteFile(HANDLE hFile, LPCVOID lpBuffer, DWORD dwToWrite, LPDWORD lpdwWritten, LPOVERLAPPED lpOverlapped)
 {
 	return WriteFile(hFile, lpBuffer, dwToWrite, lpdwWritten, lpOverlapped);
 }
 
-DWORD __fastcall SafesockSetFilePointer(HANDLE hFile, LONG lDistance, PLONG plDistanceHigh,
-	DWORD dwMoveMethod)
+DWORD __fastcall SafesockSetFilePointer(HANDLE hFile, LONG lDistance, PLONG plDistanceHigh, DWORD dwMoveMethod)
 {
 	return SetFilePointer(hFile, lDistance, plDistanceHigh, dwMoveMethod);
 }
@@ -115,8 +108,7 @@ BOOL __fastcall SafesockCreateDirectories(const char *pszPath)
 		if (!CreateDirectoryA(szDirectory, NULL))
 		{
 			dwError = GetLastError();
-			if ((dwError != ERROR_ALREADY_EXISTS && dwError != ERROR_ACCESS_DENIED)
-				|| !(GetFileAttributesA(szDirectory) & FILE_ATTRIBUTE_DIRECTORY))
+			if ((dwError != ERROR_ALREADY_EXISTS && dwError != ERROR_ACCESS_DENIED) || !(GetFileAttributesA(szDirectory) & FILE_ATTRIBUTE_DIRECTORY))
 			{
 				fResult = FALSE;
 				break;
@@ -189,8 +181,8 @@ DWORD __fastcall SafesockGetFileOption(void)
 	return sgdwFileOption;
 }
 
-static char sgszLocalAddress[256] = { 0 };
-static char sgszAddress[32] = { 0 };
+static char sgszLocalAddress[256] = {0};
+static char sgszAddress[32] = {0};
 
 BOOL __fastcall SafesockStartup(void)
 {
@@ -204,15 +196,12 @@ int __fastcall SafesockCleanup(void)
 	return WSACleanup();
 }
 
-SAFESOCK * __fastcall SafesockConnect(const char *pszHost, DWORD nPort, LPTHREAD_START_ROUTINE pfnThread,
-	LPVOID pThreadArg, const char *pszName)
+SAFESOCK *__fastcall SafesockConnect(const char *pszHost, DWORD nPort, LPTHREAD_START_ROUTINE pfnThread, LPVOID pThreadArg, const char *pszName)
 {
 	return SafesockConnectWithFlags(pszHost, nPort, pfnThread, pThreadArg, pszName, 0);
 }
 
-SAFESOCK * __fastcall SafesockConnectWithFlags(const char *pszHost, u_short nPort,
-	LPTHREAD_START_ROUTINE pfnThread,
-	LPVOID pThreadArg, const char *pszName, DWORD dwFlags)
+SAFESOCK *__fastcall SafesockConnectWithFlags(const char *pszHost, u_short nPort, LPTHREAD_START_ROUTINE pfnThread, LPVOID pThreadArg, const char *pszName, DWORD dwFlags)
 {
 	SAFESOCK *ptSock;
 	WSADATA tWsaData;
@@ -221,6 +210,7 @@ SAFESOCK * __fastcall SafesockConnectWithFlags(const char *pszHost, u_short nPor
 
 	BOOL fNoDelay;
 	BOOL fKeepAlive;
+	int nTimeout;
 	u_long dwNonBlocking;
 	DWORD dwThreadId;
 	DWORD dwError;
@@ -262,6 +252,8 @@ SAFESOCK * __fastcall SafesockConnectWithFlags(const char *pszHost, u_short nPor
 	setsockopt(hSocket, IPPROTO_TCP, TCP_NODELAY, (const char *)&fNoDelay, sizeof(fNoDelay));
 	fKeepAlive = TRUE;
 	setsockopt(hSocket, SOL_SOCKET, SO_KEEPALIVE, (const char *)&fKeepAlive, sizeof(fKeepAlive));
+	nTimeout = 3000;
+	setsockopt(hSocket, SOL_SOCKET, SO_SNDTIMEO, (const char *)&nTimeout, sizeof(nTimeout));
 	fAsync = dwFlags & 1;
 	if (fAsync)
 	{
@@ -280,13 +272,14 @@ SAFESOCK * __fastcall SafesockConnectWithFlags(const char *pszHost, u_short nPor
 			ptSock->dwError = dwError;
 			ptSock->dwFailedStep = 3;
 			DeleteCriticalSection(&ptSock->tLock);
-#line 242
+#line 248
 			D2FREE2(ptSock);
 			return NULL;
 		}
 	}
 	if (!sgszLocalAddress[0] || !inet_addr(sgszLocalAddress))
-	{ int nLength;
+	{
+		int nLength;
 		nLength = sizeof(tLocal);
 		if (getsockname(hSocket, (SOCKADDR *)&tLocal, &nLength) != SOCKET_ERROR)
 			strcpy(sgszLocalAddress, inet_ntoa(tLocal.sin_addr));
@@ -309,7 +302,7 @@ void __fastcall SafesockClose(SAFESOCK *ptSock)
 		ptSock->dwFailedStep = 5;
 	}
 	DeleteCriticalSection(&ptSock->tLock);
-#line 311
+#line 317
 	D2FREE2(ptSock);
 }
 
@@ -350,7 +343,15 @@ int __fastcall SafesockSend(SAFESOCK *ptSock, const char *pBuffer, int nLength)
 
 int __fastcall SafesockSendUnlocked(SAFESOCK *ptSock, const char *pBuffer, int nLength)
 {
-	return send(ptSock->hSocket, pBuffer, nLength, 0);
+	int nResult;
+
+	nResult = send(ptSock->hSocket, pBuffer, nLength, 0);
+	if (WSAGetLastError() == WSAETIMEDOUT)
+	{
+		ErrorManagerLog("ERROR: Disconnecting socket due to WSAETIMEDOUT\n");
+		closesocket(ptSock->hSocket);
+	}
+	return nResult;
 }
 
 void __fastcall SafesockLock(SAFESOCK *ptSock)
@@ -405,7 +406,7 @@ BOOL __fastcall SafesockGetPeerName(SAFESOCK *ptSock, SOCKADDR *ptAddress, int *
 	return nResult != SOCKET_ERROR;
 }
 
-const char * __fastcall SafesockGetLocalAddress(void)
+const char *__fastcall SafesockGetLocalAddress(void)
 {
 	SOCKADDR_IN tLocal;
 	SOCKADDR_IN tAddress;
@@ -439,13 +440,12 @@ const char * __fastcall SafesockGetLocalAddress(void)
 			closesocket(hSocket);
 		}
 	}
-	sprintf(sgszLocalAddress, "%d.%d.%d.%d", tLocal.sin_addr.S_un.S_un_b.s_b1,
-		tLocal.sin_addr.S_un.S_un_b.s_b2, tLocal.sin_addr.S_un.S_un_b.s_b3, tLocal.sin_addr.S_un.S_un_b.s_b4);
+	sprintf(sgszLocalAddress, "%d.%d.%d.%d", tLocal.sin_addr.S_un.S_un_b.s_b1, tLocal.sin_addr.S_un.S_un_b.s_b2, tLocal.sin_addr.S_un.S_un_b.s_b3, tLocal.sin_addr.S_un.S_un_b.s_b4);
 	WSACleanup();
 	return sgszLocalAddress;
 }
 
-const char * __fastcall SafesockAddressToString(u_long dwAddress)
+const char *__fastcall SafesockAddressToString(u_long dwAddress)
 {
 	struct in_addr tAddress;
 
@@ -461,7 +461,7 @@ BOOL __fastcall SafesockGetError(SAFESOCK *ptSock, DWORD *pdwStep, DWORD *pdwErr
 	return TRUE;
 }
 
-const char * __fastcall SafesockResolve(const char *pszHost)
+const char *__fastcall SafesockResolve(const char *pszHost)
 {
 	WSADATA tWsaData;
 	HOSTENT *ptHost;
@@ -497,7 +497,7 @@ BOOL __fastcall SafesockSetNonBlocking(SAFESOCK *ptSock, u_long dwNonBlocking)
 	return TRUE;
 }
 
-#define SAFESOCK_ROTL(x, n)	(((x) << ((n) & 31)) | ((x) >> (32 - ((n) & 31))))
+#define SAFESOCK_ROTL(x, n) (((x) << ((n) & 31)) | ((x) >> (32 - ((n) & 31))))
 
 typedef struct
 {
@@ -526,8 +526,7 @@ void __fastcall SafesockDigestFirstBlock(DWORD *pdwDigest, const BYTE *pbData, D
 			memset(tCtx.abBlock + dwChunk, 0, 64 - dwChunk);
 		memcpy(adwW, tCtx.abBlock, 64);
 		for (i = 16; 80 > i; i++)
-			adwW[i] = SAFESOCK_ROTL(1,
-				adwW[i - 3] ^ adwW[i - 8] ^ adwW[i - 14] ^ adwW[i - 16]);
+			adwW[i] = SAFESOCK_ROTL(1, adwW[i - 3] ^ adwW[i - 8] ^ adwW[i - 14] ^ adwW[i - 16]);
 		dwA = tCtx.adwState[0];
 		dwB = tCtx.adwState[1];
 		dwC = tCtx.adwState[2];

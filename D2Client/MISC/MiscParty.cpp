@@ -1,8 +1,8 @@
 #include "D2Client.h"
 
 static BOOL sgfPetsShown = 1;
-static HCELFILE sgahPetIcons[NUM_PETICONS] = { 0 };
-static BYTE sgabPetColors[3] = { 0 };
+static HCELFILE sgahPetIcons[NUM_PETICONS] = {0};
+static BYTE sgabPetColors[3] = {0};
 static void __fastcall PartyDrawLifeBar(DWORD dwId, int nX, DWORD dwPetType);
 static void __fastcall PartyDrawLabel(WORD *pwszText, int nX, int nY, DWORD dwArg);
 static void __fastcall PartyDrawCount(int nCount, int nX);
@@ -16,7 +16,7 @@ void __fastcall PartyLoadIcons(void)
 		"Hireables\\Act2HireableIcon", "Hireables\\Act3HireableIcon", "Hireables\\SkeletonIcon",
 		"Hireables\\SkeletonMageIcon", "Hireables\\RevivedIcon", "Hireables\\earthgolumicon",
 		"Hireables\\bloodgolumicon", "Hireables\\metalgolumicon", "Hireables\\firegolumicon",
-		"Hireables\\ValkarieIcon" };
+		"Hireables\\ValkarieIcon"};
 	int i;
 
 	for (i = 0; i < NUM_PETICONS; i++)

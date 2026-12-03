@@ -73,8 +73,7 @@ struct IDASTARCONTEXT
 };
 typedef struct IDASTARCONTEXT IDASTARCONTEXT, *PTIDASTARCONTEXT;
 
-static PTIDASTARNODE __fastcall IDAstarSearch(PTIDASTARCONTEXT ptContext, int nThreshold,
-	PTPATHINFO ptPathInfo);
+static PTIDASTARNODE __fastcall IDAstarSearch(PTIDASTARCONTEXT ptContext, int nThreshold, PTPATHINFO ptPathInfo);
 static void __fastcall IDAstarTurn(PTIDASTARNODE ptNode, PTIDASTARCONTEXT ptContext);
 
 static __inline int ABS(int nValue)	{ return nValue < 0 ? -nValue : nValue; }
@@ -88,8 +87,7 @@ static __inline int IDAstarEstimate(struct TARGETCOORD tFrom, struct TARGETCOORD
 	return (nDX < nDY ? nDX : nDY) + (nDX > nDY ? nDX : nDY) * 2;
 }
 
-static PTIDASTARNODE IDAstarRunPasses(PTIDASTARCONTEXT ptContext, PTIDASTARNODE ptRootInit, int nThreshold,
-	PTPATHINFO ptPathInfo)
+static PTIDASTARNODE IDAstarRunPasses(PTIDASTARCONTEXT ptContext, PTIDASTARNODE ptRootInit, int nThreshold, PTPATHINFO ptPathInfo)
 {
 	PTIDASTARNODE ptFound;
 	int nReach;
@@ -254,8 +252,7 @@ int __fastcall IDAstarFindPath(PTPATHINFO ptPathInfo)
 static void __fastcall IDAstarTurn(PTIDASTARNODE ptNode, PTIDASTARCONTEXT ptContext)
 {
 	if (ptContext->fRandom)
-		ptNode->nDir = (sgcanIDAstarRandomTurn[SeedNext(ptContext->ptSeed) & 31] + *ptNode->pnTurn +
-			ptNode->nDir) & 7;
+		ptNode->nDir = (sgcanIDAstarRandomTurn[SeedNext(ptContext->ptSeed) & 31] + *ptNode->pnTurn + ptNode->nDir) & 7;
 	else
 		ptNode->nDir = (*ptNode->pnTurn + ptNode->nDir) & 7;
 }
@@ -307,14 +304,12 @@ static __inline PTIDASTARNODE IDAstarNewChild(PTIDASTARCONTEXT ptContext)
 static __inline void IDAstarFirstTurn(PTIDASTARNODE ptNode, PTIDASTARCONTEXT ptContext)
 {
 	if (ptContext->fRandom)
-		ptNode->nDir = (sgcanIDAstarRandomTurn[SeedNext(ptContext->ptSeed) & 31] + ptNode->ptParent->nDir +
-			*ptNode->pnTurn) & 7;
+		ptNode->nDir = (sgcanIDAstarRandomTurn[SeedNext(ptContext->ptSeed) & 31] + ptNode->ptParent->nDir + *ptNode->pnTurn) & 7;
 	else
 		ptNode->nDir = (ptNode->ptParent->nDir + *ptNode->pnTurn) & 7;
 }
 
-static PTIDASTARNODE __fastcall IDAstarSearch(PTIDASTARCONTEXT ptContext, int nThreshold,
-	PTPATHINFO ptPathInfo)
+static PTIDASTARNODE __fastcall IDAstarSearch(PTIDASTARCONTEXT ptContext, int nThreshold, PTPATHINFO ptPathInfo)
 {
 	PTIDASTARNODE ptNode;
 	PTIDASTARNODE ptChild;
@@ -342,8 +337,7 @@ static PTIDASTARNODE __fastcall IDAstarSearch(PTIDASTARCONTEXT ptContext, int nT
 		tNext.wY = (WORD)(ptNode->tCoord.wY + sgcanIDAstarDirOffsets[ptNode->nDir][1]);
 		pnCost = &ptContext->anCost[(tNext.wY + ptContext->nOffsetY) * ptContext->nStride +
 			ptContext->nOffsetX + tNext.wX];
-		if (*pnCost == 0 && D2CommonCollisnTestPatternAnyRaw((DWORD)ptPathInfo->hRoomStart, tNext.wX,
-			tNext.wY, ptPathInfo->dwCollisionPattern, ptPathInfo->dwCollisionTestMask))
+		if (*pnCost == 0 && D2CommonCollisnTestPatternAnyRaw((DWORD)ptPathInfo->hRoomStart, tNext.wX, tNext.wY, ptPathInfo->dwCollisionPattern, ptPathInfo->dwCollisionTestMask))
 		{
 			*pnCost = 1;
 			ptNode = IDAstarNextTry(ptNode, ptContext);

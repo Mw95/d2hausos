@@ -5,15 +5,15 @@
 
 extern char *const gpszD2WinDll;
 
-static HD2ARCHIVE sghArchiveMusic = { 0 };
-static HD2ARCHIVE sghArchiveSpeech = { 0 };
-static HD2ARCHIVE sghArchiveUnknown = { 0 };
-static HD2ARCHIVE sghArchiveChar = { 0 };
-static HD2ARCHIVE sghArchiveData = { 0 };
-static HD2ARCHIVE sghArchiveVideo = { 0 };
-static HD2ARCHIVE sghArchiveDelta = { 0 };
-static HD2ARCHIVE sghArchivePatch = { 0 };
-static HD2ARCHIVE sghArchiveSfx = { 0 };
+static HD2ARCHIVE sghArchiveMusic = {0};
+static HD2ARCHIVE sghArchiveSpeech = {0};
+static HD2ARCHIVE sghArchiveUnknown = {0};
+static HD2ARCHIVE sghArchiveChar = {0};
+static HD2ARCHIVE sghArchiveData = {0};
+static HD2ARCHIVE sghArchiveVideo = {0};
+static HD2ARCHIVE sghArchiveDelta = {0};
+static HD2ARCHIVE sghArchivePatch = {0};
+static HD2ARCHIVE sghArchiveSfx = {0};
 
 HCELFILE __fastcall D2WinArchiveLoadCel(const char *pszName, DWORD eType)
 {
@@ -55,14 +55,12 @@ void __fastcall D2WinArchiveFreeCel(HCELFILE hCelFile)
 
 BOOL __fastcall D2WinArchiveAskPlayDisc(void)
 {
-	return MessageBoxA(D2gfxWindowGetHandle(), "Insert Play Disc", "Diablo II",
-		MB_OKCANCEL | MB_ICONEXCLAMATION) == IDOK;
+	return MessageBoxA(D2gfxWindowGetHandle(), "Insert Play Disc", "Diablo II", MB_OKCANCEL | MB_ICONEXCLAMATION) == IDOK;
 }
 
 BOOL __fastcall D2WinArchiveAskCinematicsDisc(void)
 {
-	return MessageBoxA(D2gfxWindowGetHandle(), "Insert Cinematics Disc", "Diablo II",
-		MB_OKCANCEL | MB_ICONEXCLAMATION) == IDOK;
+	return MessageBoxA(D2gfxWindowGetHandle(), "Insert Cinematics Disc", "Diablo II", MB_OKCANCEL | MB_ICONEXCLAMATION) == IDOK;
 }
 
 BOOL __fastcall D2WinArchiveOpenInstalled(void)

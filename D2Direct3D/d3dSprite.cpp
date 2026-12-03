@@ -169,8 +169,7 @@ static inline BOOL D3DSpriteOnScreen(const D3DTLVERTEX *ptVertex)
 static void __fastcall D3DSpriteSetTexSize(D3DSPRITEINFO *ptInfo);
 static BOOL __fastcall D3DSpriteLoadTexture(D3DSPRITEINFO *ptInfo, const BYTE *pbPreMap, BYTE bColor, int nSlot);
 
-BOOL __fastcall D3DDrawCelPerspective(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode,
-	int nBoundary, const BYTE *pbPreMap)
+BOOL __fastcall D3DDrawCelPerspective(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, int nBoundary, const BYTE *pbPreMap)
 {
 	D3DSPRITEINFO tInfo;
 	int i;
@@ -247,8 +246,7 @@ BOOL __fastcall D3DDrawCelPerspective(D2CELCONTEXT *ptCelContext, int nX, int nY
 		for (i = 0; i < 4; i++)
 			sgatSpriteVertex[i].flX += 160.0f;
 	}
-	if (!D3DSpriteOnScreen(&sgatSpriteVertex[0]) && !D3DSpriteOnScreen(&sgatSpriteVertex[1])
-		&& !D3DSpriteOnScreen(&sgatSpriteVertex[2]) && !D3DSpriteOnScreen(&sgatSpriteVertex[3]))
+	if (!D3DSpriteOnScreen(&sgatSpriteVertex[0]) && !D3DSpriteOnScreen(&sgatSpriteVertex[1]) && !D3DSpriteOnScreen(&sgatSpriteVertex[2]) && !D3DSpriteOnScreen(&sgatSpriteVertex[3]))
 		return TRUE;
 	bAlpha = D3DSpriteSetAlpha(nMode);
 	if (!D3DSpriteLoadTexture(&tInfo, pbPreMap, 0, 1))
@@ -364,14 +362,10 @@ static BOOL __fastcall D3DSpriteLoadTexture(D3DSPRITEINFO *ptInfo, const BYTE *p
 	{
 	case 1:
 	case 4:
-		D2CMPCelContextDraw(ptInfo->ptCelContext, -ptInfo->nXOffset,
-			ptInfo->nTexHeight - ptInfo->nYOffset - 1, 0, 0, sgpbDecompressionBuffer,
-			ptInfo->nTexHeight, ptInfo->nTexWidth, 0, 0, pbPreMap);
+		D2CMPCelContextDraw(ptInfo->ptCelContext, -ptInfo->nXOffset, ptInfo->nTexHeight - ptInfo->nYOffset - 1, 0, 0, sgpbDecompressionBuffer, ptInfo->nTexHeight, ptInfo->nTexWidth, 0, 0, pbPreMap);
 		break;
 	case 2:
-		D2CMPCelContextDraw(ptInfo->ptCelContext, -ptInfo->nXOffset,
-			ptInfo->nTexHeight - ptInfo->nYOffset - 1, 0, 0, sgpbDecompressionBuffer,
-			ptInfo->nTexHeight, ptInfo->nTexWidth, 0, 0, pbPreMap);
+		D2CMPCelContextDraw(ptInfo->ptCelContext, -ptInfo->nXOffset, ptInfo->nTexHeight - ptInfo->nYOffset - 1, 0, 0, sgpbDecompressionBuffer, ptInfo->nTexHeight, ptInfo->nTexWidth, 0, 0, pbPreMap);
 		pbTo = sgpbDecompressionBuffer;
 		pbMap = gptEnvInfo->pbColorMap;
 		for (n = 0; n < ptInfo->nTexSize; pbTo++, n++)
@@ -381,9 +375,7 @@ static BOOL __fastcall D3DSpriteLoadTexture(D3DSPRITEINFO *ptInfo, const BYTE *p
 		}
 		break;
 	case 3:
-		D2CMPCelContextDraw(ptInfo->ptCelContext, 1 - ptInfo->nXOffset,
-			ptInfo->nTexHeight - ptInfo->nYOffset - 2, 0, 0, sgpbDecompressionBuffer,
-			ptInfo->nTexHeight, ptInfo->nTexWidth, 0, 0, 0);
+		D2CMPCelContextDraw(ptInfo->ptCelContext, 1 - ptInfo->nXOffset, ptInfo->nTexHeight - ptInfo->nYOffset - 2, 0, 0, sgpbDecompressionBuffer, ptInfo->nTexHeight, ptInfo->nTexWidth, 0, 0, 0);
 #line 367
 		D2ASSERT(sgpbHighlightBuffer);
 #line 368
@@ -415,9 +407,7 @@ static BOOL __fastcall D3DSpriteLoadTexture(D3DSPRITEINFO *ptInfo, const BYTE *p
 		D3DLogDDError("Failed to lock memory surface", hResult);
 #line 405
 	D2ASSERT(ddsd.dwFlags & DDSD_PITCH);
-	D3DExpandToWords(pbSource, (WORD *)ddsd.pbSurface, ptInfo->nTexWidth, ptInfo->nTexHeight,
-		ddsd.nPitch >> 1,
-		ptInfo->nTexHeight);
+	D3DExpandToWords(pbSource, (WORD *)ddsd.pbSurface, ptInfo->nTexWidth, ptInfo->nTexHeight, ddsd.nPitch >> 1, ptInfo->nTexHeight);
 	hResult = lpddsMemory->lpVtbl->pfnUnlock(lpddsMemory, NULL);
 	if (hResult)
 		D3DLogDDError("Failed to unlock memory surface", hResult);
@@ -431,9 +421,7 @@ static BOOL __fastcall D3DSpriteLoadTexture(D3DSPRITEINFO *ptInfo, const BYTE *p
 	return TRUE;
 }
 
-static void __fastcall D3DSpriteDrawQuad(D3DSPRITEINFO *ptInfo, int nX, int nY, DWORD dwColor, int nPalette,
-	BYTE bAlpha,
-	BOOL fPalette, DWORD dwUnused);
+static void __fastcall D3DSpriteDrawQuad(D3DSPRITEINFO *ptInfo, int nX, int nY, DWORD dwColor, int nPalette, BYTE bAlpha, BOOL fPalette, DWORD dwUnused);
 
 static inline BOOL D3DSpriteOffScreen(const D3DSPRITEINFO *ptInfo, int nX, int nY)
 {
@@ -453,8 +441,7 @@ static inline BOOL D3DSpriteOffScreen(const D3DSPRITEINFO *ptInfo, int nX, int n
 	return FALSE;
 }
 
-BOOL __fastcall D3DDrawCel(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode,
-	const BYTE *pbPreMap)
+BOOL __fastcall D3DDrawCel(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, const BYTE *pbPreMap)
 {
 	D3DSPRITEINFO tInfo;
 	BYTE bAlpha;
@@ -475,9 +462,7 @@ BOOL __fastcall D3DDrawCel(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwC
 	return TRUE;
 }
 
-static void __fastcall D3DSpriteDrawQuad(D3DSPRITEINFO *ptInfo, int nX, int nY, DWORD dwColor, int nPalette,
-	BYTE bAlpha,
-	BOOL fPalette, DWORD dwUnused)
+static void __fastcall D3DSpriteDrawQuad(D3DSPRITEINFO *ptInfo, int nX, int nY, DWORD dwColor, int nPalette, BYTE bAlpha, BOOL fPalette, DWORD dwUnused)
 {
 	const BYTE *pbEntry;
 	int nLeft;
@@ -559,8 +544,7 @@ static void __fastcall D3DSpriteDrawQuad(D3DSPRITEINFO *ptInfo, int nX, int nY, 
 	glpDevice->lpVtbl->field_70(glpDevice, 6, 452, sgatSpriteVertex, 4, 28);
 }
 
-BOOL __fastcall D3DDrawCelPalette(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode,
-	int nPalette)
+BOOL __fastcall D3DDrawCelPalette(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, int nPalette)
 {
 	D3DSPRITEINFO tInfo;
 	BYTE bAlpha;
@@ -577,8 +561,7 @@ BOOL __fastcall D3DDrawCelPalette(D2CELCONTEXT *ptCelContext, int nX, int nY, DW
 	return TRUE;
 }
 
-void __fastcall D3DSpriteDrawRows(D2CELCONTEXT *ptCelContext, int nX, int nY, int nFromBottom, int nRows,
-	int nMode)
+void __fastcall D3DSpriteDrawRows(D2CELCONTEXT *ptCelContext, int nX, int nY, int nFromBottom, int nRows, int nMode)
 {
 	D3DSPRITEINFO tInfo;
 	float fPerTexel;

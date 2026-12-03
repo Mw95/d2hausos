@@ -6,28 +6,28 @@
 
 struct SMACK
 {
- 	DWORD		unobserved_000;
- 	DWORD		dwWidth;
- 	DWORD		dwHeight;
- 	DWORD		dwNumFrames;
- 	BYTE		unobserved_010[884 - 16];
- 	DWORD		dwFrameNum;
+	DWORD unobserved_000;
+	DWORD dwWidth;
+	DWORD dwHeight;
+	DWORD dwNumFrames;
+	BYTE unobserved_010[884 - 16];
+	DWORD dwFrameNum;
 };
 
 struct D3DSMACKVIDEO
 {
- 	SMACK		*ptSmack;
- 	int			nX;
- 	int			nY;
+	SMACK *ptSmack;
+	int nX;
+	int nY;
 };
 
 static BYTE *sglpSmackBigBuffer = 0;
-static D3DTLVERTEX sgatSmackVertex[4] = { 0 };
+static D3DTLVERTEX sgatSmackVertex[4] = {0};
 static DWORD sgfSmackActive = 0;
-static D3DSURFACE *sgalpddsSmackMemory[2] = { 0 };
-static D3DTEXTURE *sgalptexSmackMemory[2] = { 0 };
-static D3DSURFACE *sgalpddsSmackDevice[2] = { 0 };
-static D3DTEXTURE *sgalptexSmackDevice[2] = { 0 };
+static D3DSURFACE *sgalpddsSmackMemory[2] = {0};
+static D3DTEXTURE *sgalptexSmackMemory[2] = {0};
+static D3DSURFACE *sgalpddsSmackDevice[2] = {0};
+static D3DTEXTURE *sgalptexSmackDevice[2] = {0};
 
 static void __fastcall D3DSmackUpload(void);
 

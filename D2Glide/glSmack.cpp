@@ -6,27 +6,27 @@
 
 struct SMACK
 {
- 	DWORD		unobserved_000;
- 	int			dwWidth;
- 	int			dwHeight;
- 	DWORD		dwNumFrames;
- 	BYTE		unobserved_010[884 - 16];
- 	DWORD		dwFrameNum;
+	DWORD unobserved_000;
+	int dwWidth;
+	int dwHeight;
+	DWORD dwNumFrames;
+	BYTE unobserved_010[884 - 16];
+	DWORD dwFrameNum;
 };
 
 struct GLSMACKVIDEO
 {
- 	SMACK		*ptSmack;
- 	int			nX;
- 	int			nY;
+	SMACK *ptSmack;
+	int nX;
+	int nY;
 };
-static GLTEXINFO sgtSmackTexInfoA = { 8, 8, 2, 10, NULL };
-static GLTEXINFO sgtSmackTexInfoB = { 8, 8, 2, 10, NULL };
+static GLTEXINFO sgtSmackTexInfoA = {8, 8, 2, 10, NULL};
+static GLTEXINFO sgtSmackTexInfoB = {8, 8, 2, 10, NULL};
 
 static BYTE *sgpbSmackHalfA = 0;
 static BYTE *sgpbSmackHalfB = 0;
 static BYTE *sglpSmackBigBuffer = 0;
-static GLVERTEX sgatSmackVertex[4] = { 0 };
+static GLVERTEX sgatSmackVertex[4] = {0};
 static DWORD sgdwSmackAddressA = 0;
 static DWORD sgdwSmackAddressB = 0;
 static BOOL sgfSmackActive = 0;

@@ -56,12 +56,10 @@ struct ASTARCONTEXT
 typedef struct ASTARCONTEXT ASTARCONTEXT, *PTASTARCONTEXT;
 
 static void __fastcall IDAstarAddClosed(PTASTARCONTEXT ptContext, PTASTARNODE ptNode);
-static BOOL __fastcall IDAstarExpand(PTPATHINFO ptPathInfo, PTASTARCONTEXT ptContext, PTASTARNODE ptNode,
-	struct TARGETCOORD tTarget);
+static BOOL __fastcall IDAstarExpand(PTPATHINFO ptPathInfo, PTASTARCONTEXT ptContext, PTASTARNODE ptNode, struct TARGETCOORD tTarget);
 static PTASTARNODE __fastcall IDAstarNewNode(PTASTARCONTEXT ptContext);
 static inline void __fastcall IDAstarAddOpen(PTASTARCONTEXT ptContext, PTASTARNODE ptNode);
-static inline BOOL __fastcall IDAstarVisit(PTPATHINFO ptPathInfo, PTASTARCONTEXT ptContext, PTASTARNODE ptNode,
-	struct TARGETCOORD tNext, struct TARGETCOORD tTarget);
+static inline BOOL __fastcall IDAstarVisit(PTPATHINFO ptPathInfo, PTASTARCONTEXT ptContext, PTASTARNODE ptNode, struct TARGETCOORD tNext, struct TARGETCOORD tTarget);
 static int __stdcall IDAstarDistance(struct TARGETCOORD tFrom, struct TARGETCOORD tTo);
 static int __fastcall IDAstarBuildPath(PTASTARNODE ptNode, PTPATHINFO ptPathInfo);
 
@@ -132,8 +130,7 @@ static int IDAstarRunSearch(PTPATHINFO ptPathInfo)
 	ptBest = NULL;
 	while ((ptNode = IDAstarTakeFirst(&tContext)) != NULL)
 	{
-		if (ptBest == NULL || ptNode->nDistance < ptBest->nDistance ||
-			(ptNode->nDistance == ptBest->nDistance && ptNode->nCost > ptBest->nCost + 5))
+		if (ptBest == NULL || ptNode->nDistance < ptBest->nDistance || (ptNode->nDistance == ptBest->nDistance && ptNode->nCost > ptBest->nCost + 5))
 			ptBest = ptNode;
 		if (ptNode->nDistance == 0)
 			break;
@@ -159,14 +156,7 @@ int __fastcall PathFindAStar(PTPATHINFO ptPathInfo)
 		dwPattern = ptPathInfo->dwCollisionPattern;
 		dwMask = ptPathInfo->dwCollisionTestMask;
 		nX = ptPathInfo->tTargetCoord.wX;
-		if (D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, nX - 2, nY - 2, dwPattern, dwMask) &&
-			D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, nX - 2, nY + 2, dwPattern, dwMask) &&
-			D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, nX + 2, nY - 2, dwPattern, dwMask) &&
-			D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, nX + 2, nY + 2, dwPattern, dwMask) &&
-			D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, nX - 2, nY, dwPattern, dwMask) &&
-			D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, nX, nY - 2, dwPattern, dwMask) &&
-			D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, nX + 2, nY, dwPattern, dwMask) &&
-			D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, nX, nY + 2, dwPattern, dwMask))
+		if (D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, nX - 2, nY - 2, dwPattern, dwMask) && D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, nX - 2, nY + 2, dwPattern, dwMask) && D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, nX + 2, nY - 2, dwPattern, dwMask) && D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, nX + 2, nY + 2, dwPattern, dwMask) && D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, nX - 2, nY, dwPattern, dwMask) && D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, nX, nY - 2, dwPattern, dwMask) && D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, nX + 2, nY, dwPattern, dwMask) && D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, nX, nY + 2, dwPattern, dwMask))
 			return 0;
 	}
 	return IDAstarRunSearch(ptPathInfo);
@@ -181,8 +171,7 @@ static void __fastcall IDAstarAddClosed(PTASTARCONTEXT ptContext, PTASTARNODE pt
 	ptContext->aptClosed[nHash] = ptNode;
 }
 
-static BOOL __fastcall IDAstarExpand(PTPATHINFO ptPathInfo, PTASTARCONTEXT ptContext, PTASTARNODE ptNode,
-	struct TARGETCOORD tTarget)
+static BOOL __fastcall IDAstarExpand(PTPATHINFO ptPathInfo, PTASTARCONTEXT ptContext, PTASTARNODE ptNode, struct TARGETCOORD tTarget)
 {
 	GAMEROOM *hRoom;
 	DWORD dwPattern;
@@ -194,43 +183,35 @@ static BOOL __fastcall IDAstarExpand(PTPATHINFO ptPathInfo, PTASTARCONTEXT ptCon
 	dwMask = ptPathInfo->dwCollisionTestMask;
 	tNext.wX = (WORD)(ptNode->tCoord.wX - 1);
 	tNext.wY = (WORD)(ptNode->tCoord.wY - 1);
-	if (!D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) &&
-		!IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
+	if (!D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) && !IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
 		return FALSE;
 	tNext.wX = (WORD)(ptNode->tCoord.wX - 1);
 	tNext.wY = (WORD)(ptNode->tCoord.wY + 1);
-	if (!D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) &&
-		!IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
+	if (!D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) && !IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
 		return FALSE;
 	tNext.wX = (WORD)(ptNode->tCoord.wX + 1);
 	tNext.wY = (WORD)(ptNode->tCoord.wY - 1);
-	if (!D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) &&
-		!IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
+	if (!D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) && !IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
 		return FALSE;
 	tNext.wX = (WORD)(ptNode->tCoord.wX + 1);
 	tNext.wY = (WORD)(ptNode->tCoord.wY + 1);
-	if (!D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) &&
-		!IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
+	if (!D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) && !IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
 		return FALSE;
 	tNext.wX = (WORD)(ptNode->tCoord.wX - 1);
 	tNext.wY = ptNode->tCoord.wY;
-	if (!D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) &&
-		!IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
+	if (!D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) && !IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
 		return FALSE;
 	tNext.wX = ptNode->tCoord.wX;
 	tNext.wY = (WORD)(ptNode->tCoord.wY - 1);
-	if (!D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) &&
-		!IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
+	if (!D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) && !IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
 		return FALSE;
 	tNext.wX = (WORD)(ptNode->tCoord.wX + 1);
 	tNext.wY = ptNode->tCoord.wY;
-	if (!D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) &&
-		!IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
+	if (!D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) && !IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
 		return FALSE;
 	tNext.wX = ptNode->tCoord.wX;
 	tNext.wY = (WORD)(ptNode->tCoord.wY + 1);
-	if (!D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) &&
-		!IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
+	if (!D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) && !IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
 		return FALSE;
 	return TRUE;
 }
@@ -250,8 +231,7 @@ static int __stdcall IDAstarDistance(struct TARGETCOORD tFrom, struct TARGETCOOR
 	return nDX + nDY * 2;
 }
 
-static PTASTARNODE __fastcall IDAstarFindOpen(PTASTARCONTEXT ptContext,
-	struct TARGETCOORD tCoord)
+static PTASTARNODE __fastcall IDAstarFindOpen(PTASTARCONTEXT ptContext, struct TARGETCOORD tCoord)
 {
 	PTASTARNODE ptNode;
 
@@ -263,8 +243,7 @@ static PTASTARNODE __fastcall IDAstarFindOpen(PTASTARCONTEXT ptContext,
 	return NULL;
 }
 
-static PTASTARNODE __fastcall IDAstarFindClosed(PTASTARCONTEXT ptContext,
-	struct TARGETCOORD tCoord)
+static PTASTARNODE __fastcall IDAstarFindClosed(PTASTARCONTEXT ptContext, struct TARGETCOORD tCoord)
 {
 	PTASTARNODE ptNode;
 
@@ -349,8 +328,7 @@ static PTASTARNODE __fastcall IDAstarNewNode(PTASTARCONTEXT ptContext)
 	return ptNode;
 }
 
-static inline BOOL __fastcall IDAstarVisit(PTPATHINFO ptPathInfo, PTASTARCONTEXT ptContext, PTASTARNODE ptNode,
-	struct TARGETCOORD tNext, struct TARGETCOORD tTarget)
+static inline BOOL __fastcall IDAstarVisit(PTPATHINFO ptPathInfo, PTASTARCONTEXT ptContext, PTASTARNODE ptNode, struct TARGETCOORD tNext, struct TARGETCOORD tTarget)
 {
 	PTASTARNODE ptFound;
 	short nCost;

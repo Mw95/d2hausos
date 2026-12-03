@@ -1,37 +1,37 @@
 # Diablo II Hausos
 
-Decompiled source code of Diablo II 1.00, reconstructed from the original binaries, that builds to modules
+Decompiled source code of Diablo II 1.01, reconstructed from the original binaries, that builds to modules
 byte-for-byte identical to the originals. A module is added
-here once its build matches the original; the modules so far:
+here once its build matches the original; the modules so far (D2Server.dll and D2MultiLAN.dll are not in the 1.01
+patch: theirs are the 1.00 files):
 
 | file | size | sha256 |
 |---|---|---|
-| `D2Net.dll` | 49,152 | `7876cc8dfe779102f1218a5c7352a6962c95e366ddd524e454332faf9554d0fc` |
-| `D2Lang.dll` | 110,592 | `74ae0debb325048a1ae76f8360f5a826203fa3627fc02f8a62aaa3ae0d305a4b` |
-| `D2MCPClient.dll` | 53,248 | `2dba706661c163302c3900b1a640b6136f8954d6d3fc735d6882fc1331bfc523` |
-| `D2Gdi.dll` | 57,344 | `84511be68e9f25c805ea755c1444544338d093a0348ccfa30d2dd8ce9ab907a8` |
-| `D2DDraw.dll` | 118,784 | `2650e8a49d6a8c09fe1f3c3425873e94a9b3125ea95de98ba447e025940d9cbb` |
-| `D2sound.dll` | 143,360 | `d403adb406b93c76c8c0d1bea131b648754fca3a8337120314bfe3e0f6e3b06c` |
-| `D2Launch.dll` | 212,992 | `94ec7c4a04e5020aa5eaca8a0a80904393ce774af8315294a55fc6385e6a1e6c` |
-| `D2Multi.dll` | 184,320 | `5dccb996981f60ac2bc5fcaea4e9f033dc1c1ccb4fab9b8d608b76de9fa7fd4f` |
-| `D2Glide.dll` | 139,264 | `34bcf5a35fd5197dd859ab0d704460ae007d16095f7693f48d47a7db88cda381` |
-| `D2Direct3D.dll` | 172,032 | `1a070bb5c8ee4d159a333a1abd0cad5608ede2fa12cdd70e14e3e1b1e96291b1` |
-| `D2Game.dll` | 802,816 | `695024b9f2c9f0e9446a1b224d823d4a8d5f9424b6cc314953f01a5a34eaebc4` |
-| `D2Common.dll` | 724,992 | `6e8b73325ec6b885213ecc9a98017ec5cf6d6984ff4a2735c73a3f3595e0544c` |
+| `D2Net.dll` | 49,152 | `33cd7570450dd582ea5a7077b63572d82df44f368828a5e19650b9e66d81b8c5` |
+| `D2Lang.dll` | 110,592 | `cca0cf7fc6778bfc6caa7e3a17fcf0ba3ae6b1bc9fd9245b767790c79dce460d` |
+| `D2MCPClient.dll` | 53,248 | `2aa6c3b2989f21f9c3de212b375b21202eb90ddf90a3d9301353b0c7058ab9be` |
+| `D2Gdi.dll` | 57,344 | `0441a736de48082ac1c74152fe6e11c84d4b32e72bdbca21a4fb175eed70f93c` |
+| `D2DDraw.dll` | 118,784 | `ca0ad615a4338676c8298e4d206dc53cf07b7938b723d3cbed7c25e7f6b80e0f` |
+| `D2sound.dll` | 143,360 | `d434fda568b8338cc0bd1db3a2558337d2f4d2b56cd05ba172187efdf0e2667d` |
+| `D2Launch.dll` | 212,992 | `5ae6fe91f5cca58d681d8ced1484c9478477c8f2ba152a64a6ff4f220ae62b90` |
+| `D2Multi.dll` | 192,512 | `ae8cfbb255e64c8e9e41c4bf54cd975e716bf98bbba5af2cb7f50dfc149bad0c` |
+| `D2Glide.dll` | 139,264 | `4833747db51971e3d6858f97360410b601e18ef6e52322f899a24373bacb22ee` |
+| `D2Direct3D.dll` | 172,032 | `3169adb5acd09a55420784aa63d939e383ccf9ccf8558b05472a285ab66dba9f` |
+| `D2Game.dll` | 802,816 | `ba2a573c7e802f1b5ba8209b701f7dee0d956a16fe0c9e6f7282df18bbac8756` |
+| `D2Common.dll` | 724,992 | `ee2c05c8b0671881f36903be3d553d94e0799b613220af2c5f1b161f824c83fd` |
 | `D2MultiLAN.dll` | 119,112 | `45b2a54d4108cba651a0de5fa165cf99e10be110352bff566b4c30d0cf3aa2d6` |
-| `Bnclient.dll` | 159,744 | `5903adc1db1ce25efe5d8609dca9e67430668a5b2035f8cde7a57b28eb9a3cb9` |
-| `Fog.dll` | 204,800 | `1c6c1bd1b2fd0ede64dd8035a36bc4f69a3872198268f998ca2bbdd7ae7d8be6` |
-| `D2gfx.dll` | 135,168 | `ad23ccc059f07e1cbdef14e30d2ab0ce35d708d6e73af7a35e89d9bea9d08aec` |
-| `D2Win.dll` | 196,608 | `0f64dc8bb63d9962face3426d78d645b6b581f33d090d5f9304ae81b23fa0b8c` |
-| `D2CMP.dll` | 229,376 | `160f6c255e4c66421639439464fe07fbec219713f70871016c757c88951cb2d1` |
-| `Storm.dll` | 262,144 | `c9101c860bbac72f43d7c66a9806249661941de4dff46591125171e62397a302` |
+| `Fog.dll` | 212,992 | `e3de583cdfe7a62983df8b7db14fb95be68fe5b36c7e995b485368feab626566` |
+| `D2gfx.dll` | 135,168 | `36a23269e1885f253aff64a8abf0e54d3262844f643e155944d37fc8819d216f` |
+| `D2Win.dll` | 196,608 | `b6a928e4a529d55d3778a0cdcd8096f1ab24c1f3c603f1cbbf240415a997790d` |
+| `D2CMP.dll` | 229,376 | `476c2867012fcff08bf897fa23a017682d1947bed2f104ab930ef29ae88ceadc` |
+| `Storm.dll` | 262,144 | `21808816911373cf128fc50bb2a53e1635af12807b3caf603b1c38206fdf735d` |
 | `D2Server.dll` | 184,320 | `ccaaeb7800376991482e74f4e0e2c01f16088a197d45d38f39eb16ee50c2513b` |
 | `D2VidTst.exe` | 98,304 | `2c3d08db2d9595a4b2f3462e53be571436a70c9d883abdb008b170e8d95ecc26` |
-| `Game.exe` | 49,152 | `9b2bf163ed7f25eff6596acac8f93cc1b0ddaf0862991e47388ca1abf9581855` (see below) |
+| `Game.exe` | 49,152 | `4ce3f201983df014e01887d0a60553a627ab07a510a198f7eb5631d7e299c6cd` (see below) |
 | `Diablo II.exe` | 32,768 | `02cb5b72f4f7e32b3450c26ca59005a4077ac633adb8898e382abb5a31aa71a2` |
-| `D2Client.dll` | 1,265,664 | `07725469c3673104d5949ae22c77da53e46ff5d4ec4bc24cba82a47437655a1a` |
+| `D2Client.dll` | 1,265,664 | `1f7799a04e15c2c7b2028ef79b0ecf81640d075cb745bb5a03f9261ebbf67a68` |
 
-**Game.exe** is the one module without the original's sha256: the shipped Game.exe (sha256 `d5860c091b5764bbc60ba027ce3cbb18f0a9009de078ed4785cd0cce33824240`) is this program wrapped by the SecuROM 3.17.00 copy protection, which encrypted its code and added its own sections. The build here is the program as Blizzard's linker wrote it, before the wrapper; every byte of it that survives in the shipped file or in the running game's memory is identical. It runs without the disc.
+**Game.exe** is the one module without the original's sha256: the shipped Game.exe 1.01 (sha256 `b115fa675290eab1e664bbb7aa469d5701ee75e86765210a2c030c4251a01f22`) is this program wrapped by the SecuROM 4.07.00 copy protection, which encrypted its code and added its own sections. The build here is the program as Blizzard's linker wrote it, before the wrapper; every byte of it that survives on disk in the shipped file is identical, except 443 bytes inside the 116 API calls the wrapper rewrote, which cannot be compared on disk.
 
 ## Requirements
 
@@ -49,7 +49,7 @@ sh build.sh     # builds every module into out/ and checks each sha256
 
 `build.sh` ends with one `OK` line per module (`out/D2Net.dll: OK`, ...). Use a path without spaces.
 
-Bnclient.dll, D2CMP.dll, Storm.dll, D2Server.dll, D2Client.dll, D2VidTst.exe, Game.exe and Diablo II.exe also need data that is not in this repository (Blizzard's data: three tables, Storm's public key and palette, six icons). The build
+D2CMP.dll, Storm.dll, D2Server.dll, D2Client.dll, D2VidTst.exe, Game.exe and Diablo II.exe also need data that is not in this repository (Blizzard's data: two tables, Storm's public key and palette, six icons). The build
 downloads them on every run from https://github.com/seperaGG/d2hausos-assets (`tools/fetch-assets.sh`, into
 out/assets; needs git and network). `PROP=<dir> sh build.sh` uses a local copy of that repository instead.
 
@@ -77,7 +77,7 @@ Item pages: <https://archive.org/details/X04-62912>,
 
 | path | what |
 |---|---|
-| `D2Net/`, `D2Lang/`, `D2MCPClient/`, `D2Gdi/`, `D2DDraw/`, `D2sound/`, `D2Launch/`, `D2Multi/`, `D2Glide/`, `D2Direct3D/`, `D2Game/`, `D2Common/`, `D2MultiLAN/`, `Bnclient/`, `Fog/`, `D2gfx/`, `D2Win/`, `D2CMP/`, `Storm/`, `D2Server/`, `D2VidTst/`, `Game/`, `DiabloII/`, `D2Client/` | one directory per module: the source, export `.def` files, and `lib/*.def` for the import libraries of the game DLLs it calls (D2Gdi, D2DDraw, D2Glide and D2Direct3D also have `lib/mklonglib.py` and `lib/*.exports`, which write their old-format smackw32.lib, binkw32.lib and glide3x.lib; D2Launch has `lib/D2WinSyms.c`, the symbols its D2Win.lib is built from; D2Common and D2Server have `hell/`, the D2Hell static library's files (D2gfx's three are HellReport.cpp, D2gfxMisc.cpp and HellWindow.cpp; D2Win's two HellArchive.cpp and HellBits.cpp; D2CMP's two Archive.cpp and D2CmpMisc.cpp); D2Win has `lib/D2gfxSyms.c`, the symbols its D2gfx.lib is built from; D2CMP has `D2CMPLinkNames.h`, the linker names it is compiled with, and `lib/ImageFit1.cpp` and `lib/ImageFit2.cpp`, two empty objects its link counts; D2Common has `lib/renobj.py` and `lib/selfnames.txt`, which rename symbols in copies of its objects before the link; D2MultiLAN has `lib/coffpad.py`, which pads the debug data of its objects before the link; Bnclient has `Bnclient.rc`, its resource (a dialog); Storm has `Storm.rc` and `Storm.mc`, its resources and message table, `lib/CRTDLL.def` for its old-format CRTDLL.lib and `lib/arextract.py`, which takes one object out of a library; D2Server has `D2Server.rc`, its resources; D2VidTst, an exe, has `D2VidTst.rc` likewise, and D2Hell's three files under `D2Hell/SRC/`: Fault.cpp, Window.cpp (the original's names) and Report.cpp; DiabloII (Diablo II.exe, the launcher) has `DiabloII.rc`, its resources; D2Client has its sources in the original's folders (`MISC/`: files whose folder is not known), `STANDIN/` with nineteen empty files its link counts, D2Hell's five files `HellArchive.cpp`, `HellFault.cpp`, `HellReport.cpp`, `HellMem.cpp` and `HellWindow.cpp`, `D2Client.rc`, its resources, `lib/D2WinSyms.c`, the symbols its D2Win.lib is built from, and `lib/renobj.py` and `lib/objnames.txt`, which rename symbols in copies of its objects before the link) |
+| `D2Net/`, `D2Lang/`, `D2MCPClient/`, `D2Gdi/`, `D2DDraw/`, `D2sound/`, `D2Launch/`, `D2Multi/`, `D2Glide/`, `D2Direct3D/`, `D2Game/`, `D2Common/`, `D2MultiLAN/`, `Fog/`, `D2gfx/`, `D2Win/`, `D2CMP/`, `Storm/`, `D2Server/`, `D2VidTst/`, `Game/`, `DiabloII/`, `D2Client/` | one directory per module: the source, export `.def` files, and `lib/*.def` for the import libraries of the game DLLs it calls (D2Gdi, D2DDraw, D2Glide and D2Direct3D also have `lib/mklonglib.py` and `lib/*.exports`, which write their old-format smackw32.lib, binkw32.lib and glide3x.lib; D2Launch has `lib/D2WinSyms.c`, the symbols its D2Win.lib is built from; D2Common and D2Server have `hell/`, the D2Hell static library's files (D2gfx's three are HellReport.cpp, D2gfxMisc.cpp and HellWindow.cpp; D2Win's two HellArchive.cpp and HellBits.cpp; D2CMP's two Archive.cpp and D2CmpMisc.cpp); D2Win has `lib/D2gfxSyms.c`, the symbols its D2gfx.lib is built from; D2CMP has `D2CMPLinkNames.h`, the linker names it is compiled with, and `lib/ImageFit1.cpp` and `lib/ImageFit2.cpp`, two empty objects its link counts; D2Common has `lib/renobj.py` and `lib/selfnames.txt`, which rename symbols in copies of its objects before the link; D2MultiLAN has `lib/coffpad.py`, which pads the debug data of its objects before the link; Storm has `Storm.rc` and `Storm.mc`, its resources and message table, `lib/CRTDLL.def` for its old-format CRTDLL.lib and `lib/arextract.py`, which takes one object out of a library; D2Server has `D2Server.rc`, its resources; D2VidTst, an exe, has `D2VidTst.rc` likewise, and D2Hell's three files under `D2Hell/SRC/`: Fault.cpp, Window.cpp (the original's names) and Report.cpp; DiabloII (Diablo II.exe, the launcher) has `DiabloII.rc`, its resources; D2Client has its sources in the original's folders (`MISC/`: files whose folder is not known), `STANDIN/` with nineteen empty files its link counts, D2Hell's five files `HellArchive.cpp`, `HellFault.cpp`, `HellReport.cpp`, `HellMem.cpp` and `HellWindow.cpp`, `D2Client.rc`, its resources, `lib/D2WinSyms.c`, the symbols its D2Win.lib is built from, and `lib/renobj.py` and `lib/objnames.txt`, which rename symbols in copies of its objects before the link) |
 | `include/` | headers shared by the modules |
 | `setup.sh` | makes `toolchain/` from the downloads |
 | `build.sh` | compiles and links every module |

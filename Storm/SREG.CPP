@@ -1,18 +1,16 @@
 #include "Storm.h"
 
-#define SREG_FLAG_USERONLY		1
-#define SREG_FLAG_BATTLENET		2
-#define SREG_FLAG_MACHINE		4
-#define SREG_FLAG_FLUSH			8
-#define SREG_FLAG_ABSOLUTE		16
-#define SREG_FLAG_MULTISZ		128
+#define SREG_FLAG_USERONLY 1
+#define SREG_FLAG_BATTLENET 2
+#define SREG_FLAG_MACHINE 4
+#define SREG_FLAG_FLUSH 8
+#define SREG_FLAG_ABSOLUTE 16
+#define SREG_FLAG_MULTISZ 128
 
 static DWORD sgdwRegNoData = 0;
 static BOOL __fastcall SRegDeleteCore(const char *pszKey, const char *pszValue, DWORD dwFlags);
-static BOOL __fastcall SRegQueryCore(const char *pszKey, const char *pszValue, DWORD dwFlags, DWORD *pdwType,
-	void *pData, DWORD dwBufferSize, DWORD *pdwDataSize);
-static BOOL __fastcall SRegSetCore(const char *pszKey, const char *pszValue, DWORD dwFlags, DWORD dwType,
-	const void *pData, DWORD dwDataSize);
+static BOOL __fastcall SRegQueryCore(const char *pszKey, const char *pszValue, DWORD dwFlags, DWORD *pdwType, void *pData, DWORD dwBufferSize, DWORD *pdwDataSize);
+static BOOL __fastcall SRegSetCore(const char *pszKey, const char *pszValue, DWORD dwFlags, DWORD dwType, const void *pData, DWORD dwDataSize);
 
 BOOL __stdcall SRegDeleteValue(const char *pszKey, const char *pszValue, DWORD dwFlags)
 {
@@ -96,8 +94,7 @@ BOOL __stdcall SRegGetBaseKey(DWORD dwFlags, char *pszBuffer, DWORD dwBufferChar
 	return TRUE;
 }
 
-BOOL __stdcall SRegLoadData(const char *pszKey, const char *pszValue, DWORD dwFlags, void *pData,
-	DWORD dwBufferSize, DWORD *pdwDataSize)
+BOOL __stdcall SRegLoadData(const char *pszKey, const char *pszValue, DWORD dwFlags, void *pData, DWORD dwBufferSize, DWORD *pdwDataSize)
 {
 	DWORD dwType;
 	DWORD dwDataSize;
@@ -113,8 +110,7 @@ BOOL __stdcall SRegLoadData(const char *pszKey, const char *pszValue, DWORD dwFl
 	return SRegQueryCore(pszKey, pszValue, dwFlags, &dwType, pData, dwBufferSize, pdwDataSize);
 }
 
-static BOOL __fastcall SRegQueryCore(const char *pszKey, const char *pszValue, DWORD dwFlags, DWORD *pdwType,
-	void *pData, DWORD dwBufferSize, DWORD *pdwDataSize)
+static BOOL __fastcall SRegQueryCore(const char *pszKey, const char *pszValue, DWORD dwFlags, DWORD *pdwType, void *pData, DWORD dwBufferSize, DWORD *pdwDataSize)
 {
 	char szPath[MAX_PATH];
 	HKEY hKey;
@@ -153,8 +149,7 @@ static BOOL __fastcall SRegQueryCore(const char *pszKey, const char *pszValue, D
 	return FALSE;
 }
 
-BOOL __stdcall SRegLoadString(const char *pszKey, const char *pszValue, DWORD dwFlags, char *pszBuffer,
-	DWORD dwBufferChars)
+BOOL __stdcall SRegLoadString(const char *pszKey, const char *pszValue, DWORD dwFlags, char *pszBuffer, DWORD dwBufferChars)
 {
 	DWORD dwType;
 	DWORD dwDataSize;
@@ -209,8 +204,7 @@ BOOL __stdcall SRegLoadValue(const char *pszKey, const char *pszValue, DWORD dwF
 	return TRUE;
 }
 
-BOOL __stdcall SRegSaveData(const char *pszKey, const char *pszValue, DWORD dwFlags, const void *pData,
-	DWORD dwDataSize)
+BOOL __stdcall SRegSaveData(const char *pszKey, const char *pszValue, DWORD dwFlags, const void *pData, DWORD dwDataSize)
 {
 	VALIDATEBEGIN;
 	VALIDATE(pszKey);
@@ -220,12 +214,10 @@ BOOL __stdcall SRegSaveData(const char *pszKey, const char *pszValue, DWORD dwFl
 	VALIDATEEND;
 	if (!pData)
 		pData = &sgdwRegNoData;
-	return SRegSetCore(pszKey, pszValue, dwFlags, ((dwFlags & SREG_FLAG_MULTISZ) | 96) >> 5, pData,
-		dwDataSize);
+	return SRegSetCore(pszKey, pszValue, dwFlags, ((dwFlags & SREG_FLAG_MULTISZ) | 96) >> 5, pData, dwDataSize);
 }
 
-static BOOL __fastcall SRegSetCore(const char *pszKey, const char *pszValue, DWORD dwFlags, DWORD dwType,
-	const void *pData, DWORD dwDataSize)
+static BOOL __fastcall SRegSetCore(const char *pszKey, const char *pszValue, DWORD dwFlags, DWORD dwType, const void *pData, DWORD dwDataSize)
 {
 	char szPath[MAX_PATH];
 	HKEY hKey;
@@ -238,8 +230,7 @@ static BOOL __fastcall SRegSetCore(const char *pszKey, const char *pszValue, DWO
 	if (!(dwFlags & SREG_FLAG_ABSOLUTE))
 		SRegGetBaseKey(dwFlags, szPath, MAX_PATH);
 	SStrAppend(szPath, pszKey, MAX_PATH);
-	lError = RegCreateKeyExA((dwFlags & SREG_FLAG_MACHINE) ? HKEY_LOCAL_MACHINE : HKEY_CURRENT_USER, szPath,
-		0, NULL, REG_OPTION_NON_VOLATILE, KEY_WRITE, NULL, &hKey, &dwDisposition);
+	lError = RegCreateKeyExA((dwFlags & SREG_FLAG_MACHINE) ? HKEY_LOCAL_MACHINE : HKEY_CURRENT_USER, szPath, 0, NULL, REG_OPTION_NON_VOLATILE, KEY_WRITE, NULL, &hKey, &dwDisposition);
 	if (lError == ERROR_SUCCESS)
 	{
 		lError = RegSetValueExA(hKey, pszValue, 0, dwType, (const BYTE *)pData, dwDataSize);

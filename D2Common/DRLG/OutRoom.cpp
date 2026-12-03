@@ -96,8 +96,7 @@ void __fastcall OutRoomBuildTilesA(ROOM *ptRoom)
 	DrlgGridApplyBorder(&ptInfo->tFloors, 4, 0);
 }
 
-ROOM *__fastcall OutRoomNew(DRLGLEVEL *ptLevel, int nX, int nY, int nSizeX, int nSizeY, DWORD dwExits,
-	DWORD dwCellFlags, int nCellValue, DWORD dwFlags)
+ROOM *__fastcall OutRoomNew(DRLGLEVEL *ptLevel, int nX, int nY, int nSizeX, int nSizeY, DWORD dwExits, DWORD dwCellFlags, int nCellValue, DWORD dwFlags)
 {
 	ROOM *ptRoom;
 	OUTROOMINFO *ptInfo;

@@ -82,8 +82,7 @@ int __fastcall GameMain(int nArgc, const char * const *ppszArgv)
 		{
 			HKEY hBeta;
 
-			if (RegOpenKeyA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Blizzard Entertainment\\Diablo II Beta", &hBeta)
-				== ERROR_SUCCESS)
+			if (RegOpenKeyA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Blizzard Entertainment\\Diablo II Beta", &hBeta) == ERROR_SUCCESS)
 			{
 				HKEY hRelease;
 				DWORD dwIndex, dwNameLen, dwType, dwDataLen;
@@ -210,9 +209,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 				{
 					szPath[0] = '\0';
 					GetModuleFileNameA(GetModuleHandleA(NULL), szPath, MAX_PATH);
-					hService = CreateServiceA(hManager, sgszServiceName, sgszServiceDisplay,
-						SERVICE_ALL_ACCESS, SERVICE_WIN32_OWN_PROCESS | SERVICE_INTERACTIVE_PROCESS,
-						SERVICE_AUTO_START, SERVICE_ERROR_NORMAL, szPath, NULL, NULL, NULL, NULL, NULL);
+					hService = CreateServiceA(hManager, sgszServiceName, sgszServiceDisplay, SERVICE_ALL_ACCESS, SERVICE_WIN32_OWN_PROCESS | SERVICE_INTERACTIVE_PROCESS, SERVICE_AUTO_START, SERVICE_ERROR_NORMAL, szPath, NULL, NULL, NULL, NULL, NULL);
 				}
 				if (hService)
 					CloseServiceHandle(hService);
@@ -220,9 +217,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 				return 0;
 			}
 		}
-		MessageBoxA(NULL, "Unable to install or run service.  Verify that you have administrator access "
-			"and that the program is located on a local drive.", sgszServiceDisplay,
-			MB_ICONWARNING | MB_SETFOREGROUND);
+		MessageBoxA(NULL, "Unable to install or run service.  Verify that you have administrator access " "and that the program is located on a local drive.", sgszServiceDisplay, MB_ICONWARNING | MB_SETFOREGROUND);
 		return 1;
 	}
 	GameMain(2, apszArgv);

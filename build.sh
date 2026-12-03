@@ -1,23 +1,24 @@
 #!/bin/sh
-# Build the Diablo II 1.00 modules byte-identical to the originals into out/, and check each sha256.
+# Build the Diablo II 1.01 modules byte-identical to the originals into out/, and check each sha256.
 set -e
 cd "$(dirname "$0")"
 T="sh $(pwd)/tools/msvc.sh"
-# proprietary inputs (the tables compiled into Bnclient, D2CMP and Storm, Storm's key and palette, the icons of D2Server, D2Client, D2VidTst, Game and Diablo II.exe): downloaded fresh from the d2hausos-assets
+# proprietary inputs (the tables compiled into D2CMP and Storm, Storm's key and palette, the icons of D2Server, D2Client, D2VidTst, Game and Diablo II.exe): downloaded fresh from the d2hausos-assets
 # repository on every build (tools/fetch-assets.sh); PROP=<dir> uses a local copy instead
 if [ -z "$PROP" ]; then sh tools/fetch-assets.sh out/assets; PROP=$(pwd)/out/assets; fi
 case "$PROP" in /*) ;; *) PROP=$(pwd)/$PROP ;; esac
-mkdir -p out/D2Net out/D2Lang out/D2MCPClient out/D2Gdi out/D2DDraw out/D2sound out/D2Launch out/D2Multi out/D2Glide out/D2Direct3D out/D2Game out/D2Common out/D2MultiLAN out/Bnclient out/Fog out/D2gfx out/D2Win out/D2CMP out/Storm out/D2Server out/D2VidTst out/Game out/DiabloII out/D2Client
+mkdir -p out/D2Net out/D2Lang out/D2MCPClient out/D2Gdi out/D2DDraw out/D2sound out/D2Launch out/D2Multi out/D2Glide out/D2Direct3D out/D2Game out/D2Common out/D2MultiLAN out/Fog out/D2gfx out/D2Win out/D2CMP out/Storm out/D2Server out/D2VidTst out/Game out/DiabloII out/D2Client
 
 # D2Net.dll
 cd D2Net
 O=../out/D2Net
-$T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /I../include /Fo$O/ Client.cpp D2Net.cpp Server.cpp
+$T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /I../include /Fo$O/ Client.cpp D2Net.cpp Server.cpp \
+	STANDIN/Empty01.cpp STANDIN/Empty02.cpp STANDIN/Empty03.cpp STANDIN/Empty04.cpp
 for m in Fog Storm; do $T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null; done
 rm -f $O/D2Net.ilk ../out/D2Net.dll
-LINK_TIME="2000-05-26 18:58:27" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
-	/DEF:D2Net.def /OUT:$O/D2Net.dll $O/Client.obj $O/D2Net.obj $O/Server.obj $O/Storm.lib wsock32.lib \
-	kernel32.lib $O/Fog.lib
+LINK_TIME="2000-06-26 22:15:45" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
+	/DEF:D2Net.def /OUT:$O/D2Net.dll $O/Client.obj $O/D2Net.obj $O/Server.obj $O/Empty01.obj $O/Empty02.obj \
+	$O/Empty03.obj $O/Empty04.obj $O/Storm.lib wsock32.lib kernel32.lib $O/Fog.lib
 cp $O/D2Net.dll ../out/D2Net.dll
 cd ..
 
@@ -32,7 +33,7 @@ for m in Fog Storm; do $T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.l
 rm -f $O/D2Hell.lib
 $T lib /nologo /out:$O/D2Hell.lib $O/Archive.obj >/dev/null
 rm -f $O/D2Lang.ilk ../out/D2Lang.dll
-LINK_TIME="2000-05-26 18:53:13" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
+LINK_TIME="2000-06-26 22:15:25" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
 	/DEF:D2Lang.def /OUT:$O/D2Lang.dll $O/D2Lang.obj $O/Memory.obj $O/STRSUP.obj $O/TEXTSUP.obj $O/UNICASE.obj \
 	$O/UNISYS.obj $O/UNIUTF.obj $O/strtable.obj $O/Storm.lib $O/D2Hell.lib kernel32.lib advapi32.lib $O/Fog.lib
 cp $O/D2Lang.dll ../out/D2Lang.dll
@@ -45,7 +46,7 @@ $T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /FI D2MCPClientLinkNames.h /I.
 	D2MCPClientMain.cpp D2MCPClientRecv.cpp D2MCPClientConn.cpp D2MCPClientAccess.cpp ToMCP.cpp
 for m in Fog Storm; do $T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null; done
 rm -f $O/D2MCPClient.ilk ../out/D2MCPClient.dll
-LINK_TIME="2000-05-26 19:02:26" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
+LINK_TIME="2000-06-26 22:15:54" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
 	/DEF:D2MCPClient.def /OUT:$O/D2MCPClient.dll $O/D2MCPClientMain.obj $O/D2MCPClientRecv.obj \
 	$O/D2MCPClientConn.obj $O/D2MCPClientAccess.obj $O/ToMCP.obj $O/Storm.lib $O/Fog.lib kernel32.lib
 cp $O/D2MCPClient.dll ../out/D2MCPClient.dll
@@ -59,7 +60,7 @@ $T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /FI D2GdiLinkNames.h /I. /I../
 for m in Storm D2CMP Fog; do $T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null; done
 python3 lib/mklonglib.py smackw32.dll $O/smackw32.lib $(awk '{print $1":"$2}' lib/smackw32.exports)
 rm -f $O/D2Gdi.ilk ../out/D2Gdi.dll
-LINK_TIME="2000-05-26 18:54:22" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
+LINK_TIME="2000-06-26 22:15:30" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
 	/DEF:D2Gdi.def /OUT:$O/D2Gdi.dll $O/D2Gdi.obj $O/DllMain.obj $O/Memory.obj $O/gdiCore.obj $O/gdiEngine.obj \
 	$O/gdiSmack.obj $O/gdiSpCel.obj $O/gdiSprite.obj $O/Storm.lib $O/D2CMP.lib $O/Fog.lib kernel32.lib user32.lib \
 	gdi32.lib $O/smackw32.lib
@@ -75,7 +76,7 @@ for m in Storm D2CMP Fog D2Sound; do $T lib /nologo /def:lib/$m.def /machine:ix8
 python3 lib/mklonglib.py smackw32.dll $O/smackw32.lib $(awk '{print $1":"$2}' lib/smackw32.exports)
 python3 lib/mklonglib.py --compid 0x420ff binkw32.dll $O/binkw32.lib $(awk '{print $1":"$2}' lib/binkw32.exports)
 rm -f $O/D2DDraw.ilk ../out/D2DDraw.dll
-LINK_TIME="2000-05-26 18:53:53" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
+LINK_TIME="2000-06-26 22:15:29" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
 	/DEF:D2DDraw.def /OUT:$O/D2DDraw.dll $O/D2DDraw.obj $O/DllMain.obj $O/ddBink.obj $O/ddCore.obj \
 	$O/ddDebugFont.obj $O/ddEngine.obj $O/ddSmack.obj $O/ddSpCel.obj $O/ddSprite.obj $O/Storm.lib $O/D2CMP.lib \
 	ddraw.lib $O/Fog.lib kernel32.lib gdi32.lib user32.lib $O/binkw32.lib $O/smackw32.lib $O/D2Sound.lib
@@ -95,7 +96,7 @@ rm -f $O/D2Hell.lib $O/EaxGuid.lib
 $T lib /nologo /out:$O/D2Hell.lib $O/Archive.obj >/dev/null
 $T lib /nologo /out:$O/EaxGuid.lib $O/EaxGuid.obj >/dev/null
 rm -f $O/D2sound.ilk ../out/D2sound.dll
-LINK_TIME="2000-05-26 18:53:29" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
+LINK_TIME="2000-06-26 22:15:28" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
 	/DEF:D2Sound.def /OUT:$O/D2sound.dll $O/D2DllName.obj $O/D2Sound.obj $O/D2SoundFast.obj $O/D2SoundConfig.obj \
 	$O/D2SoundSmp.obj $O/D2SoundUtil.obj $O/Storm.lib version.lib dsound.lib dxguid.lib $O/EaxGuid.lib $O/Fog.lib \
 	$O/D2Hell.lib $O/D2gfx.lib kernel32.lib user32.lib
@@ -114,7 +115,7 @@ done
 $T cl /nologo /c /Fo$O/D2WinSyms.obj lib/D2WinSyms.c >/dev/null
 $T lib /nologo /def:lib/D2Win.def /machine:ix86 /out:$O/D2Win.lib $O/D2WinSyms.obj >/dev/null
 rm -f $O/D2Launch.ilk ../out/D2Launch.dll
-LINK_TIME="2000-05-26 19:15:19" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
+LINK_TIME="2000-06-26 22:16:38" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
 	/DEF:D2Launch.def /OUT:$O/D2Launch.dll $O/BNet.obj $O/BNetBox.obj $O/CharSel.obj $O/DllMain.obj \
 	$O/MainMenus.obj $O/D2LaunchEmpty.obj $O/SaveLoad.obj $O/Storm.lib $O/D2Sound.lib $O/D2gfx.lib $O/D2Win.lib \
 	$O/D2Lang.lib $O/Fog.lib $O/D2MCPClient.lib kernel32.lib user32.lib $O/D2Net.lib
@@ -126,14 +127,14 @@ cd D2Multi
 O=../out/D2Multi
 C="$T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /FI D2MultiLinkNames.h /I. /I../include /Fo$O/"
 $C ChatDlg.cpp ComCallback.cpp D2MultiMisc.cpp Gate.cpp
-for m in Storm D2Win D2Lang Fog D2MCPClient D2Sound; do
+for m in Storm D2CMP D2Win D2Lang Fog D2MCPClient D2Sound; do
 	$T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null
 done
 rm -f $O/D2Multi.ilk ../out/D2Multi.dll
-LINK_TIME="2000-05-26 19:15:28" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
+LINK_TIME="2000-06-26 22:16:27" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
 	/DEF:D2Multi.def /OUT:$O/D2Multi.dll $O/ChatDlg.obj $O/ComCallback.obj $O/D2MultiMisc.obj $O/Gate.obj \
-	$O/Storm.lib $O/D2Win.lib $O/D2Lang.lib $O/Fog.lib $O/D2MCPClient.lib kernel32.lib user32.lib advapi32.lib \
-	$O/D2Sound.lib
+	$O/Storm.lib $O/D2CMP.lib $O/D2Win.lib $O/D2Lang.lib $O/Fog.lib $O/D2MCPClient.lib kernel32.lib user32.lib \
+	advapi32.lib $O/D2Sound.lib
 cp $O/D2Multi.dll ../out/D2Multi.dll
 cd ..
 
@@ -150,7 +151,7 @@ python3 lib/mklonglib.py glide3x.dll $O/glide3x.lib $(awk '{print $1":"$2}' lib/
 python3 lib/mklonglib.py smackw32.dll $O/smackw32.lib $(awk '{print $1":"$2}' lib/smackw32.exports)
 python3 lib/mklonglib.py --compid 0x420ff binkw32.dll $O/binkw32.lib $(awk '{print $1":"$2}' lib/binkw32.exports)
 rm -f $O/D2Glide.ilk ../out/D2Glide.dll
-LINK_TIME="2000-05-26 18:54:39" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
+LINK_TIME="2000-06-26 22:15:31" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
 	/DEF:D2Glide.def /OUT:$O/D2Glide.dll $O/D2Glide.obj $O/glBink.obj $O/glBlocks.obj $O/glCore.obj \
 	$O/glDebugFont.obj $O/glEngine.obj $O/glFloor.obj $O/glFloorCache.obj $O/glPerspective.obj $O/glSmack.obj \
 	$O/glSprite.obj $O/glSubtileCache.obj $O/glTextureCache.obj $O/glVertex.obj $O/glWall.obj \
@@ -172,7 +173,7 @@ done
 python3 lib/mklonglib.py smackw32.dll $O/smackw32.lib $(awk '{print $1":"$2}' lib/smackw32.exports)
 python3 lib/mklonglib.py --compid 0x420ff binkw32.dll $O/binkw32.lib $(awk '{print $1":"$2}' lib/binkw32.exports)
 rm -f $O/D2Direct3D.ilk ../out/D2Direct3D.dll
-LINK_TIME="2000-05-26 18:54:11" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
+LINK_TIME="2000-06-26 22:15:29" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
 	/DEF:D2Direct3D.def /OUT:$O/D2Direct3D.dll $O/D2Direct3D.obj $O/d3dBink.obj $O/d3dBlocks.obj \
 	$O/d3dCore.obj $O/d3dDebugFont.obj $O/d3dEngine.obj $O/d3dFloor.obj $O/d3dFloorCache.obj \
 	$O/d3dPerspective.obj $O/d3dSmack.obj $O/d3dSprite.obj $O/d3dSubtileCache.obj $O/d3dTextureCache.obj \
@@ -205,7 +206,7 @@ for m in D2CMP D2Net D2Common D2Lang Fog Storm; do
 	$T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null
 done
 rm -f $O/D2Game.dll ../out/D2Game.dll
-LINK_TIME="2000-05-26 19:01:13" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /BASE:0x10000000 /MACHINE:IX86 \
+LINK_TIME="2000-06-26 22:15:52" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /BASE:0x10000000 /MACHINE:IX86 \
 	/DEF:D2Game.def /OUT:$O/D2Game.dll $O/DllMain.obj $O/Arena.obj $O/CCmd.obj $O/Clients.obj $O/Event.obj \
 	$O/Game.obj $O/GameTable.obj $O/Level.obj $O/SCmd.obj $O/Targets.obj $O/Task.obj $O/InvMode.obj \
 	$O/ItemMode.obj $O/Items.obj $O/Missiles.obj $O/MissMode.obj $O/Monster.obj $O/MonsterAI.obj \
@@ -267,10 +268,10 @@ python3 lib/renobj.py lib/selfnames.txt $O/ren $OBJ
 REN=$(for o in $OBJ; do printf '%s/ren/%s ' $O ${o#$O/}; done)
 for try in 1 2 3; do
 	rm -f $O/D2Common.ilk $O/D2Common.dll ../out/D2Common.dll
-	LINK_TIME="@2000-05-26 18:58:00 i0.00459" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
+	LINK_TIME="@2000-06-26 22:15:40.45 i0.00459" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
 		/DEF:D2Common.def /OUT:$O/D2Common.dll $REN \
 		$O/Storm.lib $O/D2Hell.lib $O/D2CMP.lib $O/D2Lang.lib $O/Fog.lib kernel32.lib user32.lib
-	[ "$(sha256sum $O/D2Common.dll | cut -d' ' -f1)" = 6e8b73325ec6b885213ecc9a98017ec5cf6d6984ff4a2735c73a3f3595e0544c ] && break
+	[ "$(sha256sum $O/D2Common.dll | cut -d' ' -f1)" = ee2c05c8b0671881f36903be3d553d94e0799b613220af2c5f1b161f824c83fd ] && break
 done
 cp $O/D2Common.dll ../out/D2Common.dll
 cd ..
@@ -302,26 +303,6 @@ cp "$W/D2MultiLAN.dll" ../out/D2MultiLAN.dll
 python3 -c 'import sys; f = open(sys.argv[1], "r+b"); f.seek(0x1d005); f.write(b"\\D2")' ../out/D2MultiLAN.dll
 cd ..
 
-# Bnclient.dll
-cd Bnclient
-O=../out/Bnclient
-C="$T cl /nologo /c /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /I$O /Fo$O/"
-[ -f "$PROP/Bnclient/rdata/0x1001c000.bin" ] || { echo "build.sh: no $PROP/Bnclient/rdata/0x1001c000.bin (PROP: a copy of d2hausos-assets)" >&2; exit 1; }
-python3 ../tools/bin2inc.py "$PROP/Bnclient/rdata/0x1001c000.bin" i8 $O/BnCDKeyDigits.inc
-$C /O2 /Ob2 BnChatName.cpp BnclientMisc.cpp BnMessQueue.cpp BNetGW.cpp BnDownload.cpp grid.cpp BnSend.cpp \
-	BnConnect.cpp GridCrypt.cpp BnCDKey.cpp BnRegister.cpp CACHE.cpp BnName.cpp
-$C /O2 /Ob1 BnConnMsg.cpp GridSha.cpp
-for m in Storm D2CMP D2Lang Fog; do $T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null; done
-$T rc /fo $O/Bnclient.res Bnclient.rc >/dev/null
-rm -f $O/Bnclient.ilk ../out/Bnclient.dll
-LINK_TIME="2000-05-26 18:55:22" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
-	/DEF:Bnclient.def /OUT:$O/Bnclient.dll $O/BnChatName.obj $O/BnConnect.obj $O/BnConnMsg.obj $O/BnDownload.obj \
-	$O/BNetGW.obj $O/BnMessQueue.obj $O/BnCDKey.obj $O/BnRegister.obj $O/BnSend.obj $O/CACHE.obj $O/BnName.obj \
-	$O/BnclientMisc.obj $O/grid.obj $O/GridCrypt.obj $O/GridSha.obj $O/Storm.lib $O/D2CMP.lib wsock32.lib \
-	$O/D2Lang.lib $O/Fog.lib kernel32.lib user32.lib $O/Bnclient.res
-cp $O/Bnclient.dll ../out/Bnclient.dll
-cd ..
-
 # Fog.dll
 cd Fog
 O=../out/Fog
@@ -333,10 +314,10 @@ $C /O2 /Ob2 String/FogString.cpp BitManip/StringPack.cpp BitManip/StringHash.cpp
 $C /O2 /Ob1 Mem/mem.cpp ErrorManager.cpp
 $T lib /nologo /def:lib/Storm.def /machine:ix86 /out:$O/Storm.lib >/dev/null
 rm -f $O/Fog.ilk ../out/Fog.dll
-LINK_TIME="2000-05-26 18:52:04" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
+LINK_TIME="2000-06-26 22:15:19" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
 	/DEF:Fog.def /OUT:$O/Fog.dll $O/FogMain.obj $O/D2QSQueue.obj $O/D2QSSocket.obj $O/FogTrig.obj $O/BitManip.obj \
-	$O/StringPack.obj $O/StringHash.obj $O/FogString.obj $O/QServer.obj $O/QServer98.obj $O/QServerNT.obj $O/mem.obj \
-	$O/MemStub.obj $O/Performance.obj $O/FogTime.obj $O/FogSystem.obj $O/AsyncData.obj $O/FogCpu.obj \
+	$O/StringPack.obj $O/StringHash.obj $O/FogString.obj $O/QServer.obj $O/QServer98.obj $O/QServerNT.obj $O/MemStub.obj \
+	$O/mem.obj $O/Performance.obj $O/FogTime.obj $O/FogSystem.obj $O/AsyncData.obj $O/FogCpu.obj \
 	$O/DataArrays.obj $O/ErrorManager.obj $O/Safesock.obj $O/Storm.lib wsock32.lib kernel32.lib user32.lib
 cp $O/Fog.dll ../out/Fog.dll
 cd ..
@@ -353,7 +334,7 @@ for m in Storm Fog; do $T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.l
 rm -f $O/D2Hell.lib
 $T lib /nologo /out:$O/D2Hell.lib $O/HellReport.obj $O/D2gfxMisc.obj $O/HellWindow.obj >/dev/null
 rm -f $O/D2gfx.ilk ../out/D2gfx.dll
-LINK_TIME="2000-05-26 18:53:03" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
+LINK_TIME="2000-06-26 22:15:24" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
 	/DEF:D2gfx.def /OUT:$O/D2gfx.dll $O/CmnInfo.obj $O/CmnSubtile.obj $O/D2gfxName.obj $O/D2gfx.obj \
 	$O/ScaleDraw.obj $O/ScalePalette.obj $O/ScaleText.obj $O/ScaleZoom.obj $O/Scale.obj $O/ScaleCel.obj \
 	$O/ScaleWall.obj $O/Window.obj $O/Storm.lib $O/D2Hell.lib $O/Fog.lib kernel32.lib user32.lib gdi32.lib \
@@ -375,7 +356,7 @@ for m in Storm D2CMP D2Lang Fog D2Sound; do $T lib /nologo /def:lib/$m.def /mach
 rm -f $O/D2Hell.lib
 $T lib /nologo /out:$O/D2Hell.lib $O/HellArchive.obj $O/HellBits.obj >/dev/null
 rm -f $O/D2Win.ilk ../out/D2Win.dll
-LINK_TIME="2000-05-26 18:55:04" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
+LINK_TIME="2000-06-26 22:15:32" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
 	/DEF:D2Win.def /OUT:$O/D2Win.dll $O/D2Comp.obj $O/D2WinAccountList.obj $O/D2WinAnimImage.obj \
 	$O/D2WinArchive.obj $O/D2WinButton.obj $O/D2WinDll.obj $O/D2WinEditBox.obj $O/D2WinFont.obj $O/D2WinImage.obj \
 	$O/D2WinList.obj $O/D2WinMain.obj $O/D2WinPalette.obj $O/D2WinPopup.obj $O/D2WinProgressBar.obj \
@@ -401,7 +382,7 @@ for m in Fog Storm; do $T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.l
 rm -f $O/D2Hell.lib
 $T lib /nologo /out:$O/D2Hell.lib $O/D2CmpMisc.obj $O/Archive.obj >/dev/null
 rm -f $O/D2CMP.ilk ../out/D2CMP.dll
-LINK_TIME="2000-05-26 18:52:50" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
+LINK_TIME="2000-06-26 22:15:22" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
 	/DEF:D2CMP.def /OUT:$O/D2CMP.dll $O/CelCmp.obj $O/CelDataHash.obj $O/Codec.obj $O/Count.obj $O/D2CMP.obj \
 	$O/DrwCntxt.obj $O/FastCmp.obj $O/FindTiles.obj $O/GfxHash.obj $O/LRUCache.obj $O/Palette.obj $O/PalShift.obj \
 	$O/Raw.obj $O/SpriteCache.obj $O/SubTile.obj $O/TileCache.obj $O/Tilecmp.obj $O/TileLib.obj $O/TileProjects.obj \
@@ -423,7 +404,7 @@ $C /Ox SBLT.CPP SSTR.CPP SEVT.CPP SGDI.CPP SVID.CPP SDRAW.CPP SCODE.CPP SFILE.CP
 	SMSG.CPP SREG.CPP SRGN.CPP SRTL.CPP STORM.CPP
 $C /Og /Ot /Ob1 /Gs SBMP.CPP SCMD.CPP STRANS.CPP SCOMP.CPP SDLG.CPP
 $C /O2 SBig.cpp
-CL_TIME="2000-05-26 11:51:29" $C /Ox SNET.CPP
+CL_TIME="2000-06-22 10:04:25" $C /Ox SNET.CPP
 python3 lib/arextract.py ../toolchain/vc20/MSVCRT.LIB __fltused $O/dllsupp.obj
 cp ../toolchain/vc20/CHKSTK.OBJ $O/CHKSTK.OBJ
 cp lib/CRTDLL.def $O/CRTDLL.def
@@ -435,7 +416,7 @@ cp Storm.mc $O/mc/Storm.mc
 (cd $O/mc && $T mc Storm.mc >/dev/null)
 $T rc /i $O /i $O/mc /fo $O/Storm.res Storm.rc >/dev/null
 rm -f ../out/Storm.dll
-LINK_TIME="2000-05-26 18:51:40" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF /OPT:ICF /BASE:0x10000000 /MACHINE:IX86 \
+LINK_TIME="2000-06-22 17:04:37" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF /OPT:ICF /BASE:0x10000000 /MACHINE:IX86 \
 	/ENTRY:StormDllEntry /NODEFAULTLIB /DEF:Storm.def /OUT:$O/Storm.dll /IMPLIB:$O/Storm.lib $O/Pch.obj $O/SBig.obj \
 	$O/SBLT.obj $O/SBMP.obj $O/SCMD.obj $O/SCODE.obj $O/SCOMP.obj $O/SDLG.obj $O/SDRAW.obj $O/SERR.obj $O/SEVT.obj \
 	$O/SFILE.obj $O/SGDI.obj $O/SLOG.obj $O/SMEM.obj $O/SMSG.obj $O/SNET.obj $O/SREG.obj $O/SRGN.obj $O/SRTL.obj \
@@ -491,7 +472,7 @@ LINK_TIME="2000-05-04 18:41:02" $T link /nologo /INCREMENTAL:NO /SUBSYSTEM:WINDO
 cp $O/D2VidTst.exe ../out/D2VidTst.exe
 cd ..
 
-# Game.exe (the program as its linker wrote it: the shipped file is that program wrapped by SecuROM 3.17.00, see README)
+# Game.exe (the program as its linker wrote it: the shipped file is that program wrapped by SecuROM 4.07.00, see README)
 cd Game
 O=../out/Game
 $T cl /nologo /c /O2 /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /Fo$O/ GameOptions.cpp GameRunLoop.cpp GameWinMain.cpp
@@ -502,7 +483,7 @@ for i in 101 102; do
 done
 $T rc /i $O /fo $O/Game.res Game.rc >/dev/null
 rm -f ../out/Game.exe
-LINK_TIME="2000-05-26 19:15:51" $T link /nologo /INCREMENTAL:NO /FIXED:NO /SUBSYSTEM:WINDOWS /MACHINE:IX86 \
+LINK_TIME="2000-06-26 22:16:45" $T link /nologo /INCREMENTAL:NO /FIXED:NO /SUBSYSTEM:WINDOWS /MACHINE:IX86 \
 	/OUT:$O/Game.exe $O/GameOptions.obj $O/GameRunLoop.obj $O/GameWinMain.obj $O/Storm.lib $O/D2Sound.lib \
 	$O/D2Win.lib $O/D2gfx.lib $O/Fog.lib kernel32.lib user32.lib advapi32.lib $O/D2MCPClient.lib $O/Game.res
 cp $O/Game.exe ../out/Game.exe
@@ -584,7 +565,7 @@ rm -rf $O/ren
 python3 lib/renobj.py lib/objnames.txt $O/ren $OBJ
 REN=$(for o in $OBJ; do printf '%s/ren/%s ' $O ${o#$O/}; done)
 rm -f $O/D2Client.ilk $O/D2Client.dll ../out/D2Client.dll
-LINK_TIME="2000-05-26 19:15:00" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
+LINK_TIME="2000-06-26 22:16:24" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
 	/DEF:D2Client.def "/INCLUDE:?WindowCenter@@YIHPAUHWND__@@0@Z" /OUT:$O/D2Client.dll $REN \
 	$O/Storm.lib $O/D2CMP.lib $O/D2Common.lib $O/D2MCPClient.lib $O/D2Sound.lib $O/D2gfx.lib $O/D2Win.lib \
 	$O/D2Lang.lib $O/Fog.lib $O/D2Net.lib $O/D2Hell.lib $O/D2HellWindow.lib gdi32.lib advapi32.lib winmm.lib \
@@ -593,28 +574,27 @@ cp $O/D2Client.dll ../out/D2Client.dll
 cd ..
 
 sha256sum -c <<EOF
-7876cc8dfe779102f1218a5c7352a6962c95e366ddd524e454332faf9554d0fc  out/D2Net.dll
-74ae0debb325048a1ae76f8360f5a826203fa3627fc02f8a62aaa3ae0d305a4b  out/D2Lang.dll
-2dba706661c163302c3900b1a640b6136f8954d6d3fc735d6882fc1331bfc523  out/D2MCPClient.dll
-84511be68e9f25c805ea755c1444544338d093a0348ccfa30d2dd8ce9ab907a8  out/D2Gdi.dll
-2650e8a49d6a8c09fe1f3c3425873e94a9b3125ea95de98ba447e025940d9cbb  out/D2DDraw.dll
-d403adb406b93c76c8c0d1bea131b648754fca3a8337120314bfe3e0f6e3b06c  out/D2sound.dll
-94ec7c4a04e5020aa5eaca8a0a80904393ce774af8315294a55fc6385e6a1e6c  out/D2Launch.dll
-5dccb996981f60ac2bc5fcaea4e9f033dc1c1ccb4fab9b8d608b76de9fa7fd4f  out/D2Multi.dll
-34bcf5a35fd5197dd859ab0d704460ae007d16095f7693f48d47a7db88cda381  out/D2Glide.dll
-1a070bb5c8ee4d159a333a1abd0cad5608ede2fa12cdd70e14e3e1b1e96291b1  out/D2Direct3D.dll
-695024b9f2c9f0e9446a1b224d823d4a8d5f9424b6cc314953f01a5a34eaebc4  out/D2Game.dll
-6e8b73325ec6b885213ecc9a98017ec5cf6d6984ff4a2735c73a3f3595e0544c  out/D2Common.dll
+33cd7570450dd582ea5a7077b63572d82df44f368828a5e19650b9e66d81b8c5  out/D2Net.dll
+cca0cf7fc6778bfc6caa7e3a17fcf0ba3ae6b1bc9fd9245b767790c79dce460d  out/D2Lang.dll
+2aa6c3b2989f21f9c3de212b375b21202eb90ddf90a3d9301353b0c7058ab9be  out/D2MCPClient.dll
+0441a736de48082ac1c74152fe6e11c84d4b32e72bdbca21a4fb175eed70f93c  out/D2Gdi.dll
+ca0ad615a4338676c8298e4d206dc53cf07b7938b723d3cbed7c25e7f6b80e0f  out/D2DDraw.dll
+d434fda568b8338cc0bd1db3a2558337d2f4d2b56cd05ba172187efdf0e2667d  out/D2sound.dll
+5ae6fe91f5cca58d681d8ced1484c9478477c8f2ba152a64a6ff4f220ae62b90  out/D2Launch.dll
+ae8cfbb255e64c8e9e41c4bf54cd975e716bf98bbba5af2cb7f50dfc149bad0c  out/D2Multi.dll
+4833747db51971e3d6858f97360410b601e18ef6e52322f899a24373bacb22ee  out/D2Glide.dll
+3169adb5acd09a55420784aa63d939e383ccf9ccf8558b05472a285ab66dba9f  out/D2Direct3D.dll
+ba2a573c7e802f1b5ba8209b701f7dee0d956a16fe0c9e6f7282df18bbac8756  out/D2Game.dll
+ee2c05c8b0671881f36903be3d553d94e0799b613220af2c5f1b161f824c83fd  out/D2Common.dll
 45b2a54d4108cba651a0de5fa165cf99e10be110352bff566b4c30d0cf3aa2d6  out/D2MultiLAN.dll
-5903adc1db1ce25efe5d8609dca9e67430668a5b2035f8cde7a57b28eb9a3cb9  out/Bnclient.dll
-1c6c1bd1b2fd0ede64dd8035a36bc4f69a3872198268f998ca2bbdd7ae7d8be6  out/Fog.dll
-ad23ccc059f07e1cbdef14e30d2ab0ce35d708d6e73af7a35e89d9bea9d08aec  out/D2gfx.dll
-0f64dc8bb63d9962face3426d78d645b6b581f33d090d5f9304ae81b23fa0b8c  out/D2Win.dll
-160f6c255e4c66421639439464fe07fbec219713f70871016c757c88951cb2d1  out/D2CMP.dll
-c9101c860bbac72f43d7c66a9806249661941de4dff46591125171e62397a302  out/Storm.dll
+e3de583cdfe7a62983df8b7db14fb95be68fe5b36c7e995b485368feab626566  out/Fog.dll
+36a23269e1885f253aff64a8abf0e54d3262844f643e155944d37fc8819d216f  out/D2gfx.dll
+b6a928e4a529d55d3778a0cdcd8096f1ab24c1f3c603f1cbbf240415a997790d  out/D2Win.dll
+476c2867012fcff08bf897fa23a017682d1947bed2f104ab930ef29ae88ceadc  out/D2CMP.dll
+21808816911373cf128fc50bb2a53e1635af12807b3caf603b1c38206fdf735d  out/Storm.dll
 ccaaeb7800376991482e74f4e0e2c01f16088a197d45d38f39eb16ee50c2513b  out/D2Server.dll
 2c3d08db2d9595a4b2f3462e53be571436a70c9d883abdb008b170e8d95ecc26  out/D2VidTst.exe
-9b2bf163ed7f25eff6596acac8f93cc1b0ddaf0862991e47388ca1abf9581855  out/Game.exe
+4ce3f201983df014e01887d0a60553a627ab07a510a198f7eb5631d7e299c6cd  out/Game.exe
 02cb5b72f4f7e32b3450c26ca59005a4077ac633adb8898e382abb5a31aa71a2  out/Diablo II.exe
-07725469c3673104d5949ae22c77da53e46ff5d4ec4bc24cba82a47437655a1a  out/D2Client.dll
+1f7799a04e15c2c7b2028ef79b0ecf81640d075cb745bb5a03f9261ebbf67a68  out/D2Client.dll
 EOF

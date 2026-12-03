@@ -4,9 +4,6 @@
 #include "D2Macros.h"
 
 BOOL sgfEnvThunder = 1;
-char sgaszEnvPeriod[6][48] =
-	{ "End of night, start of dawn", "End of dawn, start of day", "Daytime", "End of day, start of dusk",
-	"End of dusk, start of night", "Nightime" };
 BYTE sgabEnvColor1[12] = {0};
 int sgnEnvAngleTo = 0;
 float sgflEnvRain = 0;
@@ -35,50 +32,48 @@ BOOL sgfEnvStorm = 0;
 DWORD sgdwEnvTick = 0;
 DWORD sgdw1012eb78 = 0;
 BYTE sgbd4Unused[4] = {0};
-BOOL sgf1012eb80 = 0;
 BOOL sgfEnvDrawn = 0;
 DWORD sgdwEnvSteps = 0;
 DWORD sgdwEnvPhaseLeft = 0;
 DWORD sgdwEnvPhaseFrames = 0;
 DWORD sgdwEnvPhase = 0;
-BOOL sgfEnvRained = 0;
-BOOL sgfEnvBubbled = 0;
-int sgnEnvPeriodTextFrames = 0;
-int sgnEnvCycleTextFrames = 0;
+static BOOL sgfEnvRained = 0;
+static BOOL sgfEnvBubbled = 0;
+static int sgnEnvCycleTextFrames = 0;
 
 struct ENVSPLASH
 {
- 	WORD		wSerial;
- 	BYTE		unobserved_02[2];
- 	int			nX;
- 	int			nY;
- 	int			nWhichRain;
- 	int			nFrame;
- 	int			nDelay;
+	WORD wSerial;
+	BYTE unobserved_02[2];
+	int nX;
+	int nY;
+	int nWhichRain;
+	int nFrame;
+	int nDelay;
 };
 
 struct ENVPARTICLE
 {
- 	WORD		wSerial;
- 	BYTE		unobserved_02[2];
- 	int			nX;
- 	int			nY;
- 	int			nYEnd;
- 	int			nLength;
- 	int			nSpeed;
- 	int			nPhase;
- 	BOOL		fLanded;
- 	int			nLinger;
- 	BYTE		bColor;
- 	BYTE		bAlpha;
- 	BYTE		unobserved_26[2];
+	WORD wSerial;
+	BYTE unobserved_02[2];
+	int nX;
+	int nY;
+	int nYEnd;
+	int nLength;
+	int nSpeed;
+	int nPhase;
+	BOOL fLanded;
+	int nLinger;
+	BYTE bColor;
+	BYTE bAlpha;
+	BYTE unobserved_26[2];
 };
 
 typedef long double ENVX87;
 
-typedef float (__stdcall *PFNENVANGLE)(int nAngle);
-#define FogCosine	((PFNENVANGLE)FogD2QSSocketCosineRaw)
-#define FogSine		((PFNENVANGLE)FogD2QSSocketSineRaw)
+typedef float(__stdcall *PFNENVANGLE)(int nAngle);
+#define FogCosine ((PFNENVANGLE)FogD2QSSocketCosineRaw)
+#define FogSine ((PFNENVANGLE)FogD2QSSocketSineRaw)
 
 static void __fastcall EnvAddDrop(D2SEED *ptSeed);
 static void __fastcall EnvUpdateDrops(D2SEED *ptSeed);
@@ -86,8 +81,7 @@ void __fastcall EnvDrawCelArray(DATAARRAY *ptArray, HCELFILE *phCelFiles);
 
 void __fastcall EnvInit(void)
 {
-	sgptEnvParticles = (DATAARRAY *)FogDataArraysCreate("Environment Particles", 256,
-		sizeof(ENVPARTICLE));
+	sgptEnvParticles = (DATAARRAY *)FogDataArraysCreate("Environment Particles", 256, sizeof(ENVPARTICLE));
 	FogDataArraysInit(sgptEnvParticles);
 	sgnEnvWanted = 0;
 	sgptEnvSplashes = (DATAARRAY *)FogDataArraysCreate("Environment Splashes", 512, sizeof(ENVSPLASH));
@@ -130,7 +124,7 @@ void __fastcall EnvLoadLevel(DWORD dwLevel)
 		}
 		else
 		{
-#line 236
+#line 238
 			FogErrorManagerLog("Env problem with latency at line %d of file %s", __LINE__, D2_THIS_FILE);
 			sgnEnvTurn = 312;
 			sgnEnvFlash = 1250;
@@ -274,7 +268,7 @@ void __fastcall EnvAddSplash(int nX, int nY, int nGameX, int nGameY)
 	int nRow, nHalf, nDraw;
 
 	hCtrlUnit = UnitGetPlayer();
-#line 460
+#line 462
 	D2ASSERT(hCtrlUnit);
 	ptSeed = (D2SEED *)&hCtrlUnit->tSeed;
 	dwHandle = FogDataArraysAlloc(sgptEnvSplashes);
@@ -298,7 +292,7 @@ void __fastcall EnvAddSplash(int nX, int nY, int nGameX, int nGameY)
 		tSplash->nY = nRow + nY;
 	}
 	tSplash->nWhichRain = (D2CommonSeedNext(ptSeed) & 1) + 2;
-#line 484
+#line 486
 	D2ASSERT(tSplash->nWhichRain >= 0 && tSplash->nWhichRain < 4);
 	tSplash->nFrame = 0;
 	tSplash->nDelay = 2;
@@ -313,7 +307,7 @@ void __fastcall EnvAddBubble(int nX, int nY, int nGameX, int nGameY)
 	DWORD dwHandle;
 
 	hCtrlUnit = UnitGetPlayer();
-#line 502
+#line 504
 	D2ASSERT(hCtrlUnit);
 	ptSeed = (D2SEED *)&hCtrlUnit->tSeed;
 	dwHandle = FogDataArraysAlloc(sgptEnvBubbles);
@@ -348,10 +342,12 @@ BOOL __fastcall EnvTestLevelHasBubbles(void)
 
 	ptUnit = UnitGetControlUnit();
 	fRet = FALSE;
-	if (ptUnit) {
+	if (ptUnit)
+	{
 		hLevel = D2CommonDungeonRoomGetLevelId(D2CommonUnitGetPathRoom(ptUnit));
 		(void)D2CommonLvlTblsGetRain(hLevel);
-		fRet = D2CommonLvlTblsGetMud(hLevel) != 0; }
+		fRet = D2CommonLvlTblsGetMud(hLevel) != 0;
+	}
 	return fRet;
 }
 
@@ -388,7 +384,7 @@ void __fastcall EnvUpdateWeather(void)
 	sgfEnvBubbled = fBubbles;
 	dwTick = GameGetFrameNumber();
 	hCtrlUnit = UnitGetPlayer();
-#line 1003
+#line 1005
 	D2ASSERT(hCtrlUnit);
 	ptSeed = (D2SEED *)&hCtrlUnit->tSeed;
 	if (dwTick <= sgdwEnvTick)
@@ -499,15 +495,6 @@ static void __fastcall EnvAddDrop(D2SEED *ptSeed)
 	ptParticle->nY = (nRows ? D2CommonSeedRand(ptSeed, nRows) : 0) - 20;
 	ptParticle->nPhase = D2CommonSeedRand(ptSeed, 512);
 	flDepth = (float)(ptParticle->nYEnd - 40) * (1.0f / 393.0f);
-	if (sgf1012eb80)
-	{
-		dwColor = D2CommonSeedRand(ptSeed, 12);
-		ptParticle->bColor = sgabEnvColorGrey[dwColor];
-		ptParticle->bAlpha = 255;
-		ptParticle->nLinger = 25;
-		ptParticle->nSpeed = 2 - (int)(__int64)(flDepth * -4.0f);
-		return;
-	}
 	dwColor = D2CommonSeedRand(ptSeed, 12);
 	switch ((DWORD)D2CommonEnvGetCycleValue(ghAct))
 	{
@@ -533,7 +520,7 @@ static void __fastcall EnvAddDrop(D2SEED *ptSeed)
 static void __fastcall EnvUpdateDrops(D2SEED *ptSeed)
 {
 	ENVPARTICLE *ptParticle;
-	float          flSpeed;
+	float flSpeed;
 	int i, nDX, nDY;
 
 	ptParticle = (ENVPARTICLE *)sgptEnvParticles->pbElements;
@@ -541,8 +528,7 @@ static void __fastcall EnvUpdateDrops(D2SEED *ptSeed)
 	{
 		if (!ptParticle->wSerial)
 			continue;
-		flSpeed = (float)(int)(__int64)(ptParticle->nSpeed
-			* (sgf1012eb80 ? 1.0f : sgflEnvRain * 0.15f + 0.85f));
+		flSpeed = (float)(int)(__int64)(ptParticle->nSpeed * (sgflEnvRain * 0.15f + 0.85f));
 		nDX = (int)(__int64)((ENVX87)FogCosine(sgnEnvAngle) * flSpeed);
 		nDY = (int)(__int64)((ENVX87)FogSine(sgnEnvAngle) * flSpeed);
 		ptParticle->nY += nDY - sgnViewDY;
@@ -565,9 +551,6 @@ static void __fastcall EnvUpdateDrops(D2SEED *ptSeed)
 		}
 		if (!ptParticle->wSerial)
 			continue;
-		if (sgf1012eb80 && !ptParticle->fLanded)
-			nDX += (int)(__int64)((ENVX87)FogSine(((sgdwEnvSteps << 9) / 25 + ptParticle->nPhase) & 511)
-				* 2.0f);
 		ptParticle->nX = ptParticle->nX - sgnViewDX + nDX;
 		if (ptParticle->nX >= 640)
 			ptParticle->nX -= 640;
@@ -598,7 +581,7 @@ void __fastcall EnvDrawWeather(void)
 		(void)D2CommonLvlTblsGetMud(hLevel);
 	}
 	hCtrlUnit = UnitGetPlayer();
-#line 1047
+#line 1049
 	D2ASSERT(hCtrlUnit);
 	ptSeed = (D2SEED *)&hCtrlUnit->tSeed;
 	if (sgfEnvStorm && sgnEnvLightning)
@@ -655,20 +638,7 @@ void __fastcall EnvDrawWeather(void)
 	{
 		if (!ptParticle->wSerial)
 			continue;
-		if (sgf1012eb80)
-		{
-			nX = ptParticle->nX;
-			if (nX < nLeft || nX >= nRight)
-				continue;
-			nY = ptParticle->nY;
-			if (nY < 0 || nY >= 433)
-				continue;
-			D2gfxScaleDrawLine(nX - 1, nY, nX + 1, nY, ptParticle->bColor, ptParticle->bAlpha);
-			nY = ptParticle->nY;
-			nX = ptParticle->nX;
-			D2gfxScaleDrawLine(nX, nY - 1, nX, nY + 1, ptParticle->bColor, ptParticle->bAlpha);
-		}
-		else if (ptParticle->fLanded)
+		if (ptParticle->fLanded)
 		{
 			nX = ptParticle->nX;
 			if (nX < nLeft || nX >= nRight)
@@ -793,16 +763,6 @@ void __fastcall EnvStubSecond(void)
 
 void __fastcall EnvDrawCycleText(void)
 {
-	if (sgnEnvPeriodTextFrames)
-	{
-		D2gfxScaleDrawText(20, 50, "%s", sgaszEnvPeriod[(DWORD)D2CommonEnvGetCycle(ghAct)]);
-		sgnEnvPeriodTextFrames--;
-	}
-	if (sgnEnvCycleTextFrames)
-	{
-		D2gfxScaleDrawText(20, 65, "Env Cycle = %i", D2CommonEnvGetCycleTime(ghAct));
-		sgnEnvCycleTextFrames--;
-	}
 }
 
 void __fastcall EnvInitStub(void)

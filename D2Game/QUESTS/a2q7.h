@@ -5,7 +5,7 @@
 
 struct A2Q7RECORD
 {
- 	BYTE		field_00;
+	BYTE field_00;
 };
 typedef struct A2Q7RECORD A2Q7RECORD;
 

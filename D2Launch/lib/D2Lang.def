@@ -25,7 +25,7 @@ EXPORTS
     ?isASCII@Unicode@@QBEHXZ DATA
     ?isAlpha@Unicode@@QBEHXZ DATA
     ?isLeftToRight@Unicode@@QBEHXZ DATA
-    ?isLineBreak@Unicode@@SIHPBU1@I@Z DATA
+    ?isLineBreak@Unicode@@SIHPBU1@I@Z
     ?isNewline@Unicode@@QBEHXZ DATA
     ?isPipe@Unicode@@QBEHXZ DATA
     ?isWhitespace@Unicode@@QBEHXZ DATA

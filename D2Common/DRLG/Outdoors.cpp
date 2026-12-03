@@ -199,8 +199,7 @@ void __fastcall OutdoorsStampPreset(DRLGLEVEL *ptLevel, int nX, int nY, int nDef
 	DrlgGridApply(&ptOutdoor->tDefGrid, nX, nY, nDef, 3);
 }
 
-BOOL __fastcall OutdoorsPlaceFarthest(DRLGLEVEL *ptLevel, DRLGCOORDS *ptFrom, int nDef, int nFile, int nGrow,
-	int bSides)
+BOOL __fastcall OutdoorsPlaceFarthest(DRLGLEVEL *ptLevel, DRLGCOORDS *ptFrom, int nDef, int nFile, int nGrow, int bSides)
 {
 	OUTDOORINFO *ptOutdoor;
 	int nWidth;
@@ -575,14 +574,10 @@ void __fastcall OutdoorsLevelGenerate(DRLGLEVEL *ptLevel)
 	nSizeY = ptLevel->tCoords.nSizeTileY / 8;
 	ptOutdoor->tCellRect.nSizeTileY = nSizeY;
 	nSizeX = ptOutdoor->tCellRect.nSizeTileX;
-	DrlgGridAlloc(pPool, &ptOutdoor->tDefGrid, nSizeX,
-		nSizeY);
-	DrlgGridAlloc(pPool, &ptOutdoor->tExitGrid, nSizeX,
-		nSizeY);
-	DrlgGridAlloc(pPool, &ptOutdoor->tCellFlagGrid, nSizeX,
-		nSizeY);
-	DrlgGridAlloc(pPool, &ptOutdoor->field_40, nSizeX,
-		nSizeY);
+	DrlgGridAlloc(pPool, &ptOutdoor->tDefGrid, nSizeX, nSizeY);
+	DrlgGridAlloc(pPool, &ptOutdoor->tExitGrid, nSizeX, nSizeY);
+	DrlgGridAlloc(pPool, &ptOutdoor->tCellFlagGrid, nSizeX, nSizeY);
+	DrlgGridAlloc(pPool, &ptOutdoor->field_40, nSizeX, nSizeY);
 	bAct = DrlgGetActNum((int)ptLevel->nLevelId);
 	DrlgVerBuildOutline(pPool, &ptOutdoor->ptOutline, &ptLevel->tCoords, 0, ptOutdoor->ptLevelLinks);
 	ptVertex = ptOutdoor->ptOutline;

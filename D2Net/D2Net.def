@@ -9,13 +9,13 @@ EXPORTS
     ?ServerSend_h8@@YGKEIPBEH@Z @10006 NONAME
     ?ClientReceiveGameMessage_4a@@YGHPAEK@Z @10007 NONAME
     ?D2NetGetCltSysMsg_q6@@YGHPAEK@Z @10008 NONAME
-    ?ClientReceiveOtherQueue_b@@YGHPAEK@Z @10009 NONAME
+    ?ClientReceiveOtherQueue_dz@@YGHPAEK@Z @10009 NONAME
     ?ServerReceiveClientCommand_95@@YGHPAEK@Z @10010 NONAME
     ?ServerReceiveSystemMessage_a5dl@@YGHPAEK@Z @10011 NONAME
-    ?ServerNothing_65@@YGHKK@Z @10012 NONAME
+    ?ServerReceiveOtherMessage_69b@@YGHPAEK@Z @10012 NONAME
     ?ClientGetLocalAddress_i23m@@YGXPAD@Z @10013 NONAME
     ?ServerGetAddress_z@@YGKIPAD@Z @10014 NONAME
-    ?ServerDisconnect_nj@@YGKK@Z @10015 NONAME
+    ?ServerHackList_8pz@@YGKIPBDH@Z @10015 NONAME
     ?ServerClose_a@@YGKK@Z @10016 NONAME
     ?D2NetGetRemoteConnection_yduz@@YAKXZ @10017 NONAME
     ?ServerSetBlockCallback_j7@@YGKK@Z @10018 NONAME
@@ -27,3 +27,4 @@ EXPORTS
     ?D2NetGetLastError_p0@@YGHXZ @10024 NONAME
     ?ClientPollConnect_w@@YAHXZ @10025 NONAME
     ?ServerSetMaxConnections_y@@YGKK@Z @10026 NONAME
+    ?ServerGetNumClients_0b04@@YAKXZ @10027 NONAME

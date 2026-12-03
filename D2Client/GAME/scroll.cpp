@@ -13,10 +13,10 @@ int sgnScrollSplit = 0;
 
 struct SCROLLTILENODE
 {
- 	int			nX;
- 	int			nY;
- 	BYTE		unobserved_08[24];
- 	struct SCROLLTILENODE	*ptNext;
+	int nX;
+	int nY;
+	BYTE unobserved_08[24];
+	struct SCROLLTILENODE *ptNext;
 };
 
 void __fastcall ScrollDrawSquare(int nX, int nY, DWORD dwArg);

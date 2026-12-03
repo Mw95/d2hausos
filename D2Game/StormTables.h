@@ -178,8 +178,7 @@ template <class T, class K> struct TSHashTable
 	DWORD		m_hashmask;
 
 	virtual void DestroyElement(T *ptElement) = 0;
-	virtual T *CreateElement(TSExplicitList<T, LIST_UNKNOWNOFFSET> *ptList, DWORD dwExtraBytes,
-		DWORD dwFlags) = 0;
+	virtual T *CreateElement(TSExplicitList<T, LIST_UNKNOWNOFFSET> *ptList, DWORD dwExtraBytes, DWORD dwFlags) = 0;
 	T *AddHashElement(DWORD dwHashVal, const K *ptKey, DWORD dwExtraBytes, DWORD dwFlags)
 	{
 		T *ptElement;
@@ -192,13 +191,7 @@ template <class T, class K> struct TSHashTable
 				m_fullness -= 3;
 			else
 				m_fullness = 0;
-			for (T *ptEntry = m_slotlistarray[dwSlot].Head(), *ptDelete = NULL; (INT_PTR)ptEntry > 0;
-				ptDelete
-					? (ptEntry = m_slotlistarray[dwSlot].FreeElement(ptEntry),
-						ptEntry = (INT_PTR)ptDelete > 0 ? ptEntry : NULL,
-						ptDelete = NULL,
-						ptEntry)
-					: ptEntry = m_slotlistarray[dwSlot].Link(ptEntry)->m_next)
+			for (T *ptEntry = m_slotlistarray[dwSlot].Head(), *ptDelete = NULL; (INT_PTR)ptEntry > 0; ptDelete ? (ptEntry = m_slotlistarray[dwSlot].FreeElement(ptEntry), ptEntry = (INT_PTR)ptDelete > 0 ? ptEntry : NULL, ptDelete = NULL, ptEntry) : ptEntry = m_slotlistarray[dwSlot].Link(ptEntry)->m_next)
 			{
 				if (++m_fullness > 13)
 				{
@@ -217,13 +210,7 @@ template <class T, class K> struct TSHashTable
 	}
 	T *Ptr(DWORD dwHashVal, const K *ptKey)
 	{
-		for (T *ptElement = m_slotlistarray[dwHashVal & m_hashmask].Head(), *ptDelete = NULL; (INT_PTR)ptElement > 0;
-			ptDelete
-				? (ptElement = m_slotlistarray[dwHashVal & m_hashmask].FreeElement(ptElement),
-					ptElement = (INT_PTR)ptDelete > 0 ? ptElement : NULL,
-					ptDelete = NULL,
-					ptElement)
-				: ptElement = m_slotlistarray[dwHashVal & m_hashmask].LinkNext(ptElement))
+		for (T *ptElement = m_slotlistarray[dwHashVal & m_hashmask].Head(), *ptDelete = NULL; (INT_PTR)ptElement > 0; ptDelete ? (ptElement = m_slotlistarray[dwHashVal & m_hashmask].FreeElement(ptElement), ptElement = (INT_PTR)ptDelete > 0 ? ptElement : NULL, ptDelete = NULL, ptElement) : ptElement = m_slotlistarray[dwHashVal & m_hashmask].LinkNext(ptElement))
 		{
 			DWORD dwElementHash = ptElement->m_hashval;
 			const K *ptElementKey = &ptElement->m_key;

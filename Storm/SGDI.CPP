@@ -50,13 +50,10 @@ static int sgnGdiSheetSize = 0;
 
 SGDIOBJ *__fastcall SGdiNewObject(DWORD dwSize, WORD wType);
 BOOL __fastcall SGdiReserveSheet(int nSize);
-BOOL __stdcall SGdiCreateFont(const BYTE *pbBits, int nWidth, int nHeight, int nBitDepth, int nCellWidth,
-	int nCellHeight, const SGDICHAR *ptChars, SGDIFONT **pptFont);
+BOOL __stdcall SGdiCreateFont(const BYTE *pbBits, int nWidth, int nHeight, int nBitDepth, int nCellWidth, int nCellHeight, const SGDICHAR *ptChars, SGDIFONT **pptFont);
 BOOL __stdcall SGdiDeleteObject(SGDIOBJ *ptObj);
-BOOL __stdcall SGdiRectangle(BYTE *pbDest, int nLeft, int nTop, int nRight, int nBottom,
-	DWORD dwColor);
-BOOL __stdcall SGdiSetTargetDimensions(int nWidth, int nHeight, int nBitDepth,
-	int nPitch);
+BOOL __stdcall SGdiRectangle(BYTE *pbDest, int nLeft, int nTop, int nRight, int nBottom, DWORD dwColor);
+BOOL __stdcall SGdiSetTargetDimensions(int nWidth, int nHeight, int nBitDepth, int nPitch);
 
 static inline DWORD SGdiPattern(DWORD dwColor)
 {
@@ -91,8 +88,7 @@ static inline DWORD SGdiPattern(DWORD dwColor)
 
 static TSList<SGDIOBJ, TSGetLink<SGDIOBJ> > sgtGdiObjects;
 
-BOOL __stdcall SGdiBitBlt(BYTE *pbDest, int nX, int nY, BYTE *pbSource, const RECT *prcSource,
-	int nSourceWidth, int nSourceHeight, DWORD dwColor, DWORD dwRop)
+BOOL __stdcall SGdiBitBlt(BYTE *pbDest, int nX, int nY, BYTE *pbSource, const RECT *prcSource, int nSourceWidth, int nSourceHeight, DWORD dwColor, DWORD dwRop)
 {
 	RECT rcDest;
 	SIZE tDestSize;
@@ -136,12 +132,10 @@ BOOL __stdcall SGdiBitBlt(BYTE *pbDest, int nX, int nY, BYTE *pbSource, const RE
 		rcSource.right <<= dwShift;
 		tSourceSize.cx <<= dwShift;
 	}
-	return SBltROP3Clipped(pbDest, &rcDest, &tDestSize, sgnGdiPitch, pbSource, prcSource ? &rcSource : NULL,
-		&tSourceSize, nSourceWidth << dwShift, dwPattern, dwRop);
+	return SBltROP3Clipped(pbDest, &rcDest, &tDestSize, sgnGdiPitch, pbSource, prcSource ? &rcSource : NULL, &tSourceSize, nSourceWidth << dwShift, dwPattern, dwRop);
 }
 
-BOOL __stdcall SGdiCreateFont(const BYTE *pbBits, int nWidth, int nHeight, int nBitDepth, int nCellWidth,
-	int nCellHeight, const SGDICHAR *ptChars, SGDIFONT **pptFont)
+BOOL __stdcall SGdiCreateFont(const BYTE *pbBits, int nWidth, int nHeight, int nBitDepth, int nCellWidth, int nCellHeight, const SGDICHAR *ptChars, SGDIFONT **pptFont)
 {
 	SGDIFONT *ptFont;
 	BYTE *pbCopy;
@@ -271,8 +265,7 @@ BOOL __fastcall SGdiReserveSheet(int nSize)
 	return FALSE;
 }
 
-BOOL __stdcall SGdiExtTextOut(BYTE *pbDest, int nX, int nY, const RECT *prcClip, DWORD dwColor,
-	int nForeground, int nBackground, const char *pszText, int nLength)
+BOOL __stdcall SGdiExtTextOut(BYTE *pbDest, int nX, int nY, const RECT *prcClip, DWORD dwColor, int nForeground, int nBackground, const char *pszText, int nLength)
 {
 	VALIDATEBEGIN;
 	VALIDATE(pbDest != NULL);
@@ -296,8 +289,7 @@ BOOL __stdcall SGdiExtTextOut(BYTE *pbDest, int nX, int nY, const RECT *prcClip,
 		if (!nForeground)
 			return TRUE;
 		else
-			return SGdiRectangle(pbDest, rcClipped.left, rcClipped.right, rcClipped.top, rcClipped.bottom,
-				nForeground == 1 ? dwColor : nForeground == 2 ? SGDI_INDEXED : SGDI_INDEXED | 255);
+			return SGdiRectangle(pbDest, rcClipped.left, rcClipped.right, rcClipped.top, rcClipped.bottom, nForeground == 1 ? dwColor : nForeground == 2 ? SGDI_INDEXED : SGDI_INDEXED | 255);
 
 	DWORD dwPattern = SGdiPattern(dwColor);
 	DWORD dwRop = 0;
@@ -362,18 +354,13 @@ BOOL __stdcall SGdiExtTextOut(BYTE *pbDest, int nX, int nY, const RECT *prcClip,
 	case 3: dwRop = WHITENESS; break;
 	}
 	if (nX > prcClip->left)
-		SBltROP3Block(pbDest + sgpnGdiRows[nY] + prcClip->left, NULL, nX - prcClip->left,
-			min(ptFont->nCellHeight, prcClip->bottom - nY), sgnGdiPitch, 0, dwPattern, dwRop);
+		SBltROP3Block(pbDest + sgpnGdiRows[nY] + prcClip->left, NULL, nX - prcClip->left, min(ptFont->nCellHeight, prcClip->bottom - nY), sgnGdiPitch, 0, dwPattern, dwRop);
 	if (nPos < prcClip->right)
-		SBltROP3Block(pbDest + sgpnGdiRows[nY] + nPos, NULL, prcClip->right - nPos,
-			min(ptFont->nCellHeight, prcClip->bottom - nY), sgnGdiPitch, 0, dwPattern, dwRop);
+		SBltROP3Block(pbDest + sgpnGdiRows[nY] + nPos, NULL, prcClip->right - nPos, min(ptFont->nCellHeight, prcClip->bottom - nY), sgnGdiPitch, 0, dwPattern, dwRop);
 	if (nY > prcClip->top)
-		SBltROP3Block(pbDest + sgpnGdiRows[prcClip->top] + prcClip->left, NULL,
-			prcClip->right - prcClip->left, nY - prcClip->top, sgnGdiPitch, 0, dwPattern, dwRop);
+		SBltROP3Block(pbDest + sgpnGdiRows[prcClip->top] + prcClip->left, NULL, prcClip->right - prcClip->left, nY - prcClip->top, sgnGdiPitch, 0, dwPattern, dwRop);
 	if (nY + ptFont->nCellHeight < prcClip->bottom)
-		SBltROP3Block(pbDest + sgpnGdiRows[nY + ptFont->nCellHeight] + prcClip->left, NULL,
-			prcClip->right - prcClip->left, prcClip->bottom - (nY + ptFont->nCellHeight), sgnGdiPitch, 0,
-			dwPattern, dwRop);
+		SBltROP3Block(pbDest + sgpnGdiRows[nY + ptFont->nCellHeight] + prcClip->left, NULL, prcClip->right - prcClip->left, prcClip->bottom - (nY + ptFont->nCellHeight), sgnGdiPitch, 0, dwPattern, dwRop);
 	return TRUE;
 }
 
@@ -505,8 +492,7 @@ BOOL __stdcall SGdiImportFont(HFONT hFont, SGDIFONT **pptFont)
 					szCode[0] = (char)(nRow * 16 + nColumn);
 					RECT rcCell = { nColumn * tCell.cx, nRow * tCell.cy, (nColumn + 1) * tCell.cx,
 						(nRow + 1) * tCell.cy };
-					ExtTextOutA(hDC, nColumn * tCell.cx + 1, nRow * tCell.cy + 1, ETO_OPAQUE, &rcCell, szCode, 1,
-						NULL);
+					ExtTextOutA(hDC, nColumn * tCell.cx + 1, nRow * tCell.cy + 1, ETO_OPAQUE, &rcCell, szCode, 1, NULL);
 				}
 		}
 		SelectObject(hDC, hOldBitmap);
@@ -532,8 +518,7 @@ BOOL __stdcall SGdiImportFont(HFONT hFont, SGDIFONT **pptFont)
 				pbIn -= tSheet.cx / 4;
 			}
 		}
-		fResult = SGdiCreateFont(pbSheet, tSheet.cx, tSheet.cy, 8, tCell.cx, tCell.cy,
-			(const SGDICHAR *)ptExtents, pptFont);
+		fResult = SGdiCreateFont(pbSheet, tSheet.cx, tSheet.cy, 8, tCell.cx, tCell.cy, (const SGDICHAR *)ptExtents, pptFont);
 	}
 
 done:
@@ -557,8 +542,7 @@ done:
 	return fResult;
 }
 
-BOOL __stdcall SGdiLoadFont(const char *pszName, int nCellWidth, int nCellHeight, int nFixed,
-	const SGDICHAR *ptChars, SGDIFONT **pptFont)
+BOOL __stdcall SGdiLoadFont(const char *pszName, int nCellWidth, int nCellHeight, int nFixed, const SGDICHAR *ptChars, SGDIFONT **pptFont)
 {
 	SGDICHAR atChars[256];
 	DWORD dwWidth;
@@ -586,8 +570,7 @@ BOOL __stdcall SGdiLoadFont(const char *pszName, int nCellWidth, int nCellHeight
 			atChars[nChar].nWidth = nFixed;
 			atChars[nChar].nHeight = nFixed;
 		}
-	return SGdiCreateFont(sgpbGdiSheet, (int)dwWidth, (int)dwHeight, (int)dwBitDepth, nCellWidth, nCellHeight,
-		ptChars ? ptChars : atChars, pptFont);
+	return SGdiCreateFont(sgpbGdiSheet, (int)dwWidth, (int)dwHeight, (int)dwBitDepth, nCellWidth, nCellHeight, ptChars ? ptChars : atChars, pptFont);
 }
 
 BOOL __stdcall SGdiRectangle(BYTE *pbDest, int nLeft, int nTop, int nRight, int nBottom, DWORD dwColor)
@@ -616,8 +599,7 @@ BOOL __stdcall SGdiRectangle(BYTE *pbDest, int nLeft, int nTop, int nRight, int 
 		nX2 = sgnGdiWidth;
 	if (nBottom > sgnGdiHeight)
 		nY2 = sgnGdiHeight;
-	return SBltROP3Block(pbDest + sgpnGdiRows[nY1] + (nX1 << sgdwGdiShift), NULL,
-		(nX2 - nX1) << sgdwGdiShift, nY2 - nY1, sgnGdiPitch, 0, dwPattern, PATCOPY);
+	return SBltROP3Block(pbDest + sgpnGdiRows[nY1] + (nX1 << sgdwGdiShift), NULL, (nX2 - nX1) << sgdwGdiShift, nY2 - nY1, sgnGdiPitch, 0, dwPattern, PATCOPY);
 }
 
 BOOL __stdcall SGdiSelectObject(SGDIOBJ *ptObj)

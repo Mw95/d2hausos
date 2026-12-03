@@ -10,54 +10,54 @@ struct GLTILECOMP;
 
 struct GLDRAWCTX
 {
- 	DWORD		dwPerspective;
- 	DWORD		dwPerspectiveAllowed;
- 	DWORD		dwFlatLighting;
- 	DWORD		unobserved_00c;
- 	DWORD		dwVSync;
- 	DWORD		dwBlendShadow;
+	DWORD dwPerspective;
+	DWORD dwPerspectiveAllowed;
+	DWORD dwFlatLighting;
+	DWORD unobserved_00c;
+	DWORD dwVSync;
+	DWORD dwBlendShadow;
 };
 
 struct GLBLITTABLE
 {
- 	void		*unobserved_000[7];
+	void *unobserved_000[7];
 };
 
 struct GLENVINFO
 {
- 	DWORD		field_000[69];
- 	const BYTE	*pbPalette;
- 	const BYTE	*pbColorMap;
- 	DWORD		field_11c;
+	DWORD field_000[69];
+	const BYTE *pbPalette;
+	const BYTE *pbColorMap;
+	DWORD field_11c;
 };
 
 struct GLTEXINFO
 {
- 	DWORD		field_00;
- 	DWORD		field_04;
- 	DWORD		dwAspectLog2;
- 	DWORD		field_0c;
- 	BYTE		*pbPixels;
+	DWORD field_00;
+	DWORD field_04;
+	DWORD dwAspectLog2;
+	DWORD field_0c;
+	BYTE *pbPixels;
 };
 
 struct GLVERTEX
 {
- 	float		flX;
- 	float		flY;
- 	DWORD		dwColor;
- 	float		field_0c;
- 	float		flS;
- 	float		flT;
- 	DWORD		unobserved_018;
+	float flX;
+	float flY;
+	DWORD dwColor;
+	float field_0c;
+	float flS;
+	float flT;
+	DWORD unobserved_018;
 };
 
 struct GLLFBINFO
 {
- 	DWORD		field_00;
- 	BYTE		*pbBuffer;
- 	int			nPitch;
- 	DWORD		field_0c;
- 	DWORD		field_10;
+	DWORD field_00;
+	BYTE *pbBuffer;
+	int nPitch;
+	DWORD field_0c;
+	DWORD field_10;
 };
 
 extern GLDRAWCTX *gptDrawCtx;
@@ -76,7 +76,7 @@ void __fastcall GlideSetAlphaMode(int nMode);
 void __fastcall GlideSetFilterMode(int nMode);
 DWORD __fastcall GlidePaletteColor(int nIndex);
 
-void __fastcall GlidePlayBinkFile(const char *pszFileName, int nMode, void (__stdcall *pfnTick)(void));
+void __fastcall GlidePlayBinkFile(const char *pszFileName, int nMode, void(__stdcall *pfnTick)(void));
 void __fastcall GlideBlocksOpen(void);
 void __fastcall GlideBlocksClose(void);
 BOOL __fastcall GlideBindTile(GLTILE *pTile);
@@ -111,6 +111,6 @@ void __fastcall GlideWallStartup(void);
 void __fastcall GlideSetVertexLightRGB(GLVERTEX *ptVertex, BYTE bLight);
 void __fastcall GlideSetVertexLight(GLVERTEX *ptVertex, DWORD dwColor);
 
-#define GL_FLOAT_STORE(f)	((void)0)
+#define GL_FLOAT_STORE(f) ((void)0)
 
 #endif

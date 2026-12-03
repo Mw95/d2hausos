@@ -2,7 +2,7 @@
 #include <string.h>
 #include "D2Cmp.h"
 
-#pragma warning(disable: 4035)
+#pragma warning(disable : 4035)
 
 DWORD __cdecl GetFirstBit(DWORD dwValue)
 {
@@ -19,7 +19,7 @@ DWORD __cdecl GetFirstBit(DWORD dwValue)
 	return dwBit;
 }
 
-void * __fastcall MemVirtualAlloc(DWORD dwSize)
+void *__fastcall MemVirtualAlloc(DWORD dwSize)
 {
 	return VirtualAlloc(NULL, dwSize, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
 }
@@ -29,8 +29,7 @@ void __fastcall MemVirtualFree(void *pMemory)
 	VirtualFree(pMemory, 0, MEM_RELEASE);
 }
 
-void __fastcall MemCopyRect(BYTE *pbDst, const BYTE *pbSrc, int nDstPitch, int nSrcPitch, DWORD nRows,
-	DWORD dwWidth)
+void __fastcall MemCopyRect(BYTE *pbDst, const BYTE *pbSrc, int nDstPitch, int nSrcPitch, DWORD nRows, DWORD dwWidth)
 {
 	int nSrcSkip;
 

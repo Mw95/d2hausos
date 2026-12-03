@@ -166,11 +166,8 @@ static DWORD __fastcall CodecReadBits(D2BITBUFFER *ptBuffer, int nBits);
 static BOOL __fastcall CodecNextBlock(D2DCCDIR *ptDir, D2DCCWALK *ptWalk);
 static BOOL __fastcall CodecFirstBlock(D2DCCDIR *ptDir, D2DCCWALK *ptWalk);
 static void __fastcall CodecBuildColorMap(const BYTE *pbUsed, D2DCCMAP *ptMap, D2DCCMAP *ptColors);
-static void __fastcall CodecBlockPixels(D2DCCBLOCK *ptBlock, D2BITBUFFER *ptBuffer, D2DCCBLOCK *ptPrev,
-	D2BITBUFFER *ptSelect, BYTE **ppbValues);
-static void __fastcall CodecBlockValues(D2DCCDIR *ptDir, D2DCCBLOCK *ptBlocks, D2BITBUFFER *ptKeep,
-	D2BITBUFFER *ptCodes, D2BITBUFFER *ptLiteral, D2BITBUFFER *ptBytes, D2BITBUFFER *ptDeltas,
-	D2DCCVALUES *ptValues, int *pnBits);
+static void __fastcall CodecBlockPixels(D2DCCBLOCK *ptBlock, D2BITBUFFER *ptBuffer, D2DCCBLOCK *ptPrev, D2BITBUFFER *ptSelect, BYTE **ppbValues);
+static void __fastcall CodecBlockValues(D2DCCDIR *ptDir, D2DCCBLOCK *ptBlocks, D2BITBUFFER *ptKeep, D2BITBUFFER *ptCodes, D2BITBUFFER *ptLiteral, D2BITBUFFER *ptBytes, D2BITBUFFER *ptDeltas, D2DCCVALUES *ptValues, int *pnBits);
 
 static __inline void __fastcall CodecSkipBits(D2BITBUFFER *ptBuffer, int nBits)
 {
@@ -419,8 +416,7 @@ BOOL __fastcall CodecReadHeader(const char *pszFileName, D2CELDATA *ptCelData)
 	return TRUE;
 }
 
-static __inline BYTE *CodecAllocCels(DWORD *pdwData, void *pPool, D2CELDATA *ptCelData, D2GFXBLOCK *ptGfxBlock,
-	int nFirst, int nCount, DWORD *pdwSize)
+static __inline BYTE *CodecAllocCels(DWORD *pdwData, void *pPool, D2CELDATA *ptCelData, D2GFXBLOCK *ptGfxBlock, int nFirst, int nCount, DWORD *pdwSize)
 {
 	int nEnd;
 	int dir;
@@ -438,8 +434,7 @@ static __inline BYTE *CodecAllocCels(DWORD *pdwData, void *pPool, D2CELDATA *ptC
 	return (BYTE *)D2ALLOCPOOL(pPool, *pdwSize);
 }
 
-BYTE * __fastcall CodecDecodeSprite(DWORD *pdwData, void *pPool, int nSize, D2CELDATA *ptCelData,
-	D2GFXBLOCK *ptGfxBlock, int nFirst, int nCount, DWORD *pdwSize, const char *pszFileName)
+BYTE * __fastcall CodecDecodeSprite(DWORD *pdwData, void *pPool, int nSize, D2CELDATA *ptCelData, D2GFXBLOCK *ptGfxBlock, int nFirst, int nCount, DWORD *pdwSize, const char *pszFileName)
 {
 	D2BITBUFFER tBuffer;
 	D2DCCSPRITE sprite;
@@ -576,8 +571,7 @@ BYTE * __fastcall CodecDecodeSprite(DWORD *pdwData, void *pPool, int nSize, D2CE
 		tKeep2 = tKeep;
 		tValues.pbValues = sgabValues;
 		tValues.nNumValues = 0;
-		CodecBlockValues(&tDir, sgtBlocks, nKeepSize ? &tKeep2 : NULL, &tCodes,
-			nLiteralSize ? &tLiteral : NULL, nBytesSize ? &tBytes : NULL, &tDeltas, &tValues, &nBits);
+		CodecBlockValues(&tDir, sgtBlocks, nKeepSize ? &tKeep2 : NULL, &tCodes, nLiteralSize ? &tLiteral : NULL, nBytesSize ? &tBytes : NULL, &tDeltas, &tValues, &nBits);
 		CodecSkipBits(&tBuffer, nBits);
 		for (i = 0; i < tValues.nNumValues; i++)
 			tValues.pbValues[i] = tColors.abEntries[tValues.pbValues[i]];
@@ -626,8 +620,7 @@ BYTE * __fastcall CodecDecodeSprite(DWORD *pdwData, void *pPool, int nSize, D2CE
 					if (!CodecEncodeCel(curcell, pCel, pCel->abData))
 					{
 						FogErrorManagerLog("Sprite Decompression Error -- File:%s", pszFileName);
-						FogErrorManagerLog("Dir:%d  Cell#:%d  Wid:%d  Ht:%d  OffX:%d  OffY:%d", dir,
-							tWalk.nCell, pCel->dwWidth, pCel->dwHeight, pCel->nOffsetX, pCel->nOffsetY);
+						FogErrorManagerLog("Dir:%d  Cell#:%d  Wid:%d  Ht:%d  OffX:%d  OffY:%d", dir, tWalk.nCell, pCel->dwWidth, pCel->dwHeight, pCel->nOffsetX, pCel->nOffsetY);
 						FogErrorManagerLog("ControlSize:%d", pCel->dwDataSize);
 						nSum = 0;
 						for (i = 0; i < nSize; i++)
@@ -741,8 +734,7 @@ static __inline int CodecValueBits(const BYTE *pbValues)
 	return nBits;
 }
 
-static void __fastcall CodecBlockPixels(D2DCCBLOCK *ptBlock, D2BITBUFFER *ptBuffer, D2DCCBLOCK *ptPrev,
-	D2BITBUFFER *ptSelect, BYTE **ppbValues)
+static void __fastcall CodecBlockPixels(D2DCCBLOCK *ptBlock, D2BITBUFFER *ptBuffer, D2DCCBLOCK *ptPrev, D2BITBUFFER *ptSelect, BYTE **ppbValues)
 {
 	BYTE abCopy[5][5];
 	int nRow;
@@ -801,9 +793,7 @@ static void __fastcall CodecBlockPixels(D2DCCBLOCK *ptBlock, D2BITBUFFER *ptBuff
 	*ppbValues += 4;
 }
 
-static void __fastcall CodecBlockValues(D2DCCDIR *ptDir, D2DCCBLOCK *ptBlocks, D2BITBUFFER *ptKeep,
-	D2BITBUFFER *ptCodes, D2BITBUFFER *ptLiteral, D2BITBUFFER *ptBytes, D2BITBUFFER *ptDeltas,
-	D2DCCVALUES *ptValues, int *pnBits)
+static void __fastcall CodecBlockValues(D2DCCDIR *ptDir, D2DCCBLOCK *ptBlocks, D2BITBUFFER *ptKeep, D2BITBUFFER *ptCodes, D2BITBUFFER *ptLiteral, D2BITBUFFER *ptBytes, D2BITBUFFER *ptDeltas, D2DCCVALUES *ptValues, int *pnBits)
 {
 	BYTE *pbValues;
 	int nStart;

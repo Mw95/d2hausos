@@ -121,8 +121,7 @@ static void MonsterSetupStats(GAME *ptGame, GAMEROOM *hRoom, MONPOPSLOT *ptSlot,
 	if (ptStats->bInteract)
 		hUnit->ptInventory = SUnitProxyGetInventory(ptGame, eClass);
 	switch (eClass) { case 291: case 357:
-		hUnit->ptInventory = (void *)D2CommonINVENTORYCreate(ptGame->pMemPool, hUnit->dwId, 1, eClass,
-			0); break; }
+		hUnit->ptInventory = (void *)D2CommonINVENTORYCreate(ptGame->pMemPool, hUnit->dwId, 1, eClass, 0); break; }
 	UNIT8(hUnit)->ptSkills = (void *)D2CommonSkillsAllocNode(ptGame->pMemPool);
 	for (i = 0; i < 5; i++)
 	{
@@ -139,6 +138,14 @@ static void MonsterSetupStats(GAME *ptGame, GAMEROOM *hRoom, MONPOPSLOT *ptSlot,
 		hUnit->dwFlags0 |= 4;
 	if (ptStats->bPetIgnore)
 		hUnit->dwFlags0 |= 1073741824;
+}
+
+void __fastcall AiRecordSetFlags(AIRECORDHEAD *ptRecord, WORD wMask, BOOL bSet)
+{
+	if (bSet)
+		ptRecord->wFlags |= wMask;
+	else
+		ptRecord->wFlags &= ~wMask;
 }
 
 void __fastcall MonsterInitUnit(GAME *ptGame, GAMEROOM *hRoom, UNIT *hUnit, DWORD dwUnitId)
@@ -169,8 +176,7 @@ void __fastcall MonsterStartMode(GAME *ptGame, UNIT *hUnit, DWORD dwX, DWORD dwY
 	MONMODECHANGE tChange;
 
 	eMode = hUnit->dwMode;
-	D2CommonPathSetVelocity(hUnit->ptPath,
-		((MONSTATSTXT *)D2CommonMonsterTblsGetStats(hUnit->dwClassId))->nVelocity << 8);
+	D2CommonPathSetVelocity(hUnit->ptPath, ((MONSTATSTXT *)D2CommonMonsterTblsGetStats(hUnit->dwClassId))->nVelocity << 8);
 	D2CommonUnitUpdateAnimRate(hUnit);
 	MonsterModeInit(hUnit, eMode, &tChange);
 	tChange.nX = dwX;

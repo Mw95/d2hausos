@@ -2,8 +2,8 @@
 
 struct PROFTIMING
 {
- 	LARGE_INTEGER	tStart;
- 	DWORD		dwZoneIndex;
+	LARGE_INTEGER tStart;
+	DWORD dwZoneIndex;
 	PROFTIMING *ProfZoneStart(DWORD dwZone);
 };
 
