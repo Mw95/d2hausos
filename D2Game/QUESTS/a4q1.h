@@ -9,6 +9,6 @@ BYTE __fastcall A4Q0Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pP
 void __fastcall A4Q1Init(QUEST *pQuest);
 void __fastcall A4Q1MonsterSeen(GAME *ptGame);
 BOOL __fastcall A4Q1NoPlayerNear(GAME *ptGame, UNIT *hUnit);
-UNIT * __fastcall A4Q1UnitEvents(GAME *ptGame);
+UNIT *__fastcall A4Q1UnitEvents(GAME *ptGame);
 
 #endif

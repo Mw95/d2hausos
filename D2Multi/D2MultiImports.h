@@ -192,13 +192,13 @@ extern "C" DWORD __stdcall StormOrdinal494(DWORD, DWORD);
 	((BOOL)D2MCPClientOrdinal10027((BYTE)(bValue)))
 #define D2MCPClientToMCPSendNewsRequestRaw D2MCPClientOrdinal10049
 #define D2SoundFastInit() \
-	((DWORD (__fastcall *)(void))D2soundOrdinal10036)()
+	((DWORD(__fastcall *)(void))D2soundOrdinal10036)()
 #define D2SoundFastLoad(pszFile) \
 	D2soundOrdinal10038((DWORD)(pszFile))
 #define D2SoundFastShutdown() \
-	((DWORD (__fastcall *)(void))D2soundOrdinal10037)()
+	((DWORD(__fastcall *)(void))D2soundOrdinal10037)()
 #define D2SoundGetOptionsMusic() \
-	((DWORD (__fastcall *)(void))D2soundOrdinal10069)()
+	((DWORD(__fastcall *)(void))D2soundOrdinal10069)()
 #define D2SoundSmpMusicSetState(dwState) \
 	D2soundOrdinal10034((DWORD)(dwState))
 #define D2WinArchiveFreeCel(hCelFile) \
@@ -207,9 +207,9 @@ extern "C" DWORD __stdcall StormOrdinal494(DWORD, DWORD);
 	D2WinOrdinal10034()
 #define D2WinArchiveLoadCel(pszName, eType) \
 	D2WinOrdinal10035((DWORD)(pszName), (DWORD)(eType))
-#define D2WinButtonCreate(nX, nY, nWidth, nHeight, hCelFile, pfnCallback, dwKey, nFirstCel, dwButtonFlags, \
-		dwStringId, pfnHover) \
-	((void *)D2WinOrdinal10100((int)(nX), (int)(nY), (int)(nWidth), (int)(nHeight), \
+#define D2WinButtonCreate(nX, nY, nWidth, nHeight, hCelFile, pfnCallback, dwKey, nFirstCel, dwButtonFlags,   \
+	dwStringId, pfnHover)                                                                                    \
+	((void *)D2WinOrdinal10100((int)(nX), (int)(nY), (int)(nWidth), (int)(nHeight),                          \
 		(DWORD)(hCelFile), (DWORD)(pfnCallback), (DWORD)(dwKey), (DWORD)(nFirstCel), (DWORD)(dwButtonFlags), \
 		(DWORD)(dwStringId), (DWORD)(pfnHover)))
 #define D2WinButtonIsPressed(ptBtnData) \
@@ -247,10 +247,10 @@ extern "C" DWORD __stdcall StormOrdinal494(DWORD, DWORD);
 #define D2WinD2CompGetFrames(ptUnit) \
 	((int)D2WinOrdinal10162((DWORD)(ptUnit)))
 #define D2WinD2CompGetTitle(eClass, nRank) \
-	((const char *)((DWORD (__stdcall *)(DWORD, DWORD))D2WinOrdinal10153)((DWORD)(eClass), (DWORD)(nRank)))
+	((const char *)((DWORD(__stdcall *)(DWORD, DWORD))D2WinOrdinal10153)((DWORD)(eClass), (DWORD)(nRank)))
 #define D2WinD2CompGetTitleOf(eClass, nNumber, fHigher) \
 	((const char *)D2WinOrdinal10154((DWORD)(eClass), (DWORD)(nNumber), (DWORD)(fHigher)))
-#define D2WinD2CompReset(ptUnit, eClass, eMode, pbCodes, pbColors) \
+#define D2WinD2CompReset(ptUnit, eClass, eMode, pbCodes, pbColors)                               \
 	((BOOL)D2WinOrdinal10138((DWORD)(ptUnit), (DWORD)(eClass), (DWORD)(eMode), (DWORD)(pbCodes), \
 		(DWORD)(pbColors)))
 #define D2WinD2CompSetDirection(ptUnit, bDirection) \
@@ -264,8 +264,8 @@ extern "C" DWORD __stdcall StormOrdinal494(DWORD, DWORD);
 #define D2WinD2CompSetMarkerCels(hSquelchCelFile, hSelectedCelFile) \
 	((int)D2WinOrdinal10152((DWORD)(hSquelchCelFile), (DWORD)(hSelectedCelFile)))
 #define D2WinD2CompSetUserData(hCompositeUnit, pwszAccount, pwszCharacter, pwszBraced, pwszRealm, nLevel, \
-		dwProduct) \
-	D2WinOrdinal10147((DWORD)(hCompositeUnit), (DWORD)(pwszAccount), (DWORD)(pwszCharacter), \
+	dwProduct)                                                                                            \
+	D2WinOrdinal10147((DWORD)(hCompositeUnit), (DWORD)(pwszAccount), (DWORD)(pwszCharacter),              \
 		(DWORD)(pwszBraced), (DWORD)(pwszRealm), (DWORD)(nLevel), (DWORD)(dwProduct))
 #define D2WinD2CompSetX(ptUnit, nX) \
 	D2WinOrdinal10145((DWORD)(ptUnit), (DWORD)(nX))
@@ -318,13 +318,13 @@ extern "C" DWORD __stdcall StormOrdinal494(DWORD, DWORD);
 	((BOOL)D2WinOrdinal10047((DWORD)(hChild), (DWORD)(pwszText), (DWORD)(dwColor), (DWORD)(bBroken)))
 #define D2WinTextBoxAddColumnTextUTF(hChild, pszText, nLine, nColumn) \
 	((BOOL)D2WinOrdinal10053((DWORD)(hChild), (DWORD)(pszText), (DWORD)(nLine), (DWORD)(nColumn)))
-#define D2WinTextBoxAddColumnTextUnicode(hChild, pwszText, nLine, nColumn) \
-	((BOOL)((DWORD (__fastcall *)(DWORD, DWORD, DWORD, DWORD))D2WinOrdinal10054)((DWORD)(hChild), \
+#define D2WinTextBoxAddColumnTextUnicode(hChild, pwszText, nLine, nColumn)                       \
+	((BOOL)((DWORD(__fastcall *)(DWORD, DWORD, DWORD, DWORD))D2WinOrdinal10054)((DWORD)(hChild), \
 		(DWORD)(pwszText), (DWORD)(nLine), (DWORD)(nColumn)))
 #define D2WinTextBoxAddLineUTF(hChild, pszText) \
 	((BOOL)D2WinOrdinal10041((DWORD)(hChild), (DWORD)(pszText)))
 #define D2WinTextBoxAddLineUnicode(hChild, pwszText) \
-	((BOOL)((DWORD (__fastcall *)(DWORD, DWORD))D2WinOrdinal10040)((DWORD)(hChild), (DWORD)(pwszText)))
+	((BOOL)((DWORD(__fastcall *)(DWORD, DWORD))D2WinOrdinal10040)((DWORD)(hChild), (DWORD)(pwszText)))
 #define D2WinTextBoxGetLastLineNum(hChild) \
 	((int)D2WinOrdinal10057((DWORD)(hChild)))
 #define D2WinTextBoxGetNumLines(hChild) \
@@ -353,16 +353,16 @@ extern "C" DWORD __stdcall StormOrdinal494(DWORD, DWORD);
 	((const char *)FogOrdinal10013((DWORD)(dwAddress)))
 #define FogSafesockCloseHandle(hObject) \
 	((BOOL)FogOrdinal10082((DWORD)(hObject)))
-#define FogSafesockCreateFile(pszFileName, dwDesiredAccess, dwShareMode, lpSecurityAttributes, \
-		dwCreationDisposition, dwFlagsAndAttributes, hTemplateFile) \
-	((HANDLE)FogOrdinal10080((DWORD)(pszFileName), (DWORD)(dwDesiredAccess), (DWORD)(dwShareMode), \
+#define FogSafesockCreateFile(pszFileName, dwDesiredAccess, dwShareMode, lpSecurityAttributes,        \
+	dwCreationDisposition, dwFlagsAndAttributes, hTemplateFile)                                       \
+	((HANDLE)FogOrdinal10080((DWORD)(pszFileName), (DWORD)(dwDesiredAccess), (DWORD)(dwShareMode),    \
 		(DWORD)(lpSecurityAttributes), (DWORD)(dwCreationDisposition), (DWORD)(dwFlagsAndAttributes), \
 		(DWORD)(hTemplateFile)))
 #define FogSafesockDeleteFile(pszFileName) \
 	((BOOL)FogOrdinal10081((DWORD)(pszFileName)))
 #define FogSafesockGetLocalAddress() \
 	((const char *)FogOrdinal10012())
-#define FogSafesockWriteFile(hFile, lpBuffer, dwToWrite, lpdwWritten, lpOverlapped) \
+#define FogSafesockWriteFile(hFile, lpBuffer, dwToWrite, lpdwWritten, lpOverlapped)                     \
 	((BOOL)FogOrdinal10084((DWORD)(hFile), (DWORD)(lpBuffer), (DWORD)(dwToWrite), (DWORD)(lpdwWritten), \
 		(DWORD)(lpOverlapped)))
 #define FogStringCapitalize(pszString) \

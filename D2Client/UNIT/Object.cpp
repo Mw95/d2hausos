@@ -105,8 +105,7 @@ BOOL __fastcall ObjectUpdateEnvEffect(UNIT *ptUnit, BOOL fNoGfx)
 			else
 				ptUnit->dwFlags0 &= ~2;
 		}
-		ObjectUpdateLight(ptUnit, ptObjectTxt->Lit[dwMode], ptObjectTxt->Red, ptObjectTxt->Green,
-			ptObjectTxt->Blue);
+		ObjectUpdateLight(ptUnit, ptObjectTxt->Lit[dwMode], ptObjectTxt->Red, ptObjectTxt->Green, ptObjectTxt->Blue);
 		return TRUE;
 	}
 	if (ptUnit->dwMode != 2 && ptUnit->dwMode != 1)
@@ -115,8 +114,7 @@ BOOL __fastcall ObjectUpdateEnvEffect(UNIT *ptUnit, BOOL fNoGfx)
 	if (!fNoGfx)
 		GfxUnitLoadSet(ptUnit, 0);
 	D2CommonUnitInitModeAnim(ptUnit);
-	ObjectUpdateLight(ptUnit, ptObjectTxt->Lit[ptUnit->dwMode], ptObjectTxt->Red, ptObjectTxt->Green,
-		ptObjectTxt->Blue);
+	ObjectUpdateLight(ptUnit, ptObjectTxt->Lit[ptUnit->dwMode], ptObjectTxt->Red, ptObjectTxt->Green, ptObjectTxt->Blue);
 	if (ptObjectTxt->Selectable[ptUnit->dwMode])
 		ptUnit->dwFlags0 |= 2;
 	else
@@ -234,8 +232,7 @@ void __fastcall ObjectCreate(UNIT *ptUnit, DWORD hRoom, int nX, int nY, DWORD dw
 		break;
 	}
 	if (!ObjectUpdateEnvEffect(ptUnit, TRUE))
-		ObjectUpdateLight(ptUnit, ptObjectTxt->Lit[ptUnit->dwMode], ptObjectTxt->Red, ptObjectTxt->Green,
-			ptObjectTxt->Blue);
+		ObjectUpdateLight(ptUnit, ptObjectTxt->Lit[ptUnit->dwMode], ptObjectTxt->Red, ptObjectTxt->Green, ptObjectTxt->Blue);
 }
 
 void __fastcall ObjectAddClassOverlay(UNIT *ptUnit)
@@ -327,8 +324,7 @@ static inline void ObjectUpdateFrame(UNIT *ptUnit)
 				ptUnit->dwFlags0 |= 2;
 			else
 				ptUnit->dwFlags0 &= ~2;
-			ObjectUpdateLight(ptUnit, ptObjectTxt->Lit[2], ptObjectTxt->Red, ptObjectTxt->Green,
-				ptObjectTxt->Blue);
+			ObjectUpdateLight(ptUnit, ptObjectTxt->Lit[2], ptObjectTxt->Red, ptObjectTxt->Green, ptObjectTxt->Blue);
 			if (!ptObjectTxt->HasCollision[ptUnit->dwMode] && ptObjectTxt->HasCollision[1])
 				D2CommonUnitClearCollision(ptUnit);
 			return;
@@ -632,9 +628,7 @@ void __fastcall ObjectOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptArgs)
 					D2CommonUnitClearCollision(ptUnit);
 				if (ptObjectTxt->OrderFlag[ptUnit->dwMode] == 1)
 					ptUnit->dwFlags0 |= 1048576;
-				ObjectUpdateLight(ptUnit, ptObjectTxt->Lit[ptArgs->field_04], ptObjectTxt->Red,
-					ptObjectTxt->Green,
-					ptObjectTxt->Blue);
+				ObjectUpdateLight(ptUnit, ptObjectTxt->Lit[ptArgs->field_04], ptObjectTxt->Red, ptObjectTxt->Green, ptObjectTxt->Blue);
 			}
 			UnitSndUpdateModeSounds(ptUnit);
 			D2CommonUnitInitModeAnim(ptUnit);

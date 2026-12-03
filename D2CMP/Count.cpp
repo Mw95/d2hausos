@@ -38,8 +38,7 @@ int __fastcall CountSame(const BYTE *pSrc, const BYTE *pEnd, int nMax, int *pnAt
 	return CountSameBody(pSrc, pEnd, nMax, pnAtEnd, pnRestSame);
 }
 
-static __inline int CountValueBody(BYTE bValue, const BYTE *pSrc, const BYTE *pEnd, int nMax, int *pnAtEnd,
-	int *pnRestSame)
+static __inline int CountValueBody(BYTE bValue, const BYTE *pSrc, const BYTE *pEnd, int nMax, int *pnAtEnd, int *pnRestSame)
 {
 	int nCount;
 
@@ -65,16 +64,14 @@ static __inline int CountValueBody(BYTE bValue, const BYTE *pSrc, const BYTE *pE
 	*pnRestSame = pSrc == pEnd;
 	return nCount;}
 
-int __fastcall CountValue(BYTE bValue, const BYTE *pSrc, const BYTE *pEnd, int nMax, int *pnAtEnd,
-	int *pnRestSame)
+int __fastcall CountValue(BYTE bValue, const BYTE *pSrc, const BYTE *pEnd, int nMax, int *pnAtEnd, int *pnRestSame)
 {
 #line 69
 	D2ASSERT(pSrc < pEnd);
 	return CountValueBody(bValue, pSrc, pEnd, nMax, pnAtEnd, pnRestSame);
 }
 
-static __inline int CountUntilBody(const BYTE *pSrc, const BYTE *pEnd, BYTE bValue, int nMax, int *pnAtEnd,
-	int *pnRestSame)
+static __inline int CountUntilBody(const BYTE *pSrc, const BYTE *pEnd, BYTE bValue, int nMax, int *pnAtEnd, int *pnRestSame)
 {
 	int nCount;
 
@@ -100,8 +97,7 @@ static __inline int CountUntilBody(const BYTE *pSrc, const BYTE *pEnd, BYTE bVal
 	*pnRestSame = pSrc == pEnd;
 	return nCount;}
 
-int __fastcall CountUntil(const BYTE *pSrc, const BYTE *pEnd, BYTE bValue, int nMax, int *pnAtEnd,
-	int *pnRestSame)
+int __fastcall CountUntil(const BYTE *pSrc, const BYTE *pEnd, BYTE bValue, int nMax, int *pnAtEnd, int *pnRestSame)
 {
 #line 111
 	D2ASSERT(pSrc < pEnd);

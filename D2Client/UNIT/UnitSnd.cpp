@@ -1359,8 +1359,7 @@ DWORD sgdwUnitSnd10145bf8 = 0;
 DWORD sgdwUnitSnd10145bfc = 0;
 DWORD sgdwUnitSnd10145c00 = 0;
 
-void __fastcall UnitSndGetHitSounds(UNIT *ptUnit, DWORD dwHitClass, BOOL fHit, DWORD *pdwSound,
-	DWORD *pdwSound2);
+void __fastcall UnitSndGetHitSounds(UNIT *ptUnit, DWORD dwHitClass, BOOL fHit, DWORD *pdwSound, DWORD *pdwSound2);
 int __fastcall UnitSndGetFloorKind(UNIT *ptUnit);
 static void __fastcall UnitSndSetAmbientTick(UNIT *ptUnit, DWORD dwTick);
 
@@ -1507,8 +1506,7 @@ DWORD __fastcall UnitSndCalcHitClassLength(UNIT *ptUnit, DWORD dwHitClass)
 	return ((DWORD)sgatHitClassSounds[eHitClassBase].nFrames << 8) / ptUnit->nAnimRate;
 }
 
-void __fastcall UnitSndGetHitSounds(UNIT *ptUnit, DWORD dwHitClass, BOOL fHit, DWORD *pdwSound,
-	DWORD *pdwSound2)
+void __fastcall UnitSndGetHitSounds(UNIT *ptUnit, DWORD dwHitClass, BOOL fHit, DWORD *pdwSound, DWORD *pdwSound2)
 {
 	DWORD eType;
 	DWORD dwHigh;
@@ -1957,8 +1955,7 @@ void __fastcall UnitSndRemoveSkillSounds(UNIT *ptUnit)
 		hInst = ptNode->hInst;
 		ptNext = ptNode->ptNext;
 		nGroup = SoundHdrGetGroupFirst(SoundInstGetSound(hInst));
-		if (nGroup == (int)ptRecord->dwSkill1Sound || nGroup == (int)ptRecord->dwSkill2Sound
-			|| nGroup == (int)ptRecord->dwSkill3Sound || nGroup == (int)ptRecord->dwSkill4Sound)
+		if (nGroup == (int)ptRecord->dwSkill1Sound || nGroup == (int)ptRecord->dwSkill2Sound || nGroup == (int)ptRecord->dwSkill3Sound || nGroup == (int)ptRecord->dwSkill4Sound)
 			SoundInstRemoveUnitMaybeStop(hInst, ptUnit, 1);
 		ptNode = ptNext;
 	}
@@ -2045,8 +2042,7 @@ static DWORD UnitSndGetObjectSound(UNIT *ptUnit, int nMode)
 
 static void UnitSndPlayGibbetSound(UNIT *ptUnit, int nMode)
 {
-	if (ptUnit->dwClassId == 26 && nMode == 0 && !UnitSndGetAmbientTick(ptUnit)
-		&& D2CommonUnitGetProximityMetric(ptUnit, UnitGetPlayer()) < 20)
+	if (ptUnit->dwClassId == 26 && nMode == 0 && !UnitSndGetAmbientTick(ptUnit) && D2CommonUnitGetProximityMetric(ptUnit, UnitGetPlayer()) < 20)
 	{
 		SoundInstCreateOrReuse(2829, ptUnit, 0, 0, 0);
 		ptUnit->field_a0 = GameGetFrameNumber();
@@ -2166,8 +2162,7 @@ static UNITSNDMONSTER *__fastcall UnitSndGetMonsterRecord(UNIT *ptUnit)
 	ptRecord = sgaptUnitSndMonsters[eUnitClass];
 	if (ptRecord == &sgatUnitSndMonsters[83] && (MonsterIsUnique(ptUnit) || MonsterIsMinion(ptUnit)))
 		return &sgatUnitSndMonsters[84];
-	if (ptRecord == &sgatUnitSndMonsters[9] && MonsterIsSuperUnique(ptUnit)
-		&& !D2CommonDrlgGetActNum(0, D2CommonDungeonRoomGetLevelId(D2CommonUnitGetPathRoom(ptUnit))))
+	if (ptRecord == &sgatUnitSndMonsters[9] && MonsterIsSuperUnique(ptUnit) && !D2CommonDrlgGetActNum(0, D2CommonDungeonRoomGetLevelId(D2CommonUnitGetPathRoom(ptUnit))))
 		return &sgatUnitSndMonsters[12];
 	return ptRecord;
 }
@@ -2425,13 +2420,7 @@ static void __fastcall UnitSndRemoveMonsterSounds(UNIT *ptUnit)
 		hInst = ptNode->hInst;
 		ptNext = ptNode->ptNext;
 		dwGroup = (DWORD)SoundHdrGetGroupFirst(SoundInstGetSound(hInst));
-		if (dwGroup == ptRecord->dwAttack1Sound || dwGroup == ptRecord->dwAttack2Sound
-			|| dwGroup == ptRecord->dwGetHitSound
-			|| dwGroup == ptRecord->dwAmbientSound || dwGroup == ptRecord->dwSkill1Sound
-				|| dwGroup == ptRecord->dwSkill2Sound
-			|| dwGroup == ptRecord->dwSkill3Sound || dwGroup == ptRecord->dwSkill4Sound
-				|| dwGroup == ptRecord->dwCreateSound
-			|| dwGroup == ptRecord->field_70 || dwGroup == ptRecord->field_74)
+		if (dwGroup == ptRecord->dwAttack1Sound || dwGroup == ptRecord->dwAttack2Sound || dwGroup == ptRecord->dwGetHitSound || dwGroup == ptRecord->dwAmbientSound || dwGroup == ptRecord->dwSkill1Sound || dwGroup == ptRecord->dwSkill2Sound || dwGroup == ptRecord->dwSkill3Sound || dwGroup == ptRecord->dwSkill4Sound || dwGroup == ptRecord->dwCreateSound || dwGroup == ptRecord->field_70 || dwGroup == ptRecord->field_74)
 			SoundInstRemoveUnitMaybeStop(hInst, ptUnit, 1);
 		ptNode = ptNext;
 	}
@@ -2642,8 +2631,7 @@ void __fastcall UnitSndPlayPlayerEvent(UNIT *ptUnit, WORD wEvent)
 			dwDelay = 12;
 			break;
 		}
-		UITextShowSpeechForSound(ptUnit, SoundInstGetSound(SoundInstCreateOrReuse(dwSong, ptUnit, dwDelay, 0,
-			0)));
+		UITextShowSpeechForSound(ptUnit, SoundInstGetSound(SoundInstCreateOrReuse(dwSong, ptUnit, dwDelay, 0, 0)));
 		return;
 	}
 	fOnce = FALSE;

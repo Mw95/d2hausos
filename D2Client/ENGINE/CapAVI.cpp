@@ -3,12 +3,12 @@
 #include "D2Macros.h"
 #include <vfw.h>
 
-#define CAP_WIDTH			640
-#define CAP_HEIGHT			480
-#define CAP_FRAMESIZE		(CAP_WIDTH * CAP_HEIGHT)
-#define CAP_NUMBUFFERS		3
-#define CAP_BUFFERSIZE		32768
-#define CAP_MSG_WAVEDATA	960
+#define CAP_WIDTH 640
+#define CAP_HEIGHT 480
+#define CAP_FRAMESIZE (CAP_WIDTH * CAP_HEIGHT)
+#define CAP_NUMBUFFERS 3
+#define CAP_BUFFERSIZE 32768
+#define CAP_MSG_WAVEDATA 960
 
 static const char *const sgpszCapVideoFile = "CAP%4.4x.AVI";
 static const char *const sgpszCapAudioFile = "AUD%4.4x.WAV";
@@ -27,12 +27,12 @@ BOOL sgfCapturing = 0;
 DWORD sgnCapFile = 0;
 DWORD sgdwCap10163448 = 0;
 DWORD sgdwCapStartTick = 0;
-PAVIFILE sgpCapAviFile = { 0 };
-PAVISTREAM sgpCapAviStream = { 0 };
-PAVISTREAM sgpCapAviCompressed = { 0 };
+PAVIFILE sgpCapAviFile = {0};
+PAVISTREAM sgpCapAviStream = {0};
+PAVISTREAM sgpCapAviCompressed = {0};
 BYTE *sgpbCapFrame = 0;
-HWAVEIN sghCapWaveIn = { 0 };
-HMMIO sghCapMmio = { 0 };
+HWAVEIN sghCapWaveIn = {0};
+HMMIO sghCapMmio = {0};
 DWORD sgdwCapUnused10163468 = 0;
 BYTE sgbCapUnused1016346c = 0;
 

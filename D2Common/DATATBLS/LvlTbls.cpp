@@ -194,8 +194,7 @@ void __fastcall LvlTblsLoadLevels(void *pBuffer, int nBufferSize)
 	DWORD i;
 	int j;
 
-	ptLevels = (PTLEVELDATAREC)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nSize,
-		sizeof(LEVELDATAREC));
+	ptLevels = (PTLEVELDATAREC)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nSize, sizeof(LEVELDATAREC));
 #line 185
 	D2ASSERT(NUM_LEVEL_IDS == nSize);
 	for (i = 0; i < (DWORD)nSize; i++)
@@ -204,11 +203,9 @@ void __fastcall LvlTblsLoadLevels(void *pBuffer, int nBufferSize)
 			((DWORD *)ptLevels[i].wszLevelName)[j] = 0;
 		for (j = 0; j < 20; j++)
 			((DWORD *)ptLevels[i].wszLevelWarp)[j] = 0;
-		(void)D2LangUnicodestrncpy(ptLevels[i].wszLevelName, D2LangStrGetStringByKey(ptLevels[i].LevelName),
-			40);
+		(void)D2LangUnicodestrncpy(ptLevels[i].wszLevelName, D2LangStrGetStringByKey(ptLevels[i].LevelName), 40);
 		ptLevels[i].wszLevelName[39] = 0;
-		(void)D2LangUnicodestrncpy(ptLevels[i].wszLevelWarp, D2LangStrGetStringByKey(ptLevels[i].LevelWarp),
-			40);
+		(void)D2LangUnicodestrncpy(ptLevels[i].wszLevelWarp, D2LangStrGetStringByKey(ptLevels[i].LevelWarp), 40);
 		ptLevels[i].wszLevelWarp[39] = 0;
 	}
 	gptLevelDataTxt = ptLevels;
@@ -296,8 +293,7 @@ void __fastcall LvlTblsLoadLevelDefs(void *pBuffer, int nBufferSize)
 	int nPortalIndex;
 	int i;
 
-	ptLevels = (PTLEVELSREC)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nRows,
-		sizeof(LEVELSREC));
+	ptLevels = (PTLEVELSREC)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nRows, sizeof(LEVELSREC));
 	gptLevelDefsTxt = ptLevels;
 	sgnPortalLevels = 0;
 	for (i = 0; i < NUM_LEVEL_IDS; i++)
@@ -386,8 +382,7 @@ void __fastcall LvlTblsLoadLvlTypes(void *pBuffer, int nBufferSize)
 	DWORD i;
 	DWORD j;
 
-	ptLvlTypes = (PTLVLTYPESTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nRows,
-		sizeof(LVLTYPESTXT));
+	ptLvlTypes = (PTLVLTYPESTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nRows, sizeof(LVLTYPESTXT));
 	sgptDrlgLevelTypeDefs = ptLvlTypes;
 	for (i = 0; i < (DWORD)nRows; ptLvlTypes++, i++)
 	{
@@ -483,8 +478,7 @@ void __fastcall LvlTblsLoadLvlPrest(void *pBuffer, int nBufferSize, BOOL fLoadFi
 	DWORD j;
 
 	nSize = 0;
-	ptLvlPrest = (PTLVLPRESTTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nSize,
-		sizeof(LVLPRESTTXT));
+	ptLvlPrest = (PTLVLPRESTTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nSize, sizeof(LVLPRESTTXT));
 #line 583
 	D2ASSERT(nSize == NUM_PRESET_DEFS);
 	gptLvlPrestTxt = ptLvlPrest;
@@ -570,8 +564,7 @@ PTLVLWARPTXT __fastcall LvlTblsLoadLvlWarp(void *pBuffer, int nBufferSize)
 	int nSize = 0;
 	PTLVLWARPTXT ptLvlWarp;
 
-	ptLvlWarp = (PTLVLWARPTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nSize,
-		sizeof(LVLWARPTXT));
+	ptLvlWarp = (PTLVLWARPTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nSize, sizeof(LVLWARPTXT));
 #line 689
 	D2ASSERT(nSize == NUM_WARP_TYPES);
 	sgptWarpDefs = ptLvlWarp;
@@ -606,8 +599,7 @@ PTLVLMAZETXT __fastcall LvlTblsLoadLvlMaze(void *pBuffer, int nBufferSize)
 	int nRows;
 	PTLVLMAZETXT ptLvlMaze;
 
-	ptLvlMaze = (PTLVLMAZETXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nRows,
-		sizeof(LVLMAZETXT));
+	ptLvlMaze = (PTLVLMAZETXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nRows, sizeof(LVLMAZETXT));
 	sgptMazeDefs = ptLvlMaze;
 	sgnMazeDefs = nRows;
 	return ptLvlMaze;
@@ -634,8 +626,7 @@ PTLVLMAZETXT __fastcall LvlTblsGetMazeDef(int nLevelId)
 }
 #line 776
 
-void __fastcall LvlTblsLoadLvlSub(HD2ARCHIVE hArchive, void *pBuffer, int nBufferSize, BOOL fLoadFiles,
-	BOOL fLoadFiles2)
+void __fastcall LvlTblsLoadLvlSub(HD2ARCHIVE hArchive, void *pBuffer, int nBufferSize, BOOL fLoadFiles, BOOL fLoadFiles2)
 {
 	EXCELCOLDESC tDesc[] =
 	{
@@ -674,8 +665,7 @@ void __fastcall LvlTblsLoadLvlSub(HD2ARCHIVE hArchive, void *pBuffer, int nBuffe
 	int ii;
 
 	nRows = 0;
-	ptLvlSub = (PTLVLSUBTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nRows,
-		sizeof(LVLSUBTXT));
+	ptLvlSub = (PTLVLSUBTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nRows, sizeof(LVLSUBTXT));
 	sgptTileSubs = ptLvlSub;
 	gnLvlSub = nRows;
 	nMaxType = 0;
@@ -877,8 +867,7 @@ void __fastcall LvlTblsLoadAutomap(HD2ARCHIVE hArchive, void *pBuffer, int nBuff
 	int ii;
 	int k;
 
-	ptAutomap = (PTAUTOMAPTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nSize,
-		sizeof(AUTOMAPTXT));
+	ptAutomap = (PTAUTOMAPTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nSize, sizeof(AUTOMAPTXT));
 #line 1188
 	ptSubs = (PTAUTOMAPSUB)D2ALLOCPOOL(NULL, nSize * sizeof(AUTOMAPSUB));
 	memset(ptSubs, 0, nSize * sizeof(AUTOMAPSUB));
@@ -943,10 +932,7 @@ int __fastcall LvlTblsGetAutomapCel(int eLevelType, int nTile, int nStyle, int n
 	for (i = nStart; i < nEnd; i++)
 	{
 		ptSub = &sgptAutomapSubs[i];
-		if (ptSub->nLevelType == eLevelType && ptSub->nTile == nTile
-			&& (ptSub->bStyle == 255 || ptSub->bStyle == nStyle)
-			&& (ptSub->bStartSequence == 255
-				|| (ptSub->bStartSequence <= nSequence && ptSub->bEndSequence >= nSequence)))
+		if (ptSub->nLevelType == eLevelType && ptSub->nTile == nTile && (ptSub->bStyle == 255 || ptSub->bStyle == nStyle) && (ptSub->bStartSequence == 255 || (ptSub->bStartSequence <= nSequence && ptSub->bEndSequence >= nSequence)))
 		{
 			if (sgptAutomapSubs[i].nCelNum)
 				nCel = D2CommonSeedRand(sgptAutomapSeed, sgptAutomapSubs[i].nCelNum);

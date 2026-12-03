@@ -89,9 +89,7 @@ static void __fastcall DataTblsLoadExperience(void *pBuffer, int nBufferSize)
 	};
 	int nRows;
 
-	sgtDataTables.ptExperienceTxt = (PTEXPERIENCETXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer,
-		nBufferSize,
-		&nRows, sizeof(EXPERIENCETXT));
+	sgtDataTables.ptExperienceTxt = (PTEXPERIENCETXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nRows, sizeof(EXPERIENCETXT));
 }
 
 static __inline int DataTblsGetRestrictedState(int nLoadedValue)
@@ -237,8 +235,7 @@ static int __fastcall DataTblsLoadSkills(void *pBuffer, int nBufferSize)
 	DWORD j;
 	int k;
 
-	ptSkills = (PTSKILLSTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nRows,
-		sizeof(SKILLSTXT));
+	ptSkills = (PTSKILLSTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nRows, sizeof(SKILLSTXT));
 	ptSkill = ptSkills;
 	for (i = 0; i < (DWORD)nRows; ptSkill++, i++)
 	{
@@ -347,9 +344,7 @@ static void __fastcall DataTblsLoadDifficultyLevels(void *pBuffer, int nBufferSi
 	};
 	int nSize;
 
-	sgtDataTables.ptDifficultyLevelsTxt = (PTDIFFICULTYLEVELSTXT)DataTblsAllocAndTokenize(tDesc,
-		(char *)pBuffer,
-		nBufferSize, &nSize, sizeof(DIFFICULTYLEVELSTXT));
+	sgtDataTables.ptDifficultyLevelsTxt = (PTDIFFICULTYLEVELSTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nSize, sizeof(DIFFICULTYLEVELSTXT));
 	sgtDataTables.nNumDifficultyLevels = nSize;
 #line 556
 	D2ASSERT(nSize == NUM_DIFFICULTY_LEVELS);
@@ -440,19 +435,16 @@ static void __fastcall DataTblsLoadCharStats(void *pBuffer, int nBufferSize)
 	PTCHARSTATSTXT ptCharStats;
 	DWORD i;
 
-	ptCharStats = (PTCHARSTATSTXT)DataTblsAllocAndTokenize(tCharStatsDesc, (char *)pBuffer, nBufferSize,
-		&nRows, sizeof(CHARSTATSTXT));
+	ptCharStats = (PTCHARSTATSTXT)DataTblsAllocAndTokenize(tCharStatsDesc, (char *)pBuffer, nBufferSize, &nRows, sizeof(CHARSTATSTXT));
 	for (i = 0; i < (DWORD)nRows; i++)
 	{
 		memset(ptCharStats[i].wszClassName, 0, 16);
-		(void)D2LangUnicodestrncpy(ptCharStats[i].wszClassName,
-			D2LangStrGetStringByKey(ptCharStats[i].Class), 16);
+		(void)D2LangUnicodestrncpy(ptCharStats[i].wszClassName, D2LangStrGetStringByKey(ptCharStats[i].Class), 16);
 	}
 	sgtDataTables.ptCharStatsTxt = ptCharStats;
 }
 
-void * __stdcall DataTblsAllocAndTokenize(void *pDescriptors, char *pBuffer, int nSize, int *pnRows,
-	int nStride)
+void * __stdcall DataTblsAllocAndTokenize(void *pDescriptors, char *pBuffer, int nSize, int *pnRows, int nStride)
 {
 	EXCELFILE *ptFile;
 	int nRows;

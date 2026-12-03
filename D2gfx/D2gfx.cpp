@@ -87,8 +87,7 @@ DWORD __stdcall D2GfxInit(HINSTANCE hInstance, WNDPROC pfnWndProc, int nDisplayT
 	gpfnGraphics->field_30(8, dwWindowed == 1);
 	if (!gpfnGraphics->field_00(hInstance))
 	{
-		FogErrorManagerReport(9, NULL, 0, "%s",
-			sgszError1);
+		FogErrorManagerReport(9, NULL, 0, "%s", sgszError1);
 		return 0;
 	}
 	fPerspective = gtGfxOptions.fPerspectiveAllowed;

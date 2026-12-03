@@ -729,8 +729,7 @@ static BOOL __cdecl UIRestartCanSound(void)
 
 static void __fastcall UIRestartOnSound(RESTARTMENUITEM *ptItem)
 {
-	D2SoundSetMasterVolume((int)(__int64)(100.0f / (float)(__int64)(DWORD)(ptItem->dwCount - 1)
-		* (DWORD)ptItem->nValue));
+	D2SoundSetMasterVolume((int)(__int64)(100.0f / (float)(__int64)(DWORD)(ptItem->dwCount - 1) * (DWORD)ptItem->nValue));
 }
 
 static void __fastcall UIRestartSetSoundStep(RESTARTMENUITEM *ptItem)
@@ -748,8 +747,7 @@ static BOOL __cdecl UIRestartCanMusic(void)
 
 static void __fastcall UIRestartOnMusic(RESTARTMENUITEM *ptItem)
 {
-	D2SoundSetMusicVolume((int)(__int64)(100.0f / (float)(__int64)(DWORD)(ptItem->dwCount - 1)
-		* (DWORD)ptItem->nValue));
+	D2SoundSetMusicVolume((int)(__int64)(100.0f / (float)(__int64)(DWORD)(ptItem->dwCount - 1) * (DWORD)ptItem->nValue));
 }
 
 static void __fastcall UIRestartSetMusicStep(RESTARTMENUITEM *ptItem)
@@ -782,8 +780,7 @@ static BOOL __cdecl UIRestartCan3DBias(void)
 
 static void __fastcall UIRestartOnPositionalBias(RESTARTMENUITEM *ptItem)
 {
-	D2SoundSetPositionalBias((int)(__int64)(100.0f / (float)(__int64)(DWORD)(ptItem->dwCount - 1)
-		* (DWORD)ptItem->nValue));
+	D2SoundSetPositionalBias((int)(__int64)(100.0f / (float)(__int64)(DWORD)(ptItem->dwCount - 1) * (DWORD)ptItem->nValue));
 }
 
 static void __fastcall UIRestartSetPositionalBiasStep(RESTARTMENUITEM *ptItem)
@@ -939,8 +936,7 @@ static void __fastcall UIRestartOnGamma(RESTARTMENUITEM *ptItem)
 {
 	DWORD dwGamma;
 
-	dwGamma = (DWORD)(int)(__int64)(200.0f / (RESTARTX87)(__int64)(DWORD)(ptItem->dwCount - 1)
-		* (DWORD)ptItem->nValue + 55.0f);
+	dwGamma = (DWORD)(int)(__int64)(200.0f / (RESTARTX87)(__int64)(DWORD)(ptItem->dwCount - 1) * (DWORD)ptItem->nValue + 55.0f);
 	StormSRegSaveValue("Diablo II", "Gamma", 0, dwGamma);
 	ClientDisplaySetGamma(dwGamma);
 }
@@ -958,8 +954,7 @@ static void __fastcall UIRestartLoadGamma(RESTARTMENUITEM *ptItem)
 	{
 		DWORD dwNewGamma;
 
-		dwNewGamma = (DWORD)(int)(__int64)(200.0f / (RESTARTX87)(__int64)(DWORD)(ptItem->dwCount - 1)
-			* (DWORD)ptItem->nValue + 55.0f);
+		dwNewGamma = (DWORD)(int)(__int64)(200.0f / (RESTARTX87)(__int64)(DWORD)(ptItem->dwCount - 1) * (DWORD)ptItem->nValue + 55.0f);
 		StormSRegSaveValue("Diablo II", "Gamma", 0, dwNewGamma);
 		ClientDisplaySetGamma(dwNewGamma);
 	}
@@ -1084,8 +1079,7 @@ static void __fastcall UIRestartSelectOrDragAt(int nX, int nY)
 				else if (nX > 537)
 					ptItem->nValue = ptItem->dwCount - 1;
 				else
-					ptItem->nValue = (int)(__int64)((RESTARTX87)(nX - 272)
-						/ (265.0f / (RESTARTX87)(__int64)(DWORD)(ptItem->dwCount - 1) * 0.5f) + 1.0f) / 2;
+					ptItem->nValue = (int)(__int64)((RESTARTX87)(nX - 272) / (265.0f / (RESTARTX87)(__int64)(DWORD)(ptItem->dwCount - 1) * 0.5f) + 1.0f) / 2;
 				sgdwSliderHeld = 1;
 			}
 		}
@@ -1507,15 +1501,13 @@ void __fastcall UIRestartDrawMenu(void)
 			break;
 		case 2:
 			D2WinFontDrawCelFile(sgptMenuItem[i].hButtonCelFile, 90, nY, 0, dwMode, -1);
-			D2WinFontDrawCelFile(sgptMenuItem[i].ahChoiceCelFiles[sgptMenuItem[i].nValue], 550, nY,
-				2, dwMode, -1);
+			D2WinFontDrawCelFile(sgptMenuItem[i].ahChoiceCelFiles[sgptMenuItem[i].nValue], 550, nY, 2, dwMode, -1);
 			break;
 		case 3:
 			D2WinFontDrawCelFile(sgptMenuItem[i].hButtonCelFile, 90, nY, 0, dwMode, -1);
 			ptItem = &sgptMenuItem[i];
 			nY = sgptMenuInfo->nSliderY + nItemY;
-			nKnob = 260 - (int)(__int64)(-265.0f / (RESTARTX87)(__int64)(DWORD)(ptItem->dwCount - 1)
-				* (DWORD)ptItem->nValue);
+			nKnob = 260 - (int)(__int64)(-265.0f / (RESTARTX87)(__int64)(DWORD)(ptItem->dwCount - 1) * (DWORD)ptItem->nValue);
 			nFill = nKnob - 248;
 			nKnobY = nY - (ptItem->field_120 == 0) - 1;
 			GfxDrawRect(261, nY - 30, nFill, 30, 0, ptItem->field_120 ? 1 : 2);
@@ -1568,9 +1560,7 @@ void __fastcall UIRestartDrawMiniPanel(void)
 	int i;
 
 	fPanels = FALSE;
-	if (UIGetState(23) || UIGetState(25) || UIGetState(26) || UIGetState(12) || UIGetState(28)
-		|| UIGetState(29) || UIGetState(24) || UIGetState(3) || UIGetState(16) || UIGetState(22)
-		|| UIGetState(2) || UIGetState(15) || UIGetState(20) || UIGetState(27))
+	if (UIGetState(23) || UIGetState(25) || UIGetState(26) || UIGetState(12) || UIGetState(28) || UIGetState(29) || UIGetState(24) || UIGetState(3) || UIGetState(16) || UIGetState(22) || UIGetState(2) || UIGetState(15) || UIGetState(20) || UIGetState(27))
 	{
 		fPanels = TRUE;
 		sgdwMiniPanelShiftRight = TRUE;
@@ -1578,8 +1568,7 @@ void __fastcall UIRestartDrawMiniPanel(void)
 	else
 		sgdwMiniPanelShiftRight = FALSE;
 	fSides = FALSE;
-	if (UIGetState(23) || UIGetState(25) || UIGetState(28) || UIGetState(26) || UIGetState(12)
-		|| UIGetState(24) || UIGetState(27) || UIGetState(3))
+	if (UIGetState(23) || UIGetState(25) || UIGetState(28) || UIGetState(26) || UIGetState(12) || UIGetState(24) || UIGetState(27) || UIGetState(3))
 	{
 		fSides = TRUE;
 		sgdwMiniPanelShiftLeft = TRUE;
@@ -1609,11 +1598,9 @@ void __fastcall UIRestartDrawMiniPanel(void)
 		for (i = 0; i < nCount; i++)
 		{
 			if (sgadwMiniButtonsHeld[i] == 1)
-				UIRestartDrawMiniButton(sgadwMiniButtonFrames[i] + 1, sganMiniButtonX[i],
-					sganMiniButtonY[i], 1);
+				UIRestartDrawMiniButton(sgadwMiniButtonFrames[i] + 1, sganMiniButtonX[i], sganMiniButtonY[i], 1);
 			else
-				UIRestartDrawMiniButton(sgadwMiniButtonFrames[i], sganMiniButtonX[i], sganMiniButtonY[i],
-					1);
+				UIRestartDrawMiniButton(sgadwMiniButtonFrames[i], sganMiniButtonX[i], sganMiniButtonY[i], 1);
 		}
 		UIRestartDrawMiniHint(3);
 		sgdwMiniPanelCovered = 0;
@@ -1631,11 +1618,9 @@ void __fastcall UIRestartDrawMiniPanel(void)
 		for (i = 0; i < nCount; i++)
 		{
 			if (sgadwMiniButtonsHeld[i] == 1)
-				UIRestartDrawMiniButton(sgadwMiniButtonFrames[i] + 1, sganMiniButtonX[i],
-					sganMiniButtonY[i], 1);
+				UIRestartDrawMiniButton(sgadwMiniButtonFrames[i] + 1, sganMiniButtonX[i], sganMiniButtonY[i], 1);
 			else
-				UIRestartDrawMiniButton(sgadwMiniButtonFrames[i], sganMiniButtonX[i], sganMiniButtonY[i],
-					1);
+				UIRestartDrawMiniButton(sgadwMiniButtonFrames[i], sganMiniButtonX[i], sganMiniButtonY[i], 1);
 		}
 		UIRestartDrawMiniHint(2);
 		sgdwMiniPanelCovered = 0;
@@ -1771,8 +1756,7 @@ static void __fastcall UIRestartDrawMiniButtons(DWORD dwState)
 				((DWORD *)&tCelContext)[k] = 0;
 			tCelContext.hCelFile = sghMiniPanelBtn;
 			tCelContext.dwFrame = sgadwMiniButtonFrames[i];
-			D2gfxScaleDrawCel(&tCelContext, sganMiniButtonX[i], sganMiniButtonY[i],
-				-1, 5, 0);
+			D2gfxScaleDrawCel(&tCelContext, sganMiniButtonX[i], sganMiniButtonY[i], -1, 5, 0);
 		}
 	}
 }
@@ -1805,8 +1789,7 @@ static void __fastcall UIRestartDrawMiniHint(DWORD dwState)
 		nShift = -108;
 	else if (dwState == 3)
 		nShift = 109;
-	if (nCursorX <= nShift + 236 || nCursorX >= nShift + 409 || nCursorY <= 411 || nCursorY >= 433
-		|| nCount <= 0)
+	if (nCursorX <= nShift + 236 || nCursorX >= nShift + 409 || nCursorY <= 411 || nCursorY >= 433 || nCount <= 0)
 		return;
 	for (i = 0; i < nCount; i++)
 	{
@@ -1837,16 +1820,14 @@ static void __fastcall UIRestartDrawMiniHint(DWORD dwState)
 			{
 				for (k = 0; k < 15; k++)
 					((DWORD *)wszKey)[k] = 0;
-				D2LangUnicodesprintf(30, wszKey, (const WORD *)D2LangStrGetStringByIndex(4178),
-					UICmdTblFormatKeyName(dwCommand, 1));
+				D2LangUnicodesprintf(30, wszKey, (const WORD *)D2LangStrGetStringByIndex(4178), UICmdTblFormatKeyName(dwCommand, 1));
 				D2LangUnicodestrcat(wszText, wszKey);
 			}
 			if (UICmdTblFindKey(dwCommand, 0) != 65535)
 			{
 				for (k = 0; k < 15; k++)
 					((DWORD *)wszKey)[k] = 0;
-				D2LangUnicodesprintf(30, wszKey, (const WORD *)D2LangStrGetStringByIndex(4178),
-					UICmdTblFormatKeyName(dwCommand, 0));
+				D2LangUnicodesprintf(30, wszKey, (const WORD *)D2LangStrGetStringByIndex(4178), UICmdTblFormatKeyName(dwCommand, 0));
 				D2LangUnicodestrcat(wszText, wszKey);
 			}
 		}
@@ -1990,8 +1971,7 @@ void __stdcall UIRestartMiniOnLButtonDown(_PARAMS *ptMsg)
 	if (sgdwMiniPanelSingle)
 		nCount = 7;
 	ptPlayer = UnitGetPlayer();
-	if (!ptPlayer || !ptPlayer->ptInventory || D2CommonINVENTORYGetCursorItem(ptPlayer->ptInventory)
-		|| sgdwMiniPanelCovered)
+	if (!ptPlayer || !ptPlayer->ptInventory || D2CommonINVENTORYGetCursorItem(ptPlayer->ptInventory) || sgdwMiniPanelCovered)
 		return;
 	ptPlayer = UnitGetPlayer();
 	if (!ptPlayer)

@@ -6,13 +6,13 @@
 
 struct SAFESOCK
 {
- 	SOCKET		hSocket;
- 	CRITICAL_SECTION	tLock;
- 	HANDLE		hThread;
- 	BOOL		fClosing;
- 	DWORD		dwFailedStep;
- 	DWORD		dwError;
- 	char		szName[64];
+	SOCKET hSocket;
+	CRITICAL_SECTION tLock;
+	HANDLE hThread;
+	BOOL fClosing;
+	DWORD dwFailedStep;
+	DWORD dwError;
+	char szName[64];
 };
 
 #endif

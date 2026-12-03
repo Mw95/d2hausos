@@ -2,7 +2,7 @@
 #include "Bnclient.h"
 
 static HMODULE sghBnclient = 0;
-void * gpMcpConnection = NULL;
+void *gpMcpConnection = NULL;
 static DWORD sgdwMcpCheckTick = 0;
 static BNCLIENTINTERFACE *sgptBnclient = NULL;
 static DWORD sgdwBnetUnused = 0;
@@ -80,7 +80,7 @@ BOOL __fastcall CharServLoadBnclient(void)
 {
 	char szText[100];
 	HMODULE hModule;
-	BNCLIENTINTERFACE *(__cdecl *pfnQuery)(void);
+	BNCLIENTINTERFACE *(__cdecl * pfnQuery)(void);
 
 	if (sgptBnclient)
 		return FALSE;
@@ -91,7 +91,7 @@ BOOL __fastcall CharServLoadBnclient(void)
 		MessageBoxA(NULL, szText, "D2Multi", MB_ICONHAND);
 		return FALSE;
 	}
-	pfnQuery = (BNCLIENTINTERFACE *(__cdecl *)(void))GetProcAddress(hModule, "QueryInterface");
+	pfnQuery = (BNCLIENTINTERFACE * (__cdecl *)(void)) GetProcAddress(hModule, "QueryInterface");
 	if (!pfnQuery)
 	{
 		sprintf(szText, "Unable to QueryInterface for Bnclient.dll: Error %d", GetLastError());

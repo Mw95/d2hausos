@@ -169,13 +169,13 @@ void __fastcall WndProcUnregister(HWND hWnd, CLIENTMSGHANDLER *ptTable, DWORD dw
 }
 
 CLIENTMSGHANDLER sgatWndProcHandlers[6] =
-{
-	{ 0, 2, ClientOnQuit },
-	{ 0, 28, ClientOnActivate },
-	{ 0, 132, ClientOnDefault },
-	{ 1, 40100, WndProcOnClose },
-	{ 1, 4001, WndProcOnUser },
-	{ 0, 1024, WndProcOnIgnore },
+	{
+		{0, 2, ClientOnQuit},
+		{0, 28, ClientOnActivate},
+		{0, 132, ClientOnDefault},
+		{1, 40100, WndProcOnClose},
+		{1, 4001, WndProcOnUser},
+		{0, 1024, WndProcOnIgnore},
 };
 
 BOOL __fastcall WndProcInit(HWND hWnd)

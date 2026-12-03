@@ -249,13 +249,10 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 			sgnTrade10143424 = 1;
 #line 293
 			D2ASSERT(sghDialogWaitingForOther == NULL);
-			sghDialogWaitingForOther = UIDialogCreateWithFrame(320, 100, UITradeOnWaitingCancel,
-				UITradeOnWaitingCancel, 0, 1, 1, 0, 0, 0, 1);
+			sghDialogWaitingForOther = UIDialogCreateWithFrame(320, 100, UITradeOnWaitingCancel, UITradeOnWaitingCancel, 0, 1, 1, 0, 0, 0, 1);
 			UIDialogSetHighlightMode(sghDialogWaitingForOther, 1);
-			UIDialogAddLine(sghDialogWaitingForOther, (const WCHAR *)D2LangStrGetStringByIndex(4043), 15, 0,
-				0, 1, NULL, 0);
-			UIDialogAddLine(sghDialogWaitingForOther, (const WCHAR *)D2LangStrGetStringByIndex(3400), 15, 0,
-				0, 1, UITradeOnWaitingCancel, 1);
+			UIDialogAddLine(sghDialogWaitingForOther, (const WCHAR *)D2LangStrGetStringByIndex(4043), 15, 0, 0, 1, NULL, 0);
+			UIDialogAddLine(sghDialogWaitingForOther, (const WCHAR *)D2LangStrGetStringByIndex(3400), 15, 0, 0, 1, UITradeOnWaitingCancel, 1);
 			UIDialogSetHighlightLine(sghDialogWaitingForOther, -1);
 			UIInvOpenTrade(0);
 			return;
@@ -291,15 +288,11 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 			}
 			if (!sgpTrade10143420)
 			{
-				sgpTrade10143420 = UIDialogCreateWithFrame(320, 100, UITradeOnAgreeCancel,
-					UITradeOnAgreeCancel, 0, 1, 1, 0, 0, 0, 1);
+				sgpTrade10143420 = UIDialogCreateWithFrame(320, 100, UITradeOnAgreeCancel, UITradeOnAgreeCancel, 0, 1, 1, 0, 0, 0, 1);
 				UIDialogSetHighlightMode(sgpTrade10143420, 1);
-				UIDialogAddLine(sgpTrade10143420, (const WCHAR *)D2LangStrGetStringByIndex(4042), 15, 0, 0, 1,
-					NULL, 0);
-				UIDialogAddLine(sgpTrade10143420, (const WCHAR *)D2LangStrGetStringByIndex(3401), 15, 0, 0, 1,
-					UITradeOnAgreeOk, 1);
-				UIDialogAddLine(sgpTrade10143420, (const WCHAR *)D2LangStrGetStringByIndex(3400), 15, 0, 0, 1,
-					UITradeOnAgreeCancel, 1);
+				UIDialogAddLine(sgpTrade10143420, (const WCHAR *)D2LangStrGetStringByIndex(4042), 15, 0, 0, 1, NULL, 0);
+				UIDialogAddLine(sgpTrade10143420, (const WCHAR *)D2LangStrGetStringByIndex(3401), 15, 0, 0, 1, UITradeOnAgreeOk, 1);
+				UIDialogAddLine(sgpTrade10143420, (const WCHAR *)D2LangStrGetStringByIndex(3400), 15, 0, 0, 1, UITradeOnAgreeCancel, 1);
 				UIDialogSetHighlightLine(sgpTrade10143420, -1);
 				if (!UIGetState(23))
 				{

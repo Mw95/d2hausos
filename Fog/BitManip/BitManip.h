@@ -7,10 +7,10 @@ typedef struct BITBUFFER BITBUFFER, *PTBITBUFFER;
 
 struct BITBUFFER
 {
- 	BYTE		*pbData;
- 	int			nLength;
- 	int			nCurByte;
- 	int			nCurBit;
+	BYTE *pbData;
+	int nLength;
+	int nCurByte;
+	int nCurBit;
 };
 
 #endif

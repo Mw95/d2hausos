@@ -7,10 +7,10 @@
 
 struct D2NETCLIENT
 {
- 	DWORD		unobserved_00[5];
- 	BYTE		abBuffer[1976];
- 	DWORD		dwBufferedBytes;
- 	DWORD		unobserved_7d0;
+	DWORD unobserved_00[5];
+	BYTE abBuffer[1976];
+	DWORD dwBufferedBytes;
+	DWORD unobserved_7d0;
 };
 
 static CRITICAL_SECTION sgtClientLock;
@@ -152,7 +152,7 @@ void __cdecl operator delete(void *pMemory)
 		StormSMemFree(pMemory, "delete", -1, 0);
 }
 
-void * __cdecl operator new(unsigned int nSize)
+void *__cdecl operator new(unsigned int nSize)
 {
 	return StormSMemAlloc(nSize, "new", -1, 0);
 }
@@ -257,11 +257,11 @@ DWORD WINAPI ClientReceiveThread(void *pParam)
 						break;
 					ptHdr = (D2NETHDR *)sgptClient->abBuffer;
 					msgSize = ptHdr->wSize;
-		#line 307
+#line 307
 					D2ASSERT(msgSize <= MAX_MSG_SIZE);
 					if (msgSize > (int)sgptClient->dwBufferedBytes)
 						break;
-		#line 312
+#line 312
 					ptMsg = (D2NETMSG *)D2ALLOC2(sizeof(D2NETMSG));
 					memcpy(ptMsg, sgptClient->abBuffer + 4, msgSize - 4);
 					ptMsg->nSize = msgSize - 4;
@@ -292,8 +292,7 @@ DWORD WINAPI ClientReceiveThread(void *pParam)
 						ptTail->ptNext = ptMsg;
 					}
 					nLen = msgSize;
-					memcpy(sgptClient->abBuffer, sgptClient->abBuffer + nLen,
-						sizeof(sgptClient->abBuffer) - nLen);
+					memcpy(sgptClient->abBuffer, sgptClient->abBuffer + nLen, sizeof(sgptClient->abBuffer) - nLen);
 					sgptClient->dwBufferedBytes -= nLen;
 				}
 				LeaveCriticalSection(&sgtClientLock);

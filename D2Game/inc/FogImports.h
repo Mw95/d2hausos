@@ -28,7 +28,7 @@ extern "C" DWORD __stdcall FogOrdinal10155(DWORD, DWORD);
 	((const char *)FogOrdinal10014((DWORD)(pszHost)))
 
 #define FogQServerCreate(nMode, nNumMsgLists, nPort, fForce98, pfnParse, pfnAccept, pfnClose, pfnLocalSend) \
-	((void *)FogOrdinal10114((DWORD)(nMode), (DWORD)(nNumMsgLists), (DWORD)(nPort), (DWORD)(fForce98), \
+	((void *)FogOrdinal10114((DWORD)(nMode), (DWORD)(nNumMsgLists), (DWORD)(nPort), (DWORD)(fForce98),      \
 		(DWORD)(pfnParse), (DWORD)(pfnAccept), (DWORD)(pfnClose), (DWORD)(pfnLocalSend)))
 
 #define FogQServerDestroy(ptServer, pbData, nBytes) \
@@ -130,7 +130,7 @@ extern "C" __declspec(dllimport) DWORD gdwBitMasks[];
 	FogOrdinal10075((DWORD)(dwFileName), (DWORD)(dwFileHandleOut))
 #define FogSafesockCloseStormFile(dwArg) FogOrdinal10076((DWORD)(dwArg))
 #define FogSafesockReadStormFile(dwFile, dwBuffer, dwBytes, dwBytesReadOut, dwOverlapped, dwCallback) \
-	FogOrdinal10077((DWORD)(dwFile), (DWORD)(dwBuffer), (DWORD)(dwBytes), (DWORD)(dwBytesReadOut), \
+	FogOrdinal10077((DWORD)(dwFile), (DWORD)(dwBuffer), (DWORD)(dwBytes), (DWORD)(dwBytesReadOut),    \
 		(DWORD)(dwOverlapped), (DWORD)(dwCallback))
 #define FogSafesockGetStormFileSize(dwFile, dwFileSizeHighOut) \
 	FogOrdinal10078((DWORD)(dwFile), (DWORD)(dwFileSizeHighOut))

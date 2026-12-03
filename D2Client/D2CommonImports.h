@@ -46,12 +46,12 @@
 	((void *)D2CommonOrdinal10013((DWORD)(ptAct), (DWORD)(nLevelId)))
 
 #define D2CommonDrlgNewAct(ptOwner, bAct, hArchive, dwMapSeed, nInitLevel, dwFlags, dwGame, pfnRoomBuilt, \
-		pfnTownPlaced) \
+	pfnTownPlaced)                                                                                        \
 	((void *)D2CommonOrdinal10014((DWORD)(ptOwner), (DWORD)(bAct), (DWORD)(hArchive), (DWORD)(dwMapSeed), \
-		(DWORD)(nInitLevel), (DWORD)(dwFlags), (DWORD)(dwGame), (DWORD)(pfnRoomBuilt), \
+		(DWORD)(nInitLevel), (DWORD)(dwFlags), (DWORD)(dwGame), (DWORD)(pfnRoomBuilt),                    \
 		(DWORD)(pfnTownPlaced)))
 
-#define D2CommonDrlgGetBuiltCounts(pdwClientBuilt, pdwClientCount, pdwServerBuilt, pdwServerCount) \
+#define D2CommonDrlgGetBuiltCounts(pdwClientBuilt, pdwClientCount, pdwServerBuilt, pdwServerCount)  \
 	D2CommonOrdinal10015((DWORD)(pdwClientBuilt), (DWORD)(pdwClientCount), (DWORD)(pdwServerBuilt), \
 		(DWORD)(pdwServerCount))
 
@@ -119,8 +119,8 @@
 	D2CommonOrdinal10036((DWORD)(ptAct))
 
 #define D2CommonDungeonNewAct(bAct, dwMapSeed, dwClient, dwGame, pPool, nInitLevel, pfnRoomBuilt, \
-		pfnTownPlaced) \
-	D2CommonOrdinal10037((DWORD)(bAct), (DWORD)(dwMapSeed), (DWORD)(dwClient), (DWORD)(dwGame), \
+	pfnTownPlaced)                                                                                \
+	D2CommonOrdinal10037((DWORD)(bAct), (DWORD)(dwMapSeed), (DWORD)(dwClient), (DWORD)(dwGame),   \
 		(DWORD)(pPool), (DWORD)(nInitLevel), (DWORD)(pfnRoomBuilt), (DWORD)(pfnTownPlaced))
 
 #define D2CommonDungeonFreeAct(ptAct) \
@@ -141,11 +141,11 @@
 #define D2CommonDungeonRoomGetKindFlag(ptRoom) \
 	D2CommonOrdinal10043((DWORD)(ptRoom))
 
-#define D2CommonDungeonGetActStartRoom(ptAct, nLevelId, dwArg, pnX, pnY, dwArg6) \
+#define D2CommonDungeonGetActStartRoom(ptAct, nLevelId, dwArg, pnX, pnY, dwArg6)                   \
 	((void *)D2CommonOrdinal10044((DWORD)(ptAct), (DWORD)(nLevelId), (DWORD)(dwArg), (DWORD)(pnX), \
 		(DWORD)(pnY), (DWORD)(dwArg6)))
 
-#define D2CommonDungeonGetWarpRoom(ptAct, nLevelId, dwArg, pnX, pnY) \
+#define D2CommonDungeonGetWarpRoom(ptAct, nLevelId, dwArg, pnX, pnY)                               \
 	((void *)D2CommonOrdinal10045((DWORD)(ptAct), (DWORD)(nLevelId), (DWORD)(dwArg), (DWORD)(pnX), \
 		(DWORD)(pnY)))
 
@@ -170,7 +170,7 @@
 #define D2CommonDungeonRoomGetRectLTRB(pRoom, prc) \
 	D2CommonOrdinal10052((DWORD)(pRoom), (DWORD)(prc))
 
-#define D2CommonDungeonRoomGetLight(ptRoom, pbIntensity, pbRed, pbGreen, pbBlue) \
+#define D2CommonDungeonRoomGetLight(ptRoom, pbIntensity, pbRed, pbGreen, pbBlue)                  \
 	D2CommonOrdinal10053((DWORD)(ptRoom), (DWORD)(pbIntensity), (DWORD)(pbRed), (DWORD)(pbGreen), \
 		(DWORD)(pbBlue))
 
@@ -366,19 +366,19 @@
 #define D2CommonCollisnTestPoint(hRoom, nX, nY, dwPattern) \
 	((WORD)D2CommonOrdinal10117((DWORD)(hRoom), (DWORD)(nX), (DWORD)(nY), (DWORD)(dwPattern)))
 
-#define D2CommonCollisnTestSize(hRoom, nX, nY, nSize, dwPattern) \
+#define D2CommonCollisnTestSize(hRoom, nX, nY, nSize, dwPattern)                          \
 	((WORD)D2CommonOrdinal10118((DWORD)(hRoom), (DWORD)(nX), (DWORD)(nY), (DWORD)(nSize), \
 		(DWORD)(dwPattern)))
 
-#define D2CommonCollisnTestArea(hRoom, nX, nY, nWidth, nHeight, dwPattern) \
+#define D2CommonCollisnTestArea(hRoom, nX, nY, nWidth, nHeight, dwPattern)                                   \
 	((WORD)D2CommonOrdinal10119((DWORD)(hRoom), (DWORD)(nX), (DWORD)(nY), (DWORD)(nWidth), (DWORD)(nHeight), \
 		(DWORD)(dwPattern)))
 
-#define D2CommonCollisnTestPattern(hRoom, nX, nY, ePattern, dwPattern) \
+#define D2CommonCollisnTestPattern(hRoom, nX, nY, ePattern, dwPattern)                       \
 	((WORD)D2CommonOrdinal10120((DWORD)(hRoom), (DWORD)(nX), (DWORD)(nY), (DWORD)(ePattern), \
 		(DWORD)(dwPattern)))
 
-#define D2CommonCollisnTestPatternAny(hRoom, nX, nY, ePattern, dwPattern) \
+#define D2CommonCollisnTestPatternAny(hRoom, nX, nY, ePattern, dwPattern)                    \
 	((WORD)D2CommonOrdinal10121((DWORD)(hRoom), (DWORD)(nX), (DWORD)(nY), (DWORD)(ePattern), \
 		(DWORD)(dwPattern)))
 
@@ -388,7 +388,7 @@
 #define D2CommonCollisnClearSize(hRoom, nX, nY, nSize, dwPattern) \
 	D2CommonOrdinal10123((DWORD)(hRoom), (DWORD)(nX), (DWORD)(nY), (DWORD)(nSize), (DWORD)(dwPattern))
 
-#define D2CommonCollisnClearArea(hRoom, nX, nY, nWidth, nHeight, dwPattern) \
+#define D2CommonCollisnClearArea(hRoom, nX, nY, nWidth, nHeight, dwPattern)                           \
 	D2CommonOrdinal10124((DWORD)(hRoom), (DWORD)(nX), (DWORD)(nY), (DWORD)(nWidth), (DWORD)(nHeight), \
 		(DWORD)(dwPattern))
 
@@ -401,44 +401,44 @@
 #define D2CommonCollisnSetSize(hRoom, nX, nY, nSize, dwPattern) \
 	D2CommonOrdinal10127((DWORD)(hRoom), (DWORD)(nX), (DWORD)(nY), (DWORD)(nSize), (DWORD)(dwPattern))
 
-#define D2CommonCollisnSetArea(hRoom, nX, nY, nWidth, nHeight, dwPattern) \
+#define D2CommonCollisnSetArea(hRoom, nX, nY, nWidth, nHeight, dwPattern)                             \
 	D2CommonOrdinal10128((DWORD)(hRoom), (DWORD)(nX), (DWORD)(nY), (DWORD)(nWidth), (DWORD)(nHeight), \
 		(DWORD)(dwPattern))
 
 #define D2CommonCollisnSetPattern(hRoom, nX, nY, ePattern, dwPattern) \
 	D2CommonOrdinal10129((DWORD)(hRoom), (DWORD)(nX), (DWORD)(nY), (DWORD)(ePattern), (DWORD)(dwPattern))
 
-#define D2CommonCollisnMoveSize(hRoom, nX, nY, nNewX, nNewY, nSize, dwPattern, dwTestPattern) \
+#define D2CommonCollisnMoveSize(hRoom, nX, nY, nNewX, nNewY, nSize, dwPattern, dwTestPattern)             \
 	((WORD)D2CommonOrdinal10130((DWORD)(hRoom), (DWORD)(nX), (DWORD)(nY), (DWORD)(nNewX), (DWORD)(nNewY), \
 		(DWORD)(nSize), (DWORD)(dwPattern), (DWORD)(dwTestPattern)))
 
-#define D2CommonCollisnMovePattern(hRoom, nX, nY, nNewX, nNewY, ePattern, dwPattern, dwTestPattern) \
+#define D2CommonCollisnMovePattern(hRoom, nX, nY, nNewX, nNewY, ePattern, dwPattern, dwTestPattern)       \
 	((WORD)D2CommonOrdinal10131((DWORD)(hRoom), (DWORD)(nX), (DWORD)(nY), (DWORD)(nNewX), (DWORD)(nNewY), \
 		(DWORD)(ePattern), (DWORD)(dwPattern), (DWORD)(dwTestPattern)))
 
 #define D2CommonCollisnDualUpdate(dwFromRoom, dwFromX, dwFromY, dwToRoom, dwToX, dwToY, dwCollisionPattern, \
-		dwCollisionMask) \
-	D2CommonOrdinal10132((DWORD)(dwFromRoom), (DWORD)(dwFromX), (DWORD)(dwFromY), (DWORD)(dwToRoom), \
+	dwCollisionMask)                                                                                        \
+	D2CommonOrdinal10132((DWORD)(dwFromRoom), (DWORD)(dwFromX), (DWORD)(dwFromY), (DWORD)(dwToRoom),        \
 		(DWORD)(dwToX), (DWORD)(dwToY), (DWORD)(dwCollisionPattern), (DWORD)(dwCollisionMask))
 
-#define D2CommonCollisnFindSpawnPointNear(hRoom, ptSpawnPoint, nSize, dwPattern, fFallback) \
+#define D2CommonCollisnFindSpawnPointNear(hRoom, ptSpawnPoint, nSize, dwPattern, fFallback)                  \
 	((void *)D2CommonOrdinal10133((DWORD)(hRoom), (DWORD)(ptSpawnPoint), (DWORD)(nSize), (DWORD)(dwPattern), \
 		(DWORD)(fFallback)))
 
-#define D2CommonCollisnFindSpawnPointRadius(hRoom, ptSpawnPoint, nSize, dwPattern, fFallback, nMaxRadius) \
+#define D2CommonCollisnFindSpawnPointRadius(hRoom, ptSpawnPoint, nSize, dwPattern, fFallback, nMaxRadius)    \
 	((void *)D2CommonOrdinal10134((DWORD)(hRoom), (DWORD)(ptSpawnPoint), (DWORD)(nSize), (DWORD)(dwPattern), \
 		(DWORD)(fFallback), (DWORD)(nMaxRadius)))
 
-#define D2CommonCollisnFindFreeArea(hRoom, ptCoord, nSize, dwPattern, pptRoom) \
+#define D2CommonCollisnFindFreeArea(hRoom, ptCoord, nSize, dwPattern, pptRoom)                 \
 	D2CommonOrdinal10135((DWORD)(hRoom), (DWORD)(ptCoord), (DWORD)(nSize), (DWORD)(dwPattern), \
 		(DWORD)(pptRoom))
 
-#define D2CommonCollisnFindSpawnPointStep(hRoom, ptSpawnPoint, nSize, dwPattern, nStep) \
+#define D2CommonCollisnFindSpawnPointStep(hRoom, ptSpawnPoint, nSize, dwPattern, nStep)                      \
 	((void *)D2CommonOrdinal10136((DWORD)(hRoom), (DWORD)(ptSpawnPoint), (DWORD)(nSize), (DWORD)(dwPattern), \
 		(DWORD)(nStep)))
 
 #define D2CommonCollisnFindSpawnPointField(hRoom, ptSpawnPoint, ptField, nSize, dwPattern, dwFieldPattern, \
-		fFallback) \
+	fFallback)                                                                                             \
 	((void *)D2CommonOrdinal10137((DWORD)(hRoom), (DWORD)(ptSpawnPoint), (DWORD)(ptField), (DWORD)(nSize), \
 		(DWORD)(dwPattern), (DWORD)(dwFieldPattern), (DWORD)(fFallback)))
 
@@ -478,7 +478,7 @@
 #define D2CommonPathGetAccel(ptPath) \
 	D2CommonOrdinal10149((DWORD)(ptPath))
 
-#define D2CommonPathCreate(pPool, dwRoom, dwX, dwY, hUnit, fFlag) \
+#define D2CommonPathCreate(pPool, dwRoom, dwX, dwY, hUnit, fFlag)                                     \
 	D2CommonOrdinal10150((DWORD)(pPool), (DWORD)(dwRoom), (DWORD)(dwX), (DWORD)(dwY), (DWORD)(hUnit), \
 		(DWORD)(fFlag))
 
@@ -707,19 +707,19 @@
 #define D2CommonPathClearIfExists(hUnit) \
 	D2CommonOrdinal10225((DWORD)(hUnit))
 
-#define D2CommonStepTeleportUnit(ptPath, dwUnused, hRoomDest, nX, nY) \
+#define D2CommonStepTeleportUnit(ptPath, dwUnused, hRoomDest, nX, nY)                                \
 	((BOOL)D2CommonOrdinal10226((DWORD)(ptPath), (DWORD)(dwUnused), (DWORD)(hRoomDest), (DWORD)(nX), \
 		(DWORD)(nY)))
 
-#define D2CommonStepTeleportUnitForceRecalc(ptPath, dwUnused, hRoomDest, nX, nY) \
+#define D2CommonStepTeleportUnitForceRecalc(ptPath, dwUnused, hRoomDest, nX, nY)                     \
 	((BOOL)D2CommonOrdinal10227((DWORD)(ptPath), (DWORD)(dwUnused), (DWORD)(hRoomDest), (DWORD)(nX), \
 		(DWORD)(nY)))
 
-#define D2CommonStepPlaceUnit(ptPath, dwUnused, hRoomDest, nX, nY) \
+#define D2CommonStepPlaceUnit(ptPath, dwUnused, hRoomDest, nX, nY)                                   \
 	((BOOL)D2CommonOrdinal10228((DWORD)(ptPath), (DWORD)(dwUnused), (DWORD)(hRoomDest), (DWORD)(nX), \
 		(DWORD)(nY)))
 
-#define D2CommonStepMoveUnit(ptPath, hUnit, hRoomDest, nX, nY) \
+#define D2CommonStepMoveUnit(ptPath, hUnit, hRoomDest, nX, nY)                                    \
 	((BOOL)D2CommonOrdinal10229((DWORD)(ptPath), (DWORD)(hUnit), (DWORD)(hRoomDest), (DWORD)(nX), \
 		(DWORD)(nY)))
 
@@ -730,7 +730,7 @@
 	D2CommonOrdinal10231((DWORD)(ptPath))
 
 #define D2CommonStepRideHorse(hRiderUnit, hHorseUnit) \
-	((void (__stdcall *)(void *, void *))D2CommonOrdinal10232)((void *)(hRiderUnit), (void *)(hHorseUnit))
+	((void(__stdcall *)(void *, void *))D2CommonOrdinal10232)((void *)(hRiderUnit), (void *)(hHorseUnit))
 
 #define D2CommonStepUnitRecalcPath(ptUnit, dwHasTarget) \
 	D2CommonOrdinal10233((DWORD)(ptUnit), (DWORD)(dwHasTarget))
@@ -744,7 +744,7 @@
 #define D2CommonPathNothingZero(dwUnused1, dwUnused2) \
 	D2CommonOrdinal10236((DWORD)(dwUnused1), (DWORD)(dwUnused2))
 
-#define D2CommonINVENTORYCreate(pPool, dwUnitId, dwUnitType, dwClassId, dwSkipLocInfo) \
+#define D2CommonINVENTORYCreate(pPool, dwUnitId, dwUnitType, dwClassId, dwSkipLocInfo)               \
 	D2CommonOrdinal10237((DWORD)(pPool), (DWORD)(dwUnitId), (DWORD)(dwUnitType), (DWORD)(dwClassId), \
 		(DWORD)(dwSkipLocInfo))
 
@@ -760,34 +760,34 @@
 #define D2CommonINVENTORYTestHasItem(ptInventory, hItemKey) \
 	((BOOL)D2CommonOrdinal10241((DWORD)(ptInventory), (DWORD)(hItemKey)))
 
-#define D2CommonINVENTORYFindFreeSpace(ptInventory, hItem, nRecord, pnX, pnY, bPage) \
+#define D2CommonINVENTORYFindFreeSpace(ptInventory, hItem, nRecord, pnX, pnY, bPage)                  \
 	((BOOL)D2CommonOrdinal10242((DWORD)(ptInventory), (DWORD)(hItem), (DWORD)(nRecord), (DWORD)(pnX), \
 		(DWORD)(pnY), (DWORD)(bPage)))
 
-#define D2CommonINVENTORYPlaceItem(ptInventory, hItem, nRecord, dwClient, bPage) \
+#define D2CommonINVENTORYPlaceItem(ptInventory, hItem, nRecord, dwClient, bPage)                           \
 	((BOOL)D2CommonOrdinal10243((DWORD)(ptInventory), (DWORD)(hItem), (DWORD)(nRecord), (DWORD)(dwClient), \
 		(DWORD)(bPage)))
 
 #define D2CommonINVENTORYTestPlaceAt(ptInventory, hItem, nX, nY, nRecord, phItemFound, pnCount, bPage) \
-	((BOOL)D2CommonOrdinal10244((DWORD)(ptInventory), (DWORD)(hItem), (DWORD)(nX), (DWORD)(nY), \
+	((BOOL)D2CommonOrdinal10244((DWORD)(ptInventory), (DWORD)(hItem), (DWORD)(nX), (DWORD)(nY),        \
 		(DWORD)(nRecord), (DWORD)(phItemFound), (DWORD)(pnCount), (DWORD)(bPage)))
 
-#define D2CommonINVENTORYTestSwapAt(ptInventory, hItem, nX, nY, nRecord, phItemFound, bPage) \
+#define D2CommonINVENTORYTestSwapAt(ptInventory, hItem, nX, nY, nRecord, phItemFound, bPage)    \
 	((BOOL)D2CommonOrdinal10245((DWORD)(ptInventory), (DWORD)(hItem), (DWORD)(nX), (DWORD)(nY), \
 		(DWORD)(nRecord), (DWORD)(phItemFound), (DWORD)(bPage)))
 
-#define D2CommonINVENTORYPlaceItemAt(ptInventory, hItem, nX, nY, nRecord, dwClient, bPage) \
+#define D2CommonINVENTORYPlaceItemAt(ptInventory, hItem, nX, nY, nRecord, dwClient, bPage)      \
 	((BOOL)D2CommonOrdinal10246((DWORD)(ptInventory), (DWORD)(hItem), (DWORD)(nX), (DWORD)(nY), \
 		(DWORD)(nRecord), (DWORD)(dwClient), (DWORD)(bPage)))
 
-#define D2CommonINVENTORYRemoveItemAt(ptInventory, nX, nY, nRecord, dwClient, bPage) \
+#define D2CommonINVENTORYRemoveItemAt(ptInventory, nX, nY, nRecord, dwClient, bPage)       \
 	D2CommonOrdinal10247((DWORD)(ptInventory), (DWORD)(nX), (DWORD)(nY), (DWORD)(nRecord), \
 		(DWORD)(dwClient), (DWORD)(bPage))
 
 #define D2CommonINVENTORYClearGrid(ptInventory) \
 	D2CommonOrdinal10248((DWORD)(ptInventory))
 
-#define D2CommonINVENTORYGetItemAt(ptInventory, nX, nY, pnItemX, pnItemY, nRecord, bPage) \
+#define D2CommonINVENTORYGetItemAt(ptInventory, nX, nY, pnItemX, pnItemY, nRecord, bPage)                    \
 	D2CommonOrdinal10249((DWORD)(ptInventory), (DWORD)(nX), (DWORD)(nY), (DWORD)(pnItemX), (DWORD)(pnItemY), \
 		(DWORD)(nRecord), (DWORD)(bPage))
 
@@ -854,14 +854,14 @@
 #define D2CommonINVENTORYFindShieldInHands(ptInventory, phItem) \
 	((BOOL)D2CommonOrdinal10270((DWORD)(ptInventory), (DWORD)(phItem)))
 
-#define D2CommonINVENTORYGetWeapon(ptInventory, phItem, pnLoc, pfPrimaryWeapon) \
+#define D2CommonINVENTORYGetWeapon(ptInventory, phItem, pnLoc, pfPrimaryWeapon)        \
 	((BOOL)D2CommonOrdinal10271((DWORD)(ptInventory), (DWORD)(phItem), (DWORD)(pnLoc), \
 		(DWORD)(pfPrimaryWeapon)))
 
 #define D2CommonINVENTORYTestTorsoArmorWorn(ptInventory) \
 	((BOOL)D2CommonOrdinal10272((DWORD)(ptInventory)))
 
-#define D2CommonINVENTORYTestSlotFits(ptInventory, dwItem, nSlotIndex, dwRecord) \
+#define D2CommonINVENTORYTestSlotFits(ptInventory, dwItem, nSlotIndex, dwRecord)            \
 	((BOOL)D2CommonOrdinal10273((DWORD)(ptInventory), (DWORD)(dwItem), (DWORD)(nSlotIndex), \
 		(DWORD)(dwRecord)))
 
@@ -1091,7 +1091,7 @@
 #define D2CommonUnitGetObjectNameOffset(ptUnit) \
 	D2CommonOrdinal10348((DWORD)(ptUnit))
 
-#define D2CommonUnitGetLookupBytes(dwArg1Unused, dwIndex, pdwWalkVelocity, pdwRunVelocity) \
+#define D2CommonUnitGetLookupBytes(dwArg1Unused, dwIndex, pdwWalkVelocity, pdwRunVelocity)  \
 	D2CommonOrdinal10349((DWORD)(dwArg1Unused), (DWORD)(dwIndex), (DWORD)(pdwWalkVelocity), \
 		(DWORD)(pdwRunVelocity))
 
@@ -1233,7 +1233,7 @@
 #define D2CommonUnitUtilIsWithinRange(hUnit, ptCoord, dwRange) \
 	((BOOL)D2CommonOrdinal10395((DWORD)(hUnit), (DWORD)(ptCoord), (DWORD)(dwRange)))
 
-#define D2CommonUnitFindsInit(pPool, ufData, dwRoom, dwX, dwY, dwRadius, dwUnitTest, dwData) \
+#define D2CommonUnitFindsInit(pPool, ufData, dwRoom, dwX, dwY, dwRadius, dwUnitTest, dwData)           \
 	D2CommonOrdinal10396((DWORD)(pPool), (DWORD)(ufData), (DWORD)(dwRoom), (DWORD)(dwX), (DWORD)(dwY), \
 		(DWORD)(dwRadius), (DWORD)(dwUnitTest), (DWORD)(dwData))
 
@@ -1286,7 +1286,7 @@
 	D2CommonOrdinal10413((DWORD)(ptUnit), (DWORD)(dwTargetX), (DWORD)(dwTargetY))
 
 #define D2CommonUnitUtilSetTestCallback(ptUnit, pfnTest, dwKeptTargetType, dwKeptTargetId) \
-	D2CommonOrdinal10414((DWORD)(ptUnit), (DWORD)(pfnTest), (DWORD)(dwKeptTargetType), \
+	D2CommonOrdinal10414((DWORD)(ptUnit), (DWORD)(pfnTest), (DWORD)(dwKeptTargetType),     \
 		(DWORD)(dwKeptTargetId))
 
 #define D2CommonUnitCreatePlrInfo(ptUnit) \
@@ -1406,7 +1406,7 @@
 #define D2CommonStatsUnitFreeLists(hUnit) \
 	D2CommonOrdinal10453((DWORD)(hUnit))
 
-#define D2CommonStatsAllocList(dwPool, dwFlags, dwExpiry, dwSourceType, dwSourceId) \
+#define D2CommonStatsAllocList(dwPool, dwFlags, dwExpiry, dwSourceType, dwSourceId)                   \
 	D2CommonOrdinal10454((DWORD)(dwPool), (DWORD)(dwFlags), (DWORD)(dwExpiry), (DWORD)(dwSourceType), \
 		(DWORD)(dwSourceId))
 
@@ -1692,7 +1692,7 @@
 #define D2CommonStatsUnitCalcArmorClass(hUnit) \
 	((int)D2CommonOrdinal10548((DWORD)(hUnit)))
 
-#define D2CommonExcelParseRecords(file, ptDataTable, pRecords, nMemHgt, nMemSpan) \
+#define D2CommonExcelParseRecords(file, ptDataTable, pRecords, nMemHgt, nMemSpan)                  \
 	D2CommonOrdinal10549((DWORD)(file), (DWORD)(ptDataTable), (DWORD)(pRecords), (DWORD)(nMemHgt), \
 		(DWORD)(nMemSpan))
 
@@ -1714,7 +1714,7 @@
 #define D2CommonDataTblsLoadExcelFile(hArchive, pszName, pnSize) \
 	((void *)D2CommonOrdinal10555((DWORD)(hArchive), (DWORD)(pszName), (DWORD)(pnSize)))
 
-#define D2CommonDataTblsAllocAndTokenize(pDescriptors, pBuffer, nSize, pnRows, nStride) \
+#define D2CommonDataTblsAllocAndTokenize(pDescriptors, pBuffer, nSize, pnRows, nStride)                     \
 	((void *)D2CommonOrdinal10556((DWORD)(pDescriptors), (DWORD)(pBuffer), (DWORD)(nSize), (DWORD)(pnRows), \
 		(DWORD)(nStride)))
 
@@ -1964,7 +1964,7 @@
 #define D2CommonOverlayTblsGetTrans(eOverlay) \
 	((int)D2CommonOrdinal10638((DWORD)(eOverlay)))
 
-#define D2CommonOverlayTblsGetLight(eOverlay, pnInitRadius, pnRadius, pbRed, pbGreen, pbBlue) \
+#define D2CommonOverlayTblsGetLight(eOverlay, pnInitRadius, pnRadius, pbRed, pbGreen, pbBlue)                \
 	((BOOL)D2CommonOrdinal10639((DWORD)(eOverlay), (DWORD)(pnInitRadius), (DWORD)(pnRadius), (DWORD)(pbRed), \
 		(DWORD)(pbGreen), (DWORD)(pbBlue)))
 
@@ -1983,7 +1983,7 @@
 #define D2CommonSequenceGetFrameCount(hUnit) \
 	D2CommonOrdinal10644((DWORD)(hUnit))
 
-#define D2CommonTokTblsGetFrameData(pBase, nFrame, ppDataPtr, pdwRate, pdwField08, pdwClass) \
+#define D2CommonTokTblsGetFrameData(pBase, nFrame, ppDataPtr, pdwRate, pdwField08, pdwClass)    \
 	D2CommonOrdinal10645((DWORD)(pBase), (DWORD)(nFrame), (DWORD)(ppDataPtr), (DWORD)(pdwRate), \
 		(DWORD)(pdwField08), (DWORD)(pdwClass))
 
@@ -2191,7 +2191,7 @@
 #define D2CommonITEMSSetOrClearFlags(pdwFlags, dwMask, fSet) \
 	D2CommonOrdinal10713((DWORD)(pdwFlags), (DWORD)(dwMask), (DWORD)(fSet))
 
-#define D2CommonITEMSTestFitsInventorySpace(hItem, hOwner, pnFitsWidth, pnFitsHeight, pnFitsCount) \
+#define D2CommonITEMSTestFitsInventorySpace(hItem, hOwner, pnFitsWidth, pnFitsHeight, pnFitsCount)     \
 	D2CommonOrdinal10714((DWORD)(hItem), (DWORD)(hOwner), (DWORD)(pnFitsWidth), (DWORD)(pnFitsHeight), \
 		(DWORD)(pnFitsCount))
 
@@ -2255,7 +2255,7 @@
 #define D2CommonITEMSTestTypeSellableNoCheck(dwItemClassIndex) \
 	((BOOL)D2CommonOrdinal10734((DWORD)(dwItemClassIndex)))
 
-#define D2CommonITEMSGetPrice(hItem, dwCapFlag, dwQuestArg, nVendor, nMode) \
+#define D2CommonITEMSGetPrice(hItem, dwCapFlag, dwQuestArg, nVendor, nMode)                         \
 	D2CommonOrdinal10735((DWORD)(hItem), (DWORD)(dwCapFlag), (DWORD)(dwQuestArg), (DWORD)(nVendor), \
 		(DWORD)(nMode))
 
@@ -2346,7 +2346,7 @@
 #define D2CommonITEMSTestOneOrTwoHanded(hPlayer, hItem) \
 	((BOOL)D2CommonOrdinal10764((DWORD)(hPlayer), (DWORD)(hItem)))
 
-#define D2CommonITEMSGetColorTransform(hUnit, hItem, pbTransform, fInventory) \
+#define D2CommonITEMSGetColorTransform(hUnit, hItem, pbTransform, fInventory)           \
 	((BYTE *)D2CommonOrdinal10765((DWORD)(hUnit), (DWORD)(hItem), (DWORD)(pbTransform), \
 		(DWORD)(fInventory)))
 
@@ -2386,8 +2386,8 @@
 #define D2CommonITEMSModsApply(eMods, hItem, pMods, nType, fRemove) \
 	D2CommonOrdinal10777((DWORD)(eMods), (DWORD)(hItem), (DWORD)(pMods), (DWORD)(nType), (DWORD)(fRemove))
 
-#define D2CommonITEMSModsApplySetProperties(hOwner, hItem, ptSetMods) \
-	((void (__stdcall *)(DWORD, DWORD, DWORD))D2CommonOrdinal10778)((DWORD)(hOwner), (DWORD)(hItem), \
+#define D2CommonITEMSModsApplySetProperties(hOwner, hItem, ptSetMods)                               \
+	((void(__stdcall *)(DWORD, DWORD, DWORD))D2CommonOrdinal10778)((DWORD)(hOwner), (DWORD)(hItem), \
 		(DWORD)(ptSetMods))
 
 #define D2CommonITEMSModsGetStatId(nOffset) \
@@ -2409,24 +2409,24 @@
 	D2CommonOrdinal10784((DWORD)(hItem), (DWORD)(nLevel))
 
 #define D2CommonCOMPOSITGetCofName(hUnit, nClass, nMode, eTOU, dwInventory, pszOut, pdwWeaponClass, fPath, \
-		fResolve) \
-	D2CommonOrdinal10785((DWORD)(hUnit), (DWORD)(nClass), (DWORD)(nMode), (DWORD)(eTOU), \
+	fResolve)                                                                                              \
+	D2CommonOrdinal10785((DWORD)(hUnit), (DWORD)(nClass), (DWORD)(nMode), (DWORD)(eTOU),                   \
 		(DWORD)(dwInventory), (DWORD)(pszOut), (DWORD)(pdwWeaponClass), (DWORD)(fPath), (DWORD)(fResolve))
 
 #define D2CommonCOMPOSITGetCofNameForUnit(hUnit, dwCofNameOut, dwWeaponClassOut, dwFullPath, dwResolve, \
-		dwInventory, dwMode) \
-	D2CommonOrdinal10786((DWORD)(hUnit), (DWORD)(dwCofNameOut), (DWORD)(dwWeaponClassOut), \
+	dwInventory, dwMode)                                                                                \
+	D2CommonOrdinal10786((DWORD)(hUnit), (DWORD)(dwCofNameOut), (DWORD)(dwWeaponClassOut),              \
 		(DWORD)(dwFullPath), (DWORD)(dwResolve), (DWORD)(dwInventory), (DWORD)(dwMode))
 
 #define D2CommonCOMPOSITGetWeaponClassIndex(dwCode) \
 	D2CommonOrdinal10787((DWORD)(dwCode))
 
 #define D2CommonCOMPOSITGetWeaponClass(hUnit, eTOU, nClass, nMode, dwInventory, pdwIndex) \
-	D2CommonOrdinal10788((DWORD)(hUnit), (DWORD)(eTOU), (DWORD)(nClass), (DWORD)(nMode), \
+	D2CommonOrdinal10788((DWORD)(hUnit), (DWORD)(eTOU), (DWORD)(nClass), (DWORD)(nMode),  \
 		(DWORD)(dwInventory), (DWORD)(pdwIndex))
 
 #define D2CommonCOMPOSITGetUnitWeaponClass(hUnit, dwInventory, dwIndexOut, dwMode, dwTranslateMode) \
-	((DWORD (__stdcall *)(void *, DWORD, DWORD, DWORD, DWORD))D2CommonOrdinal10789)((void *)(hUnit), \
+	((DWORD(__stdcall *)(void *, DWORD, DWORD, DWORD, DWORD))D2CommonOrdinal10789)((void *)(hUnit), \
 		(DWORD)(dwInventory), (DWORD)(dwIndexOut), (DWORD)(dwMode), (DWORD)(dwTranslateMode))
 
 #define D2CommonCOMPOSITTestSlotMember(nSlot) \
@@ -2627,12 +2627,12 @@
 #define D2CommonSkillsFreeList(hUnit) \
 	D2CommonOrdinal10855((DWORD)(hUnit))
 
-#define D2CommonSkillsCacheLeftSkill(dwUnused, hUnit, nSkillId) \
-	((DWORD (__fastcall *)(DWORD, DWORD, void *, DWORD))D2CommonOrdinal10856)((DWORD)(dwUnused), 0, \
+#define D2CommonSkillsCacheLeftSkill(dwUnused, hUnit, nSkillId)                                    \
+	((DWORD(__fastcall *)(DWORD, DWORD, void *, DWORD))D2CommonOrdinal10856)((DWORD)(dwUnused), 0, \
 		(void *)(hUnit), (DWORD)(nSkillId))
 
-#define D2CommonSkillsCacheRightSkill(dwUnused, hUnit, nSkillId) \
-	((DWORD (__fastcall *)(DWORD, DWORD, void *, DWORD))D2CommonOrdinal10857)((DWORD)(dwUnused), 0, \
+#define D2CommonSkillsCacheRightSkill(dwUnused, hUnit, nSkillId)                                   \
+	((DWORD(__fastcall *)(DWORD, DWORD, void *, DWORD))D2CommonOrdinal10857)((DWORD)(dwUnused), 0, \
 		(void *)(hUnit), (DWORD)(nSkillId))
 
 #define D2CommonSkillsGetNodeType(hSkill) \
@@ -2806,15 +2806,15 @@
 #define D2CommonSkillsUnitTestGuardC(hUnit) \
 	((BOOL)D2CommonOrdinal10914((DWORD)(hUnit)))
 
-#define D2CommonSkillsGetItemSkillValueAny(hUnit, nBonus, hItem, pnOut, hSkill, dwToHitColumn) \
+#define D2CommonSkillsGetItemSkillValueAny(hUnit, nBonus, hItem, pnOut, hSkill, dwToHitColumn)  \
 	((int)D2CommonOrdinal10915((DWORD)(hUnit), (DWORD)(nBonus), (DWORD)(hItem), (DWORD)(pnOut), \
 		(DWORD)(hSkill), (DWORD)(dwToHitColumn)))
 
-#define D2CommonSkillsGetItemSkillValue(hUnit, nBonus, hItem, hSkill, dwToHitColumn) \
+#define D2CommonSkillsGetItemSkillValue(hUnit, nBonus, hItem, hSkill, dwToHitColumn)             \
 	((int)D2CommonOrdinal10916((DWORD)(hUnit), (DWORD)(nBonus), (DWORD)(hItem), (DWORD)(hSkill), \
 		(DWORD)(dwToHitColumn)))
 
-#define D2CommonSkillsAddFieldA(dwUnitX, dwUnitY, dwTargetX, dwTargetY, dwRoom, dwPattern) \
+#define D2CommonSkillsAddFieldA(dwUnitX, dwUnitY, dwTargetX, dwTargetY, dwRoom, dwPattern)                  \
 	((BOOL)D2CommonOrdinal10917((DWORD)(dwUnitX), (DWORD)(dwUnitY), (DWORD)(dwTargetX), (DWORD)(dwTargetY), \
 		(DWORD)(dwRoom), (DWORD)(dwPattern)))
 
@@ -2896,7 +2896,7 @@
 #define D2CommonMonsterRegionUnitIsBoss(dwOverride, ptUnit) \
 	((BYTE)D2CommonOrdinal10943((DWORD)(dwOverride), (DWORD)(ptUnit)))
 
-#define D2CommonMonsterGetSpecialPosition(hUnit, pnClass, pnX, pnY, pnMode, dwUnused) \
+#define D2CommonMonsterGetSpecialPosition(hUnit, pnClass, pnX, pnY, pnMode, dwUnused)                   \
 	D2CommonOrdinal10944((DWORD)(hUnit), (DWORD)(pnClass), (DWORD)(pnX), (DWORD)(pnY), (DWORD)(pnMode), \
 		(DWORD)(dwUnused))
 
@@ -2996,7 +2996,7 @@
 #define D2CommonFieldTblsStep(tField, pnX, pnY) \
 	((BOOL)D2CommonOrdinal10976((DWORD)(tField), (DWORD)(pnX), (DWORD)(pnY)))
 
-#define D2CommonFieldTblsFindCandidate(dwField, dwCount, dwA, dwB, dwPattern) \
+#define D2CommonFieldTblsFindCandidate(dwField, dwCount, dwA, dwB, dwPattern)                   \
 	((BOOL)D2CommonOrdinal10977((DWORD)(dwField), (DWORD)(dwCount), (DWORD)(dwA), (DWORD)(dwB), \
 		(DWORD)(dwPattern)))
 
@@ -3153,7 +3153,7 @@
 #define D2CommonWaypointFindLevelByIndex(dwIndex, pdwOutLevelId) \
 	((BOOL)D2CommonOrdinal11029((DWORD)(dwIndex), (DWORD)(pdwOutLevelId)))
 
-#define D2CommonGuildsNothing(dwUnused1) \
+#define D2CommonGuildNothing(dwUnused1) \
 	D2CommonOrdinal11030((DWORD)(dwUnused1))
 
 #define D2CommonGuildsDataNew(pPool) \
@@ -3162,11 +3162,11 @@
 #define D2CommonGuildsDataFree(pData) \
 	D2CommonOrdinal11032((DWORD)(pData))
 
-#define D2CommonGuildsReceiveSave(hGuildData, dwUnused, wChunk, wOffset, wTotal, pbChunk) \
+#define D2CommonGuildsReceiveSave(hGuildData, dwUnused, wChunk, wOffset, wTotal, pbChunk)                  \
 	((BOOL)D2CommonOrdinal11033((DWORD)(hGuildData), (DWORD)(dwUnused), (DWORD)(wChunk), (DWORD)(wOffset), \
 		(DWORD)(wTotal), (DWORD)(pbChunk)))
 
-#define D2CommonGuildsReceiveRoster(hGuildData, dwUnused, wChunk, wOffset, wTotal, pbChunk) \
+#define D2CommonGuildsReceiveRoster(hGuildData, dwUnused, wChunk, wOffset, wTotal, pbChunk)                \
 	((BOOL)D2CommonOrdinal11034((DWORD)(hGuildData), (DWORD)(dwUnused), (DWORD)(wChunk), (DWORD)(wOffset), \
 		(DWORD)(wTotal), (DWORD)(pbChunk)))
 
@@ -3179,37 +3179,37 @@
 #define D2CommonGuildsGetActive(hGuildData) \
 	D2CommonOrdinal11037((DWORD)(hGuildData))
 
-#define D2CommonGuildsGetTag(hGuildData) \
+#define D2CommonGuildGetTag(hGuildData) \
 	((BYTE *)D2CommonOrdinal11038((DWORD)(hGuildData)))
 
-#define D2CommonGuildsGetName(hGuildData) \
+#define D2CommonGuildGetName(hGuildData) \
 	((BYTE *)D2CommonOrdinal11039((DWORD)(hGuildData)))
 
-#define D2CommonGuildsGetWebLink(hGuildData) \
+#define D2CommonGuildGetWebLink(hGuildData) \
 	((BYTE *)D2CommonOrdinal11040((DWORD)(hGuildData)))
 
-#define D2CommonGuildsSetWebLink(hGuildData, pSrc) \
+#define D2CommonGuildSetWebLink(hGuildData, pSrc) \
 	D2CommonOrdinal11041((DWORD)(hGuildData), (DWORD)(pSrc))
 
-#define D2CommonGuildsGetCharter(hGuildData) \
+#define D2CommonGuildGetCharter(hGuildData) \
 	((BYTE *)D2CommonOrdinal11042((DWORD)(hGuildData)))
 
-#define D2CommonGuildsSetCharter(hGuildData, pSrc) \
+#define D2CommonGuildSetCharter(hGuildData, pSrc) \
 	D2CommonOrdinal11043((DWORD)(hGuildData), (DWORD)(pSrc))
 
 #define D2CommonGuildsGetMembers(hGuildData) \
 	D2CommonOrdinal11044((DWORD)(hGuildData))
 
-#define D2CommonGuildsGetEmblem(hGuildData, pbOut1, pbOut2, pbOut3) \
+#define D2CommonGuildGetEmblem(hGuildData, pbOut1, pbOut2, pbOut3) \
 	D2CommonOrdinal11045((DWORD)(hGuildData), (DWORD)(pbOut1), (DWORD)(pbOut2), (DWORD)(pbOut3))
 
-#define D2CommonGuildsSetEmblem(hGuildData, bVal1, bVal2, bVal3) \
+#define D2CommonGuildSetEmblem(hGuildData, bVal1, bVal2, bVal3) \
 	D2CommonOrdinal11046((DWORD)(hGuildData), (DWORD)(bVal1), (DWORD)(bVal2), (DWORD)(bVal3))
 
 #define D2CommonGuildsGetByteAfterEmblem(hGuildData) \
 	D2CommonOrdinal11047((DWORD)(hGuildData))
 
-#define D2CommonGuildsGetFlags(hGuildData) \
+#define D2CommonGuildGetFlags(hGuildData) \
 	D2CommonOrdinal11048((DWORD)(hGuildData))
 
 #define D2CommonGuildsGetCounterB(hGuildData) \
@@ -3269,7 +3269,7 @@
 #define D2CommonGuildsCopyPostBuffer(hGuildData, pDst) \
 	D2CommonOrdinal11069((DWORD)(hGuildData), (DWORD)(pDst))
 
-#define D2CommonGuildsPostReceive(hGuildData, wSize, wOffset, wTotalSize, pData) \
+#define D2CommonGuildsPostReceive(hGuildData, wSize, wOffset, wTotalSize, pData)                     \
 	D2CommonOrdinal11070((DWORD)(hGuildData), (DWORD)(wSize), (DWORD)(wOffset), (DWORD)(wTotalSize), \
 		(DWORD)(pData))
 
@@ -3306,10 +3306,10 @@
 #define D2CommonGuildsGetRankLevelId(hGuildData) \
 	D2CommonOrdinal11081((DWORD)(hGuildData))
 
-#define D2CommonGuildsSetChanged(hGuildData, fSet) \
+#define D2CommonGuildSetChanged(hGuildData, fSet) \
 	D2CommonOrdinal11082((DWORD)(hGuildData), (DWORD)(fSet))
 
-#define D2CommonGuildsGetChanged(hGuildData) \
+#define D2CommonGuildGetChanged(hGuildData) \
 	D2CommonOrdinal11083((DWORD)(hGuildData))
 
 #define D2CommonGuildsSetAllChanged(hGuildData, fSet) \
@@ -4403,7 +4403,7 @@
 #define D2CommonWaypointExportHistoryRaw D2CommonOrdinal11027
 #define D2CommonWaypointGetLevelIndexRaw D2CommonOrdinal11028
 #define D2CommonWaypointFindLevelByIndexRaw D2CommonOrdinal11029
-#define D2CommonGuildsNothingRaw D2CommonOrdinal11030
+#define D2CommonGuildNothingRaw D2CommonOrdinal11030
 #define D2CommonGuildsDataNewRaw D2CommonOrdinal11031
 #define D2CommonGuildsDataFreeRaw D2CommonOrdinal11032
 #define D2CommonGuildsReceiveSaveRaw D2CommonOrdinal11033
@@ -4411,17 +4411,17 @@
 #define D2CommonGuildsWriteSaveRaw D2CommonOrdinal11035
 #define D2CommonGuildsWriteRosterRaw D2CommonOrdinal11036
 #define D2CommonGuildsGetActiveRaw D2CommonOrdinal11037
-#define D2CommonGuildsGetTagRaw D2CommonOrdinal11038
-#define D2CommonGuildsGetNameRaw D2CommonOrdinal11039
-#define D2CommonGuildsGetWebLinkRaw D2CommonOrdinal11040
-#define D2CommonGuildsSetWebLinkRaw D2CommonOrdinal11041
-#define D2CommonGuildsGetCharterRaw D2CommonOrdinal11042
-#define D2CommonGuildsSetCharterRaw D2CommonOrdinal11043
+#define D2CommonGuildGetTagRaw D2CommonOrdinal11038
+#define D2CommonGuildGetNameRaw D2CommonOrdinal11039
+#define D2CommonGuildGetWebLinkRaw D2CommonOrdinal11040
+#define D2CommonGuildSetWebLinkRaw D2CommonOrdinal11041
+#define D2CommonGuildGetCharterRaw D2CommonOrdinal11042
+#define D2CommonGuildSetCharterRaw D2CommonOrdinal11043
 #define D2CommonGuildsGetMembersRaw D2CommonOrdinal11044
-#define D2CommonGuildsGetEmblemRaw D2CommonOrdinal11045
-#define D2CommonGuildsSetEmblemRaw D2CommonOrdinal11046
+#define D2CommonGuildGetEmblemRaw D2CommonOrdinal11045
+#define D2CommonGuildSetEmblemRaw D2CommonOrdinal11046
 #define D2CommonGuildsGetByteAfterEmblemRaw D2CommonOrdinal11047
-#define D2CommonGuildsGetFlagsRaw D2CommonOrdinal11048
+#define D2CommonGuildGetFlagsRaw D2CommonOrdinal11048
 #define D2CommonGuildsGetCounterBRaw D2CommonOrdinal11049
 #define D2CommonGuildsSetCounterBRaw D2CommonOrdinal11050
 #define D2CommonGuildsDonateGoldRaw D2CommonOrdinal11051
@@ -4455,8 +4455,8 @@
 #define D2CommonGuildsUnpackFieldRaw D2CommonOrdinal11079
 #define D2CommonGuildsGetRankRaw D2CommonOrdinal11080
 #define D2CommonGuildsGetRankLevelIdRaw D2CommonOrdinal11081
-#define D2CommonGuildsSetChangedRaw D2CommonOrdinal11082
-#define D2CommonGuildsGetChangedRaw D2CommonOrdinal11083
+#define D2CommonGuildSetChangedRaw D2CommonOrdinal11082
+#define D2CommonGuildGetChangedRaw D2CommonOrdinal11083
 #define D2CommonGuildsSetAllChangedRaw D2CommonOrdinal11084
 #define D2CommonGuildsGetEmblemChangedRaw D2CommonOrdinal11085
 #define D2CommonItemSavePackListRaw D2CommonOrdinal11086

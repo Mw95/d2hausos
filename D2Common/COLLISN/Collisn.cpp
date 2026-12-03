@@ -13,8 +13,7 @@
 	(x) >= (hRoom)->tRect.nX && (x) < (hRoom)->tRect.nX + (hRoom)->tRect.nWidth && \
 	(y) >= (hRoom)->tRect.nY && (y) < (hRoom)->tRect.nY + (hRoom)->tRect.nHeight)
 static void __fastcall CollisnStampTile(COL *ptCol, void *hTile, int nX, int nY);
-static void __fastcall CollisnStampTiles(COL *ptCol, COL *ptSrcCol, PTDRLGTILE ptTiles, int nCount,
-	BOOL fReplace);
+static void __fastcall CollisnStampTiles(COL *ptCol, COL *ptSrcCol, PTDRLGTILE ptTiles, int nCount, BOOL fReplace);
 
 void __cdecl operator delete(void *pMemory)
 {
@@ -226,8 +225,7 @@ static void CollisnSetFlags(COL *ptCol, int nX, int nY, WORD wFlags)
 	}
 }
 
-static void __fastcall CollisnStampTiles(COL *ptCol, COL *ptSrcCol, PTDRLGTILE ptTiles, int nCount,
-	BOOL fReplace)
+static void __fastcall CollisnStampTiles(COL *ptCol, COL *ptSrcCol, PTDRLGTILE ptTiles, int nCount, BOOL fReplace)
 {
 	int nFlags;
 	int nX;
@@ -292,9 +290,7 @@ static WORD __fastcall CollisnTestPointAnyRoom(GAMEROOM *hRoom, int nX, int nY, 
 	WORD *pRow;
 
 	ptFound = hRoom;
-	if (hRoom == NULL ||
-		nX < hRoom->tRect.nX || nX >= hRoom->tRect.nX + hRoom->tRect.nWidth ||
-		nY < hRoom->tRect.nY || nY >= hRoom->tRect.nY + hRoom->tRect.nHeight)
+	if (hRoom == NULL || nX < hRoom->tRect.nX || nX >= hRoom->tRect.nX + hRoom->tRect.nWidth || nY < hRoom->tRect.nY || nY >= hRoom->tRect.nY + hRoom->tRect.nHeight)
 	{
 		pptNear = NULL;
 		dwNumNear = 0;
@@ -303,9 +299,7 @@ static WORD __fastcall CollisnTestPointAnyRoom(GAMEROOM *hRoom, int nX, int nY, 
 		{
 			if (i >= dwNumNear)
 				return 39;
-			if (pptNear[i] != NULL &&
-				nX >= pptNear[i]->tRect.nX && nX < pptNear[i]->tRect.nX + pptNear[i]->tRect.nWidth &&
-				nY >= pptNear[i]->tRect.nY && nY < pptNear[i]->tRect.nY + pptNear[i]->tRect.nHeight)
+			if (pptNear[i] != NULL && nX >= pptNear[i]->tRect.nX && nX < pptNear[i]->tRect.nX + pptNear[i]->tRect.nWidth && nY >= pptNear[i]->tRect.nY && nY < pptNear[i]->tRect.nY + pptNear[i]->tRect.nHeight)
 				break;
 		}
 		ptFound = pptNear[i];
@@ -326,9 +320,7 @@ static void __fastcall CollisnSetPointAnyRoom(GAMEROOM *hRoom, int nX, int nY, D
 	COL *ptCol;
 	WORD *pRow;
 
-	if (hRoom == NULL ||
-		nX < hRoom->tRect.nX || nX >= hRoom->tRect.nX + hRoom->tRect.nWidth ||
-		nY < hRoom->tRect.nY || nY >= hRoom->tRect.nY + hRoom->tRect.nHeight)
+	if (hRoom == NULL || nX < hRoom->tRect.nX || nX >= hRoom->tRect.nX + hRoom->tRect.nWidth || nY < hRoom->tRect.nY || nY >= hRoom->tRect.nY + hRoom->tRect.nHeight)
 		ptFound = DungeonFindRoomGame(hRoom, nX, nY);
 	else
 		ptFound = hRoom;
@@ -351,9 +343,7 @@ static void __fastcall CollisnClearPointAnyRoom(GAMEROOM *hRoom, int nX, int nY,
 	WORD *pRow;
 
 	ptFound = hRoom;
-	if (hRoom == NULL ||
-		nX < hRoom->tRect.nX || nX >= hRoom->tRect.nX + hRoom->tRect.nWidth ||
-		nY < hRoom->tRect.nY || nY >= hRoom->tRect.nY + hRoom->tRect.nHeight)
+	if (hRoom == NULL || nX < hRoom->tRect.nX || nX >= hRoom->tRect.nX + hRoom->tRect.nWidth || nY < hRoom->tRect.nY || nY >= hRoom->tRect.nY + hRoom->tRect.nHeight)
 		ptFound = DungeonFindRoomGame(hRoom, nX, nY);
 	if (ptFound != NULL)
 	{
@@ -391,9 +381,7 @@ static WORD __fastcall CollisnTestRectAcrossRooms(GAMEROOM *hRoom, GAMERECTLTRB 
 	WORD wResult;
 
 	ptFound = hRoom;
-	if (hRoom == NULL ||
-		ptRect->left < hRoom->tRect.nX || ptRect->left >= hRoom->tRect.nX + hRoom->tRect.nWidth ||
-		ptRect->top < hRoom->tRect.nY || ptRect->top >= hRoom->tRect.nY + hRoom->tRect.nHeight)
+	if (hRoom == NULL || ptRect->left < hRoom->tRect.nX || ptRect->left >= hRoom->tRect.nX + hRoom->tRect.nWidth || ptRect->top < hRoom->tRect.nY || ptRect->top >= hRoom->tRect.nY + hRoom->tRect.nHeight)
 	{
 		ptFound = DungeonFindRoomGame(hRoom, ptRect->left, ptRect->top);
 	}
@@ -536,9 +524,7 @@ static inline BOOL CollisnTestPatternAnyBlock(GAMEROOM *hRoom, int nX, int nY, D
 
 	CollisnMakeRect(&tRect, nX, nY, 3, 3);
 	ptFound = hRoom;
-	if (hRoom == NULL ||
-		tRect.left < hRoom->tRect.nX || tRect.left >= hRoom->tRect.nX + hRoom->tRect.nWidth ||
-		tRect.top < hRoom->tRect.nY || tRect.top >= hRoom->tRect.nY + hRoom->tRect.nHeight)
+	if (hRoom == NULL || tRect.left < hRoom->tRect.nX || tRect.left >= hRoom->tRect.nX + hRoom->tRect.nWidth || tRect.top < hRoom->tRect.nY || tRect.top >= hRoom->tRect.nY + hRoom->tRect.nHeight)
 		ptFound = DungeonFindRoomGame(hRoom, tRect.left, tRect.top);
 	if (ptFound == NULL)
 		return 1;
@@ -589,24 +575,17 @@ static BOOL __fastcall CollisnTestCrossFast(GAMEROOM *hRoom, int nX, int nY, DWO
 		return 1;
 
 	ptRect = &hRoom->tRect;
-	if (nX - 1 >= ptRect->nX && nX + 1 < ptRect->nX + ptRect->nWidth &&
-		nY - 1 >= ptRect->nY && nY + 1 < ptRect->nY + ptRect->nHeight)
+	if (nX - 1 >= ptRect->nX && nX + 1 < ptRect->nX + ptRect->nWidth && nY - 1 >= ptRect->nY && nY + 1 < ptRect->nY + ptRect->nHeight)
 	{
 		ptCol = DungeonRoomGetCollision(hRoom);
 		nWidth = hRoom->tRect.nWidth;
 		pRow = ptCol->pwGrid + ptCol->pdwRowOffset[nY - ptCol->tCoords.nMinY];
 		pCenter = pRow - ptCol->tCoords.nMinX + nX;
-		if ((WORD)(*pCenter & dwPattern) || (WORD)(*(pCenter - 1) & dwPattern) ||
-			(WORD)(*(pCenter + 1) & dwPattern) || (WORD)(*(pCenter - nWidth) & dwPattern) ||
-			(WORD)(*(pCenter + nWidth) & dwPattern))
+		if ((WORD)(*pCenter & dwPattern) || (WORD)(*(pCenter - 1) & dwPattern) || (WORD)(*(pCenter + 1) & dwPattern) || (WORD)(*(pCenter - nWidth) & dwPattern) || (WORD)(*(pCenter + nWidth) & dwPattern))
 			return 1;
 	}
 
-	if (CollisnTestPointAnyRoom(hRoom, nX - 1, nY, dwPattern) ||
-		CollisnTestPointAnyRoom(hRoom, nX, nY, dwPattern) ||
-		CollisnTestPointAnyRoom(hRoom, nX + 1, nY, dwPattern) ||
-		CollisnTestPointAnyRoom(hRoom, nX, nY - 1, dwPattern) ||
-		CollisnTestPointAnyRoom(hRoom, nX, nY + 1, dwPattern))
+	if (CollisnTestPointAnyRoom(hRoom, nX - 1, nY, dwPattern) || CollisnTestPointAnyRoom(hRoom, nX, nY, dwPattern) || CollisnTestPointAnyRoom(hRoom, nX + 1, nY, dwPattern) || CollisnTestPointAnyRoom(hRoom, nX, nY - 1, dwPattern) || CollisnTestPointAnyRoom(hRoom, nX, nY + 1, dwPattern))
 		return 1;
 	return 0;
 }
@@ -709,9 +688,7 @@ static void __fastcall CollisnSetRectAcrossRooms(GAMEROOM *hRoom, GAMERECTLTRB *
 	int nX, nY;
 
 	ptFound = hRoom;
-	if (hRoom == NULL ||
-		ptRect->left < hRoom->tRect.nX || ptRect->left >= hRoom->tRect.nX + hRoom->tRect.nWidth ||
-		ptRect->top < hRoom->tRect.nY || ptRect->top >= hRoom->tRect.nY + hRoom->tRect.nHeight)
+	if (hRoom == NULL || ptRect->left < hRoom->tRect.nX || ptRect->left >= hRoom->tRect.nX + hRoom->tRect.nWidth || ptRect->top < hRoom->tRect.nY || ptRect->top >= hRoom->tRect.nY + hRoom->tRect.nHeight)
 	{
 		ptFound = DungeonFindRoomGame(hRoom, ptRect->left, ptRect->top);
 	}
@@ -857,9 +834,7 @@ static void __fastcall CollisnClearRectAcrossRooms(GAMEROOM *hRoom, GAMERECTLTRB
 	int nX, nY;
 
 	ptFound = hRoom;
-	if (hRoom == NULL ||
-		ptRect->left < hRoom->tRect.nX || ptRect->left >= hRoom->tRect.nX + hRoom->tRect.nWidth ||
-		ptRect->top < hRoom->tRect.nY || ptRect->top >= hRoom->tRect.nY + hRoom->tRect.nHeight)
+	if (hRoom == NULL || ptRect->left < hRoom->tRect.nX || ptRect->left >= hRoom->tRect.nX + hRoom->tRect.nWidth || ptRect->top < hRoom->tRect.nY || ptRect->top >= hRoom->tRect.nY + hRoom->tRect.nHeight)
 	{
 		ptFound = DungeonFindRoomGame(hRoom, ptRect->left, ptRect->top);
 	}
@@ -965,8 +940,7 @@ void __stdcall CollisnSetArea(GAMEROOM *hRoom, int nX, int nY, int nWidth, int n
 	CollisnSetRectAcrossRooms(hRoom, &tRect, dwPattern);
 }
 
-WORD __fastcall CollisnMoveSize(GAMEROOM *hRoom, int nX, int nY, int nNewX, int nNewY, int nSize,
-	DWORD dwPattern, DWORD dwTestPattern)
+WORD __fastcall CollisnMoveSize(GAMEROOM *hRoom, int nX, int nY, int nNewX, int nNewY, int nSize, DWORD dwPattern, DWORD dwTestPattern)
 {
 	WORD wResult;
 
@@ -1004,8 +978,7 @@ static void __fastcall CollisnSetBlock(GAMEROOM *hRoom, int nX, int nY, DWORD dw
 	CollisnSetRectAcrossRooms(hRoom, &tRect, dwPattern);
 }
 
-WORD __fastcall CollisnMovePattern(GAMEROOM *hRoom, int nX, int nY, int nNewX, int nNewY, int ePattern,
-	DWORD dwPattern, DWORD dwTestPattern)
+WORD __fastcall CollisnMovePattern(GAMEROOM *hRoom, int nX, int nY, int nNewX, int nNewY, int ePattern, DWORD dwPattern, DWORD dwTestPattern)
 {
 	WORD wResult;
 
@@ -1018,8 +991,7 @@ WORD __fastcall CollisnMovePattern(GAMEROOM *hRoom, int nX, int nY, int nNewX, i
 	return wResult;
 }
 
-DWORD __fastcall CollisnProbePattern(GAMEROOM *hRoom, int nX, int nY, int nNewX, int nNewY, int ePattern,
-	DWORD dwPattern, DWORD dwTestPattern)
+DWORD __fastcall CollisnProbePattern(GAMEROOM *hRoom, int nX, int nY, int nNewX, int nNewY, int ePattern, DWORD dwPattern, DWORD dwTestPattern)
 {
 	DWORD wResult;
 
@@ -1029,8 +1001,7 @@ DWORD __fastcall CollisnProbePattern(GAMEROOM *hRoom, int nX, int nY, int nNewX,
 	return wResult;
 }
 
-WORD __fastcall CollisnMoveSizeRooms(GAMEROOM *hRoom, int nX, int nY, GAMEROOM *hRoomNew, int nNewX,
-	int nNewY, int nSize, DWORD dwPattern, DWORD dwTestPattern)
+WORD __fastcall CollisnMoveSizeRooms(GAMEROOM *hRoom, int nX, int nY, GAMEROOM *hRoomNew, int nNewX, int nNewY, int nSize, DWORD dwPattern, DWORD dwTestPattern)
 {
 	WORD wResult;
 
@@ -1041,8 +1012,7 @@ WORD __fastcall CollisnMoveSizeRooms(GAMEROOM *hRoom, int nX, int nY, GAMEROOM *
 	return wResult;
 }
 
-WORD __fastcall CollisnPlaceSizeRooms(GAMEROOM *hRoom, int nX, int nY, GAMEROOM *hRoomNew, int nNewX,
-	int nNewY, int nSize, DWORD dwPattern)
+WORD __fastcall CollisnPlaceSizeRooms(GAMEROOM *hRoom, int nX, int nY, GAMEROOM *hRoomNew, int nNewX, int nNewY, int nSize, DWORD dwPattern)
 {
 	if (hRoom != NULL)
 		CollisnClearSize(hRoom, nX, nY, nSize, dwPattern);
@@ -1050,8 +1020,7 @@ WORD __fastcall CollisnPlaceSizeRooms(GAMEROOM *hRoom, int nX, int nY, GAMEROOM 
 	return 0;
 }
 
-DWORD __fastcall CollisnMovePatternRooms(GAMEROOM *hRoom, int nX, int nY, GAMEROOM *hRoomNew, int nNewX,
-	int nNewY, int ePattern, DWORD dwPattern, DWORD dwTestPattern)
+DWORD __fastcall CollisnMovePatternRooms(GAMEROOM *hRoom, int nX, int nY, GAMEROOM *hRoomNew, int nNewX, int nNewY, int ePattern, DWORD dwPattern, DWORD dwTestPattern)
 {
 	DWORD wResult;
 
@@ -1065,8 +1034,7 @@ DWORD __fastcall CollisnMovePatternRooms(GAMEROOM *hRoom, int nX, int nY, GAMERO
 	return wResult;
 }
 
-void __fastcall CollisnDualUpdate(DWORD dwFromRoom, DWORD dwFromX, DWORD dwFromY, DWORD dwToRoom, DWORD dwToX,
-	DWORD dwToY, DWORD dwCollisionPattern, DWORD dwCollisionMask)
+void __fastcall CollisnDualUpdate(DWORD dwFromRoom, DWORD dwFromX, DWORD dwFromY, DWORD dwToRoom, DWORD dwToX, DWORD dwToY, DWORD dwCollisionPattern, DWORD dwCollisionMask)
 {
 	if (dwFromRoom == 0)
 		return;
@@ -1405,20 +1373,14 @@ static __inline int CollisnAbs(int n)
 	return n < 0 ? -n : n;
 }
 
-static GAMEROOM * __fastcall CollisnFindSpawnPoint(GAMEROOM *hRoom, PTCOLPOINT ptPoint,
-	PTCOLPOINT ptField, int nSize, DWORD dwPattern, DWORD dwFieldPattern, BOOL fFallback, int nMaxRadius,
-	int nStep);
+static GAMEROOM * __fastcall CollisnFindSpawnPoint(GAMEROOM *hRoom, PTCOLPOINT ptPoint, PTCOLPOINT ptField, int nSize, DWORD dwPattern, DWORD dwFieldPattern, BOOL fFallback, int nMaxRadius, int nStep);
 
-GAMEROOM * __stdcall CollisnFindSpawnPointRadius(GAMEROOM *hRoom, PTCOLPOINT ptSpawnPoint, int nSize,
-	DWORD dwPattern, BOOL fFallback, int nMaxRadius)
+GAMEROOM * __stdcall CollisnFindSpawnPointRadius(GAMEROOM *hRoom, PTCOLPOINT ptSpawnPoint, int nSize, DWORD dwPattern, BOOL fFallback, int nMaxRadius)
 {
-	return CollisnFindSpawnPoint(hRoom, ptSpawnPoint, NULL, nSize, dwPattern, dwPattern, fFallback,
-		nMaxRadius, 1);
+	return CollisnFindSpawnPoint(hRoom, ptSpawnPoint, NULL, nSize, dwPattern, dwPattern, fFallback, nMaxRadius, 1);
 }
 
-static GAMEROOM * __fastcall CollisnFindSpawnPoint(GAMEROOM *hRoom, PTCOLPOINT ptPoint,
-	PTCOLPOINT ptField, int nSize, DWORD dwPattern, DWORD dwFieldPattern, BOOL fFallback, int nMaxRadius,
-	int nStep)
+static GAMEROOM * __fastcall CollisnFindSpawnPoint(GAMEROOM *hRoom, PTCOLPOINT ptPoint, PTCOLPOINT ptField, int nSize, DWORD dwPattern, DWORD dwFieldPattern, BOOL fFallback, int nMaxRadius, int nStep)
 {
 	PTCOLPOINT ptSpawnPoint = ptPoint;
 	COLPOINT tStart;
@@ -1440,9 +1402,7 @@ static GAMEROOM * __fastcall CollisnFindSpawnPoint(GAMEROOM *hRoom, PTCOLPOINT p
 	}
 
 	ptRoom = DungeonFindRoomGame(hRoom, ptSpawnPoint->nX, ptSpawnPoint->nY);
-	if (ptRoom && !CollisnTestSize(ptRoom, ptSpawnPoint->nX, ptSpawnPoint->nY, nSize, dwPattern) &&
-		(!ptField || !FieldTblsFindCandidate((DWORD)hField, (DWORD)ptRoom, (DWORD)ptSpawnPoint->nX,
-		(DWORD)ptSpawnPoint->nY, dwFieldPattern)))
+	if (ptRoom && !CollisnTestSize(ptRoom, ptSpawnPoint->nX, ptSpawnPoint->nY, nSize, dwPattern) && (!ptField || !FieldTblsFindCandidate((DWORD)hField, (DWORD)ptRoom, (DWORD)ptSpawnPoint->nX, (DWORD)ptSpawnPoint->nY, dwFieldPattern)))
 	{
 		if (hField)
 			FieldTblsFreePair(hField);
@@ -1469,8 +1429,7 @@ static GAMEROOM * __fastcall CollisnFindSpawnPoint(GAMEROOM *hRoom, PTCOLPOINT p
 					ptRoom = ptFound;
 					if (CollisnTestSize(ptRoom, nX, nY, nSize, dwPattern))
 						continue;
-					if (ptField && FieldTblsFindCandidate((DWORD)hField, (DWORD)ptRoom, (DWORD)nX, (DWORD)nY,
-						dwFieldPattern))
+					if (ptField && FieldTblsFindCandidate((DWORD)hField, (DWORD)ptRoom, (DWORD)nX, (DWORD)nY, dwFieldPattern))
 						continue;
 					nDist = CollisnAbs(nX - tStart.nX) + CollisnAbs(nY - tStart.nY);
 					if (nBest == -1 || nDist < nBest)
@@ -1498,8 +1457,7 @@ static GAMEROOM * __fastcall CollisnFindSpawnPoint(GAMEROOM *hRoom, PTCOLPOINT p
 					ptRoom = ptFound;
 					if (CollisnTestSize(ptRoom, nX, nY, nSize, dwPattern))
 						continue;
-					if (ptField && FieldTblsFindCandidate((DWORD)hField, (DWORD)ptRoom, (DWORD)nX, (DWORD)nY,
-						dwFieldPattern))
+					if (ptField && FieldTblsFindCandidate((DWORD)hField, (DWORD)ptRoom, (DWORD)nX, (DWORD)nY, dwFieldPattern))
 						continue;
 					nDist = CollisnAbs(nX - tStart.nX) + CollisnAbs(nY - tStart.nY);
 					if (nBest == -1 || nDist < nBest)
@@ -1524,27 +1482,22 @@ static GAMEROOM * __fastcall CollisnFindSpawnPoint(GAMEROOM *hRoom, PTCOLPOINT p
 	return NULL;
 }
 
-GAMEROOM * __stdcall CollisnFindSpawnPointNear(GAMEROOM *hRoom, PTCOLPOINT ptSpawnPoint, int nSize,
-	DWORD dwPattern, BOOL fFallback)
+GAMEROOM * __stdcall CollisnFindSpawnPointNear(GAMEROOM *hRoom, PTCOLPOINT ptSpawnPoint, int nSize, DWORD dwPattern, BOOL fFallback)
 {
 	return CollisnFindSpawnPoint(hRoom, ptSpawnPoint, NULL, nSize, dwPattern, dwPattern, fFallback, 50, 1);
 }
 
-GAMEROOM * __stdcall CollisnFindSpawnPointStep(GAMEROOM *hRoom, PTCOLPOINT ptSpawnPoint, int nSize,
-	DWORD dwPattern, int nStep)
+GAMEROOM * __stdcall CollisnFindSpawnPointStep(GAMEROOM *hRoom, PTCOLPOINT ptSpawnPoint, int nSize, DWORD dwPattern, int nStep)
 {
 	return CollisnFindSpawnPoint(hRoom, ptSpawnPoint, NULL, nSize, dwPattern, dwPattern, FALSE, 50, nStep);
 }
 
-GAMEROOM * __stdcall CollisnFindSpawnPointField(GAMEROOM *hRoom, PTCOLPOINT ptSpawnPoint, PTCOLPOINT ptField,
-	int nSize, DWORD dwPattern, DWORD dwFieldPattern, BOOL fFallback)
+GAMEROOM * __stdcall CollisnFindSpawnPointField(GAMEROOM *hRoom, PTCOLPOINT ptSpawnPoint, PTCOLPOINT ptField, int nSize, DWORD dwPattern, DWORD dwFieldPattern, BOOL fFallback)
 {
-	return CollisnFindSpawnPoint(hRoom, ptSpawnPoint, ptField, nSize, dwPattern, dwFieldPattern, fFallback,
-		50, 1);
+	return CollisnFindSpawnPoint(hRoom, ptSpawnPoint, ptField, nSize, dwPattern, dwFieldPattern, fFallback, 50, 1);
 }
 
-void __fastcall CollisnFindFreeArea(GAMEROOM *hRoom, PTCOLPOINT ptCoord, int nSize, DWORD dwPattern,
-	GAMEROOM **pptRoom)
+void __fastcall CollisnFindFreeArea(GAMEROOM *hRoom, PTCOLPOINT ptCoord, int nSize, DWORD dwPattern, GAMEROOM **pptRoom)
 {
 	GAMERECT atCoords[2];
 	COLPOINT tStart;
@@ -1573,8 +1526,7 @@ void __fastcall CollisnFindFreeArea(GAMEROOM *hRoom, PTCOLPOINT ptCoord, int nSi
 				ptCoord->nX = tStart.nX + j;
 				if (ptCoord->nX < atCoords[0].nX || ptCoord->nX >= atCoords[0].nX + atCoords[0].nWidth)
 					ptCell = DungeonFindRoomGame(ptRow, ptCoord->nX, ptCoord->nY);
-				if (ptCell &&
-					!CollisnTestArea(ptCell, ptCoord->nX, ptCoord->nY, nSize + 2, nSize + 2, dwPattern))
+				if (ptCell && !CollisnTestArea(ptCell, ptCoord->nX, ptCoord->nY, nSize + 2, nSize + 2, dwPattern))
 				{
 					*pptRoom = ptCell;
 					return;

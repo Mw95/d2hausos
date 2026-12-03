@@ -112,8 +112,7 @@ void __fastcall Direct3DPlayBinkFile(const char *pszFileName, int nMode, void (_
 						EnterCriticalSection(pcsPause);
 						if (!glpddsPrimary->lpVtbl->pfnLock(glpddsPrimary, NULL, &tDesc, 33, NULL))
 						{
-							BinkCopyToBuffer((DWORD)sgptBink, (DWORD)tDesc.pbSurface, tDesc.nPitch,
-								sgptBink->dwHeight, sgnBinkX, sgnBinkY, sgdwBinkSurfaceType);
+							BinkCopyToBuffer((DWORD)sgptBink, (DWORD)tDesc.pbSurface, tDesc.nPitch, sgptBink->dwHeight, sgnBinkX, sgnBinkY, sgdwBinkSurfaceType);
 							glpddsPrimary->lpVtbl->pfnUnlock(glpddsPrimary, NULL);
 						}
 						LeaveCriticalSection(pcsPause);

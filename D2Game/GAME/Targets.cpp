@@ -4,12 +4,12 @@
 #include "D2Macros.h"
 #include "Targets.h"
 
-#define TARGET_LISTNO_MAX_REGULAR	8
-#define TARGET_LISTNO_TOTAL			10
-#define TARGET_LISTNO_NULL			11
-#define UNIT_MONSTER				1
+#define TARGET_LISTNO_MAX_REGULAR 8
+#define TARGET_LISTNO_TOTAL 10
+#define TARGET_LISTNO_NULL 11
+#define UNIT_MONSTER 1
 
-#define UnitGetTargetListNo(hUnit)	((hUnit)->nTargetListNo)
+#define UnitGetTargetListNo(hUnit) ((hUnit)->nTargetListNo)
 
 void __fastcall TargetsNewList(GAME *ptGame, UNIT *hUnit, DWORD dwField04)
 {
@@ -81,8 +81,7 @@ void __fastcall TargetsAddToList(GAME *ptGame, UNIT *hUnit, DWORD dwField04, int
 	hUnit->nTargetListNo = nListNo;
 }
 
-void __fastcall TargetsAddToFurtherList(GAME *ptGame, UNIT *hUnit, DWORD dwField04,
-	int nListNo)
+void __fastcall TargetsAddToFurtherList(GAME *ptGame, UNIT *hUnit, DWORD dwField04, int nListNo)
 {
 	TARGET *ptFirst;
 	TARGET *ptTargetNew;

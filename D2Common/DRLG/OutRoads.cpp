@@ -39,8 +39,7 @@ void __fastcall OutdoorsMarkRoomPaths(DRLGLEVEL *ptLevel, ROOM *ptRoom)
 	int nTop;
 	DRLGCOORDS *ptCoords;
 
-	DrlgGridAlloc(ptLevel->ptAct->pMemPool, &ptRoom->field_20.ptOutdoor->tPaths,
-		ptRoom->tCoords.nSizeTileX + 3, ptRoom->tCoords.nSizeTileY + 3);
+	DrlgGridAlloc(ptLevel->ptAct->pMemPool, &ptRoom->field_20.ptOutdoor->tPaths, ptRoom->tCoords.nSizeTileX + 3, ptRoom->tCoords.nSizeTileY + 3);
 	ptOutdoor = ptLevel->field_38.pOutdoor;
 	ptCoords = &ptRoom->tCoords;
 	ptInfo = ptRoom->field_20.ptOutdoor;
@@ -103,8 +102,7 @@ void __fastcall OutdoorsMarkRoomPaths(DRLGLEVEL *ptLevel, ROOM *ptRoom)
 	}
 }
 
-static void __fastcall sEntryToEdge(DRLGLEVEL *ptLevel, OUTDOORENTRY *ptFrom,
-	OUTDOORENTRY *ptTo);
+static void __fastcall sEntryToEdge(DRLGLEVEL *ptLevel, OUTDOORENTRY *ptFrom, OUTDOORENTRY *ptTo);
 static void __fastcall sPlaceMeetingPoints(DRLGLEVEL *ptLevel);
 static void __fastcall sBuildEntryPath(DRLGLEVEL *ptLevel, int nEntry);
 
@@ -324,8 +322,7 @@ static void __fastcall sPlaceMeetingPoints(DRLGLEVEL *ptLevel)
 					{
 						nX = sgcanMeetX[k] * nRadius + nCentreX;
 						nY = sgcanMeetY[k] * nRadius + nCentreY;
-						if (nX >= 0 && nX < ptOutdoor->tCellRect.nSizeTileX && nY >= 0 &&
-							nY < ptOutdoor->tCellRect.nSizeTileY && OutdoorsCellIsFree(ptLevel, nX, nY))
+						if (nX >= 0 && nX < ptOutdoor->tCellRect.nSizeTileX && nY >= 0 && nY < ptOutdoor->tCellRect.nSizeTileY && OutdoorsCellIsFree(ptLevel, nX, nY))
 						{
 							fFound = TRUE;
 							break;

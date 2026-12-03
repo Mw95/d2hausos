@@ -797,8 +797,7 @@ static BOOL __stdcall ChatDlgOnAd(_PARAMS *ptMsg)
 			if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, t.szCommandKey, 0, KEY_READ, &hKey) == ERROR_SUCCESS)
 			{
 				dwSize = 1024;
-				if (RegQueryValueExA(hKey, NULL, NULL, &dwType, (BYTE *)t.szCommand, &dwSize)
-					!= ERROR_SUCCESS)
+				if (RegQueryValueExA(hKey, NULL, NULL, &dwType, (BYTE *)t.szCommand, &dwSize) != ERROR_SUCCESS)
 					RegCloseKey(hKey);
 				else if (RegCloseKey(hKey) == ERROR_SUCCESS)
 				{
@@ -806,8 +805,7 @@ static BOOL __stdcall ChatDlgOnAd(_PARAMS *ptMsg)
 					strcat(t.szCommand, gszAdText);
 					StormSMemZero(&tStartup, sizeof(tStartup));
 					tStartup.cb = sizeof(tStartup);
-					if (CreateProcessA(NULL, t.szCommand, NULL, NULL, FALSE, NORMAL_PRIORITY_CLASS, NULL,
-						NULL, &tStartup, &tProcess))
+					if (CreateProcessA(NULL, t.szCommand, NULL, NULL, FALSE, NORMAL_PRIORITY_CLASS, NULL, NULL, &tStartup, &tProcess))
 					{
 						CloseHandle(tProcess.hThread);
 						CloseHandle(tProcess.hProcess);
@@ -1057,8 +1055,7 @@ BOOL __stdcall ChatDlgIdle(int nPass)
 				do
 					gwNextToken++;
 				while (!gwNextToken);
-				D2MCPClientToMCPSendJoinGame(gptParams->szGameName, &gptParams->bGamePassword,
-					gwNextToken);
+				D2MCPClientToMCPSendJoinGame(gptParams->szGameName, &gptParams->bGamePassword, gwNextToken);
 				gwRequestToken = gwNextToken;
 				break;
 			case 30:
@@ -1292,8 +1289,7 @@ BOOL __fastcall ChatDlgMain(INIT_PARAMS *ptParams)
 		D2WinChildSetOnTop(gahLobby[13], TRUE);
 		D2WinChildSetOnTop(gahLobby[14], TRUE);
 		for (i = 0; i < NUM_LOBBY_BUTTONS; i++)
-			gahLobbyButtons[i] = (D2WINCONTROL *)D2WinButtonCreate(40 + i * 60, 591, 60, 100, 0,
-				ComCallbackOnUserButton, 0, 0, 4, 0, 0);
+			gahLobbyButtons[i] = (D2WINCONTROL *)D2WinButtonCreate(40 + i * 60, 591, 60, 100, 0, ComCallbackOnUserButton, 0, 0, 4, 0, 0);
 		ghUserList = (D2WINCONTROL *)D2WinCreateChild(&gatControls[17]);
 		D2WinChildSetVisible(ghUserList, FALSE);
 		for (i = 0; i < NUM_HISTORY; i++)
@@ -1384,8 +1380,7 @@ BOOL __fastcall ChatDlgMain(INIT_PARAMS *ptParams)
 	else
 		sgnNextMode = MULTIMODE_FRONTEND;
 	D2LangStrDeleteTable();
-	FogErrorManagerLog("[D2MULTI]  Finish closing at %d.  Elapsed: %d\n", GetTickCount(),
-		GetTickCount() - dwStart);
+	FogErrorManagerLog("[D2MULTI]  Finish closing at %d.  Elapsed: %d\n", GetTickCount(), GetTickCount() - dwStart);
 	return TRUE;
 }
 
@@ -1426,8 +1421,7 @@ BOOL __fastcall ChatDlgCreateGame(D2MCPGAMECREATE *ptGame, const char *pszServer
 	return TRUE;
 }
 
-BOOL __fastcall ChatDlgJoinGame(WORD wGameId, const char *pszName, const char *pszPassword,
-	const char *pszServerIp)
+BOOL __fastcall ChatDlgJoinGame(WORD wGameId, const char *pszName, const char *pszPassword, const char *pszServerIp)
 {
 	gnRequest = REQUEST_JOIN;
 	ChatDlgSetCallback(0, ChatDlgOnOkDone);
@@ -1698,9 +1692,7 @@ static void __fastcall ChatDlgSendCommand(char *pszText)
 {
 	int nHistory;
 
-	if (!ChatDlgReplyCommand(pszText, "/r") && !ChatDlgReplyCommand(pszText, "/reply")
-		&& !ChatDlgHelpCommand(pszText, "/help") && !ChatDlgHelpCommand(pszText, "/?")
-		&& !ChatDlgNotifyCommand(pszText, "/d2notify"))
+	if (!ChatDlgReplyCommand(pszText, "/r") && !ChatDlgReplyCommand(pszText, "/reply") && !ChatDlgHelpCommand(pszText, "/help") && !ChatDlgHelpCommand(pszText, "/?") && !ChatDlgNotifyCommand(pszText, "/d2notify"))
 	{
 		ChatDlgAddHistory(pszText);
 		nHistory = sgnHistory + 1;
@@ -1958,8 +1950,7 @@ static void __fastcall ChatDlgLadderRows(int nRows, int nNameSize, BYTE *pbRows)
 		D2WinTextBoxAddColorLineUTF(sghLadderList, szNumber, nColor);
 		nLine = D2WinTextBoxGetLastLineNum(sghLadderList);
 		szName[0] = 0;
-		pszTitle = D2WinD2CompGetTitleOf(nClass, (ptRow->wClassTitle >> 8) & 31,
-			ptRow->dwPacked & 32);
+		pszTitle = D2WinD2CompGetTitleOf(nClass, (ptRow->wClassTitle >> 8) & 31, ptRow->dwPacked & 32);
 		if (pszTitle)
 			strcat(szName, pszTitle);
 		strcat(szName, ptRow->szName);
@@ -1969,8 +1960,7 @@ static void __fastcall ChatDlgLadderRows(int nRows, int nNameSize, BYTE *pbRows)
 		D2WinTextBoxAddColumnTextUTF(sghLadderList, szNumber, nLine, 3);
 		Unicode awszNumber[128];
 
-		D2LangStrFormatUInt64SuffixRaw((DWORD)awszNumber, ptRow->dwExperienceLo, ptRow->dwExperienceHi,
-			127);
+		D2LangStrFormatUInt64SuffixRaw((DWORD)awszNumber, ptRow->dwExperienceLo, ptRow->dwExperienceHi, 127);
 		D2WinTextBoxAddColumnTextUnicode(sghLadderList, 	awszNumber, nLine, 4);
 		ptRow = (D2CHATLADDERROW *)((BYTE *)ptRow + nNameSize + 12);
 	}
@@ -2081,8 +2071,7 @@ static void __fastcall ChatDlgLadderClassRows(int nRows, int nNameSize, BYTE *pb
 		D2WinTextBoxAddColorLineUTF(sghLadderList, szNumber, nColor);
 		nLine = D2WinTextBoxGetLastLineNum(sghLadderList);
 		szName[0] = 0;
-		pszTitle = D2WinD2CompGetTitleOf(nClass, (ptRow->wClassTitle >> 8) & 31,
-			ptRow->dwPacked & 32);
+		pszTitle = D2WinD2CompGetTitleOf(nClass, (ptRow->wClassTitle >> 8) & 31, ptRow->dwPacked & 32);
 		if (pszTitle)
 			strcat(szName, pszTitle);
 		strcat(szName, ptRow->szName);
@@ -2092,8 +2081,7 @@ static void __fastcall ChatDlgLadderClassRows(int nRows, int nNameSize, BYTE *pb
 		D2WinTextBoxAddColumnTextUTF(sghLadderList, szNumber, nLine, 3);
 		Unicode awszNumber[128];
 
-		D2LangStrFormatUInt64SuffixRaw((DWORD)awszNumber, ptRow->dwExperienceLo, ptRow->dwExperienceHi,
-			127);
+		D2LangStrFormatUInt64SuffixRaw((DWORD)awszNumber, ptRow->dwExperienceLo, ptRow->dwExperienceHi, 127);
 		D2WinTextBoxAddColumnTextUnicode(sghLadderList, 	awszNumber, nLine, 4);
 		ptRow = (D2CHATLADDERROW *)((BYTE *)ptRow + nNameSize + 12);
 	}
@@ -2232,8 +2220,7 @@ BOOL __stdcall ChatDlgProfileIdle(int nPass)
 	return TRUE;
 }
 
-BOOL __fastcall ChatDlgGetProfile(const char *pszAccount, char *pszSex, char *pszAge, char *pszLocation,
-	char *pszDescription)
+BOOL __fastcall ChatDlgGetProfile(const char *pszAccount, char *pszSex, char *pszAge, char *pszLocation, char *pszDescription)
 {
 	sgapszProfileValues[1] = pszAge;
 	sgapszProfileValues[0] = pszSex;
@@ -2253,8 +2240,7 @@ static BOOL __stdcall ChatDlgOnProfileCancel(DWORD dwArg)
 	return TRUE;
 }
 
-int __fastcall ChatDlgSetProfile(const char *pszAccount, const char *pszSex, const char *pszAge,
-	const char *pszLocation, const char *pszDescription)
+int __fastcall ChatDlgSetProfile(const char *pszAccount, const char *pszSex, const char *pszAge, const char *pszLocation, const char *pszDescription)
 {
 	const char *apszValues[NUM_PROFILE_KEYS];
 

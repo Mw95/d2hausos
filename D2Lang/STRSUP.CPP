@@ -157,8 +157,7 @@ const Unicode * __fastcall Unicode::strstri(const Unicode *pszStr, const Unicode
 				return NULL;
 		}
 		nMatched = 0;
-		while (Unicode::compare(*pszStr, *pszSub) &&
-			pszStr->wUnit && pszSub->wUnit)
+		while (Unicode::compare(*pszStr, *pszSub) && pszStr->wUnit && pszSub->wUnit)
 		{
 			pszStr++;
 			pszSub++;

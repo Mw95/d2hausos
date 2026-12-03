@@ -23,8 +23,7 @@ BOOL __stdcall QServerIsLocal(QSERVER *ptServer)
 	return ptServer->nMode == 1 || ptServer->nMode == 2;
 }
 
-QSERVER * __stdcall QServerCreate(int nMode, int nNumMsgLists, u_short nPort, BOOL fForce98, QSPARSE pfnParse,
-	QSSOCKETHOOK pfnAccept, QSSOCKETHOOK pfnClose, QSLOCALSEND pfnLocalSend)
+QSERVER *__stdcall QServerCreate(int nMode, int nNumMsgLists, u_short nPort, BOOL fForce98, QSPARSE pfnParse, QSSOCKETHOOK pfnAccept, QSSOCKETHOOK pfnClose, QSLOCALSEND pfnLocalSend)
 {
 	QSERVER *ptServer;
 	WSADATA tWsaData;
@@ -243,13 +242,12 @@ void __fastcall QServerAgeBlocks(QSERVER *ptServer)
 	}
 }
 
-QSCLIENT * __fastcall QServerFindClient(QSERVER *ptServer, SOCKET hSocket)
+QSCLIENT *__fastcall QServerFindClient(QSERVER *ptServer, SOCKET hSocket)
 {
 	QSCLIENT *ptClient;
 
 	EnterCriticalSection(&ptServer->tLock);
-	for (ptClient = ptServer->aptClients[hSocket & (QSERVER_CLIENT_HASH - 1)]; ptClient;
-		ptClient = ptClient->ptNext)
+	for (ptClient = ptServer->aptClients[hSocket & (QSERVER_CLIENT_HASH - 1)]; ptClient; ptClient = ptClient->ptNext)
 	{
 		if (ptClient->hSocket == hSocket)
 		{
@@ -261,7 +259,7 @@ QSCLIENT * __fastcall QServerFindClient(QSERVER *ptServer, SOCKET hSocket)
 	return NULL;
 }
 
-QSCLIENT * __fastcall QServerAddClient(QSERVER *ptServer, SOCKET hSocket, DWORD dwAddress)
+QSCLIENT *__fastcall QServerAddClient(QSERVER *ptServer, SOCKET hSocket, DWORD dwAddress)
 {
 	QSCLIENT *ptClient;
 	struct linger tLinger;
@@ -521,8 +519,7 @@ void __fastcall QServerParse(QSERVER *ptServer, QSCLIENT *ptClient)
 		if (!ptServer->pfnParse)
 			return;
 		nBytes = ptClient->nMsgBuffSize;
-		nResult = ptServer->pfnParse(ptClient->abMsgBuff, nBytes, &nPacketSize, &nHeaderSize,
-			&nMsgType, &nFlood, ptClient->hSocket, ptClient->dwOwner);
+		nResult = ptServer->pfnParse(ptClient->abMsgBuff, nBytes, &nPacketSize, &nHeaderSize, &nMsgType, &nFlood, ptClient->hSocket, ptClient->dwOwner);
 		switch (nResult)
 		{
 		case 3:
@@ -658,8 +655,7 @@ DWORD __stdcall QServerGetAddress(QSERVER *ptServer, SOCKET hSocket)
 	DWORD dwAddress;
 
 	EnterCriticalSection(&ptServer->tLock);
-	for (ptClient = ptServer->aptClients[hSocket & (QSERVER_CLIENT_HASH - 1)]; ptClient;
-		ptClient = ptClient->ptNext)
+	for (ptClient = ptServer->aptClients[hSocket & (QSERVER_CLIENT_HASH - 1)]; ptClient; ptClient = ptClient->ptNext)
 	{
 		if (ptClient->hSocket == hSocket)
 		{

@@ -14,15 +14,11 @@
 #define MONDATA(hUnit)	((MONSTERDATA *)(hUnit)->uTypeData)
 #define EVENT_RUN_AI			2
 
-void __fastcall DebugRoll(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget,
-	int nChance, int nRoll, const char *pszName)
+void __fastcall DebugRoll(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, int nChance, int nRoll, const char *pszName)
 {
 }
 
-void __fastcall DebugResist(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget,
-	int nOld, int nResist, int nReduce,
-	int nNew,
-	const char *pszName, DWORD dwArg)
+void __fastcall DebugResist(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, int nOld, int nResist, int nReduce, int nNew, const char *pszName, DWORD dwArg)
 {
 }
 
@@ -143,8 +139,7 @@ AICOMMAND * __fastcall AiGetCommand(UNIT *hUnit)
 	return MONDATA(hUnit)->ptAi->ptCommand;
 }
 
-AICOMMAND * __fastcall AiFindCommand(UNIT *hUnit, int nCommand,
-	BOOL bMakeCurrent)
+AICOMMAND * __fastcall AiFindCommand(UNIT *hUnit, int nCommand, BOOL bMakeCurrent)
 {
 	AIGENERAL *ptAi;
 	AICOMMAND *ptNode;
@@ -152,8 +147,7 @@ AICOMMAND * __fastcall AiFindCommand(UNIT *hUnit, int nCommand,
 	ptAi = MONDATA(hUnit)->ptAi;
 	if (!ptAi->ptCommand)
 		return NULL;
-	for (ptNode = ptAi->ptCommand->ptNext; ptNode->nCommand != nCommand && ptNode != ptAi->ptCommand;
-		ptNode = ptNode->ptNext)
+	for (ptNode = ptAi->ptCommand->ptNext; ptNode->nCommand != nCommand && ptNode != ptAi->ptCommand; ptNode = ptNode->ptNext)
 		;
 	if (ptNode->nCommand != nCommand)
 		return NULL;
@@ -231,8 +225,7 @@ void __fastcall AiPushCommand(GAME *ptGame, UNIT *hUnit, AICOMMAND *ptCommand)
 	}
 }
 
-AICOMMAND * __fastcall AiFindOrAddCommand(GAME *ptGame, UNIT *hUnit, int nCommand,
-	BOOL bMakeCurrent)
+AICOMMAND * __fastcall AiFindOrAddCommand(GAME *ptGame, UNIT *hUnit, int nCommand, BOOL bMakeCurrent)
 {
 	AICOMMAND tCommand;
 
@@ -253,8 +246,7 @@ void ** __stdcall AiGetCell(UNIT *hUnit)
 	return &MONDATA(hUnit)->ptAi->pCell;
 }
 
-void __fastcall AiSetOwner(GAME *ptGame, UNIT *hUnit, DWORD dwOwnerId,
-	DWORD dwOwnerType, BOOL bFlag01, BOOL bFlag02)
+void __fastcall AiSetOwner(GAME *ptGame, UNIT *hUnit, DWORD dwOwnerId, DWORD dwOwnerType, BOOL bFlag01, BOOL bFlag02)
 {
 	AIGENERAL *ptAi;
 
@@ -270,8 +262,7 @@ void __fastcall AiSetOwner(GAME *ptGame, UNIT *hUnit, DWORD dwOwnerId,
 	ptAi->ptGame = ptGame;
 }
 
-void __fastcall AiGetOwnerId(UNIT *hUnit, DWORD *pdwOwnerId,
-	DWORD *pdwOwnerType)
+void __fastcall AiGetOwnerId(UNIT *hUnit, DWORD *pdwOwnerId, DWORD *pdwOwnerType)
 {
 	AIGENERAL *ptAi;
 
@@ -408,8 +399,7 @@ void __fastcall AiFreeMinionList(GAME *ptGame, AIMINION *ptMinion)
 	}
 }
 
-void __fastcall AiForEachMinion(UNIT *hUnit, DWORD dwArg1, DWORD dwArg2,
-	PFNAIMINIONFN pfnParty  )
+void __fastcall AiForEachMinion(UNIT *hUnit, DWORD dwArg1, DWORD dwArg2, PFNAIMINIONFN pfnParty  )
 {
 	AIGENERAL *ptAi;
 	AIMINION *ptNode;
@@ -439,9 +429,7 @@ void __fastcall AiForEachMinion(UNIT *hUnit, DWORD dwArg1, DWORD dwArg2,
 	}
 }
 
-void __fastcall AiTakeOwner(UNIT *hUnit, DWORD *pdwOwnerId,
-	DWORD *pdwOwnerType, BOOL *pbFlag01, BOOL *pbFlag02,
-	AIMINION **pptMinions)
+void __fastcall AiTakeOwner(UNIT *hUnit, DWORD *pdwOwnerId, DWORD *pdwOwnerType, BOOL *pbFlag01, BOOL *pbFlag02, AIMINION **pptMinions)
 {
 	AIGENERAL *ptAi;
 
@@ -465,9 +453,7 @@ void __fastcall AiTakeOwner(UNIT *hUnit, DWORD *pdwOwnerId,
 	ptAi->ptMinions = NULL;
 }
 
-void __fastcall AiRestoreOwner(GAME *ptGame, UNIT *hUnit, DWORD dwOwnerId,
-	DWORD dwOwnerType, BOOL bFlag01, BOOL bFlag02,
-	AIMINION *ptMinions)
+void __fastcall AiRestoreOwner(GAME *ptGame, UNIT *hUnit, DWORD dwOwnerId, DWORD dwOwnerType, BOOL bFlag01, BOOL bFlag02, AIMINION *ptMinions)
 {
 	AIGENERAL *ptAi;
 
@@ -551,8 +537,7 @@ static __inline int AiIdleDelayI(int nParam)
 	return nParam;
 }
 
-UNIT * __fastcall AiIdleByParam(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, int *pnParam,
-	DWORD *pdwDir)
+UNIT * __fastcall AiIdleByParam(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, int *pnParam, DWORD *pdwDir)
 {
 	MONMODECHANGE tReq;
 	UNIT *hResult;
@@ -568,9 +553,7 @@ UNIT * __fastcall AiIdleByParam(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, int 
 		return NULL;
 	}
 	dwSize = D2CommonPathGetCollisionPatternByUnit(hUnit);
-	if (D2CommonCollisnTestPatternAnyRaw(D2CommonUnitGetPathRoom(hUnit), D2CommonUnitGetX(hUnit),
-			D2CommonUnitGetY(hUnit), dwSize, 64)
-		&& MONDATA(hUnit)->ptMonStats->bModeW)
+	if (D2CommonCollisnTestPatternAnyRaw(D2CommonUnitGetPathRoom(hUnit), D2CommonUnitGetX(hUnit), D2CommonUnitGetY(hUnit), dwSize, 64) && MONDATA(hUnit)->ptMonStats->bModeW)
 	{
 		AiStepAside(ptGame, hUnit, 5);
 		return NULL;
@@ -589,8 +572,7 @@ UNIT * __fastcall AiIdleByParam(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, int 
 	return NULL;
 }
 
-UNIT * __fastcall AiIdle(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, int *pnParam,
-	DWORD *pdwDir)
+UNIT * __fastcall AiIdle(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, int *pnParam, DWORD *pdwDir)
 {
 	UNIT *hResult;
 	DWORD dwSize;
@@ -603,8 +585,7 @@ UNIT * __fastcall AiIdle(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, int *pnPara
 		return hResult;
 	dwSize = D2CommonPathGetCollisionPatternByUnit(hUnit);
 
-	if (D2CommonCollisnTestPatternAnyRaw(D2CommonUnitGetPathRoom(hUnit), D2CommonUnitGetX(hUnit), D2CommonUnitGetY(hUnit), dwSize, 64)
-		&& ((MONSTATSTXT *)D2CommonMonsterTblsGetStats(hUnit->dwClassId))->bModeW)
+	if (D2CommonCollisnTestPatternAnyRaw(D2CommonUnitGetPathRoom(hUnit), D2CommonUnitGetX(hUnit), D2CommonUnitGetY(hUnit), dwSize, 64) && ((MONSTATSTXT *)D2CommonMonsterTblsGetStats(hUnit->dwClassId))->bModeW)
 	{
 		AiStepAside(ptGame, hUnit, 5);
 		return NULL;
@@ -614,8 +595,7 @@ UNIT * __fastcall AiIdle(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, int *pnPara
 	return NULL;
 }
 
-UNIT * __fastcall AiTryWithin(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, int *pnParam,
-	DWORD *pdwDir, int nMax)
+UNIT * __fastcall AiTryWithin(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, int *pnParam, DWORD *pdwDir, int nMax)
 {
 	UNIT *hResult;
 
@@ -641,8 +621,7 @@ UNIT * __fastcall AiFindNearPlayer(GAME *ptGame, UNIT *hUnit, BOOL *pbClose)
 	return tFind.tUnit.hUnit;
 }
 
-UNIT * __fastcall AiFindNearPlayerFn(GAME *ptGame, UNIT *hUnit, UNIT *hCandidate,
-	AIFINDRECORD *ptFind)
+UNIT * __fastcall AiFindNearPlayerFn(GAME *ptGame, UNIT *hUnit, UNIT *hCandidate, AIFINDRECORD *ptFind)
 {
 	int nDist;
 

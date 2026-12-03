@@ -55,23 +55,18 @@ struct DRAWOBJECTVTBL
 	void		*field_00[2];
 	ULONG		(__stdcall *pfnRelease)(DRAWOBJECT *ptThis);
 	void		*field_0C[2];
-	HRESULT		(__stdcall *pfnCreatePalette)(DRAWOBJECT *ptThis, DWORD dwFlags, PALETTEENTRY *ptEntries,
-		DRAWPALETTE **pptPalette, void *pUnused);
-	HRESULT		(__stdcall *pfnCreateSurface)(DRAWOBJECT *ptThis, DRAWSURFDESC *ptDesc,
-		DRAWSURFACE **pptSurface, void *pUnused);
+	HRESULT		(__stdcall *pfnCreatePalette)(DRAWOBJECT *ptThis, DWORD dwFlags, PALETTEENTRY *ptEntries, DRAWPALETTE **pptPalette, void *pUnused);
+	HRESULT		(__stdcall *pfnCreateSurface)(DRAWOBJECT *ptThis, DRAWSURFDESC *ptDesc, DRAWSURFACE **pptSurface, void *pUnused);
 	void		*field_1C[4];
-	HRESULT		(__stdcall *pfnGetCaps)(DRAWOBJECT *ptThis, DRAWCAPS *ptCaps,
-		DRAWCAPS *ptHelCaps);
+	HRESULT		(__stdcall *pfnGetCaps)(DRAWOBJECT *ptThis, DRAWCAPS *ptCaps, DRAWCAPS *ptHelCaps);
 	void		*field_30[2];
 	HRESULT		(__stdcall *pfnGetGDISurface)(DRAWOBJECT *ptThis, DRAWSURFACE **pptSurface);
 	void		*field_3C[2];
 	HRESULT		(__stdcall *pfnGetVerticalBlankStatus)(DRAWOBJECT *ptThis, BOOL *pfInBlank);
 	void		*field_48[2];
 	HRESULT		(__stdcall *pfnSetCooperativeLevel)(DRAWOBJECT *ptThis, HWND hWnd, DWORD dwFlags);
-	HRESULT		(__stdcall *pfnSetDisplayMode)(DRAWOBJECT *ptThis, DWORD dwWidth, DWORD dwHeight,
-		DWORD dwBitDepth);
-	HRESULT		(__stdcall *pfnWaitForVerticalBlank)(DRAWOBJECT *ptThis, DWORD dwFlags,
-		HANDLE hEvent);
+	HRESULT		(__stdcall *pfnSetDisplayMode)(DRAWOBJECT *ptThis, DWORD dwWidth, DWORD dwHeight, DWORD dwBitDepth);
+	HRESULT		(__stdcall *pfnWaitForVerticalBlank)(DRAWOBJECT *ptThis, DWORD dwFlags, HANDLE hEvent);
 };
 
 struct DRAWOBJECT
@@ -84,15 +79,12 @@ struct DRAWSURFACEVTBL
 	void		*field_00[2];
 	ULONG		(__stdcall *pfnRelease)(DRAWSURFACE *ptThis);
 	void		*field_0C[2];
-	HRESULT		(__stdcall *pfnBlt)(DRAWSURFACE *ptThis, RECT *prcDest, DRAWSURFACE *ptSource,
-		RECT *prcSource, DWORD dwFlags, void *ptFx);
+	HRESULT		(__stdcall *pfnBlt)(DRAWSURFACE *ptThis, RECT *prcDest, DRAWSURFACE *ptSource, RECT *prcSource, DWORD dwFlags, void *ptFx);
 	void		*field_18[5];
 	HRESULT		(__stdcall *pfnFlip)(DRAWSURFACE *ptThis, DRAWSURFACE *ptTarget, DWORD dwFlags);
-	HRESULT		(__stdcall *pfnGetAttachedSurface)(DRAWSURFACE *ptThis, DRAWSCAPS *ptCaps,
-		DRAWSURFACE **pptSurface);
+	HRESULT		(__stdcall *pfnGetAttachedSurface)(DRAWSURFACE *ptThis, DRAWSCAPS *ptCaps, DRAWSURFACE **pptSurface);
 	void		*field_34[12];
-	HRESULT		(__stdcall *pfnLock)(DRAWSURFACE *ptThis, RECT *prc, DRAWSURFDESC *ptDesc, DWORD dwFlags,
-		HANDLE hEvent);
+	HRESULT		(__stdcall *pfnLock)(DRAWSURFACE *ptThis, RECT *prc, DRAWSURFDESC *ptDesc, DWORD dwFlags, HANDLE hEvent);
 	void		*field_68;
 	HRESULT		(__stdcall *pfnRestore)(DRAWSURFACE *ptThis);
 	void		*field_70[3];
@@ -110,11 +102,9 @@ struct DRAWPALETTEVTBL
 	void		*field_00[2];
 	ULONG		(__stdcall *pfnRelease)(DRAWPALETTE *ptThis);
 	void		*field_0C;
-	HRESULT		(__stdcall *pfnGetEntries)(DRAWPALETTE *ptThis, DWORD dwFlags, DWORD dwBase, DWORD dwCount,
-		PALETTEENTRY *ptEntries);
+	HRESULT		(__stdcall *pfnGetEntries)(DRAWPALETTE *ptThis, DWORD dwFlags, DWORD dwBase, DWORD dwCount, PALETTEENTRY *ptEntries);
 	void		*field_14;
-	HRESULT		(__stdcall *pfnSetEntries)(DRAWPALETTE *ptThis, DWORD dwFlags, DWORD dwBase, DWORD dwCount,
-		PALETTEENTRY *ptEntries);
+	HRESULT		(__stdcall *pfnSetEntries)(DRAWPALETTE *ptThis, DWORD dwFlags, DWORD dwBase, DWORD dwCount, PALETTEENTRY *ptEntries);
 };
 
 struct DRAWPALETTE
@@ -129,8 +119,7 @@ struct DRAWLOGPALETTE
 	PALETTEENTRY	atEntries[256];
 };
 
-typedef HRESULT (__stdcall *PFNDRAWCREATE)(void *pGuid, DRAWOBJECT **pptObject,
-	void *pUnused);
+typedef HRESULT (__stdcall *PFNDRAWCREATE)(void *pGuid, DRAWOBJECT **pptObject, void *pUnused);
 
 static int sgnDrawBitDepth = 8;
 static SIZE sgtDrawSize = { 640, 480 };
@@ -189,15 +178,12 @@ BOOL __cdecl SDrawDestroy(void);
 BOOL __cdecl SDrawFlipPage(void);
 HWND __stdcall SDrawGetFrameWindow(HWND *phWnd);
 BOOL __stdcall SDrawGetScreenSize(int *pnWidth, int *pnHeight, int *pnBitDepth);
-BOOL __stdcall SDrawLockSurface(int nSurface, RECT *prc, BYTE **ppbBits, int *pnPitch,
-	DWORD dwFlags);
+BOOL __stdcall SDrawLockSurface(int nSurface, RECT *prc, BYTE **ppbBits, int *pnPitch, DWORD dwFlags);
 BOOL __cdecl SDrawRealizePalette(void);
 BOOL __stdcall SDrawSelectGdiSurface(BOOL fGdi, BOOL fCopy);
-BOOL __stdcall SDrawUnlockSurface(int nSurface, BYTE *pbBits, DWORD dwRects,
-	RECT *prcRects);
+BOOL __stdcall SDrawUnlockSurface(int nSurface, BYTE *pbBits, DWORD dwRects, RECT *prcRects);
 
-BOOL __stdcall SDrawInitialize(HINSTANCE hInstance, const char *pszClass, const char *pszTitle,
-	WNDPROC pfnWndProc, int nScheme, int nWidth, int nHeight, int nBitDepth)
+BOOL __stdcall SDrawInitialize(HINSTANCE hInstance, const char *pszClass, const char *pszTitle, WNDPROC pfnWndProc, int nScheme, int nWidth, int nHeight, int nBitDepth)
 {
 	PFNDRAWCREATE pfnCreate;
 	int nCursorWidth;
@@ -236,10 +222,7 @@ BOOL __stdcall SDrawInitialize(HINSTANCE hInstance, const char *pszClass, const 
 	}
 	if (!sglpDraw)
 	{
-		MessageBoxA(GetActiveWindow(), "DirectDraw services are not available.  You must install Microsoft "
-			"DirectX version 2.0 or higher.  If you have difficulty installing or using Microsoft DirectX on "
-			"your computer, please contact Microsoft Product Support Services.", pszTitle,
-			MB_ICONHAND | MB_SETFOREGROUND);
+		MessageBoxA(GetActiveWindow(), "DirectDraw services are not available.  You must install Microsoft " "DirectX version 2.0 or higher.  If you have difficulty installing or using Microsoft DirectX on " "your computer, please contact Microsoft Product Support Services.", pszTitle, MB_ICONHAND | MB_SETFOREGROUND);
 		return FALSE;
 	}
 	if (!sghDrawCursor)
@@ -278,8 +261,7 @@ BOOL __stdcall SDrawInitialize(HINSTANCE hInstance, const char *pszClass, const 
 		nWindowWidth = GetSystemMetrics(SM_CXSCREEN);
 		nWindowHeight = GetSystemMetrics(SM_CYSCREEN);
 	}
-	sghDrawWindow = CreateWindowExA(dwExStyle, pszClass, pszTitle, WS_POPUP | WS_VISIBLE, 0, 0, nWindowWidth,
-		nWindowHeight, NULL, NULL, hInstance, NULL);
+	sghDrawWindow = CreateWindowExA(dwExStyle, pszClass, pszTitle, WS_POPUP | WS_VISIBLE, 0, 0, nWindowWidth, nWindowHeight, NULL, NULL, hInstance, NULL);
 	if (!sghDrawWindow)
 	{
 		SDrawDestroy();
@@ -308,8 +290,7 @@ BOOL __stdcall SDrawInitialize(HINSTANCE hInstance, const char *pszClass, const 
 	sgfDrawDeviceBlt = FALSE;
 	SMemZero(&tCaps, sizeof(tCaps));
 	tCaps.dwSize = sizeof(tCaps);
-	if (!sglpDraw->lpVtbl->pfnGetCaps(sglpDraw, &tCaps, NULL) && (tCaps.field_04 & 0x80000000)
-		&& (tCaps.field_AC & 128))
+	if (!sglpDraw->lpVtbl->pfnGetCaps(sglpDraw, &tCaps, NULL) && (tCaps.field_04 & 0x80000000) && (tCaps.field_AC & 128))
 		sgfDrawDeviceBlt = TRUE;
 	SMemZero(&tDesc, sizeof(tDesc));
 	tDesc.dwSize = sizeof(tDesc);
@@ -336,8 +317,7 @@ BOOL __stdcall SDrawInitialize(HINSTANCE hInstance, const char *pszClass, const 
 			SMemZero(&tAttached, sizeof(tAttached));
 			tAttached.field_00 = 4;
 			if (sglpDrawSurfaces[DRAW_SLOT_PRIMARY])
-				sglpDrawSurfaces[DRAW_SLOT_PRIMARY]->lpVtbl->pfnGetAttachedSurface(
-					sglpDrawSurfaces[DRAW_SLOT_PRIMARY], &tAttached, &sglpDrawSurfaces[DRAW_SLOT_BACK]);
+				sglpDrawSurfaces[DRAW_SLOT_PRIMARY]->lpVtbl->pfnGetAttachedSurface(sglpDrawSurfaces[DRAW_SLOT_PRIMARY], &tAttached, &sglpDrawSurfaces[DRAW_SLOT_BACK]);
 		}
 		else if (nScheme == DRAW_SCHEME_SYSTEM)
 		{
@@ -368,11 +348,9 @@ surfaces:
 			break;
 		SMemZero(&tLock, sizeof(tLock));
 		tLock.dwSize = sizeof(tLock);
-		hResult = sglpDrawSurfaces[DRAW_SLOT_PRIMARY]->lpVtbl->pfnLock(sglpDrawSurfaces[DRAW_SLOT_PRIMARY], NULL,
-			&tLock, 1, NULL);
+		hResult = sglpDrawSurfaces[DRAW_SLOT_PRIMARY]->lpVtbl->pfnLock(sglpDrawSurfaces[DRAW_SLOT_PRIMARY], NULL, &tLock, 1, NULL);
 		if (tLock.pbBits)
-			sglpDrawSurfaces[DRAW_SLOT_PRIMARY]->lpVtbl->pfnUnlock(sglpDrawSurfaces[DRAW_SLOT_PRIMARY],
-				tLock.pbBits);
+			sglpDrawSurfaces[DRAW_SLOT_PRIMARY]->lpVtbl->pfnUnlock(sglpDrawSurfaces[DRAW_SLOT_PRIMARY], tLock.pbBits);
 		else if (hResult != DRAW_SURFACELOST && hResult != DRAW_STILLDRAWING)
 		{
 			SMemZero(&tDesc, sizeof(tDesc));
@@ -623,19 +601,16 @@ BOOL __cdecl SDrawFlipPage(void)
 {
 	HRESULT hResult;
 
-	if (sgfDrawGdiShowing || !sglpDraw || !sglpDrawSurfaces[DRAW_SLOT_PRIMARY]
-		|| !sglpDrawSurfaces[DRAW_SLOT_BACK])
+	if (sgfDrawGdiShowing || !sglpDraw || !sglpDrawSurfaces[DRAW_SLOT_PRIMARY] || !sglpDrawSurfaces[DRAW_SLOT_BACK])
 		return FALSE;
 	for (;;)
 	{
-		hResult = sglpDrawSurfaces[DRAW_SLOT_PRIMARY]->lpVtbl->pfnFlip(sglpDrawSurfaces[DRAW_SLOT_PRIMARY],
-			NULL, 1);
+		hResult = sglpDrawSurfaces[DRAW_SLOT_PRIMARY]->lpVtbl->pfnFlip(sglpDrawSurfaces[DRAW_SLOT_PRIMARY], NULL, 1);
 		if (hResult == DRAW_SURFACELOST)
 		{
 			if (sglpDrawSurfaces[DRAW_SLOT_PRIMARY])
 			{
-				if (sglpDrawSurfaces[DRAW_SLOT_PRIMARY]->lpVtbl->pfnRestore(
-					sglpDrawSurfaces[DRAW_SLOT_PRIMARY]))
+				if (sglpDrawSurfaces[DRAW_SLOT_PRIMARY]->lpVtbl->pfnRestore(sglpDrawSurfaces[DRAW_SLOT_PRIMARY]))
 					return FALSE;
 				InvalidateRect(sghDrawWindow, NULL, FALSE);
 			}
@@ -652,8 +627,7 @@ HWND __stdcall SDrawGetFrameWindow(HWND *phWnd)
 	return sghDrawWindow;
 }
 
-BOOL __stdcall SDrawGetObjects(DRAWOBJECT **pptDraw, DRAWSURFACE **pptPrimary, DRAWSURFACE **pptBack,
-	DRAWSURFACE **pptSystem, DRAWSURFACE **pptAlternate, DRAWPALETTE **pptPalette, HPALETTE *phPalette)
+BOOL __stdcall SDrawGetObjects(DRAWOBJECT **pptDraw, DRAWSURFACE **pptPrimary, DRAWSURFACE **pptBack, DRAWSURFACE **pptSystem, DRAWSURFACE **pptAlternate, DRAWPALETTE **pptPalette, HPALETTE *phPalette)
 {
 	if (pptDraw)
 		*pptDraw = sglpDraw;
@@ -731,8 +705,7 @@ BOOL __stdcall SDrawLockSurface(int nSurface, RECT *prc, BYTE **ppbBits, int *pn
 	tDesc.dwSize = sizeof(tDesc);
 	for (;;)
 	{
-		hResult = sglpDrawSurfaces[nSurface]->lpVtbl->pfnLock(sglpDrawSurfaces[nSurface], prc, &tDesc, 1,
-			NULL);
+		hResult = sglpDrawSurfaces[nSurface]->lpVtbl->pfnLock(sglpDrawSurfaces[nSurface], prc, &tDesc, 1, NULL);
 		if (hResult == DRAW_SURFACELOST)
 		{
 			if (!sglpDrawSurfaces[DRAW_SLOT_PRIMARY])
@@ -768,9 +741,7 @@ BOOL __stdcall SDrawLockSurface(int nSurface, RECT *prc, BYTE **ppbBits, int *pn
 	return TRUE;
 }
 
-BOOL __stdcall SDrawManualInitialize(HWND hWnd, DRAWOBJECT *ptDraw, DRAWSURFACE *ptPrimary,
-	DRAWSURFACE *ptBack, DRAWSURFACE *ptSystem, DRAWSURFACE *ptAlternate, DRAWPALETTE *ptPalette,
-	HPALETTE hPalette)
+BOOL __stdcall SDrawManualInitialize(HWND hWnd, DRAWOBJECT *ptDraw, DRAWSURFACE *ptPrimary, DRAWSURFACE *ptBack, DRAWSURFACE *ptSystem, DRAWSURFACE *ptAlternate, DRAWPALETTE *ptPalette, HPALETTE hPalette)
 {
 	sgfDrawCreated = FALSE;
 	sgfDrawGdiShowing = FALSE;
@@ -843,8 +814,7 @@ static __inline void SDrawRealizeGdiPalette(void)
 	if (GetWindowLongA(hWnd, GWL_EXSTYLE) & WS_EX_TOPMOST)
 	{
 		GetWindowRect(hWnd, &rcWindow);
-		if (rcWindow.right >= GetSystemMetrics(SM_CXFULLSCREEN)
-			|| rcWindow.bottom >= GetSystemMetrics(SM_CYFULLSCREEN))
+		if (rcWindow.right >= GetSystemMetrics(SM_CXFULLSCREEN) || rcWindow.bottom >= GetSystemMetrics(SM_CYFULLSCREEN))
 			return;
 	}
 	hDC = GetDC(sghDrawWindow);
@@ -872,16 +842,14 @@ BOOL __stdcall SDrawSelectGdiSurface(BOOL fGdi, BOOL fCopy)
 {
 	DRAWSURFACE *ptGdi;
 
-	if (sgfDrawGdiShowing || !sglpDraw || !sglpDrawSurfaces[DRAW_SLOT_PRIMARY]
-		|| !sglpDrawSurfaces[DRAW_SLOT_BACK])
+	if (sgfDrawGdiShowing || !sglpDraw || !sglpDrawSurfaces[DRAW_SLOT_PRIMARY] || !sglpDrawSurfaces[DRAW_SLOT_BACK])
 		return FALSE;
 	ptGdi = NULL;
 	sglpDraw->lpVtbl->pfnGetGDISurface(sglpDraw, &ptGdi);
 	if ((ptGdi != sglpDrawSurfaces[DRAW_SLOT_PRIMARY]) == (fGdi != 0))
 	{
 		if (fCopy)
-			sglpDrawSurfaces[DRAW_SLOT_BACK]->lpVtbl->pfnBlt(sglpDrawSurfaces[DRAW_SLOT_BACK], NULL,
-				sglpDrawSurfaces[DRAW_SLOT_PRIMARY], NULL, 0, NULL);
+			sglpDrawSurfaces[DRAW_SLOT_BACK]->lpVtbl->pfnBlt(sglpDrawSurfaces[DRAW_SLOT_BACK], NULL, sglpDrawSurfaces[DRAW_SLOT_PRIMARY], NULL, 0, NULL);
 		return SDrawFlipPage();
 	}
 	return TRUE;
@@ -913,12 +881,10 @@ BOOL __stdcall SDrawUnlockSurface(int nSurface, BYTE *pbBits, DWORD dwRects, REC
 			if (dwRects)
 			{
 				for (i = 0; i < dwRects; i++)
-					sglpDrawSurfaces[DRAW_SLOT_PRIMARY]->lpVtbl->pfnBlt(sglpDrawSurfaces[DRAW_SLOT_PRIMARY],
-						&prcRects[i], sglpDrawSurfaces[DRAW_SLOT_ALTERNATE], &prcRects[i], 16777216, NULL);
+					sglpDrawSurfaces[DRAW_SLOT_PRIMARY]->lpVtbl->pfnBlt(sglpDrawSurfaces[DRAW_SLOT_PRIMARY], &prcRects[i], sglpDrawSurfaces[DRAW_SLOT_ALTERNATE], &prcRects[i], 16777216, NULL);
 			}
 			else
-				sglpDrawSurfaces[DRAW_SLOT_PRIMARY]->lpVtbl->pfnBlt(sglpDrawSurfaces[DRAW_SLOT_PRIMARY],
-					&sgrcDrawLocked, sglpDrawSurfaces[DRAW_SLOT_ALTERNATE], &sgrcDrawLocked, 16777216, NULL);
+				sglpDrawSurfaces[DRAW_SLOT_PRIMARY]->lpVtbl->pfnBlt(sglpDrawSurfaces[DRAW_SLOT_PRIMARY], &sgrcDrawLocked, sglpDrawSurfaces[DRAW_SLOT_ALTERNATE], &sgrcDrawLocked, 16777216, NULL);
 		}
 	}
 	return TRUE;
@@ -967,21 +933,18 @@ BOOL __stdcall SDrawUpdateScreen(RECT *prc)
 		SMemZero(tFx, sizeof(tFx));
 		*(DWORD *)&tFx[0] = sizeof(tFx);
 		*(DWORD *)&tFx[4] = 8;
-		hResult = sglpDrawSurfaces[DRAW_SLOT_PRIMARY]->lpVtbl->pfnBlt(sglpDrawSurfaces[DRAW_SLOT_PRIMARY],
-			prc, sglpDrawSurfaces[DRAW_SLOT_SYSTEM], prc, 2560, tFx);
+		hResult = sglpDrawSurfaces[DRAW_SLOT_PRIMARY]->lpVtbl->pfnBlt(sglpDrawSurfaces[DRAW_SLOT_PRIMARY], prc, sglpDrawSurfaces[DRAW_SLOT_SYSTEM], prc, 2560, tFx);
 		while (hResult)
 		{
 			if (hResult == DRAW_SURFACELOST)
 			{
-				if (sglpDrawSurfaces[DRAW_SLOT_PRIMARY]->lpVtbl->pfnRestore(
-					sglpDrawSurfaces[DRAW_SLOT_PRIMARY]))
+				if (sglpDrawSurfaces[DRAW_SLOT_PRIMARY]->lpVtbl->pfnRestore(sglpDrawSurfaces[DRAW_SLOT_PRIMARY]))
 					return FALSE;
 				InvalidateRect(sghDrawWindow, NULL, FALSE);
 			}
 			else if (hResult != DRAW_STILLDRAWING)
 				return FALSE;
-			hResult = sglpDrawSurfaces[DRAW_SLOT_PRIMARY]->lpVtbl->pfnBlt(sglpDrawSurfaces[DRAW_SLOT_PRIMARY],
-				prc, sglpDrawSurfaces[DRAW_SLOT_SYSTEM], prc, 2560, tFx);
+			hResult = sglpDrawSurfaces[DRAW_SLOT_PRIMARY]->lpVtbl->pfnBlt(sglpDrawSurfaces[DRAW_SLOT_PRIMARY], prc, sglpDrawSurfaces[DRAW_SLOT_SYSTEM], prc, 2560, tFx);
 		}
 		return TRUE;
 	}
@@ -995,8 +958,7 @@ BOOL __stdcall SDrawUpdateScreen(RECT *prc)
 			nRowBytes = sgtDrawSize.cx;
 			if (nBits != 8)
 				nRowBytes = nRowBytes * nBits >> 3;
-			fResult = SBltROP3Block(pbPrimary, pbSystem, nRowBytes, sgtDrawSize.cy, nPrimaryPitch, nSystemPitch, 0,
-				SRCCOPY);
+			fResult = SBltROP3Block(pbPrimary, pbSystem, nRowBytes, sgtDrawSize.cy, nPrimaryPitch, nSystemPitch, 0, SRCCOPY);
 			SDrawUnlockSurface(DRAW_SLOT_SYSTEM, pbSystem, 0, NULL);
 		}
 		SDrawUnlockSurface(DRAW_SLOT_PRIMARY, pbPrimary, 0, NULL);

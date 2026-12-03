@@ -5,8 +5,8 @@
 
 BOOL sgfEnvThunder = 1;
 char sgaszEnvPeriod[6][48] =
-	{ "End of night, start of dawn", "End of dawn, start of day", "Daytime", "End of day, start of dusk",
-	"End of dusk, start of night", "Nightime" };
+	{"End of night, start of dawn", "End of dawn, start of day", "Daytime", "End of day, start of dusk",
+		"End of dusk, start of night", "Nightime"};
 BYTE sgabEnvColor1[12] = {0};
 int sgnEnvAngleTo = 0;
 float sgflEnvRain = 0;
@@ -48,37 +48,37 @@ int sgnEnvCycleTextFrames = 0;
 
 struct ENVSPLASH
 {
- 	WORD		wSerial;
- 	BYTE		unobserved_02[2];
- 	int			nX;
- 	int			nY;
- 	int			nWhichRain;
- 	int			nFrame;
- 	int			nDelay;
+	WORD wSerial;
+	BYTE unobserved_02[2];
+	int nX;
+	int nY;
+	int nWhichRain;
+	int nFrame;
+	int nDelay;
 };
 
 struct ENVPARTICLE
 {
- 	WORD		wSerial;
- 	BYTE		unobserved_02[2];
- 	int			nX;
- 	int			nY;
- 	int			nYEnd;
- 	int			nLength;
- 	int			nSpeed;
- 	int			nPhase;
- 	BOOL		fLanded;
- 	int			nLinger;
- 	BYTE		bColor;
- 	BYTE		bAlpha;
- 	BYTE		unobserved_26[2];
+	WORD wSerial;
+	BYTE unobserved_02[2];
+	int nX;
+	int nY;
+	int nYEnd;
+	int nLength;
+	int nSpeed;
+	int nPhase;
+	BOOL fLanded;
+	int nLinger;
+	BYTE bColor;
+	BYTE bAlpha;
+	BYTE unobserved_26[2];
 };
 
 typedef long double ENVX87;
 
-typedef float (__stdcall *PFNENVANGLE)(int nAngle);
-#define FogCosine	((PFNENVANGLE)FogD2QSSocketCosineRaw)
-#define FogSine		((PFNENVANGLE)FogD2QSSocketSineRaw)
+typedef float(__stdcall *PFNENVANGLE)(int nAngle);
+#define FogCosine ((PFNENVANGLE)FogD2QSSocketCosineRaw)
+#define FogSine ((PFNENVANGLE)FogD2QSSocketSineRaw)
 
 static void __fastcall EnvAddDrop(D2SEED *ptSeed);
 static void __fastcall EnvUpdateDrops(D2SEED *ptSeed);
@@ -86,8 +86,7 @@ void __fastcall EnvDrawCelArray(DATAARRAY *ptArray, HCELFILE *phCelFiles);
 
 void __fastcall EnvInit(void)
 {
-	sgptEnvParticles = (DATAARRAY *)FogDataArraysCreate("Environment Particles", 256,
-		sizeof(ENVPARTICLE));
+	sgptEnvParticles = (DATAARRAY *)FogDataArraysCreate("Environment Particles", 256, sizeof(ENVPARTICLE));
 	FogDataArraysInit(sgptEnvParticles);
 	sgnEnvWanted = 0;
 	sgptEnvSplashes = (DATAARRAY *)FogDataArraysCreate("Environment Splashes", 512, sizeof(ENVSPLASH));
@@ -348,10 +347,12 @@ BOOL __fastcall EnvTestLevelHasBubbles(void)
 
 	ptUnit = UnitGetControlUnit();
 	fRet = FALSE;
-	if (ptUnit) {
+	if (ptUnit)
+	{
 		hLevel = D2CommonDungeonRoomGetLevelId(D2CommonUnitGetPathRoom(ptUnit));
 		(void)D2CommonLvlTblsGetRain(hLevel);
-		fRet = D2CommonLvlTblsGetMud(hLevel) != 0; }
+		fRet = D2CommonLvlTblsGetMud(hLevel) != 0;
+	}
 	return fRet;
 }
 
@@ -533,7 +534,7 @@ static void __fastcall EnvAddDrop(D2SEED *ptSeed)
 static void __fastcall EnvUpdateDrops(D2SEED *ptSeed)
 {
 	ENVPARTICLE *ptParticle;
-	float          flSpeed;
+	float flSpeed;
 	int i, nDX, nDY;
 
 	ptParticle = (ENVPARTICLE *)sgptEnvParticles->pbElements;
@@ -541,8 +542,7 @@ static void __fastcall EnvUpdateDrops(D2SEED *ptSeed)
 	{
 		if (!ptParticle->wSerial)
 			continue;
-		flSpeed = (float)(int)(__int64)(ptParticle->nSpeed
-			* (sgf1012eb80 ? 1.0f : sgflEnvRain * 0.15f + 0.85f));
+		flSpeed = (float)(int)(__int64)(ptParticle->nSpeed * (sgf1012eb80 ? 1.0f : sgflEnvRain * 0.15f + 0.85f));
 		nDX = (int)(__int64)((ENVX87)FogCosine(sgnEnvAngle) * flSpeed);
 		nDY = (int)(__int64)((ENVX87)FogSine(sgnEnvAngle) * flSpeed);
 		ptParticle->nY += nDY - sgnViewDY;
@@ -566,8 +566,7 @@ static void __fastcall EnvUpdateDrops(D2SEED *ptSeed)
 		if (!ptParticle->wSerial)
 			continue;
 		if (sgf1012eb80 && !ptParticle->fLanded)
-			nDX += (int)(__int64)((ENVX87)FogSine(((sgdwEnvSteps << 9) / 25 + ptParticle->nPhase) & 511)
-				* 2.0f);
+			nDX += (int)(__int64)((ENVX87)FogSine(((sgdwEnvSteps << 9) / 25 + ptParticle->nPhase) & 511) * 2.0f);
 		ptParticle->nX = ptParticle->nX - sgnViewDX + nDX;
 		if (ptParticle->nX >= 640)
 			ptParticle->nX -= 640;

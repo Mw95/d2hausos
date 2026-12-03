@@ -334,14 +334,12 @@ BOOL __fastcall SkillsUseLevelAsMissile(GAME *ptGame, UNIT *hUnit, int nMissile)
 	case 208: case 209: case 210: case 211:
 		hOwner = AiGetOwner(hUnit);
 		if (hOwner)
-			nLevel = (int)D2CommonSkillsCalcNodeLevel(hOwner,
-				D2CommonSkillsFindByKey(hOwner, SKILL_SKELETON_MASTERY), 1) + 1;
+			nLevel = (int)D2CommonSkillsCalcNodeLevel(hOwner, D2CommonSkillsFindByKey(hOwner, SKILL_SKELETON_MASTERY), 1) + 1;
 		break;
 	case 247:
 		hOwner = AiGetOwner(hUnit);
 		if (hOwner)
-			nLevel = (int)D2CommonSkillsCalcNodeLevel(hOwner,
-				D2CommonSkillsFindByKey(hOwner, SKILL_HYDRA), nLevel);
+			nLevel = (int)D2CommonSkillsCalcNodeLevel(hOwner, D2CommonSkillsFindByKey(hOwner, SKILL_HYDRA), nLevel);
 		break;
 	default:
 		nLevel = D2CommonStatsUnitGetValue(hUnit, 12); }
@@ -893,8 +891,7 @@ BOOL __fastcall SkillsFetishAura(GAME *ptGame, UNIT *hUnit, int nLevel)
 			continue;
 		if (hOther->dwClassId > MONSTER_STYGIANDOLL_400)
 			continue;
-		if (hOther->dwClassId < MONSTER_RATMAN_396
-			&& (hOther->dwClassId < MONSTER_RATMAN || hOther->dwClassId > MONSTER_STYGIANDOLL))
+		if (hOther->dwClassId < MONSTER_RATMAN_396 && (hOther->dwClassId < MONSTER_RATMAN || hOther->dwClassId > MONSTER_STYGIANDOLL))
 			continue;
 		if (SkillsMonstValidTarget(ptGame, hUnit, hOther))
 			SkillsSetSkillState(hUnit, hOther, SKILL_FETISHAURA, nLevel, 68, 25, 0);
@@ -1275,8 +1272,7 @@ BOOL __fastcall SkillsFetishInferno(GAME *ptGame, UNIT *hUnit, int nLevel)
 			D2CommonMissileSetRange(hMissile, nRange);
 			D2CommonMissileSetRangeLeft(hMissile, nRange);
 			hUnit->nAnimPos = 2816;
-			if (ptGame->nFrame < (int)D2CommonSkillsGetNodeScratchC(D2CommonUnitGetSkillThirdCached(hUnit))
-				&& D2CommonStatsGetState(hUnit, 12))
+			if (ptGame->nFrame < (int)D2CommonSkillsGetNodeScratchC(D2CommonUnitGetSkillThirdCached(hUnit)) && D2CommonStatsGetState(hUnit, 12))
 			{
 				EventRemoveByType(ptGame, hUnit, 1);
 				EventAdd(ptGame, hUnit, 0, ptGame->nFrame + 2);
@@ -1466,8 +1462,7 @@ BOOL __fastcall SkillsDiabRun(GAME *ptGame, UNIT *hUnit, int nLevel)
 	if (nFrame == 5)
 	{
 		ptPath = hUnit->ptPath;
-		D2CommonPathSetVelocity(ptPath,
-			(int)((DWORD)D2CommonStatsUnitGetValue(hUnit, 67) * 5 << 10) / 100);
+		D2CommonPathSetVelocity(ptPath, (int)((DWORD)D2CommonStatsUnitGetValue(hUnit, 67) * 5 << 10) / 100);
 		D2CommonPathSetType(ptPath, 1);
 		D2CommonPathCompute(ptPath, hUnit);
 		D2CommonSkillsSetNodeFlags(hSkill, 1);
@@ -1520,8 +1515,7 @@ BOOL __fastcall SkillsDiabPrisonStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 		if (!hTarget)
 			return FALSE;
 	}
-	MonsterSpawnFormationAt(ptGame, (GAMEROOM *)D2CommonUnitGetPathRoom(hTarget), 0, 0, hTarget,
-		MONSTER_PRISONFL, 0);
+	MonsterSpawnFormationAt(ptGame, (GAMEROOM *)D2CommonUnitGetPathRoom(hTarget), 0, 0, hTarget, MONSTER_PRISONFL, 0);
 	return TRUE;
 }
 
@@ -1846,8 +1840,7 @@ BOOL __fastcall SkillsMonCurseCast(GAME *ptGame, UNIT *hUnit, int nLevel)
 		nCurseLevel = 1;
 	if (nCurse > NUM_MONSTER_CURSES)
 		return FALSE;
-	SkillsCurseArea(ptGame, sgatMonsterCurses[nCurse].nRange, hUnit, nCurseLevel,
-		sgatMonsterCurses[nCurse].nSkill, sgatMonsterCurses[nCurse].pfnCurse);
+	SkillsCurseArea(ptGame, sgatMonsterCurses[nCurse].nRange, hUnit, nCurseLevel, sgatMonsterCurses[nCurse].nSkill, sgatMonsterCurses[nCurse].pfnCurse);
 	return TRUE;
 }
 
@@ -1870,8 +1863,7 @@ BOOL __fastcall SkillsMonFrenzyStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 		return FALSE;
 	for (i = 0; i < (int)(sizeof(DAMAGE) / sizeof(DWORD)); i++)
 		((DWORD *)&tDamage)[i] = 0;
-	tDamage.wFlags = SUnitDmgHit(ptGame, hUnit, hTarget,
-		D2CommonSkillsCalcToHitByLevel(SKILL_MONFRENZY, nLevel));
+	tDamage.wFlags = SUnitDmgHit(ptGame, hUnit, hTarget, D2CommonSkillsCalcToHitByLevel(SKILL_MONFRENZY, nLevel));
 	SUnitDmgHold(ptGame, hUnit, hTarget, &tDamage);
 	if (hSkill)
 	{
@@ -1908,8 +1900,7 @@ BOOL __fastcall SkillsMonFrenzy(GAME *ptGame, UNIT *hUnit, int nLevel)
 	nEndFrame = ptGame->nFrame + nLength;
 	if (!hList)
 	{
-		hList = D2CommonStatsAllocList(ptGame->pMemPool, 2, nEndFrame, hUnit->eType,
-			hUnit->dwId);
+		hList = D2CommonStatsAllocList(ptGame->pMemPool, 2, nEndFrame, hUnit->eType, hUnit->dwId);
 		if (!hList)
 			return FALSE;
 		D2CommonStatsSetListState(hList, 103);
@@ -2005,8 +1996,7 @@ static MONSTERSKILLCHART sgptSkillChart[NUM_MONSTER_SKILLS] =
 	{ NULL, NULL },
 };
 
-BOOL __fastcall SkillsMonstStart(GAME *ptGame, UNIT *hUnit, int nSkillId  ,
-	int nLevel)
+BOOL __fastcall SkillsMonstStart(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nLevel)
 {
 #line 2438
 	D2ASSERT(nSkillId >= SKILL_MONSTER_START);
@@ -2024,8 +2014,7 @@ BOOL __fastcall SkillsMonstStart(GAME *ptGame, UNIT *hUnit, int nSkillId  ,
 	return TRUE;
 }
 
-BOOL __fastcall SkillsMonstUse(GAME *ptGame, UNIT *hUnit, int nSkillId  ,
-	int nLevel)
+BOOL __fastcall SkillsMonstUse(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nLevel)
 {
 #line 2458
 	D2ASSERT(nSkillId >= SKILL_MONSTER_START);

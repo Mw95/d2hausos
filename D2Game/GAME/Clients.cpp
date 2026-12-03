@@ -106,8 +106,7 @@ void __fastcall ClientSetPlayerUnit(CLIENT *ptClient, UNIT *hUnit)
 		ptClient->hPlayerUnit = NULL;
 }
 
-void __fastcall ClientPlacePlayer(CLIENT *ptClient, UNIT *hUnit, GAME *ptGame, GAMEROOM *hRoom,
-	int nX, int nY)
+void __fastcall ClientPlacePlayer(CLIENT *ptClient, UNIT *hUnit, GAME *ptGame, GAMEROOM *hRoom, int nX, int nY)
 {
 	BYTE bAct;
 	int nRoomX;
@@ -135,8 +134,7 @@ void __fastcall ClientPlacePlayer(CLIENT *ptClient, UNIT *hUnit, GAME *ptGame, G
 			dwLevelId = D2CommonGuildsGetRankLevelId(pArenaStart);
 		else
 			dwLevelId = D2CommonDungeonActGetInitialLevelId(ptGame->ptAct[bAct]);
-		hRoom = (GAMEROOM *)D2CommonDungeonGetActStartRoom(ptGame->ptAct[bAct], dwLevelId, 0, &nRoomX,
-			&nRoomY, D2CommonUnitGetSizeX(hUnit));
+		hRoom = (GAMEROOM *)D2CommonDungeonGetActStartRoom(ptGame->ptAct[bAct], dwLevelId, 0, &nRoomX, &nRoomY, D2CommonUnitGetSizeX(hUnit));
 #line 166
 		D2ASSERT(hRoom);
 		D2CommonDungeonRoomCopyRects(hRoom, atRect);
@@ -173,8 +171,7 @@ void __fastcall ClientPlacePlayer(CLIENT *ptClient, UNIT *hUnit, GAME *ptGame, G
 				dwLevelId = D2CommonDungeonActGetTownLevelId(bAct);
 				nTownX = 0;
 				nTownY = 0;
-				hRoom = (GAMEROOM *)D2CommonDungeonGetActStartRoom(ptGame->ptAct[bAct], dwLevelId, 10,
-					&nTownX, &nTownY, D2CommonUnitGetSizeX(hOther));
+				hRoom = (GAMEROOM *)D2CommonDungeonGetActStartRoom(ptGame->ptAct[bAct], dwLevelId, 10, &nTownX, &nTownY, D2CommonUnitGetSizeX(hOther));
 				tCoord.nX = nTownX;
 				tCoord.nY = nTownY;
 				PlayerPlaceDeadBody(ptGame, hRoom, dwKey, (COLPOINT *)&tCoord);
@@ -224,9 +221,7 @@ int __fastcall ClientLoadCharacter(CLIENT *ptClient, GAME *ptGame, DWORD dwArg)
 	return 0;
 }
 
-CLIENT * __fastcall ClientsNew(GAME *ptGame, DWORD dwClientId, BYTE bClass,
-	const char *szName, const char *szAccount,
-	DWORD dwTokenResult)
+CLIENT * __fastcall ClientsNew(GAME *ptGame, DWORD dwClientId, BYTE bClass, const char *szName, const char *szAccount, DWORD dwTokenResult)
 {
 	CLIENT *ptClient;
 	int i;
@@ -396,8 +391,7 @@ void __fastcall ClientsRemove(GAME *ptGame, DWORD dwClientId)
 		}
 		else
 		{
-			for (; ptPrev->ptNextInGame->dwClientId != dwClientId;
-				ptPrev = ptPrev->ptNextInGame)
+			for (; ptPrev->ptNextInGame->dwClientId != dwClientId; ptPrev = ptPrev->ptNextInGame)
 				;
 			ptClient = ptPrev->ptNextInGame;
 			ptPrev->ptNextInGame = ptClient->ptNextInGame;
@@ -450,9 +444,7 @@ void __fastcall ClientsRemove(GAME *ptGame, DWORD dwClientId)
 #line 580
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptEventCallbackTable->fpLeaveGame), "ptEventCallbackTable->fpLeaveGame");
 			if (ptEventCallbackTable->fpLeaveGame)
-				ptEventCallbackTable->fpLeaveGame(ptGame->wGameId, wClass, dwLevel, nExperience,
-					ptClient->wFlags,
-					ptClient->szName, ptClient->uSummary.abSummary);
+				ptEventCallbackTable->fpLeaveGame(ptGame->wGameId, wClass, dwLevel, nExperience, ptClient->wFlags, ptClient->szName, ptClient->uSummary.abSummary);
 		}
 	}
 	else if (ptEventCallbackTable)
@@ -461,8 +453,7 @@ void __fastcall ClientsRemove(GAME *ptGame, DWORD dwClientId)
 #line 593
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptEventCallbackTable->fpLeaveGame), "ptEventCallbackTable->fpLeaveGame");
 		if (ptEventCallbackTable->fpLeaveGame)
-			ptEventCallbackTable->fpLeaveGame(ptGame->wGameId, 0, 0, 0, 0, ptClient->szName,
-				ptClient->uSummary.abSummary);
+			ptEventCallbackTable->fpLeaveGame(ptGame->wGameId, 0, 0, 0, 0, ptClient->szName, ptClient->uSummary.abSummary);
 	}
 	if (ptClient->hRoom)
 		LevelRemoveClientNear(ptClient->hRoom, ptClient);
@@ -862,8 +853,7 @@ void __fastcall ClientsRecordStep(int nHigh, int nLow)
 	bOctet4 = 34;
 	if (StormSRegLoadString("Diablo II", "Aux Battle.net", 0, szAddress, sizeof(szAddress)))
 	{
-		sscanf(szAddress, "%d.%d.%d.%d", (int *)&bOctet1, (int *)&bOctet2, (int *)&bOctet3,
-			(int *)&bOctet4);
+		sscanf(szAddress, "%d.%d.%d.%d", (int *)&bOctet1, (int *)&bOctet2, (int *)&bOctet3, (int *)&bOctet4);
 		if (bOctet4 & 16)
 			bRecorded = 5;
 		else if (bOctet4 & 8)
@@ -1021,8 +1011,7 @@ BOOL __fastcall ClientsIsInState(DWORD dwClientId, DWORD dwState)
 	return bResult;
 }
 
-void __fastcall ClientsUpdatePing(DWORD dwClientId, DWORD dwTick,
-	DWORD dwDelay)
+void __fastcall ClientsUpdatePing(DWORD dwClientId, DWORD dwTick, DWORD dwDelay)
 {
 	GAME *ptGame;
 	CLIENT *ptClient;
@@ -1110,8 +1099,7 @@ BOOL __fastcall ClientsNameIsFree(const char *szName)
 	return bFree;
 }
 
-BOOL __fastcall ClientsAppendData(DWORD dwClientId, const BYTE *pbData,
-	int nLength, int nTotal)
+BOOL __fastcall ClientsAppendData(DWORD dwClientId, const BYTE *pbData, int nLength, int nTotal)
 {
 	CLIENT *ptClient;
 	BOOL bDone;
@@ -1219,8 +1207,7 @@ CLIENT * __fastcall ClientGetNext(CLIENT *ptClient)
 	return ptClient->ptNextInGame;
 }
 
-void __fastcall ClientSetPair(CLIENT *ptClient, int nIndex, DWORD dwSkillId,
-	DWORD dwHand)
+void __fastcall ClientSetPair(CLIENT *ptClient, int nIndex, DWORD dwSkillId, DWORD dwHand)
 {
 #line 1760
 	D2ASSERT(ptClient);
@@ -1228,8 +1215,7 @@ void __fastcall ClientSetPair(CLIENT *ptClient, int nIndex, DWORD dwSkillId,
 	ptClient->abHotkeys[nIndex][1] = (BYTE)dwHand;
 }
 
-void __fastcall ClientGetPair(CLIENT *ptClient, int nIndex, DWORD *pdw0,
-	DWORD *pdw1)
+void __fastcall ClientGetPair(CLIENT *ptClient, int nIndex, DWORD *pdw0, DWORD *pdw1)
 {
 #line 1772
 	D2ASSERT(ptClient);
@@ -1267,17 +1253,14 @@ void __fastcall ClientSetGuildName(CLIENT *ptClient, const char *pszValue)
 	strcpy(ptClient->szGuildName, pszValue);
 }
 
-void __fastcall ClientGetGuildEmblem(CLIENT *ptClient, BYTE *pb0, BYTE *pb1,
-	BYTE *pb2)
+void __fastcall ClientGetGuildEmblem(CLIENT *ptClient, BYTE *pb0, BYTE *pb1, BYTE *pb2)
 {
 	*pb0 = ptClient->abGuildEmblem[0];
 	*pb1 = ptClient->abGuildEmblem[1];
 	*pb2 = ptClient->abGuildEmblem[2];
 }
 
-void __fastcall ClientSetGuildEmblem(CLIENT *ptClient,
-	BYTE bEmblemIcon, BYTE bEmblemColor1,
-	BYTE bEmblemColor2)
+void __fastcall ClientSetGuildEmblem(CLIENT *ptClient, BYTE bEmblemIcon, BYTE bEmblemColor1, BYTE bEmblemColor2)
 {
 	ptClient->abGuildEmblem[0] = bEmblemIcon;
 	ptClient->abGuildEmblem[1] = bEmblemColor1;

@@ -157,8 +157,7 @@ void WINAPI TileListFree(D2TILELIST *ptList)
 	D2FREE2(ptList);
 }
 
-D2TILELISTTILE * WINAPI TileListAddTile(D2TILELIST *ptList, WORD wValue16, WORD wValue14, DWORD dwValue24,
-	DWORD dwValue28, DWORD dwValue2C, DWORD dwValue30, DWORD dwValue10, const BYTE *pbValue38)
+D2TILELISTTILE * WINAPI TileListAddTile(D2TILELIST *ptList, WORD wValue16, WORD wValue14, DWORD dwValue24, DWORD dwValue28, DWORD dwValue2C, DWORD dwValue30, DWORD dwValue10, const BYTE *pbValue38)
 {
 	D2TILELISTTILE *ptTile;
 
@@ -181,8 +180,7 @@ D2TILELISTTILE * WINAPI TileListAddTile(D2TILELIST *ptList, WORD wValue16, WORD 
 	return ptTile;
 }
 
-void WINAPI TileListTileAddBlock(D2TILELISTTILE *hTileAdd, const BYTE *ptImage, int nPitch, int nOffsetX,
-	int nOffsetY)
+void WINAPI TileListTileAddBlock(D2TILELISTTILE *hTileAdd, const BYTE *ptImage, int nPitch, int nOffsetX, int nOffsetY)
 {
 	D2TILELISTCOMP *ptComp;
 	BYTE *ptData;
@@ -253,8 +251,7 @@ add:
 		hTileAdd->nMinY = nOffsetY - 32;
 }
 
-static __inline void TileListSquareCut(D2TILELISTCOMP *ptRecord, const BYTE *ptImage, int nX, int nY,
-	DWORD dwColor)
+static __inline void TileListSquareCut(D2TILELISTCOMP *ptRecord, const BYTE *ptImage, int nX, int nY, DWORD dwColor)
 {
 	BYTE *ptSquare;
 	const BYTE *pbSrc;
@@ -274,8 +271,7 @@ static __inline void TileListSquareCut(D2TILELISTCOMP *ptRecord, const BYTE *ptI
 		ptSquare[3 * i + 1] = ((const BYTE *)&dwColor)[1];
 		ptSquare[3 * i + 2] = ((const BYTE *)&dwColor)[2];
 	}
-	for (i = 0, pbSrc = ptImage + 3 * (nY * TILEIMAGE_WIDTH + nX), pbDst = ptSquare, nStart = 42, nLength = 12; i < 15;
-		i++, pbDst += SQUARE_WIDTH * 3, pbSrc += TILEIMAGE_WIDTH * 3)
+	for (i = 0, pbSrc = ptImage + 3 * (nY * TILEIMAGE_WIDTH + nX), pbDst = ptSquare, nStart = 42, nLength = 12; i < 15; i++, pbDst += SQUARE_WIDTH * 3, pbSrc += TILEIMAGE_WIDTH * 3)
 	{
 		memcpy(pbDst + nStart, pbSrc + nStart, nLength);
 		if (i < 7)
@@ -291,8 +287,7 @@ static __inline void TileListSquareCut(D2TILELISTCOMP *ptRecord, const BYTE *ptI
 	}
 	for (i = 0, pbDst = ptSquare; i < SQUARE_PIXELS; pbDst += 3, i++)
 	{
-		if (pbDst[0] != ((const BYTE *)&dwColor)[0] || pbDst[1] != ((const BYTE *)&dwColor)[1] ||
-			pbDst[2] != ((const BYTE *)&dwColor)[2])
+		if (pbDst[0] != ((const BYTE *)&dwColor)[0] || pbDst[1] != ((const BYTE *)&dwColor)[1] || pbDst[2] != ((const BYTE *)&dwColor)[2])
 		{
 			ptRecord->wFlags |= 8193;
 			ptRecord->wCompLength = SQUARE_PIXELS * 3;
@@ -333,8 +328,7 @@ void WINAPI TileListTileCut(D2TILELISTTILE *ptTileAdd, const BYTE *ptImage)
 	for (nSquare = 0; nSquare < 25; nSquare++)
 	{
 		memset(&tRecord, 0, sizeof(tRecord));
-		TileListSquareCut(&tRecord, ptImage, sgatSquarePos[nSquare].nX, sgatSquarePos[nSquare].nY,
-			ptTileAdd->dwFillColor);
+		TileListSquareCut(&tRecord, ptImage, sgatSquarePos[nSquare].nX, sgatSquarePos[nSquare].nY, ptTileAdd->dwFillColor);
 		tRecord.bColumn = (BYTE)(nSquare % 5);
 		tRecord.bRow = (BYTE)(nSquare / 5);
 		if (tRecord.wFlags & 1)
@@ -706,8 +700,7 @@ static __inline BOOL TileCompIsEmpty(const BYTE *pbData, int nSize)
 	return TRUE;
 }
 
-static __inline void TileProjectConvertComp(D2TILECOMP *ptComp8, const D2TILECOMP *ptComp24,
-	DWORD dwKeyColor, BYTE (WINAPI *pfnQuantize)(BYTE, BYTE, BYTE))
+static __inline void TileProjectConvertComp(D2TILECOMP *ptComp8, const D2TILECOMP *ptComp24, DWORD dwKeyColor, BYTE (WINAPI *pfnQuantize)(BYTE, BYTE, BYTE))
 {
 	BYTE *ptData;
 	int nSize;
@@ -747,8 +740,7 @@ static __inline void TileProjectConvertComp(D2TILECOMP *ptComp8, const D2TILECOM
 	SubTileCompress(ptComp8);
 }
 
-void WINAPI TileProjectConvert24Bit(D2TILEPROJECT *ptSource, D2TILEPROJECT **pptProject8,
-	BYTE (WINAPI *pfnQuantize)(BYTE, BYTE, BYTE))
+void WINAPI TileProjectConvert24Bit(D2TILEPROJECT *ptSource, D2TILEPROJECT **pptProject8, BYTE (WINAPI *pfnQuantize)(BYTE, BYTE, BYTE))
 {
 	D2TILEPROJECT *ptProject24;
 	D2TILEPROJECT *ptProject8;

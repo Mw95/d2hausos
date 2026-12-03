@@ -45,8 +45,7 @@ BOOL __fastcall AiSetModeOnTarget(GAME *ptGame, UNIT *hUnit, int eMode, UNIT *hT
 	return MonsterModeSet(ptGame, &tReq, TRUE);
 }
 
-BOOL __fastcall AiSetModeAtPoint(GAME *ptGame, UNIT *hUnit, int eMode, int nX,
-	int nY)
+BOOL __fastcall AiSetModeAtPoint(GAME *ptGame, UNIT *hUnit, int eMode, int nX, int nY)
 {
 	MONMODECHANGE tReq;
 
@@ -56,8 +55,7 @@ BOOL __fastcall AiSetModeAtPoint(GAME *ptGame, UNIT *hUnit, int eMode, int nX,
 	return MonsterModeSet(ptGame, &tReq, TRUE);
 }
 
-BOOL __fastcall AiUseSkill(GAME *ptGame, UNIT *hUnit, int nSkill, UNIT *hTarget,
-	int nX, int nY)
+BOOL __fastcall AiUseSkill(GAME *ptGame, UNIT *hUnit, int nSkill, UNIT *hTarget, int nX, int nY)
 {
 	MONMODECHANGE tReq;
 
@@ -70,8 +68,7 @@ BOOL __fastcall AiUseSkill(GAME *ptGame, UNIT *hUnit, int nSkill, UNIT *hTarget,
 	return MonsterModeSet(ptGame, &tReq, FALSE);
 }
 
-BOOL __fastcall AiUseSkillInMode(GAME *ptGame, UNIT *hUnit, int eMode,
-	int nSkill, UNIT *hTarget, int nX, int nY)
+BOOL __fastcall AiUseSkillInMode(GAME *ptGame, UNIT *hUnit, int eMode, int nSkill, UNIT *hTarget, int nX, int nY)
 {
 	MONMODECHANGE tReq;
 	MONMODECHANGE tStand;
@@ -133,26 +130,21 @@ DWORD __fastcall AiThinkWithin(GAME *ptGame, UNIT *hUnit, int nDelay)
 	return (DWORD)EventAdd(ptGame, hUnit, EVENT_RUN_AI, ptGame->nFrame + nDelay);
 }
 
-void __fastcall AiSetVelocity(UNIT *hUnit, int nMode, int nVel  ,
-	BYTE bArg)
+void __fastcall AiSetVelocity(UNIT *hUnit, int nMode, int nVel  , BYTE bArg)
 {
 #line 255
 	D2ASSERT((nVel >= -120) && (nVel <= 120));
 	if (nMode == 1)
 		nMode = 7;
-	MonsterModeSetOverride((MONMODEDATA *)((MONSTERDATA *)hUnit->uTypeData)->ptModeData, nMode, nVel,
-		bArg);
+	MonsterModeSetOverride((MONMODEDATA *)((MONSTERDATA *)hUnit->uTypeData)->ptModeData, nMode, nVel, bArg);
 }
 
-BOOL __fastcall AiWalkToTarget(GAME *ptGame, UNIT *hUnit, UNIT *hTarget,
-	DWORD fFlags  )
+BOOL __fastcall AiWalkToTarget(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD fFlags  )
 {
 	return AiMove(ptGame, hUnit, hTarget, MONMODE_WALK, 0, 0, 1, fFlags);
 }
 
-BOOL __fastcall AiMove(GAME *ptGame  , UNIT *hUnit, UNIT *hTarget,
-	int eMode, int nX, int nY, BYTE bDwStep,
-	WORD fFlags  )
+BOOL __fastcall AiMove(GAME *ptGame  , UNIT *hUnit, UNIT *hTarget, int eMode, int nX, int nY, BYTE bDwStep, WORD fFlags  )
 {
 	MONMODECHANGE tReq;
 	MONMODECHANGE tStand;
@@ -207,8 +199,7 @@ BOOL __fastcall AiRunToTarget(GAME *ptGame, UNIT *hUnit, UNIT *hTarget)
 	return AiMove(ptGame, hUnit, hTarget, MONMODE_RUN, 0, 0, 1, 0);
 }
 
-BOOL __fastcall AiChargeTarget(GAME *ptGame, UNIT *hUnit, UNIT *hTarget,
-	DWORD fFlags  )
+BOOL __fastcall AiChargeTarget(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD fFlags  )
 {
 	AiSetVelocity(hUnit, 13, 0, 0);
 	return AiMove(ptGame, hUnit, hTarget, MONMODE_WALK, 0, 0, 1, fFlags);
@@ -224,8 +215,7 @@ BOOL __fastcall AiRunToPoint(GAME *ptGame, UNIT *hUnit, int nX, int nY)
 	return AiMove(ptGame, hUnit, NULL, MONMODE_RUN, nX, nY, 1, 0);
 }
 
-BOOL __fastcall AiWalkToPointZeroStop(GAME *ptGame, UNIT *hUnit, int nX,
-	int nY)
+BOOL __fastcall AiWalkToPointZeroStop(GAME *ptGame, UNIT *hUnit, int nX, int nY)
 {
 	return AiMove(ptGame, hUnit, NULL, MONMODE_WALK, nX, nY, 0, 0);
 }
@@ -245,8 +235,7 @@ BOOL __fastcall AiRunToTargetStep(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, BYTE
 }
 
 static __inline DWORD AiMoveFlags(BOOL bDelete) { if (bDelete) return AIMOVE_EVENTDELETE; return 0; }
-BOOL __fastcall AiWalkAway(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, BYTE dwDist,
-	BOOL bDelete)
+BOOL __fastcall AiWalkAway(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, BYTE dwDist, BOOL bDelete)
 {
 	DWORD dwX;
 	DWORD dwY;
@@ -278,8 +267,7 @@ BOOL __fastcall AiWalkAway(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, BYTE dwDist
 	return AiMove(ptGame, hUnit, NULL, MONMODE_WALK, (int)dwX, (int)dwY, 1, AiMoveFlags(bDelete));
 }
 
-BOOL __fastcall AiRunAway(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, BYTE dwDist,
-	BOOL bDelete)
+BOOL __fastcall AiRunAway(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, BYTE dwDist, BOOL bDelete)
 {
 	DWORD dwX;
 	DWORD dwY;
@@ -348,8 +336,7 @@ BOOL __fastcall AiStepAside(GAME *ptGame, UNIT *hUnit, BYTE bRange)
 	return AiMove(ptGame, hUnit, NULL, MONMODE_WALK, nX + nDX, nY + nDY, 1, 0);
 }
 
-BOOL __fastcall AiWalkAround(GAME *ptGame, UNIT *hUnit, UNIT *hOther,
-	BYTE bRange)
+BOOL __fastcall AiWalkAround(GAME *ptGame, UNIT *hUnit, UNIT *hOther, BYTE bRange)
 {
 	D2SEED *ptSeed;
 	int nX;
@@ -386,8 +373,7 @@ BOOL __fastcall AiWalkAround(GAME *ptGame, UNIT *hUnit, UNIT *hOther,
 	return AiMove(ptGame, hUnit, NULL, MONMODE_WALK, nX + nDX, nY + nDY, 1, 0);
 }
 
-BOOL __fastcall AiRunAround(GAME *ptGame, UNIT *hUnit, UNIT *hOther,
-	BYTE bRange)
+BOOL __fastcall AiRunAround(GAME *ptGame, UNIT *hUnit, UNIT *hOther, BYTE bRange)
 {
 	D2SEED *ptSeed;
 	int nX;
@@ -424,8 +410,7 @@ BOOL __fastcall AiRunAround(GAME *ptGame, UNIT *hUnit, UNIT *hOther,
 	return AiMove(ptGame, hUnit, NULL, MONMODE_RUN, nX + nDX, nY + nDY, 1, 0);
 }
 
-BOOL __fastcall AiWalkToTargetFast(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, BYTE bArg,
-	BOOL bDelete)
+BOOL __fastcall AiWalkToTargetFast(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, BYTE bArg, BOOL bDelete)
 {
 	int nMode;
 
@@ -436,8 +421,7 @@ BOOL __fastcall AiWalkToTargetFast(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, BYT
 	return AiMove(ptGame, hUnit, hTarget, MONMODE_WALK, 0, 0, 1, AiMoveFlags(bDelete));
 }
 
-void __fastcall AiUseMonCurseCast(GAME *ptGame, UNIT *hUnit, int eMode, UNIT *hTarget,
-	int nCurseLevel, int nCurse)
+void __fastcall AiUseMonCurseCast(GAME *ptGame, UNIT *hUnit, int eMode, UNIT *hTarget, int nCurseLevel, int nCurse)
 {
 	MONMODECHANGE tReq;
 	MONMODECHANGE tStand;
@@ -471,8 +455,7 @@ void __fastcall AiUseMonCurseCast(GAME *ptGame, UNIT *hUnit, int eMode, UNIT *hT
 	EventAdd(ptGame, hUnit, EVENT_RUN_AI, ptGame->nFrame + 10);
 }
 
-void __fastcall AiThinkSay(GAME *ptGame, UNIT *hUnit, UNIT *hPlayer, WORD wString,
-	BOOL bToClient)
+void __fastcall AiThinkSay(GAME *ptGame, UNIT *hUnit, UNIT *hPlayer, WORD wString, BOOL bToClient)
 {
 	char szText[12];
 	AISAYMSG tMsg;
@@ -503,8 +486,7 @@ void __fastcall AiThinkSay(GAME *ptGame, UNIT *hUnit, UNIT *hPlayer, WORD wStrin
 	EventAdd(ptGame, hUnit, EVENT_CHAT, (int)D2CommonChatNodeGetEndFrame(ptNode));
 }
 
-BOOL __fastcall AiSetModeToPoint(GAME *ptGame, UNIT *hUnit, int nX, int nY,
-	int eMode)
+BOOL __fastcall AiSetModeToPoint(GAME *ptGame, UNIT *hUnit, int nX, int nY, int eMode)
 {
 	MONMODECHANGE tReq;
 
@@ -514,9 +496,7 @@ BOOL __fastcall AiSetModeToPoint(GAME *ptGame, UNIT *hUnit, int nX, int nY,
 	tReq.nY = nY;
 	return MonsterModeSet(ptGame, &tReq, TRUE);
 }
-BOOL __fastcall AiSetModeToPointPathZero(GAME *ptGame, UNIT *hUnit, int nX,
-	int nY,
-	int eMode)
+BOOL __fastcall AiSetModeToPointPathZero(GAME *ptGame, UNIT *hUnit, int nX, int nY, int eMode)
 {
 	MONMODECHANGE tReq;
 
@@ -527,8 +507,7 @@ BOOL __fastcall AiSetModeToPointPathZero(GAME *ptGame, UNIT *hUnit, int nX,
 	return MonsterModeSet(ptGame, &tReq, TRUE);
 }
 
-BOOL __fastcall AiMoveToDistance(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int eMode,
-	int nMax, int nDist)
+BOOL __fastcall AiMoveToDistance(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int eMode, int nMax, int nDist)
 {
 	MONMODECHANGE tReq;
 	int nSign;
@@ -590,8 +569,7 @@ BOOL __fastcall AiMoveToDistance(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int e
 	return MonsterModeSet(ptGame, &tReq, TRUE);
 }
 
-BOOL __fastcall AiWalkToDistance(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nMax,
-	int nDist)
+BOOL __fastcall AiWalkToDistance(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nMax, int nDist)
 {
 	return AiMoveToDistance(ptGame, hUnit, hTarget, 2, nMax, nDist);
 }

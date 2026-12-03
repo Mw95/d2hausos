@@ -143,8 +143,7 @@ static int sgnFootprintCellCount[4] = { 0, 1, 5, 9 };
 
 typedef BOOL (__fastcall *PFNUNITUTILTEST)(PTUNIT);
 
-static PTUNIT __fastcall UnitUtilFindUnitInFootprint(PTUNIT hUnit, PTDUNGEONROOM hRoom, int nX, int nY,
-	int nSrcSize, PFNUNITUTILTEST pfnTest);
+static PTUNIT __fastcall UnitUtilFindUnitInFootprint(PTUNIT hUnit, PTDUNGEONROOM hRoom, int nX, int nY, int nSrcSize, PFNUNITUTILTEST pfnTest);
 
 PTUNIT __stdcall UnitUtilFindOverlappingUnit(PTUNIT hUnit, PFNUNITUTILTEST pfnTest)
 {
@@ -155,12 +154,10 @@ PTUNIT __stdcall UnitUtilFindOverlappingUnit(PTUNIT hUnit, PFNUNITUTILTEST pfnTe
 		return NULL;
 #line 233
 	D2ASSERT(nSrcSize < 4);
-	return UnitUtilFindUnitInFootprint(hUnit, (PTDUNGEONROOM)D2CommonUnitGetPathRoom(hUnit),
-		(int)D2CommonUnitGetX(hUnit), (int)D2CommonUnitGetY(hUnit), nSrcSize, pfnTest);
+	return UnitUtilFindUnitInFootprint(hUnit, (PTDUNGEONROOM)D2CommonUnitGetPathRoom(hUnit), (int)D2CommonUnitGetX(hUnit), (int)D2CommonUnitGetY(hUnit), nSrcSize, pfnTest);
 }
 
-static PTUNIT __fastcall UnitUtilFindUnitInFootprint(PTUNIT hUnit, PTDUNGEONROOM hRoom, int nX, int nY,
-	int nSrcSize, PFNUNITUTILTEST pfnTest)
+static PTUNIT __fastcall UnitUtilFindUnitInFootprint(PTUNIT hUnit, PTDUNGEONROOM hRoom, int nX, int nY, int nSrcSize, PFNUNITUTILTEST pfnTest)
 {
 	int nSrcCells;
 	PTDUNGEONROOM *pppNear;
@@ -222,8 +219,7 @@ static PTUNIT __fastcall UnitUtilFindUnitInFootprint(PTUNIT hUnit, PTDUNGEONROOM
 				nUnitY = (int)D2CommonUnitGetY(ptUnit);
 				for (k = 0; k < nTestCells; pnTest++, k++)
 				{
-					if (nCellX == nUnitX + *pnTest++ &&
-						nCellY == nUnitY + *pnTest)
+					if (nCellX == nUnitX + *pnTest++ && nCellY == nUnitY + *pnTest)
 						return ptUnit;
 				}
 			}
@@ -232,8 +228,7 @@ static PTUNIT __fastcall UnitUtilFindUnitInFootprint(PTUNIT hUnit, PTDUNGEONROOM
 	return NULL;
 }
 
-PTUNIT __stdcall UnitUtilFindUnitAtPoint(PTDUNGEONROOM hRoom, int nX, int nY, PFNUNITUTILTEST pfnTest,
-	int nSize)
+PTUNIT __stdcall UnitUtilFindUnitAtPoint(PTDUNGEONROOM hRoom, int nX, int nY, PFNUNITUTILTEST pfnTest, int nSize)
 {
 	PTDUNGEONROOM *pppNear;
 	DWORD dwNumNear;
@@ -302,8 +297,7 @@ PTUNIT __stdcall UnitUtilFindUnitAtPoint(PTDUNGEONROOM hRoom, int nX, int nY, PF
 	return NULL;
 }
 
-void __fastcall UnitUtilSetTestCallback(UNIT *ptUnit, void *pfnTest, DWORD dwKeptTargetType,
-	DWORD dwKeptTargetId)
+void __fastcall UnitUtilSetTestCallback(UNIT *ptUnit, void *pfnTest, DWORD dwKeptTargetType, DWORD dwKeptTargetId)
 {
 #line 311
 	D2ASSERT(ptUnit);

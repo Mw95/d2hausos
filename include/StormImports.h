@@ -30,7 +30,7 @@ extern "C" DWORD __stdcall StormOrdinal503(DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal405(DWORD, DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal423(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal502(DWORD, DWORD, DWORD);
-#define StormSMemReAlloc(pMemory, dwBytes, pszFile, nLine, dwFlags) \
+#define StormSMemReAlloc(pMemory, dwBytes, pszFile, nLine, dwFlags)                                \
 	((void *)StormOrdinal405((DWORD)(pMemory), (DWORD)(dwBytes), (DWORD)(pszFile), (DWORD)(nLine), \
 		(DWORD)(dwFlags)))
 #define StormSRegLoadValue(pszKey, pszValue, dwFlags, pdwValue) \

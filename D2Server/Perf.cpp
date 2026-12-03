@@ -1,9 +1,9 @@
 #include "D2Server.h"
 
-#define IDD_PERFORMANCE		103
-#define IDC_PERFGRAPH		1010
-#define IDC_PERFTEXT1		1009
-#define IDC_PERFTEXT2		1008
+#define IDD_PERFORMANCE 103
+#define IDC_PERFGRAPH 1010
+#define IDC_PERFTEXT1 1009
+#define IDC_PERFTEXT2 1008
 
 typedef char PERFPATH[256];
 
@@ -34,8 +34,7 @@ BOOL __fastcall PerfCreateDialog(HWND hWndParent)
 	hInstance = (HINSTANCE)GetWindowLongA(hWndParent, GWL_HINSTANCE);
 	if (sghPerfDialog)
 		return FALSE;
-	sghPerfDialog = CreateDialogParamA(hInstance, MAKEINTRESOURCEA(IDD_PERFORMANCE), hWndParent, PerfDlgProc,
-		0);
+	sghPerfDialog = CreateDialogParamA(hInstance, MAKEINTRESOURCEA(IDD_PERFORMANCE), hWndParent, PerfDlgProc, 0);
 	if (!sghPerfDialog)
 		return FALSE;
 	hGraph = GetDlgItem(sghPerfDialog, IDC_PERFGRAPH);
@@ -85,8 +84,7 @@ BOOL CALLBACK PerfDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 		hItem = GetDlgItem(hDlg, IDC_PERFGRAPH);
 		hDC = GetDC(hItem);
 		GetClientRect(hItem, &tRect);
-		BitBlt(hDC, tRect.left, tRect.top, tRect.right - tRect.left, tRect.bottom - tRect.top, sghPerfDC,
-			0, 0, SRCCOPY);
+		BitBlt(hDC, tRect.left, tRect.top, tRect.right - tRect.left, tRect.bottom - tRect.top, sghPerfDC, 0, 0, SRCCOPY);
 		ReleaseDC(hItem, hDC);
 		EndPaint(hDlg, &tPaint);
 		return TRUE;
@@ -167,8 +165,7 @@ void __fastcall PerfDraw(int nBusy, int nGames)
 	DeleteObject(hBrush);
 	hDC = GetDC(hItem);
 	GetClientRect(hItem, &tRect);
-	BitBlt(hDC, tRect.left, tRect.top, tRect.right - tRect.left, tRect.bottom - tRect.top, sghPerfDC, 0, 0,
-		SRCCOPY);
+	BitBlt(hDC, tRect.left, tRect.top, tRect.right - tRect.left, tRect.bottom - tRect.top, sghPerfDC, 0, 0, SRCCOPY);
 	ReleaseDC(hItem, hDC);
 }
 
@@ -187,8 +184,7 @@ void __fastcall PerfSetLogging(BOOL fLogging)
 	if (!fLogging)
 		return;
 	chEnd = '\r';
-	hFile = CreateFileA(sgszPerfPath, GENERIC_WRITE, FILE_SHARE_WRITE, NULL, OPEN_ALWAYS,
-		FILE_ATTRIBUTE_NORMAL, NULL);
+	hFile = CreateFileA(sgszPerfPath, GENERIC_WRITE, FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
 	if (!hFile)
 	{
 		MessageBoxA((HWND)hFile, "Error creating performance logfile!", "Error", MB_ICONHAND);
@@ -196,8 +192,7 @@ void __fastcall PerfSetLogging(BOOL fLogging)
 		return;
 	}
 	SetFilePointer(hFile, 0, NULL, FILE_END);
-	WriteFile(hFile, "Busy\tGames\tPlayers\tActiveMonsters\tInActiveMonsters",
-		strlen("Busy\tGames\tPlayers\tActiveMonsters\tInActiveMonsters"), &dwWritten, NULL);
+	WriteFile(hFile, "Busy\tGames\tPlayers\tActiveMonsters\tInActiveMonsters", strlen("Busy\tGames\tPlayers\tActiveMonsters\tInActiveMonsters"), &dwWritten, NULL);
 	WriteFile(hFile, &chEnd, 1, &dwWritten, NULL);
 	CloseHandle(hFile);
 }
@@ -224,8 +219,7 @@ void __fastcall PerfLogValues(int nBusy, const DWORD *pdwValues)
 	chEnd = '\r';
 	if (!sgfPerfLogging)
 		return;
-	hFile = CreateFileA(sgszPerfPath, GENERIC_WRITE, FILE_SHARE_WRITE, NULL, OPEN_ALWAYS,
-		FILE_ATTRIBUTE_NORMAL, NULL);
+	hFile = CreateFileA(sgszPerfPath, GENERIC_WRITE, FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
 	if (!hFile)
 	{
 		MessageBoxA((HWND)hFile, "Error creating performance logfile!", "Error", MB_ICONHAND);
@@ -247,8 +241,7 @@ void __fastcall PerfLogText(const char *pszText)
 	chEnd = '\r';
 	if (!sgfPerfLogging)
 		return;
-	hFile = CreateFileA(sgszPerfPath, GENERIC_WRITE, FILE_SHARE_WRITE, NULL, OPEN_ALWAYS,
-		FILE_ATTRIBUTE_NORMAL, NULL);
+	hFile = CreateFileA(sgszPerfPath, GENERIC_WRITE, FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
 	if (!hFile)
 	{
 		MessageBoxA((HWND)hFile, "Error creating performance logfile!", "Error", MB_ICONHAND);

@@ -398,8 +398,7 @@ void __fastcall EventUnitFree(GAME *ptGame, UNIT *hUnit)
 	UnitSetEventList(hUnit, NULL);
 }
 
-static void __fastcall EventRunPlayers(GAME *ptGame, GAMEEVENTLIST *ptGameEventList, EVENT *ptFirst,
-	BOOL bFrame)
+static void __fastcall EventRunPlayers(GAME *ptGame, GAMEEVENTLIST *ptGameEventList, EVENT *ptFirst, BOOL bFrame)
 {
 	EVENT *ptEvent;
 
@@ -429,8 +428,7 @@ static void __fastcall EventRunPlayers(GAME *ptGame, GAMEEVENTLIST *ptGameEventL
 	}
 }
 
-static void __fastcall EventRunMonsters(GAME *ptGame, GAMEEVENTLIST *ptGameEventList, EVENT *ptFirst,
-	BOOL bFrame)
+static void __fastcall EventRunMonsters(GAME *ptGame, GAMEEVENTLIST *ptGameEventList, EVENT *ptFirst, BOOL bFrame)
 {
 	EVENT *ptEvent;
 
@@ -460,8 +458,7 @@ static void __fastcall EventRunMonsters(GAME *ptGame, GAMEEVENTLIST *ptGameEvent
 	}
 }
 
-static void __fastcall EventRunObjects(GAME *ptGame, GAMEEVENTLIST *ptGameEventList, EVENT *ptFirst,
-	BOOL bFrame)
+static void __fastcall EventRunObjects(GAME *ptGame, GAMEEVENTLIST *ptGameEventList, EVENT *ptFirst, BOOL bFrame)
 {
 	EVENT *ptEvent;
 
@@ -491,8 +488,7 @@ static void __fastcall EventRunObjects(GAME *ptGame, GAMEEVENTLIST *ptGameEventL
 	}
 }
 
-static void __fastcall EventRunMissiles(GAME *ptGame, GAMEEVENTLIST *ptGameEventList, EVENT *ptFirst,
-	BOOL bFrame)
+static void __fastcall EventRunMissiles(GAME *ptGame, GAMEEVENTLIST *ptGameEventList, EVENT *ptFirst, BOOL bFrame)
 {
 	EVENT *ptEvent;
 
@@ -522,8 +518,7 @@ static void __fastcall EventRunMissiles(GAME *ptGame, GAMEEVENTLIST *ptGameEvent
 	}
 }
 
-static void __fastcall EventRunItems(GAME *ptGame, GAMEEVENTLIST *ptGameEventList, EVENT *ptFirst,
-	BOOL bFrame)
+static void __fastcall EventRunItems(GAME *ptGame, GAMEEVENTLIST *ptGameEventList, EVENT *ptFirst, BOOL bFrame)
 {
 	EVENT *ptEvent;
 
@@ -562,28 +557,23 @@ static void __fastcall EventListRunType(GAME *ptGame, int eUnitType)
 	{
 	case UNIT_PLAYER:
 		EventRunPlayers(ptGame, ptGameEventList, ptGameEventList->aptPersistent[EVENT_LIST_PLAYER], FALSE);
-		EventRunPlayers(ptGame, ptGameEventList,
-			ptGameEventList->aptFrame[EVENT_LIST_PLAYER][ptGameEventList->nSlot], TRUE);
+		EventRunPlayers(ptGame, ptGameEventList, ptGameEventList->aptFrame[EVENT_LIST_PLAYER][ptGameEventList->nSlot], TRUE);
 		return;
 	case UNIT_MONSTER:
 		EventRunMonsters(ptGame, ptGameEventList, ptGameEventList->aptPersistent[EVENT_LIST_MONSTER], FALSE);
-		EventRunMonsters(ptGame, ptGameEventList,
-			ptGameEventList->aptFrame[EVENT_LIST_MONSTER][ptGameEventList->nSlot], TRUE);
+		EventRunMonsters(ptGame, ptGameEventList, ptGameEventList->aptFrame[EVENT_LIST_MONSTER][ptGameEventList->nSlot], TRUE);
 		return;
 	case UNIT_OBJECT:
 		EventRunObjects(ptGame, ptGameEventList, ptGameEventList->aptPersistent[EVENT_LIST_OBJECT], FALSE);
-		EventRunObjects(ptGame, ptGameEventList,
-			ptGameEventList->aptFrame[EVENT_LIST_OBJECT][ptGameEventList->nSlot], TRUE);
+		EventRunObjects(ptGame, ptGameEventList, ptGameEventList->aptFrame[EVENT_LIST_OBJECT][ptGameEventList->nSlot], TRUE);
 		return;
 	case UNIT_MISSILE:
 		EventRunMissiles(ptGame, ptGameEventList, ptGameEventList->aptPersistent[EVENT_LIST_MISSILE], FALSE);
-		EventRunMissiles(ptGame, ptGameEventList,
-			ptGameEventList->aptFrame[EVENT_LIST_MISSILE][ptGameEventList->nSlot], TRUE);
+		EventRunMissiles(ptGame, ptGameEventList, ptGameEventList->aptFrame[EVENT_LIST_MISSILE][ptGameEventList->nSlot], TRUE);
 		return;
 	case UNIT_ITEM:
 		EventRunItems(ptGame, ptGameEventList, ptGameEventList->aptPersistent[EVENT_LIST_ITEM], FALSE);
-		EventRunItems(ptGame, ptGameEventList,
-			ptGameEventList->aptFrame[EVENT_LIST_ITEM][ptGameEventList->nSlot], TRUE);
+		EventRunItems(ptGame, ptGameEventList, ptGameEventList->aptFrame[EVENT_LIST_ITEM][ptGameEventList->nSlot], TRUE);
 		return;
 	}
 #line 622

@@ -3,23 +3,22 @@
 #include "D2Macros.h"
 #include "D2Lang.imports.h"
 #pragma pack(push, 2)
-struct UIEDITBOXINNER : UIWIDGET
+struct EditBoxImplementation : UIWIDGET
 {
-	UIEDITBOXINNER(int nX, int nY, int nWidth, int nLines, DWORD dwMax, DWORD dwMaxLength,
-		PFNUIWIDGET pfnAnswer, DWORD dwFont);
+	EditBoxImplementation(int nX, int nY, int nWidth, int nLines, DWORD dwMax, DWORD dwMaxLength, PFNUIWIDGET pfnAnswer, DWORD dwFont);
 	void SetKeyFilter(PFNEDITBOXKEY pfnFilter);
-	virtual ~UIEDITBOXINNER();
+	virtual ~EditBoxImplementation();
 	virtual void Draw(void);
 	virtual DWORD OnMouseWheel(_PARAMS *ptMsg);
-	virtual DWORD OnButtonDown(_PARAMS *ptMsg);
-	virtual DWORD OnButtonUp(_PARAMS *ptMsg);
+	virtual int OnMouseDown(_PARAMS *ptMsg);
+	virtual int OnMouseUp(_PARAMS *ptMsg);
 	virtual DWORD OnMouseMove(_PARAMS *ptMsg);
 	virtual DWORD OnChar(_PARAMS *ptMsg);
-	virtual DWORD OnUpKey(DWORD dwArg);
-	virtual DWORD OnDownKey(DWORD dwArg);
-	virtual DWORD OnRightKey(DWORD dwArg);
-	virtual DWORD OnLeftKey(DWORD dwArg);
-	virtual DWORD GetValue(void);
+	virtual int OnArrowUp(_PARAMS *ptMsg);
+	virtual int OnArrowDown(_PARAMS *ptMsg);
+	virtual int OnArrowRight(_PARAMS *ptMsg);
+	virtual int OnArrowLeft(_PARAMS *ptMsg);
+	virtual int GetSelection(void);
 	virtual DWORD GetText(DWORD dwArg);
 	virtual DWORD Nothing(void);
 	virtual DWORD SetText(DWORD dwArg);
@@ -27,34 +26,33 @@ struct UIEDITBOXINNER : UIWIDGET
 	virtual DWORD SetWidth(DWORD dwArg);
 	virtual DWORD SetKeyRepeat(DWORD dwArg);
 	virtual DWORD SetDigitsOnly(DWORD dwArg);
- 	PFNEDITBOXKEY	pfnEditKey;
- 	int			nBoxX;
- 	int			nBoxY;
- 	int			nTextX;
- 	int			nTextY;
- 	int			nBoxWidth;
- 	int			nMaxLines;
- 	DWORD		dwDigitsOnly;
- 	DWORD		dwKeyRepeat;
- 	WORD		*pwszText;
- 	WORD		*pwszCursorText;
- 	DWORD		dwMaxValue;
- 	WORD		wMaxTextLength;
- 	int			nCaretPos;
- 	int			nTextLength;
- 	DWORD		dwMouseDown;
- 	PFNUIWIDGET	pfnEditReturn;
- 	DWORD		dwBlinkFrames;
- 	BOOL		fCaretShown;
- 	DWORD		dwBoxFont;
- 	HCELFILE	hCelFile;
- 	DWORD		dwBordered;
+	PFNEDITBOXKEY pfnEditKey;
+	int nBoxX;
+	int nBoxY;
+	int nTextX;
+	int nTextY;
+	int nBoxWidth;
+	int nMaxLines;
+	DWORD dwDigitsOnly;
+	DWORD dwKeyRepeat;
+	WORD *pwszText;
+	WORD *pwszCursorText;
+	DWORD dwMaxValue;
+	WORD wMaxTextLength;
+	int nCaretPos;
+	int nTextLength;
+	DWORD dwMouseDown;
+	PFNUIWIDGET pfnEditReturn;
+	DWORD dwBlinkFrames;
+	BOOL fCaretShown;
+	DWORD dwBoxFont;
+	HCELFILE hCelFile;
+	DWORD dwBordered;
 };
 
 #pragma pack(pop)
 
-UIEDITBOXINNER::UIEDITBOXINNER(int nX, int nY, int nWidth, int nLines, DWORD dwMax, DWORD dwMaxLength,
-	PFNUIWIDGET pfnAnswer, DWORD dwFont)
+EditBoxImplementation::EditBoxImplementation(int nX, int nY, int nWidth, int nLines, DWORD dwMax, DWORD dwMaxLength, PFNUIWIDGET pfnAnswer, DWORD dwFont)
 {
 	char szPath[260];
 
@@ -107,7 +105,7 @@ UIEDITBOXINNER::UIEDITBOXINNER(int nX, int nY, int nWidth, int nLines, DWORD dwM
 	pfnEditKey = NULL;
 }
 
-UIEDITBOXINNER::~UIEDITBOXINNER()
+EditBoxImplementation::~EditBoxImplementation()
 {
 	if (pwszText)
 	{
@@ -124,13 +122,13 @@ UIEDITBOXINNER::~UIEDITBOXINNER()
 	ArchiveFreeCel(hCelFile);
 }
 
-DWORD UIEDITBOXINNER::SetDigitsOnly(DWORD dwArg)
+DWORD EditBoxImplementation::SetDigitsOnly(DWORD dwArg)
 {
 	dwDigitsOnly = dwArg;
 	return dwArg;
 }
 
-void UIEDITBOXINNER::Draw(void)
+void EditBoxImplementation::Draw(void)
 {
 	char szCursor[2];
 	DWORD dwLines;
@@ -173,8 +171,7 @@ void UIEDITBOXINNER::Draw(void)
 			{
 				D2LangUnicodestrcpy(pwszCursorText, pwszText);
 				pwszCursorText[nCaretPos] = 0;
-				D2WinFontDrawText(wszCursor, (DWORD)D2WinFontGetTextWidth(pwszCursorText) + (DWORD)nTextX,
-					nTextY, 0, 0);
+				D2WinFontDrawText(wszCursor, (DWORD)D2WinFontGetTextWidth(pwszCursorText) + (DWORD)nTextX, nTextY, 0, 0);
 			}
 			else
 				D2WinFontDrawText(wszCursor, nTextX, nTextY, 0, 0);
@@ -204,8 +201,7 @@ void UIEDITBOXINNER::Draw(void)
 					return;
 				D2LangUnicodestrcpy(wszLine, (const WORD *)ptLine->pwszText);
 				wszLine[nCut] = 0;
-				D2WinFontDrawText(wszCursor, (DWORD)D2WinFontGetTextWidth(wszLine) + (DWORD)nTextX,
-					nTextY + 20 * (nDrawn - 1), 0, 0);
+				D2WinFontDrawText(wszCursor, (DWORD)D2WinFontGetTextWidth(wszLine) + (DWORD)nTextX, nTextY + 20 * (nDrawn - 1), 0, 0);
 			}
 			else
 				D2WinFontDrawText(wszCursor, nTextX, nTextY + 20 * (nDrawn - 1), 0, 0);
@@ -220,7 +216,7 @@ void UIEDITBOXINNER::Draw(void)
 		D2WinFontDrawText(wszCursor, nTextX, nTextY, 0, 0);
 }
 
-DWORD UIEDITBOXINNER::SetValue(DWORD dwArg)
+DWORD EditBoxImplementation::SetValue(DWORD dwArg)
 {
 	char szNumber[20];
 	DWORD dwLength;
@@ -235,7 +231,7 @@ DWORD UIEDITBOXINNER::SetValue(DWORD dwArg)
 	return (DWORD)nTextLength;
 }
 
-DWORD UIEDITBOXINNER::SetText(DWORD dwArg)
+DWORD EditBoxImplementation::SetText(DWORD dwArg)
 {
 	D2LangUnicodewin2Unicode(pwszText, (const char *)dwArg, wMaxTextLength);
 	nCaretPos = D2LangUnicodestrlen(pwszText);
@@ -243,7 +239,7 @@ DWORD UIEDITBOXINNER::SetText(DWORD dwArg)
 	return (DWORD)nTextLength;
 }
 
-DWORD UIEDITBOXINNER::GetValue(void)
+int EditBoxImplementation::GetSelection(void)
 {
 	char szText[100];
 	int nValue;
@@ -255,30 +251,30 @@ DWORD UIEDITBOXINNER::GetValue(void)
 	return (DWORD)(nValue > (int)dwMaxValue ? 0 : nValue);
 }
 
-DWORD UIEDITBOXINNER::GetText(DWORD dwArg)
+DWORD EditBoxImplementation::GetText(DWORD dwArg)
 {
 	const WORD *pwszSrc = pwszText;
 
 	return (DWORD)D2LangUnicodetoUtf((char *)dwArg, pwszSrc, wMaxTextLength);
 }
 
-DWORD UIEDITBOXINNER::Nothing(void)
+DWORD EditBoxImplementation::Nothing(void)
 {
 	return 0;
 }
 
-DWORD UIEDITBOXINNER::OnButtonDown(_PARAMS *ptMsg)
+int EditBoxImplementation::OnMouseDown(_PARAMS *ptMsg)
 {
 	dwMouseDown = 1;
 	return 0;
 }
 
-DWORD UIEDITBOXINNER::OnMouseWheel(_PARAMS *ptMsg)
+DWORD EditBoxImplementation::OnMouseWheel(_PARAMS *ptMsg)
 {
 	return 0;
 }
 
-DWORD UIEDITBOXINNER::OnButtonUp(_PARAMS *ptMsg)
+int EditBoxImplementation::OnMouseUp(_PARAMS *ptMsg)
 {
 	if (dwMouseDown)
 	{
@@ -288,7 +284,7 @@ DWORD UIEDITBOXINNER::OnButtonUp(_PARAMS *ptMsg)
 	return 0;
 }
 
-DWORD UIEDITBOXINNER::OnChar(_PARAMS *ptMsg)
+DWORD EditBoxImplementation::OnChar(_PARAMS *ptMsg)
 {
 	DWORD dwLines;
 	char szText[2048];
@@ -330,8 +326,7 @@ DWORD UIEDITBOXINNER::OnChar(_PARAMS *ptMsg)
 		{
 			if (nCaretPos != nTextLength && nCaretPos != 0)
 			{
-				for (i = nCaretPos - 1;
-					i < (nTextLength < (int)wMaxTextLength ? nTextLength : (int)wMaxTextLength) - 1; i++)
+				for (i = nCaretPos - 1; i < (nTextLength < (int)wMaxTextLength ? nTextLength : (int)wMaxTextLength) - 1; i++)
 					pwszText[i] = pwszText[i + 1];
 			}
 			pwszText[nTextLength - 1] = 0;
@@ -387,9 +382,9 @@ DWORD UIEDITBOXINNER::OnChar(_PARAMS *ptMsg)
 			while (ptLine)
 			{
 				ptNext = ptLine->ptNext;
-	#line 513
+#line 513
 				D2FREE2(ptLine->pwszText);
-	#line 514
+#line 514
 				D2FREE2(ptLine);
 				ptLine = ptNext;
 			}
@@ -426,155 +421,154 @@ DWORD UIEDITBOXINNER::OnChar(_PARAMS *ptMsg)
 	return 1;
 }
 
-DWORD UIEDITBOXINNER::OnMouseMove(_PARAMS *ptMsg)
+DWORD EditBoxImplementation::OnMouseMove(_PARAMS *ptMsg)
 {
 	return 0;
 }
 
-DWORD UIEDITBOXINNER::OnUpKey(DWORD dwArg)
+int EditBoxImplementation::OnArrowUp(_PARAMS *ptMsg)
 {
 	return 0;
 }
 
-DWORD UIEDITBOXINNER::OnDownKey(DWORD dwArg)
+int EditBoxImplementation::OnArrowDown(_PARAMS *ptMsg)
 {
 	return 0;
 }
 
-void UIEDITBOXINNER::SetKeyFilter(PFNEDITBOXKEY pfnFilter)
+void EditBoxImplementation::SetKeyFilter(PFNEDITBOXKEY pfnFilter)
 {
 	pfnEditKey = pfnFilter;
 }
 
-DWORD UIEDITBOXINNER::SetWidth(DWORD dwArg)
+DWORD EditBoxImplementation::SetWidth(DWORD dwArg)
 {
 	nBoxWidth = (int)dwArg;
 	return dwArg;
 }
 
-DWORD UIEDITBOXINNER::SetKeyRepeat(DWORD dwArg)
+DWORD EditBoxImplementation::SetKeyRepeat(DWORD dwArg)
 {
 	dwKeyRepeat = dwArg;
 	return dwArg;
 }
 
-DWORD UIEDITBOXINNER::OnRightKey(DWORD dwArg)
+int EditBoxImplementation::OnArrowRight(_PARAMS *ptMsg)
 {
 	if (nCaretPos < nTextLength)
 		nCaretPos++;
 	return 1;
 }
 
-DWORD UIEDITBOXINNER::OnLeftKey(DWORD dwArg)
+int EditBoxImplementation::OnArrowLeft(_PARAMS *ptMsg)
 {
 	if (nCaretPos > 0)
 		nCaretPos--;
 	return 1;
 }
 
-UIEDITBOX::~UIEDITBOX()
+EditBoxWrapper::~EditBoxWrapper()
 {
 	if (ptInner)
 		delete ptInner;
 }
 
-UIEDITBOX::UIEDITBOX(int nX, int nY, int nWidth, int nLines, DWORD dwMax, DWORD dwMaxLength,
-	PFNUIWIDGET pfnAnswer, DWORD dwFont)
+EditBoxWrapper::EditBoxWrapper(int nX, int nY, int nWidth, int nLines, DWORD dwMax, DWORD dwMaxLength, PFNUIWIDGET pfnAnswer, DWORD dwFont)
 {
-	ptInner = new UIEDITBOXINNER(nX, nY, nWidth, nLines, dwMax, dwMaxLength, pfnAnswer, dwFont);
+	ptInner = new EditBoxImplementation(nX, nY, nWidth, nLines, dwMax, dwMaxLength, pfnAnswer, dwFont);
 }
 
-DWORD UIEDITBOX::OnMouseWheel(_PARAMS *ptMsg)
+DWORD EditBoxWrapper::OnMouseWheel(_PARAMS *ptMsg)
 {
 	return ptInner->OnMouseWheel(ptMsg);
 }
 
-DWORD UIEDITBOX::OnButtonDown(_PARAMS *ptMsg)
+int EditBoxWrapper::OnMouseDown(_PARAMS *ptMsg)
 {
-	return ptInner->OnButtonDown(ptMsg);
+	return ptInner->OnMouseDown(ptMsg);
 }
 
-DWORD UIEDITBOX::OnButtonUp(_PARAMS *ptMsg)
+int EditBoxWrapper::OnMouseUp(_PARAMS *ptMsg)
 {
-	return ptInner->OnButtonUp(ptMsg);
+	return ptInner->OnMouseUp(ptMsg);
 }
 
-DWORD UIEDITBOX::OnMouseMove(_PARAMS *ptMsg)
+DWORD EditBoxWrapper::OnMouseMove(_PARAMS *ptMsg)
 {
 	return ptInner->OnMouseMove(ptMsg);
 }
 
-void UIEDITBOX::Draw(void)
+void EditBoxWrapper::Draw(void)
 {
 	ptInner->Draw();
 }
 
-DWORD UIEDITBOX::OnChar(_PARAMS *ptMsg)
+DWORD EditBoxWrapper::OnChar(_PARAMS *ptMsg)
 {
 	return ptInner->OnChar(ptMsg);
 }
 
-DWORD UIEDITBOX::OnDownKey(DWORD dwArg)
+int EditBoxWrapper::OnArrowDown(_PARAMS *ptMsg)
 {
-	return ptInner->OnDownKey(dwArg);
+	return ptInner->OnArrowDown(ptMsg);
 }
 
-DWORD UIEDITBOX::OnUpKey(DWORD dwArg)
+int EditBoxWrapper::OnArrowUp(_PARAMS *ptMsg)
 {
-	return ptInner->OnUpKey(dwArg);
+	return ptInner->OnArrowUp(ptMsg);
 }
 
-DWORD UIEDITBOX::OnRightKey(DWORD dwArg)
+int EditBoxWrapper::OnArrowRight(_PARAMS *ptMsg)
 {
-	return ptInner->OnRightKey(dwArg);
+	return ptInner->OnArrowRight(ptMsg);
 }
 
-DWORD UIEDITBOX::OnLeftKey(DWORD dwArg)
+int EditBoxWrapper::OnArrowLeft(_PARAMS *ptMsg)
 {
-	return ptInner->OnLeftKey(dwArg);
+	return ptInner->OnArrowLeft(ptMsg);
 }
 
-DWORD UIEDITBOX::GetValue(void)
+int EditBoxWrapper::GetSelection(void)
 {
-	return ptInner->GetValue();
+	return ptInner->GetSelection();
 }
 
-DWORD UIEDITBOX::Nothing(DWORD dwArg)
+DWORD EditBoxWrapper::Nothing(DWORD dwArg)
 {
 	return ptInner->Nothing();
 }
 
-DWORD UIEDITBOX::SetValue(DWORD dwArg)
+DWORD EditBoxWrapper::SetValue(DWORD dwArg)
 {
 	return ptInner->SetValue(dwArg);
 }
 
-DWORD UIEDITBOX::SetText(DWORD dwArg)
+DWORD EditBoxWrapper::SetText(DWORD dwArg)
 {
 	return ptInner->SetText(dwArg);
 }
 
-DWORD UIEDITBOX::GetText(DWORD dwArg)
+DWORD EditBoxWrapper::GetText(DWORD dwArg)
 {
 	return ptInner->GetText(dwArg);
 }
 
-void UIEDITBOX::SetKeyFilter(PFNEDITBOXKEY pfnFilter)
+void EditBoxWrapper::SetKeyFilter(PFNEDITBOXKEY pfnFilter)
 {
 	ptInner->pfnEditKey = pfnFilter;
 }
 
-DWORD UIEDITBOX::SetWidth(DWORD dwArg)
+DWORD EditBoxWrapper::SetWidth(DWORD dwArg)
 {
 	return ptInner->SetWidth(dwArg);
 }
 
-DWORD UIEDITBOX::SetKeyRepeat(DWORD dwArg)
+DWORD EditBoxWrapper::SetKeyRepeat(DWORD dwArg)
 {
 	return ptInner->SetKeyRepeat(dwArg);
 }
 
-DWORD UIEDITBOX::SetDigitsOnly(DWORD dwArg)
+DWORD EditBoxWrapper::SetDigitsOnly(DWORD dwArg)
 {
 	return ptInner->SetDigitsOnly(dwArg);
 }

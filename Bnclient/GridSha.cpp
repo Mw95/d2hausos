@@ -1,18 +1,18 @@
 #include "Bnclient.h"
 
-#define GRID_KEYS			3
-#define GRID_BLOCK			64
+#define GRID_KEYS 3
+#define GRID_BLOCK 64
 
 struct GRIDSHA
 {
- 	int			anState[5];
- 	int			nBitsLow;
- 	int			nBitsHigh;
- 	BYTE		abBlock[GRID_BLOCK];
+	int anState[5];
+	int nBitsLow;
+	int nBitsHigh;
+	BYTE abBlock[GRID_BLOCK];
 };
 typedef GRIDSHA GRIDSHAS[GRID_KEYS];
 
-#define GRIDROL(x, n)		(((x) << (n)) | ((x) >> (32 - (n))))
+#define GRIDROL(x, n) (((x) << (n)) | ((x) >> (32 - (n))))
 
 static GRIDSHAS sgatSha;
 

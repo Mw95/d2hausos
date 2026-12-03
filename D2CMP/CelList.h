@@ -480,8 +480,7 @@ private:
 		ptElement->~T();
 		STORM_FREE(ptElement, STORM_TYPENAME(T));
 	}
-	virtual T *InternalNew(TSExplicitList<T, LIST_UNSETOFFSET> *ptList, DWORD dwExtraBytes,
-		DWORD dwFlags)
+	virtual T *InternalNew(TSExplicitList<T, LIST_UNSETOFFSET> *ptList, DWORD dwExtraBytes, DWORD dwFlags)
 	{
 		return ptList->NewNode(LINK_AFTER, dwExtraBytes, dwFlags);
 	}
@@ -509,13 +508,7 @@ public:
 				m_fullness -= 3;
 			else
 				m_fullness = 0;
-			for (T *ptEntry = m_slotlistarray[dwSlot].Head(), *ptDelete = NULL; (INT_PTR)ptEntry > 0;
-				ptDelete
-					? (ptEntry = m_slotlistarray[dwSlot].FreeElement(ptEntry),
-						ptEntry = (INT_PTR)ptDelete > 0 ? ptEntry : NULL,
-						ptDelete = NULL,
-						ptEntry)
-					: ptEntry = m_slotlistarray[dwSlot].LinkNext(ptEntry))
+			for (T *ptEntry = m_slotlistarray[dwSlot].Head(), *ptDelete = NULL; (INT_PTR)ptEntry > 0; ptDelete ? (ptEntry = m_slotlistarray[dwSlot].FreeElement(ptEntry), ptEntry = (INT_PTR)ptDelete > 0 ? ptEntry : NULL, ptDelete = NULL, ptEntry) : ptEntry = m_slotlistarray[dwSlot].LinkNext(ptEntry))
 			{
 				if (++m_fullness > 13)
 				{
@@ -534,13 +527,7 @@ public:
 	}
 	T *Ptr(UINT dwHashVal, const K &tKey)
 	{
-		for (T *ptElement = m_slotlistarray[dwHashVal & m_hashmask].Head(), *ptDelete = NULL; (INT_PTR)ptElement > 0;
-			ptDelete
-				? (ptElement = m_slotlistarray[dwHashVal & m_hashmask].FreeElement(ptElement),
-					ptElement = (INT_PTR)ptDelete > 0 ? ptElement : NULL,
-					ptDelete = NULL,
-					ptElement)
-				: ptElement = m_slotlistarray[dwHashVal & m_hashmask].LinkNext(ptElement))
+		for (T *ptElement = m_slotlistarray[dwHashVal & m_hashmask].Head(), *ptDelete = NULL; (INT_PTR)ptElement > 0; ptDelete ? (ptElement = m_slotlistarray[dwHashVal & m_hashmask].FreeElement(ptElement), ptElement = (INT_PTR)ptDelete > 0 ? ptElement : NULL, ptDelete = NULL, ptElement) : ptElement = m_slotlistarray[dwHashVal & m_hashmask].LinkNext(ptElement))
 		{
 			DWORD dwElementHash = ptElement->m_hashval;
 
@@ -630,8 +617,7 @@ private:
 		ptElement->~T();
 		STORM_FREE(ptElement, STORM_TYPENAME(T));
 	}
-	virtual T *InternalNew(TSExplicitList<T, LIST_UNSETOFFSET> *ptList, DWORD dwExtraBytes,
-		DWORD dwFlags)
+	virtual T *InternalNew(TSExplicitList<T, LIST_UNSETOFFSET> *ptList, DWORD dwExtraBytes, DWORD dwFlags)
 	{
 		if (N)
 		{

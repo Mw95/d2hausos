@@ -188,11 +188,7 @@ static void __fastcall MonUniqueRollName(UNIT *ptUnit, DWORD eMod, BOOL fUnique)
 		for (i = 0; i < 5; i++)
 			wszCopy[i].wChar = 0;
 		D2LangUnicodestrncpy(wszCopy, (const WORD *)D2LangStrGetStringByIndex(3220), 10);
-		UIInvFormatText((WORD *)wszText,
-			(const WORD *)D2LangStrGetStringByIndex(1720),
-			ptMonStats->awName,
-			(const WORD *)D2LangStrGetStringByIndex(3220),
-			0);
+		UIInvFormatText((WORD *)wszText, (const WORD *)D2LangStrGetStringByIndex(1720), ptMonStats->awName, (const WORD *)D2LangStrGetStringByIndex(3220), 0);
 		MonsterSetName(ptMonData, (const WORD *)wszText);
 	}
 	else
@@ -228,19 +224,10 @@ static void __fastcall MonUniqueRollName(UNIT *ptUnit, DWORD eMod, BOOL fUnique)
 			MonsterSetName(ptMonData, (const WORD *)D2LangStrGetStringByIndex(3060));
 			return;
 		}
-		UIInvFormatText((WORD *)wszText,
-			(const WORD *)D2LangStrGetStringByIndex(1721),
-			D2CommonMonsterTblsGetRandomUniquePrefix(ptUnit),
-			D2CommonMonsterTblsRollUniqueSuffix(ptUnit),
-			0);
+		UIInvFormatText((WORD *)wszText, (const WORD *)D2LangStrGetStringByIndex(1721), D2CommonMonsterTblsGetRandomUniquePrefix(ptUnit), D2CommonMonsterTblsRollUniqueSuffix(ptUnit), 0);
 		if (D2CommonSeedRand(ptSeed, 100) < 50)
 		{
-			UIInvFormatText((WORD *)wszText,
-				(const WORD *)D2LangStrGetStringByIndex(1722),
-				D2CommonMonsterTblsGetRandomUniquePrefix(ptUnit),
-				D2CommonMonsterTblsRollUniqueSuffix(ptUnit),
-				D2CommonMonsterTblsRollUniqueAppellation(ptUnit),
-				0);
+			UIInvFormatText((WORD *)wszText, (const WORD *)D2LangStrGetStringByIndex(1722), D2CommonMonsterTblsGetRandomUniquePrefix(ptUnit), D2CommonMonsterTblsRollUniqueSuffix(ptUnit), D2CommonMonsterTblsRollUniqueAppellation(ptUnit), 0);
 		}
 		MonsterSetName(ptMonData, (const WORD *)wszText);
 	}
@@ -259,13 +246,11 @@ static void __fastcall MonUniqueCreateLight(UNIT *ptUnit, DWORD eMod, BOOL fUniq
 	if (MonsterTestDataFlag(CMonsterData(ptUnit), 4))
 	{
 		ptSeed = (D2SEED *)&ptUnit->tSeed;
-		dwLight = (DWORD)DLightMapCreateLight(ptUnit, 0, 7, 255, (BYTE)D2CommonSeedRand(ptSeed, 256),
-			(BYTE)D2CommonSeedRand(ptSeed, 256), (BYTE)D2CommonSeedRand(ptSeed, 256));
+		dwLight = (DWORD)DLightMapCreateLight(ptUnit, 0, 7, 255, (BYTE)D2CommonSeedRand(ptSeed, 256), (BYTE)D2CommonSeedRand(ptSeed, 256), (BYTE)D2CommonSeedRand(ptSeed, 256));
 	}
 	else
 	{
-		dwLight = (DWORD)DLightMapCreateLight(ptUnit, 0, 7, 255, ptMonStats->LightR, ptMonStats->LightG,
-			ptMonStats->LightB);
+		dwLight = (DWORD)DLightMapCreateLight(ptUnit, 0, 7, 255, ptMonStats->LightR, ptMonStats->LightG, ptMonStats->LightB);
 	}
 	ptUnit->field_84 = dwLight;
 	UnitSetLightRadius(ptUnit, DLightMapGetRadius((LIGHT *)dwLight));
@@ -432,14 +417,12 @@ static void __fastcall MonUniqueSpawnDeathMissiles(UNIT *ptUnit, DWORD eMod, BOO
 		return;
 	if (eMod == 10)
 	{
-		MissileSpawnTowardsPosition(ptUnit, MISSILE_CORPSEPOISONCLOUD, D2CommonUnitGetX(ptUnit),
-			D2CommonUnitGetY(ptUnit), D2CommonStatsUnitGetValue(ptUnit, 12));
+		MissileSpawnTowardsPosition(ptUnit, MISSILE_CORPSEPOISONCLOUD, D2CommonUnitGetX(ptUnit), D2CommonUnitGetY(ptUnit), D2CommonStatsUnitGetValue(ptUnit, 12));
 		return;
 	}
 	if (eMod == 18)
 	{
-		SkillsSpawnMissileCircleAtUnit(ptUnit, ptUnit, MISSILE_COLDUNIQUE, 65535,
-			D2CommonStatsUnitGetValue(ptUnit, 12), D2CommonMissileTblsGetVel(MISSILE_FROSTNOVA));
+		SkillsSpawnMissileCircleAtUnit(ptUnit, ptUnit, MISSILE_COLDUNIQUE, 65535, D2CommonStatsUnitGetValue(ptUnit, 12), D2CommonMissileTblsGetVel(MISSILE_FROSTNOVA));
 	}
 }
 
@@ -744,8 +727,7 @@ void __fastcall MonUniqueWriteModsText(UNIT *ptUnit, WORD *pwszText)
 		{
 			if (i)
 				D2LangUnicodestrcat(pwszText, sgwszSeparator);
-			D2LangUnicodestrcat(pwszText,
-				(const WORD *)D2LangStrGetStringByIndex(sgtUniqueMods.sgawUniqueModName[eMod]));
+			D2LangUnicodestrcat(pwszText, (const WORD *)D2LangStrGetStringByIndex(sgtUniqueMods.sgawUniqueModName[eMod]));
 		}
 	}
 }

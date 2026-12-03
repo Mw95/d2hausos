@@ -10,9 +10,7 @@ static __inline void sLevelGenerate(DRLGLEVEL *ptLevel);
 DWORD __fastcall DrlgActGetLevelAt(DRLGACTCTX *ptAct, int nX, int nY);
 void __fastcall DrlgActInitRooms(DRLGACTCTX *ptAct);
 
-DRLGACTCTX *__fastcall DrlgNewAct(ACT *ptOwner, BYTE bAct, struct HD2ARCHIVE__ *hArchive, DWORD dwMapSeed,
-	int nInitLevel, DWORD dwFlags, DWORD dwGame, PFNDRLGROOMBUILT pfnRoomBuilt,
-	PFNDRLGTOWNPLACED pfnTownPlaced)
+DRLGACTCTX *__fastcall DrlgNewAct(ACT *ptOwner, BYTE bAct, struct HD2ARCHIVE__ *hArchive, DWORD dwMapSeed, int nInitLevel, DWORD dwFlags, DWORD dwGame, PFNDRLGROOMBUILT pfnRoomBuilt, PFNDRLGTOWNPLACED pfnTownPlaced)
 {
 	void *pPool;
 	DRLGACTCTX *ptAct;
@@ -154,8 +152,7 @@ static void __fastcall sFreeLevelContents(void *pPool, DRLGLEVEL *ptLevel, BOOL 
 	}
 	memset(ptLevel->atPresetMarks, 0, sizeof(ptLevel->atPresetMarks));
 	ptLevel->nNumPresetMarks = 0;
-	memset(ptLevel->anWarpRoomX, 0, sizeof(ptLevel->anWarpRoomX) + sizeof(ptLevel->anWarpRoomY) +
-		sizeof(ptLevel->nNumWarpRooms));
+	memset(ptLevel->anWarpRoomX, 0, sizeof(ptLevel->anWarpRoomX) + sizeof(ptLevel->anWarpRoomY) + sizeof(ptLevel->nNumWarpRooms));
 	if (!fKeep && ptLevel->pnJungleDefs)
 	{
 #line 139
@@ -275,8 +272,7 @@ static __inline BOOL sLevelReleaseVisRooms(DRLGLEVEL *ptLevel)
 		}
 		for (; ptRoom; ptRoom = ptRoom->ptLevelNext)
 		{
-			if ((dwMask & ptRoom->dwFlags) &&
-				(ptRoom->bRing < 4 || (ptRoom->dwFlags & 1048576)))
+			if ((dwMask & ptRoom->dwFlags) && (ptRoom->bRing < 4 || (ptRoom->dwFlags & 1048576)))
 				return FALSE;
 		}
 		for (ptRoom = ptVisLevel->ptRoomFirst; ptRoom; ptRoom = ptRoom->ptLevelNext)
@@ -411,8 +407,7 @@ void __fastcall DrlgRoomNewGameRoom(DRLGACTCTX *ptAct, ROOM *ptRoom)
 			dwFlags = 4;
 		else if (ptRoom->dwGameRoomFlags & 1)
 			dwFlags = 1;
-		ptRoom->ptGameRoom = DungeonNewRoom(ptAct->ptOwnerAct, ptRoom, atRects, ptArrays,
-			SeedNext(&ptRoom->tSeed), dwFlags);
+		ptRoom->ptGameRoom = DungeonNewRoom(ptAct->ptOwnerAct, ptRoom, atRects, ptArrays, SeedNext(&ptRoom->tSeed), dwFlags);
 	}
 }
 
@@ -755,8 +750,7 @@ BYTE __stdcall DrlgGetLevelTypeAct(int nType)
 	return ((PTLVLTYPESTXT)D2CommonLvlTblsGetLevelTypeDef(nType))->Act;
 }
 
-void __fastcall DrlgCountAnimTiles(ROOM *ptRoom, DRLGGRID *ptGrid, DRLGGRID *ptOrient, int nOrient,
-	BOOL fRight, BOOL fBottom)
+void __fastcall DrlgCountAnimTiles(ROOM *ptRoom, DRLGGRID *ptGrid, DRLGGRID *ptOrient, int nOrient, BOOL fRight, BOOL fBottom)
 {
 	void *phTiles[40];
 	PTDRLGTILEARRAYS ptArrays;
@@ -791,8 +785,7 @@ void __fastcall DrlgCountAnimTiles(ROOM *ptRoom, DRLGGRID *ptGrid, DRLGGRID *ptO
 				bCode = 0;
 				bSub = 0;
 			}
-			dwCount = D2CMPTileLibraryFindTiles(ptRoom->apTileProjects, nTileOrient, bCode, bSub, phTiles,
-				40);
+			dwCount = D2CMPTileLibraryFindTiles(ptRoom->apTileProjects, nTileOrient, bCode, bSub, phTiles, 40);
 			if (!dwCount || !(D2CMPTileGetFlags(phTiles[0]) & 256))
 				continue;
 			if (dwCell & 2)

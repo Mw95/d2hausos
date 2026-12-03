@@ -49,8 +49,7 @@ void __fastcall A1Q6IntroInit(QUEST *pQuest  )
 	pQuest->pActiveFilter = A2Q0IntroActive;
 }
 
-void __fastcall A2Q0IntroMet(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A2Q0IntroMet(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	int nNpcClass;
 	WORD wMessage;
@@ -94,8 +93,7 @@ void __fastcall A2Q0IntroMet(QUEST *pQuest  , QUESTPARAM *pqParam
 	}
 }
 
-void __fastcall A2Q0IntroTalk(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A2Q0IntroTalk(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	UNIT *hPlayer;
 	int nNpcClass;
@@ -138,8 +136,7 @@ void __fastcall A2Q0IntroTalk(QUEST *pQuest  , QUESTPARAM *pqParam
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 0);
 }
 
-BYTE __fastcall A2Q0IntroActive(QUEST *pQuest  , int nNpcClass,
-	UNIT *hPlayer  , void *pPlayerRecord)
+BYTE __fastcall A2Q0IntroActive(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer  , void *pPlayerRecord)
 {
 	return FALSE;
 }
@@ -169,8 +166,7 @@ void __fastcall A2Q0Init(QUEST *pQuest  )
 	QuestsPlayersClear(pPlayers);
 }
 
-void __fastcall A2Q0Met(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A2Q0Met(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	GAME *ptGame;
 	void *pRecord;
@@ -194,8 +190,7 @@ void __fastcall A2Q0Met(QUEST *pQuest  , QUESTPARAM *pqParam
 		QuestsPlayersAdd((QUESTPLAYERS *)pQuest->pQuestRecord, pqParam->hPlayer->dwId);
 }
 
-void __fastcall A2Q0Talk(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A2Q0Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	GAME *ptGame;
 	int nNpcClass;
@@ -225,8 +220,7 @@ void __fastcall A2Q0Talk(QUEST *pQuest  , QUESTPARAM *pqParam
 	A1Q4RemovePlayer(pQuest->ptGame, pqParam->hPlayer);
 }
 
-BYTE __fastcall A2Q0Active(QUEST *pQuest  , int nNpcClass,
-	UNIT *hPlayer  , void *pPlayerRecord)
+BYTE __fastcall A2Q0Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer  , void *pPlayerRecord)
 {
 	if (nNpcClass == 201 && !D2CommonStepTestGridBit(pPlayerRecord, 8, 0))
 		return TRUE;

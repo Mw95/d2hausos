@@ -6,8 +6,8 @@
 #include "../DATATBLS/DataTbls.h"
 #include "FogImports.h"
 
-#define EXCELMAXCELLS	256
-#define SYM_EOL			10
+#define EXCELMAXCELLS 256
+#define SYM_EOL 10
 
 void __stdcall ExcelFileFree(PTEXCELFILE ptFile);
 
@@ -26,7 +26,7 @@ PTEXCELFILE __stdcall ExcelOpen(char *pBuffer, int nSize)
 	file->pszFirstRow = NULL;
 	file->dwRowCount = 0;
 	file->nCellCount = 0;
-	for (data = pBuffer; data < pEnd; )
+	for (data = pBuffer; data < pEnd;)
 	{
 		c = *data++;
 		if (c == '\t')
@@ -94,9 +94,9 @@ DWORD __stdcall ExcelFileGetRowCount(PTEXCELFILE ptFile)
 
 struct EXCELNAMENODE
 {
-	struct EXCELNAMENODE	*field_00;
-	DWORD		field_04;
-	PTEXCELCOLDESC	field_08;
+	struct EXCELNAMENODE *field_00;
+	DWORD field_04;
+	PTEXCELCOLDESC field_08;
 };
 
 static inline DWORD ExcelHashBucket(DWORD dwHash)
@@ -152,8 +152,7 @@ static inline DWORD ExcelMapColumns(PTEXCELFILE file, PTEXCELCOLDESC ptDataTable
 		dwHash = StormSStrHash(pszCell, 0, 0);
 		for (ptName = aptBuckets[ExcelHashBucket(dwHash)]; ptName; ptName = ptName->field_00)
 		{
-			if (ptName->field_04 == dwHash &&
-				!StormSStrCmpI(pszCell, ptName->field_08->pszName, 2147483647))
+			if (ptName->field_04 == dwHash && !StormSStrCmpI(pszCell, ptName->field_08->pszName, 2147483647))
 				break;
 		}
 		if (ptName)
@@ -171,8 +170,7 @@ static inline DWORD ExcelMapColumns(PTEXCELFILE file, PTEXCELCOLDESC ptDataTable
 	{
 		if (ptName->field_04)
 		{
-			if (ptName->field_08->nType != EXCEL_TYPE_OPTSTRING &&
-				ptName->field_08->nType != EXCEL_TYPE_OPTBYTE)
+			if (ptName->field_08->nType != EXCEL_TYPE_OPTSTRING && ptName->field_08->nType != EXCEL_TYPE_OPTBYTE)
 				FogErrorManagerLog("Excel attribute '%s' not found in file", ptName->field_08->pszName);
 			awColumns[nColumns++] = (WORD)(ptName->field_08 - ptDataTable);
 		}
@@ -180,8 +178,7 @@ static inline DWORD ExcelMapColumns(PTEXCELFILE file, PTEXCELCOLDESC ptDataTable
 	return nColumns;
 }
 
-void __stdcall ExcelParseRecords(PTEXCELFILE file, PTEXCELCOLDESC ptDataTable, BYTE *pRecords, DWORD nMemHgt,
-	DWORD nMemSpan)
+void __stdcall ExcelParseRecords(PTEXCELFILE file, PTEXCELCOLDESC ptDataTable, BYTE *pRecords, DWORD nMemHgt, DWORD nMemSpan)
 {
 	WORD awColumns[EXCELMAXCELLS];
 	PTEXCELCOLDESC ptData;

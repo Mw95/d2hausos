@@ -173,8 +173,7 @@ static inline void SBigArrayCopyInline(BIGBUFFER *ptArray, DWORD dwCount, const 
 
 	ptArray->m_alloc = dwCount;
 	if (ptArray->m_data || dwCount)
-		ptArray->m_data = (UINT *)SMemReAlloc(ptArray->m_data, dwCount * sizeof(DWORD), SBIG_TAG_UINT,
-			SBIG_TAG_LINE, 0);
+		ptArray->m_data = (UINT *)SMemReAlloc(ptArray->m_data, dwCount * sizeof(DWORD), SBIG_TAG_UINT, SBIG_TAG_LINE, 0);
 	for (dwIndex = 0; dwIndex < dwCount; dwIndex++)
 		SBigArrayConstruct(&ptArray->m_data[dwIndex], pdwSource++);
 	ptArray->m_count = dwCount;
@@ -326,8 +325,7 @@ void __stdcall SBigDel(BIGDATA *ptBig)
 	delete ptBig;
 }
 
-void __fastcall SBigBufferDiv(BIGBUFFER *ptQuot, BIGBUFFER *ptRem, BIGBUFFER *ptA, BIGBUFFER *ptB,
-	BIGSTACK *ptStack);
+void __fastcall SBigBufferDiv(BIGBUFFER *ptQuot, BIGBUFFER *ptRem, BIGBUFFER *ptA, BIGBUFFER *ptB, BIGSTACK *ptStack);
 
 void __stdcall SBigDiv(BIGDATA *ptQuot, BIGDATA *ptA, BIGDATA *ptB)
 {
@@ -340,8 +338,7 @@ void __stdcall SBigDiv(BIGDATA *ptQuot, BIGDATA *ptA, BIGDATA *ptB)
 	ptQuot->Stack().Free(dwCount);
 }
 
-void __fastcall SBigDivSmall(BIGBUFFER *ptQuot, UINT *pdwRem, const BIGBUFFER *ptA,
-	unsigned __int64 qwDivisor);
+void __fastcall SBigDivSmall(BIGBUFFER *ptQuot, UINT *pdwRem, const BIGBUFFER *ptA, unsigned __int64 qwDivisor);
 DWORD __fastcall SBigHighBit(const BIGBUFFER *ptBig);
 void __fastcall SBigMulSmall(BIGBUFFER *ptDest, const BIGBUFFER *ptA, unsigned __int64 qwValue);
 void __fastcall SBigBufferSetZero(BIGBUFFER *ptBig);
@@ -349,8 +346,7 @@ void __fastcall SBigBufferShl(BIGBUFFER *ptDest, const BIGBUFFER *ptSource, DWOR
 void __fastcall SBigBufferShr(BIGBUFFER *ptDest, const BIGBUFFER *ptSource, DWORD dwBits);
 void __fastcall SBigBufferSubtract(BIGBUFFER *ptDest, const BIGBUFFER *ptA, const BIGBUFFER *ptB);
 
-void __fastcall SBigBufferDiv(BIGBUFFER *ptQuot, BIGBUFFER *ptRem, BIGBUFFER *ptA, BIGBUFFER *ptB,
-	BIGSTACK *ptStack)
+void __fastcall SBigBufferDiv(BIGBUFFER *ptQuot, BIGBUFFER *ptRem, BIGBUFFER *ptA, BIGBUFFER *ptB, BIGSTACK *ptStack)
 {
 	DWORD dwCount;
 	DWORD dwLenA;
@@ -412,8 +408,7 @@ void __fastcall SBigBufferDiv(BIGBUFFER *ptQuot, BIGBUFFER *ptRem, BIGBUFFER *pt
 	ptStack->Free(dwCount);
 }
 
-void __fastcall SBigDivSmall(BIGBUFFER *ptQuot, UINT *pdwRem, const BIGBUFFER *ptA,
-	unsigned __int64 qwDivisor)
+void __fastcall SBigDivSmall(BIGBUFFER *ptQuot, UINT *pdwRem, const BIGBUFFER *ptA, unsigned __int64 qwDivisor)
 {
 	unsigned __int64 qwRem;
 	DWORD dwLimb;
@@ -537,13 +532,11 @@ void __fastcall SBigBufferSubtract(BIGBUFFER *ptDest, const BIGBUFFER *ptA, cons
 	ptDest->SetLength(dwLimb);
 }
 
-void __fastcall SBigBufferFindPrime(BIGBUFFER *ptDest, DWORD dwBits, BIGBUFFER *ptSeed, BIGBUFFER *ptExponent,
-	BIGSTACK *ptStack);
+void __fastcall SBigBufferFindPrime(BIGBUFFER *ptDest, DWORD dwBits, BIGBUFFER *ptSeed, BIGBUFFER *ptExponent, BIGSTACK *ptStack);
 
 void __stdcall SBigFindPrime(BIGDATA *ptDest, DWORD dwBits, BIGDATA *ptSeed, BIGDATA *ptExponent)
 {
-	SBigBufferFindPrime(&ptDest->Number(), dwBits, &ptSeed->Number(), &ptExponent->Number(),
-		&ptDest->Stack());
+	SBigBufferFindPrime(&ptDest->Number(), dwBits, &ptSeed->Number(), &ptExponent->Number(), &ptDest->Stack());
 }
 
 void __fastcall SBigBufferSetPowerOfTwo(BIGBUFFER *ptBig, DWORD dwBit);
@@ -553,8 +546,7 @@ BOOL __fastcall SBigBufferIsEven(const BIGBUFFER *ptBig);
 BOOL __fastcall SBigBufferIsOne(BIGBUFFER *ptBig);
 BOOL __fastcall SBigBufferIsPrime(BIGBUFFER *ptBig, BIGSTACK *ptStack);
 
-void __fastcall SBigBufferFindPrime(BIGBUFFER *ptDest, DWORD dwBits, BIGBUFFER *ptSeed, BIGBUFFER *ptExponent,
-	BIGSTACK *ptStack)
+void __fastcall SBigBufferFindPrime(BIGBUFFER *ptDest, DWORD dwBits, BIGBUFFER *ptSeed, BIGBUFFER *ptExponent, BIGSTACK *ptStack)
 {
 	DWORD dwCount;
 	BIGBUFFER *ptStep;
@@ -653,10 +645,8 @@ BOOL __fastcall SBigBufferIsOne(BIGBUFFER *ptBig)
 }
 
 DWORD __fastcall SBigLowBit(const BIGBUFFER *ptBig);
-void __fastcall SBigBufferMulMod(BIGBUFFER *ptDest, BIGBUFFER *ptA, BIGBUFFER *ptB, BIGBUFFER *ptMod,
-	BIGSTACK *ptStack);
-void __fastcall SBigBufferPowMod(BIGBUFFER *ptDest, BIGBUFFER *ptBase, BIGBUFFER *ptExponent,
-	BIGBUFFER *ptMod, BIGSTACK *ptStack);
+void __fastcall SBigBufferMulMod(BIGBUFFER *ptDest, BIGBUFFER *ptA, BIGBUFFER *ptB, BIGBUFFER *ptMod, BIGSTACK *ptStack);
+void __fastcall SBigBufferPowMod(BIGBUFFER *ptDest, BIGBUFFER *ptBase, BIGBUFFER *ptExponent, BIGBUFFER *ptMod, BIGSTACK *ptStack);
 void __fastcall SBigSetUnsigned(BIGBUFFER *ptBig, DWORD dwValue);
 
 static inline DWORD SBigCopyLowBit(BIGBUFFER *ptDest, const BIGBUFFER *ptSource)
@@ -769,11 +759,9 @@ DWORD __fastcall SBigLowBit(const BIGBUFFER *ptBig)
 	return 0;
 }
 
-void __fastcall SBigBufferMul(BIGBUFFER *ptDest, const BIGBUFFER *ptA, const BIGBUFFER *ptB,
-	BIGSTACK *ptStack);
+void __fastcall SBigBufferMul(BIGBUFFER *ptDest, const BIGBUFFER *ptA, const BIGBUFFER *ptB, BIGSTACK *ptStack);
 
-void __fastcall SBigBufferMulMod(BIGBUFFER *ptDest, BIGBUFFER *ptA, BIGBUFFER *ptB, BIGBUFFER *ptMod,
-	BIGSTACK *ptStack)
+void __fastcall SBigBufferMulMod(BIGBUFFER *ptDest, BIGBUFFER *ptA, BIGBUFFER *ptB, BIGBUFFER *ptMod, BIGSTACK *ptStack)
 {
 	DWORD dwCount;
 	BIGBUFFER *ptProduct;
@@ -785,8 +773,7 @@ void __fastcall SBigBufferMulMod(BIGBUFFER *ptDest, BIGBUFFER *ptA, BIGBUFFER *p
 	ptStack->Free(dwCount);
 }
 
-void __fastcall SBigBufferMul(BIGBUFFER *ptDest, const BIGBUFFER *ptA, const BIGBUFFER *ptB,
-	BIGSTACK *ptStack)
+void __fastcall SBigBufferMul(BIGBUFFER *ptDest, const BIGBUFFER *ptA, const BIGBUFFER *ptB, BIGSTACK *ptStack)
 {
 	BIGBUFFER *ptWork;
 	DWORD dwA;
@@ -821,8 +808,7 @@ void __fastcall SBigBufferMul(BIGBUFFER *ptDest, const BIGBUFFER *ptA, const BIG
 void __fastcall SBigBufferSetOne(BIGBUFFER *ptBig);
 void __fastcall SBigBufferSquare(BIGBUFFER *ptDest, const BIGBUFFER *ptA, BIGSTACK *ptStack);
 
-void __fastcall SBigBufferPowMod(BIGBUFFER *ptDest, BIGBUFFER *ptBase, BIGBUFFER *ptExponent,
-	BIGBUFFER *ptMod, BIGSTACK *ptStack)
+void __fastcall SBigBufferPowMod(BIGBUFFER *ptDest, BIGBUFFER *ptBase, BIGBUFFER *ptExponent, BIGBUFFER *ptMod, BIGSTACK *ptStack)
 {
 	DWORD dwCount;
 	DWORD dwLimb;
@@ -1229,8 +1215,7 @@ void __fastcall SBigBufferPow(BIGBUFFER *ptDest, BIGBUFFER *ptBase, DWORD dwExpo
 
 void __stdcall SBigPowMod(BIGDATA *ptDest, BIGDATA *ptBase, BIGDATA *ptExponent, BIGDATA *ptMod)
 {
-	SBigBufferPowMod(&ptDest->Number(), &ptBase->Number(), &ptExponent->Number(), &ptMod->Number(),
-		&ptDest->Stack());
+	SBigBufferPowMod(&ptDest->Number(), &ptBase->Number(), &ptExponent->Number(), &ptMod->Number(), &ptDest->Stack());
 }
 
 void __fastcall SBigBufferRand(BIGBUFFER *ptDest, BIGBUFFER *ptMod, BIGBUFFER *ptState, BIGSTACK *ptStack);

@@ -20,8 +20,7 @@ static BOOL __fastcall SkillsNecSpawnCurseCast(UNIT *ptUnit, int nLevel);
 static BOOL __fastcall SkillsNecOnBonePrisonStart(UNIT *ptUnit, int nLevel);
 static BOOL __fastcall SkillsNecOnIronGolemStart(UNIT *ptUnit, int nLevel);
 static void __fastcall SkillsNecOnAmplifyDamageUse(UNIT *ptUnit, int nLevel);
-static void __fastcall SkillsNecSpawnCurseCenter(UNIT *ptUnit, int nLevel, DWORD dwSpawnMissile,
-	DWORD dwSkill);
+static void __fastcall SkillsNecSpawnCurseCenter(UNIT *ptUnit, int nLevel, DWORD dwSpawnMissile, DWORD dwSkill);
 static void __fastcall SkillsNecOnWeakenUse(UNIT *ptUnit, int nLevel);
 static void __fastcall SkillsNecOnDimVisionUse(UNIT *ptUnit, int nLevel);
 static void __fastcall SkillsNecOnIronMaidenUse(UNIT *ptUnit, int nLevel);
@@ -204,8 +203,7 @@ void __fastcall SkillsNecOnCorpseExplosionUse(UNIT *ptUnit, int nLevel)
 
 static void __fastcall SkillsNecOnPoisonNovaUse(UNIT *ptUnit, int nLevel)
 {
-	SkillsSpawnMissileCircleAtUnit(ptUnit, ptUnit, MISSILE_POISONNOVA, 65535, (DWORD)nLevel,
-		D2CommonMissileTblsGetVel(MISSILE_POISONNOVA));
+	SkillsSpawnMissileCircleAtUnit(ptUnit, ptUnit, MISSILE_POISONNOVA, 65535, (DWORD)nLevel, D2CommonMissileTblsGetVel(MISSILE_POISONNOVA));
 }
 
 static BOOL __fastcall SkillsNecOnRaiseSkeletonStart(UNIT *ptUnit, int nLevel)
@@ -280,8 +278,7 @@ static void __fastcall SkillsNecOnAmplifyDamageUse(UNIT *ptUnit, int nLevel)
 	SkillsNecSpawnCurseCenter(ptUnit, nLevel, 181, SKILL_NECROMANCER_START);
 }
 
-static void __fastcall SkillsNecSpawnCurseCenter(UNIT *ptUnit, int nLevel, DWORD dwSpawnMissile,
-	DWORD dwSkill)
+static void __fastcall SkillsNecSpawnCurseCenter(UNIT *ptUnit, int nLevel, DWORD dwSpawnMissile, DWORD dwSkill)
 {
 	CMISSILEARGS tCreate;
 	int nX;

@@ -186,12 +186,7 @@ UNIT * __fastcall AiFindAllyFn(GAME *ptGame, UNIT *hUnit, UNIT *hCandidate, AIFI
 
 	if (hCandidate->eType != UNIT_MONSTER || hUnit == hCandidate)
 		return NULL;
-	if ((hUnit->eType == UNIT_MONSTER || hUnit->eType == UNIT_PLAYER)
-		&& !D2CommonDungeonRoomIsTown(D2CommonUnitGetPathRoom(hCandidate))
-		&& (hCandidate->dwFlags0 & 4)
-		&& !SUnitIsDead(hCandidate)
-		&& !SUnitIsDead(hUnit)
-		&& SUnitIsHostile(ptGame, hUnit, hCandidate))
+	if ((hUnit->eType == UNIT_MONSTER || hUnit->eType == UNIT_PLAYER) && !D2CommonDungeonRoomIsTown(D2CommonUnitGetPathRoom(hCandidate)) && (hCandidate->dwFlags0 & 4) && !SUnitIsDead(hCandidate) && !SUnitIsDead(hUnit) && SUnitIsHostile(ptGame, hUnit, hCandidate))
 		return NULL;
 	nX = (int)D2CommonUnitGetX(hUnit);
 	nDx = nX - (int)D2CommonUnitGetX(hCandidate);
@@ -241,10 +236,7 @@ UNIT * __fastcall AiFindNearFn(GAME *ptGame, UNIT *hUnit, UNIT *hCandidate, AIFI
 	AIGENERAL *ptAi;
 	DWORD dwLogic;
 
-	if ((hCandidate->eType == UNIT_MONSTER || hCandidate->eType == UNIT_PLAYER)
-		&& (hCandidate->dwFlags0 & 4)
-		&& !SUnitIsDead(hCandidate)
-		&& SUnitIsHostile(ptGame, hUnit, hCandidate))
+	if ((hCandidate->eType == UNIT_MONSTER || hCandidate->eType == UNIT_PLAYER) && (hCandidate->dwFlags0 & 4) && !SUnitIsDead(hCandidate) && SUnitIsHostile(ptGame, hUnit, hCandidate))
 	{
 		nDx = (int)D2CommonUnitGetX(hCandidate) - (int)D2CommonUnitGetX(hUnit);
 		nDy = (int)D2CommonUnitGetY(hCandidate) - (int)D2CommonUnitGetY(hUnit);
@@ -282,15 +274,12 @@ UNIT * __fastcall AiFindNearFn(GAME *ptGame, UNIT *hUnit, UNIT *hCandidate, AIFI
 		}
 		return NULL;
 	}
-	if (hCandidate->eType == UNIT_MONSTER && hUnit->eType != UNIT_PLAYER
-		&& D2CommonStatsUnitGetAlignment(hUnit) == ALIGN_FRIENDLY && ptFind->tNear.bCheck
-		&& !D2CommonMonsterUnitTestFieldC(hCandidate))
+	if (hCandidate->eType == UNIT_MONSTER && hUnit->eType != UNIT_PLAYER && D2CommonStatsUnitGetAlignment(hUnit) == ALIGN_FRIENDLY && ptFind->tNear.bCheck && !D2CommonMonsterUnitTestFieldC(hCandidate))
 	{
 		ptAi = MONDATA(hCandidate)->ptAi;
 		if (ptAi->wFlags & AIFLAG_08)
 		{
-			dwLogic = D2CommonDungeonGetLogicValue(D2CommonUnitGetPathRoom(hCandidate),
-				(int)D2CommonUnitGetX(hCandidate), (int)D2CommonUnitGetY(hCandidate));
+			dwLogic = D2CommonDungeonGetLogicValue(D2CommonUnitGetPathRoom(hCandidate), (int)D2CommonUnitGetX(hCandidate), (int)D2CommonUnitGetY(hCandidate));
 			if (ptFind->tNear.nLogic == dwLogic)
 			{
 				ptAi->wFlags |= AIFLAG_08;
@@ -310,14 +299,7 @@ UNIT * __fastcall AiFindHostileFn(GAME *ptGame, UNIT *hUnit, UNIT *hCandidate, A
 	int nDist;
 	DWORD eCandType = hCandidate->eType;
 
-	if ((hUnit->eType == UNIT_MONSTER || hUnit->eType == UNIT_PLAYER)
-		&& (eCandType == UNIT_MONSTER || eCandType == UNIT_PLAYER)
-		&& !D2CommonDungeonRoomIsTown(D2CommonUnitGetPathRoom(hCandidate))
-		&& (hCandidate->dwFlags0 & 4)
-		&& !SUnitIsDead(hCandidate)
-		&& !SUnitIsDead(hUnit)
-		&& SUnitIsHostile(ptGame, hUnit, hCandidate)
-		&& !D2CommonUnitTestLineBlocked(hCandidate, hUnit, 4))
+	if ((hUnit->eType == UNIT_MONSTER || hUnit->eType == UNIT_PLAYER) && (eCandType == UNIT_MONSTER || eCandType == UNIT_PLAYER) && !D2CommonDungeonRoomIsTown(D2CommonUnitGetPathRoom(hCandidate)) && (hCandidate->dwFlags0 & 4) && !SUnitIsDead(hCandidate) && !SUnitIsDead(hUnit) && SUnitIsHostile(ptGame, hUnit, hCandidate) && !D2CommonUnitTestLineBlocked(hCandidate, hUnit, 4))
 	{
 		nX = (int)D2CommonUnitGetX(hUnit);
 		nDx = (int)D2CommonUnitGetX(hCandidate) - nX;
@@ -365,8 +347,7 @@ UNIT * __fastcall AiFindHostileButFn(GAME *ptGame, UNIT *hUnit, UNIT *hCandidate
 		bHostile = FALSE;
 	else
 		bHostile = SUnitIsHostile(ptGame, hUnit, hCandidate);
-	if (hCandidate != ptFind->tExcl.hExclude && bHostile
-		&& !D2CommonUnitTestLineBlocked(hCandidate, hUnit, 4))
+	if (hCandidate != ptFind->tExcl.hExclude && bHostile && !D2CommonUnitTestLineBlocked(hCandidate, hUnit, 4))
 	{
 		nDx = (int)D2CommonUnitGetX(hCandidate) - (int)D2CommonUnitGetX(hUnit);
 		nDy = (int)D2CommonUnitGetY(hCandidate) - (int)D2CommonUnitGetY(hUnit);
@@ -431,8 +412,7 @@ UNIT * __fastcall AiFindDeadMinionFn(GAME *ptGame, UNIT *hUnit, UNIT *hCandidate
 	nY = (int)D2CommonUnitGetY(hUnit);
 	nDy = nY - (int)D2CommonUnitGetY(hCandidate);
 	nDist = AiUtilSpan(nDx, nDy, hUnit);
-	if (nDist <= ptFind->tDead.nMax && hCandidate->dwMode == MONMODE_DEAD && AiGetOwner(hCandidate) == hUnit
-		&& (hCandidate->dwFlags0 & 2) && !D2CommonStatsUnitTestStateGroupC(hCandidate))
+	if (nDist <= ptFind->tDead.nMax && hCandidate->dwMode == MONMODE_DEAD && AiGetOwner(hCandidate) == hUnit && (hCandidate->dwFlags0 & 2) && !D2CommonStatsUnitTestStateGroupC(hCandidate))
 	{
 		ptFind->tDead.hUnit = hCandidate;
 		ptFind->tDead.nCount++;
@@ -458,8 +438,7 @@ UNIT * __fastcall AiFindHostileSeenFn(GAME *ptGame, UNIT *hUnit, UNIT *hCandidat
 		bHostile = FALSE;
 	else
 		bHostile = SUnitIsHostile(ptGame, hUnit, hCandidate);
-	if (hCandidate != ptFind->tExcl.hExclude && bHostile
-		&& D2CommonStatsUnitGetAlignment(hCandidate) != ALIGN_NEUTRAL && AiThinkSees(hUnit, hCandidate))
+	if (hCandidate != ptFind->tExcl.hExclude && bHostile && D2CommonStatsUnitGetAlignment(hCandidate) != ALIGN_NEUTRAL && AiThinkSees(hUnit, hCandidate))
 	{
 		nDx = (int)D2CommonUnitGetX(hCandidate) - (int)D2CommonUnitGetX(hUnit);
 		nDy = (int)D2CommonUnitGetY(hCandidate) - (int)D2CommonUnitGetY(hUnit);
@@ -671,8 +650,7 @@ void __fastcall AiFindMinionFn(UNIT *hMinion, DWORD dwFind, DWORD dwResult)
 		*phResult = hFound;
 }
 
-UNIT * __fastcall AiFindTarget(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, int *pnDist,
-	DWORD *pdwDir)
+UNIT * __fastcall AiFindTarget(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, int *pnDist, DWORD *pdwDir)
 {
 	AIFINDRECORD tFind;
 	TARGET **pptList;
@@ -748,8 +726,7 @@ UNIT * __fastcall AiFindTarget(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, int *
 								dwDist = AIFIND_NONE;
 							for (;;)
 							{
-								if (dwDist < dwBest
-									&& (!bCheck || !D2CommonUnitTestLineBlocked(hUnit, hTarget, 4)))
+								if (dwDist < dwBest && (!bCheck || !D2CommonUnitTestLineBlocked(hUnit, hTarget, 4)))
 								{
 									dwBest = dwDist;
 									hBest = hTarget;
@@ -804,8 +781,7 @@ UNIT * __fastcall AiFindTarget(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, int *
 		}
 		else
 		{
-			nLogic = D2CommonDungeonGetLogicValue(dwRoom, (int)D2CommonUnitGetX(hUnit),
-				(int)D2CommonUnitGetY(hUnit));
+			nLogic = D2CommonDungeonGetLogicValue(dwRoom, (int)D2CommonUnitGetX(hUnit), (int)D2CommonUnitGetY(hUnit));
 			tFind.tNear.hUnit = NULL;
 			tFind.tNear.nDist = AIFIND_NONE;
 			tFind.tNear.bCheck = bCheck;
@@ -843,8 +819,7 @@ UNIT * __fastcall AiFindTarget(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, int *
 	return hBest;
 }
 
-BOOL __fastcall AiPreferTarget(UNIT *hUnit, UNIT **phBest, int *pnDist, UNIT *hOther,
-	int nOtherDist)
+BOOL __fastcall AiPreferTarget(UNIT *hUnit, UNIT **phBest, int *pnDist, UNIT *hOther, int nOtherDist)
 {
 	AIFINDRECORD tFind;
 	UNIT *hBest;
@@ -885,8 +860,7 @@ BOOL __fastcall AiPreferTarget(UNIT *hUnit, UNIT **phBest, int *pnDist, UNIT *hO
 	return FALSE;
 }
 
-BOOL __fastcall AiFindCommandTarget(GAME *ptGame, UNIT *hUnit, BOOL bCheck,
-	BOOL bSight, UNIT **phTarget, int *pnDist)
+BOOL __fastcall AiFindCommandTarget(GAME *ptGame, UNIT *hUnit, BOOL bCheck, BOOL bSight, UNIT **phTarget, int *pnDist)
 {
 	UNIT *hTarget;
 	DWORD eType;
@@ -945,8 +919,7 @@ BOOL __fastcall AiFindCommandTarget(GAME *ptGame, UNIT *hUnit, BOOL bCheck,
 		tFind.tNear.nDist = AIFIND_NONE;
 		if (!bSight)
 		{
-			nLogic = D2CommonDungeonGetLogicValue(D2CommonUnitGetPathRoom(hUnit),
-				(int)D2CommonUnitGetX(hUnit), (int)D2CommonUnitGetY(hUnit));
+			nLogic = D2CommonDungeonGetLogicValue(D2CommonUnitGetPathRoom(hUnit), (int)D2CommonUnitGetX(hUnit), (int)D2CommonUnitGetY(hUnit));
 			tFind.tNear.nMax = AITARGET_NEAR;
 			tFind.tNear.bCheck = bCheck;
 			tFind.tNear.nLogic = nLogic;
@@ -996,8 +969,7 @@ BOOL __fastcall AiFindCommandTarget(GAME *ptGame, UNIT *hUnit, BOOL bCheck,
 	return FALSE;
 }
 
-UNIT * __fastcall AiFindTargetInSight(GAME *ptGame, UNIT *hUnit, int *pnDist,
-	DWORD *pdwDir)
+UNIT * __fastcall AiFindTargetInSight(GAME *ptGame, UNIT *hUnit, int *pnDist, DWORD *pdwDir)
 {
 	AIFINDRECORD tFind;
 	UNIT *hBest;
@@ -1039,8 +1011,7 @@ BOOL __fastcall AiRecordTestFlags(AIRECORDHEAD *ptRecord, WORD wMask)
 	return FALSE;
 }
 
-void __fastcall AiRecordSetFlags(AIRECORDHEAD *ptRecord, WORD wMask,
-	BOOL bSet)
+void __fastcall AiRecordSetFlags(AIRECORDHEAD *ptRecord, WORD wMask, BOOL bSet)
 {
 	if (bSet)
 		ptRecord->wFlags |= wMask;
@@ -1103,8 +1074,7 @@ void __fastcall AiSetUnitRef(UNIT *hUnit, UNIT *hRef)
 	ptAi->dwRefUnitType = UNIT_MONSTER;
 }
 
-void __fastcall MonsterScare(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwUnused,
-	int nLength)
+void __fastcall MonsterScare(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwUnused, int nLength)
 {
 	SKILLSTATE tState;
 	int i;

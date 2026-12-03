@@ -66,13 +66,11 @@ BOOL __fastcall A4Q2WarpPlayer(GAME *ptGame, UNIT *hUnit, void *pArg);
 BOOL __fastcall A4Q2CreditParty(GAME *ptGame, UNIT *hUnit, void *pArg);
 BOOL __fastcall A4Q2CreditNear(GAME *ptGame, UNIT *hUnit, void *pArg);
 
-BYTE __fastcall A4Q2Active(QUEST *pQuest  , int nNpcClass,
-	UNIT *hPlayer, void *pPlayerRecord)
+BYTE __fastcall A4Q2Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord)
 {
 	if (nNpcClass == A4Q2_NPC)
 	{
-		if (!D2CommonStepTestGridBit(pPlayerRecord, 26, 0)
-			&& !D2CommonStepTestGridBit(pPlayerRecord, 26, 15) && pQuest->bState == 1)
+		if (!D2CommonStepTestGridBit(pPlayerRecord, 26, 0) && !D2CommonStepTestGridBit(pPlayerRecord, 26, 15) && pQuest->bState == 1)
 			return TRUE;
 		if (D2CommonStepTestGridBit(pPlayerRecord, 26, 7))
 			return TRUE;
@@ -82,8 +80,7 @@ BYTE __fastcall A4Q2Active(QUEST *pQuest  , int nNpcClass,
 	return FALSE;
 }
 
-void __fastcall A4Q2CreditPartyMember(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+void __fastcall A4Q2CreditPartyMember(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	QUEST *pQuest;
 	void *pRecord;
@@ -156,8 +153,7 @@ BYTE __fastcall A4Q2Sequence(QUEST *pQuestThis  )
 	return TRUE;
 }
 
-void __fastcall A4Q2NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A4Q2NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	GAME *ptGame;
 	UNIT *hPlayer;
@@ -196,8 +192,7 @@ void __fastcall A4Q2NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam
 	D2CommonQuestRecordClearBit(pRecord, 26, 6);
 }
 
-BOOL __fastcall A4Q2FlagPlayer(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A4Q2FlagPlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	QUEST *pQuest;
 	void *pRecord;
@@ -224,8 +219,7 @@ BOOL __fastcall A4Q2FlagPlayer(GAME *ptGame  , UNIT *hUnit
 	return FALSE;
 }
 
-void __fastcall A4Q2Talk(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A4Q2Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	void *pRecord;
 	DWORD dwBit0;
@@ -281,8 +275,7 @@ void __fastcall A4Q2Talk(QUEST *pQuest  , QUESTPARAM *pqParam
 	QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, nTable);
 }
 
-void __fastcall A4Q2ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A4Q2ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	DWORD dwLevelNew;
 	DWORD dwLevelOld;
@@ -328,22 +321,18 @@ void __fastcall A4Q2ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam
 	SUnitIterate(pQuest->ptGame, 0, NULL, A4Q2FlagPlayer);
 }
 
-BOOL __fastcall A4Q2SendStatus(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A4Q2SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecord;
 
 	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
-	if ((D2CommonStepTestGridBit(pRecord, 26, 0) || D2CommonStepTestGridBit(pRecord, 26, 15))
-		&& !D2CommonStepTestGridBit(pRecord, 26, 13)
-		&& !D2CommonStepTestGridBit(pRecord, 26, 14))
+	if ((D2CommonStepTestGridBit(pRecord, 26, 0) || D2CommonStepTestGridBit(pRecord, 26, 15)) && !D2CommonStepTestGridBit(pRecord, 26, 13) && !D2CommonStepTestGridBit(pRecord, 26, 14))
 		return FALSE;
 	QuestsSendStatus(ptGame, hUnit, 23);
 	return FALSE;
 }
 
-void __fastcall A4Q2Activate(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A4Q2Activate(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A4Q2RECORD *pQuestRecord;
 
@@ -358,8 +347,7 @@ void __fastcall A4Q2Activate(QUEST *pQuest  , QUESTPARAM *pqParam
 	pQuest->pCallback[2] = NULL;
 }
 
-void __fastcall A4Q2PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A4Q2PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	void *pRecord;
 	GAME *ptGame = pqParam->ptGame;
@@ -394,8 +382,7 @@ static __inline void *A4Q2PlayerRecordI(GAME *ptGame, UNIT *hPlayer)
 	return ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
 }
 
-void __fastcall A4Q2UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A4Q2UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A4Q2RECORD *pQuestRecord;
 	DWORD hRoom;
@@ -460,8 +447,7 @@ void __fastcall A4Q2UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam
 		QuestsDropItem(pQuest, pqParam, 64);
 }
 
-BOOL __fastcall A4Q2FlagInAct(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A4Q2FlagInAct(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecord;
 
@@ -473,8 +459,7 @@ BOOL __fastcall A4Q2FlagInAct(GAME *ptGame  , UNIT *hUnit
 	return FALSE;
 }
 
-BOOL __fastcall A4Q2SendFinished(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A4Q2SendFinished(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecordX;
 	A4Q2CMD56 tCmd;
@@ -491,8 +476,7 @@ BOOL __fastcall A4Q2SendFinished(GAME *ptGame  , UNIT *hUnit
 }
 #line 773
 
-BYTE __fastcall A4Q2Timer(GAME *ptGame  , QUEST *pQuest
-)
+BYTE __fastcall A4Q2Timer(GAME *ptGame  , QUEST *pQuest )
 {
 	A4Q2RECORD *pQuestRecord;
 	UNIT *hObject;
@@ -560,8 +544,7 @@ BYTE __fastcall A4Q2Timer(GAME *ptGame  , QUEST *pQuest
 	return TRUE;
 }
 
-BOOL __fastcall A4Q2WarpPlayer(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A4Q2WarpPlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecordX;
 	A4Q2CMD56 tCmd56;
@@ -586,8 +569,7 @@ BOOL __fastcall A4Q2WarpPlayer(GAME *ptGame  , UNIT *hUnit
 	return FALSE;
 }
 
-BOOL __fastcall A4Q2CreditParty(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A4Q2CreditParty(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecordX;
 	WORD wParty;
@@ -602,8 +584,7 @@ BOOL __fastcall A4Q2CreditParty(GAME *ptGame  , UNIT *hUnit
 	return FALSE;
 }
 
-BOOL __fastcall A4Q2CreditNear(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A4Q2CreditNear(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	QUEST *pQuest;
 	A4Q2RECORD *pQuestRecord;

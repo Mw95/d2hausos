@@ -6,11 +6,9 @@ static ROSTERINFO *sgptRoster = 0;
 static ROSTERINFO *sgptRosterPending = 0;
 static ROSTERGROUP *sgptRosterGroups = 0;
 
-void __fastcall RosterAddPlayer(DWORD dwUnitId, DWORD dwClassId, char *pszName, WORD wLevel, WORD wParty,
-	WORD wUnused6, DWORD dwButton, WORD wArg8, char *pszText, char *pszText2);
+void __fastcall RosterAddPlayer(DWORD dwUnitId, DWORD dwClassId, char *pszName, WORD wLevel, WORD wParty, WORD wUnused6, DWORD dwButton, WORD wArg8, char *pszText, char *pszText2);
 static BOOL __fastcall RosterHasOtherUnit(ROSTERINFO *ptRoster, DWORD dwId);
-void __fastcall RosterSetLevelPartyButton(DWORD dwId, WORD wParty, WORD wLevel, WORD wUnused4,
-	DWORD dwButton);
+void __fastcall RosterSetLevelPartyButton(DWORD dwId, WORD wParty, WORD wLevel, WORD wUnused4, DWORD dwButton);
 void __fastcall RosterRemovePlayer(DWORD dwUnitId);
 void __fastcall RosterFreeEntries(void);
 ROSTERINFO * __fastcall RosterGetNext(ROSTERINFO *ptRoster);
@@ -96,8 +94,7 @@ static inline ROSTERINFO *RosterFindPlayerEntry(DWORD dwUnitId, char *pszName)
 	return NULL;
 }
 
-static void RosterFillNewEntry(ROSTERINFO *ptRoster, DWORD dwUnitId, DWORD dwClassId, char *pszName, WORD wLevel,
-	WORD wParty, DWORD dwButton, WORD wArg8, char *pszText, char *pszText2)
+static void RosterFillNewEntry(ROSTERINFO *ptRoster, DWORD dwUnitId, DWORD dwClassId, char *pszName, WORD wLevel, WORD wParty, DWORD dwButton, WORD wArg8, char *pszText, char *pszText2)
 {
 	ptRoster->ptPlayerList = PlayerListCreate();
 	strcpy(ptRoster->szName, pszName);
@@ -110,8 +107,7 @@ static void RosterFillNewEntry(ROSTERINFO *ptRoster, DWORD dwUnitId, DWORD dwCla
 	RosterSetTexts(ptRoster, pszName, pszText, pszText2);
 }
 
-void __fastcall RosterAddPlayer(DWORD dwUnitId, DWORD dwClassId, char *pszName, WORD wLevel, WORD wParty,
-	WORD wUnused6, DWORD dwButton, WORD wArg8, char *pszText, char *pszText2)
+void __fastcall RosterAddPlayer(DWORD dwUnitId, DWORD dwClassId, char *pszName, WORD wLevel, WORD wParty, WORD wUnused6, DWORD dwButton, WORD wArg8, char *pszText, char *pszText2)
 {
 	ROSTERINFO *ptRoster;
 	ROSTERINFO *ptWait = sgptRosterPending;
@@ -738,8 +734,7 @@ void __fastcall RosterToggleLootAllowed(ROSTERINFO *ptRoster)
 	if (!ptRoster)
 		return;
 	RosterToggleFlag(ptRoster, 1);
-	MsgSendPartyCommandFlag(1, ptRoster->dwUnitId,
-		PlayerListGetFlagsMasked(UnitGetPlayer()->dwId, ptRoster->dwUnitId, 1));
+	MsgSendPartyCommandFlag(1, ptRoster->dwUnitId, PlayerListGetFlagsMasked(UnitGetPlayer()->dwId, ptRoster->dwUnitId, 1));
 }
 
 void __fastcall RosterToggleHearOff(ROSTERINFO *ptRoster)
@@ -747,8 +742,7 @@ void __fastcall RosterToggleHearOff(ROSTERINFO *ptRoster)
 	if (!ptRoster)
 		return;
 	RosterToggleFlag(ptRoster, 2);
-	MsgSendPartyCommandFlag(2, ptRoster->dwUnitId,
-		PlayerListGetFlagsMasked(UnitGetPlayer()->dwId, ptRoster->dwUnitId, 2));
+	MsgSendPartyCommandFlag(2, ptRoster->dwUnitId, PlayerListGetFlagsMasked(UnitGetPlayer()->dwId, ptRoster->dwUnitId, 2));
 }
 
 void __fastcall RosterToggleSquelched(ROSTERINFO *ptRoster)
@@ -756,8 +750,7 @@ void __fastcall RosterToggleSquelched(ROSTERINFO *ptRoster)
 	if (!ptRoster)
 		return;
 	RosterToggleFlag(ptRoster, 4);
-	MsgSendPartyCommandFlag(3, ptRoster->dwUnitId,
-		PlayerListGetFlagsMasked(UnitGetPlayer()->dwId, ptRoster->dwUnitId, 4));
+	MsgSendPartyCommandFlag(3, ptRoster->dwUnitId, PlayerListGetFlagsMasked(UnitGetPlayer()->dwId, ptRoster->dwUnitId, 4));
 }
 
 void __fastcall RosterOnButtonPressed(ROSTERINFO *ptRoster)
@@ -884,8 +877,7 @@ void __fastcall RosterSetPosition(DWORD dwId, DWORD dwX, DWORD dwY)
 
 BOOL __fastcall RosterTestOwnParty(ROSTERINFO *ptRoster)
 {
-	if (ptRoster && ptRoster->wParty != 65535
-		&& FriendlyGetUnitParty(UnitGetPlayer()) == ptRoster->wParty)
+	if (ptRoster && ptRoster->wParty != 65535 && FriendlyGetUnitParty(UnitGetPlayer()) == ptRoster->wParty)
 		return TRUE;
 	return FALSE;
 }

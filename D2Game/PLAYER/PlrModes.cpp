@@ -35,16 +35,11 @@
 #define UnitGetId(hUnit)	((hUnit)->dwId)
 #define ITEMSGetType(hItem)	D2CommonITEMSGetTypeRaw((DWORD)(hItem))
 
-BOOL __fastcall PlrCanBeInterrupted(UNIT *hUnit, BOOL bCheckSkill,
-	BOOL bCheckChance);
+BOOL __fastcall PlrCanBeInterrupted(UNIT *hUnit, BOOL bCheckSkill, BOOL bCheckChance);
 void __fastcall ClientSetLifeManaUnit(CLIENT *ptClient, UNIT *hUnit);
 void __fastcall ClientChangeFlags(CLIENT *ptClient, WORD wMask, BOOL bSet);
-void __fastcall SCmdSendAllCorpse(GAME *ptGame, DWORD dwUnitId,
-	DWORD dwBodyId,
-	BYTE bAdd);
-void __fastcall SCmdSendUnitModeAt(CLIENT *ptClient, BYTE bCmd, BYTE bTOU, DWORD dwUnitId,
-	BYTE bMode, WORD wX, WORD wY,
-	BYTE bHitClass, BYTE bLife);
+void __fastcall SCmdSendAllCorpse(GAME *ptGame, DWORD dwUnitId, DWORD dwBodyId, BYTE bAdd);
+void __fastcall SCmdSendUnitModeAt(CLIENT *ptClient, BYTE bCmd, BYTE bTOU, DWORD dwUnitId, BYTE bMode, WORD wX, WORD wY, BYTE bHitClass, BYTE bLife);
 
 typedef void (__fastcall *PFNGAMEUNIT)(GAME *ptGame, UNIT *hUnit);
 
@@ -119,8 +114,7 @@ static PFNPLRMODEDO sgpfnDoMode[40] =
 	(PFNPLRMODEDO)PlrModeStartSkillID,     (PFNPLRMODEDO)PlrModeStartMoveToUnit,
 };
 
-void __fastcall PlrModeStartNeutral(GAME *ptGame, UNIT *hPlayer, int nMode, int nX,
-	int nY)
+void __fastcall PlrModeStartNeutral(GAME *ptGame, UNIT *hPlayer, int nMode, int nX, int nY)
 {
 	GAMEROOM *hRoom;
 
@@ -252,16 +246,13 @@ int __fastcall PlrModeUpdateMove(GAME *ptGame, UNIT *hPlayer)
 			{
 				ptSkill = (void *)D2CommonSkillsFindByKey(hPlayer, nSkill);
 				dwMode = D2CommonSkillsGetNodeModeIfAny(hPlayer, ptSkill);
-				PlrModeStartID(ptGame, hPlayer, ptSkill, (int)dwMode, hPlayer->dwKeptTargetType,
-					hPlayer->dwKeptTargetId,
-					FALSE);
+				PlrModeStartID(ptGame, hPlayer, ptSkill, (int)dwMode, hPlayer->dwKeptTargetType, hPlayer->dwKeptTargetId, FALSE);
 				hPlayer->dwKeptCmdPending = 0;
 			}
 			else
 			{
 				PlrModeStartNeutral(ptGame, hPlayer, 1, 0, 0);
-				PlrMsgInteract(hPlayer, hPlayer->dwKeptTargetType, hPlayer->dwKeptTargetId, nSkill == -2,
-					ptGame);
+				PlrMsgInteract(hPlayer, hPlayer->dwKeptTargetType, hPlayer->dwKeptTargetId, nSkill == -2, ptGame);
 				hPlayer->dwKeptCmdPending = 0;
 			}
 		}
@@ -277,8 +268,7 @@ static __inline void PlrModeDropGold(GAME *ptGame, UNIT *hUnit, UNIT *hPlayer, i
 	UNIT *hGold;
 
 	D2CommonUnitGetPosition(hUnit, &tCoord);
-	hGold = ITEMSDropOtherItem(ptGame, (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit), &tCoord, ITEMTYPE_GOLD,
-		TRUE, hPlayer);
+	hGold = ITEMSDropOtherItem(ptGame, (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit), &tCoord, ITEMTYPE_GOLD, TRUE, hPlayer);
 #line 406
 	D2ASSERT(hGold);
 #line 407
@@ -377,8 +367,7 @@ UNIT * __fastcall PlrModeCreateCorpse(GAME *ptGame, UNIT *hPlayer, int nX, int n
 			}
 			hCopy = ITEMSDuplicate(ptGame, hItem, hPlayer);
 			D2CommonUnitGetPosition(hPlayer, &tCoord);
-			hDropRoom = ITEMSFindDropSpot((GAMEROOM *)D2CommonUnitGetPathRoom(hPlayer), &tCoord, &tSpawn,
-				1);
+			hDropRoom = ITEMSFindDropSpot((GAMEROOM *)D2CommonUnitGetPathRoom(hPlayer), &tCoord, &tSpawn, 1);
 			if (!hDropRoom)
 			{
 #line 508
@@ -671,8 +660,7 @@ void __fastcall PlrModeWearItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 	void *hInventory;
 	int nResult;
 
-	if (!D2CommonITEMSGetTypeStackable(hItem) && !D2CommonITEMSGetTypeThrowable(hItem)
-		&& !D2CommonStatsGetTotalValue(hItem, 125))
+	if (!D2CommonITEMSGetTypeStackable(hItem) && !D2CommonITEMSGetTypeThrowable(hItem) && !D2CommonStatsGetTotalValue(hItem, 125))
 		return;
 	if (D2CommonStatsUnitGetValue(hItem, 70) > 0)
 		return;
@@ -703,8 +691,7 @@ void __fastcall PlrModeWearItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 	if (fWear)
 	{
 		hSame = (UNIT *)D2CommonINVENTORYFindGridItemByType(hUnit->ptInventory, dwType, 0);
-		if (hSame && hItem->dwClassId == hSame->dwClassId
-			&& ITEMSModeEquipFromGrid(ptGame, hUnit, hSame->dwId, bLoc))
+		if (hSame && hItem->dwClassId == hSame->dwClassId && ITEMSModeEquipFromGrid(ptGame, hUnit, hSame->dwId, bLoc))
 			return;
 	}
 	if (!fReload)
@@ -717,8 +704,7 @@ void __fastcall PlrModeWearItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 			return;
 		hLast = SUnitFind(ptGame, 4, dwLastId);
 		hInventory = hUnit->ptInventory;
-		if (hLast && hInventory && !D2CommonITEMSDataGetPage(hLast)
-			&& D2CommonINVENTORYTestHasItem(hInventory, hLast) && ITEMSModeFindBodyLoc(hUnit, hLast, &nLoc))
+		if (hLast && hInventory && !D2CommonITEMSDataGetPage(hLast) && D2CommonINVENTORYTestHasItem(hInventory, hLast) && ITEMSModeFindBodyLoc(hUnit, hLast, &nLoc))
 			ITEMSModeEquipFromGrid(ptGame, hUnit, dwLastId, bLoc);
 	}
 	D2CommonUnitSetPlayerWeaponId(hUnit, 0);
@@ -741,9 +727,7 @@ void __fastcall PlrModeBreakItems(GAME *ptGame, UNIT *hUnit)
 		if (D2CommonINVENTORYNodeGetCategory(ptNode) == 3)
 		{
 			hItem = (UNIT *)D2CommonINVENTORYNodeGetKeyA(ptNode);
-			if (D2CommonITEMSIsWeapon(hItem) && D2CommonITEMSTestTypeHasDurability(hItem)
-				&& D2CommonStatsUnitGetValue(hItem, 72) <= 0
-				&& !D2CommonITEMSDataTestFlags(hItem, 256))
+			if (D2CommonITEMSIsWeapon(hItem) && D2CommonITEMSTestTypeHasDurability(hItem) && D2CommonStatsUnitGetValue(hItem, 72) <= 0 && !D2CommonITEMSDataTestFlags(hItem, 256))
 			{
 				if (!fModeSet)
 				{
@@ -901,8 +885,7 @@ void __fastcall PlrModeEventRegenerate(GAME *ptGame, UNIT *hPlayer)
 		if (hPlayer->dwClassId == 1 && D2CommonStatsGetState(hPlayer, 70))
 		{
 			D2CommonDataTblsGetSkill(SKILL_WARMTH);
-			nBonus += D2CommonSkillsCalcParamOneByLevel(SKILL_WARMTH, D2CommonSkillsCalcNodeLevel(hPlayer,
-				D2CommonSkillsFindByKey(hPlayer, 37), 1));
+			nBonus += D2CommonSkillsCalcParamOneByLevel(SKILL_WARMTH, D2CommonSkillsCalcNodeLevel(hPlayer, D2CommonSkillsFindByKey(hPlayer, 37), 1));
 		}
 		nAdd = (nBonus + 100) * nRate / 100;
 	}
@@ -978,8 +961,7 @@ void __fastcall PlrModeSendUnit(GAME *ptGame, UNIT *hUnit, CLIENT *ptClient, BOO
 	D2CommonStatsUnitCallChanged(hUnit, hPlayer, 12, PlrMsgStatChanged);
 }
 
-void __fastcall PlrModeStartXY(GAME *ptGame, UNIT *hPlayer, void *ptSkill, int nMode, int nX, int nY,
-	BOOL fForce)
+void __fastcall PlrModeStartXY(GAME *ptGame, UNIT *hPlayer, void *ptSkill, int nMode, int nX, int nY, BOOL fForce)
 {
 	const PLRMODESTARTCHART *cptStartChart;
 	BOOL fCanStart;
@@ -1042,8 +1024,7 @@ BOOL __fastcall PlrModeCanStart(UNIT *hPlayer, int nMode)
 	return TRUE;
 }
 
-void __fastcall PlrModeStartID(GAME *ptGame, UNIT *hPlayer, void *ptSkill, int nMode, DWORD dwType,
-	DWORD dwId, BOOL fForce)
+void __fastcall PlrModeStartID(GAME *ptGame, UNIT *hPlayer, void *ptSkill, int nMode, DWORD dwType, DWORD dwId, BOOL fForce)
 {
 	UNIT *hTarget;
 	const PLRMODESTARTCHART *cptStartChart;

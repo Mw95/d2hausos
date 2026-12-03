@@ -29,8 +29,7 @@ SOCKET __fastcall QServerNTStart(QSERVER *ptServer, u_short nPort)
 	fNoDelay = TRUE;
 	setsockopt(ptServer->hListenSocket, IPPROTO_TCP, TCP_NODELAY, (const char *)&fNoDelay, sizeof(fNoDelay));
 	fKeepAlive = TRUE;
-	setsockopt(ptServer->hListenSocket, SOL_SOCKET, SO_KEEPALIVE, (const char *)&fKeepAlive,
-		sizeof(fKeepAlive));
+	setsockopt(ptServer->hListenSocket, SOL_SOCKET, SO_KEEPALIVE, (const char *)&fKeepAlive, sizeof(fKeepAlive));
 	dwNonBlocking = 1;
 	ioctlsocket(ptServer->hListenSocket, FIONBIO, &dwNonBlocking);
 	memset(&tAddress, 0, sizeof(tAddress));
@@ -153,8 +152,7 @@ BOOL __fastcall QServerNTPump(QSERVER *ptServer, DWORD dwMilliseconds)
 		BOOL fDone;
 
 		ptClient = NULL;
-		fDone = GetQueuedCompletionStatus(ptServer->hPort, &dwBytes, (DWORD *)&ptClient, &ptOverlapped,
-			dwMilliseconds);
+		fDone = GetQueuedCompletionStatus(ptServer->hPort, &dwBytes, (DWORD *)&ptClient, &ptOverlapped, dwMilliseconds);
 		dwError = GetLastError();
 		if (fDone)
 		{
@@ -224,8 +222,7 @@ static BOOL __fastcall QServerNTRead(QSERVER *ptServer, QSCLIENT *ptClient)
 #line 289
 		D2ASSERT(0);
 	}
-	fResult = ReadFile((HANDLE)ptClient->hSocket, pbTail, dwRoom, &ptClient->dwBytesRead,
-		&ptClient->tReadOverlapped);
+	fResult = ReadFile((HANDLE)ptClient->hSocket, pbTail, dwRoom, &ptClient->dwBytesRead, &ptClient->tReadOverlapped);
 	if (!fResult && GetLastError() != ERROR_IO_PENDING)
 	{
 		QServerRemoveClient(ptServer, ptClient->hSocket);
@@ -276,9 +273,7 @@ static __inline void QServerNTWriteNext(QSERVER *ptServer, QSCLIENT *ptClient)
 
 	if (!ptClient->ptSendQueue)
 		return;
-	if (!WriteFile((HANDLE)ptClient->hSocket, ptClient->ptSendQueue->abData,
-		ptClient->ptSendQueue->dwDataSize,
-		&dwWritten, &ptClient->tWriteOverlapped) && GetLastError() != ERROR_IO_PENDING)
+	if (!WriteFile((HANDLE)ptClient->hSocket, ptClient->ptSendQueue->abData, ptClient->ptSendQueue->dwDataSize, &dwWritten, &ptClient->tWriteOverlapped) && GetLastError() != ERROR_IO_PENDING)
 		QServerRemoveClient(ptServer, ptClient->hSocket);
 	else
 		QServerClientAddRef(ptClient);

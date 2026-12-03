@@ -7,20 +7,20 @@
 
 struct D2MUSICTRACK
 {
- 	const char	*pszFile;
- 	BOOL		fPlayed;
+	const char *pszFile;
+	BOOL fPlayed;
 };
 
 static D2MUSICTRACK sgatMusicTracks[8] =
-{
-	{ "data\\global\\music\\common\\options.wav", FALSE },
-	{ "data\\global\\music\\act1\\caves.wav", FALSE },
-	{ "data\\global\\music\\act1\\monastery.wav", FALSE },
-	{ "data\\global\\music\\act1\\crypt.wav", FALSE },
-	{ "data\\global\\music\\act2\\harem.wav", FALSE },
-	{ "data\\global\\music\\act2\\tombs.wav", FALSE },
-	{ "data\\global\\music\\act3\\spider.wav", FALSE },
-	{ "data\\global\\music\\act3\\kurastsewer.wav", FALSE },
+	{
+		{"data\\global\\music\\common\\options.wav", FALSE},
+		{"data\\global\\music\\act1\\caves.wav", FALSE},
+		{"data\\global\\music\\act1\\monastery.wav", FALSE},
+		{"data\\global\\music\\act1\\crypt.wav", FALSE},
+		{"data\\global\\music\\act2\\harem.wav", FALSE},
+		{"data\\global\\music\\act2\\tombs.wav", FALSE},
+		{"data\\global\\music\\act3\\spider.wav", FALSE},
+		{"data\\global\\music\\act3\\kurastsewer.wav", FALSE},
 };
 static int sgnMusicTracks = 8;
 
@@ -29,8 +29,7 @@ static DWORD sgdwSmpState = 0;
 static BOOL sgfMusicFirst = 0;
 
 BOOL __fastcall D2SoundSmpIsStream(D2SAMPLE *ptSample);
-BOOL __fastcall D2SoundSmpPlayStream(D2SAMPLE *ptSample, const char *pszFile, DWORD dwPosition,
-	BOOL fFlag40000);
+BOOL __fastcall D2SoundSmpPlayStream(D2SAMPLE *ptSample, const char *pszFile, DWORD dwPosition, BOOL fFlag40000);
 int __fastcall D2SoundSmpGetMasterVolume(void);
 BOOL __fastcall D2SoundSmpMusicPlay(const char *pszFile, BOOL fFlag40000);
 
@@ -239,7 +238,7 @@ static inline BYTE *D2SoundUtilFindChunk(BYTE *pbChunk, DWORD *pdwSize, DWORD dw
 	}
 }
 
-void * __fastcall D2SoundUtilParseWave(void *pbWaveData, DWORD *pdwWaveSize, WAVEFORMATEX *ptFormat)
+void *__fastcall D2SoundUtilParseWave(void *pbWaveData, DWORD *pdwWaveSize, WAVEFORMATEX *ptFormat)
 {
 	DWORD *pdwRiff;
 	BYTE *pbChunk;
@@ -309,14 +308,13 @@ void __fastcall D2SoundUtilCalcVolumePan(int *pnVolume, int *pnPan, float fX, fl
 	*pnPan = nPan;
 }
 
-D2SOUNDLISTNODE * __fastcall D2SoundUtilListPush(D2SOUNDLISTNODE **pptHead, void *pItem)
+D2SOUNDLISTNODE *__fastcall D2SoundUtilListPush(D2SOUNDLISTNODE **pptHead, void *pItem)
 {
 	D2SOUNDLISTNODE *ptNode;
 
 #line 212
 	ptNode = (D2SOUNDLISTNODE *)D2ALLOC2(sizeof(D2SOUNDLISTNODE));
-	memset(ptNode, 0,
-		sizeof(D2SOUNDLISTNODE));
+	memset(ptNode, 0, sizeof(D2SOUNDLISTNODE));
 	ptNode->ptNext = *pptHead;
 	ptNode->pItem = pItem;
 	*pptHead = ptNode;
@@ -381,15 +379,14 @@ void __fastcall D2SoundUtilListFree(D2SOUNDLISTNODE **pptHead)
 	}
 }
 
-D2SOUNDLISTNODE * __fastcall D2SoundUtilListAppend(D2SOUNDLISTNODE **pptHead, void *pItem)
+D2SOUNDLISTNODE *__fastcall D2SoundUtilListAppend(D2SOUNDLISTNODE **pptHead, void *pItem)
 {
 	D2SOUNDLISTNODE *ptNode;
 	D2SOUNDLISTNODE *ptTail;
 
 #line 287
 	ptNode = (D2SOUNDLISTNODE *)D2ALLOC2(sizeof(D2SOUNDLISTNODE));
-	memset(ptNode, 0,
-		sizeof(D2SOUNDLISTNODE));
+	memset(ptNode, 0, sizeof(D2SOUNDLISTNODE));
 	ptNode->pItem = pItem;
 	for (ptTail = *pptHead; ptTail; ptTail = ptTail->ptNext)
 	{
@@ -405,8 +402,8 @@ D2SOUNDLISTNODE * __fastcall D2SoundUtilListAppend(D2SOUNDLISTNODE **pptHead, vo
 
 struct SOUNDVXDRESOURCE
 {
- 	BYTE		unobserved_00[8];
- 	DWORD		dwSize;
+	BYTE unobserved_00[8];
+	DWORD dwSize;
 };
 
 BOOL __fastcall D2SoundUtilReadVxdVersion(const char *pszFile, DWORD *pdwSize, void *pbBuffer)
@@ -504,8 +501,7 @@ BOOL __fastcall D2SoundUtilGetVxdVersion(const char *pszFile, DWORD dwSize, void
 	return D2SoundUtilReadVxdVersion(pszFile, &dwSize, pbBuffer);
 }
 
-BOOL __fastcall D2SoundUtilGetDriverVersion(const char *pszFile, DWORD *pdwMajor, DWORD *pdwMinor,
-	DWORD *pdwBuild)
+BOOL __fastcall D2SoundUtilGetDriverVersion(const char *pszFile, DWORD *pdwMajor, DWORD *pdwMinor, DWORD *pdwBuild)
 {
 	DWORD dwSize;
 	void *pbVersion;

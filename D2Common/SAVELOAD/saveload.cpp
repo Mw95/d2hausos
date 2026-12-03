@@ -114,8 +114,7 @@ static int ItemSaveCountItems(PTINVENTORY hInventory)
 	hItem = (HUNIT)D2CommonINVENTORYGetCursorItem(hInventory);
 	if (hItem != NULL && !(hItem->dwFlags & 32768))
 		nCount = 1;
-	for (dwNode = (DWORD)D2CommonINVENTORYGetCategoryListHead(
-		hInventory); dwNode; dwNode = D2CommonINVENTORYNodeGetNext(dwNode))
+	for (dwNode = (DWORD)D2CommonINVENTORYGetCategoryListHead(hInventory); dwNode; dwNode = D2CommonINVENTORYNodeGetNext(dwNode))
 	{
 		hItem = (HUNIT)D2CommonINVENTORYNodeGetKeyA(dwNode);
 #line 264
@@ -255,8 +254,7 @@ static int __fastcall ItemSavePackItem(HUNIT hItem, BYTE *pbBuffer, DWORD nSize)
 	if (tPacked.bNumItemsAttached > 0)
 	{
 		dwInventory = hItem->ptInventory;
-		for (dwNode = (DWORD)D2CommonINVENTORYGetCategoryListHead(
-			dwInventory); dwNode; dwNode = D2CommonINVENTORYNodeGetNext(dwNode))
+		for (dwNode = (DWORD)D2CommonINVENTORYGetCategoryListHead(dwInventory); dwNode; dwNode = D2CommonINVENTORYNodeGetNext(dwNode))
 		{
 			if (nSize < sizeof(ITEMSAVE))
 			{

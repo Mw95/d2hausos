@@ -69,49 +69,36 @@ static const DWORD sgadwDlgStripStates[] =
 	{ 16, 64, 32, 128, 1280, 0 };
 
 BITMAPREC *__fastcall SDlgFindBitmap(HWND hWnd, DWORD dwMask);
-BOOL __fastcall SDlgBlit(BYTE *pbDest, RECT *prcDest, SIZE *ptDestSize, int nDestPitch, BYTE *pbSource,
-	RECT *prcSource, SIZE *ptSourceSize, int nSourcePitch, int nX, int nY, DWORD dwPattern, DWORD dwRop,
-	HWND hWnd, HRGN hRgn, DWORD dwFlags, int nSurface, int *pnCursorHidden);
-BOOL __fastcall SDlgBlitRegion(BYTE *pbDest, RECT *prcClip, SIZE *ptDestSize, int nDestPitch, BYTE *pbSource,
-	RECT *prcSource, SIZE *ptSourceSize, int nSourcePitch, int nX, int nY, DWORD dwPattern, DWORD dwRop,
-	POINT *ptOrigin, HRGN hRgn, DWORD dwFlags, int nSurface, int *pnCursorHidden);
+BOOL __fastcall SDlgBlit(BYTE *pbDest, RECT *prcDest, SIZE *ptDestSize, int nDestPitch, BYTE *pbSource, RECT *prcSource, SIZE *ptSourceSize, int nSourcePitch, int nX, int nY, DWORD dwPattern, DWORD dwRop, HWND hWnd, HRGN hRgn, DWORD dwFlags, int nSurface, int *pnCursorHidden);
+BOOL __fastcall SDlgBlitRegion(BYTE *pbDest, RECT *prcClip, SIZE *ptDestSize, int nDestPitch, BYTE *pbSource, RECT *prcSource, SIZE *ptSourceSize, int nSourcePitch, int nX, int nY, DWORD dwPattern, DWORD dwRop, POINT *ptOrigin, HRGN hRgn, DWORD dwFlags, int nSurface, int *pnCursorHidden);
 void __fastcall SDlgExcludeWindow(HWND hWnd, HRGN hRgn, HWND hChild);
-BOOL __stdcall SDlgBltToWindow(HWND hWnd, HRGN hRgn, int nX, int nY, BYTE *pbBits, RECT *prc, SIZE *ptSize,
-	int nReserved, DWORD dwPattern, DWORD dwRop);
+BOOL __stdcall SDlgBltToWindow(HWND hWnd, HRGN hRgn, int nX, int nY, BYTE *pbBits, RECT *prc, SIZE *ptSize, int nReserved, DWORD dwPattern, DWORD dwRop);
 BOOL __cdecl SDlgCheckTimers(void);
-HWND __stdcall SDlgCreateDialogIndirectParam(HINSTANCE hInstance, DLGTEMPLATE *ptTemplate, HWND hParent,
-	DLGPROC pfnDialog, LPARAM lParam);
-HWND __stdcall SDlgCreateDialogParam(HINSTANCE hInstance, const char *pszName, HWND hParent,
-	DLGPROC pfnDialog, LPARAM lParam);
-INT_PTR __stdcall SDlgDialogBoxIndirectParam(HINSTANCE hInstance, DLGTEMPLATE *ptTemplate, HWND hParent,
-	DLGPROC pfnDialog, LPARAM lParam);
+HWND __stdcall SDlgCreateDialogIndirectParam(HINSTANCE hInstance, DLGTEMPLATE *ptTemplate, HWND hParent, DLGPROC pfnDialog, LPARAM lParam);
+HWND __stdcall SDlgCreateDialogParam(HINSTANCE hInstance, const char *pszName, HWND hParent, DLGPROC pfnDialog, LPARAM lParam);
+INT_PTR __stdcall SDlgDialogBoxIndirectParam(HINSTANCE hInstance, DLGTEMPLATE *ptTemplate, HWND hParent, DLGPROC pfnDialog, LPARAM lParam);
 BOOL __fastcall SDlgRegisterClasses(void);
 LRESULT CALLBACK SDlgStaticProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK SDlgWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 void __fastcall SDlgFreeWindowBitmaps(HWND hWnd);
 BOOL __fastcall SDlgDrawButton(DRAWITEMSTRUCT *ptDraw);
-HWND __fastcall SDlgCreateIndirect(HINSTANCE hInstance, DLGTEMPLATE *ptTemplate, HWND hParent,
-	DLGPROC pfnDialog, LPARAM lParam);
+HWND __fastcall SDlgCreateIndirect(HINSTANCE hInstance, DLGTEMPLATE *ptTemplate, HWND hParent, DLGPROC pfnDialog, LPARAM lParam);
 void __fastcall SDlgGetBaseUnits(HFONT hFont, int *pnUnitX, int *pnUnitY);
 LRESULT CALLBACK SDlgControlProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 BOOL __fastcall SDlgPumpMessage(HWND hDlg);
 BOOL __fastcall SDlgIsButton(HWND hWnd, BOOL *pfOwnerDraw);
-void __fastcall SDlgParseTemplate(DLGTEMPLATE *ptTemplate, DLGTEMPLATE *ptHeader, WCHAR **ppszTitle,
-	WORD *pwPoint, WORD *pwWeight, WORD *pwItalic, WCHAR **ppszFace, BYTE **ppbItems);
-void __fastcall SDlgParseExtendedTemplate(DLGTEMPLATE *ptTemplate, DLGTEMPLATE *ptHeader, WCHAR **ppszTitle,
-	WORD *pwPoint, WORD *pwWeight, WORD *pwItalic, WCHAR **ppszFace, BYTE **ppbItems);
+void __fastcall SDlgParseTemplate(DLGTEMPLATE *ptTemplate, DLGTEMPLATE *ptHeader, WCHAR **ppszTitle, WORD *pwPoint, WORD *pwWeight, WORD *pwItalic, WCHAR **ppszFace, BYTE **ppbItems);
+void __fastcall SDlgParseExtendedTemplate(DLGTEMPLATE *ptTemplate, DLGTEMPLATE *ptHeader, WCHAR **ppszTitle, WORD *pwPoint, WORD *pwWeight, WORD *pwItalic, WCHAR **ppszFace, BYTE **ppbItems);
 LRESULT __fastcall SDlgSendMessage(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 DLGTEMPLATE *__fastcall SDlgLoadTemplate(HINSTANCE hInstance, const char *pszName);
-BOOL __stdcall SDlgDrawBitmap(HWND hWnd, DWORD dwMask, HRGN hRgn, int nX, int nY, RECT *prcInset,
-	DWORD dwFlags);
+BOOL __stdcall SDlgDrawBitmap(HWND hWnd, DWORD dwMask, HRGN hRgn, int nX, int nY, RECT *prcInset, DWORD dwFlags);
 BOOL __stdcall SDlgEndDialog(HWND hDlg, INT_PTR nResult);
 BOOL __stdcall SDlgEndPaint(HWND hWnd, PAINTSTRUCT *ptPaint);
 BOOL __cdecl SDlgUpdateCursor(void);
 void __fastcall SDlgInvalidateCursor(HWND hWnd, int nX, int nY);
 void __fastcall SDlgCheckCursor(void);
 BOOL __stdcall SDlgKillTimer(HWND hWnd, UINT uId);
-BOOL __stdcall SDlgSetBitmap(HWND hWnd, HWND hParent, const char *pszClass, DWORD dwStyle, DWORD dwMask,
-	BYTE *pbBits, RECT *prc, int nWidth, int nHeight, int nReserved);
+BOOL __stdcall SDlgSetBitmap(HWND hWnd, HWND hParent, const char *pszClass, DWORD dwStyle, DWORD dwMask, BYTE *pbBits, RECT *prc, int nWidth, int nHeight, int nReserved);
 BOOL __stdcall SDlgSetCursor(BYTE *pbMask, BYTE *pbImage, SIZE *ptSize, DWORD dwId);
 
 static __inline BOOL SDlgBitmapOfWindow(BITMAPREC *ptBitmap, HWND hWnd)
@@ -178,17 +165,13 @@ BITMAPREC *__fastcall SDlgFindBitmap(HWND hWnd, DWORD dwMask)
 		if (GetPropA(hWnd, "SDlg_OrigStyle"))
 			dwStyle = (DWORD)(INT_PTR)GetPropA(hWnd, "SDlg_OrigStyle");
 		ptBitmap = sgtDlgBitmapList.Head();
-		while (ptBitmap && (ptBitmap->hWnd || (ptBitmap->hParent && ptBitmap->hParent != hParent)
-			|| !(dwMask & ptBitmap->dwMask) || (dwStyle & 15 & ~ptBitmap->dwStyle)
-			|| (!(ptBitmap->dwStyle & DLG_STYLE_ANY) && (dwStyle & ptBitmap->dwStyle) != ptBitmap->dwStyle)
-			|| _stricmp(ptBitmap->szClass, pszClass)))
+		while (ptBitmap && (ptBitmap->hWnd || (ptBitmap->hParent && ptBitmap->hParent != hParent) || !(dwMask & ptBitmap->dwMask) || (dwStyle & 15 & ~ptBitmap->dwStyle) || (!(ptBitmap->dwStyle & DLG_STYLE_ANY) && (dwStyle & ptBitmap->dwStyle) != ptBitmap->dwStyle) || _stricmp(ptBitmap->szClass, pszClass)))
 			ptBitmap = ptBitmap->Next();
 	}
 	return ptBitmap;
 }
 
-BOOL __stdcall SDlgBltToWindow(HWND hWnd, HRGN hRgn, int nX, int nY, BYTE *pbBits, RECT *prc, SIZE *ptSize,
-	int nReserved, DWORD dwPattern, DWORD dwRop)
+BOOL __stdcall SDlgBltToWindow(HWND hWnd, HRGN hRgn, int nX, int nY, BYTE *pbBits, RECT *prc, SIZE *ptSize, int nReserved, DWORD dwPattern, DWORD dwRop)
 {
 	SIZE tScreen;
 	RECT rcDest;
@@ -210,14 +193,11 @@ BOOL __stdcall SDlgBltToWindow(HWND hWnd, HRGN hRgn, int nX, int nY, BYTE *pbBit
 		if (!sgnDlgPainting)
 			dwFlags = DLG_BLIT_SHOWCURSOR | DLG_BLIT_HIDECURSOR | DLG_BLIT_CLIENT | DLG_BLIT_LOCK;
 	}
-	SDlgBlit(NULL, &rcDest, &tScreen, 0, pbBits, prc, ptSize, ptSize->cx, 0, 0, dwPattern, dwRop, hWnd, hRgn,
-		dwFlags, 0, sgnDlgCursorHidden ? NULL : &sgnDlgCursorHidden);
+	SDlgBlit(NULL, &rcDest, &tScreen, 0, pbBits, prc, ptSize, ptSize->cx, 0, 0, dwPattern, dwRop, hWnd, hRgn, dwFlags, 0, sgnDlgCursorHidden ? NULL : &sgnDlgCursorHidden);
 	return TRUE;
 }
 
-BOOL __fastcall SDlgBlit(BYTE *pbDest, RECT *prcDest, SIZE *ptDestSize, int nDestPitch, BYTE *pbSource,
-	RECT *prcSource, SIZE *ptSourceSize, int nSourcePitch, int nX, int nY, DWORD dwPattern, DWORD dwRop,
-	HWND hWnd, HRGN hRgn, DWORD dwFlags, int nSurface, int *pnCursorHidden)
+BOOL __fastcall SDlgBlit(BYTE *pbDest, RECT *prcDest, SIZE *ptDestSize, int nDestPitch, BYTE *pbSource, RECT *prcSource, SIZE *ptSourceSize, int nSourcePitch, int nX, int nY, DWORD dwPattern, DWORD dwRop, HWND hWnd, HRGN hRgn, DWORD dwFlags, int nSurface, int *pnCursorHidden)
 {
 	RECT rcClip;
 	POINT ptOrigin;
@@ -308,17 +288,14 @@ BOOL __fastcall SDlgBlit(BYTE *pbDest, RECT *prcDest, SIZE *ptDestSize, int nDes
 	hRgnCursor = NULL;
 	if (fCursor)
 	{
-		hRgnCursor = CreateRectRgn(sgtDlgCursorPos.x - ptOrigin.x, sgtDlgCursorPos.y - ptOrigin.y,
-			sgtDlgCursorSize.cx - ptOrigin.x + sgtDlgCursorPos.x,
-			sgtDlgCursorSize.cy - ptOrigin.y + sgtDlgCursorPos.y);
+		hRgnCursor = CreateRectRgn(sgtDlgCursorPos.x - ptOrigin.x, sgtDlgCursorPos.y - ptOrigin.y, sgtDlgCursorSize.cx - ptOrigin.x + sgtDlgCursorPos.x, sgtDlgCursorSize.cy - ptOrigin.y + sgtDlgCursorPos.y);
 		hRgnRest = CreateRectRgn(0, 0, 1, 1);
 		CombineRgn(hRgnRest, hRgnClip, hRgnCursor, RGN_DIFF);
 		CombineRgn(hRgnCursor, hRgnClip, hRgnCursor, RGN_AND);
 		DeleteObject(hRgnClip);
 		hRgnClip = hRgnRest;
 	}
-	SDlgBlitRegion(pbDest, &rcClip, ptDestSize, nDestPitch, pbSource, prcSource, ptSourceSize, nSourcePitch,
-		nX, nY, dwPattern, dwRop, &ptOrigin, hRgnClip, dwFlags, nSurface, pnCursorHidden);
+	SDlgBlitRegion(pbDest, &rcClip, ptDestSize, nDestPitch, pbSource, prcSource, ptSourceSize, nSourcePitch, nX, nY, dwPattern, dwRop, &ptOrigin, hRgnClip, dwFlags, nSurface, pnCursorHidden);
 	DeleteObject(hRgnClip);
 	if (fCursor)
 	{
@@ -326,18 +303,12 @@ BOOL __fastcall SDlgBlit(BYTE *pbDest, RECT *prcDest, SIZE *ptDestSize, int nDes
 		pbCursor = (BYTE *)SMemAlloc(sgtDlgCursorSize.cx * sgtDlgCursorSize.cy, D2_THIS_FILE, __LINE__, 0);
 		RECT rcCursor = {0, 0, sgtDlgCursorSize.cx, sgtDlgCursorSize.cy};
 		POINT ptCursor = {ptOrigin.x - sgtDlgCursorPos.x, ptOrigin.y - sgtDlgCursorPos.y};
-		SDlgBlitRegion(pbCursor, &rcCursor, &sgtDlgCursorSize, sgtDlgCursorSize.cx, pbSource, prcSource,
-			ptSourceSize, nSourcePitch, nX, nY, dwPattern, dwRop, &ptCursor, hRgnCursor,
-			dwFlags & DLG_BLIT_TILE, nSurface, NULL);
-		SBltROP3Block(pbCursor, sgpbDlgCursorMask, sgtDlgCursorSize.cx, sgtDlgCursorSize.cy,
-			sgtDlgCursorSize.cx, sgtDlgCursorSize.cx, 0, SRCAND);
-		SBltROP3Block(pbCursor, sgpbDlgCursorImage, sgtDlgCursorSize.cx, sgtDlgCursorSize.cy,
-			sgtDlgCursorSize.cx, sgtDlgCursorSize.cx, 0, SRCPAINT);
+		SDlgBlitRegion(pbCursor, &rcCursor, &sgtDlgCursorSize, sgtDlgCursorSize.cx, pbSource, prcSource, ptSourceSize, nSourcePitch, nX, nY, dwPattern, dwRop, &ptCursor, hRgnCursor, dwFlags & DLG_BLIT_TILE, nSurface, NULL);
+		SBltROP3Block(pbCursor, sgpbDlgCursorMask, sgtDlgCursorSize.cx, sgtDlgCursorSize.cy, sgtDlgCursorSize.cx, sgtDlgCursorSize.cx, 0, SRCAND);
+		SBltROP3Block(pbCursor, sgpbDlgCursorImage, sgtDlgCursorSize.cx, sgtDlgCursorSize.cy, sgtDlgCursorSize.cx, sgtDlgCursorSize.cx, 0, SRCPAINT);
 		rcClip.left = sgtDlgCursorPos.x;
 		rcClip.top = sgtDlgCursorPos.y;
-		SDlgBlitRegion(pbDest, &rcClip, ptDestSize, nDestPitch, pbCursor, &rcCursor, &sgtDlgCursorSize,
-			sgtDlgCursorSize.cx, 0, 0, 0, SRCCOPY, &ptOrigin, hRgnCursor, dwFlags & ~DLG_BLIT_TILE, nSurface,
-			pnCursorHidden);
+		SDlgBlitRegion(pbDest, &rcClip, ptDestSize, nDestPitch, pbCursor, &rcCursor, &sgtDlgCursorSize, sgtDlgCursorSize.cx, 0, 0, 0, SRCCOPY, &ptOrigin, hRgnCursor, dwFlags & ~DLG_BLIT_TILE, nSurface, pnCursorHidden);
 		DeleteObject(hRgnCursor);
 #line 1084
 		SMemFree(pbCursor, D2_THIS_FILE, __LINE__, 0);
@@ -345,9 +316,7 @@ BOOL __fastcall SDlgBlit(BYTE *pbDest, RECT *prcDest, SIZE *ptDestSize, int nDes
 	return TRUE;
 }
 
-BOOL __fastcall SDlgBlitRegion(BYTE *pbDest, RECT *prcClip, SIZE *ptDestSize, int nDestPitch, BYTE *pbSource,
-	RECT *prcSource, SIZE *ptSourceSize, int nSourcePitch, int nX, int nY, DWORD dwPattern, DWORD dwRop,
-	POINT *ptOrigin, HRGN hRgn, DWORD dwFlags, int nSurface, int *pnCursorHidden)
+BOOL __fastcall SDlgBlitRegion(BYTE *pbDest, RECT *prcClip, SIZE *ptDestSize, int nDestPitch, BYTE *pbSource, RECT *prcSource, SIZE *ptSourceSize, int nSourcePitch, int nX, int nY, DWORD dwPattern, DWORD dwRop, POINT *ptOrigin, HRGN hRgn, DWORD dwFlags, int nSurface, int *pnCursorHidden)
 {
 	DWORD dwSize;
 	RGNDATA *ptData;
@@ -385,8 +354,7 @@ BOOL __fastcall SDlgBlitRegion(BYTE *pbDest, RECT *prcClip, SIZE *ptDestSize, in
 		GetCursorPos(&pt);
 		for (DWORD dwCheck = 0; dwCheck < dwRects; dwCheck++)
 		{
-			if (pt.x + 32 >= (prcRects + dwCheck)->left && pt.y + 32 >= (prcRects + dwCheck)->top
-				&& pt.x - 32 <= (prcRects + dwCheck)->right && pt.y - 32 <= (prcRects + dwCheck)->bottom)
+			if (pt.x + 32 >= (prcRects + dwCheck)->left && pt.y + 32 >= (prcRects + dwCheck)->top && pt.x - 32 <= (prcRects + dwCheck)->right && pt.y - 32 <= (prcRects + dwCheck)->bottom)
 			{
 				do
 					nHidden++;
@@ -403,17 +371,14 @@ BOOL __fastcall SDlgBlitRegion(BYTE *pbDest, RECT *prcClip, SIZE *ptDestSize, in
 		for (DWORD dwDraw = 0; dwDraw < dwRects; dwDraw++)
 		{
 			if (dwFlags & DLG_BLIT_TILE)
-				SBltROP3Tiled(pbDest, prcRects + dwDraw, nDestPitch, pbSource, prcSource, nSourcePitch,
-					(prcRects + dwDraw)->left - ptOrigin->x + nX, (prcRects + dwDraw)->top - ptOrigin->y + nY,
-					dwPattern, dwRop);
+				SBltROP3Tiled(pbDest, prcRects + dwDraw, nDestPitch, pbSource, prcSource, nSourcePitch, (prcRects + dwDraw)->left - ptOrigin->x + nX, (prcRects + dwDraw)->top - ptOrigin->y + nY, dwPattern, dwRop);
 			else
 			{
 				RECT rcSource = {prcSource->left, prcSource->top, prcSource->right, prcSource->bottom};
 
 				rcSource.left += (prcRects + dwDraw)->left + nX - prcClip->left;
 				rcSource.top += (prcRects + dwDraw)->top + nY - prcClip->top;
-				SBltROP3Clipped(pbDest, prcRects + dwDraw, NULL, nDestPitch, pbSource, &rcSource, ptSourceSize,
-					nSourcePitch, dwPattern, dwRop);
+				SBltROP3Clipped(pbDest, prcRects + dwDraw, NULL, nDestPitch, pbSource, &rcSource, ptSourceSize, nSourcePitch, dwPattern, dwRop);
 			}
 		}
 	}
@@ -463,8 +428,7 @@ void __fastcall SDlgExcludeWindow(HWND hWnd, HRGN hRgn, HWND hChild)
 		SDlgExcludeWindow(hWnd, hRgn, hNext);
 }
 
-BOOL __stdcall SDlgBltToWindowInclusive(HWND hWnd, HRGN hRgn, int nX, int nY, BYTE *pbBits, RECT *prc,
-	SIZE *ptSize, int nReserved, DWORD dwPattern, DWORD dwRop)
+BOOL __stdcall SDlgBltToWindowInclusive(HWND hWnd, HRGN hRgn, int nX, int nY, BYTE *pbBits, RECT *prc, SIZE *ptSize, int nReserved, DWORD dwPattern, DWORD dwRop)
 {
 	RECT rc;
 
@@ -508,8 +472,7 @@ BOOL __cdecl SDlgCheckTimers(void)
 	return TRUE;
 }
 
-HWND __stdcall SDlgCreateDialogIndirectParam(HINSTANCE hInstance, DLGTEMPLATE *ptTemplate, HWND hParent,
-	DLGPROC pfnDialog, LPARAM lParam)
+HWND __stdcall SDlgCreateDialogIndirectParam(HINSTANCE hInstance, DLGTEMPLATE *ptTemplate, HWND hParent, DLGPROC pfnDialog, LPARAM lParam)
 {
 	if (!sgfDlgClassesRegistered && !SDlgRegisterClasses())
 		return NULL;
@@ -568,8 +531,7 @@ LRESULT CALLBACK SDlgStaticProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPar
 		return (LRESULT)GetPropA(hWnd, "SDlg_Font");
 	case WM_LBUTTONDBLCLK:
 		if (GetWindowLongA(hWnd, GWL_STYLE) & SS_NOTIFY)
-			SendMessageA(GetParent(hWnd), WM_COMMAND,
-				(GetWindowLongA(hWnd, GWL_ID) & 65535) | (STN_DBLCLK << 16), (LPARAM)hWnd);
+			SendMessageA(GetParent(hWnd), WM_COMMAND, (GetWindowLongA(hWnd, GWL_ID) & 65535) | (STN_DBLCLK << 16), (LPARAM)hWnd);
 		break;
 	case WM_LBUTTONDOWN:
 		if (GetWindowLongA(hWnd, GWL_STYLE) & SS_NOTIFY)
@@ -759,12 +721,10 @@ BOOL __fastcall SDlgDrawButton(DRAWITEMSTRUCT *ptDraw)
 	}
 	ptBitmap = SDlgFindBitmap(ptDraw->hwndItem, dwMask);
 	if (ptBitmap)
-		SDlgDrawBitmap(ptDraw->hwndItem, dwMask, NULL, 0, 0, &rcInset,
-			fPushButton ? DLG_BLIT_TILE | DLG_BLIT_LOCK : 0);
+		SDlgDrawBitmap(ptDraw->hwndItem, dwMask, NULL, 0, 0, &rcInset, fPushButton ? DLG_BLIT_TILE | DLG_BLIT_LOCK : 0);
 	else
 	{
-		SDlgDrawBitmap(ptDraw->hwndItem, 1, NULL, 1 - fPushed, 1 - fPushed, &rcInset,
-			fPushButton ? DLG_BLIT_TILE | DLG_BLIT_LOCK : 0);
+		SDlgDrawBitmap(ptDraw->hwndItem, 1, NULL, 1 - fPushed, 1 - fPushed, &rcInset, fPushButton ? DLG_BLIT_TILE | DLG_BLIT_LOCK : 0);
 		if (fPushButton)
 			DrawEdge(hDC, &rcClient, fPushed ? EDGE_SUNKEN : BDR_RAISEDOUTER, BF_RECT);
 	}
@@ -827,8 +787,7 @@ BOOL __fastcall SDlgDrawButton(DRAWITEMSTRUCT *ptDraw)
 	return TRUE;
 }
 
-HWND __fastcall SDlgCreateIndirect(HINSTANCE hInstance, DLGTEMPLATE *ptTemplate, HWND hParent,
-	DLGPROC pfnDialog, LPARAM lParam)
+HWND __fastcall SDlgCreateIndirect(HINSTANCE hInstance, DLGTEMPLATE *ptTemplate, HWND hParent, DLGPROC pfnDialog, LPARAM lParam)
 {
 	HWND hFrame;
 	BOOL fEx;
@@ -883,8 +842,7 @@ HWND __fastcall SDlgCreateIndirect(HINSTANCE hInstance, DLGTEMPLATE *ptTemplate,
 	if (*(DWORD *)ptTemplate == DLG_TEMPLATE_EX)
 	{
 		fEx = TRUE;
-		SDlgParseExtendedTemplate(ptTemplate, &tHeader, &pszTitle, &wPoint, &wWeight, &wItalic, &pszFace,
-			&pbItem);
+		SDlgParseExtendedTemplate(ptTemplate, &tHeader, &pszTitle, &wPoint, &wWeight, &wItalic, &pszFace, &pbItem);
 	}
 	else
 		SDlgParseTemplate(ptTemplate, &tHeader, &pszTitle, &wPoint, &wWeight, &wItalic, &pszFace, &pbItem);
@@ -898,11 +856,9 @@ HWND __fastcall SDlgCreateIndirect(HINSTANCE hInstance, DLGTEMPLATE *ptTemplate,
 	if (szFace[0])
 	{
 		if (sgptDlgFont)
-			hFont = CreateFontA(-MulDiv(sgptDlgFont->nPoint, 96, 72), 0, 0, 0, sgptDlgFont->nWeight, 0, 0,
-				0, DEFAULT_CHARSET, 0, 0, 0, sgptDlgFont->nPitchAndFamily, sgptDlgFont->szFace);
+			hFont = CreateFontA(-MulDiv(sgptDlgFont->nPoint, 96, 72), 0, 0, 0, sgptDlgFont->nWeight, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, sgptDlgFont->nPitchAndFamily, sgptDlgFont->szFace);
 		else
-			hFont = CreateFontA(-MulDiv((short)wPoint, 96, 72), 0, 0, 0, (short)wWeight, (short)wItalic, 0, 0,
-				DEFAULT_CHARSET, 0, 0, 0, 0, szFace);
+			hFont = CreateFontA(-MulDiv((short)wPoint, 96, 72), 0, 0, 0, (short)wWeight, (short)wItalic, 0, 0, DEFAULT_CHARSET, 0, 0, 0, 0, szFace);
 		if (hFont)
 		{
 			hDC = GetDC(hParent);
@@ -918,11 +874,9 @@ HWND __fastcall SDlgCreateIndirect(HINSTANCE hInstance, DLGTEMPLATE *ptTemplate,
 			{
 				DeleteObject(hFont);
 				if (sgptDlgFont)
-					hFont = CreateFontA(-MulDiv(sgptDlgFont->nPoint, 96, 72), 0, 0, 0,
-						sgptDlgFont->nWeight, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, FF_SWISS, "Arial");
+					hFont = CreateFontA(-MulDiv(sgptDlgFont->nPoint, 96, 72), 0, 0, 0, sgptDlgFont->nWeight, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, FF_SWISS, "Arial");
 				else
-					hFont = CreateFontA(-MulDiv((short)wPoint, 96, 72), 0, 0, 0, (short)wWeight,
-						(short)wItalic, 0, 0, DEFAULT_CHARSET, 0, 0, 0, FF_SWISS, "Arial");
+					hFont = CreateFontA(-MulDiv((short)wPoint, 96, 72), 0, 0, 0, (short)wWeight, (short)wItalic, 0, 0, DEFAULT_CHARSET, 0, 0, 0, FF_SWISS, "Arial");
 			}
 		}
 	}
@@ -959,8 +913,7 @@ HWND __fastcall SDlgCreateIndirect(HINSTANCE hInstance, DLGTEMPLATE *ptTemplate,
 		SetActiveWindow(hParent);
 		SetFocus(hParent);
 	}
-	hDlg = CreateWindowExA(dwExStyle, "SDlgDialog", szTitle, dwStyle, nX, nY, nWidth, nHeight, hParent, NULL,
-		hInstance, (LPVOID)pfnDialog);
+	hDlg = CreateWindowExA(dwExStyle, "SDlgDialog", szTitle, dwStyle, nX, nY, nWidth, nHeight, hParent, NULL, hInstance, (LPVOID)pfnDialog);
 	if (!hDlg)
 		return NULL;
 	hDlgDC = GetDC(hDlg);
@@ -1020,16 +973,13 @@ HWND __fastcall SDlgCreateIndirect(HINSTANCE hInstance, DLGTEMPLATE *ptTemplate,
 			wcstombs(szText, (WCHAR *)pwTitle, 255);
 		dwItemStyle = fEx ? ptItem->dwExtendedStyle : ptItem->style;
 		dwItemExStyle = fEx ? ptItem->style : ptItem->dwExtendedStyle;
-		hControl = CreateWindowExA(dwItemExStyle, szClass, szText, dwItemStyle, ptItem->x * nUnitX / 4,
-			ptItem->y * nUnitY / 8, ptItem->cx * nUnitX / 4, ptItem->cy * nUnitY / 8, hDlg,
-			(HMENU)(UINT_PTR)ptItem->id, hInstance, pbData);
+		hControl = CreateWindowExA(dwItemExStyle, szClass, szText, dwItemStyle, ptItem->x * nUnitX / 4, ptItem->y * nUnitY / 8, ptItem->cx * nUnitX / 4, ptItem->cy * nUnitY / 8, hDlg, (HMENU)(UINT_PTR)ptItem->id, hInstance, pbData);
 		SetPropA(hControl, "SDlg_WndProc", (HANDLE)(INT_PTR)GetWindowLongA(hControl, GWL_WNDPROC));
 		SetWindowLongA(hControl, GWL_WNDPROC, (LONG)(INT_PTR)SDlgControlProc);
 		if (hControl && hFont)
 			SendMessageA(hControl, WM_SETFONT, (WPARAM)hFont, 0);
 		ShowWindow(hControl, SW_SHOW);
-		if (hControl && hFocus == hDlg && !(ptItem->style & WS_DISABLED) && _stricmp(szClass, "Static")
-			&& _stricmp(szClass, "SDlgStatic"))
+		if (hControl && hFocus == hDlg && !(ptItem->style & WS_DISABLED) && _stricmp(szClass, "Static") && _stricmp(szClass, "SDlgStatic"))
 			hFocus = hControl;
 		ptItem = (DLGITEMTEMPLATE *)(pbData + ((WORD *)pbData)[-1]);
 	}
@@ -1045,8 +995,7 @@ HWND __fastcall SDlgCreateIndirect(HINSTANCE hInstance, DLGTEMPLATE *ptTemplate,
 		SetPropA(hChild, "SDlg_OrigStyle", (HANDLE)(INT_PTR)dwOldStyle);
 		szClass[0] = 0;
 		GetClassNameA(hChild, szClass, sizeof(szClass));
-		if (!_stricmp(szClass, "Button")
-			&& ((dwOldStyle & 15) == BS_PUSHBUTTON || (dwOldStyle & 15) == BS_DEFPUSHBUTTON))
+		if (!_stricmp(szClass, "Button") && ((dwOldStyle & 15) == BS_PUSHBUTTON || (dwOldStyle & 15) == BS_DEFPUSHBUTTON))
 			dwNewStyle = dwOldStyle | BS_OWNERDRAW;
 		else if (!_stricmp(szClass, "ComboBox") || !_stricmp(szClass, "ListBox"))
 			dwNewStyle = dwOldStyle | CBS_OWNERDRAWFIXED;
@@ -1185,8 +1134,7 @@ BOOL __fastcall SDlgIsButton(HWND hWnd, BOOL *pfOwnerDraw)
 	return TRUE;
 }
 
-void __fastcall SDlgParseTemplate(DLGTEMPLATE *ptTemplate, DLGTEMPLATE *ptHeader, WCHAR **ppszTitle,
-	WORD *pwPoint, WORD *pwWeight, WORD *pwItalic, WCHAR **ppszFace, BYTE **ppbItems)
+void __fastcall SDlgParseTemplate(DLGTEMPLATE *ptTemplate, DLGTEMPLATE *ptHeader, WCHAR **ppszTitle, WORD *pwPoint, WORD *pwWeight, WORD *pwItalic, WCHAR **ppszFace, BYTE **ppbItems)
 {
 	WCHAR *psz;
 
@@ -1218,8 +1166,7 @@ void __fastcall SDlgParseTemplate(DLGTEMPLATE *ptTemplate, DLGTEMPLATE *ptHeader
 	}
 }
 
-void __fastcall SDlgParseExtendedTemplate(DLGTEMPLATE *ptTemplate, DLGTEMPLATE *ptHeader, WCHAR **ppszTitle,
-	WORD *pwPoint, WORD *pwWeight, WORD *pwItalic, WCHAR **ppszFace, BYTE **ppbItems)
+void __fastcall SDlgParseExtendedTemplate(DLGTEMPLATE *ptTemplate, DLGTEMPLATE *ptHeader, WCHAR **ppszTitle, WORD *pwPoint, WORD *pwWeight, WORD *pwItalic, WCHAR **ppszFace, BYTE **ppbItems)
 {
 	WCHAR *psz;
 	DWORD dwStyle;
@@ -1262,8 +1209,7 @@ LRESULT __fastcall SDlgSendMessage(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM l
 	return SendMessageA(hWnd, uMsg, wParam, lParam);
 }
 
-HWND __stdcall SDlgCreateDialogParam(HINSTANCE hInstance, const char *pszName, HWND hParent,
-	DLGPROC pfnDialog, LPARAM lParam)
+HWND __stdcall SDlgCreateDialogParam(HINSTANCE hInstance, const char *pszName, HWND hParent, DLGPROC pfnDialog, LPARAM lParam)
 {
 	DLGTEMPLATE *ptTemplate;
 
@@ -1334,8 +1280,7 @@ BOOL __fastcall SDlgDestroy(void)
 	return TRUE;
 }
 
-INT_PTR __stdcall SDlgDialogBoxIndirectParam(HINSTANCE hInstance, DLGTEMPLATE *ptTemplate, HWND hParent,
-	DLGPROC pfnDialog, LPARAM lParam)
+INT_PTR __stdcall SDlgDialogBoxIndirectParam(HINSTANCE hInstance, DLGTEMPLATE *ptTemplate, HWND hParent, DLGPROC pfnDialog, LPARAM lParam)
 {
 	HWND hDlg;
 	INT_PTR nResult;
@@ -1363,8 +1308,7 @@ INT_PTR __stdcall SDlgDialogBoxIndirectParam(HINSTANCE hInstance, DLGTEMPLATE *p
 	return nResult;
 }
 
-INT_PTR __stdcall SDlgDialogBoxParam(HINSTANCE hInstance, const char *pszName, HWND hParent,
-	DLGPROC pfnDialog, LPARAM lParam)
+INT_PTR __stdcall SDlgDialogBoxParam(HINSTANCE hInstance, const char *pszName, HWND hParent, DLGPROC pfnDialog, LPARAM lParam)
 {
 	DLGTEMPLATE *ptTemplate;
 
@@ -1374,8 +1318,7 @@ INT_PTR __stdcall SDlgDialogBoxParam(HINSTANCE hInstance, const char *pszName, H
 	return SDlgDialogBoxIndirectParam(GetModuleHandleA(NULL), ptTemplate, hParent, pfnDialog, lParam);
 }
 
-BOOL __stdcall SDlgDrawBitmap(HWND hWnd, DWORD dwMask, HRGN hRgn, int nX, int nY, RECT *prcInset,
-	DWORD dwFlags)
+BOOL __stdcall SDlgDrawBitmap(HWND hWnd, DWORD dwMask, HRGN hRgn, int nX, int nY, RECT *prcInset, DWORD dwFlags)
 {
 	BITMAPREC *ptBitmap;
 	RECT rcClient;
@@ -1407,12 +1350,10 @@ BOOL __stdcall SDlgDrawBitmap(HWND hWnd, DWORD dwMask, HRGN hRgn, int nX, int nY
 	}
 	if (!(dwFlags & 1))
 	{
-		rcClient.right = min(rcClient.right,
-			rcClient.left + ptBitmap->tSourceRect.right - ptBitmap->tSourceRect.left);
+		rcClient.right = min(rcClient.right, rcClient.left + ptBitmap->tSourceRect.right - ptBitmap->tSourceRect.left);
 		if (dwFlags & 2)
 		{
-			nOffset = (ptBitmap->tSourceRect.top - ptBitmap->tSourceRect.bottom - rcClient.top
-				+ rcClient.bottom)
+			nOffset = (ptBitmap->tSourceRect.top - ptBitmap->tSourceRect.bottom - rcClient.top + rcClient.bottom)
 				/ 2;
 			if (nOffset > 0)
 			{
@@ -1422,8 +1363,7 @@ BOOL __stdcall SDlgDrawBitmap(HWND hWnd, DWORD dwMask, HRGN hRgn, int nX, int nY
 		}
 		else
 		{
-			rcClient.bottom = min(rcClient.bottom,
-				rcClient.top + ptBitmap->tSourceRect.bottom - ptBitmap->tSourceRect.top);
+			rcClient.bottom = min(rcClient.bottom, rcClient.top + ptBitmap->tSourceRect.bottom - ptBitmap->tSourceRect.top);
 		}
 	}
 	tBitmap.cx = ptBitmap->nWidth;
@@ -1435,9 +1375,7 @@ BOOL __stdcall SDlgDrawBitmap(HWND hWnd, DWORD dwMask, HRGN hRgn, int nX, int nY
 		dwBlit = 4099;
 		if (!sgnDlgPainting) dwBlit = 12291;
 	}
-	SDlgBlit(NULL, &rcClient, &tScreen, 0, ptBitmap->pbBits, &ptBitmap->tSourceRect, &tBitmap,
-		ptBitmap->nWidth, nX, nY, 0, SRCCOPY, hWnd, hRgn, dwBlit, 0,
-		sgnDlgCursorHidden ? NULL : &sgnDlgCursorHidden);
+	SDlgBlit(NULL, &rcClient, &tScreen, 0, ptBitmap->pbBits, &ptBitmap->tSourceRect, &tBitmap, ptBitmap->nWidth, nX, nY, 0, SRCCOPY, hWnd, hRgn, dwBlit, 0, sgnDlgCursorHidden ? NULL : &sgnDlgCursorHidden);
 	return TRUE;
 }
 
@@ -1494,8 +1432,7 @@ BOOL __stdcall SDlgSetBaseFont(int nValue0, int nValue1, int nValue2, int nValue
 	return TRUE;
 }
 
-BOOL __stdcall SDlgSetBitmap(HWND hWnd, HWND hParent, const char *pszClass, DWORD dwStyle, DWORD dwMask,
-	BYTE *pbBits, RECT *prc, int nWidth, int nHeight, int nReserved)
+BOOL __stdcall SDlgSetBitmap(HWND hWnd, HWND hParent, const char *pszClass, DWORD dwStyle, DWORD dwMask, BYTE *pbBits, RECT *prc, int nWidth, int nHeight, int nReserved)
 {
 	VALIDATEBEGIN;
 	*__pnValid &= ((hWnd || (pszClass && *pszClass)) ? -1 : 0)
@@ -1509,15 +1446,13 @@ BOOL __stdcall SDlgSetBitmap(HWND hWnd, HWND hParent, const char *pszClass, DWOR
 	{
 		STORM_ITERATE(BITMAPREC, sgtDlgBitmapList, ptBitmap)
 		{
-			if ((ptBitmap->hWnd && !IsWindow(ptBitmap->hWnd))
-				|| (ptBitmap->hParent && !IsWindow(ptBitmap->hParent)))
+			if ((ptBitmap->hWnd && !IsWindow(ptBitmap->hWnd)) || (ptBitmap->hParent && !IsWindow(ptBitmap->hParent)))
 				STORM_ITERATE_DELETE
 		}
 	}
 	{
 		BITMAPREC *ptBitmap = sgtDlgBitmapList.Head();
-		while (ptBitmap != NULL && (ptBitmap->hWnd != hWnd || ptBitmap->hParent != hParent || ptBitmap->dwMask != dwMask
-			|| ptBitmap->dwStyle != dwStyle || _stricmp(ptBitmap->szClass, pszClass)))
+		while (ptBitmap != NULL && (ptBitmap->hWnd != hWnd || ptBitmap->hParent != hParent || ptBitmap->dwMask != dwMask || ptBitmap->dwStyle != dwStyle || _stricmp(ptBitmap->szClass, pszClass)))
 			ptBitmap = ptBitmap->Next();
 		if (ptBitmap != NULL)
 			sgtDlgBitmapList.DeleteElement(ptBitmap);
@@ -1560,8 +1495,7 @@ BOOL __stdcall SDlgSetBitmap(HWND hWnd, HWND hParent, const char *pszClass, DWOR
 	return TRUE;
 }
 
-BOOL __stdcall SDlgSetBitmapInclusive(HWND hWnd, HWND hParent, const char *pszClass, DWORD dwStyle,
-	DWORD dwMask, BYTE *pbBits, RECT *prc, int nWidth, int nHeight, int nReserved)
+BOOL __stdcall SDlgSetBitmapInclusive(HWND hWnd, HWND hParent, const char *pszClass, DWORD dwStyle, DWORD dwMask, BYTE *pbBits, RECT *prc, int nWidth, int nHeight, int nReserved)
 {
 	RECT rc;
 
@@ -1576,8 +1510,7 @@ BOOL __stdcall SDlgSetBitmapInclusive(HWND hWnd, HWND hParent, const char *pszCl
 	return SDlgSetBitmap(hWnd, hParent, pszClass, dwStyle, dwMask, pbBits, prc, nWidth, nHeight, nReserved);
 }
 
-BOOL __stdcall SDlgSetControlBitmaps(HWND hDlg, int *pnIds, const DWORD *pdwStates, BYTE *pbBits,
-	SIZE *ptSize, int nLayout, int nReserved)
+BOOL __stdcall SDlgSetControlBitmaps(HWND hDlg, int *pnIds, const DWORD *pdwStates, BYTE *pbBits, SIZE *ptSize, int nLayout, int nReserved)
 {
 	BOOL fResult;
 	HWND hControl;
@@ -1619,8 +1552,7 @@ BOOL __stdcall SDlgSetControlBitmaps(HWND hDlg, int *pnIds, const DWORD *pdwStat
 				}
 				rcPart.right = rcClient.right - rcClient.left + rcPart.left;
 				rcPart.bottom = rcClient.bottom - rcClient.top + rcPart.top;
-				if (!SDlgSetBitmap(hControl, NULL, NULL, (DWORD)-1, *pdwState, pbBits, &rcPart, ptSize->cx,
-					ptSize->cy, nReserved))
+				if (!SDlgSetBitmap(hControl, NULL, NULL, (DWORD)-1, *pdwState, pbBits, &rcPart, ptSize->cx, ptSize->cy, nReserved))
 					fResult = FALSE;
 				if (nLayout == DLG_LAYOUT_STRIP)
 				{
@@ -1774,7 +1706,6 @@ void __fastcall SDlgCheckCursor(void)
 	POINT pt;
 
 	GetCursorPos(&pt);
-	if (sgtDlgCursorPos.x >= 0 && sgtDlgCursorPos.y >= 0
-		&& (pt.x != sgtDlgCursorPos.x || pt.y != sgtDlgCursorPos.y))
+	if (sgtDlgCursorPos.x >= 0 && sgtDlgCursorPos.y >= 0 && (pt.x != sgtDlgCursorPos.x || pt.y != sgtDlgCursorPos.y))
 		SDlgInvalidateCursor(NULL, pt.x, pt.y);
 }

@@ -74,8 +74,7 @@ static PTANIMDATAREC AnimTblsFindInBucket(PTANIMDATABUCKET ptBucket, DWORD *dwNa
 	return NULL;
 }
 
-PTANIMDATAREC __fastcall AnimTblsFindSequence(DWORD dwUnit, DWORD dwClass, DWORD dwMode, DWORD dwUnitType,
-	DWORD dwInventory)
+PTANIMDATAREC __fastcall AnimTblsFindSequence(DWORD dwUnit, DWORD dwClass, DWORD dwMode, DWORD dwUnitType, DWORD dwInventory)
 {
 	DWORD dwUnused;
 	DWORD dwName[2];

@@ -1,6 +1,6 @@
 #include "D2Client.h"
 
-void * __fastcall MemAllocPages(DWORD dwSize)
+void *__fastcall MemAllocPages(DWORD dwSize)
 {
 	return VirtualAlloc(NULL, dwSize, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
 }
@@ -10,8 +10,7 @@ BOOL __fastcall MemFreePages(void *pMemory)
 	return VirtualFree(pMemory, 0, MEM_RELEASE);
 }
 
-void __fastcall MemCopyRows(BYTE *pbDst, const BYTE *pbSrc, int nDstPitch, int nSrcPitch, DWORD nRows,
-	DWORD dwWidth)
+void __fastcall MemCopyRows(BYTE *pbDst, const BYTE *pbSrc, int nDstPitch, int nSrcPitch, DWORD nRows, DWORD dwWidth)
 {
 	int nSrcSkip;
 

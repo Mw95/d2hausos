@@ -6,8 +6,7 @@ static BOOL __stdcall MainMenusNameFilter(D2WINEDITBOX *ptEdit, int nPos, char *
 static BOOL __stdcall MainMenusOnNameChange(DWORD dwZero);
 static void __fastcall MainMenusNameCheck(void);
 static BOOL __fastcall MainMenusSaveExists(void);
-static BOOL __fastcall MainMenusSetBoxText(D2WINCONTROL *ptBox, const WORD *pwszText, DWORD dwColor,
-	BYTE bBroken);
+static BOOL __fastcall MainMenusSetBoxText(D2WINCONTROL *ptBox, const WORD *pwszText, DWORD dwColor, BYTE bBroken);
 static void __fastcall MainMenusTcpIpShowAddress(void);
 
 typedef D2WINCONTROL *D2LAUNCHCHILDREN[MAX_CHILDREN];
@@ -137,10 +136,8 @@ static int sgnShardListSize = 0;
 static BOOL sgfJoined = 0;
 extern char gchEmpty;
 
-static BOOL __stdcall MainMenusNewAccountFilter(D2WINEDITBOX *ptEdit, int nPos,
-	char *pchKey);
-static BOOL __stdcall MainMenusNewPasswordFilter(D2WINEDITBOX *ptEdit, int nPos,
-	char *pchKey);
+static BOOL __stdcall MainMenusNewAccountFilter(D2WINEDITBOX *ptEdit, int nPos, char *pchKey);
+static BOOL __stdcall MainMenusNewPasswordFilter(D2WINEDITBOX *ptEdit, int nPos, char *pchKey);
 static BOOL __stdcall MainMenusOnLoginChange(DWORD dwZero);
 static void __fastcall MainMenusLoadShards(void);
 static BOOL __fastcall MainMenusPrefixMatch(const char *pszPrefix, const char *pszText);
@@ -652,8 +649,7 @@ void __fastcall MainMenusTitleBox(const WORD *pwszTitle, const WORD *pwszText, P
 	gpfnPending = pfnAfter;
 }
 
-void __fastcall MainMenusTitleBoxLarge(const WORD *pwszTitle, const WORD *pwszText, const WORD *pwszText2,
-	PFNLAUNCHPENDING pfnAfter)
+void __fastcall MainMenusTitleBoxLarge(const WORD *pwszTitle, const WORD *pwszText, const WORD *pwszText2, PFNLAUNCHPENDING pfnAfter)
 {
 	D2WINCONTROL *ptChild;
 
@@ -710,8 +706,7 @@ static BOOL __fastcall MainMenusSetBoxText(D2WINCONTROL *ptBox, const WORD *pwsz
 	return TRUE;
 }
 
-void __fastcall MainMenusParmBox(const WORD *pwszTitle, const WORD *pwszText, const WORD *pwszParm,
-	const WORD *pwszText2, PFNLAUNCHPENDING pfnAfter)
+void __fastcall MainMenusParmBox(const WORD *pwszTitle, const WORD *pwszText, const WORD *pwszParm, const WORD *pwszText2, PFNLAUNCHPENDING pfnAfter)
 {
 	D2WINCONTROL *ptChild;
 
@@ -1298,8 +1293,7 @@ BOOL __fastcall MainMenusOpenTerms(void)
 	MainMenusSkyStill();
 	MainMenusCreateChild(45);
 	ptText = MainMenusCreateChild(46);
-	hFile = (DWORD)FogSafesockCreateFile(szPath, GENERIC_READ, 0, 0, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN,
-		0);
+	hFile = (DWORD)FogSafesockCreateFile(szPath, GENERIC_READ, 0, 0, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, 0);
 	if (hFile == (DWORD)-1)
 	{
 		MainMenusCancelBox((const WORD *)D2LangStrGetStringByIndex(5347), MainMenusOpen);
@@ -1695,8 +1689,7 @@ static BOOL __stdcall MainMenusOnNameChange(DWORD dwZero)
 	{
 		nLength = Unicode::strlen(pwszName);
 		(void)D2LangUnicodetoUtf(szName, pwszName, 32);
-		if (nLength >= 2 && nLength < 16 && szName[nLength - 1] != '_' && szName[0] != '_'
-			&& szName[nLength - 1] != '-' && szName[0] != '-')
+		if (nLength >= 2 && nLength < 16 && szName[nLength - 1] != '_' && szName[0] != '_' && szName[nLength - 1] != '-' && szName[0] != '-')
 			fUsable = TRUE;
 	}
 	D2WinChildSetEnabled(sgptNewCharOk, fUsable);
@@ -1716,8 +1709,7 @@ static void __fastcall MainMenusNameCheck(void)
 	{
 		nLength = Unicode::strlen(pwszName);
 		(void)D2LangUnicodetoUtf(szName, pwszName, 32);
-		if (nLength >= 2 && nLength < 16 && szName[nLength - 1] != '_' && szName[0] != '_'
-			&& szName[nLength - 1] != '-' && szName[0] != '-')
+		if (nLength >= 2 && nLength < 16 && szName[nLength - 1] != '_' && szName[0] != '_' && szName[nLength - 1] != '-' && szName[0] != '-')
 			fUsable = TRUE;
 	}
 	D2WinChildSetEnabled(sgptNewCharOk, fUsable);
@@ -1842,8 +1834,7 @@ BOOL __stdcall MainMenusOnHero(_PARAMS *ptMsg)
 			break;
 		}
 	}
-	if (nClass != nPrevious && eState != ANIMSTATE_SELECTING && eState != ANIMSTATE_SELECTED
-		&& eState != ANIMSTATE_DESELECTING)
+	if (nClass != nPrevious && eState != ANIMSTATE_SELECTING && eState != ANIMSTATE_SELECTED && eState != ANIMSTATE_DESELECTING)
 		sgnClass = nClass;
 	bClass = (BYTE)sgnClass;
 	gptParams->bClass = bClass;
@@ -1895,11 +1886,9 @@ BOOL __fastcall MainMenusClassDescribe(BOOL fOver, int nClass, int nNameString, 
 	if (fOver)
 	{
 		D2WinClearTextBox(sgptClassName);
-		D2WinTextBoxAddColorLineUnicode(sgptClassName, (const WORD *)D2LangStrGetStringByIndex(nNameString),
-			0, 0);
+		D2WinTextBoxAddColorLineUnicode(sgptClassName, (const WORD *)D2LangStrGetStringByIndex(nNameString), 0, 0);
 		D2WinClearTextBox(sgptClassText);
-		D2WinTextBoxAddColorLineUnicode(sgptClassText, (const WORD *)D2LangStrGetStringByIndex(nTextString),
-			0, 0);
+		D2WinTextBoxAddColorLineUnicode(sgptClassText, (const WORD *)D2LangStrGetStringByIndex(nTextString), 0, 0);
 		sgnClassHover = nClass;
 		return TRUE;
 	}
@@ -1986,8 +1975,7 @@ BOOL __fastcall MainMenusFreeShards(void)
 
 int __cdecl MainMenusCompareShards(const void *pvFirst, const void *pvSecond)
 {
-	return strcmp((*(D2LAUNCHSHARD * const *)pvFirst)->pszName,
-		(*(D2LAUNCHSHARD * const *)pvSecond)->pszName);
+	return strcmp((*(D2LAUNCHSHARD * const *)pvFirst)->pszName, (*(D2LAUNCHSHARD * const *)pvSecond)->pszName);
 }
 
 void __fastcall MainMenusCreateOnRealm(void)
@@ -3514,8 +3502,7 @@ static BOOL __fastcall MainMenusSaveExists(void)
 	(void)D2LangUnicodetoUtf(szUtf, dwEdit, 256);
 	sprintf(szName, "%s", szUtf);
 	sprintf(szPath, "%s%s.d2s", szSave, szName);
-	hFile = (DWORD)FogSafesockCreateFile(szPath, GENERIC_READ, 0, 0, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN,
-		0);
+	hFile = (DWORD)FogSafesockCreateFile(szPath, GENERIC_READ, 0, 0, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, 0);
 	if (!(hFile == (DWORD)INVALID_HANDLE_VALUE)) {
 		FogSafesockCloseHandle(hFile);
 		return TRUE; }
@@ -3535,8 +3522,7 @@ BOOL __stdcall MainMenusOnCreateLocal(_PARAMS *ptMsg)
 		strcpy(szName, gptParams->szName);
 		sprintf(szFile, "%s%s.d2s", szPath, szName);
 	}
-	hFile = (DWORD)FogSafesockCreateFile(szFile, GENERIC_READ, 0, 0, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN,
-		0);
+	hFile = (DWORD)FogSafesockCreateFile(szFile, GENERIC_READ, 0, 0, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, 0);
 	if (hFile != (DWORD)-1)
 	{
 		FogSafesockCloseHandle(hFile);
@@ -3688,8 +3674,7 @@ BOOL __stdcall MainMenusOnRealmOk(_PARAMS *ptMsg)
 		if (D2MCPClientD2MCPGetStatus())
 		{
 			Unicode awszName[100];
-			FogErrorManagerLog("Error from MCP trying to create '%s' (err=%d)", gptParams->szName,
-				D2MCPClientD2MCPGetStatus());
+			FogErrorManagerLog("Error from MCP trying to create '%s' (err=%d)", gptParams->szName, D2MCPClientD2MCPGetStatus());
 			D2MCPClientD2MCPClose();
 			Unicode awszText[255];
 			D2LangUnicodestrcpy(awszText, D2LangStrGetStringByIndex(5214));

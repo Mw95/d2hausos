@@ -11,7 +11,7 @@ BOOL sgfReplayFileRead = 0;
 BOOL sgfReplay = 0;
 static RECORDHOLDER *sgptHolderCurr = &sgtHolderFirst;
 
-#define RECORD_FILEVERSION	1
+#define RECORD_FILEVERSION 1
 
 static inline RECORDHOLDER *RecordNewHolder(void)
 {
@@ -120,8 +120,7 @@ void __fastcall RecordDispatchRecord(RECORD *ptRecord)
 	dwResult = 0;
 #line 298
 	D2ASSERT(ptRecord->nFrame == (int)GameGetFrame ());
-	StormSMsgDispatchMessage(D2gfxWindowGetHandle(), ptRecord->dwMsg, ptRecord->dwWParam, ptRecord->dwLParam,
-		&dwUsed, &dwResult);
+	StormSMsgDispatchMessage(D2gfxWindowGetHandle(), ptRecord->dwMsg, ptRecord->dwWParam, ptRecord->dwLParam, &dwUsed, &dwResult);
 }
 
 void __fastcall RecordReadFileForReplay(void)

@@ -74,16 +74,14 @@ static const char *sgpszMemCacheFile = 0;
 static DWORD sgdwMemCacheId = 0;
 
 static void __fastcall SMemFatal(DWORD dwErrCode, const char *pszName, int nLine);
-static MEMHEAP *__fastcall sMemHeapCreate(const char *pszName, int nLine, DWORD dwId, DWORD dwList,
-	DWORD dwGranularity, DWORD dwCommit, DWORD dwReserve);
+static MEMHEAP *__fastcall sMemHeapCreate(const char *pszName, int nLine, DWORD dwId, DWORD dwList, DWORD dwGranularity, DWORD dwCommit, DWORD dwReserve);
 static void __fastcall SMemReleaseEmpty(void);
 static void __fastcall SMemHeapRelease(MEMHEAP **pptLink);
 static void *__fastcall sMemHeapAlloc(int *pnList, MEMHEAP *ptHeap, DWORD dwFlags, DWORD dwBytes);
 static void *__fastcall SMemBlockAlloc(MEMHEAP *ptHeap, DWORD dwBytes, BYTE bFlags);
 static void __fastcall SMemHeapRebuildLists(MEMHEAP *ptHeap);
 static void __fastcall SMemGetPageSize(void);
-static void __fastcall SMemBlockInit(MEMHEAP *ptHeap, MEMBLOCK *ptBlock, DWORD dwSize, DWORD dwSlack,
-	BYTE bFlags);
+static void __fastcall SMemBlockInit(MEMHEAP *ptHeap, MEMBLOCK *ptBlock, DWORD dwSize, DWORD dwSlack, BYTE bFlags);
 static void __fastcall SMemBlockFree(MEMHEAP *ptHeap, MEMBLOCK *ptBlock);
 static BOOL __fastcall SMemHeapCommit(MEMHEAP *ptHeap, DWORD dwEnd);
 static void __fastcall SMemBlockSplit(MEMHEAP *ptHeap, MEMBLOCK *ptBlock, DWORD *pdwSize, DWORD *pdwSlack);
@@ -92,8 +90,7 @@ static BOOL __fastcall SMemError(DWORD dwErrCode, const char *pszName, int nLine
 static BOOL __fastcall SMemCheckPtr(void *pMemory, BOOL fReport, const char *pszName, int nLine);
 static void __fastcall SMemBlockSizes(MEMBLOCK *ptBlock, void *pMemory, DWORD *pdwSize, DWORD *pdwOverhead);
 static void __fastcall SMemFreeBlock(MEMHEAP *ptHeap, void *pMemory, MEMBLOCK *ptBlock);
-static void *__fastcall SMemBlockReAlloc(int *pnList, MEMHEAP *ptHeap, void *pMemory, MEMBLOCK *ptBlock,
-	DWORD dwBytes, DWORD dwFlags);
+static void *__fastcall SMemBlockReAlloc(int *pnList, MEMHEAP *ptHeap, void *pMemory, MEMBLOCK *ptBlock, DWORD dwBytes, DWORD dwFlags);
 static BOOL __fastcall SMemBlockGrow(MEMHEAP *ptHeap, MEMBLOCK *ptBlock, DWORD dwOld, DWORD dwBytes);
 static void __fastcall SMemBlockShrink(MEMHEAP *ptHeap, MEMBLOCK *ptBlock, DWORD dwOld, DWORD dwBytes);
 
@@ -212,8 +209,7 @@ static void __fastcall SMemFatal(DWORD dwErrCode, const char *pszName, int nLine
 	ExitProcess(1);
 }
 
-static MEMHEAP *__fastcall sMemHeapCreate(const char *pszName, int nLine, DWORD dwId, DWORD dwList,
-	DWORD dwGranularity, DWORD dwCommit, DWORD dwReserve)
+static MEMHEAP *__fastcall sMemHeapCreate(const char *pszName, int nLine, DWORD dwId, DWORD dwList, DWORD dwGranularity, DWORD dwCommit, DWORD dwReserve)
 {
 	MEMHEAP *ptHeap;
 	DWORD dwLength;
@@ -430,8 +426,7 @@ static void *__fastcall SMemBlockAlloc(MEMHEAP *ptHeap, DWORD dwBytes, BYTE bFla
 		fPrevFree = (ptBlock->bFlags & 16) != 0;
 		*pptBest = ptBlock->u04.ptNext;
 		ptNext = (MEMBLOCK *)((BYTE *)ptBlock + ptBlock->wSize);
-		if (ptHeap->dwNumAdjacentFree
-			&& (fPrevFree || ((BYTE *)ptNext != ptHeap->pbBlocksEnd && (ptNext->bFlags & 2))))
+		if (ptHeap->dwNumAdjacentFree && (fPrevFree || ((BYTE *)ptNext != ptHeap->pbBlocksEnd && (ptNext->bFlags & 2))))
 			ptHeap->dwNumAdjacentFree--;
 		SMemBlockSplit(ptHeap, ptBlock, &dwSize, &dwSlack);
 	}
@@ -442,8 +437,7 @@ static void *__fastcall SMemBlockAlloc(MEMHEAP *ptHeap, DWORD dwBytes, BYTE bFla
 		if (dwEnd > ptHeap->dwReserved)
 		{
 			dwReserve = ptHeap->dwReserved < 268435456 ? ptHeap->dwReserved * 2 : ptHeap->dwReserved;
-			ptNew = sMemHeapCreate(ptHeap->szFileName, ptHeap->nLine, ptHeap->dwHeapId, ptHeap->dwList,
-				dwReserve >> 3, dwReserve >> 3, dwReserve);
+			ptNew = sMemHeapCreate(ptHeap->szFileName, ptHeap->nLine, ptHeap->dwHeapId, ptHeap->dwList, dwReserve >> 3, dwReserve >> 3, dwReserve);
 			if (!ptNew)
 				return NULL;
 			ptHeap->fNewest = FALSE;
@@ -459,8 +453,7 @@ static void *__fastcall SMemBlockAlloc(MEMHEAP *ptHeap, DWORD dwBytes, BYTE bFla
 
 	ptHeap->dwBlocksInUse++;
 	ptHeap->dwBytesInUse += dwBytes;
-	SMemBlockInit(ptHeap, ptBlock, dwSize, dwSlack,
-		(fPrevFree ? 16 : 0) | (fLarge ? 4 : 0) | (fGuard != 0) | bFlags);
+	SMemBlockInit(ptHeap, ptBlock, dwSize, dwSlack, (fPrevFree ? 16 : 0) | (fLarge ? 4 : 0) | (fGuard != 0) | bFlags);
 	if (fLarge)
 	{
 		((MEMLARGEREF *)ptBlock)->pbData = NULL;
@@ -518,16 +511,14 @@ static void __fastcall SMemHeapRebuildLists(MEMHEAP *ptHeap)
 	for (i = 0; i < 9; i++)
 		apptTail[i] = &ptHeap->aptFreeLists[i];
 	ptFree = NULL;
-	for (ptBlock = (MEMBLOCK *)ptHeap->pbFirstBlock; (BYTE *)ptBlock != ptHeap->pbBlocksEnd;
-		ptBlock = (MEMBLOCK *)((BYTE *)ptBlock + ptBlock->wSize))
+	for (ptBlock = (MEMBLOCK *)ptHeap->pbFirstBlock; (BYTE *)ptBlock != ptHeap->pbBlocksEnd; ptBlock = (MEMBLOCK *)((BYTE *)ptBlock + ptBlock->wSize))
 	{
 		if (!(ptBlock->bFlags & 2))
 			continue;
 		ptBlock->u04.ptNext = NULL;
 		if (ptFree)
 		{
-			if ((BYTE *)ptBlock == (BYTE *)ptFree + ptFree->wSize
-				&& (DWORD)ptBlock->wSize + ptFree->wSize <= 65535)
+			if ((BYTE *)ptBlock == (BYTE *)ptFree + ptFree->wSize && (DWORD)ptBlock->wSize + ptFree->wSize <= 65535)
 			{
 				ptFree->wSize += ptBlock->wSize;
 				continue;
@@ -566,8 +557,7 @@ static void __fastcall SMemGetPageSize(void)
 	}
 }
 
-static void __fastcall SMemBlockInit(MEMHEAP *ptHeap, MEMBLOCK *ptBlock, DWORD dwSize, DWORD dwSlack,
-	BYTE bFlags)
+static void __fastcall SMemBlockInit(MEMHEAP *ptHeap, MEMBLOCK *ptBlock, DWORD dwSize, DWORD dwSlack, BYTE bFlags)
 {
 	ptBlock->bSlack = (BYTE)dwSlack;
 	ptBlock->wSize = (WORD)dwSize;
@@ -742,9 +732,7 @@ static MEMHEAP **__fastcall sMemHeapDestroy(MEMHEAP **pptLink)
 					SMemError(0x8510007E, ptHeap->szFileName, ptHeap->nLine);
 				else
 				{
-					wsprintfA(szText, "Storm Error : memory never released -- %s, %i\n",
-						ptHeap->szFileName,
-						ptHeap->nLine);
+					wsprintfA(szText, "Storm Error : memory never released -- %s, %i\n", ptHeap->szFileName, ptHeap->nLine);
 					OutputDebugStringA(szText);
 				}
 			}
@@ -790,10 +778,7 @@ BOOL __stdcall SMemDumpState(PFNMEMDUMP pfnCallback, void *pParam)
 	if (SMemFindNextHeap(0, &dwHeap, &tInfo))
 		do
 		{
-			wsprintfA(szLine, "%s:%d  blocks=%u  %uk/%uk/%uk", tInfo.szFileName, tInfo.nLine,
-				tInfo.dwBlocksInUse, (tInfo.dwBytesRequested + 512) >> 10, (tInfo.dwBytesCommitted
-					+ 512) >> 10,
-				(tInfo.dwBytesReserved + 512) >> 10);
+			wsprintfA(szLine, "%s:%d  blocks=%u  %uk/%uk/%uk", tInfo.szFileName, tInfo.nLine, tInfo.dwBlocksInUse, (tInfo.dwBytesRequested + 512) >> 10, (tInfo.dwBytesCommitted + 512) >> 10, (tInfo.dwBytesReserved + 512) >> 10);
 			pfnCallback(pParam, szLine);
 		}
 		while (SMemFindNextHeap(dwHeap, &dwHeap, &tInfo));
@@ -894,8 +879,7 @@ static BOOL __fastcall SMemCheckPtr(void *pMemory, BOOL fReport, const char *psz
 			SMemError(0x8510007A, pszName, nLine);
 		return FALSE;
 	}
-	if ((bFlags & 1)
-		&& *(WORD *)((BYTE *)ptBlock + ptBlock->wSize - ptBlock->bSlack - 2) != 4785 && fReport)
+	if ((bFlags & 1) && *(WORD *)((BYTE *)ptBlock + ptBlock->wSize - ptBlock->bSlack - 2) != 4785 && fReport)
 		SMemError(0x8510007B, pszName, nLine);
 	return TRUE;
 }
@@ -1189,8 +1173,7 @@ void *__stdcall SMemHeapReAlloc(DWORD dwHeap, DWORD dwFlags, void *pMemory, DWOR
 	return pNew;
 }
 
-static void *__fastcall SMemBlockReAlloc(int *pnList, MEMHEAP *ptHeap, void *pMemory, MEMBLOCK *ptBlock,
-	DWORD dwBytes, DWORD dwFlags)
+static void *__fastcall SMemBlockReAlloc(int *pnList, MEMHEAP *ptHeap, void *pMemory, MEMBLOCK *ptBlock, DWORD dwBytes, DWORD dwFlags)
 {
 	DWORD dwOld;
 	DWORD dwOverhead;

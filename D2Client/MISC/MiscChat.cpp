@@ -66,8 +66,7 @@ void __fastcall ChatDrawLine(void)
 			nLine = i - 1 > 2 ? 2 : i - 1;
 	}
 	if (sgfChatCursor == 1)
-		D2WinFontDrawText(D2LangStrGetStringByIndex(3404), nWidth + 131, nLine * 15 + 392, 0,
-			0);
+		D2WinFontDrawText(D2LangStrGetStringByIndex(3404), nWidth + 131, nLine * 15 + 392, 0, 0);
 	dwTick = GetTickCount();
 	if (dwTick - sgdwChatTick > (DWORD)sgwChatBlink)
 	{
@@ -248,9 +247,7 @@ void __stdcall ChatOnChar(_PARAMS *ptMsg)
 			tMsg.bCmd = 20;
 		else if (tMsg.bKind == 3)
 		{
-			if (!ChatRunWhisperCommand(pszText, "/msg", 1) && !ChatRunWhisperCommand(pszText, "/m", 1)
-				&& !ChatRunWhisperCommand(pszText, "/whisper", 1) && !ChatRunWhisperCommand(pszText, "/w", 1)
-				&& !ChatRunCommand(pszText, "/help") && !ChatRunCommand(pszText, "/?"))
+			if (!ChatRunWhisperCommand(pszText, "/msg", 1) && !ChatRunWhisperCommand(pszText, "/m", 1) && !ChatRunWhisperCommand(pszText, "/whisper", 1) && !ChatRunWhisperCommand(pszText, "/w", 1) && !ChatRunCommand(pszText, "/help") && !ChatRunCommand(pszText, "/?"))
 			{
 				ptComInt = (CLIENTCOMINT *)ClientGetComInt();
 				if (ptComInt)
@@ -346,16 +343,13 @@ static BOOL __fastcall ChatFindPrefix(char **ppszText, BYTE *pbType, char *pszNa
 		nPrefix = (int)StormSStrLen(sgatChatCommands[i].pszName);
 		if (sgatChatCommands[i].wKind == 3)
 		{
-			if (nLength >= nPrefix
-				&& !StormSStrCmpI(pszCur, sgatChatCommands[i].pszName, nPrefix))
+			if (nLength >= nPrefix && !StormSStrCmpI(pszCur, sgatChatCommands[i].pszName, nPrefix))
 			{
 				*pbType = (BYTE)sgatChatCommands[i].wKind;
 				return TRUE;
 			}
 		}
-		else if (nLength > nPrefix
-			&& !StormSStrCmpI(pszCur, sgatChatCommands[i].pszName, nPrefix)
-			&& pszCur[nPrefix])
+		else if (nLength > nPrefix && !StormSStrCmpI(pszCur, sgatChatCommands[i].pszName, nPrefix) && pszCur[nPrefix])
 		{
 			pszCur += nPrefix;
 			if (sgatChatCommands[i].dwNameFollows)
@@ -437,11 +431,9 @@ BOOL __fastcall ChatReceiveBattleNetEvent(void)
 			wszName[339] = 0;
 			wszText[339] = 0;
 			if (nKind == 10)
-				D2LangUnicodesprintf(339, (DWORD)wszLine, (DWORD)D2LangStrGetStringByIndex(5333), (DWORD)wszName,
-					(DWORD)wszText);
+				D2LangUnicodesprintf(339, (DWORD)wszLine, (DWORD)D2LangStrGetStringByIndex(5333), (DWORD)wszName, (DWORD)wszText);
 			else
-				D2LangUnicodesprintf(339, (DWORD)wszLine, (DWORD)D2LangStrGetStringByIndex(5332), (DWORD)wszName,
-					(DWORD)wszText);
+				D2LangUnicodesprintf(339, (DWORD)wszLine, (DWORD)D2LangStrGetStringByIndex(5332), (DWORD)wszName, (DWORD)wszText);
 			wszLine[339] = 0;
 			UITextAddGlobalMessage((const WCHAR *)wszLine, 2);
 			break;

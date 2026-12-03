@@ -19,16 +19,14 @@ static BOOL sgfIconic = 0;
 DWORD __fastcall D2SoundSmpGetState(void);
 BOOL __fastcall D2SoundSmpMusicIsPlaying(void);
 BOOL __fastcall D2SoundSmpMusicNext(void);
-BOOL __fastcall D2SoundSmpWrite(D2SAMPLE *ptSample, DWORD dwReadOffset, DWORD dwWriteOffset,
-	DWORD dwWriteLength);
+BOOL __fastcall D2SoundSmpWrite(D2SAMPLE *ptSample, DWORD dwReadOffset, DWORD dwWriteOffset, DWORD dwWriteLength);
 BOOL __fastcall D2SoundSmpRestore(D2SAMPLE *ptSample);
 static BOOL __fastcall D2SoundSmpCreateBuffer(D2SAMPLE *ptSample, DWORD dwFlags);
 int __fastcall D2SoundSmpGetVolume(D2SAMPLE *ptSample);
 void __fastcall D2SoundSmpSetPosition(D2SAMPLE *ptSample, float fX, float fY, float fZ);
 void __fastcall D2SoundSmpSetReverbMix(D2SAMPLE *ptSample, float fReverbMix);
 BOOL __fastcall D2SoundSmpIsStream(D2SAMPLE *ptSample);
-BOOL __fastcall D2SoundSmpPlayStream(D2SAMPLE *ptSample, const char *pszFile, DWORD dwPosition,
-	BOOL fFlag40000);
+BOOL __fastcall D2SoundSmpPlayStream(D2SAMPLE *ptSample, const char *pszFile, DWORD dwPosition, BOOL fFlag40000);
 void __fastcall D2SoundSmpStopStream(D2SAMPLE *ptSample);
 int __fastcall D2SoundSmpGetMasterVolume(void);
 static DWORD WINAPI D2SoundSmpThreadProc(LPVOID pParameter);
@@ -74,9 +72,7 @@ static DWORD WINAPI D2SoundSmpThreadProc(LPVOID pParameter)
 				nNow = GetTickCount();
 				if (nNow >= ptSample->nFadeStart && nNow <= ptSample->nFadeEnd)
 				{
-					D2SoundSmpSetVolume(ptSample, (ptSample->nFadeTo - ptSample->nFadeFrom)
-						* (nNow - ptSample->nFadeStart) / (ptSample->nFadeEnd - ptSample->nFadeStart)
-						+ ptSample->nFadeFrom);
+					D2SoundSmpSetVolume(ptSample, (ptSample->nFadeTo - ptSample->nFadeFrom) * (nNow - ptSample->nFadeStart) / (ptSample->nFadeEnd - ptSample->nFadeStart) + ptSample->nFadeFrom);
 				}
 				else
 				{
@@ -88,8 +84,7 @@ static DWORD WINAPI D2SoundSmpThreadProc(LPVOID pParameter)
 			}
 			if (ptSample->hStreamFile)
 			{
-				if (!StormSFileDdaGetPos(ptSample->hStreamFile, &dwStreamPosition,
-					&dwStreamLength))
+				if (!StormSFileDdaGetPos(ptSample->hStreamFile, &dwStreamPosition, &dwStreamLength))
 					D2SoundSmpStop(ptSample);
 				continue;
 			}
@@ -105,8 +100,7 @@ static DWORD WINAPI D2SoundSmpThreadProc(LPVOID pParameter)
 					+ dwPlay;
 			if (!ptSample->fDataEnded)
 			{
-				if (ptSample->dwWriteTotal - ptSample->dwPlayTotal < ptSample->dwHalfBytes
-					|| ptSample->dwPlayTotal > ptSample->dwWriteTotal)
+				if (ptSample->dwWriteTotal - ptSample->dwPlayTotal < ptSample->dwHalfBytes || ptSample->dwPlayTotal > ptSample->dwWriteTotal)
 				{
 					dwBufferWrite = ptSample->dwWriteTotal & (ptSample->dwBufferBytes - 1);
 					D2SoundSmpWrite(ptSample, ptSample->dwWriteTotal, dwBufferWrite, ptSample->dwHalfBytes);
@@ -152,8 +146,7 @@ void __fastcall D2SoundSmpStopThread(void)
 	sghThreadHandle = NULL;
 }
 
-BOOL __fastcall D2SoundSmpWrite(D2SAMPLE *ptSample, DWORD dwReadOffset, DWORD dwWriteOffset,
-	DWORD dwWriteLength)
+BOOL __fastcall D2SoundSmpWrite(D2SAMPLE *ptSample, DWORD dwReadOffset, DWORD dwWriteOffset, DWORD dwWriteLength)
 {
 	void *pbLocked = NULL;
 	DWORD dwLocked;
@@ -164,8 +157,7 @@ BOOL __fastcall D2SoundSmpWrite(D2SAMPLE *ptSample, DWORD dwReadOffset, DWORD dw
 	D2ASSERT(ptSample && ptSample->ptSoundBuffer && ptSample->pbRawData && dwWriteLength);
 	EnterCriticalSection(&sgtCriticalSection);
 	dwLocked = dwWriteLength;
-	if (FAILED(ptSample->ptSoundBuffer->Lock(dwWriteOffset, dwWriteLength, &pbLocked, &dwLocked, NULL, NULL,
-		0)))
+	if (FAILED(ptSample->ptSoundBuffer->Lock(dwWriteOffset, dwWriteLength, &pbLocked, &dwLocked, NULL, NULL, 0)))
 	{
 		LeaveCriticalSection(&sgtCriticalSection);
 		return FALSE;
@@ -303,13 +295,11 @@ static BOOL __fastcall D2SoundSmpCreateBuffer(D2SAMPLE *ptSample, DWORD dwFlags)
 		: DSBCAPS_CTRLFREQUENCY | DSBCAPS_CTRLPAN | DSBCAPS_CTRLVOLUME;
 	tDesc.dwBufferBytes = dwBufferBytes;
 	tDesc.lpwfxFormat = &tFormat;
-	if (FAILED(D2SoundGetDirectSound()->CreateSoundBuffer((LPCDSBUFFERDESC)&tDesc, &ptSample->ptSoundBuffer,
-		NULL)))
+	if (FAILED(D2SoundGetDirectSound()->CreateSoundBuffer((LPCDSBUFFERDESC)&tDesc, &ptSample->ptSoundBuffer, NULL)))
 		return FALSE;
 	if (dwFlags & SAMPLE_3D)
 	{
-		if (FAILED(ptSample->ptSoundBuffer->QueryInterface(IID_IDirectSound3DBuffer,
-			(LPVOID *)&ptSample->pt3DBuffer)))
+		if (FAILED(ptSample->ptSoundBuffer->QueryInterface(IID_IDirectSound3DBuffer, (LPVOID *)&ptSample->pt3DBuffer)))
 		{
 			ptSample->ptSoundBuffer->Release();
 			return FALSE;
@@ -317,8 +307,7 @@ static BOOL __fastcall D2SoundSmpCreateBuffer(D2SAMPLE *ptSample, DWORD dwFlags)
 	}
 	if ((dwFlags & SAMPLE_3D) && D2SoundIsEaxWanted())
 	{
-		if (FAILED(ptSample->pt3DBuffer->QueryInterface(IID_IKsPropertySet,
-			(LPVOID *)&ptSample->ptPropertySet)))
+		if (FAILED(ptSample->pt3DBuffer->QueryInterface(IID_IKsPropertySet, (LPVOID *)&ptSample->ptPropertySet)))
 		{
 			ptSample->ptSoundBuffer->Release();
 			return FALSE;
@@ -326,9 +315,7 @@ static BOOL __fastcall D2SoundSmpCreateBuffer(D2SAMPLE *ptSample, DWORD dwFlags)
 		ulSupport = 0;
 		if (D2SoundGetEaxVersion() == SOUNDEAX_1)
 		{
-			if (FAILED(ptSample->ptPropertySet->QuerySupport(gtGuidEax1Buffer, 1, &ulSupport))
-				|| (ulSupport & (KSPROPERTY_SUPPORT_GET | KSPROPERTY_SUPPORT_SET))
-					!= (KSPROPERTY_SUPPORT_GET | KSPROPERTY_SUPPORT_SET))
+			if (FAILED(ptSample->ptPropertySet->QuerySupport(gtGuidEax1Buffer, 1, &ulSupport)) || (ulSupport & (KSPROPERTY_SUPPORT_GET | KSPROPERTY_SUPPORT_SET)) != (KSPROPERTY_SUPPORT_GET | KSPROPERTY_SUPPORT_SET))
 			{
 				ptSample->ptPropertySet->Release();
 				ptSample->ptSoundBuffer->Release();
@@ -337,9 +324,7 @@ static BOOL __fastcall D2SoundSmpCreateBuffer(D2SAMPLE *ptSample, DWORD dwFlags)
 		}
 		else
 		{
-			if (FAILED(ptSample->ptPropertySet->QuerySupport(gtGuidEax2Buffer, 1, &ulSupport))
-				|| (ulSupport & (KSPROPERTY_SUPPORT_GET | KSPROPERTY_SUPPORT_SET))
-					!= (KSPROPERTY_SUPPORT_GET | KSPROPERTY_SUPPORT_SET))
+			if (FAILED(ptSample->ptPropertySet->QuerySupport(gtGuidEax2Buffer, 1, &ulSupport)) || (ulSupport & (KSPROPERTY_SUPPORT_GET | KSPROPERTY_SUPPORT_SET)) != (KSPROPERTY_SUPPORT_GET | KSPROPERTY_SUPPORT_SET))
 			{
 				ptSample->ptPropertySet->Release();
 				ptSample->ptSoundBuffer->Release();
@@ -694,8 +679,7 @@ int __fastcall D2SoundSmpGetMasterVolume(void)
 	return D2SoundGetDirectSound() ? sgnMasterVolume : 0;
 }
 
-BOOL __fastcall D2SoundSmpPlayStream(D2SAMPLE *ptSample, const char *pszFile, DWORD dwPosition,
-	BOOL fFlag40000)
+BOOL __fastcall D2SoundSmpPlayStream(D2SAMPLE *ptSample, const char *pszFile, DWORD dwPosition, BOOL fFlag40000)
 {
 	HANDLE hFile;
 
@@ -704,8 +688,7 @@ BOOL __fastcall D2SoundSmpPlayStream(D2SAMPLE *ptSample, const char *pszFile, DW
 	if (!FogSafesockOpenStormFile(pszFile, &hFile))
 		return FALSE;
 	EnterCriticalSection(&sgtCriticalSection);
-	if (!StormSFileDdaBeginEx(hFile, ptSample->dwBufferBytes, fFlag40000 ? 262144 : 0,
-		dwPosition * 4, 2147483647, 2147483647, ptSample->ptSoundBuffer))
+	if (!StormSFileDdaBeginEx(hFile, ptSample->dwBufferBytes, fFlag40000 ? 262144 : 0, dwPosition * 4, 2147483647, 2147483647, ptSample->ptSoundBuffer))
 	{
 		FogSafesockCloseStormFile(hFile);
 		LeaveCriticalSection(&sgtCriticalSection);

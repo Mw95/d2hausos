@@ -19,7 +19,7 @@ BOOL WINAPI DrawContextIsSet(D2DRAWCONTEXT *ptContext)
 	return ptContext->field_04[2] != 0;
 }
 
-D2DRAWCONTEXT * __fastcall DrawContextCreate(void)
+D2DRAWCONTEXT *__fastcall DrawContextCreate(void)
 {
 	D2DRAWCONTEXT *ptContext;
 

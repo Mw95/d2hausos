@@ -158,8 +158,7 @@ void __stdcall UnitRoomLeave(PTUNIT ptUnit)
 
 #line 161
 	D2ASSERT(ptUnit);
-	if (ptUnit->eType == UNIT_OBJECT
-		|| ((int)ptUnit->eType > UNIT_MISSILE && (int)ptUnit->eType <= UNIT_ROOMTILE))
+	if (ptUnit->eType == UNIT_OBJECT || ((int)ptUnit->eType > UNIT_MISSILE && (int)ptUnit->eType <= UNIT_ROOMTILE))
 	{
 		ptPath = ptUnit->ptPath;
 		if (ptPath->dwRoom != 0)

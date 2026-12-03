@@ -189,8 +189,7 @@ static BOOL __fastcall UIUseItemReleaseButtons(int nX, int nY)
 	fActed = FALSE;
 	for (i = 0; i < sgnUseItemRecords; i++)
 	{
-		if (sgatUseItemButtons[i].fHeld && nX >= sgatUseItemButtons[i].nLeft && nX <= sgatUseItemButtons[i].nRight
-			&& nY >= sgatUseItemButtons[i].nTop && nY <= sgatUseItemButtons[i].nBottom)
+		if (sgatUseItemButtons[i].fHeld && nX >= sgatUseItemButtons[i].nLeft && nX <= sgatUseItemButtons[i].nRight && nY >= sgatUseItemButtons[i].nTop && nY <= sgatUseItemButtons[i].nBottom)
 		{
 			SoundInstCreateOrReuse(1, NULL, 0, 0, 0);
 			if (i == 0)
@@ -198,16 +197,13 @@ static BOOL __fastcall UIUseItemReleaseButtons(int nX, int nY)
 				if (sgdwUseItem1014391c == 2)
 				{
 					SoundInstCreateOrReuse(2, NULL, 0, 0, 0);
-					sghUseItemDialog = UIDialogCreateWithFrame(150, 130, UIUseItemOnDialogAnswer, 0, 1, 0,
-						1, 0, 0, 0, 1);
+					sghUseItemDialog = UIDialogCreateWithFrame(150, 130, UIUseItemOnDialogAnswer, 0, 1, 0, 1, 0, 0, 0, 1);
 					UIDialogSetHighlightMode(sghUseItemDialog, 0);
-					UIDialogAddLine(sghUseItemDialog, (const WCHAR *)D2LangStrGetStringByIndex(3353), 15, 0,
-						0, 1, NULL, 0);
+					UIDialogAddLine(sghUseItemDialog, (const WCHAR *)D2LangStrGetStringByIndex(3353), 15, 0, 0, 1, NULL, 0);
 					dwMode = sgdwUseItemMode;
 					sgdwUseItem1014391c = 3;
 					if (dwMode == 0)
-						MsgSendCommandFourDwords(68, UnitGetPlayer()->dwId, sgdwUseItem10143924,
-							sgdwUseItemItem, 3);
+						MsgSendCommandFourDwords(68, UnitGetPlayer()->dwId, sgdwUseItem10143924, sgdwUseItemItem, 3);
 					else
 						UINPCMenuSendImbueItem(sgdwUseItemItem);
 					fActed = TRUE;
@@ -248,8 +244,7 @@ void __fastcall UIUseItemPressButtons(int nX, int nY)
 	}
 	for (i = 0; i < sgnUseItemRecords; i++)
 	{
-		if (nX >= sgatUseItemButtons[i].nLeft && nX <= sgatUseItemButtons[i].nRight
-			&& nY >= sgatUseItemButtons[i].nTop && nY <= sgatUseItemButtons[i].nBottom)
+		if (nX >= sgatUseItemButtons[i].nLeft && nX <= sgatUseItemButtons[i].nRight && nY >= sgatUseItemButtons[i].nTop && nY <= sgatUseItemButtons[i].nBottom)
 		{
 			SoundInstCreateOrReuse(1, NULL, 0, 0, 0);
 			sgatUseItemButtons[i].fHeld = 1;
@@ -394,8 +389,7 @@ void __fastcall UIUseItemDrawPanel(void)
 			{
 				ptButton = &sgatUseItemButtons[i];
 				tCelContext.dwFrame = (ptButton->fPressed != 0) + ptButton->dwFrame;
-				D2gfxScaleDrawCel(&tCelContext, ptButton->nX, ptButton->nY, -1, 5,
-					0);
+				D2gfxScaleDrawCel(&tCelContext, ptButton->nX, ptButton->nY, -1, 5, 0);
 			}
 			nX = CursorGetX();
 			nY = CursorGetY();
@@ -404,18 +398,15 @@ void __fastcall UIUseItemDrawPanel(void)
 				for (i = 0; i < sgnUseItemRecords; i++)
 				{
 					ptButton = &sgatUseItemButtons[i];
-					if (nX < ptButton->nLeft || nX > ptButton->nRight || nY < ptButton->nTop
-						|| nY > ptButton->nBottom)
+					if (nX < ptButton->nLeft || nX > ptButton->nRight || nY < ptButton->nTop || nY > ptButton->nBottom)
 						continue;
 					wString = ptButton->wString;
 					if (wString == 4017 && sgdwUseItemMode == 0)
 						wString = 3401;
 					pwszText = (const WCHAR *)D2LangStrGetStringByIndex(wString);
 					nWidth = D2WinFontGetTextWidth(pwszText);
-					GfxDrawRect(ptButton->nHintX - nWidth / 2 + 10, ptButton->nHintY - (int)D2WinFontGetHeight() - 42,
-						nWidth + 12, (int)D2WinFontGetHeight() + 6, 0, 2);
-					D2WinFontDrawText(pwszText, ptButton->nHintX - nWidth / 2 + 16,
-						ptButton->nHintY - 38, 0, 0);
+					GfxDrawRect(ptButton->nHintX - nWidth / 2 + 10, ptButton->nHintY - (int)D2WinFontGetHeight() - 42, nWidth + 12, (int)D2WinFontGetHeight() + 6, 0, 2);
+					D2WinFontDrawText(pwszText, ptButton->nHintX - nWidth / 2 + 16, ptButton->nHintY - 38, 0, 0);
 				}
 			}
 			if (sgdwUseItemMode == 1)
@@ -429,8 +420,7 @@ void __fastcall UIUseItemDrawPanel(void)
 					do
 					{
 						nWidth = D2WinFontGetTextWidth(ptLine->pwszText);
-						D2WinFontDrawText(ptLine->pwszText, 160 - nWidth / 2,
-							nLineY, 4, 0);
+						D2WinFontDrawText(ptLine->pwszText, 160 - nWidth / 2, nLineY, 4, 0);
 						ptNext = ptLine->ptNext;
 #line 663
 						D2FREE2(ptLine->pwszText);

@@ -183,8 +183,7 @@ void __fastcall ObjectRgnInitObject(OBJINIT *ptInit)
 		hRoom = ptInit->hRoom;
 		if (ptNode->hRoom == hRoom)
 			goto lFound;
-		if (hRoom && ptNode->nX >= hRoom->tRect.nX && ptNode->nX < hRoom->tRect.nX + hRoom->tRect.nWidth
-			&& ptNode->nY >= hRoom->tRect.nY && ptNode->nY < hRoom->tRect.nY + hRoom->tRect.nHeight)
+		if (hRoom && ptNode->nX >= hRoom->tRect.nX && ptNode->nX < hRoom->tRect.nX + hRoom->tRect.nWidth && ptNode->nY >= hRoom->tRect.nY && ptNode->nY < hRoom->tRect.nY + hRoom->tRect.nHeight)
 			goto lFound;
 	}
 	if (D2CommonDungeonRoomIsTown(ptInit->hRoom))
@@ -195,8 +194,7 @@ lFound:
 	{
 		D2CommonUnitSetMode(ptInit->hObject, 1);
 		ptObjectsTxt = (MISSOBJECTSTXT *)D2CommonObjTblsGetObject(ptInit->hObject->dwClassId);
-		EventAdd(ptInit->ptGame, ptInit->hObject, 1,
-			ptInit->ptGame->nFrame + ((DWORD)ptObjectsTxt->FrameCnt[1] >> 8));
+		EventAdd(ptInit->ptGame, ptInit->hObject, 1, ptInit->ptGame->nFrame + ((DWORD)ptObjectsTxt->FrameCnt[1] >> 8));
 	}
 #line 410
 	D2FREEPOOL(ptInit->ptGame->pMemPool, ptNode);

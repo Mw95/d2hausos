@@ -166,8 +166,7 @@ DWORD __stdcall D2QSSocketReceiveThread(void *pContext)
 		Sleep(0);
 	while (!pSocket->fStop)
 	{
-		if (!pSocket->ptConnection || pSocket->ptConnection->fClosing
-			|| pSocket->ptConnection->dwFailedStep)
+		if (!pSocket->ptConnection || pSocket->ptConnection->fClosing || pSocket->ptConnection->dwFailedStep)
 			break;
 		fReadable = SafesockCanRead(pSocket->ptConnection);
 		if (!pSocket->ptConnection || pSocket->ptConnection->fClosing)
@@ -206,8 +205,7 @@ DWORD __stdcall D2QSSocketConnectThread(void *pContext)
 	D2QSSOCKET *pSocket;
 
 	pSocket = (D2QSSOCKET *)pContext;
-	pSocket->ptConnection = SafesockConnect(pSocket->szIpAddr, pSocket->dwPort,
-		D2QSSocketReceiveThread, pSocket, pSocket->szName);
+	pSocket->ptConnection = SafesockConnect(pSocket->szIpAddr, pSocket->dwPort, D2QSSocketReceiveThread, pSocket, pSocket->szName);
 	return TRUE;
 }
 
@@ -217,8 +215,7 @@ void __stdcall D2QSSocketStart(D2QSSOCKET *pSocket)
 		return;
 	pSocket->fStop = FALSE;
 	pSocket->hMsgEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
-	pSocket->hConnectThread = CreateThread(NULL, 0, D2QSSocketConnectThread, pSocket, 0,
-		&pSocket->dwConnectThreadId);
+	pSocket->hConnectThread = CreateThread(NULL, 0, D2QSSocketConnectThread, pSocket, 0, &pSocket->dwConnectThreadId);
 	while (WaitForSingleObject(pSocket->hConnectThread, 0))
 		Sleep(10);
 }
@@ -230,8 +227,7 @@ HANDLE __stdcall D2QSSocketStartAsync(D2QSSOCKET *pSocket)
 		return NULL;
 	pSocket->fStop = FALSE;
 	pSocket->hMsgEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
-	pSocket->hConnectThread = CreateThread(NULL, 0, D2QSSocketConnectThread, pSocket, 0,
-		&pSocket->dwConnectThreadId);
+	pSocket->hConnectThread = CreateThread(NULL, 0, D2QSSocketConnectThread, pSocket, 0, &pSocket->dwConnectThreadId);
 	return pSocket->hConnectThread;
 }
 void __stdcall D2QSSocketStop(D2QSSOCKET *pSocket)

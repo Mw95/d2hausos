@@ -316,8 +316,7 @@ BOOL __fastcall CacheOpen(void)
 	if (sgfCacheOpen)
 		CacheClose();
 	CacheGetPath(szPath);
-	sghCacheFile = CreateFileA(szPath, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_ALWAYS,
-		FILE_ATTRIBUTE_NORMAL, NULL);
+	sghCacheFile = CreateFileA(szPath, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
 	if (sghCacheFile == INVALID_HANDLE_VALUE)
 		goto failed;
 #line 380
@@ -457,8 +456,7 @@ replace:
 			sghCacheFile = INVALID_HANDLE_VALUE;
 		}
 		CacheDeleteFile();
-		sghCacheFile = CreateFileA(szPath, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_ALWAYS,
-			FILE_ATTRIBUTE_NORMAL, NULL);
+		sghCacheFile = CreateFileA(szPath, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
 		if (sghCacheFile == INVALID_HANDLE_VALUE)
 			goto failed;
 		ZeroMemory(sgptCacheHeader, sizeof(BNCACHEHEADER));
@@ -468,15 +466,13 @@ replace:
 		sgptCacheHashes = (BNCACHEHASH *)StormSMemAlloc(BNCACHE_TABLESIZE * sizeof(BNCACHEHASH), D2_THIS_FILE, __LINE__, 8);
 		sgptCacheHeader->dwHashTablePos = sizeof(BNCACHEHEADER);
 		sgptCacheHeader->dwHashTableSize = BNCACHE_TABLESIZE;
-		sgptCacheHeader->dwFileSize = max(sgptCacheHeader->dwFileSize,
-			sgptCacheHeader->dwHashTablePos + BNCACHE_TABLESIZE * sizeof(BNCACHEHASH));
+		sgptCacheHeader->dwFileSize = max(sgptCacheHeader->dwFileSize, sgptCacheHeader->dwHashTablePos + BNCACHE_TABLESIZE * sizeof(BNCACHEHASH));
 		for (i = 0; i < BNCACHE_TABLESIZE; i++)
 			sgptCacheHashes[i].dwBlockIndex = BNCACHE_FREE;
 #line 530
 		sgptCacheBlocks = (BNCACHEBLOCK *)StormSMemAlloc(BNCACHE_TABLESIZE * sizeof(BNCACHEBLOCK), D2_THIS_FILE, __LINE__, 8);
 		sgptCacheHeader->dwBlockTablePos = sizeof(BNCACHEHEADER) + BNCACHE_TABLESIZE * sizeof(BNCACHEHASH);
-		sgptCacheHeader->dwFileSize = max(sgptCacheHeader->dwFileSize,
-			sgptCacheHeader->dwBlockTablePos + BNCACHE_TABLESIZE * sizeof(BNCACHEBLOCK));
+		sgptCacheHeader->dwFileSize = max(sgptCacheHeader->dwFileSize, sgptCacheHeader->dwBlockTablePos + BNCACHE_TABLESIZE * sizeof(BNCACHEBLOCK));
 		sgfCacheOpen = TRUE;
 	}
 	sgtCacheLock.Leave();
@@ -603,8 +599,7 @@ done:
 		CacheReplace(nCorrupt);
 	if (nDeleted)
 	{
-		BnclientLogPrintf("File: '%s' in bncache.dat is corrupt (%d) - deleting from cache", pszFile,
-			nDeleted);
+		BnclientLogPrintf("File: '%s' in bncache.dat is corrupt (%d) - deleting from cache", pszFile, nDeleted);
 		CacheDeleteEntries(pszFile);
 	}
 	if (nCorrupt || nDeleted)
@@ -636,8 +631,7 @@ static __inline DWORD __fastcall CacheHashString(const char *pszString, DWORD dw
 	return dwSeed1;
 }
 
-BOOL __fastcall CacheStore(const char *pszFile, const BYTE *pbData, DWORD dwBytes, const FILETIME *ptTime,
-	DWORD dwKeepSeconds, DWORD dwExpireSeconds)
+BOOL __fastcall CacheStore(const char *pszFile, const BYTE *pbData, DWORD dwBytes, const FILETIME *ptTime, DWORD dwKeepSeconds, DWORD dwExpireSeconds)
 {
 	BNCACHEENTRY tEntry;
 	BYTE *pbTable;
@@ -648,16 +642,14 @@ BOOL __fastcall CacheStore(const char *pszFile, const BYTE *pbData, DWORD dwByte
 	DWORD j;
 	int nError;
 
-	if (!pszFile || !*pszFile || !pbData || !dwBytes || !ptTime || !dwExpireSeconds || !sgfCacheOpen
-		|| dwBytes > BNCACHE_MAXDATA)
+	if (!pszFile || !*pszFile || !pbData || !dwBytes || !ptTime || !dwExpireSeconds || !sgfCacheOpen || dwBytes > BNCACHE_MAXDATA)
 		return FALSE;
 	nError = 0;
 	sgtCacheLock.Enter();
 	CacheDeleteEntries(pszFile);
 	dwNeed = dwBytes + sizeof(BNCACHEENTRY);
 	dwBlock = 0;
-	while (dwBlock < sgptCacheHeader->dwBlockTableSize
-		&& (sgptCacheBlocks[dwBlock].dwFlags || sgptCacheBlocks[dwBlock].dwBlockSize < dwNeed))
+	while (dwBlock < sgptCacheHeader->dwBlockTableSize && (sgptCacheBlocks[dwBlock].dwFlags || sgptCacheBlocks[dwBlock].dwBlockSize < dwNeed))
 		++dwBlock;
 	if (dwBlock >= sgptCacheHeader->dwBlockTableSize)
 	{
@@ -709,15 +701,13 @@ BOOL __fastcall CacheStore(const char *pszFile, const BYTE *pbData, DWORD dwByte
 		DWORD dwSlot = dwHash & (sgptCacheHeader->dwHashTableSize - 1);
 		DWORD dwStart = dwSlot;
 
-		while (sgptCacheHashes[dwSlot].dwBlockIndex != BNCACHE_FREE
-			&& sgptCacheHashes[dwSlot].dwBlockIndex != BNCACHE_DELETED)
+		while (sgptCacheHashes[dwSlot].dwBlockIndex != BNCACHE_FREE && sgptCacheHashes[dwSlot].dwBlockIndex != BNCACHE_DELETED)
 		{
 			dwSlot = (dwSlot + 1) & (sgptCacheHeader->dwHashTableSize - 1);
 			if (dwSlot == dwStart)
 				break;
 		}
-		if (sgptCacheHashes[dwSlot].dwBlockIndex != BNCACHE_FREE
-			&& sgptCacheHashes[dwSlot].dwBlockIndex != BNCACHE_DELETED)
+		if (sgptCacheHashes[dwSlot].dwBlockIndex != BNCACHE_FREE && sgptCacheHashes[dwSlot].dwBlockIndex != BNCACHE_DELETED)
 		{
 			nError = 12;
 			goto done;
@@ -812,8 +802,7 @@ static __inline int __fastcall CacheFindEntry(const char *pszFile, DWORD dwLocal
 
 	while (sgptCacheHashes[dwSlot].dwBlockIndex != BNCACHE_FREE)
 	{
-		if (sgptCacheHashes[dwSlot].dwName1 == dwName1 && sgptCacheHashes[dwSlot].dwName2 == dwName2
-			&& sgptCacheHashes[dwSlot].dwBlockIndex != BNCACHE_DELETED)
+		if (sgptCacheHashes[dwSlot].dwName1 == dwName1 && sgptCacheHashes[dwSlot].dwName2 == dwName2 && sgptCacheHashes[dwSlot].dwBlockIndex != BNCACHE_DELETED)
 			if (sgptCacheHashes[dwSlot].dwLocale == dwLocale)
 				return dwSlot;
 			else if (sgptCacheHashes[dwSlot].dwLocale == 0)

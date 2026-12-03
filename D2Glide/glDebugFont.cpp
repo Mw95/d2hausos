@@ -274,8 +274,7 @@ void __fastcall GlideDrawDebugLightGrid(void)
 	grChromakeyMode(1);
 }
 
-void __fastcall GlideSetAndDrawDebugLightGrid(const DWORD *pdwPalette, const DWORD *pdwGrid, DWORD dwLightX,
-	DWORD dwLightY)
+void __fastcall GlideSetAndDrawDebugLightGrid(const DWORD *pdwPalette, const DWORD *pdwGrid, DWORD dwLightX, DWORD dwLightY)
 {
 	sgdwSlot50Arg1 = dwLightX;
 	sgdwSlot50Arg2 = dwLightY;

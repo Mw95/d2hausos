@@ -10,10 +10,10 @@
 #define TSLink TSLink_c0
 #define TSList TSList_h2hq
 #define TSGrowableArray TSGrowableArray_6
-#define TSOwnedArray TSOwnedArray_r
+#define TSFixedArray TSFixedArray_7
 #define TSHashTable TSHashTable_awf
 #define TSHashTableReuse TSHashTableReuse_zh0v
-#define TSExportTable TSExportTable_nee7
+#define TSExportTableSimple TSExportTableSimple_yh7
 #define TSExportTableSync TSExportTableSync_j4nj0
 #define TSHashObject TSHashObject_ba
 #define Unlink Unlink_cce
@@ -24,10 +24,10 @@
 #define InitializeTerminator InitializeTerminator_a4w
 #define NewNode NewNode_n
 #define SetCount SetCount_bt
-#define DestroyElement DestroyElement_qf4
-#define CreateElement CreateElement_x9
+#define InternalDelete InternalDelete_0yq
+#define InternalNew InternalNew_zr
 #define Destroy Destroy_cfu
-#define TSLinkPlace TSLinkPlace_bzs
+#define TSGetExplicitLink TSGetExplicitLink_57
 #define SConstruct SConstruct_am
 #define SCopyConstruct SCopyConstruct_o
 

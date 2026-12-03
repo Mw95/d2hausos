@@ -174,8 +174,7 @@ BOOL __stdcall SEvtDispatch(DWORD dwType, DWORD dwSubtype, DWORD dwId, void *pDa
 				ptTable = ptType->ptTable;
 				if (ptTable->pptBuckets && ptTable->dwNumBuckets)
 				{
-					for (ptNext = ptTable->pptBuckets[dwId & (ptTable->dwNumBuckets - 1)]; ptNext;
-						ptNext = ptNext->ptNext)
+					for (ptNext = ptTable->pptBuckets[dwId & (ptTable->dwNumBuckets - 1)]; ptNext; ptNext = ptNext->ptNext)
 					{
 						if (ptNext->dwId == dwId && ptNext->dwSequence < dwSeq)
 							break;
@@ -288,8 +287,7 @@ static void __fastcall SEvtCopyTable(EVTTABLE *ptDest, EVTTABLE *ptSource)
 	}
 }
 
-BOOL __stdcall SEvtRegisterHandler(DWORD dwType, DWORD dwSubtype, DWORD dwId, DWORD dwFlags,
-	PFNEVTHANDLER pfnHandler)
+BOOL __stdcall SEvtRegisterHandler(DWORD dwType, DWORD dwSubtype, DWORD dwId, DWORD dwFlags, PFNEVTHANDLER pfnHandler)
 {
 	EVTTYPE *ptType;
 	EVTTYPE *ptTypeNext;

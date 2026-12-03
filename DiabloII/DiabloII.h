@@ -3,7 +3,7 @@
 
 #include <windows.h>
 
-#define LAUNCH_STRINGMAX	260
+#define LAUNCH_STRINGMAX 260
 
 extern char gszCmdPrefix[4];
 

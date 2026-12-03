@@ -2,15 +2,15 @@
 #include <string.h>
 #include <mbstring.h>
 
-#define IDS_GAME			1
-#define IDS_CAPTION			2
-#define IDS_VERIFYDISC		3
-#define IDS_NODRIVE			4
-#define IDS_NODISC			5
-#define IDS_INSERTDISC		6
-#define IDS_LAUNCHER		7
-#define IDS_FAILED			8
-#define IDS_NOGAME			9
+#define IDS_GAME 1
+#define IDS_CAPTION 2
+#define IDS_VERIFYDISC 3
+#define IDS_NODRIVE 4
+#define IDS_NODISC 5
+#define IDS_INSERTDISC 6
+#define IDS_LAUNCHER 7
+#define IDS_FAILED 8
+#define IDS_NOGAME 9
 
 static __inline DWORD LaunchRun(HINSTANCE hInstance, LPSTR lpCmdLine, HANDLE hEvent, DWORD *pdwExitCode)
 {
@@ -45,15 +45,12 @@ static __inline DWORD LaunchRun(HINSTANCE hInstance, LPSTR lpCmdLine, HANDLE hEv
 		else
 			strcpy(szCmd, pszCmdLine);
 		strcpy(szChild, gszCmdPrefix);
-		pszFound = (char *)_mbsstr((const unsigned char *)szCmd,
-			(const unsigned char *)szLauncher);
-		_mbsnbcat((unsigned char *)szChild, (const unsigned char *)szCmd,
-			(unsigned int)(pszFound - szCmd));
+		pszFound = (char *)_mbsstr((const unsigned char *)szCmd, (const unsigned char *)szLauncher);
+		_mbsnbcat((unsigned char *)szChild, (const unsigned char *)szCmd, (unsigned int)(pszFound - szCmd));
 		strcat(szChild, szGame);
 		strcat(szChild, "\" ");
 		strcat(szChild, lpCmdLine);
-		if (!CreateProcessA(NULL, szChild, NULL, NULL, TRUE, 0, NULL, NULL, &tStartup,
-			&tProcess))
+		if (!CreateProcessA(NULL, szChild, NULL, NULL, TRUE, 0, NULL, NULL, &tStartup, &tProcess))
 		{
 			dwResult = GetLastError();
 			LoadStringA(hInstance, IDS_CAPTION, szCaption, LAUNCH_STRINGMAX);

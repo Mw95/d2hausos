@@ -90,8 +90,7 @@ void BNGATEWAYS::PickByBias(int nBias)
 		}
 	}
 	nZone = GetZone(nBest);
-	BnclientLogPrintf("Gateway %d (%s at GMT %02d) is closest to %02d.%02d", nBest,
-		GetHost(nBest), nZone, nHours, nMinutes);
+	BnclientLogPrintf("Gateway %d (%s at GMT %02d) is closest to %02d.%02d", nBest, GetHost(nBest), nZone, nHours, nMinutes);
 	BnclientLogControl(2, -4);
 	SetGateway(nBest);
 }
@@ -211,8 +210,7 @@ void BNGATEWAYS::Read(const char *pszValue)
 	regionListSize = dwBytes;
 #line 274
 	regionList = (char *)StormSMemAlloc(dwBytes, D2_THIS_FILE, __LINE__, 0);
-	if (!StormSRegLoadData("Configuration", pszValue, 130, regionList,
-		regionListSize, 0))
+	if (!StormSRegLoadData("Configuration", pszValue, 130, regionList, regionListSize, 0))
 	{
 #line 282
 		StormSMemFree(regionList, D2_THIS_FILE, __LINE__, 0);

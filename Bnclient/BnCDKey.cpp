@@ -134,9 +134,7 @@ BOOL __fastcall BnMessQueueSendCDKey(void)
 		tMessage.dwNonce = tHashed.dwNonce;
 		tMessage.dwToken = tHashed.dwToken;
 		GridHash(tMessage.abHash, &tHashed, sizeof(tHashed));
-		fSent = BnConnectSend(54, &tMessage,
-			StormSStrCopy(tMessage.szName, pszName, sizeof(tMessage.szName))
-			+ offsetof(BNMSG36, szName) + 1) != 0;
+		fSent = BnConnectSend(54, &tMessage, StormSStrCopy(tMessage.szName, pszName, sizeof(tMessage.szName)) + offsetof(BNMSG36, szName) + 1) != 0;
 	}
 	GridFreeCDKey();
 	if (!fSent)

@@ -12,8 +12,7 @@ struct DDBLENDPAIR
  	DWORD		dwLightBottomLeft;
 };
 
-void __fastcall DdSpriteDrawRows(D2CELCONTEXT *ptCelContext, int nX, int nY, int nFromBottom, int nRows,
-	int nMode)
+void __fastcall DdSpriteDrawRows(D2CELCONTEXT *ptCelContext, int nX, int nY, int nFromBottom, int nRows, int nMode)
 {
 	BYTE *pbBlend;
 
@@ -31,9 +30,7 @@ void __fastcall DdSpriteDrawRows(D2CELCONTEXT *ptCelContext, int nX, int nY, int
 	case 6: pbBlend = gptEnvInfo->pbBlendMode6; break;
 	default: pbBlend = NULL; break;
 	}
-	D2CMPCelContextDrawRows(ptCelContext, nX, nY, gnDdClipLeft, gnDdClipRight,
-		gpbSurface, gnBufferHeight, gnBufferWidth, NULL, pbBlend,
-		nFromBottom, nRows, NULL);
+	D2CMPCelContextDrawRows(ptCelContext, nX, nY, gnDdClipLeft, gnDdClipRight, gpbSurface, gnBufferHeight, gnBufferWidth, NULL, pbBlend, nFromBottom, nRows, NULL);
 }
 
 void __fastcall DdSpriteDrawShadow(D2CELCONTEXT *ptCelContext, int nX, int nY)
@@ -47,8 +44,7 @@ void __fastcall DdSpriteDrawShadow(D2CELCONTEXT *ptCelContext, int nX, int nY)
 	pbTable = NULL;
 	if (DdGetDrawCtxFlag())
 		pbTable = gptEnvInfo->pbBlendMode2;
-	D2CMPCelContextDrawShadow(ptCelContext, nX, nY, gnDdClipLeft, gnDdClipRight,
-		gpbSurface, gnBufferHeight, gnBufferWidth, pbTable, 0);
+	D2CMPCelContextDrawShadow(ptCelContext, nX, nY, gnDdClipLeft, gnDdClipRight, gpbSurface, gnBufferHeight, gnBufferWidth, pbTable, 0);
 }
 
 void __stdcall DdSpriteStub(DWORD dwY, DWORD dwColor)
@@ -99,8 +95,7 @@ BOOL __fastcall DdSpriteDrawUnitBlocks(D2DDTILE *ptTile, int nX, int nY, DWORD d
 	return fFound;
 }
 
-BOOL __fastcall DdSpriteDrawWallShaded(D2DDTILE *ptTile, int nX, int nY, const BYTE *pbShadeTable,
-	int nBoundaryMode, DWORD dwAlpha)
+BOOL __fastcall DdSpriteDrawWallShaded(D2DDTILE *ptTile, int nX, int nY, const BYTE *pbShadeTable, int nBoundaryMode, DWORD dwAlpha)
 {
 	int nRightBound;
 	int nLeftBound;
@@ -148,8 +143,7 @@ BOOL __fastcall DdSpriteDrawWallShaded(D2DDTILE *ptTile, int nX, int nY, const B
 	return fFound;
 }
 
-BOOL __fastcall DdSpriteDrawWallLow(D2DDTILE *ptTile, int nX, int nY, const BYTE *pbShadeTable,
-	int nBoundaryMode)
+BOOL __fastcall DdSpriteDrawWallLow(D2DDTILE *ptTile, int nX, int nY, const BYTE *pbShadeTable, int nBoundaryMode)
 {
 	int nRightBound;
 	int nLeftBound;

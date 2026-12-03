@@ -87,9 +87,7 @@ static FORMATIONPOINT sgatUniqueFormation154[5] =
 	{ 4, 0, 1 }, { 1, 1, 1 }, { 1, -1, 3 }, { -1, -1, 3 }, { -1, 1, 3 },
 };
 
-BOOL __fastcall MonsterFindSpawnPoint(GAME *ptGame, GAMEROOM *hRoom, DRLGLOGICNODE *ptArea,
-	int nClass, int *pnX, int *pnY,
-	BOOL bAwayFromWarps)
+BOOL __fastcall MonsterFindSpawnPoint(GAME *ptGame, GAMEROOM *hRoom, DRLGLOGICNODE *ptArea, int nClass, int *pnX, int *pnY, BOOL bAwayFromWarps)
 {
 	RECT atRect[2];
 	D2SEED *ptSeed;
@@ -161,8 +159,7 @@ BOOL __fastcall MonsterFindSpawnPoint(GAME *ptGame, GAMEROOM *hRoom, DRLGLOGICNO
 							goto lNext;
 					}
 
-					(void)D2CommonDungeonGetWarpRoom(ptGame->ptAct[D2CommonDrlgGetActNum(0, nLevelId)], nLevelId, 11, &nWarpX,
-						&nWarpY);
+					(void)D2CommonDungeonGetWarpRoom(ptGame->ptAct[D2CommonDrlgGetActNum(0, nLevelId)], nLevelId, 11, &nWarpX, &nWarpY);
 					if (nWarpX > 0 && nWarpY > 0)
 					{
 						D2CommonEnvTileToSubtile(&nWarpX, &nWarpY);
@@ -192,8 +189,7 @@ BOOL __fastcall MonsterFindSpawnPoint(GAME *ptGame, GAMEROOM *hRoom, DRLGLOGICNO
 	return TRUE;
 }
 
-UNIT * __fastcall MonsterSpawnClass(GAME *ptGame, GAMEROOM *hRoom, int nClass,
-	int nX, int nY, DWORD dwArg)
+UNIT * __fastcall MonsterSpawnClass(GAME *ptGame, GAMEROOM *hRoom, int nClass, int nX, int nY, DWORD dwArg)
 {
 	UNIT *hMonster;
 
@@ -246,8 +242,7 @@ UNIT * __fastcall MonsterSpawnClass(GAME *ptGame, GAMEROOM *hRoom, int nClass,
 		MONREGION *ptRegion;
 		int nPicked;
 
-		ptRegion = (MONREGION *)D2CommonMonsterRegionArrayGetDword(&ptGame->pMonRegions,
-			D2CommonDungeonRoomGetLevelIdChecked(hRoom));
+		ptRegion = (MONREGION *)D2CommonMonsterRegionArrayGetDword(&ptGame->pMonRegions, D2CommonDungeonRoomGetLevelIdChecked(hRoom));
 		nPicked = MonsterRegionPickClass(ptRegion, hRoom, &ptStats, 0, 1);
 		if (!ptStats)
 			return NULL;
@@ -262,8 +257,7 @@ UNIT * __fastcall MonsterSpawnClass(GAME *ptGame, GAMEROOM *hRoom, int nClass,
 		int nPicked;
 		int nCount;
 
-		ptRegion = (MONREGION *)D2CommonMonsterRegionArrayGetDword(&ptGame->pMonRegions,
-			D2CommonDungeonRoomGetLevelIdChecked(hRoom));
+		ptRegion = (MONREGION *)D2CommonMonsterRegionArrayGetDword(&ptGame->pMonRegions, D2CommonDungeonRoomGetLevelIdChecked(hRoom));
 		nPicked = MonsterRegionPickClass(ptRegion, hRoom, &ptStats, 0, 1);
 		if (!ptStats)
 			return NULL;
@@ -379,8 +373,7 @@ UNIT * __fastcall MonsterSpawnClass(GAME *ptGame, GAMEROOM *hRoom, int nClass,
 	return hMonster;
 }
 
-static __inline void MonsterPopulateMinions(GAME *ptGame, DRLGLOGICNODE *ptArea, UNIT *hLeader, int nClass,
-	BYTE bMinGrp, BYTE bMaxGrp)
+static __inline void MonsterPopulateMinions(GAME *ptGame, DRLGLOGICNODE *ptArea, UNIT *hLeader, int nClass, BYTE bMinGrp, BYTE bMaxGrp)
 {
 	int nMinions;
 	int nRange;
@@ -393,8 +386,7 @@ static __inline void MonsterPopulateMinions(GAME *ptGame, DRLGLOGICNODE *ptArea,
 		MonsterSpawnMinion(ptGame, ptArea, hLeader, nClass, 1, 3, 0);
 }
 
-static __inline UNIT *MonsterPopulateGroup(GAME *ptGame, GAMEROOM *hRoom, DRLGLOGICNODE *ptArea, int nClass,
-	MONSTATSTXT **pptStats)
+static __inline UNIT *MonsterPopulateGroup(GAME *ptGame, GAMEROOM *hRoom, DRLGLOGICNODE *ptArea, int nClass, MONSTATSTXT **pptStats)
 {
 	UNIT *hLeader;
 	int nRunCount;
@@ -440,8 +432,7 @@ __inline void MonsterPopulateAreas(GAME *ptGame, GAMEROOM *hRoom)
 	int nMinions;
 
 	ptArea = (DRLGLOGICNODE *)D2CommonDungeonRoomGetLogicList(hRoom);
-	ptRegion = (MONREGION *)D2CommonMonsterRegionArrayGetDword(&ptGame->pMonRegions,
-		D2CommonDungeonRoomGetLevelIdChecked(hRoom));
+	ptRegion = (MONREGION *)D2CommonMonsterRegionArrayGetDword(&ptGame->pMonRegions, D2CommonDungeonRoomGetLevelIdChecked(hRoom));
 	if ((int)ptRegion->dwMonDen > 100000)
 		ptRegion->dwMonDen = 100000;
 	bSpawned = FALSE;
@@ -525,8 +516,7 @@ void __fastcall MonsterPopulateRoom(GAME *ptGame, GAMEROOM *hRoom)
 	MONREGION *ptRegion;
 	int nLevelId;
 
-	ptRegion = (MONREGION *)D2CommonMonsterRegionArrayGetDword(&ptGame->pMonRegions,
-		D2CommonDungeonRoomGetLevelId(hRoom));
+	ptRegion = (MONREGION *)D2CommonMonsterRegionArrayGetDword(&ptGame->pMonRegions, D2CommonDungeonRoomGetLevelId(hRoom));
 	if (!ptRegion)
 		return;
 	ptRegion->dwRoomsPopulated++;
@@ -542,9 +532,7 @@ void __fastcall MonsterPopulateRoom(GAME *ptGame, GAMEROOM *hRoom)
 	MonsterPopulateAreas(ptGame, hRoom);
 }
 
-BOOL __fastcall MonsterFindFormationPoint(GAME *ptGame, GAMEROOM *hRoom,
-	DRLGLOGICNODE *ptArea, int nClass,
-	FORMATIONPOINT *ptFormation, int *pnX, int *pnY)
+BOOL __fastcall MonsterFindFormationPoint(GAME *ptGame, GAMEROOM *hRoom, DRLGLOGICNODE *ptArea, int nClass, FORMATIONPOINT *ptFormation, int *pnX, int *pnY)
 {
 	RECT atRect[2];
 	D2SEED *ptSeed;
@@ -597,11 +585,9 @@ BOOL __fastcall MonsterFindFormationPoint(GAME *ptGame, GAMEROOM *hRoom,
 		{
 			if (bArea)
 			{
-				if (D2CommonDungeonGetLogicValue(hRoom, ptPoint->nX + nX, ptPoint->nY)
-					!= nLogic)
+				if (D2CommonDungeonGetLogicValue(hRoom, ptPoint->nX + nX, ptPoint->nY) != nLogic)
 					break;
-				if (!MonsterSpawnInArea(ptGame, hRoom, ptArea, ptPoint->nX + nX, ptPoint->nY + nY, nClass, 1,
-					-1, 1))
+				if (!MonsterSpawnInArea(ptGame, hRoom, ptArea, ptPoint->nX + nX, ptPoint->nY + nY, nClass, 1, -1, 1))
 					break;
 			}
 			else if (!MonsterSpawn(ptGame, hRoom, ptPoint->nX + nX, ptPoint->nY + nY, nClass, 1, -1, 1))
@@ -669,15 +655,13 @@ void __fastcall MonsterRegionsInit(GAME *ptGame)
 	D2CommonMonsterRegionCreatePopulation(ptGame->pMemPool, &ptGame->pMonRegions, &tSeed, dwSeed);
 }
 
-void __fastcall MonsterRegionAdd(DWORD *padwRegions, GAMEROOM *hRoom, UNIT *hUnit,
-	BOOL bFlag)
+void __fastcall MonsterRegionAdd(DWORD *padwRegions, GAMEROOM *hRoom, UNIT *hUnit, BOOL bFlag)
 {
 	MONREGION *ptRegion;
 	void *pRecord;
 
 	pRecord = ((MONSTERDATA *)hUnit->uTypeData)->pRegionRef;
-	ptRegion = (MONREGION *)D2CommonMonsterRegionArrayGetDword(padwRegions,
-		D2CommonDungeonRoomGetLevelId(hRoom));
+	ptRegion = (MONREGION *)D2CommonMonsterRegionArrayGetDword(padwRegions, D2CommonDungeonRoomGetLevelId(hRoom));
 	if (bFlag)
 	{
 		AiRecordSetFlags((AIRECORDHEAD *)pRecord, AIFLAG_02, TRUE);
@@ -686,8 +670,7 @@ void __fastcall MonsterRegionAdd(DWORD *padwRegions, GAMEROOM *hRoom, UNIT *hUni
 	ptRegion->nMonsters++;
 }
 
-void __fastcall MonsterRegionModeChange(DWORD *padwRegions, UNIT *hUnit,
-	int nModeOld, int nModeNew)
+void __fastcall MonsterRegionModeChange(DWORD *padwRegions, UNIT *hUnit, int nModeOld, int nModeNew)
 {
 	MONREGION *ptRegion;
 	void *pRecord;
@@ -697,8 +680,7 @@ void __fastcall MonsterRegionModeChange(DWORD *padwRegions, UNIT *hUnit,
 	pRecord = ((MONSTERDATA *)hUnit->uTypeData)->pRegionRef;
 	if (AiRecordTestFlags((AIRECORDHEAD *)pRecord, AIFLAG_02))
 		return;
-	ptRegion = (MONREGION *)D2CommonMonsterRegionArrayGetDword(padwRegions,
-		MonsterRegionRefGetLevel(pRecord));
+	ptRegion = (MONREGION *)D2CommonMonsterRegionArrayGetDword(padwRegions, MonsterRegionRefGetLevel(pRecord));
 	if (nModeOld == nModeNew)
 		return;
 	if (nModeOld == 2 && (nModeNew == 1 || nModeNew == 0))
@@ -715,8 +697,7 @@ void __fastcall MonsterRegionAddAligned(DWORD *padwRegions, UNIT *hUnit)
 	pRecord = ((MONSTERDATA *)hUnit->uTypeData)->pRegionRef;
 	if (AiRecordTestFlags((AIRECORDHEAD *)pRecord, AIFLAG_02))
 		return;
-	ptRegion = (MONREGION *)D2CommonMonsterRegionArrayGetDword(padwRegions,
-		MonsterRegionRefGetLevel(pRecord));
+	ptRegion = (MONREGION *)D2CommonMonsterRegionArrayGetDword(padwRegions, MonsterRegionRefGetLevel(pRecord));
 	if (D2CommonStatsUnitGetAlignment(hUnit) == 2)
 		ptRegion->field_130++;
 }
@@ -728,15 +709,12 @@ void __fastcall MonsterRegionRemoveAligned(DWORD *padwRegions, UNIT *hUnit)
 	pRecord = ((MONSTERDATA *)hUnit->uTypeData)->pRegionRef;
 	if (AiRecordTestFlags((AIRECORDHEAD *)pRecord, AIFLAG_02))
 		return;
-	ptRegion = (MONREGION *)D2CommonMonsterRegionArrayGetDword(padwRegions,
-		MonsterRegionRefGetLevel(pRecord));
+	ptRegion = (MONREGION *)D2CommonMonsterRegionArrayGetDword(padwRegions, MonsterRegionRefGetLevel(pRecord));
 	if (D2CommonStatsUnitGetAlignment(hUnit) == 2)
 		ptRegion->field_130--;
 }
 
-void __fastcall MonsterRegionRemove(DWORD *padwRegions, int nLevel,
-	int nLevelOld, int nMode, BOOL fDead,
-	BOOL fNoCount, UNIT *hUnit)
+void __fastcall MonsterRegionRemove(DWORD *padwRegions, int nLevel, int nLevelOld, int nMode, BOOL fDead, BOOL fNoCount, UNIT *hUnit)
 {
 	MONREGION *ptRegion;
 	MONREGION *ptRegionOld;
@@ -762,8 +740,7 @@ void __fastcall MonsterRegionRemove(DWORD *padwRegions, int nLevel,
 		ptRegion->nMonsters--;
 }
 
-BOOL __fastcall MonsterHasRoom(int nClass, GAMEROOM *hRoom, int nX,
-	int nY, BOOL bArg)
+BOOL __fastcall MonsterHasRoom(int nClass, GAMEROOM *hRoom, int nX, int nY, BOOL bArg)
 {
 	GAMEROOM *hRoomAt;
 	int nRunCount;
@@ -809,8 +786,7 @@ BOOL __fastcall MonsterHasRoom(int nClass, GAMEROOM *hRoom, int nX,
 	return TRUE;
 }
 
-BOOL __fastcall MonsterCanUseSkill(GAME *ptGame, UNIT *hUnit, int nKind,
-	UNIT *hTarget, int nX, int nY)
+BOOL __fastcall MonsterCanUseSkill(GAME *ptGame, UNIT *hUnit, int nKind, UNIT *hTarget, int nX, int nY)
 {
 	GAMEROOM *hRoomAt;
 	POINT tPoint;
@@ -830,8 +806,7 @@ BOOL __fastcall MonsterCanUseSkill(GAME *ptGame, UNIT *hUnit, int nKind,
 		if (!(hTarget->dwFlags0 & 2))
 			return FALSE;
 		dwPath = D2CommonPathGetCollisionPatternByUnit(hTarget);
-		return !D2CommonCollisnTestPatternAnyRaw((DWORD)D2CommonUnitGetPathRoom(hTarget), (DWORD)D2CommonUnitGetX(hTarget),
-			(DWORD)D2CommonUnitGetY(hTarget), dwPath, 7169);
+		return !D2CommonCollisnTestPatternAnyRaw((DWORD)D2CommonUnitGetPathRoom(hTarget), (DWORD)D2CommonUnitGetX(hTarget), (DWORD)D2CommonUnitGetY(hTarget), dwPath, 7169);
 	}
 	if (nKind == 164)
 		return hTarget != NULL;
@@ -851,21 +826,16 @@ BOOL __fastcall MonsterCanUseSkill(GAME *ptGame, UNIT *hUnit, int nKind,
 		nTargetY = 2 * (int)D2CommonUnitGetY(hTarget) - nFromY;
 		tPoint.x = nTargetX;
 		tPoint.y = nTargetY;
-		hRoomAt = (GAMEROOM *)D2CommonCollisnFindSpawnPointNear(D2CommonUnitGetPathRoom(hUnit), &tPoint,
-			D2CommonUnitGetSizeX(hUnit), 7169, 0);
+		hRoomAt = (GAMEROOM *)D2CommonCollisnFindSpawnPointNear(D2CommonUnitGetPathRoom(hUnit), &tPoint, D2CommonUnitGetSizeX(hUnit), 7169, 0);
 		if (!hRoomAt)
 			return FALSE;
 		if (D2CommonDungeonRoomIsTown(hRoomAt))
 			return FALSE;
-		if (D2CommonCollisnTestPatternAnyRaw((DWORD)hRoomAt, (DWORD)nTargetX, (DWORD)nTargetY,
-			D2CommonPathGetCollisionPatternByUnit(hUnit), 7169)) return FALSE;
-		return D2CommonSkillsAddFieldA(nFromX, nFromY, nTargetX, nTargetY,
-			hRoomAt, 3073) != 0;
+		if (D2CommonCollisnTestPatternAnyRaw((DWORD)hRoomAt, (DWORD)nTargetX, (DWORD)nTargetY, D2CommonPathGetCollisionPatternByUnit(hUnit), 7169)) return FALSE;
+		return D2CommonSkillsAddFieldA(nFromX, nFromY, nTargetX, nTargetY, hRoomAt, 3073) != 0;
 	}
 	if (nKind == 199)
-		return MonsterSpawnFormationAt(ptGame, (GAMEROOM *)D2CommonUnitGetPathRoom(hTarget), 0, 0,
-			hTarget,
-			340, 1);
+		return MonsterSpawnFormationAt(ptGame, (GAMEROOM *)D2CommonUnitGetPathRoom(hTarget), 0, 0, hTarget, 340, 1);
 	if (nKind == 184)
 	{
 		if (!hUnit)
@@ -875,13 +845,11 @@ BOOL __fastcall MonsterCanUseSkill(GAME *ptGame, UNIT *hUnit, int nKind,
 			return FALSE;
 		if (D2CommonDungeonRoomIsTown(hRoomAt))
 			return FALSE;
-		if (D2CommonCollisnTestPatternAnyRaw((DWORD)hRoomAt, (DWORD)nX, (DWORD)nY,
-			D2CommonPathGetCollisionPatternByUnit(hUnit), 7169))
+		if (D2CommonCollisnTestPatternAnyRaw((DWORD)hRoomAt, (DWORD)nX, (DWORD)nY, D2CommonPathGetCollisionPatternByUnit(hUnit), 7169))
 			return FALSE;
 		nUnitX = (int)D2CommonUnitGetX(hUnit);
 		nUnitY = (int)D2CommonUnitGetY(hUnit);
-		return D2CommonSkillsAddFieldA(nUnitX, nUnitY, nX, nY, hRoomAt,
-			3073) != 0;
+		return D2CommonSkillsAddFieldA(nUnitX, nUnitY, nX, nY, hRoomAt, 3073) != 0;
 	}
 	if (nKind == 107)
 	{
@@ -894,8 +862,7 @@ BOOL __fastcall MonsterCanUseSkill(GAME *ptGame, UNIT *hUnit, int nKind,
 			return FALSE;
 		nUnitX = (int)D2CommonUnitGetX(hUnit);
 		nUnitY = (int)D2CommonUnitGetY(hUnit);
-		return D2CommonSkillsAddFieldA(nUnitX, nUnitY, nX, nY, hRoomAt,
-			3073) != 0;
+		return D2CommonSkillsAddFieldA(nUnitX, nUnitY, nX, nY, hRoomAt, 3073) != 0;
 	}
 	if (nKind == 203)
 	{
@@ -908,8 +875,7 @@ BOOL __fastcall MonsterCanUseSkill(GAME *ptGame, UNIT *hUnit, int nKind,
 			return FALSE;
 		nUnitX = (int)D2CommonUnitGetX(hUnit);
 		nUnitY = (int)D2CommonUnitGetY(hUnit);
-		return D2CommonSkillsAddFieldA(nUnitX, nUnitY, nX, nY, hRoomAt,
-			2053) != 0;
+		return D2CommonSkillsAddFieldA(nUnitX, nUnitY, nX, nY, hRoomAt, 2053) != 0;
 	}
 	return TRUE;
 }
@@ -941,8 +907,7 @@ int __fastcall MonsterGetSpawnMode(UNIT *hUnit, int nSkill, DWORD dwUnused)
 	return 1;
 }
 
-static __inline UNIT *MonsterPlaceNear(GAME *ptGame, UNIT *hUnit, int nClass,
-	DWORD dwMode, int nRadius, WORD wFlags)
+static __inline UNIT *MonsterPlaceNear(GAME *ptGame, UNIT *hUnit, int nClass, DWORD dwMode, int nRadius, WORD wFlags)
 {
 	MONSPAWNCTX tCtx;
 
@@ -959,8 +924,7 @@ static __inline UNIT *MonsterPlaceNear(GAME *ptGame, UNIT *hUnit, int nClass,
 	return MonsterSpawnAround(&tCtx);
 }
 
-UNIT * __fastcall MonsterSpawnNear(GAME *ptGame, UNIT *hUnit, int nClass,
-	DWORD dwMode, int nRadius, WORD wFlags)
+UNIT * __fastcall MonsterSpawnNear(GAME *ptGame, UNIT *hUnit, int nClass, DWORD dwMode, int nRadius, WORD wFlags)
 {
 	return MonsterPlaceNear(ptGame, hUnit, nClass, dwMode, nRadius, wFlags);
 }
@@ -1071,8 +1035,7 @@ UNIT * __fastcall MonsterSpawnAround(MONSPAWNCTX *ptCtx)
 		nRings = nRadius * 3;
 	nFoundY = 0;
 	nFoundX = 0;
-	if (ptStats->bSpawnCol == 1 && !(ptCtx->nClass >= 258 && ptCtx->nClass <= 263)
-		&& ptCtx->nClass != 153)
+	if (ptStats->bSpawnCol == 1 && !(ptCtx->nClass >= 258 && ptCtx->nClass <= 263) && ptCtx->nClass != 153)
 	{
 		DWORD dwTiles;
 
@@ -1099,8 +1062,7 @@ UNIT * __fastcall MonsterSpawnAround(MONSPAWNCTX *ptCtx)
 					{
 						for (i = 0; i < 4; i++)
 						{
-							if (!D2CommonCollisnTestSize(hRoom, nX + sgatSpawnOffsets[i].x,
-								nY + sgatSpawnOffsets[i].y, 2, 7177))
+							if (!D2CommonCollisnTestSize(hRoom, nX + sgatSpawnOffsets[i].x, nY + sgatSpawnOffsets[i].y, 2, 7177))
 							{
 								nFoundX = nX;
 								nFoundY = nY;
@@ -1193,8 +1155,7 @@ lFound:
 					continue;
 				if (!MonsterHasRoom(ptCtx->nClass, hRoom, nX, nY, TRUE))
 					continue;
-				if (D2CommonCollisnTestSize(hRoom, nX, nY, ptStats->dwSizeX,
-					dwPattern) && !((BYTE)ptCtx->wFlags & 128))
+				if (D2CommonCollisnTestSize(hRoom, nX, nY, ptStats->dwSizeX, dwPattern) && !((BYTE)ptCtx->wFlags & 128))
 					continue;
 				nFoundX = nX;
 				nFoundY = nY;
@@ -1211,9 +1172,7 @@ lFound:
 	nCreateFlags = 1;
 	if ((BYTE)wFlags & 32)
 		nCreateFlags = 3;
-	hMonster = SUnitCreate(1, ptCtx->nClass, nFoundX, nFoundY, ptCtx->ptGame, hRoom, nCreateFlags,
-		ptCtx->dwMode,
-		ptCtx->dwUnitId);
+	hMonster = SUnitCreate(1, ptCtx->nClass, nFoundX, nFoundY, ptCtx->ptGame, hRoom, nCreateFlags, ptCtx->dwMode, ptCtx->dwUnitId);
 	if (hMonster)
 	{
 		dwNeverCount = wFlags & 8;
@@ -1290,8 +1249,7 @@ lFound:
 				QuestsAttachUnit(ptGame, hMonster, 9);
 				break;
 			case 175:
-				QuestsObjectSpawned(ptGame, hRoom, (int)D2CommonUnitGetX(hMonster),
-					(int)D2CommonUnitGetY(hMonster), 175);
+				QuestsObjectSpawned(ptGame, hRoom, (int)D2CommonUnitGetX(hMonster), (int)D2CommonUnitGetY(hMonster), 175);
 				break;
 			case 250:
 				QuestsAttachUnit(ptGame, hMonster, 12);
@@ -1516,8 +1474,7 @@ void __fastcall MonsterUniqueMinionAddLife(UNIT *hMinion, UNIT *hLeader, DWORD d
 	D2CommonStatsUnitSetValue(hMinion, 6, nLife);
 }
 
-UNIT *__fastcall MonsterSpawn(GAME *ptGame, GAMEROOM *hRoom, int nX, int nY, int nClass,
-	DWORD dwMode, int nRadius, WORD wFlags)
+UNIT *__fastcall MonsterSpawn(GAME *ptGame, GAMEROOM *hRoom, int nX, int nY, int nClass, DWORD dwMode, int nRadius, WORD wFlags)
 {
 	MONSPAWNCTX tCtx;
 
@@ -1534,9 +1491,7 @@ UNIT *__fastcall MonsterSpawn(GAME *ptGame, GAMEROOM *hRoom, int nX, int nY, int
 	return MonsterSpawnAround(&tCtx);
 }
 
-UNIT *__fastcall MonsterSpawnMinion(GAME *ptGame, struct DRLGLOGICNODE *ptArea,
-	UNIT *hLeader, int nClass, DWORD dwMode, int nRadius,
-	WORD wFlags)
+UNIT *__fastcall MonsterSpawnMinion(GAME *ptGame, struct DRLGLOGICNODE *ptArea, UNIT *hLeader, int nClass, DWORD dwMode, int nRadius, WORD wFlags)
 {
 	MONSPAWNCTX tCtx;
 
@@ -1553,10 +1508,7 @@ UNIT *__fastcall MonsterSpawnMinion(GAME *ptGame, struct DRLGLOGICNODE *ptArea,
 	return MonsterSpawnAround(&tCtx);
 }
 
-UNIT *__fastcall MonsterSpawnInArea(GAME *ptGame, GAMEROOM *hRoom,
-	struct DRLGLOGICNODE *ptArea,
-	int nX, int nY, int nClass, DWORD dwMode, int nRadius,
-	WORD wFlags)
+UNIT *__fastcall MonsterSpawnInArea(GAME *ptGame, GAMEROOM *hRoom, struct DRLGLOGICNODE *ptArea, int nX, int nY, int nClass, DWORD dwMode, int nRadius, WORD wFlags)
 {
 	MONSPAWNCTX tCtx;
 
@@ -1573,8 +1525,7 @@ UNIT *__fastcall MonsterSpawnInArea(GAME *ptGame, GAMEROOM *hRoom,
 	return MonsterSpawnAround(&tCtx);
 }
 
-static __inline UNIT *MonsterPlaceAt(GAME *ptGame, GAMEROOM *hRoom, int nX, int nY, int nClass,
-	DWORD dwMode, WORD wFlags)
+static __inline UNIT *MonsterPlaceAt(GAME *ptGame, GAMEROOM *hRoom, int nX, int nY, int nClass, DWORD dwMode, WORD wFlags)
 {
 	MONSPAWNCTX tCtx;
 
@@ -1591,15 +1542,12 @@ static __inline UNIT *MonsterPlaceAt(GAME *ptGame, GAMEROOM *hRoom, int nX, int 
 	return MonsterSpawnAround(&tCtx);
 }
 
-UNIT *__fastcall MonsterSpawnAt(GAME *ptGame, GAMEROOM *hRoom, int nX, int nY, int nClass,
-	DWORD dwMode, WORD wFlags)
+UNIT *__fastcall MonsterSpawnAt(GAME *ptGame, GAMEROOM *hRoom, int nX, int nY, int nClass, DWORD dwMode, WORD wFlags)
 {
 	return MonsterPlaceAt(ptGame, hRoom, nX, nY, nClass, dwMode, wFlags);
 }
 
-UNIT *__fastcall MonsterSpawnWithArg(GAME *ptGame, GAMEROOM *hRoom, int nX, int nY, int nClass,
-	DWORD dwMode, DWORD dwUnitId, int nRadius,
-	WORD wFlags)
+UNIT *__fastcall MonsterSpawnWithArg(GAME *ptGame, GAMEROOM *hRoom, int nX, int nY, int nClass, DWORD dwMode, DWORD dwUnitId, int nRadius, WORD wFlags)
 {
 	MONSPAWNCTX tCtx;
 
@@ -1616,8 +1564,7 @@ UNIT *__fastcall MonsterSpawnWithArg(GAME *ptGame, GAMEROOM *hRoom, int nX, int 
 	return MonsterSpawnAround(&tCtx);
 }
 
-UNIT *__fastcall MonsterSpawnFromPopulation(GAME *ptGame, UNIT *hUnit, int nIndex,
-	DWORD dwMode, int nRadius, WORD wFlags)
+UNIT *__fastcall MonsterSpawnFromPopulation(GAME *ptGame, UNIT *hUnit, int nIndex, DWORD dwMode, int nRadius, WORD wFlags)
 {
 	MONSPAWNCTX tCtx;
 	GAMEROOM *hRoom;
@@ -1638,9 +1585,7 @@ UNIT *__fastcall MonsterSpawnFromPopulation(GAME *ptGame, UNIT *hUnit, int nInde
 	return MonsterSpawnAround(&tCtx);
 }
 
-BOOL __fastcall MonsterSpawnMinions(GAME *ptGame, UNIT *hLeader, int nClass,
-	DWORD dwMode, int nRadius, int nCount,
-	WORD wFlags)
+BOOL __fastcall MonsterSpawnMinions(GAME *ptGame, UNIT *hLeader, int nClass, DWORD dwMode, int nRadius, int nCount, WORD wFlags)
 {
 	UNIT *hMinion;
 	DWORD dwLeaderId;
@@ -1664,10 +1609,7 @@ BOOL __fastcall MonsterSpawnMinions(GAME *ptGame, UNIT *hLeader, int nClass,
 	return bSpawned;
 }
 
-BOOL __fastcall MonsterSpawnFormation(GAME *ptGame, GAMEROOM *hRoom, int nX, int nY,
-	UNIT *hOwner,
-	int nClass, DWORD dwMode, const FORMATIONPOINT *ptFormation,
-	WORD wFlags)
+BOOL __fastcall MonsterSpawnFormation(GAME *ptGame, GAMEROOM *hRoom, int nX, int nY, UNIT *hOwner, int nClass, DWORD dwMode, const FORMATIONPOINT *ptFormation, WORD wFlags)
 {
 	UNIT *hLeader, *hMonster;
 	GAMEROOM *hLeaderRoom;
@@ -1748,8 +1690,7 @@ BOOL __fastcall MonsterSpawnFormation(GAME *ptGame, GAMEROOM *hRoom, int nX, int
 	return bSpawned;
 }
 
-BOOL __fastcall MonsterSpawnFormationAt(GAME *ptGame, GAMEROOM *hRoom, DWORD dwUnused1,
-	DWORD dwUnused2, UNIT *hUnit, int nClass, WORD wFlags)
+BOOL __fastcall MonsterSpawnFormationAt(GAME *ptGame, GAMEROOM *hRoom, DWORD dwUnused1, DWORD dwUnused2, UNIT *hUnit, int nClass, WORD wFlags)
 {
 	int nX, nY;
 	BOOL bRet;
@@ -1766,9 +1707,7 @@ BOOL __fastcall MonsterSpawnFormationAt(GAME *ptGame, GAMEROOM *hRoom, DWORD dwU
 	return bRet;
 }
 
-BOOL __fastcall MonsterUniqueSpawnGroup(GAME *ptGame, UNIT *hLeader, int nClass,
-	DWORD dwMode, int nCount, int nKind,
-	WORD wFlags)
+BOOL __fastcall MonsterUniqueSpawnGroup(GAME *ptGame, UNIT *hLeader, int nClass, DWORD dwMode, int nCount, int nKind, WORD wFlags)
 {
 	GAMEROOM *hRoom;
 	int nSpotX, nSpotY;

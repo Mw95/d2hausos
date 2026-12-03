@@ -10,31 +10,31 @@ void __fastcall D2CompSetEmblemColors(void);
 #pragma pack(push, 1)
 struct D2WINPL2FILE
 {
- 	PALETTEENTRY	atPalette[256];
- 	BYTE		aabColorMaps[49][256];
- 	BYTE		aabBlendModes[3][65536];
- 	BYTE		abBlendMode3[65536];
- 	BYTE		abBlendMode4[65536];
- 	BYTE		aabHueRamps[128][256];
- 	BYTE		abBlendMode6[65536];
- 	BYTE		field_6b500[256];
- 	BYTE		field_6b600[39];
- 	BYTE		aabPreMaps[13][256];
+	PALETTEENTRY atPalette[256];
+	BYTE aabColorMaps[49][256];
+	BYTE aabBlendModes[3][65536];
+	BYTE abBlendMode3[65536];
+	BYTE abBlendMode4[65536];
+	BYTE aabHueRamps[128][256];
+	BYTE abBlendMode6[65536];
+	BYTE field_6b500[256];
+	BYTE field_6b600[39];
+	BYTE aabPreMaps[13][256];
 };
 #pragma pack(pop)
 
 struct D2WINPALETTETABLES
 {
- 	BYTE		*apbBlendModes[3];
- 	BYTE		*apbColorMaps[49];
- 	BYTE		*apbPreMaps[13];
- 	BYTE		*pbBlendMode3;
- 	BYTE		*pbBlendMode4;
- 	BYTE		*pbBlendMode6;
- 	BYTE		*field_110;
- 	BYTE		*field_114;
- 	BYTE		*pbBrightColorMap;
- 	BYTE		*pbRedColorMap;
+	BYTE *apbBlendModes[3];
+	BYTE *apbColorMaps[49];
+	BYTE *apbPreMaps[13];
+	BYTE *pbBlendMode3;
+	BYTE *pbBlendMode4;
+	BYTE *pbBlendMode6;
+	BYTE *field_110;
+	BYTE *field_114;
+	BYTE *pbBrightColorMap;
+	BYTE *pbRedColorMap;
 };
 
 static const char *const sgpszDefaultDat = "palette\\act1\\pal.dat";
@@ -45,19 +45,19 @@ static const char *const sgpszPl2Name = "pal.pl2";
 
 static BOOL sgfRefresh = TRUE;
 
-static BYTE sgabTable33500[65536] = { 0 };
+static BYTE sgabTable33500[65536] = {0};
 static int sgnRefreshCount = 0;
-static BYTE sgabTable5b500[65536] = { 0 };
-static BYTE sgaabTable00400[49][256] = { 0 };
-static BYTE sgabTable6b500[256] = { 0 };
-static BYTE sgaabTable6b627[13][256] = { 0 };
-static BYTE sgaabTable03500[3][65536] = { 0 };
-static BYTE sgabRedIndex[256] = { 0 };
-static BYTE sgabTable43500[65536] = { 0 };
-static BYTE sgabTable6b600[39] = { 0 };
-static PALETTEENTRY sgatPalette[256] = { 0 };
-static BYTE sgaabTable53500[128][256] = { 0 };
-static BYTE sgabBrightIndex[256] = { 0 };
+static BYTE sgabTable5b500[65536] = {0};
+static BYTE sgaabTable00400[49][256] = {0};
+static BYTE sgabTable6b500[256] = {0};
+static BYTE sgaabTable6b627[13][256] = {0};
+static BYTE sgaabTable03500[3][65536] = {0};
+static BYTE sgabRedIndex[256] = {0};
+static BYTE sgabTable43500[65536] = {0};
+static BYTE sgabTable6b600[39] = {0};
+static PALETTEENTRY sgatPalette[256] = {0};
+static BYTE sgaabTable53500[128][256] = {0};
+static BYTE sgabBrightIndex[256] = {0};
 static BOOL sgfRefreshTimed = 0;
 static DWORD sgdwRefreshTick = 0;
 
@@ -129,8 +129,7 @@ static BOOL __fastcall sPaletteLoad(const char *pszDat, const char *pszPl2)
 		nRed = sPaletteBrighten(sgatPalette[i].peRed);
 		nGreen = sPaletteBrighten(sgatPalette[i].peGreen);
 		nBlue = sPaletteBrighten(sgatPalette[i].peBlue);
-		sgabBrightIndex[i] = (BYTE)D2CMPPaletteFindNearest(sgatPalette, 256, nRed & 255,
-			nGreen & 255, nBlue & 255);
+		sgabBrightIndex[i] = (BYTE)D2CMPPaletteFindNearest(sgatPalette, 256, nRed & 255, nGreen & 255, nBlue & 255);
 		bRed = sgatPalette[i].peRed;
 		sgabRedIndex[i] = (BYTE)D2CMPPaletteFindNearest(sgatPalette, 256, bRed, 0, 0);
 	}
@@ -156,7 +155,7 @@ static BOOL __fastcall sPaletteLoad(const char *pszDat, const char *pszPl2)
 	return TRUE;
 }
 
-BYTE * __fastcall D2WinPaletteGetHueRamp(DWORD dwRow)
+BYTE *__fastcall D2WinPaletteGetHueRamp(DWORD dwRow)
 {
 	return (BYTE *)sgaabTable53500 + (dwRow << 8);
 }

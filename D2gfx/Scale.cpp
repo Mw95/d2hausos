@@ -47,8 +47,7 @@ void __stdcall ScaleProjectPoint(DWORD dwX, DWORD dwY, DWORD dwZ, DWORD dwScreen
 	gpfnGraphics->field_64(dwX, dwY, dwZ, dwScreenX, dwScreenY);
 }
 
-void __stdcall ScaleProjectPointDepth(DWORD dwX, DWORD dwY, DWORD dwZ, DWORD dwScreenX, DWORD dwScreenY,
-	DWORD dwFar)
+void __stdcall ScaleProjectPointDepth(DWORD dwX, DWORD dwY, DWORD dwZ, DWORD dwScreenX, DWORD dwScreenY, DWORD dwFar)
 {
 #line 154
 	D2ASSERT(gtGfxSystem.eDispType == DISPLAYTYPE_GLIDE || gtGfxSystem.eDispType == DISPLAYTYPE_OPENGL ||

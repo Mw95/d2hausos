@@ -35,7 +35,7 @@ BOOL __fastcall SkillsGargoyleTrap(GAME *ptGame, UNIT *hUnit, int nLevel);
 BOOL __fastcall SkillsDesertTurret(GAME *ptGame, UNIT *hUnit, int nLevel);
 BOOL __fastcall SkillsArcaneTower(GAME *ptGame, UNIT *hUnit, int nLevel);
 BOOL __fastcall SkillsSpiderLayStart(GAME *ptGame, UNIT *hUnit, int nLevel);
-UNIT * __fastcall SkillsSpiderLayWalk(GAME *ptGame, UNIT *hUnit);
+UNIT *__fastcall SkillsSpiderLayWalk(GAME *ptGame, UNIT *hUnit);
 BOOL __fastcall SkillsFetishAura(GAME *ptGame, UNIT *hUnit, int nLevel);
 BOOL __fastcall SkillsZakarumHealStart(GAME *ptGame, UNIT *hUnit, int nLevel);
 BOOL __fastcall SkillsSubmergeStart(GAME *ptGame, UNIT *hUnit, int nLevel);

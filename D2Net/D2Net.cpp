@@ -88,8 +88,7 @@ BOOL __fastcall D2NetServerLocalSend(void *pServer, const D2NETPKT *ptPkt, int n
 	return TRUE;
 }
 
-int __fastcall D2NetServerParse(const BYTE *pbData, int nBytes, int *pnPacket, int *pnHeader, int *pnType,
-	int *pnFlood, SOCKET hSocket, DWORD dwOwner)
+int __fastcall D2NetServerParse(const BYTE *pbData, int nBytes, int *pnPacket, int *pnHeader, int *pnType, int *pnFlood, SOCKET hSocket, DWORD dwOwner)
 {
 	const D2NETHDR *ptHdr;
 	BYTE bMagic;

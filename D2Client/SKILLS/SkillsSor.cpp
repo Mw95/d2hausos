@@ -254,8 +254,7 @@ static BOOL __fastcall SkillsSorOnTelekinesisStart(UNIT *ptUnit, int nLevel)
 	ptTarget = UnitFindPathTarget(ptUnit);
 	if (!ptTarget)
 		return FALSE;
-	if ((int)D2CommonUnitGetProximityMetric(ptUnit, ptTarget)
-		> (int)D2CommonSkillsGetTypeParamOne(SKILL_TELEKINESIS))
+	if ((int)D2CommonUnitGetProximityMetric(ptUnit, ptTarget) > (int)D2CommonSkillsGetTypeParamOne(SKILL_TELEKINESIS))
 		return FALSE;
 	if ((int)ptTarget->eType >= 0 && (int)ptTarget->eType <= 1)
 	{
@@ -277,8 +276,7 @@ static BOOL __fastcall SkillsSorOnEnergyShieldStart(UNIT *ptUnit, int nLevel)
 
 static void __fastcall SkillsSorOnNovaUse(UNIT *ptUnit, int nLevel)
 {
-	SkillsSpawnMissileCircleAtUnit(ptUnit, ptUnit, MISSILE_NOVA, 65535, (DWORD)nLevel,
-		D2CommonMissileTblsGetVel(MISSILE_NOVA));
+	SkillsSpawnMissileCircleAtUnit(ptUnit, ptUnit, MISSILE_NOVA, 65535, (DWORD)nLevel, D2CommonMissileTblsGetVel(MISSILE_NOVA));
 }
 
 static void __fastcall SkillsSorOnFireWallUse(UNIT *ptUnit, int nLevel)
@@ -394,8 +392,7 @@ static void __fastcall SkillsSorOnEnchantUse(UNIT *ptUnit, int nLevel)
 
 static void __fastcall SkillsSorOnFrostNovaUse(UNIT *ptUnit, int nLevel)
 {
-	SkillsSpawnMissileCircleAtUnit(ptUnit, ptUnit, MISSILE_FROSTNOVA, 65535, (DWORD)nLevel,
-		D2CommonMissileTblsGetVel(MISSILE_FROSTNOVA));
+	SkillsSpawnMissileCircleAtUnit(ptUnit, ptUnit, MISSILE_FROSTNOVA, 65535, (DWORD)nLevel, D2CommonMissileTblsGetVel(MISSILE_FROSTNOVA));
 }
 
 void __fastcall SkillsSorUpdateShiverArmor(UNIT *ptUnit)
@@ -418,8 +415,7 @@ void __fastcall SkillsSorUpdateShiverArmor(UNIT *ptUnit)
 	nX += (int)D2CommonSeedRand(ptSeed, 10) - 5;
 	nY = (int)D2CommonUnitGetY(ptUnit);
 	nY += (int)D2CommonSeedRand(ptSeed, 10) - 5;
-	MissileSpawnWithParticles(ptUnit, MISSILE_SPARKLE, (DWORD)nX, (DWORD)nY, 1,
-		D2CommonSeedRand(ptSeed, 3));
+	MissileSpawnWithParticles(ptUnit, MISSILE_SPARKLE, (DWORD)nX, (DWORD)nY, 1, D2CommonSeedRand(ptSeed, 3));
 }
 void __fastcall SkillsSorUpdateBlaze(UNIT *ptUnit)
 {

@@ -69,8 +69,6 @@ BOOL __fastcall BnMessQueueSendSecondLogin(const char *pszAccount, const char *p
 	tMessage.dwTick = tHashed.dwTick;
 	tMessage.dwNonce = tHashed.dwNonce;
 	GridHash(tMessage.abHash, &tHashed, sizeof(tHashed));
-	BnConnectSend(41, &tMessage,
-		StormSStrCopy(tMessage.szAccount, pszAccount, sizeof(tMessage.szAccount))
-		+ offsetof(BNMSG29, szAccount) + 1);
+	BnConnectSend(41, &tMessage, StormSStrCopy(tMessage.szAccount, pszAccount, sizeof(tMessage.szAccount)) + offsetof(BNMSG29, szAccount) + 1);
 	return TRUE;
 }

@@ -61,14 +61,12 @@ BOOL WINAPI DdDetectBoards(void)
 		FogErrorManagerLog("Restricted to DirectX 3 support.");
 	FogErrorManagerLog("Detecting boards which support DirectDraw...");
 	char szKey[] = "Diablo II\\VideoConfig";
-	if (StormSRegLoadString(szKey, "DeviceName", 0, gtVideoConfig.szDeviceName, sizeof(gtVideoConfig.szDeviceName))
-		&& StormSRegLoadValue(szKey, "dwFlags", 0, &gtVideoConfig.dwFlags))
+	if (StormSRegLoadString(szKey, "DeviceName", 0, gtVideoConfig.szDeviceName, sizeof(gtVideoConfig.szDeviceName)) && StormSRegLoadValue(szKey, "dwFlags", 0, &gtVideoConfig.dwFlags))
 	{
 		if (gdwBitMasks[0] & gtVideoConfig.dwFlags)
 			return TRUE;
 		dwSize = sizeof(gtVideoConfig.abGuid);
-		if (StormSRegLoadData(szKey, "GUID", 0, gtVideoConfig.abGuid, sizeof(gtVideoConfig.abGuid), &dwSize)
-			&& dwSize == sizeof(gtVideoConfig.abGuid))
+		if (StormSRegLoadData(szKey, "GUID", 0, gtVideoConfig.abGuid, sizeof(gtVideoConfig.abGuid), &dwSize) && dwSize == sizeof(gtVideoConfig.abGuid))
 			return TRUE;
 	}
 	strcpy(gtVideoConfig.szDeviceName, "Fallback DirectDraw Device");

@@ -89,8 +89,7 @@ BOOL __fastcall FromMCPCreateGame(const BYTE *pbMsg, int nLength)
 	char *pszName = ptMsg->szName;
 	char *pszName2 = pszName + strlen(pszName) + 1;
 
-	if (D2gameGameCreateRaw(pszName, pszName2, 0, ptMsg->dwFlags,
-		ptMsg->field_09, ptMsg->field_0a, ptMsg->field_0b, &wGameId))
+	if (D2gameGameCreateRaw(pszName, pszName2, 0, ptMsg->dwFlags, ptMsg->field_09, ptMsg->field_0a, ptMsg->field_0b, &wGameId))
 	{
 		ToMCPCreateGameReply(wGameId, ptMsg->dwMcpId, 0);
 		return TRUE;
@@ -104,9 +103,7 @@ BOOL __fastcall FromMCPJoinGame(const BYTE *pbMsg, int nLength)
 	MCPJOINGAME *ptMsg = (MCPJOINGAME *)pbMsg;
 	char *pszName = ptMsg->szName;
 
-	PlayerTokenAdd(pszName, pszName + strlen(pszName) + 1, ptMsg->dwTokenResult,
-		ptMsg->dwToken,
-		ptMsg->dwServId);
+	PlayerTokenAdd(pszName, pszName + strlen(pszName) + 1, ptMsg->dwTokenResult, ptMsg->dwToken, ptMsg->dwServId);
 	ToMCPJoinGameReply(ptMsg->dwMcpId, ptMsg->dwServId, ptMsg->dwToken, 0);
 	return TRUE;
 }
@@ -119,8 +116,7 @@ BOOL __fastcall FromMCPGuildSave(const BYTE *pbMsg, int nLength)
 		return FALSE;
 	if (ptMsg->bOpcode != 12)
 		return FALSE;
-	D2gameGuildsReceiveSave(ptMsg->dwGameId, &ptMsg->field_05, ptMsg->wChunk, ptMsg->wOffset, ptMsg->wTotal,
-		ptMsg->abData);
+	D2gameGuildsReceiveSave(ptMsg->dwGameId, &ptMsg->field_05, ptMsg->wChunk, ptMsg->wOffset, ptMsg->wTotal, ptMsg->abData);
 	return TRUE;
 }
 
@@ -132,8 +128,7 @@ BOOL __fastcall FromMCPGuildRoster(const BYTE *pbMsg, int nLength)
 		return FALSE;
 	if (ptMsg->bOpcode != 13)
 		return FALSE;
-	D2gameGuildsReceiveRoster(ptMsg->dwGameId, &ptMsg->field_05, ptMsg->wChunk, ptMsg->wOffset, ptMsg->wTotal,
-		ptMsg->abData);
+	D2gameGuildsReceiveRoster(ptMsg->dwGameId, &ptMsg->field_05, ptMsg->wChunk, ptMsg->wOffset, ptMsg->wTotal, ptMsg->abData);
 	return TRUE;
 }
 
@@ -145,8 +140,7 @@ BOOL __fastcall FromMCPLadderLimits(const BYTE *pbMsg, int nLength)
 		return FALSE;
 	if (pbMsg[0] != 15)
 		return FALSE;
-	for (nDst = (int)&gtLadderLimits, pbMsg++; nDst < (int)(&gtLadderLimits + 1);
-		nDst += sizeof(unsigned __int64))
+	for (nDst = (int)&gtLadderLimits, pbMsg++; nDst < (int)(&gtLadderLimits + 1); nDst += sizeof(unsigned __int64))
 	{
 		*(unsigned __int64 *)nDst = *(const unsigned __int64 *)pbMsg;
 		pbMsg += sizeof(unsigned __int64);

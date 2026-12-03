@@ -143,8 +143,7 @@ static void __fastcall SErrUnlock(void)
 	LeaveCriticalSection(&sgErrCrit);
 }
 
-BOOL __stdcall SErrDisplayError(DWORD dwErrCode, const char *pszName, int nLine, const char *pszText,
-	BOOL fAllowContinue, DWORD dwExitCode)
+BOOL __stdcall SErrDisplayError(DWORD dwErrCode, const char *pszName, int nLine, const char *pszText, BOOL fAllowContinue, DWORD dwExitCode)
 {
 	char szModule[260];
 	char szProgram[260];
@@ -180,8 +179,7 @@ BOOL __stdcall SErrDisplayError(DWORD dwErrCode, const char *pszName, int nLine,
 	if (!szError[0])
 		wsprintfA(szError, SErrGetString(0), dwErrCode & 65535, dwErrCode);
 	pszLocalName = pszName;
-	if (pszLocalName && *pszLocalName && (nLine == -2 || nLine == -3)
-		&& SErrDecodeTypeName(pszLocalName, szName, sizeof(szName)))
+	if (pszLocalName && *pszLocalName && (nLine == -2 || nLine == -3) && SErrDecodeTypeName(pszLocalName, szName, sizeof(szName)))
 		pszLocalName = szName;
 
 	pszWrite = szText;
@@ -238,8 +236,7 @@ BOOL __stdcall SErrDisplayError(DWORD dwErrCode, const char *pszName, int nLine,
 	nResult = IDNO;
 	STORM_ITERATE(HANDLER, sgtErrHandlers, ptHandler)
 	{
-		if (!ptHandler->pfnHandler(dwErrCode, szError, pszLocalName, nLine,
-			pszText ? pszText : sgszErrNoHandlerText))
+		if (!ptHandler->pfnHandler(dwErrCode, szError, pszLocalName, nLine, pszText ? pszText : sgszErrNoHandlerText))
 			goto answered;
 	}
 	hWnd = SDrawGetWindow();
@@ -256,8 +253,7 @@ answered:
 	if (nResult == IDCANCEL)
 		SErrBreak();
 	SErrSetFatalGuard(TRUE);
-	if (!(GetVersion() & 0x80000000) || !GetExitCodeProcess(GetCurrentProcess(), &dwProcessCode)
-		|| dwProcessCode == STILL_ACTIVE)
+	if (!(GetVersion() & 0x80000000) || !GetExitCodeProcess(GetCurrentProcess(), &dwProcessCode) || dwProcessCode == STILL_ACTIVE)
 		TerminateProcess(GetCurrentProcess(), dwExitCode);
 	sgfErrDisplaying = FALSE;
 	return FALSE;
@@ -298,8 +294,7 @@ BOOL __fastcall SErrDecodeTypeName(const char *pszName, char *pszOut, DWORD dwOu
 	return TRUE;
 }
 
-BOOL __cdecl SErrDisplayErrorFmt(DWORD dwErrCode, const char *pszName, int nLine, BOOL fAllowContinue,
-	DWORD dwExitCode, const char *pszFormat, ...)
+BOOL __cdecl SErrDisplayErrorFmt(DWORD dwErrCode, const char *pszName, int nLine, BOOL fAllowContinue, DWORD dwExitCode, const char *pszFormat, ...)
 {
 	char szText[1024];
 	va_list pArgs;
@@ -335,8 +330,7 @@ BOOL __stdcall SErrGetErrorStr(DWORD dwErrCode, char *pszBuffer, DWORD dwBufferC
 		hModule = ptSource->hModule;
 	SErrUnlock();
 	*pszBuffer = 0;
-	return FormatMessageA(hModule ? FORMAT_MESSAGE_FROM_HMODULE : FORMAT_MESSAGE_FROM_SYSTEM, hModule,
-		dwErrCode, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), pszBuffer, dwBufferChars, NULL) != 0;
+	return FormatMessageA(hModule ? FORMAT_MESSAGE_FROM_HMODULE : FORMAT_MESSAGE_FROM_SYSTEM, hModule, dwErrCode, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), pszBuffer, dwBufferChars, NULL) != 0;
 }
 
 static void __fastcall SErrInitSources(void)

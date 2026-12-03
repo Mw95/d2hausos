@@ -20,22 +20,22 @@
 
 #ifndef D2SoundIs3D
 #define D2SoundIs3D() \
-	((BOOL)((DWORD (__fastcall *)(void))D2soundOrdinal10003)())
+	((BOOL)((DWORD(__fastcall *)(void))D2soundOrdinal10003)())
 #endif
 
 #ifndef D2SoundIsEaxWanted
 #define D2SoundIsEaxWanted() \
-	((BOOL)((DWORD (__fastcall *)(void))D2soundOrdinal10004)())
+	((BOOL)((DWORD(__fastcall *)(void))D2soundOrdinal10004)())
 #endif
 
 #ifndef D2SoundReturnFalse
 #define D2SoundReturnFalse() \
-	((BOOL)((DWORD (__fastcall *)(void))D2soundOrdinal10005)())
+	((BOOL)((DWORD(__fastcall *)(void))D2soundOrdinal10005)())
 #endif
 
 #ifndef D2SoundSetEnvironment
 #define D2SoundSetEnvironment(ptEnvironment) \
-	((void (__fastcall *)(void *))D2soundOrdinal10006)((void *)(ptEnvironment))
+	((void(__fastcall *)(void *))D2soundOrdinal10006)((void *)(ptEnvironment))
 #endif
 
 #ifndef D2SoundSmpCreate
@@ -45,38 +45,38 @@
 
 #ifndef D2SoundSmpFree
 #define D2SoundSmpFree(ptSample) \
-	((void (__fastcall *)(void *))D2soundOrdinal10008)((void *)(ptSample))
+	((void(__fastcall *)(void *))D2soundOrdinal10008)((void *)(ptSample))
 #endif
 
 #ifndef D2SoundSmpReset
 #define D2SoundSmpReset(ptSample) \
-	((void (__fastcall *)(void *))D2soundOrdinal10009)((void *)(ptSample))
+	((void(__fastcall *)(void *))D2soundOrdinal10009)((void *)(ptSample))
 #endif
 
 #ifndef D2SoundSmpSetWave
-#define D2SoundSmpSetWave(ptSample, pbWaveData, dwWaveSize) \
-	((BOOL)((DWORD (__fastcall *)(void *, void *, DWORD))D2soundOrdinal10010)((void *)(ptSample), \
+#define D2SoundSmpSetWave(ptSample, pbWaveData, dwWaveSize)                                      \
+	((BOOL)((DWORD(__fastcall *)(void *, void *, DWORD))D2soundOrdinal10010)((void *)(ptSample), \
 		(void *)(pbWaveData), (DWORD)(dwWaveSize)))
 #endif
 
 #ifndef D2SoundSmpPlay
 #define D2SoundSmpPlay(ptSample) \
-	((BOOL)((DWORD (__fastcall *)(void *))D2soundOrdinal10011)((void *)(ptSample)))
+	((BOOL)((DWORD(__fastcall *)(void *))D2soundOrdinal10011)((void *)(ptSample)))
 #endif
 
 #ifndef D2SoundSmpStop
 #define D2SoundSmpStop(ptSample) \
-	((void (__fastcall *)(void *))D2soundOrdinal10012)((void *)(ptSample))
+	((void(__fastcall *)(void *))D2soundOrdinal10012)((void *)(ptSample))
 #endif
 
 #ifndef D2SoundSmpIsPlaying
 #define D2SoundSmpIsPlaying(ptSample) \
-	((BOOL)((DWORD (__fastcall *)(void *))D2soundOrdinal10013)((void *)(ptSample)))
+	((BOOL)((DWORD(__fastcall *)(void *))D2soundOrdinal10013)((void *)(ptSample)))
 #endif
 
 #ifndef D2SoundSmpSetVolume
-#define D2SoundSmpSetVolume(ptSample, nVolume) \
-	((HRESULT)((DWORD (__fastcall *)(void *, DWORD))D2soundOrdinal10014)((void *)(ptSample), \
+#define D2SoundSmpSetVolume(ptSample, nVolume)                                              \
+	((HRESULT)((DWORD(__fastcall *)(void *, DWORD))D2soundOrdinal10014)((void *)(ptSample), \
 		(DWORD)(nVolume)))
 #endif
 
@@ -87,28 +87,28 @@
 
 #ifndef D2SoundSmpSetPan
 #define D2SoundSmpSetPan(ptSample, nPan) \
-	((HRESULT)((DWORD (__fastcall *)(void *, DWORD))D2soundOrdinal10016)((void *)(ptSample), (DWORD)(nPan)))
+	((HRESULT)((DWORD(__fastcall *)(void *, DWORD))D2soundOrdinal10016)((void *)(ptSample), (DWORD)(nPan)))
 #endif
 
 #ifndef D2SoundSmpGetStreamPosition
 #define D2SoundSmpGetStreamPosition(ptSample) \
-	((DWORD (__fastcall *)(void *))D2soundOrdinal10018)((void *)(ptSample))
+	((DWORD(__fastcall *)(void *))D2soundOrdinal10018)((void *)(ptSample))
 #endif
 
 #ifndef D2SoundSmpSetLoop
 #define D2SoundSmpSetLoop(ptSample, fLoop) \
-	((void (__fastcall *)(void *, DWORD))D2soundOrdinal10019)((void *)(ptSample), (DWORD)(fLoop))
+	((void(__fastcall *)(void *, DWORD))D2soundOrdinal10019)((void *)(ptSample), (DWORD)(fLoop))
 #endif
 
 #ifndef D2SoundSmpSetLoopBlockStart
-#define D2SoundSmpSetLoopBlockStart(ptSample, dwLoopBlockStart) \
-	((void (__fastcall *)(void *, DWORD))D2soundOrdinal10020)((void *)(ptSample), \
+#define D2SoundSmpSetLoopBlockStart(ptSample, dwLoopBlockStart)                  \
+	((void(__fastcall *)(void *, DWORD))D2soundOrdinal10020)((void *)(ptSample), \
 		(DWORD)(dwLoopBlockStart))
 #endif
 
 #ifndef D2SoundSmpIsStream
 #define D2SoundSmpIsStream(ptSample) \
-	((BOOL)((DWORD (__fastcall *)(void *))D2soundOrdinal10023)((void *)(ptSample)))
+	((BOOL)((DWORD(__fastcall *)(void *))D2soundOrdinal10023)((void *)(ptSample)))
 #endif
 
 #ifndef D2SoundSmpFade
@@ -117,8 +117,8 @@
 #endif
 
 #ifndef D2SoundSmpPlayStream
-#define D2SoundSmpPlayStream(ptSample, pszFile, dwPosition, fFlag40000) \
-	((BOOL)((DWORD (__fastcall *)(void *, void *, DWORD, DWORD))D2soundOrdinal10025)((void *)(ptSample), \
+#define D2SoundSmpPlayStream(ptSample, pszFile, dwPosition, fFlag40000)                                 \
+	((BOOL)((DWORD(__fastcall *)(void *, void *, DWORD, DWORD))D2soundOrdinal10025)((void *)(ptSample), \
 		(void *)(pszFile), (DWORD)(dwPosition), (DWORD)(fFlag40000)))
 #endif
 
@@ -134,12 +134,12 @@
 
 #ifndef D2SoundSmpGetMasterVolume
 #define D2SoundSmpGetMasterVolume() \
-	((int)((DWORD (__fastcall *)(void))D2soundOrdinal10028)())
+	((int)((DWORD(__fastcall *)(void))D2soundOrdinal10028)())
 #endif
 
 #ifndef D2SoundSmpFadeOutMaster
 #define D2SoundSmpFadeOutMaster(nDuration) \
-	((void (__fastcall *)(DWORD))D2soundOrdinal10029)((DWORD)(nDuration))
+	((void(__fastcall *)(DWORD))D2soundOrdinal10029)((DWORD)(nDuration))
 #endif
 
 #ifndef D2SoundSmpMusicPlay
@@ -149,17 +149,17 @@
 
 #ifndef D2SoundSmpMusicStop
 #define D2SoundSmpMusicStop() \
-	((void (__fastcall *)(void))D2soundOrdinal10031)()
+	((void(__fastcall *)(void))D2soundOrdinal10031)()
 #endif
 
 #ifndef D2SoundSmpMusicIsPlaying
 #define D2SoundSmpMusicIsPlaying() \
-	((BOOL)((DWORD (__fastcall *)(void))D2soundOrdinal10032)())
+	((BOOL)((DWORD(__fastcall *)(void))D2soundOrdinal10032)())
 #endif
 
 #ifndef D2SoundSmpMusicNext
 #define D2SoundSmpMusicNext() \
-	((BOOL)((DWORD (__fastcall *)(void))D2soundOrdinal10033)())
+	((BOOL)((DWORD(__fastcall *)(void))D2soundOrdinal10033)())
 #endif
 
 #ifndef D2SoundSmpMusicSetState
@@ -169,17 +169,17 @@
 
 #ifndef D2SoundSmpGetState
 #define D2SoundSmpGetState() \
-	((DWORD (__fastcall *)(void))D2soundOrdinal10035)()
+	((DWORD(__fastcall *)(void))D2soundOrdinal10035)()
 #endif
 
 #ifndef D2SoundFastInit
 #define D2SoundFastInit() \
-	((void (__fastcall *)(void))D2soundOrdinal10036)()
+	((void(__fastcall *)(void))D2soundOrdinal10036)()
 #endif
 
 #ifndef D2SoundFastShutdown
 #define D2SoundFastShutdown() \
-	((void (__fastcall *)(void))D2soundOrdinal10037)()
+	((void(__fastcall *)(void))D2soundOrdinal10037)()
 #endif
 
 #ifndef D2SoundFastLoad
@@ -194,27 +194,27 @@
 
 #ifndef D2SoundFastIsPlaying
 #define D2SoundFastIsPlaying() \
-	((BOOL)((DWORD (__fastcall *)(void))D2soundOrdinal10040)())
+	((BOOL)((DWORD(__fastcall *)(void))D2soundOrdinal10040)())
 #endif
 
 #ifndef D2SoundFastStopAll
 #define D2SoundFastStopAll() \
-	((void (__fastcall *)(void))D2soundOrdinal10041)()
+	((void(__fastcall *)(void))D2soundOrdinal10041)()
 #endif
 
 #ifndef D2SoundFastFadeAll
 #define D2SoundFastFadeAll() \
-	((void (__fastcall *)(void))D2soundOrdinal10042)()
+	((void(__fastcall *)(void))D2soundOrdinal10042)()
 #endif
 
 #ifndef D2SoundLoadConfig
 #define D2SoundLoadConfig() \
-	((void (__fastcall *)(void))D2soundOrdinal10043)()
+	((void(__fastcall *)(void))D2soundOrdinal10043)()
 #endif
 
 #ifndef D2SoundGetSoundMixer
 #define D2SoundGetSoundMixer() \
-	((DWORD (__fastcall *)(void))D2soundOrdinal10044)()
+	((DWORD(__fastcall *)(void))D2soundOrdinal10044)()
 #endif
 
 #ifndef D2SoundSetSoundMixer
@@ -224,7 +224,7 @@
 
 #ifndef D2SoundGetMasterVolume
 #define D2SoundGetMasterVolume() \
-	((DWORD (__fastcall *)(void))D2soundOrdinal10046)()
+	((DWORD(__fastcall *)(void))D2soundOrdinal10046)()
 #endif
 
 #ifndef D2SoundSetMasterVolume
@@ -234,7 +234,7 @@
 
 #ifndef D2SoundGetMusicVolume
 #define D2SoundGetMusicVolume() \
-	((DWORD (__fastcall *)(void))D2soundOrdinal10048)()
+	((DWORD(__fastcall *)(void))D2soundOrdinal10048)()
 #endif
 
 #ifndef D2SoundSetMusicVolume
@@ -244,7 +244,7 @@
 
 #ifndef D2SoundGetPositionalBias
 #define D2SoundGetPositionalBias() \
-	((DWORD (__fastcall *)(void))D2soundOrdinal10050)()
+	((DWORD(__fastcall *)(void))D2soundOrdinal10050)()
 #endif
 
 #ifndef D2SoundSetPositionalBias
@@ -254,7 +254,7 @@
 
 #ifndef D2SoundGetNpcSpeech
 #define D2SoundGetNpcSpeech() \
-	((DWORD (__fastcall *)(void))D2soundOrdinal10052)()
+	((DWORD(__fastcall *)(void))D2soundOrdinal10052)()
 #endif
 
 #ifndef D2SoundSetNpcSpeech
@@ -263,7 +263,7 @@
 #endif
 
 #ifndef D2SoundUtilParseWave
-#define D2SoundUtilParseWave(pbWaveData, pdwWaveSize, ptFormat) \
+#define D2SoundUtilParseWave(pbWaveData, pdwWaveSize, ptFormat)                                        \
 	((void *)((void *(__fastcall *)(void *, void *, void *))D2soundOrdinal10056)((void *)(pbWaveData), \
 		(void *)(pdwWaveSize), (void *)(ptFormat)))
 #endif
@@ -300,32 +300,32 @@
 
 #ifndef D2SoundSmpIsBufferPlaying
 #define D2SoundSmpIsBufferPlaying(ptSample) \
-	((BOOL)((DWORD (__fastcall *)(void *))D2soundOrdinal10064)((void *)(ptSample)))
+	((BOOL)((DWORD(__fastcall *)(void *))D2soundOrdinal10064)((void *)(ptSample)))
 #endif
 
 #ifndef D2SoundSmpMusicFade
 #define D2SoundSmpMusicFade() \
-	((void (__fastcall *)(void))D2soundOrdinal10065)()
+	((void(__fastcall *)(void))D2soundOrdinal10065)()
 #endif
 
 #ifndef D2SoundFastIsActive
 #define D2SoundFastIsActive() \
-	((BOOL)((DWORD (__fastcall *)(void))D2soundOrdinal10066)())
+	((BOOL)((DWORD(__fastcall *)(void))D2soundOrdinal10066)())
 #endif
 
 #ifndef D2SoundSmpNothingFirst
 #define D2SoundSmpNothingFirst() \
-	((void (__fastcall *)(void))D2soundOrdinal10067)()
+	((void(__fastcall *)(void))D2soundOrdinal10067)()
 #endif
 
 #ifndef D2SoundSmpNothingSecond
 #define D2SoundSmpNothingSecond() \
-	((void (__fastcall *)(void))D2soundOrdinal10068)()
+	((void(__fastcall *)(void))D2soundOrdinal10068)()
 #endif
 
 #ifndef D2SoundGetOptionsMusic
 #define D2SoundGetOptionsMusic() \
-	((DWORD (__fastcall *)(void))D2soundOrdinal10069)()
+	((DWORD(__fastcall *)(void))D2soundOrdinal10069)()
 #endif
 
 #ifndef D2SoundSetOptionsMusic

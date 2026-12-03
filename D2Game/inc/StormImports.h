@@ -4,19 +4,19 @@
 #include "Storm.imports.h"
 
 #define StormSNetCreateGame(pszGameName, pszGamePassword, pszGameDescription, dwGameCategory, pGameData, \
-		dwGameDataBytes, dwMaxPlayers, pszPlayerName, pszPlayerDescription, pdwPlayerId) \
-	((BOOL)StormOrdinal101((DWORD)(pszGameName), (DWORD)(pszGamePassword), (DWORD)(pszGameDescription), \
-		(DWORD)(dwGameCategory), (DWORD)(pGameData), (DWORD)(dwGameDataBytes), (DWORD)(dwMaxPlayers), \
+	dwGameDataBytes, dwMaxPlayers, pszPlayerName, pszPlayerDescription, pdwPlayerId)                     \
+	((BOOL)StormOrdinal101((DWORD)(pszGameName), (DWORD)(pszGamePassword), (DWORD)(pszGameDescription),  \
+		(DWORD)(dwGameCategory), (DWORD)(pGameData), (DWORD)(dwGameDataBytes), (DWORD)(dwMaxPlayers),    \
 		(DWORD)(pszPlayerName), (DWORD)(pszPlayerDescription), (DWORD)(pdwPlayerId)))
 
 #define StormSNetDestroy() \
 	((BOOL)StormOrdinal102())
 
 #define StormSNetEnumDevices(pfnCallback) \
-	((BOOL)((DWORD (__stdcall *)(DWORD))StormOrdinal103)((DWORD)(pfnCallback)))
+	((BOOL)((DWORD(__stdcall *)(DWORD))StormOrdinal103)((DWORD)(pfnCallback)))
 
-#define StormSNetEnumGames(dwCategoryBits, dwCategoryMask, pfnCallback, pdwHintNextCall) \
-	((BOOL)((DWORD (__stdcall *)(DWORD, DWORD, DWORD, void *))StormOrdinal104)((DWORD)(dwCategoryBits), \
+#define StormSNetEnumGames(dwCategoryBits, dwCategoryMask, pfnCallback, pdwHintNextCall)               \
+	((BOOL)((DWORD(__stdcall *)(DWORD, DWORD, DWORD, void *))StormOrdinal104)((DWORD)(dwCategoryBits), \
 		(DWORD)(dwCategoryMask), (DWORD)(pfnCallback), (void *)(pdwHintNextCall)))
 
 #define StormSNetEnumProviders(ptMinCaps, pfnCallback) \
@@ -25,7 +25,7 @@
 #define StormSNetDropPlayer(dwPlayer, dwFlags) \
 	((BOOL)StormOrdinal106((DWORD)(dwPlayer), (DWORD)(dwFlags)))
 
-#define StormSNetGetGameInfo(dwType, pBuffer, dwBufferBytes, pdwBytesWritten) \
+#define StormSNetGetGameInfo(dwType, pBuffer, dwBufferBytes, pdwBytesWritten)         \
 	((BOOL)StormOrdinal107((DWORD)(dwType), (DWORD)(pBuffer), (DWORD)(dwBufferBytes), \
 		(DWORD)(pdwBytesWritten)))
 
@@ -38,7 +38,7 @@
 #define StormSNetGetOwnerTurnsWaiting(pdwTurns) \
 	((BOOL)StormOrdinal110((DWORD)(pdwTurns)))
 
-#define StormSNetGetPerformanceData(dwCounter, pdwValue, pdwType, pdwScale, ptTime, ptFrequency) \
+#define StormSNetGetPerformanceData(dwCounter, pdwValue, pdwType, pdwScale, ptTime, ptFrequency)       \
 	((BOOL)StormOrdinal111((DWORD)(dwCounter), (DWORD)(pdwValue), (DWORD)(pdwType), (DWORD)(pdwScale), \
 		(DWORD)(ptTime), (DWORD)(ptFrequency)))
 
@@ -54,17 +54,17 @@
 #define StormSNetGetTurnsInTransit(pdwTurns) \
 	((BOOL)StormOrdinal115((DWORD)(pdwTurns)))
 
-#define StormSNetInitializeDevice(dwDeviceId, ptApp, ptUser, ptUi, ptVer) \
+#define StormSNetInitializeDevice(dwDeviceId, ptApp, ptUser, ptUi, ptVer)                       \
 	((BOOL)StormOrdinal116((DWORD)(dwDeviceId), (DWORD)(ptApp), (DWORD)(ptUser), (DWORD)(ptUi), \
 		(DWORD)(ptVer)))
 
-#define StormSNetInitializeProvider(dwProviderId, ptApp, ptUser, ptUi, ptVer) \
+#define StormSNetInitializeProvider(dwProviderId, ptApp, ptUser, ptUi, ptVer)                     \
 	((BOOL)StormOrdinal117((DWORD)(dwProviderId), (DWORD)(ptApp), (DWORD)(ptUser), (DWORD)(ptUi), \
 		(DWORD)(ptVer)))
 
 #define StormSNetJoinGame(dwGameId, pszGameName, pszGamePassword, pszPlayerName, pszPlayerDescription, \
-		pdwPlayerId) \
-	((BOOL)StormOrdinal118((DWORD)(dwGameId), (DWORD)(pszGameName), (DWORD)(pszGamePassword), \
+	pdwPlayerId)                                                                                       \
+	((BOOL)StormOrdinal118((DWORD)(dwGameId), (DWORD)(pszGameName), (DWORD)(pszGamePassword),          \
 		(DWORD)(pszPlayerName), (DWORD)(pszPlayerDescription), (DWORD)(pdwPlayerId)))
 
 #define StormSNetLeaveGame(dwExitCode) \
@@ -76,7 +76,7 @@
 #define StormSNetReceiveMessage(pdwPlayer, ppData, pdwBytes) \
 	((BOOL)StormOrdinal121((DWORD)(pdwPlayer), (DWORD)(ppData), (DWORD)(pdwBytes)))
 
-#define StormSNetReceiveTurns(dwFirstPlayer, dwNumPlayers, ppData, pdwBytes, pdwStatus) \
+#define StormSNetReceiveTurns(dwFirstPlayer, dwNumPlayers, ppData, pdwBytes, pdwStatus)    \
 	((BOOL)StormOrdinal122((DWORD)(dwFirstPlayer), (DWORD)(dwNumPlayers), (DWORD)(ppData), \
 		(DWORD)(pdwBytes), (DWORD)(pdwStatus)))
 
@@ -86,11 +86,11 @@
 #define StormSNetResetLatencyMeasurements() \
 	((BOOL)StormOrdinal124())
 
-#define StormSNetSelectGame(dwFlags, ptApp, ptUser, ptUi, ptVer, pdwPlayerId) \
+#define StormSNetSelectGame(dwFlags, ptApp, ptUser, ptUi, ptVer, pdwPlayerId)                                \
 	((BOOL)StormOrdinal125((DWORD)(dwFlags), (DWORD)(ptApp), (DWORD)(ptUser), (DWORD)(ptUi), (DWORD)(ptVer), \
 		(DWORD)(pdwPlayerId)))
 
-#define StormSNetSelectProvider(ptMinCaps, ptApp, ptUser, ptUi, ptVer, pdwProviderId) \
+#define StormSNetSelectProvider(ptMinCaps, ptApp, ptUser, ptUi, ptVer, pdwProviderId)          \
 	((BOOL)StormOrdinal126((DWORD)(ptMinCaps), (DWORD)(ptApp), (DWORD)(ptUser), (DWORD)(ptUi), \
 		(DWORD)(ptVer), (DWORD)(pdwProviderId)))
 
@@ -109,7 +109,7 @@
 #define StormSNetUnregisterEventHandler(dwEvent, pfnHandler) \
 	((BOOL)StormOrdinal131((DWORD)(dwEvent), (DWORD)(pfnHandler)))
 
-#define StormSNetEnumGamesEx(dwCategoryBits, dwCategoryMask, pfnCallback, pdwHintNextCall) \
+#define StormSNetEnumGamesEx(dwCategoryBits, dwCategoryMask, pfnCallback, pdwHintNextCall)         \
 	((BOOL)StormOrdinal133((DWORD)(dwCategoryBits), (DWORD)(dwCategoryMask), (DWORD)(pfnCallback), \
 		(DWORD)(pdwHintNextCall)))
 
@@ -125,12 +125,12 @@
 #define StormSNetDisconnectAll(dwFlags) \
 	((BOOL)StormOrdinal137((DWORD)(dwFlags)))
 
-#define StormSNetCreateLadderGame(pszGameName, pszGamePassword, pszGameDescription, dwGameCategory, \
-		dwGameLadder, dwGameFlags, pGameData, dwGameDataBytes, dwMaxPlayers, pszPlayerName, \
-		pszPlayerDescription, pdwPlayerId) \
+#define StormSNetCreateLadderGame(pszGameName, pszGamePassword, pszGameDescription, dwGameCategory,     \
+	dwGameLadder, dwGameFlags, pGameData, dwGameDataBytes, dwMaxPlayers, pszPlayerName,                 \
+	pszPlayerDescription, pdwPlayerId)                                                                  \
 	((BOOL)StormOrdinal138((DWORD)(pszGameName), (DWORD)(pszGamePassword), (DWORD)(pszGameDescription), \
-		(DWORD)(dwGameCategory), (DWORD)(dwGameLadder), (DWORD)(dwGameFlags), (DWORD)(pGameData), \
-		(DWORD)(dwGameDataBytes), (DWORD)(dwMaxPlayers), (DWORD)(pszPlayerName), \
+		(DWORD)(dwGameCategory), (DWORD)(dwGameLadder), (DWORD)(dwGameFlags), (DWORD)(pGameData),       \
+		(DWORD)(dwGameDataBytes), (DWORD)(dwMaxPlayers), (DWORD)(pszPlayerName),                        \
 		(DWORD)(pszPlayerDescription), (DWORD)(pdwPlayerId)))
 
 #define StormSNetReportGameResult(dwFirstPlayer, dwNumPlayers, pdwResults, pszText1, pszText2) \
@@ -144,32 +144,32 @@
 	((HDC)StormOrdinal201((DWORD)(hWnd), (DWORD)(ptPaint)))
 
 #define StormSDlgBltToWindowInclusive(hWnd, hRgn, nX, nY, pbBits, prc, ptSize, nReserved, dwPattern, dwRop) \
-	((BOOL)StormOrdinal202((DWORD)(hWnd), (DWORD)(hRgn), (DWORD)(nX), (DWORD)(nY), (DWORD)(pbBits), \
+	((BOOL)StormOrdinal202((DWORD)(hWnd), (DWORD)(hRgn), (DWORD)(nX), (DWORD)(nY), (DWORD)(pbBits),         \
 		(DWORD)(prc), (DWORD)(ptSize), (DWORD)(nReserved), (DWORD)(dwPattern), (DWORD)(dwRop)))
 
 #define StormSDlgCheckTimers() \
 	((BOOL)StormOrdinal203())
 
-#define StormSDlgCreateDialogIndirectParam(hInstance, ptTemplate, hParent, pfnDialog, lParam) \
+#define StormSDlgCreateDialogIndirectParam(hInstance, ptTemplate, hParent, pfnDialog, lParam)             \
 	((HWND)StormOrdinal204((DWORD)(hInstance), (DWORD)(ptTemplate), (DWORD)(hParent), (DWORD)(pfnDialog), \
 		(DWORD)(lParam)))
 
-#define StormSDlgCreateDialogParam(hInstance, pszName, hParent, pfnDialog, lParam) \
+#define StormSDlgCreateDialogParam(hInstance, pszName, hParent, pfnDialog, lParam)                     \
 	((HWND)StormOrdinal205((DWORD)(hInstance), (DWORD)(pszName), (DWORD)(hParent), (DWORD)(pfnDialog), \
 		(DWORD)(lParam)))
 
 #define StormSDlgDefDialogProc(hDlg, uMsg, wParam, lParam) \
 	((INT_PTR)StormOrdinal206((DWORD)(hDlg), (DWORD)(uMsg), (DWORD)(wParam), (DWORD)(lParam)))
 
-#define StormSDlgDialogBoxIndirectParam(hInstance, ptTemplate, hParent, pfnDialog, lParam) \
+#define StormSDlgDialogBoxIndirectParam(hInstance, ptTemplate, hParent, pfnDialog, lParam)                   \
 	((INT_PTR)StormOrdinal208((DWORD)(hInstance), (DWORD)(ptTemplate), (DWORD)(hParent), (DWORD)(pfnDialog), \
 		(DWORD)(lParam)))
 
-#define StormSDlgDialogBoxParam(hInstance, pszName, hParent, pfnDialog, lParam) \
+#define StormSDlgDialogBoxParam(hInstance, pszName, hParent, pfnDialog, lParam)                           \
 	((INT_PTR)StormOrdinal209((DWORD)(hInstance), (DWORD)(pszName), (DWORD)(hParent), (DWORD)(pfnDialog), \
 		(DWORD)(lParam)))
 
-#define StormSDlgDrawBitmap(hWnd, dwMask, hRgn, nX, nY, prcInset, dwFlags) \
+#define StormSDlgDrawBitmap(hWnd, dwMask, hRgn, nX, nY, prcInset, dwFlags)                          \
 	((BOOL)StormOrdinal210((DWORD)(hWnd), (DWORD)(dwMask), (DWORD)(hRgn), (DWORD)(nX), (DWORD)(nY), \
 		(DWORD)(prcInset), (DWORD)(dwFlags)))
 
@@ -179,14 +179,14 @@
 #define StormSDlgEndPaint(hWnd, ptPaint) \
 	((BOOL)StormOrdinal212((DWORD)(hWnd), (DWORD)(ptPaint)))
 
-#define StormSDlgSetBaseFont(nValue0, nValue1, nValue2, nValue3, pszFace) \
+#define StormSDlgSetBaseFont(nValue0, nValue1, nValue2, nValue3, pszFace)                          \
 	((BOOL)StormOrdinal214((DWORD)(nValue0), (DWORD)(nValue1), (DWORD)(nValue2), (DWORD)(nValue3), \
 		(DWORD)(pszFace)))
 
 #define StormSDlgSetBitmapInclusive(hWnd, hParent, pszClass, dwStyle, dwMask, pbBits, prc, nWidth, nHeight, \
-		nReserved) \
-	((BOOL)StormOrdinal215((DWORD)(hWnd), (DWORD)(hParent), (DWORD)(pszClass), (DWORD)(dwStyle), \
-		(DWORD)(dwMask), (DWORD)(pbBits), (DWORD)(prc), (DWORD)(nWidth), (DWORD)(nHeight), \
+	nReserved)                                                                                              \
+	((BOOL)StormOrdinal215((DWORD)(hWnd), (DWORD)(hParent), (DWORD)(pszClass), (DWORD)(dwStyle),            \
+		(DWORD)(dwMask), (DWORD)(pbBits), (DWORD)(prc), (DWORD)(nWidth), (DWORD)(nHeight),                  \
 		(DWORD)(nReserved)))
 
 #define StormSDlgSetControlBitmaps(hDlg, pnIds, pdwStates, pbBits, ptSize, nLayout, nReserved) \
@@ -205,14 +205,14 @@
 #define StormSDlgUpdateCursor() \
 	((BOOL)StormOrdinal220())
 
-#define StormSDlgBltToWindow(hWnd, hRgn, nX, nY, pbBits, prc, ptSize, nReserved, dwPattern, dwRop) \
+#define StormSDlgBltToWindow(hWnd, hRgn, nX, nY, pbBits, prc, ptSize, nReserved, dwPattern, dwRop)  \
 	((BOOL)StormOrdinal221((DWORD)(hWnd), (DWORD)(hRgn), (DWORD)(nX), (DWORD)(nY), (DWORD)(pbBits), \
 		(DWORD)(prc), (DWORD)(ptSize), (DWORD)(nReserved), (DWORD)(dwPattern), (DWORD)(dwRop)))
 
 #define StormSDlgSetBitmap(hWnd, hParent, pszClass, dwStyle, dwMask, pbBits, prc, nWidth, nHeight, \
-		nReserved) \
-	((BOOL)StormOrdinal222((DWORD)(hWnd), (DWORD)(hParent), (DWORD)(pszClass), (DWORD)(dwStyle), \
-		(DWORD)(dwMask), (DWORD)(pbBits), (DWORD)(prc), (DWORD)(nWidth), (DWORD)(nHeight), \
+	nReserved)                                                                                     \
+	((BOOL)StormOrdinal222((DWORD)(hWnd), (DWORD)(hParent), (DWORD)(pszClass), (DWORD)(dwStyle),   \
+		(DWORD)(dwMask), (DWORD)(pbBits), (DWORD)(prc), (DWORD)(nWidth), (DWORD)(nHeight),         \
 		(DWORD)(nReserved)))
 
 #define StormSDlgSetLocale(nCategory, pszLocale) \
@@ -222,23 +222,23 @@
 	((BOOL)StormOrdinal251((DWORD)(hArchive), (DWORD)(pdwResult)))
 
 #define StormSFileCloseArchive(hArchive) \
-	((BOOL)((DWORD (__stdcall *)(DWORD))StormOrdinal252)((DWORD)(hArchive)))
+	((BOOL)((DWORD(__stdcall *)(DWORD))StormOrdinal252)((DWORD)(hArchive)))
 
 #define StormSFileCloseFile(hFile) \
-	((BOOL)((DWORD (__stdcall *)(DWORD))StormOrdinal253)((DWORD)(hFile)))
+	((BOOL)((DWORD(__stdcall *)(DWORD))StormOrdinal253)((DWORD)(hFile)))
 
 #define StormSFileDdaBegin(hFile, dwBufferSize, dwFlags) \
 	((BOOL)StormOrdinal254((DWORD)(hFile), (DWORD)(dwBufferSize), (DWORD)(dwFlags)))
 
-#define StormSFileDdaBeginEx(hFile, dwBufferSize, dwFlags, dwOffset, lVolume, lPan, pBuffer) \
+#define StormSFileDdaBeginEx(hFile, dwBufferSize, dwFlags, dwOffset, lVolume, lPan, pBuffer)           \
 	((BOOL)StormOrdinal255((DWORD)(hFile), (DWORD)(dwBufferSize), (DWORD)(dwFlags), (DWORD)(dwOffset), \
 		(DWORD)(lVolume), (DWORD)(lPan), (DWORD)(pBuffer)))
 
 #define StormSFileDdaDestroy() \
-	((BOOL)((DWORD (__stdcall *)(void))StormOrdinal256)())
+	((BOOL)((DWORD(__stdcall *)(void))StormOrdinal256)())
 
 #define StormSFileDdaEnd(hFile) \
-	((BOOL)((DWORD (__stdcall *)(DWORD))StormOrdinal257)((DWORD)(hFile)))
+	((BOOL)((DWORD(__stdcall *)(DWORD))StormOrdinal257)((DWORD)(hFile)))
 
 #define StormSFileDdaGetPos(hFile, pdwPosition, pdwMaxPosition) \
 	((BOOL)StormOrdinal258((DWORD)(hFile), (DWORD)(pdwPosition), (DWORD)(pdwMaxPosition)))
@@ -249,8 +249,8 @@
 #define StormSFileDdaInitialize(pDirectSound) \
 	((BOOL)StormOrdinal260((DWORD)(pDirectSound)))
 
-#define StormSFileDdaSetVolume(hFile, lVolume, lPan) \
-	((BOOL)((DWORD (__stdcall *)(DWORD, DWORD, DWORD))StormOrdinal261)((DWORD)(hFile), (DWORD)(lVolume), \
+#define StormSFileDdaSetVolume(hFile, lVolume, lPan)                                                    \
+	((BOOL)((DWORD(__stdcall *)(DWORD, DWORD, DWORD))StormOrdinal261)((DWORD)(hFile), (DWORD)(lVolume), \
 		(DWORD)(lPan)))
 
 #define StormSFileEnableDirectAccess(dwFlags) \
@@ -271,7 +271,7 @@
 #define StormSFileOpenFileEx(hArchive, pszName, dwFlags, phFile) \
 	((BOOL)StormOrdinal268((DWORD)(hArchive), (DWORD)(pszName), (DWORD)(dwFlags), (DWORD)(phFile)))
 
-#define StormSFileReadFile(hFile, pBuffer, dwBytes, pdwRead, ptOverlapped) \
+#define StormSFileReadFile(hFile, pBuffer, dwBytes, pdwRead, ptOverlapped)                       \
 	((BOOL)StormOrdinal269((DWORD)(hFile), (DWORD)(pBuffer), (DWORD)(dwBytes), (DWORD)(pdwRead), \
 		(DWORD)(ptOverlapped)))
 
@@ -302,7 +302,7 @@
 #define StormSFileSetPlatform(bPlatform) \
 	StormOrdinal278((DWORD)(bPlatform))
 
-#define StormSFileLoadFile(pszName, ppBuffer, pdwSize, dwExtra, ptOverlapped) \
+#define StormSFileLoadFile(pszName, ppBuffer, pdwSize, dwExtra, ptOverlapped)                       \
 	((BOOL)StormOrdinal279((DWORD)(pszName), (DWORD)(ppBuffer), (DWORD)(pdwSize), (DWORD)(dwExtra), \
 		(DWORD)(ptOverlapped)))
 
@@ -328,7 +328,7 @@
 #define StormSFileEnableSeekOptimization(fEnable) \
 	StormOrdinal286((DWORD)(fEnable))
 
-#define StormSFileReadFileEx(hFile, pBuffer, dwBytes, pdwRead, ptOverlapped, ptCallback) \
+#define StormSFileReadFileEx(hFile, pBuffer, dwBytes, pdwRead, ptOverlapped, ptCallback)         \
 	((BOOL)StormOrdinal287((DWORD)(hFile), (DWORD)(pBuffer), (DWORD)(dwBytes), (DWORD)(pdwRead), \
 		(DWORD)(ptOverlapped), (DWORD)(ptCallback)))
 
@@ -351,41 +351,41 @@
 	((BOOL)StormOrdinal312((DWORD)(dwRop), (DWORD)(pszBuffer), (DWORD)(dwBufferSize), (DWORD)(fSolid)))
 
 #define StormSBltROP3Block(pbDest, pbSource, nWidth, nHeight, nDestPitch, nSourcePitch, dwPattern, dwRop) \
-	((BOOL)StormOrdinal313((DWORD)(pbDest), (DWORD)(pbSource), (DWORD)(nWidth), (DWORD)(nHeight), \
+	((BOOL)StormOrdinal313((DWORD)(pbDest), (DWORD)(pbSource), (DWORD)(nWidth), (DWORD)(nHeight),         \
 		(DWORD)(nDestPitch), (DWORD)(nSourcePitch), (DWORD)(dwPattern), (DWORD)(dwRop)))
 
 #define StormSBltROP3Clipped(pbDest, prcDest, ptDestSize, nDestPitch, pbSource, prcSource, ptSourceSize, \
-		nSourcePitch, dwPattern, dwRop) \
-	((BOOL)StormOrdinal314((DWORD)(pbDest), (DWORD)(prcDest), (DWORD)(ptDestSize), (DWORD)(nDestPitch), \
-		(DWORD)(pbSource), (DWORD)(prcSource), (DWORD)(ptSourceSize), (DWORD)(nSourcePitch), \
+	nSourcePitch, dwPattern, dwRop)                                                                      \
+	((BOOL)StormOrdinal314((DWORD)(pbDest), (DWORD)(prcDest), (DWORD)(ptDestSize), (DWORD)(nDestPitch),  \
+		(DWORD)(pbSource), (DWORD)(prcSource), (DWORD)(ptSourceSize), (DWORD)(nSourcePitch),             \
 		(DWORD)(dwPattern), (DWORD)(dwRop)))
 
-#define StormSBltROP3Tiled(pbDest, prcDest, nDestPitch, pbSource, prcSource, nSourcePitch, nX, nY, \
-		dwPattern, dwRop) \
+#define StormSBltROP3Tiled(pbDest, prcDest, nDestPitch, pbSource, prcSource, nSourcePitch, nX, nY,    \
+	dwPattern, dwRop)                                                                                 \
 	((BOOL)StormOrdinal315((DWORD)(pbDest), (DWORD)(prcDest), (DWORD)(nDestPitch), (DWORD)(pbSource), \
-		(DWORD)(prcSource), (DWORD)(nSourcePitch), (DWORD)(nX), (DWORD)(nY), (DWORD)(dwPattern), \
+		(DWORD)(prcSource), (DWORD)(nSourcePitch), (DWORD)(nX), (DWORD)(nY), (DWORD)(dwPattern),      \
 		(DWORD)(dwRop)))
 
 #define StormSBmpDecodeImage(dwType, pbData, dwSize, pPalette, pbDest, dwDestSize, pdwWidth, pdwHeight, \
-		pdwBitDepth) \
-	((BOOL)StormOrdinal321((DWORD)(dwType), (DWORD)(pbData), (DWORD)(dwSize), (DWORD)(pPalette), \
+	pdwBitDepth)                                                                                        \
+	((BOOL)StormOrdinal321((DWORD)(dwType), (DWORD)(pbData), (DWORD)(dwSize), (DWORD)(pPalette),        \
 		(DWORD)(pbDest), (DWORD)(dwDestSize), (DWORD)(pdwWidth), (DWORD)(pdwHeight), (DWORD)(pdwBitDepth)))
 
-#define StormSBmpLoadImage(pszName, pPalette, pbDest, dwDestSize, pdwWidth, pdwHeight, pdwBitDepth) \
+#define StormSBmpLoadImage(pszName, pPalette, pbDest, dwDestSize, pdwWidth, pdwHeight, pdwBitDepth)   \
 	((BOOL)StormOrdinal323((DWORD)(pszName), (DWORD)(pPalette), (DWORD)(pbDest), (DWORD)(dwDestSize), \
 		(DWORD)(pdwWidth), (DWORD)(pdwHeight), (DWORD)(pdwBitDepth)))
 
-#define StormSBmpSaveImage(pszName, pPalette, pbBuffer, nWidth, nHeight, dwBitDepth) \
+#define StormSBmpSaveImage(pszName, pPalette, pbBuffer, nWidth, nHeight, dwBitDepth)                \
 	((BOOL)StormOrdinal324((DWORD)(pszName), (DWORD)(pPalette), (DWORD)(pbBuffer), (DWORD)(nWidth), \
 		(DWORD)(nHeight), (DWORD)(dwBitDepth)))
 
-#define StormSBmpAllocLoadImage(pszName, pPalette, ppbBuffer, pdwWidth, pdwHeight, pdwBitDepth, \
-		dwRequestedDepth, pfnAlloc) \
+#define StormSBmpAllocLoadImage(pszName, pPalette, ppbBuffer, pdwWidth, pdwHeight, pdwBitDepth,        \
+	dwRequestedDepth, pfnAlloc)                                                                        \
 	((BOOL)StormOrdinal325((DWORD)(pszName), (DWORD)(pPalette), (DWORD)(ppbBuffer), (DWORD)(pdwWidth), \
 		(DWORD)(pdwHeight), (DWORD)(pdwBitDepth), (DWORD)(dwRequestedDepth), (DWORD)(pfnAlloc)))
 
 #define StormSBmpSaveImageStride(pszName, pPalette, pbBuffer, nWidth, nHeight, dwBitDepth, dwStride) \
-	((BOOL)StormOrdinal326((DWORD)(pszName), (DWORD)(pPalette), (DWORD)(pbBuffer), (DWORD)(nWidth), \
+	((BOOL)StormOrdinal326((DWORD)(pszName), (DWORD)(pPalette), (DWORD)(pbBuffer), (DWORD)(nWidth),  \
 		(DWORD)(nHeight), (DWORD)(dwBitDepth), (DWORD)(dwStride)))
 
 #define StormSCodeDelete(hCode) \
@@ -395,14 +395,14 @@
 	((BOOL)StormOrdinal335((DWORD)(pszCode), (DWORD)(pszBuffer), (DWORD)(dwBufferSize)))
 
 #define StormSDrawInitialize(hInstance, pszClass, pszTitle, pfnWndProc, nScheme, nWidth, nHeight, nBitDepth) \
-	((BOOL)StormOrdinal341((DWORD)(hInstance), (DWORD)(pszClass), (DWORD)(pszTitle), (DWORD)(pfnWndProc), \
+	((BOOL)StormOrdinal341((DWORD)(hInstance), (DWORD)(pszClass), (DWORD)(pszTitle), (DWORD)(pfnWndProc),    \
 		(DWORD)(nScheme), (DWORD)(nWidth), (DWORD)(nHeight), (DWORD)(nBitDepth)))
 
 #define StormSDrawCaptureScreen(pszName) \
 	((BOOL)StormOrdinal342((DWORD)(pszName)))
 
 #define StormSDrawClearSurface(nSurface) \
-	((BOOL)((DWORD (__stdcall *)(DWORD))StormOrdinal343)((DWORD)(nSurface)))
+	((BOOL)((DWORD(__stdcall *)(DWORD))StormOrdinal343)((DWORD)(nSurface)))
 
 #define StormSDrawDestroy() \
 	((BOOL)StormOrdinal344())
@@ -414,7 +414,7 @@
 	((HWND)StormOrdinal346((DWORD)(phWnd)))
 
 #define StormSDrawGetObjects(pptDraw, pptPrimary, pptBack, pptSystem, pptAlternate, pptPalette, phPalette) \
-	((BOOL)StormOrdinal347((DWORD)(pptDraw), (DWORD)(pptPrimary), (DWORD)(pptBack), (DWORD)(pptSystem), \
+	((BOOL)StormOrdinal347((DWORD)(pptDraw), (DWORD)(pptPrimary), (DWORD)(pptBack), (DWORD)(pptSystem),    \
 		(DWORD)(pptAlternate), (DWORD)(pptPalette), (DWORD)(phPalette)))
 
 #define StormSDrawGetScreenSize(pnWidth, pnHeight, pnBitDepth) \
@@ -423,13 +423,13 @@
 #define StormSDrawGetServiceLevel(pdwLevel) \
 	((BOOL)StormOrdinal349((DWORD)(pdwLevel)))
 
-#define StormSDrawLockSurface(nSurface, prc, ppbBits, pnPitch, dwFlags) \
+#define StormSDrawLockSurface(nSurface, prc, ppbBits, pnPitch, dwFlags)                         \
 	((BOOL)StormOrdinal350((DWORD)(nSurface), (DWORD)(prc), (DWORD)(ppbBits), (DWORD)(pnPitch), \
 		(DWORD)(dwFlags)))
 
 #define StormSDrawManualInitialize(hWnd, ptDraw, ptPrimary, ptBack, ptSystem, ptAlternate, ptPalette, \
-		hPalette) \
-	((BOOL)StormOrdinal351((DWORD)(hWnd), (DWORD)(ptDraw), (DWORD)(ptPrimary), (DWORD)(ptBack), \
+	hPalette)                                                                                         \
+	((BOOL)StormOrdinal351((DWORD)(hWnd), (DWORD)(ptDraw), (DWORD)(ptPrimary), (DWORD)(ptBack),       \
 		(DWORD)(ptSystem), (DWORD)(ptAlternate), (DWORD)(ptPalette), (DWORD)(hPalette)))
 
 #define StormSDrawMessageBox(pszText, pszCaption, uType) \
@@ -442,7 +442,7 @@
 	((BOOL)StormOrdinal354())
 
 #define StormSDrawSelectGdiSurface(fGdi, fCopy) \
-	((BOOL)((DWORD (__stdcall *)(DWORD, DWORD))StormOrdinal355)((DWORD)(fGdi), (DWORD)(fCopy)))
+	((BOOL)((DWORD(__stdcall *)(DWORD, DWORD))StormOrdinal355)((DWORD)(fGdi), (DWORD)(fCopy)))
 
 #define StormSDrawUnlockSurface(nSurface, pbBits, dwRects, prcRects) \
 	((BOOL)StormOrdinal356((DWORD)(nSurface), (DWORD)(pbBits), (DWORD)(dwRects), (DWORD)(prcRects)))
@@ -454,13 +454,13 @@
 	((BOOL)StormOrdinal358((DWORD)(prc)))
 
 #define StormSDrawWaitVerticalBlank() \
-	((BOOL)((DWORD (__cdecl *)(void))StormOrdinal359)())
+	((BOOL)((DWORD(__cdecl *)(void))StormOrdinal359)())
 
-#define StormSEvtDispatch(dwType, dwSubtype, dwId, pData) \
-	((BOOL)((DWORD (__stdcall *)(DWORD, DWORD, DWORD, void *))StormOrdinal372)((DWORD)(dwType), \
+#define StormSEvtDispatch(dwType, dwSubtype, dwId, pData)                                      \
+	((BOOL)((DWORD(__stdcall *)(DWORD, DWORD, DWORD, void *))StormOrdinal372)((DWORD)(dwType), \
 		(DWORD)(dwSubtype), (DWORD)(dwId), (void *)(pData)))
 
-#define StormSEvtRegisterHandler(dwType, dwSubtype, dwId, dwFlags, pfnHandler) \
+#define StormSEvtRegisterHandler(dwType, dwSubtype, dwId, dwFlags, pfnHandler)                   \
 	((BOOL)StormOrdinal373((DWORD)(dwType), (DWORD)(dwSubtype), (DWORD)(dwId), (DWORD)(dwFlags), \
 		(DWORD)(pfnHandler)))
 
@@ -479,12 +479,12 @@
 #define StormSEvtBreakHandlerChain(pData) \
 	((BOOL)StormOrdinal378((DWORD)(pData)))
 
-#define StormSGdiBitBlt(pbDest, nX, nY, pbSource, prcSource, nSourceWidth, nSourceHeight, dwColor, dwRop) \
+#define StormSGdiBitBlt(pbDest, nX, nY, pbSource, prcSource, nSourceWidth, nSourceHeight, dwColor, dwRop)    \
 	((BOOL)StormOrdinal381((DWORD)(pbDest), (DWORD)(nX), (DWORD)(nY), (DWORD)(pbSource), (DWORD)(prcSource), \
 		(DWORD)(nSourceWidth), (DWORD)(nSourceHeight), (DWORD)(dwColor), (DWORD)(dwRop)))
 
 #define StormSGdiCreateFont(pbBits, nWidth, nHeight, nBitDepth, nCellWidth, nCellHeight, ptChars, pptFont) \
-	((BOOL)StormOrdinal382((DWORD)(pbBits), (DWORD)(nWidth), (DWORD)(nHeight), (DWORD)(nBitDepth), \
+	((BOOL)StormOrdinal382((DWORD)(pbBits), (DWORD)(nWidth), (DWORD)(nHeight), (DWORD)(nBitDepth),         \
 		(DWORD)(nCellWidth), (DWORD)(nCellHeight), (DWORD)(ptChars), (DWORD)(pptFont)))
 
 #define StormSGdiDeleteObject(ptObj) \
@@ -497,11 +497,11 @@
 #define StormSGdiImportFont(hFont, pptFont) \
 	((BOOL)StormOrdinal386((DWORD)(hFont), (DWORD)(pptFont)))
 
-#define StormSGdiLoadFont(pszName, nCellWidth, nCellHeight, nFixed, ptChars, pptFont) \
+#define StormSGdiLoadFont(pszName, nCellWidth, nCellHeight, nFixed, ptChars, pptFont)                    \
 	((BOOL)StormOrdinal387((DWORD)(pszName), (DWORD)(nCellWidth), (DWORD)(nCellHeight), (DWORD)(nFixed), \
 		(DWORD)(ptChars), (DWORD)(pptFont)))
 
-#define StormSGdiRectangle(pbDest, nLeft, nTop, nRight, nBottom, dwColor) \
+#define StormSGdiRectangle(pbDest, nLeft, nTop, nRight, nBottom, dwColor)                   \
 	((BOOL)StormOrdinal388((DWORD)(pbDest), (DWORD)(nLeft), (DWORD)(nTop), (DWORD)(nRight), \
 		(DWORD)(nBottom), (DWORD)(dwColor)))
 
@@ -511,7 +511,7 @@
 #define StormSGdiSetPitch(nPitch) \
 	((BOOL)StormOrdinal390((DWORD)(nPitch)))
 
-#define StormSGdiTextOut(pbDest, nX, nY, dwColor, pszText, nLength) \
+#define StormSGdiTextOut(pbDest, nX, nY, dwColor, pszText, nLength)                                       \
 	((BOOL)StormOrdinal391((DWORD)(pbDest), (DWORD)(nX), (DWORD)(nY), (DWORD)(dwColor), (DWORD)(pszText), \
 		(DWORD)(nLength)))
 
@@ -527,11 +527,11 @@
 #define StormSMemGetSize(pMemory, pszFile, nLine) \
 	StormOrdinal404((DWORD)(pMemory), (DWORD)(pszFile), (DWORD)(nLine))
 
-#define StormSMemReAlloc(pMemory, dwBytes, pszFile, nLine, dwFlags) \
+#define StormSMemReAlloc(pMemory, dwBytes, pszFile, nLine, dwFlags)                                \
 	((void *)StormOrdinal405((DWORD)(pMemory), (DWORD)(dwBytes), (DWORD)(pszFile), (DWORD)(nLine), \
 		(DWORD)(dwFlags)))
 
-#define StormSMsgDispatchMessage(hWnd, uMsg, wParam, lParam, pfHandled, plResult) \
+#define StormSMsgDispatchMessage(hWnd, uMsg, wParam, lParam, pfHandled, plResult)          \
 	((BOOL)StormOrdinal412((DWORD)(hWnd), (DWORD)(uMsg), (DWORD)(wParam), (DWORD)(lParam), \
 		(DWORD)(pfHandled), (DWORD)(plResult)))
 
@@ -556,18 +556,18 @@
 #define StormSMsgPushRegisterState(hWnd) \
 	((BOOL)StormOrdinal419((DWORD)(hWnd)))
 
-#define StormSRegLoadData(pszKey, pszValue, dwFlags, pData, dwBufferSize, pdwDataSize) \
+#define StormSRegLoadData(pszKey, pszValue, dwFlags, pData, dwBufferSize, pdwDataSize)           \
 	((BOOL)StormOrdinal421((DWORD)(pszKey), (DWORD)(pszValue), (DWORD)(dwFlags), (DWORD)(pData), \
 		(DWORD)(dwBufferSize), (DWORD)(pdwDataSize)))
 
-#define StormSRegLoadString(pszKey, pszValue, dwFlags, pszBuffer, dwBufferChars) \
+#define StormSRegLoadString(pszKey, pszValue, dwFlags, pszBuffer, dwBufferChars)                     \
 	((BOOL)StormOrdinal422((DWORD)(pszKey), (DWORD)(pszValue), (DWORD)(dwFlags), (DWORD)(pszBuffer), \
 		(DWORD)(dwBufferChars)))
 
 #define StormSRegLoadValue(pszKey, pszValue, dwFlags, pdwValue) \
 	((BOOL)StormOrdinal423((DWORD)(pszKey), (DWORD)(pszValue), (DWORD)(dwFlags), (DWORD)(pdwValue)))
 
-#define StormSRegSaveData(pszKey, pszValue, dwFlags, pData, dwDataSize) \
+#define StormSRegSaveData(pszKey, pszValue, dwFlags, pData, dwDataSize)                          \
 	((BOOL)StormOrdinal424((DWORD)(pszKey), (DWORD)(pszValue), (DWORD)(dwFlags), (DWORD)(pData), \
 		(DWORD)(dwDataSize)))
 
@@ -586,12 +586,12 @@
 #define StormSTransBlt(pbSurface, nX, nY, nPitch, ptTrans) \
 	((BOOL)StormOrdinal431((DWORD)(pbSurface), (DWORD)(nX), (DWORD)(nY), (DWORD)(nPitch), (DWORD)(ptTrans)))
 
-#define StormSTransBltUsingRuns(pbDest, pbSource, nDestPitch, nSourcePitch, ptTrans) \
+#define StormSTransBltUsingRuns(pbDest, pbSource, nDestPitch, nSourcePitch, ptTrans)                       \
 	((BOOL)StormOrdinal432((DWORD)(pbDest), (DWORD)(pbSource), (DWORD)(nDestPitch), (DWORD)(nSourcePitch), \
 		(DWORD)(ptTrans)))
 
 #define StormSTransCreateInclusive(pbBits, nWidth, nHeight, dwBitDepth, prcArea, dwColorKey, pptTrans) \
-	((BOOL)StormOrdinal433((DWORD)(pbBits), (DWORD)(nWidth), (DWORD)(nHeight), (DWORD)(dwBitDepth), \
+	((BOOL)StormOrdinal433((DWORD)(pbBits), (DWORD)(nWidth), (DWORD)(nHeight), (DWORD)(dwBitDepth),    \
 		(DWORD)(prcArea), (DWORD)(dwColorKey), (DWORD)(pptTrans)))
 
 #define StormSTransDelete(ptTrans) \
@@ -609,30 +609,30 @@
 #define StormSTransLoadInclusive(pszName, prcArea, dwColorKey, pptTrans) \
 	((BOOL)StormOrdinal439((DWORD)(pszName), (DWORD)(prcArea), (DWORD)(dwColorKey), (DWORD)(pptTrans)))
 
-#define StormSTransSetDirtyArrayInfo(nScreenWidth, nScreenHeight, nCellWidth, nCellHeight) \
+#define StormSTransSetDirtyArrayInfo(nScreenWidth, nScreenHeight, nCellWidth, nCellHeight)     \
 	((BOOL)StormOrdinal440((DWORD)(nScreenWidth), (DWORD)(nScreenHeight), (DWORD)(nCellWidth), \
 		(DWORD)(nCellHeight)))
 
-#define StormSTransUpdateDirtyArray(pbDirty, bMask, nX, nY, ptTrans, dwReserved) \
+#define StormSTransUpdateDirtyArray(pbDirty, bMask, nX, nY, ptTrans, dwReserved)                         \
 	((BOOL)StormOrdinal441((DWORD)(pbDirty), (DWORD)(bMask), (DWORD)(nX), (DWORD)(nY), (DWORD)(ptTrans), \
 		(DWORD)(dwReserved)))
 
 #define StormSTransIsPixelInMask(ptTrans, nX, nY) \
 	((BOOL)StormOrdinal442((DWORD)(ptTrans), (DWORD)(nX), (DWORD)(nY)))
 
-#define StormSTransCombineMasks(ptTrans1, ptTrans2, nX, nY, dwFlags, pptTrans) \
+#define StormSTransCombineMasks(ptTrans1, ptTrans2, nX, nY, dwFlags, pptTrans)                               \
 	((BOOL)StormOrdinal443((DWORD)(ptTrans1), (DWORD)(ptTrans2), (DWORD)(nX), (DWORD)(nY), (DWORD)(dwFlags), \
 		(DWORD)(pptTrans)))
 
 #define StormSTransCreateMaskInclusive(pbBits, nWidth, nHeight, dwBitDepth, prcArea, dwColorKey, pptTrans) \
-	((BOOL)StormOrdinal444((DWORD)(pbBits), (DWORD)(nWidth), (DWORD)(nHeight), (DWORD)(dwBitDepth), \
+	((BOOL)StormOrdinal444((DWORD)(pbBits), (DWORD)(nWidth), (DWORD)(nHeight), (DWORD)(dwBitDepth),        \
 		(DWORD)(prcArea), (DWORD)(dwColorKey), (DWORD)(pptTrans)))
 
-#define StormSTransCreate(pbBits, nWidth, nHeight, dwBitDepth, prcArea, dwColorKey, pptTrans) \
+#define StormSTransCreate(pbBits, nWidth, nHeight, dwBitDepth, prcArea, dwColorKey, pptTrans)       \
 	((BOOL)StormOrdinal445((DWORD)(pbBits), (DWORD)(nWidth), (DWORD)(nHeight), (DWORD)(dwBitDepth), \
 		(DWORD)(prcArea), (DWORD)(dwColorKey), (DWORD)(pptTrans)))
 
-#define StormSTransCreateMask(pbBits, nWidth, nHeight, dwBitDepth, prcArea, dwColorKey, pptTrans) \
+#define StormSTransCreateMask(pbBits, nWidth, nHeight, dwBitDepth, prcArea, dwColorKey, pptTrans)   \
 	((BOOL)StormOrdinal446((DWORD)(pbBits), (DWORD)(nWidth), (DWORD)(nHeight), (DWORD)(dwBitDepth), \
 		(DWORD)(prcArea), (DWORD)(dwColorKey), (DWORD)(pptTrans)))
 
@@ -648,12 +648,12 @@
 #define StormSVidInitialize(pDirectSound) \
 	((BOOL)StormOrdinal453((DWORD)(pDirectSound)))
 
-#define StormSVidPlayBegin(pszName, pvBuffer, prc, ptSize, ptPal, dwFlags, phVideo) \
+#define StormSVidPlayBegin(pszName, pvBuffer, prc, ptSize, ptPal, dwFlags, phVideo)            \
 	((BOOL)StormOrdinal454((DWORD)(pszName), (DWORD)(pvBuffer), (DWORD)(prc), (DWORD)(ptSize), \
 		(DWORD)(ptPal), (DWORD)(dwFlags), (DWORD)(phVideo)))
 
 #define StormSVidPlayBeginFromMemory(pbData, dwSize, pvBuffer, prc, ptSize, ptPal, dwFlags, phVideo) \
-	((BOOL)StormOrdinal455((DWORD)(pbData), (DWORD)(dwSize), (DWORD)(pvBuffer), (DWORD)(prc), \
+	((BOOL)StormOrdinal455((DWORD)(pbData), (DWORD)(dwSize), (DWORD)(pvBuffer), (DWORD)(prc),        \
 		(DWORD)(ptSize), (DWORD)(ptPal), (DWORD)(dwFlags), (DWORD)(phVideo)))
 
 #define StormSVidPlayContinueSingle(ptVideo, fForce, pfEnd) \
@@ -665,7 +665,7 @@
 #define StormSVidSetVolume(ptVideo, nVolume, nPan, dwTrack) \
 	((BOOL)StormOrdinal459((DWORD)(ptVideo), (DWORD)(nVolume), (DWORD)(nPan), (DWORD)(dwTrack)))
 
-#define StormSErrDisplayError(dwErrCode, pszName, nLine, pszText, fAllowContinue, dwExitCode) \
+#define StormSErrDisplayError(dwErrCode, pszName, nLine, pszText, fAllowContinue, dwExitCode)      \
 	((BOOL)StormOrdinal461((DWORD)(dwErrCode), (DWORD)(pszName), (DWORD)(nLine), (DWORD)(pszText), \
 		(DWORD)(fAllowContinue), (DWORD)(dwExitCode)))
 
@@ -673,7 +673,7 @@
 	((BOOL)StormOrdinal462((DWORD)(dwErrCode), (DWORD)(pszBuffer), (DWORD)(dwBufferChars)))
 
 #define StormSErrGetLastError() \
-	((DWORD (__stdcall *)(void))StormOrdinal463)()
+	((DWORD(__stdcall *)(void))StormOrdinal463)()
 
 #define StormSErrAddMessageSource(wFacility, hModule, dwUnused) \
 	((BOOL)StormOrdinal464((DWORD)(wFacility), (DWORD)(hModule), (DWORD)(dwUnused)))
@@ -691,15 +691,15 @@
 	StormOrdinal469((DWORD)(pfnHandler))
 
 #define StormSErrUnregisterHandler(pfnHandler) \
-	((DWORD (__stdcall *)(DWORD))StormOrdinal470)((DWORD)(pfnHandler))
+	((DWORD(__stdcall *)(DWORD))StormOrdinal470)((DWORD)(pfnHandler))
 
 #define StormSCmdGetBool(dwId) \
 	((BOOL)StormOrdinal472((DWORD)(dwId)))
 
 #define StormSCmdGetNum(dwId) \
-	((DWORD (__stdcall *)(DWORD))StormOrdinal473)((DWORD)(dwId))
+	((DWORD(__stdcall *)(DWORD))StormOrdinal473)((DWORD)(dwId))
 
-#define StormSCmdProcess(pszCommandLine, fSkipFirst, pfnExtra, pfnError) \
+#define StormSCmdProcess(pszCommandLine, fSkipFirst, pfnExtra, pfnError)                    \
 	((BOOL)StormOrdinal475((DWORD)(pszCommandLine), (DWORD)(fSkipFirst), (DWORD)(pfnExtra), \
 		(DWORD)(pfnError)))
 
@@ -707,12 +707,12 @@
 	((BOOL)StormOrdinal476((DWORD)(ptArgs), (DWORD)(dwCount)))
 
 #define StormSCmdRegisterArgument(dwFlags, dwId, pszName, pVariable, dwVariableSize, dwBits, dwMask, \
-		pfnCallback) \
-	((BOOL)StormOrdinal477((DWORD)(dwFlags), (DWORD)(dwId), (DWORD)(pszName), (DWORD)(pVariable), \
+	pfnCallback)                                                                                     \
+	((BOOL)StormOrdinal477((DWORD)(dwFlags), (DWORD)(dwId), (DWORD)(pszName), (DWORD)(pVariable),    \
 		(DWORD)(dwVariableSize), (DWORD)(dwBits), (DWORD)(dwMask), (DWORD)(pfnCallback)))
 
 #define StormSCmdIsArgumentSet(dwId) \
-	((BOOL)((DWORD (__stdcall *)(DWORD))StormOrdinal478)((DWORD)(dwId)))
+	((BOOL)((DWORD(__stdcall *)(DWORD))StormOrdinal478)((DWORD)(dwId)))
 
 #define StormSCmdProcessCommandLine(pfnExtra, pfnError) \
 	((BOOL)StormOrdinal479((DWORD)(pfnExtra), (DWORD)(pfnError)))
@@ -744,8 +744,8 @@
 #define StormSMemHeapReAlloc(dwHeap, dwFlags, pMemory, dwBytes) \
 	((void *)StormOrdinal489((DWORD)(dwHeap), (DWORD)(dwFlags), (DWORD)(pMemory), (DWORD)(dwBytes)))
 
-#define StormSMemHeapSize(dwHeap, dwFlags, pMemory) \
-	((DWORD (__stdcall *)(DWORD, DWORD, void *))StormOrdinal490)((DWORD)(dwHeap), (DWORD)(dwFlags), \
+#define StormSMemHeapSize(dwHeap, dwFlags, pMemory)                                                \
+	((DWORD(__stdcall *)(DWORD, DWORD, void *))StormOrdinal490)((DWORD)(dwHeap), (DWORD)(dwFlags), \
 		(void *)(pMemory))
 
 #define StormSMemCopy(pDest, pSource, dwBytes) \
@@ -778,7 +778,7 @@
 #define StormSStrAppend(pszDest, pszSource, dwMaxLength) \
 	StormOrdinal503((DWORD)(pszDest), (DWORD)(pszSource), (DWORD)(dwMaxLength))
 
-#define StormSStrTokenize(ppszString, pszBuffer, dwBufferChars, pszWhitespace, pfQuoted) \
+#define StormSStrTokenize(ppszString, pszBuffer, dwBufferChars, pszWhitespace, pfQuoted)                     \
 	StormOrdinal504((DWORD)(ppszString), (DWORD)(pszBuffer), (DWORD)(dwBufferChars), (DWORD)(pszWhitespace), \
 		(DWORD)(pfQuoted))
 
@@ -819,7 +819,7 @@
 	((BOOL)StormOrdinal517((DWORD)(hWnd)))
 
 #define StormSDrawGetWindow() \
-	((HWND)((DWORD (__stdcall *)(void))StormOrdinal518)())
+	((HWND)((DWORD(__stdcall *)(void))StormOrdinal518)())
 
 #define StormSRgnClear(hRgn) \
 	StormOrdinal521((DWORD)(hRgn))
@@ -882,7 +882,7 @@
 	StormOrdinal545((DWORD)(dwLog))
 
 #define StormSLogFlushAll() \
-	((DWORD (__stdcall *)(void))StormOrdinal546)()
+	((DWORD(__stdcall *)(void))StormOrdinal546)()
 
 #define StormSLogPend \
 	StormOrdinal547
@@ -893,7 +893,7 @@
 #define StormSLogAddIndent(dwLog, nDelta) \
 	((int)StormOrdinal550((DWORD)(dwLog), (DWORD)(nDelta)))
 
-#define StormSCompCompress(pbDest, pdwDestSize, pbSource, dwSize, dwMethods, nType, nLevel) \
+#define StormSCompCompress(pbDest, pdwDestSize, pbSource, dwSize, dwMethods, nType, nLevel)           \
 	((BOOL)StormOrdinal551((DWORD)(pbDest), (DWORD)(pdwDestSize), (DWORD)(pbSource), (DWORD)(dwSize), \
 		(DWORD)(dwMethods), (DWORD)(nType), (DWORD)(nLevel)))
 
@@ -904,7 +904,7 @@
 	StormOrdinal562
 
 #define StormSErrIsDisplayingError() \
-	((BOOL)((DWORD (__stdcall *)(void))StormOrdinal563)())
+	((BOOL)((DWORD(__stdcall *)(void))StormOrdinal563)())
 
 #define StormSErrSetAssertLocation(pszFile, nLine) \
 	StormOrdinal564((DWORD)(pszFile), (DWORD)(nLine))

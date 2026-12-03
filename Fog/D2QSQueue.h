@@ -5,18 +5,18 @@
 
 struct D2QSMESSAGE
 {
- 	WORD		wDataSize;
- 	BYTE		unobserved_1[2];
- 	D2QSMESSAGE	*ptNext;
- 	BYTE		abData[1];
+	WORD wDataSize;
+	BYTE unobserved_1[2];
+	D2QSMESSAGE *ptNext;
+	BYTE abData[1];
 };
 
 struct D2QSQUEUE
 {
- 	BOOL		fOverflow;
- 	CRITICAL_SECTION	tLock;
- 	D2QSMESSAGE	*ptHead;
- 	D2QSMESSAGE	*ptTail;
+	BOOL fOverflow;
+	CRITICAL_SECTION tLock;
+	D2QSMESSAGE *ptHead;
+	D2QSMESSAGE *ptTail;
 };
 
 void __fastcall D2QSQueueInit(D2QSQUEUE *ptQueue);

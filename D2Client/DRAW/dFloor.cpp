@@ -13,10 +13,8 @@ DWORD sgdwSplashFrame = 0;
 DWORD sgdwBubbleFrame = 0;
 
 static void __fastcall DFloorSetCornerLight(TILEVERTEX *ptVertex, int nTileX, int nTileY, DWORD dwHeight);
-static void __fastcall DFloorSetCorners(TILEVERTEX *ptVertex, int nX, int nY, int nTileX, int nTileY,
-	DWORD dwHeight, int nSplit);
-static void __fastcall DFloorSetCornersPerspective(TILEVERTEX *ptVertex, int nTileX, int nTileY, DWORD dwHeight,
-	int nSplit);
+static void __fastcall DFloorSetCorners(TILEVERTEX *ptVertex, int nX, int nY, int nTileX, int nTileY, DWORD dwHeight, int nSplit);
+static void __fastcall DFloorSetCornersPerspective(TILEVERTEX *ptVertex, int nTileX, int nTileY, DWORD dwHeight, int nSplit);
 
 typedef long double FLOORX87;
 
@@ -130,8 +128,7 @@ void __fastcall DFloorDrawRooms(DWORD dwView)
 					}
 					else
 						DFloorSetCornerLight(sgatFloorVertex8, nTileX, nTileY, 0);
-					D2gfxScaleDrawTile(ptTile->pTile, sgatFloorVertex8, nX, nY, nTileX,
-						nTileY, 255, nSplit, dwPass);
+					D2gfxScaleDrawTile(ptTile->pTile, sgatFloorVertex8, nX, nY, nTileX, nTileY, 255, nSplit, dwPass);
 				}
 				else
 				{
@@ -157,8 +154,7 @@ void __fastcall DFloorDrawRooms(DWORD dwView)
 								{
 									if ((!fOuter || (i == 0 && j == 0) || (i == 5 && j == 0) || (i == 5 && j == 5) || (i == 0 && j == 5)))
 									{
-										D2gfxScaleProjectPoint((i + nTileX) << 16, nRowY << 16, 0,
-											&ptVertex->nScreenX, &ptVertex->nScreenY);
+										D2gfxScaleProjectPoint((i + nTileX) << 16, nRowY << 16, 0, &ptVertex->nScreenX, &ptVertex->nScreenY);
 										ptVertex->nLight = 255;
 										ptVertex->bRed = 255;
 										ptVertex->bBlue = 255;
@@ -206,8 +202,7 @@ void __fastcall DFloorDrawRooms(DWORD dwView)
 						else
 							DFloorSetCorners(sgatFloorVertex6, nX, nY, nTileX, nTileY, 0, nSplit);
 					}
-					D2gfxScaleDrawTile(ptTile->pTile, sgatFloorVertex6, nX, nY, nTileX,
-						nTileY, 255, nSplit, dwPass);
+					D2gfxScaleDrawTile(ptTile->pTile, sgatFloorVertex6, nX, nY, nTileX, nTileY, 255, nSplit, dwPass);
 				}
 				if (ptLibTile->wFlags & 2)
 				{
@@ -282,8 +277,7 @@ void __fastcall DFloorDrawTilesAbove(DWORD dwView)
 							ptTile->bAlpha = ptTile->bFadeToAlpha;
 						}
 						else
-							ptTile->bAlpha = (BYTE)((int)(ptTile->bFadeToAlpha - ptTile->bFadeFromAlpha)
-								* (int)(dwTick - ptTile->dwFadeEndTick + 500) / 500 + ptTile->bFadeFromAlpha);
+							ptTile->bAlpha = (BYTE)((int)(ptTile->bFadeToAlpha - ptTile->bFadeFromAlpha) * (int)(dwTick - ptTile->dwFadeEndTick + 500) / 500 + ptTile->bFadeFromAlpha);
 					}
 					else
 					{
@@ -308,19 +302,15 @@ void __fastcall DFloorDrawTilesAbove(DWORD dwView)
 				if (ClientDisplayGetType() < 4)
 				{
 					DFloorSetCornerLight(sgatFloorVertex8, nTileX, nTileY, ptLibTile->wYOffset);
-					D2gfxScaleDrawTile(ptTile->pTile, sgatFloorVertex8, nX, nY, nTileX,
-						nTileY, ptTile->bAlpha, nSplit, 1);
+					D2gfxScaleDrawTile(ptTile->pTile, sgatFloorVertex8, nX, nY, nTileX, nTileY, ptTile->bAlpha, nSplit, 1);
 				}
 				else
 				{
 					if (fPerspective)
-						DFloorSetCornersPerspective(sgatFloorVertex6, nTileX, nTileY, ptLibTile->wYOffset,
-							nSplit);
+						DFloorSetCornersPerspective(sgatFloorVertex6, nTileX, nTileY, ptLibTile->wYOffset, nSplit);
 					else
-						DFloorSetCorners(sgatFloorVertex6, nX, nY, nTileX, nTileY, ptLibTile->wYOffset,
-							nSplit);
-					D2gfxScaleDrawTile(ptTile->pTile, sgatFloorVertex6, nX, nY, nTileX,
-						nTileY, ptTile->bAlpha, nSplit, 1);
+						DFloorSetCorners(sgatFloorVertex6, nX, nY, nTileX, nTileY, ptLibTile->wYOffset, nSplit);
+					D2gfxScaleDrawTile(ptTile->pTile, sgatFloorVertex6, nX, nY, nTileX, nTileY, ptTile->bAlpha, nSplit, 1);
 				}
 				ptTile->dwFlags |= 131072;
 			}
@@ -361,8 +351,7 @@ static void __fastcall DFloorSetCornerLight(TILEVERTEX *ptVertex, int nTileX, in
 		{
 			for (i = -1; i < 7; i++)
 			{
-				DLightMapGetLightAt((nTileX + i) * 8, (nTileY + j) * 8, &bLight, &ptTemp->bRed,
-					&ptTemp->bGreen, &ptTemp->bBlue);
+				DLightMapGetLightAt((nTileX + i) * 8, (nTileY + j) * 8, &bLight, &ptTemp->bRed, &ptTemp->bGreen, &ptTemp->bBlue);
 				ptTemp->nLight = bLight;
 #line 445
 				D2ASSERT(ptTemp->nLight >= 0 && ptTemp->nLight <= 255);
@@ -372,8 +361,7 @@ static void __fastcall DFloorSetCornerLight(TILEVERTEX *ptVertex, int nTileX, in
 	}
 }
 
-static void __fastcall DFloorSetCorners(TILEVERTEX *ptVertex, int nX, int nY, int nTileX, int nTileY, DWORD dwHeight,
-	int nSplit)
+static void __fastcall DFloorSetCorners(TILEVERTEX *ptVertex, int nX, int nY, int nTileX, int nTileY, DWORD dwHeight, int nSplit)
 {
 	TILEVERTEX *ptTemp;
 	DWORD fOuter;
@@ -408,8 +396,7 @@ static void __fastcall DFloorSetCorners(TILEVERTEX *ptVertex, int nX, int nY, in
 				{
 					BYTE bLight;
 
-					DLightMapGetLightAt((i + nTileX) << 3, (nTileY + j) * 8, &bLight,
-						&ptTemp->bRed, &ptTemp->bGreen, &ptTemp->bBlue);
+					DLightMapGetLightAt((i + nTileX) << 3, (nTileY + j) * 8, &bLight, &ptTemp->bRed, &ptTemp->bGreen, &ptTemp->bBlue);
 					ptTemp->nLight = bLight;
 				}
 #line 557
@@ -420,8 +407,7 @@ static void __fastcall DFloorSetCorners(TILEVERTEX *ptVertex, int nX, int nY, in
 	}
 }
 
-static void __fastcall DFloorSetCornersPerspective(TILEVERTEX *ptVertex, int nTileX, int nTileY, DWORD dwHeight,
-	int nSplit)
+static void __fastcall DFloorSetCornersPerspective(TILEVERTEX *ptVertex, int nTileX, int nTileY, DWORD dwHeight, int nSplit)
 {
 	TILEVERTEX *ptTemp;
 	DWORD fOuter;
@@ -460,8 +446,7 @@ static void __fastcall DFloorSetCornersPerspective(TILEVERTEX *ptVertex, int nTi
 				}
 				else
 				{
-					DLightMapGetLightAt(nSubX << 3, nSubY << 3, &bLight,
-						&ptTemp->bRed, &ptTemp->bGreen, &ptTemp->bBlue);
+					DLightMapGetLightAt(nSubX << 3, nSubY << 3, &bLight, &ptTemp->bRed, &ptTemp->bGreen, &ptTemp->bBlue);
 					ptTemp->nLight = bLight;
 				}
 #line 676

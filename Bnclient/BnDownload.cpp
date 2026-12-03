@@ -16,8 +16,7 @@ static LONG sglDownloads = 0;
 static BNPATCHLIST sgabPatchList = { 0 };
 static BNVERSIONTEXT sgszVersionText = { 0 };
 
-typedef BOOL (__stdcall *PFNCHECKREVISION)(const char *pszExe, const char *pszBnclient,
-	const char *pszD2Client, const char *pszText, DWORD *pdwFirst, DWORD *pdwSecond, char *pszResult);
+typedef BOOL (__stdcall *PFNCHECKREVISION)(const char *pszExe, const char *pszBnclient, const char *pszD2Client, const char *pszText, DWORD *pdwFirst, DWORD *pdwSecond, char *pszResult);
 
 struct BNMSG33
 {
@@ -55,11 +54,9 @@ union BNCOLOR
 };
 
 static unsigned __stdcall DOWNLOADTOANY(void *pArg);
-static void __fastcall BnDownloadProcess(DWORD dwKind, DWORD dwFlags, DWORD dwFirst, DWORD dwSecond,
-	const FILETIME *ptTime, const char *pszFile, const char *pszText, const BYTE *pbData, DWORD dwBytes);
+static void __fastcall BnDownloadProcess(DWORD dwKind, DWORD dwFlags, DWORD dwFirst, DWORD dwSecond, const FILETIME *ptTime, const char *pszFile, const char *pszText, const BYTE *pbData, DWORD dwBytes);
 static BOOL __fastcall BnDownloadRunPatch(int *upgradestatus);
-static BOOL BnDownloadReceive(SOCKET hSocket, const char *pszName, DWORD dwFileBytes, DWORD dwKind,
-	BYTE **ppbFile);
+static BOOL BnDownloadReceive(SOCKET hSocket, const char *pszName, DWORD dwFileBytes, DWORD dwKind, BYTE **ppbFile);
 static void BnDownloadExtract(HANDLE hArchive, const char *pszFile, const char *pszPath);
 
 BOOL __fastcall BnDownloadSetPatchList(const BYTE *pbData, DWORD dwLength)
@@ -104,8 +101,7 @@ static inline void BnDownloadWriteFile(const char *pszName, const BYTE *pbData, 
 	}
 }
 
-void __fastcall BnDownloadFile(DWORD dwKind, DWORD dwFlags, DWORD dwFirst, DWORD dwSecond,
-	const FILETIME *ptTime, const char *pszFile, const char *pszText)
+void __fastcall BnDownloadFile(DWORD dwKind, DWORD dwFlags, DWORD dwFirst, DWORD dwSecond, const FILETIME *ptTime, const char *pszFile, const char *pszText)
 {
 	BYTE *pbData;
 	DWORD dwBytes;
@@ -185,8 +181,7 @@ static BOOL BnDownloadMakeAd(const BYTE *pbFile, DWORD dwBytes)
 	memcpy(&tHeader, pbFile, sizeof(tHeader));
 	if (tHeader.bSignature != 10)
 		return TRUE;
-	if (tHeader.bEncoding != 1 || tHeader.bVersion != 5 || tHeader.bBitsPerPixel != 8 || tHeader.bPlanes != 1
-		|| tHeader.wLeft != 0 || tHeader.wTop != 0)
+	if (tHeader.bEncoding != 1 || tHeader.bVersion != 5 || tHeader.bBitsPerPixel != 8 || tHeader.bPlanes != 1 || tHeader.wLeft != 0 || tHeader.wTop != 0)
 		return FALSE;
 	memcpy(abPalette, pbFile + dwBytes - sizeof(abPalette), sizeof(abPalette));
 	pbIn = pbFile + sizeof(tHeader);
@@ -248,8 +243,7 @@ static BOOL BnDownloadMakeAd(const BYTE *pbFile, DWORD dwBytes)
 	wsprintfA(szPalette, "%s\\palette\\act1\\pal.dat", "DATA\\GLOBAL");
 	D2CMPPaletteLoad(szPalette, 1, 223);
 	D2CMPPaletteSetDarkToBlack(0);
-	D2CMPPaletteSetMatchKeyColor(
-		0);
+	D2CMPPaletteSetMatchKeyColor(0);
 	D2CMPPaletteSetKeyColor(tKeyColor.dwColor);
 	D2CMPPaletteQuantize(pbRgb, pbIndex, nPixels, 0);
 	dwList = D2CMPCelListCreate(0, 1, &tKeyColor, 0);
@@ -262,8 +256,7 @@ static BOOL BnDownloadMakeAd(const BYTE *pbFile, DWORD dwBytes)
 	if (!pCelFile)
 		return FALSE;
 	D2CMPCelFileSerialize(pCelFile, &pbCel, &dwCelBytes);
-	hFile = FogSafesockCreateFile("temp.dc5", GENERIC_WRITE, 0, 0, CREATE_ALWAYS,
-		FILE_FLAG_SEQUENTIAL_SCAN, 0);
+	hFile = FogSafesockCreateFile("temp.dc5", GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_FLAG_SEQUENTIAL_SCAN, 0);
 	if (hFile != INVALID_HANDLE_VALUE)
 	{ DWORD dwWritten;
 		FogSafesockWriteFile(hFile, pbCel, dwCelBytes, &dwWritten, 0);
@@ -289,8 +282,7 @@ static inline BYTE *BnDownloadCopyData(const BYTE *pbData, DWORD dwBytes)
 	return NULL;
 }
 
-static void __fastcall BnDownloadProcess(DWORD dwKind, DWORD dwFlags, DWORD dwFirst, DWORD dwSecond,
-	const FILETIME *ptTime, const char *pszFile, const char *pszText, const BYTE *pbData, DWORD dwBytes)
+static void __fastcall BnDownloadProcess(DWORD dwKind, DWORD dwFlags, DWORD dwFirst, DWORD dwSecond, const FILETIME *ptTime, const char *pszFile, const char *pszText, const BYTE *pbData, DWORD dwBytes)
 {
 	BNAD tAd;
 	char szLine[512];
@@ -381,8 +373,7 @@ static inline DWORD BnDownloadSizeOnDisk(const char *pszFile, const FILETIME *pt
 	LARGE_INTEGER tDifference;
 	DWORD dwBytes;
 
-	hFile = FogSafesockCreateFile(pszFile, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, 0, OPEN_EXISTING,
-		FILE_FLAG_SEQUENTIAL_SCAN, 0);
+	hFile = FogSafesockCreateFile(pszFile, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, 0, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, 0);
 	if (hFile != INVALID_HANDLE_VALUE)
 	{
 		GetFileTime(hFile, NULL, NULL, &tLocal);
@@ -400,8 +391,7 @@ static inline DWORD BnDownloadSizeOnDisk(const char *pszFile, const FILETIME *pt
 	return 0;
 }
 
-static inline BOOL BnDownloadReceiveToFile(SOCKET hSocket, const char *pszName, DWORD dwPos, DWORD dwFileBytes,
-	const FILETIME *ptTime, DWORD dwKind)
+static inline BOOL BnDownloadReceiveToFile(SOCKET hSocket, const char *pszName, DWORD dwPos, DWORD dwFileBytes, const FILETIME *ptTime, DWORD dwKind)
 {
 	HANDLE hFile;
 	DWORD dwChunk;
@@ -433,8 +423,7 @@ static inline BOOL BnDownloadReceiveToFile(SOCKET hSocket, const char *pszName, 
 	return TRUE;
 }
 
-static inline BOOL BnDownloadReceiveToMemory(SOCKET hSocket, const char *pszName, DWORD dwFileBytes,
-	const FILETIME *ptTime, DWORD dwFlags, DWORD dwKind, BYTE **ppbFile)
+static inline BOOL BnDownloadReceiveToMemory(SOCKET hSocket, const char *pszName, DWORD dwFileBytes, const FILETIME *ptTime, DWORD dwFlags, DWORD dwKind, BYTE **ppbFile)
 {
 	if (!BnDownloadReceive(hSocket, pszName, dwFileBytes, dwKind, ppbFile))
 		return FALSE;
@@ -544,8 +533,7 @@ static unsigned __stdcall DOWNLOADTOANY(void *pArg)
 			ptReply = (BNDLREPLY *)StormSMemAlloc(dwReplySize, D2_THIS_FILE, __LINE__, 0);
 			if (!ptReply)
 				goto done;
-			if (recv(hSocket, (char *)&ptReply->dwFileBytes, dwReplySize - sizeof(DWORD), 0)
-				!= (int)(dwReplySize - sizeof(DWORD)))
+			if (recv(hSocket, (char *)&ptReply->dwFileBytes, dwReplySize - sizeof(DWORD), 0) != (int)(dwReplySize - sizeof(DWORD)))
 			{
 				BnConnectDebugPrint("ERROR: Failed recv from BNET for download.");
 				goto done;
@@ -566,8 +554,7 @@ static unsigned __stdcall DOWNLOADTOANY(void *pArg)
 			dwFlags = ptRequest->dwFlags;
 			if (dwFlags == 2)
 			{
-				if (!BnDownloadReceiveToFile(hSocket, ptReply->szFile, ptRequest->dwOffset, ptReply->dwFileBytes,
-					&ptReply->tTime, ptRequest->dwKind))
+				if (!BnDownloadReceiveToFile(hSocket, ptReply->szFile, ptRequest->dwOffset, ptReply->dwFileBytes, &ptReply->tTime, ptRequest->dwKind))
 				{
 					if (sgfCancel)
 					{
@@ -584,8 +571,7 @@ static unsigned __stdcall DOWNLOADTOANY(void *pArg)
 			}
 			else
 			{
-				if (!BnDownloadReceiveToMemory(hSocket, ptReply->szFile, ptReply->dwFileBytes, &ptReply->tTime,
-					dwFlags, ptRequest->dwKind, &pbFile))
+				if (!BnDownloadReceiveToMemory(hSocket, ptReply->szFile, ptReply->dwFileBytes, &ptReply->tTime, dwFlags, ptRequest->dwKind, &pbFile))
 				{
 					if (sgfCancel)
 					{
@@ -600,8 +586,7 @@ static unsigned __stdcall DOWNLOADTOANY(void *pArg)
 					continue;
 				}
 			}
-			BnDownloadProcess(ptRequest->dwKind, ptRequest->dwFlags, ptReply->dwFirst, ptReply->dwSecond,
-				&ptReply->tTime, ptReply->szFile, ptRequest->szText, pbFile, ptReply->dwFileBytes);
+			BnDownloadProcess(ptRequest->dwKind, ptRequest->dwFlags, ptReply->dwFirst, ptReply->dwSecond, &ptReply->tTime, ptReply->szFile, ptRequest->szText, pbFile, ptReply->dwFileBytes);
 			goto done;
 		}
 	}
@@ -631,8 +616,7 @@ done:
 	return 0;
 }
 
-static BOOL BnDownloadReceive(SOCKET hSocket, const char *pszName, DWORD dwFileBytes, DWORD dwKind,
-	BYTE **ppbFile)
+static BOOL BnDownloadReceive(SOCKET hSocket, const char *pszName, DWORD dwFileBytes, DWORD dwKind, BYTE **ppbFile)
 {
 	DWORD dwPos;
 	DWORD dwChunk;
@@ -649,8 +633,7 @@ static BOOL BnDownloadReceive(SOCKET hSocket, const char *pszName, DWORD dwFileB
 #line 834
 			StormSMemFree(*ppbFile, D2_THIS_FILE, __LINE__, 0);
 			*ppbFile = NULL;
-			BnConnectDebugPrint("<ERROR: Failed to recv file  %s in DOWNLOADTOANY, "
-				"filebytes = %d, currpos = %d, bytes = %d", pszName, dwFileBytes, dwPos, nGot);
+			BnConnectDebugPrint("<ERROR: Failed to recv file  %s in DOWNLOADTOANY, " "filebytes = %d, currpos = %d, bytes = %d", pszName, dwFileBytes, dwPos, nGot);
 			return FALSE;
 		}
 		dwPos += nGot;
@@ -683,8 +666,7 @@ static BOOL BnDownloadExtractLibrary(HANDLE hArchive, char *pszLibrary)
 		if (pbLibrary)
 		{
 			StormSFileReadFile(hFile, pbLibrary, dwBytes, 0, 0);
-			hOut = FogSafesockCreateFile(pszLibrary, GENERIC_WRITE, 0, 0, CREATE_ALWAYS,
-				FILE_ATTRIBUTE_NORMAL, 0);
+			hOut = FogSafesockCreateFile(pszLibrary, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
 			if (hOut != INVALID_HANDLE_VALUE)
 			{
 				FogSafesockWriteFile(hOut, pbLibrary, dwBytes, &dwWritten, 0);
@@ -758,8 +740,7 @@ BOOL __fastcall BnDownloadCheckRevision(DWORD *pdwFirst, DWORD *pdwSecond, char 
 				StormSStrCopy(szD2Client, szExe, 2147483647);
 				pszName = strrchr(szD2Client, '\\') + 1;
 				StormSStrCopy(pszName, "d2client.dll", 2147483647);
-				fResult = pfnCheckRevision(szExe, szBnclient, szD2Client, sgszVersionText, pdwFirst, pdwSecond,
-					pszText);
+				fResult = pfnCheckRevision(szExe, szBnclient, szD2Client, sgszVersionText, pdwFirst, pdwSecond, pszText);
 			}
 			FreeLibrary(hLibrary);
 		}
@@ -826,8 +807,7 @@ static BOOL __fastcall BnDownloadRunPatch(int *upgradestatus)
 	}
 	*p = 0;
 	char szPatches[1024] = "";
-	if (!StormSRegLoadData("Patch", "Patches", 2, szPatches, sizeof(szPatches) - 1, 0)
-		|| !szPatches[0])
+	if (!StormSRegLoadData("Patch", "Patches", 2, szPatches, sizeof(szPatches) - 1, 0) || !szPatches[0])
 	{
 		*upgradestatus = 0;
 		return FALSE;
@@ -855,8 +835,7 @@ static BOOL __fastcall BnDownloadRunPatch(int *upgradestatus)
 				{
 					char szLine[256] = "";
 
-					for (q = szLine; (DWORD)((BYTE *)p - pbList) < dwBytes && q - szLine < 255 && *p
-						&& *p != '\r' && *p != '\n'; )
+					for (q = szLine; (DWORD)((BYTE *)p - pbList) < dwBytes && q - szLine < 255 && *p && *p != '\r' && *p != '\n'; )
 					{
 						*q++ = *p++;
 						*q = 0;
@@ -904,8 +883,7 @@ static BOOL __fastcall BnDownloadRunPatch(int *upgradestatus)
 	{
 		StormSMemZero(&tStartup, sizeof(tStartup));
 		tStartup.cb = sizeof(tStartup);
-		if (!CreateProcessA(NULL, p, NULL, NULL, FALSE, NORMAL_PRIORITY_CLASS, NULL, szDir, &tStartup,
-			&tProcess))
+		if (!CreateProcessA(NULL, p, NULL, NULL, FALSE, NORMAL_PRIORITY_CLASS, NULL, szDir, &tStartup, &tProcess))
 		{
 			*upgradestatus = -1;
 			return FALSE;
@@ -932,8 +910,7 @@ static void BnDownloadExtract(HANDLE hArchive, const char *pszFile, const char *
 	pbData = (BYTE *)StormSMemAlloc(dwBytes, D2_THIS_FILE, __LINE__, 0);
 	if (StormSFileReadFile(hFile, pbData, dwBytes, 0, 0))
 	{
-		hOut = FogSafesockCreateFile(pszPath, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, 0,
-			CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+		hOut = FogSafesockCreateFile(pszPath, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
 		if (hOut != INVALID_HANDLE_VALUE)
 		{
 			FogSafesockWriteFile(hOut, pbData, dwBytes, &dwWritten, 0);

@@ -62,8 +62,7 @@ void __fastcall FaultGetMessage(DWORD dwError, char *pszBuffer, int nSize)
 	if (sgfHellSourcesInit)
 	{
 		EnterCriticalSection(&sgtHellSourceLock);
-		for (ptSource = sgtHellSources.Head(); (INT_PTR)ptSource > 0;
-			ptSource = sgtHellSources.Link(ptSource)->m_next)
+		for (ptSource = sgtHellSources.Head(); (INT_PTR)ptSource > 0; ptSource = sgtHellSources.Link(ptSource)->m_next)
 		{
 			if (ptSource->pfnMessageSource(dwError, pszBuffer, nSize))
 			{
@@ -91,8 +90,7 @@ BOOL __cdecl FaultErrorRetryBox(DWORD dwError, ...)
 	va_start(pArgs, dwError);
 	wvsprintfA(szText, szFormat, pArgs);
 	va_end(pArgs);
-	if (MessageBoxA(NULL, szText, gpszHellCaption, MB_RETRYCANCEL | MB_ICONHAND | MB_DEFBUTTON3 | MB_TASKMODAL)
-		== IDRETRY)
+	if (MessageBoxA(NULL, szText, gpszHellCaption, MB_RETRYCANCEL | MB_ICONHAND | MB_DEFBUTTON3 | MB_TASKMODAL) == IDRETRY)
 		return TRUE;
 	TerminateProcess(GetCurrentProcess(), (UINT)-1);
 	return FALSE;
@@ -102,8 +100,7 @@ BOOL __fastcall FaultAbortRetryBox(const char *pszText)
 {
 	int nResult;
 
-	nResult = MessageBoxA(NULL, pszText, gpszHellCaption,
-		MB_ABORTRETRYIGNORE | MB_ICONHAND | MB_DEFBUTTON3 | MB_TASKMODAL);
+	nResult = MessageBoxA(NULL, pszText, gpszHellCaption, MB_ABORTRETRYIGNORE | MB_ICONHAND | MB_DEFBUTTON3 | MB_TASKMODAL);
 	if (nResult == IDABORT)
 	{
 		TerminateProcess(GetCurrentProcess(), (UINT)-1);
@@ -152,8 +149,7 @@ BOOL __fastcall FaultAssertBox(const char *pszFile, int nLine, const char *pszEx
 	if (sgpfnHellAssertHook)
 		sgpfnHellAssertHook((DWORD)pszFile, (DWORD)nLine, (DWORD)pszExpression);
 	wsprintfA(szText, sgpszHellAssertFormat, pszFile, nLine, pszExpression);
-	nResult = MessageBoxA(NULL, szText, gpszHellCaption,
-		MB_ABORTRETRYIGNORE | MB_ICONHAND | MB_DEFBUTTON3 | MB_TASKMODAL | MB_SETFOREGROUND | MB_TOPMOST);
+	nResult = MessageBoxA(NULL, szText, gpszHellCaption, MB_ABORTRETRYIGNORE | MB_ICONHAND | MB_DEFBUTTON3 | MB_TASKMODAL | MB_SETFOREGROUND | MB_TOPMOST);
 	if (nResult == IDABORT)
 	{
 		TerminateProcess(GetCurrentProcess(), (UINT)-1);

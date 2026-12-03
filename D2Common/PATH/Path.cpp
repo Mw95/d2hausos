@@ -87,8 +87,7 @@ void __fastcall PathTestStepsInRoom(PTPATH ptPath)
 	ptSteps = (struct TARGETCOORD *)&ptPath->adwSteps[1];
 	for (i = 0; i < (int)ptPath->dwNumSteps; i++)
 	{
-		if (hRoom == NULL || ptSteps[i].wX < hRoom->tRect.nX || ptSteps[i].wX >= hRoom->tRect.nX + hRoom->tRect.nWidth ||
-			ptSteps[i].wY < hRoom->tRect.nY || ptSteps[i].wY >= hRoom->tRect.nY + hRoom->tRect.nHeight)
+		if (hRoom == NULL || ptSteps[i].wX < hRoom->tRect.nX || ptSteps[i].wX >= hRoom->tRect.nX + hRoom->tRect.nWidth || ptSteps[i].wY < hRoom->tRect.nY || ptSteps[i].wY >= hRoom->tRect.nY + hRoom->tRect.nHeight)
 		{
 			ptPath->dwFlags |= 1;
 			return;
@@ -155,8 +154,7 @@ BOOL __stdcall PathClearCollisionByType(HUNIT hUnit, BOOL fFlag)
 		D2CommonCollisnClearPattern(D2CommonUnitGetPathRoom(hUnit), D2CommonUnitGetX(hUnit), D2CommonUnitGetY(hUnit), dwCollisionPattern, D2CommonUnitGetTypeFlags(hUnit));
 		return TRUE;
 	case 0:
-		if ((hUnit->dwMode != 17 && hUnit->dwMode != 0)
-			|| fFlag)
+		if ((hUnit->dwMode != 17 && hUnit->dwMode != 0) || fFlag)
 		{
 			dwCollisionPattern = hUnit->ptPath->dwCollisionPattern;
 			D2CommonCollisnClearPattern(D2CommonUnitGetPathRoom(hUnit), D2CommonUnitGetX(hUnit), D2CommonUnitGetY(hUnit), dwCollisionPattern, D2CommonUnitGetTypeFlags(hUnit));
@@ -257,8 +255,7 @@ static inline BOOL PathFindFreeTarget(PTPATHINFO ptPathInfo)
 		{
 			atProbe[2].wX += (WORD)sgcanPathDirOffsets[anDir[2]].nX;
 			atProbe[2].wY += (WORD)sgcanPathDirOffsets[anDir[2]].nY;
-			if (!D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, atProbe[2].wX, atProbe[2].wY, dwPattern,
-				dwTestPattern))
+			if (!D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, atProbe[2].wX, atProbe[2].wY, dwPattern, dwTestPattern))
 			{
 				ptPathInfo->tTargetCoord.wX = atProbe[2].wX;
 				ptPathInfo->tTargetCoord.wY = atProbe[2].wY;
@@ -381,8 +378,7 @@ DWORD __stdcall PathCompute(PTPATH ptPath, HUNIT hUnit)
 
 	ptPath->wLastCollision = 0;
 	hTarget = ptPath->hTarget;
-	if (hTarget != NULL &&
-		(D2CommonUnitGetX(hTarget) == 0 || D2CommonUnitGetY(hTarget) == 0))
+	if (hTarget != NULL && (D2CommonUnitGetX(hTarget) == 0 || D2CommonUnitGetY(hTarget) == 0))
 		return 0;
 	tStart.wX = (WORD)(ptPath->tGameCoord.dwX >> 16);
 	tStart.wY = (WORD)(ptPath->tGameCoord.dwY >> 16);
@@ -406,12 +402,10 @@ DWORD __stdcall PathCompute(PTPATH ptPath, HUNIT hUnit)
 				if (nDX <= 100 && -nDX <= 100 && nDY <= 100 && -nDY <= 100)
 				{
 					tPathInfo.hRoomStart = (GAMEROOM *)ptPath->dwRoom;
-					tPathInfo.hRoomTarget = DungeonFindRoomGame(tPathInfo.hRoomStart, tPathInfo.tTargetCoord.wX,
-						tPathInfo.tTargetCoord.wY);
+					tPathInfo.hRoomTarget = DungeonFindRoomGame(tPathInfo.hRoomStart, tPathInfo.tTargetCoord.wX, tPathInfo.tTargetCoord.wY);
 #line 791
 					D2ASSERT(tPathInfo.hRoomStart);
-					if (hUnit->eType != UNIT_MONSTER || !D2CommonDungeonRoomIsTown(tPathInfo.hRoomTarget) ||
-						MonsterRegionMayEnterTown(hUnit))
+					if (hUnit->eType != UNIT_MONSTER || !D2CommonDungeonRoomIsTown(tPathInfo.hRoomTarget) || MonsterRegionMayEnterTown(hUnit))
 					{
 						tPathInfo.ePathType = ptPath->eType;
 						hTarget = ptPath->hTarget;
@@ -421,10 +415,7 @@ DWORD __stdcall PathCompute(PTPATH ptPath, HUNIT hUnit)
 							fTargetLifted = PathClearCollisionByType(hTarget, FALSE);
 
 						fFindPath = TRUE;
-						if ((ptPath->dwFlags & 4096) &&
-							D2CommonCollisnTestPatternAnyRaw((DWORD)tPathInfo.hRoomStart, tPathInfo.tTargetCoord.wX,
-								tPathInfo.tTargetCoord.wY,
-							ptPath->dwCollisionPattern, ptPath->dwCollisionTestMask))
+						if ((ptPath->dwFlags & 4096) && D2CommonCollisnTestPatternAnyRaw((DWORD)tPathInfo.hRoomStart, tPathInfo.tTargetCoord.wX, tPathInfo.tTargetCoord.wY, ptPath->dwCollisionPattern, ptPath->dwCollisionTestMask))
 							fFindPath = PathFindFreeTarget(&tPathInfo);
 						ptPath->tEndCoord.wX = tPathInfo.tTargetCoord.wX;
 						ptPath->dwStepIndex = 0;
@@ -506,10 +497,7 @@ static DWORD __fastcall PathMissileToward(PTPATH ptPath, HUNIT hUnit)
 	ptPath->dwRecalcCounter = 0;
 	StepAimAtStep(ptPath, TRUE, TRUE);
 	hRoom = (GAMEROOM *)ptPath->dwRoom;
-	if (hRoom == NULL || ptPath->tTargetCoord.wX < hRoom->tRect.nX ||
-		ptPath->tTargetCoord.wX >= hRoom->tRect.nX + hRoom->tRect.nWidth ||
-		ptPath->tTargetCoord.wY < hRoom->tRect.nY ||
-		ptPath->tTargetCoord.wY >= hRoom->tRect.nY + hRoom->tRect.nHeight)
+	if (hRoom == NULL || ptPath->tTargetCoord.wX < hRoom->tRect.nX || ptPath->tTargetCoord.wX >= hRoom->tRect.nX + hRoom->tRect.nWidth || ptPath->tTargetCoord.wY < hRoom->tRect.nY || ptPath->tTargetCoord.wY >= hRoom->tRect.nY + hRoom->tRect.nHeight)
 		ptPath->dwFlags |= 1;
 	return ptPath->dwNumSteps;
 }
@@ -721,16 +709,14 @@ void __stdcall PathReplaceCollisionMask(HUNIT hUnit, BOOL fForce)
 			hUnit->ptPath->dwCollisionPattern = 3;
 			PathSetCollisionMask(ptPath, 32768);
 			if (ptPath->dwUnitSize != 0)
-				D2CommonCollisnSetArea(ptPath->dwRoom, ptPath->tGameCoord.dwX >> 16, ptPath->tGameCoord.dwY >> 16,
-					3, 3, 32768);
+				D2CommonCollisnSetArea(ptPath->dwRoom, ptPath->tGameCoord.dwX >> 16, ptPath->tGameCoord.dwY >> 16, 3, 3, 32768);
 		}
 	}
 	else
 	{
 		if (ptPath != NULL)
 			PathClearCollisionByType(hUnit, TRUE);
-		D2CommonCollisnSetArea(ptPath->dwRoom, ptPath->tGameCoord.dwX >> 16, ptPath->tGameCoord.dwY >> 16, 3, 3,
-			32768);
+		D2CommonCollisnSetArea(ptPath->dwRoom, ptPath->tGameCoord.dwX >> 16, ptPath->tGameCoord.dwY >> 16, 3, 3, 32768);
 	}
 
 	D2CommonStepSnapToSquare(ptPath);
@@ -1063,8 +1049,7 @@ void __stdcall PathSetCollisionMask(PTPATH ptPath, DWORD dwValue)
 		if (ptPath->hUnit->eType == 3)
 			D2CommonCollisnClearSize(ptPath->dwRoom, tSquare.wX, tSquare.wY, ptPath->dwUnitSize, ptPath->dwCollisionMask);
 		else
-			D2CommonCollisnClearPattern(ptPath->dwRoom, tSquare.wX, tSquare.wY, ptPath->dwCollisionPattern,
-				ptPath->dwCollisionMask);
+			D2CommonCollisnClearPattern(ptPath->dwRoom, tSquare.wX, tSquare.wY, ptPath->dwCollisionPattern, ptPath->dwCollisionMask);
 	}
 	ptPath->dwCollisionMask = dwValue;
 
@@ -1169,8 +1154,7 @@ WORD __stdcall PathGetLineOfSight(PTPATH ptPath)
 {
 	if (ptPath->dwVelocity == 0)
 	{
-		ptPath->wLastCollision = D2CommonCollisnTestSize(ptPath->dwRoom, ptPath->tGameCoord.dwX >> 16,
-			ptPath->tGameCoord.dwY >> 16, ptPath->dwUnitSize, 32767);
+		ptPath->wLastCollision = D2CommonCollisnTestSize(ptPath->dwRoom, ptPath->tGameCoord.dwX >> 16, ptPath->tGameCoord.dwY >> 16, ptPath->dwUnitSize, 32767);
 	}
 	return ptPath->wLastCollision;
 }

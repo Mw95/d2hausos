@@ -932,8 +932,7 @@ void __stdcall ITEMSSetOrClearFlags(DWORD *pdwFlags, DWORD dwMask, DWORD fSet)
 		*pdwFlags &= ~dwMask;
 }
 
-DWORD __stdcall ITEMSTestFitsInventorySpace(HUNIT hItem, HUNIT hOwner, int *pnFitsWidth,
-	int *pnFitsHeight, int *pnFitsCount)
+DWORD __stdcall ITEMSTestFitsInventorySpace(HUNIT hItem, HUNIT hOwner, int *pnFitsWidth, int *pnFitsHeight, int *pnFitsCount)
 {
 	PTITEMTYPEDATA ptItemStats;
 	DWORD dwSocketFlag;
@@ -1017,8 +1016,7 @@ BOOL __stdcall ITEMSTestUbercodeUnsetNoCheck(DWORD dwItemClassIndex)
 	PTITEMSTXT ptItemStats;
 
 	ptItemStats = (PTITEMSTXT)D2CommonItemTblsGetItemStats(dwItemClassIndex);
-	if (!ITEMSIsArmorNoCheck(dwItemClassIndex)
-		&& !ITEMSIsWeaponNoCheck(dwItemClassIndex))
+	if (!ITEMSIsArmorNoCheck(dwItemClassIndex) && !ITEMSIsWeaponNoCheck(dwItemClassIndex))
 		return FALSE;
 	if (ptItemStats->ubercode != 538976304)
 		return FALSE;
@@ -1605,8 +1603,7 @@ DWORD __stdcall ITEMSGetPrice(HUNIT hItem, DWORD dwCapFlag, DWORD dwQuestArg, in
 
 	if (dwModType == 1)
 		dwCost >>= 2;
-	else if (eItemType < NUM_ITEM_TRANSLATE_ENTRIES && sgTranslateTbl[eItemType].pfnCostCalc != NULL
-		&& fBit10)
+	else if (eItemType < NUM_ITEM_TRANSLATE_ENTRIES && sgTranslateTbl[eItemType].pfnCostCalc != NULL && fBit10)
 	{
 #line 1925
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgTranslateTbl[eItemType].pfnCostCalc), "sgTranslateTbl[eItemType].pfnCostCalc");
@@ -1617,10 +1614,8 @@ DWORD __stdcall ITEMSGetPrice(HUNIT hItem, DWORD dwCapFlag, DWORD dwQuestArg, in
 	if (!ITEMSGetTypeQuivered(hItem) && !ITEMSGetTypeThrowable(hItem))
 	{
 		nMaxDurability = StatsUnitCalcMaxDurability(hItem);
-		if (nMaxDurability != 0 && nMaxDurability != D2CommonStatsUnitGetValue(hItem, 72)
-			&& nMode == 1)
-			dwCost = (DWORD)(((D2CommonStatsUnitGetValue(hItem, 72) << 10) / nMaxDurability)
-				* dwCost) >> 10;
+		if (nMaxDurability != 0 && nMaxDurability != D2CommonStatsUnitGetValue(hItem, 72) && nMode == 1)
+			dwCost = (DWORD)(((D2CommonStatsUnitGetValue(hItem, 72) << 10) / nMaxDurability) * dwCost) >> 10;
 	}
 
 	if (fSocketed)
@@ -1629,8 +1624,7 @@ DWORD __stdcall ITEMSGetPrice(HUNIT hItem, DWORD dwCapFlag, DWORD dwQuestArg, in
 		if (ITEMSGetTypeHasInv(hItem))
 		{
 			dwInventory = hItem->ptInventory;
-			for (dwNode = (DWORD)D2CommonINVENTORYGetCategoryListHead(dwInventory); dwNode != 0;
-				dwNode = D2CommonINVENTORYNodeGetNext(dwNode))
+			for (dwNode = (DWORD)D2CommonINVENTORYGetCategoryListHead(dwInventory); dwNode != 0; dwNode = D2CommonINVENTORYNodeGetNext(dwNode))
 			{
 				hSocket = (HUNIT)D2CommonINVENTORYNodeGetKeyA(dwNode);
 				if (hSocket != NULL && ITEMSGetTypeOrOne(hSocket) == 20)
@@ -2205,8 +2199,7 @@ BOOL __stdcall ITEMSTestOneOrTwoHanded(HUNIT hPlayer, HUNIT hItem)
 		return TRUE;
 #line 2662
 	D2ASSERT(hPlayer);
-	if (hPlayer->eType == UNIT_PLAYER && hPlayer->dwClassId == 4
-		&& ITEMSGetType(hItem) == 30 && ITEMSGetTypeTwoHanded(hItem))
+	if (hPlayer->eType == UNIT_PLAYER && hPlayer->dwClassId == 4 && ITEMSGetType(hItem) == 30 && ITEMSGetTypeTwoHanded(hItem))
 		return TRUE;
 	return FALSE;
 }
@@ -2500,8 +2493,7 @@ BOOL __stdcall ITEMSTestSetComplete(HUNIT hUnit, HUNIT hItem)
 	D2ASSERT(ptSetItemInfo);
 	if (hUnit->ptInventory != 0)
 	{
-		for (ptNode = (PTINVLISTNODE)D2CommonINVENTORYGetCategoryListHead(hUnit->ptInventory); ptNode != NULL;
-			ptNode = (PTINVLISTNODE)D2CommonINVENTORYNodeGetNext(ptNode))
+		for (ptNode = (PTINVLISTNODE)D2CommonINVENTORYGetCategoryListHead(hUnit->ptInventory); ptNode != NULL; ptNode = (PTINVLISTNODE)D2CommonINVENTORYNodeGetNext(ptNode))
 		{
 			if (D2CommonINVENTORYNodeGetCategory(ptNode) != 3)
 				continue;

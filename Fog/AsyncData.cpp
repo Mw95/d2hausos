@@ -9,22 +9,22 @@
 
 struct ASYNCEVENT
 {
- 	HANDLE		hEvent;
- 	BOOL		fFree;
- 	struct ASYNCDATA	*ptAsyncData;
+	HANDLE hEvent;
+	BOOL fFree;
+	struct ASYNCDATA *ptAsyncData;
 };
 
 struct ASYNCDATA
 {
- 	DWORD		dwStormFile;
- 	DWORD		dwMemPool;
- 	OVERLAPPED	tOverlapped;
- 	DWORD		adwCallback[7];
- 	ASYNCEVENT	*ptEvent;
- 	BYTE		*ptBuffer;
- 	DWORD		dwSize;
- 	BOOL		fLoaded;
- 	BOOL		fOwnsBuffer;
+	DWORD dwStormFile;
+	DWORD dwMemPool;
+	OVERLAPPED tOverlapped;
+	DWORD adwCallback[7];
+	ASYNCEVENT *ptEvent;
+	BYTE *ptBuffer;
+	DWORD dwSize;
+	BOOL fLoaded;
+	BOOL fOwnsBuffer;
 };
 
 static BOOL sgfAsyncDataEnabled = 0;
@@ -107,7 +107,7 @@ void __fastcall AsyncDataComplete(ASYNCDATA *ptAsyncData)
 	}
 }
 
-ASYNCEVENT * __fastcall AsyncDataGetFreeEvent(void)
+ASYNCEVENT *__fastcall AsyncDataGetFreeEvent(void)
 {
 	ASYNCEVENT *ptEvent;
 	int i;
@@ -136,8 +136,7 @@ ASYNCEVENT * __fastcall AsyncDataGetFreeEvent(void)
 	return NULL;
 }
 
-ASYNCDATA * __fastcall AsyncDataLoad(void *pPool, const char *pszFile, BOOL fAsync, DWORD dwOffset, int nSize,
-	BYTE *pbBuffer, DWORD *pCallback, const char *pszSrcFile, int nSrcLine)
+ASYNCDATA *__fastcall AsyncDataLoad(void *pPool, const char *pszFile, BOOL fAsync, DWORD dwOffset, int nSize, BYTE *pbBuffer, DWORD *pCallback, const char *pszSrcFile, int nSrcLine)
 {
 	ASYNCDATA *ptAsyncData;
 	int i;
@@ -170,8 +169,7 @@ ASYNCDATA * __fastcall AsyncDataLoad(void *pPool, const char *pszFile, BOOL fAsy
 	}
 	else
 	{
-		ptAsyncData->ptBuffer = (BYTE *)MemPoolAlloc((D2POOLSYSTEM *)pPool, ptAsyncData->dwSize, pszSrcFile,
-			nSrcLine);
+		ptAsyncData->ptBuffer = (BYTE *)MemPoolAlloc((D2POOLSYSTEM *)pPool, ptAsyncData->dwSize, pszSrcFile, nSrcLine);
 		ptAsyncData->fOwnsBuffer = TRUE;
 	}
 	if (pCallback)
@@ -202,16 +200,12 @@ ASYNCDATA * __fastcall AsyncDataLoad(void *pPool, const char *pszFile, BOOL fAsy
 		ptAsyncData->ptEvent->ptAsyncData = ptAsyncData;
 		ptAsyncData->tOverlapped.hEvent = ptAsyncData->ptEvent->hEvent;
 		ptAsyncData->tOverlapped.Offset = dwOffset;
-		FogSafesockReadStormFile(ptAsyncData->dwStormFile, ptAsyncData->ptBuffer, ptAsyncData->dwSize,
-			0,
-			&ptAsyncData->tOverlapped, pCallback);
+		FogSafesockReadStormFile(ptAsyncData->dwStormFile, ptAsyncData->ptBuffer, ptAsyncData->dwSize, 0, &ptAsyncData->tOverlapped, pCallback);
 		return ptAsyncData;
 	}
-	FogSafesockReadStormFile(ptAsyncData->dwStormFile, ptAsyncData->ptBuffer, ptAsyncData->dwSize, 0,
-		0, 0);
+	FogSafesockReadStormFile(ptAsyncData->dwStormFile, ptAsyncData->ptBuffer, ptAsyncData->dwSize, 0, 0, 0);
 	if (pCallback && pCallback[0])
-		((void (__stdcall *)(BYTE *, DWORD, DWORD *))(INT_PTR)pCallback[0])(ptAsyncData->ptBuffer,
-			ptAsyncData->dwSize, pCallback);
+		((void(__stdcall *)(BYTE *, DWORD, DWORD *))(INT_PTR)pCallback[0])(ptAsyncData->ptBuffer, ptAsyncData->dwSize, pCallback);
 	AsyncDataComplete(ptAsyncData);
 	return ptAsyncData;
 }
@@ -242,7 +236,7 @@ void __fastcall AsyncDataWait(ASYNCDATA *ptAsyncData)
 	AsyncDataComplete(ptAsyncData);
 }
 
-BYTE * __fastcall AsyncDataGetBuffer(ASYNCDATA *ptAsyncData)
+BYTE *__fastcall AsyncDataGetBuffer(ASYNCDATA *ptAsyncData)
 {
 #line 441
 	D2ASSERT(ptAsyncData);

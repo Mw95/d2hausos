@@ -494,16 +494,11 @@ void __fastcall UIModsWriteItemStatLines(UNIT *ptItem, WORD *pwszOut, DWORD dwMa
 	}
 	fResistAll = FALSE;
 	dwValue = D2CommonStatsGetTotalValue(ptItem, 39);
-	if (dwValue && dwValue == D2CommonStatsGetTotalValue(ptItem, 41)
-		&& dwValue == D2CommonStatsGetTotalValue(ptItem, 43)
-		&& dwValue == D2CommonStatsGetTotalValue(ptItem, 45))
+	if (dwValue && dwValue == D2CommonStatsGetTotalValue(ptItem, 41) && dwValue == D2CommonStatsGetTotalValue(ptItem, 43) && dwValue == D2CommonStatsGetTotalValue(ptItem, 45))
 		fResistAll = TRUE;
 	fSkillsAll = FALSE;
 	dwValue = D2CommonStatsGetTotalValue(ptItem, 83);
-	if (dwValue && dwValue == D2CommonStatsGetTotalValue(ptItem, 84)
-		&& dwValue == D2CommonStatsGetTotalValue(ptItem, 85)
-		&& dwValue == D2CommonStatsGetTotalValue(ptItem, 86)
-		&& dwValue == D2CommonStatsGetTotalValue(ptItem, 87))
+	if (dwValue && dwValue == D2CommonStatsGetTotalValue(ptItem, 84) && dwValue == D2CommonStatsGetTotalValue(ptItem, 85) && dwValue == D2CommonStatsGetTotalValue(ptItem, 86) && dwValue == D2CommonStatsGetTotalValue(ptItem, 87))
 		fSkillsAll = TRUE;
 	for (i = 0; i < sgnModStats; i++)
 	{
@@ -707,16 +702,11 @@ void __fastcall UIModsWriteSetBonusLines(UNIT *ptPlayer, WORD *pwszText, int nMa
 	}
 	fResistAll = FALSE;
 	dwValue = D2CommonStatsListGetValueA(dwList, 39);
-	if (dwValue && dwValue == D2CommonStatsListGetValueA(dwList, 41)
-		&& dwValue == D2CommonStatsListGetValueA(dwList, 43)
-		&& dwValue == D2CommonStatsListGetValueA(dwList, 45))
+	if (dwValue && dwValue == D2CommonStatsListGetValueA(dwList, 41) && dwValue == D2CommonStatsListGetValueA(dwList, 43) && dwValue == D2CommonStatsListGetValueA(dwList, 45))
 		fResistAll = TRUE;
 	fSkillsAll = FALSE;
 	dwValue = D2CommonStatsListGetValueA(dwList, 83);
-	if (dwValue && dwValue == D2CommonStatsListGetValueA(dwList, 84)
-		&& dwValue == D2CommonStatsListGetValueA(dwList, 85)
-		&& dwValue == D2CommonStatsListGetValueA(dwList, 86)
-		&& dwValue == D2CommonStatsListGetValueA(dwList, 87))
+	if (dwValue && dwValue == D2CommonStatsListGetValueA(dwList, 84) && dwValue == D2CommonStatsListGetValueA(dwList, 85) && dwValue == D2CommonStatsListGetValueA(dwList, 86) && dwValue == D2CommonStatsListGetValueA(dwList, 87))
 		fSkillsAll = TRUE;
 	for (i = 0; i < sgnModStats; i++)
 	{
@@ -936,11 +926,9 @@ static int __fastcall UIModsWriteRangeLine(MODRANGE *ptRange, int nStat, WORD *p
 		ptRange[5].nMin = ptRange[5].nMin * ptRange[5].nLength >> 8;
 		ptRange[5].nMax = ptRange[5].nMax * ptRange[5].nLength >> 8;
 		if (ptRange[5].nMin == ptRange[5].nMax)
-			D2LangUnicodesprintf(256, wszLine, (DWORD)D2LangStrGetStringByIndex(3620), ptRange[5].nMin,
-				ptRange[5].nLength / 25);
+			D2LangUnicodesprintf(256, wszLine, (DWORD)D2LangStrGetStringByIndex(3620), ptRange[5].nMin, ptRange[5].nLength / 25);
 		else
-			D2LangUnicodesprintf(256, wszLine, (DWORD)D2LangStrGetStringByIndex(3621), ptRange[5].nMin,
-				ptRange[5].nMax, ptRange[5].nLength / 25);
+			D2LangUnicodesprintf(256, wszLine, (DWORD)D2LangStrGetStringByIndex(3621), ptRange[5].nMin, ptRange[5].nMax, ptRange[5].nLength / 25);
 		nResult = 1;
 		Unicode::strcat(pwszText, wszLine);
 		break;

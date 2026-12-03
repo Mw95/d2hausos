@@ -625,8 +625,7 @@ void __fastcall PresetRegionAttachUnits(void *pPool, PTPRESETSUBINFO ptRegion, D
 	}
 }
 
-static void __fastcall sPlaceRowUnits(PTPRESETSUBINFO ptRegion, void *pPool, int nIndex,
-	DRLGGRID *ptGrid);
+static void __fastcall sPlaceRowUnits(PTPRESETSUBINFO ptRegion, void *pPool, int nIndex, DRLGGRID *ptGrid);
 
 static void __fastcall sPlaceNaviUnit(PTPRESETSUBINFO ptRegion, void *pPool)
 {
@@ -677,8 +676,7 @@ static void __fastcall sPlaceRiverUnits(PTPRESETSUBINFO ptRegion, void *pPool)
 	tCoords.nTileY = 0;
 	tCoords.nSizeTileX = ptRegion->tCoords.nSizeTileX;
 	tCoords.nSizeTileY = ptRegion->tCoords.nSizeTileY;
-	DrlgGridInitView(&tGrid, ptRegion->ptFile->apnFloors[0], &tCoords,
-		tCoords.nSizeTileX + 1, anRowOffsets);
+	DrlgGridInitView(&tGrid, ptRegion->ptFile->apnFloors[0], &tCoords, tCoords.nSizeTileX + 1, anRowOffsets);
 	tCoords.nTileX = ptRegion->tCoords.nTileX;
 	tCoords.nTileY = ptRegion->tCoords.nTileY;
 	if (ptRegion->pRecord->Def == 27)
@@ -710,8 +708,7 @@ void __fastcall PresetRoomLoadUnits(ROOM *ptRoom)
 	pPool = ptRoom->ptLevel->ptAct->pMemPool;
 	if (!ptRegion->ptFile)
 	{
-		PresetLoadFile(&ptRegion->ptFile, ptRoom->ptLevel->ptAct->hArchive,
-			ptRegion->pRecord->File[ptRegion->nIndex]);
+		PresetLoadFile(&ptRegion->ptFile, ptRoom->ptLevel->ptAct->hArchive, ptRegion->pRecord->File[ptRegion->nIndex]);
 		PresetRegionAttachUnits(pPool, ptRegion, &ptRoom->tSeed);
 	}
 	if (ptRegion->dwDefUnitsPending == 1)
@@ -846,8 +843,7 @@ void __fastcall PresetRoomNewInfo(ROOM *ptRoom)
 	ptRoom->field_20.ptPreset = ptInfo;
 }
 
-ROOM *__fastcall PresetRoomNew(DRLGLEVEL *ptLevel, PTPRESETSUBINFO ptRegion, DRLGCOORDS *ptCoords,
-	DWORD dwDt1Mask, DWORD dwFlags, DWORD dwInfoFlags, PTPRESETLINK ptLink)
+ROOM *__fastcall PresetRoomNew(DRLGLEVEL *ptLevel, PTPRESETSUBINFO ptRegion, DRLGCOORDS *ptCoords, DWORD dwDt1Mask, DWORD dwFlags, DWORD dwInfoFlags, PTPRESETLINK ptLink)
 {
 	ROOM *ptRoom;
 	PTPRESETINFO ptInfo;
@@ -1054,10 +1050,8 @@ void __fastcall PresetRoomBuildTilesB(ROOM *ptRoom)
 	case 1:
 	case 108:
 		fTown = TRUE;
-		DrlgGridInit(&tOrient, ptRoom->tCoords.nSizeTileX + 1, ptRoom->tCoords.nSizeTileY + 1,
-			anOrientCells, anOrientRows);
-		DrlgGridInit(&tWalls, ptRoom->tCoords.nSizeTileX + 1, ptRoom->tCoords.nSizeTileY + 1, anWallCells,
-			anWallRows);
+		DrlgGridInit(&tOrient, ptRoom->tCoords.nSizeTileX + 1, ptRoom->tCoords.nSizeTileY + 1, anOrientCells, anOrientRows);
+		DrlgGridInit(&tWalls, ptRoom->tCoords.nSizeTileX + 1, ptRoom->tCoords.nSizeTileY + 1, anWallCells, anWallRows);
 		break;
 	}
 	ptFile = ptInfo->pSubInfo->ptFile;
@@ -1090,8 +1084,7 @@ void __fastcall PresetRoomBuildTilesB(ROOM *ptRoom)
 	if (fTown)
 		RoomTileFill(ptRoom, &tWalls, &tOrient, FALSE, fRight, fBottom);
 	if (nAnimate)
-		DrlgAnimTiles(ptRoom, ptInfo->pSubInfo->pRecord->nAnimStep, ptInfo->atWalls, nPairs, ptInfo->atFloors,
-			nFloors, &ptInfo->tShadows);
+		DrlgAnimTiles(ptRoom, ptInfo->pSubInfo->pRecord->nAnimStep, ptInfo->atWalls, nPairs, ptInfo->atFloors, nFloors, &ptInfo->tShadows);
 	ptTiles = ptRoom->ptDrlgTiles;
 	ptArrays = &ptTiles->tTileArrays;
 	ptArrays->nNumWalls = ptTiles->nWallCount;
@@ -1169,8 +1162,7 @@ ROOM *__fastcall PresetRegionToRooms(DRLGLEVEL *ptLevel, PTPRESETSUBINFO ptRegio
 				ptLink = ptRegion->field_20 ? (PTPRESETLINK)DrlgGridGet(&ptRegion->tLinks, nCol, nRow)
 					: NULL;
 				if (tCoords.nSizeTileX && tCoords.nSizeTileY)
-					ptRoom = PresetRoomNew(ptLevel, ptRegion, &tCoords, dwDt1Mask, (DWORD)nCellFlags, 0,
-						ptLink);
+					ptRoom = PresetRoomNew(ptLevel, ptRegion, &tCoords, dwDt1Mask, (DWORD)nCellFlags, 0, ptLink);
 			}
 		}
 	}
@@ -1178,8 +1170,7 @@ ROOM *__fastcall PresetRegionToRooms(DRLGLEVEL *ptLevel, PTPRESETSUBINFO ptRegio
 	return ptRoom;
 }
 
-static void __fastcall PresetRegionFill(DRLGLEVEL *ptLevel, DRLGGRID *ptGrid, DWORD dwFlags,
-	PTPRESETSUBINFO ptRegion, BOOL fWhole)
+static void __fastcall PresetRegionFill(DRLGLEVEL *ptLevel, DRLGGRID *ptGrid, DWORD dwFlags, PTPRESETSUBINFO ptRegion, BOOL fWhole)
 {
 	DRLGACTCTX *ptAct;
 	void *pPool;
@@ -1258,8 +1249,7 @@ static void __fastcall PresetRegionFill(DRLGLEVEL *ptLevel, DRLGGRID *ptGrid, DW
 	tCoords.nSizeTileY = ptFile->nSizeY + 1;
 	for (nLayer = 0; nLayer < ptFile->nWallLayers; nLayer++)
 	{
-		DrlgGridInitView(&tOrient, ptFile->apnOrientations[nLayer], &tCoords, ptFile->nSizeX + 1,
-			anOrientRows);
+		DrlgGridInitView(&tOrient, ptFile->apnOrientations[nLayer], &tCoords, ptFile->nSizeX + 1, anOrientRows);
 		DrlgGridInitView(&tWalls, ptFile->apnWalls[nLayer], &tCoords, ptFile->nSizeX + 1, anWallRows);
 		for (nY = 0; nY < ptFile->nSizeY; nY++)
 		{
@@ -1350,8 +1340,7 @@ static void __fastcall PresetRegionFill(DRLGLEVEL *ptLevel, DRLGGRID *ptGrid, DW
 	{
 		for (ptUnit = ptFile->ptUnits; ptUnit; ptUnit = ptUnit->ptNext)
 		{
-			if (ptUnit->nUnitType == 2 && (DWORD)ptUnit->nClassId < 410 &&
-				((PTOBJECTSTXT)D2CommonObjTblsGetObject(ptUnit->nClassId))->SubClass & 64)
+			if (ptUnit->nUnitType == 2 && (DWORD)ptUnit->nClassId < 410 && ((PTOBJECTSTXT)D2CommonObjTblsGetObject(ptUnit->nClassId))->SubClass & 64)
 			{
 				nGridX = fWhole ? 0 : ptUnit->nX / 5 / 8;
 				nGridY = fWhole ? 0 : ptUnit->nY / 5 / 8;
@@ -1467,8 +1456,7 @@ BYTE *__fastcall PresetRoomGetFile(PTPRESETROOM pRoom)
 	return (BYTE *)pInfo->pSubInfo->pRecord->File[pInfo->pSubInfo->nIndex];
 }
 
-static void __fastcall PresetRoomFadeDoor(ROOM *ptRoom, int nSub, DRLGCOORDS *ptDoor, DWORD dwTick,
-	BOOL fOpen);
+static void __fastcall PresetRoomFadeDoor(ROOM *ptRoom, int nSub, DRLGCOORDS *ptDoor, DWORD dwTick, BOOL fOpen);
 
 void __fastcall PresetRoomUpdateDoors(ROOM *ptRoom, int nX, int nY, BOOL fReopen)
 {
@@ -1515,23 +1503,19 @@ void __fastcall PresetRoomUpdateDoors(ROOM *ptRoom, int nX, int nY, BOOL fReopen
 			nState = ptNearRegion->pnPopTicks[j];
 			if (!(ptNearRegion == ptRegion && ptNearRegion->pnPopIds[j] == nDoor) && nState)
 			{
-				PresetRoomFadeDoor(ptNear, ptNearRegion->pnPopSubs[j], &ptNearRegion->ptPopCoords[j], dwTick,
-					TRUE);
+				PresetRoomFadeDoor(ptNear, ptNearRegion->pnPopSubs[j], &ptNearRegion->ptPopCoords[j], dwTick, TRUE);
 				fChanged = TRUE;
 			}
 			if (ptNearRegion == ptRegion && ptNearRegion->pnPopIds[j] == nDoor)
 			{
 				if (!nState)
 				{
-					PresetRoomFadeDoor(ptNear, ptNearRegion->pnPopSubs[j], &ptNearRegion->ptPopCoords[j],
-						dwTick,
-						FALSE);
+					PresetRoomFadeDoor(ptNear, ptNearRegion->pnPopSubs[j], &ptNearRegion->ptPopCoords[j], dwTick, FALSE);
 					fChanged = TRUE;
 				}
 				else if (fReopen)
 				{
-					PresetRoomFadeDoor(ptNear, ptNearRegion->pnPopSubs[j], &ptNearRegion->ptPopCoords[j],
-						(DWORD)nState, FALSE);
+					PresetRoomFadeDoor(ptNear, ptNearRegion->pnPopSubs[j], &ptNearRegion->ptPopCoords[j], (DWORD)nState, FALSE);
 					fChanged = TRUE;
 				}
 			}
@@ -1554,8 +1538,7 @@ void __fastcall PresetRoomUpdateDoors(ROOM *ptRoom, int nX, int nY, BOOL fReopen
 		}
 	}
 }
-static void __fastcall PresetRoomFadeDoor(ROOM *ptRoom, int nSub, DRLGCOORDS *ptDoor, DWORD dwTick,
-	BOOL fOpen)
+static void __fastcall PresetRoomFadeDoor(ROOM *ptRoom, int nSub, DRLGCOORDS *ptDoor, DWORD dwTick, BOOL fOpen)
 {
 	PTDRLGTILE ptTile;
 	int nCount;
@@ -1668,9 +1651,7 @@ void __fastcall PresetLevelGenerate(DRLGLEVEL *ptLevel)
 	if (ptLevel->nLevelId == 40 || ptLevel->nLevelId == 103)
 	{
 		if (ptLevel->ptAct->pfnTownPlaced && ptRegion->pRecord->AutoMap)
-			ptLevel->ptAct->pfnTownPlaced((int)ptLevel->nLevelId, (int)ptRegion->nIndex,
-				ptLevel->tCoords.nTileX + ptLevel->tCoords.nSizeTileX / 2,
-				ptLevel->tCoords.nTileY + ptLevel->tCoords.nSizeTileY / 2);
+			ptLevel->ptAct->pfnTownPlaced((int)ptLevel->nLevelId, (int)ptRegion->nIndex, ptLevel->tCoords.nTileX + ptLevel->tCoords.nSizeTileX / 2, ptLevel->tCoords.nTileY + ptLevel->tCoords.nSizeTileY / 2);
 		return;
 	}
 	if (!ptLevel->ptAct->pfnRoomBuilt || !ptRegion->pRecord->AutoMap)

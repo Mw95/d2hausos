@@ -6,10 +6,10 @@
 
 struct BINK
 {
- 	DWORD		dwWidth;
- 	DWORD		dwHeight;
- 	DWORD		field_08;
- 	DWORD		field_0c;
+	DWORD dwWidth;
+	DWORD dwHeight;
+	DWORD field_08;
+	DWORD field_0c;
 };
 
 static DWORD sgnBinkX = 0;
@@ -21,7 +21,7 @@ static BOOL sgfBinkStop = FALSE;
 static BOOL sgfBinkQuit = FALSE;
 static DWORD sgdwBinkSkipTick = 0;
 
-void __fastcall DDrawPlayBinkFile(const char *pszFileName, int nMode, void (__stdcall *pfnTick)(void))
+void __fastcall DDrawPlayBinkFile(const char *pszFileName, int nMode, void(__stdcall *pfnTick)(void))
 {
 	HANDLE hFile;
 	BOOL fSkip;
@@ -116,8 +116,7 @@ void __fastcall DDrawPlayBinkFile(const char *pszFileName, int nMode, void (__st
 					memset(&tDesc.dwFlags, 0, sizeof(tDesc) - sizeof(DWORD));
 					if (!glpddsPrimary->Lock(NULL, &tDesc, 33, NULL))
 					{
-						BinkCopyToBuffer((DWORD)sgptBink, (DWORD)tDesc.lpSurface, tDesc.lPitch,
-							sgptBink->dwHeight, sgnBinkX, sgnBinkY, sgdwBinkSurfaceType);
+						BinkCopyToBuffer((DWORD)sgptBink, (DWORD)tDesc.lpSurface, tDesc.lPitch, sgptBink->dwHeight, sgnBinkX, sgnBinkY, sgdwBinkSurfaceType);
 						glpddsPrimary->Unlock(NULL);
 					}
 					LeaveCriticalSection(pcsPause);

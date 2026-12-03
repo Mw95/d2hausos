@@ -8,12 +8,9 @@
 #include <string.h>
 #include "FogImports.h"
 
-static HANDLE __fastcall ArchiveOpenStorm(char *pszPath, const char *pszModule, const char *pszArchive,
-	const char *pszKey, DWORD dwPriority);
-static BOOL __fastcall ArchiveSearchCDs(char *pszPath, const char *pszArchive, DWORD dwPriority,
-	HANDLE *phArchive);
-BOOL __fastcall ArchiveOpenFile(HD2ARCHIVE hArchive, const char *pszFileName, HANDLE *phFile,
-	BOOL fAllowMissing)
+static HANDLE __fastcall ArchiveOpenStorm(char *pszPath, const char *pszModule, const char *pszArchive, const char *pszKey, DWORD dwPriority);
+static BOOL __fastcall ArchiveSearchCDs(char *pszPath, const char *pszArchive, DWORD dwPriority, HANDLE *phArchive);
+BOOL __fastcall ArchiveOpenFile(HD2ARCHIVE hArchive, const char *pszFileName, HANDLE *phFile, BOOL fAllowMissing)
 {
 	if (FogSafesockOpenStormFileRaw((DWORD)pszFileName, (DWORD)phFile))
 		return TRUE;
@@ -48,8 +45,7 @@ DWORD __fastcall ArchiveGetFileSize(HD2ARCHIVE hArchive, HANDLE hFile, DWORD *pd
 	return dwSize;
 }
 
-DWORD __fastcall ArchiveSeekFile(HD2ARCHIVE hArchive, HANDLE hFile, LONG lDistance, PLONG plDistanceHigh,
-	DWORD dwMoveMethod)
+DWORD __fastcall ArchiveSeekFile(HD2ARCHIVE hArchive, HANDLE hFile, LONG lDistance, PLONG plDistanceHigh, DWORD dwMoveMethod)
 {
 	DWORD dwPosition;
 	char szFileName[MAX_PATH];
@@ -87,8 +83,7 @@ BOOL __fastcall ArchiveReadFile(HD2ARCHIVE hArchive, HANDLE hFile, void *pBuffer
 	return fRead;
 }
 
-DWORD __fastcall ArchiveReadFileInto(HD2ARCHIVE hArchive, const char *pszFileName, void *pBuffer,
-	DWORD dwDestSize)
+DWORD __fastcall ArchiveReadFileInto(HD2ARCHIVE hArchive, const char *pszFileName, void *pBuffer, DWORD dwDestSize)
 {
 	HANDLE hFile;
 
@@ -99,8 +94,7 @@ DWORD __fastcall ArchiveReadFileInto(HD2ARCHIVE hArchive, const char *pszFileNam
 	ArchiveCloseFile(hArchive, hFile);
 	return dwDestSize;
 }
-void * __fastcall ArchiveAllocBufferAndRead(HD2ARCHIVE hArchive, const char *pszFileName, DWORD *pdwSize,
-	const char *pszFile, int nLine)
+void *__fastcall ArchiveAllocBufferAndRead(HD2ARCHIVE hArchive, const char *pszFileName, DWORD *pdwSize, const char *pszFile, int nLine)
 {
 	HANDLE hFile;
 	DWORD dwSizeHigh;
@@ -119,8 +113,7 @@ void * __fastcall ArchiveAllocBufferAndRead(HD2ARCHIVE hArchive, const char *psz
 	return pBuffer;
 }
 
-HD2ARCHIVE __fastcall ArchiveOpen(const char *pszModule, const char *pszArchive, const char *pszKey,
-	const char *pszProbeFile, BOOL (*pfnRetry)(void))
+HD2ARCHIVE __fastcall ArchiveOpen(const char *pszModule, const char *pszArchive, const char *pszKey, const char *pszProbeFile, BOOL (*pfnRetry)(void))
 {
 	HD2ARCHIVE hArchive;
 
@@ -142,8 +135,7 @@ HD2ARCHIVE __fastcall ArchiveOpen(const char *pszModule, const char *pszArchive,
 	}
 	return hArchive;
 }
-static HANDLE __fastcall ArchiveOpenStorm(char *pszPath, const char *pszModule, const char *pszArchive,
-	const char *pszKey, DWORD dwPriority)
+static HANDLE __fastcall ArchiveOpenStorm(char *pszPath, const char *pszModule, const char *pszArchive, const char *pszKey, DWORD dwPriority)
 {
 	HANDLE hArchive;
 	char *pszSlash;
@@ -163,8 +155,7 @@ static HANDLE __fastcall ArchiveOpenStorm(char *pszPath, const char *pszModule, 
 		return hArchive;
 	return NULL;
 }
-static BOOL __fastcall ArchiveSearchCDs(char *pszPath, const char *pszArchive, DWORD dwPriority,
-	HANDLE *phArchive)
+static BOOL __fastcall ArchiveSearchCDs(char *pszPath, const char *pszArchive, DWORD dwPriority, HANDLE *phArchive)
 {
 	char szDrives[MAX_PATH];
 	char *pszDrive;

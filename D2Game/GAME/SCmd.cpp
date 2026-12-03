@@ -415,8 +415,7 @@ void __fastcall SCmdSendGameFlags(CLIENT *ptClient, BYTE bCmd, GAME *ptGame)
 	SCmdQueue(ptClient, &tPacket, sizeof(tPacket));
 }
 
-void __fastcall SCmdSendLoadAct(CLIENT *ptClient, BYTE bCmd, BYTE bAct,
-	DWORD dwSeed, DWORD dwObjectSeed, WORD wLevelId)
+void __fastcall SCmdSendLoadAct(CLIENT *ptClient, BYTE bCmd, BYTE bAct, DWORD dwSeed, DWORD dwObjectSeed, WORD wLevelId)
 {
 	SCMDPACKETB850 tPacket;
 
@@ -428,8 +427,7 @@ void __fastcall SCmdSendLoadAct(CLIENT *ptClient, BYTE bCmd, BYTE bAct,
 	SCmdQueue(ptClient, &tPacket, sizeof(tPacket));
 }
 
-void __fastcall SCmdSendUnitTypeId(CLIENT *ptClient, BYTE bCmd, BYTE bType,
-	DWORD dwUnitId)
+void __fastcall SCmdSendUnitTypeId(CLIENT *ptClient, BYTE bCmd, BYTE bType, DWORD dwUnitId)
 {
 	SCMDPACKET6 tPacket;
 
@@ -448,9 +446,7 @@ void __fastcall SCmdSendDword(CLIENT *ptClient, BYTE bCmd, DWORD dwValue)
 	SCmdQueue(ptClient, &tPacket, sizeof(tPacket));
 }
 
-void __fastcall SCmdSendUnitMode(CLIENT *ptClient, BYTE bCmd, BYTE bType,
-	DWORD dwUnitId, BYTE bMode, BYTE bHitClass,
-	BYTE bLife)
+void __fastcall SCmdSendUnitMode(CLIENT *ptClient, BYTE bCmd, BYTE bType, DWORD dwUnitId, BYTE bMode, BYTE bHitClass, BYTE bLife)
 {
 	SCMDPACKETB8E0 tPacket;
 
@@ -463,9 +459,7 @@ void __fastcall SCmdSendUnitMode(CLIENT *ptClient, BYTE bCmd, BYTE bType,
 	SCmdQueue(ptClient, &tPacket, sizeof(tPacket));
 }
 
-void __fastcall SCmdSendUnitModeValue(CLIENT *ptClient, BYTE bCmd, BYTE bType,
-	DWORD dwUnitId, BYTE bMode, BYTE bField07,
-	DWORD dwObjectMode)
+void __fastcall SCmdSendUnitModeValue(CLIENT *ptClient, BYTE bCmd, BYTE bType, DWORD dwUnitId, BYTE bMode, BYTE bField07, DWORD dwObjectMode)
 {
 	SCMDPACKETB920 tPacket;
 
@@ -478,9 +472,7 @@ void __fastcall SCmdSendUnitModeValue(CLIENT *ptClient, BYTE bCmd, BYTE bType,
 	SCmdQueue(ptClient, &tPacket, sizeof(tPacket));
 }
 
-void __fastcall SCmdSendUnitModeAt(CLIENT *ptClient, BYTE bCmd, BYTE bTOU, DWORD dwUnitId,
-	BYTE bMode, WORD wX, WORD wY,
-	BYTE bHitClass, BYTE bLife)
+void __fastcall SCmdSendUnitModeAt(CLIENT *ptClient, BYTE bCmd, BYTE bTOU, DWORD dwUnitId, BYTE bMode, WORD wX, WORD wY, BYTE bHitClass, BYTE bLife)
 {
 	SCMDPACKETB960 tPacket;
 
@@ -497,9 +489,7 @@ void __fastcall SCmdSendUnitModeAt(CLIENT *ptClient, BYTE bCmd, BYTE bTOU, DWORD
 	SCmdQueue(ptClient, &tPacket, sizeof(tPacket));
 }
 
-void __fastcall SCmdSendUnitModeToUnit(CLIENT *ptClient, BYTE bCmd, BYTE bType,
-	DWORD dwUnitId, BYTE bMode, BYTE bTargetType,
-	DWORD dwTargetId, WORD wX, WORD wY)
+void __fastcall SCmdSendUnitModeToUnit(CLIENT *ptClient, BYTE bCmd, BYTE bType, DWORD dwUnitId, BYTE bMode, BYTE bTargetType, DWORD dwTargetId, WORD wX, WORD wY)
 {
 	SCMDPACKETB9E0 tPacket;
 
@@ -514,10 +504,7 @@ void __fastcall SCmdSendUnitModeToUnit(CLIENT *ptClient, BYTE bCmd, BYTE bType,
 	SCmdQueue(ptClient, &tPacket, sizeof(tPacket));
 }
 
-void __fastcall SCmdSendUnitModeToPoint(CLIENT *ptClient, BYTE bCmd, BYTE bTOU,
-	DWORD dwUnitId,
-	BYTE bMode, WORD wTargetX, WORD wTargetY,
-	BYTE bHitClass, WORD wX, WORD wY)
+void __fastcall SCmdSendUnitModeToPoint(CLIENT *ptClient, BYTE bCmd, BYTE bTOU, DWORD dwUnitId, BYTE bMode, WORD wTargetX, WORD wTargetY, BYTE bHitClass, WORD wX, WORD wY)
 {
 	SCMDPACKETBA40 tPacket;
 
@@ -535,9 +522,7 @@ void __fastcall SCmdSendUnitModeToPoint(CLIENT *ptClient, BYTE bCmd, BYTE bTOU,
 	SCmdQueue(ptClient, &tPacket, sizeof(tPacket));
 }
 
-void __fastcall SCmdSendMonsterMove(CLIENT *ptClient, BYTE bCmd, DWORD dwUnitId,
-	BYTE bMode, BYTE bTargetType, DWORD dwTargetId,
-	BYTE bStopDist)
+void __fastcall SCmdSendMonsterMove(CLIENT *ptClient, BYTE bCmd, DWORD dwUnitId, BYTE bMode, BYTE bTargetType, DWORD dwTargetId, BYTE bStopDist)
 {
 	SCMDPACKETMOVE20 tPacket;
 	DWORD i;
@@ -576,9 +561,7 @@ void __fastcall SCmdSendMonsterMove(CLIENT *ptClient, BYTE bCmd, DWORD dwUnitId,
 	SCmdQueue(ptClient, &tPacket, sizeof(tPacket));
 }
 
-void __fastcall SCmdSendMonsterMoveTo(CLIENT *ptClient, BYTE bCmd, DWORD dwUnitId,
-	BYTE bMode, WORD wX, WORD wY,
-	BYTE bStopDist)
+void __fastcall SCmdSendMonsterMoveTo(CLIENT *ptClient, BYTE bCmd, DWORD dwUnitId, BYTE bMode, WORD wX, WORD wY, BYTE bStopDist)
 {
 	SCMDPACKETMOVE15 tPacket;
 	UNIT *hUnit;
@@ -617,9 +600,7 @@ void __fastcall SCmdSendMonsterMoveTo(CLIENT *ptClient, BYTE bCmd, DWORD dwUnitI
 	SCmdQueue(ptClient, &tPacket, sizeof(tPacket));
 }
 
-void __fastcall SCmdSendMonsterKnockback(CLIENT *ptClient, BYTE bCmd, DWORD dwUnitId,
-	BYTE bMode, BYTE bTargetType, DWORD dwTargetId,
-	BYTE bDistLeft, BYTE bLife, BYTE bHitClass)
+void __fastcall SCmdSendMonsterKnockback(CLIENT *ptClient, BYTE bCmd, DWORD dwUnitId, BYTE bMode, BYTE bTargetType, DWORD dwTargetId, BYTE bDistLeft, BYTE bLife, BYTE bHitClass)
 {
 	SCMDPACKETMOVE20 tPacket;
 	DWORD i;
@@ -651,9 +632,7 @@ void __fastcall SCmdSendMonsterKnockback(CLIENT *ptClient, BYTE bCmd, DWORD dwUn
 	SCmdQueue(ptClient, &tPacket, sizeof(tPacket));
 }
 
-void __fastcall SCmdSendMonsterKnockbackTo(CLIENT *ptClient, BYTE bCmd, DWORD dwUnitId,
-	BYTE bMode, WORD wX, WORD wY,
-	BYTE bDistLeft, BYTE bLife, BYTE bHitClass)
+void __fastcall SCmdSendMonsterKnockbackTo(CLIENT *ptClient, BYTE bCmd, DWORD dwUnitId, BYTE bMode, WORD wX, WORD wY, BYTE bDistLeft, BYTE bLife, BYTE bHitClass)
 {
 	SCMDPACKETMOVE15 tPacket;
 	UNIT *hUnit;
@@ -693,9 +672,7 @@ void __fastcall SCmdSendMonsterKnockbackTo(CLIENT *ptClient, BYTE bCmd, DWORD dw
 	SCmdQueue(ptClient, &tPacket, sizeof(tPacket));
 }
 
-void __fastcall SCmdSendMonsterInPlace(CLIENT *ptClient, BYTE bCmd, DWORD dwUnitId,
-	BYTE bMode, BYTE bTargetType, DWORD dwTargetId,
-	BYTE bField0b)
+void __fastcall SCmdSendMonsterInPlace(CLIENT *ptClient, BYTE bCmd, DWORD dwUnitId, BYTE bMode, BYTE bTargetType, DWORD dwTargetId, BYTE bField0b)
 {
 	SCMDPACKETBEB0 tPacket;
 	DWORD i;
@@ -711,9 +688,7 @@ void __fastcall SCmdSendMonsterInPlace(CLIENT *ptClient, BYTE bCmd, DWORD dwUnit
 	SCmdQueue(ptClient, &tPacket, sizeof(tPacket));
 }
 
-void __fastcall SCmdSendMonsterInPlaceTo(CLIENT *ptClient, BYTE bCmd, DWORD dwUnitId,
-	BYTE bMode, WORD wX, WORD wY,
-	BYTE bField0a, BYTE bHitClass)
+void __fastcall SCmdSendMonsterInPlaceTo(CLIENT *ptClient, BYTE bCmd, DWORD dwUnitId, BYTE bMode, WORD wX, WORD wY, BYTE bField0a, BYTE bHitClass)
 {
 	SCMDPACKETBF00 tPacket;
 	DWORD i;
@@ -730,9 +705,7 @@ void __fastcall SCmdSendMonsterInPlaceTo(CLIENT *ptClient, BYTE bCmd, DWORD dwUn
 	SCmdQueue(ptClient, &tPacket, sizeof(tPacket));
 }
 
-void __fastcall SCmdSendMonsterAttack(CLIENT *ptClient, BYTE bCmd, DWORD dwUnitId,
-	BYTE bMode, BYTE bTargetType, DWORD dwTargetId,
-	BYTE bField0b, WORD wX, WORD wY)
+void __fastcall SCmdSendMonsterAttack(CLIENT *ptClient, BYTE bCmd, DWORD dwUnitId, BYTE bMode, BYTE bTargetType, DWORD dwTargetId, BYTE bField0b, WORD wX, WORD wY)
 {
 	SCMDPACKETBF60 tPacket;
 	DWORD i;
@@ -750,10 +723,7 @@ void __fastcall SCmdSendMonsterAttack(CLIENT *ptClient, BYTE bCmd, DWORD dwUnitI
 	SCmdQueue(ptClient, &tPacket, sizeof(tPacket));
 }
 
-void __fastcall SCmdSendMonsterAttackTo(CLIENT *ptClient, BYTE bCmd, DWORD dwUnitId,
-	BYTE bMode, WORD wTargetX, WORD wTargetY,
-	BYTE bField0a, BYTE bHitClass, WORD wX,
-	WORD wY)
+void __fastcall SCmdSendMonsterAttackTo(CLIENT *ptClient, BYTE bCmd, DWORD dwUnitId, BYTE bMode, WORD wTargetX, WORD wTargetY, BYTE bField0a, BYTE bHitClass, WORD wX, WORD wY)
 {
 	SCMDPACKETBFD0 tPacket;
 	DWORD i;
@@ -772,9 +742,7 @@ void __fastcall SCmdSendMonsterAttackTo(CLIENT *ptClient, BYTE bCmd, DWORD dwUni
 	SCmdQueue(ptClient, &tPacket, sizeof(tPacket));
 }
 
-void __fastcall SCmdSendUnit(CLIENT *ptClient, BYTE bCmd, BYTE bType,
-	DWORD dwUnitId, WORD wX, WORD wY,
-	BYTE bField0a)
+void __fastcall SCmdSendUnit(CLIENT *ptClient, BYTE bCmd, BYTE bType, DWORD dwUnitId, WORD wX, WORD wY, BYTE bField0a)
 {
 	SCMDPACKETUNIT tPacket;
 
@@ -787,8 +755,7 @@ void __fastcall SCmdSendUnit(CLIENT *ptClient, BYTE bCmd, BYTE bType,
 	SCmdQueue(ptClient, &tPacket, sizeof(tPacket));
 }
 
-void __fastcall SCmdSendRoom(CLIENT *ptClient, DWORD bLevelId, WORD wX,
-	WORD wY)
+void __fastcall SCmdSendRoom(CLIENT *ptClient, DWORD bLevelId, WORD wX, WORD wY)
 {
 	SCMDPACKETROOM tPacket;
 
@@ -799,8 +766,7 @@ void __fastcall SCmdSendRoom(CLIENT *ptClient, DWORD bLevelId, WORD wX,
 	SCmdQueue(ptClient, &tPacket, sizeof(tPacket));
 }
 
-void __fastcall SCmdSendRoomLeave(CLIENT *ptClient, DWORD bLevelId, WORD wX,
-	WORD wY)
+void __fastcall SCmdSendRoomLeave(CLIENT *ptClient, DWORD bLevelId, WORD wX, WORD wY)
 {
 	SCMDPACKETROOM tPacket;
 
@@ -811,9 +777,7 @@ void __fastcall SCmdSendRoomLeave(CLIENT *ptClient, DWORD bLevelId, WORD wX,
 	SCmdQueue(ptClient, &tPacket, sizeof(tPacket));
 }
 
-void __fastcall SCmdSendUnitClass(CLIENT *ptClient, BYTE bCmd, BYTE bType,
-	DWORD dwUnitId, BYTE bClassId, WORD wX,
-	WORD wY)
+void __fastcall SCmdSendUnitClass(CLIENT *ptClient, BYTE bCmd, BYTE bType, DWORD dwUnitId, BYTE bClassId, WORD wX, WORD wY)
 {
 	SCMDPACKETC120 tPacket;
 
@@ -826,9 +790,7 @@ void __fastcall SCmdSendUnitClass(CLIENT *ptClient, BYTE bCmd, BYTE bType,
 	SCmdQueue(ptClient, &tPacket, sizeof(tPacket));
 }
 
-void __fastcall SCmdSendPlayerWithInfo(CLIENT *ptClient, DWORD dwUnitId,
-	BYTE bClassId,
-	const char *szName, WORD wX, WORD wY)
+void __fastcall SCmdSendPlayerWithInfo(CLIENT *ptClient, DWORD dwUnitId, BYTE bClassId, const char *szName, WORD wX, WORD wY)
 {
 	SCMDPACKET52 tPacket;
 	SCMDPACKET68 tPlayer;
@@ -858,9 +820,7 @@ void __fastcall SCmdSendPlayerWithInfo(CLIENT *ptClient, DWORD dwUnitId,
 		SCmdQueue(ptPlayerClient, &tPlayer, sizeof(tPlayer)); }
 }
 
-void __fastcall SCmdSendObjectAt(CLIENT *ptClient, BYTE bCmd, BYTE bType,
-	DWORD dwUnitId, WORD wClassId, WORD wX,
-	WORD wY, BYTE bMode, BYTE bField0d)
+void __fastcall SCmdSendObjectAt(CLIENT *ptClient, BYTE bCmd, BYTE bType, DWORD dwUnitId, WORD wClassId, WORD wX, WORD wY, BYTE bMode, BYTE bField0d)
 {
 	SCMDPACKETC260 tPacket;
 	UNIT *hUnit;
@@ -879,8 +839,7 @@ void __fastcall SCmdSendObjectAt(CLIENT *ptClient, BYTE bCmd, BYTE bType,
 	SCmdQueue(ptClient, &tPacket, sizeof(tPacket));
 }
 
-void __fastcall SCmdSendUnitRemove(CLIENT *ptClient, BYTE bCmd, BYTE bType,
-	DWORD dwUnitId)
+void __fastcall SCmdSendUnitRemove(CLIENT *ptClient, BYTE bCmd, BYTE bType, DWORD dwUnitId)
 {
 	SCMDPACKET6 tPacket;
 
@@ -892,9 +851,7 @@ void __fastcall SCmdSendUnitRemove(CLIENT *ptClient, BYTE bCmd, BYTE bType,
 	SCmdQueue(ptClient, &tPacket, sizeof(tPacket));
 }
 
-void __fastcall SCmdSendStat(CLIENT *ptClient, BYTE bCmd, BYTE bType,
-	DWORD dwUnitId, BYTE bField06, BYTE bStat,
-	DWORD dwValue)
+void __fastcall SCmdSendStat(CLIENT *ptClient, BYTE bCmd, BYTE bType, DWORD dwUnitId, BYTE bField06, BYTE bStat, DWORD dwValue)
 {
 	SCMDPACKETB920 tPacket;
 
@@ -907,10 +864,7 @@ void __fastcall SCmdSendStat(CLIENT *ptClient, BYTE bCmd, BYTE bType,
 	SCmdQueue(ptClient, &tPacket, sizeof(tPacket));
 }
 
-void __fastcall SCmdSendPlayerStatsPacked(CLIENT *ptClient, DWORD dwUnitId,
-	DWORD dwHitpoints, DWORD dwMana, DWORD dwStamina,
-	BYTE bHpRegen, BYTE bManaRecovery, WORD wX,
-	WORD wY, WORD wTargetX, WORD wTargetY)
+void __fastcall SCmdSendPlayerStatsPacked(CLIENT *ptClient, DWORD dwUnitId, DWORD dwHitpoints, DWORD dwMana, DWORD dwStamina, BYTE bHpRegen, BYTE bManaRecovery, WORD wX, WORD wY, WORD wTargetX, WORD wTargetY)
 {
 	BITBUFFER tBits;
 	BYTE abPacket[21 + 3];
@@ -930,8 +884,7 @@ void __fastcall SCmdSendPlayerStatsPacked(CLIENT *ptClient, DWORD dwUnitId,
 	SCmdQueue(ptClient, abPacket, FogBitManipGetBytesUsed(&tBits));
 }
 
-void __fastcall SCmdSendSkill(UNIT *hUnit, WORD wSkill, BYTE bSkillLevel,
-	BYTE bRemove)
+void __fastcall SCmdSendSkill(UNIT *hUnit, WORD wSkill, BYTE bSkillLevel, BYTE bRemove)
 {
 	SCMDPACKET1A tPacket;
 
@@ -945,8 +898,7 @@ void __fastcall SCmdSendSkill(UNIT *hUnit, WORD wSkill, BYTE bSkillLevel,
 	SCmdQueue(SUnitGetClient(hUnit), &tPacket, sizeof(tPacket));
 }
 
-void __fastcall SCmdSendSkillState(CLIENT *ptClient, BYTE bType,
-	DWORD dwUnitId, WORD wSkill, BYTE bCount)
+void __fastcall SCmdSendSkillState(CLIENT *ptClient, BYTE bType, DWORD dwUnitId, WORD wSkill, BYTE bCount)
 {
 	SCMDPACKET1A tPacket;
 	UNIT *hUnit;
@@ -964,8 +916,7 @@ void __fastcall SCmdSendSkillState(CLIENT *ptClient, BYTE bType,
 	SCmdQueue(ptClient, &tPacket, sizeof(tPacket));
 }
 
-void __fastcall SCmdSendCurrentSkill(CLIENT *ptClient, BYTE bType,
-	DWORD dwUnitId, BYTE bLeft, WORD wSkillId)
+void __fastcall SCmdSendCurrentSkill(CLIENT *ptClient, BYTE bType, DWORD dwUnitId, BYTE bLeft, WORD wSkillId)
 {
 	SCMDPACKET1C tPacket;
 
@@ -1059,8 +1010,7 @@ void __fastcall SCmdSendTradeName(CLIENT *ptClient, const void *pPacket)
 	SCmdQueue(ptClient, pPacket, 21);
 }
 
-void __fastcall SCmdSendPet(CLIENT *ptClient, BYTE bAdd, DWORD bPetType,
-	DWORD dwPetId, DWORD dwOwnerId, WORD wClassId)
+void __fastcall SCmdSendPet(CLIENT *ptClient, BYTE bAdd, DWORD bPetType, DWORD dwPetId, DWORD dwOwnerId, WORD wClassId)
 {
 	SCMDPACKET6D tPacket;
 
@@ -1074,10 +1024,7 @@ void __fastcall SCmdSendPet(CLIENT *ptClient, BYTE bAdd, DWORD bPetType,
 	SCmdQueue(ptClient, &tPacket, sizeof(tPacket));
 }
 
-void __fastcall SCmdSendHireling(CLIENT *ptClient, BYTE bUnused,
-	DWORD bPetType,
-	DWORD dwPetId, DWORD dwOwnerId, WORD wClassId,
-	DWORD dwSeed, DWORD dwHireId)
+void __fastcall SCmdSendHireling(CLIENT *ptClient, BYTE bUnused, DWORD bPetType, DWORD dwPetId, DWORD dwOwnerId, WORD wClassId, DWORD dwSeed, DWORD dwHireId)
 {
 	SCMDPACKET74 tPacket;
 	DWORD i;
@@ -1094,8 +1041,7 @@ void __fastcall SCmdSendHireling(CLIENT *ptClient, BYTE bUnused,
 	SCmdQueue(ptClient, &tPacket, sizeof(tPacket));
 }
 
-void __fastcall SCmdSendTradeGold(CLIENT *ptClient, DWORD dwGold,
-	BYTE bOwnOffer)
+void __fastcall SCmdSendTradeGold(CLIENT *ptClient, DWORD dwGold, BYTE bOwnOffer)
 {
 	SCMDPACKET6 tPacket;
 
@@ -1130,8 +1076,7 @@ static inline BOOL SCmdLifeChanged(HPTRACK *ptTrack, int nLife)
 	return FALSE;
 }
 
-static inline BOOL SCmdPartyLifeChanged(UNIT *hPlayer, UNIT *hUnit, int nLife,
-	int nLevelId)
+static inline BOOL SCmdPartyLifeChanged(UNIT *hPlayer, UNIT *hUnit, int nLife, int nLevelId)
 {
 	GAME *ptGame;
 	WORD wParty;
@@ -1192,8 +1137,7 @@ static inline BOOL SCmdPetLifeChanged(UNIT *hPlayer, UNIT *hUnit, int nLife)
 	return SCmdLifeChanged(ptTrack, nLife);
 }
 
-static inline BOOL SCmdUnitLifeChanged(CLIENT *ptClient, UNIT *hUnit, int nLife,
-	int nLevelId)
+static inline BOOL SCmdUnitLifeChanged(CLIENT *ptClient, UNIT *hUnit, int nLife, int nLevelId)
 {
 	UNIT *hPlayer;
 	MONSTERDATA *ptMonsterData;

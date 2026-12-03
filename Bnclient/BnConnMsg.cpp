@@ -86,8 +86,7 @@ DWORD WINAPI BnConnectPump(LPVOID pArg)
 			break;
 		if (fReadable)
 		{
-			nRead = FogSafesockRecv(sgptConnection, abBuffer + nFill,
-				8192 - nFill);
+			nRead = FogSafesockRecv(sgptConnection, abBuffer + nFill, 8192 - nFill);
 			if (nRead <= 0)
 			{
 				BnConnectSetCancelled();
@@ -449,8 +448,7 @@ BOOL __fastcall BnConnectOnAdvertisement(BYTE *pbData, DWORD dwLength)
 		gdwLastAdId = dwId;
 		pszSecond = pszFirst + strlen(pszFirst) + 1;
 		if (*pszFirst && *pszSecond)
-			BnDownloadFile(BNDL_AD, 5, dwId, ((DWORD *)pbData)[1], ptTime, pszFirst,
-				pszSecond);
+			BnDownloadFile(BNDL_AD, 5, dwId, ((DWORD *)pbData)[1], ptTime, pszFirst, pszSecond);
 	}
 	return TRUE;
 }

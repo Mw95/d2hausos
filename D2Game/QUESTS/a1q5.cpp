@@ -55,8 +55,7 @@ BYTE __fastcall A1Q5Timer(GAME *ptGame, QUEST *pQuest);
 void __fastcall A1Q5PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall A1Q6PartyJoined(GAME *ptGame, UNIT *hUnit, void *pArg);
 
-BOOL __fastcall A1Q4GetObjectSpot(GAME *ptGame  , UNIT *hUnit
-, GAMECOORD *ptCoord)
+BOOL __fastcall A1Q4GetObjectSpot(GAME *ptGame  , UNIT *hUnit , GAMECOORD *ptCoord)
 {
 	QUEST *pQuest;
 	A1Q4RECORD *pQuestRecord;
@@ -75,8 +74,7 @@ BOOL __fastcall A1Q4GetObjectSpot(GAME *ptGame  , UNIT *hUnit
 	return TRUE;
 }
 
-BOOL __fastcall A1Q4SetSpot(GAME *ptGame  , UNIT *hUnit
-)
+BOOL __fastcall A1Q4SetSpot(GAME *ptGame  , UNIT *hUnit )
 {
 	QUEST *pQuest;
 	A1Q4RECORD *pQuestRecord;
@@ -105,8 +103,7 @@ static __inline void A1Q4MakeCainPortal(GAME *ptGame, A1Q4RECORD *pQuestRecord)
 	if (!hMonster)
 		return;
 	D2CommonUnitGetPosition(hMonster, &tCoord);
-	hRoom = (GAMEROOM *)D2CommonDungeonFindRoomGame(D2CommonUnitGetPathRoom(hMonster), tCoord.dwX,
-		tCoord.dwY);
+	hRoom = (GAMEROOM *)D2CommonDungeonFindRoomGame(D2CommonUnitGetPathRoom(hMonster), tCoord.dwX, tCoord.dwY);
 	if (!hRoom)
 		return;
 	hObject = SUnitCreate(2, 189, (int)tCoord.dwX, (int)tCoord.dwY, ptGame, hRoom, 1, 1, 0);
@@ -117,8 +114,7 @@ static __inline void A1Q4MakeCainPortal(GAME *ptGame, A1Q4RECORD *pQuestRecord)
 	}
 }
 
-void __fastcall A1Q4UnitArrived(GAME *ptGame  , UNIT *hUnit
-)
+void __fastcall A1Q4UnitArrived(GAME *ptGame  , UNIT *hUnit )
 {
 	QUEST *pQuest;
 	A1Q4RECORD *pQuestRecord;
@@ -145,8 +141,7 @@ void __fastcall A1Q4UnitArrived(GAME *ptGame  , UNIT *hUnit
 	A1Q4MakeCainPortal(ptGame, pQuestRecord);
 }
 
-void __fastcall A1Q4SetCainArrived(GAME *ptGame  , UNIT *hUnit
-)
+void __fastcall A1Q4SetCainArrived(GAME *ptGame  , UNIT *hUnit )
 {
 	QUEST *pQuest;
 
@@ -165,8 +160,7 @@ BOOL __fastcall A1Q4TestCainActivated(GAME *ptGame  )
 	return ((A1Q4RECORD *)pQuest->pQuestRecord)->bCainActivated != 0;
 }
 
-void __fastcall A1Q4OperateDrop(QUEST *pQuest  , UNIT *hObject
-)
+void __fastcall A1Q4OperateDrop(QUEST *pQuest  , UNIT *hObject )
 {
 	A1Q4RECORD *pQuestRecord;
 	int nLevel;
@@ -196,8 +190,7 @@ int __fastcall A1Q5OperateObject(OBJOPERATE *pObjectParam  )
 	{
 		D2CommonUnitSetMode(pObjectParam->hObject, 1);
 		ptObjectTxt = (MISSOBJECTSTXT *)D2CommonObjTblsGetObject(pObjectParam->dwClassId);
-		EventAdd(pObjectParam->ptGame, pObjectParam->hObject, 1,
-			pObjectParam->ptGame->nFrame + ((DWORD)ptObjectTxt->FrameCnt[1] >> 8));
+		EventAdd(pObjectParam->ptGame, pObjectParam->hObject, 1, pObjectParam->ptGame->nFrame + ((DWORD)ptObjectTxt->FrameCnt[1] >> 8));
 	}
 	pQuest = QuestsFind(pObjectParam->ptGame, 5);
 	if (pQuest && pQuest->bActive)
@@ -214,20 +207,17 @@ int __fastcall A1Q5OperateObject(OBJOPERATE *pObjectParam  )
 	return 0;
 }
 
-BOOL __fastcall A1Q5SendStatus(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A1Q5SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecord;
 
 	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
-	if (!D2CommonStepTestGridBit(pRecord, 5, 0) || D2CommonStepTestGridBit(pRecord, 5, 13)
-		|| D2CommonStepTestGridBit(pRecord, 5, 14))
+	if (!D2CommonStepTestGridBit(pRecord, 5, 0) || D2CommonStepTestGridBit(pRecord, 5, 13) || D2CommonStepTestGridBit(pRecord, 5, 14))
 		QuestsSendStatus(ptGame, hUnit, 5);
 	return FALSE;
 }
 
-BOOL __fastcall A1Q5UpdatePlayer(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A1Q5UpdatePlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecord;
 	QUEST *pQuest;
@@ -265,8 +255,7 @@ BOOL __fastcall A1Q5UpdatePlayer(GAME *ptGame  , UNIT *hUnit
 	return FALSE;
 }
 
-BYTE __fastcall A1Q5Active(QUEST *pQuest  , int nNpcClass,
-	UNIT *hPlayer  , void *pPlayerRecord)
+BYTE __fastcall A1Q5Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer  , void *pPlayerRecord)
 {
 	A1Q5RECORD *pQuestRecord;
 	int i;
@@ -286,8 +275,7 @@ BYTE __fastcall A1Q5Active(QUEST *pQuest  , int nNpcClass,
 	return FALSE;
 }
 
-void __fastcall A1Q5PartyCredit(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+void __fastcall A1Q5PartyCredit(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecord;
 	GAMEROOM *hRoom;
@@ -308,8 +296,7 @@ void __fastcall A1Q5PartyCredit(GAME *ptGame  , UNIT *hUnit
 	D2CommonQuestRecordSetBit(pRecord, 5, 0);
 }
 
-void __fastcall A1Q5ObjectEvent(QUEST *pQuest  , UNIT *hObject
-)
+void __fastcall A1Q5ObjectEvent(QUEST *pQuest  , UNIT *hObject )
 {
 	A1Q5RECORD *pQuestRecord;
 
@@ -319,8 +306,7 @@ void __fastcall A1Q5ObjectEvent(QUEST *pQuest  , UNIT *hObject
 		EventAdd(pQuest->ptGame, hObject, 7, pQuest->ptGame->nFrame + 10);
 }
 
-void __fastcall A1Q5SpawnMonster(QUEST *pQuest  , A1Q5RECORD *pQuestRecord
-)
+void __fastcall A1Q5SpawnMonster(QUEST *pQuest  , A1Q5RECORD *pQuestRecord )
 {
 	UNIT *hMonster;
 	UNIT *hObject;
@@ -345,27 +331,22 @@ void __fastcall A1Q5SpawnMonster(QUEST *pQuest  , A1Q5RECORD *pQuestRecord
 		tCoord.dwY = pQuestRecord->tKillCoord.dwY;
 		if (!hMonster)
 		{
-			hRoom = (GAMEROOM *)D2CommonDungeonFindRoomGame(D2CommonUnitGetPathRoom(hObject), tCoord.dwX,
-				tCoord.dwY);
+			hRoom = (GAMEROOM *)D2CommonDungeonFindRoomGame(D2CommonUnitGetPathRoom(hObject), tCoord.dwX, tCoord.dwY);
 			if (hRoom)
-				hMonster = MonsterSpawn(pQuest->ptGame, hRoom, (int)tCoord.dwX, (int)tCoord.dwY, 326, 12,
-					-1, 8);
+				hMonster = MonsterSpawn(pQuest->ptGame, hRoom, (int)tCoord.dwX, (int)tCoord.dwY, 326, 12, -1, 8);
 			if (!hMonster)
 			{
 				D2CommonUnitGetPosition(hObject, &tCoord);
 				tCoord.dwX += 5;
 				tCoord.dwY += 5;
-				hRoom = (GAMEROOM *)D2CommonDungeonFindRoomGame(D2CommonUnitGetPathRoom(hObject), tCoord.dwX,
-					tCoord.dwY);
-				hMonster = MonsterSpawn(pQuest->ptGame, hRoom, (int)tCoord.dwX, (int)tCoord.dwY, 326, 12,
-					-1, 8);
+				hRoom = (GAMEROOM *)D2CommonDungeonFindRoomGame(D2CommonUnitGetPathRoom(hObject), tCoord.dwX, tCoord.dwY);
+				hMonster = MonsterSpawn(pQuest->ptGame, hRoom, (int)tCoord.dwX, (int)tCoord.dwY, 326, 12, -1, 8);
 				if (!hMonster)
 					continue;
 			}
 		}
 		pQuestRecord->bMonsterSpawned = 1;
-		hMissile = SkillsCreateMissileAt(pQuest->ptGame, hMonster, 1,
-			MISSILE_TOWERCHESTSPAWNER, (int)D2CommonUnitGetX(hObject), (int)D2CommonUnitGetY(hObject));
+		hMissile = SkillsCreateMissileAt(pQuest->ptGame, hMonster, 1, MISSILE_TOWERCHESTSPAWNER, (int)D2CommonUnitGetX(hObject), (int)D2CommonUnitGetY(hObject));
 		if (hMissile)
 		{
 			D2CommonMissileSetScratchFirst(hMissile, pQuestRecord->adwObjectIds[i]);
@@ -409,8 +390,7 @@ void __fastcall A1Q5Init(QUEST *pQuest  )
 	QuestsPlayersClear(&pQuestRecord->tPlayers);
 }
 
-void __fastcall A1Q5NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam
-)
+void __fastcall A1Q5NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam )
 {
 	A1Q5RECORD *pQuestRecord;
 	WORD wMessage;
@@ -457,11 +437,9 @@ void __fastcall A1Q5NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam
 		else if (bChanged)
 			SUnitIterate(pQuestInfo->ptGame, 0, NULL, A1Q5UpdatePlayer);
 	}
-	if (wNpcClass != 154 && wNpcClass != 150 && wNpcClass != 265 && wNpcClass != 155 && wNpcClass != 148
-		&& wNpcClass != 147)
+	if (wNpcClass != 154 && wNpcClass != 150 && wNpcClass != 265 && wNpcClass != 155 && wNpcClass != 148 && wNpcClass != 147)
 		return;
-	if (wMessage != 144 && wMessage != 140 && wMessage != 145 && wMessage != 141 && wMessage != 143
-		&& wMessage != 142)
+	if (wMessage != 144 && wMessage != 140 && wMessage != 145 && wMessage != 141 && wMessage != 143 && wMessage != 142)
 		return;
 	hPlayer = pqParam->hPlayer;
 	ptGame = pqParam->ptGame;
@@ -490,8 +468,7 @@ void __fastcall A1Q5NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam
 	}
 }
 
-BOOL __fastcall A1Q5ListRemove(A1Q5RECORD *pQuestRecord, DWORD dwUnitId,
-	BOOL fSecond)
+BOOL __fastcall A1Q5ListRemove(A1Q5RECORD *pQuestRecord, DWORD dwUnitId, BOOL fSecond)
 {
 	int nCount;
 	int i;
@@ -525,8 +502,7 @@ BOOL __fastcall A1Q5ListRemove(A1Q5RECORD *pQuestRecord, DWORD dwUnitId,
 	return FALSE;
 }
 
-void __fastcall A1Q5PlayerLeft(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A1Q5PlayerLeft(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A1Q5RECORD *pQuestRecord;
 	DWORD dwUnitId;
@@ -538,8 +514,7 @@ void __fastcall A1Q5PlayerLeft(QUEST *pQuest  , QUESTPARAM *pqParam
 	A1Q5ListRemove(pQuestRecord, dwUnitId, FALSE);
 }
 
-void __fastcall A1Q5Talk(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A1Q5Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A1Q5RECORD *pQuestRecord;
 	void *pRecord;
@@ -599,8 +574,7 @@ lbListed:
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, nTable);
 }
 
-void __fastcall A1Q5ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A1Q5ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A1Q5RECORD *pQuestRecord;
 	int nLevelNew;
@@ -665,8 +639,7 @@ void __fastcall A1Q5ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam
 	if (pQuest->bState != 5 || !pQuest->bActive)
 		return;
 	pQuestRecord = (A1Q5RECORD *)pQuest->pQuestRecord;
-	if (A1Q5ListRemove(pQuestRecord, pqParam->hPlayer->dwId, FALSE) && !pQuestRecord->wReportedCount
-		&& !pQuestRecord->wCreditedCount)
+	if (A1Q5ListRemove(pQuestRecord, pqParam->hPlayer->dwId, FALSE) && !pQuestRecord->wReportedCount && !pQuestRecord->wCreditedCount)
 		pQuest->bCallbacksEnabled = 0;
 }
 
@@ -708,8 +681,7 @@ static __inline void A1Q5CreditKeptI(GAME *ptGame, int eFilter, QUESTPLAYERS *pP
 	}
 }
 
-void __fastcall A1Q5UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A1Q5UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A1Q5RECORD *pQuestRecord;
 
@@ -743,8 +715,7 @@ void __fastcall A1Q5UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam
 		EventAdd(pQuest->ptGame, pqParam->hEventUnit, 7, pQuest->ptGame->nFrame + 10);
 }
 
-BOOL __fastcall A1Q5CreditInLevel(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A1Q5CreditInLevel(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecord;
 	GAMEROOM *hRoom;
@@ -774,8 +745,7 @@ BOOL __fastcall A1Q5CreditInLevel(GAME *ptGame  , UNIT *hUnit
 	return FALSE;
 }
 
-BOOL __fastcall A1Q5CreditFinish(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A1Q5CreditFinish(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecord;
 	GAMEROOM *hRoom;
@@ -809,8 +779,7 @@ BOOL __fastcall A1Q5CreditFinish(GAME *ptGame  , UNIT *hUnit
 	return FALSE;
 }
 
-BOOL __fastcall A1Q5FlagPlayer(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A1Q5FlagPlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecord;
 
@@ -823,8 +792,7 @@ BOOL __fastcall A1Q5FlagPlayer(GAME *ptGame  , UNIT *hUnit
 	return FALSE;
 }
 
-BOOL __fastcall A1Q5CreditParty(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A1Q5CreditParty(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecordX;
 	WORD wParty;
@@ -839,8 +807,7 @@ BOOL __fastcall A1Q5CreditParty(GAME *ptGame  , UNIT *hUnit
 	return FALSE;
 }
 
-BYTE __fastcall A1Q5Timer(GAME *ptGame  , QUEST *pQuest
-)
+BYTE __fastcall A1Q5Timer(GAME *ptGame  , QUEST *pQuest )
 {
 	A1Q5RECORD *pQuestRecord;
 
@@ -854,8 +821,7 @@ BYTE __fastcall A1Q5Timer(GAME *ptGame  , QUEST *pQuest
 	return TRUE;
 }
 
-void __fastcall A1Q5PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A1Q5PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	void *pRecord;
 	GAME *ptGame = pqParam->ptGame;
@@ -936,8 +902,7 @@ void __fastcall A1Q5AddObject(OBJINIT *ptInit  )
 		EventAdd(pQuest->ptGame, ptInit->hObject, 7, pQuest->ptGame->nFrame + 10);
 }
 
-void __fastcall A1Q6PartyJoined(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+void __fastcall A1Q6PartyJoined(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecord;
 	GAMEROOM *hRoom;

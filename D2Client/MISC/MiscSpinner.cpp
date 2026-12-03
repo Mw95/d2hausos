@@ -1,46 +1,46 @@
 #include "D2Client.h"
 
-struct UISPINNER : UIWIDGET
+struct SpinnerImplementation : UIWIDGET
 {
-	UISPINNER(int nX, int nY, DWORD dwLayout, PFNUIWIDGET pfnAnswer);
+	SpinnerImplementation(int nX, int nY, DWORD dwLayout, PFNUIWIDGET pfnAnswer);
 	BOOL IsOnUp(_PARAMS *ptMsg);
 	BOOL IsOnDown(_PARAMS *ptMsg);
-	virtual ~UISPINNER();
+	virtual ~SpinnerImplementation();
 	virtual void Draw(void);
 	virtual DWORD OnMouseWheel(_PARAMS *ptMsg);
-	virtual DWORD OnButtonDown(_PARAMS *ptMsg);
-	virtual DWORD OnButtonUp(_PARAMS *ptMsg);
+	virtual int OnMouseDown(_PARAMS *ptMsg);
+	virtual int OnMouseUp(_PARAMS *ptMsg);
 	virtual DWORD OnMouseMove(_PARAMS *ptMsg);
 	virtual DWORD OnChar(_PARAMS *ptMsg);
-	virtual DWORD OnUpKey(DWORD dwArg);
-	virtual DWORD OnDownKey(DWORD dwArg);
-	virtual DWORD OnRightKey(DWORD dwArg);
-	virtual DWORD OnLeftKey(DWORD dwArg);
-	virtual DWORD GetValue(void);
+	virtual int OnArrowUp(_PARAMS *ptMsg);
+	virtual int OnArrowDown(_PARAMS *ptMsg);
+	virtual int OnArrowRight(_PARAMS *ptMsg);
+	virtual int OnArrowLeft(_PARAMS *ptMsg);
+	virtual int GetSelection(void);
 	virtual DWORD GetStep(void);
- 	DWORD		unobserved_04;
- 	int			field_08;
- 	int			field_0c;
- 	int			nUpX;
- 	int			nUpY;
- 	int			nDownX;
- 	int			nDownY;
- 	DWORD		dwWheelStep;
- 	int			nArrowHeight;
- 	int			nArrowWidth;
- 	DWORD		dwSideBySide;
- 	DWORD		dwButtonDown;
- 	DWORD		dwUpHeld;
- 	DWORD		dwDownHeld;
- 	PFNUIWIDGET	pfnCallback;
- 	DWORD		dwHeldFrames;
- 	DWORD		dwPressTick;
- 	DWORD		dwLastStepTick;
- 	DWORD		dwInPress;
- 	HCELFILE	hSpinner;
+	DWORD unobserved_04;
+	int field_08;
+	int field_0c;
+	int nUpX;
+	int nUpY;
+	int nDownX;
+	int nDownY;
+	DWORD dwWheelStep;
+	int nArrowHeight;
+	int nArrowWidth;
+	DWORD dwSideBySide;
+	DWORD dwButtonDown;
+	DWORD dwUpHeld;
+	DWORD dwDownHeld;
+	PFNUIWIDGET pfnCallback;
+	DWORD dwHeldFrames;
+	DWORD dwPressTick;
+	DWORD dwLastStepTick;
+	DWORD dwInPress;
+	HCELFILE hSpinner;
 };
 
-UISPINNER::UISPINNER(int nX, int nY, DWORD dwLayout, PFNUIWIDGET pfnAnswer)
+SpinnerImplementation::SpinnerImplementation(int nX, int nY, DWORD dwLayout, PFNUIWIDGET pfnAnswer)
 {
 	D2CELCONTEXT tCelContext;
 	char szPath[260];
@@ -84,12 +84,12 @@ UISPINNER::UISPINNER(int nX, int nY, DWORD dwLayout, PFNUIWIDGET pfnAnswer)
 	}
 }
 
-UISPINNER::~UISPINNER()
+SpinnerImplementation::~SpinnerImplementation()
 {
 	ArchiveFreeCel(hSpinner);
 }
 
-void UISPINNER::Draw(void)
+void SpinnerImplementation::Draw(void)
 {
 	D2CELCONTEXT tCelContext;
 	int i;
@@ -109,7 +109,7 @@ void UISPINNER::Draw(void)
 	D2gfxScaleDrawCel(&tCelContext, nDownX, nDownY, -1, 5, 0);
 }
 
-BOOL UISPINNER::IsOnUp(_PARAMS *ptMsg)
+BOOL SpinnerImplementation::IsOnUp(_PARAMS *ptMsg)
 {
 	int nX;
 	int nY;
@@ -121,7 +121,7 @@ BOOL UISPINNER::IsOnUp(_PARAMS *ptMsg)
 	return FALSE;
 }
 
-BOOL UISPINNER::IsOnDown(_PARAMS *ptMsg)
+BOOL SpinnerImplementation::IsOnDown(_PARAMS *ptMsg)
 {
 	int nX;
 	int nY;
@@ -133,14 +133,14 @@ BOOL UISPINNER::IsOnDown(_PARAMS *ptMsg)
 	return FALSE;
 }
 
-DWORD UISPINNER::GetValue(void)
+int SpinnerImplementation::GetSelection(void)
 {
 	if (dwUpHeld)
 		return 1;
 	return dwDownHeld ? 2 : 0;
 }
 
-DWORD UISPINNER::GetStep(void)
+DWORD SpinnerImplementation::GetStep(void)
 {
 	DWORD dwTick;
 	DWORD dwHeld;
@@ -175,7 +175,7 @@ DWORD UISPINNER::GetStep(void)
 	return 1;
 }
 
-DWORD UISPINNER::OnMouseWheel(_PARAMS *ptMsg)
+DWORD SpinnerImplementation::OnMouseWheel(_PARAMS *ptMsg)
 {
 	short sDelta;
 
@@ -198,7 +198,7 @@ DWORD UISPINNER::OnMouseWheel(_PARAMS *ptMsg)
 	return 1;
 }
 
-DWORD UISPINNER::OnButtonDown(_PARAMS *ptMsg)
+int SpinnerImplementation::OnMouseDown(_PARAMS *ptMsg)
 {
 	dwButtonDown = 1;
 	if (IsOnUp(ptMsg))
@@ -222,7 +222,7 @@ DWORD UISPINNER::OnButtonDown(_PARAMS *ptMsg)
 	return 0;
 }
 
-DWORD UISPINNER::OnButtonUp(_PARAMS *ptMsg)
+int SpinnerImplementation::OnMouseUp(_PARAMS *ptMsg)
 {
 	if (dwButtonDown)
 	{
@@ -242,103 +242,103 @@ DWORD UISPINNER::OnButtonUp(_PARAMS *ptMsg)
 	return 0;
 }
 
-DWORD UISPINNER::OnChar(_PARAMS *ptMsg)
+DWORD SpinnerImplementation::OnChar(_PARAMS *ptMsg)
 {
 	return 0;
 }
 
-DWORD UISPINNER::OnMouseMove(_PARAMS *ptMsg)
+DWORD SpinnerImplementation::OnMouseMove(_PARAMS *ptMsg)
 {
 	return 0;
 }
 
-DWORD UISPINNER::OnUpKey(DWORD dwArg)
+int SpinnerImplementation::OnArrowUp(_PARAMS *ptMsg)
 {
 	return 0;
 }
 
-DWORD UISPINNER::OnDownKey(DWORD dwArg)
+int SpinnerImplementation::OnArrowDown(_PARAMS *ptMsg)
 {
 	return 0;
 }
 
-DWORD UISPINNER::OnRightKey(DWORD dwArg)
+int SpinnerImplementation::OnArrowRight(_PARAMS *ptMsg)
 {
 	return 0;
 }
 
-DWORD UISPINNER::OnLeftKey(DWORD dwArg)
+int SpinnerImplementation::OnArrowLeft(_PARAMS *ptMsg)
 {
 	return 0;
 }
 
-UITEXTBOX::~UITEXTBOX()
+SpinnerWrapper::~SpinnerWrapper()
 {
 	if (ptInner)
 		delete ptInner;
 }
 
-UITEXTBOX::UITEXTBOX(int nX, int nY, DWORD dwSideBySide, PFNUIWIDGET pfnAnswer)
+SpinnerWrapper::SpinnerWrapper(int nX, int nY, DWORD dwSideBySide, PFNUIWIDGET pfnAnswer)
 {
-	ptInner = new UISPINNER(nX, nY, dwSideBySide, pfnAnswer);
+	ptInner = new SpinnerImplementation(nX, nY, dwSideBySide, pfnAnswer);
 }
 
-DWORD UITEXTBOX::OnMouseWheel(_PARAMS *ptMsg)
+DWORD SpinnerWrapper::OnMouseWheel(_PARAMS *ptMsg)
 {
 	return ptInner->OnMouseWheel(ptMsg);
 }
 
-DWORD UITEXTBOX::OnButtonDown(_PARAMS *ptMsg)
+int SpinnerWrapper::OnMouseDown(_PARAMS *ptMsg)
 {
-	return ptInner->OnButtonDown(ptMsg);
+	return ptInner->OnMouseDown(ptMsg);
 }
 
-DWORD UITEXTBOX::OnButtonUp(_PARAMS *ptMsg)
+int SpinnerWrapper::OnMouseUp(_PARAMS *ptMsg)
 {
-	return ptInner->OnButtonUp(ptMsg);
+	return ptInner->OnMouseUp(ptMsg);
 }
 
-DWORD UITEXTBOX::OnMouseMove(_PARAMS *ptMsg)
+DWORD SpinnerWrapper::OnMouseMove(_PARAMS *ptMsg)
 {
 	return ptInner->OnMouseMove(ptMsg);
 }
 
-void UITEXTBOX::Draw(void)
+void SpinnerWrapper::Draw(void)
 {
 	ptInner->Draw();
 }
 
-DWORD UITEXTBOX::OnChar(_PARAMS *ptMsg)
+DWORD SpinnerWrapper::OnChar(_PARAMS *ptMsg)
 {
 	return ptInner->OnChar(ptMsg);
 }
 
-DWORD UITEXTBOX::OnDownKey(DWORD dwArg)
+int SpinnerWrapper::OnArrowDown(_PARAMS *ptMsg)
 {
-	return ptInner->OnDownKey(dwArg);
+	return ptInner->OnArrowDown(ptMsg);
 }
 
-DWORD UITEXTBOX::OnUpKey(DWORD dwArg)
+int SpinnerWrapper::OnArrowUp(_PARAMS *ptMsg)
 {
-	return ptInner->OnUpKey(dwArg);
+	return ptInner->OnArrowUp(ptMsg);
 }
 
-DWORD UITEXTBOX::OnRightKey(DWORD dwArg)
+int SpinnerWrapper::OnArrowRight(_PARAMS *ptMsg)
 {
-	return ptInner->OnRightKey(dwArg);
+	return ptInner->OnArrowRight(ptMsg);
 }
 
-DWORD UITEXTBOX::OnLeftKey(DWORD dwArg)
+int SpinnerWrapper::OnArrowLeft(_PARAMS *ptMsg)
 {
-	return ptInner->OnLeftKey(dwArg);
+	return ptInner->OnArrowLeft(ptMsg);
 }
 
-DWORD UITEXTBOX::GetValue(void)
+int SpinnerWrapper::GetSelection(void)
 {
-	return ptInner->GetValue();
+	return ptInner->GetSelection();
 }
 
-DWORD UITEXTBOX::GetStep(DWORD dwArg)
+DWORD SpinnerWrapper::GetStep(DWORD dwArg)
 {
 	return ptInner->GetStep();
 }

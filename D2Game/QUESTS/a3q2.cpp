@@ -50,8 +50,7 @@ static QUESTNPCTABLE sgtA3Q2Npcs[13] =
 
 void __fastcall A3Q2Talk(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall A3Q2ChangedLevel(QUEST *pQuest, QUESTPARAM *pqParam);
-BYTE __fastcall A3Q2StatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord,
-	BYTE *pbStatus);
+BYTE __fastcall A3Q2StatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus);
 void __fastcall A3Q2NpcMessage(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall A3Q2Activate(QUEST *pQuest, QUESTPARAM *pqParam);
 BOOL __fastcall A3Q2SendStatus(GAME *ptGame, UNIT *hUnit, void *pArg);
@@ -102,8 +101,7 @@ static __inline BYTE A3Q2FlailFree(QUEST *pQuest19)
 	return !((A3Q5RECORD *)pQuest19->pQuestRecord)->bFlailPlaced;
 }
 
-void __fastcall A3Q2Talk(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A3Q2Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	void *pRecord;
 	QUEST *pQuest19;
@@ -204,8 +202,7 @@ void __fastcall A3Q2Talk(QUEST *pQuest  , QUESTPARAM *pqParam
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 6);
 }
 
-void __fastcall A3Q2ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A3Q2ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	if (pqParam->field_18 != 77)
 		return;
@@ -217,8 +214,7 @@ void __fastcall A3Q2ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam
 	QuestsSetState(pQuest, 1, D2_THIS_FILE, __LINE__);
 }
 
-BYTE __fastcall A3Q2StatusFilter(QUEST *pQuest  , UNIT *hPlayer,
-	void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
+BYTE __fastcall A3Q2StatusFilter(QUEST *pQuest  , UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
 {
 	DWORD dwBit2;
 	int nHeld;
@@ -297,8 +293,7 @@ BYTE __fastcall A3Q2StatusFilter(QUEST *pQuest  , UNIT *hPlayer,
 	return TRUE;
 }
 
-void __fastcall A3Q2NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A3Q2NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	void *pRecord;
 	WORD wNpcClass;
@@ -342,8 +337,7 @@ void __fastcall A3Q2NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam
 	}
 }
 
-void __fastcall A3Q2Activate(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A3Q2Activate(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	if ((WORD)pqParam->hEventUnit->dwClassId != 245)
 		return;
@@ -354,8 +348,7 @@ void __fastcall A3Q2Activate(QUEST *pQuest  , QUESTPARAM *pqParam
 	pQuest->pCallback[2] = NULL;
 }
 
-BOOL __fastcall A3Q2SendStatus(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A3Q2SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecord;
 
@@ -399,8 +392,7 @@ static __inline void A3Q2SendPart(QUEST *pQuest, QUESTPARAM *pqParam, BYTE bStat
 	SCmdSendQuestStatus(SUnitGetClient(pqParam->hPlayer), &tCmd);
 }
 
-void __fastcall A3Q2ItemAcquired(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A3Q2ItemAcquired(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	void *pRecord;
 	DWORD dwCode;
@@ -538,8 +530,7 @@ void __fastcall A3Q2ItemAcquired(QUEST *pQuest  , QUESTPARAM *pqParam
 	}
 }
 
-void __fastcall A3Q2PlayerJoined(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A3Q2PlayerJoined(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A3Q2RECORD *pQuestRecord;
 	A3Q5RECORD *pQuest19Record;
@@ -589,8 +580,7 @@ void __fastcall A3Q2PlayerJoined(QUEST *pQuest  , QUESTPARAM *pqParam
 	A3Q7SetQuestStatus(ptGame, TRUE);
 }
 
-void __fastcall A3Q2PlayerDropped(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A3Q2PlayerDropped(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A3Q2RECORD *pQuestRecord;
 	QUEST *pQuest19;
@@ -618,11 +608,7 @@ void __fastcall A3Q2PlayerDropped(QUEST *pQuest  , QUESTPARAM *pqParam
 		break;
 	}
 	A2Q2BoxState(pQuest->ptGame, &nCount, &bFlag);
-	if (!pQuestRecord->nFlail2Count || (bFlag && nCount < 1)
-		|| (pQuestRecord->nEyeCount < 1 && pQuestRecord->bEyeDropped)
-		|| (pQuestRecord->nHeartCount < 1 && pQuestRecord->bHeartDropped)
-		|| (pQuestRecord->nBrainCount < 1 && pQuestRecord->bBrainDropped)
-		|| (pQuestRecord->nFlail1Count < 1 && pQuestRecord->bFlail1Dropped))
+	if (!pQuestRecord->nFlail2Count || (bFlag && nCount < 1) || (pQuestRecord->nEyeCount < 1 && pQuestRecord->bEyeDropped) || (pQuestRecord->nHeartCount < 1 && pQuestRecord->bHeartDropped) || (pQuestRecord->nBrainCount < 1 && pQuestRecord->bBrainDropped) || (pQuestRecord->nFlail1Count < 1 && pQuestRecord->bFlail1Dropped))
 	{
 		pQuestRecord->bPartsMissing = 1;
 		ptGame = pQuest->ptGame;
@@ -635,8 +621,7 @@ void __fastcall A3Q2PlayerDropped(QUEST *pQuest  , QUESTPARAM *pqParam
 	}
 }
 
-void __fastcall A3Q2PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A3Q2PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A3Q2RECORD *pQuestRecord;
 	void *pRecord;
@@ -655,8 +640,7 @@ void __fastcall A3Q2PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam
 		}
 		A3Q2PlayerJoined(pQuest, pqParam);
 		pQuestRecord = (A3Q2RECORD *)pQuest->pQuestRecord;
-		if (!(pQuestRecord->nFlail1Count + pQuestRecord->nHeartCount + pQuestRecord->nBrainCount
-			+ pQuestRecord->nEyeCount))
+		if (!(pQuestRecord->nFlail1Count + pQuestRecord->nHeartCount + pQuestRecord->nBrainCount + pQuestRecord->nEyeCount))
 			return;
 	}
 	pQuest->bState = 2;
@@ -688,8 +672,7 @@ int __fastcall A3Q2OperateObject(OBJOPERATE *pObjectParam  )
 		return 0;
 	D2CommonUnitSetMode(pObjectParam->hObject, 1);
 	ptObjectTxt = (MISSOBJECTSTXT *)D2CommonObjTblsGetObject(pObjectParam->dwClassId);
-	EventAdd(pObjectParam->ptGame, pObjectParam->hObject, 1,
-		pObjectParam->ptGame->nFrame + ((DWORD)ptObjectTxt->FrameCnt[1] >> 8));
+	EventAdd(pObjectParam->ptGame, pObjectParam->hObject, 1, pObjectParam->ptGame->nFrame + ((DWORD)ptObjectTxt->FrameCnt[1] >> 8));
 	pQuestRecord->dwStairsMode = 2;
 	EventAdd(pObjectParam->ptGame, pObjectParam->hObject, 7, pObjectParam->ptGame->nFrame + 30);
 	QuestsSetAll(pQuest->ptGame, 9);

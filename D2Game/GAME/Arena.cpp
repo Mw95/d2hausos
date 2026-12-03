@@ -21,8 +21,7 @@ static __inline ARENA *ArenaGetChecked(GAME *ptGame)
 	return ptArena;
 }
 
-void __fastcall ArenaNew(GAME *ptGame, WORD wUnused, DWORD dwFlags,
-	BYTE bType)
+void __fastcall ArenaNew(GAME *ptGame, WORD wUnused, DWORD dwFlags, BYTE bType)
 {
 	ARENA *ptArena;
 	int i;
@@ -246,10 +245,7 @@ void __fastcall ArenaSrvMsgDispatch(SRVMSG *ptMsg, DWORD dwLength)
 		SRVPACKET *ptPacket = (SRVPACKET *)ptMsg;
 		if (!GameCheckCreatePacket(dwClientId, ptPacket))
 			break;
-		GameCreateFromPacket(dwClientId, ptPacket->tCreate.szGameName, ptPacket->tCreate.bGameType,
-			ptPacket->tCreate.bClass, ptPacket->tCreate.szPlrName, ptPacket->tCreate.wArena,
-			ptPacket->tCreate.dwFlags, ptPacket->tCreate.bArenaType, ptPacket->tCreate.bField2b,
-			ptPacket->tCreate.bField2c, ptPacket->tCreate.bDifficulty);
+		GameCreateFromPacket(dwClientId, ptPacket->tCreate.szGameName, ptPacket->tCreate.bGameType, ptPacket->tCreate.bClass, ptPacket->tCreate.szPlrName, ptPacket->tCreate.wArena, ptPacket->tCreate.dwFlags, ptPacket->tCreate.bArenaType, ptPacket->tCreate.bField2b, ptPacket->tCreate.bField2c, ptPacket->tCreate.bDifficulty);
 		return;
 	}
 	case 6:
@@ -289,11 +285,9 @@ void __fastcall ArenaSrvMsgDispatch(SRVMSG *ptMsg, DWORD dwLength)
 			}
 		}
 		szName[0] = 0;
-		if (!GameJoin(dwClientId, ptPacket->tJoin.wGameId, ptPacket->tJoin.bClass, ptPacket->tJoin.abData,
-			ptPacket->tJoin.dwToken, szName, &dwResult))
+		if (!GameJoin(dwClientId, ptPacket->tJoin.wGameId, ptPacket->tJoin.bClass, ptPacket->tJoin.abData, ptPacket->tJoin.dwToken, szName, &dwResult))
 			break;
-		GameJoinDone(dwClientId, ptPacket->tJoin.wGameId, ptPacket->tJoin.bClass, ptPacket->tJoin.abData,
-			szName, dwResult);
+		GameJoinDone(dwClientId, ptPacket->tJoin.wGameId, ptPacket->tJoin.bClass, ptPacket->tJoin.abData, szName, dwResult);
 		return;
 	}
 	case 2:

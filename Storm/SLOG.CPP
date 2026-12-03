@@ -12,14 +12,14 @@ static void __fastcall SLogIndent(LOGREC *ptLog);
 
 struct LOGREC
 {
-	DWORD	dwLog;
-	LOGREC	*ptNext;
-	HANDLE	hFile;
-	DWORD	dwBufferBytes;
-	DWORD	dwCompleteBytes;
-	int		nIndent;
-	BOOL	fTimeStamps;
-	char	szBuffer[65536];
+	DWORD dwLog;
+	LOGREC *ptNext;
+	HANDLE hFile;
+	DWORD dwBufferBytes;
+	DWORD dwCompleteBytes;
+	int nIndent;
+	BOOL fTimeStamps;
+	char szBuffer[65536];
 };
 
 typedef CRITICAL_SECTION LOGCRITS[4];
@@ -27,21 +27,21 @@ typedef char LOGTIME[64];
 typedef LOGREC *LOGLISTS[4];
 struct LOGBLOCK
 {
-	LOGCRITS	aLogCrit;
-	LOGTIME		szLogTime;
-	LOGLISTS	aptLogs;
-	DWORD		dwLogLast;
-	DWORD		dwLogTimeLength;
-	DWORD		dwLogTick;
-	BYTE		field_BC[4];
+	LOGCRITS aLogCrit;
+	LOGTIME szLogTime;
+	LOGLISTS aptLogs;
+	DWORD dwLogLast;
+	DWORD dwLogTimeLength;
+	DWORD dwLogTick;
+	BYTE field_BC[4];
 };
 static LOGBLOCK sgtLogBlock;
-#define sgaLogCrit	(sgtLogBlock.aLogCrit)
-#define sgszLogTime	(sgtLogBlock.szLogTime)
-#define sgaptLogs	(sgtLogBlock.aptLogs)
-#define sgdwLogLast	(sgtLogBlock.dwLogLast)
-#define sgdwLogTimeLength	(sgtLogBlock.dwLogTimeLength)
-#define sgdwLogTick	(sgtLogBlock.dwLogTick)
+#define sgaLogCrit (sgtLogBlock.aLogCrit)
+#define sgszLogTime (sgtLogBlock.szLogTime)
+#define sgaptLogs (sgtLogBlock.aptLogs)
+#define sgdwLogLast (sgtLogBlock.dwLogLast)
+#define sgdwLogTimeLength (sgtLogBlock.dwLogTimeLength)
+#define sgdwLogTick (sgtLogBlock.dwLogTick)
 
 void __stdcall SLogClose(DWORD dwLog)
 {
@@ -140,8 +140,7 @@ BOOL __stdcall SLogCreate(const char *pszFile, DWORD dwUnused, DWORD *pdwLog)
 	else
 		VALIDATE(0);
 	VALIDATEEND;
-	hFile = CreateFileA(pszFile, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, CREATE_ALWAYS,
-		FILE_ATTRIBUTE_NORMAL, NULL);
+	hFile = CreateFileA(pszFile, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
 	if (hFile == INVALID_HANDLE_VALUE)
 		return FALSE;
 	*pdwLog = ++sgdwLogLast;
@@ -220,8 +219,7 @@ void __stdcall SLogDump(DWORD dwLog, const BYTE *pbBuffer, DWORD dwBytes)
 				ptLog->dwBufferBytes += SStrLen(&ptLog->szBuffer[ptLog->dwBufferBytes]);
 			}
 			else
-				ptLog->dwBufferBytes += SStrCopy(&ptLog->szBuffer[ptLog->dwBufferBytes], ch ? "." : " ",
-					2147483647);
+				ptLog->dwBufferBytes += SStrCopy(&ptLog->szBuffer[ptLog->dwBufferBytes], ch ? "." : " ", 2147483647);
 			if ((dwByte & 7) == 3)
 				ptLog->dwBufferBytes += SStrCopy(&ptLog->szBuffer[ptLog->dwBufferBytes], " ", 2147483647);
 		}
@@ -254,8 +252,7 @@ static void __fastcall SLogStamp(LOGREC *ptLog, BOOL fTime)
 	{
 		sgdwLogTick = dwTick;
 		GetLocalTime(&tTime);
-		wsprintfA(sgszLogTime, "%u/%u %02u:%02u:%02u.%03u  ", tTime.wMonth, tTime.wDay, tTime.wHour,
-			tTime.wMinute, tTime.wSecond, tTime.wMilliseconds);
+		wsprintfA(sgszLogTime, "%u/%u %02u:%02u:%02u.%03u  ", tTime.wMonth, tTime.wDay, tTime.wHour, tTime.wMinute, tTime.wSecond, tTime.wMilliseconds);
 		dwLength = SStrLen(sgszLogTime);
 		sgdwLogTimeLength = dwLength;
 	}

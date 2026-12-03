@@ -17,8 +17,7 @@ static __inline BOOL GfxHashByFile(D2CELCONTEXT *ptCelContext)
 		ptCelContext->dwUnitType == UNITGFX_MISSILE || ptCelContext->dwUnitType == UNITGFX_ITEM;
 }
 
-static DWORD __fastcall GfxHashKey(D2CELCONTEXT *ptCelContext, D2CELDATA *ptCelData, DWORD *pdwDirBlock,
-	DWORD *pdwBlockSize)
+static DWORD __fastcall GfxHashKey(D2CELCONTEXT *ptCelContext, D2CELDATA *ptCelData, DWORD *pdwDirBlock, DWORD *pdwBlockSize)
 {
 	DWORD dwHash;
 	*pdwDirBlock = GfxHashDirBlock(ptCelContext, pdwBlockSize, ptCelData);
@@ -37,8 +36,7 @@ static DWORD __fastcall GfxHashKey(D2CELCONTEXT *ptCelContext, D2CELDATA *ptCelD
 	return ((((dwHash & 536805376) ^ (dwHash >> 8)) >> 8 ^ (dwHash & 2096896)) >> 8) ^ (dwHash & 8191);
 }
 
-D2GFXELEMENT * __fastcall GfxHashFind(D2GFXHASH *ptHashTable, D2CELCONTEXT *ptCelContext, DWORD *pdwDirBlock,
-	DWORD *pdwBlockSize, D2CELDATA *ptCelData)
+D2GFXELEMENT * __fastcall GfxHashFind(D2GFXHASH *ptHashTable, D2CELCONTEXT *ptCelContext, DWORD *pdwDirBlock, DWORD *pdwBlockSize, D2CELDATA *ptCelData)
 {
 	D2GFXELEMENT *ptElement;
 	D2UNITINFO *ptUnitInfo;
@@ -50,42 +48,24 @@ D2GFXELEMENT * __fastcall GfxHashFind(D2GFXHASH *ptHashTable, D2CELCONTEXT *ptCe
 	{
 		if (CELCONTEXT_ISOVERLAY(ptCelContext))
 		{
-			if (dwUnit == ptElement->adwTokens[0] &&
-				dwComponent == ptElement->adwTokens[1] &&
-				dwVariant == ptElement->adwTokens[2] &&
-				ptUnitInfo->dwModeToken == ptElement->adwTokens[3] &&
-				ptUnitInfo->dwWClassToken == ptElement->adwTokens[4] &&
-				ptCelContext->dwOverlayClass == ptElement->dwClass &&
-				*pdwDirBlock == ptElement->dwDirBlock)
+			if (dwUnit == ptElement->adwTokens[0] && dwComponent == ptElement->adwTokens[1] && dwVariant == ptElement->adwTokens[2] && ptUnitInfo->dwModeToken == ptElement->adwTokens[3] && ptUnitInfo->dwWClassToken == ptElement->adwTokens[4] && ptCelContext->dwOverlayClass == ptElement->dwClass && *pdwDirBlock == ptElement->dwDirBlock)
 				return ptElement;
 		}
 		else if (ptCelContext->dwUnitType == UNITGFX_ITEM || ptCelContext->dwUnitType == UNITGFX_MISSILE)
 		{
-			if (dwUnit == ptElement->adwTokens[0] &&
-				dwComponent == ptElement->adwTokens[1] &&
-				dwVariant == ptElement->adwTokens[2] &&
-				ptUnitInfo->dwModeToken == ptElement->adwTokens[3] &&
-				ptUnitInfo->dwWClassToken == ptElement->adwTokens[4] &&
-				ptCelContext->dwClassId == ptElement->dwClass &&
-				*pdwDirBlock == ptElement->dwDirBlock)
+			if (dwUnit == ptElement->adwTokens[0] && dwComponent == ptElement->adwTokens[1] && dwVariant == ptElement->adwTokens[2] && ptUnitInfo->dwModeToken == ptElement->adwTokens[3] && ptUnitInfo->dwWClassToken == ptElement->adwTokens[4] && ptCelContext->dwClassId == ptElement->dwClass && *pdwDirBlock == ptElement->dwDirBlock)
 				return ptElement;
 		}
 		else
 		{
-			if (dwUnit == ptElement->adwTokens[0] &&
-				dwComponent == ptElement->adwTokens[1] &&
-				dwVariant == ptElement->adwTokens[2] &&
-				ptUnitInfo->dwModeToken == ptElement->adwTokens[3] &&
-				ptUnitInfo->dwWClassToken == ptElement->adwTokens[4] &&
-				*pdwDirBlock == ptElement->dwDirBlock)
+			if (dwUnit == ptElement->adwTokens[0] && dwComponent == ptElement->adwTokens[1] && dwVariant == ptElement->adwTokens[2] && ptUnitInfo->dwModeToken == ptElement->adwTokens[3] && ptUnitInfo->dwWClassToken == ptElement->adwTokens[4] && *pdwDirBlock == ptElement->dwDirBlock)
 				return ptElement;
 		}
 	}
 	return NULL;
 }
 
-D2GFXELEMENT * __fastcall GfxHashAdd(void *pPool, D2GFXHASH *ptHashTable, D2GFXNODE *ptGfxNode,
-	D2CELCONTEXT *ptCelContext, D2CELDATA *ptCelData)
+D2GFXELEMENT * __fastcall GfxHashAdd(void *pPool, D2GFXHASH *ptHashTable, D2GFXNODE *ptGfxNode, D2CELCONTEXT *ptCelContext, D2CELDATA *ptCelData)
 {
 	D2GFXELEMENT *ptElement;
 	DWORD dwBlockSize;
@@ -143,9 +123,7 @@ static __inline void GfxHashFreeElement(void *pPool, D2GFXHASH *ptHashTable, D2G
 			lpParent = ((D2CEL *)lpbData)->ptSlot;
 #line 98
 			D2ASSERT(lpParent);
-			for (dwFrame = 0; dwFrame
-				< (DWORD)ptGfxNode->tGfxBlock.bCelsPerDirection * ptGfxNode->tGfxBlock.bNumDirections;
-				dwFrame++)
+			for (dwFrame = 0; dwFrame < (DWORD)ptGfxNode->tGfxBlock.bCelsPerDirection * ptGfxNode->tGfxBlock.bNumDirections; dwFrame++)
 			{
 				pCel = (D2CEL *)(lpbData + dwOffset);
 				if (pCel->ptSlot)
@@ -192,29 +170,25 @@ DWORD __fastcall GfxHashDirBlock(D2CELCONTEXT *ptCelContext, DWORD *pdwBlockSize
 		if (!ptCelContext->dwMode || ptCelContext->dwMode == 17 || (ptCelContext->dwFlags & 2))
 			*pdwBlockSize = 1;
 		if (!(ptCelData->bFlags & CELDATAFLAG_NOFILE))
-			dwDirection = CelGetGameDirection(ptCelContext->dwDirection,
-				ptCelData->tHeader[CELHDR_DIRS]);
+			dwDirection = CelGetGameDirection(ptCelContext->dwDirection, ptCelData->tHeader[CELHDR_DIRS]);
 		break;
 	case UNITGFX_MONSTER:
 		if (!(ptCelData->bFlags & CELDATAFLAG_NOFILE))
 		{
 			*pdwBlockSize = ptCelData->tHeader[CELHDR_DIRS] == 8 ? 4 : 1;
-			dwDirection = CelGetGameDirection(ptCelContext->dwDirection,
-				ptCelData->tHeader[CELHDR_DIRS]);
+			dwDirection = CelGetGameDirection(ptCelContext->dwDirection, ptCelData->tHeader[CELHDR_DIRS]);
 		}
 		break;
 	default:
 		*pdwBlockSize = 1;
 		if (ptCelContext->dwUnitType == UNITGFX_OBJECT)
 			break;
-		if (!(CELCONTEXT_ISOVERLAY(ptCelContext) || ptCelContext->dwUnitType == UNITGFX_ITEM ||
-			ptCelContext->dwUnitType == UNITGFX_MISSILE))
+		if (!(CELCONTEXT_ISOVERLAY(ptCelContext) || ptCelContext->dwUnitType == UNITGFX_ITEM || ptCelContext->dwUnitType == UNITGFX_MISSILE))
 			break;
 		if (ptCelContext->dwUnitType == UNITGFX_ITEM)
 			dwDirection = ptCelContext->dwDirection;
 		else if (!(ptCelData->bFlags & CELDATAFLAG_NOFILE))
-			dwDirection = CelGetGameDirection(ptCelContext->dwDirection,
-				ptCelData->tHeader[CELHDR_DIRS]);
+			dwDirection = CelGetGameDirection(ptCelContext->dwDirection, ptCelData->tHeader[CELHDR_DIRS]);
 		break;
 	}
 	if (!*pdwBlockSize)

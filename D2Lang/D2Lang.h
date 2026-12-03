@@ -120,8 +120,7 @@ void __fastcall StrDeleteTable(void);
 DWORD __stdcall StrHashString(const char *pszKey, DWORD dwTableSize);
 Unicode * __fastcall StrGetStringByKey(const char *pszKey);
 Unicode * __fastcall StrGetStringByIndex(WORD wStringId);
-void __stdcall StrComputeCRC(WORD *pusCRC, const BYTE *pbData, DWORD dwIndexStart,
-	DWORD dwIndexEnd);
+void __stdcall StrComputeCRC(WORD *pusCRC, const BYTE *pbData, DWORD dwIndexStart, DWORD dwIndexEnd);
 
 void __stdcall StrGetLanguageName(char *pszDst, int eField);
 int __cdecl StrGetUseLanguage(void);

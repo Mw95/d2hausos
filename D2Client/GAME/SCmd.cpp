@@ -514,8 +514,7 @@ static void __fastcall SCmdOnUnitSpawn(BYTE *pbCmd)
 	UNIT *ptUnit;
 	WORD wX = ptCmd->wX; WORD wY = ptCmd->wY; DWORD dwId = ptCmd->dwId; int bType = ptCmd->bType;
 
-	ptUnit = UnitCreateById(dwId, ptCmd->bClassId, wX, wY,
-		bType, 0);
+	ptUnit = UnitCreateById(dwId, ptCmd->bClassId, wX, wY, bType, 0);
 	if (ptUnit && ptUnit->eType == UNIT_MONSTER)
 		GfxUnitLoadAllMonsterSets(ptUnit);
 }
@@ -524,8 +523,7 @@ static void __fastcall SCmdOnObjectSpawn(BYTE *pbCmd)
 {
 	SCMD_4A *ptCmd = (SCMD_4A *)pbCmd;
 
-	UnitCreateObject(ptCmd->dwId, ptCmd->wClassId, ptCmd->wX, ptCmd->wY, ptCmd->bType, 0,
-		ptCmd->bMode, ptCmd->field_0d);
+	UnitCreateObject(ptCmd->dwId, ptCmd->wClassId, ptCmd->wX, ptCmd->wY, ptCmd->bType, 0, ptCmd->bMode, ptCmd->field_0d);
 }
 
 static void __fastcall SCmdOnQuestLogStates(BYTE *pbCmd)
@@ -727,9 +725,7 @@ static void __fastcall sSCmd_UnitChangeState(BYTE *pbCmd)
 	ptUnit = UnitGetFromId(dwId, ptCmd->bType);
 	if (!ptUnit)
 	{
-		FogErrorManagerLog(
-			"WARNING: sSCmd_UnitChangeState, Attempt to change state on a unit the client doesn't"
-			" have!  Type: %d, Id: %d\n", ptCmd->bType, dwId);
+		FogErrorManagerLog("WARNING: sSCmd_UnitChangeState, Attempt to change state on a unit the client doesn't" " have!  Type: %d, Id: %d\n", ptCmd->bType, dwId);
 		return;
 	}
 	PlrSkillsUpdateStatesFromServer(ptUnit, abData);
@@ -746,8 +742,7 @@ static void __fastcall sSCmd_UnitChangeStateVal(BYTE *pbCmd)
 	ptUnit = UnitGetFromId(dwId, ptCmd->bType);
 	if (!ptUnit)
 	{
-		FogErrorManagerLog("WARNING: sSCmd_UnitChangeStateVal, Attempt to change state on a unit the client"
-			" doesn't have!  Type: %d, Id: %d\n", ptCmd->bType, dwId);
+		FogErrorManagerLog("WARNING: sSCmd_UnitChangeStateVal, Attempt to change state on a unit the client" " doesn't have!  Type: %d, Id: %d\n", ptCmd->bType, dwId);
 		return;
 	}
 	PlrSkillsAddState(ptUnit, dwState, dwValue);
@@ -765,9 +760,7 @@ static void __fastcall sSCmd_UnitChangeStateValVal(BYTE *pbCmd)
 	ptUnit = UnitGetFromId(dwId, ptCmd->bType);
 	if (!ptUnit)
 	{
-		FogErrorManagerLog(
-			"WARNING: sSCmd_UnitChangeStateValVal, Attempt to change state on a unit the client"
-			" doesn't have!  Type: %d, Id: %d\n", ptCmd->bType, dwId);
+		FogErrorManagerLog("WARNING: sSCmd_UnitChangeStateValVal, Attempt to change state on a unit the client" " doesn't have!  Type: %d, Id: %d\n", ptCmd->bType, dwId);
 		return;
 	}
 	PlrSkillsAddStateTwoValues(ptUnit, dwState, dwValue1, dwValue2);
@@ -1327,8 +1320,7 @@ static void __fastcall SCmdOnMonsterSpawnUnique(BYTE *pbCmd)
 	tArgs.dwFlags = ptCmd->wFlags;
 	tArgs.dwPlayerId = ptCmd->dwPlayerId;
 	tArgs.dwMode = ptCmd->bMode;
-	ptUnit = UnitCreateMonster(&tArgs, ptCmd->abComponentVariations, ptCmd->abUniqueMods, wNameNumber,
-		0);
+	ptUnit = UnitCreateMonster(&tArgs, ptCmd->abComponentVariations, ptCmd->abUniqueMods, wNameNumber, 0);
 	if (ptUnit)
 	{
 		D2CommonStatsUnitSetValue(ptUnit, 7, 32768);
@@ -1387,9 +1379,7 @@ static void __fastcall SCmdOnRosterEntry(BYTE *pbCmd)
 	SCMD_54 *ptCmd = (SCMD_54 *)pbCmd;
 	char *pszText = ptCmd->szText;
 
-	RosterAddPlayer(ptCmd->dwUnitId, ptCmd->bClassId, (char *)ptCmd->abName, ptCmd->wLevel,
-		ptCmd->wParty, ptCmd->field_1a, ptCmd->wButton, ptCmd->field_1e, pszText,
-		pszText + strlen(pszText) + 1);
+	RosterAddPlayer(ptCmd->dwUnitId, ptCmd->bClassId, (char *)ptCmd->abName, ptCmd->wLevel, ptCmd->wParty, ptCmd->field_1a, ptCmd->wButton, ptCmd->field_1e, pszText, pszText + strlen(pszText) + 1);
 }
 
 static void __fastcall SCmdOnRosterRemove(BYTE *pbCmd)
@@ -1527,8 +1517,7 @@ static void __fastcall SCmdOnRosterPartyButton(BYTE *pbCmd)
 {
 	SCMD_68 *ptCmd = (SCMD_68 *)pbCmd;
 
-	RosterSetLevelPartyButton(ptCmd->dwUnitId, ptCmd->wParty, ptCmd->wLevel, ptCmd->field_09,
-		ptCmd->wButton);
+	RosterSetLevelPartyButton(ptCmd->dwUnitId, ptCmd->wParty, ptCmd->wLevel, ptCmd->field_09, ptCmd->wButton);
 }
 
 static void __fastcall SCmdOnTradeEvent(BYTE *pbCmd)
@@ -1606,8 +1595,7 @@ static void __fastcall SCmdOnMonRegionSeed(BYTE *pbCmd)
 	SCMD_55 *ptCmd = (SCMD_55 *)pbCmd;
 
 	MonRegionRegenerate(ptCmd->field_01);
-	GfxLoadActPaletteShifts(D2CommonDrlgGetActNum(0,
-		D2CommonDungeonRoomGetLevelId(D2CommonUnitGetPathRoom(UnitGetPlayer()))));
+	GfxLoadActPaletteShifts(D2CommonDrlgGetActNum(0, D2CommonDungeonRoomGetLevelId(D2CommonUnitGetPathRoom(UnitGetPlayer()))));
 }
 
 static void __fastcall SCmdOnRosterOrPetValues(BYTE *pbCmd)
@@ -1651,8 +1639,7 @@ static void __fastcall SCmdOnGuildSavePiece(BYTE *pbCmd)
 	SCMD_76 *ptCmd = (SCMD_76 *)pbCmd;
 
 	if (ptCmd->bCmd == 118)
-		GuildReceiveSavePiece(ptCmd->field_01, ptCmd->wChunkSize, ptCmd->wOffset, ptCmd->wTotalSize,
-			ptCmd->abChunk);
+		GuildReceiveSavePiece(ptCmd->field_01, ptCmd->wChunkSize, ptCmd->wOffset, ptCmd->wTotalSize, ptCmd->abChunk);
 }
 
 static void __fastcall SCmdOnGuildRosterPiece(BYTE *pbCmd)
@@ -1660,8 +1647,7 @@ static void __fastcall SCmdOnGuildRosterPiece(BYTE *pbCmd)
 	SCMD_76 *ptCmd = (SCMD_76 *)pbCmd;
 
 	if (ptCmd->bCmd == 123)
-		GuildReceiveRosterPiece(ptCmd->field_01, ptCmd->wChunkSize, ptCmd->wOffset, ptCmd->wTotalSize,
-			ptCmd->abChunk);
+		GuildReceiveRosterPiece(ptCmd->field_01, ptCmd->wChunkSize, ptCmd->wOffset, ptCmd->wTotalSize, ptCmd->abChunk);
 }
 
 static void __fastcall SCmdOnGuildCounter(BYTE *pbCmd)

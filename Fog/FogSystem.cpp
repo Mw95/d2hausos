@@ -31,8 +31,7 @@ unsigned __int64 __fastcall AsyncDataGetFreeDiskSpace(void)
 	return tFree.QuadPart;
 }
 
-void __cdecl AsyncDataGetMemoryStatus(DWORD *pdwAvailPhys, DWORD *pdwTotalPhys, DWORD *pdwAvailPageFile,
-	DWORD *pdwTotalPageFile)
+void __cdecl AsyncDataGetMemoryStatus(DWORD *pdwAvailPhys, DWORD *pdwTotalPhys, DWORD *pdwAvailPageFile, DWORD *pdwTotalPageFile)
 {
 	MEMORYSTATUS tStatus;
 

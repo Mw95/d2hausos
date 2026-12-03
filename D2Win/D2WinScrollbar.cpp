@@ -6,8 +6,7 @@ BOOL __fastcall D2WinScrollbarDraw(D2WINSCROLLBAR *ptScrollbarData);
 static BOOL __stdcall D2WinScrollbarMouseDown(_PARAMS *ptMsg);
 static BOOL __stdcall D2WinScrollbarMouseUp(_PARAMS *ptMsg);
 
-D2WINSCROLLBAR * __fastcall D2WinScrollbarCreate(int nX, int nY, int nWidth, int nHeight, HCELFILE hCelFile,
-	PFNWINMSG pfnCallback)
+D2WINSCROLLBAR * __fastcall D2WinScrollbarCreate(int nX, int nY, int nWidth, int nHeight, HCELFILE hCelFile, PFNWINMSG pfnCallback)
 {
 	D2WINSCROLLBAR *ptScrollbarData;
 
@@ -126,11 +125,9 @@ BOOL __fastcall D2WinScrollbarDraw(D2WINSCROLLBAR *ptScrollbarData)
 		}
 	}
 	tCelContext.dwFrame = ptScrollbarData->fUpHeld ? 2 : 0;
-	D2gfxScaleDrawCel(&tCelContext, nX, ptScrollbarData->nY - ptScrollbarData->nHeight + 9, -1,
-		5, 0);
+	D2gfxScaleDrawCel(&tCelContext, nX, ptScrollbarData->nY - ptScrollbarData->nHeight + 9, -1, 5, 0);
 	tCelContext.dwFrame = 4;
-	D2gfxScaleDrawCel(&tCelContext, nX, (ptScrollbarData->nHeight - 30) * ptScrollbarData->nValue
-		/ ptScrollbarData->nMaxValue - ptScrollbarData->nHeight + ptScrollbarData->nY + 19, -1, 5, 0);
+	D2gfxScaleDrawCel(&tCelContext, nX, (ptScrollbarData->nHeight - 30) * ptScrollbarData->nValue / ptScrollbarData->nMaxValue - ptScrollbarData->nHeight + ptScrollbarData->nY + 19, -1, 5, 0);
 	return TRUE;
 }
 

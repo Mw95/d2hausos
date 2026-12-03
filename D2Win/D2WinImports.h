@@ -61,10 +61,10 @@ extern "C" DWORD __stdcall D2gfxOrdinal10076(DWORD, DWORD, DWORD, DWORD, DWORD, 
 	D2gfxOrdinal10053((DWORD)(ptEnvInfo))
 #define D2gfxScaleDrawFrame(dwRect, bColor) \
 	D2gfxOrdinal10056((DWORD)(dwRect), (DWORD)(bColor))
-#define D2gfxScaleFillSpan(dwX1, dwY1, dwX2, dwY2, dwColor, dwMode) \
+#define D2gfxScaleFillSpan(dwX1, dwY1, dwX2, dwY2, dwColor, dwMode)                                \
 	D2gfxOrdinal10059((DWORD)(dwX1), (DWORD)(dwY1), (DWORD)(dwX2), (DWORD)(dwY2), (BYTE)(dwColor), \
 		(DWORD)(dwMode))
-#define D2gfxScaleDrawCel(dwCelContext, dwX, dwY, dwColor, dwMode, dwPreMap) \
+#define D2gfxScaleDrawCel(dwCelContext, dwX, dwY, dwColor, dwMode, dwPreMap)                                \
 	D2gfxOrdinal10076((DWORD)(dwCelContext), (DWORD)(dwX), (DWORD)(dwY), (DWORD)(dwColor), (DWORD)(dwMode), \
 		(DWORD)(dwPreMap))
 
@@ -73,11 +73,11 @@ extern "C" DWORD __stdcall D2CMPOrdinal10024(DWORD, DWORD, DWORD, DWORD, DWORD, 
 extern "C" DWORD __stdcall D2CMPOrdinal10032(DWORD);
 extern "C" DWORD __stdcall D2CMPOrdinal10046(DWORD);
 extern "C" DWORD __stdcall D2CMPOrdinal10051(DWORD);
-#define D2CMPPaletteFindNearest(pbPalette, dwEntries, nColor0, nColor1, nColor2) \
+#define D2CMPPaletteFindNearest(pbPalette, dwEntries, nColor0, nColor1, nColor2)                  \
 	D2CMPOrdinal10004((DWORD)(pbPalette), (DWORD)(dwEntries), (DWORD)(nColor0), (DWORD)(nColor1), \
 		(DWORD)(nColor2))
 #define D2CMPCelFileLoadSerialized(pFile, ppFile, dwUnused3, dwUnused4, nSpecVersion, dwUnused6) \
-	D2CMPOrdinal10024((DWORD)(pFile), (DWORD)(ppFile), (DWORD)(dwUnused3), (DWORD)(dwUnused4), \
+	D2CMPOrdinal10024((DWORD)(pFile), (DWORD)(ppFile), (DWORD)(dwUnused3), (DWORD)(dwUnused4),   \
 		(DWORD)(nSpecVersion), (DWORD)(dwUnused6))
 #define D2CMPCelFileFreeHardware(ptFile) \
 	((BOOL)D2CMPOrdinal10032((DWORD)(ptFile)))
@@ -131,16 +131,16 @@ extern "C" __declspec(dllimport) DWORD __fastcall D2LangOrdinal10055(DWORD, DWOR
 	((void *)Unicode::win2Unicode((Unicode *)(DWORD)(pszDst), (const char *)(DWORD)(pszSrc), (int)(nCount)))
 
 extern "C" DWORD __stdcall D2gfxOrdinal10078(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
-#define D2gfxScaleDrawSpriteRows(dwCelContext, dwX, dwY, dwFromBottom, dwRows, dwMode) \
+#define D2gfxScaleDrawSpriteRows(dwCelContext, dwX, dwY, dwFromBottom, dwRows, dwMode)          \
 	D2gfxOrdinal10078((DWORD)(dwCelContext), (DWORD)(dwX), (DWORD)(dwY), (DWORD)(dwFromBottom), \
 		(DWORD)(dwRows), (DWORD)(dwMode))
 extern "C" DWORD __stdcall D2gfxOrdinal10077(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
-#define D2gfxScaleDrawCelPalette(dwCelContext, dwX, dwY, dwColor, dwMode, dwPaletteIndex) \
+#define D2gfxScaleDrawCelPalette(dwCelContext, dwX, dwY, dwColor, dwMode, dwPaletteIndex)                   \
 	D2gfxOrdinal10077((DWORD)(dwCelContext), (DWORD)(dwX), (DWORD)(dwY), (DWORD)(dwColor), (DWORD)(dwMode), \
 		(DWORD)(dwPaletteIndex))
 extern "C" DWORD __cdecl D2gfxOrdinal10003(...);
 #define D2GfxGetDisplayType() \
-	((int)((DWORD (__stdcall *)(void))D2gfxOrdinal10003)())
+	((int)((DWORD(__stdcall *)(void))D2gfxOrdinal10003)())
 extern "C" DWORD __stdcall D2gfxOrdinal10079(DWORD, DWORD, DWORD);
 #define D2gfxScaleDrawSpriteShadow(dwCelContext, nX, dwY) \
 	D2gfxOrdinal10079((DWORD)(dwCelContext), (DWORD)(nX), (DWORD)(dwY))
@@ -173,7 +173,7 @@ extern "C" DWORD __stdcall D2gfxOrdinal10062(DWORD);
 	D2gfxOrdinal10062((DWORD)(dwArg))
 extern "C" DWORD __cdecl D2gfxOrdinal10051(...);
 #define D2GfxTestDisplayTypeGlideOrUp() \
-	((BOOL)((DWORD (__stdcall *)(void))D2gfxOrdinal10051)())
+	((BOOL)((DWORD(__stdcall *)(void))D2gfxOrdinal10051)())
 extern "C" DWORD __stdcall D2gfxOrdinal10050(DWORD);
 #define D2GfxReadScreenRgb(dwArg) \
 	D2gfxOrdinal10050((DWORD)(dwArg))
@@ -183,7 +183,7 @@ extern "C" DWORD __stdcall D2gfxOrdinal10000(DWORD, DWORD, DWORD, DWORD);
 	D2gfxOrdinal10000((DWORD)(hInstance), (DWORD)(pfnWndProc), (DWORD)(nDisplayType), (DWORD)(dwWindowed))
 extern "C" DWORD __cdecl D2gfxOrdinal10049(...);
 #define D2GfxEndFrameAndPresent() \
-	((BOOL)((DWORD (__stdcall *)(void))D2gfxOrdinal10049)())
+	((BOOL)((DWORD(__stdcall *)(void))D2gfxOrdinal10049)())
 extern "C" DWORD __fastcall D2GfxCutsceneCreateWindow(void);
 extern "C" DWORD __stdcall D2GfxCutsceneCloseWindow(DWORD);
 extern "C" DWORD __fastcall D2gfxOrdinal10048(void);
@@ -223,16 +223,16 @@ extern "C" DWORD __cdecl D2LangOrdinal10007(void);
 	Unicode::sprintf
 #define D2LangUnicodeDefaultConstructorClosureRaw D2LangOrdinal10017
 extern "C" DWORD __stdcall StormOrdinal412(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
-#define StormSMsgDispatchMessage(hWnd, uMsg, wParam, lParam, pfHandled, plResult) \
+#define StormSMsgDispatchMessage(hWnd, uMsg, wParam, lParam, pfHandled, plResult)          \
 	((BOOL)StormOrdinal412((DWORD)(hWnd), (DWORD)(uMsg), (DWORD)(wParam), (DWORD)(lParam), \
 		(DWORD)(pfHandled), (DWORD)(plResult)))
 extern "C" DWORD __stdcall StormOrdinal511(DWORD);
 #define StormSMsgBreakHandlerChain(ptParams) \
 	((BOOL)StormOrdinal511((DWORD)(ptParams)))
 extern "C" DWORD __fastcall FogOrdinal10080(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
-#define FogSafesockCreateFile(pszFileName, dwDesiredAccess, dwShareMode, lpSecurityAttributes, \
-		dwCreationDisposition, dwFlagsAndAttributes, hTemplateFile) \
-	((HANDLE)FogOrdinal10080((DWORD)(pszFileName), (DWORD)(dwDesiredAccess), (DWORD)(dwShareMode), \
+#define FogSafesockCreateFile(pszFileName, dwDesiredAccess, dwShareMode, lpSecurityAttributes,        \
+	dwCreationDisposition, dwFlagsAndAttributes, hTemplateFile)                                       \
+	((HANDLE)FogOrdinal10080((DWORD)(pszFileName), (DWORD)(dwDesiredAccess), (DWORD)(dwShareMode),    \
 		(DWORD)(lpSecurityAttributes), (DWORD)(dwCreationDisposition), (DWORD)(dwFlagsAndAttributes), \
 		(DWORD)(hTemplateFile)))
 extern "C" DWORD __fastcall FogOrdinal10082(DWORD);
@@ -246,16 +246,16 @@ extern "C" DWORD __fastcall D2soundOrdinal10034(DWORD);
 	D2soundOrdinal10034((DWORD)(dwState))
 extern "C" DWORD __cdecl D2soundOrdinal10065(...);
 #define D2SoundSmpMusicFade() \
-	((DWORD (__fastcall *)(void))D2soundOrdinal10065)()
+	((DWORD(__fastcall *)(void))D2soundOrdinal10065)()
 extern "C" DWORD __fastcall D2soundOrdinal10070(DWORD);
 #define D2SoundSetOptionsMusic(dwValue) \
 	D2soundOrdinal10070((DWORD)(dwValue))
 extern "C" DWORD __cdecl D2soundOrdinal10069(...);
 #define D2SoundGetOptionsMusic() \
-	((DWORD (__fastcall *)(void))D2soundOrdinal10069)()
+	((DWORD(__fastcall *)(void))D2soundOrdinal10069)()
 extern "C" DWORD __cdecl D2soundOrdinal10066(...);
 #define D2SoundFastIsActive() \
-	((BOOL)((DWORD (__fastcall *)(void))D2soundOrdinal10066)())
+	((BOOL)((DWORD(__fastcall *)(void))D2soundOrdinal10066)())
 
 extern "C" __declspec(dllimport) DWORD __stdcall ijlInit(DWORD);
 extern "C" __declspec(dllimport) DWORD __stdcall ijlFree(DWORD);

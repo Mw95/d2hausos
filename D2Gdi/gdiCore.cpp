@@ -122,8 +122,7 @@ static void __fastcall GdiCreateBackBuffer(BOOL fWide)
 	tBmi.bmiHeader.biBitCount = 8;
 	tBmi.bmiHeader.biCompression = BI_RGB;
 	hDC = GetDC(NULL);
-	ghBitmap = CreateDIBSection(hDC, (BITMAPINFO *)&tBmi, DIB_RGB_COLORS, (void **)&gpbOffscreenBuffer, NULL,
-		0);
+	ghBitmap = CreateDIBSection(hDC, (BITMAPINFO *)&tBmi, DIB_RGB_COLORS, (void **)&gpbOffscreenBuffer, NULL, 0);
 	ReleaseDC(NULL, hDC);
 	gptBlitTable->pfnSetSurface(gpbOffscreenBuffer, gnBufferWidth, gnBufferHeight, 0);
 }

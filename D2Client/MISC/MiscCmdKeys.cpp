@@ -341,8 +341,7 @@ void __fastcall CmdDrawScreen(void)
 		if (nRow == sgnCmdRow)
 		{
 			GfxDrawRect(28, nY - 17, 570, 18, 0, 1);
-			D2WinFontDrawText(D2LangStrGetStringByIndex(sgatCmdRows[nRow].wString), 40, nY, sgfCmdAssign ? 3 : 0,
-				0);
+			D2WinFontDrawText(D2LangStrGetStringByIndex(sgatCmdRows[nRow].wString), 40, nY, sgfCmdAssign ? 3 : 0, 0);
 		}
 		else
 			D2WinFontDrawText(D2LangStrGetStringByIndex(sgatCmdRows[nRow].wString), 40, nY, 0, 0);
@@ -378,8 +377,7 @@ void __fastcall CmdDrawScreen(void)
 	for (i = 0; i < 3; i++)
 	{
 		dwColour = i == sgnCmdButton ? sgatCmdButtons[i].dwColour : 4;
-		D2WinFontDrawText(D2LangStrGetStringByIndex(sgatCmdButtons[i].wString), sgatCmdButtons[i].nLeft + 10, 361,
-			dwColour, 0);
+		D2WinFontDrawText(D2LangStrGetStringByIndex(sgatCmdButtons[i].wString), sgatCmdButtons[i].nLeft + 10, 361, dwColour, 0);
 	}
 	if (GetTickCount() < sgdwCmdMessageTick + 2000)
 	{
@@ -513,8 +511,7 @@ static void __fastcall CmdUpdatePointer(int nX, int nY)
 		sgafCmdHeld[6] = sgfCmdDown;
 		for (i = 0; i < 3; i++)
 		{
-			if (nX >= sgatCmdButtons[i].nLeft && nX <= sgatCmdButtons[i].nRight
-				&& nY >= sgatCmdButtons[i].nTop && nY <= sgatCmdButtons[i].nBottom)
+			if (nX >= sgatCmdButtons[i].nLeft && nX <= sgatCmdButtons[i].nRight && nY >= sgatCmdButtons[i].nTop && nY <= sgatCmdButtons[i].nBottom)
 				break;
 		}
 		sgnCmdButton = i;
@@ -532,8 +529,7 @@ static int __fastcall CmdFindButtonAt(int nX, int nY)
 
 	for (i = 0; i < 3; i++)
 	{
-		if (nX >= sgatCmdButtons[i].nLeft && nX <= sgatCmdButtons[i].nRight
-			&& nY >= sgatCmdButtons[i].nTop && nY <= sgatCmdButtons[i].nBottom)
+		if (nX >= sgatCmdButtons[i].nLeft && nX <= sgatCmdButtons[i].nRight && nY >= sgatCmdButtons[i].nTop && nY <= sgatCmdButtons[i].nBottom)
 			break;
 	}
 	return i;
@@ -571,16 +567,13 @@ void __stdcall CmdOnMouseUp(_PARAMS *ptMsg)
 	}
 	nX = HelpMsgX(ptMsg);
 	nY = HelpMsgY(ptMsg);
-	if (sgafCmdHeld[0] && nX >= 28 && nX <= 598 && nY >= 50 && nY <= 320
-		&& CmdRowAt(nY) + sgnCmdTop == sgnCmdRow && (nX < 408) == sgnCmdBinding
-		&& sgatCmdRows[sgnCmdRow].dwCommand != 45)
+	if (sgafCmdHeld[0] && nX >= 28 && nX <= 598 && nY >= 50 && nY <= 320 && CmdRowAt(nY) + sgnCmdTop == sgnCmdRow && (nX < 408) == sgnCmdBinding && sgatCmdRows[sgnCmdRow].dwCommand != 45)
 		CmdAssignBegin();
 	if (sgafCmdHeld[6] && sgnCmdButton != 3)
 	{
 		for (i = 0; i < 3; i++)
 		{
-			if (nX >= sgatCmdButtons[i].nLeft && nX <= sgatCmdButtons[i].nRight
-				&& nY >= sgatCmdButtons[i].nTop && nY <= sgatCmdButtons[i].nBottom)
+			if (nX >= sgatCmdButtons[i].nLeft && nX <= sgatCmdButtons[i].nRight && nY >= sgatCmdButtons[i].nTop && nY <= sgatCmdButtons[i].nBottom)
 				break;
 		}
 		if (i == sgnCmdButton)
@@ -841,13 +834,11 @@ static void __stdcall CmdAssignOnKeyDown(_PARAMS *ptMsg)
 		}
 		else
 		{
-			if (UICmdTblSetKey(sgatCmdRows[sgnCmdRow].dwCommand, (DWORD)sgnCmdBinding, (WORD)ptMsg->dwWParam,
-				(WORD *)&dwMessage))
+			if (UICmdTblSetKey(sgatCmdRows[sgnCmdRow].dwCommand, (DWORD)sgnCmdBinding, (WORD)ptMsg->dwWParam, (WORD *)&dwMessage))
 			{
 				CmdAssignEnd();
 				SoundInstCreateOrReuse(2, NULL, 0, 0, 0);
-				if (ptMsg->dwWParam == 13 || ptMsg->dwWParam == 46 || ptMsg->dwWParam == 8
-					|| ptMsg->dwWParam == 32)
+				if (ptMsg->dwWParam == 13 || ptMsg->dwWParam == 46 || ptMsg->dwWParam == 8 || ptMsg->dwWParam == 32)
 					sgfCmdKeyArmed = FALSE;
 				else
 					sgfCmdKeyArmed = TRUE;
@@ -874,8 +865,7 @@ static void __stdcall CmdAssignOnKeyUp(_PARAMS *ptMsg)
 	dwMessage = 0;
 	if (sgfCmdKeyArmed)
 	{
-		if (UICmdTblSetKey(sgatCmdRows[sgnCmdRow].dwCommand, (DWORD)sgnCmdBinding, (WORD)ptMsg->dwWParam,
-			(WORD *)&dwMessage))
+		if (UICmdTblSetKey(sgatCmdRows[sgnCmdRow].dwCommand, (DWORD)sgnCmdBinding, (WORD)ptMsg->dwWParam, (WORD *)&dwMessage))
 		{
 			CmdAssignEnd();
 			SoundInstCreateOrReuse(2, NULL, 0, 0, 0);
@@ -960,8 +950,7 @@ static void __stdcall CmdAssignOnWheel(_PARAMS *ptMsg)
 		DWORD dwMessage;
 
 		dwMessage = 0;
-		if (UICmdTblSetKey(sgatCmdRows[sgnCmdRow].dwCommand, (DWORD)sgnCmdBinding,
-			(WORD)((nTurn < 0) + 259), (WORD *)&dwMessage))
+		if (UICmdTblSetKey(sgatCmdRows[sgnCmdRow].dwCommand, (DWORD)sgnCmdBinding, (WORD)((nTurn < 0) + 259), (WORD *)&dwMessage))
 			CmdAssignEnd();
 		else
 			CmdMessageSet(dwMessage);

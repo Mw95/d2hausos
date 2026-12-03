@@ -28,15 +28,13 @@ int __fastcall Direct3DDetect(HINSTANCE hInstance)
 		ptInfo = (VIDTSTSYSINFO *)FogErrorManagerGetSysInfo();
 		if (ptInfo->dwOsType == 3 && !(ptInfo->fVersion >= 5.0f))
 		{
-			FogErrorManagerLog(
-				"***** Windows NT versions less than 5.0 don't support Direct3D acceleration!");
+			FogErrorManagerLog("***** Windows NT versions less than 5.0 don't support Direct3D acceleration!");
 			return 0;
 		}
 		FogErrorManagerLog("Detecting boards which support Direct3D...");
 		sgnD3DDevices = 0;
 		SetLastError(0);
-		sghD3DWindow = CreateWindowExA(WS_EX_APPWINDOW, gszEnumClass, sgszD3DWindowName,
-			WS_POPUP | WS_MINIMIZE, 0, 0, 640, 480, NULL, NULL, hInstance, NULL);
+		sghD3DWindow = CreateWindowExA(WS_EX_APPWINDOW, gszEnumClass, sgszD3DWindowName, WS_POPUP | WS_MINIMIZE, 0, 0, 640, 480, NULL, NULL, hInstance, NULL);
 		if (!sghD3DWindow)
 		{
 			FogErrorManagerLog("***** Failed to create window for D3D enumeration= %d", GetLastError());
@@ -108,8 +106,7 @@ BOOL __stdcall sEnumerateD3DDevices(GUID *ptGuid, LPSTR pszDescription, LPSTR ps
 			ptInfo = (VIDTSTSYSINFO *)FogErrorManagerGetSysInfo();
 			if (sgnD3DDevices >= VIDTST_DISPLAYS)
 			{
-				FogErrorManagerLog("***** Exceeded Maximum Display Count (%d >= %d)", sgnD3DDevices,
-					VIDTST_DISPLAYS);
+				FogErrorManagerLog("***** Exceeded Maximum Display Count (%d >= %d)", sgnD3DDevices, VIDTST_DISPLAYS);
 				return FALSE;
 			}
 			ptInfoDev = &sgatD3DDevices[sgnD3DDevices];
@@ -147,8 +144,7 @@ BOOL __stdcall sEnumerateD3DDevices(GUID *ptGuid, LPSTR pszDescription, LPSTR ps
 				{
 					if (tId.dwDeviceId == 30720)
 					{
-						FogErrorManagerLog("\t\t%s is based on the Intel i740 chipset and has problems running "
-							"Diablo II under Direct3D.", ptInfoDev->szName);
+						FogErrorManagerLog("\t\t%s is based on the Intel i740 chipset and has problems running " "Diablo II under Direct3D.", ptInfoDev->szName);
 						break;
 					}
 				}
@@ -156,8 +152,7 @@ BOOL __stdcall sEnumerateD3DDevices(GUID *ptGuid, LPSTR pszDescription, LPSTR ps
 				{
 					if (tId.dwDeviceId == 214)
 					{
-						FogErrorManagerLog("\t\t%s is based on the Cirrus Logic 546X chipset and has problems "
-							"running Diablo II under Direct3D.", ptInfoDev->szName);
+						FogErrorManagerLog("\t\t%s is based on the Cirrus Logic 546X chipset and has problems " "running Diablo II under Direct3D.", ptInfoDev->szName);
 						break;
 					}
 				}
@@ -165,8 +160,7 @@ BOOL __stdcall sEnumerateD3DDevices(GUID *ptGuid, LPSTR pszDescription, LPSTR ps
 				{
 					if (tId.dwDeviceId == 25350)
 					{
-						FogErrorManagerLog("\t\t%s is based on the SiS 530 chipset and has problems running "
-							"Diablo II under Direct3D.", ptInfoDev->szName);
+						FogErrorManagerLog("\t\t%s is based on the SiS 530 chipset and has problems running " "Diablo II under Direct3D.", ptInfoDev->szName);
 						break;
 					}
 				}
@@ -174,19 +168,13 @@ BOOL __stdcall sEnumerateD3DDevices(GUID *ptGuid, LPSTR pszDescription, LPSTR ps
 				{
 					if (tId.dwDeviceId == 15623)
 					{
-						FogErrorManagerLog(
-							"\t\t%s is based on the FireGL 1000 Pro chipset and has problems running "
-							"Diablo II under Direct3D.", ptInfoDev->szName);
+						FogErrorManagerLog("\t\t%s is based on the FireGL 1000 Pro chipset and has problems running " "Diablo II under Direct3D.", ptInfoDev->szName);
 						break;
 					}
 				}
-				else if ((tId.dwVendorId == 4634 && (tId.dwDeviceId == 1 || tId.dwDeviceId == 2
-					|| tId.dwDeviceId == 3 || tId.dwDeviceId == 5))
-					|| (tId.dwVendorId == 4418 && tId.dwDeviceId == 25661)
-					|| (tId.dwVendorId == 4313 && tId.dwDeviceId == 34342))
+				else if ((tId.dwVendorId == 4634 && (tId.dwDeviceId == 1 || tId.dwDeviceId == 2 || tId.dwDeviceId == 3 || tId.dwDeviceId == 5)) || (tId.dwVendorId == 4418 && tId.dwDeviceId == 25661) || (tId.dwVendorId == 4313 && tId.dwDeviceId == 34342))
 				{
-					FogErrorManagerLog("\t\t%s is based on a 3Dfx chipset and has limited texturing capabilities "
-						"under Direct3D.", ptInfoDev->szName);
+					FogErrorManagerLog("\t\t%s is based on a 3Dfx chipset and has limited texturing capabilities " "under Direct3D.", ptInfoDev->szName);
 					break;
 				}
 				dwVendor = tId.dwVendorId;
@@ -201,15 +189,13 @@ BOOL __stdcall sEnumerateD3DDevices(GUID *ptGuid, LPSTR pszDescription, LPSTR ps
 				VidTstLogDDrawError("Failed to get D3D interface", hResult);
 				break;
 			}
-			hResult = sgpD3DDDraw4->lpVtbl->pfnSetCooperativeLevel(sgpD3DDDraw4, sghD3DWindow,
-				VIDTST_COOPERATIVE);
+			hResult = sgpD3DDDraw4->lpVtbl->pfnSetCooperativeLevel(sgpD3DDDraw4, sghD3DWindow, VIDTST_COOPERATIVE);
 			if (hResult != 0)
 			{
 				VidTstLogDDrawError("SetCooperativeLevel failed", hResult);
 				break;
 			}
-			hResult = sgpD3DDDraw4->lpVtbl->pfnEnumDisplayModes(sgpD3DDDraw4, 0, NULL, ptInfoDev,
-				(PFNVTENUMMODES)VidTstEnumD3DModes);
+			hResult = sgpD3DDDraw4->lpVtbl->pfnEnumDisplayModes(sgpD3DDDraw4, 0, NULL, ptInfoDev, (PFNVTENUMMODES)VidTstEnumD3DModes);
 			if (hResult != 0)
 			{
 				VidTstLogDDrawError("IDirectDraw_EnumDisplayModes", hResult);
@@ -261,8 +247,7 @@ BOOL __stdcall sEnumerateD3DDevices(GUID *ptGuid, LPSTR pszDescription, LPSTR ps
 				break;
 
 			ptMode = &ptInfoDev->atModes[ptInfoDev->nModes - 1];
-			hResult = sgpD3DDDraw4->lpVtbl->pfnSetDisplayMode(sgpD3DDDraw4, ptMode->dwWidth, ptMode->dwHeight,
-				ptMode->dwBits, ptMode->dwRate, 0);
+			hResult = sgpD3DDDraw4->lpVtbl->pfnSetDisplayMode(sgpD3DDDraw4, ptMode->dwWidth, ptMode->dwHeight, ptMode->dwBits, ptMode->dwRate, 0);
 			if (hResult != 0)
 			{
 				VidTstLogDDrawError("IDirectDraw4_SetDisplayMode", hResult);
@@ -350,56 +335,47 @@ BOOL __stdcall sEnumerateD3DDevices(GUID *ptGuid, LPSTR pszDescription, LPSTR ps
 
 				ptInfoDev->dwVidMemTotal = tCaps.dwVidMemTotal;
 				ptInfoDev->dwVidMemFree = tCaps.dwVidMemFree;
-				FogErrorManagerLog("\t\tVideo Memory Total= %2.3f MB, Free= %2.3f MB",
-					ptInfoDev->dwVidMemTotal / VIDTST_MB, tCaps.dwVidMemFree / VIDTST_MB);
+				FogErrorManagerLog("\t\tVideo Memory Total= %2.3f MB, Free= %2.3f MB", ptInfoDev->dwVidMemTotal / VIDTST_MB, tCaps.dwVidMemFree / VIDTST_MB);
 				VTDDSCAPS tMemCaps;
 
 				memset(&tMemCaps, 0, sizeof(tMemCaps));
 				tMemCaps.field_00 = 20480;
-				hResult = sgpD3DDDraw4->lpVtbl->field_5c(sgpD3DDDraw4, &tMemCaps, &ptInfoDev->dwTexMemTotal,
-					&ptInfoDev->dwTexMemFree);
+				hResult = sgpD3DDDraw4->lpVtbl->field_5c(sgpD3DDDraw4, &tMemCaps, &ptInfoDev->dwTexMemTotal, &ptInfoDev->dwTexMemFree);
 				if (hResult != 0)
 				{
 					VidTstLogDDrawError("Failed to get available texture memory", hResult);
 					break;
 				}
-				FogErrorManagerLog("\t\tTexture Memory Total= %2.3f MB, Free= %2.3f MB",
-					ptInfoDev->dwTexMemTotal / VIDTST_MB, ptInfoDev->dwTexMemFree / VIDTST_MB);
+				FogErrorManagerLog("\t\tTexture Memory Total= %2.3f MB, Free= %2.3f MB", ptInfoDev->dwTexMemTotal / VIDTST_MB, ptInfoDev->dwTexMemFree / VIDTST_MB);
 				memset(&tMemCaps, 0, sizeof(tMemCaps));
 				tMemCaps.field_00 = 268455936;
-				hResult = sgpD3DDDraw4->lpVtbl->field_5c(sgpD3DDDraw4, &tMemCaps, &ptInfoDev->dwLocalTotal,
-					&ptInfoDev->dwLocalFree);
+				hResult = sgpD3DDDraw4->lpVtbl->field_5c(sgpD3DDDraw4, &tMemCaps, &ptInfoDev->dwLocalTotal, &ptInfoDev->dwLocalFree);
 				if (hResult != 0)
 				{
 					VidTstLogDDrawError("Failed to get available local texture memory", hResult);
 					break;
 				}
-				FogErrorManagerLog("\t\t\tLocal Total= %2.3f MB, Free= %2.3f MB",
-					ptInfoDev->dwLocalTotal / VIDTST_MB, ptInfoDev->dwLocalFree / VIDTST_MB);
+				FogErrorManagerLog("\t\t\tLocal Total= %2.3f MB, Free= %2.3f MB", ptInfoDev->dwLocalTotal / VIDTST_MB, ptInfoDev->dwLocalFree / VIDTST_MB);
 				if ((tCaps.field_08 & 512) && (tHal.dwTexMemFlags & 4096))
 				{
 					ptInfoDev->dwFlags |= gdwBitMasks[1];
 					memset(&tMemCaps, 0, sizeof(tMemCaps));
 					tMemCaps.field_00 = 536891392;
-					hResult = sgpD3DDDraw4->lpVtbl->field_5c(sgpD3DDDraw4, &tMemCaps, &ptInfoDev->dwAgpTotal,
-						&ptInfoDev->dwAgpFree);
+					hResult = sgpD3DDDraw4->lpVtbl->field_5c(sgpD3DDDraw4, &tMemCaps, &ptInfoDev->dwAgpTotal, &ptInfoDev->dwAgpFree);
 					if (hResult != 0)
 						VidTstLogDDrawError("Failed to get available AGP texture memory", hResult);
 					else
-						FogErrorManagerLog("\t\t\tAGP Total= %2.3f MB, Free= %2.3f MB",
-							ptInfoDev->dwAgpTotal / VIDTST_MB, ptInfoDev->dwAgpFree / VIDTST_MB);
+						FogErrorManagerLog("\t\t\tAGP Total= %2.3f MB, Free= %2.3f MB", ptInfoDev->dwAgpTotal / VIDTST_MB, ptInfoDev->dwAgpFree / VIDTST_MB);
 				}
 				else
 					FogErrorManagerLog("\t\t\tDoes not support texturing from AGP memory.");
 				if (ptInfoDev->dwTexMemFree < 6291456)
 				{
-					FogErrorManagerLog("\t\tDoesn't have enough free texture memory (%.1f MB) to adequately run "
-						"Diablo II!", 6.0);
+					FogErrorManagerLog("\t\tDoesn't have enough free texture memory (%.1f MB) to adequately run " "Diablo II!", 6.0);
 					break;
 				}
 
-				hResult = ptDevice->lpVtbl->pfnEnumTextureFormats(ptDevice, (PFNVTENUMTEXTURES)VidTstEnumD3DTextures,
-					ptInfoDev);
+				hResult = ptDevice->lpVtbl->pfnEnumTextureFormats(ptDevice, (PFNVTENUMTEXTURES)VidTstEnumD3DTextures, ptInfoDev);
 				if (hResult != 0)
 				{
 					VidTstLogD3DError("EnumTextureFormats() failed", hResult);
@@ -422,8 +398,7 @@ BOOL __stdcall sEnumerateD3DDevices(GUID *ptGuid, LPSTR pszDescription, LPSTR ps
 					gatVideoSlots[2].dwVendorId = ptInfoDev->dwVendorId;
 					gatVideoSlots[2].dwDeviceId = ptInfoDev->dwDeviceId;
 					strcpy(gatVideoSlots[2].szName, ptInfoDev->szName);
-					if ((float)ptInfoDev->dwLocalFree < 11534336.0f
-						|| (float)ptInfo->dwTotalPhysMemory < 66060288.0f)
+					if ((float)ptInfoDev->dwLocalFree < 11534336.0f || (float)ptInfo->dwTotalPhysMemory < 66060288.0f)
 						nRecommend = 1;
 					else
 						nRecommend = 2;
@@ -437,8 +412,7 @@ BOOL __stdcall sEnumerateD3DDevices(GUID *ptGuid, LPSTR pszDescription, LPSTR ps
 					gatVideoSlots[3].dwVendorId = ptInfoDev->dwVendorId;
 					gatVideoSlots[3].dwDeviceId = ptInfoDev->dwDeviceId;
 					strcpy(gatVideoSlots[3].szName, ptInfoDev->szName);
-					if ((float)ptInfoDev->dwLocalFree < 11534336.0f
-						|| (float)ptInfo->dwTotalPhysMemory < 66060288.0f)
+					if ((float)ptInfoDev->dwLocalFree < 11534336.0f || (float)ptInfo->dwTotalPhysMemory < 66060288.0f)
 						nRecommend = 1;
 					else
 						nRecommend = 2;
@@ -513,8 +487,7 @@ BOOL __stdcall VidTstEnumD3DModes(VTSURFDESC *ptDesc, VTD3DDEVICEINFO *ptDevice)
 			return FALSE;
 		if (ptDevice->nModes >= VIDTST_MODES)
 		{
-			FogErrorManagerLog("***** Exceeded Maximum Display Mode Count (%d >= %d)", ptDevice->nModes,
-				VIDTST_MODES);
+			FogErrorManagerLog("***** Exceeded Maximum Display Mode Count (%d >= %d)", ptDevice->nModes, VIDTST_MODES);
 			if (ptD3DDevice)
 			{
 				ptD3DDevice->lpVtbl->field_08(ptD3DDevice);
@@ -530,11 +503,9 @@ BOOL __stdcall VidTstEnumD3DModes(VTSURFDESC *ptDesc, VTD3DDEVICEINFO *ptDevice)
 			dwFlags = gdwBitMasks[2];
 		else if (ptDesc->dwBits == 24 && ptDesc->dwWidth == 640 && ptDesc->dwHeight == 480)
 			dwFlags = gdwBitMasks[3];
-		else if (ptDesc->dwBits == 16 && ptDesc->dwWidth == sgadwD3DWidths[0]
-			&& ptDesc->dwHeight == sgadwD3DHeights[0])
+		else if (ptDesc->dwBits == 16 && ptDesc->dwWidth == sgadwD3DWidths[0] && ptDesc->dwHeight == sgadwD3DHeights[0])
 			dwFlags = gdwBitMasks[1];
-		else if (ptDesc->dwBits == 16 && ptDesc->dwWidth == sgadwD3DWidths[1]
-			&& ptDesc->dwHeight == sgadwD3DHeights[1])
+		else if (ptDesc->dwBits == 16 && ptDesc->dwWidth == sgadwD3DWidths[1] && ptDesc->dwHeight == sgadwD3DHeights[1])
 			dwFlags = gdwBitMasks[0];
 		else
 			return TRUE;
@@ -546,8 +517,7 @@ BOOL __stdcall VidTstEnumD3DModes(VTSURFDESC *ptDesc, VTD3DDEVICEINFO *ptDevice)
 				VidTstLogDDrawError("SetCooperativeLevel (mode enumeration) failed!", hResult);
 				break;
 			}
-			hResult = sgpD3DDDraw4->lpVtbl->pfnSetDisplayMode(sgpD3DDDraw4, ptDesc->dwWidth, ptDesc->dwHeight,
-				ptDesc->dwBits, ptDesc->dwRate, 0);
+			hResult = sgpD3DDDraw4->lpVtbl->pfnSetDisplayMode(sgpD3DDDraw4, ptDesc->dwWidth, ptDesc->dwHeight, ptDesc->dwBits, ptDesc->dwRate, 0);
 			if (hResult != 0)
 			{
 				VidTstLogDDrawError("SetDisplayMode (mode enumeration) failed!", hResult);
@@ -620,9 +590,7 @@ HRESULT __stdcall VidTstEnumD3DTextures(VTPIXELFORMAT *ptFormat, VTD3DDEVICEINFO
 {
 	if (!ptDevice)
 		return 1;
-	if (ptFormat->field_04 == sgt1555Format.field_04 && ptFormat->field_0c == sgt1555Format.field_0c
-		&& ptFormat->field_10 == sgt1555Format.field_10 && ptFormat->field_14 == sgt1555Format.field_14
-		&& ptFormat->field_18 == sgt1555Format.field_18 && ptFormat->field_1c == sgt1555Format.field_1c)
+	if (ptFormat->field_04 == sgt1555Format.field_04 && ptFormat->field_0c == sgt1555Format.field_0c && ptFormat->field_10 == sgt1555Format.field_10 && ptFormat->field_14 == sgt1555Format.field_14 && ptFormat->field_18 == sgt1555Format.field_18 && ptFormat->field_1c == sgt1555Format.field_1c)
 		ptDevice->dwFlags |= gdwBitMasks[9];
 	return 1;
 }

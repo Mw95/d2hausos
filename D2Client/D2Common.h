@@ -283,8 +283,7 @@ struct ITEMTYPEDATA
 };
 typedef struct ITEMTYPEDATA ITEMTYPEDATA, *PTITEMTYPEDATA;
 struct ITEMSTXT;
-typedef DWORD (__fastcall *PFNITEMCOSTCALC)(struct UNIT *hItem, struct ITEMSTXT *ptItemStats, DWORD dwCost,
-	DWORD dwModType);
+typedef DWORD (__fastcall *PFNITEMCOSTCALC)(struct UNIT *hItem, struct ITEMSTXT *ptItemStats, DWORD dwCost, DWORD dwModType);
 struct ITEMTRANSLATEREC
 {
  	DWORD		field_00;
@@ -843,18 +842,14 @@ PTENV __fastcall DungeonActGetEnv(PTACT ptAct);
 DWORD __stdcall DungeonRoomGetLevelId(struct DUNGEONROOM *ptRoom);
 void __fastcall CollisnFree(void *pPool, GAMEROOM *ptRoom);
 void __fastcall CollisnNew(void *pPool, GAMEROOM *ptRoom);
-void __fastcall CollisnReplaceTile(struct DUNGEONROOM *ptRoom, struct DRLGTILE *ptTile,
-	void *hNewTile);
+void __fastcall CollisnReplaceTile(struct DUNGEONROOM *ptRoom, struct DRLGTILE *ptTile, void *hNewTile);
 BOOL __fastcall DungeonCoordsContain(PTCOLCOORDS ptCoords, int nX, int nY);
 DWORD __stdcall DungeonRoomGetFirstTileArray(GAMEROOM *ptRoom, DWORD *pdwOut);
 DWORD __stdcall DungeonRoomGetSecondTileArray(GAMEROOM *ptRoom, DWORD *pdwOut);
 DWORD __stdcall DungeonRoomGetThirdTileArray(GAMEROOM *ptRoom, DWORD *pdwOut);
-WORD __fastcall CollisnMoveSizeRooms(GAMEROOM *hRoom, int nX, int nY, GAMEROOM *hRoomNew, int nNewX,
-	int nNewY, int nSize, DWORD dwPattern, DWORD dwTestPattern);
-WORD __fastcall CollisnPlaceSizeRooms(GAMEROOM *hRoom, int nX, int nY, GAMEROOM *hRoomNew, int nNewX,
-	int nNewY, int nSize, DWORD dwPattern);
-DWORD __fastcall CollisnMovePatternRooms(GAMEROOM *hRoom, int nX, int nY, GAMEROOM *hRoomNew, int nNewX,
-	int nNewY, int ePattern, DWORD dwPattern, DWORD dwTestPattern);
+WORD __fastcall CollisnMoveSizeRooms(GAMEROOM *hRoom, int nX, int nY, GAMEROOM *hRoomNew, int nNewX, int nNewY, int nSize, DWORD dwPattern, DWORD dwTestPattern);
+WORD __fastcall CollisnPlaceSizeRooms(GAMEROOM *hRoom, int nX, int nY, GAMEROOM *hRoomNew, int nNewX, int nNewY, int nSize, DWORD dwPattern);
+DWORD __fastcall CollisnMovePatternRooms(GAMEROOM *hRoom, int nX, int nY, GAMEROOM *hRoomNew, int nNewX, int nNewY, int ePattern, DWORD dwPattern, DWORD dwTestPattern);
 void __fastcall PathUtilClampStep(int *pnX, int *pnY);
 void __fastcall PathUtilGetDirections(struct TARGETCOORD tFrom, struct TARGETCOORD tTo, int *pnOut);
 
@@ -1270,17 +1265,12 @@ struct DRLGVERTEX
 };
 typedef struct DRLGVERTEX DRLGVERTEX, *PTDRLGVERTEX;
 
-typedef BOOL (__fastcall *PFNTILESUBTEST)(struct DRLGLEVEL *ptLevel, int nX,
-	int nY);
-typedef BOOL (__fastcall *PFNTILESUBFIT)(struct DRLGLEVEL *ptLevel, int nX, int nY, int nDef, int nGrow,
-	int bSides);
-typedef BOOL (__fastcall *PFNTILESUBCHECK)(struct DRLGLEVEL *ptLevel, int nX, int nY, int nDest, int nMask,
-	int nCell);
+typedef BOOL (__fastcall *PFNTILESUBTEST)(struct DRLGLEVEL *ptLevel, int nX, int nY);
+typedef BOOL (__fastcall *PFNTILESUBFIT)(struct DRLGLEVEL *ptLevel, int nX, int nY, int nDef, int nGrow, int bSides);
+typedef BOOL (__fastcall *PFNTILESUBCHECK)(struct DRLGLEVEL *ptLevel, int nX, int nY, int nDest, int nMask, int nCell);
 typedef int (__fastcall *PFNTILESUBDEF)(int nGroup, int nSub);
-typedef void (__fastcall *PFNTILESUBCELL)(struct DRLGLEVEL *ptLevel, int nX,
-	int nY);
-typedef void (__fastcall *PFNTILESUBSTAMP)(struct DRLGLEVEL *ptLevel, int nX, int nY, int nDef, int nFile,
-	BOOL fBorder);
+typedef void (__fastcall *PFNTILESUBCELL)(struct DRLGLEVEL *ptLevel, int nX, int nY);
+typedef void (__fastcall *PFNTILESUBSTAMP)(struct DRLGLEVEL *ptLevel, int nX, int nY, int nDef, int nFile, BOOL fBorder);
 struct TILESUBCTX
 {
  	struct DRLGLEVEL	*ptLevel;
@@ -1546,8 +1536,7 @@ struct PRESETUNIT
 };
 typedef struct PRESETUNIT PRESETUNIT, *PTPRESETUNIT;
 
-PTPRESETUNIT __fastcall DrlgRoomNewPresetUnit(ROOM *ptRoom, void *pPool, int nType, int nId, int nMode,
-	int nX, int nY);
+PTPRESETUNIT __fastcall DrlgRoomNewPresetUnit(ROOM *ptRoom, void *pPool, int nType, int nId, int nMode, int nX, int nY);
 
 struct PRESETCLUSTER
 {
@@ -1581,8 +1570,7 @@ struct PRESETDS1
 };
 typedef struct PRESETDS1 PRESETDS1, *PTPRESETDS1;
 
-void __fastcall PresetLoadFile(PTPRESETDS1 *pptFile, struct HD2ARCHIVE__ *hArchive,
-	const char *pszFileName);
+void __fastcall PresetLoadFile(PTPRESETDS1 *pptFile, struct HD2ARCHIVE__ *hArchive, const char *pszFileName);
 void __fastcall PresetFreeFile(PTPRESETDS1 *pptFile);
 
 #define GUILD_POST_BUFFER_SIZE	1024
@@ -1690,8 +1678,7 @@ PTINVLISTNODE __stdcall INVENTORYListFindNode(void *ptContainer, HUNIT hItem);
 void __stdcall ITEMSGetTypeInvWidthHeight(HUNIT hItem, BYTE *pbInvWidth, BYTE *pbInvHeight);
 BYTE __stdcall ITEMSGetTypeComponent(HUNIT hItem);
 DWORD __stdcall ITEMSTestTypeBodyLocEqual(HUNIT hItem, DWORD dwValue);
-DWORD __stdcall ITEMSTestFitsInventorySpace(HUNIT hItem, HUNIT hOwner, int *pnFitsWidth, int *pnFitsHeight,
-	int *pnFitsCount);
+DWORD __stdcall ITEMSTestFitsInventorySpace(HUNIT hItem, HUNIT hOwner, int *pnFitsWidth, int *pnFitsHeight, int *pnFitsCount);
 DWORD __stdcall ITEMSIsArmor(HUNIT hItem);
 BOOL __stdcall ITEMSTestEffectsActive(HUNIT hItem);
 DWORD __stdcall ITEMSGetTypeBelt(HUNIT hItem);
@@ -1702,13 +1689,11 @@ void __stdcall UnitSetY(PTUNIT ptUnit, DWORD dwY);
 int __stdcall UnitGetInvRecordIndex(HUNIT hUnit, BYTE bPage);
 DWORD __stdcall UnitGetItemCodeValue(HUNIT hItem);
 BOOL __stdcall COMPOSITTestSlotMember(int nSlot);
-DWORD __stdcall COMPOSITGetUnitWeaponClass(PTUNIT hUnit, DWORD dwInventory, DWORD dwIndexOut, DWORD dwMode,
-	DWORD dwTranslateMode);
+DWORD __stdcall COMPOSITGetUnitWeaponClass(PTUNIT hUnit, DWORD dwInventory, DWORD dwIndexOut, DWORD dwMode, DWORD dwTranslateMode);
 PTINVLISTNODE __stdcall INVENTORYNodeGetNext(PTINVLISTNODE ptNode);
 HUNIT __stdcall INVENTORYNodeGetKeyA(PTINVLISTNODE ptNode);
 
-void __cdecl LoggingWrite(int nArg1, int nArg2, int nArg3, DWORD dwFlags, const char *pszFile, int nLine,
-	const char *pszFormat, ...);
+void __cdecl LoggingWrite(int nArg1, int nArg2, int nArg3, DWORD dwFlags, const char *pszFile, int nLine, const char *pszFormat, ...);
 
 PTSKILL __fastcall SkillsHeadGetLeftSkill(PTSKILLHEAD ptInfo);
 PTSKILL __fastcall SkillsHeadGetRightSkill(PTSKILLHEAD ptInfo);
@@ -1718,8 +1703,7 @@ DWORD __stdcall SkillsGetNodeType(HSKILL hSkill);
 
 BOOL __fastcall StatsUnitTestFalse(HUNIT hUnit);
 
-BOOL __fastcall StatsTestStateInSet(int nShift, DWORD dwFlagBlock0, DWORD dwFlagBlock1, DWORD dwFlagBlock2,
-	DWORD dwFlagBlock3, DWORD dwFlagBlock4);
+BOOL __fastcall StatsTestStateInSet(int nShift, DWORD dwFlagBlock0, DWORD dwFlagBlock1, DWORD dwFlagBlock2, DWORD dwFlagBlock3, DWORD dwFlagBlock4);
 
 void __stdcall StatsUnitSetActiveStateBit(HUNIT hUnit, int nShift, BOOL fSet);
 void __stdcall StepLeaveRoom(PTPATH ptPath);

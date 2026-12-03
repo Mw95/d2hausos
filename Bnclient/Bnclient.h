@@ -141,8 +141,7 @@ struct BNCLIENTINTERFACE
  	BOOL		(__fastcall *pfnGetError)(BNERRINFO *errInfo);
  	BOOL		(__fastcall *pfnRequestFile)(const char *pszFile, DWORD dwKind);
  	BOOL		(__fastcall *pfnSend15)(void);
- 	BOOL		(__fastcall *pfnSend1C)(const char *pszFirst, const char *pszSecond,
-						const char *pszThird);
+ 	BOOL		(__fastcall *pfnSend1C)(const char *pszFirst, const char *pszSecond, const char *pszThird);
  	BYTE *		(__fastcall *pfnRequest09)(const char *pszFirst, const char *pszSecond);
  	BOOL		(__fastcall *pfnSend22)(const char *pszFirst, const char *pszSecond);
  	BYTE *		(__fastcall *pfnRequestRealmList)(const char *pszText);
@@ -150,8 +149,7 @@ struct BNCLIENTINTERFACE
  	BOOL		(__fastcall *pfnApplyPatch)(int *pnStatus);
  	DWORD		(__fastcall *pfnGetProgress)(void);
  	unsigned long (__fastcall *pfnDownloadPatch)(const char *pszList, DWORD dwLength);
- 	BOOL		(__fastcall *pfnEnterChat)(const char *pszFirst, const char *pszSecond,
-						DWORD dwThird, const char *pszFourth);
+ 	BOOL		(__fastcall *pfnEnterChat)(const char *pszFirst, const char *pszSecond, DWORD dwThird, const char *pszFourth);
  	BOOL		(__fastcall *pfnLeaveChannel)(void);
  	int			(__fastcall *pfnZero)(void);
  	BOOL		(__fastcall *pfnCreateAccount)(const char *pszFirst, const char *pszSecond);
@@ -162,12 +160,9 @@ struct BNCLIENTINTERFACE
  	BOOL		(__fastcall *pfnIsConnected)(void);
  	BOOL		(__fastcall *pfnSend16)(DWORD dwFirst, BOOL fSecond);
  	void		(__fastcall *pfnCancelDownload)(void);
- 	int			(__fastcall *pfnSend27)(const char *pszSubject, DWORD dwCount,
-						const char **ppszKeys, const char **ppszValues);
- 	BOOL		(__fastcall *pfnSend26)(const char *pszSubject, DWORD dwCount, DWORD dwId,
-						const char **ppszKeys);
- 	BOOL		(__fastcall *pfnReadUserData)(DWORD dwCount, DWORD dwId, char **ppszValues,
-						DWORD *pdwSizes);
+ 	int			(__fastcall *pfnSend27)(const char *pszSubject, DWORD dwCount, const char **ppszKeys, const char **ppszValues);
+ 	BOOL		(__fastcall *pfnSend26)(const char *pszSubject, DWORD dwCount, DWORD dwId, const char **ppszKeys);
+ 	BOOL		(__fastcall *pfnReadUserData)(DWORD dwCount, DWORD dwId, char **ppszValues, DWORD *pdwSizes);
  	void		(__fastcall *pfnGetStage)(int *pState);
  	void		(__cdecl *pfnLogPrintf)(const char *pszFormat, ...);
  	BOOL		(__cdecl *pfnLogControl)(int nWhat, int nValue);
@@ -230,8 +225,7 @@ void __fastcall BnSendCreateCharacter(const char *pszFirst, const char *pszSecon
 void __fastcall BnSendSelectCharacter(const char *pszText);
 int __fastcall BnSendLocaleAndTime(void);
 BOOL __fastcall BnSendDwordAndFlag(DWORD dwFirst, BOOL fSecond);
-int __fastcall BnSendWriteUserData(const char *pszSubject, DWORD dwCount, const char **ppszKeys,
-	const char **ppszValues);
+int __fastcall BnSendWriteUserData(const char *pszSubject, DWORD dwCount, const char **ppszKeys, const char **ppszValues);
 void __fastcall BnSendStoreUserData(const BYTE *pbData, DWORD dwLength);
 BOOL __fastcall BnSendReadUserData(const char *pszSubject, DWORD dwCount, DWORD dwId, const char **ppszKeys);
 BOOL __fastcall BattleReadUserData(DWORD dwCount, DWORD dwId, char **ppszValues, DWORD *pdwSizes);
@@ -268,8 +262,7 @@ void __fastcall GridShaReset(int nIndex);
 BOOL __fastcall BnDownloadSetPatchList(const BYTE *pbData, DWORD dwLength);
 BOOL __fastcall BnDownloadSetVersionText(const char *pszText);
 BOOL __fastcall BnDownloadRequestFile(const char *pszFile, DWORD dwKind);
-void __fastcall BnDownloadFile(DWORD dwKind, DWORD dwFlags, DWORD dwFirst, DWORD dwSecond,
-	const FILETIME *ptTime, const char *pszFile, const char *pszText);
+void __fastcall BnDownloadFile(DWORD dwKind, DWORD dwFlags, DWORD dwFirst, DWORD dwSecond, const FILETIME *ptTime, const char *pszFile, const char *pszText);
 void __fastcall BnDownloadCancel(void);
 BOOL __fastcall BnDownloadCheckRevision(DWORD *pdwFirst, DWORD *pdwSecond, char *pszText);
 BOOL __fastcall BnDownloadApplyPatch(int *pnStatus);
@@ -298,8 +291,7 @@ void __fastcall CacheClose(void);
 BOOL __fastcall CacheFree(BYTE *pbData, DWORD dwBytes);
 BOOL __fastcall CacheOpen(void);
 BOOL __fastcall CacheFind(const char *pszFile, FILETIME *ptTime, BYTE **ppbData, DWORD *pdwBytes);
-BOOL __fastcall CacheStore(const char *pszFile, const BYTE *pbData, DWORD dwBytes, const FILETIME *ptTime,
-	DWORD dwKeepSeconds, DWORD dwExpireSeconds);
+BOOL __fastcall CacheStore(const char *pszFile, const BYTE *pbData, DWORD dwBytes, const FILETIME *ptTime, DWORD dwKeepSeconds, DWORD dwExpireSeconds);
 
 void __cdecl BnclientLogPrintf(const char *pszFormat, ...);
 BOOL __cdecl BnclientLogControl(int nWhat, int nValue);
@@ -315,8 +307,7 @@ BOOL __fastcall BnConnectLogin(const char *pszFirst, const char *pszSecond);
 BOOL __fastcall BnConnectLoginResult(void);
 BOOL __fastcall BnConnectDisconnect(void);
 char * __fastcall BnConnectGetName(void);
-BOOL __fastcall BnConnectEnterChat(const char *pszFirst, const char *pszSecond, DWORD dwThird,
-	const char *pszFourth);
+BOOL __fastcall BnConnectEnterChat(const char *pszFirst, const char *pszSecond, DWORD dwThird, const char *pszFourth);
 BOOL __fastcall BnConnectLeaveChannel(void);
 int __fastcall BnConnectZero(void);
 BOOL __fastcall BnConnectCreateAccount(const char *pszFirst, const char *pszSecond);

@@ -7,9 +7,9 @@ typedef struct STRPACK STRPACK, *PTSTRPACK;
 
 struct STRPACK
 {
- 	int			nPackedBits;
- 	BYTE		abCodes[255];
- 	BYTE		abChars[257];
+	int nPackedBits;
+	BYTE abCodes[255];
+	BYTE abChars[257];
 };
 
 #endif

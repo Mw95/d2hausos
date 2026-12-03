@@ -6,7 +6,7 @@
 static void __fastcall SubTileEncodeDiamond(D2TILECOMP *ptComp, const BYTE *pbPixels);
 static void __fastcall SubTileSquish(D2TILECOMP *ptComp, const BYTE *pbPixels);
 
-BYTE * __fastcall SubTileEncodeBlock(const BYTE *pbPixels, int *pnSize)
+BYTE *__fastcall SubTileEncodeBlock(const BYTE *pbPixels, int *pnSize)
 {
 	BYTE *pbStart;
 	BYTE *pbOut;
@@ -64,7 +64,7 @@ BYTE * __fastcall SubTileEncodeBlock(const BYTE *pbPixels, int *pnSize)
 	return pbStart;
 }
 
-D2TILECOMP * __fastcall SubTileMakeComp(const BYTE *pbPixels, BOOL fRaw)
+D2TILECOMP *__fastcall SubTileMakeComp(const BYTE *pbPixels, BOOL fRaw)
 {
 	D2TILECOMP *ptComp;
 	BYTE *pbData;
@@ -91,8 +91,7 @@ D2TILECOMP * __fastcall SubTileMakeComp(const BYTE *pbPixels, BOOL fRaw)
 	return ptComp;
 }
 
-void __fastcall SubTileConvertComp(D2TILECOMP *ptComp8, const D2TILECOMP *ptComp24, DWORD dwKeyColor,
-	BYTE (WINAPI *pfnQuantize)(BYTE bColor0, BYTE bColor1, BYTE bColor2))
+void __fastcall SubTileConvertComp(D2TILECOMP *ptComp8, const D2TILECOMP *ptComp24, DWORD dwKeyColor, BYTE(WINAPI *pfnQuantize)(BYTE bColor0, BYTE bColor1, BYTE bColor2))
 {
 	const BYTE *pbRgb;
 	const BYTE *pbKey;
@@ -300,8 +299,7 @@ static void __fastcall SubTileSquish(D2TILECOMP *ptComp, const BYTE *pbPixels)
 	ptComp->ptData = pbStart;
 }
 
-static __inline BYTE *SubTileQuantize(const D2TILECOMP *ptComp24, const BYTE *pbRgb, DWORD dwKeyColor,
-	BYTE (WINAPI *pfnQuantize)(BYTE bColor0, BYTE bColor1, BYTE bColor2), int *pnSize)
+static __inline BYTE *SubTileQuantize(const D2TILECOMP *ptComp24, const BYTE *pbRgb, DWORD dwKeyColor, BYTE(WINAPI *pfnQuantize)(BYTE bColor0, BYTE bColor1, BYTE bColor2), int *pnSize)
 {
 	const BYTE *pbKey;
 	BYTE *ptData8;
@@ -365,8 +363,7 @@ static __inline void SubTileSetPixels(D2TILECOMP *ptComp8, BYTE *ptData8)
 	D2FREE2(ptData8);
 }
 
-void __fastcall SubTileConvertTile(D2TILE *ptTile24, D2TILE *ptTile8, DWORD dwKeyColor,
-	BYTE (WINAPI *pfnQuantize)(BYTE bColor0, BYTE bColor1, BYTE bColor2))
+void __fastcall SubTileConvertTile(D2TILE *ptTile24, D2TILE *ptTile8, DWORD dwKeyColor, BYTE(WINAPI *pfnQuantize)(BYTE bColor0, BYTE bColor1, BYTE bColor2))
 {
 	D2TILECOMP *ptComp8;
 	const D2TILECOMP *ptComp24;
@@ -399,7 +396,7 @@ void __fastcall SubTileConvertTile(D2TILE *ptTile24, D2TILE *ptTile8, DWORD dwKe
 	}
 }
 
-void __fastcall SubTileForEachPixel(const D2TILECOMP *ptComp, void (WINAPI *pfnPixel)(DWORD))
+void __fastcall SubTileForEachPixel(const D2TILECOMP *ptComp, void(WINAPI *pfnPixel)(DWORD))
 {
 	const BYTE *pbPixel;
 	int i;

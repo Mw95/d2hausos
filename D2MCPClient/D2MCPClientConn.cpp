@@ -1,6 +1,6 @@
 #include "D2MCPClient.h"
 
-#define D2MCP_SOCKET_NAME	"clt->mcp"
+#define D2MCP_SOCKET_NAME "clt->mcp"
 
 BOOL __fastcall D2MCPDispatchPoll(BYTE *pbMsg, DWORD dwLength);
 BOOL __fastcall D2MCPDispatchSocket(BYTE *pbMsg, DWORD dwLength, void *pContext);
@@ -26,8 +26,7 @@ static DWORD D2MCPConnectThread(void)
 
 	pszAddress = FogSafesockAddressToString(gtMCP.tConnect.dwAddress);
 	gtMCP.dwStatus = 0;
-	ptSocket = (D2QSSOCKET *)FogD2QSSocketCreate(pszAddress, gtMCP.tConnect.dwPort,
-		D2MCP_SOCKET_NAME);
+	ptSocket = (D2QSSOCKET *)FogD2QSSocketCreate(pszAddress, gtMCP.tConnect.dwPort, D2MCP_SOCKET_NAME);
 	gtMCP.ptSocket = ptSocket;
 	FogD2QSSocketSetDispatcher(ptSocket, D2MCPDispatchSocket, 0);
 	FogD2QSSocketStart(ptSocket);

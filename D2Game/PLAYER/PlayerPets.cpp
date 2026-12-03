@@ -8,64 +8,63 @@
 #include "../UNIT/SUnit.h"
 #include "../UNIT/SUnitDmg.h"
 
-#define UNIT_PLAYER				0
-#define UNIT_MONSTER			1
-#define EPETTYPE_GOLEM			3
-#define EPETTYPE_HIRELING		7
-#define PETFLAG_NODEATH			256
-#define PETFLAG0_KILLED			67108864
-#define PETFLAG0_31				0x80000000
-#define MONSTER_CLAYGOLEM		289
-#define MONSTER_BLOODGOLEM		290
-#define MONSTER_IRONGOLEM		291
-#define MONSTER_FIREGOLEM		292
-#define SKILL_VALKYRIE			32
-#define SKILL_CLAY_GOLEM			75
-#define SKILL_BLOODGOLEM		85
-#define SKILL_IRONGOLEM			90
-#define SKILL_FIREGOLEM			94
-#define PET_WARP_MASK			7937
+#define UNIT_PLAYER 0
+#define UNIT_MONSTER 1
+#define EPETTYPE_GOLEM 3
+#define EPETTYPE_HIRELING 7
+#define PETFLAG_NODEATH 256
+#define PETFLAG0_KILLED 67108864
+#define PETFLAG0_31 0x80000000
+#define MONSTER_CLAYGOLEM 289
+#define MONSTER_BLOODGOLEM 290
+#define MONSTER_IRONGOLEM 291
+#define MONSTER_FIREGOLEM 292
+#define SKILL_VALKYRIE 32
+#define SKILL_CLAY_GOLEM 75
+#define SKILL_BLOODGOLEM 85
+#define SKILL_IRONGOLEM 90
+#define SKILL_FIREGOLEM 94
+#define PET_WARP_MASK 7937
 
 struct PETMSG
 {
- 	DWORD		dwPetId;
- 	DWORD		dwOwnerId;
- 	WORD		wClass;
- 	BYTE		unobserved_0a[2];
- 	int			eType;
- 	PETDATA		tData;
+	DWORD dwPetId;
+	DWORD dwOwnerId;
+	WORD wClass;
+	BYTE unobserved_0a[2];
+	int eType;
+	PETDATA tData;
 };
 typedef struct PETMSG PETMSG;
 
 struct PETTESTARG
 {
- 	BOOL		bFound;
- 	UNIT		*hPlayer;
+	BOOL bFound;
+	UNIT *hPlayer;
 };
 typedef struct PETTESTARG PETTESTARG;
 
 struct PETSKILL
 {
-	int		nSkill;
-	int		eType;
-	int		nBonus;
+	int nSkill;
+	int eType;
+	int nBonus;
 };
 typedef struct PETSKILL PETSKILL;
 
 static PETSKILL sgatPetSkills[3] =
-{
-	{ 70, 4, 0 }, { 80, 5, 0 }, { 95, 6, 0 },
+	{
+		{70, 4, 0},
+		{80, 5, 0},
+		{95, 6, 0},
 };
 static int sgnPetSkills = 3;
 
 void __fastcall PlayerPetsTestAnyPlayerEach(GAME *ptGame, UNIT *hUnit, void *pArg);
 void __fastcall PlayerPetsSendRemoveEach(GAME *ptGame, UNIT *hUnit, void *pArg);
-void __fastcall PlayerPetsClearSet(GAME *ptGame, UNIT *hPlayer, PETSET *ptSet  ,
-	BOOL bRemove);
-void __fastcall PlayerPetsSetRemove(GAME *ptGame, PETSET *ptSet  , DWORD dwUnitId,
-	BOOL bKill);
-BOOL __fastcall PlayerPetsSetAdd(GAME *ptGame, UNIT *hPlayer, PETSET *ptSet  ,
-	UNIT *hPet  , PETDATA *ptData);
+void __fastcall PlayerPetsClearSet(GAME *ptGame, UNIT *hPlayer, PETSET *ptSet, BOOL bRemove);
+void __fastcall PlayerPetsSetRemove(GAME *ptGame, PETSET *ptSet, DWORD dwUnitId, BOOL bKill);
+BOOL __fastcall PlayerPetsSetAdd(GAME *ptGame, UNIT *hPlayer, PETSET *ptSet, UNIT *hPet, PETDATA *ptData);
 void __fastcall PlayerPetsSendAddEach(GAME *ptGame, UNIT *hUnit, void *pArg);
 
 static inline void PlayerPetsKillUnit(GAME *ptGame, DWORD dwUnitId)
@@ -92,7 +91,7 @@ static inline void PlayerPetsKillUnit(GAME *ptGame, DWORD dwUnitId)
 	SUnitForEachPlayer(ptGame, PlayerPetsSendRemoveEach, &tMsg);
 }
 
-static inline PETSET *PlayerPetsGetSet(PLAYERPETS *ptPets, int eType  )
+static inline PETSET *PlayerPetsGetSet(PLAYERPETS *ptPets, int eType)
 {
 #line 116
 	D2ASSERT(eType >= EPETTYPE_NONE && eType < NUM_PET_TYPES);
@@ -148,8 +147,7 @@ void __fastcall PlayerPetsNew(GAME *ptGame, UNIT *hPlayer)
 	}
 }
 
-void __fastcall PlayerPetsClearSet(GAME *ptGame, UNIT *hPlayer, PETSET *ptSet  ,
-	BOOL bRemove)
+void __fastcall PlayerPetsClearSet(GAME *ptGame, UNIT *hPlayer, PETSET *ptSet, BOOL bRemove)
 {
 	PETNODE *ptNode;
 	PETNODE *ptNext;
@@ -183,8 +181,7 @@ void __fastcall PlayerPetsSendRemoveEach(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	PETMSG *ptMsg = (PETMSG *)pArg;
 
-	SCmdSendPet(SUnitGetClient(hUnit), 0, ptMsg->eType, ptMsg->dwPetId, ptMsg->dwOwnerId,
-		ptMsg->wClass);
+	SCmdSendPet(SUnitGetClient(hUnit), 0, ptMsg->eType, ptMsg->dwPetId, ptMsg->dwOwnerId, ptMsg->wClass);
 }
 
 void __fastcall PlayerPetsClearAll(GAME *ptGame, UNIT *hPlayer)
@@ -223,8 +220,8 @@ void __fastcall PlayerPetsFree(GAME *ptGame, UNIT *hPlayer)
 	ptInfo->ptPets = NULL;
 }
 
-extern DWORD PlayerPetsGetFirstId(UNIT *hPlayer, int eType  );
-__inline DWORD PlayerPetsGetFirstId(UNIT *hPlayer, int eType  )
+extern DWORD PlayerPetsGetFirstId(UNIT *hPlayer, int eType);
+__inline DWORD PlayerPetsGetFirstId(UNIT *hPlayer, int eType)
 {
 	PLRINFO *ptInfo;
 	PETSET *ptSet;
@@ -242,8 +239,7 @@ __inline DWORD PlayerPetsGetFirstId(UNIT *hPlayer, int eType  )
 	return ptSet->ptHead->dwUnitId;
 }
 
-static inline void PlayerPetsCheckSkill(GAME *ptGame, UNIT *hPlayer,
-	PETSET *ptSet  , int eType  )
+static inline void PlayerPetsCheckSkill(GAME *ptGame, UNIT *hPlayer, PETSET *ptSet, int eType)
 {
 	UNIT *hPet;
 	int nSkill;
@@ -291,8 +287,7 @@ static inline void PlayerPetsCheckSkill(GAME *ptGame, UNIT *hPlayer,
 		PlayerPetsRemove(ptGame, hPlayer, ptSet->ptHead->dwUnitId, TRUE);
 }
 
-void __fastcall PlayerPetsSetMax(GAME *ptGame, UNIT *hPlayer, int eType  ,
-	int nMax  )
+void __fastcall PlayerPetsSetMax(GAME *ptGame, UNIT *hPlayer, int eType, int nMax)
 {
 	PLRINFO *ptInfo;
 	PLAYERPETS *ptPets;
@@ -315,7 +310,7 @@ void __fastcall PlayerPetsSetMax(GAME *ptGame, UNIT *hPlayer, int eType  ,
 	PlayerPetsCheckSkill(ptGame, hPlayer, ptSet, eType);
 }
 
-int __fastcall PlayerPetsGetMax(UNIT *hPlayer, int eType  )
+int __fastcall PlayerPetsGetMax(UNIT *hPlayer, int eType)
 {
 	PLRINFO *ptInfo;
 	PETSET *ptSet;
@@ -357,8 +352,7 @@ void __fastcall PlayerPetsRemove(GAME *ptGame, UNIT *hPlayer, DWORD dwUnitId, BO
 	SUnitForEachPlayer(ptGame, PlayerPetsSendRemoveEach, &tMsg);
 }
 
-void __fastcall PlayerPetsSetRemove(GAME *ptGame, PETSET *ptSet  , DWORD dwUnitId,
-	BOOL bKill)
+void __fastcall PlayerPetsSetRemove(GAME *ptGame, PETSET *ptSet, DWORD dwUnitId, BOOL bKill)
 {
 	PETNODE *ptNode;
 	PETNODE *ptPrev = NULL;
@@ -391,8 +385,7 @@ void __fastcall PlayerPetsSetRemove(GAME *ptGame, PETSET *ptSet  , DWORD dwUnitI
 	}
 }
 
-void __fastcall PlayerPetsAdd(GAME *ptGame, UNIT *hPlayer, UNIT *hPet  ,
-	int eType  )
+void __fastcall PlayerPetsAdd(GAME *ptGame, UNIT *hPlayer, UNIT *hPet, int eType)
 {
 	PLRINFO *ptInfo;
 	PETSET *ptSet;
@@ -419,8 +412,7 @@ void __fastcall PlayerPetsAdd(GAME *ptGame, UNIT *hPlayer, UNIT *hPet  ,
 	SUnitForEachPlayer(ptGame, PlayerPetsSendAddEach, &tMsg);
 }
 
-BOOL __fastcall PlayerPetsSetAdd(GAME *ptGame, UNIT *hPlayer, PETSET *ptSet  ,
-	UNIT *hPet  , PETDATA *ptData)
+BOOL __fastcall PlayerPetsSetAdd(GAME *ptGame, UNIT *hPlayer, PETSET *ptSet, UNIT *hPet, PETDATA *ptData)
 {
 	PETNODE *ptLast;
 	PETNODE *ptNode;
@@ -464,15 +456,12 @@ void __fastcall PlayerPetsSendAddEach(GAME *ptGame, UNIT *hUnit, void *pArg)
 	PETMSG *ptMsg = (PETMSG *)pArg;
 
 	if (!ptMsg->tData.dwSeed && !ptMsg->tData.dwHireId)
-		SCmdSendPet(SUnitGetClient(hUnit), 1, ptMsg->eType, ptMsg->dwPetId, ptMsg->dwOwnerId,
-			ptMsg->wClass);
+		SCmdSendPet(SUnitGetClient(hUnit), 1, ptMsg->eType, ptMsg->dwPetId, ptMsg->dwOwnerId, ptMsg->wClass);
 	else
-		SCmdSendHireling(SUnitGetClient(hUnit), 1, ptMsg->eType, ptMsg->dwPetId, ptMsg->dwOwnerId,
-			ptMsg->wClass, ptMsg->tData.dwSeed, ptMsg->tData.dwHireId);
+		SCmdSendHireling(SUnitGetClient(hUnit), 1, ptMsg->eType, ptMsg->dwPetId, ptMsg->dwOwnerId, ptMsg->wClass, ptMsg->tData.dwSeed, ptMsg->tData.dwHireId);
 }
 
-void __fastcall PlayerPetsAddData(GAME *ptGame, UNIT *hPlayer, UNIT *hPet  ,
-	int eType  , PETDATA *ptData)
+void __fastcall PlayerPetsAddData(GAME *ptGame, UNIT *hPlayer, UNIT *hPet, int eType, PETDATA *ptData)
 {
 	PLRINFO *ptInfo;
 	PETSET *ptSet;
@@ -523,7 +512,7 @@ int __fastcall PlayerPetsGetType(UNIT *hPlayer, DWORD dwUnitId)
 	return EPETTYPE_NONE;
 }
 
-PETDATA * __fastcall PlayerPetsGetData(UNIT *hPlayer, DWORD dwUnitId)
+PETDATA *__fastcall PlayerPetsGetData(UNIT *hPlayer, DWORD dwUnitId)
 {
 	PLRINFO *ptInfo;
 	PETSET *ptSet;
@@ -547,7 +536,7 @@ PETDATA * __fastcall PlayerPetsGetData(UNIT *hPlayer, DWORD dwUnitId)
 	return NULL;
 }
 
-void __fastcall PlayerPetsUpdateMax(UNIT *hPlayer  )
+void __fastcall PlayerPetsUpdateMax(UNIT *hPlayer)
 {
 	GAME *ptGame;
 	PLRINFO *ptInfo;
@@ -562,8 +551,7 @@ void __fastcall PlayerPetsUpdateMax(UNIT *hPlayer  )
 	if (!ptPets || ptPets->fLocked)
 		return;
 	for (i = 0; i < sgnPetSkills; i++)
-		PlayerPetsSetMax(ptGame, hPlayer, sgatPetSkills[i].eType, (int)D2CommonSkillsCalcNodeLevel(hPlayer,
-			D2CommonSkillsFindByKey(hPlayer, sgatPetSkills[i].nSkill), 1) + sgatPetSkills[i].nBonus);
+		PlayerPetsSetMax(ptGame, hPlayer, sgatPetSkills[i].eType, (int)D2CommonSkillsCalcNodeLevel(hPlayer, D2CommonSkillsFindByKey(hPlayer, sgatPetSkills[i].nSkill), 1) + sgatPetSkills[i].nBonus);
 	PlayerPetsSetMax(ptGame, hPlayer, EPETTYPE_HIRELING, 1);
 	PlayerPetsSetMax(ptGame, hPlayer, 1, 1);
 	switch (hPlayer->dwClassId)
@@ -608,8 +596,7 @@ void __fastcall PlayerPetsWarp(GAME *ptGame, UNIT *hPlayer, int nX, int nY)
 					continue;
 				tCoord.nX = nX;
 				tCoord.nY = nY;
-				hNewRoom = (GAMEROOM *)D2CommonCollisnFindSpawnPointNear(hRoom, &tCoord,
-					D2CommonUnitGetSizeX(hPet), PET_WARP_MASK, 0);
+				hNewRoom = (GAMEROOM *)D2CommonCollisnFindSpawnPointNear(hRoom, &tCoord, D2CommonUnitGetSizeX(hPet), PET_WARP_MASK, 0);
 				if (!hNewRoom)
 					continue;
 				SUnitMoveToRoom(ptGame, hPet, hNewRoom, tCoord.nX, tCoord.nY, 0, 0);
@@ -660,8 +647,7 @@ void __fastcall PlayerPetsSendLife(GAME *ptGame, UNIT *hPlayer)
 	}
 }
 
-void __fastcall PlayerPetsForEach(GAME *ptGame, UNIT *hPlayer, PFNPETCALLBACK pfnCallBack
-, void *pArg)
+void __fastcall PlayerPetsForEach(GAME *ptGame, UNIT *hPlayer, PFNPETCALLBACK pfnCallBack, void *pArg)
 {
 	PLRINFO *ptInfo;
 	PLAYERPETS *ptPets;
@@ -711,7 +697,7 @@ void __fastcall PlayerPetsUnlock(UNIT *hPlayer)
 	}
 }
 
-UNIT * __fastcall PlayerPetsFind(GAME *ptGame, UNIT *hPlayer, int ePetType  )
+UNIT *__fastcall PlayerPetsFind(GAME *ptGame, UNIT *hPlayer, int ePetType)
 {
 	PLRINFO *ptInfo;
 	PETSET *ptSet;
@@ -782,8 +768,7 @@ void __fastcall PlayerPetsSendAll(CLIENT *ptClient, UNIT *hPlayer)
 			if (eType != EPETTYPE_HIRELING)
 				SCmdSendPet(ptClient, 1, eType, ptNode->dwUnitId, dwOwnerId, (WORD)hPet->dwClassId);
 			else
-				SCmdSendHireling(ptClient, 1, EPETTYPE_HIRELING, ptNode->dwUnitId, dwOwnerId,
-					(WORD)hPet->dwClassId, ptNode->tData.dwSeed, ptNode->tData.dwHireId);
+				SCmdSendHireling(ptClient, 1, EPETTYPE_HIRELING, ptNode->dwUnitId, dwOwnerId, (WORD)hPet->dwClassId, ptNode->tData.dwSeed, ptNode->tData.dwHireId);
 		}
 	}
 }

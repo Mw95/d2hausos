@@ -6,10 +6,10 @@
 
 struct BINK
 {
- 	DWORD		dwWidth;
- 	DWORD		dwHeight;
- 	DWORD		field_08;
- 	DWORD		field_0c;
+	DWORD dwWidth;
+	DWORD dwHeight;
+	DWORD field_08;
+	DWORD field_0c;
 };
 
 static DWORD sgnBinkX = 0;
@@ -20,7 +20,7 @@ static DWORD sgdwBinkSurfaceType = 0;
 static BOOL sgfBinkStop = 0;
 static DWORD sgdwBinkSkipTick = 0;
 
-void __fastcall GlidePlayBinkFile(const char *pszFileName, int nMode, void (__stdcall *pfnTick)(void))
+void __fastcall GlidePlayBinkFile(const char *pszFileName, int nMode, void(__stdcall *pfnTick)(void))
 {
 	HANDLE hFile;
 	BOOL fSkip;
@@ -112,8 +112,7 @@ void __fastcall GlidePlayBinkFile(const char *pszFileName, int nMode, void (__st
 						EnterCriticalSection(pcsPause);
 						if (grLfbLock(1, 0, 0, 0, 0, &tInfo))
 						{
-							BinkCopyToBuffer((DWORD)sgptBink, (DWORD)tInfo.pbBuffer, tInfo.nPitch,
-								sgptBink->dwHeight, sgnBinkX, sgnBinkY, sgdwBinkSurfaceType);
+							BinkCopyToBuffer((DWORD)sgptBink, (DWORD)tInfo.pbBuffer, tInfo.nPitch, sgptBink->dwHeight, sgnBinkX, sgnBinkY, sgdwBinkSurfaceType);
 							grLfbUnlock(1, 0);
 						}
 						LeaveCriticalSection(pcsPause);

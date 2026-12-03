@@ -52,8 +52,7 @@ int __cdecl DebugCountMonsters(void)
 	return nCount;
 }
 
-GAMEROOM *__stdcall DebugFindRoom(BYTE bAct  , int nX, int nY
-)
+GAMEROOM *__stdcall DebugFindRoom(BYTE bAct  , int nX, int nY )
 {
 	GAME *ptGame;
 	GAMEROOM *hRoom;
@@ -71,7 +70,6 @@ void __cdecl DebugQuestsClearGate(void)
 	QuestsClearGate();
 }
 
-void __fastcall DebugUnitValue(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget,
-	int nValue, DWORD dwArg)
+void __fastcall DebugUnitValue(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, int nValue, DWORD dwArg)
 {
 }

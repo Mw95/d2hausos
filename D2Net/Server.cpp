@@ -7,8 +7,7 @@ extern BYTE *gpD2NetServer;
 extern DWORD gdwD2NetLocalValue;
 
 BOOL __fastcall D2NetServerLocalSend(void *pServer, const D2NETPKT *ptPkt, int nSize);
-int __fastcall D2NetServerParse(const BYTE *pbData, int nBytes, int *pnPacket, int *pnHeader, int *pnType,
-	int *pnFlood, SOCKET hSocket, DWORD dwOwner);
+int __fastcall D2NetServerParse(const BYTE *pbData, int nBytes, int *pnPacket, int *pnHeader, int *pnType, int *pnFlood, SOCKET hSocket, DWORD dwOwner);
 BOOL __fastcall D2NetServerAccept(void *pServer, SOCKET hSocket);
 BOOL __fastcall D2NetServerClose(void *pServer, SOCKET hSocket);
 
@@ -17,12 +16,9 @@ DWORD WINAPI ServerWait(DWORD dwValue)
 	return FogQServerWait(gpD2NetServer, dwValue);
 }
 
-BYTE * WINAPI ServerInit(int nMode, BOOL fForceSelect)
+BYTE *WINAPI ServerInit(int nMode, BOOL fForceSelect)
 {
-	gpD2NetServer = (BYTE *)(INT_PTR)FogQServerCreate(nMode, 2, 4000, fForceSelect,
-		D2NetServerParse,
-		D2NetServerAccept, D2NetServerClose,
-			D2NetServerLocalSend);
+	gpD2NetServer = (BYTE *)(INT_PTR)FogQServerCreate(nMode, 2, 4000, fForceSelect, D2NetServerParse, D2NetServerAccept, D2NetServerClose, D2NetServerLocalSend);
 	return gpD2NetServer;
 }
 

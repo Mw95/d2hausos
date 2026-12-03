@@ -58,8 +58,7 @@ BOOL __stdcall sFastestConnect(char *pszServers)
 			D2ASSERT(nServerCount < MAX_SIMULTANEOUS_CONNECTS);
 			BnConnectDebugPrint("  Try to connect to %s", pszToken);
 			strcpy(atServers[nServerCount].szHost, pszToken);
-			atServers[nServerCount].ptSock = (SAFESOCK *)FogSafesockConnectWithFlags(pszToken, BNET_PORT,
-				BnConnectPump, 0, "Client->BNet", 1);
+			atServers[nServerCount].ptSock = (SAFESOCK *)FogSafesockConnectWithFlags(pszToken, BNET_PORT, BnConnectPump, 0, "Client->BNet", 1);
 			nServerCount++;
 		}
 		tTimeout.tv_sec = 1;
@@ -137,9 +136,7 @@ BOOL __stdcall sFastestConnect(char *pszServers)
 		}
 		nAddressLength = sizeof(tAddress);
 		if (FogSafesockGetPeerName(sgptConnection, &tAddress, &nAddressLength))
-			BnclientLogPrintf("Connected to server %d.%d.%d.%d", tAddress.sin_addr.S_un.S_un_b.s_b1,
-				tAddress.sin_addr.S_un.S_un_b.s_b2, tAddress.sin_addr.S_un.S_un_b.s_b3,
-				tAddress.sin_addr.S_un.S_un_b.s_b4);
+			BnclientLogPrintf("Connected to server %d.%d.%d.%d", tAddress.sin_addr.S_un.S_un_b.s_b1, tAddress.sin_addr.S_un.S_un_b.s_b2, tAddress.sin_addr.S_un.S_un_b.s_b3, tAddress.sin_addr.S_un.S_un_b.s_b4);
 		BnConnectSetStage(3);
 		BnclientLogPrintf("accessing accounts");
 		FogSafesockSetNonBlocking(sgptConnection, 0);
@@ -231,8 +228,7 @@ DWORD WINAPI GetServersList(LPVOID pArg)
 		ptHost = gethostbyname(pszHost);
 		if (!ptHost)
 		{
-			BnclientLogPrintf("ERROR GetServersList: gethostbyname failed to get server list (%d)",
-				WSAGetLastError());
+			BnclientLogPrintf("ERROR GetServersList: gethostbyname failed to get server list (%d)", WSAGetLastError());
 			return 0;
 		}
 	}
@@ -241,8 +237,7 @@ DWORD WINAPI GetServersList(LPVOID pArg)
 	BnConnectDebugPrint("");
 	BnConnectDebugPrint("Original servlist:");
 	for (; ppszAddress[nCount]; nCount++)
-		BnConnectDebugPrint("%d --> %d.%d.%d.%d", nCount, (BYTE)ppszAddress[nCount][0],
-			(BYTE)ppszAddress[nCount][1], (BYTE)ppszAddress[nCount][2], (BYTE)ppszAddress[nCount][3]);
+		BnConnectDebugPrint("%d --> %d.%d.%d.%d", nCount, (BYTE)ppszAddress[nCount][0], (BYTE)ppszAddress[nCount][1], (BYTE)ppszAddress[nCount][2], (BYTE)ppszAddress[nCount][3]);
 	BnConnectDebugPrint("");
 	BnConnectDebugPrint("Scrambled servlist:");
 	srand(GetTickCount());
@@ -261,8 +256,7 @@ DWORD WINAPI GetServersList(LPVOID pArg)
 	pszOut = pszResult;
 	for (ppszAddress = ptHost->h_addr_list; *ppszAddress; ppszAddress++)
 	{
-		pszOut += StormSStrCopy(pszOut, inet_ntoa(*(struct in_addr *)*ppszAddress),
-			2147483647);
+		pszOut += StormSStrCopy(pszOut, inet_ntoa(*(struct in_addr *)*ppszAddress), 2147483647);
 		pszOut += StormSStrCopy(pszOut, ";", 2147483647);
 	}
 	if (pszOut > pszResult)
@@ -416,8 +410,7 @@ BOOL __fastcall BnConnectCreateAccountResult(DWORD *pdwResult)
 	return BnConnectIsHandled(61);
 }
 
-BOOL __fastcall BnConnectEnterChat(const char *pszFirst, const char *pszSecond, DWORD dwThird,
-	const char *pszFourth)
+BOOL __fastcall BnConnectEnterChat(const char *pszFirst, const char *pszSecond, DWORD dwThird, const char *pszFourth)
 {
 	BnConnectClearMessage(10);
 	BnSendEnterChat(pszFirst, pszSecond, dwThird);

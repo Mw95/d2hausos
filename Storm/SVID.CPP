@@ -57,21 +57,17 @@ struct SMACKBUF
 };
 
 typedef DWORD (__stdcall *PFNSMACKBUFFERCLOSE)(SMACKBUF *ptBuffer);
-typedef DWORD (__stdcall *PFNSMACKBUFFERNEWPALETTE)(SMACKBUF *ptBuffer, BYTE *pbPalette,
-	DWORD dwFlags);
-typedef SMACKBUF *(__stdcall *PFNSMACKBUFFEROPEN)(HWND hWnd, DWORD dwMode, DWORD dwWidth, DWORD dwHeight,
-	DWORD dwZoomWidth, DWORD dwZoomHeight);
+typedef DWORD (__stdcall *PFNSMACKBUFFERNEWPALETTE)(SMACKBUF *ptBuffer, BYTE *pbPalette, DWORD dwFlags);
+typedef SMACKBUF *(__stdcall *PFNSMACKBUFFEROPEN)(HWND hWnd, DWORD dwMode, DWORD dwWidth, DWORD dwHeight, DWORD dwZoomWidth, DWORD dwZoomHeight);
 typedef DWORD (__stdcall *PFNSMACKCLOSE)(SMACK *ptSmack);
 typedef DWORD (__stdcall *PFNSMACKDOFRAME)(SMACK *ptSmack);
 typedef DWORD (__stdcall *PFNSMACKGOTO)(SMACK *ptSmack, DWORD dwFrame);
 typedef DWORD (__stdcall *PFNSMACKNEXTFRAME)(SMACK *ptSmack);
 typedef SMACK *(__stdcall *PFNSMACKOPEN)(HANDLE hFile, DWORD dwFlags, DWORD dwExtra);
 typedef DWORD (__stdcall *PFNSMACKSOUNDUSEDIRECTSOUND)(void *pDirectSound);
-typedef DWORD (__stdcall *PFNSMACKTOBUFFER)(SMACK *ptSmack, DWORD dwLeft, DWORD dwTop, DWORD dwPitch,
-	DWORD dwHeight, BYTE *pbBuffer, DWORD dwFlags);
+typedef DWORD (__stdcall *PFNSMACKTOBUFFER)(SMACK *ptSmack, DWORD dwLeft, DWORD dwTop, DWORD dwPitch, DWORD dwHeight, BYTE *pbBuffer, DWORD dwFlags);
 typedef DWORD (__stdcall *PFNSMACKTOBUFFERRECT)(SMACK *ptSmack, DWORD dwDepth);
-typedef DWORD (__stdcall *PFNSMACKVOLUMEPAN)(SMACK *ptSmack, DWORD dwTrack, DWORD dwVolume,
-	DWORD dwPan);
+typedef DWORD (__stdcall *PFNSMACKVOLUMEPAN)(SMACK *ptSmack, DWORD dwTrack, DWORD dwVolume, DWORD dwPan);
 typedef DWORD (__stdcall *PFNSMACKWAIT)(SMACK *ptSmack);
 
 struct VIDSMACKFNS
@@ -154,8 +150,7 @@ struct VIDCUBENODE
 };
 
 BOOL __fastcall SVidIsValid(VIDEOREC *ptVideo);
-BOOL __fastcall SVidBuildBlendTable(VIDEOREC *ptVideo, PALETTEENTRY *ptEntries, DWORD dwFirst,
-	DWORD dwLast);
+BOOL __fastcall SVidBuildBlendTable(VIDEOREC *ptVideo, PALETTEENTRY *ptEntries, DWORD dwFirst, DWORD dwLast);
 void __fastcall SVidGammaPalette(PALETTEENTRY *ptEntries, double dGamma);
 void __fastcall SVidFixPaletteEnds(PALETTEENTRY *ptEntries);
 BOOL __fastcall SVidDecodeFrame(VIDEOREC *ptVideo);
@@ -186,16 +181,13 @@ static inline BOOL SVidLoadSmack(void)
 		sgptVidSmackFns = (VIDSMACKFNS *)SMemAlloc(sizeof(VIDSMACKFNS), D2_THIS_FILE, __LINE__, 0);
 	}
 	fOk = TRUE;
-	sgptVidSmackFns->pfnSmackBufferClose = (PFNSMACKBUFFERCLOSE)GetProcAddress(sghVidSmackLib,
-		"_SmackBufferClose@4");
+	sgptVidSmackFns->pfnSmackBufferClose = (PFNSMACKBUFFERCLOSE)GetProcAddress(sghVidSmackLib, "_SmackBufferClose@4");
 	if (!sgptVidSmackFns->pfnSmackBufferClose)
 		fOk = FALSE;
-	sgptVidSmackFns->pfnSmackBufferNewPalette = (PFNSMACKBUFFERNEWPALETTE)GetProcAddress(sghVidSmackLib,
-		"_SmackBufferNewPalette@12");
+	sgptVidSmackFns->pfnSmackBufferNewPalette = (PFNSMACKBUFFERNEWPALETTE)GetProcAddress(sghVidSmackLib, "_SmackBufferNewPalette@12");
 	if (!sgptVidSmackFns->pfnSmackBufferNewPalette)
 		fOk = FALSE;
-	sgptVidSmackFns->pfnSmackBufferOpen = (PFNSMACKBUFFEROPEN)GetProcAddress(sghVidSmackLib,
-		"_SmackBufferOpen@24");
+	sgptVidSmackFns->pfnSmackBufferOpen = (PFNSMACKBUFFEROPEN)GetProcAddress(sghVidSmackLib, "_SmackBufferOpen@24");
 	if (!sgptVidSmackFns->pfnSmackBufferOpen)
 		fOk = FALSE;
 	sgptVidSmackFns->pfnSmackClose = (PFNSMACKCLOSE)GetProcAddress(sghVidSmackLib, "_SmackClose@4");
@@ -213,15 +205,13 @@ static inline BOOL SVidLoadSmack(void)
 	sgptVidSmackFns->pfnSmackOpen = (PFNSMACKOPEN)GetProcAddress(sghVidSmackLib, "_SmackOpen@12");
 	if (!sgptVidSmackFns->pfnSmackOpen)
 		fOk = FALSE;
-	sgptVidSmackFns->pfnSmackSoundUseDirectSound = (PFNSMACKSOUNDUSEDIRECTSOUND)GetProcAddress(sghVidSmackLib,
-		"_SmackSoundUseDirectSound@4");
+	sgptVidSmackFns->pfnSmackSoundUseDirectSound = (PFNSMACKSOUNDUSEDIRECTSOUND)GetProcAddress(sghVidSmackLib, "_SmackSoundUseDirectSound@4");
 	if (!sgptVidSmackFns->pfnSmackSoundUseDirectSound)
 		fOk = FALSE;
 	sgptVidSmackFns->pfnSmackToBuffer = (PFNSMACKTOBUFFER)GetProcAddress(sghVidSmackLib, "_SmackToBuffer@28");
 	if (!sgptVidSmackFns->pfnSmackToBuffer)
 		fOk = FALSE;
-	sgptVidSmackFns->pfnSmackToBufferRect = (PFNSMACKTOBUFFERRECT)GetProcAddress(sghVidSmackLib,
-		"_SmackToBufferRect@8");
+	sgptVidSmackFns->pfnSmackToBufferRect = (PFNSMACKTOBUFFERRECT)GetProcAddress(sghVidSmackLib, "_SmackToBufferRect@8");
 	if (!sgptVidSmackFns->pfnSmackToBufferRect)
 		fOk = FALSE;
 	sgptVidSmackFns->pfnSmackVolumePan = (PFNSMACKVOLUMEPAN)GetProcAddress(sghVidSmackLib, "_SmackVolumePan@16");
@@ -327,8 +317,7 @@ BOOL __stdcall SVidInitialize(void *pDirectSound)
 	{
 #line 570
 		sgptVidBlitCodes = (VIDCODES *)SMemAlloc(sizeof(VIDCODES), D2_THIS_FILE, __LINE__, 0);
-		SCodeCompile("1 W2=S W1=W2 2 D=W", "1 W1=W2 W2=S W1=TW 2 D=W", NULL, 320, 0,
-			&sgptVidBlitCodes->hBlendCode);
+		SCodeCompile("1 W2=S W1=W2 2 D=W", "1 W1=W2 W2=S W1=TW 2 D=W", NULL, 320, 0, &sgptVidBlitCodes->hBlendCode);
 		SCodeCompile(NULL, "1 W1=S W2=SC D=TW", NULL, 320, 0, &sgptVidBlitCodes->hWideCode);
 		SCodeCompile(NULL, "1 W1=S W2=W1 2 D=W", NULL, 320, 67108864, &sgptVidBlitCodes->hCopyCode);
 	}
@@ -338,8 +327,7 @@ BOOL __stdcall SVidInitialize(void *pDirectSound)
 	return TRUE;
 }
 
-BOOL __stdcall SVidPlayBegin(const char *pszName, void *pvBuffer, RECT *prc, SIZE *ptSize, VIDPALETTE *ptPal,
-	DWORD dwFlags, VIDEOREC **phVideo)
+BOOL __stdcall SVidPlayBegin(const char *pszName, void *pvBuffer, RECT *prc, SIZE *ptSize, VIDPALETTE *ptPal, DWORD dwFlags, VIDEOREC **phVideo)
 {
 	int nHeight;
 	int nWidth;
@@ -441,25 +429,18 @@ BOOL __stdcall SVidPlayBegin(const char *pszName, void *pvBuffer, RECT *prc, SIZ
 		if ((int)(ptVidSmack->ptSmack->dwHeight * 2) > nHeight)
 			ptVideo->fDoubleHeight = FALSE;
 		if (dwFlags & VID_CENTER_TALL)
-			ptVidSmack->dwTopRows = (DWORD)(nHeight - ptVideo->ptVidSmack->ptSmack->dwHeight
-				* (ptVideo->fDoubleHeight + 1)) >> 1;
+			ptVidSmack->dwTopRows = (DWORD)(nHeight - ptVideo->ptVidSmack->ptSmack->dwHeight * (ptVideo->fDoubleHeight + 1)) >> 1;
 		else
 			ptVidSmack->dwTopRows = 0;
 		if (dwFlags & VID_DOUBLE_WIDE)
 		{
 			ptVideo->fWideBuffer = ptVideo->fDoubleHeight && (dwFlags & VID_INTERLACE) && (dwFlags & VID_BLEND);
-			ptVideo->ptVidSmack->ptBuffer = sgptVidSmackFns->pfnSmackBufferOpen(NULL, 4,
-				ptVideo->ptVidSmack->ptSmack->dwWidth * (ptVideo->fWideBuffer + 1),
-				ptVideo->ptVidSmack->ptSmack->dwHeight,
-				ptVideo->ptVidSmack->ptSmack->dwWidth * (ptVideo->fWideBuffer + 1),
-				ptVideo->ptVidSmack->ptSmack->dwHeight);
+			ptVideo->ptVidSmack->ptBuffer = sgptVidSmackFns->pfnSmackBufferOpen(NULL, 4, ptVideo->ptVidSmack->ptSmack->dwWidth * (ptVideo->fWideBuffer + 1), ptVideo->ptVidSmack->ptSmack->dwHeight, ptVideo->ptVidSmack->ptSmack->dwWidth * (ptVideo->fWideBuffer + 1), ptVideo->ptVidSmack->ptSmack->dwHeight);
 			ptVidSmack = ptVideo->ptVidSmack;
 			ptBuffer = ptVidSmack->ptBuffer;
 			if (!ptBuffer)
 				break;
-			sgptVidSmackFns->pfnSmackToBuffer(ptVidSmack->ptSmack, 0, 0,
-				ptVidSmack->ptSmack->dwWidth * (ptVideo->fWideBuffer + 1), ptVidSmack->ptSmack->dwHeight,
-				ptBuffer->pbBits, 0);
+			sgptVidSmackFns->pfnSmackToBuffer(ptVidSmack->ptSmack, 0, 0, ptVidSmack->ptSmack->dwWidth * (ptVideo->fWideBuffer + 1), ptVidSmack->ptSmack->dwHeight, ptBuffer->pbBits, 0);
 		}
 		else
 			ptVideo->fWideBuffer = FALSE;
@@ -467,8 +448,7 @@ BOOL __stdcall SVidPlayBegin(const char *pszName, void *pvBuffer, RECT *prc, SIZ
 		if (dwFlags & VID_CENTER)
 			dwFlags &= ~7;
 		ptVideo->dwFlags = dwFlags;
-		if ((dwFlags & (VID_KEEP_PALETTE | VID_BLEND)) == (VID_KEEP_PALETTE | VID_BLEND)
-			&& SDrawGetFrameWindow(NULL))
+		if ((dwFlags & (VID_KEEP_PALETTE | VID_BLEND)) == (VID_KEEP_PALETTE | VID_BLEND) && SDrawGetFrameWindow(NULL))
 		{
 			hDC = GetDC(SDrawGetFrameWindow(NULL));
 			GetSystemPaletteEntries(hDC, 0, 256, atEntries);
@@ -539,9 +519,7 @@ BOOL __fastcall SVidBuildBlendTable(VIDEOREC *ptVideo, PALETTEENTRY *ptEntries, 
 	SMemZero(aptCells, sizeof(aptCells));
 	for (i = dwFirst; i <= dwLast; i++)
 	{
-		if (i && ptEntries[i].peRed == ptEntries[i - 1].peRed
-			&& ptEntries[i].peGreen == ptEntries[i - 1].peGreen
-			&& ptEntries[i].peBlue == ptEntries[i - 1].peBlue)
+		if (i && ptEntries[i].peRed == ptEntries[i - 1].peRed && ptEntries[i].peGreen == ptEntries[i - 1].peGreen && ptEntries[i].peBlue == ptEntries[i - 1].peBlue)
 			continue;
 		DWORD dwCellRed = ((DWORD)ptEntries[i].peRed >> 4) + 1;
 		DWORD dwCellGreen = ((DWORD)ptEntries[i].peGreen >> 4) + 1;
@@ -625,8 +603,7 @@ BOOL __fastcall SVidBuildBlendTable(VIDEOREC *ptVideo, PALETTEENTRY *ptEntries, 
 	return TRUE;
 }
 
-BOOL __stdcall SVidPlayBeginFromMemory(const BYTE *pbData, DWORD dwSize, void *pvBuffer, RECT *prc,
-	SIZE *ptSize, VIDPALETTE *ptPal, DWORD dwFlags, VIDEOREC **phVideo)
+BOOL __stdcall SVidPlayBeginFromMemory(const BYTE *pbData, DWORD dwSize, void *pvBuffer, RECT *prc, SIZE *ptSize, VIDPALETTE *ptPal, DWORD dwFlags, VIDEOREC **phVideo)
 {
 	DWORD dwWritten;
 	char szFile[MAX_PATH];
@@ -647,14 +624,12 @@ BOOL __stdcall SVidPlayBeginFromMemory(const BYTE *pbData, DWORD dwSize, void *p
 	szFile[0] = 0;
 	GetTempPathA(MAX_PATH, szPath);
 	GetTempFileNameA(szPath, "Vid", 0, szFile);
-	hFile = CreateFileA(szFile, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
-		CREATE_ALWAYS, FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE, NULL);
+	hFile = CreateFileA(szFile, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE, NULL);
 	if (hFile == INVALID_HANDLE_VALUE)
 		return FALSE;
 	WriteFile(hFile, pbData, dwSize, &dwWritten, NULL);
 	SetFilePointer(hFile, 0, NULL, FILE_BEGIN);
-	fResult = SVidPlayBegin((const char *)hFile, pvBuffer, prc, ptSize, ptPal,
-		dwFlags | VID_HANDLE | VID_PRELOAD, phVideo);
+	fResult = SVidPlayBegin((const char *)hFile, pvBuffer, prc, ptSize, ptPal, dwFlags | VID_HANDLE | VID_PRELOAD, phVideo);
 	CloseHandle(hFile);
 	DeleteFileA(szFile);
 	return fResult;

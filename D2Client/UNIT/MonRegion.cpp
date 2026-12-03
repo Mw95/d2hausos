@@ -2,7 +2,7 @@
 #include "D2Client.h"
 #include "D2Macros.h"
 
-DWORD sgadwMonRegion[109] = { 0 };
+DWORD sgadwMonRegion[109] = {0};
 DWORD sgdwMonRegionSeed = 0;
 BOOL sgfMonRegion = 0;
 
@@ -40,7 +40,7 @@ void __fastcall MonRegionRegenerate(DWORD dwSeed)
 	sgfMonRegion = 1;
 }
 
-DWORD * __fastcall MonRegionGet(BOOL *pfMade)
+DWORD *__fastcall MonRegionGet(BOOL *pfMade)
 {
 	*pfMade = sgfMonRegion;
 	return sgadwMonRegion;

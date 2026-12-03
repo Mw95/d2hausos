@@ -14,8 +14,7 @@ void __fastcall SUnitInactiveRemoveClass(GAME *ptGame, WORD wType, WORD wClassId
 
 UNIT *__fastcall SUnitInactiveRestoreItem(GAME *ptGame, GAMEROOM *hRoom, struct INACTIVEITEM *ptRecord);
 void __fastcall SUnitInactiveSave(GAME *ptGame, UNIT *hUnit);
-void __fastcall SUnitInactiveSaveItem(GAME *ptGame, UNIT *hItem, struct INACTIVENODE *ptNode,
-	struct INACTIVEITEM **pptOut);
+void __fastcall SUnitInactiveSaveItem(GAME *ptGame, UNIT *hItem, struct INACTIVENODE *ptNode, struct INACTIVEITEM **pptOut);
 struct INACTIVENODE *__fastcall SUnitInactiveFindNode(GAME *ptGame, GAMEROOM *hRoom, BOOL fCreate);
 void __fastcall SUnitInactiveRestoreAi(GAME *ptGame, UNIT *hUnit, struct INACTIVEMONSTER *ptRecord);
 

@@ -107,8 +107,7 @@ BOOL __stdcall WindowCreate(DWORD dwWindowed, int nResolution)
 		nWidth = GetSystemMetrics(SM_CXSCREEN);
 		nHeight = GetSystemMetrics(SM_CYSCREEN);
 	}
-	gtGfxSystem.hWnd = CreateWindowExA(WS_EX_APPWINDOW | WS_EX_TOPMOST, sgszWindowClass, sgszWindowTitle, dwStyle, nX,
-		nY, nWidth, nHeight, NULL, NULL, gtGfxSystem.hInstance, NULL);
+	gtGfxSystem.hWnd = CreateWindowExA(WS_EX_APPWINDOW | WS_EX_TOPMOST, sgszWindowClass, sgszWindowTitle, dwStyle, nX, nY, nWidth, nHeight, NULL, NULL, gtGfxSystem.hInstance, NULL);
 	if (!gtGfxSystem.hWnd)
 	{
 		if (FaultErrorBox(GetLastError()))
@@ -235,8 +234,7 @@ void __stdcall WindowHideCursor(BOOL fHide)
 {
 	if (!gtGfxSystem.dwWindowed)
 		return;
-	if (gtGfxSystem.eDispType == DISPLAYTYPE_GLIDE || gtGfxSystem.eDispType == DISPLAYTYPE_OPENGL
-		|| gtGfxSystem.eDispType == DISPLAYTYPE_DIRECT3D)
+	if (gtGfxSystem.eDispType == DISPLAYTYPE_GLIDE || gtGfxSystem.eDispType == DISPLAYTYPE_OPENGL || gtGfxSystem.eDispType == DISPLAYTYPE_DIRECT3D)
 		return;
 	if (fHide)
 	{
@@ -293,8 +291,7 @@ DWORD __stdcall WindowSetResolution(int nResolution, BOOL fForce)
 		nHeight = tRect.bottom - tRect.top;
 		sgnFrameHeight = nHeight - sgnFrameHeight;
 		GetClientRect(GetDesktopWindow(), &tDesktop);
-		SetWindowPos(gtGfxSystem.hWnd, HWND_NOTOPMOST, 0, 0, nWidth, nHeight,
-			SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
+		SetWindowPos(gtGfxSystem.hWnd, HWND_NOTOPMOST, 0, 0, nWidth, nHeight, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
 	}
 	dwResult = gpfnGraphics->field_24(gtGfxSystem.hWnd, nResolution);
 	dwGamma = 100;
@@ -313,8 +310,7 @@ DWORD __fastcall D2GfxCutsceneCreateWindow(void)
 {
 #line 558
 	D2ASSERT(gpfnGraphics);
-	if (gtGfxSystem.eDispType != DISPLAYTYPE_GDI && gtGfxSystem.eDispType != DISPLAYTYPE_DDRAW
-		&& gtGfxSystem.eDispType != DISPLAYTYPE_DIRECT3D)
+	if (gtGfxSystem.eDispType != DISPLAYTYPE_GDI && gtGfxSystem.eDispType != DISPLAYTYPE_DDRAW && gtGfxSystem.eDispType != DISPLAYTYPE_DIRECT3D)
 		WindowSetResolution(0, FALSE);
 	if (gtGfxSystem.eDispType == DISPLAYTYPE_GLIDE)
 		D2GfxSetGamma(75);

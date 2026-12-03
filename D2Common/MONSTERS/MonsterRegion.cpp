@@ -4,8 +4,7 @@
 #include "D2Macros.h"
 #include "MonsterRegionLocal.h"
 
-void __fastcall MonsterRegionCreatePopulation(void *pPool, PTMONPOPRECORD *ppArray, void *pRandom,
-	DWORD dwParam2)
+void __fastcall MonsterRegionCreatePopulation(void *pPool, PTMONPOPRECORD *ppArray, void *pRandom, DWORD dwParam2)
 {
 	PTMONPOPRECORD *ppSlot;
 	int nLevelId;

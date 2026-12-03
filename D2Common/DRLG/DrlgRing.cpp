@@ -299,8 +299,7 @@ DUNGEONROOM *__fastcall DrlgActGetNextActiveRoom(DRLGACTCTX *ptAct, ROOM *ptRoom
 	return NULL;
 }
 
-void __fastcall DrlgGetBuiltCounts(DWORD *pdwClientBuilt, DWORD *pdwClientCount, DWORD *pdwServerBuilt,
-	DWORD *pdwServerCount)
+void __fastcall DrlgGetBuiltCounts(DWORD *pdwClientBuilt, DWORD *pdwClientCount, DWORD *pdwServerBuilt, DWORD *pdwServerCount)
 {
 	*pdwClientBuilt = sgdwClientBuilt;
 	*pdwClientCount = sgdwClientCount;

@@ -28,19 +28,14 @@ static int sgnTransCellWidth = 16;
 static DWORD sgdwTransCellShiftY = 4;
 static int sgnTransCellHeight = 16;
 
-void __fastcall STransBuildRuns(const BYTE *pbBits, int nWidth, int nHeight, DWORD dwBitDepth,
-	const RECT *prcArea, RECT *prcBounds, BYTE bColorKey, BOOL fRunsOnly, BYTE *pbDest, DWORD *pdwSize,
-	DWORD *pdwRunsOffset);
+void __fastcall STransBuildRuns(const BYTE *pbBits, int nWidth, int nHeight, DWORD dwBitDepth, const RECT *prcArea, RECT *prcBounds, BYTE bColorKey, BOOL fRunsOnly, BYTE *pbDest, DWORD *pdwSize, DWORD *pdwRunsOffset);
 DWORD __fastcall STransColorKey(DWORD dwColor, DWORD dwBitDepth);
-BOOL __fastcall STransCreateRecord(const BYTE *pbBits, int nWidth, int nHeight, DWORD dwBitDepth,
-	const RECT *prcArea, DWORD dwColorKey, BOOL fRunsOnly, TRANS **pptTrans);
+BOOL __fastcall STransCreateRecord(const BYTE *pbBits, int nWidth, int nHeight, DWORD dwBitDepth, const RECT *prcArea, DWORD dwColorKey, BOOL fRunsOnly, TRANS **pptTrans);
 TRANS *__fastcall STransNew(const TRANS *ptSource);
 BOOL __fastcall STransCalcLogTwo(int nValue, DWORD *pdwLog2);
-BOOL __stdcall STransCreate(const BYTE *pbBits, int nWidth, int nHeight, DWORD dwBitDepth,
-	const RECT *prcArea, DWORD dwColorKey, TRANS **pptTrans);
+BOOL __stdcall STransCreate(const BYTE *pbBits, int nWidth, int nHeight, DWORD dwBitDepth, const RECT *prcArea, DWORD dwColorKey, TRANS **pptTrans);
 BOOL __stdcall STransDelete(TRANS *ptTrans);
-BOOL __stdcall STransLoad(const char *pszName, const RECT *prcArea, DWORD dwColorKey,
-	TRANS **pptTrans);
+BOOL __stdcall STransLoad(const char *pszName, const RECT *prcArea, DWORD dwColorKey, TRANS **pptTrans);
 
 struct TRANSBUF
 {
@@ -264,8 +259,7 @@ BltDone:
 	return TRUE;
 }
 
-BOOL __stdcall STransBltUsingRuns(BYTE *pbDest, const BYTE *pbSource, int nDestPitch, int nSourcePitch,
-	TRANS *ptTrans)
+BOOL __stdcall STransBltUsingRuns(BYTE *pbDest, const BYTE *pbSource, int nDestPitch, int nSourcePitch, TRANS *ptTrans)
 {
 	const WORD *pwRun;
 	DWORD dwRows;
@@ -347,8 +341,7 @@ RunsDone:
 	return TRUE;
 }
 
-BOOL __stdcall STransCreate(const BYTE *pbBits, int nWidth, int nHeight, DWORD dwBitDepth,
-	const RECT *prcArea, DWORD dwColorKey, TRANS **pptTrans)
+BOOL __stdcall STransCreate(const BYTE *pbBits, int nWidth, int nHeight, DWORD dwBitDepth, const RECT *prcArea, DWORD dwColorKey, TRANS **pptTrans)
 {
 	if (pptTrans)
 		*pptTrans = NULL;
@@ -361,8 +354,7 @@ BOOL __stdcall STransCreate(const BYTE *pbBits, int nWidth, int nHeight, DWORD d
 	return STransCreateRecord(pbBits, nWidth, nHeight, dwBitDepth, prcArea, dwColorKey, FALSE, pptTrans);
 }
 
-BOOL __fastcall STransCreateRecord(const BYTE *pbBits, int nWidth, int nHeight, DWORD dwBitDepth,
-	const RECT *prcArea, DWORD dwColorKey, BOOL fRunsOnly, TRANS **pptTrans)
+BOOL __fastcall STransCreateRecord(const BYTE *pbBits, int nWidth, int nHeight, DWORD dwBitDepth, const RECT *prcArea, DWORD dwColorKey, BOOL fRunsOnly, TRANS **pptTrans)
 {
 	RECT rcBounds;
 	TRANS *ptTrans;
@@ -376,8 +368,7 @@ BOOL __fastcall STransCreateRecord(const BYTE *pbBits, int nWidth, int nHeight, 
 	bColorKey = (BYTE)STransColorKey(dwColorKey, dwBitDepth);
 	dwSize = 0;
 	dwRunsOffset = 0;
-	STransBuildRuns(pbBits, nWidth, nHeight, 8, prcArea, &rcBounds, bColorKey, fRunsOnly, NULL, &dwSize,
-		&dwRunsOffset);
+	STransBuildRuns(pbBits, nWidth, nHeight, 8, prcArea, &rcBounds, bColorKey, fRunsOnly, NULL, &dwSize, &dwRunsOffset);
 #line 277
 	pbData = (BYTE *)SMemAlloc(dwSize, D2_THIS_FILE, __LINE__, 0);
 	STransBuildRuns(pbBits, nWidth, nHeight, 8, prcArea, &rcBounds, bColorKey, fRunsOnly, pbData, NULL, NULL);
@@ -393,9 +384,7 @@ BOOL __fastcall STransCreateRecord(const BYTE *pbBits, int nWidth, int nHeight, 
 	return TRUE;
 }
 
-void __fastcall STransBuildRuns(const BYTE *pbBits, int nWidth, int nHeight, DWORD dwBitDepth,
-	const RECT *prcArea, RECT *prcBounds, BYTE bColorKey, BOOL fRunsOnly, BYTE *pbDest, DWORD *pdwSize,
-	DWORD *pdwRunsOffset)
+void __fastcall STransBuildRuns(const BYTE *pbBits, int nWidth, int nHeight, DWORD dwBitDepth, const RECT *prcArea, RECT *prcBounds, BYTE bColorKey, BOOL fRunsOnly, BYTE *pbDest, DWORD *pdwSize, DWORD *pdwRunsOffset)
 {
 	const BYTE *pbStart;
 	const BYTE *pbScan;
@@ -550,8 +539,7 @@ TRANS *__fastcall STransNew(const TRANS *ptSource)
 	return ptTrans;
 }
 
-BOOL __stdcall STransCreateInclusive(const BYTE *pbBits, int nWidth, int nHeight, DWORD dwBitDepth,
-	const RECT *prcArea, DWORD dwColorKey, TRANS **pptTrans)
+BOOL __stdcall STransCreateInclusive(const BYTE *pbBits, int nWidth, int nHeight, DWORD dwBitDepth, const RECT *prcArea, DWORD dwColorKey, TRANS **pptTrans)
 {
 	RECT rcArea;
 
@@ -566,8 +554,7 @@ BOOL __stdcall STransCreateInclusive(const BYTE *pbBits, int nWidth, int nHeight
 	return STransCreate(pbBits, nWidth, nHeight, dwBitDepth, prcArea, dwColorKey, pptTrans);
 }
 
-BOOL __stdcall STransCreateMask(const BYTE *pbBits, int nWidth, int nHeight, DWORD dwBitDepth,
-	const RECT *prcArea, DWORD dwColorKey, TRANS **pptTrans)
+BOOL __stdcall STransCreateMask(const BYTE *pbBits, int nWidth, int nHeight, DWORD dwBitDepth, const RECT *prcArea, DWORD dwColorKey, TRANS **pptTrans)
 {
 	if (pptTrans)
 		*pptTrans = NULL;
@@ -580,8 +567,7 @@ BOOL __stdcall STransCreateMask(const BYTE *pbBits, int nWidth, int nHeight, DWO
 	return STransCreateRecord(pbBits, nWidth, nHeight, dwBitDepth, prcArea, dwColorKey, TRUE, pptTrans);
 }
 
-BOOL __stdcall STransCreateMaskInclusive(const BYTE *pbBits, int nWidth, int nHeight, DWORD dwBitDepth,
-	const RECT *prcArea, DWORD dwColorKey, TRANS **pptTrans)
+BOOL __stdcall STransCreateMaskInclusive(const BYTE *pbBits, int nWidth, int nHeight, DWORD dwBitDepth, const RECT *prcArea, DWORD dwColorKey, TRANS **pptTrans)
 {
 	RECT rcArea;
 
@@ -714,8 +700,7 @@ BOOL __stdcall STransInvertMask(TRANS *ptSource, TRANS **pptTrans)
 	return TRUE;
 }
 
-BOOL __stdcall STransIntersectDirtyArray(TRANS *ptTrans, const BYTE *pbDirty, BYTE bMask,
-	TRANS **pptTrans)
+BOOL __stdcall STransIntersectDirtyArray(TRANS *ptTrans, const BYTE *pbDirty, BYTE bMask, TRANS **pptTrans)
 {
 	TRANS *ptNew;
 	TRANSBUF tBuf;
@@ -854,8 +839,7 @@ BOOL __stdcall STransIntersectDirtyArray(TRANS *ptTrans, const BYTE *pbDirty, BY
 	return TRUE;
 }
 
-BOOL __stdcall STransCombineMasks(TRANS *ptTrans1, TRANS *ptTrans2, int nX, int nY, DWORD dwFlags,
-	TRANS **pptTrans)
+BOOL __stdcall STransCombineMasks(TRANS *ptTrans1, TRANS *ptTrans2, int nX, int nY, DWORD dwFlags, TRANS **pptTrans)
 {
 	int anTable[2][2][2];
 	int anRuns[2][2];
@@ -1090,8 +1074,7 @@ BOOL __stdcall STransLoad(const char *pszName, const RECT *prcArea, DWORD dwColo
 	return TRUE;
 }
 
-BOOL __stdcall STransLoadInclusive(const char *pszName, const RECT *prcArea, DWORD dwColorKey,
-	TRANS **pptTrans)
+BOOL __stdcall STransLoadInclusive(const char *pszName, const RECT *prcArea, DWORD dwColorKey, TRANS **pptTrans)
 {
 	RECT rcArea;
 
@@ -1156,8 +1139,7 @@ BOOL __fastcall STransCalcLogTwo(int nValue, DWORD *pdwLog2)
 	return nPower == nValue;
 }
 
-BOOL __stdcall STransUpdateDirtyArray(BYTE *pbDirty, BYTE bMask, int nX, int nY, TRANS *ptTrans,
-	DWORD dwReserved)
+BOOL __stdcall STransUpdateDirtyArray(BYTE *pbDirty, BYTE bMask, int nX, int nY, TRANS *ptTrans, DWORD dwReserved)
 {
 	BYTE *pbCell;
 	int nRight;

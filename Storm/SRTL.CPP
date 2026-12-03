@@ -79,8 +79,7 @@ int __cdecl atexit(PFNSTORMINIT pfnExit)
 	if (sgdwAtExitCount >= sgdwAtExitMax)
 	{
 		dwMax = sgdwAtExitMax + 1024;
-		ppfnNew = (PFNSTORMINIT *)VirtualAlloc(NULL, dwMax * sizeof(PFNSTORMINIT), MEM_COMMIT,
-			PAGE_READWRITE);
+		ppfnNew = (PFNSTORMINIT *)VirtualAlloc(NULL, dwMax * sizeof(PFNSTORMINIT), MEM_COMMIT, PAGE_READWRITE);
 		if (!ppfnNew)
 		{
 			LeaveCriticalSection(&sgAtExitCrit);

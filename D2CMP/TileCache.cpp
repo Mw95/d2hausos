@@ -4,12 +4,12 @@
 #include "D2Macros.h"
 #line 11
 
-#define TILECACHE_BLOCKS	4096
+#define TILECACHE_BLOCKS 4096
 
 static D2LRUCACHE sgtTileCache;
 static BOOL sgbTileCacheInit;
 static DWORD sgdwTileCacheSize;
-static void (__fastcall *sgpfnHardwareFreeCallback)(D2TILE *ptTile);
+static void(__fastcall *sgpfnHardwareFreeCallback)(D2TILE *ptTile);
 
 void __fastcall TileCacheFreeBlock(D2LRUBLOCK *ptBlock);
 
@@ -92,7 +92,7 @@ DWORD __fastcall TileCacheProjectSize(const char *pszName)
 	return sizeof(D2TILEPROJECT) + tProject.nNumTiles * sizeof(D2TILE);
 }
 
-void __fastcall TileCacheSetHardwareFree(void (__fastcall *pfnFree)(D2TILE *ptTile))
+void __fastcall TileCacheSetHardwareFree(void(__fastcall *pfnFree)(D2TILE *ptTile))
 {
 	sgpfnHardwareFreeCallback = pfnFree;
 }

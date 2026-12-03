@@ -148,8 +148,7 @@ void __fastcall DrlgLogicBuild(ROOM *ptRoom, DRLGGRID *ptOrient, DRLGGRID *ptFlo
 	ptLogic = ptRoom->ptLogic;
 	for (i = 0; i < (DWORD)ptArrays->nNumWalls; i++)
 	{
-		if ((ptArrays->ptWalls[i].dwFlags & 4)
-			&& !(ptArrays->ptWalls[i].dwFlags & 114688))
+		if ((ptArrays->ptWalls[i].dwFlags & 4) && !(ptArrays->ptWalls[i].dwFlags & 114688))
 			DrlgGridApply(ptWalls, ptArrays->ptWalls[i].nX, ptArrays->ptWalls[i].nY, 8, 0);
 	}
 	ptLogic->dwFlags |= 2;
@@ -159,8 +158,7 @@ void __fastcall DrlgLogicBuild(ROOM *ptRoom, DRLGGRID *ptOrient, DRLGGRID *ptFlo
 	if (ptLevel->nNextLogic == 0)
 		ptLevel->nNextLogic = 1;
 	nFirst = ptLevel->nNextLogic;
-	DrlgGridInit(&tMark, ptRoom->tCoords.nSizeTileX + 1, ptRoom->tCoords.nSizeTileY + 1, anCells,
-		anRowOffsets);
+	DrlgGridInit(&tMark, ptRoom->tCoords.nSizeTileX + 1, ptRoom->tCoords.nSizeTileY + 1, anCells, anRowOffsets);
 	ptWallArrays = &ptRoom->ptDrlgTiles->tTileArrays;
 	for (i = 0; i < (DWORD)ptWallArrays->nNumWalls; i++)
 	{
@@ -184,8 +182,7 @@ void __fastcall DrlgLogicBuild(ROOM *ptRoom, DRLGGRID *ptOrient, DRLGGRID *ptFlo
 				nX = ptTile->nX + ptNear->tCoords.nTileX;
 				nY = ptTile->nY + ptNear->tCoords.nTileY;
 				if (DrlgRectContainsInclusive(&ptRoom->tCoords, nX, nY))
-					DrlgGridApply(&tMark, nX - ptRoom->tCoords.nTileX, nY - ptRoom->tCoords.nTileY, 1,
-						0);
+					DrlgGridApply(&tMark, nX - ptRoom->tCoords.nTileX, nY - ptRoom->tCoords.nTileY, 1, 0);
 			}
 		}
 	}
@@ -228,8 +225,7 @@ static void __fastcall sLogicFill(PTDRLGLOGICFILL ptFill, int nX, int nY, int nF
 	int nOrient;
 	int i;
 
-	while (DrlgRectContainsInclusive(&ptFill->ptRoom->tCoords, ptFill->ptRoom->tCoords.nTileX + nX,
-		ptFill->ptRoom->tCoords.nTileY + nY))
+	while (DrlgRectContainsInclusive(&ptFill->ptRoom->tCoords, ptFill->ptRoom->tCoords.nTileX + nX, ptFill->ptRoom->tCoords.nTileY + nY))
 	{
 		if (DrlgGridGet(ptFill->ptIdGrid, nX, nY) & 268435456)
 			return;
@@ -276,14 +272,12 @@ static void __fastcall sLogicMergeNear(ROOM *ptRoom)
 			continue;
 		if (DrlgRectGapTest(&ptRoom->tCoords, &ptNear->tCoords, 1))
 			continue;
-		for (nX = ptRoom->tCoords.nTileX; nX <= ptRoom->tCoords.nTileX + ptRoom->tCoords.nSizeTileX;
-			nX++)
+		for (nX = ptRoom->tCoords.nTileX; nX <= ptRoom->tCoords.nTileX + ptRoom->tCoords.nSizeTileX; nX++)
 		{
 			sLogicMergeCell(ptRoom, ptNear, nX, ptRoom->tCoords.nTileY);
 			sLogicMergeCell(ptRoom, ptNear, nX, ptRoom->tCoords.nTileY + ptRoom->tCoords.nSizeTileY);
 		}
-		for (nY = ptRoom->tCoords.nTileY; nY <= ptRoom->tCoords.nTileY + ptRoom->tCoords.nSizeTileY;
-			nY++)
+		for (nY = ptRoom->tCoords.nTileY; nY <= ptRoom->tCoords.nTileY + ptRoom->tCoords.nSizeTileY; nY++)
 		{
 			sLogicMergeCell(ptRoom, ptNear, ptRoom->tCoords.nTileX, nY);
 			sLogicMergeCell(ptRoom, ptNear, ptRoom->tCoords.nTileX + ptRoom->tCoords.nSizeTileX, nY);
@@ -387,8 +381,7 @@ static void __fastcall sLogicSetTileNodes(ROOM *ptRoom)
 		if (ptRoom->ptLogic->dwFlags & 1)
 			ptTile->ptLogicNode = NULL;
 		else
-			ptTile->ptLogicNode = (PTDRLGLOGICNODE)DrlgGridGet(&ptRoom->ptLogic->tNodeGrid,
-				nX - ptRoom->tCoords.nTileX, nY - ptRoom->tCoords.nTileY);
+			ptTile->ptLogicNode = (PTDRLGLOGICNODE)DrlgGridGet(&ptRoom->ptLogic->tNodeGrid, nX - ptRoom->tCoords.nTileX, nY - ptRoom->tCoords.nTileY);
 	}
 }
 
@@ -407,8 +400,7 @@ static void __fastcall sLogicNewNodes(ROOM *ptRoom, PTDRLGLOGICINFO ptLogic, int
 	BOOL fStop;
 
 	pPool = ptRoom->ptLevel->ptAct->pMemPool;
-	DrlgGridAlloc(pPool, &ptLogic->tNodeGrid, ptRoom->tCoords.nSizeTileX + 1,
-		ptRoom->tCoords.nSizeTileY + 1);
+	DrlgGridAlloc(pPool, &ptLogic->tNodeGrid, ptRoom->tCoords.nSizeTileX + 1, ptRoom->tCoords.nSizeTileY + 1);
 	nSizeX = ptRoom->tCoords.nSizeTileX + 1;
 	nSizeY = ptRoom->tCoords.nSizeTileY + 1;
 	for (nY = 0; nY < nSizeY; nY++)
@@ -441,8 +433,7 @@ static void __fastcall sLogicNewNodes(ROOM *ptRoom, PTDRLGLOGICINFO ptLogic, int
 			{
 				for (x = nX; x < ptNode->nRight; x++)
 				{
-					if ((DWORD)nId != ((DWORD)DrlgGridGet(&ptLogic->tLogicGrid, x, y) & 268435455) ||
-						DrlgGridGet(&ptLogic->tNodeGrid, x, y))
+					if ((DWORD)nId != ((DWORD)DrlgGridGet(&ptLogic->tLogicGrid, x, y) & 268435455) || DrlgGridGet(&ptLogic->tNodeGrid, x, y))
 					{
 						fStop = TRUE;
 						y--;
@@ -465,8 +456,7 @@ static void __fastcall sLogicNewNodes(ROOM *ptRoom, PTDRLGLOGICINFO ptLogic, int
 				ptNode->nRectRight = ptRoom->tCoords.nTileX + ptRoom->tCoords.nSizeTileX;
 			if (ptNode->nRectBottom >= ptRoom->tCoords.nTileY + ptRoom->tCoords.nSizeTileY)
 				ptNode->nRectBottom = ptRoom->tCoords.nTileY + ptRoom->tCoords.nSizeTileY;
-			if (ptNode->tRect >= ptRoom->tCoords.nTileX + ptRoom->tCoords.nSizeTileX ||
-				ptNode->nRectTop >= ptRoom->tCoords.nTileY + ptRoom->tCoords.nSizeTileY)
+			if (ptNode->tRect >= ptRoom->tCoords.nTileX + ptRoom->tCoords.nSizeTileX || ptNode->nRectTop >= ptRoom->tCoords.nTileY + ptRoom->tCoords.nSizeTileY)
 				memset(&ptNode->tRect, 0, 4 * sizeof(int));
 		}
 	}

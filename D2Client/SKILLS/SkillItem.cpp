@@ -4,11 +4,11 @@
 
 static DWORD sgdwNextBleedFrame;
 
-#define SKILL_ITEM_START	217
-#define NUM_ITEM_SKILLS		4
+#define SKILL_ITEM_START 217
+#define NUM_ITEM_SKILLS 4
 
 #define SKILLITEM_AROUND \
-	{ 0, -1, -2, -1, 0, 1, 2, 1, 2, 1, 0, -1, -2, -1, 0, 1 }
+	{0, -1, -2, -1, 0, 1, 2, 1, 2, 1, 0, -1, -2, -1, 0, 1}
 
 void __fastcall SkillsItemOnStart(UNIT *ptUnit, int nSkillId, int nLevel);
 void __fastcall SkillsItemOnUse(UNIT *ptUnit, int nSkillId, int nLevel);
@@ -79,13 +79,13 @@ BOOL __fastcall SkillsGetAimPosition(UNIT *ptUnit, DWORD *pdwArg2, DWORD *pdwArg
 	}
 	if (!*pdwArg2 || !*pdwArg3)
 	{
-	nDir = D2CommonUnitGetPathFlagByte(ptUnit) >> 3;
-	{
-		int anAround[16] = SKILLITEM_AROUND;
+		nDir = D2CommonUnitGetPathFlagByte(ptUnit) >> 3;
+		{
+			int anAround[16] = SKILLITEM_AROUND;
 
-		*pdwArg2 = D2CommonUnitGetX(ptUnit) + (DWORD)anAround[nDir];
-		*pdwArg3 = D2CommonUnitGetY(ptUnit) + (DWORD)anAround[8 + nDir];
-	}
+			*pdwArg2 = D2CommonUnitGetX(ptUnit) + (DWORD)anAround[nDir];
+			*pdwArg3 = D2CommonUnitGetY(ptUnit) + (DWORD)anAround[8 + nDir];
+		}
 	}
 	return TRUE;
 }

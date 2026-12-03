@@ -27,11 +27,9 @@ void __fastcall DrlgRoomAnimateNear(ROOM *ptRoom)
 	}
 }
 
-static void __fastcall sAnimateTiles(ROOM *ptRoom, int nStep, PTDRLGTILE ptTiles, int nCount,
-	DRLGGRID *ptGrids, int nGrids);
+static void __fastcall sAnimateTiles(ROOM *ptRoom, int nStep, PTDRLGTILE ptTiles, int nCount, DRLGGRID *ptGrids, int nGrids);
 
-void __fastcall DrlgAnimTiles(ROOM *ptRoom, int nStep, DRLGGRID *ptWalls, int nPairs, DRLGGRID *ptFloors,
-	int nFloors, DRLGGRID *ptShadows)
+void __fastcall DrlgAnimTiles(ROOM *ptRoom, int nStep, DRLGGRID *ptWalls, int nPairs, DRLGGRID *ptFloors, int nFloors, DRLGGRID *ptShadows)
 {
 	PTDRLGTILEBLOCK ptBlock;
 
@@ -41,8 +39,7 @@ void __fastcall DrlgAnimTiles(ROOM *ptRoom, int nStep, DRLGGRID *ptWalls, int nP
 	sAnimateTiles(ptRoom, nStep, ptBlock->tTileArrays.ptShadows, (int)ptBlock->dwShadowCount, ptShadows, 1);
 }
 
-static void __fastcall sAnimateTiles(ROOM *ptRoom, int nStep, PTDRLGTILE ptTiles, int nCount,
-	DRLGGRID *ptGrids, int nGrids)
+static void __fastcall sAnimateTiles(ROOM *ptRoom, int nStep, PTDRLGTILE ptTiles, int nCount, DRLGGRID *ptGrids, int nGrids)
 {
 	void *pPool;
 	void *ahTiles[40];
@@ -84,9 +81,7 @@ static void __fastcall sAnimateTiles(ROOM *ptRoom, int nStep, PTDRLGTILE ptTiles
 			bCode = 0;
 			bSub = 0;
 		}
-		dwFound = D2CMPTileLibraryFindTiles(ptRoom->apTileProjects, ptTile->nOrientation, bCode, bSub,
-			ahTiles,
-			40);
+		dwFound = D2CMPTileLibraryFindTiles(ptRoom->apTileProjects, ptTile->nOrientation, bCode, bSub, ahTiles, 40);
 #line 153
 		ptAnim = (PTDRLGTILEANIM)D2ALLOCPOOL(pPool, sizeof(DRLGTILEANIM));
 		memset(ptAnim, 0, sizeof(DRLGTILEANIM));

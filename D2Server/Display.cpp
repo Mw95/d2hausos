@@ -5,8 +5,7 @@
 
 typedef int (__stdcall *PFNGAMECOUNTPLAYERS)(WORD wGameId);
 typedef int (__stdcall *PFNGAMEGETPLAYERINFO)(WORD wGameId, D2SERVERUNITINFO *ptInfo, int nMax);
-typedef int (__stdcall *PFNGAMEGETUNITINFO)(WORD wGameId, int nCount, D2SERVERUNITINFO *ptInfo,
-	DWORD *peTypes, DWORD *pdwIds);
+typedef int (__stdcall *PFNGAMEGETUNITINFO)(WORD wGameId, int nCount, D2SERVERUNITINFO *ptInfo, DWORD *peTypes, DWORD *pdwIds);
 #define GameCountPlayers	((PFNGAMECOUNTPLAYERS)D2gameGameCountPlayersRaw)
 #define GameGetPlayerInfo	((PFNGAMEGETPLAYERINFO)D2gameGameGetPlayerInfoRaw)
 #define GameGetUnitInfo		((PFNGAMEGETUNITINFO)D2gameGameGetUnitInfoRaw)
@@ -211,8 +210,7 @@ static void __fastcall PaneUnitClasses(D2SERVERGAMEINFO *ptGame, int nType)
 	SendDlgItemMessageA(ghStatusDialog, IDC_UNITLIST, LB_RESETCONTENT, 0, 0);
 	for (ptClass = tHead.ptNext; ptClass; ptClass = ptClass->ptNext)
 	{
-		sprintf(szText, "%3d - %s (%d/%d)", ptClass->nCount + ptClass->field_08, ptClass->szDesc,
-			ptClass->nCount, ptClass->field_08);
+		sprintf(szText, "%3d - %s (%d/%d)", ptClass->nCount + ptClass->field_08, ptClass->szDesc, ptClass->nCount, ptClass->field_08);
 		DisplayToLower(szText);
 		SendDlgItemMessageA(ghStatusDialog, IDC_UNITLIST, LB_ADDSTRING, 0, (LPARAM)szText);
 	}
@@ -328,8 +326,7 @@ static void DisplayShowDetail(void)
 				if (nSel != LB_ERR)
 				{
 					dwUnit = SendDlgItemMessageA(ghStatusDialog, IDC_UNITLIST, LB_GETITEMDATA, nSel, 0);
-					if (!nArg && (ptGame->adwStats[0] != sgdwDetailGame || sgdwDetailField
-						|| dwUnit != sgdwDetailUnit))
+					if (!nArg && (ptGame->adwStats[0] != sgdwDetailGame || sgdwDetailField || dwUnit != sgdwDetailUnit))
 					{
 						sgdwDetailGame = ptGame->adwStats[0];
 						sgdwDetailField = 0;
@@ -341,8 +338,7 @@ static void DisplayShowDetail(void)
 						for (i = 0; i < nFound; i++)
 						{
 							sprintf(szText, "%s", atInfo[0].szDesc);
-							SendDlgItemMessageA(ghStatusDialog, IDC_DETAIL, LB_INSERTSTRING, i,
-								(LPARAM)szText);
+							SendDlgItemMessageA(ghStatusDialog, IDC_DETAIL, LB_INSERTSTRING, i, (LPARAM)szText);
 						}
 					}
 				}
@@ -366,8 +362,7 @@ static void DisplayShowCounts(void)
 	PerfSetSecondLine(szText);
 	sprintf(szText, "%d", tCensus.nMonsters);
 	SendDlgItemMessageA(ghStatusDialog, IDC_MONSTERS, WM_SETTEXT, 0, (LPARAM)szText);
-	sprintf(szText, "%d  (%d / %d)", nUnits, tCensus.nMonsters,
-		tCensus.field_08);
+	sprintf(szText, "%d  (%d / %d)", nUnits, tCensus.nMonsters, tCensus.field_08);
 	PerfSetFirstLine(szText);
 	SendDlgItemMessageA(ghStatusDialog, IDC_MONSTERTEXT, WM_SETTEXT, 0, (LPARAM)szText);
 	PerfDraw(sgdwBusy, tCensus.nMonsters);

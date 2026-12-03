@@ -44,7 +44,7 @@ struct GLOBALMESSAGELIST
 struct TEXTSTATE
 {
  	DIALOG		*pDialog;
- 	UILISTBOX	*ptWidget;
+ 	ListBoxWrapper	*ptWidget;
  	BYTE		unobserved_08[4];
  	BOOL		fScrollEnded;
  	BOOL		fScrolling;
@@ -1083,8 +1083,7 @@ void __fastcall UITextDrawNodeBox(TEXTBOX *ptNode, int nX, int nY)
 	dwFont = D2WinFontSet(13);
 	while (i < (int)dwShown && ptLine)
 	{
-		D2WinFontDrawText(ptLine->pwszText, nX + 10,
-			nY + 18 + ((i - (int)dwShown) + (int)ptNode->dwLines) * 15, 0, 0);
+		D2WinFontDrawText(ptLine->pwszText, nX + 10, nY + 18 + ((i - (int)dwShown) + (int)ptNode->dwLines) * 15, 0, 0);
 		ptLine = ptLine->ptNext;
 		i++;
 	}
@@ -1595,8 +1594,7 @@ void __fastcall UITextDraw(DWORD hView)
 	UnitWalkPlayers(UITextDrawUnitText);
 	UnitWalkMonsters(UITextDrawObjectText);
 	UnitWalkObjects(UITextDrawObjectText);
-	if (sgTextState.fScrolling == 1 && sgpTextNodeScrolling
-		&& (sgpTextNodeScrolling->dwState == 1 || sgpTextNodeScrolling->dwState == 0))
+	if (sgTextState.fScrolling == 1 && sgpTextNodeScrolling && (sgpTextNodeScrolling->dwState == 1 || sgpTextNodeScrolling->dwState == 0))
 	{
 		ptNode = sgpTextNodeScrolling;
 		nDrawn = sgTextState.fScrollEnded ? (ptNode->dwState = 2, 0) : UITextUpdateScroll(ptNode);
@@ -1758,8 +1756,7 @@ static BOOL __fastcall UITextDrawScrollNode(TEXTBOX *pTextNode)
 					nRow = 94 - (int)(dwFirst >> 10);
 					nRows = nRow < 18 ? nRow : 18;
 					if (sgTextState.dwDisplayBeta || sgTextState.dwScrollShown)
-						D2WinFontDrawTextRows(ptLine->pwszText, sgnTextBoxX + 16, sgnTextBoxY + nRow, 3,
-							0, nRows);
+						D2WinFontDrawTextRows(ptLine->pwszText, sgnTextBoxX + 16, sgnTextBoxY + nRow, 3, 0, nRows);
 				}
 			}
 		}
@@ -1773,8 +1770,7 @@ static BOOL __fastcall UITextDrawScrollNode(TEXTBOX *pTextNode)
 				nFirst = nSkip;
 				nSkip = nRows - nSkip;
 				if (sgTextState.dwDisplayBeta || sgTextState.dwScrollShown)
-					D2WinFontDrawTextRows(ptNext->pwszText, sgnTextBoxX + 16, sgnTextBoxY + nRow + 19, 0,
-						nFirst, nSkip);
+					D2WinFontDrawTextRows(ptNext->pwszText, sgnTextBoxX + 16, sgnTextBoxY + nRow + 19, 0, nFirst, nSkip);
 			}
 		}
 	}
@@ -1792,8 +1788,7 @@ static BOOL __fastcall UITextDrawScrollNode(TEXTBOX *pTextNode)
 			nRow = 112 - (int)((dwScroll + 1024) >> 10);
 			nRows = nRow < 18 ? nRow : 18;
 			if (nRows && (sgTextState.dwDisplayBeta || sgTextState.dwScrollShown))
-				D2WinFontDrawTextRows(ptLine->pwszText, sgnTextBoxX + 16, sgnTextBoxY + nRow, 3, 0,
-					nRows);
+				D2WinFontDrawTextRows(ptLine->pwszText, sgnTextBoxX + 16, sgnTextBoxY + nRow, 3, 0, nRows);
 		}
 	}
 	D2WinFontSet(dwFont);
@@ -1867,17 +1862,14 @@ static void __fastcall UITextDrawGlobalMessages(void)
 								break;
 							((WORD *)wszText)[nCut] = 0;
 						}
-						GfxDrawRect(tAt.nX - 5, tAt.nY - 14,
-							D2WinFontGetTextWidthNoCodes(wszText, (DWORD)D2LangUnicodestrlen(wszText)) + 10, 16, 0, 1);
+						GfxDrawRect(tAt.nX - 5, tAt.nY - 14, D2WinFontGetTextWidthNoCodes(wszText, (DWORD)D2LangUnicodestrlen(wszText)) + 10, 16, 0, 1);
 						D2WinFontDrawText(wszText, tAt.nX, tAt.nY, ptMsg->dwColor, 0);
 						nRows++;
 						tAt.nY += 15;
 						if (nCut + 1 < nLength)
 						{
 							D2LangUnicodestrcpy(wszText, *ppwszText + nCut + 1);
-							GfxDrawRect(tAt.nX - 5, tAt.nY - 14,
-								D2WinFontGetTextWidthNoCodes(wszText, (DWORD)D2LangUnicodestrlen(wszText)) + 10, 16, 0,
-								1);
+							GfxDrawRect(tAt.nX - 5, tAt.nY - 14, D2WinFontGetTextWidthNoCodes(wszText, (DWORD)D2LangUnicodestrlen(wszText)) + 10, 16, 0, 1);
 							D2WinFontDrawText(wszText, tAt.nX, tAt.nY, ptMsg->dwColor, 0);
 							nRows++;
 							tAt.nY += 15;
@@ -1886,9 +1878,7 @@ static void __fastcall UITextDrawGlobalMessages(void)
 				}
 				else
 				{
-					GfxDrawRect(tAt.nX - 4, tAt.nY - 14,
-						D2WinFontGetTextWidthNoCodes(*ppwszText, (DWORD)D2LangUnicodestrlen(*ppwszText)) + 8,
-						16, 0, 1);
+					GfxDrawRect(tAt.nX - 4, tAt.nY - 14, D2WinFontGetTextWidthNoCodes(*ppwszText, (DWORD)D2LangUnicodestrlen(*ppwszText)) + 8, 16, 0, 1);
 					D2WinFontDrawText(*ppwszText, tAt.nX, tAt.nY, ptMsg->dwColor, 0);
 					nRows++;
 					tAt.nY += 15;
@@ -1950,9 +1940,7 @@ static void __fastcall UITextDrawQuickMessages(void)
 			{
 				if (ptMsg->apwszTexts[i])
 				{
-					GfxDrawRect(nX - 5, 351 - 25 * nBoxRank - i * 25 / 2,
-						D2WinFontGetTextWidthNoCodes(ptMsg->apwszTexts[i], (DWORD)Unicode::strlen(ptMsg->apwszTexts[i])) + 10,
-						16, 0, 1);
+					GfxDrawRect(nX - 5, 351 - 25 * nBoxRank - i * 25 / 2, D2WinFontGetTextWidthNoCodes(ptMsg->apwszTexts[i], (DWORD)Unicode::strlen(ptMsg->apwszTexts[i])) + 10, 16, 0, 1);
 					D2WinFontDrawText(ptMsg->apwszTexts[i], nX, 25 * nTextRank - i * 25 / 2 + 365, ptMsg->dwColor, 0);
 				}
 			}
@@ -2071,9 +2059,7 @@ void __fastcall UITextAddGlobalMessage(const WCHAR *pwszText, BYTE bColor)
 	{
 		sgTextState.ptWidget->RemoveAllEntries();
 		for (ptLast = sgTextState.tList3.ptHead; ptLast; ptLast = ptLast->ptNext)
-			sgTextState.ptWidget->AddEntry(ptLast->apwszTexts[0], ptLast->apwszTexts[1],
-				ptLast->apwszTexts[2], ptLast->apwszTexts[3], ptLast->apwszTexts[4], ptLast->apwszTexts[5],
-				0, ptLast->dwColor, 0, 13);
+			sgTextState.ptWidget->AddEntry(ptLast->apwszTexts[0], ptLast->apwszTexts[1], ptLast->apwszTexts[2], ptLast->apwszTexts[3], ptLast->apwszTexts[4], ptLast->apwszTexts[5], 0, ptLast->dwColor, 0, 13);
 	}
 	D2WinFontSet(dwFont);
 }
@@ -2191,9 +2177,7 @@ void __fastcall UITextAddQuickMessage(const WORD *pwszText, BYTE bColor)
 	{
 		sgTextState.ptWidget->RemoveAllEntries();
 		for (ptLast = sgTextState.tList3.ptHead; ptLast; ptLast = ptLast->ptNext)
-			sgTextState.ptWidget->AddEntry(ptLast->apwszTexts[0], ptLast->apwszTexts[1],
-				ptLast->apwszTexts[2], ptLast->apwszTexts[3], ptLast->apwszTexts[4], ptLast->apwszTexts[5],
-				0, ptLast->dwColor, 0, 13);
+			sgTextState.ptWidget->AddEntry(ptLast->apwszTexts[0], ptLast->apwszTexts[1], ptLast->apwszTexts[2], ptLast->apwszTexts[3], ptLast->apwszTexts[4], ptLast->apwszTexts[5], 0, ptLast->dwColor, 0, 13);
 	}
 	D2WinFontSet(dwFont);
 	SoundInstCreateOrReuse(6, NULL, 0, 0, 0);
@@ -2546,8 +2530,7 @@ void __fastcall UITextShowEventMessage(SCMD_53 *ptCmd)
 				Unicode wszOther[MAX_PLR_NAME_LEN];
 
 				Unicode::win2Unicode(wszOther, ptCmd->u18.szName2, 16);
-				D2LangUnicodesprintf(306, wszText, (DWORD)D2LangStrGetStringByIndex(3643), wszName,
-					wszOther);
+				D2LangUnicodesprintf(306, wszText, (DWORD)D2LangStrGetStringByIndex(3643), wszName, wszOther);
 			}
 			else
 				D2LangUnicodesprintf(306, wszText, (DWORD)D2LangStrGetStringByIndex(3641), wszName);
@@ -2561,8 +2544,7 @@ void __fastcall UITextShowEventMessage(SCMD_53 *ptCmd)
 				Unicode wszOther[MAX_PLR_NAME_LEN];
 
 				Unicode::win2Unicode(wszOther, ptCmd->u18.szName2, 16);
-				D2LangUnicodesprintf(306, wszText, (DWORD)D2LangStrGetStringByIndex(3644), wszName,
-					wszOther);
+				D2LangUnicodesprintf(306, wszText, (DWORD)D2LangStrGetStringByIndex(3644), wszName, wszOther);
 			}
 			else
 				D2LangUnicodesprintf(306, wszText, (DWORD)D2LangStrGetStringByIndex(3642), wszName);
@@ -2620,8 +2602,7 @@ void __fastcall UITextShowEventMessage(SCMD_53 *ptCmd)
 						WORD wClass = ptCmd->u18.wClass;
 
 						dwString = 3648;
-						pwszWhat = (const Unicode *)(D2CommonMonsterTblsGetSuperUnique(
-							(DWORD)wClass - 65493) + 60);
+						pwszWhat = (const Unicode *)(D2CommonMonsterTblsGetSuperUnique((DWORD)wClass - 65493) + 60);
 					}
 					break;
 				case 2:
@@ -2649,8 +2630,7 @@ void __fastcall UITextShowEventMessage(SCMD_53 *ptCmd)
 			}
 			if (Unicode::strlen((const WORD *)D2LangStrGetStringByIndex(dwString)) + Unicode::strlen(pwszWhat) + 16 >= 306)
 			{
-				FogErrorManagerLog("text.cpp %d %d %d %d\n", dwString & 65535, Unicode::strlen(wszName),
-					Unicode::strlen((const Unicode *)D2LangStrGetStringByIndex(dwString)), Unicode::strlen(pwszWhat));
+				FogErrorManagerLog("text.cpp %d %d %d %d\n", dwString & 65535, Unicode::strlen(wszName), Unicode::strlen((const Unicode *)D2LangStrGetStringByIndex(dwString)), Unicode::strlen(pwszWhat));
 				return;
 			}
 			D2LangUnicodestrcpy(wszText, wszName);
@@ -2712,8 +2692,7 @@ void __fastcall UITextShowEventMessage(SCMD_53 *ptCmd)
 			D2LangUnicodesprintf(306, wszText, (DWORD)D2LangStrGetStringByIndex(1691), wszName);
 			break;
 		case 15:
-			D2LangUnicodesprintf(306, wszText, (DWORD)D2LangStrGetStringByIndex(3651),
-				ptCmd->dwArg);
+			D2LangUnicodesprintf(306, wszText, (DWORD)D2LangStrGetStringByIndex(3651), ptCmd->dwArg);
 			break;
 		default:
 			return;
@@ -3186,20 +3165,16 @@ void __fastcall UITextCreateMessageLog(void)
 
 	if (sgTextState.pDialog)
 		return;
-	sgTextState.pDialog = UIDialogCreateWithFrame(5, 30, UITextCloseMessageLog, 0, 0, 0, 0, 620, 350, 0,
-		0);
+	sgTextState.pDialog = UIDialogCreateWithFrame(5, 30, UITextCloseMessageLog, 0, 0, 0, 0, 620, 350, 0, 0);
 	UIDialogSetHighlightMode(sgTextState.pDialog, 1);
-	UIDialogAddLine(sgTextState.pDialog, (const WCHAR *)D2LangStrGetStringByIndex(4035), 21, 0, 4, 1, NULL,
-		FALSE);
-	UIDialogAddLine(sgTextState.pDialog, (const WCHAR *)D2LangStrGetStringByIndex(4144), 315, 0, 0, 1,
-		UITextCloseMessageLog, TRUE);
-	sgTextState.ptWidget = new UILISTBOX(5, 65, 620, 280, 2, 0, 1, NULL);
+	UIDialogAddLine(sgTextState.pDialog, (const WCHAR *)D2LangStrGetStringByIndex(4035), 21, 0, 4, 1, NULL, FALSE);
+	UIDialogAddLine(sgTextState.pDialog, (const WCHAR *)D2LangStrGetStringByIndex(4144), 315, 0, 0, 1, UITextCloseMessageLog, TRUE);
+	sgTextState.ptWidget = new ListBoxWrapper(5, 65, 620, 280, 2, 0, 1, NULL);
 	if (!sgTextState.ptWidget)
 		return;
 	UIDialogAddWidget(sgTextState.pDialog, sgTextState.ptWidget, 25, 30);
 	for (ptMsg = sgTextState.tList3.ptHead; ptMsg; ptMsg = ptMsg->ptNext)
-		sgTextState.ptWidget->AddEntry(ptMsg->apwszTexts[0], ptMsg->apwszTexts[1], ptMsg->apwszTexts[2],
-			ptMsg->apwszTexts[3], ptMsg->apwszTexts[4], ptMsg->apwszTexts[5], 0, ptMsg->dwColor, 0, 13);
+		sgTextState.ptWidget->AddEntry(ptMsg->apwszTexts[0], ptMsg->apwszTexts[1], ptMsg->apwszTexts[2], ptMsg->apwszTexts[3], ptMsg->apwszTexts[4], ptMsg->apwszTexts[5], 0, ptMsg->dwColor, 0, 13);
 	UIDialogSetHighlightLine(sgTextState.pDialog, -1);
 }
 

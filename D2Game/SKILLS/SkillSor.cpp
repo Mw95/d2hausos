@@ -246,8 +246,7 @@ BOOL __fastcall SkillsTeleport(GAME *ptGame, UNIT *hUnit, int nLevel)
 	hRoom = D2CommonUnitGetPathRoom(hUnit);
 	if (!hRoom)
 		return FALSE;
-	if (D2CommonDungeonRoomGetLevelId(hRoom) == 73
-		&& D2CommonUnitTestLineBlockedToPoint(hUnit, nX, nY, 2052))
+	if (D2CommonDungeonRoomGetLevelId(hRoom) == 73 && D2CommonUnitTestLineBlockedToPoint(hUnit, nX, nY, 2052))
 		return FALSE;
 	return SUnitMoveToRoom(ptGame, hUnit, NULL, nX, nY, FALSE, FALSE);
 }
@@ -295,8 +294,7 @@ BOOL __fastcall SkillsThunderStorm(GAME *ptGame, UNIT *hUnit, int nLevel)
 		hTarget = SkillsFindNext(ptGame, hUnit, D2CommonSkillsGetNodeScratchC(ptSkill), 15, 0);
 		if (hTarget)
 		{
-			if (!hUnit || (!D2CommonDungeonRoomIsTown(D2CommonUnitGetPathRoom(hUnit))
-				&& !D2CommonDungeonRoomIsTown(D2CommonUnitGetPathRoom(hTarget))))
+			if (!hUnit || (!D2CommonDungeonRoomIsTown(D2CommonUnitGetPathRoom(hUnit)) && !D2CommonDungeonRoomIsTown(D2CommonUnitGetPathRoom(hTarget))))
 			{
 				for (i = 0; i < (int)(sizeof(SKILLSTATE) / sizeof(DWORD)); i++)
 					((DWORD *)&tData)[i] = 0;
@@ -310,8 +308,7 @@ BOOL __fastcall SkillsThunderStorm(GAME *ptGame, UNIT *hUnit, int nLevel)
 				tData.dwState = STATE_THUNDERSTRUCK;
 				SkillsSetState(&tData);
 				D2CommonUnitAddAnimOverlay(hTarget, 1, 0);
-				SkillsCreateMissileAt(ptGame, hUnit, nLevel, MISSILE_THUNDERSTORM1, (int)D2CommonUnitGetX(hTarget),
-					(int)D2CommonUnitGetY(hTarget));
+				SkillsCreateMissileAt(ptGame, hUnit, nLevel, MISSILE_THUNDERSTORM1, (int)D2CommonUnitGetX(hTarget), (int)D2CommonUnitGetY(hTarget));
 			}
 			D2CommonSkillsSetNodeScratchC(ptSkill, hTarget->dwId);
 		}
@@ -334,10 +331,8 @@ BOOL __fastcall SkillsThunderStorm(GAME *ptGame, UNIT *hUnit, int nLevel)
 	}
 	D2CommonSkillsSetNodeScratchD(ptSkill, 0);
 	ptSkillsTxt = (SKILLSTXT *)D2CommonDataTblsGetSkill(SKILL_THUNDER_STORM);
-	nPercent = 100 - D2CommonSkillsCalcCurveValue(nLevel, ptSkillsTxt->Param[4],
-		ptSkillsTxt->Param[5]);
-	EventAdd(ptGame, hUnit, EVENT_PERIODIC,
-		ptSkillsTxt->Param[3] * nPercent / 100 + ptSkillsTxt->Param[2] + ptGame->nFrame);
+	nPercent = 100 - D2CommonSkillsCalcCurveValue(nLevel, ptSkillsTxt->Param[4], ptSkillsTxt->Param[5]);
+	EventAdd(ptGame, hUnit, EVENT_PERIODIC, ptSkillsTxt->Param[3] * nPercent / 100 + ptSkillsTxt->Param[2] + ptGame->nFrame);
 	return TRUE;
 }
 
@@ -721,8 +716,7 @@ BOOL __fastcall SkillsStaticField(GAME *ptGame, UNIT *hUnit, int nLevel)
 	tArgs.pFieldPair = (void *)D2CommonFieldTblsAllocPair();
 	D2CommonFieldTblsSetPair(tArgs.pFieldPair, nX, nY);
 	pRoom = D2CommonUnitGetPathRoom(hUnit);
-	D2CommonUnitFindsInit(ptGame->pMemPool, &tFind, pRoom, nX, nY,
-		nRange, 0, &tArgs);
+	D2CommonUnitFindsInit(ptGame->pMemPool, &tFind, pRoom, nX, nY, nRange, 0, &tArgs);
 	D2CommonUnitFindsFindUnits(&tFind);
 	D2CommonFieldTblsFreePair(tArgs.pFieldPair);
 	for (i = 0; i < tFind.nNumUnits; i++)
@@ -819,8 +813,7 @@ BOOL __fastcall SkillsFrostNova(GAME *ptGame, UNIT *hUnit, int nLevel)
 	return TRUE;
 }
 
-void __fastcall SkillsEnergyShieldAbsorb(UNIT *hAttacker, UNIT *hUnit,
-	DAMAGE *ptDamage  )
+void __fastcall SkillsEnergyShieldAbsorb(UNIT *hAttacker, UNIT *hUnit, DAMAGE *ptDamage  )
 {
 	DWORD hList;
 	int nPercent;
@@ -828,8 +821,7 @@ void __fastcall SkillsEnergyShieldAbsorb(UNIT *hAttacker, UNIT *hUnit,
 	int nCost;
 	int nOverlay;
 
-	nPercent = D2CommonSkillsCalcCurveParamThree((int)D2CommonSkillsCalcNodeLevel(hUnit,
-		D2CommonSkillsFindByKey(hUnit, SKILL_ENERGY_SHIELD), 1), SKILL_ENERGY_SHIELD);
+	nPercent = D2CommonSkillsCalcCurveParamThree((int)D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKey(hUnit, SKILL_ENERGY_SHIELD), 1), SKILL_ENERGY_SHIELD);
 	nMana = nPercent * ptDamage->nTotalDamage / 100;
 	ptDamage->nTotalDamage -= nMana;
 	nCost = (int)D2CommonSkillsGetTypeParamFive(SKILL_ENERGY_SHIELD) / 4 * nMana;
@@ -846,8 +838,7 @@ void __fastcall SkillsEnergyShieldAbsorb(UNIT *hAttacker, UNIT *hUnit,
 	D2CommonStatsUnitSetValue(hUnit, 8, nMana);
 	if (hAttacker && hUnit && nCost)
 	{
-		nOverlay = D2CommonUnitSetPositionExtra(hUnit, (int)D2CommonUnitGetX(hAttacker),
-			(int)D2CommonUnitGetY(hAttacker));
+		nOverlay = D2CommonUnitSetPositionExtra(hUnit, (int)D2CommonUnitGetX(hAttacker), (int)D2CommonUnitGetY(hAttacker));
 		nOverlay = (D2CommonMonsterRegionLookupTableBRaw(nOverlay & 255) & 255) + 87;
 		D2CommonUnitAddAnimOverlay(hUnit, nOverlay, 0);
 	}
@@ -875,8 +866,7 @@ void __fastcall SkillsFireMasteryDamage(UNIT *hUnit, DAMAGE *ptDamage)
 		return;
 	if (!D2CommonStatsGetState(hUnit, STATE_FIREMASTERY))
 		return;
-	nPercent = D2CommonSkillsCalcCurveParamOne((int)D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKey(hUnit, SKILL_FIRE_MASTERY),
-		1), SKILL_FIRE_MASTERY);
+	nPercent = D2CommonSkillsCalcCurveParamOne((int)D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKey(hUnit, SKILL_FIRE_MASTERY), 1), SKILL_FIRE_MASTERY);
 	ptDamage->nFireDamage += ptDamage->nFireDamage * nPercent / 100;
 }
 
@@ -914,8 +904,7 @@ static SKILLCHART sgptSkillChart[NUM_SORCERESS_SKILLS] =
 	{ NULL, NULL, SKILLCHART_NOMISSILE },
 };
 
-BOOL __fastcall SkillsSorStart(GAME *ptGame, UNIT *hUnit, int nSkillId  ,
-	int nLevel)
+BOOL __fastcall SkillsSorStart(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nLevel)
 {
 #line 1292
 	D2ASSERT(nSkillId >= SKILL_SORCERESS_START);
@@ -936,8 +925,7 @@ BOOL __fastcall SkillsSorStart(GAME *ptGame, UNIT *hUnit, int nSkillId  ,
 }
 #line 1307
 
-BOOL __fastcall SkillsSorUse(GAME *ptGame, UNIT *hUnit, int nSkillId,
-	int nLevel)
+BOOL __fastcall SkillsSorUse(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel)
 {
 	MISSILESTXT *ptMissilesTxt;
 	int nSorSkillId;
@@ -963,8 +951,7 @@ BOOL __fastcall SkillsSorUse(GAME *ptGame, UNIT *hUnit, int nSkillId,
 	{
 		ptMissilesTxt = (MISSILESTXT *)D2CommonMissileTblsGetMissile(sgptSkillChart[nSorSkillId].nMissile);
 		hUnit->dwFlags0 |= 64;
-		SkillsCreateMissile(ptGame, sgptSkillChart[nSorSkillId].nMissile, hUnit, nLevel, 0, 0, 0, 0,
-			ptMissilesTxt->Qty);
+		SkillsCreateMissile(ptGame, sgptSkillChart[nSorSkillId].nMissile, hUnit, nLevel, 0, 0, 0, 0, ptMissilesTxt->Qty);
 		if (!sgptSkillChart[nSorSkillId].pfnStart)
 			SkillsUseMana(hUnit);
 	}

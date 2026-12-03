@@ -40,14 +40,10 @@ void __fastcall UnitGfxDrawServerPosition(UNIT *ptUnit)
 	nX = ptUnit->dwServerX;
 	nY = ptUnit->dwServerY;
 	D2CommonDungeonCalcSubtileToScreen(&nX, &nY);
-	D2gfxScaleDrawLine(nX - ScrollGetOffsetX(), nY - ScrollGetOffsetY(), nX - ScrollGetOffsetX() + 16,
-		nY - ScrollGetOffsetY() + 8, 255, 255);
-	D2gfxScaleDrawLine(nX - ScrollGetOffsetX(), nY - ScrollGetOffsetY(), nX - ScrollGetOffsetX() - 16,
-		nY - ScrollGetOffsetY() + 8, 255, 255);
-	D2gfxScaleDrawLine(nX - ScrollGetOffsetX() - 16, nY - ScrollGetOffsetY() + 8, nX - ScrollGetOffsetX(),
-		nY - ScrollGetOffsetY() + 16, 255, 255);
-	D2gfxScaleDrawLine(nX - ScrollGetOffsetX() + 16, nY - ScrollGetOffsetY() + 8, nX - ScrollGetOffsetX(),
-		nY - ScrollGetOffsetY() + 16, 255, 255);
+	D2gfxScaleDrawLine(nX - ScrollGetOffsetX(), nY - ScrollGetOffsetY(), nX - ScrollGetOffsetX() + 16, nY - ScrollGetOffsetY() + 8, 255, 255);
+	D2gfxScaleDrawLine(nX - ScrollGetOffsetX(), nY - ScrollGetOffsetY(), nX - ScrollGetOffsetX() - 16, nY - ScrollGetOffsetY() + 8, 255, 255);
+	D2gfxScaleDrawLine(nX - ScrollGetOffsetX() - 16, nY - ScrollGetOffsetY() + 8, nX - ScrollGetOffsetX(), nY - ScrollGetOffsetY() + 16, 255, 255);
+	D2gfxScaleDrawLine(nX - ScrollGetOffsetX() + 16, nY - ScrollGetOffsetY() + 8, nX - ScrollGetOffsetX(), nY - ScrollGetOffsetY() + 16, 255, 255);
 	nX1 = D2CommonUnitGetScreenX(ptUnit) - ScrollGetOffsetX();
 	nY1 = D2CommonUnitGetScreenY(ptUnit) - ScrollGetOffsetY();
 	D2gfxScaleFillSpan(nX1, nY1, nX1 + 4, nY1 + 4, 255, 5);

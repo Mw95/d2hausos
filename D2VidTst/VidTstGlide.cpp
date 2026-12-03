@@ -10,16 +10,15 @@ static DWORD sgdwGlideContext = 0;
 static BOOL sgfGlideInit = 0;
 static BOOL sgfGlideWindowOpen = 0;
 static HWND sghGlideWindow = 0;
-static void (__stdcall *sgpfnGrGlideShutdown)(void) = 0;
-static BOOL (__stdcall *sgpfnGrSstWinClose)(DWORD dwContext) = 0;
-static DWORD (__stdcall *sgpfnGrTexMaxAddress)(DWORD dwTmu) = 0;
-static DWORD (__stdcall *sgpfnGrTexMinAddress)(DWORD dwTmu) = 0;
-static DWORD (__stdcall *sgpfnGrSstWinOpen)(HWND hWnd, DWORD dwResolution, DWORD dwRefresh,
-	DWORD dwColorFormat, DWORD dwOrigin, int nColorBuffers, int nAuxBuffers) = 0;
+static void(__stdcall *sgpfnGrGlideShutdown)(void) = 0;
+static BOOL(__stdcall *sgpfnGrSstWinClose)(DWORD dwContext) = 0;
+static DWORD(__stdcall *sgpfnGrTexMaxAddress)(DWORD dwTmu) = 0;
+static DWORD(__stdcall *sgpfnGrTexMinAddress)(DWORD dwTmu) = 0;
+static DWORD(__stdcall *sgpfnGrSstWinOpen)(HWND hWnd, DWORD dwResolution, DWORD dwRefresh, DWORD dwColorFormat, DWORD dwOrigin, int nColorBuffers, int nAuxBuffers) = 0;
 static const char *(__stdcall *sgpfnGrGetString)(DWORD dwName) = 0;
-static void (__stdcall *sgpfnGrSstSelect)(int nBoard) = 0;
-static void (__stdcall *sgpfnGrGlideInit)(void) = 0;
-static DWORD (__stdcall *sgpfnGrGet)(DWORD dwName, DWORD cb, void *pValue) = 0;
+static void(__stdcall *sgpfnGrSstSelect)(int nBoard) = 0;
+static void(__stdcall *sgpfnGrGlideInit)(void) = 0;
+static DWORD(__stdcall *sgpfnGrGet)(DWORD dwName, DWORD cb, void *pValue) = 0;
 
 int __fastcall GlideDetect(HINSTANCE hInstance)
 {
@@ -41,24 +40,24 @@ int __fastcall GlideDetect(HINSTANCE hInstance)
 			FogErrorManagerLog("Missing glide3x.dll.  Assuming no 3dfx boards present!");
 			return 0;
 		}
-		sgpfnGrGlideInit = (void (__stdcall *)(void))GetProcAddress(hGlide, "_grGlideInit@0");
+		sgpfnGrGlideInit = (void(__stdcall *)(void))GetProcAddress(hGlide, "_grGlideInit@0");
 		fFound = sgpfnGrGlideInit != NULL;
-		sgpfnGrGlideShutdown = (void (__stdcall *)(void))GetProcAddress(hGlide, "_grGlideShutdown@0");
+		sgpfnGrGlideShutdown = (void(__stdcall *)(void))GetProcAddress(hGlide, "_grGlideShutdown@0");
 		fFound = fFound && sgpfnGrGlideShutdown;
-		sgpfnGrSstWinClose = (BOOL (__stdcall *)(DWORD))GetProcAddress(hGlide, "_grSstWinClose@4");
+		sgpfnGrSstWinClose = (BOOL(__stdcall *)(DWORD))GetProcAddress(hGlide, "_grSstWinClose@4");
 		fFound = fFound && sgpfnGrSstWinClose;
-		sgpfnGrTexMaxAddress = (DWORD (__stdcall *)(DWORD))GetProcAddress(hGlide, "_grTexMaxAddress@4");
+		sgpfnGrTexMaxAddress = (DWORD(__stdcall *)(DWORD))GetProcAddress(hGlide, "_grTexMaxAddress@4");
 		fFound = fFound && sgpfnGrTexMaxAddress;
-		sgpfnGrTexMinAddress = (DWORD (__stdcall *)(DWORD))GetProcAddress(hGlide, "_grTexMinAddress@4");
+		sgpfnGrTexMinAddress = (DWORD(__stdcall *)(DWORD))GetProcAddress(hGlide, "_grTexMinAddress@4");
 		fFound = fFound && sgpfnGrTexMinAddress;
-		sgpfnGrSstWinOpen = (DWORD (__stdcall *)(HWND, DWORD, DWORD, DWORD, DWORD, int, int))
-			GetProcAddress(hGlide, "_grSstWinOpen@28");
+		sgpfnGrSstWinOpen = (DWORD(__stdcall *)(HWND, DWORD, DWORD, DWORD, DWORD, int, int))
+		    GetProcAddress(hGlide, "_grSstWinOpen@28");
 		fFound = fFound && sgpfnGrSstWinOpen;
 		sgpfnGrGetString = (const char *(__stdcall *)(DWORD))GetProcAddress(hGlide, "_grGetString@4");
 		fFound = fFound && sgpfnGrGetString;
-		sgpfnGrGet = (DWORD (__stdcall *)(DWORD, DWORD, void *))GetProcAddress(hGlide, "_grGet@12");
+		sgpfnGrGet = (DWORD(__stdcall *)(DWORD, DWORD, void *))GetProcAddress(hGlide, "_grGet@12");
 		fFound = fFound && sgpfnGrGet;
-		sgpfnGrSstSelect = (void (__stdcall *)(int))GetProcAddress(hGlide, "_grSstSelect@4");
+		sgpfnGrSstSelect = (void(__stdcall *)(int))GetProcAddress(hGlide, "_grSstSelect@4");
 		fFound = fFound && sgpfnGrSstSelect;
 		if (!fFound)
 		{
@@ -81,8 +80,7 @@ int __fastcall GlideDetect(HINSTANCE hInstance)
 		SetLastError(0);
 		for (;;)
 		{
-			sghGlideWindow = CreateWindowExA(WS_EX_APPWINDOW, gszEnumClass, sgszGlideWindowName, WS_POPUP,
-				0, 0, 640, 480, NULL, NULL, hInstance, NULL);
+			sghGlideWindow = CreateWindowExA(WS_EX_APPWINDOW, gszEnumClass, sgszGlideWindowName, WS_POPUP, 0, 0, 640, 480, NULL, NULL, hInstance, NULL);
 			if (!sghGlideWindow)
 				break;
 			sgdwGlideContext = sgpfnGrSstWinOpen(sghGlideWindow, 7, 0, 2, 0, 2, 0);
@@ -102,8 +100,7 @@ int __fastcall GlideDetect(HINSTANCE hInstance)
 				FogErrorManagerLog("\tTotal Texture Memory= %3.2f", fTotal / VIDTST_MB);
 				if (fTotal < 3670016.0f)
 				{
-					FogErrorManagerLog("\t\tDoesn't have enough video memory (3.5 MB) to adequately run "
-						"Diablo II!\n");
+					FogErrorManagerLog("\t\tDoesn't have enough video memory (3.5 MB) to adequately run " "Diablo II!\n");
 					break;
 				}
 				if (sgpfnGrSstWinClose(sgdwGlideContext) != TRUE)

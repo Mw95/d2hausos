@@ -185,8 +185,7 @@ BOOL __fastcall BNetLogin(INIT_PARAMS *ptParams, BOOL fNewAccount)
 	}
 	if (sgfLoggedIn)
 	{
-		((void (__cdecl *)(const char *))FogErrorManagerLog)(
-			"WARNING: Trying to log in when already logged in!.");
+		((void (__cdecl *)(const char *))FogErrorManagerLog)("WARNING: Trying to log in when already logged in!.");
 		return TRUE;
 	}
 	MainMenusWaitBox();

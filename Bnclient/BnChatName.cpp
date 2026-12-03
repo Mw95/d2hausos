@@ -10,7 +10,7 @@ BOOL __fastcall BnConnectSetName(const char *pszName)
 	return TRUE;
 }
 
-char * __fastcall BnConnectGetName(void)
+char *__fastcall BnConnectGetName(void)
 {
 	return sgszName;
 }
@@ -27,7 +27,7 @@ void __cdecl operator delete(void *pv)
 		StormSMemFree(pv, "delete", -1, 0);
 }
 
-void * __cdecl operator new(unsigned int dwSize)
+void *__cdecl operator new(unsigned int dwSize)
 {
 	return StormSMemAlloc(dwSize, "new", -1, 0);
 }

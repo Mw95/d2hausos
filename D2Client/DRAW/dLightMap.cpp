@@ -57,8 +57,7 @@ void __fastcall DLightMapToggleColors(void)
 	sgfLightMapColors = !sgfLightMapColors;
 }
 
-LIGHT * __fastcall DLightMapCreateLight(UNIT *ptUnit, int nType, int nRadius, BYTE bIntensity, BYTE bRed,
-	BYTE bGreen, BYTE bBlue)
+LIGHT * __fastcall DLightMapCreateLight(UNIT *ptUnit, int nType, int nRadius, BYTE bIntensity, BYTE bRed, BYTE bGreen, BYTE bBlue)
 {
 	LIGHT *ptLight;
 
@@ -318,8 +317,7 @@ void __fastcall DLightMapUpdate(void)
 	{
 		for (nY = 0; nY < 48; nY++)
 			for (nX = 0; nX < 48; nX++)
-				if (D2CommonCollisnTestPoint(hRoom, sgnLightMapX + nX, sgnLightMapY + nY,
-					34))
+				if (D2CommonCollisnTestPoint(hRoom, sgnLightMapX + nX, sgnLightMapY + nY, 34))
 					sgaatLightMap[nY][nX].dwBlocked = 1;
 	}
 	sgdw1012c1c0 = 0;
@@ -390,8 +388,7 @@ static void __fastcall DLightMapSpreadOpen(LIGHT *ptLight)
 				nR07 = ptLight->nX - nX; nDX = LIGHT_ABS(nR07);
 				nLight = (ptLight->nRadius - DLightMapCalcLength(nDX, nDY)) * nScale >> 16;
 				if (nLight > 0)
-					DLightMapAddToCell(nX, nY, nLight, ptLight->bRed, ptLight->bGreen,
-						ptLight->bBlue);
+					DLightMapAddToCell(nX, nY, nLight, ptLight->bRed, ptLight->bGreen, ptLight->bBlue);
 				nX += 8;
 			} while (--i);
 			nY += 8;
@@ -579,8 +576,7 @@ static void __fastcall DLightMapSpreadShadowed(LIGHT *ptLight)
 					nLight = (int)(ptLight->nRadius - DLightMapApproxLength(nDX, nDY)) * nScale >> 16;
 					nLight = nLight * (8 - (nShade >> 1)) >> 3;
 					if (nLight > 0)
-						DLightMapAddToCell(nX, nY, nLight, ptLight->bRed, ptLight->bGreen,
-							ptLight->bBlue);
+						DLightMapAddToCell(nX, nY, nLight, ptLight->bRed, ptLight->bGreen, ptLight->bBlue);
 				}
 			}
 		}
@@ -770,8 +766,7 @@ static void __fastcall DLightMapSpreadStatic(LIGHT *ptLight)
 				nR07 = ptLight->nX - nX; nDX = LIGHT_ABS(nR07);
 				nLight = ((8 - (nShade >> 1)) * ((int)(ptLight->nRadius - DLightMapApproxLength(nDX, nDY)) * nScale >> 16)) >> 3;
 				if (nLight > 0)
-					DLightMapAddToCell(nX, nY, nLight, ptLight->bRed, ptLight->bGreen,
-						ptLight->bBlue);
+					DLightMapAddToCell(nX, nY, nLight, ptLight->bRed, ptLight->bGreen, ptLight->bBlue);
 			}
 			pnMap++;
 			nX += 8;
@@ -892,8 +887,7 @@ void __fastcall DLightMapGetLightAt(int nX, int nY, BYTE *pbLight, BYTE *pbRed, 
 
 void __fastcall DLightMapHandToRenderer(void)
 {
-	D2gfxScaleSetDebugLightGrid(sgaanLightShades, sgaatLightMap, sgptLights->nX,
-		sgptLights->nY);
+	D2gfxScaleSetDebugLightGrid(sgaanLightShades, sgaatLightMap, sgptLights->nX, sgptLights->nY);
 }
 
 int __fastcall DLightMapCalcLength(int nX, int nY)

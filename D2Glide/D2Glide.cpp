@@ -21,7 +21,7 @@ BOOL __fastcall GlideExpandToRgb(BYTE *pbDest);
 BOOL __cdecl GlideAlwaysFalse(void);
 BOOL __fastcall GlideGetFrameOpenQuery(int nQuery, DWORD *pdwValue);
 BOOL __cdecl GlideIsActive(void);
-void __fastcall GlidePlayCutscene(const char *pszFileName, int nMode, void (__stdcall *pfnTick)(void));
+void __fastcall GlidePlayCutscene(const char *pszFileName, int nMode, void(__stdcall *pfnTick)(void));
 BOOL __cdecl GlideIsCutscene(void);
 DWORD *__cdecl GlideGetMemoryBudget(void);
 void __fastcall GlideGetScreenSize(int *pnWidth, int *pnHeight);
@@ -32,10 +32,8 @@ DWORD __fastcall GlideSetPaletteEntries(const PALETTEENTRY *ptEntries);
 void __fastcall GlideSetEnvInfo(const GLENVINFO *ptEnvInfo);
 void __cdecl GlideFlushCaches(void);
 void __fastcall GlideDrawDebugText(int nX, int nY, const char *pszFormat, va_list vaArgs);
-void __fastcall GlideSetAndDrawDebugLightGrid(const DWORD *pdwPalette, const DWORD *pdwGrid, DWORD dwLightX,
-	DWORD dwLightY);
-void __fastcall GlideDrawTile(GLTILE *pTile, const GLTILEPOINT *ptPoints, DWORD dwX, DWORD dwY,
-	DWORD dwTileX, DWORD dwTileY, BYTE bAlpha, DWORD dwBoundaryMode, int nFilter);
+void __fastcall GlideSetAndDrawDebugLightGrid(const DWORD *pdwPalette, const DWORD *pdwGrid, DWORD dwLightX, DWORD dwLightY);
+void __fastcall GlideDrawTile(GLTILE *pTile, const GLTILEPOINT *ptPoints, DWORD dwX, DWORD dwY, DWORD dwTileX, DWORD dwTileY, BYTE bAlpha, DWORD dwBoundaryMode, int nFilter);
 void __fastcall GlideDrawDiamond(const RECT *prc, BYTE bColor);
 void __fastcall GlideDrawFrame(const RECT *prc, BYTE bColor);
 void __fastcall GlideFillRect(const RECT *prc, BYTE bColor);
@@ -50,79 +48,74 @@ void __cdecl GlideResetPerspectiveDepth(void);
 void __fastcall GlideSmackOpen(const char *pszFileName, GLSMACKVIDEO *ptVideo);
 void __fastcall GlideSmackUpdate(GLSMACKVIDEO *ptVideo);
 void __fastcall GlideSmackClose(GLSMACKVIDEO *ptVideo);
-BOOL __fastcall GlideDrawCelPerspective(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode,
-	int nBoundary, const BYTE *pbPreMap);
-BOOL __fastcall GlideDrawCel(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode,
-	const BYTE *pbPreMap);
-BOOL __fastcall GlideDrawCelPalette(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode,
-	int nPalette);
-void __fastcall GlideSpriteDrawRows(D2CELCONTEXT *ptCelContext, int nX, int nY, int nFromBottom, int nRows,
-	int nMode);
+BOOL __fastcall GlideDrawCelPerspective(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, int nBoundary, const BYTE *pbPreMap);
+BOOL __fastcall GlideDrawCel(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, const BYTE *pbPreMap);
+BOOL __fastcall GlideDrawCelPalette(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, int nPalette);
+void __fastcall GlideSpriteDrawRows(D2CELCONTEXT *ptCelContext, int nX, int nY, int nFromBottom, int nRows, int nMode);
 void __fastcall GlideSpriteDrawShadow(D2CELCONTEXT *ptCelContext, int nX, int nY);
 void __fastcall GlideSpriteDrawHighlight(D2CELCONTEXT *ptCelContext, int nX, int nY, BYTE bColor);
 void __fastcall GlideSpriteWarp(int nX, int nY);
 BOOL __fastcall GlideDrawWallOpaque(GLTILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary);
-BOOL __fastcall GlideDrawWallLit(GLTILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary,
-	BYTE bAlpha);
+BOOL __fastcall GlideDrawWallLit(GLTILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary, BYTE bAlpha);
 BOOL __fastcall GlideDrawWallLight(GLTILE *pTile, int nX, int nY, BYTE bLight, int nBoundary);
 
 DWORD __fastcall GlideGetInterface(void)
 {
 	static void *sgapfnInterface[53] =
-	{
-		(void *)GlideDetectBoards,
-		(void *)GlideSetup,
-		(void *)GlideTeardown,
-		(void *)GlideInit,
-		(void *)GlideCloseWindow,
-		(void *)GlideSetSuspended,
-		(void *)GlideBeginFrame,
-		(void *)GlideEndFrame,
-		(void *)GlidePresent,
-		(void *)GlideReinit,
-		(void *)GlideExpandToRgb,
-		(void *)GlideAlwaysFalse,
-		(void *)GlideGetFrameOpenQuery,
-		(void *)GlideIsActive,
-		(void *)GlidePlayCutscene,
-		(void *)GlideIsCutscene,
-		(void *)GlideSmackOpen,
-		(void *)GlideSmackUpdate,
-		(void *)GlideSmackClose,
-		(void *)GlideGetMemoryBudget,
-		(void *)GlideGetScreenSize,
-		(void *)GlideSetUnreadDword,
-		(void *)GlideSetGamma,
-		(void *)GlideHasGamma,
-		(void *)GlideSetPerspectiveOrigin,
-		(void *)GlidePerspectiveProject,
-		(void *)GlidePerspectiveProjectDepth,
-		(void *)GlideResetPerspectiveDepth,
-		(void *)GlideSetPaletteEntries,
-		(void *)GlideSetEnvInfo,
-		(void *)GlideSetVertexColor,
-		(void *)GlideDrawTile,
-		(void *)GlideDrawCelPerspective,
-		(void *)GlideDrawCel,
-		(void *)GlideDrawCelPalette,
-		(void *)GlideSpriteDrawRows,
-		(void *)GlideSpriteDrawShadow,
-		(void *)GlideSpriteDrawHighlight,
-		(void *)GlideDrawWallOpaque,
-		(void *)GlideDrawWallLit,
-		(void *)GlideDrawWallLight,
-		(void *)GlideDrawDiamond,
-		(void *)GlideDrawFrame,
-		(void *)GlideFillRect,
-		(void *)GlideFillSquare,
-		(void *)GlideFillSpan,
-		(void *)GlideFillSpanAlpha,
-		(void *)GlideDrawLine,
-		(void *)GlideEngineClear,
-		(void *)GlideDrawDebugText,
-		(void *)GlideSetAndDrawDebugLightGrid,
-		(void *)GlideSpriteWarp,
-		(void *)GlideFlushCaches,
+		{
+			(void *)GlideDetectBoards,
+			(void *)GlideSetup,
+			(void *)GlideTeardown,
+			(void *)GlideInit,
+			(void *)GlideCloseWindow,
+			(void *)GlideSetSuspended,
+			(void *)GlideBeginFrame,
+			(void *)GlideEndFrame,
+			(void *)GlidePresent,
+			(void *)GlideReinit,
+			(void *)GlideExpandToRgb,
+			(void *)GlideAlwaysFalse,
+			(void *)GlideGetFrameOpenQuery,
+			(void *)GlideIsActive,
+			(void *)GlidePlayCutscene,
+			(void *)GlideIsCutscene,
+			(void *)GlideSmackOpen,
+			(void *)GlideSmackUpdate,
+			(void *)GlideSmackClose,
+			(void *)GlideGetMemoryBudget,
+			(void *)GlideGetScreenSize,
+			(void *)GlideSetUnreadDword,
+			(void *)GlideSetGamma,
+			(void *)GlideHasGamma,
+			(void *)GlideSetPerspectiveOrigin,
+			(void *)GlidePerspectiveProject,
+			(void *)GlidePerspectiveProjectDepth,
+			(void *)GlideResetPerspectiveDepth,
+			(void *)GlideSetPaletteEntries,
+			(void *)GlideSetEnvInfo,
+			(void *)GlideSetVertexColor,
+			(void *)GlideDrawTile,
+			(void *)GlideDrawCelPerspective,
+			(void *)GlideDrawCel,
+			(void *)GlideDrawCelPalette,
+			(void *)GlideSpriteDrawRows,
+			(void *)GlideSpriteDrawShadow,
+			(void *)GlideSpriteDrawHighlight,
+			(void *)GlideDrawWallOpaque,
+			(void *)GlideDrawWallLit,
+			(void *)GlideDrawWallLight,
+			(void *)GlideDrawDiamond,
+			(void *)GlideDrawFrame,
+			(void *)GlideFillRect,
+			(void *)GlideFillSquare,
+			(void *)GlideFillSpan,
+			(void *)GlideFillSpanAlpha,
+			(void *)GlideDrawLine,
+			(void *)GlideEngineClear,
+			(void *)GlideDrawDebugText,
+			(void *)GlideSetAndDrawDebugLightGrid,
+			(void *)GlideSpriteWarp,
+			(void *)GlideFlushCaches,
 	};
 
 	return (DWORD)sgapfnInterface;
@@ -142,7 +135,7 @@ void __cdecl operator delete(void *pMemory)
 		StormSMemFree(pMemory, "delete", -1, 0);
 }
 
-void * __cdecl operator new(unsigned int nSize)
+void *__cdecl operator new(unsigned int nSize)
 {
 	return StormSMemAlloc(nSize, "new", -1, 0);
 }

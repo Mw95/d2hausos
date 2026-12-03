@@ -191,8 +191,7 @@ struct PATHLINE
  	DWORD		dwFlags;
 };
 
-void __fastcall StepCalcSquareVector(struct TARGETCOORD tFrom, struct TARGETCOORD tTo, int *pnVector,
-	int *pnDir);
+void __fastcall StepCalcSquareVector(struct TARGETCOORD tFrom, struct TARGETCOORD tTo, int *pnVector, int *pnDir);
 
 BOOL __fastcall PathUtilLineStart(struct PATHLINE *ptLine)
 {
@@ -316,8 +315,7 @@ BOOL __fastcall PathUtilLineIsClear(PTPATHINFO ptPathInfo, struct PATHLINE *ptLi
 		nNextY = nCurrY + nYV;
 		if ((WORD)(nCurrX >> 16) != (WORD)(nNextX >> 16) || (WORD)(nCurrY >> 16) != (WORD)(nNextY >> 16))
 		{
-			if (D2CommonCollisnTestSize(hRoom, (WORD)(nNextX >> 16), (WORD)(nNextY >> 16), dwSize,
-				dwPattern))
+			if (D2CommonCollisnTestSize(hRoom, (WORD)(nNextX >> 16), (WORD)(nNextY >> 16), dwSize, dwPattern))
 				return FALSE;
 		}
 		nCurrX = nNextX;

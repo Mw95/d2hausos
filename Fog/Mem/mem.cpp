@@ -149,8 +149,7 @@ extern __inline void __fastcall MemLargeFree(D2POOLSYSTEM *ptPoolSystem, void *p
 	free(pMemory);
 }
 
-void * __fastcall MemLargeRealloc(D2POOLSYSTEM *ptPoolSystem, void *pMemory, int nSize, const char *pszFile,
-	int nLine)
+void * __fastcall MemLargeRealloc(D2POOLSYSTEM *ptPoolSystem, void *pMemory, int nSize, const char *pszFile, int nLine)
 {
 	DWORD *pdwPrev;
 	DWORD *pdwScan;
@@ -259,8 +258,7 @@ void * __fastcall MemPoolAlloc(D2POOLSYSTEM *ptPoolSystem, int nSize, const char
 #line 997
 	D2ASSERT(!TESTBITDWORD( pPoolBlock->pUsageTable, nBlockOffset ));
 	SETBITDWORD(pPoolBlock->pUsageTable, nBlockOffset);
-	if (pPoolBlock->nUsedElements >= pPool->nMemBlocksPerPool && pPoolBlock->ptNext
-		&& pPoolBlock->ptNext->nUsedElements < pPool->nMemBlocksPerPool)
+	if (pPoolBlock->nUsedElements >= pPool->nMemBlocksPerPool && pPoolBlock->ptNext && pPoolBlock->ptNext->nUsedElements < pPool->nMemBlocksPerPool)
 	{
 		if (!pPoolBlock->ptPrev)
 			pPool->ptHead = pPoolBlock->ptNext;
@@ -528,8 +526,7 @@ static __inline void MemPoolBlockDelete(D2POOLSYSTEM *ptPoolSystem, D2POOLBLOCK 
 	if (fFound)
 	{
 		if (nMid < ptPoolSystem->nNumTreeEntries - 1)
-			memmove(&ptTree[nMid], &ptTree[nMid + 1],
-				(ptPoolSystem->nNumTreeEntries - (nMid + 1)) * sizeof(D2POOLTREE));
+			memmove(&ptTree[nMid], &ptTree[nMid + 1], (ptPoolSystem->nNumTreeEntries - (nMid + 1)) * sizeof(D2POOLTREE));
 		ptPoolSystem->nNumTreeEntries--;
 		LeaveCriticalSection(&ptPoolSystem->tLock);
 	}
@@ -557,8 +554,7 @@ static void __fastcall MemPoolBlockRelease(D2POOLSYSTEM *ptPoolSystem, D2POOL *p
 		pPool->ptHead = pPoolBlock;
 		pPoolBlock->ptPrev = NULL;
 	}
-	if (pPoolBlock->nUsedElements <= 0 && pPoolBlock->ptNext
-		&& pPoolBlock->ptNext->nUsedElements < pPool->nMemBlocksPerPool)
+	if (pPoolBlock->nUsedElements <= 0 && pPoolBlock->ptNext && pPoolBlock->ptNext->nUsedElements < pPool->nMemBlocksPerPool)
 	{
 		if (pPoolBlock->ptPrev)
 			pPoolBlock->ptPrev->ptNext = pPoolBlock->ptNext;
@@ -575,8 +571,7 @@ static void __fastcall MemPoolBlockRelease(D2POOLSYSTEM *ptPoolSystem, D2POOL *p
 	}
 }
 
-void * __fastcall MemPoolRealloc(D2POOLSYSTEM *ptPoolSystem, void *pMemory, int nSize, const char *pszFile,
-	int nLine)
+void * __fastcall MemPoolRealloc(D2POOLSYSTEM *ptPoolSystem, void *pMemory, int nSize, const char *pszFile, int nLine)
 {
 	D2POOLSYSTEM *ptSystem;
 	D2POOLBLOCK *pPoolBlock;

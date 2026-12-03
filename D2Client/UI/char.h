@@ -5,34 +5,34 @@
 
 struct CHARBUTTONKIND
 {
- 	WORD		wFrame;
- 	WORD		wString;
+	WORD wFrame;
+	WORD wString;
 };
 
 struct CHARLABEL
 {
- 	int			nLeft;
- 	int			nY;
- 	int			nRight;
- 	WORD		wString;
- 	int			nLength;
+	int nLeft;
+	int nY;
+	int nRight;
+	WORD wString;
+	int nLength;
 };
 
 struct CHARSTAT
 {
- 	int			nLeft;
- 	int			nY;
- 	int			nRight;
- 	DWORD		dwUseTotalValue;
- 	DWORD		dwStat;
+	int nLeft;
+	int nY;
+	int nRight;
+	DWORD dwUseTotalValue;
+	DWORD dwStat;
 };
 
 struct CHARSTATBUTTON
 {
- 	int			nX;
- 	int			nY;
- 	DWORD		fPressed;
- 	WORD		wStat;
+	int nX;
+	int nY;
+	DWORD fPressed;
+	WORD wStat;
 };
 
 #pragma pack(pop)

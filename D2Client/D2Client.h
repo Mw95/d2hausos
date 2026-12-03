@@ -31,1602 +31,1598 @@
 #include "D2gameImports.h"
 
 #define gszPlrName gszPlrName_jrm
-#define ArchiveDumpMemory ArchiveDumpMemory_90o
-#define ArchiveFreeCel ArchiveFreeCel_0m7
-#define ArchiveLoadCel ArchiveLoadCel_t2w
-#define ArchiveLoadCelWithSize ArchiveLoadCelWithSize_13n
-#define AutoMapAddTown AutoMapAddTown_lk40
-#define CapAviToggle CapAviToggle_09y9
-#define ChatClearLine ChatClearLine_r124
-#define ChatDrawLine ChatDrawLine_d9az
-#define ChatInit ChatInit_8r6xv
-#define ChatOnChar ChatOnChar_jo
-#define ChatOnClose ChatOnClose_8mr
-#define ChatOnHistoryKey ChatOnHistoryKey_dyc
-#define ChatOnLButtonDown ChatOnLButtonDown_i3
-#define ChatOnOpen ChatOnOpen_y88
-#define ChatReceiveBattleNetEvent ChatReceiveBattleNetEvent_w2l59
-#define ClientAppModePop ClientAppModePop_l12i
-#define ClientAppModePush ClientAppModePush_e55
-#define ClientCalcCircularDistance ClientCalcCircularDistance_l7e
-#define ClientCalcLengthSquared ClientCalcLengthSquared_f8s
-#define ClientCloseMode ClientCloseMode_74rhn
-#define ClientDeactivate ClientDeactivate_miy
-#define ClientDisplayGetExtra ClientDisplayGetExtra_enha
-#define ClientDisplayGetType ClientDisplayGetType_td8
-#define ClientDisplayIs3D ClientDisplayIs3D_r4mj
-#define ClientDisplaySetDirect3D ClientDisplaySetDirect3D_mg0
-#define ClientDisplaySetGamma ClientDisplaySetGamma_h1d2
-#define ClientDisplaySetGdi ClientDisplaySetGdi_8vyz4
-#define ClientDisplaySetGlide ClientDisplaySetGlide_f4m
-#define ClientDisplaySetOpenGL ClientDisplaySetOpenGL_at
-#define ClientDisplaySetRave ClientDisplaySetRave_v7y
-#define ClientDisplaySetTypeAndExtra ClientDisplaySetTypeAndExtra_8kg3
-#define ClientDisplayToggleBlendShadow ClientDisplayToggleBlendShadow_3g
-#define ClientDisplayToggleFlatLighting ClientDisplayToggleFlatLighting_02oci
-#define ClientDisplayTogglePerspective ClientDisplayTogglePerspective_o3
-#define ClientDrawSmallNumber ClientDrawSmallNumber_08m
-#define ClientExit ClientExit_fbmo5
-#define ClientGameMode ClientGameMode_5id0x
-#define ClientGetComInt ClientGetComInt_8py46
-#define ClientGetGameDescription ClientGetGameDescription_p7
-#define ClientGetGameName ClientGetGameName_3zks
-#define ClientGetGamePassword ClientGetGamePassword_oe
-#define ClientGetParams ClientGetParams_voz
-#define ClientGetServerIp ClientGetServerIp_e3z6
-#define ClientGetUnwrittenDword ClientGetUnwrittenDword_8ktp3
-#define ClientJoinMode ClientJoinMode_15f
-#define ClientKillMissile ClientKillMissile_kdw
-#define ClientLagDebugToggle ClientLagDebugToggle_9fy
-#define ClientLeaveMode ClientLeaveMode_2ouz
-#define ClientMain ClientMain_my9
-#define ClientNothing ClientNothing_ceho
-#define ClientPump ClientPump_a7t
-#define ClientResetVideoState ClientResetVideoState_jar
-#define ClientSetCharacterDied ClientSetCharacterDied_e5bd
-#define ClientSetExitOnReturn ClientSetExitOnReturn_jtc
+#define ArchiveDumpMemory ArchiveDumpMemory_9s
+#define ArchiveFreeCel ArchiveFreeCel_844
+#define ArchiveLoadCel ArchiveLoadCel_b4
+#define ArchiveLoadCelWithSize ArchiveLoadCelWithSize_h6e
+#define AutoMapAddTown AutoMapAddTown_dz
+#define CapAviToggle CapAviToggle_3k
+#define ChatClearLine ChatClearLine_s8i
+#define ChatDrawLine ChatDrawLine_t1ax
+#define ChatInit ChatInit_46wqx
+#define ChatOnChar ChatOnChar_24
+#define ChatOnClose ChatOnClose_5n6
+#define ChatOnHistoryKey ChatOnHistoryKey_fw
+#define ChatOnLButtonDown ChatOnLButtonDown_o6
+#define ChatOnOpen ChatOnOpen_cq8
+#define ChatReceiveBattleNetEvent ChatReceiveBattleNetEvent_ki6g
+#define ClientAppModePop ClientAppModePop_jhar
+#define ClientAppModePush ClientAppModePush_u4eb
+#define ClientCalcCircularDistance ClientCalcCircularDistance_q13p
+#define ClientCalcLengthSquared ClientCalcLengthSquared_uo
+#define ClientCloseMode ClientCloseMode_oa
+#define ClientDeactivate ClientDeactivate_ioh
+#define ClientDisplayGetExtra ClientDisplayGetExtra_9ja
+#define ClientDisplayGetType ClientDisplayGetType_thydi
+#define ClientDisplayIs3D ClientDisplayIs3D_flx4
+#define ClientDisplaySetDirect3D ClientDisplaySetDirect3D_ay0
+#define ClientDisplaySetGamma ClientDisplaySetGamma_ql
+#define ClientDisplaySetGdi ClientDisplaySetGdi_2qt0o
+#define ClientDisplaySetGlide ClientDisplaySetGlide_w0uyt
+#define ClientDisplaySetOpenGL ClientDisplaySetOpenGL_e7n
+#define ClientDisplaySetRave ClientDisplaySetRave_k
+#define ClientDisplaySetTypeAndExtra ClientDisplaySetTypeAndExtra_6n
+#define ClientDisplayToggleBlendShadow ClientDisplayToggleBlendShadow_fy49
+#define ClientDisplayToggleFlatLighting ClientDisplayToggleFlatLighting_6k
+#define ClientDisplayTogglePerspective ClientDisplayTogglePerspective_r5c
+#define ClientDrawSmallNumber ClientDrawSmallNumber_cwi
+#define ClientExit ClientExit_lkimj
+#define ClientGameMode ClientGameMode_3px73
+#define ClientGetComInt ClientGetComInt_00t2
+#define ClientGetGameDescription ClientGetGameDescription_t1pk
+#define ClientGetGameName ClientGetGameName_ugf
+#define ClientGetGamePassword ClientGetGamePassword_6djw
+#define ClientGetParams ClientGetParams_prf
+#define ClientGetServerIp ClientGetServerIp_igqi
+#define ClientGetUnwrittenDword ClientGetUnwrittenDword_vgw9q
+#define ClientJoinMode ClientJoinMode_uzg
+#define ClientKillMissile ClientKillMissile_tas
+#define ClientLagDebugToggle ClientLagDebugToggle_98d
+#define ClientLeaveMode ClientLeaveMode_3p41
+#define ClientMain ClientMain_wv9
+#define ClientNothing ClientNothing_cgqk
+#define ClientPump ClientPump_zzg
+#define ClientResetVideoState ClientResetVideoState_03c
+#define ClientSetCharacterDied ClientSetCharacterDied_d
+#define ClientSetExitOnReturn ClientSetExitOnReturn_4aw
 #define ClientSetLeaveAfterVideo ClientSetLeaveAfterVideo_aq3
-#define ClientSpotTimingFree ClientSpotTimingFree_az7hy1
-#define ClientSpotTimingInit ClientSpotTimingInit_f9z2r
-#define ClientSpotTimingReset ClientSpotTimingReset_7060h
-#define ClientSpotTimingWriteAndReset ClientSpotTimingWriteAndReset_wc5
-#define ClientStartMode ClientStartMode_0pwe
-#define ClientStatsToggle ClientStatsToggle_pkxl
-#define ClientStatsToggleBrief ClientStatsToggleBrief_d83
-#define ClientStatsUpdateAndDraw ClientStatsUpdateAndDraw_oi
-#define ClientTestHardcore ClientTestHardcore_4cdhn
-#define ClientWndProc ClientWndProc_r8q
+#define ClientSpotTimingFree ClientSpotTimingFree_j2v
+#define ClientSpotTimingInit ClientSpotTimingInit_juq4
+#define ClientSpotTimingReset ClientSpotTimingReset_t2lt6
+#define ClientSpotTimingWriteAndReset ClientSpotTimingWriteAndReset_up1
+#define ClientStartMode ClientStartMode_67dw
+#define ClientStatsToggle ClientStatsToggle_zvwh
+#define ClientStatsToggleBrief ClientStatsToggleBrief_f76
+#define ClientStatsUpdateAndDraw ClientStatsUpdateAndDraw_q16
+#define ClientTestHardcore ClientTestHardcore_7dtb
+#define ClientWndProc ClientWndProc_xwg
 #define CmdDrawScreen CmdDrawScreen_6go
-#define CmdInit CmdInit_4l8
-#define CmdOnArrowDown CmdOnArrowDown_8k2
-#define CmdOnArrowLeft CmdOnArrowLeft_wz9
-#define CmdOnArrowRight CmdOnArrowRight_zwg
-#define CmdOnArrowUp CmdOnArrowUp_a
-#define CmdOnCancelKey CmdOnCancelKey_drz
-#define CmdOnClearBinding CmdOnClearBinding_6iv
-#define CmdOnEnter CmdOnEnter_qm
-#define CmdOnMouseDown CmdOnMouseDown_leg
-#define CmdOnMouseUp CmdOnMouseUp_0t
-#define CmdOnPageDown CmdOnPageDown_il
-#define CmdOnPageUp CmdOnPageUp_o6g
-#define CmdOnPanelOpenClose CmdOnPanelOpenClose_p3u
-#define CmdOnWheel CmdOnWheel_cm
-#define CmdShutdown CmdShutdown_r0k
-#define CreateDlgProc CreateDlgProc_73
-#define CreateFree CreateFree_1iz
-#define CreateInit CreateInit_827s
-#define CreateReturnZero CreateReturnZero_ifgi
-#define CreateRunDialog CreateRunDialog_fyo
-#define CritterAddPlayer CritterAddPlayer_vb
-#define CritterClearPlayers CritterClearPlayers_xj
-#define CritterFindInNearRooms CritterFindInNearRooms_vhu
-#define CritterRemovePlayer CritterRemovePlayer_fio
-#define CritterSpawnNear CritterSpawnNear_q4k
+#define CmdInit CmdInit_8ej9
+#define CmdOnArrowDown CmdOnArrowDown_76
+#define CmdOnArrowLeft CmdOnArrowLeft_prh
+#define CmdOnArrowRight CmdOnArrowRight_my
+#define CmdOnArrowUp CmdOnArrowUp_o1
+#define CmdOnCancelKey CmdOnCancelKey_pg0
+#define CmdOnClearBinding CmdOnClearBinding_8ei
+#define CmdOnEnter CmdOnEnter_s12
+#define CmdOnMouseDown CmdOnMouseDown_j4b
+#define CmdOnMouseUp CmdOnMouseUp_y9l
+#define CmdOnPageDown CmdOnPageDown_o
+#define CmdOnPageUp CmdOnPageUp_80y
+#define CmdOnPanelOpenClose CmdOnPanelOpenClose_f0z
+#define CmdOnWheel CmdOnWheel_62
+#define CmdShutdown CmdShutdown_t3h
+#define CreateDlgProc CreateDlgProc_3g
+#define CreateFree CreateFree_1eq
+#define CreateInit CreateInit_443t
+#define CreateReturnZero CreateReturnZero_xtyyf
+#define CreateRunDialog CreateRunDialog_4fl
+#define CritterAddPlayer CritterAddPlayer_ta
+#define CritterClearPlayers CritterClearPlayers_lj6h
+#define CritterFindInNearRooms CritterFindInNearRooms_ym
+#define CritterRemovePlayer CritterRemovePlayer_dev
+#define CritterSpawnNear CritterSpawnNear_m42
 #define CritterSpawnRoom CritterSpawnRoom_6r
-#define CritterUpdate CritterUpdate_568
-#define CursorDraw CursorDraw_4lp6
-#define CursorDrawAllPictures CursorDrawAllPictures_xq9
-#define CursorGetFrame CursorGetFrame_gvb
-#define CursorGetHeldItem CursorGetHeldItem_if
-#define CursorGetState CursorGetState_jkimz
-#define CursorGetX CursorGetX_jiuf
-#define CursorGetY CursorGetY_kvp
-#define CursorInit CursorInit_vnm
-#define CursorNoOpFirst CursorNoOpFirst_b3pm
-#define CursorNoOpSecond CursorNoOpSecond_d1at
-#define CursorOnButtonDown CursorOnButtonDown_5v
-#define CursorOnButtonUp CursorOnButtonUp_c3u
-#define CursorSetBuySell CursorSetBuySell_xu1
+#define CritterUpdate CritterUpdate_5nt
+#define CursorDraw CursorDraw_8sek
+#define CursorDrawAllPictures CursorDrawAllPictures_zj6
+#define CursorGetFrame CursorGetFrame_27q8
+#define CursorGetHeldItem CursorGetHeldItem_ymo
+#define CursorGetState CursorGetState_a1
+#define CursorGetX CursorGetX_9gr7
+#define CursorGetY CursorGetY_zf7
+#define CursorInit CursorInit_pqh
+#define CursorNoOpFirst CursorNoOpFirst_ryem
+#define CursorNoOpSecond CursorNoOpSecond_8wxix
+#define CursorOnButtonDown CursorOnButtonDown_5x
+#define CursorOnButtonUp CursorOnButtonUp_5jz
+#define CursorSetBuySell CursorSetBuySell_ngf7
 #define CursorSetBuySellItem CursorSetBuySellItem_w0
-#define CursorSetGameAreaPos CursorSetGameAreaPos_boq5
-#define CursorSetHeldItem CursorSetHeldItem_5s
-#define CursorSetPos CursorSetPos_edem
-#define CursorSetShown CursorSetShown_6t2z
-#define CursorShutdown CursorShutdown_l96
-#define DFloorDrawRooms DFloorDrawRooms_2glzx
-#define DFloorDrawTilesAbove DFloorDrawTilesAbove_cwuq
-#define DFloorResetEnvFrames DFloorResetEnvFrames_wes0
-#define DLightMapCalcLength DLightMapCalcLength_jxu
-#define DLightMapClear DLightMapClear_73
+#define CursorSetGameAreaPos CursorSetGameAreaPos_l
+#define CursorSetHeldItem CursorSetHeldItem_y9
+#define CursorSetPos CursorSetPos_k4
+#define CursorSetShown CursorSetShown_642w
+#define CursorShutdown CursorShutdown_rz4r
+#define DFloorDrawRooms DFloorDrawRooms_1bl
+#define DFloorDrawTilesAbove DFloorDrawTilesAbove_qt9
+#define DFloorResetEnvFrames DFloorResetEnvFrames_5fl9
+#define DLightMapCalcLength DLightMapCalcLength_yt
+#define DLightMapClear DLightMapClear_sei
 #define DLightMapCreateLight DLightMapCreateLight_12h
-#define DLightMapDestroyLight DLightMapDestroyLight_06
-#define DLightMapEndLight DLightMapEndLight_btq
-#define DLightMapFreeLights DLightMapFreeLights_4n
-#define DLightMapGetLightAt DLightMapGetLightAt_z1b
-#define DLightMapGetRadius DLightMapGetRadius_pr
-#define DLightMapGetTableCenter DLightMapGetTableCenter_bhy
-#define DLightMapHandToRenderer DLightMapHandToRenderer_xp9
-#define DLightMapInit DLightMapInit_k689
-#define DLightMapInvalidateForRoom DLightMapInvalidateForRoom_578
-#define DLightMapSetColor DLightMapSetColor_m2m
-#define DLightMapSetRadius DLightMapSetRadius_2l
+#define DLightMapDestroyLight DLightMapDestroyLight_27
+#define DLightMapEndLight DLightMapEndLight_x3
+#define DLightMapFreeLights DLightMapFreeLights_0j
+#define DLightMapGetLightAt DLightMapGetLightAt_nyu
+#define DLightMapGetRadius DLightMapGetRadius_xol
+#define DLightMapGetTableCenter DLightMapGetTableCenter_bby
+#define DLightMapHandToRenderer DLightMapHandToRenderer_iuv
+#define DLightMapInit DLightMapInit_lh90
+#define DLightMapInvalidateForRoom DLightMapInvalidateForRoom_uj
+#define DLightMapSetColor DLightMapSetColor_ap
+#define DLightMapSetRadius DLightMapSetRadius_n5
 #define DLightMapSetRadiusNow DLightMapSetRadiusNow_f1
-#define DLightMapToggleColors DLightMapToggleColors_na6e
-#define DLightMapUpdate DLightMapUpdate_8jea
-#define DLightMapWriteTimingFile DLightMapWriteTimingFile_1hnz
+#define DLightMapToggleColors DLightMapToggleColors_h492
+#define DLightMapUpdate DLightMapUpdate_nagk
+#define DLightMapWriteTimingFile DLightMapWriteTimingFile_f3xm
 #define DWallDrawBeforeFloor DWallDrawBeforeFloor_m5
-#define DWallDrawCover DWallDrawCover_b89w
-#define DWallDrawUnitsAndShadows DWallDrawUnitsAndShadows_byr
+#define DWallDrawCover DWallDrawCover_uxai
+#define DWallDrawUnitsAndShadows DWallDrawUnitsAndShadows_xm7
 #define DWallDrawWallsAndUnits DWallDrawWallsAndUnits_qv
-#define DWallStartCover DWallStartCover_begz
-#define DWallStopCover DWallStopCover_tymk
-#define DWallUpdateFrameLight DWallUpdateFrameLight_9h0
-#define DiscAskCinematics DiscAskCinematics_eb56
-#define DiscAskPlay DiscAskPlay_yqbta
-#define DiscCinematicsDraw DiscCinematicsDraw_6fa
-#define DiscCinematicsOnEscape DiscCinematicsOnEscape_cx
-#define DiscCinematicsOnIdle DiscCinematicsOnIdle_1jx
-#define DiscCinematicsOnLButtonDown DiscCinematicsOnLButtonDown_wc
-#define DiscCinematicsOnLButtonUp DiscCinematicsOnLButtonUp_ui1
-#define DiscFreePictures DiscFreePictures_8nhyb
-#define DiscIsOk DiscIsOk_cr7
-#define DiscIsOkOrCancel DiscIsOkOrCancel_tse
-#define DiscLoadPictures DiscLoadPictures_pw4
-#define DiscPlayDraw DiscPlayDraw_f0ec
-#define DiscPlayOnEscape DiscPlayOnEscape_4f6
-#define DiscPlayOnIdle DiscPlayOnIdle_yhy
-#define DiscPlayOnLButtonDown DiscPlayOnLButtonDown_c54
-#define DiscPlayOnLButtonUp DiscPlayOnLButtonUp_pgy
-#define DrawThumb DrawThumb_yg
-#define EnvAddBubble EnvAddBubble_18y
-#define EnvAddSplash EnvAddSplash_cr
-#define EnvDrawCelArray EnvDrawCelArray_hyi
-#define EnvDrawCycleText EnvDrawCycleText_ouhu
-#define EnvDrawSplashesAndBubbles EnvDrawSplashesAndBubbles_xh2l
+#define DWallStartCover DWallStartCover_jmuz
+#define DWallStopCover DWallStopCover_qhi
+#define DWallUpdateFrameLight DWallUpdateFrameLight_924
+#define DiscAskCinematics DiscAskCinematics_xq35
+#define DiscAskPlay DiscAskPlay_srqqy
+#define DiscCinematicsDraw DiscCinematicsDraw_c0
+#define DiscCinematicsOnEscape DiscCinematicsOnEscape_bw
+#define DiscCinematicsOnIdle DiscCinematicsOnIdle_7mp
+#define DiscCinematicsOnLButtonDown DiscCinematicsOnLButtonDown_5lm
+#define DiscCinematicsOnLButtonUp DiscCinematicsOnLButtonUp_t66
+#define DiscFreePictures DiscFreePictures_6yvtc
+#define DiscIsOk DiscIsOk_l3qx
+#define DiscIsOkOrCancel DiscIsOkOrCancel_ozd
+#define DiscLoadPictures DiscLoadPictures_k75
+#define DiscPlayDraw DiscPlayDraw_s3
+#define DiscPlayOnEscape DiscPlayOnEscape_vwt
+#define DiscPlayOnIdle DiscPlayOnIdle_qb2
+#define DiscPlayOnLButtonDown DiscPlayOnLButtonDown_jgj
+#define DiscPlayOnLButtonUp DiscPlayOnLButtonUp_syc
+#define DrawThumb DrawThumb_87
+#define EnvAddBubble EnvAddBubble_47
+#define EnvAddSplash EnvAddSplash_get
+#define EnvDrawCelArray EnvDrawCelArray_gz
+#define EnvDrawCycleText EnvDrawCycleText_671
+#define EnvDrawSplashesAndBubbles EnvDrawSplashesAndBubbles_7v14
 #define EnvDrawWeather EnvDrawWeather_xz
-#define EnvGetClass EnvGetClass_x0
-#define EnvGetFlags EnvGetFlags_9nta
-#define EnvGetRainStrength EnvGetRainStrength_g0dp
-#define EnvGetUnwrittenDword EnvGetUnwrittenDword_dk
-#define EnvInit EnvInit_jn8u0
-#define EnvInitStub EnvInitStub_f8aj8
-#define EnvLoadLevel EnvLoadLevel_j6t
-#define EnvOnCommandIgnored EnvOnCommandIgnored_iu
-#define EnvResetSplashesAndBubbles EnvResetSplashesAndBubbles_08k
-#define EnvSetClass EnvSetClass_m
-#define EnvSetFlags EnvSetFlags_tc50
-#define EnvSetFlagsFirstBitInverted EnvSetFlagsFirstBitInverted_qv
-#define EnvSetUnreadValue EnvSetUnreadValue_3da
-#define EnvShutdown EnvShutdown_kh
-#define EnvShutdownStub EnvShutdownStub_dcz
-#define EnvStartLightning EnvStartLightning_91
-#define EnvStubFirst EnvStubFirst_952
-#define EnvStubSecond EnvStubSecond_fwxj9
-#define EnvTestFlagsEighthBit EnvTestFlagsEighthBit_xoz2
-#define EnvTestFlagsNinthBit EnvTestFlagsNinthBit_txbwd
-#define EnvTestFlagsSecondBit EnvTestFlagsSecondBit_j6h
-#define EnvTestFlagsSeventhBit EnvTestFlagsSeventhBit_25a
-#define EnvTestFlagsTenthBit EnvTestFlagsTenthBit_103
-#define EnvTestLevelHasBubbles EnvTestLevelHasBubbles_y90ll
-#define EnvUnload EnvUnload_yazh
-#define EnvUpdateBubbles EnvUpdateBubbles_pht
-#define EnvUpdateSplashes EnvUpdateSplashes_kycp
-#define EnvUpdateWeather EnvUpdateWeather_84j
+#define EnvGetClass EnvGetClass_fx
+#define EnvGetFlags EnvGetFlags_u8bg
+#define EnvGetRainStrength EnvGetRainStrength_qk2g
+#define EnvGetUnwrittenDword EnvGetUnwrittenDword_hi
+#define EnvInit EnvInit_t
+#define EnvInitStub EnvInitStub_0e2sc
+#define EnvLoadLevel EnvLoadLevel_i5c7
+#define EnvOnCommandIgnored EnvOnCommandIgnored_9s0
+#define EnvResetSplashesAndBubbles EnvResetSplashesAndBubbles_x8j
+#define EnvSetClass EnvSetClass_na4
+#define EnvSetFlags EnvSetFlags_ozlz
+#define EnvSetFlagsFirstBitInverted EnvSetFlagsFirstBitInverted_vqtp
+#define EnvSetUnreadValue EnvSetUnreadValue_u0b
+#define EnvShutdown EnvShutdown_lz
+#define EnvShutdownStub EnvShutdownStub_vjz
+#define EnvStartLightning EnvStartLightning_pqoy0
+#define EnvStubFirst EnvStubFirst_mgi
+#define EnvStubSecond EnvStubSecond_xvgc
+#define EnvTestFlagsEighthBit EnvTestFlagsEighthBit_xuaa
+#define EnvTestFlagsNinthBit EnvTestFlagsNinthBit_6f
+#define EnvTestFlagsSecondBit EnvTestFlagsSecondBit_jz9
+#define EnvTestFlagsSeventhBit EnvTestFlagsSeventhBit_pm88
+#define EnvTestFlagsTenthBit EnvTestFlagsTenthBit_nf
+#define EnvTestLevelHasBubbles EnvTestLevelHasBubbles_gt91
+#define EnvUnload EnvUnload_3ltx
+#define EnvUpdateBubbles EnvUpdateBubbles_fa3q
+#define EnvUpdateSplashes EnvUpdateSplashes_ucdh
+#define EnvUpdateWeather EnvUpdateWeather_86g
 #define FriendlyAddHostilePair FriendlyAddHostilePair_u0
-#define FriendlyAddNeutralPair FriendlyAddNeutralPair_0z
-#define FriendlyGetUnitParty FriendlyGetUnitParty_3hc
-#define FriendlyNothing FriendlyNothing_tnqq1
-#define FriendlyNothingFourth FriendlyNothingFourth_q5qw
-#define FriendlyNothingSecond FriendlyNothingSecond_x8m8
-#define FriendlyNothingThird FriendlyNothingThird_u5yq
-#define FriendlyTestUnitsFriendly FriendlyTestUnitsFriendly_z1g
-#define GFXUTILAddNode GFXUTILAddNode_pg3
+#define FriendlyAddNeutralPair FriendlyAddNeutralPair_7b
+#define FriendlyGetUnitParty FriendlyGetUnitParty_uz
+#define FriendlyNothing FriendlyNothing_84oie
+#define FriendlyNothingFourth FriendlyNothingFourth_q3jr
+#define FriendlyNothingSecond FriendlyNothingSecond_njex
+#define FriendlyNothingThird FriendlyNothingThird_s4
+#define FriendlyTestUnitsFriendly FriendlyTestUnitsFriendly_b6b
+#define GFXUTILAddNode GFXUTILAddNode_3pn
 #define GFXUTILCelTestOnScreen GFXUTILCelTestOnScreen_2e
-#define GFXUTILCofGetFrameComponents GFXUTILCofGetFrameComponents_29s
-#define GFXUTILCofGetHeader GFXUTILCofGetHeader_hab
-#define GFXUTILCofGetLayerDrawMode GFXUTILCofGetLayerDrawMode_k
-#define GFXUTILCofHasLayerDrawMode GFXUTILCofHasLayerDrawMode_da
-#define GFXUTILCofTestLayerSelect GFXUTILCofTestLayerSelect_ic
-#define GFXUTILCofTestLayerShadow GFXUTILCofTestLayerShadow_rmv
-#define GFXUTILFindNode GFXUTILFindNode_xne
-#define GFXUTILFreeNodes GFXUTILFreeNodes_z7
-#define GFXUTILInitTokenCodes GFXUTILInitTokenCodes_3hsnf
-#define GFXUTILItemGetPictureMode GFXUTILItemGetPictureMode_as
-#define GFXUTILPopSlotGetCelContext GFXUTILPopSlotGetCelContext_hh1
-#define GFXUTILUnitCountComponentCels GFXUTILUnitCountComponentCels_qg
-#define GFXUTILUnitGetCelContext GFXUTILUnitGetCelContext_myc
-#define GFXUTILUnitGetCelSize GFXUTILUnitGetCelSize_w9y
-#define GFXUTILUnitGetClass GFXUTILUnitGetClass_9vb
-#define GFXUTILUnitGetComponentColors GFXUTILUnitGetComponentColors_czf
-#define GFXUTILUnitGetDrawInventory GFXUTILUnitGetDrawInventory_y2m
-#define GFXUTILUnitGetMode GFXUTILUnitGetMode_46
-#define GFXUTILUnitGetModeLoaded GFXUTILUnitGetModeLoaded_77
-#define GFXUTILUnitGetOwnDrawMode GFXUTILUnitGetOwnDrawMode_5ku
-#define GFXUTILUnitGetToken GFXUTILUnitGetToken_q8j
-#define GFXUTILUnitGetTorsoArmor GFXUTILUnitGetTorsoArmor_i15
-#define GFXUTILUnitHasSets GFXUTILUnitHasSets_6x9
+#define GFXUTILCofGetFrameComponents GFXUTILCofGetFrameComponents_q25
+#define GFXUTILCofGetHeader GFXUTILCofGetHeader_zge
+#define GFXUTILCofGetLayerDrawMode GFXUTILCofGetLayerDrawMode_c
+#define GFXUTILCofHasLayerDrawMode GFXUTILCofHasLayerDrawMode_fb
+#define GFXUTILCofTestLayerSelect GFXUTILCofTestLayerSelect_il8
+#define GFXUTILCofTestLayerShadow GFXUTILCofTestLayerShadow_t5p
+#define GFXUTILFindNode GFXUTILFindNode_d
+#define GFXUTILFreeNodes GFXUTILFreeNodes_s7
+#define GFXUTILInitTokenCodes GFXUTILInitTokenCodes_8qhr0
+#define GFXUTILItemGetPictureMode GFXUTILItemGetPictureMode_ox
+#define GFXUTILPopSlotGetCelContext GFXUTILPopSlotGetCelContext_my
+#define GFXUTILUnitCountComponentCels GFXUTILUnitCountComponentCels_doh
+#define GFXUTILUnitGetCelContext GFXUTILUnitGetCelContext_k9
+#define GFXUTILUnitGetCelSize GFXUTILUnitGetCelSize_y0i
+#define GFXUTILUnitGetClass GFXUTILUnitGetClass_f8o
+#define GFXUTILUnitGetComponentColors GFXUTILUnitGetComponentColors_7d
+#define GFXUTILUnitGetDrawInventory GFXUTILUnitGetDrawInventory_5d
+#define GFXUTILUnitGetMode GFXUTILUnitGetMode_zy
+#define GFXUTILUnitGetModeLoaded GFXUTILUnitGetModeLoaded_xg
+#define GFXUTILUnitGetOwnDrawMode GFXUTILUnitGetOwnDrawMode_l25
+#define GFXUTILUnitGetToken GFXUTILUnitGetToken_cm
+#define GFXUTILUnitGetTorsoArmor GFXUTILUnitGetTorsoArmor_iz
+#define GFXUTILUnitHasSets GFXUTILUnitHasSets_fvt
 #define GFXUTILUnitSetModeLoaded GFXUTILUnitSetModeLoaded_3z
-#define GFXUTILUnitTestCelOnScreen GFXUTILUnitTestCelOnScreen_0
-#define GFXUTILUnitTestComponentSelect GFXUTILUnitTestComponentSelect_tog
-#define GFXUTILUnitUpdateDirection GFXUTILUnitUpdateDirection_me
-#define GameButtonsClear GameButtonsClear_256
-#define GameButtonsRelease GameButtonsRelease_8egfs
-#define GameCalcCentredStringX GameCalcCentredStringX_s2lg
-#define GameClickFlags GameClickFlags_g7u9
-#define GameCloseAutomapOrPanels GameCloseAutomapOrPanels_vte
-#define GameColorLoad GameColorLoad_fygpp
-#define GameColorToggle GameColorToggle_370
-#define GameCreateAct GameCreateAct_5dj
-#define GameDrawEndGame GameDrawEndGame_k1
-#define GameDrawLeaveReason GameDrawLeaveReason_d95
-#define GameDrawSlideShow GameDrawSlideShow_rtq
-#define GameEmptyUnused GameEmptyUnused_zo
-#define GameExtendLatenessGrace GameExtendLatenessGrace_y8040
-#define GameFrame GameFrame_g8q
-#define GameFreeAct GameFreeAct_hk0f
-#define GameGetAlwaysRun GameGetAlwaysRun_dz6
-#define GameGetColor GameGetColor_lg0
-#define GameGetComInt GameGetComInt_1i
-#define GameGetDifficulty GameGetDifficulty_h0u3w
-#define GameGetDrawCount GameGetDrawCount_zc
-#define GameGetFps GameGetFps_p0v
-#define GameGetFrame GameGetFrame_5iv3
-#define GameGetFrameNumber GameGetFrameNumber_txx
-#define GameGetGameType GameGetGameType_ba8
-#define GameGetLeave GameGetLeave_u8e2b
-#define GameGetLeaveSent GameGetLeaveSent_ua
-#define GameGetLeftButtonDown GameGetLeftButtonDown_6m1
-#define GameGetLeftButtonState GameGetLeftButtonState_bpna
-#define GameGetMemPool GameGetMemPool_g3uv
-#define GameGetPing GameGetPing_jlm
-#define GameGetPingMean GameGetPingMean_vt6
-#define GameGetPingReply GameGetPingReply_6yx
-#define GameGetRightButtonDown GameGetRightButtonDown_v33kk
-#define GameGetRightButtonState GameGetRightButtonState_nw
-#define GameGetRunKeyHeld GameGetRunKeyHeld_hj
-#define GameGetSkippedFps GameGetSkippedFps_af8hi
+#define GFXUTILUnitTestCelOnScreen GFXUTILUnitTestCelOnScreen_ay
+#define GFXUTILUnitTestComponentSelect GFXUTILUnitTestComponentSelect_3hs
+#define GFXUTILUnitUpdateDirection GFXUTILUnitUpdateDirection_yk
+#define GameButtonsClear GameButtonsClear_867
+#define GameButtonsRelease GameButtonsRelease_6p6ll
+#define GameCalcCentredStringX GameCalcCentredStringX_3jgf
+#define GameClickFlags GameClickFlags_m5ow
+#define GameCloseAutomapOrPanels GameCloseAutomapOrPanels_w14
+#define GameColorLoad GameColorLoad_ovlw
+#define GameColorToggle GameColorToggle_lrf
+#define GameCreateAct GameCreateAct_yun
+#define GameDrawEndGame GameDrawEndGame_9kg
+#define GameDrawLeaveReason GameDrawLeaveReason_f65
+#define GameDrawSlideShow GameDrawSlideShow_kok
+#define GameEmptyUnused GameEmptyUnused_3kszg
+#define GameExtendLatenessGrace GameExtendLatenessGrace_gkan2
+#define GameFrame GameFrame_q1c
+#define GameGetAlwaysRun GameGetAlwaysRun_0j4
+#define GameGetColor GameGetColor_0a0
+#define GameGetComInt GameGetComInt_0mu
+#define GameGetDifficulty GameGetDifficulty_au8
+#define GameGetDrawCount GameGetDrawCount_tg
+#define GameGetFps GameGetFps_g95k
+#define GameGetFrame GameGetFrame_bg
+#define GameGetFrameNumber GameGetFrameNumber_8mt1
+#define GameGetGameType GameGetGameType_xv
+#define GameGetLeave GameGetLeave_gt8h
+#define GameGetLeaveSent GameGetLeaveSent_6lg3
+#define GameGetLeftButtonDown GameGetLeftButtonDown_by6
+#define GameGetLeftButtonState GameGetLeftButtonState_a1b
+#define GameGetMemPool GameGetMemPool_ynm
+#define GameGetPing GameGetPing_8v0
+#define GameGetPingMean GameGetPingMean_3q3
+#define GameGetPingReply GameGetPingReply_sav
+#define GameGetRightButtonDown GameGetRightButtonDown_t05gr
+#define GameGetRightButtonState GameGetRightButtonState_dltn
+#define GameGetRunKeyHeld GameGetRunKeyHeld_yc1
+#define GameGetSkippedFps GameGetSkippedFps_wa9v
 #define GameGetStandStillKeyHeld GameGetStandStillKeyHeld_502
-#define GameGetTickNow GameGetTickNow_8gb
-#define GameGetTileClickWaitTick GameGetTileClickWaitTick_e08h
-#define GameGetWalkStepArg GameGetWalkStepArg_c21
-#define GameHasMButton GameHasMButton_ize7
+#define GameGetTickNow GameGetTickNow_aspq
+#define GameGetTileClickWaitTick GameGetTileClickWaitTick_brqm
+#define GameGetWalkStepArg GameGetWalkStepArg_c2t
+#define GameHasMButton GameHasMButton_ag
 #define GameHasMsWheel GameHasMsWheel_mo
-#define GameHasWheel GameHasWheel_xsv
-#define GameHasXButton GameHasXButton_r07q
-#define GameInit GameInit_d69
-#define GameInputRegister GameInputRegister_ddkf
-#define GameInputUnregister GameInputUnregister_a8
-#define GameLeaveNotifyServer GameLeaveNotifyServer_dj2d6
-#define GameLeaveToSlideShow GameLeaveToSlideShow_w36
-#define GameLeaveWithReason GameLeaveWithReason_sqt
-#define GameOnFatalError GameOnFatalError_hk
-#define GameOnPingReply GameOnPingReply_rra
+#define GameHasWheel GameHasWheel_j0i
+#define GameHasXButton GameHasXButton_a8j1
+#define GameInit GameInit_t25q
+#define GameInputRegister GameInputRegister_18n
+#define GameInputUnregister GameInputUnregister_16e
+#define GameLeaveNotifyServer GameLeaveNotifyServer_2fa
+#define GameLeaveToSlideShow GameLeaveToSlideShow_zk
+#define GameLeaveWithReason GameLeaveWithReason_8qa
+#define GameOnFatalError GameOnFatalError_rv
+#define GameOnPingReply GameOnPingReply_p3u
 #define GameOpenServerThread GameOpenServerThread_5h
-#define GameOptionsCopy GameOptionsCopy_gr5
-#define GameQueueEndGame GameQueueEndGame_d3b8
-#define GameSetActEnvCycle GameSetActEnvCycle_og4
-#define GameSetAlwaysRun GameSetAlwaysRun_sih1
-#define GameSetDifficulty GameSetDifficulty_s
-#define GameSetDrawMode GameSetDrawMode_vae9
-#define GameSetLeave GameSetLeave_gy
-#define GameSetLeaveSent GameSetLeaveSent_0sv2
-#define GameSetRunKeyHeld GameSetRunKeyHeld_2
-#define GameSetStandStillKeyHeld GameSetStandStillKeyHeld_bwj
-#define GameSetTileClickWaitTick GameSetTileClickWaitTick_wl
-#define GameShutdown GameShutdown_fy16
-#define GameTestLeftButtonRepeat GameTestLeftButtonRepeat_yi3i
-#define GameTestRightButtonRepeat GameTestRightButtonRepeat_9lraj
-#define GameUpdatePing GameUpdatePing_9c502
-#define GfxCreateUnitInfo GfxCreateUnitInfo_ghn1k
-#define GfxDestroyUnitInfo GfxDestroyUnitInfo_db
-#define GfxDrawFrameNoOp GfxDrawFrameNoOp_hd9f
-#define GfxDrawRect GfxDrawRect_f59
-#define GfxFreeActCofTable GfxFreeActCofTable_okzv
+#define GameOptionsCopy GameOptionsCopy_deu
+#define GameQueueEndGame GameQueueEndGame_lait
+#define GameSetActEnvCycle GameSetActEnvCycle_caz
+#define GameSetAlwaysRun GameSetAlwaysRun_kmh1
+#define GameSetDifficulty GameSetDifficulty_l43
+#define GameSetDrawMode GameSetDrawMode_109
+#define GameSetLeave GameSetLeave_m5
+#define GameSetLeaveSent GameSetLeaveSent_462
+#define GameSetRunKeyHeld GameSetRunKeyHeld_dda
+#define GameSetStandStillKeyHeld GameSetStandStillKeyHeld_fux
+#define GameSetTileClickWaitTick GameSetTileClickWaitTick_tb
+#define GameShutdown GameShutdown_ze84
+#define GameTestLeftButtonRepeat GameTestLeftButtonRepeat_7tzz
+#define GameTestRightButtonRepeat GameTestRightButtonRepeat_2bs
+#define GameUpdatePing GameUpdatePing_40lp
+#define GfxCreateUnitInfo GfxCreateUnitInfo_jsb
+#define GfxDestroyUnitInfo GfxDestroyUnitInfo_iu2
+#define GfxDrawFrameNoOp GfxDrawFrameNoOp_a2hh
+#define GfxDrawRect GfxDrawRect_kvn
+#define GfxFreeActCofTable GfxFreeActCofTable_l5da
 #define GfxFreePlayerCofTable GfxFreePlayerCofTable_5gvs
-#define GfxGetCofMemory GfxGetCofMemory_pcfug
-#define GfxGetCofMemoryMax GfxGetCofMemoryMax_deq4
-#define GfxGetMemory GfxGetMemory_g2nu
-#define GfxGetMonsterClassSets GfxGetMonsterClassSets_nix
-#define GfxInfoGetFirstShift GfxInfoGetFirstShift_bk5z
-#define GfxInfoGetShift GfxInfoGetShift_q3la
-#define GfxInfoSetFirstShift GfxInfoSetFirstShift_q1ti
-#define GfxInfoSetShift GfxInfoSetShift_7s5
-#define GfxInit GfxInit_941
-#define GfxItemDrawInPanel GfxItemDrawInPanel_gj4
-#define GfxLoadActCofTable GfxLoadActCofTable_16e7
-#define GfxLoadActPaletteShifts GfxLoadActPaletteShifts_m27
-#define GfxLoadLevelSets GfxLoadLevelSets_ms2m
-#define GfxLoadMonsterClassSets GfxLoadMonsterClassSets_f0c
-#define GfxLoadPlayerCofTable GfxLoadPlayerCofTable_hv
-#define GfxNoOpFirst GfxNoOpFirst_l6
-#define GfxNoOpSecond GfxNoOpSecond_a5o8
-#define GfxPlayerRevive GfxPlayerRevive_3yg
-#define GfxShutdown GfxShutdown_sczec
+#define GfxGetCofMemory GfxGetCofMemory_let
+#define GfxGetCofMemoryMax GfxGetCofMemoryMax_fli7
+#define GfxGetMemory GfxGetMemory_w3bv
+#define GfxGetMonsterClassSets GfxGetMonsterClassSets_i0
+#define GfxInfoGetFirstShift GfxInfoGetFirstShift_2rz0
+#define GfxInfoGetShift GfxInfoGetShift_zj9
+#define GfxInfoSetFirstShift GfxInfoSetFirstShift_0re
+#define GfxInfoSetShift GfxInfoSetShift_22j3k
+#define GfxInit GfxInit_wch
+#define GfxItemDrawInPanel GfxItemDrawInPanel_e3
+#define GfxLoadActCofTable GfxLoadActCofTable_0t3
+#define GfxLoadActPaletteShifts GfxLoadActPaletteShifts_waj
+#define GfxLoadLevelSets GfxLoadLevelSets_ne4
+#define GfxLoadMonsterClassSets GfxLoadMonsterClassSets_rf7
+#define GfxLoadPlayerCofTable GfxLoadPlayerCofTable_6b
+#define GfxNoOpFirst GfxNoOpFirst_h4
+#define GfxNoOpSecond GfxNoOpSecond_51lb
+#define GfxPlayerRevive GfxPlayerRevive_ovp
+#define GfxShutdown GfxShutdown_1h6t
 #define GfxUnitAddOverlay GfxUnitAddOverlay_76
-#define GfxUnitDraw GfxUnitDraw_ws8
-#define GfxUnitDrawColor GfxUnitDrawColor_axr
-#define GfxUnitDrawColorCel GfxUnitDrawColorCel_q8m
-#define GfxUnitDrawShadow GfxUnitDrawShadow_xsr
+#define GfxUnitDraw GfxUnitDraw_8dq
+#define GfxUnitDrawColor GfxUnitDrawColor_mz
+#define GfxUnitDrawColorCel GfxUnitDrawColorCel_807
+#define GfxUnitDrawShadow GfxUnitDrawShadow_1d
 #define GfxUnitDrawShadowCel GfxUnitDrawShadowCel_v
-#define GfxUnitFindCofData GfxUnitFindCofData_m2
-#define GfxUnitFindCofNode GfxUnitFindCofNode_6f6
-#define GfxUnitFreeCofNodes GfxUnitFreeCofNodes_eiv
-#define GfxUnitFreeCofNodesKeepDeath GfxUnitFreeCofNodesKeepDeath_l
-#define GfxUnitFreeSetsAndFlags GfxUnitFreeSetsAndFlags_hbe
+#define GfxUnitFindCofData GfxUnitFindCofData_nc4
+#define GfxUnitFindCofNode GfxUnitFindCofNode_j8f
+#define GfxUnitFreeCofNodes GfxUnitFreeCofNodes_iqg
+#define GfxUnitFreeCofNodesKeepDeath GfxUnitFreeCofNodesKeepDeath_zl
+#define GfxUnitFreeSetsAndFlags GfxUnitFreeSetsAndFlags_065
 #define GfxUnitGetParticle GfxUnitGetParticle_yz
-#define GfxUnitHasOverlay GfxUnitHasOverlay_01k
-#define GfxUnitLoadAllMonsterSets GfxUnitLoadAllMonsterSets_3gx
-#define GfxUnitLoadCelOffsets GfxUnitLoadCelOffsets_n7
-#define GfxUnitLoadCofNode GfxUnitLoadCofNode_d6b
-#define GfxUnitLoadSet GfxUnitLoadSet_16i
-#define GfxUnitRemoveAllOverlays GfxUnitRemoveAllOverlays_m1j
-#define GfxUnitRemoveOverlayClass GfxUnitRemoveOverlayClass_97i
-#define GfxUnitSetAllModesLoaded GfxUnitSetAllModesLoaded_qq
-#define GfxUnitSetParticle GfxUnitSetParticle_dz
-#define GfxUnitSetTimedOverlayCount GfxUnitSetTimedOverlayCount_bmc
-#define GfxUnitSetTypeModesNotLoaded GfxUnitSetTypeModesNotLoaded_hud
+#define GfxUnitHasOverlay GfxUnitHasOverlay_6t
+#define GfxUnitLoadAllMonsterSets GfxUnitLoadAllMonsterSets_u1k
+#define GfxUnitLoadCelOffsets GfxUnitLoadCelOffsets_ax
+#define GfxUnitLoadCofNode GfxUnitLoadCofNode_2p
+#define GfxUnitLoadSet GfxUnitLoadSet_l3j
+#define GfxUnitRemoveAllOverlays GfxUnitRemoveAllOverlays_8ht
+#define GfxUnitRemoveOverlayClass GfxUnitRemoveOverlayClass_nh
+#define GfxUnitSetAllModesLoaded GfxUnitSetAllModesLoaded_dso
+#define GfxUnitSetParticle GfxUnitSetParticle_t10
+#define GfxUnitSetTimedOverlayCount GfxUnitSetTimedOverlayCount_sz
+#define GfxUnitSetTypeModesNotLoaded GfxUnitSetTypeModesNotLoaded_up
 #define GfxUnitTestOnScreen GfxUnitTestOnScreen_zh
-#define GfxUnitTestPointOnPicture GfxUnitTestPointOnPicture_rch
-#define GfxUnitUpdateOverlays GfxUnitUpdateOverlays_syd
-#define GfxUpdateNearSets GfxUpdateNearSets_ba3j
+#define GfxUnitTestPointOnPicture GfxUnitTestPointOnPicture_tdh
+#define GfxUnitUpdateOverlays GfxUnitUpdateOverlays_542
+#define GfxUpdateNearSets GfxUpdateNearSets_bk0
 #define GfxUtil100d25b0 GfxUtil100d25b0_z2v
-#define GfxUtil100d2e70 GfxUtil100d2e70_2w
-#define GfxUtil100d5060 GfxUtil100d5060_vxy
-#define GuildEmblemDrawChosen GuildEmblemDrawChosen_7cv1
-#define GuildEmblemDrawPicker GuildEmblemDrawPicker_j6fs
-#define GuildEmblemFreePictures GuildEmblemFreePictures_ye
-#define GuildEmblemGetPicture GuildEmblemGetPicture_99e
-#define GuildEmblemIsChosen GuildEmblemIsChosen_47y
-#define GuildEmblemLoadPictures GuildEmblemLoadPictures_0y6
-#define GuildEmblemOnChar GuildEmblemOnChar_h1y
-#define GuildEmblemOnKeyClose GuildEmblemOnKeyClose_ecd
-#define GuildEmblemOnLButtonDown GuildEmblemOnLButtonDown_ys
-#define GuildEmblemOnLButtonUp GuildEmblemOnLButtonUp_or1
-#define GuildEmblemOnMouseMove GuildEmblemOnMouseMove_64c
-#define GuildGetData GuildGetData_fl58
-#define GuildReceiveCounter GuildReceiveCounter_7kb
-#define GuildReceivePost GuildReceivePost_cm
-#define GuildReceivePostPiece GuildReceivePostPiece_nh
-#define GuildReceiveRosterPiece GuildReceiveRosterPiece_etq
-#define GuildReceiveSavePiece GuildReceiveSavePiece_391
-#define HelpCalcCenteredX HelpCalcCenteredX_n65
-#define HelpDrawBackground HelpDrawBackground_2o
-#define HelpDrawHint HelpDrawHint_y2d7
-#define HelpDrawScreen HelpDrawScreen_2xyo
-#define HelpFreePictures HelpFreePictures_4c
+#define GfxUtil100d2e70 GfxUtil100d2e70_ex
+#define GfxUtil100d5060 GfxUtil100d5060_9rm
+#define GuildEmblemDrawChosen GuildEmblemDrawChosen_akhul
+#define GuildEmblemDrawPicker GuildEmblemDrawPicker_6ey0
+#define GuildEmblemFreePictures GuildEmblemFreePictures_hyav
+#define GuildEmblemGetPicture GuildEmblemGetPicture_q7
+#define GuildEmblemIsChosen GuildEmblemIsChosen_bc
+#define GuildEmblemLoadPictures GuildEmblemLoadPictures_qd0
+#define GuildEmblemOnChar GuildEmblemOnChar_dj
+#define GuildEmblemOnKeyClose GuildEmblemOnKeyClose_w
+#define GuildEmblemOnLButtonDown GuildEmblemOnLButtonDown_d9
+#define GuildEmblemOnLButtonUp GuildEmblemOnLButtonUp_w9t
+#define GuildEmblemOnMouseMove GuildEmblemOnMouseMove_g1a
+#define GuildGetData GuildGetData_7jk
+#define GuildReceiveCounter GuildReceiveCounter_dwv
+#define GuildReceivePost GuildReceivePost_2c
+#define GuildReceivePostPiece GuildReceivePostPiece_t6a
+#define GuildReceiveRosterPiece GuildReceiveRosterPiece_fo
+#define GuildReceiveSavePiece GuildReceiveSavePiece_ag
+#define HelpCalcCenteredX HelpCalcCenteredX_7e
+#define HelpDrawBackground HelpDrawBackground_hcw
+#define HelpDrawHint HelpDrawHint_waxa
+#define HelpDrawScreen HelpDrawScreen_89x
+#define HelpFreePictures HelpFreePictures_dk
 #define HelpHintOnLButtonDown HelpHintOnLButtonDown_vj
-#define HelpHintOnLButtonUp HelpHintOnLButtonUp_xv1
-#define HelpLoadPictures HelpLoadPictures_wunfc
-#define HelpOnChar HelpOnChar_0u6
+#define HelpHintOnLButtonUp HelpHintOnLButtonUp_eu
+#define HelpLoadPictures HelpLoadPictures_aa0
+#define HelpOnChar HelpOnChar_0z6
 #define HelpOnKeyClose HelpOnKeyClose_vr
-#define HelpOnLButtonDown HelpOnLButtonDown_t3r
-#define HelpOnLButtonUp HelpOnLButtonUp_6p5
-#define InBox InBox_dg
-#define IsOnDown IsOnDown_7c1
-#define IsOnUp IsOnUp_eyf
-#define IsOver IsOver_3d
-#define ItemCalcFourIfListed ItemCalcFourIfListed_jf30
-#define ItemCalcWeaponAttackRate ItemCalcWeaponAttackRate_1b
-#define ItemChangeMode ItemChangeMode_i70
-#define ItemCreateStatList ItemCreateStatList_plk
-#define ItemDestroy ItemDestroy_lnh
-#define ItemDestroyStatList ItemDestroyStatList_2b
-#define ItemGetSound ItemGetSound_6gk
+#define HelpOnLButtonDown HelpOnLButtonDown_2ru
+#define HelpOnLButtonUp HelpOnLButtonUp_xbm
+#define InBox InBox_kg
+#define IsOnDown IsOnDown_cb0
+#define IsOnUp IsOnUp_yz7
+#define IsOver IsOver_nz
+#define ItemCalcFourIfListed ItemCalcFourIfListed_kl
+#define ItemCalcWeaponAttackRate ItemCalcWeaponAttackRate_bm
+#define ItemChangeMode ItemChangeMode_vi
+#define ItemCreateStatList ItemCreateStatList_00h
+#define ItemDestroy ItemDestroy_j0
+#define ItemDestroyStatList ItemDestroyStatList_ex
+#define ItemGetSound ItemGetSound_qb
 #define ItemGetSoundRemapped ItemGetSoundRemapped_p30
-#define ItemOnBeltCursor ItemOnBeltCursor_g97j
-#define ItemOnBeltToCursor ItemOnBeltToCursor_6pf
-#define ItemOnBodyLocCursor ItemOnBodyLocCursor_8ir
-#define ItemOnBodyLocToCursor ItemOnBodyLocToCursor_7we
-#define ItemOnBodyLocToGrid ItemOnBodyLocToGrid_kze
-#define ItemOnCursorFlag ItemOnCursorFlag_y7n
-#define ItemOnCursorItemFree ItemOnCursorItemFree_xu5
-#define ItemOnDrop ItemOnDrop_8yqw
-#define ItemOnFlag ItemOnFlag_0a1
-#define ItemOnGridCursor ItemOnGridCursor_r4v
-#define ItemOnGridToBodyLoc ItemOnGridToBodyLoc_hhe
-#define ItemOnGridToCursor ItemOnGridToCursor_9u
-#define ItemOnGround ItemOnGround_4u
-#define ItemOnMode ItemOnMode_1e1
-#define ItemOnRemake ItemOnRemake_km
-#define ItemOnRemakeOnCursor ItemOnRemakeOnCursor_3ng
-#define ItemOnSpawn ItemOnSpawn_84u
-#define ItemOnSpawnOnCursor ItemOnSpawnOnCursor_i6n
-#define ItemOnStat ItemOnStat_zxn
-#define ItemOnStatEmptyCursor ItemOnStatEmptyCursor_k8m
-#define ItemOnStatListFree ItemOnStatListFree_af6
-#define ItemOnSwapHands ItemOnSwapHands_mdj
-#define ItemOnToBelt ItemOnToBelt_uzf
-#define ItemOnToBodyLoc ItemOnToBodyLoc_bij
-#define ItemOnToCursor ItemOnToCursor_ltx
-#define ItemOnToGrid ItemOnToGrid_fgl
-#define ItemOnToSocket ItemOnToSocket_yti
-#define ItemOnTradeUnitItem ItemOnTradeUnitItem_90l
-#define ItemOnUsable ItemOnUsable_f1i
-#define ItemOnWornItemsRecount ItemOnWornItemsRecount_ag9
-#define ItemOnWornItemsRetest ItemOnWornItemsRetest_2aj
-#define ItemRemoveStatsFromUnit ItemRemoveStatsFromUnit_bma
-#define ItemRemoveWornItems ItemRemoveWornItems_3l4
-#define ItemSetListStatLights ItemSetListStatLights_m8
-#define ItemSetStatLights ItemSetStatLights_dc0
-#define ItemSetWeaponClassesNone ItemSetWeaponClassesNone_lv44
-#define ItemTestStatListOrPlayerState ItemTestStatListOrPlayerState_4p
-#define ItemUpdate ItemUpdate_o
-#define KeepInView KeepInView_le
-#define LevelUpDrawSkillsButton LevelUpDrawSkillsButton_w7u7
-#define LevelUpDrawStatsButton LevelUpDrawStatsButton_kfl
-#define LevelUpFreePictures LevelUpFreePictures_b2m8
-#define LevelUpLoadPictures LevelUpLoadPictures_og8s
-#define LevelUpOnSkillsLButtonDown LevelUpOnSkillsLButtonDown_a73
-#define LevelUpOnSkillsLButtonUp LevelUpOnSkillsLButtonUp_gfu
-#define LevelUpOnStatsLButtonDown LevelUpOnStatsLButtonDown_5
+#define ItemOnBeltCursor ItemOnBeltCursor_ot3h
+#define ItemOnBeltToCursor ItemOnBeltToCursor_ka
+#define ItemOnBodyLocCursor ItemOnBodyLocCursor_7ai
+#define ItemOnBodyLocToCursor ItemOnBodyLocToCursor_m04
+#define ItemOnBodyLocToGrid ItemOnBodyLocToGrid_b6
+#define ItemOnCursorFlag ItemOnCursorFlag_oyz
+#define ItemOnCursorItemFree ItemOnCursorItemFree_r2l
+#define ItemOnDrop ItemOnDrop_zht
+#define ItemOnFlag ItemOnFlag_dfz
+#define ItemOnGridCursor ItemOnGridCursor_klk
+#define ItemOnGridToBodyLoc ItemOnGridToBodyLoc_6f
+#define ItemOnGridToCursor ItemOnGridToCursor_tl
+#define ItemOnGround ItemOnGround_qbo
+#define ItemOnMode ItemOnMode_11
+#define ItemOnRemake ItemOnRemake_mr
+#define ItemOnRemakeOnCursor ItemOnRemakeOnCursor_ta
+#define ItemOnSpawn ItemOnSpawn_c
+#define ItemOnSpawnOnCursor ItemOnSpawnOnCursor_5kz
+#define ItemOnStat ItemOnStat_rxl
+#define ItemOnStatEmptyCursor ItemOnStatEmptyCursor_6u
+#define ItemOnStatListFree ItemOnStatListFree_7cm
+#define ItemOnSwapHands ItemOnSwapHands_68
+#define ItemOnToBelt ItemOnToBelt_ek6
+#define ItemOnToBodyLoc ItemOnToBodyLoc_10
+#define ItemOnToCursor ItemOnToCursor_ddp
+#define ItemOnToGrid ItemOnToGrid_sct
+#define ItemOnToSocket ItemOnToSocket_53
+#define ItemOnTradeUnitItem ItemOnTradeUnitItem_t
+#define ItemOnUsable ItemOnUsable_0q9
+#define ItemOnWornItemsRecount ItemOnWornItemsRecount_jq
+#define ItemOnWornItemsRetest ItemOnWornItemsRetest_an
+#define ItemRemoveStatsFromUnit ItemRemoveStatsFromUnit_q4
+#define ItemRemoveWornItems ItemRemoveWornItems_pxf
+#define ItemSetListStatLights ItemSetListStatLights_ke
+#define ItemSetStatLights ItemSetStatLights_0vl
+#define ItemSetWeaponClassesNone ItemSetWeaponClassesNone_l69
+#define ItemTestStatListOrPlayerState ItemTestStatListOrPlayerState_i19
+#define ItemUpdate ItemUpdate_6i
+#define KeepInView KeepInView_4b
+#define LevelUpDrawSkillsButton LevelUpDrawSkillsButton_q5yb6
+#define LevelUpDrawStatsButton LevelUpDrawStatsButton_5af
+#define LevelUpFreePictures LevelUpFreePictures_c6n
+#define LevelUpLoadPictures LevelUpLoadPictures_343d
+#define LevelUpOnSkillsLButtonDown LevelUpOnSkillsLButtonDown_mge
+#define LevelUpOnSkillsLButtonUp LevelUpOnSkillsLButtonUp_84t
+#define LevelUpOnStatsLButtonDown LevelUpOnStatsLButtonDown_87
 #define LevelUpOnStatsLButtonUp LevelUpOnStatsLButtonUp_lq
-#define LevelUpTestSkillsButton LevelUpTestSkillsButton_t0t
-#define LevelUpTestStatsButton LevelUpTestStatsButton_e49
-#define LevelUpUpdateButtons LevelUpUpdateButtons_rp12
-#define LineAt LineAt_7ju
-#define LinesShown LinesShown_m0w
-#define LngCmdLine LngCmdLine_s7y
-#define LngFree LngFree_0aml
-#define LngInit LngInit_ght1
+#define LevelUpTestSkillsButton LevelUpTestSkillsButton_ib
+#define LevelUpTestStatsButton LevelUpTestStatsButton_6r2
+#define LevelUpUpdateButtons LevelUpUpdateButtons_765ry
+#define LineAt LineAt_1w
+#define LinesShown LinesShown_k4m
+#define LngCmdLine LngCmdLine_i5w
+#define LngFree LngFree_qpr6
+#define LngInit LngInit_ox23
 #define LngLoadString LngLoadString_no
-#define MemInitCaches MemInitCaches_mqx
-#define MemShutdownCaches MemShutdownCaches_2l0t
-#define MissileCreateUnitData MissileCreateUnitData_3y
-#define MissileDestroyUnit MissileDestroyUnit_a4
-#define MissileGetLightSwitch MissileGetLightSwitch_yzr10
-#define MissileSetLightSwitch MissileSetLightSwitch_4
+#define MemInitCaches MemInitCaches_ve
+#define MemShutdownCaches MemShutdownCaches_ob7
+#define MissileCreateUnitData MissileCreateUnitData_7xd
+#define MissileDestroyUnit MissileDestroyUnit_pd
+#define MissileGetLightSwitch MissileGetLightSwitch_vzg4
+#define MissileSetLightSwitch MissileSetLightSwitch_dsqrw
 #define MissileSpawnAroundUnit MissileSpawnAroundUnit_k4
-#define MissileSpawnAtPosition MissileSpawnAtPosition_1n
+#define MissileSpawnAtPosition MissileSpawnAtPosition_sua
 #define MissileSpawnFootPrint MissileSpawnFootPrint_a6
-#define MissileSpawnFromArgs MissileSpawnFromArgs_9
-#define MissileSpawnOnDisc MissileSpawnOnDisc_0o
-#define MissileSpawnRing MissileSpawnRing_qp5
-#define MissileSpawnRingOfEight MissileSpawnRingOfEight_son
-#define MissileSpawnTowardsPosition MissileSpawnTowardsPosition_cba
-#define MissileSpawnWithParticles MissileSpawnWithParticles_nz2
+#define MissileSpawnFromArgs MissileSpawnFromArgs_deb
+#define MissileSpawnOnDisc MissileSpawnOnDisc_m0l
+#define MissileSpawnRing MissileSpawnRing_gjn
+#define MissileSpawnRingOfEight MissileSpawnRingOfEight_6m
+#define MissileSpawnTowardsPosition MissileSpawnTowardsPosition_4k7
+#define MissileSpawnWithParticles MissileSpawnWithParticles_fo
 #define MissileUpdate MissileUpdate_v
-#define MissileUpdateDefault MissileUpdateDefault_gvn
-#define MonRegionGet MonRegionGet_fcl
-#define MonRegionInit MonRegionInit_484r
-#define MonRegionRegenerate MonRegionRegenerate_mr2
-#define MonUniqueApplyMods MonUniqueApplyMods_eat
-#define MonUniqueCreateRecord MonUniqueCreateRecord_8k
-#define MonUniqueDestroyRecord MonUniqueDestroyRecord_lny
-#define MonUniqueGetMods MonUniqueGetMods_h93
-#define MonUniqueGetNameNumber MonUniqueGetNameNumber_8l1
-#define MonUniqueRunModsAtFrame MonUniqueRunModsAtFrame_ot6
-#define MonUniqueRunModsAtHit MonUniqueRunModsAtHit_26w
-#define MonUniqueRunModsAtMissile MonUniqueRunModsAtMissile_sir
-#define MonUniqueRunModsAtModeEnd MonUniqueRunModsAtModeEnd_hp
-#define MonUniqueRunModsAtModeStart MonUniqueRunModsAtModeStart_4qj9
-#define MonUniqueSetHitFlag MonUniqueSetHitFlag_utc
+#define MissileUpdateDefault MissileUpdateDefault_uu0
+#define MonRegionGet MonRegionGet_6kl
+#define MonRegionInit MonRegionInit_dpw
+#define MonRegionRegenerate MonRegionRegenerate_en2
+#define MonUniqueApplyMods MonUniqueApplyMods_xfd
+#define MonUniqueCreateRecord MonUniqueCreateRecord_mj
+#define MonUniqueDestroyRecord MonUniqueDestroyRecord_4og
+#define MonUniqueGetMods MonUniqueGetMods_brd
+#define MonUniqueGetNameNumber MonUniqueGetNameNumber_t
+#define MonUniqueRunModsAtFrame MonUniqueRunModsAtFrame_xw
+#define MonUniqueRunModsAtHit MonUniqueRunModsAtHit_84j
+#define MonUniqueRunModsAtMissile MonUniqueRunModsAtMissile_63
+#define MonUniqueRunModsAtModeEnd MonUniqueRunModsAtModeEnd_pxu
+#define MonUniqueRunModsAtModeStart MonUniqueRunModsAtModeStart_bvq9
+#define MonUniqueSetHitFlag MonUniqueSetHitFlag_u71
 #define MonUniqueWriteModsText MonUniqueWriteModsText_fh
-#define MonsterApplyPetRecord MonsterApplyPetRecord_gu
-#define MonsterChangeClass MonsterChangeClass_vje
-#define MonsterCreate MonsterCreate_8m0
-#define MonsterCreateAi MonsterCreateAi_ah1
+#define MonsterApplyPetRecord MonsterApplyPetRecord_hao
+#define MonsterChangeClass MonsterChangeClass_wf4
+#define MonsterCreate MonsterCreate_j7
+#define MonsterCreateAi MonsterCreateAi_3j0
 #define MonsterCreateData MonsterCreateData_wh
-#define MonsterCreateLight MonsterCreateLight_n86
-#define MonsterDestroy MonsterDestroy_g6
-#define MonsterDestroyAi MonsterDestroyAi_wky
-#define MonsterDestroyData MonsterDestroyData_r43
+#define MonsterCreateLight MonsterCreateLight_0sg
+#define MonsterDestroy MonsterDestroy_y0f
+#define MonsterDestroyAi MonsterDestroyAi_xay
+#define MonsterDestroyData MonsterDestroyData_bb8
 #define MonsterFindAiPlayer MonsterFindAiPlayer_d3g
-#define MonsterGetAi MonsterGetAi_6m
+#define MonsterGetAi MonsterGetAi_hz
 #define MonsterGetAiDoneFlag MonsterGetAiDoneFlag_5e
-#define MonsterGetAiIdSlot MonsterGetAiIdSlot_usy
-#define MonsterGetAiPlayerId MonsterGetAiPlayerId_mz
-#define MonsterGetAiWaitCounter MonsterGetAiWaitCounter_1m
-#define MonsterGetLastKashya MonsterGetLastKashya_2ih
-#define MonsterGetName MonsterGetName_vk1
-#define MonsterGetSkillStartSound MonsterGetSkillStartSound_0gn
+#define MonsterGetAiIdSlot MonsterGetAiIdSlot_7vw
+#define MonsterGetAiPlayerId MonsterGetAiPlayerId_q3z
+#define MonsterGetAiWaitCounter MonsterGetAiWaitCounter_se
+#define MonsterGetLastKashya MonsterGetLastKashya_bi
+#define MonsterGetName MonsterGetName_4mi
+#define MonsterGetSkillStartSound MonsterGetSkillStartSound_ngp
 #define MonsterGetUnique MonsterGetUnique_nd
 #define MonsterIsChampion MonsterIsChampion_pn
-#define MonsterIsMinion MonsterIsMinion_ru
-#define MonsterIsSuperUnique MonsterIsSuperUnique_d1q
-#define MonsterIsUnique MonsterIsUnique_70
-#define MonsterOnMode MonsterOnMode_chi
-#define MonsterReturnArgument MonsterReturnArgument_hsq
-#define MonsterSelectSkillOverlay MonsterSelectSkillOverlay_4uu
-#define MonsterSetDataFlag MonsterSetDataFlag_w7c
-#define MonsterSetName MonsterSetName_78d
-#define MonsterSpawnBleedMissiles MonsterSpawnBleedMissiles_kj6
-#define MonsterTestDataFlag MonsterTestDataFlag_3qu
-#define MonsterTestNotUniqueNorSuper MonsterTestNotUniqueNorSuper_bm
-#define MonsterUpdate MonsterUpdate_7lq
-#define MonsterUpdateFrameCounter MonsterUpdateFrameCounter_hnq
-#define MsgConnConnect MsgConnConnect_870
-#define MsgConnLeaveIdle MsgConnLeaveIdle_q2yq
-#define MsgDrawProgressWait MsgDrawProgressWait_q7w
-#define MsgGetProgress MsgGetProgress_0po4
-#define MsgInitLocalServer MsgInitLocalServer_hf6
-#define MsgSendChat MsgSendChat_ms
-#define MsgSendCommand MsgSendCommand_w9y8
-#define MsgSendCommandDword MsgSendCommandDword_wwp
-#define MsgSendCommandFourDwords MsgSendCommandFourDwords_iup
-#define MsgSendCommandFourWords MsgSendCommandFourWords_s1l
-#define MsgSendCommandThreeDwords MsgSendCommandThreeDwords_cx7
-#define MsgSendCommandThreeWords MsgSendCommandThreeWords_li5
-#define MsgSendCommandTwoDwords MsgSendCommandTwoDwords_gea
-#define MsgSendCommandTwoWords MsgSendCommandTwoWords_1q
-#define MsgSendCommandWord MsgSendCommandWord_u7
+#define MonsterIsMinion MonsterIsMinion_lpa
+#define MonsterIsSuperUnique MonsterIsSuperUnique_v
+#define MonsterIsUnique MonsterIsUnique_c2p
+#define MonsterOnMode MonsterOnMode_j79
+#define MonsterReturnArgument MonsterReturnArgument_pe2
+#define MonsterSelectSkillOverlay MonsterSelectSkillOverlay_1tv
+#define MonsterSetDataFlag MonsterSetDataFlag_om
+#define MonsterSetName MonsterSetName_kar
+#define MonsterSpawnBleedMissiles MonsterSpawnBleedMissiles_a
+#define MonsterTestDataFlag MonsterTestDataFlag_0x
+#define MonsterTestNotUniqueNorSuper MonsterTestNotUniqueNorSuper_9ar
+#define MonsterUpdate MonsterUpdate_afu
+#define MonsterUpdateFrameCounter MonsterUpdateFrameCounter_kf
+#define MsgConnConnect MsgConnConnect_g3
+#define MsgConnLeaveIdle MsgConnLeaveIdle_r7cq
+#define MsgDrawProgressWait MsgDrawProgressWait_7f
+#define MsgGetProgress MsgGetProgress_6i34
+#define MsgInitLocalServer MsgInitLocalServer_7p
+#define MsgSendChat MsgSendChat_r10
+#define MsgSendCommand MsgSendCommand_yq4
+#define MsgSendCommandDword MsgSendCommandDword_p124
+#define MsgSendCommandFourDwords MsgSendCommandFourDwords_wg
+#define MsgSendCommandFourWords MsgSendCommandFourWords_p4y
+#define MsgSendCommandThreeDwords MsgSendCommandThreeDwords_j1k
+#define MsgSendCommandThreeWords MsgSendCommandThreeWords_vnc
+#define MsgSendCommandTwoDwords MsgSendCommandTwoDwords_e3e6
+#define MsgSendCommandTwoWords MsgSendCommandTwoWords_kni
+#define MsgSendCommandWord MsgSendCommandWord_k6
 #define MsgSendCreateGame MsgSendCreateGame_3x
-#define MsgSendEndGameAndLeave MsgSendEndGameAndLeave_e30ax
-#define MsgSendGameList MsgSendGameList_56
-#define MsgSendGuildEmblem MsgSendGuildEmblem_c73
-#define MsgSendGuildItemMove MsgSendGuildItemMove_swn
-#define MsgSendGuildItemPair MsgSendGuildItemPair_srs
-#define MsgSendGuildMember MsgSendGuildMember_vjn
+#define MsgSendEndGameAndLeave MsgSendEndGameAndLeave_utx9
+#define MsgSendGameList MsgSendGameList_f2o
+#define MsgSendGuildEmblem MsgSendGuildEmblem_qzq
+#define MsgSendGuildItemMove MsgSendGuildItemMove_dxtz
+#define MsgSendGuildItemPair MsgSendGuildItemPair_nsb
+#define MsgSendGuildMember MsgSendGuildMember_vb4
 #define MsgSendGuildSetText MsgSendGuildSetText_um
 #define MsgSendGuildText MsgSendGuildText_l1
 #define MsgSendJoinAct MsgSendJoinAct_6mi
-#define MsgSendJoinGame MsgSendJoinGame_4
+#define MsgSendJoinGame MsgSendJoinGame_azd
 #define MsgSendPartyCommand MsgSendPartyCommand_2b
-#define MsgSendPartyCommandFlag MsgSendPartyCommandFlag_22i
-#define MsgSendPing MsgSendPing_j6
-#define MsgSendSavedCharacter MsgSendSavedCharacter_51l
-#define MsgSetProgress MsgSetProgress_qr2
-#define MsgShutdownLocalServer MsgShutdownLocalServer_qli
-#define MsgTestConnectFailed MsgTestConnectFailed_6n1
-#define MsgUpdateConnect MsgUpdateConnect_j1d
-#define MsgUpdateJoinedGame MsgUpdateJoinedGame_8fft
-#define NpcChooseSound NpcChooseSound_4i
-#define NpcFindSpeechSound NpcFindSpeechSound_iu2o
-#define NpcIsSpeechAudioOn NpcIsSpeechAudioOn_kswg
-#define NpcSetSpeechAudio NpcSetSpeechAudio_9qh
-#define ObjectAddClassOverlay ObjectAddClassOverlay_85
-#define ObjectCreate ObjectCreate_g7
-#define ObjectCreateShrine ObjectCreateShrine_8rk
-#define ObjectDestroy ObjectDestroy_6lt
-#define ObjectGetOwnerName ObjectGetOwnerName_074
-#define ObjectOnMode ObjectOnMode_7lb
-#define ObjectSetOwnerName ObjectSetOwnerName_tg
-#define ObjectSetPortalInfo ObjectSetPortalInfo_96w
-#define ObjectShrineOnBooster ObjectShrineOnBooster_f7m
-#define ObjectUpdate ObjectUpdate_8y
-#define ObjectUpdateByClientFn ObjectUpdateByClientFn_mi5
-#define ObjectUpdateEnvEffect ObjectUpdateEnvEffect_ta
-#define OnDownArrow OnDownArrow_m8
-#define OnTrack OnTrack_r38
-#define OnUpArrow OnUpArrow_8s9
-#define Page Page_t01
+#define MsgSendPartyCommandFlag MsgSendPartyCommandFlag_2bq
+#define MsgSendPing MsgSendPing_d6gf
+#define MsgSendSavedCharacter MsgSendSavedCharacter_ncm
+#define MsgSetProgress MsgSetProgress_8fe
+#define MsgShutdownLocalServer MsgShutdownLocalServer_96mky
+#define MsgTestConnectFailed MsgTestConnectFailed_9pa8
+#define MsgUpdateConnect MsgUpdateConnect_53d
+#define MsgUpdateJoinedGame MsgUpdateJoinedGame_16
+#define NpcChooseSound NpcChooseSound_f3g
+#define NpcFindSpeechSound NpcFindSpeechSound_iagi
+#define NpcIsSpeechAudioOn NpcIsSpeechAudioOn_7lg
+#define NpcSetSpeechAudio NpcSetSpeechAudio_1m
+#define ObjectAddClassOverlay ObjectAddClassOverlay_m2
+#define ObjectCreate ObjectCreate_e02
+#define ObjectCreateShrine ObjectCreateShrine_0xx
+#define ObjectDestroy ObjectDestroy_ft
+#define ObjectGetOwnerName ObjectGetOwnerName_036
+#define ObjectOnMode ObjectOnMode_js0
+#define ObjectSetOwnerName ObjectSetOwnerName_thd
+#define ObjectSetPortalInfo ObjectSetPortalInfo_dh
+#define ObjectShrineOnBooster ObjectShrineOnBooster_sjb
+#define ObjectUpdate ObjectUpdate_10
+#define ObjectUpdateByClientFn ObjectUpdateByClientFn_6n
+#define ObjectUpdateEnvEffect ObjectUpdateEnvEffect_647
+#define OnDownArrow OnDownArrow_ms
+#define OnTrack OnTrack_6yp
+#define OnUpArrow OnUpArrow_tiz
+#define Page Page_mm
 #define PalShiftFindTable PalShiftFindTable_kz
-#define PalShiftGetGreenBlood PalShiftGetGreenBlood_m0
-#define PalShiftLoadClass PalShiftLoadClass_rp
-#define PalShiftReload PalShiftReload_zu8m
-#define PalShiftRollUnique PalShiftRollUnique_nt
-#define PalShiftShutdown PalShiftShutdown_anvae
-#define ParticleCreateOnUnit ParticleCreateOnUnit_sm
-#define ParticleDestroyOnUnit ParticleDestroyOnUnit_eo6
-#define ParticleGetAcross ParticleGetAcross_sk4
-#define ParticleGetAcrossWhole ParticleGetAcrossWhole_t3h
-#define ParticleGetDown ParticleGetDown_3a9
-#define ParticleGetDownWhole ParticleGetDownWhole_k1g
-#define ParticleGetScreenHeight ParticleGetScreenHeight_dq
+#define PalShiftGetGreenBlood PalShiftGetGreenBlood_o1
+#define PalShiftLoadClass PalShiftLoadClass_5h55e
+#define PalShiftReload PalShiftReload_bep
+#define PalShiftRollUnique PalShiftRollUnique_x3c
+#define PalShiftShutdown PalShiftShutdown_g1
+#define ParticleCreateOnUnit ParticleCreateOnUnit_11
+#define ParticleDestroyOnUnit ParticleDestroyOnUnit_lt
+#define ParticleGetAcross ParticleGetAcross_rlw
+#define ParticleGetAcrossWhole ParticleGetAcrossWhole_d4j
+#define ParticleGetDown ParticleGetDown_jh
+#define ParticleGetDownWhole ParticleGetDownWhole_8k
+#define ParticleGetScreenHeight ParticleGetScreenHeight_al
 #define ParticleGetScreenX ParticleGetScreenX_u6
-#define ParticleGetScreenY ParticleGetScreenY_au
-#define ParticleGetUp ParticleGetUp_3j
-#define ParticleGetUpWhole ParticleGetUpWhole_404
-#define ParticleIsEnded ParticleIsEnded_uz
-#define ParticleSetAcceleration ParticleSetAcceleration_ms9
-#define ParticleSetBounce ParticleSetBounce_rh5
-#define ParticleSetEnd ParticleSetEnd_3i
-#define ParticleSetEndFromBelow ParticleSetEndFromBelow_nw8
-#define ParticleSetEnded ParticleSetEnded_18d
-#define ParticleSetFall ParticleSetFall_jxl
-#define ParticleSetNoStepLimit ParticleSetNoStepLimit_nw
-#define ParticleSetOnSourceUnit ParticleSetOnSourceUnit_wgz
-#define ParticleSetPlace ParticleSetPlace_w83
-#define ParticleSetResumed ParticleSetResumed_bt
-#define ParticleSetSpeed ParticleSetSpeed_v3
-#define ParticleTestActive ParticleTestActive_x2z
-#define ParticleTestEndFromBelow ParticleTestEndFromBelow_7ao
-#define ParticleUpdate ParticleUpdate_2r
-#define PartyDrawIcons PartyDrawIcons_uk7
-#define PartyFreeIcons PartyFreeIcons_inj3
-#define PartyLoadIcons PartyLoadIcons_9qw
-#define PartyOnKeySelectUnit PartyOnKeySelectUnit_yzz
-#define PartySetIconsShown PartySetIconsShown_j1dq
-#define PartyToggleIcons PartyToggleIcons_5px7h2
-#define PartyUpdatePanel PartyUpdatePanel_8hjnu
-#define PlayerCreate PlayerCreate_7z
-#define PlayerDestroy PlayerDestroy_11f
-#define PlayerListAddPlayer PlayerListAddPlayer_k2m
-#define PlayerListCreate PlayerListCreate_x4i
+#define ParticleGetScreenY ParticleGetScreenY_s
+#define ParticleGetUp ParticleGetUp_etl
+#define ParticleGetUpWhole ParticleGetUpWhole_0w9
+#define ParticleIsEnded ParticleIsEnded_7b
+#define ParticleSetAcceleration ParticleSetAcceleration_uu
+#define ParticleSetBounce ParticleSetBounce_0si
+#define ParticleSetEnd ParticleSetEnd_7k
+#define ParticleSetEndFromBelow ParticleSetEndFromBelow_jm
+#define ParticleSetEnded ParticleSetEnded_l69
+#define ParticleSetFall ParticleSetFall_2lj
+#define ParticleSetNoStepLimit ParticleSetNoStepLimit_o98
+#define ParticleSetOnSourceUnit ParticleSetOnSourceUnit_kt0
+#define ParticleSetPlace ParticleSetPlace_43x
+#define ParticleSetResumed ParticleSetResumed_v3l
+#define ParticleSetSpeed ParticleSetSpeed_yi4
+#define ParticleTestActive ParticleTestActive_u0j
+#define ParticleTestEndFromBelow ParticleTestEndFromBelow_2b7
+#define ParticleUpdate ParticleUpdate_i1
+#define PartyDrawIcons PartyDrawIcons_wh7
+#define PartyFreeIcons PartyFreeIcons_5td8
+#define PartyLoadIcons PartyLoadIcons_818
+#define PartyOnKeySelectUnit PartyOnKeySelectUnit_c3g
+#define PartySetIconsShown PartySetIconsShown_61t
+#define PartyToggleIcons PartyToggleIcons_ir6pb
+#define PartyUpdatePanel PartyUpdatePanel_nm88
+#define PlayerCreate PlayerCreate_7g
+#define PlayerDestroy PlayerDestroy_rxt
+#define PlayerListAddPlayer PlayerListAddPlayer_183
+#define PlayerListCreate PlayerListCreate_8yu
 #define PlayerListDestroy PlayerListDestroy_k3k
-#define PlayerListGetFlagsMasked PlayerListGetFlagsMasked_ua3
-#define PlayerListGetFlagsWord PlayerListGetFlagsWord_sjtq
-#define PlayerListRemovePlayer PlayerListRemovePlayer_7cw
-#define PlayerListSetFlags PlayerListSetFlags_xse
-#define PlayerListSetFlagsWord PlayerListSetFlagsWord_xro6
-#define PlayerOnMode PlayerOnMode_s4
-#define PlayerOnMouseButton PlayerOnMouseButton_553
-#define PlayerRemoveBodyItems PlayerRemoveBodyItems_qtz
-#define PlayerSendCommandToUnit PlayerSendCommandToUnit_iy
-#define PlayerSetButtonUp PlayerSetButtonUp_8oar
-#define PlayerTeleportToPoint PlayerTeleportToPoint_ufn
-#define PlayerTestSkillInReach PlayerTestSkillInReach_2r
-#define PlayerUpdate PlayerUpdate_zg
-#define PlayerWriteHeaderItemsA PlayerWriteHeaderItemsA_96m
-#define PlayerWriteHeaderItemsB PlayerWriteHeaderItemsB_lhb
-#define PlrSkillsAddState PlrSkillsAddState_s0z
-#define PlrSkillsAddStateTwoValues PlrSkillsAddStateTwoValues_3ca
-#define PlrSkillsOnDrawAfterPlayer PlrSkillsOnDrawAfterPlayer_klw
-#define PlrSkillsOnDrawBeforeMonster PlrSkillsOnDrawBeforeMonster_8q2
+#define PlayerListGetFlagsMasked PlayerListGetFlagsMasked_g8a
+#define PlayerListGetFlagsWord PlayerListGetFlagsWord_xg9k
+#define PlayerListRemovePlayer PlayerListRemovePlayer_m5d
+#define PlayerListSetFlags PlayerListSetFlags_w2c
+#define PlayerListSetFlagsWord PlayerListSetFlagsWord_duk
+#define PlayerOnMode PlayerOnMode_wgx
+#define PlayerOnMouseButton PlayerOnMouseButton_f0b
+#define PlayerRemoveBodyItems PlayerRemoveBodyItems_71
+#define PlayerSendCommandToUnit PlayerSendCommandToUnit_90v
+#define PlayerSetButtonUp PlayerSetButtonUp_lp3
+#define PlayerTeleportToPoint PlayerTeleportToPoint_fha
+#define PlayerTestSkillInReach PlayerTestSkillInReach_qey
+#define PlayerUpdate PlayerUpdate_v
+#define PlayerWriteHeaderItemsA PlayerWriteHeaderItemsA_ejk
+#define PlayerWriteHeaderItemsB PlayerWriteHeaderItemsB_250
+#define PlrSkillsAddState PlrSkillsAddState_lz
+#define PlrSkillsAddStateTwoValues PlrSkillsAddStateTwoValues_tm5
+#define PlrSkillsOnDrawAfterPlayer PlrSkillsOnDrawAfterPlayer_i26
+#define PlrSkillsOnDrawBeforeMonster PlrSkillsOnDrawBeforeMonster_u9f
 #define PlrSkillsOnDrawBeforePlayer PlrSkillsOnDrawBeforePlayer_o8
-#define PlrSkillsSetSkillLevel PlrSkillsSetSkillLevel_u95
-#define PlrSkillsUpdateStatesFromServer PlrSkillsUpdateStatesFromServer_4p8
-#define ProfZoneEnd ProfZoneEnd_6g
-#define ProfZoneStart ProfZoneStart_n
+#define PlrSkillsSetSkillLevel PlrSkillsSetSkillLevel_e8f
+#define PlrSkillsUpdateStatesFromServer PlrSkillsUpdateStatesFromServer_8
+#define ProfZoneEnd ProfZoneEnd_j5
+#define ProfZoneStart ProfZoneStart_ow
 #define QueryInterface QueryInterface_s6s
-#define QuestsClearInit QuestsClearInit_d0z97
-#define QuestsFX10022e20 QuestsFX10022e20_2r4qr
-#define QuestsFXDrawGameEndsText QuestsFXDrawGameEndsText_fkg
+#define QuestsClearInit QuestsClearInit_n6h0
+#define QuestsFX10022e20 QuestsFX10022e20_mes
+#define QuestsFXDrawGameEndsText QuestsFXDrawGameEndsText_d4u
 #define QuestsFXGetRoomLight QuestsFXGetRoomLight_5t
-#define QuestsFXInit QuestsFXInit_14y0
-#define QuestsFXOnAndarielDeath QuestsFXOnAndarielDeath_by
-#define QuestsFXOnBloodravenDeath QuestsFXOnBloodravenDeath_2v
-#define QuestsFXOnCompellingOrbDeath QuestsFXOnCompellingOrbDeath_pa
-#define QuestsFXOnCountessDeath QuestsFXOnCountessDeath_3d
-#define QuestsFXOnDiabloDeath QuestsFXOnDiabloDeath_g
-#define QuestsFXOnDurielDeath QuestsFXOnDurielDeath_zcw
+#define QuestsFXInit QuestsFXInit_4hx8l
+#define QuestsFXOnAndarielDeath QuestsFXOnAndarielDeath_5
+#define QuestsFXOnBloodravenDeath QuestsFXOnBloodravenDeath_06g
+#define QuestsFXOnCompellingOrbDeath QuestsFXOnCompellingOrbDeath_lh3
+#define QuestsFXOnCountessDeath QuestsFXOnCountessDeath_xvp
+#define QuestsFXOnDiabloDeath QuestsFXOnDiabloDeath_3tn
+#define QuestsFXOnDurielDeath QuestsFXOnDurielDeath_ug9
 #define QuestsFXOnIzualDeath QuestsFXOnIzualDeath_hw
-#define QuestsFXOnMaggotQueenSequence QuestsFXOnMaggotQueenSequence_bnu
-#define QuestsFXOnMephistoDeath QuestsFXOnMephistoDeath_n8
-#define QuestsFXOnRadamentDeath QuestsFXOnRadamentDeath_q3z
-#define QuestsFXStartLight QuestsFXStartLight_vn
-#define QuestsFXUpdate QuestsFXUpdate_vwlseu
-#define QuestsFXUpdateNewRoom QuestsFXUpdateNewRoom_35w
-#define QuestsGetState QuestsGetState_2kx
-#define QuestsIsInit QuestsIsInit_h1
-#define QuestsOnEffect QuestsOnEffect_x1p
-#define QuestsOnMessageByKind QuestsOnMessageByKind_e
-#define QuestsOnStateBytes QuestsOnStateBytes_kc
-#define QuestsOnVideo QuestsOnVideo_02
-#define RecordDispatchRecord RecordDispatchRecord_5q7
-#define RecordFreeHolders RecordFreeHolders_46z
-#define RecordOnFatalError RecordOnFatalError_rt
-#define RecordOnWindowMessage RecordOnWindowMessage_x1j
-#define RecordReadFileForReplay RecordReadFileForReplay_iaj
-#define RecordSetRecordOption RecordSetRecordOption_g64
-#define RecordStartRecording RecordStartRecording_4vbv2u
-#define RecordStartReplay RecordStartReplay_q4qx
-#define RecordTestFileRead RecordTestFileRead_ksqm
-#define RecordTestRecordOption RecordTestRecordOption_31md
-#define RecordTestRecording RecordTestRecording_k9vd
-#define RecordTestReplay RecordTestReplay_g
-#define RecordUpdateReplay RecordUpdateReplay_2dx
-#define RecordWriteFile RecordWriteFile_6k4f
-#define RosterAddOtherUnit RosterAddOtherUnit_3xfs
-#define RosterAddPlayer RosterAddPlayer_fst
-#define RosterAddPlayerListEntry RosterAddPlayerListEntry_49k
-#define RosterFindEntry RosterFindEntry_zzj
-#define RosterFindNameByBoundId RosterFindNameByBoundId_28g
-#define RosterFreeEntries RosterFreeEntries_pmaxv
-#define RosterGetButton RosterGetButton_7yz
-#define RosterGetClass RosterGetClass_99
-#define RosterGetFirstText RosterGetFirstText_dgw
-#define RosterGetLevel RosterGetLevel_o
+#define QuestsFXOnMaggotQueenSequence QuestsFXOnMaggotQueenSequence_mc
+#define QuestsFXOnMephistoDeath QuestsFXOnMephistoDeath_9n
+#define QuestsFXOnRadamentDeath QuestsFXOnRadamentDeath_q5u
+#define QuestsFXStartLight QuestsFXStartLight_py
+#define QuestsFXUpdate QuestsFXUpdate_gh6e7
+#define QuestsFXUpdateNewRoom QuestsFXUpdateNewRoom_w6o
+#define QuestsGetState QuestsGetState_im0
+#define QuestsIsInit QuestsIsInit_f2
+#define QuestsOnEffect QuestsOnEffect_hbi
+#define QuestsOnMessageByKind QuestsOnMessageByKind_k0
+#define QuestsOnStateBytes QuestsOnStateBytes_ix1
+#define QuestsOnVideo QuestsOnVideo_p2
+#define RecordDispatchRecord RecordDispatchRecord_sn4
+#define RecordFreeHolders RecordFreeHolders_k0mp
+#define RecordOnFatalError RecordOnFatalError_wtd4
+#define RecordOnWindowMessage RecordOnWindowMessage_95hf
+#define RecordReadFileForReplay RecordReadFileForReplay_cau3
+#define RecordSetRecordOption RecordSetRecordOption_mg6
+#define RecordStartRecording RecordStartRecording_jd26c
+#define RecordStartReplay RecordStartReplay_sc2a
+#define RecordTestFileRead RecordTestFileRead_9fwy
+#define RecordTestRecordOption RecordTestRecordOption_y0qcc
+#define RecordTestRecording RecordTestRecording_ijs0q
+#define RecordTestReplay RecordTestReplay_sr
+#define RecordUpdateReplay RecordUpdateReplay_dek
+#define RecordWriteFile RecordWriteFile_4r6e
+#define RosterAddOtherUnit RosterAddOtherUnit_cy1l
+#define RosterAddPlayer RosterAddPlayer_r1a
+#define RosterAddPlayerListEntry RosterAddPlayerListEntry_qs
+#define RosterFindEntry RosterFindEntry_a8
+#define RosterFindNameByBoundId RosterFindNameByBoundId_hr2
+#define RosterFreeEntries RosterFreeEntries_5a2p
+#define RosterGetButton RosterGetButton_up7
+#define RosterGetClass RosterGetClass_p1
+#define RosterGetFirstText RosterGetFirstText_hgr
+#define RosterGetLevel RosterGetLevel_nld
 #define RosterGetLevelId RosterGetLevelId_py
-#define RosterGetLife RosterGetLife_lid
-#define RosterGetLifeNotOwn RosterGetLifeNotOwn_619
-#define RosterGetName RosterGetName_pi
-#define RosterGetNameById RosterGetNameById_f2
-#define RosterGetNext RosterGetNext_12v
+#define RosterGetLife RosterGetLife_lwe
+#define RosterGetLifeNotOwn RosterGetLifeNotOwn_8h
+#define RosterGetName RosterGetName_hrt
+#define RosterGetNameById RosterGetNameById_wa2
+#define RosterGetNext RosterGetNext_iud
 #define RosterGetPlayerList RosterGetPlayerList_y5
-#define RosterGetPlayerName RosterGetPlayerName_amu
-#define RosterGetPosition RosterGetPosition_rk
+#define RosterGetPlayerName RosterGetPlayerName_xb
+#define RosterGetPosition RosterGetPosition_2m
 #define RosterGetSecondText RosterGetSecondText_du
 #define RosterGetSharedParty RosterGetSharedParty_bt
-#define RosterGetSortKey RosterGetSortKey_hhc
-#define RosterGetTrailingWord RosterGetTrailingWord_s11
-#define RosterGetUnitId RosterGetUnitId_blh
-#define RosterGetUnitParty RosterGetUnitParty_vcn
-#define RosterLeaveParty RosterLeaveParty_n7xr
-#define RosterOnButtonPressed RosterOnButtonPressed_dtv
-#define RosterPetsAddOrUpdate RosterPetsAddOrUpdate_liv
-#define RosterPetsAddOrUpdateInfo RosterPetsAddOrUpdateInfo_jxk
+#define RosterGetSortKey RosterGetSortKey_glm
+#define RosterGetTrailingWord RosterGetTrailingWord_7s2
+#define RosterGetUnitId RosterGetUnitId_9wg
+#define RosterGetUnitParty RosterGetUnitParty_j5g
+#define RosterOnButtonPressed RosterOnButtonPressed_6la
+#define RosterPetsAddOrUpdate RosterPetsAddOrUpdate_t4v
+#define RosterPetsAddOrUpdateInfo RosterPetsAddOrUpdateInfo_nu
 #define RosterPetsCalcKindCount RosterPetsCalcKindCount_l
-#define RosterPetsFindFirstOfKind RosterPetsFindFirstOfKind_bqx
-#define RosterPetsFindInfo RosterPetsFindInfo_r2g
-#define RosterPetsFreeAll RosterPetsFreeAll_sqz
-#define RosterPetsGetClass RosterPetsGetClass_m2zs
-#define RosterPetsGetKind RosterPetsGetKind_n09
-#define RosterPetsGetLife RosterPetsGetLife_46h
-#define RosterPetsGetOwnerId RosterPetsGetOwnerId_3y4
-#define RosterPetsGetOwnerRelation RosterPetsGetOwnerRelation_8w6b
+#define RosterPetsFindFirstOfKind RosterPetsFindFirstOfKind_6p
+#define RosterPetsFindInfo RosterPetsFindInfo_k4l
+#define RosterPetsFreeAll RosterPetsFreeAll_d0fv
+#define RosterPetsGetClass RosterPetsGetClass_buqp
+#define RosterPetsGetKind RosterPetsGetKind_r36
+#define RosterPetsGetLife RosterPetsGetLife_hp5
+#define RosterPetsGetOwnerId RosterPetsGetOwnerId_vu
+#define RosterPetsGetOwnerRelation RosterPetsGetOwnerRelation_di2
 #define RosterPetsGetUnsetDwords RosterPetsGetUnsetDwords_9r
-#define RosterPetsGetWord RosterPetsGetWord_adfa
-#define RosterPetsRemove RosterPetsRemove_qus
-#define RosterPetsSetLifeAndWord RosterPetsSetLifeAndWord_b58
-#define RosterPetsTestHasPet RosterPetsTestHasPet_x6un
-#define RosterPetsTestHostile RosterPetsTestHostile_1z
-#define RosterPetsTestHostileToPlayer RosterPetsTestHostileToPlayer_db6
-#define RosterPetsUpdateAllFlags RosterPetsUpdateAllFlags_1if7
-#define RosterPetsUpdateFlagsOfLeaver RosterPetsUpdateFlagsOfLeaver_sxyss
-#define RosterRemoveOtherUnit RosterRemoveOtherUnit_8jo
-#define RosterRemovePlayer RosterRemovePlayer_tz0e
-#define RosterSetBoundIds RosterSetBoundIds_s0s6
-#define RosterSetButton RosterSetButton_wfa
-#define RosterSetLevelPartyButton RosterSetLevelPartyButton_wf
-#define RosterSetLife RosterSetLife_dqa
-#define RosterSetLifeAndLevelId RosterSetLifeAndLevelId_q8mk
-#define RosterSetParty RosterSetParty_un6
-#define RosterSetPosition RosterSetPosition_yjk
-#define RosterSetSortKey RosterSetSortKey_2b
-#define RosterSort RosterSort_xsqlw
-#define RosterSortByKey RosterSortByKey_8l27
-#define RosterSortByName RosterSortByName_kri
-#define RosterTestAnyHostileToOwn RosterTestAnyHostileToOwn_h4hsg
+#define RosterPetsGetWord RosterPetsGetWord_87nz
+#define RosterPetsRemove RosterPetsRemove_zsy
+#define RosterPetsSetLifeAndWord RosterPetsSetLifeAndWord_7h2o
+#define RosterPetsTestHasPet RosterPetsTestHasPet_pce
+#define RosterPetsTestHostile RosterPetsTestHostile_tg8
+#define RosterPetsTestHostileToPlayer RosterPetsTestHostileToPlayer_234
+#define RosterPetsUpdateAllFlags RosterPetsUpdateAllFlags_cdj83
+#define RosterPetsUpdateFlagsOfLeaver RosterPetsUpdateFlagsOfLeaver_wbn
+#define RosterRemoveOtherUnit RosterRemoveOtherUnit_iu1
+#define RosterRemovePlayer RosterRemovePlayer_yi23
+#define RosterSetBoundIds RosterSetBoundIds_5z8
+#define RosterSetButton RosterSetButton_vb1
+#define RosterSetLevelPartyButton RosterSetLevelPartyButton_4zn
+#define RosterSetLife RosterSetLife_tec
+#define RosterSetLifeAndLevelId RosterSetLifeAndLevelId_4x
+#define RosterSetParty RosterSetParty_cay
+#define RosterSetPosition RosterSetPosition_z3
+#define RosterSetSortKey RosterSetSortKey_7ae
+#define RosterSort RosterSort_69z
+#define RosterSortByKey RosterSortByKey_tkfu1
+#define RosterSortByName RosterSortByName_2ae
+#define RosterTestAnyHostileToOwn RosterTestAnyHostileToOwn_n7
 #define RosterTestEntryHostileToOwn RosterTestEntryHostileToOwn_hf
-#define RosterTestHearOff RosterTestHearOff_eca
-#define RosterTestHostileBetween RosterTestHostileBetween_fciw
-#define RosterTestHostileToEntry RosterTestHostileToEntry_h8
-#define RosterTestLootAllowed RosterTestLootAllowed_nvd
-#define RosterTestNotSquelched RosterTestNotSquelched_xi
-#define RosterTestOwnParty RosterTestOwnParty_v9j
-#define RosterTestPartyMate RosterTestPartyMate_sj
-#define RosterTestSameParty RosterTestSameParty_ip
-#define RosterTestSelfOrLootAllowed RosterTestSelfOrLootAllowed_n92
-#define RosterTestSquelched RosterTestSquelched_ydi
+#define RosterTestHearOff RosterTestHearOff_2y
+#define RosterTestHostileBetween RosterTestHostileBetween_l6n3
+#define RosterTestHostileToEntry RosterTestHostileToEntry_f7
+#define RosterTestLootAllowed RosterTestLootAllowed_0s
+#define RosterTestNotSquelched RosterTestNotSquelched_vj
+#define RosterTestOwnParty RosterTestOwnParty_m2z
+#define RosterTestPartyMate RosterTestPartyMate_zo7
+#define RosterTestSameParty RosterTestSameParty_9g
+#define RosterTestSelfOrLootAllowed RosterTestSelfOrLootAllowed_n58
+#define RosterTestSquelched RosterTestSquelched_1k
 #define RosterToggleHearOff RosterToggleHearOff_xa8
-#define RosterToggleHostile RosterToggleHostile_08b
-#define RosterToggleLootAllowed RosterToggleLootAllowed_6mc
-#define RosterToggleSquelched RosterToggleSquelched_yse
-#define SCmdDispatch SCmdDispatch_wfa
-#define SCmdDispatchSysMsg SCmdDispatchSysMsg_43r
-#define SCmdFreeUnitPackets SCmdFreeUnitPackets_lwb
-#define SCmdGetPlayerActNum SCmdGetPlayerActNum_a9dbt
-#define SCmdGetUnusedDword SCmdGetUnusedDword_dz0
-#define SCmdNothing SCmdNothing_6ou
-#define SCmdProcessUnitPackets SCmdProcessUnitPackets_c30
-#define SCmdSetUnusedDword SCmdSetUnusedDword_fmx
-#define ScreenDrawEmptyFrame ScreenDrawEmptyFrame_x21
-#define ScreenRunBlank ScreenRunBlank_mah3
-#define ScrollCalcGamePosition ScrollCalcGamePosition_fyn
-#define ScrollDrawRoomLogic ScrollDrawRoomLogic_3k2
-#define ScrollDrawRoomUnits ScrollDrawRoomUnits_u0c
-#define ScrollDrawSquare ScrollDrawSquare_j8z
-#define ScrollDrawWarps ScrollDrawWarps_116
-#define ScrollGetOffsetX ScrollGetOffsetX_htdoi
-#define ScrollGetOffsetY ScrollGetOffsetY_z4x
-#define ScrollGetSplit ScrollGetSplit_tdep8
-#define ScrollGetUnusedValue ScrollGetUnusedValue_4h0x
-#define ScrollGetX ScrollGetX_080s
-#define ScrollSetPosition ScrollSetPosition_0hn
-#define ScrollSetSplit ScrollSetSplit_og
-#define ScrollSetUnusedValue ScrollSetUnusedValue_i80
-#define ScrollStubFirst ScrollStubFirst_idfr
-#define ScrollStubSecond ScrollStubSecond_wwfh
-#define ScrollUpdatePosition ScrollUpdatePosition_dywz
-#define SelectClear SelectClear_07jl
-#define SelectFindSelectedUnit SelectFindSelectedUnit_6lg
+#define RosterToggleHostile RosterToggleHostile_9me
+#define RosterToggleLootAllowed RosterToggleLootAllowed_1a
+#define RosterToggleSquelched RosterToggleSquelched_c14
+#define SCmdDispatch SCmdDispatch_dae
+#define SCmdDispatchSysMsg SCmdDispatchSysMsg_an
+#define SCmdFreeUnitPackets SCmdFreeUnitPackets_6h
+#define SCmdGetPlayerActNum SCmdGetPlayerActNum_e9qno
+#define SCmdGetUnusedDword SCmdGetUnusedDword_h48
+#define SCmdNothing SCmdNothing_vx
+#define SCmdProcessUnitPackets SCmdProcessUnitPackets_5y
+#define SCmdSetUnusedDword SCmdSetUnusedDword_nad
+#define ScreenDrawEmptyFrame ScreenDrawEmptyFrame_fihy
+#define ScreenRunBlank ScreenRunBlank_lez
+#define ScrollCalcGamePosition ScrollCalcGamePosition_j17
+#define ScrollDrawRoomLogic ScrollDrawRoomLogic_52o
+#define ScrollDrawRoomUnits ScrollDrawRoomUnits_6d2
+#define ScrollDrawSquare ScrollDrawSquare_1lb
+#define ScrollDrawWarps ScrollDrawWarps_6
+#define ScrollGetOffsetX ScrollGetOffsetX_h7u
+#define ScrollGetOffsetY ScrollGetOffsetY_mh
+#define ScrollGetSplit ScrollGetSplit_d6k
+#define ScrollGetUnusedValue ScrollGetUnusedValue_e95
+#define ScrollGetX ScrollGetX_gy
+#define ScrollSetPosition ScrollSetPosition_q33
+#define ScrollSetSplit ScrollSetSplit_onv
+#define ScrollSetUnusedValue ScrollSetUnusedValue_b
+#define ScrollStubFirst ScrollStubFirst_low
+#define ScrollStubSecond ScrollStubSecond_agr
+#define ScrollUpdatePosition ScrollUpdatePosition_bpqr
+#define SelectClear SelectClear_gaff
+#define SelectFindSelectedUnit SelectFindSelectedUnit_2zg
 #define SelectFindSkillTarget SelectFindSkillTarget_00
-#define SelectReleaseHold SelectReleaseHold_naqb
-#define SelectSetNoSelectRect SelectSetNoSelectRect_nh2
+#define SelectReleaseHold SelectReleaseHold_lrdb
+#define SelectSetNoSelectRect SelectSetNoSelectRect_j4a
 #define SelectSetPetInfoValue SelectSetPetInfoValue_nw
-#define SelectSetUnitHeld SelectSetUnitHeld_l1
-#define SelectTestSelected SelectTestSelected_vpia7
-#define SelectUpdateUnderCursor SelectUpdateUnderCursor_90dx
-#define SkillsAmaOnSkillStart SkillsAmaOnSkillStart_cga
-#define SkillsAmaOnSkillUse SkillsAmaOnSkillUse_72
-#define SkillsBarDrawWhirlingUnit SkillsBarDrawWhirlingUnit_rbh
-#define SkillsBarOnLeapEnd SkillsBarOnLeapEnd_yh
-#define SkillsBarOnLeapStart SkillsBarOnLeapStart_vkm4
-#define SkillsBarOnSkillStart SkillsBarOnSkillStart_gyg
-#define SkillsBarOnSkillUse SkillsBarOnSkillUse_yof
-#define SkillsBarOnWhirlwindEnd SkillsBarOnWhirlwindEnd_0v
-#define SkillsBarSetLeapParticles SkillsBarSetLeapParticles_yzs
-#define SkillsBarSetLeapPath SkillsBarSetLeapPath_dv
-#define SkillsBarUpdateLeap SkillsBarUpdateLeap_488
-#define SkillsCalcAheadPosition SkillsCalcAheadPosition_gh4
-#define SkillsCalcStepLonger SkillsCalcStepLonger_aqx
-#define SkillsCalcStepTurnShort SkillsCalcStepTurnShort_6g
-#define SkillsCountUnitsInRange SkillsCountUnitsInRange_9gd
+#define SelectSetUnitHeld SelectSetUnitHeld_p0
+#define SelectTestSelected SelectTestSelected_no1kr
+#define SelectUpdateUnderCursor SelectUpdateUnderCursor_kz
+#define SkillsAmaOnSkillStart SkillsAmaOnSkillStart_xr
+#define SkillsAmaOnSkillUse SkillsAmaOnSkillUse_gj0
+#define SkillsBarDrawWhirlingUnit SkillsBarDrawWhirlingUnit_5u
+#define SkillsBarOnLeapEnd SkillsBarOnLeapEnd_sfc
+#define SkillsBarOnLeapStart SkillsBarOnLeapStart_1q
+#define SkillsBarOnSkillStart SkillsBarOnSkillStart_lk
+#define SkillsBarOnSkillUse SkillsBarOnSkillUse_j9
+#define SkillsBarOnWhirlwindEnd SkillsBarOnWhirlwindEnd_ul
+#define SkillsBarSetLeapParticles SkillsBarSetLeapParticles_2o9
+#define SkillsBarSetLeapPath SkillsBarSetLeapPath_0gm
+#define SkillsBarUpdateLeap SkillsBarUpdateLeap_06u
+#define SkillsCalcAheadPosition SkillsCalcAheadPosition_ar
+#define SkillsCalcStepLonger SkillsCalcStepLonger_qa
+#define SkillsCalcStepTurnShort SkillsCalcStepTurnShort_qf
+#define SkillsCountUnitsInRange SkillsCountUnitsInRange_e48
 #define SkillsCountUnitsNearPoint SkillsCountUnitsNearPoint_mi
-#define SkillsCreateDelayEvent SkillsCreateDelayEvent_xcr
-#define SkillsFindNextTarget SkillsFindNextTarget_xbk
-#define SkillsFindNextUnitInRange SkillsFindNextUnitInRange_xx5
-#define SkillsGetAimPosition SkillsGetAimPosition_1w5
+#define SkillsCreateDelayEvent SkillsCreateDelayEvent_c83
+#define SkillsFindNextTarget SkillsFindNextTarget_vl
+#define SkillsFindNextUnitInRange SkillsFindNextUnitInRange_z5l
+#define SkillsGetAimPosition SkillsGetAimPosition_l6d
 #define SkillsGetMaskForWeaponClass SkillsGetMaskForWeaponClass_cl5
-#define SkillsItemOnActiveState SkillsItemOnActiveState_4s
-#define SkillsItemOnStart SkillsItemOnStart_nxz
-#define SkillsItemOnUse SkillsItemOnUse_vcn
-#define SkillsMonOnSkillStart SkillsMonOnSkillStart_i1m
-#define SkillsMonOnSkillUse SkillsMonOnSkillUse_n5u
-#define SkillsMonUpdateSpiderLay SkillsMonUpdateSpiderLay_yeg
-#define SkillsNecOnCorpseExplosionStart SkillsNecOnCorpseExplosionStart_1z
-#define SkillsNecOnCorpseExplosionUse SkillsNecOnCorpseExplosionUse_cqw
-#define SkillsNecOnSkillStart SkillsNecOnSkillStart_64
+#define SkillsItemOnActiveState SkillsItemOnActiveState_qpn
+#define SkillsItemOnStart SkillsItemOnStart_x1j
+#define SkillsItemOnUse SkillsItemOnUse_8d2
+#define SkillsMonOnSkillStart SkillsMonOnSkillStart_6ws
+#define SkillsMonOnSkillUse SkillsMonOnSkillUse_kmt
+#define SkillsMonUpdateSpiderLay SkillsMonUpdateSpiderLay_sh9
+#define SkillsNecOnCorpseExplosionStart SkillsNecOnCorpseExplosionStart_3y
+#define SkillsNecOnCorpseExplosionUse SkillsNecOnCorpseExplosionUse_xqx
+#define SkillsNecOnSkillStart SkillsNecOnSkillStart_rb
 #define SkillsNecOnSkillUse SkillsNecOnSkillUse_y4
-#define SkillsOnModeStartAtPlace SkillsOnModeStartAtPlace_n
-#define SkillsOnModeStartAtUnit SkillsOnModeStartAtUnit_oe
-#define SkillsOnSelectedSkillUse SkillsOnSelectedSkillUse_je
-#define SkillsPalAssertPlayerOnCount SkillsPalAssertPlayerOnCount_ucp
-#define SkillsPalDrawChargeTrail SkillsPalDrawChargeTrail_7p
-#define SkillsPalOnChargeEnd SkillsPalOnChargeEnd_al1
-#define SkillsPalOnSkillStart SkillsPalOnSkillStart_bpc
-#define SkillsPalOnSkillUse SkillsPalOnSkillUse_ou
-#define SkillsPalUpdateSanctuary SkillsPalUpdateSanctuary_df
-#define SkillsSetMissilePaceToAim SkillsSetMissilePaceToAim_42n
-#define SkillsSetMissileSlowerByPercent SkillsSetMissileSlowerByPercent_hlp
-#define SkillsSetModeAtTarget SkillsSetModeAtTarget_w9h
-#define SkillsSetUnitMissileLight SkillsSetUnitMissileLight_n7
-#define SkillsSorInfernoStartUnused SkillsSorInfernoStartUnused_s0s
-#define SkillsSorOnMissileMadeSetPath SkillsSorOnMissileMadeSetPath_7x2
+#define SkillsOnModeStartAtPlace SkillsOnModeStartAtPlace_9v
+#define SkillsOnModeStartAtUnit SkillsOnModeStartAtUnit_7m6
+#define SkillsOnSelectedSkillUse SkillsOnSelectedSkillUse_dn
+#define SkillsPalAssertPlayerOnCount SkillsPalAssertPlayerOnCount_gk
+#define SkillsPalDrawChargeTrail SkillsPalDrawChargeTrail_ujq
+#define SkillsPalOnChargeEnd SkillsPalOnChargeEnd_k71
+#define SkillsPalOnSkillStart SkillsPalOnSkillStart_73r
+#define SkillsPalOnSkillUse SkillsPalOnSkillUse_x7
+#define SkillsPalUpdateSanctuary SkillsPalUpdateSanctuary_z31
+#define SkillsSetMissilePaceToAim SkillsSetMissilePaceToAim_mng
+#define SkillsSetMissileSlowerByPercent SkillsSetMissileSlowerByPercent_nqp
+#define SkillsSetModeAtTarget SkillsSetModeAtTarget_1ih
+#define SkillsSetUnitMissileLight SkillsSetUnitMissileLight_92s
+#define SkillsSorInfernoStartUnused SkillsSorInfernoStartUnused_jfz
+#define SkillsSorOnMissileMadeSetPath SkillsSorOnMissileMadeSetPath_3vrf
 #define SkillsSorOnSkillStart SkillsSorOnSkillStart_b6
-#define SkillsSorOnSkillUse SkillsSorOnSkillUse_yjw
-#define SkillsSorSpawnInfernoFlame SkillsSorSpawnInfernoFlame_xa
-#define SkillsSorSpawnReturnFire SkillsSorSpawnReturnFire_7c5
-#define SkillsSorUpdateBlaze SkillsSorUpdateBlaze_hl3
-#define SkillsSorUpdateShiverArmor SkillsSorUpdateShiverArmor_dfq
-#define SkillsSpawnMissileAtAim SkillsSpawnMissileAtAim_lg
+#define SkillsSorOnSkillUse SkillsSorOnSkillUse_0o1
+#define SkillsSorSpawnInfernoFlame SkillsSorSpawnInfernoFlame_br
+#define SkillsSorSpawnReturnFire SkillsSorSpawnReturnFire_40
+#define SkillsSorUpdateBlaze SkillsSorUpdateBlaze_wil
+#define SkillsSorUpdateShiverArmor SkillsSorUpdateShiverArmor_92
+#define SkillsSpawnMissileAtAim SkillsSpawnMissileAtAim_rqg
 #define SkillsSpawnMissileCircleAtUnit SkillsSpawnMissileCircleAtUnit_qjq
-#define SkillsSpawnMissileRings SkillsSpawnMissileRings_oz4
-#define SkillsSpawnMissileSpread SkillsSpawnMissileSpread_wdx
-#define SkillsSpawnMissileTeleport SkillsSpawnMissileTeleport_oxp
-#define SkillsSpawnMissileTowardAim SkillsSpawnMissileTowardAim_9sq
-#define SkillsSpawnMissilesAroundAim SkillsSpawnMissilesAroundAim_1l5
+#define SkillsSpawnMissileRings SkillsSpawnMissileRings_brj
+#define SkillsSpawnMissileSpread SkillsSpawnMissileSpread_s97
+#define SkillsSpawnMissileTeleport SkillsSpawnMissileTeleport_37v
+#define SkillsSpawnMissileTowardAim SkillsSpawnMissileTowardAim_vjfq
+#define SkillsSpawnMissilesAroundAim SkillsSpawnMissilesAroundAim_e7s
 #define SkillsTestWeaponUsable SkillsTestWeaponUsable_xq
-#define SkillsUpdateActiveStates SkillsUpdateActiveStates_wcm
-#define SoundChanGetActive SoundChanGetActive_rh83
-#define SoundChanGetMixer SoundChanGetMixer_6iq
-#define SoundChanGetStreamPosition SoundChanGetStreamPosition_hr6
-#define SoundChanInit SoundChanInit_dpluk
-#define SoundChanIs3D SoundChanIs3D_cv2
-#define SoundChanIsActive SoundChanIsActive_gi0
-#define SoundChanIsBufferPlaying SoundChanIsBufferPlaying_4hs
-#define SoundChanIsEaxWanted SoundChanIsEaxWanted_lm4l
-#define SoundChanNothingFirst SoundChanNothingFirst_v995
-#define SoundChanNothingSecond SoundChanNothingSecond_yfm
-#define SoundChanPlayInst SoundChanPlayInst_2q2
-#define SoundChanReadHeaderWave SoundChanReadHeaderWave_fcf
-#define SoundChanRecreateForMixer SoundChanRecreateForMixer_euys
-#define SoundChanReleaseFinished SoundChanReleaseFinished_01c9
-#define SoundChanReleaseInst SoundChanReleaseInst_jg3
-#define SoundChanSetEnviron SoundChanSetEnviron_ophzw
-#define SoundChanShutdownForHdr SoundChanShutdownForHdr_w9
-#define SoundChanStop SoundChanStop_eu7
-#define SoundChanStopAll SoundChanStopAll_0j0
-#define SoundChanTestMixer3D SoundChanTestMixer3D_vk6
-#define SoundChanTestMixerEax SoundChanTestMixerEax_bt7
-#define SoundChanToggle3D SoundChanToggle3D_b19
-#define SoundChanToggleEax SoundChanToggleEax_5p4
-#define SoundChanUpdateSample SoundChanUpdateSample_lcv
-#define SoundChannelFind SoundChannelFind_2z5
-#define SoundEnvReset SoundEnvReset_m8oh
-#define SoundEnvUpdate SoundEnvUpdate_via6
-#define SoundHdrChangeRefCount SoundHdrChangeRefCount_gz94
-#define SoundHdrClearRefCount SoundHdrClearRefCount_zj6
-#define SoundHdrGet SoundHdrGet_fx8
-#define SoundHdrGetEnviron SoundHdrGetEnviron_qiz
+#define SkillsUpdateActiveStates SkillsUpdateActiveStates_1j8
+#define SoundChanGetActive SoundChanGetActive_e7z
+#define SoundChanGetMixer SoundChanGetMixer_69i
+#define SoundChanGetStreamPosition SoundChanGetStreamPosition_nt
+#define SoundChanInit SoundChanInit_wgf
+#define SoundChanIs3D SoundChanIs3D_n0
+#define SoundChanIsActive SoundChanIsActive_y00
+#define SoundChanIsBufferPlaying SoundChanIsBufferPlaying_m8
+#define SoundChanIsEaxWanted SoundChanIsEaxWanted_zzny
+#define SoundChanNothingFirst SoundChanNothingFirst_pb4b
+#define SoundChanNothingSecond SoundChanNothingSecond_4az
+#define SoundChanPlayInst SoundChanPlayInst_h79
+#define SoundChanReadHeaderWave SoundChanReadHeaderWave_um6
+#define SoundChanRecreateForMixer SoundChanRecreateForMixer_4ulc
+#define SoundChanReleaseFinished SoundChanReleaseFinished_qb1f
+#define SoundChanReleaseInst SoundChanReleaseInst_g15
+#define SoundChanSetEnviron SoundChanSetEnviron_szrr
+#define SoundChanShutdownForHdr SoundChanShutdownForHdr_s8
+#define SoundChanStop SoundChanStop_9w
+#define SoundChanStopAll SoundChanStopAll_2mmh
+#define SoundChanTestMixer3D SoundChanTestMixer3D_zuek
+#define SoundChanTestMixerEax SoundChanTestMixerEax_6r
+#define SoundChanToggle3D SoundChanToggle3D_ky15
+#define SoundChanToggleEax SoundChanToggleEax_zd0
+#define SoundChanUpdateSample SoundChanUpdateSample_g9
+#define SoundChannelFind SoundChannelFind_4y2
+#define SoundEnvReset SoundEnvReset_8gb2r
+#define SoundEnvUpdate SoundEnvUpdate_rwgl
+#define SoundHdrChangeRefCount SoundHdrChangeRefCount_8s
+#define SoundHdrClearRefCount SoundHdrClearRefCount_ihfd
+#define SoundHdrGet SoundHdrGet_0g0
+#define SoundHdrGetEnviron SoundHdrGetEnviron_qoo
 #define SoundHdrGetFalloffFar SoundHdrGetFalloffFar_1br
 #define SoundHdrGetFalloffNear SoundHdrGetFalloffNear_eu
-#define SoundHdrGetGroupFirst SoundHdrGetGroupFirst_570m
-#define SoundHdrGetGroupSize SoundHdrGetGroupSize_6n5
-#define SoundHdrGetLoop SoundHdrGetLoop_j0
-#define SoundHdrGetPlayerLevelId SoundHdrGetPlayerLevelId_whj
-#define SoundHdrGetPlayerSoundEnv SoundHdrGetPlayerSoundEnv_9yx0
+#define SoundHdrGetGroupFirst SoundHdrGetGroupFirst_w5w
+#define SoundHdrGetGroupSize SoundHdrGetGroupSize_497t
+#define SoundHdrGetLoop SoundHdrGetLoop_v2
+#define SoundHdrGetPlayerLevelId SoundHdrGetPlayerLevelId_1cw
+#define SoundHdrGetPlayerSoundEnv SoundHdrGetPlayerSoundEnv_4dnh
 #define SoundHdrGetTick SoundHdrGetTick_0x
-#define SoundHdrInit SoundHdrInit_so1
-#define SoundHdrLoadWave SoundHdrLoadWave_00w
+#define SoundHdrInit SoundHdrInit_c8
+#define SoundHdrLoadWave SoundHdrLoadWave_vop
 #define SoundHdrMarkWaveUsed SoundHdrMarkWaveUsed_89j
-#define SoundHdrNothing SoundHdrNothing_z208
+#define SoundHdrNothing SoundHdrNothing_3yn02
 #define SoundHdrRollGroupSound SoundHdrRollGroupSound_5x5
-#define SoundHdrSetWaveBudget SoundHdrSetWaveBudget_kb43
-#define SoundHdrShutdown SoundHdrShutdown_wqi
-#define SoundHdrStopAll SoundHdrStopAll_wxth
-#define SoundHdrUnloadWave SoundHdrUnloadWave_6hg9
-#define SoundHdrUpdateFrame SoundHdrUpdateFrame_92
-#define SoundHdrUpdateWaves SoundHdrUpdateWaves_o17
-#define SoundHdrWriteFilename SoundHdrWriteFilename_6s0
-#define SoundInstCountPlayingInGroup SoundInstCountPlayingInGroup_333
-#define SoundInstCreateOrReuse SoundInstCreateOrReuse_c8x
+#define SoundHdrSetWaveBudget SoundHdrSetWaveBudget_2
+#define SoundHdrShutdown SoundHdrShutdown_e6wjx
+#define SoundHdrStopAll SoundHdrStopAll_nbsm
+#define SoundHdrUnloadWave SoundHdrUnloadWave_ig5jk
+#define SoundHdrUpdateFrame SoundHdrUpdateFrame_7c
+#define SoundHdrUpdateWaves SoundHdrUpdateWaves_d8
+#define SoundHdrWriteFilename SoundHdrWriteFilename_71
+#define SoundInstCountPlayingInGroup SoundInstCountPlayingInGroup_uk
+#define SoundInstCreateOrReuse SoundInstCreateOrReuse_2cx
 #define SoundInstCreateRandomSpeech SoundInstCreateRandomSpeech_c9j
-#define SoundInstFadeToVolume SoundInstFadeToVolume_sk
-#define SoundInstFindByHandle SoundInstFindByHandle_gb
-#define SoundInstFindHandleBySound SoundInstFindHandleBySound_86mr
-#define SoundInstGetSound SoundInstGetSound_h
-#define SoundInstGetStreamPosition SoundInstGetStreamPosition_c3a7
-#define SoundInstGetVolume SoundInstGetVolume_78b
-#define SoundInstHasMultipleUnits SoundInstHasMultipleUnits_0yq
-#define SoundInstInit SoundInstInit_to81
-#define SoundInstRemoveUnitMaybeStop SoundInstRemoveUnitMaybeStop_tb6
-#define SoundInstSetFade SoundInstSetFade_0qj
-#define SoundInstSetHandlePlace SoundInstSetHandlePlace_m5j1
-#define SoundInstSetPriority SoundInstSetPriority_5z2s
-#define SoundInstSetVolume SoundInstSetVolume_il8
-#define SoundInstShutdown SoundInstShutdown_f5lc
-#define SoundInstStopAll SoundInstStopAll_iyt
-#define SoundInstStopAmbienceExcept SoundInstStopAmbienceExcept_n50l
-#define SoundInstStopByHandle SoundInstStopByHandle_63yf5
-#define SoundInstStopEventExcept SoundInstStopEventExcept_6cb
-#define SoundInstStopSongs SoundInstStopSongs_d26
-#define SoundInstStopSound SoundInstStopSound_h3wq
-#define SoundInstStopSpeech SoundInstStopSpeech_kac2j
-#define SoundInstTestChannelPlaying SoundInstTestChannelPlaying_a5x
-#define SoundInstTestListed SoundInstTestListed_o5z
-#define SoundInstTestMusicNotReleased SoundInstTestMusicNotReleased_uwe
-#define SoundInstTestOnChannel SoundInstTestOnChannel_i6vk5
-#define SoundInstTestOrderedBefore SoundInstTestOrderedBefore_ps
-#define SoundInstTestSpeechNotReleased SoundInstTestSpeechNotReleased_pgrb
-#define SoundInstTestUnitHeard SoundInstTestUnitHeard_kzr
-#define SoundInstTestUnitSpeechPlaying SoundInstTestUnitSpeechPlaying_zpi
-#define SoundInstToggleSpeech SoundInstToggleSpeech_4082
-#define SoundInstUpdate SoundInstUpdate_0gt
-#define SoundSongCalcDistance SoundSongCalcDistance_zm
+#define SoundInstFadeToVolume SoundInstFadeToVolume_9r
+#define SoundInstFindByHandle SoundInstFindByHandle_eu
+#define SoundInstFindHandleBySound SoundInstFindHandleBySound_oh3x
+#define SoundInstGetSound SoundInstGetSound_qfd
+#define SoundInstGetStreamPosition SoundInstGetStreamPosition_7qgf
+#define SoundInstGetVolume SoundInstGetVolume_e6q
+#define SoundInstHasMultipleUnits SoundInstHasMultipleUnits_ml4
+#define SoundInstInit SoundInstInit_97y6
+#define SoundInstRemoveUnitMaybeStop SoundInstRemoveUnitMaybeStop_ww
+#define SoundInstSetFade SoundInstSetFade_20l
+#define SoundInstSetHandlePlace SoundInstSetHandlePlace_ad4
+#define SoundInstSetPriority SoundInstSetPriority_unlc
+#define SoundInstSetVolume SoundInstSetVolume_v90
+#define SoundInstShutdown SoundInstShutdown_57g
+#define SoundInstStopAll SoundInstStopAll_mav
+#define SoundInstStopAmbienceExcept SoundInstStopAmbienceExcept_1c
+#define SoundInstStopByHandle SoundInstStopByHandle_j6r
+#define SoundInstStopEventExcept SoundInstStopEventExcept_hq
+#define SoundInstStopSongs SoundInstStopSongs_8uml
+#define SoundInstStopSound SoundInstStopSound_nnv
+#define SoundInstStopSpeech SoundInstStopSpeech_simp
+#define SoundInstTestChannelPlaying SoundInstTestChannelPlaying_9ig40
+#define SoundInstTestListed SoundInstTestListed_eg0
+#define SoundInstTestMusicNotReleased SoundInstTestMusicNotReleased_414r
+#define SoundInstTestOnChannel SoundInstTestOnChannel_16c
+#define SoundInstTestOrderedBefore SoundInstTestOrderedBefore_knq
+#define SoundInstTestSpeechNotReleased SoundInstTestSpeechNotReleased_p1tz
+#define SoundInstTestUnitHeard SoundInstTestUnitHeard_6dk
+#define SoundInstTestUnitSpeechPlaying SoundInstTestUnitSpeechPlaying_q3l
+#define SoundInstToggleSpeech SoundInstToggleSpeech_m3x
+#define SoundInstUpdate SoundInstUpdate_ff0
+#define SoundSongCalcDistance SoundSongCalcDistance_wo
 #define SoundSongDelayQuestUnitSound SoundSongDelayQuestUnitSound_tg
-#define SoundSongInit SoundSongInit_31
-#define SoundSongRollBelow SoundSongRollBelow_c
-#define SoundSongRollBetween SoundSongRollBetween_az5
-#define SoundSongRollSigned SoundSongRollSigned_xvg8
-#define SoundSongScheduleQuest SoundSongScheduleQuest_k4r
-#define SoundSongUpdate SoundSongUpdate_t7
-#define UIAnswerDestroyGuildBox UIAnswerDestroyGuildBox_m92
-#define UIAnswerMessage UIAnswerMessage_2i
-#define UIAutomapAllocCell UIAutomapAllocCell_e57
-#define UIAutomapDraw UIAutomapDraw_a6
-#define UIAutomapGetCenters UIAutomapGetCenters_yoer6
-#define UIAutomapGetFades UIAutomapGetFades_aczy
-#define UIAutomapGetParty UIAutomapGetParty_01b
-#define UIAutomapGetPartyNames UIAutomapGetPartyNames_cvii
-#define UIAutomapInit UIAutomapInit_229
-#define UIAutomapOnDownKey UIAutomapOnDownKey_m5v
-#define UIAutomapOnEndKey UIAutomapOnEndKey_cqm
+#define SoundSongInit SoundSongInit_qo1
+#define SoundSongRollBelow SoundSongRollBelow_880
+#define SoundSongRollBetween SoundSongRollBetween_ga8
+#define SoundSongRollSigned SoundSongRollSigned_zu6c
+#define SoundSongScheduleQuest SoundSongScheduleQuest_m1j
+#define SoundSongUpdate SoundSongUpdate_99b
+#define UIAnswerDestroyGuildBox UIAnswerDestroyGuildBox_o9w
+#define UIAnswerMessage UIAnswerMessage_0h
+#define UIAutomapAllocCell UIAutomapAllocCell_efm
+#define UIAutomapDraw UIAutomapDraw_hdvd
+#define UIAutomapGetCenters UIAutomapGetCenters_tuq
+#define UIAutomapGetFades UIAutomapGetFades_3typ
+#define UIAutomapGetParty UIAutomapGetParty_njb
+#define UIAutomapGetPartyNames UIAutomapGetPartyNames_eovh
+#define UIAutomapInit UIAutomapInit_odn
+#define UIAutomapOnDownKey UIAutomapOnDownKey_u2
+#define UIAutomapOnEndKey UIAutomapOnEndKey_jv
 #define UIAutomapOnLeftKey UIAutomapOnLeftKey_x3
-#define UIAutomapOnRightKey UIAutomapOnRightKey_su9
-#define UIAutomapOnRoomBuilt UIAutomapOnRoomBuilt_rey
-#define UIAutomapOnUpKey UIAutomapOnUpKey_db
-#define UIAutomapResetOffset UIAutomapResetOffset_8flr
-#define UIAutomapSetCenters UIAutomapSetCenters_963
-#define UIAutomapSetColors UIAutomapSetColors_rdxl
-#define UIAutomapSetFades UIAutomapSetFades_hj5o
-#define UIAutomapSetParty UIAutomapSetParty_l9j6
-#define UIAutomapSetPartyNames UIAutomapSetPartyNames_e3zh
-#define UIAutomapSetSkipFrames UIAutomapSetSkipFrames_j8v7
-#define UIAutomapShutdown UIAutomapShutdown_w83h
-#define UIAutomapUpdate UIAutomapUpdate_4714
-#define UIBeginLoadingScreen UIBeginLoadingScreen_t2l
-#define UICalcLifeBar UICalcLifeBar_5xy
-#define UIChangeState UIChangeState_h4
-#define UICharClearNumberBoxUp UICharClearNumberBoxUp_66i
-#define UICharDraw UICharDraw_7sx
-#define UICharDrawTextCentered UICharDrawTextCentered_9f
-#define UICharInit UICharInit_o518
-#define UICharOnLButtonDown UICharOnLButtonDown_9i
-#define UICharOnLButtonUp UICharOnLButtonUp_q4k
-#define UICharSetNumberBoxUp UICharSetNumberBoxUp_h7u
-#define UICharShutdown UICharShutdown_5m2
-#define UICharSplitText UICharSplitText_9y
-#define UIClearGuildBoxSlots UIClearGuildBoxSlots_s
-#define UIClearNumberBoxSlots UIClearNumberBoxSlots_hdc2
-#define UIClearOpenDelay UIClearOpenDelay_gf78
-#define UICloseGuildBox UICloseGuildBox_f9kmv
-#define UICloseNumberBox UICloseNumberBox_deo
-#define UICloseOpenPanels UICloseOpenPanels_i8
-#define UICmdTblFindKey UICmdTblFindKey_30o
-#define UICmdTblFormatKeyName UICmdTblFormatKeyName_01i
-#define UICmdTblFormatKeyShortName UICmdTblFormatKeyShortName_ec4
-#define UICmdTblHasKey UICmdTblHasKey_p4z0
-#define UICmdTblInit UICmdTblInit_8kg9
-#define UICmdTblOnBeltShow UICmdTblOnBeltShow_03i
-#define UICmdTblOnDefaultButton UICmdTblOnDefaultButton_j7m
-#define UICmdTblOnMouseFifthDown UICmdTblOnMouseFifthDown_87l
+#define UIAutomapOnRightKey UIAutomapOnRightKey_sk2
+#define UIAutomapOnRoomBuilt UIAutomapOnRoomBuilt_vgy
+#define UIAutomapOnUpKey UIAutomapOnUpKey_x5c
+#define UIAutomapResetOffset UIAutomapResetOffset_1fj0
+#define UIAutomapSetCenters UIAutomapSetCenters_dwt
+#define UIAutomapSetColors UIAutomapSetColors_potk
+#define UIAutomapSetFades UIAutomapSetFades_ai51
+#define UIAutomapSetParty UIAutomapSetParty_ku
+#define UIAutomapSetPartyNames UIAutomapSetPartyNames_5u
+#define UIAutomapSetSkipFrames UIAutomapSetSkipFrames_w4of
+#define UIAutomapShutdown UIAutomapShutdown_ixf0
+#define UIAutomapUpdate UIAutomapUpdate_50pk
+#define UIBeginLoadingScreen UIBeginLoadingScreen_gkwk3
+#define UICalcLifeBar UICalcLifeBar_7ci
+#define UIChangeState UIChangeState_7t30
+#define UICharClearNumberBoxUp UICharClearNumberBoxUp_47h
+#define UICharDraw UICharDraw_9fu
+#define UICharDrawTextCentered UICharDrawTextCentered_6pc
+#define UICharInit UICharInit_m820
+#define UICharOnLButtonDown UICharOnLButtonDown_oi
+#define UICharOnLButtonUp UICharOnLButtonUp_1r
+#define UICharSetNumberBoxUp UICharSetNumberBoxUp_z3ai
+#define UICharShutdown UICharShutdown_suza
+#define UICharSplitText UICharSplitText_56s
+#define UIClearGuildBoxSlots UIClearGuildBoxSlots_r3z
+#define UIClearNumberBoxSlots UIClearNumberBoxSlots_xbq
+#define UIClearOpenDelay UIClearOpenDelay_wl91u
+#define UICloseGuildBox UICloseGuildBox_rw
+#define UICloseNumberBox UICloseNumberBox_jw2
+#define UICloseOpenPanels UICloseOpenPanels_i6l
+#define UICmdTblFindKey UICmdTblFindKey_tq
+#define UICmdTblFormatKeyName UICmdTblFormatKeyName_cwr
+#define UICmdTblFormatKeyShortName UICmdTblFormatKeyShortName_tyl
+#define UICmdTblHasKey UICmdTblHasKey_7us
+#define UICmdTblInit UICmdTblInit_3e5
+#define UICmdTblOnBeltShow UICmdTblOnBeltShow_ufl
+#define UICmdTblOnDefaultButton UICmdTblOnDefaultButton_j9s
+#define UICmdTblOnMouseFifthDown UICmdTblOnMouseFifthDown_ozm
 #define UICmdTblOnMouseFifthLift UICmdTblOnMouseFifthLift_23
-#define UICmdTblOnMouseFourthDown UICmdTblOnMouseFourthDown_xxxaw
-#define UICmdTblOnMouseFourthLift UICmdTblOnMouseFourthLift_weji
-#define UICmdTblOnMouseThirdDown UICmdTblOnMouseThirdDown_zz0
-#define UICmdTblOnMouseThirdLift UICmdTblOnMouseThirdLift_sucy
-#define UICmdTblOnMouseWheel UICmdTblOnMouseWheel_11o9
-#define UICmdTblRegisterKeyHandlers UICmdTblRegisterKeyHandlers_xjb
-#define UICmdTblRemoveKey UICmdTblRemoveKey_fvh
-#define UICmdTblSetKeptKeys UICmdTblSetKeptKeys_ugm0
-#define UICmdTblSetKey UICmdTblSetKey_4c
-#define UICmdTblSetKeysFromKept UICmdTblSetKeysFromKept_264y
-#define UICmdTblShutdown UICmdTblShutdown_8v
-#define UICmdTblTestKeyBindable UICmdTblTestKeyBindable_58x
-#define UICmdTblWriteKeyFileAndMouse UICmdTblWriteKeyFileAndMouse_55wf
+#define UICmdTblOnMouseFourthDown UICmdTblOnMouseFourthDown_12j0q
+#define UICmdTblOnMouseFourthLift UICmdTblOnMouseFourthLift_vu
+#define UICmdTblOnMouseThirdDown UICmdTblOnMouseThirdDown_9147
+#define UICmdTblOnMouseThirdLift UICmdTblOnMouseThirdLift_5
+#define UICmdTblOnMouseWheel UICmdTblOnMouseWheel_b02
+#define UICmdTblRegisterKeyHandlers UICmdTblRegisterKeyHandlers_89t
+#define UICmdTblRemoveKey UICmdTblRemoveKey_inb
+#define UICmdTblSetKeptKeys UICmdTblSetKeptKeys_wxd0
+#define UICmdTblSetKey UICmdTblSetKey_4f
+#define UICmdTblSetKeysFromKept UICmdTblSetKeysFromKept_fk
+#define UICmdTblShutdown UICmdTblShutdown_0712
+#define UICmdTblTestKeyBindable UICmdTblTestKeyBindable_erp
+#define UICmdTblWriteKeyFileAndMouse UICmdTblWriteKeyFileAndMouse_xy1g
 #define UICreateGuildBox UICreateGuildBox_0ij
-#define UICreateNumberBox UICreateNumberBox_97c
-#define UIDestroyGuildBoxAnswer UIDestroyGuildBoxAnswer_eyx
-#define UIDialogAddLine UIDialogAddLine_2i2
-#define UIDialogAddWidget UIDialogAddWidget_ph2
-#define UIDialogCreateWithBackground UIDialogCreateWithBackground_86d
-#define UIDialogCreateWithFrame UIDialogCreateWithFrame_eqt
-#define UIDialogDestroy UIDialogDestroy_xse
-#define UIDialogDraw UIDialogDraw_bh
-#define UIDialogGetBox UIDialogGetBox_0ht
-#define UIDialogGetCount UIDialogGetCount_446te
-#define UIDialogGetHighlightLine UIDialogGetHighlightLine_57
-#define UIDialogGetLine UIDialogGetLine_it8
-#define UIDialogInit UIDialogInit_dj6xv
-#define UIDialogSetBoxFromLines UIDialogSetBoxFromLines_tg8
-#define UIDialogSetHighlightLine UIDialogSetHighlightLine_dn4
-#define UIDialogSetHighlightMode UIDialogSetHighlightMode_5s1
-#define UIDialogShutdown UIDialogShutdown_uta57
-#define UIDraw UIDraw_ebn
-#define UIDrawBoxFrame UIDrawBoxFrame_6hf
-#define UIDrawGuildBox UIDrawGuildBox_qkg
-#define UIDrawHoverText UIDrawHoverText_rg0f
+#define UICreateNumberBox UICreateNumberBox_h5u
+#define UIDestroyGuildBoxAnswer UIDestroyGuildBoxAnswer_dg0
+#define UIDialogAddLine UIDialogAddLine_pse
+#define UIDialogAddWidget UIDialogAddWidget_98
+#define UIDialogCreateWithBackground UIDialogCreateWithBackground_td
+#define UIDialogCreateWithFrame UIDialogCreateWithFrame_slw
+#define UIDialogDestroy UIDialogDestroy_6a
+#define UIDialogDraw UIDialogDraw_we
+#define UIDialogGetBox UIDialogGetBox_amp
+#define UIDialogGetCount UIDialogGetCount_b2tip
+#define UIDialogGetHighlightLine UIDialogGetHighlightLine_4h
+#define UIDialogGetLine UIDialogGetLine_ye
+#define UIDialogInit UIDialogInit_oj
+#define UIDialogSetBoxFromLines UIDialogSetBoxFromLines_3vr
+#define UIDialogSetHighlightLine UIDialogSetHighlightLine_54e
+#define UIDialogSetHighlightMode UIDialogSetHighlightMode_j3
+#define UIDialogShutdown UIDialogShutdown_j5b
+#define UIDraw UIDraw_m1
+#define UIDrawBoxFrame UIDrawBoxFrame_70g
+#define UIDrawGuildBox UIDrawGuildBox_nyy0
+#define UIDrawHoverText UIDrawHoverText_2msh
 #define UIDrawLoadingScreen UIDrawLoadingScreen_lk
-#define UIDrawMonsterModsText UIDrawMonsterModsText_drxd0
-#define UIDrawNumberBox UIDrawNumberBox_eamq1
-#define UIDrawOrFormatItemName UIDrawOrFormatItemName_c7s
+#define UIDrawMonsterModsText UIDrawMonsterModsText_7d3j
+#define UIDrawNumberBox UIDrawNumberBox_o70
+#define UIDrawOrFormatItemName UIDrawOrFormatItemName_v8h
 #define UIDrawRosterList UIDrawRosterList_wre
-#define UIDrawRosterSortKey UIDrawRosterSortKey_fs9d
-#define UIDrawTitleText UIDrawTitleText_hu51
-#define UIEndLoadingScreen UIEndLoadingScreen_5z
-#define UIGetFocusFile UIGetFocusFile_5
-#define UIGetFreeScreenRect UIGetFreeScreenRect_3af
-#define UIGetLevelName UIGetLevelName_n71
-#define UIGetLoadingAct UIGetLoadingAct_57g
-#define UIGetPentagramFile UIGetPentagramFile_f1s
-#define UIGetState UIGetState_dgft
-#define UIGetStateUnchecked UIGetStateUnchecked_9d5
-#define UIGetWorldClickLimitY UIGetWorldClickLimitY_3k689
-#define UIGuildBoxOnFilter UIGuildBoxOnFilter_ewr
-#define UIGuildStoneDrawEmblem UIGuildStoneDrawEmblem_76b
-#define UIGuildStoneDrawPanel UIGuildStoneDrawPanel_034
-#define UIGuildStoneFindMemberRow UIGuildStoneFindMemberRow_ly4
-#define UIGuildStoneInitPanel UIGuildStoneInitPanel_0x33
+#define UIDrawRosterSortKey UIDrawRosterSortKey_rke2
+#define UIDrawTitleText UIDrawTitleText_h7l9
+#define UIEndLoadingScreen UIEndLoadingScreen_h4z
+#define UIGetFocusFile UIGetFocusFile_mb
+#define UIGetFreeScreenRect UIGetFreeScreenRect_ld
+#define UIGetLevelName UIGetLevelName_n6
+#define UIGetLoadingAct UIGetLoadingAct_f09d
+#define UIGetPentagramFile UIGetPentagramFile_232
+#define UIGetState UIGetState_16v5
+#define UIGetStateUnchecked UIGetStateUnchecked_3q3
+#define UIGetWorldClickLimitY UIGetWorldClickLimitY_caa6k
+#define UIGuildBoxOnFilter UIGuildBoxOnFilter_c2m
+#define UIGuildStoneDrawEmblem UIGuildStoneDrawEmblem_hfu
+#define UIGuildStoneDrawPanel UIGuildStoneDrawPanel_x0qkx
+#define UIGuildStoneFindMemberRow UIGuildStoneFindMemberRow_j72
+#define UIGuildStoneInitPanel UIGuildStoneInitPanel_504q
 #define UIGuildStoneOnChar UIGuildStoneOnChar_f6
-#define UIGuildStoneOnGoldBoxEnd UIGuildStoneOnGoldBoxEnd_6a4
-#define UIGuildStoneOnKeyClose UIGuildStoneOnKeyClose_id
-#define UIGuildStoneOnLeftKey UIGuildStoneOnLeftKey_19
-#define UIGuildStoneOnMouseDown UIGuildStoneOnMouseDown_of
-#define UIGuildStoneOnMouseUp UIGuildStoneOnMouseUp_4l
-#define UIGuildStoneOnOpenRequest UIGuildStoneOnOpenRequest_4f4
-#define UIGuildStoneOnRightKey UIGuildStoneOnRightKey_48
-#define UIGuildStoneShutdownPanel UIGuildStoneShutdownPanel_0mx
-#define UIIdentity UIIdentity_sn0
-#define UIInit UIInit_cbg
-#define UIInitPanel UIInitPanel_xde6
-#define UIInitPanelFiles UIInitPanelFiles_c4
-#define UIInvBankNothing UIInvBankNothing_8p
-#define UIInvBankOnCloseKey UIInvBankOnCloseKey_lxx
-#define UIInvBankOnLButtonDown UIInvBankOnLButtonDown_i
-#define UIInvBankOnLButtonUp UIInvBankOnLButtonUp_jtd
-#define UIInvBankOnMouseMove UIInvBankOnMouseMove_8bo
-#define UIInvClearDescAndSelection UIInvClearDescAndSelection_apvu
-#define UIInvClearModeAndPoint UIInvClearModeAndPoint_jvad
-#define UIInvClearOpeningFlag UIInvClearOpeningFlag_f1u
-#define UIInvCloseBank UIInvCloseBank_z9n
-#define UIInvCloseBankQuiet UIInvCloseBankQuiet_viw4
-#define UIInvCloseCube UIInvCloseCube_81p
-#define UIInvCloseGoldPrompt UIInvCloseGoldPrompt_bqvx
-#define UIInvCloseGuildPosts UIInvCloseGuildPosts_gj8y
-#define UIInvCloseGuildVault UIInvCloseGuildVault_wz46l
-#define UIInvCloseNPCTrade UIInvCloseNPCTrade_ve
-#define UIInvCloseTrophyCase UIInvCloseTrophyCase_4p0
-#define UIInvCreateGuildPostsDialog UIInvCreateGuildPostsDialog_22j
-#define UIInvCubeAnswerMessage UIInvCubeAnswerMessage_zs
-#define UIInvCubeOnCloseKey UIInvCubeOnCloseKey_yu
-#define UIInvCubeOnLButtonDown UIInvCubeOnLButtonDown_vf6
+#define UIGuildStoneOnGoldBoxEnd UIGuildStoneOnGoldBoxEnd_0v8
+#define UIGuildStoneOnKeyClose UIGuildStoneOnKeyClose_tk
+#define UIGuildStoneOnLeftKey UIGuildStoneOnLeftKey_p0
+#define UIGuildStoneOnMouseDown UIGuildStoneOnMouseDown_4ks
+#define UIGuildStoneOnMouseUp UIGuildStoneOnMouseUp_6hf
+#define UIGuildStoneOnOpenRequest UIGuildStoneOnOpenRequest_wak4
+#define UIGuildStoneOnRightKey UIGuildStoneOnRightKey_i31
+#define UIGuildStoneShutdownPanel UIGuildStoneShutdownPanel_k0d
+#define UIIdentity UIIdentity_qds
+#define UIInit UIInit_4dp
+#define UIInitPanel UIInitPanel_elrv
+#define UIInitPanelFiles UIInitPanelFiles_cw2
+#define UIInvBankNothing UIInvBankNothing_y3l
+#define UIInvBankOnCloseKey UIInvBankOnCloseKey_3e2
+#define UIInvBankOnLButtonDown UIInvBankOnLButtonDown_jeh
+#define UIInvBankOnLButtonUp UIInvBankOnLButtonUp_ya
+#define UIInvBankOnMouseMove UIInvBankOnMouseMove_ckn
+#define UIInvClearDescAndSelection UIInvClearDescAndSelection_q7j
+#define UIInvClearModeAndPoint UIInvClearModeAndPoint_v44b6
+#define UIInvClearOpeningFlag UIInvClearOpeningFlag_p2n
+#define UIInvCloseBank UIInvCloseBank_f30
+#define UIInvCloseBankQuiet UIInvCloseBankQuiet_8261
+#define UIInvCloseCube UIInvCloseCube_07e
+#define UIInvCloseGoldPrompt UIInvCloseGoldPrompt_0jab
+#define UIInvCloseGuildPosts UIInvCloseGuildPosts_rile
+#define UIInvCloseGuildVault UIInvCloseGuildVault_r4mj
+#define UIInvCloseNPCTrade UIInvCloseNPCTrade_l5
+#define UIInvCloseTrophyCase UIInvCloseTrophyCase_dll1o
+#define UIInvCreateGuildPostsDialog UIInvCreateGuildPostsDialog_ytx78
+#define UIInvCubeAnswerMessage UIInvCubeAnswerMessage_17v
+#define UIInvCubeOnCloseKey UIInvCubeOnCloseKey_qq
+#define UIInvCubeOnLButtonDown UIInvCubeOnLButtonDown_xwu
 #define UIInvCubeOnLButtonUp UIInvCubeOnLButtonUp_5v
-#define UIInvCubeOnMouseMove UIInvCubeOnMouseMove_llo
-#define UIInvCutTextAfterTag UIInvCutTextAfterTag_rb
-#define UIInvDrawDialog UIInvDrawDialog_ful
-#define UIInvDrawGoldButton UIInvDrawGoldButton_5p2i
+#define UIInvCubeOnMouseMove UIInvCubeOnMouseMove_9ns
+#define UIInvCutTextAfterTag UIInvCutTextAfterTag_wjc
+#define UIInvDrawDialog UIInvDrawDialog_2vxzv
+#define UIInvDrawGoldButton UIInvDrawGoldButton_g69
 #define UIInvDrawPanel UIInvDrawPanel_0
-#define UIInvEndBuySellDisplaying UIInvEndBuySellDisplaying_2c0
-#define UIInvEndBuySellVerify UIInvEndBuySellVerify_p0is
-#define UIInvEndBuySellWaiting UIInvEndBuySellWaiting_072
-#define UIInvFormatText UIInvFormatText_kwj
-#define UIInvGetTextAfterEndTag UIInvGetTextAfterEndTag_9e5u
-#define UIInvGuildPostsAnswerMessage UIInvGuildPostsAnswerMessage_8ca
-#define UIInvGuildPostsOnCloseKey UIInvGuildPostsOnCloseKey_063
+#define UIInvEndBuySellDisplaying UIInvEndBuySellDisplaying_a0os
+#define UIInvEndBuySellVerify UIInvEndBuySellVerify_nnz
+#define UIInvEndBuySellWaiting UIInvEndBuySellWaiting_xwhq3
+#define UIInvFormatText UIInvFormatText_ypx
+#define UIInvGetTextAfterEndTag UIInvGetTextAfterEndTag_b48
+#define UIInvGuildPostsAnswerMessage UIInvGuildPostsAnswerMessage_bff
+#define UIInvGuildPostsOnCloseKey UIInvGuildPostsOnCloseKey_5f
 #define UIInvGuildVaultOnBeltKey UIInvGuildVaultOnBeltKey_5
-#define UIInvGuildVaultOnChar UIInvGuildVaultOnChar_qvq
+#define UIInvGuildVaultOnChar UIInvGuildVaultOnChar_c9
 #define UIInvGuildVaultOnCloseKey UIInvGuildVaultOnCloseKey_ho
 #define UIInvGuildVaultOnLButtonDown UIInvGuildVaultOnLButtonDown_uj
-#define UIInvGuildVaultOnLButtonUp UIInvGuildVaultOnLButtonUp_57q
-#define UIInvGuildVaultOnMouseMove UIInvGuildVaultOnMouseMove_pa
-#define UIInvInitColors UIInvInitColors_l7x
-#define UIInvLeaveNPCPages UIInvLeaveNPCPages_ac59
+#define UIInvGuildVaultOnLButtonUp UIInvGuildVaultOnLButtonUp_0ze
+#define UIInvGuildVaultOnMouseMove UIInvGuildVaultOnMouseMove_o1
+#define UIInvInitColors UIInvInitColors_x318
+#define UIInvLeaveNPCPages UIInvLeaveNPCPages_ggxn0
 #define UIInvLoadBankPicture UIInvLoadBankPicture_qi2
-#define UIInvLoadCubePicture UIInvLoadCubePicture_jk5rjf
-#define UIInvLoadGuildVaultPicture UIInvLoadGuildVaultPicture_b8b
-#define UIInvLoadNPCTradePictures UIInvLoadNPCTradePictures_7yjh
-#define UIInvLoadPictures UIInvLoadPictures_03o3g
-#define UIInvLoadTrophyCasePicture UIInvLoadTrophyCasePicture_4t2q
-#define UIInvNPCTradeOnBeltKey UIInvNPCTradeOnBeltKey_3fp
+#define UIInvLoadCubePicture UIInvLoadCubePicture_7ue
+#define UIInvLoadGuildVaultPicture UIInvLoadGuildVaultPicture_25l
+#define UIInvLoadNPCTradePictures UIInvLoadNPCTradePictures_kvn9
+#define UIInvLoadPictures UIInvLoadPictures_lznn
+#define UIInvLoadTrophyCasePicture UIInvLoadTrophyCasePicture_9psz
+#define UIInvNPCTradeOnBeltKey UIInvNPCTradeOnBeltKey_5z
 #define UIInvNPCTradeOnCloseKey UIInvNPCTradeOnCloseKey_pym
-#define UIInvNPCTradeOnLButtonDown UIInvNPCTradeOnLButtonDown_zxe
-#define UIInvNPCTradeOnLButtonUp UIInvNPCTradeOnLButtonUp_os
-#define UIInvNPCTradeOnMouseMove UIInvNPCTradeOnMouseMove_rh
+#define UIInvNPCTradeOnLButtonDown UIInvNPCTradeOnLButtonDown_34u
+#define UIInvNPCTradeOnLButtonUp UIInvNPCTradeOnLButtonUp_yfq
+#define UIInvNPCTradeOnMouseMove UIInvNPCTradeOnMouseMove_hg
 #define UIInvNPCTradeOnRButtonDown UIInvNPCTradeOnRButtonDown_q1
-#define UIInvOnBeltKey UIInvOnBeltKey_nt
-#define UIInvOnEnterKey UIInvOnEnterKey_z13
-#define UIInvOnLButtonDown UIInvOnLButtonDown_eaz
-#define UIInvOnLButtonUp UIInvOnLButtonUp_204
-#define UIInvOnMouseMove UIInvOnMouseMove_koj
-#define UIInvOnRButtonDown UIInvOnRButtonDown_2vo
-#define UIInvOpenBank UIInvOpenBank_25z
-#define UIInvOpenCube UIInvOpenCube_be9
+#define UIInvOnBeltKey UIInvOnBeltKey_jn
+#define UIInvOnEnterKey UIInvOnEnterKey_ph2
+#define UIInvOnLButtonDown UIInvOnLButtonDown_vsl
+#define UIInvOnLButtonUp UIInvOnLButtonUp_5ev
+#define UIInvOnMouseMove UIInvOnMouseMove_060
+#define UIInvOnRButtonDown UIInvOnRButtonDown_20m
+#define UIInvOpenBank UIInvOpenBank_6b
+#define UIInvOpenCube UIInvOpenCube_0xan
 #define UIInvOpenGoldPrompt UIInvOpenGoldPrompt_jn0
-#define UIInvOpenGuildPosts UIInvOpenGuildPosts_ny
-#define UIInvOpenGuildVault UIInvOpenGuildVault_oc11
-#define UIInvOpenNPCTrade UIInvOpenNPCTrade_adjt
-#define UIInvOpenTrade UIInvOpenTrade_cyw
-#define UIInvOpenTrophyCase UIInvOpenTrophyCase_9g03
-#define UIInvPassLButtonDown UIInvPassLButtonDown_7d5
-#define UIInvPassLButtonUp UIInvPassLButtonUp_m8d
-#define UIInvPassMouseMove UIInvPassMouseMove_el
-#define UIInvPressCloseButton UIInvPressCloseButton_z7e
-#define UIInvReplaceTextArgument UIInvReplaceTextArgument_tnu
-#define UIInvRestoreNPCModeNotify UIInvRestoreNPCModeNotify_pepja
-#define UIInvSetBuySellDisplaying UIInvSetBuySellDisplaying_hp
-#define UIInvSetBuySellWaiting UIInvSetBuySellWaiting_06w3
-#define UIInvSetBuySellWaitingChecked UIInvSetBuySellWaitingChecked_kza1
-#define UIInvSetMouseMoveActive UIInvSetMouseMoveActive_ozk2
-#define UIInvSetNPCPageRefresh UIInvSetNPCPageRefresh_mqd
-#define UIInvSetTradeStates UIInvSetTradeStates_g10
-#define UIInvSetUseItemMode UIInvSetUseItemMode_m6brl
-#define UIInvStartCubeAnimation UIInvStartCubeAnimation_hrqi
-#define UIInvStopCubeAnimation UIInvStopCubeAnimation_1p2
-#define UIInvTestItemSelected UIInvTestItemSelected_j6ai
+#define UIInvOpenGuildPosts UIInvOpenGuildPosts_no
+#define UIInvOpenGuildVault UIInvOpenGuildVault_yosg
+#define UIInvOpenNPCTrade UIInvOpenNPCTrade_mjtx
+#define UIInvOpenTrade UIInvOpenTrade_yz4m
+#define UIInvOpenTrophyCase UIInvOpenTrophyCase_746l
+#define UIInvPassLButtonDown UIInvPassLButtonDown_qi0
+#define UIInvPassLButtonUp UIInvPassLButtonUp_3x
+#define UIInvPassMouseMove UIInvPassMouseMove_3yi
+#define UIInvPressCloseButton UIInvPressCloseButton_k6t
+#define UIInvReplaceTextArgument UIInvReplaceTextArgument_n50
+#define UIInvRestoreNPCModeNotify UIInvRestoreNPCModeNotify_s408
+#define UIInvSetBuySellDisplaying UIInvSetBuySellDisplaying_c4he
+#define UIInvSetBuySellWaiting UIInvSetBuySellWaiting_snzt
+#define UIInvSetBuySellWaitingChecked UIInvSetBuySellWaitingChecked_mov0
+#define UIInvSetMouseMoveActive UIInvSetMouseMoveActive_e3zr
+#define UIInvSetNPCPageRefresh UIInvSetNPCPageRefresh_4b9
+#define UIInvSetTradeStates UIInvSetTradeStates_g71
+#define UIInvSetUseItemMode UIInvSetUseItemMode_k3p
+#define UIInvStartCubeAnimation UIInvStartCubeAnimation_xmed
+#define UIInvStopCubeAnimation UIInvStopCubeAnimation_7a
 #define UIInvTestNPCTradeMode UIInvTestNPCTradeMode_v
-#define UIInvTestNotTradeScreen UIInvTestNotTradeScreen_vun
-#define UIInvTestPointInPanel UIInvTestPointInPanel_8m6
-#define UIInvTestRepairMode UIInvTestRepairMode_crbco
-#define UIInvThrottleAction UIInvThrottleAction_k80
-#define UIInvTradeAnswerMessage UIInvTradeAnswerMessage_2d4
-#define UIInvTradeOnCloseKey UIInvTradeOnCloseKey_2h
-#define UIInvTradeOnLButtonDown UIInvTradeOnLButtonDown_5c
-#define UIInvTradeOnLButtonUp UIInvTradeOnLButtonUp_rg
-#define UIInvTradeOnMouseMove UIInvTradeOnMouseMove_ofe
-#define UIInvTradeOnRButton UIInvTradeOnRButton_d94
-#define UIInvTrophyCaseOnBeltKey UIInvTrophyCaseOnBeltKey_6ve
-#define UIInvTrophyCaseOnChar UIInvTrophyCaseOnChar_g7x
-#define UIInvTrophyCaseOnCloseKey UIInvTrophyCaseOnCloseKey_17
-#define UIInvTrophyCaseOnLButtonDown UIInvTrophyCaseOnLButtonDown_0bc
-#define UIInvTrophyCaseOnLButtonUp UIInvTrophyCaseOnLButtonUp_nwo
-#define UIInvTrophyCaseOnMouseMove UIInvTrophyCaseOnMouseMove_gxs
-#define UIInvUnloadPictures UIInvUnloadPictures_ko2
-#define UIInvUnloadTradePictures UIInvUnloadTradePictures_9qt
-#define UIInvWriteItemName UIInvWriteItemName_j
-#define UIIsLoading UIIsLoading_jlxm
-#define UILISTBOXLoadSlider UILISTBOXLoadSlider_xq0fj
-#define UILISTBOXUnloadSlider UILISTBOXUnloadSlider_5ca
-#define UILoadBuySellFile UILoadBuySellFile_g7f
-#define UILoadCel UILoadCel_jac
-#define UIModsWriteGemEffectText UIModsWriteGemEffectText_vf9
-#define UIModsWriteItemStatLines UIModsWriteItemStatLines_0cb
-#define UIModsWriteSetBonusLines UIModsWriteSetBonusLines_tb5
-#define UIModsWriteSkillLines UIModsWriteSkillLines_ihs
-#define UIModsWriteUndeadDamageLine UIModsWriteUndeadDamageLine_w1
-#define UINPCMenuAddHireListRow UINPCMenuAddHireListRow_nmx
-#define UINPCMenuClearHireListRows UINPCMenuClearHireListRows_x49
-#define UINPCMenuClearRowsAndItems UINPCMenuClearRowsAndItems_86
-#define UINPCMenuClosePanelAndEnd UINPCMenuClosePanelAndEnd_h5f4
-#define UINPCMenuCopyQuestRecord UINPCMenuCopyQuestRecord_oi0r
-#define UINPCMenuDropItemsStopSpeech UINPCMenuDropItemsStopSpeech_m78
-#define UINPCMenuEndInteraction UINPCMenuEndInteraction_eobw
-#define UINPCMenuEndInteractionCopy UINPCMenuEndInteractionCopy_c
+#define UIInvTestNotTradeScreen UIInvTestNotTradeScreen_6cvi8
+#define UIInvTestPointInPanel UIInvTestPointInPanel_w6
+#define UIInvTestRepairMode UIInvTestRepairMode_42ct
+#define UIInvThrottleAction UIInvThrottleAction_s25
+#define UIInvTradeAnswerMessage UIInvTradeAnswerMessage_ime
+#define UIInvTradeOnCloseKey UIInvTradeOnCloseKey_xd7
+#define UIInvTradeOnLButtonDown UIInvTradeOnLButtonDown_wt
+#define UIInvTradeOnLButtonUp UIInvTradeOnLButtonUp_rz6
+#define UIInvTradeOnMouseMove UIInvTradeOnMouseMove_a0
+#define UIInvTradeOnRButton UIInvTradeOnRButton_s3
+#define UIInvTrophyCaseOnBeltKey UIInvTrophyCaseOnBeltKey_kt
+#define UIInvTrophyCaseOnChar UIInvTrophyCaseOnChar_6z9
+#define UIInvTrophyCaseOnCloseKey UIInvTrophyCaseOnCloseKey_60
+#define UIInvTrophyCaseOnLButtonDown UIInvTrophyCaseOnLButtonDown_rfl
+#define UIInvTrophyCaseOnLButtonUp UIInvTrophyCaseOnLButtonUp_7em
+#define UIInvTrophyCaseOnMouseMove UIInvTrophyCaseOnMouseMove_1c
+#define UIInvUnloadPictures UIInvUnloadPictures_gy6
+#define UIInvUnloadTradePictures UIInvUnloadTradePictures_9sy
+#define UIInvWriteItemName UIInvWriteItemName_dl
+#define UIIsLoading UIIsLoading_3js
+#define UILISTBOXLoadSlider UILISTBOXLoadSlider_z2bk
+#define UILISTBOXUnloadSlider UILISTBOXUnloadSlider_y4ex
+#define UILoadBuySellFile UILoadBuySellFile_ky
+#define UILoadCel UILoadCel_yj8
+#define UIModsWriteGemEffectText UIModsWriteGemEffectText_vnt
+#define UIModsWriteItemStatLines UIModsWriteItemStatLines_pdo
+#define UIModsWriteSetBonusLines UIModsWriteSetBonusLines_i0
+#define UIModsWriteSkillLines UIModsWriteSkillLines_nw
+#define UIModsWriteUndeadDamageLine UIModsWriteUndeadDamageLine_5r
+#define UINPCMenuAddHireListRow UINPCMenuAddHireListRow_0b3
+#define UINPCMenuClearHireListRows UINPCMenuClearHireListRows_c72n
+#define UINPCMenuClearRowsAndItems UINPCMenuClearRowsAndItems_n5
+#define UINPCMenuClosePanelAndEnd UINPCMenuClosePanelAndEnd_b4
+#define UINPCMenuCopyQuestRecord UINPCMenuCopyQuestRecord_4yr
+#define UINPCMenuDropItemsStopSpeech UINPCMenuDropItemsStopSpeech_o4lw
+#define UINPCMenuEndInteraction UINPCMenuEndInteraction_l59
+#define UINPCMenuEndInteractionCopy UINPCMenuEndInteractionCopy_nc4y
 #define UINPCMenuEndInteractionForId UINPCMenuEndInteractionForId_a
 #define UINPCMenuFindFollowUpText UINPCMenuFindFollowUpText_8v
-#define UINPCMenuFormatItemPrice UINPCMenuFormatItemPrice_s56
-#define UINPCMenuGetActive UINPCMenuGetActive_71x
-#define UINPCMenuGetActiveId UINPCMenuGetActiveId_7o2
-#define UINPCMenuGetFirstQuestRecord UINPCMenuGetFirstQuestRecord_3ct6
-#define UINPCMenuGetSecondQuestRecord UINPCMenuGetSecondQuestRecord_utzj
-#define UINPCMenuInit UINPCMenuInit_jjzx
+#define UINPCMenuFormatItemPrice UINPCMenuFormatItemPrice_d76
+#define UINPCMenuGetActive UINPCMenuGetActive_0e
+#define UINPCMenuGetActiveId UINPCMenuGetActiveId_oa0
+#define UINPCMenuGetFirstQuestRecord UINPCMenuGetFirstQuestRecord_w7rob
+#define UINPCMenuGetSecondQuestRecord UINPCMenuGetSecondQuestRecord_0d2l
+#define UINPCMenuInit UINPCMenuInit_7qcn
 #define UINPCMenuIsGamble UINPCMenuIsGamble_wku
-#define UINPCMenuMarkUnitOfClassMode UINPCMenuMarkUnitOfClassMode_84q
-#define UINPCMenuNothing UINPCMenuNothing_ai1
-#define UINPCMenuOnBeltItemPut UINPCMenuOnBeltItemPut_y0i
-#define UINPCMenuOnBodyItemLeft UINPCMenuOnBodyItemLeft_fbjr
-#define UINPCMenuOnBodyItemPut UINPCMenuOnBodyItemPut_sse
-#define UINPCMenuOnCursorItemFreed UINPCMenuOnCursorItemFreed_o56z
-#define UINPCMenuOnGridItemLeft UINPCMenuOnGridItemLeft_ifj1
-#define UINPCMenuOnGridItemPut UINPCMenuOnGridItemPut_jku
-#define UINPCMenuOnInteractionStart UINPCMenuOnInteractionStart_bc
-#define UINPCMenuOnInteractionStop UINPCMenuOnInteractionStop_u4e
-#define UINPCMenuOnLeaveTown UINPCMenuOnLeaveTown_2dd
+#define UINPCMenuMarkUnitOfClassMode UINPCMenuMarkUnitOfClassMode_8c
+#define UINPCMenuNothing UINPCMenuNothing_eg0
+#define UINPCMenuOnBeltItemPut UINPCMenuOnBeltItemPut_gq7
+#define UINPCMenuOnBodyItemLeft UINPCMenuOnBodyItemLeft_4neh
+#define UINPCMenuOnBodyItemPut UINPCMenuOnBodyItemPut_639
+#define UINPCMenuOnCursorItemFreed UINPCMenuOnCursorItemFreed_9s6
+#define UINPCMenuOnGridItemLeft UINPCMenuOnGridItemLeft_y4mzc
+#define UINPCMenuOnGridItemPut UINPCMenuOnGridItemPut_j625
+#define UINPCMenuOnInteractionStart UINPCMenuOnInteractionStart_q5o
+#define UINPCMenuOnInteractionStop UINPCMenuOnInteractionStop_wft
+#define UINPCMenuOnLeaveTown UINPCMenuOnLeaveTown_xnt
 #define UINPCMenuOnNpcGreeting UINPCMenuOnNpcGreeting_58
-#define UINPCMenuOnNpcHail UINPCMenuOnNpcHail_ay
-#define UINPCMenuOnNpcItemRemoved UINPCMenuOnNpcItemRemoved_yf9
-#define UINPCMenuOnQuestMessage UINPCMenuOnQuestMessage_2vz
-#define UINPCMenuOnQuestRowShowParty UINPCMenuOnQuestRowShowParty_mc6t
-#define UINPCMenuOnScrollTextEnd UINPCMenuOnScrollTextEnd_iz
-#define UINPCMenuOnTransactionResult UINPCMenuOnTransactionResult_tn0
-#define UINPCMenuRemoveNpcOverlay UINPCMenuRemoveNpcOverlay_p7
-#define UINPCMenuResetState UINPCMenuResetState_p3b
-#define UINPCMenuSendImbueItem UINPCMenuSendImbueItem_z
-#define UINPCMenuSetTradePageRefresh UINPCMenuSetTradePageRefresh_y3l
-#define UINPCMenuShutdown UINPCMenuShutdown_oy92
-#define UINPCMenuStartTransaction UINPCMenuStartTransaction_wpk
+#define UINPCMenuOnNpcHail UINPCMenuOnNpcHail_2m
+#define UINPCMenuOnNpcItemRemoved UINPCMenuOnNpcItemRemoved_ca
+#define UINPCMenuOnQuestMessage UINPCMenuOnQuestMessage_cn
+#define UINPCMenuOnQuestRowShowParty UINPCMenuOnQuestRowShowParty_lw
+#define UINPCMenuOnScrollTextEnd UINPCMenuOnScrollTextEnd_w3
+#define UINPCMenuOnTransactionResult UINPCMenuOnTransactionResult_3p2
+#define UINPCMenuRemoveNpcOverlay UINPCMenuRemoveNpcOverlay_2i6
+#define UINPCMenuResetState UINPCMenuResetState_bv8
+#define UINPCMenuSendImbueItem UINPCMenuSendImbueItem_ewid
+#define UINPCMenuSetTradePageRefresh UINPCMenuSetTradePageRefresh_9em
+#define UINPCMenuShutdown UINPCMenuShutdown_0887
+#define UINPCMenuStartTransaction UINPCMenuStartTransaction_scb
 #define UINPCMenuTestDialogUp UINPCMenuTestDialogUp_wpff
-#define UINPCMenuTestMainMenuUp UINPCMenuTestMainMenuUp_mbug
-#define UINPCMenuTestStateSet UINPCMenuTestStateSet_hku4
-#define UINPCMenuUpdate UINPCMenuUpdate_y43eo
-#define UINothing UINothing_c6l
-#define UIOnExpireMessagesKey UIOnExpireMessagesKey_sg4
-#define UIPanelClearBeltItem UIPanelClearBeltItem_1mz9
-#define UIPanelDraw UIPanelDraw_u2t3
-#define UIPanelDrawDurability UIPanelDrawDurability_mxm3pj
-#define UIPanelDrawGlobeText UIPanelDrawGlobeText_by
-#define UIPanelDrawHandWarnings UIPanelDrawHandWarnings_mq7k
-#define UIPanelDrawHostilePic UIPanelDrawHostilePic_oht21
-#define UIPanelDrawSkillButtons UIPanelDrawSkillButtons_yy4i
-#define UIPanelFreeGlobeShapes UIPanelFreeGlobeShapes_jf45
-#define UIPanelGetBeltRowCount UIPanelGetBeltRowCount_3isi
-#define UIPanelInit UIPanelInit_lkc5
-#define UIPanelInitBeltBoxColors UIPanelInitBeltBoxColors_5z3mo
-#define UIPanelInitColorBlue UIPanelInitColorBlue_cuws
-#define UIPanelInitColorGold UIPanelInitColorGold_m
-#define UIPanelInitColorRed UIPanelInitColorRed_fq
-#define UIPanelInitGlobeShapes UIPanelInitGlobeShapes_fcv86
-#define UIPanelOnKeyClose UIPanelOnKeyClose_se
-#define UIPanelOnLButtonDown UIPanelOnLButtonDown_3k
-#define UIPanelOnLButtonUp UIPanelOnLButtonUp_28l
-#define UIPanelOnMouseMove UIPanelOnMouseMove_f6y
+#define UINPCMenuTestMainMenuUp UINPCMenuTestMainMenuUp_kmqn
+#define UINPCMenuTestStateSet UINPCMenuTestStateSet_41
+#define UINPCMenuUpdate UINPCMenuUpdate_u7d6
+#define UINothing UINothing_f6y
+#define UIOnExpireMessagesKey UIOnExpireMessagesKey_tp
+#define UIPanelClearBeltItem UIPanelClearBeltItem_zpt
+#define UIPanelDraw UIPanelDraw_dt77v
+#define UIPanelDrawDurability UIPanelDrawDurability_1i
+#define UIPanelDrawGlobeText UIPanelDrawGlobeText_hbp
+#define UIPanelDrawHandWarnings UIPanelDrawHandWarnings_13
+#define UIPanelDrawHostilePic UIPanelDrawHostilePic_wo
+#define UIPanelDrawSkillButtons UIPanelDrawSkillButtons_q1f2s
+#define UIPanelFreeGlobeShapes UIPanelFreeGlobeShapes_d3bb
+#define UIPanelGetBeltRowCount UIPanelGetBeltRowCount_m8bz
+#define UIPanelInit UIPanelInit_lke4
+#define UIPanelInitBeltBoxColors UIPanelInitBeltBoxColors_9jb20
+#define UIPanelInitColorBlue UIPanelInitColorBlue_wsx
+#define UIPanelInitColorGold UIPanelInitColorGold_0hkdz
+#define UIPanelInitColorRed UIPanelInitColorRed_not
+#define UIPanelInitGlobeShapes UIPanelInitGlobeShapes_ukj
+#define UIPanelOnKeyClose UIPanelOnKeyClose_8of
+#define UIPanelOnLButtonDown UIPanelOnLButtonDown_9e2
+#define UIPanelOnLButtonUp UIPanelOnLButtonUp_yp
+#define UIPanelOnMouseMove UIPanelOnMouseMove_v7n
 #define UIPanelOnRButtonDown UIPanelOnRButtonDown_t4
-#define UIPanelOnUseBeltBoxFour UIPanelOnUseBeltBoxFour_941k
-#define UIPanelOnUseBeltBoxOne UIPanelOnUseBeltBoxOne_xneau
-#define UIPanelOnUseBeltBoxThree UIPanelOnUseBeltBoxThree_0a
-#define UIPanelOnUseBeltBoxTwo UIPanelOnUseBeltBoxTwo_8sym
-#define UIPanelResetBeltHover UIPanelResetBeltHover_u9yvo
-#define UIPanelSetBeltBoxHasItem UIPanelSetBeltBoxHasItem_jgy
-#define UIPanelSetBeltRow UIPanelSetBeltRow_0sj
-#define UIPanelSetBeltRowsOpen UIPanelSetBeltRowsOpen_npkx4
-#define UIPanelShutdown UIPanelShutdown_1v1
-#define UIPanelTestBeltHasUpperRows UIPanelTestBeltHasUpperRows_1vr3
-#define UIPanelTestPointOnBelt UIPanelTestPointOnBelt_839
-#define UIPartyCalcCenteredTextX UIPartyCalcCenteredTextX_m2
-#define UIPartyDraw UIPartyDraw_m8f
-#define UIPartyFreeRows UIPartyFreeRows_f5i8
-#define UIPartyGetGoldButtonCel UIPartyGetGoldButtonCel_w0
-#define UIPartyLoadCels UIPartyLoadCels_i5ea
-#define UIPartyOnLButtonDown UIPartyOnLButtonDown_40u
-#define UIPartyOnLButtonUp UIPartyOnLButtonUp_3w9
-#define UIPartyRebuildRows UIPartyRebuildRows_brzr4
-#define UIPartySetHintFrameColorBlack UIPartySetHintFrameColorBlack_i33pt
-#define UIPartySetHintFrameColorRed UIPartySetHintFrameColorRed_nww1k
-#define UIPartyUnloadCels UIPartyUnloadCels_zseh
-#define UIPrependColorCode UIPrependColorCode_el2
-#define UIQuestLogClearActSelections UIQuestLogClearActSelections_gz
-#define UIQuestLogClearStateRows UIQuestLogClearStateRows_irtm
-#define UIQuestLogDraw UIQuestLogDraw_3c59
-#define UIQuestLogDrawOpenButton UIQuestLogDrawOpenButton_bzdz
-#define UIQuestLogInit UIQuestLogInit_pzbc
-#define UIQuestLogOnButtonPanelClosed UIQuestLogOnButtonPanelClosed_6gq
-#define UIQuestLogOnCloseKey UIQuestLogOnCloseKey_hz
-#define UIQuestLogOnOpenButtonDown UIQuestLogOnOpenButtonDown_3sc
-#define UIQuestLogOnOpenButtonUp UIQuestLogOnOpenButtonUp_g1j
-#define UIQuestLogOnPanelButtonDown UIQuestLogOnPanelButtonDown_32
-#define UIQuestLogOnPanelButtonUp UIQuestLogOnPanelButtonUp_u40b
-#define UIQuestLogOnPanelClosed UIQuestLogOnPanelClosed_429
-#define UIQuestLogOnQuestCommandCounts UIQuestLogOnQuestCommandCounts_y36
-#define UIQuestLogOnStates UIQuestLogOnStates_cz
-#define UIQuestLogOnUpdate UIQuestLogOnUpdate_jxt
-#define UIQuestLogSelectQuest UIQuestLogSelectQuest_zyo
-#define UIQuestLogSendDoneRecords UIQuestLogSendDoneRecords_idnoq
-#define UIQuestLogShutdown UIQuestLogShutdown_8co4
-#define UIQuestLogTestQuestFlagsClear UIQuestLogTestQuestFlagsClear_c7
-#define UIQuestLogTogglePanel UIQuestLogTogglePanel_76l8
-#define UIReadFileWhole UIReadFileWhole_idf
-#define UIRegisterAutoMapHandlers UIRegisterAutoMapHandlers_h2p
-#define UIResetActPanels UIResetActPanels_ba
-#define UIRestartCloseMenu UIRestartCloseMenu_0w7
-#define UIRestartDrawMenu UIRestartDrawMenu_9i7
-#define UIRestartDrawMiniPanel UIRestartDrawMiniPanel_ae0o
-#define UIRestartInitMenus UIRestartInitMenus_ll
-#define UIRestartInitMiniPanel UIRestartInitMiniPanel_7w6yr
-#define UIRestartLoadAlwaysRun UIRestartLoadAlwaysRun_t1a
-#define UIRestartLoadMenu UIRestartLoadMenu_6e3
-#define UIRestartMenuOnDownKey UIRestartMenuOnDownKey_u9d
+#define UIPanelOnUseBeltBoxFour UIPanelOnUseBeltBoxFour_20x
+#define UIPanelOnUseBeltBoxOne UIPanelOnUseBeltBoxOne_qoqsw
+#define UIPanelOnUseBeltBoxThree UIPanelOnUseBeltBoxThree_sh8
+#define UIPanelOnUseBeltBoxTwo UIPanelOnUseBeltBoxTwo_4o6f
+#define UIPanelResetBeltHover UIPanelResetBeltHover_3235
+#define UIPanelSetBeltBoxHasItem UIPanelSetBeltBoxHasItem_vi
+#define UIPanelSetBeltRow UIPanelSetBeltRow_8ml5
+#define UIPanelSetBeltRowsOpen UIPanelSetBeltRowsOpen_bngx8
+#define UIPanelShutdown UIPanelShutdown_00w9
+#define UIPanelTestBeltHasUpperRows UIPanelTestBeltHasUpperRows_w83hz
+#define UIPanelTestPointOnBelt UIPanelTestPointOnBelt_9p
+#define UIPartyCalcCenteredTextX UIPartyCalcCenteredTextX_eb
+#define UIPartyDraw UIPartyDraw_08y
+#define UIPartyFreeRows UIPartyFreeRows_fuf
+#define UIPartyGetGoldButtonCel UIPartyGetGoldButtonCel_3db
+#define UIPartyLoadCels UIPartyLoadCels_et1w
+#define UIPartyOnLButtonDown UIPartyOnLButtonDown_6ek
+#define UIPartyOnLButtonUp UIPartyOnLButtonUp_7q
+#define UIPartyRebuildRows UIPartyRebuildRows_3591
+#define UIPartySetHintFrameColorBlack UIPartySetHintFrameColorBlack_2ma3
+#define UIPartySetHintFrameColorRed UIPartySetHintFrameColorRed_207
+#define UIPartyUnloadCels UIPartyUnloadCels_xpiw
+#define UIPrependColorCode UIPrependColorCode_8l
+#define UIQuestLogClearActSelections UIQuestLogClearActSelections_8n0
+#define UIQuestLogClearStateRows UIQuestLogClearStateRows_ky0x
+#define UIQuestLogDraw UIQuestLogDraw_92e
+#define UIQuestLogInit UIQuestLogInit_3k0
+#define UIQuestLogOnButtonPanelClosed UIQuestLogOnButtonPanelClosed_azv
+#define UIQuestLogOnCloseKey UIQuestLogOnCloseKey_ju
+#define UIQuestLogOnOpenButtonDown UIQuestLogOnOpenButtonDown_xos
+#define UIQuestLogOnOpenButtonUp UIQuestLogOnOpenButtonUp_em8
+#define UIQuestLogOnPanelButtonDown UIQuestLogOnPanelButtonDown_tya
+#define UIQuestLogOnPanelButtonUp UIQuestLogOnPanelButtonUp_299
+#define UIQuestLogOnPanelClosed UIQuestLogOnPanelClosed_tr7
+#define UIQuestLogOnQuestCommandCounts UIQuestLogOnQuestCommandCounts_0ul
+#define UIQuestLogOnStates UIQuestLogOnStates_q2
+#define UIQuestLogOnUpdate UIQuestLogOnUpdate_zkj
+#define UIQuestLogSelectQuest UIQuestLogSelectQuest_6ns
+#define UIQuestLogSendDoneRecords UIQuestLogSendDoneRecords_al8uz
+#define UIQuestLogShutdown UIQuestLogShutdown_071b
+#define UIQuestLogTestQuestFlagsClear UIQuestLogTestQuestFlagsClear_1vgn
+#define UIQuestLogTogglePanel UIQuestLogTogglePanel_9oo2
+#define UIReadFileWhole UIReadFileWhole_6cu
+#define UIRegisterAutoMapHandlers UIRegisterAutoMapHandlers_pxfo7
+#define UIResetActPanels UIResetActPanels_90
+#define UIRestartCloseMenu UIRestartCloseMenu_i06
+#define UIRestartDrawMenu UIRestartDrawMenu_ux3
+#define UIRestartDrawMiniPanel UIRestartDrawMiniPanel_p4vof
+#define UIRestartInitMenus UIRestartInitMenus_vl
+#define UIRestartInitMiniPanel UIRestartInitMiniPanel_vc97
+#define UIRestartLoadAlwaysRun UIRestartLoadAlwaysRun_yqbs
+#define UIRestartLoadMenu UIRestartLoadMenu_tw8
+#define UIRestartMenuOnDownKey UIRestartMenuOnDownKey_4yz
 #define UIRestartMenuOnEnterKey UIRestartMenuOnEnterKey_4
-#define UIRestartMenuOnLButtonDown UIRestartMenuOnLButtonDown_4s
-#define UIRestartMenuOnLButtonUp UIRestartMenuOnLButtonUp_4yx
-#define UIRestartMenuOnLeftKey UIRestartMenuOnLeftKey_prc
-#define UIRestartMenuOnRightKey UIRestartMenuOnRightKey_qrb
-#define UIRestartMenuOnUpKey UIRestartMenuOnUpKey_z
-#define UIRestartMiniOnLButtonDown UIRestartMiniOnLButtonDown_b1w
-#define UIRestartMiniOnLButtonUp UIRestartMiniOnLButtonUp_psd
-#define UIRestartOpenMenu UIRestartOpenMenu_kwrii
-#define UIRestartSaveAlwaysRun UIRestartSaveAlwaysRun_z4a
-#define UIRestartShutdownMenus UIRestartShutdownMenus_yc
-#define UIRestartShutdownMiniPanel UIRestartShutdownMiniPanel_l079
-#define UIRestartTestFlagNoTrade UIRestartTestFlagNoTrade_7
-#define UIRestartTestMiniUpFlag UIRestartTestMiniUpFlag_4kz9
-#define UIRestartTestPointOnMiniPanel UIRestartTestPointOnMiniPanel_o8o
-#define UIRestartUnloadMenu UIRestartUnloadMenu_xan
-#define UISendCursorItemBack UISendCursorItemBack_jcp1
-#define UISendMouseMove UISendMouseMove_2682
-#define UISetHoverText UISetHoverText_1ey
-#define UISetHoverTextBar UISetHoverTextBar_j2
-#define UISetLoadingAct UISetLoadingAct_p9n
-#define UISetLoadingPalette UISetLoadingPalette_2296
-#define UISetMonsterModsText UISetMonsterModsText_sc
-#define UISetOpenDelay UISetOpenDelay_pst0
-#define UISetTitleText UISetTitleText_jh
-#define UIShowItemsDraw UIShowItemsDraw_558j
-#define UIShowItemsPlaceBox UIShowItemsPlaceBox_yt7
-#define UIShutdown UIShutdown_11pa
-#define UIShutdownPanel UIShutdownPanel_yu0
-#define UIShutdownPanelFiles UIShutdownPanelFiles_84
-#define UISkillDescCalcSheetRating UISkillDescCalcSheetRating_xgd
-#define UISkillDescDrawButtonHint UISkillDescDrawButtonHint_ji5
-#define UISkillDescDrawRequiredHint UISkillDescDrawRequiredHint_un
-#define UISkillDescDrawSheetSkills UISkillDescDrawSheetSkills_emh
-#define UISkillDescDrawTreeHint UISkillDescDrawTreeHint_nh
-#define UISkillDescDrawTwoTexts UISkillDescDrawTwoTexts_6f0
-#define UISkillDescGetNameStringIndex UISkillDescGetNameStringIndex_xtx
-#define UISkillstreeDrawNoPoints UISkillstreeDrawNoPoints_l8n
-#define UISkillstreeDrawPanel UISkillstreeDrawPanel_phi6q
-#define UISkillstreeDrawWithPoints UISkillstreeDrawWithPoints_89v
-#define UISkillstreeIsRequestPending UISkillstreeIsRequestPending_49q
-#define UISkillstreeLoadChart UISkillstreeLoadChart_3cce
-#define UISkillstreeOnMouseDown UISkillstreeOnMouseDown_o9u
-#define UISkillstreeOnMouseUp UISkillstreeOnMouseUp_s9l
-#define UISkillstreeSetRequestAnswered UISkillstreeSetRequestAnswered_qbp
-#define UISkillstreeSetRequestPending UISkillstreeSetRequestPending_svm
-#define UISkillstreeSetTabColor UISkillstreeSetTabColor_14v3
-#define UISkillstreeUnloadChart UISkillstreeUnloadChart_rj
-#define UISkillstreeUpdateSecondTimer UISkillstreeUpdateSecondTimer_6ty7
-#define UISpellselBindFreeKeys UISpellselBindFreeKeys_iv9
-#define UISpellselBindKeyAtPointer UISpellselBindKeyAtPointer_ya
-#define UISpellselCalcIconMode UISpellselCalcIconMode_614
-#define UISpellselCycleKey UISpellselCycleKey_a05t
-#define UISpellselDraw UISpellselDraw_0jyzf
-#define UISpellselDrawKeyName UISpellselDrawKeyName_1ey
-#define UISpellselDrawLeftHand UISpellselDrawLeftHand_g69
-#define UISpellselDrawLeftHints UISpellselDrawLeftHints_q96
-#define UISpellselDrawListSkillIcon UISpellselDrawListSkillIcon_i3s
-#define UISpellselDrawRightHand UISpellselDrawRightHand_5uad
-#define UISpellselDrawRightHints UISpellselDrawRightHints_itc9b
-#define UISpellselDrawScrollHints UISpellselDrawScrollHints_ut1n
+#define UIRestartMenuOnLButtonDown UIRestartMenuOnLButtonDown_aa
+#define UIRestartMenuOnLButtonUp UIRestartMenuOnLButtonUp_h2
+#define UIRestartMenuOnLeftKey UIRestartMenuOnLeftKey_45
+#define UIRestartMenuOnRightKey UIRestartMenuOnRightKey_1ny
+#define UIRestartMenuOnUpKey UIRestartMenuOnUpKey_l9o
+#define UIRestartMiniOnLButtonDown UIRestartMiniOnLButtonDown_bm
+#define UIRestartMiniOnLButtonUp UIRestartMiniOnLButtonUp_h8h
+#define UIRestartOpenMenu UIRestartOpenMenu_v5j1
+#define UIRestartSaveAlwaysRun UIRestartSaveAlwaysRun_d26
+#define UIRestartShutdownMenus UIRestartShutdownMenus_7t
+#define UIRestartShutdownMiniPanel UIRestartShutdownMiniPanel_j8k
+#define UIRestartTestFlagNoTrade UIRestartTestFlagNoTrade_5t5a
+#define UIRestartTestMiniUpFlag UIRestartTestMiniUpFlag_650
+#define UIRestartTestPointOnMiniPanel UIRestartTestPointOnMiniPanel_g4o
+#define UIRestartUnloadMenu UIRestartUnloadMenu_kx
+#define UISendCursorItemBack UISendCursorItemBack_mnch4
+#define UISendMouseMove UISendMouseMove_68f0
+#define UISetHoverText UISetHoverText_5xm
+#define UISetHoverTextBar UISetHoverTextBar_opi
+#define UISetLoadingAct UISetLoadingAct_zto
+#define UISetLoadingPalette UISetLoadingPalette_oggl
+#define UISetMonsterModsText UISetMonsterModsText_8bz
+#define UISetOpenDelay UISetOpenDelay_wpddj
+#define UISetTitleText UISetTitleText_3
+#define UIShowItemsDraw UIShowItemsDraw_zvpj
+#define UIShowItemsPlaceBox UIShowItemsPlaceBox_hof
+#define UIShutdown UIShutdown_80f
+#define UIShutdownPanel UIShutdownPanel_h4pr3
+#define UIShutdownPanelFiles UIShutdownPanelFiles_4mxd
+#define UISkillDescCalcSheetRating UISkillDescCalcSheetRating_zff
+#define UISkillDescDrawButtonHint UISkillDescDrawButtonHint_pj7
+#define UISkillDescDrawRequiredHint UISkillDescDrawRequiredHint_so
+#define UISkillDescDrawSheetSkills UISkillDescDrawSheetSkills_21
+#define UISkillDescDrawTreeHint UISkillDescDrawTreeHint_ixs
+#define UISkillDescDrawTwoTexts UISkillDescDrawTwoTexts_vv0
+#define UISkillDescGetNameStringIndex UISkillDescGetNameStringIndex_z
+#define UISkillstreeDrawNoPoints UISkillstreeDrawNoPoints_q8c
+#define UISkillstreeDrawPanel UISkillstreeDrawPanel_010
+#define UISkillstreeDrawWithPoints UISkillstreeDrawWithPoints_830
+#define UISkillstreeIsRequestPending UISkillstreeIsRequestPending_11ob
+#define UISkillstreeLoadChart UISkillstreeLoadChart_suxi
+#define UISkillstreeOnMouseDown UISkillstreeOnMouseDown_oxk
+#define UISkillstreeOnMouseUp UISkillstreeOnMouseUp_i
+#define UISkillstreeSetRequestAnswered UISkillstreeSetRequestAnswered_50j
+#define UISkillstreeSetRequestPending UISkillstreeSetRequestPending_gvw
+#define UISkillstreeSetTabColor UISkillstreeSetTabColor_ky14
+#define UISkillstreeUnloadChart UISkillstreeUnloadChart_90i
+#define UISkillstreeUpdateSecondTimer UISkillstreeUpdateSecondTimer_900v
+#define UISpellselBindFreeKeys UISpellselBindFreeKeys_na
+#define UISpellselBindKeyAtPointer UISpellselBindKeyAtPointer_xto1
+#define UISpellselCalcIconMode UISpellselCalcIconMode_qaz
+#define UISpellselCycleKey UISpellselCycleKey_orsc
+#define UISpellselDraw UISpellselDraw_l4u
+#define UISpellselDrawKeyName UISpellselDrawKeyName_wfc
+#define UISpellselDrawLeftHand UISpellselDrawLeftHand_lv
+#define UISpellselDrawLeftHints UISpellselDrawLeftHints_m91
+#define UISpellselDrawListSkillIcon UISpellselDrawListSkillIcon_yhb
+#define UISpellselDrawRightHand UISpellselDrawRightHand_e7zc
+#define UISpellselDrawRightHints UISpellselDrawRightHints_kkob4
+#define UISpellselDrawScrollHints UISpellselDrawScrollHints_98y
 #define UISpellselDrawScrollsAndBooks UISpellselDrawScrollsAndBooks_mf4
-#define UISpellselDrawSkillHint UISpellselDrawSkillHint_xs
-#define UISpellselDrawSkillIcon UISpellselDrawSkillIcon_thc
-#define UISpellselGetClassIconCel UISpellselGetClassIconCel_jjp
-#define UISpellselGetNumBookIdentify UISpellselGetNumBookIdentify_1mi5
-#define UISpellselGetNumBookTownportal UISpellselGetNumBookTownportal_l6njp
-#define UISpellselGetNumScrollIdentify UISpellselGetNumScrollIdentify_5k7zv
-#define UISpellselGetNumScrollTownportal UISpellselGetNumScrollTownportal_yi5y
-#define UISpellselInit UISpellselInit_34z
-#define UISpellselOnLButtonDown UISpellselOnLButtonDown_cke
-#define UISpellselSetKeyBinding UISpellselSetKeyBinding_yoq
-#define UISpellselSetLeftShown UISpellselSetLeftShown_8a
-#define UISpellselShutdown UISpellselShutdown_zjsd
-#define UISpellselUnbindEmptyScrollKeys UISpellselUnbindEmptyScrollKeys_svnymn
-#define UISpellselUseKey UISpellselUseKey_lc4
-#define UITestAnimTickDue UITestAnimTickDue_5yxn
-#define UITextAddGlobalMessage UITextAddGlobalMessage_si5
-#define UITextAddQuickMessage UITextAddQuickMessage_mv7
-#define UITextAnswerCloseScroll UITextAnswerCloseScroll_ta
-#define UITextBeginNpcScroll UITextBeginNpcScroll_edv
-#define UITextBeginScroll UITextBeginScroll_g03c
-#define UITextCalcNodePos UITextCalcNodePos_7o
-#define UITextClearKeptUnit UITextClearKeptUnit_drk5
-#define UITextClearUnitChat UITextClearUnitChat_7l
-#define UITextCreateLines UITextCreateLines_djj
-#define UITextCreateMessageCopy UITextCreateMessageCopy_9m9
-#define UITextCreateMessageLog UITextCreateMessageLog_34qp
+#define UISpellselDrawSkillHint UISpellselDrawSkillHint_vx
+#define UISpellselDrawSkillIcon UISpellselDrawSkillIcon_ov3
+#define UISpellselGetClassIconCel UISpellselGetClassIconCel_la6
+#define UISpellselGetNumBookIdentify UISpellselGetNumBookIdentify_xzf
+#define UISpellselGetNumBookTownportal UISpellselGetNumBookTownportal_b16h
+#define UISpellselGetNumScrollIdentify UISpellselGetNumScrollIdentify_nt8c3
+#define UISpellselGetNumScrollTownportal UISpellselGetNumScrollTownportal_oh9z
+#define UISpellselInit UISpellselInit_51z
+#define UISpellselOnLButtonDown UISpellselOnLButtonDown_uan
+#define UISpellselSetKeyBinding UISpellselSetKeyBinding_6ib
+#define UISpellselSetLeftShown UISpellselSetLeftShown_t83
+#define UISpellselShutdown UISpellselShutdown_0gnk
+#define UISpellselUnbindEmptyScrollKeys UISpellselUnbindEmptyScrollKeys_mascj
+#define UISpellselUseKey UISpellselUseKey_o3
+#define UITestAnimTickDue UITestAnimTickDue_9i1b
+#define UITextAddGlobalMessage UITextAddGlobalMessage_q1m
+#define UITextAddQuickMessage UITextAddQuickMessage_86u
+#define UITextAnswerCloseScroll UITextAnswerCloseScroll_ie6
+#define UITextBeginNpcScroll UITextBeginNpcScroll_vsl
+#define UITextBeginScroll UITextBeginScroll_70z
+#define UITextCalcNodePos UITextCalcNodePos_bq2
+#define UITextClearKeptUnit UITextClearKeptUnit_f3s
+#define UITextClearUnitChat UITextClearUnitChat_9m
+#define UITextCreateLines UITextCreateLines_1y
+#define UITextCreateMessageCopy UITextCreateMessageCopy_7f
+#define UITextCreateMessageLog UITextCreateMessageLog_y3t6w
 #define UITextCreateNode UITextCreateNode_tyj
-#define UITextCreatePopup UITextCreatePopup_rl
-#define UITextDestroyMessageLog UITextDestroyMessageLog_a0sb
-#define UITextDraw UITextDraw_457
-#define UITextDrawNodeBox UITextDrawNodeBox_4n8
-#define UITextDrawObjectText UITextDrawObjectText_22i
-#define UITextDrawScroll UITextDrawScroll_3c07
-#define UITextDrawUnitText UITextDrawUnitText_b86
-#define UITextEndOnInput UITextEndOnInput_wx1
-#define UITextEndScrollFreeList UITextEndScrollFreeList_z7d
-#define UITextExpireGlobalMessages UITextExpireGlobalMessages_n72
-#define UITextFreeChatNode UITextFreeChatNode_bvtw
-#define UITextFreeLines UITextFreeLines_8hf
-#define UITextFreeMessages UITextFreeMessages_q93
-#define UITextFreeNode UITextFreeNode_lml
-#define UITextGetDisplayBeta UITextGetDisplayBeta_s5gghd
-#define UITextGetKeyString UITextGetKeyString_0j
+#define UITextCreatePopup UITextCreatePopup_u6u
+#define UITextDestroyMessageLog UITextDestroyMessageLog_2l52
+#define UITextDraw UITextDraw_uuz
+#define UITextDrawNodeBox UITextDrawNodeBox_rb
+#define UITextDrawObjectText UITextDrawObjectText_l81
+#define UITextDrawScroll UITextDrawScroll_wg56
+#define UITextDrawUnitText UITextDrawUnitText_3p5w
+#define UITextEndOnInput UITextEndOnInput_vn
+#define UITextEndScrollFreeList UITextEndScrollFreeList_x8d
+#define UITextExpireGlobalMessages UITextExpireGlobalMessages_0dx
+#define UITextFreeChatNode UITextFreeChatNode_tvo
+#define UITextFreeLines UITextFreeLines_lxh
+#define UITextFreeMessages UITextFreeMessages_6nt5o2
+#define UITextFreeNode UITextFreeNode_4db
+#define UITextGetDisplayBeta UITextGetDisplayBeta_b1qlw
+#define UITextGetKeyString UITextGetKeyString_d00
 #define UITextGetMessageEndTick UITextGetMessageEndTick_r0
 #define UITextGetScrollUnit UITextGetScrollUnit_or
-#define UITextGetTextList UITextGetTextList_l7yf
-#define UITextInit UITextInit_lvaq7
-#define UITextIsScrollUp UITextIsScrollUp_hbx3
-#define UITextNothing UITextNothing_ie67l
-#define UITextNothingSecond UITextNothingSecond_v7w5
-#define UITextOnButtonDown UITextOnButtonDown_fz3
+#define UITextGetTextList UITextGetTextList_3
+#define UITextInit UITextInit_4ju
+#define UITextIsScrollUp UITextIsScrollUp_9li
+#define UITextNothing UITextNothing_w8o
+#define UITextNothingSecond UITextNothingSecond_qqu
+#define UITextOnButtonDown UITextOnButtonDown_qu
 #define UITextOnChar UITextOnChar_gr
-#define UITextOnRButtonUp UITextOnRButtonUp_jbe
-#define UITextOnScrollButtonDown UITextOnScrollButtonDown_bt
-#define UITextOnScrollPanelClosed UITextOnScrollPanelClosed_031
-#define UITextOpenScroll UITextOpenScroll_5x
-#define UITextRegisterHandlers UITextRegisterHandlers_fwsy
-#define UITextSetDisplayBeta UITextSetDisplayBeta_7lx9
-#define UITextSetDoneCallback UITextSetDoneCallback_vlb
-#define UITextSetKeptUnit UITextSetKeptUnit_66y
-#define UITextSetScrollRunes UITextSetScrollRunes_wlc
-#define UITextShowEventMessage UITextShowEventMessage_5t2
-#define UITextShowOverheadMessage UITextShowOverheadMessage_6s
-#define UITextShowPlayerChat UITextShowPlayerChat_i86
-#define UITextShowSpeechForSound UITextShowSpeechForSound_a36
-#define UITextShutdown UITextShutdown_uw9
+#define UITextOnRButtonUp UITextOnRButtonUp_1ts
+#define UITextOnScrollButtonDown UITextOnScrollButtonDown_4
+#define UITextOnScrollPanelClosed UITextOnScrollPanelClosed_lu
+#define UITextOpenScroll UITextOpenScroll_zkj
+#define UITextRegisterHandlers UITextRegisterHandlers_alps8
+#define UITextSetDisplayBeta UITextSetDisplayBeta_381u
+#define UITextSetDoneCallback UITextSetDoneCallback_bs5
+#define UITextSetKeptUnit UITextSetKeptUnit_5jm
+#define UITextSetScrollRunes UITextSetScrollRunes_p7m
+#define UITextShowEventMessage UITextShowEventMessage_2j
+#define UITextShowOverheadMessage UITextShowOverheadMessage_w49
+#define UITextShowPlayerChat UITextShowPlayerChat_mp
+#define UITextShowSpeechForSound UITextShowSpeechForSound_pm2o
+#define UITextShutdown UITextShutdown_rheyw
 #define UITextTestNodeNewOrShown UITextTestNodeNewOrShown_ry
-#define UITradeAccept UITradeAccept_960
-#define UITradeCancel UITradeCancel_0gak3
-#define UITradeCancelPanelClosed UITradeCancelPanelClosed_6n2
-#define UITradeChangeGoldOffer UITradeChangeGoldOffer_jep
-#define UITradeGetOwnGold UITradeGetOwnGold_1h3w8
-#define UITradeGetPartnerGold UITradeGetPartnerGold_093
-#define UITradeGetPartnerName UITradeGetPartnerName_tlrfg
-#define UITradeGiveUp UITradeGiveUp_eycc
-#define UITradeIsPanelClosed UITradeIsPanelClosed_b70z
-#define UITradeOnPartnerName UITradeOnPartnerName_tik
-#define UITradeOnServerEvent UITradeOnServerEvent_3qd
-#define UITradeSetGoldOffered UITradeSetGoldOffered_7ak
-#define UITradeSetPanelOpened UITradeSetPanelOpened_p6m
-#define UITradeSetStateNone UITradeSetStateNone_nr2
-#define UITradeUpdateFrame UITradeUpdateFrame_9r80
-#define UITradeUpdateGiveUpTimeout UITradeUpdateGiveUpTimeout_5s0
-#define UITradeWithdrawAccept UITradeWithdrawAccept_1dc
-#define UIUpdateUnitHoverText UIUpdateUnitHoverText_vk
-#define UIUpperCaseText UIUpperCaseText_2as
-#define UIUseItemCancel UIUseItemCancel_oxro
-#define UIUseItemDrawPanel UIUseItemDrawPanel_i9t6t
-#define UIUseItemInit UIUseItemInit_334
-#define UIUseItemNothing UIUseItemNothing_au
+#define UITradeAccept UITradeAccept_hb0
+#define UITradeCancel UITradeCancel_0qv
+#define UITradeCancelPanelClosed UITradeCancelPanelClosed_6r4
+#define UITradeChangeGoldOffer UITradeChangeGoldOffer_5zih
+#define UITradeGetOwnGold UITradeGetOwnGold_7mo6c
+#define UITradeGetPartnerGold UITradeGetPartnerGold_k9
+#define UITradeGetPartnerName UITradeGetPartnerName_nqa
+#define UITradeGiveUp UITradeGiveUp_crew
+#define UITradeIsPanelClosed UITradeIsPanelClosed_64w
+#define UITradeOnPartnerName UITradeOnPartnerName_qmx
+#define UITradeOnServerEvent UITradeOnServerEvent_7uo
+#define UITradeSetGoldOffered UITradeSetGoldOffered_52d8
+#define UITradeSetPanelOpened UITradeSetPanelOpened_d36xi0
+#define UITradeSetStateNone UITradeSetStateNone_o0r
+#define UITradeUpdateFrame UITradeUpdateFrame_mn13
+#define UITradeUpdateGiveUpTimeout UITradeUpdateGiveUpTimeout_s9b
+#define UITradeWithdrawAccept UITradeWithdrawAccept_447gg
+#define UIUpdateUnitHoverText UIUpdateUnitHoverText_ku
+#define UIUpperCaseText UIUpperCaseText_iyp
+#define UIUseItemCancel UIUseItemCancel_uyfzl
+#define UIUseItemDrawPanel UIUseItemDrawPanel_31cs
+#define UIUseItemInit UIUseItemInit_ox1
+#define UIUseItemNothing UIUseItemNothing_gl
 #define UIUseItemOnChar UIUseItemOnChar_xi
-#define UIUseItemOnKeyClose UIUseItemOnKeyClose_ll
-#define UIUseItemOnMouseDown UIUseItemOnMouseDown_ild
-#define UIUseItemOnMouseMove UIUseItemOnMouseMove_zg
-#define UIUseItemOnMouseUp UIUseItemOnMouseUp_xv0
-#define UIUseItemOnServerState UIUseItemOnServerState_as1
-#define UIUseItemOpenFromNpcMenu UIUseItemOpenFromNpcMenu_87de
-#define UIUseItemPressButtons UIUseItemPressButtons_0hfc
-#define UIUseItemShutdown UIUseItemShutdown_zwk
-#define UIWrapTextColorCodes UIWrapTextColorCodes_eds
-#define UnitAddOverlay UnitAddOverlay_ed
-#define UnitAdjustRoomPlayerUnits UnitAdjustRoomPlayerUnits_ctx
-#define UnitChangeControlUnit UnitChangeControlUnit_2mg
-#define UnitCreateById UnitCreateById_5e
-#define UnitCreateMonster UnitCreateMonster_ws2
-#define UnitCreateObject UnitCreateObject_icv
-#define UnitCreatePlayer UnitCreatePlayer_v7v
-#define UnitCreateRoomPresets UnitCreateRoomPresets_qpz
-#define UnitCreateWithClientId UnitCreateWithClientId_gm0
-#define UnitDestroyById UnitDestroyById_vy
-#define UnitDestroyClientById UnitDestroyClientById_ta
-#define UnitDestroyInventoryItems UnitDestroyInventoryItems_3j
-#define UnitDestroyLight UnitDestroyLight_bo
-#define UnitFindPathTarget UnitFindPathTarget_z0t
+#define UIUseItemOnKeyClose UIUseItemOnKeyClose_xo
+#define UIUseItemOnMouseDown UIUseItemOnMouseDown_u
+#define UIUseItemOnMouseMove UIUseItemOnMouseMove_pll
+#define UIUseItemOnMouseUp UIUseItemOnMouseUp_g4u
+#define UIUseItemOnServerState UIUseItemOnServerState_qw
+#define UIUseItemOpenFromNpcMenu UIUseItemOpenFromNpcMenu_5so
+#define UIUseItemPressButtons UIUseItemPressButtons_gg2b
+#define UIUseItemShutdown UIUseItemShutdown_a18lg
+#define UIWrapTextColorCodes UIWrapTextColorCodes_9sq
+#define UnitAddOverlay UnitAddOverlay_kt
+#define UnitAdjustRoomPlayerUnits UnitAdjustRoomPlayerUnits_mh1
+#define UnitChangeControlUnit UnitChangeControlUnit_r9a
+#define UnitCreateById UnitCreateById_0c
+#define UnitCreateMonster UnitCreateMonster_gp
+#define UnitCreateObject UnitCreateObject_uho
+#define UnitCreatePlayer UnitCreatePlayer_u4b
+#define UnitCreateRoomPresets UnitCreateRoomPresets_x
+#define UnitCreateWithClientId UnitCreateWithClientId_pul
+#define UnitDestroyById UnitDestroyById_8t1
+#define UnitDestroyClientById UnitDestroyClientById_2zmx
+#define UnitDestroyInventoryItems UnitDestroyInventoryItems_ux
+#define UnitDestroyLight UnitDestroyLight_h6s
+#define UnitFindPathTarget UnitFindPathTarget_5s3
 #define UnitFindReferenced UnitFindReferenced_el
-#define UnitFindRoom UnitFindRoom_h36
-#define UnitFreeAll UnitFreeAll_33jj
-#define UnitGetControlRoom UnitGetControlRoom_5vi
-#define UnitGetControlUnit UnitGetControlUnit_cej
-#define UnitGetFirstShift UnitGetFirstShift_oci
-#define UnitGetFromClientId UnitGetFromClientId_i1
-#define UnitGetFromId UnitGetFromId_hq2
-#define UnitGetGfx UnitGetGfx_5h9
-#define UnitGetLightRadius UnitGetLightRadius_8yc
-#define UnitGetName UnitGetName_6f2
-#define UnitGetPackets UnitGetPackets_9q
+#define UnitFindRoom UnitFindRoom_k8
+#define UnitFreeAll UnitFreeAll_xdsb
+#define UnitGetControlRoom UnitGetControlRoom_shj
+#define UnitGetControlUnit UnitGetControlUnit_vov
+#define UnitGetFirstShift UnitGetFirstShift_h7k
+#define UnitGetFromClientId UnitGetFromClientId_ve4
+#define UnitGetFromId UnitGetFromId_7iq
+#define UnitGetGfx UnitGetGfx_xd5
+#define UnitGetLightRadius UnitGetLightRadius_r7g
+#define UnitGetName UnitGetName_3iq
+#define UnitGetPackets UnitGetPackets_rc
 #define UnitGetPlayer UnitGetPlayer_l7
-#define UnitGetShift UnitGetShift_wg8
-#define UnitGetWarpLevelName UnitGetWarpLevelName_sgt
-#define UnitGfxDraw UnitGfxDraw_xf
-#define UnitGfxDrawServerPosition UnitGfxDrawServerPosition_79j
-#define UnitGfxDrawShadow UnitGfxDrawShadow_yr
-#define UnitInitGFX UnitInitGFX_c5g
-#define UnitInitTables UnitInitTables_xgv
-#define UnitIsDead UnitIsDead_fq
-#define UnitIsPlayerOrMonster UnitIsPlayerOrMonster_m2d
-#define UnitModeApplyCommand UnitModeApplyCommand_qd
+#define UnitGetShift UnitGetShift_06
+#define UnitGetWarpLevelName UnitGetWarpLevelName_z94
+#define UnitGfxDraw UnitGfxDraw_d6
+#define UnitGfxDrawServerPosition UnitGfxDrawServerPosition_cef
+#define UnitGfxDrawShadow UnitGfxDrawShadow_22g
+#define UnitInitGFX UnitInitGFX_nt2
+#define UnitInitTables UnitInitTables_nwftr
+#define UnitIsDead UnitIsDead_ir
+#define UnitIsPlayerOrMonster UnitIsPlayerOrMonster_me8
+#define UnitModeApplyCommand UnitModeApplyCommand_ja
 #define UnitModeApplyServerPosition UnitModeApplyServerPosition_zs
-#define UnitModeDispatchByType UnitModeDispatchByType_k8g
-#define UnitModeFindPathToPoint UnitModeFindPathToPoint_m
+#define UnitModeDispatchByType UnitModeDispatchByType_wnn
+#define UnitModeFindPathToPoint UnitModeFindPathToPoint_0by
 #define UnitModeFindPathToUnit UnitModeFindPathToUnit_y7
-#define UnitModeRemoveStaleTarget UnitModeRemoveStaleTarget_rwf
-#define UnitModeRunKeptCommand UnitModeRunKeptCommand_rz
+#define UnitModeRemoveStaleTarget UnitModeRemoveStaleTarget_7gtm
+#define UnitModeRunKeptCommand UnitModeRunKeptCommand_gy
 #define UnitModeSendActionOnUnit UnitModeSendActionOnUnit_mat
-#define UnitModeSendCommandMessage UnitModeSendCommandMessage_50
-#define UnitModeUpdate UnitModeUpdate_vwc
-#define UnitModeUpdateWalkStep UnitModeUpdateWalkStep_q38
-#define UnitModeWalkToPoint UnitModeWalkToPoint_ya1
-#define UnitSetAlive UnitSetAlive_mhd
-#define UnitSetDead UnitSetDead_zmx
-#define UnitSetDrawColorCount UnitSetDrawColorCount_uw
-#define UnitSetFirstShift UnitSetFirstShift_v53
-#define UnitSetLightRadius UnitSetLightRadius_5qk
-#define UnitSetModeFacingControlUnit UnitSetModeFacingControlUnit_7rm
-#define UnitSetPackets UnitSetPackets_644
-#define UnitSetShift UnitSetShift_m3i
-#define UnitSetTargetFromId UnitSetTargetFromId_2fr
-#define UnitSndAddHitOverlay UnitSndAddHitOverlay_7aa
-#define UnitSndAddInstance UnitSndAddInstance_l8
-#define UnitSndCalcHitClassLength UnitSndCalcHitClassLength_j0y
-#define UnitSndChangeMode UnitSndChangeMode_4r
-#define UnitSndChangeModeQuiet UnitSndChangeModeQuiet_nbd
-#define UnitSndClearKeptCommand UnitSndClearKeptCommand_pjf
-#define UnitSndFindInstanceInGroup UnitSndFindInstanceInGroup_u1o
-#define UnitSndGetFirstInstance UnitSndGetFirstInstance_72
-#define UnitSndGetFloorKind UnitSndGetFloorKind_i
-#define UnitSndGetFootstepSound UnitSndGetFootstepSound_lrd
-#define UnitSndGetHitClassGroup UnitSndGetHitClassGroup_3pr
-#define UnitSndGetHitClassSound UnitSndGetHitClassSound_t3
-#define UnitSndGetHitSounds UnitSndGetHitSounds_8d0
-#define UnitSndGetKeptCommand UnitSndGetKeptCommand_wl
-#define UnitSndInit UnitSndInit_1w
+#define UnitModeSendCommandMessage UnitModeSendCommandMessage_8n1
+#define UnitModeUpdate UnitModeUpdate_i6b
+#define UnitModeUpdateWalkStep UnitModeUpdateWalkStep_jby
+#define UnitModeWalkToPoint UnitModeWalkToPoint_nzy
+#define UnitSetAlive UnitSetAlive_39
+#define UnitSetDead UnitSetDead_okw
+#define UnitSetDrawColorCount UnitSetDrawColorCount_wr
+#define UnitSetFirstShift UnitSetFirstShift_q7
+#define UnitSetLightRadius UnitSetLightRadius_oz
+#define UnitSetModeFacingControlUnit UnitSetModeFacingControlUnit_m1f
+#define UnitSetPackets UnitSetPackets_mim
+#define UnitSetShift UnitSetShift_eb3
+#define UnitSetTargetFromId UnitSetTargetFromId_lz5
+#define UnitSndAddHitOverlay UnitSndAddHitOverlay_6s
+#define UnitSndAddInstance UnitSndAddInstance_x7n
+#define UnitSndCalcHitClassLength UnitSndCalcHitClassLength_veq
+#define UnitSndChangeMode UnitSndChangeMode_ue
+#define UnitSndChangeModeQuiet UnitSndChangeModeQuiet_p1
+#define UnitSndClearKeptCommand UnitSndClearKeptCommand_it3
+#define UnitSndFindInstanceInGroup UnitSndFindInstanceInGroup_bm1
+#define UnitSndGetFirstInstance UnitSndGetFirstInstance_w2
+#define UnitSndGetFloorKind UnitSndGetFloorKind_a3a
+#define UnitSndGetFootstepSound UnitSndGetFootstepSound_93
+#define UnitSndGetHitClassGroup UnitSndGetHitClassGroup_hy4
+#define UnitSndGetHitClassSound UnitSndGetHitClassSound_r6
+#define UnitSndGetHitSounds UnitSndGetHitSounds_7b
+#define UnitSndGetKeptCommand UnitSndGetKeptCommand_2m
+#define UnitSndInit UnitSndInit_wu
 #define UnitSndPause UnitSndPause_a1
-#define UnitSndPlayCreateSound UnitSndPlayCreateSound_hmc
-#define UnitSndPlayEventById UnitSndPlayEventById_gu3
-#define UnitSndPlayHitSounds UnitSndPlayHitSounds_x85
-#define UnitSndPlayLevelSong UnitSndPlayLevelSong_17ls
-#define UnitSndPlayModeSounds UnitSndPlayModeSounds_0d
-#define UnitSndPlayPlayerEvent UnitSndPlayPlayerEvent_l52
-#define UnitSndRemoveInstance UnitSndRemoveInstance_nwa
-#define UnitSndRemoveInstances UnitSndRemoveInstances_2u6
-#define UnitSndRemoveLoopInstances UnitSndRemoveLoopInstances_fu
-#define UnitSndRemoveSkillSounds UnitSndRemoveSkillSounds_r4v
-#define UnitSndSetKeptCommand UnitSndSetKeptCommand_g98
-#define UnitSndUpdateFootsteps UnitSndUpdateFootsteps_iys
-#define UnitSndUpdateModeSounds UnitSndUpdateModeSounds_sv
-#define UnitTestDrawnUnder UnitTestDrawnUnder_77r
-#define UnitTestNoControlUnitOrDead UnitTestNoControlUnitOrDead_6p
-#define UnitTestPlayerModeForClick UnitTestPlayerModeForClick_b0
-#define UnitTestPointOnWarpTile UnitTestPointOnWarpTile_8ya
-#define UnitTestSelect UnitTestSelect_xf
-#define UnitTestSelectAlly UnitTestSelectAlly_m46
-#define UnitTestSelectEnemy UnitTestSelectEnemy_r1f
-#define UnitTestSelectPet UnitTestSelectPet_q7a
-#define UnitTestSelectedUnit UnitTestSelectedUnit_xg
-#define UnitTurnControlUnitToUnit UnitTurnControlUnitToUnit_c7g
-#define UnitTurnToFollowed UnitTurnToFollowed_5a
-#define UnitUpdateAll UnitUpdateAll_8b1f
+#define UnitSndPlayCreateSound UnitSndPlayCreateSound_lxs
+#define UnitSndPlayEventById UnitSndPlayEventById_y4a
+#define UnitSndPlayHitSounds UnitSndPlayHitSounds_94
+#define UnitSndPlayLevelSong UnitSndPlayLevelSong_95kq
+#define UnitSndPlayModeSounds UnitSndPlayModeSounds_ttj
+#define UnitSndPlayPlayerEvent UnitSndPlayPlayerEvent_49x
+#define UnitSndRemoveInstance UnitSndRemoveInstance_d1
+#define UnitSndRemoveInstances UnitSndRemoveInstances_oe
+#define UnitSndRemoveLoopInstances UnitSndRemoveLoopInstances_0xv
+#define UnitSndRemoveSkillSounds UnitSndRemoveSkillSounds_9lk
+#define UnitSndSetKeptCommand UnitSndSetKeptCommand_bcz
+#define UnitSndUpdateFootsteps UnitSndUpdateFootsteps_3if
+#define UnitSndUpdateModeSounds UnitSndUpdateModeSounds_js
+#define UnitTestDrawnUnder UnitTestDrawnUnder_sm
+#define UnitTestNoControlUnitOrDead UnitTestNoControlUnitOrDead_6r
+#define UnitTestPlayerModeForClick UnitTestPlayerModeForClick_gtv
+#define UnitTestPointOnWarpTile UnitTestPointOnWarpTile_3na
+#define UnitTestSelect UnitTestSelect_l4
+#define UnitTestSelectAlly UnitTestSelectAlly_zt
+#define UnitTestSelectEnemy UnitTestSelectEnemy_prc
+#define UnitTestSelectPet UnitTestSelectPet_ue2
+#define UnitTestSelectedUnit UnitTestSelectedUnit_kq5
+#define UnitTurnControlUnitToUnit UnitTurnControlUnitToUnit_9ay
+#define UnitTurnToFollowed UnitTurnToFollowed_0l
+#define UnitUpdateAll UnitUpdateAll_2up
 #define UnitUpdateDrawColorCount UnitUpdateDrawColorCount_4o
-#define UnitUpdateObjects UnitUpdateObjects_71
-#define UnitUpdatePathFromServer UnitUpdatePathFromServer_rq
-#define UnitWalkMonsters UnitWalkMonsters_nhw
-#define UnitWalkObjects UnitWalkObjects_owt
-#define UnitWalkPlayers UnitWalkPlayers_qk9
-#define UnitWarpToPoint UnitWarpToPoint_jtf
-#define VideoPlay VideoPlay_3bq
-#define VideoRaiseAuxBattleNet VideoRaiseAuxBattleNet_8k
-#define ViewApplyShake ViewApplyShake_2c
-#define ViewCalcGamePosition ViewCalcGamePosition_z3t
-#define ViewCreate ViewCreate_pr4
-#define ViewDestroy ViewDestroy_i20
-#define ViewDrawWorld ViewDrawWorld_uptcr
-#define ViewEndShake ViewEndShake_8bx
-#define ViewFreeGouraudTables ViewFreeGouraudTables_j1g
-#define ViewGetPosition ViewGetPosition_uf
-#define ViewGetRect ViewGetRect_o49
+#define UnitUpdateObjects UnitUpdateObjects_3ff
+#define UnitUpdatePathFromServer UnitUpdatePathFromServer_wvt
+#define UnitWalkMonsters UnitWalkMonsters_ud3
+#define UnitWalkObjects UnitWalkObjects_ah
+#define UnitWalkPlayers UnitWalkPlayers_5i
+#define UnitWarpToPoint UnitWarpToPoint_r5o
+#define VideoPlay VideoPlay_zs3
+#define VideoRaiseAuxBattleNet VideoRaiseAuxBattleNet_l0
+#define ViewApplyShake ViewApplyShake_e3
+#define ViewCalcGamePosition ViewCalcGamePosition_wjj
+#define ViewCreate ViewCreate_no0
+#define ViewDestroy ViewDestroy_i05
+#define ViewDrawWorld ViewDrawWorld_5ka
+#define ViewEndShake ViewEndShake_df6
+#define ViewFreeGouraudTables ViewFreeGouraudTables_uy61
+#define ViewGetPosition ViewGetPosition_og
+#define ViewGetRect ViewGetRect_46b
 #define ViewGetShake ViewGetShake_py
-#define ViewInitGouraudTables ViewInitGouraudTables_bj3
-#define ViewSetChanged ViewSetChanged_3dz
-#define ViewSetPosition ViewSetPosition_l9
-#define ViewSetRect ViewSetRect_gtz
-#define ViewStartShake ViewStartShake_1o9
-#define ViewToggleDrawSwitch ViewToggleDrawSwitch_o93d
-#define ViewUpdate ViewUpdate_vk
-#define Wall2BuildCells Wall2BuildCells_g99
-#define Wall2FreeCells Wall2FreeCells_1j
-#define Wall2InitCells Wall2InitCells_2ho
-#define WndProcFree WndProcFree_esl
-#define WndProcRegister WndProcRegister_qyl
-#define WndProcRegisterOne WndProcRegisterOne_w14
-#define WndProcUnregister WndProcUnregister_wh
-#define WndProcUnregisterOne WndProcUnregisterOne_43
-#define WpCancel WpCancel_1ko
-#define WpDraw WpDraw_tu599t
-#define WpInit WpInit_8t
-#define WpMouseDown WpMouseDown_qua
+#define ViewInitGouraudTables ViewInitGouraudTables_8w8cc
+#define ViewSetChanged ViewSetChanged_o3q5
+#define ViewSetPosition ViewSetPosition_97h
+#define ViewSetRect ViewSetRect_64
+#define ViewStartShake ViewStartShake_al1
+#define ViewToggleDrawSwitch ViewToggleDrawSwitch_g3d
+#define ViewUpdate ViewUpdate_jc
+#define Wall2BuildCells Wall2BuildCells_oij
+#define Wall2FreeCells Wall2FreeCells_e0x
+#define Wall2InitCells Wall2InitCells_pj
+#define WndProcFree WndProcFree_j2r
+#define WndProcRegister WndProcRegister_gho
+#define WndProcRegisterOne WndProcRegisterOne_t6
+#define WndProcUnregister WndProcUnregister_gg
+#define WndProcUnregisterOne WndProcUnregisterOne_hp1
+#define WpCancel WpCancel_ke
+#define WpDraw WpDraw_ufhfyx
+#define WpInit WpInit_8f5
+#define WpMouseDown WpMouseDown_6ph
 #define WpMouseUp WpMouseUp_53
 #define WpOpenPanel WpOpenPanel_qbg
-#define WpSendClose WpSendClose_letb
-#define WpShutdown WpShutdown_d8ga
+#define WpSendClose WpSendClose_1f8
+#define WpShutdown WpShutdown_px4cz
 
 #define APPMODE_CONTINUE	0
 #define APPMODE_LAST		12
@@ -3038,8 +3034,7 @@ struct MONVOICE
  	DWORD		dwLastSound;
  	DWORD		dwLastSoundFrame;
 };
-typedef DWORD (__fastcall *PFNMISSILEFIND)(UNIT *ptUnit, UNIT *ptOther, DWORD dwContext1,
-	DWORD dwContext2);
+typedef DWORD (__fastcall *PFNMISSILEFIND)(UNIT *ptUnit, UNIT *ptOther, DWORD dwContext1, DWORD dwContext2);
 
 struct MONUNIQUE100B4080
 {
@@ -3189,8 +3184,7 @@ struct ROSTERGROUP
  	struct ROSTERGROUP	*ptNext;
 };
 
-typedef void (__fastcall *PFNPLRSTATESET)(UNIT *ptUnit, DWORD dwValue, DWORD dwValue2,
-	DWORD nState);
+typedef void (__fastcall *PFNPLRSTATESET)(UNIT *ptUnit, DWORD dwValue, DWORD dwValue2, DWORD nState);
 typedef void (__fastcall *PFNPLRSTATEEND)(UNIT *ptUnit, DWORD nState);
 
 struct PLRSTATE
@@ -3240,8 +3234,7 @@ struct COBJECTDATA
 
 typedef void (__fastcall *ptClientObjectProcess)(UNIT *ptUnit);
 typedef void (__fastcall *PFNSHRINEINIT)(UNIT *ptUnit, SHRINESTXT *ptShrineData);
-typedef void (__fastcall *PFNSHRINEUSE)(UNIT *ptUnit, UNIT *ptPlayer,
-	SHRINESTXT *ptShrineData);
+typedef void (__fastcall *PFNSHRINEUSE)(UNIT *ptUnit, UNIT *ptPlayer, SHRINESTXT *ptShrineData);
 
 struct SHRINECHART
 {
@@ -3305,8 +3298,7 @@ int __stdcall ParticleGetUpWhole(UNIT *ptUnit);
 int __stdcall ParticleGetUp(UNIT *ptUnit);
 void __stdcall ParticleSetPlace(UNIT *ptUnit, int nX, int nY, int nZ);
 void __stdcall ParticleSetSpeed(UNIT *ptUnit, DWORD dwSpeedX, DWORD dwSpeedY, DWORD dwSpeedZ, DWORD dwWhole);
-void __stdcall ParticleSetAcceleration(UNIT *ptUnit, DWORD dwAccelX, DWORD dwAccelY, DWORD dwAccelZ,
-	DWORD dwWhole);
+void __stdcall ParticleSetAcceleration(UNIT *ptUnit, DWORD dwAccelX, DWORD dwAccelY, DWORD dwAccelZ, DWORD dwWhole);
 void __stdcall ParticleSetEnd(UNIT *ptUnit, DWORD dwEndX, DWORD dwEndY, DWORD dwEndZ);
 DWORD __fastcall ParticleSetNoStepLimit(UNIT *ptUnit);
 void __stdcall ParticleUpdate(UNIT *ptUnit);
@@ -3581,60 +3573,59 @@ struct UIWIDGET
 	virtual ~UIWIDGET() = 0;
 	virtual void Draw(void) = 0;
 	virtual DWORD OnMouseWheel(_PARAMS *ptMsg) = 0;
-	virtual DWORD OnButtonDown(_PARAMS *ptMsg) = 0;
-	virtual DWORD OnButtonUp(_PARAMS *ptMsg) = 0;
+	virtual int OnMouseDown(_PARAMS *ptMsg) = 0;
+	virtual int OnMouseUp(_PARAMS *ptMsg) = 0;
 	virtual DWORD OnMouseMove(_PARAMS *ptMsg) = 0;
 	virtual DWORD OnChar(_PARAMS *ptMsg) = 0;
-	virtual DWORD OnUpKey(DWORD dwArg) = 0;
-	virtual DWORD OnDownKey(DWORD dwArg) = 0;
-	virtual DWORD OnRightKey(DWORD dwArg) = 0;
-	virtual DWORD OnLeftKey(DWORD dwArg) = 0;
-	virtual DWORD GetValue(void) = 0;
+	virtual int OnArrowUp(_PARAMS *ptMsg) = 0;
+	virtual int OnArrowDown(_PARAMS *ptMsg) = 0;
+	virtual int OnArrowRight(_PARAMS *ptMsg) = 0;
+	virtual int OnArrowLeft(_PARAMS *ptMsg) = 0;
+	virtual int GetSelection(void) = 0;
 };
 
-struct UISPINNER;
+struct SpinnerImplementation;
 
-struct UITEXTBOX : UIWIDGET
+struct SpinnerWrapper : UIWIDGET
 {
-	UITEXTBOX(int nX, int nY, DWORD dwSideBySide, PFNUIWIDGET pfnAnswer);
-	virtual ~UITEXTBOX();
+	SpinnerWrapper(int nX, int nY, DWORD dwSideBySide, PFNUIWIDGET pfnAnswer);
+	virtual ~SpinnerWrapper();
 	virtual void Draw(void);
 	virtual DWORD OnMouseWheel(_PARAMS *ptMsg);
-	virtual DWORD OnButtonDown(_PARAMS *ptMsg);
-	virtual DWORD OnButtonUp(_PARAMS *ptMsg);
+	virtual int OnMouseDown(_PARAMS *ptMsg);
+	virtual int OnMouseUp(_PARAMS *ptMsg);
 	virtual DWORD OnMouseMove(_PARAMS *ptMsg);
 	virtual DWORD OnChar(_PARAMS *ptMsg);
-	virtual DWORD OnUpKey(DWORD dwArg);
-	virtual DWORD OnDownKey(DWORD dwArg);
-	virtual DWORD OnRightKey(DWORD dwArg);
-	virtual DWORD OnLeftKey(DWORD dwArg);
-	virtual DWORD GetValue(void);
+	virtual int OnArrowUp(_PARAMS *ptMsg);
+	virtual int OnArrowDown(_PARAMS *ptMsg);
+	virtual int OnArrowRight(_PARAMS *ptMsg);
+	virtual int OnArrowLeft(_PARAMS *ptMsg);
+	virtual int GetSelection(void);
 	virtual DWORD GetStep(DWORD dwArg);
  	DWORD		field_04;
- 	UISPINNER	*ptInner;
+ 	SpinnerImplementation	*ptInner;
 };
 
-struct UIEDITBOXINNER;
+struct EditBoxImplementation;
 
-typedef BOOL (__fastcall *PFNEDITBOXKEY)(UIEDITBOXINNER *ptBox, _PARAMS *ptMsg);
+typedef BOOL (__fastcall *PFNEDITBOXKEY)(EditBoxImplementation *ptBox, _PARAMS *ptMsg);
 
-struct UIEDITBOX : UIWIDGET
+struct EditBoxWrapper : UIWIDGET
 {
-	UIEDITBOX(int nX, int nY, int nWidth, int nLines, DWORD dwMax, DWORD dwMaxLength, PFNUIWIDGET pfnAnswer,
-		DWORD dwFont);
+	EditBoxWrapper(int nX, int nY, int nWidth, int nLines, DWORD dwMax, DWORD dwMaxLength, PFNUIWIDGET pfnAnswer, DWORD dwFont);
 	void SetKeyFilter(PFNEDITBOXKEY pfnFilter);
-	virtual ~UIEDITBOX();
+	virtual ~EditBoxWrapper();
 	virtual void Draw(void);
 	virtual DWORD OnMouseWheel(_PARAMS *ptMsg);
-	virtual DWORD OnButtonDown(_PARAMS *ptMsg);
-	virtual DWORD OnButtonUp(_PARAMS *ptMsg);
+	virtual int OnMouseDown(_PARAMS *ptMsg);
+	virtual int OnMouseUp(_PARAMS *ptMsg);
 	virtual DWORD OnMouseMove(_PARAMS *ptMsg);
 	virtual DWORD OnChar(_PARAMS *ptMsg);
-	virtual DWORD OnUpKey(DWORD dwArg);
-	virtual DWORD OnDownKey(DWORD dwArg);
-	virtual DWORD OnRightKey(DWORD dwArg);
-	virtual DWORD OnLeftKey(DWORD dwArg);
-	virtual DWORD GetValue(void);
+	virtual int OnArrowUp(_PARAMS *ptMsg);
+	virtual int OnArrowDown(_PARAMS *ptMsg);
+	virtual int OnArrowRight(_PARAMS *ptMsg);
+	virtual int OnArrowLeft(_PARAMS *ptMsg);
+	virtual int GetSelection(void);
 	virtual DWORD Nothing(DWORD dwArg);
 	virtual DWORD SetText(DWORD dwArg);
 	virtual DWORD SetValue(DWORD dwArg);
@@ -3643,57 +3634,54 @@ struct UIEDITBOX : UIWIDGET
 	virtual DWORD SetKeyRepeat(DWORD dwArg);
 	virtual DWORD SetDigitsOnly(DWORD dwArg);
  	DWORD		field_04;
- 	UIEDITBOXINNER	*ptInner;
+ 	EditBoxImplementation	*ptInner;
 };
 
-struct UICHARBUTTONINNER;
+struct ButtonImplementation;
 
-struct UICHARBUTTON : UIWIDGET
+struct ButtonWrapper : UIWIDGET
 {
-	UICHARBUTTON(int nX, int nY, DWORD dwKind, PFNUIWIDGET pfnAnswer);
-	virtual ~UICHARBUTTON();
+	ButtonWrapper(int nX, int nY, DWORD dwKind, PFNUIWIDGET pfnAnswer);
+	virtual ~ButtonWrapper();
 	virtual void Draw(void);
 	virtual DWORD OnMouseWheel(_PARAMS *ptMsg);
-	virtual DWORD OnButtonDown(_PARAMS *ptMsg);
-	virtual DWORD OnButtonUp(_PARAMS *ptMsg);
+	virtual int OnMouseDown(_PARAMS *ptMsg);
+	virtual int OnMouseUp(_PARAMS *ptMsg);
 	virtual DWORD OnMouseMove(_PARAMS *ptMsg);
 	virtual DWORD OnChar(_PARAMS *ptMsg);
-	virtual DWORD OnUpKey(DWORD dwArg);
-	virtual DWORD OnDownKey(DWORD dwArg);
-	virtual DWORD OnRightKey(DWORD dwArg);
-	virtual DWORD OnLeftKey(DWORD dwArg);
-	virtual DWORD GetValue(void);
+	virtual int OnArrowUp(_PARAMS *ptMsg);
+	virtual int OnArrowDown(_PARAMS *ptMsg);
+	virtual int OnArrowRight(_PARAMS *ptMsg);
+	virtual int OnArrowLeft(_PARAMS *ptMsg);
+	virtual int GetSelection(void);
 	virtual DWORD SetEnterKey(DWORD dwArg);
  	DWORD		field_04;
- 	UICHARBUTTONINNER	*ptInner;
+ 	ButtonImplementation	*ptInner;
 };
 
-struct UILISTBOXINNER;
+struct ListBoxImplementation;
 
-struct UILISTBOX : UIWIDGET
+struct ListBoxWrapper : UIWIDGET
 {
-	UILISTBOX(int nX, int nY, int nWidth, int nHeight, int nGap, DWORD dwColour, DWORD dwFont,
-		PFNUIWIDGET pfnAnswer);
-	virtual ~UILISTBOX();
+	ListBoxWrapper(int nX, int nY, int nWidth, int nHeight, int nGap, DWORD dwColour, DWORD dwFont, PFNUIWIDGET pfnAnswer);
+	virtual ~ListBoxWrapper();
 	virtual void Draw(void);
 	virtual DWORD OnMouseWheel(_PARAMS *ptMsg);
-	virtual DWORD OnButtonDown(_PARAMS *ptMsg);
-	virtual DWORD OnButtonUp(_PARAMS *ptMsg);
+	virtual int OnMouseDown(_PARAMS *ptMsg);
+	virtual int OnMouseUp(_PARAMS *ptMsg);
 	virtual DWORD OnMouseMove(_PARAMS *ptMsg);
 	virtual DWORD OnChar(_PARAMS *ptMsg);
-	virtual DWORD OnUpKey(DWORD dwArg);
-	virtual DWORD OnDownKey(DWORD dwArg);
-	virtual DWORD OnRightKey(DWORD dwArg);
-	virtual DWORD OnLeftKey(DWORD dwArg);
-	virtual DWORD GetValue(void);
-	virtual void AddEntry(const WORD *pwszText1, const WORD *pwszText2, const WORD *pwszText3,
-		const WORD *pwszText4, const WORD *pwszText5, const WORD *pwszText6, DWORD dwValue, DWORD dwColour,
-		BOOL fListColour, DWORD dwFont);
+	virtual int OnArrowUp(_PARAMS *ptMsg);
+	virtual int OnArrowDown(_PARAMS *ptMsg);
+	virtual int OnArrowRight(_PARAMS *ptMsg);
+	virtual int OnArrowLeft(_PARAMS *ptMsg);
+	virtual int GetSelection(void);
+	virtual void AddEntry(const WORD *pwszText1, const WORD *pwszText2, const WORD *pwszText3, const WORD *pwszText4, const WORD *pwszText5, const WORD *pwszText6, DWORD dwValue, DWORD dwColour, BOOL fListColour, DWORD dwFont);
 	virtual DWORD GetEntryValue(DWORD dwLine);
 	virtual DWORD GetNumEntries(void);
 	virtual void RemoveAllEntries(void);
  	DWORD		field_04;
- 	UILISTBOXINNER	*ptInner;
+ 	ListBoxImplementation	*ptInner;
 };
 
 #define MAX_DIALOG_LINES		10
@@ -4008,12 +3996,10 @@ struct SOUNDCHANNEL
 struct SKILLSTXT;
 typedef BOOL (__fastcall *PFNTEXTDONE)(DWORD dwContext, BOOL fByInput, DWORD dwButtonDown);
 
-BOOL __fastcall ArchiveOpenFile(HD2ARCHIVE hArchive, const char *pszFileName, HANDLE *phFile,
-	BOOL fAllowMissing);
+BOOL __fastcall ArchiveOpenFile(HD2ARCHIVE hArchive, const char *pszFileName, HANDLE *phFile, BOOL fAllowMissing);
 DWORD __fastcall ArchiveCloseFile(HD2ARCHIVE hArchive, HANDLE hFile);
 BOOL __fastcall ArchiveReadFile(HD2ARCHIVE hArchive, HANDLE hFile, void *pBuffer, DWORD dwBytesToRead);
-void *__fastcall ArchiveAllocBufferAndRead(HD2ARCHIVE hArchive, const char *pszFileName,
-	DWORD *pdwSize, const char *pszFile, int nLine);
+void *__fastcall ArchiveAllocBufferAndRead(HD2ARCHIVE hArchive, const char *pszFileName, DWORD *pdwSize, const char *pszFile, int nLine);
 
 HCELFILE __fastcall ArchiveLoadCel(const char *pszName, DWORD eType);
 HCELFILE __fastcall ArchiveLoadCelWithSize(const char *pszName, DWORD *pdwSize, DWORD eType);
@@ -4081,8 +4067,7 @@ void __fastcall DFloorResetEnvFrames(void);
 void __fastcall DFloorDrawRooms(DWORD dwView);
 void __fastcall DFloorDrawTilesAbove(DWORD dwView);
 
-LIGHT *__fastcall DLightMapCreateLight(UNIT *ptUnit, int nType, int nRadius, BYTE bIntensity, BYTE bRed,
-	BYTE bGreen, BYTE bBlue);
+LIGHT *__fastcall DLightMapCreateLight(UNIT *ptUnit, int nType, int nRadius, BYTE bIntensity, BYTE bRed, BYTE bGreen, BYTE bBlue);
 void __fastcall DLightMapSetRadius(LIGHT *ptLight, int nRadius);
 void __fastcall DLightMapSetRadiusNow(LIGHT *ptLight, int nRadius);
 int __fastcall DLightMapGetRadius(LIGHT *ptLight);
@@ -4160,8 +4145,7 @@ BOOL __fastcall GameGetLeftButtonDown(void);
 BOOL __fastcall GameTestLeftButtonRepeat(void);
 void __cdecl GameCloseAutomapOrPanels(void);
 void __fastcall GameSetActEnvCycle(void);
-void __fastcall GameCreateAct(BYTE bAct, DWORD dwSeed, DWORD dwObjectSeed,
-	DWORD dwInitLevel);
+void __fastcall GameCreateAct(BYTE bAct, DWORD dwSeed, DWORD dwObjectSeed, DWORD dwInitLevel);
 void __fastcall GameSetLeaveSent(BOOL fValue);
 BOOL __fastcall GameGetLeaveSent(void);
 void __fastcall GameFreeAct(void);
@@ -4172,8 +4156,7 @@ void __fastcall GameOnPingReply(BYTE *pbCmd);
 DWORD __fastcall GameGetPing(void);
 DWORD __fastcall GameGetPingMean(void);
 int __fastcall ClientStartMode(void);
-void __stdcall GameConstructArray(void *pArray, DWORD dwSize, int nCount,
-	void *pfnConstruct);
+void __stdcall GameConstructArray(void *pArray, DWORD dwSize, int nCount, void *pfnConstruct);
 void __fastcall GameLeaveNotifyServer(void);
 void __fastcall GameQueueEndGame(void);
 void __fastcall GameSetLeave(void);
@@ -4217,14 +4200,12 @@ void __fastcall MsgSendCommandTwoWords(BYTE bCmd, WORD wArg1, WORD wArg2);
 void __fastcall MsgSendCommandThreeWords(BYTE bCmd, WORD wArg1, WORD wArg2, WORD wArg3);
 void __fastcall MsgSendCommandDword(BYTE bCmd, DWORD dwArg1);
 void __fastcall MsgSendCommandTwoDwords(BYTE bCmd, DWORD dwArg1, DWORD dwArg2);
-void __fastcall MsgSendCommandThreeDwords(BYTE bCmd, DWORD dwArg1, DWORD dwArg2,
-	DWORD dwArg3);
+void __fastcall MsgSendCommandThreeDwords(BYTE bCmd, DWORD dwArg1, DWORD dwArg2, DWORD dwArg3);
 void __fastcall MsgSendCommandFourDwords(BYTE bCmd, DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4);
 void __fastcall MsgSendPartyCommandFlag(DWORD dwCommand, DWORD dwUnitId, BOOL fFlagState);
 void __fastcall MsgSendPartyCommand(DWORD dwCommand, DWORD dwUnitId);
 void __fastcall MsgSendGuildItemMove(BYTE bSubCmd, DWORD dwItemId, BYTE bX, BYTE bY);
-void __fastcall MsgSendGuildItemPair(BYTE bSubCmd, DWORD dwCursorId, DWORD dwItemId, BYTE bX,
-	BYTE bY);
+void __fastcall MsgSendGuildItemPair(BYTE bSubCmd, DWORD dwCursorId, DWORD dwItemId, BYTE bX, BYTE bY);
 void __fastcall MsgSendGuildText(const char *pszText);
 void __fastcall MsgSendGuildSetText(BYTE bSubCmd, const char *pszText);
 void __fastcall MsgSendGuildEmblem(BYTE bIcon, BYTE bColor1, BYTE bColor2);
@@ -4255,10 +4236,8 @@ BOOL __fastcall RecordTestReplay(void);
 void __fastcall RecordSetRecordOption(void);
 void __fastcall RecordUpdateReplay(void);
 
-void __fastcall RosterAddPlayer(DWORD dwUnitId, DWORD dwClassId, char *pszName, WORD wLevel, WORD wParty,
-	WORD wUnused6, DWORD dwButton, WORD wArg8, char *pszText, char *pszText2);
-void __fastcall RosterSetLevelPartyButton(DWORD dwId, WORD wParty, WORD wLevel, WORD wUnused4,
-	DWORD dwButton);
+void __fastcall RosterAddPlayer(DWORD dwUnitId, DWORD dwClassId, char *pszName, WORD wLevel, WORD wParty, WORD wUnused6, DWORD dwButton, WORD wArg8, char *pszText, char *pszText2);
+void __fastcall RosterSetLevelPartyButton(DWORD dwId, WORD wParty, WORD wLevel, WORD wUnused4, DWORD dwButton);
 void __fastcall RosterRemovePlayer(DWORD dwUnitId);
 void __fastcall RosterFreeEntries(void);
 ROSTERINFO *__fastcall RosterGetNext(ROSTERINFO *ptRoster);
@@ -4308,10 +4287,8 @@ void __fastcall RosterSetLife(DWORD dwId, BYTE bLife);
 int __fastcall RosterGetLifeNotOwn(DWORD dwId);
 
 void __fastcall RosterPetsFreeAll(void);
-void __fastcall RosterPetsAddOrUpdate(DWORD dwId, DWORD dwOwner, DWORD dwKind,
-	DWORD dwClass);
-void __fastcall RosterPetsAddOrUpdateInfo(DWORD dwId, DWORD dwOwner, DWORD dwKind, DWORD dwClass,
-	ROSTERPETARGS *ptArgs);
+void __fastcall RosterPetsAddOrUpdate(DWORD dwId, DWORD dwOwner, DWORD dwKind, DWORD dwClass);
+void __fastcall RosterPetsAddOrUpdateInfo(DWORD dwId, DWORD dwOwner, DWORD dwKind, DWORD dwClass, ROSTERPETARGS *ptArgs);
 void __fastcall RosterPetsRemove(DWORD dwId);
 int __fastcall RosterPetsGetOwnerRelation(DWORD dwId);
 ROSTERPETARGS *__fastcall RosterPetsFindInfo(DWORD dwId);
@@ -4348,8 +4325,7 @@ void __fastcall SelectReleaseHold(void);
 void __fastcall SelectUpdateUnderCursor(void);
 void __fastcall SelectSetPetInfoValue(UNIT *ptUnit, UNIT *ptOther, DWORD dwValue);
 void __fastcall SelectSetNoSelectRect(RECT *ptRect);
-UNIT *__fastcall SelectFindSkillTarget(DWORD hSkill, UNIT *ptSelected, DWORD *pdwX, DWORD *pdwY,
-	BOOL fAtPosition);
+UNIT *__fastcall SelectFindSkillTarget(DWORD hSkill, UNIT *ptSelected, DWORD *pdwX, DWORD *pdwY, BOOL fAtPosition);
 
 void __fastcall ViewInitGouraudTables(void);
 void __fastcall ViewFreeGouraudTables(void);
@@ -4416,8 +4392,7 @@ void __fastcall WpSendClose(void);
 void __fastcall WpOpenPanel(SCMD_5C *ptCmd);
 void __fastcall CritterSpawnNear(UNIT *ptUnit, DWORD dwMissile, int nCount);
 void __fastcall CritterSpawnRoom(GAMEROOM *ptRoom);
-DWORD __fastcall CritterFindInNearRooms(UNIT *ptUnit, DWORD dwContext1, DWORD dwContext2,
-	PFNMISSILEFIND pfnFind);
+DWORD __fastcall CritterFindInNearRooms(UNIT *ptUnit, DWORD dwContext1, DWORD dwContext2, PFNMISSILEFIND pfnFind);
 void __fastcall CritterAddPlayer(UNIT *ptUnit);
 void __fastcall CritterRemovePlayer(UNIT *ptUnit);
 DWORD __fastcall CritterClearPlayers(void);
@@ -4427,14 +4402,11 @@ DWORD __fastcall NpcFindSpeechSound(WORD wKey);
 void __fastcall NpcSetSpeechAudio(DWORD dwValue);
 float __stdcall ClientCalcLengthSquared(float fX, float fY);
 int __fastcall ClientCalcCircularDistance(int nA, int nB, int nCount);
-BOOL __fastcall GuildReceiveSavePiece(BYTE *pbArg1, WORD wChunkSize, WORD wOffset, WORD wTotalSize,
-	BYTE *pbArg5);
-BOOL __fastcall GuildReceiveRosterPiece(BYTE *pbArg1, WORD wChunkSize, WORD wOffset, WORD wTotalSize,
-	BYTE *pbArg5);
+BOOL __fastcall GuildReceiveSavePiece(BYTE *pbArg1, WORD wChunkSize, WORD wOffset, WORD wTotalSize, BYTE *pbArg5);
+BOOL __fastcall GuildReceiveRosterPiece(BYTE *pbArg1, WORD wChunkSize, WORD wOffset, WORD wTotalSize, BYTE *pbArg5);
 DWORD __fastcall GuildGetData(void);
 BOOL __fastcall GuildReceiveCounter(BYTE bCounter, BYTE *pbArg2);
-BOOL __fastcall GuildReceivePostPiece(WORD wSize, WORD wOffset, WORD wTotalSize,
-	BYTE *pbArg4);
+BOOL __fastcall GuildReceivePostPiece(WORD wSize, WORD wOffset, WORD wTotalSize, BYTE *pbArg4);
 BOOL __fastcall GuildReceivePost(BYTE *pbArg1);
 PFNHELLFATAL __fastcall FaultSetAssertHook(PFNHELLFATAL pfnHook);
 void __fastcall FaultAddMessageSource(PFNLNGLOAD pfnLoad);
@@ -4480,9 +4452,7 @@ void __fastcall SkillsSetUnitMissileLight(UNIT *ptUnit, DWORD dwMissile);
 void __fastcall SkillsOnSelectedSkillUse(UNIT *ptUnit);
 void __fastcall SkillsOnModeStartAtUnit(UNIT *ptUnit, UNITMODEARGS *ptArgs);
 void __fastcall SkillsOnModeStartAtPlace(UNIT *ptUnit, UNITMODEARGS *ptArgs);
-void __fastcall SkillsSpawnMissileCircleAtUnit(UNIT *ptUnit, UNIT *ptCenter, DWORD dwMissile,
-	DWORD dwMissile2,
-	DWORD dwLevel, DWORD dwVelocity);
+void __fastcall SkillsSpawnMissileCircleAtUnit(UNIT *ptUnit, UNIT *ptCenter, DWORD dwMissile, DWORD dwMissile2, DWORD dwLevel, DWORD dwVelocity);
 void __fastcall SkillsUpdateActiveStates(UNIT *ptUnit);
 void __fastcall SkillsSpawnMissileSpread(UNIT *ptUnit, CMISSILEARGS *ptCreate, int nSpread, int nCount);
 UNIT *__fastcall SkillsFindNextTarget(SKILLFINDTARGET *ptTarget);
@@ -4490,8 +4460,7 @@ BOOL __fastcall SkillsSetModeAtTarget(UNIT *ptUnit, UNIT *ptTarget);
 UNIT *__fastcall SkillsFindNextUnitInRange(UNIT *ptUnit, DWORD dwUnitId, int nRange, DWORD dwFlags);
 int __fastcall SkillsCountUnitsInRange(UNIT *ptUnit, int nRange);
 void __fastcall SkillsSetMissileSlowerByPercent(UNIT *ptMissile, int nPercent);
-void __fastcall SkillsSpawnMissilesAroundAim(UNIT *ptUnit, DWORD dwMissile, DWORD dwCount, DWORD dwSpread,
-	DWORD dwLevel);
+void __fastcall SkillsSpawnMissilesAroundAim(UNIT *ptUnit, DWORD dwMissile, DWORD dwCount, DWORD dwSpread, DWORD dwLevel);
 void __fastcall SkillsCreateDelayEvent(UNIT *ptUnit);
 
 void __fastcall SkillsAmaOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel);
@@ -4574,17 +4543,13 @@ void __fastcall UICmdTblRegisterKeyHandlers(DWORD dwRegister, DWORD dwLift);
 void __fastcall UIDialogInit(void);
 void __fastcall UIDialogShutdown(void);
 void __fastcall UIDialogAddWidget(DIALOG *pDialog, UIWIDGET *ptWidget, DWORD dwUnused3, DWORD dwUnused4);
-DIALOG *__fastcall UIDialogCreateWithBackground(int nX, int nY, PFNUIWIDGET pfnAnswer, DWORD dwOutside,
-	int nMenu, DWORD dwTakeChars);
-DIALOG *__fastcall UIDialogCreateWithFrame(int nX, int nY, PFNUIWIDGET pfnAnswer, PFNUIWIDGET pfnOutside,
-	DWORD dwTakeChars, DWORD dwTopByUnselectable, BOOL bAutoSize, int nWidth, int nHeight,
-		DWORD dwNoCancelKey, DWORD dwTakeGameKeys);
+DIALOG *__fastcall UIDialogCreateWithBackground(int nX, int nY, PFNUIWIDGET pfnAnswer, DWORD dwOutside, int nMenu, DWORD dwTakeChars);
+DIALOG *__fastcall UIDialogCreateWithFrame(int nX, int nY, PFNUIWIDGET pfnAnswer, PFNUIWIDGET pfnOutside, DWORD dwTakeChars, DWORD dwTopByUnselectable, BOOL bAutoSize, int nWidth, int nHeight, DWORD dwNoCancelKey, DWORD dwTakeGameKeys);
 void __fastcall UIDialogDestroy(DIALOG *hDialog);
 DWORD __fastcall UIDialogDraw(DIALOG *pDialog);
 void __fastcall UIDialogSetHighlightLine(DIALOG *pDialog, int index);
 void __fastcall UIDialogSetHighlightMode(DIALOG *pDialog, DWORD dwHighlight);
-void __fastcall UIDialogAddLine(DIALOG *pDialog, const WCHAR *pwszText, int nHeight, DWORD dwArg4,
-	DWORD BaseColor, DWORD dwFont, PFNUIWIDGET pfnAnswer, BOOL bSelectable);
+void __fastcall UIDialogAddLine(DIALOG *pDialog, const WCHAR *pwszText, int nHeight, DWORD dwArg4, DWORD BaseColor, DWORD dwFont, PFNUIWIDGET pfnAnswer, BOOL bSelectable);
 int __fastcall UIDialogGetHighlightLine(DIALOG *pDialog);
 BOOL __fastcall UIDialogGetCount(void);
 
@@ -4674,12 +4639,10 @@ void __fastcall UINPCMenuOnLeaveTown(UNIT *ptUnit);
 void __fastcall UINPCMenuOnQuestMessage(SCMD_49 *ptCmd);
 void __fastcall UINPCMenuCopyQuestRecord(BYTE *pbData);
 void __fastcall UINPCMenuOnInteractionStop(BYTE bUnitType, DWORD dwUnitId);
-void __fastcall UINPCMenuOnInteractionStart(BYTE bUnitType, DWORD dwUnitId, BYTE *pbArg3,
-	BYTE bArg4);
+void __fastcall UINPCMenuOnInteractionStart(BYTE bUnitType, DWORD dwUnitId, BYTE *pbArg3, BYTE bArg4);
 void __fastcall UINPCMenuSetTradePageRefresh(UNIT *hUnit);
 void __fastcall UINPCMenuClosePanelAndEnd(void);
-BOOL __fastcall UINPCMenuStartTransaction(UNIT *ptPlayer, UNIT *hItem, BOOL fOwn, int nX, int nY,
-	DWORD dwFromGrid);
+BOOL __fastcall UINPCMenuStartTransaction(UNIT *ptPlayer, UNIT *hItem, BOOL fOwn, int nX, int nY, DWORD dwFromGrid);
 void __fastcall UINPCMenuOnCursorItemFreed(DWORD dwItemId);
 void __fastcall UINPCMenuOnGridItemLeft(DWORD dwItemId);
 void __fastcall UINPCMenuOnBodyItemLeft(DWORD dwItemId);
@@ -4687,8 +4650,7 @@ void __fastcall UINPCMenuOnBodyItemPut(DWORD dwItemId);
 void __fastcall UINPCMenuOnGridItemPut(DWORD dwItemId);
 void __fastcall UINPCMenuOnBeltItemPut(DWORD dwItemId);
 void __fastcall UINPCMenuOnNpcItemRemoved(DWORD dwItemId);
-BOOL __fastcall UINPCMenuFormatItemPrice(UNIT *ptItem, DWORD dwOwn, DWORD *pdwValue, WORD *pwszOut,
-	int nMax);
+BOOL __fastcall UINPCMenuFormatItemPrice(UNIT *ptItem, DWORD dwOwn, DWORD *pdwValue, WORD *pwszOut, int nMax);
 BOOL __fastcall UINPCMenuTestStateSet(void);
 DWORD __fastcall UINPCMenuGetActiveId(DWORD *pdwId);
 void __fastcall UINPCMenuEndInteractionForId(DWORD dwId);
@@ -4772,8 +4734,7 @@ void __fastcall UIShowItemsDraw(void);
 
 WORD __fastcall UISkillDescGetNameStringIndex(int nSkill);
 void __fastcall UISkillDescDrawTreeHint(int nSkill, int nLevel, int nX, int nY);
-void __fastcall UISkillDescDrawButtonHint(int nSkill, DWORD dwColor, int nLevel, int nX,
-	int nY);
+void __fastcall UISkillDescDrawButtonHint(int nSkill, DWORD dwColor, int nLevel, int nX, int nY);
 void __fastcall UISkillDescDrawRequiredHint(int nSkill, int nLevel, int nX, int nY);
 void __fastcall UISkillDescDrawSheetSkills(void);
 int __fastcall UISkillDescCalcSheetRating(BOOL fLeft);
@@ -4793,9 +4754,7 @@ HCELFILE __fastcall UISpellselGetClassIconCel(void);
 void __fastcall UISpellselSetLeftShown(DWORD dwValue);
 DWORD __fastcall UISpellselCalcIconMode(UNIT *ptUnit, DWORD dwSkill);
 void __fastcall UISpellselDrawSkillHint(SKILLSTXT *ptSkill, DWORD dwIconMode, DWORD dwLevel, int nX, int nY);
-void __fastcall UISpellselDrawSkillIcon(HCELFILE hCelFile, SKILLSTXT *ptSkill, DWORD dwIconMode, int nX,
-	int nY,
-	DWORD dwLeftSkill);
+void __fastcall UISpellselDrawSkillIcon(HCELFILE hCelFile, SKILLSTXT *ptSkill, DWORD dwIconMode, int nX, int nY, DWORD dwLeftSkill);
 void __fastcall UISpellselDraw(void);
 DWORD __fastcall UISpellselGetNumScrollIdentify(void);
 DWORD __fastcall UISpellselGetNumScrollTownportal(void);
@@ -4910,12 +4869,9 @@ DWORD __fastcall UnitFindRoom(int nX, int nY);
 void __fastcall UnitWarpToPoint(UNIT *hUnit, int nX, int nY, DWORD dwArg4);
 UNIT *__fastcall UnitCreateById(DWORD dwId, DWORD dwClass, int nX, int nY, DWORD eTOU, DWORD dwItemMode);
 UNIT *__fastcall UnitCreatePlayer(DWORD dwId, DWORD dwClass, int nX, int nY, BYTE *pbArg5);
-UNIT *__fastcall UnitCreateObject(DWORD dwId, DWORD dwClass, int nX, int nY, DWORD eTOU, DWORD dwItemMode,
-	BYTE bMode, BYTE bArg8);
-UNIT *__fastcall UnitCreateMonster(CUNITNEWARGS *ptArgs, BYTE *pbArg2, BYTE *pbArg3, WORD wNameNumber,
-	DWORD dwClientMade);
-UNIT *__fastcall UnitCreateWithClientId(DWORD dwClass, int nX, int nY, DWORD eTOU,
-	DWORD dwItemMode);
+UNIT *__fastcall UnitCreateObject(DWORD dwId, DWORD dwClass, int nX, int nY, DWORD eTOU, DWORD dwItemMode, BYTE bMode, BYTE bArg8);
+UNIT *__fastcall UnitCreateMonster(CUNITNEWARGS *ptArgs, BYTE *pbArg2, BYTE *pbArg3, WORD wNameNumber, DWORD dwClientMade);
+UNIT *__fastcall UnitCreateWithClientId(DWORD dwClass, int nX, int nY, DWORD eTOU, DWORD dwItemMode);
 void __fastcall UnitAdjustRoomPlayerUnits(UNIT *ptUnit, BYTE bOld, BYTE bNew);
 void __fastcall UnitCreateRoomPresets(GAMEROOM *ptRoom);
 DWORD __fastcall UnitInitTables(void);
@@ -4967,8 +4923,7 @@ void __fastcall FriendlyNothingFourth(DWORD dwUnit, DWORD dwTarget);
 
 DWORD __fastcall ItemSetStatLights(UNIT *ptUnit, DWORD dwItem);
 void __fastcall ItemSetListStatLights(UNIT *ptUnit, DWORD dwItem, DWORD dwClearList);
-void __fastcall ItemRemoveStatsFromUnit(UNIT *hItem, UNIT *hUnit, DWORD dwArg3,
-	DWORD dwClampToMax);
+void __fastcall ItemRemoveStatsFromUnit(UNIT *hItem, UNIT *hUnit, DWORD dwArg3, DWORD dwClampToMax);
 void __fastcall ItemChangeMode(UNIT *ptUnit, DWORD hRoom, int nX, int nY, int nMode, BOOL fNewItem);
 void __fastcall ItemDestroy(UNIT *ptUnit);
 void __fastcall ItemUpdate(UNIT *ptUnit);
@@ -5012,8 +4967,7 @@ int __fastcall ItemCalcWeaponAttackRate(UNIT *hItem);
 void __fastcall ItemRemoveWornItems(UNIT *ptUnit);
 
 void __fastcall MissileSetLightSwitch(DWORD dwValue);
-void __fastcall MissileCreateUnitData(UNIT *ptUnit, DWORD hRoom, int nX, int nY,
-	DWORD dwClass);
+void __fastcall MissileCreateUnitData(UNIT *ptUnit, DWORD hRoom, int nX, int nY, DWORD dwClass);
 void __fastcall MissileDestroyUnit(UNIT *ptUnit);
 void __fastcall MissileSpawnOnDisc(UNIT *ptUnit, int nX, int nY, int nRadius, DWORD dwMissile, DWORD dwOneIn);
 void __fastcall MissileSpawnRing(UNIT *ptUnit, DWORD dwMissile, int nKind);
@@ -5021,8 +4975,7 @@ void __fastcall MissileUpdate(UNIT *ptUnit);
 UNIT *__fastcall MissileSpawnFromArgs(CMISSILEARGS *ptCreate);
 UNIT *__fastcall MissileSpawnAtPosition(UNIT *ptUnit, DWORD dwMissile, int nX, int nY, DWORD dwLevel);
 UNIT *__fastcall MissileSpawnTowardsPosition(UNIT *ptUnit, DWORD dwMissile, int nX, int nY, DWORD dwLevel);
-UNIT *__fastcall MissileSpawnWithParticles(UNIT *ptUnit, DWORD dwMissile, DWORD dwX, DWORD dwY,
-	DWORD dwLevel, DWORD dwFallHeight);
+UNIT *__fastcall MissileSpawnWithParticles(UNIT *ptUnit, DWORD dwMissile, DWORD dwX, DWORD dwY, DWORD dwLevel, DWORD dwFallHeight);
 
 extern struct MONREGIONBLOCK sgtMonRegionBlock;
 void __fastcall MonRegionInit(void);
@@ -5030,8 +4983,7 @@ void __fastcall MonRegionRegenerate(DWORD dwSeed);
 DWORD *__fastcall MonRegionGet(BOOL *pfMade);
 
 DWORD __fastcall MonsterGetSkillStartSound(UNIT *ptUnit, DWORD dwClass, DWORD dwDefault, DWORD dwLevel);
-DWORD __fastcall MonsterSelectSkillOverlay(UNIT *ptUnit, DWORD dwClass, DWORD dwDefault,
-	DWORD dwLevel);
+DWORD __fastcall MonsterSelectSkillOverlay(UNIT *ptUnit, DWORD dwClass, DWORD dwDefault, DWORD dwLevel);
 CMONSTERDATA *__fastcall MonsterCreateData(WORD wFlags);
 const WORD *__fastcall MonsterGetName(CMONSTERDATA *ptMonData);
 void __fastcall MonsterSetName(CMONSTERDATA *ptMonData, const WORD *pwszName);
@@ -5084,8 +5036,7 @@ void __fastcall PlayerCreate(UNIT *ptUnit, DWORD hRoom, int nX, int nY);
 void __fastcall PlayerDestroy(UNIT *ptUnit);
 void __fastcall PlayerUpdate(UNIT *ptUnit);
 DWORD __fastcall PlayerOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptArgs, DWORD dwForce);
-BOOL __fastcall PlayerTestSkillInReach(DWORD hSkill, UNIT *hTarget, DWORD *pdwArg3,
-	DWORD *pdwArg4);
+BOOL __fastcall PlayerTestSkillInReach(DWORD hSkill, UNIT *hTarget, DWORD *pdwArg3, DWORD *pdwArg4);
 void __fastcall PlayerSetButtonUp(void);
 BOOL __fastcall PlayerOnMouseButton(DWORD dwButton, DWORD dwX, DWORD dwY, WORD wFlags);
 void __fastcall PlayerRemoveBodyItems(SCMD_67 *ptCmd);
@@ -5103,8 +5054,7 @@ void __fastcall PlrSkillsOnDrawBeforeMonster(UNIT *ptUnit, DWORD dwLight);
 void __fastcall PlrSkillsOnDrawAfterPlayer(UNIT *ptUnit, DWORD dwLight);
 void __fastcall PlrSkillsUpdateStatesFromServer(UNIT *ptUnit, BYTE *pbData);
 void __fastcall PlrSkillsAddState(UNIT *ptUnit, DWORD dwState, DWORD dwValue);
-void __fastcall PlrSkillsAddStateTwoValues(UNIT *ptUnit, DWORD dwState, DWORD dwValue,
-	DWORD dwValue2);
+void __fastcall PlrSkillsAddStateTwoValues(UNIT *ptUnit, DWORD dwState, DWORD dwValue, DWORD dwValue2);
 
 void __fastcall UnitInitGFX(UNIT *ptUnit);
 void __fastcall UnitGfxDraw(UNIT *ptUnit, DWORD dwLight, DWORD dwUnused3);
@@ -5112,9 +5062,7 @@ void __fastcall UnitGfxDraw(UNIT *ptUnit, DWORD dwLight, DWORD dwUnused3);
 void __fastcall UnitModeRemoveStaleTarget(UNIT *hUnit);
 void __fastcall UnitModeSnapToSquare(UNIT *ptUnit);
 DWORD __fastcall UnitModeFindPathToPoint(UNIT *ptUnit, DWORD dwX, DWORD dwY);
-void __fastcall UnitModeApplyServerPosition(UNIT *ptUnit, DWORD dwServerX, DWORD dwServerY,
-	DWORD dwToleranceKind,
-	DWORD dwTargetX, DWORD dwTargetY);
+void __fastcall UnitModeApplyServerPosition(UNIT *ptUnit, DWORD dwServerX, DWORD dwServerY, DWORD dwToleranceKind, DWORD dwTargetX, DWORD dwTargetY);
 void __fastcall UnitModeWalkToPoint(UNIT *hUnit, int nX, int nY);
 DWORD __fastcall UnitModeFindPathToUnit(UNIT *ptUnit, DWORD eTOU, DWORD dwId);
 BOOL __fastcall UnitModeUpdateWalkStep(UNIT *hUnit);
@@ -5210,8 +5158,7 @@ void __fastcall SoundInstRemoveUnitMaybeStop(DWORD hInst, UNIT *hUnit, BOOL fFor
 void __fastcall SoundInstStopByHandle(DWORD hInst);
 DWORD __fastcall SoundInstFindHandleBySound(int eSound);
 void __fastcall SoundInstSetHandlePlace(DWORD hInst, int nX, int nY, int nZ);
-DWORD __fastcall SoundInstCreateOrReuse(int eSound, UNIT *hUnit, DWORD dwDelay, DWORD dwFlags,
-	DWORD dwStream);
+DWORD __fastcall SoundInstCreateOrReuse(int eSound, UNIT *hUnit, DWORD dwDelay, DWORD dwFlags, DWORD dwStream);
 int __fastcall SoundInstGetVolume(DWORD hInst);
 void __fastcall SoundInstSetVolume(DWORD hInst, int nVolume);
 void __fastcall SoundInstFadeToVolume(DWORD hInst, int nVolume, DWORD dwFadeBeginDelay, DWORD dwFadeTicks);
@@ -5236,8 +5183,7 @@ void __fastcall SoundInstToggleSpeech(void);
 
 void __fastcall SoundSongInit(void);
 void __fastcall SoundSongUpdate(DWORD dwTick);
-DWORD __fastcall SoundSongScheduleQuest(int eSound, DWORD dwDelay, DWORD dwLength, DWORD nBlock, int eVoice,
-	DWORD dwVoiceDelay, BOOL fVoice);
+DWORD __fastcall SoundSongScheduleQuest(int eSound, DWORD dwDelay, DWORD dwLength, DWORD nBlock, int eVoice, DWORD dwVoiceDelay, BOOL fVoice);
 void __fastcall SoundSongDelayQuestUnitSound(DWORD dwDelay, BOOL fVoice);
 DWORD __fastcall SoundSongRollBelow(DWORD nRange);
 DWORD __fastcall SoundSongRollBetween(DWORD dwFrom, DWORD dwTo);
@@ -5280,9 +5226,7 @@ void __fastcall GfxUnitSetAllModesLoaded(UNIT *ptUnit, BYTE bLoaded);
 void __fastcall GfxUpdateNearSets(DWORD dwArg);
 PARTICLE *__fastcall GfxUnitGetParticle(UNIT *ptUnit);
 void __fastcall GfxUnitSetParticle(UNIT *ptUnit, PARTICLE *ptParticle);
-void __fastcall GfxUnitAddOverlay(UNIT *ptUnit, DWORD dwOverlay, DWORD dwType, DWORD dwFrameRange,
-	DWORD dwArg5,
-	DWORD dwArg6, DWORD dwArg7, DWORD dwRateRange);
+void __fastcall GfxUnitAddOverlay(UNIT *ptUnit, DWORD dwOverlay, DWORD dwType, DWORD dwFrameRange, DWORD dwArg5, DWORD dwArg6, DWORD dwArg7, DWORD dwRateRange);
 void __fastcall GfxUnitRemoveOverlayClass(UNIT *ptUnit, DWORD dwUnused2, DWORD dwOverlay);
 void __fastcall GfxUnitRemoveAllOverlays(UNIT *ptUnit);
 void __fastcall GfxInfoSetFirstShift(DWORD dwGfx, DWORD dwFirstShift);
@@ -5292,8 +5236,7 @@ DWORD __fastcall GfxInfoGetShift(DWORD dwGfx);
 void __fastcall GfxUnitLoadSet(UNIT *ptUnit, DWORD dwArg2);
 void __fastcall GfxUnitSetTypeModesNotLoaded(UNIT *ptUnit, int nArg2);
 void __fastcall GfxUnitLoadCelOffsets(UNIT *ptUnit, DWORD dwComponent, int *pnX, int *pnY);
-BOOL __fastcall GfxUnitTestPointOnPicture(UNIT *ptUnit, int nUnitX, int nUnitY, int nX,
-	int nY);
+BOOL __fastcall GfxUnitTestPointOnPicture(UNIT *ptUnit, int nUnitX, int nUnitY, int nX, int nY);
 BOOL __fastcall GfxUnitTestOnScreen(UNIT *ptUnit, int nX, int nY, DWORD dwUnused4);
 void __fastcall GfxLoadActCofTable(BYTE bAct);
 void __fastcall GfxLoadPlayerCofTable(void);
@@ -5313,31 +5256,22 @@ DWORD __fastcall GfxUtil100d25b0(UNIT *ptUnit);
 DWORD __fastcall GFXUTILUnitGetMode(UNIT *ptUnit);
 DWORD __fastcall GFXUTILUnitGetClass(UNIT *ptUnit);
 DWORD __fastcall GFXUTILUnitGetDrawInventory(UNIT *ptUnit);
-void __fastcall GFXUTILUnitGetCelSize(UNIT *ptUnit, DWORD dwDirection, DWORD dwFrame, DWORD *pdwWidth,
-	DWORD *pdwHeight);
+void __fastcall GFXUTILUnitGetCelSize(UNIT *ptUnit, DWORD dwDirection, DWORD dwFrame, DWORD *pdwWidth, DWORD *pdwHeight);
 BOOL __fastcall GFXUTILUnitTestCelOnScreen(UNIT *ptUnit, int nX, int nY);
 BOOL __fastcall GFXUTILCelTestOnScreen(D2CEL *hCel, int nX, int nY, BOOL fWiden);
 BOOL __fastcall GfxUtil100d2e70(UNIT *ptUnit, int eComponent);
-DWORD __fastcall GFXUTILUnitGetCelContext(D2CELCONTEXT *ptCelContext, UNIT *ptUnit, DWORD dwCelFile,
-	DWORD dwDirection,
-	DWORD dwFrame, DWORD *pdwArg6, BYTE bComponent, DWORD dwMode);
-DWORD __fastcall GFXUTILPopSlotGetCelContext(D2CELCONTEXT *ptCelContext, DWORD dwDirection, DWORD dwFrame,
-	int eComponent, DWORD dwMode, DWORD dwWClass, GFXCOFDATA *ptCofData, MONPOPSLOT *ptSlot,
-	MONSTATS *ptUnused9, DWORD dwVariation);
+DWORD __fastcall GFXUTILUnitGetCelContext(D2CELCONTEXT *ptCelContext, UNIT *ptUnit, DWORD dwCelFile, DWORD dwDirection, DWORD dwFrame, DWORD *pdwArg6, BYTE bComponent, DWORD dwMode);
+DWORD __fastcall GFXUTILPopSlotGetCelContext(D2CELCONTEXT *ptCelContext, DWORD dwDirection, DWORD dwFrame, int eComponent, DWORD dwMode, DWORD dwWClass, GFXCOFDATA *ptCofData, MONPOPSLOT *ptSlot, MONSTATS *ptUnused9, DWORD dwVariation);
 GFXCOFHEADER *__fastcall GFXUTILCofGetHeader(BYTE *lpbCofData);
 DWORD __fastcall GFXUTILCofHasLayerDrawMode(BYTE *lpbCofData, int eComponent);
 DWORD __fastcall GFXUTILCofTestLayerShadow(BYTE *lpbCofData, int eComponent);
-BYTE *__fastcall GFXUTILCofGetFrameComponents(BYTE *lpbCofData, DWORD dwDirection,
-	DWORD dwFrame);
+BYTE *__fastcall GFXUTILCofGetFrameComponents(BYTE *lpbCofData, DWORD dwDirection, DWORD dwFrame);
 DWORD __fastcall GFXUTILCofGetLayerDrawMode(BYTE *lpbCofData, int eComponent);
 BOOL __fastcall GFXUTILUnitHasSets(UNIT *ptUnit);
 BYTE __fastcall GFXUTILUnitGetModeLoaded(UNIT *ptUnit, int eComponent);
 void __fastcall GFXUTILUnitSetModeLoaded(UNIT *ptUnit, int eComponent, BYTE bValue);
-void __fastcall GFXUTILUnitUpdateDirection(UNIT *ptUnit, DWORD dwMode, DWORD *pnDirection, DWORD *pdwArg4,
-	DWORD *pdwArg5, DWORD dwDirections, BOOL fConvertDirection);
-int __fastcall GFXUTILUnitCountComponentCels(UNIT *ptUnit, GFXCOFHEADER *ptCofHeader, BYTE *lpbCompByte,
-	int *pnMax,
-	DWORD dwDirection, DWORD dwFrame);
+void __fastcall GFXUTILUnitUpdateDirection(UNIT *ptUnit, DWORD dwMode, DWORD *pnDirection, DWORD *pdwArg4, DWORD *pdwArg5, DWORD dwDirections, BOOL fConvertDirection);
+int __fastcall GFXUTILUnitCountComponentCels(UNIT *ptUnit, GFXCOFHEADER *ptCofHeader, BYTE *lpbCompByte, int *pnMax, DWORD dwDirection, DWORD dwFrame);
 BOOL __fastcall GFXUTILUnitGetOwnDrawMode(UNIT *ptUnit, int *pnDrawMode, DWORD dwIndex);
 BYTE *__fastcall GFXUTILUnitGetComponentColors(UNIT *ptUnit, int eComponent, BYTE *pbShift);
 DWORD __fastcall GFXUTILUnitTestComponentSelect(UNIT *ptUnit, int eComponent);

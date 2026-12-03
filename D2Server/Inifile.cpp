@@ -125,8 +125,7 @@ static void __fastcall IniAddAccept(DWORD dwNet, int nBits)
 	if (sgtRealm.nAccept >= MAX_ACCEPT)
 	{
 		tAddress.s_addr = dwNet;
-		ServerLog(TRUE, "Unable to add ip (%s) to accept list - maximum accept list size is %d",
-			inet_ntoa(tAddress), MAX_ACCEPT);
+		ServerLog(TRUE, "Unable to add ip (%s) to accept list - maximum accept list size is %d", inet_ntoa(tAddress), MAX_ACCEPT);
 		return;
 	}
 	for (i = 0; i < sgtRealm.nAccept; i++)
@@ -218,9 +217,7 @@ BOOL __fastcall IniRead(void)
 			pch = strchr(pszToken, ']');
 			if (!pch)
 			{
-				ServerLog(TRUE,
-					"[INIFILE]  Error parsing line (%d) -- Missing close bracket in section header.",
-					nLine);
+				ServerLog(TRUE, "[INIFILE]  Error parsing line (%d) -- Missing close bracket in section header.", nLine);
 				continue;
 			}
 			*pch = 0;
@@ -253,8 +250,7 @@ BOOL __fastcall IniRead(void)
 			psz = IniGetQuoted(psz, pszToken);
 			if (!*pszToken)
 			{
-				ServerLog(TRUE, "[INIFILE]  Error parsing line (%d)  -- Unable to read realm description.",
-					nLine);
+				ServerLog(TRUE, "[INIFILE]  Error parsing line (%d)  -- Unable to read realm description.", nLine);
 				break;
 			}
 			StormSStrCopy(sgtRealm.szDesc, pszToken, 128);
@@ -265,8 +261,7 @@ BOOL __fastcall IniRead(void)
 			psz = IniGetQuoted(psz, pszToken);
 			if (!*pszToken)
 			{
-				ServerLog(TRUE,
-					"[INIFILE]  Error parsing line (%d)  -- Unable to read admin password.", nLine);
+				ServerLog(TRUE, "[INIFILE]  Error parsing line (%d)  -- Unable to read admin password.", nLine);
 				break;
 			}
 			StormSStrCopy(sgtRealm.szAdminPass, pszToken, 16);
@@ -277,8 +272,7 @@ BOOL __fastcall IniRead(void)
 			psz = IniGetQuoted(psz, pszToken);
 			if (!*pszToken)
 			{
-				ServerLog(TRUE,
-					"[INIFILE]  Error parsing line (%d)  -- Unable to read admin password.", nLine);
+				ServerLog(TRUE, "[INIFILE]  Error parsing line (%d)  -- Unable to read admin password.", nLine);
 				break;
 			}
 			StormSStrCopy(sgtRealm.szPublicPass, pszToken, 16);
@@ -289,8 +283,7 @@ BOOL __fastcall IniRead(void)
 			psz = IniGetQuoted(psz, pszToken);
 			if (!*pszToken)
 			{
-				ServerLog(TRUE,
-					"[INIFILE]  Error parsing line (%d)  -- Unable to read battle net ip.", nLine);
+				ServerLog(TRUE, "[INIFILE]  Error parsing line (%d)  -- Unable to read battle net ip.", nLine);
 				break;
 			}
 			StormSStrCopy(sgtRealm.szBnetIp, pszToken, 1024);
@@ -326,21 +319,17 @@ BOOL __fastcall IniRead(void)
 				dwAddress = inet_addr(pszToken);
 				if (dwAddress == INADDR_NONE)
 				{
-					ServerLog(TRUE,
-						"[INIFILE]  Error parsing line (%d)  -- Unable to read character server ip.", nLine);
+					ServerLog(TRUE, "[INIFILE]  Error parsing line (%d)  -- Unable to read character server ip.", nLine);
 					break;
 				}
 				fRead = TRUE;
 				if (!IniAddCharServ(dwAddress))
 				{
-					ServerLog(TRUE,
-						"[INIFILE]  Error parsing line (%d)  -- Exceeded maximum # of character servers.",
-						nLine);
+					ServerLog(TRUE, "[INIFILE]  Error parsing line (%d)  -- Exceeded maximum # of character servers.", nLine);
 					break;
 				}
 				tAddress.s_addr = dwAddress;
-				ServerLog(TRUE, "[INIFILE]  KEYWORD:CSIP(%d)      VALUE:%s", sgtRealm.nCharServ,
-					inet_ntoa(tAddress));
+				ServerLog(TRUE, "[INIFILE]  KEYWORD:CSIP(%d)      VALUE:%s", sgtRealm.nCharServ, inet_ntoa(tAddress));
 				psz = IniGetToken(psz, pszToken, ",");
 			}
 			if (!fRead)
@@ -362,22 +351,19 @@ BOOL __fastcall IniRead(void)
 					*pch = 0;
 					if (!IniGetNumber(pch + 1, &nBits))
 					{
-						ServerLog(TRUE,
-							"[INIFILE]  Error parsing line (%d)  -- Unable to read acceptlist ip.", nLine);
+						ServerLog(TRUE, "[INIFILE]  Error parsing line (%d)  -- Unable to read acceptlist ip.", nLine);
 						break;
 					}
 					if (nBits < 0 || nBits > 32)
 					{
-						ServerLog(TRUE,
-							"[INIFILE]  Error parsing line (%d)  -- Unable to read acceptlist ip.", nLine);
+						ServerLog(TRUE, "[INIFILE]  Error parsing line (%d)  -- Unable to read acceptlist ip.", nLine);
 						break;
 					}
 				}
 				dwAddress = inet_addr(pszToken);
 				if (dwAddress == INADDR_NONE)
 				{
-					ServerLog(TRUE,
-						"[INIFILE]  Error parsing line (%d)  -- Unable to read acceptlist ip.", nLine);
+					ServerLog(TRUE, "[INIFILE]  Error parsing line (%d)  -- Unable to read acceptlist ip.", nLine);
 					break;
 				}
 				fRead = TRUE;
@@ -406,8 +392,7 @@ BOOL __fastcall IniRead(void)
 					break;
 				}
 			}
-			ServerLog(TRUE,
-				"[INIFILE]  Error parsing line (%d)  -- Invalid value for MULTICLIENT key.", nLine);
+			ServerLog(TRUE, "[INIFILE]  Error parsing line (%d)  -- Invalid value for MULTICLIENT key.", nLine);
 			break;
 
 		case 11:
@@ -419,8 +404,7 @@ BOOL __fastcall IniRead(void)
 			}
 			if (sgtRealm.nAnnounce >= MAX_ANNOUNCE)
 			{
-				ServerLog(TRUE, "[INIFILE]  Error parsing line (%d)  -- Exceeded maximum # of announcements.",
-					nLine);
+				ServerLog(TRUE, "[INIFILE]  Error parsing line (%d)  -- Exceeded maximum # of announcements.", nLine);
 				break;
 			}
 			StormSStrCopy(sgtRealm.aszAnnounce[sgtRealm.nAnnounce++], pszToken, ANNOUNCE_LEN);
@@ -553,8 +537,7 @@ BOOL __fastcall IniDeleteAnnounce(int nIndex)
 		return FALSE;
 	sgtRealm.nAnnounce--;
 	if (nIndex < sgtRealm.nAnnounce)
-		memmove(sgtRealm.aszAnnounce[nIndex], sgtRealm.aszAnnounce[nIndex + 1],
-			(sgtRealm.nAnnounce - nIndex) * ANNOUNCE_LEN);
+		memmove(sgtRealm.aszAnnounce[nIndex], sgtRealm.aszAnnounce[nIndex + 1], (sgtRealm.nAnnounce - nIndex) * ANNOUNCE_LEN);
 	return TRUE;
 }
 
@@ -580,8 +563,7 @@ BOOL __fastcall IniInsertAnnounce(int nIndex, const char *pszText)
 	if (nIndex < 0 || nIndex > sgtRealm.nAnnounce || sgtRealm.nAnnounce >= MAX_ANNOUNCE)
 		return FALSE;
 	if (nIndex < sgtRealm.nAnnounce - 1)
-		memmove(sgtRealm.aszAnnounce[nIndex + 1], sgtRealm.aszAnnounce[nIndex],
-			(sgtRealm.nAnnounce - nIndex) * ANNOUNCE_LEN);
+		memmove(sgtRealm.aszAnnounce[nIndex + 1], sgtRealm.aszAnnounce[nIndex], (sgtRealm.nAnnounce - nIndex) * ANNOUNCE_LEN);
 	StormSStrCopy(sgtRealm.aszAnnounce[nIndex], pszText, ANNOUNCE_LEN);
 	sgtRealm.nAnnounce++;
 	return TRUE;

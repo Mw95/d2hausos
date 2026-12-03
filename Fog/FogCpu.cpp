@@ -159,8 +159,7 @@ void __fastcall CpuLogInfo(void)
 	nStepping = nCpuid1 & 15;
 	CpuGetName(szName, nVendor, nFamily, nModel, nType);
 	FogErrorManagerLog("Vendor:  %s", sgpszCpuVendors[nVendor]);
-	FogErrorManagerLog("Version: %s (Type %X, Family %X, Model %X, Stepping %X)", szName, nType, nFamily,
-		nModel, nStepping);
+	FogErrorManagerLog("Version: %s (Type %X, Family %X, Model %X, Stepping %X)", szName, nType, nFamily, nModel, nStepping);
 	FogErrorManagerLog("Speed: Approx. %d MHz", CpuGetSpeed());
 }
 

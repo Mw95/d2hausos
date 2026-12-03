@@ -7,68 +7,68 @@
 #pragma pack(push, 1)
 struct D2MCPMSG01
 {
- 	BYTE		bId;
- 	DWORD		field_01;
- 	DWORD		field_05;
- 	DWORD		field_09;
- 	DWORD		field_0d;
- 	DWORD		field_11;
- 	DWORD		field_15;
- 	DWORD		field_19;
- 	BYTE		field_1d[20];
- 	char		szText[D2MCP_TEXT_MAX];
+	BYTE bId;
+	DWORD field_01;
+	DWORD field_05;
+	DWORD field_09;
+	DWORD field_0d;
+	DWORD field_11;
+	DWORD field_15;
+	DWORD field_19;
+	BYTE field_1d[20];
+	char szText[D2MCP_TEXT_MAX];
 };
 
 struct D2MCPMSG02
 {
- 	BYTE		bId;
- 	DWORD		dwClass;
- 	WORD		wFlags;
- 	char		szText[D2MCP_TEXT_MAX];
+	BYTE bId;
+	DWORD dwClass;
+	WORD wFlags;
+	char szText[D2MCP_TEXT_MAX];
 };
 
 struct D2MCPMSG03
 {
- 	BYTE		bId;
- 	WORD		wToken;
- 	DWORD		dwFlags;
- 	BYTE		field_07;
- 	BYTE		bLevelDifference;
- 	BYTE		bMaxPlayers;
- 	char		szText[D2MCP_TEXT_MAX];
+	BYTE bId;
+	WORD wToken;
+	DWORD dwFlags;
+	BYTE field_07;
+	BYTE bLevelDifference;
+	BYTE bMaxPlayers;
+	char szText[D2MCP_TEXT_MAX];
 };
 
 struct D2MCPMSG05
 {
- 	BYTE		bId;
- 	WORD		wToken;
- 	DWORD		dwFlags;
- 	char		szText[D2MCP_TEXT_MAX];
+	BYTE bId;
+	WORD wToken;
+	DWORD dwFlags;
+	char szText[D2MCP_TEXT_MAX];
 };
 
 struct D2MCPMSGHEAD
 {
- 	BYTE		bId;
- 	WORD		wToken;
+	BYTE bId;
+	WORD wToken;
 };
 
 struct D2MCPMSGTOKEN
 {
- 	BYTE		bId;
- 	WORD		wToken;
- 	char		szText[D2MCP_TEXT_MAX];
+	BYTE bId;
+	WORD wToken;
+	char szText[D2MCP_TEXT_MAX];
 };
 
 struct D2MCPMSGTEXT
 {
- 	BYTE		bId;
- 	char		szText[D2MCP_TEXT_MAX];
+	BYTE bId;
+	char szText[D2MCP_TEXT_MAX];
 };
 
 struct D2MCPMSG11
 {
- 	BYTE		bId;
- 	BYTE		bValue;
+	BYTE bId;
+	BYTE bValue;
 };
 #pragma pack(pop)
 

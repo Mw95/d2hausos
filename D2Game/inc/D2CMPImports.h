@@ -15,11 +15,11 @@
 #define D2CMPPaletteCreateAddTable(pbPalette, dwUnused) \
 	D2CMPOrdinal10003((DWORD)(pbPalette), (DWORD)(dwUnused))
 
-#define D2CMPPaletteFindNearest(pbPalette, dwEntries, nColor0, nColor1, nColor2) \
+#define D2CMPPaletteFindNearest(pbPalette, dwEntries, nColor0, nColor1, nColor2)                  \
 	D2CMPOrdinal10004((DWORD)(pbPalette), (DWORD)(dwEntries), (DWORD)(nColor0), (DWORD)(nColor1), \
 		(DWORD)(nColor2))
 
-#define D2CMPPaletteFindFarthest(pbPalette, dwEntries, nColor0, nColor1, nColor2) \
+#define D2CMPPaletteFindFarthest(pbPalette, dwEntries, nColor0, nColor1, nColor2)                 \
 	D2CMPOrdinal10005((DWORD)(pbPalette), (DWORD)(dwEntries), (DWORD)(nColor0), (DWORD)(nColor1), \
 		(DWORD)(nColor2))
 
@@ -51,9 +51,9 @@
 	D2CMPOrdinal10014((DWORD)(dwHandle))
 
 #define D2CMPCelListAddImage(dwHandle, pbImage, dwImageByteStride, dwPixelHeight, dwPixelWidth, dwOffsetX, \
-		dwOffsetY, dwValue) \
-	D2CMPOrdinal10015((DWORD)(dwHandle), (DWORD)(pbImage), (DWORD)(dwImageByteStride), \
-		(DWORD)(dwPixelHeight), (DWORD)(dwPixelWidth), (DWORD)(dwOffsetX), (DWORD)(dwOffsetY), \
+	dwOffsetY, dwValue)                                                                                    \
+	D2CMPOrdinal10015((DWORD)(dwHandle), (DWORD)(pbImage), (DWORD)(dwImageByteStride),                     \
+		(DWORD)(dwPixelHeight), (DWORD)(dwPixelWidth), (DWORD)(dwOffsetX), (DWORD)(dwOffsetY),             \
 		(DWORD)(dwValue))
 
 #define D2CMPCelListBuild(dwHandle, ppFile) \
@@ -65,7 +65,7 @@
 #define D2CMPCelGetGameDirection(nGameDirection, nLevelOfRotation) \
 	D2CMPOrdinal10018((DWORD)(nGameDirection), (DWORD)(nLevelOfRotation))
 
-#define D2CMPCelConvertDirection(nDirection, nStartDirs, nEndDirs, fAlternate) \
+#define D2CMPCelConvertDirection(nDirection, nStartDirs, nEndDirs, fAlternate)           \
 	((int)D2CMPOrdinal10019((DWORD)(nDirection), (DWORD)(nStartDirs), (DWORD)(nEndDirs), \
 		(DWORD)(fAlternate)))
 
@@ -82,7 +82,7 @@
 	((BOOL)D2CMPOrdinal10023((DWORD)(pFile), (DWORD)(ppSerializedFile), (DWORD)(pdwSize)))
 
 #define D2CMPCelFileLoadSerialized(pFile, ppFile, dwUnused3, dwUnused4, nSpecVersion, dwUnused6) \
-	D2CMPOrdinal10024((DWORD)(pFile), (DWORD)(ppFile), (DWORD)(dwUnused3), (DWORD)(dwUnused4), \
+	D2CMPOrdinal10024((DWORD)(pFile), (DWORD)(ppFile), (DWORD)(dwUnused3), (DWORD)(dwUnused4),   \
 		(DWORD)(nSpecVersion), (DWORD)(dwUnused6))
 
 #define D2CMPCelFileConvert24Bit(pFile, ppFile, a3, dwKeyColor) \
@@ -110,21 +110,21 @@
 	((BOOL)D2CMPOrdinal10032((DWORD)(ptFile)))
 
 #define D2CMPCelContextDraw(pCelContext, nX, nY, nClipLeft, nClipRight, pDestSurface, nSurfaceHeight, \
-		dwStride, pbColorMap, pbBlend, pbPreMap) \
-	D2CMPOrdinal10033((DWORD)(pCelContext), (DWORD)(nX), (DWORD)(nY), (DWORD)(nClipLeft), \
-		(DWORD)(nClipRight), (DWORD)(pDestSurface), (DWORD)(nSurfaceHeight), (DWORD)(dwStride), \
+	dwStride, pbColorMap, pbBlend, pbPreMap)                                                          \
+	D2CMPOrdinal10033((DWORD)(pCelContext), (DWORD)(nX), (DWORD)(nY), (DWORD)(nClipLeft),             \
+		(DWORD)(nClipRight), (DWORD)(pDestSurface), (DWORD)(nSurfaceHeight), (DWORD)(dwStride),       \
 		(DWORD)(pbColorMap), (DWORD)(pbBlend), (DWORD)(pbPreMap))
 
 #define D2CMPCelContextDrawRows(pCelContext, nX, nY, nClipLeft, nClipRight, pDestSurface, nSurfaceHeight, \
-		dwStride, pbColorMap, pbBlend, nFromBottom, nRows, pbPreMap) \
-	D2CMPOrdinal10034((DWORD)(pCelContext), (DWORD)(nX), (DWORD)(nY), (DWORD)(nClipLeft), \
-		(DWORD)(nClipRight), (DWORD)(pDestSurface), (DWORD)(nSurfaceHeight), (DWORD)(dwStride), \
+	dwStride, pbColorMap, pbBlend, nFromBottom, nRows, pbPreMap)                                          \
+	D2CMPOrdinal10034((DWORD)(pCelContext), (DWORD)(nX), (DWORD)(nY), (DWORD)(nClipLeft),                 \
+		(DWORD)(nClipRight), (DWORD)(pDestSurface), (DWORD)(nSurfaceHeight), (DWORD)(dwStride),           \
 		(DWORD)(pbColorMap), (DWORD)(pbBlend), (DWORD)(nFromBottom), (DWORD)(nRows), (DWORD)(pbPreMap))
 
 #define D2CMPCelContextDrawShadow(pCelContext, nX, nY, nClipLeft, nClipRight, pDestSurface, nSurfaceHeight, \
-		dwStride, pbTable, dwColor) \
-	D2CMPOrdinal10035((DWORD)(pCelContext), (DWORD)(nX), (DWORD)(nY), (DWORD)(nClipLeft), \
-		(DWORD)(nClipRight), (DWORD)(pDestSurface), (DWORD)(nSurfaceHeight), (DWORD)(dwStride), \
+	dwStride, pbTable, dwColor)                                                                             \
+	D2CMPOrdinal10035((DWORD)(pCelContext), (DWORD)(nX), (DWORD)(nY), (DWORD)(nClipLeft),                   \
+		(DWORD)(nClipRight), (DWORD)(pDestSurface), (DWORD)(nSurfaceHeight), (DWORD)(dwStride),             \
 		(DWORD)(pbTable), (DWORD)(dwColor))
 
 #define D2CMPCelContextGetCel(pCelContext) \
@@ -214,12 +214,12 @@
 #define D2CMPTileListFree(ptList) \
 	D2CMPOrdinal10066((DWORD)(ptList))
 
-#define D2CMPTileListAddTile(ptList, wValue16, wValue14, dwValue24, dwValue28, dwValue2C, dwValue30, \
-		dwValue10, pbValue38) \
+#define D2CMPTileListAddTile(ptList, wValue16, wValue14, dwValue24, dwValue28, dwValue2C, dwValue30,      \
+	dwValue10, pbValue38)                                                                                 \
 	((void *)D2CMPOrdinal10067((DWORD)(ptList), (DWORD)(wValue16), (DWORD)(wValue14), (DWORD)(dwValue24), \
 		(DWORD)(dwValue28), (DWORD)(dwValue2C), (DWORD)(dwValue30), (DWORD)(dwValue10), (DWORD)(pbValue38)))
 
-#define D2CMPTileListTileAddBlock(hTileAdd, ptImage, nPitch, nOffsetX, nOffsetY) \
+#define D2CMPTileListTileAddBlock(hTileAdd, ptImage, nPitch, nOffsetX, nOffsetY)               \
 	D2CMPOrdinal10068((DWORD)(hTileAdd), (DWORD)(ptImage), (DWORD)(nPitch), (DWORD)(nOffsetX), \
 		(DWORD)(nOffsetY))
 
@@ -232,12 +232,12 @@
 #define D2CMPTileProjectSerialize(ptProject, ptptData, ptnSize) \
 	D2CMPOrdinal10071((DWORD)(ptProject), (DWORD)(ptptData), (DWORD)(ptnSize))
 
-#define D2CMPTileProjectLoad(ptProject, pptProject, pszName) \
-	((DWORD (__stdcall *)(void *, void *, void *))D2CMPOrdinal10072)((void *)(ptProject), \
+#define D2CMPTileProjectLoad(ptProject, pptProject, pszName)                             \
+	((DWORD(__stdcall *)(void *, void *, void *))D2CMPOrdinal10072)((void *)(ptProject), \
 		(void *)(pptProject), (void *)(pszName))
 
 #define D2CMPTileProjectFree(ptProject, bKeep) \
-	((DWORD (__stdcall *)(void *, DWORD))D2CMPOrdinal10073)((void *)(ptProject), (DWORD)(bKeep))
+	((DWORD(__stdcall *)(void *, DWORD))D2CMPOrdinal10073)((void *)(ptProject), (DWORD)(bKeep))
 
 #define D2CMPTileProjectForEachPixel(ptProject, a2) \
 	D2CMPOrdinal10074((DWORD)(ptProject), (DWORD)(a2))
@@ -281,8 +281,8 @@
 #define D2CMPTileLibraryAddProject(ptTileLibrary, szName) \
 	D2CMPOrdinal10087((DWORD)(ptTileLibrary), (DWORD)(szName))
 
-#define D2CMPTileLibraryFindTiles(ptTileLibrary, dwValue1, dwValue2, dwValue3, pptTiles, nMax) \
-	((int)((DWORD (__stdcall *)(void *, DWORD, DWORD, DWORD, void *, \
+#define D2CMPTileLibraryFindTiles(ptTileLibrary, dwValue1, dwValue2, dwValue3, pptTiles, nMax)   \
+	((int)((DWORD(__stdcall *)(void *, DWORD, DWORD, DWORD, void *,                              \
 		DWORD))D2CMPOrdinal10088)((void *)(ptTileLibrary), (DWORD)(dwValue1), (DWORD)(dwValue2), \
 		(DWORD)(dwValue3), (void *)(pptTiles), (DWORD)(nMax)))
 

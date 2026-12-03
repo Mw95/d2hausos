@@ -48,8 +48,7 @@ static __inline BOOL PathWFTestNext(PTWFPATH ptPath, struct TARGETCOORD tCur, GA
 	nDir = ptPath->nDir;
 	ptPath->tNext.wX = (WORD)(tCur.wX + sgcanWFDirOffsets[nDir].nX);
 	ptPath->tNext.wY = (WORD)(tCur.wY + sgcanWFDirOffsets[nDir].nY);
-	return D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, ptPath->tNext.wX, ptPath->tNext.wY, dwPattern,
-		dwMask);
+	return D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, ptPath->tNext.wX, ptPath->tNext.wY, dwPattern, dwMask);
 }
 
 static __inline const int *PathWFBlockedTurns(PTWFPATH ptPath, int nHit)
@@ -119,8 +118,7 @@ static __inline int PathWFDistanceSq(struct TARGETCOORD tFrom, struct TARGETCOOR
 	return nDY * nDY + nDX * nDX;
 }
 
-int __fastcall PathWFAroundObstacle(PTPATHINFO ptPathInfo, struct TARGETCOORD tFrom, DWORD *padwLine,
-	int *pnIndex, int *pnCount, int nMaxLength, int nLineDir)
+int __fastcall PathWFAroundObstacle(PTPATHINFO ptPathInfo, struct TARGETCOORD tFrom, DWORD *padwLine, int *pnIndex, int *pnCount, int nMaxLength, int nLineDir)
 {
 	PTWFPATH ptOther;
 	PTWFPATH ptCurrPath;
@@ -171,8 +169,7 @@ int __fastcall PathWFAroundObstacle(PTPATHINFO ptPathInfo, struct TARGETCOORD tF
 					if (nAhead > 0)
 					{
 						nAhead += *pnIndex - 1;
-						if (nAhead < *pnCount && ptCurrPath->tNext.wX == ((struct TARGETCOORD *)padwLine)[nAhead].wX &&
-							ptCurrPath->tNext.wY == ((struct TARGETCOORD *)padwLine)[nAhead].wY)
+						if (nAhead < *pnCount && ptCurrPath->tNext.wX == ((struct TARGETCOORD *)padwLine)[nAhead].wX && ptCurrPath->tNext.wY == ((struct TARGETCOORD *)padwLine)[nAhead].wY)
 						{
 #line 443
 							D2ASSERT(ptCurrPath->nLoopLen < nMaxLength);
@@ -189,8 +186,7 @@ int __fastcall PathWFAroundObstacle(PTPATHINFO ptPathInfo, struct TARGETCOORD tF
 				{
 					if (ptCurrPath->nMeet != 0)
 					{
-						if (ptCurrPath->tNext.wX == ptOther->atSteps[ptCurrPath->nMeet - 2].wX &&
-							ptCurrPath->tNext.wY == ptOther->atSteps[ptCurrPath->nMeet - 2].wY)
+						if (ptCurrPath->tNext.wX == ptOther->atSteps[ptCurrPath->nMeet - 2].wX && ptCurrPath->tNext.wY == ptOther->atSteps[ptCurrPath->nMeet - 2].wY)
 						{
 							((struct TARGETCOORD *)padwLine)[*pnIndex].wX = 0;
 							*pnCount = *pnIndex;
@@ -257,8 +253,7 @@ int __fastcall PathWFAroundObstacle(PTPATHINFO ptPathInfo, struct TARGETCOORD tF
 	return ptCurrPath->nLoopLen;
 }
 
-int __fastcall PathWFTurningSquares(struct TARGETCOORD tStart, DWORD *padwSteps, DWORD *padwLine,
-	int nCount)
+int __fastcall PathWFTurningSquares(struct TARGETCOORD tStart, DWORD *padwSteps, DWORD *padwLine, int nCount)
 {
 	struct TARGETCOORD *ptLine;
 	int nPrevDX, nPrevDY;
@@ -311,8 +306,7 @@ int __fastcall PathWFTurningSquares(struct TARGETCOORD tStart, DWORD *padwSteps,
 	return nOut;
 }
 
-static int PathWFBuildLine(struct TARGETCOORD tFrom, struct TARGETCOORD tTo, int nReach, int *pnLineDir,
-	struct TARGETCOORD *ptLine)
+static int PathWFBuildLine(struct TARGETCOORD tFrom, struct TARGETCOORD tTo, int nReach, int *pnLineDir, struct TARGETCOORD *ptLine)
 {
 	int nMax;
 	int nDX, nDY;
@@ -461,9 +455,7 @@ int __fastcall PathWFFindLineDetour(PTPATHINFO ptPathInfo)
 		return 0;
 	for (; i < nCount; i++)
 	{
-		if (D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, ((struct TARGETCOORD *)adwLine)[i].wX,
-			((struct TARGETCOORD *)adwLine)[i].wY, dwPattern, dwMask) &&
-			!PathWFAroundObstacle(ptPathInfo, tFrom, adwLine, &i, &nCount, nReach - i, nLineDir))
+		if (D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, ((struct TARGETCOORD *)adwLine)[i].wX, ((struct TARGETCOORD *)adwLine)[i].wY, dwPattern, dwMask) && !PathWFAroundObstacle(ptPathInfo, tFrom, adwLine, &i, &nCount, nReach - i, nLineDir))
 			return PathWFTurningSquares(tStart, &ptPath->adwSteps[1], adwLine, i);
 		tFrom = *(struct TARGETCOORD *)&adwLine[i];
 	}

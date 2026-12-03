@@ -3,8 +3,8 @@
 #include "../D2Common.h"
 #include "D2Macros.h"
 
-#define SEED_MULTIPLIER		1791398085
-#define SEED_CARRY		666
+#define SEED_MULTIPLIER 1791398085
+#define SEED_CARRY 666
 
 static inline DWORD SeedAdvance(D2SEED *ptSeed)
 {

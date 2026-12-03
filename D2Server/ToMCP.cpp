@@ -233,8 +233,7 @@ BOOL __stdcall ToMCPCreateGameReply(int nServId, int nMcpId, int nError)
 {
 	TOMCPCREATE tRecord;
 
-	ServerLog(FALSE, "[Server->MCP]  (GTM_CREATEGAME)  MCP ID: %d  SERV ID: %d  ERROR: %d", nMcpId, nServId,
-		nError);
+	ServerLog(FALSE, "[Server->MCP]  (GTM_CREATEGAME)  MCP ID: %d  SERV ID: %d  ERROR: %d", nMcpId, nServId, nError);
 	tRecord.bTag = 6;
 	tRecord.dwMcpId = nMcpId;
 	tRecord.dwServId = nServId;
@@ -246,8 +245,7 @@ BOOL __fastcall ToMCPJoinGameReply(DWORD dwMcpId, DWORD dwServId, DWORD dwToken,
 {
 	TOMCPJOIN tRecord;
 
-	ServerLog(FALSE, "[Server->MCP]  (GTM_JOINGAME)  MCP ID: %d  SERV ID: %d  TOK: %08x  ERR: %08x", dwMcpId,
-		dwServId, dwToken, dwError);
+	ServerLog(FALSE, "[Server->MCP]  (GTM_JOINGAME)  MCP ID: %d  SERV ID: %d  TOK: %08x  ERR: %08x", dwMcpId, dwServId, dwToken, dwError);
 	tRecord.bTag = 7;
 	tRecord.dwMcpId = dwMcpId;
 	tRecord.dwServId = dwServId;
@@ -256,8 +254,7 @@ BOOL __fastcall ToMCPJoinGameReply(DWORD dwMcpId, DWORD dwServId, DWORD dwToken,
 	return FogD2QSSocketSend(gpMcpConnection, &tRecord, 17);
 }
 
-BOOL __fastcall ToMCPPlayerLeft(DWORD dwGameId, DWORD dwClass, DWORD dwLevel, DWORD dwExperience,
-	DWORD dwExperienceHigh, DWORD dwFlags, const char *pszName, const char *pszSummary)
+BOOL __fastcall ToMCPPlayerLeft(DWORD dwGameId, DWORD dwClass, DWORD dwLevel, DWORD dwExperience, DWORD dwExperienceHigh, DWORD dwFlags, const char *pszName, const char *pszSummary)
 {
 	TOMCPLEFT tRecord;
 	char *pszText;
@@ -345,8 +342,7 @@ BOOL __fastcall ToMCPSendTwoTexts(const char *pszText1, BYTE bArg, const char *p
 	return FogD2QSSocketSend(gpMcpConnection, &tRecord, 26);
 }
 
-BOOL __fastcall ToMCPCharInfo(const char *pszName, WORD wClass, DWORD dwLevel, unsigned __int64 qwExperience,
-	DWORD dwFlags)
+BOOL __fastcall ToMCPCharInfo(const char *pszName, WORD wClass, DWORD dwLevel, unsigned __int64 qwExperience, DWORD dwFlags)
 {
 	TOMCPCHAR tRecord;
 	int nLength;
@@ -355,14 +351,12 @@ BOOL __fastcall ToMCPCharInfo(const char *pszName, WORD wClass, DWORD dwLevel, u
 	D2ASSERT(wClass < NUM_PLAYERCLASS);
 	if ((WORD)(dwFlags & 4))
 	{
-		if (qwExperience < gtLadderLimits.qwHardcoreLimit && qwExperience
-			< gtLadderLimits.aqwHardcoreClassLimits[wClass])
+		if (qwExperience < gtLadderLimits.qwHardcoreLimit && qwExperience < gtLadderLimits.aqwHardcoreClassLimits[wClass])
 			return FALSE;
 	}
 	else
 	{
-		if (qwExperience < gtLadderLimits.qwStandardLimit && qwExperience
-			< gtLadderLimits.aqwStandardClassLimits[wClass])
+		if (qwExperience < gtLadderLimits.qwStandardLimit && qwExperience < gtLadderLimits.aqwStandardClassLimits[wClass])
 			return FALSE;
 	}
 	tRecord.dwPacked = ToMCPPackCharacter(wClass, dwLevel, dwFlags);
@@ -398,8 +392,7 @@ BOOL __fastcall ToMCPStatus(const D2SERVERSTATUS *ptStatus)
 	tRecord.field_05 = ptStatus->field_02;
 	tRecord.wMaxPlayers = (WORD)ServerGetMaxPlayers();
 	tRecord.dwUptime = ServerGetUptime();
-	FogAsyncDataGetMemoryStatus(&tRecord.adwMemory[0], &tRecord.adwMemory[1], &tRecord.adwMemory[2],
-		&tRecord.adwMemory[3]);
+	FogAsyncDataGetMemoryStatus(&tRecord.adwMemory[0], &tRecord.adwMemory[1], &tRecord.adwMemory[2], &tRecord.adwMemory[3]);
 	qwDiskFree = ((unsigned __int64 (__cdecl *)(void))FogAsyncDataGetFreeDiskSpaceRaw)() >> 10;
 	if (qwDiskFree > 0xFFFFFFFF)
 		qwDiskFree = 0xFFFFFFFF;

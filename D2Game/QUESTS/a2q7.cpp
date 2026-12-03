@@ -43,8 +43,7 @@ void __fastcall A2Q7Init(QUEST *pQuest  )
 	pQuest->pActiveFilter = A2Q7Active;
 }
 
-void __fastcall A2Q7NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A2Q7NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	WORD wMessage;
 	void *pRecord;
@@ -67,8 +66,7 @@ void __fastcall A2Q7NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam
 	pQuest->pCallback[2] = A2Q7NpcActivated;
 }
 
-void __fastcall A2Q7NpcActivated(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A2Q7NpcActivated(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A2Q7RECORD *pQuestRecord;
 
@@ -81,8 +79,7 @@ void __fastcall A2Q7NpcActivated(QUEST *pQuest  , QUESTPARAM *pqParam
 	pQuest->pCallback[2] = NULL;
 }
 
-void __fastcall A2Q7Talk(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A2Q7Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	void *pRecord;
 	QUEST *pQuest8;
@@ -98,18 +95,14 @@ void __fastcall A2Q7Talk(QUEST *pQuest  , QUESTPARAM *pqParam
 	ptGame = pqParam->ptGame;
 	hPlayer = pqParam->hPlayer;
 	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
-	if (!D2CommonStepTestGridBit(pRecord, 30, 0) && !D2CommonStepTestGridBit(pRecord, 9, 0)
-		&& !D2CommonStepTestGridBit(pRecord, 9, 13) && !D2CommonStepTestGridBit(pRecord, 9, 1)
-		&& !QuestsGetRecordBit(pqParam->ptGame, 9, 13))
+	if (!D2CommonStepTestGridBit(pRecord, 30, 0) && !D2CommonStepTestGridBit(pRecord, 9, 0) && !D2CommonStepTestGridBit(pRecord, 9, 13) && !D2CommonStepTestGridBit(pRecord, 9, 1) && !QuestsGetRecordBit(pqParam->ptGame, 9, 13))
 	{
 		pQuest8 = QuestsFind(pQuest->ptGame, 8);
 		if ((!pQuest8 || pQuest8->bActive) && !D2CommonStepTestGridBit(pRecord, 30, 13))
 		{
-			QuestsNpcTable(pQuest, (void *)pqParam->field_14, 377,
-				(int)D2CommonSeedRand(&pqParam->hPlayer->tSeed, 2));
+			QuestsNpcTable(pQuest, (void *)pqParam->field_14, 377, (int)D2CommonSeedRand(&pqParam->hPlayer->tSeed, 2));
 			return;
 		}
 	}
-	QuestsNpcTable(pQuest, (void *)pqParam->field_14, 377,
-		(int)D2CommonSeedRand(&pqParam->hPlayer->tSeed, 3) + 2);
+	QuestsNpcTable(pQuest, (void *)pqParam->field_14, 377, (int)D2CommonSeedRand(&pqParam->hPlayer->tSeed, 3) + 2);
 }

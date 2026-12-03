@@ -969,8 +969,7 @@ DWORD __stdcall MonsterRandGetComponentCode(PTUNIT hUnit, DWORD nComponent, DWOR
 		if (pdwBlock[nComponent] == 0)
 			return 0;
 		pdwRun = (const DWORD *)pdwBlock[nComponent];
-		if (D2CommonUnitGetPathRoom(hUnit) != 0
-			&& DrlgGetActNum((int)D2CommonDungeonRoomGetLevelId(D2CommonUnitGetPathRoom(hUnit))) == 1)
+		if (D2CommonUnitGetPathRoom(hUnit) != 0 && DrlgGetActNum((int)D2CommonDungeonRoomGetLevelId(D2CommonUnitGetPathRoom(hUnit))) == 1)
 		{
 			dwIndex = D2CommonMonsterUnitGetTypeLocalIndex(hUnit);
 			if (dwIndex == 0)
@@ -1007,8 +1006,7 @@ static __inline int sRollBelow(struct D2SEED *hRand, int nRange)
 	return nRange ? (int)D2CommonSeedRand(hRand, nRange) : 0;
 }
 
-void __stdcall MonsterRandRollVariations(struct D2SEED *hRand, PTMONPOPSLOT ptMonsterNode,
-	DWORD nMax)
+void __stdcall MonsterRandRollVariations(struct D2SEED *hRand, PTMONPOPSLOT ptMonsterNode, DWORD nMax)
 {
 	const BYTE *pbRow;
 	BYTE *pbVar;
@@ -1046,8 +1044,7 @@ retry:
 		nTotal = ptMonsterNode->bTotalVariations;
 		for (j = 0, pbPair = pbVar; j < nTotal; pbPair += 2, j++)
 		{
-			if (pbPair[0] == bSlot
-				&& pbPair[1] == bValue)
+			if (pbPair[0] == bSlot && pbPair[1] == bValue)
 			{
 				fDuplicate = TRUE;
 				break;

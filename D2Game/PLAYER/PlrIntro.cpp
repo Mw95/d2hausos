@@ -75,8 +75,7 @@ void __fastcall PlrIntroSetMetBits(PLRINTRO *ptIntro, const DWORD *pdwBits)
 	*(__int64 *)ptIntro->ptBits0->pbData = *(__int64 *)pdwBits;
 }
 
-void __fastcall PlrIntroSetIntroducedBits(PLRINTRO *ptIntro,
-	const DWORD *pdwBits)
+void __fastcall PlrIntroSetIntroducedBits(PLRINTRO *ptIntro, const DWORD *pdwBits)
 {
 	*(__int64 *)ptIntro->ptBits1->pbData = *(__int64 *)pdwBits;
 }
@@ -128,8 +127,7 @@ void __fastcall PlrIntroFree(GAME *ptGame, PLRINTRO *ptIntro)
 	D2FREEPOOL(ptGame->pMemPool, ptIntro);
 }
 
-BOOL __fastcall PlrCanBeInterrupted(UNIT *hUnit, BOOL bCheckSkill,
-	BOOL bCheckChance)
+BOOL __fastcall PlrCanBeInterrupted(UNIT *hUnit, BOOL bCheckSkill, BOOL bCheckChance)
 {
 	void *hSkill;
 	SKILLSTXT *ptSkillsTxt;

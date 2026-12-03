@@ -43,8 +43,7 @@ static void __fastcall UIPartyDrawCelFrame(HCELFILE hCel, int nX, int nY, DWORD 
 static void __fastcall UIPartyDrawRowLevel(int nLevel, int nY, DWORD dwColor);
 static void __fastcall UIPartyDrawRowName(const char *pszName, int nY, DWORD dwColor, BOOL fInParty);
 static void __fastcall UIPartyDrawRowClass(DWORD dwClass, int nY, DWORD dwColor);
-static void __fastcall UIPartyDrawRowButtonText(ROSTERINFO *ptRoster, DWORD dwState, int nY, BOOL fSameParty,
-	WORD wParty);
+static void __fastcall UIPartyDrawRowButtonText(ROSTERINFO *ptRoster, DWORD dwState, int nY, BOOL fSameParty, WORD wParty);
 static void __fastcall UIPartyDrawRowButtonAndBoxes(PARTYREC *ptRec, int nY);
 static void __fastcall UIPartyDrawRowLevelName(PARTYREC *ptRec, int nY, DWORD dwColor);
 static void __fastcall UIPartyDrawPartyBars(void);
@@ -80,8 +79,7 @@ void __fastcall UIPartyFreeRows(void)
 	sgptPartyRows = NULL;
 }
 
-static void UIPartySetButton(PARTYBUTTON *ptButton, DWORD dwKind, int nX, int nY, HCELFILE hCelFile, DWORD dwFrame,
-	DWORD dwIndex, DWORD dwState)
+static void UIPartySetButton(PARTYBUTTON *ptButton, DWORD dwKind, int nX, int nY, HCELFILE hCelFile, DWORD dwFrame, DWORD dwIndex, DWORD dwState)
 {
 	ptButton->dwKind = dwKind;
 	ptButton->nX = nX;
@@ -379,8 +377,7 @@ static void __fastcall UIPartyDrawRowClass(DWORD dwClass, int nY, DWORD dwColor)
 	D2WinFontDrawText(D2LangStrGetStringByIndex(wStr), 15, nY, dwColor, 0);
 }
 
-static void __fastcall UIPartyDrawRowButtonText(ROSTERINFO *ptRoster, DWORD dwState, int nY, BOOL fSameParty,
-	WORD wParty)
+static void __fastcall UIPartyDrawRowButtonText(ROSTERINFO *ptRoster, DWORD dwState, int nY, BOOL fSameParty, WORD wParty)
 {
 	DWORD dwColor;
 	int nLeft;
@@ -422,8 +419,7 @@ static void __fastcall UIPartyDrawRowButtonText(ROSTERINFO *ptRoster, DWORD dwSt
 		D2WinFontSet(0);
 		return;
 	}
-	UICharDrawTextCentered(nLeft, nY - 2, nLeft + 53, (const WORD *)D2LangStrGetStringByIndex(wStr),
-		dwColor);
+	UICharDrawTextCentered(nLeft, nY - 2, nLeft + 53, (const WORD *)D2LangStrGetStringByIndex(wStr), dwColor);
 }
 
 static void __fastcall UIPartyDrawRowButtonAndBoxes(PARTYREC *ptRec, int nY)
@@ -574,8 +570,7 @@ static void __fastcall UIPartyDrawButtonHints(void)
 		nLeft = ptRec->atButtons[0].nX;
 		nCursorX = (int)CursorGetX();
 		nCursorY = (int)CursorGetY();
-		if (nCursorX >= nLeft && nCursorX <= nLeft + 53 && nCursorY >= nBottom - 20 && nCursorY <= nBottom
-			&& !ptRec->atButtons[0].dwButtonIndex)
+		if (nCursorX >= nLeft && nCursorX <= nLeft + 53 && nCursorY >= nBottom - 20 && nCursorY <= nBottom && !ptRec->atButtons[0].dwButtonIndex)
 		{
 			if (ptRec->atButtons[0].dwButtonState == 0)
 			{
@@ -679,8 +674,7 @@ static void __fastcall UIPartyDrawBoxHints(void)
 			nLeft = ptRec->atButtons[i].nX;
 			nCursorX = (int)CursorGetX();
 			nCursorY = (int)CursorGetY();
-			if (nCursorX < nLeft || nCursorX > nLeft + 20 || nCursorY < nBottom - 20
-				|| nCursorY > nBottom)
+			if (nCursorX < nLeft || nCursorX > nLeft + 20 || nCursorY < nBottom - 20 || nCursorY > nBottom)
 				continue;
 			if (ptRec->atButtons[i].dwButtonIndex == 1)
 			{

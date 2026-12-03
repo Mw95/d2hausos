@@ -89,8 +89,7 @@ static __inline BOOL OutdoorsCellFree(OUTDOORINFO *ptOutdoor, int nX, int nY)
 	return TRUE;
 }
 
-static __inline OUTDOORSTEP *OutdoorsSearch(OUTDOORSTEPPOOL *ptPool, DRLGLEVEL *ptLevel,
-	const OUTDOORENTRY *ptTo, int nLimit)
+static __inline OUTDOORSTEP *OutdoorsSearch(OUTDOORSTEPPOOL *ptPool, DRLGLEVEL *ptLevel, const OUTDOORENTRY *ptTo, int nLimit)
 {
 	OUTDOORSTEP *ptStep;
 	OUTDOORSTEP *ptNext;

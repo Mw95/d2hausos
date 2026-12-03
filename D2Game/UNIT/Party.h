@@ -3,7 +3,7 @@
 
 #include "../D2game.h"
 
-typedef void (__fastcall *PFNPARTYCALLBACK)(GAME *ptGame, UNIT *hUnit, void *pArg);
+typedef void(__fastcall *PFNPARTYCALLBACK)(GAME *ptGame, UNIT *hUnit, void *pArg);
 
 void __fastcall PartySystemCreate(GAME *ptGame);
 void __fastcall PartySystemFree(GAME *ptGame);

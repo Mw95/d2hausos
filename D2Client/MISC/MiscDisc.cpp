@@ -53,17 +53,17 @@ void __stdcall DiscCinematicsOnLButtonUp(_PARAMS *ptMsg);
 void __stdcall DiscCinematicsOnEscape(_PARAMS *ptMsg);
 
 static CLIENTMSGHANDLER sgatPopupOkHandlers[3] =
-{
-	{ 0, WM_LBUTTONDOWN, DiscPlayOnLButtonDown },
-	{ 0, WM_LBUTTONUP, DiscPlayOnLButtonUp },
-	{ 3, VK_ESCAPE, DiscPlayOnEscape },
+	{
+		{0, WM_LBUTTONDOWN, DiscPlayOnLButtonDown},
+		{0, WM_LBUTTONUP, DiscPlayOnLButtonUp},
+		{3, VK_ESCAPE, DiscPlayOnEscape},
 };
 
 static CLIENTMSGHANDLER sgatPopupOkCancelHandlers[3] =
-{
-	{ 0, WM_LBUTTONDOWN, DiscCinematicsOnLButtonDown },
-	{ 0, WM_LBUTTONUP, DiscCinematicsOnLButtonUp },
-	{ 3, VK_ESCAPE, DiscCinematicsOnEscape },
+	{
+		{0, WM_LBUTTONDOWN, DiscCinematicsOnLButtonDown},
+		{0, WM_LBUTTONUP, DiscCinematicsOnLButtonUp},
+		{3, VK_ESCAPE, DiscCinematicsOnEscape},
 };
 
 DWORD __cdecl DiscLoadPictures(void)

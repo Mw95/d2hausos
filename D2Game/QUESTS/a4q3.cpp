@@ -48,8 +48,7 @@ void __fastcall A4Q3PlayerJoined(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall A4Q3PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall A4Q3UnitKilled(QUEST *pQuest, QUESTPARAM *pqParam);
 
-void __fastcall A4Q3ReleaseMonsters(GAME *ptGame  ,
-	A4Q2RECORD *pQuestRecord)
+void __fastcall A4Q3ReleaseMonsters(GAME *ptGame  , A4Q2RECORD *pQuestRecord)
 {
 	MONMODECHANGE tReq;
 	GAMEROOM *hRoom;
@@ -60,8 +59,7 @@ void __fastcall A4Q3ReleaseMonsters(GAME *ptGame  ,
 		return;
 	pQuestRecord->bMonstersReleased = 1;
 	QuestsSetAll(ptGame, 12);
-	for (hRoom = (GAMEROOM *)D2CommonDungeonActGetFirstRoom(
-		ptGame->ptAct[3]); hRoom; hRoom = hRoom->ptActNext)
+	for (hRoom = (GAMEROOM *)D2CommonDungeonActGetFirstRoom(ptGame->ptAct[3]); hRoom; hRoom = hRoom->ptActNext)
 	{
 		if (D2CommonDungeonRoomGetLevelId(hRoom) != A4Q3_LEVEL)
 			continue;
@@ -129,16 +127,14 @@ int __fastcall A4Q3OperateSealFirst(OBJOPERATE *pObjectParam  )
 	D2CommonUnitGetPosition(pObjectParam->hObject, ptSpot);
 	pQuestRecord->tFirstSpawnSpot.dwX -= 12;
 	pQuestRecord->tFirstSpawnSpot.dwY -= 52;
-	hRoom = (GAMEROOM *)D2CommonDungeonFindRoomGame(D2CommonUnitGetPathRoom(pObjectParam->hObject),
-		ptSpot->dwX, ptSpot->dwY);
+	hRoom = (GAMEROOM *)D2CommonDungeonFindRoomGame(D2CommonUnitGetPathRoom(pObjectParam->hObject), ptSpot->dwX, ptSpot->dwY);
 	if (!hRoom)
 		return 0;
 	hSpotRoom = NULL;
 	QuestsFindSpot(hRoom, ptSpot, 3, 7953, &hSpotRoom);
 	if (!hSpotRoom)
 		return 0;
-	if (SUnitCreate(UNIT_OBJECT, A4Q3_OBJECT, (int)ptSpot->dwX,
-			(int)ptSpot->dwY, pObjectParam->ptGame, hSpotRoom, 1, 0, 0))
+	if (SUnitCreate(UNIT_OBJECT, A4Q3_OBJECT, (int)ptSpot->dwX, (int)ptSpot->dwY, pObjectParam->ptGame, hSpotRoom, 1, 0, 0))
 		A4Q3OperateObject(pObjectParam);
 	return 0;
 }
@@ -161,16 +157,14 @@ int __fastcall A4Q3OperateSealSecond(OBJOPERATE *pObjectParam  )
 	D2CommonUnitGetPosition(pObjectParam->hObject, ptSpot);
 	pQuestRecord->tSecondSpawnSpot.dwX -= 39;
 	pQuestRecord->tSecondSpawnSpot.dwY += 33;
-	hRoom = (GAMEROOM *)D2CommonDungeonFindRoomGame(D2CommonUnitGetPathRoom(pObjectParam->hObject),
-		ptSpot->dwX, ptSpot->dwY);
+	hRoom = (GAMEROOM *)D2CommonDungeonFindRoomGame(D2CommonUnitGetPathRoom(pObjectParam->hObject), ptSpot->dwX, ptSpot->dwY);
 	if (!hRoom)
 		return 0;
 	hSpotRoom = NULL;
 	QuestsFindSpot(hRoom, ptSpot, 3, 7953, &hSpotRoom);
 	if (!hSpotRoom)
 		return 0;
-	if (SUnitCreate(UNIT_OBJECT, A4Q3_OBJECT, (int)ptSpot->dwX,
-			(int)ptSpot->dwY, pObjectParam->ptGame, hSpotRoom, 1, 0, 0))
+	if (SUnitCreate(UNIT_OBJECT, A4Q3_OBJECT, (int)ptSpot->dwX, (int)ptSpot->dwY, pObjectParam->ptGame, hSpotRoom, 1, 0, 0))
 		A4Q3OperateObject(pObjectParam);
 	return 0;
 }
@@ -193,16 +187,14 @@ int __fastcall A4Q3OperateSealThird(OBJOPERATE *pObjectParam  )
 	D2CommonUnitGetPosition(pObjectParam->hObject, ptSpot);
 	pQuestRecord->tThirdSpawnSpot.dwX += 32;
 	pQuestRecord->tThirdSpawnSpot.dwY += 16;
-	hRoom = (GAMEROOM *)D2CommonDungeonFindRoomGame(D2CommonUnitGetPathRoom(pObjectParam->hObject),
-		ptSpot->dwX, ptSpot->dwY);
+	hRoom = (GAMEROOM *)D2CommonDungeonFindRoomGame(D2CommonUnitGetPathRoom(pObjectParam->hObject), ptSpot->dwX, ptSpot->dwY);
 	if (!hRoom)
 		return 0;
 	hSpotRoom = NULL;
 	QuestsFindSpot(hRoom, ptSpot, 3, 7953, &hSpotRoom);
 	if (!hSpotRoom)
 		return 0;
-	if (SUnitCreate(UNIT_OBJECT, A4Q3_OBJECT, (int)ptSpot->dwX,
-			(int)ptSpot->dwY, pObjectParam->ptGame, hSpotRoom, 1, 0, 0))
+	if (SUnitCreate(UNIT_OBJECT, A4Q3_OBJECT, (int)ptSpot->dwX, (int)ptSpot->dwY, pObjectParam->ptGame, hSpotRoom, 1, 0, 0))
 		A4Q3OperateObject(pObjectParam);
 	return 0;
 }
@@ -218,8 +210,7 @@ int __fastcall A4Q3OperateObject(OBJOPERATE *pObjectParam  )
 		return 0;
 	D2CommonUnitSetMode(pObjectParam->hObject, 1);
 	ptObjectTxt = (MISSOBJECTSTXT *)D2CommonObjTblsGetObject(pObjectParam->dwClassId);
-	EventAdd(pObjectParam->ptGame, pObjectParam->hObject, 1,
-		pObjectParam->ptGame->nFrame + (int)((DWORD)ptObjectTxt->FrameCnt[1] >> 7));
+	EventAdd(pObjectParam->ptGame, pObjectParam->hObject, 1, pObjectParam->ptGame->nFrame + (int)((DWORD)ptObjectTxt->FrameCnt[1] >> 7));
 	pQuest = QuestsFind(pObjectParam->ptGame, 23);
 	if (!pQuest)
 		return 0;
@@ -268,8 +259,7 @@ static __inline void A4Q3SpawnI(GAME *ptGame, UNIT *hObject, GAMECOORD *ptSpot, 
 	EventAdd(ptGame, hObject, 7, ptGame->nFrame + 10);
 }
 
-void __fastcall A4Q3ObjectEvent(GAME *ptGame  , UNIT *hObject
-)
+void __fastcall A4Q3ObjectEvent(GAME *ptGame  , UNIT *hObject )
 {
 	QUEST *pQuest;
 	A4Q2RECORD *pQuestRecord;
@@ -313,8 +303,7 @@ void __fastcall A4Q3InitObjectMode(OBJINIT *ptInit  )
 	D2CommonUnitSetMode(ptInit->hObject, 3);
 }
 
-void __fastcall A4Q3CreditPartyMember(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+void __fastcall A4Q3CreditPartyMember(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	QUEST *pQuest;
 	void *pRecord;
@@ -355,8 +344,7 @@ int __fastcall A4Q3OperateHellforge(OBJOPERATE *pObjectParam  )
 		if (ITEMSFindByType(pObjectParam->hPlayer, A4Q3_CODE_MSS))
 		{
 			D2CommonUnitSetMode(pObjectParam->hObject, 1);
-			EventAdd(pObjectParam->ptGame, pObjectParam->hObject, 1,
-				pObjectParam->ptGame->nFrame + (int)((DWORD)ptObjectTxt->FrameCnt[1] >> 8));
+			EventAdd(pObjectParam->ptGame, pObjectParam->hObject, 1, pObjectParam->ptGame->nFrame + (int)((DWORD)ptObjectTxt->FrameCnt[1] >> 8));
 			pQuestRecord->wHellforgeMode = 2;
 			pQuest->bStatusFlags = 0;
 			QuestsSetStatus(pQuest, 2, NULL, A4Q3SendStatus, TRUE);
@@ -415,8 +403,7 @@ lbEvent:
 		QuestsSetState(pQuest, 4, D2_THIS_FILE, __LINE__);
 		pQuest->bStatusFlags = 0;
 		QuestsSetStatus(pQuest, 13, NULL, A4Q3SendStatus, TRUE);
-		EventAdd(pObjectParam->ptGame, pObjectParam->hObject, 7,
-			pObjectParam->ptGame->nFrame + (int)((DWORD)ptObjectTxt->FrameCnt[3] >> 8));
+		EventAdd(pObjectParam->ptGame, pObjectParam->hObject, 7, pObjectParam->ptGame->nFrame + (int)((DWORD)ptObjectTxt->FrameCnt[3] >> 8));
 		SUnitIterate(pObjectParam->ptGame, 0, pObjectParam->hPlayer, A4Q3FlagInAct);
 		QuestsSetAll(pObjectParam->ptGame, 14);
 		return 0;
@@ -424,22 +411,18 @@ lbEvent:
 	return 0;
 }
 
-BOOL __fastcall A4Q3SendStatus(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A4Q3SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecord;
 
 	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
-	if ((D2CommonStepTestGridBit(pRecord, 27, 0) || D2CommonStepTestGridBit(pRecord, 27, 15))
-		&& !D2CommonStepTestGridBit(pRecord, 27, 13)
-		&& !D2CommonStepTestGridBit(pRecord, 27, 14))
+	if ((D2CommonStepTestGridBit(pRecord, 27, 0) || D2CommonStepTestGridBit(pRecord, 27, 15)) && !D2CommonStepTestGridBit(pRecord, 27, 13) && !D2CommonStepTestGridBit(pRecord, 27, 14))
 		return FALSE;
 	QuestsSendStatus(ptGame, hUnit, 24);
 	return FALSE;
 }
 
-BOOL __fastcall A4Q3FlagInAct(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A4Q3FlagInAct(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecord;
 
@@ -453,11 +436,9 @@ BOOL __fastcall A4Q3FlagInAct(GAME *ptGame  , UNIT *hUnit
 	return FALSE;
 }
 
-BYTE __fastcall A4Q3Active(QUEST *pQuest  , int nNpcClass,
-	UNIT *hPlayer, void *pPlayerRecord)
+BYTE __fastcall A4Q3Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord)
 {
-	if (nNpcClass == A4Q3_NPC && !D2CommonStepTestGridBit(pPlayerRecord, 27, 0)
-		&& !D2CommonStepTestGridBit(pPlayerRecord, 27, 1) && pQuest->bActive && pQuest->bState == 1)
+	if (nNpcClass == A4Q3_NPC && !D2CommonStepTestGridBit(pPlayerRecord, 27, 0) && !D2CommonStepTestGridBit(pPlayerRecord, 27, 1) && pQuest->bActive && pQuest->bState == 1)
 		return TRUE;
 	return FALSE;
 }
@@ -497,8 +478,7 @@ void __fastcall A4Q3Init(QUEST *pQuest  )
 		((DWORD *)pQuestRecord)[i] = 0;
 }
 
-void __fastcall A4Q3ItemAcquired(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A4Q3ItemAcquired(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	void *pRecord;
 	UNIT *hPlayer;
@@ -548,8 +528,7 @@ BYTE __fastcall A4Q3Sequence(QUEST *pQuestThis  )
 	return FALSE;
 }
 
-void __fastcall A4Q3ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A4Q3ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	void *pRecord;
 	GAME *ptGame;
@@ -572,8 +551,7 @@ void __fastcall A4Q3ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam
 	SUnitIterate(pQuest->ptGame, 0, NULL, A4Q3FlagPlayer);
 }
 
-BOOL __fastcall A4Q3FlagPlayer(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A4Q3FlagPlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	QUEST *pQuest;
 	void *pRecord;
@@ -602,8 +580,7 @@ BOOL __fastcall A4Q3FlagPlayer(GAME *ptGame  , UNIT *hUnit
 	return FALSE;
 }
 
-void __fastcall A4Q3NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam
-)
+void __fastcall A4Q3NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam )
 {
 	A4Q3RECORD *pQuestRecord;
 	void *pRecord;
@@ -664,8 +641,7 @@ void __fastcall A4Q3NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam
 	QuestsTextMessage(pqParam->ptGame, pqParam->hPlayer, pqParam->hEventUnit);
 }
 
-void __fastcall A4Q3Talk(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A4Q3Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	void *pRecord;
 	DWORD dwBit0;
@@ -713,8 +689,7 @@ void __fastcall A4Q3Talk(QUEST *pQuest  , QUESTPARAM *pqParam
 	QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 1);
 }
 
-void __fastcall A4Q3Activate(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A4Q3Activate(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A4Q3RECORD *pQuestRecord;
 
@@ -730,8 +705,7 @@ void __fastcall A4Q3Activate(QUEST *pQuest  , QUESTPARAM *pqParam
 	SUnitIterate(pQuest->ptGame, 0, NULL, A4Q3FlagPlayer);
 }
 
-void __fastcall A4Q3PlayerDropped(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A4Q3PlayerDropped(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A4Q3RECORD *pQuestRecord;
 
@@ -740,8 +714,7 @@ void __fastcall A4Q3PlayerDropped(QUEST *pQuest  , QUESTPARAM *pqParam
 		pQuestRecord->nHammers--;
 }
 
-void __fastcall A4Q3PlayerJoined(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A4Q3PlayerJoined(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A4Q3RECORD *pQuestRecord;
 
@@ -750,8 +723,7 @@ void __fastcall A4Q3PlayerJoined(QUEST *pQuest  , QUESTPARAM *pqParam
 		pQuestRecord->nHammers++;
 }
 
-void __fastcall A4Q3PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A4Q3PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A4Q3RECORD *pQuestRecord;
 	GAME *ptGame = pqParam->ptGame;
@@ -785,8 +757,7 @@ void __fastcall A4Q3PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam
 		} }
 }
 
-void __fastcall A4Q3UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A4Q3UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A4Q3RECORD *pQuestRecord;
 	int nLevel;

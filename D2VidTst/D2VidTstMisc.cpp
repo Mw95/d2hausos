@@ -108,8 +108,7 @@ static inline LONG VidTstRegKeyCreate(HKEY *phKey, HKEY hParent, const char *psz
 	LONG lResult;
 
 	hKey = NULL;
-	lResult = RegCreateKeyExA(hParent, pszName, 0, NULL, REG_OPTION_NON_VOLATILE, samDesired, NULL, &hKey,
-		&dwDisposition);
+	lResult = RegCreateKeyExA(hParent, pszName, 0, NULL, REG_OPTION_NON_VOLATILE, samDesired, NULL, &hKey, &dwDisposition);
 	if (lResult == ERROR_SUCCESS)
 	{
 		lResult = VidTstRegKeyClose(phKey);
@@ -180,11 +179,9 @@ BOOL __fastcall VidTstOsDetect(HINSTANCE hInstance)
 		fResult = TRUE;
 		sgnDirectXState = DXSTATE_OK;
 	}
-	else if (ptInfo->dwOsType == 1 || ptInfo->dwOsType == 2 || ptInfo->dwOsType == 4
-		|| (ptInfo->dwOsType == 3 && ptInfo->fVersion >= 5.0f))
+	else if (ptInfo->dwOsType == 1 || ptInfo->dwOsType == 2 || ptInfo->dwOsType == 4 || (ptInfo->dwOsType == 3 && ptInfo->fVersion >= 5.0f))
 	{
-		if (VidTstRegKeyCreate(&hKey, HKEY_LOCAL_MACHINE, "SOFTWARE\\Microsoft\\DirectX", KEY_QUERY_VALUE)
-			== ERROR_SUCCESS)
+		if (VidTstRegKeyCreate(&hKey, HKEY_LOCAL_MACHINE, "SOFTWARE\\Microsoft\\DirectX", KEY_QUERY_VALUE) == ERROR_SUCCESS)
 		{
 			nMajor = 0;
 			nMinor = 0;
@@ -196,15 +193,13 @@ BOOL __fastcall VidTstOsDetect(HINSTANCE hInstance)
 				sscanf(szVersion, "%d.%d.%d.%d", &nMajor, &nMinor, &nBuild, &nRevision);
 				if (nMajor > 4 || (nMajor == 4 && nMinor > 6) || (nMajor == 4 && nMinor == 6 && nBuild >= 2))
 				{
-					FogErrorManagerLog("\tValid version of DirectX found. (%d.%d.%d.%d)", nMajor, nMinor,
-						nBuild, nRevision);
+					FogErrorManagerLog("\tValid version of DirectX found. (%d.%d.%d.%d)", nMajor, nMinor, nBuild, nRevision);
 					fResult = TRUE;
 					sgnDirectXState = DXSTATE_OK;
 				}
 				else
 				{
-					FogErrorManagerLog("\tWrong version of DirectX found! (%d.%d.%d.%d)", nMajor, nMinor,
-						nBuild, nRevision);
+					FogErrorManagerLog("\tWrong version of DirectX found! (%d.%d.%d.%d)", nMajor, nMinor, nBuild, nRevision);
 					LoadStringA(hInstance, IDS_DXWRONG, szText, sizeof szText);
 					LoadStringA(hInstance, IDS_DXWRONGCAPTION, szCaption, sizeof szCaption);
 					sprintf(szMsg, szText, sgszWin9xHelp, sgszRebootHelp);
@@ -222,8 +217,7 @@ BOOL __fastcall VidTstOsDetect(HINSTANCE hInstance)
 	}
 	else
 	{
-		FogErrorManagerLog("*** Unknown or unhandled OS type! (type= %d, version= %f)", ptInfo->dwOsType,
-			(double)ptInfo->fVersion);
+		FogErrorManagerLog("*** Unknown or unhandled OS type! (type= %d, version= %f)", ptInfo->dwOsType, (double)ptInfo->fVersion);
 	}
 	if (fResult)
 		FogErrorManagerLog("...Done Detecting Operating System and DirectX: Success");
@@ -331,8 +325,7 @@ BOOL __cdecl VidTstReadConfig(void)
 			RegQueryValueExA(hKey, szGuid, NULL, &dwType, gatVideoSlots[i].abGuid, &dwCount);
 			VidTstRegKeyClose(&hKey);
 		}
-		if (!fFound && VidTstRegKeyCreate(&hKey, HKEY_LOCAL_MACHINE, gpszVideoConfig,
-			KEY_READ) == ERROR_SUCCESS)
+		if (!fFound && VidTstRegKeyCreate(&hKey, HKEY_LOCAL_MACHINE, gpszVideoConfig, KEY_READ) == ERROR_SUCCESS)
 		{
 			DWORD dwCount;
 			DWORD dwType;
@@ -389,8 +382,7 @@ DWORD WINAPI VidTstRunningThread(LPVOID pParam)
 {
 	MSG tMsg;
 
-	ghRunningDlg = CreateDialogParamA(ghInstance, MAKEINTRESOURCEA(IDD_RUNNING), NULL, VidTstRunningDlgProc,
-		0);
+	ghRunningDlg = CreateDialogParamA(ghInstance, MAKEINTRESOURCEA(IDD_RUNNING), NULL, VidTstRunningDlgProc, 0);
 	ShowWindow(ghRunningDlg, SW_SHOWNORMAL);
 	while (ghRunningDlg)
 	{
@@ -548,8 +540,7 @@ BOOL CALLBACK VidTstResultDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 
 		hItem = GetDlgItem(hDlg, IDC_SUCCESS);
 		SetWindowTextA(hItem, tFrame.szSuccess);
-		if (!gatVideoSlots[0].dwRecommend && !gatVideoSlots[1].dwRecommend && !gatVideoSlots[2].dwRecommend
-			&& !gatVideoSlots[3].dwRecommend && !gatVideoSlots[4].dwRecommend)
+		if (!gatVideoSlots[0].dwRecommend && !gatVideoSlots[1].dwRecommend && !gatVideoSlots[2].dwRecommend && !gatVideoSlots[3].dwRecommend && !gatVideoSlots[4].dwRecommend)
 		{
 			FogErrorManagerLog("Displaying complete failure message in final dialog.");
 			hItem = GetDlgItem(hDlg, IDC_SUCCESS);
@@ -698,22 +689,19 @@ BOOL CALLBACK VidTstCrashDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
 			break;
 		hKey = NULL;
 		hItem = GetDlgItem(hDlg, IDC_RETRYDDRAW);
-		if (SendMessageA(hItem, BM_GETSTATE, 0, 0) == BST_CHECKED
-			&& VidTstRegKeyCreate(&hKey, HKEY_CURRENT_USER, gpszVideoConfig, KEY_ALL_ACCESS) == ERROR_SUCCESS)
+		if (SendMessageA(hItem, BM_GETSTATE, 0, 0) == BST_CHECKED && VidTstRegKeyCreate(&hKey, HKEY_CURRENT_USER, gpszVideoConfig, KEY_ALL_ACCESS) == ERROR_SUCCESS)
 		{
 			VidTstRegKeySetDword(hKey, TEST_DONE, "TestDDraw");
 			VidTstRegKeyClose(&hKey);
 		}
 		hItem = GetDlgItem(hDlg, IDC_RETRYD3D);
-		if (SendMessageA(hItem, BM_GETSTATE, 0, 0) == BST_CHECKED
-			&& VidTstRegKeyCreate(&hKey, HKEY_CURRENT_USER, gpszVideoConfig, KEY_ALL_ACCESS) == ERROR_SUCCESS)
+		if (SendMessageA(hItem, BM_GETSTATE, 0, 0) == BST_CHECKED && VidTstRegKeyCreate(&hKey, HKEY_CURRENT_USER, gpszVideoConfig, KEY_ALL_ACCESS) == ERROR_SUCCESS)
 		{
 			VidTstRegKeySetDword(hKey, TEST_DONE, "TestD3D");
 			VidTstRegKeyClose(&hKey);
 		}
 		hItem = GetDlgItem(hDlg, IDC_RETRYGLIDE);
-		if (SendMessageA(hItem, BM_GETSTATE, 0, 0) == BST_CHECKED
-			&& VidTstRegKeyCreate(&hKey, HKEY_CURRENT_USER, gpszVideoConfig, KEY_ALL_ACCESS) == ERROR_SUCCESS)
+		if (SendMessageA(hItem, BM_GETSTATE, 0, 0) == BST_CHECKED && VidTstRegKeyCreate(&hKey, HKEY_CURRENT_USER, gpszVideoConfig, KEY_ALL_ACCESS) == ERROR_SUCCESS)
 		{
 			VidTstRegKeySetDword(hKey, TEST_DONE, "TestGLIDE");
 			VidTstRegKeyClose(&hKey);

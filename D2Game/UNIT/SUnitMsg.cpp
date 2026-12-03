@@ -47,8 +47,7 @@
 #define STATE_62			98
 #define STATE_97			97
 
-void __fastcall SUnitMsgSendUnit(GAME *ptGame  , UNIT *hUnit
-, CLIENT *ptClient  )
+void __fastcall SUnitMsgSendUnit(GAME *ptGame  , UNIT *hUnit , CLIENT *ptClient  )
 {
 	GAMECOORD tPos;
 	WORD wClassId;
@@ -67,8 +66,7 @@ void __fastcall SUnitMsgSendUnit(GAME *ptGame  , UNIT *hUnit
 	switch (hUnit->eType)
 	{
 	case UNIT_PLAYER:
-		SCmdSendPlayerWithInfo(ptClient, hUnit->dwId, (BYTE)hUnit->dwClassId,
-			(const char *)hUnit->uTypeData, (WORD)tPos.dwX, (WORD)tPos.dwY);
+		SCmdSendPlayerWithInfo(ptClient, hUnit->dwId, (BYTE)hUnit->dwClassId, (const char *)hUnit->uTypeData, (WORD)tPos.dwX, (WORD)tPos.dwY);
 		break;
 	case UNIT_ITEM:
 		if (!(hUnit->dwFlags0 & ITEMFLAG_SEND))
@@ -79,9 +77,7 @@ void __fastcall SUnitMsgSendUnit(GAME *ptGame  , UNIT *hUnit
 			SCmdSendItemNoOwner(ptClient, hUnit, 0);
 		break;
 	case UNIT_OBJECT:
-		SCmdSendObjectAt(ptClient, S2C_OBJECT_STATE, UNIT_OBJECT, hUnit->dwId, (WORD)hUnit->dwClassId,
-			(WORD)tPos.dwX,
-			(WORD)tPos.dwY, (BYTE)hUnit->dwMode, OBJDATA(hUnit)->field_04);
+		SCmdSendObjectAt(ptClient, S2C_OBJECT_STATE, UNIT_OBJECT, hUnit->dwId, (WORD)hUnit->dwClassId, (WORD)tPos.dwX, (WORD)tPos.dwY, (BYTE)hUnit->dwMode, OBJDATA(hUnit)->field_04);
 		if (OBJDATA(hUnit)->ptTypeData->SubClass & OBJFLAG_SEND)
 		{
 			SCmdSendObject(ptClient, hUnit);
@@ -105,8 +101,7 @@ void __fastcall SUnitMsgSendUnit(GAME *ptGame  , UNIT *hUnit
 #line 97
 			D2ASSERT(eMode != MMODE_SEQUENCE);
 		}
-		if (MonsterUniqueHasMods(ptUnique) || MonsterHasComponents(hUnit)
-			|| (hUnit->dwFlags0 & MONFLAG_FULL))
+		if (MonsterUniqueHasMods(ptUnique) || MonsterHasComponents(hUnit) || (hUnit->dwFlags0 & MONFLAG_FULL))
 		{
 			SCmdSendMonster(ptClient, hUnit, (BYTE)eMode);
 			SUnitMsgSendStates(hUnit, ptClient, TRUE);
@@ -123,8 +118,7 @@ void __fastcall SUnitMsgSendUnit(GAME *ptGame  , UNIT *hUnit
 				bLife = (BYTE)((nLife << 7) / nMaxLife);
 			else
 				bLife = 128;
-			SCmdSendMonsterShort(ptClient, hUnit->dwId, (WORD)hUnit->dwClassId, (WORD)tPos.dwX,
-				(WORD)tPos.dwY, bLife, (BYTE)eMode);
+			SCmdSendMonsterShort(ptClient, hUnit->dwId, (WORD)hUnit->dwClassId, (WORD)tPos.dwX, (WORD)tPos.dwY, bLife, (BYTE)eMode);
 		}
 		SUnitMsgSendStates(hUnit, ptClient, TRUE);
 		break;
@@ -133,8 +127,7 @@ void __fastcall SUnitMsgSendUnit(GAME *ptGame  , UNIT *hUnit
 		MissilesSendToClient(ptClient, ptGame, hUnit, D2CommonPathGetVelocity(ptPath));
 		break;
 	default:
-		SCmdSendUnitClass(ptClient, 9, (BYTE)hUnit->eType, hUnit->dwId, (BYTE)hUnit->dwClassId,
-			(WORD)tPos.dwX, (WORD)tPos.dwY);
+		SCmdSendUnitClass(ptClient, 9, (BYTE)hUnit->eType, hUnit->dwId, (BYTE)hUnit->dwClassId, (WORD)tPos.dwX, (WORD)tPos.dwY);
 		break;
 	}
 	switch (hUnit->eType)
@@ -168,8 +161,7 @@ void __fastcall SUnitMsgSendUnit(GAME *ptGame  , UNIT *hUnit
 	}
 }
 
-void __fastcall SUnitMsgSendStates(UNIT *hUnit  , CLIENT *ptClient
-, BOOL bAll)
+void __fastcall SUnitMsgSendStates(UNIT *hUnit  , CLIENT *ptClient , BOOL bAll)
 {
 	void *hList;
 	UNIT *hOwner;
@@ -250,17 +242,14 @@ void __fastcall SUnitMsgSendStates(UNIT *hUnit  , CLIENT *ptClient
 			if (!bList)
 				continue;
 sendtwo:
-			SCmdSendUnitChangeStateValVal(ptClient, (BYTE)hUnit->eType, hUnit->dwId, nState, dwValue,
-				dwValue2);
+			SCmdSendUnitChangeStateValVal(ptClient, (BYTE)hUnit->eType, hUnit->dwId, nState, dwValue, dwValue2);
 		}
 	}
 	if (D2CommonStatsUnitTestAnyActiveState(hUnit) || bAll)
-		SCmdSendUnitChangeState(ptClient, (BYTE)hUnit->eType, hUnit->dwId,
-			(const BYTE *)D2CommonStatsUnitGetPendingFlags(hUnit));
+		SCmdSendUnitChangeState(ptClient, (BYTE)hUnit->eType, hUnit->dwId, (const BYTE *)D2CommonStatsUnitGetPendingFlags(hUnit));
 }
 
-void __fastcall SUnitMsgSendOverlay(UNIT *hUnit  , CLIENT *ptClient
-)
+void __fastcall SUnitMsgSendOverlay(UNIT *hUnit  , CLIENT *ptClient )
 {
 	void *hList;
 	DWORD dwValue;
@@ -280,14 +269,12 @@ void __fastcall SUnitMsgSendOverlay(UNIT *hUnit  , CLIENT *ptClient
 	SCmdSendOverlay(ptClient, (BYTE)hUnit->eType, hUnit->dwId, (BYTE)nOverlay, (BYTE)nFrames);
 }
 
-void __fastcall SUnitMsgSendRemove(UNIT *hUnit  , CLIENT *ptClient
-)
+void __fastcall SUnitMsgSendRemove(UNIT *hUnit  , CLIENT *ptClient )
 {
 	SCmdSendUnitRemove(ptClient, S2C_UNIT_DESPAWN, (BYTE)hUnit->eType, hUnit->dwId);
 }
 
-void __fastcall SUnitMsgSendChat(UNIT *hUnit  , CLIENT *ptClient
-)
+void __fastcall SUnitMsgSendChat(UNIT *hUnit  , CLIENT *ptClient )
 {
 	SCMDCHATDATA tChatData;
 	void *hChatNode;

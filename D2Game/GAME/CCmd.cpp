@@ -24,12 +24,9 @@ void __fastcall CCmdProcess(SRVMSG *ptMsg, DWORD dwLength)
 #line 217
 	D2ASSERT(ptClient);
 	hUnit = ClientGetPlayerUnit(ptClient, FALSE);
-	if (hUnit && hUnit->eType == UNIT_PLAYER
-		&& PlrMsgHandleCommand(ptGame, hUnit, pbCommand, (int)dwLength) >= 3)
+	if (hUnit && hUnit->eType == UNIT_PLAYER && PlrMsgHandleCommand(ptGame, hUnit, pbCommand, (int)dwLength) >= 3)
 	{
-		GameLog(1, "[HACKLIST]  Client '%s' believed to be cheating.  Command was:%d",
-			ptClient->szName,
-			(DWORD)*pbCommand);
+		GameLog(1, "[HACKLIST]  Client '%s' believed to be cheating.  Command was:%d", ptClient->szName, (DWORD)*pbCommand);
 		GameRemoveClient(ptGame, dwClientId);
 	}
 	GameUnlock(ptGame);

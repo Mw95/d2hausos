@@ -2,20 +2,20 @@
 
 extern "C" DWORD __fastcall FogOrdinal10038(void);
 
-#define IDD_CONSOLE			104
-#define IDC_CONSOLELIST		1006
-#define IDC_CONSOLEEDIT		1007
-#define CONSOLE_LINE		256
-#define CONSOLE_MAXLINES	64
+#define IDD_CONSOLE 104
+#define IDC_CONSOLELIST 1006
+#define IDC_CONSOLEEDIT 1007
+#define CONSOLE_LINE 256
+#define CONSOLE_MAXLINES 64
 
-#define NUM_CONSOLECMD		9
+#define NUM_CONSOLECMD 9
 
-typedef BOOL (__fastcall *PFNCONSOLECMD)(HWND hDlg, char *pszArgs);
+typedef BOOL(__fastcall *PFNCONSOLECMD)(HWND hDlg, char *pszArgs);
 struct CONSOLECMD
 {
- 	char			szName[256];
- 	PFNCONSOLECMD	pfnCmd;
- 	char			szHelp[256];
+	char szName[256];
+	PFNCONSOLECMD pfnCmd;
+	char szHelp[256];
 };
 
 static HWND sghConsole = NULL;
@@ -29,16 +29,16 @@ static BOOL __fastcall ConsoleCmdMem(HWND hDlg, char *pszArgs);
 static BOOL __fastcall ConsoleCmdLocalMem(HWND hDlg, char *pszArgs);
 
 static CONSOLECMD sgatConsoleCmd[NUM_CONSOLECMD] =
-{
-	{ "?", ConsoleCmdHelp, "Display Console Commands" },
-	{ "help", ConsoleCmdHelp, "Display Console Commands" },
-	{ "profile", ConsoleCmdProfile, "Restart Profiling" },
-	{ "globalmessage", ConsoleCmdGlobalMessage, "Send message to all clients" },
-	{ "gm", ConsoleCmdGlobalMessage, "Send message to all clients" },
-	{ "localmessage", ConsoleCmdLocalMessage, "Send message to one game" },
-	{ "perf", ConsoleCmdPerf, "Performance Logging" },
-	{ "mem", ConsoleCmdMem, "Memory Dump" },
-	{ "lmem", ConsoleCmdLocalMem, "Local Memory Dump" },
+	{
+		{"?", ConsoleCmdHelp, "Display Console Commands"},
+		{"help", ConsoleCmdHelp, "Display Console Commands"},
+		{"profile", ConsoleCmdProfile, "Restart Profiling"},
+		{"globalmessage", ConsoleCmdGlobalMessage, "Send message to all clients"},
+		{"gm", ConsoleCmdGlobalMessage, "Send message to all clients"},
+		{"localmessage", ConsoleCmdLocalMessage, "Send message to one game"},
+		{"perf", ConsoleCmdPerf, "Performance Logging"},
+		{"mem", ConsoleCmdMem, "Memory Dump"},
+		{"lmem", ConsoleCmdLocalMem, "Local Memory Dump"},
 };
 
 HWND __fastcall ConsoleGetDialog(void)

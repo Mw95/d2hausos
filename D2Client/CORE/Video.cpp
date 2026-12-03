@@ -3,13 +3,13 @@
 #include "D2Macros.h"
 
 VIDEOENTRY gatVideos[6] =
-{
-	{ 0, "d2_promo.bik" },
-	{ 1, "d2intro%s.bik", 1, 1 },
-	{ 2, "ACT02START%s.BIK", 1, 1 },
-	{ 3, "ACT03START%s.BIK", 1, 1 },
-	{ 4, "ACT04START%s.BIK", 1, 1 },
-	{ 5, "ACT04END%s.BIK", 1, 1 },
+	{
+		{0, "d2_promo.bik"},
+		{1, "d2intro%s.bik", 1, 1},
+		{2, "ACT02START%s.BIK", 1, 1},
+		{3, "ACT03START%s.BIK", 1, 1},
+		{4, "ACT04START%s.BIK", 1, 1},
+		{5, "ACT04END%s.BIK", 1, 1},
 };
 int NumVideos = 6;
 BYTE sgbLeaveAfterVideo;
@@ -31,8 +31,7 @@ void __fastcall VideoRaiseAuxBattleNet(int nVideo)
 	bLast = 34;
 	if (StormSRegLoadString("Diablo II", "Aux Battle.net", 0, szValue, sizeof(szValue)))
 	{
-		sscanf(szValue, "%d.%d.%d.%d", (int *)&abAddress[3], (int *)&abAddress[2], (int *)&abAddress[1],
-			(int *)&bLast);
+		sscanf(szValue, "%d.%d.%d.%d", (int *)&abAddress[3], (int *)&abAddress[2], (int *)&abAddress[1], (int *)&bLast);
 		bHave = bLast;
 		if (bHave & 16)
 			bHave = 5;

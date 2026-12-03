@@ -4,8 +4,7 @@
 #include "D2Macros.h"
 #include "Drlg.h"
 
-static void __fastcall sPlaceDefs(DRLGLEVEL *ptLevel, int *pnDefs, int nCount,
-	BOOL fAllFiles);
+static void __fastcall sPlaceDefs(DRLGLEVEL *ptLevel, int *pnDefs, int nCount, BOOL fAllFiles);
 static void __fastcall sStampRandomLayout(DRLGLEVEL *ptLevel);
 static void __fastcall sRunLvlSubPasses(DRLGLEVEL *ptLevel);
 static void __fastcall sAddTheExitsAndStuff(DRLGLEVEL *ptLevel);
@@ -183,9 +182,7 @@ static void __fastcall sStampRandomLayout(DRLGLEVEL *ptLevel)
 
 	pnY = &sgctDesertLayouts[SeedRand(&ptLevel->tSeed, 8)][0].nY;
 	for (i = 0; i < 5; i++, pnY += 4)
-		OutdoorsStampPreset(ptLevel, pnY[-1], pnY[0], pnY[-3],
-			pnY[-2],
-			FALSE);
+		OutdoorsStampPreset(ptLevel, pnY[-1], pnY[0], pnY[-3], pnY[-2], FALSE);
 }
 
 static void __fastcall sRunLvlSubPasses(DRLGLEVEL *ptLevel)
@@ -267,9 +264,7 @@ static void __fastcall sStampCanyonLayout(DRLGLEVEL *ptLevel)
 	const struct OUTDESRSTAMP *ptStamp;
 
 	for (ptStamp = sgctCanyonLayout; (int)&ptStamp->nY < (int)&sgctCanyonLayout[9].nY; ptStamp++)
-		OutdoorsStampPreset(ptLevel, ptStamp->nX, ptStamp->nY, ptStamp->nDef,
-			ptStamp->nFile,
-			FALSE);
+		OutdoorsStampPreset(ptLevel, ptStamp->nX, ptStamp->nY, ptStamp->nDef, ptStamp->nFile, FALSE);
 	OutdoorsStampPreset(ptLevel, 4, 4, 394, -1, FALSE);
 }
 

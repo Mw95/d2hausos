@@ -2,10 +2,10 @@
 #include "D2Client.h"
 #include "D2Macros.h"
 
-HINSTANCE sghInstance = { 0 };
-HACCEL sghLngAccel = { 0 };
-char sgszLngFile[260] = { 0 };
-HINSTANCE sghLNGInstance = { 0 };
+HINSTANCE sghInstance = {0};
+HACCEL sghLngAccel = {0};
+char sgszLngFile[260] = {0};
+HINSTANCE sghLNGInstance = {0};
 
 BOOL __stdcall LngLoadString(DWORD dwId, char *pszBuffer, int nSize);
 
@@ -24,11 +24,11 @@ static const char *const sgpszLngNoManager = "Unable to start LNG manager.";
 static const char *const sgpszLngError = "Stupid Lng.cpp error.";
 
 _CLIENTINT sgtInterface =
-{
-	ClientRun,
+	{
+		ClientRun,
 };
 
-_CLIENTINT * __fastcall QueryInterface(void)
+_CLIENTINT *__fastcall QueryInterface(void)
 {
 	return &sgtInterface;
 }

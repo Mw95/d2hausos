@@ -30,70 +30,54 @@ struct SNETGAME;
 typedef BOOL (__stdcall *PFNSPIDESTROY)(void);
 typedef BOOL (__stdcall *PFNSPIFREE)(void *pAddr, void *pData, DWORD dwBytes);
 typedef BOOL (__stdcall *PFNSPILOCKDEVICES)(SNETDEVICE **pptList);
-typedef BOOL (__stdcall *PFNSPILOCKGAMES)(DWORD dwCategoryBits, DWORD dwCategoryMask,
-	SNETGAME **pptList);
-typedef BOOL (__stdcall *PFNSPISEND)(DWORD dwCount, BYTE **ppbAddrs, void *pData,
-	DWORD dwBytes);
-typedef BOOL (__stdcall *PFNSPIADVERTISE)(const char *pszName, const char *pszPassword,
-	const char *pszDescription, DWORD dwFlags, DWORD dwElapsed, DWORD dwCategory, DWORD dwParam,
-	DWORD dwLadder, void *pStats, DWORD dwStatsBytes);
+typedef BOOL (__stdcall *PFNSPILOCKGAMES)(DWORD dwCategoryBits, DWORD dwCategoryMask, SNETGAME **pptList);
+typedef BOOL (__stdcall *PFNSPISEND)(DWORD dwCount, BYTE **ppbAddrs, void *pData, DWORD dwBytes);
+typedef BOOL (__stdcall *PFNSPIADVERTISE)(const char *pszName, const char *pszPassword, const char *pszDescription, DWORD dwFlags, DWORD dwElapsed, DWORD dwCategory, DWORD dwParam, DWORD dwLadder, void *pStats, DWORD dwStatsBytes);
 typedef BOOL (__stdcall *PFNSPIUNLOCKDEVICES)(SNETDEVICE *ptList);
 typedef BOOL (__stdcall *PFNSPIUNLOCKGAMES)(SNETGAME *ptList, DWORD *pdwHintNextCall);
-typedef BOOL (__stdcall *PFNSPIPLAYERNAME)(char *pszName, DWORD dwNameChars, char *pszDescription,
-	DWORD dwDescriptionChars);
-typedef BOOL (__stdcall *PFNSPICHECKFILE)(const char *pszFile, const BYTE *pbData, DWORD dwBytes,
-	DWORD *pdwResult);
-typedef BOOL (__stdcall *PFNSPIGETPERFDATA)(DWORD dwCounter, DWORD *pdwValue, FILETIME *ptTime,
-	LARGE_INTEGER *ptFrequency);
-typedef BOOL (__stdcall *PFNSPICHATCOMMAND)(const char *pszGame, const char *pszPlayer, DWORD *pdw1,
-	DWORD *pdw2, const char *pszCommand);
+typedef BOOL (__stdcall *PFNSPIPLAYERNAME)(char *pszName, DWORD dwNameChars, char *pszDescription, DWORD dwDescriptionChars);
+typedef BOOL (__stdcall *PFNSPICHECKFILE)(const char *pszFile, const BYTE *pbData, DWORD dwBytes, DWORD *pdwResult);
+typedef BOOL (__stdcall *PFNSPIGETPERFDATA)(DWORD dwCounter, DWORD *pdwValue, FILETIME *ptTime, LARGE_INTEGER *ptFrequency);
+typedef BOOL (__stdcall *PFNSPICHATCOMMAND)(const char *pszGame, const char *pszPlayer, DWORD *pdw1, DWORD *pdw2, const char *pszCommand);
 typedef BOOL (__stdcall *PFNSPISTOPADVERTISE)(void);
-typedef BOOL (__stdcall *PFNSPIREPORTRESULT)(DWORD dwLadder, DWORD dwNumPlayers, const char **ppszNames,
-	DWORD *pdwResults, const char *pszText1, const char *pszText2);
+typedef BOOL (__stdcall *PFNSPIREPORTRESULT)(DWORD dwLadder, DWORD dwNumPlayers, const char **ppszNames, DWORD *pdwResults, const char *pszText1, const char *pszText2);
 
 struct SNETAPPINFO;
 struct SNETUSERINFO;
 struct SNETUIINFO;
 struct SNETVERINFO;
 
-typedef BOOL (__stdcall *PFNSPIINITIALIZE)(SNETAPPINFO *ptApp, SNETUSERINFO *ptUser, SNETUIINFO *ptUi,
-	SNETVERINFO *ptVer, HANDLE hEvent);
-typedef BOOL (__stdcall *PFNSPIINITIALIZEDEVICE)(DWORD dwDeviceId, SNETAPPINFO *ptApp, SNETUSERINFO *ptUser,
-	SNETUIINFO *ptUi, SNETVERINFO *ptVer);
-typedef BOOL (__stdcall *PFNSPISELECTGAME)(DWORD dwFlags, SNETAPPINFO *ptApp, SNETUSERINFO *ptUser,
-	SNETUIINFO *ptUi, SNETVERINFO *ptVer, DWORD *pdwPlayerId);
-typedef BOOL (__stdcall *PFNSPIGETGAMEINFO)(DWORD dwGameId, const char *pszName, const char *pszPassword,
-	SNETGAME *ptGame);
-typedef BOOL (__stdcall *PFNSPIRECEIVEEXTERNAL)(char **ppszSenderPath, char **ppszSenderName,
-	char **ppszMessage);
-typedef BOOL (__stdcall *PFNSPIFREEEXTERNAL)(char *pszSenderPath, char *pszSenderName,
-	char *pszMessage);
+typedef BOOL (__stdcall *PFNSPIINITIALIZE)(SNETAPPINFO *ptApp, SNETUSERINFO *ptUser, SNETUIINFO *ptUi, SNETVERINFO *ptVer, HANDLE hEvent);
+typedef BOOL (__stdcall *PFNSPIINITIALIZEDEVICE)(DWORD dwDeviceId, SNETAPPINFO *ptApp, SNETUSERINFO *ptUser, SNETUIINFO *ptUi, SNETVERINFO *ptVer);
+typedef BOOL (__stdcall *PFNSPISELECTGAME)(DWORD dwFlags, SNETAPPINFO *ptApp, SNETUSERINFO *ptUser, SNETUIINFO *ptUi, SNETVERINFO *ptVer, DWORD *pdwPlayerId);
+typedef BOOL (__stdcall *PFNSPIGETGAMEINFO)(DWORD dwGameId, const char *pszName, const char *pszPassword, SNETGAME *ptGame);
+typedef BOOL (__stdcall *PFNSPIRECEIVEEXTERNAL)(char **ppszSenderPath, char **ppszSenderName, char **ppszMessage);
+typedef BOOL (__stdcall *PFNSPIFREEEXTERNAL)(char *pszSenderPath, char *pszSenderName, char *pszMessage);
 struct MSGHEADER;
-typedef BOOL (__stdcall *PFNSPIRECEIVE)(BYTE **ppbAddr, MSGHEADER **pptData,
-	DWORD *pdwBytes);
+typedef BOOL (__stdcall *PFNSPIRECEIVE)(BYTE **ppbAddr, MSGHEADER **pptData, DWORD *pdwBytes);
 
 struct SNETSPI
 {
 	DWORD				dwSize;
 	void				*field_04;
-	PFNSPIDESTROY		pfnDestroy;
-	PFNSPIFREE			pfnFree;
-	PFNSPIFREEEXTERNAL	pfnFreeExternalMessage;
-	PFNSPIGETGAMEINFO	pfnGetGameInfo;
-	PFNSPIGETPERFDATA	pfnGetPerformanceData;
-	PFNSPIINITIALIZE	pfnInitialize;
+	PFNSPIDESTROY		spiDestroy;
+	PFNSPIFREE			spiFree;
+	PFNSPIFREEEXTERNAL	spiFreeExternalMessage;
+	PFNSPIGETGAMEINFO	spiGetGameInfo;
+	PFNSPIGETPERFDATA	spiGetPerformanceData;
+	PFNSPIINITIALIZE	spiInitialize;
 	PFNSPIINITIALIZEDEVICE	pfnInitializeDevice;
-	PFNSPILOCKDEVICES	pfnLockDeviceList;
-	PFNSPILOCKGAMES		pfnLockGameList;
-	PFNSPIRECEIVE		pfnReceive;
-	PFNSPIRECEIVEEXTERNAL	pfnReceiveExternalMessage;
-	PFNSPISELECTGAME	pfnSelectGame;
+	PFNSPILOCKDEVICES	spiLockDeviceList;
+	PFNSPILOCKGAMES		spiLockGameList;
+	PFNSPIRECEIVE		spiReceive;
+	PFNSPIRECEIVEEXTERNAL	spiReceiveExternalMessage;
+	PFNSPISELECTGAME	spiSelectGame;
 	PFNSPISEND			pfnSend;
 	PFNSPICHATCOMMAND	pfnChatCommand;
-	PFNSPIADVERTISE		pfnStartAdvertisingGame;
-	PFNSPISTOPADVERTISE	pfnStopAdvertisingGame;
-	PFNSPIUNLOCKDEVICES	pfnUnlockDeviceList;
-	PFNSPIUNLOCKGAMES	pfnUnlockGameList;
+	PFNSPIADVERTISE		spiStartAdvertisingGame;
+	PFNSPISTOPADVERTISE	spiStopAdvertisingGame;
+	PFNSPIUNLOCKDEVICES	spiUnlockDeviceList;
+	PFNSPIUNLOCKGAMES	spiUnlockGameList;
 	PFNSPIPLAYERNAME	pfnGetDefaultPlayerName;
 	PFNSPIREPORTRESULT	pfnReportGameResult;
 	PFNSPICHECKFILE		pfnCheckDataFile;
@@ -277,12 +261,9 @@ struct SNETUSERINFO
 	DWORD		field_0C;
 };
 
-typedef int (WINAPI *PFNSNETMESSAGEBOX)(HWND hWnd, LPCSTR pszText, LPCSTR pszCaption,
-	UINT uType);
-typedef BOOL (__stdcall *PFNSNETGETART)(DWORD dwId, DWORD dwType, PALETTEENTRY *ptPalette, BYTE *pbBuffer,
-	DWORD dwBufferBytes, int *pnWidth, int *pnHeight, int *pnBitsPerPixel);
-typedef BOOL (__stdcall *PFNSNETSELECTED)(DWORD dwProviderId, SNETCAPS *ptCaps, SNETUIINFO *ptUi,
-	SNETVERINFO *ptVer);
+typedef int (WINAPI *PFNSNETMESSAGEBOX)(HWND hWnd, LPCSTR pszText, LPCSTR pszCaption, UINT uType);
+typedef BOOL (__stdcall *PFNSNETGETART)(DWORD dwId, DWORD dwType, PALETTEENTRY *ptPalette, BYTE *pbBuffer, DWORD dwBufferBytes, int *pnWidth, int *pnHeight, int *pnBitsPerPixel);
+typedef BOOL (__stdcall *PFNSNETSELECTED)(DWORD dwProviderId, SNETCAPS *ptCaps, SNETUIINFO *ptUi, SNETVERINFO *ptVer);
 
 struct SNETUIINFO
 {
@@ -303,8 +284,7 @@ struct SNETVERINFO
 	BYTE		field_08[12];
 };
 
-typedef BOOL (__stdcall *PFNSNPQUERY)(DWORD dwIndex, DWORD *pdwId, char **ppszName, char **ppszDescription,
-	SNETCAPS **pptCaps);
+typedef BOOL (__stdcall *PFNSNPQUERY)(DWORD dwIndex, DWORD *pdwId, char **ppszName, char **ppszDescription, SNETCAPS **pptCaps);
 typedef BOOL (__stdcall *PFNSNPBIND)(DWORD dwIndex, SNETSPI **pptTable);
 
 struct SNETSYSMSG
@@ -430,34 +410,21 @@ static SNETEMPTY sgszSNetDlgClass = { 0 };
 static DWORD sgdwSNetChat2 = 0;
 static DWORD sgdwSNetChat1 = 0;
 
-typedef BOOL (__stdcall *SNETENUMDEVICESPROC)(DWORD dwId, const char *pszName,
-	const char *pszDescription);
-typedef BOOL (__stdcall *SNETENUMGAMESPROC)(DWORD dwId, const char *pszName,
-	const char *pszDescription);
+typedef BOOL (__stdcall *SNETENUMDEVICESPROC)(DWORD dwId, const char *pszName, const char *pszDescription);
+typedef BOOL (__stdcall *SNETENUMGAMESPROC)(DWORD dwId, const char *pszName, const char *pszDescription);
 typedef BOOL (__stdcall *SNETENUMGAMESEXPROC)(SNETGAMEINFO *ptInfo);
 
-BOOL __stdcall SNetCheckDataFile(const char *pszFile, const BYTE *pbData, DWORD dwDataBytes,
-	DWORD *pdwResult);
-BOOL __stdcall SNetCreateGame(const char *pszGameName, const char *pszGamePassword,
-	const char *pszGameDescription, DWORD dwGameCategory, void *pGameData, DWORD dwGameDataBytes,
-	DWORD dwMaxPlayers, const char *pszPlayerName, const char *pszPlayerDescription,
-	DWORD *pdwPlayerId);
-BOOL __stdcall SNetCreateLadderGame(const char *pszGameName, const char *pszGamePassword,
-	const char *pszGameDescription, DWORD dwGameCategory, DWORD dwGameLadder, DWORD dwGameFlags,
-	void *pGameData, DWORD dwGameDataBytes, DWORD dwMaxPlayers, const char *pszPlayerName,
-	const char *pszPlayerDescription, DWORD *pdwPlayerId);
+BOOL __stdcall SNetCheckDataFile(const char *pszFile, const BYTE *pbData, DWORD dwDataBytes, DWORD *pdwResult);
+BOOL __stdcall SNetCreateGame(const char *pszGameName, const char *pszGamePassword, const char *pszGameDescription, DWORD dwGameCategory, void *pGameData, DWORD dwGameDataBytes, DWORD dwMaxPlayers, const char *pszPlayerName, const char *pszPlayerDescription, DWORD *pdwPlayerId);
+BOOL __stdcall SNetCreateLadderGame(const char *pszGameName, const char *pszGamePassword, const char *pszGameDescription, DWORD dwGameCategory, DWORD dwGameLadder, DWORD dwGameFlags, void *pGameData, DWORD dwGameDataBytes, DWORD dwMaxPlayers, const char *pszPlayerName, const char *pszPlayerDescription, DWORD *pdwPlayerId);
 BOOL __stdcall SNetDisconnectAll(DWORD dwFlags);
 BOOL __stdcall SNetDropPlayer(DWORD dwPlayer, DWORD dwFlags);
 BOOL __stdcall SNetEnumDevices(SNETENUMDEVICESPROC pfnCallback);
-BOOL __stdcall SNetEnumGames(DWORD dwCategoryBits, DWORD dwCategoryMask, SNETENUMGAMESPROC pfnCallback,
-	DWORD *pdwHintNextCall);
-BOOL __stdcall SNetEnumGamesEx(DWORD dwCategoryBits, DWORD dwCategoryMask, SNETENUMGAMESEXPROC pfnCallback,
-	DWORD *pdwHintNextCall);
-BOOL __stdcall SNetGetGameInfo(DWORD dwType, void *pBuffer, DWORD dwBufferBytes,
-	DWORD *pdwBytesWritten);
+BOOL __stdcall SNetEnumGames(DWORD dwCategoryBits, DWORD dwCategoryMask, SNETENUMGAMESPROC pfnCallback, DWORD *pdwHintNextCall);
+BOOL __stdcall SNetEnumGamesEx(DWORD dwCategoryBits, DWORD dwCategoryMask, SNETENUMGAMESEXPROC pfnCallback, DWORD *pdwHintNextCall);
+BOOL __stdcall SNetGetGameInfo(DWORD dwType, void *pBuffer, DWORD dwBufferBytes, DWORD *pdwBytesWritten);
 BOOL __stdcall SNetGetNetworkLatency(DWORD dwType, DWORD *pdwResult);
-BOOL __stdcall SNetGetNumPlayers(DWORD *pdwFirstPlayer, DWORD *pdwLastPlayer,
-	DWORD *pdwActivePlayers);
+BOOL __stdcall SNetGetNumPlayers(DWORD *pdwFirstPlayer, DWORD *pdwLastPlayer, DWORD *pdwActivePlayers);
 BOOL __stdcall SNetLeaveGame(DWORD dwExitCode);
 
 static CONNREC *__fastcall ConnAddRec(CONNLIST *ptList, const BYTE *pbAddr);
@@ -473,15 +440,13 @@ static void __fastcall SNetProviderUnload(BOOL fProviders);
 static void __fastcall SNetUserEventFreeAll(void);
 static void __fastcall SNetCloseEvent(void);
 static void __fastcall SNetStopThread(void);
-static MESSAGE *__fastcall SNetMsgSend(CONNREC *ptConn, BYTE bType, BYTE bSubtype, const void *pData,
-	DWORD dwBytes);
+static MESSAGE *__fastcall SNetMsgSend(CONNREC *ptConn, BYTE bType, BYTE bSubtype, const void *pData, DWORD dwBytes);
 static void __fastcall SNetMsgAllocBuffers(BYTE **ppbAddr, MSGHEADER **pptHeader, DWORD dwBytes);
 static WORD __fastcall SNetMsgChecksum(MSGHEADER *ptHeader);
 static WORD __fastcall SNetMsgFletcher(const BYTE *pbData, DWORD dwBytes);
 static void __fastcall ConnSendHeader(CONNREC *ptConn, MSGHEADER *ptHeader);
 static BOOL __fastcall SNetSpiSend(DWORD dwCount, BYTE **ppbAddrs, void *pData, DWORD dwBytes);
-static BOOL __fastcall SNetGameListCopy(DWORD dwCategoryBits, DWORD dwCategoryMask, SNETGAME **pptCopy,
-	DWORD *pdwCount, DWORD *pdwHintNextCall);
+static BOOL __fastcall SNetGameListCopy(DWORD dwCategoryBits, DWORD dwCategoryMask, SNETGAME **pptCopy, DWORD *pdwCount, DWORD *pdwHintNextCall);
 static void __fastcall SNetGameInfoFill(SNETGAMEINFO *ptInfo, SNETGAME *ptGame);
 static void __fastcall ConnTurnsRelease(CONNREC *ptOnly);
 static void __fastcall ConnKeepMessage(CONNREC *ptConn, BYTE bType, MESSAGE *ptMsg);
@@ -491,25 +456,18 @@ static BOOL __fastcall ConnSendCopy(CONNREC *ptConn, const MSGHEADER *ptSource, 
 static void __fastcall SNetUserEventDispatchAll(void);
 static void __fastcall SNetGameClear(void);
 
-typedef BOOL (__stdcall *SNETENUMPROVIDERSPROC)(DWORD dwId, const char *pszName, const char *pszDescription,
-	SNETCAPS *ptCaps);
+typedef BOOL (__stdcall *SNETENUMPROVIDERSPROC)(DWORD dwId, const char *pszName, const char *pszDescription, SNETCAPS *ptCaps);
 
 BOOL __stdcall SNetEnumProviders(SNETCAPS *ptMinCaps, SNETENUMPROVIDERSPROC pfnCallback);
-BOOL __stdcall SNetInitializeDevice(DWORD dwDeviceId, const SNETAPPINFO *ptApp, const SNETUSERINFO *ptUser,
-	const SNETUIINFO *ptUi, const SNETVERINFO *ptVer);
-BOOL __stdcall SNetInitializeProvider(DWORD dwProviderId, const SNETAPPINFO *ptApp,
-	const SNETUSERINFO *ptUser, const SNETUIINFO *ptUi, const SNETVERINFO *ptVer);
+BOOL __stdcall SNetInitializeDevice(DWORD dwDeviceId, const SNETAPPINFO *ptApp, const SNETUSERINFO *ptUser, const SNETUIINFO *ptUi, const SNETVERINFO *ptVer);
+BOOL __stdcall SNetInitializeProvider(DWORD dwProviderId, const SNETAPPINFO *ptApp, const SNETUSERINFO *ptUser, const SNETUIINFO *ptUi, const SNETVERINFO *ptVer);
 
 static void __fastcall SNetProviderSearch(void);
 static BYTE *__fastcall SNetProviderLoadCaps(const char *pszPath);
 static BOOL __fastcall SNetProviderCapsMatch(const SNETCAPS *ptCaps, const SNETCAPS *ptMinCaps);
-static BOOL __fastcall SNetCopyInit(const SNETAPPINFO *ptApp, const SNETUSERINFO *ptUser,
-	const SNETUIINFO *ptUi, const SNETVERINFO *ptVer, SNETAPPINFO *ptAppOut, SNETUSERINFO *ptUserOut,
-	SNETUIINFO *ptUiOut, SNETVERINFO *ptVerOut);
-static void __fastcall SNetVersionString(const char *pszApp, const SNETVERINFO *ptVer, char *pszBuffer,
-	DWORD dwChars);
-static BOOL __fastcall SNetProviderBind(DWORD dwProviderId, SNETAPPINFO *ptApp, SNETUSERINFO *ptUser,
-	SNETUIINFO *ptUi, SNETVERINFO *ptVer, HANDLE hEvent);
+static BOOL __fastcall SNetCopyInit(const SNETAPPINFO *ptApp, const SNETUSERINFO *ptUser, const SNETUIINFO *ptUi, const SNETVERINFO *ptVer, SNETAPPINFO *ptAppOut, SNETUSERINFO *ptUserOut, SNETUIINFO *ptUiOut, SNETVERINFO *ptVerOut);
+static void __fastcall SNetVersionString(const char *pszApp, const SNETVERINFO *ptVer, char *pszBuffer, DWORD dwChars);
+static BOOL __fastcall SNetProviderBind(DWORD dwProviderId, SNETAPPINFO *ptApp, SNETUSERINFO *ptUser, SNETUIINFO *ptUi, SNETVERINFO *ptVer, HANDLE hEvent);
 static void __stdcall SNetSysAnswerContact(SNETSYSMSG *ptMsg);
 static void __stdcall SNetSysDropPlayer(SNETSYSMSG *ptMsg);
 static void __stdcall SNetSysSetGameFlags(SNETSYSMSG *ptMsg);
@@ -534,17 +492,12 @@ static void __fastcall SNetSysDispatchAll(CONNREC *ptConn);
 static BOOL __fastcall SNetSysWait(DWORD dwCount, const DWORD *pdwSubtypes, BOOL fAll, DWORD dwTimeout);
 static BOOL __stdcall SNetSelectProviderDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 static PROVIDERINFO *__fastcall SNetProviderFindName(const char *pszName);
-static BOOL __fastcall SNetSelectProviderLoadArt(PFNSNETGETART pfnGetArt, DWORD dwId, DWORD dwType,
-	BOOL fPalette, BYTE **ppbBits, SIZE *ptSize);
+static BOOL __fastcall SNetSelectProviderLoadArt(PFNSNETGETART pfnGetArt, DWORD dwId, DWORD dwType, BOOL fPalette, BYTE **ppbBits, SIZE *ptSize);
 
-BOOL __stdcall SNetJoinGame(DWORD dwGameId, const char *pszGameName, const char *pszGamePassword,
-	const char *pszPlayerName, const char *pszPlayerDescription, DWORD *pdwPlayerId);
+BOOL __stdcall SNetJoinGame(DWORD dwGameId, const char *pszGameName, const char *pszGamePassword, const char *pszPlayerName, const char *pszPlayerDescription, DWORD *pdwPlayerId);
 BOOL __stdcall SNetPerformUpgrade(DWORD *pdwStatus);
-BOOL __stdcall SNetSelectGame(DWORD dwFlags, const SNETAPPINFO *ptApp, const SNETUSERINFO *ptUser,
-	const SNETUIINFO *ptUi, const SNETVERINFO *ptVer, DWORD *pdwPlayerId);
-BOOL __stdcall SNetSelectProvider(const SNETCAPS *ptMinCaps, const SNETAPPINFO *ptApp,
-	const SNETUSERINFO *ptUser, const SNETUIINFO *ptUi, const SNETVERINFO *ptVer,
-	DWORD *pdwProviderId);
+BOOL __stdcall SNetSelectGame(DWORD dwFlags, const SNETAPPINFO *ptApp, const SNETUSERINFO *ptUser, const SNETUIINFO *ptUi, const SNETVERINFO *ptVer, DWORD *pdwPlayerId);
+BOOL __stdcall SNetSelectProvider(const SNETCAPS *ptMinCaps, const SNETAPPINFO *ptApp, const SNETUSERINFO *ptUser, const SNETUIINFO *ptUi, const SNETVERINFO *ptVer, DWORD *pdwProviderId);
 
 static inline CONNREC *ConnLocal(void)
 {
@@ -671,18 +624,12 @@ BOOL __stdcall SNetCheckDataFile(const char *pszFile, const BYTE *pbData, DWORD 
 	return *pdwResult != 0;
 }
 
-BOOL __stdcall SNetCreateGame(const char *pszGameName, const char *pszGamePassword,
-	const char *pszGameDescription, DWORD dwGameCategory, void *pGameData, DWORD dwGameDataBytes,
-	DWORD dwMaxPlayers, const char *pszPlayerName, const char *pszPlayerDescription, DWORD *pdwPlayerId)
+BOOL __stdcall SNetCreateGame(const char *pszGameName, const char *pszGamePassword, const char *pszGameDescription, DWORD dwGameCategory, void *pGameData, DWORD dwGameDataBytes, DWORD dwMaxPlayers, const char *pszPlayerName, const char *pszPlayerDescription, DWORD *pdwPlayerId)
 {
-	return SNetCreateLadderGame(pszGameName, pszGamePassword, pszGameDescription, dwGameCategory, 0, 0,
-		pGameData, dwGameDataBytes, dwMaxPlayers, pszPlayerName, pszPlayerDescription, pdwPlayerId);
+	return SNetCreateLadderGame(pszGameName, pszGamePassword, pszGameDescription, dwGameCategory, 0, 0, pGameData, dwGameDataBytes, dwMaxPlayers, pszPlayerName, pszPlayerDescription, pdwPlayerId);
 }
 
-BOOL __stdcall SNetCreateLadderGame(const char *pszGameName, const char *pszGamePassword,
-	const char *pszGameDescription, DWORD dwGameCategory, DWORD dwGameLadder, DWORD dwGameFlags,
-	void *pGameData, DWORD dwGameDataBytes, DWORD dwMaxPlayers, const char *pszPlayerName,
-	const char *pszPlayerDescription, DWORD *pdwPlayerId)
+BOOL __stdcall SNetCreateLadderGame(const char *pszGameName, const char *pszGamePassword, const char *pszGameDescription, DWORD dwGameCategory, DWORD dwGameLadder, DWORD dwGameFlags, void *pGameData, DWORD dwGameDataBytes, DWORD dwMaxPlayers, const char *pszPlayerName, const char *pszPlayerDescription, DWORD *pdwPlayerId)
 {
 	char szDefaultName[128];
 	char szDefaultDescription[128];
@@ -722,8 +669,7 @@ BOOL __stdcall SNetCreateLadderGame(const char *pszGameName, const char *pszGame
 	szDefaultDescription[0] = 0;
 	if (!*pszPlayerName && sgptSNetSpi->pfnGetDefaultPlayerName)
 	{
-		sgptSNetSpi->pfnGetDefaultPlayerName(szDefaultName, sizeof(szDefaultName), szDefaultDescription,
-			sizeof(szDefaultDescription));
+		sgptSNetSpi->pfnGetDefaultPlayerName(szDefaultName, sizeof(szDefaultName), szDefaultDescription, sizeof(szDefaultDescription));
 		pszPlayerName = szDefaultName;
 		pszPlayerDescription = szDefaultDescription;
 	}
@@ -857,7 +803,7 @@ static void __fastcall SNetMsgListFree(MESSAGELIST *ptList)
 		if (ptMsg->fOwnBuffers)
 			SNetMsgFreeBuffers(ptMsg->pbAddr, ptMsg->ptHeader);
 		else if (sgptSNetSpi)
-			sgptSNetSpi->pfnFree(ptMsg->pbAddr, ptMsg->ptHeader, ptMsg->dwBytes);
+			sgptSNetSpi->spiFree(ptMsg->pbAddr, ptMsg->ptHeader, ptMsg->dwBytes);
 		ptList->DeleteElement(ptMsg);
 	}
 }
@@ -918,10 +864,7 @@ static BOOL __fastcall SNetStartAdvertising(void)
 
 	SNetGetGameStats(&tStats, &dwStatsBytes);
 	dwSeconds = (GetTickCount() - s_conn_gametick) / 1000;
-	return sgptSNetSpi->pfnStartAdvertisingGame(s_game_gamename, sgszSNetGamePassword,
-		sgszSNetGameDescription,
-		s_game_gamemode, dwSeconds, sgdwSNetGameCategory, sgdwSNetInit1,
-		s_api_ladderinfo, &tStats, dwStatsBytes);
+	return sgptSNetSpi->spiStartAdvertisingGame(s_game_gamename, sgszSNetGamePassword, sgszSNetGameDescription, s_game_gamemode, dwSeconds, sgdwSNetGameCategory, sgdwSNetInit1, s_api_ladderinfo, &tStats, dwStatsBytes);
 }
 
 BOOL __cdecl SNetDestroy(void)
@@ -954,7 +897,7 @@ static void __fastcall SNetProviderUnload(BOOL fProviders)
 	if (sghSNetProvider)
 	{
 		if (sgptSNetSpi)
-			sgptSNetSpi->pfnDestroy();
+			sgptSNetSpi->spiDestroy();
 		if (sghSNetProvider)
 		{
 			FreeLibrary(sghSNetProvider);
@@ -1119,8 +1062,7 @@ BOOL __stdcall SNetDropPlayer(DWORD dwPlayer, DWORD dwFlags)
 	return TRUE;
 }
 
-static MESSAGE *__fastcall SNetMsgSend(CONNREC *ptConn, BYTE bType, BYTE bSubtype, const void *pData,
-	DWORD dwBytes)
+static MESSAGE *__fastcall SNetMsgSend(CONNREC *ptConn, BYTE bType, BYTE bSubtype, const void *pData, DWORD dwBytes)
 {
 	CONNREC *ptLocal;
 	BYTE *pbAddr;
@@ -1286,7 +1228,7 @@ BOOL __stdcall SNetEnumDevices(SNETENUMDEVICESPROC pfnCallback)
 	}
 	ptCopy = NULL;
 	dwCount = 0;
-	if (!sgptSNetSpi->pfnLockDeviceList(&ptList))
+	if (!sgptSNetSpi->spiLockDeviceList(&ptList))
 	{
 		SNETTRACE(SNETTRACELOG, "  [fail: %08x]", SErrGetLastError());
 		s_api_critsect.Leave(TRUE);
@@ -1309,7 +1251,7 @@ BOOL __stdcall SNetEnumDevices(SNETENUMDEVICESPROC pfnCallback)
 		}
 	}
 	SNETTRACE(SNETTRACELOG, "  spiUnlockDeviceList(0x%08x)");
-	sgptSNetSpi->pfnUnlockDeviceList(ptList);
+	sgptSNetSpi->spiUnlockDeviceList(ptList);
 	s_api_critsect.Leave(TRUE);
 	if (!dwCount || !ptCopy)
 		return TRUE;
@@ -1327,8 +1269,7 @@ BOOL __stdcall SNetEnumDevices(SNETENUMDEVICESPROC pfnCallback)
 	return TRUE;
 }
 
-BOOL __stdcall SNetEnumGames(DWORD dwCategoryBits, DWORD dwCategoryMask, SNETENUMGAMESPROC pfnCallback,
-	DWORD *pdwHintNextCall)
+BOOL __stdcall SNetEnumGames(DWORD dwCategoryBits, DWORD dwCategoryMask, SNETENUMGAMESPROC pfnCallback, DWORD *pdwHintNextCall)
 {
 	SNETGAME *ptCopy;
 	SNETGAME *ptGame;
@@ -1372,8 +1313,7 @@ BOOL __stdcall SNetEnumGames(DWORD dwCategoryBits, DWORD dwCategoryMask, SNETENU
 	return TRUE;
 }
 
-static BOOL __fastcall SNetGameListCopy(DWORD dwCategoryBits, DWORD dwCategoryMask, SNETGAME **pptCopy,
-	DWORD *pdwCount, DWORD *pdwHintNextCall)
+static BOOL __fastcall SNetGameListCopy(DWORD dwCategoryBits, DWORD dwCategoryMask, SNETGAME **pptCopy, DWORD *pdwCount, DWORD *pdwHintNextCall)
 {
 	SNETGAME *ptList;
 	SNETGAME *ptGame;
@@ -1382,7 +1322,7 @@ static BOOL __fastcall SNetGameListCopy(DWORD dwCategoryBits, DWORD dwCategoryMa
 
 	SNETTRACE(SNETTRACELOG, "  spiLockGameList(0x%08x,0x%08x,*gamelist)");
 	*pdwCount = 0;
-	if (!sgptSNetSpi->pfnLockGameList(dwCategoryBits, dwCategoryMask, &ptList))
+	if (!sgptSNetSpi->spiLockGameList(dwCategoryBits, dwCategoryMask, &ptList))
 		return FALSE;
 	*pdwCount = 0;
 	for (ptGame = ptList; ptGame; ptGame = ptGame->ptNext)
@@ -1413,12 +1353,11 @@ static BOOL __fastcall SNetGameListCopy(DWORD dwCategoryBits, DWORD dwCategoryMa
 		}
 	}
 	SNETTRACE(SNETTRACELOG, "  spiUnlockGameList(0x%08x,*hintnextcall)");
-	sgptSNetSpi->pfnUnlockGameList(ptList, pdwHintNextCall);
+	sgptSNetSpi->spiUnlockGameList(ptList, pdwHintNextCall);
 	return TRUE;
 }
 
-BOOL __stdcall SNetEnumGamesEx(DWORD dwCategoryBits, DWORD dwCategoryMask, SNETENUMGAMESEXPROC pfnCallback,
-	DWORD *pdwHintNextCall)
+BOOL __stdcall SNetEnumGamesEx(DWORD dwCategoryBits, DWORD dwCategoryMask, SNETENUMGAMESEXPROC pfnCallback, DWORD *pdwHintNextCall)
 {
 	SNETGAME *ptCopy;
 	SNETGAME *ptGame;
@@ -1495,10 +1434,7 @@ BOOL __stdcall SNetEnumProviders(SNETCAPS *ptMinCaps, SNETENUMPROVIDERSPROC pfnC
 	SNetProviderSearch();
 	for (ptInfo = s_spi_available.Head(); ptInfo; )
 	{
-		if (ptInfo->dwId && ptInfo->szName && ptInfo->szName[0]
-			&& SNetProviderCapsMatch((SNETCAPS *)&ptInfo->dwCapsSize, ptMinCaps)
-			&& !pfnCallback(ptInfo->dwId, ptInfo->szName, ptInfo->szDescription,
-				(SNETCAPS *)&ptInfo->dwCapsSize))
+		if (ptInfo->dwId && ptInfo->szName && ptInfo->szName[0] && SNetProviderCapsMatch((SNETCAPS *)&ptInfo->dwCapsSize, ptMinCaps) && !pfnCallback(ptInfo->dwId, ptInfo->szName, ptInfo->szDescription, (SNETCAPS *)&ptInfo->dwCapsSize))
 			ptInfo = NULL;
 		if (!sgdwSNetProviderCount || !s_spi_available.Head() || !ptInfo)
 			break;
@@ -1513,8 +1449,7 @@ static const DWORD sgadwSNetProviderOrder[6] =
 	1112425812, 1230002254, 1230002263, 1297040461, 1396916812, 1297302608
 };
 
-static __inline BYTE *SNetProviderRecordRead(BYTE *pbRecord, DWORD *pdwId, const char **ppszName,
-	const char **ppszDescription, SNETCAPS **pptCaps)
+static __inline BYTE *SNetProviderRecordRead(BYTE *pbRecord, DWORD *pdwId, const char **ppszName, const char **ppszDescription, SNETCAPS **pptCaps)
 {
 	DWORD dwRecordBytes;
 	const char *pszFirst;
@@ -1954,8 +1889,7 @@ BOOL __stdcall SNetGetOwnerTurnsWaiting(DWORD *pdwTurns)
 			return FALSE;
 		}
 	ConnTurnsRelease(ptOwner);
-	for (ptMsg = ptOwner->atReceivedMessages[2].Head();
-		ptMsg; ptMsg = ptMsg->Next())
+	for (ptMsg = ptOwner->atReceivedMessages[2].Head(); ptMsg; ptMsg = ptMsg->Next())
 		(*pdwTurns)++;
 	s_api_critsect.Leave(TRUE);
 	return TRUE;
@@ -1993,8 +1927,7 @@ static void __fastcall ConnTurnsRelease(CONNREC *ptOnly)
 				{
 					if (!ptConn->atReceivedMessages[2].Head())
 						break;
-					if (!(WORD)(wTurn - ptConn->atReceivedMessages[2].Head()->ptHeader->wSeq)
-						|| (WORD)(wTurn - ptConn->atReceivedMessages[2].Head()->ptHeader->wSeq) > 32767)
+					if (!(WORD)(wTurn - ptConn->atReceivedMessages[2].Head()->ptHeader->wSeq) || (WORD)(wTurn - ptConn->atReceivedMessages[2].Head()->ptHeader->wSeq) > 32767)
 						break;
 					ptMsg = ptConn->atReceivedMessages[2].Head();
 					ptConn->atReceivedMessages[2].UnlinkNode(ptMsg);
@@ -2004,17 +1937,14 @@ static void __fastcall ConnTurnsRelease(CONNREC *ptOnly)
 				{
 					if (ptConn->tTakenTurns.IsEmpty())
 						break;
-					if (!(WORD)(wOldest
-							- ptConn->tTakenTurns.Head()->ptHeader->wSeq)
-						|| (WORD)(wOldest
-							- ptConn->tTakenTurns.Head()->ptHeader->wSeq) > 32767)
+					if (!(WORD)(wOldest - ptConn->tTakenTurns.Head()->ptHeader->wSeq) || (WORD)(wOldest - ptConn->tTakenTurns.Head()->ptHeader->wSeq) > 32767)
 						break;
 					ptMsg
 						= ptConn->tTakenTurns.Head();
 					if (i)
 						SNetMsgFreeBuffers(ptMsg->pbAddr, ptMsg->ptHeader);
 					else
-						sgptSNetSpi->pfnFree(ptMsg->pbAddr, ptMsg->ptHeader, ptMsg->dwBytes);
+						sgptSNetSpi->spiFree(ptMsg->pbAddr, ptMsg->ptHeader, ptMsg->dwBytes);
 					ptConn->tTakenTurns.DeleteElement(ptMsg);
 				}
 			}
@@ -2039,7 +1969,7 @@ static void __fastcall ConnKeepMessage(CONNREC *ptConn, BYTE bType, MESSAGE *ptM
 		if (ptOld->fOwnBuffers)
 			SNetMsgFreeBuffers(ptOld->pbAddr, ptOld->ptHeader);
 		else
-			sgptSNetSpi->pfnFree(ptOld->pbAddr, ptOld->ptHeader, ptOld->dwBytes);
+			sgptSNetSpi->spiFree(ptOld->pbAddr, ptOld->ptHeader, ptOld->dwBytes);
 		ptConn->atTakenMessages[bType].DeleteElement(ptOld);
 	}
 	ptConn->atTakenMessages[bType].LinkNode(ptMsg, LINK_BEFORE, NULL);
@@ -2059,8 +1989,7 @@ static void __fastcall ConnRemoveDropped(void)
 		return;
 	do
 	{
-		if ((ptConn->dwFlags & 8) && ptConn->bPlayerId != SNET_NOPLAYER
-			&& (WORD)(ptConn->awReceiveSeqs[2] - ptConn->wDropTurn) <= 32767)
+		if ((ptConn->dwFlags & 8) && ptConn->bPlayerId != SNET_NOPLAYER && (WORD)(ptConn->awReceiveSeqs[2] - ptConn->wDropTurn) <= 32767)
 		{
 			SNetUserEventAdd(3, ptConn->bPlayerId, &ptConn->dwDropFlags, sizeof(ptConn->dwDropFlags));
 			ptConn->dwFlags = 0;
@@ -2123,8 +2052,7 @@ static void __fastcall SNetUserEventAdd(DWORD dwType, DWORD dwPlayer, const void
 	ptEvent->dwBytes = dwBytes;
 }
 
-BOOL __stdcall SNetGetPerformanceData(DWORD dwCounter, DWORD *pdwValue, DWORD *pdwType, DWORD *pdwScale,
-	FILETIME *ptTime, LARGE_INTEGER *ptFrequency)
+BOOL __stdcall SNetGetPerformanceData(DWORD dwCounter, DWORD *pdwValue, DWORD *pdwType, DWORD *pdwScale, FILETIME *ptTime, LARGE_INTEGER *ptFrequency)
 {
 	VALIDATEBEGIN;
 	VALIDATE(dwCounter != 0);
@@ -2160,7 +2088,7 @@ BOOL __stdcall SNetGetPerformanceData(DWORD dwCounter, DWORD *pdwValue, DWORD *p
 			ptTime = &tTime;
 		if (!ptFrequency)
 			ptFrequency = &tFrequency;
-		sgptSNetSpi->pfnGetPerformanceData(dwCounter, pdwValue, ptTime, ptFrequency);
+		sgptSNetSpi->spiGetPerformanceData(dwCounter, pdwValue, ptTime, ptFrequency);
 	}
 	s_api_critsect.Leave(TRUE);
 	return TRUE;
@@ -2304,8 +2232,7 @@ BOOL __stdcall SNetGetTurnsInTransit(DWORD *pdwTurns)
 
 }
 
-BOOL __stdcall SNetInitializeDevice(DWORD dwDeviceId, const SNETAPPINFO *ptApp, const SNETUSERINFO *ptUser,
-	const SNETUIINFO *ptUi, const SNETVERINFO *ptVer)
+BOOL __stdcall SNetInitializeDevice(DWORD dwDeviceId, const SNETAPPINFO *ptApp, const SNETUSERINFO *ptUser, const SNETUIINFO *ptUi, const SNETVERINFO *ptVer)
 {
 	SNETAPPINFO tApp;
 	SNETUSERINFO tUser;
@@ -2338,14 +2265,11 @@ BOOL __stdcall SNetInitializeDevice(DWORD dwDeviceId, const SNETAPPINFO *ptApp, 
 	return TRUE;
 }
 
-static BOOL __fastcall SNetCopyInit(const SNETAPPINFO *ptApp, const SNETUSERINFO *ptUser,
-	const SNETUIINFO *ptUi, const SNETVERINFO *ptVer, SNETAPPINFO *ptAppOut, SNETUSERINFO *ptUserOut,
-	SNETUIINFO *ptUiOut, SNETVERINFO *ptVerOut)
+static BOOL __fastcall SNetCopyInit(const SNETAPPINFO *ptApp, const SNETUSERINFO *ptUser, const SNETUIINFO *ptUi, const SNETVERINFO *ptVer, SNETAPPINFO *ptAppOut, SNETUSERINFO *ptUserOut, SNETUIINFO *ptUiOut, SNETVERINFO *ptVerOut)
 {
 	SMemZero(ptAppOut, sizeof(SNETAPPINFO));
 	if (ptApp)
-		SMemCopy(ptAppOut, ptApp,
-			ptApp->dwSize > sizeof(SNETAPPINFO) ? sizeof(SNETAPPINFO) : ptApp->dwSize);
+		SMemCopy(ptAppOut, ptApp, ptApp->dwSize > sizeof(SNETAPPINFO) ? sizeof(SNETAPPINFO) : ptApp->dwSize);
 	ptAppOut->dwSize = sizeof(SNETAPPINFO);
 	if (!ptAppOut->pszAppName)
 		ptAppOut->pszAppName = sgszSNetNoAppName;
@@ -2359,8 +2283,7 @@ static BOOL __fastcall SNetCopyInit(const SNETAPPINFO *ptApp, const SNETUSERINFO
 
 	SMemZero(ptUserOut, sizeof(SNETUSERINFO));
 	if (ptUser)
-		SMemCopy(ptUserOut, ptUser,
-			ptUser->dwSize > sizeof(SNETUSERINFO) ? sizeof(SNETUSERINFO) : ptUser->dwSize);
+		SMemCopy(ptUserOut, ptUser, ptUser->dwSize > sizeof(SNETUSERINFO) ? sizeof(SNETUSERINFO) : ptUser->dwSize);
 	ptUserOut->dwSize = sizeof(SNETUSERINFO);
 	if (!ptUserOut->field_04)
 		ptUserOut->field_04 = sgszSNetNoUser04;
@@ -2378,14 +2301,12 @@ static BOOL __fastcall SNetCopyInit(const SNETAPPINFO *ptApp, const SNETUSERINFO
 
 	SMemZero(ptVerOut, sizeof(SNETVERINFO));
 	if (ptVer)
-		SMemCopy(ptVerOut, ptVer,
-			ptVer->dwSize > sizeof(SNETVERINFO) ? sizeof(SNETVERINFO) : ptVer->dwSize);
+		SMemCopy(ptVerOut, ptVer, ptVer->dwSize > sizeof(SNETVERINFO) ? sizeof(SNETVERINFO) : ptVer->dwSize);
 	ptVerOut->dwSize = sizeof(SNETVERINFO);
 	return TRUE;
 }
 
-static void __fastcall SNetVersionString(const char *pszApp, const SNETVERINFO *ptVer, char *pszBuffer,
-	DWORD dwChars)
+static void __fastcall SNetVersionString(const char *pszApp, const SNETVERINFO *ptVer, char *pszBuffer, DWORD dwChars)
 {
 	char szExe[MAX_PATH];
 	DWORD dwHandle;
@@ -2412,16 +2333,14 @@ static void __fastcall SNetVersionString(const char *pszApp, const SNETVERINFO *
 	{
 		pszValue = NULL;
 		uLength = 0;
-		if (VerQueryValueA(pInfo, "\\StringFileInfo\\040904b0\\ProductVersion", (void **)&pszValue, &uLength)
-			&& pszValue && *pszValue)
+		if (VerQueryValueA(pInfo, "\\StringFileInfo\\040904b0\\ProductVersion", (void **)&pszValue, &uLength) && pszValue && *pszValue)
 			SStrAppend(pszBuffer, pszValue, dwChars);
 	}
 #line 2862
 	SMemFree(pInfo, D2_THIS_FILE, __LINE__, 0);
 }
 
-BOOL __stdcall SNetInitializeProvider(DWORD dwProviderId, const SNETAPPINFO *ptApp,
-	const SNETUSERINFO *ptUser, const SNETUIINFO *ptUi, const SNETVERINFO *ptVer)
+BOOL __stdcall SNetInitializeProvider(DWORD dwProviderId, const SNETAPPINFO *ptApp, const SNETUSERINFO *ptUser, const SNETUIINFO *ptUi, const SNETVERINFO *ptVer)
 {
 	HANDLE hEvent;
 	SNETUSERINFO tUser;
@@ -2475,8 +2394,7 @@ BOOL __stdcall SNetInitializeProvider(DWORD dwProviderId, const SNETAPPINFO *ptA
 	return TRUE;
 }
 
-static BOOL __fastcall SNetProviderBind(DWORD dwProviderId, SNETAPPINFO *ptApp, SNETUSERINFO *ptUser,
-	SNETUIINFO *ptUi, SNETVERINFO *ptVer, HANDLE hEvent)
+static BOOL __fastcall SNetProviderBind(DWORD dwProviderId, SNETAPPINFO *ptApp, SNETUSERINFO *ptUser, SNETUIINFO *ptUi, SNETVERINFO *ptVer, HANDLE hEvent)
 {
 	SNETSPI *ptTable;
 	PFNSNPBIND pfnBind;
@@ -2547,7 +2465,7 @@ static BOOL __fastcall SNetProviderBind(DWORD dwProviderId, SNETAPPINFO *ptApp, 
 	SMemZero(sgptSNetSpi, sizeof(SNETSPI));
 	SMemCopy(sgptSNetSpi, ptTable, ptTable->dwSize < sizeof(SNETSPI) ? ptTable->dwSize : sizeof(SNETSPI));
 	SNETTRACE(SNETTRACELOG, "  spiInitialize(0x%08x,0x%08x,0x%08x,0x%08x,0x%08x)");
-	if (!sgptSNetSpi->pfnInitialize(ptApp, ptUser, ptUi, ptVer, hEvent))
+	if (!sgptSNetSpi->spiInitialize(ptApp, ptUser, ptUi, ptVer, hEvent))
 	{
 		dwError = SErrGetLastError();
 		SNetProviderUnload(FALSE);
@@ -2656,23 +2574,19 @@ static void __stdcall SNetSysPlayerInfo(SNETSYSMSG *ptMsg)
 		ptConn->awReceiveSeqs[2] = (WORD)ptRec->dwTurn;
 		ptConn->awAckSeqs[2] = (WORD)ptRec->dwTurn;
 		ptConn->awSendSeqs[2] = ptLocal->awSendSeqs[2];
-		if (ptConn->awReceiveSeqs[2] != ptLocal->awReceiveSeqs[2]
-			&& (WORD)(ptConn->awReceiveSeqs[2] - ptLocal->awReceiveSeqs[2]) < 32767)
+		if (ptConn->awReceiveSeqs[2] != ptLocal->awReceiveSeqs[2] && (WORD)(ptConn->awReceiveSeqs[2] - ptLocal->awReceiveSeqs[2]) < 32767)
 			ptConn->dwFlags |= 4;
 		SMemCopy(ptConn->abAddr, pbAddr, sizeof(ptConn->abAddr));
 		SStrCopy(ptConn->szName, ptRec->szNameDescription, sizeof(ptConn->szName));
-		SStrCopy(ptConn->szDescription, ptRec->szNameDescription + SStrLen(ptRec->szNameDescription) + 1,
-			sizeof(ptConn->szDescription));
+		SStrCopy(ptConn->szDescription, ptRec->szNameDescription + SStrLen(ptRec->szNameDescription) + 1, sizeof(ptConn->szDescription));
 	}
 	SNetPlayerNameSet(ptRec->dwPlayerId, ptRec->szNameDescription);
-	for (ptKept = ptLocal->tTakenTurns.Head();
-		ptKept; ptKept = ptKept->Next())
+	for (ptKept = ptLocal->tTakenTurns.Head(); ptKept; ptKept = ptKept->Next())
 	{
 		if ((WORD)(ptKept->ptHeader->wSeq - (WORD)ptRec->dwTurn) <= 32767)
 			ConnSendCopy(ptConn, ptKept->ptHeader, ptKept->dwBytes);
 	}
-	for (ptKept = ptLocal->atReceivedMessages[2].Head();
-		ptKept; ptKept = ptKept->Next())
+	for (ptKept = ptLocal->atReceivedMessages[2].Head(); ptKept; ptKept = ptKept->Next())
 	{
 		if ((WORD)(ptKept->ptHeader->wSeq - (WORD)ptRec->dwTurn) <= 32767)
 			ConnSendCopy(ptConn, ptKept->ptHeader, ptKept->dwBytes);
@@ -2759,8 +2673,7 @@ static void __stdcall SNetSysJoinRequest(SNETSYSMSG *ptMsg)
 	ptConn->awReceiveSeqs[2] = ptLocal->awSendSeqs[2];
 	ptConn->awAckSeqs[2] = ptLocal->awSendSeqs[2];
 	ptConn->awSendSeqs[2] = ptLocal->awSendSeqs[2];
-	if (ptConn->awReceiveSeqs[2] != ptLocal->awReceiveSeqs[2]
-		&& (WORD)(ptConn->awReceiveSeqs[2] - ptLocal->awReceiveSeqs[2]) < 32767)
+	if (ptConn->awReceiveSeqs[2] != ptLocal->awReceiveSeqs[2] && (WORD)(ptConn->awReceiveSeqs[2] - ptLocal->awReceiveSeqs[2]) < 32767)
 		ptConn->dwFlags |= 4;
 	SNetPlayerNameSet(bId, pszName);
 	if (SNetActivePlayers() >= sgdwSNetMaxPlayers)
@@ -2792,8 +2705,7 @@ static void __stdcall SNetSysJoinRequest(SNETSYSMSG *ptMsg)
 		if (ptOther != ptConn && ptOther->bPlayerId != SNET_NOPLAYER)
 			SNetMsgSend(ptOther, 0, 6, &uData.tRec, SNetPlayerInfoMake(&uData.tRec, ptConn, dwTurn));
 	}
-	for (ptKept = ptLocal->atReceivedMessages[2].Head(); ptKept;
-		ptKept = ptKept->Next())
+	for (ptKept = ptLocal->atReceivedMessages[2].Head(); ptKept; ptKept = ptKept->Next())
 		ConnSendCopy(ptConn, ptKept->ptHeader, ptKept->dwBytes);
 	if (!(ptConn->dwFlags & 4))
 		SNetUserEventAdd(2, bId, NULL, 0);
@@ -2812,8 +2724,7 @@ static DWORD __fastcall SNetPlayerInfoMake(SNETPLAYERREC *ptRec, CONNREC *ptConn
 	psz = ptRec->szNameDescription;
 	nLen = SStrCopy(psz, ptConn->szName, sizeof(ptConn->szName));
 	psz += nLen + 1;
-	ptRec->dwBytes = (psz - (char *)ptRec) + SStrCopy(psz, ptConn->szDescription,
-		sizeof(ptConn->szDescription)) + 1;
+	ptRec->dwBytes = (psz - (char *)ptRec) + SStrCopy(psz, ptConn->szDescription, sizeof(ptConn->szDescription)) + 1;
 	return ptRec->dwBytes;
 }
 
@@ -3075,13 +2986,13 @@ static void __fastcall SNetReceiveExternal(void)
 		pszSenderPath = NULL;
 		pszSenderName = NULL;
 		pszMessage = NULL;
-		if (!sgptSNetSpi->pfnReceiveExternalMessage(&pszSenderPath, &pszSenderName, &pszMessage))
+		if (!sgptSNetSpi->spiReceiveExternalMessage(&pszSenderPath, &pszSenderName, &pszMessage))
 			return;
 		if (!pszSenderPath || !pszSenderName || !pszMessage)
 			return;
 		if (!*pszSenderPath && !*pszSenderName)
 			SNetUserEventAdd(4, 0xFFFFFFFF, pszMessage, SStrLen(pszMessage) + 1);
-		sgptSNetSpi->pfnFreeExternalMessage(pszSenderPath, pszSenderName, pszMessage);
+		sgptSNetSpi->spiFreeExternalMessage(pszSenderPath, pszSenderName, pszMessage);
 	}
 }
 
@@ -3117,7 +3028,7 @@ static void __fastcall SNetReceiveAll(void)
 		pbAddr = NULL;
 		ptBuffer = NULL;
 		dwBytes = 0;
-		if (!sgptSNetSpi->pfnReceive(&pbAddr, &ptBuffer, &dwBytes))
+		if (!sgptSNetSpi->spiReceive(&pbAddr, &ptBuffer, &dwBytes))
 			return;
 		if (!(pbAddr && ptBuffer))
 			return;
@@ -3126,14 +3037,11 @@ static void __fastcall SNetReceiveAll(void)
 		ptLocal = ConnLocal();
 		ptConn = (ptHeader->bFlags & 4) ? ConnFind(ptHeader->bPlayerId) : ConnFindAddr(pbAddr);
 		if (!(ptConn && ptLocal))
-			{ sgptSNetSpi->pfnFree(pbAddr, ptBuffer, dwBytes); continue; }
-		if (dwBytes < sizeof(MSGHEADER) || dwBytes < ptHeader->wBytes
-			|| ptHeader->wBytes < sizeof(MSGHEADER) || ptHeader->bType >= 4
-			|| SNetMsgFletcher((const BYTE *)ptBuffer, ptHeader->wBytes))
-			{ sgptSNetSpi->pfnFree(pbAddr, ptBuffer, dwBytes); continue; }
-		if (!s_game_joining && ptHeader->bPlayerId != SNET_NOPLAYER && !(ptHeader->bFlags & 4)
-			&& ConnFind(ptHeader->bPlayerId) != ptConn)
-			{ sgptSNetSpi->pfnFree(pbAddr, ptBuffer, dwBytes); continue; }
+			{ sgptSNetSpi->spiFree(pbAddr, ptBuffer, dwBytes); continue; }
+		if (dwBytes < sizeof(MSGHEADER) || dwBytes < ptHeader->wBytes || ptHeader->wBytes < sizeof(MSGHEADER) || ptHeader->bType >= 4 || SNetMsgFletcher((const BYTE *)ptBuffer, ptHeader->wBytes))
+			{ sgptSNetSpi->spiFree(pbAddr, ptBuffer, dwBytes); continue; }
+		if (!s_game_joining && ptHeader->bPlayerId != SNET_NOPLAYER && !(ptHeader->bFlags & 4) && ConnFind(ptHeader->bPlayerId) != ptConn)
+			{ sgptSNetSpi->spiFree(pbAddr, ptBuffer, dwBytes); continue; }
 
 		if (!ptHeader->bType && ptHeader->bSubtype == 1)
 		{
@@ -3146,8 +3054,7 @@ static void __fastcall SNetReceiveAll(void)
 				fRecent = FALSE;
 				ConnFree(ptOther);
 			}
-			if (ptHeader->wBytes == sizeof(MSGHEADER) + sizeof(DWORD) && *(DWORD *)(ptHeader + 1) == 1
-				&& !fRecent && (ptOther = ConnFindAddr(pbAddr)) != NULL)
+			if (ptHeader->wBytes == sizeof(MSGHEADER) + sizeof(DWORD) && *(DWORD *)(ptHeader + 1) == 1 && !fRecent && (ptOther = ConnFindAddr(pbAddr)) != NULL)
 			{
 				ptOther->dwJoinPending = 1;
 				ptOther->awReceiveSeqs[0] = 1;
@@ -3160,7 +3067,7 @@ static void __fastcall SNetReceiveAll(void)
 					SNetMsgSend(ptOther, 0, 2, &dwFirst, sizeof(dwFirst));
 				}
 			}
-			{ sgptSNetSpi->pfnFree(pbAddr, ptBuffer, dwBytes); continue; }
+			{ sgptSNetSpi->spiFree(pbAddr, ptBuffer, dwBytes); continue; }
 		}
 
 		if (!(ptHeader->bFlags & 4))
@@ -3168,7 +3075,7 @@ static void __fastcall SNetReceiveAll(void)
 		if (!(ptHeader->bFlags & 4))
 			ConnAcknowledge(ptConn, ptHeader->bType, ptHeader->wAckSeq);
 		if (ptHeader->bFlags & 1)
-			{ sgptSNetSpi->pfnFree(pbAddr, ptBuffer, dwBytes); continue; }
+			{ sgptSNetSpi->spiFree(pbAddr, ptBuffer, dwBytes); continue; }
 
 		if (ptHeader->bFlags & 2)
 		{
@@ -3232,18 +3139,17 @@ static void __fastcall SNetReceiveAll(void)
 			}
 			if (ptMsg)
 				ConnSendCopy(ptConn, ptMsg->ptHeader, ptMsg->dwBytes);
-			{ sgptSNetSpi->pfnFree(pbAddr, ptBuffer, dwBytes); continue; }
+			{ sgptSNetSpi->spiFree(pbAddr, ptBuffer, dwBytes); continue; }
 		}
 
-		if ((WORD)(ptConn->awReceiveSeqs[ptHeader->bType] - ptHeader->wSeq) > 0
-			&& (WORD)(ptConn->awReceiveSeqs[ptHeader->bType] - ptHeader->wSeq) < 32767)
+		if ((WORD)(ptConn->awReceiveSeqs[ptHeader->bType] - ptHeader->wSeq) > 0 && (WORD)(ptConn->awReceiveSeqs[ptHeader->bType] - ptHeader->wSeq) < 32767)
 		{
 			if (ptHeader->bType != 2)
 			{
 				ptConn->awAckSentSeqs[ptHeader->bType] = (WORD)(ptConn->awAckSeqs[ptHeader->bType] - 1);
 				ptConn->adwAckDueTicks[ptHeader->bType] = GetTickCount();
 			}
-			{ sgptSNetSpi->pfnFree(pbAddr, ptBuffer, dwBytes); continue; }
+			{ sgptSNetSpi->spiFree(pbAddr, ptBuffer, dwBytes); continue; }
 		}
 
 		ptMsg = new (0, 0) MESSAGE;
@@ -3254,13 +3160,12 @@ static void __fastcall SNetReceiveAll(void)
 		ptMsg->dwResendTick = ptMsg->dwCreatedTick - sgdwSNetDelay + sgdwSNetAckDelay;
 		SNetCounterAdd(9, dwBytes - sizeof(MSGHEADER));
 		ptBefore = ptConn->atReceivedMessages[ptHeader->bType].Head();
-		while (ptBefore && (WORD)(ptHeader->wSeq - ptBefore->ptHeader->wSeq) > 0
-			&& (WORD)(ptHeader->wSeq - ptBefore->ptHeader->wSeq) < 32767)
+		while (ptBefore && (WORD)(ptHeader->wSeq - ptBefore->ptHeader->wSeq) > 0 && (WORD)(ptHeader->wSeq - ptBefore->ptHeader->wSeq) < 32767)
 			ptBefore = ptBefore->Next();
 		if (ptBefore && ptHeader->wSeq == ptBefore->ptHeader->wSeq)
 		{
 			ptConn->atReceivedMessages[ptHeader->bType].DeleteElement(ptMsg);
-			{ sgptSNetSpi->pfnFree(pbAddr, ptBuffer, dwBytes); continue; }
+			{ sgptSNetSpi->spiFree(pbAddr, ptBuffer, dwBytes); continue; }
 		}
 		ptConn->atReceivedMessages[ptHeader->bType].LinkNode(ptMsg, LINK_BEFORE, ptBefore);
 
@@ -3288,8 +3193,7 @@ static void __fastcall SNetReceiveAll(void)
 				fEvery = TRUE;
 				for (ptOther = sgtPeers.Head(); ptOther; ptOther = ptOther->Next())
 				{
-					if (ptOther->bPlayerId == SNET_NOPLAYER
-						|| ((ptOther->dwFlags & 4) && wSeq - ptOther->awReceiveSeqs[2] < 0))
+					if (ptOther->bPlayerId == SNET_NOPLAYER || ((ptOther->dwFlags & 4) && wSeq - ptOther->awReceiveSeqs[2] < 0))
 						continue;
 					if (SNetMsgListFind(&ptOther->atReceivedMessages[2], wSeq))
 						fAny = TRUE;
@@ -3301,8 +3205,7 @@ static void __fastcall SNetReceiveAll(void)
 			} while (fAny && fEvery);
 			for (ptOther = sgtPeers.Head(); ptOther; ptOther = ptOther->Next())
 			{
-				if (wSeq == ptOther->awAckSeqs[2] || ptOther->bPlayerId == SNET_NOPLAYER
-					|| ((ptOther->dwFlags & 4) && wSeq - ptOther->awReceiveSeqs[2] < 0))
+				if (wSeq == ptOther->awAckSeqs[2] || ptOther->bPlayerId == SNET_NOPLAYER || ((ptOther->dwFlags & 4) && wSeq - ptOther->awReceiveSeqs[2] < 0))
 					continue;
 				ptOther->awAckSeqs[2] = wSeq;
 				if (!ptOther->adwAckDueTicks[2])
@@ -3321,9 +3224,7 @@ static void __fastcall ConnAcknowledge(CONNREC *ptConn, BYTE bType, WORD wSeq)
 	BOOL fFreed;
 
 	fFreed = FALSE;
-	while (!ptConn->atSentMessages[bType].IsEmpty()
-		&& (WORD)(wSeq - ptConn->atSentMessages[bType].Head()->ptHeader->wSeq) > 0
-		&& (WORD)(wSeq - ptConn->atSentMessages[bType].Head()->ptHeader->wSeq) <= 32767)
+	while (!ptConn->atSentMessages[bType].IsEmpty() && (WORD)(wSeq - ptConn->atSentMessages[bType].Head()->ptHeader->wSeq) > 0 && (WORD)(wSeq - ptConn->atSentMessages[bType].Head()->ptHeader->wSeq) <= 32767)
 	{
 		fFreed = TRUE;
 		MESSAGE *ptMsg = ptConn->atSentMessages[bType].Head();
@@ -3332,7 +3233,7 @@ static void __fastcall ConnAcknowledge(CONNREC *ptConn, BYTE bType, WORD wSeq)
 		else
 		{
 			SNETTRACE(SNETTRACELOG, "  spiFree(0x%08x,0x%08x,%u) [acknowledged]");
-			sgptSNetSpi->pfnFree(ptMsg->pbAddr, ptMsg->ptHeader, ptMsg->dwBytes);
+			sgptSNetSpi->spiFree(ptMsg->pbAddr, ptMsg->ptHeader, ptMsg->dwBytes);
 		}
 		ptConn->atSentMessages[bType].DeleteElement(ptMsg);
 	}
@@ -3374,13 +3275,12 @@ static void __fastcall SNetSysDispatchAll(CONNREC *ptConn)
 			SEvtDispatch(SNET_KEY, 2, tSys.bSubtype, &tSys);
 		}
 		ptConn->awReceiveSeqs[0]++;
-		sgptSNetSpi->pfnFree(ptMsg->pbAddr, ptMsg->ptHeader, ptMsg->dwBytes);
+		sgptSNetSpi->spiFree(ptMsg->pbAddr, ptMsg->ptHeader, ptMsg->dwBytes);
 		ptConn->atReceivedMessages[0].DeleteElement(ptMsg);
 	}
 }
 
-BOOL __stdcall SNetJoinGame(DWORD dwGameId, const char *pszGameName, const char *pszGamePassword,
-	const char *pszPlayerName, const char *pszPlayerDescription, DWORD *pdwPlayerId)
+BOOL __stdcall SNetJoinGame(DWORD dwGameId, const char *pszGameName, const char *pszGamePassword, const char *pszPlayerName, const char *pszPlayerDescription, DWORD *pdwPlayerId)
 {
 	char szDefaultName[128];
 	char szDefaultDescription[128];
@@ -3418,8 +3318,7 @@ BOOL __stdcall SNetJoinGame(DWORD dwGameId, const char *pszGameName, const char 
 	szDefaultDescription[0] = 0;
 	if (!*pszPlayerName && sgptSNetSpi->pfnGetDefaultPlayerName)
 	{
-		sgptSNetSpi->pfnGetDefaultPlayerName(szDefaultName, sizeof(szDefaultName), szDefaultDescription,
-			sizeof(szDefaultDescription));
+		sgptSNetSpi->pfnGetDefaultPlayerName(szDefaultName, sizeof(szDefaultName), szDefaultDescription, sizeof(szDefaultDescription));
 		pszPlayerName = szDefaultName;
 		pszPlayerDescription = szDefaultDescription;
 	}
@@ -3436,7 +3335,7 @@ BOOL __stdcall SNetJoinGame(DWORD dwGameId, const char *pszGameName, const char 
 	SMemZero(&tGame, sizeof(tGame));
 	tGame.dwJoinKey1 = sgdwSNetInit2;
 	tGame.dwJoinKey2 = s_spi_programid;
-	if (!sgptSNetSpi->pfnGetGameInfo(dwGameId, pszGameName, pszGamePassword, &tGame))
+	if (!sgptSNetSpi->spiGetGameInfo(dwGameId, pszGameName, pszGamePassword, &tGame))
 	{
 		SNETTRACE(SNETTRACELOG, "  [fail: %08x]", SErrGetLastError());
 		s_api_critsect.Leave(TRUE);
@@ -3639,7 +3538,7 @@ BOOL __stdcall SNetLeaveGame(DWORD dwExitCode)
 		return FALSE;
 	}
 	if (ptLocal->dwOwnerFlag)
-		sgptSNetSpi->pfnStopAdvertisingGame();
+		sgptSNetSpi->spiStopAdvertisingGame();
 	STORM_ITERATE(CONNREC, sgtPeers, ptConn)
 	{
 		if (ptConn->bPlayerId == SNET_NOPLAYER)
@@ -3772,8 +3671,7 @@ BOOL __stdcall SNetPerformUpgrade(DWORD *pdwStatus)
 				while ((DWORD)(pb - pbList) < dwListBytes)
 				{
 					szLine[0] = 0;
-					for (psz = szLine; (DWORD)(pb - pbList) < dwListBytes && psz - szLine < 255 && *pb
-						&& *pb != '\r' && *pb != '\n'; )
+					for (psz = szLine; (DWORD)(pb - pbList) < dwListBytes && psz - szLine < 255 && *pb && *pb != '\r' && *pb != '\n'; )
 					{
 						*psz++ = *pb++;
 						*psz = 0;
@@ -3799,8 +3697,7 @@ BOOL __stdcall SNetPerformUpgrade(DWORD *pdwStatus)
 						pbFile = (BYTE *)SMemAlloc(dwBytes, D2_THIS_FILE, __LINE__, 0);
 						if (SFileReadFile(hFile, pbFile, dwBytes, NULL, NULL))
 						{
-							hOut = CreateFileA(szPath, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
-								NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+							hOut = CreateFileA(szPath, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
 							if (hOut != INVALID_HANDLE_VALUE)
 							{
 								WriteFile(hOut, pbFile, dwBytes, &dwWritten, NULL);
@@ -3832,8 +3729,7 @@ BOOL __stdcall SNetPerformUpgrade(DWORD *pdwStatus)
 	{
 		SMemZero(&tStartup, sizeof(tStartup));
 		tStartup.cb = sizeof(tStartup);
-		if (!CreateProcessA(NULL, pszCommand, NULL, NULL, FALSE, NORMAL_PRIORITY_CLASS, NULL, szDir,
-			&tStartup, &tProcess))
+		if (!CreateProcessA(NULL, pszCommand, NULL, NULL, FALSE, NORMAL_PRIORITY_CLASS, NULL, szDir, &tStartup, &tProcess))
 		{
 			*pdwStatus = 0xFFFFFFFF;
 			SNETTRACE(SNETTRACELOG, "  [fail: %08x]", SErrGetLastError());
@@ -3994,8 +3890,7 @@ BOOL __stdcall SNetReceiveMessage(DWORD *pdwPlayer, void **ppData, DWORD *pdwByt
 	{
 		for (ptConn = i ? ConnLocal() : sgtPeers.Head(); ptConn; ptConn = ptConn->Next())
 		{
-			if (ptConn->bPlayerId == SNET_NOPLAYER || (ptConn->dwFlags & 4)
-				|| (INT_PTR)ptConn->atReceivedMessages[1].LinkNext(NULL) <= 0)
+			if (ptConn->bPlayerId == SNET_NOPLAYER || (ptConn->dwFlags & 4) || (INT_PTR)ptConn->atReceivedMessages[1].LinkNext(NULL) <= 0)
 				continue;
 			if (ptConn->atReceivedMessages[1].Head()->ptHeader->wSeq != ptConn->awReceiveSeqs[1])
 				continue;
@@ -4035,8 +3930,7 @@ BOOL __stdcall SNetReceiveMessage(DWORD *pdwPlayer, void **ppData, DWORD *pdwByt
 
 }
 
-BOOL __stdcall SNetReceiveTurns(DWORD dwFirstPlayer, DWORD dwNumPlayers, void **ppData, DWORD *pdwBytes,
-	DWORD *pdwStatus)
+BOOL __stdcall SNetReceiveTurns(DWORD dwFirstPlayer, DWORD dwNumPlayers, void **ppData, DWORD *pdwBytes, DWORD *pdwStatus)
 {
 	CONNREC *ptLocal;
 	CONNREC *ptConn;
@@ -4121,13 +4015,11 @@ BOOL __stdcall SNetReceiveTurns(DWORD dwFirstPlayer, DWORD dwNumPlayers, void **
 		if (ptConn && !(ptConn->dwFlags & 4))
 		{
 			dwStatus = SNET_TURN_ACTIVE;
-			if (!ptConn->atReceivedMessages[2].IsEmpty()
-				&& ptConn->atReceivedMessages[2].Head()->ptHeader->wSeq == wTurn)
+			if (!ptConn->atReceivedMessages[2].IsEmpty() && ptConn->atReceivedMessages[2].Head()->ptHeader->wSeq == wTurn)
 				dwStatus = SNET_TURN_ACTIVE | SNET_TURN_HERE;
 			else
 				fAll = FALSE;
-			if (dwPlayer == sgbSNetPlayerId || dwNow - ptConn->dwLastHeardTick < sgdwSNetTimeout
-				|| ((ptConn->dwFlags & 8) && (dwStatus & SNET_TURN_HERE)))
+			if (dwPlayer == sgbSNetPlayerId || dwNow - ptConn->dwLastHeardTick < sgdwSNetTimeout || ((ptConn->dwFlags & 8) && (dwStatus & SNET_TURN_HERE)))
 				dwStatus |= SNET_TURN_ALIVE;
 		}
 		pdwStatus[dwPlayer - dwFirstPlayer] = dwStatus;
@@ -4140,10 +4032,7 @@ BOOL __stdcall SNetReceiveTurns(DWORD dwFirstPlayer, DWORD dwNumPlayers, void **
 		ptConn = ConnFind((BYTE)dwPlayer);
 		if (!ptConn)
 			continue;
-		if (!(pdwStatus[dwPlayer - dwFirstPlayer] & SNET_TURN_HERE)
-			&& (!ptConn->dwTurnRequestTick
-			|| (dwNow - ptConn->dwTurnRequestTick >= sgdwSNetDelay && dwNow
-				- ptConn->dwTurnRequestTick <= 2147483647)))
+		if (!(pdwStatus[dwPlayer - dwFirstPlayer] & SNET_TURN_HERE) && (!ptConn->dwTurnRequestTick || (dwNow - ptConn->dwTurnRequestTick >= sgdwSNetDelay && dwNow - ptConn->dwTurnRequestTick <= 2147483647)))
 		{
 #line 5148
 			ptHeader = (MSGHEADER *)SMemAlloc(sizeof(MSGHEADER) + 1, D2_THIS_FILE, __LINE__, 0);
@@ -4174,9 +4063,7 @@ BOOL __stdcall SNetReceiveTurns(DWORD dwFirstPlayer, DWORD dwNumPlayers, void **
 #line 5174
 			SMemFree(ptHeader, D2_THIS_FILE, __LINE__, 0);
 		}
-		if (!ptConn->atSentMessages[0].Head() && dwNow
-			- ptConn->dwLastHeardTick >= sgdwSNetTimeout >> 1
-			&& dwNow - ptConn->dwPingTick >= sgdwSNetTimeout >> 1)
+		if (!ptConn->atSentMessages[0].Head() && dwNow - ptConn->dwLastHeardTick >= sgdwSNetTimeout >> 1 && dwNow - ptConn->dwPingTick >= sgdwSNetTimeout >> 1)
 		{
 			ptConn->dwPingTick = dwNow;
 			SNetMsgSend(ptConn, 0, 4, NULL, 0);
@@ -4250,8 +4137,7 @@ BOOL __stdcall SNetResetLatencyMeasurements(void)
 	return TRUE;
 }
 
-BOOL __stdcall SNetReportGameResult(DWORD dwFirstPlayer, DWORD dwNumPlayers, DWORD *pdwResults,
-	const char *pszText1, const char *pszText2)
+BOOL __stdcall SNetReportGameResult(DWORD dwFirstPlayer, DWORD dwNumPlayers, DWORD *pdwResults, const char *pszText1, const char *pszText2)
 {
 	const char **ppszNames;
 	DWORD dwPlayer;
@@ -4277,16 +4163,14 @@ BOOL __stdcall SNetReportGameResult(DWORD dwFirstPlayer, DWORD dwNumPlayers, DWO
 			ppszNames[dwPlayer - dwFirstPlayer] = sgtSNetPlayerTags[dwPlayer].szName;
 	}
 	if (sgptSNetSpi->pfnReportGameResult)
-		sgptSNetSpi->pfnReportGameResult(s_api_ladderinfo, dwNumPlayers, ppszNames, pdwResults, pszText1,
-			pszText2);
+		sgptSNetSpi->pfnReportGameResult(s_api_ladderinfo, dwNumPlayers, ppszNames, pdwResults, pszText1, pszText2);
 #line 5320
 	SMemFree(ppszNames, D2_THIS_FILE, __LINE__, 0);
 	s_api_critsect.Leave(TRUE);
 	return TRUE;
 }
 
-BOOL __stdcall SNetSelectGame(DWORD dwFlags, const SNETAPPINFO *ptApp, const SNETUSERINFO *ptUser,
-	const SNETUIINFO *ptUi, const SNETVERINFO *ptVer, DWORD *pdwPlayerId)
+BOOL __stdcall SNetSelectGame(DWORD dwFlags, const SNETAPPINFO *ptApp, const SNETUSERINFO *ptUser, const SNETUIINFO *ptUi, const SNETVERINFO *ptVer, DWORD *pdwPlayerId)
 {
 	SNETAPPINFO tApp;
 	SNETUSERINFO tUser;
@@ -4314,13 +4198,12 @@ BOOL __stdcall SNetSelectGame(DWORD dwFlags, const SNETAPPINFO *ptApp, const SNE
 		s_api_critsect.Leave(TRUE);
 		return FALSE;
 	}
-	pfnSelect = sgptSNetSpi->pfnSelectGame;
+	pfnSelect = sgptSNetSpi->spiSelectGame;
 	s_api_critsect.Leave(TRUE);
 	return pfnSelect(dwFlags, &tApp, &tUser, &tUi, &tVer, pdwPlayerId);
 }
 
-BOOL __stdcall SNetSelectProvider(const SNETCAPS *ptMinCaps, const SNETAPPINFO *ptApp,
-	const SNETUSERINFO *ptUser, const SNETUIINFO *ptUi, const SNETVERINFO *ptVer, DWORD *pdwProviderId)
+BOOL __stdcall SNetSelectProvider(const SNETCAPS *ptMinCaps, const SNETAPPINFO *ptApp, const SNETUSERINFO *ptUser, const SNETUIINFO *ptUi, const SNETVERINFO *ptVer, DWORD *pdwProviderId)
 {
 	SNETAPPINFO tApp;
 	SNETUSERINFO tUser;
@@ -4347,8 +4230,7 @@ BOOL __stdcall SNetSelectProvider(const SNETCAPS *ptMinCaps, const SNETAPPINFO *
 	tDlg.ptUser = &tUser;
 	tDlg.ptUi = &tUi;
 	tDlg.ptVer = &tVer;
-	nResult = SDlgDialogBoxParam(StormGetInstance(), "SELECTPROVIDER_DIALOG", SDrawGetFrameWindow(NULL),
-		SNetSelectProviderDlgProc, (LPARAM)&tDlg);
+	nResult = SDlgDialogBoxParam(StormGetInstance(), "SELECTPROVIDER_DIALOG", SDrawGetFrameWindow(NULL), SNetSelectProviderDlgProc, (LPARAM)&tDlg);
 	if (pdwProviderId)
 		*pdwProviderId = nResult;
 	s_api_critsect.Leave(TRUE);
@@ -4382,11 +4264,7 @@ static BOOL __stdcall SNetSelectProviderDlgProc(HWND hDlg, UINT uMsg, WPARAM wPa
 					SMemCopy(&tUi, sgptSNetDlg->ptUi, sizeof(tUi));
 				tUi.dwSize = sizeof(tUi);
 				tUi.hWnd = hDlg;
-				if ((!sgptSNetDlg->ptUi || !sgptSNetDlg->ptUi->pfnProviderSelected
-					|| sgptSNetDlg->ptUi->pfnProviderSelected(ptInfo->dwId, (SNETCAPS *)&ptInfo->dwCapsSize,
-						&tUi, sgptSNetDlg->ptVer))
-					&& SNetInitializeProvider(ptInfo->dwId, sgptSNetDlg->ptApp, sgptSNetDlg->ptUser,
-						&tUi, sgptSNetDlg->ptVer))
+				if ((!sgptSNetDlg->ptUi || !sgptSNetDlg->ptUi->pfnProviderSelected || sgptSNetDlg->ptUi->pfnProviderSelected(ptInfo->dwId, (SNETCAPS *)&ptInfo->dwCapsSize, &tUi, sgptSNetDlg->ptVer)) && SNetInitializeProvider(ptInfo->dwId, sgptSNetDlg->ptApp, sgptSNetDlg->ptUser, &tUi, sgptSNetDlg->ptVer))
 					SDlgEndDialog(hDlg, ptInfo->dwId);
 			}
 		}
@@ -4422,18 +4300,15 @@ static BOOL __stdcall SNetSelectProviderDlgProc(HWND hDlg, UINT uMsg, WPARAM wPa
 			SIZE tSize;
 			int anIds[3];
 
-			if (SNetSelectProviderLoadArt(sgptSNetDlg->ptUi->pfnGetArt, 0, 0, TRUE, &sgpbSNetDlgBack,
-				&tSize))
+			if (SNetSelectProviderLoadArt(sgptSNetDlg->ptUi->pfnGetArt, 0, 0, TRUE, &sgpbSNetDlgBack, &tSize))
 			{
-				SDlgSetBitmap(hDlg, NULL, sgszSNetDlgClass, -1, 1, sgpbSNetDlgBack, NULL, tSize.cx, tSize.cy,
-					-1);
+				SDlgSetBitmap(hDlg, NULL, sgszSNetDlgClass, -1, 1, sgpbSNetDlgBack, NULL, tSize.cx, tSize.cy, -1);
 				anIds[0] = 20866;
 				anIds[1] = 20867;
 				anIds[2] = 0;
 				SDlgSetControlBitmaps(hDlg, anIds, NULL, sgpbSNetDlgBack, &tSize, 2, -1);
 			}
-			if (SNetSelectProviderLoadArt(sgptSNetDlg->ptUi->pfnGetArt, 0, 1, FALSE, &sgpbSNetDlgButtons,
-				&tSize))
+			if (SNetSelectProviderLoadArt(sgptSNetDlg->ptUi->pfnGetArt, 0, 1, FALSE, &sgpbSNetDlgButtons, &tSize))
 			{
 				anIds[0] = IDOK;
 				anIds[1] = IDCANCEL;
@@ -4447,8 +4322,7 @@ static BOOL __stdcall SNetSelectProviderDlgProc(HWND hDlg, UINT uMsg, WPARAM wPa
 		SRegLoadValue("Network Providers", "Preferred Provider", 0, &dwPreferred);
 		for (; ptInfo; ptInfo = ptInfo->Next())
 		{
-			if (!ptInfo->dwId
-				|| !SNetProviderCapsMatch((const SNETCAPS *)&ptInfo->dwCapsSize, sgptSNetDlg->ptMinCaps))
+			if (!ptInfo->dwId || !SNetProviderCapsMatch((const SNETCAPS *)&ptInfo->dwCapsSize, sgptSNetDlg->ptMinCaps))
 				continue;
 			SendDlgItemMessageA(hDlg, 20865, LB_ADDSTRING, 0, (LPARAM)ptInfo->szName);
 			if (ptInfo->dwId == dwPreferred)
@@ -4456,8 +4330,7 @@ static BOOL __stdcall SNetSelectProviderDlgProc(HWND hDlg, UINT uMsg, WPARAM wPa
 		}
 		nIndex = 0;
 		if (ptSelected)
-			nIndex = SendDlgItemMessageA(hDlg, 20865, LB_FINDSTRINGEXACT, (WPARAM)-1,
-				(LPARAM)ptSelected->szName);
+			nIndex = SendDlgItemMessageA(hDlg, 20865, LB_FINDSTRINGEXACT, (WPARAM)-1, (LPARAM)ptSelected->szName);
 		SendDlgItemMessageA(hDlg, 20865, LB_SETCURSEL, nIndex, 0);
 		{
 			char szName[256];
@@ -4514,8 +4387,7 @@ static PROVIDERINFO *__fastcall SNetProviderFindName(const char *pszName)
 	return NULL;
 }
 
-static BOOL __fastcall SNetSelectProviderLoadArt(PFNSNETGETART pfnGetArt, DWORD dwId, DWORD dwType,
-	BOOL fPalette, BYTE **ppbBits, SIZE *ptSize)
+static BOOL __fastcall SNetSelectProviderLoadArt(PFNSNETGETART pfnGetArt, DWORD dwId, DWORD dwType, BOOL fPalette, BYTE **ppbBits, SIZE *ptSize)
 {
 	PALETTEENTRY atPalette[256];
 	int nWidth;
@@ -4697,8 +4569,7 @@ BOOL __stdcall SNetSetServerChatCommand(const char *pszCommand)
 		return FALSE;
 	}
 	wsprintfA(szGame, "\\\\.\\game\\%s", s_game_gamename);
-	fResult = sgptSNetSpi->pfnChatCommand(szGame, ptLocal->szName, &sgdwSNetChat1, &sgdwSNetChat2,
-		pszCommand);
+	fResult = sgptSNetSpi->pfnChatCommand(szGame, ptLocal->szName, &sgdwSNetChat1, &sgdwSNetChat2, pszCommand);
 	s_api_critsect.Leave(TRUE);
 	return fResult;
 }

@@ -21,7 +21,7 @@
 #define D2gameGameCloseAll() \
 	D2gameOrdinal10006()
 
-#define D2gameGameReceiveData(dwClientId, pbData, wLength, wTotal, bDrop) \
+#define D2gameGameReceiveData(dwClientId, pbData, wLength, wTotal, bDrop)                       \
 	D2gameOrdinal10007((DWORD)(dwClientId), (DWORD)(pbData), (DWORD)(wLength), (DWORD)(wTotal), \
 		(DWORD)(bDrop))
 
@@ -41,7 +41,7 @@
 	((int)D2gameOrdinal10012())
 
 #define D2gameGameGetNumClients(wGameId) \
-	((int)((DWORD (__stdcall *)(WORD))D2gameOrdinal10013)((WORD)(wGameId)))
+	((int)((DWORD(__stdcall *)(WORD))D2gameOrdinal10013)((WORD)(wGameId)))
 
 #define D2gameGameGetInfo(wGameId, ptInfo) \
 	((BOOL)D2gameOrdinal10014((DWORD)(wGameId), (DWORD)(ptInfo)))
@@ -50,14 +50,14 @@
 	((int)D2gameOrdinal10015((DWORD)(pwIds), (DWORD)(nMax)))
 
 #define D2gameGameCountPlayers(wGameId) \
-	((int)((DWORD (__stdcall *)(WORD))D2gameOrdinal10016)((WORD)(wGameId)))
+	((int)((DWORD(__stdcall *)(WORD))D2gameOrdinal10016)((WORD)(wGameId)))
 
-#define D2gameGameGetPlayerInfo(wGameId, ptInfo, nMax) \
-	((int)((DWORD (__stdcall *)(WORD, void *, DWORD))D2gameOrdinal10017)((WORD)(wGameId), (void *)(ptInfo), \
+#define D2gameGameGetPlayerInfo(wGameId, ptInfo, nMax)                                                     \
+	((int)((DWORD(__stdcall *)(WORD, void *, DWORD))D2gameOrdinal10017)((WORD)(wGameId), (void *)(ptInfo), \
 		(DWORD)(nMax)))
 
-#define D2gameGameGetUnitInfo(wGameId, nCount, ptInfo, peTOUs, pdwIds) \
-	((int)((DWORD (__stdcall *)(WORD, DWORD, void *, void *, void *))D2gameOrdinal10018)((WORD)(wGameId), \
+#define D2gameGameGetUnitInfo(wGameId, nCount, ptInfo, peTOUs, pdwIds)                                   \
+	((int)((DWORD(__stdcall *)(WORD, DWORD, void *, void *, void *))D2gameOrdinal10018)((WORD)(wGameId), \
 		(DWORD)(nCount), (void *)(ptInfo), (void *)(peTOUs), (void *)(pdwIds)))
 
 #define D2gameGameCountUnitClasses(wGameId, ptList, eType) \
@@ -70,7 +70,7 @@
 	D2gameOrdinal10021((DWORD)(bEvent), (DWORD)(dwArg), (DWORD)(szText))
 
 #define D2gameGameSendText(wGameId, szText) \
-	((DWORD (__stdcall *)(WORD, void *))D2gameOrdinal10022)((WORD)(wGameId), (void *)(szText))
+	((DWORD(__stdcall *)(WORD, void *))D2gameOrdinal10022)((WORD)(wGameId), (void *)(szText))
 
 #define D2gameGameSetEventCallbacks(ptTable) \
 	D2gameOrdinal10023((DWORD)(ptTable))
@@ -115,7 +115,7 @@
 	D2gameOrdinal10040()
 
 #define D2gameTaskCreateQueue() \
-	((int)((DWORD (__cdecl *)(void))D2gameOrdinal10041)())
+	((int)((DWORD(__cdecl *)(void))D2gameOrdinal10041)())
 
 #define D2gameTaskGetDue(nQueue, pptTask) \
 	((int)D2gameOrdinal10043((DWORD)(nQueue), (DWORD)(pptTask)))
@@ -129,11 +129,11 @@
 #define D2gameGameServerInit() \
 	((BOOL)D2gameOrdinal10046())
 
-#define D2gameGuildsReceiveSave(wGameId, dwUnused, wChunk, wOffset, wTotal, pbChunk) \
+#define D2gameGuildsReceiveSave(wGameId, dwUnused, wChunk, wOffset, wTotal, pbChunk)                  \
 	((BOOL)D2gameOrdinal10048((DWORD)(wGameId), (DWORD)(dwUnused), (DWORD)(wChunk), (DWORD)(wOffset), \
 		(DWORD)(wTotal), (DWORD)(pbChunk)))
 
-#define D2gameGuildsReceiveRoster(wGameId, dwUnused, wChunk, wOffset, wTotal, pbChunk) \
+#define D2gameGuildsReceiveRoster(wGameId, dwUnused, wChunk, wOffset, wTotal, pbChunk)                \
 	((BOOL)D2gameOrdinal10049((DWORD)(wGameId), (DWORD)(dwUnused), (DWORD)(wChunk), (DWORD)(wOffset), \
 		(DWORD)(wTotal), (DWORD)(pbChunk)))
 

@@ -692,8 +692,7 @@ static void __fastcall UICmdTblLoadPlayerKeys(void)
 	FogSafesockGetSavePath(szDirectory, MAX_PATH);
 	sprintf(szPath, "%s%s.key", szDirectory, gszPlrName);
 	fLoaded = FALSE;
-	hFile = (DWORD)FogSafesockCreateFile(szPath, GENERIC_READ, 0, 0, OPEN_EXISTING,
-		FILE_ATTRIBUTE_NORMAL, 0);
+	hFile = (DWORD)FogSafesockCreateFile(szPath, GENERIC_READ, 0, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
 	if (hFile != (DWORD)-1)
 	{ DWORD dwRead;
 		tFile.wVersion = 0;
@@ -727,8 +726,7 @@ static void __fastcall UICmdTblLoadPlayerKeys(void)
 				{
 					for (j = 0; j < NUM_CMD_MAPPINGS; j++)
 					{
-						if (tFile.atMappings[i].wKey != CMD_KEY_NONE && i != j
-							&& tFile.atMappings[i].wKey == tFile.atMappings[j].wKey)
+						if (tFile.atMappings[i].wKey != CMD_KEY_NONE && i != j && tFile.atMappings[i].wKey == tFile.atMappings[j].wKey)
 						{
 							fBad = TRUE;
 							break;
@@ -870,8 +868,7 @@ static void __fastcall UICmdTblWriteKeyFile(void)
 
 	FogSafesockGetSavePath(szDirectory, MAX_PATH);
 	sprintf(szPath, "%s%s.key", szDirectory, gszPlrName);
-	hFile = (DWORD)FogSafesockCreateFile(szPath, GENERIC_WRITE, 0, 0, CREATE_ALWAYS,
-		FILE_ATTRIBUTE_NORMAL, 0);
+	hFile = (DWORD)FogSafesockCreateFile(szPath, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
 	if (hFile == (DWORD)-1)
 		return;
 	for (i = 0; i < (int)(sizeof(tFile.atMappings) / 4); i++)
@@ -907,8 +904,7 @@ static void __fastcall UICmdTblLoadDefaultKeys(void)
 		szPath, NULL, D2_THIS_FILE, __LINE__);
 	if (!ptFile)
 		return;
-	if (ptFile->wMagic == CMD_DEFAULTS_MAGIC && ptFile->wVersion == CMD_KEYFILE_VERSION
-		&& ptFile->wSize == CMD_DEFAULTS_SIZE)
+	if (ptFile->wMagic == CMD_DEFAULTS_MAGIC && ptFile->wVersion == CMD_KEYFILE_VERSION && ptFile->wSize == CMD_DEFAULTS_SIZE)
 	{
 		memcpy(sgatCmdDefaults, ptFile->atMappings, sizeof(sgatCmdDefaults));
 #line 1146
@@ -1061,8 +1057,7 @@ void __fastcall UICmdTblWriteKeyFileAndMouse(void)
 
 	FogSafesockGetSavePath(szDirectory, MAX_PATH);
 	sprintf(szPath, "%s%s.key", szDirectory, gszPlrName);
-	hFile = (DWORD)FogSafesockCreateFile(szPath, GENERIC_WRITE, 0, 0, CREATE_ALWAYS,
-		FILE_ATTRIBUTE_NORMAL, 0);
+	hFile = (DWORD)FogSafesockCreateFile(szPath, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
 	if (hFile != (DWORD)-1)
 	{
 		for (i = 0; i < (int)(sizeof(tFile.atMappings) / 4); i++)

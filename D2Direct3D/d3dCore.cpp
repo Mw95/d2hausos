@@ -100,8 +100,7 @@ BOOL WINAPI D3DDetectBoards(void)
 		return FALSE;
 	if (!(gdwBitMasks[0] & gtVideoConfig.dwFlags)) {
 		dwSize = sizeof(gtVideoConfig.abGuid);
-		if (!StormSRegLoadData(szKey, "GUID", 0, gtVideoConfig.abGuid, sizeof(gtVideoConfig.abGuid), &dwSize)
-			|| dwSize != sizeof(gtVideoConfig.abGuid))
+		if (!StormSRegLoadData(szKey, "GUID", 0, gtVideoConfig.abGuid, sizeof(gtVideoConfig.abGuid), &dwSize) || dwSize != sizeof(gtVideoConfig.abGuid))
 			return FALSE;
 		return TRUE; } }
 	return TRUE;
@@ -397,9 +396,7 @@ static BOOL __fastcall D3DOpenWindow(HWND hWnd, int nResolution)
 	if (hResult)
 		D3DLogDDError("Failed to get available texture memory", hResult);
 	else
-		FogErrorManagerLog("\t\tTexture Memory Total= %2.3f MB, Free= %2.3f MB",
-			(double)(sgdwTextureTotal * 9.5367431640625e-07f),
-				(double)(sgdwTextureFree * 9.5367431640625e-07f));
+		FogErrorManagerLog("\t\tTexture Memory Total= %2.3f MB, Free= %2.3f MB", (double)(sgdwTextureTotal * 9.5367431640625e-07f), (double)(sgdwTextureFree * 9.5367431640625e-07f));
 	memset(&tCaps, 0, sizeof(tCaps));
 	tCaps.field_00 = 268455936;
 
@@ -407,8 +404,7 @@ static BOOL __fastcall D3DOpenWindow(HWND hWnd, int nResolution)
 	if (hResult)
 		D3DLogDDError("Failed to get available local texture memory", hResult);
 	else
-		FogErrorManagerLog("\t\t\tLocal Total= %2.3f MB, Free= %2.3f MB",
-			(double)(sgdwLocalTotal * 9.5367431640625e-07f), (double)(sgdwLocalFree * 9.5367431640625e-07f));
+		FogErrorManagerLog("\t\t\tLocal Total= %2.3f MB, Free= %2.3f MB", (double)(sgdwLocalTotal * 9.5367431640625e-07f), (double)(sgdwLocalFree * 9.5367431640625e-07f));
 	if (gdwBitMasks[1] & gtVideoConfig.dwFlags)
 	{
 		memset(&tCaps, 0, sizeof(tCaps));
@@ -418,9 +414,7 @@ static BOOL __fastcall D3DOpenWindow(HWND hWnd, int nResolution)
 		if (hResult)
 			D3DLogDDError("Failed to get available AGP texture memory", hResult);
 		else
-			FogErrorManagerLog("\t\t\tAGP Total= %2.3f MB, Free= %2.3f MB",
-				(double)(sgdwAgpTotal * 9.5367431640625e-07f),
-					(double)((DWORD)sgnAgpFree * 9.5367431640625e-07f));
+			FogErrorManagerLog("\t\t\tAGP Total= %2.3f MB, Free= %2.3f MB", (double)(sgdwAgpTotal * 9.5367431640625e-07f), (double)((DWORD)sgnAgpFree * 9.5367431640625e-07f));
 	}
 	else
 		FogErrorManagerLog("\t\t\tDoes not support texturing from AGP memory.");
@@ -857,8 +851,7 @@ void __fastcall D3DSetEnvInfo(const D3DENVINFO *ptEnvInfo)
 	gptEnvInfo = &sgtEnvInfo;
 }
 
-void __fastcall D3DCopyRows(const BYTE *pbSource, BYTE *pbDest, int nWidth, int nRows, int nDestPitch,
-	DWORD dwUnused)
+void __fastcall D3DCopyRows(const BYTE *pbSource, BYTE *pbDest, int nWidth, int nRows, int nDestPitch, DWORD dwUnused)
 {
 	int i;
 
@@ -872,8 +865,7 @@ void __fastcall D3DCopyRows(const BYTE *pbSource, BYTE *pbDest, int nWidth, int 
 	}
 }
 
-void __fastcall D3DExpandToWords(const BYTE *pbSource, WORD *pwDest, int nWidth, int nRows, int nDestPitch,
-	DWORD dwUnused)
+void __fastcall D3DExpandToWords(const BYTE *pbSource, WORD *pwDest, int nWidth, int nRows, int nDestPitch, DWORD dwUnused)
 {
 	WORD *pwPixel;
 	const BYTE *pbRow;
@@ -893,8 +885,7 @@ void __fastcall D3DExpandToWords(const BYTE *pbSource, WORD *pwDest, int nWidth,
 
 }
 
-void __fastcall D3DExpandToDwords(const BYTE *pbSource, DWORD *pdwDest, int nWidth, int nRows, int nDestPitch,
-	DWORD dwUnused)
+void __fastcall D3DExpandToDwords(const BYTE *pbSource, DWORD *pdwDest, int nWidth, int nRows, int nDestPitch, DWORD dwUnused)
 {
 	DWORD *pdwPixel;
 	const BYTE *pbRow;
@@ -1001,8 +992,7 @@ void __fastcall D3DSetFilterMode(int nMode)
 	sgnFilterMode = nMode;
 }
 
-BOOL __fastcall D3DCreateMemoryTexture(D3DSURFACE **pptSurface, D3DTEXTURE **pptTexture, int nWidth,
-	int nHeight)
+BOOL __fastcall D3DCreateMemoryTexture(D3DSURFACE **pptSurface, D3DTEXTURE **pptTexture, int nWidth, int nHeight)
 {
 	D3DSURFDESC tDesc;
 	HRESULT hResult;
@@ -1030,8 +1020,7 @@ BOOL __fastcall D3DCreateMemoryTexture(D3DSURFACE **pptSurface, D3DTEXTURE **ppt
 	return TRUE;
 }
 
-BOOL __fastcall D3DCreateDeviceTexture(D3DSURFACE **pptSurface, D3DTEXTURE **pptTexture, int nWidth,
-	int nHeight)
+BOOL __fastcall D3DCreateDeviceTexture(D3DSURFACE **pptSurface, D3DTEXTURE **pptTexture, int nWidth, int nHeight)
 {
 	D3DSURFDESC tDesc;
 	HRESULT hResult;

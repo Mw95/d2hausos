@@ -68,8 +68,7 @@ static inline DWORD ITEMSRandom(D2SEED *ptSeed, DWORD dwMax)
 		return 0;
 }
 
-static inline void ITEMSChooseListAdd(ITEMCHOOSENODE *ptChooseList, int *pnCount, int nIndex,
-	void *ptStat)
+static inline void ITEMSChooseListAdd(ITEMCHOOSENODE *ptChooseList, int *pnCount, int nIndex, void *ptStat)
 {
 #line 112
 	D2ASSERT(*pnCount < MAX_CHOOSE_LIST);
@@ -92,8 +91,7 @@ static inline ITEMCHOOSENODE *ITEMSChooseListPick(D2SEED *ptSeed, ITEMCHOOSENODE
 	return ITEMSChooseListAt(ptChooseList, nCount, ITEMSRandom(ptSeed, nCount));
 }
 
-void __fastcall ITEMSInitUnit(UNIT *hItem, GAME *ptGame, DWORD dwUnitId,
-	DWORD dwUnused)
+void __fastcall ITEMSInitUnit(UNIT *hItem, GAME *ptGame, DWORD dwUnitId, DWORD dwUnused)
 {
 	ITEMSTXT *ptItemStats;
 	void *hInventory;
@@ -102,12 +100,10 @@ void __fastcall ITEMSInitUnit(UNIT *hItem, GAME *ptGame, DWORD dwUnitId,
 	hItem->dwFlags0 = (hItem->dwFlags0 & ~8) | 2;
 	D2CommonITEMSDataSetFlags(hItem, 16, 1);
 	D2CommonStatsUnitAllocStats(hItem, 0);
-	D2CommonStatsUnitLinkList(hItem, D2CommonStatsAllocList(ptGame->pMemPool, 64, 0, 4,
-		hItem->dwId));
+	D2CommonStatsUnitLinkList(hItem, D2CommonStatsAllocList(ptGame->pMemPool, 64, 0, 4, hItem->dwId));
 	if (D2CommonITEMSGetTypeHasInv(hItem))
 	{
-		hInventory = (void *)D2CommonINVENTORYCreate(ptGame->pMemPool, hItem->dwId, hItem->eType,
-			hItem->dwClassId, 1);
+		hInventory = (void *)D2CommonINVENTORYCreate(ptGame->pMemPool, hItem->dwId, hItem->eType, hItem->dwClassId, 1);
 #line 150
 		D2ASSERT(hInventory);
 		hItem->ptInventory = hInventory;
@@ -118,8 +114,7 @@ void __fastcall ITEMSInitUnit(UNIT *hItem, GAME *ptGame, DWORD dwUnitId,
 	EventUnitInit(ptGame, hItem);
 }
 
-GAMEROOM *__fastcall ITEMSFindDropSpot(GAMEROOM *hRoom, COLPOINT *ptCoord,
-	COLPOINT *ptSpawn, int nSize)
+GAMEROOM *__fastcall ITEMSFindDropSpot(GAMEROOM *hRoom, COLPOINT *ptCoord, COLPOINT *ptSpawn, int nSize)
 {
 	int nX, nY;
 
@@ -135,12 +130,10 @@ GAMEROOM *__fastcall ITEMSFindDropSpot(GAMEROOM *hRoom, COLPOINT *ptCoord,
 		ptSpawn->nX = ptCoord->nX;
 		ptSpawn->nY = ptCoord->nY;
 	}
-	return (GAMEROOM *)D2CommonCollisnFindSpawnPointField(hRoom, ptSpawn, ptCoord, nSize, 7681,
-		2049, 1);
+	return (GAMEROOM *)D2CommonCollisnFindSpawnPointField(hRoom, ptSpawn, ptCoord, nSize, 7681, 2049, 1);
 }
 
-int __fastcall ITEMSChooseArmor(D2SEED *ptSeed, int nLevelId, int nType,
-	BOOL fNoRarity)
+int __fastcall ITEMSChooseArmor(D2SEED *ptSeed, int nLevelId, int nType, BOOL fNoRarity)
 {
 	ITEMCHOOSENODE atChooseList[MAX_CHOOSE_LIST];
 	ITEMCHOOSENODE *ptChooseList;
@@ -177,8 +170,7 @@ int __fastcall ITEMSChooseArmor(D2SEED *ptSeed, int nLevelId, int nType,
 	return ptChooseNode->nIndex;
 }
 
-BOOL __fastcall ITEMSCanSpawn(D2SEED *ptSeed, ITEMSTXT *ptStat, int nLevelId, int nType,
-	BOOL fNoRarity)
+BOOL __fastcall ITEMSCanSpawn(D2SEED *ptSeed, ITEMSTXT *ptStat, int nLevelId, int nType, BOOL fNoRarity)
 {
 	BYTE bAct;
 	int nChance;
@@ -209,8 +201,7 @@ done:
 	return fSpawn;
 }
 
-int __fastcall ITEMSChooseWeapon(D2SEED *ptSeed, int nLevelId, int nType,
-	BOOL fNoRarity)
+int __fastcall ITEMSChooseWeapon(D2SEED *ptSeed, int nLevelId, int nType, BOOL fNoRarity)
 {
 	ITEMCHOOSENODE atChooseList[MAX_CHOOSE_LIST];
 	ITEMCHOOSENODE *ptChooseList;
@@ -247,8 +238,7 @@ int __fastcall ITEMSChooseWeapon(D2SEED *ptSeed, int nLevelId, int nType,
 	return ptChooseNode->nIndex;
 }
 
-int __fastcall ITEMSChooseOtherItem(D2SEED *ptSeed, int nLevelId, int nType,
-	BOOL fNoRarity, BOOL fType28)
+int __fastcall ITEMSChooseOtherItem(D2SEED *ptSeed, int nLevelId, int nType, BOOL fNoRarity, BOOL fType28)
 {
 	ITEMCHOOSENODE atChooseList[MAX_CHOOSE_LIST];
 	ITEMCHOOSENODE *ptChooseList;
@@ -337,8 +327,7 @@ BOOL __fastcall ITEMSRemoveUnique(GAME *ptGame, UNIT *hItem)
 	return FALSE;
 }
 
-void __fastcall ITEMSRollMagicQuality(UNIT *hUnit, int nLevel, int nDivisor,
-	DWORD dwClassId, DWORD *pdwQuality)
+void __fastcall ITEMSRollMagicQuality(UNIT *hUnit, int nLevel, int nDivisor, DWORD dwClassId, DWORD *pdwQuality)
 {
 	GAME *ptGame;
 	ITEMRATIOTXT *ptRatio;
@@ -398,8 +387,7 @@ static inline BOOL ITEMSMakeLowQuality(UNIT *hItem)
 	ptDataTblDesc = (LOWQUALITYITEMMODSDATATBLDESC *)D2CommonItemTblsGetLowQualityItemDesc();
 #line 1336
 	D2ASSERT(ptDataTblDesc);
-	D2CommonITEMSDataSetUniqueOrSetRow(hItem, D2CommonSeedRand(D2CommonITEMSGetItemSeed(hItem),
-		ptDataTblDesc->nSize));
+	D2CommonITEMSDataSetUniqueOrSetRow(hItem, D2CommonSeedRand(D2CommonITEMSGetItemSeed(hItem), ptDataTblDesc->nSize));
 	if (D2CommonITEMSTestTypeHasDurability(hItem))
 	{
 		ptItemStats = (ITEMSTXT *)D2CommonItemTblsGetItemStats(hItem->dwClassId);
@@ -422,16 +410,12 @@ static inline BOOL ITEMSMakeLowQuality(UNIT *hItem)
 	ptStatList = (void *)D2CommonStatsFindListByMask(hItem, 64);
 	if (D2CommonITEMSIsWeapon(hItem))
 	{
-		D2CommonStatsUnitSetValue(hItem, 22,
-			ITEMSPercent(D2CommonStatsUnitGetBaseValue(hItem, 22), 75, 1));
-		D2CommonStatsUnitSetValue(hItem, 21,
-			ITEMSPercent(D2CommonStatsUnitGetBaseValue(hItem, 21), 75, 0));
+		D2CommonStatsUnitSetValue(hItem, 22, ITEMSPercent(D2CommonStatsUnitGetBaseValue(hItem, 22), 75, 1));
+		D2CommonStatsUnitSetValue(hItem, 21, ITEMSPercent(D2CommonStatsUnitGetBaseValue(hItem, 21), 75, 0));
 		if (D2CommonITEMSGetTypeThrowable(hItem))
 		{
-			D2CommonStatsListSetValueB(ptStatList, 159,
-				ITEMSPercent(D2CommonStatsGetTotalValue(hItem, 159), 75, 0));
-			D2CommonStatsListSetValueB(ptStatList, 160,
-				ITEMSPercent(D2CommonStatsGetTotalValue(hItem, 160), 75, 0));
+			D2CommonStatsListSetValueB(ptStatList, 159, ITEMSPercent(D2CommonStatsGetTotalValue(hItem, 159), 75, 0));
+			D2CommonStatsListSetValueB(ptStatList, 160, ITEMSPercent(D2CommonStatsGetTotalValue(hItem, 160), 75, 0));
 		}
 		return TRUE;
 	}
@@ -489,8 +473,7 @@ static inline BOOL ITEMSMakeUnique(GAME *ptGame, UNIT *hItem, ITEMCREATE *ptCrea
 		ptUniqueMods = (UNIQUEITEMSTXT *)D2CommonItemTblsGetUniqueItem(i);
 #line 1038
 		D2ASSERT(ptUniqueMods);
-		if (ptItemStats->code == ptUniqueMods->code
-			&& (!ITEMSIsUniqueInGame(ptGame, i) || ptItemStats->quest))
+		if (ptItemStats->code == ptUniqueMods->code && (!ITEMSIsUniqueInGame(ptGame, i) || ptItemStats->quest))
 		{
 			D2CommonITEMSDataSetUniqueOrSetRow(hItem, i);
 			if (ITEMSAddUniqueToGame(ptGame, hItem, ptCreate->dwRecreate))
@@ -535,8 +518,7 @@ BOOL __fastcall ITEMSApplyQuality(GAME *ptGame, UNIT **phItem, ITEMCREATE *ptCre
 	}
 	for (i = 0; i < sgnItemsMagicTypes; i++)
 	{
-		if (D2CommonITEMSGetType(*phItem) == sgadwItemsMagicTypes[i]
-			&& !D2CommonITEMSTestModTypeMagicOrAbove(*phItem))
+		if (D2CommonITEMSGetType(*phItem) == sgadwItemsMagicTypes[i] && !D2CommonITEMSTestModTypeMagicOrAbove(*phItem))
 		{
 			D2CommonITEMSDataSetModType(*phItem, ITEMQUAL_MAGIC);
 			break;
@@ -667,9 +649,7 @@ BOOL __fastcall ITEMSAddUniqueToGame(GAME *ptGame, UNIT *hItem, BOOL fRecreate)
 #line 687
 	D2ASSERT(ptGame);
 	ptItemStats = (ITEMSTXT *)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-	if (D2CommonITEMSDataGetModType(hItem) == ITEMQUAL_UNIQUE
-		&& ITEMSIsUniqueInGame(ptGame, D2CommonITEMSDataGetUniqueOrSetRow(hItem)) && !fRecreate
-		&& !ptItemStats->quest)
+	if (D2CommonITEMSDataGetModType(hItem) == ITEMQUAL_UNIQUE && ITEMSIsUniqueInGame(ptGame, D2CommonITEMSDataGetUniqueOrSetRow(hItem)) && !fRecreate && !ptItemStats->quest)
 		return FALSE;
 	nModClass = D2CommonITEMSDataGetUniqueOrSetRow(hItem);
 #line 695
@@ -907,8 +887,7 @@ int __fastcall ITEMSChooseMagicSuffix(UNIT *hItem, BOOL fForce, BOOL fApply)
 			D2_OPAQUE(ptMod);
 #line 459
 			D2ASSERT(ptMod);
-			if (ptMod->level <= nLevel + 2 && ptMod->spawnable
-				&& D2CommonITEMSModsTestMagicFits(hItem, ptMod))
+			if (ptMod->level <= nLevel + 2 && ptMod->spawnable && D2CommonITEMSModsTestMagicFits(hItem, ptMod))
 				ITEMSChooseListAdd(atChooseList, &nCount, nBase + i, ptMod);
 		}
 		if (nCount <= 0)
@@ -978,8 +957,7 @@ int __fastcall ITEMSChooseMagicPrefix(UNIT *hItem, BOOL fForce, BOOL fApply)
 			D2_OPAQUE(ptMod);
 #line 528
 			D2ASSERT(ptMod);
-			if (ptMod->level <= nLevel + 2 && ptMod->spawnable
-				&& D2CommonITEMSModsTestMagicFits(hItem, ptMod))
+			if (ptMod->level <= nLevel + 2 && ptMod->spawnable && D2CommonITEMSModsTestMagicFits(hItem, ptMod))
 				ITEMSChooseListAdd(atChooseList, &nCount, nBase + i, ptMod);
 		}
 		if (nCount <= 0)
@@ -1037,8 +1015,7 @@ BOOL __fastcall ITEMSMakeMagic(UNIT **phItem, ITEMCREATE *ptCreate)
 		D2CommonITEMSDataSetMagicSuffixAt(*phItem, ITEMSChooseMagicSuffix(*phItem, TRUE, TRUE), 0);
 	else if (sgnItemsForcedPrefix == -1)
 		D2CommonITEMSDataSetMagicSuffixAt(*phItem, ITEMSChooseMagicSuffix(*phItem, fNeedSuffix, TRUE), 0);
-	if (D2CommonITEMSDataGetMagicPrefixAt(*phItem, 0) == (DWORD)-1
-		&& D2CommonITEMSDataGetMagicSuffixAt(*phItem, 0) == (DWORD)-1)
+	if (D2CommonITEMSDataGetMagicPrefixAt(*phItem, 0) == (DWORD)-1 && D2CommonITEMSDataGetMagicSuffixAt(*phItem, 0) == (DWORD)-1)
 		return FALSE;
 	D2CommonITEMSDataSetFlags(*phItem, 16, 0);
 	D2CommonITEMSAddRandomSkillStatsByType(*phItem, ptCreate->nLevel);
@@ -1186,10 +1163,7 @@ void __fastcall ITEMSMakeNormal(GAME *ptGame, UNIT *hItem, ITEMCREATE *ptCreate)
 		return;
 	}
 	D2CommonITEMSAddRandomSkillStatsByType(hItem, ptCreate->nLevel);
-	if (D2CommonITEMSGetTypeHasInv(hItem) && !D2CommonITEMSGetTypeStackable(hItem)
-		&& (D2CommonITEMSIsWeapon(hItem) || D2CommonITEMSGetType(hItem) == 2
-			|| D2CommonITEMSGetType(hItem) == 37)
-		&& D2CommonSeedRand(D2CommonITEMSGetItemSeed(hItem), 100) < 33 && !ptCreate->dwNoSockets)
+	if (D2CommonITEMSGetTypeHasInv(hItem) && !D2CommonITEMSGetTypeStackable(hItem) && (D2CommonITEMSIsWeapon(hItem) || D2CommonITEMSGetType(hItem) == 2 || D2CommonITEMSGetType(hItem) == 37) && D2CommonSeedRand(D2CommonITEMSGetItemSeed(hItem), 100) < 33 && !ptCreate->dwNoSockets)
 		D2CommonITEMSDataSetFlags(hItem, 2048, 1);
 }
 
@@ -1237,8 +1211,7 @@ int __fastcall ITEMSFindBook(UNIT *hItem, BOOL fScroll)
 	return nIndex;
 }
 
-int __fastcall ITEMSPercent(int nValue, int nPercent,
-	int nMin)
+int __fastcall ITEMSPercent(int nValue, int nPercent, int nMin)
 {
 	int nResult;
 
@@ -1319,8 +1292,7 @@ void __fastcall ITEMSClearMods(UNIT **phItem)
 	D2CommonITEMSDataSetUniqueOrSetRow(*phItem, -1);
 }
 
-void __fastcall ITEMSMakeNormalSeeded(GAME *ptGame, ITEMCREATE *ptCreate, UNIT **phItem,
-	DWORD dwSeed)
+void __fastcall ITEMSMakeNormalSeeded(GAME *ptGame, ITEMCREATE *ptCreate, UNIT **phItem, DWORD dwSeed)
 {
 	ITEMSClearMods(phItem);
 	D2CommonITEMSSetItemSeedValue(*phItem, dwSeed);
@@ -1331,8 +1303,7 @@ void __fastcall ITEMSMakeNormalSeeded(GAME *ptGame, ITEMCREATE *ptCreate, UNIT *
 	ITEMSMakeNormal(ptGame, *phItem, ptCreate);
 }
 
-BOOL __fastcall ITEMSTryHiQuality(GAME *ptGame, ITEMCREATE *ptCreate, UNIT **phItem,
-	DWORD *pdwSeed)
+BOOL __fastcall ITEMSTryHiQuality(GAME *ptGame, ITEMCREATE *ptCreate, UNIT **phItem, DWORD *pdwSeed)
 {
 	ITEMSClearMods(phItem);
 	D2CommonITEMSSetItemSeedValue(*phItem, *pdwSeed);
@@ -1344,8 +1315,7 @@ BOOL __fastcall ITEMSTryHiQuality(GAME *ptGame, ITEMCREATE *ptCreate, UNIT **phI
 	return ITEMSMakeHiQuality(ptGame, *phItem, ptCreate);
 }
 
-BOOL __fastcall ITEMSTryMagic(GAME *ptGame, ITEMCREATE *ptCreate, UNIT **phItem,
-	DWORD *pdwSeed)
+BOOL __fastcall ITEMSTryMagic(GAME *ptGame, ITEMCREATE *ptCreate, UNIT **phItem, DWORD *pdwSeed)
 {
 	ITEMSClearMods(phItem);
 	D2CommonITEMSSetItemSeedValue(*phItem, *pdwSeed);
@@ -1357,8 +1327,7 @@ BOOL __fastcall ITEMSTryMagic(GAME *ptGame, ITEMCREATE *ptCreate, UNIT **phItem,
 	return ITEMSMakeMagic(phItem, ptCreate);
 }
 
-BOOL __fastcall ITEMSTryRare(GAME *ptGame, ITEMCREATE *ptCreate, UNIT **phItem,
-	DWORD *pdwSeed)
+BOOL __fastcall ITEMSTryRare(GAME *ptGame, ITEMCREATE *ptCreate, UNIT **phItem, DWORD *pdwSeed)
 {
 	ITEMSClearMods(phItem);
 	D2CommonITEMSSetItemSeedValue(*phItem, *pdwSeed);
@@ -1464,8 +1433,7 @@ BOOL __fastcall ITEMSInitStats(GAME *ptGame, UNIT **phItem, ITEMCREATE *ptCreate
 			{
 				nMin = D2CommonITEMSGetTypeMinStack(*phItem);
 				nQuantity = ITEMSRandom(&(*phItem)->tSeed, D2CommonITEMSGetTypeMaxStack(*phItem) - nMin) + nMin;
-				if (dwQuality == ITEMQUAL_MAGIC || dwQuality == ITEMQUAL_RARE || dwQuality == ITEMQUAL_UNIQUE
-					|| D2CommonITEMSGetType(*phItem) == 38)
+				if (dwQuality == ITEMQUAL_MAGIC || dwQuality == ITEMQUAL_RARE || dwQuality == ITEMQUAL_UNIQUE || D2CommonITEMSGetType(*phItem) == 38)
 					nQuantity = 1;
 				D2CommonStatsUnitSetValue(*phItem, 70, nQuantity);
 			}
@@ -1519,8 +1487,7 @@ UNIT *__fastcall ITEMSCreateFromRecord(GAME *ptGame, ITEMCREATE *ptCreate, BOOL 
 	PLRINFO *ptPlayerInfo;
 	CLIENT *ptClient;
 
-	hNewItem = SUnitCreateW(UNIT_ITEM, ptCreate->dwClassId, ptCreate->nX, ptCreate->nY, ptCreate->ptGame,
-		ptCreate->hRoom, ptCreate->wCreateFlags, ptCreate->dwMode, 0);
+	hNewItem = SUnitCreateW(UNIT_ITEM, ptCreate->dwClassId, ptCreate->nX, ptCreate->nY, ptCreate->ptGame, ptCreate->hRoom, ptCreate->wCreateFlags, ptCreate->dwMode, 0);
 #line 1897
 	D2ASSERT(hNewItem);
 	if (fSeeds)
@@ -1559,8 +1526,7 @@ UNIT *__fastcall ITEMSRecreate(GAME *ptGame, ITEMCREATE *ptCreate)
 {
 	UNIT *hItem;
 
-	hItem = SUnitCreateW(UNIT_ITEM, ptCreate->dwClassId, ptCreate->nX, ptCreate->nY, ptCreate->ptGame,
-		ptCreate->hRoom, ptCreate->wCreateFlags, ptCreate->dwMode, 0);
+	hItem = SUnitCreateW(UNIT_ITEM, ptCreate->dwClassId, ptCreate->nX, ptCreate->nY, ptCreate->ptGame, ptCreate->hRoom, ptCreate->wCreateFlags, ptCreate->dwMode, 0);
 #line 1953
 	D2ASSERT(hItem);
 	ptCreate->dwRecreate = 1;
@@ -1593,8 +1559,7 @@ UNIT *__fastcall ITEMSRecreate(GAME *ptGame, ITEMCREATE *ptCreate)
 	return hItem;
 }
 
-UNIT *__fastcall ITEMSDropRandom(GAME *ptGame, GAMEROOM *hRoom, COLPOINT *ptCoord,
-	ITEMCREATE *ptCreateOut)
+UNIT *__fastcall ITEMSDropRandom(GAME *ptGame, GAMEROOM *hRoom, COLPOINT *ptCoord, ITEMCREATE *ptCreateOut)
 {
 	ITEMCREATE tCreate;
 	ITEMLEVELDATA *ptLevelData;
@@ -1643,8 +1608,7 @@ UNIT *__fastcall ITEMSDropRandom(GAME *ptGame, GAMEROOM *hRoom, COLPOINT *ptCoor
 	return NULL;
 }
 
-int __fastcall ITEMSChooseItem(D2SEED *ptSeed, int nLevelId, int nType,
-	BOOL fNoRarity, BOOL fType28)
+int __fastcall ITEMSChooseItem(D2SEED *ptSeed, int nLevelId, int nType, BOOL fNoRarity, BOOL fType28)
 {
 	int nItemIndex;
 	int nGoldChance, nArmorChance, nWeaponChance, nWeaponLimit;
@@ -1736,8 +1700,7 @@ UNIT *__fastcall ITEMSDropGold(GAME *ptGame, GAMEROOM *hRoom, COLPOINT *ptCoord)
 	return NULL;
 }
 
-UNIT *__fastcall ITEMSDropArmor(GAME *ptGame, GAMEROOM *hRoom, COLPOINT *ptCoord,
-	int nType, BOOL fNoRarity, UNIT *hSpawner)
+UNIT *__fastcall ITEMSDropArmor(GAME *ptGame, GAMEROOM *hRoom, COLPOINT *ptCoord, int nType, BOOL fNoRarity, UNIT *hSpawner)
 {
 	ITEMCREATE tCreate;
 	ITEMLEVELDATA *ptLevelData;
@@ -1783,8 +1746,7 @@ UNIT *__fastcall ITEMSDropArmor(GAME *ptGame, GAMEROOM *hRoom, COLPOINT *ptCoord
 	return NULL;
 }
 
-UNIT *__fastcall ITEMSDropWeapon(GAME *ptGame, GAMEROOM *hRoom, COLPOINT *ptCoord,
-	int nType, BOOL fNoRarity, UNIT *hSpawner)
+UNIT *__fastcall ITEMSDropWeapon(GAME *ptGame, GAMEROOM *hRoom, COLPOINT *ptCoord, int nType, BOOL fNoRarity, UNIT *hSpawner)
 {
 	ITEMCREATE tCreate;
 	ITEMLEVELDATA *ptLevelData;
@@ -1832,8 +1794,7 @@ UNIT *__fastcall ITEMSDropWeapon(GAME *ptGame, GAMEROOM *hRoom, COLPOINT *ptCoor
 	return NULL;
 }
 
-UNIT *__fastcall ITEMSDropOtherItem(GAME *ptGame, GAMEROOM *hRoom, COLPOINT *ptCoord,
-	int nType, BOOL fNoRarity, UNIT *hSpawner)
+UNIT *__fastcall ITEMSDropOtherItem(GAME *ptGame, GAMEROOM *hRoom, COLPOINT *ptCoord, int nType, BOOL fNoRarity, UNIT *hSpawner)
 {
 	ITEMCREATE tCreate;
 	ITEMLEVELDATA *ptLevelData;
@@ -1887,9 +1848,7 @@ UNIT *__fastcall ITEMSDropOtherItem(GAME *ptGame, GAMEROOM *hRoom, COLPOINT *ptC
 	return NULL;
 }
 
-UNIT *__fastcall ITEMSDropFromUnit(GAME *ptGame, UNIT *hUnit, DWORD dwQuality,
-	int *pnLevel, ITEMCREATE *ptCreateOut, int nType,
-	BOOL fNoRarity)
+UNIT *__fastcall ITEMSDropFromUnit(GAME *ptGame, UNIT *hUnit, DWORD dwQuality, int *pnLevel, ITEMCREATE *ptCreateOut, int nType, BOOL fNoRarity)
 {
 	ITEMCREATE tCreate;
 	ITEMSTXT *ptItemStats;
@@ -1959,10 +1918,7 @@ UNIT *__fastcall ITEMSDropFromUnit(GAME *ptGame, UNIT *hUnit, DWORD dwQuality,
 	return NULL;
 }
 
-UNIT *__fastcall ITEMSCreate(UNIT *hSpawner, DWORD dwClassId, GAME *ptGame, DWORD dwMode,
-	DWORD dwQuality, DWORD dwNoSockets, int nLevel,
-	BOOL fSeeds,
-	DWORD dwSeed, DWORD dwItemSeed)
+UNIT *__fastcall ITEMSCreate(UNIT *hSpawner, DWORD dwClassId, GAME *ptGame, DWORD dwMode, DWORD dwQuality, DWORD dwNoSockets, int nLevel, BOOL fSeeds, DWORD dwSeed, DWORD dwItemSeed)
 {
 	ITEMCREATE tCreate;
 	UNIT *hItem;
@@ -2046,8 +2002,7 @@ BOOL __fastcall ITEMSIsInInventory(UNIT *hUnit, UNIT *hItem, void *hOtherInvento
 		hInventory = hOtherInventory;
 	if (hItem == (UNIT *)D2CommonINVENTORYGetCursorItem(hInventory))
 		return TRUE;
-	for (pNode = D2CommonINVENTORYGetCategoryListHead(hInventory); pNode;
-		pNode = (void *)D2CommonINVENTORYNodeGetNext(pNode))
+	for (pNode = D2CommonINVENTORYGetCategoryListHead(hInventory); pNode; pNode = (void *)D2CommonINVENTORYNodeGetNext(pNode))
 	{
 		if (hItem == (UNIT *)D2CommonINVENTORYNodeGetKeyA(pNode))
 			return TRUE;
@@ -2066,8 +2021,7 @@ UNIT *__fastcall ITEMSFindByType(UNIT *hUnit, DWORD dwType)
 	hItem = (UNIT *)D2CommonINVENTORYGetCursorItem(hInventory);
 	if (hItem && dwType == D2CommonITEMSGetTypeCode(hItem))
 		return hItem;
-	for (pNode = D2CommonINVENTORYGetCategoryListHead(hInventory); pNode;
-		pNode = (void *)D2CommonINVENTORYNodeGetNext(pNode))
+	for (pNode = D2CommonINVENTORYGetCategoryListHead(hInventory); pNode; pNode = (void *)D2CommonINVENTORYNodeGetNext(pNode))
 	{
 		hItem = (UNIT *)D2CommonINVENTORYNodeGetKeyA(pNode);
 		if (dwType == D2CommonITEMSGetTypeCode(hItem) && (BYTE)D2CommonITEMSDataGetPageRaw((DWORD)hItem) != 1)
@@ -2085,8 +2039,7 @@ void __fastcall ITEMSSetForcedPrefix(int nPrefix)
 		return;
 	ptDesc = (MAGICITEMMODSDATATBLDESC *)D2CommonItemTblsGetMagicAffixDesc();
 	nBase = ptDesc->ptPrefixes - ptDesc->ptItemMods;
-	if ((int)((DWORD)nBase + (DWORD)nPrefix) >= nBase
-		&& nPrefix <= &ptDesc->ptItemMods[ptDesc->nSize] - ptDesc->ptPrefixes + nBase)
+	if ((int)((DWORD)nBase + (DWORD)nPrefix) >= nBase && nPrefix <= &ptDesc->ptItemMods[ptDesc->nSize] - ptDesc->ptPrefixes + nBase)
 	{
 		sgnItemsForcedPrefix = nPrefix;
 		return;
@@ -2105,8 +2058,7 @@ void __fastcall ITEMSSetForcedSuffix(int nSuffix)
 	ptDesc = (MAGICITEMMODSDATATBLDESC *)D2CommonItemTblsGetMagicAffixDesc();
 	nBase = ptDesc->ptSuffixes - ptDesc->ptItemMods;
 	nNum = ptDesc->ptPrefixes - ptDesc->ptSuffixes;
-	if ((int)((DWORD)nBase + (DWORD)nSuffix) >= nBase
-		&& nSuffix <= nNum + nBase)
+	if ((int)((DWORD)nBase + (DWORD)nSuffix) >= nBase && nSuffix <= nNum + nBase)
 		sgnItemsForcedSuffix = nSuffix;
 	else
 	{
@@ -2199,8 +2151,7 @@ void __fastcall ITEMSWear(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 	SCmdSendItemStat(SUnitGetClient(hUnit), hItem, 1, 72, 0);
 }
 
-void __fastcall ITEMSFillCreate(GAME *ptGame, ITEMCREATE *ptCreate, UNIT *hItem,
-	DWORD dwRecreate)
+void __fastcall ITEMSFillCreate(GAME *ptGame, ITEMCREATE *ptCreate, UNIT *hItem, DWORD dwRecreate)
 {
 	int nQuantity;
 	DWORD i;
@@ -2267,8 +2218,7 @@ void __fastcall ITEMSDropGoldPiles(GAME *ptGame, UNIT *hUnit, DWORD dwGold)
 		hRoom = ITEMSFindDropSpot(hRoom, &tPos, &tSpawn, 1);
 		if (hRoom)
 		{
-			hGold = ITEMSCreate(hUnit, nGoldIndex, ptGame, 4, ITEMQUAL_NORMAL, 1, 1, FALSE, 0,
-				0);
+			hGold = ITEMSCreate(hUnit, nGoldIndex, ptGame, 4, ITEMQUAL_NORMAL, 1, 1, FALSE, 0, 0);
 			if (hGold)
 			{
 				D2CommonStatsUnitSetValue(hGold, 14, dwPile);
@@ -2384,8 +2334,7 @@ UNIT *__fastcall ITEMSDuplicate(GAME *ptGame, UNIT *hItem, UNIT *hOwner)
 	if (ITEMSModeHasContents(hItem))
 	{
 		pInventory = hItem->ptInventory;
-		for (pNode = D2CommonINVENTORYGetCategoryListHead(pInventory); pNode;
-			pNode = (void *)D2CommonINVENTORYNodeGetNext(pNode))
+		for (pNode = D2CommonINVENTORYGetCategoryListHead(pInventory); pNode; pNode = (void *)D2CommonINVENTORYNodeGetNext(pNode))
 		{
 			hInItem = (UNIT *)D2CommonINVENTORYNodeGetKeyA(pNode);
 			ITEMSFillCreate(ptGame, &tCreate, hInItem, 1);
@@ -2396,8 +2345,7 @@ UNIT *__fastcall ITEMSDuplicate(GAME *ptGame, UNIT *hItem, UNIT *hOwner)
 			INVENTORYModeClearItemFlags(ptGame, hNewItemItem);
 			D2CommonITEMSDataSetCmdFlags(hNewItemItem, 1, 0);
 			D2CommonUnitSetMode(hNewItemItem, 4);
-			if (!ITEMSModeSocketGem(ptGame, hOwner, hNewItemItem->dwId, hNewItem->dwId, &nResult,
-				FALSE, TRUE, FALSE))
+			if (!ITEMSModeSocketGem(ptGame, hOwner, hNewItemItem->dwId, hNewItem->dwId, &nResult, FALSE, TRUE, FALSE))
 			{
 #line 2984
 				D2ASSERT(0);

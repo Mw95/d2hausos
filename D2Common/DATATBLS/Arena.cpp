@@ -113,8 +113,7 @@ void __fastcall ArenaLoadCharTemplate(void *pBuffer, int nBufferSize)
 	int i;
 	int k;
 
-	ptTemplates = (PTCHARTEMPLATETXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nRows,
-		sizeof(CHARTEMPLATETXT));
+	ptTemplates = (PTCHARTEMPLATETXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nRows, sizeof(CHARTEMPLATETXT));
 	ptTemplate = ptTemplates;
 	for (i = nRows; i > 0; i--, ptTemplate++)
 	{

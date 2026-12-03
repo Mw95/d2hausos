@@ -9,24 +9,21 @@
 
 extern const char *const gpszHellNoName;
 
-typedef BOOL (__stdcall *PFNSYMINITIALIZE)(HANDLE hProcess, LPSTR pszSearchPath, BOOL fInvade);
-typedef BOOL (__stdcall *PFNSYMCLEANUP)(HANDLE hProcess);
-typedef BOOL (__stdcall *PFNSTACKWALK)(DWORD dwMachine, HANDLE hProcess, HANDLE hThread, STACKFRAME *ptFrame,
-	void *pContext, PREAD_PROCESS_MEMORY_ROUTINE pfnRead, PFUNCTION_TABLE_ACCESS_ROUTINE pfnTable,
-	PGET_MODULE_BASE_ROUTINE pfnBase, PTRANSLATE_ADDRESS_ROUTINE pfnTranslate);
-typedef BOOL (__stdcall *PFNSYMGETSYMFROMADDR)(HANDLE hProcess, DWORD dwAddress, DWORD *pdwDisplacement,
-	IMAGEHLP_SYMBOL *ptSymbol);
-typedef BOOL (__stdcall *PFNGETSAVEFILENAME)(OPENFILENAMEA *ptFile);
+typedef BOOL(__stdcall *PFNSYMINITIALIZE)(HANDLE hProcess, LPSTR pszSearchPath, BOOL fInvade);
+typedef BOOL(__stdcall *PFNSYMCLEANUP)(HANDLE hProcess);
+typedef BOOL(__stdcall *PFNSTACKWALK)(DWORD dwMachine, HANDLE hProcess, HANDLE hThread, STACKFRAME *ptFrame, void *pContext, PREAD_PROCESS_MEMORY_ROUTINE pfnRead, PFUNCTION_TABLE_ACCESS_ROUTINE pfnTable, PGET_MODULE_BASE_ROUTINE pfnBase, PTRANSLATE_ADDRESS_ROUTINE pfnTranslate);
+typedef BOOL(__stdcall *PFNSYMGETSYMFROMADDR)(HANDLE hProcess, DWORD dwAddress, DWORD *pdwDisplacement, IMAGEHLP_SYMBOL *ptSymbol);
+typedef BOOL(__stdcall *PFNGETSAVEFILENAME)(OPENFILENAMEA *ptFile);
 
-static LPTOP_LEVEL_EXCEPTION_FILTER sgpfnFaultPrevFilter = { 0 };
-static PFNSYMINITIALIZE sgpfnSymInitialize = { 0 };
-static PFNSYMCLEANUP sgpfnSymCleanup = { 0 };
-static PFNSTACKWALK sgpfnStackWalk = { 0 };
-static PFUNCTION_TABLE_ACCESS_ROUTINE sgpfnSymFunctionTableAccess = { 0 };
-static PGET_MODULE_BASE_ROUTINE sgpfnSymGetModuleBase = { 0 };
-static PFNSYMGETSYMFROMADDR sgpfnSymGetSymFromAddr = { 0 };
+static LPTOP_LEVEL_EXCEPTION_FILTER sgpfnFaultPrevFilter = {0};
+static PFNSYMINITIALIZE sgpfnSymInitialize = {0};
+static PFNSYMCLEANUP sgpfnSymCleanup = {0};
+static PFNSTACKWALK sgpfnStackWalk = {0};
+static PFUNCTION_TABLE_ACCESS_ROUTINE sgpfnSymFunctionTableAccess = {0};
+static PGET_MODULE_BASE_ROUTINE sgpfnSymGetModuleBase = {0};
+static PFNSYMGETSYMFROMADDR sgpfnSymGetSymFromAddr = {0};
 BOOL gfInDebugBreak = 0;
-static HFONT sghFaultFont = { 0 };
+static HFONT sghFaultFont = {0};
 static const char *const sgpszFaultImagehlp = "IMAGEHLP.DLL";
 static const char *const sgpszFaultSymInitialize = "SymInitialize";
 static const char *const sgpszFaultSymCleanup = "SymCleanup";
@@ -48,31 +45,29 @@ static const char *const sgpszFaultFilter =
 	"Text Files (*.txt)\0*.txt\0Log Files (*.log)\0*.log\0";
 static const char *const sgpszFaultGetSaveFileName = "GetSaveFileNameA";
 
-#define FAULT_REPORTSIZE	2048
-#define FAULT_IDSAVE		100
-#define FAULT_IDCOPY		101
-#define FAULT_IDCONTINUE	102
-#define FAULT_IDTEXT		200
-#define OPCODE_INT3			204
-#define FAULT_SYMNAME		512
+#define FAULT_REPORTSIZE 2048
+#define FAULT_IDSAVE 100
+#define FAULT_IDCOPY 101
+#define FAULT_IDCONTINUE 102
+#define FAULT_IDTEXT 200
+#define OPCODE_INT3 204
+#define FAULT_SYMNAME 512
 
-#define FAULT_DLGSTYLE		(WS_POPUP | WS_CAPTION | WS_SYSMENU | DS_CENTER | DS_MODALFRAME | DS_SETFONT)
-#define FAULT_BUTTONSTYLE	(WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON)
-#define FAULT_EDITSTYLE		(WS_CHILD | WS_VISIBLE | WS_VSCROLL | WS_HSCROLL | WS_TABSTOP | ES_MULTILINE \
-	| ES_WANTRETURN)
-#define FAULT_CLASSMARK		65535
-#define FAULT_BUTTON		128
-#define FAULT_EDIT			129
+#define FAULT_DLGSTYLE (WS_POPUP | WS_CAPTION | WS_SYSMENU | DS_CENTER | DS_MODALFRAME | DS_SETFONT)
+#define FAULT_BUTTONSTYLE (WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON)
+#define FAULT_EDITSTYLE (WS_CHILD | WS_VISIBLE | WS_VSCROLL | WS_HSCROLL | WS_TABSTOP | ES_MULTILINE | ES_WANTRETURN)
+#define FAULT_CLASSMARK 65535
+#define FAULT_BUTTON 128
+#define FAULT_EDIT 129
 
-#define FAULT_ALIGN(pw) \
+#define FAULT_ALIGN(pw)  \
 	if ((DWORD)(pw) & 3) \
-		(pw) = (WORD *)(((DWORD)(pw) + 4) & ~3)
+	(pw) = (WORD *)(((DWORD)(pw) + 4) & ~3)
 
 LONG __stdcall FaultExceptionFilter(EXCEPTION_POINTERS *ptException);
 LONG __stdcall FaultReport(EXCEPTION_POINTERS *ptException);
 const char *__fastcall FaultExceptionName(DWORD dwCode);
-BOOL __fastcall FaultLogicalAddress(void *pAddress, char *pszModule, DWORD dwSize, DWORD *pdwSection,
-	DWORD *pdwOffset);
+BOOL __fastcall FaultLogicalAddress(void *pAddress, char *pszModule, DWORD dwSize, DWORD *pdwSection, DWORD *pdwOffset);
 LONG __fastcall FaultReportDialog(const char *pszReport);
 void __fastcall FaultBuildTemplate(WORD *pwTemplate);
 BOOL __stdcall FaultDialogProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
@@ -120,24 +115,18 @@ LONG __stdcall FaultReport(EXCEPTION_POINTERS *ptException)
 	char *pszEnd;
 
 	ptRecord = ptException->ExceptionRecord;
-	pszEnd = szText + wsprintfA(szText, "Exception code:\t%s (%08X)\r\n",
-		FaultExceptionName(ptRecord->ExceptionCode), ptRecord->ExceptionCode);
+	pszEnd = szText + wsprintfA(szText, "Exception code:\t%s (%08X)\r\n", FaultExceptionName(ptRecord->ExceptionCode), ptRecord->ExceptionCode);
 	if (FaultLogicalAddress(ptRecord->ExceptionAddress, szModule, sizeof szModule, &dwSection, &dwOffset))
-		pszEnd += wsprintfA(pszEnd, "Fault address:\t%08X %02X:%08X (%s)\r\n",
-			(DWORD)ptRecord->ExceptionAddress, dwSection, dwOffset, szModule);
+		pszEnd += wsprintfA(pszEnd, "Fault address:\t%08X %02X:%08X (%s)\r\n", (DWORD)ptRecord->ExceptionAddress, dwSection, dwOffset, szModule);
 	else
-		pszEnd += wsprintfA(pszEnd, "Fault address:\t%08X (No logical address)\r\n\r\n",
-			(DWORD)ptRecord->ExceptionAddress);
+		pszEnd += wsprintfA(pszEnd, "Fault address:\t%08X (No logical address)\r\n\r\n", (DWORD)ptRecord->ExceptionAddress);
 	ptContext = ptException->ContextRecord;
 	pszEnd += wsprintfA(pszEnd, "Registers:\r\n");
-	pszEnd += wsprintfA(pszEnd,
-		"\tEAX:  %08X\tEBX:  %08X\r\n\tECX:  %08X\tEDX:  %08X\r\n\tESI:  %08X\tEDI:  %08X\r\n",
-		ptContext->Eax, ptContext->Ebx, ptContext->Ecx, ptContext->Edx, ptContext->Esi, ptContext->Edi);
+	pszEnd += wsprintfA(pszEnd, "\tEAX:  %08X\tEBX:  %08X\r\n\tECX:  %08X\tEDX:  %08X\r\n\tESI:  %08X\tEDI:  %08X\r\n", ptContext->Eax, ptContext->Ebx, ptContext->Ecx, ptContext->Edx, ptContext->Esi, ptContext->Edi);
 	pszEnd += wsprintfA(pszEnd, "\tCS:EIP:  %04X:%08X\r\n", ptContext->SegCs, ptContext->Eip);
 	pszEnd += wsprintfA(pszEnd, "\tSS:ESP:  %04X:%08X\r\n", ptContext->SegSs, ptContext->Esp);
 	pszEnd += wsprintfA(pszEnd, "\tSS:EBP:  %04X:%08X\r\n", ptContext->SegSs, ptContext->Ebp);
-	pszEnd += wsprintfA(pszEnd, "\tDS:%04X  ES:%04X  FS:%04X  GS:%04X\r\n", ptContext->SegDs,
-		ptContext->SegEs, ptContext->SegFs, ptContext->SegGs);
+	pszEnd += wsprintfA(pszEnd, "\tDS:%04X  ES:%04X  FS:%04X  GS:%04X\r\n", ptContext->SegDs, ptContext->SegEs, ptContext->SegFs, ptContext->SegGs);
 	pszEnd += wsprintfA(pszEnd, "\tFlags:%08X\r\n", ptContext->EFlags);
 	pszEnd += FaultCallStack(pszEnd, ptContext);
 	wsprintfA(pszEnd, "================================================\r\n\r\n");
@@ -196,8 +185,7 @@ const char *__fastcall FaultExceptionName(DWORD dwCode)
 	return gpszHellNoName;
 }
 
-BOOL __fastcall FaultLogicalAddress(void *pAddress, char *pszModule, DWORD dwSize, DWORD *pdwSection,
-	DWORD *pdwOffset)
+BOOL __fastcall FaultLogicalAddress(void *pAddress, char *pszModule, DWORD dwSize, DWORD *pdwSection, DWORD *pdwOffset)
 {
 	MEMORY_BASIC_INFORMATION tInfo;
 	DWORD dwModule;
@@ -224,8 +212,7 @@ BOOL __fastcall FaultLogicalAddress(void *pAddress, char *pszModule, DWORD dwSiz
 	for (i = 0; i < ptHeaders->FileHeader.NumberOfSections; i++, ptSection++)
 	{
 		dwStart = ptSection->VirtualAddress;
-		dwEnd = dwStart + (ptSection->SizeOfRawData > ptSection->Misc.VirtualSize ? ptSection->SizeOfRawData
-			: ptSection->Misc.VirtualSize);
+		dwEnd = dwStart + (ptSection->SizeOfRawData > ptSection->Misc.VirtualSize ? ptSection->SizeOfRawData : ptSection->Misc.VirtualSize);
 		if (dwRva >= dwStart && dwRva <= dwEnd)
 		{
 			*pdwSection = i + 1;
@@ -241,9 +228,9 @@ LONG __fastcall FaultReportDialog(const char *pszReport)
 	DWORD adwTemplate[1024 / sizeof(DWORD)];
 
 	FaultBuildTemplate((WORD *)adwTemplate);
-	return DialogBoxIndirectParamA(GetModuleHandleA(NULL), (DLGTEMPLATE *)adwTemplate, NULL,
-		(DLGPROC)FaultDialogProc, (LPARAM)pszReport) == FAULT_IDCONTINUE ? EXCEPTION_CONTINUE_EXECUTION
-		: EXCEPTION_CONTINUE_SEARCH;
+	return DialogBoxIndirectParamA(GetModuleHandleA(NULL), (DLGTEMPLATE *)adwTemplate, NULL, (DLGPROC)FaultDialogProc, (LPARAM)pszReport) == FAULT_IDCONTINUE
+			   ? EXCEPTION_CONTINUE_EXECUTION
+			   : EXCEPTION_CONTINUE_SEARCH;
 }
 
 void __fastcall FaultBuildTemplate(WORD *pwTemplate)
@@ -413,8 +400,7 @@ void __fastcall FaultSaveReport(HWND hDlg)
 	tFile.lpTemplateName = NULL;
 	if (!pfnGetSaveFileName(&tFile))
 		return;
-	hFile = CreateFileA(sgszFaultLogFile, GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_ALWAYS,
-		FILE_FLAG_WRITE_THROUGH, NULL);
+	hFile = CreateFileA(sgszFaultLogFile, GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_ALWAYS, FILE_FLAG_WRITE_THROUGH, NULL);
 	if (hFile == INVALID_HANDLE_VALUE)
 		return;
 	SetFilePointer(hFile, 0, NULL, FILE_END);
@@ -449,8 +435,7 @@ BOOL __fastcall FaultInitDialog(HWND hDlg, const char *pszReport)
 	SetDlgItemTextA(hDlg, FAULT_IDTEXT, pszReport);
 	if (!sghFaultFont)
 	{
-		sghFaultFont = CreateFontA(10, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, ANSI_CHARSET,
-			OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, FIXED_PITCH, sgpszFaultFontFace);
+		sghFaultFont = CreateFontA(10, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, ANSI_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, FIXED_PITCH, sgpszFaultFontFace);
 		if (!sghFaultFont)
 			return FALSE;
 	}
@@ -488,8 +473,7 @@ int __fastcall FaultFrameWalk(char *pszText, CONTEXT *ptContext)
 		DWORD dwOffset = 0;
 
 		FaultLogicalAddress((void *)dwPc, szModule, sizeof szModule, &dwSection, &dwOffset);
-		pszText += wsprintfA(pszText, "%08X  %08X  %04X:%08X  %s\r\n", dwPc, (DWORD)pdwFrame, dwSection,
-			dwOffset, szModule);
+		pszText += wsprintfA(pszText, "%08X  %08X  %04X:%08X  %s\r\n", dwPc, (DWORD)pdwFrame, dwSection, dwOffset, szModule);
 		dwPc = pdwFrame[1];
 		pdwPrev = pdwFrame;
 		pdwFrame = (DWORD *)pdwFrame[0];
@@ -497,8 +481,7 @@ int __fastcall FaultFrameWalk(char *pszText, CONTEXT *ptContext)
 			break;
 		if (pdwFrame <= pdwPrev)
 			break;
-	}
-	while (!IsBadWritePtr(pdwFrame, 8));
+	} while (!IsBadWritePtr(pdwFrame, 8));
 	return pszText - pszStart;
 }
 
@@ -518,8 +501,7 @@ BOOL __cdecl FaultLoadImagehlp(void)
 	sgpfnStackWalk = (PFNSTACKWALK)GetProcAddress(hImagehlp, sgpszFaultStackWalk);
 	if (!sgpfnStackWalk)
 		return FALSE;
-	sgpfnSymFunctionTableAccess = (PFUNCTION_TABLE_ACCESS_ROUTINE)GetProcAddress(hImagehlp,
-		sgpszFaultSymFunctionTableAccess);
+	sgpfnSymFunctionTableAccess = (PFUNCTION_TABLE_ACCESS_ROUTINE)GetProcAddress(hImagehlp, sgpszFaultSymFunctionTableAccess);
 	if (!sgpfnSymFunctionTableAccess)
 		return FALSE;
 	sgpfnSymGetModuleBase = (PGET_MODULE_BASE_ROUTINE)GetProcAddress(hImagehlp, sgpszFaultSymGetModuleBase);
@@ -552,8 +534,7 @@ int __fastcall FaultStackWalk(char *pszText, CONTEXT *ptContext)
 	tFrame.AddrStack.Mode = AddrModeFlat;
 	tFrame.AddrFrame.Offset = ptContext->Ebp;
 	tFrame.AddrFrame.Mode = AddrModeFlat;
-	while (sgpfnStackWalk(IMAGE_FILE_MACHINE_I386, GetCurrentProcess(), GetCurrentThread(), &tFrame,
-		ptContext, NULL, sgpfnSymFunctionTableAccess, sgpfnSymGetModuleBase, NULL) && tFrame.AddrFrame.Offset)
+	while (sgpfnStackWalk(IMAGE_FILE_MACHINE_I386, GetCurrentProcess(), GetCurrentThread(), &tFrame, ptContext, NULL, sgpfnSymFunctionTableAccess, sgpfnSymGetModuleBase, NULL) && tFrame.AddrFrame.Offset)
 	{
 		pszText += wsprintfA(pszText, "%08X %08X", tFrame.AddrPC.Offset, tFrame.AddrFrame.Offset);
 		ptSymbol = (IMAGEHLP_SYMBOL *)adwSymbol;
@@ -566,8 +547,7 @@ int __fastcall FaultStackWalk(char *pszText, CONTEXT *ptContext)
 		{
 			dwSection = 0;
 			dwOffset = 0;
-			FaultLogicalAddress((void *)tFrame.AddrPC.Offset, szModule, sizeof szModule, &dwSection,
-				&dwOffset);
+			FaultLogicalAddress((void *)tFrame.AddrPC.Offset, szModule, sizeof szModule, &dwSection, &dwOffset);
 			pszText += wsprintfA(pszText, "  %04X:%08X  %s\r\n", dwSection, dwOffset, szModule);
 		}
 	}

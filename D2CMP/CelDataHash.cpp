@@ -4,7 +4,7 @@
 #include "D2Macros.h"
 #line 11
 
-#define CELDATAHASH_SIZE	512
+#define CELDATAHASH_SIZE 512
 
 void __fastcall CelDataHashInit(D2CELDATAHASH *ptHashTable)
 {
@@ -21,8 +21,7 @@ static __inline DWORD CelDataHashKey(const char *pszFileName)
 	return ((((dwHash & 33488896) ^ (dwHash >> 8)) >> 8 ^ (dwHash & 130816)) >> 8) ^ (dwHash & 511);
 }
 
-static __inline void CelDataHashFreeElement(void *pPool, D2CELDATAHASH *ptHashTable,
-	D2CELDATAELEMENT *ptElement)
+static __inline void CelDataHashFreeElement(void *pPool, D2CELDATAHASH *ptHashTable, D2CELDATAELEMENT *ptElement)
 {
 	if (ptHashTable->ptBuckets[ptElement->dwKey] == ptElement)
 		ptHashTable->ptBuckets[ptElement->dwKey] = NULL;
@@ -48,12 +47,11 @@ void __fastcall CelDataHashFreeAll(void *pPool, D2CELDATAHASH *ptHashTable)
 	}
 }
 
-D2CELDATAELEMENT * __fastcall CelDataHashFind(D2CELDATAHASH *ptHashTable, const char *pszFileName)
+D2CELDATAELEMENT *__fastcall CelDataHashFind(D2CELDATAHASH *ptHashTable, const char *pszFileName)
 {
 	D2CELDATAELEMENT *ptElement;
 
-	for (ptElement = ptHashTable->ptBuckets[CelDataHashKey(pszFileName)]; ptElement;
-		ptElement = ptElement->ptNext)
+	for (ptElement = ptHashTable->ptBuckets[CelDataHashKey(pszFileName)]; ptElement; ptElement = ptElement->ptNext)
 	{
 		if (!strcmp(pszFileName, ptElement->szFileName))
 			return ptElement;
@@ -61,8 +59,7 @@ D2CELDATAELEMENT * __fastcall CelDataHashFind(D2CELDATAHASH *ptHashTable, const 
 	return NULL;
 }
 
-D2CELDATAELEMENT * __fastcall CelDataHashAdd(void *pPool, D2CELDATAHASH *ptHashTable, D2LRUBLOCK *lpBlock,
-	const char *pszFileName)
+D2CELDATAELEMENT *__fastcall CelDataHashAdd(void *pPool, D2CELDATAHASH *ptHashTable, D2LRUBLOCK *lpBlock, const char *pszFileName)
 {
 	D2CELDATAELEMENT *ptElement;
 	DWORD dwKey;

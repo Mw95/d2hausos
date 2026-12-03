@@ -39,8 +39,7 @@ static void __fastcall PaletteBuildLightTable(BYTE *pbTables, D2HSL *ptHsl);
 static void __fastcall PaletteBuildDarkTables(BYTE *pbTables);
 static void __fastcall PaletteBuildTintTables(BYTE *pbTables);
 static void __fastcall PaletteHslToRgb(const D2HSL *ptHsl, BYTE *pbRgb);
-BYTE WINAPI PaletteFindNearest(const BYTE *pbPalette, DWORD dwEntries, int nColor0, int nColor1,
-	int nColor2);
+BYTE WINAPI PaletteFindNearest(const BYTE *pbPalette, DWORD dwEntries, int nColor0, int nColor1, int nColor2);
 
 static DWORD sgadwPaletteRamps[5][256] =
 {
@@ -180,8 +179,7 @@ static __inline void PaletteBuildShadeTables(BYTE *pbTables)
 		for (i = 0; i < 256; i++)
 		{
 			pbColor = pbTables + 4 * i;
-			pbTables[1024 + 256 * nLevel + i] = PaletteFindNearest(pbTables, 256, pbColor[0] * (nLevel + 1) >> 5,
-				pbColor[1] * (nLevel + 1) >> 5, pbColor[2] * (nLevel + 1) >> 5);
+			pbTables[1024 + 256 * nLevel + i] = PaletteFindNearest(pbTables, 256, pbColor[0] * (nLevel + 1) >> 5, pbColor[1] * (nLevel + 1) >> 5, pbColor[2] * (nLevel + 1) >> 5);
 		}
 	}
 }
@@ -224,8 +222,7 @@ static __inline BYTE * PaletteCreateTablesBody(const BYTE *pPal)
 				bColor0 = (BYTE)((pbFirst[0] * nBeta + pbSecond[0] * nAlpha) / 255u);
 				bColor1 = (BYTE)((pbFirst[1] * nBeta + pbSecond[1] * nAlpha) / 255u);
 				bColor2 = (BYTE)((pbFirst[2] * nBeta + pbSecond[2] * nAlpha) / 255u);
-				pbTables[13568 + (t << 16) + j + 256 * i] = (BYTE)PaletteFindNearest(pbTables, 256,
-					bColor0, bColor1, bColor2);
+				pbTables[13568 + (t << 16) + j + 256 * i] = (BYTE)PaletteFindNearest(pbTables, 256, bColor0, bColor1, bColor2);
 			}
 		}
 	}
@@ -344,11 +341,7 @@ static void __fastcall PaletteBuildLightenTables(BYTE *pbTables)
 		for (i = 0; i < 256; i++)
 		{
 			pbColor = pbTables + 4 * i;
-			PALETTE_NEAREST(pbTables,
-				pbColor[0] + (255 - pbColor[0]) * (nLevel + 1) / 16,
-				pbColor[1] + (255 - pbColor[1]) * (nLevel + 1) / 16,
-				pbColor[2] + (255 - pbColor[2]) * (nLevel + 1) / 16,
-				pbTables[9216 + 256 * nLevel + i])
+			PALETTE_NEAREST(pbTables, pbColor[0] + (255 - pbColor[0]) * (nLevel + 1) / 16, pbColor[1] + (255 - pbColor[1]) * (nLevel + 1) / 16, pbColor[2] + (255 - pbColor[2]) * (nLevel + 1) / 16, pbTables[9216 + 256 * nLevel + i])
 		}
 	}
 }
@@ -464,8 +457,7 @@ static void __fastcall PaletteBuildHueTables(BYTE *pbTables, const D2HSL *ptHsl)
 	}
 	for (i = 0; i < 256; i++)
 	{
-		bMagnitude = (BYTE)(int)sqrt((double)(pbTables[4 * i] * pbTables[4 * i] +
-			pbTables[4 * i + 2] * pbTables[4 * i + 2] + pbTables[4 * i + 1] * pbTables[4 * i + 1]));
+		bMagnitude = (BYTE)(int)sqrt((double)(pbTables[4 * i] * pbTables[4 * i] + pbTables[4 * i + 2] * pbTables[4 * i + 2] + pbTables[4 * i + 1] * pbTables[4 * i + 1]));
 		pbTables[369664 + i] = PaletteFindNearest(pbTables, 256, bMagnitude, 0, 0);
 		pbTables[369920 + i] = PaletteFindNearest(pbTables, 256, 0, bMagnitude, 0);
 		pbTables[370176 + i] = PaletteFindNearest(pbTables, 256, 0, 0, bMagnitude);
@@ -549,8 +541,7 @@ void WINAPI PaletteFreeTable(void *pTable)
 		MemVirtualFree(pTable);
 }
 
-BYTE WINAPI PaletteFindNearest(const BYTE *pbPalette, DWORD dwEntries, int nColor0, int nColor1,
-	int nColor2)
+BYTE WINAPI PaletteFindNearest(const BYTE *pbPalette, DWORD dwEntries, int nColor0, int nColor1, int nColor2)
 {
 	DWORD dwBest;
 	DWORD dwDistance;
@@ -575,8 +566,7 @@ BYTE WINAPI PaletteFindNearest(const BYTE *pbPalette, DWORD dwEntries, int nColo
 	return (BYTE)nBest;
 }
 
-BYTE WINAPI PaletteFindFarthest(const BYTE *pbPalette, DWORD dwEntries, int nColor0, int nColor1,
-	int nColor2)
+BYTE WINAPI PaletteFindFarthest(const BYTE *pbPalette, DWORD dwEntries, int nColor0, int nColor1, int nColor2)
 {
 	DWORD dwBest;
 	DWORD dwDistance;
@@ -752,8 +742,7 @@ BYTE WINAPI PaletteMatchColor(BYTE bColor2, BYTE bColor1, BYTE bColor0)
 	return (BYTE)nBest;
 }
 
-DWORD WINAPI PaletteQuantize(const BYTE *pbRgb, BYTE *pbOut, DWORD dwCount,
-	BYTE (WINAPI *pfnMatch)(BYTE bColor2, BYTE bColor1, BYTE bColor0))
+DWORD WINAPI PaletteQuantize(const BYTE *pbRgb, BYTE *pbOut, DWORD dwCount, BYTE (WINAPI *pfnMatch)(BYTE bColor2, BYTE bColor1, BYTE bColor0))
 {
 	BYTE (WINAPI *pfnCall)(BYTE, BYTE, BYTE);
 	const BYTE *pbIn = pbRgb;

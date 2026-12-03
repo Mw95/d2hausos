@@ -3,15 +3,15 @@
 
 #include "../D2game.h"
 
-typedef BOOL (__fastcall *PFNSKILLFN)(GAME *ptGame, UNIT *hUnit, int nLevel);
+typedef BOOL(__fastcall *PFNSKILLFN)(GAME *ptGame, UNIT *hUnit, int nLevel);
 
-#define SKILLCHART_NOMISSILE	65535
+#define SKILLCHART_NOMISSILE 65535
 
 struct SKILLCHART
 {
- 	PFNSKILLFN	pfnStart;
- 	PFNSKILLFN	pfnUse;
- 	int			nMissile;
+	PFNSKILLFN pfnStart;
+	PFNSKILLFN pfnUse;
+	int nMissile;
 };
 typedef struct SKILLCHART SKILLCHART;
 

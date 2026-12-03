@@ -60,9 +60,9 @@ extern "C" DWORD __stdcall StormOrdinal571(DWORD, BYTE);
 	((BOOL)D2CMPOrdinal10023((DWORD)(pFile), (DWORD)(ppSerializedFile), (DWORD)(pdwSize)))
 
 #define D2CMPCelListAddImage(dwHandle, pbImage, dwImageByteStride, dwPixelHeight, dwPixelWidth, dwOffsetX, \
-		dwOffsetY, dwValue) \
-	D2CMPOrdinal10015((DWORD)(dwHandle), (DWORD)(pbImage), (DWORD)(dwImageByteStride), \
-		(DWORD)(dwPixelHeight), (DWORD)(dwPixelWidth), (DWORD)(dwOffsetX), (DWORD)(dwOffsetY), \
+	dwOffsetY, dwValue)                                                                                    \
+	D2CMPOrdinal10015((DWORD)(dwHandle), (DWORD)(pbImage), (DWORD)(dwImageByteStride),                     \
+		(DWORD)(dwPixelHeight), (DWORD)(dwPixelWidth), (DWORD)(dwOffsetX), (DWORD)(dwOffsetY),             \
 		(DWORD)(dwValue))
 
 #define D2CMPCelListBuild(dwHandle, ppFile) \
@@ -96,18 +96,18 @@ extern "C" DWORD __stdcall StormOrdinal571(DWORD, BYTE);
 	((BOOL)FogOrdinal10007((DWORD)(ptSock)))
 
 #define FogSafesockClose(ptSock) \
-	((DWORD (__fastcall *)(DWORD))FogOrdinal10004)((DWORD)(ptSock))
+	((DWORD(__fastcall *)(DWORD))FogOrdinal10004)((DWORD)(ptSock))
 
 #define FogSafesockCloseHandle(hObject) \
 	((BOOL)FogOrdinal10082((DWORD)(hObject)))
 
-#define FogSafesockConnectWithFlags(pszHost, nPort, pfnThread, pThreadArg, pszName, dwFlags) \
+#define FogSafesockConnectWithFlags(pszHost, nPort, pfnThread, pThreadArg, pszName, dwFlags)            \
 	((void *)FogOrdinal10003((DWORD)(pszHost), (DWORD)(nPort), (DWORD)(pfnThread), (DWORD)(pThreadArg), \
 		(DWORD)(pszName), (DWORD)(dwFlags)))
 
-#define FogSafesockCreateFile(pszFileName, dwDesiredAccess, dwShareMode, lpSecurityAttributes, \
-		dwCreationDisposition, dwFlagsAndAttributes, hTemplateFile) \
-	((HANDLE)FogOrdinal10080((DWORD)(pszFileName), (DWORD)(dwDesiredAccess), (DWORD)(dwShareMode), \
+#define FogSafesockCreateFile(pszFileName, dwDesiredAccess, dwShareMode, lpSecurityAttributes,        \
+	dwCreationDisposition, dwFlagsAndAttributes, hTemplateFile)                                       \
+	((HANDLE)FogOrdinal10080((DWORD)(pszFileName), (DWORD)(dwDesiredAccess), (DWORD)(dwShareMode),    \
 		(DWORD)(lpSecurityAttributes), (DWORD)(dwCreationDisposition), (DWORD)(dwFlagsAndAttributes), \
 		(DWORD)(hTemplateFile)))
 
@@ -129,7 +129,7 @@ extern "C" DWORD __stdcall StormOrdinal571(DWORD, BYTE);
 #define FogSafesockStartup() \
 	((BOOL)FogOrdinal10000())
 
-#define FogSafesockWriteFile(hFile, lpBuffer, dwToWrite, lpdwWritten, lpOverlapped) \
+#define FogSafesockWriteFile(hFile, lpBuffer, dwToWrite, lpdwWritten, lpOverlapped)                     \
 	((BOOL)FogOrdinal10084((DWORD)(hFile), (DWORD)(lpBuffer), (DWORD)(dwToWrite), (DWORD)(lpdwWritten), \
 		(DWORD)(lpOverlapped)))
 
@@ -146,14 +146,14 @@ extern "C" DWORD __stdcall StormOrdinal571(DWORD, BYTE);
 #define StormSFileGetFileSize(hFile, pdwFileSizeHigh) \
 	StormOrdinal265((DWORD)(hFile), (DWORD)(pdwFileSizeHigh))
 
-#define StormSFileLoadFile(pszName, ppBuffer, pdwSize, dwExtra, ptOverlapped) \
+#define StormSFileLoadFile(pszName, ppBuffer, pdwSize, dwExtra, ptOverlapped)                       \
 	((BOOL)StormOrdinal279((DWORD)(pszName), (DWORD)(ppBuffer), (DWORD)(pdwSize), (DWORD)(dwExtra), \
 		(DWORD)(ptOverlapped)))
 
 #define StormSFileOpenFileEx(hArchive, pszName, dwFlags, phFile) \
 	((BOOL)StormOrdinal268((DWORD)(hArchive), (DWORD)(pszName), (DWORD)(dwFlags), (DWORD)(phFile)))
 
-#define StormSFileReadFile(hFile, pBuffer, dwBytes, pdwRead, ptOverlapped) \
+#define StormSFileReadFile(hFile, pBuffer, dwBytes, pdwRead, ptOverlapped)                       \
 	((BOOL)StormOrdinal269((DWORD)(hFile), (DWORD)(pBuffer), (DWORD)(dwBytes), (DWORD)(pdwRead), \
 		(DWORD)(ptOverlapped)))
 
@@ -180,15 +180,15 @@ extern "C" DWORD __stdcall StormOrdinal571(DWORD, BYTE);
 #define StormSRegDeleteValue(pszKey, pszValue, dwFlags) \
 	((BOOL)StormOrdinal428((DWORD)(pszKey), (DWORD)(pszValue), (DWORD)(dwFlags)))
 
-#define StormSRegLoadData(pszKey, pszValue, dwFlags, pData, dwBufferSize, pdwDataSize) \
+#define StormSRegLoadData(pszKey, pszValue, dwFlags, pData, dwBufferSize, pdwDataSize)           \
 	((BOOL)StormOrdinal421((DWORD)(pszKey), (DWORD)(pszValue), (DWORD)(dwFlags), (DWORD)(pData), \
 		(DWORD)(dwBufferSize), (DWORD)(pdwDataSize)))
 
-#define StormSRegLoadString(pszKey, pszValue, dwFlags, pszBuffer, dwBufferChars) \
+#define StormSRegLoadString(pszKey, pszValue, dwFlags, pszBuffer, dwBufferChars)                     \
 	((BOOL)StormOrdinal422((DWORD)(pszKey), (DWORD)(pszValue), (DWORD)(dwFlags), (DWORD)(pszBuffer), \
 		(DWORD)(dwBufferChars)))
 
-#define StormSRegSaveData(pszKey, pszValue, dwFlags, pData, dwDataSize) \
+#define StormSRegSaveData(pszKey, pszValue, dwFlags, pData, dwDataSize)                          \
 	((BOOL)StormOrdinal424((DWORD)(pszKey), (DWORD)(pszValue), (DWORD)(dwFlags), (DWORD)(pData), \
 		(DWORD)(dwDataSize)))
 

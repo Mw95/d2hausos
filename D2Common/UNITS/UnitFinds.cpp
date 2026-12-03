@@ -6,8 +6,8 @@
 
 struct UNITFINDSRECORD
 {
- 	void			*pPool;
- 	void			*phUnitsArray;
+	void *pPool;
+	void *phUnitsArray;
 };
 typedef struct UNITFINDSRECORD UNITFINDSRECORD, *PTUNITFINDSRECORD;
 
@@ -19,42 +19,42 @@ void __stdcall UnitFindsNothingSecond(DWORD dwUnused1, DWORD dwUnused2, DWORD dw
 {
 }
 
-#define UNIT_FIND_ARRAY_SIZE	15
+#define UNIT_FIND_ARRAY_SIZE 15
 
-typedef BOOL (__fastcall *PFNUNITTEST)(PTUNIT, DWORD);
+typedef BOOL(__fastcall *PFNUNITTEST)(PTUNIT, DWORD);
 
 struct UNITFINDARGS;
 
-typedef BOOL (__fastcall *PFNUNITFIND)(PTUNIT, struct UNITFINDARGS *);
+typedef BOOL(__fastcall *PFNUNITFIND)(PTUNIT, struct UNITFINDARGS *);
 
 struct UNITFINDARGS
 {
- 	DWORD		dwFlags;
- 	BYTE		unobserved_4[4];
- 	PTUNIT		hExcluded;
- 	int			nX;
- 	int			nY;
- 	int			nDistance;
- 	int			nMaxMatches;
- 	int			nMatches;
- 	DWORD		*pFieldPair;
- 	PFNUNITFIND	pfnFind;
+	DWORD dwFlags;
+	BYTE unobserved_4[4];
+	PTUNIT hExcluded;
+	int nX;
+	int nY;
+	int nDistance;
+	int nMaxMatches;
+	int nMatches;
+	DWORD *pFieldPair;
+	PFNUNITFIND pfnFind;
 };
 typedef struct UNITFINDARGS UNITFINDARGS, *PTUNITFINDARGS;
 
 struct UNITFINDDATA
 {
- 	void		*pPool;
- 	PTUNIT		*phUnitsArray;
- 	PTDUNGEONROOM	hRoom;
- 	PFNUNITTEST	pfnUnitTest;
- 	DWORD		dwData;
- 	DWORD		dwFlags;
- 	DWORD		nNumUnits;
- 	DWORD		nMaxUnits;
- 	int			nX;
- 	int			nY;
- 	int			nRadius;
+	void *pPool;
+	PTUNIT *phUnitsArray;
+	PTDUNGEONROOM hRoom;
+	PFNUNITTEST pfnUnitTest;
+	DWORD dwData;
+	DWORD dwFlags;
+	DWORD nNumUnits;
+	DWORD nMaxUnits;
+	int nX;
+	int nY;
+	int nRadius;
 };
 typedef struct UNITFINDDATA UNITFINDDATA, *PTUNITFINDDATA;
 
@@ -109,8 +109,7 @@ PTUNIT __stdcall UnitFindsTestUnitNearRoom(PTDUNGEONROOM hRoom, DWORD dwUnitType
 	return NULL;
 }
 
-DWORD __stdcall UnitFindsSearchRoom(PTDUNGEONROOM hRoom, PTUNIT *paUnits, PFNUNITTEST pfnUnitTest,
-	DWORD dwContext)
+DWORD __stdcall UnitFindsSearchRoom(PTDUNGEONROOM hRoom, PTUNIT *paUnits, PFNUNITTEST pfnUnitTest, DWORD dwContext)
 {
 	PTUNIT ptUnit;
 	int nUnitIndex;
@@ -185,8 +184,7 @@ PTUNIT __stdcall UnitFindsFindNearestUnit(PTUNIT hUnit, int nX, int nY, int nMax
 	return ptBest;
 }
 
-void __stdcall UnitFindsInit(void *pPool, PTUNITFINDDATA ufData, DWORD dwRoom, DWORD dwX, DWORD dwY,
-	DWORD dwRadius, DWORD dwUnitTest, DWORD dwData)
+void __stdcall UnitFindsInit(void *pPool, PTUNITFINDDATA ufData, DWORD dwRoom, DWORD dwX, DWORD dwY, DWORD dwRadius, DWORD dwUnitTest, DWORD dwData)
 {
 #line 224
 	D2ASSERT(ufData);
@@ -250,8 +248,7 @@ DWORD __stdcall UnitFindsFindUnits(PTUNITFINDDATA ufData)
 	nY = ufData->nY;
 	nX = ufData->nX;
 	D2CommonDungeonRoomCopyRects(ufData->hRoom, atCoords);
-	if (nX - nRadius > atCoords[0].nX && nY - nRadius > atCoords[0].nY &&
-		nX + nRadius < atCoords[0].nX + atCoords[0].nWidth && nY + nRadius < atCoords[0].nY + atCoords[0].nHeight)
+	if (nX - nRadius > atCoords[0].nX && nY - nRadius > atCoords[0].nY && nX + nRadius < atCoords[0].nX + atCoords[0].nWidth && nY + nRadius < atCoords[0].nY + atCoords[0].nHeight)
 	{
 		pppRooms = &ufData->hRoom;
 		dwNumRooms = 1;

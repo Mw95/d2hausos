@@ -10,20 +10,26 @@
 #include "a4q1.h"
 #include "../UNIT/SUnit.h"
 
-#define A3Q7_MONSTER		368
-#define A3Q7_OBJECT			131
+#define A3Q7_MONSTER 368
+#define A3Q7_OBJECT 131
 
 static int sgnA3Q7Spots[8][2] =
-{
-	{ -3, -3 }, { -3, 0 }, { -3, 3 }, { 0, -3 }, { 0, 3 }, { 3, -3 }, { 3, 0 }, { -3, 3 },
+	{
+		{-3, -3},
+		{-3, 0},
+		{-3, 3},
+		{0, -3},
+		{0, 3},
+		{3, -3},
+		{3, 0},
+		{-3, 3},
 };
 
 void __fastcall A3Q7PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam);
 BYTE __fastcall A3Q7Timer(GAME *ptGame, QUEST *pQuest);
 BOOL __fastcall A3Q7FlagInAct(GAME *ptGame, UNIT *hUnit, void *pArg);
 
-void __fastcall A3Q7SetQuestStatus(GAME *ptGame  , BYTE bRestore
-)
+void __fastcall A3Q7SetQuestStatus(GAME *ptGame, BYTE bRestore)
 {
 	QUEST *pQuest = NULL;
 	A3Q6RECORD *pQuestRecord;
@@ -54,8 +60,7 @@ void __fastcall A3Q7SetQuestStatus(GAME *ptGame  , BYTE bRestore
 	QuestsSetStatus(pQuest, dwStatus, NULL, A3Q6SendStatus, fIterate);
 }
 
-void __fastcall A3Q7ObjectsDone(GAME *ptGame  , UNIT *hObject
-)
+void __fastcall A3Q7ObjectsDone(GAME *ptGame, UNIT *hObject)
 {
 	QUEST *pQuest = NULL;
 	A3Q6RECORD *pQuestRecord;
@@ -80,8 +85,7 @@ void __fastcall A3Q7ObjectsDone(GAME *ptGame  , UNIT *hObject
 		D2CommonUnitSetMode(hFound, 2);
 }
 
-BOOL __fastcall A3Q7GetSpot(GAME *ptGame  , UNIT *hUnit
-, GAMECOORD *ptCoord)
+BOOL __fastcall A3Q7GetSpot(GAME *ptGame, UNIT *hUnit, GAMECOORD *ptCoord)
 {
 	QUEST *pQuest = NULL;
 	A3Q7RECORD *pQuestRecord;
@@ -141,7 +145,7 @@ BOOL __fastcall A3Q7GetSpot(GAME *ptGame  , UNIT *hUnit
 	return FALSE;
 }
 
-void __fastcall A3Q7InitDarkWandererStart(OBJINIT *ptInit  )
+void __fastcall A3Q7InitDarkWandererStart(OBJINIT *ptInit)
 {
 	QUEST *pQuest = NULL;
 	A3Q7RECORD *pQuestRecord;
@@ -155,16 +159,14 @@ void __fastcall A3Q7InitDarkWandererStart(OBJINIT *ptInit  )
 	{
 		pQuestRecord->dwSpotX = ptInit->nX + 7;
 		pQuestRecord->dwSpotY = ptInit->nY;
-		hRoom = (GAMEROOM *)D2CommonDungeonFindRoomGame(ptInit->hRoom, pQuestRecord->dwSpotX,
-			pQuestRecord->dwSpotY);
-		if (MonsterSpawn(ptInit->ptGame, hRoom, (int)pQuestRecord->dwSpotX, (int)pQuestRecord->dwSpotY,
-			A3Q7_MONSTER, 1, -1, 0))
+		hRoom = (GAMEROOM *)D2CommonDungeonFindRoomGame(ptInit->hRoom, pQuestRecord->dwSpotX, pQuestRecord->dwSpotY);
+		if (MonsterSpawn(ptInit->ptGame, hRoom, (int)pQuestRecord->dwSpotX, (int)pQuestRecord->dwSpotY, A3Q7_MONSTER, 1, -1, 0))
 			pQuestRecord->bDarkWandererPending = 0;
 	}
 	pQuestRecord->bSpotSet = 1;
 }
 
-void __fastcall A3Q7Init(QUEST *pQuest  )
+void __fastcall A3Q7Init(QUEST *pQuest)
 {
 	A3Q7RECORD *pQuestRecord;
 	int i;
@@ -186,8 +188,7 @@ void __fastcall A3Q7Init(QUEST *pQuest  )
 	((A3Q7RECORD *)pQuest->pQuestRecord)->bDarkWandererPending = 1;
 }
 
-void __fastcall A3Q7PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A3Q7PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	void *pRecordX;
 	GAME *ptGame;
@@ -204,8 +205,7 @@ void __fastcall A3Q7PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam
 	((A3Q7RECORD *)pQuest->pQuestRecord)->bDarkWandererPending = 0;
 }
 
-void __fastcall A3Q7StartTimer(GAME *ptGame  , UNIT *hUnit
-)
+void __fastcall A3Q7StartTimer(GAME *ptGame, UNIT *hUnit)
 {
 	QUEST *pQuest = NULL;
 	A3Q7RECORD *pQuestRecord;
@@ -223,8 +223,7 @@ void __fastcall A3Q7StartTimer(GAME *ptGame  , UNIT *hUnit
 	QuestsAddTimer(pQuest, A3Q7Timer, 2);
 }
 
-BYTE __fastcall A3Q7Timer(GAME *ptGame  , QUEST *pQuest
-)
+BYTE __fastcall A3Q7Timer(GAME *ptGame, QUEST *pQuest)
 {
 	D2SEED *ptSeed;
 	A3Q7RECORD *pQuestRecord;
@@ -262,8 +261,7 @@ BYTE __fastcall A3Q7Timer(GAME *ptGame  , QUEST *pQuest
 	return TRUE;
 }
 
-BOOL __fastcall A3Q7FlagInAct(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A3Q7FlagInAct(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 	DWORD dwLevelId;

@@ -80,8 +80,7 @@ static ROOM *__fastcall sFindTownStart(DRLGLEVEL *ptLevel, int *pnX, int *pnY)
 			DrlgRoomBuild(ptRoom);
 			for (ptPresetUnits = ptRoom->ptPresetUnits; ptPresetUnits; ptPresetUnits = ptPresetUnits->ptNext)
 			{
-				if (ptPresetUnits->nUnitType == 2 && (DWORD)ptPresetUnits->nClassId < 410 &&
-					(((PTOBJECTSTXT)D2CommonObjTblsGetObject(ptPresetUnits->nClassId))->SubClass & 64))
+				if (ptPresetUnits->nUnitType == 2 && (DWORD)ptPresetUnits->nClassId < 410 && (((PTOBJECTSTXT)D2CommonObjTblsGetObject(ptPresetUnits->nClassId))->SubClass & 64))
 				{
 					*pnX = ptPresetUnits->nX / 5 + ptRoom->tCoords.nTileX;
 					*pnY = ptPresetUnits->nY / 5 + ptRoom->tCoords.nTileY;
@@ -146,8 +145,7 @@ DUNGEONROOM *__fastcall DrlgWarpGetRoom(DRLGACTCTX *ptAct, int nLevelId, int nEn
 			nKind = ptDrlgLevel->atPresetMarks[i].nKind;
 			if (nEntry == nKind)
 				nCount++;
-			else if (sgtWarpPairs[nEntry].field_00 &&
-				sgtWarpPairs[nEntry].field_04 == sgtWarpPairs[nKind].field_04)
+			else if (sgtWarpPairs[nEntry].field_00 && sgtWarpPairs[nEntry].field_04 == sgtWarpPairs[nKind].field_04)
 				nCount++;
 		}
 		nIndex = nCount ? (int)SeedRand(&ptDrlgLevel->tSeed, (DWORD)nCount) + 1 : 0;
@@ -156,8 +154,7 @@ DUNGEONROOM *__fastcall DrlgWarpGetRoom(DRLGACTCTX *ptAct, int nLevelId, int nEn
 			nKind = ptDrlgLevel->atPresetMarks[i].nKind;
 			if (nEntry == nKind)
 				nIndex--;
-			else if (sgtWarpPairs[nEntry].field_00 &&
-				sgtWarpPairs[nEntry].field_04 == sgtWarpPairs[nKind].field_04)
+			else if (sgtWarpPairs[nEntry].field_00 && sgtWarpPairs[nEntry].field_04 == sgtWarpPairs[nKind].field_04)
 				nIndex--;
 			if (nIndex <= 0)
 				break;

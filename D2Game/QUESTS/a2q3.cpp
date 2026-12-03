@@ -76,8 +76,7 @@ BYTE __fastcall A2Q3DoneTimer(GAME *ptGame, QUEST *pQuest);
 BOOL __fastcall A2Q3PlayerEvent(GAME *ptGame, UNIT *hUnit, void *pArg);
 BOOL __fastcall A2Q3CountAmulet(GAME *ptGame, UNIT *hUnit, void *pArg);
 
-void __fastcall A2Q2PlayerJoined(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A2Q2PlayerJoined(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A2Q2RECORD *pRecord;
 	QUEST *pQuest10;
@@ -114,8 +113,7 @@ void __fastcall A2Q2PlayerJoined(QUEST *pQuest  , QUESTPARAM *pqParam
 		((A2Q6RECORD *)pQuest13->pQuestRecord)->bForcedStatus = 0;
 }
 
-void __fastcall A2Q2PlayerDropped(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A2Q2PlayerDropped(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A2Q2RECORD *pRecord;
 	QUEST *pQuest10;
@@ -178,8 +176,7 @@ void __fastcall A2Q2PlayerDropped(QUEST *pQuest  , QUESTPARAM *pqParam
 	pRecord->bMissingReported = 1;
 }
 
-BOOL __fastcall A2Q3NoStaff(GAME *ptGame  , UNIT *hUnit
-)
+BOOL __fastcall A2Q3NoStaff(GAME *ptGame  , UNIT *hUnit )
 {
 	return !ITEMSFindByType(hUnit, A2Q2_CODE_STAFF);
 }
@@ -207,8 +204,7 @@ int __fastcall A2Q2OperateScroll(OBJOPERATE *pObjectParam  )
 	return 0;
 }
 
-BOOL __fastcall A2Q2CountScroll(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A2Q2CountScroll(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecord;
 	QUEST *pQuest;
@@ -253,8 +249,7 @@ int __fastcall A2Q2OperateShaft(OBJOPERATE *pObjectParam  )
 	return 0;
 }
 
-BOOL __fastcall A2Q2CountShaft(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A2Q2CountShaft(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	QUEST *pQuest;
 
@@ -297,8 +292,7 @@ int __fastcall A2Q2OperateBox(OBJOPERATE *pObjectParam  )
 	return 0;
 }
 
-BOOL __fastcall A2Q2CountBox(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A2Q2CountBox(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	QUEST *pQuest;
 
@@ -310,8 +304,7 @@ BOOL __fastcall A2Q2CountBox(GAME *ptGame  , UNIT *hUnit
 	return FALSE;
 }
 
-void __fastcall A2Q3Nothing(GAME *ptGame  , UNIT *hUnit
-)
+void __fastcall A2Q3Nothing(GAME *ptGame  , UNIT *hUnit )
 {
 }
 
@@ -329,8 +322,7 @@ void __fastcall A2Q2BoxState(GAME *ptGame  , int *pnCount, BYTE *pbFlag)
 	*pbFlag = 1;
 }
 
-void __fastcall A2Q3PartyCredit(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+void __fastcall A2Q3PartyCredit(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecord;
 	GAMEROOM *hRoom;
@@ -353,16 +345,13 @@ void __fastcall A2Q3PartyCredit(GAME *ptGame  , UNIT *hUnit
 	D2CommonQuestRecordSetBit(pRecord, 11, 1);
 }
 
-BYTE __fastcall A2Q3Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer,
-	void *pPlayerRecord)
+BYTE __fastcall A2Q3Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord)
 {
 	if (D2CommonStepTestGridBit(pPlayerRecord, pQuest->eFilter, 0) == 1)
 		return FALSE;
 	if (D2CommonStepTestGridBit(pPlayerRecord, pQuest->eFilter, 1) == 1)
 	{
-		if (nNpcClass == 176 || nNpcClass == 175 || nNpcClass == 198 || nNpcClass == 199
-			|| nNpcClass == 177 || nNpcClass == 202 || nNpcClass == 244 || nNpcClass == 210
-			|| nNpcClass == 200 || nNpcClass == 201)
+		if (nNpcClass == 176 || nNpcClass == 175 || nNpcClass == 198 || nNpcClass == 199 || nNpcClass == 177 || nNpcClass == 202 || nNpcClass == 244 || nNpcClass == 210 || nNpcClass == 200 || nNpcClass == 201)
 			return TRUE;
 	}
 	if (nNpcClass == 177 && pQuest->bState == 1)
@@ -392,8 +381,7 @@ static __inline BOOL A2Q3StartCycle(QUEST *pQuest)
 	return FALSE;
 }
 
-void __fastcall A2Q3ObjInit(QUEST *pQuest  , OBJINIT *ptInit
-)
+void __fastcall A2Q3ObjInit(QUEST *pQuest  , OBJINIT *ptInit )
 {
 	A2Q3RECORD *pRecord;
 
@@ -420,21 +408,18 @@ void __fastcall A2Q3ObjInit(QUEST *pQuest  , OBJINIT *ptInit
 	D2CommonUnitSetMode(ptInit->hObject, pRecord->dwObjectMode);
 }
 
-BOOL __fastcall A2Q3SendStatus(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A2Q3SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecord;
 
 	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
-	if ((D2CommonStepTestGridBit(pRecord, 11, 0) || D2CommonStepTestGridBit(pRecord, 11, 15))
-		&& !D2CommonStepTestGridBit(pRecord, 11, 13) && !D2CommonStepTestGridBit(pRecord, 11, 14))
+	if ((D2CommonStepTestGridBit(pRecord, 11, 0) || D2CommonStepTestGridBit(pRecord, 11, 15)) && !D2CommonStepTestGridBit(pRecord, 11, 13) && !D2CommonStepTestGridBit(pRecord, 11, 14))
 		return FALSE;
 	QuestsSendStatus(ptGame, hUnit, 10);
 	return FALSE;
 }
 
-BOOL __fastcall A2Q3SendAltCycle(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A2Q3SendAltCycle(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	CLIENT *ptClient;
 	BYTE bAct;
@@ -488,8 +473,7 @@ void __fastcall A2Q3Init(QUEST *pQuest  )
 	QuestsPlayersClear(&pRecord->tPlayers);
 }
 
-void __fastcall A2Q3NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam
-)
+void __fastcall A2Q3NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam )
 {
 	int nMessage;
 	void *pRecord;
@@ -519,8 +503,7 @@ void __fastcall A2Q3NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam
 	ptGame = pqParam->ptGame;
 	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(pqParam->hPlayer))
 		->apQuestRecords[ptGame->bDifficultyLevel];
-	if (pQuestInfo->bState != 5 && pQuestInfo->bActive == 1
-		&& D2CommonStepTestGridBit(pRecord, pQuestInfo->eFilter, 13))
+	if (pQuestInfo->bState != 5 && pQuestInfo->bActive == 1 && D2CommonStepTestGridBit(pRecord, pQuestInfo->eFilter, 13))
 	{
 		pQuestInfo->bStatusFlags = 0;
 		QuestsSetStatus(pQuestInfo, 13, NULL, A2Q3SendStatus, FALSE);
@@ -539,15 +522,13 @@ void __fastcall A2Q3NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam
 		QuestsSetRecordBit(pQuestInfo->ptGame, 11, 13);
 }
 
-void __fastcall A2Q3PlayerDone(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A2Q3PlayerDone(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	QuestsPlayerDone(pQuest, pqParam);
 	QuestsPlayersRemove(&((A2Q3RECORD *)pQuest->pQuestRecord)->tPlayers, pqParam->hPlayer->dwId);
 }
 
-void __fastcall A2Q3Talk(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A2Q3Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	GAME *ptGame;
 	void *pRecord;
@@ -581,8 +562,7 @@ void __fastcall A2Q3Talk(QUEST *pQuest  , QUESTPARAM *pqParam
 		return;
 	QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, nTable);
 }
-void __fastcall A2Q3ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A2Q3ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	DWORD dwLevelNew;
 	DWORD dwLevelOld;
@@ -592,12 +572,10 @@ void __fastcall A2Q3ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam
 	dwLevelNew = pqParam->field_18;
 	dwLevelOld = pqParam->field_14;
 	pRecord = (A2Q3RECORD *)pQuest->pQuestRecord;
-	if ((dwLevelNew == 44 || dwLevelNew == 45) && !pQuest->bState && pQuest->bActive == 1
-		&& !pRecord->bTimerPending)
+	if ((dwLevelNew == 44 || dwLevelNew == 45) && !pQuest->bState && pQuest->bActive == 1 && !pRecord->bTimerPending)
 	{
 		pSeed = QuestsGetSeed(pQuest->ptGame);
-		QuestsAddTimer(pQuest, A2Q3Timer,
-			D2CommonSeedBetween(pSeed, 15, 17));
+		QuestsAddTimer(pQuest, A2Q3Timer, D2CommonSeedBetween(pSeed, 15, 17));
 		pRecord->bTimerPending = 1;
 	}
 	if (dwLevelNew == 40 && pRecord->bAltCyclePending == 1)
@@ -618,8 +596,7 @@ void __fastcall A2Q3ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam
 	}
 }
 
-BYTE __fastcall A2Q3Timer(GAME *ptGame  , QUEST *pQuest
-)
+BYTE __fastcall A2Q3Timer(GAME *ptGame  , QUEST *pQuest )
 {
 	A2Q3RECORD *pRecord;
 
@@ -654,8 +631,7 @@ BYTE __fastcall A2Q3Sequence(QUEST *pQuestInfo  )
 	return FALSE;
 }
 
-BOOL __fastcall A2Q3UpdatePlayer(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A2Q3UpdatePlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecord;
 	QUEST *pQuest;
@@ -680,8 +656,7 @@ BOOL __fastcall A2Q3UpdatePlayer(GAME *ptGame  , UNIT *hUnit
 	return FALSE;
 }
 
-void __fastcall A2Q3PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall A2Q3PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	GAME *ptGame;
 	void *pRecord;
@@ -692,8 +667,7 @@ void __fastcall A2Q3PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam
 	ptGame = pqParam->ptGame;
 	pRecord
 		= ((PLRINFO *)D2CommonUnitGetPlrInfo(pqParam->hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
-	if (D2CommonStepTestGridBit(pRecord, 11, 0) == 1
-		|| D2CommonStepTestGridBit(pRecord, 11, 1) == 1)
+	if (D2CommonStepTestGridBit(pRecord, 11, 0) == 1 || D2CommonStepTestGridBit(pRecord, 11, 1) == 1)
 	{
 		QuestsSetRecordBit(pQuest->ptGame, 11, 13);
 		return;
@@ -789,8 +763,7 @@ int __fastcall A2Q3OperateObject(OBJOPERATE *pObjectParam  )
 	hPlayer = pObjectParam->hPlayer;
 	ptGame = pObjectParam->ptGame;
 	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
-	if (!D2CommonStepTestGridBit(pRecord, 11, 0)
-		|| !ITEMSFindByType(pObjectParam->hPlayer, A2Q2_CODE_AMULET))
+	if (!D2CommonStepTestGridBit(pRecord, 11, 0) || !ITEMSFindByType(pObjectParam->hPlayer, A2Q2_CODE_AMULET))
 	{
 		pQuestRecord->nDropCount = 0;
 		SUnitIterate(pObjectParam->ptGame, 0, pObjectParam->hPlayer, A2Q3CountAmulet);
@@ -824,8 +797,7 @@ int __fastcall A2Q3OperateObject(OBJOPERATE *pObjectParam  )
 	return 0;
 }
 
-BOOL __fastcall A2Q3FlagPlayer(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A2Q3FlagPlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecord;
 
@@ -839,8 +811,7 @@ BOOL __fastcall A2Q3FlagPlayer(GAME *ptGame  , UNIT *hUnit
 	return FALSE;
 }
 
-BOOL __fastcall A2Q3CreditParty(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A2Q3CreditParty(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecordX;
 	WORD wParty;
@@ -855,8 +826,7 @@ BOOL __fastcall A2Q3CreditParty(GAME *ptGame  , UNIT *hUnit
 	return FALSE;
 }
 
-BOOL __fastcall A2Q3SendUsualCycle(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A2Q3SendUsualCycle(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	CLIENT *ptClient;
 	SCMDENVPACKET tEnv;
@@ -873,8 +843,7 @@ BOOL __fastcall A2Q3SendUsualCycle(GAME *ptGame  , UNIT *hUnit
 	return FALSE;
 }
 
-BOOL __fastcall A2Q3CreditInLevel(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A2Q3CreditInLevel(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecord;
 	GAMEROOM *hRoom;
@@ -898,8 +867,7 @@ BOOL __fastcall A2Q3CreditInLevel(GAME *ptGame  , UNIT *hUnit
 	return FALSE;
 }
 
-BYTE __fastcall A2Q3DoneTimer(GAME *ptGame  , QUEST *pQuest
-)
+BYTE __fastcall A2Q3DoneTimer(GAME *ptGame  , QUEST *pQuest )
 {
 	A2Q3RECORD *pRecord;
 
@@ -913,8 +881,7 @@ BYTE __fastcall A2Q3DoneTimer(GAME *ptGame  , QUEST *pQuest
 	return TRUE;
 }
 
-BOOL __fastcall A2Q3PlayerEvent(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A2Q3PlayerEvent(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecordX;
 	pRecordX = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
@@ -923,8 +890,7 @@ BOOL __fastcall A2Q3PlayerEvent(GAME *ptGame  , UNIT *hUnit
 	return FALSE;
 }
 
-BOOL __fastcall A2Q3CountAmulet(GAME *ptGame  , UNIT *hUnit
-, void *pArg)
+BOOL __fastcall A2Q3CountAmulet(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	QUEST *pQuest;
 	void *pRecord;

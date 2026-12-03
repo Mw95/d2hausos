@@ -134,8 +134,7 @@ void __fastcall FindTilesAdd(D2FINDTILEKEY **ptHash, D2TILE *ptTile)
 	ptKeyNode = *ppBucket;
 	while (ptKeyNode && bNew)
 	{
-		if (ptKeyNode->dwSubIndex == ptTile->dwSequence && ptKeyNode->dwMainIndex == ptTile->dwStyle &&
-			ptKeyNode->dwOrientation == ptTile->dwOrientation)
+		if (ptKeyNode->dwSubIndex == ptTile->dwSequence && ptKeyNode->dwMainIndex == ptTile->dwStyle && ptKeyNode->dwOrientation == ptTile->dwOrientation)
 			bNew = FALSE;
 		else
 			ptKeyNode = ptKeyNode->ptNext;
@@ -146,8 +145,7 @@ void __fastcall FindTilesAdd(D2FINDTILEKEY **ptHash, D2TILE *ptTile)
 		FindTilesAddRef(ptKeyNode, ptTile);
 }
 
-int __fastcall FindTilesGet(D2FINDTILEKEY **ptHash, D2TILE **hTileList, DWORD dwMax, DWORD dwValue1,
-	DWORD dwValue2, DWORD dwValue3)
+int __fastcall FindTilesGet(D2FINDTILEKEY **ptHash, D2TILE **hTileList, DWORD dwMax, DWORD dwValue1, DWORD dwValue2, DWORD dwValue3)
 {
 	D2FINDTILEKEY *ptKey;
 	D2FINDTILENODE *ptNode;
@@ -166,8 +164,7 @@ int __fastcall FindTilesGet(D2FINDTILEKEY **ptHash, D2TILE **hTileList, DWORD dw
 	ptKey = ptHash[FindTilesHashKey(dwValue3, dwValue2, dwValue1)];
 	while (ptKey && !bFound)
 	{
-		if (ptKey->dwSubIndex == dwValue3 && ptKey->dwMainIndex == dwValue2 && ptKey->dwOrientation
-			== dwValue1)
+		if (ptKey->dwSubIndex == dwValue3 && ptKey->dwMainIndex == dwValue2 && ptKey->dwOrientation == dwValue1)
 			bFound = TRUE;
 		else
 			ptKey = ptKey->ptNext;

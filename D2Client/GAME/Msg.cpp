@@ -264,8 +264,7 @@ DWORD __fastcall MsgSendEndGameAndLeave(void)
 	sgdwMsgBytes += 1;
 	nGameType = gnGameType;
 	sgdwMsgCount++;
-	if (nGameType != 0 && nGameType != 1 && nGameType != 6 && nGameType != 7 && nGameType != 8
-		&& nGameType != 9)
+	if (nGameType != 0 && nGameType != 1 && nGameType != 6 && nGameType != 7 && nGameType != 8 && nGameType != 9)
 	{
 		sgfLeave = TRUE;
 		sgfInGame = FALSE;

@@ -5,28 +5,28 @@
 #include <windows.h>
 #include "D2NetLinkNames.h"
 
-#define MAX_MSG_SIZE	516
-#define D2NET_MAGIC		210
+#define MAX_MSG_SIZE 516
+#define D2NET_MAGIC 210
 
 struct D2NETHDR
 {
- 	BYTE		bMagic;
- 	BYTE		bQueue;
- 	WORD		wSize;
+	BYTE bMagic;
+	BYTE bQueue;
+	WORD wSize;
 };
 
 struct D2NETPKT
 {
- 	D2NETHDR	tHdr;
- 	BYTE		abData[MAX_MSG_SIZE - 4];
+	D2NETHDR tHdr;
+	BYTE abData[MAX_MSG_SIZE - 4];
 };
 
 struct D2NETMSG
 {
- 	BYTE		abData[MAX_MSG_SIZE];
- 	int			nSize;
- 	DWORD		dwQueuedTick;
- 	D2NETMSG	*ptNext;
+	BYTE abData[MAX_MSG_SIZE];
+	int nSize;
+	DWORD dwQueuedTick;
+	D2NETMSG *ptNext;
 };
 
 extern int gnD2NetMode;

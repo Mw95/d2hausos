@@ -287,8 +287,7 @@ static BOOL __fastcall GlidePartitionTexMem(void)
 		dwSize = dwAddress - gadwTexMinAddress[i];
 		sgadwTexMaxAddress[i] = dwAddress;
 		dwTotal += dwSize;
-		FogErrorManagerLog("\tTMU(%d) MinAddress= %d, MaxAddress= %d, Size= %3.2f MB", i,
-			gadwTexMinAddress[i], dwAddress, dwSize * GL_BYTES_TO_MEGS);
+		FogErrorManagerLog("\tTMU(%d) MinAddress= %d, MaxAddress= %d, Size= %3.2f MB", i, gadwTexMinAddress[i], dwAddress, dwSize * GL_BYTES_TO_MEGS);
 	}
 	if (dwTotal < GL_MIN_TEX_MEMORY)
 	{
@@ -350,22 +349,18 @@ static BOOL __fastcall GlidePartitionTexMem(void)
 		dwFree = sgadwTexMaxAddress[0] - dwAddress;
 		if (gnTmuCount > 1)
 		{
-			dwEnd = GlideTextureCacheInit(&gatTextureCache[1], dwAddress, dwFree * 50 / 100 + dwAddress,
-				dwTex1Bytes);
+			dwEnd = GlideTextureCacheInit(&gatTextureCache[1], dwAddress, dwFree * 50 / 100 + dwAddress, dwTex1Bytes);
 			sgtMemoryBudget.dwTexture1Bytes = gatTextureCache[1].nMaxNumItems * dwTex1Bytes;
 			GlideTextureCacheInit(&gatTextureCache[2], dwEnd, sgadwTexMaxAddress[0], dwTex2Bytes);
 			sgtMemoryBudget.dwTexture2Bytes = gatTextureCache[2].nMaxNumItems * dwTex2Bytes;
-			GlideTextureCacheInit(&gatTextureCache[0], gadwTexMinAddress[1], sgadwTexMaxAddress[1],
-				dwTex0Bytes);
+			GlideTextureCacheInit(&gatTextureCache[0], gadwTexMinAddress[1], sgadwTexMaxAddress[1], dwTex0Bytes);
 			sgtMemoryBudget.dwTexture0Bytes = gatTextureCache[0].nMaxNumItems * dwTex0Bytes;
 		}
 		else
 		{
-			dwEnd = GlideTextureCacheInit(&gatTextureCache[0], dwAddress, dwFree * 50 / 100 + dwAddress,
-				dwTex0Bytes);
+			dwEnd = GlideTextureCacheInit(&gatTextureCache[0], dwAddress, dwFree * 50 / 100 + dwAddress, dwTex0Bytes);
 			sgtMemoryBudget.dwTexture0Bytes = gatTextureCache[0].nMaxNumItems * dwTex0Bytes;
-			dwEnd = GlideTextureCacheInit(&gatTextureCache[1], dwEnd, dwFree * 75 / 100 + dwAddress,
-				dwTex1Bytes);
+			dwEnd = GlideTextureCacheInit(&gatTextureCache[1], dwEnd, dwFree * 75 / 100 + dwAddress, dwTex1Bytes);
 			sgtMemoryBudget.dwTexture1Bytes = gatTextureCache[1].nMaxNumItems * dwTex1Bytes;
 			GlideTextureCacheInit(&gatTextureCache[2], dwEnd, sgadwTexMaxAddress[0], dwTex2Bytes);
 			sgtMemoryBudget.dwTexture2Bytes = gatTextureCache[2].nMaxNumItems * dwTex2Bytes;

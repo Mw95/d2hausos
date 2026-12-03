@@ -237,16 +237,14 @@ static inline void SBltROP3Simplify(DWORD *pdwRop, DWORD *pdwPattern)
 	}
 }
 
-BOOL __stdcall SBltROP3Block(BYTE *pbDest, BYTE *pbSource, int nWidth, int nHeight, int nDestPitch,
-	int nSourcePitch, DWORD dwPattern, DWORD dwRop)
+BOOL __stdcall SBltROP3Block(BYTE *pbDest, BYTE *pbSource, int nWidth, int nHeight, int nDestPitch, int nSourcePitch, DWORD dwPattern, DWORD dwRop)
 {
 	HANDLE hLoop;
 	SCODEPARAM tParam;
 
 	if (nWidth <= 0 || nHeight <= 0)
 		return TRUE;
-	if ((dwRop == SRCCOPY || dwRop == PATCOPY) && !(((DWORD)pbDest | (DWORD)nWidth) & 3) &&
-		(DWORD)nWidth <= 640)
+	if ((dwRop == SRCCOPY || dwRop == PATCOPY) && !(((DWORD)pbDest | (DWORD)nWidth) & 3) && (DWORD)nWidth <= 640)
 	{
 		int nDestAdjust;
 		int nSourceAdjust;

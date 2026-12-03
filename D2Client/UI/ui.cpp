@@ -39,10 +39,10 @@ static int sgnUiTextY = -1;
 static BOOL sgfUi10143438;
 static DWORD sgdwUiUnused1014343c_b5;
 static DIALOG *sgpUi10143440;
-static UITEXTBOX *sgpUi10143444;
-static UIEDITBOX *sgpUi10143448;
-static UICHARBUTTON *sgpUi1014344c;
-static UICHARBUTTON *sgpUi10143450;
+static SpinnerWrapper *sgpUi10143444;
+static EditBoxWrapper *sgpUi10143448;
+static ButtonWrapper *sgpUi1014344c;
+static ButtonWrapper *sgpUi10143450;
 static BOOL sgfUi10143454;
 static struct UIHOVERBLOCK
 {
@@ -56,9 +56,9 @@ static struct UITITLEBLOCK
 	DWORD dwUiTitleColor;
 	BYTE field_7c[4];
 	DIALOG *pUi101434d8;
-	UIEDITBOX *pUi101434dc;
-	UICHARBUTTON *pUi101434e0;
-	UICHARBUTTON *pUi101434e4;
+	EditBoxWrapper *pUi101434dc;
+	ButtonWrapper *pUi101434e0;
+	ButtonWrapper *pUi101434e4;
 	HCELFILE hUiBoxPieces;
 	HCELFILE hUiActPic;
 } sgtUiTitleBlock;
@@ -76,11 +76,11 @@ typedef DWORD T_sgdwUiTitleColor;
 #define sgdwUiTitleColor (*(T_sgdwUiTitleColor *)((BYTE *)&sgtUiTitleBlock + 120))
 typedef DIALOG *T_sgpUi101434d8;
 #define sgpUi101434d8 (*(T_sgpUi101434d8 *)((BYTE *)&sgtUiTitleBlock + 128))
-typedef UIEDITBOX *T_sgpUi101434dc;
+typedef EditBoxWrapper *T_sgpUi101434dc;
 #define sgpUi101434dc (*(T_sgpUi101434dc *)((BYTE *)&sgtUiTitleBlock + 132))
-typedef UICHARBUTTON *T_sgpUi101434e0;
+typedef ButtonWrapper *T_sgpUi101434e0;
 #define sgpUi101434e0 (*(T_sgpUi101434e0 *)((BYTE *)&sgtUiTitleBlock + 136))
-typedef UICHARBUTTON *T_sgpUi101434e4;
+typedef ButtonWrapper *T_sgpUi101434e4;
 #define sgpUi101434e4 (*(T_sgpUi101434e4 *)((BYTE *)&sgtUiTitleBlock + 140))
 typedef HCELFILE T_sghUiBoxPieces;
 #define sghUiBoxPieces (*(T_sghUiBoxPieces *)((BYTE *)&sgtUiTitleBlock + 144))
@@ -1226,8 +1226,7 @@ void __fastcall UISetHoverText(const WORD *pwszText, int nX, int nY, DWORD dwCol
 	sgdwUiHoverColor = dwColor;
 }
 
-void __fastcall UISetHoverTextBar(DWORD dwText, DWORD dwX, DWORD dwY, DWORD dwColor, DWORD dwAlign,
-	DWORD dwPercent)
+void __fastcall UISetHoverTextBar(DWORD dwText, DWORD dwX, DWORD dwY, DWORD dwColor, DWORD dwAlign, DWORD dwPercent)
 {
 	D2WinFontSetHoverTextBar(dwText, dwX, dwY, dwColor, dwAlign, dwPercent);
 }
@@ -1945,11 +1944,9 @@ static __inline void __fastcall UIDrawLevelPicture(void)
 			sprintf(szPath, "%s\\UI\\%s\\%s\\%s", "DATA\\LOCAL", szLanguage, szAct, ptLevel->EntryFile);
 			for (i = 0; i < sgnUiQuestPics; i++)
 			{
-				if (dwLevel == (DWORD)sgatUiQuestPics[i].nLevel
-					&& QuestsGetState(0, sgatUiQuestPics[i].nQuest))
+				if (dwLevel == (DWORD)sgatUiQuestPics[i].nLevel && QuestsGetState(0, sgatUiQuestPics[i].nQuest))
 				{
-					sprintf(szPath, "%s\\UI\\%s\\ACT1\\%s", "DATA\\LOCAL", szLanguage,
-						sgatUiQuestPics[i].szName);
+					sprintf(szPath, "%s\\UI\\%s\\ACT1\\%s", "DATA\\LOCAL", szLanguage, sgatUiQuestPics[i].szName);
 					break;
 				}
 			}
@@ -2087,8 +2084,7 @@ static void UIDrawPanels(void)
 		UICharDraw();
 	if (sganUiState[15])
 		UIQuestLogDraw();
-	if (sganUiState[1] || sganUiState[12] || sganUiState[14] || sganUiState[25] || sganUiState[26]
-		|| sganUiState[28] || sganUiState[29])
+	if (sganUiState[1] || sganUiState[12] || sganUiState[14] || sganUiState[25] || sganUiState[26] || sganUiState[28] || sganUiState[29])
 		UIInvDrawPanel();
 	if (sganUiState[23])
 	{
@@ -2135,8 +2131,7 @@ static void UIDrawPanels(void)
 	{
 		for (i = 0; i < NUM_UI; i++)
 		{
-			if (sganUiState[i] == 1 && i != 0 && i != 17 && i != 6 && i != 34 && i != 7 && i != 8 && i != 14
-				&& i != 12 && i != 21)
+			if (sganUiState[i] == 1 && i != 0 && i != 17 && i != 6 && i != 34 && i != 7 && i != 8 && i != 14 && i != 12 && i != 21)
 				UIChangeState(i, 1);
 		}
 		UIChangeState(33, UI_TOGGLE);
@@ -2481,8 +2476,7 @@ void __fastcall UIShutdownPanel(DWORD nUIId)
 	case 5:
 		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bb20, 4);
 		ChatOnClose();
-		if (!sganUiState[12] && !sganUiState[23] && !sganUiState[25] && !sganUiState[26] && !sganUiState[27]
-			&& !sganUiState[28] && !sganUiState[29] && !sganUiState[30] && !sganUiState[32])
+		if (!sganUiState[12] && !sganUiState[23] && !sganUiState[25] && !sganUiState[26] && !sganUiState[27] && !sganUiState[28] && !sganUiState[29] && !sganUiState[30] && !sganUiState[32])
 			UICmdTblRegisterKeyHandlers(1, 1);
 		if (sganUiState[10])
 			WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bcb0, 5);
@@ -2843,8 +2837,7 @@ void __fastcall UICloseOpenPanels(DWORD dwArg)
 
 	for (i = 0; i < NUM_UI; i++)
 	{
-		if (sganUiState[i] != 1 || i == 0 || i == 17 || i == 6 || i == 34 || i == 7 || i == 8 || i == 14
-			|| i == 12 || i == 21)
+		if (sganUiState[i] != 1 || i == 0 || i == 17 || i == 6 || i == 34 || i == 7 || i == 8 || i == 14 || i == 12 || i == 21)
 			continue;
 		if (i == 10 && !dwArg)
 			continue;
@@ -3038,7 +3031,7 @@ static void __fastcall UIDestroyNumberBox(void)
 		sgfUi10143454 = FALSE;
 	}
 	if (sgpUi10143448)
-		sgdwUi10143838 = sgpUi10143448->GetValue();
+		sgdwUi10143838 = sgpUi10143448->GetSelection();
 	if (sgpUi10143440)
 	{
 		UIDialogDestroy(sgpUi10143440);
@@ -3206,16 +3199,16 @@ void __fastcall UICreateNumberBox(int nKind)
 		D2FREE2(ptLine);
 		ptLine = ptNext;
 	}
-	sgpUi10143444 = new UITEXTBOX(223, 219, 0, UINumberBoxOnSpin);
+	sgpUi10143444 = new SpinnerWrapper(223, 219, 0, UINumberBoxOnSpin);
 	UIDialogAddWidget(sgpUi10143440, sgpUi10143444, 0, 0);
-	sgpUi10143448 = new UIEDITBOX(258, 228, 100, 1, dwMax, 10, UINumberBoxOnEdit, 1);
+	sgpUi10143448 = new EditBoxWrapper(258, 228, 100, 1, dwMax, 10, UINumberBoxOnEdit, 1);
 	UIDialogAddWidget(sgpUi10143440, sgpUi10143448, 0, 0);
 	if (sgpUi10143448)
 		sgpUi10143448->SetKeyRepeat(1);
-	sgpUi1014344c = new UICHARBUTTON(250, 287, 0, UINumberBoxOnAccept);
+	sgpUi1014344c = new ButtonWrapper(250, 287, 0, UINumberBoxOnAccept);
 	UIDialogAddWidget(sgpUi10143440, sgpUi1014344c, 0, 0);
 	sgpUi1014344c->SetEnterKey(1);
-	sgpUi10143450 = new UICHARBUTTON(355, 287, 1, UINumberBoxOnCancel);
+	sgpUi10143450 = new ButtonWrapper(355, 287, 1, UINumberBoxOnCancel);
 	UIDialogAddWidget(sgpUi10143440, sgpUi10143450, 0, 0);
 	if (nKind == 2)
 		UITradeWithdrawAccept();
@@ -3265,10 +3258,10 @@ static BOOL __fastcall UINumberBoxOnSpin(void)
 	DWORD dwValue;
 	DWORD dwMax;
 
-	dwAnswer = sgpUi10143444->GetValue();
+	dwAnswer = sgpUi10143444->GetSelection();
 	dwStep = sgpUi10143444->GetStep(0);
 	if (sgpUi10143448)
-		sgdwUi10143838 = sgpUi10143448->GetValue();
+		sgdwUi10143838 = sgpUi10143448->GetSelection();
 	dwValue = sgdwUi10143838;
 	if (sgnUi101436cc == 4)
 		dwMax = D2CommonStatsUnitGetValue(UnitGetPlayer(), 15);
@@ -3494,14 +3487,14 @@ void __fastcall UICreateGuildBox(DWORD dwText, DWORD dwMaxLength)
 	sgpUi101434d8 = UIDialogCreateWithBackground(220, 150, UIGuildBoxOnDialog, 0, 0, 1);
 	UIDialogSetHighlightMode(sgpUi101434d8, 1);
 	UIDialogAddLine(sgpUi101434d8, (const WCHAR *)D2LangStrGetStringByIndex(1708), 30, 0, 4, 1, 0, 0);
-	sgpUi101434dc = new UIEDITBOX(288, 238, -1, -1, 99999, dwMaxLength, UIGuildBoxOnEdit, 1);
+	sgpUi101434dc = new EditBoxWrapper(288, 238, -1, -1, 99999, dwMaxLength, UIGuildBoxOnEdit, 1);
 	UIDialogAddWidget(sgpUi101434d8, sgpUi101434dc, 0, 0);
 	sgpUi101434dc->SetText(dwText);
 	sgpUi101434dc->SetKeyFilter((PFNEDITBOXKEY)UIGuildBoxOnFilter);
-	sgpUi101434e0 = new UICHARBUTTON(225, 292, 0, UIGuildBoxOnButtonFirst);
+	sgpUi101434e0 = new ButtonWrapper(225, 292, 0, UIGuildBoxOnButtonFirst);
 	UIDialogAddWidget(sgpUi101434d8, sgpUi101434e0, 0, 0);
 	sgpUi101434e0->SetEnterKey(1);
-	sgpUi101434e4 = new UICHARBUTTON(330, 292, 1, UIGuildBoxOnButtonSecond);
+	sgpUi101434e4 = new ButtonWrapper(330, 292, 1, UIGuildBoxOnButtonSecond);
 	UIDialogAddWidget(sgpUi101434d8, sgpUi101434e4, 0, 0);
 }
 
@@ -3676,8 +3669,7 @@ BOOL __fastcall UIGetFreeScreenRect(RECT *ptRect)
 	ptRect->right = 640;
 	ptRect->top = 0;
 	ptRect->bottom = 480;
-	if (sganUiState[23] || sganUiState[25] || sganUiState[26] || sganUiState[12] || sganUiState[28]
-		|| sganUiState[27])
+	if (sganUiState[23] || sganUiState[25] || sganUiState[26] || sganUiState[12] || sganUiState[28] || sganUiState[27])
 		return FALSE;
 	if (sganUiState[29] || sganUiState[22] || sganUiState[2] || sganUiState[15] || sganUiState[20])
 		ptRect->left = 320;

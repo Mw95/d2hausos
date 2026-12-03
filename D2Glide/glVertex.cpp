@@ -46,8 +46,7 @@ void __fastcall GlideSetVertexLightRGB(GLVERTEX *ptVertex, BYTE bLight)
 	const BYTE *pbRow;
 
 	pbRow = gpbLightTable + ((DWORD)bLight << 8);
-	ptVertex->dwColor = ((((0xFFFFFF00 | pbRow[gbVertexRed]) << 8) | pbRow[gbVertexGreen]) << 8)
-		| pbRow[gbVertexBlue];
+	ptVertex->dwColor = ((((0xFFFFFF00 | pbRow[gbVertexRed]) << 8) | pbRow[gbVertexGreen]) << 8) | pbRow[gbVertexBlue];
 }
 
 void __fastcall GlideSetVertexLight(GLVERTEX *ptVertex, DWORD dwColor)
@@ -55,6 +54,6 @@ void __fastcall GlideSetVertexLight(GLVERTEX *ptVertex, DWORD dwColor)
 	const BYTE *pbRow;
 
 	pbRow = gpbLightTable + ((dwColor & 255) << 8);
-	ptVertex->dwColor = ((((0xFFFFFF00 | pbRow[(BYTE)(dwColor >> 8)]) << 8) | pbRow[(BYTE)(dwColor >> 16)])
-		<< 8) | pbRow[(BYTE)(dwColor >> 24)];
+	ptVertex->dwColor = ((((0xFFFFFF00 | pbRow[(BYTE)(dwColor >> 8)]) << 8) | pbRow[(BYTE)(dwColor >> 16)]) << 8) |
+						pbRow[(BYTE)(dwColor >> 24)];
 }

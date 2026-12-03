@@ -2,7 +2,7 @@
 
 D2MCPGLOBALS gtMCP;
 
-char * __cdecl D2MCPGetGameAddress(void)
+char *__cdecl D2MCPGetGameAddress(void)
 {
 	return gtMCP.szGameAddress;
 }
@@ -91,7 +91,7 @@ void __stdcall D2MCPSetTextPair(DWORD dwValue, const char *pszText1, const char 
 	gtMCP.dwReply0E = dwValue;
 }
 
-D2MCPGAMEINFO * __cdecl D2MCPGetGameInfo(void)
+D2MCPGAMEINFO *__cdecl D2MCPGetGameInfo(void)
 {
 	return &gtMCP.tGame;
 }

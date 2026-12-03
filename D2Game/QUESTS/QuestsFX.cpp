@@ -53,17 +53,14 @@ void __fastcall QuestsFXDropGems(QUEST *pQuest  , UNIT *hObject)
 			switch (pQuestRecord->nDropsLeft)
 			{
 			case 4:
-				hObject->dwDropItemCode = sgadwQuestsFXGems4[D2CommonSeedRand(QuestsGetSeed(pQuest->ptGame),
-					7)];
+				hObject->dwDropItemCode = sgadwQuestsFXGems4[D2CommonSeedRand(QuestsGetSeed(pQuest->ptGame), 7)];
 				break;
 			case 2:
 			case 3:
-				hObject->dwDropItemCode = sgadwQuestsFXGems2[D2CommonSeedRand(QuestsGetSeed(pQuest->ptGame),
-					7)];
+				hObject->dwDropItemCode = sgadwQuestsFXGems2[D2CommonSeedRand(QuestsGetSeed(pQuest->ptGame), 7)];
 				break;
 			case 1:
-				hObject->dwDropItemCode = sgadwQuestsFXGems1[D2CommonSeedRand(QuestsGetSeed(pQuest->ptGame),
-					7)];
+				hObject->dwDropItemCode = sgadwQuestsFXGems1[D2CommonSeedRand(QuestsGetSeed(pQuest->ptGame), 7)];
 				break;
 			default:
 				return;
@@ -99,8 +96,7 @@ void __fastcall QuestsFXInit(QUEST *pQuest  )
 	pQuest->pActiveFilter = QuestsFXActive;
 }
 
-void __fastcall QuestsFXTalk(QUEST *pQuest  , QUESTPARAM *pqParam
-)
+void __fastcall QuestsFXTalk(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	QUEST *pQuestFound;
 	void *pRecord;
@@ -128,8 +124,7 @@ void __fastcall QuestsFXTalk(QUEST *pQuest  , QUESTPARAM *pqParam
 	QuestsNpcTable(pQuest, (void *)pqParam->field_14, QUESTSFX_NPC, 1);
 }
 
-BYTE __fastcall QuestsFXActive(QUEST *pQuest  , int nNpcClass,
-	UNIT *hPlayer, void *pPlayerRecord)
+BYTE __fastcall QuestsFXActive(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord)
 {
 	void *pRecord;
 	GAME *ptGame;
@@ -141,22 +136,18 @@ BYTE __fastcall QuestsFXActive(QUEST *pQuest  , int nNpcClass,
 	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->apQuestRecords[ptGameCopy->bDifficultyLevel];
 	if (!D2CommonStepTestGridBit(pRecord, 27, 0) && !D2CommonStepTestGridBit(pRecord, 27, 13))
 		return TRUE;
-	if (D2CommonStepTestGridBit(pRecord, 26, 13) == 1
-		&& !D2CommonStepTestGridBit(pRecord, 26, 0))
+	if (D2CommonStepTestGridBit(pRecord, 26, 13) == 1 && !D2CommonStepTestGridBit(pRecord, 26, 0))
 		return TRUE;
 	return FALSE;
 }
 #line 188
 
-void __fastcall QuestsFXOnBloodravenDeath(GAME *ptGame  ,
-	UNIT *hUnit)
+void __fastcall QuestsFXOnBloodravenDeath(GAME *ptGame  , UNIT *hUnit)
 {
 	QuestsFXAffectNear(ptGame, hUnit, 35, 25, 125, TRUE);
 }
 
-void __fastcall QuestsFXAffectNear(GAME *ptGame  , UNIT *hUnit,
-	int nRange, int nDelayMin  , int nDelayMax
-, BOOL fUndead)
+void __fastcall QuestsFXAffectNear(GAME *ptGame  , UNIT *hUnit, int nRange, int nDelayMin  , int nDelayMax , BOOL fUndead)
 {
 	UNITFINDDATA tFind;
 	UNITFINDARGS tArgs;
@@ -206,8 +197,7 @@ void __fastcall QuestsFXAffectNear(GAME *ptGame  , UNIT *hUnit,
 	D2CommonUnitFindsFreeArray(&tFind);
 }
 
-void __fastcall QuestsFXOnMephistoDeath(GAME *ptGame  ,
-	UNIT *hUnit)
+void __fastcall QuestsFXOnMephistoDeath(GAME *ptGame  , UNIT *hUnit)
 {
 	MISSILECREATE tCreate;
 	int i;
@@ -223,14 +213,12 @@ void __fastcall QuestsFXOnMephistoDeath(GAME *ptGame  ,
 	MissilesCreate(ptGame, &tCreate);
 }
 
-void __fastcall QuestsFXOnAndarielDeath(GAME *ptGame  ,
-	UNIT *hUnit)
+void __fastcall QuestsFXOnAndarielDeath(GAME *ptGame  , UNIT *hUnit)
 {
 	QuestsFXAffectNear(ptGame, hUnit, 35, 1, 51, FALSE);
 }
 
-void __fastcall QuestsFXOnRadamentDeath(GAME *ptGame  ,
-	UNIT *hUnit)
+void __fastcall QuestsFXOnRadamentDeath(GAME *ptGame  , UNIT *hUnit)
 {
 	int nDelayMax;
 	int nX;

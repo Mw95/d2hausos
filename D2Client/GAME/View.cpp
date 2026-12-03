@@ -247,8 +247,7 @@ void __fastcall ViewCalcGamePosition(DWORD hView, int nX, int nY, int *plGameX, 
 	D2ASSERT(plGameX);
 #line 396
 	D2ASSERT(plGameY);
-	D2CommonEnvComputeTileBoundsPair(((CLIENTVIEW *)hView)->nX + nX, ((CLIENTVIEW *)hView)->nY + nY,
-		plGameX, plGameY);
+	D2CommonEnvComputeTileBoundsPair(((CLIENTVIEW *)hView)->nX + nX, ((CLIENTVIEW *)hView)->nY + nY, plGameX, plGameY);
 }
 
 void __fastcall ViewUpdate(DWORD hView, DWORD dwArg)
@@ -330,8 +329,7 @@ void __fastcall ViewDrawWorld(DWORD dwView)
 			sgfStarsMade = TRUE;
 		}
 		for (i = 0; i < 256; i++)
-			D2gfxScaleDrawLine(sganViewStarX[i], sganViewStarY[i], sganViewStarX[i], sganViewStarY[i],
-				sgabViewStarGrey[i], 255);
+			D2gfxScaleDrawLine(sganViewStarX[i], sganViewStarY[i], sganViewStarX[i], sganViewStarY[i], sgabViewStarGrey[i], 255);
 		dwTick = GetTickCount();
 		if (dwTick - sgdwStarMoveTick > 40)
 		{

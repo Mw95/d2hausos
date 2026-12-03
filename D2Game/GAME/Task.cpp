@@ -151,8 +151,7 @@ __inline void TaskQueueTakeShare(TASKQUEUE *ptNew)
 	nExtra = sgdwNumTasks % sgdwQueues;
 	nExtra = (sgdwQueues - 1 < NUM_TASKQUEUES ? sgdwQueues - 1 : NUM_TASKQUEUES) - nExtra;
 	ptList = &ptNew->tTasks;
-	for (ptQueueLink = sgtQueues.ptNext; ptQueueLink != &sgtQueues;
-		ptQueueLink = ptQueueLink->ptNext)
+	for (ptQueueLink = sgtQueues.ptNext; ptQueueLink != &sgtQueues; ptQueueLink = ptQueueLink->ptNext)
 	{
 		ptQueue = TASKQUEUEOF(ptQueueLink);
 		nSkip = ptQueue->nTasks - !(nPerQueue + (--nExtra >= 0));
@@ -187,8 +186,7 @@ __inline void TaskQueueTakeShare(TASKQUEUE *ptNew)
 				break;
 			ptPrev = ptMove;
 			ptMove = ptNextMove;
-			while (ptPrev->ptNext != ptList
-				&& (int)(TASKOF(ptMove)->dwTime - TASKOF(ptPrev->ptNext)->dwTime) > 0)
+			while (ptPrev->ptNext != ptList && (int)(TASKOF(ptMove)->dwTime - TASKOF(ptPrev->ptNext)->dwTime) > 0)
 				ptPrev = ptPrev->ptNext;
 		}
 	}
@@ -322,8 +320,7 @@ __inline BOOL TaskGameIsExpired(GAME *ptGame)
 	{
 		if (!ptGame->dwEmptyTick)
 			ptGame->dwEmptyTick = dwNow;
-		if (dwNow - ptGame->dwEmptyTick > TASK_EMPTYGAMETIME
-			|| (ptGame->nFrame > 1500 && ptGame->nFrame < 7500))
+		if (dwNow - ptGame->dwEmptyTick > TASK_EMPTYGAMETIME || (ptGame->nFrame > 1500 && ptGame->nFrame < 7500))
 			fExpired = TRUE;
 	}
 	else

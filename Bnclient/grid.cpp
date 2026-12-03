@@ -3,15 +3,15 @@
 #include "D2Macros.h"
 #include "StormImports.h"
 
-#define GRID_KEYS			3
-#define GRID_BLOCK			64
+#define GRID_KEYS 3
+#define GRID_BLOCK 64
 
 struct GRIDTRAILER
 {
- 	DWORD		dwCheck;
- 	BYTE		bZero;
- 	BYTE		bLastBytes;
- 	WORD		wZero;
+	DWORD dwCheck;
+	BYTE bZero;
+	BYTE bLastBytes;
+	WORD wZero;
 };
 
 static const char sgszFont[] = "font";
@@ -24,7 +24,7 @@ static DWORD sgdwGridUnused = 0;
 static BOOL sgfEpilogX = 0;
 
 static void __fastcall GridInitKeys(BOOL fEncrypt, const char *pszPassword);
-static char * __fastcall GridLoadText(const char *pszFile, DWORD *pdwBytes);
+static char *__fastcall GridLoadText(const char *pszFile, DWORD *pdwBytes);
 static void __fastcall GridCopyCDKey(char **ppszKey, char **ppszOwner);
 static DWORD __fastcall GridTextBytes(const char *psz, DWORD dwMax, DWORD dwBytes);
 
@@ -34,7 +34,7 @@ void __fastcall GridMakePassword(char *pszPassword, int nBytes)
 	int i;
 
 	srand(5387);
-	for (i = 0; i < nBytes - 1; )
+	for (i = 0; i < nBytes - 1;)
 	{
 		c = (char)rand();
 		if (c)
@@ -226,7 +226,7 @@ static BOOL __fastcall GridDecryptText(char *pszText, DWORD dwBytes)
 	return FALSE;
 }
 
-static char * __fastcall GridLoadText(const char *pszFile, DWORD *pdwBytes)
+static char *__fastcall GridLoadText(const char *pszFile, DWORD *pdwBytes)
 {
 	BYTE *pbFile;
 
@@ -254,8 +254,8 @@ void __fastcall GridLoadCDKey(void)
 	if (!sgpCDKey)
 	{
 		char szAlphabet[] = "vwaxdnirosucflbgt\\.";
-		char acName[] = { 4, 2, 16, 2, 17, 15, 13, 8, 14, 2, 13, 17, 9, 12, 3, 17, 11, 10, 7, 9, 8, 7, 17,
-			1, 2, 0, 6, 5, 4, 3, 18, 1, 2, 0, 19 };
+		char acName[] = {4, 2, 16, 2, 17, 15, 13, 8, 14, 2, 13, 17, 9, 12, 3, 17, 11, 10, 7, 9, 8, 7, 17,
+			1, 2, 0, 6, 5, 4, 3, 18, 1, 2, 0, 19};
 
 		for (i = 0; acName[i] < 19; i++)
 			szFile[i] = szAlphabet[(int)acName[i]];
@@ -267,8 +267,8 @@ void __fastcall GridLoadCDKey(void)
 	if (!sgpOwner)
 	{
 		char szAlphabet[] = "vwaxdnirosucflbgt\\.";
-		char acName[] = { 4, 2, 16, 2, 17, 15, 13, 8, 14, 2, 13, 17, 9, 12, 3, 17, 11, 10, 7, 9, 8, 7, 17,
-			11, 10, 7, 6, 5, 4, 3, 18, 1, 2, 0, 19 };
+		char acName[] = {4, 2, 16, 2, 17, 15, 13, 8, 14, 2, 13, 17, 9, 12, 3, 17, 11, 10, 7, 9, 8, 7, 17,
+			11, 10, 7, 6, 5, 4, 3, 18, 1, 2, 0, 19};
 
 		for (i = 0; acName[i] < 19; i++)
 			szFile[i] = szAlphabet[(int)acName[i]];
@@ -380,12 +380,12 @@ static DWORD __fastcall GridTextBytes(const char *psz, DWORD dwMax, DWORD dwByte
 	return 0;
 }
 
-const char * __fastcall GridGetOwner(void)
+const char *__fastcall GridGetOwner(void)
 {
 	return sgpOwner;
 }
 
-const char * __fastcall GridGetCDKey(void)
+const char *__fastcall GridGetCDKey(void)
 {
 	return sgpCDKey;
 }

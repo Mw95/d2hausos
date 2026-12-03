@@ -47,7 +47,7 @@ void __fastcall GuildsSendSave(GAME *ptGame, CLIENT *ptClient)
 	nLeft = D2CommonGuildsWriteSave(ptGame->pGuildData, abBuffer, GUILDS_SAVE_SIZE, FALSE);
 	wOffset = 0;
 	nTotal = nLeft;
-	pszTag = (const char *)D2CommonGuildsGetTag(ptGame->pGuildData);
+	pszTag = (const char *)D2CommonGuildGetTag(ptGame->pGuildData);
 	while (nLeft)
 	{
 		if (nLeft > GUILDS_PIECE_SIZE)
@@ -79,8 +79,7 @@ void __fastcall GuildsSendRoster(GAME *ptGame, CLIENT *ptClient)
 			wLength = GUILDS_PIECE_SIZE;
 		else
 			wLength = (WORD)nLeft;
-		SCmdSendGuildRosterChunk(ptClient, (const char *)D2CommonGuildsGetTag(ptGame->pGuildData), wLength,
-			wOffset, (WORD)nTotal, &abBuffer[wOffset]);
+		SCmdSendGuildRosterChunk(ptClient, (const char *)D2CommonGuildGetTag(ptGame->pGuildData), wLength, wOffset, (WORD)nTotal, &abBuffer[wOffset]);
 		nLeft -= wLength;
 		wOffset += wLength;
 	}
@@ -139,8 +138,7 @@ void __fastcall GuildsSpawnRankObject(GAME *ptGame, int nLevelId, BYTE bRank)
 	if (!hGuild)
 		return;
 	D2CommonGuildsGetRank(hGuild);
-	hRoom = (GAMEROOM *)D2CommonDungeonGetActStartRoom(ptGame->ptAct[NUM_ACTS], nLevelId, 11, &nX,
-		&nY, 3);
+	hRoom = (GAMEROOM *)D2CommonDungeonGetActStartRoom(ptGame->ptAct[NUM_ACTS], nLevelId, 11, &nX, &nY, 3);
 #line 202
 	D2ASSERT(hRoom);
 	GameRespawnRoom(ptGame, hRoom);
@@ -171,10 +169,10 @@ void __fastcall GuildsSave(GAME *ptGame)
 
 	if (!ptGame->pGuildData)
 		return;
-	if (!D2CommonGuildsGetChanged(ptGame->pGuildData))
+	if (!D2CommonGuildGetChanged(ptGame->pGuildData))
 		return;
-	D2CommonGuildsSetChanged(ptGame->pGuildData, FALSE);
-	pszTag = (const char *)D2CommonGuildsGetTag(ptGame->pGuildData);
+	D2CommonGuildSetChanged(ptGame->pGuildData, FALSE);
+	pszTag = (const char *)D2CommonGuildGetTag(ptGame->pGuildData);
 	if (!*pszTag)
 		return;
 	nLength = D2CommonGuildsWriteSave(ptGame->pGuildData, abBuffer, GUILDS_SAVE_SIZE, TRUE);
@@ -194,8 +192,7 @@ void __fastcall GuildsSave(GAME *ptGame)
 	fclose(pFile);
 }
 
-void __fastcall GuildsLoadItems(GAME *ptGame, UNIT *hUnit, BYTE *pbData,
-	WORD wLength  )
+void __fastcall GuildsLoadItems(GAME *ptGame, UNIT *hUnit, BYTE *pbData, WORD wLength  )
 {
 
 	ITEMSAVE tItemSave;
@@ -260,9 +257,7 @@ void __fastcall GuildsLoadTrophyCaseItems(GAME *ptGame, UNIT *hUnit)
 		GuildsLoadItems(ptGame, hUnit, pbData, wLength);
 }
 
-BOOL __stdcall GuildsReceiveSave(WORD wGameId, DWORD dwUnused,
-	WORD wChunk, WORD wOffset, WORD wTotal,
-	const BYTE *pbChunk)
+BOOL __stdcall GuildsReceiveSave(WORD wGameId, DWORD dwUnused, WORD wChunk, WORD wOffset, WORD wTotal, const BYTE *pbChunk)
 {
 	DWORD dwGame;
 	GAME *ptGame;
@@ -280,9 +275,7 @@ BOOL __stdcall GuildsReceiveSave(WORD wGameId, DWORD dwUnused,
 	return TRUE;
 }
 
-BOOL __stdcall GuildsReceiveRoster(WORD wGameId, DWORD dwUnused,
-	WORD wChunk, WORD wOffset, WORD wTotal,
-	const BYTE *pbChunk)
+BOOL __stdcall GuildsReceiveRoster(WORD wGameId, DWORD dwUnused, WORD wChunk, WORD wOffset, WORD wTotal, const BYTE *pbChunk)
 {
 	DWORD dwGame;
 	GAME *ptGame;

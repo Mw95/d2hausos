@@ -31,12 +31,12 @@ extern "C" DWORD __stdcall StormOrdinal423(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal424(DWORD, DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal425(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal426(DWORD, DWORD, DWORD, DWORD);
-#define StormSRegLoadData(pszKey, pszValue, dwFlags, pData, dwBufferSize, pdwDataSize) \
+#define StormSRegLoadData(pszKey, pszValue, dwFlags, pData, dwBufferSize, pdwDataSize)           \
 	((BOOL)StormOrdinal421((DWORD)(pszKey), (DWORD)(pszValue), (DWORD)(dwFlags), (DWORD)(pData), \
 		(DWORD)(dwBufferSize), (DWORD)(pdwDataSize)))
 #define StormSRegSaveData(pszKey, pszValue, dwFlags, pData, dwDataSize) \
 	((BOOL)StormOrdinal424((DWORD)(pszKey), (DWORD)(pszValue), (DWORD)(dwFlags), (DWORD)(pData), (DWORD)(dwDataSize)))
-#define StormSRegLoadString(pszKey, pszValue, dwFlags, pszBuffer, dwBufferChars) \
+#define StormSRegLoadString(pszKey, pszValue, dwFlags, pszBuffer, dwBufferChars)                     \
 	((BOOL)StormOrdinal422((DWORD)(pszKey), (DWORD)(pszValue), (DWORD)(dwFlags), (DWORD)(pszBuffer), \
 		(DWORD)(dwBufferChars)))
 #define StormSRegLoadValue(pszKey, pszValue, dwFlags, pdwValue) \
@@ -53,7 +53,7 @@ extern "C" DWORD __fastcall D2WinOrdinal10032(void);
 extern "C" DWORD __fastcall D2WinOrdinal10033(void);
 extern "C" DWORD __fastcall D2WinOrdinal10164(DWORD);
 extern "C" DWORD __fastcall D2WinOrdinal10167(void);
-#define D2WinCreateWindow(dwInstance, dwDisplayType, dwWindowed, dwAllowCompressed) \
+#define D2WinCreateWindow(dwInstance, dwDisplayType, dwWindowed, dwAllowCompressed)     \
 	D2WinOrdinal10000((DWORD)(dwInstance), (DWORD)(dwDisplayType), (DWORD)(dwWindowed), \
 		(DWORD)(dwAllowCompressed))
 #define D2WinInitGraphics(dwWindowed, nResolution) \
@@ -79,11 +79,11 @@ extern "C" DWORD __fastcall D2gfxOrdinal10029(void);
 #define D2GfxSetPerspective(fPerspective) \
 	D2gfxOrdinal10013((DWORD)(fPerspective))
 #define D2GfxToggleFlatLighting() \
-	((DWORD (__fastcall *)(void))D2gfxOrdinal10017)()
+	((DWORD(__fastcall *)(void))D2gfxOrdinal10017)()
 #define D2GfxSetGamma(dwGamma) \
 	D2gfxOrdinal10020((DWORD)(dwGamma))
 #define D2GfxEnableVSync() \
-	((DWORD (__fastcall *)(void))D2gfxOrdinal10022)()
+	((DWORD(__fastcall *)(void))D2gfxOrdinal10022)()
 #define D2gfxWindowGetHandle() \
 	((HWND)D2gfxOrdinal10029())
 

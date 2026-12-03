@@ -3,16 +3,16 @@
 #include "D2Macros.h"
 #include "StormImports.h"
 
-#define BN_MESSAGE_TEXT		288
+#define BN_MESSAGE_TEXT 288
 struct BNMESSAGE
 {
- 	int			nKind;
- 	char		szText[BN_MESSAGE_TEXT];
- 	DWORD		dwBytes;
- 	BNMESSAGE	*ptNext;
+	int nKind;
+	char szText[BN_MESSAGE_TEXT];
+	DWORD dwBytes;
+	BNMESSAGE *ptNext;
 };
 
-static CRITICAL_SECTION sgtQueueLock = { 0 };
+static CRITICAL_SECTION sgtQueueLock = {0};
 static const char *sgpszErrInfo = 0;
 static DWORD sgdwErrReason = 0;
 BNMESSAGE *gptQueueHead = 0;

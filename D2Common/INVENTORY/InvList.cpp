@@ -5,11 +5,11 @@
 
 struct INVLISTNODE
 {
- 	DWORD			field_00;
- 	HUNIT			hItem;
- 	DWORD			field_08;
- 	DWORD			field_0c;
- 	struct INVLISTNODE	*ptNext;
+	DWORD field_00;
+	HUNIT hItem;
+	DWORD field_08;
+	DWORD field_0c;
+	struct INVLISTNODE *ptNext;
 };
 typedef struct INVLISTNODE INVLISTNODE, *PTINVLISTNODE;
 

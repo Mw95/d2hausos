@@ -7,9 +7,7 @@ static BOOL __stdcall D2WinButtonMouseDown(_PARAMS *ptMsg);
 static BOOL __stdcall D2WinButtonMouseUp(_PARAMS *ptMsg);
 static BOOL __stdcall D2WinButtonKey(_PARAMS *ptMsg);
 
-D2WINBUTTON * __fastcall D2WinButtonCreate(int nX, int nY, int nWidth, int nHeight, HCELFILE hCelFile,
-	PFNWINMSG pfnCallback, DWORD dwKey, int nFirstCel, DWORD dwButtonFlags, DWORD dwStringId,
-	PFNWINMSG pfnHover)
+D2WINBUTTON * __fastcall D2WinButtonCreate(int nX, int nY, int nWidth, int nHeight, HCELFILE hCelFile, PFNWINMSG pfnCallback, DWORD dwKey, int nFirstCel, DWORD dwButtonFlags, DWORD dwStringId, PFNWINMSG pfnHover)
 {
 	D2WINBUTTON *ptBtnData;
 

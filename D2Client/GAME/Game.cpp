@@ -410,8 +410,7 @@ static void __stdcall GameOnLButtonDown(_PARAMS *ptMsg)
 	ptPlayer = UnitGetPlayer();
 	dwFlags = GameClickFlags();
 	if (ptPlayer->eType == UNIT_PLAYER)
-		sgfLeftButtonDown = PlayerOnMouseButton(0, LOWORD(ptMsg->dwLParam), ptMsg->dwLParam >> 16,
-			(WORD)dwFlags);
+		sgfLeftButtonDown = PlayerOnMouseButton(0, LOWORD(ptMsg->dwLParam), ptMsg->dwLParam >> 16, (WORD)dwFlags);
 	ptMsg->dwHandled = 1;
 	ptMsg->dwResult = 0;
 	StormSMsgBreakHandlerChain(ptMsg);
@@ -463,8 +462,7 @@ static void __stdcall GameOnRButtonDown(_PARAMS *ptMsg)
 		ptPlayer = UnitGetPlayer();
 		dwFlags = GameClickFlags();
 		if (ptPlayer->eType == UNIT_PLAYER)
-			sgfRightButtonDown = PlayerOnMouseButton(3, LOWORD(ptMsg->dwLParam), ptMsg->dwLParam >> 16,
-				(WORD)dwFlags);
+			sgfRightButtonDown = PlayerOnMouseButton(3, LOWORD(ptMsg->dwLParam), ptMsg->dwLParam >> 16, (WORD)dwFlags);
 		ptMsg->dwHandled = 1;
 		ptMsg->dwResult = 0;
 		StormSMsgBreakHandlerChain(ptMsg);
@@ -488,8 +486,7 @@ static void __stdcall GameOnRButtonUp(_PARAMS *ptMsg)
 		return;
 	ptPlayer = UnitGetPlayer();
 	if (ptPlayer->eType == UNIT_PLAYER)
-		sgfRightButtonDown = PlayerOnMouseButton(5, LOWORD(ptMsg->dwLParam), ptMsg->dwLParam >> 16,
-			(WORD)ptMsg->dwWParam);
+		sgfRightButtonDown = PlayerOnMouseButton(5, LOWORD(ptMsg->dwLParam), ptMsg->dwLParam >> 16, (WORD)ptMsg->dwWParam);
 	if (D2CommonStatsUnitGetZero(ptPlayer))
 		MsgSendCommand(18);
 	ptMsg->dwHandled = 1;
@@ -572,8 +569,7 @@ static void __stdcall GameOnSysCommand(_PARAMS *ptMsg)
 	WORD wCommand;
 
 	wCommand = (WORD)ptMsg->dwWParam & 65520;
-	if (wCommand == SC_TASKLIST || wCommand == SC_KEYMENU || (wCommand == SC_MOVE
-		&& D2gfxWindowTestFullScreen()))
+	if (wCommand == SC_TASKLIST || wCommand == SC_KEYMENU || (wCommand == SC_MOVE && D2gfxWindowTestFullScreen()))
 	{
 		ptMsg->dwHandled = 1;
 		ptMsg->dwResult = 0;
@@ -608,10 +604,7 @@ void __cdecl GameCloseAutomapOrPanels(void)
 {
 	if (!sgfInGame)
 		return;
-	if (UIGetState(1) || UIGetState(2) || UIGetState(3) || UIGetState(4) || UIGetState(8)
-		|| UIGetState(12) || UIGetState(14) || UIGetState(15) || UIGetState(16) || UIGetState(20)
-		|| UIGetState(22) || UIGetState(23) || UIGetState(24) || UIGetState(25) || UIGetState(26)
-		|| UIGetState(27) || UIGetState(28) || UIGetState(29) || UIGetState(30))
+	if (UIGetState(1) || UIGetState(2) || UIGetState(3) || UIGetState(4) || UIGetState(8) || UIGetState(12) || UIGetState(14) || UIGetState(15) || UIGetState(16) || UIGetState(20) || UIGetState(22) || UIGetState(23) || UIGetState(24) || UIGetState(25) || UIGetState(26) || UIGetState(27) || UIGetState(28) || UIGetState(29) || UIGetState(30))
 	{
 		UICloseOpenPanels(0);
 		return;
@@ -657,8 +650,7 @@ void __fastcall GameCreateAct(BYTE bAct, DWORD dwSeed, DWORD dwObjectSeed, DWORD
 	}
 	D2CMPTileProjectsGet(&hTiles, "data\\global\\tiles\\act1\\barracks\\warp.dt1");
 	D2CMPTileProjectsGet(&hTiles, "data\\global\\tiles\\act1\\outdoors\\blank.dt1");
-	ghAct = D2CommonDungeonNewAct(bAct, dwSeed, 1, 0, 0, dwInitLevel, UIAutomapOnRoomBuilt,
-		AutoMapAddTown);
+	ghAct = D2CommonDungeonNewAct(bAct, dwSeed, 1, 0, 0, dwInitLevel, UIAutomapOnRoomBuilt, AutoMapAddTown);
 	if (sgbEnvCyclePending && (BYTE)bAct == 1 && ghAct)
 		D2CommonEnvSetCycle(ghAct, UnitGetControlRoom(), 5, 0, 1);
 	sgbEnvCyclePending = 0;
@@ -1139,11 +1131,9 @@ BOOL __stdcall GameFrame(DWORD dwCount)
 			GameLeave(7);
 		if (sgfActLeft && dwTick - sgdwActLeaveTick > 180000 && !sgdwLeaveFrames && !sgfEndGameQueued)
 			GameLeave(7);
-		if (dwTick - sgdwGameLoadTick > 30000 && !sgfInGame && !sgfLeave && !sgfActLeft && !sgdwLeaveFrames
-			&& !sgfEndGameQueued)
+		if (dwTick - sgdwGameLoadTick > 30000 && !sgfInGame && !sgfLeave && !sgfActLeft && !sgdwLeaveFrames && !sgfEndGameQueued)
 			GameLeave(6);
-		if (!sgfServerSessionOpen && !sgfInGame && !sgfLeave && !sgfActLeft
-			&& (gnGameType == 9 || gnGameType == 7) && !sgdwLeaveFrames && !sgfEndGameQueued)
+		if (!sgfServerSessionOpen && !sgfInGame && !sgfLeave && !sgfActLeft && (gnGameType == 9 || gnGameType == 7) && !sgdwLeaveFrames && !sgfEndGameQueued)
 			GameLeave(6);
 	}
 	if (sgfInGame)
@@ -1348,8 +1338,7 @@ DWORD __stdcall GameOpenServerThread(LPVOID pArg)
 					else if (nPlayers < sgnPlayerThreshold)
 					{
 						ptParams = sgptParams;
-						sgptComInt->field_30(ptParams->szGameName, &ptParams->bGamePassword,
-							&ptParams->field_21b[23]);
+						sgptComInt->field_30(ptParams->szGameName, &ptParams->bGamePassword, &ptParams->field_21b[23]);
 					}
 				}
 				nLast = nPlayers;

@@ -253,8 +253,7 @@ static HCELFILE sghSelectedCelFile = { 0 };
 static int sgnSelectedFrames = 0;
 static int sgnSelectedFrame = 0;
 
-static BYTE * __fastcall D2CompGetCofData(TGFXINFO *ptGfxInfo, DWORD eClass, DWORD eMode, DWORD *pdwArg4,
-	DWORD *pdwArg5, DWORD dwWClassToken);
+static BYTE * __fastcall D2CompGetCofData(TGFXINFO *ptGfxInfo, DWORD eClass, DWORD eMode, DWORD *pdwArg4, DWORD *pdwArg5, DWORD dwWClassToken);
 static BOOL __fastcall D2CompLoadCof(D2COMPOSITEUNIT *ptCompositeUnit);
 static DWORD __fastcall D2CompGetWeaponClass(const BYTE *pbCodes);
 static void __fastcall D2CompLoadPalette(const char *pszName, int nPalette);
@@ -305,8 +304,7 @@ static TCOFNODE *D2CompAddCofNode(DWORD eClass, DWORD eMode, DWORD dwWClassToken
 
 	for (ptNode = sgptCofNodes; ptNode; ptNode = ptNode->ptNext)
 	{
-		if (ptNode->dwMode == eMode && ptNode->dwClassId == eClass
-			&& ptNode->dwWClassToken == dwWClassToken)
+		if (ptNode->dwMode == eMode && ptNode->dwClassId == eClass && ptNode->dwWClassToken == dwWClassToken)
 		{
 			ptNode->nRefCount++;
 			break;
@@ -377,8 +375,7 @@ static BYTE D2CompGetGameDirection(BYTE bDirection, DWORD dwDirections)
 
 void __fastcall sGetCelContextInfo(D2COMPOSITEUNIT *hCompositeUnit, D2CELCONTEXT *ptCelContext);
 
-static int D2CompCountCels(D2COMPOSITEUNIT *hCompositeUnit, BYTE *lpbCofData, BYTE *lpbFirstByte,
-	int *pnMax, BYTE bDirection, int nFrame)
+static int D2CompCountCels(D2COMPOSITEUNIT *hCompositeUnit, BYTE *lpbCofData, BYTE *lpbFirstByte, int *pnMax, BYTE bDirection, int nFrame)
 {
 	D2CELCONTEXT tCelContext;
 	int eComponent;
@@ -410,8 +407,7 @@ static int D2CompCountCels(D2COMPOSITEUNIT *hCompositeUnit, BYTE *lpbCofData, BY
 	return nCels;
 }
 
-static void D2CompAddExtraString(D2COMPEXTRASTRING *ptStrings, int *nStrCount, const WORD *pwszText,
-	int *pnMaxWidth, int *pnTotalHeight)
+static void D2CompAddExtraString(D2COMPEXTRASTRING *ptStrings, int *nStrCount, const WORD *pwszText, int *pnMaxWidth, int *pnTotalHeight)
 {
 	D2COMPEXTRASTRING *ptString;
 	int nWidth;
@@ -497,8 +493,7 @@ void __fastcall sGetCelContextInfo(D2COMPOSITEUNIT *hCompositeUnit, D2CELCONTEXT
 	D2ASSERT(ptGfxInfo);
 	dwArg5 = 0;
 	dwArg4 = 0;
-	lpbCofData = D2CompGetCofData(ptGfxInfo, hCompositeUnit->dwClassId, hCompositeUnit->dwMode, &dwArg4,
-		&dwArg5, sgadwWClassTokens[hCompositeUnit->dwWeaponClass]);
+	lpbCofData = D2CompGetCofData(ptGfxInfo, hCompositeUnit->dwClassId, hCompositeUnit->dwMode, &dwArg4, &dwArg5, sgadwWClassTokens[hCompositeUnit->dwWeaponClass]);
 #line 935
 	D2ASSERT(lpbCofData);
 	ptLayer = (TCOFLAYER *)(lpbCofData + sizeof(TCOFHEADER));
@@ -547,8 +542,7 @@ static inline TUNITCOFNODE *D2CompFindUnitCofNode(TGFXINFO *ptGfxInfo, DWORD eMo
 	D2ASSERT(ptGfxInfo);
 	for (ptUnitCofNode = ptGfxInfo->ptCofNode; ptUnitCofNode; ptUnitCofNode = ptUnitCofNode->ptNext)
 	{
-		if (ptUnitCofNode->ptCofNode->dwMode == eMode
-			&& ptUnitCofNode->ptCofNode->dwWClassToken == dwWClassToken)
+		if (ptUnitCofNode->ptCofNode->dwMode == eMode && ptUnitCofNode->ptCofNode->dwWClassToken == dwWClassToken)
 			return ptUnitCofNode;
 	}
 	return NULL;
@@ -581,8 +575,7 @@ static inline void D2CompGetCofPath(DWORD eClass, DWORD eMode, DWORD dwWClassTok
 	szMode[1] = pszToken[1] == ' ' ? 0 : pszToken[1];
 	szMode[2] = pszToken[2] == ' ' ? 0 : pszToken[2];
 	szMode[3] = 0;
-	wsprintfA(pszPath, "%s\\%s\\COF\\%s%s%s.COF", eClass < 5 ? "DATA\\GLOBAL\\CHARS" : "DATA\\GLOBAL\\MONSTERS",
-		szClass, szClass, szMode, szWClass);
+	wsprintfA(pszPath, "%s\\%s\\COF\\%s%s%s.COF", eClass < 5 ? "DATA\\GLOBAL\\CHARS" : "DATA\\GLOBAL\\MONSTERS", szClass, szClass, szMode, szWClass);
 	if (FogSafesockOpenStormFile(pszPath, &hFile))
 	{
 		FogSafesockCloseStormFile(hFile);
@@ -591,8 +584,7 @@ static inline void D2CompGetCofPath(DWORD eClass, DWORD eMode, DWORD dwWClassTok
 	*pszPath = 0;
 }
 
-static BYTE * __fastcall D2CompGetCofData(TGFXINFO *ptGfxInfo, DWORD eClass, DWORD eMode, DWORD *pdwArg4,
-	DWORD *pdwArg5, DWORD dwWClassToken)
+static BYTE * __fastcall D2CompGetCofData(TGFXINFO *ptGfxInfo, DWORD eClass, DWORD eMode, DWORD *pdwArg4, DWORD *pdwArg5, DWORD dwWClassToken)
 {
 	TUNITCOFNODE *ptUnitCofNode;
 	TCOFNODE *ptCofNode;
@@ -649,8 +641,7 @@ void __fastcall D2CompUnitDrawUnder(D2COMPOSITEUNIT *hCompositeUnit)
 	dwToken = sgadwWClassTokens[hCompositeUnit->dwWeaponClass];
 	for (ptUnitCofNode = ptGfxInfo->ptCofNode; ptUnitCofNode; ptUnitCofNode = ptUnitCofNode->ptNext)
 	{
-		if (ptUnitCofNode->ptCofNode->dwMode == eMode
-			&& ptUnitCofNode->ptCofNode->dwWClassToken == dwToken)
+		if (ptUnitCofNode->ptCofNode->dwMode == eMode && ptUnitCofNode->ptCofNode->dwWClassToken == dwToken)
 			break;
 	}
 	if (!ptUnitCofNode)
@@ -689,8 +680,7 @@ static inline BYTE *D2CompGetColorShift(int nColor)
 
 	nPalette = nColor >> 5;
 	nShade = nColor & 31;
-	if (nShade >= 0 && nShade < 21 && nPalette >= 0 && nPalette < 9 && nPalette != 0
-		&& (nPalette <= 2 || nPalette > 4))
+	if (nShade >= 0 && nShade < 21 && nPalette >= 0 && nPalette < 9 && nPalette != 0 && (nPalette <= 2 || nPalette > 4))
 		return sgatPalettes[nPalette].aabShifts[nShade];
 	return NULL;
 }
@@ -726,8 +716,7 @@ BOOL __fastcall D2CompUnitDraw(D2COMPOSITEUNIT *hCompositeUnit, DWORD dwColor)
 		tCelContext.hCelFile = sghSelectedCelFile;
 		tCelContext.dwFrame = sgnSelectedFrame;
 		tCelContext.dwDirection = 0;
-		D2gfxScaleDrawCel(&tCelContext, hCompositeUnit->nX + 5, hCompositeUnit->nY - 5,
-			-1, 3, 0);
+		D2gfxScaleDrawCel(&tCelContext, hCompositeUnit->nX + 5, hCompositeUnit->nY - 5, -1, 3, 0);
 	}
 	if (hCompositeUnit->hEmblemCelFile)
 	{
@@ -738,8 +727,7 @@ BOOL __fastcall D2CompUnitDraw(D2COMPOSITEUNIT *hCompositeUnit, DWORD dwColor)
 		tCelContext.dwDirection = 0;
 		tCelContext.dwFrame = 0;
 		tCelContext.field_10 = 1;
-		D2gfxScaleDrawCel(&tCelContext, hCompositeUnit->nX - 20, hCompositeUnit->nY - 60,
-			-1, 5, abEmblemShift);
+		D2gfxScaleDrawCel(&tCelContext, hCompositeUnit->nX - 20, hCompositeUnit->nY - 60, -1, 5, abEmblemShift);
 	}
 	ptGfxInfo = hCompositeUnit->ptGfxInfo;
 #line 1213
@@ -748,8 +736,7 @@ BOOL __fastcall D2CompUnitDraw(D2COMPOSITEUNIT *hCompositeUnit, DWORD dwColor)
 	dwToken = sgadwWClassTokens[hCompositeUnit->dwWeaponClass];
 	for (ptUnitCofNode = ptGfxInfo->ptCofNode; ptUnitCofNode; ptUnitCofNode = ptUnitCofNode->ptNext)
 	{
-		if (ptUnitCofNode->ptCofNode->dwMode == eMode
-			&& ptUnitCofNode->ptCofNode->dwWClassToken == dwToken)
+		if (ptUnitCofNode->ptCofNode->dwMode == eMode && ptUnitCofNode->ptCofNode->dwWClassToken == dwToken)
 			break;
 	}
 	if (!ptUnitCofNode)
@@ -778,8 +765,7 @@ BOOL __fastcall D2CompUnitDraw(D2COMPOSITEUNIT *hCompositeUnit, DWORD dwColor)
 		pbShift = NULL;
 		if (nColor != 255)
 			pbShift = D2CompGetColorShift(nColor);
-		D2gfxScaleDrawCel(&tCelContext, hCompositeUnit->nX, hCompositeUnit->nY, dwColor,
-			dwDrawMode, pbShift);
+		D2gfxScaleDrawCel(&tCelContext, hCompositeUnit->nX, hCompositeUnit->nY, dwColor, dwDrawMode, pbShift);
 	}
 	hCompositeUnit->nAnimPos += hCompositeUnit->nAnimRate;
 	if ((hCompositeUnit->nAnimPos >> 8) >= hCompositeUnit->nFrames - 1)
@@ -801,8 +787,7 @@ BOOL __fastcall D2CompUnitDraw(D2COMPOSITEUNIT *hCompositeUnit, DWORD dwColor)
 		tCelContext.hCelFile = sghSquelchCelFile;
 		tCelContext.dwFrame = sgnSquelchFrame;
 		tCelContext.dwDirection = 0;
-		D2gfxScaleDrawCel(&tCelContext, hCompositeUnit->nX, hCompositeUnit->nY + 10,
-			-1, 3, 0);
+		D2gfxScaleDrawCel(&tCelContext, hCompositeUnit->nX, hCompositeUnit->nY + 10, -1, 3, 0);
 	}
 	return TRUE;
 }
@@ -855,8 +840,7 @@ BOOL __fastcall D2CompUnitDrawName(D2COMPOSITEUNIT *hCompositeUnit)
 		nY += 15;
 	if (!(hCompositeUnit->dwFlags & gdwBitMasks[6]) && !(hCompositeUnit->dwFlags & gdwBitMasks[7]))
 	{
-		if (hCompositeUnit->dwProduct == 1144144982 || hCompositeUnit->dwProduct == 1144145240
-			|| hCompositeUnit->dwProduct == 1144148820)
+		if (hCompositeUnit->dwProduct == 1144144982 || hCompositeUnit->dwProduct == 1144145240 || hCompositeUnit->dwProduct == 1144148820)
 			Unicode::strcpy(wszName, hCompositeUnit->wszCharacterName);
 		else
 			Unicode::strcpy(wszName, hCompositeUnit->wszAccountName);
@@ -905,8 +889,7 @@ BOOL __fastcall D2CompUnitDrawInfo(D2COMPOSITEUNIT *hCompositeUnit)
 	Unicode wszText[256];
 	if (!(hCompositeUnit->dwFlags & gdwBitMasks[3]))
 		return FALSE;
-	SetRect(&tRect, hCompositeUnit->nX - 30, hCompositeUnit->nY - 80,
-		hCompositeUnit->nX + 30, hCompositeUnit->nY + 20);
+	SetRect(&tRect, hCompositeUnit->nX - 30, hCompositeUnit->nY - 80, hCompositeUnit->nX + 30, hCompositeUnit->nY + 20);
 	if (!D2WinMouseInRect(&tRect))
 		return FALSE;
 	nBoxY = hCompositeUnit->nY - 80;
@@ -953,8 +936,7 @@ BOOL __fastcall D2CompUnitDrawInfo(D2COMPOSITEUNIT *hCompositeUnit)
 		(void)D2LangUnicodetoUnicode(wszText, "Open Character", 256);
 		D2CompAddExtraString(atStrings, &nValidStrings, (const WORD *)wszText, &nMaxWidth, &nTotalHeight);
 	}
-	else if (hCompositeUnit->dwProduct == 1144144982 || hCompositeUnit->dwProduct == 1144145240
-		|| hCompositeUnit->dwProduct == 1144148820)
+	else if (hCompositeUnit->dwProduct == 1144144982 || hCompositeUnit->dwProduct == 1144145240 || hCompositeUnit->dwProduct == 1144148820)
 		fDiablo2 = TRUE;
 	else
 	{
@@ -991,8 +973,7 @@ BOOL __fastcall D2CompUnitDrawInfo(D2COMPOSITEUNIT *hCompositeUnit)
 		D2LangUnicodesprintf(256, wszText, (const Unicode *)D2LangStrGetStringByIndex(5017), hCompositeUnit->nLevel);
 		D2CompAddExtraString(atStrings, &nValidStrings, (const WORD *)wszText, &nMaxWidth, &nTotalHeight);
 		if (hCompositeUnit->dwFlags & gdwBitMasks[5])
-			D2CompAddExtraString(atStrings, &nValidStrings, (const WORD *)D2LangStrGetStringByIndex(5016),
-				&nMaxWidth, &nTotalHeight);
+			D2CompAddExtraString(atStrings, &nValidStrings, (const WORD *)D2LangStrGetStringByIndex(5016), &nMaxWidth, &nTotalHeight);
 		(void)D2LangUnicodetoUnicode(wszText, "Realm: ", 256);
 		(void)D2LangUnicodestrcat(wszText, hCompositeUnit->wszRealmName);
 		D2CompAddExtraString(atStrings, &nValidStrings, (const WORD *)wszText, &nMaxWidth, &nTotalHeight);
@@ -1057,8 +1038,7 @@ void __stdcall D2CompFree(D2COMPOSITEUNIT *hCompositeUnit, BOOL fFreeUnit)
 		D2CompUnlinkAndFree(hCompositeUnit);
 }
 
-void __stdcall D2CompSetUserData(D2COMPOSITEUNIT *hCompositeUnit, const WORD *pwszAccount,
-	const WORD *pwszCharacter, const WORD *pwszBraced, const WORD *pwszRealm, int nLevel, DWORD dwProduct)
+void __stdcall D2CompSetUserData(D2COMPOSITEUNIT *hCompositeUnit, const WORD *pwszAccount, const WORD *pwszCharacter, const WORD *pwszBraced, const WORD *pwszRealm, int nLevel, DWORD dwProduct)
 {
 #line 1785
 	D2ASSERT(hCompositeUnit);
@@ -1081,8 +1061,7 @@ BOOL __fastcall D2CompSetMode(D2COMPOSITEUNIT *hCompositeUnit, DWORD eMode)
 #line 1805
 	D2ASSERT(hCompositeUnit);
 	ptGfxInfo = hCompositeUnit->ptGfxInfo;
-	for (ptUnitCofNode = ptGfxInfo->ptCofNode; ptUnitCofNode;
-		ptUnitCofNode = ptUnitCofNode->ptNext)
+	for (ptUnitCofNode = ptGfxInfo->ptCofNode; ptUnitCofNode; ptUnitCofNode = ptUnitCofNode->ptNext)
 	{
 		dwNodeMode = ptUnitCofNode->ptCofNode->dwMode;
 		if (dwNodeMode == eMode)
@@ -1170,8 +1149,7 @@ static BOOL __fastcall D2CompLoadCof(D2COMPOSITEUNIT *ptCompositeUnit)
 
 #line 1646
 	D2ASSERT(ptCompositeUnit);
-	if (ptCompositeUnit->dwClassId >= sgdwClassTokens || ptCompositeUnit->dwMode >= sgdwModeTokens
-		|| ptCompositeUnit->dwWeaponClass >= sgdwWClassTokens)
+	if (ptCompositeUnit->dwClassId >= sgdwClassTokens || ptCompositeUnit->dwMode >= sgdwModeTokens || ptCompositeUnit->dwWeaponClass >= sgdwWClassTokens)
 	{
 		ptCompositeUnit->dwClassId = 5;
 		ptCompositeUnit->dwMode = 5;
@@ -1182,8 +1160,7 @@ static BOOL __fastcall D2CompLoadCof(D2COMPOSITEUNIT *ptCompositeUnit)
 	D2ASSERT(ptGfxInfo);
 	dwArg5 = 0;
 	dwArg4 = 0;
-	lpbCurrCofData = D2CompGetCofData(ptGfxInfo, ptCompositeUnit->dwClassId, ptCompositeUnit->dwMode,
-		&dwArg4, &dwArg5, sgadwWClassTokens[ptCompositeUnit->dwWeaponClass]);
+	lpbCurrCofData = D2CompGetCofData(ptGfxInfo, ptCompositeUnit->dwClassId, ptCompositeUnit->dwMode, &dwArg4, &dwArg5, sgadwWClassTokens[ptCompositeUnit->dwWeaponClass]);
 	if (!lpbCurrCofData)
 	{
 		ptCompositeUnit->dwClassId = 5;
@@ -1236,8 +1213,7 @@ static DWORD __fastcall D2CompGetWeaponClass(const BYTE *pbCodes)
 	return 0;
 }
 
-BOOL __stdcall D2CompReset(D2COMPOSITEUNIT *ptUnit, DWORD eClass, DWORD eMode, const BYTE *pbCodes,
-	const BYTE *pbColors)
+BOOL __stdcall D2CompReset(D2COMPOSITEUNIT *ptUnit, DWORD eClass, DWORD eMode, const BYTE *pbCodes, const BYTE *pbColors)
 {
 	char szMessage[256];
 	DWORD i;
@@ -1443,11 +1419,9 @@ void __fastcall D2CompSetEmblemColors(void)
 	int i;
 
 	for (i = 0; i < 10; i++)
-		sgabEmblemColorsA[i] = (BYTE)D2WinPaletteGetColor(sgatEmblemColorsA[i].field_00,
-			sgatEmblemColorsA[i].field_01, sgatEmblemColorsA[i].field_02);
+		sgabEmblemColorsA[i] = (BYTE)D2WinPaletteGetColor(sgatEmblemColorsA[i].field_00, sgatEmblemColorsA[i].field_01, sgatEmblemColorsA[i].field_02);
 	for (i = 0; i < 10; i++)
-		sgabEmblemColorsB[i] = (BYTE)D2WinPaletteGetColor(sgatEmblemColorsB[i].field_00,
-			sgatEmblemColorsB[i].field_01, sgatEmblemColorsB[i].field_02);
+		sgabEmblemColorsB[i] = (BYTE)D2WinPaletteGetColor(sgatEmblemColorsB[i].field_00, sgatEmblemColorsB[i].field_01, sgatEmblemColorsB[i].field_02);
 }
 
 const char * __stdcall D2CompGetTitleOf(int eClass, int nNumber, BOOL fHigher)

@@ -24,8 +24,7 @@ static int __fastcall SkillsTestWeapon(HUNIT hUnit, HSKILL hSkill);
 static BOOL __fastcall SkillsTestCodeNotBow(DWORD dwCode);
 static BOOL __fastcall SkillsTestInfernoCost(HUNIT hUnit, HSKILL hSkill);
 DWORD __stdcall SkillsGetTypeParamThree(DWORD nSkillId);
-BOOL __stdcall SkillsAddFieldA(DWORD dwUnitX, DWORD dwUnitY, DWORD dwTargetX, DWORD dwTargetY, DWORD dwRoom,
-	DWORD dwPattern);
+BOOL __stdcall SkillsAddFieldA(DWORD dwUnitX, DWORD dwUnitY, DWORD dwTargetX, DWORD dwTargetY, DWORD dwRoom, DWORD dwPattern);
 
 void __stdcall SkillsNothing(DWORD dwUnused1)
 {
@@ -810,8 +809,7 @@ static __inline BOOL SkillsTestThrowPotion(HUNIT hUnit, PTSKILL ptSkill)
 		if (ptSkill->ptType->dwRangeType == 1 || ptSkill->ptType->dwRangeType == 3)
 		{
 			hItem = (HUNIT)D2CommonINVENTORYFindEquippedMatch(ptInventory);
-			if (hItem != NULL && D2CommonITEMSGetType(hItem) == 38
-				&& ((PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(D2CommonSkillsGetNodeType(ptSkill)))->SelectDead == 0)
+			if (hItem != NULL && D2CommonITEMSGetType(hItem) == 38 && ((PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(D2CommonSkillsGetNodeType(ptSkill)))->SelectDead == 0)
 				return FALSE;
 		}
 		break;
@@ -860,8 +858,7 @@ int __stdcall SkillsTestUsable(HUNIT hUnit, PTSKILL ptSkill)
 
 static __inline BOOL SkillsTestThrowPair(HUNIT *phItem, HUNIT hOther)
 {
-	if (!D2CommonITEMSGetTypeThrowable(*phItem) || !D2CommonITEMSGetTypeThrowable(hOther)
-		|| !D2CommonITEMSValidateQuantity(*phItem) || !D2CommonITEMSValidateQuantity(hOther))
+	if (!D2CommonITEMSGetTypeThrowable(*phItem) || !D2CommonITEMSGetTypeThrowable(hOther) || !D2CommonITEMSValidateQuantity(*phItem) || !D2CommonITEMSValidateQuantity(hOther))
 		return FALSE;
 	return TRUE;
 }
@@ -1001,9 +998,7 @@ static int __fastcall SkillsTestWeapon(HUNIT hUnit, HSKILL hSkill)
 
 	case 73:
 		nResult = FALSE;
-		if (eType == UNIT_PLAYER && dwClass == 2
-			&& D2CommonINVENTORYGetWeapon(ptInventory, &hItem, &nLoc, &fPrimaryWeapon)
-			&& D2CommonITEMSGetType(hItem) == 32)
+		if (eType == UNIT_PLAYER && dwClass == 2 && D2CommonINVENTORYGetWeapon(ptInventory, &hItem, &nLoc, &fPrimaryWeapon) && D2CommonITEMSGetType(hItem) == 32)
 			nResult = TRUE;
 		return nResult;
 
@@ -1572,8 +1567,7 @@ int __stdcall SkillsCalcValueA(DWORD nSkillId, HUNIT hUnit, int nLevel)
 		{
 			DWORD dwLocal;
 
-			if (D2CommonINVENTORYGetWeapon(hUnitSaved->ptInventory, &nSkillId, &dwLocal, &hUnit) &&
-				D2CommonITEMSGetTypeStrBonus(nSkillId))
+			if (D2CommonINVENTORYGetWeapon(hUnitSaved->ptInventory, &nSkillId, &dwLocal, &hUnit) && D2CommonITEMSGetTypeStrBonus(nSkillId))
 				nPreHalf = (D2CommonStatsUnitGetValue(hUnitSaved, 12) * D2CommonStatsUnitGetValue(hUnitSaved, 0)) / 100;
 		}
 		nT3 = D2CommonStatsUnitGetValue(hUnitSaved, 21) + nPreHalf;
@@ -1599,8 +1593,7 @@ int __stdcall SkillsCalcValueB(DWORD nSkillId, HUNIT hUnit, int nLevel)
 		{
 			DWORD dwLocal;
 
-			if (D2CommonINVENTORYGetWeapon(hUnitSaved->ptInventory, &nSkillId, &dwLocal, &hUnit) &&
-				D2CommonITEMSGetTypeStrBonus(nSkillId))
+			if (D2CommonINVENTORYGetWeapon(hUnitSaved->ptInventory, &nSkillId, &dwLocal, &hUnit) && D2CommonITEMSGetTypeStrBonus(nSkillId))
 				nPreHalf = (D2CommonStatsUnitGetValue(hUnitSaved, 12) * D2CommonStatsUnitGetValue(hUnitSaved, 0)) / 100;
 		}
 		nT3 = D2CommonStatsUnitGetValue(hUnitSaved, 22) + nPreHalf;
@@ -1749,8 +1742,7 @@ BOOL __stdcall SkillsUnitTestGuardF(HUNIT hUnit, DWORD dwGate)
 	BYTE bGuard;
 
 	bGuard = 0;
-	if (hUnit && hUnit->eType == 1 && (hUnit->dwMode == 12 || (dwGate && hUnit->dwMode == 0))
-		&& !D2CommonStatsUnitTestStateGroupC(hUnit))
+	if (hUnit && hUnit->eType == 1 && (hUnit->dwMode == 12 || (dwGate && hUnit->dwMode == 0)) && !D2CommonStatsUnitTestStateGroupC(hUnit))
 	{
 		dwRecord = D2CommonMonsterTblsGetStats(hUnit->dwClassId);
 		bGuard = *(BYTE *)(dwRecord + 666);
@@ -1860,8 +1852,7 @@ static struct
 
 static DWORD sgnDifficultyCount = 6;
 
-int __stdcall SkillsGetItemSkillValue(HUNIT hUnit, int nBonus, HUNIT hItem, HSKILL hSkill,
-	DWORD dwToHitColumn)
+int __stdcall SkillsGetItemSkillValue(HUNIT hUnit, int nBonus, HUNIT hItem, HSKILL hSkill, DWORD dwToHitColumn)
 {
 	PTSKILL ptNode;
 	PTITEMTYPEDATA ptStats;
@@ -1886,12 +1877,10 @@ int __stdcall SkillsGetItemSkillValue(HUNIT hUnit, int nBonus, HUNIT hItem, HSKI
 	default:
 		return 0;
 	}
-	return D2CommonSkillsGetDifficultyTableEntry(nBonus + SkillsCalcNodeLevel(hUnit, ptNode, TRUE), 135,
-		dwToHitColumn);
+	return D2CommonSkillsGetDifficultyTableEntry(nBonus + SkillsCalcNodeLevel(hUnit, ptNode, TRUE), 135, dwToHitColumn);
 }
 
-int __stdcall SkillsGetItemSkillValueAny(HUNIT hUnit, int nBonus, HUNIT hItem, int *pnOut, HSKILL hSkill,
-	DWORD dwToHitColumn)
+int __stdcall SkillsGetItemSkillValueAny(HUNIT hUnit, int nBonus, HUNIT hItem, int *pnOut, HSKILL hSkill, DWORD dwToHitColumn)
 {
 	PTSKILL ptNode;
 	PTITEMTYPEDATA ptStats;
@@ -1919,8 +1908,7 @@ int __stdcall SkillsGetItemSkillValueAny(HUNIT hUnit, int nBonus, HUNIT hItem, i
 			switch (nId)
 			{
 			case 2: case 4: case 140:
-				nValue = D2CommonSkillsGetDifficultyTableEntry(nBonus + SkillsCalcNodeLevel(hUnit, ptNode,
-					TRUE), 135, dwToHitColumn);
+				nValue = D2CommonSkillsGetDifficultyTableEntry(nBonus + SkillsCalcNodeLevel(hUnit, ptNode, TRUE), 135, dwToHitColumn);
 				if (nValue)
 					return nValue;
 				break;
@@ -1936,21 +1924,18 @@ int __stdcall SkillsGetItemSkillValueAny(HUNIT hUnit, int nBonus, HUNIT hItem, i
 		ptNode = SkillsFindByKey(hUnit, sgatDifficultyTable[i].dwKeyA);
 		if (ptNode == NULL)
 			continue;
-		if ((dwType != 0 && dwType == sgatDifficultyTable[i].field_04)
-			|| dwType == sgatDifficultyTable[i].field_08)
+		if ((dwType != 0 && dwType == sgatDifficultyTable[i].field_04) || dwType == sgatDifficultyTable[i].field_08)
 		{
 			nLevel = SkillsCalcNodeLevel(hUnit, ptNode, TRUE) + nBonus;
 			if (pnOut != NULL)
 				*pnOut = nLevel;
-			return D2CommonSkillsGetDifficultyTableEntry(nLevel, sgatDifficultyTable[i].dwKeyA,
-				dwToHitColumn);
+			return D2CommonSkillsGetDifficultyTableEntry(nLevel, sgatDifficultyTable[i].dwKeyA, dwToHitColumn);
 		}
 	}
 	return 0;
 }
 
-BOOL __stdcall SkillsAddFieldA(DWORD dwUnitX, DWORD dwUnitY, DWORD dwTargetX, DWORD dwTargetY, DWORD dwRoom,
-	DWORD dwPattern)
+BOOL __stdcall SkillsAddFieldA(DWORD dwUnitX, DWORD dwUnitY, DWORD dwTargetX, DWORD dwTargetY, DWORD dwRoom, DWORD dwPattern)
 {
 	DWORD hField;
 	int nT;
@@ -2192,8 +2177,7 @@ BOOL __stdcall SkillsGetFieldPastTarget(HUNIT hUnit, HUNIT hTarget, int *pnX, in
 	{ SKILLCOORD tCoord;
 		tCoord.nX = nTargetX;
 		tCoord.nY = nTargetY;
-		hRoom = D2CommonCollisnFindSpawnPointNear(hRoom, &tCoord, D2CommonUnitGetSizeX(hUnit),
-			7177, 0);
+		hRoom = D2CommonCollisnFindSpawnPointNear(hRoom, &tCoord, D2CommonUnitGetSizeX(hUnit), 7177, 0);
 		if (hRoom == NULL)
 			return FALSE;
 		nSpotX = tCoord.nX;

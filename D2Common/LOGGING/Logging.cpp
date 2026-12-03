@@ -31,8 +31,7 @@ void __fastcall LoggingToggle(DWORD fEnable)
 		LeaveCriticalSection(&sgtLogLock);
 		if (sghLogFile)
 		{
-			LoggingWrite(1, 8, 2, 524288, "C:\\D2\\Source\\D2Common\\Logging\\Logging.cpp", 245,
-				"Log Started");
+			LoggingWrite(1, 8, 2, 524288, "C:\\D2\\Source\\D2Common\\Logging\\Logging.cpp", 245, "Log Started");
 			return;
 		}
 		DeleteCriticalSection(&sgtLogLock);
@@ -52,7 +51,7 @@ void __fastcall LoggingSetMode(DWORD dwMode)
 	sgdwLogMode = dwMode;
 }
 
-FILE * __fastcall LoggingGetFile(void)
+FILE *__fastcall LoggingGetFile(void)
 {
 	return sghLogFile;
 }
@@ -62,12 +61,10 @@ int __fastcall LoggingFormatTime(char *pszBuf)
 	SYSTEMTIME tTime;
 
 	GetLocalTime(&tTime);
-	return sprintf(pszBuf, "%02d:%02d:%02d.%03d\t", tTime.wHour, tTime.wMinute, tTime.wSecond,
-		tTime.wMilliseconds);
+	return sprintf(pszBuf, "%02d:%02d:%02d.%03d\t", tTime.wHour, tTime.wMinute, tTime.wSecond, tTime.wMilliseconds);
 }
 
-void __cdecl LoggingWriteTo(FILE *fp, int nArg1, int nArg2, int nArg3, DWORD dwFlags, const char *pszFile,
-	int nLine, const char *pszFormat, ...)
+void __cdecl LoggingWriteTo(FILE *fp, int nArg1, int nArg2, int nArg3, DWORD dwFlags, const char *pszFile, int nLine, const char *pszFormat, ...)
 {
 	SYSTEMTIME tTime;
 	char szBuf[500];
@@ -90,8 +87,7 @@ void __cdecl LoggingWriteTo(FILE *fp, int nArg1, int nArg2, int nArg3, DWORD dwF
 	fflush(fp);
 }
 
-void __cdecl LoggingWrite(int nArg1, int nArg2, int nArg3, DWORD dwFlags, const char *pszFile, int nLine,
-	const char *pszFormat, ...)
+void __cdecl LoggingWrite(int nArg1, int nArg2, int nArg3, DWORD dwFlags, const char *pszFile, int nLine, const char *pszFormat, ...)
 {
 	SYSTEMTIME tTime;
 	char szBuf[500];
@@ -107,23 +103,22 @@ void __cdecl LoggingWrite(int nArg1, int nArg2, int nArg3, DWORD dwFlags, const 
 	pFile = sghLogFile;
 	if (sgfLogEnabled)
 	{
-	GetLocalTime(&tTime);
-	sprintf(szBuf, "%02d:%02d:%02d.%03d\t", tTime.wHour, tTime.wMinute, tTime.wSecond, tTime.wMilliseconds);
-	pszCursor = szBuf + strlen(szBuf);
-	sprintf(pszCursor, "%01d\t%01d\t%01d\t%02d\t%.50s\t%.5d\t", nArg1, nArg2, nArg3, dwFlags, pszFile, nLine);
-	pszCursor += strlen(pszCursor);
-	va_start(tArgs, pszFormat);
-	vsprintf(pszCursor, pszFmt, tArgs);
-	va_end(tArgs);
-	strcat(pszCursor, "\n");
-	fwrite(szBuf, strlen(szBuf), 1, pFile);
-	fflush(pFile);
+		GetLocalTime(&tTime);
+		sprintf(szBuf, "%02d:%02d:%02d.%03d\t", tTime.wHour, tTime.wMinute, tTime.wSecond, tTime.wMilliseconds);
+		pszCursor = szBuf + strlen(szBuf);
+		sprintf(pszCursor, "%01d\t%01d\t%01d\t%02d\t%.50s\t%.5d\t", nArg1, nArg2, nArg3, dwFlags, pszFile, nLine);
+		pszCursor += strlen(pszCursor);
+		va_start(tArgs, pszFormat);
+		vsprintf(pszCursor, pszFmt, tArgs);
+		va_end(tArgs);
+		strcat(pszCursor, "\n");
+		fwrite(szBuf, strlen(szBuf), 1, pFile);
+		fflush(pFile);
 	}
 	LeaveCriticalSection(&sgtLogLock);
 }
 
-void __cdecl LoggingWriteGameRecord(int nGame, int nFrame, int nClient, int nType, int nSize,
-	const char *pszFormat, ...)
+void __cdecl LoggingWriteGameRecord(int nGame, int nFrame, int nClient, int nType, int nSize, const char *pszFormat, ...)
 {
 	char szBuf[500];
 	char *pszCursor;
@@ -159,8 +154,7 @@ DWORD __fastcall LoggingOpenNamed(const char *pszFileName)
 	LeaveCriticalSection(&sgtLogLock);
 	if (sghLogFile)
 	{
-		LoggingWrite(1, 8, 2, 524288, "C:\\D2\\Source\\D2Common\\Logging\\Logging.cpp", 245,
-			"Log Started");
+		LoggingWrite(1, 8, 2, 524288, "C:\\D2\\Source\\D2Common\\Logging\\Logging.cpp", 245, "Log Started");
 		return 1;
 	}
 	DeleteCriticalSection(&sgtLogLock);

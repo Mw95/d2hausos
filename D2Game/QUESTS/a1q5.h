@@ -5,37 +5,37 @@
 
 struct A1Q5RECORD
 {
- 	DWORD		adwReportedIds[12];
- 	WORD		wReportedCount;
- 	BYTE		unobserved_32[2];
- 	DWORD		adwCreditedIds[12];
- 	WORD		wCreditedCount;
- 	BYTE		unobserved_66[2];
- 	DWORD		adwObjectIds[8];
- 	WORD		wObjectCount;
- 	BYTE		unobserved_8a[2];
- 	QUESTPLAYERS	tPlayers;
- 	GAMECOORD	tKillCoord;
- 	BYTE		bFinished;
- 	BYTE		bMonsterSpawned;
- 	BYTE		bSequencePending;
- 	BYTE		bObjectOperated;
- 	BYTE		field_11c;
- 	BYTE		unobserved_11d[3];
+	DWORD adwReportedIds[12];
+	WORD wReportedCount;
+	BYTE unobserved_32[2];
+	DWORD adwCreditedIds[12];
+	WORD wCreditedCount;
+	BYTE unobserved_66[2];
+	DWORD adwObjectIds[8];
+	WORD wObjectCount;
+	BYTE unobserved_8a[2];
+	QUESTPLAYERS tPlayers;
+	GAMECOORD tKillCoord;
+	BYTE bFinished;
+	BYTE bMonsterSpawned;
+	BYTE bSequencePending;
+	BYTE bObjectOperated;
+	BYTE field_11c;
+	BYTE unobserved_11d[3];
 };
 typedef struct A1Q5RECORD A1Q5RECORD;
 
 struct A1Q6RECORD
 {
- 	QUESTPLAYERS	tPlayers1;
- 	QUESTPLAYERS	tPlayers2;
- 	QUESTPLAYERS	tPlayers3;
- 	DWORD		dwBossId;
- 	WORD		field_190;
- 	WORD		wTimerRuns;
- 	BYTE		bBossKilled;
- 	BYTE		bStatus1Pending;
- 	BYTE		unobserved_196[2];
+	QUESTPLAYERS tPlayers1;
+	QUESTPLAYERS tPlayers2;
+	QUESTPLAYERS tPlayers3;
+	DWORD dwBossId;
+	WORD field_190;
+	WORD wTimerRuns;
+	BYTE bBossKilled;
+	BYTE bStatus1Pending;
+	BYTE unobserved_196[2];
 };
 typedef struct A1Q6RECORD A1Q6RECORD;
 
