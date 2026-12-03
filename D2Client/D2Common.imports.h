@@ -714,7 +714,7 @@ extern "C"
 	DWORD __stdcall D2CommonOrdinal10704(DWORD);
 	DWORD __stdcall D2CommonOrdinal10705(DWORD);
 	BYTE __stdcall D2CommonOrdinal10706(DWORD);
-	void __stdcall D2CommonOrdinal10707(DWORD, DWORD, DWORD);
+	void __stdcall D2CommonOrdinal10707(DWORD, DWORD, DWORD, DWORD, DWORD);
 	void __stdcall D2CommonOrdinal10708(DWORD, DWORD, DWORD);
 	DWORD __stdcall D2CommonOrdinal10709(DWORD);
 	DWORD __stdcall D2CommonOrdinal10710(DWORD);

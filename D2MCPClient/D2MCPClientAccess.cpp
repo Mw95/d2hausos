@@ -148,3 +148,23 @@ BOOL __stdcall ToMCPSelectCharacter(const char *pszName)
 {
 	return ToMCPSendSelectCharacter(pszName);
 }
+
+DWORD __cdecl D2MCPGetQueuePosition(void)
+{
+	return gtMCP.dwQueuePosition;
+}
+
+void __stdcall D2MCPSetQueuePosition(DWORD dwPosition)
+{
+	gtMCP.dwQueuePosition = dwPosition;
+}
+
+BOOL __cdecl D2MCPGetQueueReply(void)
+{
+	return gtMCP.fReply14;
+}
+
+void __stdcall D2MCPSetQueueReply(BOOL f)
+{
+	gtMCP.fReply14 = f;
+}

@@ -167,12 +167,18 @@ struct D2GFXNODE
  	D2GFXBLOCK	tGfxBlock;
 };
 
+enum
+{
+	spriteFlagLoad = 1,
+	spriteFlagNoPurge = 2,
+};
+
 struct D2SPRITEBLOCK
 {
  	void		*lpData;
  	DWORD		dwSize;
  	D2GFXELEMENT	*ptOwner;
- 	BOOL		fLoad;
+ 	DWORD		fSpriteFlags;
  	DWORD		dwUseTick;
  	D2SPRITEBLOCK	*ptNext;
  	D2SPRITEBLOCK	*ptPrev;
@@ -372,6 +378,9 @@ void WINAPI TileProjectTileParts(D2TILE *ptTile);
 
 void __cdecl TileProjectsFreeAll(void);
 void WINAPI TileProjectsGet(D2FINDTILEKEY ***pptHash, const char *szName);
+D2FINDTILEKEY ** WINAPI TileProjectsFind(const char *szName);
+int WINAPI TileProjectsForEachTile(void (__fastcall *pfnTile)(D2TILE *ptTile, void *pArg), void *pArg);
+D2TILEPROJECT * WINAPI TileProjectsFindTileProject(D2TILE *ptTile);
 
 void __fastcall CelDataHashInit(D2CELDATAHASH *ptHashTable);
 D2CELDATAELEMENT * __fastcall CelDataHashFind(D2CELDATAHASH *ptHashTable, const char *pszFileName);

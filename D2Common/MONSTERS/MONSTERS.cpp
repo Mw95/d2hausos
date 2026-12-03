@@ -391,3 +391,7 @@ BOOL __stdcall MonsterUnitTestBoss(HUNIT ptUnit)
 	}
 	return FALSE;
 }
+
+void __stdcall MonsterNothing(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3)
+{
+}

@@ -27,14 +27,13 @@ void __fastcall GlidePlayBinkFile(const char *pszFileName, int nMode, void(__std
 	DWORD dwEndTick;
 	DWORD dwQuality;
 	DWORD dwFlags;
-	GLLFBINFO tInfo;
 	MSG tMsg;
 
 	fSkip = FALSE;
 	sgfBinkStop = FALSE;
 	if (sgptBink || gfSuspended)
 		return;
-	sgdwBinkSurfaceType = 10;
+	sgdwBinkSurfaceType = 3;
 	BinkSetSoundSystem((DWORD)BinkOpenDirectSound, 0);
 	dwQuality = 4;
 	if (FogSafesockGetFileOption())
@@ -110,10 +109,14 @@ void __fastcall GlidePlayBinkFile(const char *pszFileName, int nMode, void(__std
 #line 60
 						D2ASSERT(pcsPause);
 						EnterCriticalSection(pcsPause);
-						if (grLfbLock(1, 0, 0, 0, 0, &tInfo))
 						{
-							BinkCopyToBuffer((DWORD)sgptBink, (DWORD)tInfo.pbBuffer, tInfo.nPitch, sgptBink->dwHeight, sgnBinkX, sgnBinkY, sgdwBinkSurfaceType);
-							grLfbUnlock(1, 0);
+							GLLFBINFO tInfo = {sizeof(GLLFBINFO)};
+
+							if (grLfbLock(1, 0, 5, 0, 0, &tInfo))
+							{
+								BinkCopyToBuffer((DWORD)sgptBink, (DWORD)tInfo.pbBuffer, tInfo.nPitch, sgptBink->dwHeight, sgnBinkX, sgnBinkY, sgdwBinkSurfaceType);
+								grLfbUnlock(1, 0);
+							}
 						}
 						LeaveCriticalSection(pcsPause);
 						if (sgptBink->field_0c == sgptBink->field_08)

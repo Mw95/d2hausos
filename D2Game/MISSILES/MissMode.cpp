@@ -2230,11 +2230,6 @@ int __fastcall MissModeModeRadamentDeath(GAME *ptGame, UNIT *hMissile)
 	return MissModeModeDefault(ptGame, hMissile);
 }
 
-void __fastcall MissModeRadamentDeathFirst(GAME *ptGame, UNIT *hMissile, UNIT *hUnit, DWORD dwArg, DWORD dwUnused)
-{
-	SkillsRedemptionAffect(ptGame, hMissile, hUnit, (int)dwArg, 0);
-}
-
 void __fastcall MissModeRadamentDeathLast(GAME *ptGame, UNIT *hMissile, UNIT *hUnit, DWORD dwArg, DWORD dwUnused)
 {
 	SkillsRedemptionAffect(ptGame, hMissile, hUnit, (int)dwArg, 1);
@@ -2290,7 +2285,7 @@ void __fastcall MissModeHitUnit(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, PFN
 	int nChance;
 	int i;
 
-#line 3911
+#line 3970
 	D2ASSERT(hTarget);
 	for (i = 0; i < (int)(sizeof(DAMAGE) / sizeof(DWORD)); i++)
 		((DWORD *)&tDamage)[i] = 0;
@@ -2364,7 +2359,7 @@ int __fastcall MissModeModeDefault(GAME *ptGame, UNIT *hMissile)
 	nSteps = (int)D2CommonPathGetSavedSteps(ptPath, &ptSteps);
 	hRoom = D2CommonUnitGetPathRoom(hMissile);
 	ptChart = &gptMissileModeChart[eMode];
-#line 3997
+#line 4056
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)gptMissileModeChart[eMode].pfnUnitTest), "gptMissileModeChart[eMode].pfnUnitTest");
 	for (i = 0; i < nSteps; i++)
 	{
@@ -2459,8 +2454,6 @@ int __fastcall MissModeCollide(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, BOOL
 			if (nPierce)
 			{
 				nNewHit = 2;
-				if (D2CommonMissileTestLastCollideUnit(hMissile, hTarget))
-					nNewHit = 0;
 				D2CommonMissileSetIndexedByte(hMissile, 1, nPierce - 1);
 			}
 			nHit = nNewHit;
@@ -2500,7 +2493,7 @@ int __fastcall MissModeCollide(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, BOOL
 Hit:
 		if (sgptMissileChart[eClass].pfnHit)
 		{
-#line 4224
+#line 4283
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptMissileChart[eClass].pfnHit), "sgptMissileChart[eClass].pfnHit");
 			nResult = sgptMissileChart[eClass].pfnHit(ptGame, hMissile, hTarget);
 			if (nResult & 4)
@@ -2540,7 +2533,7 @@ void __fastcall MissModeRun(GAME *ptGame, UNIT *hMissile, int eEventType)
 		SUnitFree(ptGame, hMissile);
 		return;
 	}
-#line 4274
+#line 4333
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptMissileChart[eClass].pfnMode), "sgptMissileChart[eClass].pfnMode");
 	if (sgptMissileChart[eClass].pfnMode(ptGame, hMissile) == 2)
 		SUnitFree(ptGame, hMissile);

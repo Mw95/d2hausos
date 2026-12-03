@@ -117,7 +117,7 @@ extern "C"
 	DWORD __cdecl FogOrdinal10110(...);
 	DWORD __cdecl FogOrdinal10111(...);
 	DWORD __cdecl FogOrdinal10112(...);
-	DWORD __cdecl FogOrdinal10113(...);
+	DWORD __cdecl FogOrdinal10113(DWORD, DWORD);
 	DWORD __stdcall FogOrdinal10114(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
 	DWORD __stdcall FogOrdinal10115(DWORD, DWORD, DWORD);
 	DWORD __stdcall FogOrdinal10116(DWORD, DWORD, DWORD);
@@ -127,9 +127,9 @@ extern "C"
 	DWORD __stdcall FogOrdinal10120(DWORD, DWORD, DWORD, DWORD);
 	DWORD __stdcall FogOrdinal10121(DWORD, DWORD);
 	DWORD __stdcall FogOrdinal10122(DWORD, DWORD, DWORD);
-	DWORD __stdcall FogOrdinal10123(DWORD, DWORD);
-	DWORD __stdcall FogOrdinal10124(DWORD, DWORD);
-	DWORD __stdcall FogOrdinal10125(DWORD, DWORD);
+	DWORD __stdcall FogOrdinal10123(DWORD, DWORD, DWORD, DWORD);
+	DWORD __stdcall FogOrdinal10124(DWORD, DWORD, DWORD, DWORD);
+	DWORD __stdcall FogOrdinal10125(DWORD, DWORD, DWORD, DWORD);
 	DWORD __stdcall FogOrdinal10126(DWORD, DWORD);
 	DWORD __stdcall FogOrdinal10127(DWORD, DWORD);
 	DWORD __stdcall FogOrdinal10128(DWORD, DWORD, DWORD);
@@ -153,16 +153,60 @@ extern "C"
 	DWORD __fastcall FogOrdinal10146(DWORD, DWORD);
 	DWORD __fastcall FogOrdinal10147(DWORD, DWORD);
 	DWORD __cdecl FogOrdinal10148(...);
-#define FogOrdinal10149 gdwBitMasks
-	extern __declspec(dllimport) DWORD FogOrdinal10149[];
+	extern __declspec(dllimport) CRITICAL_SECTION gcsCriticalSectionTimer;
 	DWORD __cdecl FogOrdinal10150(...);
 	DWORD __stdcall FogOrdinal10151(DWORD, DWORD);
-	DWORD __cdecl FogOrdinal10152(...);
+	DWORD __cdecl FogOrdinal10152(void *);
 	DWORD __cdecl FogOrdinal10153(...);
 	DWORD __cdecl FogOrdinal10154(...);
 	DWORD __stdcall FogOrdinal10155(DWORD, DWORD);
-	extern __declspec(dllimport) DWORD FogOrdinal10156[];
+	DWORD __stdcall FogOrdinal10156(DWORD, DWORD, DWORD);
+	DWORD __stdcall FogOrdinal10157(DWORD);
+	DWORD __stdcall FogOrdinal10158(DWORD);
+	DWORD __fastcall FogOrdinal10159(void);
+	DWORD __stdcall FogOrdinal10160(DWORD, DWORD, DWORD);
+	DWORD __fastcall FogOrdinal10161(void);
+	DWORD __fastcall FogOrdinal10162(void);
+	DWORD __fastcall FogOrdinal10163(void);
+	DWORD __fastcall FogOrdinal10164(void);
+	DWORD __stdcall FogOrdinal10165(DWORD);
+	DWORD __stdcall FogOrdinal10166(DWORD, DWORD);
+	DWORD __stdcall FogOrdinal10167(DWORD);
+	DWORD __fastcall FogOrdinal10168(DWORD);
+	DWORD __fastcall FogOrdinal10169(void);
+	DWORD __stdcall FogOrdinal10170(DWORD);
+	DWORD __cdecl FogOrdinal10171(...);
+	DWORD __cdecl FogOrdinal10172(...);
+	extern __declspec(dllimport) DWORD gdwBitMasks[];
+	extern __declspec(dllimport) DWORD gdwInvBitMasks[];
+	extern __declspec(dllimport) BOOL gfTimeCriticalSections;
+	extern __declspec(dllimport) __int64 gqwCriticalSectionTimer[];
 }
+
+#ifdef FOG_ENTER_CRITICAL_SECTION_LATE
+static __inline void FogEnterCriticalSection(CRITICAL_SECTION *ptLock, int nLine);
+#else
+__inline void FogEnterCriticalSection(CRITICAL_SECTION *ptLock, int nLine)
+{
+	if (gfTimeCriticalSections)
+	{
+		LARGE_INTEGER tStart;
+		LARGE_INTEGER tEnd;
+		__int64 qwTime;
+
+		QueryPerformanceCounter(&tStart);
+		EnterCriticalSection(ptLock);
+		QueryPerformanceCounter(&tEnd);
+		qwTime = tEnd.QuadPart - tStart.QuadPart;
+		EnterCriticalSection(&gcsCriticalSectionTimer);
+		gqwCriticalSectionTimer[nLine] += qwTime;
+		LeaveCriticalSection(&gcsCriticalSectionTimer);
+	}
+	else
+		EnterCriticalSection(ptLock);
+}
+#endif
+#define FOG_ENTER_CRITICAL_SECTION(ptLock) FogEnterCriticalSection(ptLock, __LINE__)
 
 #ifndef FogSafesockStartup
 #define FogSafesockStartup() \
@@ -677,9 +721,9 @@ extern "C"
 #endif
 
 #ifndef FogMemPoolSystemInit
-#define FogMemPoolSystemInit(pptPoolSystem, nLargestSize, nMaxPoolBlocks)              \
-	((DWORD(__cdecl *)(void *, DWORD, DWORD))FogOrdinal10109)((void *)(pptPoolSystem), \
-		(DWORD)(nLargestSize), (DWORD)(nMaxPoolBlocks))
+#define FogMemPoolSystemInit(pptPoolSystem, pszName, nLargestSize, nMaxPoolBlocks)                   \
+	((DWORD(__cdecl *)(void *, const char *, DWORD, DWORD))FogOrdinal10109)((void *)(pptPoolSystem), \
+		(const char *)(pszName), (DWORD)(nLargestSize), (DWORD)(nMaxPoolBlocks))
 #endif
 
 #ifndef FogMemPoolSystemDestroy
@@ -697,9 +741,9 @@ extern "C"
 	FogOrdinal10112((DWORD)(ptPoolSystem), (DWORD)(fDisable))
 #endif
 
-#ifndef FogMemNothing
-#define FogMemNothing() \
-	FogOrdinal10113()
+#ifndef FogMemPoolSystemDebug
+#define FogMemPoolSystemDebug(ptPoolSystem, nCommand) \
+	FogOrdinal10113((DWORD)(ptPoolSystem), (DWORD)(nCommand))
 #endif
 
 #ifndef FogQServerCreate
@@ -749,18 +793,18 @@ extern "C"
 #endif
 
 #ifndef FogQServerDisconnect
-#define FogQServerDisconnect(ptServer, hSocket) \
-	FogOrdinal10123((DWORD)(ptServer), (DWORD)(hSocket))
+#define FogQServerDisconnect(ptServer, hSocket, pszFile, nLine) \
+	FogOrdinal10123((DWORD)(ptServer), (DWORD)(hSocket), (DWORD)(pszFile), (DWORD)(nLine))
 #endif
 
 #ifndef FogQServerDisconnectAddress
-#define FogQServerDisconnectAddress(ptServer, dwAddress) \
-	FogOrdinal10124((DWORD)(ptServer), (DWORD)(dwAddress))
+#define FogQServerDisconnectAddress(ptServer, dwAddress, pszFile, nLine) \
+	FogOrdinal10124((DWORD)(ptServer), (DWORD)(dwAddress), (DWORD)(pszFile), (DWORD)(nLine))
 #endif
 
 #ifndef FogQServerClose
-#define FogQServerClose(ptServer, hSocket) \
-	FogOrdinal10125((DWORD)(ptServer), (DWORD)(hSocket))
+#define FogQServerClose(ptServer, hSocket, pszFile, nLine) \
+	FogOrdinal10125((DWORD)(ptServer), (DWORD)(hSocket), (DWORD)(pszFile), (DWORD)(nLine))
 #endif
 
 #ifndef FogQServerSetBlockHook
@@ -886,9 +930,9 @@ extern "C"
 	((BOOL)FogOrdinal10151((DWORD)(ptServer), (DWORD)(fBlocking)))
 #endif
 
-#ifndef FogMemZero
-#define FogMemZero() \
-	FogOrdinal10152()
+#ifndef FogMemPoolSystemGetSize
+#define FogMemPoolSystemGetSize(ptPoolSystem) \
+	FogOrdinal10152(ptPoolSystem)
 #endif
 
 #ifndef FogAsyncDataGetMemoryStatus
@@ -900,6 +944,16 @@ extern "C"
 #ifndef FogQServerSetAddressLimit
 #define FogQServerSetAddressLimit(ptServer, dwLimit) \
 	FogOrdinal10155((DWORD)(ptServer), (DWORD)(dwLimit))
+#endif
+
+#ifndef FogQServerValidate
+#define FogQServerValidate(ptServer, pszFile, nLine) \
+	FogOrdinal10156((DWORD)(ptServer), (DWORD)(pszFile), (DWORD)(nLine))
+#endif
+
+#ifndef FogQServerGetNumClients
+#define FogQServerGetNumClients(ptServer) \
+	((int)FogOrdinal10157((DWORD)(ptServer)))
 #endif
 
 #ifndef FogSafesockStartupRaw
@@ -1238,8 +1292,8 @@ extern "C"
 #ifndef FogMemPoolSystemDisableRaw
 #define FogMemPoolSystemDisableRaw FogOrdinal10112
 #endif
-#ifndef FogMemNothingRaw
-#define FogMemNothingRaw FogOrdinal10113
+#ifndef FogMemPoolSystemDebugRaw
+#define FogMemPoolSystemDebugRaw FogOrdinal10113
 #endif
 #ifndef FogQServerCreateRaw
 #define FogQServerCreateRaw FogOrdinal10114
@@ -1347,7 +1401,7 @@ extern "C"
 #define FogAsyncDataShutdownRaw FogOrdinal10148
 #endif
 #ifndef FoggdwBitMasks
-#define FoggdwBitMasks FogOrdinal10149
+#define FoggdwBitMasks gdwBitMasks
 #endif
 #ifndef FogSafesockGetFileOptionRaw
 #define FogSafesockGetFileOptionRaw FogOrdinal10150
@@ -1355,8 +1409,8 @@ extern "C"
 #ifndef FogQServerSetBlockingRaw
 #define FogQServerSetBlockingRaw FogOrdinal10151
 #endif
-#ifndef FogMemZeroRaw
-#define FogMemZeroRaw FogOrdinal10152
+#ifndef FogMemPoolSystemGetSizeRaw
+#define FogMemPoolSystemGetSizeRaw FogOrdinal10152
 #endif
 #ifndef FogAsyncDataGetFreeDiskSpaceRaw
 #define FogAsyncDataGetFreeDiskSpaceRaw FogOrdinal10153
@@ -1367,8 +1421,38 @@ extern "C"
 #ifndef FogQServerSetAddressLimitRaw
 #define FogQServerSetAddressLimitRaw FogOrdinal10155
 #endif
+#ifndef FogQServerValidateRaw
+#define FogQServerValidateRaw FogOrdinal10156
+#endif
+#ifndef FogQServerGetNumClientsRaw
+#define FogQServerGetNumClientsRaw FogOrdinal10157
+#endif
+#ifndef FogQServerGetNumMessagesRaw
+#define FogQServerGetNumMessagesRaw FogOrdinal10158
+#endif
+#ifndef FogStubIsActiveRaw
+#define FogStubIsActiveRaw FogOrdinal10159
+#endif
+#ifndef FogStubSetValueRaw
+#define FogStubSetValueRaw FogOrdinal10160
+#endif
+#ifndef FogStubFlushRaw
+#define FogStubFlushRaw FogOrdinal10161
+#endif
+#ifndef FogStubResetRaw
+#define FogStubResetRaw FogOrdinal10162
+#endif
+#ifndef FogStubBeginRaw
+#define FogStubBeginRaw FogOrdinal10163
+#endif
+#ifndef FogStubEndRaw
+#define FogStubEndRaw FogOrdinal10164
+#endif
+#ifndef FogQServerNothingRaw
+#define FogQServerNothingRaw FogOrdinal10165
+#endif
 #ifndef FoggdwInvBitMasks
-#define FoggdwInvBitMasks FogOrdinal10156
+#define FoggdwInvBitMasks gdwInvBitMasks
 #endif
 
 #endif

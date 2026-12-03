@@ -81,9 +81,9 @@ PTEXCELFILE __stdcall ExcelOpen(char *pBuffer, int nSize)
 
 void __stdcall ExcelFileFree(PTEXCELFILE ptFile)
 {
-#line 138
-	D2FREEPOOL(NULL, ptFile->pHeaderCells);
-#line 139
+#line 140
+	D2FREE2(ptFile->pHeaderCells);
+#line 141
 	D2FREEPOOL(NULL, ptFile);
 }
 
@@ -127,7 +127,7 @@ static inline DWORD ExcelMapColumns(PTEXCELFILE file, PTEXCELCOLDESC ptDataTable
 			for (i = 1; i < (DWORD)ptData->nLength; i++)
 			{
 				ptData++;
-#line 180
+#line 182
 				D2ASSERT(ptData->nType == EXCEL_TYPE_BYTE_OR);
 			}
 		}
@@ -135,7 +135,7 @@ static inline DWORD ExcelMapColumns(PTEXCELFILE file, PTEXCELCOLDESC ptDataTable
 	StormSMemZero(aptBuckets, 256 * sizeof(struct EXCELNAMENODE *));
 	for (ptData = ptDataTable; ptData->nType; ptData++)
 	{
-#line 188
+#line 190
 		D2ASSERT(nameCount < EXCELMAXCELLS);
 		ptName = &atNames[nameCount++];
 		pszName = ptData->pszName;
@@ -169,11 +169,7 @@ static inline DWORD ExcelMapColumns(PTEXCELFILE file, PTEXCELCOLDESC ptDataTable
 	for (i = 0, ptName = atNames; i < nameCount; i++, ptName++)
 	{
 		if (ptName->field_04)
-		{
-			if (ptName->field_08->nType != EXCEL_TYPE_OPTSTRING && ptName->field_08->nType != EXCEL_TYPE_OPTBYTE)
-				FogErrorManagerLog("Excel attribute '%s' not found in file", ptName->field_08->pszName);
 			awColumns[nColumns++] = (WORD)(ptName->field_08 - ptDataTable);
-		}
 	}
 	return nColumns;
 }
@@ -192,9 +188,9 @@ void __stdcall ExcelParseRecords(PTEXCELFILE file, PTEXCELCOLDESC ptDataTable, B
 	BYTE abCode[4];
 	int nValue;
 
-#line 248
+#line 256
 	D2ASSERT(nMemHgt > 0);
-#line 249
+#line 257
 	D2ASSERT(nMemSpan > 0);
 	nColumns = ExcelMapColumns(file, ptDataTable, awColumns);
 	data = (char *)file->pszFirstRow;
@@ -322,7 +318,7 @@ void __stdcall ExcelParseRecords(PTEXCELFILE file, PTEXCELCOLDESC ptDataTable, B
 				__assume(0);
 			}
 		}
-#line 345
+#line 353
 		D2ASSERT(*data == SYM_EOL);
 		data++;
 		pRecords += nMemSpan;

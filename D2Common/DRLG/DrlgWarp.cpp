@@ -204,7 +204,7 @@ int *__fastcall DrlgWarpGetList(DRLGACTCTX *ptAct, int nLevelId)
 
 	for (ptVisInfo = ptAct->ptVisInfo; ptVisInfo; ptVisInfo = ptVisInfo->ptNext)
 	{
-#line 419
+#line 413
 		D2WARN(ptVisInfo->eLevelId != LEVEL_ID_NONE);
 		if (nLevelId == ptVisInfo->eLevelId)
 			return ptVisInfo->anWarp;
@@ -222,7 +222,7 @@ int *__fastcall DrlgLevelGetWarpList(DRLGLEVEL *ptLevel)
 	nLevelId = (int)ptLevel->nLevelId;
 	for (; ptVisInfo; ptVisInfo = ptVisInfo->ptNext)
 	{
-#line 419
+#line 413
 		D2WARN(ptVisInfo->eLevelId != LEVEL_ID_NONE);
 		if (nLevelId == ptVisInfo->eLevelId)
 			return ptVisInfo->anWarp;
@@ -243,7 +243,7 @@ int __fastcall DrlgWarpGetWarp(DRLGLEVEL *ptLevel, BYTE bIndex)
 		if (!ptVisInfo) {
 			pnWarp = ((PTLEVELSREC)D2CommonLvlTblsGetLevelDef(nLevelId))->Warp;
 			break; }
-#line 419
+#line 413
 		D2WARN(ptVisInfo->eLevelId != LEVEL_ID_NONE);
 		if (nLevelId == ptVisInfo->eLevelId) {
 			pnWarp = ptVisInfo->anWarp;

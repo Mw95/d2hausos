@@ -2,12 +2,15 @@
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "Linklist.h"
+#include "Clients.h"
 #include "Game.h"
+#include "SCmd.h"
 #include "Task.h"
 
 #define NUM_TASKQUEUES		32
 #define TASK_INTERVAL		40
 #define TASK_EMPTYGAMETIME	300000
+#define TASK_MESSAGETIMEOUT	900
 
 struct TASKQUEUE
 {
@@ -76,14 +79,14 @@ static inline void TaskQueueDropTask(DWORD nQueue)
 	if (ptQueue)
 	{
 		ptTaskQTailLink = LinkListGetTail(&sgtQueues);
-#line 256
+#line 349
 		D2ASSERT(ptTaskQTailLink);
 		ptTailQueue = TASKQUEUEOF(ptTaskQTailLink);
 		if (ptTailQueue->nTasks == ptQueue->nTasks + 1)
 		{
 			sgatQueueCritSect[ptTailQueue->nIndex].Enter();
 			ptTaskBalanceLink = LinkListGetTail(&ptTailQueue->tTasks);
-#line 265
+#line 358
 			D2ASSERT(ptTaskBalanceLink);
 			LinkListUnlink(ptTaskBalanceLink);
 			sgatQueueCritSect[ptTailQueue->nIndex].Leave();
@@ -121,7 +124,7 @@ void __cdecl TaskFreeQueues(void)
 		if (sgaptQueue[i])
 		{
 			LinkListUnlink(&sgaptQueue[i]->tLink);
-#line 319
+#line 412
 			D2FREEPOOL(NULL, sgaptQueue[i]);
 			sgaptQueue[i] = NULL;
 		}
@@ -206,7 +209,7 @@ int __cdecl TaskCreateQueue(void)
 	sgatQueueCritSect[nIndex].Enter();
 	if (!sgaptQueue[nIndex])
 	{
-#line 348
+#line 441
 		ptNew = (TASKQUEUE *)D2ALLOCPOOL(NULL, sizeof(TASKQUEUE));
 		ptNew->nIndex = nIndex;
 		ptNew->nTasks = 0;
@@ -354,10 +357,26 @@ __inline void TaskQueueRequeue(DWORD nQueue, TASK *ptTask, int nDelay)
 	sgatQueueCritSect[ptQueue->nIndex].Leave();
 }
 
+static inline BOOL TaskGameCloseExpired(DWORD nQueue, TASK *ptTask, GAME *ptGame, DWORD dwGameId)
+{
+	if (TaskGameIsExpired(ptGame))
+	{
+		GameUnlock(ptGame);
+		GameClose(dwGameId);
+		return TRUE;
+	}
+	GameUnlock(ptGame);
+	TaskQueueRequeue(nQueue, ptTask, TASK_INTERVAL);
+	return FALSE;
+}
+
 static inline void TaskRunGameFrame(DWORD nQueue, TASK *ptTask)
 {
 	DWORD dwGameId;
 	GAME *ptGame;
+	CLIENT *ptClient;
+	CLIENT *ptNext;
+	DWORD dwNow;
 
 	dwGameId = ptTask->dwGameId;
 	ptGame = GameLockByHandle(dwGameId);
@@ -365,20 +384,27 @@ static inline void TaskRunGameFrame(DWORD nQueue, TASK *ptTask)
 		return;
 	GameUpdate(ptGame);
 	GameSendAllClientUpdates(ptGame, 0);
-	if (!TaskGameIsExpired(ptGame))
+	dwNow = FogAsyncDataGetTime();
+	if (dwNow - ptGame->dwMessageTick > TASK_MESSAGETIMEOUT)
 	{
+		for (ptClient = ptGame->ptClientList; ptClient; ptClient = ptNext)
+		{
+			ptNext = ptClient->ptNextInGame;
+			SCmdSendSysGameEnd(ptClient->dwClientId);
+			SCmdSendPumpEndNow(ptClient->dwClientId);
+			ClientsRemove(ptGame, ptClient->dwClientId);
+		}
 		GameUnlock(ptGame);
-		TaskQueueRequeue(nQueue, ptTask, TASK_INTERVAL);
-		return;
+		GameClose(dwGameId);
 	}
-	GameUnlock(ptGame);
-	GameClose(dwGameId);
+	else if (!TaskGameCloseExpired(nQueue, ptTask, ptGame, dwGameId))
+		return;
 	TaskQueueDropTask(nQueue);
 }
 
 void __fastcall TaskProcessGame(DWORD nQueue, TASK *ptTask)
 {
-#line 452
+#line 545
 	D2ASSERT(ptTask->eType == TASK_PROCESSGAME);
 	TaskRunGameFrame(nQueue, ptTask);
 }

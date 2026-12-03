@@ -17,7 +17,7 @@
 #include "SkillAma.h"
 #include "SkillBar.h"
 #include "Skills.h"
-
+typedef int SKILLBARUNUSED01; typedef int SKILLBARUNUSED02; typedef int SKILLBARUNUSED03; typedef int SKILLBARUNUSED04; typedef int SKILLBARUNUSED05; typedef int SKILLBARUNUSED06; typedef int SKILLBARUNUSED07; typedef int SKILLBARUNUSED08; typedef int SKILLBARUNUSED09; typedef int SKILLBARUNUSED10; typedef int SKILLBARUNUSED11; typedef int SKILLBARUNUSED12; typedef int SKILLBARUNUSED13; typedef int SKILLBARUNUSED14; typedef int SKILLBARUNUSED15; typedef int SKILLBARUNUSED16; typedef int SKILLBARUNUSED17; typedef int SKILLBARUNUSED18; typedef int SKILLBARUNUSED19; typedef int SKILLBARUNUSED20; typedef int SKILLBARUNUSED21; typedef int SKILLBARUNUSED22; typedef int SKILLBARUNUSED23; typedef int SKILLBARUNUSED24; typedef int SKILLBARUNUSED25; typedef int SKILLBARUNUSED26; typedef int SKILLBARUNUSED27; typedef int SKILLBARUNUSED28; typedef int SKILLBARUNUSED29; typedef int SKILLBARUNUSED30; typedef int SKILLBARUNUSED31; typedef int SKILLBARUNUSED32; typedef int SKILLBARUNUSED33; typedef int SKILLBARUNUSED34; typedef int SKILLBARUNUSED35; typedef int SKILLBARUNUSED36; typedef int SKILLBARUNUSED37; typedef int SKILLBARUNUSED38; typedef int SKILLBARUNUSED39; typedef int SKILLBARUNUSED40; typedef int SKILLBARUNUSED41; typedef int SKILLBARUNUSED42; typedef int SKILLBARUNUSED43; typedef int SKILLBARUNUSED44; typedef int SKILLBARUNUSED45;
 #define SKILL_BARBARIAN_START	126
 #define NUM_BARBARIAN_SKILLS	30
 #define STATE_TAUNT				27
@@ -352,6 +352,11 @@ void __fastcall SkillsShoutApply(GAME *ptGame, UNIT *hTarget, UNIT *hOwner, int 
 	D2CommonStatsListSetValueB(hList, 171, D2CommonSkillsCalcParamOneByLevel(SKILL_SHOUT, nLevel));
 	D2CommonStatsSetListEndFrame(hList, nEndFrame);
 	EventAdd(ptGame, hTarget, 12, nEndFrame);
+}
+
+void __fastcall PlrMsgStateEnd(UNIT *hUnit, DWORD dwState)
+{
+	D2CommonStatsUnitSetActiveStateBit(hUnit, dwState, 0);
 }
 
 BOOL __fastcall SkillsShout(GAME *ptGame, UNIT *hUnit, int nLevel)
@@ -823,7 +828,10 @@ __inline BOOL SkillsLeapAttackHit(GAME *ptGame, UNIT *hUnit, int nLevel)
 		return FALSE;
 	for (i = 0; i < (int)(sizeof(DAMAGE) / sizeof(DWORD)); i++)
 		((DWORD *)&tDamage)[i] = 0;
-	tDamage.wFlags = 9;
+	if (hUnit->eType == UNIT_PLAYER)
+		tDamage.wFlags = SUnitDmgHit(ptGame, hUnit, hTarget, D2CommonSkillsCalcToHitByLevel(SKILL_LEAP_ATTACK, nLevel)) | 8;
+	else
+		tDamage.wFlags = 9;
 	tDamage.dwDamagePercent = D2CommonSkillsCalcParamThreeByLevel(SKILL_LEAP_ATTACK, nLevel);
 	tDamage.dwHitClass = D2CommonUnitGetStateByte(hUnit);
 	SUnitDmgHold(ptGame, hUnit, hTarget, &tDamage);
@@ -846,7 +854,7 @@ BOOL __fastcall SkillsLeapAttack(GAME *ptGame, UNIT *hUnit, int nLevel)
 
 	hSkill = D2CommonSkillsFindByKey(hUnit, SKILL_LEAP_ATTACK);
 	dwFlags = D2CommonSkillsGetNodeFlags(hSkill);
-#line 1146
+#line 1154
 	D2ASSERT(hSkill);
 	if (dwFlags & 256)
 	{
@@ -1164,9 +1172,9 @@ BOOL __fastcall SkillsWhirlwindStart(GAME *ptGame, UNIT *hPlayer  , int nLevel)
 
 	hSkill = D2CommonSkillsFindByKey(hPlayer, SKILL_WHIRLWIND);
 	ptPath = hPlayer->ptPath;
-#line 1540
+#line 1548
 	D2ASSERT(UnitGetType (hPlayer) == UNIT_PLAYER);
-#line 1541
+#line 1549
 	D2ASSERT(hSkill);
 	if (!SkillsGetTargetSpot(ptGame, hPlayer, &nX, &nY))
 		return FALSE;
@@ -1181,12 +1189,12 @@ BOOL __fastcall SkillsWhirlwindStart(GAME *ptGame, UNIT *hPlayer  , int nLevel)
 		return FALSE;
 	}
 	ptStats = (CHARSTATSTXT *)D2CommonDataTblsGetCharStats(hPlayer->dwClassId);
-#line 1565
+#line 1573
 	D2ASSERT(ptStats);
 	D2CommonPathSetVelocity(ptPath, (DWORD)ptStats->WalkVelocity << 8);
 	D2CommonPathSetCollisionTestMask(ptPath, 1025);
 	nLength = (int)D2CommonPathGetSteps(ptPath, &ptPoints);
-#line 1574
+#line 1582
 	D2ASSERT(nLength);
 	nX = ptPoints[nLength - 1].wX;
 	nY = ptPoints[nLength - 1].wY;
@@ -1217,7 +1225,7 @@ BOOL __fastcall SkillsWhirlwind(GAME *ptGame, UNIT *hUnit, int nLevel)
 
 	hSkill = D2CommonSkillsFindByKey(hUnit, SKILL_WHIRLWIND);
 	ptPath = hUnit->ptPath;
-#line 1609
+#line 1617
 	D2ASSERT(hSkill);
 	nX = (int)D2CommonSkillsGetNodeScratchC(hSkill);
 	nY = (int)D2CommonSkillsGetNodeScratchD(hSkill);
@@ -1239,6 +1247,8 @@ BOOL __fastcall SkillsWhirlwind(GAME *ptGame, UNIT *hUnit, int nLevel)
 		nHits = (int)D2CommonSkillsGetTypeParamThree(SKILL_WHIRLWIND);
 		for (nHit = 0; nHit < nHits; nHit++)
 		{
+			if (SUnitIsDead(hUnit))
+				break;
 			hTarget = SkillsFindNext(ptGame, hUnit, D2CommonSkillsGetNodeScratchE(hSkill), 5, 0);
 			if (!hTarget)
 				break;
@@ -1249,8 +1259,8 @@ BOOL __fastcall SkillsWhirlwind(GAME *ptGame, UNIT *hUnit, int nLevel)
 			tDamage.dwDamagePercent = D2CommonSkillsCalcParamOneByLevel(SKILL_WHIRLWIND, nLevel);
 			SUnitDmgHold(ptGame, hUnit, hTarget, &tDamage);
 			SUnitDmgDeliver(ptGame, hUnit, hTarget);
-			if (SUnitIsDead(hUnit))
-				break;
+			if (!D2CommonStatsUnitGetValue(hTarget, 6) && !SUnitIsDead(hTarget))
+				D2CommonStatsUnitSetValue(hTarget, 6, 1);
 		}
 	}
 	return TRUE;
@@ -1370,14 +1380,14 @@ BOOL __fastcall SkillsConcentrate(GAME *ptGame, UNIT *hUnit, int nLevel)
 
 BOOL __fastcall SkillsBarStart(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nLevel)
 {
-#line 1888
+#line 1907
 	D2ASSERT(nSkillId >= SKILL_BARBARIAN_START);
-#line 1889
+#line 1908
 	D2ASSERT(nSkillId - SKILL_BARBARIAN_START < NUM_BARBARIAN_SKILLS);
 	if (!SkillsHasMana(hUnit))
 		return FALSE;
 	if (sgptSkillChart[nSkillId - SKILL_BARBARIAN_START].pfnStart) {
-#line 1896
+#line 1915
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptSkillChart[nSkillId - SKILL_BARBARIAN_START].pfnStart),
 			"sgptSkillChart[nSkillId - SKILL_BARBARIAN_START].pfnStart");
 		if (sgptSkillChart[nSkillId - SKILL_BARBARIAN_START].pfnStart(ptGame, hUnit, nLevel))
@@ -1387,7 +1397,7 @@ BOOL __fastcall SkillsBarStart(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nL
 	}
 	return TRUE;
 }
-#line 1904
+#line 1923
 
 BOOL __fastcall SkillsBarUse(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel)
 {
@@ -1395,13 +1405,13 @@ BOOL __fastcall SkillsBarUse(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel
 	int nBarSkillId;
 
 	nBarSkillId = nSkillId - SKILL_BARBARIAN_START;
-#line 1918
+#line 1937
 	D2ASSERT(nBarSkillId >= 0);
-#line 1919
+#line 1938
 	D2ASSERT(nBarSkillId < NUM_BARBARIAN_SKILLS);
 	if (sgptSkillChart[nBarSkillId].pfnUse)
 	{
-#line 1922
+#line 1941
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptSkillChart[nBarSkillId].pfnUse),
 			"sgptSkillChart[nBarSkillId].pfnUse");
 		if (sgptSkillChart[nBarSkillId].pfnUse(ptGame, hUnit, nLevel)) {

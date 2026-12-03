@@ -22,19 +22,18 @@ void __fastcall GlideFillSpan(int nX1, int nY1, int nX2, int nY2, BYTE bColor, i
 	GLVERTEX atVertex[4];
 	DWORD dwColor;
 
-	nX1 = GlideClampTo(nX1, gnScreenWidth - 1);
-	nX2 = GlideClampTo(nX2, gnScreenWidth - 1);
+	nX1 = GlideClampTo(nX1, gnScreenWidth);
+	nX2 = GlideClampTo(nX2, gnScreenWidth);
 	if (nX1 == nX2)
 		return;
-	nY1 = GlideClampTo(nY1, gnScreenHeight - 1);
-	nY2 = GlideClampTo(nY2, gnScreenHeight - 1);
+	nY1 = GlideClampTo(nY1, gnScreenHeight);
+	nY2 = GlideClampTo(nY2, gnScreenHeight);
 	if (nY2 == nY1)
 		return;
 #line 41
 	D2ASSERT(nY2 > nY1);
 	GlideSetColorCombine(2);
 	GlideSetAlphaMode(4);
-	GlideSetFilterMode(1);
 	grChromakeyMode(0);
 	atVertex[0].flX = (float)nX1;
 	atVertex[0].flY = (float)nY1;
@@ -84,19 +83,18 @@ void __fastcall GlideFillSpanAlpha(int nX1, int nY1, int nX2, int nY2, BYTE bCol
 {
 	GLVERTEX atVertex[4];
 
-	nX1 = GlideClampTo(nX1, gnScreenWidth - 1);
-	nX2 = GlideClampTo(nX2, gnScreenWidth - 1);
+	nX1 = GlideClampTo(nX1, gnScreenWidth);
+	nX2 = GlideClampTo(nX2, gnScreenWidth);
 	if (nX1 == nX2)
 		return;
-	nY1 = GlideClampTo(nY1, gnScreenHeight - 1);
-	nY2 = GlideClampTo(nY2, gnScreenHeight - 1);
+	nY1 = GlideClampTo(nY1, gnScreenHeight);
+	nY2 = GlideClampTo(nY2, gnScreenHeight);
 	if (nY2 == nY1)
 		return;
-#line 98
+#line 97
 	D2ASSERT(nY2 > nY1);
 	GlideSetColorCombine(2);
 	GlideSetAlphaMode(4);
-	GlideSetFilterMode(1);
 	grChromakeyMode(0);
 	atVertex[0].flX = (float)nX1;
 	atVertex[0].flY = (float)nY1;
@@ -130,11 +128,11 @@ void __fastcall GlideDrawLine(int nX1, int nY1, int nX2, int nY2, BYTE bColor, B
 
 	if (nX2 < 0 && nX1 < 0)
 		return;
-	if (nX2 >= gnScreenWidth && nX1 >= gnScreenWidth)
+	if (nX2 > gnScreenWidth && nX1 > gnScreenWidth)
 		return;
 	if (nY2 < 0 && nY1 < 0)
 		return;
-	if (nY2 >= gnScreenHeight && nY1 >= gnScreenHeight)
+	if (nY2 > gnScreenHeight && nY1 > gnScreenHeight)
 		return;
 	dwColor = GlidePaletteColor(bColor);
 	GlideSetColorCombine(2);
@@ -145,7 +143,6 @@ void __fastcall GlideDrawLine(int nX1, int nY1, int nX2, int nY2, BYTE bColor, B
 		GlideSetAlphaMode(4);
 		dwColor = (dwColor & 0xFFFFFF00) | bAlpha;
 	}
-	GlideSetFilterMode(1);
 	grChromakeyMode(0);
 	grConstantColorValue(dwColor);
 	if (nX1 == nX2 && nY1 == nY2)
@@ -184,9 +181,9 @@ void __fastcall GlideDrawDiamond(const RECT *prc, BYTE bColor)
 	int nLeft;
 	int nTop;
 
-#line 188
+#line 185
 	D2ASSERT(prc->left <= prc->right);
-#line 189
+#line 186
 	D2ASSERT(prc->top <= prc->bottom);
 	nLeft = prc->left;
 	nTop = prc->top;
@@ -213,9 +210,9 @@ void __fastcall GlideDrawFrame(const RECT *prc, BYTE bColor)
 	int nY1;
 	int nY2;
 
-#line 226
+#line 223
 	D2ASSERT(prc->left <= prc->right);
-#line 227
+#line 224
 	D2ASSERT(prc->top <= prc->bottom);
 	nLeft = GlideClampTo(prc->left, gnScreenWidth - 1);
 	nRight = GlideClampTo(prc->right, gnScreenWidth - 1);
@@ -225,7 +222,7 @@ void __fastcall GlideDrawFrame(const RECT *prc, BYTE bColor)
 	nY2 = GlideClampTo(prc->bottom, gnScreenHeight - 1);
 	if (nY2 == nY1)
 		return;
-#line 243
+#line 240
 	D2ASSERT(nY2 > nY1);
 	GlideDrawLine(nLeft, nY1, nRight, nY1, bColor, 255);
 	GlideDrawLine(nRight, nY1, nRight, nY2, bColor, 255);
@@ -235,9 +232,9 @@ void __fastcall GlideDrawFrame(const RECT *prc, BYTE bColor)
 
 void __fastcall GlideFillRect(const RECT *prc, BYTE bColor)
 {
-#line 259
+#line 256
 	D2ASSERT(prc->left <= prc->right);
-#line 260
+#line 257
 	D2ASSERT(prc->top <= prc->bottom);
 	GlideFillSpan(prc->left, prc->top, prc->right, prc->bottom, bColor, 5);
 }

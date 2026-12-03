@@ -82,7 +82,7 @@ void __fastcall A1Q2Init(QUEST *pQuest  )
 	pQuest->ptNpcTables = sgtA1Q2Npcs;
 	pQuest->eFilter = 2;
 	pQuest->bCallbacksEnabled = 1;
-#line 637
+#line 639
 	pRecord = (A1Q2RECORD *)D2ALLOCPOOL(pQuest->ptGame->pMemPool, sizeof(A1Q2RECORD));
 	pQuest->pQuestRecord = pRecord;
 	pQuest->pStatusFilter = NULL;
@@ -232,20 +232,15 @@ void __fastcall A1Q2Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 	}
 }
 
-void __fastcall A1Q2PlayerLeft(QUEST *pQuest  , QUESTPARAM *pqParam )
-{
-	QuestsPlayersRemove(&pQuest->tPlayers, pqParam->hPlayer->dwId);
-}
-
 void __fastcall A1Q2UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A1Q2RECORD *pRecord;
 
 	if (!pQuest->bActive)
 		return;
-#line 445
+#line 447
 	QuestsDebugMessage(pQuest->ptGame, "killed boss for quest", D2_THIS_FILE, __LINE__);
-#line 446
+#line 448
 	QuestsSetState(pQuest, 4, D2_THIS_FILE, __LINE__);
 	pRecord = (A1Q2RECORD *)pQuest->pQuestRecord;
 	pRecord->field_01 = 1;
@@ -273,6 +268,7 @@ BOOL __fastcall A1Q2KilledNear(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	GAMEROOM *hRoom;
 	GAMEROOM *hBossRoom;
+	GAMEROOM *hPlayerRoom;
 	GAMEROOM **phNear;
 	DWORD dwNear;
 	DWORD i;
@@ -294,7 +290,10 @@ BOOL __fastcall A1Q2KilledNear(GAME *ptGame  , UNIT *hUnit , void *pArg)
 		fNear = FALSE;
 		if (hRoom != hBossRoom)
 		{
-			D2CommonDungeonRoomGetNear(D2CommonUnitGetPathRoom(hUnit), &phNear, &dwNear);
+			hPlayerRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
+#line 334
+			D2ASSERT(hPlayerRoom);
+			D2CommonDungeonRoomGetNear(hPlayerRoom, &phNear, &dwNear);
 			for (i = 0; i < dwNear; i++)
 			{
 				if (phNear[i] == hBossRoom)
@@ -371,7 +370,7 @@ void __fastcall A1Q2ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 		bUpdate = FALSE;
 		if (pQuest->bState < 3)
 		{
-#line 487
+#line 489
 			QuestsSetState(pQuest, 3, D2_THIS_FILE, __LINE__);
 			pQuest->bStatusFlags = 0;
 			bUpdate = TRUE;
@@ -399,7 +398,7 @@ void __fastcall A1Q2ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 		return;
 	if (D2CommonStepTestGridBit(pRecord, pQuest->eFilter, 1) == 1)
 		return;
-#line 517
+#line 519
 	QuestsSetState(pQuest, 3, D2_THIS_FILE, __LINE__);
 	SUnitIterate(pQuest->ptGame, 0, NULL, A1Q2UpdatePlayer);
 }
@@ -410,7 +409,7 @@ BYTE __fastcall A1Q2Sequence(QUEST *pQuestInfo  )
 
 	if (!pQuestInfo->bState && pQuestInfo->bActive == 1)
 	{
-#line 558
+#line 560
 		QuestsSetState(pQuestInfo, 1, D2_THIS_FILE, __LINE__);
 		return TRUE;
 	}
@@ -419,7 +418,7 @@ BYTE __fastcall A1Q2Sequence(QUEST *pQuestInfo  )
 	pNextQuest = QuestsFind(pQuestInfo->ptGame, (int)pQuestInfo->dwNextQuestId);
 	if (pNextQuest)
 	{
-#line 569
+#line 571
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)pQuestInfo->pSequence), "pQuestInfo->pSequence");
 		return pNextQuest->pSequence(pNextQuest);
 	}

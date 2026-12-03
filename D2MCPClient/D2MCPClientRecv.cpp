@@ -384,6 +384,13 @@ BOOL __fastcall D2MCPOnNews(BYTE *pbMsg, DWORD dwLength)
 	return TRUE;
 }
 
+BOOL __fastcall D2MCPOnQueuePosition(BYTE *pbMsg, DWORD dwLength)
+{
+	D2MCPSetQueuePosition(*(DWORD *)&pbMsg[1]);
+	D2MCPSetQueueReply(TRUE);
+	return TRUE;
+}
+
 static D2MCPRECV sgapfnPollHandlers[D2MCP_NUM_MESSAGES] =
 {
 	D2MCPOnNothing,
@@ -405,6 +412,8 @@ static D2MCPRECV sgapfnPollHandlers[D2MCP_NUM_MESSAGES] =
 	D2MCPOnAddressReply,
 	D2MCPOnLadderChunk,
 	D2MCPOnNews,
+	NULL,
+	D2MCPOnQueuePosition,
 };
 
 static D2MCPRECV sgapfnSocketHandlers[D2MCP_NUM_MESSAGES] =
@@ -413,6 +422,7 @@ static D2MCPRECV sgapfnSocketHandlers[D2MCP_NUM_MESSAGES] =
 	D2MCPOnHandshakeReply,
 	NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
 	NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+	NULL, NULL,
 };
 
 BOOL __fastcall D2MCPDispatchPoll(BYTE *pbMsg, DWORD dwLength)

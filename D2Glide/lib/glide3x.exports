@@ -21,6 +21,7 @@ grGlideInit@0 42
 grGlideShutdown@0 45
 grLfbLock@24 48
 grLfbUnlock@8 50
+grLoadGammaTable@16 54
 grSstSelect@4 62
 grSstWinClose@4 64
 grSstWinOpen@28 65
@@ -32,4 +33,3 @@ grTexMaxAddress@4 77
 grTexMinAddress@4 78
 grTexSource@16 83
 grVertexLayout@12 85
-guGammaCorrectionRGB@12 93

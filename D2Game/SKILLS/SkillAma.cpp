@@ -353,9 +353,6 @@ BOOL __fastcall SkillsImpaleStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 						if ((int)D2CommonSeedRand(&hUnit->tSeed, 100) < nChance)
 						{
 							nLeft = D2CommonStatsUnitGetValue(hWeapon, STAT_DURABILITY) - nLoss;
-#line 364
-							D2ASSERTMSG(nLoss > 0, "Durability loss for Impale should never be less "
-								"than zero!\nTell Ted Bisson!");
 							if (nLeft < 0 || nLeft == 0)
 								ITEMSModeBreakItem(ptGame, hUnit, hWeapon);
 							else
@@ -554,6 +551,8 @@ BOOL __fastcall SkillsStrafe(GAME *ptGame, UNIT *hUnit, int nLevel)
 		return FALSE;
 	dwSkillId = D2CommonSkillsGetNodeType(dwSkill);
 	nLeft = (int)D2CommonSkillsGetNodeScratchC(dwSkill);
+	if (!nLeft)
+		return FALSE;
 	dwId = D2CommonSkillsGetNodeScratchE(dwSkill);
 	hTarget = SUnitFind(ptGame, D2CommonSkillsGetNodeScratchD(dwSkill), dwId);
 	if (!hTarget)
@@ -579,9 +578,9 @@ BOOL __fastcall SkillsStrafe(GAME *ptGame, UNIT *hUnit, int nLevel)
 	tCreate.dwModifyArg = (DWORD)nPercent;
 	MissilesCreate(ptGame, &tCreate);
 	nLeft--;
+	D2CommonSkillsSetNodeScratchC(dwSkill, nLeft);
 	if (!nLeft)
 		return FALSE;
-	D2CommonSkillsSetNodeScratchC(dwSkill, nLeft);
 	if (hTarget)
 		hNext = SkillsFindNext(ptGame, hUnit, hTarget->dwId, D2CommonSkillsGetTypeParamFive(dwSkillId), 0);
 	else
@@ -820,7 +819,7 @@ BOOL __fastcall SkillsValkyrie(GAME *ptGame, UNIT *hUnit, int nLevel)
 	for (i = 0; i < 2; i++)
 	{
 		ptInitItem = &sgatValkyrieItems[i];
-#line 996
+#line 999
 		D2ASSERT(ptInitItem);
 		if (!SkillsValkyrieFindItem(ptInitItem, &dwClass))
 			continue;
@@ -830,7 +829,7 @@ BOOL __fastcall SkillsValkyrie(GAME *ptGame, UNIT *hUnit, int nLevel)
 		if (!ptInitItem->bLocation)
 			continue;
 		fRet = ITEMSModeEquipCursorItem(ptGame, hPet, hItem->dwId, D2CommonITEMSGetCategoryRaw((DWORD)hItem), TRUE, &nResult);
-#line 1012
+#line 1015
 		D2ASSERT(fRet);
 		D2CommonStatsUnitSetValue(hItem, STAT_DURABILITY, D2CommonStatsUnitCalcMaxDurability(hItem));
 	}
@@ -852,18 +851,18 @@ BOOL __fastcall SkillsAmaMissileStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 		return FALSE; }
 	return TRUE;
 }
-#line 1035
+#line 1038
 
 BOOL __fastcall SkillsAmaStart(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nLevel)
 {
-#line 1188
+#line 1191
 	D2ASSERT(nSkillId >= SKILL_AMAZON_START);
-#line 1189
+#line 1192
 	D2ASSERT(nSkillId - SKILL_AMAZON_START < NUM_AMAZON_SKILLS);
 	if (!SkillsHasMana(hUnit))
 		return FALSE;
 	if (sgptSkillChart[nSkillId - SKILL_AMAZON_START].pfnStart) {
-#line 1195
+#line 1198
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptSkillChart[nSkillId - SKILL_AMAZON_START].pfnStart),
 			"sgptSkillChart[nSkillId - SKILL_AMAZON_START].pfnStart");
 		if (sgptSkillChart[nSkillId - SKILL_AMAZON_START].pfnStart(ptGame, hUnit, nLevel))
@@ -873,7 +872,7 @@ BOOL __fastcall SkillsAmaStart(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nL
 	}
 	return TRUE;
 }
-#line 1203
+#line 1206
 
 BOOL __fastcall SkillsAmaUse(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel)
 {
@@ -881,13 +880,13 @@ BOOL __fastcall SkillsAmaUse(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel
 	int nAmaSkillId;
 
 	nAmaSkillId = nSkillId - SKILL_AMAZON_START;
-#line 1217
+#line 1220
 	D2ASSERT(nAmaSkillId >= 0);
-#line 1218
+#line 1221
 	D2ASSERT(nAmaSkillId < NUM_AMAZON_SKILLS);
 	if (sgptSkillChart[nAmaSkillId].pfnUse)
 	{
-#line 1221
+#line 1224
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptSkillChart[nAmaSkillId].pfnUse),
 			"sgptSkillChart[nAmaSkillId].pfnUse");
 		if (sgptSkillChart[nAmaSkillId].pfnUse(ptGame, hUnit, nLevel)) {

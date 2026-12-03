@@ -105,7 +105,7 @@ void __fastcall UIUseItemShutdown(void)
 			UIDialogDestroy(sghUseItemDialog);
 			sghUseItemDialog = NULL;
 		}
-		UIChangeState(14, 1);
+		UIChangeState(14, 1, 0);
 	}
 	if (sghUseItemUpgrade)
 	{
@@ -144,15 +144,14 @@ void __fastcall UIUseItemCancel(void)
 	else
 		UINPCMenuEndInteractionCopy();
 	sgdwUseItem1014391c = 0;
-	dwInv = UnitGetPlayer()->ptInventory;
-	UIUseItemToggleItem((UNIT *)D2CommonINVENTORYGetCursorItemRaw(dwInv));
+	UIUseItemToggleItem((UNIT *)D2CommonINVENTORYGetCursorItemRaw(dwInv = UnitGetPlayer()->ptInventory));
 	WndProcUnregister(D2gfxWindowGetHandle(), sgatUseItemHandlers, 8);
 	if (sghUseItemDialog)
 	{
 		UIDialogDestroy(sghUseItemDialog);
 		sghUseItemDialog = NULL;
 	}
-	UIChangeState(14, 1);
+	UIChangeState(14, 1, 0);
 }
 
 void __stdcall UIUseItemOnMouseUp(_PARAMS *ptMsg)
@@ -329,7 +328,7 @@ void __stdcall UIUseItemOnKeyClose(_PARAMS *ptMsg)
 		UIDialogDestroy(sghUseItemDialog);
 		sghUseItemDialog = NULL;
 	}
-	UIChangeState(14, 1);
+	UIChangeState(14, 1, 0);
 }
 
 void __stdcall UIUseItemOnChar(_PARAMS *ptMsg)
@@ -369,7 +368,7 @@ void __fastcall UIUseItemDrawPanel(void)
 				UIDialogDestroy(sghUseItemDialog);
 				sghUseItemDialog = NULL;
 			}
-			UIChangeState(14, 1);
+			UIChangeState(14, 1, 0);
 			return;
 		}
 		dwFont = D2WinFontSet(1);
@@ -489,17 +488,17 @@ static void UIUseItemClosePanel(void)
 		UIDialogDestroy(sghUseItemDialog);
 		sghUseItemDialog = NULL;
 	}
-	UIChangeState(14, 1);
+	UIChangeState(14, 1, 0);
 }
 
 static void UIUseItemOpenPanel(void)
 {
-	UICloseOpenPanels(0);
+	UICloseOpenPanels(0, 0);
 	sgdwUseItem1014391c = 1;
 	sgdwUseItem10143930 = GetTickCount();
 	WndProcRegister(D2gfxWindowGetHandle(), sgatUseItemHandlers, 8);
 	UIInvSetUseItemMode();
-	if (!UIChangeState(14, 0))
+	if (!UIChangeState(14, 0, 0))
 	{
 		if (sgdwUseItemMode == 0)
 			MsgSendCommandFourDwords(68, UnitGetPlayer()->dwId, sgdwUseItem10143924, 0, 2);
@@ -575,12 +574,12 @@ void __fastcall UIUseItemOpenFromNpcMenu(DWORD dwArg)
 
 	sgdwUseItem10143920 = dwArg;
 	sgdwUseItemMode = 1;
-	UICloseOpenPanels(0);
+	UICloseOpenPanels(0, 0);
 	sgdwUseItem1014391c = 1;
 	sgdwUseItem10143930 = GetTickCount();
 	WndProcRegister(D2gfxWindowGetHandle(), sgatUseItemHandlers, 8);
 	UIInvSetUseItemMode();
-	if (!UIChangeState(14, 0))
+	if (!UIChangeState(14, 0, 0))
 	{
 		if (sgdwUseItemMode == 0)
 			MsgSendCommandFourDwords(68, UnitGetPlayer()->dwId, sgdwUseItem10143924, 0, 2);
@@ -596,7 +595,7 @@ void __fastcall UIUseItemOpenFromNpcMenu(DWORD dwArg)
 			UIDialogDestroy(sghUseItemDialog);
 			sghUseItemDialog = NULL;
 		}
-		UIChangeState(14, 1);
+		UIChangeState(14, 1, 0);
 		return;
 	}
 	GameButtonsRelease();

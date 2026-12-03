@@ -224,6 +224,8 @@ static void __fastcall SkillsAmaOnStrafeUse(UNIT *ptUnit, int nLevel)
 		return;
 	dwId = D2CommonSkillsGetNodeType(hSkill);
 	nLeft = (int)D2CommonSkillsGetNodeScratchC(hSkill);
+	if (!nLeft)
+		return;
 	ptTarget = UnitGetFromId(D2CommonSkillsGetNodeScratchE(hSkill), D2CommonSkillsGetNodeScratchD(hSkill));
 
 	if (!ptTarget)
@@ -246,9 +248,10 @@ static void __fastcall SkillsAmaOnStrafeUse(UNIT *ptUnit, int nLevel)
 	tCreate.nDX = nX;
 	tCreate.nDY = nY;
 	MissileSpawnFromArgs(&tCreate);
-	if (!--nLeft)
-		return;
+	nLeft--;
 	D2CommonSkillsSetNodeScratchC(hSkill, nLeft);
+	if (!nLeft)
+		return;
 	if (ptTarget)
 		ptNext = SkillsFindNextUnitInRange(ptUnit, ptTarget->dwId, (int)D2CommonSkillsGetTypeParamFive(dwId), 0);
 	else
@@ -461,7 +464,7 @@ void __fastcall SkillsAmaOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
 
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	nSkillId -= SKILL_AMAZON_FIRST;
-#line 654
+#line 657
 	D2ASSERT(nSkillId >= 0 && nSkillId < NUM_AMAZON_SKILLS);
 	if (!hSkill)
 		return;
@@ -485,7 +488,7 @@ void __fastcall SkillsAmaOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel)
 {
 
 	nSkillId -= SKILL_AMAZON_FIRST;
-#line 684
+#line 687
 	D2ASSERT(nSkillId >= 0 && nSkillId < NUM_AMAZON_SKILLS);
 	if (sgatAmazonSkills[nSkillId].pfnStart && !sgatAmazonSkills[nSkillId].pfnStart(ptUnit, nLevel))
 	{

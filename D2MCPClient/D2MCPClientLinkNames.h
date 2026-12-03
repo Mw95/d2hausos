@@ -66,11 +66,18 @@
 #define D2MCPOnLadderChunk D2MCPOnLadderChunk_za9u
 #define D2MCPGetStatusReplyFourth D2MCPGetStatusReplyFourth_x
 #define D2MCPSetStatusReplyFirst D2MCPSetStatusReplyFirst_k
-#define D2MCPGetAddressReply D2MCPGetAddressReply_w
+#define D2MCPGetAddressReply D2MCPGetAddressReply_00
 #define D2MCPOnCallbackFirst D2MCPOnCallbackFirst_kx4
 #define D2MCPOnSelectCharacterReply D2MCPOnSelectCharacterReply_bo
 #define D2MCPGetStatusReplyFirst D2MCPGetStatusReplyFirst_l
 #define D2MCPGetStatusReplyThird D2MCPGetStatusReplyThird_9rf
 #define D2MCPConnect D2MCPConnect_w
+
+#define D2MCPOnQueuePosition D2MCPOnQueuePosition_44
+#define D2MCPSetQueuePosition D2MCPSetQueuePosition_02t
+#define D2MCPSetQueueReply D2MCPSetQueueReply_l1bo
+#define D2MCPGetQueueReply D2MCPGetQueueReply_10k5
+#define ToMCPSendQueueCancel ToMCPSendQueueCancel_41x
+#define D2MCPGetQueuePosition D2MCPGetQueuePosition_ay
 
 #endif

@@ -464,7 +464,7 @@ void __fastcall MissilesSendToClient(CLIENT *ptClient, GAME *ptGame, UNIT *hMiss
 	if (!((MISSILESTXT *)D2CommonMissileTblsGetMissile(hMissile->dwClassId))->ClientSend)
 		return;
 	memset(&tPacket, 0, sizeof(tPacket));
-	tPacket.bCmd = 102;
+	tPacket.bCmd = 115;
 	tPacket.wClass = (WORD)D2CommonMissileGetClassId(hMissile);
 	tPacket.nX = D2CommonUnitGetX(hMissile);
 	tPacket.nY = D2CommonUnitGetY(hMissile);

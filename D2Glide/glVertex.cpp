@@ -19,8 +19,9 @@ void __fastcall GlideVertexClose(void)
 {
 	if (gpbLightTable)
 	{
-#line 28
+#line 30
 		D2FREE2(gpbLightTable);
+		gpbLightTable = NULL;
 	}
 }
 

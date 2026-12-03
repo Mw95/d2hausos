@@ -636,7 +636,7 @@ static __inline void UnitStartAnimSequence(PTUNIT ptUnit)
 	DWORD dwOut4;
 
 	ptUnit->hAnimSequence = (void *)D2CommonOverlayTblsGetAnimSequence(ptUnit);
-#line 2753
+#line 2759
 	D2ASSERT(ptUnit->hAnimSequence);
 	ptUnit->nSeqLength = D2CommonSequenceGetLengthFixed(ptUnit);
 	ptUnit->nSeqPos = 0;
@@ -722,19 +722,26 @@ BOOL __stdcall UnitSetMode(PTUNIT ptUnit, DWORD dwNewMode)
 	D2ASSERT(ptUnit);
 #line 2539
 	D2ASSERT(ptUnit->eType != UNIT_ROOMTILE);
-	D2CommonUnitRoomAddToChangedList(ptUnit);
-	ptUnit->dwFlags0 |= 1;
-	if (!(ptUnit->dwMode == dwNewMode)) {
+	if (ptUnit->dwMode != dwNewMode)
+	{
+		D2CommonUnitRoomAddToChangedList(ptUnit);
+		ptUnit->dwFlags0 |= 1;
 		ptUnit->dwMode = dwNewMode;
 		D2CommonStatsUnitFreeStateLists(ptUnit);
 		D2CommonUnitInitModeAnim(ptUnit);
-		return TRUE; }
+		return TRUE;
+	}
+	if (ptUnit->eType != UNIT_MONSTER || ptUnit->dwMode != 1)
+	{
+		D2CommonUnitRoomAddToChangedList(ptUnit);
+		ptUnit->dwFlags0 |= 1;
+	}
 	return FALSE;
 }
 
 DWORD __stdcall UnitGetRoomChanged(PTUNIT ptUnit)
 {
-#line 2562
+#line 2568
 	D2ASSERT(ptUnit);
 	switch (ptUnit->eType)
 	{
@@ -747,7 +754,7 @@ DWORD __stdcall UnitGetRoomChanged(PTUNIT ptUnit)
 
 void __stdcall UnitSetRoomChanged(PTUNIT ptUnit, DWORD dwValue)
 {
-#line 2580
+#line 2586
 	D2ASSERT(ptUnit);
 	if (ptUnit->eType == UNIT_OBJECT || ((int)ptUnit->eType > UNIT_MISSILE && (int)ptUnit->eType <= UNIT_ROOMTILE))
 	{
@@ -796,7 +803,7 @@ int __stdcall UnitGetInvRecordIndex(HUNIT hUnit, BYTE bPage)
 	DWORD dwClass;
 	int nRecord;
 
-#line 2629
+#line 2635
 	D2ASSERT(hUnit);
 	nRecord = -1;
 	switch (hUnit->eType)
@@ -838,13 +845,13 @@ int __stdcall UnitGetInvRecordIndex(HUNIT hUnit, BYTE bPage)
 	}
 	return nRecord;
 }
-#line 2664
+#line 2670
 
 DWORD __stdcall UnitTakeLight(PTUNIT ptUnit)
 {
 	DWORD dwOld;
 
-#line 2688
+#line 2694
 	D2ASSERT(ptUnit);
 	dwOld = ptUnit->field_84;
 	ptUnit->field_84 = 0;
@@ -853,7 +860,7 @@ DWORD __stdcall UnitTakeLight(PTUNIT ptUnit)
 
 DWORD __stdcall UnitGetAnimMode(PTUNIT ptUnit)
 {
-#line 2700
+#line 2706
 	D2ASSERT(ptUnit);
 	if ((ptUnit->eType == UNIT_PLAYER || ptUnit->eType == UNIT_MONSTER) && ptUnit->hAnimSequence != NULL)
 		return ptUnit->dwSeqMode;
@@ -862,7 +869,7 @@ DWORD __stdcall UnitGetAnimMode(PTUNIT ptUnit)
 
 void __stdcall UnitSetAnimMode(PTUNIT ptUnit, DWORD dwValue)
 {
-#line 2716
+#line 2722
 	D2ASSERT(ptUnit);
 	if ((ptUnit->eType == UNIT_PLAYER || ptUnit->eType == UNIT_MONSTER) && ptUnit->hAnimSequence != NULL)
 	{
@@ -874,14 +881,14 @@ void __stdcall UnitSetAnimMode(PTUNIT ptUnit, DWORD dwValue)
 
 void __stdcall UnitInitAnimState(PTUNIT ptUnit)
 {
-#line 2750
+#line 2756
 	D2ASSERT(ptUnit);
 	UnitStartAnimSequence(ptUnit);
 }
 
 void __stdcall UnitSetAnimSequencePos(PTUNIT ptUnit, DWORD dwFrame)
 {
-#line 2768
+#line 2774
 	D2ASSERT(ptUnit);
 	ptUnit->nSeqPos = (ptUnit->nSeqPos & 255) + (dwFrame << 8);
 }
@@ -1112,7 +1119,7 @@ static __inline BOOL UnitTestModeMoving(PTUNIT ptUnit, DWORD eTOU, DWORD nMode)
 		ptRec = &sgtMonsterModeAnim[nMode];
 		break;
 	default:
-#line 3023
+#line 3029
 		D2ASSERT((eTOU == UNIT_PLAYER) || (eTOU == UNIT_MONSTER));
 		return FALSE;
 	}
@@ -1145,7 +1152,7 @@ static __inline BOOL UnitTestModeAttacking(PTUNIT ptUnit, DWORD eTOU, DWORD nMod
 		ptRec = &sgtMonsterModeAnim[nMode];
 		break;
 	default:
-#line 3051
+#line 3057
 		D2ASSERT((eTOU == UNIT_PLAYER) || (eTOU == UNIT_MONSTER));
 		return FALSE;
 	}
@@ -1284,14 +1291,14 @@ void __stdcall UnitUpdateAnimRate(PTUNIT ptUnit)
 
 void __stdcall UnitSetMissileAnimRate(HUNIT hUnit, DWORD dwValue)
 {
-#line 3285
+#line 3291
 	D2ASSERT(UnitGetType (hUnit) == UNIT_MISSILE);
 	hUnit->nAnimRate = dwValue;
 }
 
 BOOL __stdcall UnitTestAnimComplete(PTUNIT ptUnit)
 {
-#line 3303
+#line 3309
 	D2ASSERT(ptUnit);
 	if (ptUnit->hAnimSequence != NULL)
 		return ptUnit->nAnimLength == 0;
@@ -1300,7 +1307,7 @@ BOOL __stdcall UnitTestAnimComplete(PTUNIT ptUnit)
 
 void __stdcall UnitGetAnimFrameAndCount(PTUNIT ptUnit, DWORD *pdwFrame, DWORD *pdwCount)
 {
-#line 3317
+#line 3323
 	D2ASSERT(ptUnit);
 	if (ptUnit->eType == UNIT_OBJECT) {
 		*pdwFrame = (DWORD)((int)ptUnit->nAnimPos >> 8);
@@ -1335,7 +1342,7 @@ void __stdcall UnitSetAnimEventFlagByte(PTUNIT ptUnit, DWORD dwIndex)
 {
 	PBYTE pRec;
 
-#line 3355
+#line 3361
 	D2ASSERT(ptUnit);
 	pRec = ptUnit->ptAnimRecord;
 	if (pRec[16 + dwIndex] == 1)
@@ -1357,9 +1364,9 @@ DWORD __stdcall UnitGetAnimFrameByte(PTUNIT ptUnit, int nFrame)
 	DWORD dwOut4;
 	BOOL fAttack;
 
-#line 3369
+#line 3375
 	D2ASSERT(ptUnit);
-#line 3370
+#line 3376
 	D2ASSERT(nFrame < MAX_FRAMES);
 	fAttack = FALSE;
 	switch (ptUnit->eType)
@@ -1393,7 +1400,7 @@ PTSKILL __stdcall UnitFindSkillByType(HUNIT hUnit, DWORD nSkillId)
 	PTSKILL ptSkill;
 
 	ptTable = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
-#line 3414
+#line 3420
 	D2ASSERT(ptTable);
 	for (ptSkill = UnitGetFirstSkill(hUnit); ptSkill != NULL; ptSkill = ptSkill->ptNext)
 	{
@@ -1405,7 +1412,7 @@ PTSKILL __stdcall UnitFindSkillByType(HUNIT hUnit, DWORD nSkillId)
 
 int __stdcall UnitIsDoor(PTUNIT ptUnit)
 {
-#line 3435
+#line 3441
 	D2ASSERT(ptUnit);
 	if (!(ptUnit->eType != UNIT_OBJECT)) {
 		return ((PTOBJECTUNITDATA)ptUnit->uTypeData)->ptClassInfo->IsDoor; }
@@ -1414,7 +1421,7 @@ int __stdcall UnitIsDoor(PTUNIT ptUnit)
 
 BOOL __fastcall UnitDoorOpensAlongY(HUNIT ptUnit)
 {
-#line 3449
+#line 3455
 	D2ASSERT(ptUnit->eType == UNIT_OBJECT);
 	return ((PTOBJECTUNITDATA)ptUnit->uTypeData)->ptClassInfo->Orientation == 1;
 }
@@ -1429,11 +1436,11 @@ DWORD __stdcall UnitTestObjectSubclassBitZero(HUNIT hUnit)
 
 DWORD __stdcall UnitGetObjectClassInfoPtr(PTUNIT ptUnit)
 {
-#line 3479
+#line 3485
 	D2ASSERT(ptUnit);
 	if (!(ptUnit->eType != UNIT_OBJECT))
 		return (DWORD)((PTOBJECTUNITDATA)ptUnit->uTypeData)->ptClassInfo;
-#line 3486
+#line 3492
 	D2FATAL(NULL);
 
 	return (DWORD)((PTOBJECTUNITDATA)ptUnit->uTypeData)->ptClassInfo;
@@ -1441,11 +1448,11 @@ DWORD __stdcall UnitGetObjectClassInfoPtr(PTUNIT ptUnit)
 
 DWORD __stdcall UnitGetObjectShrine(PTUNIT ptUnit)
 {
-#line 3497
+#line 3503
 	D2ASSERT(ptUnit);
 	if (!(ptUnit->eType != UNIT_OBJECT))
 		return ((PTOBJECTUNITDATA)ptUnit->uTypeData)->dwShrineData;
-#line 3504
+#line 3510
 	D2FATAL(NULL);
 
 	return ((PTOBJECTUNITDATA)ptUnit->uTypeData)->dwShrineData;
@@ -1453,14 +1460,14 @@ DWORD __stdcall UnitGetObjectShrine(PTUNIT ptUnit)
 
 void __stdcall UnitSetObjectShrine(PTUNIT ptUnit, DWORD dwValue)
 {
-#line 3515
+#line 3521
 	D2ASSERT(ptUnit);
 	if (ptUnit->eType == UNIT_OBJECT)
 	{
 		((PTOBJECTUNITDATA)ptUnit->uTypeData)->dwShrineData = dwValue;
 		return;
 	}
-#line 3522
+#line 3528
 	D2FATAL(NULL);
 }
 
@@ -1469,7 +1476,7 @@ void __stdcall UnitPathSetExtra(HUNIT hUnit, DWORD dwX, DWORD dwY)
 	PTPATH hPath;
 
 	hPath = hUnit->ptPath;
-#line 3532
+#line 3538
 	D2ASSERT(hPath);
 	D2CommonPathTurnToSquare(hPath, dwX, dwY, 0);
 }
@@ -1484,7 +1491,7 @@ DWORD __stdcall UnitSyncPosition(HUNIT hUnit)
 	DWORD dwX2;
 	DWORD dwY2;
 
-#line 3542
+#line 3548
 	D2ASSERT(hUnit);
 
 	if (hUnit->eType == UNIT_OBJECT || ((int)hUnit->eType > UNIT_MISSILE && (int)hUnit->eType <= UNIT_ROOMTILE))
@@ -1531,7 +1538,7 @@ DWORD __stdcall UnitSyncPosition(HUNIT hUnit)
 
 void __stdcall UnitSetLinkedUnitIds(PTUNIT ptUnit, DWORD dwB4, DWORD dwB8)
 {
-#line 3555
+#line 3561
 	D2ASSERT(ptUnit);
 	ptUnit->dwLinkedUnitType = dwB4;
 	ptUnit->dwLinkedUnitId = dwB8;
@@ -1542,7 +1549,7 @@ void __stdcall UnitSetLinkedUnitIds(PTUNIT ptUnit, DWORD dwB4, DWORD dwB8)
 
 void __stdcall UnitSetLinkedUnit(PTUNIT ptUnit, DWORD *pdwPair)
 {
-#line 3570
+#line 3576
 	D2ASSERT(ptUnit);
 	if (pdwPair != NULL)
 	{
@@ -1564,7 +1571,7 @@ void __stdcall UnitSetLinkedUnit(PTUNIT ptUnit, DWORD *pdwPair)
 
 void __stdcall UnitSetSecondLinkedUnit(PTUNIT ptUnit, DWORD *pdwPair)
 {
-#line 3593
+#line 3599
 	D2ASSERT(ptUnit);
 	if (pdwPair != NULL)
 	{
@@ -1619,12 +1626,12 @@ void __stdcall UnitAddAnimOverlay(PTUNIT ptUnit, DWORD eOverlay, int nFrames)
 		pRecord = (void *)D2CommonStatsAllocList(ptUnit->dwMemPool, 128, pRecord, ptUnit->eType, ptUnit->dwId);
 		D2CommonStatsUnitLinkList(ptUnit, pRecord);
 	}
-#line 3630
+#line 3636
 	D2ASSERT(((int)eOverlay) < 256);
-#line 3631
+#line 3637
 	D2ASSERT(nFrames < 256);
 	D2CommonStatsUnitSetHasOverlay(ptUnit);
-	D2CommonStatsListSetValuePacked(pRecord, 176, eOverlay & 255, nFrames);
+	D2CommonStatsListSetValuePacked(pRecord, 178, eOverlay & 255, nFrames);
 	D2CommonUnitRoomAddToChangedList(ptUnit);
 }
 
@@ -1648,10 +1655,10 @@ DWORD __stdcall UnitGetItemCodeValue(HUNIT hItem)
 	PTITEMTYPEDATA ptStats;
 	DWORD i;
 
-#line 3645
+#line 3651
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 3662
+#line 3668
 	D2ASSERT(ptStats);
 	for (i = 0; i < sgnItemCodeTable; i++)
 	{
@@ -1677,10 +1684,10 @@ BOOL __stdcall UnitTestMonsterSoft(HUNIT hUnit)
 {
 	PTMONSTERTBLREC ptStats;
 
-#line 3688
+#line 3694
 	D2ASSERT(UnitGetType (hUnit) == UNIT_MONSTER);
 	ptStats = (PTMONSTERTBLREC)D2CommonMonsterTblsGetStats(hUnit->dwClassId);
-#line 3692
+#line 3698
 	D2ASSERT(ptStats);
 	return ptStats->bSoft != 0;
 }
@@ -1692,11 +1699,11 @@ void __stdcall UnitCreatePlrInfo(PTUNIT ptUnit)
 	PTPLRINFO ptPlrInfo;
 	int i;
 
-#line 3706
+#line 3712
 	D2ASSERT(ptUnit);
-#line 3708
+#line 3714
 	D2ASSERTMSG(ptUnit->uTypeData == 0, "ptUnit->uTypeData.ptPlrInfo == NULL");
-#line 3709
+#line 3715
 	ptPlrInfo = (PTPLRINFO)D2ALLOCPOOL(ptUnit->dwMemPool, sizeof(PLRINFO));
 	ptUnit->uTypeData = (DWORD)ptPlrInfo;
 	for (i = 0; i < (int)(sizeof(PLRINFO) / sizeof(DWORD)); i++)
@@ -1717,72 +1724,72 @@ void __stdcall UnitFreePlrInfo(DWORD dwPool, PTUNIT ptUnit)
 {
 	int i;
 
-#line 3729
+#line 3735
 	D2ASSERT(ptUnit);
-#line 3731
+#line 3737
 	D2ASSERTMSG(ptUnit->uTypeData, "ptUnit->uTypeData.ptPlrInfo");
 	for (i = 0; i < 3; i++)
 	{
 		D2CommonQuestRecordFree(dwPool, ((PTPLRINFO)ptUnit->uTypeData)->apQuestRecords[i]);
 		D2CommonWaypointFreeHistory(dwPool, ((PTPLRINFO)ptUnit->uTypeData)->apwWaypoints[i]);
 	}
-#line 3738
+#line 3744
 	D2FREEPOOL(dwPool, ptUnit->uTypeData);
 	ptUnit->uTypeData = 0;
 }
 
 void __stdcall UnitSetPlayerName(PTUNIT ptUnit, const char *pszName)
 {
-#line 3771
+#line 3777
 	D2ASSERT(ptUnit);
-#line 3773
+#line 3779
 	D2ASSERTMSG(ptUnit->uTypeData, "ptUnit->uTypeData.ptPlrInfo");
-#line 3774
+#line 3780
 	D2ASSERT(ptUnit->eType == UNIT_PLAYER);
 	StormSStrCopy(((PTPLRINFO)ptUnit->uTypeData)->szName, pszName, 2147483647);
 }
 
 char * __stdcall UnitGetPlayerName(PTUNIT ptUnit)
 {
-#line 3785
+#line 3791
 	D2ASSERT(ptUnit);
-#line 3787
+#line 3793
 	D2ASSERTMSG(ptUnit->uTypeData, "ptUnit->uTypeData.ptPlrInfo");
-#line 3788
+#line 3794
 	D2ASSERT(ptUnit->eType == UNIT_PLAYER);
 	return ((PTPLRINFO)ptUnit->uTypeData)->szName;
 }
 
 PTPLRINFO __stdcall UnitGetPlrInfo(PTUNIT ptUnit)
 {
-#line 3800
+#line 3806
 	D2ASSERT(ptUnit);
-#line 3802
+#line 3808
 	D2ASSERT(ptUnit->eType == UNIT_PLAYER);
 	return (PTPLRINFO)ptUnit->uTypeData;
 }
 
 void __stdcall UnitSetPlayerLevelBits(PTUNIT ptUnit, DWORD dwValue)
 {
-#line 3811
+#line 3817
 	D2ASSERT(ptUnit);
-#line 3812
+#line 3818
 	D2ASSERT(ptUnit->eType == UNIT_PLAYER);
 	((PTPLRINFO)ptUnit->uTypeData)->dwPortalLevelBits = dwValue;
 }
 
 DWORD __stdcall UnitGetPlayerLevelBits(PTUNIT ptUnit)
 {
-#line 3821
+#line 3827
 	D2ASSERT(ptUnit);
-#line 3822
+#line 3828
 	D2ASSERT(ptUnit->eType == UNIT_PLAYER);
 	return ((PTPLRINFO)ptUnit->uTypeData)->dwPortalLevelBits;
 }
 
 DWORD __stdcall UnitGetObjectNameOffset(PTUNIT ptUnit)
 {
-#line 3831
+#line 3837
 	D2ASSERT(ptUnit);
 	if (!(ptUnit->eType != UNIT_OBJECT)) {
 		return ((PTOBJECTUNITDATA)ptUnit->uTypeData)->ptClassInfo->NameOffset; }
@@ -1791,27 +1798,27 @@ DWORD __stdcall UnitGetObjectNameOffset(PTUNIT ptUnit)
 
 BYTE __stdcall UnitGetObjectFlags(PTUNIT ptUnit)
 {
-#line 3848
+#line 3854
 	D2ASSERT(ptUnit);
-#line 3849
+#line 3855
 	D2ASSERT(ptUnit->eType == UNIT_OBJECT);
 	return ((PTOBJECTUNITDATA)ptUnit->uTypeData)->bFlags;
 }
 
 void __stdcall UnitSetObjectFlags(PTUNIT ptUnit, BYTE bValue)
 {
-#line 3859
+#line 3865
 	D2ASSERT(ptUnit);
-#line 3860
+#line 3866
 	D2ASSERT(ptUnit->eType == UNIT_OBJECT);
 	((PTOBJECTUNITDATA)ptUnit->uTypeData)->bFlags = bValue;
 }
 
 BOOL __stdcall UnitTestObjectFlags(PTUNIT ptUnit, BYTE bMask)
 {
-#line 3870
+#line 3876
 	D2ASSERT(ptUnit);
-#line 3871
+#line 3877
 	D2ASSERT(ptUnit->eType == UNIT_OBJECT);
 	return (((PTOBJECTUNITDATA)ptUnit->uTypeData)->bFlags & bMask) != 0;
 }
@@ -1850,7 +1857,7 @@ int __stdcall UnitCalcArmorClassWithBonus(HUNIT hUnit)
 		ptSkill = SkillsFindByKey(hUnit, 117);
 		if (ptSkill != NULL && D2CommonINVENTORYFindShieldInHands(dwInventory, &hShield))
 		{
-#line 3912
+#line 3918
 			D2ASSERT(hShield);
 			nValue += D2CommonSkillsCalcParamThreeByLevel(SKILL_HOLY_SHIELD, D2CommonSkillsCalcNodeLevel(hUnit, ptSkill, 1)) * D2CommonStatsUnitGetValue(hShield, 31) / 100;
 		}
@@ -1868,7 +1875,7 @@ DWORD __stdcall UnitGetAttackerIndexedValue(HUNIT hAttacker)
 	DWORD dwBase;
 	DWORD dwIndex;
 
-#line 3933
+#line 3939
 	D2ASSERT(UnitGetType ( hAttacker ) == UNIT_PLAYER);
 	dwBase = D2CommonStatsUnitGetValue(hAttacker, 19);
 	dwIndex = D2CommonStatsUnitGetValue(hAttacker, 2);
@@ -1985,7 +1992,7 @@ DWORD __stdcall UnitGetWeaponNumber(HUNIT hUnit)
 	DWORD dwValue;
 	DWORD dwResult;
 
-#line 4075
+#line 4081
 	D2ASSERT(hUnit);
 	switch (hUnit->eType)
 	{
@@ -1996,7 +2003,7 @@ DWORD __stdcall UnitGetWeaponNumber(HUNIT hUnit)
 		return D2CommonITEMSGetTypeRangeAdderRaw((DWORD)hItem) & 255;
 	case UNIT_MONSTER:
 		ptStats = (PTMONSTATS)D2CommonMonsterTblsGetStats(hUnit->dwClassId);
-#line 4095
+#line 4101
 		D2ASSERT(ptStats);
 		dwValue = ptStats->bMeleeRng;
 		if (dwValue != 255)
@@ -2118,9 +2125,9 @@ BOOL __stdcall UnitTestLineBlocked(HUNIT hUnit1, HUNIT hUnit2, DWORD dwMask)
 	DWORD dwY2;
 	DWORD dwSize2;
 
-#line 4222
+#line 4228
 	D2ASSERT(hUnit1);
-#line 4223
+#line 4229
 	D2ASSERT(hUnit2);
 	dwRoom = UnitGetPathRoom(hUnit1);
 	if (!dwRoom)
@@ -2209,7 +2216,7 @@ BOOL __stdcall UnitTestModeGroup(HUNIT hUnit)
 	switch (hUnit->eType)
 	{
 	case UNIT_MISSILE:
-#line 4358
+#line 4364
 		D2ASSERT(UnitGetType (hUnit) != UNIT_MISSILE);
 	case UNIT_MONSTER:
 		switch (hUnit->dwMode)
@@ -2318,7 +2325,7 @@ void __stdcall UnitApplyPrimaryWeaponSwap(HUNIT hUnit)
 		return;
 	if (hOtherWeapon == hPrimaryWeapon)
 		return;
-#line 4468
+#line 4474
 	D2ASSERT(hPrimaryWeapon);
 	if (D2CommonStatsTestModifying(hOtherWeapon))
 	{
@@ -2384,10 +2391,10 @@ void __stdcall UnitSyncPlayerRightSkill(PTUNIT ptUnit)
 
 	if (ptUnit->eType != 0)
 		return;
-#line 3800
+#line 3806
 	D2ASSERT(ptUnit);
 	ptInfo = (PTPLRINFO)ptUnit->uTypeData;
-#line 4559
+#line 4565
 	D2ASSERT(ptInfo);
 	ptInfo->dwRightSkillId = SkillsGetNodeType(SkillsHeadGetRightSkill(ptUnit->field_c8));
 }
@@ -2398,10 +2405,10 @@ void __stdcall UnitSyncPlayerLeftSkill(PTUNIT ptUnit)
 
 	if (ptUnit->eType != 0)
 		return;
-#line 3800
+#line 3806
 	D2ASSERT(ptUnit);
 	ptInfo = (PTPLRINFO)ptUnit->uTypeData;
-#line 4572
+#line 4578
 	D2ASSERT(ptInfo);
 	ptInfo->dwLeftSkillId = SkillsGetNodeType(SkillsHeadGetLeftSkill(ptUnit->field_c8));
 }
@@ -2412,10 +2419,10 @@ DWORD __stdcall UnitGetPlayerRightSkill(PTUNIT ptUnit)
 
 	if (ptUnit->eType != 0)
 		return 0;
-#line 3800
+#line 3806
 	D2ASSERT(ptUnit);
 	ptInfo = (PTPLRINFO)ptUnit->uTypeData;
-#line 4585
+#line 4591
 	D2ASSERT(ptInfo);
 	return ptInfo->dwRightSkillId;
 }
@@ -2426,10 +2433,10 @@ DWORD __stdcall UnitGetPlayerLeftSkill(PTUNIT ptUnit)
 
 	if (ptUnit->eType != 0)
 		return 0;
-#line 3800
+#line 3806
 	D2ASSERT(ptUnit);
 	ptInfo = (PTPLRINFO)ptUnit->uTypeData;
-#line 4596
+#line 4602
 	D2ASSERT(ptInfo);
 	return ptInfo->dwLeftSkillId;
 }
@@ -2440,14 +2447,14 @@ DWORD __stdcall UnitSetPlayerWeaponId(PTUNIT ptUnit, PTUNIT hWeapon)
 
 	if (ptUnit->eType != 0)
 		return (DWORD)ptUnit;
-#line 3800
+#line 3806
 	D2ASSERT(ptUnit);
 	ptInfo = (PTPLRINFO)ptUnit->uTypeData;
-#line 4607
+#line 4613
 	D2ASSERT(ptInfo);
 	if (hWeapon != NULL)
 	{
-#line 4611
+#line 4617
 		D2ASSERT(UnitGetType (hWeapon) == UNIT_ITEM);
 		ptInfo->dwWeaponId = hWeapon->dwId;
 	}
@@ -2462,12 +2469,12 @@ DWORD __stdcall UnitGetPlayerWeaponId(PTUNIT ptUnit)
 {
 	PTPLRINFO ptInfo;
 
-#line 3800
+#line 3806
 	D2ASSERT(ptUnit);
-#line 3802
+#line 3808
 	D2ASSERT(ptUnit->eType == UNIT_PLAYER);
 	ptInfo = (PTPLRINFO)ptUnit->uTypeData;
-#line 4625
+#line 4631
 	D2ASSERT(ptInfo);
 	return ptInfo->dwWeaponId;
 }
@@ -2496,14 +2503,14 @@ DWORD __fastcall UnitTestMonsterCombinedFlag(HUNIT hUnit)
 
 void __fastcall UnitSetObjectLinks(HUNIT hUnit, DWORD dwValue)
 {
-#line 4662
+#line 4668
 	D2ASSERT(hUnit);
 	hUnit->field_9c = dwValue;
 }
 
 DWORD __fastcall UnitGetObjectLinks(HUNIT hUnit)
 {
-#line 4670
+#line 4676
 	D2ASSERT(hUnit);
 	return hUnit->field_9c;
 }
@@ -2515,7 +2522,7 @@ void __stdcall UnitAllocAuxBlock(HUNIT hUnit)
 
 	if (hUnit->ptPath != NULL)
 		return;
-#line 4681
+#line 4687
 	ptAux = (PTUNITAUXBLOCK)D2ALLOCPOOL((void *)hUnit->dwMemPool, sizeof(UNITAUXBLOCK));
 	hUnit->ptPath = (struct PATH *)ptAux;
 	for (i = 0; i < sizeof(UNITAUXBLOCK) / sizeof(DWORD); i++)
@@ -2526,6 +2533,6 @@ void __stdcall UnitFreeAuxBlock(HUNIT hUnit)
 {
 	if (hUnit->ptPath == NULL)
 		return;
-#line 4694
+#line 4700
 	D2FREEPOOL((void *)hUnit->dwMemPool, (void *)hUnit->ptPath);
 }

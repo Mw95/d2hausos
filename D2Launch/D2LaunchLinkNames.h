@@ -146,7 +146,6 @@
 #define BNetLeave BNetLeave_p2
 #define MainMenusOpenHardcore MainMenusOpenHardcore_1rj6o
 #define BNetLoadProvider BNetLoadProvider_uke
-#define MainMenusCreditsRead MainMenusCreditsRead_u0kq
 #define SaveLoadSummary SaveLoadSummary_7r
 #define MainMenusMcpLoopDeleteCharacter MainMenusMcpLoopDeleteCharacter_v0o4
 #define MainMenusParmBox MainMenusParmBox_gznk
@@ -163,7 +162,7 @@
 #define MainMenusOnFilmActThreeStart MainMenusOnFilmActThreeStart_iyo
 #define MainMenusCreditsEnd MainMenusCreditsEnd_9h0c4
 #define MainMenusOnHardcoreCancel MainMenusOnHardcoreCancel_yhixv
-#define SaveLoadDelete SaveLoadDelete_b7j9r
+#define SaveLoadDelete SaveLoadDelete_b2
 #define MainMenusOnIntro MainMenusOnIntro_3gvk
 #define MainMenusToCharSelSecond MainMenusToCharSelSecond_gprj
 #define MainMenusOnHoverBarbarian MainMenusOnHoverBarbarian_8snc
@@ -175,5 +174,14 @@
 #define CharSelStart CharSelStart_g6et
 #define CharSelOnKey CharSelOnKey_z4
 #define MainMenusCompareShards MainMenusCompareShards_1v8l
+
+#define sgptFrameNew sgptFrameNew_yil
+#define sgptUp sgptUp_xne
+#define sgptSelName sgptSelName_rgd
+#define sgptFrame sgptFrame_j2
+#define sgptOk sgptOk_we5
+#define sgptSelClass sgptSelClass_kuz
+#define sgptSelRealm sgptSelRealm_fx6q
+#define sgptDown sgptDown_sm7
 
 #endif

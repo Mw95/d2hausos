@@ -207,6 +207,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 				hService = OpenServiceA(hManager, sgszServiceName, SERVICE_ALL_ACCESS);
 				if (!hService)
 				{
+					StormSRegSaveString("Diablo II", "SvcCmdLine", SREG_FLAG_MACHINE, "-service");
 					szPath[0] = '\0';
 					GetModuleFileNameA(GetModuleHandleA(NULL), szPath, MAX_PATH);
 					hService = CreateServiceA(hManager, sgszServiceName, sgszServiceDisplay, SERVICE_ALL_ACCESS, SERVICE_WIN32_OWN_PROCESS | SERVICE_INTERACTIVE_PROCESS, SERVICE_AUTO_START, SERVICE_ERROR_NORMAL, szPath, NULL, NULL, NULL, NULL, NULL);

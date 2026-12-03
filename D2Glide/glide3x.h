@@ -39,7 +39,7 @@ extern "C"
 	DWORD __stdcall grTexMinAddress(DWORD);
 	DWORD __stdcall grTexSource(DWORD, DWORD, DWORD, void *);
 	DWORD __stdcall grVertexLayout(DWORD, DWORD, DWORD);
-	DWORD __stdcall guGammaCorrectionRGB(float, float, float);
+	DWORD __stdcall grLoadGammaTable(DWORD, DWORD *, DWORD *, DWORD *);
 }
 
 #endif

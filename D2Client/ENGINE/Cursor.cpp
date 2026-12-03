@@ -457,9 +457,9 @@ void __fastcall CursorSetGameAreaPos(int nX, int nY)
 {
 	RECT tRect;
 
-#line 775
+#line 780
 	D2ASSERT(nX >= 0);
-#line 776
+#line 781
 	D2ASSERT(nY >= 0);
 	if (!D2gfxWindowTestFullScreen())
 	{

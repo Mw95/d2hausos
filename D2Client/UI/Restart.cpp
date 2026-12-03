@@ -168,6 +168,7 @@ static DWORD sgdwMiniPanelSingle = 0;
 static DWORD sgdwMiniButtonDown = 0;
 
 static void __fastcall UIRestartSelectOrDragAt(int nX, int nY);
+static void __fastcall UIRestartDrawSlider(RESTARTMENUITEM *ptItem, int nItemY, DWORD dwMode, BOOL fCompact);
 static void __fastcall UIRestartChooseSelected(_PARAMS *ptMsg);
 static void __fastcall UIRestartDrawMiniPanelPic(DWORD dwState);
 static void __fastcall UIRestartDrawMiniButton(DWORD dwFrame, int nX, int nY, DWORD dwUnused);
@@ -674,11 +675,11 @@ static void __fastcall UIRestartOnExit(DWORD dwMenuItem, HWND *phWnd)
 	SendMessageA(*phWnd, WM_CLOSE, 0, 0);
 	GameSetLeaveSent(TRUE);
 	if (UIGetState(9))
-		UIChangeState(9, 1);
+		UIChangeState(9, 1, 0);
 	for (i = 0; i < NUM_UI; i++)
 	{
 		if (sgatRestartUiRecs[i].dwWasOpen)
-			UIChangeState(i, 0);
+			UIChangeState(i, 0, 0);
 	}
 }
 
@@ -687,11 +688,11 @@ static void __fastcall UIRestartOnReturnToGame(void)
 	int i;
 
 	if (UIGetState(9))
-		UIChangeState(9, 1);
+		UIChangeState(9, 1, 0);
 	for (i = 0; i < NUM_UI; i++)
 	{
 		if (sgatRestartUiRecs[i].dwWasOpen)
-			UIChangeState(i, 0);
+			UIChangeState(i, 0, 0);
 	}
 }
 
@@ -718,8 +719,8 @@ static void __fastcall UIRestartOnAutoMapOptions(void)
 static void __fastcall UIRestartOnCfgOptions(void)
 {
 	if (UIGetState(9))
-		UIChangeState(9, 1);
-	UIChangeState(11, 0);
+		UIChangeState(9, 1, 0);
+	UIChangeState(11, 0, 0);
 }
 
 static BOOL __cdecl UIRestartCanSound(void)
@@ -1033,7 +1034,7 @@ void __stdcall UIRestartMenuOnLButtonDown(_PARAMS *ptMsg)
 	if (nY > nTop && nY < nHalf + 200)
 	{
 		nIndex = (nY - nTop) / nHeight;
-		if (sgptMenuItem[nIndex].nType != -1 && (!sgptMenuItem[nIndex].pfnEnabled || sgptMenuItem[nIndex].pfnEnabled()) && nIndex != -1)
+		if (sgptMenuItem[nIndex].nType != -1 && sgptMenuItem[nIndex].nType != 3 && (!sgptMenuItem[nIndex].pfnEnabled || sgptMenuItem[nIndex].pfnEnabled()) && nIndex != -1)
 			sgnMenuSel10140140 = nIndex;
 	}
 	UIRestartSelectOrDragAt(nX, nY);
@@ -1050,16 +1051,21 @@ static void __fastcall UIRestartSelectOrDragAt(int nX, int nY)
 	int nTop;
 	int nIndex;
 	int nOld;
+	int nLeft;
+	int nSlider;
+	int nStart;
+	int nHeight;
 
 	if (!sgdwSliderHeld)
 	{
-		nHalf = sgptMenuInfo->nNumItems * sgptMenuInfo->nItemHeight / 2;
+		nHeight = sgptMenuInfo->nItemHeight;
+		nHalf = sgptMenuInfo->nNumItems * nHeight / 2;
 		nTop = 200 - nHalf;
 		nIndex = -1;
 		if (nY > nTop && nY < nHalf + 200)
 		{
-			nIndex = (nY - nTop) / sgptMenuInfo->nItemHeight;
-			if (sgptMenuItem[nIndex].nType == -1 || (sgptMenuItem[nIndex].pfnEnabled && !sgptMenuItem[nIndex].pfnEnabled()))
+			nIndex = (nY - nTop) / nHeight;
+			if (sgptMenuItem[nIndex].nType == -1 || sgptMenuItem[nIndex].nType == 3 || (sgptMenuItem[nIndex].pfnEnabled && !sgptMenuItem[nIndex].pfnEnabled()))
 				nIndex = -1;
 		}
 		if (nIndex != sgnMenuSel10140140)
@@ -1072,20 +1078,29 @@ static void __fastcall UIRestartSelectOrDragAt(int nX, int nY)
 		switch (sgptMenuItem[sgnMenuSel10140140].nType)
 		{
 		case 2:
-			if (sgdwSliderHeld || (nX > 261 && nX < 550))
+		case 5:
+			nLeft = 261;
+			nSlider = 260;
+			if (sgptMenuItem[sgnMenuSel10140140].nType == 5)
 			{
-				if (nX < 272)
+				nLeft = 176;
+				nSlider = 175;
+			}
+			if (sgdwSliderHeld || (nX > nLeft && nX < nLeft + 289))
+			{
+				nStart = nSlider + 12;
+				if (nX < nStart)
 					ptItem->nValue = 0;
-				else if (nX > 537)
+				else if (nX > nStart + 265)
 					ptItem->nValue = ptItem->dwCount - 1;
 				else
-					ptItem->nValue = (int)(__int64)((RESTARTX87)(nX - 272) / (265.0f / (RESTARTX87)(__int64)(DWORD)(ptItem->dwCount - 1) * 0.5f) + 1.0f) / 2;
+					ptItem->nValue = (int)(__int64)((RESTARTX87)(nX - nStart) / (265.0f / (RESTARTX87)(__int64)(DWORD)(ptItem->dwCount - 1) * 0.5f) + 1.0f) / 2;
 				sgdwSliderHeld = 1;
 			}
 		}
 	}
 	ptItem = &sgptMenuItem[sgnMenuSel10140140];
-	if (nOld != ptItem->nValue)
+	if (nOld != sgptMenuItem[sgnMenuSel10140140].nValue)
 	{
 		if (ptItem->pfnOnChoose)
 			ptItem->pfnOnChoose(ptItem, 0);
@@ -1112,7 +1127,7 @@ void __stdcall UIRestartMenuOnLButtonUp(_PARAMS *ptMsg)
 		if (nY > nTop && nY < nHalf + 200)
 		{
 			nIndex = (nY - nTop) / nHeight;
-			if (sgptMenuItem[nIndex].nType == -1 || (sgptMenuItem[nIndex].pfnEnabled && !sgptMenuItem[nIndex].pfnEnabled()))
+			if (sgptMenuItem[nIndex].nType == -1 || sgptMenuItem[nIndex].nType == 3 || (sgptMenuItem[nIndex].pfnEnabled && !sgptMenuItem[nIndex].pfnEnabled()))
 				nIndex = -1;
 		}
 		if (nIndex == sgnMenuSel10140140)
@@ -1137,6 +1152,7 @@ static void __fastcall UIRestartChooseSelected(_PARAMS *ptMsg)
 	switch (ptItem->nType)
 	{
 	case 0:
+	case 4:
 		if (!ptItem->pfnOnChoose)
 			return;
 		ptItem->pfnOnChoose(ptItem, (DWORD)ptMsg);
@@ -1160,7 +1176,7 @@ void __stdcall UIRestartMenuOnDownKey(_PARAMS *ptMsg)
 		sgnMenuSel10140140++;
 		if (sgnMenuSel10140140 > sgptMenuInfo->nNumItems - 1)
 			sgnMenuSel10140140 = 0;
-		if (sgptMenuItem[sgnMenuSel10140140].nType == -1)
+		if (sgptMenuItem[sgnMenuSel10140140].nType == -1 || sgptMenuItem[sgnMenuSel10140140].nType == 3)
 			continue;
 		if (sgptMenuItem[sgnMenuSel10140140].pfnEnabled && !sgptMenuItem[sgnMenuSel10140140].pfnEnabled())
 			continue;
@@ -1179,7 +1195,7 @@ void __stdcall UIRestartMenuOnUpKey(_PARAMS *ptMsg)
 		sgnMenuSel10140140--;
 		if (sgnMenuSel10140140 < 0)
 			sgnMenuSel10140140 = sgptMenuInfo->nNumItems - 1;
-		if (sgptMenuItem[sgnMenuSel10140140].nType == -1)
+		if (sgptMenuItem[sgnMenuSel10140140].nType == -1 || sgptMenuItem[sgnMenuSel10140140].nType == 3)
 			continue;
 		if (sgptMenuItem[sgnMenuSel10140140].pfnEnabled && !sgptMenuItem[sgnMenuSel10140140].pfnEnabled())
 			continue;
@@ -1206,6 +1222,7 @@ void __stdcall UIRestartMenuOnLeftKey(_PARAMS *ptMsg)
 				sgptMenuItem[sgnMenuSel10140140].nValue = sgptMenuItem[sgnMenuSel10140140].dwCount - 1;
 			break;
 		case 2:
+		case 5:
 			--sgptMenuItem[sgnMenuSel10140140].nValue;
 			if (sgptMenuItem[sgnMenuSel10140140].nValue > sgptMenuItem[sgnMenuSel10140140].dwCount - 1)
 				sgptMenuItem[sgnMenuSel10140140].nValue = 0;
@@ -1238,6 +1255,7 @@ void __stdcall UIRestartMenuOnRightKey(_PARAMS *ptMsg)
 				sgptMenuItem[sgnMenuSel10140140].nValue = 0;
 			break;
 		case 2:
+		case 5:
 			++sgptMenuItem[sgnMenuSel10140140].nValue;
 			if (sgptMenuItem[sgnMenuSel10140140].nValue > sgptMenuItem[sgnMenuSel10140140].dwCount - 1)
 				sgptMenuItem[sgnMenuSel10140140].nValue = sgptMenuItem[sgnMenuSel10140140].dwCount - 1;
@@ -1268,29 +1286,32 @@ void __fastcall UIRestartLoadMenu(RESTARTMENUINFO *ptMenuInfo, RESTARTMENUITEM *
 	int ii;
 	DWORD jj;
 
-#line 880
+#line 1078
 	D2ASSERT(ptMenuInfo);
-#line 881
+#line 1079
 	D2ASSERT(ptMenuItem);
 	char szPath[MAX_PATH] = "";
 	char szLanguage[4] = "";
 	D2LangStrGetLanguageName(szLanguage, 0);
 	for (ii = 0; ii < ptMenuInfo->nNumItems; ii++)
 	{
-#line 889
-		D2ASSERT(ptMenuItem[ii].pcButtonFile[0] != 0);
-		sprintf(szPath, "%s\\UI\\%s\\%s", "DATA\\LOCAL", szLanguage, ptMenuItem[ii].pcButtonFile);
-		ptMenuItem[ii].hButtonCelFile = ArchiveLoadCel(szPath, 0);
-		if (ptMenuItem[ii].nType == 1)
+		if (ptMenuItem[ii].nType != 3 && ptMenuItem[ii].nType != 4 && ptMenuItem[ii].nType != 5)
 		{
-#line 896
-			D2ASSERT(ptMenuItem[ii].dwCount > 0 && ptMenuItem[ii].dwCount <= MAX_CHOICE);
-			for (jj = 0; jj < ptMenuItem[ii].dwCount; jj++)
+#line 1096
+			D2ASSERT(ptMenuItem[ii].pcButtonFile[0] != 0);
+			sprintf(szPath, "%s\\UI\\%s\\%s", "DATA\\LOCAL", szLanguage, ptMenuItem[ii].pcButtonFile);
+			ptMenuItem[ii].hButtonCelFile = ArchiveLoadCel(szPath, 0);
+			if (ptMenuItem[ii].nType == 1)
 			{
-#line 899
-				D2ASSERT(ptMenuItem[ii].pcChoiceFile[jj][0] != 0);
-				sprintf(szPath, "%s\\UI\\%s\\%s", "DATA\\LOCAL", szLanguage, ptMenuItem[ii].pcChoiceFile[jj]);
-				ptMenuItem[ii].ahChoiceCelFiles[jj] = ArchiveLoadCel(szPath, 0);
+#line 1103
+				D2ASSERT(ptMenuItem[ii].dwCount > 0 && ptMenuItem[ii].dwCount <= MAX_CHOICE);
+				for (jj = 0; jj < ptMenuItem[ii].dwCount; jj++)
+				{
+#line 1106
+					D2ASSERT(ptMenuItem[ii].pcChoiceFile[jj][0] != 0);
+					sprintf(szPath, "%s\\UI\\%s\\%s", "DATA\\LOCAL", szLanguage, ptMenuItem[ii].pcChoiceFile[jj]);
+					ptMenuItem[ii].ahChoiceCelFiles[jj] = ArchiveLoadCel(szPath, 0);
+				}
 			}
 		}
 		if (ptMenuItem[ii].pfnLoad)
@@ -1340,22 +1361,25 @@ void __fastcall UIRestartUnloadMenu(RESTARTMENUINFO *ptMenuInfo, RESTARTMENUITEM
 	int ii;
 	DWORD jj;
 
-#line 963
+#line 1181
 	D2ASSERT(ptMenuInfo);
-#line 964
+#line 1182
 	D2ASSERT(ptMenuItem);
 	for (ii = 0; ii < ptMenuInfo->nNumItems; ii++)
 	{
-		ArchiveFreeCel(ptMenuItem[ii].hButtonCelFile);
-		ptMenuItem[ii].hButtonCelFile = NULL;
-		if (ptMenuItem[ii].nType == 1)
+		if (ptMenuItem[ii].nType != 3 && ptMenuItem[ii].nType != 4 && ptMenuItem[ii].nType != 5)
 		{
-#line 972
-			D2ASSERT(ptMenuItem[ii].dwCount > 0 && ptMenuItem[ii].dwCount <= MAX_CHOICE);
-			for (jj = 0; jj < ptMenuItem[ii].dwCount; jj++)
+			ArchiveFreeCel(ptMenuItem[ii].hButtonCelFile);
+			ptMenuItem[ii].hButtonCelFile = NULL;
+			if (ptMenuItem[ii].nType == 1)
 			{
-				ArchiveFreeCel(ptMenuItem[ii].ahChoiceCelFiles[jj]);
-				ptMenuItem[ii].ahChoiceCelFiles[jj] = NULL;
+#line 1198
+				D2ASSERT(ptMenuItem[ii].dwCount > 0 && ptMenuItem[ii].dwCount <= MAX_CHOICE);
+				for (jj = 0; jj < ptMenuItem[ii].dwCount; jj++)
+				{
+					ArchiveFreeCel(ptMenuItem[ii].ahChoiceCelFiles[jj]);
+					ptMenuItem[ii].ahChoiceCelFiles[jj] = NULL;
+				}
 			}
 		}
 	}
@@ -1389,11 +1413,11 @@ void __fastcall UIRestartOpenMenu(BOOL fClose, DWORD dwMenu)
 				if (sgatRestartUiRecs[i].dwRestore)
 					sgatRestartUiRecs[i].dwWasOpen = UIGetState(i);
 				if (UIGetState(i))
-					UIChangeState(i, 1);
+					UIChangeState(i, 1, 0);
 			}
 		}
 	}
-	UIChangeState(9, 0);
+	UIChangeState(9, 0, 0);
 	switch (dwMenu)
 	{
 	case 0:
@@ -1418,6 +1442,8 @@ void __fastcall UIRestartOpenMenu(BOOL fClose, DWORD dwMenu)
 		break;
 	}
 	sgnMenuSel10140140 = sgptMenuInfo->nNumItems - 1;
+	if (dwMenu == 5)
+		sgnMenuSel10140140 = 1;
 }
 
 void __fastcall UIRestartCloseMenu(BOOL fRestore)
@@ -1425,13 +1451,13 @@ void __fastcall UIRestartCloseMenu(BOOL fRestore)
 	int i;
 
 	if (UIGetState(9))
-		UIChangeState(9, 1);
+		UIChangeState(9, 1, 0);
 	if (fRestore)
 	{
 		for (i = 0; i < NUM_UI; i++)
 		{
 			if (sgatRestartUiRecs[i].dwWasOpen)
-				UIChangeState(i, 0);
+				UIChangeState(i, 0, 0);
 		}
 	}
 }
@@ -1439,9 +1465,7 @@ void __fastcall UIRestartCloseMenu(BOOL fRestore)
 void __fastcall UIRestartDrawMenu(void)
 {
 	D2CELCONTEXT tCelContext;
-	D2CELCONTEXT tKnob;
 	RESTARTMENUITEM *ptItem;
-	HCELFILE hBar;
 	int nCursorX;
 	int nCursorY;
 	int nTop;
@@ -1452,15 +1476,13 @@ void __fastcall UIRestartDrawMenu(void)
 	BOOL fEnabled;
 	int nItemY;
 	int nY;
-	int nKnob;
-	int nKnobY;
-	int nFill;
+	int nX;
 	int nSelY;
 	int i, k;
 
-#line 1101
+#line 1383
 	D2ASSERT(sgptMenuInfo);
-#line 1102
+#line 1384
 	D2ASSERT(sgptMenuItem);
 	nCursorX = (int)CursorGetX();
 	nCursorY = (int)CursorGetY();
@@ -1478,7 +1500,7 @@ void __fastcall UIRestartDrawMenu(void)
 			if (nCursorY > nTop2 && nCursorY < nHalf + 200)
 			{
 				nIndex = (nCursorY - nTop2) / sgptMenuInfo->nItemHeight;
-				if (sgptMenuItem[nIndex].nType != -1 && (!sgptMenuItem[nIndex].pfnEnabled || sgptMenuItem[nIndex].pfnEnabled()) && nIndex != -1)
+				if (sgptMenuItem[nIndex].nType != -1 && sgptMenuItem[nIndex].nType != 3 && (!sgptMenuItem[nIndex].pfnEnabled || sgptMenuItem[nIndex].pfnEnabled()) && nIndex != -1)
 					sgnMenuSel10140140 = nIndex;
 			}
 		}
@@ -1499,25 +1521,30 @@ void __fastcall UIRestartDrawMenu(void)
 		case 1:
 			D2WinFontDrawCelFile(sgptMenuItem[i].hButtonCelFile, 320, nY, 1, dwMode, -1);
 			break;
+		case 4:
+		case 5:
+		case 6:
+		{
+			DWORD dwOldFont = D2WinFontSet(sgptMenuItem[i].dwCount > 0 ? 2 : 3);
+			Unicode wszText[30];
+
+			D2LangUnicodetoUnicode(wszText, sgptMenuItem[i].pcButtonFile, 30);
+			nX = 90;
+			if (sgptMenuItem[i].nType != 5)
+				nX = 320 - D2WinFontGetTextWidth(wszText) / 2;
+			D2WinFontDrawTextWithMode(wszText, nX, nY, 0, 1, dwMode);
+			D2WinFontSet(dwOldFont);
+			if (sgptMenuItem[i].nType == 5)
+				UIRestartDrawSlider(&sgptMenuItem[i], nItemY, dwMode, TRUE);
+			break;
+		}
 		case 2:
 			D2WinFontDrawCelFile(sgptMenuItem[i].hButtonCelFile, 90, nY, 0, dwMode, -1);
 			D2WinFontDrawCelFile(sgptMenuItem[i].ahChoiceCelFiles[sgptMenuItem[i].nValue], 550, nY, 2, dwMode, -1);
 			break;
 		case 3:
 			D2WinFontDrawCelFile(sgptMenuItem[i].hButtonCelFile, 90, nY, 0, dwMode, -1);
-			ptItem = &sgptMenuItem[i];
-			nY = sgptMenuInfo->nSliderY + nItemY;
-			nKnob = 260 - (int)(__int64)(-265.0f / (RESTARTX87)(__int64)(DWORD)(ptItem->dwCount - 1) * (DWORD)ptItem->nValue);
-			nFill = nKnob - 248;
-			nKnobY = nY - (ptItem->field_120 == 0) - 1;
-			GfxDrawRect(261, nY - 30, nFill, 30, 0, ptItem->field_120 ? 1 : 2);
-			GfxDrawRect(nFill + 261, nY - 30, 289 - nFill, 30, 0, ptItem->field_120 != 0);
-			hBar = ptItem->field_120 ? sghOptBarC : sghOptBar;
-			D2WinFontDrawCelFile(hBar, 550, nY, 2, dwMode, -1);
-			for (k = 0; k < 18; k++)
-				((DWORD *)&tKnob)[k] = 0;
-			tKnob.hCelFile = sghOptSkull;
-			D2gfxScaleDrawCel(&tKnob, nKnob, nKnobY, -1, dwMode, 0);
+			UIRestartDrawSlider(&sgptMenuItem[i], nItemY, dwMode, FALSE);
 			break;
 		}
 	}
@@ -1535,7 +1562,44 @@ void __fastcall UIRestartDrawMenu(void)
 	if (UITestAnimTickDue())
 		sgnPentagramFrame = (sgnPentagramFrame + 1) % 8;
 }
-#line 1178
+
+static void __fastcall UIRestartDrawSlider(RESTARTMENUITEM *ptItem, int nItemY, DWORD dwMode, BOOL fCompact)
+{
+	D2CELCONTEXT tKnob;
+	HCELFILE hBar;
+	int nY;
+	int nBase;
+	int nLeft;
+	int nKnob;
+	int nKnobY;
+	int nFill;
+	int nBarX;
+	DWORD dwAlign;
+	int k;
+
+	nY = sgptMenuInfo->nSliderY + nItemY;
+	nBase = fCompact ? 175 : 260;
+	nKnob = nBase - (int)(__int64)(-265.0f / (RESTARTX87)(__int64)(DWORD)(ptItem->dwCount - 1) * (DWORD)ptItem->nValue);
+	nKnobY = nY - (ptItem->field_120 == 0) - 1;
+	nFill = nKnob - nBase + 12;
+	nLeft = fCompact ? 176 : 261;
+	GfxDrawRect(nLeft, nY - 30, nFill, 30, 0, ptItem->field_120 ? 1 : 2);
+	GfxDrawRect(nLeft + nFill, nY - 30, 289 - nFill, 30, 0, ptItem->field_120 != 0);
+	nBarX = 550;
+	dwAlign = 2;
+	if (fCompact)
+	{
+		nBarX = 320;
+		dwAlign = 1;
+	}
+	hBar = ptItem->field_120 ? sghOptBarC : sghOptBar;
+	D2WinFontDrawCelFile(hBar, nBarX, nY, dwAlign, dwMode, -1);
+	for (k = 0; k < 18; k++)
+		((DWORD *)&tKnob)[k] = 0;
+	tKnob.hCelFile = sghOptSkull;
+	D2gfxScaleDrawCel(&tKnob, nKnob, nKnobY, -1, dwMode, 0);
+}
+#line 1460
 
 void __fastcall UIRestartLoadAlwaysRun(void)
 {
@@ -1910,50 +1974,54 @@ static void __fastcall UIRestartPressMiniButton(DWORD dwKind, int nIndex)
 	{
 	case 0:
 		if (UIGetState(2))
-			UIChangeState(2, 1);
+			UIChangeState(2, 1, 0);
 		else
-			UIChangeState(2, 2);
+			UIChangeState(2, 2, 0);
 		break;
 	case 1:
 		if (UIGetState(1))
-			UIChangeState(1, 1);
+			UIChangeState(1, 1, 0);
 		else
-			UIChangeState(1, 2);
+			UIChangeState(1, 2, 0);
 		break;
 	case 2:
 		if (UIGetState(4))
-			UIChangeState(4, 1);
+			UIChangeState(4, 1, 0);
 		else
-			UIChangeState(4, 2);
+			UIChangeState(4, 2, 0);
 		break;
 	case 3:
 		if (!GameGetGameType())
 			break;
 		if (UIGetState(22))
-			UIChangeState(22, 1);
+			UIChangeState(22, 1, 0);
 		else
-			UIChangeState(22, 2);
+			UIChangeState(22, 2, 0);
 		break;
 	case 4:
 		if (UIGetState(10))
-			UIChangeState(10, 1);
+			UIChangeState(10, 1, 0);
 		else
-			UIChangeState(10, 2);
+			UIChangeState(10, 2, 0);
 		break;
 	case 5:
 		if (UIGetState(31))
-			UIChangeState(31, 1);
+			UIChangeState(31, 1, 0);
 		if (UIGetState(24))
-			UIChangeState(24, 1);
+			UIChangeState(24, 1, 0);
 		else
-			UIChangeState(24, 2);
+			UIChangeState(24, 2, 0);
 		break;
 	case 6:
 		OutputDebugStringA("Panel quest log toggle\n");
-		UIQuestLogTogglePanel();
+		UIQuestLogTogglePanel(0);
 		break;
 	case 7:
+		UICloseOpenPanels(0, 0);
+		UIClearOpenDelay();
 		UIRestartOpenMenu(1, 0);
+		UIEnableOpenDelay();
+		UISetOpenDelay();
 		break;
 	}
 }

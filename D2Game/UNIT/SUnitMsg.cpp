@@ -96,17 +96,16 @@ void __fastcall SUnitMsgSendUnit(GAME *ptGame  , UNIT *hUnit , CLIENT *ptClient 
 		eMode = (int)hUnit->dwMode;
 		if (!(hUnit->dwFlags0 & MONFLAG_SEQUENCE))
 			eMode = MMODE_NEUTRAL;
-		else
+		else if (eMode == MMODE_SEQUENCE)
 		{
-#line 97
-			D2ASSERT(eMode != MMODE_SEQUENCE);
+			FogErrorManagerLog(" ----- RJS NOTE: Would have crashed, see code at UnitNewToClient. MC: %u", hUnit->dwClassId);
+			eMode = MMODE_NEUTRAL;
 		}
 		if (MonsterUniqueHasMods(ptUnique) || MonsterHasComponents(hUnit) || (hUnit->dwFlags0 & MONFLAG_FULL))
 		{
 			SCmdSendMonster(ptClient, hUnit, (BYTE)eMode);
-			SUnitMsgSendStates(hUnit, ptClient, TRUE);
-			break;
 		}
+		else
 		{
 			int nLife;
 			int nMaxLife;
@@ -137,7 +136,7 @@ void __fastcall SUnitMsgSendUnit(GAME *ptGame  , UNIT *hUnit , CLIENT *ptClient 
 		{
 			pInventory = hUnit->ptInventory;
 			hPlayer = SUnitFind(ptGame, UNIT_PLAYER, D2CommonINVENTORYGetOwnerId(pInventory));
-#line 136
+#line 143
 			D2ASSERT(hPlayer);
 			SCmdSendCorpseOwner(ptClient, hPlayer, hUnit, (hUnit->dwFlags >> 12) & 1);
 		}
@@ -168,20 +167,24 @@ void __fastcall SUnitMsgSendStates(UNIT *hUnit  , CLIENT *ptClient , BOOL bAll)
 	int nState;
 	DWORD dwValue;
 	DWORD dwValue2;
-	BOOL bList;
+	BOOL bSent;
+	DWORD adwSent[(NUM_STATES + 31) / 32];
+	const DWORD *pcdwStatesChanged;
+	int i;
 
 	dwValue = 0;
 	dwValue2 = 0;
+	memset(adwSent, 0, sizeof(adwSent));
 	for (nState = 0; nState < NUM_STATES; nState++)
 	{
 		if (!D2CommonStatsUnitTestActiveStateBit(hUnit, nState) && !bAll)
 			continue;
 		if (!D2CommonStatsGetState(hUnit, nState))
 			continue;
-		bList = TRUE;
+		bSent = TRUE;
 		hList = (void *)D2CommonStatsFindListByState(hUnit, nState);
 		if (!hList)
-			bList = FALSE;
+			bSent = FALSE;
 		if (D2CommonStatsTestStateSendsValue(nState))
 		{
 			switch (nState)
@@ -191,20 +194,24 @@ void __fastcall SUnitMsgSendStates(UNIT *hUnit  , CLIENT *ptClient , BOOL bAll)
 					dwValue = D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKey(hUnit, SKILL_BB), 1);
 				else
 					dwValue = D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKey(hUnit, SKILL_2E), 1);
+				bSent = TRUE;
 				break;
 			case STATE_22:
 				dwValue = D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKey(hUnit, SKILL_AD), 1);
+				bSent = TRUE;
 				break;
 			case STATE_97:
 				dwValue = D2CommonStatsListGetValueA(hList, 71);
+				bSent = TRUE;
 				break;
 			case STATE_47:
 				dwValue = D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKey(hUnit, SKILL_77), 1);
+				bSent = TRUE;
 				break;
 			default:
 				if (hList)
 					dwValue = D2CommonStatsContainerGetEntry(hList, 0);
-				if (!bList)
+				if (!bSent)
 					continue;
 				break;
 			}
@@ -222,6 +229,7 @@ void __fastcall SUnitMsgSendStates(UNIT *hUnit  , CLIENT *ptClient , BOOL bAll)
 				}
 				break;
 			case STATE_62:
+				bSent = TRUE;
 				hOwner = SUnitGetOwner(SUnitGetGame(hUnit), hUnit);
 				if (hOwner)
 				{
@@ -239,14 +247,31 @@ void __fastcall SUnitMsgSendStates(UNIT *hUnit  , CLIENT *ptClient , BOOL bAll)
 				dwValue2 = D2CommonStatsListGetValueA(hList, 67);
 				break;
 			}
-			if (!bList)
+			if (!bSent)
 				continue;
 sendtwo:
 			SCmdSendUnitChangeStateValVal(ptClient, (BYTE)hUnit->eType, hUnit->dwId, nState, dwValue, dwValue2);
 		}
+		else
+		{
+			SCmdSendUnitChangeStateVal(ptClient, (BYTE)hUnit->eType, hUnit->dwId, nState, 0);
+			bSent = TRUE;
+		}
+		if (bSent)
+			adwSent[nState / 32] |= 1 << (nState % 32);
 	}
-	if (D2CommonStatsUnitTestAnyActiveState(hUnit) || bAll)
-		SCmdSendUnitChangeState(ptClient, (BYTE)hUnit->eType, hUnit->dwId, (const BYTE *)D2CommonStatsUnitGetPendingFlags(hUnit));
+	pcdwStatesChanged = D2CommonStatsUnitGetChangedFlags(hUnit);
+#line 309
+	D2ASSERT(pcdwStatesChanged);
+	for (i = 0; i < (NUM_STATES + 31) / 32; i++)
+	{
+		if (adwSent[i] != pcdwStatesChanged[i])
+		{
+			if (!bAll && D2CommonStatsUnitTestAnyActiveState(hUnit))
+				SCmdSendUnitChangeState(ptClient, (BYTE)hUnit->eType, hUnit->dwId, (const BYTE *)D2CommonStatsUnitGetPendingFlags(hUnit));
+			return;
+		}
+	}
 }
 
 void __fastcall SUnitMsgSendOverlay(UNIT *hUnit  , CLIENT *ptClient )
@@ -259,12 +284,12 @@ void __fastcall SUnitMsgSendOverlay(UNIT *hUnit  , CLIENT *ptClient )
 	hList = (void *)D2CommonStatsFindListByMask(hUnit, 128);
 	if (!hList)
 		return;
-	dwValue = D2CommonStatsListGetValueB(hList, 176);
+	dwValue = D2CommonStatsListGetValueB(hList, 178);
 	nOverlay = dwValue & 255;
 	nFrames = (int)dwValue >> 8;
-#line 323
+#line 356
 	D2ASSERT(nOverlay >= 0 && nOverlay < NUM_OVERLAY_CLASSES);
-#line 326
+#line 359
 	D2ASSERT(nFrames < 256);
 	SCmdSendOverlay(ptClient, (BYTE)hUnit->eType, hUnit->dwId, (BYTE)nOverlay, (BYTE)nFrames);
 }

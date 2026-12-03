@@ -32,6 +32,7 @@ extern "C"
 	DWORD __stdcall D2NetOrdinal10024(void);
 	DWORD __cdecl D2NetOrdinal10025(...);
 	DWORD __stdcall D2NetOrdinal10026(DWORD);
+	int __fastcall D2NetOrdinal10030(const BYTE *, int, int *);
 }
 
 #endif

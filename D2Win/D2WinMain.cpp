@@ -351,7 +351,7 @@ BOOL __fastcall D2WinMainFreeDeadChildren(void)
 	{
 		ptChild = sgtWindowData.field_1c;
 		ptNext = ptChild->ptNextChild;
-#line 482
+#line 500
 		D2FREE2(ptChild);
 		sgtWindowData.field_1c = ptNext;
 	}
@@ -359,7 +359,7 @@ BOOL __fastcall D2WinMainFreeDeadChildren(void)
 	{
 		ptChild = sgtWindowData.field_1c;
 		ptNext = ptChild->ptNextChild;
-#line 491
+#line 509
 		D2FREE2(ptChild);
 		sgtWindowData.field_1c = ptNext;
 	}
@@ -492,7 +492,7 @@ DWORD __stdcall D2WinDestroyChild(D2WINCONTROL **pptChild)
 
 void __fastcall D2WinChildSetEnabled(D2WINCONTROL *ptChild, BOOL fEnabled)
 {
-#line 687
+#line 705
 	D2ASSERT(ptChild != NULL);
 	if (fEnabled)
 		ptChild->dwFlags |= gdwBitMasks[0];
@@ -502,14 +502,14 @@ void __fastcall D2WinChildSetEnabled(D2WINCONTROL *ptChild, BOOL fEnabled)
 
 DWORD __fastcall D2WinChildGetEnabled(D2WINCONTROL *ptChild)
 {
-#line 701
+#line 719
 	D2ASSERT(ptChild != NULL);
 	return ptChild->dwFlags & gdwBitMasks[0];
 }
 
 void __fastcall D2WinChildSetVisible(D2WINCONTROL *ptChild, BOOL fVisible)
 {
-#line 714
+#line 732
 	D2ASSERT(ptChild != NULL);
 	if (fVisible)
 		ptChild->dwFlags |= gdwBitMasks[2];
@@ -519,7 +519,7 @@ void __fastcall D2WinChildSetVisible(D2WINCONTROL *ptChild, BOOL fVisible)
 
 DWORD __fastcall D2WinChildGetVisible(D2WINCONTROL *ptChild)
 {
-#line 728
+#line 746
 	D2ASSERT(ptChild != NULL);
 	return gdwBitMasks[2] & ptChild->dwFlags;
 }
@@ -872,12 +872,12 @@ void __fastcall D2WinScreenshot(void)
 	nWidth = 0;
 	nHeight = 0;
 	D2gfxWindowGetScreenSize(&nWidth, &nHeight);
-#line 1545
+#line 1602
 	pbPixels = (BYTE *)D2ALLOC2(nHeight * nWidth * 3);
 	if (D2GfxReadScreenRgb(pbPixels))
 		sScreenshotWrite(pbPixels, nWidth, nHeight);
 	sgdwLastScreenshot = dwNow;
-#line 1559
+#line 1620
 	D2FREE2(pbPixels);
 }
 

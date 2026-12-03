@@ -115,7 +115,7 @@ BOOL __fastcall BnConnectGetPeerName(SOCKADDR *ptAddress, int *pnLength)
 
 int __fastcall BnConnectZero(void)
 {
-	return 0;
+	return BN_VERSION;
 }
 
 BOOL __fastcall BnConnectIsConnected(void)

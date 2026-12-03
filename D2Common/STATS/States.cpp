@@ -113,12 +113,24 @@ BOOL __stdcall StatsUnitTestAnyActiveState(HUNIT hUnit)
 	return FALSE;
 }
 
+DWORD *__stdcall StatsUnitGetChangedFlags(HUNIT hUnit)
+{
+	STATS_STRUCT *ptStats;
+
+#line 160
+	D2ASSERT(hUnit);
+	ptStats = hUnit->ptStats;
+#line 162
+	D2ASSERT(ptStats);
+	return &ptStats->dwChangedStates0;
+}
+
 void __stdcall StatsUnitCommitPendingFlags(HUNIT hUnit, DWORD dwBoss)
 {
 	STATS_STRUCT *ptStats;
 
 	ptStats = hUnit->ptStats;
-#line 164
+#line 178
 	D2ASSERT(ptStats);
 
 	if (dwBoss != 0)
@@ -140,12 +152,12 @@ void __stdcall StatsUnitCommitPendingFlags(HUNIT hUnit, DWORD dwBoss)
 		ptStats->dwChangedStates0 |= ptStats->dwStates0;
 		ptStats->dwChangedStates1 |= ptStats->dwStates1;
 		ptStats->dwChangedStates2 |= ptStats->dwStates2;
-		ptStats->dwChangedStates3 |= ptStats->dwStates3 & 0xFFFFEDFF;
+		ptStats->dwChangedStates3 |= ptStats->dwStates3 & 0xFFFFEDFD;
 		ptStats->dwChangedStates4 |= ptStats->dwStates4;
 		ptStats->dwStates0 = 0;
 		ptStats->dwStates1 = 0;
 		ptStats->dwStates2 = 0;
-		ptStats->dwStates3 &= 4608;
+		ptStats->dwStates3 &= 4610;
 		ptStats->dwStates4 = 0;
 	}
 	else
@@ -171,7 +183,7 @@ DWORD *__stdcall StatsUnitGetPendingFlags(HUNIT hUnit)
 	STATS_STRUCT *ptStats;
 
 	ptStats = hUnit->ptStats;
-#line 254
+#line 268
 	D2ASSERT(ptStats);
 
 	return &ptStats->dwStates0;
@@ -196,13 +208,13 @@ static BOOL __fastcall StatsTestStateInSet(int nShift, DWORD dwFlagBlock0, DWORD
 
 	dwMask = 1;
 	dwFlags = 0;
-#line 281
+#line 295
 	D2ASSERT(nShift < UNIT_STATE_NUM_STATES);
 
 	nFlagBlock = nShift / 32;
 	dwMask <<= nShift % 32;
 	D2_OPAQUE(nFlagBlock);
-#line 286
+#line 300
 	D2ASSERT(nFlagBlock < UNIT_STATE_BLOCKS);
 
 	switch (nFlagBlock)
@@ -302,7 +314,7 @@ DWORD __stdcall StatsUnitGetZero(HUNIT hUnit)
 	STATS_STRUCT *ptStats;
 
 	ptStats = hUnit->ptStats;
-#line 467
+#line 481
 	D2ASSERT(ptStats);
 
 	return 0;
@@ -542,7 +554,7 @@ BOOL __stdcall StatsUnitTestStateKept(HUNIT hUnit, int nShift)
 {
 	if (hUnit->eType == UNIT_MONSTER)
 		return StatsTestStateInSet(nShift, 2, 0x80000000, 0, 2573, 0);
-	return StatsTestStateInSet(nShift, 0, 0, 0, 4608, 0);
+	return StatsTestStateInSet(nShift, 0, 0, 0, 4610, 0);
 }
 
 BOOL __stdcall StatsTestStateGroupA(int nShift)

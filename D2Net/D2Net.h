@@ -5,21 +5,10 @@
 #include <windows.h>
 #include "D2NetLinkNames.h"
 
-#define MAX_MSG_SIZE 516
-#define D2NET_MAGIC 210
+#define MAX_MSG_SIZE 516U
 
-struct D2NETHDR
-{
-	BYTE bMagic;
-	BYTE bQueue;
-	WORD wSize;
-};
-
-struct D2NETPKT
-{
-	D2NETHDR tHdr;
-	BYTE abData[MAX_MSG_SIZE - 4];
-};
+extern "C" DWORD __stdcall StormOrdinal506(DWORD);
+#define StormSStrLen(pszString) ((int)StormOrdinal506((DWORD)(pszString)))
 
 struct D2NETMSG
 {
@@ -35,9 +24,11 @@ void __fastcall D2NetSetMode(int nMode);
 int __fastcall D2NetDequeue(CRITICAL_SECTION *ptLock, D2NETMSG **pptQueue, BYTE *pbBuffer, DWORD dwSize);
 BOOL __fastcall D2NetFlush(CRITICAL_SECTION *ptLock, D2NETMSG **pptQueue);
 void __cdecl D2NetLocalAck(void);
+int __fastcall D2NetGetServerMessageSize(const BYTE *pbData, int nBytes, int *nMsgSize);
+int __fastcall D2NetGetClientMessageSize(const BYTE *pbData, int nBytes, int *nMsgSize);
 
-void __fastcall ClientLocalReceive(const D2NETPKT *ptPkt);
+void __fastcall ClientLocalReceive(const BYTE *pbData, int nBytes);
 
-BOOL __fastcall ServerLocalSend(const D2NETPKT *ptPkt);
+BOOL __fastcall ServerLocalSend(const BYTE *pbData, WORD wSize);
 
 #endif

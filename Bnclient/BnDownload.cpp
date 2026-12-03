@@ -151,7 +151,7 @@ void __fastcall BnDownloadFile(DWORD dwKind, DWORD dwFlags, DWORD dwFirst, DWORD
 		CloseHandle((HANDLE)hThread);
 }
 
-static BOOL BnDownloadMakeAd(const BYTE *pbFile, DWORD dwBytes)
+static BOOL BnDownloadMakeAd(const BYTE *pbFile, DWORD dwBytes, BYTE **ppbAd, DWORD *pdwAd)
 {
 	BNPCXHEADER tHeader;
 	BYTE abPalette[768];
@@ -159,13 +159,13 @@ static BOOL BnDownloadMakeAd(const BYTE *pbFile, DWORD dwBytes)
 	BYTE *pbRgb;
 	BYTE *pbIndex;
 	BYTE *pbCel;
+	BYTE *pbCopy;
 	void *pCelFile;
 	char szPalette[260];
 	BNCOLOR tKeyColor;
 	DWORD dwList;
 	DWORD dwCelBytes;
 
-	HANDLE hFile;
 	int Width;
 	int Height;
 	int nPixels;
@@ -176,25 +176,49 @@ static BOOL BnDownloadMakeAd(const BYTE *pbFile, DWORD dwBytes)
 	int nLine;
 	BYTE bCount;
 	BYTE bValue;
-	BYTE b;
 
 	memcpy(&tHeader, pbFile, sizeof(tHeader));
 	if (tHeader.bSignature != 10)
+	{
+		if (pdwAd && ppbAd)
+		{
+			if (dwBytes && pbFile)
+			{
+#line 274
+				pbCopy = (BYTE *)D2ALLOC2(dwBytes);
+				memcpy(pbCopy, pbFile, dwBytes);
+			}
+			else
+				pbCopy = NULL;
+			*ppbAd = pbCopy;
+			*pdwAd = dwBytes;
+		}
 		return TRUE;
-	if (tHeader.bEncoding != 1 || tHeader.bVersion != 5 || tHeader.bBitsPerPixel != 8 || tHeader.bPlanes != 1 || tHeader.wLeft != 0 || tHeader.wTop != 0)
+	}
+	if (tHeader.bEncoding != 1)
+		return FALSE;
+	if (tHeader.bVersion != 5)
+		return FALSE;
+	if (tHeader.bBitsPerPixel != 8)
+		return FALSE;
+	if (tHeader.bPlanes != 1)
+		return FALSE;
+	if (tHeader.wLeft != 0)
+		return FALSE;
+	if (tHeader.wTop != 0)
 		return FALSE;
 	memcpy(abPalette, pbFile + dwBytes - sizeof(abPalette), sizeof(abPalette));
 	pbIn = pbFile + sizeof(tHeader);
 	Width = tHeader.wRight + 1;
 	Height = tHeader.wBottom + 1;
-#line 314
+#line 333
 	D2ASSERT(Width > 0 && Width < 2048);
-#line 315
+#line 334
 	D2ASSERT(Height > 0 && Height < 2048);
 	nPixels = Height * Width;
-#line 318
+#line 337
 	pbRgb = (BYTE *)D2ALLOC2(3 * nPixels);
-#line 319
+#line 338
 	pbIndex = (BYTE *)D2ALLOC2(nPixels);
 	memset(pbRgb, 0, 3 * nPixels);
 	nLine = tHeader.wBytesPerLine;
@@ -205,15 +229,15 @@ static BOOL BnDownloadMakeAd(const BYTE *pbFile, DWORD dwBytes)
 	nY = 0;
 	do
 	{
-		b = *pbIn++;
-		if ((b & 192) == 192)
+		bCount = *pbIn++;
+		if ((bCount & 192) == 192)
 		{
-			bCount = b & 63;
+			bCount &= 63;
 			bValue = *pbIn++;
 		}
 		else
 		{
-			bValue = b;
+			bValue = bCount;
 			bCount = 1;
 		}
 		nLeft -= bCount;
@@ -235,7 +259,7 @@ static BOOL BnDownloadMakeAd(const BYTE *pbFile, DWORD dwBytes)
 			nOut++;
 			bCount--;
 		}
-	} while (nY < Height && nLeft > 0);
+	} while (*(volatile int *)&nY < *(volatile int *)&Height && *(volatile int *)&nLeft > 0);
 	tKeyColor.bRed = 0;
 	tKeyColor.bGreen = 0;
 	tKeyColor.bBlue = 0;
@@ -248,38 +272,26 @@ static BOOL BnDownloadMakeAd(const BYTE *pbFile, DWORD dwBytes)
 	D2CMPPaletteQuantize(pbRgb, pbIndex, nPixels, 0);
 	dwList = D2CMPCelListCreate(0, 1, &tKeyColor, 0);
 	D2CMPCelListAddImage(dwList, pbIndex, Width, Height, Width, 0, 0, 0);
-#line 375
+#line 394
 	D2FREE2(pbIndex);
-#line 376
+#line 395
 	D2FREE2(pbRgb);
 	D2CMPCelListBuild(dwList, &pCelFile);
 	if (!pCelFile)
 		return FALSE;
 	D2CMPCelFileSerialize(pCelFile, &pbCel, &dwCelBytes);
-	hFile = FogSafesockCreateFile("temp.dc5", GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_FLAG_SEQUENTIAL_SCAN, 0);
-	if (hFile != INVALID_HANDLE_VALUE)
-	{ DWORD dwWritten;
-		FogSafesockWriteFile(hFile, pbCel, dwCelBytes, &dwWritten, 0);
-		FogSafesockCloseHandle(hFile);
+	if (pdwAd && ppbAd)
+	{
+#line 412
+		pbCopy = (BYTE *)D2ALLOC2(dwCelBytes);
+		memcpy(pbCopy, pbCel, dwCelBytes);
+		*ppbAd = pbCopy;
+		*pdwAd = dwBytes;
 	}
 	D2CMPCelFileFreeSerialized(pbCel);
 	D2CMPCelFileFree(pCelFile);
 	D2CMPCelListFree(dwList);
 	return TRUE;
-}
-
-static inline BYTE *BnDownloadCopyData(const BYTE *pbData, DWORD dwBytes)
-{
-	BYTE *pbCopy;
-
-	if (dwBytes && pbData)
-	{
-#line 474
-		pbCopy = (BYTE *)D2ALLOC2(dwBytes);
-		memcpy(pbCopy, pbData, dwBytes);
-		return pbCopy;
-	}
-	return NULL;
 }
 
 static void __fastcall BnDownloadProcess(DWORD dwKind, DWORD dwFlags, DWORD dwFirst, DWORD dwSecond, const FILETIME *ptTime, const char *pszFile, const char *pszText, const BYTE *pbData, DWORD dwBytes)
@@ -299,7 +311,7 @@ static void __fastcall BnDownloadProcess(DWORD dwKind, DWORD dwFlags, DWORD dwFi
 		tAd.dwSecond = dwSecond;
 		if (pszFile && strlen(pszFile))
 		{
-#line 456
+#line 488
 			pszFileCopy = (char *)D2ALLOC2(strlen(pszFile) + 1);
 			strcpy(pszFileCopy, pszFile);
 		}
@@ -308,19 +320,17 @@ static void __fastcall BnDownloadProcess(DWORD dwKind, DWORD dwFlags, DWORD dwFi
 		tAd.pszFile = pszFileCopy;
 		if (pszText && strlen(pszText))
 		{
-#line 465
+#line 497
 			pszTextCopy = (char *)D2ALLOC2(strlen(pszText) + 1);
 			strcpy(pszTextCopy, pszText);
 		}
 		else
 			pszTextCopy = NULL;
 		tAd.pszText = pszTextCopy;
-		tAd.pbData = BnDownloadCopyData(pbData, dwBytes);
-		tAd.dwBytes = dwBytes;
 		BnSendForAdvertisement(pszFile, pszText);
 		sprintf(szLine, "<Received Ad: %s, %s>\n", tAd.pszFile, tAd.pszText);
 		BnMessQueueAddText(1, szLine);
-		if (!BnDownloadMakeAd(pbData, dwBytes))
+		if (!BnDownloadMakeAd(pbData, dwBytes, &tAd.pbData, &tAd.dwBytes))
 			return;
 		BnMessQueueAdd(3, (const BYTE *)&tAd, sizeof(tAd));
 		return;
@@ -336,11 +346,12 @@ static void __fastcall BnDownloadProcess(DWORD dwKind, DWORD dwFlags, DWORD dwFi
 			tNone.dwLowDateTime = 0;
 			tNone.dwHighDateTime = 0;
 			BnDownloadFile(BNDL_PATCH, 2, 0, 0, &tNone, pszEntry + strlen(pszEntry) + 1, NULL);
-			sgtLock.Leave();
-			return;
 		}
-		sgabPatchList[0] = 0;
-		sgabPatchList[1] = 0;
+		else
+		{
+			sgabPatchList[0] = 0;
+			sgabPatchList[1] = 0;
+		}
 		sgtLock.Leave();
 		return;
 	case BNDL_VERSION:
@@ -350,11 +361,11 @@ static void __fastcall BnDownloadProcess(DWORD dwKind, DWORD dwFlags, DWORD dwFi
 	case BNDL_SERVERINI:
 		BnConnectDebugPrint("Processing Bnserver.ini file");
 		dwIni = StormSStrLen(pbData);
-#line 540
+#line 577
 		pszIni = (char *)StormSMemAlloc(dwIni + 1, D2_THIS_FILE, __LINE__, 0);
 		StormSStrCopy(pszIni, pbData, dwIni + 1);
 		gtGateways.Update(pszIni);
-#line 546
+#line 583
 		StormSMemFree(pszIni, D2_THIS_FILE, __LINE__, 0);
 		gtGateways.Save();
 		return;
@@ -364,6 +375,11 @@ static void __fastcall BnDownloadProcess(DWORD dwKind, DWORD dwFlags, DWORD dwFi
 void __fastcall BnDownloadCancel(void)
 {
 	sgfCancel = TRUE;
+}
+
+BOOL __fastcall BnDownloadIsActive(void)
+{
+	return sglDownloads > 0;
 }
 
 static inline DWORD BnDownloadSizeOnDisk(const char *pszFile, const FILETIME *ptTime)
@@ -404,6 +420,11 @@ static inline BOOL BnDownloadReceiveToFile(SOCKET hSocket, const char *pszName, 
 		return FALSE;
 	if (dwPos)
 		FogSafesockSetFilePointer(hFile, dwPos, 0, 0);
+	if (dwKind == BNDL_PATCH)
+	{
+		sgdwPatchPercent = dwPos * 100 / dwFileBytes;
+		Sleep(0);
+	}
 	while (dwPos < dwFileBytes)
 	{
 		dwChunk = min(sizeof(abBuffer), dwFileBytes - dwPos);
@@ -483,7 +504,7 @@ static unsigned __stdcall DOWNLOADTOANY(void *pArg)
 		{
 			if (sgfCancel || ptRequest->dwKind != BNDL_PATCH)
 			{
-				BnConnectDebugPrint("Cancelled download.");
+				BnConnectDebugPrint("Canceled download.");
 				goto done;
 			}
 			closesocket(hSocket);
@@ -529,13 +550,18 @@ static unsigned __stdcall DOWNLOADTOANY(void *pArg)
 				BnConnectDebugPrint("ERROR: Failed send to BNET for download.");
 				goto done;
 			}
-#line 690
+#line 733
 			ptReply = (BNDLREPLY *)StormSMemAlloc(dwReplySize, D2_THIS_FILE, __LINE__, 0);
 			if (!ptReply)
 				goto done;
 			if (recv(hSocket, (char *)&ptReply->dwFileBytes, dwReplySize - sizeof(DWORD), 0) != (int)(dwReplySize - sizeof(DWORD)))
 			{
 				BnConnectDebugPrint("ERROR: Failed recv from BNET for download.");
+				goto done;
+			}
+			if (sgfCancel)
+			{
+				BnConnectDebugPrint("Canceled download(2).");
 				goto done;
 			}
 			if (ptRequest->dwFlags == 2)
@@ -545,10 +571,15 @@ static unsigned __stdcall DOWNLOADTOANY(void *pArg)
 				{
 					ptRequest->dwOffset = dwOnDisk;
 					closesocket(hSocket);
-#line 716
+#line 765
 					StormSMemFree(ptReply, D2_THIS_FILE, __LINE__, 0);
 					ptReply = NULL;
 					continue;
+				}
+				if (sgfCancel)
+				{
+					BnConnectDebugPrint("Canceled download(3).");
+					goto done;
 				}
 			}
 			dwFlags = ptRequest->dwFlags;
@@ -562,7 +593,7 @@ static unsigned __stdcall DOWNLOADTOANY(void *pArg)
 						goto done;
 					}
 					closesocket(hSocket);
-#line 741
+#line 797
 					StormSMemFree(ptReply, D2_THIS_FILE, __LINE__, 0);
 					ptReply = NULL;
 					BnConnectDebugPrint("WARNING: Failed to save to disk.");
@@ -575,11 +606,11 @@ static unsigned __stdcall DOWNLOADTOANY(void *pArg)
 				{
 					if (sgfCancel)
 					{
-						BnConnectDebugPrint("ERROR: Cancelled download.");
+						BnConnectDebugPrint("ERROR: Cancelled download(2).");
 						goto done;
 					}
 					closesocket(hSocket);
-#line 768
+#line 824
 					StormSMemFree(ptReply, D2_THIS_FILE, __LINE__, 0);
 					ptReply = NULL;
 					BnConnectDebugPrint("ERROR: Failed to copy file.");
@@ -596,17 +627,17 @@ done:
 		closesocket(hSocket);
 	if (pbFile)
 	{
-#line 793
+#line 850
 		StormSMemFree(pbFile, D2_THIS_FILE, __LINE__, 0);
 	}
 	if (ptReply)
 	{
-#line 794
+#line 851
 		StormSMemFree(ptReply, D2_THIS_FILE, __LINE__, 0);
 	}
 	if (ptRequest)
 	{
-#line 795
+#line 852
 		StormSMemFree(ptRequest, D2_THIS_FILE, __LINE__, 0);
 	}
 	if (dwKind == BNDL_PATCH && BnDownloadGetProgress() < 100)
@@ -622,7 +653,7 @@ static BOOL BnDownloadReceive(SOCKET hSocket, const char *pszName, DWORD dwFileB
 	DWORD dwChunk;
 	int nGot;
 
-#line 824
+#line 882
 	*ppbFile = (BYTE *)StormSMemAlloc(dwFileBytes, D2_THIS_FILE, __LINE__, 8);
 	for (dwPos = 0; dwPos < dwFileBytes; )
 	{
@@ -630,7 +661,7 @@ static BOOL BnDownloadReceive(SOCKET hSocket, const char *pszName, DWORD dwFileB
 		nGot = recv(hSocket, (char *)*ppbFile + dwPos, dwChunk, 0);
 		if (nGot == SOCKET_ERROR || nGot <= 0 || sgfCancel)
 		{
-#line 834
+#line 892
 			StormSMemFree(*ppbFile, D2_THIS_FILE, __LINE__, 0);
 			*ppbFile = NULL;
 			BnConnectDebugPrint("<ERROR: Failed to recv file  %s in DOWNLOADTOANY, " "filebytes = %d, currpos = %d, bytes = %d", pszName, dwFileBytes, dwPos, nGot);
@@ -661,7 +692,7 @@ static BOOL BnDownloadExtractLibrary(HANDLE hArchive, char *pszLibrary)
 	if (StormSFileOpenFileEx(hArchive, pszLibrary, 0, &hFile))
 	{
 		dwBytes = StormSFileGetFileSize(hFile, 0);
-#line 992
+#line 1059
 		pbLibrary = (BYTE *)StormSMemAlloc(dwBytes, D2_THIS_FILE, __LINE__, 0);
 		if (pbLibrary)
 		{
@@ -673,7 +704,7 @@ static BOOL BnDownloadExtractLibrary(HANDLE hArchive, char *pszLibrary)
 				FogSafesockCloseHandle(hOut);
 				fExtracted = TRUE;
 			}
-#line 1018
+#line 1085
 			StormSMemFree(pbLibrary, D2_THIS_FILE, __LINE__, 0);
 		}
 	}
@@ -788,7 +819,7 @@ static BOOL __fastcall BnDownloadRunPatch(int *upgradestatus)
 	BYTE *pbList;
 
 	D2_OPAQUE(upgradestatus);
-#line 1236
+#line 1303
 	D2ASSERT(upgradestatus);
 	char szDir[260] = "";
 	GetModuleFileNameA(NULL, szDir, sizeof(szDir));
@@ -820,13 +851,14 @@ static BOOL __fastcall BnDownloadRunPatch(int *upgradestatus)
 	{
 		if (!StormSFileOpenArchive(pszPatch, 0, 0, &hArchive))
 		{
+			DeleteFileA(pszPatch);
 			*upgradestatus = -1;
 			return FALSE;
 		}
 		if (StormSFileOpenFileEx(hArchive, "Prepatch.lst", 0, &hFile))
 		{
 			dwBytes = StormSFileGetFileSize(hFile, 0);
-#line 1298
+#line 1367
 			pbList = (BYTE *)StormSMemAlloc(dwBytes, D2_THIS_FILE, __LINE__, 0);
 			if (StormSFileReadFile(hFile, pbList, dwBytes, 0, 0))
 			{
@@ -861,7 +893,7 @@ static BOOL __fastcall BnDownloadRunPatch(int *upgradestatus)
 						pszCommand += StormSStrCopy(pszCommand, szPath, 2147483647) + 1;
 				}
 			}
-#line 1351
+#line 1420
 			StormSMemFree(pbList, D2_THIS_FILE, __LINE__, 0);
 			StormSFileCloseFileRaw((DWORD)hFile, (DWORD)hFile);
 		}
@@ -906,7 +938,7 @@ static void BnDownloadExtract(HANDLE hArchive, const char *pszFile, const char *
 	if (!StormSFileOpenFileEx(hArchive, pszFile, 0, &hFile))
 		return;
 	dwBytes = StormSFileGetFileSize(hFile, 0);
-#line 1442
+#line 1511
 	pbData = (BYTE *)StormSMemAlloc(dwBytes, D2_THIS_FILE, __LINE__, 0);
 	if (StormSFileReadFile(hFile, pbData, dwBytes, 0, 0))
 	{
@@ -917,7 +949,7 @@ static void BnDownloadExtract(HANDLE hArchive, const char *pszFile, const char *
 			FogSafesockCloseHandle(hOut);
 		}
 	}
-#line 1457
+#line 1526
 	StormSMemFree(pbData, D2_THIS_FILE, __LINE__, 0);
 	StormSFileCloseFileRaw((DWORD)hFile, (DWORD)hFile);
 }
@@ -979,7 +1011,7 @@ unsigned long __fastcall BnDownloadPatch(const char *pszList, DWORD dwLength)
 		}
 		CacheFree(pbData, dwBytes);
 	}
-#line 1720
+#line 1789
 	ptRequest = (BNDOWNLOAD *)StormSMemAlloc(sizeof(BNDOWNLOAD), D2_THIS_FILE, __LINE__, 0);
 	if (!ptRequest)
 		return 0;

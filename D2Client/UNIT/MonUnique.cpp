@@ -586,6 +586,7 @@ static void __fastcall MonUniqueSpawnSideMissiles(UNIT *ptMissile, DWORD eMod, B
 	int nStepY;
 	int nCount;
 	DWORD dwMissileLevel;
+	MISSILESTXT *ptStats;
 
 	if (!fUnique)
 		return;
@@ -594,6 +595,9 @@ static void __fastcall MonUniqueSpawnSideMissiles(UNIT *ptMissile, DWORD eMod, B
 	dwClass = ptMissile->dwClassId;
 	ptOwner = UnitFindReferenced(ptMissile);
 	if (!ptOwner)
+		return;
+	ptStats = (MISSILESTXT *)D2CommonMissileTblsGetMissile(dwClass);
+	if (!ptStats || dwClass == 327 || ptStats->Explosion)
 		return;
 	ptUnique = MonsterGetUnique(CMonsterData(ptOwner));
 	if ((BYTE)ptUnique->wFlags & 1)
@@ -676,7 +680,7 @@ static void __fastcall MonUniqueRunModColumn(UNIT *ptUnit, UNIT *ptMissile, DWOR
 		pfnMod = sgtUniqueMods.spfnUniqueModMode[eMod][MODE_MISSILEFIRE];
 		if (pfnMod)
 		{
-#line 788
+#line 796
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnMod), "spfnUniqueModMode[eMod][MODE_MISSILEFIRE]");
 			sgtUniqueMods.spfnUniqueModMode[eMod][MODE_MISSILEFIRE](ptMissile, eMod, fUnique);
 		}
@@ -704,30 +708,56 @@ void __fastcall MonUniqueRunModsAtMissile(UNIT *ptUnit, UNIT *ptMissile)
 		MonUniqueRunModColumn(ptUnit, ptMissile, MODE_MISSILEFIRE);
 }
 
-void __fastcall MonUniqueWriteModsText(UNIT *ptUnit, WORD *pwszText)
+void __fastcall MonUniqueWriteModsText(UNIT *ptUnit, WORD *pwszText, int nMax)
 {
 	CMONSTERDATA *ptMonData;
 	CMONUNIQUE *ptUnique;
 	DWORD eMod;
+	DWORD eFont;
+	const WORD *pwszName;
+	int nLength;
+	int nWidth;
 	int i;
 
 	pwszText[0] = 0;
 	ptMonData = CMonsterData(ptUnit);
 	if (MonsterIsMinion(ptUnit))
 	{
-		D2LangUnicodestrcat(pwszText, (const WORD *)D2LangStrGetStringByIndex(3221));
+		D2LangUnicodestrcpy(pwszText, (const WORD *)D2LangStrGetStringByIndex(3221));
 		return;
 	}
 	MonsterGetUnique(ptMonData);
 	ptUnique = MonsterGetUnique(ptMonData);
+	eFont = D2WinFontSet(6);
+	nLength = 0;
+	nWidth = 0;
 	for (i = 0; i < 9; i++)
 	{
 		eMod = ptUnique->adwMods[i];
 		if (sgtUniqueMods.sgawUniqueModName[eMod])
 		{
-			if (i)
+			if (i && nLength + 1 < nMax - 1)
+			{
 				D2LangUnicodestrcat(pwszText, sgwszSeparator);
-			D2LangUnicodestrcat(pwszText, (const WORD *)D2LangStrGetStringByIndex(sgtUniqueMods.sgawUniqueModName[eMod]));
+				nLength++;
+				nWidth += D2WinFontGetTextWidth(sgwszSeparator);
+			}
+			if (nLength < nMax - 1)
+			{
+				pwszName = (const WORD *)D2LangStrGetStringByIndex(sgtUniqueMods.sgawUniqueModName[eMod]);
+				if (D2LangUnicodestrlen(pwszName) + nLength < nMax - 1)
+				{
+					nLength += D2LangUnicodestrlen(pwszName);
+					nWidth += D2WinFontGetTextWidth(pwszName);
+					D2LangUnicodestrcat(pwszText, pwszName);
+				}
+			}
+			if (nWidth > 480)
+			{
+				D2WinFontSet(eFont);
+				return;
+			}
 		}
 	}
+	D2WinFontSet(eFont);
 }

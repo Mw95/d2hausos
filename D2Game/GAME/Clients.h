@@ -26,10 +26,8 @@ void __fastcall ClientsFreeAll(GAME *ptGame);
 void __fastcall ClientUpdateNearPlayers(CLIENT *ptClient, DWORD dwMaxNear);
 void __fastcall ClientUpdateRoom(GAME *ptGame, CLIENT *ptClient);
 BOOL __fastcall ClientsIsInGame(GAME *ptGame, DWORD dwClientId);
-UNIT *__fastcall ClientFindLifeManaUnit(GAME *ptGame, CLIENT *ptClient);
 DWORD __fastcall ClientGetId(CLIENT *ptClient);
 DWORD __fastcall ClientGetFlags(CLIENT *ptClient);
-void __fastcall ClientSendLifeMana(UNIT *hUnit, CLIENT *ptClient);
 char *__fastcall ClientGetName(CLIENT *ptClient);
 BOOL __fastcall ClientsIsInState(DWORD dwClientId, DWORD dwState);
 void __fastcall ClientsUpdatePing(DWORD dwClientId, DWORD dwTick, DWORD dwDelay);
@@ -41,6 +39,7 @@ DWORD __fastcall ClientTestDataSending(CLIENT *ptClient);
 void __fastcall ClientSetHost(CLIENT *ptClient);
 DWORD __fastcall ClientIsHost(CLIENT *ptClient);
 CLIENT *__fastcall ClientsGetFirst(GAME *ptGame);
+CLIENTSENTSTATS *__fastcall ClientGetSentStats(CLIENT *hClient);
 DWORD __fastcall ClientTestFlags(CLIENT *ptClient, WORD wMask);
 
 BOOL __fastcall ClientSeesUnit(UNIT *hUnit, CLIENT *ptClient);

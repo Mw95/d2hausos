@@ -47,3 +47,4 @@ EXPORTS
     ?GuildsReceiveRoster@@YGHGKGGGPBE@Z @10049 NONAME
     ?GameListFree@@YAHXZ @10050 NONAME
     ?GameGetFps@@YAKXZ @10051 NONAME
+    ?GameGetMemoryInfo@@YGXPAK0@Z @10052 NONAME

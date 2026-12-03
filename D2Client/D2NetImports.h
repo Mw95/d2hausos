@@ -220,4 +220,9 @@
 #define D2NetServerSetMaxConnectionsRaw D2NetOrdinal10026
 #endif
 
+#ifndef D2NetGetServerMessageSize
+#define D2NetGetServerMessageSize(pbData, nBytes, pnMsgSize) \
+	D2NetOrdinal10030(pbData, nBytes, pnMsgSize)
+#endif
+
 #endif

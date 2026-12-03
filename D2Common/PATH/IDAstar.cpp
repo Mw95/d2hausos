@@ -110,7 +110,7 @@ static PTIDASTARNODE IDAstarRunPasses(PTIDASTARCONTEXT ptContext, PTIDASTARNODE 
 
 static int IDAstarBuildSteps(PTIDASTARNODE ptFound, PTPATHINFO ptPathInfo)
 {
-	DWORD adwSteps[100];
+	DWORD adwSteps[MAXPATHLEN];
 	PTIDASTARNODE ptNode;
 	PTIDASTARNODE ptParent;
 	int nDX, nDY;
@@ -129,7 +129,7 @@ static int IDAstarBuildSteps(PTIDASTARNODE ptFound, PTPATHINFO ptPathInfo)
 		nPrevDY = -2;
 		for (ptNode = ptFound; ptNode != NULL; ptNode = ptNode->ptParent)
 		{
-			if (nSteps >= 100)
+			if (nSteps >= MAXPATHLEN)
 				break;
 			ptParent = ptNode->ptParent;
 			if (ptParent == NULL)
@@ -138,21 +138,21 @@ static int IDAstarBuildSteps(PTIDASTARNODE ptFound, PTPATHINFO ptPathInfo)
 			nDY = (int)ptNode->tCoord.wY - (int)ptParent->tCoord.wY;
 			if (nDX != nPrevDX || nDY != nPrevDY)
 			{
-				adwSteps[99 - nSteps] = *(DWORD *)&ptNode->tCoord;
+				adwSteps[MAXPATHLEN - 1 - nSteps] = *(DWORD *)&ptNode->tCoord;
 				nSteps++;
 				nPrevDX = nDX;
 				nPrevDY = nDY;
 			}
 		}
-		if (nSteps > 1 && nSteps < 100)
+		if (nSteps > 1 && nSteps < MAXPATHLEN)
 		{
-			memcpy(pdwDest, &adwSteps[100 - nSteps], nSteps * sizeof(DWORD));
+			memcpy(pdwDest, &adwSteps[MAXPATHLEN - nSteps], nSteps * sizeof(DWORD));
 			nCount = nSteps;
 		}
 		else
 			nCount = 0;
 		nResult = nCount;
-		if (nCount >= 100)
+		if (nCount >= MAXPATHLEN)
 			nResult = 0;
 	}
 	return nResult;

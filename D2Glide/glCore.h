@@ -53,7 +53,7 @@ struct GLVERTEX
 
 struct GLLFBINFO
 {
-	DWORD field_00;
+	DWORD dwSize;
 	BYTE *pbBuffer;
 	int nPitch;
 	DWORD field_0c;

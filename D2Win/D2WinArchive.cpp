@@ -5,6 +5,8 @@
 
 extern char *const gpszD2WinDll;
 
+void __fastcall D2WinArchiveCloseDiscs(void);
+
 static HD2ARCHIVE sghArchiveMusic = {0};
 static HD2ARCHIVE sghArchiveSpeech = {0};
 static HD2ARCHIVE sghArchiveUnknown = {0};
@@ -65,11 +67,11 @@ BOOL __fastcall D2WinArchiveAskCinematicsDisc(void)
 
 BOOL __fastcall D2WinArchiveOpenInstalled(void)
 {
-	sghArchiveData = ArchiveOpen(gpszD2WinDll, "d2data.mpq", "D2DATA", NULL, NULL);
-	sghArchiveSfx = ArchiveOpen(gpszD2WinDll, "d2sfx.mpq", "D2SFX", NULL, NULL);
-	sghArchiveSpeech = ArchiveOpen(gpszD2WinDll, "d2speech.mpq", "D2SPEECH", NULL, NULL);
-	sghArchiveDelta = ArchiveOpen(gpszD2WinDll, "d2delta.mpq", "D2DELTA", NULL, NULL);
-	sghArchivePatch = ArchiveOpen(gpszD2WinDll, "patch_d2.mpq", "PATCH_D2", NULL, NULL);
+	sghArchiveData = ArchiveOpen(gpszD2WinDll, "d2data.mpq", "D2DATA", NULL, FALSE, NULL);
+	sghArchiveSfx = ArchiveOpen(gpszD2WinDll, "d2sfx.mpq", "D2SFX", NULL, FALSE, NULL);
+	sghArchiveSpeech = ArchiveOpen(gpszD2WinDll, "d2speech.mpq", "D2SPEECH", NULL, FALSE, NULL);
+	sghArchiveDelta = ArchiveOpen(gpszD2WinDll, "d2delta.mpq", "D2DELTA", NULL, FALSE, NULL);
+	sghArchivePatch = ArchiveOpen(gpszD2WinDll, "patch_d2.mpq", "PATCH_D2", NULL, FALSE, NULL);
 	if (!FogSafesockGetFileOption() && (!sghArchiveData || !sghArchiveSfx || !sghArchiveSpeech))
 		return FALSE;
 	return TRUE;
@@ -143,25 +145,26 @@ BOOL __fastcall D2WinArchiveNeedPlayDisc(void)
 	return !FogSafesockGetFileOption();
 }
 
-BOOL __fastcall D2WinArchiveOpenPlayDisc(BOOL (*pfnRetry)(void))
+BOOL __fastcall D2WinArchiveOpenPlayDisc(BOOL (*pfnRetry)(void), BOOL fCdRom)
 {
 	if (FogSafesockGetFileOption())
 		pfnRetry = NULL;
-	sghArchiveChar = ArchiveOpen(gpszD2WinDll, "d2char.mpq", "D2CHAR", NULL, pfnRetry);
-	sghArchiveMusic = ArchiveOpen(gpszD2WinDll, "d2music.mpq", "D2MUSIC", NULL, pfnRetry);
-	if (!FogSafesockGetFileOption() && (!sghArchiveChar || !sghArchiveMusic))
+	sghArchiveChar = ArchiveOpen(gpszD2WinDll, "d2char.mpq", "D2CHAR", NULL, fCdRom, pfnRetry);
+	sghArchiveMusic = ArchiveOpen(gpszD2WinDll, "d2music.mpq", "D2MUSIC", NULL, fCdRom, pfnRetry);
+	if (!sghArchiveChar || !sghArchiveMusic)
+	{
+		D2WinArchiveCloseDiscs();
 		return FALSE;
+	}
 	return TRUE;
 }
 
-BOOL __fastcall D2WinArchiveOpenCinematicsDisc(BOOL (*pfnRetry)(void))
+BOOL __fastcall D2WinArchiveOpenCinematicsDisc(BOOL (*pfnRetry)(void), BOOL fCdRom)
 {
 	if (FogSafesockGetFileOption())
 		pfnRetry = NULL;
-	sghArchiveVideo = ArchiveOpen(gpszD2WinDll, "d2video.mpq", "D2VIDEO", NULL, pfnRetry);
-	if (!FogSafesockGetFileOption() && !sghArchiveVideo)
-		return FALSE;
-	return TRUE;
+	sghArchiveVideo = ArchiveOpen(gpszD2WinDll, "d2video.mpq", "D2VIDEO", NULL, fCdRom, pfnRetry);
+	return sghArchiveVideo != NULL;
 }
 
 void __fastcall D2WinArchiveCloseDiscs(void)

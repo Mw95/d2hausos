@@ -5,7 +5,7 @@ EXPORTS
     ??_FUnicode@@QAEXXZ
     @D2LangOrdinal10001@0 @10001 NONAME
     ?win2Unicode@Unicode@@SIPAU1@PAU1@PBDH@Z
-    @D2LangOrdinal10000@4 @10000 NONAME
+    @D2LangOrdinal10000@8 @10000 NONAME
     ?toUnicode@Unicode@@SIPAU1@PAU1@PBDH@Z
     ?strlen@Unicode@@SIHPBU1@@Z
     D2LangOrdinal10012@16 @10012 NONAME
@@ -43,7 +43,7 @@ EXPORTS
     ?sysWidth@Unicode@@SIKPBU1@H@Z DATA
     ?toLower@Unicode@@QBE?AU1@XZ DATA
     ?toUpper@Unicode@@QBE?AU1@XZ DATA
-    ?toUtf@Unicode@@SIPADPADPBU1@H@Z DATA
+    ?toUtf@Unicode@@SIPADPADPBU1@H@Z
     ?unicode2Sys@Unicode@@SIPADPADPBU1@H@Z DATA
     ?unicodeWidth@Unicode@@SIKPBDH@Z DATA
     ?unicodenwidth@Unicode@@SIIPBDH@Z DATA

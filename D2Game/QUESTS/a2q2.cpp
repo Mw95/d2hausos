@@ -71,7 +71,7 @@ void __fastcall A2Q4StaffMade(GAME *ptGame  , UNIT *hUnit )
 	{
 		if (!pQuest->bState)
 		{
-#line 965
+#line 975
 			QuestsSetState(pQuest, 1, D2_THIS_FILE, __LINE__);
 		}
 		if (pQuest->bStatus)
@@ -186,7 +186,7 @@ void __fastcall A2Q2Init(QUEST *pQuest  )
 		pQuest->pCallback[i] = NULL;
 	pQuest->ptNpcTables = sgtA2Q2Npcs;
 	pQuest->bCallbacksEnabled = 1;
-#line 1005
+#line 1004
 	pRecord = (A2Q2RECORD *)D2ALLOCPOOL(pQuest->ptGame->pMemPool, sizeof(A2Q2RECORD));
 	pQuest->pQuestRecord = pRecord;
 	pQuest->eFilter = 10;
@@ -303,10 +303,6 @@ void __fastcall A2Q2ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	if (pqParam->field_14 == 40)
 		QuestsPlayerLeft(pQuest, pqParam);
-}
-
-void __fastcall A2Q2UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
-{
 }
 
 static __inline void *A2Q2RecordI(UNIT *hPlayer, GAME *ptGame)

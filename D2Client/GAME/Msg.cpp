@@ -1,23 +1,15 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Client\\GAME\\Msg.cpp"
 #include "../D2Client.h"
 #include "D2Macros.h"
-
+extern int gnMsgUnused01; extern int gnMsgUnused02; extern int gnMsgUnused03; extern int gnMsgUnused04; extern int gnMsgUnused05; extern int gnMsgUnused06; extern int gnMsgUnused07; extern int gnMsgUnused08; extern int gnMsgUnused09; extern int gnMsgUnused10; extern int gnMsgUnused11; extern int gnMsgUnused12; extern int gnMsgUnused13; extern int gnMsgUnused14; extern int gnMsgUnused15; extern int gnMsgUnused16; extern int gnMsgUnused17; extern int gnMsgUnused18; extern int gnMsgUnused19; extern int gnMsgUnused20;
 extern char sgszServer[260];
 extern char sgszServerType4[260];
 extern DWORD sgdwGameList;
 DWORD sgdwPingTick = 0;
 int sgnProgress = 0;
-DWORD sgadwMsg1012ef20[2] = { 0 };
-DWORD sgdwConnectFailed = 0;
-DWORD sgdwConnectTick = 0;
-DWORD sgdwLeaveTick = 0;
-BOOL sgfLocalServer = 0;
+DWORD sgadwMsg1012ef20[1] = { 0 };
 extern DWORD sgdwMsgBytes;
 extern DWORD sgdwMsgCount;
-
-BOOL __stdcall MsgUpdateJoinedGame(DWORD dwCount);
-BOOL __stdcall MsgUpdateConnect(DWORD dwCount);
-BOOL __stdcall MsgConnLeaveIdle(DWORD dwCount);
 
 #define D2NET_MAX_MESSAGE_SIZE	512
 #define MSG_SAVEPIECE			255
@@ -194,7 +186,7 @@ void __fastcall MsgSendCreateGame(const char *pszGameName, DWORD dwArg)
 {
 	CMSG_00 tMsg;
 
-	tMsg.bCmd = 0;
+	tMsg.bCmd = 96;
 	StormSStrCopy(tMsg.szGameName, pszGameName, 2147483647);
 	switch (gnGameType)
 	{
@@ -231,7 +223,7 @@ void __fastcall MsgSendCreateGame(const char *pszGameName, DWORD dwArg)
 
 void __fastcall MsgSendJoinAct(BYTE *pbCmd)
 {
-	BYTE bCmd = 4;
+	BYTE bCmd = 100;
 
 	D2NetSendToServer(0, &bCmd, 1);
 	sgdwMsgBytes += 1;
@@ -246,7 +238,7 @@ void __fastcall MsgSendPing(void)
 	if (dwTick - sgdwPingTick < 5000)
 		return;
 	sgdwPingTick = dwTick;
-	tMsg.bCmd = 6;
+	tMsg.bCmd = 102;
 	tMsg.dwTick = GetTickCount();
 	tMsg.dwDelay = GameGetPingMean() >> 1;
 	D2NetSendToServer(0, &tMsg, sizeof(CMSG_06));
@@ -256,7 +248,7 @@ void __fastcall MsgSendPing(void)
 
 DWORD __fastcall MsgSendEndGameAndLeave(void)
 {
-	BYTE bCmd = 2;
+	BYTE bCmd = 98;
 	CLIENTCOMINT *ptComInt;
 	int nGameType;
 
@@ -284,7 +276,7 @@ void __fastcall MsgSendJoinGame(WORD wGameId, DWORD dwToken)
 {
 	CMSG_01 tMsg;
 
-	tMsg.bCmd = 1;
+	tMsg.bCmd = 97;
 	tMsg.dwToken = dwToken;
 	tMsg.wGameId = wGameId;
 	tMsg.field_08 = GameGetComInt()->field_58();
@@ -300,7 +292,7 @@ void __fastcall MsgSendJoinGame(WORD wGameId, DWORD dwToken)
 
 void __fastcall MsgSendGameList(void)
 {
-	BYTE bCmd = 3;
+	BYTE bCmd = 99;
 
 	D2NetSendToServer(0, &bCmd, 1);
 	sgdwMsgBytes += 1;
@@ -352,7 +344,7 @@ void __fastcall MsgSendSavedCharacter(BOOL fShow)
 	int nLen;
 	int i, j;
 
-#line 372
+#line 376
 	D2ASSERT(gszPlrName[0] != '\0');
 	FogSafesockGetSavePath(szPath, 1024);
 	sprintf(szFile, "%s%s.d2s", szPath, gszPlrName);
@@ -367,13 +359,13 @@ void __fastcall MsgSendSavedCharacter(BOOL fShow)
 		{
 			nSize = ftell(pFile);
 			fseek(pFile, 0, 0);
-#line 392
+#line 396
 			pbData = (BYTE *)D2ALLOC2(nSize);
 			fread(pbData, nSize, 1, pFile);
 			fclose(pFile);
 		}
 	}
-#line 443
+#line 447
 	D2ASSERT(pbData);
 	if (fShow)
 		MsgDrawProgressWait(0, 0);
@@ -381,7 +373,7 @@ void __fastcall MsgSendSavedCharacter(BOOL fShow)
 	nPieces = nSize / MSG_SAVEPIECE;
 	for (i = 0; i < nPieces; i++)
 	{
-		tMsg.bCmd = 5;
+		tMsg.bCmd = 101;
 		tMsg.dwTotal = nSize;
 		tMsg.bSize = MSG_SAVEPIECE;
 		for (j = 0; j < MSG_SAVEPIECE; j++)
@@ -393,7 +385,7 @@ void __fastcall MsgSendSavedCharacter(BOOL fShow)
 			MsgDrawProgressWait(i, nPieces);
 	}
 	nRest = nSize - nPieces * MSG_SAVEPIECE;
-	tMsg.bCmd = 5;
+	tMsg.bCmd = 101;
 	tMsg.dwTotal = nSize;
 	tMsg.bSize = (BYTE)nRest;
 	for (j = 0; j < nRest; j++)
@@ -402,7 +394,7 @@ void __fastcall MsgSendSavedCharacter(BOOL fShow)
 	D2NetSendToServer(0, &tMsg, nLen);
 	sgdwMsgBytes += nLen;
 	sgdwMsgCount++;
-#line 491
+#line 495
 	D2FREE2(pbData);
 	MsgSetProgress(nPieces, nPieces);
 }
@@ -411,7 +403,7 @@ static inline void MsgSend(const void *pMsg, int nLen)
 {
 	BYTE abBuffer[D2NET_MAX_MESSAGE_SIZE];
 
-#line 502
+#line 506
 	D2ASSERT(nLen < (D2NET_MAX_MESSAGE_SIZE ));
 	memcpy(abBuffer, pMsg, nLen);
 	if (D2NetSendToServer(1, abBuffer, nLen))
@@ -606,150 +598,24 @@ void __fastcall MsgSendGuildMember(BYTE bSubCmd, const char *pszName, DWORD dwRa
 
 void __fastcall MsgSendChat(const CMSG_NAMED *ptRecord)
 {
-	CMSG_NAMED tMsg;
+	BYTE *pbMsg;
+	BYTE *pbPos;
+	int nLen;
 
-	tMsg.bCmd = ptRecord->bCmd;
-	tMsg.bKind = ptRecord->bKind;
-	tMsg.field_02 = ptRecord->field_02;
-	memcpy(tMsg.abText, ptRecord->abText, sizeof(tMsg.abText));
+#line 879
+	pbMsg = (BYTE *)D2ALLOC2(260);
+	pbMsg[0] = ptRecord->bCmd;
+	pbMsg[1] = ptRecord->bKind;
+	pbMsg[2] = ptRecord->field_02;
+	pbPos = pbMsg + 3;
+	pbPos += StormSStrCopy(pbPos, ptRecord->abText, 256) + 1;
 	if (ptRecord->szName)
-		strcpy(tMsg.szName, ptRecord->szName);
+		pbPos += StormSStrCopy(pbPos, ptRecord->szName, 16) + 1;
 	else
-		tMsg.szName[0] = '\0';
-	MsgSend(&tMsg, sizeof(CMSG_NAMED));
-}
-
-BOOL __stdcall MsgUpdateJoinedGame(DWORD dwCount)
-{
-	BYTE abBuffer[512];
-	if (!D2gfxWindowUpdateMinimized())
-	{
-		if (GetTickCount() - sgdwConnectTick > 10000)
-		{
-			GameLeaveWithReason(6);
-			sgfServerSessionOpen = FALSE;
-			sgdwConnectFailed = 1;
-			return TRUE;
-		}
-		if (!D2NetGetRemoteConnection())
-			return TRUE;
-	}
-	SCmdDispatchSysMsg(abBuffer, D2NetGetCltSysMsg(abBuffer, 512));
-	return sgfServerSessionOpen != 0;
-}
-
-DWORD __fastcall MsgInitLocalServer(void)
-{
-	sgfLocalServer = TRUE;
-	return D2gameGameServerInit();
-}
-
-DWORD __fastcall MsgShutdownLocalServer(void)
-{
-	if (!sgfLocalServer)
-		return 0;
-	sgfLocalServer = FALSE;
-	return D2gameGameListFree();
-}
-
-DWORD __fastcall MsgTestConnectFailed(void)
-{
-	return sgdwConnectFailed;
-}
-
-BOOL __stdcall MsgUpdateConnect(DWORD dwCount)
-{
-	DWORD dwState;
-
-	if (!(D2gfxWindowUpdateMinimized()))
-	{
-		dwState = D2NetClientPollConnect();
-		if (!dwState)
-		{
-			GameLeaveWithReason(6);
-			sgfServerSessionOpen = FALSE;
-			sgdwConnectFailed = 1;
-			return TRUE; }
-		return dwState == 2; }
-	return FALSE;
-}
-
-BOOL __fastcall MsgConnConnect(DWORD dwType, const char *pszAddress)
-{
-	D2NetClientInit(dwType, pszAddress);
-	ClientPump(MsgUpdateConnect);
-	return TRUE;
-}
-
-int __fastcall ClientJoinMode(void)
-{
-	sgfServerSessionOpen = FALSE;
-	if (gnGameType == 0)
-	{
-		(void)D2NetServerInit(1, 1);
-		D2NetClientInit(1, 0);
-		ClientPump(MsgUpdateConnect);
-		D2NetServerSetBlocking(0);
-		D2gameGameSetDataTable(&sgtGameDataTbl, &sgdwGameList);
-		sgfLocalServer = TRUE;
-		D2gameGameServerInit();
-	}
-	else if (gnGameType == 1)
-	{
-		(void)D2NetServerInit(2, 1);
-		D2NetClientInit(2, 0);
-		ClientPump(MsgUpdateConnect);
-		D2NetServerSetBlocking(0);
-		D2gameGameSetDataTable(&sgtGameDataTbl, &sgdwGameList);
-		sgfLocalServer = TRUE;
-		D2gameGameServerInit();
-	}
-	else if (gnGameType == 4)
-	{
-		D2NetClientInit(0, sgszServerType4);
-		ClientPump(MsgUpdateConnect);
-	}
-	else if (gnGameType == 6)
-	{
-		(void)D2NetServerInit(0, 1);
-		D2NetServerSetMaxConnections(8);
-		D2NetServerSetBlocking(0);
-		D2NetClientInit(0, sgszServer);
-		ClientPump(MsgUpdateConnect);
-		D2gameGameSetDataTable(&sgtGameDataTbl, &sgdwGameList);
-		sgfLocalServer = TRUE;
-		D2gameGameServerInit();
-	}
-	else
-	{
-		D2NetClientInit(0, sgszServer);
-		ClientPump(MsgUpdateConnect);
-	}
-	sgdwConnectTick = GetTickCount();
-	sgdwConnectFailed = 0;
-	ClientPump(MsgUpdateJoinedGame);
-	return ClientAppModePop();
-}
-
-BOOL __stdcall MsgConnLeaveIdle(DWORD dwCount)
-{
-	BYTE abBuffer[512];
-
-	D2gfxWindowUpdateMinimized();
-	if (gnGameType == 0 || gnGameType == 1)
-		D2gameGameProcessMessages();
-	SCmdDispatchSysMsg(abBuffer, D2NetGetCltSysMsg(abBuffer, sizeof(abBuffer)));
-	if (GetTickCount() - sgdwLeaveTick > 10000)
-		return TRUE;
-	return sgfServerSessionOpen == 0;
-}
-
-int __fastcall ClientLeaveMode(void)
-{
-	sgdwLeaveTick = GetTickCount();
-	ClientPump(MsgConnLeaveIdle);
-	D2NetClientClose();
-	if (gnGameType == 0 || gnGameType == 1 || gnGameType == 6)
-		D2NetServerShutdown();
-	return ClientAppModePop();
+		*pbPos++ = '\0';
+	*pbPos = '\0';
+	nLen = pbPos - pbMsg + 1;
+	MsgSend(pbMsg, nLen);
+#line 925
+	D2FREE2(pbMsg);
 }

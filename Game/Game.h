@@ -34,6 +34,7 @@ struct INIT_PARAMS
 	BYTE abAccountLogin[48];
 	char szName[16];
 	BYTE field_0c2[8];
+	char szDefaultRealm[24];
 	BYTE abSummary[256];
 	BYTE bCTemp;
 	BYTE bClass;

@@ -42,7 +42,7 @@ static inline void WindowGetResolutionRect(int nResolution, RECT *ptRect)
 	default:
 		ptRect->right = 0;
 		ptRect->bottom = 0;
-#line 88
+#line 91
 		D2FATAL((const char *)(INT_PTR)FogDataArraysSprintf(sgszMessage, "Unknown resolution %d", nResolution));
 	}
 }
@@ -68,9 +68,9 @@ BOOL __stdcall WindowCreate(DWORD dwWindowed, int nResolution)
 		MessageBoxA(NULL, szText, szCaption, MB_ICONEXCLAMATION);
 		return FALSE;
 	}
-#line 116
+#line 119
 	D2ASSERT(gpfnGraphics);
-#line 117
+#line 120
 	D2ASSERT(!gtGfxSystem.hWnd);
 	gtGfxSystem.dwWindowed = dwWindowed;
 	gtGfxSystem.nResolution = nResolution;
@@ -147,7 +147,7 @@ BOOL __stdcall WindowCreate(DWORD dwWindowed, int nResolution)
 	{
 		DWORD dwGamma;
 
-		dwGamma = 100;
+		dwGamma = 155;
 		StormSRegLoadValue("Diablo II", "Gamma", 0, &dwGamma);
 		gtGfxOptions.dwGamma = dwGamma;
 		D2GfxSetGamma(dwGamma);
@@ -161,7 +161,7 @@ BOOL __fastcall WindowDestroy(void)
 	BOOL fResult;
 
 	fResult = TRUE;
-#line 256
+#line 264
 	D2ASSERT(gpfnGraphics);
 	if (!sgfCursorShown)
 	{
@@ -189,7 +189,7 @@ BOOL __cdecl WindowUpdateMinimized(void)
 {
 	if (sgfMinimized != sgfMinimizeRequested && gtGfxSystem.hWnd)
 	{
-#line 307
+#line 315
 		D2ASSERT(gpfnGraphics);
 		if (sgfMinimizeRequested || !IsIconic(gtGfxSystem.hWnd))
 		{
@@ -225,7 +225,7 @@ HWND __fastcall WindowGetHandle(void)
 
 DWORD __stdcall WindowGetScreenSize(DWORD dwWidth, DWORD dwHeight)
 {
-#line 367
+#line 375
 	D2ASSERT(gpfnGraphics);
 	return gpfnGraphics->field_50(dwWidth, dwHeight);
 }
@@ -262,7 +262,7 @@ BOOL __fastcall WindowTestFullScreen(void)
 
 DWORD __stdcall WindowSetFullScreen(BOOL fFullScreen)
 {
-#line 415
+#line 423
 	D2ASSERT(gpfnGraphics);
 	gtGfxSystem.dwWindowed = fFullScreen == FALSE;
 	return gpfnGraphics->field_2c(fFullScreen, gtGfxSystem.dwWindowed);
@@ -277,7 +277,7 @@ DWORD __stdcall WindowSetResolution(int nResolution, BOOL fForce)
 	DWORD dwGamma;
 	DWORD dwResult;
 
-#line 429
+#line 437
 	D2ASSERT(gpfnGraphics);
 	if (!fForce && nResolution == gtGfxSystem.nResolution)
 		return TRUE;
@@ -294,7 +294,7 @@ DWORD __stdcall WindowSetResolution(int nResolution, BOOL fForce)
 		SetWindowPos(gtGfxSystem.hWnd, HWND_NOTOPMOST, 0, 0, nWidth, nHeight, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
 	}
 	dwResult = gpfnGraphics->field_24(gtGfxSystem.hWnd, nResolution);
-	dwGamma = 100;
+	dwGamma = 155;
 	StormSRegLoadValue("Diablo II", "Gamma", 0, &dwGamma);
 	gtGfxOptions.dwGamma = dwGamma;
 	D2GfxSetGamma(dwGamma);
@@ -308,20 +308,49 @@ DWORD __fastcall D2GfxNukeCaches(void)
 
 DWORD __fastcall D2GfxCutsceneCreateWindow(void)
 {
-#line 558
+#line 571
 	D2ASSERT(gpfnGraphics);
-	if (gtGfxSystem.eDispType != DISPLAYTYPE_GDI && gtGfxSystem.eDispType != DISPLAYTYPE_DDRAW && gtGfxSystem.eDispType != DISPLAYTYPE_DIRECT3D)
-		WindowSetResolution(0, FALSE);
-	if (gtGfxSystem.eDispType == DISPLAYTYPE_GLIDE)
-		D2GfxSetGamma(75);
 	return gpfnGraphics->field_34();
+}
+
+static BOOL WindowApplyMinimized(void)
+{
+	if (sgfMinimized != sgfMinimizeRequested && gtGfxSystem.hWnd)
+	{
+		if (sgfMinimizeRequested || !IsIconic(gtGfxSystem.hWnd))
+		{
+			sgfMinimized = sgfMinimizeRequested;
+			if (sgfMinimized)
+			{
+				ShowWindow(gtGfxSystem.hWnd, SW_MINIMIZE);
+				WindowShowAppBars();
+				while (ShowCursor(TRUE) < 0)
+					;
+			}
+			else
+			{
+				WindowHideAppBars();
+				while (ShowCursor(FALSE) >= 0)
+					;
+			}
+			gpfnGraphics->field_14(gtGfxSystem.hWnd, gtGfxSystem.nResolution, sgfMinimized);
+			if (!sgfMinimized)
+			{
+				ScaleSetPalette(NULL);
+				D2GfxSetGamma(gtGfxOptions.dwGamma);
+			}
+		}
+	}
+	return sgfMinimized;
 }
 
 DWORD __stdcall D2GfxCutsceneCloseWindow(int nResolution)
 {
-#line 582
+#line 583
 	D2ASSERT(gpfnGraphics);
-	if (!WindowSetResolution(nResolution, TRUE))
+	if (WindowApplyMinimized())
+		gtGfxSystem.nResolution = nResolution;
+	else if (!WindowSetResolution(nResolution, TRUE))
 	{
 		FogErrorManagerLog("Failed to resize window after cutscenes... this is fatal!");
 		exit(-1);
@@ -331,35 +360,35 @@ DWORD __stdcall D2GfxCutsceneCloseWindow(int nResolution)
 
 DWORD __stdcall WindowPlayCutscene(DWORD dwFileName, DWORD dwMode, DWORD dwTickProc)
 {
-#line 604
+#line 612
 	D2ASSERT(gpfnGraphics);
 	return gpfnGraphics->field_38(dwFileName, dwMode, dwTickProc);
 }
 
 DWORD __fastcall WindowIsCutscenePlaying(void)
 {
-#line 616
+#line 638
 	D2ASSERT(gpfnGraphics);
 	return gpfnGraphics->field_3c();
 }
 
 DWORD __stdcall WindowOpenSmack(DWORD dwFileName, DWORD dwVideo)
 {
-#line 627
+#line 649
 	D2ASSERT(gpfnGraphics);
 	return gpfnGraphics->field_40(dwFileName, dwVideo);
 }
 
 DWORD __stdcall WindowDrawSmackFrame(DWORD dwArg)
 {
-#line 639
+#line 661
 	D2ASSERT(gpfnGraphics);
 	return gpfnGraphics->field_44(dwArg);
 }
 
 DWORD __stdcall WindowCloseSmack(DWORD dwArg)
 {
-#line 651
+#line 673
 	D2ASSERT(gpfnGraphics);
 	return gpfnGraphics->field_48(dwArg);
 }

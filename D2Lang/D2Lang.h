@@ -115,7 +115,7 @@ private:
 	static unsigned short _toUpperTable[256];
 };
 
-BOOL __fastcall StrNewTable(HD2ARCHIVE hArchive);
+BOOL __fastcall StrNewTable(HD2ARCHIVE hArchive, const char *pszLanguage);
 void __fastcall StrDeleteTable(void);
 DWORD __stdcall StrHashString(const char *pszKey, DWORD dwTableSize);
 Unicode * __fastcall StrGetStringByKey(const char *pszKey);

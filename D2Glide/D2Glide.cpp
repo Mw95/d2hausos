@@ -20,7 +20,7 @@ BOOL __fastcall GlideReinit(HWND hWnd, int nResolution);
 BOOL __fastcall GlideExpandToRgb(BYTE *pbDest);
 BOOL __cdecl GlideAlwaysFalse(void);
 BOOL __fastcall GlideGetFrameOpenQuery(int nQuery, DWORD *pdwValue);
-BOOL __cdecl GlideIsActive(void);
+BOOL __fastcall GlideRestart(void);
 void __fastcall GlidePlayCutscene(const char *pszFileName, int nMode, void(__stdcall *pfnTick)(void));
 BOOL __cdecl GlideIsCutscene(void);
 DWORD *__cdecl GlideGetMemoryBudget(void);
@@ -76,7 +76,7 @@ DWORD __fastcall GlideGetInterface(void)
 			(void *)GlideExpandToRgb,
 			(void *)GlideAlwaysFalse,
 			(void *)GlideGetFrameOpenQuery,
-			(void *)GlideIsActive,
+			(void *)GlideRestart,
 			(void *)GlidePlayCutscene,
 			(void *)GlideIsCutscene,
 			(void *)GlideSmackOpen,

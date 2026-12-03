@@ -135,7 +135,7 @@ void __fastcall A4Q2Init(QUEST *pQuest  )
 	pQuest->eFilter = 26;
 	pQuest->bDoneStateMin = 4;
 	pQuest->pActiveFilter = A4Q2Active;
-#line 861
+#line 862
 	pQuestRecord = (A4Q2RECORD *)D2ALLOCPOOL(pQuest->ptGame->pMemPool, sizeof(A4Q2RECORD));
 	pQuest->pQuestRecord = pQuestRecord;
 	pQuest->pSequence = A4Q2Sequence;
@@ -468,13 +468,13 @@ BOOL __fastcall A4Q2SendFinished(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	if (!D2CommonStepTestGridBit(pRecordX, 26, 13))
 		return FALSE;
 	CLIENT *t07 = SUnitGetClient(hUnit);
-	tCmd.bCmd = 86;
+	tCmd.bCmd = 93;
 	tCmd.bQuest = 23;
 	tCmd.bStatusFlags = 2;
 	SCmdSendQuestStatus(t07, &tCmd);
 	return FALSE;
 }
-#line 773
+#line 774
 
 BYTE __fastcall A4Q2Timer(GAME *ptGame  , QUEST *pQuest )
 {
@@ -558,12 +558,12 @@ BOOL __fastcall A4Q2WarpPlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	{
 		LevelWarpUnit(ptGame, hUnit, LEVEL_ACT_4_TOWN, 0);
 		CLIENT *t07 = SUnitGetClient(hUnit);
-		tCmd56.bCmd = 86;
+		tCmd56.bCmd = 93;
 		tCmd56.bQuest = 23;
 		tCmd56.bStatusFlags = 1;
 		SCmdSendQuestStatus(t07, &tCmd56);
 		return FALSE; }
-	tCmd49.bCmd = 73;
+	tCmd49.bCmd = 80;
 	tCmd49.wQuest = 23;
 	SCmdSendQuestCommand(SUnitGetClient(hUnit), (const struct SCMDCOPY15 *)&tCmd49);
 	return FALSE;

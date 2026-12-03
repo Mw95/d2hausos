@@ -624,7 +624,7 @@ void __stdcall UISkillstreeOnMouseDown(_PARAMS *ptMsg)
 					if (nX > nColumnX && nX < nColumnX + 48 && sganSkillstree10142d80[i] == 0 && !ptSkillTxt->Passive)
 					{
 						MsgSendCommandTwoWords(60, 0, (WORD)ptSkillTxt->dwSkillId);
-						UIChangeState(4, 1);
+						UIChangeState(4, 1, 0);
 						continue;
 					}
 				}
@@ -756,21 +756,21 @@ void __stdcall UISkillstreeOnMouseUp(_PARAMS *ptMsg)
 			nCursorX = (int)CursorGetX();
 			nCursorY = (int)CursorGetY();
 			if (nCursorX >= 491 && nCursorX <= 525 && nCursorY >= 381 && nCursorY <= 415)
-				UIChangeState(4, 2);
+				UIChangeState(4, 2, 0);
 		}
 		else if (dwPlace == 2)
 		{
 			nCursorX = (int)CursorGetX();
 			nCursorY = (int)CursorGetY();
 			if (nCursorX >= 420 && nCursorX <= 454 && nCursorY >= 381 && nCursorY <= 415)
-				UIChangeState(4, 2);
+				UIChangeState(4, 2, 0);
 		}
 		else if (dwPlace == 3)
 		{
 			nCursorX = (int)CursorGetX();
 			nCursorY = (int)CursorGetY();
 			if (nCursorX >= 335 && nCursorX <= 369 && nCursorY >= 381 && nCursorY <= 415)
-				UIChangeState(4, 2);
+				UIChangeState(4, 2, 0);
 		}
 		ptMsg->dwHandled = 1;
 		ptMsg->dwResult = 0;

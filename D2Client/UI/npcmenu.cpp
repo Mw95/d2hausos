@@ -134,16 +134,10 @@ static BOOL __fastcall UINPCMenuAddSailEastLine(void);
 static BOOL __fastcall UINPCMenuAddImbueLine(void);
 static struct
 {
-	NPCMENULINE atLines100fc000[2];
 	NPCMENULINE atLines100fc028[4];
 	int nLines100fc028[1];
-	int nLines100fc000[1];
 } sgtNpcMenuLines =
 {
-	{
-		{ 155, 6, 13, 1, UINPCMenuAddGoEastLine },
-		{ 210, 14, 13, 1, UINPCMenuAddSailEastLine },
-	},
 	{
 		{ 155, 6, 0, 1, UINPCMenuAddGoEastLine },
 		{ 210, 14, 0, 1, UINPCMenuAddSailEastLine },
@@ -153,95 +147,61 @@ static struct
 	{
 		4,
 	},
-	{
-		2,
-	},
 };
 
 static struct
 {
 	NPCENTRY atNpcEntries100fc080[12];
-	DWORD nNpcEntries100fc134;
+	BYTE field_b4[4];
 	NPCENTRY atNpcEntries100fc138[11];
 	BYTE field_15d[3];
-	DWORD nNpcEntries100fc1e0;
-	BYTE field_164[4];
 	NPCENTRY atNpcEntries100fc1e8[9];
-	BYTE field_1ef[1];
-	DWORD nNpcEntries100fc270;
-	BYTE field_1f4[4];
+	BYTE field_1e7[1];
 	NPCENTRY atNpcEntries100fc278[7];
-	BYTE field_261[3];
-	DWORD nNpcEntries100fc2e4;
+	BYTE field_251[7];
 	NPCENTRY atNpcEntries100fc2e8[7];
-	BYTE field_2d1[3];
-	DWORD nNpcEntries100fc354;
+	BYTE field_2c1[7];
 	NPCENTRY atNpcEntries100fc358[8];
-	DWORD nNpcEntries100fc3d0;
-	BYTE field_354[4];
 	NPCENTRY atNpcEntries100fc3d8[9];
-	BYTE field_3df[1];
-	DWORD nNpcEntries100fc460;
-	BYTE field_3e4[200];
-	DWORD nNpcEntries100fc52c;
+	BYTE field_3c7[1];
+	NPCENTRY atNpcEntries100fc468[13];
+	BYTE field_48b[5];
 	NPCENTRY atNpcEntries100fc530[10];
-	BYTE field_546[2];
-	DWORD nNpcEntries100fc5c8;
-	BYTE field_54c[4];
+	BYTE field_526[2];
 	NPCENTRY atNpcEntries100fc5d0[12];
-	DWORD nNpcEntries100fc684;
+	BYTE field_5dc[4];
 	NPCENTRY atNpcEntries100fc688[14];
-	BYTE field_6da[2];
-	DWORD nNpcEntries100fc75c;
+	BYTE field_6b2[6];
 	NPCENTRY atNpcEntries100fc760[12];
-	DWORD nNpcEntries100fc814;
+	BYTE field_76c[4];
 	NPCENTRY atNpcEntries100fc818[11];
-	BYTE field_83d[3];
-	DWORD nNpcEntries100fc8c0;
-	BYTE field_844[4];
+	BYTE field_815[3];
 	NPCENTRY atNpcEntries100fc8c8[10];
-	BYTE field_8de[2];
-	DWORD nNpcEntries100fc960;
-	BYTE field_8e4[4];
+	BYTE field_8ae[2];
 	NPCENTRY atNpcEntries100fc968[12];
-	DWORD nNpcEntries100fca1c;
+	BYTE field_964[4];
 	NPCENTRY atNpcEntries100fca20[11];
-	BYTE field_a45[3];
-	DWORD nNpcEntries100fcac8;
-	BYTE field_a4c[4];
+	BYTE field_a0d[3];
 	NPCENTRY atNpcEntries100fcad0[12];
-	DWORD nNpcEntries100fcb84;
+	BYTE field_ac4[4];
 	NPCENTRY atNpcEntries100fcb88[7];
-	BYTE field_b71[3];
-	DWORD nNpcEntries100fcbf4;
+	BYTE field_b31[7];
 	NPCENTRY atNpcEntries100fcbf8[11];
-	BYTE field_c1d[3];
-	DWORD nNpcEntries100fcca0;
-	BYTE field_c24[4];
+	BYTE field_bdd[3];
 	NPCENTRY atNpcEntries100fcca8[12];
-	DWORD nNpcEntries100fcd5c;
+	BYTE field_c94[4];
 	NPCENTRY atNpcEntries100fcd60[9];
-	BYTE field_d67[1];
-	DWORD nNpcEntries100fcde8;
-	BYTE field_d6c[4];
+	BYTE field_d1f[1];
 	NPCENTRY atNpcEntries100fcdf0[11];
-	BYTE field_e15[3];
-	DWORD nNpcEntries100fce98;
-	BYTE field_e1c[4];
-	NPCENTRY atNpcEntries100fcea0[13];
-	BYTE field_ee3[1];
-	DWORD nNpcEntries100fcf64;
+	BYTE field_dc5[3];
+	NPCENTRY atNpcEntries100fcea0[12];
+	BYTE field_e7c[4];
 	NPCENTRY atNpcEntries100fcf68[3];
-	BYTE field_f15[3];
-	DWORD nNpcEntries100fcf98;
-	BYTE field_f1c[4];
+	BYTE field_ead[3];
 	NPCENTRY atNpcEntries100fcfa0[3];
-	BYTE field_f4d[3];
-	DWORD nNpcEntries100fcfd0;
-	BYTE field_f54[4];
+	BYTE field_edd[3];
 	NPCENTRY atNpcEntries100fcfd8[6];
-	BYTE field_fb2[2];
-	DWORD nNpcEntries100fd034;
+	BYTE field_f3a[6];
 	NPCRECORD atNpcRecords[35];
 } sgtNpcEntryBlock =
 {
@@ -259,7 +219,7 @@ static struct
 		{ 34, 0, 1, 7, 5 },
 		{ 35, 0, 1, 7, 5 },
 	},
-	12,
+	{ 0 },
 	{
 		{ 0, 0, 1, 7, 5 },
 		{ 1, 0, 1, 7, 3 },
@@ -274,8 +234,6 @@ static struct
 		{ 10, 1, 0, 4, 5 },
 	},
 	{ 0 },
-	11,
-	{ 0 },
 	{
 		{ 45, 0, 1, 7, 5 },
 		{ 46, 0, 1, 7, 2 },
@@ -288,8 +246,6 @@ static struct
 		{ 53, 0, 1, 7, 5 },
 	},
 	{ 0 },
-	9,
-	{ 0 },
 	{
 		{ 54, 0, 1, 7, 5 },
 		{ 54, 0, 1, 7, 5 },
@@ -300,7 +256,6 @@ static struct
 		{ 58, 0, 1, 7, 5 },
 	},
 	{ 0 },
-	7,
 	{
 		{ 297, 0, 1, 7, 5 },
 		{ 297, 0, 1, 7, 5 },
@@ -311,7 +266,6 @@ static struct
 		{ 301, 0, 1, 7, 5 },
 	},
 	{ 0 },
-	7,
 	{
 		{ 458, 0, 1, 7, 5 },
 		{ 458, 0, 1, 7, 5 },
@@ -322,8 +276,6 @@ static struct
 		{ 463, 0, 1, 7, 5 },
 		{ 464, 0, 1, 7, 5 },
 	},
-	8,
-	{ 0 },
 	{
 		{ 36, 0, 1, 7, 5 },
 		{ 37, 0, 1, 7, 4 },
@@ -336,26 +288,22 @@ static struct
 		{ 44, 0, 1, 7, 5 },
 	},
 	{ 0 },
-	9,
 	{
-		0, 0, 0, 0, 11, 0, 0, 1, 0, 0, 0, 7, 0,
-		0, 0, 5, 0, 0, 0, 12, 0, 0, 1, 0, 0, 0,
-		7, 0, 0, 0, 1, 0, 0, 0, 13, 0, 0, 1, 0,
-		0, 0, 7, 0, 0, 0, 1, 0, 0, 0, 14, 0, 0,
-		1, 0, 0, 0, 7, 0, 0, 0, 5, 0, 0, 0, 15,
-		0, 0, 1, 0, 0, 0, 7, 0, 0, 0, 5, 0, 0,
-		0, 16, 0, 0, 1, 0, 0, 0, 7, 0, 0, 0, 5,
-		0, 0, 0, 17, 0, 0, 1, 0, 0, 0, 7, 0, 0,
-		0, 5, 0, 0, 0, 18, 0, 0, 1, 0, 0, 0, 7,
-		0, 0, 0, 5, 0, 0, 0, 19, 0, 0, 1, 0, 0,
-		0, 7, 0, 0, 0, 5, 0, 0, 0, 20, 0, 0, 1,
-		0, 0, 0, 7, 0, 0, 0, 5, 0, 0, 0, 21, 0,
-		0, 1, 0, 0, 0, 7, 0, 0, 0, 5, 0, 0, 0,
-		22, 0, 0, 1, 0, 0, 0, 7, 0, 0, 0, 5, 0,
-		0, 0, 23, 0, 1, 0, 0, 0, 0, 6, 0, 0, 0,
-		5,
+		{ 11, 0, 1, 7, 5 },
+		{ 12, 0, 1, 7, 1 },
+		{ 13, 0, 1, 7, 1 },
+		{ 14, 0, 1, 7, 5 },
+		{ 15, 0, 1, 7, 5 },
+		{ 16, 0, 1, 7, 5 },
+		{ 17, 0, 1, 7, 5 },
+		{ 18, 0, 1, 7, 5 },
+		{ 19, 0, 1, 7, 5 },
+		{ 20, 0, 1, 7, 5 },
+		{ 21, 0, 1, 7, 5 },
+		{ 22, 0, 1, 7, 5 },
+		{ 23, 1, 0, 6, 5 },
 	},
-	13,
+	{ 0 },
 	{
 		{ 221, 0, 1, 15, 5 },
 		{ 221, 0, 1, 15, 5 },
@@ -368,8 +316,6 @@ static struct
 		{ 228, 0, 1, 15, 5 },
 		{ 229, 0, 1, 15, 5 },
 	},
-	{ 0 },
-	10,
 	{ 0 },
 	{
 		{ 285, 0, 1, 15, 5 },
@@ -385,7 +331,7 @@ static struct
 		{ 295, 1, 0, 11, 5 },
 		{ 296, 0, 1, 15, 5 },
 	},
-	12,
+	{ 0 },
 	{
 		{ 190, 0, 1, 15, 5 },
 		{ 190, 0, 1, 15, 5 },
@@ -403,7 +349,6 @@ static struct
 		{ 202, 0, 1, 15, 5 },
 	},
 	{ 0 },
-	14,
 	{
 		{ 203, 0, 1, 15, 5 },
 		{ 204, 0, 1, 15, 2 },
@@ -418,7 +363,7 @@ static struct
 		{ 213, 0, 1, 15, 5 },
 		{ 214, 0, 1, 15, 5 },
 	},
-	12,
+	{ 0 },
 	{
 		{ 230, 0, 1, 15, 5 },
 		{ 231, 0, 1, 15, 4 },
@@ -433,8 +378,6 @@ static struct
 		{ 240, 0, 1, 15, 5 },
 	},
 	{ 0 },
-	11,
-	{ 0 },
 	{
 		{ 253, 0, 1, 15, 5 },
 		{ 253, 0, 1, 15, 5 },
@@ -447,8 +390,6 @@ static struct
 		{ 261, 1, 0, 14, 5 },
 		{ 262, 0, 1, 15, 5 },
 	},
-	{ 0 },
-	10,
 	{ 0 },
 	{
 		{ 274, 0, 1, 15, 5 },
@@ -464,7 +405,7 @@ static struct
 		{ 283, 1, 0, 11, 5 },
 		{ 284, 0, 1, 15, 5 },
 	},
-	12,
+	{ 0 },
 	{
 		{ 263, 0, 1, 15, 5 },
 		{ 264, 0, 1, 15, 3 },
@@ -478,8 +419,6 @@ static struct
 		{ 272, 0, 1, 15, 5 },
 		{ 273, 0, 1, 15, 5 },
 	},
-	{ 0 },
-	11,
 	{ 0 },
 	{
 		{ 241, 0, 1, 15, 5 },
@@ -495,7 +434,7 @@ static struct
 		{ 251, 0, 1, 15, 5 },
 		{ 252, 0, 1, 15, 5 },
 	},
-	12,
+	{ 0 },
 	{
 		{ 215, 0, 1, 15, 5 },
 		{ 216, 0, 1, 15, 5 },
@@ -506,7 +445,6 @@ static struct
 		{ 220, 0, 1, 15, 5 },
 	},
 	{ 0 },
-	7,
 	{
 		{ 478, 0, 1, 23, 5 },
 		{ 479, 0, 1, 23, 4 },
@@ -520,8 +458,6 @@ static struct
 		{ 487, 0, 1, 23, 5 },
 		{ 488, 0, 1, 23, 5 },
 	},
-	{ 0 },
-	11,
 	{ 0 },
 	{
 		{ 465, 0, 1, 23, 5 },
@@ -537,7 +473,7 @@ static struct
 		{ 475, 0, 1, 23, 5 },
 		{ 476, 1, 1, 32, 5 },
 	},
-	12,
+	{ 0 },
 	{
 		{ 490, 0, 1, 23, 5 },
 		{ 491, 0, 1, 23 },
@@ -549,8 +485,6 @@ static struct
 		{ 497, 0, 1, 23, 5 },
 		{ 498, 0, 1, 23, 5 },
 	},
-	{ 0 },
-	9,
 	{ 0 },
 	{
 		{ 501, 0, 1, 23, 5 },
@@ -566,13 +500,10 @@ static struct
 		{ 512, 0, 1, 23, 5 },
 	},
 	{ 0 },
-	11,
-	{ 0 },
 	{
 		{ 514, 0, 1, 23, 5 },
 		{ 515, 0, 1, 23, 3 },
 		{ 516, 0, 1, 23, 3 },
-		{ 517, 0, 1, 23, 5 },
 		{ 518, 0, 1, 23, 5 },
 		{ 519, 0, 1, 23, 5 },
 		{ 520, 0, 1, 23, 5 },
@@ -584,14 +515,17 @@ static struct
 		{ 526, 0, 1, 23, 5 },
 	},
 	{ 0 },
-	13,
-	{ { 664, 0, 1, 23, 5 }, { 664, 0, 1, 23, 5 }, { 665, 0, 1, 23, 5 } },
+	{
+		{ 664, 0, 1, 23, 5 },
+		{ 664, 0, 1, 23, 5 },
+		{ 665, 0, 1, 23, 5 },
+	},
 	{ 0 },
-	3,
-	{ 0 },
-	{ { 666, 0, 1, 23, 5 }, { 666, 0, 1, 23, 5 }, { 667, 0, 1, 23, 5 } },
-	{ 0 },
-	3,
+	{
+		{ 666, 0, 1, 23, 5 },
+		{ 666, 0, 1, 23, 5 },
+		{ 667, 0, 1, 23, 5 },
+	},
 	{ 0 },
 	{
 		{ 453, 0, 1, 23, 5 },
@@ -602,113 +536,98 @@ static struct
 		{ 457, 0, 1, 23, 5 },
 	},
 	{ 0 },
-	6,
-	{ { 148, 0, (NPCENTRY *)((BYTE *)&sgtNpcEntryBlock + 1000) } },
+	{
+		{ 148, 0, sgtNpcEntryBlock.atNpcEntries100fc468, 13, 0, 0, 0, 0, 0, 1 },
+		{ MONSTER_CHARSI, 0, sgtNpcEntryBlock.atNpcEntries100fc3d8, 9, 0, 0, 0, 0, 0, 1 },
+		{ MONSTER_DECKARDCAIN, 0, sgtNpcEntryBlock.atNpcEntries100fc278, 7, 0, 0, 0, 0, 1, 1 },
+		{ MONSTER_GHEED, 0, sgtNpcEntryBlock.atNpcEntries100fc1e8, 9, 0, 0, 0, 0, 0, 1 },
+		{ MONSTER_KASHYA, 0, sgtNpcEntryBlock.atNpcEntries100fc080, 12, 0, 0, 0, 0, 0, 1 },
+		{ MONSTER_WARRIV, 0, sgtNpcEntryBlock.atNpcEntries100fc138, 11, 0, 0, 0, 1, 0, 1 },
+		{ MONSTER_KAELAN, 0, sgtNpcEntryBlock.atNpcEntries100fc138, 0, 0, 0, 0, 0, 0, 1 },
+		{ MONSTER_NAVI, 0, sgtNpcEntryBlock.atNpcEntries100fc138, 0, 0, 0, 0, 0, 0, 1 },
+		{ MONSTER_MALACHAI, 3, sgtNpcEntryBlock.atNpcEntries100fc138, 0, 0, 0, 0, 0, 0, 1 },
+		{ MONSTER_WARRIV_175, 1, sgtNpcEntryBlock.atNpcEntries100fcb88, 7, 0, 0, 0, 0, 1, 1 },
+		{ MONSTER_ATMA, 1, sgtNpcEntryBlock.atNpcEntries100fc530, 10, 0, 0, 0, 0, 1, 1 },
+		{ MONSTER_DROGNAN, 1, sgtNpcEntryBlock.atNpcEntries100fc5d0, 12, 0, 0, 0, 0, 0, 1 },
+		{ MONSTER_ELZIX, 1, sgtNpcEntryBlock.atNpcEntries100fc760, 12, 0, 0, 0, 0, 0, 1 },
+		{ MONSTER_GEGLASH, 1, sgtNpcEntryBlock.atNpcEntries100fc818, 11, 0, 0, 0, 0, 0, 1 },
+		{ MONSTER_GREIZ, 1, sgtNpcEntryBlock.atNpcEntries100fc688, 14, 0, 0, 0, 0, 0, 1 },
+		{ MONSTER_JERHYN, 1, sgtNpcEntryBlock.atNpcEntries100fc8c8, 10, 0, 0, 0, 0, 0, 1 },
+		{ MONSTER_LYSANDER, 1, sgtNpcEntryBlock.atNpcEntries100fc968, 12, 0, 0, 0, 0, 0, 1 },
+		{ MONSTER_FARA, 1, sgtNpcEntryBlock.atNpcEntries100fca20, 11, 0, 0, 0, 0, 0, 1 },
+		{ MONSTER_MESHIF, 1, sgtNpcEntryBlock.atNpcEntries100fcad0, 12, 0, 0, 0, 1, 0, 1 },
+		{ MONSTER_DECKARDCAIN_265, 0, sgtNpcEntryBlock.atNpcEntries100fc278, 7, 0, 0, 0, 0, 1, 1 },
+		{ MONSTER_DECKARDCAIN_244, 1, sgtNpcEntryBlock.atNpcEntries100fc2e8, 7, 0, 0, 0, 0, 1, 1 },
+		{ MONSTER_DECKARDCAIN_245, 2, sgtNpcEntryBlock.atNpcEntries100fc358, 8, 0, 0, 0, 0, 0, 1 },
+		{ MONSTER_DECKARDCAIN_246, 3, sgtNpcEntryBlock.atNpcEntries100fcfa0, 3, 0, 0, 0, 0, 0, 1 },
+		{ MONSTER_TYRAEL, 1, sgtNpcEntryBlock.atNpcEntries100fcf68, 3, 0, 0, 0, 0, 0, 1 },
+		{ MONSTER_ASHEARA, 2, sgtNpcEntryBlock.atNpcEntries100fcd60, 9, 0, 0, 0, 0, 0, 1 },
+		{ MONSTER_HRATLI, 2, sgtNpcEntryBlock.atNpcEntries100fcca8, 12, 0, 0, 0, 0, 0, 1 },
+		{ MONSTER_ALKOR, 2, sgtNpcEntryBlock.atNpcEntries100fcdf0, 11, 0, 0, 0, 0, 0, 1 },
+		{ MONSTER_ORMUS, 2, sgtNpcEntryBlock.atNpcEntries100fcea0, 12, 0, 0, 0, 0, 0, 1 },
+		{ MONSTER_IZUALS_GHOST, 2, sgtNpcEntryBlock.atNpcEntries100fca20, 11, 0, 0, 0, 0, 0, 1 },
+		{ MONSTER_HALBU, 2, sgtNpcEntryBlock.atNpcEntries100fca20, 11, 0, 0, 0, 0, 0, 1 },
+		{ MONSTER_MESHIF_264, 2, sgtNpcEntryBlock.atNpcEntries100fcbf8, 11, 0, 0, 0, 0, 0, 1 },
+		{ MONSTER_NATALYA, 2, sgtNpcEntryBlock.atNpcEntries100fcfd8, 6, 0, 0, 0, 0, 0, 1 },
+		{ MONSTER_TYRAEL_367, 3, sgtNpcEntryBlock.atNpcEntries100fcf68, 3, 0, 0, 0, 1, 0, 1 },
+		{ MONSTER_JAMELLA, 3, sgtNpcEntryBlock.atNpcEntries100fcf68, 3, 0, 0, 0, 0, 0, 1 },
+		{ MONSTER_HALBU, 3, sgtNpcEntryBlock.atNpcEntries100fcf68, 3, 0, 0, 0, 0, 0, 1 },
+	},
 };
 typedef NPCENTRY T_sgatNpcEntries100fc080[12];
 #define sgatNpcEntries100fc080 (*(T_sgatNpcEntries100fc080 *)((BYTE *)&sgtNpcEntryBlock + 0))
-typedef DWORD T_sgnNpcEntries100fc134;
-#define sgnNpcEntries100fc134 (*(T_sgnNpcEntries100fc134 *)((BYTE *)&sgtNpcEntryBlock + 180))
 typedef NPCENTRY T_sgatNpcEntries100fc138[11];
 #define sgatNpcEntries100fc138 (*(T_sgatNpcEntries100fc138 *)((BYTE *)&sgtNpcEntryBlock + 184))
-typedef DWORD T_sgnNpcEntries100fc1e0;
-#define sgnNpcEntries100fc1e0 (*(T_sgnNpcEntries100fc1e0 *)((BYTE *)&sgtNpcEntryBlock + 352))
 typedef NPCENTRY T_sgatNpcEntries100fc1e8[9];
-#define sgatNpcEntries100fc1e8 (*(T_sgatNpcEntries100fc1e8 *)((BYTE *)&sgtNpcEntryBlock + 360))
-typedef DWORD T_sgnNpcEntries100fc270;
-#define sgnNpcEntries100fc270 (*(T_sgnNpcEntries100fc270 *)((BYTE *)&sgtNpcEntryBlock + 496))
+#define sgatNpcEntries100fc1e8 (*(T_sgatNpcEntries100fc1e8 *)((BYTE *)&sgtNpcEntryBlock + 352))
 typedef NPCENTRY T_sgatNpcEntries100fc278[7];
-#define sgatNpcEntries100fc278 (*(T_sgatNpcEntries100fc278 *)((BYTE *)&sgtNpcEntryBlock + 504))
-typedef DWORD T_sgnNpcEntries100fc2e4;
-#define sgnNpcEntries100fc2e4 (*(T_sgnNpcEntries100fc2e4 *)((BYTE *)&sgtNpcEntryBlock + 612))
+#define sgatNpcEntries100fc278 (*(T_sgatNpcEntries100fc278 *)((BYTE *)&sgtNpcEntryBlock + 488))
 typedef NPCENTRY T_sgatNpcEntries100fc2e8[7];
-#define sgatNpcEntries100fc2e8 (*(T_sgatNpcEntries100fc2e8 *)((BYTE *)&sgtNpcEntryBlock + 616))
-typedef DWORD T_sgnNpcEntries100fc354;
-#define sgnNpcEntries100fc354 (*(T_sgnNpcEntries100fc354 *)((BYTE *)&sgtNpcEntryBlock + 724))
+#define sgatNpcEntries100fc2e8 (*(T_sgatNpcEntries100fc2e8 *)((BYTE *)&sgtNpcEntryBlock + 600))
 typedef NPCENTRY T_sgatNpcEntries100fc358[8];
-#define sgatNpcEntries100fc358 (*(T_sgatNpcEntries100fc358 *)((BYTE *)&sgtNpcEntryBlock + 728))
-typedef DWORD T_sgnNpcEntries100fc3d0;
-#define sgnNpcEntries100fc3d0 (*(T_sgnNpcEntries100fc3d0 *)((BYTE *)&sgtNpcEntryBlock + 848))
+#define sgatNpcEntries100fc358 (*(T_sgatNpcEntries100fc358 *)((BYTE *)&sgtNpcEntryBlock + 712))
 typedef NPCENTRY T_sgatNpcEntries100fc3d8[9];
-#define sgatNpcEntries100fc3d8 (*(T_sgatNpcEntries100fc3d8 *)((BYTE *)&sgtNpcEntryBlock + 856))
-typedef DWORD T_sgnNpcEntries100fc460;
-#define sgnNpcEntries100fc460 (*(T_sgnNpcEntries100fc460 *)((BYTE *)&sgtNpcEntryBlock + 992))
-typedef DWORD T_sgnNpcEntries100fc52c;
-#define sgnNpcEntries100fc52c (*(T_sgnNpcEntries100fc52c *)((BYTE *)&sgtNpcEntryBlock + 1196))
+#define sgatNpcEntries100fc3d8 (*(T_sgatNpcEntries100fc3d8 *)((BYTE *)&sgtNpcEntryBlock + 832))
+typedef NPCENTRY T_sgatNpcEntries100fc468[13];
+#define sgatNpcEntries100fc468 (*(T_sgatNpcEntries100fc468 *)((BYTE *)&sgtNpcEntryBlock + 968))
 typedef NPCENTRY T_sgatNpcEntries100fc530[10];
-#define sgatNpcEntries100fc530 (*(T_sgatNpcEntries100fc530 *)((BYTE *)&sgtNpcEntryBlock + 1200))
-typedef DWORD T_sgnNpcEntries100fc5c8;
-#define sgnNpcEntries100fc5c8 (*(T_sgnNpcEntries100fc5c8 *)((BYTE *)&sgtNpcEntryBlock + 1352))
+#define sgatNpcEntries100fc530 (*(T_sgatNpcEntries100fc530 *)((BYTE *)&sgtNpcEntryBlock + 1168))
 typedef NPCENTRY T_sgatNpcEntries100fc5d0[12];
-#define sgatNpcEntries100fc5d0 (*(T_sgatNpcEntries100fc5d0 *)((BYTE *)&sgtNpcEntryBlock + 1360))
-typedef DWORD T_sgnNpcEntries100fc684;
-#define sgnNpcEntries100fc684 (*(T_sgnNpcEntries100fc684 *)((BYTE *)&sgtNpcEntryBlock + 1540))
+#define sgatNpcEntries100fc5d0 (*(T_sgatNpcEntries100fc5d0 *)((BYTE *)&sgtNpcEntryBlock + 1320))
 typedef NPCENTRY T_sgatNpcEntries100fc688[14];
-#define sgatNpcEntries100fc688 (*(T_sgatNpcEntries100fc688 *)((BYTE *)&sgtNpcEntryBlock + 1544))
-typedef DWORD T_sgnNpcEntries100fc75c;
-#define sgnNpcEntries100fc75c (*(T_sgnNpcEntries100fc75c *)((BYTE *)&sgtNpcEntryBlock + 1756))
+#define sgatNpcEntries100fc688 (*(T_sgatNpcEntries100fc688 *)((BYTE *)&sgtNpcEntryBlock + 1504))
 typedef NPCENTRY T_sgatNpcEntries100fc760[12];
-#define sgatNpcEntries100fc760 (*(T_sgatNpcEntries100fc760 *)((BYTE *)&sgtNpcEntryBlock + 1760))
-typedef DWORD T_sgnNpcEntries100fc814;
-#define sgnNpcEntries100fc814 (*(T_sgnNpcEntries100fc814 *)((BYTE *)&sgtNpcEntryBlock + 1940))
+#define sgatNpcEntries100fc760 (*(T_sgatNpcEntries100fc760 *)((BYTE *)&sgtNpcEntryBlock + 1720))
 typedef NPCENTRY T_sgatNpcEntries100fc818[11];
-#define sgatNpcEntries100fc818 (*(T_sgatNpcEntries100fc818 *)((BYTE *)&sgtNpcEntryBlock + 1944))
-typedef DWORD T_sgnNpcEntries100fc8c0;
-#define sgnNpcEntries100fc8c0 (*(T_sgnNpcEntries100fc8c0 *)((BYTE *)&sgtNpcEntryBlock + 2112))
+#define sgatNpcEntries100fc818 (*(T_sgatNpcEntries100fc818 *)((BYTE *)&sgtNpcEntryBlock + 1904))
 typedef NPCENTRY T_sgatNpcEntries100fc8c8[10];
-#define sgatNpcEntries100fc8c8 (*(T_sgatNpcEntries100fc8c8 *)((BYTE *)&sgtNpcEntryBlock + 2120))
-typedef DWORD T_sgnNpcEntries100fc960;
-#define sgnNpcEntries100fc960 (*(T_sgnNpcEntries100fc960 *)((BYTE *)&sgtNpcEntryBlock + 2272))
+#define sgatNpcEntries100fc8c8 (*(T_sgatNpcEntries100fc8c8 *)((BYTE *)&sgtNpcEntryBlock + 2072))
 typedef NPCENTRY T_sgatNpcEntries100fc968[12];
-#define sgatNpcEntries100fc968 (*(T_sgatNpcEntries100fc968 *)((BYTE *)&sgtNpcEntryBlock + 2280))
-typedef DWORD T_sgnNpcEntries100fca1c;
-#define sgnNpcEntries100fca1c (*(T_sgnNpcEntries100fca1c *)((BYTE *)&sgtNpcEntryBlock + 2460))
+#define sgatNpcEntries100fc968 (*(T_sgatNpcEntries100fc968 *)((BYTE *)&sgtNpcEntryBlock + 2224))
 typedef NPCENTRY T_sgatNpcEntries100fca20[11];
-#define sgatNpcEntries100fca20 (*(T_sgatNpcEntries100fca20 *)((BYTE *)&sgtNpcEntryBlock + 2464))
-typedef DWORD T_sgnNpcEntries100fcac8;
-#define sgnNpcEntries100fcac8 (*(T_sgnNpcEntries100fcac8 *)((BYTE *)&sgtNpcEntryBlock + 2632))
+#define sgatNpcEntries100fca20 (*(T_sgatNpcEntries100fca20 *)((BYTE *)&sgtNpcEntryBlock + 2408))
 typedef NPCENTRY T_sgatNpcEntries100fcad0[12];
-#define sgatNpcEntries100fcad0 (*(T_sgatNpcEntries100fcad0 *)((BYTE *)&sgtNpcEntryBlock + 2640))
-typedef DWORD T_sgnNpcEntries100fcb84;
-#define sgnNpcEntries100fcb84 (*(T_sgnNpcEntries100fcb84 *)((BYTE *)&sgtNpcEntryBlock + 2820))
+#define sgatNpcEntries100fcad0 (*(T_sgatNpcEntries100fcad0 *)((BYTE *)&sgtNpcEntryBlock + 2576))
 typedef NPCENTRY T_sgatNpcEntries100fcb88[7];
-#define sgatNpcEntries100fcb88 (*(T_sgatNpcEntries100fcb88 *)((BYTE *)&sgtNpcEntryBlock + 2824))
-typedef DWORD T_sgnNpcEntries100fcbf4;
-#define sgnNpcEntries100fcbf4 (*(T_sgnNpcEntries100fcbf4 *)((BYTE *)&sgtNpcEntryBlock + 2932))
+#define sgatNpcEntries100fcb88 (*(T_sgatNpcEntries100fcb88 *)((BYTE *)&sgtNpcEntryBlock + 2760))
 typedef NPCENTRY T_sgatNpcEntries100fcbf8[11];
-#define sgatNpcEntries100fcbf8 (*(T_sgatNpcEntries100fcbf8 *)((BYTE *)&sgtNpcEntryBlock + 2936))
-typedef DWORD T_sgnNpcEntries100fcca0;
-#define sgnNpcEntries100fcca0 (*(T_sgnNpcEntries100fcca0 *)((BYTE *)&sgtNpcEntryBlock + 3104))
+#define sgatNpcEntries100fcbf8 (*(T_sgatNpcEntries100fcbf8 *)((BYTE *)&sgtNpcEntryBlock + 2872))
 typedef NPCENTRY T_sgatNpcEntries100fcca8[12];
-#define sgatNpcEntries100fcca8 (*(T_sgatNpcEntries100fcca8 *)((BYTE *)&sgtNpcEntryBlock + 3112))
-typedef DWORD T_sgnNpcEntries100fcd5c;
-#define sgnNpcEntries100fcd5c (*(T_sgnNpcEntries100fcd5c *)((BYTE *)&sgtNpcEntryBlock + 3292))
+#define sgatNpcEntries100fcca8 (*(T_sgatNpcEntries100fcca8 *)((BYTE *)&sgtNpcEntryBlock + 3040))
 typedef NPCENTRY T_sgatNpcEntries100fcd60[9];
-#define sgatNpcEntries100fcd60 (*(T_sgatNpcEntries100fcd60 *)((BYTE *)&sgtNpcEntryBlock + 3296))
-typedef DWORD T_sgnNpcEntries100fcde8;
-#define sgnNpcEntries100fcde8 (*(T_sgnNpcEntries100fcde8 *)((BYTE *)&sgtNpcEntryBlock + 3432))
+#define sgatNpcEntries100fcd60 (*(T_sgatNpcEntries100fcd60 *)((BYTE *)&sgtNpcEntryBlock + 3224))
 typedef NPCENTRY T_sgatNpcEntries100fcdf0[11];
-#define sgatNpcEntries100fcdf0 (*(T_sgatNpcEntries100fcdf0 *)((BYTE *)&sgtNpcEntryBlock + 3440))
-typedef DWORD T_sgnNpcEntries100fce98;
-#define sgnNpcEntries100fce98 (*(T_sgnNpcEntries100fce98 *)((BYTE *)&sgtNpcEntryBlock + 3608))
-typedef NPCENTRY T_sgatNpcEntries100fcea0[13];
-#define sgatNpcEntries100fcea0 (*(T_sgatNpcEntries100fcea0 *)((BYTE *)&sgtNpcEntryBlock + 3616))
-typedef DWORD T_sgnNpcEntries100fcf64;
-#define sgnNpcEntries100fcf64 (*(T_sgnNpcEntries100fcf64 *)((BYTE *)&sgtNpcEntryBlock + 3812))
+#define sgatNpcEntries100fcdf0 (*(T_sgatNpcEntries100fcdf0 *)((BYTE *)&sgtNpcEntryBlock + 3360))
+typedef NPCENTRY T_sgatNpcEntries100fcea0[12];
+#define sgatNpcEntries100fcea0 (*(T_sgatNpcEntries100fcea0 *)((BYTE *)&sgtNpcEntryBlock + 3528))
 typedef NPCENTRY T_sgatNpcEntries100fcf68[3];
-#define sgatNpcEntries100fcf68 (*(T_sgatNpcEntries100fcf68 *)((BYTE *)&sgtNpcEntryBlock + 3816))
-typedef DWORD T_sgnNpcEntries100fcf98;
-#define sgnNpcEntries100fcf98 (*(T_sgnNpcEntries100fcf98 *)((BYTE *)&sgtNpcEntryBlock + 3864))
+#define sgatNpcEntries100fcf68 (*(T_sgatNpcEntries100fcf68 *)((BYTE *)&sgtNpcEntryBlock + 3712))
 typedef NPCENTRY T_sgatNpcEntries100fcfa0[3];
-#define sgatNpcEntries100fcfa0 (*(T_sgatNpcEntries100fcfa0 *)((BYTE *)&sgtNpcEntryBlock + 3872))
-typedef DWORD T_sgnNpcEntries100fcfd0;
-#define sgnNpcEntries100fcfd0 (*(T_sgnNpcEntries100fcfd0 *)((BYTE *)&sgtNpcEntryBlock + 3920))
+#define sgatNpcEntries100fcfa0 (*(T_sgatNpcEntries100fcfa0 *)((BYTE *)&sgtNpcEntryBlock + 3760))
 typedef NPCENTRY T_sgatNpcEntries100fcfd8[6];
-#define sgatNpcEntries100fcfd8 (*(T_sgatNpcEntries100fcfd8 *)((BYTE *)&sgtNpcEntryBlock + 3928))
-typedef DWORD T_sgnNpcEntries100fd034;
-#define sgnNpcEntries100fd034 (*(T_sgnNpcEntries100fd034 *)((BYTE *)&sgtNpcEntryBlock + 4020))
+#define sgatNpcEntries100fcfd8 (*(T_sgatNpcEntries100fcfd8 *)((BYTE *)&sgtNpcEntryBlock + 3808))
 typedef NPCRECORD T_sgatNpcRecords[35];
-#define sgatNpcRecords (*(T_sgatNpcRecords *)((BYTE *)&sgtNpcEntryBlock + 4024))
+#define sgatNpcRecords (*(T_sgatNpcRecords *)((BYTE *)&sgtNpcEntryBlock + 3904))
 static int sgnNpcRecords = 35;
 #define sgdwNpcMenu1013de08 sgdwNpcMenu1013de08_hwq
 static DWORD sgdwNpcMenu1013de08;
@@ -730,7 +649,6 @@ static DWORD sgdwNpcMenu1013dfd0 = 0;
 static WORD sgwNpcMenu1013dfd4 = 0;
 static BYTE sgbNpcMenu1013dfd6 = 0;
 
-static void __fastcall UINPCMenuInitRecords(void);
 UNIT *__fastcall UINPCMenuGetActive(void);
 WORD __fastcall UINPCMenuFindFollowUpText(WORD wString);
 static BOOL __fastcall UINPCMenuOnTalk(void);
@@ -782,6 +700,7 @@ static BOOL __fastcall UINPCMenuOnInterruptOutside(void);
 static BOOL __fastcall UINPCMenuOnNews(void);
 static void __fastcall UINPCMenuOpenForUnit(UNIT *ptUnit, DWORD dwAfterText);
 static BOOL __fastcall UINPCMenuAddClassLines(DWORD dwClass, DWORD dwRecord, const NPCMENULINE *ptLines, int nLines);
+static void __fastcall UINPCMenuCancelTalk(void);
 static void __fastcall UINPCMenuSendTransaction(BOOL fArg);
 static void __fastcall UINPCMenuOnHireResult(void);
 static void __fastcall UINPCMenuCreateConfirm(void);
@@ -952,363 +871,6 @@ static int sgnNpcTextSwaps = 2;
 
 static BOOL __fastcall UINPCMenuOnResultsContinue(void);
 
-struct NPCRECORDSINIT
-{
-	NPCRECORDSINIT() { UINPCMenuInitRecords(); }
-};
-static NPCRECORDSINIT sgNpcRecordsInit;
-
-static void __fastcall UINPCMenuInitRecords(void)
-{
-	sgatNpcRecords[0].dwEntries = sgnNpcEntries100fc52c;
-	sgatNpcRecords[0].dwEntry = 0;
-	sgatNpcRecords[0].bEntrySaid = 0;
-	sgatNpcRecords[0].field_12 = 0;
-	sgatNpcRecords[0].field_13 = 0;
-	sgatNpcRecords[0].bNoIntroduction = 0;
-	sgatNpcRecords[0].bGreetingDue = 1;
-	sgatNpcRecords[1].dwClass = MONSTER_CHARSI;
-	sgatNpcRecords[1].field_04 = 0;
-	sgatNpcRecords[1].ptEntries = sgatNpcEntries100fc3d8;
-	sgatNpcRecords[1].dwEntries = sgnNpcEntries100fc460;
-	sgatNpcRecords[1].dwEntry = 0;
-	sgatNpcRecords[1].bEntrySaid = 0;
-	sgatNpcRecords[1].field_12 = 0;
-	sgatNpcRecords[1].field_13 = 0;
-	sgatNpcRecords[1].bNoIntroduction = 0;
-	sgatNpcRecords[1].bGreetingDue = 1;
-	sgatNpcRecords[2].dwClass = MONSTER_DECKARDCAIN;
-	sgatNpcRecords[2].field_04 = 0;
-	sgatNpcRecords[2].ptEntries = sgatNpcEntries100fc278;
-	sgatNpcRecords[2].dwEntries = sgnNpcEntries100fc2e4;
-	sgatNpcRecords[2].dwEntry = 0;
-	sgatNpcRecords[2].bEntrySaid = 0;
-	sgatNpcRecords[2].field_12 = 0;
-	sgatNpcRecords[2].field_13 = 0;
-	sgatNpcRecords[2].bNoIntroduction = 1;
-	sgatNpcRecords[2].bGreetingDue = 1;
-	sgatNpcRecords[3].dwClass = MONSTER_GHEED;
-	sgatNpcRecords[3].field_04 = 0;
-	sgatNpcRecords[3].ptEntries = sgatNpcEntries100fc1e8;
-	sgatNpcRecords[3].dwEntries = sgnNpcEntries100fc270;
-	sgatNpcRecords[3].dwEntry = 0;
-	sgatNpcRecords[3].bEntrySaid = 0;
-	sgatNpcRecords[3].field_12 = 0;
-	sgatNpcRecords[3].field_13 = 0;
-	sgatNpcRecords[3].bNoIntroduction = 0;
-	sgatNpcRecords[3].bGreetingDue = 1;
-	sgatNpcRecords[4].dwClass = MONSTER_KASHYA;
-	sgatNpcRecords[4].field_04 = 0;
-	sgatNpcRecords[4].ptEntries = sgatNpcEntries100fc080;
-	sgatNpcRecords[4].dwEntries = sgnNpcEntries100fc134;
-	sgatNpcRecords[4].dwEntry = 0;
-	sgatNpcRecords[4].bEntrySaid = 0;
-	sgatNpcRecords[4].field_12 = 0;
-	sgatNpcRecords[4].field_13 = 0;
-	sgatNpcRecords[4].bNoIntroduction = 0;
-	sgatNpcRecords[4].bGreetingDue = 1;
-	sgatNpcRecords[5].dwClass = MONSTER_WARRIV;
-	sgatNpcRecords[5].field_04 = 0;
-	sgatNpcRecords[5].ptEntries = sgatNpcEntries100fc138;
-	sgatNpcRecords[5].dwEntries = sgnNpcEntries100fc1e0;
-	sgatNpcRecords[5].dwEntry = 0;
-	sgatNpcRecords[5].bEntrySaid = 0;
-	sgatNpcRecords[5].field_12 = 0;
-	sgatNpcRecords[5].field_13 = 1;
-	sgatNpcRecords[5].bNoIntroduction = 0;
-	sgatNpcRecords[5].bGreetingDue = 1;
-	sgatNpcRecords[6].dwClass = MONSTER_KAELAN;
-	sgatNpcRecords[6].field_04 = 0;
-	sgatNpcRecords[6].ptEntries = sgatNpcEntries100fc138;
-	sgatNpcRecords[6].dwEntries = 0;
-	sgatNpcRecords[6].dwEntry = 0;
-	sgatNpcRecords[6].bEntrySaid = 0;
-	sgatNpcRecords[6].field_12 = 0;
-	sgatNpcRecords[6].field_13 = 0;
-	sgatNpcRecords[6].bNoIntroduction = 0;
-	sgatNpcRecords[6].bGreetingDue = 1;
-	sgatNpcRecords[7].dwClass = MONSTER_NAVI;
-	sgatNpcRecords[7].field_04 = 0;
-	sgatNpcRecords[7].ptEntries = sgatNpcEntries100fc138;
-	sgatNpcRecords[7].dwEntries = 0;
-	sgatNpcRecords[7].dwEntry = 0;
-	sgatNpcRecords[7].bEntrySaid = 0;
-	sgatNpcRecords[7].field_12 = 0;
-	sgatNpcRecords[7].field_13 = 0;
-	sgatNpcRecords[7].bNoIntroduction = 0;
-	sgatNpcRecords[7].bGreetingDue = 1;
-	sgatNpcRecords[8].dwClass = MONSTER_MALACHAI;
-	sgatNpcRecords[8].field_04 = 3;
-	sgatNpcRecords[8].ptEntries = sgatNpcEntries100fc138;
-	sgatNpcRecords[8].dwEntries = 0;
-	sgatNpcRecords[8].dwEntry = 0;
-	sgatNpcRecords[8].bEntrySaid = 0;
-	sgatNpcRecords[8].field_12 = 0;
-	sgatNpcRecords[8].field_13 = 0;
-	sgatNpcRecords[8].bNoIntroduction = 0;
-	sgatNpcRecords[8].bGreetingDue = 1;
-	sgatNpcRecords[9].dwClass = MONSTER_WARRIV_175;
-	sgatNpcRecords[9].field_04 = 1;
-	sgatNpcRecords[9].ptEntries = sgatNpcEntries100fcb88;
-	sgatNpcRecords[9].dwEntries = sgnNpcEntries100fcbf4;
-	sgatNpcRecords[9].dwEntry = 0;
-	sgatNpcRecords[9].bEntrySaid = 0;
-	sgatNpcRecords[9].field_12 = 0;
-	sgatNpcRecords[9].field_13 = 0;
-	sgatNpcRecords[9].bNoIntroduction = 1;
-	sgatNpcRecords[9].bGreetingDue = 1;
-	sgatNpcRecords[10].dwClass = MONSTER_ATMA;
-	sgatNpcRecords[10].field_04 = 1;
-	sgatNpcRecords[10].ptEntries = sgatNpcEntries100fc530;
-	sgatNpcRecords[10].dwEntries = sgnNpcEntries100fc5c8;
-	sgatNpcRecords[10].dwEntry = 0;
-	sgatNpcRecords[10].bEntrySaid = 0;
-	sgatNpcRecords[10].field_12 = 0;
-	sgatNpcRecords[10].field_13 = 0;
-	sgatNpcRecords[10].bNoIntroduction = 1;
-	sgatNpcRecords[10].bGreetingDue = 1;
-	sgatNpcRecords[11].dwClass = MONSTER_DROGNAN;
-	sgatNpcRecords[11].field_04 = 1;
-	sgatNpcRecords[11].ptEntries = sgatNpcEntries100fc5d0;
-	sgatNpcRecords[11].dwEntries = sgnNpcEntries100fc684;
-	sgatNpcRecords[11].dwEntry = 0;
-	sgatNpcRecords[11].bEntrySaid = 0;
-	sgatNpcRecords[11].field_12 = 0;
-	sgatNpcRecords[11].field_13 = 0;
-	sgatNpcRecords[11].bNoIntroduction = 0;
-	sgatNpcRecords[11].bGreetingDue = 1;
-	sgatNpcRecords[12].dwClass = MONSTER_ELZIX;
-	sgatNpcRecords[12].field_04 = 1;
-	sgatNpcRecords[12].ptEntries = sgatNpcEntries100fc760;
-	sgatNpcRecords[12].dwEntries = sgnNpcEntries100fc814;
-	sgatNpcRecords[12].dwEntry = 0;
-	sgatNpcRecords[12].bEntrySaid = 0;
-	sgatNpcRecords[12].field_12 = 0;
-	sgatNpcRecords[12].field_13 = 0;
-	sgatNpcRecords[12].bNoIntroduction = 0;
-	sgatNpcRecords[12].bGreetingDue = 1;
-	sgatNpcRecords[13].dwClass = MONSTER_GEGLASH;
-	sgatNpcRecords[13].field_04 = 1;
-	sgatNpcRecords[13].ptEntries = sgatNpcEntries100fc818;
-	sgatNpcRecords[13].dwEntries = sgnNpcEntries100fc8c0;
-	sgatNpcRecords[13].dwEntry = 0;
-	sgatNpcRecords[13].bEntrySaid = 0;
-	sgatNpcRecords[13].field_12 = 0;
-	sgatNpcRecords[13].field_13 = 0;
-	sgatNpcRecords[13].bNoIntroduction = 0;
-	sgatNpcRecords[13].bGreetingDue = 1;
-	sgatNpcRecords[14].dwClass = MONSTER_GREIZ;
-	sgatNpcRecords[14].field_04 = 1;
-	sgatNpcRecords[14].ptEntries = sgatNpcEntries100fc688;
-	sgatNpcRecords[14].dwEntries = sgnNpcEntries100fc75c;
-	sgatNpcRecords[14].dwEntry = 0;
-	sgatNpcRecords[14].bEntrySaid = 0;
-	sgatNpcRecords[14].field_12 = 0;
-	sgatNpcRecords[14].field_13 = 0;
-	sgatNpcRecords[14].bNoIntroduction = 0;
-	sgatNpcRecords[14].bGreetingDue = 1;
-	sgatNpcRecords[15].dwClass = MONSTER_JERHYN;
-	sgatNpcRecords[15].field_04 = 1;
-	sgatNpcRecords[15].ptEntries = sgatNpcEntries100fc8c8;
-	sgatNpcRecords[15].dwEntries = sgnNpcEntries100fc960;
-	sgatNpcRecords[15].dwEntry = 0;
-	sgatNpcRecords[15].bEntrySaid = 0;
-	sgatNpcRecords[15].field_12 = 0;
-	sgatNpcRecords[15].field_13 = 0;
-	sgatNpcRecords[15].bNoIntroduction = 0;
-	sgatNpcRecords[15].bGreetingDue = 1;
-	sgatNpcRecords[16].dwClass = MONSTER_LYSANDER;
-	sgatNpcRecords[16].field_04 = 1;
-	sgatNpcRecords[16].ptEntries = sgatNpcEntries100fc968;
-	sgatNpcRecords[16].dwEntries = sgnNpcEntries100fca1c;
-	sgatNpcRecords[16].dwEntry = 0;
-	sgatNpcRecords[16].bEntrySaid = 0;
-	sgatNpcRecords[16].field_12 = 0;
-	sgatNpcRecords[16].field_13 = 0;
-	sgatNpcRecords[16].bNoIntroduction = 0;
-	sgatNpcRecords[16].bGreetingDue = 1;
-	sgatNpcRecords[17].dwClass = MONSTER_FARA;
-	sgatNpcRecords[17].field_04 = 1;
-	sgatNpcRecords[17].ptEntries = sgatNpcEntries100fca20;
-	sgatNpcRecords[17].dwEntries = sgnNpcEntries100fcac8;
-	sgatNpcRecords[17].dwEntry = 0;
-	sgatNpcRecords[17].bEntrySaid = 0;
-	sgatNpcRecords[17].field_12 = 0;
-	sgatNpcRecords[17].field_13 = 0;
-	sgatNpcRecords[17].bNoIntroduction = 0;
-	sgatNpcRecords[17].bGreetingDue = 1;
-	sgatNpcRecords[18].dwClass = MONSTER_MESHIF;
-	sgatNpcRecords[18].field_04 = 1;
-	sgatNpcRecords[18].ptEntries = sgatNpcEntries100fcad0;
-	sgatNpcRecords[18].dwEntries = sgnNpcEntries100fcb84;
-	sgatNpcRecords[18].dwEntry = 0;
-	sgatNpcRecords[18].bEntrySaid = 0;
-	sgatNpcRecords[18].field_12 = 0;
-	sgatNpcRecords[18].field_13 = 1;
-	sgatNpcRecords[18].bNoIntroduction = 0;
-	sgatNpcRecords[18].bGreetingDue = 1;
-	sgatNpcRecords[19].dwClass = MONSTER_DECKARDCAIN_265;
-	sgatNpcRecords[19].field_04 = 0;
-	sgatNpcRecords[19].ptEntries = sgatNpcEntries100fc278;
-	sgatNpcRecords[19].dwEntries = sgnNpcEntries100fc2e4;
-	sgatNpcRecords[19].dwEntry = 0;
-	sgatNpcRecords[19].bEntrySaid = 0;
-	sgatNpcRecords[19].field_12 = 0;
-	sgatNpcRecords[19].field_13 = 0;
-	sgatNpcRecords[19].bNoIntroduction = 1;
-	sgatNpcRecords[19].bGreetingDue = 1;
-	sgatNpcRecords[20].dwClass = MONSTER_DECKARDCAIN_244;
-	sgatNpcRecords[20].field_04 = 1;
-	sgatNpcRecords[20].ptEntries = sgatNpcEntries100fc2e8;
-	sgatNpcRecords[20].dwEntries = sgnNpcEntries100fc354;
-	sgatNpcRecords[20].dwEntry = 0;
-	sgatNpcRecords[20].bEntrySaid = 0;
-	sgatNpcRecords[20].field_12 = 0;
-	sgatNpcRecords[20].field_13 = 0;
-	sgatNpcRecords[20].bNoIntroduction = 1;
-	sgatNpcRecords[20].bGreetingDue = 1;
-	sgatNpcRecords[21].dwClass = MONSTER_DECKARDCAIN_245;
-	sgatNpcRecords[21].field_04 = 2;
-	sgatNpcRecords[21].ptEntries = sgatNpcEntries100fc358;
-	sgatNpcRecords[21].dwEntries = sgnNpcEntries100fc3d0;
-	sgatNpcRecords[21].dwEntry = 0;
-	sgatNpcRecords[21].bEntrySaid = 0;
-	sgatNpcRecords[21].field_12 = 0;
-	sgatNpcRecords[21].field_13 = 0;
-	sgatNpcRecords[21].bNoIntroduction = 0;
-	sgatNpcRecords[21].bGreetingDue = 1;
-	sgatNpcRecords[22].dwClass = MONSTER_DECKARDCAIN_246;
-	sgatNpcRecords[22].field_04 = 3;
-	sgatNpcRecords[22].ptEntries = sgatNpcEntries100fcfa0;
-	sgatNpcRecords[22].dwEntries = sgnNpcEntries100fcfd0;
-	sgatNpcRecords[22].dwEntry = 0;
-	sgatNpcRecords[22].bEntrySaid = 0;
-	sgatNpcRecords[22].field_12 = 0;
-	sgatNpcRecords[22].field_13 = 0;
-	sgatNpcRecords[22].bNoIntroduction = 0;
-	sgatNpcRecords[22].bGreetingDue = 1;
-	sgatNpcRecords[23].dwClass = MONSTER_TYRAEL;
-	sgatNpcRecords[23].field_04 = 1;
-	sgatNpcRecords[23].ptEntries = sgatNpcEntries100fcf68;
-	sgatNpcRecords[23].dwEntries = sgnNpcEntries100fcf98;
-	sgatNpcRecords[23].dwEntry = 0;
-	sgatNpcRecords[23].bEntrySaid = 0;
-	sgatNpcRecords[23].field_12 = 0;
-	sgatNpcRecords[23].field_13 = 0;
-	sgatNpcRecords[23].bNoIntroduction = 0;
-	sgatNpcRecords[23].bGreetingDue = 1;
-	sgatNpcRecords[24].dwClass = MONSTER_ASHEARA;
-	sgatNpcRecords[24].field_04 = 2;
-	sgatNpcRecords[24].ptEntries = sgatNpcEntries100fcd60;
-	sgatNpcRecords[24].dwEntries = sgnNpcEntries100fcde8;
-	sgatNpcRecords[24].dwEntry = 0;
-	sgatNpcRecords[24].bEntrySaid = 0;
-	sgatNpcRecords[24].field_12 = 0;
-	sgatNpcRecords[24].field_13 = 0;
-	sgatNpcRecords[24].bNoIntroduction = 0;
-	sgatNpcRecords[24].bGreetingDue = 1;
-	sgatNpcRecords[25].dwClass = MONSTER_HRATLI;
-	sgatNpcRecords[25].field_04 = 2;
-	sgatNpcRecords[25].ptEntries = sgatNpcEntries100fcca8;
-	sgatNpcRecords[25].dwEntries = sgnNpcEntries100fcd5c;
-	sgatNpcRecords[25].dwEntry = 0;
-	sgatNpcRecords[25].bEntrySaid = 0;
-	sgatNpcRecords[25].field_12 = 0;
-	sgatNpcRecords[25].field_13 = 0;
-	sgatNpcRecords[25].bNoIntroduction = 0;
-	sgatNpcRecords[25].bGreetingDue = 1;
-	sgatNpcRecords[26].dwClass = MONSTER_ALKOR;
-	sgatNpcRecords[26].field_04 = 2;
-	sgatNpcRecords[26].ptEntries = sgatNpcEntries100fcdf0;
-	sgatNpcRecords[26].dwEntries = sgnNpcEntries100fce98;
-	sgatNpcRecords[26].dwEntry = 0;
-	sgatNpcRecords[26].bEntrySaid = 0;
-	sgatNpcRecords[26].field_12 = 0;
-	sgatNpcRecords[26].field_13 = 0;
-	sgatNpcRecords[26].bNoIntroduction = 0;
-	sgatNpcRecords[26].bGreetingDue = 1;
-	sgatNpcRecords[27].dwClass = MONSTER_ORMUS;
-	sgatNpcRecords[27].field_04 = 2;
-	sgatNpcRecords[27].ptEntries = sgatNpcEntries100fcea0;
-	sgatNpcRecords[27].dwEntries = sgnNpcEntries100fcf64;
-	sgatNpcRecords[27].dwEntry = 0;
-	sgatNpcRecords[27].bEntrySaid = 0;
-	sgatNpcRecords[27].field_12 = 0;
-	sgatNpcRecords[27].field_13 = 0;
-	sgatNpcRecords[27].bNoIntroduction = 0;
-	sgatNpcRecords[27].bGreetingDue = 1;
-	sgatNpcRecords[28].dwClass = MONSTER_IZUALS_GHOST;
-	sgatNpcRecords[28].field_04 = 2;
-	sgatNpcRecords[28].ptEntries = sgatNpcEntries100fca20;
-	sgatNpcRecords[28].dwEntries = sgnNpcEntries100fcac8;
-	sgatNpcRecords[28].dwEntry = 0;
-	sgatNpcRecords[28].bEntrySaid = 0;
-	sgatNpcRecords[28].field_12 = 0;
-	sgatNpcRecords[28].field_13 = 0;
-	sgatNpcRecords[28].bNoIntroduction = 0;
-	sgatNpcRecords[28].bGreetingDue = 1;
-	sgatNpcRecords[29].dwClass = MONSTER_HALBU;
-	sgatNpcRecords[29].field_04 = 2;
-	sgatNpcRecords[29].ptEntries = sgatNpcEntries100fca20;
-	sgatNpcRecords[29].dwEntries = sgnNpcEntries100fcac8;
-	sgatNpcRecords[29].dwEntry = 0;
-	sgatNpcRecords[29].bEntrySaid = 0;
-	sgatNpcRecords[29].field_12 = 0;
-	sgatNpcRecords[29].field_13 = 0;
-	sgatNpcRecords[29].bNoIntroduction = 0;
-	sgatNpcRecords[29].bGreetingDue = 1;
-	sgatNpcRecords[30].dwClass = MONSTER_MESHIF_264;
-	sgatNpcRecords[30].field_04 = 2;
-	sgatNpcRecords[30].ptEntries = sgatNpcEntries100fcbf8;
-	sgatNpcRecords[30].dwEntries = sgnNpcEntries100fcca0;
-	sgatNpcRecords[30].dwEntry = 0;
-	sgatNpcRecords[30].bEntrySaid = 0;
-	sgatNpcRecords[30].field_12 = 0;
-	sgatNpcRecords[30].field_13 = 0;
-	sgatNpcRecords[30].bNoIntroduction = 0;
-	sgatNpcRecords[30].bGreetingDue = 1;
-	sgatNpcRecords[31].dwClass = MONSTER_NATALYA;
-	sgatNpcRecords[31].field_04 = 2;
-	sgatNpcRecords[31].ptEntries = sgatNpcEntries100fcfd8;
-	sgatNpcRecords[31].dwEntries = sgnNpcEntries100fd034;
-	sgatNpcRecords[31].dwEntry = 0;
-	sgatNpcRecords[31].bEntrySaid = 0;
-	sgatNpcRecords[31].field_12 = 0;
-	sgatNpcRecords[31].field_13 = 0;
-	sgatNpcRecords[31].bNoIntroduction = 0;
-	sgatNpcRecords[31].bGreetingDue = 1;
-	sgatNpcRecords[32].dwClass = MONSTER_TYRAEL_367;
-	sgatNpcRecords[32].field_04 = 3;
-	sgatNpcRecords[32].ptEntries = sgatNpcEntries100fcf68;
-	sgatNpcRecords[32].dwEntries = sgnNpcEntries100fcf98;
-	sgatNpcRecords[32].dwEntry = 0;
-	sgatNpcRecords[32].bEntrySaid = 0;
-	sgatNpcRecords[32].field_12 = 0;
-	sgatNpcRecords[32].field_13 = 0;
-	sgatNpcRecords[32].bNoIntroduction = 0;
-	sgatNpcRecords[32].bGreetingDue = 1;
-	sgatNpcRecords[33].dwClass = MONSTER_JAMELLA;
-	sgatNpcRecords[33].field_04 = 3;
-	sgatNpcRecords[33].ptEntries = sgatNpcEntries100fcf68;
-	sgatNpcRecords[33].dwEntries = sgnNpcEntries100fcf98;
-	sgatNpcRecords[33].dwEntry = 0;
-	sgatNpcRecords[33].bEntrySaid = 0;
-	sgatNpcRecords[33].field_12 = 0;
-	sgatNpcRecords[33].field_13 = 0;
-	sgatNpcRecords[33].bNoIntroduction = 0;
-	sgatNpcRecords[33].bGreetingDue = 1;
-	sgatNpcRecords[34].dwClass = MONSTER_HALBU;
-	sgatNpcRecords[34].field_04 = 3;
-	sgatNpcRecords[34].ptEntries = sgatNpcEntries100fcf68;
-	sgatNpcRecords[34].dwEntries = sgnNpcEntries100fcf98;
-	sgatNpcRecords[34].dwEntry = 0;
-	sgatNpcRecords[34].bEntrySaid = 0;
-	sgatNpcRecords[34].field_12 = 0;
-	sgatNpcRecords[34].field_13 = 0;
-	sgatNpcRecords[34].bNoIntroduction = 0;
-	sgatNpcRecords[34].bGreetingDue = 1;
-}
-
 static NPCMENUBLOCK sgtNpcMenuBlock;
 
 static void UINPCMenuSetFirstTextDone(void)
@@ -1330,6 +892,12 @@ static void UINPCMenuSetTalkTextDone(void)
 {
 	sgUIState.fText = 1;
 	UITextSetDoneCallback(UINPCMenuOnTalkTextDone, 0);
+}
+
+static void UINPCMenuClearTextDone(DWORD dwContext)
+{
+	sgUIState.fText = 0;
+	UITextSetDoneCallback(NULL, dwContext);
 }
 
 static void UINPCMenuFreeTalkMenu(void)
@@ -1396,7 +964,7 @@ DWORD __fastcall UINPCMenuEndInteraction(void)
 	sgUIState.CurrentState = 0;
 	UIInvClearDescAndSelection();
 	UINPCMenuEndInteractionForId(sgUIState.dwNpcId);
-	return UIChangeState(8, 1);
+	return UIChangeState(8, 1, 0);
 }
 
 DWORD __fastcall UINPCMenuEndInteractionCopy(void)
@@ -1404,7 +972,7 @@ DWORD __fastcall UINPCMenuEndInteractionCopy(void)
 	sgUIState.CurrentState = 0;
 	UIInvClearDescAndSelection();
 	UINPCMenuEndInteractionForId(sgUIState.dwNpcId);
-	return UIChangeState(8, 1);
+	return UIChangeState(8, 1, 0);
 }
 
 WORD __fastcall UINPCMenuFindFollowUpText(WORD wString)
@@ -1441,11 +1009,7 @@ static BOOL __fastcall UINPCMenuOnTalk(void)
 		UINPCMenuEndInteraction();
 		return FALSE;
 	}
-	if (sgUIState.hDialogMainMenu)
-	{
-		UIDialogDestroy(sgUIState.hDialogMainMenu);
-		sgUIState.hDialogMainMenu = NULL;
-	}
+	UINPCMenuFreeDialog(&sgUIState.hDialogMainMenu);
 	sgUIState.CurrentState = 1;
 	nRecord = UINPCMenuFindRecordIndex();
 	sgUIState.ptRecord = &sgatNpcRecords[nRecord];
@@ -1474,6 +1038,18 @@ static BOOL UINPCMenuGetDialogPos(GAMECOORD *ptPos)
 	return FALSE;
 }
 
+static void __fastcall UINPCMenuSetActive(UNIT *ptUnit)
+{
+	if (ptUnit)
+	{
+		sgUIState.fNpc = TRUE;
+		sgUIState.dwNpcId = ptUnit->dwId;
+		sgUIState.dwNpcClass = ptUnit->dwClassId;
+		return;
+	}
+	sgUIState.fNpc = FALSE;
+}
+
 static void __fastcall UINPCMenuCreateTalkMenu(DWORD dwUnused1, DWORD dwString, int nRecord)
 {
 	GAMECOORD tPos;
@@ -1486,14 +1062,14 @@ static void __fastcall UINPCMenuCreateTalkMenu(DWORD dwUnused1, DWORD dwString, 
 	int nTexts;
 	int i;
 
-#line 1625
+#line 1718
 	D2ASSERT(sgUIState.hDialogTalkMenu == NULL);
 	UINPCMenuGetDialogPos(&tPos);
 	sgUIState.hDialogTalkMenu = UIDialogCreateWithFrame(tPos.dwX, tPos.dwY, UINPCMenuOnTalkMenuCancel, UINPCMenuOnTalkMenuOutside, 0, 0, 1, 0, 0, 0, 1);
 	UIDialogSetHighlightMode(sgUIState.hDialogTalkMenu, 1);
 	UIDialogAddLine(sgUIState.hDialogTalkMenu, (const WCHAR *)D2LangStrGetStringByIndex(dwString), 21, 0, 4, 1, NULL, FALSE);
 	hTextList = UITextGetTextList();
-#line 1640
+#line 1733
 	D2ASSERT(hTextList != NULL);
 	nTexts = (int)D2CommonTextListCountMenuLines(hTextList);
 	sgUIState.dwRecordIndex = (DWORD)nRecord;
@@ -1582,18 +1158,6 @@ static BOOL __fastcall UINPCMenuOnGossip(void)
 	return TRUE;
 }
 
-static void __fastcall UINPCMenuSetActive(UNIT *ptUnit)
-{
-	if (ptUnit)
-	{
-		sgUIState.fNpc = TRUE;
-		sgUIState.dwNpcId = ptUnit->dwId;
-		sgUIState.dwNpcClass = ptUnit->dwClassId;
-		return;
-	}
-	sgUIState.fNpc = FALSE;
-}
-
 static void __fastcall UINPCMenuRollEntry(NPCRECORD *ptRecord)
 {
 	int nDraws = 10;
@@ -1655,35 +1219,12 @@ static BOOL __fastcall UINPCMenuOnTalkTextDone(DWORD dwContext, BOOL fByInput, D
 	return TRUE;
 }
 
-static BOOL __fastcall UINPCMenuOnIntroduction(void)
+static BOOL UINPCMenuSayEntry(int nEntry)
 {
 	NPCRECORD *ptRecord;
 	UNIT *ptNpc;
-	DWORD dwClass;
 	int i;
 
-	dwClass = UnitGetPlayer()->dwClassId;
-	if (dwClass == sgUIState.ptRecord->ptEntries[1].dwPlayerClass)
-	{
-		if (!UINPCMenuGetActive())
-		{
-			UINPCMenuEndInteraction();
-			return TRUE;
-		}
-		UINPCMenuSetTalkTextDone();
-		UINPCMenuFreeTalkMenu();
-		sgUIState.ptRecord->bEntrySaid = 1;
-		if (!sgUIState.bEntriesRolled)
-		{
-			for (i = 0; i < sgnNpcRecords; i++)
-				UINPCMenuRollEntry(&sgatNpcRecords[i]);
-			sgUIState.bEntriesRolled = 1;
-		}
-		ptNpc = UINPCMenuGetActive();
-		ptRecord = sgUIState.ptRecord;
-		UITextBeginNpcScroll(ptNpc, ptRecord->ptEntries[1 % (int)ptRecord->dwEntries].wText, 0);
-		return TRUE;
-	}
 	if (!UINPCMenuGetActive())
 	{
 		UINPCMenuEndInteraction();
@@ -1700,8 +1241,18 @@ static BOOL __fastcall UINPCMenuOnIntroduction(void)
 	}
 	ptNpc = UINPCMenuGetActive();
 	ptRecord = sgUIState.ptRecord;
-	UITextBeginNpcScroll(ptNpc, ptRecord->ptEntries[0 % (int)ptRecord->dwEntries].wText, 0);
+	UITextBeginNpcScroll(ptNpc, ptRecord->ptEntries[nEntry % (int)ptRecord->dwEntries].wText, 0);
 	return TRUE;
+}
+
+static BOOL __fastcall UINPCMenuOnIntroduction(void)
+{
+	DWORD dwClass;
+
+	dwClass = UnitGetPlayer()->dwClassId;
+	if (dwClass == sgUIState.ptRecord->ptEntries[1].dwPlayerClass)
+		return UINPCMenuSayEntry(1);
+	return UINPCMenuSayEntry(0);
 }
 
 static BOOL __fastcall UINPCMenuOnTalkTextLine(void)
@@ -1717,7 +1268,7 @@ static BOOL __fastcall UINPCMenuOnTalkTextLine(void)
 		return FALSE;
 	nText = UIDialogGetHighlightLine(sgUIState.hDialogTalkMenu) - nFirst;
 	hTextList = UITextGetTextList();
-#line 1538
+#line 1631
 	D2ASSERT(hTextList != NULL);
 	dwText = D2CommonTextListFindMenuLineIdRaw(hTextList, (DWORD)nText);
 	sgUIState.wChosenText = (WORD)dwText;
@@ -1760,6 +1311,7 @@ static BOOL __fastcall UINPCMenuOnHire(void)
 	int nLines;
 	int nStat;
 	int i;
+	WORD wNameString;
 
 	if (sgUIState.hDialogMainMenu)
 	{
@@ -1778,10 +1330,10 @@ static BOOL __fastcall UINPCMenuOnHire(void)
 	}
 	sgUIState.hDialogHireList = UIDialogCreateWithFrame(75, 30, UINPCMenuOnHireListCancel, 0, 0, 0, 0, 490, 350, 0, 1);
 	UIDialogSetHighlightMode(sgUIState.hDialogHireList, 1);
-	Unicode wszTitle[200];
+	Unicode wszTitle[300];
 	nStat = D2CommonStatsUnitGetValue(UnitGetPlayer(), 15);
 	nStat += D2CommonStatsUnitGetValue(UnitGetPlayer(), 14);
-	D2LangUnicodesprintf(200, wszTitle, (DWORD)D2LangStrGetStringByIndex(3364), nStat);
+	D2LangUnicodesprintf(300, wszTitle, (DWORD)D2LangStrGetStringByIndex(3364), nStat);
 	UIDialogAddLine(sgUIState.hDialogHireList, (const WCHAR *)wszTitle, 21, 0, 4, 1, NULL, FALSE);
 	UIDialogAddLine(sgUIState.hDialogHireList, (const WCHAR *)D2LangStrGetStringByIndex(3400), 315, 0, 0, 1, UINPCMenuOnHireListCancel, TRUE);
 	sgUIState.ptList = new ListBoxWrapper(75, 65, 490, 280, 6, 0, 1, UINPCMenuOnHireListSelect);
@@ -1809,9 +1361,12 @@ static BOOL __fastcall UINPCMenuOnHire(void)
 		if (tRecord.nKind < 0)
 			return FALSE;
 		D2CommonMonsterKillsLogRollRecord(ptRow->dwSeed, &tRecord, GameGetDifficulty());
-		Unicode wszName[100];
-		Unicode wszInfo[100];
-		D2LangUnicodestrcpy(wszName, (const WORD *)D2LangStrGetStringByIndex(ptRow->wNameString));
+		Unicode wszName[150];
+		Unicode wszInfo[150];
+		wNameString = ptRow->wNameString;
+		if (wNameString == 1057)
+			wNameString = 10010;
+		D2LangUnicodestrcpy(wszName, (const WORD *)D2LangStrGetStringByIndex(wNameString));
 		D2LangUnicodestrcat(wszName, (const WORD *)D2LangStrGetStringByIndex(3995));
 		D2LangUnicodestrcat(wszName, (const WORD *)D2LangStrGetStringByIndex(3996));
 		D2LangUnicodestrcat(wszName, (const WORD *)D2LangStrGetStringByIndex(3995));
@@ -1866,7 +1421,13 @@ static BOOL __fastcall UINPCMenuOnHire(void)
 		D2LangUnicodestrcat(wszInfo, (const WORD *)D2LangStrGetStringByIndex(3995));
 		D2LangUnicodestrcat(wszInfo, (const WORD *)D2LangStrGetStringByIndex(3995));
 		if (D2CommonMonsterKillsLogGetString(tRecord.nHireSpecial))
-			D2LangUnicodestrcat(wszInfo, (const WORD *)D2CommonMonsterKillsLogGetString(tRecord.nHireSpecial));
+		{
+			Unicode wszSpecial[150];
+			Unicode wszFormat[6] = { 'a', '0', ':', '%', '0', 0 };
+
+			UIInvFormatText((WORD *)wszSpecial, (const WORD *)wszFormat, D2CommonMonsterKillsLogGetString(tRecord.nHireSpecial), NULL);
+			D2LangUnicodestrcat(wszInfo, wszSpecial);
+		}
 		sgUIState.ptList->AddEntry((const WORD *)wszName, (const WORD *)wszInfo, NULL, NULL, NULL, NULL, (DWORD)i, 0, 1, 14);
 		nLines++;
 	}
@@ -2033,7 +1594,7 @@ void __fastcall UINPCMenuOnTransactionResult(SCMD_23 *ptCmd)
 		{
 			sgUIState.CurrentState = 6;
 			UIInvSetBuySellDisplaying();
-#line 4201
+#line 4340
 			D2ASSERT(sgUIState.hDialogResults == NULL);
 			if (sgUIState.Transaction == 2)
 			{
@@ -2048,7 +1609,7 @@ void __fastcall UINPCMenuOnTransactionResult(SCMD_23 *ptCmd)
 		}
 		else
 		{
-#line 4221
+#line 4360
 			D2ASSERT(0);
 		}
 	}
@@ -2075,9 +1636,9 @@ static BOOL __fastcall UINPCMenuOnTrade(void)
 		return TRUE;
 	}
 	UINPCMenuSetTradeKind(0);
-	if (!UIChangeState(12, 0))
+	if (!UIChangeState(12, 0, 0))
 	{
-#line 2143
+#line 2251
 		D2WARN("could not activate buy sell interface");
 	}
 	UINPCMenuSendTradeRequest(1);
@@ -2103,9 +1664,9 @@ static BOOL __fastcall UINPCMenuOnGamble(void)
 		return TRUE;
 	}
 	UINPCMenuSetTradeKind(1);
-	if (!UIChangeState(12, 0))
+	if (!UIChangeState(12, 0, 0))
 	{
-#line 2168
+#line 2276
 		D2WARN("could not activate buy sell interface");
 	}
 	UINPCMenuSendTradeRequest(2);
@@ -2125,7 +1686,7 @@ static BOOL __fastcall UINPCMenuOnIdentify(void)
 		UIDialogDestroy(sgUIState.hDialogMainMenu);
 		sgUIState.hDialogMainMenu = NULL;
 	}
-#line 2215
+#line 2323
 	D2ASSERT(sgUIState.hDialogWaiting == NULL);
 	UINPCMenuGetDialogPos(&tPos);
 	sgUIState.hDialogWaiting = UIDialogCreateWithFrame(tPos.dwX, tPos.dwY, UINPCMenuOnWaitingCancel, 0, 0, 0, 1, 0, 0, 0, 1);
@@ -2244,6 +1805,12 @@ static void __fastcall UINPCMenuDestroyDialogs(void)
 	}
 }
 
+static void UINPCMenuCloseDialogs(void)
+{
+	UINPCMenuDestroyDialogs();
+	sgUIState.CurrentState = 0;
+}
+
 static BOOL __fastcall UINPCMenuAddHireLine(void)
 {
 	sgatNpcMenus[11].nItems = 3;
@@ -2285,7 +1852,7 @@ static BOOL __fastcall UINPCMenuOnImbue(void)
 		UIDialogDestroy(sgUIState.hDialogMainMenu);
 		sgUIState.hDialogMainMenu = NULL;
 	}
-	UIChangeState(8, 1);
+	UIChangeState(8, 1, 0);
 	UISetOpenDelay();
 	UIInvClearDescAndSelection();
 	dwNpc = sgUIState.dwNpcId;
@@ -2318,7 +1885,7 @@ static void __fastcall UINPCMenuCreateMainMenu(void)
 	int nStat;
 	int i;
 
-#line 2628
+#line 2736
 	D2ASSERT(sgUIState.hDialogMainMenu == NULL);
 	if (!UINPCMenuGetActive())
 	{
@@ -2433,7 +2000,12 @@ static BOOL __fastcall UINPCMenuOnMainMenuOutside(void)
 
 static __inline void UINPCMenuClosePanel(void)
 {
-	UIChangeState(8, 1);
+	UIChangeState(8, 1, 0);
+}
+
+static __inline BOOL UINPCMenuOpenPanel(void)
+{
+	return UIChangeState(8, 0, 0);
 }
 
 static BOOL __fastcall UINPCMenuOnResultsContinue(void)
@@ -2456,9 +2028,9 @@ static BOOL __fastcall UINPCMenuOnResultsContinue(void)
 		UINPCMenuCreateMainMenu();
 		return TRUE;
 	}
-#line 2805
+#line 2913
 	D2ASSERT(sgUIState.Transaction != HealPlayer);
-#line 2806
+#line 2914
 	D2ASSERT(sgUIState.CurrentState != UIStateHealPlayer);
 	sgUIState.CurrentState = 3;
 	UIInvEndBuySellDisplaying();
@@ -2657,7 +2229,7 @@ void __fastcall UINPCMenuOnLeaveTown(UNIT *ptUnit)
 		{
 			ptRecord->bEntrySaid = 0;
 			hCtrlUnit = UnitGetPlayer();
-#line 3338
+#line 3446
 			D2ASSERT(hCtrlUnit != NULL);
 			if (hCtrlUnit)
 				UINPCMenuRollEntry(ptRecord);
@@ -2676,7 +2248,7 @@ void __fastcall UINPCMenuOnLeaveTown(UNIT *ptUnit)
 
 void __fastcall UINPCMenuOnQuestMessage(SCMD_49 *ptCmd)
 {
-#line 3365
+#line 3473
 	D2ASSERT(ptCmd);
 	if (ptCmd->wKind == 3)
 	{
@@ -2684,14 +2256,14 @@ void __fastcall UINPCMenuOnQuestMessage(SCMD_49 *ptCmd)
 			return;
 		if (sgUIState.dwQuestMessagePending == 1)
 		{
-#line 3377
+#line 3485
 			FogErrorManagerLog("%d %s\n", __LINE__, D2_THIS_FILE);
 		}
 		sgUIState.dwQuestMessagePending = 1;
 		sgUIState.wQuestMessageKind = ptCmd->wKind;
 		return;
 	}
-#line 3386
+#line 3494
 	FogErrorManagerLog("%d %s\n", __LINE__, D2_THIS_FILE);
 }
 
@@ -2700,33 +2272,10 @@ void __fastcall UINPCMenuCopyQuestRecord(BYTE *pbData)
 	D2CommonQuestRecordCopyAndSweep(sgUIState.dwGameQuestRecord, pbData, 96, 0);
 }
 
-static void UINPCMenuStopTalk(int nState)
-{
-	if (nState == 1)
-	{
-		sgUIState.fText = 0;
-		FogErrorManagerLog("SCMD_INTERACTION_STOP while menus active");
-		UINPCMenuEndInteraction();
-	}
-	else if (nState >= 3 && nState <= 6)
-	{
-		UINPCMenuClosePanelAndEnd();
-		UIInvClearModeAndPoint();
-		FogErrorManagerLog("SCMD_INTERACTION_STOP");
-	}
-	else if (nState == 7)
-		UIUseItemCancel();
-	else if (sgUIState.fText)
-	{
-		sgUIState.fText = 0;
-		FogErrorManagerLog("SCMD_INTERACTION_STOP while text active");
-		UINPCMenuEndInteraction();
-	}
-}
-
 void __fastcall UINPCMenuOnInteractionStop(BYTE bUnitType, DWORD dwUnitId)
 {
 	UNIT *ptUnit = NULL;
+	int nState;
 
 	if (bUnitType < 6)
 		ptUnit = UnitGetFromId(dwUnitId, bUnitType);
@@ -2735,14 +2284,33 @@ void __fastcall UINPCMenuOnInteractionStop(BYTE bUnitType, DWORD dwUnitId)
 	case 1:
 		if (ptUnit)
 			ptUnit->dwFlags0 |= CUNITFLAG_02;
-		UINPCMenuStopTalk(sgUIState.CurrentState);
-		UINPCMenuDestroyDialogs();
-		sgUIState.CurrentState = 0;
+		nState = sgUIState.CurrentState;
+		if (nState == 1)
+		{
+			sgUIState.fText = 0;
+			FogErrorManagerLog("SCMD_INTERACTION_STOP while menus active");
+			UINPCMenuEndInteraction();
+		}
+		else if (nState >= 3 && nState <= 6)
+		{
+			UINPCMenuClosePanelAndEnd();
+			UIInvClearModeAndPoint();
+			FogErrorManagerLog("SCMD_INTERACTION_STOP");
+		}
+		else if (nState == 7)
+			UIUseItemCancel();
+		else if (sgUIState.fText)
+		{
+			sgUIState.fText = 0;
+			FogErrorManagerLog("SCMD_INTERACTION_STOP while text active");
+			UINPCMenuEndInteraction();
+		}
+		UINPCMenuCloseDialogs();
 		break;
 	case 2:
 	case 4:
 	case 6:
-		UICloseOpenPanels(1);
+		UICloseOpenPanels(1, 0);
 		break;
 	default:
 		break;
@@ -2769,29 +2337,23 @@ static void UINPCMenuStartTalk(UNIT *ptUnit)
 	GameButtonsRelease();
 	if (UINPCMenuGetActive())
 	{
-		sgUIState.CurrentState = 0;
-		UIInvClearDescAndSelection();
-		UINPCMenuEndInteractionForId(sgUIState.dwNpcId);
-		UIChangeState(8, 1);
+		UINPCMenuCancelTalk();
 		return;
 	}
 	sgUIState.CurrentState = 1;
 	sgUIState.Transaction = 0;
 	sgUIState.dwPlayerGold = D2CommonStatsUnitGetValue(UnitGetPlayer(), 14);
-	UICloseOpenPanels(0);
+	UICloseOpenPanels(0, 0);
 	GameButtonsRelease();
-#line 2921
+#line 3029
 	D2ASSERT(UINPCMenuGetActive() == NULL);
 	UINPCMenuSetActive(ptUnit);
 	UINPCMenuGetActive()->dwFlags0 &= ~CUNITFLAG_02;
-	if (!UIChangeState(8, 2))
+	if (!UIChangeState(8, 2, 0))
 	{
-#line 2927
+#line 3035
 		D2WARN("could not bring up npcmenu");
-		sgUIState.CurrentState = 0;
-		UIInvClearDescAndSelection();
-		UINPCMenuEndInteractionForId(sgUIState.dwNpcId);
-		UIChangeState(8, 1);
+		UINPCMenuCancelTalk();
 		return;
 	}
 	UINPCMenuCreateInterrupt();
@@ -2811,26 +2373,19 @@ static void UINPCMenuStartTalk(UNIT *ptUnit)
 void __fastcall UINPCMenuOnInteractionStart(BYTE bUnitType, DWORD dwUnitId, BYTE *pbArg3, BYTE bArg4)
 {
 	UNIT *ptUnit;
-	UNIT *ptNpc;
 	DWORD hTextList;
 	WORD wText;
-	DWORD dwNpc;
-	DWORD dwSound;
 	MONSTATS *ptMonStats;
-	BYTE fSkip;
-	UNIT *ptPlayer;
 	DWORD dwInventory;
-	int nRecord;
+
 	if (bUnitType == 6)
 	{
 		D2CommonQuestRecordCopyAndSweep(sgUIState.dwPlayerQuestRecord, pbArg3, 96, 0);
 		return;
 	}
-	ptUnit = UnitGetFromId(dwUnitId, bUnitType);
-	if (!ptUnit)
+	if (!(ptUnit = UnitGetFromId(dwUnitId, bUnitType)))
 	{
-		ptPlayer = UnitGetPlayer();
-		UnitSndClearKeptCommand(ptPlayer);
+		UnitSndClearKeptCommand(UnitGetPlayer());
 		MsgSendCommandTwoDwords(48, bArg4, dwUnitId);
 		UINPCMenuDropItemsStopSpeech(dwUnitId);
 		return;
@@ -2851,31 +2406,31 @@ void __fastcall UINPCMenuOnInteractionStart(BYTE bUnitType, DWORD dwUnitId, BYTE
 		return;
 	}
 	hTextList = UITextGetTextList();
-#line 3509
+#line 3617
 	D2ASSERT(hTextList != NULL);
 	wText = D2CommonTextListFindOpeningTextId(hTextList, 0);
 	ptMonStats = (MONSTATS *)D2CommonMonsterTblsGetStats(ptUnit->dwClassId);
 	if (ptMonStats->bInteract)
 		UnitSetModeFacingControlUnit(ptUnit);
-	ptPlayer = UnitGetPlayer();
-	dwInventory = ptPlayer->ptInventory;
+	dwInventory = UnitGetPlayer()->ptInventory;
 	if (D2CommonINVENTORYGetCursorItem(dwInventory))
 	{
 		UINPCMenuSetActive(ptUnit);
 		UINPCMenuEndInteractionForId(sgUIState.dwNpcId);
-		UIChangeState(8, 1);
+		UIChangeState(8, 1, 0);
 		return;
 	}
 	sgUIState.wNumTextsShown = 0;
 	if (wText != 65535)
 	{
-		UICloseOpenPanels(0);
+		UICloseOpenPanels(0, 0);
 		sgUIState.wScrollText = wText;
 		UITextBeginNpcScroll(ptUnit, wText, 1);
 		UINPCMenuAddTextShown(wText);
 		sgUIState.wFollowUpText = UINPCMenuFindFollowUpText(wText);
 		MsgSendCommandTwoDwords(49, ptUnit->dwId, wText);
-		UINPCMenuSetFirstTextDone();
+		sgUIState.fText = 1;
+		UITextSetDoneCallback(UINPCMenuOnFirstTextDone, 0);
 		UINPCMenuSetActive(ptUnit);
 		sgUIState.dwTradeKind = 0;
 		return;
@@ -2887,31 +2442,30 @@ void __fastcall UINPCMenuOnInteractionStart(BYTE bUnitType, DWORD dwUnitId, BYTE
 	if (wText != 65535)
 	{
 		UIInvClearDescAndSelection();
-		UICloseOpenPanels(0);
+		UICloseOpenPanels(0, 0);
 		sgUIState.wScrollText = wText;
 		sgUIState.wFollowUpText = UINPCMenuFindFollowUpText(wText);
 		UINPCMenuStartTalk(ptUnit);
 	}
 	else if (ptMonStats->bInteract)
 	{
-		fSkip = UINPCMenuTestClassSkipsMenu(ptUnit->dwClassId);
-		if (fSkip)
+		if (UINPCMenuTestClassSkipsMenu(ptUnit->dwClassId))
 		{
 			sgUIState.fNpc = TRUE;
 			sgUIState.dwNpcId = ptUnit->dwId;
 			sgUIState.dwNpcClass = ptUnit->dwClassId;
 			UINPCMenuEndInteractionForId(sgUIState.dwNpcId);
-			UIChangeState(8, 1);
+			UIChangeState(8, 1, 0);
 			return;
 		}
 		UIInvClearDescAndSelection();
-		UICloseOpenPanels(0);
+		UICloseOpenPanels(0, 0);
 		UINPCMenuOpenForUnit(ptUnit, 0);
 	}
 	else
 	{
 		UINPCMenuEndInteractionForId(sgUIState.dwNpcId);
-		UIChangeState(8, 1);
+		UIChangeState(8, 1, 0);
 	}
 	sgUIState.dwTradeKind = 0;
 }
@@ -2948,8 +2502,7 @@ static BOOL __fastcall UINPCMenuOnFirstTextDone(DWORD dwContext, BOOL fByInput, 
 			sgUIState.wFollowUpText = UINPCMenuFindFollowUpText(sgUIState.wChosenText);
 			return TRUE;
 		}
-		sgUIState.fText = 0;
-		UITextSetDoneCallback(NULL, 0);
+		UINPCMenuClearTextDone(0);
 		if (!(ptNpc = UINPCMenuGetActive()))
 			nMenu = -1;
 		else
@@ -2978,8 +2531,7 @@ static BOOL __fastcall UINPCMenuOnFirstTextDone(DWORD dwContext, BOOL fByInput, 
 		UINPCMenuEndInteraction();
 		return FALSE;
 	}
-	sgUIState.fText = 0;
-	UITextSetDoneCallback(NULL, dwContext);
+	UINPCMenuClearTextDone(dwContext);
 	sgUIState.wScrollText = 65535;
 	UINPCMenuCreateInterrupt();
 	return FALSE;
@@ -3064,7 +2616,7 @@ static void __fastcall UINPCMenuCreateInterrupt(void)
 		UINPCMenuEndInteraction();
 		return;
 	}
-#line 2825
+#line 2933
 	D2ASSERT(sgUIState.hDialogInterrupt == NULL);
 	UINPCMenuGetDialogPos(&tPos);
 	sgUIState.hDialogInterrupt = UIDialogCreateWithFrame(tPos.dwX, tPos.dwY, UINPCMenuOnInterruptCancel, UINPCMenuOnInterruptOutside, 0, 0, 1, 0, 0, 0, 1);
@@ -3152,7 +2704,7 @@ static void __fastcall UINPCMenuOpenForUnit(UNIT *ptUnit, DWORD dwAfterText)
 	sgUIState.CurrentState = 1;
 	sgUIState.Transaction = 0;
 	sgUIState.dwPlayerGold = D2CommonStatsUnitGetValue(UnitGetPlayer(), 14);
-	UICloseOpenPanels(0);
+	UICloseOpenPanels(0, 0);
 	if (!dwAfterText)
 	{
 		if (ptUnit == UINPCMenuGetActive())
@@ -3165,14 +2717,13 @@ static void __fastcall UINPCMenuOpenForUnit(UNIT *ptUnit, DWORD dwAfterText)
 	}
 	else if (ptUnit != UINPCMenuGetActive())
 	{
-#line 2982
+#line 3090
 		FogErrorManagerLog("log at %d %s\n", __LINE__, D2_THIS_FILE);
 	}
 	UINPCMenuSetActive(ptUnit);
 	ptUnit->dwFlags0 &= ~CUNITFLAG_02;
 	dwClass = ptUnit->dwClassId;
 	UINPCMenuAddClassLines(dwClass, UINPCMenuGetFirstQuestRecord(), sgtNpcMenuLines.atLines100fc028, sgtNpcMenuLines.nLines100fc028[0]);
-	UINPCMenuAddClassLines(dwClass, UINPCMenuGetSecondQuestRecord(), sgtNpcMenuLines.atLines100fc000, sgtNpcMenuLines.nLines100fc000[0]);
 	UINPCMenuStopSound();
 	if (D2CommonStatsUnitGetValue(UnitGetPlayer(), 12) >= 8)
 	{
@@ -3180,7 +2731,7 @@ static void __fastcall UINPCMenuOpenForUnit(UNIT *ptUnit, DWORD dwAfterText)
 		sgatNpcMenus[11].apfn[1] = UINPCMenuOnHire;
 		sgatNpcMenus[11].awString[1] = 3397;
 	}
-	if (!UIChangeState(8, 0))
+	if (!UINPCMenuOpenPanel())
 	{
 		sgUIState.CurrentState = 0;
 		ptUnit->dwFlags0 |= CUNITFLAG_02;
@@ -3223,6 +2774,17 @@ static void __fastcall UINPCMenuOpenForUnit(UNIT *ptUnit, DWORD dwAfterText)
 	sgUIState.dwSound = 0;
 }
 
+static void __fastcall UINPCMenuCancelTalk(void)
+{
+	DWORD dwNpcId;
+
+	sgUIState.CurrentState = 0;
+	UIInvClearDescAndSelection();
+	dwNpcId = sgUIState.dwNpcId;
+	UINPCMenuEndInteractionForId(dwNpcId);
+	UIChangeState(8, 1, 0);
+}
+
 static BOOL __fastcall UINPCMenuAddClassLines(DWORD dwClass, DWORD dwRecord, const NPCMENULINE *ptLines, int nLines)
 {
 	BOOL fResult = TRUE;
@@ -3254,8 +2816,33 @@ void __fastcall UINPCMenuSetTradePageRefresh(UNIT *hUnit)
 
 void __fastcall UINPCMenuClosePanelAndEnd(void)
 {
-	UIChangeState(12, 1);
-	UINPCMenuEndInteraction();
+	UIChangeState(12, 1, 0);
+	UINPCMenuCancelTalk();
+}
+
+void __fastcall UINPCMenuStopInteraction(void)
+{
+	int nState;
+
+	nState = sgUIState.CurrentState;
+	if (nState == 1)
+	{
+		sgUIState.fText = 0;
+		UINPCMenuEndInteraction();
+	}
+	else if (nState >= 3 && nState <= 6)
+	{
+		UINPCMenuClosePanelAndEnd();
+		UIInvClearModeAndPoint();
+	}
+	else if (nState == 7)
+		UIUseItemCancel();
+	else if (sgUIState.fText)
+	{
+		sgUIState.fText = 0;
+		UINPCMenuEndInteraction();
+	}
+	UINPCMenuCloseDialogs();
 }
 
 static BOOL UINPCMenuTestRepairable(UNIT *hItem)
@@ -3376,7 +2963,7 @@ static void __fastcall UINPCMenuSendTransaction(BOOL fArg)
 
 	if (!sgNpcMenuTrade.bHasItem)
 	{
-#line 3645
+#line 3777
 		FogErrorManagerLog("Error at line %d of file %s\n", __LINE__, D2_THIS_FILE);
 		UIInvEndBuySellVerify();
 		return;
@@ -3430,7 +3017,7 @@ static void __fastcall UINPCMenuSendTransaction(BOOL fArg)
 	}
 	else
 		MsgSendCommandFourDwords(bCmd, sgUIState.dwNpcId, sgNpcMenuTrade.dwItemId, wWord, sgUIState.dwPrice);
-#line 3766
+#line 3898
 	D2ASSERT(sgUIState.hDialogWaiting == NULL);
 	UINPCMenuGetDialogPos(&tPos);
 	sgUIState.hDialogWaiting = UIDialogCreateWithFrame(tPos.dwX, tPos.dwY, UINPCMenuOnWaitingCancel, 0, 0, 0, 1, 0, 0, 0, 1);
@@ -3472,7 +3059,7 @@ static inline void UINPCMenuItemAnswered(DWORD dwItemId, BYTE bKind)
 	sgUIState.dwItemAnswerPending = 0;
 	if (!sgNpcMenuTrade.bHasItem)
 	{
-#line 3958
+#line 4097
 		FogErrorManagerLog("got overlapping item msgs at line %d of file %s\n", __LINE__, D2_THIS_FILE);
 	}
 	sgNpcMenuTrade.bHasItem = 0;
@@ -3592,7 +3179,7 @@ static void __fastcall UINPCMenuOnHireResult(void)
 		break;
 	}
 	sgUIState.CurrentState = 12;
-#line 4336
+#line 4475
 	D2ASSERT(sgUIState.hDialogResults == NULL);
 	sgUIState.hDialogResults = UIDialogCreateWithFrame(CursorGetX(), CursorGetY(), UINPCMenuOnResultsContinue, 0, 0, 1, 1, 0, 0, 0, 1);
 	UIDialogSetHighlightMode(sgUIState.hDialogResults, 1);
@@ -3710,7 +3297,7 @@ static void __fastcall UINPCMenuCreateConfirm(void)
 	int nLength;
 	int i;
 
-#line 4592
+#line 4738
 	D2ASSERT(sgUIState.hDialogConfirm == NULL);
 	sgUIState.CurrentState = UIStateGraphicVerifyingAction;
 	sgUIState.hDialogConfirm = UIDialogCreateWithFrame(CursorGetX(), CursorGetY(), UINPCMenuOnConfirmNo, 0, 0, 1, 1, 0, 0, 0, 1);
@@ -3739,7 +3326,7 @@ static void __fastcall UINPCMenuCreateConfirm(void)
 		fTrade = FALSE;
 		break;
 	default:
-#line 4645
+#line 4791
 		D2ASSERT(0);
 		return;
 	}
@@ -3747,7 +3334,7 @@ static void __fastcall UINPCMenuCreateConfirm(void)
 	{
 	if (!sgNpcMenuTrade.bHasItem)
 	{
-#line 4653
+#line 4799
 		FogErrorManagerLog("Error at line %d of file %s\n", __LINE__, D2_THIS_FILE);
 	}
 	hItem = UnitGetFromId(sgNpcMenuTrade.dwItemId, UNIT_ITEM);
@@ -3807,7 +3394,7 @@ static BOOL __fastcall UINPCMenuOnConfirmYes(void)
 		return TRUE;
 	}
 	SelectClear();
-#line 4558
+#line 4704
 	D2ASSERT(sgUIState.CurrentState != UIStateGraphicVerifyingAction);
 	return TRUE;
 }
@@ -3846,7 +3433,7 @@ void __fastcall UINPCMenuEndInteractionForId(DWORD dwId)
 	MsgSendCommandTwoDwords(48, 1, dwId);
 	UITextEndScrollFreeList();
 	UINPCMenuSetActive(NULL);
-	UIChangeState(8, 1);
+	UIChangeState(8, 1, 0);
 	if (ptNpc)
 	{
 		MonsterSetDataFlag(CMonsterData(ptNpc), 8, 0);
@@ -3982,7 +3569,7 @@ void __fastcall UINPCMenuOnScrollTextEnd(DWORD dwUnitId)
 
 	if (dwUnitId != sgUIState.dwNpcId)
 	{
-#line 4913
+#line 5059
 		FogErrorManagerLog(" different ids at line %d file %s\n", __LINE__, D2_THIS_FILE);
 	}
 	UINPCMenuEndInteractionForId(dwUnitId);

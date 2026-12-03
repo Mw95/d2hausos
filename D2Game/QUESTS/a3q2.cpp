@@ -85,7 +85,7 @@ void __fastcall A3Q2Init(QUEST *pQuest  )
 	pQuest->pCallback[4] = A3Q2ItemAcquired;
 	pQuest->pCallback[QUESTCALLBACK_PLAYERJOINEDGAME] = A3Q2PlayerJoined;
 	pQuest->pCallback[QUESTCALLBACK_PLAYERDROPPEDWITHQUESTITEM] = A3Q2PlayerDropped;
-#line 910
+#line 912
 	pQuestRecord = (A3Q2RECORD *)D2ALLOCPOOL(pQuest->ptGame->pMemPool, sizeof(A3Q2RECORD));
 	pQuest->pQuestRecord = pQuestRecord;
 	for (i = 0; i < (int)(sizeof(A3Q2RECORD) / sizeof(DWORD)); i++)
@@ -200,6 +200,10 @@ void __fastcall A3Q2Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 11);
 	else if (D2CommonStepTestGridBit(pRecord, 18, 2))
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 6);
+}
+
+void __fastcall A2Q2UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
+{
 }
 
 void __fastcall A3Q2ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
@@ -385,7 +389,7 @@ static __inline void A3Q2SendPart(QUEST *pQuest, QUESTPARAM *pqParam, BYTE bStat
 	BYTE bFlags;
 
 	bFlags = pQuest->bStatusFlags;
-	tCmd.bCmd = 86;
+	tCmd.bCmd = 93;
 	tCmd.bStatusFlags = bFlags;
 	tCmd.bQuest = 16;
 	tCmd.bStatus = bStatus;
@@ -608,7 +612,7 @@ void __fastcall A3Q2PlayerDropped(QUEST *pQuest  , QUESTPARAM *pqParam )
 		break;
 	}
 	A2Q2BoxState(pQuest->ptGame, &nCount, &bFlag);
-	if (!pQuestRecord->nFlail2Count || (bFlag && nCount < 1) || (pQuestRecord->nEyeCount < 1 && pQuestRecord->bEyeDropped) || (pQuestRecord->nHeartCount < 1 && pQuestRecord->bHeartDropped) || (pQuestRecord->nBrainCount < 1 && pQuestRecord->bBrainDropped) || (pQuestRecord->nFlail1Count < 1 && pQuestRecord->bFlail1Dropped))
+	if (!pQuestRecord->nFlail2Count && ((bFlag && nCount < 1) || (pQuestRecord->nEyeCount < 1 && pQuestRecord->bEyeDropped) || (pQuestRecord->nHeartCount < 1 && pQuestRecord->bHeartDropped) || (pQuestRecord->nBrainCount < 1 && pQuestRecord->bBrainDropped) || (pQuestRecord->nFlail1Count < 1 && pQuestRecord->bFlail1Dropped)))
 	{
 		pQuestRecord->bPartsMissing = 1;
 		ptGame = pQuest->ptGame;

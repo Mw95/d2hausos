@@ -110,6 +110,7 @@ void __fastcall AiThinkDeckardCain(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms);
 BOOL __fastcall AiThinkWalkToQuestSpotStart(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms);
 void __fastcall AiThinkResetThinkOut(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms);
 void __fastcall AiThinkHireling(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms);
+BOOL __fastcall AiThinkOwnerMove(GAME *ptGame, UNIT *hOwner, UNIT *hUnit, int nAction, BOOL fRun, int nVel, BYTE bRange);
 void __fastcall AiThinkHirelingFight(GAME *ptGame, UNIT *hUnit, int nClass, UNIT *hOwner, UNIT *hTarget, D2SEED *ptSeed, AIPARMS *ptParms);
 void __fastcall AiThinkHirelingSkill(GAME *ptGame, UNIT *hUnit, int nClass, DWORD dwPetSeed, UNIT *hTarget, D2SEED *ptSeed);
 void __fastcall AiThinkRogueScout(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms);

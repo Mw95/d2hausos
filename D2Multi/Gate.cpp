@@ -103,6 +103,7 @@ static D2WINCONTROL *sghPopupText = 0;
 static D2WINCONTROL *sghPopupClose = 0;
 static D2WINCONTROL *sghPopupBckg = 0;
 BOOL gfPopupOpen = 0;
+static BOOL sgfQueueCancel = 0;
 static int sgnShown = 0;
 static int sgnGames = 0;
 static int sgnDifficulty = 0;
@@ -124,10 +125,11 @@ static BOOL __stdcall GateCreateNamePost(DWORD dwZero);
 static BOOL __stdcall GatePlayersPost(DWORD dwZero);
 static BOOL __stdcall GateLevelPost(DWORD dwZero);
 static void __fastcall GateUpdateCreateOk(void);
+static BOOL __stdcall GateOnQueueBoxCancel(DWORD dwArg);
 
 const char * __fastcall GateNextString(const char *pszStr)
 {
-#line 163
+#line 167
 	D2ASSERT(pszStr);
 	while (*pszStr)
 		pszStr++;
@@ -548,13 +550,85 @@ void __fastcall GateCloseJoin(void)
 	D2WinSetEscapeButton(gahLobby[10]);
 }
 
+void __fastcall GateSetLevelRestriction(void)
+{
+	if (D2WinButtonIsPressed(sghLevelCheck))
+	{
+		D2WinChildSetVisible(sghCreate71, FALSE);
+		D2WinChildSetVisible(sghCreate82, FALSE);
+		D2WinChildSetVisible(sghLevelUp, TRUE);
+		D2WinChildSetVisible(sghLevelDown, TRUE);
+		D2WinChildSetEnabled(sghCreateLevel, TRUE);
+		D2WinChildSetEnabled(sghLevelUp, TRUE);
+		D2WinChildSetEnabled(sghLevelDown, TRUE);
+		D2WinTextBoxAddColorLineUnicode(sghCreateText62, (const WORD *)D2LangStrGetStringByIndex(5259), 7, 0);
+		D2WinTextBoxAddColorLineUnicode(sghCreateText63, (const WORD *)D2LangStrGetStringByIndex(5260), 7, 0);
+	}
+	else
+	{
+		D2WinChildSetVisible(sghCreate71, TRUE);
+		D2WinChildSetVisible(sghCreate82, TRUE);
+		D2WinChildSetVisible(sghLevelUp, FALSE);
+		D2WinChildSetVisible(sghLevelDown, FALSE);
+		D2WinChildSetEnabled(sghCreateLevel, FALSE);
+		D2WinChildSetEnabled(sghLevelUp, FALSE);
+		D2WinChildSetEnabled(sghLevelDown, FALSE);
+		D2WinTextBoxAddColorLineUnicode(sghCreateText62, (const WORD *)D2LangStrGetStringByIndex(5259), 5, 0);
+		D2WinTextBoxAddColorLineUnicode(sghCreateText63, (const WORD *)D2LangStrGetStringByIndex(5260), 5, 0);
+	}
+	GateUpdateCreateOk();
+}
+
+void __fastcall GateOpenQueue(void)
+{
+	sghCreateBckg = (D2WINCONTROL *)D2WinCreateChild(&gatControls[22]);
+	sghCreateText57 = (D2WINCONTROL *)D2WinCreateChild(&gatControls[143]);
+	D2WinTextBoxAddLineUnicode(sghCreateText57, (const WORD *)D2LangStrGetStringByIndex(5150));
+	sghCreateText58 = (D2WINCONTROL *)D2WinCreateChild(&gatControls[144]);
+	D2WinTextBoxAddLineUnicode(sghCreateText58, (const WORD *)D2LangStrGetStringByIndex(10012));
+	sghCreateText60 = (D2WINCONTROL *)D2WinCreateChild(&gatControls[145]);
+	Unicode awszText[200];
+	Unicode awszPosition[100];
+	char szPosition[100];
+	sprintf(szPosition, "%d ", D2MCPClientD2MCPGetQueuePosition());
+	Unicode::toUnicode(awszPosition, szPosition, 50);
+	Unicode::strcpy(awszText, (const Unicode *)D2LangStrGetStringByIndex(10015));
+	Unicode::strcat(awszText, (const Unicode *)D2LangStrGetStringByIndex(3994));
+	Unicode awszZero[3];
+	char szZero[4];
+	wsprintfA(szZero, "%d", 0);
+	Unicode::win2Unicode(awszZero, szZero, 2);
+	Unicode::strcat(awszText, awszZero);
+	Unicode::strcat(awszText, awszPosition);
+	D2WinTextBoxAddLineUnicode(sghCreateText60, (const WORD *)awszText);
+	sghCreateCancel = (D2WINCONTROL *)D2WinCreateChild(&gatControls[146]);
+	D2WinSetEscapeButton(sghCreateCancel);
+	sghCreateOk = (D2WINCONTROL *)D2WinCreateChild(&gatControls[147]);
+	ChatDlgShowNames(FALSE);
+}
+
+BOOL __stdcall GateOnQueueTimer(_PARAMS *ptMsg)
+{
+	ChatDlgClearPanels();
+	GateOpenQueue();
+	return TRUE;
+}
+
 void __fastcall GateOpenCreate(void)
 {
 	int nSteps;
+	int dwValue;
+	int nDifficulty;
+	BOOL fDifficulty;
 
 	if (ChatDlgRealmLost() == -1)
 	{
 		ChatDlgOkBox((const WORD *)D2LangStrGetStringByIndex(5139), NULL);
+		return;
+	}
+	if (D2MCPClientD2MCPGetQueueReply())
+	{
+		GateOpenQueue();
 		return;
 	}
 	gptParams->bDifficulty = 0;
@@ -625,6 +699,35 @@ void __fastcall GateOpenCreate(void)
 		D2WinEditBoxSetTabNext(sghCreateDesc, sghCreatePlayers);
 		D2WinEditBoxSetTabNext(sghCreatePlayers, sghCreateLevel);
 		D2WinEditBoxSetTabNext(sghCreateLevel, sghCreateName);
+		dwValue = 4;
+		if (!StormSRegLoadValue("Diablo II", "LVL_REST", 0, &dwValue))
+			StormSRegSaveValue("Diablo II", "LVL_REST", 0, dwValue);
+		else
+		{
+			char szLevel[2] = "4";
+
+			if (dwValue == 666)
+				D2WinButtonSetPressed(sghLevelCheck, FALSE);
+			else
+			{
+				sprintf(szLevel, "%d", dwValue);
+				D2WinEditBoxSetStringUTF(sghCreateLevel, szLevel);
+				D2WinButtonSetPressed(sghLevelCheck, TRUE);
+			}
+			GateSetLevelRestriction();
+		}
+		dwValue = 4;
+		if (!StormSRegLoadValue("Diablo II", "MAX_PLAYER", 0, &dwValue))
+			StormSRegSaveValue("Diablo II", "MAX_PLAYER", 0, dwValue);
+		{
+			char szPlayers[2] = "4";
+
+			if (dwValue < 9 && dwValue > 0)
+			{
+				sprintf(szPlayers, "%d", dwValue);
+				D2WinEditBoxSetStringUTF(sghCreatePlayers, szPlayers);
+			}
+		}
 	}
 	else
 	{
@@ -648,20 +751,42 @@ void __fastcall GateOpenCreate(void)
 		D2WinChildSetVisible(sghCreate84, TRUE);
 		D2WinChildSetEnabled(sghCreate84, FALSE);
 	}
+	nDifficulty = 0;
+	if (!StormSRegLoadValue("Diablo II", "DIFF_LEVEL", 0, &nDifficulty))
+		StormSRegSaveValue("Diablo II", "DIFF_LEVEL", 0, 0);
+	fDifficulty = FALSE;
 	nSteps = (gptParams->wCharFlags >> 8) & 31;
 	sghHell = (D2WINCONTROL *)D2WinCreateChild(&gatControls[74]);
 	sghHellText = (D2WINCONTROL *)D2WinCreateChild(&gatControls[77]);
 	sghNightmare = (D2WINCONTROL *)D2WinCreateChild(&gatControls[73]);
 	sghNightmareText = (D2WINCONTROL *)D2WinCreateChild(&gatControls[76]);
 	if (nSteps >= 8)
+	{
 		D2WinTextBoxAddColorLineUnicode(sghHellText, (const WORD *)D2LangStrGetStringByIndex(5154), 4, 0);
+		if (nDifficulty == 2)
+		{
+			D2WinButtonSetPressed(sghHell, TRUE);
+			sgnDifficulty = 2;
+			fDifficulty = TRUE;
+			gptParams->bDifficulty = 2;
+		}
+	}
 	else
 	{
 		D2WinTextBoxAddColorLineUnicode(sghHellText, (const WORD *)D2LangStrGetStringByIndex(5154), 5, 0);
 		ChatDlgGreyRadio(sghHell);
 	}
 	if (nSteps >= 4)
+	{
 		D2WinTextBoxAddColorLineUnicode(sghNightmareText, (const WORD *)D2LangStrGetStringByIndex(5155), 4, 0);
+		if (nDifficulty == 1)
+		{
+			D2WinButtonSetPressed(sghNightmare, TRUE);
+			sgnDifficulty = 1;
+			fDifficulty = TRUE;
+			gptParams->bDifficulty = 1;
+		}
+	}
 	else
 	{
 		D2WinTextBoxAddColorLineUnicode(sghNightmareText, (const WORD *)D2LangStrGetStringByIndex(5155), 5, 0);
@@ -670,8 +795,11 @@ void __fastcall GateOpenCreate(void)
 	sghNormalText = (D2WINCONTROL *)D2WinCreateChild(&gatControls[75]);
 	D2WinTextBoxAddColorLineUnicode(sghNormalText, (const WORD *)D2LangStrGetStringByIndex(5156), 4, 0);
 	sghNormal = (D2WINCONTROL *)D2WinCreateChild(&gatControls[72]);
-	D2WinButtonSetPressed(sghNormal, TRUE);
-	sgnDifficulty = 0;
+	if (!fDifficulty)
+	{
+		D2WinButtonSetPressed(sghNormal, TRUE);
+		sgnDifficulty = 0;
+	}
 	D2WinSetKeyFocus(sghCreateName);
 	if (D2MCPClientD2MCPIsConnected())
 		GateOnLevelCheck(NULL);
@@ -745,9 +873,13 @@ BOOL __stdcall GateOnLevelCheck(_PARAMS *ptMsg)
 
 BOOL __stdcall GateOnPlayersUp(_PARAMS *ptMsg)
 {
+	char szValue[5];
+	const WORD *pwszValue;
 	int nValue;
 
-	nValue = atoi(sgszMaxPlayers);
+	pwszValue = D2WinEditBoxGetString(sghCreatePlayers);
+	D2LangUnicodetoUtf(szValue, pwszValue, 5);
+	nValue = atoi(szValue);
 	if (nValue < MAX_PLAYERS)
 		nValue++;
 	sprintf(sgszMaxPlayers, "%d", nValue);
@@ -757,9 +889,13 @@ BOOL __stdcall GateOnPlayersUp(_PARAMS *ptMsg)
 
 BOOL __stdcall GateOnPlayersDown(_PARAMS *ptMsg)
 {
+	char szValue[5];
+	const WORD *pwszValue;
 	int nValue;
 
-	nValue = atoi(sgszMaxPlayers);
+	pwszValue = D2WinEditBoxGetString(sghCreatePlayers);
+	D2LangUnicodetoUtf(szValue, pwszValue, 5);
+	nValue = atoi(szValue);
 	if (nValue > 1)
 		nValue--;
 	sprintf(sgszMaxPlayers, "%d", nValue);
@@ -769,9 +905,13 @@ BOOL __stdcall GateOnPlayersDown(_PARAMS *ptMsg)
 
 BOOL __stdcall GateOnLevelUp(_PARAMS *ptMsg)
 {
+	char szValue[5];
+	const WORD *pwszValue;
 	int nValue;
 
-	nValue = atoi(sgszLevelDiff);
+	pwszValue = D2WinEditBoxGetString(sghCreateLevel);
+	D2LangUnicodetoUtf(szValue, pwszValue, 5);
+	nValue = atoi(szValue);
 	if (nValue < MAX_LEVEL_DIFF)
 		nValue++;
 	sprintf(sgszLevelDiff, "%d", nValue);
@@ -781,9 +921,13 @@ BOOL __stdcall GateOnLevelUp(_PARAMS *ptMsg)
 
 BOOL __stdcall GateOnLevelDown(_PARAMS *ptMsg)
 {
+	char szValue[5];
+	const WORD *pwszValue;
 	int nValue;
 
-	nValue = atoi(sgszLevelDiff);
+	pwszValue = D2WinEditBoxGetString(sghCreateLevel);
+	D2LangUnicodetoUtf(szValue, pwszValue, 5);
+	nValue = atoi(szValue);
 	if (nValue > 0)
 		nValue--;
 	sprintf(sgszLevelDiff, "%d", nValue);
@@ -923,11 +1067,31 @@ BOOL __stdcall GateCreateIdle(int nPass)
 	return TRUE;
 }
 
+BOOL __stdcall GateQueueIdle(int nPass)
+{
+	D2MCPClientD2MCPPoll();
+	if (D2MCPClientD2MCPGetQueueReply() || D2MCPClientD2MCPGetGameId() || D2MCPClientD2MCPGetStatus() || sgfQueueCancel)
+		D2WinQuitLoop();
+	return TRUE;
+}
+
+BOOL __stdcall GateOnQueueCancel(_PARAMS *ptMsg)
+{
+	ChatDlgResetLobbyButtons();
+	ChatDlgCancelQueue();
+	GateCloseCreate();
+	return TRUE;
+}
+
 BOOL __stdcall GateOnCreate(_PARAMS *ptMsg)
 {
 	struct
 	{
-		DWORD dwResult;
+		union
+		{
+			DWORD dwResult;
+			char szValue[5];
+		};
 		char szNumber[8];
 		D2MCPGAMECREATE tCreate;
 		char szName[256];
@@ -936,6 +1100,7 @@ BOOL __stdcall GateOnCreate(_PARAMS *ptMsg)
 	const WORD *pwszName;
 	const WORD *pwszPassword;
 	const WORD *pwszDesc;
+	const WORD *pwszValue;
 	WORD wFlags;
 
 	if (!D2WinChildGetEnabled(sghCreateOk))
@@ -974,7 +1139,7 @@ BOOL __stdcall GateOnCreate(_PARAMS *ptMsg)
 	if (!D2MCPClientD2MCPIsConnected())
 	{
 		wFlags = gptParams->wCharFlags;
-		t.szStat[0] = (char)(((wFlags & 4) ? 3 : 0) + ((wFlags >> 10) & 7) + '1');
+		t.szStat[0] = (char)(((wFlags & 4) ? 3 : 0) + sgnDifficulty + '1');
 		StormSStrCopy(&t.szStat[1], t.tCreate.szDescription, 2147483647);
 		gptComInt->pfnSend1C(t.tCreate.szGameName, t.tCreate.szPassword, t.szStat);
 		ChatDlgMessageBoxCancel((const WORD *)D2LangStrGetStringByIndex(5243), NULL);
@@ -987,9 +1152,43 @@ BOOL __stdcall GateOnCreate(_PARAMS *ptMsg)
 			return TRUE;
 		}
 	}
+	else
+	{
+		pwszValue = D2WinEditBoxGetString(sghCreatePlayers);
+		D2LangUnicodetoUtf(t.szValue, pwszValue, 5);
+		StormSRegSaveValue("Diablo II", "MAX_PLAYER", 0, atoi(t.szValue));
+		StormSRegSaveValue("Diablo II", "DIFF_LEVEL", 0, sgnDifficulty);
+		if (!D2WinButtonIsPressed(sghLevelCheck))
+			StormSRegSaveValue("Diablo II", "LVL_REST", 0, 666);
+		else
+		{
+			pwszValue = D2WinEditBoxGetString(sghCreateLevel);
+			D2LangUnicodetoUtf(t.szValue, pwszValue, 5);
+			StormSRegSaveValue("Diablo II", "LVL_REST", 0, atoi(t.szValue));
+		}
+	}
 	ChatDlgCreateGame(&t.tCreate, FogSafesockGetLocalAddress());
+	if (!D2MCPClientD2MCPIsConnected())
+	{
+		ChatDlgMessageBoxCancel((const WORD *)D2LangStrGetStringByIndex(5243), NULL);
+		GateCloseCreate();
+		return TRUE;
+	}
+	sgfQueueCancel = FALSE;
+	ChatDlgMessageBoxCancel((const WORD *)D2LangStrGetStringByIndex(5243), GateOnQueueBoxCancel);
+	D2WinLoop(GateQueueIdle);
+	ChatDlgDestroyPanelChildren();
+	if (sgfQueueCancel)
+		ChatDlgCancelQueue();
 	GateCloseCreate();
-	ChatDlgMessageBoxCancel((const WORD *)D2LangStrGetStringByIndex(5243), NULL);
+	if (D2MCPClientD2MCPGetQueueReply())
+		GateOpenQueue();
+	return TRUE;
+}
+
+static BOOL __stdcall GateOnQueueBoxCancel(DWORD dwArg)
+{
+	sgfQueueCancel = TRUE;
 	return TRUE;
 }
 

@@ -115,6 +115,7 @@ cp "$W"/sdk/dsound_Lib.* "$TC/sdklib/dsound.lib"
 cp "$W"/sdk/dxguid_Lib.* "$TC/sdklib/dxguid.lib"
 cp "$W"/sdk/WinMM_Lib.* "$TC/sdklib/winmm.lib"
 cp "$W"/sdk/Vfw32_Lib.* "$TC/sdklib/vfw32.lib"
+cp "$W"/sdk/Imm32_Lib.* "$TC/sdklib/imm32.lib"
 cp "$TC"/bin/LINK.EXE "$TC"/bin/CVTRES.EXE "$TC"/bin/MSPDB60.DLL "$TC"/bin/CL.EXE "$TC"/bin/C1.DLL "$TC"/bin/C1XX.DLL \
 	"$TC"/bin/C2.DLL "$TC/linkbin/"
 cp "$W"/sdk/Msvcrt_Dll.* "$TC/linkbin/msvcrt.dll"

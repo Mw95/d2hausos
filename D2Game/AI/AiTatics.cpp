@@ -18,7 +18,7 @@
 #define EVENT_RUN_AI			2
 #define UNIT_MONSTER			1
 #define EVENT_CHAT				6
-#define AIMSG_SAY				32
+#define AIMSG_SAY				39
 
 #pragma pack(push, 1)
 struct AISAYMSG

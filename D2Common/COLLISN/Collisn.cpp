@@ -79,6 +79,8 @@ void __fastcall CollisnReplaceTile(DUNGEONROOM *ptGameRoom, PTDRLGTILE ptTile, v
 	EnvTileToSubtile(&nX, &nY);
 	if (!DungeonTestRoomGame(hRoom, nX, nY))
 	{
+#line 256
+		D2ASSERT(hRoom);
 		DungeonRoomGetNear(hRoom, &pptNear, &dwNumNear);
 		for (i = 0; i < dwNumNear; i++)
 		{
@@ -136,7 +138,7 @@ DWORD __fastcall CollisnGetZero(void)
 	return 0;
 }
 
-void __fastcall CollisnNew(void *pPool, GAMEROOM *ptRoom)
+void __fastcall CollisnNew(void *pPool, GAMEROOM *hRoomCenter)
 {
 	GAMERECT atRects[2];
 	COL *ptCol;
@@ -148,20 +150,22 @@ void __fastcall CollisnNew(void *pPool, GAMEROOM *ptRoom)
 	int nCells;
 	int i;
 
-	DungeonRoomCopyRects(ptRoom, atRects);
+#line 317
+	D2ASSERT(hRoomCenter);
+	DungeonRoomCopyRects(hRoomCenter, atRects);
 	nCells = atRects[0].nWidth * atRects[0].nHeight;
-#line 323
+#line 328
 	ptCol = (COL *)D2ALLOCPOOL(pPool, (nCells + atRects[0].nHeight * 2 + 20) * 2);
 	memcpy(&ptCol->tCoords, atRects, sizeof(atRects));
 
-	DungeonRoomSetCollision(ptRoom, ptCol);
+	DungeonRoomSetCollision(hRoomCenter, ptCol);
 	ptCol->pwGrid = (WORD *)(ptCol + 1);
 	memset(ptCol->pwGrid, 0, nCells * 2);
 	ptCol->pdwRowOffset = (DWORD *)((BYTE *)(ptCol + 1) + nCells * 2);
 	ptCol->pdwRowOffset[0] = 0;
 	for (i = 1; i < atRects[0].nHeight; i++)
 		ptCol->pdwRowOffset[i] = ptCol->pdwRowOffset[i - 1] + atRects[0].nWidth;
-	DungeonRoomGetNear(ptRoom, &pptNear, &dwNumNear);
+	DungeonRoomGetNear(hRoomCenter, &pptNear, &dwNumNear);
 	for (i = 0; i < (int)dwNumNear; i++)
 	{
 		ptNearCol = DungeonRoomGetCollision(pptNear[i]);
@@ -276,7 +280,7 @@ typedef struct COLPOINT COLPOINT, *PTCOLPOINT;
 
 void __fastcall CollisnFree(void *pPool, GAMEROOM *ptRoom)
 {
-#line 379
+#line 384
 	void *pCol = DungeonRoomGetCollision(ptRoom); D2FREEPOOL(pPool, pCol);
 	DungeonRoomSetCollision(ptRoom, NULL);
 }
@@ -292,16 +296,18 @@ static WORD __fastcall CollisnTestPointAnyRoom(GAMEROOM *hRoom, int nX, int nY, 
 	ptFound = hRoom;
 	if (hRoom == NULL || nX < hRoom->tRect.nX || nX >= hRoom->tRect.nX + hRoom->tRect.nWidth || nY < hRoom->tRect.nY || nY >= hRoom->tRect.nY + hRoom->tRect.nHeight)
 	{
+#line 400
+		D2ASSERT(hRoom);
 		pptNear = NULL;
 		dwNumNear = 0;
 		DungeonRoomGetNear(hRoom, &pptNear, &dwNumNear);
-		for (i = 0; ; i++)
+		for (i = 0; i < dwNumNear; i++)
 		{
-			if (i >= dwNumNear)
-				return 39;
 			if (pptNear[i] != NULL && nX >= pptNear[i]->tRect.nX && nX < pptNear[i]->tRect.nX + pptNear[i]->tRect.nWidth && nY >= pptNear[i]->tRect.nY && nY < pptNear[i]->tRect.nY + pptNear[i]->tRect.nHeight)
-				break;
+				goto found;
 		}
+		return 39;
+found:
 		ptFound = pptNear[i];
 	}
 	ptCol = DungeonRoomGetCollision(ptFound);
@@ -401,7 +407,7 @@ static WORD __fastcall CollisnTestRectAcrossRooms(GAMEROOM *hRoom, GAMERECTLTRB 
 
 	ptCol = DungeonRoomGetCollision(ptFound);
 	nNumRoomRects = CollisnClipRectToRoom(ptFound, ptRect, atOut);
-#line 697
+#line 704
 	D2ASSERT(nNumRoomRects <= COL_NUM_ROOM_RECTS);
 	if (nNumRoomRects == 0)
 		return 39;
@@ -417,9 +423,9 @@ static int __fastcall CollisnClipRectToRoom(GAMEROOM *hRoom, GAMERECTLTRB *ptRec
 	COL *ptCol;
 	int nCount;
 
-#line 500
+#line 507
 	D2ASSERT(ptRect->top <= ptRect->bottom);
-#line 501
+#line 508
 	D2ASSERT(ptRect->left <= ptRect->right);
 
 	ptCol = DungeonRoomGetCollision(hRoom);
@@ -429,7 +435,7 @@ static int __fastcall CollisnClipRectToRoom(GAMEROOM *hRoom, GAMERECTLTRB *ptRec
 	paOut[0].left = ptRect->left;
 	paOut[0].right = ptRect->right;
 
-#line 514
+#line 521
 	D2ASSERT(DungeonTestRoomGame(hRoom, ptRect->left, ptRect->top));
 
 	if (ptRect->right >= ptCol->tCoords.nMinX + ptCol->tCoords.nSizeGameX)
@@ -464,13 +470,13 @@ static WORD __fastcall CollisnTestRectLocal(COL *ptCol, GAMERECTLTRB *ptRect, DW
 	ptRect->top -= ptCol->tCoords.nMinY;
 	ptRect->bottom -= ptCol->tCoords.nMinY;
 
-#line 561
+#line 568
 	D2ASSERT(ptRect->top >= 0);
-#line 562
+#line 569
 	D2ASSERT(ptRect->left >= 0);
-#line 563
+#line 570
 	D2ASSERT(ptRect->bottom < ptCol->tCoords.nSizeGameY);
-#line 564
+#line 571
 	D2ASSERT(ptRect->right < ptCol->tCoords.nSizeGameX);
 
 	pRowBase = ptCol->pwGrid + ptCol->pdwRowOffset[ptRect->top];
@@ -489,7 +495,7 @@ extern __inline WORD __stdcall CollisnTestPattern(GAMEROOM *hRoom, int nX, int n
 {
 	GAMERECTLTRB tRect;
 
-#line 1017
+#line 1024
 	D2ASSERT(ePattern < NUM_COLPAT);
 
 	switch (ePattern)
@@ -530,7 +536,7 @@ static inline BOOL CollisnTestPatternAnyBlock(GAMEROOM *hRoom, int nX, int nY, D
 		return 1;
 	ptCol = DungeonRoomGetCollision(ptFound);
 	nNumRoomRects = CollisnClipRectToRoom(ptFound, &tRect, atOut);
-#line 742
+#line 749
 	D2ASSERT(nNumRoomRects <= COL_NUM_ROOM_RECTS);
 	if (nNumRoomRects == 0)
 		return 1;
@@ -547,7 +553,7 @@ static inline BOOL CollisnTestPatternAnyBlock(GAMEROOM *hRoom, int nX, int nY, D
 
 BOOL __stdcall CollisnTestPatternAny(GAMEROOM *hRoom, int nX, int nY, int ePattern, DWORD dwPattern)
 {
-#line 1040
+#line 1047
 	D2ASSERT(ePattern < NUM_COLPAT);
 
 	switch (ePattern)
@@ -611,7 +617,7 @@ extern __inline WORD __stdcall CollisnTestSize(GAMEROOM *hRoom, int nX, int nY, 
 {
 	WORD wResult;
 
-#line 1063
+#line 1070
 	D2ASSERT(nSize < NUM_COLLISION_SIZES);
 
 	switch (nSize)
@@ -633,7 +639,7 @@ extern __inline WORD __stdcall CollisnTestSize(GAMEROOM *hRoom, int nX, int nY, 
 
 extern __inline void __stdcall CollisnSetSize(GAMEROOM *hRoom, int nX, int nY, int nSize, DWORD dwPattern)
 {
-#line 1086
+#line 1093
 	D2ASSERT(nSize < NUM_COLLISION_SIZES);
 
 	switch (nSize)
@@ -659,13 +665,13 @@ static inline void CollisnSetRectLocal(COL *ptCol, GAMERECTLTRB *ptRect, DWORD d
 	ptRect->left -= ptCol->tCoords.nMinX;
 	ptRect->top -= ptCol->tCoords.nMinY;
 	ptRect->bottom -= ptCol->tCoords.nMinY;
-#line 634
+#line 641
 	D2ASSERT(ptRect->top >= 0);
-#line 635
+#line 642
 	D2ASSERT(ptRect->left >= 0);
-#line 636
+#line 643
 	D2ASSERT(ptRect->bottom < ptCol->tCoords.nSizeGameY);
-#line 637
+#line 644
 	D2ASSERT(ptRect->right < ptCol->tCoords.nSizeGameX);
 
 	pRowBase = ptCol->pwGrid + ptCol->pdwRowOffset[ptRect->top];
@@ -707,7 +713,7 @@ static void __fastcall CollisnSetRectAcrossRooms(GAMEROOM *hRoom, GAMERECTLTRB *
 
 	ptCol = DungeonRoomGetCollision(ptFound);
 	nNumRoomRects = CollisnClipRectToRoom(ptFound, ptRect, atOut);
-#line 865
+#line 872
 	D2ASSERT(nNumRoomRects <= COL_NUM_ROOM_RECTS);
 	if (nNumRoomRects == 0)
 		return;
@@ -721,7 +727,7 @@ void __stdcall CollisnSetPattern(GAMEROOM *hRoom, int nX, int nY, int ePattern, 
 {
 	GAMERECTLTRB tRect;
 
-#line 1114
+#line 1121
 	D2ASSERT(ePattern < NUM_COLPAT);
 
 	switch (ePattern)
@@ -776,7 +782,7 @@ static void __fastcall CollisnClearBlock(GAMEROOM *hRoom, int nX, int nY, DWORD 
 
 extern __inline void __stdcall CollisnClearSize(GAMEROOM *hRoom, int nX, int nY, int nSize, DWORD dwPattern)
 {
-#line 1150
+#line 1157
 	D2ASSERT(nSize < NUM_COLLISION_SIZES);
 
 	if (hRoom == NULL)
@@ -805,13 +811,13 @@ static inline void CollisnClearRectLocal(COL *ptCol, GAMERECTLTRB *ptRect, DWORD
 	ptRect->left -= ptCol->tCoords.nMinX;
 	ptRect->top -= ptCol->tCoords.nMinY;
 	ptRect->bottom -= ptCol->tCoords.nMinY;
-#line 597
+#line 604
 	D2ASSERT(ptRect->top >= 0);
-#line 598
+#line 605
 	D2ASSERT(ptRect->left >= 0);
-#line 599
+#line 606
 	D2ASSERT(ptRect->bottom < ptCol->tCoords.nSizeGameY);
-#line 600
+#line 607
 	D2ASSERT(ptRect->right < ptCol->tCoords.nSizeGameX);
 
 	pRowBase = ptCol->pwGrid + ptCol->pdwRowOffset[ptRect->top];
@@ -853,7 +859,7 @@ static void __fastcall CollisnClearRectAcrossRooms(GAMEROOM *hRoom, GAMERECTLTRB
 
 	ptCol = DungeonRoomGetCollision(ptFound);
 	nNumRoomRects = CollisnClipRectToRoom(ptFound, ptRect, atOut);
-#line 808
+#line 815
 	D2ASSERT(nNumRoomRects <= COL_NUM_ROOM_RECTS);
 	if (nNumRoomRects == 0)
 		return;
@@ -867,7 +873,7 @@ void __stdcall CollisnClearPattern(GAMEROOM *hRoom, int nX, int nY, int ePattern
 {
 	GAMERECTLTRB tRect;
 
-#line 1181
+#line 1188
 	D2ASSERT(ePattern < NUM_COLPAT);
 
 	if (hRoom == NULL)
@@ -1389,14 +1395,14 @@ static GAMEROOM * __fastcall CollisnFindSpawnPoint(GAMEROOM *hRoom, PTCOLPOINT p
 	int nBest;
 	int nRadius;
 
-#line 1474
+#line 1481
 	D2ASSERT(ptSpawnPoint);
 	tStart = *ptSpawnPoint;
 	hField = NULL;
 	if (ptField)
 	{
 		hField = FieldTblsAllocPair();
-#line 1484
+#line 1491
 		D2ASSERT(hField);
 		FieldTblsSetPair(hField, (DWORD)ptField->nX, (DWORD)ptField->nY);
 	}

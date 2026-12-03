@@ -619,7 +619,7 @@ void __fastcall PathMiscMissileE(PTPATH ptPath, D2SEED *ptSeed)
 			((struct TARGETCOORD *)&ptPath->adwSteps[nCount + 1])->wY = (WORD)(dwY >> 16);
 			nCount++;
 		}
-	} while (nCount < 80);
+	} while (nCount < MAXPATHLEN - 1);
 	ptPath->dwNumSteps = nCount;
 }
 

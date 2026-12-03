@@ -16,7 +16,7 @@ void __fastcall MonsterModeAdjustQuality(MONMODECHANGE *ptReq, int *pnQuality, D
 void __fastcall MonsterModeGoldFind(UNIT *hItem, MONMODECHANGE *ptReq);
 DWORD __fastcall MonsterModeChooseItem(UNIT *hUnit, DWORD dwCode);
 void __fastcall MonsterModeDropMagic(GAME *ptGame, UNIT *hUnit, MONMODECHANGE *ptReq, int nQuality);
-void __fastcall MonsterModeDropBoss(GAME *ptGame, UNIT *hUnit, MONMODECHANGE *ptReq, int nBoss);
+void __fastcall MonsterModeDropBoss(GAME *ptGame, UNIT *hUnit, MONMODECHANGE *ptReq);
 void __fastcall MonsterModeDropTreasure(GAME *ptGame, UNIT *hUnit, BOOL bChampion, MONMODECHANGE *ptReq, BOOL *pbDropped);
 void __fastcall MonsterModeRegen(GAME *ptGame, UNIT *hUnit);
 void __fastcall MonsterModeUseSkill(GAME *ptGame, UNIT *hUnit, int nSkillArg);

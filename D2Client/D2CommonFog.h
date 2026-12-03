@@ -569,6 +569,11 @@ extern "C"
 	((BOOL)FogOrdinal10086((DWORD)(pszPath), (DWORD)(dwSize)))
 #endif
 
+#ifndef FogSafesockCreateDirectories
+#define FogSafesockCreateDirectories(pszPath) \
+	((BOOL)FogOrdinal10145((DWORD)(pszPath)))
+#endif
+
 #ifndef FogBitManipSetBit
 #define FogBitManipSetBit(pbBits, nBit) \
 	FogOrdinal10087((DWORD)(pbBits), (DWORD)(nBit))
@@ -672,9 +677,9 @@ extern "C"
 #endif
 
 #ifndef FogMemPoolSystemInit
-#define FogMemPoolSystemInit(pptPoolSystem, nLargestSize, nMaxPoolBlocks)              \
-	((DWORD(__cdecl *)(void *, DWORD, DWORD))FogOrdinal10109)((void *)(pptPoolSystem), \
-		(DWORD)(nLargestSize), (DWORD)(nMaxPoolBlocks))
+#define FogMemPoolSystemInit(pptPoolSystem, pszName, nLargestSize, nMaxPoolBlocks)                   \
+	((DWORD(__cdecl *)(void *, const char *, DWORD, DWORD))FogOrdinal10109)((void *)(pptPoolSystem), \
+		(pszName), (DWORD)(nLargestSize), (DWORD)(nMaxPoolBlocks))
 #endif
 
 #ifndef FogMemPoolSystemDestroy

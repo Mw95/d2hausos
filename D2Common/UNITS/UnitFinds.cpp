@@ -149,12 +149,14 @@ PTUNIT __stdcall UnitFindsFindNearestUnit(PTUNIT hUnit, int nX, int nY, int nMax
 	int nDist;
 
 	DWORD hRoom = D2CommonUnitGetPathRoom(hUnit);
+#line 144
+	D2ASSERT(hRoom);
 	D2CommonDungeonRoomGetNear(hRoom, &pppNear, &dwNumNear);
 	ptBest = NULL;
 	nBestDist = 65535;
 	if (nMaxDist == 0)
 		nMaxDist = 65536;
-#line 158
+#line 159
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnUnitTest), "pfnUnitTest");
 	for (i = 0; i < (int)dwNumNear; i++)
 	{
@@ -186,11 +188,11 @@ PTUNIT __stdcall UnitFindsFindNearestUnit(PTUNIT hUnit, int nX, int nY, int nMax
 
 void __stdcall UnitFindsInit(void *pPool, PTUNITFINDDATA ufData, DWORD dwRoom, DWORD dwX, DWORD dwY, DWORD dwRadius, DWORD dwUnitTest, DWORD dwData)
 {
-#line 224
+#line 225
 	D2ASSERT(ufData);
-#line 226
-	ufData->phUnitsArray = (PTUNIT *)D2ALLOCPOOL(pPool, UNIT_FIND_ARRAY_SIZE * sizeof(DWORD));
 #line 227
+	ufData->phUnitsArray = (PTUNIT *)D2ALLOCPOOL(pPool, UNIT_FIND_ARRAY_SIZE * sizeof(DWORD));
+#line 228
 	D2ASSERT(ufData->phUnitsArray);
 	memset(ufData->phUnitsArray, 0, UNIT_FIND_ARRAY_SIZE * sizeof(DWORD));
 	ufData->nNumUnits = 0;
@@ -211,7 +213,7 @@ void __stdcall UnitFindsFreeArray(PTUNITFINDSRECORD ptRec)
 		return;
 	if (ptRec->phUnitsArray == NULL)
 		return;
-#line 253
+#line 254
 	D2FREEPOOL(ptRec->pPool, ptRec->phUnitsArray);
 	ptRec->phUnitsArray = NULL;
 }
@@ -221,7 +223,7 @@ static inline void UnitFindsGrowArray(PTUNITFINDDATA ufData)
 	DWORD dwNewMax;
 
 	dwNewMax = ufData->nMaxUnits + UNIT_FIND_ARRAY_SIZE;
-#line 196
+#line 197
 	ufData->phUnitsArray = (PTUNIT *)D2REALLOCPOOL(ufData->pPool, ufData->phUnitsArray, dwNewMax * sizeof(PTUNIT));
 	ufData->nMaxUnits = dwNewMax;
 }
@@ -242,8 +244,14 @@ DWORD __stdcall UnitFindsFindUnits(PTUNITFINDDATA ufData)
 	int nY;
 	int nRadius;
 
-#line 264
+#line 265
 	D2ASSERT(ufData);
+	if (!ufData->hRoom)
+	{
+		FogErrorManagerLog(" ----- RJS NOTE: Would have crashed, see code at UnitFindCullRange.");
+		ufData->nNumUnits = 0;
+		return 0;
+	}
 	nRadius = ufData->nRadius;
 	nY = ufData->nY;
 	nX = ufData->nX;
@@ -282,7 +290,7 @@ DWORD __stdcall UnitFindsFindUnits(PTUNITFINDDATA ufData)
 			ptNext = ptUnit->ptRoomNext;
 			if (ufData->pfnUnitTest != NULL)
 			{
-#line 300
+#line 312
 				D2ASSERTMSG(!IsBadCodePtr((FARPROC)ufData->pfnUnitTest), "ufData->pfnUnitTest");
 				fMatch = ufData->pfnUnitTest(ptUnit, ufData->dwData);
 			}
@@ -318,7 +326,7 @@ BOOL __stdcall UnitFindsTestUnit(PTUNIT hUnit, PTUNITFINDARGS ptData)
 	nY = (int)D2CommonUnitGetY(hUnit);
 	nDX = nX - ptData->nX;
 	nDY = nY - ptData->nY;
-#line 342
+#line 354
 	D2ASSERT(ptData);
 	if ((ptData->dwFlags & 64) && ptData->nMatches >= ptData->nMaxMatches)
 		return FALSE;
@@ -413,7 +421,7 @@ BOOL __stdcall UnitFindsTestUnit(PTUNIT hUnit, PTUNITFINDARGS ptData)
 	}
 	if (ptData->dwFlags & 2048)
 	{
-#line 466
+#line 478
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptData->pfnFind), "ptData->pfnFind");
 		if (ptData->pfnFind(hUnit, ptData))
 			return FALSE;

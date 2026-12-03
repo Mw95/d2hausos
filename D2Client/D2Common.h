@@ -461,7 +461,7 @@ struct PATH
  	BYTE		bStopDist;
  	BYTE		bRecalcDist;
  	BYTE		unobserved_95[3];
- 	DWORD		adwSteps[101];
+ 	DWORD		adwSteps[79];
  	int			nSteps;
  	struct TARGETCOORD atSavedSteps[MAX_STEP_LEN];
 };

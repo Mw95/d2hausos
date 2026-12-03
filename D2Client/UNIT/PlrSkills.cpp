@@ -736,7 +736,7 @@ static void __fastcall PlrSkillsCreateThirds(UNIT *ptUnit, int nValue, int nMax)
 	DWORD hList;
 
 	hList = D2CommonStatsAllocList(0, 8, 0, ptUnit->eType, ptUnit->dwId);
-#line 1044
+#line 1045
 	D2ASSERT(hList);
 	D2CommonStatsSetListState(hList, 14);
 	D2CommonStatsListSetValueB(hList, 132, nValue);
@@ -822,7 +822,7 @@ static BOOL PlrSkillsTestState(const DWORD *pcdwStates, int nState)
 {
 	int nFlagBlock = nState / 32;
 
-#line 1235
+#line 1236
 	D2ASSERT(nFlagBlock < UNIT_STATE_BLOCKS);
 	return pcdwStates[nFlagBlock] & (1u << (nState % 32));
 }
@@ -842,10 +842,10 @@ static void __fastcall PlrSkillsOnStateStartItemBonus(UNIT *ptUnit, DWORD dwValu
 	D2CommonStatsUnitLinkList(ptUnit, hList);
 	D2CommonStatsUnitSetActiveStateBit(ptUnit, 97, 1);
 	hItem = UnitGetFromId(dwValue, UNIT_ITEM);
-#line 1279
+#line 1280
 	D2ASSERT(hItem);
 	ptSetMods = D2CommonItemTblsGetSetItem(D2CommonITEMSDataGetUniqueOrSetRow(hItem));
-#line 1282
+#line 1283
 	D2ASSERT(ptSetMods);
 	D2CommonITEMSModsApplySetProperties(ptUnit, hItem, ptSetMods);
 	ItemSetStatLights(ptUnit, 0);
@@ -868,7 +868,7 @@ static void __fastcall PlrSkillsOnStateStartMonster(UNIT *hUnit, DWORD dwValue, 
 {
 	DWORD hList;
 
-#line 1310
+#line 1311
 	D2ASSERT(UnitGetType (hUnit) == UNIT_MONSTER);
 	UnitSndChangeMode(hUnit, 1);
 	PlrSkillsOnStateStart(hUnit, dwValue, dwValue2, nState);
@@ -891,13 +891,13 @@ void __fastcall PlrSkillsUpdateStatesFromServer(UNIT *ptUnit, BYTE *pbData)
 	BOOL fEnded;
 
 	pcdwCurrentStates = D2CommonStatsUnitGetPendingFlags(ptUnit);
-#line 1328
+#line 1329
 	D2ASSERT(pcdwCurrentStates);
 	for (nState = 0; nState < NUM_PLRSTATES; nState++)
 	{
 		nFlagBlock = nState / 32;
 		dwMask = 1u << (nState % 32);
-#line 1235
+#line 1236
 		D2ASSERT(nFlagBlock < UNIT_STATE_BLOCKS);
 		fEnded = FALSE;
 		if (pcdwCurrentStates[nFlagBlock] & dwMask)
@@ -950,7 +950,7 @@ static void __fastcall PlrSkillsOnStateStartAlignment(UNIT *ptUnit, DWORD dwValu
 		hList = D2CommonStatsAllocList(0, 0, 0, ptUnit->eType, ptUnit->dwId);
 		if (!hList)
 		{
-#line 1404
+#line 1405
 			D2WARN(hList);
 		}
 		else

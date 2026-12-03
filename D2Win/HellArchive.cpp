@@ -8,7 +8,7 @@
 #include <string.h>
 #include "FogImports.h"
 
-static HANDLE __fastcall ArchiveOpenStorm(char *pszPath, const char *pszModule, const char *pszArchive, const char *pszKey, DWORD dwPriority);
+static HANDLE __fastcall ArchiveOpenStorm(char *pszPath, const char *pszModule, const char *pszArchive, const char *pszKey, DWORD dwPriority, BOOL fCdRom);
 static BOOL __fastcall ArchiveSearchCDs(char *pszPath, const char *pszArchive, DWORD dwPriority, HANDLE *phArchive);
 BOOL __fastcall ArchiveOpenFile(HD2ARCHIVE hArchive, const char *pszFileName, HANDLE *phFile, BOOL fAllowMissing)
 {
@@ -113,21 +113,21 @@ void *__fastcall ArchiveAllocBufferAndRead(HD2ARCHIVE hArchive, const char *pszF
 	return pBuffer;
 }
 
-HD2ARCHIVE __fastcall ArchiveOpen(const char *pszModule, const char *pszArchive, const char *pszKey, const char *pszProbeFile, BOOL (*pfnRetry)(void))
+HD2ARCHIVE __fastcall ArchiveOpen(const char *pszModule, const char *pszArchive, const char *pszKey, const char *pszProbeFile, BOOL fCdRom, BOOL (*pfnRetry)(void))
 {
 	HD2ARCHIVE hArchive;
 
-#line 554
+#line 563
 	hArchive = (HD2ARCHIVE)D2ALLOC2(sizeof(D2ARCHIVE));
 	hArchive->hStormArchive = NULL;
 	while (!hArchive->hStormArchive)
 	{
-		hArchive->hStormArchive = ArchiveOpenStorm(hArchive->szPath, pszModule, pszArchive, pszKey, 1000);
+		hArchive->hStormArchive = ArchiveOpenStorm(hArchive->szPath, pszModule, pszArchive, pszKey, 1000, fCdRom);
 		if (hArchive->hStormArchive)
 			break;
 		if (!pfnRetry || !pfnRetry())
 		{
-#line 571
+#line 581
 			D2FREE2(hArchive);
 			return NULL;
 		}
@@ -135,13 +135,17 @@ HD2ARCHIVE __fastcall ArchiveOpen(const char *pszModule, const char *pszArchive,
 	}
 	return hArchive;
 }
-static HANDLE __fastcall ArchiveOpenStorm(char *pszPath, const char *pszModule, const char *pszArchive, const char *pszKey, DWORD dwPriority)
+static HANDLE __fastcall ArchiveOpenStorm(char *pszPath, const char *pszModule, const char *pszArchive, const char *pszKey, DWORD dwPriority, BOOL fCdRom)
 {
 	HANDLE hArchive;
 	char *pszSlash;
+	DWORD dwFlags;
 
+	dwFlags = 2;
+	if (fCdRom)
+		dwFlags = 3;
 	lstrcpyA(pszPath, pszArchive);
-	if (StormSFileOpenArchive(pszPath, dwPriority, 2, &hArchive))
+	if (StormSFileOpenArchive(pszPath, dwPriority, dwFlags, &hArchive))
 		return hArchive;
 	if (!GetModuleFileNameA(NULL, pszPath, MAX_PATH))
 		*pszPath = '\0';
@@ -149,7 +153,7 @@ static HANDLE __fastcall ArchiveOpenStorm(char *pszPath, const char *pszModule, 
 	if (pszSlash)
 		pszSlash[1] = '\0';
 	StormSStrAppend(pszPath, pszArchive, 2147483647);
-	if (StormSFileOpenArchive(pszPath, dwPriority, 2, &hArchive))
+	if (StormSFileOpenArchive(pszPath, dwPriority, dwFlags, &hArchive))
 		return hArchive;
 	if (ArchiveSearchCDs(pszPath, pszArchive, dwPriority, &hArchive))
 		return hArchive;
@@ -188,7 +192,7 @@ void __fastcall ArchiveClose(HD2ARCHIVE hArchive)
 	if (hArchive->hStormArchive)
 		StormSFileCloseArchiveRaw((DWORD)hArchive->hStormArchive);
 	hArchive->hStormArchive = NULL;
-#line 630
+#line 640
 	D2FREE2(hArchive);
 }
 

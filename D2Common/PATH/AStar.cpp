@@ -380,7 +380,7 @@ static inline BOOL __fastcall IDAstarVisit(PTPATHINFO ptPathInfo, PTASTARCONTEXT
 
 static int __fastcall IDAstarBuildPath(PTASTARNODE ptNode, PTPATHINFO ptPathInfo)
 {
-	DWORD adwSteps[100];
+	DWORD adwSteps[MAXPATHLEN];
 	DWORD *pdwOut;
 	int nPrevDX, nPrevDY;
 	int nDX, nDY;
@@ -392,7 +392,7 @@ static int __fastcall IDAstarBuildPath(PTASTARNODE ptNode, PTPATHINFO ptPathInfo
 	nPrevDY = -2;
 	if (ptNode == NULL)
 		return 0;
-	for (; ptNode != NULL && nSteps < 100; ptNode = ptNode->ptParent)
+	for (; ptNode != NULL && nSteps < MAXPATHLEN; ptNode = ptNode->ptParent)
 	{
 		if (ptNode->ptParent == NULL)
 			continue;
@@ -400,14 +400,14 @@ static int __fastcall IDAstarBuildPath(PTASTARNODE ptNode, PTPATHINFO ptPathInfo
 		nDY = (int)ptNode->tCoord.wY - (int)ptNode->ptParent->tCoord.wY;
 		if (nDX != nPrevDX || nDY != nPrevDY)
 		{
-			adwSteps[99 - nSteps] = *(DWORD *)&ptNode->tCoord;
+			adwSteps[MAXPATHLEN - 1 - nSteps] = *(DWORD *)&ptNode->tCoord;
 			nSteps++;
 			nPrevDX = nDX;
 			nPrevDY = nDY;
 		}
 	}
-	if (nSteps < 1 || nSteps >= 100)
+	if (nSteps < 1 || nSteps >= MAXPATHLEN)
 		return 0;
-	memcpy(pdwOut, &adwSteps[100 - nSteps], nSteps * sizeof(DWORD));
+	memcpy(pdwOut, &adwSteps[MAXPATHLEN - nSteps], nSteps * sizeof(DWORD));
 	return nSteps;
 }

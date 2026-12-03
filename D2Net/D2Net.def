@@ -1,7 +1,7 @@
 LIBRARY D2Net
 EXPORTS
     ?D2NetClientInit_4@@YGKHPBD@Z @10000 NONAME
-    ?D2NetClientClose_ss0@@YAHXZ @10001 NONAME
+    ?D2NetClientClose_ss0@@YGHXZ @10001 NONAME
     ?ServerWait_bne1@@YGKK@Z @10002 NONAME
     ?ServerInit_c3@@YGPAEHH@Z @10003 NONAME
     ?ServerShutdown_a@@YAKXZ @10004 NONAME
@@ -9,15 +9,14 @@ EXPORTS
     ?ServerSend_h8@@YGKEIPBEH@Z @10006 NONAME
     ?ClientReceiveGameMessage_4a@@YGHPAEK@Z @10007 NONAME
     ?D2NetGetCltSysMsg_q6@@YGHPAEK@Z @10008 NONAME
-    ?ClientReceiveOtherQueue_b@@YGHPAEK@Z @10009 NONAME
     ?ServerReceiveClientCommand_95@@YGHPAEK@Z @10010 NONAME
     ?ServerReceiveSystemMessage_a5dl@@YGHPAEK@Z @10011 NONAME
-    ?ServerNothing_65@@YGHKK@Z @10012 NONAME
+    ?ServerReceiveOtherMessage_69b@@YGHPAEK@Z @10012 NONAME
     ?ClientGetLocalAddress_i23m@@YGXPAD@Z @10013 NONAME
     ?ServerGetAddress_z@@YGKIPAD@Z @10014 NONAME
-    ?ServerDisconnect_nj@@YGKK@Z @10015 NONAME
+    ?ServerHackList_8pz@@YGKIPBDH@Z @10015 NONAME
     ?ServerClose_a@@YGKK@Z @10016 NONAME
-    ?D2NetGetRemoteConnection_yduz@@YAKXZ @10017 NONAME
+    ?D2NetGetRemoteConnection_f5g@@YGKXZ @10017 NONAME
     ?ServerSetBlockCallback_j7@@YGKK@Z @10018 NONAME
     ?ServerSetUnusedHook_w53c@@YGKK@Z @10019 NONAME
     ?ServerSetValue_9t@@YGKIK@Z @10020 NONAME
@@ -25,5 +24,10 @@ EXPORTS
     ?ServerService_bl@@YGKK@Z @10022 NONAME
     ?ServerSetBlocking_yr8@@YGKK@Z @10023 NONAME
     ?D2NetGetLastError_p0@@YGHXZ @10024 NONAME
-    ?ClientPollConnect_w@@YAHXZ @10025 NONAME
+    ?ClientPollConnect_a1s@@YGHXZ @10025 NONAME
     ?ServerSetMaxConnections_y@@YGKK@Z @10026 NONAME
+    ?ServerGetNumClients_0b04@@YAKXZ @10027 NONAME
+    ?ServerNothing_1imq@@YAKXZ @10028 NONAME
+    ?ServerNothing2_1w@@YGKK@Z @10029 NONAME
+    ?D2NetGetServerMessageSize_0py@@YIHPBEHPAH@Z @10030 NONAME
+    ?D2NetGetClientMessageSize_t3@@YIHPBEHPAH@Z @10031 NONAME

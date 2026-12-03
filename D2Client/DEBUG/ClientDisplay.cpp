@@ -137,28 +137,28 @@ void __fastcall ClientStatsUpdateAndDraw(void)
 	switch ((DWORD)D2GfxGetDisplayType())
 	{
 	case 1:
-		sprintf(szVideo, "GDI");
+		sprintf(szVideo, "Software");
 		break;
 	case 3:
-		sprintf(szVideo, "DDRAW");
+		sprintf(szVideo, "DirectDraw");
 		break;
 	case 4:
-		sprintf(szVideo, "GLIDE");
+		sprintf(szVideo, "Glide");
 		break;
 	case 5:
-		sprintf(szVideo, "OPENGL");
+		sprintf(szVideo, "OpenGL");
 		break;
 	case 6:
-		sprintf(szVideo, "DIRECT3D");
+		sprintf(szVideo, "Direct3D");
 		break;
 	case 2:
-		sprintf(szVideo, "UNIV");
+		sprintf(szVideo, "Software");
 		break;
 	case 7:
 		sprintf(szVideo, "RAVE");
 		break;
 	default:
-		sprintf(szVideo, "UNKNOWN");
+		sprintf(szVideo, "Unknown");
 		break;
 	}
 	D2gfxScaleDrawText(500, 2, "Video: %s", szVideo);

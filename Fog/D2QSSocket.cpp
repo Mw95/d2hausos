@@ -101,13 +101,13 @@ int __fastcall D2QSSocketDispatch(D2QSSOCKET *pSocket, BYTE *pbBuffer, int nByte
 		nPacketSize = *(WORD *)(pbPacket + pSocket->nSizeFieldOffset);
 		if (nLeft < pSocket->nHeaderSize || nLeft < nPacketSize)
 			break;
-#line 134
+#line 149
 		D2ASSERT(nPacketSize < MAXBUFFERSIZE);
 		pbData = pbPacket + pSocket->nHeaderSize;
 		nData = nPacketSize - pSocket->nHeaderSize;
 		if (pSocket->fpDispatcher)
 		{
-#line 140
+#line 155
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)pSocket->fpDispatcher), "pSocket->fpDispatcher");
 			if (pSocket->nSizeFieldOffset > 0)
 				fTaken = pSocket->fpDispatcher(pbPacket, nPacketSize, pSocket->pContext);
@@ -241,11 +241,11 @@ D2QSSOCKET * __stdcall D2QSSocketCreate(const char *szIpAddr, DWORD nPort, const
 	D2QSSOCKET *pSocket;
 	int i;
 
-#line 425
+#line 452
 	D2ASSERT(szIpAddr);
-#line 426
+#line 453
 	D2ASSERT(strlen(szIpAddr) < MAX_PATH-1);
-#line 428
+#line 455
 	pSocket = (D2QSSOCKET *)D2ALLOC2(sizeof(D2QSSOCKET));
 	if (pSocket)
 	{
@@ -285,7 +285,7 @@ void __stdcall D2QSSocketDestroy(D2QSSOCKET *pSocket)
 		SafesockClose(pSocket->ptConnection);
 		pSocket->ptConnection = NULL;
 	}
-#line 475
+#line 506
 	D2FREE2(pSocket);
 }
 
@@ -309,6 +309,10 @@ void __stdcall D2QSSocketSignal(D2QSSOCKET *pSocket)
 		SetEvent(pSocket->hMsgEvent);
 }
 
+void __stdcall D2QSSocketNothing(DWORD dwUnused)
+{
+}
+
 int __stdcall D2QSSocketReadSevenBitPair(const BYTE *pbData)
 {
 	return ((pbData[1] & 127) << 7) + (pbData[0] & 127);
@@ -318,6 +322,19 @@ void __stdcall D2QSSocketWriteSevenBitPair(BYTE *pbData, DWORD dwValue)
 {
 	pbData[0] = (BYTE)dwValue | 128;
 	pbData[1] = (BYTE)(dwValue >> 7) | 128;
+}
+
+int __stdcall D2QSSocketReadBase255(const BYTE *pbData)
+{
+	return ((pbData[3] * 255 + pbData[2]) * 255 + pbData[1]) * 255 + pbData[0] - 16646656;
+}
+
+void __stdcall D2QSSocketWriteBase255(BYTE *pbData, DWORD dwValue)
+{
+	pbData[0] = (BYTE)(dwValue % 255 + 1);
+	pbData[1] = (BYTE)(dwValue / 255 % 255 + 1);
+	pbData[2] = (BYTE)(dwValue / 65025 % 255 + 1);
+	pbData[3] = (BYTE)(dwValue / 16581375 % 255 + 1);
 }
 
 void __fastcall D2QSSocketNop(void)

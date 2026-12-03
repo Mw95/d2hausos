@@ -93,6 +93,7 @@ ROOM *__fastcall DrlgRoomNew(DRLGLEVEL *ptLevel, int nKind);
 void __fastcall DrlgRoomAddLink(ROOM *ptRoom, ROOM *ptOther, int nDirection);
 void __fastcall DrlgRoomLinkRooms(ROOM *ptRoomA, ROOM *ptRoomB, int nDirection);
 void __fastcall DrlgLevelLinkNew(DRLGLEVELLINK **pptList, DRLGLEVEL *ptLevel, int nDirection, int nArg);
+void __fastcall DrlgRoomNothing(void);
 BOOL __fastcall DrlgRectTestApartAndGaps(DRLGCOORDS *ptA, DRLGCOORDS *ptB, int nThreshold, int *pnGapX, int *pnGapY);
 BOOL __fastcall DrlgRectGapTest(DRLGCOORDS *ptA, DRLGCOORDS *ptB, int nThreshold);
 BOOL __fastcall DrlgRectIsAdjacent(DRLGCOORDS *ptA, DRLGCOORDS *ptB, int nThreshold);
@@ -237,5 +238,7 @@ void __fastcall RoomTileBuildB(ROOM *ptRoom);
 void __fastcall RoomTileFree(ROOM *ptRoom);
 void __fastcall RoomTileUnload(ROOM *ptRoom, BOOL fKeep);
 void __fastcall RoomTileInit(ROOM *ptRoom);
+BOOL __fastcall DrlgTestClient(DRLGACTCTX *ptDrlg);
+DRLGACTCTX *__fastcall DrlgRoomGetDrlg(ROOM *ptRoom);
 
 #endif

@@ -421,7 +421,7 @@ void __fastcall MonsterAIAddThreat(GAME *ptGame, UNIT *hUnit, UNIT *hMonster, TH
 	ptNode->nState = 0;
 	dwText = D2CommonTextListNew(ptGame->pMemPool);
 	QuestsNpcMessage(ptClient, hUnit, hMonster, dwText);
-	tMsg.bCmd = 32;
+	tMsg.bCmd = 39;
 	tMsg.dwUnitId = hMonster->dwId;
 	tMsg.bUnitType = (BYTE)hMonster->eType;
 	D2CommonTextListPack(dwText, tMsg.abText);
@@ -525,7 +525,7 @@ void __fastcall MonsterAIClearThreats(GAME *ptGame, UNIT *hMonster, PFNTHREATCAL
 	for (ptNode = *pptThreats; ptNode; ptNode = ptNext)
 	{
 		ptNext = ptNode->ptNext;
-		SCmdSendInteractionStop(SUnitGetClient(ptNode->hUnit), 91, 1, hMonster->dwId, 0);
+		SCmdSendInteractionStop(SUnitGetClient(ptNode->hUnit), 98, 1, hMonster->dwId, 0);
 		SUnitResetInteract(ptNode->hUnit);
 		if (pfnCallback)
 			pfnCallback(ptNode->hUnit);

@@ -172,10 +172,10 @@ void __fastcall SkillsSorOnMissileMadeSetPath(UNIT *ptMissile, DWORD dwMissileIn
 	if (!ptMissile)
 		return;
 	nRange = (int)D2CommonMissileGetRange(ptMissile);
-	if (nRange >= 100)
+	if (nRange >= 78)
 	{
-		nRange = 99;
-		D2CommonMissileSetRange(ptMissile, 99);
+		nRange = 77;
+		D2CommonMissileSetRange(ptMissile, 77);
 	}
 	ptPath = ptMissile->ptPath;
 	D2CommonSeedSet(&ptMissile->tSeed, D2CommonPathGetTargetXRaw((DWORD)ptPath) + dwMissileIndex);

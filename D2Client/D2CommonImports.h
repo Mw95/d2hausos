@@ -2170,8 +2170,8 @@
 #define D2CommonITEMSGetTypeComponent(hItem) \
 	((BYTE)D2CommonOrdinal10706((DWORD)(hItem)))
 
-#define D2CommonITEMSGetTypeInvWidthHeight(hItem, pbInvWidth, pbInvHeight) \
-	D2CommonOrdinal10707((DWORD)(hItem), (DWORD)(pbInvWidth), (DWORD)(pbInvHeight))
+#define D2CommonITEMSGetTypeInvWidthHeight(hItem, pbInvWidth, pbInvHeight, pszFile, nLine) \
+	D2CommonOrdinal10707((DWORD)(hItem), (DWORD)(pbInvWidth), (DWORD)(pbInvHeight), (DWORD)(pszFile), (DWORD)(nLine))
 
 #define D2CommonITEMSGetTypeBodyLocs(hItem, pbBodyLoc1, pbBodyLoc2) \
 	D2CommonOrdinal10708((DWORD)(hItem), (DWORD)(pbBodyLoc1), (DWORD)(pbBodyLoc2))

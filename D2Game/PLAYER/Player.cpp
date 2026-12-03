@@ -19,6 +19,7 @@
 #include "../UNIT/SUnit.h"
 #include "../UNIT/SUnitDmg.h"
 #include "../UNIT/SUNITNPC.h"
+#include "UnitStat.h"
 
 #define UNIT_PLAYER				0
 #define UNIT_MONSTER			1
@@ -260,7 +261,8 @@ void __fastcall PlayerStartMode(GAME *ptGame, UNIT *hUnit, DWORD dwX, DWORD dwY)
 	EventAdd(ptGame, hUnit, 11, ptGame->nFrame + 250);
 }
 
-static inline BOOL PlayerItemToInventory(GAME *ptGame, UNIT *hPlayer  , UNIT *hItem  )
+extern BOOL PlayerItemToInventory(GAME *ptGame, UNIT *hPlayer  , UNIT *hItem  );
+__inline BOOL PlayerItemToInventory(GAME *ptGame, UNIT *hPlayer  , UNIT *hItem  )
 {
 #line 184
 	D2ASSERT(hItem);
@@ -419,15 +421,15 @@ void __fastcall PlayerAddStartItems(UNIT *hPlayer, GAME *ptGame, BYTE bType)
 		break;
 	case 1:
 		PlayerAddActItems(hPlayer, ptGame, bType);
-		D2CommonStatsUnitSetValue(hPlayer, STAT_GOLD, 500);
+		UnitStatSet(hPlayer, STAT_GOLD, 500);
 		break;
 	case 2:
 		PlayerAddActItems(hPlayer, ptGame, bType);
-		D2CommonStatsUnitSetValue(hPlayer, STAT_GOLD, 1000);
+		UnitStatSet(hPlayer, STAT_GOLD, 1000);
 		break;
 	case 3:
 		PlayerAddActItems(hPlayer, ptGame, bType);
-		D2CommonStatsUnitSetValue(hPlayer, STAT_GOLD, 5000);
+		UnitStatSet(hPlayer, STAT_GOLD, 5000);
 		break;
 	}
 }
@@ -522,7 +524,7 @@ void __fastcall PlayerClearBusy(UNIT *hUnit)
 	PLRINFO *ptPlayerInfo;
 
 	ptPlayerInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hUnit);
-#line 829
+#line 831
 	D2ASSERT(ptPlayerInfo->bBusy != FALSE);
 	ptPlayerInfo->bBusy = FALSE;
 }
@@ -574,11 +576,11 @@ void __fastcall PlayerInteractStart(GAME *ptGame, UNIT *hUnit)
 			{
 			case UNIT_MONSTER:
 				SUnitNpcLeave(ptGame, hUnit, hTarget);
-				SCmdSendInteractionStop(SUnitGetClient(hUnit), 91, 1, hTarget->dwId, 0);
+				SCmdSendInteractionStop(SUnitGetClient(hUnit), 98, 1, hTarget->dwId, 0);
 				return;
 			case UNIT_OBJECT:
 				ObjectModeReleasePlayer(ptGame, hUnit, hTarget);
-				SCmdSendInteractionStop(SUnitGetClient(hUnit), 91, 2, hTarget->dwId, 0);
+				SCmdSendInteractionStop(SUnitGetClient(hUnit), 98, 2, hTarget->dwId, 0);
 				return;
 			case UNIT_PLAYER:
 				PlrTradeCommand(ptGame, hUnit, 6, 0);
@@ -588,12 +590,12 @@ void __fastcall PlayerInteractStart(GAME *ptGame, UNIT *hUnit)
 				if (ptItemsTxt->code != ITEMCODE_BOX)
 					return;
 				PlrTradeEndInteract(ptGame, hUnit);
-				SCmdSendInteractionStop(SUnitGetClient(hUnit), 91, 4, hTarget->dwId, 0);
+				SCmdSendInteractionStop(SUnitGetClient(hUnit), 98, 4, hTarget->dwId, 0);
 				return;
 			}
 		}
 	}
-	SCmdSendInteractionStop(SUnitGetClient(hUnit), 91, 6, 0, 0);
+	SCmdSendInteractionStop(SUnitGetClient(hUnit), 98, 6, 0, 0);
 }
 
 void __fastcall PlayerPlaceDeadBody(GAME *ptGame, GAMEROOM *hRoom  , DWORD dwUnitId, COLPOINT *ptCoord)
@@ -602,13 +604,13 @@ void __fastcall PlayerPlaceDeadBody(GAME *ptGame, GAMEROOM *hRoom  , DWORD dwUni
 	void *ptPath;
 	int nItem;
 
-#line 913
+#line 915
 	D2ASSERT(hRoom);
 	(void)D2CommonCollisnFindSpawnPointStep(hRoom, ptCoord, 2, 39961, 4);
 	hDeadBody = SUnitFind(ptGame, UNIT_PLAYER, dwUnitId);
 	ptPath = hDeadBody->ptPath;
 	D2_OPAQUE(hDeadBody);
-#line 920
+#line 922
 	D2ASSERT(hDeadBody);
 	D2CommonStepPlaceUnit(ptPath, hDeadBody, hRoom, ptCoord->nX, ptCoord->nY);
 	hDeadBody->dwFlags0 |= 2;
@@ -627,10 +629,10 @@ void __fastcall PlayerSetPortalId(UNIT *hPlayer  , DWORD dwPortalId)
 {
 	PLRINFO *ptPlayerInfo;
 
-#line 942
+#line 944
 	D2ASSERT(hPlayer);
 	ptPlayerInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer);
-#line 945
+#line 947
 	D2ASSERT(ptPlayerInfo);
 	ptPlayerInfo->dwPortalId = dwPortalId;
 }
@@ -639,10 +641,10 @@ DWORD __fastcall PlayerGetPortalId(UNIT *hPlayer  )
 {
 	PLRINFO *ptPlayerInfo;
 
-#line 955
+#line 957
 	D2ASSERT(hPlayer);
 	ptPlayerInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer);
-#line 958
+#line 960
 	D2ASSERT(ptPlayerInfo);
 	return ptPlayerInfo->dwPortalId;
 }
@@ -654,10 +656,10 @@ void __fastcall PlayerRemovePortal(GAME *ptGame, UNIT *hPlayer  )
 	UNIT *hOther;
 	GAMEROOM *hRoom;
 
-#line 968
+#line 970
 	D2ASSERT(hPlayer);
 	ptPlayerInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer);
-#line 971
+#line 973
 	D2ASSERT(ptPlayerInfo);
 	hPortal = SUnitFind(ptGame, UNIT_OBJECT, ptPlayerInfo->dwPortalId);
 	if (!hPortal || hPortal->dwClassId != OBJECT_PORTAL)
@@ -677,41 +679,31 @@ void __fastcall PlayerRemovePortal(GAME *ptGame, UNIT *hPlayer  )
 	D2CommonDungeonRoomSetHold(hRoom, 1);
 }
 
-BOOL __fastcall PlayerDropGold(GAME *ptGame, UNIT *hPlayer, DWORD dwUnitId, DWORD dwAmount)
+BOOL __fastcall PlayerDropGold(GAME *ptGame, UNIT *hPlayer, DWORD dwUnitId, int nAmount)
 {
 	COLPOINT tCoord;
 	UNIT *hGold;
-	DWORD dwLeft;
 	DWORD dwPile;
-	DWORD dwDropped;
 
 	if (SUnitFind(ptGame, UNIT_PLAYER, dwUnitId) != hPlayer)
 		return FALSE;
-	if (dwAmount > (DWORD)D2CommonStatsUnitGetValue(hPlayer, STAT_GOLD))
+	if (nAmount > D2CommonStatsUnitGetValue(hPlayer, STAT_GOLD))
 		return FALSE;
-	if (dwAmount <= 0)
+	if (nAmount < 0)
+		return FALSE;
+	if (nAmount > (int)D2CommonUnitCalcGoldLimit(hPlayer))
+		return FALSE;
+	if (!nAmount)
 		return TRUE;
-	dwLeft = dwAmount;
 	D2CommonUnitGetPosition(hPlayer, &tCoord);
-	dwDropped = 0;
-	while (dwAmount > dwDropped)
-	{
-		if (dwLeft > PLAYER_MAX_GOLD_DROP)
-			dwPile = PLAYER_MAX_GOLD_DROP;
-		else
-			dwPile = dwLeft;
-		dwDropped += dwPile;
-		dwLeft -= dwPile;
-		hGold = ITEMSDropOtherItem(ptGame, (GAMEROOM *)D2CommonUnitGetPathRoom(hPlayer), &tCoord, 4, TRUE, hPlayer);
-#line 1036
-		D2ASSERT(hGold);
-#line 1037
-		D2ASSERT(ITEMSGetType(hGold) == ITEMTYPE_GOLD);
-		D2CommonStatsUnitSetValue(hGold, STAT_GOLD, dwPile);
-		if (hPlayer && hPlayer->eType == UNIT_PLAYER)
-			D2CommonUnitSetLinkedUnit(hGold, hPlayer);
-	}
-	D2CommonStatsUnitSetValue(hPlayer, STAT_GOLD, (DWORD)D2CommonStatsUnitGetValue(hPlayer, STAT_GOLD) - dwAmount);
+	dwPile = nAmount;
+	if (dwPile > PLAYER_MAX_GOLD_DROP)
+		dwPile = PLAYER_MAX_GOLD_DROP;
+	hGold = ITEMSDropOtherItem(ptGame, (GAMEROOM *)D2CommonUnitGetPathRoom(hPlayer), &tCoord, 4, TRUE, hPlayer);
+	UnitStatSet(hGold, STAT_GOLD, dwPile);
+	if (hPlayer && hPlayer->eType == UNIT_PLAYER)
+		D2CommonUnitSetLinkedUnit(hGold, hPlayer);
+	UnitStatSet(hPlayer, STAT_GOLD, D2CommonStatsUnitGetValue(hPlayer, STAT_GOLD) - nAmount);
 	return TRUE;
 }
 
@@ -770,9 +762,8 @@ void __fastcall PlayerCountAliveEach(GAME *ptGame, UNIT *hPlayer, void *pArg)
 		(*(int *)pArg)++;
 }
 
-void __fastcall PlayerDeathPenalty(GAME *ptGame, UNIT *hPlayer)
+static void PlayerLoseGold(GAME *ptGame, UNIT *hPlayer, UNIT *hKiller)
 {
-	MONDIFFICULTYTXT *ptDifficulty;
 	int nLevel;
 	int nGold;
 	int nGoldBank;
@@ -780,11 +771,8 @@ void __fastcall PlayerDeathPenalty(GAME *ptGame, UNIT *hPlayer)
 	int nPercent;
 	int nLoss;
 	int nKept;
-	DWORD dwClass;
-	DWORD dwLevelExp;
-	DWORD dwSpan;
-	DWORD dwExp;
-	DWORD dwExpLoss;
+	int nRemain;
+	BOOL fKilledByPlayer;
 
 	nLevel = D2CommonStatsUnitGetValue(hPlayer, STAT_LEVEL);
 	nGold = D2CommonStatsUnitGetValue(hPlayer, STAT_GOLD);
@@ -796,9 +784,14 @@ void __fastcall PlayerDeathPenalty(GAME *ptGame, UNIT *hPlayer)
 		nPercent = 20;
 	nKept = nLevel * 500;
 	nLoss = nPercent * nTotal / 100;
+	nRemain = nTotal - nLoss;
+	if (hKiller && hKiller->eType == UNIT_PLAYER && hKiller != hPlayer)
+		fKilledByPlayer = TRUE;
+	else
+		fKilledByPlayer = FALSE;
 	if (ptGame->bGameType == 3)
 	{
-		if (nTotal - nLoss < nKept)
+		if (nRemain < nKept)
 		{
 			nLoss = nTotal - nKept;
 			if (nLoss < 0)
@@ -807,12 +800,36 @@ void __fastcall PlayerDeathPenalty(GAME *ptGame, UNIT *hPlayer)
 		if (nLoss > nGold)
 			nLoss = nGold;
 	}
-	D2CommonStatsUnitSetValue(hPlayer, STAT_GOLDLOST, nLoss);
-	if (nLoss <= nGold)
-		PlayerDropGold(ptGame, hPlayer, hPlayer->dwId, nGold - nLoss);
-	else if (ptGame->bGameType != 3)
-		D2CommonStatsUnitSetValue(hPlayer, STAT_GOLDBANK, nGoldBank - nLoss + nGold);
-	D2CommonStatsUnitSetValue(hPlayer, STAT_GOLD, 0);
+	if (fKilledByPlayer)
+	{
+		if (nLoss > nGold)
+		{
+			UnitStatSet(hPlayer, STAT_GOLDBANK, nGoldBank - nLoss + nGold);
+			UnitStatSet(hPlayer, STAT_GOLD, nLoss);
+		}
+		PlayerDropGold(ptGame, hPlayer, hPlayer->dwId, nLoss);
+	}
+	else
+	{
+		if (nLoss <= nGold)
+			PlayerDropGold(ptGame, hPlayer, hPlayer->dwId, nGold - nLoss);
+		else if (ptGame->bGameType != 3)
+			UnitStatSet(hPlayer, STAT_GOLDBANK, nGoldBank - nLoss + nGold);
+		UnitStatSet(hPlayer, STAT_GOLD, 0);
+	}
+	UnitStatSet(hPlayer, STAT_GOLDLOST, nLoss);
+
+}
+
+static void PlayerLoseExperience(GAME *ptGame, UNIT *hPlayer)
+{
+	MONDIFFICULTYTXT *ptDifficulty;
+	int nLevel;
+	DWORD dwClass;
+	DWORD dwLevelExp;
+	DWORD dwSpan;
+	DWORD dwExp;
+	DWORD dwExpLoss;
 
 	ptDifficulty = (MONDIFFICULTYTXT *)D2CommonDataTblsGetDifficultyLevel(ptGame->bDifficultyLevel);
 	dwClass = hPlayer->dwClassId;
@@ -829,4 +846,10 @@ void __fastcall PlayerDeathPenalty(GAME *ptGame, UNIT *hPlayer)
 	if (dwExp <= dwLevelExp)
 		dwExp = dwLevelExp + 1;
 	D2CommonStatsUnitSetValue(hPlayer, STAT_EXPERIENCE, dwExp);
+}
+
+void __fastcall PlayerDeathPenalty(GAME *ptGame, UNIT *hPlayer, UNIT *hKiller)
+{
+	PlayerLoseGold(ptGame, hPlayer, hKiller);
+	PlayerLoseExperience(ptGame, hPlayer);
 }

@@ -3,7 +3,7 @@
 
 #include <windows.h>
 #include "D2CommonImports.h"
-#include "Fog.imports.h"
+#include "D2CommonFog.h"
 #include "Storm.imports.h"
 #include "D2Net.imports.h"
 #include "StormTables.h"
@@ -51,7 +51,8 @@ struct UNIT
  	BYTE		bAnimEvent;
  	BYTE		unobserved_59[92 - 89];
  	struct UNITANIMREC	*ptAnimRecord;
- 	BYTE		unobserved_60[108 - 96];
+ 	BYTE		unobserved_60[104 - 96];
+ 	void		*hStats;
  	void		*uTypeData;
  	BYTE		abComponentVariations[16];
  	void		*ptInventory;
@@ -179,6 +180,14 @@ struct ARENAUNIT
  	DWORD		field_04;
 };
 
+#define PLR_TRAIL_POINTS	20
+struct PLRTRAILPOINT
+{
+ 	int		nX;
+ 	int		nY;
+};
+typedef struct PLRTRAILPOINT PLRTRAILPOINT;
+
 struct PLRINFO
 {
  	char		szName[16];
@@ -203,6 +212,10 @@ struct PLRINFO
  	BYTE		unobserved_6dc[1764 - 1756];
  	struct HPTRACK	*ptHpTrack;
  	struct CLIENT	*ptClient;
+ 	BYTE		bTrail;
+ 	DWORD		dwTrailTick;
+ 	PLRTRAILPOINT	atTrail[PLR_TRAIL_POINTS];
+ 	PLRTRAILPOINT	tWarp;
 };
 typedef struct PLRINFO PLRINFO, *PTPLRINFO;
 
@@ -218,6 +231,13 @@ struct CLIENT;
 typedef void (__fastcall *PFNLEAVEGAME)(DWORD dwGameId, WORD wClass, DWORD dwLevel, __int64 nExperience, WORD wFlags, const char *pszName, BYTE *pbSummary);
 typedef void (__cdecl *PFNSERVERLOGMESSAGE)(int nLevel, const char *pszFormat, ...);
 typedef void (__fastcall *PFNSAVEDATABASEGUILD)(const char *pszTag, const BYTE *pbData, int nLength);
+struct WATCHERINFO
+{
+ 	DWORD		adwStats[10];
+ 	char		szDescription[128];
+ 	DWORD		adwCounts[5];
+};
+typedef void (__fastcall *PFNGETWATCHERINFO)(struct WATCHERINFO *ptInfo);
 struct EVENTCALLBACKTABLE
 {
  	void		*fpCloseGame;
@@ -232,6 +252,7 @@ struct EVENTCALLBACKTABLE
  	void		*pfnGuildEvent;
  	void		*pfnReportPlayer;
  	void		*pfnLevelUp;
+ 	PFNGETWATCHERINFO	pfnGetWatcherInfo;
 };
 
 #pragma pack(push, 1)
@@ -344,6 +365,22 @@ struct CLIENTNODE178
  	struct CLIENTNODE178	*ptNext;
 };
 
+struct CLIENTSENTSTATS
+{
+ 	int			nCount;
+ 	WORD		wLife;
+ 	WORD		wMana;
+ 	WORD		wStamina;
+ 	BYTE		bLifeRegen;
+ 	BYTE		bManaRegen;
+ 	WORD		wX;
+ 	WORD		wY;
+ 	WORD		wDeltaX;
+ 	WORD		wDeltaY;
+ 	DWORD		dwGold;
+ 	DWORD		dwExperience;
+};
+
 #pragma pack(push, 1)
 struct CLIENT
 {
@@ -382,6 +419,7 @@ struct CLIENT
  	DWORD		dwQueueTail;
  	CLIENTNODE178	*ptFreeNodes;
  	int			nSendErrors;
+ 	DWORD		unobserved_180;
  	CLIENTNEARUNIT	atNear[55];
  	BYTE		unobserved_36f;
  	DWORD		nNear;
@@ -393,6 +431,7 @@ struct CLIENT
  	char		szGuildName[28];
  	BYTE		abGuildEmblem[3];
  	BYTE		unobserved_3b1[3];
+ 	CLIENTSENTSTATS	tSent;
  	struct CLIENT	*ptNextInGame;
  	struct CLIENT	*ptSrvNext;
  	struct CLIENT	*ptSrvByNameNext;
@@ -473,6 +512,7 @@ struct GAME : TSHashObject<GAME, HASHKEY_NONE>
  	DWORD		dwRateTick;
  	DWORD		dwRate;
  	DWORD		dwEmptyTick;
+ 	DWORD		dwMessageTick;
  	void		*pGuildData;
  	TASK		tTask;
 };
@@ -826,14 +866,15 @@ struct ITEMSTXT
  	BYTE		unobserved_6c[432 - 108];
  	DWORD		BetterGem;
  	BYTE		unobserved_1b4;
- 	BYTE		Min[14];
- 	BYTE		Max[14];
- 	BYTE		MagicMin[14];
- 	BYTE		MagicMax[14];
- 	BYTE		MagicLvl[14];
+ 	BYTE		Min[17];
+ 	BYTE		Max[17];
+ 	BYTE		MagicMin[17];
+ 	BYTE		MagicMax[17];
+ 	BYTE		MagicLvl[17];
  	BYTE		NightmareUpgrade;
  	BYTE		HellUpgrade;
- 	BYTE		unobserved_1fd[512 - 509];
+ 	BYTE		PermStoreItem;
+ 	BYTE		unobserved_20d[528 - 525];
 };
 typedef struct ITEMSTXT ITEMSTXT;
 
@@ -1941,7 +1982,8 @@ struct A2Q4RECORD
  	BYTE		field_02;
  	BYTE		field_03;
  	BYTE		bStatus2Pending;
- 	BYTE		unobserved_05[7];
+ 	BYTE		unobserved_05[3];
+ 	GAMEROOM	*hTomeRoom;
  	BYTE		bFirstJerhynOut;
  	BYTE		bJerhynSpawned;
  	BYTE		bBlockerMode2Set;
@@ -2225,6 +2267,7 @@ struct A4Q3RECORD
  	int			nHammers;
  	int			nGemsPerDrop;
  	BYTE		unobserved_18[4];
+ 	BYTE		bStoneGiven;
 };
 typedef struct A4Q3RECORD A4Q3RECORD;
 
@@ -2292,7 +2335,6 @@ struct NPCITEMSTAT
  	BYTE		MagicMin;
  	BYTE		MagicMax;
  	DWORD		dwClassId;
- 	int			nInvCount[2];
  	BYTE		MagicLvl;
  	BYTE		unobserved_11[3];
 };
@@ -2302,6 +2344,8 @@ struct NPCITEMLIST
 {
  	NPCITEMSTAT	*pItemStats;
  	int			nItemStats;
+ 	int			*pnPermItems;
+ 	int			nPermItems;
 };
 typedef struct NPCITEMLIST NPCITEMLIST;
 
@@ -2356,6 +2400,8 @@ struct NPCSTATE
  	DWORD		dwTick;
  	NPCITEMSTAT	*pItemStats;
  	int			nItemStats;
+ 	int			*pnPermItems;
+ 	int			nPermItems;
 };
 typedef struct NPCSTATE NPCSTATE;
 
@@ -2370,7 +2416,6 @@ struct NPCPROXY
  	NPCVISIT	*ptVisits;
  	DWORD		dwTradeOpened;
  	NPCSTATE	ItemList;
- 	NPCSOLD		*ptSoldItems;
  	BYTE		abSoldCounts[4];
  	DWORD		field_3c;
  	DWORD		dwUnitId;
@@ -2501,5 +2546,7 @@ struct SKILLEFFECT
  	PFNAREAAFFECT	pfnAreaAffect;
 };
 typedef struct SKILLEFFECT SKILLEFFECT;
+
+void __stdcall GameGetMemoryInfo(DWORD *pdwPoolSize, DWORD *pdwMaxPoolSize);
 
 #endif

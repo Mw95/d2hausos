@@ -63,7 +63,7 @@
 #define GlideBindTile GlideBindTile_xvlb
 #define GlideDrawCelPerspective GlideDrawCelPerspective_og7b
 #define GlideHasGamma GlideHasGamma_aojh
-#define GlideIsActive GlideIsActive_y
+#define GlideRestart GlideRestart_35
 #define GlideSmackCreateBuffer GlideSmackCreateBuffer_br5
 #define GlideSmackClose GlideSmackClose_3jt
 #define GlideSetVertexLight GlideSetVertexLight_m7

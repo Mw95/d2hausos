@@ -15,7 +15,7 @@
 #endif
 
 #define MAX_CHILDREN 32
-#define NUM_CONTROLS 143
+#define NUM_CONTROLS 148
 #define NUM_LOBBY_CONTROLS 17
 #define NUM_LOBBY_BUTTONS 11
 #define NUM_HISTORY 10
@@ -96,6 +96,9 @@ BOOL __fastcall ChatDlgFocusChat(void);
 BOOL __stdcall ChatDlgCallStored(DWORD dwArg);
 BOOL __stdcall ChatDlgSetCallback(DWORD dwUnused, PFNCHATDONE lpCallback);
 BOOL __fastcall ChatDlgOkBox(const WORD *pwszText, PFNCHATDONE pfnDone);
+BOOL __fastcall ChatDlgShowNames(BOOL fShow);
+BOOL __fastcall ChatDlgResetLobbyButtons(void);
+BOOL __fastcall ChatDlgCancelQueue(void);
 void __fastcall ChatDlgClosePanels(void);
 BOOL __stdcall ChatDlgIdle(int nPass);
 BOOL __stdcall ChatDlgWaitDone(DWORD dwArg);
@@ -176,6 +179,11 @@ BOOL __stdcall GateOnPlayersDown(_PARAMS *ptMsg);
 BOOL __stdcall GateOnLevelUp(_PARAMS *ptMsg);
 BOOL __stdcall GateOnLevelDown(_PARAMS *ptMsg);
 BOOL __stdcall GateCreateIdle(int nPass);
+BOOL __stdcall GateQueueIdle(int nPass);
+void __fastcall GateOpenQueue(void);
+void __fastcall GateSetLevelRestriction(void);
+BOOL __stdcall GateOnQueueTimer(_PARAMS *ptMsg);
+BOOL __stdcall GateOnQueueCancel(_PARAMS *ptMsg);
 BOOL __stdcall GateOnCreate(_PARAMS *ptMsg);
 int __fastcall GateFindGame(const char *pszName, const char *pszPassword, GATEGAME *ptGame);
 BOOL __stdcall GateOnJoin(_PARAMS *ptMsg);

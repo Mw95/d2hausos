@@ -343,6 +343,17 @@ int WINAPI CelConvertDirection(DWORD nDirection, DWORD nStartDirs, int nEndDirs,
 	D2FATAL("Could not convert direction!");
 }
 
+void __cdecl operator delete(void *pMemory)
+{
+	if (pMemory)
+		StormSMemFree(pMemory, "delete", -1, 0);
+}
+
+void * __cdecl operator new(unsigned int nSize)
+{
+	return StormSMemAlloc(nSize, "new", -1, 0);
+}
+
 int WINAPI CelGetDirectionConversion(int nFrom, int nTo)
 {
 	if (nFrom == 4)
@@ -356,12 +367,6 @@ int WINAPI CelGetDirectionConversion(int nFrom, int nTo)
 	D2FATAL("Could not convert direction!");
 }
 
-void __cdecl operator delete(void *pMemory)
-{
-	if (pMemory)
-		StormSMemFree(pMemory, "delete", -1, 0);
-}
-
 DWORD WINAPI CelGetRoundedGameDirection(DWORD nGameDirection, DWORD nLevelOfRotation)
 {
 #line 458
@@ -371,11 +376,6 @@ DWORD WINAPI CelGetRoundedGameDirection(DWORD nGameDirection, DWORD nLevelOfRota
 #line 460
 	D2ASSERT(BITCOUNT( nLevelOfRotation ) == 1);
 	return sgadwGameDirections2[GetFirstBit(nLevelOfRotation)][nGameDirection];
-}
-
-void * __cdecl operator new(unsigned int nSize)
-{
-	return StormSMemAlloc(nSize, "new", -1, 0);
 }
 
 DWORD WINAPI CelGetDirectionIndex(DWORD nGameDirection, DWORD nLevelOfRotation)

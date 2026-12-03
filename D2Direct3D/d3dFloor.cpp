@@ -33,10 +33,10 @@ void WINAPI D3DEngineOpen(void)
 	int k;
 	int nIndex;
 
-	tDesc.field_04 = 0;
 	fScaleU = 160.0f / gnFloorCells * 0.1f;
 	D3D_FLOAT_STORE(fScaleU);
 	tDesc.dwSize = sizeof(tDesc);
+	tDesc.field_04 = 65536;
 	tDesc.field_08 = 452;
 	tDesc.dwNumVertices = 36;
 	fScaleV = 80.0f / gnFloorRows * 0.1f;

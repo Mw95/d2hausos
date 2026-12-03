@@ -494,9 +494,9 @@ void __fastcall SkillsChargedBoltModify(UNIT *hMissile, DWORD dwArg)
 	if (!hMissile)
 		return;
 	nRange = (int)D2CommonMissileGetRange(hMissile);
-	if (nRange >= 100)
+	if (nRange >= 78)
 	{
-		nRange = 99;
+		nRange = 77;
 		D2CommonMissileSetRange(hMissile, nRange);
 	}
 	ptPath = hMissile->ptPath;

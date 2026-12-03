@@ -22,17 +22,19 @@ void __fastcall VideoRaiseAuxBattleNet(int nVideo)
 {
 	char szValue[100];
 	BYTE bNeeded;
-	BYTE bLast;
-	BYTE abAddress[3];
+	int nAddress1;
+	int nAddress2;
+	int nAddress3;
+	int nLast;
 	BYTE bHave;
 	int nId;
 
 	nId = gatVideos[nVideo].nId;
-	bLast = 34;
+	nLast = 34;
 	if (StormSRegLoadString("Diablo II", "Aux Battle.net", 0, szValue, sizeof(szValue)))
 	{
-		sscanf(szValue, "%d.%d.%d.%d", (int *)&abAddress[3], (int *)&abAddress[2], (int *)&abAddress[1], (int *)&bLast);
-		bHave = bLast;
+		sscanf(szValue, "%d.%d.%d.%d", &nAddress1, &nAddress2, &nAddress3, &nLast);
+		bHave = (BYTE)nLast;
 		if (bHave & 16)
 			bHave = 5;
 		else if (bHave & 8)
@@ -71,22 +73,22 @@ void __fastcall VideoRaiseAuxBattleNet(int nVideo)
 		switch (bNeeded)
 		{
 		case 5:
-			bLast = 50;
+			nLast = 50;
 			break;
 		case 4:
-			bLast = 42;
+			nLast = 42;
 			break;
 		case 3:
-			bLast = 98;
+			nLast = 98;
 			break;
 		case 2:
-			bLast = 38;
+			nLast = 38;
 			break;
 		default:
-			bLast = 34;
+			nLast = 34;
 			break;
 		}
-		sprintf(szValue, "%d.%d.%d.%d", 216, 148, 246, bLast);
+		sprintf(szValue, "%d.%d.%d.%d", 216, 148, 246, nLast);
 		StormSRegSaveString("Diablo II", "Aux Battle.net", 0, szValue);
 	}
 }
@@ -98,7 +100,7 @@ void __fastcall VideoPlay(int VideoId)
 	char szLocale[4];
 	DWORD dwMode;
 
-#line 180
+#line 181
 	D2ASSERT(VideoId < NumVideos);
 	VideoRaiseAuxBattleNet(VideoId);
 	if (sgbVideoPlaying)
@@ -140,11 +142,11 @@ void __fastcall VideoPlay(int VideoId)
 	FogErrorManagerLog("video sound prep end %d\n", GetTickCount());
 	D2WinArchiveCloseDiscs();
 	FogErrorManagerLog("switch to video cd %d\n", GetTickCount());
-	if (D2WinArchiveOpenCinematicsDisc(DiscAskCinematics))
+	if (D2WinArchiveOpenCinematicsDisc(DiscAskCinematics, FALSE))
 	{
 		sgbVideoPlaying = TRUE;
 		DWallStopCover();
-		UIChangeState(18, 0);
+		UIChangeState(18, 0, 0);
 		if (D2WinCutsceneCreateWindow())
 		{
 			if (sgbLeaveAfterVideo)
@@ -153,7 +155,7 @@ void __fastcall VideoPlay(int VideoId)
 				D2gfxWindowPlayCutscene(szPath, dwMode, MsgSendPing);
 		}
 		D2WinCutsceneCloseWindow(0);
-		UIChangeState(18, 1);
+		UIChangeState(18, 1, 0);
 		sgbVideoPlaying = FALSE;
 	}
 	if (sgbLeaveAfterVideo)
@@ -163,6 +165,6 @@ void __fastcall VideoPlay(int VideoId)
 	}
 	MsgSendCommand(72);
 	D2WinArchiveCloseDiscs();
-	D2WinArchiveOpenPlayDisc(DiscAskPlay);
+	D2WinArchiveOpenPlayDisc(DiscAskPlay, FALSE);
 	FogErrorManagerLog("switch to play cd %d\n", GetTickCount());
 }

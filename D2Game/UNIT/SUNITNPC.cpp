@@ -17,6 +17,7 @@
 #include "SUNITNPC.h"
 #include "../SKILLS/Skills.h"
 #include "FogImports.h"
+#include "UnitStat.h"
 
 #define UNIT_MONSTER			1
 #define UNIT_ITEM				4
@@ -35,12 +36,12 @@
 #define NPC_GAMBLEITEMS			12
 #define NPC_GAMBLETRIES			100
 
-#define SCMD_NPCRESULT			35
-#define SCMD_UNITEVENT			37
-#define SCMD_HIRE				71
-#define SCMD_HIRELIST			72
-#define SCMD_HIREGIVEN			73
-#define SCMD_NPCREWARD			81
+#define SCMD_NPCRESULT			42
+#define SCMD_UNITEVENT			44
+#define SCMD_HIRE				78
+#define SCMD_HIRELIST			79
+#define SCMD_HIREGIVEN			80
+#define SCMD_NPCREWARD			88
 
 #define NPCRESULT_BOUGHT		0
 #define NPCRESULT_SOLD			1
@@ -140,24 +141,33 @@ void __fastcall SUnitNpcSendUnitEvent(UNIT *hUnit, CLIENT *ptClient)
 	SCmdSendUnitSound(ptClient, (const struct SCMDCOPY8 *)&tPacket);
 }
 
-extern void SUnitNpcTakeGambleI(UNIT *hPlayer, UNIT *hNpc, UNIT *hItem, GAME *ptGame);
-__inline void SUnitNpcTakeGambleI(UNIT *hPlayer, UNIT *hNpc, UNIT *hItem, GAME *ptGame)
+void __fastcall SUnitNpcTakeGamble(UNIT *hPlayer, UNIT *hNpc, UNIT *hItem, GAME *ptGame, BOOL fToNpc)
 {
 	void *hInventory;
 	int nResult;
 
-	if (!hItem || !hNpc)
-		return;
-	hInventory = SUnitProxyGetPlayerInventory(ptGame, hPlayer, hNpc);
-	if (hInventory)
+	if (hItem == NULL || hNpc == NULL)
 	{
-		ITEMSModeTakeToCursor(ptGame, hNpc, hItem->dwId, &nResult, 0, FALSE, hInventory, FALSE);
-		hItem->dwFlags |= 16;
-		D2CommonUnitSetChanged(hNpc, 1);
-		(void)D2CommonINVENTORYAddDeltaNode(hInventory, hItem);
 		return;
 	}
-#line 303
+	hInventory = SUnitProxyGetPlayerInventory(ptGame, hPlayer, hNpc);
+	if (hInventory != NULL)
+	{
+		ITEMSModeTakeToCursor(ptGame, hNpc, hItem->dwId, &nResult, 0, FALSE, hInventory, FALSE);
+		if (fToNpc != FALSE)
+		{
+			hItem->dwFlags |= 16;
+			D2CommonUnitSetChanged(hNpc, 1);
+			(void)D2CommonINVENTORYAddDeltaNode(hInventory, hItem);
+			D2CommonITEMSDataSetCmdFlags(hItem, 1, 1);
+		}
+		else
+		{
+			ITEMSFree(ptGame, hItem);
+		}
+		return;
+	}
+#line 301
 	FogErrorManagerLog("Error at line %d of file %s", __LINE__, D2_THIS_FILE);
 }
 
@@ -165,11 +175,11 @@ void __fastcall SUnitNpcReleaseItem(UNIT *hNPC  , UNIT *hItem , GAME *ptGame  , 
 {
 	int nResult;
 
-#line 312
+#line 310
 	D2ASSERT(ptGame);
-#line 313
+#line 311
 	D2ASSERT(hNPC);
-#line 314
+#line 312
 	D2ASSERT(hItem);
 	SUnitProxyBuyItem(ptGame, hNPC, hItem);
 	ITEMSModeTakeToCursor(ptGame, hNPC, hItem->dwId, &nResult, 0, FALSE, NULL, FALSE);
@@ -178,6 +188,7 @@ void __fastcall SUnitNpcReleaseItem(UNIT *hNPC  , UNIT *hItem , GAME *ptGame  , 
 		hItem->dwFlags |= 16;
 		D2CommonUnitSetChanged(hNPC, 1);
 		(void)D2CommonINVENTORYAddDeltaNode(hNPC->ptInventory, hItem);
+		D2CommonITEMSDataSetCmdFlags(hItem, 1, 1);
 		return;
 	}
 	ITEMSFree(ptGame, hItem);
@@ -238,7 +249,7 @@ void __fastcall SUnitNpcInitHires(GAME *ptGame, DWORD dwClassId, NPCPROXY *pInv 
 	pInv->ItemList.bHiresDrawn = 1;
 	if (pInv->ptHires)
 		return;
-#line 60
+#line 57
 	ptHires = (MONPETDESC *)D2ALLOCPOOL(ptGame->pMemPool, NPCHIRE_COUNT * sizeof(MONPETDESC));
 	pInv->ptHires = ptHires;
 	for (i = 0; i < (int)(NPCHIRE_COUNT * sizeof(MONPETDESC) / sizeof(DWORD)); i++)
@@ -301,15 +312,20 @@ static __inline int SUnitNpcStockLevelI(GAME *ptGame, UNIT *hPlayer, UNIT *hNpc)
 	int nIndex;
 
 	nPlrLevel = D2CommonStatsUnitGetValue(hPlayer, STAT_LEVEL);
-	pInv = SUnitProxyFindNpcOf(ptGame, hNpc, &nIndex);
-	if (pInv)
+	if (!ptGame->bDifficultyLevel)
 	{
-		int anLevelCap[NPC_ACTS] = { 12, 20, 28, 36 };
-
-		if (pInv->ItemList.bAct < NPC_ACTS)
+		pInv = SUnitProxyFindNpcOf(ptGame, hNpc, &nIndex);
+		if (pInv)
 		{
-			if (anLevelCap[pInv->ItemList.bAct] < nPlrLevel)
-				nLevel = anLevelCap[pInv->ItemList.bAct];
+			int anLevelCap[NPC_ACTS] = { 12, 20, 28, 36 };
+
+			if (pInv->ItemList.bAct < NPC_ACTS)
+			{
+				if (anLevelCap[pInv->ItemList.bAct] < nPlrLevel)
+					nLevel = anLevelCap[pInv->ItemList.bAct];
+				else
+					nLevel = nPlrLevel;
+			}
 			else
 				nLevel = nPlrLevel;
 		}
@@ -337,6 +353,8 @@ void __fastcall SUnitNpcFillStock(GAME *ptGame, UNIT *hPlayer, UNIT *hNpc, NPCST
 	int nQuality;
 	DWORD dwClassId;
 	BOOL fMagic;
+	UNIT *hItem;
+	ITEMSTXT *ptItemsTxt;
 
 	ptSeed = SUnitProxyGetSeed(ptGame);
 	pList->dwTick = GetTickCount();
@@ -385,9 +403,23 @@ void __fastcall SUnitNpcFillStock(GAME *ptGame, UNIT *hPlayer, UNIT *hNpc, NPCST
 				}
 			}
 		}
+		for (i = 0; i < pNPCNode->ItemList.nPermItems; i++)
+		{
+			hItem = SUnitNpcCreateStockItem(hNpc, pNPCNode->ItemList.pnPermItems[i], ptGame, TRUE, 2, nLevel);
+			if (hItem)
+			{
+				ptItemsTxt = (ITEMSTXT *)D2CommonItemTblsGetItemStats(pList->pnPermItems[i]);
+				if (ptItemsTxt->code == ' vqc' || ptItemsTxt->code == ' vqa')
+					D2CommonStatsUnitSetValue(hItem, 70, D2CommonITEMSGetTypeMaxStack(hItem));
+			}
+			else
+				nFailed++;
+			if (nFailed > NPC_MAXFAILED)
+				return;
+		}
 		return;
 	}
-#line 716
+#line 568
 	D2ASSERT(pNPCNode != NULL);
 }
 
@@ -402,9 +434,9 @@ UNIT *__fastcall SUnitNpcCreateStockItem(UNIT *hNPC  , DWORD dwRow, GAME *ptGame
 	int i;
 	int j;
 
-#line 192
+#line 189
 	D2ASSERT(ptGame);
-#line 193
+#line 190
 	D2ASSERT(hNPC);
 	if (ptGame->bDifficultyLevel > 0)
 	{
@@ -430,7 +462,7 @@ UNIT *__fastcall SUnitNpcCreateStockItem(UNIT *hNPC  , DWORD dwRow, GAME *ptGame
 			j++;
 			if (fOk)
 				break;
-			if (j >= 3)
+			if (j >= 5)
 				return NULL;
 		}
 		if (dwRow != hItem->dwClassId)
@@ -478,6 +510,32 @@ UNIT *__fastcall SUnitNpcCreateStockItem(UNIT *hNPC  , DWORD dwRow, GAME *ptGame
 	return hItem;
 }
 
+static __inline BOOL SUnitNpcIsPermItem(GAME *ptGame, UNIT *hNpc, UNIT *hItem)
+{
+	NPCPROXY *pInv;
+	ITEMSTXT *ptItemsTxt;
+	DWORD dwClassId;
+	int nIndex;
+	int i;
+
+	pInv = SUnitProxyFindNpcOf(ptGame, hNpc, &nIndex);
+	if (!pInv)
+		return FALSE;
+	dwClassId = hItem->dwClassId;
+	if (ptGame->bDifficultyLevel > 0)
+	{
+		ptItemsTxt = (ITEMSTXT *)D2CommonItemTblsGetItemStats(dwClassId);
+		if (ptItemsTxt->code == ' 4ph' || ptItemsTxt->code == ' 5ph')
+			return TRUE;
+	}
+	for (i = 0; i < pInv->ItemList.nPermItems; i++)
+	{
+		if (dwClassId == pInv->ItemList.pnPermItems[i])
+			return TRUE;
+	}
+	return FALSE;
+}
+
 void __fastcall SUnitNpcSell(GAME *ptGame  , UNIT *hPlayer, DWORD dwNpcId, DWORD dwItemId, WORD wItemMode, DWORD dwUnused4)
 {
 	UNIT *hInteract;
@@ -499,7 +557,7 @@ void __fastcall SUnitNpcSell(GAME *ptGame  , UNIT *hPlayer, DWORD dwNpcId, DWORD
 	NPCPROXY *ptProxy;
 
 	(void)dwUnused4;
-#line 1276
+#line 935
 	D2ASSERT(ptGame);
 	hInteract = SUnitGetInteractUnit(ptGame, hPlayer);
 	hNpc = SUnitFind(ptGame, UNIT_MONSTER, dwNpcId);
@@ -531,30 +589,33 @@ void __fastcall SUnitNpcSell(GAME *ptGame  , UNIT *hPlayer, DWORD dwNpcId, DWORD
 		fSellable = FALSE;
 	ptProxy = SUnitProxyFindNpcOf(ptGame, hNpc, &nIndex);
 	ptVisit = SUnitProxyAddVisit(ptGame, ptProxy, hPlayer);
-	if (!ptVisit->bOwnStock && fSellable)
+	if (ptVisit->bOwnStock)
+		fSellable = FALSE;
+	hCopy = NULL;
+	if (fSellable && !SUnitNpcIsPermItem(ptGame, hNpc, hItem))
 	{
 		hCopy = SUnitNpcCopyItem(ptGame, hItem, hNpc);
 		D2CommonUnitSetMode(hCopy, 4);
-		if (hCopy)
+	}
+	if (fSellable && hCopy)
+	{
+		bKind = SUnitProxyGetItemKind(hCopy);
+		if (bKind == 255)
+			ITEMSFree(ptGame, hCopy);
+		else
 		{
-			bKind = SUnitProxyGetItemKind(hCopy);
-			if (bKind == 255)
+			D2CommonITEMSDataSetPage(hCopy, bKind);
+			if (!ITEMSModePlaceCursorItem(ptGame, hNpc, hCopy->dwId, (int)D2CommonUnitGetX(hCopy), (int)D2CommonUnitGetY(hCopy), TRUE, TRUE, NULL))
 				ITEMSFree(ptGame, hCopy);
 			else
 			{
-				D2CommonITEMSDataSetPage(hCopy, bKind);
-				if (!ITEMSModePlaceCursorItem(ptGame, hNpc, hCopy->dwId, (int)D2CommonUnitGetX(hCopy), (int)D2CommonUnitGetY(hCopy), TRUE, TRUE, NULL))
-					ITEMSFree(ptGame, hCopy);
-				else
-				{
-					SUnitProxySellItem(ptGame, hNpc, hCopy, 1);
-					D2CommonITEMSDataSetFlags(hCopy, 16, 1);
-					hCopy->dwFlags |= 4;
-					if (ITEMSModeHasContents(hCopy))
-						D2CommonITEMSDataSetFlags(hCopy, 1, 1);
-					D2CommonUnitSetChanged(hNpc, 1);
-					(void)D2CommonINVENTORYAddDeltaNode(hNpc->ptInventory, hCopy);
-				}
+				SUnitProxySellItem(ptGame, hNpc, hCopy, 1);
+				D2CommonITEMSDataSetFlags(hCopy, 16, 1);
+				hCopy->dwFlags |= 4;
+				if (ITEMSModeHasContents(hCopy))
+					D2CommonITEMSDataSetFlags(hCopy, 1, 1);
+				D2CommonUnitSetChanged(hNpc, 1);
+				(void)D2CommonINVENTORYAddDeltaNode(hNpc->ptInventory, hCopy);
 			}
 		}
 	}
@@ -589,7 +650,7 @@ void __fastcall SUnitNpcSell(GAME *ptGame  , UNIT *hPlayer, DWORD dwNpcId, DWORD
 			DWORD dwSkill;
 
 			Count = D2CommonStatsUnitGetValue(hItem, STAT_QUANTITY);
-#line 1411
+#line 1070
 			D2ASSERT(Count >= 0);
 			if (Count)
 			{
@@ -714,7 +775,7 @@ UNIT *__fastcall SUnitNpcCopyItem(GAME *ptGame, UNIT *hItem, UNIT *hNpc)
 
 	ITEMSFillCreate(ptGame, &tCreate, hItem, 1);
 	hNewItem = ITEMSRecreate(ptGame, &tCreate);
-#line 1744
+#line 1411
 	D2ASSERT(hNewItem);
 	if (!ITEMSModeHasContents(hItem))
 		return hNewItem;
@@ -724,12 +785,12 @@ UNIT *__fastcall SUnitNpcCopyItem(GAME *ptGame, UNIT *hItem, UNIT *hNpc)
 		hKey = (UNIT *)D2CommonINVENTORYNodeGetKeyA(hNode);
 		ITEMSFillCreate(ptGame, &tCreate, hKey, 1);
 		hNewItemItem = ITEMSRecreate(ptGame, &tCreate);
-#line 1753
+#line 1421
 		D2ASSERT(hNewItemItem);
 		D2CommonUnitSetMode(hNewItemItem, 4);
 		if (!ITEMSModeSocketGem(ptGame, hNpc, hNewItemItem->dwId, hNewItem->dwId, &nResult, FALSE, TRUE, FALSE))
 		{
-#line 1758
+#line 1426
 			D2ASSERT(0);
 		}
 	}
@@ -741,7 +802,7 @@ void __fastcall SUnitNpcBuy(GAME *ptGame  , UNIT *hPlayer, DWORD dwNpcId, DWORD 
 	UNIT *hInteract;
 	UNIT *hNpc;
 
-#line 2029
+#line 1700
 	D2ASSERT(ptGame);
 	hInteract = SUnitGetInteractUnit(ptGame, hPlayer);
 	hNpc = SUnitFind(ptGame, UNIT_MONSTER, dwNpcId);
@@ -751,6 +812,23 @@ void __fastcall SUnitNpcBuy(GAME *ptGame  , UNIT *hPlayer, DWORD dwNpcId, DWORD 
 		return;
 	}
 	NPCSENDRESULT(hPlayer, NPCRESULT_REFUSED, (DWORD)-1, 0);
+}
+
+static __inline BOOL SUnitNpcPayGoldI(UNIT *hPlayer, int nPrice)
+{
+	int nGold;
+
+	nGold = D2CommonStatsUnitGetValue(hPlayer, STAT_GOLD);
+	if (D2CommonStatsUnitGetValue(hPlayer, STAT_GOLDBANK) + nGold < nPrice)
+		return FALSE;
+	if (nPrice <= nGold)
+		UnitStatAdd(hPlayer, STAT_GOLD, -nPrice);
+	else
+	{
+		UnitStatAdd(hPlayer, STAT_GOLD, -nGold);
+		UnitStatAdd(hPlayer, STAT_GOLDBANK, nGold - nPrice);
+	}
+	return TRUE;
 }
 
 void __fastcall SUnitNpcBuyItem(GAME *ptGame  , UNIT *hPlayer, UNIT *hNpc, DWORD dwItemId, DWORD dwUnused3, DWORD dwItemMode, DWORD dwUnused5)
@@ -769,137 +847,120 @@ void __fastcall SUnitNpcBuyItem(GAME *ptGame  , UNIT *hPlayer, UNIT *hNpc, DWORD
 	DWORD dwWeaponType;
 	int nResult;
 	DWORD bDifficulty;
-	DWORD dwMode;
 	void *pRecord;
 	BYTE fEquip;
+	PLRINFO *ptInfo;
 
 	(void)dwUnused3;
 	(void)dwUnused5;
-#line 1775
+#line 1444
 	D2ASSERT(ptGame);
 	hItem = SUnitFind(ptGame, UNIT_ITEM, dwItemId);
-	if (hItem)
+	if (hItem != NULL)
 	{
-		dwMode = dwItemMode & 65535;
-		dwItemMode = dwMode;
-		if (dwMode == 0)
+		dwItemMode = (WORD)dwItemMode;
+		if (dwItemMode == 0)
 		{
-			if (ITEMSIsInInventory(hNpc, hItem, NULL))
-				goto found;
+			if (!ITEMSIsInInventory(hNpc, hItem, NULL))
+			{
+				NPCSENDRESULT(hPlayer, NPCRESULT_NOITEM, dwItemId, 0);
+				return;
+			}
 		}
-		else if (dwMode == 2)
+		else if (dwItemMode == 2)
 		{
 			hOwnInventory = SUnitProxyGetPlayerInventory(ptGame, hPlayer, hNpc);
 			if (hOwnInventory)
 			{
-				if (ITEMSIsInInventory(hNpc, hItem, hOwnInventory) == 1)
-					goto found;
+				if (ITEMSIsInInventory(hNpc, hItem, hOwnInventory) != 1)
+				{
+					NPCSENDRESULT(hPlayer, NPCRESULT_NOITEM, dwItemId, 0);
+					return;
+				}
+			}
+			else
+			{
 				NPCSENDRESULT(hPlayer, NPCRESULT_NOITEM, dwItemId, 0);
 				return;
 			}
-			NPCSENDRESULT(hPlayer, NPCRESULT_NOITEM, dwItemId, 0);
-			return;
 		}
-		else
-			goto found;
-	}
-	NPCSENDRESULT(hPlayer, NPCRESULT_NOITEM, dwItemId, 0);
-	return;
-found:
-	bDifficulty = ptGame->bDifficultyLevel;
-	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->apQuestRecords[bDifficulty];
-	nPrice = (int)D2CommonITEMSGetPrice(hItem, bDifficulty, pRecord, hNpc->dwClassId, dwItemMode);
-	nGold = D2CommonStatsUnitGetValue(hPlayer, STAT_GOLD);
-	nGoldBank = D2CommonStatsUnitGetValue(hPlayer, STAT_GOLDBANK);
-	if (nPrice > nGold + nGoldBank)
-	{
-		NPCSENDRESULT(hPlayer, NPCRESULT_NOGOLD, (DWORD)-1, 0);
-		return;
-	}
-	hInventory = hPlayer->ptInventory;
-	if (D2CommonINVENTORYGetCursorItem(hInventory))
-	{
-		NPCSENDRESULT(hPlayer, NPCRESULT_NOITEM, (DWORD)-1, 0);
-		return;
-	}
-	if (ITEMSModeFindTomeFor(ptGame, hPlayer, hItem, TRUE))
-	{
-		nGoldNow = D2CommonStatsUnitGetValue(hPlayer, STAT_GOLD);
-		if (D2CommonStatsUnitGetValue(hPlayer, STAT_GOLDBANK) + nGoldNow >= nPrice)
-		{
-			if (nPrice <= nGoldNow)
-				D2CommonStatsUnitAddValue(hPlayer, STAT_GOLD, -nPrice);
-			else
-			{
-				D2CommonStatsUnitAddValue(hPlayer, STAT_GOLD, -nGoldNow);
-				D2CommonStatsUnitAddValue(hPlayer, STAT_GOLDBANK, nGoldNow - nPrice);
-			}
-		}
-		else
+		bDifficulty = ptGame->bDifficultyLevel;
+		pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->apQuestRecords[bDifficulty];
+		nPrice = (int)D2CommonITEMSGetPrice(hItem, bDifficulty, pRecord, hNpc->dwClassId, dwItemMode);
+		nGold = D2CommonStatsUnitGetValue(hPlayer, STAT_GOLD);
+		nGoldBank = D2CommonStatsUnitGetValue(hPlayer, STAT_GOLDBANK);
+		if (nPrice > nGold + nGoldBank)
 		{
 			NPCSENDRESULT(hPlayer, NPCRESULT_NOGOLD, (DWORD)-1, 0);
 			return;
 		}
-		hTome = ITEMSModeFindTomeFor(ptGame, hPlayer, hItem, FALSE);
-		SUnitNpcReplaceStock(ptGame, hNpc, hItem, hPlayer, dwItemMode);
-		NPCSENDRESULT(hPlayer, NPCRESULT_BOUGHT, hTome->dwId, 5);
-		return;
-	}
-	hNew = SUnitNpcCopyItem(ptGame, hItem, hNpc);
-	if (!hNew)
-	{
-		NPCSENDRESULT(hPlayer, NPCRESULT_REFUSED, (DWORD)-1, 0);
-		return;
-	}
-	nGoldNow = D2CommonStatsUnitGetValue(hPlayer, STAT_GOLD);
-	if (D2CommonStatsUnitGetValue(hPlayer, STAT_GOLDBANK) + nGoldNow >= nPrice)
-	{
-		if (nPrice <= nGoldNow)
-			D2CommonStatsUnitAddValue(hPlayer, STAT_GOLD, -nPrice);
-		else
+		hInventory = hPlayer->ptInventory;
+		if (D2CommonINVENTORYGetCursorItem(hInventory))
 		{
-			D2CommonStatsUnitAddValue(hPlayer, STAT_GOLD, -nGoldNow);
-			D2CommonStatsUnitAddValue(hPlayer, STAT_GOLDBANK, nGoldNow - nPrice);
+			NPCSENDRESULT(hPlayer, NPCRESULT_NOITEM, (DWORD)-1, 0);
+			return;
 		}
-	}
-	else
-	{
-		NPCSENDRESULT(hPlayer, NPCRESULT_NOGOLD, (DWORD)-1, 0);
+		if (ITEMSModeFindTomeFor(ptGame, hPlayer, hItem, TRUE))
+		{
+			if (!SUnitNpcPayGoldI(hPlayer, nPrice))
+			{
+				NPCSENDRESULT(hPlayer, NPCRESULT_NOGOLD, (DWORD)-1, 0);
+				return;
+			}
+			hTome = ITEMSModeFindTomeFor(ptGame, hPlayer, hItem, FALSE);
+			SUnitNpcReplaceStock(ptGame, hNpc, hItem, hPlayer, dwItemMode);
+			NPCSENDRESULT(hPlayer, NPCRESULT_BOUGHT, hTome->dwId, 5);
+			return;
+		}
+		hNew = SUnitNpcCopyItem(ptGame, hItem, hNpc);
+		if (hNew == NULL)
+		{
+			NPCSENDRESULT(hPlayer, NPCRESULT_REFUSED, (DWORD)-1, 0);
+			return;
+		}
+		if (!SUnitNpcPayGoldI(hPlayer, nPrice))
+		{
+			NPCSENDRESULT(hPlayer, NPCRESULT_NOGOLD, (DWORD)-1, 0);
+			return;
+		}
+		ptInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer);
+		ptInfo->dwBoughtItemId = hNew->dwId;
+		D2CommonUnitSetMode(hNew, 4);
+		dwClassId = hNew->dwClassId;
+		if (!D2CommonITEMSTestAutobeltOrFits(hInventory, hNew) || !ITEMSModePutInBelt(ptGame, hPlayer, hNew->dwId, 0, TRUE, &nResult))
+		{
+			fEquip = TRUE;
+			hWeapon = (UNIT *)D2CommonINVENTORYFindEquippedMatch(hInventory);
+			dwWeaponType = D2CommonUnitGetItemFlagsWord(hPlayer);
+			if (dwClassId == gdwItemCqv && hWeapon && dwWeaponType != 7)
+				fEquip = FALSE;
+			if (dwClassId == gdwItemAqv && hWeapon && dwWeaponType != 1)
+				fEquip = FALSE;
+			if (hWeapon && D2CommonITEMSIsWeapon(hNew))
+				fEquip = FALSE;
+			if (!hWeapon && (dwClassId == gdwItemCqv || dwClassId == gdwItemAqv))
+				fEquip = FALSE;
+			if (!fEquip || !ITEMSModeEquipFromGround(ptGame, hPlayer, hNew))
+			{
+				D2CommonITEMSDataSetPage(hNew, 0);
+				if (!ITEMSModePlaceCursorItem(ptGame, hPlayer, hNew->dwId, 0, 0, TRUE, TRUE, NULL))
+				{
+					if (nGold - D2CommonStatsUnitGetValue(hPlayer, STAT_GOLD))
+						UnitStatAdd(hPlayer, STAT_GOLD, nGold - D2CommonStatsUnitGetValue(hPlayer, STAT_GOLD));
+					if (nGoldBank - D2CommonStatsUnitGetValue(hPlayer, STAT_GOLDBANK))
+						UnitStatAdd(hPlayer, STAT_GOLDBANK, nGoldBank - D2CommonStatsUnitGetValue(hPlayer, STAT_GOLDBANK));
+					ITEMSFree(ptGame, hNew);
+					NPCSENDRESULT(hPlayer, NPCRESULT_NOROOM, (DWORD)-1, 0);
+					return;
+				}
+			}
+		}
+		SUnitNpcReplaceStock(ptGame, hNpc, hItem, hPlayer, dwItemMode);
+		D2CommonITEMSDataSetFlags(hNew, 2, 1);
+		NPCSENDRESULT(hPlayer, NPCRESULT_BOUGHT, hNew->dwId, 4);
 		return;
 	}
-	((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->dwBoughtItemId = hNew->dwId;
-	D2CommonUnitSetMode(hNew, 4);
-	dwClassId = hNew->dwClassId;
-	if (D2CommonITEMSTestAutobeltOrFits(hInventory, hNew) && ITEMSModePutInBelt(ptGame, hPlayer, hNew->dwId, 0, TRUE, &nResult))
-		goto bought;
-	fEquip = TRUE;
-	hWeapon = (UNIT *)D2CommonINVENTORYFindEquippedMatch(hInventory);
-	dwWeaponType = D2CommonUnitGetItemFlagsWord(hPlayer);
-	if (dwClassId == gdwItemCqv && hWeapon && dwWeaponType != 7)
-		fEquip = FALSE;
-	if (dwClassId == gdwItemAqv && hWeapon && dwWeaponType != 1)
-		fEquip = FALSE;
-	if (hWeapon && D2CommonITEMSIsWeapon(hNew))
-		fEquip = FALSE;
-	if (!hWeapon && (dwClassId == gdwItemCqv || dwClassId == gdwItemAqv))
-		fEquip = FALSE;
-	if (fEquip && ITEMSModeEquipFromGround(ptGame, hPlayer, hNew))
-		goto bought;
-	D2CommonITEMSDataSetPage(hNew, 0);
-	if (!ITEMSModePlaceCursorItem(ptGame, hPlayer, hNew->dwId, 0, 0, TRUE, TRUE, NULL))
-	{
-		if (nGold - D2CommonStatsUnitGetValue(hPlayer, STAT_GOLD))
-			D2CommonStatsUnitAddValue(hPlayer, STAT_GOLD, nGold - D2CommonStatsUnitGetValue(hPlayer, STAT_GOLD));
-		if (nGoldBank - D2CommonStatsUnitGetValue(hPlayer, STAT_GOLDBANK))
-			D2CommonStatsUnitAddValue(hPlayer, STAT_GOLDBANK, nGoldBank - D2CommonStatsUnitGetValue(hPlayer, STAT_GOLDBANK));
-		NPCSENDRESULT(hPlayer, NPCRESULT_NOROOM, (DWORD)-1, 0);
-		return;
-	}
-
-bought:
-	SUnitNpcReplaceStock(ptGame, hNpc, hItem, hPlayer, dwItemMode);
-	D2CommonITEMSDataSetFlags(hNew, 2, 1);
-	NPCSENDRESULT(hPlayer, NPCRESULT_BOUGHT, hNew->dwId, 4);
+	NPCSENDRESULT(hPlayer, NPCRESULT_NOITEM, dwItemId, 0);
 }
 
 void __fastcall SUnitNpcReplaceStock(GAME *ptGame, UNIT *hNpc, UNIT *hItem, UNIT *hPlayer, DWORD dwItemMode )
@@ -911,7 +972,6 @@ void __fastcall SUnitNpcReplaceStock(GAME *ptGame, UNIT *hNpc, UNIT *hItem, UNIT
 	void *hNext;
 	DWORD dwPlayerId;
 	int nIndex;
-	int nLevel;
 
 	pInv = SUnitProxyFindNpcOf(ptGame, hNpc, &nIndex);
 	if (pInv->dwGambler && dwItemMode == 2)
@@ -930,16 +990,15 @@ void __fastcall SUnitNpcReplaceStock(GAME *ptGame, UNIT *hNpc, UNIT *hItem, UNIT
 				hNext = (void *)D2CommonINVENTORYNodeGetNext(hNode);
 				if (hFound == hItem)
 				{
-					SUnitNpcTakeGambleI(hPlayer, hNpc, hItem, ptGame);
+					SUnitNpcTakeGamble(hPlayer, hNpc, hItem, ptGame, TRUE);
 					return;
 				}
 			}
 			break;
 		}
 	}
-	nLevel = SUnitNpcStockLevelI(ptGame, hPlayer, hNpc);
-	SUnitProxyOrder(hNpc, ptGame, nLevel, 0, D2CommonITEMSDataGetModType(hItem));
-	SUnitNpcReleaseItem(hNpc, hItem, ptGame, TRUE);
+	if (!SUnitNpcIsPermItem(ptGame, hNpc, hItem))
+		SUnitNpcReleaseItem(hNpc, hItem, ptGame, TRUE);
 }
 
 static void SUnitNpcHireOffer(GAME *ptGame, UNIT *hPlayer, UNIT *hNpc, WORD wHire)
@@ -958,7 +1017,6 @@ static void SUnitNpcHireOffer(GAME *ptGame, UNIT *hPlayer, UNIT *hNpc, WORD wHir
 	int nGold;
 	BOOL fFirst;
 	void *pQuest;
-	BOOL fPaid;
 	int nThreats;
 	THREATNODE **pptThreats;
 
@@ -1003,25 +1061,11 @@ static void SUnitNpcHireOffer(GAME *ptGame, UNIT *hPlayer, UNIT *hNpc, WORD wHir
 	tRecord.nKind = D2CommonMonsterKillsLogClassify(0, ptHire->wHireId);
 	D2CommonMonsterKillsLogRollRecord(ptHire->dwSeed, &tRecord, ptGame->bDifficultyLevel);
 	nPrice = tRecord.nCost;
-	nGold = D2CommonStatsUnitGetValue(hPlayer, STAT_GOLD);
-	fPaid = TRUE;
-	if (D2CommonStatsUnitGetValue(hPlayer, STAT_GOLDBANK) + nGold >= nPrice)
-	{
-		if (nPrice <= nGold)
-			D2CommonStatsUnitAddValue(hPlayer, STAT_GOLD, -nPrice);
-		else
-		{
-			D2CommonStatsUnitAddValue(hPlayer, STAT_GOLD, -nGold);
-			D2CommonStatsUnitAddValue(hPlayer, STAT_GOLDBANK, nGold - nPrice);
-		}
-	}
-	else
+	if (!SUnitNpcPayGoldI(hPlayer, nPrice))
 	{
 		NPCSENDRESULT(hPlayer, NPCRESULT_NOGOLD, (DWORD)-1, 0);
-		fPaid = FALSE;
-	}
-	if (!fPaid)
 		return;
+	}
 	hHire = MonsterSpawnNear(ptGame, hNpc, dwHireClass, 1, 4, 0);
 	if (!hHire)
 	{
@@ -1076,11 +1120,41 @@ void __fastcall SUnitNpcRenewHires(GAME *ptGame, DWORD dwClassId, NPCPROXY *pInv
 	}
 	if (nLeft)
 		return;
-#line 1512
+#line 1177
 	D2FREEPOOL(ptGame->pMemPool, pInv->ptHires);
 	pInv->ptHires = NULL;
 	pInv->ItemList.bHiresDrawn = 0;
 	SUnitNpcInitHires(ptGame, dwClassId, pInv);
+}
+
+static void SUnitNpcRepairPartial(UNIT *hPlayer, UNIT *hItem, int nPrice, int nMax, int nDurability)
+{
+	int nGold;
+	DWORD dwPerPoint;
+	int nPoints;
+	int nNew;
+	int nSum;
+
+	nGold = D2CommonStatsUnitGetValue(hPlayer, STAT_GOLD);
+	dwPerPoint = ((DWORD)nPrice << 10) / (DWORD)(nMax - nDurability);
+	if (nGold <= 0 || (int)dwPerPoint >= nGold << 10 || (int)dwPerPoint <= 0)
+		goto nogold;
+	nPoints = (nGold << 10) / (int)dwPerPoint;
+	if (D2CommonITEMSDataTestFlags(hItem, 256))
+		goto nogold;
+	if (!SUnitNpcPayGoldI(hPlayer, nGold))
+		goto nogold;
+	nSum = nPoints + nDurability;
+	nNew = nMax;
+	if (nNew >= nSum)
+		nNew = nSum;
+	D2CommonStatsUnitSetValue(hItem, STAT_DURABILITY, nNew);
+	SCmdSendItemStat(SUnitGetClient(hPlayer), hItem, 1, STAT_DURABILITY, nNew);
+	NPCSENDRESULT(hPlayer, NPCRESULT_REPAIRED, (DWORD)-1, 1);
+	return;
+
+nogold:
+	NPCSENDRESULT(hPlayer, NPCRESULT_NOGOLD, (DWORD)-1, 0);
 }
 
 void __fastcall SUnitNpcRepairItem(GAME *ptGame  , UNIT *hPlayer, DWORD dwNpcId, DWORD dwItemId, WORD wItemMode, DWORD dwUnused4)
@@ -1099,10 +1173,11 @@ void __fastcall SUnitNpcRepairItem(GAME *ptGame  , UNIT *hPlayer, DWORD dwNpcId,
 	BOOL fFull;
 	void *pQuest;
 	BOOL fShort;
+	int nMax;
 
 	(void)wItemMode;
 	(void)dwUnused4;
-#line 2069
+#line 1740
 	D2ASSERT(ptGame);
 	hInteract = SUnitGetInteractUnit(ptGame, hPlayer);
 	hNpc = SUnitFind(ptGame, UNIT_MONSTER, dwNpcId);
@@ -1113,59 +1188,19 @@ void __fastcall SUnitNpcRepairItem(GAME *ptGame  , UNIT *hPlayer, DWORD dwNpcId,
 	hItem = SUnitFind(ptGame, UNIT_ITEM, dwItemId);
 	if (!hItem || !ITEMSIsInInventory(hPlayer, hItem, NULL))
 		goto refused;
-	dwItemId = D2CommonStatsUnitCalcMaxDurability(hItem);
-	if (!dwItemId)
+	nMax = D2CommonStatsUnitCalcMaxDurability(hItem);
+	if (!nMax)
 		goto refused;
 	dwDifficulty = ptGame->bDifficultyLevel;
 	pQuest = ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->apQuestRecords[dwDifficulty];
 	nPrice = (int)D2CommonITEMSGetPrice(hItem, dwDifficulty, pQuest, hNpc->dwClassId, 3);
 	nDurability = D2CommonStatsUnitGetValue(hItem, STAT_DURABILITY);
-	nGold = D2CommonStatsUnitGetValue(hPlayer, STAT_GOLD);
-	fFull = TRUE;
-	if (D2CommonStatsUnitGetValue(hPlayer, STAT_GOLDBANK) + nGold >= nPrice)
+	if (!SUnitNpcPayGoldI(hPlayer, nPrice))
 	{
-		if (nPrice <= nGold)
-			D2CommonStatsUnitAddValue(hPlayer, STAT_GOLD, -nPrice);
-		else
-		{
-			D2CommonStatsUnitAddValue(hPlayer, STAT_GOLD, -nGold);
-			D2CommonStatsUnitAddValue(hPlayer, STAT_GOLDBANK, nGold - nPrice);
-		}
+		SUnitNpcRepairPartial(hPlayer, hItem, nPrice, nMax, nDurability);
+		return;
 	}
 	else
-	{
-		fShort = TRUE;
-		nGold = D2CommonStatsUnitGetValue(hPlayer, STAT_GOLD);
-		dwPerPoint = ((DWORD)nPrice << 10) / (dwItemId - nDurability);
-		if (nGold <= 0 || (int)dwPerPoint >= nGold << 10 || (int)dwPerPoint <= 0)
-			goto nogold;
-		nPoints = (nGold << 10) / (int)dwPerPoint;
-		if (D2CommonITEMSDataTestFlags(hItem, 256))
-			goto nogold;
-		nGoldNow = D2CommonStatsUnitGetValue(hPlayer, STAT_GOLD);
-		if (D2CommonStatsUnitGetValue(hPlayer, STAT_GOLDBANK) + nGoldNow < nGold)
-			goto nogold;
-		if (nGold <= nGoldNow)
-			D2CommonStatsUnitAddValue(hPlayer, STAT_GOLD, -nGold);
-		else
-		{
-			D2CommonStatsUnitAddValue(hPlayer, STAT_GOLD, -nGoldNow);
-			D2CommonStatsUnitAddValue(hPlayer, STAT_GOLDBANK, nGoldNow - nGold);
-		}
-		nNew = (int)dwItemId;
-		if (nNew >= nPoints + nDurability)
-			nNew = nPoints + nDurability;
-		D2CommonStatsUnitSetValue(hItem, STAT_DURABILITY, nNew);
-		fShort = FALSE;
-nogold:
-		if (fShort)
-		{
-			NPCSENDRESULT(hPlayer, NPCRESULT_NOGOLD, (DWORD)-1, 0);
-			return;
-		}
-		fFull = FALSE;
-	}
-	if (fFull)
 	{
 		if (D2CommonITEMSDataTestFlags(hItem, 256))
 		{
@@ -1219,25 +1254,14 @@ void __fastcall SUnitNpcRepairAll(GAME *ptGame, UNIT *hPlayer, DWORD dwNpcId)
 		if (D2CommonStepTestGridBit(pRec, 4, 1) != 1)
 		{
 			nCost *= 100;
-			nGold = D2CommonStatsUnitGetValue(hPlayer, STAT_GOLD);
-			if (D2CommonStatsUnitGetValue(hPlayer, STAT_GOLDBANK) + nGold >= nCost)
-			{
-				if (nCost <= nGold)
-					D2CommonStatsUnitAddValue(hPlayer, STAT_GOLD, -nCost);
-				else
-				{
-					D2CommonStatsUnitAddValue(hPlayer, STAT_GOLD, -nGold);
-					D2CommonStatsUnitAddValue(hPlayer, STAT_GOLDBANK, nGold - nCost);
-				}
-			}
-			else
+			if (!SUnitNpcPayGoldI(hPlayer, nCost))
 			{
 				NPCSENDRESULT(hPlayer, NPCRESULT_NOGOLD, (DWORD)-1, 0);
 				return;
 			}
 		}
 	}
-	for (hNode = D2CommonINVENTORYGetCategoryListHead(SUnitNpcInventory(hPlayer)); hNode; hNode = hNext)
+	for (hNode = D2CommonINVENTORYGetCategoryListHead(hPlayer->ptInventory); hNode; hNode = hNext)
 	{
 		hNext = (void *)D2CommonINVENTORYNodeGetNext(hNode);
 		dwLoc = D2CommonINVENTORYNodeGetCategory(hNode);
@@ -1245,7 +1269,7 @@ void __fastcall SUnitNpcRepairAll(GAME *ptGame, UNIT *hPlayer, DWORD dwNpcId)
 		if ((dwLoc == 1 && (!D2CommonITEMSDataGetPage(hItem) || D2CommonITEMSDataGetPage(hItem) == 3)) || dwLoc == 3)
 		{
 			if (!D2CommonITEMSDataTestFlags(hItem, 16))
-				ITEMSModeMarkHandItem(hPlayer, (UNIT *)D2CommonINVENTORYNodeGetKeyA(hNode));
+				ITEMSModeMarkHandItem(hPlayer, hItem);
 		}
 	}
 	NPCSENDRESULT(hPlayer, NPCRESULT_REPAIREDALL, (DWORD)-1, 0);
@@ -1371,7 +1395,7 @@ void __fastcall SUnitNpcInteract(GAME *ptGame, UNIT *hPlayer, DWORD dwAction, DW
 			else
 			{
 				nLevel = D2CommonStatsUnitGetValue(hPlayer, STAT_LEVEL) * 1000;
-				D2CommonStatsUnitAddValue(hPlayer, STAT_GOLD, nLevel);
+				UnitStatAdd(hPlayer, STAT_GOLD, nLevel);
 			}
 		}
 		A1Q3Deactivate(ptGame, hPlayer);
@@ -1381,6 +1405,9 @@ void __fastcall SUnitNpcInteract(GAME *ptGame, UNIT *hPlayer, DWORD dwAction, DW
 	}
 	if (dwClassId == 155)
 	{
+		pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
+		if (!D2CommonStepTestGridBit(pRecord, 6, 0))
+			return;
 		PlrMsgWarpToLevel(ptGame, hPlayer, LEVEL_ACT_2_TOWN, 0);
 		QuestsChangedLevel(ptGame, hPlayer, (QUESTLEVELMSG *)hNpc, 40, 1);
 		if (D2CommonWaypointGetLevelIndex(LEVEL_ACT_2_TOWN, &dwWaypoint))
@@ -1399,6 +1426,9 @@ void __fastcall SUnitNpcInteract(GAME *ptGame, UNIT *hPlayer, DWORD dwAction, DW
 	if (dwClassId == 210)
 	{
 		if (dwAction)
+			return;
+		pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
+		if (!D2CommonStepTestGridBit(pRecord, 14, 0))
 			return;
 		PlrMsgWarpToLevel(ptGame, hPlayer, LEVEL_ACT_3_TOWN, 0);
 		QuestsChangedLevel(ptGame, hPlayer, (QUESTLEVELMSG *)hNpc, 75, 40);
@@ -1429,7 +1459,7 @@ void __fastcall SUnitNpcOpenTrade(GAME *ptGame, UNIT *hPlayer, UNIT *hNPC  , BOO
 	int nIndex;
 	int nIndex2;
 
-#line 746
+#line 600
 	D2ASSERT(hNPC);
 	pInv = SUnitProxyFindNpcOf(ptGame, hNPC, &nIndex);
 	pInv->dwTradeOpened = 1;
@@ -1531,7 +1561,7 @@ void __fastcall SUnitNpcMarkBought(GAME *ptGame, UNIT *hPlayer, DWORD dwItemId)
 	if (pInfo->dwBoughtItemId == dwItemId)
 	{
 		hItem = SUnitFind(ptGame, UNIT_ITEM, dwItemId);
-		if (hItem)
+		if (hItem && !D2CommonITEMSDataTestFlags(hItem, 16))
 			ITEMSModeMarkHandItem(hPlayer, hItem);
 	}
 }
@@ -1560,7 +1590,7 @@ void __fastcall SUnitNpcFillGamble(GAME *ptGame, UNIT *hNpc, UNIT *hPlayer, NPCP
 		return;
 	nItems = 0;
 	nTries = 0;
-#line 2497
+#line 2199
 	ptOwn = (NPCPLAYERINV *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(NPCPLAYERINV));
 	ptOwn->ptInventory = (void *)D2CommonINVENTORYCreate(ptGame->pMemPool, 0, 6, 0, 0);
 	ptOwn->dwUnitId = hPlayer->dwId;
@@ -1741,7 +1771,6 @@ void __fastcall SUnitNpcBuyHeal(GAME *ptGame, UNIT *hPlayer, DWORD dwNpcId)
 	DWORD dwMax;
 	int nPrice;
 	int nGold;
-	BOOL fPaid;
 
 	hNpc = SUnitFind(ptGame, UNIT_MONSTER, dwNpcId);
 	hInteract = SUnitGetInteractUnit(ptGame, hPlayer);
@@ -1765,28 +1794,13 @@ void __fastcall SUnitNpcBuyHeal(GAME *ptGame, UNIT *hPlayer, DWORD dwNpcId)
 	}
 	if (D2CommonStatsUnitGetValue(hPlayer, STAT_GOLDBANK) + (DWORD)D2CommonStatsUnitGetValue(hPlayer, STAT_GOLD) >= (DWORD)nPrice)
 	{
-		nGold = D2CommonStatsUnitGetValue(hPlayer, STAT_GOLD);
-		fPaid = TRUE;
-		if (D2CommonStatsUnitGetValue(hPlayer, STAT_GOLDBANK) + nGold >= nPrice)
-		{
-			if (nPrice <= nGold)
-				D2CommonStatsUnitAddValue(hPlayer, STAT_GOLD, -nPrice);
-			else
-			{
-				D2CommonStatsUnitAddValue(hPlayer, STAT_GOLD, -nGold);
-				D2CommonStatsUnitAddValue(hPlayer, STAT_GOLDBANK, nGold - nPrice);
-			}
-		}
-		else
+		if (!SUnitNpcPayGoldI(hPlayer, nPrice))
 		{
 			NPCSENDRESULT(hPlayer, NPCRESULT_REFUSED, (DWORD)-1, 0);
-			fPaid = FALSE;
+			return;
 		}
-		if (fPaid)
-		{
-			SUnitNpcHeal(ptGame, hPlayer, hNpc);
-			NPCSENDRESULT(hPlayer, NPCRESULT_HEALED, (DWORD)-1, 0);
-		}
+		SUnitNpcHeal(ptGame, hPlayer, hNpc);
+		NPCSENDRESULT(hPlayer, NPCRESULT_HEALED, (DWORD)-1, 0);
 	}
 	else
 		NPCSENDRESULT(hPlayer, NPCRESULT_NOGOLD, (DWORD)-1, 0);
@@ -1900,4 +1914,14 @@ BOOL __fastcall SUnitNpcCanTakeItem(GAME *ptGame, UNIT *hPlayer, UNIT *hNpc, UNI
 		return FALSE;
 	}
 	return TRUE;
+}
+
+extern void __fastcall SUnitNpcSelectSkill(UNIT *hUnit, int nSkill);
+__inline void __fastcall SUnitNpcSelectSkill(UNIT *hUnit, int nSkill)
+{
+	DWORD hOldSkill;
+
+	hOldSkill = D2CommonOrdinal10854((DWORD)hUnit);
+	if ((int)D2CommonOrdinal10881((DWORD)nSkill) > 0)
+		D2CommonOrdinal10853((DWORD)hUnit, hOldSkill);
 }

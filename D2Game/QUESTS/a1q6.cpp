@@ -404,40 +404,46 @@ void __fastcall A1Q6ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 	SUnitIterate(pQuest->ptGame, 0, NULL, A1Q6UpdatePlayer);
 }
 
+static __inline void *A1Q6RecordI(UNIT *hPlayer, GAME *ptGame)
+{
+	return ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
+}
+
+static __inline void A1Q6CreditKillerI(GAME *ptGame, UNIT *hUnit, void *pRecord)
+{
+	D2CommonQuestRecordSetBit(pRecord, 6, 13);
+	D2CommonQuestRecordSetBit(pRecord, 6, 1);
+	ClientSetStep(SUnitGetClient(hUnit), 1, ptGame->bDifficultyLevel);
+}
+
 void __fastcall A1Q6UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A1Q6RECORD *pQuestRecord;
 	int nLevel;
 	DWORD dwDraw;
 	int i;
-	GAME *ptGame;
-	void *pRecord;
 
 	pQuestRecord = (A1Q6RECORD *)pQuest->pQuestRecord;
 	pQuest->pCallback[2] = NULL;
 	if (pQuest->bActive)
 	{
+		if (pqParam->hPlayer && !D2CommonStepTestGridBit(A1Q6RecordI(pqParam->hPlayer, pQuest->ptGame), 6, 0) && !D2CommonStepTestGridBit(A1Q6RecordI(pqParam->hPlayer, pQuest->ptGame), 6, 1))
+		{
+			A1Q6CreditKillerI(pQuest->ptGame, pqParam->hPlayer, A1Q6RecordI(pqParam->hPlayer, pQuest->ptGame));
+			for (i = 2; i; i--)
+			{
+				dwDraw = D2CommonSeedRand(QuestsGetSeed(pQuest->ptGame), 7);
+				pqParam->hEventUnit->dwDropItemCode = sgadwA1Q6Drops1[dwDraw];
+				ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 44, FALSE);
+			}
+			dwDraw = D2CommonSeedRand(QuestsGetSeed(pQuest->ptGame), 7);
+			pqParam->hEventUnit->dwDropItemCode = sgadwA1Q6Drops2[dwDraw];
+			ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 44, FALSE);
+			pqParam->hEventUnit->dwDropItemCode = 0;
+		}
 		SUnitIterate(pqParam->ptGame, 0, pqParam->hEventUnit, A1Q6CreditInLevel);
 		SUnitIterate(pqParam->ptGame, 0, pqParam->hEventUnit, A1Q6CreditParty);
 		SUnitIterate(pqParam->ptGame, 0, pqParam->hEventUnit, A1Q6FlagPlayer);
-		if (pqParam->hPlayer)
-		{
-			ptGame = pQuest->ptGame;
-			pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(pqParam->hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
-			if (!D2CommonStepTestGridBit(pRecord, 6, 0))
-			{
-				for (i = 2; i; i--)
-				{
-					dwDraw = D2CommonSeedRand(QuestsGetSeed(pQuest->ptGame), 7);
-					pqParam->hEventUnit->dwDropItemCode = sgadwA1Q6Drops1[dwDraw];
-					ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 44, FALSE);
-				}
-				dwDraw = D2CommonSeedRand(QuestsGetSeed(pQuest->ptGame), 7);
-				pqParam->hEventUnit->dwDropItemCode = sgadwA1Q6Drops2[dwDraw];
-				ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 44, FALSE);
-				pqParam->hEventUnit->dwDropItemCode = 0;
-			}
-		}
 	}
 	pQuestRecord->dwBossId = pqParam->hEventUnit->dwId;
 	pQuestRecord->wTimerRuns = 1;

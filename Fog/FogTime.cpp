@@ -17,11 +17,13 @@ void __fastcall AsyncDataTimeInit(void)
 
 void __fastcall AsyncDataTimeShutdown(void)
 {
-	EnterCriticalSection(&sgtTimeLock);
+#line 33
+	FOG_ENTER_CRITICAL_SECTION(&sgtTimeLock);
+#line 21
 	DeleteCriticalSection(&sgtTimeLock);
 }
 
-DWORD __fastcall AsyncDataGetTime(void)
+DWORD __cdecl AsyncDataGetTime(void)
 {
 	DWORD dwTick;
 
@@ -35,16 +37,17 @@ DWORD __fastcall AsyncDataGetTime(void)
 		sgbTimeInit |= 2;
 		sgdwTime = (DWORD)time(NULL);
 	}
-	if (GetTickCount() >= sgdwTimeTick)
+	if (GetTickCount() < sgdwTimeTick)
+		return sgdwTime;
+#line 48
+	FOG_ENTER_CRITICAL_SECTION(&sgtTimeLock);
+#line 41
+	dwTick = GetTickCount();
+	if (dwTick - sgdwTimeTick >= 500)
 	{
-		EnterCriticalSection(&sgtTimeLock);
-		dwTick = GetTickCount();
-		if (dwTick - sgdwTimeTick >= 500)
-		{
-			sgdwTimeTick = dwTick;
-			sgdwTime = (DWORD)time(NULL);
-		}
-		LeaveCriticalSection(&sgtTimeLock);
+		sgdwTimeTick = dwTick;
+		sgdwTime = (DWORD)time(NULL);
 	}
+	LeaveCriticalSection(&sgtTimeLock);
 	return sgdwTime;
 }

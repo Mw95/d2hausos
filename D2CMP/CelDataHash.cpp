@@ -24,7 +24,7 @@ static __inline DWORD CelDataHashKey(const char *pszFileName)
 static __inline void CelDataHashFreeElement(void *pPool, D2CELDATAHASH *ptHashTable, D2CELDATAELEMENT *ptElement)
 {
 	if (ptHashTable->ptBuckets[ptElement->dwKey] == ptElement)
-		ptHashTable->ptBuckets[ptElement->dwKey] = NULL;
+		ptHashTable->ptBuckets[ptElement->dwKey] = ptElement->ptNext;
 #line 55
 	D2FREEPOOL(pPool, ptElement);
 }

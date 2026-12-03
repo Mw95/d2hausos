@@ -6,7 +6,7 @@
 extern "C" DWORD __stdcall StormOrdinal268(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal421(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal422(DWORD, DWORD, DWORD, DWORD, DWORD);
-extern "C" DWORD __fastcall FogOrdinal10150(void);
+extern "C" DWORD __fastcall FogOrdinal10150(void);   extern int PLACEHOLDER_HeaderCounterPad00; extern int PLACEHOLDER_HeaderCounterPad01; extern int PLACEHOLDER_HeaderCounterPad02; extern int PLACEHOLDER_HeaderCounterPad03; extern int PLACEHOLDER_HeaderCounterPad04; extern int PLACEHOLDER_HeaderCounterPad05; extern int PLACEHOLDER_HeaderCounterPad06; extern int PLACEHOLDER_HeaderCounterPad07; extern int PLACEHOLDER_HeaderCounterPad08; extern int PLACEHOLDER_HeaderCounterPad09;
 extern "C" DWORD __fastcall D2soundOrdinal10027(DWORD);
 
 extern "C"

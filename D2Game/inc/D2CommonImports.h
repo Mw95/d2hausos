@@ -1470,6 +1470,9 @@
 #define D2CommonStatsUnitGetPendingFlags(hUnit) \
 	((DWORD *)D2CommonOrdinal10474((DWORD)(hUnit)))
 
+#define D2CommonStatsUnitGetChangedFlags(hUnit) \
+	((const DWORD *)D2CommonOrdinal11106((DWORD)(hUnit)))
+
 #define D2CommonStatsGetFive() \
 	D2CommonOrdinal10475()
 
@@ -2170,8 +2173,8 @@
 #define D2CommonITEMSGetTypeComponent(hItem) \
 	((BYTE)D2CommonOrdinal10706((DWORD)(hItem)))
 
-#define D2CommonITEMSGetTypeInvWidthHeight(hItem, pbInvWidth, pbInvHeight) \
-	D2CommonOrdinal10707((DWORD)(hItem), (DWORD)(pbInvWidth), (DWORD)(pbInvHeight))
+#define D2CommonITEMSGetTypeInvWidthHeight(hItem, pbInvWidth, pbInvHeight, pszFile, nLine) \
+	D2CommonOrdinal10707((DWORD)(hItem), (DWORD)(pbInvWidth), (DWORD)(pbInvHeight), (DWORD)(pszFile), (DWORD)(nLine))
 
 #define D2CommonITEMSGetTypeBodyLocs(hItem, pbBodyLoc1, pbBodyLoc2) \
 	D2CommonOrdinal10708((DWORD)(hItem), (DWORD)(pbBodyLoc1), (DWORD)(pbBodyLoc2))
@@ -3852,6 +3855,7 @@
 #define D2CommonStatsUnitClearActiveStatesRaw D2CommonOrdinal10472
 #define D2CommonStatsUnitCommitPendingFlagsRaw D2CommonOrdinal10473
 #define D2CommonStatsUnitGetPendingFlagsRaw D2CommonOrdinal10474
+#define D2CommonStatsUnitGetChangedFlagsRaw D2CommonOrdinal11106
 #define D2CommonStatsGetFiveRaw D2CommonOrdinal10475
 #define D2CommonStatsTestStateInOverlayGroupRaw D2CommonOrdinal10476
 #define D2CommonStatsTestStateSharedListRaw D2CommonOrdinal10477

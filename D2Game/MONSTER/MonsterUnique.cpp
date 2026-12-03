@@ -72,19 +72,9 @@ typedef void (__fastcall *PFNUNIQUEMODMODE)(GAME *ptGame, UNIT *hUnit, int eMod,
 typedef void (__fastcall *PFNUNIQUEMODINIT)(UNIT *hUnit, int eMod, BOOL fCount);
 typedef BOOL (__fastcall *PFNUNIQUEMODTYPESETUP)(UNIT *hUnit, int *peMod);
 
-struct UNIQUESHRINE
-{
-	DWORD		dwClass;
-	int			nMin;
-	int			nMax;
-};
 static const int sganUniqueDamageStats[5][3] =
 {
 	{ 48, 49, -1 }, { 50, 51, -1 }, { 52, 53, -1 }, { 54, 55, 56 }, { 57, 58, 59 },
-};
-static const struct UNIQUESHRINE sgatUniqueShrines[6] =
-{
-	{ 136, 2, 6 }, { 136, 7, 7 }, { 136, 8, 11 }, { 136, 12, 12 }, { 136, 1, 5 }, { 136, 14, 14 },
 };
 static DWORD sgadwUniqueModInherit[NUM_UNIQUE_MODS] =
 {
@@ -277,6 +267,10 @@ void __fastcall MonsterUniqueModInitSkill(UNIT *hUnit, int eMod, BOOL fCount)
 	SkillsSetLevel(hUnit, SKILL_MONTELEPORT, 1, 1);
 	D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(hUnit, 184), 4);
 	AiSetMonTeleportFlag(hUnit, TRUE);
+}
+
+void __fastcall AiThinkNone(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
+{
 }
 
 void __fastcall MonsterUniqueModInitAura(UNIT *hUnit, int eMod, BOOL fCount)
@@ -939,12 +933,16 @@ void __fastcall MonsterUniqueThiefOnHit(GAME *ptGame, UNIT *hUnit, int eMod, DWO
 	}
 	if (!hItem)
 		return;
+	if (hItem->eType != 4 || hItem->dwMode != 2)
+		return;
+	if (D2CommonINVENTORYGetCursorItem(pInv))
+		return;
 	hCopy = ITEMSDuplicate(ptGame, hItem, hTarget);
 	D2CommonUnitGetPosition(hTarget, &tCoord);
 	hRoom = ITEMSFindDropSpot((GAMEROOM *)D2CommonUnitGetPathRoom(hTarget), &tCoord, &tSpawn, 1);
 	if (!hRoom)
 	{
-#line 1606
+#line 1622
 		D2ASSERT(0);
 	}
 	D2CommonUnitInitPosition(0, hCopy, hRoom, tSpawn.nX, tSpawn.nY);
@@ -958,7 +956,6 @@ void __fastcall MonsterUniqueThiefOnHit(GAME *ptGame, UNIT *hUnit, int eMod, DWO
 	nSlot = (int)D2CommonUnitGetX(hItem);
 	ITEMSModeUseUpBeltItem(ptGame, hTarget, hItem);
 	ITEMSModeBeltShiftDown(ptGame, hTarget, nSlot);
-	hTarget->dwFlags |= 16777216;
 }
 
 void __fastcall MonsterUniqueQuestOnStart(GAME *ptGame, UNIT *hUnit, int eMod, DWORD dwArg)
@@ -1035,6 +1032,7 @@ void __fastcall MonsterUniqueQueenOnMissile(GAME *ptGame, UNIT *hMissile, int eM
 void __fastcall MonsterUniqueShotsOnMissile(GAME *ptGame, UNIT *hMissile, int eMod, DWORD dwArg)
 {
 	struct MONSTERUNIQUE *ptUnique;
+	MISSILESTXT *ptMisStats;
 	D2SEED tSeed;
 	UNIT *hOwner, *hTarget;
 	void *ptPath;
@@ -1047,6 +1045,9 @@ void __fastcall MonsterUniqueShotsOnMissile(GAME *ptGame, UNIT *hMissile, int eM
 	nMissile = hMissile->dwClassId;
 	hOwner = SUnitGetOwner(ptGame, hMissile);
 	if (!hOwner)
+		return;
+	ptMisStats = (MISSILESTXT *)D2CommonMissileTblsGetMissile(nMissile);
+	if (!ptMisStats || nMissile == 327 || ptMisStats->Explosion)
 		return;
 	ptUnique = MONSTERDATA7(hOwner)->ptUnique;
 	if (ptUnique->wFlags & 1)
@@ -1219,7 +1220,7 @@ void __fastcall MonsterUniqueModInitStats(GAME *ptGame, UNIT *hUnit, int eMod, D
 		nValue = 90;
 	D2CommonStatsUnitSetValue(hUnit, 12, nLevel);
 	D2CommonStatsUnitSetValue(hUnit, 19, nValue);
-#line 1887
+#line 1909
 	D2ASSERT(UnitGetType (hUnit) == UNIT_MONSTER);
 	ptStatList = (void *)D2CommonStatsFindListByMask(hUnit, 1);
 	switch (hUnit->dwClassId)
@@ -1279,7 +1280,7 @@ void __fastcall MonsterUniqueCallMode(GAME *ptGame, UNIT *hUnit, UNIT *hMissile,
 			eMod = *peMod;
 			if (spfnUniqueModMode[eMod][eCall])
 			{
-#line 2089
+#line 2111
 				D2ASSERTMSG(!IsBadCodePtr((FARPROC)spfnUniqueModMode[eMod][eCall]), "spfnUniqueModMode[eMod][eCall]");
 				spfnUniqueModMode[eMod][eCall](ptGame, hUnit, eMod, ptUnique->dwRegionCounted);
 			}
@@ -1291,7 +1292,7 @@ void __fastcall MonsterUniqueCallMode(GAME *ptGame, UNIT *hUnit, UNIT *hMissile,
 		eMod = *peMod;
 		if (spfnUniqueModMode[eMod][MODE_MISSILEFIRE])
 		{
-#line 2102
+#line 2124
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)spfnUniqueModMode[eMod][MODE_MISSILEFIRE]), "spfnUniqueModMode[eMod][MODE_MISSILEFIRE]");
 			spfnUniqueModMode[eMod][MODE_MISSILEFIRE](ptGame, hMissile, eMod, ptUnique->dwRegionCounted);
 		}
@@ -1615,7 +1616,7 @@ UNIT *__fastcall MonsterUniqueSpawnSuper(GAME *ptGame, GAMEROOM *hRoom, int nX, 
 	for (peSlot = ptUnique->aeMods, nK = 0; nK < UNIQUE_MAX_MODS; peSlot++, nK++)
 		if (!*peSlot)
 			break;
-#line 2313
+#line 2335
 	D2ASSERT(nK < (UNIQUE_MAX_MODS - 3));
 	peSlot = &ptUnique->aeMods[nK];
 	for (i = 0; i < 3; i++)
@@ -1628,9 +1629,9 @@ UNIT *__fastcall MonsterUniqueSpawnSuper(GAME *ptGame, GAMEROOM *hRoom, int nX, 
 		*peSlot++ = nMod;
 		abUsed[sganUniqueModUsedIndex[nMod]] = 1;
 	}
-#line 2326
+#line 2348
 	D2ASSERT(ptGame->bDifficultyLevel < NUM_DIFFICULTY_LEVELS);
-#line 2327
+#line 2349
 	D2ASSERT(nK < (UNIQUE_MAX_MODS - (3 + ptGame->bDifficultyLevel)));
 	i = 0;
 	if (i < ptGame->bDifficultyLevel) while (1)
@@ -1648,7 +1649,7 @@ UNIT *__fastcall MonsterUniqueSpawnSuper(GAME *ptGame, GAMEROOM *hRoom, int nX, 
 		abUsed[nMod] = 1;
 		if (!nMod)
 			break;
-#line 2332
+#line 2354
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)spfnUniqueModTypeSetup[nMod]), "spfnUniqueModTypeSetup[nMod]");
 		if (spfnUniqueModTypeSetup[nMod](hMonster, peSlot))
 			peSlot++;
@@ -1786,7 +1787,7 @@ UNIT *__fastcall MonsterUniqueSpawnWithMods(GAME *ptGame, GAMEROOM *hRoom, int n
 		eMod = aeBaseMods[i];
 		if (sgpfnUniqueModInit[eMod])
 		{
-#line 2495
+#line 2517
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnUniqueModInit[eMod]), "sgpfnUniqueModInit[eMod]");
 			sgpfnUniqueModInit[eMod](hMonster, eMod, FALSE);
 		}
@@ -1796,7 +1797,7 @@ UNIT *__fastcall MonsterUniqueSpawnWithMods(GAME *ptGame, GAMEROOM *hRoom, int n
 		eMod = *peDst;
 		if (sgpfnUniqueModInit[eMod])
 		{
-#line 2505
+#line 2527
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnUniqueModInit[eMod]), "sgpfnUniqueModInit[eMod]");
 			sgpfnUniqueModInit[eMod](hMonster, eMod, FALSE);
 		}
@@ -1826,7 +1827,7 @@ __inline void MonsterUniqueGiveMod(GAME *ptGame, UNIT *hMonster, int eMod, BOOL 
 	ptUnique->aeMods[i] = eMod;
 	if (sgpfnUniqueModInit[eMod])
 	{
-#line 2526
+#line 2548
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnUniqueModInit[eMod]), "sgpfnUniqueModInit[eMod]");
 		sgpfnUniqueModInit[eMod](hMonster, eMod, fCount);
 	}
@@ -1878,100 +1879,4 @@ void __fastcall MonsterUniqueMakeUnique(GAME *ptGame, UNIT *hMonster)
 	MonsterUniqueSpawnMinions(ptGame, (GAMEROOM *)D2CommonUnitGetPathRoom(hMonster), NULL, hMonster, FALSE, 0, 0);
 	hMonster->dwFlags0 |= 2048;
 	AiRecordSetFlags((AIRECORDHEAD *)ptMonsterData->pRegionRef, AIFLAG_01, TRUE);
-}
-
-UNIT *__fastcall MonsterUniqueCreateShrine(GAME *ptGame, GAMEROOM *hRoom, int nClass, int nX, int nY, DWORD dwArg)
-{
-	const struct UNIQUESHRINE *ptShrine;
-	UNIT *hObject;
-	int nShrine;
-
-	if (nClass < 411 || nClass > 416)
-		return NULL;
-	ptShrine = &sgatUniqueShrines[nClass - 411];
-	hObject = SUnitCreate(UNIT_OBJECT, ptShrine->dwClass, nX, nY, ptGame, hRoom, 1, dwArg, 0);
-	nShrine = MonsterUniqueRandom(&hObject->tSeed, ptShrine->nMax - ptShrine->nMin) + ptShrine->nMin;
-	if (nShrine == 5 || nShrine == 4)
-		nShrine = 2;
-	OBJDATA(hObject)->field_04 = (BYTE)nShrine;
-	D2CommonUnitSetObjectShrine(hObject, D2CommonObjTblsGetShrine(nShrine));
-	return hObject;
-}
-
-UNIT *__fastcall MonsterUniqueCreateActObject(GAME *ptGame, GAMEROOM *hRoom, int nClass, int nX, int nY, DWORD dwUnused)
-{
-	D2SEED *ptSeed;
-	DWORD dwClass;
-	int eLevelId;
-	BYTE bAct;
-
-	bAct = D2CommonGetActNum(D2CommonDungeonRoomGetLevelId(hRoom));
-	ptSeed = ObjectRgnGetSeed(ptGame, hRoom);
-	eLevelId = D2CommonDungeonRoomGetLevelId(hRoom);
-	switch (bAct)
-	{
-	case 1:
-		if (eLevelId == 74)
-		{
-			DWORD adwChoice[4];
-
-			adwChoice[0] = 387;
-			adwChoice[1] = 389;
-			adwChoice[2] = 390;
-			adwChoice[3] = 391;
-			dwClass = adwChoice[D2CommonSeedRand(ptSeed, 4)];
-		}
-		else
-		{
-			DWORD adwChoice[2];
-
-			adwChoice[0] = 87;
-			adwChoice[1] = 88;
-			dwClass = adwChoice[D2CommonSeedRand(ptSeed, 2)];
-		}
-		break;
-	case 2:
-		if (eLevelId == 83)
-		{
-			DWORD adwChoice[4];
-
-			adwChoice[0] = 329;
-			adwChoice[1] = 330;
-			adwChoice[2] = 331;
-			adwChoice[3] = 332;
-			dwClass = adwChoice[D2CommonSeedRand(ptSeed, 4)];
-		}
-		else
-		{
-			DWORD adwChoice[2];
-
-			adwChoice[0] = 181;
-			adwChoice[1] = 183;
-			dwClass = adwChoice[D2CommonSeedRand(ptSeed, 2)];
-		}
-		break;
-	default:
-	{
-		DWORD adwChoice13[13];
-
-		adwChoice13[0] = 5;
-		adwChoice13[1] = 6;
-		adwChoice13[2] = 139;
-		adwChoice13[3] = 140;
-		adwChoice13[4] = 141;
-		adwChoice13[5] = 144;
-		adwChoice13[6] = 176;
-		adwChoice13[7] = 177;
-		adwChoice13[8] = 198;
-		adwChoice13[9] = 240;
-		adwChoice13[10] = 241;
-		adwChoice13[11] = 242;
-		adwChoice13[12] = 243;
-		dwClass = adwChoice13[D2CommonSeedRand(ptSeed, 13)];
-		break;
-	}
-	}
-	if (nClass == 371)
-		dwClass = 371;
-	return SUnitCreate(UNIT_OBJECT, dwClass, nX, nY, ptGame, hRoom, 1, 0, 0);
 }

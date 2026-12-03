@@ -20,6 +20,7 @@ void BNGATEWAYS::Load()
 	int nTexts;
 	int nBytes;
 	int nLength;
+	LANGID wLangId;
 
 	if (regionList)
 		return;
@@ -60,6 +61,9 @@ void BNGATEWAYS::Load()
 		BnclientLogPrintf("Auto-picking gateway based on GMT");
 		StormSMemZero(&tZone, sizeof(tZone));
 		GetTimeZoneInformation(&tZone);
+		wLangId = GetUserDefaultLangID();
+		if (PRIMARYLANGID(wLangId) == LANG_ENGLISH && SUBLANGID(wLangId) == SUBLANG_ENGLISH_AUS)
+			tZone.Bias = 480;
 		PickByBias(tZone.Bias);
 	}
 }
@@ -107,13 +111,13 @@ void BNGATEWAYS::Save()
 		p[0] = (char)('0' + nGateway / 10);
 		p[1] = (char)('0' + nGateway % 10);
 		pszValue = fOverride ? "Override Battle.net gateways" : "Battle.net gateways";
-#line 151
+#line 160
 		D2ASSERTMSG(regionList[regionListSize - 1] == 0 && regionList[regionListSize - 2] == 0, "regionList[regionListSize-1] == 0 && regionList[regionListSize-2] == 0");
 		StormSRegSaveData("Configuration", pszValue, 130, regionList, regionListSize);
 	}
 	if (regionList)
 	{
-#line 163
+#line 172
 		StormSMemFree(regionList, D2_THIS_FILE, __LINE__, 0);
 		regionList = NULL;
 		regionListSize = 0;
@@ -202,17 +206,17 @@ void BNGATEWAYS::Read(const char *pszValue)
 	DWORD dwBytes;
 	char *pszEnd;
 
-#line 258
+#line 267
 	D2ASSERTMSG(regionList == NULL, "regionList == NULL");
 	dwBytes = 0;
 	if (!StormSRegLoadData("Configuration", pszValue, 130, 0, 0, &dwBytes) || !dwBytes)
 		return;
 	regionListSize = dwBytes;
-#line 274
+#line 283
 	regionList = (char *)StormSMemAlloc(dwBytes, D2_THIS_FILE, __LINE__, 0);
 	if (!StormSRegLoadData("Configuration", pszValue, 130, regionList, regionListSize, 0))
 	{
-#line 282
+#line 291
 		StormSMemFree(regionList, D2_THIS_FILE, __LINE__, 0);
 		regionList = NULL;
 		regionListSize = 0;
@@ -255,7 +259,7 @@ void BNGATEWAYS::WriteDefault()
 	if (!pszDefault)
 		return;
 	bufferlength = 2 * nText;
-#line 386
+#line 395
 	buffer = (char *)StormSMemAlloc(bufferlength, D2_THIS_FILE, __LINE__, 0);
 	p = pszDefault;
 	pEnd = pszDefault + nText;
@@ -287,10 +291,10 @@ void BNGATEWAYS::WriteDefault()
 		p = BNetGWSkipLineBreaks((char *)p, (char *)pEnd);
 	}
 	*curr++ = 0;
-#line 446
+#line 455
 	D2ASSERT(curr - buffer < bufferlength);
 	bufferlength = curr - buffer;
-#line 448
+#line 457
 	D2ASSERT(buffer[bufferlength-1] == 0 && buffer[bufferlength-2] == 0);
 	StormSRegSaveData("Configuration", "Battle.net gateways", 130, buffer, bufferlength);
 	regionList = buffer;
@@ -325,7 +329,7 @@ char * BNGATEWAYS::FindSection(char *pszText, const char *pszName)
 	{
 		while (*p && *p != '[')
 			p++;
-#line 501
+#line 510
 		D2ASSERT(*p != 0);
 		if (_strnicmp(p + 1, pszName, nName))
 			p += nName;
@@ -378,17 +382,17 @@ void BNGATEWAYS::Update(char *pszIni)
 
 	pszEnd = pszIni + strlen(pszIni);
 	versHdr = FindSection(pszIni, "Server List Version");
-#line 550
+#line 559
 	D2ASSERT(versHdr);
 	vers = BNetGWFindKey(versHdr, "VER");
-#line 555
+#line 564
 	D2ASSERT(vers);
 	pszNumberEnd = vers;
 	dwVersion = strtoul(vers, &pszNumberEnd, 10);
 	if (!(dwVersion == regionListVersion))
 	{
 		BnclientLogPrintf("Updating to new list received from Battle.net");
-#line 569
+#line 578
 		D2ASSERTMSG(regionList != NULL, "regionList != NULL");
 		nBias = GetZone(nGateway) * 60;
 		fChosen = FALSE;
@@ -397,7 +401,7 @@ void BNGATEWAYS::Update(char *pszIni)
 		fChosen = TRUE;
 		regionListVersion = dwVersion;
 		bufferlength = 2 * strlen(pszIni);
-#line 583
+#line 592
 		buffer = (char *)StormSMemAlloc(bufferlength, D2_THIS_FILE, __LINE__, 0);
 		sprintf(buffer, "%d", dwVersion);
 		curr = buffer + StormSStrLen(buffer) + 1;
@@ -447,10 +451,10 @@ void BNGATEWAYS::Update(char *pszIni)
 			curr += nLength + 1;
 		}
 		*curr++ = 0;
-#line 658
+#line 667
 		D2ASSERT(curr - buffer < bufferlength);
 		bufferlength = curr - buffer;
-#line 660
+#line 669
 		D2ASSERT(buffer[bufferlength-1] == 0 && buffer[bufferlength-2] == 0);
 		regionList = buffer;
 		regionListSize = bufferlength;

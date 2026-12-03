@@ -64,7 +64,7 @@ void __fastcall HelpDrawScreen(void)
 
 	if (!UIGetState(21))
 	{
-		UIChangeState(21, 0);
+		UIChangeState(21, 0, 0);
 		sgfHelpMenuWasOpen = TRUE;
 	}
 	for (i = 0; i < 18; i++)
@@ -214,15 +214,15 @@ void __stdcall HelpOnLButtonUp(_PARAMS *ptMsg)
 
 	if (sgfHelpClose && nX >= 525 && nX <= 557 && nY >= 24 && nY <= 56)
 	{
-		UIChangeState(33, 2);
-		if (sgfHelpMenuWasOpen)
-			UIChangeState(21, 1);
+		UIChangeState(33, 2, 0);
+		HelpCloseMenu();
+		ptMsg->dwHandled = 1;
+		ptMsg->dwResult = 0;
+		StormSMsgBreakHandlerChain(ptMsg);
+		return;
 	}
-	else
-	{
-		sgfHelpClose = FALSE;
-		GameButtonsClear();
-	}
+	sgfHelpClose = FALSE;
+	GameButtonsClear();
 	ptMsg->dwHandled = 1;
 	ptMsg->dwResult = 0;
 	StormSMsgBreakHandlerChain(ptMsg);
@@ -230,13 +230,21 @@ void __stdcall HelpOnLButtonUp(_PARAMS *ptMsg)
 
 void __stdcall HelpOnKeyClose(_PARAMS *ptMsg)
 {
-	UIChangeState(33, 1);
-	if (sgfHelpMenuWasOpen)
-		UIChangeState(21, 1);
+	UIChangeState(33, 1, 0);
+	HelpCloseMenu();
 }
 
 void __stdcall HelpOnChar(_PARAMS *ptMsg)
 {
+}
+
+void __fastcall HelpCloseMenu(void)
+{
+	if (sgfHelpMenuWasOpen)
+	{
+		UIChangeState(21, 1, 0);
+		sgfHelpMenuWasOpen = FALSE;
+	}
 }
 
 void __fastcall HelpDrawHint(void)
@@ -254,7 +262,7 @@ void __fastcall HelpDrawHint(void)
 	sgfHelpHintOff = FALSE;
 	if (StormSRegLoadValue("Diablo II", "Help Menu", 1, &dwHelp) && dwHelp)
 	{
-		UIChangeState(34, 1);
+		UIChangeState(34, 1, 0);
 		return;
 	}
 	for (i = 0; i < 18; i++)
@@ -321,8 +329,8 @@ void __stdcall HelpHintOnLButtonUp(_PARAMS *ptMsg)
 		nY = (int)CursorGetY();
 		if (nX < 565 || nX > 600 || nY < 284 || nY > 320)
 			return;
-		UIChangeState(34, 1);
-		UIChangeState(33, 2);
+		UIChangeState(34, 1, 0);
+		UIChangeState(33, 2, 0);
 		StormSRegSaveValue("Diablo II", "Help Menu", 1, 1);
 		sgfHelpHintHeld = FALSE;
 	}

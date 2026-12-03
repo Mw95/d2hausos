@@ -424,7 +424,7 @@ static int PathWFBuildLine(struct TARGETCOORD tFrom, struct TARGETCOORD tTo, int
 int __fastcall PathWFFindLineDetour(PTPATHINFO ptPathInfo)
 {
 	PTPATH ptPath;
-	DWORD adwLine[100];
+	DWORD adwLine[MAXPATHLEN];
 	struct TARGETCOORD tStart;
 	struct TARGETCOORD tFrom;
 	struct TARGETCOORD tTarget;

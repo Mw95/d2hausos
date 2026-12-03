@@ -850,13 +850,13 @@
 #endif
 
 #ifndef D2WinArchiveOpenPlayDisc
-#define D2WinArchiveOpenPlayDisc(pfnRetry) \
-	((BOOL)D2WinOrdinal10164((DWORD)(pfnRetry)))
+#define D2WinArchiveOpenPlayDisc(pfnRetry, fCdRom) \
+	((BOOL)D2WinOrdinal10164((DWORD)(pfnRetry), (DWORD)(fCdRom)))
 #endif
 
 #ifndef D2WinArchiveOpenCinematicsDisc
-#define D2WinArchiveOpenCinematicsDisc(pfnRetry) \
-	((BOOL)D2WinOrdinal10165((DWORD)(pfnRetry)))
+#define D2WinArchiveOpenCinematicsDisc(pfnRetry, fCdRom) \
+	((BOOL)D2WinOrdinal10165((DWORD)(pfnRetry), (DWORD)(fCdRom)))
 #endif
 
 #ifndef D2WinArchiveCloseDiscs

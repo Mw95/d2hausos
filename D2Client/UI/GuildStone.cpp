@@ -550,11 +550,11 @@ static void __fastcall UIGuildStoneDrawMember(DWORD dwMember, int nRow, BOOL fSe
 
 void __fastcall UIGuildStoneOnOpenRequest(void)
 {
-	if (!UIChangeState(27, 0))
+	if (!UIChangeState(27, 0, 0))
 		return;
 	if (!GuildGetData())
 	{
-		UIChangeState(27, 1);
+		UIChangeState(27, 1, 0);
 		MsgSendCommandThreeWords(79, 25, 0, 0);
 		sgdwGuildStoneSent = 1;
 		return;
@@ -572,7 +572,7 @@ void __fastcall UIGuildStoneOnOpenRequest(void)
 	sgdwGuildStoneBusy = 0;
 	GameButtonsRelease();
 	if (UIGetState(10))
-		UIChangeState(10, 1);
+		UIChangeState(10, 1, 0);
 }
 
 void __fastcall UIGuildStoneInitPanel(void)
@@ -844,7 +844,7 @@ void __stdcall UIGuildStoneOnMouseUp(_PARAMS *ptMsg)
 	nY = (int)(ptMsg->dwLParam >> 16);
 	if (sgdwGuildStone1013d888 && nX > 270 && nX < 310 && nY > 384 && nY < 424)
 	{
-		UIChangeState(27, 1);
+		UIChangeState(27, 1, 0);
 		if (!sgdwGuildStoneSent)
 		{
 			MsgSendCommandThreeWords(79, 25, 0, 0);
@@ -919,9 +919,9 @@ void __stdcall UIGuildStoneOnMouseUp(_PARAMS *ptMsg)
 	}
 	else if (sgdwGuildStone1013d898 && sgfGuildStoneLeader && nX > 26 && nX < 75 && nY > 65 && nY < 135)
 	{
-		UIChangeState(27, 1);
+		UIChangeState(27, 1, 0);
 		UIGuildStoneFree();
-		UIChangeState(32, 0);
+		UIChangeState(32, 0, 0);
 	}
 	else if (sgdwGuildStone1013d894 && sgfGuildStoneLeader && nX > 26 && nX < 300 && nY > 226 && nY < 320)
 	{
@@ -1029,7 +1029,7 @@ void __stdcall UIGuildStoneOnKeyClose(_PARAMS *ptMsg)
 		StormSMsgBreakHandlerChain(ptMsg);
 		return;
 	}
-	UIChangeState(27, 1);
+	UIChangeState(27, 1, 0);
 	if (!sgdwGuildStoneSent)
 	{
 		MsgSendCommandThreeWords(79, 25, 0, 0);

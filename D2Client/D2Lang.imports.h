@@ -5,7 +5,7 @@
 
 extern "C"
 {
-	DWORD __fastcall D2LangOrdinal10000(DWORD);
+	DWORD __fastcall D2LangOrdinal10000(DWORD, DWORD);
 	void __fastcall D2LangOrdinal10001(void);
 	DWORD __stdcall D2LangOrdinal10002(DWORD, DWORD);
 	DWORD __fastcall D2LangOrdinal10003(DWORD);

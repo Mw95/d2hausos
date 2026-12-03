@@ -276,8 +276,7 @@ static inline void PlayerPetsCheckSkill(GAME *ptGame, UNIT *hPlayer, PETSET *ptS
 			nSkill = SKILL_FIREGOLEM;
 			break;
 		default:
-#line 320
-			D2ASSERTMSG(FALSE, "Non-Golem unit in Golem pet list!\nTell Ted Bisson!");
+			return;
 		}
 		break;
 	default:
@@ -378,7 +377,7 @@ void __fastcall PlayerPetsSetRemove(GAME *ptGame, PETSET *ptSet, DWORD dwUnitId,
 			D2FREEPOOL(ptGame->pMemPool, ptNode);
 			ptSet->nCurrent--;
 #line 426
-			D2ASSERTMSG(ptSet->nCurrent >= 0, "Too many pets removed from list!\nTell Ted Bisson");
+			D2ASSERTMSG(ptSet->nCurrent >= 0, "Too many pets removed from list!\nTell TAB");
 			return;
 		}
 		ptPrev = ptNode;

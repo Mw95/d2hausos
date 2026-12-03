@@ -2,6 +2,7 @@
 #include "FogLocal.h"
 #include <stdarg.h>
 #include <stdio.h>
+#include <string.h>
 #include "DataArrays.h"
 #include "D2Macros.h"
 
@@ -151,12 +152,3 @@ BYTE * __fastcall DataArraysGetUsed(DATAARRAY *lptDataArray, DWORD dwHandle)
 	return pbElement;
 }
 
-char * __cdecl DataArraysSprintf(char *pszBuffer, const char *pszFormat, ...)
-{
-	va_list pArgs;
-
-	va_start(pArgs, pszFormat);
-	vsprintf(pszBuffer, pszFormat, pArgs);
-	va_end(pArgs);
-	return pszBuffer;
-}

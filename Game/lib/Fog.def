@@ -7,3 +7,6 @@ EXPORTS
     @FogOrdinal10074@8 @10074 NONAME
     @FogOrdinal10147@8 @10147 NONAME
     @FogOrdinal10017@8 @10017 NONAME
+    gcsCriticalSectionTimer DATA
+    gfTimeCriticalSections DATA
+    gqwCriticalSectionTimer DATA

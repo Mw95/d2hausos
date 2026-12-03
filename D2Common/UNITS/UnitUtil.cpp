@@ -2,7 +2,7 @@
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
-
+extern int gnUnitUtilSymPad0; extern int gnUnitUtilSymPad1; extern int gnUnitUtilSymPad2; extern int gnUnitUtilSymPad3; extern int gnUnitUtilSymPad4; extern int gnUnitUtilSymPad5; extern int gnUnitUtilSymPad6; extern int gnUnitUtilSymPad7; extern int gnUnitUtilSymPad8;
 DWORD __stdcall UnitCalcEdgeDistance(HUNIT hUnitA, HUNIT hUnitB);
 DWORD __stdcall UnitGetProximityMetric(HUNIT hUnitA, HUNIT hUnitB);
 int __stdcall UnitUtilGetDistance(void *hUnit, int nX, int nY);
@@ -152,7 +152,7 @@ PTUNIT __stdcall UnitUtilFindOverlappingUnit(PTUNIT hUnit, PFNUNITUTILTEST pfnTe
 	nSrcSize = (int)D2CommonUnitGetSizeX(hUnit);
 	if (nSrcSize == 0)
 		return NULL;
-#line 233
+#line 235
 	D2ASSERT(nSrcSize < 4);
 	return UnitUtilFindUnitInFootprint(hUnit, (PTDUNGEONROOM)D2CommonUnitGetPathRoom(hUnit), (int)D2CommonUnitGetX(hUnit), (int)D2CommonUnitGetY(hUnit), nSrcSize, pfnTest);
 }
@@ -180,8 +180,10 @@ static PTUNIT __fastcall UnitUtilFindUnitInFootprint(PTUNIT hUnit, PTDUNGEONROOM
 	D2ASSERT(nSrcSize < 4);
 	nSrcCells = sgnFootprintCellCount[nSrcSize];
 	pnCell = sgnFootprintCells[0];
+#line 184
+	D2ASSERT(hRoom);
 	D2CommonDungeonRoomGetNear(hRoom, &pppNear, &dwNumNear);
-#line 188
+#line 190
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnTest), "pfnTest");
 	for (i = 0; i < nSrcCells; i++)
 	{
@@ -211,7 +213,7 @@ static PTUNIT __fastcall UnitUtilFindUnitInFootprint(PTUNIT hUnit, PTDUNGEONROOM
 				nTestSize = (int)D2CommonUnitGetSizeX(ptUnit);
 				if (nTestSize == 0)
 					continue;
-#line 204
+#line 206
 				D2ASSERT(nTestSize < 4);
 				nTestCells = sgnFootprintCellCount[nTestSize];
 				pnTest = sgnFootprintCells[0];
@@ -242,11 +244,13 @@ PTUNIT __stdcall UnitUtilFindUnitAtPoint(PTDUNGEONROOM hRoom, int nX, int nY, PF
 	int k;
 	int *pnTest;
 
-#line 264
+#line 266
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnTest), "pfnTest");
 	if (nSize != 1)
 		return UnitUtilFindUnitInFootprint(NULL, hRoom, nX, nY, nSize, pfnTest);
 
+#line 271
+	D2ASSERT(hRoom);
 	D2CommonDungeonRoomGetNear(hRoom, &pppNear, &dwNumNear);
 	for (j = 0; j < dwNumNear; j++)
 	{
@@ -281,7 +285,7 @@ PTUNIT __stdcall UnitUtilFindUnitAtPoint(PTDUNGEONROOM hRoom, int nX, int nY, PF
 			nTestSize = (int)D2CommonUnitGetSizeX(ptUnit);
 			if (nTestSize == 0)
 				continue;
-#line 284
+#line 288
 			D2ASSERT(nTestSize < 4);
 			nTestCells = sgnFootprintCellCount[nTestSize];
 			pnTest = sgnFootprintCells[0];
@@ -299,7 +303,7 @@ PTUNIT __stdcall UnitUtilFindUnitAtPoint(PTDUNGEONROOM hRoom, int nX, int nY, PF
 
 void __fastcall UnitUtilSetTestCallback(UNIT *ptUnit, void *pfnTest, DWORD dwKeptTargetType, DWORD dwKeptTargetId)
 {
-#line 311
+#line 315
 	D2ASSERT(ptUnit);
 	ptUnit->nKeptCmd = (DWORD)pfnTest;
 	ptUnit->dwKeptCmdPending = 1;

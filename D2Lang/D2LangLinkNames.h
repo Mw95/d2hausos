@@ -19,7 +19,7 @@
 #define StrComputeCRC StrComputeCRC_lkuc
 #define StrFormatUnsigned StrFormatUnsigned_cw6y
 #define StrLocaleToDirectory StrLocaleToDirectory_das
-#define StrNewTable StrNewTable_5
+#define StrNewTable StrNewTable_l6
 #define StrGetString StrGetString_p
 #define StrAddMissing StrAddMissing_o
 #define StrDeleteTable StrDeleteTable_xkm6
@@ -30,18 +30,21 @@
 #define sgpbLeadRanges sgpbLeadRanges_sof
 #define sgszSysMapName sgszSysMapName_zu
 #define sgbNumLeadRanges sgbNumLeadRanges_xtk
-#define sgwSuffixTrillions sgwSuffixTrillions_h3g
-#define sgwSuffixThousands sgwSuffixThousands_kwkg
-#define sgwSuffixBillions sgwSuffixBillions_crbo
-#define sgwSuffixMillions sgwSuffixMillions_b1
-#define sgptMissing sgptMissing_u1j
-#define sghStringTable sghStringTable_ywj
-#define sgpUnicode sgpUnicode_liq
-#define sgpUnicodeText sgpUnicodeText_fl
-#define sgnRefCount sgnRefCount_wt9r
-#define sghD2ArchiveData sghD2ArchiveData_nysz
-#define sghD2ArchivePatch sghD2ArchivePatch_om3z
-#define sgbUseLoaded sgbUseLoaded_grbu
-#define sgnUseLanguage sgnUseLanguage_gt0
+#define sgwSuffixTrillions sgwSuffixTrillions_ax9
+#define sgwSuffixThousands sgwSuffixThousands_k1
+#define sgwSuffixBillions sgwSuffixBillions_cruo
+#define sgwSuffixMillions sgwSuffixMillions_a
+#define sgptMissing sgptMissing_ppe
+#define sghStringTable sghStringTable_i82u
+#define sgpUnicode sgpUnicode_aah
+#define sgpUnicodeText sgpUnicodeText_olu4
+#define sghPatchStringTable sghPatchStringTable_g4a
+#define sgpPatchUnicode sgpPatchUnicode_mpjm
+#define sgpPatchUnicodeText sgpPatchUnicodeText_a3
+#define sgnRefCount sgnRefCount_fre5
+#define sghD2ArchiveData sghD2ArchiveData_k1
+#define sghD2ArchivePatch sghD2ArchivePatch_da7l
+#define sgbUseLoaded sgbUseLoaded_h1
+#define sgnUseLanguage sgnUseLanguage_e1yk
 
 #endif

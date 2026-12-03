@@ -6,6 +6,7 @@
 #include <time.h>
 #include <eh.h>
 #include <stdlib.h>
+#include <math.h>
 #include <string.h>
 #include "StormImports.h"
 #include "FogLocalSafesock.h"
@@ -24,6 +25,7 @@ void __fastcall AsyncDataTimeShutdown(void);
 void __fastcall AsyncDataShutdown(void);
 void __fastcall MemPerformanceInit(void);
 void __fastcall CpuLogInfo(void);
+const char * __fastcall SafesockGetLocalAddress(void);
 
 typedef struct _MODULEINFO
 {
@@ -41,11 +43,13 @@ static const char *sgpszErrorLevels[10] =
 	"Assertion Failure", "Halt", "Warning", "Missing Dll", "Registry Error",
 };
 static char sgszAppName[4096] = "Diablo II";
-static char sgszLogFile[4096] = "D2Debug.txt";
-static char sgszLogFileRoot[4096] = "C:\\D2Debug.txt";
-static char sgszLogFileNumbered[4096] = "D2Debug%d.txt";
+static char sgszLogFile[4096] = "D2";
 
+BOOL gfTimeCriticalSections;
+CRITICAL_SECTION gcsCriticalSectionTimer;
+__int64 gqwCriticalSectionTimer[4096];
 ERRORMANAGERSYSINFO gtErrorManagerSysInfo = { 0 };
+static CRITICAL_SECTION sgtLogLock = { 0 };
 static void (__cdecl *sgpfnErrorCallback)(void) = 0;
 static HMODULE sghImageHlp = 0;
 static BOOL sgfInError = 0;
@@ -83,13 +87,55 @@ struct ERRORMANAGERMODULE
 
 static BOOL __fastcall ErrorManagerCrashReport(HANDLE hThread, CONTEXT *ptContext);
 
-static void __fastcall ErrorManagerLogWrite(const char *pszText, BOOL fTimestamp);
-static LONG WINAPI ErrorManagerExceptionFilter(EXCEPTION_POINTERS *ptException);
+static __inline void ErrorManagerLogWrite(const char *pszText, BOOL fTimestamp);
+LONG WINAPI ErrorManagerExceptionFilter(EXCEPTION_POINTERS *ptException);
 static void __fastcall ErrorManagerHexDump(const BYTE *pbData, int nBytes);
 static BOOL __fastcall ErrorManagerStartWatchdog(void);
 static void __cdecl ErrorManagerShutdown(void);
-static BOOL __fastcall ErrorManagerGetModuleDir(char *pszPath, DWORD dwSize);
 char * __cdecl DataArraysSprintf(char *pszBuffer, const char *pszFormat, ...);
+extern "C" DWORD PERFORMANCE_FREQUENCY_TICKS_PER_MILLISEC;
+
+void __fastcall CriticalSectionTimerEnable(BOOL fEnable)
+{
+	gfTimeCriticalSections = fEnable;
+	if (fEnable)
+	{
+		EnterCriticalSection(&gcsCriticalSectionTimer);
+		memset(gqwCriticalSectionTimer, 0, sizeof(gqwCriticalSectionTimer));
+		LeaveCriticalSection(&gcsCriticalSectionTimer);
+	}
+}
+
+void __fastcall CriticalSectionTimerDump(void)
+{
+	FILE *pFile;
+	int nTimer;
+
+	pFile = fopen("c:\\critsect.txt", "wt");
+	if (!pFile)
+		return;
+	fprintf(pFile, "**** TIMED CRITICAL SECTIONS ****\n");
+	fprintf(pFile, "Perf Freq ticks per msec:\t%d\n", PERFORMANCE_FREQUENCY_TICKS_PER_MILLISEC);
+	fprintf(pFile, "TIMER\tTIME\n");
+	EnterCriticalSection(&gcsCriticalSectionTimer);
+	for (nTimer = 0; nTimer < 4096; nTimer++)
+	{
+		if (gqwCriticalSectionTimer[nTimer])
+			fprintf(pFile, "%d\t%I64d\n", nTimer, gqwCriticalSectionTimer[nTimer]);
+	}
+	LeaveCriticalSection(&gcsCriticalSectionTimer);
+	fclose(pFile);
+}
+
+char *__cdecl DataArraysSprintf(char *pszBuffer, const char *pszFormat, ...)
+{
+	va_list pArgs;
+
+	va_start(pArgs, pszFormat);
+	vsprintf(pszBuffer, pszFormat, pArgs);
+	va_end(pArgs);
+	return pszBuffer;
+}
 
 static __inline void sDumpStack(void)
 {
@@ -135,7 +181,7 @@ char * __fastcall ErrorManagerEscapeString(char *destbuf, const char *src, int d
 
 	srcp = src;
 	dst = destbuf;
-#line 143
+#line 187
 	D2ASSERT(destbuf != NULL);
 	if (!src)
 	{
@@ -185,23 +231,26 @@ char * __fastcall ErrorManagerEscapeString(char *destbuf, const char *src, int d
 		bytesleft--;
 	}
 	*dst++ = 0;
-#line 207
+#line 251
 	D2ASSERT(bytesleft >= 0);
-#line 208
+#line 252
 	D2ASSERT(dst - destbuf <= (int) destsize);
 	return destbuf;
 }
 
+extern __inline FILE * __fastcall ErrorManagerOpenLog(SYSTEMTIME *ptTime);
+
 static int __fastcall ErrorManagerOutput(DWORD dwFlags, const char *pszFormat, va_list pArgs)
 {
 	char szBuffer[4096];
-	SYSTEMTIME tTime;
 	int nLength;
 	int nResult;
 
 	szBuffer[0] = 0;
 	if (dwFlags & 4)
 	{
+		SYSTEMTIME tTime;
+
 		GetLocalTime(&tTime);
 		_snprintf(szBuffer, sizeof(szBuffer), "%02d:%02d:%02d.%03d    ", tTime.wHour, tTime.wMinute, tTime.wSecond, tTime.wMilliseconds);
 	}
@@ -256,171 +305,117 @@ ERRORMANAGERSYSINFO * __fastcall ErrorManagerGetSysInfo(void)
 	return gtErrorManagerSysInfo.fValid ? &gtErrorManagerSysInfo : NULL;
 }
 
-static __inline BOOL ErrorManagerModuleDirInline(char *pszPath, DWORD dwSize)
-{
-	int i;
+static __inline BOOL ErrorManagerGetModuleDir(char *pszPath, DWORD dwSize);
 
-	pszPath[0] = 0;
-	if (!GetModuleFileNameA(NULL, pszPath, dwSize))
-		return FALSE;
-	for (i = (int)strlen(pszPath) - 1; i > 0; i--)
+BOOL __fastcall SafesockCreateDirectories(const char *pszPath);
+
+static __inline void ErrorManagerCreateLogDir(char *pszDir)
+{
+	pszDir[0] = 0;
+	if (ErrorManagerGetModuleDir(pszDir, MAX_PATH))
 	{
-		if (pszPath[i] == '\\' || pszPath[i] == '/' || pszPath[i] == ':')
-			break;
+		StormSStrAppend(pszDir, "\\", MAX_PATH);
+		SafesockCreateDirectories(pszDir);
 	}
-	if (i <= 0)
-		return FALSE;
-	if (pszPath[i] == ':')
-		i++;
-	pszPath[i] = 0;
-	return TRUE;
 }
 
-void __fastcall ErrorManagerRotateLogs(void);
+#define GREGORIAN_START	(15 + 31L * (10 + 12L * 1582))
 
-void __fastcall ErrorManagerSetLogName(const char *pszName)
+extern __inline long __fastcall ErrorManagerGetDayNumber(int nYear, int nMonth, int nDay)
 {
-	char szDir[MAX_PATH];
-	FILE *pFile;
+	long nDayNumber;
+	int nCentury;
+	int nY;
+	int nM;
 
-	if (ErrorManagerModuleDirInline(szDir, sizeof(szDir)))
-		sprintf(sgszLogFile, "%s\\%s.txt", szDir, pszName);
+	nY = nYear;
+	if (nY == 0)
+		return 0;
+	if (nY < 0)
+		++nY;
+	if (nMonth > 2)
+		nM = nMonth + 1;
 	else
-		strcpy(sgszLogFile, pszName);
-	sprintf(sgszLogFileRoot, "C:\\%s", pszName);
-	sprintf(sgszLogFileNumbered, "%s%%d.txt", pszName);
-	ErrorManagerRotateLogs();
-	pFile = fopen(sgszLogFile, "w");
-	if (!pFile)
 	{
-		pFile = fopen(sgszLogFileRoot, "w");
-		if (!pFile)
-			exit(-1);
+		--nY;
+		nM = nMonth + 13;
 	}
-	fclose(pFile);
+	nDayNumber = (long)(floor(365.25 * nY) + floor(30.6001 * nM) + nDay + 1720995);
+	if (nDay + 31L * (nMonth + 12L * nYear) >= GREGORIAN_START)
+	{
+		nCentury = (int)(0.01 * nY);
+		nDayNumber += 2 - nCentury + (int)(0.25 * nCentury);
+	}
+	return nDayNumber;
 }
 
-void __fastcall ErrorManagerRotateLogs(void)
+void __fastcall ErrorManagerGetDate(long nDayNumber, int *pnYear, int *pnMonth, int *pnDay)
+{
+	long nA;
+	long nAlpha;
+	long nB;
+	long nC;
+	long nD;
+	long nE;
+
+	if (nDayNumber >= GREGORIAN_START)
+	{
+		nAlpha = (long)(((double)(nDayNumber - 1867216) - 0.25) / 36524.25);
+		nA = nDayNumber + 1 + nAlpha - (long)(0.25 * nAlpha);
+	}
+	else
+		nA = nDayNumber;
+	nB = nA + 1524;
+	nC = (long)(6680.0 + ((double)(nB - 2439870) - 122.1) / 365.25);
+	nD = (long)(365 * nC + (0.25 * nC));
+	nE = (long)((nB - nD) / 30.6001);
+	*pnDay = nB - nD - (long)(30.6001 * nE);
+	*pnMonth = nE - 1;
+	if (*pnMonth > 12)
+		*pnMonth -= 12;
+	*pnYear = nC - 4715;
+	if (*pnMonth > 2)
+		--(*pnYear);
+	if (*pnYear <= 0)
+		--(*pnYear);
+}
+
+extern __inline void __fastcall ErrorManagerDeleteOldLogs(const char *pszName)
 {
 	SYSTEMTIME tTime;
 	char szDir[MAX_PATH];
-	char szNew[4096];
-	char szMessage[1024];
-	char szNewName[4096];
-	char szOld[4096];
-	char szOldName[4096];
-	FILE *pFile;
+	char szPath[MAX_PATH];
+	long nDayNumber;
+	int nYear;
+	int nMonth;
+	int nDay;
 	int i;
 
-	if (ErrorManagerModuleDirInline(szDir, sizeof(szDir)))
-		strcat(szDir, "\\");
-	else
-		szDir[0] = 0;
 	GetLocalTime(&tTime);
-
-	for (i = 4; i >= 1; i--)
+	ErrorManagerCreateLogDir(szDir);
+	nYear = tTime.wYear;
+	nMonth = tTime.wMonth;
+	nDay = tTime.wDay;
+	nDayNumber = ErrorManagerGetDayNumber(nYear, nMonth, nDay);
+	nDayNumber -= 5;
+	for (i = 0; i < 10; i++)
 	{
-		sprintf(szOldName, sgszLogFileNumbered, i);
-		sprintf(szOld, "%s%s", szDir, szOldName);
-		pFile = fopen(szOld, "r");
-		if (pFile)
-		{
-			fclose(pFile);
-			sprintf(szNewName, sgszLogFileNumbered, i + 1);
-			sprintf(szNew, "%s%s", szDir, szNewName);
-			DeleteFileA(szNew);
-			MoveFileA(szOld, szNew);
-		}
+		ErrorManagerGetDate(nDayNumber, &nYear, &nMonth, &nDay);
+		sprintf(szPath, "%s%s%02d%02d%02d.txt", szDir, pszName, nYear % 100, nMonth, nDay);
+		DeleteFileA(szPath);
+		nDayNumber--;
 	}
-	sprintf(szNewName, sgszLogFileNumbered, 1);
-	sprintf(szNew, "%s%s", szDir, szNewName);
-	DeleteFileA(szNew);
-	MoveFileA(sgszLogFile, szNew);
-	sprintf(szMessage, "MoveFile: %s to %s\n", sgszLogFile, szNew);
-	OutputDebugStringA(szMessage);
 }
 
-void __fastcall ErrorManagerInit(const char *pszAppName, void (__cdecl *pfnCallback)(void))
+void __fastcall ErrorManagerLogHeader(void)
 {
-	MEMORYSTATUS tMemory;
-	char szSystem[256];
-	char szLine[4096];
-	DWORD dwTrace;
-	float flVersion;
-	FILE *pFile;
-	int i;
+	SYSTEMTIME tTime;
+	char szDir[MAX_PATH];
+	char szSystem[4096];
 
-	dwTrace = 0;
-	if (sgfErrorManagerInit)
-		return;
-	sgfErrorManagerInit = TRUE;
-	AsyncDataTimeInit();
-	StormSRegLoadValue("Diablo II", "TraceUnfreedMemory", 0, &dwTrace);
-	gdwTraceUnfreedMemory = dwTrace;
-	MemPoolSystemInit(NULL, 262144, 32768);
-	SetUnhandledExceptionFilter(ErrorManagerExceptionFilter);
-	MemPerformanceInit();
-	for (i = 0; i < 32; i++)
-	{
-#line 543
-		D2ASSERT(gdwBitMasks[i] == (DWORD)(1 << i));
-#line 544
-		D2ASSERT(gdwInvBitMasks[i] == ~(DWORD)(1 << i));
-	}
-	{
-		OSVERSIONINFOA tVersion;
-
-		tVersion.dwOSVersionInfoSize = sizeof(tVersion);
-		if (GetVersionExA(&tVersion))
-		{
-			flVersion = (float)tVersion.dwMinorVersion;
-			while (flVersion > 1.0f)
-				flVersion *= 0.1f;
-			flVersion *= 0.01f;
-			gtErrorManagerSysInfo.flVersion = flVersion + (float)tVersion.dwMajorVersion;
-			switch (tVersion.dwPlatformId)
-			{
-			case VER_PLATFORM_WIN32_NT:
-				gtErrorManagerSysInfo.dwOsType = 3;
-				if (tVersion.dwMajorVersion == 5)
-					gtErrorManagerSysInfo.dwOsType = 4;
-				break;
-			case VER_PLATFORM_WIN32_WINDOWS:
-				gtErrorManagerSysInfo.dwOsType = 1;
-				if (tVersion.dwMinorVersion > 0)
-					gtErrorManagerSysInfo.dwOsType = 2;
-				break;
-			default:
-				gtErrorManagerSysInfo.dwOsType = 0;
-			}
-		}
-	}
-	GlobalMemoryStatus(&tMemory);
-	gtErrorManagerSysInfo.dwTotalPhysMemory = tMemory.dwTotalPhys;
-	GetSystemInfo(&gtErrorManagerSysInfo.tSystemInfo);
-	gtErrorManagerSysInfo.fValid = TRUE;
-	strcpy(sgszAppName, pszAppName);
-	{
-		char szDir[MAX_PATH];
-
-		if (ErrorManagerGetModuleDir(szDir, sizeof(szDir)))
-			sprintf(sgszLogFile, "%s\\%s.txt", szDir, "D2Debug");
-		else
-			strcpy(sgszLogFile, "D2Debug");
-	}
-	sprintf(sgszLogFileRoot, "C:\\%s", "D2Debug");
-	sprintf(sgszLogFileNumbered, "%s%%d.txt", "D2Debug");
-	ErrorManagerRotateLogs();
-	pFile = fopen(sgszLogFile, "w");
-	if (!pFile)
-	{
-		pFile = fopen(sgszLogFileRoot, "w");
-		if (!pFile)
-			exit(-1);
-	}
-	fclose(pFile);
-	atexit(ErrorManagerShutdown);
-	sgpfnErrorCallback = pfnCallback;
+	FogErrorManagerLog("------------------------------------------------------");
+	GetLocalTime(&tTime);
+	FogErrorManagerLog("%02d/%02d/%04d  %02d:%02d:%02d\n", tTime.wDay, tTime.wMonth, tTime.wYear, tTime.wHour, tTime.wMinute, tTime.wSecond);
 	switch (gtErrorManagerSysInfo.dwOsType)
 	{
 	case 1:
@@ -439,13 +434,99 @@ void __fastcall ErrorManagerInit(const char *pszAppName, void (__cdecl *pfnCallb
 		strcpy(szSystem, "MacOS");
 		break;
 	}
-	sprintf(szLine, "%s running under %s (Version %.3f)\n", sgszAppName, szSystem, (double)gtErrorManagerSysInfo.flVersion);
-	ErrorManagerLogWrite(szLine, TRUE);
+	FogErrorManagerLog("%s running under %s (Version %.3f)\n", sgszAppName, szSystem, (double)gtErrorManagerSysInfo.flVersion);
 	CpuLogInfo();
-	ErrorManagerLogWrite(DataArraysSprintf(szLine, "Total Physical Memory: %.2f MB\n", gtErrorManagerSysInfo.dwTotalPhysMemory / 1048576.0f), FALSE);
-	ErrorManagerLogWrite(DataArraysSprintf(szLine, "Application Path: %s\n", __argv[0]), FALSE);
+	FogErrorManagerLog("Total Physical Memory: %.2fMB\n", gtErrorManagerSysInfo.dwTotalPhysMemory / 1048576.0f);
+	if (ErrorManagerGetModuleDir(szDir, sizeof(szDir)))
+		FogErrorManagerLog("Application Path: %s\n", szDir);
+	FogErrorManagerLog("Local IP: %s\n", SafesockGetLocalAddress());
+	FogErrorManagerLog("------------------------------------------------------\n\n");
+}
+
+extern __inline void __fastcall ErrorManagerSetLogName(const char *pszName)
+{
+	SYSTEMTIME tTime;
+	char szDir[MAX_PATH];
+
+	GetLocalTime(&tTime);
+	ErrorManagerCreateLogDir(szDir);
+	StormSStrPrintf(sgszLogFile, MAX_PATH, "%s\\%s", szDir, pszName);
+	ErrorManagerDeleteOldLogs(pszName);
+	ErrorManagerLogHeader();
+}
+
+static __inline void ErrorManagerSetCallback(void (__cdecl *pfnCallback)(void))
+{
+	sgpfnErrorCallback = pfnCallback;
+}
+
+static __inline void ErrorManagerInitSysInfo(void)
+{
+	OSVERSIONINFOA tVersion;
+	MEMORYSTATUS tMemory;
+	float flVersion;
+
+	tVersion.dwOSVersionInfoSize = sizeof(tVersion);
+	if (GetVersionExA(&tVersion))
+	{
+		flVersion = (float)tVersion.dwMinorVersion;
+		while (flVersion > 1.0f)
+			flVersion *= 0.1f;
+		flVersion *= 0.01f;
+		gtErrorManagerSysInfo.flVersion = flVersion + (float)tVersion.dwMajorVersion;
+		switch (tVersion.dwPlatformId)
+		{
+		case VER_PLATFORM_WIN32_NT:
+			gtErrorManagerSysInfo.dwOsType = 3;
+			if (tVersion.dwMajorVersion == 5)
+				gtErrorManagerSysInfo.dwOsType = 4;
+			break;
+		case VER_PLATFORM_WIN32_WINDOWS:
+			gtErrorManagerSysInfo.dwOsType = 1;
+			if (tVersion.dwMinorVersion > 0)
+				gtErrorManagerSysInfo.dwOsType = 2;
+			break;
+		default:
+			gtErrorManagerSysInfo.dwOsType = 0;
+		}
+	}
+	GlobalMemoryStatus(&tMemory);
+	gtErrorManagerSysInfo.dwTotalPhysMemory = tMemory.dwTotalPhys;
+	GetSystemInfo(&gtErrorManagerSysInfo.tSystemInfo);
+	gtErrorManagerSysInfo.fValid = TRUE;
+}
+
+void __fastcall ErrorManagerInit(const char *pszAppName, void (__cdecl *pfnCallback)(void))
+{
+	DWORD dwTrace;
+	int i;
+
+	dwTrace = 0;
+	if (sgfErrorManagerInit)
+		return;
+	InitializeCriticalSection(&gcsCriticalSectionTimer);
+	memset(gqwCriticalSectionTimer, 0, 2048);
+	InitializeCriticalSection(&sgtLogLock);
+	sgfErrorManagerInit = TRUE;
+	AsyncDataTimeInit();
+	StormSRegLoadValue("Diablo II", "TraceUnfreedMemory", 0, &dwTrace);
+	gdwTraceUnfreedMemory = dwTrace;
+	MemPoolSystemInit(NULL, "Global Pool System", 262144, 32768);
+	SetUnhandledExceptionFilter(ErrorManagerExceptionFilter);
+	MemPerformanceInit();
+	for (i = 0; i < 32; i++)
+	{
+#line 721
+		D2ASSERT(gdwBitMasks[i] == (DWORD)(1 << i));
+#line 722
+		D2ASSERT(gdwInvBitMasks[i] == ~(DWORD)(1 << i));
+	}
+	ErrorManagerInitSysInfo();
+	strcpy(sgszAppName, pszAppName);
+	ErrorManagerSetLogName("D2");
+	atexit(ErrorManagerShutdown);
+	ErrorManagerSetCallback(pfnCallback);
 	ErrorManagerStartWatchdog();
-	ErrorManagerLogWrite("----------------------------------------------\n\n", FALSE);
 }
 
 void __fastcall ErrorManagerSetExceptionFilter(void)
@@ -463,10 +544,11 @@ static void __cdecl ErrorManagerShutdown(void)
 		FreeLibrary(sghImageHlp);
 		sghImageHlp = NULL;
 	}
+	DeleteCriticalSection(&sgtLogLock);
 	AsyncDataTimeShutdown();
 }
 
-static LONG WINAPI ErrorManagerExceptionFilter(EXCEPTION_POINTERS *ptException)
+LONG WINAPI ErrorManagerExceptionFilter(EXCEPTION_POINTERS *ptException)
 {
 	char szName[256];
 	char szTitle[256];
@@ -632,6 +714,8 @@ void __cdecl ErrorManagerLog(const char *pszFormat, ...)
 	char szText[4096];
 	char szLine[4096];
 	va_list pArgs;
+	SYSTEMTIME tTime;
+	FILE *pFile;
 
 	if (!pszFormat)
 		return;
@@ -639,13 +723,23 @@ void __cdecl ErrorManagerLog(const char *pszFormat, ...)
 	vsprintf(szText, pszFormat, pArgs);
 	va_end(pArgs);
 	sprintf(szLine, "%s\n", szText);
-	ErrorManagerLogWrite(szLine, FALSE);
+	EnterCriticalSection(&sgtLogLock);
+	pFile = ErrorManagerOpenLog(&tTime);
+	if (pFile)
+	{
+		fprintf(pFile, "%02d.%02d.%02d %02d:%02d:%02d  ", tTime.wYear, tTime.wMonth, tTime.wDay, tTime.wHour, tTime.wMinute, tTime.wSecond);
+		fprintf(pFile, szLine);
+		fclose(pFile);
+	}
+	LeaveCriticalSection(&sgtLogLock);
 }
 
 void __cdecl ErrorManagerLogText(const char *pszFormat, ...)
 {
 	char szText[4096];
 	va_list pArgs;
+	SYSTEMTIME tTime;
+	FILE *pFile;
 
 	if (!pszFormat)
 		return;
@@ -653,7 +747,14 @@ void __cdecl ErrorManagerLogText(const char *pszFormat, ...)
 	_vsnprintf(szText, sizeof(szText), pszFormat, pArgs);
 	va_end(pArgs);
 	szText[sizeof(szText) - 1] = 0;
-	ErrorManagerLogWrite(szText, FALSE);
+	EnterCriticalSection(&sgtLogLock);
+	pFile = ErrorManagerOpenLog(&tTime);
+	if (pFile)
+	{
+		fprintf(pFile, szText);
+		fclose(pFile);
+	}
+	LeaveCriticalSection(&sgtLogLock);
 }
 
 BOOL __fastcall ErrorManagerIsInError(void)
@@ -661,50 +762,43 @@ BOOL __fastcall ErrorManagerIsInError(void)
 	return sgfInError;
 }
 
-static void __fastcall ErrorManagerLogWrite(const char *pszText, BOOL fTimestamp)
+extern __inline FILE * __fastcall ErrorManagerOpenLog(SYSTEMTIME *ptTime)
 {
-	FILE *pFile;
-	long tNow;
-	struct tm *ptTime;
-	struct tm tZero;
+	char szPath[260];
 
-	pFile = fopen(sgszLogFile, "a");
-	if (!pFile)
+	GetLocalTime(ptTime);
+	sprintf(szPath, "%s%02d%02d%02d.txt", sgszLogFile, ptTime->wYear % 100, ptTime->wMonth, ptTime->wDay);
+	return fopen(szPath, "a");
+}
+
+static __inline void ErrorManagerLogWrite(const char *pszText, BOOL fTimestamp)
+{
+	SYSTEMTIME tTime;
+	FILE *pFile;
+
+	EnterCriticalSection(&sgtLogLock);
+	pFile = ErrorManagerOpenLog(&tTime);
+	if (pFile)
 	{
-		pFile = fopen(sgszLogFileRoot, "a");
-		if (!pFile)
-			return;
+		if (fTimestamp)
+			fprintf(pFile, "%02d.%02d.%02d %02d:%02d:%02d  ", tTime.wYear, tTime.wMonth, tTime.wDay, tTime.wHour, tTime.wMinute, tTime.wSecond);
+		fprintf(pFile, pszText);
+		fclose(pFile);
 	}
-	if (fTimestamp)
-	{
-		time(&tNow);
-		ptTime = localtime(&tNow);
-		if (!ptTime)
-		{
-			ptTime = &tZero;
-			memset(ptTime, 0, sizeof(*ptTime));
-		}
-		ptTime->tm_year %= 100;
-		fprintf(pFile, "%02d.%02d.%02d %02d:%02d:%02d  ", ptTime->tm_mon + 1, ptTime->tm_mday, ptTime->tm_year, ptTime->tm_hour, ptTime->tm_min, ptTime->tm_sec);
-	}
-	fprintf(pFile, pszText);
-	fclose(pFile);
+	LeaveCriticalSection(&sgtLogLock);
 }
 
 static void __fastcall ErrorManagerHexDump(const BYTE *pbData, int nBytes)
 {
 	FILE *pFile;
+	SYSTEMTIME tTime;
 	UINT nLine;
 	UINT i;
 	char c;
 
-	pFile = fopen(sgszLogFile, "a");
+	pFile = ErrorManagerOpenLog(&tTime);
 	if (!pFile)
-	{
-		pFile = fopen(sgszLogFileRoot, "a");
-		if (!pFile)
-			return;
-	}
+		return;
 	while ((UINT)nBytes > 0)
 	{
 		nLine = nBytes;
@@ -806,7 +900,7 @@ static BOOL __fastcall ErrorManagerStartWatchdog(void)
 	return TRUE;
 }
 
-static BOOL __fastcall ErrorManagerGetModuleDir(char *pszPath, DWORD dwSize)
+static __inline BOOL ErrorManagerGetModuleDir(char *pszPath, DWORD dwSize)
 {
 	int i;
 
@@ -835,7 +929,7 @@ static __inline void ErrorManagerFreeModules(ERRORMANAGERMODULE *ptModule)
 	{
 		ptNext = ptModule->ptNext;
 		pMemory = ptModule;
-#line 1674
+#line 1827
 		MemPoolFree(NULL, &pMemory, D2_THIS_FILE, __LINE__);
 		ptModule = ptNext;
 	}
@@ -1105,7 +1199,7 @@ static ERRORMANAGERMODULE * __fastcall ErrorManagerListModulesToolhelp(DWORD dwP
 		do
 		{
 			FogErrorManagerLog("[Module Entry]  Base Addr:%08lXh  Base Size:%9lu   Name:%-15.15s  Path:%s", tEntry.modBaseAddr, tEntry.modBaseSize, tEntry.szModule, tEntry.szExePath);
-#line 1765
+#line 1918
 			ptModule = (ERRORMANAGERMODULE *)MemPoolAlloc(NULL, 528, D2_THIS_FILE, __LINE__); if (!ptModule) FogErrorManagerReport(2, D2_THIS_FILE, __LINE__, "");
 
 			for (i = 0; i < (int)(sizeof(ERRORMANAGERMODULE) / 4); i++)
@@ -1176,7 +1270,7 @@ static ERRORMANAGERMODULE * __fastcall ErrorManagerListModulesPsapi(DWORD dwProc
 		if (!pfnGetBaseName(hProcess, ahModules[i], szName, 255))
 			goto BaseNameFailed;
 		FogErrorManagerLog("[Module Entry]  Base Addr:%08lXh  Base Size:%9lu   Name:%-15.15s  Path:%s\n", tInfo.lpBaseOfDll, tInfo.SizeOfImage, szName, szPath);
-#line 1873
+#line 2026
 		ptModule = (ERRORMANAGERMODULE *)MemPoolAlloc(NULL, 528, D2_THIS_FILE, __LINE__); if (!ptModule) FogErrorManagerReport(2, D2_THIS_FILE, __LINE__, "");
 		for (k = 0; k < (int)(sizeof(ERRORMANAGERMODULE) / 4); k++)
 			((DWORD *)ptModule)[k] = 0;

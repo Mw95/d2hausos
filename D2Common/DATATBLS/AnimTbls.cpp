@@ -43,18 +43,18 @@ void __fastcall AnimTblsFree(PTANIMDATATBL ptTbl)
 {
 	if (ptTbl)
 	{
-#line 188
-		D2FREEPOOL(NULL, ptTbl->pBuffer);
-#line 189
+#line 190
+		D2FREE2(ptTbl->pBuffer);
+#line 191
 		D2FREEPOOL(NULL, ptTbl);
 	}
 }
 
 static __inline BOOL AnimTblsCompareNames(DWORD *pdwName1, DWORD *pdwName2)
 {
-#line 215
+#line 217
 	D2ASSERT(StringLength((LPCTSTR)pdwName1) <= 8);
-#line 216
+#line 218
 	D2ASSERT(StringLength((LPCTSTR)pdwName2) <= 8);
 	return pdwName1[0] == pdwName2[0] && pdwName1[1] == pdwName2[1];
 }
@@ -146,7 +146,7 @@ void __stdcall AnimTblsSetUnitAnimSpeed(PTUNIT hUnit, DWORD dwSpeed)
 		ptFound->dwSpeed = dwSpeed;
 		return;
 	}
-#line 304
+#line 306
 	D2FATAL("DataTablesUnitAnimInfoDebugSet");
 }
 
@@ -182,7 +182,7 @@ void __stdcall AnimTblsGetAnimInfo(char *pszName, DWORD *pdwFrames, DWORD *pdwSp
 		}
 		ptRec++;
 	}
-#line 345
+#line 347
 	if (ptInfo) {
 		*pdwFrames = ptInfo->dwFrames;
 		*pdwSpeed = ptInfo->dwSpeed;
@@ -192,9 +192,9 @@ void __stdcall AnimTblsGetAnimInfo(char *pszName, DWORD *pdwFrames, DWORD *pdwSp
 				break;
 		}
 		*pdwFirstFrame = i; return; }
-#line 345
+#line 347
 	D2ASSERT(ptInfo);
 }
-#line 355
+#line 357
 
 extern const char *const gcpszModuleFile = "D2Com.dll";

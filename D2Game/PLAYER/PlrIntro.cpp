@@ -86,18 +86,18 @@ PLRINTRO * __fastcall PlrIntroNew(GAME *ptGame)
 	BITBUFFER *ptBits;
 	DWORD *pdwData;
 
-#line 186
+#line 195
 	ptIntro = (PLRINTRO *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(PLRINTRO));
-#line 187
+#line 196
 	ptBits = (BITBUFFER *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(BITBUFFER));
-#line 188
+#line 197
 	pdwData = (DWORD *)D2ALLOCPOOL(ptGame->pMemPool, 8);
 	memset(pdwData, 0, 8);
 	FogBitManipInitBuffer(ptBits, pdwData, 8);
 	ptIntro->ptBits0 = ptBits;
-#line 193
+#line 202
 	ptBits = (BITBUFFER *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(BITBUFFER));
-#line 194
+#line 203
 	pdwData = (DWORD *)D2ALLOCPOOL(ptGame->pMemPool, 8);
 	memset(pdwData, 0, 8);
 	FogBitManipInitBuffer(ptBits, pdwData, 8);
@@ -109,21 +109,21 @@ void __fastcall PlrIntroFree(GAME *ptGame, PLRINTRO *ptIntro)
 {
 	if (ptIntro->ptBits0)
 	{
-#line 209
+#line 218
 		D2FREEPOOL(ptGame->pMemPool, ptIntro->ptBits0->pbData);
-#line 210
+#line 219
 		D2FREEPOOL(ptGame->pMemPool, ptIntro->ptBits0);
 		ptIntro->ptBits0 = NULL;
 	}
 	if (ptIntro->ptBits1)
 	{
-#line 215
+#line 224
 		D2FREEPOOL(ptGame->pMemPool, ptIntro->ptBits1->pbData);
-#line 216
+#line 225
 		D2FREEPOOL(ptGame->pMemPool, ptIntro->ptBits1);
 		ptIntro->ptBits1 = NULL;
 	}
-#line 219
+#line 228
 	D2FREEPOOL(ptGame->pMemPool, ptIntro);
 }
 

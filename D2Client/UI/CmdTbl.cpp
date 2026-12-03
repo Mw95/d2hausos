@@ -153,43 +153,42 @@ static BOOL sgfCmdRegistered = 0;
 static BOOL sgfCmdLiftRegistered = 0;
 
 static void __fastcall UICmdTblSetMouseFunctions(void);
+static HANDLE __fastcall UICmdTblOpenKeyFile(DWORD dwDesiredAccess, DWORD dwCreationDisposition);
 static void __fastcall UICmdTblWriteKeyFile(void);
 static void __fastcall UICmdTblLoadDefaultKeys(void);
 void __fastcall UICmdTblOnDefaultButton(void);
 
 static void __cdecl UICmdTblOnCharacter(void)
 {
-	sgfUi101436d4 = TRUE;
-	UIChangeState(2, 2);
+	UIChangeState(2, 2, 1);
 }
 
 static void __cdecl UICmdTblOnInventory(void)
 {
-	sgfUi101436d8 = TRUE;
-	UIChangeState(1, 2);
+	UIChangeState(1, 2, 1);
 }
 
 static void __cdecl UICmdTblOnParty(void)
 {
 	if (GameGetGameType())
-		UIChangeState(22, 2);
+		UIChangeState(22, 2, 1);
 }
 
 static void __cdecl UICmdTblOnMessageLog(void)
 {
-	UIChangeState(24, 2);
+	UIChangeState(24, 2, 0);
 }
 
 static void __cdecl UICmdTblOnQuestLog(void)
 {
 	if (!GameGetLeave() && !UnitTestNoControlUnitOrDead())
-		UIQuestLogTogglePanel();
+		UIQuestLogTogglePanel(1);
 }
 
 static void __cdecl UICmdTblOnChat(void)
 {
 	if (!GameGetLeave() && !UnitTestNoControlUnitOrDead())
-		UIChangeState(5, 2);
+		UIChangeState(5, 2, 0);
 }
 
 static void __cdecl UICmdTblOnHelp(void)
@@ -198,7 +197,7 @@ static void __cdecl UICmdTblOnHelp(void)
 
 	if (GameGetLeave() || UnitTestNoControlUnitOrDead())
 		return;
-	UIChangeState(33, 2);
+	UIChangeState(33, 2, 0);
 	if (!StormSRegLoadValue("Diablo II", "Help Menu", 1, &dwHelp) || !dwHelp)
 	{
 		dwHelp = 1;
@@ -208,7 +207,7 @@ static void __cdecl UICmdTblOnHelp(void)
 
 static void __cdecl UICmdTblOnAutoMap(void)
 {
-	UIChangeState(10, 2);
+	UIChangeState(10, 2, 0);
 	if (!UIGetState(10))
 		UIAutomapResetOffset(0);
 }
@@ -235,13 +234,12 @@ static void __cdecl UICmdTblOnAutoMapNames(void)
 
 static void __cdecl UICmdTblOnSkillTree(void)
 {
-	sgfUi101436d0 = TRUE;
-	UIChangeState(4, 2);
+	UIChangeState(4, 2, 1);
 }
 
 static void __cdecl UICmdTblOnSkillPick(void)
 {
-	UIChangeState(3, 2);
+	UIChangeState(3, 2, 0);
 	UISpellselSetLeftShown(0);
 }
 
@@ -335,7 +333,7 @@ void __cdecl UICmdTblOnBeltShow(void)
 		return;
 	hItem = D2CommonINVENTORYGetLocSlot(ptPlayer->ptInventory, 8);
 	if (hItem && D2CommonITEMSGetType(hItem) == 19)
-		UIChangeState(31, 2);
+		UIChangeState(31, 2, 0);
 }
 
 static void __cdecl UICmdTblOnBeltBoxOne(void)
@@ -420,7 +418,7 @@ static void __cdecl UICmdTblOnStandStill(void)
 
 static void __cdecl UICmdTblOnShowItems(void)
 {
-	UIChangeState(13, 0);
+	UIChangeState(13, 0, 0);
 }
 
 static void __cdecl UICmdTblOnClearScreen(void)
@@ -434,7 +432,7 @@ static void __cdecl UICmdTblOnGameMenu(void)
 		return;
 	if (UIGetState(9))
 		UIRestartCloseMenu(1);
-	else
+	else if (!UICloseOpenPanels(0, 1))
 		UIRestartOpenMenu(1, 0);
 }
 
@@ -477,7 +475,7 @@ static void __cdecl UICmdTblOnStandStillLift(void)
 
 static void __cdecl UICmdTblOnShowItemsLift(void)
 {
-	UIChangeState(13, 1);
+	UIChangeState(13, 1, 0);
 	SelectClear();
 }
 
@@ -600,7 +598,7 @@ void __fastcall UICmdTblOnMouseThirdDown(void)
 {
 	if (sgpfnMouse3DownFn)
 	{
-#line 751
+#line 774
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouse3DownFn), "sgpfnMouse3DownFn");
 		sgpfnMouse3DownFn();
 	}
@@ -610,7 +608,7 @@ void __fastcall UICmdTblOnMouseThirdLift(void)
 {
 	if (sgpfnMouse3LiftFn)
 	{
-#line 763
+#line 786
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouse3LiftFn), "sgpfnMouse3LiftFn");
 		sgpfnMouse3LiftFn();
 	}
@@ -620,7 +618,7 @@ void __fastcall UICmdTblOnMouseFourthDown(void)
 {
 	if (sgpfnMouse4DownFn)
 	{
-#line 774
+#line 797
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouse4DownFn), "sgpfnMouse4DownFn");
 		sgpfnMouse4DownFn();
 	}
@@ -630,7 +628,7 @@ void __fastcall UICmdTblOnMouseFourthLift(void)
 {
 	if (sgpfnMouse4LiftFn)
 	{
-#line 787
+#line 810
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouse4LiftFn), "sgpfnMouse4LiftFn");
 		sgpfnMouse4LiftFn();
 	}
@@ -640,7 +638,7 @@ void __fastcall UICmdTblOnMouseFifthDown(void)
 {
 	if (sgpfnMouse5DownFn)
 	{
-#line 799
+#line 822
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouse5DownFn), "sgpfnMouse5DownFn");
 		sgpfnMouse5DownFn();
 	}
@@ -650,7 +648,7 @@ void __fastcall UICmdTblOnMouseFifthLift(void)
 {
 	if (sgpfnMouse5LiftFn)
 	{
-#line 811
+#line 834
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouse5LiftFn), "sgpfnMouse5LiftFn");
 		sgpfnMouse5LiftFn();
 	}
@@ -662,7 +660,7 @@ void __fastcall UICmdTblOnMouseWheel(int nNotches)
 	{
 		if (sgpfnMouseWheelUpFn)
 		{
-#line 825
+#line 848
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouseWheelUpFn), "sgpfnMouseWheelUpFn");
 			sgpfnMouseWheelUpFn();
 		}
@@ -671,7 +669,7 @@ void __fastcall UICmdTblOnMouseWheel(int nNotches)
 	{
 		if (sgpfnMouseWheelDownFn)
 		{
-#line 833
+#line 856
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouseWheelDownFn), "sgpfnMouseWheelDownFn");
 			sgpfnMouseWheelDownFn();
 		}
@@ -680,21 +678,19 @@ void __fastcall UICmdTblOnMouseWheel(int nNotches)
 
 static void __fastcall UICmdTblLoadPlayerKeys(void)
 {
-	char szDirectory[MAX_PATH] = "";
-	char szPath[MAX_PATH] = "";
-	CMDKEYFILE tFile;
 	DWORD hFile;
 	BOOL fFound;
 	BOOL fLoaded;
 	BOOL fBad;
 	int i, j;
 
-	FogSafesockGetSavePath(szDirectory, MAX_PATH);
-	sprintf(szPath, "%s%s.key", szDirectory, gszPlrName);
 	fLoaded = FALSE;
-	hFile = (DWORD)FogSafesockCreateFile(szPath, GENERIC_READ, 0, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+	hFile = (DWORD)UICmdTblOpenKeyFile(GENERIC_READ, OPEN_EXISTING);
 	if (hFile != (DWORD)-1)
-	{ DWORD dwRead;
+	{
+		DWORD dwRead;
+		CMDKEYFILE tFile;
+
 		tFile.wVersion = 0;
 		for (i = 0; i < (int)(sizeof(tFile.atMappings) / 4); i++)
 			((DWORD *)tFile.atMappings)[i] = 0;
@@ -857,18 +853,35 @@ static void __fastcall UICmdTblSetMouseFunctions(void)
 	}
 }
 
+static HANDLE __fastcall UICmdTblOpenKeyFile(DWORD dwDesiredAccess, DWORD dwCreationDisposition)
+{
+	char szDirectory[MAX_PATH] = "";
+	char szPath[MAX_PATH] = "";
+	char szRealmDirectory[MAX_PATH] = "";
+	HANDLE hFile;
+
+	FogSafesockGetSavePath(szDirectory, MAX_PATH);
+	if (gszPlrRealm[0])
+	{
+		StormSStrPrintf(szRealmDirectory, MAX_PATH, "%s%s\\", szDirectory, gszPlrRealm);
+		FogSafesockCreateDirectories(szRealmDirectory);
+		StormSStrPrintf(szPath, MAX_PATH, "%s%s.key", szRealmDirectory, gszPlrName);
+		hFile = FogSafesockCreateFile(szPath, dwDesiredAccess, 0, 0, dwCreationDisposition, FILE_ATTRIBUTE_NORMAL, 0);
+		if (hFile != INVALID_HANDLE_VALUE)
+			return hFile;
+	}
+	StormSStrPrintf(szPath, MAX_PATH, "%s%s.key", szDirectory, gszPlrName);
+	return FogSafesockCreateFile(szPath, dwDesiredAccess, 0, 0, dwCreationDisposition, FILE_ATTRIBUTE_NORMAL, 0);
+}
+
 static void __fastcall UICmdTblWriteKeyFile(void)
 {
 	CMDKEYFILE tFile;
-	char szDirectory[MAX_PATH] = "";
-	char szPath[MAX_PATH] = "";
 	DWORD dwWritten;
 	DWORD hFile;
 	int i;
 
-	FogSafesockGetSavePath(szDirectory, MAX_PATH);
-	sprintf(szPath, "%s%s.key", szDirectory, gszPlrName);
-	hFile = (DWORD)FogSafesockCreateFile(szPath, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+	hFile = (DWORD)UICmdTblOpenKeyFile(GENERIC_WRITE, CREATE_ALWAYS);
 	if (hFile == (DWORD)-1)
 		return;
 	for (i = 0; i < (int)(sizeof(tFile.atMappings) / 4); i++)
@@ -900,18 +913,18 @@ static void __fastcall UICmdTblLoadDefaultKeys(void)
 	D2LangStrGetLanguageName(szLanguage, 0);
 	sprintf(szPath, "%s\\CMD\\%s\\default.key", "DATA\\LOCAL", szLanguage);
 	ptFile = (CMDDEFAULTSFILE *)ArchiveAllocBufferAndRead((HD2ARCHIVE)D2WinArchiveGetArchive(),
-#line 1134
+#line 1180
 		szPath, NULL, D2_THIS_FILE, __LINE__);
 	if (!ptFile)
 		return;
 	if (ptFile->wMagic == CMD_DEFAULTS_MAGIC && ptFile->wVersion == CMD_KEYFILE_VERSION && ptFile->wSize == CMD_DEFAULTS_SIZE)
 	{
 		memcpy(sgatCmdDefaults, ptFile->atMappings, sizeof(sgatCmdDefaults));
-#line 1146
+#line 1192
 		D2FREE2(ptFile);
 		return;
 	}
-#line 1151
+#line 1197
 	D2FREE2(ptFile);
 }
 
@@ -1049,15 +1062,11 @@ void __fastcall UICmdTblSetKeptKeys(void)
 void __fastcall UICmdTblWriteKeyFileAndMouse(void)
 {
 	CMDKEYFILE tFile;
-	char szDirectory[MAX_PATH] = "";
-	char szPath[MAX_PATH] = "";
 	DWORD dwWritten;
 	DWORD hFile;
 	int i;
 
-	FogSafesockGetSavePath(szDirectory, MAX_PATH);
-	sprintf(szPath, "%s%s.key", szDirectory, gszPlrName);
-	hFile = (DWORD)FogSafesockCreateFile(szPath, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+	hFile = (DWORD)UICmdTblOpenKeyFile(GENERIC_WRITE, CREATE_ALWAYS);
 	if (hFile != (DWORD)-1)
 	{
 		for (i = 0; i < (int)(sizeof(tFile.atMappings) / 4); i++)
@@ -1407,7 +1416,7 @@ static void __stdcall UICmdTblOnKeyDown(_PARAMS *ptMsg)
 		{
 			if (sgCurrCmdMapping[idx].wKey == VK_F4 && (GetKeyState(VK_MENU) & 32768))
 				return;
-#line 1838
+#line 1884
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgKeyDownFunctions[sgCurrCmdMapping[idx].eCmd]), "sgKeyDownFunctions[sgCurrCmdMapping[idx].eCmd]");
 			sgKeyDownFunctions[sgCurrCmdMapping[idx].eCmd]();
 			ptMsg->dwHandled = 1;
@@ -1432,7 +1441,7 @@ static void __stdcall UICmdTblOnKeyLift(_PARAMS *ptMsg)
 		pfnFound = sgKeyLiftFunctions[sgCurrCmdMapping[idx].eCmd];
 		if (pfnFound)
 		{
-#line 1873
+#line 1919
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgKeyLiftFunctions[sgCurrCmdMapping[idx].eCmd]), "sgKeyLiftFunctions[sgCurrCmdMapping[idx].eCmd]");
 			sgKeyLiftFunctions[sgCurrCmdMapping[idx].eCmd]();
 			ptMsg->dwHandled = 1;

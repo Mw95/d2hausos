@@ -56,10 +56,10 @@ struct Unicode
 	static const Unicode *strstr(const Unicode *pwszStr, const WORD *pwszSub)
 		{ return (const Unicode *)D2LangUnicodestrstr(pwszStr, pwszSub); }
 	__declspec(dllimport) static const Unicode * __fastcall strstr(const Unicode *pwszStr, const Unicode *pwszSub);
+	__declspec(dllimport) static Unicode * __fastcall strchr(const Unicode *pwszStr, Unicode wCh);
 	__declspec(dllimport) static Unicode * __fastcall toUnicode(Unicode *pwszDest, const char *pszSrc, int nCount);
-	static char *unicode2Win(char *pszDest, const Unicode *pwszSrc, int nCount)
-		{ return D2LangUnicodeunicode2Win(pszDest, pwszSrc, nCount); }
 	__declspec(dllimport) static Unicode * __fastcall win2Unicode(Unicode *pwszDest, const char *pszSrc, int nCount);
+	__declspec(dllimport) static char * __fastcall unicode2Win(char *pszDest, const Unicode *pwszSrc, int nCount);
 	__declspec(dllimport) static char * __fastcall toUtf(char *pszDest, const Unicode *pwszSrc, int nCount);
 	__declspec(dllimport) static int __fastcall isLineBreak(const Unicode *pwszStr, unsigned int nIndex);
 	__declspec(dllimport) static void __cdecl sprintf(int nMax, Unicode *pwszDest, const Unicode *pwszFormat, ...);

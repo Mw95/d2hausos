@@ -12,3 +12,6 @@ EXPORTS
     FogOrdinal10047@12 @10047 NONAME
     FogOrdinal10048@4 @10048 NONAME
     FogOrdinal10051@12 @10051 NONAME
+    gcsCriticalSectionTimer DATA
+    gfTimeCriticalSections DATA
+    gqwCriticalSectionTimer DATA

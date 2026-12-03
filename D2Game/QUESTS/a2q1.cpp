@@ -147,7 +147,7 @@ void __fastcall A2Q1Init(QUEST *pQuest  )
 	pQuest->dwNextQuestId = 13;
 	pQuest->pSequence = A2Q1Sequence;
 	pQuest->ptNpcTables = sgtA2Q1Npcs;
-#line 666
+#line 668
 	pRecord = (A2Q1RECORD *)D2ALLOCPOOL(pQuest->ptGame->pMemPool, sizeof(A2Q1RECORD));
 	pQuest->pQuestRecord = pRecord;
 	pQuest->eFilter = 9;
@@ -328,9 +328,9 @@ void __fastcall A2Q1UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 
 	if (!pQuest->bActive)
 		return;
-#line 491
+#line 493
 	QuestsDebugMessage(pQuest->ptGame, "killed radament for quest", D2_THIS_FILE, __LINE__);
-#line 492
+#line 494
 	QuestsSetState(pQuest, 4, D2_THIS_FILE, __LINE__);
 	QuestsSetRecordBit(pqParam->ptGame, pQuest->eFilter, 13);
 	pRecord = (A2Q1RECORD *)pQuest->pQuestRecord;
@@ -370,6 +370,7 @@ BOOL __fastcall A2Q1KilledFlag(GAME *ptGame  , UNIT *hUnit , void *pArg)
 BOOL __fastcall A2Q1KilledNear(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	GAMEROOM *hRoom;
+	GAMEROOM *hPlayerRoom;
 	GAMEROOM **phNear;
 	DWORD dwNear;
 	DWORD i;
@@ -391,7 +392,10 @@ BOOL __fastcall A2Q1KilledNear(GAME *ptGame  , UNIT *hUnit , void *pArg)
 		fNear = TRUE;
 	else
 	{
-		D2CommonDungeonRoomGetNear(D2CommonUnitGetPathRoom(hUnit), &phNear, &dwNear);
+		hPlayerRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
+#line 404
+		D2ASSERT(hPlayerRoom);
+		D2CommonDungeonRoomGetNear(hPlayerRoom, &phNear, &dwNear);
 		for (i = 0; i < dwNear; i++)
 		{
 			if (phNear[i] == pQuestRecord->hBossRoom)
@@ -468,7 +472,7 @@ void __fastcall A2Q1ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 		return;
 	if (D2CommonStepTestGridBit(pRecord, pQuest->eFilter, 1) == 1)
 		return;
-#line 547
+#line 549
 	QuestsSetState(pQuest, 3, D2_THIS_FILE, __LINE__);
 	SUnitIterate(pQuest->ptGame, 0, NULL, A2Q1UpdatePlayer);
 }
@@ -482,7 +486,7 @@ BYTE __fastcall A2Q1Sequence(QUEST *pQuestInfo  )
 	pNextQuest = QuestsFind(pQuestInfo->ptGame, (int)pQuestInfo->dwNextQuestId);
 	if (pNextQuest)
 	{
-#line 575
+#line 577
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)pQuestInfo->pSequence), "pQuestInfo->pSequence");
 		return pNextQuest->pSequence(pNextQuest);
 	}
@@ -556,7 +560,7 @@ void __fastcall A2Q1MonsterThink(GAME *ptGame  , UNIT *hUnit )
 	pQuest->pCallback[2] = NULL;
 	if (pQuest->bState < 3)
 	{
-#line 703
+#line 705
 		fState = TRUE;
 		QuestsSetState(pQuest, 3, D2_THIS_FILE, __LINE__);
 	}

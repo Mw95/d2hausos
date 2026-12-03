@@ -260,7 +260,7 @@ static __inline void ItemTblsAddCodeNode(DWORD dwItem)
 {
 	PTITEMCODENODE ptNode;
 
-#line 2246
+#line 2299
 	ptNode = (PTITEMCODENODE)D2ALLOCPOOL(NULL, sizeof(ITEMCODENODE));
 	ptNode->ptItemStats = &sgtItemStatsDataTblDesc.ptItemStats[dwItem];
 	ptNode->dwCode = ptNode->ptItemStats->code;
@@ -432,6 +432,21 @@ int __fastcall ItemTblsLoadItems(void *pBuffer1, int nBufferSize1, void *pBuffer
 		{ "JamellaMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[13]) },
 		{ "JamellaMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[13]) },
 		{ "JamellaMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[13]) },
+		{ "MalahMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[14]) },
+		{ "MalahMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[14]) },
+		{ "MalahMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[14]) },
+		{ "MalahMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[14]) },
+		{ "MalahMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[14]) },
+		{ "LarzukMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[15]) },
+		{ "LarzukMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[15]) },
+		{ "LarzukMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[15]) },
+		{ "LarzukMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[15]) },
+		{ "LarzukMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[15]) },
+		{ "DrehyaMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[16]) },
+		{ "DrehyaMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[16]) },
+		{ "DrehyaMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[16]) },
+		{ "DrehyaMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[16]) },
+		{ "DrehyaMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[16]) },
 		{ "Transmogrify", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, Transmogrify) },
 		{ "TMogType", EXCEL_TYPE_CODE, 0, offsetof(ITEMSTXT, TMogType) },
 		{ "TMogMin", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, TMogMin) },
@@ -444,6 +459,7 @@ int __fastcall ItemTblsLoadItems(void *pBuffer1, int nBufferSize1, void *pBuffer
 		{ "InvTrans", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, InvTrans) },
 		{ "NightmareUpgrade", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, NightmareUpgrade) },
 		{ "HellUpgrade", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, HellUpgrade) },
+		{ "PermStoreItem", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, PermStoreItem) },
 		{ "end", EXCEL_TYPE_END, 0, 0 },
 	};
 	int nWeapons;
@@ -481,7 +497,7 @@ int __fastcall ItemTblsLoadItems(void *pBuffer1, int nBufferSize1, void *pBuffer
 	}
 
 	nItems = nWeapons + nArmor + nMisc;
-#line 839
+#line 857
 	ptItems = (PTITEMSTXT)D2ALLOCPOOL(NULL, nItems * sizeof(ITEMSTXT));
 	memcpy(ptItems, ptWeapons, nWeapons * sizeof(ITEMSTXT));
 	ptStats = &ptItems[nWeapons];
@@ -492,11 +508,11 @@ int __fastcall ItemTblsLoadItems(void *pBuffer1, int nBufferSize1, void *pBuffer
 	DataTblsFreeBlock(ptWeapons);
 	DataTblsFreeBlock(ptArmor);
 	DataTblsFreeBlock(ptMisc);
-	sgtItemStatsDataTblDesc.ptMiscStart = ptStats;
 	sgtItemStatsDataTblDesc.nSize = nItems;
 	sgtItemStatsDataTblDesc.ptItemStats = ptItems;
 	sgtItemStatsDataTblDesc.ptWeaponsStart = ptItems;
 	sgtItemStatsDataTblDesc.ptArmorStart = ptArmorStart;
+	sgtItemStatsDataTblDesc.ptMiscStart = ptStats;
 	for (i = 0; i < (DWORD)sgtItemStatsDataTblDesc.nSize; i++)
 		ItemTblsAddCodeNode(i);
 	return sgtItemStatsDataTblDesc.nSize;
@@ -514,7 +530,7 @@ void __fastcall ItemTblsFreeItems(void)
 	gptItemCodeTree = NULL;
 	if (ptStats)
 	{
-#line 874
+#line 907
 		D2FREEPOOL(NULL, ptStats);
 	}
 	sgtItemStatsDataTblDesc.ptItemStats = NULL;
@@ -525,16 +541,21 @@ ITEMSTATSDATATBLDESC * __fastcall ItemTblsGetItemStatsDesc(void)
 	return &sgtItemStatsDataTblDesc;
 }
 
+DWORD __stdcall ItemTblsGetItemIndex(DWORD nIndex)
+{
+	return nIndex;
+}
+
 PTITEMSTXT __stdcall ItemTblsGetItemStats(DWORD nIndex)
 {
 	PTITEMSTXT ptStats;
 
 	if (nIndex >= (DWORD)sgtItemStatsDataTblDesc.nSize)
 		return NULL;
-#line 894
+#line 948
 	D2ASSERT(sgtItemStatsDataTblDesc.ptItemStats);
 	ptStats = sgtItemStatsDataTblDesc.ptItemStats + nIndex;
-#line 895
+#line 949
 	D2ASSERT((sgtItemStatsDataTblDesc.ptItemStats + nIndex));
 	return ptStats;
 }
@@ -650,7 +671,7 @@ void __fastcall ItemTblsLoadMagicAffixes(void *pBuffer1, int nBufferSize1, void 
 		ItemTblsResolveMagicMods(&ptPrefixes[i]);
 	}
 	nRows = nPrefixes + nSuffixes;
-#line 1057
+#line 1111
 	ptItemMods = (PTMAGICAFFIXTXT)D2ALLOCPOOL(NULL, nRows * sizeof(MAGICAFFIXTXT));
 	memcpy(ptItemMods, ptSuffixes, nSuffixes * sizeof(MAGICAFFIXTXT));
 	ptPrefixStart = &ptItemMods[nSuffixes];
@@ -670,7 +691,7 @@ static void __fastcall ItemTblsResolveMagicMods(PTMAGICAFFIXTXT ptMods)
 	DWORD j;
 	DWORD k;
 
-#line 937
+#line 991
 	D2ASSERT(ptMods);
 	for (j = 0; j < ptMods->nummods; j++)
 	{
@@ -688,7 +709,7 @@ static void __fastcall ItemTblsResolveMagicMods(PTMAGICAFFIXTXT ptMods)
 		}
 		if (ptMod->code[0])
 		{
-#line 952
+#line 1006
 			D2ASSERT(fFound);
 		}
 	}
@@ -698,7 +719,7 @@ void __fastcall ItemTblsFreeMagicAffixes(void)
 {
 	if (sgtMagicItemModsDataTblDesc.ptItemMods)
 	{
-#line 1082
+#line 1136
 		D2FREEPOOL(NULL, sgtMagicItemModsDataTblDesc.ptItemMods);
 	}
 	sgtMagicItemModsDataTblDesc.ptItemMods = NULL;
@@ -715,10 +736,10 @@ PTMAGICAFFIXTXT __stdcall ItemTblsGetMagicAffix(int nIndex)
 
 	if (nIndex < sgtMagicItemModsDataTblDesc.nSize && nIndex != -1)
 	{
-#line 1102
+#line 1156
 		D2ASSERT(sgtMagicItemModsDataTblDesc.ptItemMods);
 		ptRow = sgtMagicItemModsDataTblDesc.ptItemMods + nIndex;
-#line 1103
+#line 1157
 		D2ASSERT((sgtMagicItemModsDataTblDesc.ptItemMods + nIndex));
 		return ptRow;
 	}
@@ -769,7 +790,7 @@ void __fastcall ItemTblsLoadRareAffixes(void *pBuffer1, int nBufferSize1, void *
 	for (i = 0; i < (DWORD)nPrefixes; i++)
 		ptPrefixes[i].wNameString = D2LangStrGetStringIndexByKey(ptPrefixes[i].name, &pString);
 	nRows = nSuffixes + nPrefixes;
-#line 1184
+#line 1238
 	ptItemMods = (PTRAREAFFIXTXT)D2ALLOCPOOL(NULL, nRows * sizeof(RAREAFFIXTXT));
 	memcpy(ptItemMods, ptSuffixes, nSuffixes * sizeof(RAREAFFIXTXT));
 	ptPrefixStart = &ptItemMods[nSuffixes];
@@ -786,7 +807,7 @@ void __fastcall ItemTblsFreeRareAffixes(void)
 {
 	if (sgtRareItemModsDataTblDesc.ptItemMods)
 	{
-#line 1209
+#line 1263
 		D2FREEPOOL(NULL, sgtRareItemModsDataTblDesc.ptItemMods);
 	}
 	sgtRareItemModsDataTblDesc.ptItemMods = NULL;
@@ -803,10 +824,10 @@ PTRAREAFFIXTXT __stdcall ItemTblsGetRareAffix(int nIndex)
 
 	if (nIndex < sgtRareItemModsDataTblDesc.nSize && nIndex != -1)
 	{
-#line 1229
+#line 1283
 		D2ASSERT(sgtRareItemModsDataTblDesc.ptItemMods);
 		ptRow = sgtRareItemModsDataTblDesc.ptItemMods + nIndex;
-#line 1230
+#line 1284
 		D2ASSERT((sgtRareItemModsDataTblDesc.ptItemMods + nIndex));
 		return ptRow;
 	}
@@ -873,7 +894,7 @@ int __fastcall ItemTblsLoadUniqueItems(void *pBuffer, int nBufferSize)
 	{
 		ptUniqueItems[i].wNameString = D2LangStrGetStringIndexByKey(ptUniqueItems[i].name, &pString);
 		ptMods = &ptUniqueItems[i];
-#line 1239
+#line 1293
 		D2ASSERT(ptMods);
 		for (j = 0; j < ptMods->nummods; j++)
 		{
@@ -891,7 +912,7 @@ int __fastcall ItemTblsLoadUniqueItems(void *pBuffer, int nBufferSize)
 			}
 			if (ptMod->code[0])
 			{
-#line 1254
+#line 1308
 				D2ASSERT(fFound);
 			}
 		}
@@ -917,10 +938,10 @@ PTUNIQUEITEMSTXT __stdcall ItemTblsGetUniqueItem(int nIndex)
 
 	if (nIndex < sgtUniqueItemModsDataTblDesc.nSize && nIndex != -1)
 	{
-#line 1359
+#line 1413
 		D2ASSERT(sgtUniqueItemModsDataTblDesc.ptItemMods);
 		ptRow = sgtUniqueItemModsDataTblDesc.ptItemMods + nIndex;
-#line 1360
+#line 1414
 		D2ASSERT((sgtUniqueItemModsDataTblDesc.ptItemMods + nIndex));
 		return ptRow;
 	}
@@ -1050,7 +1071,7 @@ PTSETITEMSTXT __fastcall ItemTblsLoadSetItems(void *pBuffer, int nBufferSize)
 		ptSetItems[i].wItem5SuffixString = D2LangStrGetStringIndexByKey(ptSetItems[i].item5suffix, &pString);
 		ptSetItems[i].wItem6SuffixString = D2LangStrGetStringIndexByKey(ptSetItems[i].item6suffix, &pString);
 		ptMods = &ptSetItems[i];
-#line 1369
+#line 1423
 		D2ASSERT(ptMods);
 		for (j = 0; j < arrsize(ptMods->propertymod); j++)
 		{
@@ -1068,7 +1089,7 @@ PTSETITEMSTXT __fastcall ItemTblsLoadSetItems(void *pBuffer, int nBufferSize)
 			}
 			if (ptMod->code[0])
 			{
-#line 1384
+#line 1438
 				D2ASSERT(fFound);
 			}
 		}
@@ -1094,10 +1115,10 @@ PTSETITEMSTXT __stdcall ItemTblsGetSetItem(int nIndex)
 
 	if (nIndex < sgtSetItemModsDataTblDesc.nSize && nIndex != -1)
 	{
-#line 1554
+#line 1608
 		D2ASSERT(sgtSetItemModsDataTblDesc.ptItemMods);
 		ptRow = sgtSetItemModsDataTblDesc.ptItemMods + nIndex;
-#line 1555
+#line 1609
 		D2ASSERT((sgtSetItemModsDataTblDesc.ptItemMods + nIndex));
 		return ptRow;
 	}
@@ -1146,7 +1167,7 @@ void __fastcall ItemTblsLoadQualityItems(void *pBuffer, int nBufferSize)
 	for (i = 0; i < (DWORD)nRows; i++)
 	{
 		ptMods = &ptQualityItems[i];
-#line 1564
+#line 1618
 		D2ASSERT(ptMods);
 		for (j = 0; j < ptMods->nummods; j++)
 		{
@@ -1164,7 +1185,7 @@ void __fastcall ItemTblsLoadQualityItems(void *pBuffer, int nBufferSize)
 			}
 			if (ptMod->code[0])
 			{
-#line 1579
+#line 1633
 				D2ASSERT(fFound);
 			}
 		}
@@ -1201,10 +1222,10 @@ PTQUALITYITEMSTXT __stdcall ItemTblsGetQualityItem(int nIndex)
 
 	if (nIndex < sgtHiqualityItemModsDataTblDesc.nSize && nIndex != -1)
 	{
-#line 1678
+#line 1732
 		D2ASSERT(sgtHiqualityItemModsDataTblDesc.ptItemMods);
 		ptRow = sgtHiqualityItemModsDataTblDesc.ptItemMods + nIndex;
-#line 1679
+#line 1733
 		D2ASSERT((sgtHiqualityItemModsDataTblDesc.ptItemMods + nIndex));
 		return ptRow;
 	}
@@ -1284,7 +1305,7 @@ int __fastcall ItemTblsLoadGems(void *pBuffer, int nBufferSize)
 		ptModLists[0] = ptMods->weaponmod;
 		ptModLists[1] = ptMods->helmmod;
 		ptModLists[2] = ptMods->shieldmod;
-#line 1695
+#line 1749
 		D2ASSERT(ptMods);
 		for (j = 0; j < 3; j++)
 		{
@@ -1304,7 +1325,7 @@ int __fastcall ItemTblsLoadGems(void *pBuffer, int nBufferSize)
 				}
 				if (ptMod->code[0])
 				{
-#line 1711
+#line 1765
 					D2ASSERT(fFound);
 				}
 			}
@@ -1331,10 +1352,10 @@ PTGEMSTXT __stdcall ItemTblsGetGem(int nIndex)
 
 	if (nIndex < sgtGemItemModsDataTblDesc.nSize && nIndex != -1)
 	{
-#line 1821
+#line 1875
 		D2ASSERT(sgtGemItemModsDataTblDesc.ptItemMods);
 		ptRow = sgtGemItemModsDataTblDesc.ptItemMods + nIndex;
-#line 1822
+#line 1876
 		D2ASSERT((sgtGemItemModsDataTblDesc.ptItemMods + nIndex));
 		return ptRow;
 	}
@@ -1370,7 +1391,7 @@ int __fastcall ItemTblsLoadBooks(void *pBuffer, int nBufferSize)
 	{
 		ptBooks[i].wNameString = D2LangStrGetStringIndexByKey(ptBooks[i].name, &pString);
 		ptStats = &ptBooks[i];
-#line 1831
+#line 1885
 		D2ASSERT(ptStats);
 		ptStats->spelloffset = -1;
 		for (j = 0; j < (DWORD)sgnSpellFuncConversionTblSize; j++)
@@ -1404,10 +1425,10 @@ PTBOOKSTXT __stdcall ItemTblsGetBook(int nIndex)
 
 	if (nIndex < sgtBookItemModsDataTblDesc.nSize && nIndex != -1)
 	{
-#line 1917
+#line 1971
 		D2ASSERT(sgtBookItemModsDataTblDesc.ptItemMods);
 		ptRow = sgtBookItemModsDataTblDesc.ptItemMods + nIndex;
-#line 1918
+#line 1972
 		D2ASSERT((sgtBookItemModsDataTblDesc.ptItemMods + nIndex));
 		return ptRow;
 	}
@@ -1423,16 +1444,13 @@ void __fastcall ItemTblsLoadLowQualityItems(void *pBuffer, int nBufferSize)
 	};
 	int nRows;
 	PTLOWQUALITYITEMSTXT ptLowQualityItems;
+	void *pString;
 	DWORD i;
-	DWORD j;
 
 	ptLowQualityItems = (PTLOWQUALITYITEMSTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nRows, sizeof(LOWQUALITYITEMSTXT));
+	pString = NULL;
 	for (i = 0; i < (DWORD)nRows; i++)
-	{
-		for (j = 0; j < 32 / sizeof(DWORD); j++)
-			((DWORD *)ptLowQualityItems[i].wszName)[j] = 0;
-		(void)D2LangUnicodestrncpy(ptLowQualityItems[i].wszName, D2LangStrGetStringByKey(ptLowQualityItems[i].Name), 31);
-	}
+		ptLowQualityItems[i].wNameString = D2LangStrGetStringIndexByKey(ptLowQualityItems[i].Name, &pString);
 	sgtLowQualityItemModsDataTblDesc.nSize = nRows;
 	sgtLowQualityItemModsDataTblDesc.ptItemMods = ptLowQualityItems;
 }
@@ -1453,10 +1471,10 @@ PTLOWQUALITYITEMSTXT __stdcall ItemTblsGetLowQualityItem(int nIndex)
 
 	if (nIndex < sgtLowQualityItemModsDataTblDesc.nSize && nIndex != -1)
 	{
-#line 1984
+#line 2037
 		D2ASSERT(sgtLowQualityItemModsDataTblDesc.ptItemMods);
 		ptRow = sgtLowQualityItemModsDataTblDesc.ptItemMods + nIndex;
-#line 1985
+#line 2038
 		D2ASSERT((sgtLowQualityItemModsDataTblDesc.ptItemMods + nIndex));
 		return ptRow;
 	}
@@ -1511,10 +1529,10 @@ PTITEMRATIOTXT __stdcall ItemTblsGetItemRatio(DWORD dwItemClassIndex, DWORD dwUn
 	D2_OPAQUE(nRatioIndex);
 	if (nRatioIndex < sgtItemRatioDataTblDesc.nSize && nRatioIndex >= 0)
 	{
-#line 2060
+#line 2113
 		D2ASSERT(sgtItemRatioDataTblDesc.ptItemMods);
 		ptRow = sgtItemRatioDataTblDesc.ptItemMods + nRatioIndex;
-#line 2061
+#line 2114
 		D2ASSERT((sgtItemRatioDataTblDesc.ptItemMods + nRatioIndex));
 		return ptRow;
 	}
@@ -1536,7 +1554,7 @@ PTITEMSTATCOSTTXT __fastcall ItemTblsLoadItemStatCost(void *pBuffer, int nBuffer
 
 	ptItemStatCost = (PTITEMSTATCOSTTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nSize, sizeof(ITEMSTATCOSTTXT));
 	gnItemStatCost = nSize;
-#line 2096
+#line 2149
 	D2ASSERT(nSize == NUM_STATS);
 	gptItemStatCostTxt = ptItemStatCost;
 	return ptItemStatCost;
@@ -1570,7 +1588,7 @@ void __fastcall ItemTblsLoadGamble(void *pBuffer, int nBufferSize)
 	ptGamble = (PTGAMBLETXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nRows, sizeof(GAMBLETXT));
 	if (nRows)
 	{
-#line 2152
+#line 2205
 		gpnGambleItems = (int *)D2ALLOCPOOL(NULL, nRows * sizeof(int));
 	}
 	else
@@ -1592,7 +1610,7 @@ void __fastcall ItemTblsFreeGamble(void)
 {
 	if (gpnGambleItems)
 	{
-#line 2182
+#line 2235
 		D2FREEPOOL(NULL, gpnGambleItems);
 		gpnGambleItems = NULL;
 		gnGambleItems = 0;
@@ -1623,6 +1641,6 @@ static void __fastcall ItemTblsFreeCodeNode(PTITEMCODENODE ptNode)
 		ItemTblsFreeCodeNode(ptNode->ptLower);
 	if (ptNode->ptHigher)
 		ItemTblsFreeCodeNode(ptNode->ptHigher);
-#line 2271
+#line 2324
 	D2FREEPOOL(NULL, ptNode);
 }

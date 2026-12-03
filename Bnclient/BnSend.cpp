@@ -210,13 +210,13 @@ int __fastcall BnSendVersionResult(DWORD dwFirst, DWORD dwSecond, const char *ps
 
 	for (i = 0; i < (int)(sizeof(tMessage) / sizeof(DWORD)); i++)
 		((DWORD *)&tMessage)[i] = 0;
-	tMessage.field_08 = 0;
 	tMessage.dwPlatform = BN_PLATFORM;
 	tMessage.dwProduct = BN_PRODUCT;
+	tMessage.field_08 = BN_VERSION;
 	tMessage.dwFirst = dwFirst;
 	tMessage.dwSecond = dwSecond;
 	StormSStrCopy(tMessage.szText, pszText, sizeof(tMessage.szText));
-	FogErrorManagerLog("%x %x, %d %d, %d %s\n", BN_PLATFORM, BN_PRODUCT, 0, dwFirst, dwSecond, pszText);
+	FogErrorManagerLog("%x %x, %d %d, %d %s\n", BN_PLATFORM, BN_PRODUCT, BN_VERSION, dwFirst, dwSecond, pszText);
 	return BnConnectSend(7, &tMessage, strlen(tMessage.szText) + 1 + offsetof(BNMSG07, szText)) != 0;
 }
 
@@ -230,7 +230,7 @@ BOOL __fastcall BnSendVersion(void)
 	memset(&tMessage, 0, sizeof(tMessage));
 	tMessage.dwPlatform = BN_PLATFORM;
 	tMessage.dwProduct = BN_PRODUCT;
-	tMessage.field_08 = 0;
+	tMessage.field_08 = BN_VERSION;
 	BnConnectClearMessage(6);
 	BnConnectClearMessage(7);
 	BnDownloadSetVersionFile("");
@@ -519,7 +519,7 @@ BOOL __fastcall BnSendProductAndTwoTexts(const char *pszFirst, const char *pszSe
 	int nLength;
 
 	tMessage.dwProduct = BN_PRODUCT;
-	tMessage.field_04 = 0;
+	tMessage.field_04 = BN_VERSION;
 	pszText = tMessage.szTexts + StormSStrCopy(tMessage.szTexts, pszFirst, 128) + 1;
 	nLength = StormSStrCopy(pszText, pszSecond, 128) + (pszText - tMessage.szTexts) + offsetof(BNMSG22, szTexts) + 1;
 	BnConnectSend(34, &tMessage, nLength);

@@ -35,6 +35,9 @@
 #define STATE_SANCTUARY			47
 #define STATE_REDEMPTION		50
 #define STATE_CONVERSION		53
+#define STATE_CONVERSION_LEVEL	109
+#define STAT_CONVERSION_LEVEL	176
+#define STAT_CONVERSION_MAXHP	177
 #define STATE_36				54
 #define STATE_REDEEMED			99
 #define STATE_6B				107
@@ -610,16 +613,6 @@ void __fastcall SkillsHolyFreezeAffect(GAME *ptGame, UNIT *hUnit, UNIT *hTarget,
 		D2CommonStatsUnitSetActiveStateBit(hTarget, STATE_6B, 0);
 }
 
-void __fastcall SkillsHolyFreezeEnd(UNIT *hUnit, DWORD dwState)
-{
-	if (SUnitIsDead(hUnit) && D2CommonStatsUnitTestStateKept(hUnit, dwState))
-		return;
-	D2CommonStatsUnitSetActiveStateBit(hUnit, dwState, 0);
-	if (!SUnitIsDead(hUnit))
-		D2CommonStatsUnitSetActiveStateBit(hUnit, STATE_6B, 0);
-	D2CommonUnitUpdateAnimRate(hUnit);
-}
-
 BOOL __fastcall SkillsHolyShock(GAME *ptGame, UNIT *hUnit, int nLevel)
 {
 	SkillsDamageAuraPulse(ptGame, hUnit, nLevel, SKILL_HOLY_SHOCK, STATE_HOLYSHOCK, AURA_FINDFLAGS, SkillsHolyShockAffect);
@@ -741,6 +734,11 @@ BOOL __fastcall SkillsRedemption(GAME *ptGame, UNIT *hUnit, int nLevel)
 	SkillsAreaEffectAt(ptGame, 12290, (int)D2CommonUnitGetX(hUnit), (int)D2CommonUnitGetY(hUnit), hUnit, SKILL_REDEMPTION, nLevel, (PFNAREAAFFECT)MissModeRadamentDeathFirst);
 	SkillsAuraSetState(hUnit, hUnit, SKILL_REDEMPTION, nLevel, 0xFFFFFFFF, 0, STATE_REDEMPTION, 0);
 	return TRUE;
+}
+
+void __fastcall MissModeRadamentDeathFirst(GAME *ptGame, UNIT *hMissile, UNIT *hUnit, DWORD dwArg, DWORD dwUnused)
+{
+	SkillsRedemptionAffect(ptGame, hMissile, hUnit, (int)dwArg, 0);
 }
 
 BOOL __fastcall SkillsBlessedHammer(GAME *ptGame, UNIT *hUnit, int nLevel)
@@ -1011,7 +1009,10 @@ BOOL __fastcall SkillsCharge(GAME *ptGame, UNIT *hUnit, int nLevel)
 		goto lbDone;
 	for (i = 0; i < (int)(sizeof(DAMAGE) / sizeof(DWORD)); i++)
 		((DWORD *)&tDamage)[i] = 0;
-	tDamage.wFlags = 9;
+	if (hUnit->eType == UNIT_PLAYER)
+		tDamage.wFlags = SUnitDmgHit(ptGame, hUnit, hTarget, D2CommonSkillsCalcToHitByLevel(SKILL_CHARGE, nLevel)) | 8;
+	else
+		tDamage.wFlags = 9;
 	tDamage.dwDamagePercent = D2CommonSkillsCalcParamThreeByLevel(SKILL_CHARGE, nLevel);
 	if (hUnit->eType == UNIT_MONSTER && hUnit->dwClassId == MONSTER_D3)
 		MonsterEvalSetDamage(hUnit, 5);
@@ -1081,9 +1082,31 @@ BOOL __fastcall SkillsVengeanceStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 
 void __fastcall SkillsConversionEnd(UNIT *hUnit, DWORD dwState)
 {
+	DWORD hList;
+	int nLevel;
+	int nMaxLife;
+	int nCurMax;
+	int nLife;
+	int nNewLife;
+
 	SUnitSetAlignment(hUnit, 2);
 	D2CommonStatsUnitSetActiveStateBit(hUnit, dwState, 0);
 	TargetsRemove(SUnitGetGame(hUnit), hUnit);
+	hList = D2CommonStatsFindListByState(hUnit, STATE_CONVERSION_LEVEL);
+	if (!hList)
+		return;
+	nLevel = D2CommonStatsListGetValueA(hList, STAT_CONVERSION_LEVEL);
+	nMaxLife = D2CommonStatsListGetValueA(hList, STAT_CONVERSION_MAXHP);
+	nCurMax = D2CommonStatsUnitCalcMaxHp(hUnit);
+	nLife = D2CommonStatsUnitGetValue(hUnit, 6);
+	nNewLife = 1;
+	if (nCurMax)
+		nNewLife = nLife * nMaxLife / nCurMax;
+	D2CommonStatsUnitSetValue(hUnit, 12, nLevel);
+	D2CommonStatsUnitSetValue(hUnit, 6, nNewLife);
+	D2CommonStatsUnitSetValue(hUnit, 7, nMaxLife);
+	D2CommonStatsUnitUnlinkList(hUnit, hList);
+	D2CommonStatsListFree(hList);
 }
 
 BOOL __fastcall SkillsConversionStart(GAME *ptGame, UNIT *hUnit, int nLevel)
@@ -1110,6 +1133,11 @@ BOOL __fastcall SkillsConversion(GAME *ptGame, UNIT *hUnit, int nLevel)
 	BOOL bCanConvert;
 	int nChance;
 	int nEnd;
+	int nTargetLevel;
+	int nUnitLevel;
+	DWORD hLevelList;
+	int nLife;
+	int nMaxLife;
 
 	hUnit->dwFlags0 |= 64;
 	hTarget = SUnitGetTarget(ptGame, hUnit);
@@ -1158,6 +1186,30 @@ BOOL __fastcall SkillsConversion(GAME *ptGame, UNIT *hUnit, int nLevel)
 	SUnitSetAlignment(hTarget, 0);
 	TargetsAddToList(ptGame, hTarget, 0, hUnit->nTargetListNo);
 	D2CommonUnitSetTarget(hUnit, 0);
+	nTargetLevel = D2CommonStatsUnitGetValue(hTarget, 12);
+	nUnitLevel = D2CommonStatsUnitGetValue(hUnit, 12);
+	if (!nTargetLevel || nUnitLevel >= nTargetLevel || D2CommonStatsFindListByState(hTarget, STATE_CONVERSION_LEVEL))
+		return TRUE;
+	hLevelList = D2CommonStatsAllocList(ptGame->pMemPool, 0, 0, hTarget->eType, hTarget->dwId);
+	if (!hLevelList)
+		return TRUE;
+	D2CommonStatsSetListState(hLevelList, STATE_CONVERSION_LEVEL);
+	D2CommonStatsUnitLinkList(hTarget, hLevelList);
+	nLife = D2CommonStatsUnitGetValue(hTarget, 6);
+	nMaxLife = D2CommonStatsUnitCalcMaxHp(hTarget);
+	D2CommonStatsListSetValueB(hLevelList, STAT_CONVERSION_LEVEL, nTargetLevel);
+	D2CommonStatsListSetValueB(hLevelList, STAT_CONVERSION_MAXHP, nMaxLife);
+	nLife = nLife * nUnitLevel / nTargetLevel;
+	nMaxLife = nMaxLife * nUnitLevel / nTargetLevel;
+	if (nLife <= 0)
+		nLife = 1;
+	if (nMaxLife <= 0)
+		nMaxLife = 1;
+	if (nLife > nMaxLife)
+		nLife = nMaxLife;
+	D2CommonStatsUnitSetValue(hTarget, 12, nUnitLevel);
+	D2CommonStatsUnitSetValue(hTarget, 6, nLife);
+	D2CommonStatsUnitSetValue(hTarget, 7, nMaxLife);
 	return TRUE;
 }
 
@@ -1316,14 +1368,14 @@ static SKILLCHART sgptSkillChart[NUM_PALADIN_SKILLS] =
 
 BOOL __fastcall SkillsPalStart(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nLevel)
 {
-#line 2221
+#line 2277
 	D2ASSERT(nSkillId >= SKILL_PALADIN_START);
-#line 2222
+#line 2278
 	D2ASSERT(nSkillId - SKILL_PALADIN_START < NUM_PALADIN_SKILLS);
 	if (!SkillsHasMana(hUnit))
 		return FALSE;
 	if (sgptSkillChart[nSkillId - SKILL_PALADIN_START].pfnStart) {
-#line 2229
+#line 2285
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptSkillChart[nSkillId - SKILL_PALADIN_START].pfnStart), "sgptSkillChart[ nSkillId - SKILL_PALADIN_START ].pfnStart");
 		if (sgptSkillChart[nSkillId - SKILL_PALADIN_START].pfnStart(ptGame, hUnit, nLevel))
 			SkillsUseMana(hUnit);
@@ -1332,7 +1384,7 @@ BOOL __fastcall SkillsPalStart(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nL
 	}
 	return TRUE;
 }
-#line 2235
+#line 2291
 
 BOOL __fastcall SkillsPalUse(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel)
 {
@@ -1341,14 +1393,14 @@ BOOL __fastcall SkillsPalUse(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel
 	int nPalSkillId;
 
 	nPalSkillId = nSkillId - SKILL_PALADIN_START;
-#line 2249
+#line 2305
 	D2ASSERT(nPalSkillId >= 0);
-#line 2250
+#line 2306
 	D2ASSERT(nPalSkillId < NUM_PALADIN_SKILLS);
 	ptSkillsTxt = (SKILLSTXT *)D2CommonDataTblsGetSkill(nSkillId);
 	if (sgptSkillChart[nPalSkillId].pfnUse)
 	{
-#line 2255
+#line 2311
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptSkillChart[nPalSkillId].pfnUse), "sgptSkillChart[nPalSkillId].pfnUse");
 		if (sgptSkillChart[nPalSkillId].pfnUse(ptGame, hUnit, nLevel)) {
 			if (!sgptSkillChart[nPalSkillId].pfnStart && !ptSkillsTxt->Periodic)

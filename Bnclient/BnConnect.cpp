@@ -358,6 +358,9 @@ HANDLE __fastcall BnConnectConnect(void)
 			sgptConnection = NULL;
 		}
 	}
+	BnDownloadCancel();
+	while (BnDownloadIsActive())
+		Sleep(10);
 	if (sglConnectThreads) { nWait = 0;
 	while (sglConnectThreads)
 	{
@@ -453,6 +456,9 @@ BOOL __fastcall BnConnectDisconnect(void)
 			sgptConnection = NULL;
 		}
 	}
+	BnDownloadCancel();
+	while (BnDownloadIsActive())
+		Sleep(10);
 	if (sglConnectThreads) { nWait = 0;
 	while (sglConnectThreads)
 	{

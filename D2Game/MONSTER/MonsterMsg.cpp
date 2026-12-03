@@ -93,7 +93,7 @@ void __fastcall MonsterSendMode(GAME *ptGame, UNIT *hMonster, CLIENT *hClient)
 			dwInfo = ptModeInfo->field_14;
 			dwParam1 = hTarget->eType;
 			dwParam2 = hTarget->dwId;
-			dwCmd = 97;
+			dwCmd = 104;
 			switch (dwMode)
 			{
 			case 2:
@@ -101,7 +101,7 @@ void __fastcall MonsterSendMode(GAME *ptGame, UNIT *hMonster, CLIENT *hClient)
 				nPathType = (int)D2CommonPathGetType(ptPath);
 				if (nPathType >= 5 && nPathType <= 6)
 				{
-					dwCmd = 96;
+					dwCmd = 103;
 					dwInfo = ptModeInfo->field_10;
 					dwParam1 = D2CommonPathGetStepXRaw((DWORD)ptPath);
 					dwParam2 = D2CommonPathGetStepYRaw((DWORD)ptPath);
@@ -112,7 +112,7 @@ void __fastcall MonsterSendMode(GAME *ptGame, UNIT *hMonster, CLIENT *hClient)
 		else
 		{
 			dwInfo = ptModeInfo->field_10;
-			dwCmd = 96;
+			dwCmd = 103;
 			if (ptModeInfo->field_04)
 			{
 				dwParam1 = D2CommonPathGetStepXRaw((DWORD)ptPath);
@@ -161,20 +161,23 @@ void __fastcall MonsterSendMode(GAME *ptGame, UNIT *hMonster, CLIENT *hClient)
 				bField0 |= 128;
 			bField1 = (BYTE)UNIT5(hMonster)->dwHitClass;
 			break;
-		case 1:
-			nLife = D2CommonStatsUnitGetValue(hMonster, 6);
-			nMaxLife = D2CommonStatsUnitCalcMaxHp(hMonster);
-			if (nMaxLife)
-				bField0 = (BYTE)((nLife << 7) / nMaxLife);
-			break;
 		default:
 			bField3 = D2CommonPathGetStopDistance(ptPath);
+			if (dwMode == 1)
+			{
+				nLife = D2CommonStatsUnitGetValue(hMonster, 6);
+				nMaxLife = D2CommonStatsUnitCalcMaxHp(hMonster);
+				if (nMaxLife)
+					bField0 = (BYTE)((nLife << 7) / nMaxLife);
+				SCmdSendCmd6D(hClient, hMonster->dwId, (WORD)D2CommonUnitGetX(hMonster), (WORD)D2CommonUnitGetY(hMonster), bField0);
+				return;
+			}
 			break;
 		}
 		if (dwMode == 13)
 		{
-			if (dwCmd == 97)
-				SCmdSendMonsterKnockback(hClient, 97, hMonster->dwId, (BYTE)dwInfo, (BYTE)dwParam1, dwParam2, bField0, bField1, bField2);
+			if (dwCmd == 104)
+				SCmdSendMonsterKnockback(hClient, 104, hMonster->dwId, (BYTE)dwInfo, (BYTE)dwParam1, dwParam2, bField0, bField1, bField2);
 			else
 				SCmdSendMonsterKnockbackTo(hClient, dwCmd, hMonster->dwId, (BYTE)dwInfo, (WORD)dwParam1, (WORD)dwParam2, bField0, bField1, bField2);
 			return;
@@ -183,24 +186,24 @@ void __fastcall MonsterSendMode(GAME *ptGame, UNIT *hMonster, CLIENT *hClient)
 		{
 			if (ptModeInfo->field_0c)
 			{
-				if (dwCmd == 97)
+				if (dwCmd == 104)
 				{
 					SCmdSendMonsterAttack(hClient, S2C_UNIT_ANIM_POS, hMonster->dwId, (BYTE)dwInfo, (BYTE)dwParam1, dwParam2, bField0, (WORD)D2CommonUnitGetX(hMonster), (WORD)D2CommonUnitGetY(hMonster));
 				}
 				else
 				{
-					SCmdSendMonsterAttackTo(hClient, 100, hMonster->dwId, (BYTE)dwInfo, (WORD)dwParam1, (WORD)dwParam2, bField0, bField1, (WORD)D2CommonUnitGetX(hMonster), (WORD)D2CommonUnitGetY(hMonster));
+					SCmdSendMonsterAttackTo(hClient, 107, hMonster->dwId, (BYTE)dwInfo, (WORD)dwParam1, (WORD)dwParam2, bField0, bField1, (WORD)D2CommonUnitGetX(hMonster), (WORD)D2CommonUnitGetY(hMonster));
 				}
 				return;
 			}
-			if (dwCmd == 97)
-				SCmdSendMonsterInPlace(hClient, 99, hMonster->dwId, (BYTE)dwInfo, (BYTE)dwParam1, dwParam2, bField0);
+			if (dwCmd == 104)
+				SCmdSendMonsterInPlace(hClient, 106, hMonster->dwId, (BYTE)dwInfo, (BYTE)dwParam1, dwParam2, bField0);
 			else
 				SCmdSendMonsterInPlaceTo(hClient, S2C_UNIT_MOVE_SHORT, hMonster->dwId, (BYTE)dwInfo, (WORD)dwParam1, (WORD)dwParam2, bField0, bField1);
 			return;
 		}
-		if (dwCmd == 97)
-			SCmdSendMonsterMove(hClient, 97, hMonster->dwId, (BYTE)dwInfo, (BYTE)dwParam1, dwParam2, bField3);
+		if (dwCmd == 104)
+			SCmdSendMonsterMove(hClient, 104, hMonster->dwId, (BYTE)dwInfo, (BYTE)dwParam1, dwParam2, bField3);
 		else
 			SCmdSendMonsterMoveTo(hClient, dwCmd, hMonster->dwId, (BYTE)dwInfo, (WORD)dwParam1, (WORD)dwParam2, bField3);
 		return;

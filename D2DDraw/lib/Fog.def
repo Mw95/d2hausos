@@ -10,5 +10,8 @@ EXPORTS
     PERFORMANCE_ACCUMULATOR_INDEX DATA
     PERFORMANCE_FREQUENCY_TICKS_PER_MICROSEC DATA
     PERFORMANCE_FREQUENCY_TICKS_PER_MILLISEC DATA
+    gcsCriticalSectionTimer DATA
     gdwBitMasks DATA
     gdwInvBitMasks DATA
+    gfTimeCriticalSections DATA
+    gqwCriticalSectionTimer DATA

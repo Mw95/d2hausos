@@ -499,7 +499,7 @@ DWORD __fastcall PlayerOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptArgs, 
 		return 1;
 	case 8:
 		if (UnitGetPlayer() == ptUnit)
-			UICloseOpenPanels(1);
+			UICloseOpenPanels(1, 0);
 		ptUnit->dwHitClass = ptArgs->field_08;
 		if (SelectFindSelectedUnit() == ptUnit)
 		{

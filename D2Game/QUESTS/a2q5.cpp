@@ -123,7 +123,7 @@ void __fastcall A2Q5Init(QUEST *pQuest  )
 	pQuest->ptNpcTables = sgtA2Q5Npcs;
 	pQuest->bCallbacksEnabled = 1;
 	pQuest->bState = 0;
-#line 528
+#line 530
 	pRecord = (A2Q5RECORD *)D2ALLOCPOOL(pQuest->ptGame->pMemPool, sizeof(A2Q5RECORD));
 	pQuest->pQuestRecord = pRecord;
 	pQuest->eFilter = 13;
@@ -223,20 +223,15 @@ BOOL __fastcall A2Q5SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-void __fastcall A2Q5PlayerDone(QUEST *pQuest, QUESTPARAM *pqParam)
-{
-	QuestsPlayerDone(pQuest, pqParam);
-}
-
 void __fastcall A2Q5UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A2Q5RECORD *pQuestRecord;
 
 	if (pQuest->bActive)
 	{
-#line 444
+#line 446
 		QuestsDebugMessage(pQuest->ptGame, "killed summoner for quest", D2_THIS_FILE, __LINE__);
-#line 445
+#line 447
 		QuestsSetState(pQuest, 2, D2_THIS_FILE, __LINE__);
 		pQuestRecord = (A2Q5RECORD *)pQuest->pQuestRecord;
 		if (!pQuestRecord->bTimerPending)
@@ -261,6 +256,7 @@ BOOL __fastcall A2Q5KilledNear(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	QUEST *pQuestInfo;
 	A2Q5RECORD *pQuestRecord;
 	BOOL fNear;
+	GAMEROOM *hPlayerRoom;
 	GAMEROOM **phNear;
 	DWORD dwNear;
 	DWORD i;
@@ -278,7 +274,10 @@ BOOL __fastcall A2Q5KilledNear(GAME *ptGame  , UNIT *hUnit , void *pArg)
 		fNear = TRUE;
 	else
 	{
-		D2CommonDungeonRoomGetNear(D2CommonUnitGetPathRoom(hUnit), &phNear, &dwNear);
+		hPlayerRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
+#line 284
+		D2ASSERT(hPlayerRoom);
+		D2CommonDungeonRoomGetNear(hPlayerRoom, &phNear, &dwNear);
 		for (i = 0; i < dwNear; i++)
 		{
 			if (phNear[i] == pQuestRecord->hBossRoom)
@@ -401,7 +400,7 @@ void __fastcall A2Q5BossSeen(GAME *ptGame  )
 		pQuestRecord->bBossSeen = 1;
 	if (!pQuest->bState)
 	{
-#line 566
+#line 568
 		QuestsSetState(pQuest, 1, D2_THIS_FILE, __LINE__);
 	}
 	if (pQuest->bStatus >= 2)

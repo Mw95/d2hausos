@@ -8,7 +8,7 @@
 #include "../UNIT/PlayerList.h"
 #include "../UNIT/SUnit.h"
 
-#define PARTY_MSG_CMD			83
+#define PARTY_MSG_CMD			90
 #define PARTY_MSG_EVENT			7
 #define PARTY_NONE				65535
 #define OBJRGN_MONCLASS_UNSET	410

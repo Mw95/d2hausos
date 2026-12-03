@@ -571,12 +571,12 @@ void __fastcall SUnitInactiveRestoreRoom(GAME *ptGame, GAMEROOM *hRoom)
 				}
 				break;
 			case 1:
-#line 1497
+#line 1513
 				D2WARN(! (ptInactiveUnitPrev->dwFlags & IM_NOCOUNT));
 				hUnit = MonsterUniqueRecreate(ptGame, hRoom, nX, nY, (int)dwClassId, (int)ptInactiveUnitPrev->dwUnitId, ptInactiveUnitPrev->wUniqueId, ptInactiveUnitPrev->dwFlags & IM_FIELD0C, ptInactiveUnitPrev->aeMods);
 				break;
 			case 2:
-#line 1501
+#line 1517
 				D2WARN(! (ptInactiveUnitPrev->dwFlags & IM_NOCOUNT));
 				hUnit = MonsterUniqueSpawnWithMods(ptGame, hRoom, nX, nY, (int)dwClassId, (int)ptInactiveUnitPrev->dwUnitId, ptInactiveUnitPrev->aeMods);
 				break;
@@ -606,7 +606,7 @@ void __fastcall SUnitInactiveRestoreRoom(GAME *ptGame, GAMEROOM *hRoom)
 					{ nList = TARGET_LISTNO_MAX_REGULAR; TargetsAddToFurtherList(ptGame, hUnit, 0, nList); }
 					else
 					{
-#line 1538
+#line 1554
 						D2ASSERT(eOldAlign == ALIGNMENT_NEUTRAL);
 						nList = TARGET_LISTNO_9; TargetsAddToFurtherList(ptGame, hUnit, 0, nList);
 					}
@@ -870,7 +870,7 @@ void __fastcall SUnitInactiveSave(GAME *ptGame, UNIT *hUnit  )
 	if (hUnit->eType == UNIT_MONSTER)
 	{
 		hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
-#line 1218
+#line 1234
 		ptRecord = (INACTIVEMONSTER *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(INACTIVEMONSTER));
 		for (i = 0; i < (int)(sizeof(INACTIVEMONSTER) / sizeof(DWORD)); i++)
 			((DWORD *)ptRecord)[i] = 0;
@@ -906,6 +906,8 @@ void __fastcall SUnitInactiveSave(GAME *ptGame, UNIT *hUnit  )
 				ptRecord->dwAiArg2 = ptState->dwArg2;
 			}
 		}
+		if (D2CommonMonsterUnitGetTypeLocalIndex(hUnit) == 68)
+			ptRecord->field_64 = AiGetParam(hUnit, 3);
 		if (dwClassId == MONCLASS_138)
 			ptRecord->field_64 = hUnit->abComponentVariations[10];
 		else if (dwClassId == MONCLASS_137)
@@ -929,7 +931,7 @@ void __fastcall SUnitInactiveSave(GAME *ptGame, UNIT *hUnit  )
 		else if (nAlign == 1)
 			ptRecord->dwFlags |= IM_ALIGN1;
 		nListNo = UnitGetTargetListNo(hUnit);
-#line 1271
+#line 1287
 		D2ASSERT(UnitGetTargetListNo (hUnit) >= TARGET_LISTNO_MAX_REGULAR);
 		if (nListNo != TARGET_LISTNO_NULL)
 			ptRecord->dwFlags |= IM_INLIST;
@@ -1177,6 +1179,8 @@ void __fastcall SUnitInactiveRestoreAi(GAME *ptGame, UNIT *hUnit, INACTIVEMONSTE
 			}
 		}
 	}
+	if (D2CommonMonsterUnitGetTypeLocalIndex(hUnit) == 68)
+		AiSetParam(hUnit, 3, ptRecord->field_64);
 	if (dwClassId == MONCLASS_138)
 	{
 		bVar = (BYTE)ptRecord->field_64;

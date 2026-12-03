@@ -4,8 +4,8 @@
 #include "D2Lang.imports.h"
 
 #ifndef D2LangStrNewTable
-#define D2LangStrNewTable() \
-	((BOOL)D2LangOrdinal10000())
+#define D2LangStrNewTable(hArchive, pszLanguage) \
+	((BOOL)D2LangOrdinal10000((DWORD)(hArchive), (DWORD)(pszLanguage)))
 #endif
 
 #ifndef D2LangStrDeleteTable
@@ -243,7 +243,7 @@
 
 #ifndef D2LangUnicodeunicode2Win
 #define D2LangUnicodeunicode2Win(pszDst, pszSrc, nCount) \
-	((char *)D2LangOrdinal10053((DWORD)(pszDst), (DWORD)(pszSrc), (DWORD)(nCount)))
+	((char *)Unicode::unicode2Win((char *)(DWORD)(pszDst), (const Unicode *)(DWORD)(pszSrc), (int)(nCount)))
 #endif
 
 #ifndef D2LangUnicodeunicodeWidth

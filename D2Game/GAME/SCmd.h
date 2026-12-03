@@ -51,7 +51,10 @@ void __fastcall SCmdSendRoom(CLIENT *ptClient, DWORD bLevelId, WORD wX, WORD wY)
 void __fastcall SCmdSendRoomLeave(CLIENT *ptClient, DWORD bLevelId, WORD wX, WORD wY);
 void __fastcall SCmdSendUnit(CLIENT *ptClient, BYTE bCmd, BYTE bType, DWORD dwUnitId, WORD wX, WORD wY, BYTE bField0a);
 void __fastcall SCmdSendUnitRemove(CLIENT *ptClient, BYTE bCmd, BYTE bType, DWORD dwUnitId);
-void __fastcall SCmdSendStat(CLIENT *ptClient, BYTE bCmd, BYTE bType, DWORD dwUnitId, BYTE bField06, BYTE bStat, DWORD dwValue);
+void __fastcall SCmdSendStat(CLIENT *ptClient, BYTE bCmd, DWORD dwUnitId, BYTE bStat, DWORD dwValue);
+void __fastcall SCmdSendOwnStat(CLIENT *ptClient, BYTE bStat, DWORD dwValue);
+void __fastcall SCmdSendGold(CLIENT *ptClient, DWORD dwGold, DWORD dwOldGold);
+void __fastcall SCmdSendExperience(CLIENT *ptClient, DWORD dwExperience, DWORD dwOldExperience);
 void __fastcall SCmdSendEnv(CLIENT *ptClient, SCMDENVPACKET *ptPacket);
 
 int __fastcall SCmdSendTargetPoint(CLIENT *ptClient, BYTE bSourceType, DWORD dwSourceId, WORD wX, WORD wY, WORD wSkillId, WORD wField0d, BYTE bSkillLevel);
@@ -126,7 +129,12 @@ void __fastcall SCmdSendChat(CLIENT *ptClient, SCMDCHATDATA *pChatData);
 void __fastcall SCmdSendUnitModeAt(CLIENT *ptClient, BYTE bCmd, BYTE bTOU, DWORD dwUnitId, BYTE bMode, WORD wX, WORD wY, BYTE bHitClass, BYTE bLife);
 void __fastcall SCmdSendUnitModeToUnit(CLIENT *ptClient, BYTE bCmd, BYTE bType, DWORD dwUnitId, BYTE bMode, BYTE bTargetType, DWORD dwTargetId, WORD wX, WORD wY);
 void __fastcall SCmdSendUnitModeToPoint(CLIENT *ptClient, BYTE bCmd, BYTE bTOU, DWORD dwUnitId, BYTE bMode, WORD wTargetX, WORD wTargetY, BYTE bHitClass, WORD wX, WORD wY);
-void __fastcall SCmdSendPlayerStatsPacked(CLIENT *ptClient, DWORD dwUnitId, DWORD dwHitpoints, DWORD dwMana, DWORD dwStamina, BYTE bHpRegen, BYTE bManaRecovery, WORD wX, WORD wY, WORD wTargetX, WORD wTargetY);
+void __fastcall SCmdSendPlayerStatsPacked(CLIENT *ptClient, WORD wLife, WORD wMana, WORD wStamina, BYTE bHpRegen, BYTE bManaRecovery, WORD wX, WORD wY, BYTE bDeltaX, BYTE bDeltaY);
+void __fastcall SCmdSendLifeManaStamina(CLIENT *ptClient, WORD wLife, WORD wMana, WORD wStamina, WORD wX, WORD wY, BYTE bDeltaX, BYTE bDeltaY);
+void __fastcall SCmdSendStamina(CLIENT *ptClient, WORD wStamina, WORD wX, WORD wY, BYTE bDeltaX, BYTE bDeltaY);
+void __fastcall SCmdSendSkillList(CLIENT *ptClient, UNIT *hUnit);
+void __fastcall SCmdSendCmd93(CLIENT *ptClient, DWORD dwUnitId, BYTE bField05, BYTE bField06, BOOL fField07, BYTE bField07);
+void __fastcall SCmdSendCmd6D(CLIENT *ptClient, DWORD dwUnitId, WORD wField05, WORD wField07, BYTE bField09);
 
 struct SCMDCOPY6;
 struct SCMDCOPY15;

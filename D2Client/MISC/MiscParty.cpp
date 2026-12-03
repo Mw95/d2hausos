@@ -1,7 +1,7 @@
 #include "D2Client.h"
 
-static BOOL sgfPetsShown = 1;
 static HCELFILE sgahPetIcons[NUM_PETICONS] = {0};
+static int sgnPetIconMode = 0;
 static BYTE sgabPetColors[3] = {0};
 static void __fastcall PartyDrawLifeBar(DWORD dwId, int nX, DWORD dwPetType);
 static void __fastcall PartyDrawLabel(WORD *pwszText, int nX, int nY, DWORD dwArg);
@@ -229,14 +229,14 @@ void __fastcall PartyDrawIcons(void)
 		return;
 	if (UIGetState(11))
 		return;
-	if (!sgfPetsShown)
+	if (sgnPetIconMode == 2)
 		return;
 	for (i = 0; i < 18; i++)
 		((DWORD *)&tCelContext)[i] = 0;
 	tCelContext.dwDirection = 0;
 	wParty = FriendlyGetUnitParty(ptPlayer);
 	dwPlayerId = ptPlayer->dwId;
-	if (wParty != 65535)
+	if (wParty != 65535 && !sgnPetIconMode)
 		PartyDrawMembers(&tCelContext, wParty, dwPlayerId, &nX, &nY, &nStep, &fDrawn);
 	PartyDrawHireling(&tCelContext, ptPlayer, &nX, &nY, &nStep, &fDrawn);
 	PartyDrawGolem(&tCelContext, ptPlayer, &nX, &nY, &nStep, &fDrawn);
@@ -337,7 +337,7 @@ void __fastcall PartyDrawIcons(void)
 		fDrawn = TRUE;
 	}
 	if (!fDrawn)
-		UIChangeState(19, 1);
+		UIChangeState(19, 1, 0);
 }
 
 static void __fastcall PartyDrawLifeBar(DWORD dwId, int nX, DWORD dwPetType)
@@ -415,20 +415,20 @@ void __fastcall PartyUpdatePanel(void)
 	BOOL fPet;
 	BOOL fShow;
 
-	if (!sgfPetsShown)
+	if (sgnPetIconMode == 2)
 		return;
 	ptPlayer = UnitGetPlayer();
 	fPet = FALSE;
 	if (RosterPetsTestHasPet(ptPlayer))
 		fPet = TRUE;
-	fShow = RosterTestPartyMate(ptPlayer) || fPet;
+	fShow = RosterTestPartyMate(ptPlayer) && sgnPetIconMode != 1 || fPet;
 	if (fShow)
 	{
 		if (!UIGetState(19))
-			UIChangeState(19, 0);
+			UIChangeState(19, 0, 0);
 	}
 	else if (UIGetState(19))
-		UIChangeState(19, 1);
+		UIChangeState(19, 1, 0);
 }
 
 void __stdcall PartyOnKeySelectUnit(_PARAMS *ptMsg)
@@ -436,7 +436,7 @@ void __stdcall PartyOnKeySelectUnit(_PARAMS *ptMsg)
 	UNIT *ptPlayer;
 	UNIT *ptUnit;
 
-	if (!sgfPetsShown)
+	if (sgnPetIconMode == 2)
 	{
 		ptMsg->dwHandled = 1;
 		ptMsg->dwResult = 0;
@@ -462,10 +462,21 @@ void __stdcall PartyOnKeySelectUnit(_PARAMS *ptMsg)
 
 void __cdecl PartyToggleIcons(void)
 {
-	sgfPetsShown = sgfPetsShown == 0;
+	switch (sgnPetIconMode)
+	{
+	case 0:
+		sgnPetIconMode = 1;
+		break;
+	case 1:
+		sgnPetIconMode = 2;
+		break;
+	default:
+		sgnPetIconMode = 0;
+		break;
+	}
 }
 
 void __fastcall PartySetIconsShown(void)
 {
-	sgfPetsShown = TRUE;
+	sgnPetIconMode = 0;
 }

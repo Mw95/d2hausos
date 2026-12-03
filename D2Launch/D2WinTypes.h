@@ -8,8 +8,10 @@ struct Unicode
 {
 	WORD wChar;
 	__declspec(dllimport) Unicode(WORD wCh = 0) { wChar = wCh; }
+	__declspec(dllimport) operator WORD() const { return wChar; }
 	__declspec(dllimport) static int __fastcall strlen(const Unicode *pwszStr);
 	__declspec(dllimport) static int __fastcall strcmp(const Unicode *pwszStr1, const Unicode *pwszStr2);
+	__declspec(dllimport) static int __fastcall isLineBreak(const Unicode *pwszStr, unsigned int nCount);
 	__declspec(dllimport) static Unicode * __fastcall strcpy(Unicode *pwszDest, const Unicode *pwszSrc);
 	__declspec(dllimport) static Unicode * __fastcall strcat(Unicode *pwszDest, const Unicode *pwszSrc);
 	__declspec(dllimport) static Unicode * __fastcall strncpy(Unicode *pwszDest, const Unicode *pwszSrc, int nCount);

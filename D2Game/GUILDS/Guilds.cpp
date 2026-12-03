@@ -25,6 +25,10 @@ void __fastcall GuildsInit(GAME *ptGame)
 		ptGame->pGuildData = (void *)D2CommonGuildsDataNew(ptGame->pMemPool);
 }
 
+void __fastcall GuildsSpawnRankObject(GAME *ptGame, int nLevelId, BYTE bRank)
+{
+}
+
 void __fastcall GuildsFree(GAME *ptGame)
 {
 	if (!ptGame->pGuildData)
@@ -126,33 +130,12 @@ void * __fastcall GuildsGetData(GAME *ptGame)
 	return ptGame->pGuildData;
 }
 
-void __fastcall GuildsSpawnRankObject(GAME *ptGame, int nLevelId, BYTE bRank)
-{
-	void *hGuild;
-	GAMEROOM *hRoom;
-	UNIT *hObject;
-	int nX;
-	int nY;
-
-	hGuild = GuildsGetData(ptGame);
-	if (!hGuild)
-		return;
-	D2CommonGuildsGetRank(hGuild);
-	hRoom = (GAMEROOM *)D2CommonDungeonGetActStartRoom(ptGame->ptAct[NUM_ACTS], nLevelId, 11, &nX, &nY, 3);
-#line 202
-	D2ASSERT(hRoom);
-	GameRespawnRoom(ptGame, hRoom);
-	hObject = SUnitCreate(UNIT_OBJECT, GUILDS_HALL_CLASS, nX, nY, ptGame, hRoom, 1, 1, 0);
-	D2CommonUnitSetMode(hObject, 1);
-	((OBJECTDATA *)hObject->uTypeData)->field_04 = bRank;
-}
-
 extern void __fastcall GuildsSaveToDatabase(const char *pszTag, BYTE *pbBuffer, int nLength);
 __inline void __fastcall GuildsSaveToDatabase(const char *pszTag, BYTE *pbBuffer, int nLength)
 {
 	if (!nLength || !ptEventCallbackTable->fpSaveDatabaseGuild)
 		return;
-#line 236
+#line 237
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptEventCallbackTable->fpSaveDatabaseGuild),
 		"ptEventCallbackTable->fpSaveDatabaseGuild");
 	ptEventCallbackTable->fpSaveDatabaseGuild(pszTag, pbBuffer, nLength);
@@ -215,7 +198,7 @@ void __fastcall GuildsLoadItems(GAME *ptGame, UNIT *hUnit, BYTE *pbData, WORD wL
 				((DWORD *)&tItemSave)[k] = 0;
 			D2CommonItemSaveUnpack(&tItemSave, pbData);
 			pbData += COMPACTED_ITEM_SIZE;
-#line 334
+#line 335
 			D2ASSERT(wLength >= COMPACTED_ITEM_SIZE);
 			wLength -= COMPACTED_ITEM_SIZE;
 			hParent = NULL;
@@ -226,7 +209,7 @@ void __fastcall GuildsLoadItems(GAME *ptGame, UNIT *hUnit, BYTE *pbData, WORD wL
 					((DWORD *)&tItemSave)[k] = 0;
 				D2CommonItemSaveUnpack(&tItemSave, pbData);
 				pbData += COMPACTED_ITEM_SIZE;
-#line 348
+#line 349
 				D2ASSERT(wLength >= COMPACTED_ITEM_SIZE);
 				wLength -= COMPACTED_ITEM_SIZE;
 				PlrMsgLoadItem(ptGame, hUnit, &tItemSave, &hParent, &nUnused); }

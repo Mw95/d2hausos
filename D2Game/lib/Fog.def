@@ -7,6 +7,7 @@ EXPORTS
     FogOrdinal10064@8 @10064 NONAME
     FogOrdinal10023 @10023 NONAME
     FogOrdinal10022 @10022 NONAME
+    FogOrdinal10036 @10036 NONAME
     FogOrdinal10026 @10026 NONAME
     @FogOrdinal10109@8 @10109 NONAME
     FogOrdinal10110 @10110 NONAME
@@ -23,3 +24,7 @@ EXPORTS
     PERFORMANCE_FREQUENCY_TICKS_PER_MICROSEC DATA
     PERFORMANCE_FREQUENCY_TICKS_PER_MILLISEC DATA
     gdwInvBitMasks DATA
+    FogOrdinal10152 @10152 NONAME
+    gcsCriticalSectionTimer DATA
+    gfTimeCriticalSections DATA
+    gqwCriticalSectionTimer DATA

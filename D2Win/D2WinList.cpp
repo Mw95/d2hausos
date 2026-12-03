@@ -6,6 +6,7 @@ static int sganLineHeights[NUM_FONTS] = { 8, 16, 30, 42 };
 
 static HCELFILE sghPentagram = NULL;
 static DWORD sgdwLastClickTick = 0;
+static DWORD sgdwListUnread = 0;
 
 void __fastcall D2WinListAddItemUnicode(D2WINLIST *ptListData, const WORD *pszStr, PFNWINMSG pfnCallback, BYTE bChar, DWORD dwKey, BOOL fFirst, BOOL fSelect);
 BOOL __fastcall D2WinListDraw(D2WINLIST *ptListData);

@@ -28,13 +28,15 @@ void __fastcall GlideBlocksClose(void)
 {
 	if (sgpbSubtileBuffer)
 	{
-#line 61
+#line 63
 		D2FREE2(sgpbSubtileBuffer);
+		sgpbSubtileBuffer = NULL;
 	}
 	if (sgpbFloorBuffer)
 	{
-#line 62
+#line 69
 		D2FREE2(sgpbFloorBuffer);
+		sgpbFloorBuffer = NULL;
 	}
 }
 
@@ -57,7 +59,7 @@ BOOL __fastcall GlideBindTile(GLTILE *pTile)
 	fResult = FALSE;
 	if (D2CMPTileCacheLoadTile(pTile, 1))
 	{
-#line 199
+#line 208
 	D2ASSERT(pTile->sCacheIndex >= INVALID_HARDWARE_ADDRESS);
 	if (pTile->sCacheIndex == INVALID_HARDWARE_ADDRESS)
 	{
@@ -117,9 +119,9 @@ BOOL __fastcall GlideBindTile(GLTILE *pTile)
 			}
 		}
 		pTile->sCacheIndex = (short)GlideFloorCacheAlloc(&gtFloorCache);
-#line 212
+#line 221
 		D2ASSERT(pTile->sCacheIndex-1 >= 0);
-#line 213
+#line 222
 		D2ASSERT(pTile->sCacheIndex-1 < gtFloorCache.nMaxNumItems);
 		((GLCACHEITEM *)gtFloorCache.tItems)[pTile->sCacheIndex - 1].pTile = pTile;
 		dwAddress = ((GLCACHEITEM *)gtFloorCache.tItems)[pTile->sCacheIndex - 1].dwAddress;
@@ -149,7 +151,7 @@ void __fastcall GlideBindTileComp(GLTILECOMP *ptTileComp)
 	int nRows;
 	int i;
 
-#line 244
+#line 253
 	D2ASSERT(ptTileComp->sCacheIndex >= INVALID_HARDWARE_ADDRESS);
 	if (ptTileComp->sCacheIndex == INVALID_HARDWARE_ADDRESS)
 	{
@@ -178,9 +180,9 @@ void __fastcall GlideBindTileComp(GLTILECOMP *ptTileComp)
 		}
 		while (nRows);
 		ptTileComp->sCacheIndex = (short)GlideSubtileCacheAlloc(&gtSubtileCache);
-#line 257
+#line 266
 		D2ASSERT(ptTileComp->sCacheIndex-1 >= 0);
-#line 258
+#line 267
 		D2ASSERT(ptTileComp->sCacheIndex-1 < gtSubtileCache.nMaxNumItems);
 		((GLCACHEITEM *)gtSubtileCache.tItems)[ptTileComp->sCacheIndex - 1].pTile = ptTileComp;
 		dwAddress = ((GLCACHEITEM *)gtSubtileCache.tItems)[ptTileComp->sCacheIndex - 1].dwAddress;

@@ -87,6 +87,7 @@ BOOL __stdcall DiscPlayOnIdle(DWORD dwCount)
 	MsgSendPing();
 	if (!D2gfxWindowUpdateMinimized() && D2GfxBeginFrame())
 	{
+		D2gfxScaleClearBackBuffer(0);
 		D2WinPaletteUpdate();
 		for (i = 0; i < 18; i++)
 			((DWORD *)&tCelContext)[i] = 0;
@@ -119,6 +120,7 @@ void __fastcall DiscPlayDraw(DWORD dwArg)
 
 	if (!D2gfxWindowUpdateMinimized() && D2GfxBeginFrame())
 	{
+		D2gfxScaleClearBackBuffer(0);
 		D2WinPaletteUpdate();
 		for (i = 0; i < 18; i++)
 			((DWORD *)&tCelContext)[i] = 0;
@@ -242,6 +244,7 @@ BOOL __stdcall DiscCinematicsOnIdle(DWORD dwCount)
 	MsgSendPing();
 	if (!D2gfxWindowUpdateMinimized() && D2GfxBeginFrame())
 	{
+		D2gfxScaleClearBackBuffer(0);
 		D2WinPaletteUpdate();
 		for (i = 0; i < 18; i++)
 			((DWORD *)&tCelContext)[i] = 0;
@@ -281,6 +284,7 @@ void __fastcall DiscCinematicsDraw(DWORD dwArg)
 
 	if (!D2gfxWindowUpdateMinimized() && D2GfxBeginFrame())
 	{
+		D2gfxScaleClearBackBuffer(0);
 		D2WinPaletteUpdate();
 		for (i = 0; i < 18; i++)
 			((DWORD *)&tCelContext)[i] = 0;

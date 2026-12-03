@@ -31,6 +31,26 @@ void WINAPI TileLibraryAddProject(D2FINDTILEKEY ***ptTileLibrary, const char *sz
 	D2ASSERT(ii < MAX_TILEPROJECT);
 }
 
+void WINAPI TileLibraryRemoveProject(D2FINDTILEKEY ***ptTileLibrary, D2TILEPROJECT *ptProject)
+{
+	D2FINDTILEKEY **hFindTile;
+	int ii;
+
+	if (!ptProject)
+		return;
+	hFindTile = TileProjectsFind(ptProject->szName);
+	if (!hFindTile)
+		return;
+	for (ii = 0; ii < MAX_TILEPROJECT; ii++)
+	{
+		if (ptTileLibrary[ii] == hFindTile)
+		{
+			ptTileLibrary[ii] = NULL;
+			return;
+		}
+	}
+}
+
 int WINAPI TileLibraryFindTiles(D2FINDTILEKEY ***ptTileLibrary, DWORD dwValue1, DWORD dwValue2, DWORD dwValue3, D2TILE **pptTiles, int nMax)
 {
 	int nLeft;
@@ -38,7 +58,7 @@ int WINAPI TileLibraryFindTiles(D2FINDTILEKEY ***ptTileLibrary, DWORD dwValue1, 
 	int nCount;
 	int ii;
 
-#line 58
+#line 88
 	D2ASSERT(ptTileLibrary);
 	nLeft = nMax;
 	nFound = 0;
@@ -57,70 +77,70 @@ int WINAPI TileLibraryFindTiles(D2FINDTILEKEY ***ptTileLibrary, DWORD dwValue1, 
 
 DWORD WINAPI TileGetBaseTile(D2TILE *hTile)
 {
-#line 86
+#line 116
 	D2WARN(hTile);
 	return hTile->dwOrientation;
 }
 
 DWORD WINAPI TileGetStyle(D2TILE *hTile)
 {
-#line 87
+#line 117
 	D2WARN(hTile);
 	return hTile->dwStyle;
 }
 
 DWORD WINAPI TileGetFlags(D2TILE *hTile)
 {
-#line 88
+#line 118
 	D2WARN(hTile);
 	return hTile->wFlags;
 }
 
 DWORD WINAPI TileGetWidth(D2TILE *hTile)
 {
-#line 89
+#line 119
 	D2WARN(hTile);
 	return hTile->dwWidth;
 }
 
 DWORD WINAPI TileGetRarity(D2TILE *hTile)
 {
-#line 90
+#line 120
 	D2WARN(hTile);
 	return hTile->dwRarity;
 }
 
 DWORD WINAPI TileGetSequence(D2TILE *hTile)
 {
-#line 91
+#line 121
 	D2WARN(hTile);
 	return hTile->dwSequence;
 }
 
 DWORD WINAPI TileGetFirstDword(D2TILE *hTile)
 {
-#line 92
+#line 122
 	D2WARN(hTile);
 	return hTile->field_00;
 }
 
 DWORD WINAPI TileGetHeight(D2TILE *hTile)
 {
-#line 93
+#line 123
 	D2WARN(hTile);
 	return hTile->dwHeight;
 }
 
 BYTE *WINAPI TileGetCollisionMask(D2TILE *hTile)
 {
-#line 94
+#line 124
 	D2WARN(hTile);
 	return hTile->abCollisionMask;
 }
 
 DWORD WINAPI TileGetFifthDword(D2TILE *hTile)
 {
-#line 95
+#line 125
 	D2WARN(hTile);
 	return hTile->field_10;
 }

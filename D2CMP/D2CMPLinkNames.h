@@ -61,7 +61,7 @@
 #define FastCmpBuildWarp FastCmpBuildWarp_b
 #define FastCmpCelRemapColors FastCmpCelRemapColors_qg
 #define FastCmpConvert24Bit FastCmpConvert24Bit_wj
-#define FastCmpDecode FastCmpDecode_v3s
+#define FastCmpDecode FastCmpDecode_ax
 #define FastCmpDecodeBlend FastCmpDecodeBlend_6
 #define FastCmpDecodeBlendClip FastCmpDecodeBlendClip_fx
 #define FastCmpDecodeCopy FastCmpDecodeCopy_td
@@ -69,7 +69,7 @@
 #define FastCmpDecodeMap FastCmpDecodeMap_g0
 #define FastCmpDecodeMapBlend FastCmpDecodeMapBlend_er
 #define FastCmpDecodeMapBlendClip FastCmpDecodeMapBlendClip_f1u
-#define FastCmpDecodeMapClip FastCmpDecodeMapClip_l5
+#define FastCmpDecodeMapClip FastCmpDecodeMapClip_38
 #define FastCmpDecodeMapPreMap FastCmpDecodeMapPreMap_kk
 #define FastCmpDecodeMapPreMapClip FastCmpDecodeMapPreMapClip_gt
 #define FastCmpDecodePreMap FastCmpDecodePreMap_ie
@@ -136,10 +136,10 @@
 #define SpriteCacheLoadDone SpriteCacheLoadDone_i
 #define SpriteCacheLoadSettings SpriteCacheLoadSettings_vvf
 #define SpriteCacheMakeFileName SpriteCacheMakeFileName_sm
-#define SpriteCacheNothing SpriteCacheNothing_frg7
+#define SpriteCacheNothing SpriteCacheNothing_b1aj
 #define SpriteCacheNothingSecond SpriteCacheNothingSecond_muky
 #define SpriteCacheShutdown SpriteCacheShutdown_d3i
-#define SpriteCacheTouch SpriteCacheTouch_pj
+#define SpriteCacheTouch SpriteCacheTouch_01z
 #define SubTileCompress SubTileCompress_4e
 #define SubTileConvertComp SubTileConvertComp_y7
 #define SubTileConvertTile SubTileConvertTile_x5
@@ -185,6 +185,10 @@
 #define TileProjectTileParts TileProjectTileParts_x9
 #define TileProjectsFreeAll TileProjectsFreeAll_x0
 #define TileProjectsGet TileProjectsGet_xh
+#define TileLibraryRemoveProject TileLibraryRemoveProject_jl
+#define TileProjectsFind TileProjectsFind_5f
+#define TileProjectsForEachTile TileProjectsForEachTile_8v
+#define TileProjectsFindTileProject TileProjectsFindTileProject_d5
 #define ValidCelContext ValidCelContext_yf
 
 #define sgtCells sgtCells_t

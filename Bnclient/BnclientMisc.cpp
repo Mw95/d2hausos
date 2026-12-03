@@ -55,6 +55,7 @@ static BNCLIENTINTERFACE sgtInterface =
 	BnclientLogControl,
 	BnSendGetCreateGameResult,
 	BnSendBareMessage,
+	BnMessQueueCheckCDKey,
 };
 
 BOOL __cdecl BnclientLogControl(int nWhat, int nValue)
@@ -98,6 +99,10 @@ BOOL WINAPI DllMain(HINSTANCE hInstance, DWORD dwReason, LPVOID lpReserved)
 	{
 	case DLL_PROCESS_ATTACH:
 		BnMessQueueInit();
+		break;
+	case DLL_PROCESS_DETACH:
+		BnMessQueueDestroy();
+		break;
 	}
 	sghInstance = hInstance;
 	return TRUE;

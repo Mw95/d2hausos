@@ -7,9 +7,6 @@
 #include "Game.h"
 #include "Clients.h"
 #include "SCmd.h"
-#include "D2NetImports.h"
-
-void __stdcall GameKickClient(DWORD dwClientId);
 
 static __inline ARENA *ArenaGetChecked(GAME *ptGame)
 {
@@ -39,7 +36,7 @@ void __fastcall ArenaFree(GAME *ptGame)
 {
 	if (ptGame->ptArena)
 	{
-#line 68
+#line 62
 		D2FREEPOOL(ptGame->pMemPool, ptGame->ptArena);
 		ptGame->ptArena = NULL;
 	}
@@ -51,12 +48,12 @@ void __fastcall ArenaUnitNew(GAME *ptGame, UNIT *hUnit)
 	PLRINFO *ptPlayerInfo;
 	int i;
 
-#line 75
+#line 69
 	ptArenaUnit = (ARENAUNIT *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(ARENAUNIT));
 	for (i = 0; i < (int)(sizeof(ARENAUNIT) / sizeof(DWORD)); i++)
 		((DWORD *)ptArenaUnit)[i] = 0;
 	ptPlayerInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hUnit);
-#line 78
+#line 72
 	D2ASSERT(ptPlayerInfo);
 	ptPlayerInfo->ptArenaUnit = ptArenaUnit;
 }
@@ -66,11 +63,11 @@ void __fastcall ArenaUnitFree(GAME *ptGame, UNIT *hUnit)
 	PLRINFO *ptPlayerInfo;
 
 	ptPlayerInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hUnit);
-#line 86
+#line 80
 	D2ASSERT(ptPlayerInfo);
 	if (ptPlayerInfo->ptArenaUnit)
 	{
-#line 91
+#line 85
 		D2FREEPOOL(ptGame->pMemPool, ptPlayerInfo->ptArenaUnit);
 		ptPlayerInfo->ptArenaUnit = NULL;
 	}
@@ -80,10 +77,10 @@ void __fastcall ArenaUnitClear(GAME *ptGame, UNIT *hUnit)
 {
 	ARENAUNIT *ptArenaUnit;
 
-#line 201
+#line 195
 	D2ASSERT(UnitGetType ( hUnit ) == UNIT_PLAYER);
 	ptArenaUnit = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->ptArenaUnit;
-#line 205
+#line 199
 	D2ASSERT(ptArenaUnit);
 	ptArenaUnit->field_04 = 0;
 }
@@ -100,7 +97,7 @@ __inline DWORD ArenaUnitGetTagGate(UNIT *hUnit)
 	ARENAUNIT *ptArenaUnit;
 
 	ptArenaUnit = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->ptArenaUnit;
-#line 223
+#line 217
 	D2ASSERT(ptArenaUnit);
 	return ptArenaUnit->field_04;
 }
@@ -111,7 +108,7 @@ __inline WORD ArenaUnitGetTag(UNIT *hUnit)
 	ARENAUNIT *ptArenaUnit;
 
 	ptArenaUnit = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->ptArenaUnit;
-#line 233
+#line 227
 	D2ASSERT(ptArenaUnit);
 	return ptArenaUnit->wSortKey;
 }
@@ -188,7 +185,7 @@ DWORD __fastcall ArenaGetFlags(GAME *ptGame)
 	ARENA *ptArena;
 
 	ptArena = ptGame->ptArena;
-#line 317
+#line 311
 	D2ASSERT(ptArena);
 	return ptArena->dwFlags;
 }
@@ -211,7 +208,7 @@ DWORD __fastcall ArenaGetType(GAME *ptGame)
 	ARENA *ptArena;
 
 	ptArena = ptGame->ptArena;
-#line 374
+#line 368
 	D2ASSERT(ptArena);
 	return ptArena->bType;
 }
@@ -224,106 +221,4 @@ BOOL __fastcall ArenaStringIsTerminated(const char *psz, int nMax)
 		if (!*psz++)
 			return TRUE;
 	return FALSE;
-}
-
-void __fastcall ArenaSrvMsgDispatch(SRVMSG *ptMsg, DWORD dwLength)
-{
-	DWORD dwClientId;
-	GAME *ptGame;
-	DWORD dwGame;
-	DWORD dwError;
-	DWORD dwFull;
-	DWORD dwResult;
-	char szName[16];
-
-	dwClientId = ptMsg->dwClientId;
-	ptMsg = (SRVMSG *)&ptMsg->uPacket;
-	switch (*(BYTE *)ptMsg)
-	{
-	case 0:
-	{
-		SRVPACKET *ptPacket = (SRVPACKET *)ptMsg;
-		if (!GameCheckCreatePacket(dwClientId, ptPacket))
-			break;
-		GameCreateFromPacket(dwClientId, ptPacket->tCreate.szGameName, ptPacket->tCreate.bGameType, ptPacket->tCreate.bClass, ptPacket->tCreate.szPlrName, ptPacket->tCreate.wArena, ptPacket->tCreate.dwFlags, ptPacket->tCreate.bArenaType, ptPacket->tCreate.bField2b, ptPacket->tCreate.bField2c, ptPacket->tCreate.bDifficulty);
-		return;
-	}
-	case 6:
-	{
-		SRVPACKET *ptPacket = (SRVPACKET *)ptMsg;
-		GameReceivePing(dwClientId, ptPacket->t6.dwTick, ptPacket->t6.dwDelay);
-		return;
-	}
-	case 1:
-	{
-		SRVPACKET *ptPacket = (SRVPACKET *)ptMsg;
-		if (!ptEventCallbackTable)
-		{
-			DWORD dwField08 = ptPacket->tJoin.dwField08;
-			DWORD dwGameId = ptPacket->tJoin.wGameId;
-
-			dwFull = 0;
-			if (dwGameId != 1)
-				dwError = 6;
-			else if (!(dwGame = GameFindById(dwGameId)))
-				dwError = 6;
-			else if (!(ptGame = GameLockByHandle(dwGame)))
-				dwError = 6;
-			else if (dwField08)
-				dwError = 16;
-			else
-			{
-				if (ptGame->nNumClients >= 8)
-					dwFull = 15;
-				GameUnlock(ptGame);
-				dwError = dwFull;
-			}
-			if (dwError)
-			{
-				SCmdSendJoinError(dwClientId, dwError);
-				D2NetServerDisconnect(dwClientId);
-			}
-		}
-		szName[0] = 0;
-		if (!GameJoin(dwClientId, ptPacket->tJoin.wGameId, ptPacket->tJoin.bClass, ptPacket->tJoin.abData, ptPacket->tJoin.dwToken, szName, &dwResult))
-			break;
-		GameJoinDone(dwClientId, ptPacket->tJoin.wGameId, ptPacket->tJoin.bClass, ptPacket->tJoin.abData, szName, dwResult);
-		return;
-	}
-	case 2:
-		if (GameValidateEndGame(dwClientId))
-			GameOnEndGame(dwClientId, 1);
-		return;
-	case 3:
-		if (!GameReturnTrue(dwClientId))
-			break;
-		GameSendGameList(dwClientId);
-		return;
-	case 4:
-		if (!GameValidateJoinAct(dwClientId))
-			break;
-		GameOnJoinAct(dwClientId);
-		return;
-	case 5:
-	{
-		SRVPACKET *ptPacket = (SRVPACKET *)ptMsg;
-		if (!GameReturnTrue(dwClientId))
-			break;
-		GameReceiveDataChunk(dwClientId, ptPacket);
-		return;
-	}
-	case 7:
-		if (GameValidateDisconnect(dwClientId))
-		{
-			GameOnDisconnect(dwClientId, 0);
-			return;
-		}
-		break;
-	case 9:
-		D2gameGameKickClient(dwClientId);
-		return;
-	default:
-		return;
-	}
-	GameDropClient(dwClientId);
 }

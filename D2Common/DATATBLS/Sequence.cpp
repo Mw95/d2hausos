@@ -829,10 +829,10 @@ static DWORD * __fastcall SequenceFindRecord(PTUNIT hUnit)
 	int i;
 
 	hSkill = (HSKILL)D2CommonUnitGetSkillThirdCached(hUnit);
-#line 2083
+#line 2120
 	D2ASSERT(hSkill);
 	nIndex = (int)D2CommonSkillsGetNodeSlotRaw((DWORD)hUnit, (DWORD)hSkill);
-#line 2085
+#line 2122
 	D2ASSERT(nIndex != 0);
 	if (hUnit->eType == UNIT_PLAYER)
 	{
@@ -847,14 +847,14 @@ static DWORD * __fastcall SequenceFindRecord(PTUNIT hUnit)
 				break;
 			}
 		}
-#line 2092
+#line 2129
 		D2ASSERT(nWClassIndex != -1);
 		if (hUnit->dwClassId != 4)
 			pdwRecord += nWClassIndex * 3;
 	}
 	else
 	{
-#line 2103
+#line 2140
 		D2ASSERT(UnitGetType ( hUnit ) == UNIT_MONSTER);
 		pdwRecord = sgapdwMonsterSequences[nIndex];
 	}

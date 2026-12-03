@@ -27,17 +27,17 @@ void __fastcall LevelUpUpdateButtons(void)
 	if (UIGetState(6))
 	{
 		if (!D2CommonStatsUnitGetBaseValue(ptPlayer, 4))
-			UIChangeState(6, 1);
+			UIChangeState(6, 1, 0);
 	}
 	else if (D2CommonStatsUnitGetBaseValue(ptPlayer, 4) && !UIGetState(2))
-		UIChangeState(6, 0);
+		UIChangeState(6, 0, 0);
 	if (UIGetState(7))
 	{
 		if (!D2CommonStatsUnitGetBaseValue(ptPlayer, 5))
-			UIChangeState(7, 1);
+			UIChangeState(7, 1, 0);
 	}
 	else if (D2CommonStatsUnitGetBaseValue(ptPlayer, 5) && !UIGetState(4))
-		UIChangeState(7, 0);
+		UIChangeState(7, 0, 0);
 }
 
 BOOL __fastcall LevelUpTestStatsButton(int nScroll, int nX, int nY)
@@ -118,8 +118,8 @@ void __stdcall LevelUpOnStatsLButtonUp(_PARAMS *ptMsg)
 	if (sgdwListbox1013ddf4 && LevelUpTestStatsButton(ScrollGetSplit(), nX, nY))
 	{
 		sgdwListbox1013ddf4 = 0;
-		UIChangeState(6, 1);
-		UIChangeState(2, 0);
+		UIChangeState(6, 1, 0);
+		UIChangeState(2, 0, 0);
 		ptMsg->dwHandled = 1;
 		ptMsg->dwResult = 0;
 		StormSMsgBreakHandlerChain(ptMsg);
@@ -139,8 +139,8 @@ void __stdcall LevelUpOnSkillsLButtonUp(_PARAMS *ptMsg)
 	if (sgdwListbox1013ddf8 && LevelUpTestSkillsButton(ScrollGetSplit(), nX, nY))
 	{
 		sgdwListbox1013ddf8 = 0;
-		UIChangeState(7, 1);
-		UIChangeState(4, 0);
+		UIChangeState(7, 1, 0);
+		UIChangeState(4, 0, 0);
 		ptMsg->dwHandled = 1;
 		ptMsg->dwResult = 0;
 		StormSMsgBreakHandlerChain(ptMsg);

@@ -76,10 +76,10 @@ void __fastcall D3DPerspectiveProject(int nX, int nY, int nZ, int *pnX, int *pnY
 
 	nX = ((nX - sgnPerspOriginX) * 24 >> 16) + ANGLE_TABLE_SIZE / 2;
 	nY = ((nY - sgnPerspOriginY) * 24 >> 16) + ANGLE_TABLE_SIZE / 2;
-#line 114
-	D2ASSERT(nX >= 0 && nX < ANGLE_TABLE_SIZE);
-#line 115
-	D2ASSERT(nY >= 0 && nY < ANGLE_TABLE_SIZE);
+	if (nX < 0 || nX >= ANGLE_TABLE_SIZE)
+		nX = 0;
+	if (nY < 0 || nY >= ANGLE_TABLE_SIZE)
+		nY = 0;
 	fAcross = sgafPerspCosB[nX];
 	fAcross += sgafPerspSinB[nY];
 	D3D_FLOAT_STORE(fAcross);
@@ -93,7 +93,7 @@ void __fastcall D3DPerspectiveProject(int nX, int nY, int nZ, int *pnX, int *pnY
 	else
 	{
 		nZ = ANGLE_TABLE_SIZE / 2 - (int)(nZ * -1.2f);
-#line 129
+#line 141
 		D2ASSERT(nZ >= 0 && nZ < ANGLE_TABLE_SIZE);
 		fHeight = -gfPerspCosA * fDown;
 		fHeight += sgafPerspSinA[nZ];
@@ -120,9 +120,9 @@ void __fastcall D3DPerspectiveProjectDepth(int nX, int nY, int nZ, int *pnX, int
 
 	nX = ((nX - sgnPerspOriginX) * 24 >> 16) + ANGLE_TABLE_SIZE / 2;
 	nY = ((nY - sgnPerspOriginY) * 24 >> 16) + ANGLE_TABLE_SIZE / 2;
-#line 156
+#line 168
 	D2ASSERT(nX >= 0 && nX < ANGLE_TABLE_SIZE);
-#line 157
+#line 169
 	D2ASSERT(nY >= 0 && nY < ANGLE_TABLE_SIZE);
 	fDown = sgafPerspSinB[nX] - sgafPerspCosB[nY];
 	fHeight = -(gfPerspCosA * fDown);

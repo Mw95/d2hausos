@@ -117,7 +117,7 @@ BOOL __fastcall D3DSetup(D3DDRAWCTX *ptDrawCtx, D3DBLITTABLE *ptBlitTable)
 	HRESULT hResult;
 
 	lpDD = NULL;
-#line 713
+#line 716
 	D2ASSERT(!sgfInitialized);
 	gptDrawCtx = ptDrawCtx;
 	gptBlitTable = ptBlitTable;
@@ -188,7 +188,7 @@ BOOL __fastcall D3DSetup(D3DDRAWCTX *ptDrawCtx, D3DBLITTABLE *ptBlitTable)
 	D3DWallStartup();
 	D3DSmackStartup();
 	FogErrorManagerLog("\n----------------------------------------------\n");
-#line 797
+#line 800
 	pcsPause = (CRITICAL_SECTION *)D2ALLOC2(sizeof(CRITICAL_SECTION));
 	InitializeCriticalSection(pcsPause);
 	return TRUE;
@@ -216,7 +216,7 @@ static void __cdecl D3DShutdown(void)
 	if (pcsPause)
 	{
 		DeleteCriticalSection(pcsPause);
-#line 844
+#line 847
 		D2FREE2(pcsPause);
 		pcsPause = NULL;
 	}
@@ -262,7 +262,7 @@ static BOOL __fastcall D3DOpenWindow(HWND hWnd, int nResolution)
 	DWORD dwFirst;
 	DWORD dwLimit;
 
-#line 369
+#line 372
 	D2ASSERT(!sgfWindowOpen);
 	ghWnd = hWnd;
 	if (!nResolution)
@@ -455,7 +455,11 @@ static BOOL __fastcall D3DOpenWindow(HWND hWnd, int nResolution)
 			dwMemory = sgnAgpFree;
 	}
 	else
+	{
 		dwMemory = sgdwLocalFree;
+		if ((int)dwMemory >= 33554432)
+			dwMemory = 33554432;
+	}
 	if (!(gnScreenWidth == 640 && gnScreenHeight == 480))
 	{
 		gtMemoryBudget.dwFloorBase = 0;
@@ -592,7 +596,7 @@ void WINAPI D3DFlushCaches(void)
 
 void __fastcall D3DSetSuspended(HWND hWnd, int nResolution, BOOL fSuspend)
 {
-#line 987
+#line 990
 	D2ASSERT(pcsPause);
 	EnterCriticalSection(pcsPause);
 	if (fSuspend)
@@ -658,7 +662,7 @@ BOOL WINAPI D3DOpenCutscene(void)
 	if (!(gdwBitMasks[7] & gtVideoConfig.dwFlags) && !(gdwBitMasks[8] & gtVideoConfig.dwFlags))
 		return TRUE;
 	D3DCloseWindow();
-#line 1014
+#line 1017
 	D2ASSERT(!sgfWindowOpen);
 	return D3DOpenCutsceneWindow();
 }
@@ -686,7 +690,7 @@ BOOL __fastcall D3DBeginFrame(void)
 
 	if (gfSuspended)
 		return FALSE;
-#line 1127
+#line 1130
 	D2ASSERT(pcsPause);
 	EnterCriticalSection(pcsPause);
 	D3DEngineClear(FALSE);
@@ -743,7 +747,7 @@ BOOL WINAPI D3DEndFrame(void)
 	hResult = glpDevice->lpVtbl->pfnEndScene(glpDevice);
 	if (hResult)
 		D3DLogError("EndScene failed!", hResult);
-#line 1226
+#line 1229
 	D2ASSERT(pcsPause);
 	LeaveCriticalSection(pcsPause);
 	return TRUE;

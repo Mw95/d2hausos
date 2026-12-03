@@ -163,6 +163,33 @@ extern "C"
 	extern __declspec(dllimport) DWORD FogOrdinal10156[];
 }
 
+extern "C" __declspec(dllimport) CRITICAL_SECTION gcsCriticalSectionTimer;
+extern "C" __declspec(dllimport) BOOL gfTimeCriticalSections;
+extern "C" __declspec(dllimport) __int64 gqwCriticalSectionTimer[];
+
+template <class T> __inline void FogEnterCriticalSection(T *ptLock, int nLine)
+{
+	if (gfTimeCriticalSections != FALSE)
+	{
+		LARGE_INTEGER tStart;
+		LARGE_INTEGER tEnd;
+		LARGE_INTEGER tTime;
+
+		QueryPerformanceCounter(&tStart);
+		EnterCriticalSection(ptLock);
+		QueryPerformanceCounter(&tEnd);
+		tTime.QuadPart = tEnd.QuadPart - tStart.QuadPart;
+		EnterCriticalSection(&gcsCriticalSectionTimer);
+		gqwCriticalSectionTimer[nLine] = gqwCriticalSectionTimer[nLine] + tTime.QuadPart;
+		LeaveCriticalSection(&gcsCriticalSectionTimer);
+	}
+	else
+	{
+		EnterCriticalSection(ptLock);
+	}
+}
+#define FOG_ENTER_CRITICAL_SECTION(ptLock) FogEnterCriticalSection(ptLock, __LINE__)
+
 #ifndef FogSafesockStartup
 #define FogSafesockStartup() \
 	((BOOL)FogOrdinal10000())

@@ -27,3 +27,6 @@ EXPORTS
     PERFORMANCE_FREQUENCY_TICKS_PER_MILLISEC DATA
     gdwBitMasks DATA
     gdwInvBitMasks DATA
+    gcsCriticalSectionTimer DATA
+    gfTimeCriticalSections DATA
+    gqwCriticalSectionTimer DATA

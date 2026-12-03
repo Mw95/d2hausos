@@ -504,18 +504,22 @@ static const AIFINDKIND sgatAiFindKinds[AIFIND_KINDS] =
 	{ 0, AiCountClassFn },
 };
 
-extern UNIT * AiFindInRooms(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg, PFNAIFIND pfnFind);
-__inline UNIT * AiFindInRooms(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg, PFNAIFIND pfnFind)
+static UNIT * AiFindInRooms(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg, PFNAIFIND pfnFind);
+static UNIT * AiFindInRooms(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg, PFNAIFIND pfnFind)
 {
 	GAMEROOM **pptRooms;
 	DWORD dwRooms;
 	DWORD i;
 	UNIT *hCandidate;
 	UNIT *hFound;
+	GAMEROOM *hRoom;
 
 #line 728
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnFind), "pfnFind");
-	D2CommonDungeonRoomGetNear(D2CommonUnitGetPathRoom(hUnit), &pptRooms, &dwRooms);
+	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
+#line 731
+	D2ASSERT(hRoom);
+	D2CommonDungeonRoomGetNear(hRoom, &pptRooms, &dwRooms);
 	for (i = 0; i < dwRooms; i++)
 	{
 		for (hCandidate = pptRooms[i]->ptUnitFirst; hCandidate; hCandidate = hCandidate->ptRoomNext)
@@ -528,7 +532,8 @@ __inline UNIT * AiFindInRooms(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg, PFN
 	return NULL;
 }
 
-static __inline UNIT * AiFindPlayersInView(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg, PFNAIFIND pfnFind)
+extern UNIT * AiFindPlayersInView(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg, PFNAIFIND pfnFind);
+__inline UNIT * AiFindPlayersInView(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg, PFNAIFIND pfnFind)
 {
 	GAMEROOM **pptRooms;
 	DWORD dwRooms;
@@ -537,10 +542,14 @@ static __inline UNIT * AiFindPlayersInView(GAME *ptGame, UNIT *hUnit, AIFINDRECO
 	struct CLIENT **phClients;
 	UNIT *hPlayer;
 	UNIT *hFound;
+	GAMEROOM *hRoom;
 
-#line 755
+#line 757
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnFind), "pfnFind");
-	D2CommonDungeonRoomGetNear(D2CommonUnitGetPathRoom(hUnit), &pptRooms, &dwRooms);
+	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
+#line 762
+	D2ASSERT(hRoom);
+	D2CommonDungeonRoomGetNear(hRoom, &pptRooms, &dwRooms);
 	for (i = 0; i < dwRooms; i++)
 	{
 		dwClients = (*pptRooms)->nNumClients;
@@ -568,14 +577,18 @@ static __inline UNIT * AiFindInViewedRooms(GAME *ptGame, UNIT *hUnit, AIFINDRECO
 	DWORD i;
 	UNIT *hCandidate;
 	UNIT *hFound;
+	GAMEROOM *hRoom;
 
-#line 793
+#line 797
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnFind), "pfnFind");
 	if (hUnit->eType != UNIT_MONSTER && hUnit->eType != UNIT_PLAYER)
 		return NULL;
 	if (SUnitIsDead(hUnit))
 		return NULL;
-	D2CommonDungeonRoomGetNear(D2CommonUnitGetPathRoom(hUnit), &pptRooms, &dwRooms);
+	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
+#line 806
+	D2ASSERT(hRoom);
+	D2CommonDungeonRoomGetNear(hRoom, &pptRooms, &dwRooms);
 	for (i = 0; i < dwRooms; pptRooms++, i++)
 	{
 		if (!(*pptRooms)->nNumClients || D2CommonDungeonRoomIsTown(*pptRooms))
@@ -596,7 +609,7 @@ static __inline UNIT * AiFindMinions(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pA
 	UNIT *hOwner;
 	UNIT *hFound;
 
-#line 852
+#line 858
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnFind), "pfnFind");
 	hOwner = AiGetOwner(hUnit);
 	if (!hOwner || hOwner->eType != UNIT_MONSTER)
@@ -617,7 +630,7 @@ UNIT * __fastcall AiFind(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg, PFNAIFIN
 	if (nKind != 1 && nKind != 10 && nKind != 2)
 		pfnFind = sgatAiFindKinds[nKind].pfnFind;
 	nSearch = sgatAiFindKinds[nKind].nSearch;
-#line 936
+#line 942
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnFind), "pfnFind");
 	if (nSearch == 1)
 		return AiFindPlayersInView(ptGame, hUnit, pArg, pfnFind);
@@ -695,7 +708,7 @@ UNIT * __fastcall AiFindTarget(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, int *
 		}
 	}
 	if (bForce)
-		AiRecordSetFlags((AIRECORDHEAD *)ptAi, AIFLAG_40, FALSE);
+		ptAi->wFlags &= ~AIFLAG_40;
 	dwNearest = AIFIND_NONE;
 	if (!AiFindCommandTarget(ptGame, hUnit, bCheck, FALSE, &hBest, (int *)&dwBest))
 	{
@@ -713,7 +726,7 @@ UNIT * __fastcall AiFindTarget(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, int *
 				if (ptTargetNode)
 				{
 					hTarget = ptTargetNode->hUnit;
-#line 1018
+#line 1024
 					D2ASSERT(UnitGetType (ptTargetNode->hUnit) == UNIT_PLAYER);
 					if (bAct == hTarget->bAct)
 					{
@@ -810,7 +823,7 @@ UNIT * __fastcall AiFindTarget(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, int *
 	}
 	if (D2CommonStatsUnitGetAlignment(hUnit) != ALIGN_HOSTILE)
 	{
-		AiRecordSetFlags((AIRECORDHEAD *)ptAi, AIFLAG_08, TRUE);
+		ptAi->wFlags |= AIFLAG_08;
 		if (ptArea)
 			ptArea->fSkipTargetCheck = !bAreaFlag;
 	}
@@ -1004,19 +1017,11 @@ UNIT * __fastcall AiFindTargetInSight(GAME *ptGame, UNIT *hUnit, int *pnDist, DW
 	return hBest;
 }
 
-BOOL __fastcall AiRecordTestFlags(AIRECORDHEAD *ptRecord, WORD wMask)
+__inline BOOL __fastcall AiRecordTestFlags(AIRECORDHEAD *ptRecord, WORD wMask)
 {
 	if ((WORD)(ptRecord->wFlags & wMask))
 		return TRUE;
 	return FALSE;
-}
-
-void __fastcall AiRecordSetFlags(AIRECORDHEAD *ptRecord, WORD wMask, BOOL bSet)
-{
-	if (bSet)
-		ptRecord->wFlags |= wMask;
-	else
-		ptRecord->wFlags &= ~wMask;
 }
 
 void __fastcall AiSetMonTeleportFlag(UNIT *hUnit, BOOL bSet)

@@ -5,12 +5,12 @@
 #include <string.h>
 #include "D2MCPClientImports.h"
 
-#define D2MCP_NUM_MESSAGES 19
+#define D2MCP_NUM_MESSAGES 21
 #define D2MCP_TEXT_MAX 1024
 #define D2MCP_LADDER_MAX 8192
 #define D2MCP_STATUS_NOGAME 40
 #define D2MCP_STATUS_FAILED 2
-#define D2MCP_CONNECT_WAIT 15000
+#define D2MCP_CONNECT_WAIT 60000
 
 struct D2QSSOCKET;
 
@@ -98,12 +98,14 @@ extern D2MCPLADDERBLOCK gtLadderBlock;
 
 struct D2MCPGLOBALS
 {
+	BOOL fReply14;
 	BOOL fReply0C;
 	DWORD dwReply0E;
 	BOOL fReply0B;
 	BYTE unobserved_26a4[32];
 	char szGameAddress[18];
 	WORD wReplyToken;
+	DWORD dwQueuePosition;
 	BOOL fReply02;
 	DWORD dwGameId;
 	WORD wToken;
@@ -162,6 +164,10 @@ void __stdcall D2MCPSetAddressReply(BOOL f);
 DWORD __cdecl D2MCPGetStatus(void);
 void __stdcall D2MCPSetStatus(DWORD dwStatus);
 void __fastcall D2MCPSetNewsCallback(D2MCPNEWSCALLBACK pfn);
+DWORD __cdecl D2MCPGetQueuePosition(void);
+void __stdcall D2MCPSetQueuePosition(DWORD dwPosition);
+BOOL __cdecl D2MCPGetQueueReply(void);
+void __stdcall D2MCPSetQueueReply(BOOL f);
 
 BOOL __stdcall ToMCPCreateCharacter(const char *pszName, DWORD dwClass, DWORD dwFlags);
 BOOL __stdcall ToMCPSelectCharacter(const char *pszName);
@@ -182,5 +188,6 @@ BOOL __cdecl ToMCPSendBareSecond(void);
 BOOL __cdecl ToMCPSendBareThird(void);
 BOOL __fastcall ToMCPSendLadder(BYTE bValue);
 BOOL __cdecl ToMCPSendNewsRequest(void);
+BOOL __cdecl ToMCPSendQueueCancel(void);
 
 #endif

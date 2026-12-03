@@ -35,7 +35,7 @@ typedef struct EXCELCOLDESC EXCELCOLDESC, *PTEXCELCOLDESC;
 
 #define NUM_DIFFICULTY_LEVELS 3
 #define NUM_WARP_TYPES 71
-#define NUM_STATS 177
+#define NUM_STATS 179
 
 struct CHARSTATSTXT
 {
@@ -527,14 +527,15 @@ struct ITEMSTXT
 	char uniqueinvfile[32];
 	DWORD BetterGem;
 	BYTE SkipName;
-	BYTE Min[14];
-	BYTE Max[14];
-	BYTE MagicMin[14];
-	BYTE MagicMax[14];
-	BYTE MagicLvl[14];
+	BYTE Min[17];
+	BYTE Max[17];
+	BYTE MagicMin[17];
+	BYTE MagicMax[17];
+	BYTE MagicLvl[17];
 	BYTE NightmareUpgrade;
 	BYTE HellUpgrade;
-	BYTE unobserved_1fd[3];
+	BYTE PermStoreItem;
+	BYTE unobserved_20d[3];
 };
 typedef struct ITEMSTXT ITEMSTXT, *PTITEMSTXT;
 
@@ -594,7 +595,7 @@ typedef struct BOOKSTXT BOOKSTXT, *PTBOOKSTXT;
 struct LOWQUALITYITEMSTXT
 {
 	char Name[32];
-	WORD wszName[64];
+	WORD wNameString;
 };
 typedef struct LOWQUALITYITEMSTXT LOWQUALITYITEMSTXT, *PTLOWQUALITYITEMSTXT;
 

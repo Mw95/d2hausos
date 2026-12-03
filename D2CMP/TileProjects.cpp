@@ -33,6 +33,18 @@ void __cdecl TileProjectsFreeAll(void)
 	sgptTileProjects = NULL;
 }
 
+D2FINDTILEKEY **WINAPI TileProjectsFind(const char *szName)
+{
+	D2TILEPROJECTRECORD *ptRecord;
+
+	ptRecord = sgptTileProjects;
+	while (ptRecord && strcmp(ptRecord->szName, szName))
+		ptRecord = ptRecord->ptNext;
+	if (ptRecord)
+		return ptRecord->pptFindTiles;
+	return NULL;
+}
+
 void WINAPI TileProjectsGet(D2FINDTILEKEY ***pptHash, const char *szName)
 {
 	D2TILEPROJECTRECORD *ptRecord;
@@ -51,9 +63,9 @@ void WINAPI TileProjectsGet(D2FINDTILEKEY ***pptHash, const char *szName)
 		return;
 	}
 	dwSize = TileCacheProjectSize(szName);
-#line 94
+#line 106
 	ptData = (BYTE *)D2ALLOC2(dwSize);
-#line 95
+#line 107
 	D2ASSERT(ptData);
 	memset(ptData, 0, dwSize);
 	ArchiveOpenFile(NULL, szName, &hFile, FALSE);
@@ -61,9 +73,9 @@ void WINAPI TileProjectsGet(D2FINDTILEKEY ***pptHash, const char *szName)
 	ArchiveCloseFile(NULL, hFile);
 	TileProjectLoadTiles((D2TILEPROJECT *)ptData, &ptProject, szName);
 	hFindTile = TileProjectFindTiles(ptProject);
-#line 110
+#line 122
 	ptRecord = (D2TILEPROJECTRECORD *)D2ALLOC2(sizeof(D2TILEPROJECTRECORD));
-#line 111
+#line 123
 	D2ASSERT(ptRecord);
 	memset(ptRecord, 0, sizeof(D2TILEPROJECTRECORD));
 	ptRecord->ptNext = sgptTileProjects;
@@ -72,4 +84,45 @@ void WINAPI TileProjectsGet(D2FINDTILEKEY ***pptHash, const char *szName)
 	ptRecord->pptFindTiles = hFindTile;
 	strcpy(ptRecord->szName, szName);
 	*pptHash = ptRecord->pptFindTiles;
+}
+
+int WINAPI TileProjectsForEachTile(void(__fastcall *pfnTile)(D2TILE *ptTile, void *pArg), void *pArg)
+{
+	D2TILEPROJECTRECORD *ptRecord;
+	D2TILEPROJECT *ptProject;
+	int nCount;
+	int ii;
+
+	nCount = 0;
+	ptRecord = sgptTileProjects;
+	if (!pfnTile)
+		return 0;
+	for (; ptRecord; ptRecord = ptRecord->ptNext)
+	{
+		ptProject = ptRecord->ptProject;
+		for (ii = 0; ii < ptProject->nNumTiles; ii++)
+		{
+			pfnTile(&ptProject->ptTileArray[ii], pArg);
+			nCount++;
+		}
+	}
+	return nCount;
+}
+
+D2TILEPROJECT *WINAPI TileProjectsFindTileProject(D2TILE *ptTile)
+{
+	D2TILEPROJECTRECORD *ptRecord;
+	D2TILEPROJECT *ptProject;
+	int ii;
+
+	for (ptRecord = sgptTileProjects; ptRecord; ptRecord = ptRecord->ptNext)
+	{
+		ptProject = ptRecord->ptProject;
+		for (ii = 0; ii < ptProject->nNumTiles; ii++)
+		{
+			if (ptTile == &ptProject->ptTileArray[ii])
+				return ptProject;
+		}
+	}
+	return NULL;
 }

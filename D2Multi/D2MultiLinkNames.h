@@ -30,7 +30,7 @@
 #define ChatDlgOnLeave ChatDlgOnLeave_4h1
 #define GateOnPanelCancel GateOnPanelCancel_rhr0
 #define ComCallbackEchoLine ComCallbackEchoLine_j96o
-#define ChatDlgProfileIdle ChatDlgProfileIdle_m15s
+#define ChatDlgProfileIdle ChatDlgProfileIdle_01d4
 #define ComCallbackOnUserButton ComCallbackOnUserButton_e93
 #define ChatDlgRun ChatDlgRun_6co
 #define ComCallbackEventNone ComCallbackEventNone_4e3y
@@ -97,5 +97,14 @@
 #define GateOnNightmare GateOnNightmare_op9
 #define GateOnNormal GateOnNormal_sc
 #define GateOnJoinButton GateOnJoinButton_y06
+
+#define GateQueueIdle GateQueueIdle_7pa3
+#define ChatDlgShowNames ChatDlgShowNames_052w
+#define GateOnQueueCancel GateOnQueueCancel_6
+#define GateSetLevelRestriction GateSetLevelRestriction_z080
+#define ChatDlgCancelQueue ChatDlgCancelQueue_0000y
+#define ChatDlgResetLobbyButtons ChatDlgResetLobbyButtons_azv
+#define GateOnQueueTimer GateOnQueueTimer_n9
+#define GateOpenQueue GateOpenQueue_a0e
 
 #endif

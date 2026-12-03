@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include "GameImports.h"
 
-#define NUM_OPTIONROWS 48
+#define NUM_OPTIONROWS 49
 
 static OPTIONROW sgtOptionTable[NUM_OPTIONROWS] =
 	{
@@ -20,7 +20,7 @@ static OPTIONROW sgtOptionTable[NUM_OPTIONROWS] =
 		{"VIDEO", "FRAMERATE", "fr", OPTION_INT, 12, 0},
 		{"NETWORK", "SERVERIP", "s", OPTION_STRING, 46, 0},
 		{"NETWORK", "GAMETYPE", "gametype", OPTION_INT, 16, 0},
-		{"NETWORK", "ARENA", "arena", OPTION_INT, 484, 0},
+		{"NETWORK", "ARENA", "arena", OPTION_INT, 508, 0},
 		{"NETWORK", "JOINID", "joinid", OPTION_INT, 20, 0},
 		{"NETWORK", "GAMENAME", "gamename", OPTION_STRING, 22, 0},
 		{"NETWORK", "BATTLENETIP", "bn", OPTION_STRING, 70, 0},
@@ -32,30 +32,31 @@ static OPTIONROW sgtOptionTable[NUM_OPTIONROWS] =
 		{"CHARACTER", "BARBARIAN", "bar", OPTION_FLAG, 128, 0},
 		{"CHARACTER", "INVINCIBLE", "i", OPTION_FLAG, 129, 0},
 		{"CHARACTER", "NAME", "name", OPTION_STRING, 178, 0},
-		{"CHARACTER", "CTEMP", "ctemp", OPTION_INT, 458, 0},
-		{"MONSTER", "NOMONSTERS", "nm", OPTION_FLAG, 462, 0},
-		{"MONSTER", "MONSTERCLASS", "m", OPTION_INT, 463, 0},
-		{"MONSTER", "MONSTERINFO", "minfo", OPTION_FLAG, 467, 0},
-		{"MONSTER", "MONSTERDEBUG", "md", OPTION_INT, 468, 0},
-		{"ITEM", "RARE", "rare", OPTION_FLAG, 472, 0},
-		{"ITEM", "UNIQUE", "unique", OPTION_FLAG, 473, 0},
-		{"INTERFACE", "ACT", "act", OPTION_INT, 476, 1},
-		{"DEBUG", "LOG", "log", OPTION_FLAG, 494, 0},
-		{"DEBUG", "MSGLOG", "msglog", OPTION_FLAG, 495, 0},
-		{"DEBUG", "SAFEMODE", "safe", OPTION_FLAG, 496, 0},
-		{"DEBUG", "NOSAVE", "nosave", OPTION_FLAG, 497, 0},
-		{"DEBUG", "SEED", "seed", OPTION_INT, 498, 0},
+		{"CHARACTER", "REALM", "realm", OPTION_STRING, 202, 0},
+		{"CHARACTER", "CTEMP", "ctemp", OPTION_INT, 482, 0},
+		{"MONSTER", "NOMONSTERS", "nm", OPTION_FLAG, 486, 0},
+		{"MONSTER", "MONSTERCLASS", "m", OPTION_INT, 487, 0},
+		{"MONSTER", "MONSTERINFO", "minfo", OPTION_FLAG, 491, 0},
+		{"MONSTER", "MONSTERDEBUG", "md", OPTION_INT, 492, 0},
+		{"ITEM", "RARE", "rare", OPTION_FLAG, 496, 0},
+		{"ITEM", "UNIQUE", "unique", OPTION_FLAG, 497, 0},
+		{"INTERFACE", "ACT", "act", OPTION_INT, 500, 1},
+		{"DEBUG", "LOG", "log", OPTION_FLAG, 518, 0},
+		{"DEBUG", "MSGLOG", "msglog", OPTION_FLAG, 519, 0},
+		{"DEBUG", "SAFEMODE", "safe", OPTION_FLAG, 520, 0},
+		{"DEBUG", "NOSAVE", "nosave", OPTION_FLAG, 521, 0},
+		{"DEBUG", "SEED", "seed", OPTION_INT, 522, 0},
 		{"NETWORK", "NOPK", "nopk", OPTION_FLAG, 122, 0},
-		{"DEBUG", "CHEATS", "cheats", OPTION_FLAG, 502, 0},
-		{"DEBUG", "NOSOUND", "ns", OPTION_FLAG, 503, 0},
-		{"FILEIO", "NOPREDLOAD", "npl", OPTION_FLAG, 480, 0},
-		{"FILEIO", "DIRECT", "direct", OPTION_FLAG, 481, 0},
-		{"FILEIO", "LOWEND", "lem", OPTION_FLAG, 482, 0},
-		{"DEBUG", "QuEsTs", "questall", OPTION_FLAG, 504, 0},
-		{"NETWORK", "COMINT", "comint", OPTION_INT, 506, 0},
-		{"NETWORK", "SKIPTOBNET", "skiptobnet", OPTION_FLAG, 818, 0},
+		{"DEBUG", "CHEATS", "cheats", OPTION_FLAG, 526, 0},
+		{"DEBUG", "NOSOUND", "ns", OPTION_FLAG, 527, 0},
+		{"FILEIO", "NOPREDLOAD", "npl", OPTION_FLAG, 504, 0},
+		{"FILEIO", "DIRECT", "direct", OPTION_FLAG, 505, 0},
+		{"FILEIO", "LOWEND", "lem", OPTION_FLAG, 506, 0},
+		{"DEBUG", "QuEsTs", "questall", OPTION_FLAG, 528, 0},
+		{"NETWORK", "COMINT", "comint", OPTION_INT, 530, 0},
+		{"NETWORK", "SKIPTOBNET", "skiptobnet", OPTION_FLAG, 842, 0},
 		{"NETWORK", "OPENC", "openc", OPTION_FLAG, 123, 0},
-		{"FILEIO", "NOCOMPRESS", "nocompress", OPTION_FLAG, 483, 0},
+		{"FILEIO", "NOCOMPRESS", "nocompress", OPTION_FLAG, 507, 0},
 };
 
 struct OPTIONPARSEFRAME

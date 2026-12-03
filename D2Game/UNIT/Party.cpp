@@ -6,6 +6,7 @@
 #include "Friendly.h"
 #include "Party.h"
 #include "SUnit.h"
+#include "UnitStat.h"
 
 #define UNIT_PLAYER			0
 #define PARTY_NONE			65535
@@ -372,14 +373,14 @@ int __fastcall PartyShareGold(GAME *ptGame  , UNIT *hUnit , int nGold)
 	if (nLiving <= 1)
 	{
 		PartyCalcGold(hUnit, &nGive, &nLeft, nGold);
-		D2CommonStatsUnitAddValue(hUnit, STAT_GOLD, nGive);
+		UnitStatAdd(hUnit, STAT_GOLD, nGive);
 		return nLeft;
 	}
 	ptParty = PartyFind(ptGame, SUnitGetParty(hUnit));
 	if (!ptParty)
 	{
 		PartyCalcGold(hUnit, &nGive, &nLeft, nGold);
-		D2CommonStatsUnitAddValue(hUnit, STAT_GOLD, nGive);
+		UnitStatAdd(hUnit, STAT_GOLD, nGive);
 		return nLeft;
 	}
 	nShare = nGold / nLiving;
@@ -397,11 +398,11 @@ int __fastcall PartyShareGold(GAME *ptGame  , UNIT *hUnit , int nGold)
 		if (hUnit->dwMode == PLRMODE_DEATH || hUnit->dwMode == PLRMODE_DEAD)
 			continue;
 		PartyCalcGold(hMember, &nGive, &nLeft, nShare);
-		D2CommonStatsUnitAddValue(hMember, STAT_GOLD, nGive);
+		UnitStatAdd(hMember, STAT_GOLD, nGive);
 		nGold += nLeft - nShare;
 	}
 	PartyCalcGold(hUnit, &nGive, &nLeft, nGold);
-	D2CommonStatsUnitAddValue(hUnit, STAT_GOLD, nGive);
+	UnitStatAdd(hUnit, STAT_GOLD, nGive);
 	return nLeft;
 }
 

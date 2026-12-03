@@ -629,8 +629,7 @@ static void __fastcall SkillsOnSkillStart(UNIT *ptUnit, int nSkillId, DWORD dwUn
 			dwMask = 2053;
 			break;
 		default:
-#line 649
-			D2ASSERTMSG(FALSE, "Bad Line of Sight Check(Server)\nTell Ted Bisson");
+			return;
 		}
 		if (!D2CommonSkillsAddFieldB(nX, nY, ptUnit, dwMask))
 			return;
@@ -892,7 +891,7 @@ void __fastcall SkillsUpdateActiveStates(UNIT *ptUnit)
 	{
 		if (D2CommonStatsGetState(ptUnit, scptActiveStateChart[i].nState))
 		{
-#line 1027
+#line 1028
 			D2ASSERT(scptActiveStateChart[i].pfnDo);
 			scptActiveStateChart[i].pfnDo(ptUnit);
 		}
@@ -991,7 +990,7 @@ UNIT * __fastcall SkillsFindNextTarget(SKILLFINDTARGET *ptTarget)
 
 	ptNext = NULL;
 	ptLeast = NULL;
-#line 1184
+#line 1185
 	D2ASSERT(ptTarget);
 	SkillsFindUnitsNearPoint(ptTarget, &tFind);
 	dwLeastId = ptTarget->dwUnitId;
@@ -1030,7 +1029,7 @@ static void __fastcall SkillsFindUnitsNearPoint(SKILLFINDTARGET *ptTarget, UNITF
 	DWORD hRoom;
 	int i;
 
-#line 1108
+#line 1109
 	D2ASSERT(ptTarget);
 	for (i = 0; i < 11; i++)
 		((DWORD *)ptFind)[i] = 0;
@@ -1065,7 +1064,7 @@ int __fastcall SkillsCountUnitsNearPoint(SKILLFINDTARGET *ptTarget)
 	UNITFINDDATA tFind;
 	int nFound;
 
-#line 1226
+#line 1227
 	D2ASSERT(ptTarget);
 	SkillsFindUnitsNearPoint(ptTarget, &tFind);
 	nFound = (int)tFind.nNumUnits;
@@ -1222,5 +1221,40 @@ static void __fastcall SkillsOnDelayEnd(UNIT *ptUnit, DWORD dwUnused2)
 	case 151:
 		SkillsBarOnWhirlwindEnd(ptUnit);
 		return;
+	}
+}
+
+void __fastcall SkillsAdjustBonusByPage(UNIT *hUnit, int nDelta, DWORD dwElemType, BYTE bSkillPage)
+{
+	SKILLHEAD *hSkillInfo;
+	DWORD hSkill;
+	DWORD hNext;
+	DWORD nSkillId;
+	SKILLSTXT *ptSkill;
+	BOOL fApply;
+
+#line 1406
+	D2ASSERT(hUnit);
+#line 1407
+	D2ASSERT(nDelta != 0);
+	hSkillInfo = hUnit->field_c8;
+#line 1409
+	D2ASSERT(hSkillInfo);
+	for (hSkill = D2CommonSkillsHeadGetFirst(hSkillInfo); hSkill; hSkill = hNext)
+	{
+		hNext = D2CommonSkillsNodeGetNext(hSkill);
+		nSkillId = D2CommonSkillsGetNodeType(hSkill);
+		fApply = TRUE;
+		if ((int)D2CommonSkillsCalcNodeLevel(hUnit, hSkill, 1) <= 0)
+			fApply = FALSE;
+		if (!D2CommonSkillsTestIdFlag(nSkillId))
+			fApply = FALSE;
+		ptSkill = (SKILLSTXT *)D2CommonDataTblsGetSkill(nSkillId);
+#line 1426
+		D2ASSERT(ptSkill);
+		if (dwElemType && ptSkill->EType != dwElemType)
+			fApply = FALSE;
+		if ((bSkillPage == 4 || ptSkill->skillpage == bSkillPage) && fApply)
+			D2CommonSkillsAdjustBonusByKey(hUnit, nSkillId, nDelta);
 	}
 }
