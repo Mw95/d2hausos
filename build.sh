@@ -3,11 +3,11 @@
 set -e
 cd "$(dirname "$0")"
 T="sh $(pwd)/tools/msvc.sh"
-# proprietary inputs (the tables compiled into D2CMP and Storm, Storm's key and palette, the icons of D2Server, D2Client, D2VidTst, Game and Diablo II.exe): downloaded fresh from the d2hausos-assets
+# proprietary inputs (the tables compiled into Bnclient, D2CMP and Storm, Storm's key and palette, the icons of D2Server, D2Client, D2VidTst, Game and Diablo II.exe): downloaded fresh from the d2hausos-assets
 # repository on every build (tools/fetch-assets.sh); PROP=<dir> uses a local copy instead
 if [ -z "$PROP" ]; then sh tools/fetch-assets.sh out/assets; PROP=$(pwd)/out/assets; fi
 case "$PROP" in /*) ;; *) PROP=$(pwd)/$PROP ;; esac
-mkdir -p out/D2Net out/D2Lang out/D2MCPClient out/D2Gdi out/D2DDraw out/D2sound out/D2Launch out/D2Multi out/D2Glide out/D2Direct3D out/D2Game out/D2Common out/D2MultiLAN out/Fog out/D2gfx out/D2Win out/D2CMP out/Storm out/D2Server out/D2VidTst out/Game out/DiabloII out/D2Client
+mkdir -p out/D2Net out/D2Lang out/D2MCPClient out/D2Gdi out/D2DDraw out/D2sound out/D2Launch out/D2Multi out/D2Glide out/D2Direct3D out/D2Game out/D2Common out/D2MultiLAN out/Bnclient out/Fog out/D2gfx out/D2Win out/D2CMP out/Storm out/D2Server out/D2VidTst out/Game out/DiabloII out/D2Client
 
 # D2Net.dll
 cd D2Net
@@ -303,6 +303,26 @@ cp "$W/D2MultiLAN.dll" ../out/D2MultiLAN.dll
 python3 -c 'import sys; f = open(sys.argv[1], "r+b"); f.seek(0x1d005); f.write(b"\\D2")' ../out/D2MultiLAN.dll
 cd ..
 
+# Bnclient.dll
+cd Bnclient
+O=../out/Bnclient
+C="$T cl /nologo /c /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /I$O /Fo$O/"
+[ -f "$PROP/Bnclient/rdata/0x1001c000.bin" ] || { echo "build.sh: no $PROP/Bnclient/rdata/0x1001c000.bin (PROP: a copy of d2hausos-assets)" >&2; exit 1; }
+python3 ../tools/bin2inc.py "$PROP/Bnclient/rdata/0x1001c000.bin" i8 $O/BnCDKeyDigits.inc
+$C /O2 /Ob2 BnChatName.cpp BnclientMisc.cpp BnMessQueue.cpp BNetGW.cpp BnDownload.cpp grid.cpp BnSend.cpp \
+	BnConnect.cpp GridCrypt.cpp BnCDKey.cpp BnRegister.cpp CACHE.cpp BnName.cpp
+$C /O2 /Ob1 BnConnMsg.cpp GridSha.cpp
+for m in Storm D2CMP D2Lang Fog; do $T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null; done
+$T rc /fo $O/Bnclient.res Bnclient.rc >/dev/null
+rm -f $O/Bnclient.ilk ../out/Bnclient.dll
+LINK_TIME="2000-06-26 22:15:36" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
+	/DEF:Bnclient.def /OUT:$O/Bnclient.dll $O/BnChatName.obj $O/BnConnect.obj $O/BnConnMsg.obj $O/BnDownload.obj \
+	$O/BNetGW.obj $O/BnMessQueue.obj $O/BnCDKey.obj $O/BnRegister.obj $O/BnSend.obj $O/CACHE.obj $O/BnName.obj \
+	$O/BnclientMisc.obj $O/grid.obj $O/GridCrypt.obj $O/GridSha.obj $O/Storm.lib $O/D2CMP.lib wsock32.lib \
+	$O/D2Lang.lib $O/Fog.lib kernel32.lib user32.lib $O/Bnclient.res
+cp $O/Bnclient.dll ../out/Bnclient.dll
+cd ..
+
 # Fog.dll
 cd Fog
 O=../out/Fog
@@ -587,6 +607,7 @@ ae8cfbb255e64c8e9e41c4bf54cd975e716bf98bbba5af2cb7f50dfc149bad0c  out/D2Multi.dl
 ba2a573c7e802f1b5ba8209b701f7dee0d956a16fe0c9e6f7282df18bbac8756  out/D2Game.dll
 ee2c05c8b0671881f36903be3d553d94e0799b613220af2c5f1b161f824c83fd  out/D2Common.dll
 45b2a54d4108cba651a0de5fa165cf99e10be110352bff566b4c30d0cf3aa2d6  out/D2MultiLAN.dll
+bc229f5e65c570d7b1562e65da03efbba9a45e027300ba8c2c6caa809607f5c8  out/Bnclient.dll
 e3de583cdfe7a62983df8b7db14fb95be68fe5b36c7e995b485368feab626566  out/Fog.dll
 36a23269e1885f253aff64a8abf0e54d3262844f643e155944d37fc8819d216f  out/D2gfx.dll
 b6a928e4a529d55d3778a0cdcd8096f1ab24c1f3c603f1cbbf240415a997790d  out/D2Win.dll
