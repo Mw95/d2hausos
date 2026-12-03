@@ -244,6 +244,12 @@ DWORD __stdcall UnitFindsFindUnits(PTUNITFINDDATA ufData)
 
 #line 264
 	D2ASSERT(ufData);
+	if (!ufData->hRoom)
+	{
+		FogErrorManagerLog(" ----- RJS NOTE: Would have crashed, see code at UnitFindCullRange.");
+		ufData->nNumUnits = 0;
+		return 0;
+	}
 	nRadius = ufData->nRadius;
 	nY = ufData->nY;
 	nX = ufData->nX;
@@ -282,7 +288,7 @@ DWORD __stdcall UnitFindsFindUnits(PTUNITFINDDATA ufData)
 			ptNext = ptUnit->ptRoomNext;
 			if (ufData->pfnUnitTest != NULL)
 			{
-#line 300
+#line 311
 				D2ASSERTMSG(!IsBadCodePtr((FARPROC)ufData->pfnUnitTest), "ufData->pfnUnitTest");
 				fMatch = ufData->pfnUnitTest(ptUnit, ufData->dwData);
 			}
@@ -318,7 +324,7 @@ BOOL __stdcall UnitFindsTestUnit(PTUNIT hUnit, PTUNITFINDARGS ptData)
 	nY = (int)D2CommonUnitGetY(hUnit);
 	nDX = nX - ptData->nX;
 	nDY = nY - ptData->nY;
-#line 342
+#line 353
 	D2ASSERT(ptData);
 	if ((ptData->dwFlags & 64) && ptData->nMatches >= ptData->nMaxMatches)
 		return FALSE;
@@ -413,7 +419,7 @@ BOOL __stdcall UnitFindsTestUnit(PTUNIT hUnit, PTUNITFINDARGS ptData)
 	}
 	if (ptData->dwFlags & 2048)
 	{
-#line 466
+#line 477
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptData->pfnFind), "ptData->pfnFind");
 		if (ptData->pfnFind(hUnit, ptData))
 			return FALSE;

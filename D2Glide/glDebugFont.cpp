@@ -46,7 +46,7 @@ DWORD __fastcall GlideDownloadDebugFont(DWORD dwBase, DWORD dwAlign)
 	if (dwMask & dwBase)
 		dwBase = (dwMask | dwBase) + 1;
 	dwAddress = dwBase;
-#line 72
+#line 98
 	pbBuffer = (BYTE *)D2ALLOC2(128);
 	sgtFontTexInfo.pbPixels = pbBuffer;
 	for (i = 0; i < 96; i++)
@@ -56,7 +56,7 @@ DWORD __fastcall GlideDownloadDebugFont(DWORD dwBase, DWORD dwAlign)
 		grTexDownloadMipMap(sgdwFontTmu, sgtFontBlock.adwFontAddress[i], 3, &sgtFontTexInfo);
 		dwAddress += dwStep;
 	}
-#line 86
+#line 112
 	D2FREE2(pbBuffer);
 	sgatFontVertex[0].flX = 0.0f;
 	sgatFontVertex[0].flY = 0.0f;
@@ -106,9 +106,9 @@ void __fastcall GlideCreateDebugFont(void)
 	SetBkColor(hDC, sgdwFontPaper);
 	SetBkMode(hDC, 2);
 	SetRect(&rc, 0, 0, 8, 16);
-#line 126
+#line 152
 	D2ASSERT(!sgpbCharMapBase);
-#line 127
+#line 153
 	sgpbCharMapBase = (BYTE *)D2ALLOC2(12288);
 	for (nChar = 0; nChar < 96; nChar++)
 	{
@@ -135,7 +135,7 @@ void __fastcall GlideFreeDebugFont(void)
 {
 	if (sgpbCharMapBase)
 	{
-#line 225
+#line 251
 		D2FREE2(sgpbCharMapBase);
 		sgpbCharMapBase = NULL;
 	}

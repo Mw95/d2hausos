@@ -45,7 +45,6 @@ extern "C" DWORD __fastcall D2LangOrdinal10003(DWORD);
 extern "C" DWORD __fastcall D2LangOrdinal10004(WORD);
 extern "C" WORD __stdcall D2LangOrdinal10013(const char *, void **);
 extern "C" __declspec(dllimport) DWORD __fastcall D2LangOrdinal10042(DWORD, DWORD, DWORD);
-extern int gnD2LangSymPad0; extern int gnD2LangSymPad1; extern int gnD2LangSymPad2;
 #define D2LangStrGetStringIndexByKey(pszKey, ppString) \
 	((WORD)D2LangOrdinal10013((pszKey), (ppString)))
 #define D2LangStrGetStringByKey(pszKey) \

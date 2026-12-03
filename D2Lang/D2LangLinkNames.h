@@ -19,7 +19,7 @@
 #define StrComputeCRC StrComputeCRC_lkuc
 #define StrFormatUnsigned StrFormatUnsigned_cw6y
 #define StrLocaleToDirectory StrLocaleToDirectory_das
-#define StrNewTable StrNewTable_5
+#define StrNewTable StrNewTable_l6
 #define StrGetString StrGetString_p
 #define StrAddMissing StrAddMissing_o
 #define StrDeleteTable StrDeleteTable_xkm6

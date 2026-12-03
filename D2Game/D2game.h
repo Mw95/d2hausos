@@ -3,7 +3,7 @@
 
 #include <windows.h>
 #include "D2CommonImports.h"
-#include "Fog.imports.h"
+#include "D2CommonFog.h"
 #include "Storm.imports.h"
 #include "D2Net.imports.h"
 #include "StormTables.h"
@@ -51,7 +51,8 @@ struct UNIT
  	BYTE		bAnimEvent;
  	BYTE		unobserved_59[92 - 89];
  	struct UNITANIMREC	*ptAnimRecord;
- 	BYTE		unobserved_60[108 - 96];
+ 	BYTE		unobserved_60[104 - 96];
+ 	void		*hStats;
  	void		*uTypeData;
  	BYTE		abComponentVariations[16];
  	void		*ptInventory;
@@ -218,6 +219,13 @@ struct CLIENT;
 typedef void (__fastcall *PFNLEAVEGAME)(DWORD dwGameId, WORD wClass, DWORD dwLevel, __int64 nExperience, WORD wFlags, const char *pszName, BYTE *pbSummary);
 typedef void (__cdecl *PFNSERVERLOGMESSAGE)(int nLevel, const char *pszFormat, ...);
 typedef void (__fastcall *PFNSAVEDATABASEGUILD)(const char *pszTag, const BYTE *pbData, int nLength);
+struct WATCHERINFO
+{
+ 	DWORD		adwStats[10];
+ 	char		szDescription[128];
+ 	DWORD		adwCounts[5];
+};
+typedef void (__fastcall *PFNGETWATCHERINFO)(struct WATCHERINFO *ptInfo);
 struct EVENTCALLBACKTABLE
 {
  	void		*fpCloseGame;
@@ -232,6 +240,7 @@ struct EVENTCALLBACKTABLE
  	void		*pfnGuildEvent;
  	void		*pfnReportPlayer;
  	void		*pfnLevelUp;
+ 	PFNGETWATCHERINFO	pfnGetWatcherInfo;
 };
 
 #pragma pack(push, 1)
@@ -382,6 +391,7 @@ struct CLIENT
  	DWORD		dwQueueTail;
  	CLIENTNODE178	*ptFreeNodes;
  	int			nSendErrors;
+ 	DWORD		unobserved_180;
  	CLIENTNEARUNIT	atNear[55];
  	BYTE		unobserved_36f;
  	DWORD		nNear;
@@ -397,6 +407,7 @@ struct CLIENT
  	struct CLIENT	*ptSrvNext;
  	struct CLIENT	*ptSrvByNameNext;
  	DWORD		adwPing[16];
+ 	DWORD		unobserved_404;
  	__int64		nPingAverage;
  	DWORD		nPings;
  	BYTE		unobserved_40c[4];
@@ -1941,7 +1952,8 @@ struct A2Q4RECORD
  	BYTE		field_02;
  	BYTE		field_03;
  	BYTE		bStatus2Pending;
- 	BYTE		unobserved_05[7];
+ 	BYTE		unobserved_05[3];
+ 	GAMEROOM	*hTomeRoom;
  	BYTE		bFirstJerhynOut;
  	BYTE		bJerhynSpawned;
  	BYTE		bBlockerMode2Set;
@@ -2225,6 +2237,7 @@ struct A4Q3RECORD
  	int			nHammers;
  	int			nGemsPerDrop;
  	BYTE		unobserved_18[4];
+ 	BYTE		bStoneGiven;
 };
 typedef struct A4Q3RECORD A4Q3RECORD;
 
@@ -2501,5 +2514,7 @@ struct SKILLEFFECT
  	PFNAREAAFFECT	pfnAreaAffect;
 };
 typedef struct SKILLEFFECT SKILLEFFECT;
+
+void __stdcall GameGetMemoryInfo(DWORD *pdwPoolSize, DWORD *pdwMaxPoolSize);
 
 #endif

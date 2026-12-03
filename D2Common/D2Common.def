@@ -5,8 +5,8 @@ EXPORTS
     ?DrlgGetLevelLOSDraw_je2u@@YGKK@Z @10002 NONAME
     ?DrlgActUpdateRooms_rk@@YGXPAUDRLGACTCTX@@@Z @10003 NONAME
     ?DrlgGetLevelSaveMonsters_zjco@@YGKK@Z @10004 NONAME
-    ?DrlgGetLevel_hqh@@YGPAUDRLGLEVEL@@PAUDRLGACTCTX@@K@Z @10005 NONAME
-    ?DrlgGenerateLevel_aqv@@YGXPAUDRLGLEVEL@@@Z @10006 NONAME
+    ?DrlgGetLevel_2u3@@YGPAUDRLGLEVEL@@PAUDRLGACTCTX@@K@Z @10005 NONAME
+    ?DrlgGenerateLevel_ku@@YGXPAUDRLGLEVEL@@@Z @10006 NONAME
     ?DungeonRoomGetDrlgRoom_flz@@YIPAUROOM@@PAUDUNGEONROOM@@@Z @10007 NONAME
     ?PresetRoomGetInfoFirstDword_knl@@YIKPAUPRESETROOM@@@Z @10008 NONAME
     ?PresetRoomGetFile_xp@@YIPAEPAUPRESETROOM@@@Z @10009 NONAME
@@ -27,7 +27,7 @@ EXPORTS
     ?LvlTblsGetPrest_yh@@YGPAULVLPRESTTXT@@H@Z @10024 NONAME
     ?DungeonRoomGetLevelWarpX_btk@@YGPAHPAUDUNGEONROOM@@@Z @10025 NONAME
     ?DungeonRoomSetWarpsDefAllowed_1@@YGXPAUDUNGEONROOM@@H@Z @10026 NONAME
-    ?DungeonRoomGetWarpUnit_sd6j@@YGPAUUNIT@@PAUDUNGEONROOM@@HPAPAULVLWARPTXT@@@Z @10027 NONAME
+    ?DungeonRoomGetWarpUnit_219@@YGPAUUNIT@@PAUDUNGEONROOM@@HPAPAULVLWARPTXT@@@Z @10027 NONAME
     ?DungeonRoomGetUnitWarpDef_rgu@@YGPAULVLWARPTXT@@PAUDUNGEONROOM@@PAUUNIT@@@Z @10028 NONAME
     ?DungeonRoomGetUnitList_7aa@@YGKPAUDUNGEONROOM@@@Z @10029 NONAME
     ?DungeonRoomGetSecondTileArray_rnn@@YGKPAUGAMEROOM@@PAK@Z @10030 NONAME
@@ -41,7 +41,7 @@ EXPORTS
     ?DungeonFreeAct_urk@@YGKPAUACT@@@Z @10038 NONAME
     ?DungeonRoomsOverlap_ykg@@YGKPAUGAMEROOM@@0@Z @10039 NONAME
     ?DungeonActFindRoomByPoint_1a@@YGPAUGAMEROOM@@PAUACT@@HH@Z @10040 NONAME
-    ?DungeonFindRoomGame_gaq@@YGPAUGAMEROOM@@PAU1@HH@Z @10041 NONAME
+    ?DungeonFindRoomGame_pr@@YGPAUGAMEROOM@@PAU1@HH@Z @10041 NONAME
     ?DungeonRoomTestPointInSecondRect_bvz@@YGKPAUGAMEROOM@@HH@Z @10042 NONAME
     ?DungeonRoomGetKindFlag_nx@@YGKPAUDUNGEONROOM@@@Z @10043 NONAME
     ?DungeonGetActStartRoom_0r@@YGPAUGAMEROOM@@PAUACT@@HKPAH1K@Z @10044 NONAME
@@ -63,7 +63,7 @@ EXPORTS
     ?DungeonRoomGetFileName_j9e@@YGPBDPAUDUNGEONROOM@@@Z @10060 NONAME
     ?DungeonRoomSwitch_4d@@YGXPAUDUNGEONROOM@@0@Z @10061 NONAME
     ?DungeonActFindRoomA_2te@@YGXPAUACT@@KKKPAUDUNGEONROOM@@@Z @10062 NONAME
-    ?DungeonActFindRoomB_qeb@@YGXPAUACT@@KKKPAUDUNGEONROOM@@@Z @10063 NONAME
+    ?DungeonActFindRoomB_c1e@@YGXPAUACT@@KKKPAUDUNGEONROOM@@@Z @10063 NONAME
     ?DungeonActGetLevelRoom_ke@@YGPAUDUNGEONROOM@@PAUACT@@KK@Z @10064 NONAME
     ?DungeonRoomAddNode_yie@@YGXPAUGAMEROOM@@KK@Z @10065 NONAME
     ?DungeonRoomFreeNodes_l0r@@YGXPAUGAMEROOM@@@Z @10066 NONAME
@@ -82,7 +82,7 @@ EXPORTS
     ?DungeonRoomRemoveClient_isf@@YGXPAUGAMEROOM@@0@Z @10079 NONAME
     ?DungeonRoomTickEmptyCounter_ed@@YGKPAUGAMEROOM@@@Z @10080 NONAME
     ?DungeonRoomIsTown_5b@@YGHPAUDUNGEONROOM@@@Z @10081 NONAME
-    ?DungeonRoomIsNone_cl@@YGHPAUDUNGEONROOM@@@Z @10082 NONAME
+    ?DungeonRoomIsNone_11p@@YGHPAUDUNGEONROOM@@@Z @10082 NONAME
     ?DungeonRoomTestSkipsChangedList_ww@@YGKPAUDUNGEONROOM@@@Z @10083 NONAME
     ?DungeonActGetTownLevelId_kn7c@@YGKE@Z @10084 NONAME
     ?DungeonLevelIsTown_y3y7@@YGHH@Z @10085 NONAME
@@ -91,7 +91,7 @@ EXPORTS
     ?DungeonActGetMapSeed_qxu@@YGKPAUACT@@@Z @10088 NONAME
     ?DungeonActCountLevelRooms_hp@@YGHPAUACT@@H@Z @10089 NONAME
     ?DungeonRoomShowWarpTiles_u4y@@YGXPAUDUNGEONROOM@@H@Z @10090 NONAME
-    ?DungeonRoomHideWarpTiles_9t@@YGXPAUDUNGEONROOM@@H@Z @10091 NONAME
+    ?DungeonRoomHideWarpTiles_x4@@YGXPAUDUNGEONROOM@@H@Z @10091 NONAME
     ?DungeonRoomUpdateDoors_ksg@@YGXPAUDUNGEONROOM@@HHH@Z @10092 NONAME
     ?DungeonRoomGetPoints_jtk@@YGXPAUDUNGEONROOM@@PAPAUGAMECOORD@@PAH@Z @10093 NONAME
     ?DungeonGetLogicValue_qd@@YGHPAUGAMEROOM@@HH@Z @10094 NONAME
@@ -141,7 +141,7 @@ EXPORTS
     ?PathNothingThird_1ppgi@@YIXXZ @10138 NONAME
     ?PathNothingFourth_5bquq@@YIXXZ @10139 NONAME
     ?PathGetWaypointSquare_pei@@YGXPAUUNIT@@PAH1@Z @10140 NONAME
-    ?PathCompute_apa@@YGKPAUPATH@@PAUUNIT@@@Z @10141 NONAME
+    ?PathCompute_34d@@YGKPAUPATH@@PAUUNIT@@@Z @10141 NONAME
     ?PathReplaceCollisionMask_om@@YGXPAUUNIT@@H@Z @10142 NONAME
     ?PathSetCollisionTracking_je@@YGXPAUPATH@@H@Z @10143 NONAME
     ?PathSetVelocity_t8@@YGXPAUPATH@@K@Z @10144 NONAME
@@ -166,9 +166,9 @@ EXPORTS
     ?PathGetScreenY_a3@@YGKPAUPATH@@@Z @10163 NONAME
     ?PathGetRoom_kq@@YGKPAUPATH@@@Z @10164 NONAME
     ?PathSetRoom_syk@@YGXPAUPATH@@K@Z @10165 NONAME
-    ?PathGetPrevRoom_wix@@YGKPAUPATH@@@Z @10166 NONAME
+    ?PathGetPrevRoom_1j0@@YGKPAUPATH@@@Z @10166 NONAME
     ?PathClearPrevRoom_ajw@@YGXPAUPATH@@@Z @10167 NONAME
-    ?PathSetTargetCoord_ygb@@YGXPAUPATH@@GG@Z @10168 NONAME
+    ?PathSetTargetCoord_4dm@@YGXPAUPATH@@GG@Z @10168 NONAME
     ?PathGetTargetSnapshot_87@@YGXPAUPATH@@PAK1@Z @10169 NONAME
     ?PathTestLeftRoom_g5q@@YGKPAUPATH@@@Z @10170 NONAME
     ?PathSetLeftRoom_tlf@@YGXPAUPATH@@H@Z @10171 NONAME
@@ -181,9 +181,9 @@ EXPORTS
     ?PathGetTarget_kx6@@YGKPAUPATH@@@Z @10178 NONAME
     ?PathGetCollisionMask_pdq@@YGKPAUPATH@@@Z @10179 NONAME
     ?PathSetCollisionMask_pz@@YGXPAUPATH@@K@Z @10180 NONAME
-    ?PathSetCollisionTestMask_63n@@YGXPAUPATH@@K@Z @10181 NONAME
+    ?PathSetCollisionTestMask_4rx@@YGXPAUPATH@@K@Z @10181 NONAME
     ?PathSetType_cnt@@YGXPAUPATH@@K@Z @10182 NONAME
-    ?PathRestoreType_58x@@YGXPAUPATH@@@Z @10183 NONAME
+    ?PathRestoreType_0yu@@YGXPAUPATH@@@Z @10183 NONAME
     ?PathGetType_eqa@@YGKPAUPATH@@@Z @10184 NONAME
     ?PathSetDistMax_0q@@YGXPAUPATH@@E@Z @10185 NONAME
     ?PathGetDistMax_mc@@YGEPAUPATH@@@Z @10186 NONAME
@@ -193,9 +193,9 @@ EXPORTS
     ?PathStepFacing_89@@YGXPAUPATH@@@Z @10190 NONAME
     ?PathGetRawX_sm6@@YGKPAUPATH@@@Z @10191 NONAME
     ?PathGetRawY_d5@@YGKPAUPATH@@@Z @10192 NONAME
-    ?PathSetRawX_xs@@YGXPAUPATH@@K@Z @10193 NONAME
+    ?PathSetRawX_gv@@YGXPAUPATH@@K@Z @10193 NONAME
     ?PathSetRawY_ao@@YGXPAUPATH@@K@Z @10194 NONAME
-    ?PathGetSavedSteps_arl@@YGKPAUPATH@@PAPAUTARGETCOORD@@@Z @10195 NONAME
+    ?PathGetSavedSteps_09a@@YGKPAUPATH@@PAPAUTARGETCOORD@@@Z @10195 NONAME
     ?PathGetSavedStepX_f4@@YGKPAUPATH@@@Z @10196 NONAME
     ?PathGetSavedStepY_b@@YGKPAUPATH@@@Z @10197 NONAME
     ?PathGetLineOfSight_gse@@YGGPAUPATH@@@Z @10198 NONAME
@@ -216,7 +216,7 @@ EXPORTS
     ?PathTurnToSquare_rsj@@YGXPAUPATH@@KKH@Z @10213 NONAME
     ?PathSetRecalcBudget_ip6@@YGXPAUPATH@@H@Z @10214 NONAME
     ?PathGetRecalcBudget_w@@YGKPAUPATH@@@Z @10215 NONAME
-    ?PathAddRecalcBudget_fzh@@YGXPAUPATH@@H@Z @10216 NONAME
+    ?PathAddRecalcBudget_zx@@YGXPAUPATH@@H@Z @10216 NONAME
     ?PathDistanceSquared_bh7@@YGHHHHH@Z @10217 NONAME
     ?PathFreeIfSet_ab@@YGXPAUUNIT@@@Z @10218 NONAME
     ?PathSetCollisionByType_j3@@YGXPAUUNIT@@@Z @10219 NONAME
@@ -242,7 +242,7 @@ EXPORTS
     ?INVENTORYAddItem_6wn@@YGHPAUINVENTORY@@PAUUNIT@@K@Z @10239 NONAME
     ?INVENTORYRemoveItem_vge@@YGPAUUNIT@@PAUINVENTORY@@PAU1@@Z @10240 NONAME
     ?INVENTORYTestHasItem_y0@@YGHPAUINVENTORY@@PAUUNIT@@@Z @10241 NONAME
-    ?INVENTORYFindFreeSpace_m1@@YGHPAUINVENTORY@@PAUUNIT@@HPAH2E@Z @10242 NONAME
+    ?INVENTORYFindFreeSpace_02k@@YGHPAUINVENTORY@@PAUUNIT@@HPAH2E@Z @10242 NONAME
     ?INVENTORYPlaceItem_5gh@@YGHPAUINVENTORY@@PAUUNIT@@HKE@Z @10243 NONAME
     ?INVENTORYTestPlaceAt_0s@@YGHPAUINVENTORY@@PAUUNIT@@HHHPAPAU2@PAHE@Z @10244 NONAME
     ?INVENTORYTestSwapAt_osl@@YGHPAUINVENTORY@@PAUUNIT@@HHHPAPAU2@E@Z @10245 NONAME
@@ -257,11 +257,11 @@ EXPORTS
     ?INVENTORYGetLocSlot_gb@@YGPAUUNIT@@PAUINVENTORY@@H@Z @10254 NONAME
     ?INVENTORYFindEquippedMatch_6q@@YGPAUUNIT@@PAUINVENTORY@@@Z @10255 NONAME
     ?INVENTORYGetBodyLocItem_4m4@@YGPAUUNIT@@PAUINVENTORY@@H@Z @10256 NONAME
-    ?INVENTORYFindSlotIndex_9l@@YGHPAUINVENTORY@@PAUUNIT@@@Z @10257 NONAME
+    ?INVENTORYFindSlotIndex_fe@@YGHPAUINVENTORY@@PAUUNIT@@@Z @10257 NONAME
     ?INVENTORYSetCursorItem_jxd@@YGXPAUINVENTORY@@K@Z @10258 NONAME
     ?INVENTORYGetCursorItem_nkc@@YGKPAUINVENTORY@@@Z @10259 NONAME
     ?INVENTORYFindGridStack_hkq@@YGPAUUNIT@@PAUINVENTORY@@KPAU1@@Z @10260 NONAME
-    ?INVENTORYFindEquippedStack_4di@@YGPAUUNIT@@PAUINVENTORY@@KPAU1@@Z @10261 NONAME
+    ?INVENTORYFindEquippedStack_1oa@@YGPAUUNIT@@PAUINVENTORY@@KPAU1@@Z @10261 NONAME
     ?INVENTORYFindGridBook_a3q@@YGPAUUNIT@@PAUINVENTORY@@PAU1@1@Z @10262 NONAME
     ?INVENTORYPlaceBeltItem_0wm@@YGHPAUINVENTORY@@PAUUNIT@@H@Z @10263 NONAME
     ?INVENTORYClearBeltSlot_byh@@YGXPAUINVENTORY@@H@Z @10264 NONAME
@@ -277,8 +277,8 @@ EXPORTS
     ?INVENTORYGetCategoryListHead_3rh@@YGPAXPAUINVENTORY@@@Z @10274 NONAME
     ?INVENTORYGetCategoryListHeadAlt_vk@@YGPAXPAUINVENTORY@@@Z @10275 NONAME
     ?INVENTORYClearCategoryList_lq@@YGXPAUINVENTORY@@@Z @10276 NONAME
-    ?INVENTORYGetDeltaListHead_umh@@YGPAXPAUINVENTORY@@@Z @10277 NONAME
-    ?INVENTORYClearDeltaList_hf8@@YGXPAUINVENTORY@@@Z @10278 NONAME
+    ?INVENTORYGetDeltaListHead_bsx@@YGPAXPAUINVENTORY@@@Z @10277 NONAME
+    ?INVENTORYClearDeltaList_04@@YGXPAUINVENTORY@@@Z @10278 NONAME
     ?INVENTORYAddDeltaNode_kwa@@YGXPAUINVENTORY@@PAUUNIT@@@Z @10279 NONAME
     ?INVENTORYGetCategoryListCount_oj@@YGKPAUINVENTORY@@@Z @10280 NONAME
     ?INVENTORYFindGridItemByType_e2n@@YGPAUUNIT@@PAUINVENTORY@@KPAU1@@Z @10281 NONAME
@@ -333,11 +333,11 @@ EXPORTS
     ?UnitGetScreenPosition_otz@@YGXPAUUNIT@@PAUGAMECOORD@@@Z @10330 NONAME
     ?UnitGetSizeX_eg7@@YGKPAUUNIT@@@Z @10331 NONAME
     ?UnitGetSizeY_ho@@YGKPAUUNIT@@@Z @10332 NONAME
-    ?UnitGetTypeFlags_75r@@YIKPAUUNIT@@@Z @10333 NONAME
+    ?UnitGetTypeFlags_9f@@YIKPAUUNIT@@@Z @10333 NONAME
     ?UnitCalcGoldBankLimit_wtw@@YGKK@Z @10334 NONAME
     ?UnitSetScreenX_t8r@@YGXPAUUNIT@@K@Z @10335 NONAME
     ?UnitSetScreenY_80g@@YGXPAUUNIT@@K@Z @10336 NONAME
-    ?UnitGetPathRoom_fpt@@YGKPAUUNIT@@@Z @10337 NONAME
+    ?UnitGetPathRoom_018@@YGKPAUUNIT@@@Z @10337 NONAME
     ?UnitClearPathRoom_rv@@YGXPAUUNIT@@@Z @10338 NONAME
     ?UnitSetTarget_xc@@YGXPAUUNIT@@0@Z @10339 NONAME
     ?UnitGetTargetType_q6@UNITSTHIS@@QAEKPAUUNIT@@@Z @10340 NONAME
@@ -352,7 +352,7 @@ EXPORTS
     ?UnitGetLookupBytes_gpe@@YGPAUUNITLOOKUPREC@@KKPAK0@Z @10349 NONAME
     ?UnitGetRoomChanged_kv3@@YGKPAUUNIT@@@Z @10350 NONAME
     ?UnitSetRoomChanged_1w@@YGXPAUUNIT@@K@Z @10351 NONAME
-    ?UnitSetChanged_kd@@YGXPAUUNIT@@K@Z @10352 NONAME
+    ?UnitSetChanged_30x@@YGXPAUUNIT@@K@Z @10352 NONAME
     ?UnitFindSkillByType_ig@@YGPAUSKILL@@PAUUNIT@@K@Z @10353 NONAME
     ?UnitTestMonsterSoft_gh9@@YGHPAUUNIT@@@Z @10354 NONAME
     ?UnitGetWeaponNumber_ac@@YGKPAUUNIT@@@Z @10355 NONAME
@@ -360,10 +360,10 @@ EXPORTS
     ?UnitTestLineBlocked_zu2@@YGHPAUUNIT@@0K@Z @10357 NONAME
     ?UnitTestLineBlockedIgnoring_evm@@YGHPAUUNIT@@0K@Z @10358 NONAME
     ?UnitTestLineBlockedToPoint_40@@YGHPAUUNIT@@KKK@Z @10359 NONAME
-    ?UnitGetStateByte_px6@@YIKPAUUNIT@@@Z @10360 NONAME
+    ?UnitGetStateByte_m9@@YIKPAUUNIT@@@Z @10360 NONAME
     ?UnitGetItemFlagsWord_9f@@YIKPAUUNIT@@@Z @10361 NONAME
     ?UnitGetItemCodeValue_tc@@YGKPAUUNIT@@@Z @10362 NONAME
-    ?UnitCalcLifePercent_i8@@YGHPAUUNIT@@@Z @10363 NONAME
+    ?UnitCalcLifePercent_8e@@YGHPAUUNIT@@@Z @10363 NONAME
     ?UnitGetAnimMode_ngb@@YGKPAUUNIT@@@Z @10364 NONAME
     ?UnitSetAnimMode_v5@@YGXPAUUNIT@@K@Z @10365 NONAME
     ?UnitInitAnimState_oro@@YGXPAUUNIT@@@Z @10366 NONAME
@@ -371,7 +371,7 @@ EXPORTS
     ?UnitStepAnimState_cki@@YGXPAUUNIT@@@Z @10368 NONAME
     ?UnitStepAnimPos_382@@YGXPAUUNIT@@@Z @10369 NONAME
     ?UnitStepAnimPosTo_a2e@@YGXPAUUNIT@@KK@Z @10370 NONAME
-    ?UnitUpdateAnimRate_lyv@@YGXPAUUNIT@@@Z @10371 NONAME
+    ?UnitUpdateAnimRate_jz@@YGXPAUUNIT@@@Z @10371 NONAME
     ?UnitSetMissileAnimRate_6i@@YGXPAUUNIT@@K@Z @10372 NONAME
     ?UnitTestAnimComplete_msu@@YGHPAUUNIT@@@Z @10373 NONAME
     ?UnitGetAnimFrameAndCount_34k@@YGXPAUUNIT@@PAK1@Z @10374 NONAME
@@ -391,7 +391,7 @@ EXPORTS
     ?UnitTestObjectSubclassBitZero_8@@YGKPAUUNIT@@@Z @10388 NONAME
     ?UnitGetObjectClassInfoPtr_gm@@YGKPAUUNIT@@@Z @10389 NONAME
     ?UnitGetObjectShrine_60u@@YGKPAUUNIT@@@Z @10390 NONAME
-    ?UnitSetObjectShrine_9ro@@YGXPAUUNIT@@K@Z @10391 NONAME
+    ?UnitSetObjectShrine_0an@@YGXPAUUNIT@@K@Z @10391 NONAME
     ?UnitGetProximityMetric_1g1@@YGKPAUUNIT@@0@Z @10392 NONAME
     ?UnitUtilGetDistance_73@@YGHPAXHH@Z @10393 NONAME
     ?UnitCalcEdgeDistance_hwn@@YGKPAUUNIT@@0@Z @10394 NONAME
@@ -421,7 +421,7 @@ EXPORTS
     ?UnitGetPlayerName_y3y@@YGPADPAUUNIT@@@Z @10418 NONAME
     ?UnitGetPlrInfo_n3@@YGPAUPLRINFO@@PAUUNIT@@@Z @10419 NONAME
     ?UnitSetPlayerLevelBits_eb9@@YGXPAUUNIT@@K@Z @10420 NONAME
-    ?UnitGetPlayerLevelBits_19c@@YGKPAUUNIT@@@Z @10421 NONAME
+    ?UnitGetPlayerLevelBits_1e3@@YGKPAUUNIT@@@Z @10421 NONAME
     ?UnitGetObjectFlags_bjd@@YGEPAUUNIT@@@Z @10422 NONAME
     ?UnitSetObjectFlags_ov@@YGXPAUUNIT@@E@Z @10423 NONAME
     ?UnitTestObjectFlags_19a@@YGHPAUUNIT@@E@Z @10424 NONAME
@@ -431,7 +431,7 @@ EXPORTS
     ?UnitGetActiveWeapon_krv@@YGPAUUNIT@@PAU1@@Z @10428 NONAME
     ?UnitGetWClassModeValue_25a@@YGKPAUUNIT@@@Z @10429 NONAME
     ?UnitAddAnimOverlay_bs@@YGXPAUUNIT@@KH@Z @10430 NONAME
-    ?UnitGetCombinedStatDelta_0na@@YGKK@Z @10431 NONAME
+    ?UnitGetCombinedStatDelta_2xy@@YGKK@Z @10431 NONAME
     ?UnitCalcGoldLimit_otl@@YGKK@Z @10432 NONAME
     ?UnitApplyPrimaryWeaponSwap_ql@@YGXPAUUNIT@@@Z @10433 NONAME
     ?UnitApplyEquipStatSwap_94u@@YGXPAUUNIT@@@Z @10434 NONAME
@@ -441,7 +441,7 @@ EXPORTS
     ?UnitGetPlayerRightSkill_qwf@@YGKPAUUNIT@@@Z @10438 NONAME
     ?UnitGetPlayerLeftSkill_ppo@@YGKPAUUNIT@@@Z @10439 NONAME
     ?UnitSetPlayerWeaponId_51@@YGKPAUUNIT@@0@Z @10440 NONAME
-    ?UnitGetPlayerWeaponId_4pg@@YGKPAUUNIT@@@Z @10441 NONAME
+    ?UnitGetPlayerWeaponId_k5@@YGKPAUUNIT@@@Z @10441 NONAME
     ?UnitGetPathFlagByte_l1@@YGEPAUUNIT@@@Z @10442 NONAME
     ?UnitSetObjectLinks_7g6@@YIXPAUUNIT@@K@Z @10443 NONAME
     ?UnitGetObjectLinks_fe@@YIKPAUUNIT@@@Z @10444 NONAME
@@ -471,7 +471,7 @@ EXPORTS
     ?StatsGetState_yq@@YGKPAUUNIT@@K@Z @10468 NONAME
     ?StatsUnitSetActiveStateValue_r7@@YGXPAUUNIT@@HH@Z @10469 NONAME
     ?StatsUnitTestActiveStateBit_3vv@@YGKPAUUNIT@@H@Z @10470 NONAME
-    ?StatsUnitTestAnyActiveState_2w@@YGHPAUUNIT@@@Z @10471 NONAME
+    ?StatsUnitTestAnyActiveState_9z@@YGHPAUUNIT@@@Z @10471 NONAME
     ?StatsUnitClearActiveStates_30d@@YGXPAUUNIT@@@Z @10472 NONAME
     ?StatsUnitCommitPendingFlags_pi@@YGXPAUUNIT@@K@Z @10473 NONAME
     ?StatsUnitGetPendingFlags_90@@YGPAKPAUUNIT@@@Z @10474 NONAME
@@ -482,7 +482,7 @@ EXPORTS
     ?StatsTestStateStoresStat_ky14@@YGHH@Z @10479 NONAME
     ?StatsUnitTestHasAction_x0@@YGHPAUUNIT@@@Z @10480 NONAME
     ?StatsUnitTestOverlayGroup_v79@@YGHPAUUNIT@@@Z @10481 NONAME
-    ?StatsTestStatePassesOn_a36@@YGHH@Z @10482 NONAME
+    ?StatsTestStatePassesOn_01a@@YGHH@Z @10482 NONAME
     ?StatsTestStateSendsValue_m08n@@YGHH@Z @10483 NONAME
     ?StatsTestStateSendsTwoValues_glubq@@YGHH@Z @10484 NONAME
     ?StatsTestStateSetAll_iz46@@YGHH@Z @10485 NONAME
@@ -525,13 +525,13 @@ EXPORTS
     ?StatsUnitTestToHitLowered_vzk@@YGHPAUUNIT@@@Z @10522 NONAME
     ?StatsUnitTestDamageLowered_fg7@@YGHPAUUNIT@@@Z @10523 NONAME
     ?StatsUnitTestArmorClassLowered_6l@@YGHPAUUNIT@@@Z @10524 NONAME
-    ?StatsUnitTestFireResistLowered_344@@YGHPAUUNIT@@@Z @10525 NONAME
+    ?StatsUnitTestFireResistLowered_0os@@YGHPAUUNIT@@@Z @10525 NONAME
     ?StatsUnitTestColdResistLowered_md@@YGHPAUUNIT@@@Z @10526 NONAME
     ?StatsUnitTestLightResistLowered_bvb@@YGHPAUUNIT@@@Z @10527 NONAME
     ?StatsUnitTestPoisonResistLowered_ih@@YGHPAUUNIT@@@Z @10528 NONAME
     ?StatsUnitTestMatchState_2j@@YGHPAUUNIT@@@Z @10529 NONAME
     ?StatsUnitTestOwnedState_24@@YGHPAUUNIT@@@Z @10530 NONAME
-    ?StatsTestStateOwned_pvrt@@YGHH@Z @10531 NONAME
+    ?StatsTestStateOwned_8xv2@@YGHH@Z @10531 NONAME
     ?StatsUnitTestStateKept_1zi@@YGHPAUUNIT@@H@Z @10532 NONAME
     ?StatsUnitTestStateGroupA_sys@@YGHPAUUNIT@@@Z @10533 NONAME
     ?StatsTestStateGroupA_34@@YGHH@Z @10534 NONAME
@@ -552,10 +552,10 @@ EXPORTS
     ?ExcelParseRecords_lx8@@YGXPAUEXCELFILE@@PAUEXCELCOLDESC@@PAEKK@Z @10549 NONAME
     ?ExcelOpen_aqf@@YGPAUEXCELFILE@@PADH@Z @10550 NONAME
     ?ExcelFileFree_rwu@@YGXPAUEXCELFILE@@@Z @10551 NONAME
-    ?ExcelFileGetRowCount_8l@@YGKPAUEXCELFILE@@@Z @10552 NONAME
+    ?ExcelFileGetRowCount_008@@YGKPAUEXCELFILE@@@Z @10552 NONAME
     ?DataTblsFreeAll_wq35@@YGXXZ @10553 NONAME
     ?DataTblsLoadAll_a27@@YGXPAUHD2ARCHIVE__@@KK@Z @10554 NONAME
-    ?DataTblsLoadExcelFile_k1n@@YGPAXPAUHD2ARCHIVE__@@PADPAH@Z @10555 NONAME
+    ?DataTblsLoadExcelFile_00u@@YGPAXPAUHD2ARCHIVE__@@PADPAH@Z @10555 NONAME
     ?DataTblsAllocAndTokenize_ryb@@YGPAXPAXPADHPAHH@Z @10556 NONAME
     ?DataTblsFreeBlock_3nfh@@YGXPAX@Z @10557 NONAME
     ?DataTblsNothing_hnj@@YGXKKKK@Z @10558 NONAME
@@ -565,7 +565,7 @@ EXPORTS
     ?MissileTblsGetVel_fq@@YGHH@Z @10562 NONAME
     ?OverlayTblsGetOverlay_vu@@YGPAUOVERLAYTXT@@H@Z @10563 NONAME
     ?MonsterTblsGetRun_iy@@YGHHPAH0@Z @10564 NONAME
-    ?DataTblsGetCharStatsTxt_9e@@YIPAUCHARSTATSTXT@@XZ @10565 NONAME
+    ?DataTblsGetCharStatsTxt_0ry@@YIPAUCHARSTATSTXT@@XZ @10565 NONAME
     ?DataTblsGetSkill_1br@@YGPAUSKILLSTXT@@H@Z @10566 NONAME
     ?DataTblsGetSkillCount_08fc@@YIHXZ @10567 NONAME
     ?ArenaGetZero_dgk@@YIKXZ @10568 NONAME
@@ -608,7 +608,7 @@ EXPORTS
     ?BeltTblsGetBelt_r85@@YGXHPAUBELTSTXT@@@Z @10605 NONAME
     ?BeltTblsGetBox_6t@@YGXHPAUBELTBOXTXT@@H@Z @10606 NONAME
     ?AnimTblsSetUnitAnimSpeed_l4@@YGXPAUUNIT@@K@Z @10607 NONAME
-    ?AnimTblsGetAnimInfo_sd@@YGXPADPAK11@Z @10608 NONAME
+    ?AnimTblsGetAnimInfo_3su@@YGXPADPAK11@Z @10608 NONAME
     ?MonsterTblsSetVelocity_csno@@YGXHH@Z @10609 NONAME
     ?TokTblsGetPlayerDesc_d35@@YIPAUTOKENDATATBLDESC@@XZ @10610 NONAME
     ?TokTblsGetMonsterDesc_kq@@YIPAUTOKENDATATBLDESC@@XZ @10611 NONAME
@@ -625,7 +625,7 @@ EXPORTS
     ?MonsterTblsGetTreasureClassDesc_mpg@@YIPAUTREASURECLASSDATATBLDESC@@XZ @10622 NONAME
     ?MonsterTblsGetTreasureClass_6f@@YGPAUTREASURECLASSTXT@@H@Z @10623 NONAME
     ?MonsterTblsGetMonItemPercentDesc_qp5@@YIPAUMONITEMPERCENTDATATBLDESC@@XZ @10624 NONAME
-    ?MonsterTblsGetMonItemPercent_dq0@@YGPAUMONITEMPERCENTTXT@@H@Z @10625 NONAME
+    ?MonsterTblsGetMonItemPercent_e7@@YGPAUMONITEMPERCENTTXT@@H@Z @10625 NONAME
     ?ArenaGetCharTemplateCount_cvki7@@YIHXZ @10626 NONAME
     ?ArenaGetCharTemplate_5u@@YIPAUCHARTEMPLATETXT@@HH@Z @10627 NONAME
     ?ArenaGetCharTemplateClass_23p@@YIHHH@Z @10628 NONAME
@@ -636,7 +636,7 @@ EXPORTS
     ?ItemTblsGetGambleItems_yc1@@YIPAHXZ @10633 NONAME
     ?OverlayTblsGetFrames_60b@@YGHH@Z @10634 NONAME
     ?OverlayTblsGetPreDraw_rg1@@YGHH@Z @10635 NONAME
-    ?OverlayTblsGetXoffset_gb71@@YGHH@Z @10636 NONAME
+    ?OverlayTblsGetXoffset_04c1@@YGHH@Z @10636 NONAME
     ?OverlayTblsGetYoffset_om9@@YGHH@Z @10637 NONAME
     ?OverlayTblsGetTrans_hesk@@YGHH@Z @10638 NONAME
     ?OverlayTblsGetLight_t5@@YGHHPAH0PAE11@Z @10639 NONAME
@@ -644,7 +644,7 @@ EXPORTS
     ?OverlayTblsGetDir_p0@@YGHH@Z @10641 NONAME
     ?OverlayTblsGetAnimSequence_bt0@@YGKPAUUNIT@@@Z @10642 NONAME
     ?SequenceGetLengthFixed_x7@@YGKPAUUNIT@@@Z @10643 NONAME
-    ?SequenceGetFrameCount_jjm@@YGKPAUUNIT@@@Z @10644 NONAME
+    ?SequenceGetFrameCount_0sl@@YGKPAUUNIT@@@Z @10644 NONAME
     ?TokTblsGetFrameData_eu@@YGXPAEHPAPAXPAK22@Z @10645 NONAME
     ?TokTblsGetFrameClass_vv@@YGXPAEHPAK@Z @10646 NONAME
     ?ITEMSCreateItemData_eg@@YGXKPAUUNIT@@@Z @10647 NONAME
@@ -663,14 +663,14 @@ EXPORTS
     ?ITEMSDataSetMagicSuffixAt_oc@@YGXPAUUNIT@@KH@Z @10660 NONAME
     ?ITEMSDataGetRarePrefix_tj@@YGKPAUUNIT@@@Z @10661 NONAME
     ?ITEMSDataSetRarePrefix_sc@@YGXPAUUNIT@@K@Z @10662 NONAME
-    ?ITEMSDataGetRareSuffix_dg4@@YGKPAUUNIT@@@Z @10663 NONAME
+    ?ITEMSDataGetRareSuffix_7d@@YGKPAUUNIT@@@Z @10663 NONAME
     ?ITEMSDataSetRareSuffix_kid@@YGXPAUUNIT@@K@Z @10664 NONAME
     ?ITEMSDataTestFlags_z4@@YGKPAUUNIT@@K@Z @10665 NONAME
     ?ITEMSDataSetFlags_grk@@YGXPAUUNIT@@KK@Z @10666 NONAME
     ?ITEMSDataGetFlags_py4@@YGKPAUUNIT@@@Z @10667 NONAME
     ?ITEMSDataTestCmdFlags_r8@@YGKPAUUNIT@@K@Z @10668 NONAME
     ?ITEMSDataSetCmdFlags_hxe@@YGXPAUUNIT@@KK@Z @10669 NONAME
-    ?ITEMSDataGetCmdFlags_my1@@YGKPAUUNIT@@@Z @10670 NONAME
+    ?ITEMSDataGetCmdFlags_f5@@YGKPAUUNIT@@@Z @10670 NONAME
     ?ITEMSDataSetMagicPrefix_13z@@YGXPAUUNIT@@K@Z @10671 NONAME
     ?ITEMSDataGetMagicPrefix_h43@@YGKPAUUNIT@@@Z @10672 NONAME
     ?ITEMSDataSetMagicSuffix_hrp@@YGXPAUUNIT@@K@Z @10673 NONAME
@@ -688,27 +688,27 @@ EXPORTS
     ?ITEMSDataGetGfxIndex_ug8@@YGEPAUUNIT@@@Z @10685 NONAME
     ?ITEMSDataSetGfxIndex_5s@@YGXPAUUNIT@@E@Z @10686 NONAME
     ?ITEMSIsWeapon_5@@YGKPAUUNIT@@@Z @10687 NONAME
-    ?ITEMSIsWeaponNoCheck_q9o7@@YGKK@Z @10688 NONAME
-    ?ITEMSDataGetUniqueOrSetRow_bun@@YGKPAUUNIT@@@Z @10689 NONAME
+    ?ITEMSIsWeaponNoCheck_0054@@YGKK@Z @10688 NONAME
+    ?ITEMSDataGetUniqueOrSetRow_0xv@@YGKPAUUNIT@@@Z @10689 NONAME
     ?ITEMSDataSetUniqueOrSetRow_9w0@@YGXPAUUNIT@@K@Z @10690 NONAME
     ?ITEMSDataSetOwnerId_80@@YGXPAUUNIT@@K@Z @10691 NONAME
-    ?ITEMSDataGetOwnerId_ata@@YGKPAUUNIT@@@Z @10692 NONAME
+    ?ITEMSDataGetOwnerId_0xb@@YGKPAUUNIT@@@Z @10692 NONAME
     ?ITEMSIsArmor_y0n@@YGKPAUUNIT@@@Z @10693 NONAME
     ?ITEMSIsArmorNoCheck_x5nq@@YGKK@Z @10694 NONAME
     ?ITEMSTestHasBodyLoc_0e@@YGKPAUUNIT@@@Z @10695 NONAME
     ?ITEMSIsMiscellaneousNoCheck_29y@@YGKK@Z @10696 NONAME
     ?ITEMSIsMiscellaneous_716@@YGKPAUUNIT@@@Z @10697 NONAME
     ?ITEMSGetZeroA_30bu@@YGKK@Z @10698 NONAME
-    ?ITEMSGetZeroB_xsu0we@@YGKK@Z @10699 NONAME
+    ?ITEMSGetZeroB_0141h@@YGKK@Z @10699 NONAME
     ?ITEMSGetConstantFive_6bt@@YGKK@Z @10700 NONAME
     ?ITEMSTestSellable_i2w@@YGHPAUUNIT@@@Z @10701 NONAME
-    ?ITEMSGetTypeWClass_em@@YGKPAUUNIT@@@Z @10702 NONAME
+    ?ITEMSGetTypeWClass_6on@@YGKPAUUNIT@@@Z @10702 NONAME
     ?ITEMSGetTypeTwoHandedWClass_4rh@@YGKPAUUNIT@@@Z @10703 NONAME
     ?ITEMSGetTypeCode_w3@@YGKPAUUNIT@@@Z @10704 NONAME
     ?ITEMSGetTypeAlternateGfxOrCode_4bp@@YGKPAUUNIT@@@Z @10705 NONAME
     ?ITEMSGetTypeComponent_ts@@YGEPAUUNIT@@@Z @10706 NONAME
-    ?ITEMSGetTypeInvWidthHeight_ht@@YGXPAUUNIT@@PAE1@Z @10707 NONAME
-    ?ITEMSGetTypeBodyLocs_o8v@@YGXPAUUNIT@@PAE1@Z @10708 NONAME
+    ?ITEMSGetTypeInvWidthHeight_04@@YGXPAUUNIT@@PAE1PBDH@Z @10707 NONAME
+    ?ITEMSGetTypeBodyLocs_0ta@@YGXPAUUNIT@@PAE1@Z @10708 NONAME
     ?ITEMSGetType_4qv@@YGKPAUUNIT@@@Z @10709 NONAME
     ?ITEMSGetTypeNoCheck_c9l@@YGKK@Z @10710 NONAME
     ?ITEMSGetTypeLevel_7m@@YGEPAUUNIT@@@Z @10711 NONAME
@@ -743,8 +743,8 @@ EXPORTS
     ?ITEMSGetTypeMaxStackNoCheck_f2u8@@YGKK@Z @10740 NONAME
     ?ITEMSGetTypeMaxStack_g@@YGKPAUUNIT@@@Z @10741 NONAME
     ?ITEMSGetTypeMinStackNoCheck_xmg@@YGKK@Z @10742 NONAME
-    ?ITEMSGetTypeMinStack_mm@@YGKPAUUNIT@@@Z @10743 NONAME
-    ?ITEMSTestTypeBitfieldFourthBit_k9p@@YGKPAUUNIT@@@Z @10744 NONAME
+    ?ITEMSGetTypeMinStack_3x@@YGKPAUUNIT@@@Z @10743 NONAME
+    ?ITEMSTestTypeBitfieldFourthBit_6lg@@YGKPAUUNIT@@@Z @10744 NONAME
     ?ITEMSTestTypeBitfieldThirdBit_v9x@@YGKK@Z @10745 NONAME
     ?ITEMSTestTypeBitfieldSecondBit_qff@@YGKK@Z @10746 NONAME
     ?ITEMSTestTypeBitfieldFirstBit_mv91@@YGKK@Z @10747 NONAME
@@ -777,8 +777,8 @@ EXPORTS
     ?LoggingUnpackDword_oe8@@YGXHPAKPAH@Z @10774 NONAME
     ?ITEMSDataGetPreviousPage_1b3@@YGEPAUUNIT@@@Z @10775 NONAME
     ?ITEMSDataSetPreviousPage_tjq@@YGXPAUUNIT@@E@Z @10776 NONAME
-    ?ITEMSModsApply_jgv@@YGXHPAUUNIT@@PAXKH@Z @10777 NONAME
-    ?ITEMSModsApplySetProperties_5xx@@YGXPAUUNIT@@0PAUSETITEMSTXT@@@Z @10778 NONAME
+    ?ITEMSModsApply_e4z@@YGXHPAUUNIT@@PAXKH@Z @10777 NONAME
+    ?ITEMSModsApplySetProperties_0pu@@YGXPAUUNIT@@0PAUSETITEMSTXT@@@Z @10778 NONAME
     ?ITEMSModsGetStatId_k81@@YGHH@Z @10779 NONAME
     ?ITEMSModsTestMagicFits_ug@@YGHKPAUITEMMODSREC1@@@Z @10780 NONAME
     ?ITEMSModsTestRareFits_ain@@YGHKPAUITEMMODSREC2@@@Z @10781 NONAME
@@ -823,7 +823,7 @@ EXPORTS
     ?SeedBetween_fm@@YIHPAUD2SEED@@HH@Z @10820 NONAME
     ?SeedInvent_reufe@@YIKK@Z @10821 NONAME
     ?SeedSetState_fy@@YIXPAUD2SEED@@KK@Z @10822 NONAME
-    ?SeedGetState_e9@@YIXPAUD2SEED@@PAK1@Z @10823 NONAME
+    ?SeedGetState_eo@@YIXPAUD2SEED@@PAK1@Z @10823 NONAME
     ?EnvTick_m6@@YGHPAUACT@@PAUDUNGEONROOM@@@Z @10824 NONAME
     ?EnvGetSun_19f@@YGXPAUACT@@PAM11PAK@Z @10825 NONAME
     ?EnvGetIntensity_sbc@@YGHPAUACT@@@Z @10826 NONAME
@@ -846,16 +846,16 @@ EXPORTS
     ?SkillsGetNodeShiver_xo@@YGKPAUSKILL@@@Z @10843 NONAME
     ?SkillsGetNodeRange_m9f@@YGKPAUSKILL@@@Z @10844 NONAME
     ?SkillsAllocNode_baz@@YGPAUSKILLHEAD@@PAX@Z @10845 NONAME
-    ?SkillsRebuildCaches_6uk@@YGXPAUUNIT@@@Z @10846 NONAME
+    ?SkillsRebuildCaches_u6@@YGXPAUUNIT@@@Z @10846 NONAME
     ?SkillsNodeGetNext_3gz@@YGPAUSKILL@@PAU1@@Z @10847 NONAME
     ?SkillsHeadGetFirst_oqr@@YGPAUSKILL@@PAUSKILLHEAD@@@Z @10848 NONAME
     ?SkillsFindByKey_ij@@YIPAUSKILL@@PAUUNIT@@K@Z @10849 NONAME
     ?SkillsDecrementSkill_99f@@YGXPAUUNIT@@K@Z @10850 NONAME
     ?SkillsAddSkill_37y@@YGPAUSKILL@@PAUUNIT@@K@Z @10851 NONAME
-    ?SkillsSetSkillLevel_uz@@YGXPAUUNIT@@KHH@Z @10852 NONAME
+    ?SkillsSetSkillLevel_4dz@@YGXPAUUNIT@@KHH@Z @10852 NONAME
     ?SkillsExchangeSelected_tv@@YGPAUSKILL@@PAUUNIT@@PAU1@@Z @10853 NONAME
-    ?SkillsGetSelectedUnsafe_jll@@YGPAUSKILL@@PAUUNIT@@@Z @10854 NONAME
-    ?SkillsFreeList_h6m@@YGXPAUUNIT@@@Z @10855 NONAME
+    ?SkillsGetSelectedUnsafe_n@@YGPAUSKILL@@PAUUNIT@@@Z @10854 NONAME
+    ?SkillsFreeList_1le@@YGXPAUUNIT@@@Z @10855 NONAME
     ?SkillsCacheLeftSkill_uf@SKILLSTHIS@@QAEXPAUUNIT@@K@Z @10856 NONAME
     ?SkillsCacheRightSkill_yv@SKILLSTHIS@@QAEXPAUUNIT@@K@Z @10857 NONAME
     ?SkillsGetNodeType_6k@@YGKPAUSKILL@@@Z @10858 NONAME
@@ -868,7 +868,7 @@ EXPORTS
     ?SkillsSetNodeScratchA_tm3@@YGXPAUSKILL@@K@Z @10865 NONAME
     ?SkillsGetNodeScratchB_ln@@YGKPAUSKILL@@@Z @10866 NONAME
     ?SkillsSetNodeScratchB_n8@@YGXPAUSKILL@@K@Z @10867 NONAME
-    ?SkillsResetNode_yag@SKILLSTHIS@@QAEXPAUSKILL@@@Z @10868 NONAME
+    ?SkillsResetNode_d@SKILLSTHIS@@QAEXPAUSKILL@@@Z @10868 NONAME
     ?SkillsSetNodeMode_5i@@YGXPAUSKILL@@K@Z @10869 NONAME
     ?SkillsGetNodeMode_dla@@YGKPAUSKILL@@@Z @10870 NONAME
     ?SkillsGetNodeScratchC_4@@YGKPAUSKILL@@@Z @10871 NONAME
@@ -880,7 +880,7 @@ EXPORTS
     ?SkillsSetNodeScratchE_zgk@@YGXPAUSKILL@@K@Z @10877 NONAME
     ?SkillsSetNodeScratchF_1c@@YGXPAUSKILL@@K@Z @10878 NONAME
     ?SkillsSetNodeFlags_w1@@YGXPAUSKILL@@K@Z @10879 NONAME
-    ?SkillsGetNodeFlags_96m@@YGKPAUSKILL@@@Z @10880 NONAME
+    ?SkillsGetNodeFlags_65h@@YGKPAUSKILL@@@Z @10880 NONAME
     ?SkillsGetTypeReqLevel_rxrv@@YGKK@Z @10881 NONAME
     ?SkillsCalcReqLevel_f8@@YGKPAUUNIT@@K@Z @10882 NONAME
     ?SkillsTestPrerequisites_do@@YGHPAUUNIT@@PAUSKILLTYPEINFO@@K@Z @10883 NONAME
@@ -897,7 +897,7 @@ EXPORTS
     ?SkillsCalcToHitByLevel_99@@YGHKH@Z @10894 NONAME
     ?SkillsSumNodeBonus_9pa@@YGKPAUUNIT@@K@Z @10895 NONAME
     ?SkillsCalcManaCost_m0ta@@YGHKH@Z @10896 NONAME
-    ?SkillsCalcValueA_2dez@@YGHKPAUUNIT@@H@Z @10897 NONAME
+    ?SkillsCalcValueA_018@@YGHKPAUUNIT@@H@Z @10897 NONAME
     ?SkillsCalcValueB_1h@@YGHKPAUUNIT@@H@Z @10898 NONAME
     ?SkillsCalcEMinByLevel_3y1@@YGHKH@Z @10899 NONAME
     ?SkillsCalcEMaxByLevel_04js@@YGHKH@Z @10900 NONAME
@@ -916,7 +916,7 @@ EXPORTS
     ?SkillsUnitTestGuardB_2y6@@YGHPAUUNIT@@@Z @10913 NONAME
     ?SkillsUnitTestGuardC_515@@YGHPAUUNIT@@@Z @10914 NONAME
     ?SkillsGetItemSkillValueAny_msi@@YGHPAUUNIT@@H0PAHPAUSKILL@@K@Z @10915 NONAME
-    ?SkillsGetItemSkillValue_3us@@YGHPAUUNIT@@H0PAUSKILL@@K@Z @10916 NONAME
+    ?SkillsGetItemSkillValue_0i@@YGHPAUUNIT@@H0PAUSKILL@@K@Z @10916 NONAME
     ?SkillsAddFieldA_n5@@YGHKKKKKK@Z @10917 NONAME
     ?SkillsAddFieldB_vrq@@YGHKKKK@Z @10918 NONAME
     ?SkillsCalcManaPoints_44yg@@YGHKH@Z @10919 NONAME
@@ -926,7 +926,7 @@ EXPORTS
     ?SkillsAdjustBonusByKey_oku@@YGXPAUUNIT@@KH@Z @10923 NONAME
     ?SkillsGetDifficultyTableEntry_h1@@YGHHKH@Z @10924 NONAME
     ?SkillsCalcCurveValue_j40@@YGHHHH@Z @10925 NONAME
-    ?SkillsCalcCurveParamOne_0@@YGHHK@Z @10926 NONAME
+    ?SkillsCalcCurveParamOne_9vn@@YGHHK@Z @10926 NONAME
     ?SkillsCalcCurveParamThree_uo0p@@YGHHK@Z @10927 NONAME
     ?SkillsCalcCurveParamFive_4f@@YGHHK@Z @10928 NONAME
     ?SkillsGetFieldPastTarget_pk@@YGHPAUUNIT@@0PAH1@Z @10929 NONAME
@@ -938,11 +938,11 @@ EXPORTS
     ?MonsterRegionLookupTableA_ev82@@YGEE@Z @10935 NONAME
     ?MonsterRegionLookupTableB_fkx1@@YGEE@Z @10936 NONAME
     ?MonsterRegionLookupTableC_36p@@YGEE@Z @10937 NONAME
-    ?MonsterRegionGetOffsetPair_rju@@YGXEPAH0@Z @10938 NONAME
+    ?MonsterRegionGetOffsetPair_76@@YGXEPAH0@Z @10938 NONAME
     ?MonsterUnitGetTypeLocalIndex_82@@YGKPAUUNIT@@@Z @10939 NONAME
     ?MonsterUtilTestModeMove_b2f@MONSTERREGIONTHIS@@QAEHKK@Z @10940 NONAME
     ?MonsterRegionUnitIsDemon_tgs@MONSTERREGIONTHIS@@QAEKPAUUNIT@@@Z @10941 NONAME
-    ?MonsterRegionUnitIsUndead_jkr@@YGHPAUUNIT@@@Z @10942 NONAME
+    ?MonsterRegionUnitIsUndead_0d2@@YGHPAUUNIT@@@Z @10942 NONAME
     ?MonsterRegionUnitIsBoss_b1m@@YGKKPAUUNIT@@@Z @10943 NONAME
     ?MonsterGetSpecialPosition_66h@@YGXPAUUNIT@@PAH111K@Z @10944 NONAME
     ?MonsterUnitApplyChartEffects_ud@@YGXPAUUNIT@@@Z @10945 NONAME
@@ -953,19 +953,19 @@ EXPORTS
     ?MonsterRandGetComponentCode_n9@@YGKPAUUNIT@@KK@Z @10950 NONAME
     ?MonsterRandGetClassComponentCode_69h@@YGKKKK@Z @10951 NONAME
     ?MonsterRandRollVariations_xc@@YGXPAUD2SEED@@PAUMONPOPSLOT@@K@Z @10952 NONAME
-    ?MonsterRegionCreatePopulation_awa@@YIXPAXPAPAUMONPOPRECORD@@0K@Z @10953 NONAME
+    ?MonsterRegionCreatePopulation_6r0@@YIXPAXPAPAUMONPOPRECORD@@0K@Z @10953 NONAME
     ?MonsterRegionFreeLevelPopulation_qhf@@YIXPAXPAPAUMONPOPRECORD@@@Z @10954 NONAME
     ?MonsterRegionArrayGetDword_0zh@@YIKPAKK@Z @10955 NONAME
-    ?MonsterRegionFindOrAddSlot_oz6@@YIPAUMONPOPSLOT@@PAPAUMONPOPRECORD@@KPAE@Z @10956 NONAME
+    ?MonsterRegionFindOrAddSlot_0gv@@YIPAUMONPOPSLOT@@PAPAUMONPOPRECORD@@KPAE@Z @10956 NONAME
     ?MonsterKillsLogSetFlags_n8@@YGXKH@Z @10957 NONAME
     ?MonsterKillsLogIncrement_b9@@YGXKH@Z @10958 NONAME
-    ?MonsterKillsLogGetCount_4c6u@@YGKKH@Z @10959 NONAME
+    ?MonsterKillsLogGetCount_0m6@@YGKKH@Z @10959 NONAME
     ?MonsterKillsLogTestFlags_413ud@@YGHKH@Z @10960 NONAME
     ?MonsterKillsLogClearRecord_kd9@@YGXK@Z @10961 NONAME
     ?MonsterKillsLogRollRecord_xzd@@YIHKPAUMONKILLSRECORD@@E@Z @10962 NONAME
     ?MonsterKillsLogGetString_0p2@@YIPAGK@Z @10963 NONAME
     ?MonsterKillsLogClassify_zdh@@YIHKG@Z @10964 NONAME
-    ?UnitFindsTestUnitNearRoom_28@@YGPAUUNIT@@PAUDUNGEONROOM@@KK@Z @10965 NONAME
+    ?UnitFindsTestUnitNearRoom_1qo@@YGPAUUNIT@@PAUDUNGEONROOM@@KK@Z @10965 NONAME
     ?UnitFindsFindNearestUnit_m6n@@YGPAUUNIT@@PAU1@HHHP6IH0K@Z@Z @10966 NONAME
     ?FieldTblsLoad_a8i@@YGHPAXH@Z @10967 NONAME
     ?FieldTblsFree_w6@@YIHXZ @10968 NONAME
@@ -995,16 +995,16 @@ EXPORTS
     ?QuestRecordCopyOut_2a0@@YGXPAUQUESTBITARRAY@@PAXGK@Z @10992 NONAME
     ?MissileCreateMissileData_bg0@@YGXPAUUNIT@@@Z @10993 NONAME
     ?MissileFreeMissileData_bgk@@YGXPAUUNIT@@@Z @10994 NONAME
-    ?MissileSetLevel_9ll@@YGXPAUUNIT@@K@Z @10995 NONAME
-    ?MissileGetLevel_aka@@YGKPAUUNIT@@@Z @10996 NONAME
-    ?MissileSetRange_a87@@YGXPAUUNIT@@K@Z @10997 NONAME
+    ?MissileSetLevel_0uw@@YGXPAUUNIT@@K@Z @10995 NONAME
+    ?MissileGetLevel_a07@@YGKPAUUNIT@@@Z @10996 NONAME
+    ?MissileSetRange_5bx@@YGXPAUUNIT@@K@Z @10997 NONAME
     ?MissileGetRange_l40@@YGKPAUUNIT@@@Z @10998 NONAME
     ?MissileSetRangeLeft_3i@@YGXPAUUNIT@@K@Z @10999 NONAME
     ?MissileGetRangeLeft_8k@@YGKPAUUNIT@@@Z @11000 NONAME
     ?MissileCalcRangeUsed_qy7@@YGKPAUUNIT@@@Z @11001 NONAME
     ?MissileSetIndexedByte_7q3@@YGXPAUUNIT@@KE@Z @11002 NONAME
     ?MissileGetIndexedByte_gf1@@YGKPAUUNIT@@K@Z @11003 NONAME
-    ?MissileGetClassId_34w@@YGKPAUUNIT@@@Z @11004 NONAME
+    ?MissileGetClassId_1x7@@YGKPAUUNIT@@@Z @11004 NONAME
     ?MissileSetLastCollideUnit_k9j@@YGXPAUUNIT@@0@Z @11005 NONAME
     ?MissileTestLastCollideUnit_pe7@@YGHPAUUNIT@@0@Z @11006 NONAME
     ?MissileSetSpawnClass_svt@@YGXPAUUNIT@@K@Z @11007 NONAME
@@ -1029,7 +1029,7 @@ EXPORTS
     ?WaypointCopyAndResetHistory_15@@YGPAGPAG0@Z @11026 NONAME
     ?WaypointExportHistory_6h7@@YGXPAGPAX@Z @11027 NONAME
     ?WaypointGetLevelIndex_1z@@YGHHPAG@Z @11028 NONAME
-    ?WaypointFindLevelByIndex_5re@@YGHGPAK@Z @11029 NONAME
+    ?WaypointFindLevelByIndex_3@@YGHGPAK@Z @11029 NONAME
     ?GuildNothing_urw@@YGXK@Z @11030 NONAME
     ?GuildsDataNew_7x@@YGPAUGUILDDATA@@PAX@Z @11031 NONAME
     ?GuildsDataFree_s@@YGXPAUGUILDDATA@@@Z @11032 NONAME
@@ -1075,32 +1075,32 @@ EXPORTS
     ?GuildsListFindByName_ba8@@YGPAUGUILDLISTNODE@@PAUGUILDDATA@@PBD@Z @11072 NONAME
     ?GuildsMemberSnapshot_c3w@@YGXPAUGUILDLISTNODE@@PAX@Z @11073 NONAME
     ?GuildsListNodeSetFromRecord_zmn@@YGXPAUGUILDLISTNODE@@PBX@Z @11074 NONAME
-    ?GuildsGetMemberClass_6d@@YGKPAUGUILDLISTNODE@@@Z @11075 NONAME
-    ?GuildsGetMemberRank_0ce@@YGKPAUGUILDLISTNODE@@@Z @11076 NONAME
+    ?GuildsGetMemberClass_2fn@@YGKPAUGUILDLISTNODE@@@Z @11075 NONAME
+    ?GuildsGetMemberRank_hu@@YGKPAUGUILDLISTNODE@@@Z @11076 NONAME
     ?GuildsSetMemberRank_16@@YGXPAUGUILDLISTNODE@@H@Z @11077 NONAME
     ?GuildsListRemoveByName_g11@@YGXPAUGUILDDATA@@PBD@Z @11078 NONAME
     ?GuildsUnpackField_75ed@@YGKK@Z @11079 NONAME
     ?GuildsGetRank_0p@@YGKPAUGUILDDATA@@@Z @11080 NONAME
     ?GuildsGetRankLevelId_pl@@YGKPAUGUILDDATA@@@Z @11081 NONAME
     ?GuildSetChanged_1fo@@YGXPAUGUILDDATA@@H@Z @11082 NONAME
-    ?GuildGetChanged_9kz@@YGKPAUGUILDDATA@@@Z @11083 NONAME
+    ?GuildGetChanged_14f@@YGKPAUGUILDDATA@@@Z @11083 NONAME
     ?GuildsSetAllChanged_bi@@YGXPAUGUILDDATA@@H@Z @11084 NONAME
     ?GuildsGetEmblemChanged_3d@@YGKPAUGUILDDATA@@@Z @11085 NONAME
-    ?ItemSavePackList_8jj@@YGHPAUINVENTORY@@PAEKK@Z @11086 NONAME
+    ?ItemSavePackList_gy@@YGHPAUINVENTORY@@PAEKK@Z @11086 NONAME
     ?ItemSaveUnpack_3vd@@YGHPAUITEMSAVE@@PAE@Z @11087 NONAME
-    ?MissileNothingFirst_3z@@YGXK@Z @11088 NONAME
+    ?MissileNothingFirst_bo@@YGXK@Z @11088 NONAME
     ?MissileNothingSecond_clxg9@@YGXK@Z @11089 NONAME
-    ?UnitFindsNothingFirst_z5@@YGXKKKK@Z @11090 NONAME
+    ?UnitFindsNothingFirst_015@@YGXKKKK@Z @11090 NONAME
     ?UnitFindsNothingSecond_b8c@@YGXKKKK@Z @11091 NONAME
     ?PresetTagTableCountRow_ctl@@YGHE@Z @11092 NONAME
     ?PresetTagTableGetCell_br2nc@@YGHEH@Z @11093 NONAME
     ?PresetMonsterRemapCountRow_3lmx@@YGHE@Z @11094 NONAME
     ?PresetMonsterRemapGetCell_yz2@@YGHEH@Z @11095 NONAME
     ?LvlTblsTestLevelTypeAct_xph@@YGHHE@Z @11096 NONAME
-    ?LvlTblsGetLevelTypeFile_jvy@@YGXHHPAD@Z @11097 NONAME
+    ?LvlTblsGetLevelTypeFile_039@@YGXHHPAD@Z @11097 NONAME
     ?DataTblsGetDifficultyLevel_u0n@@YGPAUDIFFICULTYLEVELSTXT@@H@Z @11098 NONAME
     ?PathGetCollisionTestMask_sg@@YGKPAUPATH@@@Z @11099 NONAME
-    ?ITEMSTestUbercodeUnsetNoCheck_3jog@@YGHK@Z @11100 NONAME
+    ?ITEMSTestUbercodeUnsetNoCheck_101du@@YGHK@Z @11100 NONAME
     ?ITEMSTestUbercodeUnset_wge@@YGHPAUUNIT@@@Z @11101 NONAME
     ?INVENTORYTestHasDeltaKey_77@@YGHPAUINVENTORY@@K@Z @11102 NONAME
     ?PathRestoreCollisionMask_gve@@YGXPAUUNIT@@H@Z @11103 NONAME

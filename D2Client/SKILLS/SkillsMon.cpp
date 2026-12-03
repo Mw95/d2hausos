@@ -765,7 +765,7 @@ static void __fastcall SkillsMonOnPrimeBoltUse(UNIT *ptUnit, int nLevel)
 	tCreateMissile.pfnModify = SkillsSorOnMissileMadeSetPath;
 	if (!SkillsGetAimPosition(ptUnit, (DWORD *)&tCreateMissile.nDX, (DWORD *)&tCreateMissile.nDY))
 		return;
-#line 915
+#line 917
 	D2ASSERT(tCreateMissile.nDX && tCreateMissile.nDY);
 	for (i = 0; i < nCount; i++)
 	{
@@ -1306,7 +1306,7 @@ void __fastcall SkillsMonOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
 
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	nSkillId -= SKILL_MONSTER_FIRST;
-#line 1610
+#line 1612
 	D2ASSERT(nSkillId >= 0 && nSkillId < NUM_MONSTER_SKILLS);
 	if (!hSkill)
 		return;
@@ -1333,7 +1333,7 @@ void __fastcall SkillsMonOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel)
 	DWORD dwOverlay;
 
 	nSkillId -= SKILL_MONSTER_FIRST;
-#line 1646
+#line 1648
 	D2ASSERT(nSkillId >= 0 && nSkillId < NUM_MONSTER_SKILLS);
 	nRow = nSkillId;
 	if (sgatMonsterSkills[nRow].pfnStart && !sgatMonsterSkills[nRow].pfnStart(ptUnit, nLevel))

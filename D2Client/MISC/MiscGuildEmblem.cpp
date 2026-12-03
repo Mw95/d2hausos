@@ -492,16 +492,16 @@ void __stdcall GuildEmblemOnLButtonUp(_PARAMS *ptMsg)
 	}
 	if (nX > 23 && nX < 55 && nY > 343 && nY < 375)
 	{
-		UIChangeState(32, 2);
-		UIChangeState(27, 0);
+		UIChangeState(32, 2, 0);
+		UIChangeState(27, 0, 0);
 	}
 	if (nX > 580 && nX < 612 && nY > 343 && nY < 375)
 	{
 		dwIcon = GuildEmblemFindFinished();
-		UIChangeState(32, 2);
+		UIChangeState(32, 2, 0);
 		MsgSendGuildEmblem((BYTE)dwIcon, (BYTE)((BYTE)sgdwGuildEmblemColor1 + 1), (BYTE)((BYTE)sgdwGuildEmblemColor2 - 9));
 		sgdwGuildEmblem1013d6cc = 1;
-		UIChangeState(27, 0);
+		UIChangeState(27, 0, 0);
 	}
 	ptMsg->dwHandled = 1;
 	ptMsg->dwResult = 0;
@@ -514,8 +514,8 @@ void __stdcall GuildEmblemOnMouseMove(_PARAMS *ptMsg)
 
 void __stdcall GuildEmblemOnKeyClose(_PARAMS *ptMsg)
 {
-	UIChangeState(32, 2);
-	UIChangeState(27, 0);
+	UIChangeState(32, 2, 0);
+	UIChangeState(27, 0, 0);
 	ptMsg->dwHandled = 1;
 	ptMsg->dwResult = 0;
 	StormSMsgBreakHandlerChain(ptMsg);

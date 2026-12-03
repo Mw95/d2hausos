@@ -81,7 +81,7 @@ static void SUnitProxyFreeItems(GAME *ptGame, void *hInventory)
 	{
 		hItem = (UNIT *)D2CommonINVENTORYNodeGetKeyA(hNode);
 		hNext = (void *)D2CommonINVENTORYNodeGetNext(hNode);
-#line 417
+#line 418
 		D2ASSERT(hItem);
 		D2CommonINVENTORYNodeGetCategory(hNode);
 		SUnitFree(ptGame, hItem);
@@ -299,7 +299,7 @@ void __fastcall SUnitProxyFree(GAME *ptGame  )
 			for (ptVisit = pInv[i].ptVisits; ptVisit; ptVisit = ptNext)
 			{
 				ptNext = ptVisit->ptNext;
-#line 504
+#line 506
 				D2FREEPOOL(ptGame->pMemPool, ptVisit);
 			}
 			pInv[i].ptVisits = NULL;
@@ -307,21 +307,21 @@ void __fastcall SUnitProxyFree(GAME *ptGame  )
 		SUnitProxyFreeNpc(ptGame, &pInv[i]);
 		if (pInv[i].ItemList.pItemStats)
 		{
-#line 513
+#line 515
 			D2FREEPOOL(ptGame->pMemPool, pInv[i].ItemList.pItemStats);
 		}
 		pInv[i].ItemList.pItemStats = NULL;
 		if (pInv[i].ptHires)
 		{
-#line 524
+#line 526
 			D2FREEPOOL(ptGame->pMemPool, pInv[i].ptHires);
 			pInv[i].ptHires = NULL;
 		}
 		pInv[i].ptOrders = NULL;
 	}
-#line 535
+#line 537
 	D2FREEPOOL(ptGame->pMemPool, ptProxy->ptNpcs);
-#line 536
+#line 538
 	D2FREEPOOL(ptGame->pMemPool, ptProxy);
 	ptGame->ptProxy = NULL;
 }
@@ -346,7 +346,7 @@ void __fastcall SUnitProxyFreeNpc(GAME *ptGame  , NPCPROXY *pInv )
 				D2CommonINVENTORYDestroy(ptPlayerInv->ptInventory);
 				ptPlayerInv->ptInventory = NULL;
 			}
-#line 448
+#line 450
 			D2FREEPOOL(ptGame->pMemPool, ptPlayerInv);
 		}
 		pInv->ptPlayerInvs = NULL;
@@ -359,7 +359,7 @@ void __fastcall SUnitProxyFreeNpc(GAME *ptGame  , NPCPROXY *pInv )
 	{
 		ptSold = ptSoldNext;
 		ptSoldNext = ptSold->ptNext;
-#line 463
+#line 465
 		D2FREEPOOL(ptGame->pMemPool, ptSold);
 	}
 	pInv->ptSoldItems = NULL;
@@ -368,7 +368,7 @@ void __fastcall SUnitProxyFreeNpc(GAME *ptGame  , NPCPROXY *pInv )
 		ptOrderNext = ptOrder->ptNext;
 		if (ptOrder->dwHoldsItem == 1 && ptOrder->field_00)
 			ITEMSFree(ptGame, (UNIT *)ptOrder->field_00);
-#line 478
+#line 480
 		D2FREEPOOL(ptGame->pMemPool, ptOrder);
 	}
 	pInv->ptOrders = NULL;
@@ -379,7 +379,7 @@ __inline void SUnitProxyQueueOrder(GAME *ptGame, NPCPROXY *pInv, DWORD dwValue, 
 {
 	NPCORDER *ptOrder;
 
-#line 568
+#line 570
 	ptOrder = (NPCORDER *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(NPCORDER));
 	ptOrder->ptNext = pInv->ptOrders;
 	ptOrder->dwHoldsItem = 0;
@@ -499,7 +499,7 @@ void __fastcall SUnitProxyRenew(GAME *ptGame  , UNIT *hUnit, BYTE bAct, BOOL bEm
 						D2CommonINVENTORYDestroy(ptPlayerInv->ptInventory);
 						ptPlayerInv->ptInventory = NULL;
 					}
-#line 624
+#line 626
 					D2FREEPOOL(ptGame->pMemPool, ptPlayerInv);
 					break;
 				}
@@ -602,7 +602,7 @@ BYTE __fastcall SUnitProxyGetItemKind(UNIT *hItem  )
 	BYTE bKind;
 
 	Offset = (int)D2CommonITEMSGetType(hItem);
-#line 1099
+#line 1102
 	D2ASSERT(Offset < sgNumPageEntries);
 	bKind = sgabPageEntries[Offset];
 	if (bKind != SUNITPROXY_ITEMKIND_SOLD && D2CommonITEMSTestModTypeMagicOrAbove(hItem))
@@ -619,7 +619,7 @@ void __fastcall SUnitProxySellItem(GAME *ptGame  , UNIT *hNpc, UNIT *hItem  , DW
 	pInv = SUnitProxyFindNpcOf(ptGame, hNpc, &nIndex);
 	SUnitProxyCountStock(pInv, hNpc, hItem, ptGame, 1);
 	pInv->abSoldCounts[SUnitProxyGetItemKind(hItem)]++;
-#line 1133
+#line 1136
 	ptSold = (NPCSOLD *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(NPCSOLD));
 	ptSold->dwClassId = hItem->dwClassId;
 	ptSold->field_04 = D2CommonITEMSGetTypeLevel(hItem);
@@ -659,7 +659,7 @@ void __fastcall SUnitProxyCountStock(NPCPROXY *pInv  , UNIT *hNpc, UNIT *hItem  
 		{
 			if (nDelta == -1)
 			{
-#line 1005
+#line 1008
 				D2ASSERT(pInv->ItemList.pItemStats[useidx].nInvCount[bOffset] > 0);
 			}
 			pInv->ItemList.pItemStats[useidx].nInvCount[bOffset] += nDelta;
@@ -701,10 +701,10 @@ void __fastcall SUnitProxyBuyItem(GAME *ptGame  , UNIT *hNpc, UNIT *hItem  )
 				ptPrev->ptNext = ptSold->ptNext;
 			else
 			{
-#line 1202
+#line 1205
 				D2ASSERT(0);
 			}
-#line 1206
+#line 1209
 			D2FREEPOOL(ptGame->pMemPool, ptSold);
 			return;
 		}
@@ -754,7 +754,7 @@ void __fastcall SUnitProxyRemovePlayer(GAME *ptGame  , UNIT *hPlayer , UNIT *hNp
 					D2CommonINVENTORYDestroy(ptPlayerInv->ptInventory);
 					ptPlayerInv->ptInventory = NULL;
 				}
-#line 1268
+#line 1271
 				D2FREEPOOL(ptGame->pMemPool, ptPlayerInv);
 				break;
 			}
@@ -771,7 +771,7 @@ void __fastcall SUnitProxyRemovePlayer(GAME *ptGame  , UNIT *hPlayer , UNIT *hNp
 				ptPrevVisit->ptNext = ptVisit->ptNext;
 			else
 				pInv->ptVisits = ptVisit->ptNext;
-#line 1292
+#line 1295
 			D2FREEPOOL(ptGame->pMemPool, ptVisit);
 			return;
 		}
@@ -833,7 +833,7 @@ NPCVISIT *__fastcall SUnitProxyAddVisit(GAME *ptGame  , NPCPROXY *pInv , UNIT *h
 		if (ptVisit->dwUnitId == dwUnitId)
 			return ptVisit;
 	}
-#line 1362
+#line 1365
 	ptVisit = (NPCVISIT *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(NPCVISIT));
 	ptVisit->dwUnitId = dwUnitId;
 	ptVisit->ptNext = pInv->ptVisits;
@@ -894,7 +894,7 @@ void __fastcall SUnitProxyBuildVendor(int nVendor)
 	if (sgabVendorBuilt[nVendor])
 		return;
 	sgabVendorBuilt[nVendor] = 1;
-#line 1398
+#line 1401
 	sgatVendorLists[nVendor].pItemStats = (NPCITEMSTAT *)D2ALLOCPOOL(NULL,
 		ptDesc->nSize * sizeof(NPCITEMSTAT));
 	memset(sgatVendorLists[nVendor].pItemStats, 0, ptDesc->nSize * sizeof(NPCITEMSTAT));
@@ -927,7 +927,7 @@ void __fastcall SUnitProxyFreeVendors(void)
 			sgabVendorBuilt[i] = 0;
 			if (sgatVendorLists[i].pItemStats)
 			{
-#line 1505
+#line 1508
 				D2FREEPOOL(NULL, sgatVendorLists[i].pItemStats);
 				sgatVendorLists[i].pItemStats = NULL;
 			}

@@ -504,8 +504,8 @@ static const AIFINDKIND sgatAiFindKinds[AIFIND_KINDS] =
 	{ 0, AiCountClassFn },
 };
 
-extern UNIT * AiFindInRooms(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg, PFNAIFIND pfnFind);
-__inline UNIT * AiFindInRooms(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg, PFNAIFIND pfnFind)
+static UNIT * AiFindInRooms(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg, PFNAIFIND pfnFind);
+static UNIT * AiFindInRooms(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg, PFNAIFIND pfnFind)
 {
 	GAMEROOM **pptRooms;
 	DWORD dwRooms;
@@ -528,7 +528,8 @@ __inline UNIT * AiFindInRooms(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg, PFN
 	return NULL;
 }
 
-static __inline UNIT * AiFindPlayersInView(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg, PFNAIFIND pfnFind)
+extern UNIT * AiFindPlayersInView(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg, PFNAIFIND pfnFind);
+__inline UNIT * AiFindPlayersInView(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg, PFNAIFIND pfnFind)
 {
 	GAMEROOM **pptRooms;
 	DWORD dwRooms;
@@ -695,7 +696,7 @@ UNIT * __fastcall AiFindTarget(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, int *
 		}
 	}
 	if (bForce)
-		AiRecordSetFlags((AIRECORDHEAD *)ptAi, AIFLAG_40, FALSE);
+		ptAi->wFlags &= ~AIFLAG_40;
 	dwNearest = AIFIND_NONE;
 	if (!AiFindCommandTarget(ptGame, hUnit, bCheck, FALSE, &hBest, (int *)&dwBest))
 	{
@@ -810,7 +811,7 @@ UNIT * __fastcall AiFindTarget(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, int *
 	}
 	if (D2CommonStatsUnitGetAlignment(hUnit) != ALIGN_HOSTILE)
 	{
-		AiRecordSetFlags((AIRECORDHEAD *)ptAi, AIFLAG_08, TRUE);
+		ptAi->wFlags |= AIFLAG_08;
 		if (ptArea)
 			ptArea->fSkipTargetCheck = !bAreaFlag;
 	}
@@ -1004,19 +1005,11 @@ UNIT * __fastcall AiFindTargetInSight(GAME *ptGame, UNIT *hUnit, int *pnDist, DW
 	return hBest;
 }
 
-BOOL __fastcall AiRecordTestFlags(AIRECORDHEAD *ptRecord, WORD wMask)
+__inline BOOL __fastcall AiRecordTestFlags(AIRECORDHEAD *ptRecord, WORD wMask)
 {
 	if ((WORD)(ptRecord->wFlags & wMask))
 		return TRUE;
 	return FALSE;
-}
-
-void __fastcall AiRecordSetFlags(AIRECORDHEAD *ptRecord, WORD wMask, BOOL bSet)
-{
-	if (bSet)
-		ptRecord->wFlags |= wMask;
-	else
-		ptRecord->wFlags &= ~wMask;
 }
 
 void __fastcall AiSetMonTeleportFlag(UNIT *hUnit, BOOL bSet)

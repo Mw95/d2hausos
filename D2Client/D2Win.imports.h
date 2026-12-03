@@ -169,8 +169,8 @@ extern "C"
 	void __fastcall D2WinOrdinal10161(void);
 	DWORD __stdcall D2WinOrdinal10162(DWORD);
 	DWORD __stdcall D2WinOrdinal10163(DWORD);
-	DWORD __fastcall D2WinOrdinal10164(DWORD);
-	DWORD __fastcall D2WinOrdinal10165(DWORD);
+	DWORD __fastcall D2WinOrdinal10164(DWORD, DWORD);
+	DWORD __fastcall D2WinOrdinal10165(DWORD, DWORD);
 	void __fastcall D2WinOrdinal10166(void);
 	DWORD __fastcall D2WinOrdinal10167(void);
 	DWORD __fastcall D2WinOrdinal10168(DWORD);

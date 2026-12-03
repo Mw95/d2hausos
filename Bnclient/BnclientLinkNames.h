@@ -1,15 +1,15 @@
 #ifndef D2RE_BNCLIENT_LINKNAMES_H
 #define D2RE_BNCLIENT_LINKNAMES_H
 
-#define BDClientId BDClientId_Net5
+#define BDClientId BDClientId_00f
 #define BNetGWFindKey BNetGWFindKey_Call10
 #define BNetGWSkipLineBreaks BNetGWSkipLineBreaks_Num60
 #define BNetGWSkipToLineEnd BNetGWSkipToLineEnd_Info5
-#define BattleConnectFastest BattleConnectFastest_NowEntry
+#define BattleConnectFastest BattleConnectFastest_0378
 #define BattleReadUserData BattleReadUserData_Buf13
 #define BnConnectClearMessage BnConnectClearMessage_Num6
-#define BnConnectConnect BnConnectConnect_Info2
-#define BnConnectCreateAccount BnConnectCreateAccount_Int17
+#define BnConnectConnect BnConnectConnect_2w
+#define BnConnectCreateAccount BnConnectCreateAccount_0zl
 #define BnConnectCreateAccountResult BnConnectCreateAccountResult_Sub25
 #define BnConnectDebugPrint BnConnectDebugPrint_Any23
 #define BnConnectDeframe BnConnectDeframe_Run12
@@ -21,8 +21,8 @@
 #define BnConnectGetGateway BnConnectGetGateway_Pass9
 #define BnConnectGetLoginResult BnConnectGetLoginResult_Base71
 #define BnConnectGetName BnConnectGetName_Func7
-#define BnConnectGetPeerName BnConnectGetPeerName_Pkt25
-#define BnConnectGetResult BnConnectGetResult_Val7
+#define BnConnectGetPeerName BnConnectGetPeerName_d
+#define BnConnectGetResult BnConnectGetResult_01y
 #define BnConnectGetStage BnConnectGetStage_Run7
 #define BnConnectIsCancelled BnConnectIsCancelled_OpBody2
 #define BnConnectIsConnected BnConnectIsConnected_WorkData
@@ -58,17 +58,18 @@
 #define BnConnectQueueText BnConnectQueueText_Data4
 #define BnConnectRequestServerIni BnConnectRequestServerIni_Task16
 #define BnConnectReset BnConnectReset_PassCmd
-#define BnConnectResolve BnConnectResolve_Int2
+#define BnConnectResolve BnConnectResolve_ns
 #define BnConnectSend BnConnectSend_Int14
 #define BnConnectSendLine BnConnectSendLine_Proc2
 #define BnConnectSetCancelled BnConnectSetCancelled_Tag14
 #define BnConnectSetName BnConnectSetName_Step19
-#define BnConnectSetResult BnConnectSetResult_Aux12
+#define BnConnectSetResult BnConnectSetResult_2vz
 #define BnConnectSetStage BnConnectSetStage_Core
 #define BnConnectWaitMessage BnConnectWaitMessage_Buf
 #define BnConnectZero BnConnectZero_StepTask2
 #define BnDownloadApplyPatch BnDownloadApplyPatch_Sub
 #define BnDownloadCancel BnDownloadCancel_Step2
+#define BnDownloadIsActive BnDownloadIsActive_h27
 #define BnDownloadCheckRevision BnDownloadCheckRevision_Info55
 #define BnDownloadClearPatchList BnDownloadClearPatchList_PktProc
 #define BnDownloadFile BnDownloadFile_Hook14
@@ -82,6 +83,8 @@
 #define BnDownloadSetVersionText BnDownloadSetVersionText_Proc
 #define BnMessQueueAdd BnMessQueueAdd_Msg11
 #define BnMessQueueAddText BnMessQueueAddText_Main10
+#define BnMessQueueCheckCDKey BnMessQueueCheckCDKey_0b5h
+#define BnMessQueueDestroy BnMessQueueDestroy_n15x
 #define BnMessQueueDrain BnMessQueueDrain_BufAny
 #define BnMessQueueForceReason BnMessQueueForceReason_UnitCore
 #define BnMessQueueGetError BnMessQueueGetError_Key8
@@ -95,7 +98,7 @@
 #define BnMessQueueSetInfo BnMessQueueSetInfo_Unit8
 #define BnMessQueueSetNonce BnMessQueueSetNonce_Pkt18
 #define BnMessQueueSetReason BnMessQueueSetReason_Fn49
-#define BnSendAdvertisementRequest BnSendAdvertisementRequest_Now8
+#define BnSendAdvertisementRequest BnSendAdvertisementRequest_bp8
 #define BnSendBareMessage BnSendBareMessage_New98
 #define BnSendChatLine BnSendChatLine_Core19
 #define BnSendCreateAccount BnSendCreateAccount_Info4
@@ -104,12 +107,12 @@
 #define BnSendDwordAndFlag BnSendDwordAndFlag_Net12
 #define BnSendEnterChat BnSendEnterChat_Pass18
 #define BnSendEscape BnSendEscape_Pkt17
-#define BnSendForAdvertisement BnSendForAdvertisement_Item
+#define BnSendForAdvertisement BnSendForAdvertisement_0w
 #define BnSendFreeChannelList BnSendFreeChannelList_Fn69
 #define BnSendFreeCharacterList BnSendFreeCharacterList_One46
-#define BnSendFreeGameList BnSendFreeGameList_Part45
+#define BnSendFreeGameList BnSendFreeGameList_0os0
 #define BnSendFreeRealmList BnSendFreeRealmList_ProcRun
-#define BnSendFreeRealmLogon BnSendFreeRealmLogon_BufStep
+#define BnSendFreeRealmLogon BnSendFreeRealmLogon_xva
 #define BnSendGetCreateGameResult BnSendGetCreateGameResult_Op56
 #define BnSendJoinChannel BnSendJoinChannel_Task68
 #define BnSendLeaveChannel BnSendLeaveChannel_Std
@@ -119,7 +122,7 @@
 #define BnSendReadUserData BnSendReadUserData_Req42
 #define BnSendRequestChannelList BnSendRequestChannelList_ProcEntry
 #define BnSendRequestCharacterList BnSendRequestCharacterList_Entry
-#define BnSendRequestGameList BnSendRequestGameList_Tag57
+#define BnSendRequestGameList BnSendRequestGameList_az
 #define BnSendRequestRealmList BnSendRequestRealmList_Task10
 #define BnSendRequestRealmLogon BnSendRequestRealmLogon_Call13
 #define BnSendSelectCharacter BnSendSelectCharacter_Body8
@@ -132,7 +135,7 @@
 #define BnSendVersion BnSendVersion_Hook2
 #define BnSendVersionResult BnSendVersionResult_Part7
 #define BnSendWriteUserData BnSendWriteUserData_Val27
-#define BnclientLogControl BnclientLogControl_Int6
+#define BnclientLogControl BnclientLogControl_000h
 #define BnclientLogPrintf BnclientLogPrintf_Part18
 #define CacheClose CacheClose_Item38
 #define CacheFind CacheFind_Op
@@ -140,7 +143,7 @@
 #define CacheOpen CacheOpen_Pass4
 #define CacheStore CacheStore_Text30
 #define FindSection FindSection_Func3
-#define GetGateway GetGateway_Bn16
+#define GetGateway GetGateway_0rh
 #define GetHost GetHost_Item3
 #define GetName GetName_Unit52
 #define GetServersList GetServersList_Base10
@@ -154,7 +157,7 @@
 #define GridFreeCDKey GridFreeCDKey_Proc
 #define GridGetCDKey GridGetCDKey_Cmd10
 #define GridGetCDKeyLoadState GridGetCDKeyLoadState_Slot39
-#define GridGetOwner GridGetOwner_Slot19
+#define GridGetOwner GridGetOwner_209
 #define GridHash GridHash_Int30
 #define GridHashBlock GridHashBlock_Entry7
 #define GridHashCDKey GridHashCDKey_ItemWork2
@@ -169,13 +172,13 @@
 #define IdeaCipher IdeaCipher_Std17
 #define IdeaExpandKey IdeaExpandKey_Aux3
 #define IdeaInvertKey IdeaInvertKey_Two10
-#define IdeaMul IdeaMul_Part3
+#define IdeaMul IdeaMul_g
 #define IdeaMulInv IdeaMulInv_Run12
 #define Load Load_Do
 #define PickByBias PickByBias_Task23
 #define QueryInterface QueryInterface_Impl
 #define Read Read_Step5
-#define ReadList ReadList_Part7
+#define ReadList ReadList_h3
 #define Save Save_One23
 #define SetGateway SetGateway_Net36
 #define Update Update_Pass13

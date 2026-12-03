@@ -773,7 +773,7 @@ void __fastcall RosterOnButtonPressed(ROSTERINFO *ptRoster)
 		bMsg = 8;
 		break;
 	case 4:
-		ptRoster->eButton = 4;
+		ptRoster->eButton = 0;
 		bMsg = 7;
 		break;
 	case 3:

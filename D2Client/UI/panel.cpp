@@ -1229,7 +1229,7 @@ static void __fastcall UIPanelDrawBelt(void)
 			fFlag = D2CommonITEMSDataTestFlags(ptItem, 4);
 		else
 			fFlag = D2CommonITEMSDataTestFlags(ptItem, 4);
-		if (fFlag || !((WORD)nBox > *(WORD *)(sgadwPanelBeltKeys + nBox) ? D2CommonITEMSGetTypeUseable(ptItem) : (WORD)nBox > *((WORD *)(sgadwPanelBeltKeys + nBox) + 1) ? D2CommonITEMSGetTypeUseable(ptItem) : D2CommonITEMSGetTypeUseable(ptItem)) || ItemTestStatListOrPlayerState(ptItem))
+		if (fFlag || !((WORD)nBox > *(WORD *)(sgadwPanelBeltKeys + nBox) ? D2CommonITEMSGetTypeUseable(ptItem)     : (WORD)nBox > *((WORD *)(sgadwPanelBeltKeys + nBox) + 1) ? D2CommonITEMSGetTypeUseable(ptItem)     : D2CommonITEMSGetTypeUseable(ptItem)) || ItemTestStatListOrPlayerState(ptItem))
 			UIPanelDrawBeltBoxSquare(dwPlace, 0);
 		else if (ptItem == sgptPanelBeltItem && sgfPanelBeltHover)
 			UIPanelDrawBeltBoxSquare(dwPlace, 1);
@@ -1409,18 +1409,18 @@ void __stdcall UIPanelOnLButtonUp(_PARAMS *ptMsg)
 			else if (nX >= 312 && nX <= 325 && nY >= 441 && nY <= 467)
 			{
 				if (UIGetState(21))
-					UIChangeState(21, 1);
+					UIChangeState(21, 1, 0);
 				else
-					UIChangeState(21, 2);
+					UIChangeState(21, 2, 0);
 			}
 			else if (nX >= 117 && nX <= 165 && nY >= 432 && nY <= 480)
 			{
-				UIChangeState(3, 2);
+				UIChangeState(3, 2, 0);
 				UISpellselSetLeftShown(1);
 			}
 			else if (nX >= 475 && nX <= 523 && nY >= 432 && nY <= 480)
 			{
-				UIChangeState(3, 2);
+				UIChangeState(3, 2, 0);
 				UISpellselSetLeftShown(0);
 			}
 			else if (nX >= 175 && nX <= 192 && nY >= 452 && nY <= 472)
@@ -1449,7 +1449,7 @@ void __stdcall UIPanelOnLButtonUp(_PARAMS *ptMsg)
 					UISendCursorItemBack();
 				else if (CursorGetState() == 8)
 					MsgSendCommandDword(76, (DWORD)-1);
-				if (UIGetState(3)) UIChangeState(3, 1); else UIChangeState(3, 0);
+				if (UIGetState(3)) UIChangeState(3, 1, 0); else UIChangeState(3, 0, 0);
 				UISpellselSetLeftShown(1);
 			}
 			else if (nX >= 475 && nX <= 523 && nY <= 480)
@@ -1458,14 +1458,14 @@ void __stdcall UIPanelOnLButtonUp(_PARAMS *ptMsg)
 					UISendCursorItemBack();
 				else if (CursorGetState() == 8)
 					MsgSendCommandDword(76, (DWORD)-1);
-				if (UIGetState(3)) UIChangeState(3, 1); else UIChangeState(3, 0);
+				if (UIGetState(3)) UIChangeState(3, 1, 0); else UIChangeState(3, 0, 0);
 				UISpellselSetLeftShown(0);
 			}
 			else if (nX >= 175 && nX <= 192 && nY >= 452 && nY <= 472)
 				GameSetAlwaysRun(!GameGetAlwaysRun());
 			else if (nX >= 312 && nX <= 325 && nY >= 441 && nY <= 467)
 			{
-				if (UIGetState(21)) UIChangeState(21, 1); else UIChangeState(21, 2);
+				if (UIGetState(21)) UIChangeState(21, 1, 0); else UIChangeState(21, 2, 0);
 				if (sgfPanelMenuPressed)
 					sgfPanel1013eb34 = sgfPanel1013eb34 == 0;
 			}
@@ -1483,12 +1483,12 @@ void __stdcall UIPanelOnLButtonUp(_PARAMS *ptMsg)
 		if (nX >= 117 && nX <= 165 && nY >= 432 && nY <= 480)
 		{
 			if (UIGetState(3))
-				UIChangeState(3, 1);
+				UIChangeState(3, 1, 0);
 		}
 		else if (nX >= 475 && nX <= 523 && nY >= 432 && nY <= 480)
 		{
 			if (UIGetState(3))
-				UIChangeState(3, 1);
+				UIChangeState(3, 1, 0);
 		}
 		sgfPanelPressed = FALSE;
 		ptMsg->dwHandled = 0;
@@ -1753,7 +1753,7 @@ static void __fastcall UIPanelUseBeltBox(UNIT *ptPlayer, DWORD dwInventory, int 
 
 void __stdcall UIPanelOnKeyClose(_PARAMS *ptMsg)
 {
-	UICloseOpenPanels(1);
+	UICloseOpenPanels(1, 0);
 }
 
 void __cdecl UIPanelOnUseBeltBoxOne(void)

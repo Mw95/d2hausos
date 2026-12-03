@@ -79,7 +79,6 @@ BOOL __fastcall A2Q3CountAmulet(GAME *ptGame, UNIT *hUnit, void *pArg);
 void __fastcall A2Q2PlayerJoined(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A2Q2RECORD *pRecord;
-	QUEST *pQuest10;
 	QUEST *pQuest13;
 
 	pRecord = (A2Q2RECORD *)pQuest->pQuestRecord;
@@ -95,15 +94,7 @@ void __fastcall A2Q2PlayerJoined(QUEST *pQuest  , QUESTPARAM *pqParam )
 		return;
 	if (pRecord->nStaffCount <= 0)
 	{
-		if (!pRecord->nCubeCount && pRecord->bCubeDropped)
-			return;
-		if (!pRecord->nAmuletCount)
-		{
-			pQuest10 = QuestsFind(pQuest->ptGame, 10);
-			if (pQuest10 && ((A2Q3RECORD *)pQuest10->pQuestRecord)->bObjectOperated)
-				return;
-		}
-		if (!pRecord->nShaftCount && pRecord->bShaftDropped)
+		if (!pRecord->nCubeCount || !pRecord->nAmuletCount || !pRecord->nShaftCount)
 			return;
 	}
 	pQuest13 = QuestsFind(pQuest->ptGame, 13);
@@ -252,7 +243,11 @@ int __fastcall A2Q2OperateShaft(OBJOPERATE *pObjectParam  )
 BOOL __fastcall A2Q2CountShaft(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	QUEST *pQuest;
+	void *pRecord;
 
+	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
+	if (D2CommonStepTestGridBit(pRecord, 10, 0))
+		return FALSE;
 	if (ITEMSFindByType(hUnit, A2Q2_CODE_SHAFT))
 		return FALSE;
 	if (ITEMSFindByType(hUnit, A2Q2_CODE_STAFF))
@@ -302,10 +297,6 @@ BOOL __fastcall A2Q2CountBox(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	if (pQuest)
 		((A2Q2RECORD *)pQuest->pQuestRecord)->nDropCount++;
 	return FALSE;
-}
-
-void __fastcall A2Q3Nothing(GAME *ptGame  , UNIT *hUnit )
-{
 }
 
 void __fastcall A2Q2BoxState(GAME *ptGame  , int *pnCount, BYTE *pbFlag)

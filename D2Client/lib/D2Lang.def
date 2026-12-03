@@ -3,7 +3,7 @@ EXPORTS
     ?strcat@Unicode@@SIPAU1@PAU1@PBU1@@Z
     D2LangOrdinal10006@8 @10006 NONAME
     @D2LangOrdinal10001@0 @10001 NONAME
-    @D2LangOrdinal10000@4 @10000 NONAME
+    @D2LangOrdinal10000@8 @10000 NONAME
     @D2LangOrdinal10004@4 @10004 NONAME
     ?strcpy@Unicode@@SIPAU1@PAU1@PBU1@@Z
     ??_FUnicode@@QAEXXZ

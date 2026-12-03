@@ -30,6 +30,7 @@
 #include "../SKILLS/Skills.h"
 #include "../SKILLS/SkillSor.h"
 #include "FogImports.h"
+#include "UnitStat.h"
 
 #define UNIT_MONSTER			1
 #define NUM_MONSTERMODES		16
@@ -181,6 +182,11 @@ void __fastcall MonsterModeClearOverride(UNIT *hUnit)
 	ptModeData->bDistMaxNext = 0;
 }
 
+DWORD __fastcall MonsterModeDataGetVelocity(MONMODEDATA *ptModeData)
+{
+	return ptModeData->nVelocity;
+}
+
 void __fastcall MonsterModeSetOverride(MONMODEDATA *ptModeData, DWORD dwPathType, DWORD dwVelocity, BYTE bDistMax)
 {
 	if (dwPathType)
@@ -223,8 +229,6 @@ static inline void MonsterModeDropRare(GAME *ptGame, UNIT *hUnit, BOOL bChampion
 	int nQuality;
 	int nTreasureClass;
 	UNIT *hItem;
-	void (__fastcall *pfnAdjust)(MONMODECHANGE *, int *, DWORD);
-	void (__fastcall *pfnGoldFind)(UNIT *, MONMODECHANGE *);
 
 	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
 #line 748
@@ -264,13 +268,11 @@ static inline void MonsterModeDropRare(GAME *ptGame, UNIT *hUnit, BOOL bChampion
 		if (D2CommonStatsUnitGetValue(hUnit, 12) + 3 < ptItemsTxt->level)
 			return;
 	}
-	pfnAdjust = MonsterModeAdjustQuality;
-	pfnAdjust(ptReq, &nQuality, dwCode);
+	MonsterModeAdjustQuality(ptReq, &nQuality, dwCode);
 	hItem = MonsterModeCreateItem(ptGame, hUnit, dwCode, nQuality);
 	if (!hItem)
 		return;
-	pfnGoldFind = MonsterModeGoldFind;
-	pfnGoldFind(hItem, ptReq);
+	MonsterModeGoldFind(hItem, ptReq);
 	if (!bChampion)
 		return;
 	if (!D2CommonITEMSTestModTypeMagicOrAbove(hItem))
@@ -303,7 +305,6 @@ static inline void MonsterModeDropComponents(GAME *ptGame, UNIT *hUnit, MONMODEC
 	BYTE bComponent;
 	int nQuality;
 	UNIT *hItem;
-	void (__fastcall *pfnGoldFind)(UNIT *, MONMODECHANGE *);
 
 	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
 #line 830
@@ -338,8 +339,7 @@ static inline void MonsterModeDropComponents(GAME *ptGame, UNIT *hUnit, MONMODEC
 		hItem = MonsterModeCreateItem(ptGame, hUnit, dwCode, nQuality);
 		if (!hItem)
 			continue;
-		pfnGoldFind = MonsterModeGoldFind;
-		pfnGoldFind(hItem, ptReq);
+		MonsterModeGoldFind(hItem, ptReq);
 		if (D2CommonITEMSTestModTypeMagicOrAbove(hItem))
 			*pbDropped = TRUE;
 	}
@@ -359,24 +359,7 @@ static __inline DWORD MonsterModeGetBossIndex(int nClass)
 	return 0;
 }
 
-static inline void MonsterModeDropUnique(GAME *ptGame, UNIT *hUnit, MONMODECHANGE *ptReq)
-{
-	struct MONSTERUNIQUE *ptUnique;
-	DWORD dwExtra;
-	DWORD dwCode;
-
-	ptUnique = ((MONSTERDATA *)(hUnit->uTypeData))->ptUnique;
-	dwExtra = 0;
-	if (ptUnique && (D2CommonMonsterRegionUnitIsBossRaw(0, (DWORD)hUnit) || MonsterUniqueIsChampion(ptUnique) || MonsterUniqueIsCounted(ptUnique)))
-		dwExtra = 1;
-	dwCode = ITEMSGetHealingPotion(hUnit);
-#line 930
-	D2ASSERT(dwCode);
-	for (; dwExtra > 0; dwExtra--)
-		MonsterModeCreateItem(ptGame, hUnit, dwCode, 2);
-	if (D2CommonMonsterRegionUnitIsBossRaw(0, (DWORD)hUnit))
-		MonsterModeDropBoss(ptGame, hUnit, ptReq, (int)MonsterModeGetBossIndex(hUnit->dwClassId));
-}
+static void __fastcall MonsterModeDropUnique(GAME *ptGame, UNIT *hUnit);
 
 void __fastcall MonsterModeDropItems(GAME *ptGame, MONMODECHANGE *ptReq, DWORD dwUnused)
 {
@@ -433,7 +416,7 @@ void __fastcall MonsterModeDropItems(GAME *ptGame, MONMODECHANGE *ptReq, DWORD d
 					hItem = MonsterModeCreateItem(ptGame, hUnit, dwCode, nQuality);
 					if (hItem)
 					{
-						D2CommonStatsUnitSetValue(hItem, 14, (DWORD)D2CommonStatsUnitGetValue(hItem, 14) * 5);
+						UnitStatSet(hItem, 14, (DWORD)D2CommonStatsUnitGetValue(hItem, 14) * 5);
 						MonsterModeGoldFind(hItem, ptReq);
 					}
 				}
@@ -467,7 +450,8 @@ void __fastcall MonsterModeDropItems(GAME *ptGame, MONMODECHANGE *ptReq, DWORD d
 		MonsterModeCreateItem(ptGame, hUnit, ptMonsterStats->Heart, 2);
 	if (D2CommonSeedRand(&hUnit->tSeed, 100) < dwChance && ptMonsterStats->BodyPart != ITEMCODE_NONE)
 		MonsterModeCreateItem(ptGame, hUnit, ptMonsterStats->BodyPart, 2);
-	MonsterModeDropUnique(ptGame, hUnit, ptReq);
+	MonsterModeDropUnique(ptGame, hUnit);
+	MonsterModeDropBoss(ptGame, hUnit, ptReq);
 }
 
 UNIT * __fastcall MonsterModeCreateItem(GAME *ptGame, UNIT *hUnit, DWORD dwCode, int nQuality)
@@ -529,7 +513,7 @@ void __fastcall MonsterModeGoldFind(UNIT *hItem, MONMODECHANGE *ptReq)
 	if (ptReq->hTarget)
 		nPercent = (int)D2CommonStatsGetTotalValue(ptReq->hTarget, 79) + 100;
 	nGold = D2CommonStatsUnitGetValue(hItem, 14);
-	D2CommonStatsUnitSetValue(hItem, 14, nGold * nPercent / 100);
+	UnitStatSet(hItem, 14, nGold * nPercent / 100);
 }
 
 static inline void MonsterModeChooseAdd(MONCHOOSEITEM *ptList, int *pnCount  , int nIndex, DWORD dwCode)
@@ -664,75 +648,7 @@ void __fastcall MonsterModeDropMagic(GAME *ptGame, UNIT *hUnit, MONMODECHANGE *p
 	}
 }
 
-void __fastcall MonsterModeDropBoss(GAME *ptGame, UNIT *hUnit, MONMODECHANGE *ptReq, int nBoss)
-{
-	BOOL bQuest;
-	DWORD dwTries;
-	BOOL bDone;
-	void *ptTreasureClass;
-	DWORD dwCode;
-	int nQuality;
-	UNIT *hPlayer;
-	UNIT *hTarget;
-	DWORD dwOwnerType;
-	DWORD dwOwnerId;
-	void *ptQuest;
-	UNIT *hItem;
-
-	bQuest = QuestsTestQuest(ptGame, sgatBossDrops[nBoss].nQuest);
-	dwTries = 0;
-	bDone = FALSE;
-	while (!bDone)
-	{
-		ptTreasureClass = (void *)D2CommonMonsterTblsGetTreasureClass(sgatBossDrops[nBoss].nTreasureClass);
-#line 609
-		D2ASSERT(ptTreasureClass);
-		dwCode = ITEMSModeDrawCode(ptGame, (struct ITEMCODELIST *)ptTreasureClass, hUnit, TRUE);
-#line 613
-		D2ASSERT(dwCode);
-		nQuality = sgatBossDrops[nBoss].nQuality;
-		hPlayer = NULL;
-		hTarget = ptReq->hTarget;
-		if (hTarget)
-		{
-			if (hTarget->eType == UNIT_PLAYER)
-				hPlayer = hTarget;
-			else if (ptReq->hTarget && ptReq->hTarget->eType == UNIT_MONSTER)
-			{
-				AiGetOwnerId(hTarget, &dwOwnerId, &dwOwnerType);
-				if (dwOwnerType == UNIT_PLAYER)
-					hPlayer = SUnitFind(ptGame, UNIT_PLAYER, dwOwnerId);
-			}
-		}
-		ptQuest = NULL;
-		if (hPlayer)
-			ptQuest = ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
-		if (bQuest && ptQuest)
-		{
-			if (!D2CommonStepTestGridBit(ptQuest, sgatBossDrops[nBoss].nQuestFlag, 0) && !D2CommonStepTestGridBit(ptQuest, sgatBossDrops[nBoss].nQuestFlag, 1))
-				nQuality = sgatBossDrops[nBoss].nQualityQuest;
-		}
-		MonsterModeAdjustQuality(ptReq, &nQuality, dwCode);
-		hItem = MonsterModeCreateItem(ptGame, hUnit, dwCode, nQuality);
-		if (hItem)
-		{
-			MonsterModeGoldFind(hItem, ptReq);
-			if ((int)D2CommonITEMSDataGetModType(hItem) == nQuality)
-				bDone = TRUE;
-			else
-				ITEMSFree(ptGame, hItem);
-		}
-		dwTries++;
-		if (dwTries > 250)
-		{
-#line 661
-			D2WARN("We tried 250 times to create a magic item!\nPlease tell Jon Morin");
-			return;
-		}
-	}
-}
-
-void __fastcall MonsterModeDropTreasure(GAME *ptGame, UNIT *hUnit, BOOL bChampion, MONMODECHANGE *ptReq, BOOL *pbDropped)
+static void __fastcall MonsterModeDropTreasure(GAME *ptGame, UNIT *hUnit, BOOL bChampion, MONMODECHANGE *ptReq, BOOL *pbDropped)
 {
 	GAMEROOM *hRoom;
 	BYTE bAct;
@@ -805,6 +721,96 @@ void __fastcall MonsterModeDropTreasure(GAME *ptGame, UNIT *hUnit, BOOL bChampio
 	if (!D2CommonITEMSTestModTypeMagicOrAbove(hItem))
 		MonsterModeDropMagic(ptGame, hUnit, ptReq, nQuality);
 	*pbDropped = TRUE;
+}
+
+void __fastcall MonsterModeDropBoss(GAME *ptGame, UNIT *hUnit, MONMODECHANGE *ptReq)
+{
+	BOOL bQuest;
+	DWORD dwTries;
+	BOOL bDone;
+	void *ptTreasureClass;
+	DWORD dwCode;
+	UNIT *hPlayer;
+	UNIT *hTarget;
+	DWORD dwOwnerType;
+	DWORD dwOwnerId;
+	void *ptQuest;
+	UNIT *hItem;
+	int nBoss;
+
+	if (!D2CommonMonsterRegionUnitIsBossRaw(0, (DWORD)hUnit))
+		return;
+	nBoss = (int)MonsterModeGetBossIndex(hUnit->dwClassId);
+	bQuest = QuestsTestQuest(ptGame, sgatBossDrops[nBoss].nQuest);
+	dwTries = 0;
+	bDone = FALSE;
+	while (!bDone)
+	{
+		int nQuality;
+
+		ptTreasureClass = (void *)D2CommonMonsterTblsGetTreasureClass(sgatBossDrops[nBoss].nTreasureClass);
+#line 609
+		D2ASSERT(ptTreasureClass);
+		dwCode = ITEMSModeDrawCode(ptGame, (struct ITEMCODELIST *)ptTreasureClass, hUnit, TRUE);
+#line 613
+		D2ASSERT(dwCode);
+		nQuality = sgatBossDrops[nBoss].nQuality;
+		hPlayer = NULL;
+		hTarget = ptReq->hTarget;
+		if (hTarget)
+		{
+			if (hTarget->eType == UNIT_PLAYER)
+				hPlayer = hTarget;
+			else if (ptReq->hTarget && ptReq->hTarget->eType == UNIT_MONSTER)
+			{
+				AiGetOwnerId(hTarget, &dwOwnerId, &dwOwnerType);
+				if (dwOwnerType == UNIT_PLAYER)
+					hPlayer = SUnitFind(ptGame, UNIT_PLAYER, dwOwnerId);
+			}
+		}
+		ptQuest = NULL;
+		if (hPlayer)
+			ptQuest = ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
+		if (bQuest && ptQuest)
+		{
+			if (!D2CommonStepTestGridBit(ptQuest, sgatBossDrops[nBoss].nQuestFlag, 0) && !D2CommonStepTestGridBit(ptQuest, sgatBossDrops[nBoss].nQuestFlag, 1))
+				nQuality = sgatBossDrops[nBoss].nQualityQuest;
+		}
+		MonsterModeAdjustQuality(ptReq, &nQuality, dwCode);
+		hItem = MonsterModeCreateItem(ptGame, hUnit, dwCode, nQuality);
+		if (hItem)
+		{
+			MonsterModeGoldFind(hItem, ptReq);
+			if ((int)D2CommonITEMSDataGetModType(hItem) == nQuality)
+				*(volatile BOOL *)&bDone = TRUE;
+			else
+				ITEMSFree(ptGame, hItem);
+		}
+		dwTries++;
+		if (dwTries > 250)
+		{
+#line 661
+			D2WARN("We tried 250 times to create a magic item!\nPlease tell Jon Morin");
+			return;
+		}
+	}
+}
+
+static void __fastcall MonsterModeDropUnique(GAME *ptGame, UNIT *hUnit)
+{
+	struct MONSTERUNIQUE *ptUnique;
+	DWORD dwExtra;
+	DWORD dwCode;
+
+	ptUnique = ((MONSTERDATA *)(hUnit->uTypeData))->ptUnique;
+	dwExtra = 0;
+	if (ptUnique && (D2CommonMonsterRegionUnitIsBossRaw(0, (DWORD)hUnit) || MonsterUniqueIsChampion(ptUnique) || MonsterUniqueIsCounted(ptUnique)))
+		dwExtra = 1;
+	dwCode = ITEMSGetHealingPotion(hUnit);
+#line 930
+	D2ASSERT(dwCode);
+	for (; dwExtra > 0; dwExtra--)
+		MonsterModeCreateItem(ptGame, hUnit, dwCode, 2);
 }
 
 void __fastcall MonsterModeRegen(GAME *ptGame, UNIT *hUnit)
@@ -1785,7 +1791,7 @@ void __fastcall MonsterModeProcessEvent(GAME *ptGame, UNIT *hUnit, int eEvent  )
 		if (StatsGetState(hUnit, 1) && !SUnitIsDead(hUnit))
 			return;
 	}
-#line 2326
+#line 2327
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)scpfnProcessFunctions[eEvent]), "scpfnProcessFunctions[eEvent]");
 	scpfnProcessFunctions[eEvent](ptGame, hUnit);
 }
@@ -1802,7 +1808,7 @@ UNIT * __fastcall MonsterModeDropTreasureItem(GAME *ptGame, UNIT *hUnit, int nQu
 
 	ptMonsterStats = ((MONSTATSTXT *)(D2CommonMonsterTblsGetStats(hUnit->dwClassId)));
 	nDifficulty = ptGame->bDifficultyLevel;
-#line 2342
+#line 2343
 	D2ASSERT(ptGame->bDifficultyLevel < NUM_DIFFICULTY_LEVELS);
 	nCount = 0;
 	for (i = 0; i < 4; i++)

@@ -119,6 +119,7 @@ struct BNERRINFO
 
 #define BN_PLATFORM			1230518326
 #define BN_PRODUCT			1144144982
+#define BN_VERSION		2
 
 struct BNREPLY35
 {
@@ -168,6 +169,7 @@ struct BNCLIENTINTERFACE
  	BOOL		(__cdecl *pfnLogControl)(int nWhat, int nValue);
  	BOOL		(__fastcall *pfnGet1C)(DWORD *pdwResult);
  	BOOL		(__fastcall *pfnSend02)(void);
+ 	BOOL		(__fastcall *pfnCheckCDKey)(void);
 };
 
 extern DWORD gdwLastAdId;
@@ -192,6 +194,7 @@ BOOL __fastcall BnMessQueueSetInfo(const char *pszInfo);
 BOOL __fastcall BnMessQueueGetError(BNERRINFO *errInfo);
 BOOL __fastcall BnMessQueuePeekReason(BNERRINFO *errInfo);
 BOOL __fastcall BnMessQueueSendCDKey(void);
+BOOL __fastcall BnMessQueueCheckCDKey(void);
 BOOL __fastcall BnMessQueueSendRegistration(void);
 void __fastcall BnMessQueueSetNonce(DWORD dwNonce);
 DWORD __fastcall BnMessQueueGetNonce(void);
@@ -264,6 +267,7 @@ BOOL __fastcall BnDownloadSetVersionText(const char *pszText);
 BOOL __fastcall BnDownloadRequestFile(const char *pszFile, DWORD dwKind);
 void __fastcall BnDownloadFile(DWORD dwKind, DWORD dwFlags, DWORD dwFirst, DWORD dwSecond, const FILETIME *ptTime, const char *pszFile, const char *pszText);
 void __fastcall BnDownloadCancel(void);
+BOOL __fastcall BnDownloadIsActive(void);
 BOOL __fastcall BnDownloadCheckRevision(DWORD *pdwFirst, DWORD *pdwSecond, char *pszText);
 BOOL __fastcall BnDownloadApplyPatch(int *pnStatus);
 void __fastcall BnDownloadSetProgress(DWORD dwUnused, DWORD dwDone, DWORD dwTotal);
@@ -297,6 +301,7 @@ void __cdecl BnclientLogPrintf(const char *pszFormat, ...);
 BOOL __cdecl BnclientLogControl(int nWhat, int nValue);
 
 BOOL __fastcall BnMessQueueInit(void);
+BOOL __fastcall BnMessQueueDestroy(void);
 
 BOOL __fastcall BnConnectGetPeerName(SOCKADDR *ptAddress, int *pnLength);
 void __fastcall BnConnectGetGateway(char *pszHost, int nSize);

@@ -71,7 +71,7 @@ D2GFXELEMENT * __fastcall GfxHashAdd(void *pPool, D2GFXHASH *ptHashTable, D2GFXN
 	DWORD dwBlockSize;
 	DWORD dwKey;
 
-#line 234
+#line 246
 	ptElement = (D2GFXELEMENT *)D2ALLOCPOOL(pPool, sizeof(D2GFXELEMENT));
 	ptElement->ptGfxNode = ptGfxNode;
 	dwBlockSize = 0;
@@ -106,23 +106,21 @@ static __inline void GfxHashFreeElement(void *pPool, D2GFXHASH *ptHashTable, D2G
 	DWORD dwOffset;
 
 	if (ptHashTable->ptBuckets[ptElement->dwKey] == ptElement)
-		ptHashTable->ptBuckets[ptElement->dwKey] = NULL;
+		ptHashTable->ptBuckets[ptElement->dwKey] = ptElement->ptNext;
 	ptGfxNode = ptElement->ptGfxNode;
 	hAsyncData = ptGfxNode->tGfxBlock.lpAsyncData;
 	if (hAsyncData)
 	{
-#line 85
+#line 88
 		D2ASSERTMSG(ptGfxNode->tGfxBlock.lpAsyncData, "hAsyncData");
 		if (ptGfxNode->tGfxBlock.fHardwareCelData)
 		{
 			pfnFreeHardware = (void (__fastcall *)(D2CELSLOT *))(INT_PTR)CelGetHardwareFree();
 			lpbData = FogAsyncDataGetBuffer(hAsyncData);
-#line 92
+#line 95
 			D2ASSERT(lpbData);
 			dwOffset = 0;
 			lpParent = ((D2CEL *)lpbData)->ptSlot;
-#line 98
-			D2ASSERT(lpParent);
 			for (dwFrame = 0; dwFrame < (DWORD)ptGfxNode->tGfxBlock.bCelsPerDirection * ptGfxNode->tGfxBlock.bNumDirections; dwFrame++)
 			{
 				pCel = (D2CEL *)(lpbData + dwOffset);
@@ -134,18 +132,21 @@ static __inline void GfxHashFreeElement(void *pPool, D2GFXHASH *ptHashTable, D2G
 				}
 				dwOffset += CELSIZE(pCel->dwDataSize + pCel->dwExtraSize);
 			}
-#line 126
-			D2FREEPOOL(pPool, lpParent);
+			if (lpParent)
+			{
+#line 138
+				D2FREEPOOL(pPool, lpParent);
+			}
 		}
 		FogAsyncDataFree(hAsyncData);
 	}
-#line 137
+#line 149
 	D2FREEPOOL(pPool, ptElement);
 }
 
 void __fastcall GfxHashRemove(void *pPool, D2GFXHASH *ptHashTable, D2GFXELEMENT *ptElement)
 {
-#line 291
+#line 328
 	D2ASSERT(ptElement);
 	if (ptElement->ptPrev)
 		ptElement->ptPrev->ptNext = ptElement->ptNext;

@@ -149,7 +149,13 @@ BOOL __fastcall BNetConnect(void)
 	fApplied = gptComInt->pfnApplyPatch(&dwRestart);
 	if (dwRestart)
 	{
+		BOOL fSkipToOpen;
+
+		fSkipToOpen = FALSE;
+		if (geMode == LAUNCHMODE_OPENBATTLENET)
+			fSkipToOpen = TRUE;
 		StormSRegSaveValue("Diablo II", "UseCmdLine", 0, 1);
+		StormSRegSaveValue("Diablo II", "Skip To Open", 0, fSkipToOpen);
 		D2WinCloseGraphics();
 		gptComInt->pfnDisconnect();
 		sgfConnecting = FALSE;
@@ -326,7 +332,7 @@ static BOOL __fastcall BNetError(D2LAUNCHERRINFO *errInfo)
 	{
 
 		Unicode awszParm[512];
-#line 519
+#line 534
 		D2ASSERT(errInfo->parm != NULL);
 		Unicode::win2Unicode(awszParm, errInfo->parm, 512);
 		D2LangUnicodestrncpy(awszTitle, (const WORD *)D2LangStrGetStringByIndex(5247), 512);

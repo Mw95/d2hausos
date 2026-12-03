@@ -118,7 +118,7 @@ struct D2LAUNCHBAR
 struct D2CHARSELENTRY
 {
 	char szName[128];
-	char szRealm[128];
+	Unicode wszRealm[128];
 	BYTE abGfx[16];
 	BYTE abColors[16];
 	BYTE bClass;
@@ -143,8 +143,8 @@ typedef SAVEHEADER TPLAYERtSaveHeader;
 	(((const char *(__stdcall *)(DWORD, DWORD, DWORD))D2WinD2CompGetTitleOfRaw)((eClass), (nNumber), \
 		(fHigher)))
 
-#define D2LangStrNewTableArchive(hArchive) \
-	(((DWORD(__fastcall *)(DWORD))D2LangStrNewTableRaw)((DWORD)(hArchive)))
+#define D2LangStrNewTableArchive(hArchive, pszLanguage) \
+	(((DWORD(__fastcall *)(DWORD, const char *))D2LangStrNewTableRaw)((DWORD)(hArchive), (pszLanguage)))
 
 typedef void(__fastcall *PFNLAUNCHPENDING)(void);
 
@@ -344,7 +344,7 @@ BOOL __stdcall MainMenusOnDifficultyCancel(_PARAMS *ptMsg);
 void __fastcall SaveLoadNew(const char *pszName, BYTE bClass, BYTE *pbSummary, WORD wFlags);
 void __fastcall SaveLoadSetExtraFlag(BOOL fSet);
 BOOL __fastcall SaveLoadWrite(const char *pszName, const BYTE *pbExtra);
-void __fastcall SaveLoadDelete(const char *pszFileName);
+void __fastcall SaveLoadDelete(const char *pszFileName, const char *pszRealm);
 void __fastcall SaveLoadRead(const char *pszFileName, BYTE *pbClass, WORD *pwLevel, BOOL *pfExtra, BYTE *pbExtra);
 void __fastcall SaveLoadWriteSummary(const char *pszName, const BYTE *pbSummary, const BYTE *pbExtra);
 BOOL __fastcall SaveLoadSummary(const char *pszFileName, BYTE *pbSummary);

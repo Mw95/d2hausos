@@ -69,7 +69,3 @@ void __cdecl DebugQuestsClearGate(void)
 {
 	QuestsClearGate();
 }
-
-void __fastcall DebugUnitValue(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, int nValue, DWORD dwArg)
-{
-}

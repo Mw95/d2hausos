@@ -1,7 +1,7 @@
 #ifndef D2RE_D2MACROS_H
 #define D2RE_D2MACROS_H
 
-#include "Fog.imports.h"
+#include "D2CommonFog.h"
 #include "GameData.h"
 #define FogAsyncDataLoadRaw FogOrdinal10066
 #define FogErrorManagerAllocRaw FogOrdinal10033

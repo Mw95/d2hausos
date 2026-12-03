@@ -127,7 +127,7 @@ static void __fastcall GateUpdateCreateOk(void);
 
 const char * __fastcall GateNextString(const char *pszStr)
 {
-#line 163
+#line 164
 	D2ASSERT(pszStr);
 	while (*pszStr)
 		pszStr++;
@@ -974,7 +974,7 @@ BOOL __stdcall GateOnCreate(_PARAMS *ptMsg)
 	if (!D2MCPClientD2MCPIsConnected())
 	{
 		wFlags = gptParams->wCharFlags;
-		t.szStat[0] = (char)(((wFlags & 4) ? 3 : 0) + ((wFlags >> 10) & 7) + '1');
+		t.szStat[0] = (char)(((wFlags & 4) ? 3 : 0) + sgnDifficulty + '1');
 		StormSStrCopy(&t.szStat[1], t.tCreate.szDescription, 2147483647);
 		gptComInt->pfnSend1C(t.tCreate.szGameName, t.tCreate.szPassword, t.szStat);
 		ChatDlgMessageBoxCancel((const WORD *)D2LangStrGetStringByIndex(5243), NULL);

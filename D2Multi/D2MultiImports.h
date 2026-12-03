@@ -7,10 +7,14 @@
 
 extern "C" __declspec(dllimport) DWORD gdwInvBitMasks[];
 
+extern "C" DWORD __stdcall D2CMPOrdinal10024(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
+#define D2CMPCelFileLoadSerialized(pFile, ppFile, dwUnused3, dwUnused4, nSpecVersion, dwUnused6) \
+	D2CMPOrdinal10024((DWORD)(pFile), (DWORD)(ppFile), (DWORD)(dwUnused3), (DWORD)(dwUnused4), (DWORD)(nSpecVersion), (DWORD)(dwUnused6))
+
 extern "C" DWORD __fastcall D2LangOrdinal10001(void);
 extern "C" DWORD __stdcall D2LangOrdinal10012(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __fastcall D2LangOrdinal10004(WORD);
-extern "C" DWORD __fastcall D2LangOrdinal10000(DWORD);
+extern "C" DWORD __fastcall D2LangOrdinal10000(DWORD, DWORD);
 extern "C" __declspec(dllimport) DWORD __fastcall D2LangOrdinal10017(DWORD);
 extern "C" __declspec(dllimport) DWORD __fastcall D2LangOrdinal10033(DWORD, DWORD);
 extern "C" __declspec(dllimport) DWORD __fastcall D2LangOrdinal10037(DWORD, DWORD);
@@ -130,8 +134,8 @@ extern "C" DWORD __stdcall StormOrdinal494(DWORD, DWORD);
 #define D2LangStrFormatUInt64SuffixRaw D2LangOrdinal10012
 #define D2LangStrGetStringByIndex(wStringId) \
 	((void *)D2LangOrdinal10004((WORD)(wStringId)))
-#define D2LangStrNewTable() \
-	((BOOL)D2LangOrdinal10000())
+#define D2LangStrNewTable(hArchive, pszLanguage) \
+	((BOOL)D2LangOrdinal10000((DWORD)(hArchive), (DWORD)(pszLanguage)))
 #define D2LangStrNewTableRaw D2LangOrdinal10000
 #define D2LangUnicodeDefaultConstructorClosure(ptThis) \
 	D2LangOrdinal10017((DWORD)(ptThis))

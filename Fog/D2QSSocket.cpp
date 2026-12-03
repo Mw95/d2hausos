@@ -241,11 +241,11 @@ D2QSSOCKET * __stdcall D2QSSocketCreate(const char *szIpAddr, DWORD nPort, const
 	D2QSSOCKET *pSocket;
 	int i;
 
-#line 425
+#line 432
 	D2ASSERT(szIpAddr);
-#line 426
+#line 433
 	D2ASSERT(strlen(szIpAddr) < MAX_PATH-1);
-#line 428
+#line 435
 	pSocket = (D2QSSOCKET *)D2ALLOC2(sizeof(D2QSSOCKET));
 	if (pSocket)
 	{
@@ -285,7 +285,7 @@ void __stdcall D2QSSocketDestroy(D2QSSOCKET *pSocket)
 		SafesockClose(pSocket->ptConnection);
 		pSocket->ptConnection = NULL;
 	}
-#line 475
+#line 482
 	D2FREE2(pSocket);
 }
 

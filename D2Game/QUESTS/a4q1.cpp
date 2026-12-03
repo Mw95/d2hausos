@@ -95,6 +95,11 @@ void __fastcall A4Q0Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 	QuestsNpcTable(pQuest, (void *)pqParam->field_14, (int)pqParam->hEventUnit->dwClassId, 0);
 }
 
+BYTE __fastcall A2Q8StatusFilter(QUEST *pQuest  , UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
+{
+	return FALSE;
+}
+
 BYTE __fastcall A4Q0Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord)
 {
 	if (nNpcClass == A4Q1_NPC && !D2CommonStepTestGridBit(pPlayerRecord, 24, 0))
@@ -104,6 +109,8 @@ BYTE __fastcall A4Q0Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *
 
 BYTE __fastcall A4Q1Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord)
 {
+	if (!pQuest->bActive)
+		return FALSE;
 	if (D2CommonStepTestGridBit(pPlayerRecord, 25, 0))
 		return FALSE;
 	if (nNpcClass == A4Q1_NPC)

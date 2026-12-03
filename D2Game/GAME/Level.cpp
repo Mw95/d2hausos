@@ -136,7 +136,7 @@ void __fastcall LevelFreeRoomNodes(GAME *ptGame)
 		ptAct = *pptAct;
 		if (!ptAct || !ptAct->dwRoomNodesAdded)
 			continue;
-		for (hRoom = (GAMEROOM *)D2CommonDungeonActGetFirstActiveRoom(ptAct); hRoom; hRoom = (GAMEROOM *)D2CommonDungeonActGetNextActiveRoom(ptAct, hRoom))
+		for (hRoom = (GAMEROOM *)D2CommonDungeonActGetFirstRoom(ptAct); hRoom; hRoom = hRoom->ptActNext)
 			D2CommonDungeonRoomFreeNodes(hRoom);
 		ptAct->dwRoomNodesAdded = 0;
 	}
@@ -382,7 +382,6 @@ void __fastcall LevelUpdateChangedUnits(GAME *ptGame)
 		((ACT *)*pptAct)->dwUnitsChanged = 0;
 	}
 	ArenaClearTagSendFlag(ptGame);
-	PlrTradeUpdateAll(ptGame);
 }
 
 #pragma pack(push, 1)

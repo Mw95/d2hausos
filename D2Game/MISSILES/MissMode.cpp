@@ -2524,6 +2524,11 @@ lOne:
 
 }
 
+void __fastcall PlrMsgStateEnd(UNIT *hUnit, DWORD dwState)
+{
+	D2CommonStatsUnitSetActiveStateBit(hUnit, dwState, 0);
+}
+
 void __fastcall MissModeRun(GAME *ptGame, UNIT *hMissile, int eEventType)
 {
 	int eClass;

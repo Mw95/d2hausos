@@ -43,7 +43,7 @@ BYTE WINAPI PaletteFindNearest(const BYTE *pbPalette, DWORD dwEntries, int nColo
 
 static DWORD sgadwPaletteRamps[5][256] =
 {
-#include "PaletteRamps.inc"   /* the 1.00 table, from match_publish_prop (tools/prop: extract.py, bin2inc.py) */
+#include "PaletteRamps.inc"
 };
 #line 218
 

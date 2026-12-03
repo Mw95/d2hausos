@@ -72,19 +72,9 @@ typedef void (__fastcall *PFNUNIQUEMODMODE)(GAME *ptGame, UNIT *hUnit, int eMod,
 typedef void (__fastcall *PFNUNIQUEMODINIT)(UNIT *hUnit, int eMod, BOOL fCount);
 typedef BOOL (__fastcall *PFNUNIQUEMODTYPESETUP)(UNIT *hUnit, int *peMod);
 
-struct UNIQUESHRINE
-{
-	DWORD		dwClass;
-	int			nMin;
-	int			nMax;
-};
 static const int sganUniqueDamageStats[5][3] =
 {
 	{ 48, 49, -1 }, { 50, 51, -1 }, { 52, 53, -1 }, { 54, 55, 56 }, { 57, 58, 59 },
-};
-static const struct UNIQUESHRINE sgatUniqueShrines[6] =
-{
-	{ 136, 2, 6 }, { 136, 7, 7 }, { 136, 8, 11 }, { 136, 12, 12 }, { 136, 1, 5 }, { 136, 14, 14 },
 };
 static DWORD sgadwUniqueModInherit[NUM_UNIQUE_MODS] =
 {
@@ -150,11 +140,6 @@ DWORD __fastcall MonsterUniqueIsChampion(struct MONSTERUNIQUE *ptUnique)
 DWORD __fastcall MonsterUniqueIsSuperUnique(struct MONSTERUNIQUE *ptUnique)
 {
 	return ptUnique->dwSuperUnique;
-}
-
-DWORD __fastcall MonsterUniqueIsCounted(struct MONSTERUNIQUE *ptUnique)
-{
-	return ptUnique->dwRegionCounted;
 }
 
 DWORD __fastcall MonsterUniqueIsUnique(struct MONSTERUNIQUE *ptUnique)
@@ -1093,6 +1078,11 @@ void __fastcall MonsterUniqueShotsOnMissile(GAME *ptGame, UNIT *hMissile, int eM
 	ptUnique->wFlags &= ~1;
 }
 
+DWORD __fastcall MonsterUniqueIsCounted(struct MONSTERUNIQUE *ptUnique)
+{
+	return ptUnique->dwRegionCounted;
+}
+
 void __fastcall MonsterUniqueLightningOnStart(GAME *ptGame, UNIT *hUnit, int eMod, DWORD dwArg)
 {
 	if (dwArg && hUnit->dwMode == 3)
@@ -1878,100 +1868,4 @@ void __fastcall MonsterUniqueMakeUnique(GAME *ptGame, UNIT *hMonster)
 	MonsterUniqueSpawnMinions(ptGame, (GAMEROOM *)D2CommonUnitGetPathRoom(hMonster), NULL, hMonster, FALSE, 0, 0);
 	hMonster->dwFlags0 |= 2048;
 	AiRecordSetFlags((AIRECORDHEAD *)ptMonsterData->pRegionRef, AIFLAG_01, TRUE);
-}
-
-UNIT *__fastcall MonsterUniqueCreateShrine(GAME *ptGame, GAMEROOM *hRoom, int nClass, int nX, int nY, DWORD dwArg)
-{
-	const struct UNIQUESHRINE *ptShrine;
-	UNIT *hObject;
-	int nShrine;
-
-	if (nClass < 411 || nClass > 416)
-		return NULL;
-	ptShrine = &sgatUniqueShrines[nClass - 411];
-	hObject = SUnitCreate(UNIT_OBJECT, ptShrine->dwClass, nX, nY, ptGame, hRoom, 1, dwArg, 0);
-	nShrine = MonsterUniqueRandom(&hObject->tSeed, ptShrine->nMax - ptShrine->nMin) + ptShrine->nMin;
-	if (nShrine == 5 || nShrine == 4)
-		nShrine = 2;
-	OBJDATA(hObject)->field_04 = (BYTE)nShrine;
-	D2CommonUnitSetObjectShrine(hObject, D2CommonObjTblsGetShrine(nShrine));
-	return hObject;
-}
-
-UNIT *__fastcall MonsterUniqueCreateActObject(GAME *ptGame, GAMEROOM *hRoom, int nClass, int nX, int nY, DWORD dwUnused)
-{
-	D2SEED *ptSeed;
-	DWORD dwClass;
-	int eLevelId;
-	BYTE bAct;
-
-	bAct = D2CommonGetActNum(D2CommonDungeonRoomGetLevelId(hRoom));
-	ptSeed = ObjectRgnGetSeed(ptGame, hRoom);
-	eLevelId = D2CommonDungeonRoomGetLevelId(hRoom);
-	switch (bAct)
-	{
-	case 1:
-		if (eLevelId == 74)
-		{
-			DWORD adwChoice[4];
-
-			adwChoice[0] = 387;
-			adwChoice[1] = 389;
-			adwChoice[2] = 390;
-			adwChoice[3] = 391;
-			dwClass = adwChoice[D2CommonSeedRand(ptSeed, 4)];
-		}
-		else
-		{
-			DWORD adwChoice[2];
-
-			adwChoice[0] = 87;
-			adwChoice[1] = 88;
-			dwClass = adwChoice[D2CommonSeedRand(ptSeed, 2)];
-		}
-		break;
-	case 2:
-		if (eLevelId == 83)
-		{
-			DWORD adwChoice[4];
-
-			adwChoice[0] = 329;
-			adwChoice[1] = 330;
-			adwChoice[2] = 331;
-			adwChoice[3] = 332;
-			dwClass = adwChoice[D2CommonSeedRand(ptSeed, 4)];
-		}
-		else
-		{
-			DWORD adwChoice[2];
-
-			adwChoice[0] = 181;
-			adwChoice[1] = 183;
-			dwClass = adwChoice[D2CommonSeedRand(ptSeed, 2)];
-		}
-		break;
-	default:
-	{
-		DWORD adwChoice13[13];
-
-		adwChoice13[0] = 5;
-		adwChoice13[1] = 6;
-		adwChoice13[2] = 139;
-		adwChoice13[3] = 140;
-		adwChoice13[4] = 141;
-		adwChoice13[5] = 144;
-		adwChoice13[6] = 176;
-		adwChoice13[7] = 177;
-		adwChoice13[8] = 198;
-		adwChoice13[9] = 240;
-		adwChoice13[10] = 241;
-		adwChoice13[11] = 242;
-		adwChoice13[12] = 243;
-		dwClass = adwChoice13[D2CommonSeedRand(ptSeed, 13)];
-		break;
-	}
-	}
-	if (nClass == 371)
-		dwClass = 371;
-	return SUnitCreate(UNIT_OBJECT, dwClass, nX, nY, ptGame, hRoom, 1, 0, 0);
 }

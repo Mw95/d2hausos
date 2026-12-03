@@ -27,11 +27,17 @@ BOOL __fastcall BnMessQueueInit(void)
 	return TRUE;
 }
 
+BOOL __fastcall BnMessQueueDestroy(void)
+{
+	DeleteCriticalSection(&sgtQueueLock);
+	return TRUE;
+}
+
 BOOL __fastcall BnMessQueueAdd(int nKind, const BYTE *pbData, DWORD dwLength)
 {
 	BNMESSAGE *ptNew;
 
-#line 47
+#line 57
 	ptNew = (BNMESSAGE *)D2ALLOC2(sizeof(BNMESSAGE));
 	if (dwLength > sizeof(ptNew->szText))
 		dwLength = sizeof(ptNew->szText);
@@ -43,7 +49,7 @@ BOOL __fastcall BnMessQueueAdd(int nKind, const BYTE *pbData, DWORD dwLength)
 	ptNew->nKind = nKind;
 	ptNew->ptNext = NULL;
 	D2_OPAQUE(ptNew->dwBytes);
-#line 60
+#line 70
 	D2ASSERT(ptNew->dwBytes <= arrsize(ptNew->szText));
 	EnterCriticalSection(&sgtQueueLock);
 	if (!gptQueueHead)
@@ -59,13 +65,13 @@ BOOL __fastcall BnMessQueueAddText(int nKind, const char *pszText)
 {
 	BNMESSAGE *ptNew;
 
-#line 84
+#line 94
 	ptNew = (BNMESSAGE *)D2ALLOC2(sizeof(BNMESSAGE));
 	StormSStrCopy(ptNew->szText, pszText, sizeof(ptNew->szText));
 	ptNew->dwBytes = strlen(ptNew->szText) + 1;
 	ptNew->nKind = nKind;
 	ptNew->ptNext = NULL;
-#line 90
+#line 100
 	D2ASSERT(ptNew->dwBytes <= arrsize(ptNew->szText));
 	EnterCriticalSection(&sgtQueueLock);
 	if (!gptQueueHead)
@@ -91,7 +97,7 @@ DWORD __fastcall BnMessQueuePop(int *pnKind, BYTE *pbData)
 		*pnKind = ptMessage->nKind;
 		dwBytes = ptMessage->dwBytes;
 		ptNext = ptMessage->ptNext;
-#line 126
+#line 136
 		D2FREE2(gptQueueHead);
 		gptQueueHead = ptNext;
 	}
@@ -110,7 +116,7 @@ BOOL __fastcall BnMessQueueDrain(void)
 	while (gptQueueHead)
 	{
 		ptNext = ptNext->ptNext;
-#line 151
+#line 161
 		D2FREE2(gptQueueHead);
 		gptQueueHead = ptNext;
 	}
@@ -145,7 +151,7 @@ BOOL __fastcall BnMessQueueSetInfo(const char *pszInfo)
 
 BOOL __fastcall BnMessQueueGetError(BNERRINFO *errInfo)
 {
-#line 204
+#line 214
 	D2ASSERT(errInfo != NULL);
 	EnterCriticalSection(&sgtQueueLock);
 	errInfo->dwReason = sgdwErrReason;

@@ -1,16 +1,2 @@
-#include <windows.h>
-#include "../FogLinkNames.h"
-
-void __fastcall MemNothing(void)
-{
-}
-
-DWORD __fastcall MemZero(void)
-{
-	return 0;
-}
-
-DWORD __fastcall MemZeroUnused(void)
-{
-	return 0;
-}
+unsigned long gdwMemStubUnused[4];
+unsigned long gdwTraceUnfreedMemory = 0;

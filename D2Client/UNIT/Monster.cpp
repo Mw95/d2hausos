@@ -8,6 +8,7 @@ static UNIT *sghMonster96;
 CMONAI * __fastcall MonsterCreateAi(void);
 void __fastcall MonsterDestroyAi(CMONAI *ptAi);
 void __fastcall MonsterCreateLight(UNIT *ptUnit);
+
 static void __fastcall MonsterCreateByClass(UNIT *ptUnit, DWORD dwClass);
 static DWORD __fastcall MonsterFindNeighbourFacing(UNIT *ptUnit, UNIT *ptOther, DWORD dwUnused3, DWORD dwUnused4);
 void __fastcall MonsterChangeClass(UNIT *ptUnit, DWORD dwClass);
@@ -1123,6 +1124,8 @@ void __fastcall MonsterOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptParams
 	DWORD dwSkillMode;
 	DWORD hList;
 	int nDelta;
+	DWORD nX;
+	DWORD nY;
 
 	hPath = ptUnit->ptPath;
 	if (ptUnit->dwMode == 13)
@@ -1458,7 +1461,10 @@ void __fastcall MonsterOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptParams
 		if (UnitFindPathTarget(ptPlayer) == ptUnit)
 			D2CommonUnitSetTarget(ptPlayer, 0);
 		if (dwBase == 284 && ptUnit->dwMode == 14)
-			D2CommonUnitSetSkillThirdCached(ptUnit, D2CommonSkillsFindByKey(ptUnit, 216));
+		{
+			hSkill = D2CommonSkillsFindByKey(ptUnit, 216);
+			D2CommonUnitSetSkillThirdCached(ptUnit, hSkill);
+		}
 		else
 		{
 			UnitSndChangeMode(ptUnit, 12);
@@ -1493,12 +1499,14 @@ void __fastcall MonsterOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptParams
 		{
 			UnitModeApplyServerPosition(ptUnit, ptParams->field_00, ptParams->field_04, 0, 0, 0);
 			fMove = TRUE;
-			nDelta = (int)(D2CommonUnitGetX(ptUnit) - ptParams->field_00);
+			nX = D2CommonUnitGetX(ptUnit);
+			nDelta = (int)(nX - ptParams->field_00);
 			if (nDelta < 0)
 				nDelta = -nDelta;
 			if (nDelta <= 1)
 			{
-				nDelta = (int)(D2CommonUnitGetY(ptUnit) - ptParams->field_04);
+				nY = D2CommonUnitGetY(ptUnit);
+				nDelta = (int)(nY - ptParams->field_04);
 				if (nDelta < 0)
 					nDelta = -nDelta;
 				if (nDelta <= 1)

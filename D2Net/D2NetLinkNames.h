@@ -2,8 +2,8 @@
 #define D2RE_D2NET_LINKNAMES_H
 
 #define ServerGetValue ServerGetValue_md2
-#define ServerNothing ServerNothing_65
-#define ClientReceiveOtherQueue ClientReceiveOtherQueue_b
+#define ServerReceiveOtherMessage ServerReceiveOtherMessage_69b
+#define ClientReceiveOtherQueue ClientReceiveOtherQueue_dz
 #define D2NetLocalAck D2NetLocalAck_ht1a
 #define D2NetClientClose D2NetClientClose_ss0
 #define D2NetFlush D2NetFlush_krvg
@@ -27,9 +27,9 @@
 #define ServerReceiveSystemMessage ServerReceiveSystemMessage_a5dl
 #define ServerSend ServerSend_h8
 #define ServerShutdown ServerShutdown_a
-#define ServerDisconnect ServerDisconnect_nj
+#define ServerHackList ServerHackList_8pz
 #define D2NetDequeue D2NetDequeue_d3
-#define D2NetServerClose D2NetServerClose_ll
+#define D2NetServerClose D2NetServerClose_0s7
 #define D2NetGetRemoteConnection D2NetGetRemoteConnection_yduz
 #define D2NetSendToServer D2NetSendToServer_g
 #define ServerWait ServerWait_bne1
@@ -40,6 +40,7 @@
 #define ServerInit ServerInit_c3
 #define ClientReceiveGameMessage ClientReceiveGameMessage_4a
 #define ServerSetMaxConnections ServerSetMaxConnections_y
+#define ServerGetNumClients ServerGetNumClients_0b04
 #define ServerSetValue ServerSetValue_9t
 #define ServerSetBlocking ServerSetBlocking_yr8
 #define D2NetSetMode D2NetSetMode_9s
@@ -55,7 +56,7 @@
 #define sghReceiveThread sghReceiveThread_ink
 #define sgdwClientState sgdwClientState_xet
 #define sgtServerAddr sgtServerAddr_kqw
-#define sgptQueue2 sgptQueue2_lrr
+#define sgptQueue2 sgptQueue2_e84
 #define gnD2NetMode gnD2NetMode_pu
 #define gpD2NetServer gpD2NetServer_zg
 #define gdwD2NetLocalValue gdwD2NetLocalValue_p

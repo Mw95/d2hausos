@@ -167,12 +167,18 @@ struct D2GFXNODE
  	D2GFXBLOCK	tGfxBlock;
 };
 
+enum
+{
+	spriteFlagLoad = 1,
+	spriteFlagNoPurge = 2,
+};
+
 struct D2SPRITEBLOCK
 {
  	void		*lpData;
  	DWORD		dwSize;
  	D2GFXELEMENT	*ptOwner;
- 	BOOL		fLoad;
+ 	DWORD		fSpriteFlags;
  	DWORD		dwUseTick;
  	D2SPRITEBLOCK	*ptNext;
  	D2SPRITEBLOCK	*ptPrev;

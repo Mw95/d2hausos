@@ -19,10 +19,10 @@ void __fastcall PlayerPlaceDeadBody(GAME *ptGame, GAMEROOM *hRoom, DWORD dwUnitI
 void __fastcall PlayerSetPortalId(UNIT *hPlayer, DWORD dwPortalId);
 DWORD __fastcall PlayerGetPortalId(UNIT *hPlayer);
 void __fastcall PlayerRemovePortal(GAME *ptGame, UNIT *hPlayer);
-BOOL __fastcall PlayerDropGold(GAME *ptGame, UNIT *hPlayer, DWORD dwUnitId, DWORD dwAmount);
+BOOL __fastcall PlayerDropGold(GAME *ptGame, UNIT *hPlayer, DWORD dwUnitId, int nAmount);
 int __fastcall PlayerInteract(GAME *ptGame, UNIT *hPlayer, DWORD dwArg);
 BOOL __fastcall PlayerSetClientPair(GAME *ptGame, UNIT *hPlayer, int nIndex, DWORD dwSkillId, DWORD dwHand);
 int __fastcall PlayerCountAlive(GAME *ptGame);
-void __fastcall PlayerDeathPenalty(GAME *ptGame, UNIT *hPlayer);
+void __fastcall PlayerDeathPenalty(GAME *ptGame, UNIT *hPlayer, UNIT *hKiller);
 
 #endif

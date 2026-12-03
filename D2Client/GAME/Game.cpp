@@ -56,6 +56,7 @@ static void __fastcall GameOptionLog(INIT_PARAMS *ptParams);
 static void __fastcall GameOptionSeed(INIT_PARAMS *ptParams);
 static void __fastcall GameOptionEmptyH(INIT_PARAMS *ptParams);
 static void __fastcall GameOptionName(INIT_PARAMS *ptParams);
+static void __fastcall GameOptionRealm(INIT_PARAMS *ptParams);
 static void __fastcall GameOptionSetEnvFlag(INIT_PARAMS *ptParams);
 static void __fastcall GameOptionEmptyI(INIT_PARAMS *ptParams);
 static void __fastcall GameOptionEmptyM(INIT_PARAMS *ptParams);
@@ -159,7 +160,7 @@ CLIENTMSGHANDLER sgatGameHandlers6cf8[9] =
 };
 BOOL sgfOptionsOk = 1;
 
-PFNGAMEOPTION sgapfnOptions[45] =
+PFNGAMEOPTION sgapfnOptions[46] =
 {
 	GameOptionWindow,
 	GameOption3dfx,
@@ -184,6 +185,7 @@ PFNGAMEOPTION sgapfnOptions[45] =
 	GameOptionClass,
 	GameOptionEmptyB,
 	GameOptionName,
+	GameOptionRealm,
 	GameOptionCTemp,
 	GameOptionEmptyC,
 	GameOptionEmptyD,
@@ -208,7 +210,6 @@ PFNGAMEOPTION sgapfnOptions[45] =
 	GameOptionNoCompress,
 };
 #define sgwGameId sgwGameId_iy1z
-#define sgdwFrameRateMs sgdwFrameRateMs_ft34
 #define sgdwThreadId sgdwThreadId_a9h
 #define sghThread sghThread_lqrn
 #define sgdwToken sgdwToken_a8r
@@ -227,6 +228,7 @@ typedef CRITICAL_SECTION T_sgtCrit;
 #define sgtCrit (*(T_sgtCrit *)((BYTE *)&sgtGameCritBlock + 0))
 typedef int T_sgnLeaveReason;
 #define sgnLeaveReason (*(T_sgnLeaveReason *)((BYTE *)&sgtGameCritBlock + 24))
+char gszPlrRealm[32];
 char gszPlrName[16];
 DWORD sgdwGameUnused1012ec9c;
 HANDLE sghThread;
@@ -308,8 +310,7 @@ HCELFILE sghEndGameOk = 0;
 
 #define SM_MOUSEWHEELPRESENT_	75
 
-DWORD sgdwFrameRateMs = 1000 / sgnFrameRate;
-DWORD sgdwFrameMs = sgdwFrameRateMs;
+DWORD sgdwFrameMs = 1000 / sgnFrameRate;
 CLIENTGAMEDATATBL sgtGameDataTbl;
 
 void __fastcall GameSetRunKeyHeld(BOOL fValue)
@@ -588,7 +589,7 @@ static void __stdcall GameOnActivateApp(_PARAMS *ptMsg)
 {
 	if (ptMsg->dwWParam)
 	{
-		UIChangeState(13, 1);
+		UIChangeState(13, 1, 0);
 		sgfStandStillKeyHeld = FALSE;
 		SelectClear();
 		D2WinPaletteRefresh(0);
@@ -604,13 +605,10 @@ void __cdecl GameCloseAutomapOrPanels(void)
 {
 	if (!sgfInGame)
 		return;
-	if (UIGetState(1) || UIGetState(2) || UIGetState(3) || UIGetState(4) || UIGetState(8) || UIGetState(12) || UIGetState(14) || UIGetState(15) || UIGetState(16) || UIGetState(20) || UIGetState(22) || UIGetState(23) || UIGetState(24) || UIGetState(25) || UIGetState(26) || UIGetState(27) || UIGetState(28) || UIGetState(29) || UIGetState(30))
-	{
-		UICloseOpenPanels(0);
+	if (UICloseOpenPanels(0, 1))
 		return;
-	}
 	UIAutomapResetOffset(0);
-	UICloseOpenPanels(1);
+	UICloseOpenPanels(1, 0);
 }
 
 void __fastcall GameSetActEnvCycle(void)
@@ -706,7 +704,7 @@ void __fastcall GameInit(void)
 	sgfEndGameDone = FALSE;
 	sgfActLeft = FALSE;
 	sgfStandStillKeyHeld = FALSE;
-	FogMemPoolSystemInit(&sgtGame.dwMemPool, 262144, 4096);
+	FogMemPoolSystemInit(&sgtGame.dwMemPool, "Client Pool System", 262144, 4096);
 	UnitChangeControlUnit(NULL);
 	GameColorLoad();
 	UIBeginLoadingScreen();
@@ -733,7 +731,7 @@ void __fastcall GameInit(void)
 	CritterClearPlayers();
 	EnvInitStub();
 	QuestsFXInit();
-#line 1219
+#line 1240
 	sgptGameSeeds = (GAME1012EE00 *)D2ALLOC2(sizeof(GAME1012EE00));
 	UnitInitTables();
 	DLightMapClear();
@@ -777,7 +775,7 @@ void __fastcall GameShutdown(void)
 	pdw = (DWORD *)&sgtGame;
 	for (i = 0; i < 30; i++)
 		pdw[i] = 0;
-#line 1303
+#line 1325
 	D2FREE2(sgptGameSeeds);
 }
 
@@ -795,7 +793,7 @@ static inline void GameClearScreen(void)
 		if (--sgnClearScreenFrames < 0)
 		{
 			sgnClearScreenFrames = 0;
-#line 1530
+#line 1582
 			FogErrorManagerLog("global static overwrite error at line %d of file %s\n", __LINE__,
 				D2_THIS_FILE);
 		}
@@ -852,7 +850,7 @@ void __fastcall GameLeaveWithReason(int nReason)
 	sgnLeaveReason = nReason;
 	if (nReason >= 25)
 		sgnLeaveReason = 9;
-	UICloseOpenPanels(1);
+	UICloseOpenPanels(1, 0);
 	sgdwLeaveFrames = 600;
 	sgfLeave = TRUE;
 	sgfInGame = FALSE;
@@ -962,7 +960,7 @@ DWORD * __fastcall GameGetPingReply(void)
 static void GameLeave(int nReason)
 {
 	sgnLeaveReason = nReason;
-	UICloseOpenPanels(1);
+	UICloseOpenPanels(1, 0);
 	sgdwLeaveFrames = 600;
 	sgfLeave = TRUE;
 	sgfInGame = FALSE;
@@ -1216,7 +1214,7 @@ BOOL __stdcall GameFrame(DWORD dwCount)
 	if (sgfLeave)
 	{
 		D2WinPaletteSetAct(0);
-		UICloseOpenPanels(1);
+		UICloseOpenPanels(1, 0);
 		if (gnGameType == 0 || gnGameType == 1)
 			D2gameGameCloseAll();
 		if (gnGameType == 6 || gnGameType == 8)
@@ -1232,24 +1230,10 @@ BOOL __stdcall GameFrame(DWORD dwCount)
 	return FALSE;
 }
 
-static inline void GameSpotTime(int nSpot)
-{
-	LARGE_INTEGER tCounter;
-	int nCounter;
-
-	if (sgptSpot)
-	{
-		nCounter = QueryPerformanceCounter(&tCounter) ? (int)tCounter.LowPart : 0;
-		sgptSpot[sgdwSpot].anTime[nSpot] = (int)(__int64)(nCounter / sgdSpotFreq);
-	}
-}
-
-static void __fastcall GameUpdateFrame(void)
+static __inline void __fastcall GameUpdateFrame(void)
 {
 	GAMEROOM *ptRoom;
 
-	if (sgdwSpot < SPOTTIMING_MAX)
-		GameSpotTime(0);
 	sgtGame.dwTickNow = GetTickCount();
 	for (ptRoom = (GAMEROOM *)D2CommonDungeonActGetFirstRoom(ghAct); ptRoom; ptRoom = ptRoom->ptActNext)
 	{
@@ -1261,35 +1245,15 @@ static void __fastcall GameUpdateFrame(void)
 			ptRoom->dwFlags |= 1;
 		}
 	}
-	if (sgdwSpot < SPOTTIMING_MAX)
-		GameSpotTime(1);
 	UnitUpdateAll();
-	if (sgdwSpot < SPOTTIMING_MAX)
-		GameSpotTime(2);
 	D2CommonDungeonRoomAnimateNear(UnitGetControlRoom());
-	if (sgdwSpot < SPOTTIMING_MAX)
-		GameSpotTime(3);
 	QuestsFXUpdate();
-	if (sgdwSpot < SPOTTIMING_MAX)
-		GameSpotTime(4);
 	GfxUpdateNearSets(1);
-	if (sgdwSpot < SPOTTIMING_MAX)
-		GameSpotTime(5);
 	if (D2CommonEnvTick(ghAct, UnitGetControlRoom()))
 		UnitUpdateObjects();
-	if (sgdwSpot < SPOTTIMING_MAX)
-		GameSpotTime(6);
 	D2CommonDrlgActUpdateRooms(D2CommonDungeonActGetDrlgAct(ghAct));
-	if (sgdwSpot < SPOTTIMING_MAX)
-		GameSpotTime(7);
 	UIAutomapUpdate();
 	sgtGame.dwFrame++;
-	if (sgdwSpot < SPOTTIMING_MAX)
-	{
-		GameSpotTime(8);
-		if ((int)sgdwSpot < SPOTTIMING_MAX && sgptSpot)
-			sgdwSpot++;
-	}
 	if (sgtGame.dwFrame % 13 == 0)
 		D2CommonDungeonActFreeIdleLevels(ghAct);
 }
@@ -1338,10 +1302,10 @@ DWORD __stdcall GameOpenServerThread(LPVOID pArg)
 					else if (nPlayers < sgnPlayerThreshold)
 					{
 						ptParams = sgptParams;
-						sgptComInt->field_30(ptParams->szGameName, &ptParams->bGamePassword, &ptParams->field_21b[23]);
+						((GAMEINT1012EDC4 *)ptComInt)->field_30(ptParams->szGameName, &ptParams->bGamePassword, &ptParams->field_21b[23]);
 					}
+					nLast = nPlayers;
 				}
-				nLast = nPlayers;
 			}
 		}
 		else Sleep(10);
@@ -1840,9 +1804,9 @@ static void __fastcall GameOptionAct(INIT_PARAMS *ptParams)
 {
 	if (ptParams->nAct)
 	{
-#line 2898
+#line 2954
 		D2ASSERT(ptParams->nAct < NUM_ACTS + 1);
-#line 2899
+#line 2955
 		D2ASSERT(ptParams->nAct > 0);
 		D2gameGameSetStartAct(ptParams->nAct - 1);
 	}
@@ -1960,7 +1924,6 @@ static void __fastcall GameOptionFrameRate(INIT_PARAMS *ptParams)
 	{
 		nMs = 1000 / nRate;
 		sgnFrameRate = nRate;
-		sgdwFrameRateMs = nMs;
 		sgdwFrameMs = nMs;
 		D2gameGameSetFps(nRate);
 	}
@@ -2004,6 +1967,11 @@ static void __fastcall GameOptionName(INIT_PARAMS *ptParams)
 			nSize = 16;
 		strncpy(gszPlrName, ptParams->szName, nSize);
 	}
+}
+
+static void __fastcall GameOptionRealm(INIT_PARAMS *ptParams)
+{
+	StormSStrCopy(gszPlrRealm, ptParams->szCharRealm, 32);
 }
 
 static void __fastcall GameOptionSetEnvFlag(INIT_PARAMS *ptParams)
@@ -2054,7 +2022,7 @@ BOOL __fastcall GameOptionsCopy(INIT_PARAMS *ptParams)
 	int i;
 
 	sgfOptionsOk = TRUE;
-	for (i = 0; i < 45; i++)
+	for (i = 0; i < 46; i++)
 	{
 		if (sgapfnOptions[i])
 			sgapfnOptions[i](ptParams);

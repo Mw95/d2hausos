@@ -928,9 +928,26 @@ void __fastcall SCmdSendCurrentSkill(CLIENT *ptClient, BYTE bType, DWORD dwUnitI
 	SCmdQueue(ptClient, &tPacket, sizeof(tPacket));
 }
 
+extern void __fastcall SCmdSendSkillList(UNIT *hUnit);
+__inline void __fastcall SCmdSendSkillList(UNIT *hUnit)
+{
+	void *hSkillInfo;
+	DWORD hSkill;
+	DWORD hNext;
+
+	hSkillInfo = hUnit->field_c8;
+	D2ASSERT(hSkillInfo);
+	for (hSkill = D2CommonSkillsHeadGetFirst(hSkillInfo); hSkill; hSkill = hNext)
+	{
+		hNext = D2CommonSkillsNodeGetNext(hSkill);
+		if ((int)D2CommonSkillsCalcNodeLevel(hUnit, hSkill, 1) > 0)
+			D2CommonSkillsGetNodeType(hSkill);
+	}
+}
+
 void __fastcall SCmdSendChat(CLIENT *ptClient, SCMDCHATDATA *pChatData)
 {
-#line 968
+#line 1026
 	D2ASSERT(strlen((char *)pChatData->bCustomText) < CHAT_MAX_CHAR_LENGTH);
 	if (pChatData->bCustomText[CHAT_MAX_CHAR_LENGTH - 1])
 		pChatData->bCustomText[CHAT_MAX_CHAR_LENGTH - 1] = 0;
@@ -941,7 +958,7 @@ void __fastcall SCmdSendSystemMsg(CLIENT *ptClient, const SCMDSYSTEMMSG *pSystem
 {
 	SCMDSYSTEMMSG tMsg;
 
-#line 985
+#line 1043
 	D2ASSERT(strlen((char*)pSystemMsg->bPlayerName) < MAX_PLR_NAME_LEN);
 	tMsg = *pSystemMsg;
 	SCmdQueue(ptClient, &tMsg, sizeof(tMsg));
@@ -1104,7 +1121,7 @@ static inline BOOL SCmdPartyLifeChanged(UNIT *hPlayer, UNIT *hUnit, int nLife, i
 			goto lFound;
 		ptTrack = ptTrack->ptNext;
 	}
-#line 1264
+#line 1322
 	ptTrack = (HPTRACK *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(HPTRACK));
 	if (!ptTrack)
 		return FALSE;
@@ -1144,7 +1161,7 @@ static inline BOOL SCmdUnitLifeChanged(CLIENT *ptClient, UNIT *hUnit, int nLife,
 	HPTRACK *ptTrack;
 
 	hPlayer = ClientGetPlayerUnit(ptClient, FALSE);
-#line 1288
+#line 1346
 	D2ASSERT(hPlayer);
 	switch (hUnit->eType)
 	{
@@ -1164,7 +1181,7 @@ void __fastcall SCmdSendLife(CLIENT *ptClient, UNIT *hUnit)
 	int nMaxLife;
 	UNIT *hPlayer;
 
-#line 1313
+#line 1371
 	D2ASSERT(hUnit);
 	nLife = D2CommonStatsUnitGetValue(hUnit, 6);
 	nMaxLife = D2CommonStatsUnitCalcMaxHp(hUnit);

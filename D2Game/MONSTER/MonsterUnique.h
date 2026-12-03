@@ -18,7 +18,7 @@ DWORD __fastcall MonsterUniqueIsUnique(struct MONSTERUNIQUE *ptUnique);
 DWORD __fastcall MonsterUniqueIsMinion(struct MONSTERUNIQUE *ptUnique);
 
 #define MonsterRegionRefGetLevel(ptRef) MonsterUniqueIsUnique((struct MONSTERUNIQUE *)(ptRef))
-#define MonsterModeDataGetVelocity(ptMode) MonsterUniqueIsCounted((struct MONSTERUNIQUE *)(ptMode))
+DWORD __fastcall MonsterModeDataGetVelocity(MONMODEDATA *ptModeData);
 BOOL __fastcall MonsterUniqueHasMods(struct MONSTERUNIQUE *ptUnique);
 DWORD __fastcall MonsterUniqueGetBurstFlag(struct MONSTERUNIQUE *ptUnique);
 void __fastcall MonsterUniqueModInitId(UNIT *hUnit, int eMod, BOOL fCount);

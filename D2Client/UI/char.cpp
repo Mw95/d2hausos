@@ -581,7 +581,7 @@ void __stdcall UICharOnLButtonUp(_PARAMS *ptMsg)
 	sgdwChar1013bb68 = 0;
 	if (CHAR_OVER_CLOSE(nX, nY))
 	{
-		UIChangeState(2, 1);
+		UIChangeState(2, 1, 0);
 		return;
 	}
 	if (!CHAR_OVER_SHEET(nX, nY))

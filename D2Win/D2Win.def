@@ -171,8 +171,8 @@ EXPORTS
     ?D2WinScreenshot_Work3@@YIXXZ @10161 NONAME
     ?D2CompGetFrames_Now19@@YGHPAUD2COMPOSITEUNIT@@@Z @10162 NONAME
     ?D2WinMouseInRect_Func2@@YGHPBUtagRECT@@@Z @10163 NONAME
-    ?D2WinArchiveOpenPlayDisc_Bn2@@YIHP6IHXZ@Z @10164 NONAME
-    ?D2WinArchiveOpenCinematicsDisc_Now2@@YIHP6IHXZ@Z @10165 NONAME
+    ?D2WinArchiveOpenPlayDisc_0hf@@YIHP6IHXZH@Z @10164 NONAME
+    ?D2WinArchiveOpenCinematicsDisc_7f@@YIHP6IHXZH@Z @10165 NONAME
     ?D2WinArchiveCloseDiscs_One@@YIXXZ @10166 NONAME
     ?D2WinArchiveAskPlayDisc_Impl@@YIHXZ @10167 NONAME
     ?D2WinPaletteGetHueRamp_Base20@@YIPAEK@Z @10168 NONAME

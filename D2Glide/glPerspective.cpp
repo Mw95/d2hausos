@@ -39,23 +39,27 @@ void __fastcall GlidePerspectiveClose(void)
 {
 	if (sgpfPerspSinA)
 	{
-#line 70
+#line 72
 		D2FREE2(sgpfPerspSinA);
+		sgpfPerspSinA = NULL;
 	}
 	if (sgpfPerspCosA)
 	{
-#line 71
+#line 78
 		D2FREE2(sgpfPerspCosA);
+		sgpfPerspCosA = NULL;
 	}
 	if (sgpfPerspSinB)
 	{
-#line 72
+#line 84
 		D2FREE2(sgpfPerspSinB);
+		sgpfPerspSinB = NULL;
 	}
 	if (sgpfPerspCosB)
 	{
-#line 73
+#line 90
 		D2FREE2(sgpfPerspCosB);
+		sgpfPerspCosB = NULL;
 	}
 }
 
@@ -111,10 +115,10 @@ void __fastcall GlidePerspectiveProject(int nX, int nY, int nZ, int *pnX, int *p
 
 	nX = ((nX - sgnPerspOriginX) * 24 >> 16) + ANGLE_TABLE_SIZE / 2;
 	nY = ((nY - sgnPerspOriginY) * 24 >> 16) + ANGLE_TABLE_SIZE / 2;
-#line 134
-	D2ASSERT(nX >= 0 && nX < ANGLE_TABLE_SIZE);
-#line 135
-	D2ASSERT(nY >= 0 && nY < ANGLE_TABLE_SIZE);
+	if (nX < 0 || nX >= ANGLE_TABLE_SIZE)
+		nX = 0;
+	if (nY < 0 || nY >= ANGLE_TABLE_SIZE)
+		nY = 0;
 	fAcross = sgpfPerspCosB[nX] + sgpfPerspSinB[nY];
 	GL_FLOAT_STORE(fAcross);
 	fDown = sgpfPerspSinB[nX] - sgpfPerspCosB[nY];
@@ -127,7 +131,7 @@ void __fastcall GlidePerspectiveProject(int nX, int nY, int nZ, int *pnX, int *p
 	else
 	{
 		nZ = ANGLE_TABLE_SIZE / 2 - (int)(nZ * -1.2f);
-#line 149
+#line 180
 		D2ASSERT(nZ >= 0 && nZ < ANGLE_TABLE_SIZE);
 		fHeight = -gfPerspCosA * fDown;
 		fHeight += sgpfPerspSinA[nZ];
@@ -154,9 +158,9 @@ void __fastcall GlidePerspectiveProjectDepth(int nX, int nY, int nZ, int *pnX, i
 
 	nX = ((nX - sgnPerspOriginX) * 24 >> 16) + ANGLE_TABLE_SIZE / 2;
 	nY = ((nY - sgnPerspOriginY) * 24 >> 16) + ANGLE_TABLE_SIZE / 2;
-#line 176
+#line 207
 	D2ASSERT(nX >= 0 && nX < ANGLE_TABLE_SIZE);
-#line 177
+#line 208
 	D2ASSERT(nY >= 0 && nY < ANGLE_TABLE_SIZE);
 	fDown = sgpfPerspSinB[nX] - sgpfPerspCosB[nY];
 	fHeight = -(gfPerspCosA * fDown);

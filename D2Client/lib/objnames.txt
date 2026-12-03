@@ -45,11 +45,11 @@
 ?OnMouseWheel@SpinnerWrapper@@UAEKPAU_PARAMS@@@Z	?OnMouseWheel_b@SpinnerWrapper@@UAEKPAU_PARAMS@@@Z
 ?RemoveAllEntries@ListBoxImplementation@@UAEXXZ	?RemoveAllEntries_a1p@ListBoxImplementation@@UAEXXZ
 ?RemoveAllEntries@ListBoxWrapper@@UAEXXZ	?RemoveAllEntries_7u@ListBoxWrapper@@UAEXXZ
-?SetDigitsOnly@EditBoxImplementation@@UAEKK@Z	?SetDigitsOnly_6y@EditBoxImplementation@@UAEKK@Z
+?SetDigitsOnly@EditBoxImplementation@@UAEKK@Z	?SetDigitsOnly_0d8@EditBoxImplementation@@UAEKK@Z
 ?SetDigitsOnly@EditBoxWrapper@@UAEKK@Z	?SetDigitsOnly_63y@EditBoxWrapper@@UAEKK@Z
 ?SetEnterKey@ButtonImplementation@@UAEKK@Z	?SetEnterKey_zpd@ButtonImplementation@@UAEKK@Z
 ?SetEnterKey@ButtonWrapper@@UAEKK@Z	?SetEnterKey_au9@ButtonWrapper@@UAEKK@Z
-?SetKeyFilter@EditBoxImplementation@@QAEXP6IHPAU1@PAU_PARAMS@@@Z@Z	?SetKeyFilter_nn0@EditBoxImplementation@@QAEXP6IHPAU1@PAU_PARAMS@@@Z@Z
+?SetKeyFilter@EditBoxImplementation@@QAEXP6IHPAU1@PAU_PARAMS@@@Z@Z	?SetKeyFilter_2v@EditBoxImplementation@@QAEXP6IHPAU1@PAU_PARAMS@@@Z@Z
 ?SetKeyFilter@EditBoxWrapper@@QAEXP6IHPAUEditBoxImplementation@@PAU_PARAMS@@@Z@Z	?SetKeyFilter_6zj@EditBoxWrapper@@QAEXP6IHPAUEditBoxImplementation@@PAU_PARAMS@@@Z@Z
 ?SetKeyRepeat@EditBoxImplementation@@UAEKK@Z	?SetKeyRepeat_xcy@EditBoxImplementation@@UAEKK@Z
 ?SetKeyRepeat@EditBoxWrapper@@UAEKK@Z	?SetKeyRepeat_d47@EditBoxWrapper@@UAEKK@Z

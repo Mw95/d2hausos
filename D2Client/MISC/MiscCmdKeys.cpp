@@ -227,14 +227,14 @@ static void __fastcall CmdOnDefault(void)
 static void __fastcall CmdOnAccept(void)
 {
 	UICmdTblWriteKeyFileAndMouse();
-	UIChangeState(11, 1);
+	UIChangeState(11, 1, 0);
 	UIRestartCloseMenu(1);
 }
 
 static void __fastcall CmdOnCancel(void)
 {
 	UICmdTblSetKeysFromKept();
-	UIChangeState(11, 1);
+	UIChangeState(11, 1, 0);
 	UIRestartOpenMenu(0, 1);
 }
 
@@ -782,7 +782,7 @@ void __stdcall CmdOnCancelKey(_PARAMS *ptMsg)
 		if (!(ptMsg->dwLParam & 1073741824))
 		{
 			UICmdTblSetKeysFromKept();
-			UIChangeState(11, 1);
+			UIChangeState(11, 1, 0);
 			UIRestartOpenMenu(0, 1);
 			SoundInstCreateOrReuse(1, NULL, 0, 0, 0);
 		}

@@ -33,6 +33,7 @@ typedef Unicode D2FONTCODE[2];
 #define sgpfnGetGlyph sgpfnGetGlyph_urf5
 #define sgptFont sgptFont_y
 #define sgdwLastPurge sgdwLastPurge_h9
+#define sgpwGlyphIndex sgpwGlyphIndex_g
 static DWORD sgeFont = 1;
 static D2FONTS sgatFonts;
 static D2FONTDIR sgszFontDir;
@@ -49,6 +50,8 @@ static PFNFONTGLYPH sgpfnGetGlyph;
 static D2FONT *sgptFont;
 static DWORD sgdwLastPurge;
 static BYTE sgbHoverBarColor;
+static BYTE sgbFontUnread = 0;
+static WORD *sgpwGlyphIndex;
 
 static inline BOOL FontIsCode(WORD wChar)
 {
@@ -75,7 +78,7 @@ static inline void D2WinFontGetCelPath(char *pszPath, int Len, DWORD eFont)
 	char szFilename[260];
 
 	wsprintfA(szFilename, "%s\\%s\\", "DATA\\LOCAL", "Font");
-#line 119
+#line 120
 	D2ASSERT(Len > (int) (strlen (szFilename) + 20));
 	wsprintfA(pszPath, "%s%s%s", szFilename, sgszFontDir, sgapszFontNames[eFont]);
 }
@@ -88,7 +91,7 @@ static inline void D2WinFontGetTablePath(char *pszPath, int Len, DWORD eFont)
 	char szFilename[260];
 
 	wsprintfA(szFilename, "%s\\%s\\", "DATA\\LOCAL", "Font");
-#line 131
+#line 132
 	D2ASSERT(Len > (int) (strlen (szFilename) + 20));
 	wsprintfA(pszPath, "%s%s%s.tbl", szFilename, sgszFontDir, sgapszFontNames[eFont]);
 }
@@ -160,10 +163,10 @@ static void __fastcall D2WinFontLoadTable(DWORD eFont)
 	D2WinFontGetTablePath(szName, sizeof(szName) - 1, eFont);
 	if (sgatFonts[eFont].pTableFile)
 	{
-#line 147
+#line 148
 		D2FREE2(sgatFonts[eFont].pTableFile);
 	}
-#line 149
+#line 150
 	pTable = ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(), szName, NULL, D2_THIS_FILE, __LINE__);
 	sgatFonts[eFont].pTableFile = pTable;
 	sgatFonts[eFont].ptTable = (D2FONTTABLE *)sgatFonts[eFont].pTableFile;
@@ -185,13 +188,19 @@ void __fastcall D2WinFontDestroy(void)
 		}
 		if (sgatFonts[i].pTableFile)
 		{
-#line 256
+#line 257
 			D2FREE2(sgatFonts[i].pTableFile);
 			sgatFonts[i].pTableFile = NULL;
 		}
 	}
 	D2WinArchiveFreeCel(sghMonsterIndicators);
 	sghMonsterIndicators = NULL;
+	if (sgpwGlyphIndex)
+	{
+#line 265
+		D2FREE2(sgpwGlyphIndex);
+	}
+	sgpwGlyphIndex = NULL;
 }
 
 DWORD __fastcall D2WinFontSet(DWORD eFont)
@@ -246,8 +255,18 @@ static D2FONTGLYPH *__fastcall D2WinFontGetGlyphSearch(WORD dwChar)
 	D2FONT *ptFont;
 	int nLow, nHigh, nMiddle;
 	int nSteps;
+	WORD *pwIndex;
 
 	ptFont = &sgatFonts[sgeFont];
+	if (!sgpwGlyphIndex)
+	{
+#line 336
+		sgpwGlyphIndex = (WORD *)D2ALLOC2(65536 * sizeof(WORD));
+		memset(sgpwGlyphIndex, 255, 65536 * sizeof(WORD));
+	}
+	pwIndex = &sgpwGlyphIndex[(WORD)dwChar];
+	if (*pwIndex != 65535)
+		return &ptFont->ptGlyphs[*pwIndex];
 	nSteps = 0;
 	nLow = 0;
 	nHigh = ptFont->ptTable->wNumGlyphs - 1;
@@ -256,7 +275,10 @@ static D2FONTGLYPH *__fastcall D2WinFontGetGlyphSearch(WORD dwChar)
 		nSteps++;
 		nMiddle = (nHigh + nLow) / 2;
 		if ((WORD)dwChar == ptFont->ptGlyphs[nMiddle].wChar)
+		{
+			*pwIndex = (WORD)nMiddle;
 			return &ptFont->ptGlyphs[nMiddle];
+		}
 		if ((WORD)dwChar < ptFont->ptGlyphs[nMiddle].wChar)
 			nHigh = nMiddle - 1;
 		else
@@ -516,7 +538,7 @@ static int __fastcall D2WinFontGetTextWidthLines(const WORD *pStr)
 	int nLength;
 	int i;
 
-#line 444
+#line 455
 	D2ASSERT(pStr);
 	nWidth = 0;
 	nWidest = 0;
@@ -622,7 +644,7 @@ static int __fastcall D2WinFontGetLineWidth(const WORD *pStr)
 	int nLength;
 	int i;
 
-#line 491
+#line 502
 	D2ASSERT(pStr);
 	nWidth = 0;
 	nLength = Unicode::strlen(pStr);
@@ -654,7 +676,7 @@ static inline int D2WinFontCountLines(const WORD *pStr)
 	int nLength;
 	int i;
 
-#line 525
+#line 536
 	D2ASSERT(pStr);
 	nLines = 1;
 	nLength = Unicode::strlen(pStr);
@@ -876,7 +898,7 @@ BOOL __fastcall D2WinFontIsValidChar(char chChar)
 	if (FONT_IS_CODE((BYTE)chChar))
 		return FALSE;
 	dwOffset = (DWORD)chChar / 32 % FONT_DWORDS_MAX;
-#line 1106
+#line 1117
 	D2ASSERT(dwOffset < FONT_DWORDS_MAX);
 	if ((sgadwValidChars[dwOffset] >> ((BYTE)chChar % 32)) & 1)
 		return TRUE;

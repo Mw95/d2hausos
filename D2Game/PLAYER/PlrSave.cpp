@@ -23,6 +23,7 @@
 #include "../GUILDS/Guilds.h"
 #include "../SKILLS/Skills.h"
 #include "FogImports.h"
+#include "UnitStat.h"
 
 #define UNIT_PLAYER			0
 #define DIABLO2_NUMACTS		5
@@ -30,6 +31,11 @@
 #define SAVE_VERSION		71
 #define SAVE_TAG_ITEMS		19786
 #define SAVE_BUFFER_SIZE	8192
+#define IMODE_STORED			0
+#define IMODE_EQUIP				1
+#define IMODE_INBELT			2
+#define IMODE_ONCURSOR			4
+#define IMODE_SOCKETED			6
 
 #pragma pack(push, 1)
 struct SAVEQUESTS
@@ -91,11 +97,84 @@ void __fastcall PlrIntroGetMetBits(PLRINTRO *ptIntro, DWORD *pdwBits);
 void __fastcall PlrIntroGetIntroducedBits(PLRINTRO *ptIntro, DWORD *pdwBits);
 void __fastcall PlrIntroSetMetBits(PLRINTRO *ptIntro, const DWORD *pdwBits);
 void __fastcall PlrIntroSetIntroducedBits(PLRINTRO *ptIntro, const DWORD *pdwBits);
+UNIT * __fastcall PlrSaveRecreateItem(GAME *ptGame, ITEMSAVE *ptItemSave);
 
 DWORD gdwPlrSaveEnabled = 1;
 
 static const int sganSkillFirst[5] = { 6, 36, 66, 96, 126 };
 static const int sganSkillCount[5] = { 30, 30, 30, 30, 30 };
+
+#line 117
+int __fastcall PlrMsgLoadItem(GAME *ptGame, UNIT *hUnit, ITEMSAVE *ptItemSave, UNIT **phParent, int *pnAttached)
+{
+	UNIT *hItem;
+
+	if (pnAttached)
+		*pnAttached = 0;
+	hItem = PlrSaveRecreateItem(ptGame, ptItemSave);
+	if (!hItem)
+		return 12;
+	switch (hItem->dwMode)
+	{
+	case IMODE_STORED:
+	{
+		DWORD dwX, dwY;
+		BYTE bWidth, bHeight;
+
+		D2CommonUnitSetMode(hItem, IMODE_ONCURSOR);
+		dwX = ptItemSave->dwX;
+		dwY = ptItemSave->dwY;
+		D2CommonITEMSGetTypeInvWidthHeight(hItem, &bWidth, &bHeight, D2_THIS_FILE, __LINE__);
+		D2CommonUnitSetX(hItem, dwX);
+		D2CommonUnitSetY(hItem, dwY);
+		if (!ITEMSModePlaceCursorItem(ptGame, hUnit, hItem->dwId, D2CommonUnitGetX(hItem), D2CommonUnitGetY(hItem), FALSE, TRUE, NULL))
+			return 12;
+		break;
+	}
+	case IMODE_EQUIP:
+	{
+		int nResult;
+
+		D2CommonUnitSetMode(hItem, IMODE_ONCURSOR);
+		if (!ITEMSModeEquipCursorItem(ptGame, hUnit, hItem->dwId, ptItemSave->bLocation, TRUE, &nResult))
+			return 12;
+		break;
+	}
+	case IMODE_INBELT:
+	{
+		int nResult;
+
+		D2CommonUnitSetMode(hItem, IMODE_ONCURSOR);
+		D2CommonUnitSetX(hItem, ptItemSave->dwX);
+		D2CommonUnitSetY(hItem, ptItemSave->dwY);
+		if (!ITEMSModePutInBelt(ptGame, hUnit, hItem->dwId, ptItemSave->dwX, FALSE, &nResult))
+			return 12;
+		break;
+	}
+	case IMODE_ONCURSOR:
+		D2CommonUnitSetMode(hItem, IMODE_ONCURSOR);
+		D2CommonINVENTORYSetCursorItem(hUnit->ptInventory, hItem);
+		if (!ITEMSModeSetHandItem(ptGame, hUnit, hItem))
+			return 12;
+		break;
+	case IMODE_SOCKETED:
+	{
+		int nResult;
+
+		D2CommonUnitSetMode(hItem, IMODE_ONCURSOR);
+		if (!ITEMSModeSocketGem(ptGame, hUnit, hItem->dwId, (*phParent)->dwId, &nResult, FALSE, TRUE, FALSE))
+			return 12;
+		break;
+	}
+	default:
+		return 12;
+	}
+	if (ptItemSave->bNumItemsAttached > 0)
+		*phParent = hItem;
+	if (pnAttached)
+		*pnAttached = ptItemSave->bNumItemsAttached;
+	return 0;
+}
 
 UNIT * __fastcall PlrSaveRecreateItem(GAME *ptGame, ITEMSAVE *ptItemSave)
 {
@@ -136,7 +215,9 @@ void __stdcall PlrSaveCharacterStd(GAME *ptGame, UNIT *hUnit, const char *pszNam
 	PlrSaveCharacter(ptGame, hUnit, pszName);
 }
 
-int __fastcall PlrSaveWriteHeader(GAME *ptGame, UNIT *hUnit, const char *pszName, BYTE *pbBuffer, int nSize)
+#define UnitGetStats(hUnit)	((hUnit)->hStats)
+
+int __fastcall PlrSaveWriteHeader(GAME *ptGame, UNIT *hPlayer, const char *pszName, BYTE *pbBuffer, int nSize)
 {
 	SAVEHEADER tSaveHeader;
 	CLIENT *hClient;
@@ -149,7 +230,7 @@ int __fastcall PlrSaveWriteHeader(GAME *ptGame, UNIT *hUnit, const char *pszName
 #line 298
 		D2FATAL("Out of memory in save buffer.\n");
 	}
-	hClient = SUnitGetClient(hUnit);
+	hClient = SUnitGetClient(hPlayer);
 	memset(&tSaveHeader, 0, sizeof(tSaveHeader));
 	if (ArenaHasGuild(ptGame) && GuildsGetData(ptGame))
 	{
@@ -159,14 +240,16 @@ int __fastcall PlrSaveWriteHeader(GAME *ptGame, UNIT *hUnit, const char *pszName
 	}
 	else
 		ClientGetGuildEmblem(hClient, &tSaveHeader.abGuildEmblem[0], &tSaveHeader.abGuildEmblem[1], &tSaveHeader.abGuildEmblem[2]);
+#line 330
+	D2ASSERT(UnitGetStats ( hPlayer ));
 	tSaveHeader.dwMagic = SAVE_MAGIC;
 	tSaveHeader.dwVersion = SAVE_VERSION;
 	strcpy(tSaveHeader.szName, pszName);
 	tSaveHeader.wField1c = 221;
 	tSaveHeader.wField1e = 16;
-	tSaveHeader.wClass = (WORD)ClientGetClass(SUnitGetClient(hUnit));
+	tSaveHeader.wClass = (WORD)ClientGetClass(SUnitGetClient(hPlayer));
 	tSaveHeader.wSize = sizeof(tSaveHeader);
-	tSaveHeader.wLevel = (WORD)D2CommonStatsUnitGetValue(hUnit, 12);
+	tSaveHeader.wLevel = (WORD)D2CommonStatsUnitGetValue(hPlayer, 12);
 	tSaveHeader.dwFlags = ClientGetFlags(hClient);
 	tSaveHeader.dwSeed = ptGame->dwSeed;
 	for (i = 0; i < 8; i++)
@@ -175,10 +258,10 @@ int __fastcall PlrSaveWriteHeader(GAME *ptGame, UNIT *hUnit, const char *pszName
 		tSaveHeader.abHotkeys[i][0] = (BYTE)dwSkillId;
 		tSaveHeader.abHotkeys[i][1] = (BYTE)dwHand;
 	}
-	hSkill = (void *)D2CommonUnitGetLeftSkill(hUnit);
+	hSkill = (void *)D2CommonUnitGetLeftSkill(hPlayer);
 	if (hSkill)
 		tSaveHeader.bLeftSkillId = (BYTE)D2CommonSkillsGetNodeType(hSkill);
-	hSkill = (void *)D2CommonUnitGetRightSkill(hUnit);
+	hSkill = (void *)D2CommonUnitGetRightSkill(hPlayer);
 	if (hSkill)
 		tSaveHeader.bRightSkillId = (BYTE)D2CommonSkillsGetNodeType(hSkill);
 	if (hClient)
@@ -188,12 +271,12 @@ int __fastcall PlrSaveWriteHeader(GAME *ptGame, UNIT *hUnit, const char *pszName
 		else
 			tSaveHeader.bAct = ClientGetSaveAct(hClient);
 	}
-#line 368
+#line 370
 	D2ASSERT(tSaveHeader.bAct < DIABLO2_NUMACTS);
 	tSaveHeader.bAct |= (BYTE)(ptGame->bDifficultyLevel << 4);
 	memset(tSaveHeader.abComponentGfx, 255, sizeof(tSaveHeader.abComponentGfx));
 	memset(tSaveHeader.abComponentColors, 255, sizeof(tSaveHeader.abComponentColors));
-	D2CommonINVENTORYWriteSaveHeaderItems(hUnit, &tSaveHeader);
+	D2CommonINVENTORYWriteSaveHeaderItems(hPlayer, &tSaveHeader);
 	tSaveHeader.wGuildFlags = ClientGetGuildField(hClient);
 	ClientGetGuildTag(hClient, &tSaveHeader.dwGuildTag);
 	ClientGetGuildName(hClient, tSaveHeader.szGuildName);
@@ -209,7 +292,7 @@ static int PlrSaveWriteQuests(UNIT *hUnit, BYTE *pbBuffer, int nSize)
 
 	if ((DWORD)nSize < sizeof(tQuests))
 	{
-#line 414
+#line 416
 		D2FATAL("Out of memory in save buffer.\n");
 	}
 	memset(&tQuests, 0, sizeof(tQuests));
@@ -234,7 +317,7 @@ int __fastcall PlrSaveWriteWaypoints(UNIT *hUnit, BYTE *pbBuffer, int nSize)
 	nLength = sizeof(tWaypoints);
 	if ((DWORD)nSize < (DWORD)nLength)
 	{
-#line 462
+#line 464
 		D2FATAL("Out of memory in save buffer.\n");
 	}
 	memset(&tWaypoints, 0, nLength);
@@ -261,7 +344,7 @@ int __fastcall PlrSaveWriteIntro(UNIT *hUnit, BYTE *pbBuffer, int nSize)
 	nLength = sizeof(tIntro);
 	if ((DWORD)nSize < (DWORD)nLength)
 	{
-#line 509
+#line 511
 		D2FATAL("Out of memory in save buffer.\n");
 	}
 	memset(&tIntro, 0, nLength);
@@ -286,7 +369,7 @@ int __fastcall PlrSaveWriteStats(UNIT *hUnit, BYTE *pbBuffer, int nSize)
 
 	if ((DWORD)nSize < 67)
 	{
-#line 542
+#line 544
 		D2FATAL("Out of memory in save buffer.\n");
 	}
 	*(WORD *)pbBuffer = 26215;
@@ -316,13 +399,13 @@ int __fastcall PlrSaveWriteSkills(UNIT *hUnit, BYTE *pbBuffer, int nSize)
 
 	if (nSize < 32)
 	{
-#line 650
+#line 652
 		D2FATAL("Out of memory in save buffer.\n");
 	}
 	*(WORD *)pbBuffer = 26217;
 	pbBuffer += 2;
 	hClient = SUnitGetClient(hUnit);
-#line 659
+#line 661
 	D2ASSERT(hClient);
 	nClass = (int)ClientGetClass(hClient);
 	for (nSkill = sganSkillFirst[nClass]; nSkill < sganSkillFirst[nClass] + sganSkillCount[nClass]; nSkill++)
@@ -376,7 +459,7 @@ int __fastcall PlrSaveWriteCorpses(GAME *ptGame, UNIT *hUnit, BYTE *pbBuffer, in
 		tCorpse.nY = (int)D2CommonUnitGetY(hCorpse);
 		if ((DWORD)nSize < sizeof(tCorpse))
 		{
-#line 734
+#line 736
 			D2FATAL("Out of memory in save buffer.\n"); }
 		nSize -= sizeof(tCorpse);
 		*(SAVECORPSE *)pbBuffer = tCorpse;
@@ -463,7 +546,7 @@ void __fastcall PlrSaveToDatabase(GAME *ptGame, UNIT *hUnit, const char *pszName
 	nLength = PlrSaveWriteCharacter(ptGame, hUnit, pszName, abBuffer + 2, SAVE_BUFFER_SIZE, fTrade);
 	if (nLength <= 0)
 	{
-#line 938
+#line 940
 		D2FATAL("Unable to save player to stream.\n");
 	}
 	nLength += 2;
@@ -472,7 +555,7 @@ void __fastcall PlrSaveToDatabase(GAME *ptGame, UNIT *hUnit, const char *pszName
 	{
 		if (ptEventCallbackTable->fpSaveDatabaseCharacter)
 		{
-#line 947
+#line 949
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptEventCallbackTable->fpSaveDatabaseCharacter),
 				"ptEventCallbackTable->fpSaveDatabaseCharacter");
 			((PFNSAVEDATABASECHARACTER)ptEventCallbackTable->fpSaveDatabaseCharacter)(pszName, pszAccount, abBuffer, nLength, dwTokenResult);
@@ -541,7 +624,7 @@ void __fastcall PlrSaveCharacter(GAME *ptGame, UNIT *hUnit, const char *pszName)
 	if (ClientGetBuffer(ptClient))
 		ClientFreeBuffer(ptClient);
 	nLength = PlrSaveWriteCharacter(ptGame, hUnit, pszName, abBuffer, SAVE_BUFFER_SIZE, fTrade);
-#line 1003
+#line 1005
 	D2ASSERT(nLength > 0);
 	DWORD dwClientId = ClientGetId(ptClient);
 	ClientsAppendData(dwClientId, abBuffer, nLength, nLength);
@@ -573,6 +656,8 @@ int __fastcall PlrSaveReadHeader(GAME *ptGame, CLIENT *ptClient, const BYTE *pbD
 	DWORD dwLevel;
 	BYTE bAct, bDifficulty;
 	int i, nClass;
+	char *pszName;
+	DWORD dwFlags;
 
 	*pnRead = 0;
 	memcpy(&tSaveHeader, pbData, sizeof(tSaveHeader));
@@ -590,18 +675,27 @@ int __fastcall PlrSaveReadHeader(GAME *ptGame, CLIENT *ptClient, const BYTE *pbD
 		if (!ptEventCallbackTable)
 			goto lbOne;
 		*pfNew = TRUE;
-		return 0;
+		return 9;
 	}
-	if (tSaveHeader.dwFlags & 4)
+	tSaveHeader.szName[15] = 0;
+	pszName = ClientGetName(ptClient);
+	pszName[15] = 0;
+	if (stricmp(pszName, tSaveHeader.szName))
 	{
-		if (tSaveHeader.dwFlags & 8)
+		*pfNew = FALSE;
+		goto lbOne;
+	}
+	dwFlags = tSaveHeader.dwFlags;
+	if (dwFlags & 4)
+	{
+		if (dwFlags & 8)
 			return 21;
 		if (!(ArenaGetFlags(ptGame) & 2048))
 			return 20;
 	}
 	else if (ArenaGetFlags(ptGame) & 2048)
 		return 19;
-	dwLevel = (tSaveHeader.dwFlags >> 8) & 31;
+	dwLevel = (dwFlags >> 8) & 31;
 	if ((int)dwLevel < 8 && ptGame->bDifficultyLevel > 1)
 		return 18;
 	if ((int)dwLevel < 4 && ptGame->bDifficultyLevel > 0)
@@ -624,7 +718,7 @@ int __fastcall PlrSaveReadHeader(GAME *ptGame, CLIENT *ptClient, const BYTE *pbD
 	*pfNew = FALSE;
 	nClass = tSaveHeader.wClass;
 	ClientSetClass(ptClient, nClass);
-	ClientSetFlags(ptClient, tSaveHeader.dwFlags);
+	ClientSetFlags(ptClient, dwFlags);
 	bAct = tSaveHeader.bAct & 15;
 	bDifficulty = tSaveHeader.bAct >> 4;
 	if (bAct >= DIABLO2_NUMACTS || bDifficulty >= 3)
@@ -1002,9 +1096,12 @@ int __fastcall PlrSaveReadCharacter(GAME *ptGame, CLIENT *ptClient, BYTE *pbData
 	DWORD dwVersion, dwField1e, dwUnused, dwLeftSkillId, dwRightSkillId;
 	BOOL fNew;
 	int nRead, nResult, nLife, nMana;
+	int nGold;
 
 	hUnit = NULL;
 	*phUnit = NULL;
+	if ((DWORD)nSize < sizeof(SAVEHEADER))
+		return 9;
 	nResult = PlrSaveReadHeader(ptGame, ptClient, pbData, &hUnit, &fNew, &dwVersion, &dwField1e, &dwUnused, &dwLeftSkillId, &dwRightSkillId, &nRead);
 	if (nResult)
 		return nResult;
@@ -1035,6 +1132,12 @@ int __fastcall PlrSaveReadCharacter(GAME *ptGame, CLIENT *ptClient, BYTE *pbData
 	pbData += nRead;
 	nLife = D2CommonStatsUnitGetValue(hUnit, 6);
 	nMana = D2CommonStatsUnitGetValue(hUnit, 8);
+	nGold = D2CommonStatsUnitGetValue(hUnit, 14);
+	if (nGold < 0 || nGold > (int)D2CommonUnitCalcGoldLimit(hUnit))
+		UnitStatSet(hUnit, 14, 0);
+	nGold = D2CommonStatsUnitGetValue(hUnit, 15);
+	if (nGold < 0 || nGold > (int)D2CommonUnitCalcGoldBankLimit(hUnit))
+		UnitStatSet(hUnit, 15, 0);
 	nResult = PlrSaveReadSkills(ptGame, ptClient, hUnit, pbData, dwUnused, dwVersion, &nRead);
 	if (nResult)
 		return nResult;
@@ -1235,7 +1338,7 @@ int __fastcall PlrSaveLoadCharacter(GAME *ptGame, CLIENT *ptClient, char *szName
 			if (!*phUnit)
 				nResult = PlrSaveNewCharacter(ptGame, ptClient, phUnit);
 		}
-#line 2491
+#line 2521
 		D2ASSERT(*phUnit);
 	}
 	PlayerPetsUpdateMax(*phUnit);

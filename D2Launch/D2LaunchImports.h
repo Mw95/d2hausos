@@ -64,6 +64,8 @@ extern "C"
 	DWORD __stdcall D2WinOrdinal10098(DWORD, DWORD);
 	DWORD __fastcall D2WinOrdinal10099(DWORD);
 	DWORD __fastcall D2WinOrdinal10106(DWORD, DWORD);
+	DWORD __fastcall D2WinOrdinal10114(const WORD *);
+	DWORD __fastcall D2WinOrdinal10118(void);
 	DWORD __fastcall D2WinOrdinal10120(DWORD);
 	DWORD __fastcall D2WinOrdinal10128(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
 	DWORD __stdcall D2WinOrdinal10135(DWORD, DWORD);
@@ -76,8 +78,8 @@ extern "C"
 	DWORD __stdcall D2WinOrdinal10149(DWORD, DWORD);
 	DWORD __stdcall D2WinOrdinal10151(DWORD, BYTE, BYTE, BYTE);
 	DWORD __stdcall D2WinOrdinal10154(DWORD, DWORD, DWORD);
-	DWORD __fastcall D2WinOrdinal10164(DWORD);
-	DWORD __fastcall D2WinOrdinal10165(DWORD);
+	DWORD __fastcall D2WinOrdinal10164(DWORD, DWORD);
+	DWORD __fastcall D2WinOrdinal10165(DWORD, DWORD);
 	DWORD __fastcall D2WinOrdinal10166(void);
 	DWORD __fastcall D2WinOrdinal10173(DWORD);
 	DWORD __fastcall D2WinOrdinal10175(DWORD);
@@ -171,6 +173,7 @@ extern "C"
 	DWORD __fastcall FogOrdinal10084(DWORD, DWORD, DWORD, DWORD, DWORD);
 	DWORD __fastcall FogOrdinal10086(DWORD, DWORD);
 	DWORD __fastcall FogOrdinal10136(DWORD);
+	DWORD __fastcall FogOrdinal10145(DWORD);
 }
 
 extern "C"
@@ -358,6 +361,12 @@ extern "C"
 #define D2WinFontSet(eFont) \
 	D2WinOrdinal10120((DWORD)(eFont))
 
+#define D2WinFontGetTextWidth(pwszText) \
+	((int)D2WinOrdinal10114((const WORD *)(pwszText)))
+
+#define D2WinFontGetHeight() \
+	((int)D2WinOrdinal10118())
+
 #define D2WinListCreate(nX, nY, nWidth, nHeight, ptEntries, ptFont)                         \
 	((void *)D2WinOrdinal10128((DWORD)(nX), (DWORD)(nY), (DWORD)(nWidth), (DWORD)(nHeight), \
 		(DWORD)(ptEntries), (DWORD)(ptFont)))
@@ -392,11 +401,11 @@ extern "C"
 #define D2WinD2CompGetTitleOf(eClass, nNumber, fHigher) \
 	((const char *)D2WinOrdinal10154((DWORD)(eClass), (DWORD)(nNumber), (DWORD)(fHigher)))
 
-#define D2WinArchiveOpenPlayDisc(pfnRetry) \
-	((BOOL)D2WinOrdinal10164((DWORD)(pfnRetry)))
+#define D2WinArchiveOpenPlayDisc(pfnRetry, fCdRom) \
+	((BOOL)D2WinOrdinal10164((DWORD)(pfnRetry), (DWORD)(fCdRom)))
 
-#define D2WinArchiveOpenCinematicsDisc(pfnRetry) \
-	((BOOL)D2WinOrdinal10165((DWORD)(pfnRetry)))
+#define D2WinArchiveOpenCinematicsDisc(pfnRetry, fCdRom) \
+	((BOOL)D2WinOrdinal10165((DWORD)(pfnRetry), (DWORD)(fCdRom)))
 
 #define D2WinArchiveCloseDiscs() \
 	D2WinOrdinal10166()
@@ -612,6 +621,8 @@ extern "C"
 	((BOOL)FogOrdinal10084((DWORD)(hFile), (DWORD)(lpBuffer), (DWORD)(dwToWrite), (DWORD)(lpdwWritten), \
 		(DWORD)(lpOverlapped)))
 
+#define FogSafesockCreateDirectories(pszPath) \
+	((BOOL)FogOrdinal10145((DWORD)(pszPath)))
 #define FogSafesockGetSavePath(pszPath, dwSize) \
 	((BOOL)FogOrdinal10086((DWORD)(pszPath), (DWORD)(dwSize)))
 

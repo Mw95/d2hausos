@@ -22,6 +22,10 @@ void __fastcall DebugResist(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, int nO
 {
 }
 
+void __fastcall DebugUnitValue(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, int nValue, DWORD dwArg)
+{
+}
+
 AIGENERAL * __fastcall AiGeneralNew(GAME *ptGame)
 {
 	AIGENERAL *ptAi;
@@ -57,6 +61,26 @@ void __fastcall AiSetParam(UNIT *hUnit, int nIndex, DWORD dwValue)
 		ptAi->adwParam[2] = dwValue;
 		break;
 	}
+}
+
+DWORD __fastcall AiGetParam(UNIT *hUnit, int nIndex)
+{
+	AIGENERAL *ptAi;
+
+	ptAi = MONDATA(hUnit)->ptAi;
+	if (ptAi)
+	{
+		switch (nIndex)
+		{
+		case 1:
+			return ptAi->adwParam[0];
+		case 2:
+			return ptAi->adwParam[1];
+		case 3:
+			return ptAi->adwParam[2];
+		}
+	}
+	return 0;
 }
 
 extern void AiFreeCommands(GAME *ptGame, AIGENERAL *ptAi);

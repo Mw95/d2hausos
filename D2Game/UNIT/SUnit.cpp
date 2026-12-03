@@ -580,6 +580,8 @@ void __fastcall SUnitPlace(UNIT *ptUnit  , int nX, int nY, GAME *ptGame  , GAMER
 		D2CommonUnitInitPosition(0, ptUnit, hRoom, nX, nY);
 		if (ptObjTxt->HasCollision[ptUnit->dwMode])
 			D2CommonUnitSetCollision(ptUnit, hRoom, nX, nY);
+#line 688
+		D2ASSERT(hRoom);
 		D2CommonAddUnitToRoom(ptUnit, hRoom);
 		break;
 	case UNIT_ITEM:
@@ -587,7 +589,8 @@ void __fastcall SUnitPlace(UNIT *ptUnit  , int nX, int nY, GAME *ptGame  , GAMER
 		{
 			D2CommonUnitInitPosition(0, ptUnit, hRoom, nX, nY);
 			D2CommonUnitSetCollision(ptUnit, hRoom, nX, nY);
-			D2CommonAddUnitToRoom(ptUnit, hRoom);
+			if (hRoom)
+				D2CommonAddUnitToRoom(ptUnit, hRoom);
 		}
 		break;
 	case UNIT_MISSILE:
@@ -596,10 +599,12 @@ void __fastcall SUnitPlace(UNIT *ptUnit  , int nX, int nY, GAME *ptGame  , GAMER
 	case UNIT_ROOMTILE:
 		D2CommonUnitInitPosition(0, ptUnit, hRoom, nX, nY);
 		D2CommonUnitSetCollision(ptUnit, hRoom, nX, nY);
+#line 712
+		D2ASSERT(hRoom);
 		D2CommonAddUnitToRoom(ptUnit, hRoom);
 		break;
 	default:
-#line 713
+#line 717
 		D2ASSERT(0);
 	}
 	SUnitListInsert(ptGame, ptUnit);
@@ -613,9 +618,9 @@ void __fastcall SUnitReplace(GAME *ptGame  , UNIT *hUnit  , GAMEROOM *hRoom, int
 {
 	MISSOBJECTSTXT *ptObjTxt;
 
-#line 734
+#line 738
 	D2ASSERT(ptGame);
-#line 735
+#line 739
 	D2ASSERT(hUnit);
 	hUnit->bAct = D2CommonGetActNum(D2CommonDungeonRoomGetLevelId(hRoom));
 	hUnit->dwFlags &= ~256;
@@ -660,7 +665,7 @@ void __fastcall SUnitReplace(GAME *ptGame  , UNIT *hUnit  , GAMEROOM *hRoom, int
 		D2CommonAddUnitToRoom(hUnit, hRoom);
 		break;
 	default:
-#line 795
+#line 799
 		D2FATAL("Illegal unit type");
 	}
 	if (D2CommonUnitGetPathRoom(hUnit))
@@ -670,25 +675,25 @@ void __fastcall SUnitReplace(GAME *ptGame  , UNIT *hUnit  , GAMEROOM *hRoom, int
 
 void __fastcall SUnitSetClient(UNIT *ptUnit  , CLIENT *ptClient)
 {
-#line 811
+#line 815
 	D2ASSERT(ptUnit);
-#line 812
+#line 816
 	D2ASSERTMSG(UnitGetType(ptUnit) == UNIT_PLAYER, "UnitGetType(hUnit) == UNIT_PLAYER");
 	((PLRINFO *)D2CommonUnitGetPlrInfo(ptUnit))->ptClient = ptClient;
 }
 
 CLIENT *__fastcall SUnitGetClient(UNIT *ptUnit  )
 {
-#line 823
+#line 827
 	D2ASSERT(ptUnit);
-#line 824
+#line 828
 	D2ASSERTMSG(UnitGetType(ptUnit) == UNIT_PLAYER, "UnitGetType(hUnit) == UNIT_PLAYER");
 	return ((PLRINFO *)D2CommonUnitGetPlrInfo(ptUnit))->ptClient;
 }
 
 void __fastcall SUnitReset(GAME *ptGame  , UNIT *ptUnit  )
 {
-#line 844
+#line 848
 	D2ASSERT(ptUnit);
 	D2CommonStatsUnitClearFieldEc(ptUnit);
 	ptUnit->dwFlags0 &= ~17;
@@ -726,7 +731,7 @@ void __fastcall SUnitReset(GAME *ptGame  , UNIT *ptUnit  )
 
 void __fastcall SUnitSetEvent(UNIT *ptUnit  , WORD wEvent, UNIT *hOther)
 {
-#line 900
+#line 904
 	D2ASSERT(ptUnit);
 	ptUnit->wEvent = wEvent;
 	ptUnit->field_90 = hOther;
@@ -736,7 +741,7 @@ void __fastcall SUnitSetEvent(UNIT *ptUnit  , WORD wEvent, UNIT *hOther)
 
 void __fastcall SUnitResetAnim(UNIT *ptUnit  )
 {
-#line 910
+#line 914
 	D2ASSERT(ptUnit);
 	ptUnit->bAnimEvent = 0;
 	if (ptUnit->eType == UNIT_PLAYER)
@@ -819,7 +824,7 @@ void __fastcall SUnitSpawnRoomPresets(GAME *ptGame  , GAMEROOM *hRoom)
 	void *pPathCell;
 	int i;
 
-#line 1110
+#line 1114
 	D2ASSERT(ptGame);
 	ptFirst = (PRESETUNIT *)D2CommonDungeonRoomGetPresetUnits(hRoom);
 	for (ptPreset = ptFirst; ptPreset; ptPreset = ptPreset->ptNext)
@@ -869,12 +874,12 @@ void __fastcall SUnitUpdateTarget(GAME *ptGame  , UNIT *hUnit  )
 	DWORD dwTargetId;
 	UNIT *hTarget;
 
-#line 1143
+#line 1147
 	D2ASSERT(hUnit);
-#line 1144
+#line 1148
 	D2ASSERT(ptGame);
 	hPath = hUnit->ptPath;
-#line 1147
+#line 1151
 	D2ASSERT(hPath);
 	if (!D2CommonPathGetTarget(hPath))
 		return;
@@ -899,7 +904,7 @@ int __fastcall SUnitStepAnim(GAME *ptGame  , UNIT *hUnit  )
 {
 	int nRet;
 
-#line 1184
+#line 1188
 	D2ASSERT(ptGame);
 	SUnitUpdateTarget(ptGame, hUnit);
 	nRet = D2CommonStepUnitWalk(hUnit, 1024) ? 1 : 2;
@@ -919,9 +924,9 @@ void __fastcall SUnitLinkPortals(UNIT *ptFirst  , UNIT *ptSecond )
 	GAMERECT atRects[2];
 	GAMEROOM *hRoom;
 
-#line 1221
+#line 1225
 	D2ASSERT(ptFirst);
-#line 1223
+#line 1227
 	D2ASSERT(ptSecond);
 	OBJDATA(ptFirst)->nLinkedX = D2CommonUnitGetX(ptSecond);
 	OBJDATA(ptFirst)->nLinkedY = D2CommonUnitGetY(ptSecond);
@@ -951,7 +956,7 @@ UNIT *__fastcall SUnitGetPortalTarget(GAME *ptGame  , UNIT *ptPortal )
 	BYTE bLevel;
 	GAMEROOM *hRoom;
 
-#line 1276
+#line 1280
 	D2ASSERT(ptPortal);
 	bLevel = OBJDATA(ptPortal)->field_04;
 	dwAct = D2CommonGetActNum(bLevel);
@@ -960,7 +965,8 @@ UNIT *__fastcall SUnitGetPortalTarget(GAME *ptGame  , UNIT *ptPortal )
 	if (!D2CommonDungeonActFindRoomByPoint(ptGame->ptAct[dwAct], nX, nY))
 	{
 		hRoom = (GAMEROOM *)D2CommonDungeonActGetLevelRoom(ptGame->ptAct[dwAct], nX, nY);
-		GameRespawnRoom(ptGame, hRoom);
+		if (hRoom)
+			GameRespawnRoom(ptGame, hRoom);
 	}
 	return SUnitFind(ptGame, ptPortal->dwLinkedUnitType, ptPortal->dwLinkedUnitId);
 }
@@ -971,9 +977,9 @@ UNIT *__fastcall SUnitIterate(GAME *ptGame  , DWORD eType, void *pArg, PFNSUNITI
 	UNIT *ptUnit;
 	int i;
 
-#line 1314
+#line 1320
 	D2ASSERT(ptGame);
-#line 1315
+#line 1321
 	D2ASSERT(pfnIterate);
 	if (eType == UNIT_PLAYER)
 		pptList = ptGame->pUnitList[UNIT_PLAYER];
@@ -981,7 +987,7 @@ UNIT *__fastcall SUnitIterate(GAME *ptGame  , DWORD eType, void *pArg, PFNSUNITI
 		pptList = ptGame->pUnitList[UNIT_MONSTER];
 	else
 		return NULL;
-#line 1335
+#line 1341
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnIterate), "pfnIterate");
 	for (i = 0; i < NUM_UNITBUCKETS; pptList++, i++)
 	{
@@ -1001,7 +1007,7 @@ void __fastcall SUnitForEachPlayer(GAME *ptGame  , PFNSUNITCALLBACK pfnIterate ,
 	int i;
 
 	pptList = ptGame->pUnitList[UNIT_PLAYER];
-#line 1366
+#line 1372
 	D2ASSERT(ptGame && pfnIterate);
 	for (i = 0; i < NUM_UNITBUCKETS; pptList++, i++)
 	{
@@ -1015,14 +1021,14 @@ void __fastcall SUnitForEachPlayer(GAME *ptGame  , PFNSUNITCALLBACK pfnIterate ,
 
 void __fastcall UnitSetEventList(UNIT *ptUnit  , struct EVENT **phEvents)
 {
-#line 1390
+#line 1396
 	D2ASSERT(ptUnit);
 	ptUnit->hUnitEvents = phEvents;
 }
 
 struct EVENT **__fastcall UnitGetEventList(UNIT *ptUnit  )
 {
-#line 1398
+#line 1404
 	D2ASSERT(ptUnit);
 	return ptUnit->hUnitEvents;
 }
@@ -1059,7 +1065,7 @@ void __fastcall SUnitScheduleModeEvents(GAME *ptGame  , UNIT *hUnit  )
 		nAnimRate = hUnit->nAnimRate;
 		nAnimLength = hUnit->nAnimLength;
 	}
-#line 1433
+#line 1439
 	D2ASSERT(nAnimRate);
 	ptAnimRec = hUnit->ptAnimRecord;
 	nLastFrame = -1;
@@ -1100,9 +1106,9 @@ void __fastcall SUnitGetInfo(UNIT *ptUnit  , GAMEUNITINFO *ptInfo  )
 {
 	PLRINFO *ptPlrInfo;
 
-#line 1499
+#line 1505
 	D2ASSERT(ptInfo);
-#line 1500
+#line 1506
 	D2ASSERT(ptUnit);
 	if (ptUnit->eType == UNIT_PLAYER && (ptPlrInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(ptUnit)) != NULL)
 		strcpy(ptInfo->szDesc, ptPlrInfo->szName);
@@ -1133,7 +1139,7 @@ void __fastcall SUnitFreeInventory(GAME *ptGame  , UNIT *hUnit  )
 	UNIT *hItem;
 	UNIT *hRemovedItem;
 
-#line 1543
+#line 1549
 	D2ASSERT(hUnit);
 	hInventory = hUnit->ptInventory;
 	if (!hInventory)
@@ -1142,12 +1148,12 @@ void __fastcall SUnitFreeInventory(GAME *ptGame  , UNIT *hUnit  )
 	{
 		hNext = (void *)D2CommonINVENTORYNodeGetNext(hNode);
 		hItem = (UNIT *)D2CommonINVENTORYNodeGetKeyA(hNode);
-#line 1553
+#line 1560
 		D2ASSERT(hItem);
 		if (D2CommonINVENTORYNodeGetCategory(hNode) == INVNODE_EQUIPPED)
 			ITEMSModeRemoveEffects(ptGame, hItem, hUnit, FALSE, TRUE);
 		hRemovedItem = (UNIT *)D2CommonINVENTORYRemoveItem(hInventory, hItem);
-#line 1564
+#line 1571
 		D2ASSERT(hRemovedItem);
 		SUnitFree(ptGame, hItem);
 	}
@@ -1155,35 +1161,35 @@ void __fastcall SUnitFreeInventory(GAME *ptGame  , UNIT *hUnit  )
 
 GAME *__fastcall SUnitGetGame(UNIT *hUnit  )
 {
-#line 1576
+#line 1583
 	D2ASSERT(hUnit);
 	return hUnit->field_a0;
 }
 
 void __fastcall SUnitSetPetId(UNIT *hUnit  , DWORD dwValue)
 {
-#line 1585
+#line 1592
 	D2ASSERT(hUnit);
 	((PLRINFO *)hUnit->uTypeData)->dwPetId = dwValue;
 }
 
 DWORD __fastcall SUnitGetPetId(UNIT *hUnit  )
 {
-#line 1595
+#line 1602
 	D2ASSERT(hUnit);
 	return ((PLRINFO *)hUnit->uTypeData)->dwPetId;
 }
 
 void __fastcall SUnitSetObjectFlags(UNIT *hUnit  , BYTE bValue)
 {
-#line 1606
+#line 1613
 	D2ASSERT(hUnit);
 	hUnit->field_98 = bValue;
 }
 
 BYTE __fastcall SUnitGetObjectFlags(UNIT *hUnit  )
 {
-#line 1615
+#line 1622
 	D2ASSERT(hUnit);
 	return hUnit->field_98;
 }
@@ -1223,7 +1229,7 @@ BOOL __fastcall SUnitIsDead(UNIT *hUnit  )
 {
 	DWORD dwMode;
 
-#line 1709
+#line 1716
 	D2ASSERT(hUnit);
 	dwMode = hUnit->dwMode;
 	switch (hUnit->eType)
@@ -1333,19 +1339,15 @@ void __fastcall SUnitSetAlignment(UNIT *hUnit  , BYTE bAlignNew)
 	eAlignOld = ALIGNMENT_UNSET;
 	if (!hUnit)
 		return;
-#line 1979
+#line 1987
 	D2ASSERT(eAlignNew < NUM_ALIGNMENT);
-#line 1982
-	D2ASSERT(! ( (UnitGetClass (hUnit) != MONSTERCLASS_HYDRA1) &&
-		(UnitGetClass (hUnit) != MONSTERCLASS_HYDRA2) &&
-		(UnitGetClass (hUnit) != MONSTERCLASS_HYDRA3) &&
-		(eAlignNew == ALIGNMENT_BAD) &&
-		(UnitTestFlag (hUnit, (DWORD) UNIT_MASK_PET)) ));
+	if (UnitGetClass(hUnit) != MONSTERCLASS_HYDRA1 && UnitGetClass(hUnit) != MONSTERCLASS_HYDRA2 && UnitGetClass(hUnit) != MONSTERCLASS_HYDRA3 && eAlignNew == ALIGNMENT_BAD && UnitTestFlag(hUnit, (DWORD)UNIT_MASK_PET))
+		return;
 	hList = (void *)D2CommonStatsFindListByState(hUnit, STATE_ALIGNMENT);
 	if (!hList)
 	{
 		hList = (void *)D2CommonStatsAllocList(hUnit->dwMemPool, 0, 0, hUnit->eType, hUnit->dwId);
-#line 1997
+#line 2012
 		D2WARN(hList);
 		if (hList)
 		{
@@ -1408,7 +1410,7 @@ BOOL __fastcall SUnitMoveToRoom(GAME *ptGame  , UNIT *hUnit , GAMEROOM *hRoom, i
 
 	hUnitRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
 	hPath = hUnit->ptPath;
-#line 2052
+#line 2067
 	D2ASSERT(hPath);
 	tPoint.dwX = nX;
 	tPoint.dwY = nY;

@@ -26,8 +26,8 @@ static void __stdcall UIDialogOnMouseWheel(_PARAMS *ptMsg);
 
 static CLIENTMSGHANDLER sgatDialogHandlers[14] =
 	{
-		{3, VK_SPACE, UIDialogOnSpaceKey},
-		{3, VK_SPACE, UIDialogOnSpaceKey},
+		{3, VK_ESCAPE, UIDialogOnSpaceKey},
+		{3, VK_ESCAPE, UIDialogOnSpaceKey},
 		{0, WM_LBUTTONUP, UIDialogOnButtonUp},
 		{0, WM_LBUTTONDOWN, UIDialogOnButtonDown},
 		{0, WM_RBUTTONUP, UIDialogOnButtonUp},

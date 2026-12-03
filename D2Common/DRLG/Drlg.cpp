@@ -251,7 +251,7 @@ static __inline BOOL sLevelReleaseVisRooms(DRLGLEVEL *ptLevel)
 	pLevelPool = ptLevel->ptAct->pMemPool;
 	for (ptRoom = ptLevel->ptRoomFirst; ptRoom; ptRoom = ptRoom->ptLevelNext)
 	{
-		if (ptRoom->bRing < 4 || (ptRoom->dwFlags & 1048576))
+		if (ptRoom->bRing <= 3 || (ptRoom->dwFlags & 1048576))
 			return FALSE;
 	}
 	pnVis = DrlgRoomGetVis(ptLevel->ptAct, (int)ptLevel->nLevelId);
@@ -272,7 +272,7 @@ static __inline BOOL sLevelReleaseVisRooms(DRLGLEVEL *ptLevel)
 		}
 		for (; ptRoom; ptRoom = ptRoom->ptLevelNext)
 		{
-			if ((dwMask & ptRoom->dwFlags) && (ptRoom->bRing < 4 || (ptRoom->dwFlags & 1048576)))
+			if ((dwMask & ptRoom->dwFlags) && (ptRoom->bRing <= 3 || (ptRoom->dwFlags & 1048576)))
 				return FALSE;
 		}
 		for (ptRoom = ptVisLevel->ptRoomFirst; ptRoom; ptRoom = ptRoom->ptLevelNext)
@@ -282,7 +282,7 @@ static __inline BOOL sLevelReleaseVisRooms(DRLGLEVEL *ptLevel)
 				DrlgRoomFreeWarps(pLevelPool, ptRoom);
 				if (ptRoom->pptNear)
 				{
-#line 316
+#line 321
 					D2FREEPOOL(pLevelPool, ptRoom->pptNear);
 					ptRoom->pptNear = NULL;
 					ptRoom->nNumNear = 0;
@@ -317,7 +317,7 @@ DRLGLEVEL *__fastcall DrlgNewLevel(DRLGACTCTX *ptAct, int nLevelId)
 	DRLGLEVEL *ptLevel;
 	DWORD i;
 
-#line 372
+#line 377
 	ptLevel = (DRLGLEVEL *)D2ALLOCPOOL(ptAct->pMemPool, sizeof(DRLGLEVEL));
 	for (i = 0; i < sizeof(DRLGLEVEL) / sizeof(DWORD); i++)
 		((DWORD *)ptLevel)[i] = 0;
@@ -325,7 +325,7 @@ DRLGLEVEL *__fastcall DrlgNewLevel(DRLGACTCTX *ptAct, int nLevelId)
 	ptLevel->nLevelId = nLevelId;
 	ptLevel->dwLevelType = ((PTLEVELSREC)D2CommonLvlTblsGetLevelDef(nLevelId))->LevelType;
 	ptLevel->dwDrlgType = ((PTLEVELSREC)D2CommonLvlTblsGetLevelDef(nLevelId))->DrlgType;
-	if ((BYTE)ptAct->dwFlags & 1)
+	if (DrlgTestClient(ptAct))
 		ptLevel->dwFlags |= 16;
 	SeedSet(&ptLevel->tSeed, ptLevel->ptAct->dwDungeonSeed + ptLevel->nLevelId);
 	switch (ptLevel->dwDrlgType)
@@ -532,15 +532,15 @@ void __fastcall DrlgLevelFitRooms(DRLGLEVEL *ptDrlgLevel)
 	int nTileMaxY;
 
 	ptCoordsLevel = &ptDrlgLevel->tCoords;
-#line 684
+#line 689
 	D2WARN(ptDrlgLevel);
-#line 685
+#line 690
 	D2WARN(ptDrlgLevel->ptRoomFirst);
 	DrlgLevelGetRoomBounds(ptDrlgLevel, &nTileMinX, &nTileMinY, &nTileMaxX, &nTileMaxY);
 	ptRoom = ptDrlgLevel->ptRoomFirst;
-#line 692
+#line 697
 	D2WARN(ptCoordsLevel->nSizeTileX >= nTileMaxX - nTileMinX);
-#line 693
+#line 698
 	D2WARN(ptCoordsLevel->nSizeTileY >= nTileMaxY - nTileMinY);
 	for (; ptRoom; ptRoom = ptRoom->ptLevelNext)
 	{
@@ -553,9 +553,9 @@ ROOM *__fastcall DrlgLevelFindRoom(DRLGLEVEL *ptDrlgLevel, int nX, int nY)
 {
 	ROOM *ptRoom;
 
-#line 710
+#line 715
 	D2WARN(ptDrlgLevel);
-#line 711
+#line 716
 	D2WARN(ptDrlgLevel->ptRoomFirst);
 	for (ptRoom = ptDrlgLevel->ptRoomFirst; ptRoom; ptRoom = ptRoom->ptLevelNext)
 	{
@@ -701,7 +701,7 @@ PTVISINFO __fastcall DrlgActGetVisInfo(DRLGACTCTX *ptAct, int nLevelId)
 			return ptVisInfo;
 	}
 	ptLevelDef = (PTLEVELSREC)D2CommonLvlTblsGetLevelDef(nLevelId);
-#line 951
+#line 956
 	ptVisInfo = (PTVISINFO)D2ALLOCPOOL(ptAct->pMemPool, sizeof(VISINFO));
 	ptVisInfo->eLevelId = nLevelId;
 	for (i = 0; i < LEVEL_VIS_MAX; i++)
@@ -748,6 +748,13 @@ void __cdecl DrlgAssertReport(void)
 BYTE __stdcall DrlgGetLevelTypeAct(int nType)
 {
 	return ((PTLVLTYPESTXT)D2CommonLvlTblsGetLevelTypeDef(nType))->Act;
+}
+
+BOOL __fastcall DrlgTestClient(DRLGACTCTX *ptDrlg)
+{
+#line 1032
+	D2ASSERT(ptDrlg);
+	return ptDrlg->dwFlags & 1;
 }
 
 void __fastcall DrlgCountAnimTiles(ROOM *ptRoom, DRLGGRID *ptGrid, DRLGGRID *ptOrient, int nOrient, BOOL fRight, BOOL fBottom)

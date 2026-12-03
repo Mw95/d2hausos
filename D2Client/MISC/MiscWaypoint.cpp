@@ -138,7 +138,7 @@ void __fastcall WpDraw(void)
 
 	if (UnitTestNoControlUnitOrDead())
 	{
-		UIChangeState(20, 1);
+		UIChangeState(20, 1, 0);
 		if (!sgfWpSent && UnitGetPlayer() && D2CommonUnitGetPathRoom(UnitGetPlayer()))
 		{
 			MsgSendCommandTwoDwords(73, sgdwWpUnitId, 0);
@@ -234,8 +234,10 @@ void __fastcall WpDraw(void)
 
 void __stdcall WpCancel(_PARAMS *ptMsg)
 {
+	if (ptMsg->dwMessage == WM_CHAR && ptMsg->dwWParam == VK_TAB)
+		return;
 	WpSendClose();
-	UIChangeState(20, 1);
+	UIChangeState(20, 1, 1);
 	ptMsg->dwHandled = 1;
 	ptMsg->dwResult = 0;
 	StormSMsgBreakHandlerChain(ptMsg);
@@ -256,7 +258,7 @@ void __fastcall WpOpenPanel(SCMD_5C *ptCmd)
 	DWORD hRoom;
 	DWORD dwLevel;
 
-	if (UIChangeState(20, 0) != 1)
+	if (UIChangeState(20, 0, 1) != 1)
 		return;
 	GameButtonsRelease();
 	ptPlayer = UnitGetPlayer();
@@ -397,7 +399,7 @@ void __stdcall WpMouseUp(_PARAMS *ptMsg)
 	{
 		if (nX >= 273 && nX <= 308 && nY >= 387 && nY <= 420)
 		{
-			UIChangeState(20, 1);
+			UIChangeState(20, 1, 0);
 			WpSendClose();
 		}
 	}
@@ -410,7 +412,7 @@ void __stdcall WpMouseUp(_PARAMS *ptMsg)
 		sgfWpSent = TRUE;
 		sgfWpClose = FALSE;
 		sgnWpPressed = -1;
-		UIChangeState(20, 1);
+		UIChangeState(20, 1, 0);
 		SoundInstCreateOrReuse(1730, NULL, 0, 0, 0);
 		ptMsg->dwHandled = 1;
 		ptMsg->dwResult = 0;
@@ -434,7 +436,7 @@ void __stdcall WpMouseDown(_PARAMS *ptMsg)
 	if (nX > 320 || nY > 432)
 	{
 		WpSendClose();
-		UIChangeState(20, 1);
+		UIChangeState(20, 1, 1);
 		return;
 	}
 	if (nY <= 30)

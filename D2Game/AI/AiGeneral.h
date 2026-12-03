@@ -14,6 +14,7 @@ void __fastcall DebugRoll(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, int nCha
 void __fastcall DebugResist(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, int nOld, int nResist, int nReduce, int nNew, const char *pszName, DWORD dwArg);
 AIGENERAL *__fastcall AiGeneralNew(GAME *ptGame);
 void __fastcall AiSetParam(UNIT *hUnit, int nIndex, DWORD dwValue);
+DWORD __fastcall AiGetParam(UNIT *hUnit, int nIndex);
 void __fastcall AiGeneralFree(GAME *ptGame, AIGENERAL *ptAi);
 AICOMMAND *__fastcall AiAddCommand(GAME *ptGame, UNIT *hUnit);
 void __fastcall AiPopCommand(GAME *ptGame, UNIT *hUnit);

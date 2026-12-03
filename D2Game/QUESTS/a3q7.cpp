@@ -188,6 +188,11 @@ void __fastcall A3Q7Init(QUEST *pQuest)
 	((A3Q7RECORD *)pQuest->pQuestRecord)->bDarkWandererPending = 1;
 }
 
+BYTE __fastcall A2Q0IntroActive(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord)
+{
+	return FALSE;
+}
+
 void __fastcall A3Q7PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	void *pRecordX;

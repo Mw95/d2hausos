@@ -104,7 +104,7 @@ DWORD __fastcall D3DCreateDebugFont(DWORD dwBase)
 	sgatFontVertex[3].field_0c = 1.0f;
 	sgatFontVertex[3].flU = 1.0f;
 	sgatFontVertex[3].flV = 0.0f;
-	return dwBase + 12288;
+	return dwBase + 24576;
 }
 
 void WINAPI D3DFreeDebugFont(void)

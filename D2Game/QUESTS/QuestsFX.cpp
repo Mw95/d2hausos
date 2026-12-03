@@ -79,6 +79,10 @@ void __fastcall QuestsFXDropGems(QUEST *pQuest  , UNIT *hObject)
 		EventAdd(pQuest->ptGame, hObject, 7, pQuest->ptGame->nFrame + 20); }
 }
 
+void __fastcall A2Q3Nothing(GAME *ptGame  , UNIT *hUnit )
+{
+}
+
 void __fastcall QuestsFXInit(QUEST *pQuest  )
 {
 	int i;
@@ -113,7 +117,7 @@ void __fastcall QuestsFXTalk(QUEST *pQuest  , QUESTPARAM *pqParam )
 	hPlayer = pqParam->hPlayer;
 	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))
 		->apQuestRecords[ptGame->bDifficultyLevel];
-	if (!D2CommonStepTestGridBit(pRecord, 27, 0) && !D2CommonStepTestGridBit(pRecord, 27, 13))
+	if (!D2CommonStepTestGridBit(pRecord, 27, 0) && !D2CommonStepTestGridBit(pRecord, 27, 1) && !D2CommonStepTestGridBit(pRecord, 27, 13))
 	{
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, QUESTSFX_NPC, 0);
 		return;
@@ -134,9 +138,9 @@ BYTE __fastcall QuestsFXActive(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, vo
 		return FALSE;
 	GAME * ptGameCopy = ptGame;
 	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->apQuestRecords[ptGameCopy->bDifficultyLevel];
-	if (!D2CommonStepTestGridBit(pRecord, 27, 0) && !D2CommonStepTestGridBit(pRecord, 27, 13))
+	if (!D2CommonStepTestGridBit(pRecord, 27, 0) && !D2CommonStepTestGridBit(pRecord, 27, 1) && !D2CommonStepTestGridBit(pRecord, 27, 13))
 		return TRUE;
-	if (D2CommonStepTestGridBit(pRecord, 26, 13) == 1 && !D2CommonStepTestGridBit(pRecord, 26, 0))
+	if (!D2CommonStepTestGridBit(pRecord, 26, 13) && !D2CommonStepTestGridBit(pRecord, 26, 0))
 		return TRUE;
 	return FALSE;
 }

@@ -1624,7 +1624,7 @@ void __stdcall UnitAddAnimOverlay(PTUNIT ptUnit, DWORD eOverlay, int nFrames)
 #line 3631
 	D2ASSERT(nFrames < 256);
 	D2CommonStatsUnitSetHasOverlay(ptUnit);
-	D2CommonStatsListSetValuePacked(pRecord, 176, eOverlay & 255, nFrames);
+	D2CommonStatsListSetValuePacked(pRecord, 178, eOverlay & 255, nFrames);
 	D2CommonUnitRoomAddToChangedList(ptUnit);
 }
 

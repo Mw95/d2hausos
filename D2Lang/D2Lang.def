@@ -1,6 +1,6 @@
 LIBRARY D2Lang
 EXPORTS
-    ?StrNewTable_5@@YIHPAUHD2ARCHIVE__@@@Z @10000 NONAME
+    ?StrNewTable_l6@@YIHPAUHD2ARCHIVE__@@PBD@Z @10000 NONAME
     ?StrDeleteTable_xkm6@@YIXXZ @10001 NONAME
     ?StrHashString_oi@@YGKPBDK@Z @10002 NONAME
     ?StrGetStringByKey_8@@YIPAUUnicode@@PBD@Z @10003 NONAME

@@ -4,8 +4,8 @@
 #include "D2Lang.imports.h"
 
 #ifndef D2LangStrNewTable
-#define D2LangStrNewTable() \
-	((BOOL)D2LangOrdinal10000())
+#define D2LangStrNewTable(hArchive, pszLanguage) \
+	((BOOL)D2LangOrdinal10000((DWORD)(hArchive), (DWORD)(pszLanguage)))
 #endif
 
 #ifndef D2LangStrDeleteTable

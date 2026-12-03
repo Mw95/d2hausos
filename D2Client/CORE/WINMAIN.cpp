@@ -287,6 +287,11 @@ void __fastcall ClientSetExitOnReturn(BOOL fValue)
 	sgfExitOnReturn = fValue;
 }
 
+BOOL __fastcall ClientGetExitOnReturn(void)
+{
+	return sgfExitOnReturn;
+}
+
 static BOOL __stdcall ClientCmdLineError(DWORD dwArg);
 static void __stdcall ClientCmdLineUnknown(DWORD dwArg);
 
@@ -335,7 +340,7 @@ int __stdcall ClientMain(HINSTANCE hInstance, INIT_PARAMS *ptParams)
 	D2WinSetWindowProc(ClientWndProc);
 	D2WinResizeWindow(0);
 	sghAccel = LoadAcceleratorsA(sghInst, MAKEINTRESOURCEA(101));
-	if (!D2LangStrNewTableArchive(D2WinArchiveGetArchive()))
+	if (!D2LangStrNewTableArchive(D2WinArchiveGetArchive(), NULL))
 		return 0;
 	{
 		char szLocale[4];
@@ -349,7 +354,7 @@ int __stdcall ClientMain(HINSTANCE hInstance, INIT_PARAMS *ptParams)
 	while (gnAppMode != APPMODE_EXIT)
 	{
 		gnAppMode = gapfnAppMode[gnAppMode]();
-#line 651
+#line 656
 		D2ASSERT(gnAppMode < APPMODE_LAST);
 		D2ASSERT(gnAppMode > APPMODE_CONTINUE);
 	}

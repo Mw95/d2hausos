@@ -335,11 +335,11 @@ static struct
 		{ MissileUpdateDefault, NULL, 1732, 346, 30 },
 		{ MissileUpdateChainLightning, NULL, 0, 0, 65535 },
 		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 1896, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 1850, 0, 30 },
-		{ MissileUpdateDefault, NULL, 1833, 1836, 29 },
-		{ MissileUpdateDefault, NULL, 1823, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitFireBall, 1839, 1842, 65535 },
+		{ MissileUpdateDefault, NULL, 425, 0, 65535 },
+		{ MissileUpdateDefault, NULL, 417, 0, 30 },
+		{ MissileUpdateDefault, NULL, 413, 1836, 29 },
+		{ MissileUpdateDefault, NULL, 410, 0, 65535 },
+		{ MissileUpdateDefault, MissileOnHitFireBall, 416, 1842, 65535 },
 		{ MissileUpdateFirewallMaker, NULL, 0, 0, 65535 },
 		{ MissileUpdateBlaze, NULL, 2000, 0, 65535 },
 		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
@@ -490,9 +490,9 @@ static struct
 		{ MissileUpdateDefault, MissileOnHitFirehead, 416, 1842, 65535 },
 		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
 		{ MissileUpdateChainLightning, NULL, 420, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
+		{ MissileUpdateDefault, NULL, 416, 1836, 65535 },
+		{ MissileUpdateDefault, NULL, 417, 1853, 65535 },
+		{ MissileUpdateDefault, NULL, 1452, 0, 65535 },
 		{ MissileUpdateDefault, MissileOnHitFireBall, 416, 1842, 65535 },
 		{ MissileUpdateBRDeathControl, NULL, 0, 0, 65535 },
 		{ MissileUpdateBRDeathLightning, NULL, 1754, 0, 65535 },
@@ -551,7 +551,7 @@ static struct
 		{ MissileUpdateHoradricStaff, NULL, 33, 0, 65535 },
 		{ MissileUpdateDefault, NULL, 420, 0, 65535 },
 		{ MissileUpdateDefault, NULL, 34, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 342 },
+		{ MissileUpdateDefault, NULL, 1452, 0, 342 },
 		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
 		{ MissileUpdateDefault, NULL, 420, 0, 65535 },
 		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
@@ -4058,7 +4058,7 @@ void __fastcall MissileUpdate(UNIT *ptUnit)
 
 	dwClass = ptUnit->dwClassId;
 	ptStats = (MISSILESTXT *)D2CommonMissileTblsGetMissile(dwClass);
-#line 5350
+#line 5352
 	D2ASSERT(ptStats);
 	if (ptStats->Flicker)
 	{
@@ -4105,7 +4105,7 @@ void __fastcall MissileUpdateDefault(UNIT *ptMissile)
 	int nSubStop;
 
 	ptStats = (MISSILESTXT *)D2CommonMissileTblsGetMissile(ptMissile->dwClassId);
-#line 5372
+#line 5374
 	D2ASSERT(ptStats);
 	if ((int)D2CommonMissileCalcRangeUsed(ptMissile) > (int)ptStats->InitSteps)
 		ptMissile->dwFlags &= ~262144;
@@ -4214,11 +4214,11 @@ UNIT * __fastcall ClientKillMissile(UNIT *ptMissile, UNIT *ptTarget, BOOL fExplo
 	dwEnd = 3;
 	ptOwner = UnitFindReferenced(ptMissile);
 	ptNew = NULL;
-#line 5529
-	D2ASSERTMSG(ptMissile, "ClientKillMissile, no missile!\nPlease tell Ted Bisson.");
-#line 5530
-	D2ASSERTMSG(ptStats, "ClientKillMissile, no missile stats!\nPlease tell Ted Bisson.");
 #line 5531
+	D2ASSERTMSG(ptMissile, "ClientKillMissile, no missile!\nPlease tell Ted Bisson.");
+#line 5532
+	D2ASSERTMSG(ptStats, "ClientKillMissile, no missile stats!\nPlease tell Ted Bisson.");
+#line 5533
 	D2ASSERTMSG(nClass >= 0 && nClass < 385, "ClientKillMissile, missile class out of range!\nPlease tell Ted Bisson");
 
 	if (ptTarget)
@@ -4365,7 +4365,7 @@ UNIT * __fastcall MissileSpawnFromArgs(CMISSILEARGS *ptCreate)
 	if (!ptCreate->hSource)
 		return NULL;
 	ptStats = (MISSILESTXT *)D2CommonMissileTblsGetMissile(ptCreate->dwMissile);
-#line 5749
+#line 5751
 	D2ASSERT(ptStats);
 	if (ptCreate->dwFlags & 1)
 	{
@@ -4374,7 +4374,7 @@ UNIT * __fastcall MissileSpawnFromArgs(CMISSILEARGS *ptCreate)
 	}
 	else
 	{
-#line 5765
+#line 5767
 		D2ASSERT(ptCreate->hSpawnLocation);
 		nX = (int)D2CommonUnitGetX(ptCreate->hSpawnLocation);
 		nY = (int)D2CommonUnitGetY(ptCreate->hSpawnLocation);
@@ -4467,7 +4467,7 @@ UNIT * __fastcall MissileSpawnFromArgs(CMISSILEARGS *ptCreate)
 	{ nRange -= ptStats->Activate; D2CommonMissileSetActivateAt(ptMissile, nRange); }
 
 	hPath = ptMissile->ptPath;
-#line 5870
+#line 5872
 	D2ASSERT(hPath);
 	D2CommonPathSetVelocity(hPath, 0);
 	if (ptCreate->hTarget)
@@ -4496,7 +4496,7 @@ UNIT * __fastcall MissileSpawnFromArgs(CMISSILEARGS *ptCreate)
 		if (!dwDist)
 			dwDist = 1;
 		nXYVel = (DWORD)nVel << 4;
-#line 5901
+#line 5903
 		D2ASSERT(nXYVel);
 		dwFrames = (dwDist << 16) / nXYVel;
 		D2CommonMissileSetRangeLeft(ptMissile, dwFrames);

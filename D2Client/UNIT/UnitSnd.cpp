@@ -111,10 +111,7 @@ static struct
 			1343, 1349, 2, 4, 100, 255, 1343, 1349, 2, 4, 100, 255, 1360, 1366, 2, 1, 0, 0, 0, 0,
 			2129, 0, 3, 0, 100, 1372, 150,
 		},
-		{
-			647, 238, 0, 5, 60, 160, 647, 238, 0, 5, 60, 160, 652, 657, 2, 1, 696, 670,
-			0, 0, 2129, 0, 2, 0, 100, 664, 150, 0, 0, 674,
-		},
+		{ 647, 238, 0, 5, 60, 160, 647, 238, 0, 5, 60, 160, 652, 657, 2, 1, 696, 670, 0, 0, 2129, 0, 2, 0, 100, 664, 300, 0, 0, 674,  },
 		{
 			679, 238, 3, 7, 70, 160, 679, 238, 3, 7, 70, 160, 683, 687, 2, 1, 695, 0, 0,
 			0, 2129, 0, 2, 0, 100, 691, 300,
@@ -131,18 +128,12 @@ static struct
 			0, 0, 0, 10, 100, 255, 0, 0, 0, 10, 100, 255, 0, 739, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0,
 			100, 0, 150,
 		},
-		{
-			742, 255, 5, 7, 70, 190, 742, 255, 5, 7, 70, 190, 746, 750, 2, 1, 0, 0, 0, 0,
-			2169, 0, 2, 0, 100, 0, 150,
-		},
+		{ 742, 255, 5, 8, 70, 190, 742, 255, 5, 8, 70, 190, 746, 750, 2, 1, 0, 0, 0, 0, 2169, 0, 2, 0, 100, 0, 150,  },
 		{
 			813, 267, 0, 4, 100, 190, 845, 0, 0, 0, 100, 255, 818, 824, 2, 1, 835, 839,
 			840, 0, 2209, 2253, 2, 0, 100, 829, 150,
 		},
-		{
-			857, 0, 0, 0, 100, 255, 857, 0, 0, 0, 100, 255, 861, 865, 2, 1, 0, 0, 0, 0, 0,
-			869, 2, 0, 100, 0, 150,
-		},
+		{ 857, 238, 0, 5, 70, 120, 857, 238, 0, 5, 70, 120, 861, 865, 2, 1, 0, 0, 0, 0, 0, 869, 2, 0, 100, 0, 150,  },
 		{
 			0, 0, 0, 0, 100, 255, 0, 0, 0, 0, 100, 255, 0, 877, 2, 1, 874, 0, 0, 0, 0, 0, 0, 0,
 			100, 0, 150, 873,
@@ -159,18 +150,12 @@ static struct
 			0, 0, 0, 0, 100, 255, 0, 0, 0, 0, 100, 255, 0, 906, 2, 1, 0, 0, 0, 0, 0, 0, 2, 0, 100, 0,
 			150, 905,
 		},
-		{
-			909, 238, 0, 7, 70, 120, 909, 238, 0, 7, 70, 120, 919, 923, 2, 1, 909, 0, 0,
-			0, 2129, 0, 2, 0, 100, 928, 150,
-		},
+		{ 909, 238, 0, 5, 70, 120, 909, 238, 0, 5, 70, 120, 919, 923, 2, 1, 909, 0, 0, 0, 2129, 0, 2, 0, 100, 928, 300,  },
 		{
 			933, 0, 0, 0, 100, 255, 933, 0, 0, 0, 100, 255, 0, 937, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0,
 			100, 0, 150,
 		},
-		{
-			942, 261, 6, 12, 100, 180, 942, 261, 6, 12, 100, 180, 948, 954, 2, 1, 0, 0, 0,
-			0, 2209, 0, 2, 0, 100, 959, 150,
-		},
+		{ 942, 261, 6, 8, 80, 180, 942, 261, 6, 8, 80, 180, 948, 954, 2, 1, 0, 0, 0, 0, 2209, 0, 2, 0, 100, 959, 150,  },
 		{
 			964, 0, 0, 0, 100, 255, 964, 0, 0, 0, 100, 255, 968, 972, 2, 1, 0, 0, 0, 0, 0, 0, 2,
 			0, 100, 0, 150, 973, 3546,
@@ -183,18 +168,12 @@ static struct
 			998, 0, 0, 0, 100, 255, 998, 0, 0, 0, 100, 255, 1008, 1013, 2, 1, 1003, 0, 0, 0, 0,
 			0, 0, 0, 100, 0, 150, 1017,
 		},
-		{
-			1018, 0, 0, 0, 100, 255, 1018, 0, 0, 0, 100, 255, 1024, 1029, 2, 1, 0, 0, 0, 0, 2129,
-			0, 2, 0, 100, 1033, 150,
-		},
+		{ 1018, 0, 0, 0, 100, 255, 1018, 0, 0, 0, 100, 255, 1024, 1029, 2, 1, 0, 0, 0, 0, 2129, 0, 2, 0, 100, 1033, 300,  },
 		{
 			0, 0, 0, 0, 100, 255, 0, 0, 0, 0, 100, 255, 0, 1036, 2, 1, 1968, 0, 0, 0, 0, 0, 0, 0,
 			100, 0, 150,
 		},
-		{
-			0, 255, 0, 7, 100, 190, 0, 255, 0, 7, 100, 190, 1298, 1305, 0, 0, 1326, 0, 0, 0, 2129,
-			1316, 2, 0, 100, 0, 150,
-		},
+		{ 0, 255, 0, 6, 100, 190, 0, 255, 0, 6, 100, 190, 1298, 1305, 0, 0, 1326, 0, 0, 0, 2129, 1316, 2, 0, 100, 0, 150,  },
 		{
 			0, 1322, 0, 0, 100, 255, 0, 1322, 0, 0, 100, 255, 1298, 1305, 0, 0, 1326, 0, 0, 0,
 			2129, 1316, 2, 0, 100, 0, 150,
@@ -207,22 +186,10 @@ static struct
 			0, 0, 0, 10, 100, 255, 0, 0, 0, 10, 100, 255, 1041, 1045, 2, 1, 0, 0, 0, 0, 2169, 0, 2,
 			0, 100, 1049, 150,
 		},
-		{
-			1054, 261, 0, 4, 100, 120, 1054, 261, 0, 4, 100, 120, 1060, 1065, 2, 1, 0, 0, 0, 0,
-			2209, 2256, 2, 0, 100, 1070, 150,
-		},
-		{
-			1074, 238, 0, 5, 60, 160, 1074, 238, 0, 5, 60, 160, 1080, 1086, 2, 1, 696, 0, 0,
-			0, 2129, 0, 2, 0, 100, 1092, 150,
-		},
-		{
-			1098, 0, 0, 0, 100, 100, 1098, 0, 0, 0, 100, 100, 1080, 1086, 2, 1, 696, 0, 0, 0,
-			2129, 0, 2, 0, 100, 1092, 150,
-		},
-		{
-			1125, 0, 0, 5, 60, 255, 1125, 0, 0, 5, 60, 255, 1108, 1113, 2, 1, 695, 0, 0, 0,
-			2129, 0, 2, 0, 100, 1119, 150,
-		},
+		{ 1054, 261, 0, 4, 80, 120, 1054, 261, 0, 4, 80, 120, 1060, 1065, 2, 1, 0, 0, 0, 0, 2209, 2256, 2, 0, 100, 1070, 150,  },
+		{ 1074, 238, 0, 5, 60, 160, 1074, 238, 0, 5, 60, 160, 1080, 1086, 2, 1, 696, 0, 0, 0, 2129, 0, 2, 0, 100, 1092, 600,  },
+		{ 1098, 0, 0, 0, 100, 100, 1098, 0, 0, 0, 100, 100, 1080, 1086, 2, 1, 696, 0, 0, 0, 2129, 0, 2, 0, 100, 0, 150,  },
+		{ 1125, 0, 0, 5, 60, 255, 1125, 0, 0, 5, 60, 255, 1108, 1113, 2, 1, 695, 0, 0, 0, 2129, 0, 2, 0, 100, 1119, 300,  },
 		{
 			813, 267, 0, 4, 100, 190, 845, 0, 0, 0, 100, 255, 818, 824, 2, 1, 835, 839,
 			840, 0, 2209, 2253, 2, 0, 100, 829, 150, 0, 3548,
@@ -247,10 +214,7 @@ static struct
 			0, 0, 0, 0, 100, 255, 0, 0, 0, 0, 100, 255, 1164, 1221, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0,
 			100, 0, 150,
 		},
-		{
-			1232, 255, 0, 7, 100, 190, 1232, 255, 0, 7, 100, 190, 1238, 1243, 2, 1, 0, 0, 0, 0,
-			2169, 0, 2, 0, 100, 1248, 150,
-		},
+		{ 1232, 255, 0, 5, 100, 190, 1232, 255, 0, 5, 100, 190, 1238, 1243, 2, 1, 0, 0, 0, 0, 2169, 0, 2, 0, 100, 1248, 150,  },
 		{
 			1254, 0, 10, 0, 100, 255, 1254, 0, 10, 0, 100, 255, 1258, 1262, 2, 1, 0, 0, 0, 0, 0,
 			0, 0, 0, 100, 0, 150, 1270,
@@ -259,14 +223,8 @@ static struct
 			1277, 0, 0, 0, 100, 255, 1271, 0, 3, 0, 100, 255, 1283, 1289, 2, 1, 0, 0, 0, 0, 0, 0, 0,
 			0, 100, 1295, 150,
 		},
-		{
-			0, 255, 0, 7, 100, 190, 0, 255, 0, 7, 100, 190, 1298, 1305, 0, 0, 1326, 0, 0, 0, 2129,
-			1310, 2, 0, 100, 0, 150,
-		},
-		{
-			0, 301, 0, 5, 100, 255, 0, 301, 0, 5, 100, 255, 1298, 1305, 0, 0, 1326, 0, 0, 0,
-			2129, 1310, 2, 0, 100, 0, 150,
-		},
+		{ 0, 255, 0, 6, 100, 190, 0, 255, 0, 6, 100, 190, 1298, 1305, 0, 0, 1326, 0, 0, 0, 2129, 1310, 2, 0, 100, 0, 150,  },
+		{ 0, 301, 0, 4, 100, 255, 0, 301, 0, 4, 100, 255, 1298, 1305, 0, 0, 1326, 0, 0, 0, 2129, 1310, 2, 0, 100, 0, 150,  },
 		{
 			0, 1322, 0, 0, 100, 255, 0, 1322, 0, 0, 100, 255, 1298, 1305, 0, 0, 1326, 0, 0, 0,
 			2129, 1310, 2, 0, 100, 0, 150,
@@ -307,10 +265,7 @@ static struct
 			1432, 0, 0, 0, 100, 255, 1432, 0, 0, 0, 100, 255, 1437, 1442, 2, 1, 0, 0, 0, 0, 0, 0, 0,
 			0, 100, 1447, 150,
 		},
-		{
-			1456, 261, 0, 4, 100, 120, 1456, 261, 0, 4, 100, 120, 1460, 1464, 2, 1, 0, 0, 0, 0,
-			2209, 2256, 2, 0, 100, 1468, 150,
-		},
+		{ 1456, 261, 0, 3, 80, 120, 1456, 261, 0, 7, 80, 120, 1460, 1464, 2, 1, 0, 0, 0, 0, 2209, 2256, 2, 0, 100, 1468, 300,  },
 		{
 			1471, 0, 6, 0, 100, 255, 1471, 0, 6, 0, 100, 255, 1476, 1485, 2, 1, 0, 0, 0, 0, 0, 0, 0,
 			0, 100, 1489, 150,
@@ -323,10 +278,7 @@ static struct
 			0, 0, 0, 0, 100, 255, 0, 0, 0, 0, 100, 255, 0, 1493, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 100, 0,
 			150,
 		},
-		{
-			1496, 255, 4, 8, 100, 120, 1496, 255, 4, 8, 100, 120, 1500, 1504, 2, 1, 0, 0, 0, 0,
-			2209, 0, 2, 0, 100, 1508, 150,
-		},
+		{ 1496, 255, 4, 8, 90, 120, 1496, 255, 4, 8, 90, 120, 1500, 1504, 2, 1, 0, 0, 0, 0, 2209, 0, 2, 0, 100, 1508, 150,  },
 		{
 			1766, 279, 4, 8, 100, 255, 1766, 279, 4, 8, 100, 255, 1770, 1775, 2, 1, 0, 0, 0, 0,
 			2169, 0, 2, 0, 100, 0, 150, 1765,
@@ -343,10 +295,7 @@ static struct
 			1550, 255, 0, 7, 100, 190, 1550, 255, 0, 7, 100, 190, 1555, 1560, 2, 1, 1569, 0, 0,
 			0, 0, 2249, 2, 3, 100, 1564, 150,
 		},
-		{
-			1573, 0, 0, 0, 100, 255, 1573, 0, 0, 0, 100, 255, 1578, 1584, 2, 1, 0, 0, 0, 0, 0,
-			1594, 1, 0, 100, 1589, 150,
-		},
+		{ 1573, 0, 0, 0, 100, 255, 1573, 0, 0, 0, 100, 255, 1578, 1584, 2, 1, 0, 0, 0, 0, 0, 1594, 1, 0, 100, 1589, 300,  },
 		{
 			1600, 0, 0, 0, 100, 255, 1600, 0, 0, 0, 100, 255, 1604, 1608, 2, 1, 1612, 1616, 0, 0,
 			0, 0, 0, 0, 100, 0, 150, 1620,
@@ -355,30 +304,15 @@ static struct
 			1621, 0, 0, 0, 100, 255, 1621, 0, 0, 0, 100, 255, 1626, 1632, 2, 1, 0, 0, 0, 0, 0, 0, 0,
 			0, 100, 1636, 150,
 		},
-		{
-			1641, 242, 0, 3, 60, 180, 1641, 242, 0, 7, 60, 180, 1645, 1649, 2, 1, 0, 0, 0, 0,
-			2209, 0, 2, 0, 100, 1653, 150,
-		},
+		{ 1641, 242, 0, 3, 60, 180, 1641, 242, 0, 6, 60, 180, 1645, 1649, 2, 1, 0, 0, 0, 0, 2209, 0, 2, 0, 100, 1653, 150,  },
 		{
 			1657, 255, 0, 5, 80, 160, 1657, 255, 0, 5, 80, 160, 1661, 1665, 2, 1, 0, 0, 0, 0,
 			2169, 0, 2, 0, 100, 1669, 150,
 		},
-		{
-			1686, 255, 0, 5, 80, 160, 1686, 255, 0, 5, 80, 160, 1678, 1682, 2, 1, 1673, 0, 0,
-			0, 2169, 1698, 2, 0, 10, 1698, 150,
-		},
-		{
-			1686, 267, 0, 5, 80, 160, 1686, 267, 0, 5, 80, 160, 1690, 1694, 2, 1, 0, 0, 0, 0,
-			2169, 0, 2, 0, 100, 1698, 150,
-		},
-		{
-			1702, 0, 0, 0, 100, 255, 1702, 0, 0, 0, 100, 255, 1708, 1714, 2, 1, 1726, 0, 0, 0,
-			2129, 0, 2, 0, 100, 1718, 150,
-		},
-		{
-			1702, 0, 0, 0, 100, 255, 1702, 0, 0, 0, 100, 255, 1708, 1714, 2, 1, 1726, 0, 0, 0,
-			2129, 0, 2, 0, 100, 1723, 150,
-		},
+		{ 1686, 255, 0, 5, 80, 160, 1686, 255, 0, 5, 80, 160, 1678, 1682, 2, 1, 1673, 0, 0, 0, 2169, 1698, 2, 0, 10, 1698, 300,  },
+		{ 1686, 255, 0, 7, 80, 160, 1686, 255, 0, 3, 80, 160, 1690, 1694, 2, 1, 0, 0, 0, 0, 2169, 0, 2, 0, 100, 1698, 300,  },
+		{ 1702, 0, 0, 0, 100, 255, 1702, 0, 0, 0, 100, 255, 1708, 1714, 2, 1, 1726, 0, 0, 0, 2129, 0, 2, 0, 100, 1718, 300,  },
+		{ 1702, 0, 0, 0, 100, 255, 1702, 0, 0, 0, 100, 255, 1708, 1714, 2, 1, 1726, 0, 0, 0, 2129, 0, 2, 0, 100, 1723, 300,  },
 		{
 			0, 0, 0, 0, 100, 255, 0, 0, 0, 0, 100, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 100, 2091,
 			600,
@@ -447,10 +381,7 @@ static struct
 			0, 0, 0, 0, 100, 255, 0, 0, 0, 0, 100, 255, 1152, 1156, 0, 0, 0, 0, 0, 0, 2169, 0, 2, 0,
 			100, 0, 150,
 		},
-		{
-			0, 279, 0, 0, 100, 255, 0, 279, 0, 0, 100, 255, 849, 853, 0, 0, 0, 0, 0, 0, 2169,
-			0, 2, 0, 100, 0, 150,
-		},
+		{ 0, 279, 0, 8, 100, 255, 0, 279, 0, 8, 100, 255, 849, 853, 0, 0, 0, 0, 0, 0, 2169, 0, 2, 0, 100, 0, 150,  },
 		{
 			757, 0, 0, 0, 100, 255, 757, 0, 0, 0, 100, 255, 761, 765, 0, 0, 766, 0, 0, 0,
 			2209, 767, 2, 0, 100, 0, 150,
@@ -467,10 +398,7 @@ static struct
 			799, 0, 0, 0, 100, 255, 799, 0, 0, 0, 100, 255, 803, 807, 0, 0, 808, 0, 0, 0,
 			2209, 809, 2, 0, 100, 0, 150,
 		},
-		{
-			0, 279, 0, 0, 100, 255, 0, 279, 0, 0, 100, 255, 888, 892, 0, 0, 0, 0, 0, 0, 2169,
-			0, 2, 0, 100, 0, 150,
-		},
+		{ 0, 273, 0, 5, 100, 255, 0, 273, 0, 5, 100, 255, 888, 892, 0, 0, 0, 0, 0, 0, 2169, 0, 2, 0, 100, 0, 150,  },
 	},
 	{
 		{ { 0 }, 1955, 8 },
@@ -1211,7 +1139,7 @@ static struct
 		(UNITSNDMONSTER *)((BYTE *)&sgtUnitSndTableBlock + 1800),
 		(UNITSNDMONSTER *)((BYTE *)&sgtUnitSndTableBlock + 8640),
 		(UNITSNDMONSTER *)((BYTE *)&sgtUnitSndTableBlock + 11880),
-		(UNITSNDMONSTER *)((BYTE *)&sgtUnitSndTableBlock + 11880),
+		(UNITSNDMONSTER *)((BYTE *)&sgtUnitSndTableBlock + 12840),
 		(UNITSNDMONSTER *)((BYTE *)&sgtUnitSndTableBlock + 3840),
 		(UNITSNDMONSTER *)((BYTE *)&sgtUnitSndTableBlock + 3840),
 		(UNITSNDMONSTER *)((BYTE *)&sgtUnitSndTableBlock + 3840),
@@ -1477,7 +1405,7 @@ static __inline UNITSNDPLAYER *UnitSndPlayer(UNIT *ptUnit)
 	DWORD eUnitClass;
 
 	eUnitClass = ptUnit->dwClassId;
-#line 3973
+#line 3989
 	D2ASSERT(eUnitClass < NUM_PLAYERCLASS);
 	return sgaptUnitSndPlayers[eUnitClass];
 }
@@ -1486,10 +1414,10 @@ DWORD __fastcall UnitSndGetHitClassSound(UNIT *ptUnit, DWORD dwHitClass)
 {
 	int eHitClassBase;
 
-#line 4004
+#line 4020
 	D2ASSERT(ptUnit);
 	eHitClassBase = (int)(dwHitClass & 15);
-#line 4008
+#line 4024
 	D2ASSERT(eHitClassBase >= EHITCLASS_NONE && eHitClassBase < NUM_EHITCLASSES);
 	return sgatHitClassSounds[eHitClassBase].dwSound;
 }
@@ -1497,13 +1425,17 @@ DWORD __fastcall UnitSndGetHitClassSound(UNIT *ptUnit, DWORD dwHitClass)
 DWORD __fastcall UnitSndCalcHitClassLength(UNIT *ptUnit, DWORD dwHitClass)
 {
 	int eHitClassBase;
+	DWORD dwRate;
 
-#line 4019
+#line 4035
 	D2ASSERT(ptUnit);
 	eHitClassBase = (int)(dwHitClass & 15);
-#line 4023
+#line 4039
 	D2ASSERT(eHitClassBase >= EHITCLASS_NONE && eHitClassBase < NUM_EHITCLASSES);
-	return ((DWORD)sgatHitClassSounds[eHitClassBase].nFrames << 8) / ptUnit->nAnimRate;
+	dwRate = ptUnit->nAnimRate;
+	if (!dwRate)
+		dwRate = 1;
+	return (((DWORD)sgatHitClassSounds[eHitClassBase].nFrames << 8) + 128) / dwRate;
 }
 
 void __fastcall UnitSndGetHitSounds(UNIT *ptUnit, DWORD dwHitClass, BOOL fHit, DWORD *pdwSound, DWORD *pdwSound2)
@@ -1511,7 +1443,7 @@ void __fastcall UnitSndGetHitSounds(UNIT *ptUnit, DWORD dwHitClass, BOOL fHit, D
 	DWORD eType;
 	DWORD dwHigh;
 
-#line 4037
+#line 4058
 	D2ASSERT(ptUnit);
 	{
 		eType = ptUnit->eType;
@@ -1604,13 +1536,13 @@ void __fastcall UnitSndGetHitSounds(UNIT *ptUnit, DWORD dwHitClass, BOOL fHit, D
 		}
 	}
 }
-#line 4128
+#line 4149
 
 DWORD __fastcall UnitSndGetHitClassGroup(UNIT *ptUnit, DWORD dwHitClass)
 {
 	DWORD dwSound;
 
-#line 4169
+#line 4190
 	D2ASSERT(ptUnit);
 	dwSound = 0;
 	switch (dwHitClass & 15)
@@ -1652,7 +1584,7 @@ DWORD __fastcall UnitSndFindInstanceInGroup(UNIT *ptUnit, DWORD dwSound)
 	int nSound;
 	DWORD hInst;
 
-#line 4232
+#line 4253
 	D2ASSERT(ptUnit);
 	if (!SoundChanIsActive())
 		return 0;
@@ -1672,7 +1604,7 @@ DWORD __fastcall UnitSndGetFirstInstance(UNIT *ptUnit)
 {
 	UNITSNDNODE *ptNode;
 
-#line 4260
+#line 4281
 	D2ASSERT(ptUnit);
 	ptNode = (UNITSNDNODE *)ptUnit->field_98;
 	if (ptNode)
@@ -1839,7 +1771,7 @@ DWORD __fastcall UnitSndGetFootstepSound(UNIT *ptUnit, BOOL fRun)
 
 static __inline DWORD UnitSndLastStep(UNIT *ptUnit)
 {
-#line 4392
+#line 4413
 	D2ASSERT(ptUnit);
 	return ptUnit->dwLastStepTick;
 }
@@ -1963,7 +1895,7 @@ void __fastcall UnitSndRemoveSkillSounds(UNIT *ptUnit)
 
 static __inline BYTE UnitSndModeTaken(UNIT *ptUnit)
 {
-#line 4304
+#line 4325
 	D2ASSERT(ptUnit);
 	return ptUnit->field_90;
 }
@@ -1973,7 +1905,7 @@ static __inline UNITSNDOBJECT *UnitSndObject(UNIT *ptUnit, int nMode)
 	DWORD eUnitClass;
 
 	eUnitClass = ptUnit->dwClassId;
-#line 4778
+#line 4799
 	D2ASSERT(eUnitClass < NUM_OBJECTS && nMode < NUM_OBJECTMODES);
 	return sgaptUnitSndObjects[eUnitClass];
 }
@@ -2021,7 +1953,7 @@ static DWORD UnitSndGetObjectSound(UNIT *ptUnit, int nMode)
 	DWORD dwSound;
 
 	eUnitClass = ptUnit->dwClassId;
-#line 4798
+#line 4819
 	D2ASSERT(eUnitClass < NUM_OBJECTS && nMode < NUM_OBJECTMODES);
 	ptObject = sgaptUnitSndObjects[eUnitClass];
 	dwSound = 0;
@@ -2157,7 +2089,7 @@ static UNITSNDMONSTER *__fastcall UnitSndGetMonsterRecord(UNIT *ptUnit)
 	UNITSNDMONSTER *ptRecord;
 
 	eUnitClass = ptUnit->dwClassId;
-#line 3983
+#line 3999
 	D2ASSERT(eUnitClass < NUM_MONSTERCLASS);
 	ptRecord = sgaptUnitSndMonsters[eUnitClass];
 	if (ptRecord == &sgatUnitSndMonsters[83] && (MonsterIsUnique(ptUnit) || MonsterIsMinion(ptUnit)))
@@ -2169,28 +2101,28 @@ static UNITSNDMONSTER *__fastcall UnitSndGetMonsterRecord(UNIT *ptUnit)
 
 static UNITSNDNODE **__fastcall UnitSndList(UNIT *ptUnit)
 {
-#line 4205
+#line 4226
 	D2ASSERT(ptUnit);
 	return (UNITSNDNODE **)&ptUnit->field_98;
 }
 
 static DWORD __fastcall UnitSndGetLastSoundTick(UNIT *ptUnit)
 {
-#line 4348
+#line 4369
 	D2ASSERT(ptUnit);
 	return ptUnit->field_9c;
 }
 
 static DWORD __fastcall UnitSndGetAmbientTick(UNIT *ptUnit)
 {
-#line 4370
+#line 4391
 	D2ASSERT(ptUnit);
 	return ptUnit->field_a0;
 }
 
 static void __fastcall UnitSndSetAmbientTick(UNIT *ptUnit, DWORD dwTick)
 {
-#line 4381
+#line 4402
 	D2ASSERT(ptUnit);
 	ptUnit->field_a0 = dwTick;
 }
@@ -2211,6 +2143,7 @@ void __fastcall UnitSndPlayHitSounds(UNIT *ptUnit, DWORD dwMode, BOOL fDelay)
 	DWORD dwSound2;
 	DWORD dwDelay2;
 	DWORD dwVolume;
+	DWORD dwRate;
 
 	if (ptUnit->eType == UNIT_PLAYER)
 	{
@@ -2268,18 +2201,24 @@ void __fastcall UnitSndPlayHitSounds(UNIT *ptUnit, DWORD dwMode, BOOL fDelay)
 		UnitSndSetLastSoundTick(ptUnit, GameGetFrameNumber());
 		sgdwUnitSnd10145bf0 = GameGetFrameNumber();
 	}
+	dwRate = ptUnit->nAnimRate;
+	if (!dwRate)
+		dwRate = 1;
 	if (dwMode == 4)
 	{
 		dwSound2 = ptRecord->dwAttack1Sound2;
 		dwDelay2 = ptRecord->dwAttack1Delay2;
-		dwVolume = ptRecord->dwAttack1Volume2;
 	}
 	else
 	{
 		dwSound2 = ptRecord->dwAttack2Sound2;
 		dwDelay2 = ptRecord->dwAttack2Delay2;
-		dwVolume = ptRecord->dwAttack2Volume2;
 	}
+	dwDelay2 = ((dwDelay2 << 8) + 128) / dwRate;
+	if (dwMode == 4)
+		dwVolume = ptRecord->dwAttack1Volume2;
+	else
+		dwVolume = ptRecord->dwAttack2Volume2;
 	hInst = SoundInstCreateOrReuse(dwSound2, ptUnit, dwDelay2, 0, 0);
 	if (hInst)
 		SoundInstSetVolume(hInst, dwVolume);
@@ -2427,7 +2366,7 @@ static void __fastcall UnitSndRemoveMonsterSounds(UNIT *ptUnit)
 }
 static __inline void UnitSndSetLastSoundTick(UNIT *ptUnit, DWORD dwTick)
 {
-#line 4359
+#line 4380
 	D2ASSERT(ptUnit);
 	ptUnit->field_9c = dwTick;
 }
@@ -2771,7 +2710,7 @@ void __fastcall UnitSndPlayEventById(DWORD dwId, BYTE bType, WORD wEvent)
 
 static __inline DWORD UnitSndPaused(UNIT *ptUnit)
 {
-#line 4414
+#line 4435
 	D2ASSERT(ptUnit);
 	return ptUnit->dwSoundsPaused;
 }
@@ -2808,7 +2747,7 @@ void __fastcall UnitSndPause(UNIT *ptUnit, int nCount)
 	else if (eType == UNIT_OBJECT)
 	{
 		eUnitClass = ptUnit->dwClassId;
-#line 5621
+#line 5648
 		D2ASSERT(eUnitClass < NUM_OBJECTS);
 		ptObject = sgaptUnitSndObjects[eUnitClass];
 		if (!ptObject)
@@ -2835,7 +2774,7 @@ void __fastcall UnitSndPlayLevelSong(void)
 	if (!hRoom)
 		return;
 	eLevelId = (int)D2CommonDungeonRoomGetLevelId(hRoom);
-#line 5658
+#line 5685
 	D2ASSERT(eLevelId < NUM_LEVEL_IDS);
 	if (eLevelId == (int)sgdwUnitSnd10145c00)
 		return;

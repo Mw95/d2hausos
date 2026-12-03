@@ -30,7 +30,7 @@ void __fastcall SaveLoadNew(const char *pszName, BYTE bClass, BYTE *pbSummary, W
 	sgtSaveHeader.wLevel = 1;
 	sgtSaveHeader.dwFlags = wFlags | 1;
 	pb = pbSummary;
-	FogD2QSSocketWriteSevenBitPair(pb, 0);
+	FogD2QSSocketWriteSevenBitPair(pb, 2);
 	pb += 2;
 	for (i = 0; i < 16; i++)
 	{
@@ -81,16 +81,23 @@ BOOL __fastcall SaveLoadWrite(const char *pszName, const BYTE *pbExtra)
 	return TRUE;
 }
 
-void __fastcall SaveLoadDelete(const char *pszFileName)
+void __fastcall SaveLoadDelete(const char *pszFileName, const char *pszRealm)
 {
-	char szSave[1024];
 	char szFile[500];
 	char szPattern[500];
 	WIN32_FIND_DATAA tFind;
+	char szRealmSave[MAX_PATH];
+	char szSave[MAX_PATH];
 
 #line 210
 	D2ASSERT(*pszFileName != '\0');
-	FogSafesockGetSavePath(szSave, 1024);
+	FogSafesockGetSavePath(szSave, MAX_PATH);
+	if (pszRealm && *pszRealm)
+	{
+		StormSStrPrintf(szRealmSave, MAX_PATH, "%s%s\\", szSave, pszRealm);
+		FogSafesockCreateDirectories(szRealmSave);
+		StormSStrCopy(szSave, szRealmSave, MAX_PATH);
+	}
 	sprintf(szPattern, "%s%s.*", szSave, pszFileName);
 	while (FindFirstFileA(szPattern, &tFind) != INVALID_HANDLE_VALUE)
 	{
@@ -109,13 +116,13 @@ void __fastcall SaveLoadRead(const char *pszFileName, BYTE *pbClass, WORD *pwLev
 	DWORD nSize;
 	DWORD hFile;
 
-#line 238
+#line 247
 	D2ASSERT(*pszFileName != '\0');
 	FogSafesockGetSavePath(szSave, 1024);
 	sprintf(szPath, "%s%s.d2s", szSave, pszFileName);
 	hFile = (DWORD)FogSafesockCreateFile(szPath, GENERIC_READ, 0, 0, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, 0);
 	FogSafesockReadFile(hFile, &tHeader, sizeof(TPLAYERtSaveHeader), &nSize, 0);
-#line 255
+#line 264
 	D2ASSERT(nSize == sizeof(TPLAYERtSaveHeader));
 	*pbClass = (BYTE)tHeader.wClass;
 	if (tHeader.dwFlags & 2)
@@ -202,7 +209,7 @@ BOOL __fastcall SaveLoadSummary(const char *pszFileName, BYTE *pbSummary)
 
 	fRead = FALSE;
 	pb = pbSummary;
-#line 378
+#line 387
 	D2ASSERT(*pszFileName != '\0');
 	FogSafesockGetSavePath(szSave, 1024);
 	sprintf(szPath, "%s%s.d2s", szSave, pszFileName);
@@ -211,7 +218,7 @@ BOOL __fastcall SaveLoadSummary(const char *pszFileName, BYTE *pbSummary)
 		return FALSE;
 	if (fread(&tHeader, sizeof(TPLAYERtSaveHeader), 1, ptFile) && tHeader.dwMagic == 0xAA55AA55 && tHeader.dwVersion == 71)
 	{
-		FogD2QSSocketWriteSevenBitPair(pb, 0);
+		FogD2QSSocketWriteSevenBitPair(pb, 2);
 		pb += 2;
 		if (tHeader.abComponentGfx[0] == 0)
 		{

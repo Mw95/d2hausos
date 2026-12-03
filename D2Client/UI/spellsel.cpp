@@ -1213,14 +1213,14 @@ void __stdcall UISpellselOnLButtonDown(_PARAMS *ptMsg)
 		if (nCursorX >= nSlotX && nCursorX <= nSlotX + 48 && nCursorY >= nSlotY - 48 && nCursorY <= nSlotY)
 		{
 			MsgSendCommandTwoWords(60, (WORD)sgfSpellSelLeft, (WORD)sgtSpellSelList.anSkill[i]);
-			UIChangeState(3, 1);
+			UIChangeState(3, 1, 0);
 			sgfSpellSelLeft = 0;
 			fChosen = TRUE;
 			GameButtonsRelease();
 		}
 	}
 	if (nY <= 431 && !fChosen && UIGetState(3))
-		UIChangeState(3, 1);
+		UIChangeState(3, 1, 0);
 	ptMsg->dwHandled = 1;
 	ptMsg->dwResult = 0;
 	StormSMsgBreakHandlerChain(ptMsg);

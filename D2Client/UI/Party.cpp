@@ -51,6 +51,16 @@ static void __fastcall UIPartyDrawButtonHints(void);
 static void __fastcall UIPartyDrawHintFrame(WORD wStr1, WORD wStr2, int nX, BOOL fTwo);
 static void __fastcall UIPartyDrawBoxHints(void);
 
+PARTYREC * __fastcall UIPartyFindRow(DWORD dwUnitId)
+{
+	PARTYREC *ptRec;
+
+	for (ptRec = sgptPartyRows; ptRec; ptRec = ptRec->ptNext)
+		if (ptRec->dwUnitId == dwUnitId)
+			return ptRec;
+	return NULL;
+}
+
 void __fastcall UIPartySetHintFrameColorRed(void)
 {
 	sgbHintFrameColor = (BYTE)D2WinPaletteGetColor(255, 0, 0);
@@ -73,7 +83,7 @@ void __fastcall UIPartyFreeRows(void)
 	for (ptRec = sgptPartyRows; ptRec; ptRec = ptNext)
 	{
 		ptNext = ptRec->ptNext;
-#line 193
+#line 212
 		D2FREE2(ptRec);
 	}
 	sgptPartyRows = NULL;
@@ -105,7 +115,7 @@ void __fastcall UIPartyRebuildRows(void)
 	for (nRows = 0; ptRoster || nRows > 8; nRows++)
 	{
 		ptLast = sgptPartyRows;
-#line 257
+#line 276
 		ptRec = (PARTYREC *)D2ALLOC2(sizeof(PARTYREC));
 		memset(ptRec, 0, 205);
 		UIPartySetButton(&ptRec->atButtons[0], 1, 160, nY, sghPartyButtons, 0, 0, RosterGetButton(ptRoster));
@@ -187,12 +197,12 @@ static void UIPartyDrawOwnName(void)
 	nLength = D2LangUnicodeunicodenwidth(pszName, (int)strlen(pszName)) + 1;
 	if (nLength > 11)
 		if (nLength >= 14) D2WinFontSet(6); else D2WinFontSet(0);
-#line 447
+#line 466
 	pwszName = (WORD *)D2ALLOC2(2 * nLength);
 	D2LangUnicodetoUnicode(pwszName, pszName, (int)nLength);
 	UICharDrawTextCentered(13, 25, 160, pwszName, 0);
 	D2WinFontSet(0);
-#line 452
+#line 471
 	D2FREE2(pwszName);
 }
 
@@ -935,7 +945,7 @@ void __stdcall UIPartyOnLButtonUp(_PARAMS *ptMsg)
 		nY = (int)CursorGetY();
 		if (nX >= 278 && nX <= 310 && nY >= 389 && nY <= 421)
 		{
-			UIChangeState(22, 1);
+			UIChangeState(22, 1, 0);
 			GameButtonsClear();
 			ptMsg->dwHandled = 1;
 			ptMsg->dwResult = 0;
@@ -1025,8 +1035,17 @@ void __stdcall UIPartyOnLButtonUp(_PARAMS *ptMsg)
 						continue;
 					if (ptRec->atButtons[i].dwButtonState != 1)
 					{
+						DWORD dwUnitId;
+						DWORD dwState;
+						PARTYREC *ptEntry;
+
+						dwUnitId = ptRec->dwUnitId;
 						RosterOnButtonPressed(ptRoster);
-						ptRec->atButtons[i].dwButtonState = RosterGetButton(ptRoster);
+						dwState = RosterGetButton(ptRoster);
+						ptEntry = UIPartyFindRow(dwUnitId);
+#line 1016
+						D2ASSERT(ptEntry != NULL);
+						ptEntry->atButtons[i].dwButtonState = dwState;
 					}
 					GameButtonsClear();
 					ptMsg->dwHandled = 1;

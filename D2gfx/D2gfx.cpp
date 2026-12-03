@@ -4,7 +4,7 @@
 #include "D2Macros.h"
 #include "D2gfxMisc.h"
 
-D2GFXOPTIONS gtGfxOptions = { FALSE, TRUE, FALSE, 100, TRUE, TRUE };
+D2GFXOPTIONS gtGfxOptions = { FALSE, TRUE, FALSE, 155, TRUE, TRUE };
 
 typedef D2GFXRENDERER * (__stdcall *PFNGFXGETRENDERER)(void);
 
@@ -73,14 +73,14 @@ DWORD __stdcall D2GfxInit(HINSTANCE hInstance, WNDPROC pfnWndProc, int nDisplayT
 	if (!ghLib)
 	{
 		wsprintfA(szMessage, "Can't find DLL: %s", sgcpszRendererDlls[nDisplayType]);
-#line 110
+#line 115
 		D2FATAL(szMessage);
 	}
 	pfnGetRenderer = (PFNGFXGETRENDERER)GetProcAddress(ghLib, MAKEINTRESOURCEA(10000));
 	if (!pfnGetRenderer)
 	{
 		wsprintfA(szMessage, "Error interfacing with Gfx DLL #%i", GetLastError());
-#line 118
+#line 123
 		D2FATAL(szMessage);
 	}
 	gpfnGraphics = pfnGetRenderer();
@@ -137,7 +137,7 @@ void __fastcall D2GfxRelease(void)
 		}
 		MessageBoxA(NULL, szText, szCaption, MB_ICONEXCLAMATION);
 	}
-#line 131
+#line 136
 	D2ASSERT(ghLib != NULL);
 	FreeLibrary(ghLib);
 	ghLib = NULL;

@@ -19,6 +19,8 @@ enum EDISPLAYTYPE
 	DISPLAYTYPE_RAVE = 7
 };
 
+#define IsDisplayTypeAccelerated(eDispType) ((eDispType) >= DISPLAYTYPE_GLIDE)
+
 struct D2GFXOPTIONS
 {
 	BOOL fPerspective;

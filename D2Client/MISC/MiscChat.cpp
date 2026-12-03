@@ -43,7 +43,7 @@ void __fastcall ChatDrawLine(void)
 	GfxDrawRect(127, 377, 385, 47, 0, 1);
 	nWidth = 0;
 	if (GameGetLeave() || UnitTestNoControlUnitOrDead())
-		UIChangeState(5, 1);
+		UIChangeState(5, 1, 0);
 	nLine = 0;
 	if (strlen(sgszChatLine) != 0)
 	{
@@ -88,7 +88,7 @@ void __fastcall ChatDrawLine(void)
 void __stdcall ChatOnLButtonDown(_PARAMS *ptMsg)
 {
 	if (HIWORD(ptMsg->dwLParam) > 431)
-		UIChangeState(5, 1);
+		UIChangeState(5, 1, 0);
 }
 
 static __inline void ChatTakeLine(void)
@@ -171,7 +171,7 @@ void __stdcall ChatOnChar(_PARAMS *ptMsg)
 		pszLine = &sgszChatLine[i];
 		if (strlen(pszLine) == 0)
 		{
-			UIChangeState(5, 1);
+			UIChangeState(5, 1, 0);
 			break;
 		}
 		if (sgwChatHistory != 8)
@@ -201,25 +201,19 @@ void __stdcall ChatOnChar(_PARAMS *ptMsg)
 		if (stricmp(pszText, "fps") == 0)
 		{
 			ClientStatsToggleBrief();
-			UIChangeState(5, 1);
-			break;
-		}
-		if (stricmp(pszText, "lagdebug") == 0)
-		{
-			ClientLagDebugToggle();
-			UIChangeState(5, 1);
+			UIChangeState(5, 1, 0);
 			break;
 		}
 		if (stricmp(pszText, "scrollhack2") == 0)
 		{
 			ScrollSetSplit(0);
-			UIChangeState(5, 1);
+			UIChangeState(5, 1, 0);
 			break;
 		}
 		if (stricmp(pszText, "scrollhack1") == 0)
 		{
 			ScrollSetSplit(1);
-			UIChangeState(5, 1);
+			UIChangeState(5, 1, 0);
 			break;
 		}
 		if (stricmp(pszText, "dumpui") == 0)
@@ -232,13 +226,13 @@ void __stdcall ChatOnChar(_PARAMS *ptMsg)
 				else
 					FogErrorManagerLog("%d is not active\n", i);
 			}
-			UIChangeState(5, 1);
+			UIChangeState(5, 1, 0);
 			break;
 		}
 		if (stricmp(pszText, "soundchaosdebug") == 0)
 		{
 			SoundInstToggleSpeech();
-			UIChangeState(5, 1);
+			UIChangeState(5, 1, 0);
 			break;
 		}
 		tMsg.bKind = 1;
@@ -253,7 +247,7 @@ void __stdcall ChatOnChar(_PARAMS *ptMsg)
 				if (ptComInt)
 					ptComInt->field_10(pszText);
 			}
-			UIChangeState(5, 1);
+			UIChangeState(5, 1, 0);
 			break;
 		}
 		if ((int)strlen(pszText) > 0)
@@ -265,11 +259,11 @@ void __stdcall ChatOnChar(_PARAMS *ptMsg)
 			else
 				MsgSendChat(&tMsg);
 		}
-		UIChangeState(5, 1);
+		UIChangeState(5, 1, 0);
 		break;
 	}
 	case VK_ESCAPE:
-		UIChangeState(5, 1);
+		UIChangeState(5, 1, 0);
 		break;
 	case VK_SPACE:
 		if (sgwChatLength < 255)

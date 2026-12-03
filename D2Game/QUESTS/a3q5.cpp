@@ -274,7 +274,7 @@ int __fastcall A3Q5OperateObject(OBJOPERATE *pObjectParam  )
 	{
 		pQuestRecord->bFlailPlaced = 1;
 		QuestsSetAll(pQuestInfo->ptGame, 10);
-#line 816
+#line 818
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)pQuestInfo->pSequence), "pQuestInfo->pSequence");
 		pQuestInfo->pSequence(pQuestInfo);
 	}
@@ -335,7 +335,7 @@ void __fastcall A3Q5Init(QUEST *pQuest  )
 	pQuest->eFilter = 21;
 	pQuest->pActiveFilter = A3Q5Active;
 	pQuest->bDoneStateMin = 6;
-#line 1025
+#line 1027
 	pQuestRecord = (A3Q5RECORD *)D2ALLOCPOOL(pQuest->ptGame->pMemPool, sizeof(A3Q5RECORD));
 	pQuest->pQuestRecord = pQuestRecord;
 	for (i = 0; i < (int)(sizeof(A3Q5RECORD) / sizeof(DWORD)); i++)
@@ -591,7 +591,7 @@ void __fastcall A3Q5UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 	int nLevel;
 	int i;
 
-#line 878
+#line 880
 	QuestsDebugMessage(pQuest->ptGame, "killed boss for quest", D2_THIS_FILE, __LINE__);
 	pQuestRecord = (A3Q5RECORD *)pQuest->pQuestRecord;
 	if (pqParam->hEventUnit->dwClassId == A3Q5_MONSTER)
@@ -642,13 +642,13 @@ void __fastcall A3Q5UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 	pQuest->bStatusFlags = 0;
 	if (pQuestRecord->bFlailPlaced)
 	{
-#line 936
+#line 938
 		QuestsSetState(pQuest, 7, D2_THIS_FILE, __LINE__);
 		QuestsSetStatus(pQuest, 13, NULL, A3Q5SendStatus, TRUE);
 	}
 	else
 	{
-#line 941
+#line 943
 		QuestsSetState(pQuest, 6, D2_THIS_FILE, __LINE__);
 		QuestsSetStatus(pQuest, 4, NULL, A3Q5SendStatus, TRUE);
 	}
@@ -725,20 +725,14 @@ BOOL __fastcall A3Q5CountItems(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	A3Q5RECORD *pQuestRecord;
 	GAMEROOM *hRoom;
 	DWORD dwLevelId;
+	void *pRecord;
 
 	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
-	if (!hRoom)
-		return FALSE;
-	dwLevelId = D2CommonDungeonRoomGetLevelId(hRoom);
-	if (!dwLevelId)
-		return FALSE;
-	if (D2CommonGetActNum(dwLevelId) != 2)
-		return FALSE;
-	pQuest = QuestsFind(ptGame, 19);
-	if (!pQuest)
+	if (!hRoom || !(dwLevelId = D2CommonDungeonRoomGetLevelId(hRoom)) || D2CommonGetActNum(dwLevelId) != 2 || !(pQuest = QuestsFind(ptGame, 19)))
 		return FALSE;
 	pQuestRecord = (A3Q5RECORD *)pQuest->pQuestRecord;
-	if (!ITEMSFindByType(hUnit, A3Q5_CODE_FLAIL1))
+	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
+	if (!D2CommonStepTestGridBit(pRecord, 18, 0) && !ITEMSFindByType(hUnit, A3Q5_CODE_FLAIL1) && !ITEMSFindByType(hUnit, A3Q5_CODE_FLAIL2))
 		pQuestRecord->nFlail1DropCount++;
 	if (!ITEMSFindByType(hUnit, A3Q5_CODE_BOX))
 		pQuestRecord->nCubeDropCount++;

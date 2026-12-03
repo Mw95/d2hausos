@@ -96,17 +96,16 @@ void __fastcall SUnitMsgSendUnit(GAME *ptGame  , UNIT *hUnit , CLIENT *ptClient 
 		eMode = (int)hUnit->dwMode;
 		if (!(hUnit->dwFlags0 & MONFLAG_SEQUENCE))
 			eMode = MMODE_NEUTRAL;
-		else
+		else if (eMode == MMODE_SEQUENCE)
 		{
-#line 97
-			D2ASSERT(eMode != MMODE_SEQUENCE);
+			FogErrorManagerLog(" ----- RJS NOTE: Would have crashed, see code at UnitNewToClient. MC: %u", hUnit->dwClassId);
+			eMode = MMODE_NEUTRAL;
 		}
 		if (MonsterUniqueHasMods(ptUnique) || MonsterHasComponents(hUnit) || (hUnit->dwFlags0 & MONFLAG_FULL))
 		{
 			SCmdSendMonster(ptClient, hUnit, (BYTE)eMode);
-			SUnitMsgSendStates(hUnit, ptClient, TRUE);
-			break;
 		}
+		else
 		{
 			int nLife;
 			int nMaxLife;
@@ -137,7 +136,7 @@ void __fastcall SUnitMsgSendUnit(GAME *ptGame  , UNIT *hUnit , CLIENT *ptClient 
 		{
 			pInventory = hUnit->ptInventory;
 			hPlayer = SUnitFind(ptGame, UNIT_PLAYER, D2CommonINVENTORYGetOwnerId(pInventory));
-#line 136
+#line 143
 			D2ASSERT(hPlayer);
 			SCmdSendCorpseOwner(ptClient, hPlayer, hUnit, (hUnit->dwFlags >> 12) & 1);
 		}
@@ -259,12 +258,12 @@ void __fastcall SUnitMsgSendOverlay(UNIT *hUnit  , CLIENT *ptClient )
 	hList = (void *)D2CommonStatsFindListByMask(hUnit, 128);
 	if (!hList)
 		return;
-	dwValue = D2CommonStatsListGetValueB(hList, 176);
+	dwValue = D2CommonStatsListGetValueB(hList, 178);
 	nOverlay = dwValue & 255;
 	nFrames = (int)dwValue >> 8;
-#line 323
+#line 330
 	D2ASSERT(nOverlay >= 0 && nOverlay < NUM_OVERLAY_CLASSES);
-#line 326
+#line 333
 	D2ASSERT(nFrames < 256);
 	SCmdSendOverlay(ptClient, (BYTE)hUnit->eType, hUnit->dwId, (BYTE)nOverlay, (BYTE)nFrames);
 }

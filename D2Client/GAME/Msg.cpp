@@ -1,23 +1,15 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Client\\GAME\\Msg.cpp"
 #include "../D2Client.h"
 #include "D2Macros.h"
-
+extern int gnMsgUnused01; extern int gnMsgUnused02; extern int gnMsgUnused03; extern int gnMsgUnused04; extern int gnMsgUnused05; extern int gnMsgUnused06; extern int gnMsgUnused07; extern int gnMsgUnused08; extern int gnMsgUnused09; extern int gnMsgUnused10; extern int gnMsgUnused11; extern int gnMsgUnused12; extern int gnMsgUnused13; extern int gnMsgUnused14; extern int gnMsgUnused15; extern int gnMsgUnused16; extern int gnMsgUnused17; extern int gnMsgUnused18; extern int gnMsgUnused19; extern int gnMsgUnused20; extern int gnMsgUnused21; extern int gnMsgUnused22; extern int gnMsgUnused23; extern int gnMsgUnused24; extern int gnMsgUnused25; extern int gnMsgUnused26; extern int gnMsgUnused27; extern int gnMsgUnused28;
 extern char sgszServer[260];
 extern char sgszServerType4[260];
 extern DWORD sgdwGameList;
 DWORD sgdwPingTick = 0;
 int sgnProgress = 0;
-DWORD sgadwMsg1012ef20[2] = { 0 };
-DWORD sgdwConnectFailed = 0;
-DWORD sgdwConnectTick = 0;
-DWORD sgdwLeaveTick = 0;
-BOOL sgfLocalServer = 0;
+DWORD sgadwMsg1012ef20[1] = { 0 };
 extern DWORD sgdwMsgBytes;
 extern DWORD sgdwMsgCount;
-
-BOOL __stdcall MsgUpdateJoinedGame(DWORD dwCount);
-BOOL __stdcall MsgUpdateConnect(DWORD dwCount);
-BOOL __stdcall MsgConnLeaveIdle(DWORD dwCount);
 
 #define D2NET_MAX_MESSAGE_SIZE	512
 #define MSG_SAVEPIECE			255
@@ -617,139 +609,4 @@ void __fastcall MsgSendChat(const CMSG_NAMED *ptRecord)
 	else
 		tMsg.szName[0] = '\0';
 	MsgSend(&tMsg, sizeof(CMSG_NAMED));
-}
-
-BOOL __stdcall MsgUpdateJoinedGame(DWORD dwCount)
-{
-	BYTE abBuffer[512];
-	if (!D2gfxWindowUpdateMinimized())
-	{
-		if (GetTickCount() - sgdwConnectTick > 10000)
-		{
-			GameLeaveWithReason(6);
-			sgfServerSessionOpen = FALSE;
-			sgdwConnectFailed = 1;
-			return TRUE;
-		}
-		if (!D2NetGetRemoteConnection())
-			return TRUE;
-	}
-	SCmdDispatchSysMsg(abBuffer, D2NetGetCltSysMsg(abBuffer, 512));
-	return sgfServerSessionOpen != 0;
-}
-
-DWORD __fastcall MsgInitLocalServer(void)
-{
-	sgfLocalServer = TRUE;
-	return D2gameGameServerInit();
-}
-
-DWORD __fastcall MsgShutdownLocalServer(void)
-{
-	if (!sgfLocalServer)
-		return 0;
-	sgfLocalServer = FALSE;
-	return D2gameGameListFree();
-}
-
-DWORD __fastcall MsgTestConnectFailed(void)
-{
-	return sgdwConnectFailed;
-}
-
-BOOL __stdcall MsgUpdateConnect(DWORD dwCount)
-{
-	DWORD dwState;
-
-	if (!(D2gfxWindowUpdateMinimized()))
-	{
-		dwState = D2NetClientPollConnect();
-		if (!dwState)
-		{
-			GameLeaveWithReason(6);
-			sgfServerSessionOpen = FALSE;
-			sgdwConnectFailed = 1;
-			return TRUE; }
-		return dwState == 2; }
-	return FALSE;
-}
-
-BOOL __fastcall MsgConnConnect(DWORD dwType, const char *pszAddress)
-{
-	D2NetClientInit(dwType, pszAddress);
-	ClientPump(MsgUpdateConnect);
-	return TRUE;
-}
-
-int __fastcall ClientJoinMode(void)
-{
-	sgfServerSessionOpen = FALSE;
-	if (gnGameType == 0)
-	{
-		(void)D2NetServerInit(1, 1);
-		D2NetClientInit(1, 0);
-		ClientPump(MsgUpdateConnect);
-		D2NetServerSetBlocking(0);
-		D2gameGameSetDataTable(&sgtGameDataTbl, &sgdwGameList);
-		sgfLocalServer = TRUE;
-		D2gameGameServerInit();
-	}
-	else if (gnGameType == 1)
-	{
-		(void)D2NetServerInit(2, 1);
-		D2NetClientInit(2, 0);
-		ClientPump(MsgUpdateConnect);
-		D2NetServerSetBlocking(0);
-		D2gameGameSetDataTable(&sgtGameDataTbl, &sgdwGameList);
-		sgfLocalServer = TRUE;
-		D2gameGameServerInit();
-	}
-	else if (gnGameType == 4)
-	{
-		D2NetClientInit(0, sgszServerType4);
-		ClientPump(MsgUpdateConnect);
-	}
-	else if (gnGameType == 6)
-	{
-		(void)D2NetServerInit(0, 1);
-		D2NetServerSetMaxConnections(8);
-		D2NetServerSetBlocking(0);
-		D2NetClientInit(0, sgszServer);
-		ClientPump(MsgUpdateConnect);
-		D2gameGameSetDataTable(&sgtGameDataTbl, &sgdwGameList);
-		sgfLocalServer = TRUE;
-		D2gameGameServerInit();
-	}
-	else
-	{
-		D2NetClientInit(0, sgszServer);
-		ClientPump(MsgUpdateConnect);
-	}
-	sgdwConnectTick = GetTickCount();
-	sgdwConnectFailed = 0;
-	ClientPump(MsgUpdateJoinedGame);
-	return ClientAppModePop();
-}
-
-BOOL __stdcall MsgConnLeaveIdle(DWORD dwCount)
-{
-	BYTE abBuffer[512];
-
-	D2gfxWindowUpdateMinimized();
-	if (gnGameType == 0 || gnGameType == 1)
-		D2gameGameProcessMessages();
-	SCmdDispatchSysMsg(abBuffer, D2NetGetCltSysMsg(abBuffer, sizeof(abBuffer)));
-	if (GetTickCount() - sgdwLeaveTick > 10000)
-		return TRUE;
-	return sgfServerSessionOpen == 0;
-}
-
-int __fastcall ClientLeaveMode(void)
-{
-	sgdwLeaveTick = GetTickCount();
-	ClientPump(MsgConnLeaveIdle);
-	D2NetClientClose();
-	if (gnGameType == 0 || gnGameType == 1 || gnGameType == 6)
-		D2NetServerShutdown();
-	return ClientAppModePop();
 }

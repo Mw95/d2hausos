@@ -1,8 +1,8 @@
 void __fastcall D2WinOrdinal10034(void) { }
-void __fastcall D2WinOrdinal10164(int a0) { }
+void __fastcall D2WinOrdinal10164(int a0, int a1) { }
 void __stdcall D2WinCutsceneCloseWindow(int a0) { }
 void __fastcall D2WinCutsceneCreateWindow(void) { }
-void __fastcall D2WinOrdinal10165(int a0) { }
+void __fastcall D2WinOrdinal10165(int a0, int a1) { }
 void __fastcall D2WinOrdinal10166(void) { }
 void __fastcall D2WinOrdinal10012(void) { }
 void __stdcall D2WinOrdinal10003(int a0) { }

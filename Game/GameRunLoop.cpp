@@ -37,7 +37,7 @@ int __fastcall GameRunLoop(HINSTANCE hInstance, INIT_PARAMS *pOptions, int nMode
 	FogD2QSSocketNop();
 	if (sgnMode != MODE_SERVER)
 	{
-		if (!D2WinArchiveOpenInstalled() || !D2WinArchiveOpenPlayDisc(D2WinArchiveAskPlayDiscRaw))
+		if (!D2WinArchiveOpenInstalled() || !D2WinArchiveOpenPlayDisc(D2WinArchiveAskPlayDiscRaw, FALSE))
 		{
 			D2WinArchiveCloseAll();
 			return 0;

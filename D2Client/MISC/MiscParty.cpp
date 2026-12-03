@@ -337,7 +337,7 @@ void __fastcall PartyDrawIcons(void)
 		fDrawn = TRUE;
 	}
 	if (!fDrawn)
-		UIChangeState(19, 1);
+		UIChangeState(19, 1, 0);
 }
 
 static void __fastcall PartyDrawLifeBar(DWORD dwId, int nX, DWORD dwPetType)
@@ -425,10 +425,10 @@ void __fastcall PartyUpdatePanel(void)
 	if (fShow)
 	{
 		if (!UIGetState(19))
-			UIChangeState(19, 0);
+			UIChangeState(19, 0, 0);
 	}
 	else if (UIGetState(19))
-		UIChangeState(19, 1);
+		UIChangeState(19, 1, 0);
 }
 
 void __stdcall PartyOnKeySelectUnit(_PARAMS *ptMsg)

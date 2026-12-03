@@ -86,7 +86,7 @@ void __fastcall LngFree(void)
 
 BOOL __stdcall LngLoadString(DWORD dwId, char *pszBuffer, int nSize)
 {
-#line 122
+#line 129
 	D2ASSERT(sghLNGInstance);
 	if (!StormSErrGetErrorStr(dwId, pszBuffer, nSize))
 	{

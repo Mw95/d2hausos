@@ -1224,3 +1224,38 @@ static void __fastcall SkillsOnDelayEnd(UNIT *ptUnit, DWORD dwUnused2)
 		return;
 	}
 }
+
+void __fastcall SkillsAdjustBonusByPage(UNIT *hUnit, int nDelta, DWORD dwElemType, BYTE bSkillPage)
+{
+	SKILLHEAD *hSkillInfo;
+	DWORD hSkill;
+	DWORD hNext;
+	DWORD nSkillId;
+	SKILLSTXT *ptSkill;
+	BOOL fApply;
+
+#line 1405
+	D2ASSERT(hUnit);
+#line 1406
+	D2ASSERT(nDelta != 0);
+	hSkillInfo = hUnit->field_c8;
+#line 1408
+	D2ASSERT(hSkillInfo);
+	for (hSkill = D2CommonSkillsHeadGetFirst(hSkillInfo); hSkill; hSkill = hNext)
+	{
+		hNext = D2CommonSkillsNodeGetNext(hSkill);
+		nSkillId = D2CommonSkillsGetNodeType(hSkill);
+		fApply = TRUE;
+		if ((int)D2CommonSkillsCalcNodeLevel(hUnit, hSkill, 1) <= 0)
+			fApply = FALSE;
+		if (!D2CommonSkillsTestIdFlag(nSkillId))
+			fApply = FALSE;
+		ptSkill = (SKILLSTXT *)D2CommonDataTblsGetSkill(nSkillId);
+#line 1425
+		D2ASSERT(ptSkill);
+		if (dwElemType && ptSkill->EType != dwElemType)
+			fApply = FALSE;
+		if ((bSkillPage == 4 || ptSkill->skillpage == bSkillPage) && fApply)
+			D2CommonSkillsAdjustBonusByKey(hUnit, nSkillId, nDelta);
+	}
+}

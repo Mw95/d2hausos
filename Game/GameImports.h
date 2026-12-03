@@ -51,7 +51,7 @@ extern "C" DWORD __stdcall D2WinOrdinal10001(DWORD, DWORD);
 extern "C" DWORD __fastcall D2WinOrdinal10002(void);
 extern "C" DWORD __fastcall D2WinOrdinal10032(void);
 extern "C" DWORD __fastcall D2WinOrdinal10033(void);
-extern "C" DWORD __fastcall D2WinOrdinal10164(DWORD);
+extern "C" DWORD __fastcall D2WinOrdinal10164(DWORD, DWORD);
 extern "C" DWORD __fastcall D2WinOrdinal10167(void);
 #define D2WinCreateWindow(dwInstance, dwDisplayType, dwWindowed, dwAllowCompressed)     \
 	D2WinOrdinal10000((DWORD)(dwInstance), (DWORD)(dwDisplayType), (DWORD)(dwWindowed), \
@@ -64,8 +64,8 @@ extern "C" DWORD __fastcall D2WinOrdinal10167(void);
 	D2WinOrdinal10032()
 #define D2WinArchiveOpenInstalled() \
 	((BOOL)D2WinOrdinal10033())
-#define D2WinArchiveOpenPlayDisc(pfnRetry) \
-	((BOOL)D2WinOrdinal10164((DWORD)(pfnRetry)))
+#define D2WinArchiveOpenPlayDisc(pfnRetry, fCdRom) \
+	((BOOL)D2WinOrdinal10164((DWORD)(pfnRetry), (DWORD)(fCdRom)))
 #define D2WinArchiveAskPlayDiscRaw D2WinOrdinal10167
 
 extern "C" DWORD __fastcall D2gfxOrdinal10001(void);

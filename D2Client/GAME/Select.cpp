@@ -372,7 +372,12 @@ void __fastcall SelectUpdateUnderCursor(void)
 			eBest = ptBest->eType;
 			nRankUnit = sganSelectOrder[eType];
 			nRankBest = sganSelectOrder[eBest];
-			if (eType == UNIT_MONSTER && D2CommonMonsterUnitTestFieldC(ptUnit))
+			if (eType == UNIT_PLAYER)
+			{
+				if (UnitIsDead(ptUnit))
+					nRankUnit = 1;
+			}
+			else if (eType == UNIT_MONSTER && D2CommonMonsterUnitTestFieldC(ptUnit))
 				nRankUnit = -8;
 			if (eBest == UNIT_MONSTER && D2CommonMonsterUnitTestFieldC(ptBest))
 				nRankBest = -8;

@@ -171,7 +171,7 @@ void __fastcall A3Q6Init(QUEST *pQuest  )
 	pQuest->eFilter = 22;
 	pQuest->bDoneStateMin = 6;
 	pQuest->pActiveFilter = A3Q6Active;
-#line 888
+#line 894
 	pQuestRecord = (A3Q6RECORD *)D2ALLOCPOOL(pQuest->ptGame->pMemPool, sizeof(A3Q6RECORD));
 	pQuest->pQuestRecord = pQuestRecord;
 	for (i = 0; i < (int)(sizeof(A3Q6RECORD) / sizeof(DWORD)); i++)
@@ -446,6 +446,19 @@ void __fastcall A3Q6NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
 	QuestsTextMessage(pqParam->ptGame, pqParam->hPlayer, pqParam->hEventUnit);
 }
 
+static __inline void *A3Q6RecordI(UNIT *hPlayer, GAME *ptGame)
+{
+	return ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
+}
+
+static __inline void A3Q6CreditKillerI(GAME *ptGame, UNIT *hUnit, void *pRecord)
+{
+	D2CommonQuestRecordSetBit(pRecord, 22, 13);
+	D2CommonQuestRecordSetBit(pRecord, 22, 0);
+	D2CommonQuestRecordSetBit(pRecord, 22, 11);
+	ClientSetStep(SUnitGetClient(hUnit), 3, ptGame->bDifficultyLevel);
+}
+
 void __fastcall A3Q6UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A3Q6RECORD *pQuestRecord;
@@ -453,8 +466,6 @@ void __fastcall A3Q6UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 	MISSOBJECTSTXT *ptObjectTxt;
 	int nLevel;
 	int i;
-	GAME *ptGame;
-	void *pRecord;
 
 #line 617
 	QuestsDebugMessage(pQuest->ptGame, "killed boss for quest", D2_THIS_FILE, __LINE__);
@@ -464,12 +475,12 @@ void __fastcall A3Q6UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 	pQuest->pCallback[10] = A2Q5PlayerDone;
 	if (pQuest->bActive)
 	{
-		if (pqParam->hPlayer)
+		if (pqParam->hPlayer && !D2CommonStepTestGridBit(A3Q6RecordI(pqParam->hPlayer, pQuest->ptGame), 22, 0))
 		{
-			ptGame = pQuest->ptGame;
-			pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(pqParam->hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
-			if (!D2CommonStepTestGridBit(pRecord, 22, 0))
-				QuestsDropItem(pQuest, pqParam, 62);
+			QuestsDropItem(pQuest, pqParam, 62);
+			if (!D2CommonStepTestGridBit(A3Q6RecordI(pqParam->hPlayer, pQuest->ptGame), 22, 11))
+				((A3Q6RECORD *)pQuest->pQuestRecord)->nCreditedPlayers++;
+			A3Q6CreditKillerI(pqParam->ptGame, pqParam->hPlayer, A3Q6RecordI(pqParam->hPlayer, pQuest->ptGame));
 		}
 		SUnitIterate(pqParam->ptGame, 0, pqParam->hEventUnit, A3Q6CreditInAct);
 		SUnitIterate(pqParam->ptGame, 0, pqParam->hEventUnit, A3Q6FlagParty);

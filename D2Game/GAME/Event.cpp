@@ -16,7 +16,7 @@
 #include "../UNIT/SUnitDmg.h"
 #include "FogImports.h"
 
-#define NUM_EVENTS				13
+#define NUM_EVENTS				14
 #define EVENT_LIST_NONE			(-1)
 #define EVENT_UNREGISTERED_FLAG	2
 #define EVENT_RUN_AI			2
@@ -385,15 +385,15 @@ void __fastcall EventUnitFree(GAME *ptGame, UNIT *hUnit)
 	EVENT *ptNext;
 
 	ptUnitEvents = UnitGetEventList(hUnit);
-#line 350
-	D2ASSERT(ptUnitEvents);
+	if (!ptUnitEvents)
+		return;
 	for (ptEvent = *ptUnitEvents; ptEvent; ptEvent = ptNext)
 	{
 		ptNext = ptEvent->ptUnitNext;
 		EventRemove(ptGame, ptEvent);
 		ptEvent->hUnit = NULL;
 	}
-#line 361
+#line 363
 	D2FREEPOOL(ptGame->pMemPool, ptUnitEvents);
 	UnitSetEventList(hUnit, NULL);
 }
@@ -411,7 +411,7 @@ static void __fastcall EventRunPlayers(GAME *ptGame, GAMEEVENTLIST *ptGameEventL
 			if (ptEvent->nFrame != ptGame->nFrame)
 				continue;
 			ptEvent->dwFlags |= EVENT_FLAG_EXPIRE;
-#line 388
+#line 390
 			D2ASSERT(!(ptEvent->dwFlags & EVENT_UNREGISTERED_FLAG));
 			PlrModeEvent(ptGame, ptEvent->hUnit, ptEvent->eEventType);
 			if (ptEvent->dwFlags & EVENT_FLAG_EXPIRE)
@@ -422,7 +422,7 @@ static void __fastcall EventRunPlayers(GAME *ptGame, GAMEEVENTLIST *ptGameEventL
 	for (ptEvent = ptFirst; ptEvent; ptEvent = ptGameEventList->ptCurrent)
 	{
 		ptGameEventList->ptCurrent = ptEvent->ptNext;
-#line 406
+#line 408
 		D2ASSERT(!(ptEvent->dwFlags & EVENT_UNREGISTERED_FLAG));
 		PlrModeEvent(ptGame, ptEvent->hUnit, ptEvent->eEventType);
 	}
@@ -441,7 +441,7 @@ static void __fastcall EventRunMonsters(GAME *ptGame, GAMEEVENTLIST *ptGameEvent
 			if (ptEvent->nFrame != ptGame->nFrame)
 				continue;
 			ptEvent->dwFlags |= EVENT_FLAG_EXPIRE;
-#line 431
+#line 433
 			D2ASSERT(!(ptEvent->dwFlags & EVENT_UNREGISTERED_FLAG));
 			MonsterModeProcessEvent(ptGame, ptEvent->hUnit, ptEvent->eEventType);
 			if (ptEvent->dwFlags & EVENT_FLAG_EXPIRE)
@@ -452,7 +452,7 @@ static void __fastcall EventRunMonsters(GAME *ptGame, GAMEEVENTLIST *ptGameEvent
 	for (ptEvent = ptFirst; ptEvent; ptEvent = ptGameEventList->ptCurrent)
 	{
 		ptGameEventList->ptCurrent = ptEvent->ptNext;
-#line 449
+#line 451
 		D2ASSERT(!(ptEvent->dwFlags & EVENT_UNREGISTERED_FLAG));
 		MonsterModeProcessEvent(ptGame, ptEvent->hUnit, ptEvent->eEventType);
 	}
@@ -471,7 +471,7 @@ static void __fastcall EventRunObjects(GAME *ptGame, GAMEEVENTLIST *ptGameEventL
 			if (ptEvent->nFrame != ptGame->nFrame)
 				continue;
 			ptEvent->dwFlags |= EVENT_FLAG_EXPIRE;
-#line 474
+#line 476
 			D2ASSERT(!(ptEvent->dwFlags & EVENT_UNREGISTERED_FLAG));
 			ObjectModeEvent(ptGame, ptEvent->hUnit, ptEvent->eEventType);
 			if (ptEvent->dwFlags & EVENT_FLAG_EXPIRE)
@@ -482,7 +482,7 @@ static void __fastcall EventRunObjects(GAME *ptGame, GAMEEVENTLIST *ptGameEventL
 	for (ptEvent = ptFirst; ptEvent; ptEvent = ptGameEventList->ptCurrent)
 	{
 		ptGameEventList->ptCurrent = ptEvent->ptNext;
-#line 492
+#line 494
 		D2ASSERT(!(ptEvent->dwFlags & EVENT_UNREGISTERED_FLAG));
 		ObjectModeEvent(ptGame, ptEvent->hUnit, ptEvent->eEventType);
 	}
@@ -501,7 +501,7 @@ static void __fastcall EventRunMissiles(GAME *ptGame, GAMEEVENTLIST *ptGameEvent
 			if (ptEvent->nFrame != ptGame->nFrame)
 				continue;
 			ptEvent->dwFlags |= EVENT_FLAG_EXPIRE;
-#line 517
+#line 519
 			D2ASSERT(!(ptEvent->dwFlags & EVENT_UNREGISTERED_FLAG));
 			MissModeRun(ptGame, ptEvent->hUnit, ptEvent->eEventType);
 			if (ptEvent->dwFlags & EVENT_FLAG_EXPIRE)
@@ -512,7 +512,7 @@ static void __fastcall EventRunMissiles(GAME *ptGame, GAMEEVENTLIST *ptGameEvent
 	for (ptEvent = ptFirst; ptEvent; ptEvent = ptGameEventList->ptCurrent)
 	{
 		ptGameEventList->ptCurrent = ptEvent->ptNext;
-#line 535
+#line 537
 		D2ASSERT(!(ptEvent->dwFlags & EVENT_UNREGISTERED_FLAG));
 		MissModeRun(ptGame, ptEvent->hUnit, ptEvent->eEventType);
 	}
@@ -531,7 +531,7 @@ static void __fastcall EventRunItems(GAME *ptGame, GAMEEVENTLIST *ptGameEventLis
 			if (ptEvent->nFrame != ptGame->nFrame)
 				continue;
 			ptEvent->dwFlags |= EVENT_FLAG_EXPIRE;
-#line 560
+#line 562
 			D2ASSERT(!(ptEvent->dwFlags & EVENT_UNREGISTERED_FLAG));
 			ITEMSModeRunEvent(ptGame, ptEvent->hUnit, ptEvent->eEventType);
 			if (ptEvent->dwFlags & EVENT_FLAG_EXPIRE)
@@ -542,7 +542,7 @@ static void __fastcall EventRunItems(GAME *ptGame, GAMEEVENTLIST *ptGameEventLis
 	for (ptEvent = ptFirst; ptEvent; ptEvent = ptGameEventList->ptCurrent)
 	{
 		ptGameEventList->ptCurrent = ptEvent->ptNext;
-#line 578
+#line 580
 		D2ASSERT(!(ptEvent->dwFlags & EVENT_UNREGISTERED_FLAG));
 		ITEMSModeRunEvent(ptGame, ptEvent->hUnit, ptEvent->eEventType);
 	}
@@ -576,7 +576,7 @@ static void __fastcall EventListRunType(GAME *ptGame, int eUnitType)
 		EventRunItems(ptGame, ptGameEventList, ptGameEventList->aptFrame[EVENT_LIST_ITEM][ptGameEventList->nSlot], TRUE);
 		return;
 	}
-#line 622
+#line 624
 	D2FATAL("Got unhandled unit type!");
 }
 
@@ -585,12 +585,12 @@ void __fastcall EventListCreate(GAME *ptGame)
 	GAMEEVENTLIST *ptGameEventList;
 	int i;
 
-#line 631
+#line 633
 	ptGameEventList = (GAMEEVENTLIST *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(GAMEEVENTLIST));
 	for (i = 0; i < (int)(sizeof(GAMEEVENTLIST) / sizeof(DWORD)); i++)
 		((DWORD *)ptGameEventList)[i] = 0;
 	EventHeaderInit(&ptGameEventList->tHeader);
-#line 634
+#line 636
 	D2ASSERT(! ptGame->hEvents);
 	ptGame->hEvents = ptGameEventList;
 }
@@ -605,10 +605,10 @@ void __fastcall EventListFree(GAME *ptGame)
 	for (ptHeader = ptGameEventList->tHeader.ptNext; ptHeader; ptHeader = ptNext)
 	{
 		ptNext = ptHeader->ptNext;
-#line 647
+#line 649
 		D2FREEPOOL(ptGame->pMemPool, ptHeader);
 	}
-#line 650
+#line 652
 	D2FREEPOOL(ptGame->pMemPool, ptGameEventList);
 	ptGame->hEvents = NULL;
 }
@@ -640,7 +640,7 @@ int __fastcall EventGetFirstFrame(GAME *ptGame, UNIT *hUnit, int eEventType)
 		for (ptEvent = *hUnitEvents; ptEvent; ptEvent = ptNext)
 		{
 			ptNext = ptEvent->ptUnitNext;
-#line 689
+#line 691
 			D2ASSERT(ptEvent->hUnit == hUnit);
 			if (ptEvent->eEventType == eEventType && ptEvent->nFrame > 0 && (ptEvent->nFrame < nFrame || !nFrame))
 				nFrame = ptEvent->nFrame;

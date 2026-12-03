@@ -260,7 +260,7 @@ static __inline void ItemTblsAddCodeNode(DWORD dwItem)
 {
 	PTITEMCODENODE ptNode;
 
-#line 2246
+#line 2245
 	ptNode = (PTITEMCODENODE)D2ALLOCPOOL(NULL, sizeof(ITEMCODENODE));
 	ptNode->ptItemStats = &sgtItemStatsDataTblDesc.ptItemStats[dwItem];
 	ptNode->dwCode = ptNode->ptItemStats->code;
@@ -1423,16 +1423,13 @@ void __fastcall ItemTblsLoadLowQualityItems(void *pBuffer, int nBufferSize)
 	};
 	int nRows;
 	PTLOWQUALITYITEMSTXT ptLowQualityItems;
+	void *pString;
 	DWORD i;
-	DWORD j;
 
 	ptLowQualityItems = (PTLOWQUALITYITEMSTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nRows, sizeof(LOWQUALITYITEMSTXT));
+	pString = NULL;
 	for (i = 0; i < (DWORD)nRows; i++)
-	{
-		for (j = 0; j < 32 / sizeof(DWORD); j++)
-			((DWORD *)ptLowQualityItems[i].wszName)[j] = 0;
-		(void)D2LangUnicodestrncpy(ptLowQualityItems[i].wszName, D2LangStrGetStringByKey(ptLowQualityItems[i].Name), 31);
-	}
+		ptLowQualityItems[i].wNameString = D2LangStrGetStringIndexByKey(ptLowQualityItems[i].Name, &pString);
 	sgtLowQualityItemModsDataTblDesc.nSize = nRows;
 	sgtLowQualityItemModsDataTblDesc.ptItemMods = ptLowQualityItems;
 }
@@ -1453,10 +1450,10 @@ PTLOWQUALITYITEMSTXT __stdcall ItemTblsGetLowQualityItem(int nIndex)
 
 	if (nIndex < sgtLowQualityItemModsDataTblDesc.nSize && nIndex != -1)
 	{
-#line 1984
+#line 1983
 		D2ASSERT(sgtLowQualityItemModsDataTblDesc.ptItemMods);
 		ptRow = sgtLowQualityItemModsDataTblDesc.ptItemMods + nIndex;
-#line 1985
+#line 1984
 		D2ASSERT((sgtLowQualityItemModsDataTblDesc.ptItemMods + nIndex));
 		return ptRow;
 	}
@@ -1511,10 +1508,10 @@ PTITEMRATIOTXT __stdcall ItemTblsGetItemRatio(DWORD dwItemClassIndex, DWORD dwUn
 	D2_OPAQUE(nRatioIndex);
 	if (nRatioIndex < sgtItemRatioDataTblDesc.nSize && nRatioIndex >= 0)
 	{
-#line 2060
+#line 2059
 		D2ASSERT(sgtItemRatioDataTblDesc.ptItemMods);
 		ptRow = sgtItemRatioDataTblDesc.ptItemMods + nRatioIndex;
-#line 2061
+#line 2060
 		D2ASSERT((sgtItemRatioDataTblDesc.ptItemMods + nRatioIndex));
 		return ptRow;
 	}
@@ -1536,7 +1533,7 @@ PTITEMSTATCOSTTXT __fastcall ItemTblsLoadItemStatCost(void *pBuffer, int nBuffer
 
 	ptItemStatCost = (PTITEMSTATCOSTTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nSize, sizeof(ITEMSTATCOSTTXT));
 	gnItemStatCost = nSize;
-#line 2096
+#line 2095
 	D2ASSERT(nSize == NUM_STATS);
 	gptItemStatCostTxt = ptItemStatCost;
 	return ptItemStatCost;
@@ -1570,7 +1567,7 @@ void __fastcall ItemTblsLoadGamble(void *pBuffer, int nBufferSize)
 	ptGamble = (PTGAMBLETXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nRows, sizeof(GAMBLETXT));
 	if (nRows)
 	{
-#line 2152
+#line 2151
 		gpnGambleItems = (int *)D2ALLOCPOOL(NULL, nRows * sizeof(int));
 	}
 	else
@@ -1592,7 +1589,7 @@ void __fastcall ItemTblsFreeGamble(void)
 {
 	if (gpnGambleItems)
 	{
-#line 2182
+#line 2181
 		D2FREEPOOL(NULL, gpnGambleItems);
 		gpnGambleItems = NULL;
 		gnGambleItems = 0;
@@ -1623,6 +1620,6 @@ static void __fastcall ItemTblsFreeCodeNode(PTITEMCODENODE ptNode)
 		ItemTblsFreeCodeNode(ptNode->ptLower);
 	if (ptNode->ptHigher)
 		ItemTblsFreeCodeNode(ptNode->ptHigher);
-#line 2271
+#line 2270
 	D2FREEPOOL(NULL, ptNode);
 }

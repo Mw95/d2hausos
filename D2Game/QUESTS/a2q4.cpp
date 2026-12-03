@@ -203,7 +203,7 @@ void __fastcall A2Q4Init(QUEST *pQuest  )
 	pQuest->pCallback[QUESTCALLBACK_PLAYERSTARTEDGAME] = A2Q4PlayerStarted;
 	pQuest->bCallbacksEnabled = 1;
 	pQuest->bState = 0;
-#line 995
+#line 998
 	pQuest->pQuestRecord = D2ALLOCPOOL(pQuest->ptGame->pMemPool, sizeof(A2Q4RECORD));
 	pQuest->eFilter = 12;
 	pQuest->pStatusFilter = NULL;
@@ -289,11 +289,11 @@ void __fastcall A2Q4NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
 			pQuest->bStatusFlags = 0;
 			QuestsSetStatus(pQuest, 5, NULL, A2Q4SendStatus, FALSE);
 		}
-		if (!pQuestRecord->bPortalToLevel46Opened)
+		if (!pQuestRecord->bPortalToLevel46Opened && (GAMEROOM *)D2CommonUnitGetPathRoom(pqParam->hPlayer) == pQuestRecord->hTomeRoom)
 		{
 			hRoom = NULL;
 			D2CommonUnitGetPosition(pqParam->hPlayer, &tCoord);
-			QuestsFindSpot((GAMEROOM *)D2CommonUnitGetPathRoom(pqParam->hPlayer), &tCoord, 2, 40465, &hRoom);
+			QuestsFindSpot(pQuestRecord->hTomeRoom, &tCoord, 2, 40465, &hRoom);
 			if (hRoom && SkillsOpenPortal(pQuest->ptGame, pqParam->hPlayer, hRoom, (int)tCoord.dwX, (int)tCoord.dwY, LEVEL_ACT_2_VALLEY_OF_THE_KINGS, 0, 60, 0))
 			{
 				pQuestRecord->bPortalToLevel46Opened = 1;
@@ -305,7 +305,7 @@ void __fastcall A2Q4NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
 	{
 		if (wMessage != 373)
 			return;
-#line 479
+#line 482
 		QuestsSetState(pQuest, 2, D2_THIS_FILE, __LINE__);
 		pQuestRecord->bStatus2Pending = 1;
 		pQuestRecord->bBlockerMode2Set = 1;
@@ -327,7 +327,7 @@ void __fastcall A2Q4NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
 	}
 	if (wNpcClass == 201 && wMessage == 377)
 	{
-#line 487
+#line 490
 		QuestsSetState(pQuest, 3, D2_THIS_FILE, __LINE__);
 		QuestsTextMessage(pqParam->ptGame, pqParam->hPlayer, pqParam->hEventUnit);
 		pQuest->bStatusFlags = 0;
@@ -407,7 +407,7 @@ void __fastcall A2Q4ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 		if (pQuest->bState < 4)
 		{
 			fState = TRUE;
-#line 669
+#line 672
 			QuestsSetState(pQuest, 4, D2_THIS_FILE, __LINE__);
 		}
 		if (pQuest->bStatus < 4)
@@ -460,7 +460,7 @@ void __fastcall A2Q4ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 		return;
 	if (pQuest->bState != 3)
 		return;
-#line 740
+#line 743
 	QuestsSetState(pQuest, 4, D2_THIS_FILE, __LINE__);
 	SUnitIterate(pQuest->ptGame, 0, NULL, A2Q4UpdatePlayer);
 }
@@ -521,7 +521,7 @@ static __inline void A2Q4NextSequence(QUEST *pQuestInfo)
 	pNextQuest = QuestsFind(pQuestInfo->ptGame, (int)pQuestInfo->dwNextQuestId);
 	if (!pNextQuest)
 		return;
-#line 852
+#line 855
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)pQuestInfo->pSequence), "pQuestInfo->pSequence");
 	pNextQuest->pSequence(pNextQuest);
 }
@@ -530,7 +530,7 @@ BYTE __fastcall A2Q4Sequence(QUEST *pQuestInfo  )
 {
 	if (!pQuestInfo->bState && pQuestInfo->bActive == 1)
 	{
-#line 864
+#line 867
 		QuestsSetState(pQuestInfo, 1, D2_THIS_FILE, __LINE__);
 		A2Q4NextSequence(pQuestInfo);
 	}
@@ -919,6 +919,7 @@ int __fastcall A2Q4OperateTome(OBJOPERATE *pObjectParam  )
 {
 	MISSOBJECTSTXT *ptObjectTxt;
 	QUEST *pQuest;
+	A2Q4RECORD *pQuestRecord;
 
 	if (!pObjectParam->hObject->dwMode)
 	{
@@ -929,10 +930,14 @@ int __fastcall A2Q4OperateTome(OBJOPERATE *pObjectParam  )
 	pQuest = QuestsFind(pObjectParam->ptGame, 11);
 	if (!pQuest)
 		return 0;
+	pQuestRecord = (A2Q4RECORD *)pQuest->pQuestRecord;
 	QuestsSendUnitMessage(pObjectParam->hPlayer, pObjectParam->hObject, 396);
-	if (pQuest->bActive && pQuest->bState != 5)
+	pQuestRecord->hTomeRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(pObjectParam->hObject);
+	if (!pQuest->bActive)
+		return 0;
+	if (pQuest->bState != 5)
 	{
-#line 1518
+#line 1526
 		QuestsSetState(pQuest, 5, D2_THIS_FILE, __LINE__);
 		SUnitIterate(pQuest->ptGame, 0, NULL, A2Q4CreditInLevel);
 		SUnitIterate(pQuest->ptGame, 0, NULL, A2Q4FlagSeen);

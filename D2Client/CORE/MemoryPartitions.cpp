@@ -26,7 +26,7 @@ void __fastcall MemInitCaches(DWORD dwArg, BOOL fArg)
 	DWORD dwCache;
 
 	pSysInfo = (ERRORMANAGERSYSINFO *)FogErrorManagerGetSysInfo();
-#line 47
+#line 48
 	D2ASSERT(pSysInfo != NULL);
 	dwPhysical = pSysInfo->dwTotalPhysMemory;
 	if (dwPhysical < 21483520)
