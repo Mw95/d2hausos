@@ -410,6 +410,7 @@ struct CLIENT
  	DWORD		dwSendDelay;
  	DWORD		dwBufferSent;
  	DWORD		dwChecksum;
+ 	DWORD		adwField158New[2];
  	DWORD		dwField150Type;
  	DWORD		dwField150Id;
  	DWORD		dwSentLife;
@@ -558,7 +559,7 @@ typedef void (__fastcall *PFNENTERGAME)(DWORD dwGameId, char *szName, WORD wClas
 typedef BOOL (__fastcall *PFNFINDPLAYERTOKEN)(char *szName, DWORD dwToken, WORD wGameId, char *szAccount, DWORD *pdwResult);
 typedef void (__fastcall *PFNUNLOCKDATABASECHARACTER)(DWORD *pdwDatabase, char *szName);
 typedef DWORD (__fastcall *PFNNEWDATABASEGAME)(void);
-typedef void (__fastcall *PFNCALLBACK28)(char *szName, WORD wClass, DWORD dwLevel, __int64 nExperience, DWORD dwFlags);
+typedef void (__fastcall *PFNCALLBACK28)(char *szName, WORD wClass, DWORD dwLevel, __int64 nExperience, DWORD dwFlags, DWORD *pdwField158);
 
 #pragma pack(push, 1)
 struct GAMEPLAYERMSG
@@ -1492,7 +1493,8 @@ struct MONREGION
  	int			nMonsters;
  	int			field_130;
  	int			nTrapRoll;
- 	BYTE		unobserved_138[316 - 312];
+ 	BYTE		bField138;
+ 	BYTE		unobserved_139[316 - 313];
 };
 typedef struct MONREGION MONREGION;
 

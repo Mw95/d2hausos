@@ -35,3 +35,4 @@ EXPORTS
     ?ServerHackUnlistIP@@YGKKPBDH@Z @10033 NONAME
     ?ServerDisconnectIP@@YGKKPBDH@Z @10034 NONAME
     ?ServerSetHook@@YGKHK@Z @10035 NONAME
+    ?ServerAddFilter@@YGXKH@Z @10036 NONAME

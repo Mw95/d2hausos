@@ -25,6 +25,6 @@ void __stdcall D2gfxOrdinal10050(int a0) { }
 void __stdcall D2gfxOrdinal10052(int a0) { }
 void __stdcall D2gfxOrdinal10053(int a0) { }
 void __stdcall D2gfxOrdinal10056(int a0, int a1) { }
-void __stdcall D2gfxOrdinal10035(int a0, int a1) { }
+void __stdcall D2gfxOrdinal10035(int a0, int a1, int a2) { }
 void __stdcall D2gfxOrdinal10037(int a0) { }
 void __stdcall D2gfxOrdinal10036(int a0) { }

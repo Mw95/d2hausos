@@ -27,7 +27,7 @@
 #include "../SKILLS/Skills.h"
 #include "../SKILLS/SkillSor.h"
 #include "UnitStat.h"
-typedef int PLRMODESUNUSED01; typedef int PLRMODESUNUSED02; typedef int PLRMODESUNUSED03; typedef int PLRMODESUNUSED04; typedef int PLRMODESUNUSED05; typedef int PLRMODESUNUSED06; typedef int PLRMODESUNUSED07; typedef int PLRMODESUNUSED08; typedef int PLRMODESUNUSED09; typedef int PLRMODESUNUSED10; typedef int PLRMODESUNUSED11; typedef int PLRMODESUNUSED12; typedef int PLRMODESUNUSED13; typedef int PLRMODESUNUSED14; typedef int PLRMODESUNUSED15; typedef int PLRMODESUNUSED16; typedef int PLRMODESUNUSED17; typedef int PLRMODESUNUSED18; typedef int PLRMODESUNUSED19; typedef int PLRMODESUNUSED20; typedef int PLRMODESUNUSED21; typedef int PLRMODESUNUSED22; typedef int PLRMODESUNUSED23; typedef int PLRMODESUNUSED24; typedef int PLRMODESUNUSED25; typedef int PLRMODESUNUSED26; typedef int PLRMODESUNUSED27; typedef int PLRMODESUNUSED28; typedef int PLRMODESUNUSED29; typedef int PLRMODESUNUSED30; typedef int PLRMODESUNUSED31; typedef int PLRMODESUNUSED32; typedef int PLRMODESUNUSED33; typedef int PLRMODESUNUSED34; typedef int PLRMODESUNUSED35; typedef int PLRMODESUNUSED36; typedef int PLRMODESUNUSED37; typedef int PLRMODESUNUSED38; typedef int PLRMODESUNUSED39; typedef int PLRMODESUNUSED40; typedef int PLRMODESUNUSED41; typedef int PLRMODESUNUSED42; typedef int PLRMODESUNUSED43; typedef int PLRMODESUNUSED44; typedef int PLRMODESUNUSED45; typedef int PLRMODESUNUSED46; typedef int PLRMODESUNUSED47; typedef int PLRMODESUNUSED48; typedef int PLRMODESUNUSED49; typedef int PLRMODESUNUSED50;
+typedef int PLRMODESUNUSED01; typedef int PLRMODESUNUSED02; typedef int PLRMODESUNUSED03; typedef int PLRMODESUNUSED04; typedef int PLRMODESUNUSED05; typedef int PLRMODESUNUSED06; typedef int PLRMODESUNUSED07; typedef int PLRMODESUNUSED08; typedef int PLRMODESUNUSED09; typedef int PLRMODESUNUSED10; typedef int PLRMODESUNUSED11; typedef int PLRMODESUNUSED12; typedef int PLRMODESUNUSED13; typedef int PLRMODESUNUSED14; typedef int PLRMODESUNUSED15; typedef int PLRMODESUNUSED16; typedef int PLRMODESUNUSED17; typedef int PLRMODESUNUSED18; typedef int PLRMODESUNUSED19; typedef int PLRMODESUNUSED20; typedef int PLRMODESUNUSED21; typedef int PLRMODESUNUSED22; typedef int PLRMODESUNUSED23; typedef int PLRMODESUNUSED24; typedef int PLRMODESUNUSED25; typedef int PLRMODESUNUSED26; typedef int PLRMODESUNUSED27; typedef int PLRMODESUNUSED28; typedef int PLRMODESUNUSED29; typedef int PLRMODESUNUSED30; typedef int PLRMODESUNUSED31; typedef int PLRMODESUNUSED32; typedef int PLRMODESUNUSED33; typedef int PLRMODESUNUSED34; typedef int PLRMODESUNUSED35; typedef int PLRMODESUNUSED36; typedef int PLRMODESUNUSED37; typedef int PLRMODESUNUSED38; typedef int PLRMODESUNUSED39;
 #define UNIT_PLAYER			0
 #define ITEM_MODE_INVBODY	1
 #define ITEM_MODE_HAND		4
@@ -112,6 +112,39 @@ static PFNPLRMODEDO sgpfnDoMode[40] =
 	(PFNPLRMODEDO)PlrModeStartSkillID,     NULL,
 	(PFNPLRMODEDO)PlrModeStartSkillID,     (PFNPLRMODEDO)PlrModeStartMoveToUnit,
 };
+
+BOOL __fastcall PlrCanBeInterrupted(UNIT *hUnit, BOOL bCheckSkill, BOOL bCheckChance)
+{
+	void *hSkill;
+	SKILLSTXT *ptSkillsTxt;
+	int nChance;
+
+	if (D2CommonStatsGetState(hUnit, 54))
+		return FALSE;
+	if (!hUnit->dwMode || hUnit->dwMode == 17)
+		return FALSE;
+	if (!bCheckSkill)
+		return TRUE;
+	if (bCheckChance)
+	{
+		hSkill = (void *)D2CommonUnitGetSkillThirdCached(hUnit);
+		if (!hSkill)
+			return TRUE;
+#line 150
+		ptSkillsTxt = (SKILLSTXT *)D2CommonDataTblsGetSkill(D2CommonSkillsGetNodeType(hSkill));
+#line 249
+		if (!ptSkillsTxt->Interrupt)
+			return FALSE;
+		if (D2CommonStatsGetState(hUnit, 42))
+		{
+			DWORD hStateList = D2CommonStatsFindListByState(hUnit, 42);
+			nChance = D2CommonStatsListGetValueA(hStateList, 164);
+			if ((int)D2CommonSeedRand(&hUnit->tSeed, 100) < nChance)
+				return FALSE;
+		}
+	}
+	return TRUE;
+}
 
 void __fastcall PlrModeStartNeutral(GAME *ptGame, UNIT *hPlayer, int nMode, int nX, int nY)
 {
@@ -829,7 +862,9 @@ int __fastcall PlrModeUpdateSkill(GAME *ptGame, UNIT *hPlayer)
 			}
 		if (ptSkill && !fWorn)
 		{
+#line 1210
 			ptSkillsTxt = (SKILLSTXT *)D2CommonDataTblsGetSkill(D2CommonSkillsGetNodeType(ptSkill));
+#line 1143
 			if (ptSkillsTxt && ptSkillsTxt->Durability)
 			{
 				PlrModeWearWeapons(ptGame, hPlayer);
@@ -839,6 +874,11 @@ int __fastcall PlrModeUpdateSkill(GAME *ptGame, UNIT *hPlayer)
 		return 2;
 	}
 	return 1;
+}
+
+void __fastcall ITEMSModeEventExpire(GAME *ptGame, UNIT *hUnit)
+{
+	D2CommonStatsUnitExpireLists(hUnit, ptGame->nFrame);
 }
 
 void __fastcall PlrModeEventRegenerate(GAME *ptGame, UNIT *hPlayer)
@@ -1063,7 +1103,9 @@ BOOL __fastcall PlrModeCanStart(UNIT *hPlayer, int nMode)
 		break;
 	case 18:
 		ptSkill = (void *)D2CommonUnitGetSkillThirdCached(hPlayer);
+#line 27
 		return ptSkill && D2CommonSkillsGetNodeType(ptSkill) == 41;
+#line 1618
 	}
 	return TRUE;
 }

@@ -18,6 +18,8 @@ extern "C" DWORD __stdcall FogOrdinal10124(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall FogOrdinal10176(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall FogOrdinal10177(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall FogOrdinal10205(DWORD, DWORD, DWORD);
+extern "C" void __fastcall FogOrdinal10206(DWORD, DWORD, DWORD);
+extern "C" int __fastcall FogOrdinal10212(DWORD);
 extern "C" DWORD __stdcall FogOrdinal10125(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall FogOrdinal10126(DWORD, DWORD);
 extern "C" DWORD __stdcall FogOrdinal10127(DWORD, DWORD);
@@ -66,6 +68,12 @@ extern "C" DWORD __stdcall FogOrdinal10166(DWORD, DWORD);
 	FogOrdinal10177((DWORD)(ptServer), (DWORD)(dwAddress), (DWORD)(pszFile), (DWORD)(nLine))
 #define FogQServerSetHook(ptServer, nHook, pfnHook) \
 	FogOrdinal10205((DWORD)(ptServer), (DWORD)(nHook), (DWORD)(pfnHook))
+
+#define FogQServerAddFilter(ptServer, nFilter, dwValue) \
+	FogOrdinal10206((DWORD)(ptServer), (DWORD)(nFilter), (DWORD)(dwValue))
+
+#define FogSocketClose(hSocket) \
+	FogOrdinal10212((DWORD)(hSocket))
 
 #define FogQServerClose(ptServer, hSocket, pszFile, nLine) \
 	FogOrdinal10125((DWORD)(ptServer), (DWORD)(hSocket), (DWORD)(pszFile), (DWORD)(nLine))

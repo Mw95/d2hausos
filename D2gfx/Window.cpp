@@ -361,23 +361,23 @@ DWORD __fastcall WindowIsCutscenePlaying(void)
 	return gpfnGraphics->field_3c();
 }
 
-DWORD __stdcall WindowOpenSmack(DWORD dwFileName, DWORD dwVideo)
+DWORD __stdcall WindowOpenSmack(DWORD dwFileName, DWORD dwVideo, DWORD dwOption)
 {
-#line 646
+#line 647
 	D2ASSERT(gpfnGraphics);
-	return gpfnGraphics->field_40(dwFileName, dwVideo);
+	return gpfnGraphics->field_40(dwFileName, dwVideo, dwOption);
 }
 
 DWORD __stdcall WindowDrawSmackFrame(DWORD dwArg)
 {
-#line 658
+#line 659
 	D2ASSERT(gpfnGraphics);
 	return gpfnGraphics->field_44(dwArg);
 }
 
 DWORD __stdcall WindowCloseSmack(DWORD dwArg)
 {
-#line 670
+#line 671
 	D2ASSERT(gpfnGraphics);
 	return gpfnGraphics->field_48(dwArg);
 }

@@ -54,9 +54,10 @@ static DWORD sgdwChatLength = 0;
 static int sgnChat1013c488 = 0;
 static int sgnChatImeMode = 0;
 static CANDIDATELIST *sgpChatCandidates = NULL;
+static BOOL sgfChatOsVersion = 0;
+static OSVERSIONINFOA sgtChatOSVersion;
 static BYTE sgbChatIme = 0;
 static DWORD sgdwChatTick = 0;
-static BOOL __fastcall ChatRunCommand(char *pszText, const char *pszCommand);
 static BOOL __fastcall ChatRunWhisperCommand(char *pszText, const char *pszCommand, DWORD dwTryRoster);
 
 static BOOL __fastcall ChatFindPrefix(char **ppszText, BYTE *pbType, char *pszName);
@@ -193,6 +194,12 @@ void __stdcall ChatOnImeNotify(_PARAMS *ptMsg)
 	hImc = ImmGetContext(D2gfxWindowGetHandle());
 	if (!hImc)
 		return;
+	if (!sgfChatOsVersion)
+	{
+		sgtChatOSVersion.dwOSVersionInfoSize = sizeof(OSVERSIONINFOA);
+		if (GetVersionExA(&sgtChatOSVersion))
+			sgfChatOsVersion = TRUE;
+	}
 	switch (ptMsg->dwWParam)
 	{
 	case IMN_SETOPENSTATUS:
@@ -252,7 +259,7 @@ void __stdcall ChatOnImeNotify(_PARAMS *ptMsg)
 			break;
 		if (sgpChatCandidates)
 		{
-#line 317
+#line 338
 			D2FREE2(sgpChatCandidates);
 			sgpChatCandidates = NULL;
 		}
@@ -269,7 +276,18 @@ void __stdcall ChatOnImeNotify(_PARAMS *ptMsg)
 	case IMN_OPENSTATUSWINDOW:
 		if (sgnChatLanguage != 9)
 			break;
-		sgnChatImeMode = ImmIsIME(GetKeyboardLayout(0)) ? 0 : 4;
+		if (ImmIsIME(GetKeyboardLayout(0)))
+			sgnChatImeMode = sgtChatOSVersion.dwPlatformId == VER_PLATFORM_WIN32_NT ? 4 : 0;
+		else
+			sgnChatImeMode = sgtChatOSVersion.dwPlatformId == VER_PLATFORM_WIN32_NT ? 0 : 4;
+		ptMsg->dwHandled = 1;
+		ptMsg->dwResult = 0;
+		break;
+	case IMN_CLOSESTATUSWINDOW:
+		if (sgnChatLanguage != 9)
+			break;
+		if (sgtChatOSVersion.dwPlatformId == VER_PLATFORM_WIN32_NT && ImmIsIME(GetKeyboardLayout(0)))
+			sgnChatImeMode = 0;
 		ptMsg->dwHandled = 1;
 		ptMsg->dwResult = 0;
 		break;
@@ -388,7 +406,7 @@ void __fastcall ChatUnregister(void)
 	sgwszChatIme[0] = 0;
 	if (sgpChatCandidates)
 	{
-#line 599
+#line 657
 		D2FREE2(sgpChatCandidates);
 		sgpChatCandidates = NULL;
 	}
@@ -752,7 +770,7 @@ void __stdcall ChatOnChar(_PARAMS *ptMsg)
 				UIChangeState(5, 1, 0);
 				break;
 			}
-			if (!ChatRunWhisperCommand(pszText, "/msg", 1) && !ChatRunWhisperCommand(pszText, "/m", 1) && !ChatRunWhisperCommand(pszText, "/whisper", 1) && !ChatRunWhisperCommand(pszText, "/w", 1) && !ChatRunCommand(pszText, "/help") && !ChatRunCommand(pszText, "/?"))
+			if (!ChatRunWhisperCommand(pszText, "/msg", 1) && !ChatRunWhisperCommand(pszText, "/m", 1) && !ChatRunWhisperCommand(pszText, "/whisper", 1) && !ChatRunWhisperCommand(pszText, "/w", 1))
 			{
 				ptComInt = (CLIENTCOMINT *)ClientGetComInt();
 				if (ptComInt)
@@ -771,6 +789,8 @@ void __stdcall ChatOnChar(_PARAMS *ptMsg)
 	{
 		if (!sgbChatIme && !D2WinFontIsValidChar((BYTE)ptMsg->dwWParam))
 			break;
+		if (sgbChatIme && sgnChatLanguage == 9 && sgnChatImeMode && ptMsg->dwWParam < 255)
+			sgnChatImeMode = 0;
 		if (sgdwChatLength >= 255)
 			break;
 		if (nLength >= 255)
@@ -878,6 +898,7 @@ BOOL __fastcall ChatReceiveBattleNetEvent(void)
 {
 	BNCHATEVENT tEvent;
 	char szPrefix[20];
+	char szName[340];
 	CLIENTCOMINT *ptComInt;
 	const char *pszText;
 	DWORD dwFlag;
@@ -895,6 +916,7 @@ BOOL __fastcall ChatReceiveBattleNetEvent(void)
 		Unicode wszName[340];
 		Unicode wszText[340];
 		Unicode wszLine[340];
+		char *pszAccount;
 		nKind = tEvent.nKind;
 		pszText = tEvent.szName + strlen(tEvent.szName) + 1;
 		switch (nKind)
@@ -904,7 +926,17 @@ BOOL __fastcall ChatReceiveBattleNetEvent(void)
 		case 6:
 		case 10:
 		case 23:
-			Unicode::win2Unicode(wszName, tEvent.szName, 340);
+			pszAccount = StormSStrChrR(tEvent.szName, '*');
+			if (pszAccount)
+			{
+				StormSStrCopy(szName, tEvent.szName, pszAccount - tEvent.szName + 1);
+				StormSStrAppend(szName, " (*", 2147483647);
+				StormSStrAppend(szName, pszAccount + 1, 2147483647);
+				StormSStrAppend(szName, ")", 2147483647);
+			}
+			else
+				StormSStrCopy(szName, tEvent.szName, 2147483647);
+			Unicode::win2Unicode(wszName, szName, 340);
 			Unicode::win2Unicode(wszText, pszText, 340);
 			wszName[339] = 0;
 			wszText[339] = 0;
@@ -921,8 +953,7 @@ BOOL __fastcall ChatReceiveBattleNetEvent(void)
 			Unicode::win2Unicode(wszText, pszText, 340);
 			wszName[339] = 0;
 			wszText[339] = 0;
-			nLength = Unicode::strlen(wszText);
-			nLength += Unicode::strlen(wszName);
+			nLength = Unicode::strlen(wszText) + Unicode::strlen(wszName);
 			if (nLength >= 340)
 			{
 				nName = Unicode::strlen(wszName);
@@ -933,12 +964,7 @@ BOOL __fastcall ChatReceiveBattleNetEvent(void)
 			}
 			Unicode::strcat(wszName, wszText);
 			wszName[339] = 0;
-			if ((BYTE)nLength > 5)
-				UITextAddGlobalMessage((const WCHAR *)wszName, 3);
-			else if ((BYTE)nLength > 9)
-				UITextAddGlobalMessage((const WCHAR *)wszName, 3);
-			else
-				UITextAddGlobalMessage((const WCHAR *)wszName, 3);
+			UITextAddGlobalMessage((const WCHAR *)wszName, 3);
 			return TRUE;
 		}
 	}
@@ -966,38 +992,6 @@ static __inline int ChatCommandDiffers(const char *pszText, const char *pszComma
 		pszText++;
 	}
 	return 0;
-}
-
-static BOOL __fastcall ChatRunCommand(char *pszText, const char *pszCommand)
-{
-	SCMD_1F tCmd;
-	char szUsage[256];
-	CLIENTCOMINT *ptComInt;
-	char *pszWord;
-	int nWords;
-	size_t nCommand;
-
-	nCommand = strlen(pszCommand);
-	if (ChatCommandDiffers(pszText, pszCommand) || pszText[nCommand] != ' ' && pszText[nCommand] != 0)
-		return FALSE;
-	char szSeparator[] = " ";
-
-	nWords = 0;
-	for (pszWord = strtok(pszText, szSeparator); pszWord && nWords < 2; pszWord = strtok(NULL, szSeparator))
-		nWords++;
-	if (nWords != 1)
-	{
-		tCmd.bKind = 4;
-		tCmd.bColor = 3;
-		sprintf(szUsage, "<BattleNet>: Correct usage is: %s", pszCommand);
-		memcpy(tCmd.szText, szUsage, 256);
-		UITextShowPlayerChat(&tCmd);
-		return TRUE;
-	}
-	ptComInt = (CLIENTCOMINT *)ClientGetComInt();
-	if (ptComInt)
-		ptComInt->field_10(pszText);
-	return TRUE;
 }
 
 static BOOL __fastcall ChatRunWhisperCommand(char *pszText, const char *pszCommand, DWORD dwTryRoster)
@@ -1038,7 +1032,7 @@ static BOOL __fastcall ChatRunWhisperCommand(char *pszText, const char *pszComma
 
 			tCmd.bKind = 4;
 			tCmd.bColor = 3;
-			sprintf(szUsage, "<BattleNet>: Correct usage is: %s (name) (message)", pszCommand);
+			sprintf(szUsage, "<BattleNet>: Correct usage is: %s (name, or *account) (message)", pszCommand);
 			memcpy(tCmd.szText, szUsage, 256);
 			UITextShowPlayerChat(&tCmd);
 			return TRUE;
@@ -1073,7 +1067,7 @@ static BOOL __fastcall ChatRunWhisperCommand(char *pszText, const char *pszComma
 
 void __fastcall ChatWin2Unicode(Unicode *pwszDest, const char *pszSrc, int nLanguage)
 {
-	if (nLanguage == 7 || nLanguage == 12 || nLanguage == 6)
+	if (nLanguage == 7 || nLanguage == 12 || nLanguage == 6 || nLanguage == 9)
 		MultiByteToWideChar(CP_ACP, MB_PRECOMPOSED, pszSrc, 256, (WCHAR *)pwszDest, 256);
 	else
 		Unicode::win2Unicode(pwszDest, pszSrc, 256);

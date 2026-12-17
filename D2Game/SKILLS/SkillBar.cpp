@@ -17,7 +17,7 @@
 #include "SkillAma.h"
 #include "SkillBar.h"
 #include "Skills.h"
-typedef int SKILLBARUNUSED01; typedef int SKILLBARUNUSED02; typedef int SKILLBARUNUSED03; typedef int SKILLBARUNUSED04; typedef int SKILLBARUNUSED05; typedef int SKILLBARUNUSED06; typedef int SKILLBARUNUSED07; typedef int SKILLBARUNUSED08; typedef int SKILLBARUNUSED09; typedef int SKILLBARUNUSED10; typedef int SKILLBARUNUSED11; typedef int SKILLBARUNUSED12; typedef int SKILLBARUNUSED13; typedef int SKILLBARUNUSED14; typedef int SKILLBARUNUSED15; typedef int SKILLBARUNUSED16; typedef int SKILLBARUNUSED17; typedef int SKILLBARUNUSED18; typedef int SKILLBARUNUSED19; typedef int SKILLBARUNUSED20; typedef int SKILLBARUNUSED21; typedef int SKILLBARUNUSED22; typedef int SKILLBARUNUSED23; typedef int SKILLBARUNUSED24; typedef int SKILLBARUNUSED25; typedef int SKILLBARUNUSED26; typedef int SKILLBARUNUSED27; typedef int SKILLBARUNUSED28; typedef int SKILLBARUNUSED29; typedef int SKILLBARUNUSED30; typedef int SKILLBARUNUSED31; typedef int SKILLBARUNUSED32; typedef int SKILLBARUNUSED33; typedef int SKILLBARUNUSED34; typedef int SKILLBARUNUSED35; typedef int SKILLBARUNUSED36; typedef int SKILLBARUNUSED37; typedef int SKILLBARUNUSED38; typedef int SKILLBARUNUSED39; typedef int SKILLBARUNUSED40; typedef int SKILLBARUNUSED41; typedef int SKILLBARUNUSED42; typedef int SKILLBARUNUSED43; typedef int SKILLBARUNUSED44; typedef int SKILLBARUNUSED45;
+typedef int SKILLBARUNUSED01; typedef int SKILLBARUNUSED02; typedef int SKILLBARUNUSED03; typedef int SKILLBARUNUSED04; typedef int SKILLBARUNUSED05; typedef int SKILLBARUNUSED06; typedef int SKILLBARUNUSED07; typedef int SKILLBARUNUSED08; typedef int SKILLBARUNUSED09; typedef int SKILLBARUNUSED10; typedef int SKILLBARUNUSED11; typedef int SKILLBARUNUSED12; typedef int SKILLBARUNUSED13; typedef int SKILLBARUNUSED14; typedef int SKILLBARUNUSED15; typedef int SKILLBARUNUSED16; typedef int SKILLBARUNUSED17; typedef int SKILLBARUNUSED18; typedef int SKILLBARUNUSED19; typedef int SKILLBARUNUSED20; typedef int SKILLBARUNUSED21; typedef int SKILLBARUNUSED22; typedef int SKILLBARUNUSED23; typedef int SKILLBARUNUSED24;
 #define SKILL_BARBARIAN_START	126
 #define NUM_BARBARIAN_SKILLS	30
 #define STATE_TAUNT				27
@@ -527,7 +527,9 @@ BOOL __fastcall SkillsLeapStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 	{
 		if (!SkillsGetTargetSpot(ptGame, hUnit, &nX, &nY))
 			return FALSE;
+#line 767
 		nSkillId = (int)D2CommonSkillsGetNodeType(hSkill);
+#line 770
 		nRange = D2CommonSkillsCalcCurveParamOne(nLevel, nSkillId);
 		nDist = D2CommonUnitUtilGetDistance(hUnit, nX, nY);
 		if (!nDist)
@@ -1003,12 +1005,6 @@ void __fastcall SkillsFrenzyState(GAME *ptGame, UNIT *hUnit, int nLevel)
 	D2CommonStatsListSetValueB(hList, 67, nValue);
 	D2CommonStatsListSetValueB(hList, 68, nValue);
 	D2CommonStatsListSetValueB(hList, 69, nValue);
-	D2CommonUnitUpdateAnimRate(hUnit);
-}
-
-void __fastcall SkillsFrenzyStateEnd(UNIT *hUnit, DWORD dwState)
-{
-	D2CommonStatsUnitSetActiveStateBit(hUnit, dwState, 0);
 	D2CommonUnitUpdateAnimRate(hUnit);
 }
 

@@ -144,21 +144,45 @@ void __stdcall FieldTblsSetPair(DWORD *tField, DWORD dwA, DWORD dwB)
 
 int __stdcall FieldTblsGetAt(DWORD *tField, int nX, int nY)
 {
+	int nOffset;
+
 #line 175
 	D2ASSERT(tField);
-	return sgpbField[((nY - tField[1]) << 8) - tField[0] + nX];
+	nOffset = ((nY - (int)tField[1]) << 8) - (int)tField[0] + nX;
+	if (nOffset >= sgnFieldSize)
+	{
+#line 179
+		D2ASSERT(nOffset < 1024);
+		return 0;
+	}
+	return sgpbField[nOffset];
 }
 
 BOOL __stdcall FieldTblsStep(DWORD *tField, int *pnX, int *pnY)
 {
+	int nFieldOffset;
 	int nDir;
 
-#line 190
+#line 195
 	D2ASSERT(tField);
-	nDir = *(BYTE *)(sgnFieldCenterX + (int)sgpbField + ((*pnY - (int)tField[1] + sgnFieldCenterY) << 8) - (int)tField[0] + *pnX);
+	nFieldOffset = ((*pnY - (int)tField[1] + sgnFieldCenterY) << 8) - (int)tField[0] + *pnX + sgnFieldCenterX;
+	if (nFieldOffset >= sgnFieldSize)
+	{
+#line 199
+		D2ASSERT(nFieldOffset < 1024);
+		return FALSE;
+	}
+	nDir = sgpbField[nFieldOffset];
 	*pnX = sgcnFieldStepX[nDir] + *pnX;
 	*pnY = sgcnFieldStepY[nDir] + *pnY;
-	return *(BYTE *)(sgnFieldCenterX + (int)sgpbField + ((*pnY - (int)tField[1] + sgnFieldCenterY) << 8) - (int)tField[0] + *pnX) != 8;
+	nFieldOffset = ((*pnY - (int)tField[1] + sgnFieldCenterY) << 8) - (int)tField[0] + *pnX + sgnFieldCenterX;
+	if (nFieldOffset >= sgnFieldSize)
+	{
+#line 211
+		D2ASSERT(nFieldOffset < 1024);
+		return FALSE;
+	}
+	return sgpbField[nFieldOffset] != 8;
 }
 
 BOOL __stdcall FieldTblsFindCandidate(DWORD dwField, DWORD dwCount, DWORD dwA, DWORD dwB, DWORD dwPattern)

@@ -2,7 +2,7 @@
 #include "../D2Client.h"
 #include "D2Macros.h"
 #include "../DataTbls.h"
-typedef int SkillsBarPad01; typedef int SkillsBarPad02; typedef int SkillsBarPad03; typedef int SkillsBarPad04; typedef int SkillsBarPad05; typedef int SkillsBarPad06; typedef int SkillsBarPad07; typedef int SkillsBarPad08; typedef int SkillsBarPad09; typedef int SkillsBarPad10; typedef int SkillsBarPad11; typedef int SkillsBarPad12; typedef int SkillsBarPad13; typedef int SkillsBarPad14; typedef int SkillsBarPad15; typedef int SkillsBarPad16; typedef int SkillsBarPad17; typedef int SkillsBarPad18; typedef int SkillsBarPad19; typedef int SkillsBarPad20; typedef int SkillsBarPad21; typedef int SkillsBarPad22; typedef int SkillsBarPad23; typedef int SkillsBarPad24; typedef int SkillsBarPad25; typedef int SkillsBarPad26; typedef int SkillsBarPad27; typedef int SkillsBarPad28; typedef int SkillsBarPad29; typedef int SkillsBarPad30; typedef int SkillsBarPad31; typedef int SkillsBarPad32; typedef int SkillsBarPad33; typedef int SkillsBarPad34; typedef int SkillsBarPad35; typedef int SkillsBarPad36; typedef int SkillsBarPad37; typedef int SkillsBarPad38;
+typedef int SkillsBarPad01; typedef int SkillsBarPad02; typedef int SkillsBarPad03; typedef int SkillsBarPad04; typedef int SkillsBarPad05; typedef int SkillsBarPad06; typedef int SkillsBarPad07; typedef int SkillsBarPad08; typedef int SkillsBarPad09; typedef int SkillsBarPad10; typedef int SkillsBarPad11; typedef int SkillsBarPad12; typedef int SkillsBarPad13; typedef int SkillsBarPad14; typedef int SkillsBarPad15; typedef int SkillsBarPad16; typedef int SkillsBarPad17; typedef int SkillsBarPad18; typedef int SkillsBarPad19; typedef int SkillsBarPad20; typedef int SkillsBarPad21; typedef int SkillsBarPad22; typedef int SkillsBarPad23; typedef int SkillsBarPad24; typedef int SkillsBarPad25; typedef int SkillsBarPad26; typedef int SkillsBarPad27; typedef int SkillsBarPad28; typedef int SkillsBarPad29; typedef int SkillsBarPad30; typedef int SkillsBarPad31; typedef int SkillsBarPad32; typedef int SkillsBarPad33; typedef int SkillsBarPad34; typedef int SkillsBarPad35; typedef int SkillsBarPad36; typedef int SkillsBarPad37; typedef int SkillsBarPad38; typedef int SkillsBarPad39; typedef int SkillsBarPad40; typedef int SkillsBarPad41; typedef int SkillsBarPad42; typedef int SkillsBarPad43; typedef int SkillsBarPad44; typedef int SkillsBarPad45; typedef int SkillsBarPad46; typedef int SkillsBarPad47; typedef int SkillsBarPad48; typedef int SkillsBarPad49; typedef int SkillsBarPad50; typedef int SkillsBarPad51; typedef int SkillsBarPad52; typedef int SkillsBarPad53; typedef int SkillsBarPad54; typedef int SkillsBarPad55; typedef int SkillsBarPad56; typedef int SkillsBarPad57;
 #define NUM_BARBARIAN_SKILLS		30
 #define SKILL_BARBARIAN_FIRST		126
 #define NUM_LEAP_STEPS				2
@@ -365,7 +365,9 @@ BOOL __fastcall SkillsBarOnLeapStart(UNIT *ptUnit, int nLevel)
 	{
 		if (!SkillsGetAimPosition(ptUnit, (DWORD *)&nX, (DWORD *)&nY))
 			return FALSE;
+#line 484
 		nRange = D2CommonSkillsCalcCurveParamOne(nLevel, D2CommonSkillsGetNodeType(hSkill));
+#line 482
 		nDist = D2CommonUnitUtilGetDistance(ptUnit, nX, nY);
 		if (!nDist)
 			nDist = 1;

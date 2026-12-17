@@ -4,6 +4,17 @@
 
 D2MCPGLOBALS gtMCP;
 
+#pragma pack(push, 1)
+struct D2MCPCHARLIST
+{
+	BYTE bId;
+	WORD maxCharsAllowed;
+	WORD totalChars;
+	WORD firstChar;
+	WORD count;
+};
+#pragma pack(pop)
+
 char *__cdecl D2MCPGetGameAddress(void)
 {
 	return gtMCP.szGameAddress;
@@ -180,6 +191,8 @@ BYTE *__cdecl D2MCPGetLastCharacterData(void)
 
 void __stdcall D2MCPSetLastCharacterData(BYTE *pbMsg, DWORD dwLength)
 {
+	D2MCPCHARLIST *pMcp;
+
 	if (sgpLastCharacterData)
 	{
 #line 511
@@ -189,9 +202,13 @@ void __stdcall D2MCPSetLastCharacterData(BYTE *pbMsg, DWORD dwLength)
 	if (dwLength)
 	{
 #line 520
-		sgpLastCharacterData = (BYTE *)D2ALLOC2(dwLength - 1);
-		memcpy(sgpLastCharacterData, pbMsg + 1, dwLength - 1);
-#line 526
-		D2ASSERT(*(LPDWORD)sgpLastCharacterData + 1 < 256);
+		sgpLastCharacterData = (BYTE *)D2ALLOC2(dwLength);
+		memcpy(sgpLastCharacterData, pbMsg, dwLength);
+		pMcp = (D2MCPCHARLIST *)sgpLastCharacterData;
+#line 531
+		D2ASSERT(pMcp->maxCharsAllowed < 256);
+		D2ASSERT(pMcp->totalChars < 256);
+		D2ASSERT(pMcp->firstChar < 256);
+		D2ASSERT(pMcp->count < 256);
 	}
 }

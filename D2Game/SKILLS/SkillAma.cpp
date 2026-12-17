@@ -392,12 +392,14 @@ BOOL __fastcall SkillsGuidedArrow(GAME *ptGame, UNIT *hUnit, int nLevel)
 	int nY;
 	int nDx;
 	int nDy;
+	int nPercent;
 	int i;
 
 	hUnit->dwFlags0 |= 64;
 	hTarget = SUnitGetTarget(ptGame, hUnit);
 	if (!SkillsGetTargetSpot(ptGame, hUnit, &nX, &nY))
 		return FALSE;
+	nPercent = D2CommonSkillsCalcParamThreeByLevel(SKILL_GUIDED_ARROW, nLevel);
 	for (i = 0; i < (int)(sizeof(MISSILECREATE) / sizeof(DWORD)); i++)
 		((DWORD *)&tCreate)[i] = 0;
 	tCreate.dwFlags = 32;
@@ -408,6 +410,8 @@ BOOL __fastcall SkillsGuidedArrow(GAME *ptGame, UNIT *hUnit, int nLevel)
 	tCreate.nDX = nX;
 	tCreate.nDY = nY;
 	tCreate.eMissile = 86;
+	tCreate.pfnModify = SkillsStrafeModify;
+	tCreate.dwModifyArg = (DWORD)nPercent;
 	if (!hTarget)
 		tCreate.dwFlags = 1056;
 	hMissile = MissilesCreate(ptGame, &tCreate);
@@ -508,7 +512,9 @@ BOOL __fastcall SkillsStrafeStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 	}
 	if (!dwSkill)
 		return FALSE;
+#line 626
 	dwSkillId = D2CommonSkillsGetNodeType(dwSkill);
+#line 522
 	if (!hTarget)
 		hTarget = SkillsFindNext(ptGame, hUnit, (DWORD)-1, D2CommonSkillsGetTypeParamFive(dwSkillId), 0);
 	D2CommonUnitGetItemFlagsWord(hUnit);
@@ -550,7 +556,9 @@ BOOL __fastcall SkillsStrafe(GAME *ptGame, UNIT *hUnit, int nLevel)
 	dwSkill = D2CommonUnitGetSkillThirdCached(hUnit);
 	if (!dwSkill)
 		return FALSE;
+#line 701
 	dwSkillId = D2CommonSkillsGetNodeType(dwSkill);
+#line 564
 	nLeft = (int)D2CommonSkillsGetNodeScratchC(dwSkill);
 	if (!nLeft)
 		return FALSE;
@@ -564,7 +572,7 @@ BOOL __fastcall SkillsStrafe(GAME *ptGame, UNIT *hUnit, int nLevel)
 	nTargetY = 0;
 	SkillsGetTargetSpot(ptGame, hUnit, &nTargetX, &nTargetY);
 	nMissile = (D2CommonUnitGetItemFlagsWord(hUnit) != 1) + 213;
-	nPercent = D2CommonSkillsCalcParamOneByLevel(dwSkillId, nLevel) + 100;
+	nPercent = D2CommonSkillsCalcParamOneByLevel(dwSkillId, nLevel);
 	for (i = 0; i < (int)(sizeof(MISSILECREATE) / sizeof(DWORD)); i++)
 		((DWORD *)&tCreate)[i] = 0;
 	tCreate.dwFlags = 33;
@@ -597,8 +605,7 @@ BOOL __fastcall SkillsStrafe(GAME *ptGame, UNIT *hUnit, int nLevel)
 
 void __fastcall SkillsStrafeModify(UNIT *hMissile, DWORD dwPercent)
 {
-	D2CommonStatsUnitSetValue(hMissile, STAT_MINDAMAGE, (DWORD)D2CommonStatsUnitGetValue(hMissile, STAT_MINDAMAGE) * dwPercent / 100);
-	D2CommonStatsUnitSetValue(hMissile, STAT_MAXDAMAGE, (DWORD)D2CommonStatsUnitGetValue(hMissile, STAT_MAXDAMAGE) * dwPercent / 100);
+	D2CommonStatsUnitSetValue(hMissile, 25, D2CommonStatsUnitGetValue(hMissile, 25) + dwPercent);
 }
 
 BOOL __fastcall SkillsFendStart(GAME *ptGame, UNIT *hUnit, int nLevel)
@@ -660,7 +667,9 @@ BOOL __fastcall SkillsFend(GAME *ptGame, UNIT *hUnit, int nLevel)
 		{
 			D2CommonSkillsSetNodeScratchD(dwSkill, hNext->eType);
 			D2CommonSkillsSetNodeScratchE(dwSkill, hNext->dwId);
+#line 869
 			SkillsSlowAnim(hUnit, (int)D2CommonSkillsGetTypeParamTwo(D2CommonSkillsGetNodeType(dwSkill)));
+#line 674
 		}
 	}
 	return FALSE;
@@ -820,7 +829,7 @@ BOOL __fastcall SkillsValkyrie(GAME *ptGame, UNIT *hUnit, int nLevel)
 	for (i = 0; i < 2; i++)
 	{
 		ptInitItem = &sgatValkyrieItems[i];
-#line 1000
+#line 1026
 		D2ASSERT(ptInitItem);
 		if (!SkillsValkyrieFindItem(ptInitItem, &dwClass))
 			continue;
@@ -830,7 +839,7 @@ BOOL __fastcall SkillsValkyrie(GAME *ptGame, UNIT *hUnit, int nLevel)
 		if (!ptInitItem->bLocation)
 			continue;
 		fRet = ITEMSModeEquipCursorItem(ptGame, hPet, hItem->dwId, D2CommonITEMSGetCategoryRaw((DWORD)hItem), TRUE, &nResult);
-#line 1016
+#line 1042
 		D2ASSERT(fRet);
 		D2CommonStatsUnitSetValue(hItem, STAT_DURABILITY, D2CommonStatsUnitCalcMaxDurability(hItem));
 	}
@@ -852,18 +861,18 @@ BOOL __fastcall SkillsAmaMissileStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 		return FALSE; }
 	return TRUE;
 }
-#line 1039
+#line 1065
 
 BOOL __fastcall SkillsAmaStart(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nLevel)
 {
-#line 1192
+#line 1218
 	D2ASSERT(nSkillId >= SKILL_AMAZON_START);
-#line 1193
+#line 1219
 	D2ASSERT(nSkillId - SKILL_AMAZON_START < NUM_AMAZON_SKILLS);
 	if (!SkillsHasMana(hUnit))
 		return FALSE;
 	if (sgptSkillChart[nSkillId - SKILL_AMAZON_START].pfnStart) {
-#line 1199
+#line 1225
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptSkillChart[nSkillId - SKILL_AMAZON_START].pfnStart),
 			"sgptSkillChart[nSkillId - SKILL_AMAZON_START].pfnStart");
 		if (sgptSkillChart[nSkillId - SKILL_AMAZON_START].pfnStart(ptGame, hUnit, nLevel))
@@ -873,7 +882,7 @@ BOOL __fastcall SkillsAmaStart(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nL
 	}
 	return TRUE;
 }
-#line 1207
+#line 1233
 
 BOOL __fastcall SkillsAmaUse(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel)
 {
@@ -881,13 +890,13 @@ BOOL __fastcall SkillsAmaUse(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel
 	int nAmaSkillId;
 
 	nAmaSkillId = nSkillId - SKILL_AMAZON_START;
-#line 1221
+#line 1247
 	D2ASSERT(nAmaSkillId >= 0);
-#line 1222
+#line 1248
 	D2ASSERT(nAmaSkillId < NUM_AMAZON_SKILLS);
 	if (sgptSkillChart[nAmaSkillId].pfnUse)
 	{
-#line 1225
+#line 1251
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptSkillChart[nAmaSkillId].pfnUse),
 			"sgptSkillChart[nAmaSkillId].pfnUse");
 		if (sgptSkillChart[nAmaSkillId].pfnUse(ptGame, hUnit, nLevel)) {

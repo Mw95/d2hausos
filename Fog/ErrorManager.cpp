@@ -46,6 +46,7 @@ DWORD gcsCriticalSectionTimer;
 DWORD gqwCriticalSectionTimer;
 ERRORMANAGERSYSINFO gtErrorManagerSysInfo;
 static CRITICAL_SECTION sgtLogLock = { 0 };
+static CRITICAL_SECTION sgtReportLock;
 static void (__cdecl *sgpfnErrorCallback)(void) = 0;
 HMODULE sghImageHlp = 0;
 static BOOL sgfInError = 0;
@@ -63,7 +64,7 @@ static char sgszDisplayText[4096];
 
 BOOL __fastcall ErrorManagerCrashReport(HANDLE hThread, CONTEXT *ptContext);
 BOOL __fastcall ErrorManagerStartWatchdog(void);
-void __fastcall sDumpStack(void);
+void __fastcall sDumpStack(HANDLE hThread);
 BOOL __fastcall ErrorManagerGetModuleDir(char *pszPath, DWORD dwSize);
 
 LONG WINAPI ErrorManagerExceptionFilter(EXCEPTION_POINTERS *ptException);
@@ -106,7 +107,7 @@ char * __fastcall ErrorManagerEscapeString(char *destbuf, const char *src, int d
 
 	srcp = src;
 	dst = destbuf;
-#line 404
+#line 405
 	D2ASSERT(destbuf != NULL);
 	if (!src)
 	{
@@ -156,9 +157,9 @@ char * __fastcall ErrorManagerEscapeString(char *destbuf, const char *src, int d
 		bytesleft--;
 	}
 	*dst++ = 0;
-#line 468
-	D2ASSERT(bytesleft >= 0);
 #line 469
+	D2ASSERT(bytesleft >= 0);
+#line 470
 	D2ASSERT(dst - destbuf <= (int) destsize);
 	return destbuf;
 }
@@ -399,6 +400,7 @@ void __fastcall ErrorManagerInit(const char *pszAppName, void (__cdecl *pfnCallb
 		return;
 	sgfIsWindowsNT = FogStringIsWindowsNT();
 	InitializeCriticalSection(&sgtLogLock);
+	InitializeCriticalSection(&sgtReportLock);
 	sgfInitialized = TRUE;
 	AsyncDataTimeInit();
 	StormSRegLoadValue("Diablo II", "TraceUnfreedMemory", 0, &dwTrace);
@@ -408,9 +410,9 @@ void __fastcall ErrorManagerInit(const char *pszAppName, void (__cdecl *pfnCallb
 	MemPerformanceInit();
 	for (i = 0; i < 32; i++)
 	{
-#line 941
+#line 943
 		D2ASSERT(gdwBitMasks[i] == (DWORD)(1 << i));
-#line 942
+#line 944
 		D2ASSERT(gdwInvBitMasks[i] == ~(DWORD)(1 << i));
 	}
 	{
@@ -474,13 +476,14 @@ static void __cdecl ErrorManagerShutdown(void)
 		AsyncDataTimeShutdown();
 		sgfInitialized = FALSE;
 		DeleteCriticalSection(&sgtLogLock);
+		DeleteCriticalSection(&sgtReportLock);
 	}
 }
 
 extern __inline void __fastcall ErrorManagerDumpBytes(const BYTE *pbStack, const BYTE *pbCode)
 {
 	FogErrorManagerLog("Stack bytes:");
-	ErrorManagerLogHex("", "", pbStack, 1536);
+	ErrorManagerLogHex("", "", pbStack, 16384);
 	FogErrorManagerLog("Code bytes:");
 	ErrorManagerLogHex("", "", pbCode, 32);
 	ErrorManagerCloseLogs();
@@ -662,14 +665,14 @@ LONG WINAPI ErrorManagerExceptionFilter(EXCEPTION_POINTERS *ptException)
 extern __inline void __cdecl ErrorManagerAssert(const char *pszExpression, const char *pszFile, int nLine)
 {
 	FogErrorManagerReport(5, pszFile, nLine, pszExpression ? pszExpression : "<no reason given>");
-	sDumpStack();
+	sDumpStack(NULL);
 	ErrorManagerCloseLogs();
 }
 
 void __cdecl ErrorManagerHalt(const char *pszMessage, const char *pszFile, int nLine)
 {
 	FogErrorManagerReport(6, pszFile, nLine, pszMessage);
-	sDumpStack();
+	sDumpStack(NULL);
 	ErrorManagerCloseLogs();
 }
 
@@ -685,7 +688,7 @@ void __cdecl ErrorManagerWarn(const char *pszMessage, const char *pszFile, int n
 void __cdecl ErrorManagerError(int nLevel, const char *pszMessage, const char *pszFile, int nLine)
 {
 	FogErrorManagerReport(nLevel, pszFile, nLine, pszMessage);
-	sDumpStack();
+	sDumpStack(NULL);
 	ErrorManagerCloseLogs();
 }
 
@@ -811,7 +814,7 @@ __inline void __fastcall ErrorManagerCloseLogs(void)
 {
 	int i;
 
-#line 1913
+#line 1921
 	D2ASSERT(sgfInitialized);
 	EnterCriticalSection(&sgtLogLock);
 	for (i = 0; i < 10; i++)

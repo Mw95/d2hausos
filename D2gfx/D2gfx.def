@@ -36,7 +36,7 @@ EXPORTS
     ?WindowSetResolution_Task@@YGKHH@Z @10032 NONAME
     ?WindowPlayCutscene_Bn48@@YGKKKK@Z @10033 NONAME
     ?WindowIsCutscenePlaying_DataPkt@@YIKXZ @10034 NONAME
-    ?WindowOpenSmack_Slot73@@YGKKK@Z @10035 NONAME
+    ?WindowOpenSmack_Slot73@@YGKKKK@Z @10035 NONAME
     ?WindowDrawSmackFrame_Item20@@YGKK@Z @10036 NONAME
     ?WindowCloseSmack_RunPass@@YGKK@Z @10037 NONAME
     ?WindowHideAppBars_WorkBase@@YIXXZ @10038 NONAME

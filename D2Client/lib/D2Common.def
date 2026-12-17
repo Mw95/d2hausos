@@ -88,7 +88,7 @@ EXPORTS
     D2CommonOrdinal10398@4 @10398 NONAME
     D2CommonOrdinal10396@32 @10396 NONAME
     D2CommonOrdinal10746@4 @10746 NONAME
-    D2CommonOrdinal10858@4 @10858 NONAME
+    D2CommonOrdinal10858@12 @10858 NONAME
     @D2CommonOrdinal10861@4 @10861 NONAME
     @D2CommonOrdinal10821@4 @10821 NONAME
     @D2CommonOrdinal10813@4 @10813 NONAME
@@ -687,6 +687,8 @@ EXPORTS
     D2CommonOrdinal10550@8 @10550 NONAME
     DataTablesGetItemTypeStatsByIndex
     DataTablesGetItemTypeStatsTblDesc
+    INVENTORYCheckDebug
+    INVENTORYClearGridLocationSafe
     ITEMMODSCalcEtherealMods
     ITEMSAutoStacks
     ITEMSAutoStacksByIndex

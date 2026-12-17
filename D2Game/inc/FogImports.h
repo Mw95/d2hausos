@@ -107,6 +107,8 @@ extern "C" DWORD __cdecl FogOrdinal10016(...);
 extern "C" DWORD __cdecl FogOrdinal10020(...);
 extern "C" DWORD __cdecl FogOrdinal10023(...);
 extern "C" DWORD __cdecl FogOrdinal10026(...);
+extern "C" void __cdecl FogOrdinal10175(const char *pszLog, const char *pszFormat, ...);
+extern "C" void __cdecl FogOrdinal10183(const char *pszLog, const char *pszPrefix, const void *pData, unsigned int nSize);
 extern "C" DWORD __fastcall FogOrdinal10066(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __fastcall FogOrdinal10067(DWORD, DWORD);
 extern "C" DWORD __fastcall FogOrdinal10069(DWORD, DWORD);
@@ -119,6 +121,8 @@ extern "C" __declspec(dllimport) DWORD gdwBitMasks[];
 #define FogErrorManagerGetSysInfo() ((void *)FogOrdinal10020())
 #define FogErrorManagerWarnRaw FogOrdinal10023
 #define FogErrorManagerLog FogOrdinal10026
+#define FogErrorManagerLogTo FogOrdinal10175
+#define FogErrorManagerLogHex FogOrdinal10183
 #define FogAsyncDataLoadRaw FogOrdinal10066
 #define FogAsyncDataIsLoaded(ptAsyncData) ((BOOL)FogOrdinal10067((DWORD)(ptAsyncData), 0))
 #define FogAsyncDataGetBuffer(ptAsyncData) ((BYTE *)FogOrdinal10069((DWORD)(ptAsyncData), 0))

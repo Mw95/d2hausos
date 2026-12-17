@@ -101,6 +101,11 @@ static inline DWORD MonsterUniqueRandom(D2SEED *ptSeed, DWORD dwMax)
 		return 0;
 }
 
+DWORD __fastcall MonsterUniqueIsCounted(struct MONSTERUNIQUE *ptUnique)
+{
+	return ptUnique->dwRegionCounted;
+}
+
 struct MONSTERUNIQUE *__fastcall MonsterUniqueAlloc(GAME *ptGame)
 {
 	struct MONSTERUNIQUE *ptUnique;
@@ -1369,11 +1374,6 @@ UNIT *__fastcall MonsterUniqueSpawn(GAME *ptGame, GAMEROOM *hRoom, struct DRLGLO
 	QuestsOfferFigurineMonster(ptGame, hMonster);
 	AiSetOwner(ptGame, hMonster, hMonster->dwId, 1, 1, 0);
 	return hMonster;
-}
-
-DWORD __fastcall MonsterUniqueIsCounted(struct MONSTERUNIQUE *ptUnique)
-{
-	return ptUnique->dwRegionCounted;
 }
 
 void __fastcall MonsterUniqueSpawnMinions(GAME *ptGame, GAMEROOM *hRoom, struct DRLGLOGICNODE *ptArea, UNIT *hBoss, BOOL fMinions, int nMin, int nMax)

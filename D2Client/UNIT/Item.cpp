@@ -878,10 +878,14 @@ static void __fastcall ItemRecountWornItems(UNIT *hUnit)
 	{
 		hSkill = D2CommonUnitGetLeftSkill(hUnit);
 		if (hSkill)
+#line 902
 			nLeft = D2CommonSkillsGetNodeType(hSkill);
+#line 899
 		hSkill = D2CommonUnitGetRightSkill(hUnit);
 		if (hSkill)
+#line 907
 			nRight = D2CommonSkillsGetNodeType(hSkill);
+#line 902
 	}
 	for (hNode = (DWORD)D2CommonINVENTORYGetCategoryListHead(hInventory); hNode; hNode = hNext)
 	{
@@ -1174,12 +1178,16 @@ static void __fastcall ItemValidateWornItems(UNIT *hUnit, DWORD dwArg)
 	nStamina = D2CommonStatsUnitGetValue(hUnit, 10);
 	hSkill = D2CommonUnitGetLeftSkill(hUnit);
 	if (hSkill)
+#line 1546
 		dwLeft = D2CommonSkillsGetNodeType(hSkill);
+#line 1497
 	else
 		dwLeft = 0;
 	hSkill = D2CommonUnitGetRightSkill(hUnit);
 	if (hSkill)
+#line 1552
 		dwRight = D2CommonSkillsGetNodeType(hSkill);
+#line 1502
 	else
 		dwRight = 0;
 	for (i = 0; i < 11; i++)

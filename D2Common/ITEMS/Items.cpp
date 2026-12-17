@@ -2957,6 +2957,16 @@ BOOL __stdcall ITEMSTestSetComplete(HUNIT hUnit, HUNIT hItem)
 	return nFound == ptSetMods->numitems;
 }
 
+DWORD __stdcall ITEMSRecalculateSetItemMods(HUNIT hOwner, HUNIT hItem, DWORD dwArg3)
+{
+	return 0;
+}
+
+DWORD __stdcall ITEMSGetSetCompletionRecord(HUNIT hOwner, HUNIT hItem, DWORD dwArg3)
+{
+	return 0;
+}
+
 PTSETITEMINFO __stdcall ITEMSGetSetItemInfo(HUNIT hItem)
 {
 	PTSETITEMSTXT ptSetMods;

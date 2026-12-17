@@ -1935,6 +1935,12 @@ BOOL __fastcall SkillsMonFrenzy(GAME *ptGame, UNIT *hUnit, int nLevel)
 	return TRUE;
 }
 
+void __fastcall SkillsFrenzyStateEnd(UNIT *hUnit, DWORD dwState)
+{
+	D2CommonStatsUnitSetActiveStateBit(hUnit, dwState, 0);
+	D2CommonUnitUpdateAnimRate(hUnit);
+}
+
 struct MONSTERSKILLCHART
 {
  	PFNSKILLFN	pfnStart;

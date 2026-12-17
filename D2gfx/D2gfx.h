@@ -93,7 +93,7 @@ struct D2GFXRENDERER
 	DWORD(__stdcall *field_34)(void);
 	DWORD(__fastcall *field_38)(DWORD dwFileName, DWORD dwMode, DWORD dwTickProc);
 	DWORD(__stdcall *field_3c)(void);
-	DWORD(__fastcall *field_40)(DWORD dwFileName, DWORD dwVideo);
+	DWORD(__fastcall *field_40)(DWORD dwFileName, DWORD dwVideo, DWORD dwOption);
 	DWORD(__fastcall *field_44)(DWORD dwArg);
 	DWORD(__fastcall *field_48)(DWORD dwArg);
 	DWORD(__stdcall *field_4c)(void);

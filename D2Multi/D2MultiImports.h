@@ -46,7 +46,7 @@ extern "C" DWORD __stdcall D2MCPClientOrdinal10009(DWORD);
 extern "C" void __stdcall D2MCPClientOrdinal10030(DWORD);
 extern "C" DWORD __cdecl D2MCPClientOrdinal10031(...);
 extern "C" DWORD __cdecl D2MCPClientOrdinal10055(...);
-extern "C" DWORD __fastcall D2MCPClientOrdinal10012(DWORD);
+extern "C" DWORD __fastcall D2MCPClientOrdinal10012(DWORD, DWORD);
 extern "C" DWORD __fastcall D2MCPClientOrdinal10048(DWORD);
 extern "C" DWORD __fastcall D2MCPClientOrdinal10004(DWORD, WORD);
 extern "C" DWORD __fastcall D2MCPClientOrdinal10007(DWORD, WORD);
@@ -115,7 +115,7 @@ extern "C" DWORD __stdcall D2WinOrdinal10027(DWORD);
 extern "C" DWORD __stdcall D2WinOrdinal10029(DWORD);
 extern "C" DWORD __stdcall D2WinOrdinal10008(DWORD);
 extern "C" DWORD __stdcall D2WinOrdinal10094(DWORD);
-extern "C" DWORD __stdcall D2WinOrdinal10092(DWORD, DWORD);
+extern "C" DWORD __stdcall D2WinOrdinal10092(DWORD, DWORD, BYTE);
 extern "C" DWORD __fastcall D2WinOrdinal10042(DWORD, DWORD, DWORD);
 extern "C" DWORD __fastcall D2WinOrdinal10047(DWORD, DWORD, DWORD, BYTE);
 extern "C" DWORD __fastcall D2WinOrdinal10053(DWORD, DWORD, DWORD, DWORD);
@@ -218,8 +218,8 @@ extern "C" DWORD __stdcall StormOrdinal426(DWORD, DWORD, DWORD, DWORD);
 	((BOOL)D2MCPClientOrdinal10031())
 #define D2MCPClientD2MCPGetThread() \
 	((HANDLE)D2MCPClientOrdinal10055())
-#define D2MCPClientD2MCPSetLadderCallback(pfn) \
-	D2MCPClientOrdinal10012((DWORD)(pfn))
+#define D2MCPClientD2MCPSetLadderCallback(pfn, pfnDone) \
+	D2MCPClientOrdinal10012((DWORD)(pfn), (DWORD)(pfnDone))
 #define D2MCPClientD2MCPSetNewsCallback(pfn) \
 	D2MCPClientOrdinal10048((DWORD)(pfn))
 #define D2MCPClientToMCPSendCreateGame(ptGame, wToken) \
@@ -363,8 +363,8 @@ extern "C" void __cdecl D2WinEditBoxSelectAll(void);
 	((BOOL)D2WinOrdinal10008((DWORD)(ptChild)))
 #define D2WinSmackClose(ptData) \
 	((BOOL)D2WinOrdinal10094((DWORD)(ptData)))
-#define D2WinSmackOpen(ptData, pszFile) \
-	((BOOL)D2WinOrdinal10092((DWORD)(ptData), (DWORD)(pszFile)))
+#define D2WinSmackOpen(ptData, pszFile, bFlag) \
+	((BOOL)D2WinOrdinal10092((DWORD)(ptData), (DWORD)(pszFile), (BYTE)(bFlag)))
 #define D2WinTextBoxAddColorLineUTF(hChild, pszText, dwColor) \
 	((BOOL)D2WinOrdinal10042((DWORD)(hChild), (DWORD)(pszText), (DWORD)(dwColor)))
 #define D2WinTextBoxAddColorLineUnicode(hChild, pwszText, dwColor, bBroken) \

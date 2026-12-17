@@ -3472,6 +3472,11 @@ void __fastcall UINPCMenuEndInteractionForId(DWORD dwId)
 	}
 }
 
+void __fastcall UINPCMenuUnusedSortRow(int nA, int nB)
+{
+	UnitSndChangeMode((UNIT *)(nA * nB + nA / 3 - nB * 5), nA ^ nB);
+}
+
 void __fastcall UINPCMenuAddHireListRow(SCMD_47 *ptCmd)
 {
 	UISTATEITEM *ptRow;

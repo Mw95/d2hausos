@@ -101,7 +101,7 @@ void __fastcall DdClearRender(BOOL fAbovePanel);
 
 struct DDSMACKVIDEO;
 DWORD __fastcall DdDrawTile(D2DDTILE *ptTile, DWORD dwVertices, int nX, DWORD dwY, DWORD dwTileX, DWORD dwTileY, DWORD dwAlpha, int nBoundaryMode, DWORD dwFilter);
-void __fastcall DdSmackOpen(const char *pszFileName, DDSMACKVIDEO *ptVideo);
+void __fastcall DdSmackOpen(const char *pszFileName, DDSMACKVIDEO *ptVideo, BYTE bType);
 void __fastcall DdSmackUpdate(DDSMACKVIDEO *ptVideo);
 void __fastcall DdSmackClose(DDSMACKVIDEO *ptVideo);
 BYTE * __fastcall DdGetEnvValue(int nIndex, DWORD *pdwKind);

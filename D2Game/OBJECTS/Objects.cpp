@@ -22,7 +22,7 @@
 #include "../QUESTS/a4q3.h"
 #include "../UNIT/SUnit.h"
 #include "../GUILDS/Guilds.h"
-typedef int OBJECTSUNUSED01; typedef int OBJECTSUNUSED02; typedef int OBJECTSUNUSED03; typedef int OBJECTSUNUSED04; typedef int OBJECTSUNUSED05; typedef int OBJECTSUNUSED06; typedef int OBJECTSUNUSED07; typedef int OBJECTSUNUSED08; typedef int OBJECTSUNUSED09; typedef int OBJECTSUNUSED10; typedef int OBJECTSUNUSED11; typedef int OBJECTSUNUSED12; typedef int OBJECTSUNUSED13; typedef int OBJECTSUNUSED14; typedef int OBJECTSUNUSED15; typedef int OBJECTSUNUSED16; typedef int OBJECTSUNUSED17; typedef int OBJECTSUNUSED18; typedef int OBJECTSUNUSED19; typedef int OBJECTSUNUSED20; typedef int OBJECTSUNUSED21; typedef int OBJECTSUNUSED22; typedef int OBJECTSUNUSED23; typedef int OBJECTSUNUSED24; typedef int OBJECTSUNUSED25; typedef int OBJECTSUNUSED26; typedef int OBJECTSUNUSED27; typedef int OBJECTSUNUSED28;
+typedef int OBJECTSUNUSED01; typedef int OBJECTSUNUSED02; typedef int OBJECTSUNUSED03; typedef int OBJECTSUNUSED04; typedef int OBJECTSUNUSED05; typedef int OBJECTSUNUSED06; typedef int OBJECTSUNUSED07; typedef int OBJECTSUNUSED08; typedef int OBJECTSUNUSED09; typedef int OBJECTSUNUSED10; typedef int OBJECTSUNUSED11; typedef int OBJECTSUNUSED12; typedef int OBJECTSUNUSED13; typedef int OBJECTSUNUSED14; typedef int OBJECTSUNUSED15; typedef int OBJECTSUNUSED16; typedef int OBJECTSUNUSED17; typedef int OBJECTSUNUSED18; typedef int OBJECTSUNUSED19; typedef int OBJECTSUNUSED20; typedef int OBJECTSUNUSED21; typedef int OBJECTSUNUSED22; typedef int OBJECTSUNUSED23; typedef int OBJECTSUNUSED24; typedef int OBJECTSUNUSED25; typedef int OBJECTSUNUSED26; typedef int OBJECTSUNUSED27; typedef int OBJECTSUNUSED28; typedef int OBJECTSUNUSED29; typedef int OBJECTSUNUSED30; typedef int OBJECTSUNUSED31; typedef int OBJECTSUNUSED32; typedef int OBJECTSUNUSED33; typedef int OBJECTSUNUSED34; typedef int OBJECTSUNUSED35; typedef int OBJECTSUNUSED36; typedef int OBJECTSUNUSED37; typedef int OBJECTSUNUSED38; typedef int OBJECTSUNUSED39; typedef int OBJECTSUNUSED40;
 #define UNIT_PLAYER_TYPE	0
 #define UNIT_OBJECT			2
 #define NUM_OBJECTMODES		8
@@ -383,7 +383,7 @@ void __fastcall ObjectInitUnit(GAME *ptGame, UNIT *hObject, DWORD dwUnitId, GAME
 	D2SEED *ptSeed;
 
 	ptTypeData = (MISSOBJECTSTXT *)D2CommonUnitGetObjectClassInfoPtr(hObject);
-	hObject->dwId = (WORD)dwUnitId;
+	hObject->dwId = dwUnitId;
 	SUnitSetObjectFlags(hObject, 0);
 	hObject->dwFlags0 &= ~8u;
 	UNIT5(hObject)->ptChatNode = NULL;
@@ -1560,6 +1560,11 @@ UNIT *__fastcall ObjectPopulateGrouped(GAME *ptGame, GAMEROOM *hRoom, BYTE bDens
 		nTries--;
 	}
 	return hResult;
+}
+
+BOOL __fastcall ObjectThemeNone(GAME *ptGame, GAMEROOM *hRoom, GAMERECT *ptRect)
+{
+	return TRUE;
 }
 
 static OBJTHEME sgatThemes[7] =

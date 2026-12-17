@@ -19,6 +19,8 @@ extern "C" DWORD __stdcall D2LangOrdinal10006(DWORD, DWORD);
 extern "C" DWORD __fastcall FogOrdinal10000(void);
 extern "C" DWORD __fastcall FogOrdinal10003(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __fastcall FogOrdinal10004(DWORD, DWORD);
+extern "C" int __fastcall FogOrdinal10212(DWORD);
+#define FogSocketClose(hSocket) FogOrdinal10212((DWORD)(hSocket))
 extern "C" DWORD __fastcall FogOrdinal10005(DWORD, DWORD, DWORD);
 extern "C" DWORD __fastcall FogOrdinal10006(DWORD, DWORD, DWORD);
 extern "C" DWORD __fastcall FogOrdinal10007(DWORD);

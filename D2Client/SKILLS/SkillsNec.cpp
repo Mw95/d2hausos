@@ -4,7 +4,7 @@
 
 #define SKILL_RAISESKELETON			70
 #define SKILL_RAISESKELETONMAGE		80
-#define SkillsGetType(hSkill)		D2CommonSkillsGetNodeTypeRaw(hSkill)
+#define SkillsGetType(hSkill)		D2CommonSkillsGetNodeTypeRaw((DWORD)(hSkill), (DWORD)D2_THIS_FILE, (DWORD)__LINE__)
 
 #define NUM_NECROMANCER_SKILLS		30
 #define SKILL_NECROMANCER_FIRST		66
@@ -494,7 +494,7 @@ static BOOL __fastcall SkillsNecOnReviveStart(UNIT *ptUnit, int nLevel)
 		SoundInstCreateOrReuse(1899, ptMissile, 0, 0, 0);
 	return TRUE;
 }
-
+void __fastcall SkillsNecUnusedSortRow(int nA, int nB) { UnitSndChangeMode((UNIT *)(nA * nB + nA / 3 - nB * 5), nA ^ nB); }
 void __fastcall SkillsNecOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
 {
 	DWORD hSkill;

@@ -1776,6 +1776,26 @@ void __stdcall MonsterModeInit(UNIT *hUnit, int eMode  , MONMODECHANGE *ptReq)
 	ptReq->bPathType = bPathType;
 }
 
+void __fastcall PlrModeEventChat(GAME *ptGame, UNIT *hPlayer)
+{
+	void *ptChatNode;
+	DWORD dwFrame;
+
+	ptChatNode = hPlayer->ptChatNode;
+	if (!ptChatNode)
+		return;
+	dwFrame = D2CommonChatNodeGetEndFrame(ptChatNode);
+	if (dwFrame <= (DWORD)ptGame->nFrame)
+	{
+		D2CommonChatNodeFree(ptGame->pMemPool, ptChatNode);
+		hPlayer->ptChatNode = NULL;
+		D2CommonUnitRoomAddToChangedList(hPlayer);
+		hPlayer->dwFlags0 |= 256;
+		return;
+	}
+	EventAdd(ptGame, hPlayer, 6, (int)dwFrame);
+}
+
 void __fastcall MonsterModeEventClearTarget(GAME *ptGame, UNIT *hUnit)
 {
 	MonsterAIClearTargetCmd(hUnit);

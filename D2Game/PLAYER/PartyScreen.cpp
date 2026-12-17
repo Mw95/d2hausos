@@ -287,7 +287,10 @@ int __fastcall PartyScreenCommand(GAME *ptGame, UNIT *hUnit, int eCommand  , DWO
 			"sgcptPartyCommands[eCommand].pfnProcess");
 		sgcptPartyCommands[eCommand].pfnProcess(ptGame, hUnit, hTarget, dwArg, &nResult);
 		if (nResult)
+		{
+			FogErrorManagerLog("PlayerPartyMessage - Cheat error for command %d", eCommand);
 			return 3;
+		}
 	}
 	return 0;
 }

@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Gdi\\Src\\gdiSmack.cpp"
 #include "gdiCore.h"
 #include "D2GdiImports.h"
+#include "StormImports.h"
 #include "D2Macros.h"
 
 struct SMACK
@@ -19,13 +20,16 @@ struct SMACK
 struct GDISMACKVIDEO
 {
 	SMACK *ptSmack;
+	BYTE bType;
 	int nX;
 	int nY;
 };
 
+#define GDI_PICTURE_WIDTH 468
+#define GDI_PICTURE_HEIGHT 60
+
 static BYTE sgabSmackColorMap[256] = {0};
 static BYTE *sgpbSmackFrame = NULL;
-static DWORD sgfSmackActive = FALSE;
 static DWORD sgfSmackColorMap = FALSE;
 
 void WINAPI GdiSmackNoop(void)
@@ -51,81 +55,123 @@ DWORD __fastcall GdiDrawTile(D2GDITILE *ptTile, DWORD dwVertices, int nX, DWORD 
 
 void __fastcall GdiSmackClose(GDISMACKVIDEO *ptVideo);
 
-void __fastcall GdiSmackOpen(const char *pszFileName, GDISMACKVIDEO *ptVideo)
+void __fastcall GdiSmackOpen(const char *pszFileName, GDISMACKVIDEO *ptVideo, BYTE bType)
 {
 	SMACK *ptSmack;
-	SMACK *ptInfo;
+	void *pData;
+	DWORD dwSize;
+	DWORD dwWidth;
+	DWORD dwHeight;
+	DWORD dwBitDepth;
+	PALETTEENTRY atPalette[256];
+	BOOL fDecoded;
+	int i;
 
-	if (sgfSmackActive)
+	ptVideo->bType = bType;
+	switch (bType)
 	{
-		ptVideo->ptSmack = NULL;
+	case 's':
+		if (ptVideo->ptSmack)
+			return;
+		ptSmack = (SMACK *)SmackOpen((DWORD)pszFileName, 1040384, (DWORD)-1);
+		ptVideo->ptSmack = ptSmack;
+		if (ptSmack)
+		{
+#line 67
+			sgpbSmackFrame = (BYTE *)D2ALLOC2(ptSmack->dwWidth * ptSmack->dwHeight);
+			memset(sgpbSmackFrame, 0, ptSmack->dwWidth * ptSmack->dwHeight);
+			SmackToBuffer((DWORD)ptVideo->ptSmack, 0, 0, ptSmack->dwWidth, ptSmack->dwHeight, (DWORD)sgpbSmackFrame, 0);
+			sgfSmackColorMap = FALSE;
+			return;
+		}
+		break;
+	case 'p':
+#line 81
+		sgpbSmackFrame = (BYTE *)D2ALLOC2(GDI_PICTURE_WIDTH * GDI_PICTURE_HEIGHT);
+		memset(sgpbSmackFrame, 0, GDI_PICTURE_WIDTH * GDI_PICTURE_HEIGHT);
+		pData = NULL;
+		dwSize = 0;
+		if (StormSFileLoadFileFrom(NULL, pszFileName, &pData, &dwSize, 0, 3, NULL) && pData)
+		{
+			fDecoded = StormSBmpDecodeImage(2, pData, dwSize, atPalette, sgpbSmackFrame, GDI_PICTURE_WIDTH * GDI_PICTURE_HEIGHT, &dwWidth, &dwHeight, &dwBitDepth);
+#line 120
+			StormSMemFree(pData, D2_THIS_FILE, __LINE__, 0);
+			if (fDecoded && dwWidth == GDI_PICTURE_WIDTH && dwHeight == GDI_PICTURE_HEIGHT && dwBitDepth == 8)
+			{
+				for (i = 0; i < 256; i++)
+					sgabSmackColorMap[i] = (BYTE)D2CMPPaletteFindNearest(gatPaletteEntries, 256, atPalette[i].peRed, atPalette[i].peGreen, atPalette[i].peBlue);
+				return;
+			}
+		}
+		break;
+	default:
 		return;
 	}
-	if (ptVideo->ptSmack)
-		return;
-	ptSmack = (SMACK *)SmackOpen((DWORD)pszFileName, 1040384, (DWORD)-1);
-	ptVideo->ptSmack = ptSmack;
-	if (!ptSmack)
+	GdiSmackClose(ptVideo);
+}
+
+static inline void GdiSmackBlit(GDISMACKVIDEO *ptVideo, DWORD dwWidth, DWORD dwHeight)
+{
+	BYTE *pbSrc;
+	BYTE *pbDest;
+	BYTE *pbS;
+	BYTE *pbD;
+	DWORD x;
+	DWORD dwRows;
+
+	pbSrc = sgpbSmackFrame;
+	pbDest = gpbOffscreenBuffer + gnBufferWidth * (ptVideo->nY - (int)dwHeight) + ptVideo->nX;
+	dwRows = dwHeight;
+	while (dwRows--)
 	{
-		GdiSmackClose(ptVideo);
-		return;
+		pbS = pbSrc;
+		pbD = pbDest;
+		x = dwWidth;
+		while (x--)
+			*pbD++ = sgabSmackColorMap[*pbS++];
+		pbDest += gnBufferWidth;
+		pbSrc += dwWidth;
 	}
-	ptInfo = ptSmack;
-#line 74
-	sgpbSmackFrame = (BYTE *)D2ALLOC2(ptInfo->dwWidth * ptSmack->dwHeight);
-	memset(sgpbSmackFrame, 0, ptInfo->dwWidth * ptSmack->dwHeight);
-	SmackToBuffer((DWORD)ptVideo->ptSmack, 0, 0, ptSmack->dwWidth, ptSmack->dwHeight, (DWORD)sgpbSmackFrame, 0);
-	sgfSmackActive = TRUE;
-	sgfSmackColorMap = FALSE;
 }
 
 void __fastcall GdiSmackUpdate(GDISMACKVIDEO *ptVideo)
 {
 	SMACK *ptSmack;
-	BYTE *pbSrc;
-	BYTE *pbDest;
-	BYTE *pbS;
-	BYTE *pbD;
-	DWORD dwRows;
-	DWORD x;
 	int i;
 
-	ptSmack = ptVideo->ptSmack;
-	if (!ptSmack)
-		return;
-	if (!SmackWait((DWORD)ptSmack))
+	switch (ptVideo->bType)
 	{
-		if (!ghWnd)
+	case 's':
+		ptSmack = ptVideo->ptSmack;
+		if (!ptSmack)
 			return;
-		if (ptSmack->dwNewPalette)
+		if (!SmackWait((DWORD)ptSmack))
 		{
-			for (i = 0; i < 256; i++)
-				sgabSmackColorMap[i] = (BYTE)D2CMPPaletteFindNearest(gatPaletteEntries, 256, ptSmack->abPalette[i * 3], ptSmack->abPalette[i * 3 + 1], ptSmack->abPalette[i * 3 + 2]);
-			sgfSmackColorMap = TRUE;
+			if (!ghWnd)
+				return;
+			if (ptSmack->dwNewPalette)
+			{
+				for (i = 0; i < 256; i++)
+					sgabSmackColorMap[i] = (BYTE)D2CMPPaletteFindNearest(gatPaletteEntries, 256, ptSmack->abPalette[i * 3], ptSmack->abPalette[i * 3 + 1], ptSmack->abPalette[i * 3 + 2]);
+				sgfSmackColorMap = TRUE;
+			}
+			SmackDoFrame((DWORD)ptSmack);
+			if (ptSmack->dwFrameNum == ptSmack->dwNumFrames)
+				GdiSmackClose(ptVideo);
+			else
+				SmackNextFrame((DWORD)ptSmack);
 		}
-		SmackDoFrame((DWORD)ptSmack);
-		if (ptSmack->dwFrameNum == ptSmack->dwNumFrames)
-			GdiSmackClose(ptVideo);
-		else
-			SmackNextFrame((DWORD)ptSmack);
-	}
-	if (gfSuspended)
-		return;
-	if (!sgfSmackColorMap)
-		return;
-	ptSmack = ptVideo->ptSmack;
-	pbSrc = sgpbSmackFrame;
-	pbDest = gpbOffscreenBuffer + gnBufferWidth * (ptVideo->nY - (int)ptSmack->dwHeight) + ptVideo->nX;
-	dwRows = ptSmack->dwHeight;
-	while (dwRows--)
-	{
-		pbS = pbSrc;
-		pbD = pbDest;
-		x = ptSmack->dwWidth;
-		while (x--)
-			*pbD++ = sgabSmackColorMap[*pbS++];
-		pbDest += gnBufferWidth;
-		pbSrc += ptSmack->dwWidth;
+		if (gfSuspended)
+			return;
+		if (!sgfSmackColorMap)
+			return;
+		GdiSmackBlit(ptVideo, ptSmack->dwWidth, ptSmack->dwHeight);
+		break;
+	case 'p':
+		if (gfSuspended)
+			return;
+		GdiSmackBlit(ptVideo, GDI_PICTURE_WIDTH, GDI_PICTURE_HEIGHT);
+		break;
 	}
 }
 
@@ -133,14 +179,14 @@ void __fastcall GdiSmackClose(GDISMACKVIDEO *ptVideo)
 {
 	if (sgpbSmackFrame)
 	{
-#line 156
+#line 240
 		D2FREE2(sgpbSmackFrame);
 		sgpbSmackFrame = NULL;
 	}
-	if (ptVideo->ptSmack)
+	if (ptVideo->bType == 's' && ptVideo->ptSmack)
 	{
 		SmackClose((DWORD)ptVideo->ptSmack);
 		ptVideo->ptSmack = NULL;
 	}
-	sgfSmackActive = FALSE;
+	ptVideo->bType = 0;
 }

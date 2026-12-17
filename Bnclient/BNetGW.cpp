@@ -33,7 +33,7 @@ void __stdcall BNGatewayAccess::Load()
 		BnclientLogPrintf("Obsolete gateway list (%d) - autodeleting", regionListVersion);
 		fChosen = FALSE;
 		Unload();
-		StormSRegDeleteValue("Configuration", "Battle.net gateways", 2);
+		StormSRegDeleteValue("Configuration", "Diablo II Battle.net gateways", 2);
 	}
 	if (!regionList)
 		WriteDefaultGatewayList();
@@ -118,7 +118,7 @@ void __stdcall BNGatewayAccess::Unload()
 		pList = regionList; p = pList; p += StormSStrLen(p) + 1;
 		p[0] = (char)('0' + nGateway / 10);
 		p[1] = (char)('0' + nGateway % 10);
-		pszValue = fOverride ? "Override Battle.net gateways" : "Battle.net gateways";
+		pszValue = fOverride ? "Override Battle.net gateways" : "Diablo II Battle.net gateways";
 #line 171
 		D2ASSERT(regionList[regionListSize-1] == 0 && regionList[regionListSize-2] == 0);
 		StormSRegSaveData("Configuration", pszValue, 130, regionList, regionListSize);
@@ -255,7 +255,7 @@ void BNGatewayAccess::GetBattlenetGatewayList()
 		fOverride = TRUE;
 		return;
 	}
-	GetGatewayList("Battle.net gateways");
+	GetGatewayList("Diablo II Battle.net gateways");
 }
 
 void BNGatewayAccess::GetBattlenetRealmsList()

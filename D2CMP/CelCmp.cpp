@@ -648,7 +648,7 @@ BOOL WINAPI CelFileSerialize(D2CELFILE *pFile, D2CELFILE **ppSerializedFile, DWO
 	}
 	if (ptSlots)
 	{
-#line 847
+#line 866
 		D2FREE2(ptSlots);
 	}
 	*ppSerializedFile = pSerializedFile;
@@ -662,25 +662,25 @@ void WINAPI CelFileLoadSerialized(D2CELFILE *pFile, D2CELFILE **ppFile, DWORD dw
 	DWORD dwSize;
 	DWORD i;
 
-#line 869
+#line 888
 	D2ASSERT(pFile != NULL);
-#line 878
+#line 897
 	D2ASSERT(pFile->dwFlags & CELFILE_SERIALIZED);
 	if (nSpecVersion == -1)
 	{
-#line 881
+#line 900
 		D2ASSERT(pFile->dwVersion == CELFILE_VERSION);
 	}
 	else
 	{
-#line 883
+#line 902
 		D2ASSERT(pFile->dwVersion == (DWORD)nSpecVersion);
 	}
 	if (pFile->dwFlags & CELFILE_POINTERS)
 		return;
 	pFile->dwFlags |= CELFILE_POINTERS;
 	dwSize = pFile->dwNumDirections * pFile->dwCelsPerDirection * sizeof(D2CELSLOT);
-#line 894
+#line 913
 	ptSlot = (D2CELSLOT *)D2ALLOC2(dwSize);
 	memset(ptSlot, 0, dwSize);
 	for (i = 0; i < pFile->dwNumDirections * pFile->dwCelsPerDirection; i++)
@@ -694,21 +694,21 @@ void WINAPI CelFileLoadSerialized(D2CELFILE *pFile, D2CELFILE **ppFile, DWORD dw
 
 void WINAPI CelFileFreeSerialized(void *pSerializedFile)
 {
-#line 948
+#line 967
 	D2ASSERT(pSerializedFile);
-#line 949
+#line 968
 	D2FREE2(pSerializedFile);
 }
 
 void WINAPI CelFileFree(D2CELFILE *pCelFile)
 {
-#line 962
+#line 981
 	D2ASSERT(pCelFile);
 	if (pCelFile->dwFlags & (CELFILE_SERIALIZED | CELFILE_POINTERS))
 	{
 		if (pCelFile->dwFlags & CELFILE_POINTERS)
 			CelFileFreeHardware(pCelFile);
-#line 969
+#line 988
 		D2FREE2(pCelFile);
 	}
 }
@@ -717,7 +717,7 @@ void WINAPI CelFileRemapColors(D2CELFILE *pCelFile, const BYTE *pbMap)
 {
 	DWORD i;
 
-#line 984
+#line 1003
 	D2ASSERT(pCelFile);
 	for (i = 0; i < pCelFile->dwNumDirections * pCelFile->dwCelsPerDirection; i++)
 		sgpfnRemapFunc[pCelFile->format](pCelFile->aptCels[i], pbMap);
@@ -735,15 +735,15 @@ void WINAPI CelContextDraw(D2CELCONTEXT *pCelContext, int nX, int nY, int nClipL
 	pCelFile = pCelContext->hCelFile;
 	if (pCelFile)
 	{
-#line 1017
+#line 1036
 		D2ASSERT(pCelFile->dwVersion == CELFILE_VERSION);
-#line 1018
+#line 1037
 		D2ASSERT(!( pCelFile->dwFlags & CELFILE_24BIT ));
 	}
-#line 1021
+#line 1040
 	D2ASSERT(pDestSurface);
 	pCel = pCelContext->hCel;
-#line 1024
+#line 1043
 	D2ASSERT(pCel);
 	nLines = pCel->dwHeight;
 	nX += pCel->nOffsetX;
@@ -767,7 +767,7 @@ void WINAPI CelContextDraw(D2CELCONTEXT *pCelContext, int nX, int nY, int nClipL
 	eFormat = 0;
 	if (pCelFile)
 		eFormat = pCelFile->format;
-#line 1064
+#line 1083
 	D2ASSERT(sgpfnDecodeFunc[eFormat]);
 	sgpfnDecodeFunc[eFormat](pCel, pbDest, nX, nClipLeft, nClipRight, dwStride, nSkip, nLines, pbColorMap, pbBlend, pbPreMap);
 }
@@ -776,9 +776,9 @@ BOOL WINAPI CelFileCopy24Bit(D2CELFILE *pCelFile, DWORD nDirection, DWORD nFrame
 {
 	DWORD nCel;
 
-#line 1095
+#line 1114
 	D2ASSERT(pCelFile->dwVersion == CELFILE_VERSION);
-#line 1096
+#line 1115
 	D2ASSERT(pCelFile->dwFlags & CELFILE_24BIT);
 	nCel = CelGetGameDirection(nDirection, pCelFile->dwNumDirections) * pCelFile->dwCelsPerDirection + nFrame;
 	memcpy(pbDest, pCelFile->aptCels[nCel]->abData, pCelFile->aptCels[nCel]->dwHeight * pCelFile->aptCels[nCel]->dwWidth * 3);
@@ -795,15 +795,15 @@ void WINAPI CelContextDrawRows(D2CELCONTEXT *pCelContext, int nX, int nY, int nC
 	pCelFile = pCelContext->hCelFile;
 	if (pCelFile)
 	{
-#line 1133
+#line 1152
 		D2ASSERT(pCelFile->dwVersion == CELFILE_VERSION);
-#line 1134
+#line 1153
 		D2ASSERT(!( pCelFile->dwFlags & CELFILE_24BIT ));
 	}
-#line 1137
+#line 1156
 	D2ASSERT(pDestSurface);
 	pCel = pCelContext->hCel;
-#line 1140
+#line 1159
 	D2ASSERT(pCel);
 	nX += pCel->nOffsetX;
 	nY += pCel->nOffsetY;
@@ -815,7 +815,7 @@ void WINAPI CelContextDrawRows(D2CELCONTEXT *pCelContext, int nX, int nY, int nC
 		nFirst = 0;
 	if (nLast >= nSurfaceHeight)
 		nLast = nSurfaceHeight - 1;
-#line 1165
+#line 1184
 	D2ASSERT(sgpfnDecodeFunc[pCelFile->format]);
 	sgpfnDecodeFunc[pCelFile->format](pCel, pDestSurface + nLast * dwStride + nX, nX, nClipLeft, nClipRight, dwStride, nY - nLast, nLast - nFirst, pbColorMap, pbBlend, pbPreMap);
 }
@@ -830,15 +830,15 @@ void WINAPI CelContextDrawShadow(D2CELCONTEXT *pCelContext, int nX, int nY, int 
 	pCelFile = pCelContext->hCelFile;
 	if (pCelFile)
 	{
-#line 1201
+#line 1220
 		D2ASSERT(pCelFile->dwVersion == CELFILE_VERSION);
-#line 1202
+#line 1221
 		D2ASSERT(!( pCelFile->dwFlags & CELFILE_24BIT ));
 	}
-#line 1205
+#line 1224
 	D2ASSERT(pDestSurface);
 	pCel = pCelContext->hCel;
-#line 1208
+#line 1227
 	D2ASSERT(pCel);
 	nX += pCel->nOffsetX + pCel->nOffsetY / 2;
 	nY += pCel->nOffsetY / 2;
@@ -864,10 +864,10 @@ BOOL WINAPI ValidCelContext(D2CELCONTEXT *pCelContext)
 {
 	D2CELFILE *pFile;
 
-#line 1258
+#line 1277
 	D2ASSERT(pCelContext);
 	pFile = pCelContext->hCelFile;
-#line 1261
+#line 1280
 	D2ASSERT(pFile);
 	if (pFile->dwVersion != CELFILE_VERSION)
 		return FALSE;
@@ -882,9 +882,9 @@ D2CEL * WINAPI CelContextGetCel(D2CELCONTEXT *pCelContext)
 {
 	D2CELFILE *pFile;
 
-#line 1283
+#line 1302
 	D2ASSERT(pCelContext);
-#line 1284
+#line 1303
 	D2ASSERT(ValidCelContext( pCelContext ));
 	pFile = pCelContext->hCelFile;
 	return pFile->aptCels[CelGetGameDirection(pCelContext->dwDirection, pFile->dwNumDirections) * pFile->dwCelsPerDirection + pCelContext->dwFrame];
@@ -892,49 +892,49 @@ D2CEL * WINAPI CelContextGetCel(D2CELCONTEXT *pCelContext)
 
 DWORD WINAPI CelGetWidth(D2CEL *pCel)
 {
-#line 1304
+#line 1323
 	D2ASSERT(pCel);
 	return pCel->dwWidth;
 }
 
 DWORD WINAPI CelGetHeight(D2CEL *pCel)
 {
-#line 1318
+#line 1337
 	D2ASSERT(pCel);
 	return pCel->dwHeight;
 }
 
 int WINAPI CelGetOffsetX(D2CEL *pCel)
 {
-#line 1332
+#line 1351
 	D2ASSERT(pCel);
 	return pCel->nOffsetX;
 }
 
 int WINAPI CelGetOffsetY(D2CEL *pCel)
 {
-#line 1346
+#line 1365
 	D2ASSERT(pCel);
 	return pCel->nOffsetY;
 }
 
 BYTE * WINAPI CelGetData(D2CEL *ptCel)
 {
-#line 1361
+#line 1380
 	D2ASSERT(ptCel);
 	return ptCel->abData;
 }
 
 DWORD WINAPI CelFileGetNumDirections(D2CELFILE *pFile)
 {
-#line 1375
+#line 1394
 	D2ASSERT(pFile->dwVersion == CELFILE_VERSION);
 	return pFile->dwNumDirections;
 }
 
 DWORD WINAPI CelFileGetNumFrames(D2CELFILE *pFile)
 {
-#line 1390
+#line 1409
 	D2ASSERT(pFile->dwVersion == CELFILE_VERSION);
 	return pFile->dwCelsPerDirection;
 }
@@ -957,10 +957,10 @@ BOOL WINAPI CelFileFreeHardware(D2CELFILE *ptFile)
 
 	if (!ptFile)
 		return FALSE;
-#line 1422
+#line 1441
 	D2ASSERT(ptFile->dwVersion == CELFILE_VERSION);
 	lpParent = ptFile->aptCels[0]->ptSlot;
-#line 1426
+#line 1445
 	D2ASSERT(lpParent);
 	for (i = 0, pptCel = &ptFile->aptCels[i]; i < ptFile->dwNumDirections * ptFile->dwCelsPerDirection; i++, pptCel++)
 	{
@@ -971,14 +971,14 @@ BOOL WINAPI CelFileFreeHardware(D2CELFILE *ptFile)
 			(*pptCel)->ptSlot = NULL;
 		}
 	}
-#line 1465
+#line 1484
 	D2FREE2(lpParent);
 	return TRUE;
 }
 
 D2CELSLOT * WINAPI CelGetSlot(D2CEL *ptCel)
 {
-#line 1478
+#line 1497
 	D2ASSERT(ptCel);
 	return ptCel->ptSlot;
 }

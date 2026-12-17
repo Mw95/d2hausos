@@ -1126,7 +1126,9 @@ void __fastcall SCmdSendSkillList(CLIENT *ptClient, UNIT *hUnit)
 	for (hSkill = D2CommonSkillsHeadGetFirst(hSkillInfo); hSkill; )
 	{
 		pbSkill[2] = (BYTE)D2CommonSkillsCalcNodeLevel(hUnit, hSkill, 0);
+#line 1124
 		*(WORD *)pbSkill = (WORD)D2CommonSkillsGetNodeType(hSkill);
+#line 1123
 		hSkill = D2CommonSkillsNodeGetNext(hSkill);
 		pbSkill += 3;
 	}
@@ -1317,7 +1319,7 @@ static inline BOOL SCmdLifeChanged(HPTRACK *ptTrack, int nLife)
 	return FALSE;
 }
 
-static inline BOOL SCmdPartyLifeChanged(UNIT *hPlayer, UNIT *hUnit, int nLife, int nLevelId)
+extern BOOL SCmdPartyLifeChanged(UNIT *hPlayer, UNIT *hUnit, int nLife, int nLevelId); __inline BOOL SCmdPartyLifeChanged(UNIT *hPlayer, UNIT *hUnit, int nLife, int nLevelId)
 {
 	GAME *ptGame;
 	WORD wParty;
@@ -2421,8 +2423,11 @@ void __fastcall SCmdSendItemCmd(CLIENT *ptClient, UNIT *hOwner, UNIT *hItem, BYT
 		tPacket.bPage = D2CommonITEMSDataGetPreviousPage(hItem);
 #line 2699
 	if (D2CommonITEMSTestModTypeMagicOrAbove(hItem) && !D2CommonITEMSDataTestFlags(hItem, 16))
+	{
 #line 2558
+		tPacket.wUniqueOrSetRow = 0;
 		tPacket.bModType = 2;
+	}
 	memcpy(abShort, &tPacket, sizeof(abShort));
 	SCmdQueue(ptClient, abShort, sizeof(abShort));
 	SCmdSendSocketed(ptClient, hItem, 0);

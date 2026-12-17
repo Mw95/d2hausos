@@ -15,7 +15,6 @@ void __fastcall MonsterChangeClass(UNIT *ptUnit, DWORD dwClass);
 static void __fastcall MonsterSpawnExtraMissiles(UNIT *ptUnit, DWORD dwMissile, int nX, int nY);
 static void __fastcall MonsterUpdateModeEnd(UNIT *ptUnit);
 void __fastcall MonsterSpawnBleedMissiles(UNIT *ptUnit, BOOL fChance);
-void __fastcall MonsterOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptParams);
 
 static const int sganDirX[8] =
 {
@@ -744,7 +743,9 @@ void __fastcall MonsterUpdate(UNIT *ptUnit)
 				SkillsOnSelectedSkillUse(ptUnit);
 			else
 			{
+#line 906
 				dwSkill = D2CommonSkillsGetNodeType(hSkill);
+#line 1199
 				if (dwSkill == 178)
 				{
 					SkillsOnSelectedSkillUse(ptUnit);

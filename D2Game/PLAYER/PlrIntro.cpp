@@ -126,34 +126,3 @@ void __fastcall PlrIntroFree(GAME *ptGame, PLRINTRO *ptIntro)
 #line 228
 	D2FREEPOOL(ptGame->pMemPool, ptIntro);
 }
-
-BOOL __fastcall PlrCanBeInterrupted(UNIT *hUnit, BOOL bCheckSkill, BOOL bCheckChance)
-{
-	void *hSkill;
-	SKILLSTXT *ptSkillsTxt;
-	int nChance;
-
-	if (D2CommonStatsGetState(hUnit, 54))
-		return FALSE;
-	if (!hUnit->dwMode || hUnit->dwMode == 17)
-		return FALSE;
-	if (!bCheckSkill)
-		return TRUE;
-	if (bCheckChance)
-	{
-		hSkill = (void *)D2CommonUnitGetSkillThirdCached(hUnit);
-		if (!hSkill)
-			return TRUE;
-		ptSkillsTxt = (SKILLSTXT *)D2CommonDataTblsGetSkill(D2CommonSkillsGetNodeType(hSkill));
-		if (!ptSkillsTxt->Interrupt)
-			return FALSE;
-		if (D2CommonStatsGetState(hUnit, 42))
-		{
-			DWORD hStateList = D2CommonStatsFindListByState(hUnit, 42);
-			nChance = D2CommonStatsListGetValueA(hStateList, 164);
-			if ((int)D2CommonSeedRand(&hUnit->tSeed, 100) < nChance)
-				return FALSE;
-		}
-	}
-	return TRUE;
-}

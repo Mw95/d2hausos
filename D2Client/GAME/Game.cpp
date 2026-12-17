@@ -446,11 +446,13 @@ static void __stdcall GameOnRButtonDown(_PARAMS *ptMsg)
 		return;
 	nY = (int)(ptMsg->dwLParam >> 16);
 	nX = LOWORD(ptMsg->dwLParam);
+	if (ScrollGetSplit() == 1)
+		return;
 	fLeft = FALSE;
-	if ((UIGetState(22) || UIGetState(2)) && nX > 0 && nX < 320 && nY > 0 && nY < 433)
+	if (ScrollGetSplit() == 160 && nX > 0 && nX < 320 && nY > 0 && nY < 433)
 		fLeft = TRUE;
 	fRight = FALSE;
-	if ((UIGetState(4) || UIGetState(1)) && nX > 320 && nX < 640 && nY > 0 && nY < 433)
+	if (ScrollGetSplit() == -160 && nX > 320 && nX < 640 && nY > 0 && nY < 433)
 		fRight = TRUE;
 	if (!fLeft && !fRight)
 	{
@@ -749,7 +751,7 @@ void __fastcall GameInit(void)
 	CritterClearPlayers();
 	EnvInitStub();
 	QuestsFXInit();
-#line 1342
+#line 1348
 	sgptGameSeeds = (GAME1012EE00 *)D2ALLOC2(sizeof(GAME1012EE00));
 	UnitInitTables();
 	DLightMapClear();
@@ -794,7 +796,7 @@ void __fastcall GameShutdown(void)
 	pdw = (DWORD *)&sgtGame;
 	for (i = 0; i < 30; i++)
 		pdw[i] = 0;
-#line 1428
+#line 1434
 	D2FREE2(sgptGameSeeds);
 }
 
@@ -812,7 +814,7 @@ static inline void GameClearScreen(void)
 		if (--sgnClearScreenFrames < 0)
 		{
 			sgnClearScreenFrames = 0;
-#line 1684
+#line 1690
 			FogErrorManagerLog("global static overwrite error at line %d of file %s\n", __LINE__,
 				D2_THIS_FILE);
 		}
@@ -1835,9 +1837,9 @@ static void __fastcall GameOptionAct(INIT_PARAMS *ptParams)
 {
 	if (ptParams->nAct)
 	{
-#line 3136
+#line 3142
 		D2ASSERT(ptParams->nAct < NUM_ACTS + 1);
-#line 3137
+#line 3143
 		D2ASSERT(ptParams->nAct > 0);
 		D2gameGameSetStartAct(ptParams->nAct - 1);
 	}

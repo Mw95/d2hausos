@@ -74,6 +74,7 @@ _D2CommonOrdinal10270@8	?INVENTORYFindShieldInHands_yk7@@YGHPAUINVENTORY@@PAPAUU
 _D2CommonOrdinal10271@16	?INVENTORYGetWeapon_2e@@YGHPAUINVENTORY@@PAPAUUNIT@@PAH2@Z
 _D2CommonOrdinal10274@4	?INVENTORYGetCategoryListHead_3rh@@YGPAXPAUINVENTORY@@@Z
 _D2CommonOrdinal10280@4	?INVENTORYGetCategoryListCount_oj@@YGKPAUINVENTORY@@@Z
+_D2CommonOrdinal10285@8	?INVENTORYOfferAddDelta_mbq@@YGXPAUINVENTORY@@PAUUNIT@@@Z
 _D2CommonOrdinal10287@8	?INVENTORYTestCanEquipSlot_2p@@YGHPAUUNIT@@PAUINVENTORY@@@Z
 _D2CommonOrdinal10299@4	?INVENTORYNodeGetNext_0t@@YGPAUINVLISTNODE@@PAU1@@Z
 _D2CommonOrdinal10300@4	?INVENTORYNodeGetKeyA_omb@@YGPAUUNIT@@PAUINVLISTNODE@@@Z
@@ -220,7 +221,7 @@ _D2CommonOrdinal10791@4	?COMPOSITIsRangedAttack_n4@@YGHPAUUNIT@@@Z
 _D2CommonOrdinal10792@8	?COMPOSITGetComponentByte_m3@@YGKHPAE@Z
 _D2CommonOrdinal10844@4	?SkillsGetNodeRange_m9f@@YGKPAUSKILL@@@Z
 _D2CommonOrdinal10848@4	?SkillsHeadGetFirst_0ny@@YGPAUSKILL@@PAUSKILLHEAD@@@Z
-_D2CommonOrdinal10858@4	?SkillsGetNodeType_6k@@YGKPAUSKILL@@@Z
+_D2CommonOrdinal10858@12	?SkillsGetNodeType_6k@@YGKPAUSKILL@@PBDH@Z
 _D2CommonOrdinal10863@12	?SkillsCalcNodeLevel_yz8@@YGKPAUUNIT@@PAUSKILL@@K@Z
 _D2CommonOrdinal10869@8	?SkillsSetNodeMode_5i@@YGXPAUSKILL@@K@Z
 _D2CommonOrdinal10880@4	?SkillsGetNodeFlags_65h@@YGKPAUSKILL@@@Z

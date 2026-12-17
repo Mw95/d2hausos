@@ -3,7 +3,7 @@
 #include "D2Macros.h"
 
 static char sgszSmackFile[260] = {0};
-DWORD sgdwSmackField374 = 0;
+static BYTE sgbSmackFlag = 0;
 static BOOL sgfSmackReopen = 0;
 
 BOOL __fastcall D2WinSmackDraw(D2WINSMACK *ptData);
@@ -38,20 +38,21 @@ D2WINSMACK *__fastcall D2WinSmackCreate(int nX, int nY, int nWidth, int nHeight,
 	return ptData;
 }
 
-BOOL __stdcall D2WinSmackOpen(D2WINSMACK *ptData, const char *pszFile)
+BOOL __stdcall D2WinSmackOpen(D2WINSMACK *ptData, const char *pszFile, BYTE bFlag)
 {
-#line 80
+#line 81
 	D2ASSERT(ptData->eType == D2WIN_SMACK);
 	strncpy(ptData->szFile, pszFile, sizeof(ptData->szFile));
 	D2gfxWindowCloseSmack(&ptData->tView);
-	D2gfxWindowOpenSmack(ptData->szFile, &ptData->tView);
+	D2gfxWindowOpenSmack(ptData->szFile, &ptData->tView, bFlag);
 	strncpy(sgszSmackFile, pszFile, sizeof(sgszSmackFile));
+	sgbSmackFlag = bFlag;
 	return TRUE;
 }
 
 BOOL __stdcall D2WinSmackClose(D2WINSMACK *ptData)
 {
-#line 98
+#line 100
 	D2ASSERT(ptData->eType == D2WIN_SMACK);
 	D2gfxWindowCloseSmack(&ptData->tView);
 	if (!sgfSmackReopen)
@@ -61,7 +62,7 @@ BOOL __stdcall D2WinSmackClose(D2WINSMACK *ptData)
 
 BOOL __stdcall D2WinSmackSetPos(D2WINSMACK *ptData, int nX, int nY)
 {
-#line 119
+#line 121
 	D2ASSERT(ptData->eType == D2WIN_SMACK);
 	ptData->nX = nX;
 	ptData->nY = nY;
@@ -72,7 +73,7 @@ BOOL __stdcall D2WinSmackSetPos(D2WINSMACK *ptData, int nX, int nY)
 
 DWORD __fastcall D2WinSmackDestroy(D2WINSMACK *ptData)
 {
-#line 136
+#line 138
 	D2ASSERT(ptData->eType == D2WIN_SMACK);
 	D2gfxWindowCloseSmack(&ptData->tView);
 	if (!sgfSmackReopen)
@@ -88,8 +89,9 @@ void __fastcall D2WinSmackRequestReopen(void)
 BOOL __fastcall D2WinSmackDraw(D2WINSMACK *ptData)
 {
 	const char *pszFile;
+	BYTE bFlag;
 
-#line 160
+#line 162
 	D2ASSERT(ptData->eType == D2WIN_SMACK);
 	if (!(gdwBitMasks[2] & ptData->dwFlags) || !(gdwBitMasks[0] & ptData->dwFlags))
 		return FALSE;
@@ -98,19 +100,17 @@ BOOL __fastcall D2WinSmackDraw(D2WINSMACK *ptData)
 		if (sgszSmackFile[0])
 		{
 			pszFile = sgszSmackFile;
+			bFlag = sgbSmackFlag;
 			D2_OPAQUE(pszFile);
 			strncpy(ptData->szFile, pszFile, sizeof(ptData->szFile));
 			D2gfxWindowCloseSmack(&ptData->tView);
-			D2gfxWindowOpenSmack(ptData->szFile, &ptData->tView);
+			D2gfxWindowOpenSmack(ptData->szFile, &ptData->tView, bFlag);
 			strncpy(sgszSmackFile, pszFile, sizeof(sgszSmackFile));
+			sgbSmackFlag = bFlag;
 		}
 		sgfSmackReopen = FALSE;
 	}
-	if (ptData->tView.ptSmack)
-	{
-		D2gfxWindowDrawSmackFrame(&ptData->tView);
-		sgdwSmackField374 = ptData->tView.ptSmack->dwFrameNum;
-	}
+	D2gfxWindowDrawSmackFrame(&ptData->tView);
 	return TRUE;
 }
 
@@ -119,7 +119,7 @@ static BOOL __stdcall D2WinSmackMouseDown(_PARAMS *ptMsg)
 	D2WINSMACK *ptData;
 
 	ptData = (D2WINSMACK *)ptMsg->window;
-#line 197
+#line 190
 	D2ASSERT(ptData->eType == D2WIN_SMACK);
 	if (!(gdwBitMasks[2] & ptData->dwFlags) || !(gdwBitMasks[0] & ptData->dwFlags))
 		return FALSE;

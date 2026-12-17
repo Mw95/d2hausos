@@ -1256,7 +1256,9 @@ BOOL __fastcall SkillsZealStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 	hTarget = SUnitGetTarget(ptGame, hUnit);
 	if (!hSkill)
 		return FALSE;
+#line 2098
 	nSkillId = D2CommonSkillsGetNodeType(hSkill);
+#line 1947
 	if (!hTarget)
 	{
 		hTarget = SkillsFindNext(ptGame, hUnit, 0xFFFFFFFF, 4, 4);
@@ -1284,7 +1286,9 @@ BOOL __fastcall SkillsZeal(GAME *ptGame, UNIT *hUnit, int nLevel)
 	int i;
 
 	hSkill = D2CommonUnitGetSkillThirdCached(hUnit);
+#line 2139
 	nSkillId = D2CommonSkillsGetNodeType(hSkill);
+#line 1975
 	nBlows = (int)D2CommonSkillsGetNodeScratchC(hSkill);
 	hTarget = SUnitFind(ptGame, D2CommonSkillsGetNodeScratchD(hSkill), D2CommonSkillsGetNodeScratchE(hSkill));
 	if (!hTarget)
@@ -1308,7 +1312,9 @@ BOOL __fastcall SkillsZeal(GAME *ptGame, UNIT *hUnit, int nLevel)
 		return FALSE;
 	D2CommonSkillsSetNodeScratchD(hSkill, hTarget->eType);
 	D2CommonSkillsSetNodeScratchE(hSkill, hTarget->dwId);
+#line 2196
 	SkillsSlowAnim(hUnit, (int)D2CommonSkillsGetTypeParamTwo(D2CommonSkillsGetNodeType(hSkill)));
+#line 1999
 	return FALSE;
 }
 

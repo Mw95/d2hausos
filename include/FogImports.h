@@ -3,7 +3,11 @@
 #include <windows.h>
 
 extern "C" DWORD __fastcall FogOrdinal10014(DWORD);
+#ifdef D2_FOG_ASSERT_PROTOTYPE
+extern "C" DWORD __cdecl FogOrdinal10021(const char *, const char *, int);
+#else
 extern "C" DWORD __cdecl FogOrdinal10021(...);
+#endif
 extern "C" DWORD __cdecl FogOrdinal10022(const char *, const char *, int);
 extern "C" DWORD __fastcall FogOrdinal10033(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __fastcall FogOrdinal10034(DWORD, DWORD, DWORD, DWORD);

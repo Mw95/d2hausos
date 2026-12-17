@@ -8,7 +8,7 @@ static int sgnPal10139478;
 #define NUM_PALADIN_SKILLS 30
 #define SKILL_PALADIN_FIRST 96
 #define SKILL_CHARGE 107
-#define SkillsGetType(hSkill) D2CommonSkillsGetNodeTypeRaw(hSkill)
+#define SkillsGetType(hSkill) D2CommonSkillsGetNodeTypeRaw((DWORD)(hSkill), (DWORD)D2_THIS_FILE, (DWORD)__LINE__)
 #define SKILLSPAL_AROUND_X {0, -1, -2, -1, 0, 1, 2, 1}
 #define SKILLSPAL_AROUND_Y {2, 1, 0, -1, -2, -1, 0, 1}
 
@@ -471,7 +471,9 @@ static BOOL __fastcall SkillsPalOnZealStart(UNIT *ptUnit, int nLevel)
 	}
 
 	D2CommonPathTurnToSquare(ptUnit->ptPath, ((int)D2CommonUnitGetX(ptTarget)), ((int)D2CommonUnitGetY(ptTarget)), 0);
+#line 569
 	D2CommonSkillsSetNodeScratchC(hSkill, D2CommonSkillsCalcParamFiveByLevel(D2CommonSkillsGetNodeType(hSkill), nLevel));
+#line 528
 	D2CommonSkillsSetNodeScratchD(hSkill, ptTarget->eType);
 	D2CommonSkillsSetNodeScratchE(hSkill, ptTarget->dwId);
 	return TRUE;
@@ -505,7 +507,9 @@ static void __fastcall SkillsPalOnZealUse(UNIT *ptUnit, int nLevel)
 	D2CommonPathTurnToSquare(ptUnit->ptPath, ((int)D2CommonUnitGetX(ptTarget)), ((int)D2CommonUnitGetY(ptTarget)), 0);
 	D2CommonSkillsSetNodeScratchD(hSkill, ptTarget->eType);
 	D2CommonSkillsSetNodeScratchE(hSkill, ptTarget->dwId);
+#line 631
 	SkillsSetMissileSlowerByPercent(ptUnit, (int)D2CommonSkillsGetTypeParamTwo(SkillsGetType(hSkill)));
+#line 562
 	UnitSndPlayHitSounds(ptUnit, ptUnit->dwMode, 1);
 }
 

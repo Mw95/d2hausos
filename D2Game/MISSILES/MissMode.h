@@ -56,7 +56,6 @@ UNIT *__fastcall MissModeCreateNearby(GAME *ptGame, UNIT *hMissile, int nRange, 
 int __fastcall MissModeModeBlizzardCenter(GAME *ptGame, UNIT *hMissile);
 int __fastcall MissModeHitGuided(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);
 int __fastcall MissModeHitLightningFury(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);
-void __fastcall MissModeDamageGuidedArrow(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, DAMAGE *ptDamage);
 int __fastcall MissModeModeGuided(GAME *ptGame, UNIT *hMissile);
 int __fastcall MissModeHitSpiderGooLay(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);
 void __fastcall MissModeSpiderGooEnd(UNIT *hUnit, int nState);

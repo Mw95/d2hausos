@@ -337,6 +337,12 @@ void __fastcall UISpellselDraw(void)
 	UISpellselDrawScrollHints();
 }
 
+static __inline int UISpellselGetSkillId(DWORD hSkill)
+{
+#line 372
+	return (int)D2CommonSkillsGetNodeTypeRaw(hSkill, (DWORD)D2_THIS_FILE, __LINE__);
+}
+
 void __fastcall UISpellselDrawLeftHand(void)
 {
 	UNIT *ptPlayer;
@@ -398,7 +404,7 @@ void __fastcall UISpellselDrawLeftHand(void)
 					UISpellselDrawListSkillIcon(sghSpellSelIcons, ptSkillTxt, dwMode, nX0, nY, 1);
 					SPELLSEL_X(sgtSpellSelList.bCount) = nX0;
 					SPELLSEL_Y(sgtSpellSelList.bCount) = nY;
-					SPELLSEL_SKILL(sgtSpellSelList.bCount) = (int)D2CommonSkillsGetNodeType(hSkill);
+					SPELLSEL_SKILL(sgtSpellSelList.bCount) = UISpellselGetSkillId(hSkill);
 					sgtSpellSelList.dwMode = dwMode;
 					sgtSpellSelList.bCount++;
 					nX0 += 48;
@@ -410,7 +416,7 @@ void __fastcall UISpellselDrawLeftHand(void)
 					UISpellselDrawListSkillIcon(sghSpellSelIcons, ptSkillTxt, dwMode, nX0, nY, 1);
 					SPELLSEL_X(sgtSpellSelList.bCount) = nX0;
 					SPELLSEL_Y(sgtSpellSelList.bCount) = nY;
-					SPELLSEL_SKILL(sgtSpellSelList.bCount) = (int)D2CommonSkillsGetNodeType(hSkill);
+					SPELLSEL_SKILL(sgtSpellSelList.bCount) = UISpellselGetSkillId(hSkill);
 					sgtSpellSelList.dwMode = dwMode;
 					sgtSpellSelList.bCount++;
 					nX0 += 48;
@@ -431,7 +437,7 @@ void __fastcall UISpellselDrawLeftHand(void)
 				SPELLSEL_X(sgtSpellSelList.bCount) = nX1;
 
 				SPELLSEL_Y(sgtSpellSelList.bCount) = nY;
-				nSkill = (int)D2CommonSkillsGetNodeType(hSkill);
+				nSkill = UISpellselGetSkillId(hSkill);
 				sganSpellSelRowY[0] = nY;
 				SPELLSEL_SKILL(sgtSpellSelList.bCount) = nSkill;
 				sgtSpellSelList.dwMode = dwMode;
@@ -459,7 +465,7 @@ void __fastcall UISpellselDrawLeftHand(void)
 				}
 				SPELLSEL_X(sgtSpellSelList.bCount) = nX2;
 				SPELLSEL_Y(sgtSpellSelList.bCount) = nY;
-				nSkill = (int)D2CommonSkillsGetNodeType(hSkill);
+				nSkill = UISpellselGetSkillId(hSkill);
 				sganSpellSelRowY[1] = nY;
 				SPELLSEL_SKILL(sgtSpellSelList.bCount) = nSkill;
 				sgtSpellSelList.dwMode = dwMode;
@@ -487,7 +493,7 @@ void __fastcall UISpellselDrawLeftHand(void)
 				}
 				SPELLSEL_X(sgtSpellSelList.bCount) = nX3;
 				SPELLSEL_Y(sgtSpellSelList.bCount) = nY;
-				nSkill = (int)D2CommonSkillsGetNodeType(hSkill);
+				nSkill = UISpellselGetSkillId(hSkill);
 				sganSpellSelRowY[2] = nY;
 				SPELLSEL_SKILL(sgtSpellSelList.bCount) = nSkill;
 				sgtSpellSelList.dwMode = dwMode;
@@ -558,7 +564,7 @@ void __fastcall UISpellselDrawRightHand(BOOL fNoDraw)
 					UISpellselDrawListSkillIcon(sghSpellSelIcons, ptSkillTxt, dwMode, nX0, nY, 0);
 				SPELLSEL_X(sgtSpellSelList.bCount) = nX0;
 				SPELLSEL_Y(sgtSpellSelList.bCount) = nY;
-				SPELLSEL_SKILL(sgtSpellSelList.bCount) = (int)D2CommonSkillsGetNodeType(hSkill);
+				SPELLSEL_SKILL(sgtSpellSelList.bCount) = UISpellselGetSkillId(hSkill);
 				sgtSpellSelList.dwMode = dwMode;
 				sgtSpellSelList.bCount++;
 				nX0 -= 48;
@@ -578,7 +584,7 @@ void __fastcall UISpellselDrawRightHand(BOOL fNoDraw)
 					UISpellselDrawListSkillIcon(hCel, ptSkillTxt, dwMode, nX1, nY, 0);
 				SPELLSEL_X(sgtSpellSelList.bCount) = nX1;
 				SPELLSEL_Y(sgtSpellSelList.bCount) = nY;
-				nSkill = (int)D2CommonSkillsGetNodeType(hSkill);
+				nSkill = UISpellselGetSkillId(hSkill);
 				sganSpellSelRowY[0] = nY;
 				SPELLSEL_SKILL(sgtSpellSelList.bCount) = nSkill;
 				sgtSpellSelList.dwMode = dwMode;
@@ -611,7 +617,7 @@ void __fastcall UISpellselDrawRightHand(BOOL fNoDraw)
 				}
 				SPELLSEL_X(sgtSpellSelList.bCount) = nX2;
 				SPELLSEL_Y(sgtSpellSelList.bCount) = nY;
-				nSkill = (int)D2CommonSkillsGetNodeType(hSkill);
+				nSkill = UISpellselGetSkillId(hSkill);
 				sganSpellSelRowY[1] = nY;
 				SPELLSEL_SKILL(sgtSpellSelList.bCount) = nSkill;
 				sgtSpellSelList.dwMode = dwMode;
@@ -644,7 +650,7 @@ void __fastcall UISpellselDrawRightHand(BOOL fNoDraw)
 				}
 				SPELLSEL_X(sgtSpellSelList.bCount) = nX3;
 				SPELLSEL_Y(sgtSpellSelList.bCount) = nY;
-				nSkill = (int)D2CommonSkillsGetNodeType(hSkill);
+				nSkill = UISpellselGetSkillId(hSkill);
 				sganSpellSelRowY[2] = nY;
 				SPELLSEL_SKILL(sgtSpellSelList.bCount) = nSkill;
 				sgtSpellSelList.dwMode = dwMode;
@@ -903,6 +909,12 @@ void __fastcall UISpellselDrawRightHints(void)
 	}
 }
 
+static __inline int UISpellselGetScrollSkillId(DWORD hSkill)
+{
+#line 747
+	return (int)D2CommonSkillsGetNodeTypeRaw(hSkill, (DWORD)D2_THIS_FILE, __LINE__);
+}
+
 void __fastcall UISpellselDrawScrollsAndBooks(BOOL fNoDraw)
 {
 	DWORD hSkill;
@@ -916,10 +928,10 @@ void __fastcall UISpellselDrawScrollsAndBooks(BOOL fNoDraw)
 #line 759
 	D2ASSERT(hSkill);
 	nX = 512;
-	fScroll1 = FALSE;
 	nY = ((int *)&sgtSpellSelList)[39 + sgtSpellSelList.bCount] - 48;
-	fScroll2 = FALSE;
 	sgnSpellSel1014306c = nY;
+	fScroll1 = FALSE;
+	fScroll2 = FALSE;
 	do
 	{
 		ptSkillTxt = (const SKILLSTXT *)D2CommonSkillsGetNodeTypeRecord(hSkill);
@@ -932,7 +944,7 @@ void __fastcall UISpellselDrawScrollsAndBooks(BOOL fNoDraw)
 					break;
 				SPELLSEL_X(sgtSpellSelList.bCount) = nX;
 				SPELLSEL_Y(sgtSpellSelList.bCount) = nY;
-				SPELLSEL_SKILL(sgtSpellSelList.bCount) = (int)D2CommonSkillsGetNodeType(hSkill);
+				SPELLSEL_SKILL(sgtSpellSelList.bCount) = UISpellselGetScrollSkillId(hSkill);
 				sgtSpellSelList.dwMode = 0;
 				sgtSpellSelList.bCount++;
 				if (!fNoDraw)
@@ -945,7 +957,7 @@ void __fastcall UISpellselDrawScrollsAndBooks(BOOL fNoDraw)
 					break;
 				SPELLSEL_X(sgtSpellSelList.bCount) = nX;
 				SPELLSEL_Y(sgtSpellSelList.bCount) = nY;
-				SPELLSEL_SKILL(sgtSpellSelList.bCount) = (int)D2CommonSkillsGetNodeType(hSkill);
+				SPELLSEL_SKILL(sgtSpellSelList.bCount) = UISpellselGetScrollSkillId(hSkill);
 				sgtSpellSelList.dwMode = 0;
 				sgtSpellSelList.bCount++;
 				if (!fNoDraw)
@@ -956,7 +968,7 @@ void __fastcall UISpellselDrawScrollsAndBooks(BOOL fNoDraw)
 			case 218:
 				SPELLSEL_X(sgtSpellSelList.bCount) = nX;
 				SPELLSEL_Y(sgtSpellSelList.bCount) = nY;
-				SPELLSEL_SKILL(sgtSpellSelList.bCount) = (int)D2CommonSkillsGetNodeType(hSkill);
+				SPELLSEL_SKILL(sgtSpellSelList.bCount) = UISpellselGetScrollSkillId(hSkill);
 				sgtSpellSelList.dwMode = 0;
 				sgtSpellSelList.bCount++;
 				if (!fNoDraw)
@@ -966,7 +978,7 @@ void __fastcall UISpellselDrawScrollsAndBooks(BOOL fNoDraw)
 			case 220:
 				SPELLSEL_X(sgtSpellSelList.bCount) = nX;
 				SPELLSEL_Y(sgtSpellSelList.bCount) = nY;
-				SPELLSEL_SKILL(sgtSpellSelList.bCount) = (int)D2CommonSkillsGetNodeType(hSkill);
+				SPELLSEL_SKILL(sgtSpellSelList.bCount) = UISpellselGetScrollSkillId(hSkill);
 				sgtSpellSelList.dwMode = 0;
 				sgtSpellSelList.bCount++;
 				if (!fNoDraw)

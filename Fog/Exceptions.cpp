@@ -13,6 +13,10 @@
 
 void __cdecl ErrorManagerLog(const char *pszFormat, ...);
 void __fastcall ErrorManagerCloseLogs(void);
+void __cdecl ErrorManagerReport(int nLevel, const char *pszFile, int nLine, const char *pszFormat, ...);
+void __fastcall CriticalSectionTimerDump(void);
+void __fastcall sDumpStack(HANDLE hThread);
+void __fastcall SafesockGetModuleDirectory(char *pszPath, DWORD dwSize);
 extern HMODULE sghImageHlp;
 
 typedef struct _MODULEINFO
@@ -123,7 +127,7 @@ BOOL __fastcall ErrorManagerStartWatchdog(void)
 	return TRUE;
 }
 
-void __fastcall sDumpStack(void)
+extern __inline void __fastcall sDumpStack(HANDLE hThread)
 {
 	DWORD dwNoStackDump;
 
@@ -140,13 +144,116 @@ void __fastcall sDumpStack(void)
 		return;
 	}
 	FogErrorManagerLog("\nImageHelp Stack Crawl:");
-	DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &sghStackDumpThread, 0, FALSE, DUPLICATE_SAME_ACCESS);
+	if (!hThread)
+		DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &sghStackDumpThread, 0, FALSE, DUPLICATE_SAME_ACCESS);
+	else
+		sghStackDumpThread = hThread;
 	SetEvent(sghStackDumpEvent);
 	SetThreadPriority(sghStackDumpThread, THREAD_PRIORITY_IDLE);
 	while (!sgfStackDumpDone)
 		Sleep(10);
 	SetThreadPriority(sghStackDumpThread, THREAD_PRIORITY_NORMAL);
 	CloseHandle(sghStackDumpThread);
+}
+
+void __cdecl ErrorManagerArgh(const char *pszFormat, ...)
+{
+	char szFile[256];
+	char szDirectory[256];
+	char szText[4096];
+	va_list pArgs;
+	FILE *pFile;
+
+	if (!pszFormat)
+		return;
+	va_start(pArgs, pszFormat);
+	_vsnprintf(szText, sizeof(szText), pszFormat, pArgs);
+	szText[sizeof(szText) - 1] = 0;
+	SafesockGetModuleDirectory(szDirectory, sizeof(szDirectory));
+	sprintf(szFile, "%s%s", szDirectory, "argh.txt");
+	pFile = fopen(szFile, "a");
+	if (pFile)
+	{
+		fprintf(pFile, "%s", szText);
+		fclose(pFile);
+	}
+}
+
+void __fastcall ErrorManagerArghHex(const char *pszPrefix, const void *pData, UINT nBytes)
+{
+	SYSTEMTIME tTime;
+	char szTime[32];
+	char szBlank[32];
+	char szLine[256];
+	const BYTE *pbData;
+	BOOL fFirst;
+	UINT nLine;
+	UINT nLength;
+	UINT i;
+	UINT j;
+	BYTE c;
+
+	GetLocalTime(&tTime);
+	StormSStrPrintf(szTime, sizeof(szTime), "%02d:%02d:%02d.%03d  ", tTime.wHour, tTime.wMinute, tTime.wSecond, tTime.wMilliseconds);
+	StormSStrCopy(szBlank, "              ", sizeof(szBlank));
+	pbData = (const BYTE *)pData;
+	fFirst = TRUE;
+	while (nBytes > 0)
+	{
+		ErrorManagerArgh("%s%s%08x:", fFirst ? szTime : szBlank, pszPrefix, pbData);
+		fFirst = FALSE;
+		nLine = (int)nBytes < 16 ? nBytes : 16;
+		szLine[0] = 0;
+		if (IsBadReadPtr(pbData, nLine))
+			StormSStrCopy(szLine, "<unreadable>", 2147483647);
+		else
+		{
+			for (i = 0; i < nLine; i++)
+			{
+				nLength = strlen(szLine);
+				StormSStrPrintf(szLine + nLength, sizeof(szLine) - nLength, (i & 3) ? "%02X" : " %02X", pbData[i]);
+			}
+			for (j = (16 - nLine) * 9 / 4 + 2; j; j--)
+				StormSStrAppend(szLine, " ", sizeof(szLine));
+			nLength = strlen(szLine);
+			for (i = 0; i < nLine; i++)
+			{
+				c = pbData[i];
+				szLine[nLength + i] = (c & 127) < ' ' ? '.' : c;
+			}
+			szLine[nLength + i] = 0;
+		}
+		ErrorManagerArgh("%s\n", szLine);
+		pbData += nLine;
+		nBytes -= nLine;
+	}
+}
+
+void __fastcall ErrorManagerDumpThread(HANDLE hThread)
+{
+	CONTEXT tContext;
+
+	ErrorManagerArgh("Dumping stack for thread handle: %08x\n", hThread);
+	CriticalSectionTimerDump();
+	memset(&tContext, 0, sizeof(tContext));
+	tContext.ContextFlags = CONTEXT_FULL;
+	GetThreadContext(hThread, &tContext);
+	ErrorManagerArgh("Stack bytes:\n");
+	ErrorManagerArghHex("", (void *)tContext.Esp, 16384);
+	ErrorManagerArgh("Code bytes:\n");
+	ErrorManagerArghHex("", (void *)tContext.Eip, 16);
+	sDumpStack(hThread);
+	ErrorManagerCloseLogs();
+}
+
+void __fastcall ErrorManagerDeadlockDump(HANDLE hThread)
+{
+	FogErrorManagerLog("Dumping stack for thread handle: %08x", hThread);
+	CriticalSectionTimerDump();
+#line 443
+	ErrorManagerReport(1, D2_THIS_FILE, __LINE__, "Deadlock Detected");
+	sDumpStack(hThread);
+	ErrorManagerCloseLogs();
 }
 
 BOOL __fastcall ErrorManagerGetModuleDir(char *pszPath, DWORD dwSize)
@@ -176,7 +283,7 @@ static __inline void ErrorManagerFreeModules(ERRORMANAGERMODULE *ptModule)
 	while (ptModule)
 	{
 		ptNext = ptModule->ptNext;
-#line 496
+#line 681
 		ErrorManagerFree(ptModule, D2_THIS_FILE, __LINE__, 0);
 		ptModule = ptNext;
 	}
@@ -327,7 +434,7 @@ static DWORD WINAPI ErrorManagerGetModuleBase(HANDLE hProcess, DWORD dwAddress)
 
 	if (!sgfStackDumpReady)
 	{
-		FogErrorManagerLog("sDumpStack: imagehlp.dll not loaded");
+		FogErrorManagerLog("DumpStack: imagehlp.dll not loaded");
 		return 0;
 	}
 	tModule.SizeOfStruct = sizeof(tModule);
@@ -380,7 +487,7 @@ static int __fastcall ErrorManagerDescribeAddress(HANDLE hProcess, DWORD dwAddre
 		memset(&tLine, 0, sizeof(tLine));
 		tLine.SizeOfStruct = sizeof(tLine);
 		if (!sgfStackDumpReady)
-			FogErrorManagerLog("sDumpStack: imagehlp.dll not loaded");
+			FogErrorManagerLog("DumpStack: imagehlp.dll not loaded");
 		else if (sgpfnSymGetLineFromAddr)
 		{
 			i = 0;
@@ -454,7 +561,7 @@ static ERRORMANAGERMODULE * __fastcall ErrorManagerListModulesToolhelp(DWORD dwP
 	{
 		do
 		{
-#line 588
+#line 773
 			ptModule = (ERRORMANAGERMODULE *)ErrorManagerAlloc(sizeof(ERRORMANAGERMODULE), D2_THIS_FILE, __LINE__, 0);
 			for (i = 0; i < (int)(sizeof(ERRORMANAGERMODULE) / 4); i++)
 				((DWORD *)ptModule)[i] = 0;
@@ -539,7 +646,7 @@ static ERRORMANAGERMODULE * __fastcall ErrorManagerListModulesPsapi(DWORD dwProc
 			goto FileNameFailed;
 		if (!pfnGetBaseName(hProcess, ahModules[i], szName, 255))
 			goto BaseNameFailed;
-#line 716
+#line 901
 		ptModule = (ERRORMANAGERMODULE *)ErrorManagerAlloc(sizeof(ERRORMANAGERMODULE), D2_THIS_FILE, __LINE__, 0);
 		for (k = 0; k < (int)(sizeof(ERRORMANAGERMODULE) / 4); k++)
 			((DWORD *)ptModule)[k] = 0;

@@ -32,11 +32,11 @@ BOOL __fastcall QServer98Start(QSERVER *ptServer, u_short nPort)
 	ptServer->anPorts[0] = nPort;
 	if (bind(ptServer->ahListenSockets[0], (SOCKADDR *)&tAddress, sizeof(tAddress)) == SOCKET_ERROR)
 	{
-		closesocket(hSocket);
+		SafesockCloseSocket(hSocket);
 		return FALSE;
 	}
-	if (listen(hSocket, 100) == SOCKET_ERROR)
-		closesocket(hSocket);
+	if (listen(hSocket, 25) == SOCKET_ERROR)
+		SafesockCloseSocket(hSocket);
 	ptServer->hMsgEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
 	ptServer->ahThreads[0] = CreateThread(NULL, 0, sServeThread, ptServer, 0, &ptServer->adwThreadIds[0]);
 	QServerNoteThread(ptServer->adwThreadIds[0], ptServer->ahThreads[0]);
@@ -208,19 +208,19 @@ static DWORD __stdcall sServeThread(void *pContext)
 					LeaveCriticalSection(&ptServer->tLock);
 				}
 				if (QServerIsBlocked(ptServer, tAddress.sin_addr))
-					closesocket(hAccepted);
+					SafesockCloseSocket(hAccepted);
 				else if (QServerAddressFull(ptServer, &tAddress.sin_addr.s_addr))
 				{
 #line 257
 					QSBanByAddr(ptServer, &tAddress.sin_addr.s_addr, D2_THIS_FILE, __LINE__);
-					closesocket(hAccepted);
+					SafesockCloseSocket(hAccepted);
 				}
 				else if (!QServerAllowConnect(ptServer, &tAddress.sin_addr.s_addr))
 				{
 					QServerTrace("HACK", "[HACKLIST] sServerThread(spamming server with reconnects)");
 #line 267
 					QServerBlockAddress(ptServer, tAddress.sin_addr, D2_THIS_FILE, __LINE__);
-					closesocket(hAccepted);
+					SafesockCloseSocket(hAccepted);
 				}
 				else
 					QServer98AddClient(ptServer, hAccepted, tAddress.sin_addr.s_addr);

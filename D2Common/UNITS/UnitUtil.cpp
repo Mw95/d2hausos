@@ -2,7 +2,7 @@
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
-extern int gnUnitUtilSymPad0; extern int gnUnitUtilSymPad1; extern int gnUnitUtilSymPad2; extern int gnUnitUtilSymPad3; extern int gnUnitUtilSymPad4; extern int gnUnitUtilSymPad5; extern int gnUnitUtilSymPad6; extern int gnUnitUtilSymPad7; extern int gnUnitUtilSymPad8;
+
 DWORD __stdcall UnitCalcEdgeDistance(HUNIT hUnitA, HUNIT hUnitB);
 DWORD __stdcall UnitGetProximityMetric(HUNIT hUnitA, HUNIT hUnitB);
 int __stdcall UnitUtilGetDistance(void *hUnit, int nX, int nY);

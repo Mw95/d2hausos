@@ -10,7 +10,7 @@
 #include "D2LaunchImports.h"
 
 #define MAX_CHILDREN 64
-#define NUM_CONTROLS 201
+#define NUM_CONTROLS 203
 
 enum
 {
@@ -123,6 +123,13 @@ struct D2LAUNCHBAR
 	DWORD field_0c;
 };
 
+enum D2CHARSELTYPE
+{
+	eCharacter,
+	eNewCharacter,
+	eMoreCharacters,
+};
+
 struct D2CHARSELENTRY
 {
 	char szName[128];
@@ -140,6 +147,7 @@ struct D2CHARSELENTRY
 	BYTE bEmblemColor1;
 	BYTE bEmblemColor2;
 	BYTE unobserved_131[3];
+	int eType;
 	D2COMPOSITEUNIT *hUnit;
 	D2CHARSELENTRY *ptNext;
 };
@@ -315,7 +323,6 @@ BOOL __stdcall MainMenusOnTcpIp(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnBattleNet(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnExit(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnHostGame(_PARAMS *ptMsg);
-void __fastcall MainMenusJoinAnswer(const BYTE *pbMessage, int nSize);
 BOOL __stdcall MainMenusJoinLoop(DWORD dwArg);
 BOOL __stdcall MainMenusLoopOnce(DWORD dwArg);
 BOOL __stdcall MainMenusOnJoinGame(_PARAMS *ptMsg);

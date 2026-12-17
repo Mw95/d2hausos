@@ -61,7 +61,7 @@ void __fastcall ProcessCltSysMessage(SRVMSG *ptMsg, DWORD dwLength)
 				dwError = 6;
 			else if (!(ptGame = GameLockByHandle(dwGame)))
 				dwError = 6;
-			else if (dwField08 != 4)
+			else if (dwField08 != 5)
 				dwError = 16;
 			else
 			{

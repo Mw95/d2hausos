@@ -210,7 +210,9 @@ void __fastcall MonsterSendMode(GAME *ptGame, UNIT *hMonster, CLIENT *hClient)
 	}
 	pSkill = (void *)D2CommonUnitGetSkillThirdCached(hMonster);
 	dwSkillFlags = D2CommonSkillsGetNodeFlags(pSkill);
+#line 142
 	dwNodeType = D2CommonSkillsGetNodeType(pSkill);
+#line 323
 	wSkillArg = 0;
 	if (dwSkillFlags & 8)
 		wSkillArg = SUnitDmgGetHeldFlags(hMonster, hTarget);

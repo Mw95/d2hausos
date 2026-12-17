@@ -79,6 +79,11 @@ struct D2MCPMSG16
 	DWORD dwValue;
 	char szText[D2MCP_TEXT_MAX];
 };
+struct D2MCPMSG17
+{
+	BYTE bId;
+	DWORD dwCount;
+};
 #pragma pack(pop)
 
 static char *ToMCPAppendString(char *pszTexts, const char *pszText, DWORD *lpdwSize, DWORD dwMaxSize)
@@ -121,13 +126,14 @@ BOOL __fastcall ToMCPSendCreateCharacter(const char *pszName, DWORD dwClass, WOR
 	DWORD dwSize;
 
 	D2MCPSetStatus(0);
+	D2MCPSetCreateCharacterReply(FALSE);
 	tMsg.dwClass = dwClass;
 	tMsg.wFlags = wFlags;
 	tMsg.bId = 2;
 	dwSize = 0;
 	ToMCPAppendString(tMsg.szText, pszName, &dwSize, D2MCP_TEXT_MAX);
 	dwSize += offsetof(D2MCPMSG02, szText);
-#line 117
+#line 118
 	D2ASSERT(dwSize < USHRT_MAX);
 	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
 }
@@ -142,7 +148,7 @@ BOOL __fastcall ToMCPSendSelectCharacter(const char *pszName)
 	dwSize = 0;
 	ToMCPAppendString(tMsg.szText, pszName, &dwSize, D2MCP_TEXT_MAX);
 	dwSize += offsetof(D2MCPMSGTEXT, szText);
-#line 145
+#line 146
 	D2ASSERT(dwSize < USHRT_MAX);
 	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
 }
@@ -166,7 +172,7 @@ BOOL __fastcall ToMCPSendCreateGame(D2MCPGAMECREATE *ptGame, WORD wToken)
 	pszTo = ToMCPAppendString(pszTo, ptGame->szPassword, &dwSize, D2MCP_TEXT_MAX);
 	ToMCPAppendString(pszTo, ptGame->szDescription, &dwSize, D2MCP_TEXT_MAX);
 	dwSize += offsetof(D2MCPMSG03, szText);
-#line 184
+#line 185
 	D2ASSERT(dwSize < USHRT_MAX);
 	gtMCP.dwGameId = 0;
 	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
@@ -186,7 +192,7 @@ BOOL __fastcall ToMCPSendJoinGame(const char *pszText1, const char *pszText2, WO
 	pszTo = ToMCPAppendString(tMsg.szText, pszText1, &dwSize, D2MCP_TEXT_MAX);
 	ToMCPAppendString(pszTo, pszText2, &dwSize, D2MCP_TEXT_MAX);
 	dwSize += offsetof(D2MCPMSGTOKEN, szText);
-#line 224
+#line 225
 	D2ASSERT(dwSize < USHRT_MAX);
 	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
 }
@@ -233,7 +239,7 @@ BOOL __fastcall ToMCPSendTextAndWordFirst(const char *pszText, WORD wToken)
 	dwSize = 0;
 	ToMCPAppendString(tMsg.szText, pszText, &dwSize, D2MCP_TEXT_MAX);
 	dwSize += offsetof(D2MCPMSGTOKEN, szText);
-#line 319
+#line 320
 	D2ASSERT(dwSize < USHRT_MAX);
 	gtMCP.wToken = wToken;
 	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
@@ -250,7 +256,7 @@ BOOL __fastcall ToMCPSendTextAndWordSecond(const char *pszText, WORD wToken)
 	dwSize = 0;
 	ToMCPAppendString(tMsg.szText, pszText, &dwSize, D2MCP_TEXT_MAX);
 	dwSize += offsetof(D2MCPMSGTOKEN, szText);
-#line 352
+#line 353
 	D2ASSERT(dwSize < USHRT_MAX);
 	gtMCP.wToken = wToken;
 	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
@@ -280,7 +286,7 @@ BOOL __fastcall ToMCPSendTwoTexts(const char *pszText1, const char *pszText2)
 	pszTo = ToMCPAppendString(tMsg.szText, pszText1, &dwSize, D2MCP_TEXT_MAX);
 	ToMCPAppendString(pszTo, pszText2, &dwSize, D2MCP_TEXT_MAX);
 	dwSize += offsetof(D2MCPMSGTEXT, szText);
-#line 413
+#line 414
 	D2ASSERT(dwSize < USHRT_MAX);
 	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
 }
@@ -295,7 +301,7 @@ BOOL __fastcall ToMCPSendText(const char *pszText)
 	dwSize = 0;
 	ToMCPAppendString(tMsg.szText, pszText, &dwSize, D2MCP_TEXT_MAX);
 	dwSize += offsetof(D2MCPMSGTEXT, szText);
-#line 441
+#line 442
 	D2ASSERT(dwSize < USHRT_MAX);
 	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
 }
@@ -358,11 +364,12 @@ BOOL __cdecl ToMCPSendQueueCancel(void)
 
 BOOL __cdecl ToMCPSendCharacterDataRequest(void)
 {
-	BYTE bId;
+	D2MCPMSG17 tMsg;
 
 	D2MCPSetStatus(0);
-	bId = 21;
-	return FogD2QSSocketSend(gtMCP.ptSocket, &bId, sizeof(bId));
+	tMsg.bId = 23;
+	tMsg.dwCount = 8;
+	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, sizeof(tMsg));
 }
 
 BOOL __fastcall ToMCPSendTextAndDword(const char *pszText, DWORD dwValue)
@@ -376,7 +383,7 @@ BOOL __fastcall ToMCPSendTextAndDword(const char *pszText, DWORD dwValue)
 	dwSize = 0;
 	ToMCPAppendString(tMsg.szText, pszText, &dwSize, D2MCP_TEXT_MAX);
 	dwSize += offsetof(D2MCPMSG16, szText);
-#line 596
+#line 599
 	D2ASSERT(dwSize < USHRT_MAX);
 	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
 }

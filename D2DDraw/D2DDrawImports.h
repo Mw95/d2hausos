@@ -30,7 +30,14 @@ extern "C"
 	__declspec(dllimport) DWORD __stdcall SmackOpen(DWORD, DWORD, DWORD);
 	__declspec(dllimport) DWORD __stdcall SmackToBuffer(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
 	__declspec(dllimport) DWORD __stdcall SmackWait(DWORD);
+	DWORD __stdcall StormOrdinal281(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
+	DWORD __stdcall StormOrdinal321(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
 }
+
+#define StormSFileLoadFileFrom(hArchive, pszName, ppBuffer, pdwSize, dwExtra, dwFlags, ptOverlapped) \
+	((BOOL)StormOrdinal281((DWORD)(hArchive), (DWORD)(pszName), (DWORD)(ppBuffer), (DWORD)(pdwSize), (DWORD)(dwExtra), (DWORD)(dwFlags), (DWORD)(ptOverlapped)))
+#define StormSBmpDecodeImage(dwType, pbData, dwSize, pPalette, pbDest, dwDestSize, pdwWidth, pdwHeight, pdwBitDepth) \
+	((BOOL)StormOrdinal321((DWORD)(dwType), (DWORD)(pbData), (DWORD)(dwSize), (DWORD)(pPalette), (DWORD)(pbDest), (DWORD)(dwDestSize), (DWORD)(pdwWidth), (DWORD)(pdwHeight), (DWORD)(pdwBitDepth)))
 
 #define D2CMPPaletteFindNearest(pbPalette, dwEntries, nColor0, nColor1, nColor2)                  \
 	D2CMPOrdinal10004((DWORD)(pbPalette), (DWORD)(dwEntries), (DWORD)(nColor0), (DWORD)(nColor1), \

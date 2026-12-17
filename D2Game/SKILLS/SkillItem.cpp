@@ -648,7 +648,9 @@ void __fastcall SkillsItemAddSkillLevels(UNIT *hUnit, int nLevels, DWORD dwFlags
 	for (hSkill = D2CommonSkillsHeadGetFirst(hSkillInfo); hSkill; hSkill = hNext)
 	{
 		hNext = D2CommonSkillsNodeGetNext(hSkill);
+#line 178
 		nSkillId = (int)D2CommonSkillsGetNodeType(hSkill);
+#line 178
 		fAdd = TRUE;
 		if ((int)D2CommonSkillsCalcNodeLevel(hUnit, hSkill, 1) <= 0)
 			fAdd = FALSE;

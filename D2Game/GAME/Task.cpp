@@ -80,14 +80,14 @@ static inline void TaskQueueDropTask(DWORD nQueue)
 	if (ptQueue)
 	{
 		ptTaskQTailLink = LinkListGetTail(&sgtQueues);
-#line 356
+#line 362
 		D2ASSERT(ptTaskQTailLink);
 		ptTailQueue = TASKQUEUEOF(ptTaskQTailLink);
 		if (ptTailQueue->nTasks == ptQueue->nTasks + 1)
 		{
 			sgatQueueCritSect[ptTailQueue->nIndex].Enter();
 			ptTaskBalanceLink = LinkListGetTail(&ptTailQueue->tTasks);
-#line 365
+#line 371
 			D2ASSERT(ptTaskBalanceLink);
 			ptTaskBalanceLink->ptPrev->ptNext = ptTaskBalanceLink->ptNext;
 			ptTaskBalanceLink->ptNext->ptPrev = ptTaskBalanceLink->ptPrev;
@@ -126,7 +126,7 @@ void __cdecl TaskFreeQueues(void)
 		if (sgaptQueue[i])
 		{
 			LinkListUnlink(&sgaptQueue[i]->tLink);
-#line 419
+#line 425
 			D2FREEPOOL(NULL, sgaptQueue[i]);
 			sgaptQueue[i] = NULL;
 		}
@@ -211,7 +211,7 @@ int __cdecl TaskCreateQueue(void)
 	sgatQueueCritSect[nIndex].Enter();
 	if (!sgaptQueue[nIndex])
 	{
-#line 448
+#line 454
 		ptNew = (TASKQUEUE *)D2ALLOCPOOL(NULL, sizeof(TASKQUEUE));
 		ptNew->nIndex = nIndex;
 		ptNew->nTasks = 0;
@@ -395,7 +395,7 @@ static inline void TaskRunGameFrame(DWORD nQueue, TASK *ptTask)
 			ptNext = ptClient->ptNextInGame;
 			SCmdSendSysGameEnd(ptClient->dwClientId);
 			SCmdSendPumpEndNow(ptClient->dwClientId);
-			ClientsRemove(ptGame, ptClient->dwClientId);
+			ClientsRemove(ptGame, ptClient->dwClientId, FALSE);
 		}
 		GameLog(5, "[SERVER]  Deleting game from sSrvTaskProcessGame(), I/O timeout");
 		GameUnlock(ptGame);
@@ -408,7 +408,7 @@ static inline void TaskRunGameFrame(DWORD nQueue, TASK *ptTask)
 
 void __fastcall TaskProcessGame(DWORD nQueue, TASK *ptTask)
 {
-#line 552
+#line 558
 	D2ASSERT(ptTask->eType == TASK_PROCESSGAME);
 	TaskRunGameFrame(nQueue, ptTask);
 }

@@ -692,6 +692,8 @@ void __fastcall MonsterRegionModeChange(DWORD *padwRegions, UNIT *hUnit, int nMo
 	if (AiRecordTestFlags((AIRECORDHEAD *)pRecord, AIFLAG_02))
 		return;
 	ptRegion = (MONREGION *)D2CommonMonsterRegionArrayGetDword(padwRegions, MonsterRegionRefGetLevel(pRecord));
+	if (ptRegion->bField138)
+		return;
 	if (nModeOld == nModeNew)
 		return;
 	if (nModeOld == 2 && (nModeNew == 1 || nModeNew == 0))

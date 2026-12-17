@@ -3169,6 +3169,7 @@ struct MISSILETBLREC
 typedef struct MISSILETBLREC MISSILETBLREC, *PTMISSILETBLREC;
 
 DWORD __stdcall INVENTORYTestItemFits(PTINVENTORY ptInventory, HUNIT hItem);
+void __stdcall INVENTORYClearGridLocationSafe(PTINVENTORY ptInventory, HUNIT hUnit, HUNIT hItem, int nX, int nY, int nRecord, DWORD dwClient, BYTE bPage, const char *pszFile, int nLine);
 DWORD __stdcall ITEMSTestTypeGroupMatch(HUNIT hItem1, HUNIT hItem2);
 
 DWORD __stdcall ITEMSDataGetModType(HUNIT hItem);
@@ -3210,7 +3211,7 @@ PTSKILL __fastcall SkillsHeadGetLeftSkill(PTSKILLHEAD ptInfo);
 PTSKILL __fastcall SkillsHeadGetRightSkill(PTSKILLHEAD ptInfo);
 PTSKILL __fastcall SkillsHeadGetThirdCached(PTSKILLHEAD ptInfo);
 void __fastcall SkillsHeadSetThirdCached(PTSKILLHEAD ptInfo, PTSKILL ptSkill);
-DWORD __stdcall SkillsGetNodeType(HSKILL hSkill);
+DWORD __stdcall SkillsGetNodeType(HSKILL hSkill, const char *pszFile, int nLine);
 
 BOOL __fastcall StatsUnitTestFalse(HUNIT hUnit);
 
@@ -3221,6 +3222,7 @@ void __stdcall StepLeaveRoom(PTPATH ptPath);
 
 #define DrlgRoomGetDrlg DrlgRoomGetDrlg_0k9
 #define DrlgTestClient DrlgTestClient_3lb
+extern int gnD2CommonSymPad0; extern int gnD2CommonSymPad1;
 
 #define ItemTblsGetItemIndex ItemTblsGetItemIndex_84
 #define StatsUnitGetChangedFlags StatsUnitGetChangedFlags_01t

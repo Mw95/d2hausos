@@ -523,7 +523,9 @@ BOOL __fastcall SkillsRaise(GAME *ptGame, UNIT *hUnit, int nLevel)
 	hTarget = SUnitGetTarget(ptGame, hUnit);
 	if (!D2CommonSkillsUnitTestGuardF(hTarget, 0))
 		return FALSE;
+#line 1050
 	switch (D2CommonSkillsGetNodeType(hSkill))
+#line 831
 	{
 	case SKILL_RAISESKELETON:
 		dwClass = MONSTER_NECROSKELETON;
@@ -855,6 +857,13 @@ void __fastcall SkillsAttractCurse(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int
 	EventAdd(ptGame, hTarget, 10, ptGame->nFrame + nLength);
 }
 
+void __fastcall SkillsAttractEnd(UNIT *hUnit, DWORD dwState)
+{
+	SUnitSetAlignment(hUnit, 2, TRUE);
+	D2CommonStatsUnitSetActiveStateBit(hUnit, dwState, 0);
+	TargetsRemove(SUnitGetGame(hUnit), hUnit);
+}
+
 BOOL __fastcall SkillsLifeTap(GAME *ptGame, UNIT *hUnit, int nLevel)
 {
 	SkillsCurseArea(ptGame, 3, hUnit, nLevel, SKILL_LIFE_TAP, SkillsLifeTapCurse);
@@ -914,13 +923,6 @@ void __fastcall SkillsConfuseCurse(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int
 	}
 	MonsterAISetTargetCmd(hTarget, 3, 0);
 	EventAdd(ptGame, hTarget, 10, ptGame->nFrame + nLength);
-}
-
-void __fastcall SkillsAttractEnd(UNIT *hUnit, DWORD dwState)
-{
-	SUnitSetAlignment(hUnit, 2, TRUE);
-	D2CommonStatsUnitSetActiveStateBit(hUnit, dwState, 0);
-	TargetsRemove(SUnitGetGame(hUnit), hUnit);
 }
 
 BOOL __fastcall SkillsDecrepify(GAME *ptGame, UNIT *hUnit, int nLevel)

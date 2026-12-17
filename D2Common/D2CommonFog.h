@@ -26,7 +26,11 @@ extern "C"
 	DWORD __cdecl FogOrdinal10018(...);
 	DWORD __fastcall FogOrdinal10019(DWORD);
 	DWORD __cdecl FogOrdinal10020(...);
+#ifdef D2_FOG_ASSERT_PROTOTYPE
+	DWORD __cdecl FogOrdinal10021(const char *, const char *, int);
+#else
 	DWORD __cdecl FogOrdinal10021(...);
+#endif
 	DWORD __cdecl FogOrdinal10022(const char *, const char *, int);
 	DWORD __cdecl FogOrdinal10023(...);
 	DWORD __cdecl FogOrdinal10024(...);

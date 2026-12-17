@@ -26,3 +26,7 @@ EXPORTS
     ExcelIndexFree
     ExcelIndexGetIndexFromCode
     FogStringLower
+    FogLinkHintName1 DATA
+    FogLinkHintName2 DATA
+    FogLinkHintName3 DATA
+    FogLinkHintName4 DATA

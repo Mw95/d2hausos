@@ -6,6 +6,8 @@
 
 struct SAFESOCK
 {
+	DWORD field_00;
+	DWORD field_04;
 	SOCKET hSocket;
 	CRITICAL_SECTION tLock;
 	HANDLE hThread;

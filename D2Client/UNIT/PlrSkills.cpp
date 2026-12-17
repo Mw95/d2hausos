@@ -192,7 +192,9 @@ void __fastcall PlrSkillsOnDrawBeforePlayer(UNIT *ptUnit, DWORD dwLight)
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	if (!hSkill || dwMode != 18)
 		return;
+#line 57
 	switch (D2CommonSkillsGetNodeType(hSkill))
+#line 196
 	{
 	case 107:
 		if (D2CommonSkillsGetNodeFlags(hSkill) & 1)
@@ -216,7 +218,9 @@ void __fastcall PlrSkillsOnDrawAfterPlayer(UNIT *ptUnit, DWORD dwLight)
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	if (dwMode != 18 || !hSkill)
 		return;
+#line 87
 	switch (D2CommonSkillsGetNodeType(hSkill))
+#line 220
 	{
 	case 107:
 		if (D2CommonSkillsGetNodeFlags(hSkill) & 1)
@@ -615,7 +619,9 @@ static void __fastcall PlrSkillsOnStateEndNest(UNIT *ptUnit, DWORD nState)
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	if (!hSkill)
 		return;
+#line 1049
 	if (D2CommonSkillsGetNodeType(hSkill) != 167)
+#line 619
 		return;
 	nX = D2CommonSkillsGetNodeScratchD(hSkill);
 	nY = D2CommonSkillsGetNodeScratchE(hSkill);
@@ -973,7 +979,9 @@ static void __fastcall PlrSkillsOnStateEndBySkill(UNIT *ptUnit, DWORD nState)
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	if (!hSkill)
 		return;
+#line 1749
 	switch (D2CommonSkillsGetNodeType(hSkill))
+#line 1745
 	{
 	case 132:
 	case 143:

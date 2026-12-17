@@ -1664,6 +1664,8 @@ struct MISSILETBLREC
 typedef struct MISSILETBLREC MISSILETBLREC, *PTMISSILETBLREC;
 
 DWORD __stdcall INVENTORYTestItemFits(PTINVENTORY ptInventory, HUNIT hItem);
+void __stdcall INVENTORYCheckDebug(PTINVENTORY ptInventory, const char *pszFile, int nLine);
+void __stdcall INVENTORYClearGridLocationSafe(PTINVENTORY ptInventory, HUNIT hUnit, HUNIT hItem, int nX, int nY, int nRecord, DWORD dwClient, BYTE bPage, const char *pszFile, int nLine);
 DWORD __stdcall ITEMSTestTypeGroupMatch(HUNIT hItem1, HUNIT hItem2);
 
 DWORD __stdcall ITEMSDataGetModType(HUNIT hItem);
@@ -1700,7 +1702,7 @@ PTSKILL __fastcall SkillsHeadGetLeftSkill(PTSKILLHEAD ptInfo);
 PTSKILL __fastcall SkillsHeadGetRightSkill(PTSKILLHEAD ptInfo);
 PTSKILL __fastcall SkillsHeadGetThirdCached(PTSKILLHEAD ptInfo);
 void __fastcall SkillsHeadSetThirdCached(PTSKILLHEAD ptInfo, PTSKILL ptSkill);
-DWORD __stdcall SkillsGetNodeType(HSKILL hSkill);
+DWORD __stdcall SkillsGetNodeType(HSKILL hSkill, const char *pszFile, int nLine);
 
 BOOL __fastcall StatsUnitTestFalse(HUNIT hUnit);
 

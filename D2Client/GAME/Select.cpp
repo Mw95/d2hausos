@@ -491,7 +491,9 @@ UNIT * __fastcall SelectFindSkillTarget(DWORD hSkill, UNIT *ptSelected, DWORD *p
 		if (ptSkill->SelectDead)
 			dwFlags = 12290;
 		pfnFind = NULL;
+#line 682
 		if (D2CommonSkillsGetNodeType(hSkill) == 90)
+#line 617
 		{
 			if (ptSelected && ptSelected->eType == UNIT_ITEM && D2CommonITEMSTestTypeBitfieldSecondBit(ptSelected->dwClassId))
 				return ptSelected;

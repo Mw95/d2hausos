@@ -4,6 +4,17 @@
 #include "D2Direct3DImports.h"
 #include "D2Macros.h"
 
+extern "C"
+{
+	DWORD __stdcall StormOrdinal281(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
+	DWORD __stdcall StormOrdinal321(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
+}
+
+#define StormSFileLoadFileFrom(hArchive, pszName, ppBuffer, pdwSize, dwExtra, dwFlags, ptOverlapped) \
+	((BOOL)StormOrdinal281((DWORD)(hArchive), (DWORD)(pszName), (DWORD)(ppBuffer), (DWORD)(pdwSize), (DWORD)(dwExtra), (DWORD)(dwFlags), (DWORD)(ptOverlapped)))
+#define StormSBmpDecodeImage(dwType, pbData, dwSize, pPalette, pbDest, dwDestSize, pdwWidth, pdwHeight, pdwBitDepth) \
+	((BOOL)StormOrdinal321((DWORD)(dwType), (DWORD)(pbData), (DWORD)(dwSize), (DWORD)(pPalette), (DWORD)(pbDest), (DWORD)(dwDestSize), (DWORD)(pdwWidth), (DWORD)(pdwHeight), (DWORD)(pdwBitDepth)))
+
 struct SMACK
 {
 	DWORD unobserved_000;
@@ -17,19 +28,24 @@ struct SMACK
 struct D3DSMACKVIDEO
 {
 	SMACK *ptSmack;
+	BYTE bType;
 	int nX;
 	int nY;
 };
 
 static BYTE *sglpSmackBigBuffer = 0;
 static D3DTLVERTEX sgatSmackVertex[4] = {0};
-static DWORD sgfSmackActive = 0;
 static D3DSURFACE *sgalpddsSmackMemory[2] = {0};
 static D3DTEXTURE *sgalptexSmackMemory[2] = {0};
 static D3DSURFACE *sgalpddsSmackDevice[2] = {0};
 static D3DTEXTURE *sgalptexSmackDevice[2] = {0};
 
+#define D3D_PICTURE_WIDTH 468
+#define D3D_PICTURE_HEIGHT 60
+
 static void __fastcall D3DSmackUpload(void);
+static void __fastcall D3DSmackDraw(D3DSMACKVIDEO *ptVideo, int nWidth, int nHeight);
+void __fastcall D3DSmackClose(D3DSMACKVIDEO *ptVideo);
 
 void WINAPI D3DSmackStartup(void)
 {
@@ -37,7 +53,7 @@ void WINAPI D3DSmackStartup(void)
 	sgatSmackVertex[1].dwColor = 0xFFFFFFFF;
 	sgatSmackVertex[2].dwColor = 0xFFFFFFFF;
 	sgatSmackVertex[3].dwColor = 0xFFFFFFFF;
-#line 57
+#line 56
 	sglpSmackBigBuffer = (BYTE *)D2ALLOC2(65536);
 	memset(sglpSmackBigBuffer, 0, 65536);
 }
@@ -51,7 +67,7 @@ DWORD __fastcall D3DSmackCreateBuffer(DWORD dwBase)
 	{
 		D3DCreateMemoryTexture(&sgalpddsSmackMemory[i], &sgalptexSmackMemory[i], 256, 64);
 		fSuccess = D3DCreateDeviceTexture(&sgalpddsSmackDevice[i], &sgalptexSmackDevice[i], 256, 64);
-#line 76
+#line 75
 		D2ASSERT(fSuccess);
 	}
 	return dwBase + 65536;
@@ -61,7 +77,7 @@ void WINAPI D3DSmackShutdown(void)
 {
 	if (sglpSmackBigBuffer)
 	{
-#line 91
+#line 89
 		D2FREE2(sglpSmackBigBuffer);
 		sglpSmackBigBuffer = NULL;
 	}
@@ -110,73 +126,123 @@ static inline void D3DSmackLoadTextures(void)
 	}
 }
 
-void __fastcall D3DSmackOpen(const char *pszFileName, D3DSMACKVIDEO *ptVideo)
+void __fastcall D3DSmackOpen(const char *pszFileName, D3DSMACKVIDEO *ptVideo, BYTE bType)
 {
-	SMACK *ptSmack;
+	void *pData;
+	DWORD dwSize;
+	DWORD dwWidth;
+	DWORD dwHeight;
+	DWORD dwBitDepth;
+	PALETTEENTRY atPalette[256];
+	BYTE abPicture[D3D_PICTURE_WIDTH * D3D_PICTURE_HEIGHT];
+	BOOL fDecoded;
+	int x;
+	int y;
+	int nColor;
 
-	if (sgfSmackActive)
-	{
-		ptVideo->ptSmack = NULL;
-		return;
-	}
 	if (!gfSuspended)
 	{
-#line 150
+#line 143
 		D2ASSERT(sglpSmackBigBuffer);
 		memset(sglpSmackBigBuffer, 0, 65536);
 		D3DSmackUpload();
 		D3DSmackLoadTextures();
 	}
-	if (ptVideo->ptSmack)
-		return;
-	ptSmack = (SMACK *)SmackOpen((DWORD)pszFileName, 1040384, (DWORD)-1);
-	ptVideo->ptSmack = ptSmack;
-	if (!ptSmack)
+	ptVideo->bType = bType;
+	switch (bType)
 	{
-		sgfSmackActive = FALSE;
+	case 's':
+		if (ptVideo->ptSmack)
+			return;
+		ptVideo->ptSmack = (SMACK *)SmackOpen((DWORD)pszFileName, 1040384, (DWORD)-1);
+		if (ptVideo->ptSmack)
+		{
+			SmackToBuffer((DWORD)ptVideo->ptSmack, 0, 0, 1024, 128, (DWORD)sglpSmackBigBuffer, 0x80000000);
+			return;
+		}
+		break;
+	case 'p':
+		pData = NULL;
+		dwSize = 0;
+		if (StormSFileLoadFileFrom(NULL, pszFileName, &pData, &dwSize, 0, 3, NULL) && pData)
+		{
+			fDecoded = StormSBmpDecodeImage(2, pData, dwSize, atPalette, abPicture, D3D_PICTURE_WIDTH * D3D_PICTURE_HEIGHT, &dwWidth, &dwHeight, &dwBitDepth);
+#line 213
+			StormSMemFree(pData, D2_THIS_FILE, __LINE__, 0);
+			if (fDecoded && dwWidth == D3D_PICTURE_WIDTH && dwHeight == D3D_PICTURE_HEIGHT && dwBitDepth == 8)
+			{
+				for (y = 0; y < D3D_PICTURE_HEIGHT; y++)
+				{
+					for (x = 0; x < D3D_PICTURE_WIDTH; x++)
+					{
+						nColor = abPicture[y * D3D_PICTURE_WIDTH + x];
+						((WORD *)sglpSmackBigBuffer)[y * 512 + x] = (WORD)((((WORD)(atPalette[nColor].peRed & 248) << 5 | (WORD)(atPalette[nColor].peGreen & 248)) << 2) | (WORD)(atPalette[nColor].peBlue >> 3));
+					}
+				}
+				D3DSmackUpload();
+				D3DSmackLoadTextures();
+				return;
+			}
+		}
+		break;
+	default:
 		return;
 	}
-	SmackToBuffer((DWORD)ptSmack, 0, 0, 1024, 128, (DWORD)sglpSmackBigBuffer, 0x80000000);
-	sgfSmackActive = TRUE;
+	D3DSmackClose(ptVideo);
 }
 
 void __fastcall D3DSmackUpdate(D3DSMACKVIDEO *ptVideo)
 {
 	SMACK *ptSmack;
+
+	switch (ptVideo->bType)
+	{
+	case 's':
+		ptSmack = ptVideo->ptSmack;
+		if (!ptSmack)
+			return;
+		if (!SmackWait((DWORD)ptSmack))
+		{
+			if (!ghWnd)
+				return;
+			SmackDoFrame((DWORD)ptSmack);
+			D3DSmackUpload();
+			if (ptSmack->dwFrameNum == ptSmack->dwNumFrames)
+				D3DSmackClose(ptVideo);
+			else
+				SmackNextFrame((DWORD)ptSmack);
+			if (gfSuspended)
+				return;
+			D3DSmackLoadTextures();
+		}
+		if (gfSuspended)
+			return;
+		D3DSmackDraw(ptVideo, ptSmack->dwWidth, ptSmack->dwHeight);
+		break;
+	case 'p':
+		D3DSmackDraw(ptVideo, D3D_PICTURE_WIDTH, D3D_PICTURE_HEIGHT);
+		break;
+	}
+}
+
+void __fastcall D3DSmackClose(D3DSMACKVIDEO *ptVideo)
+{
+	if (ptVideo->bType == 's' && ptVideo->ptSmack)
+	{
+		SmackClose((DWORD)ptVideo->ptSmack);
+		ptVideo->ptSmack = NULL;
+	}
+}
+
+static void __fastcall D3DSmackDraw(D3DSMACKVIDEO *ptVideo, int nWidth, int nHeight)
+{
 	int nLeft;
 	int nRight;
 	int nTop;
 	int nBottom;
 	float flU;
 
-	ptSmack = ptVideo->ptSmack;
-	if (!ptSmack)
-		return;
-	if (!SmackWait((DWORD)ptSmack))
-	{
-		if (!ghWnd)
-			return;
-		SmackDoFrame((DWORD)ptSmack);
-		D3DSmackUpload();
-		if (ptSmack->dwFrameNum == ptSmack->dwNumFrames)
-		{
-			if (ptVideo->ptSmack)
-			{
-				SmackClose((DWORD)ptVideo->ptSmack);
-				ptVideo->ptSmack = NULL;
-			}
-			sgfSmackActive = FALSE;
-		}
-		else
-			SmackNextFrame((DWORD)ptSmack);
-		if (gfSuspended)
-			return;
-		D3DSmackLoadTextures();
-	}
-	if (gfSuspended)
-		return;
-	ptSmack = ptVideo->ptSmack;
-	nTop = ptVideo->nY - ptSmack->dwHeight;
+	nTop = ptVideo->nY - nHeight;
 	nBottom = ptVideo->nY;
 	D3DSetBlendMode(1);
 	D3DSetAlphaMode(1);
@@ -210,8 +276,8 @@ void __fastcall D3DSmackUpdate(D3DSMACKVIDEO *ptVideo)
 	glpDevice->lpVtbl->field_98(glpDevice, 0, sgalptexSmackDevice[0]);
 	glpDevice->lpVtbl->field_70(glpDevice, 6, 452, sgatSmackVertex, 4, 28);
 	nLeft += 256;
-	nRight = ptSmack->dwWidth + nLeft - 256;
-	flU = (float)(ptSmack->dwWidth - 256) / 256.0f;
+	nRight = nWidth + nLeft - 256;
+	flU = (float)(nWidth - 256) / 256.0f;
 	sgatSmackVertex[0].flX = (float)nLeft;
 	sgatSmackVertex[0].flY = (float)nTop;
 	sgatSmackVertex[0].field_08 = 0.5f;
@@ -238,16 +304,6 @@ void __fastcall D3DSmackUpdate(D3DSMACKVIDEO *ptVideo)
 	sgatSmackVertex[3].flV = 0.0f;
 	glpDevice->lpVtbl->field_98(glpDevice, 0, sgalptexSmackDevice[1]);
 	glpDevice->lpVtbl->field_70(glpDevice, 6, 452, sgatSmackVertex, 4, 28);
-}
-
-void __fastcall D3DSmackClose(D3DSMACKVIDEO *ptVideo)
-{
-	if (ptVideo->ptSmack)
-	{
-		SmackClose((DWORD)ptVideo->ptSmack);
-		ptVideo->ptSmack = NULL;
-	}
-	sgfSmackActive = FALSE;
 }
 
 static void __fastcall D3DSmackUpload(void)

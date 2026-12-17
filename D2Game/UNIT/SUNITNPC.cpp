@@ -169,7 +169,7 @@ void __fastcall SUnitNpcTakeGamble(UNIT *hPlayer, UNIT *hNpc, UNIT *hItem, GAME 
 		}
 		return;
 	}
-#line 327
+#line 329
 	FogErrorManagerLog("Error at line %d of file %s", __LINE__, D2_THIS_FILE);
 }
 
@@ -177,11 +177,11 @@ void __fastcall SUnitNpcReleaseItem(UNIT *hNPC  , UNIT *hItem , GAME *ptGame  , 
 {
 	int nResult;
 
-#line 336
-	D2ASSERT(ptGame);
-#line 337
-	D2ASSERT(hNPC);
 #line 338
+	D2ASSERT(ptGame);
+#line 339
+	D2ASSERT(hNPC);
+#line 340
 	D2ASSERT(hItem);
 	SUnitProxyBuyItem(ptGame, hNPC, hItem);
 	ITEMSModeTakeToCursor(ptGame, hNPC, hItem->dwId, &nResult, 0, FALSE, NULL, FALSE);
@@ -421,13 +421,13 @@ void __fastcall SUnitNpcFillStock(GAME *ptGame, UNIT *hPlayer, UNIT *hNpc, NPCST
 		}
 		return;
 	}
-#line 594
+#line 596
 	D2ASSERT(pNPCNode != NULL);
 }
 
 void __fastcall SUnitNpcRestoreItem(GAME *ptGame, UNIT *hItem, UNIT *hOwner);
 
-#line 597
+#line 599
 UNIT *__fastcall SUnitNpcCreateStockItem(UNIT *hNPC  , DWORD dwRow, GAME *ptGame  , BOOL fAdd, int nQuality, int nLevel)
 {
 	ITEMSTXT *ptItemsTxt;
@@ -492,6 +492,8 @@ UNIT *__fastcall SUnitNpcCreateStockItem(UNIT *hNPC  , DWORD dwRow, GAME *ptGame
 		}
 		((void (__stdcall *)(UNIT *, BYTE))D2CommonITEMSDataSetPageRaw)(hItem, bKind);
 		SUnitNpcRestoreItem(ptGame, hItem, NULL);
+#line 289
+		D2CommonINVENTORYCheckDebug(hNPC->ptInventory);
 #line 264
 
 		if (!ITEMSModePlaceCursorItem(ptGame, hNPC, hItem->dwId, (int)D2CommonUnitGetX(hItem), ((int)D2CommonUnitGetY(hItem)), TRUE, TRUE, NULL))
@@ -559,7 +561,7 @@ void __fastcall SUnitNpcSell(GAME *ptGame  , UNIT *hPlayer, DWORD dwNpcId, DWORD
 	NPCPROXY *ptProxy;
 
 	(void)dwUnused4;
-#line 965
+#line 968
 	D2ASSERT(ptGame);
 	hInteract = SUnitGetInteractUnit(ptGame, hPlayer);
 	hNpc = SUnitFind(ptGame, UNIT_MONSTER, dwNpcId);
@@ -583,13 +585,13 @@ void __fastcall SUnitNpcSell(GAME *ptGame  , UNIT *hPlayer, DWORD dwNpcId, DWORD
 		if (!_stricmp(pszLowQuality, "Cracked"))
 			fSellable = FALSE;
 	}
-#line 1024
+#line 1027
 	if (D2CommonITEMSDataTestFlags(hItem, 256))
-#line 987
+#line 990
 		fSellable = FALSE;
-#line 1028
+#line 1031
 	if (D2CommonITEMSGetType(hItem) == ITEMTYPE_7)
-#line 989
+#line 992
 		fSellable = FALSE;
 	if (ITEMSModeHasContents(hItem))
 		fSellable = FALSE;
@@ -611,6 +613,9 @@ void __fastcall SUnitNpcSell(GAME *ptGame  , UNIT *hPlayer, DWORD dwNpcId, DWORD
 		else
 		{
 			D2CommonITEMSDataSetPage(hCopy, bKind);
+#line 1070
+			D2CommonINVENTORYCheckDebug(hNpc->ptInventory);
+#line 1014
 			if (!ITEMSModePlaceCursorItem(ptGame, hNpc, hCopy->dwId, (int)D2CommonUnitGetX(hCopy), (int)D2CommonUnitGetY(hCopy), TRUE, TRUE, NULL))
 				ITEMSFree(ptGame, hCopy);
 			else
@@ -630,9 +635,9 @@ void __fastcall SUnitNpcSell(GAME *ptGame  , UNIT *hPlayer, DWORD dwNpcId, DWORD
 	{
 		DWORD dwFlags;
 
-#line 1090
+#line 1096
 		nType = (int)D2CommonITEMSGetType(hItem);
-#line 1030
+#line 1033
 		if (nType == ITEMTYPE_16)
 		{
 			DWORD dwSkill;
@@ -658,7 +663,7 @@ void __fastcall SUnitNpcSell(GAME *ptGame  , UNIT *hPlayer, DWORD dwNpcId, DWORD
 			DWORD dwSkill;
 
 			Count = D2CommonStatsUnitGetValue(hItem, STAT_QUANTITY);
-#line 1098
+#line 1104
 			D2ASSERT(Count >= 0);
 			if (Count)
 			{
@@ -783,7 +788,7 @@ UNIT *__fastcall SUnitNpcCopyItem(GAME *ptGame, UNIT *hItem, UNIT *hNpc)
 
 	ITEMSFillCreate(ptGame, &tCreate, hItem, 1);
 	hNewItem = ITEMSCreateFromRecord(ptGame, &tCreate, FALSE);
-#line 1439
+#line 1445
 	D2ASSERT(hNewItem);
 	if (!ITEMSModeHasContents(hItem))
 		return hNewItem;
@@ -793,12 +798,12 @@ UNIT *__fastcall SUnitNpcCopyItem(GAME *ptGame, UNIT *hItem, UNIT *hNpc)
 		hKey = (UNIT *)D2CommonINVENTORYNodeGetKeyA(hNode);
 		ITEMSFillCreate(ptGame, &tCreate, hKey, 1);
 		hNewItemItem = ITEMSCreateFromRecord(ptGame, &tCreate, FALSE);
-#line 1449
+#line 1455
 		D2ASSERT(hNewItemItem);
 		D2CommonUnitSetMode(hNewItemItem, 4);
 		if (!ITEMSModeSocketGem(ptGame, hNpc, hNewItemItem->dwId, hNewItem->dwId, &nResult, FALSE, TRUE, FALSE))
 		{
-#line 1454
+#line 1460
 			D2ASSERT(0);
 		}
 	}
@@ -810,7 +815,7 @@ void __fastcall SUnitNpcBuy(GAME *ptGame  , UNIT *hPlayer, DWORD dwNpcId, DWORD 
 	UNIT *hInteract;
 	UNIT *hNpc;
 
-#line 1728
+#line 1737
 	D2ASSERT(ptGame);
 	hInteract = SUnitGetInteractUnit(ptGame, hPlayer);
 	hNpc = SUnitFind(ptGame, UNIT_MONSTER, dwNpcId);
@@ -866,7 +871,7 @@ void __fastcall SUnitNpcBuyItem(GAME *ptGame  , UNIT *hPlayer, UNIT *hNpc, DWORD
 
 	(void)dwUnused3;
 	(void)dwUnused5;
-#line 1472
+#line 1478
 	D2ASSERT(ptGame);
 	hItem = SUnitFind(ptGame, UNIT_ITEM, dwItemId);
 	if (hItem != NULL)
@@ -956,6 +961,9 @@ void __fastcall SUnitNpcBuyItem(GAME *ptGame  , UNIT *hPlayer, UNIT *hNpc, DWORD
 			if (!fEquip || !ITEMSModeEquipFromGround(ptGame, hPlayer, hNew, FALSE))
 			{
 				D2CommonITEMSDataSetPage(hNew, 0);
+#line 1685
+				D2CommonINVENTORYCheckDebug(hPlayer->ptInventory);
+#line 1568
 				if (!ITEMSModePlaceCursorItem(ptGame, hPlayer, hNew->dwId, 0, 0, TRUE, TRUE, NULL))
 				{
 					if (nGold - D2CommonStatsUnitGetValue(hPlayer, STAT_GOLD))
@@ -1133,7 +1141,7 @@ void __fastcall SUnitNpcRenewHires(GAME *ptGame, DWORD dwClassId, NPCPROXY *pInv
 	}
 	if (nLeft)
 		return;
-#line 1205
+#line 1211
 	D2FREEPOOL(ptGame->pMemPool, pInv->ptHires);
 	pInv->ptHires = NULL;
 	pInv->ItemList.bHiresDrawn = 0;
@@ -1155,7 +1163,7 @@ void __fastcall SUnitNpcRepairItem(GAME *ptGame  , UNIT *hPlayer, DWORD dwNpcId,
 	int nPoints;
 	int nNew;
 
-#line 1770
+#line 1779
 	D2ASSERT(ptGame);
 	hInteract = SUnitGetInteractUnit(ptGame, hPlayer);
 	hNpc = SUnitFind(ptGame, UNIT_MONSTER, dwNpcId);
@@ -1214,7 +1222,7 @@ void __fastcall SUnitNpcRepairItem(GAME *ptGame  , UNIT *hPlayer, DWORD dwNpcId,
 		if (nGold > 0 && (int)dwPerPoint < nGold << 10 && (int)dwPerPoint > 0)
 		{
 			nPoints = (nGold << 10) / (int)dwPerPoint;
-#line 1887
+#line 1896
 			if (!D2CommonITEMSDataTestFlags(hItem, 256))
 			{
 				if (SUnitNpcPayGoldI(hPlayer, nGold))
@@ -1255,7 +1263,7 @@ void __fastcall SUnitNpcRestoreItem(GAME *ptGame, UNIT *hItem, UNIT *hOwner)
 	}
 }
 
-#line 1912
+#line 1921
 static void * SUnitNpcInventory(UNIT *h)
 {
 	return h->ptInventory;
@@ -1301,9 +1309,9 @@ void __fastcall SUnitNpcRepairAll(GAME *ptGame, UNIT *hPlayer, DWORD dwNpcId)
 		hItem = (UNIT *)D2CommonINVENTORYNodeGetKeyA(hNode);
 		if ((dwLoc == 1 && (!D2CommonITEMSDataGetPage(hItem) || D2CommonITEMSDataGetPage(hItem) == 3)) || dwLoc == 3)
 		{
-#line 1967
+#line 1976
 			if (!D2CommonITEMSDataTestFlags(hItem, 16))
-#line 1859
+#line 1868
 				ITEMSModeMarkHandItem(hPlayer, hItem);
 		}
 	}
@@ -1343,17 +1351,25 @@ void __fastcall SUnitNpcInteract(GAME *ptGame, UNIT *hPlayer, DWORD dwAction, DW
 	if (!hNpc || !hPlayer)
 		return;
 	dwClassId = hNpc->dwClassId;
+	if (!((MONSTATSTXT *)D2CommonMonsterTblsGetStats(dwClassId))->bInteract)
+		return;
 	fFirst = FALSE;
 	if (MonsterAICountThreats(((MONSTERDATA *)hNpc->uTypeData)->pptThreats) == 1)
 		fFirst = TRUE;
 	if (dwAction == 1)
 	{
+#line 2013
+		D2CommonINVENTORYCheckDebug(hNpc->ptInventory);
+#line 1913
 		MonsterAIAckThreat(hNpc, hPlayer);
 		SUnitNpcOpenTrade(ptGame, hPlayer, hNpc, fFirst, FALSE);
 		return;
 	}
 	if (dwAction == 2)
 	{
+#line 2020
+		D2CommonINVENTORYCheckDebug(hNpc->ptInventory);
+#line 1920
 		MonsterAIAckThreat(hNpc, hPlayer);
 		SUnitNpcOpenTrade(ptGame, hPlayer, hNpc, fFirst, TRUE);
 		return;
@@ -1409,6 +1425,9 @@ void __fastcall SUnitNpcInteract(GAME *ptGame, UNIT *hPlayer, DWORD dwAction, DW
 #line 1968
 		D2CommonITEMSDataSetFlags(hReward, 16, 1);
 		D2CommonITEMSDataSetPage(hReward, 0);
+#line 2122
+		D2CommonINVENTORYCheckDebug(hPlayer->ptInventory);
+#line 1971
 		if (!ITEMSModePlaceCursorItem(ptGame, hPlayer, hReward->dwId, 0, 0, TRUE, TRUE, NULL))
 		{
 			D2CommonUnitSetMode(hReward, 3);
@@ -1489,7 +1508,7 @@ void __fastcall SUnitNpcOpenTrade(GAME *ptGame, UNIT *hPlayer, UNIT *hNPC  , BOO
 	int nIndex;
 	int nIndex2;
 
-#line 630
+#line 632
 	D2ASSERT(hNPC);
 	pInv = SUnitProxyFindNpcOf(ptGame, hNPC, &nIndex);
 	pInv->dwTradeOpened = 1;
@@ -1523,6 +1542,9 @@ void __fastcall SUnitNpcOpenTrade(GAME *ptGame, UNIT *hPlayer, UNIT *hNPC  , BOO
 				SUnitProxyAddVisit(ptGame, pNpc, hPlayer)->bOwnStock = 0;
 				if (!ptState->bStockFilled)
 				{
+#line 2411
+					D2CommonINVENTORYCheckDebug(hNPC->ptInventory);
+#line 666
 					SUnitNpcFillStock(ptGame, hPlayer, hNPC, ptState);
 					ptState->bStockFilled = 1;
 				}
@@ -1544,6 +1566,9 @@ void __fastcall SUnitNpcOpenTrade(GAME *ptGame, UNIT *hPlayer, UNIT *hNPC  , BOO
 		{
 			ptState->bRenewPending = 0;
 			SUnitProxyResetNpc(ptGame, pInv, hNPC);
+#line 657
+			D2CommonINVENTORYCheckDebug(hNPC->ptInventory);
+#line 688
 			SUnitNpcFillStock(ptGame, hPlayer, hNPC, ptState);
 			ptState->bStockFilled = 1;
 		}
@@ -1595,9 +1620,9 @@ void __fastcall SUnitNpcMarkBought(GAME *ptGame, UNIT *hPlayer, DWORD dwItemId)
 	if (pInfo->dwBoughtItemId == dwItemId)
 	{
 		hItem = SUnitFind(ptGame, UNIT_ITEM, dwItemId);
-#line 2251
+#line 2269
 		if (hItem && !D2CommonITEMSDataTestFlags(hItem, 16))
-#line 732
+#line 750
 			ITEMSModeMarkHandItem(hPlayer, hItem);
 	}
 }
@@ -1623,7 +1648,7 @@ void __fastcall SUnitNpcFillGamble(GAME *ptGame, UNIT *hNpc, UNIT *hPlayer, NPCP
 	if (!ptGamble)
 		return;
 	nItems = 0;
-#line 2281
+#line 2299
 	ptOwn = (NPCPLAYERINV *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(NPCPLAYERINV));
 	ptOwn->ptInventory = (void *)D2CommonINVENTORYCreate(ptGame->pMemPool, 0, 6, 0, 0);
 	ptOwn->dwUnitId = hPlayer->dwId;
@@ -1658,6 +1683,9 @@ void __fastcall SUnitNpcFillGamble(GAME *ptGame, UNIT *hNpc, UNIT *hPlayer, NPCP
 			D2CommonITEMSDataSetPage(hItem, 0);
 			SUnitNpcRestoreItem(ptGame, hItem, NULL);
 			D2CommonITEMSDataSetFlags(hItem, 16, 0);
+#line 2347
+			D2CommonINVENTORYCheckDebug(hNpc->ptInventory);
+#line 2334
 			if (!ITEMSModePlaceCursorItem(ptGame, hNpc, hItem->dwId, (int)D2CommonUnitGetX(hItem), (int)D2CommonUnitGetY(hItem), TRUE, FALSE, ptOwn->ptInventory))
 			{
 				ITEMSFree(ptGame, hItem);
@@ -1924,9 +1952,9 @@ BOOL __fastcall SUnitNpcCanTakeItem(GAME *ptGame, UNIT *hPlayer, UNIT *hNpc, UNI
 				}
 			}
 		}
-#line 2887
+#line 2908
 		else if (D2CommonITEMSDataTestFlags(hItem, 16))
-#line 2546
+#line 2567
 			return TRUE;
 		return FALSE;
 	}

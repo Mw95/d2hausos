@@ -5,7 +5,7 @@
 #include <string.h>
 #include "D2MCPClientImports.h"
 
-#define D2MCP_NUM_MESSAGES 23
+#define D2MCP_NUM_MESSAGES 24
 #define D2MCP_TEXT_MAX 1024
 #define D2MCP_LADDER_MAX 24576
 #define D2MCP_STATUS_NOGAME 40
@@ -18,6 +18,7 @@ struct D2QSSOCKET;
 typedef BOOL(__fastcall *D2MCPRECV)(BYTE *pbMsg, DWORD dwLength);
 typedef void(__fastcall *D2MCPWORDCALLBACK)(WORD wValue, BYTE *pbData);
 typedef void(__fastcall *D2MCPLADDERCALLBACK)(int nType, int nCount, int nSize, BYTE *pbEntries);
+typedef void(__fastcall *D2MCPLADDERDONECALLBACK)(void);
 typedef void(__fastcall *D2MCPNEWSCALLBACK)(DWORD dwType, DWORD dwLength, BYTE *pbData);
 
 struct D2MCPCONNECT
@@ -78,6 +79,7 @@ struct D2MCPLADDERDATA
 	D2MCPWORDCALLBACK pfnCallback08;
 	D2MCPWORDCALLBACK pfnCallback09;
 	D2MCPLADDERCALLBACK pfnLadder;
+	D2MCPLADDERDONECALLBACK pfnLadderDone;
 	D2MCPNEWSCALLBACK pfnNews;
 };
 
@@ -129,7 +131,7 @@ BOOL __cdecl D2MCPIsConnected(void);
 BOOL __cdecl D2MCPPoll(void);
 void __fastcall D2MCPSetCallbackSecond(D2MCPWORDCALLBACK pfn);
 void __fastcall D2MCPSetCallbackFirst(D2MCPWORDCALLBACK pfn);
-void __fastcall D2MCPSetLadderCallback(D2MCPLADDERCALLBACK pfn);
+void __fastcall D2MCPSetLadderCallback(D2MCPLADDERCALLBACK pfn, D2MCPLADDERDONECALLBACK pfnDone);
 char *__cdecl D2MCPGetGameAddress(void);
 WORD __cdecl D2MCPGetReplyToken(void);
 DWORD __cdecl D2MCPGetGameId(void);

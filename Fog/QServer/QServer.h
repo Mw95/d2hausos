@@ -85,7 +85,7 @@ struct QSCONFIG
 };
 struct QSSTATS
 {
-	__int64 aqwAcceptTime[4];
+	DWORD adwAcceptTime[4][2];
 	DWORD adwAccepts[4];
 	DWORD adwAcceptErrors[4];
 	DWORD adwRejects[4];
@@ -108,7 +108,7 @@ struct QSERVER
 	DWORD dwAddressHashSize;
 	QSCLIENT **pptClients;
 	DWORD dwClientLists;
-	CRITICAL_SECTION tClientLock;
+	CRITICAL_SECTION *ptClientLocks;
 	QSCLIENT **pptAddressClients;
 	DWORD dwAddressClientLists;
 	CRITICAL_SECTION tAddressClientLock;
@@ -163,11 +163,16 @@ struct QSTHREADARG
 extern "C" DWORD gadwQServerMasks[33];
 void __fastcall QServerNoteThread(DWORD dwThreadId, HANDLE hThread);
 void __fastcall QServerEndThread(DWORD dwThreadId);
+void __fastcall CriticalSectionTimerDump(void);
 void __stdcall QServerNothing(QSERVER *ptServer);
 BOOL __fastcall FogStringIsWindowsNT(void);
+#ifdef QSERVER_TRACE_LATE
+void __cdecl QServerTrace(const char *pszTag, const char *pszFormat, ...);
+#else
 __inline void __cdecl QServerTrace(const char *pszTag, const char *pszFormat, ...)
 {
 }
+#endif
 void __cdecl ErrorManagerLogTo(const char *pszLog, const char *pszFormat, ...);
 void __cdecl ErrorManagerLog(const char *pszFormat, ...);
 DWORD __cdecl AsyncDataGetTime(void);
@@ -196,4 +201,5 @@ SOCKET __fastcall QServerNTAddPort(QSERVER *ptServer, u_short nPort);
 void __fastcall QServerNTStop(QSERVER *ptServer);
 BOOL __fastcall QServerNTSend(QSERVER *ptServer, QSCLIENT *ptClient, const BYTE *pbData, DWORD dwBytes);
 BOOL __fastcall QServerNTPump(QSERVER *ptServer, DWORD dwMilliseconds);
+int __fastcall SafesockCloseSocket(SOCKET hSocket);
 #endif

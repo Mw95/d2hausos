@@ -4,54 +4,54 @@
 #include "D2Macros.h"
 #include "../DATATBLS/DataTbls.h"
 
-#define MAX_CHOOSE_LIST 512
-#define NUM_ITEMSETS 18
+#define MAX_CHOOSE_LIST		512
+#define NUM_ITEMSETS		18
 
 struct ITEMCHOOSENODE
 {
-	int nIndex;
-	void *ptStat;
+ 	int			nIndex;
+ 	void		*ptStat;
 };
 typedef struct ITEMCHOOSENODE ITEMCHOOSENODE;
 
 struct MAGICITEMMODSDATATBLDESC
 {
-	int nSize;
-	PTMAGICAFFIXTXT ptItemMods;
-	PTMAGICAFFIXTXT ptSuffixes;
-	PTMAGICAFFIXTXT ptPrefixes;
+ 	int			nSize;
+ 	PTMAGICAFFIXTXT	ptItemMods;
+ 	PTMAGICAFFIXTXT	ptSuffixes;
+ 	PTMAGICAFFIXTXT	ptPrefixes;
 };
 typedef struct MAGICITEMMODSDATATBLDESC MAGICITEMMODSDATATBLDESC;
 struct RAREITEMMODSDATATBLDESC
 {
-	int nSize;
-	PTRAREAFFIXTXT ptItemMods;
-	PTRAREAFFIXTXT ptSuffixes;
-	PTRAREAFFIXTXT ptPrefixes;
+ 	int			nSize;
+ 	PTRAREAFFIXTXT	ptItemMods;
+ 	PTRAREAFFIXTXT	ptSuffixes;
+ 	PTRAREAFFIXTXT	ptPrefixes;
 };
 typedef struct RAREITEMMODSDATATBLDESC RAREITEMMODSDATATBLDESC;
 struct SETITEMMODSDATATBLDESC
 {
-	int nSize;
-	PTSETITEMSTXT ptItemMods;
+ 	int			nSize;
+ 	PTSETITEMSTXT	ptItemMods;
 };
 typedef struct SETITEMMODSDATATBLDESC SETITEMMODSDATATBLDESC;
 struct HIQUALITYITEMMODSDATATBLDESC
 {
-	int nSize;
-	PTQUALITYITEMSTXT ptItemMods;
+ 	int			nSize;
+ 	PTQUALITYITEMSTXT	ptItemMods;
 };
 typedef struct HIQUALITYITEMMODSDATATBLDESC HIQUALITYITEMMODSDATATBLDESC;
 struct BOOKITEMMODSDATATBLDESC
 {
-	int nSize;
-	PTBOOKSTXT ptItemMods;
+ 	int			nSize;
+ 	PTBOOKSTXT	ptItemMods;
 };
 typedef struct BOOKITEMMODSDATATBLDESC BOOKITEMMODSDATATBLDESC;
 struct LOWQUALITYITEMMODSDATATBLDESC
 {
-	int nSize;
-	PTLOWQUALITYITEMSTXT ptItemMods;
+ 	int			nSize;
+ 	PTLOWQUALITYITEMSTXT	ptItemMods;
 };
 typedef struct LOWQUALITYITEMMODSDATATBLDESC LOWQUALITYITEMMODSDATATBLDESC;
 
@@ -504,7 +504,7 @@ BOOL __stdcall ITEMSMakeHiQuality(HUNIT hItem, int nLevel)
 	return TRUE;
 }
 
-static inline int ITEMSPercent(int nValue, int nPercent, int nMin)
+extern int ITEMSPercent(int nValue, int nPercent, int nMin);   __inline int ITEMSPercent(int nValue, int nPercent, int nMin)
 {
 	nValue = nValue * nPercent / 100;
 	if (nValue < nMin)

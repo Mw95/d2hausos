@@ -4,7 +4,7 @@
 #include "D2Macros.h"
 #include "Drlg.h"
 #include "RoomTileLocal.h"
-extern int gnRoomTileSymPad0; extern int gnRoomTileSymPad1; extern int gnRoomTileSymPad2; extern int gnRoomTileSymPad3; extern int gnRoomTileSymPad4; extern int gnRoomTileSymPad5;
+extern int gnRoomTileSymPad0; extern int gnRoomTileSymPad1; extern int gnRoomTileSymPad2; extern int gnRoomTileSymPad3; extern int gnRoomTileSymPad4; extern int gnRoomTileSymPad5; extern int gnRoomTileSymPad6; extern int gnRoomTileSymPad7; extern int gnRoomTileSymPad8; extern int gnRoomTileSymPad9; extern int gnRoomTileSymPad10; extern int gnRoomTileSymPad11; extern int gnRoomTileSymPad12; extern int gnRoomTileSymPad13; extern int gnRoomTileSymPad14; extern int gnRoomTileSymPad15; extern int gnRoomTileSymPad16; extern int gnRoomTileSymPad17; extern int gnRoomTileSymPad18; extern int gnRoomTileSymPad19; extern int gnRoomTileSymPad20; extern int gnRoomTileSymPad21; extern int gnRoomTileSymPad22; extern int gnRoomTileSymPad23; extern int gnRoomTileSymPad24; extern int gnRoomTileSymPad25; extern int gnRoomTileSymPad26; extern int gnRoomTileSymPad27; extern int gnRoomTileSymPad28; extern int gnRoomTileSymPad29; extern int gnRoomTileSymPad30; extern int gnRoomTileSymPad31; extern int gnRoomTileSymPad32; extern int gnRoomTileSymPad33; extern int gnRoomTileSymPad34;
 static const int sgcnPresetOldCells[25] =
 {
 	0, 1, 2, 1, 2, 3, 3, 5, 5, 6, 6, 7, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,

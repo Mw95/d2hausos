@@ -6,6 +6,8 @@
 
 struct SAFESOCK
 {
+	BOOL fConnected;
+	BOOL fConnecting;
 	SOCKET hSocket;
 	CRITICAL_SECTION tLock;
 	HANDLE hThread;
@@ -28,5 +30,6 @@ BOOL __fastcall SafesockCanRead(SAFESOCK *ptSock);
 BOOL __fastcall SafesockGetError(SAFESOCK *ptSock, DWORD *pdwStep, DWORD *pdwError);
 
 BOOL __fastcall SafesockGetSavePath(char *pszPath, DWORD dwSize);
+int __fastcall SafesockCloseSocket(SOCKET hSocket);
 
 #endif

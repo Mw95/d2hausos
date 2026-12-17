@@ -178,7 +178,9 @@ static BOOL __fastcall SkillsAmaOnStrafeStart(UNIT *ptUnit, int nLevel)
 		return FALSE;
 	if (!hSkill)
 		return FALSE;
+#line 186
 	dwId = D2CommonSkillsGetNodeType(hSkill);
+#line 182
 	if (!ptTarget)
 		ptTarget = SkillsFindNextUnitInRange(ptUnit, 0xFFFFFFFF, (int)D2CommonSkillsGetTypeParamFive(dwId), 0);
 	if (!SkillsTestWeaponUsable(ptUnit))
@@ -222,7 +224,9 @@ static void __fastcall SkillsAmaOnStrafeUse(UNIT *ptUnit, int nLevel)
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	if (!hSkill)
 		return;
+#line 237
 	dwId = D2CommonSkillsGetNodeType(hSkill);
+#line 226
 	nLeft = (int)D2CommonSkillsGetNodeScratchC(hSkill);
 	if (!nLeft)
 		return;
@@ -406,7 +410,9 @@ static void __fastcall SkillsAmaOnFendUse(UNIT *ptUnit, int nLevel)
 	D2CommonPathTurnToSquare(ptUnit->ptPath, D2CommonUnitGetX(ptTarget), D2CommonUnitGetY(ptTarget), 0);
 	D2CommonSkillsSetNodeScratchD(hSkill, ptTarget->eType);
 	D2CommonSkillsSetNodeScratchE(hSkill, ptTarget->dwId);
+#line 512
 	nPercent = (int)D2CommonSkillsGetTypeParamTwo(D2CommonSkillsGetNodeType(hSkill));
+#line 410
 	SkillsSetMissileSlowerByPercent(ptUnit, nPercent);
 	nMode = D2CommonUnitGetStateByte(ptUnit);
 	SoundInstCreateOrReuse(UnitSndGetHitClassSound(ptUnit, nMode), ptUnit, 0, 0, 0);

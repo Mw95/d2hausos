@@ -250,26 +250,6 @@ void __fastcall ObjectModeEventRegenerate(GAME *ptGame, UNIT *hObject)
 	hObject->dwFlags0 |= 1;
 }
 
-void __fastcall PlrModeEventChat(GAME *ptGame, UNIT *hPlayer)
-{
-	void *ptChatNode;
-	DWORD dwFrame;
-
-	ptChatNode = hPlayer->ptChatNode;
-	if (!ptChatNode)
-		return;
-	dwFrame = D2CommonChatNodeGetEndFrame(ptChatNode);
-	if (dwFrame <= (DWORD)ptGame->nFrame)
-	{
-		D2CommonChatNodeFree(ptGame->pMemPool, ptChatNode);
-		hPlayer->ptChatNode = NULL;
-		D2CommonUnitRoomAddToChangedList(hPlayer);
-		hPlayer->dwFlags0 |= 256;
-		return;
-	}
-	EventAdd(ptGame, hPlayer, 6, (int)dwFrame);
-}
-
 void __fastcall ObjectModeEventProximity(GAME *ptGame, UNIT *hObject)
 {
 	D2SEED *ptSeed;
@@ -1665,7 +1645,7 @@ void __fastcall ObjectModeShrineCombat(OBJOPERATE *pObjectParam, SHRINESTXT *ptS
 	D2CommonStatsListSetValueA(hList, 19, ObjectModeShrinePct(pObjectParam->hPlayer, 19, ptShrineData->Arg1));
 }
 
-static inline int ObjectModeShrineStatBonus(UNIT *hPlayer, int nStat, int nArg)
+extern int ObjectModeShrineStatBonus(UNIT *hPlayer, int nStat, int nArg); __inline int ObjectModeShrineStatBonus(UNIT *hPlayer, int nStat, int nArg)
 {
 	switch (nStat)
 	{
@@ -3035,6 +3015,39 @@ int __fastcall ObjectModeOperateTreasureChest(OBJOPERATE *ptOperate)
 	EventAdd(ptOperate->ptGame, ptOperate->hObject, 1, (int)((DWORD)ptTxt->FrameCnt[1] >> 8) + ptOperate->ptGame->nFrame + 1);
 	EventAdd(ptOperate->ptGame, ptOperate->hObject, 9, ptOperate->ptGame->nFrame + 20);
 	return 0;
+}
+
+UNIT * __fastcall SkillsDropItem(GAME *ptGame, UNIT *hUnit, DWORD dwCode, DWORD dwQuality)
+{
+	ITEMCREATE tCreate;
+	COLPOINT tCoord;
+	COLPOINT tSpawn;
+	GAMEROOM *hRoom;
+	int nIndex;
+	int i;
+
+	nIndex = D2CommonItemTblsFindItemIndexByCode(dwCode);
+	if (!(nIndex == -1)) {
+		D2CommonUnitGetPosition(hUnit, &tCoord);
+		hRoom = ITEMSFindDropSpot((GAMEROOM *)D2CommonUnitGetPathRoom(hUnit), &tCoord, &tSpawn, 1);
+		if (!hRoom)
+			return NULL;
+		for (i = 0; i < (int)(sizeof(ITEMCREATE) / sizeof(DWORD)); i++)
+			((DWORD *)&tCreate)[i] = 0;
+		tCreate.hSpawner = hUnit;
+		tCreate.ptSeed = NULL;
+		tCreate.wVersion = ptGame->wField50New;
+		tCreate.ptGame = ptGame;
+		tCreate.dwClassId = (DWORD)nIndex;
+		tCreate.dwMode = 3;
+		tCreate.nX = tSpawn.nX;
+		tCreate.nY = tSpawn.nY;
+		tCreate.hRoom = hRoom;
+		tCreate.dwQuality = dwQuality;
+		tCreate.wCreateFlags = 1;
+		tCreate.nLevel = ITEMSGetUnitLevel(hUnit, LEVEL_ID_NONE);
+		return ITEMSCreateFromRecord(ptGame, &tCreate, FALSE); }
+	return NULL;
 }
 
 UNIT *__fastcall ObjectDropOne(OBJOPERATE *ptOperate, int nArg)

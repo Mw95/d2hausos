@@ -1109,7 +1109,7 @@ static __inline int sJungleAbs(int nValue)
 	return nValue < 0 ? -nValue : nValue;
 }
 
-static __inline BOOL sJungleSortsBefore(JUNGLEINFO *ptA, JUNGLEINFO *ptB)
+extern BOOL sJungleSortsBefore(JUNGLEINFO *ptA, JUNGLEINFO *ptB);   __inline BOOL sJungleSortsBefore(JUNGLEINFO *ptA, JUNGLEINFO *ptB)
 {
 	if (ptA->tCoords.nTileY > ptB->tCoords.nTileY)
 		return TRUE;

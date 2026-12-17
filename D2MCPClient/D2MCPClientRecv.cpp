@@ -379,6 +379,8 @@ BOOL __fastcall D2MCPOnLadderChunk(BYTE *pbMsg, DWORD dwLength)
 	sgnLadderReceived += wChunk;
 	if (sgnLadderReceived < sgnLadderTotal)
 		return TRUE;
+	if (sgtLadder.pfnLadderDone)
+		sgtLadder.pfnLadderDone();
 	pbData = sgtLadder.abLadder;
 	do
 	{
@@ -450,8 +452,9 @@ static D2MCPRECV sgapfnPollHandlers[D2MCP_NUM_MESSAGES] =
 	D2MCPOnNews,
 	NULL,
 	D2MCPOnQueuePosition,
-	D2MCPOnCharacterData,
 	NULL,
+	NULL,
+	D2MCPOnCharacterData,
 };
 
 static D2MCPRECV sgapfnSocketHandlers[D2MCP_NUM_MESSAGES] =
@@ -460,7 +463,7 @@ static D2MCPRECV sgapfnSocketHandlers[D2MCP_NUM_MESSAGES] =
 	D2MCPOnHandshakeReply,
 	NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
 	NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
-	NULL, NULL, NULL, NULL,
+	NULL, NULL, NULL, NULL, NULL,
 };
 
 BOOL __fastcall D2MCPDispatchPoll(BYTE *pbMsg, DWORD dwLength)
@@ -507,9 +510,10 @@ void __fastcall D2MCPSetCallbackSecond(D2MCPWORDCALLBACK pfn)
 	sgtLadder.pfnCallback09 = pfn;
 }
 
-void __fastcall D2MCPSetLadderCallback(D2MCPLADDERCALLBACK pfn)
+void __fastcall D2MCPSetLadderCallback(D2MCPLADDERCALLBACK pfn, D2MCPLADDERDONECALLBACK pfnDone)
 {
 	sgtLadder.pfnLadder = pfn;
+	sgtLadder.pfnLadderDone = pfnDone;
 }
 
 void __fastcall D2MCPSetNewsCallback(D2MCPNEWSCALLBACK pfn)

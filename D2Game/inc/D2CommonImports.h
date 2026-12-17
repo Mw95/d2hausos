@@ -784,6 +784,13 @@
 	((DWORD(__stdcall *)(DWORD, DWORD, DWORD, DWORD, DWORD, BYTE))D2CommonOrdinal10247)((DWORD)(ptInventory), (DWORD)(nX), (DWORD)(nY), (DWORD)(nRecord), \
 		(DWORD)(dwClient), (bPage))
 
+#define D2CommonINVENTORYCheckDebug(ptInventory) \
+	((void(__stdcall *)(DWORD, const char *, int))INVENTORYCheckDebug)((DWORD)(ptInventory), D2_THIS_FILE, __LINE__)
+
+#define D2CommonINVENTORYClearGridLocationSafe(ptInventory, hUnit, hItem, nX, nY, nRecord, dwClient, bPage)                                                             \
+	((void(__stdcall *)(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, BYTE, const char *, int))INVENTORYClearGridLocationSafe)((DWORD)(ptInventory), (DWORD)(hUnit), \
+		(DWORD)(hItem), (DWORD)(nX), (DWORD)(nY), (DWORD)(nRecord), (DWORD)(dwClient), (bPage), D2_THIS_FILE, __LINE__)
+
 #define D2CommonINVENTORYClearGrid(ptInventory) \
 	D2CommonOrdinal10248((DWORD)(ptInventory))
 
@@ -2639,7 +2646,7 @@
 		(void *)(hUnit), (DWORD)(nSkillId))
 
 #define D2CommonSkillsGetNodeType(hSkill) \
-	D2CommonOrdinal10858((DWORD)(hSkill))
+	D2CommonOrdinal10858((DWORD)(hSkill), D2_THIS_FILE, __LINE__)
 
 #define D2CommonSkillsTestUsable(hUnit, ptSkill) \
 	((int)D2CommonOrdinal10859((DWORD)(hUnit), (DWORD)(ptSkill)))

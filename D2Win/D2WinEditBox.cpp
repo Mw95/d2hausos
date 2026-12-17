@@ -33,7 +33,6 @@ static BOOL __stdcall D2WinEditBoxMouseDownMultiLine(_PARAMS *ptMsg);
 static void __fastcall D2WinEditBoxUpdateView(D2WINEDITBOX *ptEditData);
 
 extern "C" BOOL WINAPI DllMain(HINSTANCE hInstance, DWORD dwReason, LPVOID lpReserved);
-  typedef int D2WinEditBoxPadA00; typedef int D2WinEditBoxPadA01; typedef int D2WinEditBoxPadA02; typedef int D2WinEditBoxPadA03; typedef int D2WinEditBoxPadA04; typedef int D2WinEditBoxPadA05;
 D2WINEDITBOX * __fastcall D2WinEditBoxCreate(int nX, int nY, int nWidth, int nHeight, int nMarginX, int nMarginY, HCELFILE hCelFile, PFNEDITRETURN pfnReturn, PFNWINMSG pfnCallback, DWORD dwEditFlags, D2WINFONTDESC *ptFont)
 {
 	D2WINEDITBOX *ptEditData;

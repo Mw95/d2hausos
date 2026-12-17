@@ -126,6 +126,8 @@ BOOL __stdcall sFastestConnect(char *pszServers)
 						if (atServers[i].ptSock && atServers[i].ptSock->hSocket == hSocket)
 						{
 							sgptConnection = atServers[i].ptSock;
+							sgptConnection->field_00 = 1;
+							sgptConnection->field_04 = 0;
 							break;
 						}
 					}
@@ -262,7 +264,7 @@ DWORD WINAPI GetServersList(LPVOID pArg)
 	for (swapA = 0; swapA < nLast; swapA++)
 	{
 		swapB = rand() * (nLast - swapA) / 32768 + swapA;
-#line 434
+#line 436
 		D2ASSERT(swapA <= swapB);
 		BnConnectDebugPrint("%d <-> %d SWAP", swapA, swapB);
 		dwSwap = *(u_long *)ppszAddress[swapA];
@@ -298,7 +300,7 @@ void __fastcall BnConnectResolve(char *pszResult, char *pszHost)
 
 BOOL __fastcall BnConnectRequestServerIni(void)
 {
-	return BnDownloadRequestFile("bnserver.ini", BNDL_SERVERINI);
+	return BnDownloadRequestFile("bnserver-D2DV.ini", BNDL_SERVERINI);
 }
 
 BNGatewayAccess * __cdecl BnConnectGetGateways(void)
@@ -401,7 +403,7 @@ HANDLE __fastcall BnConnectConnect(void)
 
 void __fastcall BnConnectGetStage(int *pState)
 {
-#line 635
+#line 641
 	D2ASSERT(pState != NULL);
 	*pState = sgnStage;
 }

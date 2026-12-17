@@ -199,7 +199,9 @@ void __fastcall UnitWarpToPoint(UNIT *hUnit, int nX, int nY, DWORD dwArg4)
 		if (D2CommonUnitGetPathRoom(hUnit))
 		{
 			hSkill = D2CommonUnitGetSkillThirdCached(hUnit);
+#line 330
 			if ((!hSkill || D2CommonSkillsGetNodeType(hSkill) != 54) && dwArg4)
+#line 329
 			{
 #line 335
 				D2ASSERT(UnitGetType(hUnit) == UNIT_PLAYER);
@@ -1084,8 +1086,12 @@ BOOL __fastcall UnitTestSelect(UNIT *ptUnit, int nX, int nY, BOOL fExact)
 		return FALSE;
 	fSelect = FALSE;
 	dwControlClass = hControlUnit->dwClassId;
+#line 1484
 	dwLeftSkill = D2CommonSkillsGetNodeType(D2CommonUnitGetLeftSkill(hControlUnit));
+#line 1383
+#line 1485
 	dwRightSkill = D2CommonSkillsGetNodeType(D2CommonUnitGetRightSkill(hControlUnit));
+#line 1384
 	fFound = FALSE;
 	for (i = 0; i < sgnSelect; i++)
 	{
@@ -1322,7 +1328,9 @@ BOOL __fastcall UnitTestPlayerModeForClick(UNIT *ptUnit, DWORD hSkill)
 	case 18:
 		if (!hSkill)
 			break;
+#line 1861
 		if (D2CommonSkillsGetNodeType(hSkill) != 41)
+#line 1878
 			break;
 		if ((int)(ptUnit->nSeqPos & 0xFFFFFF00) < 2560)
 			break;
@@ -1847,10 +1855,14 @@ BOOL __fastcall UnitTestSelectPet(UNIT *hControlUnit, UNIT *ptUnit)
 	else
 	{
 		hSkill = D2CommonUnitGetLeftSkill(hControlUnit);
+#line 2674
 		if (hSkill && ((SKILLSTXT *)D2CommonDataTblsGetSkill(D2CommonSkillsGetNodeType(hSkill)))->TargetPet)
+#line 2567
 			fTarget = TRUE;
 		hSkill = D2CommonUnitGetRightSkill(hControlUnit);
+#line 2683
 		if (!(hSkill && ((SKILLSTXT *)D2CommonDataTblsGetSkill(D2CommonSkillsGetNodeType(hSkill)))->TargetPet) && !fTarget)
+#line 2570
 			fResult = FALSE;
 		else
 			fResult = RosterPetsGetOwnerId(ptUnit->dwId) == hControlUnit->dwId;
@@ -1869,10 +1881,14 @@ BOOL __fastcall UnitTestSelectAlly(UNIT *hControlUnit, UNIT *ptUnit)
 	if (hControlUnit->eType != UNIT_PLAYER && ptUnit->eType != UNIT_PLAYER && ptUnit->eType != UNIT_MONSTER)
 		return FALSE;
 	hSkill = D2CommonUnitGetLeftSkill(hControlUnit);
+#line 2723
 	if (hSkill && ((SKILLSTXT *)D2CommonDataTblsGetSkill(D2CommonSkillsGetNodeType(hSkill)))->TargetAlly)
+#line 2589
 		fTarget = TRUE;
 	hSkill = D2CommonUnitGetRightSkill(hControlUnit);
+#line 2732
 	if (!(hSkill && ((SKILLSTXT *)D2CommonDataTblsGetSkill(D2CommonSkillsGetNodeType(hSkill)))->TargetAlly) && !fTarget)
+#line 2592
 		return FALSE;
 	dwUnitId = ptUnit->dwId;
 	if (ptUnit->eType == UNIT_MONSTER)

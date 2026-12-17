@@ -71,7 +71,7 @@ extern THREATNODE **MonsterAIThreatListNew(GAME *ptGame); __inline THREATNODE **
 	return pptThreats;
 }
 
-static inline void MonsterAIThreatListFree(GAME *ptGame, THREATNODE **pptThreats)
+extern void MonsterAIThreatListFree(GAME *ptGame, THREATNODE **pptThreats); __inline void MonsterAIThreatListFree(GAME *ptGame, THREATNODE **pptThreats)
 {
 	THREATNODE *ptNode;
 	THREATNODE *ptNext;

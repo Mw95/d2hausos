@@ -34,3 +34,5 @@ EXPORTS
     gcsCriticalSectionTimer DATA
     gfTimeCriticalSections DATA
     gqwCriticalSectionTimer DATA
+    FogOrdinal10175 @10175 NONAME
+    FogOrdinal10183 @10183 NONAME

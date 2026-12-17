@@ -74,7 +74,7 @@ static TRANSMUTERECIPE gaTransmuteRecipes[NUM_TRANSMUTERECIPES] =
 	{ 4, 543454060, -1, 93 },
 	{ 4, 543976819, -1, 14 },
 };
-#line 57
+#line 59
 
 int __fastcall PlrSaveOperateStash(OBJOPERATE *pObjectParam)
 {
@@ -177,9 +177,9 @@ static BOOL __fastcall PlrTradeCreate(GAME *ptGame, UNIT *hUnit)
 	ptPlayerInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hUnit);
 	if (ptPlayerInfo->hTrade)
 		return FALSE;
-#line 2477
+#line 2479
 	hTrade = (PLRTRADE *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(PLRTRADE));
-#line 2478
+#line 2480
 	hTrade->pbData = (BYTE *)D2ALLOCPOOL(ptGame->pMemPool, TRADE_DATA_SIZE);
 	hTrade->nSize = PlrSaveWriteItems(hUnit, hTrade->pbData, TRADE_DATA_SIZE, FALSE);
 	hTrade->ptItems = NULL;
@@ -200,7 +200,7 @@ static void __fastcall PlrTradeFree(GAME *ptGame, UNIT *hUnit)
 	hTrade = ptPlayerInfo->hTrade;
 	if (!hTrade)
 		return;
-#line 2506
+#line 2508
 	D2FREEPOOL(ptGame->pMemPool, hTrade->pbData);
 	ptEntry = hTrade->ptItems;
 	while (ptEntry)
@@ -233,7 +233,7 @@ static __inline void PlrTradeBankI(GAME *ptGame, UNIT *hUnit, WORD wCmd, DWORD d
 	DWORD dwBank;
 
 	hObject = SUnitFind(ptGame, UNIT_OBJECT, dwId);
-	if (hObject->dwClassId != OBJECT_BANK)
+	if (!hObject || hObject->dwClassId != OBJECT_BANK)
 		return;
 	hRoom = (void *)D2CommonUnitGetPathRoom(hUnit);
 	if (!hRoom || !D2CommonDungeonRoomIsTown(hRoom))
@@ -710,7 +710,7 @@ void __fastcall PlrTradeTransmuteCreate(GAME *ptGame, UNIT *hUnit, DWORD dwCode,
 			if (nClassId == -1)
 			{
 				ptItem = (ITEMSTXT *)D2CommonItemTblsFindItemByCode(gaTransmuteRecipes[nRecipe].dwCode, &nClassId);
-#line 440
+#line 442
 				D2ASSERT(ptItem != NULL);
 			}
 			ptRecipe = &gaTransmuteRecipes[nRecipe]; nClass = nClassId;
@@ -736,7 +736,7 @@ void __fastcall PlrTradeTransmuteCreate(GAME *ptGame, UNIT *hUnit, DWORD dwCode,
 			if (nClassId == -1)
 			{
 				ptItem = (ITEMSTXT *)D2CommonItemTblsFindItemByCode(dwCode, &nClassId);
-#line 450
+#line 452
 				D2ASSERT(ptItem != NULL);
 			}
 			hItem = ITEMSCreate(hUnit, nClassId, ptGame, 4, nQuality, 0, nItemLevel, FALSE, 0, 0);
@@ -746,7 +746,7 @@ void __fastcall PlrTradeTransmuteCreate(GAME *ptGame, UNIT *hUnit, DWORD dwCode,
 		nRemoved = PlrTradeRemoveCubeItems(ptGame, hUnit, ptClient);
 		D2CommonITEMSDataSetPage(hItem, INVPAGE_CUBE);
 		bAdded = ITEMSModePlaceCursorItem(ptGame, hUnit, hItem->dwId, 0, 0, TRUE, TRUE, NULL);
-#line 462
+#line 464
 		D2ASSERT(bAdded);
 		D2CommonITEMSDataSetFlags(hItem, 16, TRUE);
 		if (fFlag800)
@@ -1074,7 +1074,7 @@ void __fastcall PlrTradeTransmuteCount(void *ptInventory, TRANSMUTECOUNT *ptCoun
 		if (D2CommonITEMSDataGetPage(hItem) != INVPAGE_CUBE)
 			continue;
 		ptItemStats = (ITEMSTXT *)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 912
+#line 914
 		D2ASSERT(ptItemStats);
 		switch (D2CommonITEMSDataGetModType(hItem))
 		{
@@ -1285,7 +1285,7 @@ void __fastcall PlrTradeTransmuteCount(void *ptInventory, TRANSMUTECOUNT *ptCoun
 			if (ptItemStats->quest)
 				ptCount->nQuestItems++;
 		}
-#line 1263
+#line 1265
 		if (D2CommonITEMSGetType(hItem) == 19)
 			ptCount->nType19++;
 	}
@@ -1325,7 +1325,7 @@ static __inline void PlrTradeCubeI(GAME *ptGame, UNIT *hUnit, WORD wCmd)
 	}
 	return;
 }
-#line 1086
+#line 1088
 
 static void __fastcall PlrTradeSendGuildCounter(GAME *ptGame, UNIT *hObject, BYTE bCounter, WORD wLength, const BYTE *pbData)
 {
@@ -1575,9 +1575,9 @@ BYTE __fastcall PlrTradeMoveItems(GAME *ptGame, UNIT *hFrom, UNIT *hTo)
 		hNewItem = ITEMSCreateFromRecord(ptGame, &tCreate, FALSE);
 		if (!hNewItem)
 			continue;
-#line 2834
+#line 2836
 		if (D2CommonITEMSGetType(hNewItem) == 7)
-#line 2437
+#line 2439
 		{
 			D2CommonITEMSSetNameBuffer(hNewItem, D2CommonITEMSGetNameBuffer(hItem));
 			D2CommonITEMSDataSetEarLevel(hNewItem, D2CommonITEMSDataGetEarLevelRaw((DWORD)hItem));
@@ -1678,9 +1678,9 @@ void __fastcall PlrTradeAddItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 	ITEMSFillCreate(ptGame, &tCreate, hItem, 1);
 	hNewItem = ITEMSCreateFromRecord(ptGame, &tCreate, FALSE);
 	dwClientFlag = ClientTestFlags(SUnitGetClient(hUnit), 4);
-#line 2834
+#line 2836
 	if (D2CommonITEMSGetType(hNewItem) == 7)
-#line 2539
+#line 2541
 	{
 		D2CommonITEMSSetNameBuffer(hNewItem, D2CommonITEMSGetNameBuffer(hItem));
 		D2CommonITEMSDataSetEarLevel(hNewItem, D2CommonITEMSDataGetEarLevelRaw((DWORD)hItem));
@@ -1708,7 +1708,7 @@ void __fastcall PlrTradeAddItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 	if (ptPlayerInfo1 && ptPlayerInfo1->hTrade)
 	{
 		hTrade = ptPlayerInfo1->hTrade;
-#line 3404
+#line 3406
 		ptEntry = (PLRTRADEITEM *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(PLRTRADEITEM));
 		ptEntry->dwItemId = dwItemId;
 		ptEntry->dwCopyId = dwNewItemId;
@@ -1838,7 +1838,7 @@ int __fastcall PlrTradeCanAddItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 				return 0;
 			if ((hUnit->dwFlags & 8388608) || (hOther->dwFlags & 8388608))
 				return 0;
-		#line 3640
+		#line 3642
 			D2ASSERT(ptPlayerInfo1->hTrade != NULL);
 			nResult = 1;
 			if (ptPlayerInfo1->dwTradeState == 4)
@@ -1870,9 +1870,9 @@ int __fastcall PlrTradeCanAddItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 					if (ITEMSFindByType(hOther, ptItemStats->code))
 						nResult = 0;
 				}
-#line 3668
+#line 3670
 				else if (D2CommonITEMSDataTestFlags(hItem, 4096))
-#line 2570
+#line 2572
 					nResult = 0; }
 			hUnit->dwFlags |= 4194304;
 			ptPlayerInfo1->dwTradeState = 7;

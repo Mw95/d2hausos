@@ -5,7 +5,9 @@
 void __cdecl ErrorManagerReport(int nLevel, const char *pszFile, int nLine, const char *pszFormat, ...);
 #define FogErrorManagerReport ErrorManagerReport
 
+unsigned long gdwMemStubUnused1 = 0;
 unsigned long gdwTraceUnfreedMemory = 0;
+unsigned long gdwMemStubUnused2 = 0;
 
 static BOOL sgfPoolsEnabled = TRUE;
 

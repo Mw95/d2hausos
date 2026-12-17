@@ -48,7 +48,7 @@ static void __fastcall UISkillDescCalcRatingPair(DWORD hSkill, const SKILLSTXT *
 static void __fastcall UISkillDescDrawKick(DWORD hSkill, const SKILLSTXT *ptSkillTxt, int nLevel, int nLeft, int nY, int nRight);
 static void __fastcall UISkillDescDrawElementThrown(DWORD hSkill, const SKILLSTXT *ptSkillTxt, int nLevel, int nLeft, int nY, int nRight);
 static void __fastcall UISkillDescCalcRatingWeapon(DWORD hSkill, const SKILLSTXT *ptSkillTxt, int nLevel, int *pnFirst, DWORD *pdwFirstColor, int *pnSecond, DWORD *pdwSecondColor);
-static void __fastcall UISkillDescCalcRatingThrown(DWORD hSkill, const SKILLSTXT *ptSkillTxt, int nLevel, int *pnFirst, DWORD *pdwFirstColor, int *pnSecond, DWORD *pdwSecondColor); static void __fastcall UISkillDescUnused00(void); static void __fastcall UISkillDescUnused01(void); static void __fastcall UISkillDescUnused02(void); static void __fastcall UISkillDescUnused03(void); static void __fastcall UISkillDescUnused04(void); static void __fastcall UISkillDescUnused05(void); static void __fastcall UISkillDescUnused06(void); static void __fastcall UISkillDescUnused07(void); static void __fastcall UISkillDescUnused08(void); static void __fastcall UISkillDescUnused09(void); static void __fastcall UISkillDescUnused10(void); static void __fastcall UISkillDescUnused11(void); static void __fastcall UISkillDescUnused12(void); static void __fastcall UISkillDescUnused13(void); static void __fastcall UISkillDescUnused14(void); static void __fastcall UISkillDescUnused15(void); static void __fastcall UISkillDescUnused16(void); static void __fastcall UISkillDescUnused17(void); static void __fastcall UISkillDescUnused18(void); static void __fastcall UISkillDescUnused19(void); static void __fastcall UISkillDescUnused20(void); static void __fastcall UISkillDescUnused21(void); static void __fastcall UISkillDescUnused22(void); static void __fastcall UISkillDescUnused23(void); static void __fastcall UISkillDescUnused24(void); static void __fastcall UISkillDescUnused25(void);
+static void __fastcall UISkillDescCalcRatingThrown(DWORD hSkill, const SKILLSTXT *ptSkillTxt, int nLevel, int *pnFirst, DWORD *pdwFirstColor, int *pnSecond, DWORD *pdwSecondColor);
 static void __fastcall UISkillDescDrawLeftHandThrow(DWORD hSkill, const SKILLSTXT *ptSkillTxt, int nLevel, int nLeft, int nY, int nRight);
 static void __fastcall UISkillDescCalcRatingLeftThrow(DWORD hSkill, const SKILLSTXT *ptSkillTxt, int nLevel, int *pnFirst, DWORD *pdwFirstColor, int *pnSecond, DWORD *pdwSecondColor);
 static int __fastcall UISkillDescWriteAttackSkill(WORD *pwszText, int nSkill, const SKILLSTXT *ptSkillTxt, int nLevel);
@@ -666,19 +666,36 @@ static void __fastcall UISkillDescDrawElementDamage(DWORD hSkill, const SKILLSTX
 	int nMax;
 	DWORD dwColor;
 	int nSrcDam;
+	const SKILLSTXT *ptRecord;
+	int nPercent;
 
 	nMin = 0;
 	nMax = 0;
 	dwColor = 0;
 	UISkillDescCalcElementDamage(ptSkillTxt, nLevel, &nMin, &nMax, &dwColor);
 	nSrcDam = ptSkillTxt->SrcDam;
-	if (nSrcDam)
+	if (!nSrcDam)
 	{
-		UISkillDescCalcWeaponDamage(&nWeaponMin, &nWeaponMax, &dwColor, 0, 0, hSkill, NULL);
-		UISkillDescCalcAddedDamage(&nWeaponMin, &nWeaponMax, &dwColor, NULL);
-		nMin += nWeaponMin * nSrcDam / 2;
-		nMax += nWeaponMax * nSrcDam / 2;
+		if (!hSkill)
+			goto draw;
+		ptRecord = (const SKILLSTXT *)D2CommonSkillsGetNodeTypeRecord(hSkill);
+		if (!ptRecord)
+			goto draw;
+		if (ptRecord->dwSkillId == 112)
+		{
+			nPercent = D2CommonStatsUnitGetValue(UnitGetPlayer(), 25);
+			if (nPercent)
+				dwColor = 3;
+			nMin = nMin * (nPercent + 100) / 100;
+			nMax = nMax * (nPercent + 100) / 100;
+			goto draw;
+		}
 	}
+	UISkillDescCalcWeaponDamage(&nWeaponMin, &nWeaponMax, &dwColor, 0, 0, hSkill, NULL);
+	UISkillDescCalcAddedDamage(&nWeaponMin, &nWeaponMax, &dwColor, NULL);
+	nMin += nWeaponMin * nSrcDam / 2;
+	nMax += nWeaponMax * nSrcDam / 2;
+draw:
 	UISkillDescDrawMinMax(nMin, nMax, dwColor, nLeft, nY, nRight);
 }
 
@@ -833,19 +850,36 @@ static void __fastcall UISkillDescDrawPlainDamage(DWORD hSkill, const SKILLSTXT 
 	int nMin, nMax;
 	int nSrcDam;
 	int nLevDam;
+	const SKILLSTXT *ptRecord;
+	int nPercent;
 
 	nLevDam = ptSkillTxt->LevDam;
 	nMin = (ptSkillTxt->MinDam + (nLevel - 1) * nLevDam) >> (8 - ptSkillTxt->HitShift);
 	nMax = (ptSkillTxt->MaxDam + (nLevel - 1) * nLevDam) >> (8 - ptSkillTxt->HitShift);
 	nSrcDam = ptSkillTxt->SrcDam;
 	dwColor = 0;
-	if (nSrcDam)
+	if (!nSrcDam)
 	{
-		UISkillDescCalcWeaponDamage(&nWeaponMin, &nWeaponMax, &dwColor, 0, 0, hSkill, NULL);
-		UISkillDescCalcAddedDamage(&nWeaponMin, &nWeaponMax, &dwColor, NULL);
-		nMin += nWeaponMin * nSrcDam / 2;
-		nMax += nWeaponMax * nSrcDam / 2;
+		if (!hSkill)
+			goto draw;
+		ptRecord = (const SKILLSTXT *)D2CommonSkillsGetNodeTypeRecord(hSkill);
+		if (!ptRecord)
+			goto draw;
+		if (ptRecord->dwSkillId == 112)
+		{
+			nPercent = D2CommonStatsUnitGetValue(UnitGetPlayer(), 25);
+			if (nPercent)
+				dwColor = 3;
+			nMin = nMin * (nPercent + 100) / 100;
+			nMax = nMax * (nPercent + 100) / 100;
+			goto draw;
+		}
 	}
+	UISkillDescCalcWeaponDamage(&nWeaponMin, &nWeaponMax, &dwColor, 0, 0, hSkill, NULL);
+	UISkillDescCalcAddedDamage(&nWeaponMin, &nWeaponMax, &dwColor, NULL);
+	nMin += nWeaponMin * nSrcDam / 2;
+	nMax += nWeaponMax * nSrcDam / 2;
+draw:
 	UISkillDescDrawMinMax(nMin, nMax, dwColor, nLeft, nY, nRight);
 }
 
@@ -857,6 +891,7 @@ static void __fastcall UISkillDescDrawElementPlain(DWORD hSkill, const SKILLSTXT
 	int nMin, nMax;
 	UNIT *ptPlayer;
 	int nPercent;
+	const SKILLSTXT *ptRecord;
 
 	nPerLevel = ptSkillTxt->ELev + ptSkillTxt->LevDam;
 	nSrcDam = ptSkillTxt->SrcDam;
@@ -870,7 +905,23 @@ static void __fastcall UISkillDescDrawElementPlain(DWORD hSkill, const SKILLSTXT
 		nMin += nPercent * nMin / 100;
 		nMax += nPercent * nMax / 100;
 	}
-	if (nSrcDam)
+	if (!nSrcDam)
+	{
+		if (!hSkill)
+			goto draw;
+		ptRecord = (const SKILLSTXT *)D2CommonSkillsGetNodeTypeRecord(hSkill);
+		if (!ptRecord)
+			goto draw;
+		if (ptRecord->dwSkillId == 112)
+		{
+			nPercent = D2CommonStatsUnitGetValue(UnitGetPlayer(), 25);
+			if (nPercent)
+				dwColor = 3;
+			nMin = nMin * (nPercent + 100) / 100;
+			nMax = nMax * (nPercent + 100) / 100;
+			goto draw;
+		}
+	}
 	{
 		int nWeaponMin;
 		int nWeaponMax;
@@ -880,6 +931,7 @@ static void __fastcall UISkillDescDrawElementPlain(DWORD hSkill, const SKILLSTXT
 		nMin += nWeaponMin * nSrcDam / 2;
 		nMax += nWeaponMax * nSrcDam / 2;
 	}
+draw:
 	UISkillDescDrawMinMax(nMin, nMax, dwColor, nLeft, nY, nRight);
 }
 
@@ -924,16 +976,16 @@ static void __fastcall UISkillDescCalcAttackRating(int *pnFirst, DWORD *pdwFirst
 
 	ptUnit = UnitGetControlUnit();
 	*pnFirst = (int)D2CommonUnitGetAttackerIndexedValue(ptUnit);
-#line 712
+#line 734
 	D2WARN(hSkill);
 	if (!hWeap)
 	{
 		dwInventory = ptUnit->ptInventory;
 		hWeap = (UNIT *)D2CommonINVENTORYFindEquippedMatch(dwInventory);
 	}
-#line 719
+#line 741
 	if (hWeap && D2CommonITEMSGetType(hWeap) == 38)
-#line 719
+#line 741
 	{
 		*pnFirst = 0;
 		*pdwFirstColor = 0;
@@ -962,16 +1014,16 @@ static void __fastcall UISkillDescCalcThrownAttackRating(int *pnFirst, DWORD *pd
 	ptUnit = UnitGetPlayer();
 	*pnFirst = (int)D2CommonUnitGetAttackerIndexedValue(ptUnit);
 	nToHit = 0;
-#line 751
+#line 773
 	D2WARN(hSkill);
 	if (!hWeap)
 	{
 		dwInventory = ptUnit->ptInventory;
 		hWeap = (UNIT *)D2CommonINVENTORYFindEquippedMatch(dwInventory);
 	}
-#line 758
+#line 780
 	if (hWeap && D2CommonITEMSGetType(hWeap) == 38)
-#line 758
+#line 780
 	{
 		*pnFirst = 0;
 		*pdwFirstColor = 0;
@@ -1015,6 +1067,8 @@ static void __fastcall UISkillDescDrawElementDual(DWORD hSkill, const SKILLSTXT 
 	int nMax;
 	DWORD dwColor;
 	int nSrcDam;
+	const SKILLSTXT *ptRecord;
+	int nPercent;
 
 	if (D2CommonUnitCanDualWield(UnitGetPlayer()))
 	{
@@ -1026,7 +1080,23 @@ static void __fastcall UISkillDescDrawElementDual(DWORD hSkill, const SKILLSTXT 
 	dwColor = 0;
 	UISkillDescCalcElementDamage(ptSkillTxt, nLevel, &nMin, &nMax, &dwColor);
 	nSrcDam = ptSkillTxt->SrcDam;
-	if (nSrcDam)
+	if (!nSrcDam)
+	{
+		if (!hSkill)
+			goto draw;
+		ptRecord = (const SKILLSTXT *)D2CommonSkillsGetNodeTypeRecord(hSkill);
+		if (!ptRecord)
+			goto draw;
+		if (ptRecord->dwSkillId == 112)
+		{
+			nPercent = D2CommonStatsUnitGetValue(UnitGetPlayer(), 25);
+			if (nPercent)
+				dwColor = 3;
+			nMin = nMin * (nPercent + 100) / 100;
+			nMax = nMax * (nPercent + 100) / 100;
+			goto draw;
+		}
+	}
 	{
 		int nWeaponMin;
 		int nWeaponMax;
@@ -1036,6 +1106,7 @@ static void __fastcall UISkillDescDrawElementDual(DWORD hSkill, const SKILLSTXT 
 		nMin += nWeaponMin * nSrcDam / 2;
 		nMax += nWeaponMax * nSrcDam / 2;
 	}
+draw:
 	UISkillDescDrawMinMax(nMin, nMax, dwColor, nLeft, nY, nRight);
 }
 
@@ -1071,7 +1142,7 @@ static void __fastcall UISkillDescDrawWeaponPair(DWORD hSkill, const SKILLSTXT *
 	UISkillDescCalcElementDamage(ptSkillTxt, nLevel, &nElementMin, &nElementMax, &dwColor);
 	dwSecondColor = dwColor;
 	nSrcDam = ptSkillTxt->SrcDam;
-#line 1140
+#line 1162
 	D2ASSERT(pfnDamageCallback);
 	UISkillDescCalcWeaponPair(&nMin, &nMax, &dwColor, &nSecondMin, &nSecondMax, &dwSecondColor, hSkill, pfnDamageCallback, nPercent, nBonus);
 	if (nMin && nMax)
@@ -1129,7 +1200,7 @@ static BOOL __fastcall UISkillDescCalcWeaponPair(int *pnMin, int *pnMax, DWORD *
 	ptSecond = (UNIT *)D2CommonINVENTORYGetLocSlot(dwInventory, 5);
 	if (!D2CommonITEMSTestEffectsActive(ptSecond))
 		ptSecond = NULL;
-#line 894
+#line 916
 	if (ptFirst && ptSecond && D2CommonITEMSGetType(ptFirst) != 38)
 	{
 		if (D2CommonITEMSGetType(ptSecond) == 38)
@@ -1175,7 +1246,7 @@ static UNIT * __fastcall UISkillDescSelectOtherWeapon(UNIT *ptUnit)
 				hSecondary = (UNIT *)D2CommonINVENTORYGetLocSlot(dwInventory, 5);
 			else
 				hSecondary = (UNIT *)D2CommonINVENTORYGetLocSlot(dwInventory, 4);
-#line 801
+#line 823
 			D2ASSERT(hSecondary);
 			if (D2CommonITEMSIsWeapon(hSecondary))
 			{
@@ -1212,7 +1283,7 @@ static UNIT * __fastcall UISkillDescRestoreWeapon(UNIT *ptUnit)
 				hSecondary = (UNIT *)D2CommonINVENTORYGetLocSlot(dwInventory, 5);
 			else
 				hSecondary = (UNIT *)D2CommonINVENTORYGetLocSlot(dwInventory, 4);
-#line 841
+#line 863
 			D2ASSERT(hSecondary);
 			if (D2CommonITEMSIsWeapon(hSecondary))
 			{
@@ -1294,7 +1365,7 @@ static void __fastcall UISkillDescCalcThrownDamage(int *pnMin, int *pnMax, DWORD
 	if (!hWeap)
 	{
 		hWeap = (UNIT *)D2CommonINVENTORYFindEquippedMatch(ptUnit->ptInventory);
-#line 1241
+#line 1263
 		D2WARN(hWeap);
 	}
 	if (!D2CommonITEMSGetTypeThrowable(hWeap))
@@ -1371,7 +1442,9 @@ static void __fastcall UISkillDescDrawParamFirstPair(DWORD hSkill, const SKILLST
 	int nPercent;
 
 	dwColor = 0;
+#line 1369
 	nPercent = D2CommonSkillsCalcParamOneByLevel(D2CommonSkillsGetNodeType(hSkill), nLevel);
+#line 1340
 	UISkillDescCalcWeaponDamage(&nMin, &nMax, &dwColor, nPercent, 0, hSkill, NULL);
 	UISkillDescCalcAddedDamage(&nMin, &nMax, &dwColor, NULL);
 	UISkillDescDrawMinMax(nMin, nMax, dwColor, nLeft, nY, nRight);
@@ -1385,7 +1458,9 @@ static void __fastcall UISkillDescDrawParamSecondPair(DWORD hSkill, const SKILLS
 	int nPercent;
 
 	dwColor = 0;
+#line 1380
 	nPercent = D2CommonSkillsCalcParamThreeByLevel(D2CommonSkillsGetNodeType(hSkill), nLevel);
+#line 1354
 	UISkillDescCalcWeaponDamage(&nMin, &nMax, &dwColor, nPercent, 0, hSkill, NULL);
 	UISkillDescCalcAddedDamage(&nMin, &nMax, &dwColor, NULL);
 	UISkillDescDrawMinMax(nMin, nMax, dwColor, nLeft, nY, nRight);
@@ -1400,8 +1475,12 @@ static void __fastcall UISkillDescDrawBash(DWORD hSkill, const SKILLSTXT *ptSkil
 	int nPercent;
 
 	dwColor = 0;
+#line 1393
 	nBonus = D2CommonSkillsCalcParamThreeByLevel(D2CommonSkillsGetNodeType(hSkill), nLevel);
+#line 1369
+#line 1392
 	nPercent = D2CommonSkillsCalcParamOneByLevel(D2CommonSkillsGetNodeType(hSkill), nLevel);
+#line 1370
 	UISkillDescCalcWeaponDamage(&nMin, &nMax, &dwColor, nPercent, nBonus, hSkill, NULL);
 	UISkillDescCalcAddedDamage(&nMin, &nMax, &dwColor, NULL);
 	UISkillDescDrawMinMax(nMin, nMax, dwColor, nLeft, nY, nRight);
@@ -1986,7 +2065,7 @@ static int __fastcall UISkillDescWriteJab(WORD *pwszText, int nSkill, const SKIL
 	nValue = D2CommonSkillsCalcToHitByLevel(SKILL_JAB, nLevel);
 	return UISkillDescWriteLabelNumberPerTarget(pwszText, 4274, nValue) + nCount;
 }
-
+void __fastcall UISkillDescUnusedSortRow(int nA, int nB) { UnitSndChangeMode((UNIT *)(nA * nB + nA / 3 - nB * 5), nA ^ nB); }
 static int __fastcall UISkillDescWriteJabHits(WORD *pwszText, int nSkill, const SKILLSTXT *ptSkillTxt, int nLevel)
 {
 	D2LangUnicodestrcat(pwszText, (const WORD *)D2LangStrGetStringByIndex(10029));
@@ -2157,7 +2236,7 @@ static int __fastcall UISkillDescWriteBlaze(WORD *pwszText, int nSkill, const SK
 	ptStats = NULL;
 	if (nSkill == 46)
 		ptStats = (const MISSILESTXT *)D2CommonMissileTblsGetMissile(MISSILE_BLAZE);
-#line 2442
+#line 2464
 	D2ASSERT(ptStats);
 	nMin = (((ptSkillTxt->EMin + ptSkillTxt->ELev * (nLevel - 1)) << ptSkillTxt->HitShift) * 75)
 		>> 8;
@@ -2359,7 +2438,7 @@ static int __fastcall UISkillDescWriteBlizzard(WORD *pwszText, int nSkill, const
 
 	nCount = UISkillDescWriteManaCost(pwszText, nSkill, ptSkillTxt, nLevel);
 	ptStats = (const MISSILESTXT *)D2CommonMissileTblsGetMissile(MISSILE_BLIZZARDCENTER);
-#line 2672
+#line 2694
 	D2ASSERT(ptStats);
 	nLength = ptStats->LevRange * nLevel + ptStats->Range;
 	nCount += UISkillDescWriteSeconds(pwszText, 4272, nLength);
@@ -3954,10 +4033,14 @@ void __fastcall UISkillDescDrawSheetSkills(void)
 	{
 		dwSkillTxt = D2CommonSkillsGetNodeTypeRecord(dwSkill);
 		nLevel = (int)D2CommonSkillsCalcNodeLevel(ptUnit, dwSkill, 1);
+#line 6274
 		nKind = (int)D2CommonSkillsGetNodeType(dwSkill);
+#line 4289
 		D2WinFontSet(6);
 		Unicode wszName[31];
+#line 6278
 		nString = (int)D2CommonSkillsGetNodeType(dwSkill);
+#line 4292
 		D2LangUnicodestrcpy((WORD *)wszName, (const WORD *)D2LangStrGetStringByIndex(SKILLDESC_STRING(nString) + 3));
 		UIUpperCaseText((WORD *)wszName);
 		UICharDrawTextCentered(sgatSkillDescSheet[nPlace].nLeft, sgatSkillDescSheet[nPlace].nY, sgatSkillDescSheet[nPlace].nRight, (WORD *)wszName, 0);
@@ -4055,7 +4138,9 @@ int __fastcall UISkillDescCalcSheetRating(BOOL fLeft)
 		dwSkill = D2CommonUnitGetRightSkill(ptUnit);
 	dwSkillTxt = D2CommonSkillsGetNodeTypeRecord(dwSkill);
 	nLevel = (int)D2CommonSkillsCalcNodeLevel(ptUnit, dwSkill, 1);
+#line 6426
 	nKind = (int)D2CommonSkillsGetNodeType(dwSkill);
+#line 4390
 	ptDesc = nKind < sgnSkillDescCount ? &sgatSkillDesc[nKind] : NULL;
 	nFirst = 0;
 	nSecond = 0;

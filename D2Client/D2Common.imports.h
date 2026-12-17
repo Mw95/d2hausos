@@ -864,7 +864,7 @@ extern "C"
 	void __stdcall D2CommonOrdinal10855(DWORD);
 	DWORD __stdcall D2CommonOrdinal10856(DWORD, DWORD);
 	DWORD __stdcall D2CommonOrdinal10857(DWORD, DWORD);
-	DWORD __stdcall D2CommonOrdinal10858(DWORD);
+	DWORD __stdcall D2CommonOrdinal10858(DWORD, DWORD, DWORD);
 	DWORD __stdcall D2CommonOrdinal10859(DWORD, DWORD);
 	DWORD __fastcall D2CommonOrdinal10860(DWORD, DWORD);
 	DWORD __fastcall D2CommonOrdinal10861(DWORD);

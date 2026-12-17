@@ -79,6 +79,10 @@ void __fastcall A2Q7NpcActivated(QUEST *pQuest  , QUESTPARAM *pqParam )
 	pQuest->pCallback[2] = NULL;
 }
 
+void __fastcall A2Q5UnitAttached(GAME *ptGame  , QUEST *pQuest , UNIT *hUnit  )
+{
+}
+
 void __fastcall A2Q7Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	void *pRecord;

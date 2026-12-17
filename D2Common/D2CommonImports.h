@@ -2635,8 +2635,8 @@
 #define D2CommonSkillsCacheRightSkill(dwUnused, hUnit, nSkillId) \
 	D2CommonOrdinal10857((void *)(hUnit), (DWORD)(nSkillId))
 
-#define D2CommonSkillsGetNodeType(hSkill) \
-	D2CommonOrdinal10858((DWORD)(hSkill))
+#define D2CommonSkillsGetNodeType(hSkill, pszFile, nLine) \
+	D2CommonOrdinal10858((DWORD)(hSkill), (DWORD)(pszFile), (DWORD)(nLine))
 
 #define D2CommonSkillsTestUsable(hUnit, ptSkill) \
 	((int)D2CommonOrdinal10859((DWORD)(hUnit), (DWORD)(ptSkill)))

@@ -45,7 +45,7 @@ void __fastcall GlideEngineClear(BOOL fAbovePanel);
 void __fastcall GlideSetPerspectiveOrigin(int nX, int nY);
 void __fastcall GlidePerspectiveProjectDepth(int nX, int nY, int nZ, int *pnX, int *pnY, BOOL fFar);
 void __cdecl GlideResetPerspectiveDepth(void);
-void __fastcall GlideSmackOpen(const char *pszFileName, GLSMACKVIDEO *ptVideo);
+void __fastcall GlideSmackOpen(const char *pszFileName, GLSMACKVIDEO *ptVideo, BYTE bType);
 void __fastcall GlideSmackUpdate(GLSMACKVIDEO *ptVideo);
 void __fastcall GlideSmackClose(GLSMACKVIDEO *ptVideo);
 BOOL __fastcall GlideDrawCelPerspective(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, int nBoundary, const BYTE *pbPreMap);

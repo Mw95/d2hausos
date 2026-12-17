@@ -527,6 +527,7 @@ struct D2WINSMACKFILE
 struct D2WINSMACKVIEW
 {
  	D2WINSMACKFILE	*ptSmack;
+ 	void		*pData;
  	int			nX;
  	int			nY;
 };

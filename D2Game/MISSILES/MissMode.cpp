@@ -148,7 +148,7 @@ static const MISSILECHART sgptMissileChart[NUM_MISSILE_CLASSES] =
 	{ NULL, NULL, NULL },
 	{ NULL, NULL, NULL },
 	{ MissModeModeDefault, MissModeHitImmolationArrow, NULL },
-	{ MissModeModeGuided, MissModeHitGuided, MissModeDamageGuidedArrow },
+	{ MissModeModeGuided, MissModeHitGuided, NULL },
 	{ MissModeModeDefault, MissModeHitFreezingArrow, NULL },
 	{ MissModeModeDefault, NULL, NULL },
 	{ MissModeModeDefault, NULL, NULL },
@@ -864,7 +864,11 @@ void __fastcall MissModeDamageIceBlast(GAME *ptGame, UNIT *hMissile, UNIT *hTarg
 void __fastcall MissModeDamageBlessedHammer(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, DAMAGE *ptDamage)
 {
 	MONSTATSTXT *ptStats;
+	UNIT *hOwner;
 
+	hOwner = SUnitGetOwner(ptGame, hMissile);
+	if (hOwner)
+		ptDamage->nPhysicalDamage = ptDamage->nPhysicalDamage * D2CommonStatsUnitGetValue(hOwner, 25) / 100 + ptDamage->nPhysicalDamage;
 	if (hTarget->eType != UNIT_MONSTER)
 		return;
 	ptStats = (MONSTATSTXT *)D2CommonMonsterTblsGetStats(hTarget->dwClassId);
@@ -1358,11 +1362,6 @@ int __fastcall MissModeModeGrimWard(GAME *ptGame, UNIT *hMissile)
 	return MissModeModeDefault(ptGame, hMissile);
 }
 
-BOOL __fastcall ObjectThemeNone(GAME *ptGame, GAMEROOM *hRoom, GAMERECT *ptRect)
-{
-	return TRUE;
-}
-
 int __fastcall MissModeHitGrimWardScare(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
 {
 	UNIT *hWard;
@@ -1419,9 +1418,9 @@ int __fastcall MissModeModeFrozenOrb(GAME *ptGame, UNIT *hMissile)
 		tCreate.nLevel = (int)D2CommonMissileGetLevel(hMissile);
 		tCreate.eMissile = 261;
 		nDirection = (int)D2CommonMissileGetScratchFirst(hMissile);
-#line 1575
+#line 1583
 		D2ASSERT(nDirection < nDirections);
-#line 1576
+#line 1584
 		D2ASSERT(nDirection >= 0);
 		tCreate.nDX = anX[nDirection];
 		tCreate.nDY = anY[nDirection];
@@ -1830,14 +1829,6 @@ int __fastcall MissModeHitLightningFury(GAME *ptGame, UNIT *hMissile, UNIT *hTar
 	return 3;
 }
 
-void __fastcall MissModeDamageGuidedArrow(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, DAMAGE *ptDamage)
-{
-	int nPercent;
-
-	nPercent = D2CommonSkillsCalcParamThreeByLevel(SKILL_GUIDED_ARROW, D2CommonMissileGetLevel(hMissile));
-	ptDamage->nPhysicalDamage = ptDamage->nPhysicalDamage * nPercent / 100 + ptDamage->nPhysicalDamage;
-}
-
 int __fastcall MissModeModeGuided(GAME *ptGame, UNIT *hMissile)
 {
 	UNIT *hOwner;
@@ -2023,7 +2014,7 @@ int __fastcall MissModeModeFingerMageSpider(GAME *ptGame, UNIT *hMissile)
 	int nStepY;
 
 	hPath = hMissile->ptPath;
-#line 2308
+#line 2318
 	D2ASSERT(hPath);
 	hTarget = SUnitGetTarget(ptGame, hMissile);
 	hOwner = SUnitGetOwner(ptGame, hMissile);
@@ -2147,7 +2138,7 @@ int __fastcall MissModeHitTowerChestSpawner(GAME *ptGame, UNIT *hMissile, UNIT *
 	if (!hTarget)
 	{
 		hRoom = (void *)D2CommonUnitGetPathRoom(hMissile);
-#line 2450
+#line 2460
 		D2ASSERT(hRoom);
 		D2CommonDungeonRoomSetHold(hRoom, 1);
 	}
@@ -2201,9 +2192,9 @@ int __fastcall MissModeModeTowerChestSpawner(GAME *ptGame, UNIT *hMissile)
 		if (hRoom)
 		{
 			ptLvlData = (MISSLEVELDATA *)D2CommonLvlTblsGetLevelData(D2CommonDungeonRoomGetLevelId(hRoom));
-#line 2507
+#line 2517
 			D2ASSERT(ptLvlData);
-#line 2508
+#line 2518
 			D2ASSERT(ptGame->bDifficultyLevel < NUM_DIFFICULTY_LEVELS);
 			nLevel = ptLvlData->MonLvl[ptGame->bDifficultyLevel];
 			for (i = 0; i < (int)(sizeof(ITEMCREATE) / sizeof(DWORD)); i++)
@@ -2280,7 +2271,7 @@ int __fastcall MissModeHitOrbMist(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
 	if (!(hTarget))
 	{
 		hStairs = SUnitFind(ptGame, UNIT_OBJECT, D2CommonMissileGetScratchFirst(hMissile));
-#line 2640
+#line 2650
 		D2ASSERT(hStairs);
 		hRoomX = (void *)D2CommonUnitGetPathRoom(hStairs);
 		D2CommonDungeonRoomSetHold(hRoomX, 1);
@@ -2300,7 +2291,7 @@ void __fastcall MissModeHitUnit(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, PFN
 	int nChance;
 	int i;
 
-#line 4444
+#line 4455
 	D2ASSERT(hTarget);
 	for (i = 0; i < (int)(sizeof(DAMAGE) / sizeof(DWORD)); i++)
 		((DWORD *)&tDamage)[i] = 0;
@@ -2374,7 +2365,7 @@ int __fastcall MissModeModeDefault(GAME *ptGame, UNIT *hMissile)
 	nSteps = (int)D2CommonPathGetSavedSteps(ptPath, &ptSteps);
 	hRoom = D2CommonUnitGetPathRoom(hMissile);
 	ptChart = &gptMissileModeChart[eMode];
-#line 4530
+#line 4541
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)gptMissileModeChart[eMode].pfnUnitTest), "gptMissileModeChart[eMode].pfnUnitTest");
 	for (i = 0; i < nSteps; i++)
 	{
@@ -2508,7 +2499,7 @@ int __fastcall MissModeCollide(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, BOOL
 Hit:
 		if (sgptMissileChart[eClass].pfnHit)
 		{
-#line 4757
+#line 4768
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptMissileChart[eClass].pfnHit), "sgptMissileChart[eClass].pfnHit");
 			nResult = sgptMissileChart[eClass].pfnHit(ptGame, hMissile, hTarget);
 			if (nResult & 4)
@@ -2548,7 +2539,7 @@ void __fastcall MissModeRun(GAME *ptGame, UNIT *hMissile, int eEventType)
 		SUnitFree(ptGame, hMissile);
 		return;
 	}
-#line 4807
+#line 4818
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptMissileChart[eClass].pfnMode), "sgptMissileChart[eClass].pfnMode");
 	if (sgptMissileChart[eClass].pfnMode(ptGame, hMissile) == 2)
 		SUnitFree(ptGame, hMissile);

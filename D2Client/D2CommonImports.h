@@ -2639,7 +2639,7 @@
 		(void *)(hUnit), (DWORD)(nSkillId))
 
 #define D2CommonSkillsGetNodeType(hSkill) \
-	D2CommonOrdinal10858((DWORD)(hSkill))
+	D2CommonOrdinal10858((DWORD)(hSkill), (DWORD)D2_THIS_FILE, (DWORD)__LINE__)
 
 #define D2CommonSkillsTestUsable(hUnit, ptSkill) \
 	((int)D2CommonOrdinal10859((DWORD)(hUnit), (DWORD)(ptSkill)))

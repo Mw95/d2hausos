@@ -6,7 +6,7 @@ EXPORTS
     ?GameUpdateAll@@YGKH@Z @10004 NONAME
     ?GameSendAll@@YGKHH@Z @10005 NONAME
     ?GameCloseAll@@YAXXZ @10006 NONAME
-    ?GameReceiveData@@YGKKPAEGGK@Z @10007 NONAME
+    ?GameReceiveData@@YGKKPAEGGKKPAK@Z @10007 NONAME
     ?GameSetFps@@YGHH@Z @10008 NONAME
     ?GameSetStartAct@@YGKK@Z @10009 NONAME
     ?GameSetSeed@@YGKK@Z @10010 NONAME

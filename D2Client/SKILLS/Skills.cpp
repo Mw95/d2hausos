@@ -299,7 +299,9 @@ BOOL __fastcall SkillsTestWeaponUsable(UNIT *ptUnit)
 	if (dwKind == 27 || dwKind == 35)
 	{
 		fWeaponOnly = FALSE;
+#line 145
 		if (!D2CommonSkillsGetNodeType(D2CommonUnitGetSkillThirdCached(ptUnit)) && D2CommonStatsGetTotalValue(ptWeapon, 157))
+#line 148
 			return TRUE;
 	}
 	hInventory = ptUnit->ptInventory;
@@ -373,7 +375,9 @@ static BOOL __fastcall SkillsChartOnAttackStart(UNIT *ptUnit, int nLevel)
 
 	if (D2CommonCOMPOSITIsRangedAttack(ptUnit))
 	{
+#line 246
 		(void)D2CommonSkillsGetNodeType(D2CommonUnitGetSkillThirdCached(ptUnit));
+#line 222
 		if (!SkillsTestWeaponUsable(ptUnit))
 			return FALSE;
 	}
@@ -494,7 +498,9 @@ void __fastcall SkillsOnSelectedSkillUse(UNIT *ptUnit)
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	if (!hSkill)
 		return;
+#line 509
 	nSkillId = (int)D2CommonSkillsGetNodeType(hSkill);
+#line 339
 	nLevel = (int)D2CommonSkillsCalcNodeLevel(ptUnit, hSkill, 1);
 	if (nSkillId < NUM_COMMON_SKILLS)
 	{
@@ -665,7 +671,9 @@ static void __fastcall SkillsOnSkillStart(UNIT *ptUnit, int nSkillId, DWORD dwUn
 		}
 	}
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
+#line 672
 	if (!hSkill || (int)D2CommonSkillsGetNodeType(hSkill) != nSkillId)
+#line 711
 	{
 		hSkill = D2CommonSkillsFindByKey(ptUnit, nSkillId);
 		if (!hSkill)
@@ -1217,7 +1225,9 @@ static void __fastcall SkillsOnDelayEnd(UNIT *ptUnit, DWORD dwUnused2)
 		return;
 	if ((BYTE)D2CommonSkillsGetNodeFlags(hSkill) & 2)
 		return;
+#line 1371
 	switch (D2CommonSkillsGetNodeType(hSkill))
+#line 1371
 	{
 	case 132:
 	case 143:
@@ -1251,7 +1261,9 @@ void __fastcall SkillsAdjustBonusByPage(UNIT *hUnit, int nDelta, DWORD dwElemTyp
 	for (hSkill = D2CommonSkillsHeadGetFirst(hSkillInfo); hSkill; hSkill = hNext)
 	{
 		hNext = D2CommonSkillsNodeGetNext(hSkill);
+#line 1413
 		nSkillId = D2CommonSkillsGetNodeType(hSkill);
+#line 1413
 		fApply = TRUE;
 		if ((int)D2CommonSkillsCalcNodeLevel(hUnit, hSkill, 1) <= 0)
 			fApply = FALSE;

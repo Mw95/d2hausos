@@ -1236,7 +1236,9 @@ void __fastcall SUnitDmgDeliver(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget)
 			hSkill = (void *)D2CommonUnitGetSkillThirdCached(hAttacker);
 			if (hSkill)
 			{
+#line 1619
 				dwSkill = D2CommonSkillsGetNodeType(hSkill);
+#line 1628
 				for (i = 0; i < sgnNoWearSkills; i++)
 				{
 					if (dwSkill == (DWORD)sganNoWearSkills[i])

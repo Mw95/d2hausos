@@ -867,7 +867,7 @@ extern "C"
 	DWORD __stdcall D2CommonOrdinal10855(DWORD);
 	DWORD __stdcall D2CommonOrdinal10856(DWORD, DWORD);
 	DWORD __stdcall D2CommonOrdinal10857(DWORD, DWORD);
-	DWORD __stdcall D2CommonOrdinal10858(DWORD);
+	DWORD __stdcall D2CommonOrdinal10858(DWORD, const char *, int);
 	DWORD __stdcall D2CommonOrdinal10859(DWORD, DWORD);
 	DWORD __fastcall D2CommonOrdinal10860(DWORD, DWORD);
 	DWORD __fastcall D2CommonOrdinal10861(DWORD);
@@ -1127,6 +1127,8 @@ extern "C"
 	DWORD __stdcall D2CommonOrdinal11121(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
 	DWORD __cdecl DataTablesGetItemTypeStatsByIndex(...);
 	DWORD __cdecl DataTablesGetItemTypeStatsTblDesc(...);
+	DWORD __cdecl INVENTORYCheckDebug(...);
+	DWORD __cdecl INVENTORYClearGridLocationSafe(...);
 	DWORD __cdecl ITEMMODSCalcEtherealMods(...);
 	DWORD __cdecl ITEMSAutoStacks(...);
 	DWORD __cdecl ITEMSAutoStacksByIndex(...);

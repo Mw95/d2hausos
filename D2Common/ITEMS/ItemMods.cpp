@@ -3,7 +3,7 @@
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
 #include "../DATATBLS/DataTbls.h"
-extern int gnItemModsSymPad0; extern int gnItemModsSymPad1; extern int gnItemModsSymPad2; extern int gnItemModsSymPad3; extern int gnItemModsSymPad4; extern int gnItemModsSymPad5; extern int gnItemModsSymPad6; extern int gnItemModsSymPad7; extern int gnItemModsSymPad8; extern int gnItemModsSymPad9; extern int gnItemModsSymPad10; extern int gnItemModsSymPad11;
+
 typedef int (__fastcall *PFNITEMMOD)(int eMods, HUNIT hOwner, HUNIT hItem, void *pMods, int nIndex, DWORD nType, int nStatId, BOOL fRemove, DWORD nState, DWORD nFlag);
 
 struct ITEMMODCALL
@@ -426,17 +426,7 @@ void __stdcall ITEMSModsApply(int eMods, HUNIT hItem, void *pMods, DWORD nType, 
 		ITEMSModsApplyProperty(eMods, NULL, hItem, pMods, i, nType, fRemove, ITEMSModsGetProperty(eMods, pMods, i, nType), 0, 64);
 }
 
-DWORD __stdcall ITEMSRecalculateSetItemMods(HUNIT hOwner, HUNIT hItem, DWORD dwArg3)
-{
-	return 0;
-}
-
 DWORD __stdcall ITEMSCalculateRuneItemMods(HUNIT hOwner, HUNIT hItem, DWORD dwArg3)
-{
-	return 0;
-}
-
-DWORD __stdcall ITEMSGetSetCompletionRecord(HUNIT hOwner, HUNIT hItem, DWORD dwArg3)
 {
 	return 0;
 }

@@ -2266,7 +2266,9 @@ void __fastcall UnitSndPlayModeSounds(UNIT *ptUnit, DWORD dwMode, BOOL fMode)
 	ptRecord = UnitSndGetMonsterRecord(ptUnit);
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	if (hSkill)
+#line 5423
 		dwSkill = D2CommonSkillsGetNodeType(hSkill);
+#line 4714
 	else
 		dwSkill = 221;
 	if (dwMode == 14)

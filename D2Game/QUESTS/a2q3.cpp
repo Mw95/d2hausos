@@ -211,10 +211,6 @@ BOOL __fastcall A2Q2CountScroll(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-void __fastcall A2Q5UnitAttached(GAME *ptGame  , QUEST *pQuest , UNIT *hUnit  )
-{
-}
-
 int __fastcall A2Q2OperateShaft(OBJOPERATE *pObjectParam  )
 {
 	QUEST *pQuest;

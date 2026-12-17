@@ -12,7 +12,7 @@
 #include "../UNIT/Party.h"
 #include "../UNIT/SUnit.h"
 #include "../SKILLS/Skills.h"
-
+typedef int A1Q5PAD01; typedef int A1Q5PAD02; typedef int A1Q5PAD03; typedef int A1Q5PAD04; typedef int A1Q5PAD05; typedef int A1Q5PAD06; typedef int A1Q5PAD07; typedef int A1Q5PAD08;
 #define A1Q5_CODE_GOLD		543452263
 
 static QUESTNPCTABLE sgtA1Q5Npcs[5] =

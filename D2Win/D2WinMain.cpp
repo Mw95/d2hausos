@@ -915,7 +915,8 @@ static void __stdcall D2WinMainOnKeyM(_PARAMS *ptMsg)
 	}
 }
 
-static inline BOOL D2WinMainChildHasPoint(D2WINCONTROL *ptChild, int nX, int nY)
+extern BOOL D2WinMainChildHasPoint(D2WINCONTROL *ptChild, int nX, int nY);
+__inline BOOL D2WinMainChildHasPoint(D2WINCONTROL *ptChild, int nX, int nY)
 {
 	int nLeft = ptChild->nX;
 	int nBottom = ptChild->nY;

@@ -39,7 +39,7 @@ extern "C" DWORD __stdcall StormOrdinal515(DWORD, DWORD, DWORD);
 	((BOOL)StormOrdinal515((DWORD)(hWnd), (DWORD)(dwId), (DWORD)(pfnHandler)))
 
 extern "C" DWORD __cdecl D2gfxOrdinal10029(...);
-extern "C" DWORD __stdcall D2gfxOrdinal10035(DWORD, DWORD);
+extern "C" DWORD __stdcall D2gfxOrdinal10035(DWORD, DWORD, BYTE);
 extern "C" DWORD __stdcall D2gfxOrdinal10036(DWORD);
 extern "C" DWORD __stdcall D2gfxOrdinal10037(DWORD);
 extern "C" DWORD __stdcall D2gfxOrdinal10052(DWORD);
@@ -49,8 +49,8 @@ extern "C" DWORD __stdcall D2gfxOrdinal10059(DWORD, DWORD, DWORD, DWORD, BYTE, D
 extern "C" DWORD __stdcall D2gfxOrdinal10076(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
 #define D2gfxWindowGetHandle() \
 	((HWND)D2gfxOrdinal10029())
-#define D2gfxWindowOpenSmack(dwFileName, dwVideo) \
-	D2gfxOrdinal10035((DWORD)(dwFileName), (DWORD)(dwVideo))
+#define D2gfxWindowOpenSmack(dwFileName, dwVideo, bFlag) \
+	D2gfxOrdinal10035((DWORD)(dwFileName), (DWORD)(dwVideo), (BYTE)(bFlag))
 #define D2gfxWindowDrawSmackFrame(dwArg) \
 	D2gfxOrdinal10036((DWORD)(dwArg))
 #define D2gfxWindowCloseSmack(dwArg) \

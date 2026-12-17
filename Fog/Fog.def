@@ -7,13 +7,13 @@ EXPORTS
     gcsCriticalSectionTimer @10149 DATA
     gdwBitMasks @10173 DATA
     gdwInvBitMasks @10174 DATA
-    gfTimeCriticalSections @10210 DATA
-    gqwCriticalSectionTimer @10211 DATA
-    FogStringLower=?FogStringLower@@YIXPADH@Z @10212
-    ExcelIndexAddCode @10213
-    ExcelIndexCreate @10214
-    ExcelIndexFree @10215
-    ExcelIndexGetIndexFromCode @10216
+    gfTimeCriticalSections @10213 DATA
+    gqwCriticalSectionTimer @10214 DATA
+    FogStringLower=?FogStringLower@@YIXPADH@Z @10215
+    ExcelIndexAddCode @10216
+    ExcelIndexCreate @10217
+    ExcelIndexFree @10218
+    ExcelIndexGetIndexFromCode @10219
     ?SafesockStartup_b07@@YIHXZ @10000 NONAME
     ?SafesockCleanup_alpvn@@YIHXZ @10001 NONAME
     ?SafesockConnect_Run10@@YIPAUSAFESOCK@@PBDKP6GKPAX@Z10@Z @10002 NONAME
@@ -217,3 +217,6 @@ EXPORTS
     ?QServerGetStats@@YIXPAUQSERVER@@PAUQSSTATS@@@Z @10207 NONAME
     ?QServerNoteThread@@YIXKPAX@Z @10208 NONAME
     ?QServerEndThread@@YIXK@Z @10209 NONAME
+    ?ErrorManagerDeadlockDump@@YIXPAX@Z @10210 NONAME
+    ?ErrorManagerDumpThread@@YIXPAX@Z @10211 NONAME
+    ?SafesockCloseSocket@@YIHI@Z @10212 NONAME

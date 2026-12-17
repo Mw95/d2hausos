@@ -589,12 +589,12 @@ static void SUnitInactiveRestoreMonsters(GAME *ptGame, GAMEROOM *hRoom)
 				}
 				break;
 			case 1:
-#line 1520
+#line 1535
 				D2WARN(! (ptInactiveUnitPrev->dwFlags & IM_NOCOUNT));
 				hUnit = MonsterUniqueRecreate(ptGame, hRoom, nX, nY, (int)dwClassId, (int)ptInactiveUnitPrev->dwUnitId, ptInactiveUnitPrev->wUniqueId, ptInactiveUnitPrev->dwFlags & IM_FIELD0C, ptInactiveUnitPrev->aeMods);
 				break;
 			case 2:
-#line 1524
+#line 1539
 				D2WARN(! (ptInactiveUnitPrev->dwFlags & IM_NOCOUNT));
 				hUnit = MonsterUniqueSpawnWithMods(ptGame, hRoom, nX, nY, (int)dwClassId, (int)ptInactiveUnitPrev->dwUnitId, ptInactiveUnitPrev->aeMods);
 				break;
@@ -624,7 +624,7 @@ static void SUnitInactiveRestoreMonsters(GAME *ptGame, GAMEROOM *hRoom)
 					{ nList = TARGET_LISTNO_MAX_REGULAR; TargetsAddToFurtherList(ptGame, hUnit, 0, nList); }
 					else
 					{
-#line 1561
+#line 1576
 						D2ASSERT(eOldAlign == ALIGNMENT_NEUTRAL);
 						nList = TARGET_LISTNO_9; TargetsAddToFurtherList(ptGame, hUnit, 0, nList);
 					}
@@ -794,7 +794,17 @@ void __fastcall SUnitInactiveRemoveUnit(GAME *ptGame, UNIT *hUnit)
 				fKeep = FALSE;
 		}
 		if (hUnit->nTargetListNo < TARGET_LISTNO_MAX_REGULAR)
-			fKeep = FALSE;
+		{
+			if (!fDead)
+			{
+				fKeep = TRUE;
+				SUnitSetAlignment(hUnit, 2, TRUE);
+				TargetsRemove(ptGame, hUnit);
+				MonsterRegionModeChange((DWORD *)&ptGame->pMonRegions, hUnit, 0, 2);
+			}
+			else
+				fKeep = FALSE;
+		}
 		if (fDead && (hUnit->dwClassId == MONCLASS_16B || hUnit->dwClassId == MONCLASS_16C))
 			fKeep = FALSE;
 		ptUnique = MONDATA(hUnit)->ptUnique;
@@ -891,7 +901,7 @@ static __inline INACTIVENODE *SUnitInactiveFindNodeI(GAME *ptGame, DWORD dwAct, 
 	}
 	if (!(fFound))
 	{
-#line 1051
+#line 1066
 		ptNew = (INACTIVENODE *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(INACTIVENODE));
 		for (i = 0; i < (int)(sizeof(INACTIVENODE) / sizeof(DWORD)); i++)
 			((DWORD *)ptNew)[i] = 0;
@@ -932,7 +942,7 @@ void __fastcall SUnitInactiveSave(GAME *ptGame, UNIT *hUnit  )
 	if (hUnit->eType == UNIT_MONSTER)
 	{
 		hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
-#line 1241
+#line 1256
 		ptRecord = (INACTIVEMONSTER *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(INACTIVEMONSTER));
 		for (i = 0; i < (int)(sizeof(INACTIVEMONSTER) / sizeof(DWORD)); i++)
 			((DWORD *)ptRecord)[i] = 0;
@@ -993,7 +1003,7 @@ void __fastcall SUnitInactiveSave(GAME *ptGame, UNIT *hUnit  )
 		else if (nAlign == 1)
 			ptRecord->dwFlags |= IM_ALIGN1;
 		nListNo = UnitGetTargetListNo(hUnit);
-#line 1294
+#line 1309
 		D2ASSERT(UnitGetTargetListNo (hUnit) >= TARGET_LISTNO_MAX_REGULAR);
 		if (nListNo != TARGET_LISTNO_NULL)
 			ptRecord->dwFlags |= IM_INLIST;
@@ -1193,7 +1203,7 @@ INACTIVENODE *__fastcall SUnitInactiveFindNode(GAME *ptGame, DWORD dwAct, int nX
 	}
 	if (!(fFound))
 	{
-#line 1051
+#line 1066
 		ptNew = (INACTIVENODE *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(INACTIVENODE));
 		for (i = 0; i < (int)(sizeof(INACTIVENODE) / sizeof(DWORD)); i++)
 			((DWORD *)ptNew)[i] = 0;

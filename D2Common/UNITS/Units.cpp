@@ -1087,7 +1087,7 @@ static __inline int UnitGetModeSpeedBase(DWORD eTOU, DWORD nClass, DWORD nMode)
 	return 0;
 }
 
-static __inline int UnitGetClassVelocity(DWORD eTOU, DWORD nClass)
+extern int UnitGetClassVelocity(DWORD eTOU, DWORD nClass);   __inline int UnitGetClassVelocity(DWORD eTOU, DWORD nClass)
 {
 	switch (eTOU)
 	{
@@ -1168,7 +1168,8 @@ static __inline BOOL UnitTestModeAttacking(PTUNIT ptUnit, DWORD eTOU, DWORD nMod
 	ptSkill = (PTSKILL)D2CommonUnitGetSkillThirdCached(ptUnit);
 	if (ptSkill == NULL)
 		return FALSE;
-	if (!((PTSKILLSTXT)D2CommonDataTblsGetSkill(SkillsGetNodeType(ptSkill)))->UseAttackRate)
+#line 3115
+	if (!((PTSKILLSTXT)D2CommonDataTblsGetSkill(SkillsGetNodeType(ptSkill, D2_THIS_FILE, __LINE__)))->UseAttackRate)
 		return FALSE;
 	return TRUE;
 }
@@ -1902,7 +1903,8 @@ HUNIT __stdcall UnitGetActiveWeapon(HUNIT hUnit)
 				ptSkill = SkillsHeadGetThirdCached(hUnit->field_c8);
 				if (!ptSkill)
 					return hItem;
-				switch (SkillsGetNodeType(ptSkill))
+#line 4021
+				switch (SkillsGetNodeType(ptSkill, D2_THIS_FILE, __LINE__))
 				{
 				case 4:
 				case 5:
@@ -2393,6 +2395,7 @@ BYTE __stdcall UnitTestEquipSlotConflict(HUNIT hUnit, DWORD dwItemArg)
 void __stdcall UnitSyncPlayerRightSkill(PTUNIT ptUnit)
 {
 	PTPLRINFO ptInfo;
+	HSKILL hSkill;
 
 	if (ptUnit->eType != 0)
 		return;
@@ -2401,12 +2404,15 @@ void __stdcall UnitSyncPlayerRightSkill(PTUNIT ptUnit)
 	ptInfo = (PTPLRINFO)ptUnit->uTypeData;
 #line 4663
 	D2ASSERT(ptInfo);
-	ptInfo->dwRightSkillId = SkillsGetNodeType(SkillsHeadGetRightSkill(ptUnit->field_c8));
+	hSkill = SkillsHeadGetRightSkill(ptUnit->field_c8);
+#line 4665
+	ptInfo->dwRightSkillId = SkillsGetNodeType(hSkill, D2_THIS_FILE, __LINE__);
 }
 
 void __stdcall UnitSyncPlayerLeftSkill(PTUNIT ptUnit)
 {
 	PTPLRINFO ptInfo;
+	HSKILL hSkill;
 
 	if (ptUnit->eType != 0)
 		return;
@@ -2415,7 +2421,9 @@ void __stdcall UnitSyncPlayerLeftSkill(PTUNIT ptUnit)
 	ptInfo = (PTPLRINFO)ptUnit->uTypeData;
 #line 4676
 	D2ASSERT(ptInfo);
-	ptInfo->dwLeftSkillId = SkillsGetNodeType(SkillsHeadGetLeftSkill(ptUnit->field_c8));
+	hSkill = SkillsHeadGetLeftSkill(ptUnit->field_c8);
+#line 4678
+	ptInfo->dwLeftSkillId = SkillsGetNodeType(hSkill, D2_THIS_FILE, __LINE__);
 }
 
 DWORD __stdcall UnitGetPlayerRightSkill(PTUNIT ptUnit)

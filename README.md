@@ -1,36 +1,36 @@
 # Diablo II Hausos
 
-Decompiled source code of Diablo II 1.04c, reconstructed from the original binaries, that builds to modules
+Decompiled source code of Diablo II 1.05, reconstructed from the original binaries, that builds to modules
 byte-for-byte identical to the originals. A module is added
-here once its build matches the original; the modules so far (Diablo II.exe is unchanged by patches 1.04b / 1.04c; patch 1.04c changes only Game.exe,
-its DLLs and D2VidTst.exe are the 1.04b files):
+here once its build matches the original; the modules so far (patch 1.05 changes 18 DLLs and Game.exe; Storm.dll and D2VidTst.exe are the 1.04 files,
+Diablo II.exe the 1.00 file):
 
 | file | size | sha256 |
 |---|---|---|
-| `D2Net.dll` | 49,192 | `bee5d7a98fc298ffa6a6deb44bd198098f544e1732125aec3514d8b00d574f76` |
-| `D2Lang.dll` | 73,769 | `05ffab3bce5201702717910a6701e9d447c3c8b098ddb4f840ef52a3ec77e12f` |
-| `D2MCPClient.dll` | 49,198 | `07a0fc70165cd5c36966614b8e3a786021a257074034a01beaf888fa7631b2a4` |
-| `D2Gdi.dll` | 49,192 | `5f09b0043092891631b6676bfaecf8b33d03de287a355023ac50e2691dfb76b1` |
-| `D2DDraw.dll` | 81,962 | `3f5544df2405d6bc0e45072e9e3e55c5a0feb5141b3c1b6a3405c3534358e441` |
-| `D2sound.dll` | 86,058 | `b81d8140d78da156bd900c6fcf29cac06f73ba079cdbca5e987e09f432117d40` |
-| `D2Launch.dll` | 159,787 | `0dcd371eccbe88d786df4ef85be103b80208d226cbcb1999978cac41bf5ea599` |
-| `D2Multi.dll` | 143,402 | `14846d53394914dd8a779ffd0229b75f071d7603b1cb6c71c27927c7e42c3b6e` |
-| `D2Glide.dll` | 94,250 | `da28f0b5290d0804b88aaef2df73cf4e73367134e07c0c95b172879b82293d94` |
-| `D2Direct3D.dll` | 110,637 | `533b96f9fceb077f300bcdaf9ea08646962eaa45655a420a5486a6d58b9c9c1c` |
-| `D2Game.dll` | 827,433 | `6b4bbe026d3e941499a3f2074906017d3084d86295bbdb0e7a983dd68037707d` |
-| `D2Common.dll` | 569,387 | `a3feb017b5573924d4d614f0a5b47fa3aaa19e7563a8e3bf06509be8bc1661a7` |
-| `Bnclient.dll` | 118,827 | `38fe084db182451ab13c4f02d56bf1c8d1acb89189f8803fbb53ea56f22365a7` |
-| `Fog.dll` | 159,782 | `979d660c0fb7316acf036d752a71555671c7a20092e445cc1a4f5eec6d5918cd` |
-| `D2gfx.dll` | 81,960 | `45b33543b52451d5c53d19595dc8d350bb28f7557febfa8e4d2480b6e00e0eae` |
-| `D2Win.dll` | 143,400 | `ad2270abb74432dce0c1e4396da970a5cb8555557e9e3fbc9919d873668e68d3` |
-| `D2CMP.dll` | 159,784 | `2b15ce031bd9c1f674456ca4fe789656fe12090af89cc1f25b0bb66209103b35` |
+| `D2Net.dll` | 49,192 | `1dab68d0493894d4728224344cc71a9948fe5de48652521f3c6c12fea191f54a` |
+| `D2Lang.dll` | 73,769 | `bd67770d91329d8f989e657b4d96e0ebd7e91f83cd32407dcf719af20cd1900c` |
+| `D2MCPClient.dll` | 49,198 | `c98a162a57ef633796ef0a2c4f3210e37d0a7e34f1951616289a3df761dad518` |
+| `D2Gdi.dll` | 49,192 | `91b05a6b2be40078be245dfc92b25b21a38b484bd80aba582c9bae17dc2a6f1a` |
+| `D2DDraw.dll` | 81,962 | `9a456e64722aafebd06bee221a0c60c3c654c37be7f8841646f158b74006a879` |
+| `D2sound.dll` | 86,058 | `a772894f49d22e255c4600bb11b6720e8915145ccc015dc19d8905ee42a8c3b7` |
+| `D2Launch.dll` | 159,787 | `402087e9c96cf58a2f935108022eb3eac05686f9c94379b96713366268e92846` |
+| `D2Multi.dll` | 143,402 | `81dae12a23a7b1d4c9e4a8be8bfd188a12f1b66089b7d45c74bb355c8622e8dc` |
+| `D2Glide.dll` | 94,250 | `ee17400899d554480197851476a533720d8c829f0c4830ca191c67026cb9d33d` |
+| `D2Direct3D.dll` | 110,637 | `f1c7fc7b6f3d0e5f4ffd897870e390289e3b7876e53c62763dc8881606ea8959` |
+| `D2Game.dll` | 827,433 | `d1baa433b8ef5c968ec64522941e77520f4ef40f1cab6871842552498e48b8d3` |
+| `D2Common.dll` | 573,483 | `3a558813befbc8255c7e30b1569e2fbe42906078ba44f03911441c4fe675f25d` |
+| `Bnclient.dll` | 114,731 | `3b7890dc74a21059295ac8f4671b9c64bfad41092571ea69f70b04f57bb6280d` |
+| `Fog.dll` | 167,974 | `db074ea8920a37b992e7e8ba1ab05475407b7fab5f82870be6e5b16daa3d47d3` |
+| `D2gfx.dll` | 81,960 | `3e7fbae3553749061e6c35332bd249ef9a86d70ecb4b1479daa9e9c9886aa6e8` |
+| `D2Win.dll` | 143,400 | `6f14a8208d01808d1130680e3edb72f84abaf91fbd3fd20f60ee6a5acec41369` |
+| `D2CMP.dll` | 159,784 | `8d49710bb56718d5c6b8168e9b09ac55b2ebae20480215b8310b089dc8e3f499` |
 | `Storm.dll` | 266,280 | `2b6a27f223aac30d2d383f185705be55f43f37a687aa76ebe307a1035b6eea2d` |
 | `D2VidTst.exe` | 176,128 | `78d6a6b3a53e99672b36b2ab5ab5d88d012c0fa8d777951b3b166a61abef1df6` |
-| `Game.exe` | 49,152 | `d5bed259c982a905128cc665bec403edccd35783b11a0223ff40d1046e400fd4` (see below) |
+| `Game.exe` | 49,152 | `4dd7f728fe9284cf3aef0a45b72fc9689798bc9aa51e51db55f36e441c353ea1` (see below) |
 | `Diablo II.exe` | 32,768 | `02cb5b72f4f7e32b3450c26ca59005a4077ac633adb8898e382abb5a31aa71a2` |
-| `D2Client.dll` | 938,027 | `64b3a5fb13f282be593317156bc1698ef878f00cf632a9021e3baeaf57e2549b` |
+| `D2Client.dll` | 938,027 | `dc57e38cedf8c46ad29ca5c5416afb6d249987a895741cc6355eca12899095f1` |
 
-**Game.exe** is the one module without the original's sha256: the shipped Game.exe (387,107 bytes, sha256 `a00b99dd9fa3e98b38ef0d44988afb4e5781309e2cfcd27e81e438d4f61a2072`) is this program wrapped by the SecuROM 4.07.00 copy protection (1.04b: the same program, version 1.0.4.1 and an earlier link time, wrapped by 4.27.00), which encrypted its code and added its own sections. The build here is the program as Blizzard's linker wrote it, before the wrapper; every byte of it that survives in the shipped file is identical: the headers, `.rdata`, `.data`, `.rsrc`, the head of `.reloc`, and the code, compared after decrypting it from the file on disk (the wrapper encrypts the code with `C[i] = (P[i] ^ P[i+1]) + K[i % 14]`, the same cipher and key as in 1.01 - 1.04b). The 188 API call operands, which the wrapper rewrote, and a 512-byte start-up block, encrypted a second time, cannot be compared on disk.
+**Game.exe** is the one module without the original's sha256: the shipped Game.exe (399,491 bytes, sha256 `dcc710132c650231181bc776fda85ddc30928c6c2d38b919132c31e48f7b2a6d`) is this program (version 1.0.5.0) wrapped by the SecuROM 4.30.00 copy protection, which encrypted its code and added its own sections. The build here is the program as Blizzard's linker wrote it, before the wrapper; every byte of it that survives in the shipped file is identical: the headers, `.rdata`, `.data`, `.rsrc`, the head of `.reloc`, and the code, compared after decrypting it from the file on disk (the wrapper encrypts the code with `C[i] = (P[i] ^ P[i+1]) + K[i % 14]`, the same cipher and key as in 1.01 - 1.04c). The 188 API call operands, which the wrapper rewrote, and a 512-byte start-up block, encrypted a second time, cannot be compared on disk.
 
 ## Requirements
 
@@ -51,7 +51,7 @@ sh build.sh     # builds every module into out/ and checks each sha256
 Bnclient.dll, D2CMP.dll, Storm.dll, D2Client.dll, D2VidTst.exe, Game.exe and Diablo II.exe also need data that is not in this repository (Blizzard's data: three tables, Storm's public key and palette, five icons, D2VidTst's eight translations). The build
 downloads them on every run from https://github.com/seperaGG/d2hausos-assets (`tools/fetch-assets.sh`, into
 out/assets; needs git and network). `PROP=<dir> sh build.sh` uses a local copy of that repository instead.
-This copy (branch v1.04c) downloads the assets branch `v1.04b`: the assets repository has one branch per game version, and each branch of this repository builds against its own: main (1.00) uses `v1.00`, v1.01 uses `v1.01`, v1.02 uses `v1.02`, v1.03 uses `v1.03`, v1.04b uses `v1.04b`; v1.04c uses `v1.04b` too, since no asset differs between 1.04b and 1.04c. `D2_ASSETS_BRANCH=<branch> sh build.sh` takes another
+This copy (branch v1.05) downloads the assets branch `v1.04b`: the assets repository has one branch per game version, and each branch of this repository builds against its own: main (1.00) uses `v1.00`, v1.01 uses `v1.01`, v1.02 uses `v1.02`, v1.03 uses `v1.03`, v1.04b uses `v1.04b`; v1.04c and v1.05 use `v1.04b` too, since none of the assets their builds read differs from 1.04b's. `D2_ASSETS_BRANCH=<branch> sh build.sh` takes another
 assets branch; the line `assets: branch ..., commit ...` in the build output shows which one was used.
 
 ## Downloads
@@ -67,7 +67,7 @@ assets branch; the line `assets: branch ..., commit ...` in the build output sho
 | wibo 1.2.0 (runs cl and lib on Linux) | <https://github.com/decompals/wibo/releases/download/1.2.0/wibo-i686> | `2575d3b0a2f408b2c2b0850db56f1af5d005a138394a6774eba77b6708ecc304` |
 | Visual C++ 6.0 SP3 back end and cvtres (c2.dll 12.00.8447, cvtres 5.00.1736; decomp.me's msvc6.3 package, for Diablo II.exe) | <https://github.com/OmniBlade/decomp.me/releases/download/msvcwin9x/msvc6.3.tar.gz> | `84f73e718b3671bfd5de3b7764622b07633b572ee826ca3b77602d224c128608` |
 | Visual C++ 2.0 (2.00.4244; its LIB.EXE and LINK.EXE, CHKSTK.OBJ and MSVCRT.LIB, for Storm) | <https://dl.winworldpc.com/Abandonware%20Applications/PC/Microsoft%20Visual%20C++%202.0%20(2.00.4244).7z> (item page <https://winworldpc.com/download/47c39fe2-809a-6218-c39a-11c3a4e284a2>) | `adc2260534258ee84fdbccf46609ba587d4126113f4ddbc30e9b56eff80ca761` |
-| Visual Studio 6.0 Service Pack 4 (cl 12.00.8804, c1 / c1xx 12.00.8867, c2 12.00.8799, link 6.00.8447, cvtres 5.00.1736 and the SP4 C runtime libraries; every 1.04b / 1.04c module) | <https://archive.org/download/X05-86592/2000-08_X05-86592_X05-78367_vs6sp4.7z> | `09ea2026811f1d29a403aebd9f799528ddbd664c0aedd7b809c1b395f82ba831` |
+| Visual Studio 6.0 Service Pack 4 (cl 12.00.8804, c1 / c1xx 12.00.8867, c2 12.00.8799, link 6.00.8447, cvtres 5.00.1736 and the SP4 C runtime libraries; every 1.04b / 1.04c / 1.05 module) | <https://archive.org/download/X05-86592/2000-08_X05-86592_X05-78367_vs6sp4.7z> | `09ea2026811f1d29a403aebd9f799528ddbd664c0aedd7b809c1b395f82ba831` |
 | PKWARE Data Compression Library for Win32 1.11, `IMPLODE.LIB` (Storm's codec) | <https://raw.githubusercontent.com/seperaGG/d2hausos-tools/45a4e774fd915c280e489db1ea4bbbac18a0e602/pkware-dcl-1.11/IMPLODE.LIB> | `96f062c932474721b0390b4dd5abd4802e93f3393a60be8b14dd2cf9f7df7490` |
 | Intel JPEG Library 1.1 import library `ijl11.lib` (1999-08-05, Intel's redistributable; for D2Win) | <https://raw.githubusercontent.com/seperaGG/d2hausos-tools/45a4e774fd915c280e489db1ea4bbbac18a0e602/intel-ijl-1.1/ijl11.lib> | `ba187eb00a12d0d90593cbcd994686a618ab7839f1599f7ab7d16ddc9c3d16b6` |
 

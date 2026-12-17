@@ -97,7 +97,7 @@ void __fastcall GdiClearBackBuffer(BOOL fAbovePanel);
 
 struct GDISMACKVIDEO;
 DWORD __fastcall GdiDrawTile(D2GDITILE *ptTile, DWORD dwVertices, int nX, DWORD dwY, DWORD dwTileX, DWORD dwTileY, DWORD dwAlpha, int nBoundaryMode, DWORD dwFilter);
-void __fastcall GdiSmackOpen(const char *pszFileName, GDISMACKVIDEO *ptVideo);
+void __fastcall GdiSmackOpen(const char *pszFileName, GDISMACKVIDEO *ptVideo, BYTE bType);
 void __fastcall GdiSmackUpdate(GDISMACKVIDEO *ptVideo);
 void __fastcall GdiSmackClose(GDISMACKVIDEO *ptVideo);
 BYTE *__fastcall GdiGetEnvValue(int nIndex, DWORD *pdwKind);

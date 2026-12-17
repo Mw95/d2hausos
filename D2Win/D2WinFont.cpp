@@ -138,6 +138,8 @@ void __fastcall D2WinFontInit(void)
 			sgpfnGetGlyph = D2WinFontGetGlyphSearch;
 			break;
 		case 10:
+			sgnFontRowStep = 13;
+			sgnFontLineStep = 13;
 			strcpy(sgszFontDir, "LATIN2\\");
 			sgpfnGetGlyph = D2WinFontGetGlyphSearch;
 			break;
@@ -229,7 +231,7 @@ void __fastcall D2WinFontDestroy(void)
 		}
 		if (sgatFonts[i].pTableFile)
 		{
-#line 306
+#line 309
 			D2FREE2(sgatFonts[i].pTableFile);
 			sgatFonts[i].pTableFile = NULL;
 		}
@@ -567,7 +569,7 @@ static int __fastcall D2WinFontGetTextWidthLines(const WORD *pStr)
 	int nLength;
 	int i;
 
-#line 516
+#line 519
 	D2ASSERT(pStr);
 	nWidth = 0;
 	nWidest = 0;
@@ -673,7 +675,7 @@ static int __fastcall D2WinFontGetLineWidth(const WORD *pStr)
 	int nLength;
 	int i;
 
-#line 563
+#line 566
 	D2ASSERT(pStr);
 	nWidth = 0;
 	nLength = Unicode::strlen(pStr);
@@ -705,7 +707,7 @@ static inline int D2WinFontCountLines(const WORD *pStr)
 	int nLength;
 	int i;
 
-#line 597
+#line 600
 	D2ASSERT(pStr);
 	nLines = 1;
 	nLength = Unicode::strlen(pStr);
@@ -927,7 +929,7 @@ BOOL __fastcall D2WinFontIsValidChar(char chChar)
 	if (FONT_IS_CODE((BYTE)chChar))
 		return FALSE;
 	dwOffset = (DWORD)chChar / 32 % FONT_DWORDS_MAX;
-#line 1196
+#line 1199
 	D2ASSERT(dwOffset < FONT_DWORDS_MAX);
 	if ((sgadwValidChars[dwOffset] >> ((BYTE)chChar % 32)) & 1)
 		return TRUE;

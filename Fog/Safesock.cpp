@@ -14,6 +14,11 @@ void __cdecl ErrorManagerLog(const char *pszFormat, ...);
 static char sgszLocalAddress[256] = {0};
 static char sgszAddress[32] = {0};
 
+int __fastcall SafesockCloseSocket(SOCKET hSocket)
+{
+	return closesocket(hSocket);
+}
+
 BOOL __fastcall SafesockStartup(void)
 {
 	WSADATA tWsaData;
@@ -47,7 +52,7 @@ SAFESOCK *__fastcall SafesockConnectWithFlags(const char *pszHost, u_short nPort
 	int i;
 	SOCKET hSocket;
 
-#line 175
+#line 196
 	ptSock = (SAFESOCK *)D2ALLOC2(sizeof(SAFESOCK));
 	for (i = 0; i < (int)(sizeof(SAFESOCK) / sizeof(DWORD)); i++)
 		((DWORD *)ptSock)[i] = 0;
@@ -62,7 +67,7 @@ SAFESOCK *__fastcall SafesockConnectWithFlags(const char *pszHost, u_short nPort
 		ptSock->dwError = dwError;
 		ptSock->dwFailedStep = 1;
 		DeleteCriticalSection(&ptSock->tLock);
-#line 193
+#line 214
 		D2FREE2(ptSock);
 		return NULL;
 	}
@@ -73,7 +78,7 @@ SAFESOCK *__fastcall SafesockConnectWithFlags(const char *pszHost, u_short nPort
 		ptSock->dwError = WSAGetLastError();
 		ptSock->dwFailedStep = 2;
 		DeleteCriticalSection(&ptSock->tLock);
-#line 212
+#line 233
 		D2FREE2(ptSock);
 		return NULL;
 	}
@@ -89,6 +94,7 @@ SAFESOCK *__fastcall SafesockConnectWithFlags(const char *pszHost, u_short nPort
 		dwNonBlocking = 1;
 		ioctlsocket(hSocket, FIONBIO, &dwNonBlocking);
 	}
+	ptSock->fConnecting = TRUE;
 	memset(&tAddress, 0, sizeof(tAddress));
 	tAddress.sin_family = AF_INET;
 	tAddress.sin_port = htons(nPort);
@@ -101,10 +107,15 @@ SAFESOCK *__fastcall SafesockConnectWithFlags(const char *pszHost, u_short nPort
 			ptSock->dwError = dwError;
 			ptSock->dwFailedStep = 3;
 			DeleteCriticalSection(&ptSock->tLock);
-#line 254
+#line 276
 			D2FREE2(ptSock);
 			return NULL;
 		}
+	}
+	if (!fAsync)
+	{
+		ptSock->fConnected = TRUE;
+		ptSock->fConnecting = FALSE;
 	}
 	if (!sgszLocalAddress[0] || !inet_addr(sgszLocalAddress))
 	{
@@ -120,9 +131,11 @@ SAFESOCK *__fastcall SafesockConnectWithFlags(const char *pszHost, u_short nPort
 
 void __fastcall SafesockClose(SAFESOCK *ptSock)
 {
-#line 322
+	SOCKET hSocket;
+
+#line 353
 	FOG_ENTER_CRITICAL_SECTION(&ptSock->tLock);
-#line 290
+#line 321
 	ptSock->fClosing = TRUE;
 	LeaveCriticalSection(&ptSock->tLock);
 	if (ptSock->hThread)
@@ -133,13 +146,16 @@ void __fastcall SafesockClose(SAFESOCK *ptSock)
 		CloseHandle(ptSock->hThread);
 		ptSock->hThread = NULL;
 	}
-	if (closesocket(ptSock->hSocket) == SOCKET_ERROR)
+	hSocket = ptSock->hSocket;
+	ptSock->hSocket = 0;
+	ptSock->fConnected = FALSE;
+	if (closesocket(hSocket) == SOCKET_ERROR)
 	{
 		ptSock->dwError = WSAGetLastError();
 		ptSock->dwFailedStep = 5;
 	}
 	DeleteCriticalSection(&ptSock->tLock);
-#line 340
+#line 371
 	D2FREE2(ptSock);
 }
 
@@ -149,9 +165,9 @@ int __fastcall SafesockRecv(SAFESOCK *ptSock, char *pBuffer, int nLength)
 
 	if (!ptSock || ptSock->fClosing)
 		return 0;
-#line 356
+#line 387
 	FOG_ENTER_CRITICAL_SECTION(&ptSock->tLock);
-#line 350
+#line 381
 	nResult = recv(ptSock->hSocket, pBuffer, nLength, 0);
 	LeaveCriticalSection(&ptSock->tLock);
 	if (nResult <= 0)
@@ -168,9 +184,9 @@ int __fastcall SafesockSend(SAFESOCK *ptSock, const char *pBuffer, int nLength)
 
 	if (!ptSock || ptSock->fClosing)
 		return 0;
-#line 381
+#line 412
 	FOG_ENTER_CRITICAL_SECTION(&ptSock->tLock);
-#line 367
+#line 398
 	nResult = send(ptSock->hSocket, pBuffer, nLength, 0);
 	if (nResult != nLength)
 	{
@@ -198,9 +214,9 @@ int __fastcall SafesockSendUnlocked(SAFESOCK *ptSock, const char *pBuffer, int n
 
 void __fastcall SafesockLock(SAFESOCK *ptSock)
 {
-#line 422
+#line 453
 	FOG_ENTER_CRITICAL_SECTION(&ptSock->tLock);
-#line 394
+#line 425
 }
 
 void __fastcall SafesockUnlock(SAFESOCK *ptSock)
@@ -215,7 +231,7 @@ BOOL __fastcall SafesockCanRead(SAFESOCK *ptSock)
 	struct timeval tTimeout;
 	int nResult;
 
-	if (!ptSock || ptSock->fClosing)
+	if (!ptSock || ptSock->fClosing || !ptSock->fConnected)
 		return FALSE;
 	tRead.fd_count = 1;
 	tRead.fd_array[0] = ptSock->hSocket;
@@ -224,7 +240,7 @@ BOOL __fastcall SafesockCanRead(SAFESOCK *ptSock)
 	tTimeout.tv_sec = 0;
 	tTimeout.tv_usec = 100000;
 	nResult = select(0, &tRead, NULL, &tExcept, &tTimeout);
-	if (ptSock->fClosing || !nResult)
+	if (ptSock->fClosing || !ptSock->fConnected || !nResult)
 		return FALSE;
 	if (nResult != SOCKET_ERROR)
 	{
@@ -244,9 +260,9 @@ BOOL __fastcall SafesockGetPeerName(SAFESOCK *ptSock, SOCKADDR *ptAddress, int *
 {
 	int nResult;
 
-#line 503
+#line 534
 	FOG_ENTER_CRITICAL_SECTION(&ptSock->tLock);
-#line 438
+#line 469
 	nResult = getpeername(ptSock->hSocket, ptAddress, pnLength);
 	LeaveCriticalSection(&ptSock->tLock);
 	return nResult != SOCKET_ERROR;

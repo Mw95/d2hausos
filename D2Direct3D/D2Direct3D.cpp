@@ -44,7 +44,7 @@ void __fastcall D3DDrawLine(int nX1, int nY1, int nX2, int nY2, BYTE bColor, BYT
 void __fastcall D3DSetPerspectiveOrigin(int nX, int nY);
 void __fastcall D3DPerspectiveProjectDepth(int nX, int nY, int nZ, int *pnX, int *pnY, BOOL fFar);
 void WINAPI D3DResetPerspectiveDepth(void);
-void __fastcall D3DSmackOpen(const char *pszFileName, D3DSMACKVIDEO *ptVideo);
+void __fastcall D3DSmackOpen(const char *pszFileName, D3DSMACKVIDEO *ptVideo, BYTE bType);
 void __fastcall D3DSmackUpdate(D3DSMACKVIDEO *ptVideo);
 void __fastcall D3DSmackClose(D3DSMACKVIDEO *ptVideo);
 BOOL __fastcall D3DDrawCelPerspective(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, int nBoundary, const BYTE *pbPreMap);

@@ -245,8 +245,11 @@ DWORD __stdcall COMPOSITGetWeaponClass(HUNIT hUnit, DWORD eTOU, DWORD nClass, DW
 				if (nClass == 4 && ITEMSIsA(hRight, 45) && ITEMSIsA(hLeft, 45))
 				{
 					hPrimary = (HUNIT)D2CommonINVENTORYFindEquippedMatch(dwInventory);
-#line 433
-					D2ASSERT(hPrimary);
+					if (!hPrimary)
+					{
+						D2CommonINVENTORYOfferAddDelta(dwInventory, hRight);
+						hPrimary = hRight;
+					}
 					dwPrimary = D2CommonITEMSGetWClassIndexRaw((DWORD)hPrimary) & 65535;
 					if (hRight == hPrimary)
 						dwOther = D2CommonITEMSGetWClassIndexRaw((DWORD)hLeft) & 65535;
@@ -272,7 +275,7 @@ DWORD __stdcall COMPOSITGetWeaponClass(HUNIT hUnit, DWORD eTOU, DWORD nClass, DW
 						*pdwIndex = COMPOSITGetWeaponClassIndex(544502577);
 						return 544502577;
 					}
-#line 469
+#line 473
 					D2FATAL("Unknown weapon class for Barbarian!");
 				}
 				if (D2CommonINVENTORYTestCanEquipSlot(hUnit, dwInventory) == 2)
@@ -289,7 +292,7 @@ DWORD __stdcall COMPOSITGetWeaponClass(HUNIT hUnit, DWORD eTOU, DWORD nClass, DW
 		return ptCharStats->basewclass;
 
 	default:
-#line 533
+#line 537
 		D2ASSERT(0);
 	case UNIT_OBJECT:
 		*pdwIndex = COMPOSITGetWeaponClassIndex(COMPOSIT_HTH);
@@ -311,7 +314,7 @@ DWORD __stdcall COMPOSITGetUnitWeaponClass(PTUNIT hUnit, DWORD dwInventory, DWOR
 {
 	DWORD dwFlag, dwOut, dwModeOrig;
 
-#line 546
+#line 550
 	D2ASSERT(hUnit);
 	dwFlag = hUnit->eType;
 	dwOut = hUnit->dwClassId;
@@ -337,7 +340,7 @@ BOOL __stdcall COMPOSITIsRangedAttack(PTUNIT hUnit)
 
 	dwIndex = (DWORD)-1;
 	dwInventory = hUnit->ptInventory;
-#line 546
+#line 550
 	D2ASSERT(hUnit);
 	dwFlag = hUnit->eType;
 	dwOut = hUnit->dwClassId;
@@ -349,7 +352,7 @@ BOOL __stdcall COMPOSITIsRangedAttack(PTUNIT hUnit)
 
 DWORD __stdcall COMPOSITGetComponentByte(int eComponent, BYTE *pbRecord)
 {
-#line 600
+#line 604
 	D2ASSERT(eComponent < NUM_COMPONENTS);
 	switch (eComponent)
 	{
@@ -366,6 +369,6 @@ DWORD __stdcall COMPOSITGetComponentByte(int eComponent, BYTE *pbRecord)
 	case 9:
 		return pbRecord[5];
 	}
-#line 615
+#line 619
 	D2FATAL(NULL);
 }

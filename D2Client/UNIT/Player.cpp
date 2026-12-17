@@ -426,7 +426,9 @@ DWORD __fastcall PlayerOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptArgs, 
 		{
 			if (!PlayerValidateSkill(ptUnit, &hSkill))
 				return 1;
+#line 599
 			ptArgs->field_00 = D2CommonSkillsGetNodeType(hSkill);
+#line 430
 		}
 		SkillsOnModeStartAtUnit(ptUnit, ptArgs);
 		return 1;
@@ -440,7 +442,9 @@ DWORD __fastcall PlayerOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptArgs, 
 		{
 			if (!PlayerValidateSkill(ptUnit, &hSkill))
 				return 1;
+#line 599
 			ptArgs->field_00 = D2CommonSkillsGetNodeType(hSkill);
+#line 444
 		}
 		SkillsOnModeStartAtPlace(ptUnit, ptArgs);
 		return 1;
@@ -626,7 +630,9 @@ BOOL __fastcall PlayerTestSkillInReach(DWORD hSkill, UNIT *hTarget, DWORD *pdwAr
 	*pdwArg3 = 0;
 	dwLevel = D2CommonSkillsCalcNodeLevel(hUnit, hSkill, 1);
 
+#line 1036
 	*pdwArg3 = (DWORD)(D2CommonSkillsCalcParamOneByLevel(D2CommonSkillsGetNodeType(hSkill), dwLevel) / 4 - 2);
+#line 1036
 	nDist = (int)D2CommonUnitGetProximityMetric(hUnit, hTarget);
 	*pdwArg4 = (DWORD)nDist;
 	return nDist <= (int)*pdwArg3;
@@ -780,7 +786,9 @@ BOOL __fastcall PlayerOnMouseButton(DWORD dwButton, DWORD dwX, DWORD dwY, WORD w
 		hSkill = D2CommonUnitGetRightSkill(tMouse.hUnit); tMouse.dwSkill = hSkill;
 		if (UnitTestPlayerModeForClick(tMouse.hUnit, hSkill))
 		{
+#line 2172
 			nRange = ((SKILLSTXT *)D2CommonDataTblsGetSkill(D2CommonSkillsGetNodeType(tMouse.dwSkill)))->dwRangeType;
+#line 1190
 			switch (nRange)
 			{
 			case 1: if (!(tMouse.dwFlags & 64)) tMouse.dwFlags |= 128; break;
@@ -796,7 +804,9 @@ BOOL __fastcall PlayerOnMouseButton(DWORD dwButton, DWORD dwX, DWORD dwY, WORD w
 		hSkill = D2CommonUnitGetRightSkill(tMouse.hUnit); tMouse.dwSkill = hSkill;
 		if (UnitTestPlayerModeForClick(tMouse.hUnit, hSkill))
 		{
+#line 2211
 			nRange = ((SKILLSTXT *)D2CommonDataTblsGetSkill(D2CommonSkillsGetNodeType(tMouse.dwSkill)))->dwRangeType;
+#line 1206
 			switch (nRange)
 			{
 			case 1: if (!(tMouse.dwFlags & 64)) tMouse.dwFlags |= 128; break;
@@ -1116,7 +1126,9 @@ unit:
 	}
 	if (D2CommonSkillsGetNodeModeIfAny(hUnit, ptMouse->dwSkill))
 	{
+#line 1731
 		dwSkill = D2CommonSkillsGetNodeType(ptMouse->dwSkill);
+#line 1683
 		if (dwSkill == 43 || dwSkill == 90)
 		{
 			if (PlayerMouseSkill(ptMouse))
@@ -1150,7 +1162,9 @@ unit:
 			{
 				if (!ptMouse->dwSkill)
 					return;
+#line 1580
 				ptSkill = (SKILLSTXT *)D2CommonDataTblsGetSkill(D2CommonSkillsGetNodeType(ptMouse->dwSkill));
+#line 1717
 				if (!ptSkill->InTown)
 					return;
 				PlayerUseMouseSkillOnUnit(ptMouse, eTOU, dwId);
@@ -1283,7 +1297,9 @@ static void __fastcall PlayerUseMouseSkillOnUnit(PLAYERMOUSE *ptMouse, DWORD eTO
 		PlayerSendSkillCommand(ptMouse, 1);
 		return;
 	}
+#line 1120
 	if (ptMouse->dwSkill && D2CommonSkillsGetNodeType(ptMouse->dwSkill) == 41)
+#line 1850
 	{
 		dwRange = 0;
 		{

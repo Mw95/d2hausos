@@ -135,7 +135,7 @@ int WINAPI D2NetClientClose(void)
 	nResult = D2NetIsLocal();
 	if (!nResult)
 	{
-		nResult = closesocket(sghSocket);
+		nResult = FogSocketClose(sghSocket);
 		sghSocket = 0;
 		if (nResult == SOCKET_ERROR)
 			return WSAGetLastError();

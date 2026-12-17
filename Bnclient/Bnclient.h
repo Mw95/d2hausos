@@ -134,7 +134,7 @@ struct BNERRINFO
 
 #define BN_PLATFORM			1230518326
 #define BN_PRODUCT			1144144982
-#define BN_VERSION		4
+#define BN_VERSION		5
 
 struct BNREPLY35
 {
