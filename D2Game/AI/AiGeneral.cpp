@@ -14,15 +14,15 @@
 #define MONDATA(hUnit)	((MONSTERDATA *)(hUnit)->uTypeData)
 #define EVENT_RUN_AI			2
 
+void __fastcall DebugUnitValue(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, int nValue, DWORD dwArg)
+{
+}
+
 void __fastcall DebugRoll(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, int nChance, int nRoll, const char *pszName)
 {
 }
 
 void __fastcall DebugResist(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, int nOld, int nResist, int nReduce, int nNew, const char *pszName, DWORD dwArg)
-{
-}
-
-void __fastcall DebugUnitValue(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, int nValue, DWORD dwArg)
 {
 }
 

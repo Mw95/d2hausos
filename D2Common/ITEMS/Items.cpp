@@ -2922,11 +2922,11 @@ BOOL __stdcall ITEMSTestSetComplete(HUNIT hUnit, HUNIT hItem)
 	nFound = 0;
 	dwSetId = ITEMSDataGetUniqueOrSetRow(hItem);
 	ptSetMods = (PTSETITEMSTXT)D2CommonItemTblsGetSetItem(dwSetId);
-#line 4023
+#line 4031
 	D2ASSERT(ptSetMods);
 	ptSetItemInfo = ptSetMods->items;
 	D2_OPAQUE(ptSetItemInfo);
-#line 4025
+#line 4033
 	D2ASSERT(ptSetItemInfo);
 	if (hUnit->ptInventory != 0)
 	{
@@ -2942,7 +2942,7 @@ BOOL __stdcall ITEMSTestSetComplete(HUNIT hUnit, HUNIT hItem)
 			if (ITEMSDataGetUniqueOrSetRow(hEquip) != dwSetId)
 				continue;
 			ptItemStats = (PTITEMSTXT)D2CommonItemTblsGetItemStats(hEquip->dwClassId);
-#line 4036
+#line 4044
 			D2ASSERT(ptItemStats);
 			for (i = 0; i < 6; i++)
 			{
@@ -2979,13 +2979,13 @@ PTSETITEMINFO __stdcall ITEMSGetSetItemInfo(HUNIT hItem)
 	if (ITEMSDataGetModType(hItem) != 5)
 		return NULL;
 	ptSetMods = (PTSETITEMSTXT)D2CommonItemTblsGetSetItem(ITEMSDataGetUniqueOrSetRow(hItem));
-#line 4128
+#line 4136
 	D2ASSERT(ptSetMods);
 	ptSetItemInfo = ptSetMods->items;
-#line 4131
+#line 4139
 	D2ASSERT(ptSetItemInfo);
 	ptItemStats = (PTITEMSTXT)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 4134
+#line 4142
 	D2ASSERT(ptItemStats);
 	for (i = 0; i < 6; i++)
 	{
@@ -3007,13 +3007,13 @@ int __stdcall ITEMSGetIndexInSet(HUNIT hItem)
 	if (ITEMSDataGetModType(hItem) != 5)
 		return 0;
 	ptSetMods = (PTSETITEMSTXT)D2CommonItemTblsGetSetItem(ITEMSDataGetUniqueOrSetRow(hItem));
-#line 4156
+#line 4164
 	D2ASSERT(ptSetMods);
 	ptSetItemInfo = ptSetMods->items;
-#line 4159
+#line 4167
 	D2ASSERT(ptSetItemInfo);
 	ptItemStats = (PTITEMSTXT)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 4162
+#line 4170
 	D2ASSERT(ptItemStats);
 	for (i = 0; i < 6; i++)
 	{
@@ -3025,7 +3025,7 @@ int __stdcall ITEMSGetIndexInSet(HUNIT hItem)
 
 BOOL __stdcall ITEMSTestEffectsActive(HUNIT hItem)
 {
-#line 4185
+#line 4193
 	if (hItem != NULL && !ITEMSDataTestFlags(hItem, 256)
 		&& !ITEMSDataTestFlags(hItem, 16384))
 		return TRUE;
@@ -3046,7 +3046,7 @@ DWORD __stdcall ITEMSCountUnidentified(HUNIT hUnit)
 	while (dwNode != 0)
 	{
 		hItem = (HUNIT)D2CommonINVENTORYNodeGetKeyA(dwNode);
-#line 4205
+#line 4213
 		if (!ITEMSDataTestFlags(hItem, 16))
 #line 3390
 		{
@@ -3109,7 +3109,7 @@ DWORD __stdcall ITEMSScaleValueByPlayerClassAlt(HUNIT hUnit, DWORD dwValue)
 
 DWORD ITEMSTestFlag80000(HUNIT hItem)
 {
-#line 4284
+#line 4292
 	return ITEMSDataTestFlags(hItem, 524288);
 }
 
@@ -3117,12 +3117,12 @@ WORD __stdcall ITEMSDataGetVersion(HUNIT hItem)
 {
 	PTITEMDATA ptItemData;
 
-#line 4291
+#line 4299
 	D2ASSERT(hItem);
-#line 4292
+#line 4300
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 4294
+#line 4302
 	D2ASSERT(ptItemData);
 	return ptItemData->wVersion;
 }
@@ -3131,12 +3131,12 @@ void __stdcall ITEMSDataSetVersion(HUNIT hItem, WORD wVersion)
 {
 	PTITEMDATA ptItemData;
 
-#line 4302
+#line 4310
 	D2ASSERT(hItem);
-#line 4303
+#line 4311
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 4305
+#line 4313
 	D2ASSERT(ptItemData);
 	ptItemData->wVersion = wVersion;
 }
@@ -3150,11 +3150,11 @@ int __stdcall ITEMSGetAttackFrames(HUNIT hControlUnit, HUNIT hItem)
 	int nFirstFrame;
 	int nSpeed;
 
-#line 4316
+#line 4324
 	D2ASSERT(UnitGetType (hItem) == UNIT_ITEM);
-#line 4317
+#line 4325
 	D2ASSERT(ITEMSIsA(hItem, ITEMTYPE_WEAPON_TYPE));
-#line 4318
+#line 4326
 	D2ASSERT(hControlUnit);
 	nLength = 0;
 	nAnimSpeed = 0;
@@ -3163,7 +3163,7 @@ int __stdcall ITEMSGetAttackFrames(HUNIT hControlUnit, HUNIT hItem)
 	D2CommonCOMPOSITGetCofName(hControlUnit, hControlUnit->dwClassId, 7, hControlUnit->eType, hControlUnit->ptInventory, szCof, &dwWClass, 0, 0);
 	if (!D2CommonAnimTblsGetAnimInfo(szCof, &nLength, &nAnimSpeed, &nFirstFrame))
 		return 45;
-#line 4343
+#line 4351
 	D2ASSERT(nLength);
 	nSpeed = 100;
 	nSpeed += D2CommonStatsGetTotalValue(hItem, 92);

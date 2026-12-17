@@ -406,7 +406,7 @@ static void __fastcall sLockPresetCache(void)
 {
 	if (gptSubsFilesCS)
 #line 906
-		EnterCriticalSection(gptSubsFilesCS);
+		FOG_ENTER_CRITICAL_SECTION(gptSubsFilesCS);
 }
 
 static void __fastcall sUnlockPresetCache(void)

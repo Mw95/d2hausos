@@ -20,6 +20,10 @@ void __fastcall A2Q7NpcMessage(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall A2Q7NpcActivated(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall A2Q7Talk(QUEST *pQuest, QUESTPARAM *pqParam);
 
+void __fastcall A2Q5UnitAttached(GAME *ptGame  , QUEST *pQuest , UNIT *hUnit  )
+{
+}
+
 void __fastcall A2Q7Init(QUEST *pQuest  )
 {
 	A2Q7RECORD *pQuestRecord;
@@ -77,10 +81,6 @@ void __fastcall A2Q7NpcActivated(QUEST *pQuest  , QUESTPARAM *pqParam )
 		return;
 	pQuestRecord->field_00 = 0;
 	pQuest->pCallback[2] = NULL;
-}
-
-void __fastcall A2Q5UnitAttached(GAME *ptGame  , QUEST *pQuest , UNIT *hUnit  )
-{
 }
 
 void __fastcall A2Q7Talk(QUEST *pQuest  , QUESTPARAM *pqParam )

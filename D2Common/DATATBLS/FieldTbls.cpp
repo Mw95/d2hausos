@@ -168,7 +168,7 @@ BOOL __stdcall FieldTblsStep(DWORD *tField, int *pnX, int *pnY)
 	nFieldOffset = ((*pnY - (int)tField[1] + sgnFieldCenterY) << 8) - (int)tField[0] + *pnX + sgnFieldCenterX;
 	if (nFieldOffset >= sgnFieldSize)
 	{
-#line 199
+#line 200
 		D2ASSERT(nFieldOffset < 1024);
 		return FALSE;
 	}
@@ -178,7 +178,7 @@ BOOL __stdcall FieldTblsStep(DWORD *tField, int *pnX, int *pnY)
 	nFieldOffset = ((*pnY - (int)tField[1] + sgnFieldCenterY) << 8) - (int)tField[0] + *pnX + sgnFieldCenterX;
 	if (nFieldOffset >= sgnFieldSize)
 	{
-#line 211
+#line 214
 		D2ASSERT(nFieldOffset < 1024);
 		return FALSE;
 	}

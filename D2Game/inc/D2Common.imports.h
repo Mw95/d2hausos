@@ -1163,6 +1163,7 @@ extern "C"
 	DWORD __cdecl SkillsGetCountByClass(...);
 	DWORD __cdecl SkillsGetFirstByClass(...);
 	DWORD __cdecl StatsChangeSetInactiveFlag(...);
+	DWORD __cdecl StatsGetCurrentStamina(...);
 	DWORD __cdecl StatsGetListWithStateAndFlag(...);
 	DWORD __cdecl StatsGetListWithStateOrFlag(...);
 	DWORD __cdecl StatsGetNextListWithFlag(...);

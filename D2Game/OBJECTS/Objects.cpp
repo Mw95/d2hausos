@@ -1562,11 +1562,6 @@ UNIT *__fastcall ObjectPopulateGrouped(GAME *ptGame, GAMEROOM *hRoom, BYTE bDens
 	return hResult;
 }
 
-BOOL __fastcall ObjectThemeNone(GAME *ptGame, GAMEROOM *hRoom, GAMERECT *ptRect)
-{
-	return TRUE;
-}
-
 static OBJTHEME sgatThemes[7] =
 {
 	{ FALSE, NULL },

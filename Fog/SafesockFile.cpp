@@ -11,10 +11,6 @@ void __cdecl ErrorManagerLog(const char *pszFormat, ...);
 
 static DWORD sgdwFileOption = 0;
 
-void __stdcall FogNothing10179(void *pUnused)
-{
-}
-
 void __fastcall SafesockSetFileOptions(DWORD dwOption, DWORD dwOption2)
 {
 	DWORD dwValue2;
@@ -55,6 +51,10 @@ DWORD __fastcall SafesockSetStormFilePointer(DWORD dwFile, DWORD dwDistance, DWO
 {
 	return StormSFileSetFilePointer(dwFile, dwDistance, dwDistanceHighOut, dwMethod);
 }
+void __stdcall FogNothing10179(void *pUnused)
+{
+}
+
 HANDLE __fastcall SafesockCreateFile(LPCSTR pszFileName, DWORD dwDesiredAccess, DWORD dwShareMode, LPSECURITY_ATTRIBUTES lpSecurityAttributes, DWORD dwCreationDisposition, DWORD dwFlagsAndAttributes, HANDLE hTemplateFile)
 {
 	return CreateFileA(pszFileName, dwDesiredAccess, dwShareMode, lpSecurityAttributes, dwCreationDisposition, dwFlagsAndAttributes, hTemplateFile);

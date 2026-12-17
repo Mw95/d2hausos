@@ -35,3 +35,7 @@ EXPORTS
     gcsCriticalSectionTimer DATA
     gfTimeCriticalSections DATA
     gqwCriticalSectionTimer DATA
+    BitBufferByteAlign
+    ExcelIndexAddStr
+    ExcelIndexGetCodeFromIndex
+    ExcelIndexGetIndexFromStr

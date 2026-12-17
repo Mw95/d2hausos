@@ -58,10 +58,6 @@ typedef int AITHINKPAD01; typedef int AITHINKPAD02; typedef int AITHINKPAD03; ty
 static BOOL gbAiThink91Toggle = 0;
 static int gnAiThinkNpcWalks = 0;
 
-void __fastcall AiThinkNone(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
-{
-}
-
 void __fastcall AiThinkCircleTarget(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 {
 	UNIT *hTarget;
@@ -1161,6 +1157,18 @@ static void __fastcall AiThinkOwnerMoveCountNear(GAME *ptGame, UNIT *hOwner, UNI
 		return;
 	ptNear->hPet = hPet;
 	ptNear->nCount++;
+}
+
+void __fastcall AiThinkResetThinkOut(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
+{
+	AIGENERAL *ptAi;
+
+	AIPARMS *ptAiParms = ptParms;
+	ptAi = ptParms->ptAi;
+	if (D2CommonStatsGetState(hUnit, 12))
+		D2CommonStatsUnitSetActiveStateBit(hUnit, 12, 0);
+	AiThinkSet(ptGame, hUnit, ptAiParms->ptAi, ptAi->nThinkKind);
+	AiStand(ptGame, hUnit, 1);
 }
 
 static __inline void AiThinkHirelingFallback(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms, int nClass)
@@ -2400,18 +2408,6 @@ lStand:
 		AiStand(ptGame, hUnit, 10);
 		return;
 	}
-}
-
-void __fastcall AiThinkResetThinkOut(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
-{
-	AIGENERAL *ptAi;
-
-	AIPARMS *ptAiParms = ptParms;
-	ptAi = ptParms->ptAi;
-	if (D2CommonStatsGetState(hUnit, 12))
-		D2CommonStatsUnitSetActiveStateBit(hUnit, 12, 0);
-	AiThinkSet(ptGame, hUnit, ptAiParms->ptAi, ptAi->nThinkKind);
-	AiStand(ptGame, hUnit, 1);
 }
 
 #line 2248
@@ -5256,14 +5252,6 @@ void __fastcall AiThinkBloodraven(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 	AiSetModeOnTarget(ptGame, hUnit, MONMODE_ATTACK1, hTarget);
 }
 
-void __fastcall AiThinkFoulCrowNestInit(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
-{
-	AIGENERAL *ptAi = ptParms->ptAi;
-
-	ptAi->adwParam[0] = (DWORD)ptGame->nFrame;
-	ptAi->adwParam[1] = 0;
-}
-
 void __fastcall AiThinkMummyGenerator(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 {
 	UNIT *hTarget;
@@ -5297,6 +5285,14 @@ void __fastcall AiThinkMummyGenerator(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParm
 		}
 	}
 	AiStand(ptGame, hUnit, (int)D2CommonSeedRand(&hUnit->tSeed, 10) + 20);
+}
+
+void __fastcall AiThinkFoulCrowNestInit(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
+{
+	AIGENERAL *ptAi = ptParms->ptAi;
+
+	ptAi->adwParam[0] = (DWORD)ptGame->nFrame;
+	ptAi->adwParam[1] = 0;
 }
 
 void __fastcall AiThinkSuckerNest(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
@@ -5489,29 +5485,6 @@ void __fastcall AiThinkReturnedMage(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 	AiStand(ptGame, hUnit, 5);
 }
 
-BYTE __fastcall AiThinkNpcOnWalkPoint(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms, PRESETPATHNODE *ptNode)
-{
-	AICOMMAND *ptCommand;
-	BYTE bWalked;
-
-	bWalked = FALSE;
-	if (hUnit && ptNode && ptNode->nX && ptNode->nY && (DWORD)AiThinkPointDistance(hUnit, ptNode->nX, ptNode->nY) > 0)
-	{
-		AiSetVelocity(hUnit, 7, 0, 0);
-		AiWalkToPointZeroStop(ptGame, hUnit, ptNode->nX, ptNode->nY);
-		ptCommand = AiFindOrAddCommand(ptGame, hUnit, 4, FALSE);
-		if (ptCommand)
-		{
-			ptCommand->dwArg1 = (DWORD)ptNode->nX;
-			ptCommand->dwArg2 = (DWORD)ptNode->nY;
-			ptCommand->dwArg3 = 12;
-			ptCommand->dwArg4 = 10;
-		}
-		bWalked = TRUE;
-	}
-	return bWalked;
-}
-
 BYTE __fastcall AiThinkNpcOnHoldPoint(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms, PRESETPATHNODE *ptNode)
 {
 	BYTE bWalked;
@@ -5549,6 +5522,29 @@ BYTE __fastcall AiThinkNpcOnHoldPoint(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParm
 		bResult = bWalked;
 	}
 	return bResult;
+}
+
+BYTE __fastcall AiThinkNpcOnWalkPoint(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms, PRESETPATHNODE *ptNode)
+{
+	AICOMMAND *ptCommand;
+	BYTE bWalked;
+
+	bWalked = FALSE;
+	if (hUnit && ptNode && ptNode->nX && ptNode->nY && (DWORD)AiThinkPointDistance(hUnit, ptNode->nX, ptNode->nY) > 0)
+	{
+		AiSetVelocity(hUnit, 7, 0, 0);
+		AiWalkToPointZeroStop(ptGame, hUnit, ptNode->nX, ptNode->nY);
+		ptCommand = AiFindOrAddCommand(ptGame, hUnit, 4, FALSE);
+		if (ptCommand)
+		{
+			ptCommand->dwArg1 = (DWORD)ptNode->nX;
+			ptCommand->dwArg2 = (DWORD)ptNode->nY;
+			ptCommand->dwArg3 = 12;
+			ptCommand->dwArg4 = 10;
+		}
+		bWalked = TRUE;
+	}
+	return bWalked;
 }
 
 BYTE __fastcall AiThinkNpcOnFirstSkillPoint(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms, PRESETPATHNODE *ptNode)

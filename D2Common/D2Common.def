@@ -1147,8 +1147,9 @@ EXPORTS
     SkillsGetCountByClass=?SkillsGetCountByClass@@YGHH@Z @11144
     SkillsGetFirstByClass=?SkillsGetFirstByClass@@YGHH@Z @11145
     StatsChangeSetInactiveFlag=?StatsChangeSetInactiveFlag@@YGHPAUUNIT@@KH@Z @11146
-    StatsGetListWithStateAndFlag=?StatsGetListWithStateAndFlag@@YGPAUSTATLIST@@PAUUNIT@@KK@Z @11147
-    StatsGetListWithStateOrFlag=?StatsGetListWithStateOrFlag@@YGPAUSTATLIST@@PAUUNIT@@KK@Z @11148
-    StatsGetNextListWithFlag=?StatsGetNextListWithFlag@@YGPAUSTATLIST@@PAU1@K@Z @11149
-    StatsListAddToList=?StatsListAddToList@@YGXPAUSTATLIST@@0@Z @11150
-    UnitGetMonsterAttackingWeapon=?UnitGetMonsterAttackingWeapon@@YGPAUUNIT@@PAU1@@Z @11151
+    StatsGetCurrentStamina=?StatsGetCurrentStamina@@YGHPAUUNIT@@@Z @11147
+    StatsGetListWithStateAndFlag=?StatsGetListWithStateAndFlag@@YGPAUSTATLIST@@PAUUNIT@@KK@Z @11148
+    StatsGetListWithStateOrFlag=?StatsGetListWithStateOrFlag@@YGPAUSTATLIST@@PAUUNIT@@KK@Z @11149
+    StatsGetNextListWithFlag=?StatsGetNextListWithFlag@@YGPAUSTATLIST@@PAU1@K@Z @11150
+    StatsListAddToList=?StatsListAddToList@@YGXPAUSTATLIST@@0@Z @11151
+    UnitGetMonsterAttackingWeapon=?UnitGetMonsterAttackingWeapon@@YGPAUUNIT@@PAU1@@Z @11152

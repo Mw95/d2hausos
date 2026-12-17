@@ -117,7 +117,7 @@ HD2ARCHIVE __fastcall ArchiveOpen(const char *pszModule, const char *pszArchive,
 {
 	HD2ARCHIVE hArchive;
 
-#line 562
+#line 491
 	hArchive = (HD2ARCHIVE)D2ALLOC2(sizeof(D2ARCHIVE));
 	hArchive->hStormArchive = NULL;
 	while (!hArchive->hStormArchive)
@@ -127,7 +127,7 @@ HD2ARCHIVE __fastcall ArchiveOpen(const char *pszModule, const char *pszArchive,
 			break;
 		if (!pfnRetry || !pfnRetry())
 		{
-#line 580
+#line 509
 			D2FREE2(hArchive);
 			return NULL;
 		}
@@ -192,7 +192,7 @@ void __fastcall ArchiveClose(HD2ARCHIVE hArchive)
 	if (hArchive->hStormArchive)
 		StormSFileCloseArchiveRaw((DWORD)hArchive->hStormArchive);
 	hArchive->hStormArchive = NULL;
-#line 639
+#line 568
 	D2FREE2(hArchive);
 }
 

@@ -54,7 +54,7 @@ UNIT *__fastcall SkillsDropItem(GAME *ptGame, UNIT *hUnit, DWORD dwCode, DWORD d
 void __fastcall SkillsCurseArea(GAME *ptGame, DWORD dwFlags, UNIT *hUnit, int nLevel, int nSkill, PFNSKILLCURSE pfnCurse);
 void __fastcall SkillsAreaEffect(GAME *ptGame, SKILLEFFECT *ptEffect);
 void __fastcall SkillsAreaEffectAt(GAME *ptGame, DWORD dwFlags, int nX, int nY, UNIT *hUnit, int nSkill, int nLevel, PFNAREAAFFECT pfnAreaAffect);
-void __fastcall SkillsSetLevel(UNIT *hUnit, int nSkill, int nLevel, DWORD dwArg);
+BOOL __fastcall SkillsSetLevel(UNIT *hUnit, int nSkill, int nLevel, DWORD dwArg);
 void __fastcall SkillsRestorePassives(UNIT *hUnit);
 void __fastcall SkillsGetDamage(UNIT *hUnit, int eMode, int *pnDamage);
 void __fastcall SkillsElemDamage(UNIT *hUnit, DAMAGE *ptDamage, int nSkill, int nLevel);

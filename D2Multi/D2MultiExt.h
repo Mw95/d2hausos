@@ -15,6 +15,7 @@ struct INIT_PARAMS
 	DWORD dwGamma;
 	BYTE bVSync;
 	DWORD dwFrameRate;
+	DWORD field_010;
 	DWORD dwGameType;
 	WORD wJoinId;
 	char szGameName[24];
@@ -97,6 +98,7 @@ struct BNREPLY35
 
 struct BNCLIENTINTERFACE
 {
+	void(__fastcall *pfnSetParams)(void *pParams);
 	HANDLE(__fastcall *pfnConnect)(void);
 	BOOL(__fastcall *pfnLogin)(const char *pszFirst, const char *pszSecond);
 	BOOL(__fastcall *pfnLoginResult)(void);

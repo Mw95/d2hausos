@@ -72,8 +72,36 @@ int WINAPI ServerReceiveOtherMessage(BYTE *pbBuffer, DWORD dwSize)
 
 DWORD WINAPI ServerSend(BYTE bQueue, SOCKET hSocket, const BYTE *pbData, int nLen)
 {
-#line 326
+	BYTE abPacket[2 * MAX_MSG_SIZE + 2];
+	DWORD size;
+
+#line 329
 	D2ASSERT(nLen <= MAX_MSG_SIZE);
+	if (D2NetIsLocal())
+	{
+		ClientLocalReceive(pbData, nLen);
+		return TRUE;
+	}
+	if (bQueue || pbData[0] != 151)
+	{
+		FogHuffmanTally(pbData, nLen);
+		if (bQueue != 2)
+		{
+			size = FogHuffmanEncode(&abPacket[2], 2 * MAX_MSG_SIZE, pbData, nLen);
+#line 357
+			D2ASSERT(size != 0);
+			size++;
+			if (size < 240)
+			{
+				abPacket[1] = (BYTE)size;
+				return FogQServerSend(gpD2NetServer, hSocket, &abPacket[1], size);
+			}
+			size++;
+			abPacket[1] = (BYTE)size;
+			abPacket[0] = (BYTE)(size >> 8) | 240;
+			return FogQServerSend(gpD2NetServer, hSocket, abPacket, size);
+		}
+	}
 	return FogQServerSend(gpD2NetServer, hSocket, pbData, nLen);
 }
 
@@ -104,7 +132,7 @@ DWORD WINAPI ServerDisconnectIP(DWORD dwAddress, const char *pszFile, int nLine)
 
 DWORD WINAPI ServerClose(DWORD dwValue)
 {
-#line 390
+#line 428
 	return FogQServerClose(gpD2NetServer, dwValue, D2_THIS_FILE, __LINE__);
 }
 
@@ -135,14 +163,14 @@ DWORD WINAPI ServerGetValue(SOCKET hSocket)
 
 BOOL __fastcall ServerInject(const BYTE *pbData, WORD wSize)
 {
-#line 456
+#line 494
 	D2ASSERT(wSize <= MAX_MSG_SIZE);
 	return FogQServerInject(gpD2NetServer, pbData, wSize, 0) != 0;
 }
 
 BOOL __fastcall ServerLocalSend(const BYTE *pbData, WORD wSize)
 {
-#line 470
+#line 508
 	D2ASSERT(wSize <= MAX_MSG_SIZE);
 	return FogQServerInject(gpD2NetServer, pbData, wSize, 0) != 0;
 }

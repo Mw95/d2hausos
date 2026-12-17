@@ -101,11 +101,6 @@ static inline DWORD MonsterUniqueRandom(D2SEED *ptSeed, DWORD dwMax)
 		return 0;
 }
 
-DWORD __fastcall MonsterUniqueIsCounted(struct MONSTERUNIQUE *ptUnique)
-{
-	return ptUnique->dwRegionCounted;
-}
-
 struct MONSTERUNIQUE *__fastcall MonsterUniqueAlloc(GAME *ptGame)
 {
 	struct MONSTERUNIQUE *ptUnique;
@@ -264,6 +259,11 @@ void __fastcall MonsterUniqueModInitSkill(UNIT *hUnit, int eMod, BOOL fCount)
 	AiSetMonTeleportFlag(hUnit, TRUE);
 }
 
+extern void __fastcall AiThinkNone(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms);
+__inline void __fastcall AiThinkNone(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
+{
+}
+
 void __fastcall MonsterUniqueModInitAura(UNIT *hUnit, int eMod, BOOL fCount)
 {
 	D2SEED tSeed;
@@ -361,6 +361,11 @@ BOOL __fastcall MonsterUniqueTypeSetupStoneSkin(UNIT *hUnit, int *peMod)
 {
 	*peMod = 28;
 	return TRUE;
+}
+
+DWORD __fastcall MonsterUniqueIsCounted(struct MONSTERUNIQUE *ptUnique)
+{
+	return ptUnique->dwRegionCounted;
 }
 
 BOOL __fastcall MonsterUniqueTypeSetupShots(UNIT *hUnit, int *peMod)

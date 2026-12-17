@@ -403,10 +403,10 @@ UNIT *__fastcall SUnitCreate(DWORD eType, DWORD dwClassId, int nX, int nY, GAME 
 #line 371
 	D2ASSERT(ptGame != 0);
 #line 374
-	ptUnit = (UNIT *)D2ALLOCPOOL(ptGame->pMemPool, 268);
+	ptUnit = (UNIT *)D2ALLOCPOOL(ptGame->pMemPool, 264);
 #line 375
 	D2ASSERT(ptUnit);
-	for (i = 0; i < 268 / (int)sizeof(DWORD); i++)
+	for (i = 0; i < 264 / (int)sizeof(DWORD); i++)
 		((DWORD *)ptUnit)[i] = 0;
 	ptUnit->dwClassId = dwClassId;
 	ptUnit->eType = eType;

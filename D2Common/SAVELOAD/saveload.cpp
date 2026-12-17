@@ -88,7 +88,7 @@ PTITEMSAVE __stdcall ItemSaveGet(PTITEMSAVE ptItemSave, HUNIT hItem)
 	else
 	{
 		nQuantity = D2CommonStatsUnitGetValue(hItem, 70);
-#line 158
+#line 165
 		D2ASSERT(nQuantity >= 0);
 		tItemSave.nValue = nQuantity;
 	}
@@ -101,9 +101,9 @@ PTITEMSAVE __stdcall ItemSaveGet(PTITEMSAVE ptItemSave, HUNIT hItem)
 	tItemSave.dwItemSeed = D2CommonITEMSGetItemSeedValue(hItem);
 	tItemSave.dwFlags = D2CommonITEMSDataGetFlags(hItem);
 	tItemSave.bPage = D2CommonITEMSDataGetPage(hItem);
-#line 171
+#line 179
 	if (D2CommonITEMSGetType(hItem) == 7)
-#line 171
+#line 179
 	{
 		strcpy(tItemSave.szPlayerName, D2CommonITEMSGetNameBuffer(hItem));
 		tItemSave.bEarLevel = D2CommonITEMSDataGetEarLevel(hItem);
@@ -127,7 +127,7 @@ static int ItemSaveCountItems(PTINVENTORY hInventory)
 	for (dwNode = (DWORD)D2CommonINVENTORYGetCategoryListHead(hInventory); dwNode; dwNode = D2CommonINVENTORYNodeGetNext(dwNode))
 	{
 		hItem = (HUNIT)D2CommonINVENTORYNodeGetKeyA(dwNode);
-#line 289
+#line 299
 		D2ASSERT(hItem);
 		if (!(hItem->dwFlags & 32768))
 			nCount++;
@@ -249,7 +249,7 @@ static int __fastcall ItemSavePackItem(HUNIT hItem, BYTE *pbBuffer, DWORD nSize)
 		return 0;
 	if (nSize < sizeof(ITEMSAVE))
 	{
-#line 207
+#line 217
 		D2FATAL("Out of memory in save buffer.\n");
 	}
 	{
@@ -273,7 +273,7 @@ static int __fastcall ItemSavePackItem(HUNIT hItem, BYTE *pbBuffer, DWORD nSize)
 
 			if (nSize < sizeof(ITEMSAVE))
 			{
-#line 236
+#line 246
 				D2FATAL("Out of memory in save buffer.\n");
 			}
 			tNodeSave = *ItemSaveGet(&tNodeResult, (HUNIT)D2CommonINVENTORYNodeGetKeyA(dwNode));
@@ -432,6 +432,8 @@ int __stdcall ItemSaveUnpack(PTITEMSAVE ptItemSave, BYTE *pbBuffer)
 			ptItemSave->bPage = (BYTE)FogBitManipReadUnsigned(&tBuffer, 8);
 		}
 		ptItemSave->nId = D2CommonItemTblsFindItemIndexByCode(ptItemSave->dwItemCode);
+		if (ptItemSave->nId == -1)
+			return 0;
 		return FogBitManipGetBytesUsed(&tBuffer);
 	}
 	ptItemSave->wVersion = 0;
@@ -474,8 +476,8 @@ int __stdcall ItemSaveUnpack(PTITEMSAVE ptItemSave, BYTE *pbBuffer)
 	ptItemSave->bPage = (BYTE)FogBitManipReadUnsigned(&tBuffer, 8);
 	ptItemSave->nId = ItemTblsGetItemIndex(nOldId);
 	ptStats = (PTITEMSTXT)D2CommonItemTblsGetItemStats(ptItemSave->nId);
-#line 534
-	D2ASSERT(ptStats);
+	if (ptStats == NULL)
+		return 0;
 	ptItemSave->dwItemCode = ptStats->code;
 	return ITEMSAVE_PACKED;
 }

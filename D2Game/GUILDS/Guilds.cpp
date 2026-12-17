@@ -198,21 +198,25 @@ void __fastcall GuildsLoadItems(GAME *ptGame, UNIT *hUnit, BYTE *pbData, WORD wL
 		{
 			memset(&tItemSave, 0, sizeof(ITEMSAVE));
 			nItemSaveSize = D2CommonItemSaveUnpack(&tItemSave, pbData);
+#line 335
+			D2ASSERT(nItemSaveSize > 0);
 			pbData += nItemSaveSize;
-#line 337
+#line 338
 			D2ASSERT(wLength >= nItemSaveSize);
 			wLength -= nItemSaveSize;
 			hParent = NULL;
-			PlrMsgLoadItem(ptGame, hUnit, &tItemSave, &hParent, &nAttached);
+			PlrMsgLoadItem(ptGame, NULL, hUnit, &tItemSave, &hParent, &nAttached);
 			for (j = 0; j < nAttached; j++)
 			{
 				memset(&tItemSave, 0, sizeof(ITEMSAVE));
 				nItemSaveSize = D2CommonItemSaveUnpack(&tItemSave, pbData);
-				pbData += nItemSaveSize;
 #line 351
+				D2ASSERT(nItemSaveSize > 0);
+				pbData += nItemSaveSize;
+#line 353
 				D2ASSERT(wLength >= nItemSaveSize);
 				wLength -= nItemSaveSize;
-				PlrMsgLoadItem(ptGame, hUnit, &tItemSave, &hParent, &nUnused); }
+				PlrMsgLoadItem(ptGame, NULL, hUnit, &tItemSave, &hParent, &nUnused); }
 		} }
 }
 

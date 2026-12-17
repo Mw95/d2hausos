@@ -5,7 +5,6 @@
 #include "D2Macros.h"
 #include "D2Lang.imports.h"
 #include "CmnItems.h"
-typedef int InvPad01; typedef int InvPad02; typedef int InvPad03; typedef int InvPad04; typedef int InvPad05; typedef int InvPad06; typedef int InvPad07; typedef int InvPad08; typedef int InvPad09; typedef int InvPad10; typedef int InvPad11; typedef int InvPad12;
 
 #line 142
 static DWORD sgdwInv100fabe0 = 1;
@@ -5322,7 +5321,7 @@ void __stdcall UIInvNPCTradeOnLButtonDown(_PARAMS *ptMsg)
 	ptMsg->dwResult = 0;
 	StormSMsgBreakHandlerChain(ptMsg);
 }
-typedef int InvTradePad01; typedef int InvTradePad02; typedef int InvTradePad03; typedef int InvTradePad04; typedef int InvTradePad05; typedef int InvTradePad06; typedef int InvTradePad07; typedef int InvTradePad08; typedef int InvTradePad09; typedef int InvTradePad10; typedef int InvTradePad11; typedef int InvTradePad12; typedef int InvTradePad13; typedef int InvTradePad14; typedef int InvTradePad15; typedef int InvTradePad16; typedef int InvTradePad17; typedef int InvTradePad18; typedef int InvTradePad19; typedef int InvTradePad20; typedef int InvTradePad21; typedef int InvTradePad22; typedef int InvTradePad23; typedef int InvTradePad24; typedef int InvTradePad25; typedef int InvTradePad26; typedef int InvTradePad27; typedef int InvTradePad28; typedef int InvTradePad29; typedef int InvTradePad30; typedef int InvTradePad31; typedef int InvTradePad32; typedef int InvTradePad33; typedef int InvTradePad34; typedef int InvTradePad35; typedef int InvTradePad36; typedef int InvTradePad37; typedef int InvTradePad38; typedef int InvTradePad39; typedef int InvTradePad40; typedef int InvTradePad41; typedef int InvTradePad42; typedef int InvTradePad43; typedef int InvTradePad44; typedef int InvTradePad45; typedef int InvTradePad46;
+
 void __stdcall UIInvNPCTradeOnLButtonUp(_PARAMS *ptMsg)
 {
 	INVPAGETAB *ptTab;

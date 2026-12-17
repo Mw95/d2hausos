@@ -1549,6 +1549,9 @@
 #define D2CommonStatsUnitGetValue(hUnit, eStat) \
 	D2CommonOrdinal10497((hUnit), (eStat))
 
+#define D2CommonStatsGetCurrentStamina(hUnit) \
+	(((int(__stdcall *)(struct UNIT *))StatsGetCurrentStamina)(hUnit))
+
 #define D2CommonStatsGetTotalValue(hUnit, nStat) \
 	D2CommonOrdinal10498((DWORD)(hUnit), (DWORD)(nStat))
 

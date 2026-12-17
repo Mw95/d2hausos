@@ -613,6 +613,16 @@ void __fastcall SkillsHolyFreezeAffect(GAME *ptGame, UNIT *hUnit, UNIT *hTarget,
 		D2CommonStatsUnitSetActiveStateBit(hTarget, STATE_6B, 0);
 }
 
+void __fastcall SkillsHolyFreezeEnd(UNIT *hUnit, DWORD dwState)
+{
+	if (SUnitIsDead(hUnit) && D2CommonStatsUnitTestStateKept(hUnit, dwState))
+		return;
+	D2CommonStatsUnitSetActiveStateBit(hUnit, dwState, 0);
+	if (!SUnitIsDead(hUnit))
+		D2CommonStatsUnitSetActiveStateBit(hUnit, STATE_6B, 0);
+	D2CommonUnitUpdateAnimRate(hUnit);
+}
+
 BOOL __fastcall SkillsHolyShock(GAME *ptGame, UNIT *hUnit, int nLevel)
 {
 	SkillsDamageAuraPulse(ptGame, hUnit, nLevel, SKILL_HOLY_SHOCK, STATE_HOLYSHOCK, AURA_FINDFLAGS, SkillsHolyShockAffect);

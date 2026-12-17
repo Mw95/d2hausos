@@ -30,7 +30,7 @@ void __fastcall SaveLoadNew(const char *pszName, BYTE bClass, BYTE *pbSummary, W
 	sgtSaveHeader.wLevel = 1;
 	sgtSaveHeader.dwFlags = wFlags | 1;
 	pb = pbSummary;
-	FogD2QSSocketWriteSevenBitPair(pb, 5);
+	FogD2QSSocketWriteSevenBitPair(pb, 6);
 	pb += 2;
 	memcpy(sgtSaveHeader.abComponentGfx, sgabNewGfx, sizeof(sgtSaveHeader.abComponentGfx));
 	for (i = 0; i < 11; i++)
@@ -218,7 +218,7 @@ BOOL __fastcall SaveLoadSummary(const char *pszFileName, BYTE *pbSummary)
 	ptHeader = (TPLAYERtSaveHeader *)abFile;
 	if (fread(abFile, 1, sizeof(abFile), ptFile) >= sizeof(TPLAYERtSaveHeader) && ptHeader->dwMagic == 0xAA55AA55 && ptHeader->dwVersion == 71)
 	{
-		FogD2QSSocketWriteSevenBitPair(pb, 5);
+		FogD2QSSocketWriteSevenBitPair(pb, 6);
 		pb += 2;
 		if (ptHeader->abComponentGfx[0] == 0)
 		{

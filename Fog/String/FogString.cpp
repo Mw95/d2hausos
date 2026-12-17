@@ -2,6 +2,8 @@
 #include "../FogLocal.h"
 #include <ctype.h>
 #include "D2Macros.h"
+#include "StormImports.h"
+#include "../FogLocalSafesock.h"
 
 void __stdcall FogStringCapitalize(char *pszString)
 {
@@ -44,4 +46,104 @@ void __fastcall FogStringLower(char *pszString, int nLength)
 	pszEnd = pszString + nLength;
 	for (; *pszString && pszString < pszEnd; pszString++)
 		*pszString = sgszLowerCase[*pszString];
+}
+
+char * __fastcall ErrorManagerEscapeString(char *destbuf, const char *src, int destsize, char bCQuote)
+{
+	char *dst;
+	const char *srcp;
+	int bytesleft;
+	char c;
+
+	srcp = src;
+	dst = destbuf;
+#line 192
+	D2ASSERT(destbuf != NULL);
+	if (!src)
+	{
+		StormSStrPrintf(destbuf, destsize, "<NULL>");
+		return destbuf;
+	}
+	bytesleft = destsize - 1;
+	if (!destsize)
+		return destbuf;
+	if (bCQuote && bytesleft > 0)
+	{
+		*dst++ = bCQuote;
+		bytesleft--;
+	}
+	while (bytesleft > 0 && *srcp)
+	{
+		c = *srcp++;
+		bytesleft--;
+		if (c >= ' ')
+		{
+			*dst++ = c;
+			continue;
+		}
+		*dst++ = '\\';
+		if (!bytesleft)
+			break;
+		bytesleft--;
+		if (c == '\r')
+			*dst++ = 'r';
+		else if (c == '\n')
+			*dst++ = 'n';
+		else if (c == '\t')
+			*dst++ = 't';
+		else
+		{
+			if (bytesleft < 2)
+				break;
+			*dst++ = 'x';
+			*dst++ = (char)(((c >> 4) & 15) < 10 ? ((c >> 4) & 15) + '0' : ((c >> 4) & 15) + 'A' - 10);
+			*dst++ = (char)((c & 15) < 10 ? (c & 15) + '0' : (c & 15) + 'A' - 10);
+			bytesleft -= 2;
+		}
+	}
+	if (bCQuote && bytesleft > 0)
+	{
+		*dst++ = bCQuote;
+		bytesleft--;
+	}
+	*dst++ = 0;
+#line 256
+	D2ASSERT(bytesleft >= 0);
+#line 257
+	D2ASSERT(dst - destbuf <= (int) destsize);
+	return destbuf;
+}
+
+char * __fastcall FogStringFormatNumber(__int64 nValue, char *pszBuffer, DWORD dwSize)
+{
+	char szDigits[32];
+	char *pszDigit;
+	char *pszOut;
+	int nGroup;
+
+	if (dwSize > sizeof(szDigits))
+		dwSize = sizeof(szDigits);
+	pszDigit = szDigits;
+	nGroup = 0;
+	while (nValue)
+	{
+		if (pszDigit >= szDigits + dwSize - 1)
+		{
+			memset(pszBuffer, '*', dwSize - 1);
+			pszBuffer[dwSize - 1] = 0;
+			return pszBuffer;
+		}
+		*pszDigit++ = (char)(nValue % 10) + '0';
+		nValue /= 10;
+		if (++nGroup == 3 && nValue)
+		{
+			*pszDigit++ = ',';
+			nGroup = 0;
+		}
+	}
+	pszOut = pszBuffer;
+	while (pszDigit >= szDigits)
+		*pszOut++ = *--pszDigit;
+	*pszOut = 0;
+	return pszBuffer;
 }

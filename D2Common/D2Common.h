@@ -1621,8 +1621,6 @@ struct UNIT
  	DWORD		dwId;
  	DWORD		dwMode;
  	DWORD		dwMemPool;
- 	BYTE		bAct;
- 	BYTE		unobserved_1[3];
  	DWORD		dwKeptCmdPending;
  	DWORD		nKeptCmd;
  	DWORD		dwKeptTargetType;
@@ -1639,9 +1637,10 @@ struct UNIT
  	DWORD		nAnimPos;
  	int		nAnimLength;
  	DWORD		nAnimRate;
- 	BYTE		bAnimEvent;
- 	BYTE		unobserved_3[3];
  	BYTE		*ptAnimRecord;
+ 	BYTE		bAnimEvent;
+ 	BYTE		bAct;
+ 	BYTE		unobserved_3[2];
  	union
 	{
 		DWORD	hGFX;
@@ -1653,13 +1652,14 @@ struct UNIT
  	DWORD		ptInventory;
  	DWORD		field_84;
  	DWORD		field_88;
- 	DWORD		field_8c;
- 	BYTE		field_90;
- 	BYTE		unobserved_91[3];
+ 	WORD		field_8e;
+ 	BYTE		field_8c;
+ 	BYTE		field_98;
+ 	DWORD		field_90;
  	DWORD		field_94;
- 	DWORD		field_98;
  	DWORD		field_9c;
  	DWORD		field_a0;
+ 	BYTE		unobserved_9c[4];
  	DWORD		dwLastStepTick;
  	DWORD		dwSoundsPaused;
  	DWORD		dwServerX;
@@ -2048,6 +2048,7 @@ typedef struct STATS_STRUCT STATS_STRUCT, *PTSTATS;
 #define STATS_NONE		(-1)
 #define STATS_MAXHP		7
 #define STATS_MAXMANA		9
+#define STATS_STAMINA		10
 #define STATS_MAXSTAMINA	11
 #define STATS_MAXDURABILITY	73
 struct DRLGTILEBLOCK;
@@ -3222,7 +3223,7 @@ void __stdcall StepLeaveRoom(PTPATH ptPath);
 
 #define DrlgRoomGetDrlg DrlgRoomGetDrlg_0k9
 #define DrlgTestClient DrlgTestClient_3lb
-extern int gnD2CommonSymPad0; extern int gnD2CommonSymPad1;
+extern int gnD2CommonSymPad0; extern int gnD2CommonSymPad1; extern int gnD2CommonSymPad2; extern int gnD2CommonSymPad3; extern int gnD2CommonSymPad4;
 
 #define ItemTblsGetItemIndex ItemTblsGetItemIndex_84
 #define StatsUnitGetChangedFlags StatsUnitGetChangedFlags_01t

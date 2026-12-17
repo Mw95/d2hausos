@@ -8,20 +8,20 @@
 #include "Task.h"
 #include "Event.h"
 
-#define NUM_TASKQUEUES		32
+#define TASKQSLOTS		32
 #define TASK_INTERVAL		40
 #define TASK_EMPTYGAMETIME	300000
 #define TASK_MESSAGETIMEOUT	1800
 
 struct TASKQUEUE
 {
- 	DWORD		nIndex;
+ 	DWORD		dwTaskQ;
  	int			nTasks;
  	LINK		tTasks;
  	LINK		tLink;
 };
 typedef struct TASKQUEUE TASKQUEUE;
-typedef TASKQUEUE *TASKQUEUES[NUM_TASKQUEUES];
+typedef TASKQUEUE *TASKQUEUES[TASKQSLOTS];
 
 #define TASKOF(ptLink)			CONTAINING_RECORD(ptLink, TASK, tLink)
 #define TASKQUEUEOF(ptLink)		CONTAINING_RECORD(ptLink, TASKQUEUE, tLink)
@@ -40,7 +40,7 @@ static DWORD sgdwNumTasks;
 static LARGE_INTEGER sgtPerfFrequency;
 static LINK sgtQueues;
 static TASKLOCK sgtTasksLock;
-static TASKLOCK sgatQueueCritSect[NUM_TASKQUEUES];
+static TASKLOCK sgatQueueCritSect[TASKQSLOTS];
 static TASKQUEUES sgaptQueue = { 0 };
 
 static inline DWORD TaskGetTime(void)
@@ -53,6 +53,13 @@ static inline DWORD TaskGetTime(void)
 		return (DWORD)(tCount.QuadPart * 1000 / sgtPerfFrequency.QuadPart);
 	}
 	return GetTickCount();
+}
+
+static inline void TaskQueueUnlock(TASKQUEUE *ptTaskQ)
+{
+#line 83
+	D2ASSERT(ptTaskQ->dwTaskQ < TASKQSLOTS);
+	sgatQueueCritSect[ptTaskQ->dwTaskQ].Leave();
 }
 
 static inline void TaskQueueInsertTask(TASKQUEUE *ptQueue, TASK *ptTask, int nDelay)
@@ -76,25 +83,24 @@ static inline void TaskQueueDropTask(DWORD nQueue)
 	LINK *ptTaskBalanceLink;
 
 	sgtTasksLock.Enter();
-	ptQueue = sgaptQueue[nQueue & (NUM_TASKQUEUES - 1)];
+	ptQueue = sgaptQueue[nQueue & (TASKQSLOTS - 1)];
 	if (ptQueue)
 	{
 		ptTaskQTailLink = LinkListGetTail(&sgtQueues);
-#line 362
+#line 365
 		D2ASSERT(ptTaskQTailLink);
 		ptTailQueue = TASKQUEUEOF(ptTaskQTailLink);
 		if (ptTailQueue->nTasks == ptQueue->nTasks + 1)
 		{
-			sgatQueueCritSect[ptTailQueue->nIndex].Enter();
+			sgatQueueCritSect[ptTailQueue->dwTaskQ].Enter();
 			ptTaskBalanceLink = LinkListGetTail(&ptTailQueue->tTasks);
-#line 371
+#line 374
 			D2ASSERT(ptTaskBalanceLink);
-			ptTaskBalanceLink->ptPrev->ptNext = ptTaskBalanceLink->ptNext;
-			ptTaskBalanceLink->ptNext->ptPrev = ptTaskBalanceLink->ptPrev;
-			sgatQueueCritSect[ptTailQueue->nIndex].Leave();
-			sgatQueueCritSect[ptQueue->nIndex].Enter();
+			LinkListUnlink(ptTaskBalanceLink);
+			sgatQueueCritSect[ptTailQueue->dwTaskQ].Leave();
+			sgatQueueCritSect[ptQueue->dwTaskQ].Enter();
 			TaskQueueInsertTask(ptQueue, TASKOF(ptTaskBalanceLink), 0);
-			sgatQueueCritSect[ptQueue->nIndex].Leave();
+			sgatQueueCritSect[ptQueue->dwTaskQ].Leave();
 			ptTailQueue->nTasks--;
 			LinkListUnlink(ptTaskQTailLink);
 			LinkListInsertHead(&sgtQueues, ptTaskQTailLink);
@@ -126,7 +132,7 @@ void __cdecl TaskFreeQueues(void)
 		if (sgaptQueue[i])
 		{
 			LinkListUnlink(&sgaptQueue[i]->tLink);
-#line 425
+#line 428
 			D2FREEPOOL(NULL, sgaptQueue[i]);
 			sgaptQueue[i] = NULL;
 		}
@@ -154,13 +160,13 @@ __inline void TaskQueueTakeShare(TASKQUEUE *ptNew)
 
 	nPerQueue = sgdwNumTasks / sgdwQueues;
 	nExtra = sgdwNumTasks % sgdwQueues;
-	nExtra = (sgdwQueues - 1 < NUM_TASKQUEUES ? sgdwQueues - 1 : NUM_TASKQUEUES) - nExtra;
+	nExtra = (sgdwQueues - 1 < TASKQSLOTS ? sgdwQueues - 1 : TASKQSLOTS) - nExtra;
 	ptList = &ptNew->tTasks;
 	for (ptQueueLink = sgtQueues.ptNext; ptQueueLink != &sgtQueues; ptQueueLink = ptQueueLink->ptNext)
 	{
 		ptQueue = TASKQUEUEOF(ptQueueLink);
 		nSkip = ptQueue->nTasks - !(nPerQueue + (--nExtra >= 0));
-		sgatQueueCritSect[ptQueue->nIndex].Enter();
+		sgatQueueCritSect[ptQueue->dwTaskQ].Enter();
 		ptLast = ptQueue->tTasks.ptPrev;
 		ptCut = ptLast;
 		while (nSkip-- && ptCut != &ptQueue->tTasks)
@@ -168,7 +174,7 @@ __inline void TaskQueueTakeShare(TASKQUEUE *ptNew)
 		ptMove = ptCut->ptNext;
 		ptCut->ptNext = &ptQueue->tTasks;
 		ptQueue->tTasks.ptPrev = ptCut;
-		sgatQueueCritSect[ptQueue->nIndex].Leave();
+		sgatQueueCritSect[ptQueue->dwTaskQ].Leave();
 		if (ptMove == &ptQueue->tTasks)
 			continue;
 		ptLast->ptNext = NULL;
@@ -206,14 +212,14 @@ int __cdecl TaskCreateQueue(void)
 	sgtTasksLock.Enter();
 	if (!sgtQueues.ptPrev)
 		LinkListInit(&sgtQueues);
-	nIndex = sgdwQueues & (NUM_TASKQUEUES - 1);
+	nIndex = sgdwQueues & (TASKQSLOTS - 1);
 	sgdwQueues++;
 	sgatQueueCritSect[nIndex].Enter();
 	if (!sgaptQueue[nIndex])
 	{
-#line 454
+#line 457
 		ptNew = (TASKQUEUE *)D2ALLOCPOOL(NULL, sizeof(TASKQUEUE));
-		ptNew->nIndex = nIndex;
+		ptNew->dwTaskQ = nIndex;
 		ptNew->nTasks = 0;
 		LinkListInit(&ptNew->tTasks);
 		sgaptQueue[nIndex] = ptNew;
@@ -243,9 +249,9 @@ BOOL __fastcall TaskQueueGame(TASK *ptTask, DWORD eType, DWORD dwGameId)
 		if (ptQueueLink)
 		{
 			ptQueue = TASKQUEUEOF(ptQueueLink);
-			sgatQueueCritSect[ptQueue->nIndex].Enter();
+			sgatQueueCritSect[ptQueue->dwTaskQ].Enter();
 			LinkListInsertHead(&ptQueue->tTasks, &ptTask->tLink);
-			sgatQueueCritSect[ptQueue->nIndex].Leave();
+			sgatQueueCritSect[ptQueue->dwTaskQ].Leave();
 			ptQueue->nTasks++;
 			sgdwNumTasks++;
 			LinkListUnlink(ptQueueLink);
@@ -265,28 +271,28 @@ int __fastcall TaskGetDue(DWORD nQueueRaw, TASK **pptTask)
 	LINK *ptLink;
 	TASK *ptTask;
 
-	nQueue = nQueueRaw & (NUM_TASKQUEUES - 1);
+	nQueue = nQueueRaw & (TASKQSLOTS - 1);
 	nWait = 100;
 	*pptTask = NULL;
 	sgatQueueCritSect[nQueue].Enter();
 	ptQueue = sgaptQueue[nQueue];
 	if (!ptQueue)
-	{
 		sgatQueueCritSect[nQueue].Leave();
-		return nWait;
-	}
-	ptLink = LinkListGetHead(&ptQueue->tTasks);
-	if (ptLink)
+	else
 	{
-		ptTask = TASKOF(ptLink);
-		nWait = ptTask->dwTime - TaskGetTime();
-		if (nWait <= 0)
+		ptLink = LinkListGetHead(&ptQueue->tTasks);
+		if (ptLink)
 		{
-			LinkListUnlink(ptLink);
-			*pptTask = ptTask;
+			ptTask = TASKOF(ptLink);
+			nWait = ptTask->dwTime - TaskGetTime();
+			if (nWait <= 0)
+			{
+				LinkListUnlink(ptLink);
+				*pptTask = ptTask;
+			}
 		}
+		TaskQueueUnlock(ptQueue);
 	}
-	sgatQueueCritSect[ptQueue->nIndex].Leave();
 	return nWait;
 }
 
@@ -297,7 +303,7 @@ int __fastcall TaskGetWait(DWORD nQueueRaw)
 	TASKQUEUE *ptQueue;
 	LINK *ptLink;
 
-	nQueue = nQueueRaw & (NUM_TASKQUEUES - 1);
+	nQueue = nQueueRaw & (TASKQSLOTS - 1);
 	nWait = 100;
 	sgatQueueCritSect[nQueue].Enter();
 	ptQueue = sgaptQueue[nQueue];
@@ -308,7 +314,7 @@ int __fastcall TaskGetWait(DWORD nQueueRaw)
 		ptLink = LinkListGetHead(&ptQueue->tTasks);
 		if (ptLink)
 			nWait = TASKOF(ptLink)->dwTime - TaskGetTime();
-		sgatQueueCritSect[ptQueue->nIndex].Leave();
+		TaskQueueUnlock(ptQueue);
 	}
 	return nWait;
 }
@@ -339,7 +345,7 @@ __inline TASKQUEUE *TaskQueueLock(DWORD nQueue)
 	DWORD nIndex;
 	TASKQUEUE *ptQueue;
 
-	nIndex = nQueue & (NUM_TASKQUEUES - 1);
+	nIndex = nQueue & (TASKQSLOTS - 1);
 	sgatQueueCritSect[nIndex].Enter();
 	ptQueue = sgaptQueue[nIndex];
 	if (!ptQueue)
@@ -356,10 +362,10 @@ __inline void TaskQueueRequeue(DWORD nQueue, TASK *ptTask, int nDelay)
 	if (!ptQueue)
 		return;
 	TaskQueueInsertTask(ptQueue, ptTask, nDelay);
-	sgatQueueCritSect[ptQueue->nIndex].Leave();
+	TaskQueueUnlock(ptQueue);
 }
 
-static inline BOOL TaskGameCloseExpired(DWORD nQueue, TASK *ptTask, GAME *ptGame, DWORD dwGameId)
+static inline BOOL TaskGameCloseExpired(GAME *ptGame, DWORD dwGameId)
 {
 	if (TaskGameIsExpired(ptGame))
 	{
@@ -369,7 +375,6 @@ static inline BOOL TaskGameCloseExpired(DWORD nQueue, TASK *ptTask, GAME *ptGame
 		return TRUE;
 	}
 	GameUnlock(ptGame);
-	TaskQueueRequeue(nQueue, ptTask, TASK_INTERVAL);
 	return FALSE;
 }
 
@@ -401,14 +406,17 @@ static inline void TaskRunGameFrame(DWORD nQueue, TASK *ptTask)
 		GameUnlock(ptGame);
 		GameClose(dwGameId);
 	}
-	else if (!TaskGameCloseExpired(nQueue, ptTask, ptGame, dwGameId))
+	else if (!TaskGameCloseExpired(ptGame, dwGameId))
+	{
+		TaskQueueRequeue(nQueue, ptTask, TASK_INTERVAL);
 		return;
+	}
 	TaskQueueDropTask(nQueue);
 }
 
 void __fastcall TaskProcessGame(DWORD nQueue, TASK *ptTask)
 {
-#line 558
+#line 561
 	D2ASSERT(ptTask->eType == TASK_PROCESSGAME);
 	TaskRunGameFrame(nQueue, ptTask);
 }

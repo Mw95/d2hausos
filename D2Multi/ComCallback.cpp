@@ -57,6 +57,7 @@ static D2CHATUSER * __fastcall ComCallbackAddUser(const char *pszName, const cha
 static void __fastcall ComCallbackStripTag(Unicode *pszSrc);
 static void __fastcall ComCallbackAddLine(const char *pszLine, int nColor);
 static BYTE __fastcall ComCallbackParseUser(D2CHATUSER *ptNode, const char *pszName, const BYTE *pbText, DWORD dwFlags);
+static void __fastcall ComCallbackSetUserData(D2CHATUSER *ptNode);
 
 static PFNCOMEVENT sgapfnEvents[NUM_COMEVENTS] =
 {
@@ -213,7 +214,7 @@ static inline void __fastcall ComCallbackDeselect(void)
 
 	if (gptSelectedUnit)
 	{
-#line 1961
+#line 2017
 		D2ASSERT(gptSelectedUnit->hUnit);
 		dwFlags = D2WinD2CompGetFlags(gptSelectedUnit->hUnit);
 		D2WinD2CompSetFlags(gptSelectedUnit->hUnit, gdwInvBitMasks[10] & dwFlags);
@@ -603,10 +604,8 @@ static D2CHATUSER * __fastcall ComCallbackAddUser(const char *pszName, const cha
 	BYTE bClass;
 	int nMode;
 	int nFrames;
-	WORD wArg;
 	int i;
 	char szTitle[256];
-	char szChar[50];
 	const char *pszNodeName;
 	const char *pszNewName;
 
@@ -620,12 +619,14 @@ static D2CHATUSER * __fastcall ComCallbackAddUser(const char *pszName, const cha
 			continue;
 		ptNode->dwFlags = dwFlags;
 		bClass = ComCallbackParseUser(ptNode, pszName, (const BYTE *)pszText, dwFlags);
+		StormSStrCopy(ptNode->szName, pszName, 2147483647);
 		nMode = (ptNode->wCharFlags & 4) && !(ptNode->wCharFlags & 8) ? 1 : 5;
 		D2WinD2CompReset(ptNode->hUnit, bClass, nMode, ptNode->abCodes, ptNode->abColors);
+		ComCallbackSetUserData(ptNode);
 		ComCallbackLayoutUsers();
 		return ptNode;
 	}
-#line 1592
+#line 1644
 	ptNode = (D2CHATUSER *)D2ALLOC2(sizeof(D2CHATUSER));
 	for (i = 0; i < (int)(sizeof(D2CHATUSER) / sizeof(DWORD)); i++)
 		((DWORD *)ptNode)[i] = 0;
@@ -642,7 +643,7 @@ static D2CHATUSER * __fastcall ComCallbackAddUser(const char *pszName, const cha
 		ComCallbackClearLook(ptNode);
 		ptNode->hUnit = (D2COMPOSITEUNIT *)D2WinD2CompCreate(ptNode->bClass, 5, ptNode->abCodes, ptNode->abColors);
 	}
-#line 1637
+#line 1689
 	D2ASSERT(ptNode->hUnit);
 	if (ptNode->abEmblem[0])
 		D2WinD2CompSetEmblem(ptNode->hUnit, ptNode->abEmblem[0], ptNode->abEmblem[1], ptNode->abEmblem[2]);
@@ -655,42 +656,7 @@ static D2CHATUSER * __fastcall ComCallbackAddUser(const char *pszName, const cha
 	}
 	nFrames = D2WinD2CompGetFrames(ptNode->hUnit) << 8;
 	D2WinD2CompSetFrame(ptNode->hUnit, rand() % nFrames);
-	Unicode awszName[51];
-	Unicode awszChar[17];
-	Unicode awszLast[51];
-	Unicode awszFirst[32];
-	if (*pszName == '*')
-	{
-		Unicode::win2Unicode(awszName, pszName, 50);
-		awszChar[0] = 0;
-	}
-	else
-	{
-		const char *pszStar;
-		const char *pszAccount;
-
-		pszStar = StormSStrChr(pszName, '*');
-		if (pszStar)
-		{
-			memcpy(szChar, pszName, pszStar - pszName);
-			szChar[pszStar - pszName] = 0;
-		}
-		else
-			StormSStrCopy(szChar, pszName, 2147483647);
-		pszAccount = StormSStrChr(pszName, '*');
-		if (pszAccount && pszAccount[1])
-			pszAccount++;
-		else
-			pszAccount = pszName;
-		Unicode::win2Unicode(awszName, pszAccount, 50);
-		Unicode::win2Unicode(awszChar, szChar, 16);
-	}
-	Unicode::win2Unicode(awszLast, ptNode->szBracedText, 50);
-	Unicode::win2Unicode(awszFirst, ptNode->szRealmName, 32);
-	wArg = 0;
-	if (ptNode->dwProduct == PRODUCT_D2DV || ptNode->dwProduct == PRODUCT_D2XP || ptNode->dwProduct == PRODUCT_D2ST)
-		wArg = ptNode->wLevel;
-	D2WinD2CompSetUserData(ptNode->hUnit, (const WORD *)awszName, (const WORD *)awszChar, (const WORD *)awszLast, (const WORD *)awszFirst, wArg, ptNode->dwProduct);
+	ComCallbackSetUserData(ptNode);
 	if (sgptUsers)
 	{
 		for (ptLast = sgptUsers; ptLast->ptNext; ptLast = ptLast->ptNext)
@@ -850,6 +816,51 @@ static BYTE __fastcall ComCallbackParseUser(D2CHATUSER *ptNode, const char *pszN
 	return bIcon;
 }
 
+static void __fastcall ComCallbackSetUserData(D2CHATUSER *ptNode)
+{
+	WORD wArg;
+	char szChar[50];
+	const char *pszName;
+
+	Unicode awszName[51];
+	Unicode awszChar[17];
+	Unicode awszLast[51];
+	Unicode awszFirst[32];
+	pszName = ptNode->szName;
+	if (*pszName == '*')
+	{
+		Unicode::win2Unicode(awszName, pszName, 50);
+		awszChar[0] = 0;
+	}
+	else
+	{
+		const char *pszStar;
+		const char *pszAccount;
+
+		pszStar = StormSStrChr(pszName, '*');
+		if (pszStar)
+		{
+			memcpy(szChar, pszName, pszStar - pszName);
+			szChar[pszStar - pszName] = 0;
+		}
+		else
+			StormSStrCopy(szChar, pszName, 2147483647);
+		pszAccount = StormSStrChr(pszName, '*');
+		if (pszAccount && pszAccount[1])
+			pszAccount++;
+		else
+			pszAccount = pszName;
+		Unicode::win2Unicode(awszName, pszAccount, 50);
+		Unicode::win2Unicode(awszChar, szChar, 16);
+	}
+	Unicode::win2Unicode(awszLast, ptNode->szBracedText, 50);
+	Unicode::win2Unicode(awszFirst, ptNode->szRealmName, 32);
+	wArg = 0;
+	if (ptNode->dwProduct == PRODUCT_D2DV || ptNode->dwProduct == PRODUCT_D2XP || ptNode->dwProduct == PRODUCT_D2ST)
+		wArg = ptNode->wLevel;
+	D2WinD2CompSetUserData(ptNode->hUnit, (const WORD *)awszName, (const WORD *)awszChar, (const WORD *)awszLast, (const WORD *)awszFirst, wArg, ptNode->dwProduct);
+}
+
 BOOL __fastcall ComCallbackEventJoin(DWORD dwFlags, DWORD dwArg, const char *pszName, const char *pszText)
 {
 	D2CHATUSER *ptUser;
@@ -883,14 +894,14 @@ void __fastcall ComCallbackFreeUsers(void)
 		ptNext = ptUser->ptNext;
 		D2WinD2CompFree(ptUser->hUnit, TRUE);
 		ptUser->hUnit = NULL;
-#line 1905
+#line 1961
 		D2FREE2(ptUser);
 	}
 	sgptUsers = NULL;
 	for (ptName = sgptCharNames; ptName; ptName = ptNextName)
 	{
 		ptNextName = ptName->ptNext;
-#line 1913
+#line 1969
 		D2FREE2(ptName);
 	}
 	sgptCharNames = NULL;
@@ -929,7 +940,7 @@ __inline void __fastcall ComCallbackRemoveUser(D2CHATUSER *ptUser, D2CHATUSER *p
 	}
 	D2WinD2CompFree(ptUser->hUnit, TRUE);
 	ptUser->hUnit = NULL;
-#line 1869
+#line 1925
 	D2FREE2(ptUser);
 }
 
@@ -1019,8 +1030,10 @@ BOOL __fastcall ComCallbackEventFlags(DWORD dwFlags, DWORD dwArg, const char *ps
 			continue;
 		ptUser->dwFlags = dwFlags;
 		bClass = ComCallbackParseUser(ptUser, pszName, (const BYTE *)pszText, dwFlags);
+		StormSStrCopy(ptUser->szName, pszName, 2147483647);
 		nMode = (ptUser->wCharFlags & 4) && !(ptUser->wCharFlags & 8) ? 1 : 5;
 		D2WinD2CompReset(ptUser->hUnit, bClass, nMode, ptUser->abCodes, ptUser->abColors);
+		ComCallbackSetUserData(ptUser);
 		ComCallbackLayoutUsers();
 		return TRUE;
 	}
@@ -1124,11 +1137,11 @@ void __fastcall ComCallbackAddCharName(const char *pszName, const char *pszChar)
 	{
 		ptName = sgptCharNames;
 		sgptCharNames = ptName->ptNext;
-#line 2180
+#line 2236
 		D2FREE2(ptName);
 		sgnCharNames--;
 	}
-#line 2184
+#line 2240
 	ptName = (D2CHATCHARNAME *)D2ALLOC2(sizeof(D2CHATCHARNAME));
 	strcpy(ptName->szAccount, pszName);
 	strcpy(ptName->szChar, pszChar);
@@ -1420,7 +1433,7 @@ void __fastcall ComCallbackAppendColor(WORD *pszSrc, int nColor)
 		Unicode::strcpy(pszSrc, awszCode);
 	else
 	{
-#line 2750
+#line 2806
 		D2ASSERT(Unicode::strlen(pszSrc) < 500);
 		Unicode::strcat(pszSrc, awszCode);
 	}
@@ -1440,7 +1453,7 @@ void __fastcall ComCallbackPrependColor(WORD *pszSrc, int nColor)
 		Unicode::strcpy(pszSrc, awszCode);
 	else
 	{
-#line 2780
+#line 2836
 		D2ASSERT(Unicode::strlen(pszSrc) < 500);
 		Unicode::strcat(awszCode, pszSrc);
 		Unicode::strcpy(pszSrc, awszCode);

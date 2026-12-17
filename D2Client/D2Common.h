@@ -124,8 +124,6 @@ struct UNIT
  	DWORD		dwId;
  	DWORD		dwMode;
  	DWORD		dwMemPool;
- 	BYTE		bAct;
- 	BYTE		unobserved_1[3];
  	DWORD		dwKeptCmdPending;
  	DWORD		nKeptCmd;
  	DWORD		dwKeptTargetType;
@@ -142,9 +140,10 @@ struct UNIT
  	DWORD		nAnimPos;
  	int			nAnimLength;
  	DWORD		nAnimRate;
- 	BYTE		bAnimEvent;
- 	BYTE		unobserved_3[3];
  	BYTE		*ptAnimRecord;
+ 	BYTE		bAnimEvent;
+ 	BYTE		bAct;
+ 	BYTE		unobserved_3[2];
  	union
 	{
 		DWORD	hGFX;

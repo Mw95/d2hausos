@@ -457,7 +457,7 @@ DWORD __fastcall SFileReadSectors(FILEREC *ptFile, DWORD dwPosition, BYTE *pbBuf
 	}
 	BYTE *pbRead = pbBuffer;
 	if (ptFile->ptBlock->dwFlags & FILE_COMPRESSED)
-#line 1059
+#line 1041
 		pbRead = (BYTE *)SMemAlloc(dwToRead + sizeof(DWORD), D2_THIS_FILE, __LINE__, 0);
 	DWORD dwRead = 0;
 	SFileReadRetry(ptFile->ptBlock->dwOffset + dwOffset, &ptFile->ptArchive->dwFilePosition, ptFile->ptArchive->hFile, pbRead, dwToRead, &dwRead, ptFile->ptArchive->szFileName);
@@ -535,7 +535,7 @@ DWORD __fastcall SFileReadSectors(FILEREC *ptFile, DWORD dwPosition, BYTE *pbBuf
 		}
 	}
 	if (pbRead != pbBuffer)
-#line 1162
+#line 1143
 		SMemFree(pbRead, D2_THIS_FILE, __LINE__, 0);
 	return dwResult;
 }
@@ -822,7 +822,7 @@ BOOL __stdcall SFileAuthenticateArchive(HANDLE hArchive, DWORD *pdwResult)
 		hAdvapi = LoadLibraryA("advapi32.dll");
 		if (!hAdvapi)
 			break;
-#line 2709
+#line 2690
 		ptCrypt = (FILECRYPTFNS *)SMemAlloc(sizeof(FILECRYPTFNS), D2_THIS_FILE, __LINE__, 0);
 		if (!(ptCrypt->pfnCryptAcquireContext = (PFNCRYPTACQUIRE)GetProcAddress(hAdvapi, "CryptAcquireContextA")))
 			break;
@@ -879,10 +879,10 @@ BOOL __stdcall SFileAuthenticateArchive(HANDLE hArchive, DWORD *pdwResult)
 			break;
 		if (!ptCrypt->pfnCryptHashData(hHash, pbView + ptArchive->dwArchiveOffset, ptBlock->dwOffset - ptArchive->dwArchiveOffset, 0))
 			break;
-#line 2795
+#line 2776
 		pbZeros = (BYTE *)SMemAlloc(ptBlock->dwSize, D2_THIS_FILE, __LINE__, 8);
 		fHashed = ptCrypt->pfnCryptHashData(hHash, pbZeros, ptBlock->dwSize, 0);
-#line 2800
+#line 2781
 		SMemFree(pbZeros, D2_THIS_FILE, __LINE__, 0);
 		if (!fHashed)
 			break;
@@ -912,7 +912,7 @@ BOOL __stdcall SFileAuthenticateArchive(HANDLE hArchive, DWORD *pdwResult)
 		ptCrypt->pfnCryptAcquireContext(&hProv, "Blizzard_Storm", "Microsoft Base Cryptographic Provider v1.0", PROV_RSA_FULL, CRYPT_DELETEKEYSET);
 	}
 	if (ptCrypt)
-#line 2841
+#line 2822
 		SMemFree(ptCrypt, D2_THIS_FILE, __LINE__, 0);
 	if (hAdvapi)
 		FreeLibrary(hAdvapi);
@@ -989,7 +989,6 @@ BOOL __stdcall SFileCloseArchive(HANDLE hArchive)
 	}
 	s_archivelist.UnlinkNode(ptArchive);
 	SFileArchiveRelease(ptArchive);
-	SFILETRACE(SFILETRACELOG, NULL);
 	s_critsect.Leave();
 	return TRUE;
 }
@@ -1055,7 +1054,7 @@ BOOL __stdcall SFileDdaBeginEx(HANDLE hFile, DWORD dwBufferSize, DWORD dwFlags, 
 		sgdwStormOption2 = 16384;
 	sgdwFileStreamBytes = sgdwStormOption2;
 	if (!s_soundreadbuffer)
-#line 3000
+#line 2971
 		s_soundreadbuffer = (BYTE *)SMemAlloc(sgdwFileStreamBytes, D2_THIS_FILE, __LINE__, 0);
 	if (ptFile->ptArchive && (ptFile->ptArchive->dwReadMode == 0 || ptFile->ptArchive->dwReadMode == 1))
 		ptFile->ptArchive->dwReadMode = 2;
@@ -1827,19 +1826,19 @@ BOOL __stdcall SFileDestroy(void)
 	}
 	if (s_hashsource)
 	{
-#line 3453
+#line 3424
 		SMemFree(s_hashsource, D2_THIS_FILE, __LINE__, 0);
 		s_hashsource = NULL;
 	}
 	if (s_explodebuffer)
 	{
-#line 3459
+#line 3430
 		SMemFree(s_explodebuffer, D2_THIS_FILE, __LINE__, 0);
 		s_explodebuffer = NULL;
 	}
 	if (s_soundreadbuffer)
 	{
-#line 3465
+#line 3436
 		SMemFree(s_soundreadbuffer, D2_THIS_FILE, __LINE__, 0);
 		s_soundreadbuffer = NULL;
 	}
@@ -1857,6 +1856,36 @@ void __stdcall SFileEnableSeekOptimization(BOOL fEnable)
 {
 	SFILETRACE(SFILETRACELOG, "SFileEnableSeekOptimization(%u)");
 	sgfFileSeekOrder = fEnable;
+}
+
+DWORD __fastcall SFileSectorCount(DWORD dwSize, DWORD dwSectorShift, DWORD *pdwOffsets, DWORD dwMaxOffsets)
+{
+	DWORD dwSector;
+	DWORD dwCount;
+	DWORD dwOffset;
+	DWORD i;
+
+	if (dwSectorShift > 15)
+		dwSectorShift = 15;
+	dwSector = 512 << dwSectorShift;
+	if (!dwSize)
+	{
+		if (pdwOffsets && dwMaxOffsets)
+			pdwOffsets[0] = sizeof(DWORD);
+		return 0;
+	}
+	dwCount = (dwSize + dwSector - 1) / dwSector;
+	if (pdwOffsets)
+	{
+		dwOffset = (dwCount + 1) * sizeof(DWORD);
+		for (i = 0; i <= dwCount && i < dwMaxOffsets; i++)
+		{
+			pdwOffsets[i] = dwOffset;
+			if (i < dwCount)
+				dwOffset += (i == dwCount - 1) ? dwSize - i * dwSector : dwSector;
+		}
+	}
+	return dwCount;
 }
 
 BOOL __stdcall SFileGetArchiveInfo(HANDLE hArchive, int *pnPriority, BOOL *pfCdRom)
@@ -2123,7 +2152,7 @@ BOOL __stdcall SFileLoadFileFromPriority(HANDLE hArchive, const char *pszName, v
 	if (SFileOpenFileEx(hArchive, pszName, dwFlags, &hFile))
 	{
 		dwSize = SFileGetFileSize(hFile, NULL);
-#line 3699
+#line 3670
 		pbBuffer = (BYTE *)SMemAlloc(dwSize + dwExtra, D2_THIS_FILE, __LINE__, 0);
 		if (SFileReadFileEx2(hFile, pbBuffer, dwSize, NULL, ptOverlapped, nPriority, NULL))
 		{
@@ -2134,7 +2163,7 @@ BOOL __stdcall SFileLoadFileFromPriority(HANDLE hArchive, const char *pszName, v
 				*pdwSize = dwSize;
 		}
 		else if (pbBuffer)
-#line 3712
+#line 3683
 			SMemFree(pbBuffer, D2_THIS_FILE, __LINE__, 0);
 	}
 	if (hFile)
@@ -2240,10 +2269,10 @@ BOOL __stdcall SFileOpenArchive(const char *pszName, int nPriority, DWORD dwFlag
 	else
 		ptArchive->dwReadMode = 0;
 
-#line 3795
+#line 3766
 	ptArchive->ptHeader = (MPQHEADER *)SMemAlloc(sizeof(MPQHEADER), D2_THIS_FILE, __LINE__, 0);
 	ptArchive->dwArchiveOffset = 0;
-#line 3800
+#line 3771
 	pbBuffer = (BYTE *)SMemAlloc(4096, D2_THIS_FILE, __LINE__, 0);
 	dwBufferStart = 0;
 	dwBufferBytes = 0;
@@ -2262,7 +2291,7 @@ BOOL __stdcall SFileOpenArchive(const char *pszName, int nPriority, DWORD dwFlag
 				delete ptArchive;
 				SErrSetLastError(0x8510006C);
 				s_critsect.Leave();
-#line 3827
+#line 3798
 				SMemFree(pbBuffer, D2_THIS_FILE, __LINE__, 0);
 				return FALSE;
 			}
@@ -2278,19 +2307,19 @@ BOOL __stdcall SFileOpenArchive(const char *pszName, int nPriority, DWORD dwFlag
 		}
 		ptArchive->dwArchiveOffset += 512;
 	}
-#line 3862
+#line 3833
 	SMemFree(pbBuffer, D2_THIS_FILE, __LINE__, 0);
 
 	ptArchive->dwSectorSize = 512 << (BYTE)ptArchive->ptHeader->wSectorSizeShift;
-#line 3867
+#line 3838
 	ptArchive->pbCache = (BYTE *)SMemAlloc(ptArchive->dwSectorSize, D2_THIS_FILE, __LINE__, 0);
 	ptArchive->ptHashTable = (HASHENTRY *)SMemAlloc(ptArchive->ptHeader->dwHashTableEntries * sizeof(HASHENTRY),
-#line 3876
+#line 3847
 		D2_THIS_FILE, __LINE__, 0);
 	SFileReadRetry(ptArchive->ptHeader->dwHashTableOffset + ptArchive->dwArchiveOffset, &ptArchive->dwFilePosition, hFile, ptArchive->ptHashTable, ptArchive->ptHeader->dwHashTableEntries * sizeof(HASHENTRY), &dwTableRead, ptArchive->szFileName);
 	SFileDecrypt((DWORD *)ptArchive->ptHashTable, ptArchive->ptHeader->dwHashTableEntries * sizeof(HASHENTRY), SFileHashName("(hash table)", 3));
 	ptArchive->ptBlockTable = (BLOCKENTRY *)SMemAlloc(ptArchive->ptHeader->dwBlockTableEntries * sizeof(BLOCKENTRY),
-#line 3898
+#line 3869
 		D2_THIS_FILE, __LINE__, 0);
 	SFileReadRetry(ptArchive->ptHeader->dwBlockTableOffset + ptArchive->dwArchiveOffset, &ptArchive->dwFilePosition, hFile, ptArchive->ptBlockTable, ptArchive->ptHeader->dwBlockTableEntries * sizeof(BLOCKENTRY), &dwTableRead, ptArchive->szFileName);
 	SFileDecrypt((DWORD *)ptArchive->ptBlockTable, ptArchive->ptHeader->dwBlockTableEntries * sizeof(BLOCKENTRY), SFileHashName("(block table)", 3));
@@ -2500,7 +2529,7 @@ BOOL __stdcall SFileOpenFileEx(HANDLE hArchive, const char *pszName, DWORD dwFla
 			dwSectors = (ptBlock->dwSize + ptArchive->dwSectorSize - 1) / ptArchive->dwSectorSize;
 			pdwTable = NULL;
 			if (ptBlock->dwFlags & FILE_COMPRESSED)
-#line 4124
+#line 4095
 				pdwTable = (DWORD *)SMemAlloc((dwSectors + 1) * sizeof(DWORD), D2_THIS_FILE, __LINE__, 0);
 			ptFile = s_filelist.NewNode(LINK_AFTER, 0, 0);
 			SStrCopy(ptFile->szName, pszName, MAX_PATH);
@@ -2510,7 +2539,7 @@ BOOL __stdcall SFileOpenFileEx(HANDLE hArchive, const char *pszName, DWORD dwFla
 			ptFile->dwKey = dwKey;
 			ptFile->dwNumSectors = dwSectors;
 			ptFile->pdwSectorOffsets = pdwTable;
-#line 4135
+#line 4106
 			ptFile->pbReadBuffer = (BYTE *)SMemAlloc(4096, D2_THIS_FILE, __LINE__, 0);
 			ptFile->nRefCount = 1;
 			SFileArchiveAddRef(ptArchive);
@@ -2856,7 +2885,7 @@ BOOL __stdcall SFileUnloadFile(void *pBuffer)
 	VALIDATEBEGIN;
 	VALIDATE(pBuffer);
 	VALIDATEEND;
-#line 4549
+#line 4520
 	SMemFree(pBuffer, D2_THIS_FILE, __LINE__, 0);
 	return TRUE;
 }

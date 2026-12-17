@@ -19,6 +19,6 @@ void __fastcall PlrMsgStateEnd(UNIT *hUnit, DWORD dwState);
 int __fastcall PlrMsgHandleCommand(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSize);
 void __fastcall PlrMsgSendKilled(GAME *ptGame, UNIT *hKiller, UNIT *hDead);
 void __fastcall PlrMsgSetSaveEnabled(DWORD dwEnabled);
-int __fastcall PlrMsgLoadItem(GAME *ptGame, UNIT *hUnit, struct ITEMSAVE *ptItemSave, UNIT **phParent, int *pnAttached);
+int __fastcall PlrMsgLoadItem(GAME *ptGame, CLIENT *ptClient, UNIT *hUnit, struct ITEMSAVE *ptItemSave, UNIT **phParent, int *pnAttached);
 
 #endif

@@ -23,7 +23,10 @@ void __stdcall QServerNothing(struct QSERVER *ptServer);   extern int sgnFogPad0
 extern BOOL gfTimeCriticalSections;
 extern DWORD gcsCriticalSectionTimer;
 extern DWORD gqwCriticalSectionTimer;
-#define FOG_ENTER_CRITICAL_SECTION(ptLock) EnterCriticalSection(ptLock)
+void __fastcall FogEnterCriticalSection(CRITICAL_SECTION *ptLock, int nLine);
+void __fastcall FogLeaveCriticalSection(CRITICAL_SECTION *ptLock, int nLine);
+#define FOG_ENTER_CRITICAL_SECTION(ptLock) FogEnterCriticalSection(ptLock, __LINE__)
+#define FOG_LEAVE_CRITICAL_SECTION(ptLock) FogLeaveCriticalSection(ptLock, __LINE__)
 void __stdcall QServerClose(struct QSERVER *ptServer, SOCKET hSocket, const char *pszFile, int nLine);
 
 #define FogErrorManagerHalt(pszMessage, pszFile, nLine) \

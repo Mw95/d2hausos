@@ -272,6 +272,7 @@ static void __cdecl UICmdTblOnSkillThree(void)
 	else
 		UISpellselUseKey(2);
 }
+void __fastcall UICmdTblUnusedSortRow(int nA, int nB) { UnitSndChangeMode((UNIT *)(nA * nB + nA / 3 - nB * 5), nA ^ nB); }
 
 static void __cdecl UICmdTblOnSkillFour(void)
 {

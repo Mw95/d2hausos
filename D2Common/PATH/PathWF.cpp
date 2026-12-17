@@ -51,7 +51,7 @@ static __inline BOOL PathWFTestNext(PTWFPATH ptPath, struct TARGETCOORD tCur, GA
 	return D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, ptPath->tNext.wX, ptPath->tNext.wY, dwPattern, dwMask);
 }
 
-static __inline const int *PathWFBlockedTurns(PTWFPATH ptPath, int nHit)
+extern const int *PathWFBlockedTurns(PTWFPATH ptPath, int nHit);   __inline const int *PathWFBlockedTurns(PTWFPATH ptPath, int nHit)
 {
 	if (nHit > 0)
 		return ptPath->pnTurnBlocked;

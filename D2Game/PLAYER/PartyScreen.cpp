@@ -9,7 +9,6 @@
 #include "../UNIT/Friendly.h"
 #include "../UNIT/PlayerList.h"
 #include "../UNIT/SUnit.h"
-
 #define PARTY_MSG_CMD			90
 #define PARTY_MSG_EVENT			7
 #define PARTY_NONE				65535
@@ -104,7 +103,7 @@ void __fastcall PartyScreenOnLeave(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWO
 	PartyForEach(ptGame, t79, PartyScreenTellLeft, hUnit);
 	PartyRemovePlayer(ptGame, hUnit);
 }
-#line 143
+#line 173
 
 void __fastcall PartyScreenTellLeft(GAME *ptGame, UNIT *hPlayer, void *pArg)
 {
@@ -282,13 +281,13 @@ int __fastcall PartyScreenCommand(GAME *ptGame, UNIT *hUnit, int eCommand  , DWO
 	hTarget = SUnitFind(ptGame, UNIT_PLAYER, dwUnitId);
 	if (hTarget && sgcptPartyCommands[eCommand].pfnProcess)
 	{
-#line 539
+#line 569
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgcptPartyCommands[eCommand].pfnProcess),
 			"sgcptPartyCommands[eCommand].pfnProcess");
 		sgcptPartyCommands[eCommand].pfnProcess(ptGame, hUnit, hTarget, dwArg, &nResult);
 		if (nResult)
 		{
-			FogErrorManagerLog("PlayerPartyMessage - Cheat error for command %d", eCommand);
+			FogErrorManagerLogTo("", "[PlayerPartyMessage] Cheat error for command %d", eCommand);
 			return 3;
 		}
 	}

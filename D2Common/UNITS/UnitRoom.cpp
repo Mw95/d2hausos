@@ -3,7 +3,6 @@
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
-
 void __stdcall UnitRoomRemoveFromChangedList(PTUNIT hUnit);
 void __stdcall UnitRoomRemoveUnit(PTUNIT hUnit);
 
@@ -22,17 +21,11 @@ static BOOL sTestUnitInRoom(PTUNIT hUnit, PTDUNGEONROOM hRoom)
 	nY = (int)D2CommonUnitGetY(hUnit);
 	if (!DungeonTestRoomGame(hRoom, nX, nY))
 	{
-		FogErrorManagerLog("----------------------------------------------------------------");
-		FogErrorManagerLog("Assertion Error");
-		FogErrorManagerLog("FILE:%s  LINE:%d", D2_THIS_FILE, __LINE__);
-		FogErrorManagerLog("sTestUnitInRoom( %08x, %08x )", hUnit, hRoom);
-		FogErrorManagerLog("UnitType:%d  UnitClass:%d  UnitMode:%d", hUnit->eType, hUnit->dwClassId, hUnit->dwMode);
-		FogErrorManagerLog("Unit XY:%d,%d  Room Coords: (%d,%d) - (%d,%d)", nX, nY, atCopy[0].nX, atCopy[0].nY, atCopy[0].nX + atCopy[0].nWidth, atCopy[0].nY + atCopy[0].nHeight);
 		return FALSE;
 	}
 	for (ptWalk = hRoom->ptUnitFirst; ptWalk != NULL; ptWalk = ptWalk->ptRoomNext)
 	{
-#line 40
+#line 50
 		D2ASSERTMSG(hUnit != ptWalk, "Unit being added to a room it is already in");
 	}
 	return TRUE;
@@ -40,7 +33,7 @@ static BOOL sTestUnitInRoom(PTUNIT hUnit, PTDUNGEONROOM hRoom)
 
 static void UnitRoomAssertChangedListUnit(PTUNIT hUnit)
 {
-#line 86
+#line 96
 	D2ASSERT(hUnit);
 }
 
@@ -51,17 +44,17 @@ void __stdcall AddUnitToRoom(PTUNIT ptUnit, PTDUNGEONROOM hRoom)
 	PTDUNGEONROOM hPathRoom;
 	DWORD dwFlags;
 
-#line 52
+#line 62
 	D2ASSERT(ptUnit);
-#line 53
+#line 63
 	D2ASSERT(hRoom);
 
 	hUnit = ptUnit;
-#line 55
+#line 65
 	D2ASSERT(sTestUnitInRoom( hUnit, hRoom));
 
 	pptUnitFirst = DungeonRoomGetUnitListHead(hRoom);
-#line 59
+#line 69
 	D2ASSERT(pptUnitFirst);
 	ptUnit->ptRoomNext = *pptUnitFirst;
 	*pptUnitFirst = ptUnit;
@@ -74,7 +67,7 @@ void __stdcall AddUnitToRoom(PTUNIT ptUnit, PTDUNGEONROOM hRoom)
 		{
 			ptUnit->dwFlags0 = dwFlags | 8192;
 			pptUnitFirst = DungeonRoomGetChangedListHead(hPathRoom, TRUE);
-#line 105
+#line 115
 			D2ASSERT(pptUnitFirst);
 			ptUnit->ptChangedNext = *pptUnitFirst;
 			*pptUnitFirst = ptUnit;
@@ -112,12 +105,12 @@ void __stdcall UnitRoomAddToChangedList(PTUNIT hUnit)
 		return;
 	hUnit->dwFlags0 = dwFlags | 8192;
 	pptUnitFirst = DungeonRoomGetChangedListHead(hRoom, TRUE);
-#line 105
+#line 115
 	D2ASSERT(pptUnitFirst);
 	hUnit->ptChangedNext = *pptUnitFirst;
 	*pptUnitFirst = hUnit;
 }
-#line 110
+#line 120
 
 void __stdcall UnitRoomSortByTileY(PTDUNGEONROOM ptRoom)
 {
@@ -164,7 +157,7 @@ void __stdcall UnitRoomLeave(PTUNIT ptUnit)
 {
 	PTPATH ptPath;
 
-#line 173
+#line 183
 	D2ASSERT(ptUnit);
 	if (ptUnit->eType == UNIT_OBJECT || ((int)ptUnit->eType > UNIT_MISSILE && (int)ptUnit->eType <= UNIT_ROOMTILE))
 	{
@@ -202,12 +195,12 @@ void __stdcall UnitRoomRemoveUnit(PTUNIT hUnit)
 	PTUNIT ptPrev, ptCur;
 	BOOL fFound = FALSE;
 
-#line 208
+#line 218
 	D2ASSERT(hUnit);
 	hRoom = (PTDUNGEONROOM)D2CommonUnitGetPathRoom(hUnit);
 	if (hRoom == NULL)
 	{
-#line 216
+#line 226
 		D2ASSERT(! ptUnit->ptRoomNext);
 		return;
 	}
@@ -251,12 +244,12 @@ void __stdcall UnitRoomRemoveFromChangedList(PTUNIT hUnit)
 	PTUNIT *pptChangedFirst;
 	PTUNIT ptPrev, ptCur;
 
-#line 264
+#line 274
 	D2ASSERT(hUnit);
 	hRoom = (PTDUNGEONROOM)D2CommonUnitGetPathRoom(hUnit);
 	if (hRoom == NULL)
 	{
-#line 275
+#line 285
 		D2ASSERT(! ptUnit->ptChangedNext);
 		return;
 	}
@@ -286,7 +279,7 @@ BOOL __stdcall UnitRoomTestUnitInRoom(PTDUNGEONROOM ptRoom, PTUNIT hUnit)
 	PTUNIT *pptUnitFirst;
 	PTUNIT ptCur;
 
-#line 303
+#line 313
 	D2ASSERT(hUnit);
 	if (ptRoom == NULL)
 		return FALSE;

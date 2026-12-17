@@ -48,6 +48,6 @@ void __fastcall FogGammaBuildRamp(int nGammaValue, void *pGammaTable, double flP
 	}
 }
 
-void __fastcall FogGammaNothing2(void)
+void __fastcall QServerNoteThread(DWORD dwThreadId, HANDLE hThread)
 {
 }

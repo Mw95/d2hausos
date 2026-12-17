@@ -715,6 +715,7 @@ EXPORTS
     SkillsGetCountByClass
     SkillsGetFirstByClass
     StatsChangeSetInactiveFlag
+    StatsGetCurrentStamina
     StatsGetListWithStateOrFlag
     StatsGetNextListWithFlag
     UnitGetMonsterAttackingWeapon

@@ -134,7 +134,7 @@ struct BNERRINFO
 
 #define BN_PLATFORM			1230518326
 #define BN_PRODUCT			1144144982
-#define BN_VERSION		5
+#define BN_VERSION		6
 
 struct BNREPLY35
 {
@@ -145,6 +145,7 @@ struct BNREPLY35
 
 struct BNCLIENTINTERFACE
 {
+ 	void		(__fastcall *pfnSetParams)(void *pParams);
  	HANDLE		(__fastcall *pfnConnect)(void);
  	BOOL		(__fastcall *pfnLogin)(const char *pszFirst, const char *pszSecond);
  	BOOL		(__fastcall *pfnLoginResult)(void);
@@ -315,6 +316,7 @@ BOOL __fastcall CacheOpen(void);
 BOOL __fastcall CacheFind(const char *pszFile, FILETIME *ptTime, BYTE **ppbData, DWORD *pdwBytes);
 BOOL __fastcall CacheStore(const char *pszFile, const BYTE *pbData, DWORD dwBytes, const FILETIME *ptTime, DWORD dwKeepSeconds, DWORD dwExpireSeconds);
 
+void __fastcall BnclientSetParams(void *pParams);
 void __cdecl BnclientLogPrintf(const char *pszFormat, ...);
 BOOL __cdecl BnclientLogControl(int nWhat, ...);
 

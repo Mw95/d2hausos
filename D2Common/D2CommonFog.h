@@ -164,6 +164,7 @@ extern "C"
 	DWORD __cdecl FogOrdinal10153(...);
 	DWORD __cdecl FogOrdinal10154(...);
 	DWORD __stdcall FogOrdinal10155(DWORD, DWORD);
+	void __fastcall FogOrdinal10188(DWORD, DWORD);
 	void __stdcall FogOrdinal10200(void *, void *, void *, DWORD, DWORD);
 	void * __stdcall FogOrdinal10201(void *, int);
 	void __stdcall FogOrdinal10202(void *);
@@ -1413,5 +1414,9 @@ template <class T> __inline void FogEnterCriticalSection(T *ptLock, int nLine)
 #ifndef FoggdwInvBitMasks
 #define FoggdwInvBitMasks FogOrdinal10156
 #endif
+
+#define FogEnterCriticalSection(ptLock, nLine) \
+	FogOrdinal10188((DWORD)(ptLock), (DWORD)(nLine))
+#define FOG_ENTER_CRITICAL_SECTION(ptLock) FogEnterCriticalSection(ptLock, __LINE__)
 
 #endif

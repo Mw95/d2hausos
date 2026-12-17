@@ -33,6 +33,7 @@ BOOL __fastcall BNetLoadProvider(INIT_PARAMS *ptParams)
 	}
 	gptComInt = ((D2COMINT * (__cdecl *)(void))pfnQueryInterface)();
 	ptParams->dwComInt = (DWORD)gptComInt;
+	gptComInt->pfnSetParams(ptParams);
 	return TRUE;
 }
 
@@ -122,7 +123,7 @@ BOOL __fastcall BNetConnect(void)
 
 	if (!gptComInt)
 		return FALSE;
-#line 278
+#line 287
 	D2ASSERT(!sgfConnecting);
 	sgfConnecting = TRUE;
 	gfHardcoreAvailable = FALSE;
@@ -374,7 +375,7 @@ static BOOL __fastcall BNetError(D2LAUNCHERRINFO *errInfo)
 	{
 
 		Unicode awszParm[512];
-#line 617
+#line 626
 		D2ASSERT(errInfo->parm != NULL);
 		Unicode::win2Unicode(awszParm, errInfo->parm, 512);
 		D2LangUnicodestrncpy(awszTitle, (const WORD *)D2LangStrGetStringByIndex(5247), 512);

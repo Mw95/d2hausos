@@ -3,7 +3,7 @@
 #include "DataTbls.h"
 #include "D2Macros.h"
 #include "D2Lang.imports.h"
-
+typedef int SkillDescPad01; typedef int SkillDescPad02; typedef int SkillDescPad03; typedef int SkillDescPad04; typedef int SkillDescPad05; typedef int SkillDescPad06; typedef int SkillDescPad07; typedef int SkillDescPad08; typedef int SkillDescPad09; typedef int SkillDescPad10; typedef int SkillDescPad11; typedef int SkillDescPad12; typedef int SkillDescPad13; typedef int SkillDescPad14; typedef int SkillDescPad15; typedef int SkillDescPad16; typedef int SkillDescPad17; typedef int SkillDescPad18; typedef int SkillDescPad19;
 typedef void (__fastcall *PFNSKILLDESCHINT)(int nSkill, int nLevel, int nX, int nY);
 typedef void (__fastcall *PFNSKILLDESCBUTTON)(int nSkill, DWORD dwColor, int nLevel, int nX, int nY);
 typedef int (__fastcall *PFNSKILLDESCTEXT)(WORD *pwszText, int nSkill, const SKILLSTXT *ptSkillTxt, int nLevel);
@@ -2065,7 +2065,7 @@ static int __fastcall UISkillDescWriteJab(WORD *pwszText, int nSkill, const SKIL
 	nValue = D2CommonSkillsCalcToHitByLevel(SKILL_JAB, nLevel);
 	return UISkillDescWriteLabelNumberPerTarget(pwszText, 4274, nValue) + nCount;
 }
-void __fastcall UISkillDescUnusedSortRow(int nA, int nB) { UnitSndChangeMode((UNIT *)(nA * nB + nA / 3 - nB * 5), nA ^ nB); }
+
 static int __fastcall UISkillDescWriteJabHits(WORD *pwszText, int nSkill, const SKILLSTXT *ptSkillTxt, int nLevel)
 {
 	D2LangUnicodestrcat(pwszText, (const WORD *)D2LangStrGetStringByIndex(10029));
@@ -2080,7 +2080,7 @@ static int __fastcall UISkillDescWriteWarmth(WORD *pwszText, int nSkill, const S
 	nValue = D2CommonSkillsCalcParamOneByLevel(SKILL_WARMTH, nLevel);
 	return UISkillDescWriteNumberLabel(pwszText, 4275, nValue, FALSE);
 }
-
+void __fastcall UISkillDescUnusedSortRow(int nA, int nB) { UnitSndChangeMode((UNIT *)(nA * nB + nA / 3 - nB * 5), nA ^ nB); }
 static int __fastcall UISkillDescWriteChargedBolt(WORD *pwszText, int nSkill, const SKILLSTXT *ptSkillTxt, int nLevel)
 {
 	int nCount;

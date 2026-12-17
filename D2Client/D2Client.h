@@ -1817,6 +1817,7 @@ struct BNCHATEVENT
 
 struct CLIENTCOMINT
 {
+ 	void		(__fastcall *pfnSetParams)(void *pParams);
  	DWORD		unobserved_00[4];
  	BOOL		(__fastcall *field_10)(const char *pszText);
  	DWORD		unobserved_14[3];
@@ -1827,6 +1828,7 @@ struct CLIENTCOMINT
 
 struct GAMEINT1012EDC4
 {
+ 	void		(__fastcall *pfnSetParams)(void *pParams);
  	DWORD		unobserved_00[12];
  	void		(__fastcall *field_30)(const char *pszGameName, BYTE *pbArg1, BYTE *pbArg2);
  	DWORD		unobserved_34[9];

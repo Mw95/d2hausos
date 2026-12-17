@@ -49,3 +49,6 @@ EXPORTS
     ?GameListFree@@YAHXZ @10050 NONAME
     ?GameGetFps@@YAKXZ @10051 NONAME
     ?GameGetMemoryInfo@@YGXPAK0@Z @10052 NONAME
+    ?GameGetClientCounts@@YGXPAGH@Z @10053 NONAME
+    ?GameGetAgeCounts@@YGXPAGH@Z @10054 NONAME
+    ?GameDisconnectByName@@YGHPBDK@Z @10055 NONAME

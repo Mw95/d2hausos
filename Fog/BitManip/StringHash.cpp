@@ -1,3 +1,4 @@
+#include <ctype.h>
 #include <windows.h>
 #include "../FogLinkNames.h"
 
@@ -40,8 +41,10 @@ WORD __stdcall StringPackHash(const char *szString)
 {
 	WORD wHash = 65535;
 	BYTE bChar;
+	const BYTE *pbChar;
 
-	while ((bChar = (BYTE)*szString++) != 0)
+	pbChar = (const BYTE *)szString;
+	while ((bChar = (BYTE)tolower(*pbChar++)) != 0)
 		wHash = (WORD)(sgwStringHashTable[(wHash & 255) ^ bChar] ^ (wHash >> 2));
 	return wHash;
 }

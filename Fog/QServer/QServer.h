@@ -83,15 +83,18 @@ struct QSCONFIG
 	DWORD dwBlockHashSize;
 	BOOL fReadInThread;
 };
+#define QSSTATS_STAMPS 9
 struct QSSTATS
 {
-	DWORD adwAcceptTime[4][2];
-	DWORD adwAccepts[4];
-	DWORD adwAcceptErrors[4];
-	DWORD adwRejects[4];
-	DWORD adwReadFails[4];
-	DWORD adwAccepted[4];
-	DWORD adwConnectionValue[4];
+	DWORD adwAcceptTime[2];
+	DWORD adwStepTime[QSSTATS_STAMPS][2];
+	DWORD adwStamps[QSSTATS_STAMPS][2];
+	DWORD dwAccepts;
+	DWORD dwAcceptErrors;
+	DWORD dwRejects;
+	DWORD dwReadFails;
+	DWORD dwAccepted;
+	DWORD dwConnectionValue;
 };
 #define QSERVER_CONNECTIONS 4
 #define QSERVER_FILTERS 256
@@ -133,7 +136,7 @@ struct QSERVER
 	QSBLOCK **pptBlocks;
 	DWORD dwBlockLists;
 	CRITICAL_SECTION tStatsLock;
-	QSSTATS tStats;
+	QSSTATS atStats[QSERVER_CONNECTIONS];
 	int nNumConnections;
 	SOCKET ahListenSockets[QSERVER_CONNECTIONS];
 	u_short anPorts[QSERVER_CONNECTIONS];

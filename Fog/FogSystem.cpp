@@ -2,6 +2,8 @@
 #include "FogLocalAsync.h"
 #include <string.h>
 
+typedef BOOL(WINAPI *GETDISKFREESPACEEXA)(LPCSTR pszDirectory, PULARGE_INTEGER ptAvailable, PULARGE_INTEGER ptTotal, PULARGE_INTEGER ptFree);
+
 unsigned __int64 __fastcall AsyncDataGetFreeDiskSpace(void)
 {
 	char szPath[1024];
@@ -10,9 +12,24 @@ unsigned __int64 __fastcall AsyncDataGetFreeDiskSpace(void)
 	DWORD dwBytesPerSector;
 	DWORD dwTotalClusters;
 	ULARGE_INTEGER tFree;
+	ULARGE_INTEGER tAvailable;
+	ULARGE_INTEGER tTotal;
+	ULARGE_INTEGER tTotalFree;
+	HMODULE hKernel;
+	GETDISKFREESPACEEXA pfnGetDiskFreeSpaceEx;
 	DWORD i;
 
 	SafesockGetSavePath(szPath, sizeof(szPath));
+	hKernel = LoadLibraryA("kernel32.dll");
+	if (hKernel && (pfnGetDiskFreeSpaceEx = (GETDISKFREESPACEEXA)GetProcAddress(hKernel, "GetDiskFreeSpaceExA")) != NULL)
+	{
+		tTotalFree.QuadPart = 0;
+		tTotal.QuadPart = 0;
+		tAvailable.QuadPart = 0;
+		pfnGetDiskFreeSpaceEx(szPath, &tAvailable, &tTotal, &tTotalFree);
+		FreeLibrary(hKernel);
+		return tAvailable.QuadPart;
+	}
 	for (i = 0; i < sizeof(szPath); i++)
 	{
 		if (szPath[i] == '\\')
@@ -31,16 +48,11 @@ unsigned __int64 __fastcall AsyncDataGetFreeDiskSpace(void)
 	return tFree.QuadPart;
 }
 
-void __cdecl AsyncDataGetMemoryStatus(DWORD *pdwAvailPhys, DWORD *pdwTotalPhys, DWORD *pdwAvailPageFile, DWORD *pdwTotalPageFile)
+void __cdecl AsyncDataGetMemoryStatus(MEMORYSTATUS *ptStatus)
 {
-	MEMORYSTATUS tStatus;
-
-	tStatus.dwLength = sizeof(tStatus);
-	GlobalMemoryStatus(&tStatus);
-	*pdwAvailPhys = tStatus.dwAvailPhys;
-	*pdwTotalPhys = tStatus.dwTotalPhys;
-	*pdwAvailPageFile = tStatus.dwAvailPageFile;
-	*pdwTotalPageFile = tStatus.dwTotalPageFile;
+	memset(ptStatus, 0, sizeof(*ptStatus));
+	ptStatus->dwLength = sizeof(*ptStatus);
+	GlobalMemoryStatus(ptStatus);
 }
 
 BOOL __fastcall FogStringIsWindowsNT(void)

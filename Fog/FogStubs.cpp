@@ -29,3 +29,15 @@ BOOL __fastcall FogStubIsActive(void)
 void __stdcall FogStubSetValue(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3)
 {
 }
+
+void __fastcall FogNothing10214(void)
+{
+}
+
+void __fastcall FogNothing10215(void)
+{
+}
+
+void __fastcall FogNothing10221(void)
+{
+}

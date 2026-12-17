@@ -4,6 +4,11 @@
 #include "D2Macros.h"
 #include "../DATATBLS/DataTbls.h"
 
+#define INV_NO_PAGE		255
+#define MAX_INV_PAGES		5
+#define MAX_INV_GRID_COLS	10
+#define MAX_INV_GRID_ROWS	10
+
 struct INVFREECHAINA
 {
  	DWORD			field_00;
@@ -88,9 +93,9 @@ PTINVENTORY __stdcall INVENTORYCreate(void *pPool, DWORD dwUnitId, DWORD dwUnitT
 	PTINVENTORY ptInventory;
 	int i;
 
-#line 82
+#line 86
 	ptInventory = (PTINVENTORY)D2ALLOCPOOL(pPool, sizeof(INVENTORY));
-#line 83
+#line 87
 	D2ASSERT(ptInventory);
 	for (i = 0; i < (int)(sizeof(INVENTORY) / sizeof(DWORD)); i++)
 		((DWORD *)ptInventory)[i] = 0;
@@ -101,9 +106,9 @@ PTINVENTORY __stdcall INVENTORYCreate(void *pPool, DWORD dwUnitId, DWORD dwUnitT
 	ptInventory->field_08 = dwClassId;
 	if (dwSkipLocInfo == 0)
 	{
-#line 93
+#line 97
 		ptInventory->ptLocInfo = (PTLOCINFO)D2ALLOCPOOL(pPool, sizeof(LOCINFO));
-#line 94
+#line 98
 		D2ASSERT(ptInventory->ptLocInfo);
 		memset(ptInventory->ptLocInfo, 0, ((int)(sizeof(LOCINFO) / sizeof(DWORD))) * sizeof(DWORD));
 	}
@@ -125,27 +130,27 @@ void __stdcall INVENTORYDestroy(PTINVENTORY ptInventory)
 	for (ptA = ptInventory->ptFirstItemNode; ptA != NULL; ptA = ptANext)
 	{
 		ptANext = ptA->ptNext;
-#line 119
+#line 123
 		D2FREEPOOL(ptInventory->pPool, ptA);
 	}
 	for (ptB = ptInventory->ptFirstDeltaNode; ptB != NULL; ptB = ptBNext)
 	{
 		ptBNext = ptB->ptNext;
-#line 126
+#line 130
 		D2FREEPOOL(ptInventory->pPool, ptB);
 	}
 	for (ptC = ptInventory->ptFirstTrackedNode; ptC != NULL; ptC = ptCNext)
 	{
 		ptCNext = ptC->ptNext;
-#line 133
+#line 137
 		D2FREEPOOL(ptInventory->pPool, ptC);
 	}
 	if (ptInventory->ptLocInfo != NULL)
 	{
-#line 139
+#line 143
 		D2FREEPOOL(ptInventory->pPool, ptInventory->ptLocInfo);
 	}
-#line 141
+#line 145
 	D2FREEPOOL(ptInventory->pPool, ptInventory);
 }
 
@@ -157,14 +162,14 @@ BOOL __stdcall INVENTORYAddItem(PTINVENTORY ptInventory, HUNIT hItem, DWORD dwCa
 
 	if (hItem == NULL)
 		return FALSE;
-#line 169
+#line 173
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
-#line 172
+#line 176
 	D2ASSERT(ptInventory);
 	ptOldTail = ptInventory->ptLastItemNode;
-#line 174
+#line 178
 	ptNewInvNode = (struct INVFREECHAINA *)D2ALLOCPOOL(ptInventory->pPool, sizeof(struct INVFREECHAINA));
-#line 175
+#line 179
 	D2ASSERT(ptNewInvNode);
 	memset(ptNewInvNode, 0, sizeof(struct INVFREECHAINA));
 	ptNewInvNode->hItem = hItem;
@@ -197,7 +202,7 @@ BOOL __stdcall INVENTORYTestHasItem(PTINVENTORY ptInventory, HUNIT hItemKey)
 {
 	struct INVFREECHAINA *ptNode;
 
-#line 212
+#line 216
 	D2ASSERT(ptInventory);
 	for (ptNode = ptInventory->ptFirstItemNode; ptNode != NULL; ptNode = ptNode->ptNext)
 	{
@@ -212,7 +217,7 @@ HUNIT __stdcall INVENTORYRemoveItem(PTINVENTORY ptInventory, HUNIT hItemKey)
 	struct INVFREECHAINA *ptNode, *ptPrev, *ptNext;
 	HUNIT hFoundItem;
 
-#line 230
+#line 234
 	D2ASSERT(ptInventory);
 	ptPrev = NULL;
 	for (ptNode = ptInventory->ptFirstItemNode; ptNode != NULL; ptNode = ptNode->ptNext)
@@ -232,7 +237,7 @@ HUNIT __stdcall INVENTORYRemoveItem(PTINVENTORY ptInventory, HUNIT hItemKey)
 				ptPrev->ptNext = ptNext;
 				if (ptNext == NULL)
 					ptInventory->ptLastItemNode = ptPrev; }
-#line 253
+#line 257
 			D2FREEPOOL(ptInventory->pPool, ptNode);
 			ptInventory->nEntries--;
 			return hFoundItem;
@@ -243,22 +248,22 @@ HUNIT __stdcall INVENTORYRemoveItem(PTINVENTORY ptInventory, HUNIT hItemKey)
 }
 
 HUNIT __stdcall INVENTORYGetItemAt(PTINVENTORY ptInventory, int nX, int nY, int *pnItemX, int *pnItemY, int nRecord, BYTE bPage);
-static BOOL __fastcall INVENTORYTestRectFree(PTINVENTORY ptInventory, BYTE bWidth, INVGRIDINFO tGrid, BYTE bHeight, int *pnX, int *pnY, BYTE bPage);
+static BOOL __fastcall INVENTORYTestRectFree(PTINVENTORY ptInventory, INVGRIDINFO *ptGrid, BYTE bWidth, BYTE bHeight, int *pnX, int *pnY, BYTE bPage);
 static void __fastcall INVENTORYFillItemRect(PTINVENTORY ptInventory, HUNIT hItem, int nX, int nY, BYTE bPage, int nRecord, DWORD dwArg);
 
-static BOOL INVENTORYFindSpaceOneByOne(PTINVENTORY ptInventory, INVGRIDINFO tGrid, int *pnX, int *pnY, BYTE bPage)
+static BOOL INVENTORYFindSpaceOneByOne(PTINVENTORY ptInventory, INVGRIDINFO *ptGrid, int *pnX, int *pnY, BYTE bPage)
 {
 	BOOL fFits;
 
-#line 458
+#line 462
 	D2ASSERT(ptInventory->ptLocInfo);
 	fFits = FALSE;
-	for (*pnX = tGrid.bRows - 1; *pnX >= 0; (*pnX)--)
+	for (*pnX = ptGrid->bRows - 1; *pnX >= 0; (*pnX)--)
 	{
-		for (*pnY = tGrid.bCols - 1; *pnY >= 0; (*pnY)--)
+		for (*pnY = ptGrid->bCols - 1; *pnY >= 0; (*pnY)--)
 		{
 			if (ptInventory->ptLocInfo->ahGrid[bPage][*pnY][*pnX] == NULL)
-				fFits = INVENTORYTestRectFree(ptInventory, 1, tGrid, 1, pnX, pnY, bPage);
+				fFits = INVENTORYTestRectFree(ptInventory, ptGrid, 1, 1, pnX, pnY, bPage);
 			else
 				fFits = FALSE;
 			if (fFits)
@@ -270,19 +275,19 @@ static BOOL INVENTORYFindSpaceOneByOne(PTINVENTORY ptInventory, INVGRIDINFO tGri
 	return FALSE;
 }
 
-static BOOL INVENTORYFindSpaceTall(PTINVENTORY ptInventory, INVGRIDINFO tGrid, BYTE bWidth, BYTE bHeight, int *pnX, int *pnY, BYTE bPage)
+static BOOL INVENTORYFindSpaceTall(PTINVENTORY ptInventory, INVGRIDINFO *ptGrid, BYTE bWidth, BYTE bHeight, int *pnX, int *pnY, BYTE bPage)
 {
 	BOOL fFits;
 
-#line 499
+#line 503
 	D2ASSERT(ptInventory->ptLocInfo);
 	fFits = FALSE;
-	for (*pnX = 0; *pnX < tGrid.bRows; (*pnX)++)
+	for (*pnX = 0; *pnX < ptGrid->bRows; (*pnX)++)
 	{
-		for (*pnY = 0; *pnY < tGrid.bCols - 2; (*pnY)++)
+		for (*pnY = 0; *pnY < ptGrid->bCols - 2; (*pnY)++)
 		{
 			if (ptInventory->ptLocInfo->ahGrid[bPage][*pnY][*pnX] == NULL)
-				fFits = INVENTORYTestRectFree(ptInventory, bWidth, tGrid, bHeight, pnX, pnY, bPage);
+				fFits = INVENTORYTestRectFree(ptInventory, ptGrid, bWidth, bHeight, pnX, pnY, bPage);
 			else
 				fFits = FALSE;
 			if (fFits)
@@ -294,19 +299,19 @@ static BOOL INVENTORYFindSpaceTall(PTINVENTORY ptInventory, INVGRIDINFO tGrid, B
 	return FALSE;
 }
 
-static BOOL INVENTORYFindSpaceTwoByTwo(PTINVENTORY ptInventory, INVGRIDINFO tGrid, int *pnX, int *pnY, BYTE bPage)
+static BOOL INVENTORYFindSpaceTwoByTwo(PTINVENTORY ptInventory, INVGRIDINFO *ptGrid, int *pnX, int *pnY, BYTE bPage)
 {
 	BOOL fFits;
 
-#line 540
+#line 544
 	D2ASSERT(ptInventory->ptLocInfo);
 	fFits = FALSE;
-	for (*pnY = tGrid.bCols - 2; *pnY >= 0; (*pnY)--)
+	for (*pnY = ptGrid->bCols - 2; *pnY >= 0; (*pnY)--)
 	{
-		for (*pnX = tGrid.bRows - 1; *pnX >= 0; (*pnX)--)
+		for (*pnX = ptGrid->bRows - 1; *pnX >= 0; (*pnX)--)
 		{
 			if (ptInventory->ptLocInfo->ahGrid[bPage][*pnY][*pnX] == NULL)
-				fFits = INVENTORYTestRectFree(ptInventory, 2, tGrid, 2, pnX, pnY, bPage);
+				fFits = INVENTORYTestRectFree(ptInventory, ptGrid, 2, 2, pnX, pnY, bPage);
 			else
 				fFits = FALSE;
 			if (fFits)
@@ -318,19 +323,19 @@ static BOOL INVENTORYFindSpaceTwoByTwo(PTINVENTORY ptInventory, INVGRIDINFO tGri
 	return FALSE;
 }
 
-static BOOL INVENTORYFindSpaceAny(PTINVENTORY ptInventory, INVGRIDINFO tGrid, BYTE bWidth, BYTE bHeight, int *pnX, int *pnY, BYTE bPage)
+static BOOL INVENTORYFindSpaceAny(PTINVENTORY ptInventory, INVGRIDINFO *ptGrid, BYTE bWidth, BYTE bHeight, int *pnX, int *pnY, BYTE bPage)
 {
 	BOOL fFits;
 
-#line 581
+#line 585
 	D2ASSERT(ptInventory->ptLocInfo);
 	fFits = FALSE;
-	for (*pnX = 0; *pnX < tGrid.bRows; (*pnX)++)
+	for (*pnX = 0; *pnX < ptGrid->bRows; (*pnX)++)
 	{
-		for (*pnY = 0; *pnY < tGrid.bCols; (*pnY)++)
+		for (*pnY = 0; *pnY < ptGrid->bCols; (*pnY)++)
 		{
 			if (ptInventory->ptLocInfo->ahGrid[bPage][*pnY][*pnX] == NULL)
-				fFits = INVENTORYTestRectFree(ptInventory, bWidth, tGrid, bHeight, pnX, pnY, bPage);
+				fFits = INVENTORYTestRectFree(ptInventory, ptGrid, bWidth, bHeight, pnX, pnY, bPage);
 			else
 				fFits = FALSE;
 			if (fFits)
@@ -347,20 +352,20 @@ BOOL __stdcall INVENTORYFindFreeSpace(PTINVENTORY ptInventory, HUNIT hItem, int 
 	BYTE bWidth, bHeight;
 	INVGRIDINFO tGrid;
 
-#line 623
+#line 627
 	D2ASSERT(ptInventory);
 	ITEMSGetTypeInvWidthHeight(hItem, &bWidth, &bHeight, D2_THIS_FILE, __LINE__);
 	D2CommonInvTblsGetGrid(nRecord, &tGrid);
 	if (bWidth == 1 && bHeight == 1)
-		return INVENTORYFindSpaceOneByOne(ptInventory, tGrid, pnX, pnY, bPage);
+		return INVENTORYFindSpaceOneByOne(ptInventory, &tGrid, pnX, pnY, bPage);
 	if (bWidth == 1 && bHeight == 3 || bWidth == 2 && bHeight == 3)
-		return INVENTORYFindSpaceTall(ptInventory, tGrid, bWidth, bHeight, pnX, pnY, bPage);
+		return INVENTORYFindSpaceTall(ptInventory, &tGrid, bWidth, bHeight, pnX, pnY, bPage);
 	if (bWidth == 2 && bHeight == 2)
-		return INVENTORYFindSpaceTwoByTwo(ptInventory, tGrid, pnX, pnY, bPage);
-	return INVENTORYFindSpaceAny(ptInventory, tGrid, bWidth, bHeight, pnX, pnY, bPage);
+		return INVENTORYFindSpaceTwoByTwo(ptInventory, &tGrid, pnX, pnY, bPage);
+	return INVENTORYFindSpaceAny(ptInventory, &tGrid, bWidth, bHeight, pnX, pnY, bPage);
 }
 
-static BOOL __fastcall INVENTORYTestRectFree(PTINVENTORY ptInventory, BYTE bWidth, INVGRIDINFO tGrid, BYTE bHeight, int *pnX, int *pnY, BYTE bPage)
+static BOOL __fastcall INVENTORYTestRectFree(PTINVENTORY ptInventory, INVGRIDINFO *ptGrid, BYTE bWidth, BYTE bHeight, int *pnX, int *pnY, BYTE bPage)
 {
 	PTLOCINFO ptLocInfo;
 	int nX, nY;
@@ -373,24 +378,24 @@ static BOOL __fastcall INVENTORYTestRectFree(PTINVENTORY ptInventory, BYTE bWidt
 	nY = *pnY;
 	if (nY == -1)
 		return FALSE;
-#line 414
-	D2ASSERTMSG(nX >= 0 && nX < tGrid.bRows, "Outside inventories bounds.\n");
-#line 415
-	D2ASSERTMSG(nY >= 0 && nY < tGrid.bCols, "Outside inventories bounds.\n");
-#line 417
+#line 418
+	D2ASSERTMSG(nX >= 0 && nX < ptGrid->bRows, "Outside inventories bounds.\n");
+#line 419
+	D2ASSERTMSG(nY >= 0 && nY < ptGrid->bCols, "Outside inventories bounds.\n");
+#line 421
 	D2ASSERT(ptInventory->ptLocInfo);
 	ptLocInfo = ptInventory->ptLocInfo;
 	fFree = TRUE;
 	for (y = nY; y < nY + bHeight; y++)
 	{
-		if (y >= tGrid.bCols)
+		if (y >= ptGrid->bCols)
 		{
 			fFree = FALSE;
 			break;
 		}
 		for (x = *pnX; x < *pnX + bWidth; x++)
 		{
-			if (x >= tGrid.bRows || ptLocInfo->ahGrid[bPage][y][x] != NULL)
+			if (x >= ptGrid->bRows || ptLocInfo->ahGrid[bPage][y][x] != NULL)
 			{
 				fFree = FALSE;
 				break;
@@ -418,15 +423,15 @@ static void __fastcall INVENTORYFillItemRect(PTINVENTORY ptInventory, HUNIT hIte
 	BYTE bWidth, bHeight;
 	int x, y;
 
-#line 347
+#line 351
 	D2ASSERT(hItem);
-#line 349
+#line 353
 	D2ASSERT(ptInventory);
-#line 350
+#line 354
 	D2ASSERT(ptInventory->ptLocInfo);
 	UnitSetX(hItem, (DWORD)nX);
 	UnitSetY(hItem, (DWORD)nY);
-#line 354
+#line 358
 	ITEMSGetTypeInvWidthHeight(hItem, &bWidth, &bHeight, D2_THIS_FILE, __LINE__);
 	for (y = nY; y < nY + bHeight; y++)
 	{
@@ -436,39 +441,50 @@ static void __fastcall INVENTORYFillItemRect(PTINVENTORY ptInventory, HUNIT hIte
 	ptInventory->ptLocInfo->ahGrid[bPage][nY][nX] = hItem;
 }
 
-BOOL __stdcall INVENTORYTestPlaceAt(PTINVENTORY ptInventory, HUNIT hItem, int nX, int nY, int nRecord, HUNIT *phItemFound, int *pnCount, BYTE bPage)
+BOOL __stdcall INVENTORYTestPlaceAt(PTINVENTORY ptInventory, HUNIT hItem, int nRow, int nCol, int nRecord, HUNIT *phItemFound, int *pnCount, BYTE bPage)
 {
 	BYTE bWidth, bHeight;
-	INVGRIDINFO tGrid;
+	INVGRIDINFO tInvStats;
 	BOOL fFree;
 	HUNIT hLast;
 	HUNIT hCell;
-	int nItemX, nItemY;
 	int x, y;
+	int nEndX, nEndY;
 
 	*pnCount = 0;
-#line 679
-	D2ASSERTMSG(bPage != 255, "This should not happen. [INVENTORYTestGridLocation]\n");
-	if (hItem == NULL || nX == -1 || nY == -1)
+#line 688
+	D2ASSERTMSG(bPage < MAX_INV_PAGES, "bPage != INV_NO_PAGE && bPage < MAX_INV_PAGES");
+	if (hItem == NULL || nRow == -1 || nCol == -1)
 		return FALSE;
-#line 689
+#line 700
 	D2ASSERT(ptInventory);
-#line 690
+#line 701
 	D2ASSERT(ptInventory->ptLocInfo);
 	ITEMSGetTypeInvWidthHeight(hItem, &bWidth, &bHeight, D2_THIS_FILE, __LINE__);
-	D2CommonInvTblsGetGrid(nRecord, &tGrid);
+	D2CommonInvTblsGetGrid(nRecord, &tInvStats);
 	fFree = TRUE;
 	hLast = NULL;
-	for (y = nY; y < nY + bHeight; y++)
+	if (nCol < 0 || nCol >= MAX_INV_GRID_COLS || tInvStats.bCols > MAX_INV_GRID_COLS || nRow < 0 || nRow >= MAX_INV_GRID_ROWS || tInvStats.bRows > MAX_INV_GRID_ROWS)
 	{
-		if (y >= tGrid.bCols)
+#line 719
+		D2ASSERT(nCol >= 0 && nCol < MAX_INV_GRID_COLS);
+#line 720
+		D2ASSERT(nRow >= 0 && nRow < MAX_INV_GRID_ROWS);
+#line 721
+		D2ASSERT(tInvStats.bCols <= MAX_INV_GRID_COLS && tInvStats.bRows <= MAX_INV_GRID_ROWS);
+	}
+	nEndY = nCol + bHeight;
+	nEndX = nRow + bWidth;
+	for (y = nCol; y < nEndY; y++)
+	{
+		if (y >= tInvStats.bCols)
 		{
 			fFree = FALSE;
 			break;
 		}
-		for (x = nX; x < nX + bWidth; x++)
+		for (x = nRow; x < nEndX; x++)
 		{
-			if (x >= tGrid.bRows)
+			if (x >= tInvStats.bRows)
 			{
 				fFree = FALSE;
 				break;
@@ -479,13 +495,15 @@ BOOL __stdcall INVENTORYTestPlaceAt(PTINVENTORY ptInventory, HUNIT hItem, int nX
 			fFree = FALSE;
 			if (hCell == (HUNIT)-1)
 			{
+				int nItemX, nItemY;
+
 				*phItemFound = INVENTORYGetItemAt(ptInventory, x, y, &nItemX, &nItemY, nRecord, bPage);
 				if (*phItemFound == NULL)
 					return FALSE;
 			}
 			else
 				*phItemFound = hCell;
-#line 730
+#line 761
 			D2ASSERT(*phItemFound);
 			if (*phItemFound != hLast)
 				(*pnCount)++;
@@ -507,9 +525,9 @@ BOOL __stdcall INVENTORYTestSwapAt(PTINVENTORY ptInventory, HUNIT hItem, int nX,
 		return FALSE;
 	dwCount = 0;
 	hLast = NULL;
-#line 762
+#line 793
 	D2ASSERT(ptInventory);
-#line 763
+#line 794
 	D2ASSERT(ptInventory->ptLocInfo);
 	ITEMSGetTypeInvWidthHeight(hItem, &bWidth, &bHeight, D2_THIS_FILE, __LINE__);
 	D2CommonInvTblsGetGrid(nRecord, &tGrid);
@@ -559,9 +577,9 @@ static void INVENTORYClearItemRect(PTINVENTORY ptInventory, int nX, int nY, BYTE
 {
 	int x, y; (void)((int)ptInventory + (int)ptInventory + (int)ptInventory + (int)ptInventory + (int)ptInventory);
 
-#line 382
+#line 386
 	D2ASSERT(ptInventory);
-#line 383
+#line 387
 	D2ASSERT(ptInventory->ptLocInfo);
 	for (y = nY; y < nY + bHeight; y++)
 	{
@@ -578,6 +596,8 @@ void __stdcall INVENTORYClearGridLocationSafe(PTINVENTORY ptInventory, HUNIT hUn
 	BYTE bWidth, bHeight;
 	int x, y;
 
+	nItemX = -1;
+	nItemY = -1;
 	hFound = INVENTORYGetItemAt(ptInventory, nX, nY, &nItemX, &nItemY, nRecord, bPage);
 	if (hFound == NULL)
 	{
@@ -595,7 +615,7 @@ void __stdcall INVENTORYClearGridLocationSafe(PTINVENTORY ptInventory, HUNIT hUn
 					if (ptInventory->ptLocInfo->ahGrid[bPage][y][x] == hItem)
 					{
 						FogErrorManagerLog("Found item on page:%d  row:%d  col:%d  TOU:%d", bPage, x, y, hUnit->eType);
-#line 864
+#line 892
 						ITEMSGetTypeInvWidthHeight(hFound, &bWidth, &bHeight, D2_THIS_FILE, __LINE__);
 						INVENTORYClearItemRect(ptInventory, x, y, bWidth, bHeight, bPage, nRecord, dwClient);
 						return;
@@ -606,7 +626,7 @@ void __stdcall INVENTORYClearGridLocationSafe(PTINVENTORY ptInventory, HUNIT hUn
 		FogErrorManagerLog("Unable to find item in grid, do nothing!");
 		return;
 	}
-#line 876
+#line 904
 	ITEMSGetTypeInvWidthHeight(hFound, &bWidth, &bHeight, D2_THIS_FILE, __LINE__);
 	INVENTORYClearItemRect(ptInventory, nItemX, nItemY, bWidth, bHeight, bPage, nRecord, dwClient);
 }
@@ -617,10 +637,12 @@ void __stdcall INVENTORYRemoveItemAt(PTINVENTORY ptInventory, int nX, int nY, in
 	int nItemX, nItemY;
 	BYTE bWidth, bHeight;
 
+	nItemX = -1;
+	nItemY = -1;
 	hItem = INVENTORYGetItemAt(ptInventory, nX, nY, &nItemX, &nItemY, nRecord, bPage);
-#line 904
+#line 932
 	D2ASSERT(hItem);
-#line 906
+#line 934
 	ITEMSGetTypeInvWidthHeight(hItem, &bWidth, &bHeight, D2_THIS_FILE, __LINE__);
 	INVENTORYClearItemRect(ptInventory, nItemX, nItemY, bWidth, bHeight, bPage, nRecord, dwClient);
 }
@@ -631,9 +653,9 @@ void __stdcall INVENTORYClearGrid(PTINVENTORY ptInventory)
 	HUNIT *phCell;
 	int i;
 
-#line 916
+#line 944
 	D2ASSERT(ptInventory);
-#line 917
+#line 945
 	D2ASSERT(ptInventory->ptLocInfo);
 	ptLocInfo = ptInventory->ptLocInfo;
 	phCell = &ptLocInfo->ahGrid[0][0][0];
@@ -644,7 +666,7 @@ static __inline BOOL INVENTORYGetItemSize(HUNIT hItem, BYTE *pbWidth, BYTE *pbHe
 {
 	if (hItem == NULL)
 		return FALSE;
-#line 979
+#line 1007
 	ITEMSGetTypeInvWidthHeight(hItem, pbWidth, pbHeight, D2_THIS_FILE, __LINE__);
 	return TRUE;
 }
@@ -667,7 +689,7 @@ HUNIT __stdcall INVENTORYGetItemAt(PTINVENTORY ptInventory, int nCurrRow, int nC
 	if (ptInventory)
 	{
 		D2ASSERT(ptInventory);
-#line 963
+#line 991
 		D2ASSERT(ptInventory->ptLocInfo);
 		for (y = 0; y < tInvStats.bCols; y++)
 		{
@@ -696,9 +718,9 @@ BOOL __stdcall INVENTORYSetLocSlot(PTINVENTORY ptInventory, HUNIT hValue, int nI
 
 	if (hValue == NULL)
 		return FALSE;
-#line 1005
+#line 1033
 	D2ASSERT(ptInventory);
-#line 1006
+#line 1034
 	D2ASSERT(ptInventory->ptLocInfo);
 	ptLocInfo = ptInventory->ptLocInfo;
 	if (ptLocInfo->ahSlot00[nIndex] != NULL)
@@ -711,9 +733,9 @@ void __stdcall INVENTORYClearLocSlot(PTINVENTORY ptInventory, int nIndex)
 {
 	PTLOCINFO ptLocInfo;
 
-#line 1022
+#line 1050
 	D2ASSERT(ptInventory);
-#line 1023
+#line 1051
 	D2ASSERT(ptInventory->ptLocInfo);
 	ptLocInfo = ptInventory->ptLocInfo;
 	ptLocInfo->ahSlot00[nIndex] = NULL;
@@ -725,9 +747,9 @@ DWORD __stdcall INVENTORYGetEquipField(DWORD dwPlayer, PTINVENTORY ptInventory, 
 	PTLOCINFO ptLocInfo;
 	DWORD dwSlotVal;
 	dwClass = (D2CommonINVENTORYTestCanEquipSlot(dwPlayer, ptInventory) == 2) ? 1 : 0;
-#line 1037
+#line 1065
 	D2ASSERT(ptInventory);
-#line 1038
+#line 1066
 	D2ASSERT(ptInventory->ptLocInfo);
 	ptLocInfo = ptInventory->ptLocInfo;
 	if (*pdwOut == 0)
@@ -759,16 +781,16 @@ BOOL __stdcall INVENTORYTestEquipCompat(PTINVENTORY hInventory, DWORD dwWeaponCl
 	PTLOCINFO ptLocInfo;
 	HUNIT hSlot;
 
-#line 1058
+#line 1086
 	D2ASSERT(hInventory);
 	ptInventory = hInventory;
-#line 1085
+#line 1113
 	D2ASSERT(ptInventory->ptLocInfo);
 	ptLocInfo = ptInventory->ptLocInfo;
 	hSlot = ptLocInfo->ahSlot00[5];
 	if (D2CommonITEMSTestEffectsActive(hSlot) != 0 && D2CommonITEMSTestTypeWClassEqual(hSlot, dwWeaponClass) != 0)
 		return TRUE;
-#line 1085
+#line 1113
 	D2ASSERT(ptInventory->ptLocInfo);
 	ptLocInfo = ptInventory->ptLocInfo;
 	hSlot = ptLocInfo->ahSlot00[4];
@@ -781,9 +803,9 @@ HUNIT __stdcall INVENTORYGetLocSlot(PTINVENTORY ptInventory, int nIndex)
 {
 	PTLOCINFO ptLocInfo;
 
-#line 1084
+#line 1112
 	D2ASSERT(ptInventory);
-#line 1085
+#line 1113
 	D2ASSERT(ptInventory->ptLocInfo);
 	ptLocInfo = ptInventory->ptLocInfo;
 	return ptLocInfo->ahSlot00[nIndex];
@@ -791,7 +813,7 @@ HUNIT __stdcall INVENTORYGetLocSlot(PTINVENTORY ptInventory, int nIndex)
 
 static PTLOCINFO INVENTORYGetLocInfoChecked(PTINVENTORY ptInventory)
 {
-#line 1085
+#line 1113
 	D2ASSERT(ptInventory->ptLocInfo);
 	return ptInventory->ptLocInfo;
 }
@@ -803,7 +825,7 @@ static HUNIT INVENTORYScanAcceptedSlot(PTINVENTORY ptInventory)
 	PTINVLISTNODE hFound;
 	int i;
 
-#line 1096
+#line 1124
 	D2ASSERT(ptInventory->ptLocInfo);
 	for (i = 0; i < (int)arrsize(ptInventory->ptLocInfo->ahSlot00); i++)
 	{
@@ -827,7 +849,7 @@ HUNIT __stdcall INVENTORYFindEquippedMatch(PTINVENTORY ptInventory)
 	PTINVLISTNODE hFound;
 	int i;
 
-#line 1095
+#line 1123
 	D2ASSERT(ptInventory);
 	D2ASSERT(ptInventory->ptLocInfo);
 	for (i = 0; i < (int)arrsize(ptInventory->ptLocInfo->ahSlot00); i++)
@@ -853,9 +875,9 @@ HUNIT __stdcall INVENTORYGetBodyLocItem(PTINVENTORY ptInventory, int nLoc)
 	int i;
 
 	hFound = NULL;
-#line 1119
+#line 1147
 	D2ASSERT(ptInventory);
-#line 1120
+#line 1148
 	D2ASSERT(ptInventory->ptLocInfo);
 	hAccepted = INVENTORYScanAcceptedSlot(ptInventory);
 	for (i = 0; i < (int)arrsize(ptInventory->ptLocInfo->ahSlot00); i++)
@@ -896,11 +918,11 @@ int __stdcall INVENTORYFindSlotIndex(PTINVENTORY ptInventory, HUNIT hItem)
 	PTLOCINFO ptLocInfo;
 	int i;
 
-#line 1155
+#line 1183
 	D2ASSERT(hItem);
-#line 1157
+#line 1185
 	D2ASSERT(ptInventory);
-#line 1158
+#line 1186
 	D2ASSERT(ptInventory->ptLocInfo);
 	ptLocInfo = ptInventory->ptLocInfo;
 	for (i = 0; i < (int)arrsize(ptLocInfo->ahSlot00); i++)
@@ -913,14 +935,14 @@ int __stdcall INVENTORYFindSlotIndex(PTINVENTORY ptInventory, HUNIT hItem)
 
 void __stdcall INVENTORYSetCursorItem(PTINVENTORY ptInventory, DWORD dwValue)
 {
-#line 1175
+#line 1203
 	D2ASSERT(ptInventory);
 	ptInventory->dwCursorItem = dwValue;
 }
 
 DWORD __stdcall INVENTORYGetCursorItem(PTINVENTORY ptInventory)
 {
-#line 1186
+#line 1214
 	D2ASSERT(ptInventory);
 	return ptInventory->dwCursorItem;
 }
@@ -932,7 +954,7 @@ HUNIT __stdcall INVENTORYFindGridStack(PTINVENTORY ptInventory, DWORD dwWantedKi
 	int nLevel, nMaxLevel;
 
 	fPastExclude = FALSE;
-#line 1200
+#line 1228
 	D2ASSERT(ptInventory);
 	ptNode = ptInventory->ptFirstItemNode;
 	while (ptNode != NULL)
@@ -950,9 +972,9 @@ HUNIT __stdcall INVENTORYFindGridStack(PTINVENTORY ptInventory, DWORD dwWantedKi
 			return NULL;
 		if (ptNode->dwCategory == 1 && fPastExclude)
 		{
-#line 1212
+#line 1240
 			if (D2CommonITEMSGetType(ptNode->hItem) == dwWantedKind)
-#line 1218
+#line 1246
 			{
 				if (D2CommonStatsUnitGetValue(ptNode->hItem, 70) < (int)D2CommonITEMSGetTypeMaxStack(ptNode->hItem))
 				{
@@ -973,7 +995,7 @@ HUNIT __stdcall INVENTORYFindEquippedStack(PTINVENTORY ptInventory, DWORD dwWant
 	int nLevel, nMaxLevel;
 
 	fPastExclude = FALSE;
-#line 1232
+#line 1260
 	D2ASSERT(ptInventory);
 	ptNode = ptInventory->ptFirstItemNode;
 	while (ptNode != NULL)
@@ -991,9 +1013,9 @@ HUNIT __stdcall INVENTORYFindEquippedStack(PTINVENTORY ptInventory, DWORD dwWant
 			return NULL;
 		if (ptNode->dwCategory == 3 && fPastExclude)
 		{
-#line 1244
+#line 1272
 			if (D2CommonITEMSGetType(ptNode->hItem) == dwWantedKind)
-#line 1250
+#line 1278
 			{
 				if (D2CommonStatsUnitGetValue(ptNode->hItem, 70) < (int)D2CommonITEMSGetTypeMaxStack(ptNode->hItem))
 					return ptNode->hItem;
@@ -1012,7 +1034,7 @@ HUNIT __stdcall INVENTORYFindGridBook(PTINVENTORY ptInventory, HUNIT hItem2, HUN
 	int nLevel, nMaxLevel;
 
 	fPastExclude = FALSE;
-#line 1263
+#line 1291
 	D2ASSERT(ptInventory);
 	ptNode = ptInventory->ptFirstItemNode;
 	while (ptNode != NULL)
@@ -1030,9 +1052,9 @@ HUNIT __stdcall INVENTORYFindGridBook(PTINVENTORY ptInventory, HUNIT hItem2, HUN
 			return NULL;
 		if (ptNode->dwCategory == 1 && fPastExclude)
 		{
-#line 1275
+#line 1303
 			if (D2CommonITEMSGetType(ptNode->hItem) == 18)
-#line 1281
+#line 1309
 			{
 
 				if (D2CommonITEMSDataGetMagicSuffixAt(ptNode->hItem, 0) == D2CommonITEMSDataGetMagicSuffixAt(hItem2, 0))
@@ -1058,9 +1080,9 @@ int __stdcall INVENTORYCountFreeCells(HUNIT hUnit)
 	int x, y;
 
 	ptInventory = (PTINVENTORY)hUnit->ptInventory;
-#line 1294
+#line 1322
 	D2ASSERT(ptInventory);
-#line 1295
+#line 1323
 	D2ASSERT(ptInventory->ptLocInfo);
 	nFree = 0;
 	DWORD dwRecord = UnitGetInvRecordIndex(hUnit, 0);
@@ -1078,9 +1100,9 @@ int __stdcall INVENTORYCountFreeCells(HUNIT hUnit)
 
 static void INVENTORYSetBeltSlot(PTINVENTORY ptInventory, HUNIT hItem, int nSlot)
 {
-#line 1324
+#line 1352
 	D2ASSERT(ptInventory);
-#line 1325
+#line 1353
 	D2ASSERT(ptInventory->ptLocInfo);
 	UnitSetX(hItem, (DWORD)nSlot);
 	ptInventory->ptLocInfo->ahSlot[nSlot] = hItem;
@@ -1092,13 +1114,13 @@ BOOL __stdcall INVENTORYPlaceBeltItem(PTINVENTORY ptInventory, HUNIT hItem, int 
 
 	if (hItem == NULL || nSlot == -1)
 		return FALSE;
-#line 1343
+#line 1371
 	D2ASSERT(ptInventory);
-#line 1344
+#line 1372
 	D2ASSERT(ptInventory->ptLocInfo);
 	if (!ITEMSGetTypeBelt(hItem))
 		return FALSE;
-#line 1349
+#line 1377
 	ITEMSGetTypeInvWidthHeight(hItem, &bWidth, &bHeight, D2_THIS_FILE, __LINE__);
 	if (ptInventory->ptLocInfo->ahSlot[nSlot] != NULL)
 		return FALSE;
@@ -1112,9 +1134,9 @@ BOOL __stdcall INVENTORYPlaceBeltItem(PTINVENTORY ptInventory, HUNIT hItem, int 
 
 void __stdcall INVENTORYClearBeltSlot(PTINVENTORY ptInventory, int nSlot)
 {
-#line 1366
+#line 1394
 	D2ASSERT(ptInventory);
-#line 1367
+#line 1395
 	D2ASSERT(ptInventory->ptLocInfo);
 	ptInventory->ptLocInfo->ahSlot[nSlot] = NULL;
 }
@@ -1129,7 +1151,7 @@ DWORD __stdcall INVENTORYTestItemFits(PTINVENTORY ptInventory, HUNIT hItem)
 	ptStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(hItem->dwClassId);
 	if (ptStats->code == 543388521 || ptStats->code == 543388532)
 		return FALSE;
-#line 1401
+#line 1429
 	D2ASSERT(ptInventory->ptLocInfo);
 	for (i = 0; i < 4; i++)
 	{
@@ -1150,11 +1172,11 @@ BOOL __stdcall INVENTORYFindBeltSlot(PTINVENTORY ptInventory, HUNIT hItem, int *
 
 	if (hItem == NULL ? TRUE : *pnSlot == -1)
 		return FALSE;
-#line 1433
+#line 1461
 	D2ASSERT(ptInventory);
-#line 1434
+#line 1462
 	D2ASSERT(ptInventory->ptLocInfo);
-#line 1436
+#line 1464
 	ITEMSGetTypeInvWidthHeight(hItem, &bWidth, &bHeight, D2_THIS_FILE, __LINE__);
 	if (bWidth != 1 || bHeight != 1)
 		return FALSE;
@@ -1212,7 +1234,7 @@ HUNIT __stdcall INVENTORYGetBeltSlot(PTINVENTORY ptInventory, int nSlot)
 	HUNIT hSlot;
 
 	if (!(ptInventory == NULL)) {
-#line 1526
+#line 1554
 		D2ASSERT(ptInventory->ptLocInfo);
 		hSlot = ptInventory->ptLocInfo->ahSlot[nSlot];
 		return (hSlot != (HUNIT)-1) ? hSlot : NULL; }
@@ -1226,12 +1248,12 @@ BOOL __stdcall INVENTORYGetBeltSlotFor(PTINVENTORY ptInventory, HUNIT hItem, int
 
 	if (hItem == NULL || nSlot == -1)
 		return FALSE;
-#line 1550
+#line 1578
 	D2ASSERT(ptInventory);
 	ptItemStats = (PTITEMSTXT)D2CommonItemTblsGetItemStats(hItem->dwClassId);
 	if (ptItemStats->useable != 1 || ptItemStats->belt != 1)
 		return FALSE;
-#line 1559
+#line 1587
 	ITEMSGetTypeInvWidthHeight(hItem, &bWidth, &bHeight, D2_THIS_FILE, __LINE__);
 	if (bWidth != 1 || bHeight != 1)
 		return FALSE;
@@ -1243,7 +1265,7 @@ BOOL __stdcall INVENTORYFindShieldInHands(PTINVENTORY ptInventory, HUNIT *phItem
 {
 	HUNIT hSlot;
 
-#line 1573
+#line 1601
 	D2ASSERT(ptInventory);
 	if (phItem != NULL)
 		*phItem = NULL;
@@ -1269,16 +1291,16 @@ BOOL __stdcall INVENTORYGetWeapon(PTINVENTORY ptInventory, HUNIT *phItem, int *p
 	HUNIT hAccepted;
 	HUNIT hSlot;
 
-#line 1607
+#line 1635
 	D2ASSERT(ptInventory);
 	*pfPrimaryWeapon = FALSE;
 	hAccepted = INVENTORYScanAcceptedSlot(ptInventory);
 	hSlot = INVENTORYGetLocInfoChecked(ptInventory)->ahSlot00[4];
 	if (ITEMSTestEffectsActive(hSlot))
 	{
-#line 1616
+#line 1644
 		ITEMSGetType(hSlot);
-#line 1614
+#line 1642
 		if (ITEMSIsA(hSlot, 45))
 		{
 			*phItem = hSlot;
@@ -1291,9 +1313,9 @@ BOOL __stdcall INVENTORYGetWeapon(PTINVENTORY ptInventory, HUNIT *phItem, int *p
 	hSlot = INVENTORYGetLocInfoChecked(ptInventory)->ahSlot00[5];
 	if (ITEMSTestEffectsActive(hSlot))
 	{
-#line 1632
+#line 1660
 		ITEMSGetType(hSlot);
-#line 1627
+#line 1655
 		if (ITEMSIsA(hSlot, 45))
 		{
 			*phItem = hSlot;
@@ -1311,12 +1333,12 @@ BOOL __stdcall INVENTORYTestTorsoArmorWorn(PTINVENTORY ptInventory)
 {
 	HUNIT hSlot;
 
-#line 1655
+#line 1683
 	D2ASSERT(ptInventory);
 	hSlot = INVENTORYGetLocInfoChecked(ptInventory)->ahSlot00[3];
-#line 1659
+#line 1687
 	if (hSlot != NULL && ITEMSGetType(hSlot) == 3)
-#line 1658
+#line 1686
 		return TRUE;
 	return FALSE;
 }
@@ -1326,9 +1348,9 @@ BOOL __stdcall INVENTORYTestSlotFits(PTINVENTORY ptInventory, DWORD dwItem, int 
 	HUNIT hSlotItem;
 	DWORD dwScratch1, dwScratch2;
 
-#line 1084
+#line 1112
 	D2ASSERT(ptInventory);
-#line 1085
+#line 1113
 	D2ASSERT(ptInventory->ptLocInfo);
 	hSlotItem = ptInventory->ptLocInfo->ahSlot00[nSlotIndex];
 	if (!(hSlotItem == NULL)) {
@@ -1340,14 +1362,14 @@ BOOL __stdcall INVENTORYTestSlotFits(PTINVENTORY ptInventory, DWORD dwItem, int 
 
 void * __stdcall INVENTORYGetCategoryListHead(PTINVENTORY ptInventory)
 {
-#line 1693
+#line 1721
 	D2ASSERT(ptInventory);
 	return ptInventory->ptFirstItemNode;
 }
 
 void * __stdcall INVENTORYGetCategoryListHeadAlt(PTINVENTORY ptInventory)
 {
-#line 1703
+#line 1731
 	D2ASSERT(ptInventory);
 	return ptInventory->ptFirstItemNode;
 }
@@ -1356,12 +1378,12 @@ void __stdcall INVENTORYClearCategoryList(PTINVENTORY ptInventory)
 {
 	struct INVFREECHAINA *ptNode, *ptNext;
 
-#line 1713
+#line 1741
 	D2ASSERT(ptInventory);
 	for (ptNode = ptInventory->ptFirstItemNode; ptNode != NULL; ptNode = ptNext)
 	{
 		ptNext = ptNode->ptNext;
-#line 1717
+#line 1745
 		D2FREEPOOL(ptInventory->pPool, ptNode);
 	}
 	ptInventory->ptFirstItemNode = NULL;
@@ -1370,7 +1392,7 @@ void __stdcall INVENTORYClearCategoryList(PTINVENTORY ptInventory)
 
 void * __stdcall INVENTORYGetDeltaListHead(PTINVENTORY ptInventory)
 {
-#line 1730
+#line 1758
 	D2ASSERT(ptInventory);
 	return ptInventory->ptFirstDeltaNode;
 }
@@ -1379,12 +1401,12 @@ void __stdcall INVENTORYClearDeltaList(PTINVENTORY ptInventory)
 {
 	struct INVFREECHAINB *ptNode, *ptNext;
 
-#line 1740
+#line 1768
 	D2ASSERT(ptInventory);
 	for (ptNode = ptInventory->ptFirstDeltaNode; ptNode != NULL; ptNode = ptNext)
 	{
 		ptNext = ptNode->ptNext;
-#line 1744
+#line 1772
 		D2FREEPOOL(ptInventory->pPool, ptNode);
 	}
 	ptInventory->ptFirstDeltaNode = NULL;
@@ -1395,7 +1417,7 @@ BOOL __stdcall INVENTORYTestHasDeltaKey(PTINVENTORY ptInventory, DWORD dwItemId)
 {
 	struct INVFREECHAINB *ptNode;
 
-#line 1758
+#line 1786
 	D2ASSERT(ptInventory);
 	for (ptNode = ptInventory->ptFirstDeltaNode; ptNode != NULL; ptNode = ptNode->ptNext)
 	{
@@ -1415,7 +1437,7 @@ void __stdcall INVENTORYAddDeltaNode(PTINVENTORY ptInventory, HUNIT hItem)
 	if (hItem == NULL)
 		return;
 	dwItemId = hItem->dwId;
-#line 1758
+#line 1786
 	D2ASSERT(ptInventory);
 	for (ptNode = ptInventory->ptFirstDeltaNode; ptNode != NULL; ptNode = ptNode->ptNext)
 	{
@@ -1423,9 +1445,9 @@ void __stdcall INVENTORYAddDeltaNode(PTINVENTORY ptInventory, HUNIT hItem)
 			return;
 	}
 	ptOldTail = ptInventory->ptLastDeltaNode;
-#line 1792
+#line 1820
 	ptInvDeltaNode = (struct INVFREECHAINB *)D2ALLOCPOOL(ptInventory->pPool, sizeof(struct INVFREECHAINB));
-#line 1793
+#line 1821
 	D2ASSERT(ptInvDeltaNode);
 	memset(ptInvDeltaNode, 0, sizeof(struct INVFREECHAINB));
 	ptInvDeltaNode->dwItemId = hItem->dwId;
@@ -1437,11 +1459,11 @@ void __stdcall INVENTORYAddDeltaNode(PTINVENTORY ptInventory, HUNIT hItem)
 	else
 		ptOldTail->ptNext = ptInvDeltaNode;
 }
-#line 1804
+#line 1832
 
 DWORD __stdcall INVENTORYGetCategoryListCount(PTINVENTORY ptInventory)
 {
-#line 1811
+#line 1839
 	D2ASSERT(ptInventory);
 	return ptInventory->nEntries;
 }
@@ -1452,7 +1474,7 @@ HUNIT __stdcall INVENTORYFindGridItemByType(PTINVENTORY ptInventory, DWORD dwIte
 	BOOL fPastExclude;
 
 	fPastExclude = FALSE;
-#line 1825
+#line 1853
 	D2ASSERT(ptInventory);
 	ptNode = ptInventory->ptFirstItemNode;
 	while (ptNode != NULL)
@@ -1470,9 +1492,9 @@ HUNIT __stdcall INVENTORYFindGridItemByType(PTINVENTORY ptInventory, DWORD dwIte
 			return NULL;
 		if (ptNode->dwCategory == 1 && fPastExclude)
 		{
-#line 1837
+#line 1865
 			if (ITEMSGetType(ptNode->hItem) == dwItemType && ITEMSDataGetPage(ptNode->hItem) == 0)
-#line 1843
+#line 1871
 				return ptNode->hItem;
 		}
 		ptNode = ptNode->ptNext;
@@ -1486,7 +1508,7 @@ HUNIT __stdcall INVENTORYFindEquippedByType(PTINVENTORY ptInventory, DWORD dwIte
 	BOOL fPastExclude;
 
 	fPastExclude = FALSE;
-#line 1857
+#line 1885
 	D2ASSERT(ptInventory);
 	ptNode = ptInventory->ptFirstItemNode;
 	while (ptNode != NULL)
@@ -1504,9 +1526,9 @@ HUNIT __stdcall INVENTORYFindEquippedByType(PTINVENTORY ptInventory, DWORD dwIte
 			return NULL;
 		if (ptNode->dwCategory == 3 && fPastExclude)
 		{
-#line 1869
+#line 1897
 			if (ITEMSGetType(ptNode->hItem) == dwItemType)
-#line 1875
+#line 1903
 				return ptNode->hItem;
 		}
 		ptNode = ptNode->ptNext;
@@ -1522,7 +1544,7 @@ HUNIT __stdcall INVENTORYFindEquippedByCode(PTINVENTORY ptInventory, DWORD dwCod
 	DWORD dwOutVal;
 
 	fPastExclude = FALSE;
-#line 1889
+#line 1917
 	D2ASSERT(ptInventory);
 	ptNode = ptInventory->ptFirstItemNode;
 	while (ptNode != NULL)
@@ -1541,7 +1563,7 @@ HUNIT __stdcall INVENTORYFindEquippedByCode(PTINVENTORY ptInventory, DWORD dwCod
 		if (ptNode->dwCategory == 3 && fPastExclude)
 		{
 			ptStats = D2CommonItemTblsFindItemByCode(dwCode, &dwOutVal);
-#line 1903
+#line 1931
 			D2ASSERT(ptStats);
 			if (ptNode->hItem->dwClassId == dwOutVal)
 				return ptNode->hItem;
@@ -1557,7 +1579,7 @@ DWORD __stdcall INVENTORYCountEquippedSetItems(PTINVENTORY ptInventory, DWORD dw
 	DWORD dwCount;
 
 	dwCount = 0;
-#line 1923
+#line 1951
 	D2ASSERT(ptInventory);
 	for (ptNode = ptInventory->ptFirstItemNode; ptNode != NULL; ptNode = ptNode->ptNext)
 	{
@@ -1573,9 +1595,9 @@ void __stdcall INVENTORYOfferAddDelta(PTINVENTORY hInventory, HUNIT hAddItem)
 	PTINVLISTNODE hFoundSlotNode;
 	HUNIT hSlotItem;
 
-#line 1945
+#line 1973
 	D2ASSERT(hInventory);
-#line 1946
+#line 1974
 	D2ASSERT(hAddItem);
 	if (ITEMSIsA(hAddItem, 45) == 0)
 		return;
@@ -1584,7 +1606,7 @@ void __stdcall INVENTORYOfferAddDelta(PTINVENTORY hInventory, HUNIT hAddItem)
 	{
 		return;
 	}
-#line 1957
+#line 1985
 	D2ASSERT(hInvList);
 	if (D2CommonITEMSTestEffectsActive(hAddItem) != 0)
 	{
@@ -1594,9 +1616,9 @@ void __stdcall INVENTORYOfferAddDelta(PTINVENTORY hInventory, HUNIT hAddItem)
 			D2CommonINVENTORYNodeSetAcceptedIfWeapon(hInvList, 1);
 			return;
 		}
-#line 1971
+#line 1999
 		if (ITEMSGetType(hSlotItem) == 38)
-#line 1967
+#line 1995
 		{
 			D2CommonINVENTORYNodeSetAcceptedIfWeapon(hInvList, 1);
 			hFoundSlotNode = INVENTORYListFindNode(hInventory, hSlotItem);
@@ -1615,9 +1637,9 @@ void __stdcall INVENTORYOfferRemoveDelta(PTINVENTORY hInventory, HUNIT hRemoveIt
 	HUNIT hBrokeOnItem;
 	int nCategory;
 
-#line 1997
+#line 2025
 	D2ASSERT(hInventory);
-#line 1998
+#line 2026
 	D2ASSERT(hRemoveItem);
 	if (!(ITEMSIsA(hRemoveItem, 45) == 0))
 	{
@@ -1641,7 +1663,7 @@ void __stdcall INVENTORYOfferRemoveDelta(PTINVENTORY hInventory, HUNIT hRemoveIt
 		if (D2CommonITEMSTestEffectsActive(hSlotItem) == 0)
 			return;
 		hInvList = INVENTORYListFindNode(hInventory, hSlotItem);
-#line 2027
+#line 2055
 		D2ASSERT(hInvList);
 		D2CommonINVENTORYNodeSetAcceptedIfWeapon(hInvList, 1); }
 }
@@ -1650,9 +1672,9 @@ int __stdcall INVENTORYTestCanEquipSlot(HUNIT hPlayer, PTINVENTORY ptInventory)
 {
 	HUNIT hSlot5, hSlot4;
 
-#line 1084
+#line 1112
 	D2ASSERT(ptInventory);
-#line 1085
+#line 1113
 	D2ASSERT(ptInventory->ptLocInfo);
 	hSlot5 = ptInventory->ptLocInfo->ahSlot00[5];
 	hSlot4 = ptInventory->ptLocInfo->ahSlot00[4];
@@ -1683,14 +1705,14 @@ int __stdcall INVENTORYTestCanEquipSlot(HUNIT hPlayer, PTINVENTORY ptInventory)
 
 void __stdcall INVENTORYSetOwnerId(PTINVENTORY ptInventory, DWORD dwValue)
 {
-#line 2084
+#line 2112
 	D2ASSERT(ptInventory);
 	ptInventory->dwOwnerId = dwValue;
 }
 
 DWORD __stdcall INVENTORYGetOwnerId(PTINVENTORY ptInventory)
 {
-#line 2094
+#line 2122
 	D2ASSERT(ptInventory);
 	return ptInventory->dwOwnerId;
 }
@@ -1700,12 +1722,12 @@ void __stdcall INVENTORYAppendTrackedNode(PTINVENTORY ptInventory, DWORD dwKey, 
 	struct INVFREECHAINC *ptNewNode;
 	struct INVFREECHAINC *ptOldHead, *ptOldTail;
 
-#line 2104
+#line 2132
 	D2ASSERT(ptInventory);
 	ptOldTail = ptInventory->ptLastTrackedNode;
-#line 2106
+#line 2134
 	ptNewNode = (struct INVFREECHAINC *)D2ALLOCPOOL(ptInventory->pPool, sizeof(struct INVFREECHAINC));
-#line 2107
+#line 2135
 	D2ASSERT(ptNewNode);
 	memset(ptNewNode, 0, sizeof(struct INVFREECHAINC));
 	ptNewNode->dwKind = dwKind;
@@ -1725,7 +1747,7 @@ BOOL __stdcall INVENTORYRemoveTrackedNode(PTINVENTORY ptInventory, DWORD dwKey, 
 {
 	struct INVFREECHAINC *ptNode, *ptPrev, *ptNext;
 
-#line 2134
+#line 2162
 	D2ASSERT(ptInventory);
 	ptPrev = NULL;
 	for (ptNode = ptInventory->ptFirstTrackedNode; ptNode != NULL; ptNode = ptNode->ptNext)
@@ -1746,7 +1768,7 @@ BOOL __stdcall INVENTORYRemoveTrackedNode(PTINVENTORY ptInventory, DWORD dwKey, 
 					ptInventory->ptLastTrackedNode = ptPrev; }
 			if (ptNode->dwKind != 0)
 				ptInventory->dwNumCorpses--;
-#line 2161
+#line 2189
 			D2FREEPOOL(ptInventory->pPool, ptNode);
 			return TRUE;
 		}
@@ -1757,7 +1779,7 @@ BOOL __stdcall INVENTORYRemoveTrackedNode(PTINVENTORY ptInventory, DWORD dwKey, 
 
 void * __stdcall INVENTORYGetTrackedListHead(PTINVENTORY ptInventory)
 {
-#line 2177
+#line 2205
 	D2ASSERT(ptInventory);
 	return ptInventory->ptFirstTrackedNode;
 }
@@ -1767,12 +1789,12 @@ void __stdcall INVENTORYFreeTrackedList(PTINVENTORY ptInventory)
 	struct INVFREECHAINC *ptNode;
 	struct INVFREECHAINC *ptNext;
 
-#line 2187
+#line 2215
 	D2ASSERT(ptInventory);
 	for (ptNode = ptInventory->ptFirstTrackedNode; ptNode != NULL; ptNode = ptNext)
 	{
 		ptNext = ptNode->ptNext;
-#line 2191
+#line 2219
 		D2FREEPOOL(ptInventory->pPool, ptNode);
 	}
 	ptInventory->ptFirstTrackedNode = NULL;
@@ -1781,7 +1803,7 @@ void __stdcall INVENTORYFreeTrackedList(PTINVENTORY ptInventory)
 
 DWORD __stdcall INVENTORYGetTrackedListCount(PTINVENTORY ptInventory)
 {
-#line 2204
+#line 2232
 	D2ASSERT(ptInventory);
 	return ptInventory->dwNumCorpses;
 }
@@ -1839,7 +1861,7 @@ static void INVENTORYGetItemArmTypes(HUNIT hItem, BYTE *pbArmTypes)
 	if (hItem != NULL)
 	{
 		ptStats = (PTITEMSTXT)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 2555
+#line 2583
 		D2ASSERT(ptStats);
 		pbSrc = &ptStats->rArm;
 		for (i = 0; i < 6; i++)
@@ -1868,7 +1890,7 @@ static void INVENTORYWriteSaveHeaderBodyItem(HUNIT hUnit, PTSAVEHEADER ptSaveHea
 	hLoc6 = INVENTORYGetBodyLocItem(ptInventory, 6);
 	dwCode = hItem->dwClassId;
 	ptItemStats = (PTITEMSTXT)D2CommonItemTblsGetItemStats(dwCode);
-#line 2772
+#line 2800
 	D2ASSERT(ptItemStats);
 	bSlot = ITEMSGetTypeComponent(hItem);
 	dwCode = (ptItemStats->alternategfx != 0) ? ptItemStats->alternategfx : ptItemStats->code;
@@ -1883,7 +1905,7 @@ static void INVENTORYWriteSaveHeaderBodyItem(HUNIT hUnit, PTSAVEHEADER ptSaveHea
 	}
 	if (!dwIndex)
 	{
-#line 2790
+#line 2818
 		D2ASSERT(0);
 	}
 	if (hItem == hLoc5)
@@ -1919,7 +1941,7 @@ void __stdcall INVENTORYWriteSaveHeaderItems(HUNIT hUnit, PTSAVEHEADER ptSaveHea
 		if (hItem->dwMode != 1)
 			continue;
 		ptItemStats = (PTITEMSTXT)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 2847
+#line 2893
 		D2ASSERT(ptItemStats);
 		bCategory = ITEMSGetCategory(hItem);
 		if (bCategory == 1 || bCategory == 4 || bCategory == 5)
@@ -1939,7 +1961,7 @@ void __stdcall INVENTORYWriteSaveHeaderItems(HUNIT hUnit, PTSAVEHEADER ptSaveHea
 			{
 				if (dwIndex >= sgdwItemGfxCodeCount)
 				{
-#line 2909
+#line 2955
 					D2ASSERT(0);
 					break;
 				}
@@ -1969,11 +1991,11 @@ static void __fastcall INVENTORYWriteSaveHeaderWeapon(HUNIT hUnit, PTSAVEHEADER 
 	DWORD dwIndex;
 	DWORD dwGfx;
 
-#line 2661
+#line 2689
 	D2ASSERT(hUnit);
-#line 2662
+#line 2690
 	D2ASSERT(hItem);
-#line 2663
+#line 2691
 	D2ASSERT(ptSaveHeader);
 	bCategory = ITEMSGetCategory(hItem);
 	if (bCategory != 4 && bCategory != 5)
@@ -1990,7 +2012,7 @@ static void __fastcall INVENTORYWriteSaveHeaderWeapon(HUNIT hUnit, PTSAVEHEADER 
 		{
 			dwLoc5Code = hLoc5->dwClassId;
 			ptStats = (PTITEMSTXT)D2CommonItemTblsGetItemStats(dwLoc5Code);
-#line 2686
+#line 2714
 			D2ASSERT(ptStats);
 			dwLoc5Code = (ptStats->alternategfx != 0) ? ptStats->alternategfx : ptStats->code;
 			dwGfx = 0;
@@ -2004,14 +2026,14 @@ static void __fastcall INVENTORYWriteSaveHeaderWeapon(HUNIT hUnit, PTSAVEHEADER 
 			}
 			if (dwGfx == 0)
 			{
-#line 2705
+#line 2733
 				D2ASSERT(0);
 			}
 			ptSaveHeader->abComponentGfx[6] = (BYTE)dwGfx;
 		}
 		else
 		{
-#line 2718
+#line 2746
 			D2ASSERT(0);
 		}
 	}
@@ -2028,7 +2050,7 @@ static void __fastcall INVENTORYWriteSaveHeaderWeapon(HUNIT hUnit, PTSAVEHEADER 
 		}
 		if (dwGfx == 0)
 		{
-#line 2750
+#line 2778
 			D2ASSERT(0);
 		}
 		ptSaveHeader->abComponentGfx[5] = (BYTE)dwGfx;
@@ -2050,9 +2072,9 @@ static BOOL __fastcall INVENTORYTestHandsCompatible(HUNIT hUnit, HUNIT hItem, HU
 		return TRUE;
 	if (hOther == NULL)
 		return TRUE;
-#line 3008
+#line 3054
 	if ((ITEMSGetShoots(hItem) && ITEMSGetShoots(hItem) == ITEMSGetType(hOther))
-#line 3009
+#line 3055
 		|| (ITEMSGetShoots(hOther) && ITEMSGetShoots(hOther) == ITEMSGetType(hItem)))
 		return TRUE;
 	if (ITEMSGetQuiver(hItem) || ITEMSGetQuiver(hOther))
@@ -2167,11 +2189,11 @@ void __stdcall INVENTORYSoftReset(PTINVENTORY ptInventory)
 	for (ptNode = ptInventory->ptFirstItemNode; ptNode != NULL; ptNode = ptNext)
 	{
 		ptNext = ptNode->ptNext;
-#line 3173
+#line 3219
 		D2FREEPOOL(ptInventory->pPool, ptNode);
 		ptInventory->nEntries--;
 	}
-#line 3177
+#line 3223
 	D2ASSERTMSG(ptInventory->nEntries == 0, "ptInventory->tInventoryList.nEntries == 0");
 	ptInventory->ptFirstItemNode = NULL;
 	ptInventory->ptLastItemNode = NULL;
@@ -2203,11 +2225,11 @@ static __inline BOOL INVENTORYMarkTradeItem(PTINVENTORY ptInventory, HUNIT hUnit
 		return FALSE;
 	if (nY >= tGrid.bCols)
 		return FALSE;
-#line 3261
+#line 3307
 	D2ASSERT(ptInventory);
-#line 3262
+#line 3308
 	D2ASSERT(ptInventory->ptLocInfo);
-#line 3264
+#line 3310
 	ITEMSGetTypeInvWidthHeight(hItem, &bWidth, &bHeight, D2_THIS_FILE, __LINE__);
 	for (y = nY; y < nY + bHeight; y++)
 	{
@@ -2273,9 +2295,9 @@ static void __fastcall INVENTORYMarkUnitItems(PTINVENTORY ptInventory, HUNIT hUn
 	DWORD dwRecord = UnitGetInvRecordIndex(hUnit, 0);
 	D2CommonInvTblsGetGrid(dwRecord, &tGrid);
 	ptNode = (PTINVLISTNODE)INVENTORYGetCategoryListHead((PTINVENTORY)hUnit->ptInventory);
-#line 3211
+#line 3257
 	D2ASSERT(ptInventory);
-#line 3212
+#line 3258
 	D2ASSERT(ptInventory->ptLocInfo);
 	for (; ptNode != NULL; ptNode = INVENTORYNodeGetNext(ptNode))
 	{
@@ -2284,7 +2306,7 @@ static void __fastcall INVENTORYMarkUnitItems(PTINVENTORY ptInventory, HUNIT hUn
 			continue;
 		nX = (int)UnitGetX(hItem);
 		nY = (int)UnitGetY(hItem);
-#line 3222
+#line 3268
 		ITEMSGetTypeInvWidthHeight(hItem, &bWidth, &bHeight, D2_THIS_FILE, __LINE__);
 		for (y = nY; y < nY + bHeight; y++)
 		{

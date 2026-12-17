@@ -6,6 +6,7 @@
 #pragma pack(push, 1)
 struct INIT_PARAMS
 {
+	BOOL fExpansion;
 	BYTE bWindow;
 	BYTE b3dfx;
 	BYTE bOpenGL;

@@ -12,16 +12,29 @@ static const DWORD sgadwStrHashMix[16] =
 	0xD6057177, 0x904ECE93, 473432655, 0x98FD323B, 0xE3061AE7, 0xA39B0FA1, 0x9797F25F, 0xE4444563,
 };
 
+static const unsigned __int64 sgaqwStrHashMix[16] =
+{
+	0x486E26EEDCAA16B3, 0xE1918EEF202DAFDB, 0x341C7DC71C365303, 0x40EF2D3765FD5E49,
+	0xD6057177904ECE93, 0x1C38024F98FD323B, 0xE3061AE7A39B0FA1, 0x9797F25FE4444563,
+	0xCD2EC20C8DC1B898, 0x31759633799A306D, 0x8C2063852E6E9627, 0x79237D9973922C66,
+	0x8728628D28628824, 0x8F1F7E9625887795, 0x296E3281389C0D60, 0x6F4893CA61636542,
+};
+
 char *__stdcall SStrChr(const char *pszString, char chFind)
 {
+	const char *pchScan;
 	char ch;
 
-	ch = *pszString;
+	VALIDATEBEGIN;
+	VALIDATE(pszString);
+	VALIDATEEND;
+	pchScan = pszString;
+	ch = *pchScan;
 	while (ch)
 	{
 		if (ch == chFind)
-			return (char *)pszString;
-		ch = *++pszString;
+			return (char *)pchScan;
+		ch = *++pchScan;
 	}
 	return NULL;
 }
@@ -32,6 +45,9 @@ char *__stdcall SStrChrR(const char *pszString, char chFind)
 	const char *pchFound;
 	char ch;
 
+	VALIDATEBEGIN;
+	VALIDATE(pszString);
+	VALIDATEEND;
 	pchScan = pszString;
 	pchFound = NULL;
 	if (*pchScan)
@@ -50,6 +66,9 @@ char *__stdcall SStrChrR(const char *pszString, char chFind)
 
 char *__stdcall SStrChrAnyDirection(const char *pszString, char chFind, BOOL fReverse)
 {
+	VALIDATEBEGIN;
+	VALIDATE(pszString);
+	VALIDATEEND;
 	if (fReverse)
 		return SStrChrR(pszString, chFind);
 	return SStrChr(pszString, chFind);
@@ -57,11 +76,19 @@ char *__stdcall SStrChrAnyDirection(const char *pszString, char chFind, BOOL fRe
 
 int __stdcall SStrCmp(const char *pszString1, const char *pszString2, DWORD dwMaxLength)
 {
+	VALIDATEBEGIN;
+	VALIDATE(pszString1);
+	VALIDATE(pszString2);
+	VALIDATEENDVAL(pszString1 - pszString2);
 	return strncmp(pszString1, pszString2, dwMaxLength);
 }
 
 int __stdcall SStrCmpI(const char *pszString1, const char *pszString2, DWORD dwMaxLength)
 {
+	VALIDATEBEGIN;
+	VALIDATE(pszString1);
+	VALIDATE(pszString2);
+	VALIDATEENDVAL(pszString1 - pszString2);
 	return _strnicmp(pszString1, pszString2, dwMaxLength);
 }
 
@@ -77,6 +104,10 @@ DWORD __stdcall SStrCopy(char *pszDest, const char *pszSource, DWORD dwMaxLength
 	BOOL fDone;
 	BOOL fFull;
 
+	VALIDATEBEGIN;
+	VALIDATE(pszDest);
+	VALIDATE(pszSource);
+	VALIDATEEND;
 	if (!dwMaxLength)
 		return 0;
 	dwSource = (DWORD)pszSource;
@@ -192,59 +223,19 @@ DWORD __stdcall SStrCopy(char *pszDest, const char *pszSource, DWORD dwMaxLength
 	return dwEnd + nIndex - (DWORD)pszDest;
 }
 
-void __fastcall SStrDestroy(void)
-{
-}
-
 char *__stdcall SStrDup(const char *pszString)
 {
 	DWORD dwBytes;
 	char *pszCopy;
 
+	VALIDATEBEGIN;
+	VALIDATE(pszString);
+	VALIDATEEND;
 	dwBytes = SStrLen(pszString) + 1;
-#line 438
+#line 498
 	pszCopy = (char *)SMemAlloc(dwBytes, D2_THIS_FILE, __LINE__, 0);
 	SMemCopy(pszCopy, pszString, dwBytes);
 	return pszCopy;
-}
-
-DWORD __stdcall SStrHash(const char *pszString, DWORD dwFlags, DWORD dwSeed)
-{
-	DWORD dwHash;
-	DWORD dwMix;
-	DWORD dwChar;
-	const BYTE *pbScan;
-
-	dwHash = dwSeed;
-	if (!dwHash)
-		dwHash = 2146271213;
-	dwMix = 0xEEEEEEEE;
-	pbScan = (const BYTE *)pszString;
-	if ((BYTE)dwFlags & 1)
-	{
-		for (dwChar = *pbScan++; dwChar; dwChar = *pbScan++)
-		{
-			dwHash += dwMix;
-			dwHash ^= sgadwStrHashMix[dwChar >> 4] - sgadwStrHashMix[dwChar & 15];
-			dwMix += dwChar + (dwMix << 5) + dwHash + 3;
-		}
-	}
-	else
-	{
-		for (dwChar = *pbScan++; dwChar; dwChar = *pbScan++)
-		{
-			if (dwChar >= 'a' && dwChar <= 'z')
-				dwChar -= 32;
-			if (dwChar == '/')
-				dwChar = '\\';
-			dwHash += dwMix;
-			dwHash ^= sgadwStrHashMix[dwChar >> 4] - sgadwStrHashMix[dwChar & 15];
-			dwMix += dwChar + (dwMix << 5) + dwHash + 3;
-		}
-	}
-	if (!dwHash)
-		dwHash = 1;
-	return dwHash;
 }
 
 void __fastcall SStrInit(void)
@@ -272,6 +263,10 @@ void __fastcall SStrInitPowers(void)
 	}
 }
 
+void __fastcall SStrDestroy(void)
+{
+}
+
 DWORD __stdcall SStrLen(const char *pszString)
 {
 	const char *pchScan;
@@ -279,12 +274,15 @@ DWORD __stdcall SStrLen(const char *pszString)
 	DWORD dwTest;
 	DWORD dwMask;
 
+	VALIDATEBEGIN;
+	VALIDATE(pszString);
+	VALIDATEEND;
 	dwMask = 0xFFFFFFFF;
 	pchScan = pszString;
 	while ((DWORD)pchScan & 3)
 	{
 		if (!*pchScan)
-			return pchScan - pszString;
+			goto done;
 		pchScan++;
 	}
 	for (;;)
@@ -320,10 +318,11 @@ DWORD __stdcall SStrLen(const char *pszString)
 		}
 		sgdwStrScan = dwTest;
 	}
+done:
 	return pchScan - pszString;
 }
 
-void __stdcall SStrAppend(char *pszDest, const char *pszSource, DWORD dwMaxLength)
+DWORD __stdcall SStrAppend(char *pszDest, const char *pszSource, DWORD dwMaxLength)
 {
 	DWORD dwMask;
 	DWORD dwEnd;
@@ -331,31 +330,37 @@ void __stdcall SStrAppend(char *pszDest, const char *pszSource, DWORD dwMaxLengt
 	DWORD dwChars;
 	DWORD dwTest;
 	char ch;
-	BOOL fFound;
+	const char *pchScan;
+	BOOL fDone;
 	BOOL fFull;
 
+	VALIDATEBEGIN;
+	VALIDATE(pszDest);
+	VALIDATE(pszSource);
+	VALIDATEEND;
 	if (!dwMaxLength)
-		return;
+		return 0;
 	dwMask = 0xFFFFFFFF;
+	pchScan = pszDest;
 	dwEnd = (DWORD)pszDest + dwMaxLength - 1;
 	if (dwMaxLength != 2147483647)
 		*(char *)dwEnd = 0;
-	fFound = FALSE;
-	while ((DWORD)pszDest & 3)
+	fDone = FALSE;
+	while ((DWORD)pchScan & 3)
 	{
-		if (!*pszDest)
+		if (!*pchScan)
 		{
-			fFound = TRUE;
+			fDone = TRUE;
 			break;
 		}
-		pszDest++;
+		pchScan++;
 	}
-	if (!fFound)
+	if (!fDone)
 	{
 		for (;;)
 		{
-			dwChars = *(const DWORD *)pszDest;
-			pszDest += 4;
+			dwChars = *(const DWORD *)pchScan;
+			pchScan += 4;
 			dwMask -= dwChars;
 			dwTest = (dwChars + 2130640639) ^ dwMask;
 			dwMask |= dwChars;
@@ -364,84 +369,58 @@ void __stdcall SStrAppend(char *pszDest, const char *pszSource, DWORD dwMaxLengt
 				continue;
 			if (!(dwChars & 255))
 			{
-				pszDest -= 4;
+				pchScan -= 4;
 				break;
 			}
 			if (!((const BYTE *)&dwChars)[1])
 			{
-				pszDest -= 3;
+				pchScan -= 3;
 				break;
 			}
 			if (!(dwChars & 16711680))
 			{
-				pszDest -= 2;
+				pchScan -= 2;
 				break;
 			}
 			if (!(dwChars & 0xFF000000))
 			{
-				pszDest--;
+				pchScan--;
 				break;
 			}
 			sgdwStrScan = dwTest;
 		}
 	}
-	nIndex = (int)((DWORD)pszDest - dwEnd);
+	nIndex = (int)((DWORD)pchScan - dwEnd);
+	fDone = FALSE;
 	while (((DWORD)pszSource & 3) && nIndex)
 	{
 		ch = *pszSource;
 		pszSource++;
 		*(char *)(dwEnd + nIndex) = ch;
 		if (!ch)
-			return;
+		{
+			fDone = TRUE;
+			break;
+		}
 		nIndex++;
 	}
-	nIndex += 3;
-	if (nIndex < 0)
+	if (!fDone)
 	{
-		dwChars = *(const DWORD *)pszSource;
-		dwEnd -= 3;
-		pszSource += 4;
-		dwMask -= dwChars;
-		dwTest = (dwChars + 2130640639) ^ dwMask;
-		dwMask |= dwChars;
-		dwTest &= 0x81010101;
-		fFull = FALSE;
-		while (!dwTest)
+		nIndex += 3;
+		if (nIndex < 0)
 		{
-			*(DWORD *)(dwEnd + nIndex) = dwChars;
-			nIndex += 4;
-			if (nIndex >= 0)
-			{
-				fFull = TRUE;
-				break;
-			}
 			dwChars = *(const DWORD *)pszSource;
+			dwEnd -= 3;
 			pszSource += 4;
 			dwMask -= dwChars;
 			dwTest = (dwChars + 2130640639) ^ dwMask;
 			dwMask |= dwChars;
 			dwTest &= 0x81010101;
-		}
-		if (!fFull)
-		{
-			while (dwChars & 255)
+			fFull = FALSE;
+			while (!dwTest)
 			{
-				if (!((const BYTE *)&dwChars)[1])
-				{
-					*(WORD *)(dwEnd + nIndex) = (WORD)dwChars;
-					return;
-				}
-				if (!(dwChars & 16711680))
-				{
-					*(WORD *)(dwEnd + nIndex) = (WORD)dwChars;
-					*(char *)(dwEnd + nIndex + 2) = 0;
-					return;
-				}
 				*(DWORD *)(dwEnd + nIndex) = dwChars;
-				if (!(dwChars & 0xFF000000))
-					return;
 				nIndex += 4;
-				sgdwStrScan = dwTest;
 				if (nIndex >= 0)
 				{
 					fFull = TRUE;
@@ -449,26 +428,76 @@ void __stdcall SStrAppend(char *pszDest, const char *pszSource, DWORD dwMaxLengt
 				}
 				dwChars = *(const DWORD *)pszSource;
 				pszSource += 4;
+				dwMask -= dwChars;
+				dwTest = (dwChars + 2130640639) ^ dwMask;
+				dwMask |= dwChars;
+				dwTest &= 0x81010101;
 			}
 			if (!fFull)
 			{
-				*(char *)(dwEnd + nIndex) = (char)dwChars;
-				return;
+				while (dwChars & 255)
+				{
+					if (!((const BYTE *)&dwChars)[1])
+					{
+						*(WORD *)(dwEnd + nIndex) = (WORD)dwChars;
+						nIndex++;
+						fDone = TRUE;
+						break;
+					}
+					if (!(dwChars & 16711680))
+					{
+						*(WORD *)(dwEnd + nIndex) = (WORD)dwChars;
+						*(char *)(dwEnd + nIndex + 2) = 0;
+						nIndex += 2;
+						fDone = TRUE;
+						break;
+					}
+					*(DWORD *)(dwEnd + nIndex) = dwChars;
+					if (!(dwChars & 0xFF000000))
+					{
+						nIndex += 3;
+						fDone = TRUE;
+						break;
+					}
+					nIndex += 4;
+					sgdwStrScan = dwTest;
+					if (nIndex >= 0)
+					{
+						fFull = TRUE;
+						break;
+					}
+					dwChars = *(const DWORD *)pszSource;
+					pszSource += 4;
+				}
+				if (!fDone && !fFull)
+				{
+					*(char *)(dwEnd + nIndex) = (char)dwChars;
+					fDone = TRUE;
+				}
 			}
+			if (fFull)
+				dwEnd += 3;
 		}
-		dwEnd += 3;
+		if (!fDone)
+		{
+			nIndex -= 3;
+			while (nIndex)
+			{
+				ch = *pszSource;
+				pszSource++;
+				*(char *)(dwEnd + nIndex) = ch;
+				if (!ch)
+				{
+					fDone = TRUE;
+					break;
+				}
+				nIndex++;
+			}
+			if (!fDone)
+				*(char *)dwEnd = 0;
+		}
 	}
-	nIndex -= 3;
-	while (nIndex)
-	{
-		ch = *pszSource;
-		pszSource++;
-		*(char *)(dwEnd + nIndex) = ch;
-		if (!ch)
-			return;
-		nIndex++;
-	}
-	*(char *)dwEnd = 0;
+	return dwEnd + nIndex - (DWORD)pszDest;
 }
 
 int __cdecl SStrPrintf(char *pszDest, DWORD dwMaxLength, const char *pszFormat, ...)
@@ -476,20 +505,40 @@ int __cdecl SStrPrintf(char *pszDest, DWORD dwMaxLength, const char *pszFormat, 
 	va_list pArgs;
 	int nResult;
 
+	VALIDATEBEGIN;
+	VALIDATE(pszDest);
+	VALIDATE(pszFormat);
+	VALIDATEEND;
+	if (!dwMaxLength)
+		return 0;
 	va_start(pArgs, pszFormat);
-	if (dwMaxLength == 2147483647)
+	nResult = _vsnprintf(pszDest, dwMaxLength, pszFormat, pArgs);
+	if (nResult < 0)
 	{
-		nResult = vsprintf(pszDest, pszFormat, pArgs);
-		va_end(pArgs);
-		return nResult;
+		nResult = dwMaxLength - 1;
+		pszDest[nResult] = 0;
 	}
-	if (dwMaxLength)
+	va_end(pArgs);
+	return nResult;
+}
+
+int __cdecl SStrVPrintf(char *pszDest, DWORD dwMaxLength, const char *pszFormat, va_list pArgs)
+{
+	int nResult;
+
+	VALIDATEBEGIN;
+	VALIDATE(pszDest);
+	VALIDATE(pszFormat);
+	VALIDATEEND;
+	if (!dwMaxLength)
+		return 0;
+	nResult = _vsnprintf(pszDest, dwMaxLength, pszFormat, pArgs);
+	if (nResult < 0)
 	{
-		nResult = _vsnprintf(pszDest, dwMaxLength, pszFormat, pArgs);
-		pszDest[dwMaxLength - 1] = 0;
-		va_end(pArgs);
-		return nResult;
+		nResult = dwMaxLength - 1;
+		pszDest[nResult] = 0;
 	}
+	return nResult;
 }
 
 DWORD __stdcall SStrToInt(const char *pszString);
@@ -506,6 +555,9 @@ long double __stdcall SStrToDouble(const char *pszString)
 	double dValue;
 	BOOL fDone;
 
+	VALIDATEBEGIN;
+	VALIDATE(pszString);
+	VALIDATEENDVAL(0.0);
 	pszScan = pszString;
 	fNegative = *pszScan == '-';
 	if (fNegative)
@@ -578,7 +630,7 @@ long double __stdcall SStrToDouble(const char *pszString)
 	return dValue;
 }
 
-long double __stdcall SStrToDoubleCopy(const char *pszString)
+float __stdcall SStrToFloat(const char *pszString)
 {
 	BOOL fNegative;
 	const char *pszScan;
@@ -590,6 +642,9 @@ long double __stdcall SStrToDoubleCopy(const char *pszString)
 	double dValue;
 	BOOL fDone;
 
+	VALIDATEBEGIN;
+	VALIDATE(pszString);
+	VALIDATEENDVAL(0.0f);
 	pszScan = pszString;
 	fNegative = *pszScan == '-';
 	if (fNegative)
@@ -669,6 +724,9 @@ DWORD __stdcall SStrToInt(const char *pszString)
 	DWORD dwValue;
 	DWORD dwDigit;
 
+	VALIDATEBEGIN;
+	VALIDATE(pszString);
+	VALIDATEEND;
 	pszScan = pszString;
 	fNegative = (*pszScan == '-');
 	if (fNegative)
@@ -701,6 +759,9 @@ __int64 __stdcall SStrToInt64(const char *pszString)
 	__int64 nValue;
 	__int64 nResult;
 
+	VALIDATEBEGIN;
+	VALIDATE(pszString);
+	VALIDATEEND;
 	fNegative = *pszString == '-';
 	if (fNegative)
 		pszString++;
@@ -739,6 +800,30 @@ __int64 __stdcall SStrToInt64(const char *pszString)
 	return nResult;
 }
 
+DWORD __stdcall SStrToUnsigned(const char *pszString)
+{
+	DWORD dwValue;
+	DWORD dwDigit;
+
+	VALIDATEBEGIN;
+	VALIDATE(pszString);
+	VALIDATEEND;
+	dwValue = (DWORD)((signed char)*pszString - '0');
+	if (dwValue < 10)
+	{
+		pszString++;
+		dwDigit = (DWORD)((signed char)*pszString - '0');
+		while (dwDigit < 10)
+		{
+			dwValue = dwValue * 10 + dwDigit;
+			pszString++;
+			dwDigit = (DWORD)((signed char)*pszString - '0');
+		}
+		return dwValue;
+	}
+	return 0;
+}
+
 void __stdcall SStrTokenize(const char **ppszString, char *pszBuffer, DWORD dwBufferChars, const char *pszWhitespace, BOOL *pfQuoted)
 {
 	BOOL fQuotes;
@@ -748,6 +833,12 @@ void __stdcall SStrTokenize(const char **ppszString, char *pszBuffer, DWORD dwBu
 	DWORD dwCount;
 	char ch;
 
+	VALIDATEBEGIN;
+	VALIDATE(ppszString);
+	VALIDATE(*ppszString);
+	*__pnValid &= ((pszBuffer || !dwBufferChars) ? -1 : 0)
+		& (pszWhitespace ? -1 : 0);
+	VALIDATEENDVOID;
 	fQuotes = SStrChr(pszWhitespace, '"') != NULL;
 	pszScan = *ppszString;
 	fInQuotes = FALSE;
@@ -800,23 +891,96 @@ void __stdcall SStrTokenize(const char **ppszString, char *pszBuffer, DWORD dwBu
 		*pfQuoted = fQuoted;
 }
 
-DWORD __stdcall SStrToUnsigned(const char *pszString)
+DWORD __stdcall SStrHash(const char *pszString, DWORD dwFlags, DWORD dwSeed)
 {
-	DWORD dwValue;
-	DWORD dwDigit;
+	DWORD dwHash;
+	DWORD dwMix;
+	DWORD dwChar;
+	const BYTE *pbScan;
 
-	dwValue = (DWORD)((signed char)*pszString - '0');
-	if (dwValue < 10)
+	VALIDATEBEGIN;
+	VALIDATE(pszString);
+	VALIDATEEND;
+	dwHash = dwSeed;
+	if (!dwHash)
+		dwHash = 2146271213;
+	dwMix = 0xEEEEEEEE;
+	pbScan = (const BYTE *)pszString;
+	if ((BYTE)dwFlags & 1)
 	{
-		pszString++;
-		dwDigit = (DWORD)((signed char)*pszString - '0');
-		while (dwDigit < 10)
+		for (dwChar = *pbScan++; dwChar; dwChar = *pbScan++)
 		{
-			dwValue = dwValue * 10 + dwDigit;
-			pszString++;
-			dwDigit = (DWORD)((signed char)*pszString - '0');
+			dwHash += dwMix;
+			dwHash ^= sgadwStrHashMix[dwChar >> 4] - sgadwStrHashMix[dwChar & 15];
+			dwMix += dwChar + (dwMix << 5) + dwHash + 3;
 		}
-		return dwValue;
 	}
-	return 0;
+	else
+	{
+		for (dwChar = *pbScan++; dwChar; dwChar = *pbScan++)
+		{
+			if (dwChar >= 'a' && dwChar <= 'z')
+				dwChar -= 32;
+			if (dwChar == '/')
+				dwChar = '\\';
+			dwHash += dwMix;
+			dwHash ^= sgadwStrHashMix[dwChar >> 4] - sgadwStrHashMix[dwChar & 15];
+			dwMix += dwChar + (dwMix << 5) + dwHash + 3;
+		}
+	}
+	if (!dwHash)
+		dwHash = 1;
+	return dwHash;
+}
+
+unsigned __int64 __stdcall SStrHash64(const char *pszString, DWORD dwFlags, unsigned __int64 qwSeed)
+{
+	unsigned __int64 qwHash;
+	unsigned __int64 qwMix;
+	DWORD dwChar;
+	const BYTE *pbScan;
+
+	VALIDATEBEGIN;
+	VALIDATE(pszString);
+	VALIDATEEND;
+	if (!qwSeed)
+		qwSeed = 0x7FED7FED7FED7FED;
+	qwHash = qwSeed;
+	qwMix = 0xEEEEEEEEEEEEEEEE;
+	pbScan = (const BYTE *)pszString;
+	if ((BYTE)dwFlags & 1)
+	{
+		for (dwChar = *pbScan++; dwChar; dwChar = *pbScan++)
+		{
+			qwHash += qwMix;
+			qwHash ^= sgaqwStrHashMix[dwChar >> 4] - sgaqwStrHashMix[dwChar & 15];
+			qwMix = qwMix * 33 + dwChar + qwHash + 3;
+		}
+	}
+	else
+	{
+		for (dwChar = *pbScan++; dwChar; dwChar = *pbScan++)
+		{
+			if (dwChar >= 'a' && dwChar <= 'z')
+				dwChar -= 32;
+			if (dwChar == '/')
+				dwChar = '\\';
+			qwHash += qwMix;
+			qwHash ^= sgaqwStrHashMix[dwChar >> 4] - sgaqwStrHashMix[dwChar & 15];
+			qwMix = qwMix * 33 + dwChar + qwHash + 3;
+		}
+	}
+	if (!qwHash)
+		qwHash = 1;
+	return qwHash;
+}
+
+void __stdcall SStrUpper(char *pszString)
+{
+	_strupr(pszString);
+}
+
+void __stdcall SStrLower(char *pszString)
+{
+	_strlwr(pszString);
 }

@@ -2132,7 +2132,7 @@ int __stdcall SkillsGetDifficultyTableEntry(int nLevel, DWORD dwKey, int nToHitC
 	else
 	{
 		nGroup = sgatDifficultyTable[i].nGroup;
-#line 2696
+#line 2700
 		D2ASSERT(nGroup < 2);
 	}
 	if (nLevel < 2)
@@ -2222,7 +2222,7 @@ BOOL __stdcall SkillsGetFieldPastTarget(HUNIT hUnit, HUNIT hTarget, int *pnX, in
 	nSpotX = nTargetX + 2 * (nTargetX - nX) / nDist;
 	nSpotY = nTargetY + 2 * (nTargetY - nY) / nDist;
 	hRoom = (void *)D2CommonUnitGetPathRoom(hUnit);
-#line 2807
+#line 2811
 	D2ASSERT(hRoom);
 	dwPattern = D2CommonPathGetCollisionPatternByUnit(hUnit);
 	if (D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, nSpotX, nSpotY, dwPattern, 7177))
@@ -2284,7 +2284,7 @@ DWORD __stdcall SkillsGetRangedAttackCost(HUNIT hUnit)
 	DWORD dwClass;
 
 	dwClass = D2CommonUnitGetItemFlagsWord(hUnit);
-#line 2889
+#line 2893
 	D2ASSERTMSG(D2CommonCOMPOSITIsRangedAttack(hUnit), "COMPOSITIsRangedAttack (hUnit)");
 	if (dwClass == 1)
 	{
@@ -2349,14 +2349,14 @@ static const int sganSkillCountByClass[NUM_PLAYERCLASS] = { 30, 30, 30, 30, 30 }
 
 int __stdcall SkillsGetFirstByClass(int eClass)
 {
-#line 3355
+#line 3359
 	D2ASSERT(eClass < NUM_PLAYERCLASS);
 	return sganFirstSkillByClass[eClass];
 }
 
 int __stdcall SkillsGetCountByClass(int eClass)
 {
-#line 3378
+#line 3382
 	D2ASSERT(eClass < NUM_PLAYERCLASS);
 	return sganSkillCountByClass[eClass];
 }

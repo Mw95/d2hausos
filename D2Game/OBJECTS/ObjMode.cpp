@@ -1645,7 +1645,7 @@ void __fastcall ObjectModeShrineCombat(OBJOPERATE *pObjectParam, SHRINESTXT *ptS
 	D2CommonStatsListSetValueA(hList, 19, ObjectModeShrinePct(pObjectParam->hPlayer, 19, ptShrineData->Arg1));
 }
 
-extern int ObjectModeShrineStatBonus(UNIT *hPlayer, int nStat, int nArg); __inline int ObjectModeShrineStatBonus(UNIT *hPlayer, int nStat, int nArg)
+static __inline int ObjectModeShrineStatBonus(UNIT *hPlayer, int nStat, int nArg)
 {
 	switch (nStat)
 	{
@@ -1672,7 +1672,6 @@ void __fastcall ObjectModeShrineStatDouble(OBJOPERATE *pObjectParam, SHRINESTXT 
 #line 2324
 	D2ASSERT(ptShrineData->bCode < sgnShrineChartSize);
 	ptChart = &sgcptShrineChart[idx];
-	D2CommonStatsUnitSetValue(pObjectParam->hPlayer, 10, D2CommonStatsUnitCalcMaxStamina(pObjectParam->hPlayer));
 	nBonus = ObjectModeShrineStatBonus(pObjectParam->hPlayer, ptChart->nStat, ptShrineData->Arg0);
 	{
 		SKILLSTATE tState;
@@ -1690,8 +1689,9 @@ void __fastcall ObjectModeShrineStatDouble(OBJOPERATE *pObjectParam, SHRINESTXT 
 		tState.dwState = ptChart->nState;
 		tState.pfnRemove = (DWORD)ObjectModeShrineStatDoubleEnd;
 		hList = SkillsSetState(&tState);
-		D2CommonStatsListSetValueA(hList, 10, nBonus + nBonus);
+		D2CommonStatsListSetValueA(hList, 11, nBonus + nBonus);
 	}
+	D2CommonStatsUnitSetValue(pObjectParam->hPlayer, 10, D2CommonStatsUnitCalcMaxStamina(pObjectParam->hPlayer));
 }
 
 void __fastcall ObjectModeShrineStatDoubleEnd(UNIT *hUnit, DWORD dwState)
@@ -1726,7 +1726,7 @@ void __fastcall ObjectModeShrineStat(OBJOPERATE *pObjectParam, SHRINESTXT *ptShr
 	const SHRINECHART *ptChart;
 	DWORD nBonus;
 	idx = ptShrineData->bCode;
-#line 2341
+#line 2342
 	D2ASSERT(ptShrineData->bCode < sgnShrineChartSize);
 	ptChart = &sgcptShrineChart[idx];
 	if (ptChart->nStat != -1)
@@ -1817,7 +1817,7 @@ int __fastcall ObjectModeOperateShrine(OBJOPERATE *pObjectParam)
 	idx = ptShrineData->bCode;
 	if (idx >= 0 && idx < sgnShrineChartSize && sgcptShrineChart[idx].pfnHandler)
 	{
-#line 2462
+#line 2463
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgcptShrineChart[idx].pfnHandler), "sgcptShrineChart[idx].pfnHandler");
 		sgcptShrineChart[idx].pfnHandler(pObjectParam, ptShrineData);
 	}
@@ -2122,16 +2122,16 @@ int __fastcall ObjectModeOperate(GAME *ptGame, UNIT *hPlayer, WORD UnitType, DWO
 
 	hObject = SUnitFind(ptGame, UnitType, dwUnitId);
 	dwClassId = hObject->dwClassId;
-#line 2920
+#line 2921
 	D2ASSERT(UnitType == UNIT_OBJECT);
 	ptTypeData = (MISSOBJECTSTXT *)D2CommonUnitGetObjectClassInfoPtr(hObject);
 	if (hPlayer->eType == UNIT_PLAYER && PlayerIsBusy(hPlayer))
 		return 0;
 	if (ptTypeData->bOperateFunction > NUM_OPERATE_FUNCTIONS || !sgOperateFunctionTable[ptTypeData->bOperateFunction])
 	{
-#line 2933
-		D2ASSERTMSG(ptTypeData->bOperateFunction < NUM_OPERATE_FUNCTIONS, "ptTypeData->bOperateFunction < sizeof( sgOperateFunctionTable ) / sizeof( ptObjectOperate )");
 #line 2934
+		D2ASSERTMSG(ptTypeData->bOperateFunction < NUM_OPERATE_FUNCTIONS, "ptTypeData->bOperateFunction < sizeof( sgOperateFunctionTable ) / sizeof( ptObjectOperate )");
+#line 2935
 		D2ASSERT(sgOperateFunctionTable[ptTypeData->bOperateFunction] != NULL);
 		return 0;
 	}
@@ -2140,7 +2140,7 @@ int __fastcall ObjectModeOperate(GAME *ptGame, UNIT *hPlayer, WORD UnitType, DWO
 	tObjectParam.hPlayer = hPlayer;
 	tObjectParam.ptSeed = ObjectRgnGetSeed(ptGame, (GAMEROOM *)D2CommonUnitGetPathRoom(hObject));
 	tObjectParam.dwClassId = dwClassId;
-#line 2946
+#line 2947
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgOperateFunctionTable[ptTypeData->bOperateFunction]), "sgOperateFunctionTable[ptTypeData->bOperateFunction]");
 	return sgOperateFunctionTable[ptTypeData->bOperateFunction](&tObjectParam);
 }
@@ -2171,7 +2171,7 @@ void __fastcall ObjectModeDoorUpdate(GAME *ptGame, UNIT *hUnit, DWORD dwObjectId
 	DWORD dwMode;
 
 	hObject = SUnitFind(ptGame, UNIT_OBJECT, dwObjectId);
-#line 3051
+#line 3052
 	D2ASSERT(hObject != NULL);
 	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hObject);
 	D2CommonUnitGetPosition(hObject, &tCoord);
@@ -2409,7 +2409,7 @@ int __fastcall ObjectModeOperateTownPortal(OBJOPERATE *pObjectParam)
 		return 0;
 	if (PlayerPetsTestAnyPlayer(pObjectParam->ptGame, pObjectParam->hPlayer) && (pObjectParam->hPlayer)->dwId != (DWORD)ObjectEvalGetLinkValue(pObjectParam->hObject))
 		return 0;
-#line 3384
+#line 3385
 	D2ASSERT(UnitGetType ( pObjectParam->hPlayer ) == UNIT_PLAYER);
 	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(pObjectParam->hObject);
 	if (hRoom && D2CommonDungeonRoomGetLevelId(hRoom) == 1 && OBJDATA(pObjectParam->hObject)->field_04 == 39)
@@ -2450,7 +2450,7 @@ int __fastcall ObjectModeOperateTownPortal(OBJOPERATE *pObjectParam)
 	nX = tPoint.nX;
 	nY = tPoint.nY;
 	fRet = SUnitMoveToRoom(pObjectParam->ptGame, pObjectParam->hPlayer, hRoomFree, nX, nY, 0, 0);
-#line 3465
+#line 3466
 	D2ASSERT(fRet);
 	ptClient = SUnitGetClient(pObjectParam->hPlayer);
 	SUnitSetEvent(pObjectParam->hPlayer, 8, NULL);
@@ -2501,7 +2501,7 @@ int __fastcall ObjectModeOperateLevelPortal(OBJOPERATE *pObjectParam)
 	GAMEROOM *hRoomFree;
 	BOOL fRet;
 
-#line 3558
+#line 3559
 	D2ASSERT(UnitGetType ( pObjectParam->hPlayer ) == UNIT_PLAYER);
 	bFlags = D2CommonUnitGetObjectFlags(pObjectParam->hObject) | 5;
 	D2CommonUnitSetObjectFlags(pObjectParam->hObject, bFlags);
@@ -2516,10 +2516,10 @@ int __fastcall ObjectModeOperateLevelPortal(OBJOPERATE *pObjectParam)
 	nX = 0;
 	nY = 0;
 	bAct = D2CommonGetActNum(nLevelId);
-#line 3582
+#line 3583
 	D2ASSERT(bAct < NUM_ACTS);
 	hRoomDest = (GAMEROOM *)D2CommonDungeonGetActStartRoom(pObjectParam->ptGame->ptAct[bAct], nLevelId, 0, &nX, &nY, D2CommonUnitGetSizeX(pObjectParam->hPlayer));
-#line 3584
+#line 3585
 	D2ASSERT(hRoomDest);
 	tPoint.nX = nX;
 	tPoint.nY = nY;
@@ -2527,7 +2527,7 @@ int __fastcall ObjectModeOperateLevelPortal(OBJOPERATE *pObjectParam)
 	if (hRoomFree)
 	{
 		fRet = SUnitMoveToRoom(pObjectParam->ptGame, pObjectParam->hPlayer, hRoomFree, tPoint.nX, tPoint.nY, 0, 0);
-#line 3596
+#line 3597
 		D2ASSERT(fRet);
 	}
 	return 0;
@@ -2808,7 +2808,7 @@ void __fastcall ObjectModeObeliskUse(GAME *ptGame, DWORD dwPlayerId, DWORD dwObj
 				bSubType = ptItemTxt->subtype;
 				if ((int)bSubType < sgnObeliskPowerups && (nResult = D2CommonSeedRand(&hPlayer->tSeed, 100), 1) && (DWORD)nResult < sgObeliskPowerup[bSubType].dwChance)
 				{
-#line 3855
+#line 3856
 					D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgObeliskPowerup[bSubType].pPowerup), "sgObeliskPowerup[bSubType].pPowerup");
 					nResult = sgObeliskPowerup[bSubType].pPowerup(ptGame, hPlayer, sgObeliskPowerup[bSubType].nValue);
 				}
@@ -2835,7 +2835,7 @@ void __fastcall ObjectModeObeliskUse(GAME *ptGame, DWORD dwPlayerId, DWORD dwObj
 		}
 		return;
 	}
-#line 3875
+#line 3876
 	D2ASSERT(hPlayer != NULL || hObject != NULL);
 }
 
@@ -2884,22 +2884,22 @@ void __fastcall ObjectModeTownPortalLink(GAME *ptGame, UNIT *hPlayer, DWORD dwPo
 	DWORD dwByte;
 	BYTE bFlags;
 
-#line 4032
+#line 4033
 	D2ASSERT(ptGame);
 	hSrcPortal = SUnitFind(ptGame, UNIT_OBJECT, dwPortalId);
-#line 4035
-	D2ASSERT(hSrcPortal);
 #line 4036
+	D2ASSERT(hSrcPortal);
+#line 4037
 	D2ASSERT(UnitGetClass(hSrcPortal) == OBJECTCLASS_TOWNPORTAL);
 	if (D2CommonUnitTestObjectFlags(hSrcPortal, 1))
 		return;
 	hDstPortal = SUnitGetPortalTarget(ptGame, hSrcPortal);
 	if (!hDstPortal)
 		return;
-#line 4042
+#line 4043
 	D2ASSERT(UnitGetClass(hDstPortal) == OBJECTCLASS_TOWNPORTAL);
 	dwByte = (BYTE)dwParam2;
-#line 4044
+#line 4045
 	D2ASSERTMSG(dwByte <= 255, "(BYTE)dwParam2 <= 255");
 	OBJDATA(hSrcPortal)->field_04 = (BYTE)dwParam2;
 	bFlags = (BYTE)(D2CommonUnitGetObjectFlagsRaw((DWORD)hSrcPortal) | 1);
@@ -2908,7 +2908,7 @@ void __fastcall ObjectModeTownPortalLink(GAME *ptGame, UNIT *hPlayer, DWORD dwPo
 	D2CommonDungeonRoomAddNode(D2CommonUnitGetPathRoom(hDstPortal), 2, hDstPortal->dwId);
 	SUnitFree(ptGame, hDstPortal);
 	hOtherPortal = SkillsOpenPortalEnd(ptGame, hSrcPortal, dwParam2, (int)D2CommonDungeonRoomGetLevelId(D2CommonUnitGetPathRoom(hSrcPortal)));
-#line 4059
+#line 4060
 	D2ASSERT(hOtherPortal);
 	bFlags = (BYTE)(D2CommonUnitGetObjectFlagsRaw((DWORD)hOtherPortal) | 3);
 	D2CommonUnitSetObjectFlags(hOtherPortal, bFlags);
@@ -2959,7 +2959,7 @@ int __fastcall ObjectModeOperateWell(OBJOPERATE *ptOperate)
 		fRestored = TRUE;
 	}
 	dwMax = D2CommonStatsUnitCalcMaxStamina(hPlayer);
-	dwValue = D2CommonStatsUnitGetValue(hPlayer, 10);
+	dwValue = D2CommonStatsGetCurrentStamina(hPlayer);
 	if (dwValue < dwMax)
 	{
 		dwNew = ((DWORD)ptTxt->Param[1] * dwMax >> 8) + dwValue;
@@ -3074,23 +3074,23 @@ UNIT *__fastcall ObjectDropOne(OBJOPERATE *ptOperate, int nArg)
 
 	ptGame = SUnitGetGame(ptOperate->hObject);
 	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(ptOperate->hObject);
-#line 4287
+#line 4288
 	D2ASSERT(hRoom);
 	nLevelId = (int)D2CommonDungeonRoomGetLevelId(hRoom);
 	pObject = (MISSLEVELDATA *)D2CommonLvlTblsGetLevelData(nLevelId);
-#line 4290
+#line 4291
 	D2ASSERT(pObject);
 	dwMonLvl = pObject->MonLvl[ptGame->bDifficultyLevel];
 	bAct = D2CommonGetActNum(nLevelId);
 	ptTypeData = (MISSOBJECTSTXT *)D2CommonUnitGetObjectClassInfoPtr(ptOperate->hObject);
-#line 4294
+#line 4295
 	D2ASSERT(ptTypeData);
 	pStart = (MISSLEVELDATA *)D2CommonLvlTblsGetLevelData(sgatActLevels[bAct].nStart);
-#line 4297
+#line 4298
 	D2ASSERT(pStart);
 	dwStart = pStart->MonLvl[ptGame->bDifficultyLevel];
 	pEnd = (MISSLEVELDATA *)D2CommonLvlTblsGetLevelData(sgatActLevels[bAct].nEnd);
-#line 4300
+#line 4301
 	D2ASSERT(pEnd);
 	dwEnd = pEnd->MonLvl[ptGame->bDifficultyLevel];
 	nDiff = (int)(dwEnd - dwStart);
@@ -3121,10 +3121,10 @@ UNIT *__fastcall ObjectDropOne(OBJOPERATE *ptOperate, int nArg)
 	}
 	dwTcId = sgadwActTreasure[bAct * 3 + nIndex];
 	ptTreasureClass = (void *)D2CommonMonsterTblsGetTreasureClass(dwTcId);
-#line 4331
+#line 4332
 	D2ASSERT(ptTreasureClass);
 	dwCode = ITEMSModeDrawCode(ptOperate->ptGame, (struct ITEMCODELIST *)ptTreasureClass, ptOperate->hObject, 0);
-#line 4335
+#line 4336
 	D2ASSERT(dwCode);
 	ptGame = ptOperate->ptGame;
 	return SkillsDropItem(ptGame, ptOperate->hObject, dwCode, nArg);

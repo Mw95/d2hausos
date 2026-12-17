@@ -17,7 +17,7 @@
 #include "SkillAma.h"
 #include "SkillBar.h"
 #include "Skills.h"
-typedef int SKILLBARUNUSED01; typedef int SKILLBARUNUSED02; typedef int SKILLBARUNUSED03; typedef int SKILLBARUNUSED04; typedef int SKILLBARUNUSED05; typedef int SKILLBARUNUSED06; typedef int SKILLBARUNUSED07; typedef int SKILLBARUNUSED08; typedef int SKILLBARUNUSED09; typedef int SKILLBARUNUSED10; typedef int SKILLBARUNUSED11; typedef int SKILLBARUNUSED12; typedef int SKILLBARUNUSED13; typedef int SKILLBARUNUSED14; typedef int SKILLBARUNUSED15; typedef int SKILLBARUNUSED16; typedef int SKILLBARUNUSED17; typedef int SKILLBARUNUSED18; typedef int SKILLBARUNUSED19; typedef int SKILLBARUNUSED20; typedef int SKILLBARUNUSED21; typedef int SKILLBARUNUSED22; typedef int SKILLBARUNUSED23; typedef int SKILLBARUNUSED24;
+
 #define SKILL_BARBARIAN_START	126
 #define NUM_BARBARIAN_SKILLS	30
 #define STATE_TAUNT				27
@@ -352,6 +352,11 @@ void __fastcall SkillsShoutApply(GAME *ptGame, UNIT *hTarget, UNIT *hOwner, int 
 	D2CommonStatsListSetValueB(hList, 171, D2CommonSkillsCalcParamOneByLevel(SKILL_SHOUT, nLevel));
 	D2CommonStatsSetListEndFrame(hList, nEndFrame);
 	EventAdd(ptGame, hTarget, 12, nEndFrame);
+}
+
+void __fastcall PlrMsgStateEnd(UNIT *hUnit, DWORD dwState)
+{
+	D2CommonStatsUnitSetActiveStateBit(hUnit, dwState, 0);
 }
 
 BOOL __fastcall SkillsShout(GAME *ptGame, UNIT *hUnit, int nLevel)
@@ -1005,6 +1010,12 @@ void __fastcall SkillsFrenzyState(GAME *ptGame, UNIT *hUnit, int nLevel)
 	D2CommonStatsListSetValueB(hList, 67, nValue);
 	D2CommonStatsListSetValueB(hList, 68, nValue);
 	D2CommonStatsListSetValueB(hList, 69, nValue);
+	D2CommonUnitUpdateAnimRate(hUnit);
+}
+
+void __fastcall SkillsFrenzyStateEnd(UNIT *hUnit, DWORD dwState)
+{
+	D2CommonStatsUnitSetActiveStateBit(hUnit, dwState, 0);
 	D2CommonUnitUpdateAnimRate(hUnit);
 }
 

@@ -148,7 +148,7 @@ PTMONPOPSLOT __fastcall MonsterRegionFindOrAddSlot(PTMONPOPRECORD *ppArray, DWOR
 
 		ptSlot->nClass = dwId;
 		ptRec->bNumSlots++;
-		phRand = (struct D2SEED *)(pRecord + 40);
+		phRand = (struct D2SEED *)&((PTUNIT)pRecord)->tSeed;
 		D2CommonMonsterRandRollVariations(phRand, ptSlot, 3);
 		return ptSlot; }
 	return ptSlot;

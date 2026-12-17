@@ -887,6 +887,16 @@ BOOL __fastcall SBmpLoadBmp(HANDLE hFile, PALETTEENTRY *pPalette, BYTE *pbDest, 
 	return TRUE;
 }
 
+DWORD __fastcall SBmpPcxRunLength(const BYTE *pbData, DWORD dwCount)
+{
+	DWORD dwRun;
+
+	dwRun = 0;
+	while (dwRun < dwCount && pbData[dwRun] == pbData[0])
+		dwRun++;
+	return dwRun;
+}
+
 BOOL __fastcall SBmpLoadPcx(HANDLE hFile, PALETTEENTRY *pPalette, BYTE *pbDest, DWORD dwDestSize, DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth)
 {
 	PCXHEADER tHeader;

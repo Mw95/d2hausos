@@ -31,8 +31,6 @@ struct UNIT
  	DWORD		dwId;
  	DWORD		dwMode;
  	DWORD		dwMemPool;
- 	BYTE		bAct;
- 	BYTE		unobserved_15[24 - 21];
  	DWORD		dwKeptCmdPending;
  	int			nKeptCmd;
  	DWORD		dwKeptTargetType;
@@ -48,24 +46,25 @@ struct UNIT
  	int			nAnimPos;
  	int			nAnimLength;
  	int			nAnimRate;
- 	BYTE		bAnimEvent;
- 	BYTE		unobserved_59[92 - 89];
  	struct UNITANIMREC	*ptAnimRecord;
- 	BYTE		unobserved_60[104 - 96];
+ 	BYTE		bAnimEvent;
+ 	BYTE		bAct;
+ 	BYTE		unobserved_5a[92 - 90];
+ 	BYTE		unobserved_5c[100 - 92];
  	void		*hStats;
  	void		*uTypeData;
  	BYTE		abComponentVariations[16];
  	void		*ptInventory;
  	DWORD		field_84;
  	DWORD		field_88;
- 	BYTE		field_8c;
- 	BYTE		unobserved_8d;
  	WORD		wEvent;
+ 	BYTE		field_8c;
+ 	BYTE		field_98;
  	struct UNIT	*field_90;
  	struct QUESTLINK	*field_94;
- 	BYTE		field_98;
- 	BYTE		unobserved_99[160 - 153];
+ 	BYTE		unobserved_94[4];
  	struct GAME	*field_a0;
+ 	BYTE		unobserved_9c[4];
  	BYTE		unobserved_a4[180 - 164];
  	DWORD		dwLinkedUnitType;
  	DWORD		dwLinkedUnitId;
@@ -235,7 +234,14 @@ struct WATCHERINFO
 {
  	DWORD		adwStats[10];
  	char		szDescription[128];
- 	DWORD		adwCounts[6];
+ 	DWORD		adwCounts[5];
+ 	DWORD		dwInfo0BC;
+ 	DWORD		dwInfo0C0;
+ 	DWORD		dwInfo0C4;
+ 	DWORD		dwInfo0C8;
+ 	WORD		wInfo0CC;
+ 	BYTE		abInfo0CE[20];
+ 	DWORD		dwCount5;
  	DWORD		adwField0C0New[8];
  	DWORD		dwField0E0New;
 };
@@ -256,6 +262,7 @@ struct EVENTCALLBACKTABLE
  	void		*pfnLevelUp;
  	PFNGETWATCHERINFO	pfnGetWatcherInfo;
  	void		*fpNewDatabaseGame;
+ 	void		*fpRelockDatabaseCharacter;
 };
 
 #pragma pack(push, 1)
@@ -429,7 +436,7 @@ struct CLIENT
  	CLIENTNEARUNIT	atNear[55];
  	BYTE		unobserved_36f;
  	DWORD		nNear;
- 	DWORD		adwField380New[3];
+ 	DWORD		adwField380New[5];
  	DWORD		dwFlags;
  	DWORD		dwTick;
  	BYTE		abHotkeys[8][2];
@@ -697,9 +704,9 @@ struct BELTSTXT
 
 struct UNITD2GAME5
 {
- 	BYTE		unobserved_000[196];
+ 	BYTE		unobserved_000[192];
  	void		*ptChatNode;
- 	BYTE		unobserved_0c8[208 - 200];
+ 	BYTE		unobserved_0c4[204 - 196];
  	DWORD		dwHitClass;
 };
 #define UNIT5(hUnit)	((struct UNITD2GAME5 *)(hUnit))
@@ -1056,9 +1063,9 @@ struct GAMEROOMD2GAME7
 
 struct UNITD2GAME7
 {
- 	BYTE		unobserved_00[76];
+ 	BYTE		unobserved_00[72];
  	DWORD		nAnimPos;
- 	BYTE		unobserved_50[216 - 80];
+ 	BYTE		unobserved_4c[212 - 76];
  	DWORD		dwDropItemCode;
 };
 #define UNIT7(hUnit)	((struct UNITD2GAME7 *)(hUnit))
@@ -1155,9 +1162,9 @@ typedef BOOL (__fastcall *PFNMISSILECOLLIDE)(UNIT *hUnit);
 
 struct UNITD2GAME8
 {
- 	BYTE		unobserved_000[76];
+ 	BYTE		unobserved_000[72];
  	int			nAnimPos;
- 	BYTE		unobserved_050[200 - 80];
+ 	BYTE		unobserved_04c[196 - 76];
  	void		*ptSkills;
 };
 #define UNIT8(hUnit)	((struct UNITD2GAME8 *)(hUnit))
@@ -1739,7 +1746,7 @@ struct ITEMSAVE
  	BYTE		bEarLevel;
  	char		szPlayerName[16];
  	WORD		wVersion;
- 	BYTE		unobserved_44[72 - 68];
+ 	DWORD		dwItemCode;
 };
 #pragma pack(pop)
 typedef struct ITEMSAVE ITEMSAVE;

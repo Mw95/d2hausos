@@ -79,7 +79,7 @@ static int sgnServerMessageSizes[] =
 	7, 2, 7, 21, 0, 7, 7, 15, 20, 12, 12, 16, 16, 10, 1, 1,
 	1, 1, 1, 33, 10, 13, 6, 2, 21, 6, 13, 4, 6, 18, 5, 9,
 	0, 20, 29, 0, 0, 8, 0, 0, 0, 2, 6, 6, 11, 7, 10, 33,
-	13, 26, 6, 8, -1, 13, 9, 1, 1, 0, 53, -1, 5,
+	13, 26, 6, 8, -1, 13, 9, -1, 1, 0, 53, -1, 5,
 };
 
 static int sgnClientMessageSizes[] =
@@ -146,7 +146,7 @@ int __fastcall D2NetGetServerMessageSize(const BYTE *pbData, int nBytes, int *nM
 			if (nBytes < nLen)
 				return 0;
 			*nMsgSize = nLen;
-			return nLen;
+			break;
 		case 91:
 			if ((DWORD)nBytes < 34)
 				return 0;
@@ -157,6 +157,16 @@ int __fastcall D2NetGetServerMessageSize(const BYTE *pbData, int nBytes, int *nM
 			if ((DWORD)nBytes < 9)
 				return 0;
 			*nMsgSize = (pbData[1] + 2) * 3;
+			break;
+		case 151:
+			if ((DWORD)nBytes < 2)
+				return 0;
+			if (!pbData[1])
+			{
+				*nMsgSize = 2;
+				break;
+			}
+			*nMsgSize = pbData[1] + 1;
 			break;
 		case 155:
 			if ((DWORD)nBytes < 8)
@@ -274,10 +284,11 @@ int __fastcall D2NetServerParse(const BYTE *pbData, int nBytes, int *pnPacket, i
 
 BOOL __fastcall D2NetServerAccept(void *pServer, SOCKET hSocket, DWORD dwUnused1, DWORD dwUnused2)
 {
-	BYTE bCmd;
+	BYTE abCmd[2];
 
-	bCmd = 151;
-	FogQServerSend(gpD2NetServer, hSocket, &bCmd, 1);
+	abCmd[0] = 151;
+	abCmd[1] = 1;
+	ServerSend(0, hSocket, abCmd, 2);
 	return TRUE;
 }
 
@@ -292,8 +303,9 @@ BOOL __fastcall D2NetServerClose(void *pServer, SOCKET hSocket, const char *pszF
 
 void __cdecl D2NetLocalAck(void)
 {
-	BYTE bCmd;
+	BYTE abCmd[2];
 
-	bCmd = 151;
-	FogQServerSend(gpD2NetServer, 0, &bCmd, 1);
+	abCmd[0] = 151;
+	abCmd[1] = 0;
+	ServerSend(0, 0, abCmd, 2);
 }

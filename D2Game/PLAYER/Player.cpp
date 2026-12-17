@@ -256,8 +256,7 @@ void __fastcall PlayerClearTarget(GAME *ptGame, UNIT *hUnit, UNIT *hTarget)
 void __fastcall PlayerStartMode(GAME *ptGame, UNIT *hUnit, DWORD dwX, DWORD dwY)
 {
 	PlrModeStartXY(ptGame, hUnit, NULL, 1, (int)dwX, (int)dwY, TRUE);
-	EventAddPersistent(ptGame, hUnit, 3);
-	EventAddPersistent(ptGame, hUnit, 4);
+	EventAdd(ptGame, hUnit, 3, ptGame->nFrame + 1);
 	EventAdd(ptGame, hUnit, 11, ptGame->nFrame + 250);
 }
 

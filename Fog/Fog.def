@@ -7,17 +7,17 @@ EXPORTS
     gcsCriticalSectionTimer @10149 DATA
     gdwBitMasks @10173 DATA
     gdwInvBitMasks @10174 DATA
-    gfTimeCriticalSections @10213 DATA
-    gqwCriticalSectionTimer @10214 DATA
-    FogStringLower=?FogStringLower@@YIXPADH@Z @10215
-    BitBufferByteAlign @10216
-    ExcelIndexAddCode @10217
-    ExcelIndexAddStr @10218
-    ExcelIndexCreate @10219
-    ExcelIndexFree @10220
-    ExcelIndexGetCodeFromIndex @10221
-    ExcelIndexGetIndexFromCode @10222
-    ExcelIndexGetIndexFromStr @10223
+    gfTimeCriticalSections @10224 DATA
+    gqwCriticalSectionTimer @10225 DATA
+    FogStringLower=?FogStringLower@@YIXPADH@Z @10226
+    BitBufferByteAlign @10227
+    ExcelIndexAddCode @10228
+    ExcelIndexAddStr @10229
+    ExcelIndexCreate @10230
+    ExcelIndexFree @10231
+    ExcelIndexGetCodeFromIndex @10232
+    ExcelIndexGetIndexFromCode @10233
+    ExcelIndexGetIndexFromStr @10234
     ?SafesockStartup_b07@@YIHXZ @10000 NONAME
     ?SafesockCleanup_alpvn@@YIHXZ @10001 NONAME
     ?SafesockConnect_Run10@@YIPAUSAFESOCK@@PBDKP6GKPAX@Z10@Z @10002 NONAME
@@ -35,7 +35,7 @@ EXPORTS
     ?SafesockResolve_Std14@@YIPBDPBD@Z @10014 NONAME
     ?SafesockGetError_02d@@YIHPAUSAFESOCK@@PAK1@Z @10015 NONAME
     ?DataArraysSprintf_8dx@@YAPADPADPBDZZ @10016 NONAME
-    ?ErrorManagerInit_04s@@YIXPBDP6AXXZ0@Z @10017 NONAME
+    ?ErrorManagerInit_04s@@YIXPBDP6AXXZ0H@Z @10017 NONAME
     ?ErrorManagerSetExceptionFilter_00ad@@YIXXZ @10018 NONAME
     ?ErrorManagerSetLogName_cd9@@YIXPBD@Z @10019 NONAME
     ?ErrorManagerGetSysInfo_25@@YIPAUERRORMANAGERSYSINFO@@XZ @10020 NONAME
@@ -167,7 +167,7 @@ EXPORTS
     ?QServerSetBlocking_s@@YGHPAUQSERVER@@H@Z @10151 NONAME
     ?MemPoolSystemGetSize_0s@@YAKPAUD2POOLSYSTEM@@@Z @10152 NONAME
     ?AsyncDataGetFreeDiskSpace_096b@@YI_KXZ @10153 NONAME
-    ?AsyncDataGetMemoryStatus_l7@@YAXPAK000@Z @10154 NONAME
+    ?AsyncDataGetMemoryStatus_l7@@YAXPAU_MEMORYSTATUS@@@Z @10154 NONAME
     ?QServerSetAddressLimit_i2@@YGXPAUQSERVER@@K@Z @10155 NONAME
     ?QServerValidate_p8@@YGXPAUQSERVER@@PBDH@Z @10156 NONAME
     ?QServerGetNumClients_ex@@YGHPAUQSERVER@@@Z @10157 NONAME
@@ -202,7 +202,7 @@ EXPORTS
     ?ExcelGetRowCount@@YGKPAUEXCELFILE@@@Z @10203 NONAME
     ?AsyncDataPostponePriorityChanges@@YIXH@Z @10190 NONAME
     ?ErrorManagerLogTo@@YAXPBD0ZZ @10175 NONAME
-    ?ErrorManagerLogHex@@YAXPBD0PBXI@Z @10183 NONAME
+    ?ErrorManagerLogHex@@YAXPBD0PBXIH@Z @10183 NONAME
     ?ErrorManagerRotateLogs_Core8@@YIXXZ @10184 NONAME
     ?QSHackUnlistIP@@YGXPAUQSERVER@@Uin_addr@@PBDH@Z @10176 NONAME
     ?QSDisconnectIP@@YGXPAUQSERVER@@Uin_addr@@PBDH@Z @10177 NONAME
@@ -212,15 +212,26 @@ EXPORTS
     ?QServerGetSocket@@YGIPAUQSERVER@@H@Z @10185 NONAME
     ?QServerGetPeerAddress@@YGKPAUQSERVER@@H@Z @10186 NONAME
     ?QServerCountMessages@@YGHPAUQSERVER@@H@Z @10187 NONAME
-    ?FogGammaNothing1@@YIXXZ @10188 NONAME
-    ?FogGammaNothing2@@YIXXZ @10189 NONAME
+    ?FogEnterCriticalSection@@YIXPAU_RTL_CRITICAL_SECTION@@H@Z @10188 NONAME
+    ?FogLeaveCriticalSection@@YIXPAU_RTL_CRITICAL_SECTION@@H@Z @10189 NONAME
     ?QServerSetConfig@@YGXPAUQSCONFIG@@@Z @10191 NONAME
     ?QSAddPort@@YGIPAUQSERVER@@G@Z @10204 NONAME
     ?QServerSetConnectionValue@@YGKPAUQSERVER@@HK@Z @10205 NONAME
     ?QServerAddFilter@@YIXPAUQSERVER@@HK@Z @10206 NONAME
-    ?QServerGetStats@@YIXPAUQSERVER@@PAUQSSTATS@@@Z @10207 NONAME
+    ?QServerGetStats@@YIXPAUQSERVER@@PAUQSSTATS@@H@Z @10207 NONAME
     ?QServerNoteThread@@YIXKPAX@Z @10208 NONAME
     ?QServerEndThread@@YIXK@Z @10209 NONAME
     ?ErrorManagerDeadlockDump@@YIXPAX@Z @10210 NONAME
     ?ErrorManagerDumpThread@@YIXPAX@Z @10211 NONAME
     ?SafesockCloseSocket@@YIHI@Z @10212 NONAME
+    ?FogHuffmanReset@@YIXXZ @10213 NONAME
+    ?FogNothing10214@@YIXXZ @10214 NONAME
+    ?FogNothing10215@@YIXXZ @10215 NONAME
+    ?FogHuffmanTally@@YIKPBEK@Z @10216 NONAME
+    ?FogHuffmanEncode@@YIHPAEHPBEH@Z @10217 NONAME
+    ?FogHuffmanDecode@@YIHPAEHPBEK@Z @10218 NONAME
+    ?FogStringFormatNumber@@YIPAD_JPADK@Z @10219 NONAME
+    ?FogHuffmanSetLengths@@YIHPBE@Z @10220 NONAME
+    ?FogNothing10221@@YIXXZ @10221 NONAME
+    ?ErrorManagerLogCrashHeader@@YIXPAXP6IX0PBD@Z@Z @10222 NONAME
+    ?ErrorManagerReportDeadlock@@YAXPAXH@Z @10223 NONAME

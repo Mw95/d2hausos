@@ -1319,7 +1319,7 @@ static inline BOOL SCmdLifeChanged(HPTRACK *ptTrack, int nLife)
 	return FALSE;
 }
 
-extern BOOL SCmdPartyLifeChanged(UNIT *hPlayer, UNIT *hUnit, int nLife, int nLevelId); __inline BOOL SCmdPartyLifeChanged(UNIT *hPlayer, UNIT *hUnit, int nLife, int nLevelId)
+static __inline BOOL SCmdPartyLifeChanged(UNIT *hPlayer, UNIT *hUnit, int nLife, int nLevelId)
 {
 	GAME *ptGame;
 	WORD wParty;
@@ -2427,6 +2427,11 @@ void __fastcall SCmdSendItemCmd(CLIENT *ptClient, UNIT *hOwner, UNIT *hItem, BYT
 #line 2558
 		tPacket.wUniqueOrSetRow = 0;
 		tPacket.bModType = 2;
+		tPacket.wLevelId = 0;
+		tPacket.wStat49 = 0;
+		tPacket.wStat48 = 0;
+		tPacket.wMagicPrefix = 0;
+		tPacket.wMagicSuffix = 0;
 	}
 	memcpy(abShort, &tPacket, sizeof(abShort));
 	SCmdQueue(ptClient, abShort, sizeof(abShort));

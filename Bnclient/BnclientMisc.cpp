@@ -3,6 +3,13 @@
 
 #define BNETLOG_FILE		"BnetLog.txt"
 
+static void *sgpParams = NULL;
+
+void __fastcall BnclientSetParams(void *pParams)
+{
+	sgpParams = pParams;
+}
+
 class BNLOG
 {
 public:
@@ -16,6 +23,7 @@ static HINSTANCE sghInstance = 0;
 
 static BNCLIENTINTERFACE sgtInterface =
 {
+	BnclientSetParams,
 	BnConnectConnect,
 	BnConnectLogin,
 	BnConnectLoginResult,

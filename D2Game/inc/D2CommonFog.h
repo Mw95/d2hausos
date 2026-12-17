@@ -177,13 +177,14 @@ extern "C"
 	DWORD __stdcall FogOrdinal10170(DWORD);
 	DWORD __cdecl FogOrdinal10171(...);
 	DWORD __cdecl FogOrdinal10172(...);
+	void __fastcall FogOrdinal10188(DWORD, DWORD);
 	extern __declspec(dllimport) DWORD gdwBitMasks[];
 	extern __declspec(dllimport) DWORD gdwInvBitMasks[];
 	extern __declspec(dllimport) BOOL gfTimeCriticalSections;
 	extern __declspec(dllimport) __int64 gqwCriticalSectionTimer[];
 }
 
-#define FOG_ENTER_CRITICAL_SECTION(ptLock) EnterCriticalSection(ptLock)
+#define FOG_ENTER_CRITICAL_SECTION(ptLock) FogOrdinal10188((DWORD)(ptLock), (DWORD)__LINE__)
 
 #ifndef FogSafesockStartup
 #define FogSafesockStartup() \

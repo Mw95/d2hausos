@@ -21,7 +21,7 @@
 #include "../AI/AiGeneral.h"
 #include "../SKILLS/Skills.h"
 #include "../SKILLS/SkillSor.h"
-
+typedef int SUNITDMGUNUSED01; typedef int SUNITDMGUNUSED02; typedef int SUNITDMGUNUSED03; typedef int SUNITDMGUNUSED04; typedef int SUNITDMGUNUSED05; typedef int SUNITDMGUNUSED06; typedef int SUNITDMGUNUSED07; typedef int SUNITDMGUNUSED08; typedef int SUNITDMGUNUSED09; typedef int SUNITDMGUNUSED10; typedef int SUNITDMGUNUSED11; typedef int SUNITDMGUNUSED12; typedef int SUNITDMGUNUSED13; typedef int SUNITDMGUNUSED14; typedef int SUNITDMGUNUSED15;
 #define UNIT_PLAYER			0
 #define UNIT_OBJECT			2
 #define UNIT_ITEM			4
@@ -539,7 +539,7 @@ void __fastcall SUnitDmgApply(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget  , BO
 	nAmount = ptDamage->nStaminaDrain;
 	if (nAmount > 0)
 	{
-		nValue = (DWORD)D2CommonStatsUnitGetValue(hTarget, STATS_STAMINA) - nAmount;
+		nValue = (DWORD)D2CommonStatsGetCurrentStamina(hTarget) - nAmount;
 		if (nValue < 0 || nValue < 256)
 			nValue = 0;
 		D2CommonStatsUnitSetValue(hTarget, STATS_STAMINA, nValue);
@@ -650,7 +650,7 @@ poison:
 		if (ptDamage->nTotalDamage && eTargetType == UNIT_MONSTER)
 		{
 			EventRemoveByType(ptGame, hTarget, EVENT_3);
-			EventAddPersistent(ptGame, hTarget, EVENT_3);
+			EventAdd(ptGame, hTarget, EVENT_3, ptGame->nFrame + 1);
 		}
 	}
 	else
@@ -677,7 +677,7 @@ void __fastcall SUnitDmgPoison(UNIT *hAttacker, UNIT *hTarget, int nDamage, int 
 	if (hTarget->eType == UNIT_MONSTER)
 	{
 		EventRemoveByType(ptGame, hTarget, EVENT_3);
-		EventAddPersistent(ptGame, hTarget, EVENT_3);
+		EventAdd(ptGame, hTarget, EVENT_3, ptGame->nFrame + 1);
 	}
 	nEnd = ptGame->nFrame + nLength;
 	if (!ptStatList)
@@ -739,16 +739,6 @@ void __fastcall SUnitDmgChill(UNIT *hAttacker, UNIT *hTarget, int nLength)
 		D2CommonStatsUnitSetActiveStateBit(hTarget, STATE_6B, 0);
 }
 
-void __fastcall SkillsHolyFreezeEnd(UNIT *hUnit, DWORD dwState)
-{
-	if (SUnitIsDead(hUnit) && D2CommonStatsUnitTestStateKept(hUnit, dwState))
-		return;
-	D2CommonStatsUnitSetActiveStateBit(hUnit, dwState, 0);
-	if (!SUnitIsDead(hUnit))
-		D2CommonStatsUnitSetActiveStateBit(hUnit, STATE_6B, 0);
-	D2CommonUnitUpdateAnimRate(hUnit);
-}
-
 void __fastcall SUnitDmgLeech(UNIT *hAttacker, UNIT *hTarget, int nLife, DAMAGE *ptDamage)
 {
 	int nMana;
@@ -806,7 +796,7 @@ void __fastcall SUnitDmgLeech(UNIT *hAttacker, UNIT *hTarget, int nLife, DAMAGE 
 			SkillsBloodGolemLife(hAttacker, hTarget, nValue);
 		}
 		nMana = D2CommonStatsUnitGetValue(hTarget, STATS_MANA);
-		nStamina = D2CommonStatsUnitGetValue(hTarget, STATS_STAMINA);
+		nStamina = D2CommonStatsGetCurrentStamina(hTarget);
 		nLeech = 0;
 		nLeech += ptDamage->nLifeDrain < nLife ? ptDamage->nLifeDrain : nLife;
 		nLeech += ptDamage->nManaDrain < nMana ? ptDamage->nManaDrain : nMana;
@@ -864,7 +854,7 @@ void __fastcall SUnitDmgFreeHeld(GAME *ptGame, UNIT *hUnit)
 				hUnit->ptDamageHold = ptHold->ptNext;
 			else
 				ptPrev->ptNext = ptHold->ptNext;
-#line 1164
+#line 1165
 			D2FREEPOOL(ptGame->pMemPool, ptHold);
 		}
 		else
@@ -907,7 +897,7 @@ void __fastcall SUnitDmgFreeHold(GAME *ptGame, UNIT *hUnit, UNIT *hTarget)
 				hUnit->ptDamageHold = ptHold->ptNext;
 			else
 				ptPrev->ptNext = ptHold->ptNext;
-#line 1208
+#line 1209
 			D2FREEPOOL(ptGame->pMemPool, ptHold);
 		}
 		else
@@ -1058,7 +1048,7 @@ lPicked:
 		}
 		if (wFlags & DAMAGE_BLOCK)
 		{
-#line 1465
+#line 1466
 			D2ASSERT(MonsterIsShieldEquipped (hEnemy));
 			nDamage = ptDamage->nPhysicalDamage;
 			if (!D2CommonStatsGetState(hEnemy, STATE_1) && !D2CommonStatsGetState(hEnemy, STATE_2) && nDamage > D2CommonStatsUnitCalcMaxHp(hEnemy) / 12 && (hEnemy->eType != UNIT_MONSTER || ((MONSTATSTXT *)D2CommonMonsterTblsGetStats(hEnemy->dwClassId))->bModeGH) && !(ptDamage->wFlags & DAMAGE_NOINTERRUPT))
@@ -1104,7 +1094,7 @@ lPicked:
 		if (wFlags & DAMAGE_SKILLD)
 		{
 			hSkill = (void *)D2CommonSkillsFindByKey(hEnemy, SKILL_D);
-#line 1498
+#line 1499
 			D2WARN(hSkill);
 			D2CommonSkillsSetNodeFlags(hSkill, D2CommonSkillsGetNodeFlags(hSkill) | 4);
 			PlrModeStartID(ptGame, hEnemy, (void *)D2CommonSkillsFindByKey(hEnemy, SKILL_D), PLRMODE_SKILL1, hAttacker->eType, hAttacker->dwId, FALSE);
@@ -1113,7 +1103,7 @@ lPicked:
 		if (wFlags & DAMAGE_SKILL12)
 		{
 			hSkill = (void *)D2CommonSkillsFindByKey(hEnemy, SKILL_12);
-#line 1506
+#line 1507
 			D2WARN(hSkill);
 			D2CommonSkillsSetNodeFlags(hSkill, D2CommonSkillsGetNodeFlags(hSkill) | 4);
 			PlrModeStartID(ptGame, hEnemy, (void *)D2CommonSkillsFindByKey(hEnemy, SKILL_12), PLRMODE_SKILL1, hAttacker->eType, hAttacker->dwId, FALSE);
@@ -1122,7 +1112,7 @@ lPicked:
 		if (wFlags & DAMAGE_SKILL1D)
 		{
 			hSkill = (void *)D2CommonSkillsFindByKey(hEnemy, SKILL_1D);
-#line 1514
+#line 1515
 			D2WARN(hSkill);
 			D2CommonSkillsSetNodeFlags(hSkill, D2CommonSkillsGetNodeFlags(hSkill) | 4);
 			PlrModeStartID(ptGame, hEnemy, (void *)D2CommonSkillsFindByKey(hEnemy, SKILL_1D), PLRMODE_SKILL1, hAttacker->eType, hAttacker->dwId, FALSE);
@@ -1236,9 +1226,9 @@ void __fastcall SUnitDmgDeliver(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget)
 			hSkill = (void *)D2CommonUnitGetSkillThirdCached(hAttacker);
 			if (hSkill)
 			{
-#line 1619
+#line 1620
 				dwSkill = D2CommonSkillsGetNodeType(hSkill);
-#line 1628
+#line 1629
 				for (i = 0; i < sgnNoWearSkills; i++)
 				{
 					if (dwSkill == (DWORD)sganNoWearSkills[i])
@@ -1258,7 +1248,7 @@ void __fastcall SUnitDmgDeliver(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget)
 		}
 		if (hTarget->eType == UNIT_PLAYER && (ptInventory = hTarget->ptInventory) != NULL)
 		{
-#line 1646
+#line 1647
 			D2ASSERT(snDurBodyTblSize == 7);
 			for (i = 0; i < 7; i++)
 				ahItems[i] = NULL;
@@ -1417,7 +1407,7 @@ BOOL __fastcall SUnitDmgRollHit(UNIT *hAttacker, UNIT *hTarget, int nToHit, BOOL
 	if (hAttacker->eType == UNIT_PLAYER)
 	{
 		ptStats = (CHARSTATSTXT *)D2CommonDataTblsGetCharStats(hAttacker->dwClassId);
-#line 1931
+#line 1932
 		D2ASSERT(ptStats);
 		nHit = ptStats->ToHitFactor * nHit / 100;
 	}
@@ -1543,7 +1533,7 @@ void __fastcall SUnitDmgHold(GAME *ptGame, UNIT *hUnit, UNIT *ptDestUnit  , DAMA
 		FogErrorManagerLog(" ----- JBS NOTE: Would have crashed, see code at sUnitAddFutureDamage. TOU: %d", ptDestUnit->eType);
 		return;
 	}
-#line 1237
+#line 1238
 	ptHold = (DAMAGEHOLD *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(DAMAGEHOLD));
 	ptHold->ptGame = ptGame;
 	ptHold->eType = hUnit->eType;
@@ -2046,7 +2036,7 @@ BOOL __fastcall SUnitDmgSplash(GAME *ptGame, UNIT *hSource, int nX, int nY, int 
 		tDamage = *ptDamage;
 		if (pfnCallBack)
 		{
-#line 2656
+#line 2657
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnCallBack), "pfnCallBack");
 			if (pfnCallBack(ptGame, hSource, tFind.phUnitsArray[i]))
 			{

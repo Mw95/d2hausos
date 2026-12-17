@@ -1,4 +1,5 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Client\\UI\\ui.cpp"
+typedef int UiPad01; typedef int UiPad02; typedef int UiPad03; typedef int UiPad04; typedef int UiPad05; typedef int UiPad06; typedef int UiPad07; typedef int UiPad08; typedef int UiPad09; typedef int UiPad10; typedef int UiPad11; typedef int UiPad12; typedef int UiPad13; typedef int UiPad14; typedef int UiPad15; typedef int UiPad16; typedef int UiPad17; typedef int UiPad18; typedef int UiPad19; typedef int UiPad20;
 #include "D2Client.h"
 #define VK_OEM_3 192
 #define WM_MOUSEWHEEL 522
@@ -7,7 +8,6 @@
 #include "D2Lang.imports.h"
 #include "D2CMP.imports.h"
 #include "D2Common.imports.h"
-
 #define UI_TOGGLE		2
 #define UI_STATE_SHARE	0
 

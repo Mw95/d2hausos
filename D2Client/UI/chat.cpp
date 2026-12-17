@@ -54,8 +54,6 @@ static DWORD sgdwChatLength = 0;
 static int sgnChat1013c488 = 0;
 static int sgnChatImeMode = 0;
 static CANDIDATELIST *sgpChatCandidates = NULL;
-static BOOL sgfChatOsVersion = 0;
-static OSVERSIONINFOA sgtChatOSVersion;
 static BYTE sgbChatIme = 0;
 static DWORD sgdwChatTick = 0;
 static BOOL __fastcall ChatRunWhisperCommand(char *pszText, const char *pszCommand, DWORD dwTryRoster);
@@ -194,12 +192,6 @@ void __stdcall ChatOnImeNotify(_PARAMS *ptMsg)
 	hImc = ImmGetContext(D2gfxWindowGetHandle());
 	if (!hImc)
 		return;
-	if (!sgfChatOsVersion)
-	{
-		sgtChatOSVersion.dwOSVersionInfoSize = sizeof(OSVERSIONINFOA);
-		if (GetVersionExA(&sgtChatOSVersion))
-			sgfChatOsVersion = TRUE;
-	}
 	switch (ptMsg->dwWParam)
 	{
 	case IMN_SETOPENSTATUS:
@@ -259,7 +251,7 @@ void __stdcall ChatOnImeNotify(_PARAMS *ptMsg)
 			break;
 		if (sgpChatCandidates)
 		{
-#line 338
+#line 317
 			D2FREE2(sgpChatCandidates);
 			sgpChatCandidates = NULL;
 		}
@@ -276,18 +268,7 @@ void __stdcall ChatOnImeNotify(_PARAMS *ptMsg)
 	case IMN_OPENSTATUSWINDOW:
 		if (sgnChatLanguage != 9)
 			break;
-		if (ImmIsIME(GetKeyboardLayout(0)))
-			sgnChatImeMode = sgtChatOSVersion.dwPlatformId == VER_PLATFORM_WIN32_NT ? 4 : 0;
-		else
-			sgnChatImeMode = sgtChatOSVersion.dwPlatformId == VER_PLATFORM_WIN32_NT ? 0 : 4;
-		ptMsg->dwHandled = 1;
-		ptMsg->dwResult = 0;
-		break;
-	case IMN_CLOSESTATUSWINDOW:
-		if (sgnChatLanguage != 9)
-			break;
-		if (sgtChatOSVersion.dwPlatformId == VER_PLATFORM_WIN32_NT && ImmIsIME(GetKeyboardLayout(0)))
-			sgnChatImeMode = 0;
+		sgnChatImeMode = ImmIsIME(GetKeyboardLayout(0)) ? 0 : 4;
 		ptMsg->dwHandled = 1;
 		ptMsg->dwResult = 0;
 		break;
@@ -406,7 +387,7 @@ void __fastcall ChatUnregister(void)
 	sgwszChatIme[0] = 0;
 	if (sgpChatCandidates)
 	{
-#line 657
+#line 599
 		D2FREE2(sgpChatCandidates);
 		sgpChatCandidates = NULL;
 	}
@@ -449,14 +430,13 @@ static void ChatDrawImeMode(void)
 	switch (sgnChatImeMode)
 	{
 	case 0:
+		if (sgnChatLanguage == 9)
+			break;
 		Unicode::win2Unicode(wszMode, "Alphanumeric", 20);
 		D2WinFontDrawText(wszMode, 20, 352, 0, 0);
 		break;
 	case 4:
-		wszMode[1] = 28450;
-		wszMode[2] = 0;
-		D2WinFontDrawText(wszMode, 20, 352, 0, 0);
-		if (sgpChatCandidates)
+		if (sgpChatCandidates != NULL)
 		{
 			CANDIDATELIST *ptList;
 			int nFirst;
@@ -466,7 +446,7 @@ static void ChatDrawImeMode(void)
 			int nNumber;
 
 			ptList = sgpChatCandidates;
-			if (ptList->dwPageSize)
+			if (ptList->dwPageSize != 0)
 			{
 				nFirst = ptList->dwPageStart;
 				nEnd = (int)ptList->dwCount < (int)(ptList->dwPageSize + nFirst) ? ptList->dwCount : ptList->dwPageSize + nFirst;
@@ -789,8 +769,6 @@ void __stdcall ChatOnChar(_PARAMS *ptMsg)
 	{
 		if (!sgbChatIme && !D2WinFontIsValidChar((BYTE)ptMsg->dwWParam))
 			break;
-		if (sgbChatIme && sgnChatLanguage == 9 && sgnChatImeMode && ptMsg->dwWParam < 255)
-			sgnChatImeMode = 0;
 		if (sgdwChatLength >= 255)
 			break;
 		if (nLength >= 255)

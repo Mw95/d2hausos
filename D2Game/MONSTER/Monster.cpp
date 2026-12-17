@@ -150,11 +150,12 @@ DWORD __fastcall MonsterRegionRefGetLevel(void *ptRef)
 	return ((MONSTERREGIONREF *)ptRef)->dwLevelId;
 }
 
-BOOL __fastcall AiRecordTestFlags(AIRECORDHEAD *ptRecord, WORD wMask)
+void __fastcall AiRecordSetFlags(AIRECORDHEAD *ptRecord, WORD wMask, BOOL bSet)
 {
-	if ((WORD)(ptRecord->wFlags & wMask))
-		return TRUE;
-	return FALSE;
+	if (bSet)
+		ptRecord->wFlags |= wMask;
+	else
+		ptRecord->wFlags &= ~wMask;
 }
 
 void __fastcall MonsterInitUnit(GAME *ptGame, GAMEROOM *hRoom, UNIT *hUnit, DWORD dwUnitId)

@@ -164,140 +164,160 @@ void *__cdecl operator new(unsigned int nSize)
 	return StormSMemAlloc(nSize, "new", -1, 0);
 }
 
+static BOOL ClientQueueMessages(void)
+{
+	BYTE abLengths[256];
+	D2NETMSG *ptMsg;
+	D2NETMSG **pptTail;
+	BYTE *pbData;
+	DWORD dwLeft;
+	int msgSize;
+	BOOL fCompressed;
+	int i;
+	BYTE bLow;
+	BYTE bCode;
+
+	pbData = sgptClient->abBuffer;
+	dwLeft = sgptClient->dwBufferedBytes;
+	fCompressed = FALSE;
+	while (dwLeft >= 1)
+	{
+		if (!D2NetGetServerMessageSize(pbData, dwLeft, &msgSize))
+			break;
+#line 295
+		D2ASSERT(msgSize <= MAX_MSG_SIZE);
+		if (msgSize > (int)dwLeft)
+			break;
+#line 298
+		ptMsg = (D2NETMSG *)D2ALLOC2(sizeof(D2NETMSG));
+		ptMsg->nSize = msgSize;
+		ptMsg->dwQueuedTick = 0;
+		ptMsg->ptNext = NULL;
+		memcpy(ptMsg->abData, pbData, msgSize);
+		if (pbData[0] == 151 && pbData[1])
+		{
+			fCompressed = TRUE;
+			if (pbData[1] == 129)
+			{
+				for (i = 0; i < 128; i++)
+				{
+					bLow = pbData[i + 1] & 15;
+					bCode = pbData[i + 1];
+					abLengths[i * 2] = bLow + 1;
+					abLengths[i * 2 + 1] = (bCode >> 4) + 1;
+				}
+				FogHuffmanSetLengths(abLengths);
+			}
+		}
+		else if (pbData[0] == 143)
+			*(DWORD *)&ptMsg->abData[13] = GetTickCount();
+		pptTail = pbData[0] < 151 ? &sgptQueue1 : &sgptQueue0;
+		while (*pptTail)
+			pptTail = &(*pptTail)->ptNext;
+		*pptTail = ptMsg;
+		dwLeft -= msgSize;
+		pbData += msgSize;
+	}
+	sgptClient->dwBufferedBytes = dwLeft;
+	if (dwLeft && pbData != sgptClient->abBuffer)
+		memmove(sgptClient->abBuffer, pbData, dwLeft);
+	return fCompressed;
+}
+
 DWORD WINAPI ClientReceiveThread(void *pParam)
 {
+	BYTE abBuffer[2496];
 	fd_set tRead;
-	fd_set tExcept;
 	struct timeval tTimeout;
-	D2NETMSG *ptMsg;
-	D2NETMSG *ptTail;
-	BOOL fStop;
+	BOOL fCompressed;
 	int nResult;
-	int nMsgSize;
-	WORD wMsgSize;
-	int nSize;
-	BYTE bCmd;
+	int nReceived;
+	DWORD dwBuffered;
 	DWORD dwOffset;
+	DWORD dwSize;
+	DWORD dwHeader;
 
-	while (1)
+	fCompressed = FALSE;
+	dwBuffered = 0;
+	while (!sgfClientStop)
 	{
-#line 383
-		FOG_ENTER_CRITICAL_SECTION(&sgtClientLock);
-		fStop = sgfClientStop;
-		LeaveCriticalSection(&sgtClientLock);
-		if (fStop)
-		{
-			OutputDebugStringA("Client thread close #2\n");
-			ExitThread(0);
-		}
 		FD_ZERO(&tRead);
 		FD_SET(sghSocket, &tRead);
-		FD_ZERO(&tExcept);
-		FD_SET(sghSocket, &tExcept);
 		tTimeout.tv_sec = 0;
 		tTimeout.tv_usec = 100000;
-		nResult = select(0, &tRead, NULL, &tExcept, &tTimeout);
+		nResult = select(0, &tRead, NULL, NULL, &tTimeout);
 		if (nResult == 0)
+			continue;
+		if (nResult == SOCKET_ERROR)
 		{
-#line 403
-			FOG_ENTER_CRITICAL_SECTION(&sgtClientLock);
-			if (sgfClientStop)
-			{
-				sgfClientStop = FALSE;
-				LeaveCriticalSection(&sgtClientLock);
-				OutputDebugStringA("Client thread close #3\n");
-				ExitThread(0);
-			}
-			LeaveCriticalSection(&sgtClientLock);
+			WSAGetLastError();
+			ClientSetState(0);
+			continue;
 		}
-		else if (nResult != SOCKET_ERROR)
+		if (!FD_ISSET(sghSocket, &tRead))
+			continue;
+		if (sgfClientStop)
 		{
-			if (!FD_ISSET(sghSocket, &tExcept) && FD_ISSET(sghSocket, &tRead))
+			OutputDebugStringA("Client thread close #3\n");
+			ExitThread(0);
+		}
+#line 396
+		FOG_ENTER_CRITICAL_SECTION(&sgtClientLock);
+		if (fCompressed)
+		{
+			nResult = recv(sghSocket, (char *)abBuffer + dwBuffered, 1460, 0);
+			if (nResult > 0)
 			{
-#line 423
-				FOG_ENTER_CRITICAL_SECTION(&sgtClientLock);
-				if (sgfClientStop)
+				dwBuffered += nResult;
+				dwOffset = 0;
+				while (dwBuffered >= 2)
 				{
-					sgfClientStop = FALSE;
-					LeaveCriticalSection(&sgtClientLock);
-					OutputDebugStringA("Client thread close #4\n");
-					ExitThread(0);
-				}
-				dwOffset = sgptClient->dwBufferedBytes;
-				nResult = recv(sghSocket, (char *)sgptClient->abBuffer + dwOffset, 1460, 0);
-				if (nResult == SOCKET_ERROR)
-				{
-					LeaveCriticalSection(&sgtClientLock);
-					WSAGetLastError();
-					ClientSetState(0);
-					OutputDebugStringA("Client thread close #5\n");
-					ExitThread(0);
-				}
-				if (nResult == 0)
-				{
-					LeaveCriticalSection(&sgtClientLock);
-					ClientSetState(0);
-					OutputDebugStringA("Client thread close #6\n");
-					ExitThread(0);
-				}
-				sgptClient->dwBufferedBytes += nResult;
-				for (;;)
-				{
-					if (sgfClientStop)
-					{
-						OutputDebugStringA("Client thread close #1\n");
-						ExitThread(0);
-					}
-					if (sgptClient->dwBufferedBytes < 1)
-						break;
-					bCmd = sgptClient->abBuffer[0];
-					if (!D2NetGetServerMessageSize(sgptClient->abBuffer, sgptClient->dwBufferedBytes, &nMsgSize))
-						break;
-					wMsgSize = (WORD)nMsgSize;
-#line 305
-					D2ASSERT(wMsgSize <= MAX_MSG_SIZE);
-					if (wMsgSize > (int)sgptClient->dwBufferedBytes)
-						break;
-					nSize = wMsgSize;
-#line 310
-					ptMsg = (D2NETMSG *)D2ALLOC2(sizeof(D2NETMSG));
-					memcpy(ptMsg, sgptClient->abBuffer, nSize);
-					ptMsg->nSize = nSize;
-					ptMsg->dwQueuedTick = 0;
-					ptMsg->ptNext = NULL;
-					if (ptMsg->abData[0] == 143)
-						*(DWORD *)&ptMsg->abData[13] = GetTickCount();
-					if (bCmd >= 157)
-					{
-#line 325
-						D2FATAL("Bad message type");
-					}
-					ptTail = bCmd < 151 ? sgptQueue1 : sgptQueue0;
-					if (!ptTail)
-					{
-						if (bCmd < 151)
-							sgptQueue1 = ptMsg;
-						else
-							sgptQueue0 = ptMsg;
-					}
+					if (abBuffer[dwOffset] < 240)
+						dwSize = abBuffer[dwOffset];
 					else
+						dwSize = ((abBuffer[dwOffset] & 15) << 8) + abBuffer[dwOffset + 1];
+					if (dwBuffered < dwSize)
+						break;
+					dwHeader = dwSize < 240 ? 1 : 2;
+					nResult = FogHuffmanDecode(sgptClient->abBuffer + sgptClient->dwBufferedBytes, sizeof(sgptClient->abBuffer) - sgptClient->dwBufferedBytes, &abBuffer[dwOffset + dwHeader], dwSize - dwHeader);
+					dwBuffered -= dwSize;
+					dwOffset += dwSize;
+					if (nResult > 0)
 					{
-						while (ptTail->ptNext)
-							ptTail = ptTail->ptNext;
-						ptTail->ptNext = ptMsg;
+						sgptClient->dwBufferedBytes += nResult;
+						ClientQueueMessages();
 					}
-					memcpy(sgptClient->abBuffer, sgptClient->abBuffer + nSize, sizeof(sgptClient->abBuffer) - nSize);
-					sgptClient->dwBufferedBytes -= nSize;
 				}
-				LeaveCriticalSection(&sgtClientLock);
+				if (dwBuffered && dwOffset)
+					memmove(abBuffer, &abBuffer[dwOffset], dwBuffered);
 			}
 		}
 		else
 		{
+			nReceived = recv(sghSocket, (char *)sgptClient->abBuffer + sgptClient->dwBufferedBytes, 1460, 0);
+			if (nReceived > 0)
+			{
+				sgptClient->dwBufferedBytes += nReceived;
+				fCompressed = ClientQueueMessages();
+			}
+		}
+		LeaveCriticalSection(&sgtClientLock);
+		if (nResult == SOCKET_ERROR)
+		{
 			WSAGetLastError();
 			ClientSetState(0);
+			OutputDebugStringA("Client thread close #5\n");
+			ExitThread(0);
+		}
+		if (nResult == 0)
+		{
+			ClientSetState(0);
+			OutputDebugStringA("Client thread close #6\n");
+			ExitThread(0);
 		}
 	}
+	OutputDebugStringA("Client thread close #2\n");
+	ExitThread(0);
 }
 
 int WINAPI D2NetSendToServer(BYTE bQueue, const BYTE *pbData, int nSize)
@@ -310,7 +330,7 @@ int WINAPI D2NetSendToServer(BYTE bQueue, const BYTE *pbData, int nSize)
 	if (D2NetIsLocal())
 	{
 		wSize = (WORD)nSize;
-#line 465
+#line 453
 		D2ASSERT(wSize <= MAX_MSG_SIZE);
 		return ServerInject(pbData, wSize);
 	}
@@ -332,13 +352,13 @@ void __fastcall ClientLocalReceive(const BYTE *pbData, int nBytes)
 
 	while (nBytes > 0)
 	{
-#line 519
+#line 507
 		ptMsg = (D2NETMSG *)D2ALLOC2(sizeof(D2NETMSG));
 		if (!D2NetGetServerMessageSize(pbData, nBytes, &nSize))
 			return;
-#line 525
+#line 513
 		D2ASSERT(nSize <= MAX_MSG_SIZE);
-#line 526
+#line 514
 		D2ASSERT(nSize > 0);
 		memcpy(ptMsg, pbData, nSize);
 		ptMsg->nSize = nSize;
@@ -350,7 +370,7 @@ void __fastcall ClientLocalReceive(const BYTE *pbData, int nBytes)
 			ptTail = sgptQueue0;
 		else
 		{
-#line 545
+#line 533
 			D2FATAL("Bad message type");
 		}
 		if (!ptTail)
@@ -361,7 +381,7 @@ void __fastcall ClientLocalReceive(const BYTE *pbData, int nBytes)
 				sgptQueue0 = ptMsg;
 			else
 			{
-#line 552
+#line 540
 				D2FATAL("Bad message type");
 			}
 		}

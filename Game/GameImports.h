@@ -3,7 +3,8 @@
 
 #include <windows.h>
 
-extern "C" DWORD __fastcall FogOrdinal10017(DWORD, DWORD, DWORD);
+extern "C" DWORD __fastcall FogOrdinal10017(DWORD, DWORD, DWORD, DWORD);
+extern "C" DWORD __fastcall FogOrdinal10019(DWORD);
 extern "C" DWORD __fastcall FogOrdinal10033(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __fastcall FogOrdinal10034(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __fastcall FogOrdinal10060(void);
@@ -12,7 +13,9 @@ extern "C" DWORD __fastcall FogOrdinal10074(DWORD, DWORD);
 extern "C" DWORD __cdecl FogOrdinal10110(...);
 extern "C" DWORD __fastcall FogOrdinal10147(DWORD, DWORD);
 extern "C" DWORD __fastcall FogOrdinal10148(void);
-#define FogErrorManagerInit(pszAppName, pfnCallback, pszVersion) FogOrdinal10017((DWORD)(pszAppName), (DWORD)(pfnCallback), (DWORD)(pszVersion))
+extern "C" DWORD __fastcall FogOrdinal10213(void);
+#define FogErrorManagerInit(pszAppName, pfnCallback, pszVersion, dwFlag) FogOrdinal10017((DWORD)(pszAppName), (DWORD)(pfnCallback), (DWORD)(pszVersion), (DWORD)(dwFlag))
+#define FogErrorManagerSetLogName(pszName) FogOrdinal10019((DWORD)(pszName))
 #define FogErrorManagerAlloc(dwSize, pszFile, nLine, dwFlags) ((void *)FogOrdinal10033((DWORD)(dwSize), (DWORD)(pszFile), (DWORD)(nLine), (DWORD)(dwFlags)))
 #define FogErrorManagerFree(pMemory, pszFile, nLine, dwFlags) FogOrdinal10034((DWORD)(pMemory), (DWORD)(pszFile), (DWORD)(nLine), (DWORD)(dwFlags))
 #define FogD2QSSocketNop() \
@@ -58,6 +61,7 @@ extern "C" DWORD __fastcall D2WinOrdinal10032(void);
 extern "C" DWORD __fastcall D2WinOrdinal10033(void);
 extern "C" DWORD __fastcall D2WinOrdinal10164(DWORD, DWORD);
 extern "C" DWORD __fastcall D2WinOrdinal10167(void);
+extern "C" DWORD __fastcall D2WinOrdinal10181(void);
 #define D2WinCreateWindow(dwInstance, dwDisplayType, dwWindowed, dwAllowCompressed)     \
 	D2WinOrdinal10000((DWORD)(dwInstance), (DWORD)(dwDisplayType), (DWORD)(dwWindowed), \
 		(DWORD)(dwAllowCompressed))
@@ -72,6 +76,8 @@ extern "C" DWORD __fastcall D2WinOrdinal10167(void);
 #define D2WinArchiveOpenPlayDisc(pfnRetry, fCdRom) \
 	((BOOL)D2WinOrdinal10164((DWORD)(pfnRetry), (DWORD)(fCdRom)))
 #define D2WinArchiveAskPlayDiscRaw D2WinOrdinal10167
+#define D2WinArchiveCheckExpansion() \
+	((BOOL)D2WinOrdinal10181())
 
 extern "C" DWORD __fastcall D2gfxOrdinal10001(void);
 extern "C" DWORD __stdcall D2gfxOrdinal10013(DWORD);

@@ -13,6 +13,7 @@ int __cdecl vsprintf(char *pszDest, const char *pszFormat, va_list pArgs);
 char *__cdecl strpbrk(const char *pszString, const char *pszCharSet);
 int __cdecl _vsnprintf(char *pszDest, unsigned int nCount, const char *pszFormat, va_list pArgs);
 char *__cdecl _strupr(char *pszString);
+char *__cdecl _strlwr(char *pszString);
 int __cdecl _purecall(void);
 void *__cdecl memmove(void *pDest, const void *pSource, unsigned int nCount);
 char *__cdecl strstr(const char *pszString, const char *pszFind);
@@ -407,8 +408,13 @@ char *__stdcall SStrChrR(const char *pszString, char chFind);
 DWORD __stdcall SStrCopy(char *pszDest, const char *pszSource, DWORD dwMaxLength);
 DWORD __stdcall SStrLen(const char *pszString);
 DWORD __stdcall SStrHash(const char *pszString, DWORD dwFlags, DWORD dwSeed);
-void __stdcall SStrAppend(char *pszDest, const char *pszSource, DWORD dwMaxLength);
+DWORD __stdcall SStrAppend(char *pszDest, const char *pszSource, DWORD dwMaxLength);
 int __cdecl SStrPrintf(char *pszDest, DWORD dwMaxLength, const char *pszFormat, ...);
+int __cdecl SStrVPrintf(char *pszDest, DWORD dwMaxLength, const char *pszFormat, va_list pArgs);
+unsigned __int64 __stdcall SStrHash64(const char *pszString, DWORD dwFlags, unsigned __int64 qwSeed);
+void __stdcall SStrUpper(char *pszString);
+void __stdcall SStrLower(char *pszString);
+float __stdcall SStrToFloat(const char *pszString);
 
 #define SCODE_PREFIX		262144
 #define SCODE_ALTERNATE		67108864

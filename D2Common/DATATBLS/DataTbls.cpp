@@ -134,7 +134,7 @@ static PTSKILLSTXT DataTblsFindSkillRow(PTSKILLSTXT ptSkills, int nRows, char *s
 	return NULL;
 }
 
-extern int DataTblsGetMonAnimMode(char *szAnim);   __inline int DataTblsGetMonAnimMode(char *szAnim)
+static __inline int DataTblsGetMonAnimMode(char *szAnim)
 {
 	int nMonMode;
 

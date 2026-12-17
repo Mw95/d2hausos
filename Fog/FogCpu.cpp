@@ -54,30 +54,7 @@ static __inline DWORD CpuGetCpuid1(void)
 	return nCpuid1;
 }
 
-static __inline DWORD CpuGetSpeed(void)
-{
-	__int64 qwStart, qwEnd;
-	DWORD dwTickStart, dwTickEnd;
-
-	__asm
-	{
-		_emit 15
-		_emit 49
-		mov dword ptr qwStart[0], eax
-		mov dword ptr qwStart[4], edx
-	}
-	dwTickStart = GetTickCount();
-	Sleep(1000);
-	__asm
-	{
-		_emit 15
-		_emit 49
-		mov dword ptr qwEnd[0], eax
-		mov dword ptr qwEnd[4], edx
-	}
-	dwTickEnd = GetTickCount();
-	return (DWORD)(qwEnd - qwStart) / (dwTickEnd - dwTickStart) / 1000;
-}
+DWORD __fastcall CpuGetSpeed(void);
 
 static __inline void CpuGetName(char *pszName, int nVendor, DWORD nFamily, DWORD nModel, DWORD nType)
 {
@@ -107,6 +84,8 @@ static __inline void CpuGetName(char *pszName, int nVendor, DWORD nFamily, DWORD
 			strcpy(pszName, "Pentium III");
 		else if (nType == 1 && nFamily == 6)
 			strcpy(pszName, "Pentium II OD");
+		else if (nType == 0 && nFamily == 15)
+			strcpy(pszName, "Pentium 4");
 		break;
 	case 2:
 		if (nFamily == 4)
@@ -119,7 +98,11 @@ static __inline void CpuGetName(char *pszName, int nVendor, DWORD nFamily, DWORD
 			strcpy(pszName, "K6-II");
 		else if (nFamily == 5 && nModel >= 9)
 			strcpy(pszName, "K6-III");
-		else if (nFamily == 6)
+		else if (nFamily == 6 && nModel < 3)
+			strcpy(pszName, "Athlon");
+		else if (nFamily == 6 && nModel == 3)
+			strcpy(pszName, "Duron");
+		else if (nFamily == 6 && nModel >= 4)
 			strcpy(pszName, "Athlon");
 		break;
 	case 3:
@@ -161,6 +144,45 @@ void __fastcall CpuLogInfo(void)
 	FogErrorManagerLog("Vendor:  %s", sgpszCpuVendors[nVendor]);
 	FogErrorManagerLog("Version: %s (Type %X, Family %X, Model %X, Stepping %X)", szName, nType, nFamily, nModel, nStepping);
 	FogErrorManagerLog("Speed: Approx. %d MHz", CpuGetSpeed());
+}
+
+DWORD __fastcall CpuGetSpeed(void)
+{
+	LARGE_INTEGER qwPerfStart;
+	LARGE_INTEGER qwPerfEnd;
+	LARGE_INTEGER qwFrequency;
+	__int64 qwStart, qwEnd;
+	DWORD dwTickStart, dwTickEnd;
+	int nPriority;
+
+	nPriority = GetThreadPriority(GetCurrentThread());
+	if (nPriority != THREAD_PRIORITY_ERROR_RETURN)
+		SetThreadPriority(GetCurrentThread(), nPriority);
+	dwTickStart = GetTickCount();
+	QueryPerformanceCounter(&qwPerfStart);
+	__asm
+	{
+		_emit 15
+		_emit 49
+		mov dword ptr qwStart[0], eax
+		mov dword ptr qwStart[4], edx
+	}
+	while (GetTickCount() - dwTickStart < 10)
+		Sleep(0);
+	nPriority = GetThreadPriority(GetCurrentThread());
+	if (nPriority != THREAD_PRIORITY_ERROR_RETURN)
+		SetThreadPriority(GetCurrentThread(), nPriority);
+	QueryPerformanceCounter(&qwPerfEnd);
+	__asm
+	{
+		_emit 15
+		_emit 49
+		mov dword ptr qwEnd[0], eax
+		mov dword ptr qwEnd[4], edx
+	}
+	dwTickEnd = GetTickCount();
+	QueryPerformanceFrequency(&qwFrequency);
+	return (DWORD)((qwEnd - qwStart) * qwFrequency.QuadPart / (qwPerfEnd.QuadPart - qwPerfStart.QuadPart) / 1000000);
 }
 
 BOOL __fastcall CpuIsSlow(void)

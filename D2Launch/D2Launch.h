@@ -10,7 +10,7 @@
 #include "D2LaunchImports.h"
 
 #define MAX_CHILDREN 64
-#define NUM_CONTROLS 203
+#define NUM_CONTROLS 205
 
 enum
 {
@@ -42,8 +42,11 @@ typedef DWORD(__fastcall *PFNCOMINTFETCH)(const char *pszFile, DWORD dwLength);
 class BNGatewayAccess;
 typedef BNGatewayAccess *(__cdecl *PFNCOMINTGATEWAYS)(void);
 
+typedef void(__fastcall *PFNCOMINTPARAMS)(INIT_PARAMS *ptParams);
+
 struct D2COMINT
 {
+	PFNCOMINTPARAMS pfnSetParams;
 	PFNCOMINTHANDLE pfnConnect;
 	PFNCOMINTTEXT2 pfnLogin;
 	PFNCOMINTVALUE pfnLoginResult;
@@ -343,6 +346,9 @@ BOOL __stdcall MainMenusOnBoxButton(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnNewAccount(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnNothing(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnLogin(_PARAMS *ptMsg);
+BOOL __stdcall MainMenusOnLoginTerms(_PARAMS *ptMsg);
+BOOL __stdcall MainMenusOnLoginExit(_PARAMS *ptMsg);
+BOOL __stdcall MainMenusOnTermsDecline(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnGateway(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnGatewayList(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnGatewayOk(_PARAMS *ptMsg);

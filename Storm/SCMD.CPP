@@ -586,12 +586,7 @@ BOOL __stdcall SCmdProcessCommandLine(PFNCMDEXTRA pfnExtra, PFNCMDERROR pfnError
 
 BOOL __fastcall SCmdMatchName(CMDDEF *ptDef, const char *pszName, CMDPARSE *ptParse)
 {
-	char chName;
-
-	chName = pszName[0];
-	if (chName >= 'a' && chName <= 'z')
-		chName -= 'a' - 'A';
-	if (ptDef->szName[0] != chName)
+	if (ptDef->szName[0] != pszName[0])
 		return FALSE;
 	ptParse->ptDef = ptDef;
 	return TRUE;

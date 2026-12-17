@@ -318,6 +318,11 @@ void __fastcall A2Q6Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 	QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, nTable);
 }
 
+void __fastcall A2Q5PlayerDone(QUEST *pQuest, QUESTPARAM *pqParam)
+{
+	QuestsPlayerDone(pQuest, pqParam);
+}
+
 void __fastcall A2Q6Activate(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A2Q6RECORD *pQuestRecord;

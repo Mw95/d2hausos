@@ -742,6 +742,7 @@ EXPORTS
     SkillsGetCountByClass
     SkillsGetFirstByClass
     StatsChangeSetInactiveFlag
+    StatsGetCurrentStamina
     StatsGetListWithStateAndFlag
     StatsGetListWithStateOrFlag
     StatsGetNextListWithFlag

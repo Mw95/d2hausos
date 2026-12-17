@@ -3498,17 +3498,42 @@ static BOOL __fastcall SNetSysWait(DWORD dwCount, const DWORD *pdwSubtypes, BOOL
 	}
 }
 
-DWORD __fastcall SNetSysCountSeen(const DWORD *pdwSeen, const DWORD *pdwSubtypes, DWORD dwCount)
+DWORD __fastcall SNetSysCountSeen(const DWORD *pdwSeen, const DWORD *pdwSubtypes, DWORD dwCount, DWORD *pdwMissing, DWORD *pdwFirstMissing)
 {
 	DWORD dwSeen;
+	DWORD dwMissing;
+	DWORD dwFirst;
 	DWORD i;
 
 	dwSeen = 0;
+	dwMissing = 0;
+	dwFirst = dwCount;
 	for (i = 0; i < dwCount; i++)
 	{
+		if (!pdwSubtypes[i])
+			continue;
 		if (pdwSeen[pdwSubtypes[i]])
 			dwSeen++;
+		else
+		{
+			dwMissing++;
+			if (dwFirst == dwCount)
+				dwFirst = i;
+		}
 	}
+	if (pdwMissing)
+		*pdwMissing = dwMissing;
+	if (pdwFirstMissing)
+		*pdwFirstMissing = dwFirst;
+	if (dwMissing && dwSeen < dwMissing)
+		return 0;
+	for (i = dwFirst; i < dwCount; i++)
+	{
+		if (pdwSubtypes[i] && !pdwSeen[pdwSubtypes[i]])
+			break;
+	}
+	if (i < dwCount && pdwFirstMissing)
+		*pdwFirstMissing = i;
 	return dwSeen;
 }
 
@@ -4627,6 +4652,46 @@ BOOL __stdcall SNetSetBasePlayer(DWORD dwBasePlayer)
 	sgdwSNetBasePlayer = dwBasePlayer;
 	s_api_critsect.Leave(TRUE);
 	return TRUE;
+}
+
+DWORD __fastcall SNetModeBits(DWORD dwOldMode, DWORD dwNewMode, DWORD dwIgnore, DWORD *pdwSet, DWORD *pdwCleared, DWORD *pdwHighest, DWORD *pdwLowest)
+{
+	DWORD dwLowest;
+	DWORD dwChanged;
+	DWORD dwBits;
+	DWORD dwSet;
+	DWORD dwCleared;
+	DWORD dwHighest;
+	DWORD i;
+
+	dwChanged = (dwOldMode ^ dwNewMode) & ~dwIgnore;
+	dwLowest = 32;
+	dwBits = 0;
+	dwSet = 0;
+	dwCleared = 0;
+	dwHighest = 0;
+	for (i = 0; i < 32; i++)
+	{
+		if (!(dwChanged & (1 << i)))
+			continue;
+		dwBits++;
+		dwHighest = i + 1;
+		if (dwLowest == 32)
+			dwLowest = i;
+		if (dwNewMode & (1 << i))
+			dwSet++;
+		else
+			dwCleared++;
+	}
+	if (pdwSet)
+		*pdwSet = dwSet;
+	if (pdwCleared)
+		*pdwCleared = dwCleared;
+	if (pdwHighest)
+		*pdwHighest = dwHighest;
+	if (pdwLowest)
+		*pdwLowest = dwLowest;
+	return dwBits;
 }
 
 BOOL __stdcall SNetSetGameMode(DWORD dwGameMode)

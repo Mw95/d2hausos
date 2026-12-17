@@ -61,7 +61,7 @@ void __fastcall ProcessCltSysMessage(SRVMSG *ptMsg, DWORD dwLength)
 				dwError = 6;
 			else if (!(ptGame = GameLockByHandle(dwGame)))
 				dwError = 6;
-			else if (dwField08 != 5)
+			else if (dwField08 != 6)
 				dwError = 16;
 			else
 			{
@@ -153,10 +153,7 @@ void __fastcall ProcessClientMessage(SRVMSG *ptMsg, DWORD dwLength)
 	pbCommand = &ptMsg->uPacket.bCmd;
 	ptGame = GameLockByClient(dwClientId);
 	if (!ptGame)
-	{
-		GameLog(2, "[ProcessClientMessage] Client %d is not in any game", dwClientId);
 		return;
-	}
 	ptClient = ClientsFindInGame(ptGame, dwClientId);
 #line 251
 	D2ASSERT(ptClient);

@@ -3,7 +3,7 @@
 #include "../DataTbls.h"
 #include "../D2Macros.h"
 #include "D2Lang.imports.h"
-typedef int UIUseItemPad01; typedef int UIUseItemPad02; typedef int UIUseItemPad03; typedef int UIUseItemPad04; typedef int UIUseItemPad05; typedef int UIUseItemPad06; typedef int UIUseItemPad07; typedef int UIUseItemPad08; typedef int UIUseItemPad09; typedef int UIUseItemPad10; typedef int UIUseItemPad11; typedef int UIUseItemPad12; typedef int UIUseItemPad13; typedef int UIUseItemPad14; typedef int UIUseItemPad15; typedef int UIUseItemPad16; typedef int UIUseItemPad17; typedef int UIUseItemPad18;
+
 #pragma pack(push, 1)
 
 struct USEITEMBUTTON

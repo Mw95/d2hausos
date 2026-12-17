@@ -255,13 +255,13 @@ BOOL __stdcall CharSelOnGateway(_PARAMS *ptMsg)
 	StormSStrCopy(sgszPickedRealm, sgszCurrentRealm, 2147483647);
 	if (geMode == LAUNCHMODE_BATTLENET)
 	{
-		sgptGatewayCanvas = MainMenusCreateBoxChild(85);
+		sgptGatewayCanvas = MainMenusCreateBoxChild(87);
 		D2WinSetInputChild(sgptGatewayCanvas);
-		sgptGatewayTitle = MainMenusCreateBoxChild(86);
-		sgptGatewayText = MainMenusCreateBoxChild(87);
-		sgptGatewayList = MainMenusCreateBoxChild(88);
-		sgptGatewayOkButton = MainMenusCreateBoxChild(89);
-		sgptGatewayCancel = MainMenusCreateBoxChild(90);
+		sgptGatewayTitle = MainMenusCreateBoxChild(88);
+		sgptGatewayText = MainMenusCreateBoxChild(89);
+		sgptGatewayList = MainMenusCreateBoxChild(90);
+		sgptGatewayOkButton = MainMenusCreateBoxChild(91);
+		sgptGatewayCancel = MainMenusCreateBoxChild(92);
 		D2WinTextBoxAddColorLineUTF(sgptGatewayTitle, "CHANGE REALM", 0);
 		D2WinTextBoxAddLineUnicode(sgptGatewayText, D2LangStrGetStringByIndex(5300));
 		D2WinTextBoxSetLineSpacing(sgptGatewayText, -6, 0);
@@ -815,22 +815,22 @@ D2WINCONTROL * __fastcall CharSelDifficultyBox(int nTitle)
 	D2WINCONTROL *ptChild;
 
 	MainMenusDestroyBoxChildren();
-	ptChild = MainMenusCreateBoxChild(116);
+	ptChild = MainMenusCreateBoxChild(118);
 	D2WinSetInputChild(ptChild);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(115);
+	ptChild = MainMenusCreateBoxChild(117);
 	D2WinTextBoxAddColorLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5157), 7, 0);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(112);
-	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(113);
-	D2WinChildSetOnTop(ptChild, TRUE);
 	ptChild = MainMenusCreateBoxChild(114);
+	D2WinChildSetOnTop(ptChild, TRUE);
+	ptChild = MainMenusCreateBoxChild(115);
+	D2WinChildSetOnTop(ptChild, TRUE);
+	ptChild = MainMenusCreateBoxChild(116);
 	D2WinChildSetEnabled(ptChild, FALSE);
 	D2WinChildSetOnTop(ptChild, TRUE);
 	if (nTitle >= 8)
 		D2WinChildSetEnabled(ptChild, TRUE);
-	return MainMenusCreateBoxChild(117);
+	return MainMenusCreateBoxChild(119);
 }
 
 BOOL __stdcall CharSelOnOk(_PARAMS *ptMsg)
@@ -945,14 +945,14 @@ BOOL __stdcall CharSelOnDelete(_PARAMS *ptMsg)
 	D2WINCONTROL *ptChild;
 
 	MainMenusDestroyBoxChildren();
-	ptChild = MainMenusCreateBoxChild(140);
+	ptChild = MainMenusCreateBoxChild(142);
 	D2WinSetInputChild(ptChild);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(141);
-	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(142);
-	D2WinChildSetOnTop(ptChild, TRUE);
 	ptChild = MainMenusCreateBoxChild(143);
+	D2WinChildSetOnTop(ptChild, TRUE);
+	ptChild = MainMenusCreateBoxChild(144);
+	D2WinChildSetOnTop(ptChild, TRUE);
+	ptChild = MainMenusCreateBoxChild(145);
 	D2WinChildSetOnTop(ptChild, TRUE);
 	D2WinTextBoxAddColorLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5163), 0, 0);
 	return TRUE;
@@ -1313,38 +1313,38 @@ void __fastcall CharSelOpen(void)
 	sgnNewEntry = -999;
 	sgnMoreEntry = -998;
 	sgnRequestState = 0;
-	ptTimer = MainMenusCreateChild(92);
+	ptTimer = MainMenusCreateChild(94);
 	D2WinTimerDisableKey(ptTimer);
 	D2WinTimerSetPeriodic(ptTimer);
 	gptParams->bDifficulty = 0;
-	sgptExit = MainMenusCreateChild(94);
-	sgptDelete = MainMenusCreateChild(95);
+	sgptExit = MainMenusCreateChild(96);
+	sgptDelete = MainMenusCreateChild(97);
 	D2WinChildSetEnabled(sgptDelete, FALSE);
-	sgptOk = MainMenusCreateChild(96);
-	sgptUp = MainMenusCreateChild(105);
-	sgptDown = MainMenusCreateChild(106);
+	sgptOk = MainMenusCreateChild(98);
+	sgptUp = MainMenusCreateChild(107);
+	sgptDown = MainMenusCreateChild(108);
 	D2WinChildSetVisible(sgptUp, FALSE);
 	D2WinChildSetVisible(sgptDown, FALSE);
-	sgptSelName = MainMenusCreateChild(107);
-	sgptSelClass = MainMenusCreateChild(108);
-	sgptSelRealm = MainMenusCreateChild(109);
-	sgptNewImage = MainMenusCreateChild(110);
+	sgptSelName = MainMenusCreateChild(109);
+	sgptSelClass = MainMenusCreateChild(110);
+	sgptSelRealm = MainMenusCreateChild(111);
+	sgptNewImage = MainMenusCreateChild(112);
 	memset(sgaptSlot, 0, sizeof(sgaptSlot));
 	if (geMode == LAUNCHMODE_BATTLENET)
 	{
 		sgnSlots = 4;
 		for (i = 0; i < sgnSlots; i++)
 		{
-			sgaptSlot[i] = MainMenusCreateChild(i + 98);
+			sgaptSlot[i] = MainMenusCreateChild(i + 100);
 			sganSlotTop[i] = i * 93 + 246;
 		}
-		sgptRequestStatus = MainMenusCreateChild(104);
-		sgptMoreNote = MainMenusCreateChild(91);
+		sgptRequestStatus = MainMenusCreateChild(106);
+		sgptMoreNote = MainMenusCreateChild(93);
 		D2WinButtonSetRect(sgptUp, 634, 143, 29, 20);
-		MainMenusCreateChild(81);
-		sgptRealmButton = MainMenusCreateChild(83);
-		sgptRealmLabel = MainMenusCreateChild(84);
-		D2WinTextBoxAddColorLineUnicode(MainMenusCreateChild(82), (const WORD *)D2LangStrGetStringByIndex(10047), 4, 0);
+		MainMenusCreateChild(83);
+		sgptRealmButton = MainMenusCreateChild(85);
+		sgptRealmLabel = MainMenusCreateChild(86);
+		D2WinTextBoxAddColorLineUnicode(MainMenusCreateChild(84), (const WORD *)D2LangStrGetStringByIndex(10047), 4, 0);
 		if (!StormSRegLoadString("Diablo II", "Preferred Realm", 0, sgszCurrentRealm, 128) || !CharSelIsShard(sgszCurrentRealm))
 		{
 			ptGateways = gptComInt->pfnGetGateways();
@@ -1363,13 +1363,13 @@ void __fastcall CharSelOpen(void)
 		sgnSlots = 5;
 		for (i = 0; i < sgnSlots; i++)
 		{
-			sgaptSlot[i] = MainMenusCreateChild(i + 97);
+			sgaptSlot[i] = MainMenusCreateChild(i + 99);
 			sganSlotTop[i] = i * 93 + 153;
 		}
 		D2WinButtonSetRect(sgptUp, 634, 50, 29, 20);
 	}
-	sgptFrame = MainMenusCreateChild(102);
-	sgptFrameNew = MainMenusCreateChild(103);
+	sgptFrame = MainMenusCreateChild(104);
+	sgptFrameNew = MainMenusCreateChild(105);
 	D2WinChildSetVisible(sgptFrameNew, FALSE);
 	D2WinChildSetEnabled(sgptExit, FALSE);
 	CharSelLoadRealm(sgszCurrentRealm);

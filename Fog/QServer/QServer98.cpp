@@ -45,7 +45,9 @@ BOOL __fastcall QServer98Start(QSERVER *ptServer, u_short nPort)
 
 void __fastcall QServer98Stop(QSERVER *ptServer)
 {
-	EnterCriticalSection(&ptServer->tLock);
+#line 96
+	FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
+#line 49
 	ptServer->afStopThread[0] = TRUE;
 	LeaveCriticalSection(&ptServer->tLock);
 	WaitForSingleObject(ptServer->ahThreads[0], 200);
@@ -120,7 +122,9 @@ static DWORD __stdcall sServeThread(void *pContext)
 		QServerAgeBlocks(ptServer);
 		tRead.fd_count = 0;
 		tExcept.fd_count = 0;
-		EnterCriticalSection(&ptServer->tLock);
+#line 163
+		FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
+#line 171
 		QSERVER98_FD_SET(ptServer->ahListenSockets[0], &tRead);
 		QSERVER98_FD_SET(ptServer->ahListenSockets[0], &tExcept);
 		nSockets = 1;
@@ -140,11 +144,15 @@ static DWORD __stdcall sServeThread(void *pContext)
 					nBucket = (nBucket + 1) % ptServer->dwClientLists;
 				} while (!ptClient);
 			}
-			EnterCriticalSection(&ptClient->tLock);
+#line 183
+			FOG_ENTER_CRITICAL_SECTION(&ptClient->tLock);
+#line 191
 			QSERVER98_FD_SET(ptClient->hSocket, &tRead);
 			QSERVER98_FD_SET(ptClient->hSocket, &tExcept);
 			ptNext = ptClient->ptNextClient;
-			LeaveCriticalSection(&ptClient->tLock);
+#line 188
+			FOG_LEAVE_CRITICAL_SECTION(&ptClient->tLock);
+#line 195
 			ptClient = ptNext;
 			nSockets++;
 			nSkip++;
@@ -155,7 +163,9 @@ static DWORD __stdcall sServeThread(void *pContext)
 		nResult = select(0, &tRead, NULL, &tExcept, &tTimeout);
 		if (!nResult)
 		{
-			EnterCriticalSection(&ptServer->tLock);
+#line 202
+			FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
+#line 206
 			if (ptServer->afStopThread[0])
 			{
 				ptServer->afStopThread[0] = FALSE;
@@ -184,7 +194,9 @@ static DWORD __stdcall sServeThread(void *pContext)
 				while (1)
 				{
 					WSASetLastError(0);
-					EnterCriticalSection(&ptServer->tLock);
+#line 242
+					FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
+#line 235
 					hAccepted = accept(ptServer->ahListenSockets[0], (SOCKADDR *)&tAddress, &nLength);
 					if (hAccepted != INVALID_SOCKET)
 						break;
@@ -228,15 +240,21 @@ static DWORD __stdcall sServeThread(void *pContext)
 				continue;
 			}
 			ptClient = QServerFindSocket(ptServer, hSocket);
-			EnterCriticalSection(&ptServer->tLock);
+#line 313
+			FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
+#line 277
 			if (ptClient)
 			{
-				EnterCriticalSection(&ptClient->tLock);
+#line 317
+				FOG_ENTER_CRITICAL_SECTION(&ptClient->tLock);
+#line 280
 				nSize = ptClient->nMsgBuffSize;
 #line 319
 				D2ASSERT(nSize >= 0 && nSize < READ_BUFFER_SIZE);
 				nResult = recv(hSocket, (char *)ptClient->abMsgBuff + nSize, READ_BUFFER_SIZE - nSize, 0);
-				LeaveCriticalSection(&ptClient->tLock);
+#line 322
+				FOG_LEAVE_CRITICAL_SECTION(&ptClient->tLock);
+#line 322
 				if (nResult == SOCKET_ERROR || !nResult)
 				{
 #line 330
@@ -244,9 +262,11 @@ static DWORD __stdcall sServeThread(void *pContext)
 				}
 				else
 				{
-					EnterCriticalSection(&ptClient->tLock);
+#line 333
+					FOG_ENTER_CRITICAL_SECTION(&ptClient->tLock);
+#line 335
 					ptClient->nMsgBuffSize += nResult;
-					LeaveCriticalSection(&ptClient->tLock);
+					FOG_LEAVE_CRITICAL_SECTION(&ptClient->tLock);
 					QServerParse(ptServer, ptClient);
 					SetEvent(ptServer->hMsgEvent);
 				}

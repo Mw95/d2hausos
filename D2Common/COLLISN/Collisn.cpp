@@ -26,7 +26,7 @@ void * __cdecl operator new(unsigned int nSize)
 	return StormSMemAlloc(nSize, "new", -1, 0);
 }
 
-static __inline int CollisnNotBelowZero(int nValue)
+extern int CollisnNotBelowZero(int nValue);   __inline int CollisnNotBelowZero(int nValue)
 {
 	if (nValue > 0)
 		return nValue;
@@ -1374,7 +1374,7 @@ BOOL __stdcall CollisnTestLine(GAMEROOM *hRoom, PTCOLPOINT ptFrom, PTCOLPOINT pt
 	return TRUE;
 }
 
-static __inline int CollisnAbs(int n)
+extern int CollisnAbs(int n);   __inline int CollisnAbs(int n)
 {
 	return n < 0 ? -n : n;
 }
