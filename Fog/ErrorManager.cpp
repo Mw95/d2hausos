@@ -662,6 +662,10 @@ LONG WINAPI ErrorManagerExceptionFilter(EXCEPTION_POINTERS *ptException)
 	return EXCEPTION_EXECUTE_HANDLER;
 }
 
+void __fastcall FogGammaNothing1(void)
+{
+}
+
 extern __inline void __cdecl ErrorManagerAssert(const char *pszExpression, const char *pszFile, int nLine)
 {
 	FogErrorManagerReport(5, pszFile, nLine, pszExpression ? pszExpression : "<no reason given>");
@@ -805,6 +809,10 @@ void __cdecl ErrorManagerLogText(const char *pszFormat, ...)
 	ErrorManagerLogWrite("", szText, FALSE);
 }
 
+void __fastcall D2QSSocketNop(void)
+{
+}
+
 BOOL __fastcall ErrorManagerIsInError(void)
 {
 	return sgfInError;
@@ -816,17 +824,17 @@ __inline void __fastcall ErrorManagerCloseLogs(void)
 
 #line 1921
 	D2ASSERT(sgfInitialized);
-	EnterCriticalSection(&sgtLogLock);
 	for (i = 0; i < 10; i++)
 	{
+		EnterCriticalSection(&sgtLogLock);
 		if (sgpLogFile[i])
 		{
 			fclose(sgpLogFile[i]);
 			sgpLogFile[i] = NULL;
 			sgszLogNames[i][0] = 0;
 		}
+		LeaveCriticalSection(&sgtLogLock);
 	}
-	LeaveCriticalSection(&sgtLogLock);
 }
 
 const char * __fastcall ErrorManagerLogMode(void)
@@ -865,18 +873,22 @@ void __fastcall ErrorManagerRotateLogs(void)
 			DeleteFileA(szPath);
 		}
 	}
+	LeaveCriticalSection(&sgtLogLock);
 	dwNow = GetTickCount();
 	for (i = 0; i < 10; i++)
 	{
+		EnterCriticalSection(&sgtLogLock);
 		if (sgpLogFile[i] && (dwNow - sgdwLogCreateTick[i] > 30000 || dwNow - sgdwLogUsed[i] > 10000 || fFork))
 		{
 			fclose(sgpLogFile[i]);
 			sgpLogFile[i] = NULL;
 			sgszLogNames[i][0] = 0;
 		}
+		LeaveCriticalSection(&sgtLogLock);
 	}
 	if (fFork)
 	{
+		EnterCriticalSection(&sgtLogLock);
 		GetLocalTime(&tTime);
 		StormSStrPrintf(szPath, MAX_PATH, "%ss%02d%02d%02d-%02d%02d", szDir, tTime.wYear % 100, tTime.wMonth, tTime.wDay, tTime.wHour, tTime.wMinute);
 		if (CreateDirectoryA(szPath, NULL))
@@ -894,8 +906,8 @@ void __fastcall ErrorManagerRotateLogs(void)
 				FindClose(hFind);
 			}
 		}
+		LeaveCriticalSection(&sgtLogLock);
 	}
-	LeaveCriticalSection(&sgtLogLock);
 }
 
 static FILE * __fastcall ErrorManagerOpenLog(const char *pszLog, int *pnSlot)

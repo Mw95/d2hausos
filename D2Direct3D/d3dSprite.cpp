@@ -284,7 +284,7 @@ static void __fastcall D3DSpriteSetTexSize(D3DSPRITEINFO *ptInfo)
 	ptInfo->flBottomV = 1.0f;
 	ptInfo->nTexSize = ptInfo->nTexHeight * ptInfo->nTexWidth;
 }
-
+extern int PLACEHOLDER_SpriteCounterPad00; extern int PLACEHOLDER_SpriteCounterPad01; extern int PLACEHOLDER_SpriteCounterPad02; extern int PLACEHOLDER_SpriteCounterPad03; extern int PLACEHOLDER_SpriteCounterPad04; extern int PLACEHOLDER_SpriteCounterPad05; extern int PLACEHOLDER_SpriteCounterPad06; extern int PLACEHOLDER_SpriteCounterPad07; extern int PLACEHOLDER_SpriteCounterPad08; extern int PLACEHOLDER_SpriteCounterPad09; extern int PLACEHOLDER_SpriteCounterPad10; extern int PLACEHOLDER_SpriteCounterPad11; extern int PLACEHOLDER_SpriteCounterPad12; extern int PLACEHOLDER_SpriteCounterPad13; extern int PLACEHOLDER_SpriteCounterPad14; extern int PLACEHOLDER_SpriteCounterPad15; extern int PLACEHOLDER_SpriteCounterPad16; extern int PLACEHOLDER_SpriteCounterPad17; extern int PLACEHOLDER_SpriteCounterPad18; extern int PLACEHOLDER_SpriteCounterPad19; extern int PLACEHOLDER_SpriteCounterPad20; extern int PLACEHOLDER_SpriteCounterPad21; extern int PLACEHOLDER_SpriteCounterPad22; extern int PLACEHOLDER_SpriteCounterPad23; extern int PLACEHOLDER_SpriteCounterPad24; extern int PLACEHOLDER_SpriteCounterPad25; extern int PLACEHOLDER_SpriteCounterPad26; extern int PLACEHOLDER_SpriteCounterPad27;
 static BOOL __fastcall D3DSpriteLoadTexture(D3DSPRITEINFO *ptInfo, const BYTE *pbPreMap, BYTE bColor, int nSlot)
 {
 	D3DTEXLOCATION *ptLocations;

@@ -57,9 +57,9 @@ static DWORD sgdwLastClick = 0;
 
 #define NUM_REFUSED_REALMS	8
 Unicode gawszRefusedRealm[NUM_REFUSED_REALMS][128];
-static int sgnSelected = -1;
+static int sgnSelected = -997;
 static int sgnNewEntry = -999;
-static int sgnMoreEntry = -999;
+static int sgnMoreEntry = -998;
 static int sgnSlots = 5;
 
 struct D2CHARCACHE
@@ -96,7 +96,7 @@ void __fastcall CharSelCacheAdd(const char *pszRealm, const BYTE *pbData, int nS
 	{
 		if (ptCache->dwHash == dwHash)
 		{
-#line 220
+#line 234
 			StormSMemFree(ptCache->pbData, D2_THIS_FILE, __LINE__, 0);
 			ptCache->pbData = (BYTE *)StormSMemAlloc(nSize, D2_THIS_FILE, __LINE__, 0);
 			memcpy(ptCache->pbData, pbData, nSize);
@@ -104,7 +104,7 @@ void __fastcall CharSelCacheAdd(const char *pszRealm, const BYTE *pbData, int nS
 			return;
 		}
 	}
-#line 229
+#line 243
 	ptCache = (D2CHARCACHE *)StormSMemAlloc(sizeof(D2CHARCACHE), D2_THIS_FILE, __LINE__, 0);
 	ptCache->dwHash = dwHash;
 	ptCache->pbData = (BYTE *)StormSMemAlloc(nSize, D2_THIS_FILE, __LINE__, 0);
@@ -123,7 +123,7 @@ void __fastcall CharSelCacheFree(void)
 	while (ptCache)
 	{
 		ptNext = ptCache->pNext;
-#line 247
+#line 261
 		StormSMemFree(ptCache->pbData, D2_THIS_FILE, __LINE__, 0);
 		StormSMemFree(ptCache, D2_THIS_FILE, __LINE__, 0);
 		ptCache = ptNext;
@@ -137,12 +137,12 @@ static __inline void __fastcall CharSelCloseGateway(void)
 	if (geMode == LAUNCHMODE_BATTLENET)
 	{
 		MainMenusDestroyBoxChildren();
-		D2WinChildSetEnabled(sgptDelete, sgnCharEntries > 0 && sgnSelected > sgnNewEntry);
-		D2WinChildSetEnabled(sgptOk, sgnCharEntries > 0);
+		D2WinChildSetEnabled(sgptDelete, sgnCharEntries > 0 && sgnSelected != -997 && sgnSelected != sgnNewEntry && sgnSelected != sgnMoreEntry);
+		D2WinChildSetEnabled(sgptOk, sgnCharEntries > 0 && sgnSelected != -997);
 		D2WinChildSetEnabled(sgptExit, TRUE);
 		D2WinChildSetEnabled(sgptUp, TRUE);
 		D2WinChildSetEnabled(sgptDown, TRUE);
-		sgnSelected = 0;
+		sgnSelected = -997;
 		CharSelShowSelected();
 	}
 	sgfGatewayBox = FALSE;
@@ -295,7 +295,7 @@ static void __fastcall CharSelFreeSelected(void)
 	{
 		if (sgptSelected->eType == eCharacter)
 			D2WinD2CompFree(sgptSelected->hUnit, TRUE);
-#line 605
+#line 632
 		D2FREE2(sgptSelected);
 		sgptSelected = NULL;
 	}
@@ -391,7 +391,7 @@ static void __fastcall CharSelFill(void)
 				D2WinTextBoxAddColorLineUnicode(sgaptSlot[nSlot], (const WORD *)D2LangStrGetStringByIndex(10056), 1, 0);
 			else
 			{
-#line 688
+#line 715
 				D2ASSERT(ptCurr->eType == eCharacter);
 				Unicode wszClass[100];
 				szText[0] = '\0';
@@ -432,7 +432,7 @@ static BOOL __fastcall CharSelAdd(const char *pszName, const char *pszRealm, con
 	WORD wFlags;
 	int i;
 
-#line 745
+#line 778
 	ptNode = (D2CHARSELENTRY *)D2ALLOC2(sizeof(D2CHARSELENTRY));
 	StormSStrCopy(ptNode->szName, pszName, 2147483647);
 	if (pszRealm)
@@ -521,7 +521,7 @@ static BOOL __fastcall CharSelAdd(const char *pszName, const char *pszRealm, con
 		ptNode->abGfx[1] = 1;
 		ptNode->hUnit = (D2COMPOSITEUNIT *)D2WinD2CompCreate(5, 5, ptNode->abGfx, ptNode->abColors);
 	}
-#line 902
+#line 935
 	D2ASSERT(ptNode->hUnit);
 	ptNode->eType = eCharacter;
 	if (ptNode->bEmblemIcon)
@@ -544,7 +544,7 @@ static BOOL __fastcall CharSelAdd(const char *pszName, const char *pszRealm, con
 		gfHardcoreAvailable = TRUE;
 	return TRUE;
 }
-#line 924
+#line 957
 
 BOOL __stdcall CharSelWaitLoop(DWORD dwArg)
 {
@@ -575,7 +575,7 @@ void __fastcall CharSelFree(void)
 		hUnit = ptEntry->hUnit;
 		ptNext = ptEntry->ptNext;
 		D2WinD2CompFree(hUnit, TRUE);
-#line 952
+#line 985
 		D2FREE2(ptEntry);
 		ptEntry = ptNext;
 	}
@@ -638,12 +638,12 @@ BOOL __fastcall CharSelShowSelected(void)
 	int i;
 
 	if (sgnCharEntries == 0)
-		sgnSelected = 0;
+		sgnSelected = -997;
 	nSlot = sgnSelected - sgnTop;
-	D2WinChildSetEnabled(sgptDelete, sgnCharEntries > 0 && sgnSelected > sgnNewEntry && sgnSelected != sgnMoreEntry);
-	D2WinChildSetEnabled(sgptOk, TRUE);
+	D2WinChildSetEnabled(sgptDelete, sgnCharEntries > 0 && sgnSelected != -997 && sgnSelected != sgnNewEntry && sgnSelected != sgnMoreEntry);
+	D2WinChildSetEnabled(sgptOk, sgnCharEntries > 0 && sgnSelected != -997);
 	fFrameShown = TRUE;
-	if (nSlot >= 0 && nSlot < sgnSlots)
+	if (sgnSelected != -997 && nSlot >= 0 && nSlot < sgnSlots)
 	{
 		if (sgnSelected == sgnNewEntry && sgfNoFreeSlots)
 		{
@@ -678,16 +678,13 @@ BOOL __fastcall CharSelShowSelected(void)
 		return TRUE;
 	if (sgptSelected)
 	{
-		switch (sgptSelected->eType)
-		{
-		case eCharacter:
+		if (sgptSelected->eType == eCharacter)
 			D2WinD2CompFree(sgptSelected->hUnit, TRUE);
-		}
-#line 1082
+#line 1126
 		D2FREE2(sgptSelected);
 		sgptSelected = NULL;
 	}
-#line 1086
+#line 1130
 	sgptSelected = (D2CHARSELENTRY *)D2ALLOC2(sizeof(D2CHARSELENTRY));
 	StormSMemCopy(sgptSelected, ptNode, sizeof(D2CHARSELENTRY));
 	sgptSelected->ptNext = NULL;
@@ -732,7 +729,7 @@ BOOL __fastcall CharSelShowSelected(void)
 		sgptSelected->abGfx[1] = 1;
 		sgptSelected->hUnit = (D2COMPOSITEUNIT *)D2WinD2CompCreate(5, 5, sgptSelected->abGfx, sgptSelected->abColors);
 	}
-#line 1137
+#line 1181
 	D2ASSERT(sgptSelected->hUnit);
 	if (sgptSelected->bEmblemIcon)
 		D2WinD2CompSetEmblem(sgptSelected->hUnit, sgptSelected->bEmblemIcon, sgptSelected->bEmblemColor1, sgptSelected->bEmblemColor2);
@@ -800,11 +797,11 @@ BOOL __stdcall CharSelOnSlot(_PARAMS *ptMsg)
 			return FALSE;
 		sgnSelected = nEntry;
 		if (sgnCharEntries <= 0)
-			sgnSelected = -1;
+			sgnSelected = -997;
 		if (ptMsg->dwMessage == WM_LBUTTONDOWN)
 		{
 			dwNow = GetTickCount();
-			if (sgnSelected != -1 && sgnSelected == nPrevious && dwNow - sgdwLastClick < 300)
+			if (sgnSelected != -997 && sgnSelected == nPrevious && dwNow - sgdwLastClick < 300)
 				return CharSelOnOk(ptMsg);
 			sgdwLastClick = dwNow;
 		}
@@ -864,7 +861,7 @@ BOOL __stdcall CharSelOnOk(_PARAMS *ptMsg)
 		D2WinTextBoxAddColorLineUnicode(sgptMoreNote, (const WORD *)D2LangStrGetStringByIndex(10058), 0, 0);
 		return TRUE;
 	}
-	if (sgnSelected == -1)
+	if (sgnSelected == -997)
 		return TRUE;
 	ptNode = sgptCharList; i = 0;
 	if (!ptNode)
@@ -900,7 +897,7 @@ void __fastcall CharSelStart(DWORD dwUnused, BYTE bDifficulty)
 	D2CHARSELENTRY *ptNode;
 	int i;
 
-	if (sgnSelected == -1)
+	if (sgnSelected == -997)
 		return;
 	ptNode = sgptCharList;
 	i = 0;
@@ -1014,7 +1011,7 @@ BOOL __stdcall CharSelOnUp(_PARAMS *ptMsg)
 {
 	if (sgnTop > 0)
 		sgnTop--;
-	if (sgnSelected > 0)
+	if (sgnSelected != -997 && sgnSelected > 0)
 		sgnSelected--;
 	CharSelFill();
 	CharSelShowSelected();
@@ -1025,7 +1022,7 @@ BOOL __stdcall CharSelOnDown(_PARAMS *ptMsg)
 {
 	if (sgnTop + sgnSlots < sgnCharEntries)
 	{
-		if (sgnSelected < sgnCharEntries - 1)
+		if (sgnSelected != -997 && sgnSelected < sgnCharEntries - 1)
 			sgnSelected++;
 		sgnTop++;
 		CharSelFill();
@@ -1036,40 +1033,66 @@ BOOL __stdcall CharSelOnDown(_PARAMS *ptMsg)
 
 BOOL __stdcall CharSelOnKey(_PARAMS *ptMsg)
 {
+	int nSelected;
+	BOOL fFirst;
+
 	if (!(ptMsg->dwMessage == WM_CHAR))
 	{
+		fFirst = FALSE;
 		switch (ptMsg->dwWParam)
 		{
 		case VK_DOWN:
-			if (sgnSelected < sgnCharEntries - 1)
+			if (sgnSelected != -997)
 			{
-				sgnSelected++;
-				if (sgnSelected < sgnTop)
-					sgnTop = sgnSelected;
-				else if (sgnSelected > sgnSlots + sgnTop - 1)
-					sgnTop = sgnSelected - sgnSlots + 1;
+				if (sgnSelected >= sgnCharEntries - 1)
+					goto refresh;
+				nSelected = sgnSelected + 1;
+				goto select;
 			}
+			fFirst = TRUE;
 			break;
 		case VK_UP:
-			if (sgnSelected > 0)
+			if (sgnSelected != -997)
 			{
-				sgnSelected--;
-				if (sgnSelected < sgnTop)
-					sgnTop = sgnSelected;
-				else if (sgnSelected > sgnSlots + sgnTop - 1)
-					sgnTop = sgnSelected - sgnSlots + 1;
+				if (sgnSelected <= 0)
+					goto refresh;
+				nSelected = sgnSelected - 1;
+				goto select;
 			}
+			fFirst = TRUE;
 			break;
 		case VK_HOME:
-			sgnTop = 0;
-			sgnSelected = 0;
-			break;
+			if (sgnCharEntries > 0)
+			{
+				sgnTop = 0;
+				sgnSelected = 0;
+				CharSelFill();
+				CharSelShowSelected();
+				return TRUE;
+			}
+			goto refresh;
 		case VK_END:
-			if (sgnCharEntries > sgnSlots)
-				sgnTop = sgnCharEntries - sgnSlots;
-			sgnSelected = sgnCharEntries - 1;
-			break;
+			if (sgnCharEntries > 0)
+			{
+				if (sgnCharEntries > sgnSlots)
+					sgnTop = sgnCharEntries - sgnSlots;
+				sgnSelected = sgnCharEntries - 1;
+				CharSelFill();
+				CharSelShowSelected();
+				return TRUE;
+			}
+			goto refresh;
 		}
+		if (!fFirst)
+			goto refresh;
+		nSelected = 0;
+	select:
+		sgnSelected = nSelected;
+		if (sgnSelected < sgnTop)
+			sgnTop = sgnSelected;
+		else if (sgnSelected > sgnSlots + sgnTop - 1)
+			sgnTop = sgnSelected - sgnSlots + 1;
+	refresh:
 		CharSelFill();
 		CharSelShowSelected();
 		return TRUE;
@@ -1282,11 +1305,13 @@ void __fastcall CharSelOpen(void)
 	}
 	sgnCharEntries = 0;
 	sgnTop = 0;
-	sgnSelected = 0;
+	sgnSelected = -997;
 	gfHardcoreAvailable = FALSE;
 	sgfGatewayBox = FALSE;
 	sgptMoreNote = NULL;
 	sgptRequestStatus = NULL;
+	sgnNewEntry = -999;
+	sgnMoreEntry = -998;
 	sgnRequestState = 0;
 	ptTimer = MainMenusCreateChild(92);
 	D2WinTimerDisableKey(ptTimer);
@@ -1359,7 +1384,7 @@ BOOL __fastcall CharSelAddEntry(const Unicode *pwszName, const Unicode *pwszReal
 	D2CHARSELENTRY *ptLast;
 	int i;
 
-#line 2073
+#line 2195
 	ptNode = (D2CHARSELENTRY *)D2ALLOC2(sizeof(D2CHARSELENTRY));
 	(void)D2LangUnicodetoUtf(ptNode->szName, (const WORD *)pwszName, 256);
 	Unicode::strcpy(ptNode->wszRealm, pwszRealm);

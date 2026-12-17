@@ -984,8 +984,7 @@ static BOOL __stdcall ChatDlgOnChannelOk(_PARAMS *ptMsg)
 	return TRUE;
 }
 
-extern BOOL __fastcall ChatDlgChannelDoubleClick(int nLine);
-__inline BOOL __fastcall ChatDlgChannelDoubleClick(int nLine)
+static BOOL __fastcall ChatDlgChannelDoubleClick(int nLine)
 {
 	DWORD dwTick;
 

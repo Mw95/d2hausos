@@ -10,10 +10,14 @@ EXPORTS
     gfTimeCriticalSections @10213 DATA
     gqwCriticalSectionTimer @10214 DATA
     FogStringLower=?FogStringLower@@YIXPADH@Z @10215
-    ExcelIndexAddCode @10216
-    ExcelIndexCreate @10217
-    ExcelIndexFree @10218
-    ExcelIndexGetIndexFromCode @10219
+    BitBufferByteAlign @10216
+    ExcelIndexAddCode @10217
+    ExcelIndexAddStr @10218
+    ExcelIndexCreate @10219
+    ExcelIndexFree @10220
+    ExcelIndexGetCodeFromIndex @10221
+    ExcelIndexGetIndexFromCode @10222
+    ExcelIndexGetIndexFromStr @10223
     ?SafesockStartup_b07@@YIHXZ @10000 NONAME
     ?SafesockCleanup_alpvn@@YIHXZ @10001 NONAME
     ?SafesockConnect_Run10@@YIPAUSAFESOCK@@PBDKP6GKPAX@Z10@Z @10002 NONAME

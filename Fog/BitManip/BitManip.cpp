@@ -192,7 +192,7 @@ DWORD __stdcall BitManipReadUnsigned(BITBUFFER *ptBuffer, int nBits)
 	int nBit;
 
 #line 387
-	D2ASSERT(ptBuffer->nCurByte * 8 + ptBuffer->nCurBit + nBits < ptBuffer->nLength);
+	D2ASSERT(ptBuffer->nCurByte * 8 + ptBuffer->nCurBit + nBits <= ptBuffer->nLength);
 	dwResult = 0;
 	nShift = 0;
 	while (nBits > 0)
@@ -226,7 +226,7 @@ int __stdcall BitManipReadSigned(BITBUFFER *ptBuffer, int nBits)
 	int nBit;
 
 #line 429
-	D2ASSERT(ptBuffer->nCurByte * 8 + ptBuffer->nCurBit + nBits < ptBuffer->nLength);
+	D2ASSERT(ptBuffer->nCurByte * 8 + ptBuffer->nCurBit + nBits <= ptBuffer->nLength);
 	dwResult = 0;
 	nShift = 0;
 	nTotal = nBits;
@@ -251,6 +251,18 @@ int __stdcall BitManipReadSigned(BITBUFFER *ptBuffer, int nBits)
 	if ((gdwBitMasks - 1)[nTotal] & dwResult)
 		dwResult |= ~((gdwBitMasks - 1)[nTotal + 1] - 1);
 	return (int)dwResult;
+}
+
+extern "C" void __stdcall BitBufferByteAlign(BITBUFFER *ptBuffer)
+{
+	if (ptBuffer->nCurBit)
+	{
+		ptBuffer->pbData++;
+		ptBuffer->nCurByte++;
+		ptBuffer->nCurBit = 0;
+		if (ptBuffer->nCurByte * 8 < ptBuffer->nLength)
+			*ptBuffer->pbData = 0;
+	}
 }
 
 void __stdcall BitManipWriteCode(BITBUFFER *ptBuffer, const int *pnCodes, int nIndex)

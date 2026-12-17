@@ -35,7 +35,7 @@ static DWORD D2MCPWaitForReply(void)
 		return 1;
 	}
 	dwEnd = GetTickCount() + D2MCP_CONNECT_WAIT;
-	while (FogD2QSSocketGetConnection(gtMCP.ptSocket) && GetTickCount() < dwEnd)
+	while (D2MCPIsConnected() && GetTickCount() < dwEnd)
 	{
 		dwWait = WaitForSingleObject(gtMCP.hReplyEvent, 0);
 		if (dwWait == WAIT_OBJECT_0)
@@ -108,7 +108,15 @@ void __cdecl D2MCPClose(void)
 
 BOOL __cdecl D2MCPIsConnected(void)
 {
-	return (DWORD)FogD2QSSocketGetConnection(gtMCP.ptSocket) != 0;
+	SOCKADDR tAddress;
+	int nLength;
+	DWORD dwConnection;
+
+	dwConnection = (DWORD)FogD2QSSocketGetConnection(gtMCP.ptSocket);
+	if (!dwConnection)
+		return FALSE;
+	nLength = sizeof(tAddress);
+	return FogSafesockGetPeerName(dwConnection, &tAddress, &nLength);
 }
 
 BOOL __cdecl D2MCPPoll(void)

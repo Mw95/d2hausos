@@ -4,7 +4,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include "StormImports.h"
-#define QSERVER_TRACE_LATE
 #include "QServer.h"
 #include "D2Macros.h"
 
@@ -274,10 +273,6 @@ void __stdcall QServerSetAddressLimit(QSERVER *ptServer, DWORD dwLimit)
 	LeaveCriticalSection(&ptServer->tLock);
 }
 
-void __stdcall QServerValidate(QSERVER *ptServer, const char *pszFile, int nLine)
-{
-}
-
 BOOL __stdcall QServerBroadcast(QSERVER *ptServer, const BYTE *pbData, int nBytes)
 {
 	QSCLIENT *ptClient;
@@ -374,10 +369,6 @@ void __fastcall QServerCloseClient(QSERVER *ptServer, int nClientId, const char 
 	QServerClientRelease(ptServer, ptClient);
 	if (nResult == SOCKET_ERROR)
 		WSAGetLastError();
-}
-
-__inline void __cdecl QServerTrace(const char *pszTag, const char *pszFormat, ...)
-{
 }
 
 QSCLIENT *__fastcall QServerFindClient(QSERVER *ptServer, int nClientId)
@@ -537,7 +528,7 @@ extern __inline void QServerTraceHackSize(int nSize)
 	DWORD dwNow;
 
 	dwNow = GetTickCount();
-	if (dwNow - sgdwHackSizeTick > 60000)
+	if (dwNow - sgdwHackSizeTick > 2000)
 	{
 		QServerTrace("HACK", "[HACKLIST]  Hacklist size is %d", nSize);
 		sgdwHackSizeTick = dwNow;
@@ -894,7 +885,7 @@ static __inline BOOL QServerSpamCheck(QSERVER *ptServer, QSCLIENT *ptClient, int
 	}
 	return TRUE;
 }
-
+  extern int PLACEHOLDER_SymbolCounterPad00; extern int PLACEHOLDER_SymbolCounterPad01; extern int PLACEHOLDER_SymbolCounterPad02; extern int PLACEHOLDER_SymbolCounterPad03; extern int PLACEHOLDER_SymbolCounterPad04; extern int PLACEHOLDER_SymbolCounterPad05; extern int PLACEHOLDER_SymbolCounterPad06; extern int PLACEHOLDER_SymbolCounterPad07;
 void __fastcall QServerParse(QSERVER *ptServer, QSCLIENT *ptClient)
 {
 	QSMSG *ptMsg;
@@ -1404,6 +1395,10 @@ static __inline void QServerFreeRates(QSERVER *ptServer)
 	}
 	ptServer->ptRateHead = NULL;
 	LeaveCriticalSection(&ptServer->tLock);
+}
+
+void __stdcall QServerValidate(QSERVER *ptServer, const char *pszFile, int nLine)
+{
 }
 
 BOOL __stdcall QServerInject(QSERVER *ptServer, BYTE *pbData, int nBytes, int nClientId)

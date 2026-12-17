@@ -403,8 +403,7 @@ void __fastcall GateRequestInfo(void)
 	sgnInfoToken = -1;
 }
 
-extern BOOL __fastcall GateRowDoubleClick(int nRow);
-__inline BOOL __fastcall GateRowDoubleClick(int nRow)
+static BOOL __fastcall GateRowDoubleClick(int nRow)
 {
 	DWORD dwNow;
 

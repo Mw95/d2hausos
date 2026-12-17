@@ -492,7 +492,7 @@ D2WINCONTROL * __fastcall MainMenusCreateBoxChild(int nControl)
 {
 	D2WINCONTROL *ptChild;
 
-#line 1346
+#line 1375
 	D2ASSERT(sgnNumSubChildren < MAX_CHILDREN);
 	ptChild = (D2WINCONTROL *)D2WinCreateChild(&sgatControls[nControl]);
 	sgaptSubChildren[sgnNumSubChildren] = ptChild;
@@ -513,7 +513,7 @@ D2WINCONTROL * __fastcall MainMenusCreateChild(int nControl)
 {
 	D2WINCONTROL *ptChild;
 
-#line 1369
+#line 1398
 	D2ASSERT(sgnNumChildren < MAX_CHILDREN);
 	sgaptChildren[sgnNumChildren] = ptChild = (D2WINCONTROL *)D2WinCreateChild((void *)&sgatControls[nControl]);
 	sgnNumChildren++;
@@ -903,7 +903,7 @@ void __fastcall MainMenusOpen(void)
 	MainMenusCreateChild(14);
 	MainMenusCreateChild(15);
 	ptVersion = MainMenusCreateChild(199);
-#line 2125
+#line 2154
 	D2ASSERT(gptComInt != NULL);
 	nVersion = gptComInt->pfnGetVersion();
 	StormSStrPrintf(szVersion, sizeof(szVersion), "v %d.%02d", nVersion / 100 + 1, nVersion % 100);
@@ -1238,7 +1238,7 @@ failed:
 		return FALSE;
 	}
 	dwSize = GetFileSize(hFile, NULL);
-#line 2654
+#line 2683
 	pbFile = (BYTE *)D2ALLOC2(dwSize);
 	pwszFree = (Unicode *)pbFile;
 	FogSafesockReadFile(hFile, pbFile, dwSize, &dwRead, 0);
@@ -1254,7 +1254,7 @@ failed:
 		}
 		else
 		{
-#line 2678
+#line 2707
 			pwszText = (Unicode *)D2ALLOC2(dwSize * 2 + 1);
 			Unicode::win2Unicode(pwszText, (const char *)pbFile, dwSize);
 			D2FREE2(pbFile);
@@ -1323,7 +1323,7 @@ failed:
 		}
 		nStart = nPos;
 	}
-#line 2751
+#line 2780
 	D2FREE2(pwszFree);
 	D2WinTextBoxSetTop(ptText, 0);
 	MainMenusCreateChild(59);
@@ -1361,7 +1361,7 @@ BOOL __stdcall MainMenusOnTermsUp(_PARAMS *ptMsg)
 		if ((DWORD)D2WinDereference(hChild) == 4)
 			break;
 	}
-#line 2803
+#line 2832
 	D2ASSERT(hChild != NULL);
 	nTop = D2WinTextBoxGetTop(hChild);
 	if (nTop > 0)
@@ -1381,7 +1381,7 @@ BOOL __stdcall MainMenusOnTermsDown(_PARAMS *ptMsg)
 		if ((DWORD)D2WinDereference(hChild) == 4)
 			break;
 	}
-#line 2826
+#line 2855
 	D2ASSERT(hChild != NULL);
 	DWORD dwTop = D2WinTextBoxGetTop(hChild);
 	D2WinTextBoxSetTop(hChild, (DWORD)dwTop + 1);
@@ -1873,7 +1873,7 @@ static __inline void MainMenusAddShard(D2LAUNCHSHARD *ptShard)
 {
 	int i;
 
-#line 3778
+#line 3823
 	D2ASSERT(sgptShardArray);
 	for (i = 0; i < sgnShardListSize; i++)
 	{
@@ -1895,17 +1895,17 @@ BOOL __fastcall MainMenusFreeShards(void)
 		{
 			if (sgptShardArray[i])
 			{
-#line 3804
+#line 3849
 				D2ASSERT(sgptShardArray[i]->pszDescription);
 				D2FREE2(sgptShardArray[i]->pszDescription);
-#line 3806
+#line 3851
 				D2ASSERT(sgptShardArray[i]->pszName);
 				D2FREE2(sgptShardArray[i]->pszName);
-#line 3809
+#line 3854
 				D2FREE2(sgptShardArray[i]);
 			}
 		}
-#line 3812
+#line 3857
 		D2FREE2(sgptShardArray);
 		sgptShardArray = NULL;
 	}
@@ -1924,7 +1924,7 @@ int __fastcall MainMenusGetShardCount(void)
 
 const char * __fastcall MainMenusGetShardName(int index)
 {
-#line 3839
+#line 3884
 	D2ASSERT(sgptShardArray[index]);
 	return sgptShardArray[index]->pszName;
 }
@@ -1949,7 +1949,7 @@ void __fastcall MainMenusLoadShards(void)
 		return;
 	}
 	sgnShardListSize = sgptRealmList->nCount;
-#line 3876
+#line 3921
 	D2ASSERT(sgnShardListSize < 512);
 	pb = sgptRealmList->abEntries;
 	MainMenusFreeShards();
@@ -1957,12 +1957,12 @@ void __fastcall MainMenusLoadShards(void)
 	if (!nCount)
 		return;
 	nSize = nCount * sizeof(D2LAUNCHSHARD *);
-#line 3887
+#line 3932
 	sgptShardArray = (D2LAUNCHSHARD **)D2ALLOC2(nSize);
 	memset(sgptShardArray, 0, nSize);
 	for (i = 0; i < nCount; i++)
 	{
-#line 3893
+#line 3938
 		ptShard = (D2LAUNCHSHARD *)D2ALLOC2(sizeof(D2LAUNCHSHARD));
 		ptInfo = (const D2LAUNCHSHARDINFO *)pb;
 		pb += sizeof(D2LAUNCHSHARDINFO);
@@ -1974,12 +1974,12 @@ void __fastcall MainMenusLoadShards(void)
 		ptShard->tInfo.adwInfo[5] = ptInfo->adwInfo[5];
 		ptShard->tInfo.adwInfo[6] = ptInfo->adwInfo[6];
 		nSize = strlen(pb) + 1;
-#line 3907
+#line 3952
 		ptShard->pszName = (char *)D2ALLOC2(nSize);
 		StormSStrCopy(ptShard->pszName, pb, nSize);
 		pb += nSize;
 		nSize = strlen(pb) + 1;
-#line 3913
+#line 3958
 		ptShard->pszDescription = (char *)D2ALLOC2(nSize);
 		StormSStrCopy(ptShard->pszDescription, pb, nSize);
 		pb += nSize;
@@ -2097,7 +2097,7 @@ int __fastcall MainMenusMain(INIT_PARAMS *ptParams)
 	D2WinCreateParent();
 	if (!D2LangStrNewTableArchive(D2WinArchiveGetArchive(), NULL))
 	{
-#line 3950
+#line 3995
 		D2ASSERT(0);
 	}
 	MainMenusLoadCels();
@@ -2315,7 +2315,7 @@ static BOOL __fastcall MainMenusCinematicSeen(int nAct)
 
 static void __fastcall MainMenusLogo(void)
 {
-#line 1902
+#line 1931
 	D2ASSERT(!gptParams->bShownLogo);
 	D2WinShowCursor(FALSE);
 	MainMenusClear();
@@ -2478,7 +2478,7 @@ static Unicode * __fastcall MainMenusCreditsRead(int *pnCount)
 	if (!FogSafesockOpenStormFile(szPath, &hFile))
 		return NULL;
 	nSize = (int)FogSafesockGetStormFileSize(hFile, 0);
-#line 4238
+#line 4283
 	ptFile = (char *)D2ALLOC2(nSize);
 	D2ASSERT(ptFile);
 	pwszText = NULL;
@@ -2490,7 +2490,7 @@ static Unicode * __fastcall MainMenusCreditsRead(int *pnCount)
 		if (nSize > 2)
 		{
 			*pnCount = (nSize - 2) / 2;
-#line 4253
+#line 4298
 			pwszText = (Unicode *)D2ALLOC2(*pnCount * 2);
 			pwszDst = pwszText;
 			pwszSrc = (Unicode *)(ptFile + 2);
@@ -2583,7 +2583,7 @@ BOOL __fastcall MainMenusCreditsLoad(DWORD dwUnused)
 	pwszFile = MainMenusCreditsRead(&nCount);
 	pwszText = pwszFile;
 	Unicode wszLine[1024];
-#line 4351
+#line 4396
 	D2ASSERTMSG(pwszFile, "Credits.txt not found");
 	for (i = 50; i != 0; i--)
 	{
@@ -2663,7 +2663,7 @@ BOOL __fastcall MainMenusCreditsLoad(DWORD dwUnused)
 		D2WinTextBoxAddLineUTF(sgptCreditsCentre, &gchEmpty);
 	D2WinTextBoxAddLineUTF(sgptCreditsCentre, "The End");
 	sgnCreditsEnd = D2WinTextBoxGetTop(sgptCreditsCentre);
-#line 4435
+#line 4480
 	D2FREE2(pwszFile);
 	return TRUE;
 }

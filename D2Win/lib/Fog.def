@@ -32,3 +32,7 @@ EXPORTS
     ExcelIndexFree
     ExcelIndexGetIndexFromCode
     FogStringLower
+    BitBufferByteAlign
+    ExcelIndexAddStr
+    ExcelIndexGetCodeFromIndex
+    ExcelIndexGetIndexFromStr

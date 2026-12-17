@@ -12,6 +12,10 @@ EXPORTS
     ExcelIndexFree
     ExcelIndexGetIndexFromCode
     FogStringLower
+    BitBufferByteAlign
+    ExcelIndexAddStr
+    ExcelIndexGetCodeFromIndex
+    ExcelIndexGetIndexFromStr
     PERFORMANCE_ACCUMULATOR DATA
     PERFORMANCE_ACCUMULATOR_INDEX DATA
     PERFORMANCE_FREQUENCY_TICKS_PER_MICROSEC DATA

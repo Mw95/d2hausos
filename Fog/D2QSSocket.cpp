@@ -338,7 +338,3 @@ void __stdcall D2QSSocketWriteBase255(BYTE *pbData, DWORD dwValue)
 	pbData[2] = (BYTE)(dwValue / 65025 % 255 + 1);
 	pbData[3] = (BYTE)(dwValue / 16581375 % 255 + 1);
 }
-
-void __fastcall D2QSSocketNop(void)
-{
-}

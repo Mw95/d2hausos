@@ -3,6 +3,7 @@
 
 #include <windows.h>
 
+extern "C" DWORD __fastcall FogOrdinal10011(DWORD, DWORD, DWORD);
 extern "C" DWORD __fastcall FogOrdinal10013(DWORD);
 extern "C" DWORD __fastcall FogOrdinal10015(DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall FogOrdinal10047(DWORD, DWORD, DWORD);
@@ -17,6 +18,8 @@ extern "C" DWORD __stdcall FogOrdinal10058(DWORD);
 
 #define FogSafesockAddressToString(dwAddress) \
 	((const char *)FogOrdinal10013((DWORD)(dwAddress)))
+#define FogSafesockGetPeerName(ptSock, ptAddress, pnLength) \
+	((BOOL)FogOrdinal10011((DWORD)(ptSock), (DWORD)(ptAddress), (DWORD)(pnLength)))
 #define FogSafesockGetError(ptSock, pdwStep, pdwError) \
 	((BOOL)FogOrdinal10015((DWORD)(ptSock), (DWORD)(pdwStep), (DWORD)(pdwError)))
 #define FogD2QSSocketCreate(szIpAddr, nPort, pszName) \

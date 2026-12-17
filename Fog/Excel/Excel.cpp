@@ -63,7 +63,7 @@ EXCELFILE *__stdcall ExcelOpen(char *pData, int nSize)
 
 	data = pData;
 	end = pData + nSize;
-#line 73
+#line 72
 	file = (EXCELFILE *)D2ALLOCPOOL(NULL, sizeof(EXCELFILE));
 	file->pData = pData;
 	file->pFirstRow = NULL;
@@ -80,7 +80,7 @@ EXCELFILE *__stdcall ExcelOpen(char *pData, int nSize)
 		else if (ch == SYM_CR)
 		{
 			data[-1] = 0;
-#line 88
+#line 87
 			D2ASSERT(*data == SYM_EOL);
 			data++;
 			file->nCellCount++;
@@ -92,7 +92,7 @@ EXCELFILE *__stdcall ExcelOpen(char *pData, int nSize)
 		ExcelClose(file);
 		return NULL;
 	}
-#line 99
+#line 98
 	D2ASSERT(file->nCellCount <= EXCELMAXCELLS);
 	file->pFirstRow = data;
 	while (data < end)
@@ -106,7 +106,7 @@ EXCELFILE *__stdcall ExcelOpen(char *pData, int nSize)
 			else if (ch == SYM_CR)
 			{
 				data[-1] = 0;
-#line 113
+#line 112
 				D2ASSERT(*data == SYM_EOL);
 				data++;
 				file->nRowCount++;
@@ -126,7 +126,7 @@ EXCELFILE *__stdcall ExcelOpen(char *pData, int nSize)
 
 void __stdcall ExcelClose(EXCELFILE *file)
 {
-#line 150
+#line 149
 	D2FREE2(file->pData);
 	D2FREEPOOL(NULL, file);
 }
@@ -160,7 +160,7 @@ static int __stdcall ExcelMapColumns(WORD *pwColumns, EXCELFILE *file, EXCELFIEL
 			for (i = 1; i < ptData->nSize; i++)
 			{
 				ptData++;
-#line 192
+#line 191
 				D2ASSERT(ptData->nType == EXCEL_TYPE_BYTE_OR);
 			}
 		}
@@ -168,7 +168,7 @@ static int __stdcall ExcelMapColumns(WORD *pwColumns, EXCELFILE *file, EXCELFIEL
 	StormSMemZero(aptBuckets, sizeof(aptBuckets));
 	for (ptData = ptFields; ptData->nType; ptData++)
 	{
-#line 200
+#line 199
 		D2ASSERT(nameCount < EXCELMAXCELLS);
 		ptName = &atNames[nameCount++];
 		pszName = ptData->pszName;
@@ -222,7 +222,7 @@ void __stdcall ExcelReadRecords(EXCELFILE *file, EXCELFIELD *ptFields, BYTE *pMe
 	int n;
 	int i;
 
-#line 274
+#line 273
 	D2ASSERT(nMemHgt > 0);
 	D2ASSERT(nMemSpan > 0);
 	nColumns = ExcelMapColumns(awColumns, file, ptFields);
@@ -335,7 +335,7 @@ void __stdcall ExcelReadRecords(EXCELFILE *file, EXCELFIELD *ptFields, BYTE *pMe
 				__assume(0);
 			}
 		}
-#line 531
+#line 530
 		D2ASSERT(*data == SYM_EOL);
 		data++;
 		pMem += nMemSpan;
@@ -352,9 +352,24 @@ extern "C" int __stdcall ExcelIndexGetIndexFromCode(void *pIndex, DWORD dwCode, 
 	return -1;
 }
 
+extern "C" int __stdcall ExcelIndexGetCodeFromIndex(void *pIndex, int nIndex, int nUnused)
+{
+	return -1;
+}
+
+extern "C" int __stdcall ExcelIndexGetIndexFromStr(void *pIndex, const char *pszStr, int nUnused)
+{
+	return -1;
+}
+
 extern "C" BOOL __stdcall ExcelIndexAddCode(void *pIndex, DWORD dwCode)
 {
 	return FALSE;
+}
+
+extern "C" int __stdcall ExcelIndexAddStr(void *pIndex, const char *pszStr)
+{
+	return -1;
 }
 
 extern "C" void __stdcall ExcelIndexFree(void *pIndex)

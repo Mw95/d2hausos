@@ -119,6 +119,8 @@ static inline void GdiSmackBlit(GDISMACKVIDEO *ptVideo, DWORD dwWidth, DWORD dwH
 	DWORD x;
 	DWORD dwRows;
 
+	if (!sgpbSmackFrame)
+		return;
 	pbSrc = sgpbSmackFrame;
 	pbDest = gpbOffscreenBuffer + gnBufferWidth * (ptVideo->nY - (int)dwHeight) + ptVideo->nX;
 	dwRows = dwHeight;

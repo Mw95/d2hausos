@@ -208,7 +208,7 @@ BOOL __fastcall SaveLoadSummary(const char *pszFileName, BYTE *pbSummary)
 
 	fRead = FALSE;
 	pb = pbSummary;
-#line 430
+#line 433
 	D2ASSERT(*pszFileName != '\0');
 	FogSafesockGetSavePath(szSave, 1024);
 	sprintf(szPath, "%s%s.d2s", szSave, pszFileName);

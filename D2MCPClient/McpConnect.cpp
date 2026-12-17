@@ -195,17 +195,17 @@ void __stdcall D2MCPSetLastCharacterData(BYTE *pbMsg, DWORD dwLength)
 
 	if (sgpLastCharacterData)
 	{
-#line 511
+#line 520
 		D2FREE2(sgpLastCharacterData);
 		sgpLastCharacterData = NULL;
 	}
 	if (dwLength)
 	{
-#line 520
+#line 529
 		sgpLastCharacterData = (BYTE *)D2ALLOC2(dwLength);
 		memcpy(sgpLastCharacterData, pbMsg, dwLength);
 		pMcp = (D2MCPCHARLIST *)sgpLastCharacterData;
-#line 531
+#line 540
 		D2ASSERT(pMcp->maxCharsAllowed < 256);
 		D2ASSERT(pMcp->totalChars < 256);
 		D2ASSERT(pMcp->firstChar < 256);

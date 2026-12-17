@@ -170,6 +170,8 @@ void __fastcall GlideSmackOpen(const char *pszFileName, GLSMACKVIDEO *ptVideo, B
 				}
 				for (y = GL_PICTURE_HEIGHT - 1; y > 0; y--)
 					memmove(sgbSmack8BitBuffer + y * 512, sgbSmack8BitBuffer + y * dwWidth, dwWidth);
+				if (gfSuspended)
+					return;
 				GlideSmackConvert(abPalette);
 				grTexDownloadMipMap(sgdwSmackTmu, sgdwSmackAddressA, 3, &sgtSmackTexInfoA);
 				grTexDownloadMipMap(sgdwSmackTmu, sgdwSmackAddressB, 3, &sgtSmackTexInfoB);
