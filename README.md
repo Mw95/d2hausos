@@ -1,9 +1,9 @@
 # Diablo II Hausos
 
-Decompiled source code of Diablo II 1.04b, reconstructed from the original binaries, that builds to modules
+Decompiled source code of Diablo II 1.04c, reconstructed from the original binaries, that builds to modules
 byte-for-byte identical to the originals. A module is added
-here once its build matches the original; the modules so far (Diablo II.exe is unchanged by patch 1.04b; the 1.04b and 1.04c DLLs are the same
-files):
+here once its build matches the original; the modules so far (Diablo II.exe is unchanged by patches 1.04b / 1.04c; patch 1.04c changes only Game.exe,
+its DLLs and D2VidTst.exe are the 1.04b files):
 
 | file | size | sha256 |
 |---|---|---|
@@ -26,11 +26,11 @@ files):
 | `D2CMP.dll` | 159,784 | `2b15ce031bd9c1f674456ca4fe789656fe12090af89cc1f25b0bb66209103b35` |
 | `Storm.dll` | 266,280 | `2b6a27f223aac30d2d383f185705be55f43f37a687aa76ebe307a1035b6eea2d` |
 | `D2VidTst.exe` | 176,128 | `78d6a6b3a53e99672b36b2ab5ab5d88d012c0fa8d777951b3b166a61abef1df6` |
-| `Game.exe` | 49,152 | `e0863940a5e4686a55dd2da259a14755abc61b96bb9846799252a41a3251cb0a` (see below) |
+| `Game.exe` | 49,152 | `d5bed259c982a905128cc665bec403edccd35783b11a0223ff40d1046e400fd4` (see below) |
 | `Diablo II.exe` | 32,768 | `02cb5b72f4f7e32b3450c26ca59005a4077ac633adb8898e382abb5a31aa71a2` |
 | `D2Client.dll` | 938,027 | `64b3a5fb13f282be593317156bc1698ef878f00cf632a9021e3baeaf57e2549b` |
 
-**Game.exe** is the one module without the original's sha256: the shipped Game.exe (403,587 bytes, sha256 `50ff5f0370a8e8632dded10b68f81743330b120a7f2bbf977974a17e4047a97f`) is this program wrapped by the SecuROM 4.27.00 copy protection (1.04c: 4.07.00, the same program), which encrypted its code and added its own sections. The build here is the program as Blizzard's linker wrote it, before the wrapper; every byte of it that survives in the shipped file is identical: the headers, `.rdata`, `.data`, `.rsrc`, the head of `.reloc`, and the code, compared after decrypting it from the file on disk (the wrapper encrypts the code with `C[i] = (P[i] ^ P[i+1]) + K[i % 14]`, the same cipher and key as in 1.01 - 1.03). The 188 API call operands, which the wrapper rewrote, and a 512-byte start-up block, encrypted a second time, cannot be compared on disk.
+**Game.exe** is the one module without the original's sha256: the shipped Game.exe (387,107 bytes, sha256 `a00b99dd9fa3e98b38ef0d44988afb4e5781309e2cfcd27e81e438d4f61a2072`) is this program wrapped by the SecuROM 4.07.00 copy protection (1.04b: the same program, version 1.0.4.1 and an earlier link time, wrapped by 4.27.00), which encrypted its code and added its own sections. The build here is the program as Blizzard's linker wrote it, before the wrapper; every byte of it that survives in the shipped file is identical: the headers, `.rdata`, `.data`, `.rsrc`, the head of `.reloc`, and the code, compared after decrypting it from the file on disk (the wrapper encrypts the code with `C[i] = (P[i] ^ P[i+1]) + K[i % 14]`, the same cipher and key as in 1.01 - 1.04b). The 188 API call operands, which the wrapper rewrote, and a 512-byte start-up block, encrypted a second time, cannot be compared on disk.
 
 ## Requirements
 
@@ -51,7 +51,7 @@ sh build.sh     # builds every module into out/ and checks each sha256
 Bnclient.dll, D2CMP.dll, Storm.dll, D2Client.dll, D2VidTst.exe, Game.exe and Diablo II.exe also need data that is not in this repository (Blizzard's data: three tables, Storm's public key and palette, five icons, D2VidTst's eight translations). The build
 downloads them on every run from https://github.com/seperaGG/d2hausos-assets (`tools/fetch-assets.sh`, into
 out/assets; needs git and network). `PROP=<dir> sh build.sh` uses a local copy of that repository instead.
-This copy (branch v1.04b) downloads the assets branch `v1.04b`: the assets repository has one branch per game version, and each branch of this repository builds against its own: main (1.00) uses `v1.00`, v1.01 uses `v1.01`, v1.02 uses `v1.02`, v1.03 uses `v1.03`, v1.04b uses `v1.04b`. `D2_ASSETS_BRANCH=<branch> sh build.sh` takes another
+This copy (branch v1.04c) downloads the assets branch `v1.04b`: the assets repository has one branch per game version, and each branch of this repository builds against its own: main (1.00) uses `v1.00`, v1.01 uses `v1.01`, v1.02 uses `v1.02`, v1.03 uses `v1.03`, v1.04b uses `v1.04b`; v1.04c uses `v1.04b` too, since no asset differs between 1.04b and 1.04c. `D2_ASSETS_BRANCH=<branch> sh build.sh` takes another
 assets branch; the line `assets: branch ..., commit ...` in the build output shows which one was used.
 
 ## Downloads
@@ -67,7 +67,7 @@ assets branch; the line `assets: branch ..., commit ...` in the build output sho
 | wibo 1.2.0 (runs cl and lib on Linux) | <https://github.com/decompals/wibo/releases/download/1.2.0/wibo-i686> | `2575d3b0a2f408b2c2b0850db56f1af5d005a138394a6774eba77b6708ecc304` |
 | Visual C++ 6.0 SP3 back end and cvtres (c2.dll 12.00.8447, cvtres 5.00.1736; decomp.me's msvc6.3 package, for Diablo II.exe) | <https://github.com/OmniBlade/decomp.me/releases/download/msvcwin9x/msvc6.3.tar.gz> | `84f73e718b3671bfd5de3b7764622b07633b572ee826ca3b77602d224c128608` |
 | Visual C++ 2.0 (2.00.4244; its LIB.EXE and LINK.EXE, CHKSTK.OBJ and MSVCRT.LIB, for Storm) | <https://dl.winworldpc.com/Abandonware%20Applications/PC/Microsoft%20Visual%20C++%202.0%20(2.00.4244).7z> (item page <https://winworldpc.com/download/47c39fe2-809a-6218-c39a-11c3a4e284a2>) | `adc2260534258ee84fdbccf46609ba587d4126113f4ddbc30e9b56eff80ca761` |
-| Visual Studio 6.0 Service Pack 4 (cl 12.00.8804, c1 / c1xx 12.00.8867, c2 12.00.8799, link 6.00.8447, cvtres 5.00.1736 and the SP4 C runtime libraries; every 1.04b module) | <https://archive.org/download/X05-86592/2000-08_X05-86592_X05-78367_vs6sp4.7z> | `09ea2026811f1d29a403aebd9f799528ddbd664c0aedd7b809c1b395f82ba831` |
+| Visual Studio 6.0 Service Pack 4 (cl 12.00.8804, c1 / c1xx 12.00.8867, c2 12.00.8799, link 6.00.8447, cvtres 5.00.1736 and the SP4 C runtime libraries; every 1.04b / 1.04c module) | <https://archive.org/download/X05-86592/2000-08_X05-86592_X05-78367_vs6sp4.7z> | `09ea2026811f1d29a403aebd9f799528ddbd664c0aedd7b809c1b395f82ba831` |
 | PKWARE Data Compression Library for Win32 1.11, `IMPLODE.LIB` (Storm's codec) | <https://raw.githubusercontent.com/seperaGG/d2hausos-tools/45a4e774fd915c280e489db1ea4bbbac18a0e602/pkware-dcl-1.11/IMPLODE.LIB> | `96f062c932474721b0390b4dd5abd4802e93f3393a60be8b14dd2cf9f7df7490` |
 | Intel JPEG Library 1.1 import library `ijl11.lib` (1999-08-05, Intel's redistributable; for D2Win) | <https://raw.githubusercontent.com/seperaGG/d2hausos-tools/45a4e774fd915c280e489db1ea4bbbac18a0e602/intel-ijl-1.1/ijl11.lib> | `ba187eb00a12d0d90593cbcd994686a618ab7839f1599f7ab7d16ddc9c3d16b6` |
 

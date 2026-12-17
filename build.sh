@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build the Diablo II 1.04b modules byte-identical to the originals into out/, and check each sha256.
+# Build the Diablo II 1.04c modules byte-identical to the originals into out/, and check each sha256.
 set -e
 cd "$(dirname "$0")"
 T="sh $(pwd)/tools/msvc.sh"
@@ -503,7 +503,7 @@ LINK_TIME="2000-12-21 08:45:30" $T link /nologo /INCREMENTAL:NO /SUBSYSTEM:WINDO
 cp $O/D2VidTst.exe ../out/D2VidTst.exe
 cd ..
 
-# Game.exe (the program as its linker wrote it: the shipped file is that program wrapped by SecuROM 4.27.00, see README)
+# Game.exe (the program as its linker wrote it: the shipped file is that program wrapped by SecuROM 4.07.00, see README)
 cd Game
 O=../out/Game
 export D2_TOOLSET=sp4
@@ -517,7 +517,7 @@ for m in Storm D2Sound D2Win D2gfx Fog D2MCPClient; do
 done
 $T rc /i $O /fo $O/Game.res Game.rc >/dev/null
 PDB="$($T pdbdir)/Game.pdb"; rm -f "$PDB" $O/Game.exe
-LINK_TIME="2000-12-22 17:57:37" $T link /nologo /INCREMENTAL:NO /FIXED:NO /DEBUG /PDB:C:\\D2\\Release\\Game.pdb /SUBSYSTEM:WINDOWS /MACHINE:IX86 \
+LINK_TIME="2000-12-23 05:46:36" $T link /nologo /INCREMENTAL:NO /FIXED:NO /DEBUG /PDB:C:\\D2\\Release\\Game.pdb /SUBSYSTEM:WINDOWS /MACHINE:IX86 \
 	/OUT:$O/Game.exe $O/GameOptions.obj $O/GameRunLoop.obj $O/Main.obj $O/Fog.lib $O/Storm.lib advapi32.lib \
 	kernel32.lib libcmt.lib user32.lib $O/D2gfx.lib $O/D2Sound.lib $O/D2Win.lib $O/D2MCPClient.lib $O/Game.res
 cp $O/Game.exe ../out/Game.exe
@@ -630,7 +630,7 @@ ad2270abb74432dce0c1e4396da970a5cb8555557e9e3fbc9919d873668e68d3  out/D2Win.dll
 2b15ce031bd9c1f674456ca4fe789656fe12090af89cc1f25b0bb66209103b35  out/D2CMP.dll
 2b6a27f223aac30d2d383f185705be55f43f37a687aa76ebe307a1035b6eea2d  out/Storm.dll
 78d6a6b3a53e99672b36b2ab5ab5d88d012c0fa8d777951b3b166a61abef1df6  out/D2VidTst.exe
-e0863940a5e4686a55dd2da259a14755abc61b96bb9846799252a41a3251cb0a  out/Game.exe
+d5bed259c982a905128cc665bec403edccd35783b11a0223ff40d1046e400fd4  out/Game.exe
 02cb5b72f4f7e32b3450c26ca59005a4077ac633adb8898e382abb5a31aa71a2  out/Diablo II.exe
 64b3a5fb13f282be593317156bc1698ef878f00cf632a9021e3baeaf57e2549b  out/D2Client.dll
 EOF
