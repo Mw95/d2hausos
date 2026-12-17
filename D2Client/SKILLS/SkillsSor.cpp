@@ -176,6 +176,7 @@ void __fastcall SkillsSorOnMissileMadeSetPath(UNIT *ptMissile, DWORD dwMissileIn
 	{
 		nRange = 77;
 		D2CommonMissileSetRange(ptMissile, 77);
+		D2CommonMissileSetRangeLeft(ptMissile, 77);
 	}
 	ptPath = ptMissile->ptPath;
 	D2CommonSeedSet(&ptMissile->tSeed, D2CommonPathGetTargetXRaw((DWORD)ptPath) + dwMissileIndex);
@@ -203,7 +204,7 @@ static void __fastcall SkillsSorOnChargedBoltUse(UNIT *ptUnit, int nLevel)
 	tCreateMissile.pfnModify = SkillsSorOnMissileMadeSetPath;
 	if (!SkillsGetAimPosition(ptUnit, (DWORD *)&tCreateMissile.nDX, (DWORD *)&tCreateMissile.nDY))
 		return;
-#line 228
+#line 229
 	D2ASSERT(tCreateMissile.nDX && tCreateMissile.nDY);
 	for (i = 0; i < nCount; i++)
 	{
@@ -465,7 +466,7 @@ void __fastcall SkillsSorOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
 
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	nSkillId -= SKILL_SORCERESS_FIRST;
-#line 676
+#line 677
 	D2ASSERT(nSkillId >= 0 && nSkillId < NUM_SORCERESS_SKILLS);
 	if (!hSkill)
 		return;
@@ -488,7 +489,7 @@ void __fastcall SkillsSorOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
 void __fastcall SkillsSorOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel)
 {
 	nSkillId -= SKILL_SORCERESS_FIRST;
-#line 707
+#line 708
 	D2ASSERT(nSkillId >= 0 && nSkillId < NUM_SORCERESS_SKILLS);
 	if (sgatSorceressSkills[nSkillId].pfnStart && !sgatSorceressSkills[nSkillId].pfnStart(ptUnit, nLevel))
 	{

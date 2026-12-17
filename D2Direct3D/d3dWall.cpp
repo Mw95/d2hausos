@@ -101,22 +101,6 @@ static inline BOOL D3DWallOnScreen(const D3DTLVERTEX *ptVertex, float fLeft, int
 		&& ptVertex->flY < 433.0f;
 }
 
-static inline float D3DVertexX(const D3DTLVERTEX *ptVertex)
-{
-	return ptVertex->flX;
-}
-
-static inline float D3DVertexY(const D3DTLVERTEX *ptVertex)
-{
-	return ptVertex->flY;
-}
-
-static inline BOOL D3DWallCornerOnScreen(const D3DTLVERTEX *ptVertex, float fLeft, int nRight)
-{
-	return D3DVertexX(ptVertex) >= fLeft && D3DVertexX(ptVertex) < nRight && D3DVertexY(ptVertex) >= 0.0f
-		&& D3DVertexY(ptVertex) < 433.0f;
-}
-
 BOOL __fastcall D3DWallDrawFlat(D3DTILE *pTile, int nX, int nY, BYTE bLight, BYTE bAlpha, int nBoundary)
 {
 	BOOL fDrawn;
@@ -176,6 +160,7 @@ BOOL __fastcall D3DWallDrawFlatPerspective(D3DTILE *pTile, int nX, int nY, BYTE 
 	int i;
 	int j;
 
+	fDrawn = FALSE;
 	nLeft = 0;
 	nRight = 640;
 	nShift = 0;
@@ -183,7 +168,6 @@ BOOL __fastcall D3DWallDrawFlatPerspective(D3DTILE *pTile, int nX, int nY, BYTE 
 		nShift = -160;
 	else if (nBoundary == 160)
 		nShift = 160;
-	fDrawn = FALSE;
 	if (nBoundary == -160 || nBoundary == 160)
 	{
 		nRight = 480;
@@ -240,7 +224,7 @@ BOOL __fastcall D3DDrawWallLight(D3DTILE *pTile, int nX, int nY, BYTE bLight, in
 	BOOL fDrawn;
 
 	fDrawn = FALSE;
-	if (!(!D2CMPTileCacheLoadTile(pTile, 1)))
+	if (!(!D2CMPTileCacheLoadTile(pTile, 1, 0)))
 	{
 		bAlpha = 255;
 		D3DSetBlendMode(1);
@@ -271,9 +255,9 @@ static inline BOOL D3DWallDrawLit(D3DTILE *pTile, int nX, int nY, const DWORD *p
 	int nPartTop;
 	int i;
 
+	fDrawn = FALSE;
 	nLeft = -32;
 	nRight = 640;
-	fDrawn = FALSE;
 	if (nBoundary == -160)
 		nRight -= nRight / 2;
 	else if (nBoundary == 160)
@@ -308,7 +292,7 @@ BOOL __fastcall D3DDrawWallLit(D3DTILE *pTile, int nX, int nY, const DWORD *pdwL
 	BOOL fDrawn;
 
 	fDrawn = FALSE;
-	if (D2CMPTileCacheLoadTile(pTile, 1))
+	if (D2CMPTileCacheLoadTile(pTile, 1, 0))
 	{
 		D3DSetBlendMode(1);
 		if (bAlpha == 255) D3DSetAlphaMode(1); else D3DSetAlphaMode(4);
@@ -356,6 +340,7 @@ static BOOL __fastcall D3DWallDrawLitPerspective(D3DTILE *pTile, int nX, int nY,
 	int i;
 	int j;
 
+	fDrawn = FALSE;
 	nLeft = 0;
 	nRight = 640;
 	nShift = 0;
@@ -363,7 +348,6 @@ static BOOL __fastcall D3DWallDrawLitPerspective(D3DTILE *pTile, int nX, int nY,
 		nShift = -160;
 	else if (nBoundary == 160)
 		nShift = 160;
-	fDrawn = FALSE;
 	if (nBoundary == -160 || nBoundary == 160)
 	{
 		nRight -= 160;
@@ -372,13 +356,13 @@ static BOOL __fastcall D3DWallDrawLitPerspective(D3DTILE *pTile, int nX, int nY,
 	nX <<= 13;
 	nY <<= 13;
 	nType = pTile->nType;
-#line 446
+#line 530
 	D2ASSERT(nType >= 0 && nType <NUMBER_OF_SUPPORTED_TILE_TYPES);
 	for (i = 0; i < pTile->nCompCount; i++)
 	{
 		nOffsetX = pTile->ptCompArray[i].sOffsetX >> 5;
 		nPartY = pTile->ptCompArray[i].sOffsetY;
-#line 454
+#line 538
 		D2ASSERT(nOffsetX >= 0 && nOffsetX < 5);
 		nLeftX = sgatWallCorner[nType][nOffsetX].nX + nX;
 		nLeftY = sgatWallCorner[nType][nOffsetX].nY + nY;
@@ -399,7 +383,7 @@ static BOOL __fastcall D3DWallDrawLitPerspective(D3DTILE *pTile, int nX, int nY,
 		sgatWallGrid[2].flX = (float)nScreenX;
 		sgatWallGrid[2].flY = (float)nScreenY;
 		fLeft = (float)nLeft;
-		if (!D3DWallCornerOnScreen(&sgatWallGrid[0], fLeft, nRight) && !D3DWallCornerOnScreen(&sgatWallGrid[12], fLeft, nRight) && !D3DWallCornerOnScreen(&sgatWallGrid[14], fLeft, nRight) && !D3DWallCornerOnScreen(&sgatWallGrid[2], fLeft, nRight))
+		if (!D3DWallOnScreen(&sgatWallGrid[0], fLeft, nRight) && !D3DWallOnScreen(&sgatWallGrid[12], fLeft, nRight) && !D3DWallOnScreen(&sgatWallGrid[14], fLeft, nRight) && !D3DWallOnScreen(&sgatWallGrid[2], fLeft, nRight))
 			continue;
 		nMidY = (nRightY + nLeftY) >> 1;
 		nMidZ = (nLeftZ + nRightZ) >> 1;
@@ -447,7 +431,7 @@ BOOL __fastcall D3DDrawWallOpaque(D3DTILE *pTile, int nX, int nY, const DWORD *p
 	BOOL fDrawn;
 
 	fDrawn = FALSE;
-	if (D2CMPTileCacheLoadTile(pTile, 1))
+	if (D2CMPTileCacheLoadTile(pTile, 1, 0))
 	{
 		D3DSetBlendMode(1);
 		D3DSetAlphaMode(1);

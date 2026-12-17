@@ -173,6 +173,7 @@ static __inline void UICharDrawStat(UNIT *ptPlayer, const CHARSTAT *ptStat, DWOR
 	case 10:
 		dwValue >>= 8;
 		wsprintfA(szNumber, "%ld", dwValue);
+		fSmall = TRUE;
 		break;
 	case 37:
 	case 39:
@@ -232,6 +233,8 @@ static __inline void UICharDrawStat(UNIT *ptPlayer, const CHARSTAT *ptStat, DWOR
 		if (D2CommonStatsUnitTestArmorClassLowered(ptPlayer))
 			*pdwColor = 1;
 		wsprintfA(szNumber, "%ld", dwValue);
+		if (D2LangStrGetUseLanguage() == 6)
+			fSmall = TRUE;
 		break;
 	case 30:
 		dwLevel = D2CommonStatsUnitGetBaseValue(ptPlayer, 12);
@@ -343,7 +346,7 @@ void __fastcall UICharDraw(void)
 		}
 	}
 	D2WinFontSet(6);
-	for (i = 0; i < 15; i++)
+	for (i = 0; i < sizeof(sgatCharLabels) / sizeof(sgatCharLabels[0]); i++)
 	{
 		Unicode wszLabel[100];
 
@@ -369,9 +372,9 @@ void __fastcall UICharDraw(void)
 	anFactor[1] = 14;
 	anFactor[2] = 20;
 	nDifficultyLevel = GameGetDifficulty();
-#line 335
+#line 345
 	D2ASSERT(nDifficultyLevel < NUM_DIFFICULTY_LEVELS);
-	nToHit = (D2CommonStatsUnitGetValue(ptUnit, 12) * anFactor[nDifficultyLevel] + 4) * 37 / 160;
+	nToHit = (D2CommonStatsUnitGetValue(ptUnit, 12) * anFactor[nDifficultyLevel] + 4) * 37 / 160 * 4;
 	if (nDefence < 0)
 	{
 		nToHit -= nDefence;
@@ -408,6 +411,10 @@ void __fastcall UICharDraw(void)
 	}
 	if (fOverLeft || fOverRight)
 	{
+		if (nHit < 5)
+			nHit = 5;
+		else if (nHit > 95)
+			nHit = 95;
 		GfxDrawRect(sgatCharHitHints[nHint].nBoxX, sgatCharHitHints[nHint].nBoxY, 155, 30, sgbChar1013bb6c, 2);
 		D2WinFontDrawText((const WORD *)D2LangStrGetStringByIndex(4159), sgatCharHitHints[nHint].nTitleX, sgatCharHitHints[nHint].nTitleY, 0, 0);
 		ptUnit = UnitGetPlayer();
@@ -416,6 +423,11 @@ void __fastcall UICharDraw(void)
 		D2WinFontDrawText((WORD *)wszHint, sgatCharHitHints[nHint].nTextX, sgatCharHitHints[nHint].nTextY, 0, 0);
 	}
 	}
+	nHit = nBeHit;
+	if (nBeHit < 5)
+		nHit = 5;
+	else if (nBeHit > 95)
+		nHit = 95;
 	{ Unicode wszHint[128];
 	if (nCursorX >= 173 && nCursorX <= 311 && nCursorY >= 194 && nCursorY <= 213)
 	{
@@ -425,7 +437,7 @@ void __fastcall UICharDraw(void)
 		dwLevel = D2CommonStatsUnitGetValue(ptUnit, 12);
 		D2LangUnicodesprintf(128, (WORD *)wszHint, (DWORD)D2LangStrGetStringByIndex(4161), dwLevel);
 		D2WinFontDrawText((WORD *)wszHint, 144, 177, 0, 0);
-		D2LangUnicodesprintf(128, (WORD *)wszHint, (DWORD)D2LangStrGetStringByIndex(4162), nBeHit);
+		D2LangUnicodesprintf(128, (WORD *)wszHint, (DWORD)D2LangStrGetStringByIndex(4162), nHit);
 		D2WinFontDrawText((WORD *)wszHint, 144, 190, 0, 0);
 	}
 	}
@@ -466,7 +478,7 @@ static inline int UICharClassToHit(UNIT *ptPlayer, int nToHit)
 	if (ptPlayer->eType == 0)
 	{
 		ptStats = (CHARSTATSTXT *)D2CommonDataTblsGetCharStats(ptPlayer->dwClassId);
-#line 266
+#line 276
 		D2ASSERT(ptStats);
 		nToHit = ptStats->ToHitFactor * nToHit / 100;
 	}
@@ -488,7 +500,7 @@ static int __fastcall UICharCalcChanceToHit(int nToHit)
 	anFactor[1] = 13;
 	anFactor[2] = 14;
 	nDifficultyLevel = GameGetDifficulty();
-#line 290
+#line 300
 	D2ASSERT(nDifficultyLevel < NUM_DIFFICULTY_LEVELS);
 	nDefence = D2CommonStatsUnitGetValue(ptPlayer, 12) * anFactor[nDifficultyLevel] * 67 / 160;
 	nToHit = UICharClassToHit(ptPlayer, nToHit);
@@ -628,7 +640,7 @@ void __fastcall UICharSetNumberBoxUp(void)
 
 void __fastcall UICharInit(void)
 {
-	int nLabel;
+	DWORD nLabel;
 
 	for (nLabel = 0; nLabel < 15; nLabel++)
 		sgatCharLabels[nLabel].nLength = Unicode::strlen((const WORD *)D2LangStrGetStringByIndex(sgatCharLabels[nLabel].wString));

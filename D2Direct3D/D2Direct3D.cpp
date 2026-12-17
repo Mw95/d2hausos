@@ -19,7 +19,7 @@ BOOL WINAPI D3DPresent(void);
 BOOL __fastcall D3DReinit(HWND hWnd, int nResolution);
 BOOL __fastcall D3DExpandToRgb(BYTE *pbDest);
 BOOL WINAPI D3DAlwaysFalse(void);
-BOOL WINAPI D3DGetFrameOpenQuery(void);
+BOOL __fastcall D3DSetOption(int nOption, int nValue);
 BOOL WINAPI D3DOpenCutscene(void);
 void __fastcall D3DPlayCutscene(const char *pszFileName, int nMode, void(__stdcall *pfnTick)(void));
 BOOL WINAPI D3DIsCutscene(void);
@@ -74,7 +74,7 @@ DWORD __fastcall D3DGetInterface(void)
 			(void *)D3DReinit,
 			(void *)D3DExpandToRgb,
 			(void *)D3DAlwaysFalse,
-			(void *)D3DGetFrameOpenQuery,
+			(void *)D3DSetOption,
 			(void *)D3DOpenCutscene,
 			(void *)D3DPlayCutscene,
 			(void *)D3DIsCutscene,

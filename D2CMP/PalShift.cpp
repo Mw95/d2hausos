@@ -6,6 +6,7 @@
 #define NUM_ICLASSES 9
 #define NUM_ITRANSFORMS 21
 
+static DWORD sgdwPalShiftUnused;
 static BYTE sgabItemTransforms[NUM_ICLASSES][5 * NUM_ITRANSFORMS][256];
 
 static void __fastcall PalShiftLoadClass(const char *pszName, int eClass);

@@ -28,7 +28,6 @@ int __fastcall GlideDetect(HINSTANCE hInstance)
 	float fTotal;
 	int nTmus;
 	int i;
-	int nRecommend;
 	BOOL fFound;
 
 	try
@@ -38,6 +37,8 @@ int __fastcall GlideDetect(HINSTANCE hInstance)
 		if (!hGlide)
 		{
 			FogErrorManagerLog("Missing glide3x.dll.  Assuming no 3dfx boards present!");
+			gfGlideFound = 0;
+			gatVideoSlots[4].dwRecommend = 0;
 			return 0;
 		}
 		sgpfnGrGlideInit = (void(__stdcall *)(void))GetProcAddress(hGlide, "_grGlideInit@0");
@@ -62,11 +63,15 @@ int __fastcall GlideDetect(HINSTANCE hInstance)
 		if (!fFound)
 		{
 			FogErrorManagerLog("Missing or incomplete glide3x.dll.  Assuming no 3dfx boards present!");
+			gfGlideFound = 0;
+			gatVideoSlots[4].dwRecommend = 0;
 			return 0;
 		}
 		sgpfnGrGet(15, 4, &sgnGlideBoards);
 		if (sgnGlideBoards <= 0)
 		{
+			gfGlideFound = 0;
+			gatVideoSlots[4].dwRecommend = 0;
 			return 0;
 		}
 		dwTotal = 0;
@@ -116,15 +121,23 @@ int __fastcall GlideDetect(HINSTANCE hInstance)
 				FogErrorManagerLog("Destroyed Glide window.");
 			}
 			strcpy(gatVideoSlots[4].szName, "3dfx Glide");
-			nRecommend = (float)dwTotal > 5242880.0f ? 2 : 1;
-			gatVideoSlots[4].dwRecommend = nRecommend;
-			gfGlideFound = nRecommend;
-			return nRecommend;
+			if ((float)dwTotal > 5242880.0f)
+			{
+				FogErrorManagerLog(" Glide: Sufficient Texture memory, recommended. ");
+				gatVideoSlots[4].dwRecommend = 2;
+				gfGlideFound = 2;
+				return 2;
+			}
+			FogErrorManagerLog(" Glide: InSufficient Texture memory, enabled. ");
+			gatVideoSlots[4].dwRecommend = 1;
+			gfGlideFound = 1;
+			return 1;
 		}
 	}
 	catch (...)
 	{
 		FogErrorManagerLog(" ** Caught a failure in GlideDetect ** ");
+		gfGlideFound = 0;
 		gatVideoSlots[4].dwRecommend = 0;
 	}
 
@@ -150,6 +163,8 @@ int __fastcall GlideDetect(HINSTANCE hInstance)
 	catch (...)
 	{
 		FogErrorManagerLog(" ** Couldn't clean up GlideDetect ** ");
+		gfGlideFound = 0;
+		gatVideoSlots[4].dwRecommend = 0;
 	}
 	return 0;
 }

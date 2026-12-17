@@ -3,9 +3,15 @@
 static HCELFILE sgahPetIcons[NUM_PETICONS] = {0};
 static int sgnPetIconMode = 0;
 static BYTE sgabPetColors[3] = {0};
+static int sgnPartyHirelingX = 0;
+static int sgnPartyHirelingY = 0;
 static void __fastcall PartyDrawLifeBar(DWORD dwId, int nX, DWORD dwPetType);
 static void __fastcall PartyDrawLabel(WORD *pwszText, int nX, int nY, DWORD dwArg);
 static void __fastcall PartyDrawCount(int nCount, int nX);
+static void __fastcall PartyDrawUnitName(UNIT *ptUnit, int nX, int nY);
+static void __fastcall PartyDrawPetLabel(int nKind, int nX, int nY);
+static void __fastcall PartyStepY(int *pnY, int *pnStep);
+static BOOL __fastcall PartyDrawPetCount(UNIT *ptPlayer, int nKind, int *pnX, int *pnY, int *pnStep);
 void __stdcall PartyOnKeySelectUnit(_PARAMS *ptMsg);
 
 void __fastcall PartyLoadIcons(void)
@@ -34,193 +40,188 @@ void __fastcall PartyFreeIcons(void)
 	}
 }
 
-static __inline void PartyDrawMembers(D2CELCONTEXT *ptCelContext, WORD wParty, DWORD dwPlayerId, int *pnX, int *pnY, int *pnStep, BOOL *pfDrawn)
+static __inline void PartyDrawRosterName(ROSTERINFO *ptRoster, int nX, int nY)
+{
+	const char *pszName;
+
+	pszName = RosterGetName(ptRoster);
+	Unicode wszText[60];
+	Unicode::toUnicode(wszText, pszName, 60);
+	PartyDrawLabel((WORD *)wszText, nX, nY, 0);
+}
+
+static __inline BOOL PartyDrawMembers(D2CELCONTEXT *ptCelContext, WORD wParty, DWORD dwPlayerId, int *pnX, int *pnY, int *pnStep)
 {
 	ROSTERINFO *ptRoster;
 	HCELFILE hCel;
 	DWORD dwId;
-	const char *pszName;
+	BOOL fDrawn;
+	int i;
 
-	for (ptRoster = RosterGetNext(NULL); ptRoster; ptRoster = RosterGetNext(ptRoster))
+	fDrawn = FALSE;
+	if (wParty != 65535 && !sgnPetIconMode)
 	{
-		if (wParty != RosterGetSharedParty(ptRoster))
-			continue;
-		dwId = RosterGetUnitId(ptRoster);
-		if (dwId == dwPlayerId)
-			continue;
-		switch (RosterGetClass(ptRoster))
+		for (ptRoster = RosterGetNext(NULL); ptRoster; ptRoster = RosterGetNext(ptRoster))
 		{
-		case 0:
-			hCel = sgahPetIcons[0];
-			break;
-		case 1:
-			hCel = sgahPetIcons[1];
-			break;
-		case 4:
-			hCel = sgahPetIcons[2];
-			break;
-		case 3:
-			hCel = sgahPetIcons[3];
-			break;
-		case 2:
-			hCel = sgahPetIcons[4];
-			break;
-		default:
-			continue;
+			if (wParty != RosterGetSharedParty(ptRoster))
+				continue;
+			dwId = RosterGetUnitId(ptRoster);
+			if (dwId == dwPlayerId)
+				continue;
+			switch (RosterGetClass(ptRoster))
+			{
+			case 0:
+				hCel = sgahPetIcons[0];
+				break;
+			case 1:
+				hCel = sgahPetIcons[1];
+				break;
+			case 4:
+				hCel = sgahPetIcons[2];
+				break;
+			case 3:
+				hCel = sgahPetIcons[3];
+				break;
+			case 2:
+				hCel = sgahPetIcons[4];
+				break;
+			default:
+				continue;
+			}
+			if (!hCel)
+				continue;
+			PartyDrawLifeBar(dwId, *pnX, 0);
+			PartyDrawRosterName(ptRoster, *pnX, *pnY);
+			PartyStepY(pnY, pnStep);
+			for (i = 0; i < 18; i++)
+				((DWORD *)ptCelContext)[i] = 0;
+			ptCelContext->hCelFile = hCel;
+			D2gfxScaleDrawCel(ptCelContext, *pnX, 60, -1, 1, 0);
+			fDrawn = TRUE;
+			*pnX += 56;
 		}
-		if (!hCel)
-			continue;
-		PartyDrawLifeBar(dwId, *pnX, 0);
-		pszName = RosterGetName(ptRoster);
-		Unicode wszText[60];
-		Unicode::toUnicode(wszText, pszName, 60);
-		PartyDrawLabel((WORD *)wszText, *pnX, *pnY, 0);
-		if (*pnStep)
-		{
-			*pnY -= *pnStep;
-			*pnStep = 0;
-		}
-		else
-		{
-			*pnStep = 10;
-			*pnY += 10;
-		}
-		ptCelContext->hCelFile = hCel;
-		ptCelContext->dwFrame = 0;
-		D2gfxScaleDrawCel(ptCelContext, *pnX, 60, -1, 1, 0);
-		*pnX += 56;
-		*pfDrawn = TRUE;
 	}
+	if (fDrawn)
+		return TRUE;
+	return FALSE;
 }
 
-static __inline void PartyDrawHireling(D2CELCONTEXT *ptCelContext, UNIT *ptPlayer, int *pnX, int *pnY, int *pnStep, BOOL *pfDrawn)
+static __inline BOOL PartyDrawHireling(D2CELCONTEXT *ptCelContext, UNIT *ptPlayer, int *pnX, int *pnY, int *pnStep)
 {
-	UNIT *ptUnit;
-	HCELFILE hCel;
 	DWORD dwPet;
+	int nIcon;
 	int i;
 
 	dwPet = RosterPetsFindFirstOfKind(ptPlayer, 7);
-	if (dwPet != (DWORD)-1)
+	if (dwPet == (DWORD)-1)
+		return FALSE;
+	switch (RosterPetsGetClass(dwPet))
 	{
-		switch (RosterPetsGetClass(dwPet))
-		{
-		case 271:
-			hCel = sgahPetIcons[5];
-			break;
-		case 338:
-			hCel = sgahPetIcons[6];
-			break;
-		case 359:
-			hCel = sgahPetIcons[7];
-			break;
-		default:
-			hCel = NULL;
-			break;
-		}
-		if (hCel)
-		{
-			PartyDrawLifeBar(dwPet, *pnX, 7);
-			ptUnit = UnitGetFromId(dwPet, 1);
-			if (ptUnit)
-			{
-				Unicode wszText[60];
-				for (i = 0; i < 30; i++)
-					((DWORD *)wszText)[i] = 0;
-				D2LangUnicodestrncpy(wszText, UnitGetName(ptUnit), 60);
-				wszText[59] = 0;
-				PartyDrawLabel((WORD *)wszText, *pnX, *pnY, 0);
-			}
-			if (*pnStep)
-			{
-				*pnY -= *pnStep;
-				*pnStep = 0;
-			}
-			else
-			{
-				*pnStep = 10;
-				*pnY += 10;
-			}
-			ptCelContext->hCelFile = hCel;
-			ptCelContext->dwFrame = 0;
-			D2gfxScaleDrawCel(ptCelContext, *pnX, 60, -1, 1, 0);
-			*pnX += 56;
-			*pfDrawn = TRUE;
-		}
+	case 271:
+		nIcon = 5;
+		break;
+	case 338:
+		nIcon = 6;
+		break;
+	case 359:
+		nIcon = 7;
+		break;
+	default:
+		return FALSE;
 	}
+	PartyDrawLifeBar(dwPet, *pnX, 7);
+	PartyDrawUnitName(UnitGetFromId(dwPet, 1), *pnX, *pnY);
+	if (*pnStep)
+	{
+		*pnY -= *pnStep;
+		*pnStep = 0;
+	}
+	else
+	{
+		*pnStep = 10;
+		*pnY += 10;
+	}
+	sgnPartyHirelingX = *pnX;
+	sgnPartyHirelingY = *pnY;
+	for (i = 0; i < 18; i++)
+		((DWORD *)ptCelContext)[i] = 0;
+	ptCelContext->hCelFile = sgahPetIcons[nIcon];
+	D2gfxScaleDrawCel(ptCelContext, *pnX, 60, -1, 1, 0);
+	*pnX += 56;
+	return TRUE;
 }
 
-static __inline void PartyDrawGolem(D2CELCONTEXT *ptCelContext, UNIT *ptPlayer, int *pnX, int *pnY, int *pnStep, BOOL *pfDrawn)
+static __inline BOOL PartyDrawGolem(D2CELCONTEXT *ptCelContext, UNIT *ptPlayer, int *pnX, int *pnY, int *pnStep)
 {
-	HCELFILE hCel;
 	DWORD dwPet;
+	int nIcon;
+	int i;
 
 	dwPet = RosterPetsFindFirstOfKind(ptPlayer, 3);
-	if (dwPet != (DWORD)-1)
+	if (dwPet == (DWORD)-1)
+		return FALSE;
+	switch (RosterPetsGetClass(dwPet))
 	{
-		switch (RosterPetsGetClass(dwPet))
-		{
-		case 289:
-			hCel = sgahPetIcons[11];
-			break;
-		case 290:
-			hCel = sgahPetIcons[12];
-			break;
-		case 291:
-			hCel = sgahPetIcons[13];
-			break;
-		case 292:
-			hCel = sgahPetIcons[14];
-			break;
-		default:
-			hCel = NULL;
-			break;
-		}
-		if (hCel)
-		{
-			PartyDrawLifeBar(dwPet, *pnX, 3);
-			Unicode wszText[60];
-			D2LangUnicodestrcpy(wszText, D2LangStrGetStringByIndex(4052));
-			PartyDrawLabel((WORD *)wszText, *pnX, *pnY, 0);
-			if (*pnStep)
-			{
-				*pnY -= *pnStep;
-				*pnStep = 0;
-			}
-			else
-			{
-				*pnStep = 10;
-				*pnY += 10;
-			}
-			ptCelContext->hCelFile = hCel;
-			ptCelContext->dwFrame = 0;
-			D2gfxScaleDrawCel(ptCelContext, *pnX, 60, -1, 1, 0);
-			*pnX += 56;
-			*pfDrawn = TRUE;
-		}
+	case 289:
+		nIcon = 11;
+		break;
+	case 290:
+		nIcon = 12;
+		break;
+	case 291:
+		nIcon = 13;
+		break;
+	case 292:
+		nIcon = 14;
+		break;
+	default:
+		return FALSE;
 	}
+	PartyDrawLifeBar(dwPet, *pnX, 3);
+	PartyDrawPetLabel(3, *pnX, *pnY);
+	PartyStepY(pnY, pnStep);
+	for (i = 0; i < 18; i++)
+		((DWORD *)ptCelContext)[i] = 0;
+	ptCelContext->hCelFile = sgahPetIcons[nIcon];
+	D2gfxScaleDrawCel(ptCelContext, *pnX, 60, -1, 1, 0);
+	*pnX += 56;
+	return TRUE;
+}
+
+static __inline BOOL PartyDrawValkyrie(D2CELCONTEXT *ptCelContext, UNIT *ptPlayer, int *pnX, int *pnY, int *pnStep)
+{
+	DWORD dwPet;
+	int i;
+
+	dwPet = RosterPetsFindFirstOfKind(ptPlayer, 2);
+	if (dwPet == (DWORD)-1)
+		return FALSE;
+	PartyDrawLifeBar(dwPet, *pnX, 2);
+	PartyDrawPetLabel(2, *pnX, *pnY);
+	PartyStepY(pnY, pnStep);
+	for (i = 0; i < 18; i++)
+		((DWORD *)ptCelContext)[i] = 0;
+	ptCelContext->hCelFile = sgahPetIcons[15];
+	D2gfxScaleDrawCel(ptCelContext, *pnX, 60, -1, 1, 0);
+	*pnX += 56;
+	return TRUE;
 }
 
 void __fastcall PartyDrawIcons(void)
 {
 	D2CELCONTEXT tCelContext;
 	UNIT *ptPlayer;
-	DWORD dwPet;
 	int nY;
 	int nStep;
 	int nX;
-	int nCount;
-	const WORD *pwszName;
 	int nState;
 	BOOL fDrawn;
-	int i;
 	WORD wParty;
 	DWORD dwPlayerId;
 
 	ptPlayer = UnitGetPlayer();
 	nY = 72;
 	nStep = 0;
-	fDrawn = FALSE;
 	nX = 15;
 	nState = ScrollGetSplit();
 	if (nState == 1 || nState == 160)
@@ -231,111 +232,16 @@ void __fastcall PartyDrawIcons(void)
 		return;
 	if (sgnPetIconMode == 2)
 		return;
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
-	tCelContext.dwDirection = 0;
 	wParty = FriendlyGetUnitParty(ptPlayer);
 	dwPlayerId = ptPlayer->dwId;
-	if (wParty != 65535 && !sgnPetIconMode)
-		PartyDrawMembers(&tCelContext, wParty, dwPlayerId, &nX, &nY, &nStep, &fDrawn);
-	PartyDrawHireling(&tCelContext, ptPlayer, &nX, &nY, &nStep, &fDrawn);
-	PartyDrawGolem(&tCelContext, ptPlayer, &nX, &nY, &nStep, &fDrawn);
-	dwPet = RosterPetsFindFirstOfKind(ptPlayer, 2);
-	if (dwPet != (DWORD)-1)
-	{
-		PartyDrawLifeBar(dwPet, nX, 2);
-		Unicode wszText[60];
-		pwszName = (const WORD *)D2LangStrGetStringByIndex(4056);
-		D2LangUnicodestrcpy(wszText, pwszName);
-		PartyDrawLabel((WORD *)wszText, nX, nY, 0);
-		if (nStep)
-		{
-			nY -= nStep;
-			nStep = 0;
-		}
-		else
-		{
-			nY += 10;
-			nStep = 10;
-		}
-		tCelContext.hCelFile = sgahPetIcons[15];
-		tCelContext.dwFrame = 0;
-		D2gfxScaleDrawCel(&tCelContext, nX, 60, -1, 1, 0);
-		nX += 56;
-		fDrawn = TRUE;
-	}
-	nCount = (int)RosterPetsCalcKindCount(ptPlayer, 4);
-	if (nCount)
-	{
-		PartyDrawCount(nCount, nX);
-		Unicode wszText[60];
-		pwszName = (const WORD *)D2LangStrGetStringByIndex(4053);
-		D2LangUnicodestrcpy(wszText, pwszName);
-		PartyDrawLabel((WORD *)wszText, nX, nY, 0);
-		if (nStep)
-		{
-			nY -= nStep;
-			nStep = 0;
-		}
-		else
-		{
-			nY += 10;
-			nStep = 10;
-		}
-		tCelContext.hCelFile = sgahPetIcons[8];
-		tCelContext.dwFrame = 0;
-		D2gfxScaleDrawCel(&tCelContext, nX, 60, -1, 1, 0);
-		nX += 56;
-		fDrawn = TRUE;
-	}
-	nCount = (int)RosterPetsCalcKindCount(ptPlayer, 5);
-	if (nCount)
-	{
-		PartyDrawCount(nCount, nX);
-		Unicode wszText[60];
-		pwszName = (const WORD *)D2LangStrGetStringByIndex(4054);
-		D2LangUnicodestrcpy(wszText, pwszName);
-		PartyDrawLabel((WORD *)wszText, nX, nY, 0);
-		if (nStep)
-		{
-			nY -= nStep;
-			nStep = 0;
-		}
-		else
-		{
-			nY += 10;
-			nStep = 10;
-		}
-		tCelContext.hCelFile = sgahPetIcons[9];
-		tCelContext.dwFrame = 0;
-		D2gfxScaleDrawCel(&tCelContext, nX, 60, -1, 1, 0);
-		nX += 56;
-		fDrawn = TRUE;
-	}
-	nCount = (int)RosterPetsCalcKindCount(ptPlayer, 6);
-	if (nCount)
-	{
-		PartyDrawCount(nCount, nX);
-		Unicode wszText[60];
-		pwszName = (const WORD *)D2LangStrGetStringByIndex(4055);
-		D2LangUnicodestrcpy(wszText, pwszName);
-		PartyDrawLabel((WORD *)wszText, nX, nY, 0);
-		if (nStep)
-		{
-			nY -= nStep;
-			nStep = 0;
-		}
-		else
-		{
-			nY += 10;
-			nStep = 10;
-		}
-		tCelContext.hCelFile = sgahPetIcons[10];
-		tCelContext.dwFrame = 0;
-		D2gfxScaleDrawCel(&tCelContext, nX, 60, -1, 1, 0);
-		nX += 56;
-		fDrawn = TRUE;
-	}
+	fDrawn = FALSE;
+	fDrawn |= PartyDrawMembers(&tCelContext, wParty, dwPlayerId, &nX, &nY, &nStep);
+	fDrawn |= PartyDrawHireling(&tCelContext, ptPlayer, &nX, &nY, &nStep);
+	fDrawn |= PartyDrawGolem(&tCelContext, ptPlayer, &nX, &nY, &nStep);
+	fDrawn |= PartyDrawValkyrie(&tCelContext, ptPlayer, &nX, &nY, &nStep);
+	fDrawn |= PartyDrawPetCount(ptPlayer, 4, &nX, &nY, &nStep);
+	fDrawn |= PartyDrawPetCount(ptPlayer, 5, &nX, &nY, &nStep);
+	fDrawn |= PartyDrawPetCount(ptPlayer, 6, &nX, &nY, &nStep);
 	if (!fDrawn)
 		UIChangeState(19, 1, 0);
 }
@@ -407,6 +313,99 @@ static void __fastcall PartyDrawCount(int nCount, int nX)
 	dwFont = D2WinFontSet(6);
 	D2WinFontDrawText(wszText, nX + 8, 55, 0, 0);
 	D2WinFontSet(dwFont);
+}
+
+static void __fastcall PartyDrawUnitName(UNIT *ptUnit, int nX, int nY)
+{
+	int i;
+
+	if (ptUnit)
+	{
+		Unicode wszText[60];
+		for (i = 0; i < 30; i++)
+			((DWORD *)wszText)[i] = 0;
+		D2LangUnicodestrncpy(wszText, UnitGetName(ptUnit), 60);
+		wszText[59] = 0;
+		PartyDrawLabel((WORD *)wszText, nX, nY, 0);
+	}
+}
+
+static void __fastcall PartyDrawPetLabel(int nKind, int nX, int nY)
+{
+	Unicode wszText[60];
+	int nString;
+
+	switch (nKind)
+	{
+	case 3:
+		nString = 4052;
+		break;
+	case 4:
+		nString = 4053;
+		break;
+	case 5:
+		nString = 4054;
+		break;
+	case 6:
+		nString = 4055;
+		break;
+	case 2:
+		nString = 4056;
+		break;
+	default:
+		return;
+	}
+	D2LangUnicodestrcpy(wszText, D2LangStrGetStringByIndex(nString));
+	PartyDrawLabel((WORD *)wszText, nX, nY, 0);
+}
+
+static void __fastcall PartyStepY(int *pnY, int *pnStep)
+{
+	if (*pnStep)
+	{
+		*pnY -= *pnStep;
+		*pnStep = 0;
+	}
+	else
+	{
+		*pnStep = 10;
+		*pnY += 10;
+	}
+}
+
+static __inline BOOL __fastcall PartyDrawPetCount(UNIT *ptPlayer, int nKind, int *pnX, int *pnY, int *pnStep)
+{
+	D2CELCONTEXT tCelContext;
+	int nCount;
+	int nIcon;
+	int i;
+
+	nCount = (int)RosterPetsCalcKindCount(ptPlayer, nKind);
+	if (!nCount)
+		return FALSE;
+	switch (nKind)
+	{
+	case 4:
+		nIcon = 8;
+		break;
+	case 5:
+		nIcon = 9;
+		break;
+	case 6:
+		nIcon = 10;
+		break;
+	default:
+		return FALSE;
+	}
+	PartyDrawCount(nCount, *pnX);
+	PartyDrawPetLabel(nKind, *pnX, *pnY);
+	PartyStepY(pnY, pnStep);
+	for (i = 0; i < 18; i++)
+		((DWORD *)&tCelContext)[i] = 0;
+	tCelContext.hCelFile = sgahPetIcons[nIcon];
+	D2gfxScaleDrawCel(&tCelContext, *pnX, 60, -1, 1, 0);
+	*pnX += 56;
+	return TRUE;
 }
 
 void __fastcall PartyUpdatePanel(void)

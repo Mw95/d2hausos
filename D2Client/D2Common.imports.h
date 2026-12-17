@@ -672,7 +672,7 @@ extern "C"
 	void __stdcall D2CommonOrdinal10662(DWORD, DWORD);
 	DWORD __stdcall D2CommonOrdinal10663(DWORD);
 	void __stdcall D2CommonOrdinal10664(DWORD, DWORD);
-	DWORD __stdcall D2CommonOrdinal10665(DWORD, DWORD);
+	DWORD __stdcall D2CommonOrdinal10665(DWORD, DWORD, DWORD, DWORD);
 	void __stdcall D2CommonOrdinal10666(DWORD, DWORD, DWORD);
 	DWORD __stdcall D2CommonOrdinal10667(DWORD);
 	DWORD __stdcall D2CommonOrdinal10668(DWORD, DWORD);
@@ -716,12 +716,12 @@ extern "C"
 	BYTE __stdcall D2CommonOrdinal10706(DWORD);
 	void __stdcall D2CommonOrdinal10707(DWORD, DWORD, DWORD, DWORD, DWORD);
 	void __stdcall D2CommonOrdinal10708(DWORD, DWORD, DWORD);
-	DWORD __stdcall D2CommonOrdinal10709(DWORD);
+	DWORD __stdcall D2CommonOrdinal10709(DWORD, DWORD, DWORD);
 	DWORD __stdcall D2CommonOrdinal10710(DWORD);
 	BYTE __stdcall D2CommonOrdinal10711(DWORD);
 	DWORD __stdcall D2CommonOrdinal10712(DWORD, DWORD);
 	void __stdcall D2CommonOrdinal10713(DWORD, DWORD, DWORD);
-	DWORD __stdcall D2CommonOrdinal10714(DWORD, DWORD, DWORD, DWORD, DWORD);
+	DWORD __stdcall D2CommonOrdinal10714(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
 	DWORD __stdcall D2CommonOrdinal10715(DWORD);
 	DWORD __stdcall D2CommonOrdinal10716(DWORD, DWORD);
 	DWORD __stdcall D2CommonOrdinal10717(DWORD);
@@ -781,7 +781,7 @@ extern "C"
 	DWORD __stdcall D2CommonOrdinal10771(DWORD);
 	DWORD __stdcall D2CommonOrdinal10772(DWORD, DWORD);
 	DWORD __stdcall D2CommonOrdinal10773(DWORD, DWORD);
-	void __stdcall D2CommonOrdinal10774(WORD, DWORD, DWORD);
+	void __stdcall D2CommonOrdinal10774(DWORD, DWORD, DWORD);
 	BYTE __stdcall D2CommonOrdinal10775(DWORD);
 	void __stdcall D2CommonOrdinal10776(DWORD, BYTE);
 	void __stdcall D2CommonOrdinal10777(DWORD, DWORD, DWORD, DWORD, DWORD);
@@ -847,7 +847,7 @@ extern "C"
 	DWORD __stdcall D2CommonOrdinal10838(DWORD);
 	DWORD __stdcall D2CommonOrdinal10839(DWORD);
 	void __stdcall D2CommonOrdinal10840(DWORD, DWORD);
-	DWORD __stdcall D2CommonOrdinal10841(DWORD);
+	void __stdcall D2CommonOrdinal10841(DWORD);
 	DWORD __stdcall D2CommonOrdinal10842(DWORD, DWORD);
 	DWORD __stdcall D2CommonOrdinal10843(DWORD);
 	DWORD __stdcall D2CommonOrdinal10844(DWORD);
@@ -1111,6 +1111,27 @@ extern "C"
 	void __stdcall D2CommonOrdinal11103(DWORD, DWORD);
 	DWORD __stdcall D2CommonOrdinal11104(DWORD, DWORD);
 	void __stdcall D2CommonOrdinal11105(DWORD);
+	DWORD __stdcall D2CommonOrdinal11109(DWORD);
+	DWORD __stdcall D2CommonOrdinal11110(DWORD, DWORD, DWORD, DWORD);
+	DWORD __stdcall D2CommonOrdinal11112(DWORD, DWORD);
+	DWORD __stdcall D2CommonOrdinal11113(DWORD, DWORD);
+	DWORD __stdcall D2CommonOrdinal11114(DWORD);
+	DWORD __stdcall D2CommonOrdinal11115(DWORD, DWORD);
+	DWORD __stdcall D2CommonOrdinal11116(DWORD);
+	DWORD __stdcall D2CommonOrdinal11117(DWORD);
+	DWORD __stdcall D2CommonOrdinal11118(DWORD, WORD);
+	DWORD __stdcall D2CommonOrdinal11120(DWORD, DWORD);
+	DWORD __stdcall D2CommonOrdinal11122(DWORD, DWORD);
+	DWORD __cdecl ITEMSIsA(...);
+	DWORD __cdecl ITEMSGetShoots(...);
+	DWORD __cdecl ITEMSGetQuiver(...);
+	DWORD __cdecl ITEMSCurGemSockets(...);
+	DWORD __cdecl StatsListAddToList(...);
+	DWORD __cdecl StatsGetListWithStateAndFlag(...);
+	DWORD __cdecl ITEMSGetVarInvGfx(...);
+	DWORD __cdecl ITEMSGemApplyType(...);
+	DWORD __cdecl ITEMSIsGem(...);
+	DWORD __cdecl ITEMSGetVarInvGfxFile(...);
 }
 
 #endif

@@ -2,9 +2,6 @@
 #define D2RE_BNCLIENT_LINKNAMES_H
 
 #define BDClientId BDClientId_00f
-#define BNetGWFindKey BNetGWFindKey_Call10
-#define BNetGWSkipLineBreaks BNetGWSkipLineBreaks_Num60
-#define BNetGWSkipToLineEnd BNetGWSkipToLineEnd_Info5
 #define BattleConnectFastest BattleConnectFastest_0378
 #define BattleReadUserData BattleReadUserData_Buf13
 #define BnConnectClearMessage BnConnectClearMessage_Num6
@@ -142,12 +139,7 @@
 #define CacheFree CacheFree_Tag
 #define CacheOpen CacheOpen_Pass4
 #define CacheStore CacheStore_Text30
-#define FindSection FindSection_Func3
-#define GetGateway GetGateway_0rh
-#define GetHost GetHost_Item3
-#define GetName GetName_Unit52
 #define GetServersList GetServersList_Base10
-#define GetZone GetZone_Info14
 #define GridCalcDstBytes GridCalcDstBytes_PartOp
 #define GridCheckEpilogX GridCheckEpilogX_Buf15
 #define GridCipher GridCipher_Part19
@@ -174,14 +166,7 @@
 #define IdeaInvertKey IdeaInvertKey_Two10
 #define IdeaMul IdeaMul_g
 #define IdeaMulInv IdeaMulInv_Run12
-#define Load Load_Do
-#define PickByBias PickByBias_Task23
 #define QueryInterface QueryInterface_Impl
-#define Read Read_Step5
-#define ReadList ReadList_h3
-#define Save Save_One23
-#define SetGateway SetGateway_Net36
-#define Update Update_Pass13
 #define sFastestConnect sFastestConnect_Do60
 
 #endif

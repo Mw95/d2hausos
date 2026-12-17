@@ -150,7 +150,7 @@ void __stdcall AnimTblsSetUnitAnimSpeed(PTUNIT hUnit, DWORD dwSpeed)
 	D2FATAL("DataTablesUnitAnimInfoDebugSet");
 }
 
-void __stdcall AnimTblsGetAnimInfo(char *pszName, DWORD *pdwFrames, DWORD *pdwSpeed, DWORD *pdwFirstFrame)
+BOOL __stdcall AnimTblsGetAnimInfo(char *pszName, DWORD *pdwFrames, DWORD *pdwSpeed, DWORD *pdwFirstFrame)
 {
 	char *psz;
 	PTANIMDATATBL ptTbl;
@@ -182,8 +182,8 @@ void __stdcall AnimTblsGetAnimInfo(char *pszName, DWORD *pdwFrames, DWORD *pdwSp
 		}
 		ptRec++;
 	}
-#line 347
-	if (ptInfo) {
+	if (ptInfo)
+	{
 		*pdwFrames = ptInfo->dwFrames;
 		*pdwSpeed = ptInfo->dwSpeed;
 		for (i = 0; i < ptInfo->dwFrames; i++)
@@ -191,9 +191,14 @@ void __stdcall AnimTblsGetAnimInfo(char *pszName, DWORD *pdwFrames, DWORD *pdwSp
 			if (ptInfo->abFrameEvents[i])
 				break;
 		}
-		*pdwFirstFrame = i; return; }
-#line 347
-	D2ASSERT(ptInfo);
+		*pdwFirstFrame = i;
+		return TRUE;
+	}
+	ptTbl = DataTblsGetAnimData();
+	*pdwFrames = ptTbl->tDefaultRecord.dwFrames;
+	*pdwSpeed = ptTbl->tDefaultRecord.dwSpeed;
+	*pdwFirstFrame = *pdwFrames;
+	return FALSE;
 }
 #line 357
 

@@ -10,6 +10,7 @@ static BOOL __stdcall D2WinButtonKey(_PARAMS *ptMsg);
 D2WINBUTTON * __fastcall D2WinButtonCreate(int nX, int nY, int nWidth, int nHeight, HCELFILE hCelFile, PFNWINMSG pfnCallback, DWORD dwKey, int nFirstCel, DWORD dwButtonFlags, DWORD dwStringId, PFNWINMSG pfnHover)
 {
 	D2WINBUTTON *ptBtnData;
+	int nCelsX, nCelsY;
 
 #line 36
 	ptBtnData = (D2WINBUTTON *)D2ALLOC2(sizeof(D2WINBUTTON));
@@ -41,7 +42,10 @@ D2WINBUTTON * __fastcall D2WinButtonCreate(int nX, int nY, int nWidth, int nHeig
 	{
 		(void)D2LangUnicodestrcpy(ptBtnData->wszText, D2LangStrGetStringByIndex(dwStringId));
 	}
-	ptBtnData->nCelsPerState = ((nWidth + 255) >> 8) * ((nHeight + 255) >> 8);
+	nCelsX = (nWidth + 255) >> 8;
+	nCelsY = (nHeight + 255) >> 8;
+	ptBtnData->nCelsPerState = nCelsX * nCelsY;
+	ptBtnData->nDisabledCel = (ptBtnData->dwButtonFlags & 32) ? nCelsX * nCelsY * 2 : 0;
 	ptBtnData->pfnHover = pfnHover;
 	ptBtnData->fLastHover = FALSE;
 	D2WinMainAddChild(ptBtnData);
@@ -50,14 +54,14 @@ D2WINBUTTON * __fastcall D2WinButtonCreate(int nX, int nY, int nWidth, int nHeig
 
 DWORD __fastcall D2WinButtonDestroy(D2WINBUTTON *ptBtnData)
 {
-#line 85
+#line 87
 	D2ASSERT(ptBtnData->eType == D2WIN_BUTTON);
 	return D2WinMainFreeChild(ptBtnData);
 }
 
 BOOL __fastcall D2WinButtonIsPressed(D2WINBUTTON *ptBtnData)
 {
-#line 97
+#line 99
 	D2ASSERT(ptBtnData->eType == D2WIN_BUTTON);
 	if (ptBtnData->fPressed && ptBtnData->fMouseInside)
 		return TRUE;
@@ -66,15 +70,24 @@ BOOL __fastcall D2WinButtonIsPressed(D2WINBUTTON *ptBtnData)
 
 void __fastcall D2WinButtonSetPressed(D2WINBUTTON *ptBtnData, BOOL fPressed)
 {
-#line 110
+#line 112
 	D2ASSERT(ptBtnData->eType == D2WIN_BUTTON);
 	ptBtnData->fPressed = fPressed;
 	ptBtnData->fMouseInside = fPressed;
 }
 
+void __fastcall D2WinButtonSetTextUnicode(D2WINBUTTON *ptBtnData, DWORD dwFont, const wchar_t *pwszText, DWORD dwColor)
+{
+#line 130
+	D2ASSERT(ptBtnData->eType == D2WIN_BUTTON);
+	ptBtnData->dwFont = dwFont;
+	ptBtnData->dwColor = dwColor;
+	(void)D2LangUnicodestrcpy(ptBtnData->wszText, pwszText);
+}
+
 void __fastcall D2WinButtonSetText(D2WINBUTTON *ptBtnData, DWORD dwFont, DWORD dwStringId, DWORD dwColor)
 {
-#line 128
+#line 148
 	D2ASSERT(ptBtnData->eType == D2WIN_BUTTON);
 	ptBtnData->dwFont = dwFont;
 	ptBtnData->dwColor = dwColor;
@@ -83,7 +96,7 @@ void __fastcall D2WinButtonSetText(D2WINBUTTON *ptBtnData, DWORD dwFont, DWORD d
 
 void __fastcall D2WinButtonSetRect(D2WINBUTTON *ptBtnData, int nX, int nY, int nWidth, int nHeight)
 {
-#line 149
+#line 169
 	D2ASSERT(ptBtnData->eType == D2WIN_BUTTON);
 	ptBtnData->nX = nX;
 	ptBtnData->nY = nY;
@@ -97,7 +110,7 @@ void __fastcall D2WinButtonClick(_PARAMS *ptMsg)
 	_PARAMS tMsg;
 
 	ptBtnData = (D2WINBUTTON *)ptMsg->window;
-#line 166
+#line 186
 	D2ASSERT(ptBtnData->eType == D2WIN_BUTTON);
 	if (ptBtnData->pfnMouseDown)
 	{
@@ -115,41 +128,41 @@ void __fastcall D2WinButtonClick(_PARAMS *ptMsg)
 
 void __fastcall D2WinButtonSetFirstCel(D2WINBUTTON *ptBtnData, int nFirstCel)
 {
-#line 190
+#line 212
 	D2ASSERT(ptBtnData->eType == D2WIN_BUTTON);
 	ptBtnData->nFirstCel = nFirstCel;
 }
 
-static inline BOOL D2WinButtonHitTest(D2WINBUTTON *ptBtnData, int nX, int nY)
+BOOL __fastcall D2WinButtonOnWheel(D2WINBUTTON *ptBtnData, int nDelta)
 {
-	int nLeft = ptBtnData->nX;
-	int nBottom = ptBtnData->nY;
+#line 224
+	D2ASSERT(ptBtnData->eType == D2WIN_BUTTON);
+	if ((ptBtnData->dwFlags & gdwBitMasks[0]) && (ptBtnData->dwFlags & gdwBitMasks[2]) && !ptBtnData->fPressed && !ptBtnData->fMouseInside)
+	{
+		if ((nDelta > 0 && (ptBtnData->dwButtonFlags & 8)) || (nDelta < 0 && (ptBtnData->dwButtonFlags & 16)))
+		{
+			_PARAMS tMsg = { 0 };
 
-	if (nX >= nLeft && nY >= nBottom - ptBtnData->nHeight && nX < ptBtnData->nWidth + nLeft && nY < nBottom)
-		return TRUE;
+			tMsg.window = (D2WINCONTROL *)ptBtnData;
+			if (ptBtnData->pfnCallback)
+			{
+				sgtWindowData.deadChildrenLocked++;
+				ptBtnData->pfnCallback(&tMsg);
+				sgtWindowData.deadChildrenLocked--;
+			}
+			return FALSE;
+		}
+	}
 	return FALSE;
 }
 
-static inline void D2WinButtonDrawText(D2WINBUTTON *ptBtnData, int nTextY)
+static inline BOOL D2WinButtonHitTest(D2WINBUTTON *ptBtnData, int nX, int nY)
 {
-	int nFontHeight;
-	int nHalf;
-	int nTextX;
+	int nBottom = ptBtnData->nY;
 
-	D2WinFontSet(ptBtnData->dwFont);
-	nFontHeight = (int)D2WinFontGetHeight();
-	nHalf = (ptBtnData->nWidth - D2WinFontGetTextWidth(ptBtnData->wszText)) / 2;
-	if (nHalf < 0)
-		nHalf = 0;
-	nTextX = ptBtnData->nX + nHalf;
-	nTextY -= (ptBtnData->nHeight - nFontHeight) / 2;
-	nTextY += ptBtnData->nY;
-	if ((ptBtnData->fPressed && ptBtnData->fMouseInside) || ptBtnData->nClickFrames)
-	{
-		nTextX -= 2;
-		nTextY += 2;
-	}
-	D2WinFontDrawTextWithMode(ptBtnData->wszText, nTextX, nTextY, ptBtnData->dwColor, 0, 4);
+	if (nX >= ptBtnData->nX && nY >= nBottom - ptBtnData->nHeight && nX < ptBtnData->nWidth + ptBtnData->nX && nY < nBottom)
+		return TRUE;
+	return FALSE;
 }
 
 BOOL __fastcall D2WinButtonDraw(D2WINBUTTON *ptBtnData)
@@ -163,8 +176,11 @@ BOOL __fastcall D2WinButtonDraw(D2WINBUTTON *ptBtnData)
 	int nY;
 	int nLeft;
 	int nTextOffset;
+	int nFontHeight;
+	int nTextX, nTextY;
+	int nHalf;
 
-#line 221
+#line 275
 	D2ASSERT(ptBtnData->eType == D2WIN_BUTTON);
 	nCel = ptBtnData->nFirstCel;
 	if ((ptBtnData->dwFlags & gdwBitMasks[2]) && (ptBtnData->dwFlags & gdwBitMasks[0]))
@@ -183,9 +199,11 @@ BOOL __fastcall D2WinButtonDraw(D2WINBUTTON *ptBtnData)
 		if ((ptBtnData->fPressed && ptBtnData->fMouseInside) || ptBtnData->nClickFrames)
 			nCel += ptBtnData->nCelsPerState;
 	}
+	else
+		nCel += ptBtnData->nDisabledCel;
 	if (ptBtnData->hCelFile && (ptBtnData->dwFlags & gdwBitMasks[2]))
 	{
-		dwDrawMode = (ptBtnData->dwFlags & gdwBitMasks[0]) ? 5 : 1;
+		dwDrawMode = ((ptBtnData->dwFlags & gdwBitMasks[0]) || (ptBtnData->dwButtonFlags & 32)) ? 5 : 1;
 		nY = ptBtnData->nY - ptBtnData->nHeight + 1;
 		nLeft = ptBtnData->nX;
 		nCols = (ptBtnData->nWidth + 255) >> 8;
@@ -231,7 +249,21 @@ BOOL __fastcall D2WinButtonDraw(D2WINBUTTON *ptBtnData)
 		}
 		ptBtnData->dwColor = 0;
 		if (ptBtnData->wszText[0])
-			D2WinButtonDrawText(ptBtnData, nTextOffset);
+		{
+			D2WinFontSet(ptBtnData->dwFont);
+			nFontHeight = (int)D2WinFontGetHeight();
+			nHalf = (ptBtnData->nWidth - D2WinFontGetTextWidth(ptBtnData->wszText)) / 2;
+			if (nHalf < 0)
+				nHalf = 0;
+			nTextX = ptBtnData->nX + nHalf;
+			nTextY = ptBtnData->nY - (ptBtnData->nHeight - nFontHeight) / 2 + nTextOffset;
+			if ((ptBtnData->fPressed && ptBtnData->fMouseInside) || ptBtnData->nClickFrames)
+			{
+				nTextX -= 2;
+				nTextY += 2;
+			}
+			D2WinFontDrawTextWithMode(ptBtnData->wszText, nTextX, nTextY, ptBtnData->dwColor, 0, 4);
+		}
 	}
 	if (ptBtnData->nClickFrames == 2)
 	{
@@ -268,7 +300,7 @@ static BOOL __stdcall D2WinButtonMouseDown(_PARAMS *ptMsg)
 	BOOL fPress = TRUE;
 
 	ptBtnData = (D2WINBUTTON *)ptMsg->window;
-#line 387
+#line 447
 	D2ASSERT(ptBtnData->eType == D2WIN_BUTTON);
 	if (!(ptBtnData->dwFlags & gdwBitMasks[2]) || !(ptBtnData->dwFlags & gdwBitMasks[0]))
 		return FALSE;
@@ -291,7 +323,7 @@ static BOOL __stdcall D2WinButtonMouseDown(_PARAMS *ptMsg)
 			D2SoundFastPlay("data\\global\\sfx\\cursor\\button.wav");
 		if ((ptBtnData->dwButtonFlags & 3) && ptBtnData->pfnCallback)
 		{
-#line 423
+#line 483
 			D2ASSERT(sgtWindowData.deadChildrenLocked > 0);
 			ptBtnData->pfnCallback(ptMsg);
 		}
@@ -305,7 +337,7 @@ static BOOL __stdcall D2WinButtonMouseUp(_PARAMS *ptMsg)
 	BOOL fResult;
 
 	ptBtnData = (D2WINBUTTON *)ptMsg->window;
-#line 440
+#line 500
 	D2ASSERT(ptBtnData->eType == D2WIN_BUTTON);
 	fResult = FALSE;
 	ptBtnData->dwFlags |= gdwBitMasks[1];
@@ -319,7 +351,7 @@ static BOOL __stdcall D2WinButtonMouseUp(_PARAMS *ptMsg)
 		ptBtnData->fPressed = FALSE;
 		if (ptBtnData->fMouseInside && ptBtnData->pfnCallback)
 		{
-#line 457
+#line 517
 			D2ASSERT(sgtWindowData.deadChildrenLocked > 0);
 			fResult = ptBtnData->pfnCallback(ptMsg);
 		}
@@ -336,14 +368,14 @@ static BOOL __stdcall D2WinButtonKey(_PARAMS *ptMsg)
 	_PARAMS tMsg;
 
 	ptBtnData = (D2WINBUTTON *)ptMsg->window;
-#line 479
+#line 539
 	D2ASSERT(ptBtnData->eType == D2WIN_BUTTON);
 	fResult = FALSE;
 	if (ptMsg->dwMessage != WM_CHAR) {
 		if (ptBtnData->dwKey == ptMsg->dwWParam && ptBtnData->pfnMouseDown)
 		{
 			ptBtnData->nClickFrames = 1;
-#line 489
+#line 549
 			D2ASSERT(sgtWindowData.deadChildrenLocked > 0);
 			fResult = ptBtnData->pfnMouseDown(ptMsg);
 			if (ptBtnData->pfnMouseUp)

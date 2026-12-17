@@ -3,15 +3,18 @@
 
 #include <windows.h>
 
-extern "C" DWORD __fastcall FogOrdinal10017(DWORD, DWORD);
+extern "C" DWORD __fastcall FogOrdinal10017(DWORD, DWORD, DWORD);
+extern "C" DWORD __fastcall FogOrdinal10033(DWORD, DWORD, DWORD, DWORD);
+extern "C" DWORD __fastcall FogOrdinal10034(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __fastcall FogOrdinal10060(void);
 extern "C" DWORD __fastcall FogOrdinal10065(DWORD, DWORD);
 extern "C" DWORD __fastcall FogOrdinal10074(DWORD, DWORD);
 extern "C" DWORD __cdecl FogOrdinal10110(...);
 extern "C" DWORD __fastcall FogOrdinal10147(DWORD, DWORD);
 extern "C" DWORD __fastcall FogOrdinal10148(void);
-#define FogErrorManagerInit(pszAppName, pfnCallback) \
-	FogOrdinal10017((DWORD)(pszAppName), (DWORD)(pfnCallback))
+#define FogErrorManagerInit(pszAppName, pfnCallback, pszVersion) FogOrdinal10017((DWORD)(pszAppName), (DWORD)(pfnCallback), (DWORD)(pszVersion))
+#define FogErrorManagerAlloc(dwSize, pszFile, nLine, dwFlags) ((void *)FogOrdinal10033((DWORD)(dwSize), (DWORD)(pszFile), (DWORD)(nLine), (DWORD)(dwFlags)))
+#define FogErrorManagerFree(pMemory, pszFile, nLine, dwFlags) FogOrdinal10034((DWORD)(pMemory), (DWORD)(pszFile), (DWORD)(nLine), (DWORD)(dwFlags))
 #define FogD2QSSocketNop() \
 	FogOrdinal10060()
 #define FogAsyncDataInit(fEnable) \
@@ -25,17 +28,18 @@ extern "C" DWORD __fastcall FogOrdinal10148(void);
 #define FogAsyncDataShutdown() \
 	FogOrdinal10148()
 
-extern "C" DWORD __stdcall StormOrdinal421(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
+extern "C" DWORD __stdcall StormOrdinal401(DWORD, DWORD, DWORD, DWORD);
+extern "C" DWORD __stdcall StormOrdinal403(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal422(DWORD, DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal423(DWORD, DWORD, DWORD, DWORD);
-extern "C" DWORD __stdcall StormOrdinal424(DWORD, DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal425(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal426(DWORD, DWORD, DWORD, DWORD);
-#define StormSRegLoadData(pszKey, pszValue, dwFlags, pData, dwBufferSize, pdwDataSize)           \
-	((BOOL)StormOrdinal421((DWORD)(pszKey), (DWORD)(pszValue), (DWORD)(dwFlags), (DWORD)(pData), \
-		(DWORD)(dwBufferSize), (DWORD)(pdwDataSize)))
-#define StormSRegSaveData(pszKey, pszValue, dwFlags, pData, dwDataSize) \
-	((BOOL)StormOrdinal424((DWORD)(pszKey), (DWORD)(pszValue), (DWORD)(dwFlags), (DWORD)(pData), (DWORD)(dwDataSize)))
+extern "C" DWORD __stdcall StormOrdinal501(DWORD, DWORD, DWORD);
+extern "C" int __cdecl StormOrdinal578(char *, DWORD, const char *, ...);
+#define StormSMemAlloc(dwSize, pszName, nLine, dwFlags) ((void *)StormOrdinal401((DWORD)(dwSize), (DWORD)(pszName), (DWORD)(nLine), (DWORD)(dwFlags)))
+#define StormSMemFree(pMemory, pszName, nLine, dwFlags) ((BOOL)StormOrdinal403((DWORD)(pMemory), (DWORD)(pszName), (DWORD)(nLine), (DWORD)(dwFlags)))
+#define StormSStrCopy(pszDest, pszSource, dwMaxLength) StormOrdinal501((DWORD)(pszDest), (DWORD)(pszSource), (DWORD)(dwMaxLength))
+#define StormSStrPrintf StormOrdinal578
 #define StormSRegLoadString(pszKey, pszValue, dwFlags, pszBuffer, dwBufferChars)                     \
 	((BOOL)StormOrdinal422((DWORD)(pszKey), (DWORD)(pszValue), (DWORD)(dwFlags), (DWORD)(pszBuffer), \
 		(DWORD)(dwBufferChars)))

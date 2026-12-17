@@ -36,7 +36,7 @@ DWORD __fastcall GdiDrawTile(D2GDITILE *ptTile, DWORD dwVertices, int nX, DWORD 
 {
 	DWORD dwResult;
 
-	dwResult = D2CMPTileCacheLoadTile(ptTile, 1);
+	dwResult = D2CMPTileCacheLoadTile(ptTile, 1, 0);
 	if (dwResult)
 	{
 		nX -= 80;

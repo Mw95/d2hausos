@@ -21,3 +21,8 @@ EXPORTS
     gcsCriticalSectionTimer DATA
     gfTimeCriticalSections DATA
     gqwCriticalSectionTimer DATA
+    ExcelIndexAddCode
+    ExcelIndexCreate
+    ExcelIndexFree
+    ExcelIndexGetIndexFromCode
+    FogStringLower

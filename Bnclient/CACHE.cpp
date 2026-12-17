@@ -467,8 +467,8 @@ replace:
 		sgptCacheHeader->dwHashTablePos = sizeof(BNCACHEHEADER);
 		sgptCacheHeader->dwHashTableSize = BNCACHE_TABLESIZE;
 		sgptCacheHeader->dwFileSize = max(sgptCacheHeader->dwFileSize, sgptCacheHeader->dwHashTablePos + BNCACHE_TABLESIZE * sizeof(BNCACHEHASH));
-		for (i = 0; i < BNCACHE_TABLESIZE; i++)
-			sgptCacheHashes[i].dwBlockIndex = BNCACHE_FREE;
+		for (DWORD dwHash = 0; dwHash < BNCACHE_TABLESIZE; dwHash++)
+			sgptCacheHashes[dwHash].dwBlockIndex = BNCACHE_FREE;
 #line 530
 		sgptCacheBlocks = (BNCACHEBLOCK *)StormSMemAlloc(BNCACHE_TABLESIZE * sizeof(BNCACHEBLOCK), D2_THIS_FILE, __LINE__, 8);
 		sgptCacheHeader->dwBlockTablePos = sizeof(BNCACHEHEADER) + BNCACHE_TABLESIZE * sizeof(BNCACHEHASH);

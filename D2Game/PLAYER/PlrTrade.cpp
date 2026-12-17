@@ -55,6 +55,27 @@ void __fastcall SCmdSendGuildCounter(CLIENT *ptClient, BYTE bCounter, WORD wLeng
 typedef unsigned __int64 (__stdcall *PFNGUILDSGETCOUNTER)(DWORD hGuildData);
 typedef void (__fastcall *PFNGUILDEVENT)(BYTE *pbTag, BYTE bEvent, const char *pszName, DWORD dwValue);
 
+struct TRANSMUTERECIPE
+{
+	int nQuality;
+	DWORD dwCode;
+	int nPrefix;
+	int nSuffix;
+};
+enum { NUM_TRANSMUTERECIPES = 8 };
+static TRANSMUTERECIPE gaTransmuteRecipes[NUM_TRANSMUTERECIPES] =
+{
+	{ 4, 544566625, 63, -1 },
+	{ 4, 544106866, 68, -1 },
+	{ 4, 544106866, 77, -1 },
+	{ 4, 544106866, 86, -1 },
+	{ 4, 544106866, 95, -1 },
+	{ 4, 544366946, 17, -1 },
+	{ 4, 543454060, -1, 93 },
+	{ 4, 543976819, -1, 14 },
+};
+#line 57
+
 int __fastcall PlrSaveOperateStash(OBJOPERATE *pObjectParam)
 {
 	void *hRoom;
@@ -68,7 +89,7 @@ int __fastcall PlrSaveOperateStash(OBJOPERATE *pObjectParam)
 			if (hRoom && D2CommonDungeonRoomIsTown(hRoom))
 			{
 				SUnitSetInteract(pObjectParam->hPlayer, 2, pObjectParam->hObject->dwId);
-				SCmdSendTradeEvent(SUnitGetClient(pObjectParam->hPlayer), 14);
+				SCmdSendTradeEvent(SUnitGetClient(pObjectParam->hPlayer), 16);
 				ITEMSModeResetBookSkills(pObjectParam->ptGame, pObjectParam->hPlayer);
 			}
 		}
@@ -156,13 +177,14 @@ static BOOL __fastcall PlrTradeCreate(GAME *ptGame, UNIT *hUnit)
 	ptPlayerInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hUnit);
 	if (ptPlayerInfo->hTrade)
 		return FALSE;
-#line 1419
+#line 2477
 	hTrade = (PLRTRADE *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(PLRTRADE));
-#line 1420
+#line 2478
 	hTrade->pbData = (BYTE *)D2ALLOCPOOL(ptGame->pMemPool, TRADE_DATA_SIZE);
 	hTrade->nSize = PlrSaveWriteItems(hUnit, hTrade->pbData, TRADE_DATA_SIZE, FALSE);
 	hTrade->ptItems = NULL;
 	hTrade->dwGoldOffered = 0;
+	hTrade->dwChangeTick = 0;
 	hTrade->dwStartGold = D2CommonStatsUnitGetValue(hUnit, STAT_GOLD);
 	ptPlayerInfo->hTrade = hTrade;
 	return TRUE;
@@ -178,7 +200,7 @@ static void __fastcall PlrTradeFree(GAME *ptGame, UNIT *hUnit)
 	hTrade = ptPlayerInfo->hTrade;
 	if (!hTrade)
 		return;
-#line 1445
+#line 2506
 	D2FREEPOOL(ptGame->pMemPool, hTrade->pbData);
 	ptEntry = hTrade->ptItems;
 	while (ptEntry)
@@ -193,6 +215,15 @@ static void __fastcall PlrTradeFree(GAME *ptGame, UNIT *hUnit)
 }
 
 static void __fastcall PlrTradeSendGuildCounter(GAME *ptGame, UNIT *hObject, BYTE bCounter, WORD wLength, const BYTE *pbData);
+
+static __inline void PlrTradeEndInteract(GAME *ptGame, UNIT *hUnit, DWORD eType)
+{
+	DWORD dwType, dwId;
+
+	if (SUnitGetInteract(hUnit, &dwType, &dwId) && dwType == eType)
+		SUnitResetInteract(hUnit);
+	ITEMSModeResetBookSkills(ptGame, hUnit);
+}
 
 static __inline void PlrTradeBankI(GAME *ptGame, UNIT *hUnit, WORD wCmd, DWORD dwId, DWORD dwArg)
 {
@@ -212,17 +243,16 @@ static __inline void PlrTradeBankI(GAME *ptGame, UNIT *hUnit, WORD wCmd, DWORD d
 		return;
 	switch (wCmd)
 	{
-	case 16:
-		SUnitResetInteract(hUnit);
-		ITEMSModeResetBookSkills(ptGame, hUnit);
+	case 18:
+		PlrTradeEndInteract(ptGame, hUnit, UNIT_OBJECT);
 		return;
-	case 17:
+	case 19:
 		if ((int)dwArg <= 0 || (int)dwArg > D2CommonStatsUnitGetValue(hUnit, STAT_GOLDBANK))
 			return;
 		ITEMSAddGold(ptGame, hUnit, dwArg);
 		UnitStatAdd(hUnit, STAT_GOLDBANK, -dwArg);
 		return;
-	case 18:
+	case 20:
 		if ((int)dwArg <= 0 || (int)dwArg > D2CommonStatsUnitGetValue(hUnit, STAT_GOLD))
 			return;
 		dwBank = D2CommonStatsUnitGetValue(hUnit, STAT_GOLDBANK);
@@ -254,12 +284,12 @@ static __inline void PlrTradeGuildStoneI(GAME *ptGame, UNIT *hUnit, WORD wCmd, D
 		return;
 	switch (wCmd)
 	{
-	case 25:
+	case 27:
 		SUnitResetInteract(hUnit);
 		ITEMSModeResetBookSkills(ptGame, hUnit);
 		ObjectModeGuildStoneRelease(ptGame, hUnit, hObject);
 		return;
-	case 26:
+	case 28:
 	{
 		void *hGuild;
 		unsigned __int64 qwCounter;
@@ -315,11 +345,11 @@ static __inline void PlrTradeGuildVaultI(GAME *ptGame, UNIT *hUnit, WORD wCmd, D
 		return;
 	switch (wCmd)
 	{
-	case 29:
+	case 31:
 		SUnitResetInteract(hUnit);
 		ITEMSModeResetBookSkills(ptGame, hUnit);
 		return;
-	case 30:
+	case 32:
 	{
 		unsigned __int64 qwCounter, qwAvail;
 
@@ -338,7 +368,7 @@ static __inline void PlrTradeGuildVaultI(GAME *ptGame, UNIT *hUnit, WORD wCmd, D
 		ITEMSAddGold(ptGame, hUnit, dwAmount);
 		return;
 	}
-	case 31:
+	case 33:
 	{
 		unsigned __int64 qwCounter;
 
@@ -375,6 +405,7 @@ static __inline BOOL PlrTradeIsInTown(UNIT *hUnit)
 	return D2CommonDungeonLevelIsTown(D2CommonDungeonRoomGetLevelId(D2CommonUnitGetPathRoom(hUnit)));
 }
 
+static __inline void PlrTradeCubeI(GAME *ptGame, UNIT *hUnit, WORD wCmd);
 void __fastcall PlrTradeCommand(GAME *ptGame, UNIT *hUnit, WORD wCmd, DWORD dwArg)
 {
 	DWORD dwType, dwId;
@@ -388,44 +419,35 @@ void __fastcall PlrTradeCommand(GAME *ptGame, UNIT *hUnit, WORD wCmd, DWORD dwAr
 		SCmdSendTradeEvent(SUnitGetClient(hUnit), 12);
 		return;
 	}
-	if (wCmd >= 16 && wCmd <= 18)
+	if (wCmd >= 18 && wCmd <= 20)
 	{
 		if (dwType != UNIT_OBJECT)
 			return;
 		PlrTradeBankI(ptGame, hUnit, wCmd, dwId, dwArg);
 		return;
 	}
-	if (wCmd >= 21 && wCmd <= 22)
+	if (wCmd >= 23 && wCmd <= 24)
 	{
 		if (dwType != UNIT_ITEM)
 			return;
-		switch (wCmd)
-		{
-		case 21:
-			SUnitResetInteract(hUnit);
-			ITEMSModeResetBookSkills(ptGame, hUnit);
-			return;
-		case 22:
-			PlrTradeTransmute(ptGame, hUnit);
-			return;
-		}
+		PlrTradeCubeI(ptGame, hUnit, wCmd);
 		return;
 	}
-	if (wCmd >= 25 && wCmd <= 26)
+	if (wCmd >= 27 && wCmd <= 28)
 	{
 		if (dwType != UNIT_OBJECT)
 			return;
 		PlrTradeGuildStoneI(ptGame, hUnit, wCmd, dwId, dwArg);
 		return;
 	}
-	if (wCmd >= 29 && wCmd <= 31)
+	if (wCmd >= 31 && wCmd <= 33)
 	{
 		if (dwType != UNIT_OBJECT)
 			return;
 		PlrTradeGuildVaultI(ptGame, hUnit, wCmd, dwId, dwArg);
 		return;
 	}
-	if (wCmd >= 34 && wCmd <= 34)
+	if (wCmd >= 36 && wCmd <= 36)
 	{
 		if (dwType != UNIT_OBJECT)
 			return;
@@ -433,14 +455,14 @@ void __fastcall PlrTradeCommand(GAME *ptGame, UNIT *hUnit, WORD wCmd, DWORD dwAr
 			return;
 		switch (wCmd)
 		{
-		case 34:
+		case 36:
 			SUnitResetInteract(hUnit);
 			ITEMSModeResetBookSkills(ptGame, hUnit);
 			return;
 		}
 		return;
 	}
-	if (wCmd >= 37 && wCmd <= 37)
+	if (wCmd >= 39 && wCmd <= 39)
 	{
 		if (dwType != UNIT_OBJECT)
 			return;
@@ -448,7 +470,7 @@ void __fastcall PlrTradeCommand(GAME *ptGame, UNIT *hUnit, WORD wCmd, DWORD dwAr
 			return;
 		switch (wCmd)
 		{
-		case 37:
+		case 39:
 			SUnitResetInteract(hUnit);
 			ITEMSModeResetBookSkills(ptGame, hUnit);
 			return;
@@ -470,22 +492,6 @@ void __fastcall PlrTradeCommand(GAME *ptGame, UNIT *hUnit, WORD wCmd, DWORD dwAr
 			goto cancel;
 		switch (wCmd)
 		{
-		case 2:
-		cancel:
-			if ((ptPlayerInfo1->dwTradeState == 2 || ptPlayerInfo1->dwTradeState == 1) && (ptPlayerInfo2->dwTradeState == 2 || ptPlayerInfo2->dwTradeState == 1))
-			{
-				PlrTradeCancel(ptGame, hUnit, hOther, ptPlayerInfo1, ptPlayerInfo2);
-				break;
-			}
-			if (INVENTORYModeHasItems(ptGame, hUnit))
-				return;
-			if (INVENTORYModeHasItems(ptGame, hOther))
-				return;
-			PlrTradeCancel(ptGame, hUnit, hOther, ptPlayerInfo1, ptPlayerInfo2);
-			dwTick = GetTickCount();
-			ptPlayerInfo2->dwTradeEndTick = dwTick;
-			ptPlayerInfo1->dwTradeEndTick = dwTick;
-			return;
 		case 3:
 			if (!INVENTORYModeHasItems(ptGame, hUnit) && !INVENTORYModeHasItems(ptGame, hOther))
 			{
@@ -557,6 +563,16 @@ void __fastcall PlrTradeCommand(GAME *ptGame, UNIT *hUnit, WORD wCmd, DWORD dwAr
 				PlrTradeCancel(ptGame, hUnit, hOther, ptPlayerInfo1, ptPlayerInfo2);
 				return;
 			}
+			if (ptPlayerInfo1->dwTradeState != 3)
+			{
+				SCmdSendTradeEvent(SUnitGetClient(hUnit), 6);
+				return;
+			}
+			if (D2CommonINVENTORYGetCursorItem(hUnit->ptInventory))
+			{
+				SCmdSendTradeEvent(SUnitGetClient(hUnit), 6);
+				return;
+			}
 			SCmdSendTradeEvent(SUnitGetClient(hOther), 5);
 			if (ptPlayerInfo1->dwTradeState != 3)
 				return;
@@ -576,6 +592,22 @@ void __fastcall PlrTradeCommand(GAME *ptGame, UNIT *hUnit, WORD wCmd, DWORD dwAr
 			SCmdSendTradeEvent(SUnitGetClient(hUnit), 6);
 			SCmdSendTradeEvent(SUnitGetClient(hOther), 6);
 			return;
+		case 2:
+		cancel:
+			if ((ptPlayerInfo1->dwTradeState == 2 || ptPlayerInfo1->dwTradeState == 1) && (ptPlayerInfo2->dwTradeState == 2 || ptPlayerInfo2->dwTradeState == 1))
+			{
+				PlrTradeCancel(ptGame, hUnit, hOther, ptPlayerInfo1, ptPlayerInfo2);
+				break;
+			}
+			if (INVENTORYModeHasItems(ptGame, hUnit))
+				return;
+			if (INVENTORYModeHasItems(ptGame, hOther))
+				return;
+			PlrTradeCancel(ptGame, hUnit, hOther, ptPlayerInfo1, ptPlayerInfo2);
+			dwTick = GetTickCount();
+			ptPlayerInfo2->dwTradeEndTick = dwTick;
+			ptPlayerInfo1->dwTradeEndTick = dwTick;
+			return;
 		default:
 			return;
 		}
@@ -588,460 +620,58 @@ void __fastcall PlrTradeCommand(GAME *ptGame, UNIT *hUnit, WORD wCmd, DWORD dwAr
 		SCmdSendTradeEvent(SUnitGetClient(hUnit), 12);
 }
 
-void __fastcall PlrTradeTransmute(GAME *ptGame, UNIT *hUnit)
+struct TRANSMUTECOUNT
 {
-	CLIENT *ptClient;
-	void *ptNode, *ptNext;
-	UNIT *hItem;
-	ITEMSTXT *ptItemStats;
-	ITEMSTXT *ptItem;
-	BOOL bAdded;
-	DWORD dwCode;
-	int nClassId, nQuality, nItemLevel, nPrefix, nSuffix, nMagicClassId;
-	BOOL fFlag800, fNoItem;
-	int nGems, nRemoved, nQuestParts;
+	int nMagicClassId;
+	int nMagic;
+	int nRareClassId;
+	int nRare;
+	int nType28;
+	int nType33;
+	int nType30;
+	int nType30Magic;
+	int nType26;
+	int nType32;
+	int nSml;
+	int nSpc;
+	int nKri;
+	int nGems;
 	int nAmethyst, nGcv, nGfv, nGsv, nGzv, nGpv;
-	int nTopaz, nGcy, nGfy, nGsy, nGly, nGpy;
-	int nSapphire, nGcb, nGfb, nGsb, nGlb, nGpb;
-	int nEmerald, nGcg, nGfg, nGsg, nGlg, nGpg;
 	int nRuby, nGcr, nGfr, nGsr, nGlr, nGpr;
+	int nSapphire, nGcb, nGfb, nGsb, nGlb, nGpb;
+	int nTopaz, nGcy, nGfy, nGsy, nGly, nGpy;
+	int nEmerald, nGcg, nGfg, nGsg, nGlg, nGpg;
 	int nDiamond, nGcw, nGfw, nGsw, nGlw, nGpw;
 	int nSkull, nSkc, nSkf, nSku, nSkl, nSkz;
-	int nQf1, nQey, nQbr, nQhr, nMsf, nVip, nHp, nMp, nSpc, nLeg, nTbk, nKri;
-	int nRin, nAmu, nAqv, nCqv, nYps, nWm, nSml, nGplQuantity, nOpmQuantity;
-	int nMagic, nRare, nQuestItems;
-	int nType0c, nType34, nType8, nType0d, nType12, nType12Tbl, nType13;
+	int nGpsQuantity;
+	int nOpmQuantity;
+	int nHp;
+	int nMp;
+	int nYps;
+	int nWm;
+	int nRin;
+	int nAmu;
+	int nAqv;
+	int nCqv;
+	int nLeg;
+	int nTbk;
+	int nType19;
+	int nVip;
+	int nMsf;
+	int nQuestItems;
+	int nQf1;
+	int nQhr;
+	int nQey;
+	int nQbr;
+};
 
-	ptClient = SUnitGetClient(hUnit);
-	dwCode = 0;
-	nClassId = -1;
-	nQuality = 2;
-	nItemLevel = ITEMSGetUnitLevel(hUnit, LEVEL_ID_NONE) + 4;
-	nPrefix = -1;
-	nSuffix = -1;
-	fFlag800 = FALSE;
-	fNoItem = FALSE;
-	nMagicClassId = -1;
-	nMagic = 0; nRare = 0; nType34 = 0; nType8 = 0; nType12 = 0; nType12Tbl = 0; nType0d = 0; nType0c = 0; nSml = 0; nSpc = 0; nKri = 0;
-	nAmethyst = 0; nGcv = 0; nGfv = 0; nGsv = 0; nGzv = 0; nGpv = 0;
-	nRuby = 0; nGcr = 0; nGfr = 0; nGsr = 0; nGlr = 0; nGpr = 0;
-	nSapphire = 0; nGcb = 0; nGfb = 0; nGsb = 0; nGlb = 0; nGpb = 0;
-	nTopaz = 0; nGcy = 0; nGfy = 0; nGsy = 0; nGly = 0; nGpy = 0;
-	nEmerald = 0; nGcg = 0; nGfg = 0; nGsg = 0; nGlg = 0; nGpg = 0;
-	nDiamond = 0; nGcw = 0; nGfw = 0; nGsw = 0; nGlw = 0; nGpw = 0;
-	nSkull = 0; nSkc = 0; nSkf = 0; nSku = 0; nSkl = 0; nSkz = 0;
-	nGplQuantity = 0; nOpmQuantity = 0; nHp = 0; nMp = 0; nYps = 0; nWm = 0; nRin = 0; nAmu = 0;
-	nAqv = 0; nCqv = 0; nLeg = 0; nTbk = 0; nType13 = 0; nVip = 0; nMsf = 0; nQuestItems = 0; nQf1 = 0; nQhr = 0; nQey = 0; nQbr = 0;
-	nGems = 0;
+static __inline int PlrTradeRemoveCubeItems(GAME *ptGame, UNIT *hUnit, CLIENT *ptClient)
+{
+	void *ptNode, *ptNext;
+	UNIT *hItem;
+	DWORD dwFlags;
+	int nRemoved;
 
-	for (ptNode = D2CommonINVENTORYGetCategoryListHead(hUnit->ptInventory); ptNode; ptNode = (void *)D2CommonINVENTORYNodeGetNext(ptNode))
-	{
-		hItem = (UNIT *)D2CommonINVENTORYNodeGetKeyA(ptNode);
-		if (D2CommonITEMSDataGetPage(hItem) != INVPAGE_CUBE)
-			continue;
-		ptItemStats = (ITEMSTXT *)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 311
-		D2ASSERT(ptItemStats);
-		switch (D2CommonITEMSDataGetModType(hItem))
-		{
-		case 4:
-			nMagic++;
-			nMagicClassId = hItem->dwClassId;
-			break;
-		case 6:
-			nRare++;
-			break;
-		}
-		if (ptItemStats->bWeaponGroup == 12)
-			nType0c++;
-		else if (ptItemStats->bWeaponGroup == 3 || ptItemStats->bWeaponGroup == 4)
-			nType34++;
-		else if (ptItemStats->bWeaponGroup == 8)
-			nType8++;
-		else if (ptItemStats->bWeaponGroup == 13)
-			nType0d++;
-		else if (ptItemStats->bWeaponGroup == 1 || ptItemStats->bWeaponGroup == 2)
-		{
-			nType12++;
-			if (D2CommonITEMSTestModTypeMagicOrAbove(hItem))
-				nType12Tbl++;
-		}
-		switch (ptItemStats->code)
-		{
-		case 540108401:
-			nQf1++;
-			break;
-		case 540110957:
-		case 540176493:
-		case 540242029:
-		case 540307565:
-		case 540373101:
-			nMp++;
-			break;
-		case 540110952:
-		case 540176488:
-		case 540242024:
-		case 540307560:
-		case 540373096:
-			nHp++;
-			break;
-		case 544629607:
-			nAmethyst++; nGems++; nGcv++;
-			break;
-		case 544630375:
-			nAmethyst++; nGems++; nGfv++;
-			break;
-		case 544633703:
-			nAmethyst++; nGems++; nGsv++;
-			break;
-		case 544635495:
-			nAmethyst++; nGems++; nGzv++;
-			break;
-		case 544632935:
-			nAmethyst++; nGems++; nGpv++;
-			break;
-		case 544826215:
-			nTopaz++; nGems++; nGcy++;
-			break;
-		case 544826983:
-			nTopaz++; nGems++; nGfy++;
-			break;
-		case 544830311:
-			nTopaz++; nGems++; nGsy++;
-			break;
-		case 544828519:
-			nTopaz++; nGems++; nGly++;
-			break;
-		case 544829543:
-			nTopaz++; nGems++; nGpy++;
-			break;
-		case 543318887:
-			nSapphire++; nGems++; nGcb++;
-			break;
-		case 543319655:
-			nSapphire++; nGems++; nGfb++;
-			break;
-		case 543322983:
-			nSapphire++; nGems++; nGsb++;
-			break;
-		case 543321191:
-			nSapphire++; nGems++; nGlb++;
-			break;
-		case 543322215:
-			nSapphire++; nGems++; nGpb++;
-			break;
-		case 543646567:
-			nEmerald++; nGems++; nGcg++;
-			break;
-		case 543647335:
-			nEmerald++; nGems++; nGfg++;
-			break;
-		case 543650663:
-			nEmerald++; nGems++; nGsg++;
-			break;
-		case 543648871:
-			nEmerald++; nGems++; nGlg++;
-			break;
-		case 543649895:
-			nEmerald++; nGems++; nGpg++;
-			break;
-		case 544367463:
-			nRuby++; nGems++; nGcr++;
-			break;
-		case 544368231:
-			nRuby++; nGems++; nGfr++;
-			break;
-		case 544371559:
-			nRuby++; nGems++; nGsr++;
-			break;
-		case 544369767:
-			nRuby++; nGems++; nGlr++;
-			break;
-		case 544370791:
-			nRuby++; nGems++; nGpr++;
-			break;
-		case 544695143:
-			nDiamond++; nGems++; nGcw++;
-			break;
-		case 544695911:
-			nDiamond++; nGems++; nGfw++;
-			break;
-		case 544699239:
-			nDiamond++; nGems++; nGsw++;
-			break;
-		case 544697447:
-			nDiamond++; nGems++; nGlw++;
-			break;
-		case 544698471:
-			nDiamond++; nGems++; nGpw++;
-			break;
-		case 543386483:
-			nSkull++; nGems++; nSkc++;
-			break;
-		case 543583091:
-			nSkull++; nGems++; nSkf++;
-			break;
-		case 544566131:
-			nSkull++; nGems++; nSku++;
-			break;
-		case 543976307:
-			nSkull++; nGems++; nSkl++;
-			break;
-		case 544893811:
-			nSkull++; nGems++; nSkz++;
-			break;
-		case 543585133:
-			nMsf++;
-			break;
-		case 543387763:
-			nSpc++;
-			break;
-		case 543647084:
-			nLeg++;
-			break;
-		case 543908468:
-			nTbk++;
-			break;
-		case 543781483:
-			nKri++;
-			break;
-		case 543977575:
-			nGplQuantity += (DWORD)D2CommonStatsUnitGetValue(hItem, STAT_QUANTITY);
-			break;
-		case 543976819:
-			if (D2CommonITEMSTestModTypeMagicOrAbove(hItem))
-				nSml++;
-			break;
-		case 544043119:
-			nOpmQuantity += (DWORD)D2CommonStatsUnitGetValue(hItem, STAT_QUANTITY);
-			break;
-		case 544237942:
-			nVip++;
-			break;
-		case 544106866:
-			nRin++;
-			break;
-		case 544367217:
-			nQbr++;
-			break;
-		case 544368753:
-			nQhr++;
-			break;
-		case 544436345:
-			nYps++;
-			break;
-		case 543976823:
-		case 544435575:
-			nWm++;
-			break;
-		case 544566625:
-			nAmu++;
-			break;
-		case 544633185:
-			nAqv++;
-			break;
-		case 544633187:
-			nCqv++;
-			break;
-		case 544826737:
-			nQey++;
-			break;
-		default:
-			if (ptItemStats->quest)
-				nQuestItems++;
-			break;
-		}
-		if (D2CommonITEMSGetType(hItem) == 19)
-			nType13++;
-	}
-
-	if (nMsf + nVip == 1)
-		return;
-	nQuestParts = nQey + nQbr + nQhr + nQf1;
-	if (nQuestParts != 0 && nQuestParts < 4)
-		return;
-	if (nQuestItems > 0)
-		return;
-
-	if (nHp >= 3 && nMp >= 3 && nGems >= 1)
-		dwCode = 543979122;
-	else if (nHp >= 3 && nMp >= 3)
-		dwCode = 544437874;
-	else if (nGpv >= 1 && nGpr >= 1 && nGpb >= 1 && nGpy >= 1 && nGpg >= 1 && nGpw >= 1 && nAmu >= 1)
-	{
-		dwCode = 544566625;
-		nQuality = 4;
-		nPrefix = 63;
-		nItemLevel = 100;
-	}
-	else if (nSkz + nGpw + nGpg + nGpy + nGpb + nGpr + nGpv >= 3 && nMagic >= 1)
-	{
-		nItemLevel = 100;
-		nClassId = nMagicClassId;
-		nQuality = 4;
-	}
-	else if (nRin >= 1 && nRuby >= 1 && nOpmQuantity >= 4)
-	{
-		dwCode = 544106866;
-		nQuality = 4;
-		nPrefix = 77;
-		nItemLevel = 100;
-	}
-	else if (nRin >= 1 && nSapphire >= 1 && nWm >= 4)
-	{
-		dwCode = 544106866;
-		nQuality = 4;
-		nPrefix = 68;
-		nItemLevel = 100;
-	}
-	else if (nRin >= 1 && nTopaz >= 2)
-	{
-		dwCode = 544106866;
-		nQuality = 4;
-		nPrefix = 86;
-		nItemLevel = 100;
-	}
-	else if (nRin >= 1 && nEmerald >= 1 && nYps >= 4)
-	{
-		dwCode = 544106866;
-		nQuality = 4;
-		nPrefix = 95;
-		nItemLevel = 100;
-	}
-	else if (nType34 >= 1 && nType0c >= 2)
-		dwCode = 544760180;
-	else if (nType8 >= 1 && nAqv >= 1)
-		dwCode = 544629098;
-	else if (nRin >= 3)
-	{
-		dwCode = 544566625;
-		nQuality = 4;
-		nItemLevel = nItemLevel * 3 / 4;
-	}
-	else if (nAmu >= 3)
-	{
-		dwCode = 544106866;
-		nQuality = 4;
-		nItemLevel = nItemLevel * 3 / 4;
-	}
-	else if (nLeg >= 1 && nTbk >= 1)
-	{
-		if (!A1Q4CastAtSpot(ptGame, hUnit))
-			return;
-		fNoItem = TRUE;
-	}
-	else if (nGems >= 6 && nType12 >= 1)
-	{
-		dwCode = 543454060;
-		fFlag800 = TRUE;
-	}
-	else if (nSml >= 1 && nSpc >= 1 && nSkull >= 2)
-	{
-		dwCode = 543976819;
-		nQuality = 4;
-		nSuffix = 14;
-		nItemLevel = 100;
-	}
-	else if (nDiamond >= 1 && nKri >= 1 && nType0d >= 1 && nType13 >= 1)
-	{
-		dwCode = 544366946;
-		nQuality = 4;
-		nPrefix = 17;
-		nItemLevel = 100;
-	}
-	else if (nGplQuantity >= 1 && nHp >= 1)
-		dwCode = 544436345;
-	else if (nAqv >= 2)
-		dwCode = 544633187;
-	else if (nCqv >= 2)
-		dwCode = 544633185;
-	else if (nMsf >= 1 && nVip >= 1)
-	{
-		if (A2Q3NoStaff(ptGame, hUnit))
-		{
-			dwCode = 544502632;
-			A2Q4StaffMade(ptGame, hUnit);
-			nQuality = 7;
-		}
-		else
-		{
-			SUnitSetEvent(hUnit, 19, hUnit);
-			return;
-		}
-	}
-	else if (nQf1 == 1 && nQhr == 1 && nQey == 1 && nQbr == 1)
-	{
-		if (A3Q2NoFlail(ptGame, hUnit))
-		{
-			dwCode = 540173937;
-			A3Q2FlailMade(ptGame, hUnit);
-			nQuality = 7;
-		}
-		else
-		{
-			SUnitSetEvent(hUnit, 19, hUnit);
-			return;
-		}
-	}
-	else if (nGcv >= 3)
-		dwCode = 544630375;
-	else if (nGfv >= 3)
-		dwCode = 544633703;
-	else if (nGsv >= 3)
-		dwCode = 544635495;
-	else if (nGzv >= 3)
-		dwCode = 544632935;
-	else if (nGcr >= 3)
-		dwCode = 544368231;
-	else if (nGfr >= 3)
-		dwCode = 544371559;
-	else if (nGsr >= 3)
-		dwCode = 544369767;
-	else if (nGlr >= 3)
-		dwCode = 544370791;
-	else if (nGcb >= 3)
-		dwCode = 543319655;
-	else if (nGfb >= 3)
-		dwCode = 543322983;
-	else if (nGsb >= 3)
-		dwCode = 543321191;
-	else if (nGlb >= 3)
-		dwCode = 543322215;
-	else if (nGcy >= 3)
-		dwCode = 544826983;
-	else if (nGfy >= 3)
-		dwCode = 544830311;
-	else if (nGsy >= 3)
-		dwCode = 544828519;
-	else if (nGly >= 3)
-		dwCode = 544829543;
-	else if (nGcg >= 3)
-		dwCode = 543647335;
-	else if (nGfg >= 3)
-		dwCode = 543650663;
-	else if (nGsg >= 3)
-		dwCode = 543648871;
-	else if (nGlg >= 3)
-		dwCode = 543649895;
-	else if (nGcw >= 3)
-		dwCode = 544695911;
-	else if (nGfw >= 3)
-		dwCode = 544699239;
-	else if (nGsw >= 3)
-		dwCode = 544697447;
-	else if (nGlw >= 3)
-		dwCode = 544698471;
-	else if (nSkc >= 3)
-		dwCode = 543583091;
-	else if (nSkf >= 3)
-		dwCode = 544566131;
-	else if (nSku >= 3)
-		dwCode = 543976307;
-	else if (nSkl >= 3)
-		dwCode = 544893811;
-
-	if (nClassId == -1 && !dwCode && !fNoItem)
-		return;
 	nRemoved = 0;
 	for (ptNode = D2CommonINVENTORYGetCategoryListHead(hUnit->ptInventory); ptNode; ptNode = ptNext)
 	{
@@ -1049,8 +679,6 @@ void __fastcall PlrTradeTransmute(GAME *ptGame, UNIT *hUnit)
 		ptNext = (void *)D2CommonINVENTORYNodeGetNext(ptNode);
 		if (D2CommonITEMSDataGetPage(hItem) == INVPAGE_CUBE)
 		{
-			DWORD dwFlags;
-
 			dwFlags = 0;
 			D2CommonITEMSSetOrClearFlags(&dwFlags, 32, TRUE);
 			D2CommonITEMSDataSetPreviousPage(hItem, INVPAGE_CUBE);
@@ -1059,30 +687,645 @@ void __fastcall PlrTradeTransmute(GAME *ptGame, UNIT *hUnit)
 			nRemoved++;
 		}
 	}
+	return nRemoved;
+}
+
+void __fastcall PlrTradeTransmuteCreate(GAME *ptGame, UNIT *hUnit, DWORD dwCode, int nClassId, int nItemLevel, int nQuality, BOOL fNoItem, BOOL fFlag800, int nRecipe)
+{
+	CLIENT *ptClient;
+	UNIT *hItem, *hNew;
+	ITEMSTXT *ptItem;
+	TRANSMUTERECIPE *ptRecipe;
+	MAGICITEMMODSDATATBLDESC *ptDesc;
+	BOOL bAdded;
+	int nPrefix, nSuffix, nRemoved; DWORD nTries; int nClass;
+
+	ptClient = SUnitGetClient(hUnit);
+	if (nClassId == -1 && !dwCode && !fNoItem && nRecipe == NUM_TRANSMUTERECIPES)
+		return;
 	if (!fNoItem)
 	{
-		if (nClassId == -1)
+		if (nRecipe != NUM_TRANSMUTERECIPES)
 		{
-			ptItem = (ITEMSTXT *)D2CommonItemTblsFindItemByCode(dwCode, &nClassId);
-#line 1107
-			D2ASSERT(ptItem != NULL);
+			if (nClassId == -1)
+			{
+				ptItem = (ITEMSTXT *)D2CommonItemTblsFindItemByCode(gaTransmuteRecipes[nRecipe].dwCode, &nClassId);
+#line 440
+				D2ASSERT(ptItem != NULL);
+			}
+			ptRecipe = &gaTransmuteRecipes[nRecipe]; nClass = nClassId;
+			nPrefix = ptRecipe->nPrefix;
+			nSuffix = ptRecipe->nSuffix;
+			ptDesc = (MAGICITEMMODSDATATBLDESC *)D2CommonItemTblsGetMagicAffixDesc();
+			if (nPrefix != -1)
+				nPrefix += ptDesc->ptPrefixes - ptDesc->ptItemMods;
+			if (nSuffix != -1)
+				nSuffix += ptDesc->ptSuffixes - ptDesc->ptItemMods;
+			for (nTries = 0; nTries < 10000; nTries++)
+			{
+				hNew = ITEMSCreate(hUnit, nClass, ptGame, 4, ptRecipe->nQuality, 1, nItemLevel, FALSE, 0, 0);
+				if ((int)D2CommonITEMSDataGetMagicPrefixAt(hNew, 0) == nPrefix && (int)D2CommonITEMSDataGetMagicSuffixAt(hNew, 0) == nSuffix)
+					break;
+				ITEMSFree(ptGame, hNew);
+				hNew = NULL;
+			}
+			hItem = hNew;
 		}
-		ITEMSSetForcedPrefix(nPrefix);
-		ITEMSSetForcedSuffix(nSuffix);
-		hItem = ITEMSCreate(hUnit, nClassId, ptGame, 4, nQuality, 0, nItemLevel, FALSE, 0, 0);
+		else
+		{
+			if (nClassId == -1)
+			{
+				ptItem = (ITEMSTXT *)D2CommonItemTblsFindItemByCode(dwCode, &nClassId);
+#line 450
+				D2ASSERT(ptItem != NULL);
+			}
+			hItem = ITEMSCreate(hUnit, nClassId, ptGame, 4, nQuality, 0, nItemLevel, FALSE, 0, 0);
+		}
+		if (!hItem)
+			return;
+		nRemoved = PlrTradeRemoveCubeItems(ptGame, hUnit, ptClient);
 		D2CommonITEMSDataSetPage(hItem, INVPAGE_CUBE);
 		bAdded = ITEMSModePlaceCursorItem(ptGame, hUnit, hItem->dwId, 0, 0, TRUE, TRUE, NULL);
-#line 1117
+#line 462
 		D2ASSERT(bAdded);
-		ITEMSSetForcedPrefix(-1);
-		ITEMSSetForcedSuffix(-1);
 		D2CommonITEMSDataSetFlags(hItem, 16, TRUE);
 		if (fFlag800)
 			D2CommonITEMSDataSetFlags(hItem, 2048, TRUE);
 	}
+	else
+		nRemoved = PlrTradeRemoveCubeItems(ptGame, hUnit, ptClient);
 	if (nRemoved)
 		SUnitSetEvent(hUnit, 4, hUnit);
 }
+
+BOOL __fastcall PlrTradeTransmuteChoose(GAME *ptGame, UNIT *hUnit, TRANSMUTECOUNT *ptCount, DWORD *pdwCode, int *pnQuality, int *pnClassId, int *pnItemLevel, BOOL *pfNoItem, BOOL *pfFlag800, int *pnRecipe)
+{
+	*pnRecipe = NUM_TRANSMUTERECIPES;
+	if (ptCount->nMsf >= 1 && ptCount->nVip >= 1)
+	{
+		if (A2Q3NoStaff(ptGame, hUnit))
+		{
+			*pdwCode = 544502632;
+			A2Q4StaffMade(ptGame, hUnit);
+			*pnQuality = 7;
+			return TRUE;
+		}
+		else
+		{
+			SUnitSetEvent(hUnit, 19, hUnit);
+			goto lFail;
+		}
+	}
+	if (ptCount->nQf1 == 1 && ptCount->nQhr == 1 && ptCount->nQey == 1 && ptCount->nQbr == 1)
+	{
+		if (A3Q2NoFlail(ptGame, hUnit))
+		{
+			*pdwCode = 540173937;
+			A3Q2FlailMade(ptGame, hUnit);
+			*pnQuality = 7;
+			return TRUE;
+		}
+		else
+		{
+			SUnitSetEvent(hUnit, 19, hUnit);
+			goto lFail;
+		}
+	}
+	if (ptCount->nLeg >= 1 && ptCount->nTbk >= 1)
+	{
+		if (!A1Q4CastAtSpot(ptGame, hUnit))
+			return FALSE;
+		*pfNoItem = TRUE;
+		return TRUE;
+	}
+	if (ptCount->nHp >= 3 && ptCount->nMp >= 3 && ptCount->nGems >= 1)
+	{
+		*pdwCode = 543979122;
+		return TRUE;
+	}
+	if (ptCount->nHp >= 3 && ptCount->nMp >= 3)
+	{
+		*pdwCode = 544437874;
+		return TRUE;
+	}
+	if (ptCount->nGpv >= 1 && ptCount->nGpr >= 1 && ptCount->nGpb >= 1 && ptCount->nGpy >= 1 && ptCount->nGpg >= 1 && ptCount->nGpw >= 1 && ptCount->nAmu >= 1)
+	{
+		*pnRecipe = 0;
+		*pnItemLevel = 100;
+		return TRUE;
+	}
+	if (ptCount->nSkz + ptCount->nGpw + ptCount->nGpg + ptCount->nGpy + ptCount->nGpb + ptCount->nGpr + ptCount->nGpv >= 3 && ptCount->nMagic == 1)
+	{
+		*pnItemLevel = 100;
+		*pnClassId = ptCount->nMagicClassId;
+		*pnQuality = 4;
+		return TRUE;
+	}
+	if (ptCount->nRin >= 1 && ptCount->nRuby >= 1 && ptCount->nOpmQuantity >= 4)
+	{
+		*pnRecipe = 2;
+		*pnItemLevel = 100;
+		return TRUE;
+	}
+	if (ptCount->nRin >= 1 && ptCount->nSapphire >= 1 && ptCount->nWm >= 4)
+	{
+		*pnRecipe = 1;
+		*pnItemLevel = 100;
+		return TRUE;
+	}
+	if (ptCount->nRin >= 1 && ptCount->nTopaz >= 2)
+	{
+		*pnRecipe = 3;
+		*pnItemLevel = 100;
+		return TRUE;
+	}
+	if (ptCount->nRin >= 1 && ptCount->nEmerald >= 1 && ptCount->nYps >= 4)
+	{
+		*pnRecipe = 4;
+		*pnItemLevel = 100;
+		return TRUE;
+	}
+	if (ptCount->nType28 >= 1 && ptCount->nType32 >= 1)
+	{
+		*pdwCode = 544760180;
+		return TRUE;
+	}
+	if (ptCount->nType33 >= 1 && ptCount->nAqv >= 1)
+	{
+		*pdwCode = 544629098;
+		return TRUE;
+	}
+	if (ptCount->nRin >= 3)
+	{
+		*pdwCode = 544566625;
+		*pnQuality = 4;
+		*pnItemLevel = *pnItemLevel * 3 / 4;
+		return TRUE;
+	}
+	if (ptCount->nAmu >= 3)
+	{
+		*pdwCode = 544106866;
+		*pnQuality = 4;
+		*pnItemLevel = *pnItemLevel * 3 / 4;
+		return TRUE;
+	}
+	if (ptCount->nGems >= 6 && ptCount->nType30 >= 1)
+	{
+		*pdwCode = 543454060;
+		*pfFlag800 = TRUE;
+		return TRUE;
+	}
+	if (ptCount->nSml >= 1 && ptCount->nSpc >= 1 && ptCount->nSkull >= 2)
+	{
+		*pnRecipe = 7;
+		*pnItemLevel = 100;
+		return TRUE;
+	}
+	if (ptCount->nHp >= 4 && ptCount->nRuby >= 1 && ptCount->nType30Magic >= 1)
+	{
+		*pnRecipe = 6;
+		*pnItemLevel = 100;
+		return TRUE;
+	}
+	if (ptCount->nDiamond >= 1 && ptCount->nKri >= 1 && ptCount->nType26 >= 1 && ptCount->nType19 >= 1)
+	{
+		*pnRecipe = 5;
+		*pnItemLevel = 100;
+		return TRUE;
+	}
+	if (ptCount->nGpsQuantity >= 1 && ptCount->nHp >= 1)
+	{
+		*pdwCode = 544436345;
+		return TRUE;
+	}
+	if (ptCount->nAqv >= 2)
+	{
+		*pdwCode = 544633187;
+		return TRUE;
+	}
+	if (ptCount->nCqv >= 2)
+	{
+		*pdwCode = 544633185;
+		return TRUE;
+	}
+	if (ptCount->nGcv >= 3)
+	{
+		*pdwCode = 544630375;
+		return TRUE;
+	}
+	if (ptCount->nGfv >= 3)
+	{
+		*pdwCode = 544633703;
+		return TRUE;
+	}
+	if (ptCount->nGsv >= 3)
+	{
+		*pdwCode = 544635495;
+		return TRUE;
+	}
+	if (ptCount->nGzv >= 3)
+	{
+		*pdwCode = 544632935;
+		return TRUE;
+	}
+	if (ptCount->nGcr >= 3)
+	{
+		*pdwCode = 544368231;
+		return TRUE;
+	}
+	if (ptCount->nGfr >= 3)
+	{
+		*pdwCode = 544371559;
+		return TRUE;
+	}
+	if (ptCount->nGsr >= 3)
+	{
+		*pdwCode = 544369767;
+		return TRUE;
+	}
+	if (ptCount->nGlr >= 3)
+	{
+		*pdwCode = 544370791;
+		return TRUE;
+	}
+	if (ptCount->nGcb >= 3)
+	{
+		*pdwCode = 543319655;
+		return TRUE;
+	}
+	if (ptCount->nGfb >= 3)
+	{
+		*pdwCode = 543322983;
+		return TRUE;
+	}
+	if (ptCount->nGsb >= 3)
+	{
+		*pdwCode = 543321191;
+		return TRUE;
+	}
+	if (ptCount->nGlb >= 3)
+	{
+		*pdwCode = 543322215;
+		return TRUE;
+	}
+	if (ptCount->nGcy >= 3)
+	{
+		*pdwCode = 544826983;
+		return TRUE;
+	}
+	if (ptCount->nGfy >= 3)
+	{
+		*pdwCode = 544830311;
+		return TRUE;
+	}
+	if (ptCount->nGsy >= 3)
+	{
+		*pdwCode = 544828519;
+		return TRUE;
+	}
+	if (ptCount->nGly >= 3)
+	{
+		*pdwCode = 544829543;
+		return TRUE;
+	}
+	if (ptCount->nGcg >= 3)
+	{
+		*pdwCode = 543647335;
+		return TRUE;
+	}
+	if (ptCount->nGfg >= 3)
+	{
+		*pdwCode = 543650663;
+		return TRUE;
+	}
+	if (ptCount->nGsg >= 3)
+	{
+		*pdwCode = 543648871;
+		return TRUE;
+	}
+	if (ptCount->nGlg >= 3)
+	{
+		*pdwCode = 543649895;
+		return TRUE;
+	}
+	if (ptCount->nGcw >= 3)
+	{
+		*pdwCode = 544695911;
+		return TRUE;
+	}
+	if (ptCount->nGfw >= 3)
+	{
+		*pdwCode = 544699239;
+		return TRUE;
+	}
+	if (ptCount->nGsw >= 3)
+	{
+		*pdwCode = 544697447;
+		return TRUE;
+	}
+	if (ptCount->nGlw >= 3)
+	{
+		*pdwCode = 544698471;
+		return TRUE;
+	}
+	if (ptCount->nSkc >= 3)
+	{
+		*pdwCode = 543583091;
+		return TRUE;
+	}
+	if (ptCount->nSkf >= 3)
+	{
+		*pdwCode = 544566131;
+		return TRUE;
+	}
+	if (ptCount->nSku >= 3)
+	{
+		*pdwCode = 543976307;
+		return TRUE;
+	}
+	if (ptCount->nSkl >= 3)
+	{
+		*pdwCode = 544893811;
+		return TRUE;
+	}
+	if (ptCount->nSkz >= 6 && ptCount->nRare == 1)
+	{
+		*pnItemLevel = 100;
+		*pnClassId = ptCount->nRareClassId;
+		*pnQuality = 6;
+		return TRUE;
+	}
+lFail:
+	return FALSE;
+}
+
+void __fastcall PlrTradeTransmuteCount(void *ptInventory, TRANSMUTECOUNT *ptCount)
+{
+	void *ptNode;
+	UNIT *hItem;
+	ITEMSTXT *ptItemStats;
+
+	memset(ptCount, 0, sizeof(TRANSMUTECOUNT));
+	ptCount->nMagicClassId = -1;
+	ptCount->nRareClassId = -1;
+	for (ptNode = D2CommonINVENTORYGetCategoryListHead(ptInventory); ptNode; ptNode = (void *)D2CommonINVENTORYNodeGetNext(ptNode))
+	{
+		hItem = (UNIT *)D2CommonINVENTORYNodeGetKeyA(ptNode);
+		if (D2CommonITEMSDataGetPage(hItem) != INVPAGE_CUBE)
+			continue;
+		ptItemStats = (ITEMSTXT *)D2CommonItemTblsGetItemStats(hItem->dwClassId);
+#line 912
+		D2ASSERT(ptItemStats);
+		switch (D2CommonITEMSDataGetModType(hItem))
+		{
+		case 4:
+			ptCount->nMagic++;
+			ptCount->nMagicClassId = hItem->dwClassId;
+			break;
+		case 6:
+			ptCount->nRare++;
+			ptCount->nRareClassId = hItem->dwClassId;
+			break;
+		}
+		if (D2CommonITEMSIsA(hItem, 32))
+			ptCount->nType32++;
+		else if (D2CommonITEMSIsA(hItem, 28))
+			ptCount->nType28++;
+		else if (D2CommonITEMSIsA(hItem, 33))
+			ptCount->nType33++;
+		else if (D2CommonITEMSIsA(hItem, 26))
+			ptCount->nType26++;
+		else if (D2CommonITEMSIsA(hItem, 30))
+		{
+			ptCount->nType30++;
+			if (D2CommonITEMSTestModTypeMagicOrAbove(hItem))
+				ptCount->nType30Magic++;
+		}
+		switch (ptItemStats->code)
+		{
+		case 540108401:
+			ptCount->nQf1++;
+			break;
+		case 540110957:
+		case 540176493:
+		case 540242029:
+		case 540307565:
+		case 540373101:
+			ptCount->nMp++;
+			break;
+		case 540110952:
+		case 540176488:
+		case 540242024:
+		case 540307560:
+		case 540373096:
+			ptCount->nHp++;
+			break;
+		case 543585133:
+			ptCount->nMsf++;
+			break;
+		case 543387763:
+			ptCount->nSpc++;
+			break;
+		case 543647084:
+			ptCount->nLeg++;
+			break;
+		case 543908468:
+			ptCount->nTbk++;
+			break;
+		case 543781483:
+			ptCount->nKri++;
+			break;
+		case 544436327:
+			ptCount->nGpsQuantity += (DWORD)D2CommonStatsUnitGetValue(hItem, STAT_QUANTITY);
+			break;
+		case 543976819:
+			if (D2CommonITEMSTestModTypeMagicOrAbove(hItem))
+				ptCount->nSml++;
+			break;
+		case 544043119:
+			ptCount->nOpmQuantity += (DWORD)D2CommonStatsUnitGetValue(hItem, STAT_QUANTITY);
+			break;
+		case 544237942:
+			ptCount->nVip++;
+			break;
+		case 544106866:
+			ptCount->nRin++;
+			break;
+		case 544367217:
+			ptCount->nQbr++;
+			break;
+		case 544368753:
+			ptCount->nQhr++;
+			break;
+		case 544629607:
+			ptCount->nAmethyst++; ptCount->nGems++; ptCount->nGcv++;
+			break;
+		case 544630375:
+			ptCount->nAmethyst++; ptCount->nGems++; ptCount->nGfv++;
+			break;
+		case 544633703:
+			ptCount->nAmethyst++; ptCount->nGems++; ptCount->nGsv++;
+			break;
+		case 544635495:
+			ptCount->nAmethyst++; ptCount->nGems++; ptCount->nGzv++;
+			break;
+		case 544632935:
+			ptCount->nAmethyst++; ptCount->nGems++; ptCount->nGpv++;
+			break;
+		case 544367463:
+			ptCount->nRuby++; ptCount->nGems++; ptCount->nGcr++;
+			break;
+		case 544368231:
+			ptCount->nRuby++; ptCount->nGems++; ptCount->nGfr++;
+			break;
+		case 544371559:
+			ptCount->nRuby++; ptCount->nGems++; ptCount->nGsr++;
+			break;
+		case 544369767:
+			ptCount->nRuby++; ptCount->nGems++; ptCount->nGlr++;
+			break;
+		case 544370791:
+			ptCount->nRuby++; ptCount->nGems++; ptCount->nGpr++;
+			break;
+		case 543318887:
+			ptCount->nSapphire++; ptCount->nGems++; ptCount->nGcb++;
+			break;
+		case 543319655:
+			ptCount->nSapphire++; ptCount->nGems++; ptCount->nGfb++;
+			break;
+		case 543322983:
+			ptCount->nSapphire++; ptCount->nGems++; ptCount->nGsb++;
+			break;
+		case 543321191:
+			ptCount->nSapphire++; ptCount->nGems++; ptCount->nGlb++;
+			break;
+		case 543322215:
+			ptCount->nSapphire++; ptCount->nGems++; ptCount->nGpb++;
+			break;
+		case 544826215:
+			ptCount->nTopaz++; ptCount->nGems++; ptCount->nGcy++;
+			break;
+		case 544826983:
+			ptCount->nTopaz++; ptCount->nGems++; ptCount->nGfy++;
+			break;
+		case 544830311:
+			ptCount->nTopaz++; ptCount->nGems++; ptCount->nGsy++;
+			break;
+		case 544828519:
+			ptCount->nTopaz++; ptCount->nGems++; ptCount->nGly++;
+			break;
+		case 544829543:
+			ptCount->nTopaz++; ptCount->nGems++; ptCount->nGpy++;
+			break;
+		case 543646567:
+			ptCount->nEmerald++; ptCount->nGems++; ptCount->nGcg++;
+			break;
+		case 543647335:
+			ptCount->nEmerald++; ptCount->nGems++; ptCount->nGfg++;
+			break;
+		case 543650663:
+			ptCount->nEmerald++; ptCount->nGems++; ptCount->nGsg++;
+			break;
+		case 543648871:
+			ptCount->nEmerald++; ptCount->nGems++; ptCount->nGlg++;
+			break;
+		case 543649895:
+			ptCount->nEmerald++; ptCount->nGems++; ptCount->nGpg++;
+			break;
+		case 544695143:
+			ptCount->nDiamond++; ptCount->nGems++; ptCount->nGcw++;
+			break;
+		case 544695911:
+			ptCount->nDiamond++; ptCount->nGems++; ptCount->nGfw++;
+			break;
+		case 544699239:
+			ptCount->nDiamond++; ptCount->nGems++; ptCount->nGsw++;
+			break;
+		case 544697447:
+			ptCount->nDiamond++; ptCount->nGems++; ptCount->nGlw++;
+			break;
+		case 544698471:
+			ptCount->nDiamond++; ptCount->nGems++; ptCount->nGpw++;
+			break;
+		case 543386483:
+			ptCount->nSkull++; ptCount->nGems++; ptCount->nSkc++;
+			break;
+		case 543583091:
+			ptCount->nSkull++; ptCount->nGems++; ptCount->nSkf++;
+			break;
+		case 544566131:
+			ptCount->nSkull++; ptCount->nGems++; ptCount->nSku++;
+			break;
+		case 543976307:
+			ptCount->nSkull++; ptCount->nGems++; ptCount->nSkl++;
+			break;
+		case 544893811:
+			ptCount->nSkull++; ptCount->nGems++; ptCount->nSkz++;
+			break;
+		case 544436345:
+			ptCount->nYps++;
+			break;
+		case 543976823:
+		case 544435575:
+			ptCount->nWm++;
+			break;
+		case 544566625:
+			ptCount->nAmu++;
+			break;
+		case 544633185:
+			ptCount->nAqv++;
+			break;
+		case 544633187:
+			ptCount->nCqv++;
+			break;
+		case 544826737:
+			ptCount->nQey++;
+			break;
+		default:
+			if (ptItemStats->quest)
+				ptCount->nQuestItems++;
+		}
+#line 1263
+		if (D2CommonITEMSGetType(hItem) == 19)
+			ptCount->nType19++;
+	}
+}
+
+static __inline void PlrTradeCubeI(GAME *ptGame, UNIT *hUnit, WORD wCmd)
+{
+	TRANSMUTECOUNT tCount;
+	DWORD dwCode;
+	int nClassId, nQuality, nItemLevel, nRecipe, nQuestParts;
+	BOOL fNoItem, fFlag800;
+
+	switch (wCmd)
+	{
+	case 23:
+		PlrTradeEndInteract(ptGame, hUnit, UNIT_ITEM);
+		return;
+	case 24:
+		dwCode = 0;
+		nClassId = -1;
+		nQuality = 2;
+		nItemLevel = ITEMSGetUnitLevel(hUnit, LEVEL_ID_NONE) + 4;
+		fFlag800 = FALSE;
+		fNoItem = FALSE;
+		PlrTradeTransmuteCount(hUnit->ptInventory, &tCount);
+		if (tCount.nMsf + tCount.nVip == 1)
+			return;
+		nQuestParts = tCount.nQf1 + tCount.nQhr + tCount.nQey + tCount.nQbr;
+		if (nQuestParts != 0 && nQuestParts < 4)
+			return;
+		if (tCount.nQuestItems > 0)
+			return;
+		if (!PlrTradeTransmuteChoose(ptGame, hUnit, &tCount, &dwCode, &nQuality, &nClassId, &nItemLevel, &fNoItem, &fFlag800, &nRecipe))
+			return;
+		PlrTradeTransmuteCreate(ptGame, hUnit, dwCode, nClassId, nItemLevel, nQuality, fNoItem, fFlag800, nRecipe);
+		return;
+	}
+	return;
+}
+#line 1086
 
 static void __fastcall PlrTradeSendGuildCounter(GAME *ptGame, UNIT *hObject, BYTE bCounter, WORD wLength, const BYTE *pbData)
 {
@@ -1289,6 +1532,8 @@ void __fastcall PlrTradeCommit(GAME *ptGame, UNIT *hUnit, UNIT *hOther, PLRINFO 
 
 void __fastcall PlrTradeReset(GAME *ptGame, UNIT *hUnit, UNIT *hOther, PLRINFO *ptPlayerInfo1, PLRINFO *ptPlayerInfo2)
 {
+	ITEMSModeResetBookSkills(ptGame, hUnit);
+	ITEMSModeResetBookSkills(ptGame, hOther);
 	D2CommonUnitSetChanged(hUnit, TRUE);
 	D2CommonUnitSetChanged(hOther, TRUE);
 	hUnit->dwFlags |= 8388608;
@@ -1327,10 +1572,12 @@ BYTE __fastcall PlrTradeMoveItems(GAME *ptGame, UNIT *hFrom, UNIT *hTo)
 		if (D2CommonITEMSDataGetPage(hItem) != INVPAGE_TRADE)
 			continue;
 		ITEMSFillCreate(ptGame, &tCreate, hItem, 1);
-		hNewItem = ITEMSRecreate(ptGame, &tCreate);
+		hNewItem = ITEMSCreateFromRecord(ptGame, &tCreate, FALSE);
 		if (!hNewItem)
 			continue;
+#line 2834
 		if (D2CommonITEMSGetType(hNewItem) == 7)
+#line 2437
 		{
 			D2CommonITEMSSetNameBuffer(hNewItem, D2CommonITEMSGetNameBuffer(hItem));
 			D2CommonITEMSDataSetEarLevel(hNewItem, D2CommonITEMSDataGetEarLevelRaw((DWORD)hItem));
@@ -1350,7 +1597,6 @@ BYTE __fastcall PlrTradeMoveItems(GAME *ptGame, UNIT *hFrom, UNIT *hTo)
 			SCmdSendTradeEvent(SUnitGetClient(hTo), 9);
 			return FALSE;
 		}
-		D2CommonItemTblsGetItemStats(hNewItem->dwClassId);
 	}
 	ptClient = SUnitGetClient(hFrom);
 	for (ptNode = D2CommonINVENTORYGetCategoryListHead(hFrom->ptInventory); ptNode; ptNode = ptNext)
@@ -1430,9 +1676,11 @@ void __fastcall PlrTradeAddItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 		return;
 	}
 	ITEMSFillCreate(ptGame, &tCreate, hItem, 1);
-	hNewItem = ITEMSRecreate(ptGame, &tCreate);
+	hNewItem = ITEMSCreateFromRecord(ptGame, &tCreate, FALSE);
 	dwClientFlag = ClientTestFlags(SUnitGetClient(hUnit), 4);
+#line 2834
 	if (D2CommonITEMSGetType(hNewItem) == 7)
+#line 2539
 	{
 		D2CommonITEMSSetNameBuffer(hNewItem, D2CommonITEMSGetNameBuffer(hItem));
 		D2CommonITEMSDataSetEarLevel(hNewItem, D2CommonITEMSDataGetEarLevelRaw((DWORD)hItem));
@@ -1460,7 +1708,7 @@ void __fastcall PlrTradeAddItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 	if (ptPlayerInfo1 && ptPlayerInfo1->hTrade)
 	{
 		hTrade = ptPlayerInfo1->hTrade;
-#line 2333
+#line 3404
 		ptEntry = (PLRTRADEITEM *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(PLRTRADEITEM));
 		ptEntry->dwItemId = dwItemId;
 		ptEntry->dwCopyId = dwNewItemId;
@@ -1498,6 +1746,9 @@ void __fastcall PlrTradeRemoveItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 	UNIT *hOther;
 	DWORD dwItemId;
 	PLRTRADEITEM *ptEntry;
+	PLRINFO *ptPlayerInfo1, *ptPlayerInfo2;
+	PLRTRADE *hTrade1, *hTrade2;
+	DWORD dwTick;
 
 	if (SUnitGetInteract(hUnit, &dwType, &dwId) && dwType != UNIT_PLAYER)
 	{
@@ -1505,6 +1756,11 @@ void __fastcall PlrTradeRemoveItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 		return;
 	}
 	hOther = SUnitFind(ptGame, UNIT_PLAYER, dwId);
+	if (!hOther)
+	{
+		SCmdSendTradeEvent(SUnitGetClient(hUnit), 12);
+		return;
+	}
 	dwItemId = hItem->dwId;
 	for (ptEntry = PlrTradeGetItemsI(hUnit); ptEntry; ptEntry = ptEntry->pNext)
 	{
@@ -1518,8 +1774,28 @@ void __fastcall PlrTradeRemoveItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 				while (ptEntry)
 					ptEntry = ptEntry->pNext;
 			}
-			return;
+			break;
 		}
+	}
+	ptPlayerInfo1 = (PLRINFO *)D2CommonUnitGetPlrInfo(hUnit);
+	ptPlayerInfo2 = (PLRINFO *)D2CommonUnitGetPlrInfo(hOther);
+	hTrade1 = ptPlayerInfo1->hTrade;
+	hTrade2 = ptPlayerInfo2->hTrade;
+	dwTick = GetTickCount() + 10000;
+	hTrade1->dwChangeTick = dwTick;
+	hTrade2->dwChangeTick = dwTick;
+	SCmdSendTradeEvent(SUnitGetClient(hUnit), 14);
+	SCmdSendTradeEvent(SUnitGetClient(hOther), 14);
+	if (ptPlayerInfo1->dwTradeState == 4 || ptPlayerInfo2->dwTradeState == 4)
+	{
+		SCmdSendTradeGold(SUnitGetClient(hUnit), 0, 0);
+		SCmdSendTradeGold(SUnitGetClient(hUnit), 0, 1);
+		SCmdSendTradeGold(SUnitGetClient(hOther), 0, 0);
+		SCmdSendTradeGold(SUnitGetClient(hOther), 0, 1);
+		SCmdSendTradeEvent(SUnitGetClient(hUnit), 6);
+		SCmdSendTradeEvent(SUnitGetClient(hOther), 6);
+		ptPlayerInfo1->dwTradeState = 3;
+		ptPlayerInfo2->dwTradeState = 3;
 	}
 }
 
@@ -1562,7 +1838,7 @@ int __fastcall PlrTradeCanAddItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 				return 0;
 			if ((hUnit->dwFlags & 8388608) || (hOther->dwFlags & 8388608))
 				return 0;
-		#line 2538
+		#line 3640
 			D2ASSERT(ptPlayerInfo1->hTrade != NULL);
 			nResult = 1;
 			if (ptPlayerInfo1->dwTradeState == 4)
@@ -1594,7 +1870,9 @@ int __fastcall PlrTradeCanAddItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 					if (ITEMSFindByType(hOther, ptItemStats->code))
 						nResult = 0;
 				}
+#line 3668
 				else if (D2CommonITEMSDataTestFlags(hItem, 4096))
+#line 2570
 					nResult = 0; }
 			hUnit->dwFlags |= 4194304;
 			ptPlayerInfo1->dwTradeState = 7;
@@ -1614,9 +1892,16 @@ int __fastcall PlrTradeCanAddItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 BOOL __fastcall PlrTradeIsFree(GAME *ptGame, UNIT *hUnit)
 {
 	DWORD dwType, dwId;
+	void *hNode;
 
 	if (SUnitGetInteract(hUnit, &dwType, &dwId) && dwType == UNIT_PLAYER)
-		return FALSE;
+	{
+		for (hNode = D2CommonINVENTORYGetCategoryListHead(hUnit->ptInventory); hNode; hNode = (void *)D2CommonINVENTORYNodeGetNext(hNode))
+		{
+			if (D2CommonINVENTORYNodeGetCategory(hNode) == 2)
+				return FALSE;
+		}
+	}
 	return TRUE;
 }
 
@@ -1632,6 +1917,7 @@ BOOL __fastcall PlrTradeIsTrading(GAME *ptGame, UNIT *hUnit)
 void __fastcall PlrTradeUpdate(GAME *ptGame, UNIT *hUnit)
 {
 	PLRINFO *ptPlayerInfo;
+	PLRTRADE *hTrade;
 
 	ptPlayerInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hUnit);
 	if ((int)ptPlayerInfo->dwTradeState <= 4)
@@ -1642,14 +1928,32 @@ void __fastcall PlrTradeUpdate(GAME *ptGame, UNIT *hUnit)
 		EventAdd(ptGame, hUnit, 13, ptGame->nFrame + 1);
 		return;
 	}
+	hTrade = ptPlayerInfo->hTrade;
 	if (ptPlayerInfo->dwTradeState == 8)
 	{
 		hUnit->dwFlags &= ~4194304;
+		if (hTrade->dwChangeTick)
+		{
+			ptPlayerInfo->dwTradeState = 11;
+			EventAdd(ptGame, hUnit, 13, ptGame->nFrame + 125);
+			return;
+		}
 		ptPlayerInfo->dwTradeState = 3;
 		return;
 	}
 	switch (ptPlayerInfo->dwTradeState)
 	{
+	case 11:
+		if (hTrade->dwChangeTick < GetTickCount())
+		{
+			ptPlayerInfo->dwTradeState = 3;
+			hUnit->dwFlags &= ~12582912;
+			hTrade->dwChangeTick = 0;
+			SCmdSendTradeEvent(SUnitGetClient(hUnit), 15);
+			return;
+		}
+		EventAdd(ptGame, hUnit, 13, ptGame->nFrame + 25);
+		break;
 	case 9:
 		ptPlayerInfo->dwTradeState = 10;
 		EventAdd(ptGame, hUnit, 13, ptGame->nFrame + 1);

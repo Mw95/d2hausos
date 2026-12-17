@@ -133,7 +133,6 @@ static PASSIVEMOD sgtApplyPassiveModTbl[] =
 	{ 152, 1, 4, SkillsItemFlagOne, 5, 0 },
 	{ STAT_REANIMATE, 1, 5, SkillsItemReanimate, 5, 0 },
 };
-static int sgnApplyPassiveModTblSize = sizeof(sgtApplyPassiveModTbl) / sizeof(sgtApplyPassiveModTbl[0]);
 
 static PASSIVEMOD sgtRemovePassiveModTbl[] =
 {
@@ -177,7 +176,7 @@ BOOL __fastcall SkillsItemRestoreLifeMana(GAME *ptGame, UNIT *hUnit, UNIT *hItem
 
 	nMax = D2CommonStatsUnitCalcMaxHp(hUnit);
 	nDelta = nMax * 35 / 100;
-#line 254
+#line 261
 	D2ASSERT(nDelta);
 	nAdd = SkillsBloodGolemHeal(ptGame, hUnit, nDelta);
 	if (D2CommonStatsUnitGetValue(hUnit, STAT_HITPOINTS) + nAdd > nMax)
@@ -212,7 +211,7 @@ BOOL __fastcall SkillsItemOnItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem, UNIT *h
 	DWORD hNode;
 
 	hInventory = hUnit->ptInventory;
-#line 125
+#line 130
 	D2ASSERT(hInventory);
 	for (hNode = (DWORD)D2CommonINVENTORYGetCategoryListHead(hInventory); hNode; hNode = D2CommonINVENTORYNodeGetNext(hNode))
 	{
@@ -220,7 +219,9 @@ BOOL __fastcall SkillsItemOnItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem, UNIT *h
 		{
 			if (PlrTradeIsTrading(ptGame, hUnit))
 				return FALSE;
+#line 397
 			if (D2CommonITEMSDataTestFlags(hTarget, 16))
+#line 138
 				return FALSE;
 			ITEMSModeMarkHandItem(hUnit, hTarget);
 			return TRUE;
@@ -240,10 +241,10 @@ BOOL __fastcall SkillsItemInteract(GAME *ptGame, UNIT *hUnit, UNIT *hItem, UNIT 
 			return FALSE;
 		SUnitResetInteract(hUnit);
 		ITEMSModeResetBookSkills(ptGame, hUnit);
-		SCmdSendTradeEvent(SUnitGetClient(hUnit), 15);
+		SCmdSendTradeEvent(SUnitGetClient(hUnit), 17);
 	}
 	SUnitSetInteract(hUnit, UNIT_ITEM, hItem->dwId);
-	SCmdSendTradeEvent(SUnitGetClient(hUnit), 19);
+	SCmdSendTradeEvent(SUnitGetClient(hUnit), 21);
 	ITEMSModeResetBookSkills(ptGame, hUnit);
 	return FALSE;
 }
@@ -357,7 +358,7 @@ BOOL __fastcall SkillsItemHealPotion(GAME *ptGame, UNIT *hUnit, UNIT *hItem, UNI
 	int nFrames;
 
 	ptItemStats = (ITEMSTXT *)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 607
+#line 620
 	D2ASSERT(ptItemStats);
 	dwPoints = 0;
 	switch (ptItemStats->code)
@@ -424,7 +425,7 @@ BOOL __fastcall SkillsItemManaPotion(GAME *ptGame, UNIT *hUnit, UNIT *hItem, UNI
 	int nFrames;
 
 	ptItemStats = (ITEMSTXT *)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 708
+#line 721
 	D2ASSERT(ptItemStats);
 	dwPoints = 0;
 	switch (ptItemStats->code)
@@ -485,14 +486,15 @@ static __inline void SkillsItemResetInUse(UNIT *hUnit, UNIT *hItem)
 	DWORD hNode;
 	UNIT *hOther;
 
-#line 144
+#line 149
 	D2ASSERT(hUnit);
 	hInventory = hUnit->ptInventory;
-#line 147
+#line 152
 	D2ASSERT(hInventory);
 	for (hNode = (DWORD)D2CommonINVENTORYGetCategoryListHead(hInventory); hNode; hNode = D2CommonINVENTORYNodeGetNext(hNode))
 	{
 		hOther = (UNIT *)D2CommonINVENTORYNodeGetKeyA(hNode);
+#line 157
 		if (D2CommonITEMSDataTestFlags(hOther, ITEMFLAG_INUSE))
 		{
 			D2CommonITEMSDataSetFlags(hOther, ITEMFLAG_INUSE, FALSE);
@@ -510,20 +512,24 @@ BOOL __fastcall SkillsItemUseSpell(GAME *ptGame, UNIT *hUnit, UNIT *hItem, UNIT 
 	int nSkill;
 	BOOL bResult;
 
-#line 797
+#line 821
 	D2ASSERT(sgnItemSpellTblSize <= NUM_SPELLFUNCOFFSETS);
+#line 827
 	if (D2CommonITEMSGetType(hItem) == ITEMTYPE_TOME)
+#line 823
 	{
 		ptBookMods = (BOOKSTXT *)D2CommonItemTblsGetBook(D2CommonITEMSDataGetMagicSuffixAt(hItem, 0));
-#line 805
+#line 829
 		D2ASSERT(ptBookMods);
 		nSpellOffset = ptBookMods->spelloffset;
 		nSkill = ptBookMods->skillbookoffset;
 	}
+#line 832
 	else if (D2CommonITEMSGetType(hItem) == ITEMTYPE_SCROLL)
+#line 834
 	{
 		ptBookMods = (BOOKSTXT *)D2CommonItemTblsGetBook(D2CommonITEMSDataGetMagicSuffixAt(hItem, 0));
-#line 810
+#line 834
 		D2ASSERT(ptBookMods);
 		nSpellOffset = ptBookMods->spelloffset;
 		nSkill = ptBookMods->skillscrolloffset;
@@ -531,7 +537,7 @@ BOOL __fastcall SkillsItemUseSpell(GAME *ptGame, UNIT *hUnit, UNIT *hItem, UNIT 
 	else
 	{
 		ptItemStats = (ITEMSTXT *)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 815
+#line 839
 		D2ASSERT(ptItemStats);
 		nSpellOffset = ptItemStats->spelloffset;
 		nSkill = -1;
@@ -540,7 +546,7 @@ BOOL __fastcall SkillsItemUseSpell(GAME *ptGame, UNIT *hUnit, UNIT *hItem, UNIT 
 	{
 		if (sgtItemSpellTbl[nSpellOffset].dwUseInit && !D2CommonITEMSDataTestFlags(hItem, ITEMFLAG_INUSE))
 		{
-#line 821
+#line 845
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgtItemSpellTbl[nSpellOffset].pfnSpellInit),
 				"sgtItemSpellTbl[nSpellOffset].pfnSpellInit");
 			if (!sgtItemSpellTbl[nSpellOffset].pfnSpellInit(ptGame, hUnit, hItem, NULL, dwX, dwY, nSkill, sgtItemSpellTbl[nSpellOffset].dwParam))
@@ -548,7 +554,7 @@ BOOL __fastcall SkillsItemUseSpell(GAME *ptGame, UNIT *hUnit, UNIT *hItem, UNIT 
 			return FALSE;
 		}
 		D2CommonITEMSDataSetFlags(hItem, ITEMFLAG_INUSE, TRUE);
-#line 828
+#line 852
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgtItemSpellTbl[nSpellOffset].pfnSpell),
 			"sgtItemSpellTbl[nSpellOffset].pfnSpell");
 		bResult = sgtItemSpellTbl[nSpellOffset].pfnSpell(ptGame, hUnit, hItem, hTarget, dwX, dwY, nSkill, sgtItemSpellTbl[nSpellOffset].dwParam);
@@ -599,7 +605,7 @@ WORD __fastcall SkillsItemAttackerTakesLightDmg(GAME *ptGame, UNIT *hUnit, UNIT 
 
 WORD __fastcall SkillsItemKnockback(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nRow, DAMAGE *ptDamage, DWORD dwUnused4)
 {
-	return 8;
+	return hTarget ? 8 : 0;
 }
 
 WORD __fastcall SkillsItemAddClassSkills(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nRow, DAMAGE *ptDamage, DWORD dwUnused4)
@@ -622,12 +628,12 @@ WORD __fastcall SkillsItemAddClassSkills(GAME *ptGame, UNIT *hUnit, UNIT *hTarge
 		else
 			dwLevels = D2CommonStatsGetTotalValue(hTarget, nStat);
 		if (dwLevels)
-			SkillsItemAddSkillLevels(hUnit, (int)dwLevels, FALSE, 0);
+			SkillsItemAddSkillLevels(hUnit, (int)dwLevels, 0, 0, 0);
 	}
 	return 0;
 }
 
-void __fastcall SkillsItemAddSkillLevels(UNIT *hUnit, int nLevels, BOOL fByType, BYTE bEType)
+void __fastcall SkillsItemAddSkillLevels(UNIT *hUnit, int nLevels, DWORD dwFlags, BYTE bEType, BYTE bClass)
 {
 	void *hSkillInfo;
 	SKILLSTXT *ptSkill;
@@ -637,7 +643,7 @@ void __fastcall SkillsItemAddSkillLevels(UNIT *hUnit, int nLevels, BOOL fByType,
 	BOOL fAdd;
 
 	hSkillInfo = hUnit->field_c8;
-#line 169
+#line 173
 	D2ASSERT(hSkillInfo);
 	for (hSkill = D2CommonSkillsHeadGetFirst(hSkillInfo); hSkill; hSkill = hNext)
 	{
@@ -649,16 +655,18 @@ void __fastcall SkillsItemAddSkillLevels(UNIT *hUnit, int nLevels, BOOL fByType,
 		if (!D2CommonSkillsTestIdFlag(nSkillId))
 			fAdd = FALSE;
 		ptSkill = (SKILLSTXT *)D2CommonDataTblsGetSkill(nSkillId);
-#line 192
+#line 195
 		D2ASSERT(ptSkill);
-		if ((!fByType || ptSkill->EType == bEType) && fAdd)
+		if ((dwFlags & 1) && ptSkill->EType != bEType)
+			fAdd = FALSE;
+		if ((!(dwFlags & 2) || ptSkill->skillpage == bClass + 1) && fAdd)
 		{
 			D2CommonSkillsAdjustBonusByKey(hUnit, nSkillId, nLevels);
 			D2CommonSkillsCalcNodeLevel(hUnit, hSkill, 0);
 		}
 	}
 	if (hUnit->eType == UNIT_PLAYER)
-		SCmdSendCmd93(SUnitGetClient(hUnit), hUnit->dwId, (BYTE)nLevels, bEType, FALSE, 0);
+		SCmdSendCmd93(SUnitGetClient(hUnit), hUnit->dwId, (BYTE)nLevels, bEType, dwFlags & 2, bClass);
 }
 
 WORD __fastcall SkillsItemAddSingleSkill(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nRow, DAMAGE *ptDamage, DWORD dwUnused4)
@@ -688,7 +696,9 @@ WORD __fastcall SkillsItemAddSingleSkill(GAME *ptGame, UNIT *hUnit, UNIT *hTarge
 	if (!dwValue)
 		return 0;
 	dwClass = hUnit->dwClassId;
+#line 1111
 	switch (D2CommonITEMSGetType(hTarget))
+#line 236
 	{
 	case 24:
 		if (dwClass != 3)
@@ -830,7 +840,7 @@ WORD __fastcall SkillsItemAddFireSkills(GAME *ptGame, UNIT *hUnit, UNIT *hTarget
 		} else
 			dwLevels = D2CommonStatsGetTotalValue(hTarget, nStat);
 		if (dwLevels)
-			SkillsItemAddSkillLevels(hUnit, (int)dwLevels, TRUE, 1);
+			SkillsItemAddSkillLevels(hUnit, (int)dwLevels, 1, 1, 0);
 	}
 	return 0;
 }
@@ -915,7 +925,7 @@ WORD __fastcall SkillsItemKickDamage(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, i
 	dwKick = D2CommonStatsGetTotalValue(hUnit, STAT_KICKDAMAGE);
 	if (hUnit->eType != UNIT_PLAYER || !D2CommonUnitGetSkillThirdCached(hUnit))
 		return 0;
-#line 1310
+#line 1414
 	D2ASSERT(ptDamage);
 	ptDamage->nPhysicalDamage += (int)(dwKick << 8);
 	return 0;
@@ -965,7 +975,7 @@ WORD __fastcall SkillsItemApplyPassiveMods(GAME *ptGame, UNIT *hUnit, UNIT *hTar
 	if (nEvent == 3)
 		D2CommonUnitApplyPrimaryWeaponSwap(hUnit);
 	wResult = 0;
-	for (i = 0; i < sgnApplyPassiveModTblSize; i++)
+	for (i = 0; i < (int)(sizeof(sgtApplyPassiveModTbl) / sizeof(sgtApplyPassiveModTbl[0])); i++)
 	{
 		if (sgtApplyPassiveModTbl[i].nEvent != nEvent)
 			continue;
@@ -973,9 +983,10 @@ WORD __fastcall SkillsItemApplyPassiveMods(GAME *ptGame, UNIT *hUnit, UNIT *hTar
 			continue;
 		if ((sgtApplyPassiveModTbl[i].nOwner == 2 && (int)D2CommonStatsGetTotalValue(hTarget, sgtApplyPassiveModTbl[i].nStat) > 0) || (sgtApplyPassiveModTbl[i].nOwner == 1 && (int)D2CommonStatsGetTotalValue(hUnit, sgtApplyPassiveModTbl[i].nStat) > 0))
 		{
-#line 1385
-			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgtApplyPassiveModTbl[i].pFunc),
-				"sgtApplyPassiveModTbl[i].pFunc");
+#line 1529
+			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgtApplyPassiveModTbl[i].pFunc), "sgtApplyPassiveModTbl[i].pFunc");
+#line 1047
+#line 1047
 			wResult |= sgtApplyPassiveModTbl[i].pFunc(ptGame, hUnit, hTarget, i, ptDamage, dwUnused4);
 		}
 	}
@@ -1008,7 +1019,7 @@ WORD __fastcall SkillsItemRemoveClassSkills(GAME *ptGame, UNIT *hUnit, UNIT *hTa
 		else
 			dwLevels = D2CommonStatsGetTotalValue(hTarget, nStat);
 		if (dwLevels)
-			SkillsItemAddSkillLevels(hUnit, -(int)dwLevels, FALSE, 0);
+			SkillsItemAddSkillLevels(hUnit, -(int)dwLevels, 0, 0, 0);
 	}
 	return 0;
 }
@@ -1103,7 +1114,7 @@ WORD __fastcall SkillsItemRemoveFireSkills(GAME *ptGame, UNIT *hUnit, UNIT *hTar
 		} else
 			dwLevels = D2CommonStatsGetTotalValue(hTarget, nStat);
 		if (dwLevels)
-			SkillsItemAddSkillLevels(hUnit, -(int)dwLevels, TRUE, 1);
+			SkillsItemAddSkillLevels(hUnit, -(int)dwLevels, 1, 1, 0);
 	}
 	return 0;
 }
@@ -1120,7 +1131,7 @@ void __fastcall SkillsItemRemovePassiveMods(GAME *ptGame, UNIT *hUnit, UNIT *hIt
 		{
 			if ((int)D2CommonStatsGetTotalValue(hUnit, sgtRemovePassiveModTbl[i].nStat) > 0)
 			{
-#line 1524
+#line 1712
 				D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgtRemovePassiveModTbl[i].pFunc),
 					"sgtRemovePassiveModTbl[i].pFunc");
 				sgtRemovePassiveModTbl[i].pFunc(ptGame, hUnit, hItem, (int)i, NULL, 0);
@@ -1130,7 +1141,7 @@ void __fastcall SkillsItemRemovePassiveMods(GAME *ptGame, UNIT *hUnit, UNIT *hIt
 		{
 			if ((int)D2CommonStatsGetTotalValue(hItem, sgtRemovePassiveModTbl[i].nStat) > 0)
 			{
-#line 1529
+#line 1717
 				D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgtRemovePassiveModTbl[i].pFunc),
 					"sgtRemovePassiveModTbl[i].pFunc");
 				sgtRemovePassiveModTbl[i].pFunc(ptGame, hUnit, hItem, (int)i, NULL, 0);
@@ -1150,25 +1161,29 @@ BOOL __fastcall SkillsItemUseBook(GAME *ptGame, UNIT *hUnit, int nSkillId)
 	int nY;
 
 	hInventory = hUnit->ptInventory;
-#line 1558
+#line 1746
 	D2ASSERT(hInventory);
 	for (hNode = (DWORD)D2CommonINVENTORYGetCategoryListHead(hInventory); hNode; hNode = D2CommonINVENTORYNodeGetNext(hNode))
 	{
 		hItem = (UNIT *)D2CommonINVENTORYNodeGetKeyA(hNode);
+#line 1753
 		if (D2CommonITEMSGetType(hItem) == ITEMTYPE_TOME)
+#line 1751
 		{
 			pSuffix = (BOOKSTXT *)D2CommonItemTblsGetBook(D2CommonITEMSDataGetMagicSuffixAt(hItem, 0));
-#line 1567
+#line 1755
 			D2ASSERT(pSuffix);
 			if (pSuffix->skillbookoffset != nSkillId)
 				continue;
 			if (D2CommonStatsUnitGetValue(hItem, STAT_QUANTITY) <= 0)
 				continue;
 		}
+#line 1760
 		else if (D2CommonITEMSGetType(hItem) == ITEMTYPE_SCROLL)
+#line 1762
 		{
 			pSuffix = (BOOKSTXT *)D2CommonItemTblsGetBook(D2CommonITEMSDataGetMagicSuffixAt(hItem, 0));
-#line 1574
+#line 1762
 			D2ASSERT(pSuffix);
 			if (pSuffix->skillscrolloffset != nSkillId)
 				continue;
@@ -1191,9 +1206,9 @@ BOOL __fastcall SkillsItemUseBook(GAME *ptGame, UNIT *hUnit, int nSkillId)
 
 BOOL __fastcall SkillsItemStart(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nLevel)
 {
-#line 1605
+#line 1793
 	D2ASSERT(nSkillId >= SKILL_ITEM_START);
-#line 1606
+#line 1794
 	D2ASSERT(nSkillId - SKILL_ITEM_START < NUM_ITEM_SKILLS);
 	return TRUE;
 }
@@ -1202,15 +1217,15 @@ BOOL __fastcall SkillsItemUse(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nLe
 {
 	DWORD i;
 
-#line 1616
+#line 1804
 	D2ASSERT(nSkillId >= SKILL_ITEM_START);
-#line 1617
+#line 1805
 	D2ASSERT(nSkillId - SKILL_ITEM_START < NUM_ITEM_SKILLS);
 	for (i = 0; i < sgnItemSkillTblSize; i++)
 	{
 		if (sgtItemSkillTbl[i].nSkillId == nSkillId)
 		{
-#line 1621
+#line 1809
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgtItemSkillTbl[i].pfnSkill), "sgtItemSkillTbl[i].pfnSkill");
 			sgtItemSkillTbl[i].pfnSkill(ptGame, hUnit, nSkillId);
 			return TRUE;

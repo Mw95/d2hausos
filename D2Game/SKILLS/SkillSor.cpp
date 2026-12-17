@@ -464,7 +464,7 @@ BOOL __fastcall SkillsHydra(GAME *ptGame, UNIT *hUnit, int nLevel)
 			if (((MONSTERDATA *)hPet->uTypeData)->ptAi)
 				AiSetParams(((MONSTERDATA *)hPet->uTypeData)->ptAi, nEnd, -666, -666);
 			if (hUnit->eType == UNIT_MONSTER)
-				SUnitSetAlignment(hPet, 2);
+				SUnitSetAlignment(hPet, 2, TRUE);
 		}
 	}
 	return bResult;
@@ -498,6 +498,7 @@ void __fastcall SkillsChargedBoltModify(UNIT *hMissile, DWORD dwArg)
 	{
 		nRange = 77;
 		D2CommonMissileSetRange(hMissile, nRange);
+		D2CommonMissileSetRangeLeft(hMissile, nRange);
 	}
 	ptPath = hMissile->ptPath;
 	D2CommonSeedSet(&hMissile->tSeed, D2CommonPathGetTargetXRaw((DWORD)ptPath) + dwArg);
@@ -529,7 +530,7 @@ BOOL __fastcall SkillsChargedBolt(GAME *ptGame, UNIT *hUnit, int nLevel)
 		tCreateMissile.dwModifyArg = (DWORD)i;
 		if (SkillsGetTargetSpot(ptGame, hUnit, &tCreateMissile.nDX, &tCreateMissile.nDY))
 		{
-#line 718
+#line 719
 			D2ASSERT(tCreateMissile.nDX && tCreateMissile.nDY);
 			MissilesCreate(ptGame, &tCreateMissile);
 		}
@@ -701,7 +702,7 @@ BOOL __fastcall SkillsStaticField(GAME *ptGame, UNIT *hUnit, int nLevel)
 	nX = (int)D2CommonUnitGetX(hUnit);
 	nY = (int)D2CommonUnitGetY(hUnit);
 	ptSkill = (SKILLSTXT *)D2CommonDataTblsGetSkill(SKILL_STATIC_FIELD);
-#line 956
+#line 957
 	D2ASSERT(ptSkill);
 	nRange = D2CommonSkillsCalcParamOneByLevel(SKILL_STATIC_FIELD, nLevel);
 	nPercent = ptSkill->Param[3];
@@ -831,7 +832,7 @@ void __fastcall SkillsEnergyShieldAbsorb(UNIT *hAttacker, UNIT *hUnit, DAMAGE *p
 	else
 	{
 		ptDamage->nTotalDamage += (nCost - nMana) / 2;
-#line 1154
+#line 1155
 		D2WARN(ptDamage->nTotalDamage >= 0);
 		nMana = 0;
 	}
@@ -906,14 +907,14 @@ static SKILLCHART sgptSkillChart[NUM_SORCERESS_SKILLS] =
 
 BOOL __fastcall SkillsSorStart(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nLevel)
 {
-#line 1292
-	D2ASSERT(nSkillId >= SKILL_SORCERESS_START);
 #line 1293
+	D2ASSERT(nSkillId >= SKILL_SORCERESS_START);
+#line 1294
 	D2ASSERT(nSkillId - SKILL_SORCERESS_START < NUM_SORCERESS_SKILLS);
 	if (!SkillsHasMana(hUnit))
 		return FALSE;
 	if (sgptSkillChart[nSkillId - SKILL_SORCERESS_START].pfnStart) {
-#line 1300
+#line 1301
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptSkillChart[nSkillId - SKILL_SORCERESS_START].pfnStart), "sgptSkillChart[ nSkillId - SKILL_SORCERESS_START ].pfnStart");
 		if (sgptSkillChart[nSkillId - SKILL_SORCERESS_START].pfnStart(ptGame, hUnit, nLevel))
 			SkillsUseMana(hUnit);
@@ -923,7 +924,7 @@ BOOL __fastcall SkillsSorStart(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nL
 	return TRUE;
 
 }
-#line 1307
+#line 1308
 
 BOOL __fastcall SkillsSorUse(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel)
 {
@@ -931,13 +932,13 @@ BOOL __fastcall SkillsSorUse(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel
 	int nSorSkillId;
 
 	nSorSkillId = nSkillId - SKILL_SORCERESS_START;
-#line 1320
-	D2ASSERT(nSorSkillId >= 0);
 #line 1321
+	D2ASSERT(nSorSkillId >= 0);
+#line 1322
 	D2ASSERT(nSorSkillId < NUM_SORCERESS_SKILLS);
 	if (sgptSkillChart[nSorSkillId].pfnUse)
 	{
-#line 1325
+#line 1326
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptSkillChart[nSorSkillId].pfnUse), "sgptSkillChart[nSorSkillId].pfnUse");
 		if (sgptSkillChart[nSorSkillId].pfnUse(ptGame, hUnit, nLevel))
 		{

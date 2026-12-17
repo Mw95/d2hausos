@@ -70,7 +70,7 @@ BOOL __fastcall DdSpriteDrawUnitBlocks(D2DDTILE *ptTile, int nX, int nY, DWORD d
 	int nPartY;
 	BOOL fFound = FALSE;
 
-	if (D2CMPTileCacheLoadTile(ptTile, 1))
+	if (D2CMPTileCacheLoadTile(ptTile, 1, 0))
 	{
 		nRightBound = gnBufferWidth;
 		nLeftBound = -32;
@@ -109,7 +109,7 @@ BOOL __fastcall DdSpriteDrawWallShaded(D2DDTILE *ptTile, int nX, int nY, const B
 	DDBLENDPAIR tBlend;
 
 	fFound = FALSE;
-	if (D2CMPTileCacheLoadTile(ptTile, 1))
+	if (D2CMPTileCacheLoadTile(ptTile, 1, 0))
 	{
 		nRightBound = gnBufferWidth;
 		nLeftBound = -32;
@@ -157,7 +157,7 @@ BOOL __fastcall DdSpriteDrawWallLow(D2DDTILE *ptTile, int nX, int nY, const BYTE
 	DDBLENDPAIR tBlend;
 
 	fFound = FALSE;
-	if (D2CMPTileCacheLoadTile(ptTile, 1))
+	if (D2CMPTileCacheLoadTile(ptTile, 1, 0))
 	{
 		nRightBound = gnBufferWidth;
 		nLeftBound = -32;

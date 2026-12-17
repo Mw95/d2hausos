@@ -35,10 +35,11 @@ void __fastcall D2SoundSmpStartThread(void)
 {
 	DWORD dwThreadId;
 
-#line 188
+#line 191
 	D2ASSERT(!sghThreadHandle);
 	sghThreadEvent = CreateEventA(NULL, TRUE, FALSE, NULL);
 	sghThreadHandle = CreateThread(NULL, 0, D2SoundSmpThreadProc, NULL, 0, &dwThreadId);
+	FogThreadNotify(dwThreadId, sghThreadHandle);
 }
 
 static DWORD WINAPI D2SoundSmpThreadProc(LPVOID pParameter)
@@ -129,6 +130,7 @@ static DWORD WINAPI D2SoundSmpThreadProc(LPVOID pParameter)
 		}
 		LeaveCriticalSection(&sgtCriticalSection);
 	}
+	FogThreadEnd(0);
 	return 0;
 }
 
@@ -153,7 +155,7 @@ BOOL __fastcall D2SoundSmpWrite(D2SAMPLE *ptSample, DWORD dwReadOffset, DWORD dw
 	BYTE *pbWrite;
 	DWORD dwCount;
 
-#line 221
+#line 227
 	D2ASSERT(ptSample && ptSample->ptSoundBuffer && ptSample->pbRawData && dwWriteLength);
 	EnterCriticalSection(&sgtCriticalSection);
 	dwLocked = dwWriteLength;
@@ -209,7 +211,7 @@ BOOL __fastcall D2SoundSmpRestore(D2SAMPLE *ptSample)
 	DWORD dwStatus;
 	HRESULT hResult;
 
-#line 290
+#line 296
 	D2ASSERT(ptSample->ptSoundBuffer);
 	EnterCriticalSection(&sgtCriticalSection);
 	hResult = ptSample->ptSoundBuffer->GetStatus(&dwStatus);
@@ -242,7 +244,7 @@ BOOL __fastcall D2SoundSmpClearBuffer(IDirectSoundBuffer *ptSoundBuffer, DWORD d
 {
 	void *pbLocked = NULL;
 
-#line 331
+#line 337
 	D2ASSERT(ptSoundBuffer);
 	EnterCriticalSection(&sgtCriticalSection);
 	if (FAILED(ptSoundBuffer->Lock(dwOffset, dwBytes, &pbLocked, &dwBytes, NULL, NULL, 0)))
@@ -264,12 +266,12 @@ D2SAMPLE * __fastcall D2SoundSmpCreate(DWORD dwFlags)
 		return NULL;
 	if ((dwFlags & SAMPLE_3D) && (dwFlags & SAMPLE_STEREO))
 		return NULL;
-#line 461
+#line 467
 	ptSample = (D2SAMPLE *)D2ALLOC2(sizeof(D2SAMPLE));
 	memset(ptSample, 0, sizeof(D2SAMPLE));
 	if (!D2SoundSmpCreateBuffer(ptSample, dwFlags))
 	{
-#line 468
+#line 474
 		D2FREE2(ptSample);
 		return NULL;
 	}
@@ -362,13 +364,13 @@ static inline void D2SoundSmpReleaseBuffer(D2SAMPLE *ptSample)
 
 void __fastcall D2SoundSmpFree(D2SAMPLE *ptSample)
 {
-#line 517
+#line 523
 	D2ASSERT(ptSample);
 	EnterCriticalSection(&sgtCriticalSection);
 	D2SoundSmpReleaseBuffer(ptSample);
 	D2SoundUtilListRemove(&gptSamples, ptSample);
 	LeaveCriticalSection(&sgtCriticalSection);
-#line 529
+#line 535
 	D2FREE2(ptSample);
 }
 
@@ -376,9 +378,9 @@ void __fastcall D2SoundSmpReset(D2SAMPLE *ptSample)
 {
 	DWORD dwFlags;
 
-#line 538
+#line 544
 	D2ASSERT(ptSample && ptSample->ptSoundBuffer);
-#line 539
+#line 545
 	D2ASSERT(!ptSample->hStreamFile);
 	EnterCriticalSection(&sgtCriticalSection);
 	if (D2SoundKeepsSoundBuffers())
@@ -418,12 +420,12 @@ BOOL __fastcall D2SoundSmpSetWave(D2SAMPLE *ptSample, void *pbWaveData, DWORD dw
 	DWORD dwRawSize;
 	BYTE *pbRawData;
 
-#line 587
+#line 593
 	D2ASSERT(ptSample && ptSample->ptSoundBuffer && pbWaveData && dwWaveSize);
 	EnterCriticalSection(&sgtCriticalSection);
 	dwRawSize = dwWaveSize;
 	pbRawData = (BYTE *)D2SoundUtilParseWave(pbWaveData, &dwRawSize, &tFormat);
-#line 595
+#line 601
 	D2ASSERT(ptSample->dwLoopBlockStart < dwRawSize);
 	ptSample->dwRawSize = dwRawSize;
 	ptSample->pbRawData = pbRawData;
@@ -439,7 +441,7 @@ BOOL __fastcall D2SoundSmpSetWave(D2SAMPLE *ptSample, void *pbWaveData, DWORD dw
 
 BOOL __fastcall D2SoundSmpPlay(D2SAMPLE *ptSample)
 {
-#line 621
+#line 627
 	D2ASSERT(ptSample);
 	EnterCriticalSection(&sgtCriticalSection);
 	if (FAILED(ptSample->ptSoundBuffer->Play(0, 0, DSBPLAY_LOOPING)))
@@ -454,7 +456,7 @@ BOOL __fastcall D2SoundSmpPlay(D2SAMPLE *ptSample)
 
 void __fastcall D2SoundSmpStop(D2SAMPLE *ptSample)
 {
-#line 646
+#line 652
 	D2ASSERT(ptSample && ptSample->ptSoundBuffer);
 	EnterCriticalSection(&sgtCriticalSection);
 	if (ptSample->hStreamFile)
@@ -466,7 +468,7 @@ void __fastcall D2SoundSmpStop(D2SAMPLE *ptSample)
 
 BOOL __fastcall D2SoundSmpIsPlaying(D2SAMPLE *ptSample)
 {
-#line 665
+#line 671
 	D2ASSERT(ptSample && ptSample->ptSoundBuffer);
 	return ptSample->fPlaying;
 }
@@ -475,7 +477,7 @@ BOOL __fastcall D2SoundSmpIsBufferPlaying(D2SAMPLE *ptSample)
 {
 	DWORD dwStatus;
 
-#line 676
+#line 682
 	D2ASSERT(ptSample && ptSample->ptSoundBuffer);
 	EnterCriticalSection(&sgtCriticalSection);
 	if (FAILED(ptSample->ptSoundBuffer->GetStatus(&dwStatus)))
@@ -493,7 +495,7 @@ HRESULT __fastcall D2SoundSmpSetVolume(D2SAMPLE *ptSample, int nVolume)
 {
 	int nScaled;
 
-#line 703
+#line 709
 	D2ASSERT(ptSample && ptSample->ptSoundBuffer);
 	ptSample->nVolume = nVolume;
 	nScaled = sgnMasterVolume * nVolume / 255;
@@ -507,7 +509,7 @@ HRESULT __fastcall D2SoundSmpSetVolume(D2SAMPLE *ptSample, int nVolume)
 
 int __fastcall D2SoundSmpGetVolume(D2SAMPLE *ptSample)
 {
-#line 728
+#line 734
 	D2ASSERT(ptSample);
 	return ptSample->nVolume;
 }
@@ -516,7 +518,7 @@ HRESULT __fastcall D2SoundSmpSetPan(D2SAMPLE *ptSample, int nPan)
 {
 	LONG lPan;
 
-#line 739
+#line 745
 	D2ASSERT(ptSample);
 	if (nPan > 128)
 		lPan = (LONG)(__int64)-D2SoundUtilRatioToDecibels(0.0f, 127.0f, (float)(255 - nPan));
@@ -529,7 +531,7 @@ HRESULT __fastcall D2SoundSmpSetPan(D2SAMPLE *ptSample, int nPan)
 
 void __fastcall D2SoundSmpSetPosition(D2SAMPLE *ptSample, float fX, float fY, float fZ)
 {
-#line 758
+#line 764
 	D2ASSERT(ptSample && ptSample->ptSoundBuffer);
 	if (ptSample->dwFlags & SAMPLE_3D)
 		ptSample->pt3DBuffer->SetPosition(fX, fY, fZ, DS3D_IMMEDIATE);
@@ -540,7 +542,7 @@ DWORD __fastcall D2SoundSmpGetStreamPosition(D2SAMPLE *ptSample)
 	DWORD dwStreamPosition;
 	DWORD dwStreamLength;
 
-#line 772
+#line 778
 	D2ASSERT(ptSample);
 	EnterCriticalSection(&sgtCriticalSection);
 	if (ptSample->hStreamFile)
@@ -557,21 +559,21 @@ DWORD __fastcall D2SoundSmpGetStreamPosition(D2SAMPLE *ptSample)
 
 void __fastcall D2SoundSmpSetLoop(D2SAMPLE *ptSample, BOOL fLoop)
 {
-#line 803
+#line 809
 	D2ASSERT(ptSample);
 	ptSample->fLoop = fLoop;
 }
 
 void __fastcall D2SoundSmpSetLoopBlockStart(D2SAMPLE *ptSample, DWORD dwLoopBlockStart)
 {
-#line 814
+#line 820
 	D2ASSERT(ptSample);
 	ptSample->dwLoopBlockStart = dwLoopBlockStart;
 }
 
 void __fastcall D2SoundSmpSetReverbMix(D2SAMPLE *ptSample, float fReverbMix)
 {
-#line 825
+#line 831
 	D2ASSERT(ptSample);
 	ptSample->fReverbMix = fReverbMix;
 	if (!ptSample->ptPropertySet)
@@ -590,7 +592,7 @@ void __fastcall D2SoundSmpSetReverbLevel(D2SAMPLE *ptSample, float fLevel)
 {
 	LONG lValue;
 
-#line 845
+#line 851
 	D2ASSERT(ptSample);
 	if (D2SoundIsEaxOff())
 		fLevel = 0.0f;
@@ -610,7 +612,7 @@ void __fastcall D2SoundSmpSetReverbLevel(D2SAMPLE *ptSample, float fLevel)
 
 BOOL __fastcall D2SoundSmpIsStream(D2SAMPLE *ptSample)
 {
-#line 878
+#line 884
 	D2ASSERT(ptSample);
 	return ptSample->hStreamFile != NULL;
 }
@@ -622,7 +624,7 @@ void __fastcall D2SoundSmpFadeOutMaster(int nDuration)
 
 	if (!D2SoundGetDirectSound())
 		return;
-#line 891
+#line 897
 	D2ASSERT(nDuration > 0);
 	dwVolume = D2SoundSmpGetMasterVolume();
 	dwStep = dwVolume / ((DWORD)nDuration / 20);
@@ -641,7 +643,7 @@ void __fastcall D2SoundSmpFadeOutMaster(int nDuration)
 
 void __fastcall D2SoundSmpFade(D2SAMPLE *ptSample, int nVolume, int nDuration)
 {
-#line 914
+#line 920
 	D2ASSERT(ptSample);
 	if (!D2SoundGetDirectSound())
 		return;
@@ -662,7 +664,7 @@ void __fastcall D2SoundSmpSetMasterVolume(int nVolume)
 		return;
 	if (nVolume == sgnMasterVolume)
 		return;
-#line 941
+#line 947
 	D2ASSERT(nVolume >= MIN_VOLUME && nVolume <= MAX_VOLUME);
 	EnterCriticalSection(&sgtCriticalSection);
 	sgnMasterVolume = nVolume;
@@ -683,7 +685,7 @@ BOOL __fastcall D2SoundSmpPlayStream(D2SAMPLE *ptSample, const char *pszFile, DW
 {
 	HANDLE hFile;
 
-#line 975
+#line 981
 	D2ASSERT(ptSample);
 	if (!FogSafesockOpenStormFile(pszFile, &hFile))
 		return FALSE;
@@ -703,7 +705,7 @@ BOOL __fastcall D2SoundSmpPlayStream(D2SAMPLE *ptSample, const char *pszFile, DW
 
 void __fastcall D2SoundSmpStopStream(D2SAMPLE *ptSample)
 {
-#line 1012
+#line 1018
 	D2ASSERT(ptSample && ptSample->ptSoundBuffer);
 	EnterCriticalSection(&sgtCriticalSection);
 	if (!ptSample->hStreamFile)

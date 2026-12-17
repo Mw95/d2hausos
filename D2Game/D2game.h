@@ -235,7 +235,9 @@ struct WATCHERINFO
 {
  	DWORD		adwStats[10];
  	char		szDescription[128];
- 	DWORD		adwCounts[5];
+ 	DWORD		adwCounts[6];
+ 	DWORD		adwField0C0New[8];
+ 	DWORD		dwField0E0New;
 };
 typedef void (__fastcall *PFNGETWATCHERINFO)(struct WATCHERINFO *ptInfo);
 struct EVENTCALLBACKTABLE
@@ -253,6 +255,7 @@ struct EVENTCALLBACKTABLE
  	void		*pfnReportPlayer;
  	void		*pfnLevelUp;
  	PFNGETWATCHERINFO	pfnGetWatcherInfo;
+ 	void		*fpNewDatabaseGame;
 };
 
 #pragma pack(push, 1)
@@ -401,10 +404,12 @@ struct CLIENT
  	DWORD		dwUnitType;
  	DWORD		dwUnitId;
  	UNIT		*hPlayerUnit;
+ 	DWORD		dwDataRequested;
  	BYTE		*pbBuffer;
  	int			nBufferUsed;
  	DWORD		dwSendDelay;
  	DWORD		dwBufferSent;
+ 	DWORD		dwChecksum;
  	DWORD		dwField150Type;
  	DWORD		dwField150Id;
  	DWORD		dwSentLife;
@@ -423,6 +428,7 @@ struct CLIENT
  	CLIENTNEARUNIT	atNear[55];
  	BYTE		unobserved_36f;
  	DWORD		nNear;
+ 	DWORD		adwField380New[3];
  	DWORD		dwFlags;
  	DWORD		dwTick;
  	BYTE		abHotkeys[8][2];
@@ -436,6 +442,7 @@ struct CLIENT
  	struct CLIENT	*ptSrvNext;
  	struct CLIENT	*ptSrvByNameNext;
  	DWORD		adwPing[16];
+ 	BYTE		unobserved_434[4];
  	__int64		nPingAverage;
  	DWORD		nPings;
  	BYTE		unobserved_40c[4];
@@ -464,6 +471,7 @@ struct GAME : TSHashObject<GAME, HASHKEY_NONE>
 {
  	CRITICAL_SECTION	*ptLock;
  	void		*pMemPool;
+ 	DWORD		dwDatabase;
  	DWORD		field_20;
  	WORD		wGameId;
  	char		szGameName[16];
@@ -474,6 +482,8 @@ struct GAME : TSHashObject<GAME, HASHKEY_NONE>
  	BYTE		bDifficultyLevel;
  	BYTE		bField4a;
  	BYTE		unobserved_04b;
+ 	WORD		wField50New;
+ 	BYTE		unobserved_052[2];
  	DWORD		dwSeed;
  	DWORD		dwObjRegionSeed;
  	DWORD		dwSeedFixed;
@@ -515,6 +525,7 @@ struct GAME : TSHashObject<GAME, HASHKEY_NONE>
  	DWORD		dwMessageTick;
  	void		*pGuildData;
  	TASK		tTask;
+ 	DWORD		dwAbendTest;
 };
 typedef struct GAME GAME, *PTGAME;
 
@@ -541,11 +552,12 @@ struct HPTRACK
 typedef TSExportTableSync<GAME, HASHKEY_NONE> GAMEDATATBL;
 
 typedef void (__fastcall *PFNCLOSEGAME)(WORD wGameId);
-typedef void (__fastcall *PFNGETDATABASECHARACTER)(char *szName, DWORD dwClientId);
-typedef void (__fastcall *PFNSAVEDATABASECHARACTER)(const char *pszName, const char *pszAccount, BYTE *pbData, int nLength, DWORD dwTokenResult);
+typedef void (__fastcall *PFNGETDATABASECHARACTER)(DWORD *pdwDatabase, char *szName, DWORD dwClientId);
+typedef void (__fastcall *PFNSAVEDATABASECHARACTER)(DWORD *pdwDatabase, const char *pszName, const char *pszAccount, BYTE *pbData, int nLength, DWORD dwTokenResult);
 typedef void (__fastcall *PFNENTERGAME)(DWORD dwGameId, char *szName, WORD wClass, DWORD dwLevel, DWORD dwArg);
 typedef BOOL (__fastcall *PFNFINDPLAYERTOKEN)(char *szName, DWORD dwToken, WORD wGameId, char *szAccount, DWORD *pdwResult);
-typedef void (__fastcall *PFNUNLOCKDATABASECHARACTER)(char *szName);
+typedef void (__fastcall *PFNUNLOCKDATABASECHARACTER)(DWORD *pdwDatabase, char *szName);
+typedef DWORD (__fastcall *PFNNEWDATABASEGAME)(void);
 typedef void (__fastcall *PFNCALLBACK28)(char *szName, WORD wClass, DWORD dwLevel, __int64 nExperience, DWORD dwFlags);
 
 #pragma pack(push, 1)
@@ -638,11 +650,11 @@ struct GAMEITEMSTXT
 {
  	BYTE		unobserved_00[46];
  	BYTE		quest;
- 	BYTE		unobserved_2f[65 - 47];
+ 	BYTE		unobserved_2f[63 - 47];
  	BYTE		Transmogrify;
  	BYTE		TMogMin;
  	BYTE		TMogMax;
- 	BYTE		unobserved_44[100 - 68];
+ 	BYTE		unobserved_42[100 - 66];
  	int			gemoffset;
  	DWORD		code;
  	BYTE		unobserved_6c[112 - 108];
@@ -791,12 +803,12 @@ struct MONSTATSTXT
  	BYTE		Skill1Seq[5];
  	BYTE		Skill1Lvl[5];
  	BYTE		unobserved_2c6[713 - 710];
- 	BYTE		DamageResist[3];
- 	BYTE		MagicResist[3];
- 	BYTE		FireResist[3];
- 	BYTE		LightResist[3];
- 	BYTE		ColdResist[3];
- 	BYTE		PoisonResist[3];
+ 	char		DamageResist[3];
+ 	char		MagicResist[3];
+ 	char		FireResist[3];
+ 	char		LightResist[3];
+ 	char		ColdResist[3];
+ 	char		PoisonResist[3];
  	BYTE		unobserved_2db;
  	int			nDamageRegen;
  	BYTE		bLUndead;
@@ -832,6 +844,9 @@ struct MONSTATSTXT
 struct ITEMSTXT
 {
  	BYTE		completed;
+ 	BYTE		bodyloc1;
+ 	BYTE		bodyloc2;
+ 	BYTE		throwable;
  	BYTE		rarity;
  	BYTE		level;
  	BYTE		mindam;
@@ -840,23 +855,23 @@ struct ITEMSTXT
  	BYTE		maxmisdam;
  	BYTE		bTwoHandMinDam;
  	BYTE		bTwoHandMaxDam;
- 	BYTE		unobserved_09[12 - 9];
+ 	BYTE		unobserved_0c[16 - 12];
  	int			minac;
  	int			maxac;
- 	BYTE		unobserved_14[25 - 20];
+ 	BYTE		unobserved_18[29 - 24];
  	BYTE		block;
  	BYTE		durability;
  	BYTE		nodurability;
- 	BYTE		unobserved_1c[42 - 28];
+ 	BYTE		unobserved_20[42 - 32];
  	BYTE		type;
  	BYTE		subtype;
  	BYTE		unobserved_2c[46 - 44];
  	BYTE		quest;
- 	BYTE		unobserved_2f[56 - 47];
+ 	BYTE		unobserved_2f[54 - 47];
  	BYTE		spawnable;
- 	BYTE		unobserved_39[68 - 57];
- 	BYTE		bWeaponGroup;
- 	BYTE		unobserved_45[76 - 69];
+ 	BYTE		unobserved_37[68 - 55];
+ 	WORD		wVersion;
+ 	BYTE		unobserved_46[76 - 70];
  	int			speed;
  	int			bitfield1;
  	BYTE		unobserved_54[96 - 84];
@@ -871,10 +886,11 @@ struct ITEMSTXT
  	BYTE		MagicMin[17];
  	BYTE		MagicMax[17];
  	BYTE		MagicLvl[17];
- 	BYTE		NightmareUpgrade;
- 	BYTE		HellUpgrade;
+ 	BYTE		unobserved_20a[2];
+ 	DWORD		NightmareUpgrade;
+ 	DWORD		HellUpgrade;
  	BYTE		PermStoreItem;
- 	BYTE		unobserved_20d[528 - 525];
+ 	BYTE		unobserved_215[536 - 533];
 };
 typedef struct ITEMSTXT ITEMSTXT;
 
@@ -883,18 +899,21 @@ struct ITEMSTATSDATATBLDESC
  	int			nSize;
  	ITEMSTXT	*ptItemStats;
  	ITEMSTXT	*ptWeaponsStart;
+ 	int			nWeapons;
  	ITEMSTXT	*ptArmorStart;
+ 	int			nArmor;
  	ITEMSTXT	*ptMiscStart;
+ 	int			nMisc;
 };
 
 struct MAGICAFFIXTXT
 {
- 	BYTE		unobserved_00[76];
+ 	BYTE		unobserved_00[112];
  	BYTE		spawnable;
- 	BYTE		unobserved_4d[80 - 77];
+ 	BYTE		unobserved_71[116 - 113];
  	int			level;
  	int			group;
- 	BYTE		unobserved_58[136 - 88];
+ 	BYTE		unobserved_7c[148 - 124];
 };
 struct MAGICITEMMODSDATATBLDESC
 {
@@ -919,11 +938,12 @@ struct RAREITEMMODSDATATBLDESC
 struct UNIQUEITEMSTXT
 {
  	DWORD		code;
- 	BYTE		unobserved_04[248 - 4];
+ 	WORD		wVersion;
+ 	BYTE		unobserved_06[292 - 6];
 };
 struct UNIQUEITEMMODSDATATBLDESC
 {
- 	DWORD		nSize;
+ 	int			nSize;
  	UNIQUEITEMSTXT	*ptItemMods;
 };
 
@@ -934,9 +954,9 @@ struct SETITEMINFO
 };
 struct SETITEMSTXT
 {
- 	BYTE		unobserved_000[140];
+ 	BYTE		unobserved_000[144];
  	SETITEMINFO	atItems[6];
- 	BYTE		unobserved_17c[880 - 380];
+ 	BYTE		unobserved_180[984 - 384];
 };
 struct SETITEMMODSDATATBLDESC
 {
@@ -1003,7 +1023,7 @@ struct ITEMCREATE
  	int			nY;
  	GAMEROOM	*hRoom;
  	WORD		wCreateFlags;
- 	BYTE		unobserved_2a[2];
+ 	WORD		wVersion;
  	DWORD		dwRecreate;
  	DWORD		dwNoSockets;
  	DWORD		dwHiQualityDefault;
@@ -1673,6 +1693,7 @@ typedef struct PETDATA PETDATA;
 
 struct PETNODE
 {
+ 	DWORD		dwField00New;
  	DWORD		dwUnitId;
  	PETDATA		tData;
  	struct PETNODE	*ptNext;
@@ -1715,7 +1736,8 @@ struct ITEMSAVE
  	BYTE		bPage;
  	BYTE		bEarLevel;
  	char		szPlayerName[16];
- 	BYTE		unobserved_42[72 - 66];
+ 	WORD		wVersion;
+ 	BYTE		unobserved_44[72 - 68];
 };
 #pragma pack(pop)
 typedef struct ITEMSAVE ITEMSAVE;
@@ -1742,14 +1764,15 @@ struct PLRTRADE
  	PLRTRADEITEM	*ptItems;
  	DWORD		dwGoldOffered;
  	DWORD		dwStartGold;
- 	BYTE		unobserved_014[22824 - 20];
+ 	DWORD		dwChangeTick;
+ 	BYTE		unobserved_018[22828 - 24];
 };
 typedef struct PLRTRADE PLRTRADE;
 
 struct CHARTEMPLATETXT
 {
- 	BYTE		unobserved_000[36];
- 	int			nClassId;
+ 	BYTE		unobserved_000[34];
+ 	BYTE		nClassId;
  	BYTE		level;
  	BYTE		act;
  	BYTE		str;
@@ -1762,6 +1785,7 @@ struct CHARTEMPLATETXT
  	BYTE		Velocity;
  	BYTE		AttackRate;
  	BYTE		OtherRate;
+ 	BYTE		unobserved_2f;
  	int			RightSkill;
  	int			Skill[9];
  	int			SkillLevel[9];
@@ -1953,6 +1977,7 @@ struct A2Q6RECORD
  	BYTE		bPlayerNear;
  	BYTE		unobserved_45[3];
  	DWORD		adwClasses[6];
+ 	DWORD		dwField60New;
  	GAMEROOM	*hDurielRoom;
 };
 typedef struct A2Q6RECORD A2Q6RECORD;
@@ -2080,6 +2105,7 @@ typedef struct A3Q2RECORD A3Q2RECORD;
 
 struct A3Q5RECORD
 {
+ 	DWORD		dwField00New;
  	BYTE		bStatus2Pending;
  	BYTE		bMonsterAdded;
  	BYTE		unobserved_02[2];
@@ -2484,6 +2510,7 @@ struct AIGENERAL
  	DWORD		dwOwnerType;
  	AIMINION	*ptMinions;
  	void		*pCell;
+ 	BYTE		unobserved_3c[4];
 };
 typedef struct AIGENERAL AIGENERAL;
 

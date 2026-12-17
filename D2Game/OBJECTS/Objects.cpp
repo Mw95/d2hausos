@@ -22,7 +22,7 @@
 #include "../QUESTS/a4q3.h"
 #include "../UNIT/SUnit.h"
 #include "../GUILDS/Guilds.h"
-typedef int OBJECTSUNUSED01; typedef int OBJECTSUNUSED02; typedef int OBJECTSUNUSED03; typedef int OBJECTSUNUSED04; typedef int OBJECTSUNUSED05; typedef int OBJECTSUNUSED06; typedef int OBJECTSUNUSED07; typedef int OBJECTSUNUSED08; typedef int OBJECTSUNUSED09; typedef int OBJECTSUNUSED10; typedef int OBJECTSUNUSED11; typedef int OBJECTSUNUSED12; typedef int OBJECTSUNUSED13; typedef int OBJECTSUNUSED14; typedef int OBJECTSUNUSED15; typedef int OBJECTSUNUSED16; typedef int OBJECTSUNUSED17; typedef int OBJECTSUNUSED18; typedef int OBJECTSUNUSED19; typedef int OBJECTSUNUSED20; typedef int OBJECTSUNUSED21; typedef int OBJECTSUNUSED22; typedef int OBJECTSUNUSED23; typedef int OBJECTSUNUSED24; typedef int OBJECTSUNUSED25; typedef int OBJECTSUNUSED26; typedef int OBJECTSUNUSED27; typedef int OBJECTSUNUSED28; typedef int OBJECTSUNUSED29; typedef int OBJECTSUNUSED30; typedef int OBJECTSUNUSED31; typedef int OBJECTSUNUSED32; typedef int OBJECTSUNUSED33; typedef int OBJECTSUNUSED34; typedef int OBJECTSUNUSED35; typedef int OBJECTSUNUSED36; typedef int OBJECTSUNUSED37; typedef int OBJECTSUNUSED38; typedef int OBJECTSUNUSED39; typedef int OBJECTSUNUSED40; typedef int OBJECTSUNUSED41; typedef int OBJECTSUNUSED42; typedef int OBJECTSUNUSED43; typedef int OBJECTSUNUSED44; typedef int OBJECTSUNUSED45; typedef int OBJECTSUNUSED46; typedef int OBJECTSUNUSED47; typedef int OBJECTSUNUSED48; typedef int OBJECTSUNUSED49; typedef int OBJECTSUNUSED50; typedef int OBJECTSUNUSED51; typedef int OBJECTSUNUSED52; typedef int OBJECTSUNUSED53;
+typedef int OBJECTSUNUSED01; typedef int OBJECTSUNUSED02; typedef int OBJECTSUNUSED03; typedef int OBJECTSUNUSED04; typedef int OBJECTSUNUSED05; typedef int OBJECTSUNUSED06; typedef int OBJECTSUNUSED07; typedef int OBJECTSUNUSED08; typedef int OBJECTSUNUSED09; typedef int OBJECTSUNUSED10; typedef int OBJECTSUNUSED11; typedef int OBJECTSUNUSED12; typedef int OBJECTSUNUSED13; typedef int OBJECTSUNUSED14; typedef int OBJECTSUNUSED15; typedef int OBJECTSUNUSED16; typedef int OBJECTSUNUSED17; typedef int OBJECTSUNUSED18; typedef int OBJECTSUNUSED19; typedef int OBJECTSUNUSED20; typedef int OBJECTSUNUSED21; typedef int OBJECTSUNUSED22; typedef int OBJECTSUNUSED23; typedef int OBJECTSUNUSED24; typedef int OBJECTSUNUSED25; typedef int OBJECTSUNUSED26; typedef int OBJECTSUNUSED27; typedef int OBJECTSUNUSED28;
 #define UNIT_PLAYER_TYPE	0
 #define UNIT_OBJECT			2
 #define NUM_OBJECTMODES		8
@@ -191,7 +191,7 @@ struct UNIQUESHRINE
 static const struct UNIQUESHRINE sgatUniqueShrines[6] =
 {
 	{ 136, 2, 6 }, { 136, 7, 7 }, { 136, 8, 11 }, { 136, 12, 12 }, { 136, 1, 5 }, { 136, 14, 14 },
-};
+}; extern const int PLACEHOLDER_UnreferencedData_6fd59410[5] = { 13, 4, 2, 4, 2 };
 
 static inline DWORD MonsterUniqueRandom(D2SEED *ptSeed, DWORD dwMax)
 {
@@ -210,7 +210,7 @@ UNIT *__fastcall MonsterUniqueCreateShrine(GAME *ptGame, GAMEROOM *hRoom, int nC
 	if (nClass < 411 || nClass > 416)
 		return NULL;
 	ptShrine = &sgatUniqueShrines[nClass - 411];
-#line 202
+#line 213
 	D2ASSERT(hRoom);
 	hObject = SUnitCreate(UNIT_OBJECT, ptShrine->dwClass, nX, nY, ptGame, hRoom, 1, dwArg, 0);
 	nShrine = MonsterUniqueRandom(&hObject->tSeed, ptShrine->nMax - ptShrine->nMin) + ptShrine->nMin;
@@ -296,7 +296,7 @@ UNIT *__fastcall MonsterUniqueCreateActObject(GAME *ptGame, GAMEROOM *hRoom, int
 	}
 	if (nClass == 371)
 		dwClass = 371;
-#line 323
+#line 334
 	D2ASSERT(hRoom);
 	return SUnitCreate(UNIT_OBJECT, dwClass, nX, nY, ptGame, hRoom, 1, 0, 0);
 }
@@ -325,11 +325,11 @@ UNIT *__fastcall ObjectPresetMakeQuestObject(GAME *ptGame, GAMEROOM *hRoom, int 
 UNIT *__fastcall ObjectPresetMakeQuestClass(GAME *ptGame, GAMEROOM *hRoom, int nClass, int nX, int nY, DWORD dwArg)
 {
 	DWORD t07 = A2Q6GetClass(ptGame);
-#line 371
+#line 382
 	D2ASSERT(hRoom);
 	return SUnitCreate(UNIT_OBJECT, t07, nX, nY, ptGame, hRoom, 1, 0, 0);
 }
-#line 203
+#line 214
 static PFNOBJECTPRESET sgPresetStuff[9] =
 {
 	MonsterUniqueCreateShrine,
@@ -353,7 +353,7 @@ UNIT *__fastcall ObjectPresetCreate(GAME *ptGame, GAMEROOM *hRoom, int nClass, i
 	idx = nClass - 411;
 	if (idx >= sgnPresetStuff)
 		return NULL;
-#line 409
+#line 420
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgPresetStuff[idx]), "sgPresetStuff[idx]");
 	return sgPresetStuff[idx](ptGame, hRoom, nClass, nX, nY, dwArg);
 }
@@ -363,11 +363,11 @@ static OBJLINKS *ObjectNewLinks(GAME *ptGame)
 	OBJLINKS *ptLinks;
 	OBJLINKNODE *ptNode;
 
-#line 420
+#line 431
 	ptLinks = (OBJLINKS *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(OBJLINKS));
 	memset(ptLinks, 0, sizeof(OBJLINKS));
 	ptLinks->nValue = -1;
-#line 424
+#line 435
 	ptNode = (OBJLINKNODE *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(OBJLINKNODE));
 	ptNode->dwUnitId = (DWORD)-1;
 	ptNode->ptNext = NULL;
@@ -388,7 +388,7 @@ void __fastcall ObjectInitUnit(GAME *ptGame, UNIT *hObject, DWORD dwUnitId, GAME
 	hObject->dwFlags0 &= ~8u;
 	UNIT5(hObject)->ptChatNode = NULL;
 	nMode = (int)hObject->dwMode;
-#line 556
+#line 567
 	D2ASSERT(nMode < NUM_OBJECTMODES);
 	if (ptTypeData->IsAttackable0)
 		hObject->dwFlags0 |= 4;
@@ -397,16 +397,16 @@ void __fastcall ObjectInitUnit(GAME *ptGame, UNIT *hObject, DWORD dwUnitId, GAME
 	OBJDATA(hObject)->field_04 = 0;
 	wClass = (WORD)hObject->dwClassId;
 	EventUnitInit(ptGame, hObject);
-#line 588
+#line 599
 	D2ASSERT(wClass < NUM_OBJECTS);
-#line 590
+#line 601
 	D2ASSERT(ptTypeData->bInitFunction < sizeof(sgInitTable)/sizeof(PTOBJECTINIT));
 	ptSeed = ObjectRgnGetSeed(ptGame, hRoom);
 	if (ptTypeData->bInitFunction < NUM_INIT_FUNCTIONS && sgInitTable[ptTypeData->bInitFunction])
 	{
 		OBJINIT tInit;
 
-#line 597
+#line 608
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgInitTable[ptTypeData->bInitFunction]),
 			"sgInitTable[ptTypeData->bInitFunction]");
 		tInit.ptGame = ptGame;
@@ -542,7 +542,7 @@ int __fastcall ObjectDrawShrine(GAME *ptGame, BYTE bClass, int nLevelId, GAMEROO
 	if (bClass == 0 || bClass > 4)
 		bClass = 2;
 	ptShrinePop = ObjectRgnGetShrinePop(ptGame);
-#line 696
+#line 707
 	if (ptShrinePop->NumShrineSubTypes[bClass]) {
 		nTries = 8;
 		do
@@ -558,10 +558,10 @@ int __fastcall ObjectDrawShrine(GAME *ptGame, BYTE bClass, int nLevelId, GAMEROO
 			nTries--;
 		} while (nTries > 0);
 		return nShrine; }
-#line 696
+#line 707
 	D2ASSERT(ptShrinePop->NumShrineSubTypes[bClass]);
 }
-#line 712
+#line 723
 
 void __fastcall ObjectInitModeEvent(OBJINIT *ptInit)
 {
@@ -725,7 +725,7 @@ void __fastcall ObjectInitTownLevel(OBJINIT *ptInit)
 
 	bAct = D2CommonGetActNum(D2CommonDungeonRoomGetLevelId(ptInit->hRoom));
 	eLevelId = (int)((DWORD (__stdcall *)(BYTE))D2CommonDungeonActGetTownLevelIdRaw)(bAct);
-#line 1051
+#line 1062
 	D2ASSERT(eLevelId <= 255);
 	OBJDATA(ptInit->hObject)->field_04 = (BYTE)eLevelId;
 	if (ptInit->hObject->dwMode == 1)
@@ -963,7 +963,7 @@ UNIT *__fastcall ObjectPopulateCluster(GAME *ptGame, GAMEROOM *hRoom, BYTE bDens
 		tSpot.nY = OBJ_RAND(ptSeed, nSpan) + atRect[0].nY;
 		if (ObjectSpawnClearI(hRoom, ptTxt->SizeY, &tSpot, ptTxt->SizeX, atRect))
 		{
-#line 1728
+#line 1739
 			D2ASSERT(hRoom);
 			SUnitCreate(UNIT_OBJECT, nSpawn, tSpot.nX, tSpot.nY, ptGame, hRoom, 1, 0, 0);
 			nGroup = 1;
@@ -1029,7 +1029,7 @@ static void ObjectSpawnExtra(GAME *ptGame, UNIT *hObject)
 	if (D2CommonSeedRand(ObjectRgnGetSeed(ptGame, hRoom), 100) > 70)
 	{
 		D2CommonUnitGetPosition(hObject, &tPos);
-#line 1862
+#line 1873
 		D2ASSERT(hRoom);
 		SUnitCreate(UNIT_OBJECT, 103, tPos.nX, tPos.nY, ptGame, hRoom, 1, 0, 0);
 	}
@@ -1077,7 +1077,7 @@ UNIT *__fastcall ObjectPopulateCorpses(GAME *ptGame, GAMEROOM *hRoom, BYTE bDens
 		if (ObjectSpawnClearI(hRoom, nSizeY, &tPoint, nSizeX, atRect))
 		{
 			UnitIDType = D2CommonSeedRand(ptSeed, 2) + 57;
-#line 1929
+#line 1940
 			D2ASSERT(UnitIDType <= OBJECTCLASS_ROGUESTAKEDCORPSE2);
 			D2ASSERT(hRoom);
 			hResult = SUnitCreate(UNIT_OBJECT, UnitIDType, tPoint.nX, tPoint.nY, ptGame, hRoom, 1, 0, 0);
@@ -1099,7 +1099,7 @@ UNIT *__fastcall ObjectPopulateScatter(GAME *ptGame, GAMEROOM *hRoom, BYTE bDens
 	int nCount;
 	UNIT *hObject;
 
-#line 2064
+#line 2075
 	D2ASSERT(bDensity <= 128);
 	ptTxt = (MISSOBJECTSTXT *)D2CommonObjTblsGetObject(nClass);
 	nSizeX = ptTxt->SizeX;
@@ -1147,7 +1147,7 @@ UNIT *__fastcall ObjectPlaceInRoom(GAME *ptGame, int nClass, int nSizeX, int nSi
 	}
 	if (i >= 5)
 		return NULL;
-#line 1280
+#line 1291
 	D2ASSERT(hRoom);
 	return SUnitCreate(UNIT_OBJECT, nClass, nX, nY, ptGame, hRoom, 1, 0, 0);
 }
@@ -1161,7 +1161,7 @@ UNIT *__fastcall ObjectPopulateOne(GAME *ptGame, GAMEROOM *hRoom, BYTE bDensity,
 	int nCount;
 	UNIT *hObject;
 
-#line 2111
+#line 2122
 	D2ASSERT(bDensity <= 128);
 	ptTxt = (MISSOBJECTSTXT *)D2CommonObjTblsGetObject(nClass);
 	nSizeX = ptTxt->SizeX;
@@ -1218,7 +1218,7 @@ static BOOL ObjectFindSpot(GAME *ptGame, GAMEROOM *hRoom, int nLevelId, int nSiz
 		nY = OBJ_RAND(ptSeed, nRange) + atRect[0].nY;
 		if (!nX || !nY || (nX & 65535) < atRect[0].nX + 1 || (nY & 65535) < atRect[0].nY + 1 || (nX & 65535) >= atRect[0].nX + atRect[0].nWidth - 1 || (nY & 65535) >= atRect[0].nY + atRect[0].nHeight - 1)
 			continue;
-#line 1332
+#line 1343
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptFilter), "ptFilter");
 		if (!D2CommonCollisnTestArea(hRoom, nX, nY, nSizeX + 6, nSizeY + 6, 7953) && ptFilter(ptGame, nLevelId, nX, nY))
 			break;
@@ -1246,7 +1246,7 @@ UNIT *__fastcall ObjectPopulateFiltered(GAME *ptGame, GAMEROOM *hRoom, BYTE bDen
 	nLevelId = (int)D2CommonDungeonRoomGetLevelIdChecked(hRoom);
 	if (ObjectRgnSpotsFull(ptGame, nLevelId))
 		return NULL;
-#line 2172
+#line 2183
 	D2ASSERT(bDensity <= 128);
 	ptTxt = (MISSOBJECTSTXT *)D2CommonObjTblsGetObject(nClass);
 	nSizeX = ptTxt->SizeX;
@@ -1265,7 +1265,7 @@ UNIT *__fastcall ObjectPopulateFiltered(GAME *ptGame, GAMEROOM *hRoom, BYTE bDen
 			hObject = NULL;
 			continue;
 		}
-#line 1343
+#line 1354
 		D2ASSERT(hRoom);
 		hObject = SUnitCreate(UNIT_OBJECT, nClass, tSpot.nX, tSpot.nY, ptGame, hRoom, 1, 0, 0);
 		if (hObject)
@@ -1320,7 +1320,7 @@ __inline BOOL ObjectFindOrientedSpot(GAME *ptGame, GAMEROOM *hRoom, int nLevelId
 		}
 		if (!nX || !nY || (nX & 65535) < atRect[0].nX + 1 || (nY & 65535) < atRect[0].nY + 1 || (nX & 65535) >= atRect[0].nX + atRect[0].nWidth - 1 || (nY & 65535) >= atRect[0].nY + atRect[0].nHeight - 1)
 			continue;
-#line 1504
+#line 1515
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptFilter), "ptFilter");
 		if (!D2CommonCollisnTestArea(hRoom, nX, nY, nSizeX + 6, nSizeY + 6, 7953) && ptFilter(ptGame, nLevelId, nX, nY))
 			break;
@@ -1370,7 +1370,7 @@ UNIT *__fastcall ObjectPopulateOriented(GAME *ptGame, GAMEROOM *hRoom, BYTE bDen
 	{
 		if (!ObjectFindOrientedSpot(ptGame, hRoom, nLevelId, ptTxt->Orientation, nSizeX, nSizeY, ObjectRgnIsOrientedSpotFar, &tSpot))
 			continue;
-#line 1529
+#line 1540
 		D2ASSERT(hRoom);
 		hObject = SUnitCreate(UNIT_OBJECT, nClass, tSpot.nX, tSpot.nY, ptGame, hRoom, 1, 0, 0);
 		if (!hObject)
@@ -1422,7 +1422,7 @@ UNIT *__fastcall ObjectPopulateStacks(GAME *ptGame, GAMEROOM *hRoom, BYTE bDensi
 	int nDir;
 
 	ptTxt = (MISSOBJECTSTXT *)D2CommonObjTblsGetObject(7);
-#line 2305
+#line 2316
 	D2ASSERT(bDensity <= 128);
 	nCreated = 0;
 	ptSeed = ObjectRgnGetSeed(ptGame, hRoom);
@@ -1442,7 +1442,7 @@ UNIT *__fastcall ObjectPopulateStacks(GAME *ptGame, GAMEROOM *hRoom, BYTE bDensi
 		tSpot.nY = OBJ_RAND(ptSeed, atRect[0].nHeight) + atRect[0].nY;
 		if (ObjectSpawnClearSmallI(hRoom, ptTxt->SizeX, ptTxt->SizeY, &tSpot, atRect))
 		{
-#line 2361
+#line 2372
 			D2ASSERT(hRoom);
 			hNew = SUnitCreate(UNIT_OBJECT, nSpawn, tSpot.nX, tSpot.nY, ptGame, hRoom, 1, 0, 0);
 			nGroup = 1;
@@ -1501,7 +1501,7 @@ UNIT *__fastcall ObjectPopulateGrouped(GAME *ptGame, GAMEROOM *hRoom, BYTE bDens
 	int nDir;
 
 	ptTxt = (MISSOBJECTSTXT *)D2CommonObjTblsGetObject(nClass);
-#line 2435
+#line 2446
 	D2ASSERT(bDensity <= 128);
 	ptSeed = ObjectRgnGetSeed(ptGame, hRoom);
 	if (D2CommonSeedRand(ptSeed, 100) > wChance)
@@ -1524,7 +1524,7 @@ UNIT *__fastcall ObjectPopulateGrouped(GAME *ptGame, GAMEROOM *hRoom, BYTE bDens
 		{
 			if (nSpawn != 46)
 				nSpawn = sganCluster04[OBJ_RAND(ptSeed, sgnCluster04)];
-#line 2482
+#line 2493
 			D2ASSERT(hRoom);
 			SUnitCreate(UNIT_OBJECT, nSpawn, tSpot.nX, tSpot.nY, ptGame, hRoom, 1, 0, 0);
 			nGroup = 1;
@@ -1584,11 +1584,6 @@ static __inline BOOL ObjectSpawnClearAtI(GAMEROOM *hRoom, int nSizeX, int nSizeY
 	return FALSE;
 }
 
-BOOL __fastcall ObjectThemeNone(GAME *ptGame, GAMEROOM *hRoom, GAMERECT *ptRect)
-{
-	return TRUE;
-}
-
 BOOL __fastcall ObjectThemeFill(GAME *ptGame, GAMEROOM *hRoom, GAMERECT *ptRect)
 {
 	DWORD dwXEnd;
@@ -1615,7 +1610,7 @@ BOOL __fastcall ObjectThemeFill(GAME *ptGame, GAMEROOM *hRoom, GAMERECT *ptRect)
 				nSpawn = 11;
 			if (ObjectSpawnClearAtI(hRoom, ptTxt->SizeX, ptTxt->SizeY, dwX, dwY, ptRect))
 			{
-#line 2612
+#line 2623
 				D2ASSERT(hRoom);
 				SUnitCreate(UNIT_OBJECT, nSpawn, (int)dwX, (int)dwY, ptGame, hRoom, 1, 0, 0);
 				if (++nCreated >= 32)
@@ -1704,7 +1699,7 @@ void __fastcall ObjectThemeRow(GAME *ptGame, GAMEROOM *hRoom, GAMERECT *ptRect, 
 		{
 			if (ObjectSpawnClearXYI(hRoom, ptTxt->SizeY, nX, nY, ptTxt->SizeX, ptRect))
 			{
-#line 2750
+#line 2761
 				D2ASSERT(hRoom);
 				SUnitCreate(UNIT_OBJECT, sganRowClasses[nBase], nX, nY, ptGame, hRoom, 1, 0, 0);
 			}
@@ -1720,7 +1715,7 @@ void __fastcall ObjectThemeRow(GAME *ptGame, GAMEROOM *hRoom, GAMERECT *ptRect, 
 		{
 			if (ObjectSpawnClearXYI(hRoom, ptTxt->SizeY, nX, nY, ptTxt->SizeX, ptRect))
 			{
-#line 2769
+#line 2780
 				D2ASSERT(hRoom);
 				SUnitCreate(UNIT_OBJECT, sganRowClasses[nBase + nOdd], nX, nY, ptGame, hRoom, 1, 0, 0);
 			}
@@ -1747,7 +1742,7 @@ static BOOL ObjectCountRoom(GAME *ptGame, GAMEROOM *hRoom, OBJRGNLEVEL **pptRgn)
 		return FALSE;
 	if (D2CommonDungeonRoomGetOutdoorFlag(hRoom))
 		return FALSE;
-#line 2893
+#line 2904
 	D2ASSERT(eLevelId < NUM_LEVEL_IDS);
 	if (D2CommonDungeonRoomIsTown(hRoom))
 		return FALSE;
@@ -1781,7 +1776,7 @@ void __fastcall ObjectPopulateRoom(GAME *ptGame, GAMEROOM *hRoom)
 	MISSOBJECTSTXT *ptObjectType;
 
 	ptLevelData = (MISSLEVELDATA *)D2CommonLvlTblsGetLevelData(D2CommonDungeonRoomGetLevelId(hRoom));
-#line 2967
+#line 2980
 	D2ASSERT(ptLevelData != NULL);
 	if (!ObjectCountRoom(ptGame, hRoom, &ptRgn))
 		return;
@@ -1838,13 +1833,13 @@ void __fastcall ObjectPopulateRoom(GAME *ptGame, GAMEROOM *hRoom)
 			ptObjectType = (MISSOBJECTSTXT *)D2CommonObjTblsGetObject(nObjClass);
 			if (nRoll >= nSum || ptObjectType->Gore > sgbMaxGore)
 				continue;
-#line 3046
+#line 3059
 			D2ASSERT(ptObjectType->bPopulateFunction < sizeof(sgPopulateTable)/sizeof(PTOBJECTADDTOGAME));
 			if (sgPopulateTable[ptObjectType->bPopulateFunction])
 			{
-#line 3049
+#line 3062
 				D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgPopulateTable[ptObjectType->bPopulateFunction]), "sgPopulateTable[ptObjectType->bPopulateFunction]");
-#line 3050
+#line 3063
 				D2ASSERT(ptObjectGroup->bDensity[ObjIdx] < 128);
 				sgPopulateTable[ptObjectType->bPopulateFunction](ptGame, hRoom, ptObjectGroup->bDensity[ObjIdx], nObjClass, 100);
 			}
@@ -1865,10 +1860,10 @@ void __fastcall ObjectFreeUnit(GAME *ptGame, UNIT *hObject)
 	for (ptNode = ptLinks->ptFirst; ptNode; ptNode = ptNext)
 	{
 		ptNext = ptNode->ptNext;
-#line 442
+#line 453
 		D2FREEPOOL(ptGame->pMemPool, ptNode);
 	}
-#line 445
+#line 456
 	D2FREEPOOL(ptGame->pMemPool, ptLinks);
 	EventUnitFree(ptGame, hObject);
 }

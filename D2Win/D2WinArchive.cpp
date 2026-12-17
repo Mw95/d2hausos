@@ -9,12 +9,12 @@ void __fastcall D2WinArchiveCloseDiscs(void);
 
 static HD2ARCHIVE sghArchiveMusic = {0};
 static HD2ARCHIVE sghArchiveSpeech = {0};
-static HD2ARCHIVE sghArchiveUnknown = {0};
 static HD2ARCHIVE sghArchiveChar = {0};
 static HD2ARCHIVE sghArchiveData = {0};
 static HD2ARCHIVE sghArchiveVideo = {0};
 static HD2ARCHIVE sghArchiveDelta = {0};
 static HD2ARCHIVE sghArchivePatch = {0};
+static HD2ARCHIVE sghArchiveKoreanFixup = {0};
 static HD2ARCHIVE sghArchiveSfx = {0};
 
 HCELFILE __fastcall D2WinArchiveLoadCel(const char *pszName, DWORD eType)
@@ -25,7 +25,7 @@ HCELFILE __fastcall D2WinArchiveLoadCel(const char *pszName, DWORD eType)
 
 	strcpy(szPath, pszName);
 	strcat(szPath, D2CMPSpriteCacheGetExtension(eType));
-#line 58
+#line 63
 	pFile = ArchiveAllocBufferAndRead(NULL, szPath, NULL, D2_THIS_FILE, __LINE__);
 	D2CMPCelFileLoadSerialized(pFile, &hCelFile, D2_THIS_FILE, __LINE__, -1, 0);
 	return hCelFile;
@@ -39,7 +39,7 @@ HCELFILE __fastcall D2WinArchiveLoadCelWithSize(const char *pszName, DWORD *pdwS
 
 	strcpy(szPath, pszName);
 	strcat(szPath, D2CMPSpriteCacheGetExtension(eType));
-#line 75
+#line 80
 	pFile = ArchiveAllocBufferAndRead(NULL, szPath, pdwSize, D2_THIS_FILE, __LINE__);
 	D2CMPCelFileLoadSerialized(pFile, &hCelFile, D2_THIS_FILE, __LINE__, -1, 0);
 	return hCelFile;
@@ -50,7 +50,7 @@ void __fastcall D2WinArchiveFreeCel(HCELFILE hCelFile)
 	D2CMPCelFileFreeHardware(hCelFile);
 	if (hCelFile)
 	{
-#line 85
+#line 90
 		D2FREE2(hCelFile);
 	}
 }
@@ -71,6 +71,7 @@ BOOL __fastcall D2WinArchiveOpenInstalled(void)
 	sghArchiveSfx = ArchiveOpen(gpszD2WinDll, "d2sfx.mpq", "D2SFX", NULL, FALSE, NULL);
 	sghArchiveSpeech = ArchiveOpen(gpszD2WinDll, "d2speech.mpq", "D2SPEECH", NULL, FALSE, NULL);
 	sghArchiveDelta = ArchiveOpen(gpszD2WinDll, "d2delta.mpq", "D2DELTA", NULL, FALSE, NULL);
+	sghArchiveKoreanFixup = ArchiveOpen(gpszD2WinDll, "d2kfixup.mpq", "D2KOREANFIXUP", NULL, FALSE, NULL);
 	sghArchivePatch = ArchiveOpen(gpszD2WinDll, "patch_d2.mpq", "PATCH_D2", NULL, FALSE, NULL);
 	if (!FogSafesockGetFileOption() && (!sghArchiveData || !sghArchiveSfx || !sghArchiveSpeech))
 		return FALSE;
@@ -83,11 +84,6 @@ void __fastcall D2WinArchiveCloseAll(void)
 	{
 		ArchiveClose(sghArchiveData);
 		sghArchiveData = NULL;
-	}
-	if (sghArchiveUnknown)
-	{
-		ArchiveClose(sghArchiveUnknown);
-		sghArchiveUnknown = NULL;
 	}
 	if (sghArchiveSpeech)
 	{
@@ -103,6 +99,11 @@ void __fastcall D2WinArchiveCloseAll(void)
 	{
 		ArchiveClose(sghArchiveDelta);
 		sghArchiveDelta = NULL;
+	}
+	if (sghArchiveKoreanFixup)
+	{
+		ArchiveClose(sghArchiveKoreanFixup);
+		sghArchiveKoreanFixup = NULL;
 	}
 	if (sghArchivePatch)
 	{
@@ -184,4 +185,19 @@ void __fastcall D2WinArchiveCloseDiscs(void)
 		ArchiveClose(sghArchiveVideo);
 		sghArchiveVideo = NULL;
 	}
+}
+
+BOOL __fastcall D2WinArchiveCheckExpansion(void)
+{
+	char szPath[MAX_PATH];
+
+	FogSafesockGetInstallPath(szPath, MAX_PATH);
+	StormSStrAppend(szPath, "d2exp.mpq", MAX_PATH);
+	if (GetFileAttributes(szPath) != (DWORD)-1)
+	{
+		StormSStrCopy(szPath, "d2exp.mpq", MAX_PATH);
+		if (GetFileAttributes(szPath) == (DWORD)-1)
+			return TRUE;
+	}
+	return !FogSafesockGetFileOption();
 }

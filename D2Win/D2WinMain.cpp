@@ -74,6 +74,7 @@ static void __stdcall D2WinMainOnActivateApp(_PARAMS *ptMsg);
 static void __stdcall D2WinMainOnPrintScreen(_PARAMS *ptMsg);
 static void __stdcall D2WinMainOnKeyM(_PARAMS *ptMsg);
 static void __stdcall D2WinMainOnMouseButton(_PARAMS *ptMsg);
+static void __stdcall D2WinMainOnMouseWheel(_PARAMS *ptMsg);
 LRESULT __stdcall D2WinMainWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 BOOL __fastcall D2WinMainFreeDeadChildren(void);
 void __fastcall D2WinMainDraw(void);
@@ -81,7 +82,11 @@ void __fastcall D2WinMainDraw(void);
 static BOOL sgfCursor = TRUE;
 static int sgnScreenshot = 1;
 
-#define NUM_WINDOW_MESSAGES		27
+#ifndef WM_MOUSEWHEEL
+#define WM_MOUSEWHEEL			522
+#define WHEEL_DELTA				120
+#endif
+#define NUM_WINDOW_MESSAGES		28
 
 static D2WINMSGENTRY sgatMessages[NUM_WINDOW_MESSAGES] =
 {
@@ -111,7 +116,8 @@ static D2WINMSGENTRY sgatMessages[NUM_WINDOW_MESSAGES] =
 	{ D2WINMSG_MESSAGE, WM_ACTIVATEAPP, (void *)D2WinMainOnActivateApp },
 	{ D2WINMSG_MESSAGE, WM_SYSCOMMAND, (void *)D2WinMainOnSysCommand },
 	{ D2WINMSG_KEYUP, VK_SNAPSHOT, (void *)D2WinMainOnPrintScreen },
-	{ D2WINMSG_KEYUP, VK_CONTROL, (void *)D2WinMainOnControlUp }
+	{ D2WINMSG_KEYUP, VK_CONTROL, (void *)D2WinMainOnControlUp },
+	{ D2WINMSG_MESSAGE, WM_MOUSEWHEEL, (void *)D2WinMainOnMouseWheel }
 };
 
 static BOOL sgfLoop = TRUE;
@@ -351,7 +357,7 @@ BOOL __fastcall D2WinMainFreeDeadChildren(void)
 	{
 		ptChild = sgtWindowData.field_1c;
 		ptNext = ptChild->ptNextChild;
-#line 500
+#line 511
 		D2FREE2(ptChild);
 		sgtWindowData.field_1c = ptNext;
 	}
@@ -359,7 +365,7 @@ BOOL __fastcall D2WinMainFreeDeadChildren(void)
 	{
 		ptChild = sgtWindowData.field_1c;
 		ptNext = ptChild->ptNextChild;
-#line 509
+#line 520
 		D2FREE2(ptChild);
 		sgtWindowData.field_1c = ptNext;
 	}
@@ -492,7 +498,7 @@ DWORD __stdcall D2WinDestroyChild(D2WINCONTROL **pptChild)
 
 void __fastcall D2WinChildSetEnabled(D2WINCONTROL *ptChild, BOOL fEnabled)
 {
-#line 705
+#line 716
 	D2ASSERT(ptChild != NULL);
 	if (fEnabled)
 		ptChild->dwFlags |= gdwBitMasks[0];
@@ -502,14 +508,14 @@ void __fastcall D2WinChildSetEnabled(D2WINCONTROL *ptChild, BOOL fEnabled)
 
 DWORD __fastcall D2WinChildGetEnabled(D2WINCONTROL *ptChild)
 {
-#line 719
+#line 730
 	D2ASSERT(ptChild != NULL);
 	return ptChild->dwFlags & gdwBitMasks[0];
 }
 
 void __fastcall D2WinChildSetVisible(D2WINCONTROL *ptChild, BOOL fVisible)
 {
-#line 732
+#line 743
 	D2ASSERT(ptChild != NULL);
 	if (fVisible)
 		ptChild->dwFlags |= gdwBitMasks[2];
@@ -519,7 +525,7 @@ void __fastcall D2WinChildSetVisible(D2WINCONTROL *ptChild, BOOL fVisible)
 
 DWORD __fastcall D2WinChildGetVisible(D2WINCONTROL *ptChild)
 {
-#line 746
+#line 757
 	D2ASSERT(ptChild != NULL);
 	return gdwBitMasks[2] & ptChild->dwFlags;
 }
@@ -534,7 +540,8 @@ BOOL __fastcall D2WinMainIsControlDown(void)
 	return sgtWindowData.field_40;
 }
 
-static inline void D2WinMainReadMouse(_PARAMS *ptMsg, int *pnX, int *pnY)
+extern void D2WinMainReadMouse(_PARAMS *ptMsg, int *pnX, int *pnY);
+__inline void D2WinMainReadMouse(_PARAMS *ptMsg, int *pnX, int *pnY)
 {
 	int nX, nY;
 	int nWidth, nHeight;
@@ -701,7 +708,8 @@ LRESULT __stdcall D2WinMainWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
 	return DefWindowProcA(hWnd, uMsg, wParam, lParam);
 }
 
-static inline BOOL D2WinMainTakesInput(D2WINCONTROL *ptChild)
+extern BOOL D2WinMainTakesInput(D2WINCONTROL *ptChild);
+__inline BOOL D2WinMainTakesInput(D2WINCONTROL *ptChild)
 {
 	D2WINCONTROL *ptOther;
 
@@ -872,12 +880,12 @@ void __fastcall D2WinScreenshot(void)
 	nWidth = 0;
 	nHeight = 0;
 	D2gfxWindowGetScreenSize(&nWidth, &nHeight);
-#line 1602
+#line 1624
 	pbPixels = (BYTE *)D2ALLOC2(nHeight * nWidth * 3);
 	if (D2GfxReadScreenRgb(pbPixels))
 		sScreenshotWrite(pbPixels, nWidth, nHeight);
 	sgdwLastScreenshot = dwNow;
-#line 1620
+#line 1642
 	D2FREE2(pbPixels);
 }
 
@@ -973,6 +981,88 @@ static void __stdcall D2WinMainOnMouseButton(_PARAMS *ptMsg)
 		break;
 	default:
 		break;
+	}
+	StormSMsgBreakHandlerChain(ptMsg);
+}
+
+static inline void D2WinMainGetDistance(D2WINCONTROL *ptChild, int nX, int nY, int *pnDY, int *pnDX)
+{
+	if (nX < ptChild->nX)
+		*pnDX = nX - ptChild->nX;
+	else if (nX > ptChild->nWidth + ptChild->nX)
+		*pnDX = nX - ptChild->nWidth - ptChild->nX;
+	else
+		*pnDX = 0;
+	if (nY < ptChild->nY - ptChild->nHeight)
+		*pnDY = ptChild->nHeight - ptChild->nY + nY;
+	else if (nY > ptChild->nY)
+		*pnDY = nY - ptChild->nY;
+	else
+		*pnDY = 0;
+}
+
+static inline int D2WinMainDistSquare(int nDX, int nDY)
+{
+	return nDX * nDX + nDY * nDY;
+}
+
+static inline D2WINCONTROL *D2WinMainPickScrollbar(D2WINCONTROL *ptBest, D2WINCONTROL *ptChild)
+{
+	int nX, nY;
+	int nBestDX, nBestDY, nDX, nDY;
+	BOOL fBestIn, fIn;
+
+	if (!ptBest)
+		return ptChild;
+	if (!ptChild)
+		return ptBest;
+	nX = sgtWindowData.tMouse.x;
+	nY = sgtWindowData.tMouse.y;
+	D2WinMainGetDistance(ptBest, nX, nY, &nBestDY, &nBestDX);
+	D2WinMainGetDistance(ptChild, nX, nY, &nDY, &nDX);
+	fBestIn = !nBestDY && nBestDX <= 0;
+	fIn = !nDY && nDX <= 0;
+	if (fBestIn)
+	{
+		if (fIn && nBestDX <= nDX)
+			return ptChild;
+		return ptBest;
+	}
+	if (fIn)
+		return ptChild;
+	if (D2WinMainDistSquare(nBestDX, nBestDY) >= D2WinMainDistSquare(nDX, nDY))
+		return ptChild;
+	return ptBest;
+}
+
+static void __stdcall D2WinMainOnMouseWheel(_PARAMS *ptMsg)
+{
+	D2WINCONTROL *ptFirst;
+	D2WINCONTROL *ptChild;
+	D2WINCONTROL *ptBest;
+	int nDelta;
+	int nX, nY;
+
+	nDelta = (short)(ptMsg->dwWParam >> 16) / WHEEL_DELTA;
+	D2WinMainReadMouse(ptMsg, &nX, &nY);
+	sgtWindowData.tMouse.x = nX;
+	sgtWindowData.tMouse.y = nY;
+	if (PopupIsOpen())
+		return;
+	ptBest = NULL;
+	ptFirst = sgtWindowData.field_30 ? sgtWindowData.field_30 : sgtWindowData.field_18;
+	for (ptChild = ptFirst; ptChild; ptChild = ptChild->ptNextChild)
+	{
+		if (ptChild->eType == D2WIN_SCROLLBAR && (ptChild->dwFlags & gdwBitMasks[2]) && (ptChild->dwFlags & gdwBitMasks[0]) && D2WinScrollbarGetMaxValue((D2WINSCROLLBAR *)ptChild) > 0)
+			ptBest = D2WinMainPickScrollbar(ptBest, ptChild);
+	}
+	if (!ptBest || !D2WinScrollbarOnWheel((D2WINSCROLLBAR *)ptBest, nDelta))
+	{
+		for (ptChild = ptFirst; ptChild; ptChild = ptChild->ptNextChild)
+		{
+			if (ptChild->eType == D2WIN_BUTTON && D2WinButtonOnWheel((D2WINBUTTON *)ptChild, nDelta))
+				break;
+		}
 	}
 	StormSMsgBreakHandlerChain(ptMsg);
 }

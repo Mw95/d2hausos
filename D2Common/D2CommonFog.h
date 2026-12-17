@@ -27,7 +27,7 @@ extern "C"
 	DWORD __fastcall FogOrdinal10019(DWORD);
 	DWORD __cdecl FogOrdinal10020(...);
 	DWORD __cdecl FogOrdinal10021(...);
-	DWORD __cdecl FogOrdinal10022(...);
+	DWORD __cdecl FogOrdinal10022(const char *, const char *, int);
 	DWORD __cdecl FogOrdinal10023(...);
 	DWORD __cdecl FogOrdinal10024(...);
 	DWORD __cdecl FogOrdinal10025(...);
@@ -70,7 +70,7 @@ extern "C"
 	DWORD __stdcall FogOrdinal10063(DWORD);
 	BYTE __stdcall FogOrdinal10064(DWORD, DWORD);
 	DWORD __fastcall FogOrdinal10065(DWORD, DWORD);
-	DWORD __fastcall FogOrdinal10066(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
+	DWORD __fastcall FogOrdinal10066(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
 	DWORD __fastcall FogOrdinal10067(DWORD, DWORD);
 	DWORD __fastcall FogOrdinal10068(DWORD, DWORD);
 	DWORD __fastcall FogOrdinal10069(DWORD, DWORD);
@@ -81,7 +81,7 @@ extern "C"
 	DWORD __fastcall FogOrdinal10074(DWORD, DWORD);
 	DWORD __fastcall FogOrdinal10075(DWORD, DWORD);
 	DWORD __fastcall FogOrdinal10076(DWORD);
-	DWORD __fastcall FogOrdinal10077(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
+	DWORD __fastcall FogOrdinal10077(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
 	DWORD __fastcall FogOrdinal10078(DWORD, DWORD);
 	DWORD __fastcall FogOrdinal10079(DWORD, DWORD, DWORD, DWORD);
 	DWORD __fastcall FogOrdinal10080(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
@@ -160,6 +160,10 @@ extern "C"
 	DWORD __cdecl FogOrdinal10153(...);
 	DWORD __cdecl FogOrdinal10154(...);
 	DWORD __stdcall FogOrdinal10155(DWORD, DWORD);
+	void __stdcall FogOrdinal10200(void *, void *, void *, DWORD, DWORD);
+	void * __stdcall FogOrdinal10201(void *, int);
+	void __stdcall FogOrdinal10202(void *);
+	DWORD __stdcall FogOrdinal10203(void *);
 	extern __declspec(dllimport) DWORD FogOrdinal10156[];
 }
 
@@ -189,6 +193,15 @@ template <class T> __inline void FogEnterCriticalSection(T *ptLock, int nLine)
 	}
 }
 #define FOG_ENTER_CRITICAL_SECTION(ptLock) FogEnterCriticalSection(ptLock, __LINE__)
+
+#define FogExcelReadRecords(hExcel, pFields, pRecords, nRows, nStride) \
+	FogOrdinal10200((hExcel), (pFields), (pRecords), (DWORD)(nRows), (DWORD)(nStride))
+#define FogExcelOpen(pBuffer, nSize) \
+	FogOrdinal10201((pBuffer), (nSize))
+#define FogExcelClose(hExcel) \
+	FogOrdinal10202(hExcel)
+#define FogExcelGetRowCount(hExcel) \
+	FogOrdinal10203(hExcel)
 
 #ifndef FogSafesockStartup
 #define FogSafesockStartup() \
@@ -299,7 +312,7 @@ template <class T> __inline void FogEnterCriticalSection(T *ptLock, int nLine)
 
 #ifndef FogErrorManagerHalt
 #define FogErrorManagerHalt(pszMessage, pszFile, nLine) \
-	FogOrdinal10022((DWORD)(pszMessage), (DWORD)(pszFile), (DWORD)(nLine))
+	FogOrdinal10022((const char *)(pszMessage), (const char *)(pszFile), (int)(nLine))
 #endif
 
 #ifndef FogErrorManagerWarn
@@ -489,9 +502,9 @@ template <class T> __inline void FogEnterCriticalSection(T *ptLock, int nLine)
 #endif
 
 #ifndef FogAsyncDataLoad
-#define FogAsyncDataLoad(pPool, pszFile, fAsync, dwOffset, nSize, pbBuffer, pCallback, pszSrcFile, nSrcLine) \
+#define FogAsyncDataLoad(pPool, pszFile, fAsync, dwOffset, nSize, pbBuffer, pCallback, nPriority, pszSrcFile, nSrcLine) \
 	((void *)FogOrdinal10066((DWORD)(pPool), (DWORD)(pszFile), (DWORD)(fAsync), (DWORD)(dwOffset),           \
-		(DWORD)(nSize), (DWORD)(pbBuffer), (DWORD)(pCallback), (DWORD)(pszSrcFile), (DWORD)(nSrcLine)))
+		(DWORD)(nSize), (DWORD)(pbBuffer), (DWORD)(pCallback), (DWORD)(nPriority), (DWORD)(pszSrcFile), (DWORD)(nSrcLine)))
 #endif
 
 #ifndef FogAsyncDataIsLoaded
@@ -545,9 +558,9 @@ template <class T> __inline void FogEnterCriticalSection(T *ptLock, int nLine)
 #endif
 
 #ifndef FogSafesockReadStormFile
-#define FogSafesockReadStormFile(dwFile, dwBuffer, dwBytes, dwBytesReadOut, dwOverlapped, dwCallback) \
+#define FogSafesockReadStormFile(dwFile, dwBuffer, dwBytes, dwBytesReadOut, dwOverlapped, dwCallback, dwUnused) \
 	FogOrdinal10077((DWORD)(dwFile), (DWORD)(dwBuffer), (DWORD)(dwBytes), (DWORD)(dwBytesReadOut),    \
-		(DWORD)(dwOverlapped), (DWORD)(dwCallback))
+		(DWORD)(dwOverlapped), (DWORD)(dwCallback), (DWORD)(dwUnused))
 #endif
 
 #ifndef FogSafesockGetStormFileSize

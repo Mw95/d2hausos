@@ -18,7 +18,7 @@ static PFNSTACKWALK sgpfnStackWalk = {0};
 static PFUNCTION_TABLE_ACCESS_ROUTINE sgpfnSymFunctionTableAccess = {0};
 static PGET_MODULE_BASE_ROUTINE sgpfnSymGetModuleBase = {0};
 static PFNSYMGETSYMFROMADDR sgpfnSymGetSymFromAddr = {0};
-BOOL sgfBreakpointRaised = 0;
+extern BOOL sgfBreakpointRaised;
 static HFONT sghFaultFont = {0};
 
 static const char *const sgpszFaultImagehlp = "IMAGEHLP.DLL";

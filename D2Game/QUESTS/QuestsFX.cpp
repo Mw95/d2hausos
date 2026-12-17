@@ -65,7 +65,7 @@ void __fastcall QuestsFXDropGems(QUEST *pQuest  , UNIT *hObject)
 			default:
 				return;
 			}
-			if (ITEMSDropFromUnit(pQuest->ptGame, hObject, 2, &nLevel, NULL, 44, FALSE))
+			if (ITEMSDropFromUnit(pQuest->ptGame, hObject, 2, &nLevel, NULL, 57, FALSE))
 				nDropped++;
 		}
 		if (!nDropped)
@@ -122,6 +122,11 @@ void __fastcall QuestsFXTalk(QUEST *pQuest  , QUESTPARAM *pqParam )
 	if (pQuestFound && ((A4Q2RECORD *)pQuestFound->pQuestRecord)->bDiabloKilled)
 		return;
 	QuestsNpcTable(pQuest, (void *)pqParam->field_14, QUESTSFX_NPC, 1);
+}
+
+BYTE __fastcall A2Q8StatusFilter(QUEST *pQuest  , UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
+{
+	return FALSE;
 }
 
 BYTE __fastcall QuestsFXActive(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord)

@@ -2,7 +2,7 @@
 #include "D2Cmp.h"
 
 #include "D2Macros.h"
-#line 18
+#line 96
 
 #define TILECACHE_BLOCKS 4096
 
@@ -42,7 +42,7 @@ void __fastcall TileCacheFreeBlock(D2LRUBLOCK *ptBlock)
 	ptTile = (D2TILE *)ptBlock->pOwner;
 	if (sgpfnHardwareFreeCallback)
 	{
-#line 100
+#line 178
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnHardwareFreeCallback), "sgpfnHardwareFreeCallback");
 		sgpfnHardwareFreeCallback(ptTile);
 	}
@@ -50,7 +50,7 @@ void __fastcall TileCacheFreeBlock(D2LRUBLOCK *ptBlock)
 	ptTile->ptLRUCache = NULL;
 }
 
-BOOL WINAPI TileCacheLoadTile(D2TILE *ptTile, DWORD dwUnused)
+BOOL WINAPI TileCacheLoadTile(D2TILE *ptTile, DWORD dwUnused, DWORD dwUnused2)
 {
 	HANDLE hFile;
 
@@ -114,6 +114,11 @@ void __fastcall TileCacheResetStats(void)
 	sgtTileCache.dwNumAllocs = 0;
 }
 
+void __fastcall TileCacheFlush(void)
+{
+	LRUCacheDestroy(&sgtTileCache);
+}
+
 void __fastcall TileCacheReleaseProject(D2TILEPROJECT *ptProject)
 {
 	D2TILE *ptTile;
@@ -129,4 +134,20 @@ void __fastcall TileCacheReleaseProject(D2TILEPROJECT *ptProject)
 			ptTile->ptLRUCache = NULL;
 		}
 	}
+}
+
+void WINAPI TileCacheNothing1(void)
+{
+}
+
+void WINAPI TileCacheNothing2(void)
+{
+}
+
+void WINAPI TileCacheNothing3(DWORD dwArg1, DWORD dwArg2)
+{
+}
+
+void WINAPI TileCacheNothing4(void)
+{
 }

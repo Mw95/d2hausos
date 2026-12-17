@@ -175,13 +175,14 @@
 #define CharSelOnKey CharSelOnKey_z4
 #define MainMenusCompareShards MainMenusCompareShards_1v8l
 
-#define sgptFrameNew sgptFrameNew_yil
-#define sgptUp sgptUp_xne
-#define sgptSelName sgptSelName_rgd
-#define sgptFrame sgptFrame_j2
-#define sgptOk sgptOk_we5
-#define sgptSelClass sgptSelClass_kuz
-#define sgptSelRealm sgptSelRealm_fx6q
-#define sgptDown sgptDown_sm7
+#define sgptFrameNew sgptFrameNew_dk
+#define sgptUp sgptUp_9q
+#define sgptSelName sgptSelName_0x
+#define sgptFrame sgptFrame_n
+#define sgptOk sgptOk_q2v
+#define sgptSelClass sgptSelClass_m47
+#define sgptSelRealm sgptSelRealm_0
+#define sgptDown sgptDown_m2k
+#define sgszPickedRealm sgszPickedRealm_6
 
 #endif

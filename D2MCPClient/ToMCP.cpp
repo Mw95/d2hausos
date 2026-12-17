@@ -3,6 +3,7 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2MCPClient\\Src\\ToMCP.cpp"
 #include "D2MCPClient.h"
 #include "D2Macros.h"
+#include "StormImports.h"
 
 #pragma pack(push, 1)
 struct D2MCPMSG01
@@ -69,6 +70,14 @@ struct D2MCPMSG11
 {
 	BYTE bId;
 	BYTE bValue;
+	WORD wValue;
+};
+
+struct D2MCPMSG16
+{
+	BYTE bId;
+	DWORD dwValue;
+	char szText[D2MCP_TEXT_MAX];
 };
 #pragma pack(pop)
 
@@ -247,15 +256,16 @@ BOOL __fastcall ToMCPSendTextAndWordSecond(const char *pszText, WORD wToken)
 	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
 }
 
-BOOL __fastcall ToMCPSendDeleteCharacter(WORD wToken)
+BOOL __fastcall ToMCPSendDeleteCharacter(const char *pszName, WORD wToken)
 {
-	D2MCPMSGHEAD tMsg;
+	D2MCPMSGTOKEN tMsg;
 
 	D2MCPSetStatus(0);
+	gtMCP.wToken = wToken;
 	tMsg.bId = 10;
 	tMsg.wToken = wToken;
-	gtMCP.wToken = wToken;
-	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, sizeof(tMsg));
+	StormSStrCopy(tMsg.szText, pszName, D2MCP_TEXT_MAX);
+	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, StormSStrLen(tMsg.szText) + 4);
 }
 
 BOOL __fastcall ToMCPSendTwoTexts(const char *pszText1, const char *pszText2)
@@ -270,7 +280,7 @@ BOOL __fastcall ToMCPSendTwoTexts(const char *pszText1, const char *pszText2)
 	pszTo = ToMCPAppendString(tMsg.szText, pszText1, &dwSize, D2MCP_TEXT_MAX);
 	ToMCPAppendString(pszTo, pszText2, &dwSize, D2MCP_TEXT_MAX);
 	dwSize += offsetof(D2MCPMSGTEXT, szText);
-#line 405
+#line 413
 	D2ASSERT(dwSize < USHRT_MAX);
 	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
 }
@@ -285,7 +295,7 @@ BOOL __fastcall ToMCPSendText(const char *pszText)
 	dwSize = 0;
 	ToMCPAppendString(tMsg.szText, pszText, &dwSize, D2MCP_TEXT_MAX);
 	dwSize += offsetof(D2MCPMSGTEXT, szText);
-#line 433
+#line 441
 	D2ASSERT(dwSize < USHRT_MAX);
 	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
 }
@@ -317,13 +327,14 @@ BOOL __cdecl ToMCPSendBareThird(void)
 	return FogD2QSSocketSend(gtMCP.ptSocket, &bId, sizeof(bId));
 }
 
-BOOL __fastcall ToMCPSendLadder(BYTE bValue)
+BOOL __fastcall ToMCPSendLadder(BYTE bValue, WORD wValue)
 {
 	D2MCPMSG11 tMsg;
 
 	D2MCPSetStatus(0);
 	tMsg.bId = 17;
 	tMsg.bValue = bValue;
+	tMsg.wValue = wValue;
 	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, sizeof(tMsg));
 }
 
@@ -343,4 +354,29 @@ BOOL __cdecl ToMCPSendQueueCancel(void)
 	D2MCPSetStatus(0);
 	bId = 19;
 	return FogD2QSSocketSend(gtMCP.ptSocket, &bId, sizeof(bId));
+}
+
+BOOL __cdecl ToMCPSendCharacterDataRequest(void)
+{
+	BYTE bId;
+
+	D2MCPSetStatus(0);
+	bId = 21;
+	return FogD2QSSocketSend(gtMCP.ptSocket, &bId, sizeof(bId));
+}
+
+BOOL __fastcall ToMCPSendTextAndDword(const char *pszText, DWORD dwValue)
+{
+	D2MCPMSG16 tMsg;
+	DWORD dwSize;
+
+	D2MCPSetStatus(0);
+	tMsg.bId = 22;
+	tMsg.dwValue = dwValue;
+	dwSize = 0;
+	ToMCPAppendString(tMsg.szText, pszText, &dwSize, D2MCP_TEXT_MAX);
+	dwSize += offsetof(D2MCPMSG16, szText);
+#line 596
+	D2ASSERT(dwSize < USHRT_MAX);
+	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
 }

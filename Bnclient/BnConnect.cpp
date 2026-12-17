@@ -43,29 +43,38 @@ BOOL __stdcall sFastestConnect(char *pszServers)
 	int nTimeouts;
 	int nResult;
 	int i;
+	DWORD dwLastTry;
 	BYTE bSelector;
 
-	nServerCount = 0;
 	BnConnectDebugPrint("sFastestConnect()");
+	memset(atServers, 0, sizeof(atServers));
 	if (pszServers)
 	{
 		sgfConnected = FALSE;
 		BnConnectSetStage(2);
 		BnclientLogPrintf("searching for the fastest server");
-		for (pszToken = strtok(pszServers, " ,;"); pszToken && *pszToken; pszToken = strtok(NULL, " ,;"))
-		{
-#line 85
-			D2ASSERT(nServerCount < MAX_SIMULTANEOUS_CONNECTS);
-			BnConnectDebugPrint("  Try to connect to %s", pszToken);
-			strcpy(atServers[nServerCount].szHost, pszToken);
-			atServers[nServerCount].ptSock = (SAFESOCK *)FogSafesockConnectWithFlags(pszToken, BNET_PORT, BnConnectPump, 0, "Client->BNet", 1);
-			nServerCount++;
-		}
+		pszToken = strtok(pszServers, " ,;");
+		nServerCount = 0;
+		dwLastTry = GetTickCount() - 2000;
+		nTimeouts = 0;
 		tTimeout.tv_sec = 1;
 		tTimeout.tv_usec = 0;
-		nTimeouts = 0;
-		while (!sgptConnection && !sgfAbort)
+		for (;;)
 		{
+			if (sgptConnection || sgfAbort)
+				break;
+			if (GetTickCount() - dwLastTry >= 2000)
+			{
+				dwLastTry = GetTickCount();
+				if (pszToken && *pszToken && nServerCount < MAX_SIMULTANEOUS_CONNECTS)
+				{
+					BnConnectDebugPrint("  Try to connect to %s", pszToken);
+					strcpy(atServers[nServerCount].szHost, pszToken);
+					atServers[nServerCount].ptSock = (SAFESOCK *)FogSafesockConnectWithFlags(atServers[nServerCount].szHost, BNET_PORT, BnConnectPump, 0, "Client->BNet", 1);
+					nServerCount++;
+					pszToken = strtok(NULL, " ,;");
+				}
+			}
 			FD_ZERO(&tWrite);
 			FD_ZERO(&tExcept);
 			nActive = 0;
@@ -80,14 +89,21 @@ BOOL __stdcall sFastestConnect(char *pszServers)
 				}
 			}
 			if (!nActive)
-				break;
+			{
+				if (!pszToken || !*pszToken)
+					break;
+				Sleep(10);
+				continue;
+			}
 			nResult = select(0, NULL, &tWrite, &tExcept, &tTimeout);
 			if (!nResult)
 			{
 				if (nTimeouts++ > 60)
 					break;
 			}
-			else if (nResult != SOCKET_ERROR)
+			else if (nResult == SOCKET_ERROR)
+				WSAGetLastError();
+			else
 			{
 				while (tExcept.fd_count > 0)
 				{
@@ -115,13 +131,14 @@ BOOL __stdcall sFastestConnect(char *pszServers)
 					}
 				}
 			}
-			else
-				WSAGetLastError();
 		}
 		for (i = 0; i < nServerCount; i++)
 		{
 			if (atServers[i].ptSock && atServers[i].ptSock != sgptConnection)
+			{
 				FogSafesockClose(atServers[i].ptSock);
+				atServers[i].ptSock = NULL;
+			}
 		}
 		if (!sgptConnection)
 		{
@@ -178,7 +195,7 @@ BOOL __stdcall sFastestConnect(char *pszServers)
 			return FALSE;
 		if (!BnConnectGetResult(54))
 			return FALSE;
-		BnDownloadRequestFile("bnserver.ini", BNDL_SERVERINI);
+		BnConnectRequestServerIni();
 		BnclientLogPrintf("Connected to Battle.net");
 		return TRUE; }
 	return TRUE;
@@ -245,7 +262,7 @@ DWORD WINAPI GetServersList(LPVOID pArg)
 	for (swapA = 0; swapA < nLast; swapA++)
 	{
 		swapB = rand() * (nLast - swapA) / 32768 + swapA;
-#line 377
+#line 434
 		D2ASSERT(swapA <= swapB);
 		BnConnectDebugPrint("%d <-> %d SWAP", swapA, swapB);
 		dwSwap = *(u_long *)ppszAddress[swapA];
@@ -284,6 +301,12 @@ BOOL __fastcall BnConnectRequestServerIni(void)
 	return BnDownloadRequestFile("bnserver.ini", BNDL_SERVERINI);
 }
 
+BNGatewayAccess * __cdecl BnConnectGetGateways(void)
+{
+	gtGateways.Load();
+	return &gtGateways;
+}
+
 void __fastcall BnConnectGetGateway(char *pszHost, int nSize)
 {
 	char szValue[256];
@@ -291,8 +314,8 @@ void __fastcall BnConnectGetGateway(char *pszHost, int nSize)
 
 	*pszHost = 0;
 	gtGateways.Load();
-	nGateway = gtGateways.nGateway;
-	StormSStrCopy(pszHost, gtGateways.GetHost(nGateway), nSize);
+	nGateway = gtGateways.CurGateway();
+	StormSStrCopy(pszHost, gtGateways.DNS(nGateway), nSize);
 	if (StormSRegLoadString("Diablo II", "BNETIP", 0, szValue, sizeof(szValue)))
 		StormSStrCopy(pszHost, szValue, nSize);
 }
@@ -378,7 +401,7 @@ HANDLE __fastcall BnConnectConnect(void)
 
 void __fastcall BnConnectGetStage(int *pState)
 {
-#line 571
+#line 635
 	D2ASSERT(pState != NULL);
 	*pState = sgnStage;
 }
@@ -413,11 +436,24 @@ BOOL __fastcall BnConnectCreateAccountResult(DWORD *pdwResult)
 	return BnConnectIsHandled(61);
 }
 
+BOOL __fastcall BnConnectChangePassword(const char *pszAccount, const char *pszOldPassword, const char *pszNewPassword)
+{
+	BnConnectClearMessage(49);
+	BnSendChangePassword(pszAccount, pszOldPassword, pszNewPassword);
+	return TRUE;
+}
+
+BOOL __fastcall BnConnectChangePasswordResult(DWORD *pdwResult)
+{
+	*pdwResult = BnConnectGetChangePasswordResult();
+	return BnConnectIsHandled(49);
+}
+
 BOOL __fastcall BnConnectEnterChat(const char *pszFirst, const char *pszSecond, DWORD dwThird, const char *pszFourth)
 {
 	BnConnectClearMessage(10);
 	BnSendEnterChat(pszFirst, pszSecond, dwThird);
-	BnSendJoinChannel(pszFourth);
+	BnSendJoinChannel(pszFourth, TRUE);
 	BnConnectWaitMessage(10);
 	if (BnConnectIsCancelled())
 	{

@@ -32,7 +32,7 @@ DWORD __fastcall DdDrawTile(D2DDTILE *ptTile, DWORD dwVertices, int nX, DWORD dw
 {
 	DWORD dwResult;
 
-	dwResult = D2CMPTileCacheLoadTile(ptTile, 1);
+	dwResult = D2CMPTileCacheLoadTile(ptTile, 1, 0);
 	if (dwResult)
 	{
 		nX -= 80;

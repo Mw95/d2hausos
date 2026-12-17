@@ -16,7 +16,7 @@ EXPORTS
     ?strncpy@Unicode@@SIPAU1@PAU1@PBU1@H@Z
     ?win2Unicode@Unicode@@SIPAU1@PAU1@PBDH@Z
     ?toUtf@Unicode@@SIPADPADPBU1@H@Z
-    ?strstr@Unicode@@SIPBU1@PBU1@0@Z
+    ?strstr@Unicode@@SIPAU1@PBU1@0@Z
     ?isLineBreak@Unicode@@SIHPBU1@I@Z
     ?_toLowerTable@Unicode@@0PAGA DATA
     @D2LangOrdinal10003@4 @10003 NONAME

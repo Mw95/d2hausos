@@ -50,6 +50,13 @@ int __fastcall ScrollGetSplit(void)
 
 void __fastcall ScrollSetSplit(int nSplit)
 {
+	if (nSplit != 0 && nSplit != -160 && nSplit != 160 && nSplit != 1)
+	{
+#line 129
+		D2FATAL("Setting scroll window mode");
+	}
+	sgnScrollSplit = nSplit;
+	D2GfxSetBlitParam(nSplit);
 	if (nSplit == 0)
 		ViewSetRect(sgdwView, 0, 0, 640, 440);
 	else if (nSplit == -160)
@@ -57,21 +64,10 @@ void __fastcall ScrollSetSplit(int nSplit)
 	else if (nSplit == 160)
 		ViewSetRect(sgdwView, nSplit, 0, 800, 440);
 	else if (nSplit == 1)
+	{
 		ViewSetRect(sgdwView, 0, 0, 640, 440);
-	else
-	{
-#line 95
-		D2FATAL("Setting scroll window mode");
-	}
-	if (nSplit == 1)
-	{
 		GameButtonsClear();
-		sgnScrollSplit = nSplit;
-		D2GfxSetBlitParam(nSplit);
-		return;
 	}
-	sgnScrollSplit = nSplit;
-	D2GfxSetBlitParam(nSplit);
 }
 
 int __fastcall ScrollGetX(void)

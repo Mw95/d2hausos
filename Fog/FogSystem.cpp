@@ -42,3 +42,16 @@ void __cdecl AsyncDataGetMemoryStatus(DWORD *pdwAvailPhys, DWORD *pdwTotalPhys, 
 	*pdwAvailPageFile = tStatus.dwAvailPageFile;
 	*pdwTotalPageFile = tStatus.dwTotalPageFile;
 }
+
+BOOL __fastcall FogStringIsWindowsNT(void)
+{
+	OSVERSIONINFOA tVersion;
+	int i;
+
+	for (i = 0; i < (int)(sizeof(tVersion) / sizeof(DWORD)); i++)
+		((DWORD *)&tVersion)[i] = 0;
+	tVersion.dwOSVersionInfoSize = sizeof(tVersion);
+	if (!GetVersionExA(&tVersion))
+		return FALSE;
+	return tVersion.dwPlatformId == VER_PLATFORM_WIN32_NT;
+}

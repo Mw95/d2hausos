@@ -27,7 +27,7 @@ extern "C"
 	void __fastcall FogOrdinal10019(DWORD);
 	DWORD __cdecl FogOrdinal10020(...);
 	DWORD __cdecl FogOrdinal10021(...);
-	DWORD __cdecl FogOrdinal10022(...);
+	DWORD __cdecl FogOrdinal10022(const char *, const char *, int);
 	DWORD __cdecl FogOrdinal10023(...);
 	DWORD __cdecl FogOrdinal10024(...);
 	DWORD __cdecl FogOrdinal10025(...);
@@ -68,7 +68,7 @@ extern "C"
 	DWORD __stdcall FogOrdinal10063(DWORD);
 	void __stdcall FogOrdinal10064(DWORD, DWORD);
 	void __fastcall FogOrdinal10065(DWORD, DWORD);
-	DWORD __fastcall FogOrdinal10066(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
+	DWORD __fastcall FogOrdinal10066(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
 	DWORD __fastcall FogOrdinal10067(DWORD, DWORD);
 	DWORD __fastcall FogOrdinal10068(DWORD, DWORD);
 	DWORD __fastcall FogOrdinal10069(DWORD, DWORD);
@@ -79,7 +79,7 @@ extern "C"
 	void __fastcall FogOrdinal10074(DWORD, DWORD);
 	DWORD __fastcall FogOrdinal10075(DWORD, DWORD);
 	DWORD __fastcall FogOrdinal10076(DWORD);
-	DWORD __fastcall FogOrdinal10077(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
+	DWORD __fastcall FogOrdinal10077(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
 	DWORD __fastcall FogOrdinal10078(DWORD, DWORD);
 	DWORD __fastcall FogOrdinal10079(DWORD, DWORD, DWORD, DWORD);
 	DWORD __fastcall FogOrdinal10080(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
@@ -114,7 +114,7 @@ extern "C"
 	DWORD __fastcall FogOrdinal10109(DWORD, DWORD);
 	void __cdecl FogOrdinal10110(...);
 	void __cdecl FogOrdinal10111(...);
-	void __cdecl FogOrdinal10112(...);
+	void __cdecl FogOrdinal10112(DWORD, DWORD);
 	void __fastcall FogOrdinal10113(void);
 	DWORD __stdcall FogOrdinal10114(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
 	DWORD __stdcall FogOrdinal10115(DWORD, DWORD, DWORD);
@@ -158,6 +158,10 @@ extern "C"
 	void __cdecl FogOrdinal10154(...);
 	DWORD __stdcall FogOrdinal10155(DWORD, DWORD);
 	extern __declspec(dllimport) DWORD FogOrdinal10156[];
+	void __stdcall FogOrdinal10200(DWORD, DWORD, DWORD, DWORD, DWORD);
+	DWORD __stdcall FogOrdinal10201(DWORD, DWORD);
+	void __stdcall FogOrdinal10202(DWORD);
+	DWORD __stdcall FogOrdinal10203(DWORD);
 }
 
 #ifndef FogSafesockStartup
@@ -269,7 +273,7 @@ extern "C"
 
 #ifndef FogErrorManagerHalt
 #define FogErrorManagerHalt(pszMessage, pszFile, nLine) \
-	FogOrdinal10022((DWORD)(pszMessage), (DWORD)(pszFile), (DWORD)(nLine))
+	FogOrdinal10022((const char *)(pszMessage), (const char *)(pszFile), (int)(nLine))
 #endif
 
 #ifndef FogErrorManagerWarn
@@ -459,9 +463,9 @@ extern "C"
 #endif
 
 #ifndef FogAsyncDataLoad
-#define FogAsyncDataLoad(pPool, pszFile, fAsync, dwOffset, nSize, pbBuffer, pCallback, pszSrcFile, nSrcLine) \
-	((void *)FogOrdinal10066((DWORD)(pPool), (DWORD)(pszFile), (DWORD)(fAsync), (DWORD)(dwOffset),           \
-		(DWORD)(nSize), (DWORD)(pbBuffer), (DWORD)(pCallback), (DWORD)(pszSrcFile), (DWORD)(nSrcLine)))
+#define FogAsyncDataLoad(pPool, pszFile, fAsync, dwOffset, nSize, pbBuffer, pCallback, nPriority, pszSrcFile, nSrcLine) \
+	((void *)FogOrdinal10066((DWORD)(pPool), (DWORD)(pszFile), (DWORD)(fAsync), (DWORD)(dwOffset),                      \
+		(DWORD)(nSize), (DWORD)(pbBuffer), (DWORD)(pCallback), (DWORD)(nPriority), (DWORD)(pszSrcFile), (DWORD)(nSrcLine)))
 #endif
 
 #ifndef FogAsyncDataIsLoaded
@@ -514,9 +518,9 @@ extern "C"
 #endif
 
 #ifndef FogSafesockReadStormFile
-#define FogSafesockReadStormFile(dwFile, dwBuffer, dwBytes, dwBytesReadOut, dwOverlapped, dwCallback) \
-	FogOrdinal10077((DWORD)(dwFile), (DWORD)(dwBuffer), (DWORD)(dwBytes), (DWORD)(dwBytesReadOut),    \
-		(DWORD)(dwOverlapped), (DWORD)(dwCallback))
+#define FogSafesockReadStormFile(dwFile, dwBuffer, dwBytes, dwBytesReadOut, dwOverlapped, dwCallback, dwUnused) \
+	FogOrdinal10077((DWORD)(dwFile), (DWORD)(dwBuffer), (DWORD)(dwBytes), (DWORD)(dwBytesReadOut),              \
+		(DWORD)(dwOverlapped), (DWORD)(dwCallback), (DWORD)(dwUnused))
 #endif
 
 #ifndef FogSafesockGetStormFileSize

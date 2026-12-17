@@ -149,7 +149,7 @@ ListBoxImplementation::ListBoxImplementation(int nX, int nY, int nWidth, int nHe
 ListBoxImplementation::~ListBoxImplementation()
 {
 }
-
+void __fastcall UILISTBOXNothing(void) { }
 DWORD ListBoxImplementation::GetNumEntries(void)
 {
 	return mNumEntries;

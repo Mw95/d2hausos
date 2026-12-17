@@ -87,16 +87,46 @@ BOOL __fastcall D2WinScrollbarSetTextBox(D2WINSCROLLBAR *ptScrollbarData, D2WINC
 	return TRUE;
 }
 
-BOOL __fastcall D2WinScrollbarDraw(D2WINSCROLLBAR *ptScrollbarData)
+BOOL __fastcall D2WinScrollbarOnWheel(D2WINSCROLLBAR *ptScrollbarData, int nDelta)
 {
+#line 142
+	D2ASSERT(ptScrollbarData->eType == D2WIN_SCROLLBAR);
+	if (ptScrollbarData->fDragging)
+		return FALSE;
+	if (nDelta > 0)
+	{
+		ptScrollbarData->fUpHeld = TRUE;
+		ptScrollbarData->nValue = ptScrollbarData->nValue - 1;
+	}
+	else if (nDelta < 0)
+	{
+		ptScrollbarData->fDownHeld = TRUE;
+		ptScrollbarData->nValue = ptScrollbarData->nValue + 1;
+	}
+	if (ptScrollbarData->nValue < 0)
+		ptScrollbarData->nValue = 0;
+	else if (ptScrollbarData->nValue > ptScrollbarData->nMaxValue)
+		ptScrollbarData->nValue = ptScrollbarData->nMaxValue;
+	if (ptScrollbarData->ptTextBox)
+		D2WinTextBoxSetTop((D2WINTEXTBOX *)ptScrollbarData->ptTextBox, ptScrollbarData->nValue);
+	return FALSE;
+}
+
+BOOL __fastcall D2WinScrollbarDraw(D2WINSCROLLBAR *ptChild)
+{
+	D2WINSCROLLBAR *ptScrollbarData;
 	D2CELCONTEXT tCelContext;
 	_PARAMS tMsg;
 	HCELFILE hCelFile;
 	int nX, nY;
 	int n;
 
-#line 149
+	ptScrollbarData = ptChild;
+#line 197
+	D2ASSERT(ptChild);
 	D2ASSERT(ptScrollbarData->eType == D2WIN_SCROLLBAR);
+	if (!(ptScrollbarData->dwFlags & gdwBitMasks[2]) || !(ptScrollbarData->dwFlags & gdwBitMasks[0]))
+		return FALSE;
 	hCelFile = ptScrollbarData->hCelFile;
 	nY = ptScrollbarData->nY - 1;
 	nX = ptScrollbarData->nX;
@@ -135,31 +165,55 @@ static BOOL __stdcall D2WinScrollbarMouseDown(_PARAMS *ptMsg)
 {
 	D2WINSCROLLBAR *ptScrollbarData;
 	int nX, nY, nLimit;
+	int nThumb, nRange, nPage, nStep;
 
 	ptScrollbarData = (D2WINSCROLLBAR *)ptMsg->window;
-#line 216
+#line 269
 	D2ASSERT(ptScrollbarData->eType == D2WIN_SCROLLBAR);
+	if (!(ptScrollbarData->dwFlags & gdwBitMasks[2]) || !(ptScrollbarData->dwFlags & gdwBitMasks[0]))
+		return TRUE;
+	if (!ptScrollbarData->nMaxValue)
+		return TRUE;
 	nX = sgtWindowData.tMouse.x - ptScrollbarData->nX;
 	nY = ptScrollbarData->nHeight - ptScrollbarData->nY + sgtWindowData.tMouse.y;
 	if (nX < 0 || nX > ptScrollbarData->nWidth)
 		return FALSE;
 	nLimit = ptScrollbarData->nHeight - 10;
 	if (ptMsg->dwMessage == WM_LBUTTONDOWN)
-		ptScrollbarData->fDragging = TRUE;
-	if (nY < 11 && !ptScrollbarData->fDownHeld)
+	{
+		nThumb = (ptScrollbarData->nHeight - 30) * ptScrollbarData->nValue / ptScrollbarData->nMaxValue + 10;
+		if (nY >= nThumb && nY <= nThumb + 10)
+			ptScrollbarData->fDragging = TRUE;
+	}
+	if (nY < 11 && !ptScrollbarData->fDownHeld && !ptScrollbarData->fDragging)
 	{
 		ptScrollbarData->fUpHeld = TRUE;
 		ptScrollbarData->nValue = ptScrollbarData->nValue - 1;
 	}
-	else if (nY > nLimit && !ptScrollbarData->fUpHeld)
+	else if (nY > nLimit && !ptScrollbarData->fUpHeld && !ptScrollbarData->fDragging)
 	{
 		ptScrollbarData->fDownHeld = TRUE;
 		ptScrollbarData->nValue = ptScrollbarData->nValue + 1;
 	}
 	else if (!ptScrollbarData->fDownHeld && !ptScrollbarData->fUpHeld)
 	{
-		ptScrollbarData->nValue = (ptScrollbarData->nMaxValue + 1) * (nY - 11)
-			/ (ptScrollbarData->nHeight - 20);
+		nRange = ptScrollbarData->nHeight - 30;
+		if (ptScrollbarData->fDragging)
+			ptScrollbarData->nValue = (nY - 11) * ptScrollbarData->nMaxValue / nRange;
+		else
+		{
+			nPage = nRange / 10;
+			if (!nPage)
+				nPage = 1;
+			nStep = ptScrollbarData->nMaxValue / nPage;
+			if (!nStep)
+				nStep = 1;
+			nThumb = ptScrollbarData->nValue * nRange / ptScrollbarData->nMaxValue + 10;
+			if (nY < nThumb)
+				ptScrollbarData->nValue -= nStep;
+			else if (nY > nThumb + 10)
+				ptScrollbarData->nValue += nStep;
+		}
 	}
 	if (ptScrollbarData->nValue < 0)
 		ptScrollbarData->nValue = 0;
@@ -177,7 +231,7 @@ static BOOL __stdcall D2WinScrollbarMouseUp(_PARAMS *ptMsg)
 	D2WINSCROLLBAR *ptScrollbarData;
 
 	ptScrollbarData = (D2WINSCROLLBAR *)ptMsg->window;
-#line 293
+#line 383
 	D2ASSERT(ptScrollbarData->eType == D2WIN_SCROLLBAR);
 	if (!ptScrollbarData->fUpHeld && !ptScrollbarData->fDownHeld && !ptScrollbarData->fDragging)
 		return FALSE;

@@ -659,7 +659,7 @@ BOOL __fastcall SBigBufferIsPrime(BIGBUFFER *ptBig, BIGSTACK *ptStack)
 {
 	DWORD dwCount;
 	BOOL fPrime;
-	int i;
+	DWORD i;
 	unsigned __int64 qwPrime;
 	DWORD dwShift;
 	DWORD dwSquare;
@@ -1253,7 +1253,7 @@ void __fastcall SBigBufferRand(BIGBUFFER *ptDest, BIGBUFFER *ptMod, BIGBUFFER *p
 		((BYTE *)&(*ptMult)[0])[i] = sgabBigRandMult[i];
 	ptMod->Trim();
 	ptWork->SetLength(0);
-	for (dwRound = 0; dwRound < (((ptMod->Count() - ptMod->dwFirstLimb) << 5) + 31) >> 5; dwRound++)
+	for (dwRound = 0; dwRound < (((ptMod->Count() - ptMod->dwFirstLimb) * 32) + 31) / 32; dwRound++)
 	{
 		SBigBufferMul(ptSeed, ptSeed, ptMult, ptStack);
 		SBigBufferShr(ptHigh, ptSeed, 16);

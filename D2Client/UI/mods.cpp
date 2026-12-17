@@ -3,21 +3,16 @@
 #include "DataTbls.h"
 #include "D2Macros.h"
 
-#define ITEMSGetType(hItem)	D2CommonITEMSGetTypeRaw((DWORD)(hItem))
+#define ITEMSGetType(hItem)	D2CommonITEMSGetTypeRaw((DWORD)(hItem), (DWORD)D2_THIS_FILE, (DWORD)__LINE__)
 #define ITEMTYPE_GEM		20
+#define ITEMTYPE_SOCKETFILLER_TYPE	53
+#define ITEMSIsA(hItem, nType)	D2CommonITEMSIsA(hItem, nType)
 struct MODSTAT
 {
  	int			nStat;
  	DWORD		nType;
  	WORD		wPositive;
  	WORD		wNegative;
- 	DWORD		nOrder;
-};
-
-struct MODSKILL
-{
- 	int			nStat;
- 	DWORD		nType;
  	DWORD		nOrder;
 };
 
@@ -36,15 +31,12 @@ static struct
 	BYTE field_764[4];
 	MODSTAT atModWeaponClasses[6];
 	DWORD nModWeaponClasses;
-	BYTE field_7cc[4];
-	MODSKILL atModSkills[3];
-	DWORD nModSkills;
 } sgtModsBlock =
 {
 	{
 		{ -1, 2 },
-		{ 79, 1, 3495, 3495, 1 },
-		{ 80, 1, 3496, 3496, 1 },
+		{ 79, 1, 10021, 10021, 1 },
+		{ 80, 1, 10022, 10022, 1 },
 		{ 82, 2, 3504, 3504, 1 },
 		{ 81, 2, 3497, 3497 },
 		{ 78, 2, 3494, 3494, 2 },
@@ -128,13 +120,13 @@ static struct
 		{ 110, 1, 3542, 3542, 2 },
 		{ 111, 0, 3576, 3576, 2 },
 		{ 118, 2, 3550, 3550 },
-		{ 112, 2, 3543, 3543 },
-		{ 113, 2, 3604, 3604 },
+		{ 112, 2, 10023, 10023 },
+		{ 113, 2, 10027, 10027 },
 		{ 114, 1, 3545, 3545, 1 },
 		{ 115, 2, 3547, 3547 },
 		{ 116, 1, 3589, 3589, 1 },
 		{ 117, 2, 3549, 3549 },
-		{ 119, 1, 3551, 3551, 1 },
+		{ 119, 1, 10024, 10024, 1 },
 		{ 120, 0, 3552, 3552, 1 },
 		{ 121, 1, 3553, 3553, 1 },
 		{ 122, 1, 3554, 3554, 1 },
@@ -151,12 +143,12 @@ static struct
 		{ 138, 0, 3580, 3580, 1 },
 		{ 139, 0, 3603, 3603, 1 },
 		{ 141, 1, 3591, 3591, 1 },
-		{ 150, 1, 3592, 3592, 2 },
+		{ 150, 1, 10025, 10025, 2 },
 		{ 151, 2, 3593, 3593 },
 		{ 152, 2, 3594, 3594 },
 		{ 153, 2, 3600, 3600 },
 		{ 154, 1, 3605, 3605, 1 },
-		{ 155, 1, 3606, 3606, 1 },
+		{ 155, 1, 10026, 10026, 1 },
 		{ 156, 2, 3607, 3607 },
 		{ 157, 2, 3608, 3608 },
 		{ 158, 2, 3609, 3609 },
@@ -172,16 +164,13 @@ static struct
 		{ 7, 0, 3503, 3503, 2 },
 	},
 	6,
-	{ 0 },
-	{ { 107, 0, 1 }, { 108, 0, 1 }, { 109, 0, 1 } },
-	3,
 };
 #define sgatModStats	sgtModsBlock.atModStats
 #define sgnModStats	sgtModsBlock.nModStats
 #define sgatModWeaponClasses	sgtModsBlock.atModWeaponClasses
 #define sgnModWeaponClasses	sgtModsBlock.nModWeaponClasses
-#define sgatModSkills	sgtModsBlock.atModSkills
-#define sgnModSkills	sgtModsBlock.nModSkills
+static const int sganModSkillStats[3] = { 107, 108, 109 };
+static const WORD sgawModSkillClassStrings[5] = { 1566, 4097, 4095, 4096, 1570 };
 
 void __fastcall UIModsWriteSkillLines(UNIT *ptItem, WORD *pwszText, int nMax);
 WORD * __fastcall UIModsWriteUndeadDamageLine(UNIT *ptItem, WORD *pwszText, int nMax);
@@ -191,96 +180,54 @@ void __fastcall UIModsWriteSkillLines(UNIT *ptItem, WORD *pwszText, int nMax)
 {
 	Unicode wszLine[128];
 	Unicode wszValue[128];
-	char szNumber[12];
+	char szNumber[11];
 	const WORD *pwszEnd, *pwszPlus, *pwszTo, *pwszSpace;
 	const WORD *pwszSkill;
 	DWORD dwValue;
 	DWORD nSkill;
 	int nLevels;
-	DWORD i;
+	int nPlayerClass;
+	const int *pnStat;
 
 	pwszEnd = (const WORD *)D2LangStrGetStringByIndex(3998);
 	pwszPlus = (const WORD *)D2LangStrGetStringByIndex(4002);
 	pwszTo = (const WORD *)D2LangStrGetStringByIndex(4003);
 	pwszSpace = (const WORD *)D2LangStrGetStringByIndex(3995);
-	for (i = 0; i < sgnModSkills; i++)
+	for (pnStat = sganModSkillStats; pnStat < &sganModSkillStats[3]; pnStat++)
 	{
-		if (sgatModSkills[i].nStat == -1)
-			continue;
 		wszValue[0] = wszLine[0] = 0;
-		dwValue = D2CommonStatsGetTotalValue(ptItem, sgatModSkills[i].nStat);
+		dwValue = D2CommonStatsGetTotalValue(ptItem, *pnStat);
 		if (!dwValue)
 			continue;
-		if ((int)dwValue > 0)
-		{
-			nSkill = dwValue & 65535;
-			nLevels = (int)dwValue >> 16;
-		}
-		else
-		{
-			nSkill = dwValue & 65535;
-			nLevels = (int)dwValue >> 16;
-		}
-#line 291
-		D2ASSERT(nSkill != -1);
+		nSkill = 0;
+		nLevels = 0;
+		D2CommonLoggingUnpackDword(dwValue, &nSkill, &nLevels);
+#line 337
+		D2ASSERT(nSkill != 0);
 		pwszSkill = (const WORD *)D2LangStrGetStringByIndex(UISkillDescGetNameStringIndex(nSkill));
 		Unicode wszNumber[10];
 		StormSStrPrintf(szNumber, 10, "%i", nLevels);
 		Unicode::toUnicode(wszNumber, szNumber, 9);
-		switch (sgatModSkills[i].nType)
+		if (nLevels > 0)
 		{
-		case 0:
-			if (nLevels > 0)
-			{
-				Unicode::strcpy(wszValue, pwszPlus);
-				Unicode::strcat(wszValue, wszNumber);
-			}
-			else
-				Unicode::strcpy(wszValue, wszNumber);
-			if (sgatModSkills[i].nOrder == 1)
-			{
-				Unicode::strcpy(wszLine, wszValue);
-				Unicode::strcat(wszLine, pwszSpace);
-				Unicode::strcat(wszLine, pwszTo);
-				Unicode::strcat(wszLine, pwszSpace);
-				Unicode::strcat(wszLine, pwszSkill);
-			}
-			else
-			{
-#line 318
-				D2ASSERT(0);
-			}
-			break;
-		case 2:
-			if (sgatModSkills[i].nOrder == 1)
-			{
-				Unicode::strcat(wszLine, wszNumber);
-				Unicode::strcat(wszLine, pwszSpace);
-				Unicode::strcat(wszLine, pwszSkill);
-			}
-			else if (sgatModSkills[i].nOrder == 2)
-			{
-				Unicode::strcat(wszLine, pwszSkill);
-				Unicode::strcat(wszLine, pwszSpace);
-				Unicode::strcat(wszLine, wszNumber);
-			}
-			else
-#line 331
-				D2ASSERT(0);
-			break;
+			Unicode::strcpy(wszValue, pwszPlus);
+			Unicode::strcat(wszValue, wszNumber);
 		}
+		else
+			Unicode::strcpy(wszValue, wszNumber);
+		Unicode::strcpy(wszLine, wszValue);
 		Unicode::strcat(wszLine, pwszSpace);
-		switch (ITEMSGetType(ptItem))
+		Unicode::strcat(wszLine, pwszTo);
+		Unicode::strcat(wszLine, pwszSpace);
+		Unicode::strcat(wszLine, pwszSkill);
+		Unicode::strcat(wszLine, pwszSpace);
+		nPlayerClass = 5;
+		if (D2CommonSkillsGetPlayerClass(nSkill, &nPlayerClass))
 		{
-		case 24:
-			D2LangUnicodestrcat(wszLine, (const WORD *)D2LangStrGetStringByIndex(4096));
-			break;
-		case 25:
-			D2LangUnicodestrcat(wszLine, (const WORD *)D2LangStrGetStringByIndex(4095));
-			break;
-		case 26:
-			D2LangUnicodestrcat(wszLine, (const WORD *)D2LangStrGetStringByIndex(4097));
-			break;
+#line 365
+			D2ASSERT(nPlayerClass >= 0 && nPlayerClass < NUM_PLAYERCLASS);
+			if (sgawModSkillClassStrings[nPlayerClass])
+				Unicode::strcat(wszLine, (const WORD *)D2LangStrGetStringByIndex(sgawModSkillClassStrings[nPlayerClass]));
 		}
 		Unicode::strcat(wszLine, pwszEnd);
 		Unicode::strcat(pwszText, wszLine);
@@ -290,7 +237,7 @@ void __fastcall UIModsWriteSkillLines(UNIT *ptItem, WORD *pwszText, int nMax)
 WORD * __fastcall UIModsWriteUndeadDamageLine(UNIT *ptItem, WORD *pwszText, int nMax)
 {
 	Unicode wszLine[128];
-	char szNumber[12];
+	char szNumber[11];
 	const WORD *pwszEnd, *pwszSpace, *pwszPercent;
 
 	pwszEnd = (const WORD *)D2LangStrGetStringByIndex(3998);
@@ -312,11 +259,11 @@ void __fastcall UIModsWriteGemEffectText(UNIT *hItem, WORD *pwszText, int nMax)
 	const ITEMSTXT *ptItemStats;
 	DWORD dwClassId;
 
-#line 404
-	D2ASSERT(ITEMSGetType(hItem) == ITEMTYPE_GEM);
+#line 484
+	D2ASSERT(ITEMSIsA(hItem, ITEMTYPE_SOCKETFILLER_TYPE));
 	dwClassId = hItem->dwClassId;
 	ptItemStats = (const ITEMSTXT *)D2CommonItemTblsGetItemStats(dwClassId);
-#line 406
+#line 486
 	D2ASSERT(ptItemStats);
 	switch (ptItemStats->gemoffset)
 	{
@@ -351,7 +298,7 @@ static inline void UIModsWeaponClass(UNIT *ptItem, WORD *pwszText)
 {
 	Unicode wszLine[128];
 	Unicode wszValue[128];
-	char szNumber[12];
+	char szNumber[11];
 	const WORD *pwszEnd, *pwszSpace, *pwszPlus;
 	const WORD *pwszName;
 	const MODSTAT *ptMod;
@@ -412,12 +359,12 @@ static inline void UIModsWeaponClass(UNIT *ptItem, WORD *pwszText)
 			}
 			else
 			{
-#line 255
+#line 301
 				D2ASSERT(0);
 			}
 			break;
 		default:
-#line 259
+#line 305
 			D2ASSERT(0);
 		}
 		Unicode::strcat(wszLine, pwszEnd);
@@ -425,93 +372,221 @@ static inline void UIModsWeaponClass(UNIT *ptItem, WORD *pwszText)
 	}
 }
 
-void __fastcall UIModsWriteItemStatLines(UNIT *ptItem, WORD *pwszOut, DWORD dwMax)
+static int __fastcall UIModsWriteRangeLine(MODRANGE *ptRange, int nStat, WORD *pwszText)
+{
+	Unicode wszLine[256];
+	int nMin, nMax;
+	int nResult;
+
+	nResult = 0;
+	memset(wszLine, 0, sizeof(wszLine));
+	switch (nStat)
+	{
+	case 49:
+		return ptRange[4].fBoth;
+	case 55:
+		return ptRange[2].fBoth;
+	case 51:
+		return ptRange[3].fBoth;
+	case 53:
+		return ptRange[6].fBoth;
+	case 58:
+	case 59:
+		return ptRange[5].fBoth;
+	case 22:
+		return ptRange[0].fBoth;
+	case 17:
+		return ptRange[1].fBoth;
+	case 48:
+		if (!ptRange[4].fBoth)
+			return 0;
+		nMin = ptRange[4].nMin;
+		nMax = ptRange[4].nMax;
+		if (nMin == nMax)
+			D2LangUnicodesprintf(256, wszLine, (DWORD)D2LangStrGetStringByIndex(3612), nMin);
+		else
+			D2LangUnicodesprintf(256, wszLine, (DWORD)D2LangStrGetStringByIndex(3613), nMin, nMax);
+		nResult = 1;
+		break;
+	case 54:
+		if (!ptRange[2].fBoth)
+			return 0;
+		nMin = ptRange[2].nMin;
+		nMax = ptRange[2].nMax;
+		if (nMin == nMax)
+			D2LangUnicodesprintf(256, wszLine, (DWORD)D2LangStrGetStringByIndex(3614), nMin);
+		else
+			D2LangUnicodesprintf(256, wszLine, (DWORD)D2LangStrGetStringByIndex(3615), nMin, nMax);
+		nResult = 1;
+		break;
+	case 50:
+		if (!ptRange[3].fBoth)
+			return 0;
+		nMin = ptRange[3].nMin;
+		nMax = ptRange[3].nMax;
+		if (nMin == nMax)
+			D2LangUnicodesprintf(256, wszLine, (DWORD)D2LangStrGetStringByIndex(3616), nMin);
+		else
+			D2LangUnicodesprintf(256, wszLine, (DWORD)D2LangStrGetStringByIndex(3617), nMin, nMax);
+		nResult = 1;
+		break;
+	case 52:
+		if (!ptRange[6].fBoth)
+			return 0;
+		nMin = ptRange[6].nMin;
+		nMax = ptRange[6].nMax;
+		if (nMin == nMax)
+			D2LangUnicodesprintf(256, wszLine, (DWORD)D2LangStrGetStringByIndex(3618), nMin);
+		else
+			D2LangUnicodesprintf(256, wszLine, (DWORD)D2LangStrGetStringByIndex(3619), nMin, nMax);
+		nResult = 1;
+		break;
+	case 57:
+		if (!ptRange[5].fBoth)
+			return 0;
+		ptRange[5].nMin = ptRange[5].nMin * ptRange[5].nLength >> 8;
+		ptRange[5].nMax = ptRange[5].nMax * ptRange[5].nLength >> 8;
+		if (ptRange[5].nMin == ptRange[5].nMax)
+			D2LangUnicodesprintf(256, wszLine, (DWORD)D2LangStrGetStringByIndex(3620), ptRange[5].nMin, ptRange[5].nLength / 25);
+		else
+			D2LangUnicodesprintf(256, wszLine, (DWORD)D2LangStrGetStringByIndex(3621), ptRange[5].nMin, ptRange[5].nMax, ptRange[5].nLength / 25);
+		nResult = 1;
+		break;
+	case 21:
+		if (!ptRange[0].fBoth)
+			return 0;
+		nMin = ptRange[0].nMin;
+		nMax = ptRange[0].nMax;
+		if (nMin == nMax)
+			D2LangUnicodesprintf(256, wszLine, (DWORD)D2LangStrGetStringByIndex(3622), nMin);
+		else
+			D2LangUnicodesprintf(256, wszLine, (DWORD)D2LangStrGetStringByIndex(3623), nMin, nMax);
+		nResult = 1;
+		break;
+	case 18:
+		if (!ptRange[1].fBoth)
+			return 0;
+		D2LangUnicodestrcpy(wszLine, (const WORD *)D2LangStrGetStringByIndex(3624));
+		nResult = 1;
+		break;
+	}
+	if (nResult)
+		Unicode::strcat(pwszText, wszLine);
+	return nResult;
+}
+
+void __fastcall UIModsWriteStatLines(UNIT *hUnit, WORD *pwszOut, int nMax, BOOL fItem, int nState, DWORD dwFlag)
 {
 	Unicode wszLine[128];
 	Unicode wszValue[128];
 	MODRANGE atRange[7];
 	const WORD *pwszEnd, *pwszPercent, *pwszSpace, *pwszPlus;
 	const WORD *pwszName;
-	const MODSTAT *ptMod;
+	DWORD hList;
+	DWORD ptList;
+	void *ptNode;
+	UNIT *hOther;
 	BOOL fResistAll, fSkillsAll;
-	int nType;
+	int nStat;
 	int nValue;
 	DWORD dwValue;
 	DWORD i;
 
-	if (ITEMSGetType(ptItem) == 11)
+#line 991
+	if (ITEMSGetType(hUnit) == 11)
 	{
-		UIModsWeaponClass(ptItem, pwszOut);
+		UIModsWeaponClass(hUnit, pwszOut);
 		return;
 	}
-	nType = (int)ITEMSGetType(ptItem);
-	if (nType >= 24 && (nType <= 26 || nType == 36))
-		UIModsWriteSkillLines(ptItem, pwszOut, (int)dwMax);
+	hList = D2CommonStatsAllocList(hUnit->dwMemPool, 0, 0, hUnit->eType, hUnit->dwId);
+	ptList = D2CommonStatsGetListWithStateAndFlag(hUnit, nState, dwFlag);
+	if (!ptList)
+		return;
+	D2CommonStatsListAddToList(hList, ptList);
+	if (hUnit->ptInventory)
+	{
+		ptNode = D2CommonINVENTORYGetCategoryListHead(hUnit->ptInventory);
+		while (ptNode)
+		{
+			hOther = (UNIT *)D2CommonINVENTORYNodeGetKeyA(ptNode);
+			if (!hOther)
+				break;
+			ptNode = (void *)D2CommonINVENTORYNodeGetNext(ptNode);
+			ptList = D2CommonStatsGetListWithStateAndFlag(hOther, nState, dwFlag);
+			if (ptList)
+				D2CommonStatsListAddToList(hList, ptList);
+		}
+	}
+	if (hUnit->eType == UNIT_ITEM)
+		UIModsWriteSkillLines(hUnit, pwszOut, nMax);
 	pwszEnd = (const WORD *)D2LangStrGetStringByIndex(3998);
 	pwszPercent = (const WORD *)D2LangStrGetStringByIndex(4001);
 	pwszSpace = (const WORD *)D2LangStrGetStringByIndex(3995);
 	pwszPlus = (const WORD *)D2LangStrGetStringByIndex(4002);
-	if (!D2CommonITEMSGetWeaponGroupEnum(ptItem) && !D2CommonStatsGetTotalValue(ptItem, 122))
+	if (fItem && D2CommonITEMSIsA(hUnit, 36) && !D2CommonStatsGetTotalValue(hUnit, 122))
 	{
-		UIModsWriteUndeadDamageLine(ptItem, (WORD *)wszValue, (int)dwMax);
+		UIModsWriteUndeadDamageLine(hUnit, (WORD *)wszValue, nMax);
 		D2LangUnicodestrcat(pwszOut, wszValue);
 	}
 	for (i = 0; i < 28; i++)
 		((DWORD *)atRange)[i] = 0;
 	for (i = 0; i < sgnModStats; i++)
 	{
-		ptMod = &sgatModStats[i];
-		if (ptMod->nStat == -1)
+		nStat = sgatModStats[i].nStat;
+		if (nStat == -1)
 			continue;
-		switch (ptMod->nStat)
+		switch (nStat)
 		{
-		case 48: atRange[4].nMin = D2CommonStatsUnitGetBonusValue(ptItem, ptMod->nStat); break;
-		case 49: atRange[4].nMax = D2CommonStatsUnitGetBonusValue(ptItem, ptMod->nStat); break;
-		case 50: atRange[3].nMin = D2CommonStatsUnitGetBonusValue(ptItem, ptMod->nStat); break;
-		case 51: atRange[3].nMax = D2CommonStatsUnitGetBonusValue(ptItem, ptMod->nStat); break;
-		case 52: atRange[6].nMin = D2CommonStatsUnitGetBonusValue(ptItem, ptMod->nStat); break;
-		case 53: atRange[6].nMax = D2CommonStatsUnitGetBonusValue(ptItem, ptMod->nStat); break;
-		case 54: atRange[2].nMin = D2CommonStatsUnitGetBonusValue(ptItem, ptMod->nStat); break;
-		case 55: atRange[2].nMax = D2CommonStatsUnitGetBonusValue(ptItem, ptMod->nStat); break;
-		case 57: atRange[5].nMin = D2CommonStatsUnitGetBonusValue(ptItem, ptMod->nStat); break;
-		case 58: atRange[5].nMax = D2CommonStatsUnitGetBonusValue(ptItem, ptMod->nStat); break;
-		case 59: atRange[5].nLength = D2CommonStatsUnitGetBonusValue(ptItem, ptMod->nStat); break;
-		case 21: atRange[0].nMin = D2CommonStatsUnitGetBonusValue(ptItem, ptMod->nStat); break;
-		case 22: atRange[0].nMax = D2CommonStatsUnitGetBonusValue(ptItem, ptMod->nStat); break;
-		case 18: atRange[1].nMin = D2CommonStatsUnitGetBonusValue(ptItem, ptMod->nStat); break;
-		case 17: atRange[1].nMax = D2CommonStatsUnitGetBonusValue(ptItem, ptMod->nStat); break;
+		case 48: atRange[4].nMin = (int)D2CommonStatsListGetValueA(hList, nStat); break;
+		case 49: atRange[4].nMax = (int)D2CommonStatsListGetValueA(hList, nStat); break;
+		case 50: atRange[3].nMin = (int)D2CommonStatsListGetValueA(hList, nStat); break;
+		case 51: atRange[3].nMax = (int)D2CommonStatsListGetValueA(hList, nStat); break;
+		case 52: atRange[6].nMin = (int)D2CommonStatsListGetValueA(hList, nStat); break;
+		case 53: atRange[6].nMax = (int)D2CommonStatsListGetValueA(hList, nStat); break;
+		case 54: atRange[2].nMin = (int)D2CommonStatsListGetValueA(hList, nStat); break;
+		case 55: atRange[2].nMax = (int)D2CommonStatsListGetValueA(hList, nStat); break;
+		case 57: atRange[5].nMin = (int)D2CommonStatsListGetValueA(hList, nStat); break;
+		case 58: atRange[5].nMax = (int)D2CommonStatsListGetValueA(hList, nStat); break;
+		case 59: atRange[5].nLength = (int)D2CommonStatsListGetValueA(hList, nStat); break;
+		case 21: atRange[0].nMin = (int)D2CommonStatsListGetValueA(hList, nStat); break;
+		case 22: atRange[0].nMax = (int)D2CommonStatsListGetValueA(hList, nStat); break;
+		case 18: atRange[1].nMin = (int)D2CommonStatsListGetValueA(hList, nStat); break;
+		case 17: atRange[1].nMax = (int)D2CommonStatsListGetValueA(hList, nStat); break;
 		}
 	}
 	for (i = 0; i < 7; i++)
 	{
 		if (atRange[i].nMin > 0 && atRange[i].nMax > 0)
-		{
-			if (i == 1 || atRange[i].nMin <= atRange[i].nMax)
-				atRange[i].fBoth = TRUE;
-			else
-				atRange[i].fBoth = FALSE;
-		}
+			atRange[i].fBoth = TRUE;
 	}
 	fResistAll = FALSE;
-	dwValue = D2CommonStatsGetTotalValue(ptItem, 39);
-	if (dwValue && dwValue == D2CommonStatsGetTotalValue(ptItem, 41) && dwValue == D2CommonStatsGetTotalValue(ptItem, 43) && dwValue == D2CommonStatsGetTotalValue(ptItem, 45))
+	dwValue = D2CommonStatsListGetValueA(hList, 39);
+	if (dwValue && dwValue == D2CommonStatsListGetValueA(hList, 41) && dwValue == D2CommonStatsListGetValueA(hList, 43) && dwValue == D2CommonStatsListGetValueA(hList, 45))
 		fResistAll = TRUE;
 	fSkillsAll = FALSE;
-	dwValue = D2CommonStatsGetTotalValue(ptItem, 83);
-	if (dwValue && dwValue == D2CommonStatsGetTotalValue(ptItem, 84) && dwValue == D2CommonStatsGetTotalValue(ptItem, 85) && dwValue == D2CommonStatsGetTotalValue(ptItem, 86) && dwValue == D2CommonStatsGetTotalValue(ptItem, 87))
+	dwValue = D2CommonStatsListGetValueA(hList, 83);
+	if (dwValue && dwValue == D2CommonStatsListGetValueA(hList, 84) && dwValue == D2CommonStatsListGetValueA(hList, 85) && dwValue == D2CommonStatsListGetValueA(hList, 86) && dwValue == D2CommonStatsListGetValueA(hList, 87))
 		fSkillsAll = TRUE;
 	for (i = 0; i < sgnModStats; i++)
 	{
 		if (sgatModStats[i].nStat == -1)
 			continue;
-		ptMod = &sgatModStats[i];
-		nValue = D2CommonStatsUnitGetBonusValue(ptItem, ptMod->nStat);
+		nValue = (int)D2CommonStatsListGetValueA(hList, sgatModStats[i].nStat);
 		if (!nValue)
 			continue;
-		switch (ptMod->nStat)
+		wszLine[0] = 0;
+		wszValue[0] = 0;
+		nStat = sgatModStats[i].nStat;
+		if (nStat == 8 || nStat == 9)
+			nValue >>= 8;
+		if (nStat == 6 || nStat == 7)
+			nValue >>= 8;
+		if (nStat == 10 || nStat == 11)
+			nValue >>= 8;
+		switch (nStat)
 		{
 		case 122:
-			if (!D2CommonITEMSGetWeaponGroupEnum(ptItem))
+			if (hUnit->eType == UNIT_ITEM && D2CommonITEMSIsA(hUnit, 36))
 				nValue += 50;
 			nValue += 100;
 			break;
@@ -553,24 +628,19 @@ void __fastcall UIModsWriteItemStatLines(UNIT *ptItem, WORD *pwszOut, DWORD dwMa
 			if (fSkillsAll)
 				continue;
 			break;
-		case 6: case 7: case 8: case 9: case 10: case 11:
-			nValue >>= 8;
-			break;
 		}
-		if (UIModsWriteRangeLine(atRange, ptMod->nStat, pwszOut))
+		if (UIModsWriteRangeLine(atRange, sgatModStats[i].nStat, pwszOut))
 			continue;
-		wszLine[0] = 0;
-		wszValue[0] = 0;
 		pwszName = NULL;
 		if (nValue > 0)
-			pwszName = (const WORD *)D2LangStrGetStringByIndex(ptMod->wPositive);
+			pwszName = (const WORD *)D2LangStrGetStringByIndex(sgatModStats[i].wPositive);
 		else if (nValue < 0)
-			pwszName = (const WORD *)D2LangStrGetStringByIndex(ptMod->wNegative);
-		char szNumber[12];
+			pwszName = (const WORD *)D2LangStrGetStringByIndex(sgatModStats[i].wNegative);
+		char szNumber[11];
 		Unicode wszNumber[10];
 		StormSStrPrintf(szNumber, 10, "%i", nValue);
 		D2LangUnicodetoUnicode(wszNumber, szNumber, 9);
-		switch (ptMod->nType)
+		switch (sgatModStats[i].nType)
 		{
 		case 0:
 			if (nValue > 0)
@@ -580,14 +650,14 @@ void __fastcall UIModsWriteItemStatLines(UNIT *ptItem, WORD *pwszOut, DWORD dwMa
 			}
 			else
 				D2LangUnicodestrcpy(wszValue, wszNumber);
-			if (ptMod->nOrder == 1)
+			if (sgatModStats[i].nOrder == 1)
 			{
 				D2LangUnicodestrcpy(wszLine, wszValue);
 				D2LangUnicodestrcat(wszLine, pwszSpace);
 				D2LangUnicodestrcat(wszLine, pwszName);
 				D2LangUnicodestrcat(wszLine, pwszEnd);
 			}
-			else if (ptMod->nOrder == 2)
+			else if (sgatModStats[i].nOrder == 2)
 			{
 				D2LangUnicodestrcpy(wszLine, pwszName);
 				D2LangUnicodestrcat(wszLine, pwszSpace);
@@ -596,24 +666,19 @@ void __fastcall UIModsWriteItemStatLines(UNIT *ptItem, WORD *pwszOut, DWORD dwMa
 			}
 			else
 			{
-#line 775
+#line 1307
 				D2FATAL(NULL);
 			}
 			break;
 		case 1:
-			if (ptMod->nOrder == 1)
+			if (sgatModStats[i].nOrder == 1)
 			{
-				if ((int)pwszName > nValue)
-					D2LangUnicodestrcpy(wszLine, wszNumber);
-				else if ((int)pwszName < nValue)
-					D2LangUnicodestrcpy(wszLine, wszNumber);
-				else
-					D2LangUnicodestrcpy(wszLine, wszNumber);
+				D2LangUnicodestrcpy(wszLine, wszNumber);
 				D2LangUnicodestrcat(wszLine, pwszPercent);
 				D2LangUnicodestrcat(wszLine, pwszSpace);
 				D2LangUnicodestrcat(wszLine, pwszName);
 			}
-			else if (ptMod->nOrder == 2)
+			else if (sgatModStats[i].nOrder == 2)
 			{
 				D2LangUnicodestrcpy(wszLine, pwszName);
 				D2LangUnicodestrcat(wszLine, pwszSpace);
@@ -625,13 +690,13 @@ void __fastcall UIModsWriteItemStatLines(UNIT *ptItem, WORD *pwszOut, DWORD dwMa
 			D2LangUnicodestrcat(wszLine, pwszEnd);
 			break;
 		case 2:
-			if (ptMod->nOrder == 1)
+			if (sgatModStats[i].nOrder == 1)
 			{
 				D2LangUnicodestrcpy(wszLine, wszNumber);
 				D2LangUnicodestrcat(wszLine, pwszSpace);
 				D2LangUnicodestrcat(wszLine, pwszName);
 			}
-			else if (ptMod->nOrder == 2)
+			else if (sgatModStats[i].nOrder == 2)
 			{
 				D2LangUnicodestrcpy(wszLine, pwszName);
 				D2LangUnicodestrcat(wszLine, pwszSpace);
@@ -644,313 +709,15 @@ void __fastcall UIModsWriteItemStatLines(UNIT *ptItem, WORD *pwszOut, DWORD dwMa
 		}
 		D2LangUnicodestrcat(pwszOut, wszLine);
 	}
+	D2CommonStatsListFree(hList);
 }
 
-void __fastcall UIModsWriteSetBonusLines(UNIT *ptPlayer, WORD *pwszText, int nMax)
+void __fastcall UIModsWriteItemStatLines(UNIT *ptItem, WORD *pwszOut, DWORD dwMax)
 {
-	Unicode wszLine[128];
-	Unicode wszValue[128];
-	MODRANGE atRange[7];
-	char szNumber[12];
-	const WORD *pwszEnd, *pwszPercent, *pwszSpace, *pwszPlus;
-	const WORD *pwszName;
-	const MODSTAT *ptMod;
-	DWORD dwList;
-	BOOL fResistAll, fSkillsAll;
-	int nStat;
-	int nValue;
-	DWORD dwValue;
-	DWORD i;
-
-	dwList = D2CommonStatsFindListByMask(ptPlayer, 4096);
-	if (!dwList)
-		return;
-	pwszEnd = (const WORD *)D2LangStrGetStringByIndex(3998);
-	pwszPercent = (const WORD *)D2LangStrGetStringByIndex(4001);
-	pwszSpace = (const WORD *)D2LangStrGetStringByIndex(3995);
-	pwszPlus = (const WORD *)D2LangStrGetStringByIndex(4002);
-	for (i = 0; i < 28; i++)
-		((DWORD *)atRange)[i] = 0;
-	for (i = 0; i < sgnModStats; i++)
-	{
-		ptMod = &sgatModStats[i];
-		if (ptMod->nStat == -1)
-			continue;
-		switch (ptMod->nStat)
-		{
-		case 48: atRange[4].nMin = (int)D2CommonStatsListGetValueA(dwList, ptMod->nStat); break;
-		case 49: atRange[4].nMax = (int)D2CommonStatsListGetValueA(dwList, ptMod->nStat); break;
-		case 50: atRange[3].nMin = (int)D2CommonStatsListGetValueA(dwList, ptMod->nStat); break;
-		case 51: atRange[3].nMax = (int)D2CommonStatsListGetValueA(dwList, ptMod->nStat); break;
-		case 52: atRange[6].nMin = (int)D2CommonStatsListGetValueA(dwList, ptMod->nStat); break;
-		case 53: atRange[6].nMax = (int)D2CommonStatsListGetValueA(dwList, ptMod->nStat); break;
-		case 54: atRange[2].nMin = (int)D2CommonStatsListGetValueA(dwList, ptMod->nStat); break;
-		case 55: atRange[2].nMax = (int)D2CommonStatsListGetValueA(dwList, ptMod->nStat); break;
-		case 57: atRange[5].nMin = (int)D2CommonStatsListGetValueA(dwList, ptMod->nStat); break;
-		case 58: atRange[5].nMax = (int)D2CommonStatsListGetValueA(dwList, ptMod->nStat); break;
-		case 59: atRange[5].nLength = (int)D2CommonStatsListGetValueA(dwList, ptMod->nStat); break;
-		case 21: atRange[0].nMin = (int)D2CommonStatsListGetValueA(dwList, ptMod->nStat); break;
-		case 22: atRange[0].nMax = (int)D2CommonStatsListGetValueA(dwList, ptMod->nStat); break;
-		case 18: atRange[1].nMin = (int)D2CommonStatsListGetValueA(dwList, ptMod->nStat); break;
-		case 17: atRange[1].nMax = (int)D2CommonStatsListGetValueA(dwList, ptMod->nStat); break;
-		}
-	}
-	for (i = 0; i < 7; i++)
-	{
-		if (atRange[i].nMin > 0 && atRange[i].nMax > 0)
-			atRange[i].fBoth = TRUE;
-	}
-	fResistAll = FALSE;
-	dwValue = D2CommonStatsListGetValueA(dwList, 39);
-	if (dwValue && dwValue == D2CommonStatsListGetValueA(dwList, 41) && dwValue == D2CommonStatsListGetValueA(dwList, 43) && dwValue == D2CommonStatsListGetValueA(dwList, 45))
-		fResistAll = TRUE;
-	fSkillsAll = FALSE;
-	dwValue = D2CommonStatsListGetValueA(dwList, 83);
-	if (dwValue && dwValue == D2CommonStatsListGetValueA(dwList, 84) && dwValue == D2CommonStatsListGetValueA(dwList, 85) && dwValue == D2CommonStatsListGetValueA(dwList, 86) && dwValue == D2CommonStatsListGetValueA(dwList, 87))
-		fSkillsAll = TRUE;
-	for (i = 0; i < sgnModStats; i++)
-	{
-		ptMod = &sgatModStats[i];
-		if (ptMod->nStat == -1)
-			continue;
-		nValue = (int)D2CommonStatsListGetValueA(dwList, ptMod->nStat);
-		if (!nValue)
-			continue;
-		wszLine[0] = 0;
-		nStat = ptMod->nStat;
-		wszValue[0] = 0;
-		if (nStat == 8 || nStat == 9)
-			nValue >>= 8;
-		if (nStat == 6 || nStat == 7)
-			nValue >>= 8;
-		if (nStat == 10 || nStat == 11)
-			nValue >>= 8;
-		switch (nStat)
-		{
-		case 39:
-			if (fResistAll)
-			{
-				Unicode wszResist[256];
-				{
-					DWORD j;
-
-					for (j = 0; j < 128; j++)
-						((DWORD *)wszResist)[j] = 0;
-				}
-				D2LangUnicodesprintf(256, wszResist, (DWORD)D2LangStrGetStringByIndex(3610), nValue);
-				D2LangUnicodestrcat(pwszText, wszResist);
-				continue;
-			}
-			break;
-		case 41: case 43: case 45:
-			if (fResistAll)
-				continue;
-			break;
-		case 83:
-			if (fSkillsAll)
-			{
-				Unicode wszSkills[256];
-				{
-					DWORD j;
-
-					for (j = 0; j < 128; j++)
-						((DWORD *)wszSkills)[j] = 0;
-				}
-				D2LangUnicodesprintf(256, wszSkills, (DWORD)D2LangStrGetStringByIndex(3611), nValue);
-				D2LangUnicodestrcat(pwszText, wszSkills);
-				continue;
-			}
-			break;
-		case 84: case 85: case 86: case 87:
-			if (fSkillsAll)
-				continue;
-			break;
-		}
-		if (UIModsWriteRangeLine(atRange, nStat, pwszText))
-			continue;
-		pwszName = NULL;
-		if (nValue > 0)
-			pwszName = (const WORD *)D2LangStrGetStringByIndex(ptMod->wPositive);
-		else if (nValue < 0)
-			pwszName = (const WORD *)D2LangStrGetStringByIndex(ptMod->wNegative);
-		Unicode wszNumber[10];
-		StormSStrPrintf(szNumber, 10, "%i", nValue);
-		D2LangUnicodetoUnicode(wszNumber, szNumber, 9);
-		switch (ptMod->nType)
-		{
-		case 0:
-			if (nValue > 0)
-			{
-				D2LangUnicodestrcpy(wszValue, pwszPlus);
-				D2LangUnicodestrcat(wszValue, wszNumber);
-			}
-			else
-				D2LangUnicodestrcpy(wszValue, wszNumber);
-			if (ptMod->nOrder == 1)
-			{
-				D2LangUnicodestrcpy(wszLine, wszValue);
-				D2LangUnicodestrcat(wszLine, pwszSpace);
-				D2LangUnicodestrcat(wszLine, pwszName);
-				D2LangUnicodestrcat(wszLine, pwszEnd);
-			}
-			else if (ptMod->nOrder == 2)
-			{
-				D2LangUnicodestrcpy(wszLine, pwszName);
-				D2LangUnicodestrcat(wszLine, pwszSpace);
-				D2LangUnicodestrcat(wszLine, wszValue);
-				D2LangUnicodestrcat(wszLine, pwszEnd);
-			}
-			else
-			{
-#line 1069
-				D2FATAL(NULL);
-			}
-			break;
-		case 1:
-			if (ptMod->nOrder == 1)
-			{
-				D2LangUnicodestrcpy(wszLine, wszNumber);
-				D2LangUnicodestrcat(wszLine, pwszPercent);
-				D2LangUnicodestrcat(wszLine, pwszSpace);
-				D2LangUnicodestrcat(wszLine, pwszName);
-			}
-			else if (ptMod->nOrder == 2)
-			{
-				D2LangUnicodestrcpy(wszLine, pwszName);
-				D2LangUnicodestrcat(wszLine, pwszSpace);
-				D2LangUnicodestrcat(wszLine, wszNumber);
-				D2LangUnicodestrcat(wszLine, pwszPercent);
-			}
-			else
-				D2LangUnicodestrcpy(wszLine, pwszName);
-			D2LangUnicodestrcat(wszLine, pwszEnd);
-			break;
-		case 2:
-			if (ptMod->nOrder == 1)
-			{
-				D2LangUnicodestrcpy(wszLine, wszNumber);
-				D2LangUnicodestrcat(wszLine, pwszSpace);
-				D2LangUnicodestrcat(wszLine, pwszName);
-			}
-			else if (ptMod->nOrder == 2)
-			{
-				D2LangUnicodestrcpy(wszLine, pwszName);
-				D2LangUnicodestrcat(wszLine, pwszSpace);
-				D2LangUnicodestrcat(wszLine, wszNumber);
-			}
-			else
-				D2LangUnicodestrcpy(wszLine, pwszName);
-			D2LangUnicodestrcat(wszLine, pwszEnd);
-			break;
-		}
-		D2LangUnicodestrcat(pwszText, wszLine);
-	}
+	UIModsWriteStatLines(ptItem, pwszOut, (int)dwMax, TRUE, 0, 64);
 }
 
-static int __fastcall UIModsWriteRangeLine(MODRANGE *ptRange, int nStat, WORD *pwszText)
+void __fastcall UIModsWriteSetBonusLines(UNIT *ptPlayer, UNIT *ptItem, WORD *pwszText, int nMax)
 {
-	Unicode wszLine[256];
-	int nMin, nMax;
-	int nResult;
-
-	nResult = 0;
-	memset(wszLine, 0, sizeof(wszLine));
-	switch (nStat)
-	{
-	case 49:
-		return ptRange[4].fBoth;
-	case 55:
-		return ptRange[2].fBoth;
-	case 51:
-		return ptRange[3].fBoth;
-	case 53:
-		return ptRange[6].fBoth;
-	case 58:
-	case 59:
-		return ptRange[5].fBoth;
-	case 22:
-		return ptRange[0].fBoth;
-	case 17:
-		return ptRange[1].fBoth;
-	case 48:
-		if (!ptRange[4].fBoth)
-			return 0;
-		nMin = ptRange[4].nMin;
-		nMax = ptRange[4].nMax;
-		if (nMin == nMax)
-			D2LangUnicodesprintf(256, wszLine, (DWORD)D2LangStrGetStringByIndex(3612), nMin);
-		else
-			D2LangUnicodesprintf(256, wszLine, (DWORD)D2LangStrGetStringByIndex(3613), nMin, nMax);
-		nResult = 1;
-		Unicode::strcat(pwszText, wszLine);
-		break;
-	case 54:
-		if (!ptRange[2].fBoth)
-			return 0;
-		nMin = ptRange[2].nMin;
-		nMax = ptRange[2].nMax;
-		if (nMin == nMax)
-			D2LangUnicodesprintf(256, wszLine, (DWORD)D2LangStrGetStringByIndex(3614), nMin);
-		else
-			D2LangUnicodesprintf(256, wszLine, (DWORD)D2LangStrGetStringByIndex(3615), nMin, nMax);
-		nResult = 1;
-		Unicode::strcat(pwszText, wszLine);
-		break;
-	case 50:
-		if (!ptRange[3].fBoth)
-			return 0;
-		nMin = ptRange[3].nMin;
-		nMax = ptRange[3].nMax;
-		if (nMin == nMax)
-			D2LangUnicodesprintf(256, wszLine, (DWORD)D2LangStrGetStringByIndex(3616), nMin);
-		else
-			D2LangUnicodesprintf(256, wszLine, (DWORD)D2LangStrGetStringByIndex(3617), nMin, nMax);
-		nResult = 1;
-		Unicode::strcat(pwszText, wszLine);
-		break;
-	case 52:
-		if (!ptRange[6].fBoth)
-			return 0;
-		nMin = ptRange[6].nMin;
-		nMax = ptRange[6].nMax;
-		if (nMin == nMax)
-			D2LangUnicodesprintf(256, wszLine, (DWORD)D2LangStrGetStringByIndex(3618), nMin);
-		else
-			D2LangUnicodesprintf(256, wszLine, (DWORD)D2LangStrGetStringByIndex(3619), nMin, nMax);
-		nResult = 1;
-		Unicode::strcat(pwszText, wszLine);
-		break;
-	case 57:
-		if (!ptRange[5].fBoth)
-			return 0;
-		ptRange[5].nMin = ptRange[5].nMin * ptRange[5].nLength >> 8;
-		ptRange[5].nMax = ptRange[5].nMax * ptRange[5].nLength >> 8;
-		if (ptRange[5].nMin == ptRange[5].nMax)
-			D2LangUnicodesprintf(256, wszLine, (DWORD)D2LangStrGetStringByIndex(3620), ptRange[5].nMin, ptRange[5].nLength / 25);
-		else
-			D2LangUnicodesprintf(256, wszLine, (DWORD)D2LangStrGetStringByIndex(3621), ptRange[5].nMin, ptRange[5].nMax, ptRange[5].nLength / 25);
-		nResult = 1;
-		Unicode::strcat(pwszText, wszLine);
-		break;
-	case 21:
-		if (!ptRange[0].fBoth)
-			return 0;
-		nMin = ptRange[0].nMin;
-		nMax = ptRange[0].nMax;
-		if (nMin == nMax)
-			D2LangUnicodesprintf(256, wszLine, (DWORD)D2LangStrGetStringByIndex(3622), nMin);
-		else
-			D2LangUnicodesprintf(256, wszLine, (DWORD)D2LangStrGetStringByIndex(3623), nMin, nMax);
-		nResult = 1;
-		Unicode::strcat(pwszText, wszLine);
-		break;
-	case 18:
-		if (!ptRange[1].fBoth)
-			return 0;
-		D2LangUnicodestrcpy(wszLine, (const WORD *)D2LangStrGetStringByIndex(3624));
-		nResult = 1;
-		Unicode::strcat(pwszText, wszLine);
-		break;
-	}
-	return nResult;
+	UIModsWriteStatLines(ptPlayer, pwszText, nMax, FALSE, 97, 4096);
 }

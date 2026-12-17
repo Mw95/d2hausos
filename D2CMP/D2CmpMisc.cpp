@@ -81,7 +81,6 @@ void __fastcall MemCopyRect(BYTE *pbDst, const BYTE *pbSrc, int nDstPitch, int n
 	}
 }
 
-#pragma optimize("", off)
 BOOL __fastcall MemCompare(const BYTE *pbFirst, const BYTE *pbSecond, DWORD dwSize)
 {
 	__asm

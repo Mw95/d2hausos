@@ -47,7 +47,7 @@ DWORD __stdcall INVENTORYNodeSetAcceptedIfWeapon(PTINVLISTNODE ptNode, DWORD dwV
 
 #line 63
 	D2ASSERT(ptNode);
-	dwValid = ITEMSIsWeapon(ptNode->hItem);
+	dwValid = ITEMSIsA(ptNode->hItem, 45);
 	if (dwValid)
 		ptNode->field_00 = dwValue;
 	return dwValid;
@@ -114,4 +114,17 @@ DWORD __stdcall INVENTORYNodeGetTrackedFlag(PTINVLISTNODE ptNode)
 #line 150
 	D2ASSERT(ptNode);
 	return ptNode->field_00;
+}
+
+void __stdcall LoggingUnpackDword(int nPacked, DWORD *pdwLow, int *pnHigh)
+{
+	*pdwLow = (DWORD)nPacked & 65535;
+	*pnHigh = (nPacked & 16711680) >> 16;
+}
+
+void __stdcall ITEMSGetItemSkillAndLevelAndChance(int nPacked, int *pnSkill, int *pnLevel, int *pnChance)
+{
+	*pnSkill = nPacked & 65535;
+	*pnLevel = (nPacked & 16711680) >> 16;
+	*pnChance = nPacked >> 24;
 }

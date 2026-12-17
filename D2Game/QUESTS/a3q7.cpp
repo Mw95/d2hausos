@@ -29,37 +29,6 @@ void __fastcall A3Q7PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam);
 BYTE __fastcall A3Q7Timer(GAME *ptGame, QUEST *pQuest);
 BOOL __fastcall A3Q7FlagInAct(GAME *ptGame, UNIT *hUnit, void *pArg);
 
-void __fastcall A3Q7SetQuestStatus(GAME *ptGame, BYTE bRestore)
-{
-	QUEST *pQuest = NULL;
-	A3Q6RECORD *pQuestRecord;
-	DWORD dwStatus;
-	BYTE fIterate;
-
-	pQuest = QuestsFind(ptGame, 20);
-	if (!pQuest)
-		return;
-	if (!pQuest->bActive)
-		return;
-	if (pQuest->bState >= 6)
-		return;
-	pQuestRecord = (A3Q6RECORD *)pQuest->pQuestRecord;
-	if (bRestore)
-		dwStatus = pQuestRecord->dwSavedStatus;
-	else
-	{
-		pQuestRecord->dwSavedStatus = pQuest->bStatus;
-		if (pQuest->ptGame->bGameType != 3)
-			dwStatus = 7;
-		else
-			dwStatus = 6;
-	}
-	fIterate = FALSE;
-	if (pQuest->bState > 0)
-		fIterate = TRUE;
-	QuestsSetStatus(pQuest, dwStatus, NULL, A3Q6SendStatus, fIterate);
-}
-
 void __fastcall A3Q7ObjectsDone(GAME *ptGame, UNIT *hObject)
 {
 	QUEST *pQuest = NULL;
@@ -186,11 +155,6 @@ void __fastcall A3Q7Init(QUEST *pQuest)
 	pQuest->pStatusFilter = A2Q8StatusFilter;
 	pQuest->pActiveFilter = A2Q0IntroActive;
 	((A3Q7RECORD *)pQuest->pQuestRecord)->bDarkWandererPending = 1;
-}
-
-BYTE __fastcall A2Q0IntroActive(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord)
-{
-	return FALSE;
 }
 
 void __fastcall A3Q7PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam)

@@ -175,7 +175,7 @@ int __fastcall A3Q2OperateHeartChest(OBJOPERATE *pObjectParam  )
 			SUnitIterate(pObjectParam->ptGame, 0, pObjectParam->hPlayer, A3Q2CountHeart);
 			for (i = 0; i < pQuestRecord->nDropCount; i++)
 			{
-				if (ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 2, &nLevel, NULL, 44, TRUE))
+				if (ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 2, &nLevel, NULL, 57, TRUE))
 				{
 					pQuestRecord->bHeartDropped = 1;
 					pQuestRecord->nHeartCount++;
@@ -216,7 +216,7 @@ int __fastcall A3Q2OperateEyeChest(OBJOPERATE *pObjectParam  )
 			SUnitIterate(pObjectParam->ptGame, 0, pObjectParam->hPlayer, A3Q2CountEye);
 			for (i = 0; i < pQuestRecord->nDropCount; i++)
 			{
-				if (ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 2, &nLevel, NULL, 44, TRUE))
+				if (ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 2, &nLevel, NULL, 57, TRUE))
 				{
 					pQuestRecord->bEyeDropped = 1;
 					pQuestRecord->nEyeCount++;
@@ -257,7 +257,7 @@ int __fastcall A3Q2OperateBrainChest(OBJOPERATE *pObjectParam  )
 			SUnitIterate(pObjectParam->ptGame, 0, pObjectParam->hPlayer, A3Q2CountBrain);
 			for (i = 0; i < pQuestRecord->nDropCount; i++)
 			{
-				if (ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 2, &nLevel, NULL, 44, TRUE))
+				if (ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 2, &nLevel, NULL, 57, TRUE))
 				{
 					pQuestRecord->bBrainDropped = 1;
 					pQuestRecord->nBrainCount++;
@@ -409,7 +409,7 @@ void __fastcall A3Q3Init(QUEST *pQuest  )
 	pQuest->pCallback[QUESTCALLBACK_PLAYERSTARTEDGAME] = A3Q3PlayerStarted;
 	pQuest->pCallback[QUESTCALLBACK_PLAYERJOINEDGAME] = A3Q3PlayerJoined;
 	pQuest->pCallback[QUESTCALLBACK_PLAYERDROPPEDWITHQUESTITEM] = A3Q3PlayerDropped;
-#line 894
+#line 909
 	pQuestRecord = (A3Q3RECORD *)D2ALLOCPOOL(pQuest->ptGame->pMemPool, sizeof(A3Q3RECORD));
 	pQuest->pQuestRecord = pQuestRecord;
 	for (i = 0; i < (int)(sizeof(A3Q3RECORD) / sizeof(DWORD)); i++)
@@ -491,6 +491,7 @@ void __fastcall A3Q3Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 	BOOL fNo8;
 	BOOL fNo7;
 	DWORD dwBit0;
+	UNIT *hItem;
 	GAME *ptGame = pqParam->ptGame;
 
 	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(pqParam->hPlayer))
@@ -503,7 +504,8 @@ void __fastcall A3Q3Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 			QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 4);
 		return;
 	}
-	if (ITEMSFindByType(pqParam->hPlayer, A3Q3_CODE_ITEM))
+	hItem = ITEMSFindByType(pqParam->hPlayer, A3Q3_CODE_ITEM);
+	if (hItem && D2CommonStepTestGridBit(pRecord, 19, 5) && !D2CommonStepTestGridBit(pRecord, 19, 8))
 	{
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 3);
 		return;
@@ -541,6 +543,8 @@ void __fastcall A3Q3Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 	}
 	if (pQuest->bState >= 4)
 		return;
+	if (hItem)
+		return;
 	nTable = sgnA3Q3NpcTable[pQuest->bState];
 	if (nTable == -1)
 		return;
@@ -574,7 +578,7 @@ void __fastcall A3Q3ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 			return;
 		if (D2CommonStepTestGridBit(pRecord, pQuest->eFilter, 15) == 1)
 			return;
-#line 465
+#line 475
 		QuestsSetState(pQuest, 3, D2_THIS_FILE, __LINE__);
 		SUnitIterate(pQuest->ptGame, 0, NULL, A3Q3FlagPlayer);
 		return;
@@ -625,9 +629,9 @@ void __fastcall A3Q3NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam )
 				return;
 			if (pQuestInfo->bState == 5)
 				return;
-#line 599
+#line 614
 			QuestsSetState(pQuestInfo, 5, D2_THIS_FILE, __LINE__);
-#line 600
+#line 615
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)pQuestInfo->pSequence), "pQuestInfo->pSequence");
 			pQuestInfo->pSequence(pQuestInfo);
 			return;
@@ -661,7 +665,7 @@ void __fastcall A3Q3NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam )
 	{
 		if (wMessage != 571)
 			return;
-#line 637
+#line 652
 		QuestsSetState(pQuestInfo, 2, D2_THIS_FILE, __LINE__);
 		((A3Q3RECORD *)pQuestInfo->pQuestRecord)->bStatus2Pending = 1;
 		return;
@@ -686,7 +690,7 @@ BOOL __fastcall A3Q3FlagGiven(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	void *pRecord;
 
 	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
-	if (!D2CommonStepTestGridBit(pRecord, 19, 0) && !D2CommonStepTestGridBit(pRecord, 19, 6) && !D2CommonStepTestGridBit(pRecord, 19, 8) && !D2CommonStepTestGridBit(pRecord, 19, 7))
+	if (!D2CommonStepTestGridBit(pRecord, 19, 0) && !D2CommonStepTestGridBit(pRecord, 19, 6) && !D2CommonStepTestGridBit(pRecord, 19, 8) && !D2CommonStepTestGridBit(pRecord, 19, 7) && !ITEMSFindByType(hUnit, A3Q3_CODE_ITEM))
 		D2CommonQuestRecordSetBit(pRecord, 19, 14);
 	return FALSE;
 }
@@ -698,7 +702,7 @@ void __fastcall A3Q3ItemAcquired(QUEST *pQuest  , QUESTPARAM *pqParam )
 	GAME *ptGame;
 	UNIT *hPlayer;
 
-#line 671
+#line 686
 	QuestsDebugMessage(pQuest->ptGame, "ginbinn acquired", D2_THIS_FILE, __LINE__);
 	ptItemStats = (ITEMSTXT *)D2CommonItemTblsGetItemStats(pqParam->hEventUnit->dwClassId);
 	if (pQuest->bActive && ptItemStats->code == A3Q3_CODE_ITEM)
@@ -713,7 +717,7 @@ void __fastcall A3Q3ItemAcquired(QUEST *pQuest  , QUESTPARAM *pqParam )
 			D2CommonQuestRecordSetBit(pRecord, 19, 9);
 			SUnitSetEvent(pqParam->hPlayer, 63, pqParam->hPlayer);
 		}
-#line 688
+#line 703
 		QuestsSetState(pQuest, 4, D2_THIS_FILE, __LINE__);
 		pQuest->bStatusFlags = 0;
 		QuestsSetStatus(pQuest, 3, NULL, A3Q3SendStatus, TRUE);
@@ -734,7 +738,7 @@ BYTE __fastcall A3Q3Sequence(QUEST *pQuestInfo  )
 	pNextQuest = QuestsFind(pQuestInfo->ptGame, (int)pQuestInfo->dwNextQuestId);
 	if (pNextQuest)
 	{
-#line 710
+#line 725
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)pQuestInfo->pSequence), "pQuestInfo->pSequence");
 		return pNextQuest->pSequence(pNextQuest);
 	}
@@ -956,7 +960,7 @@ void __fastcall A3Q3UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 	struct MONSTERUNIQUE *ptUnique;
 	int nLevel;
 
-#line 957
+#line 972
 	QuestsDebugMessage(pQuest->ptGame, "killed boss for quest", D2_THIS_FILE, __LINE__);
 	pQuestRecord = (A3Q3RECORD *)pQuest->pQuestRecord;
 	if (!pQuestRecord->bBossSpawned)
@@ -967,7 +971,7 @@ void __fastcall A3Q3UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 	if (!MonsterUniqueIsSuperUnique(ptUnique) && !D2CommonMonsterRegionUnitIsBossRaw(0, (DWORD)pqParam->hEventUnit) && !MonsterUniqueIsChampion(ptUnique) && !MonsterUniqueIsCounted(ptUnique))
 		return;
 	pqParam->hEventUnit->dwDropItemCode = A3Q3_CODE_ITEM;
-	if (ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 44, FALSE))
+	if (ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 57, FALSE))
 	{
 		pQuestRecord->bItemDropped = 1;
 		SUnitIterate(pQuest->ptGame, 0, NULL, A3Q3FlagPlayer);

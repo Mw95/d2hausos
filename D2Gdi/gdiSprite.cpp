@@ -53,9 +53,9 @@ void __stdcall GdiSpriteStub(DWORD dwY, DWORD dwColor)
 
 void __fastcall GdiSpriteWarp(int nX, int nY)
 {
-#line 313
+#line 335
 	D2ASSERT(nX > 0 && nX < gnBufferWidth - 80);
-#line 314
+#line 336
 	D2ASSERT(nY > 0 && nY < gnBufferHeight - 80);
 	D2CMPFastCmpWarp(gpbOffscreenBuffer + nY * gnBufferWidth + nX, gnBufferWidth);
 }
@@ -71,7 +71,7 @@ BOOL __fastcall GdiSpriteDrawUnitBlocks(D2GDITILE *ptTile, int nX, int nY, DWORD
 	BOOL fFound;
 
 	fFound = FALSE;
-	if (D2CMPTileCacheLoadTile(ptTile, 1))
+	if (D2CMPTileCacheLoadTile(ptTile, 1, 0))
 	{
 		nRightBound = gnBufferWidth;
 		nLeftBound = -32;
@@ -116,7 +116,7 @@ BOOL __fastcall GdiSpriteDrawWallShaded(D2GDITILE *ptTile, int nX, int nY, const
 	GDIBLENDPAIR tBlend;
 
 	fFound = FALSE;
-	if (D2CMPTileCacheLoadTile(ptTile, 1))
+	if (D2CMPTileCacheLoadTile(ptTile, 1, 0))
 	{
 		nRightBound = gnBufferWidth;
 		nLeftBound = -32;
@@ -164,7 +164,7 @@ BOOL __fastcall GdiSpriteDrawWallLow(D2GDITILE *ptTile, int nX, int nY, const BY
 	GDIBLENDPAIR tBlend;
 
 	fFound = FALSE;
-	if (D2CMPTileCacheLoadTile(ptTile, 1))
+	if (D2CMPTileCacheLoadTile(ptTile, 1, 0))
 	{
 		nRightBound = gnBufferWidth;
 		nLeftBound = -32;

@@ -7,6 +7,9 @@ EXPORTS
     D2WinOrdinal10026 @10026 NONAME
     D2WinOrdinal10029 @10029 NONAME
     D2WinOrdinal10041 @10041 NONAME
+    D2WinOrdinal10044 @10044 NONAME
+    D2WinOrdinal10179 @10179 NONAME
+    D2WinOrdinal10182 @10182 NONAME
     D2WinOrdinal10043 @10043 NONAME
     D2WinOrdinal10135 @10135 NONAME
     D2WinOrdinal10136 @10136 NONAME
@@ -69,7 +72,8 @@ EXPORTS
     D2WinOrdinal10046 @10046 NONAME
     D2WinOrdinal10118 @10118 NONAME
     D2WinOrdinal10120 @10120 NONAME
+    D2WinOrdinal10105 @10105 NONAME
     D2WinEditBoxDeselect DATA
-    D2WinEditBoxSelectAll DATA
+    D2WinEditBoxSelectAll
     D2WinNukeCaches DATA
     D2WinScrollbarGetMaxValue DATA

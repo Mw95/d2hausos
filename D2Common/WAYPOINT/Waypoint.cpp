@@ -170,24 +170,24 @@ static DWORD sgNumAddress = MAX_WAYPOINT_FIELDS;
 
 DWORD __stdcall WaypointTestField(WORD *pHistory, WORD wField)
 {
-#line 247
+#line 248
 	D2ASSERT(pHistory != NULL);
 D2_OPAQUE(sgNumAddress);
-#line 248
+#line 249
 	D2ASSERT(MAX_WAYPOINT_FIELDS == sgNumAddress);
-#line 251
+#line 252
 	D2ASSERT(wField < MAX_WAYPOINT_FIELDS);
 	return pHistory[sgctWaypointFieldTable[wField].wWordIndex] & sgctWaypointFieldTable[wField].wMask;
 }
 
 void __stdcall WaypointSetField(WORD *pHistory, WORD wField)
 {
-#line 263
+#line 264
 	D2ASSERT(pHistory != NULL);
 D2_OPAQUE(sgNumAddress);
-#line 264
+#line 265
 	D2ASSERT(MAX_WAYPOINT_FIELDS == sgNumAddress);
-#line 267
+#line 268
 	D2ASSERT(wField < MAX_WAYPOINT_FIELDS);
 	pHistory[sgctWaypointFieldTable[wField].wWordIndex] |= sgctWaypointFieldTable[wField].wMask;
 }
@@ -196,7 +196,7 @@ WORD * __stdcall WaypointNewHistory(void *pPool)
 {
 	WORD *pHistory;
 
-#line 278
+#line 279
 	pHistory = (WORD *)D2ALLOCPOOL(pPool, 16);
 	memset(pHistory, 0, 16);
 	pHistory[0] = 258;
@@ -210,12 +210,12 @@ void __stdcall WaypointFreeHistory(void *pPool, WORD *pHistory)
 	{
 		if (pHistory[0] != 0 && pHistory[0] != 257)
 		{
-#line 301
+#line 302
 			D2ASSERT(pHistory[0] == 0 || pHistory[0] == 0x101);
 		}
 		pHistory[0] = 258;
 	}
-#line 315
+#line 316
 	D2FREEPOOL(pPool, pHistory);
 }
 
@@ -226,7 +226,7 @@ WORD * __stdcall WaypointCopyAndResetHistory(WORD *pHistory, WORD *pSrc)
 	{
 		if (pHistory[0] != 0 && pHistory[0] != 257)
 		{
-#line 301
+#line 302
 			D2ASSERT(pHistory[0] == 0 || pHistory[0] == 0x101);
 		}
 		pHistory[0] = 258;
@@ -243,7 +243,7 @@ void __stdcall WaypointExportHistory(WORD *pHistory, void *pOut)
 	{
 		if (pHistory[0] != 0 && pHistory[0] != 257)
 		{
-#line 301
+#line 302
 			D2ASSERT(pHistory[0] == 0 || pHistory[0] == 0x101);
 		}
 		pHistory[0] = 258;

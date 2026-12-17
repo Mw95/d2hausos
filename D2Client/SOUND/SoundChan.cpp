@@ -281,8 +281,8 @@ BOOL __fastcall SoundChanGetActive(void)
 {
 	return sgfSoundChannelsActive;
 }
-
-BOOL __cdecl SoundChanIsActive(void)
+extern BOOL __cdecl SoundChanIsActive(void);
+__inline BOOL __cdecl SoundChanIsActive(void)
 {
 	return sgfSoundChannelsActive;
 }

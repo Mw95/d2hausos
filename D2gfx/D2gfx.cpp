@@ -223,8 +223,9 @@ void __stdcall D2GfxSetFlatLighting(BOOL fValue)
 
 void __stdcall D2GfxSetGamma(DWORD dwGamma)
 {
-	gtGfxOptions.dwGamma = dwGamma;
-	gpfnGraphics->field_58(dwGamma);
+	if (dwGamma)
+		gtGfxOptions.dwGamma = dwGamma;
+	gpfnGraphics->field_58(gtGfxOptions.dwGamma);
 }
 
 DWORD __fastcall D2GfxHasGammaControl(void)
@@ -247,9 +248,9 @@ void __fastcall D2GfxSetBlitParam(DWORD dwValue)
 	gdwBlitParam = dwValue;
 }
 
-void __fastcall D2GfxQueryRenderer(DWORD dwQuery, BOOL fArg2)
+BOOL __fastcall D2GfxQueryRenderer(int nOption, int nValue)
 {
-	gpfnGraphics->field_30(dwQuery, fArg2);
+	return gpfnGraphics->field_30(nOption, nValue);
 }
 
 extern "C" BOOL WINAPI DllMain(HINSTANCE hInstance, DWORD dwReason, LPVOID lpReserved)

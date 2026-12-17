@@ -12,7 +12,7 @@ UNIT *__stdcall DebugFindUnit(DWORD eType, DWORD dwId)
 	UNIT *hUnit;
 
 	ptGame = GameLockFirst();
-#line 89
+#line 108
 	D2ASSERT(ptGame);
 	hUnit = SUnitFind(ptGame, eType, dwId);
 	GameUnlockFirst();
@@ -25,7 +25,7 @@ struct ACT *__stdcall DebugGetAct(int nAct)
 	struct ACT *ptAct;
 
 	ptGame = GameLockFirst();
-#line 101
+#line 120
 	D2ASSERT(ptGame);
 	ptAct = ptGame->ptAct[nAct];
 	GameUnlockFirst();
@@ -40,7 +40,7 @@ int __cdecl DebugCountMonsters(void)
 	int i;
 
 	ptGame = GameLockFirst();
-#line 119
+#line 138
 	D2ASSERT(ptGame);
 	nCount = 0;
 	for (i = 0; i < 128; i++)
@@ -58,7 +58,7 @@ GAMEROOM *__stdcall DebugFindRoom(BYTE bAct  , int nX, int nY )
 	GAMEROOM *hRoom;
 
 	ptGame = GameLockFirst();
-#line 137
+#line 156
 	D2ASSERT(bAct < NUM_ACTS);
 	hRoom = (GAMEROOM *)D2CommonDungeonActFindRoomByPoint(ptGame->ptAct[bAct], nX, nY);
 	GameUnlockFirst();

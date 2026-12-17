@@ -119,12 +119,12 @@ void __fastcall A3Q5AddMonster(GAME *ptGame  , UNIT *hMonster)
 	}
 	if (QuestsGetRecordBit(pQuest->ptGame, 17, 13) == 1)
 	{
-#line 601
+#line 670
 		QuestsSetState(pQuest, 4, D2_THIS_FILE, __LINE__);
 	}
 	else
 	{
-#line 605
+#line 674
 		QuestsSetState(pQuest, 5, D2_THIS_FILE, __LINE__);
 	}
 	SUnitIterate(pQuest->ptGame, 0, NULL, A3Q5FlagPlayer);
@@ -274,7 +274,7 @@ int __fastcall A3Q5OperateObject(OBJOPERATE *pObjectParam  )
 	{
 		pQuestRecord->bFlailPlaced = 1;
 		QuestsSetAll(pQuestInfo->ptGame, 10);
-#line 818
+#line 887
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)pQuestInfo->pSequence), "pQuestInfo->pSequence");
 		pQuestInfo->pSequence(pQuestInfo);
 	}
@@ -335,7 +335,7 @@ void __fastcall A3Q5Init(QUEST *pQuest  )
 	pQuest->eFilter = 21;
 	pQuest->pActiveFilter = A3Q5Active;
 	pQuest->bDoneStateMin = 6;
-#line 1027
+#line 1099
 	pQuestRecord = (A3Q5RECORD *)D2ALLOCPOOL(pQuest->ptGame->pMemPool, sizeof(A3Q5RECORD));
 	pQuest->pQuestRecord = pQuestRecord;
 	for (i = 0; i < (int)(sizeof(A3Q5RECORD) / sizeof(DWORD)); i++)
@@ -417,12 +417,12 @@ void __fastcall A3Q5ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 	}
 	if (QuestsGetRecordBit(pqParam->ptGame, 17, 13) == 1)
 	{
-#line 364
+#line 433
 		QuestsSetState(pQuest, 4, D2_THIS_FILE, __LINE__);
 	}
 	else
 	{
-#line 368
+#line 437
 		QuestsSetState(pQuest, 5, D2_THIS_FILE, __LINE__);
 	}
 	SUnitIterate(pQuest->ptGame, 0, NULL, A3Q5FlagPlayer);
@@ -465,12 +465,12 @@ void __fastcall A3Q5NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam )
 			return;
 		if (QuestsGetRecordBit(pqParam->ptGame, 17, 13) == 1)
 		{
-#line 401
+#line 470
 			QuestsSetState(pQuestInfo, 2, D2_THIS_FILE, __LINE__);
 		}
 		else
 		{
-#line 405
+#line 474
 			QuestsSetState(pQuestInfo, 3, D2_THIS_FILE, __LINE__);
 		}
 		((A3Q5RECORD *)pQuestInfo->pQuestRecord)->bStatus2Pending = 1;
@@ -496,10 +496,10 @@ void __fastcall A3Q5NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam )
 		QuestsSetRecordBit(pqParam->ptGame, 21, 13);
 		pQuestInfo->bStatusFlags = 0;
 		QuestsSetStatus(pQuestInfo, 13, NULL, A3Q5SendStatus, FALSE);
-#line 431
+#line 500
 		QuestsSetState(pQuestInfo, 7, D2_THIS_FILE, __LINE__);
 	}
-#line 434
+#line 503
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)pQuestInfo->pSequence), "pQuestInfo->pSequence");
 	pQuestInfo->pSequence(pQuestInfo);
 	D2CommonQuestRecordSetBit(pRecord, 21, 0);
@@ -517,7 +517,7 @@ BYTE __fastcall A3Q5Sequence(QUEST *pQuestInfo  )
 	pNextQuest = QuestsFind(pQuestInfo->ptGame, (int)pQuestInfo->dwNextQuestId);
 	if (pNextQuest)
 	{
-#line 470
+#line 539
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)pQuestInfo->pSequence), "pQuestInfo->pSequence");
 		return pNextQuest->pSequence(pNextQuest);
 	}
@@ -591,7 +591,7 @@ void __fastcall A3Q5UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 	int nLevel;
 	int i;
 
-#line 880
+#line 949
 	QuestsDebugMessage(pQuest->ptGame, "killed boss for quest", D2_THIS_FILE, __LINE__);
 	pQuestRecord = (A3Q5RECORD *)pQuest->pQuestRecord;
 	if (pqParam->hEventUnit->dwClassId == A3Q5_MONSTER)
@@ -611,7 +611,7 @@ void __fastcall A3Q5UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 		pqParam->hEventUnit->dwDropItemCode = A3Q5_CODE_FLAIL1;
 		for (i = 0; i < pQuestRecord->nFlail1DropCount; i++)
 		{
-			if (ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 7, &nLevel, NULL, 44, FALSE))
+			if (ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 7, &nLevel, NULL, 57, FALSE))
 				nDropped++;
 		}
 		if (nDropped)
@@ -631,7 +631,7 @@ void __fastcall A3Q5UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 		pQuestRecord->bCubeDropped = 1;
 		pqParam->hEventUnit->dwDropItemCode = A3Q5_CODE_BOX;
 		for (i = 0; i < pQuestRecord->nCubeDropCount; i++)
-			ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 44, FALSE);
+			ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 57, FALSE);
 	}
 	if (!pQuest->bActive)
 		return;
@@ -639,16 +639,17 @@ void __fastcall A3Q5UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 		return;
 	if (--pQuestRecord->nMonstersLeft)
 		return;
+	pQuestRecord->dwField00New = pqParam->hEventUnit->dwId;
 	pQuest->bStatusFlags = 0;
 	if (pQuestRecord->bFlailPlaced)
 	{
-#line 938
+#line 1010
 		QuestsSetState(pQuest, 7, D2_THIS_FILE, __LINE__);
 		QuestsSetStatus(pQuest, 13, NULL, A3Q5SendStatus, TRUE);
 	}
 	else
 	{
-#line 943
+#line 1015
 		QuestsSetState(pQuest, 6, D2_THIS_FILE, __LINE__);
 		QuestsSetStatus(pQuest, 4, NULL, A3Q5SendStatus, TRUE);
 	}
@@ -663,6 +664,15 @@ BOOL __fastcall A3Q5CreditInAct(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecord;
 	GAMEROOM *hRoom;
+	UNIT *hBoss;
+	GAMEROOM *hBossRoom;
+	GAMEROOM *hPlayerRoom;
+	GAMEROOM **phNear;
+	DWORD dwNear;
+	DWORD i;
+	BOOL fNear;
+	QUEST *pQuest;
+	A3Q5RECORD *pBossRecord;
 
 	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
 	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
@@ -673,6 +683,35 @@ BOOL __fastcall A3Q5CreditInAct(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	if (D2CommonStepTestGridBit(pRecord, 21, 4))
 		return FALSE;
 	if (D2CommonGetActNum(D2CommonDungeonRoomGetLevelId(hRoom)) != 2)
+		return FALSE;
+	pQuest = QuestsFind(ptGame, 19);
+	pBossRecord = (A3Q5RECORD *)pQuest->pQuestRecord;
+	hBoss = SUnitFind(ptGame, 1, pBossRecord->dwField00New);
+	if (!hBoss)
+		return FALSE;
+	hBossRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hBoss);
+	if (!hBossRoom)
+		return FALSE;
+	fNear = FALSE;
+	if (hRoom != hBossRoom)
+	{
+		hPlayerRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
+#line 226
+		D2ASSERT(hPlayerRoom);
+		D2CommonDungeonRoomGetNear(hPlayerRoom, &phNear, &dwNear);
+		for (i = 0; i < dwNear; i++)
+		{
+			if (phNear[i] == hBossRoom)
+			{
+				fNear = TRUE;
+				break;
+			}
+		}
+	}
+	else
+		fNear = TRUE;
+	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
+	if (!fNear)
 		return FALSE;
 	if (D2CommonStepTestGridBit(pRecord, 18, 0))
 		D2CommonQuestRecordSetBit(pRecord, 21, 0);

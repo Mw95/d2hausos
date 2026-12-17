@@ -19,6 +19,9 @@ struct Unicode
 	__declspec(dllimport) static char * __fastcall unicode2Win(char *pszDest, const Unicode *pwszSrc, int nCount);
 	__declspec(dllimport) static Unicode * __fastcall win2Unicode(Unicode *pwszDest, const char *pszSrc, int nCount);
 	__declspec(dllimport) static char * __fastcall toUtf(char *pszDest, const Unicode *pwszSrc, int nCount);
+	__declspec(dllimport) static void __cdecl sprintf(int nCount, Unicode *pwszDest, const Unicode *pwszFormat, ...);
+	void makeUpper() { if (wChar < 256) wChar = _toUpperTable[wChar]; }
+	__declspec(dllimport) Unicode toUpper() const { return Unicode(wChar < 256 ? _toUpperTable[wChar] : wChar); }
 	static int strlen(const WORD *pwsz)             { return D2LangUnicodestrlen(pwsz); }
 	static WORD *strcpy(WORD *pwszDest, const WORD *pwszSrc)
 		{ return (WORD *)D2LangUnicodestrcpy(pwszDest, pwszSrc); }
@@ -64,6 +67,19 @@ struct Unicode
 		{ return (const Unicode *)D2LangUnicodestrstr(pwszStr, pwszSub); }
 	static const Unicode *strstr(const Unicode *pwszStr, const Unicode *pwszSub)
 		{ return (const Unicode *)D2LangUnicodestrstr(pwszStr, pwszSub); }
+private:
+	__declspec(dllimport) static unsigned short _toUpperTable[256];
+};
+
+class BNGatewayAccess
+{
+public:
+	DWORD unobserved_00[2];
+	int nCount;
+	int nCurrent;
+	char * __stdcall Name(int nGateway);
+	char * __stdcall Realm(int nGateway);
+	void __stdcall SetCurGateway(int nGateway);
 };
 
 #define UNICODE_CONSTRUCT(awsz, nCount) \

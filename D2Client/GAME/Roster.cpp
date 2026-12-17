@@ -114,7 +114,7 @@ void __fastcall RosterAddPlayer(DWORD dwUnitId, DWORD dwClassId, char *pszName, 
 	ROSTERINFO *ptPrev = NULL;
 	int i;
 
-#line 172
+#line 176
 	D2ASSERT(dwUnitId != INVALID_PLAYER_ID);
 	ptRoster = RosterFindPlayerEntry(dwUnitId, pszName);
 	if (ptRoster)
@@ -154,7 +154,7 @@ void __fastcall RosterAddPlayer(DWORD dwUnitId, DWORD dwClassId, char *pszName, 
 	}
 	else
 	{
-#line 209
+#line 213
 		ptRoster = (ROSTERINFO *)D2ALLOC2(sizeof(ROSTERINFO));
 		for (i = 0; i < (int)(sizeof(ROSTERINFO) / sizeof(DWORD)); i++)
 			((DWORD *)ptRoster)[i] = 0;
@@ -201,7 +201,7 @@ static inline void RosterFreeLists(ROSTERINFO *ptRoster)
 	while (ptBody)
 	{
 		ptNext = ptBody->ptNext;
-#line 265
+#line 269
 		D2FREE2(ptBody);
 		ptBody = ptNext;
 	}
@@ -214,7 +214,7 @@ void __fastcall RosterRemovePlayer(DWORD dwUnitId)
 	ROSTERINFO *ptPrev = NULL;
 
 	ptRoster = sgptRoster;
-#line 282
+#line 286
 	D2WARN(dwUnitId != INVALID_PLAYER_ID);
 	while (ptRoster)
 	{
@@ -225,7 +225,7 @@ void __fastcall RosterRemovePlayer(DWORD dwUnitId)
 			else
 				sgptRoster = ptRoster->ptNext;
 			RosterFreeLists(ptRoster);
-#line 298
+#line 302
 			D2FREE2(ptRoster);
 			break;
 		}
@@ -248,7 +248,7 @@ void __fastcall RosterFreeEntries(void)
 	{
 		ptNext = ptRoster->ptNext;
 		RosterFreeLists(ptRoster);
-#line 326
+#line 330
 		D2FREE2(ptRoster);
 		ptRoster = ptNext;
 	}
@@ -258,7 +258,7 @@ void __fastcall RosterFreeEntries(void)
 	{
 		ptNext = ptRoster->ptNext;
 		RosterFreeLists(ptRoster);
-#line 338
+#line 342
 		D2FREE2(ptRoster);
 		ptRoster = ptNext;
 	}
@@ -274,7 +274,7 @@ ROSTERINFO * __fastcall RosterGetNext(ROSTERINFO *ptRoster)
 
 const char * __fastcall RosterGetName(ROSTERINFO *ptRoster)
 {
-#line 365
+#line 369
 	D2WARN(ptRoster);
 	return ptRoster->szDisplayName;
 }
@@ -367,7 +367,7 @@ static ROSTERGROUP * __fastcall RosterAddGroup(WORD wParty)
 
 	if (!ptGroup)
 	{
-#line 501
+#line 505
 		ptGroup = (ROSTERGROUP *)D2ALLOC2(sizeof(ROSTERGROUP));
 		memset(ptGroup, 0, sizeof(ROSTERGROUP));
 		ptGroup->wParty = wParty;
@@ -386,7 +386,7 @@ static void __fastcall RosterFreeGroups(void)
 	while (ptGroup)
 	{
 		ptNext = ptGroup->ptNext;
-#line 552
+#line 556
 		D2FREE2(ptGroup);
 		ptGroup = ptNext;
 	}
@@ -766,7 +766,7 @@ void __fastcall RosterOnButtonPressed(ROSTERINFO *ptRoster)
 		bMsg = 6;
 		break;
 	case PARTYBUTTON_NONE:
-#line 1209
+#line 1213
 		D2ASSERT(ptRoster->eButton != PARTYBUTTON_NONE);
 	case 2:
 		ptRoster->eButton = 1;
@@ -790,7 +790,7 @@ static inline ROSTERINFO *RosterLeave(void)
 {
 	ROSTERINFO *ptRoster = RosterFindEntry(UnitGetPlayer()->dwId);
 
-#line 1247
+#line 1251
 	D2ASSERT(ptRoster);
 	ptRoster->wParty = 65535;
 	ptRoster->eButton = 1;
@@ -810,7 +810,7 @@ static inline ROSTERINFO *RosterOwn(void)
 {
 	ROSTERINFO *ptRoster = RosterFindEntry(UnitGetPlayer()->dwId);
 
-#line 110
+#line 114
 	D2ASSERT(ptRoster);
 	return ptRoster;
 }
@@ -933,14 +933,14 @@ const char * __fastcall RosterGetPlayerName(UNIT *hPlayer)
 	ROSTERINFO *ptRoster;
 	PLRINFO *ptPlayerInfo;
 
-#line 1480
+#line 1489
 	D2ASSERT(hPlayer);
-#line 1481
+#line 1490
 	D2ASSERT(UnitGetType (hPlayer) == UNIT_PLAYER);
 	ptRoster = RosterFindEntry(hPlayer->dwId);
 	if (!(ptRoster)) {
 		ptPlayerInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer);
-#line 1490
+#line 1499
 		D2ASSERT(ptPlayerInfo);
 		return ptPlayerInfo->szName; }
 	return ptRoster->szDisplayName;
@@ -1029,9 +1029,9 @@ void __fastcall RosterAddOtherUnit(DWORD dwId, DWORD dwId2)
 
 	if (!ptRoster)
 	{
-#line 1651
+#line 1660
 		ptRoster = (ROSTERINFO *)D2ALLOC2(sizeof(ROSTERINFO));
-#line 1652
+#line 1661
 		D2ASSERT(ptRoster);
 		for (i = 0; i < (int)(sizeof(ROSTERINFO) / sizeof(DWORD)); i++)
 			((DWORD *)ptRoster)[i] = 0;
@@ -1041,9 +1041,9 @@ void __fastcall RosterAddOtherUnit(DWORD dwId, DWORD dwId2)
 	}
 	if (RosterHasOtherUnit(ptRoster, dwId2))
 		return;
-#line 1668
+#line 1677
 	ptBody = (ROSTERBODY *)D2ALLOC2(sizeof(ROSTERBODY));
-#line 1669
+#line 1678
 	D2ASSERT(ptBody);
 	memset(ptBody, 0, sizeof(ROSTERBODY));
 	ptBody->dwUnitId = dwId2;
@@ -1067,7 +1067,7 @@ void __fastcall RosterRemoveOtherUnit(DWORD dwId, DWORD dwId2)
 				ptPrev->ptNext = ptBody->ptNext;
 			else
 				ptRoster->ptBodyList = ptBody->ptNext;
-#line 1706
+#line 1715
 			D2FREE2(ptBody);
 			return;
 		}

@@ -81,13 +81,13 @@ struct ARCHIVEREC : TSLinkedNode<ARCHIVEREC>
 	{
 		if (hFile != INVALID_HANDLE_VALUE)
 			CloseHandle(hFile);
-#line 186
+#line 190
 		SFILEFREEUSED(pbCache);
-#line 187
+#line 191
 		SFILEFREEUSED(ptHeader);
-#line 194
+#line 198
 		SFILEFREEUSED(ptBlockTable);
-#line 195
+#line 199
 		SFILEFREEUSED(ptHashTable);
 	}
 };
@@ -127,9 +127,9 @@ struct FILEREC : TSLinkedNode<FILEREC>
 			CloseHandle(hFile);
 		if (ptArchive)
 			ptArchive->ptCacheFile = NULL;
-#line 228
+#line 232
 		SFILEFREEUSED(pdwSectorOffsets);
-#line 229
+#line 233
 		SFILEFREEUSED(pbReadBuffer);
 		SFileArchiveRelease(ptArchive);
 	}
@@ -141,16 +141,7 @@ inline void SFileAddRef(FILEREC *ptFile)
 		ptFile->nRefCount++;
 }
 
-inline void __fastcall SFileRelease(FILEREC *ptFile)
-{
-	if (ptFile != NULL)
-	{
-		if (--ptFile->nRefCount == 0)
-		{
-			delete ptFile;
-		}
-	}
-}
+inline void __fastcall SFileRelease(FILEREC *ptFile);
 
 struct AUDIOSTREAM : TSLinkedNode<AUDIOSTREAM>
 {
@@ -197,7 +188,7 @@ struct REQUEST : TSLinkedNode<REQUEST>
 	DWORD		dwPosition;
 	DWORD		dwSeekPosition;
 	DWORD		dwDueTick;
-	BOOL		fUrgent;
+	int			nPriority;
 	BYTE		*pbDest;
 	BYTE		*pbKey;
 	LPDIRECTSOUNDBUFFER pDsBuffer;
@@ -256,6 +247,7 @@ static CStormCrit s_critsect;
 static TSList<FILEREC, TSGetLink<FILEREC> > s_filelist;
 static TSList<EVENTREC, TSGetLink<EVENTREC> > s_canceledqueue;
 static TSList<AUDIOSTREAM, TSGetLink<AUDIOSTREAM> > s_streamlist;
+static CStormCrit s_explodecrit;
 static HANDLE s_cdthread;
 static CODECDCMP *s_explodebuffer;
 static BOOL s_cdshutdown;
@@ -325,7 +317,7 @@ void __fastcall SFileStartThread(void);
 DWORD __stdcall SFileThreadProc(void *pParam);
 void __fastcall SFileAudioStreamPump(void);
 DWORD __fastcall SFileAudioStreamPosition(AUDIOSTREAM *ptStream);
-void __fastcall SFileNextRequest(ARCHIVEREC *ptArchive, DWORD dwPosition, REQUEST **pptNearest, REQUEST **pptUrgent, int *pnWait);
+BOOL __fastcall SFileNextRequest(ARCHIVEREC *ptArchive, DWORD dwPosition, REQUEST **pptRequest);
 void __fastcall SFileFillSoundBuffer(REQUEST *ptRequest);
 REQUEST *__fastcall SFileQueueRequest(FILEREC *ptFile, DWORD dwPosition, BYTE *pbDest, BYTE *pbKey, LPDIRECTSOUNDBUFFER pBuffer, DWORD dwBufferPosition, AUDIOSTREAM *ptStream, DWORD dwBytes, DWORD dwDelay, BOOL fWaitCapped, HANDLE hEvent, BOOL fFree, BOOL fSignal, FILECALLBACK *ptCallback);
 BOOL __fastcall SFileFindChunk(HANDLE hFile, DWORD dwTag, DWORD *pdwChunk);
@@ -348,6 +340,7 @@ DWORD __stdcall SFileGetFileSize(HANDLE hFile, DWORD *pdwFileSizeHigh);
 BOOL __stdcall SFileLoadFile(const char *pszName, void **ppBuffer, DWORD *pdwSize, DWORD dwExtra, LPOVERLAPPED ptOverlapped);
 DWORD __fastcall SFileOpenFlags(void);
 BOOL __stdcall SFileLoadFileFrom(HANDLE hArchive, const char *pszName, void **ppBuffer, DWORD *pdwSize, DWORD dwExtra, DWORD dwFlags, LPOVERLAPPED ptOverlapped);
+BOOL __stdcall SFileLoadFileFromPriority(HANDLE hArchive, const char *pszName, void **ppBuffer, DWORD *pdwSize, DWORD dwExtra, DWORD dwFlags, LPOVERLAPPED ptOverlapped, int nPriority);
 BOOL __stdcall SFileOpenArchive(const char *pszName, int nPriority, DWORD dwFlags, HANDLE *phArchive);
 BOOL __fastcall SFileExists(const char *pszPath);
 void __fastcall SFileFullPath(const char *pszName, char *pszPath, BOOL fNameOnly);
@@ -355,10 +348,12 @@ void __fastcall SFileBuildCryptTable(void);
 BOOL __stdcall SFileOpenFile(const char *pszName, HANDLE *phFile);
 BOOL __stdcall SFileOpenFileEx(HANDLE hArchive, const char *pszName, DWORD dwFlags, HANDLE *phFile);
 inline DWORD __fastcall SFileHashName(const char *pszName, DWORD dwType);
-void __stdcall SFilePrioritizeRequest(void *pKey, BOOL fUrgent);
-void __fastcall SFilePrioritizeRequests(void *pKey, BOOL fUrgent);
+void __stdcall SFilePrioritizeRequest(void *pKey, int nPriority);
+void __fastcall SFilePrioritizeRequests(void *pKey, int nPriority);
+void __fastcall SFileMergeRequests(REQUEST *ptFirst, REQUEST *ptSecond);
 BOOL __stdcall SFileReadFile(HANDLE hFile, void *pBuffer, DWORD dwBytes, DWORD *pdwRead, LPOVERLAPPED ptOverlapped);
 BOOL __stdcall SFileReadFileEx(HANDLE hFile, void *pBuffer, DWORD dwBytes, DWORD *pdwRead, LPOVERLAPPED ptOverlapped, FILECALLBACK *ptCallback);
+BOOL __stdcall SFileReadFileEx2(HANDLE hFile, void *pBuffer, DWORD dwBytes, DWORD *pdwRead, LPOVERLAPPED ptOverlapped, int nPriority, FILECALLBACK *ptCallback);
 void __stdcall SFileSetAsyncRate(DWORD dwRate);
 BOOL __stdcall SFileSetBasePath(const char *pszPath);
 void __stdcall SFileSetDataChunkSize(DWORD dwSize);
@@ -462,7 +457,7 @@ DWORD __fastcall SFileReadSectors(FILEREC *ptFile, DWORD dwPosition, BYTE *pbBuf
 	}
 	BYTE *pbRead = pbBuffer;
 	if (ptFile->ptBlock->dwFlags & FILE_COMPRESSED)
-#line 671
+#line 1059
 		pbRead = (BYTE *)SMemAlloc(dwToRead + sizeof(DWORD), D2_THIS_FILE, __LINE__, 0);
 	DWORD dwRead = 0;
 	SFileReadRetry(ptFile->ptBlock->dwOffset + dwOffset, &ptFile->ptArchive->dwFilePosition, ptFile->ptArchive->hFile, pbRead, dwToRead, &dwRead, ptFile->ptArchive->szFileName);
@@ -540,7 +535,7 @@ DWORD __fastcall SFileReadSectors(FILEREC *ptFile, DWORD dwPosition, BYTE *pbBuf
 		}
 	}
 	if (pbRead != pbBuffer)
-#line 773
+#line 1162
 		SMemFree(pbRead, D2_THIS_FILE, __LINE__, 0);
 	return dwResult;
 }
@@ -549,8 +544,9 @@ BOOL __fastcall SFileExplode(BYTE *pbDest, BYTE *pbSource, DWORD dwSourceBytes)
 {
 	EXPLODEPARAM tParam;
 
+	s_explodecrit.Enter();
 	if (!s_explodebuffer)
-#line 494
+#line 863
 		s_explodebuffer = (CODECDCMP *)SMemAlloc(sizeof(CODECDCMP), D2_THIS_FILE, __LINE__, 0);
 	tParam.pbSource = pbSource;
 	tParam.dwSourcePosition = 0;
@@ -558,6 +554,7 @@ BOOL __fastcall SFileExplode(BYTE *pbDest, BYTE *pbSource, DWORD dwSourceBytes)
 	tParam.dwDestPosition = 0;
 	tParam.dwSourceBytes = dwSourceBytes;
 	CodecDecompress(SFileExplodeRead, SFileExplodeWrite, s_explodebuffer, &tParam);
+	s_explodecrit.Leave();
 	return TRUE;
 }
 
@@ -667,6 +664,17 @@ BOOL __fastcall SFileReadDirect(FILEREC *ptFile, DWORD dwPosition, BYTE *pbBuffe
 	return dwRead == dwBytes;
 }
 
+inline void __fastcall SFileRelease(FILEREC *ptFile)
+{
+	if (ptFile != NULL)
+	{
+		if (--ptFile->nRefCount == 0)
+		{
+			delete ptFile;
+		}
+	}
+}
+
 inline void __fastcall SFileAudioStreamRelease(AUDIOSTREAM *ptStream)
 {
 	if (ptStream != NULL)
@@ -700,9 +708,9 @@ static inline DWORD SFileFindHash(ARCHIVEREC *ptArchive, const char *pszName, WO
 	dwHashB = SFileHashName(pszName, 2);
 	dwEntries = ptArchive->ptHeader->dwHashTableEntries;
 	dwIndex = (dwEntries - 1) & dwHash;
+	dwFound = 0xFFFFFFFF;
 	ptTable = ptArchive->ptHashTable;
 	dwStart = dwIndex;
-	dwFound = 0xFFFFFFFF;
 	while (ptTable[dwIndex].dwBlockIndex != 0xFFFFFFFF)
 	{
 		ptHash = &ptTable[dwIndex];
@@ -740,7 +748,7 @@ static inline AUDIOSTREAM *SFileAudioStreamFind(FILEREC *ptFile)
 
 static inline void SFileAllocHashSource(void)
 {
-#line 605
+#line 975
 	s_hashsource = (DWORD *)SMemAlloc(1280 * sizeof(DWORD), D2_THIS_FILE, __LINE__, 0);
 }
 
@@ -814,7 +822,7 @@ BOOL __stdcall SFileAuthenticateArchive(HANDLE hArchive, DWORD *pdwResult)
 		hAdvapi = LoadLibraryA("advapi32.dll");
 		if (!hAdvapi)
 			break;
-#line 2138
+#line 2709
 		ptCrypt = (FILECRYPTFNS *)SMemAlloc(sizeof(FILECRYPTFNS), D2_THIS_FILE, __LINE__, 0);
 		if (!(ptCrypt->pfnCryptAcquireContext = (PFNCRYPTACQUIRE)GetProcAddress(hAdvapi, "CryptAcquireContextA")))
 			break;
@@ -871,10 +879,10 @@ BOOL __stdcall SFileAuthenticateArchive(HANDLE hArchive, DWORD *pdwResult)
 			break;
 		if (!ptCrypt->pfnCryptHashData(hHash, pbView + ptArchive->dwArchiveOffset, ptBlock->dwOffset - ptArchive->dwArchiveOffset, 0))
 			break;
-#line 2224
+#line 2795
 		pbZeros = (BYTE *)SMemAlloc(ptBlock->dwSize, D2_THIS_FILE, __LINE__, 8);
 		fHashed = ptCrypt->pfnCryptHashData(hHash, pbZeros, ptBlock->dwSize, 0);
-#line 2229
+#line 2800
 		SMemFree(pbZeros, D2_THIS_FILE, __LINE__, 0);
 		if (!fHashed)
 			break;
@@ -904,7 +912,7 @@ BOOL __stdcall SFileAuthenticateArchive(HANDLE hArchive, DWORD *pdwResult)
 		ptCrypt->pfnCryptAcquireContext(&hProv, "Blizzard_Storm", "Microsoft Base Cryptographic Provider v1.0", PROV_RSA_FULL, CRYPT_DELETEKEYSET);
 	}
 	if (ptCrypt)
-#line 2270
+#line 2841
 		SMemFree(ptCrypt, D2_THIS_FILE, __LINE__, 0);
 	if (hAdvapi)
 		FreeLibrary(hAdvapi);
@@ -981,6 +989,7 @@ BOOL __stdcall SFileCloseArchive(HANDLE hArchive)
 	}
 	s_archivelist.UnlinkNode(ptArchive);
 	SFileArchiveRelease(ptArchive);
+	SFILETRACE(SFILETRACELOG, NULL);
 	s_critsect.Leave();
 	return TRUE;
 }
@@ -1046,10 +1055,10 @@ BOOL __stdcall SFileDdaBeginEx(HANDLE hFile, DWORD dwBufferSize, DWORD dwFlags, 
 		sgdwStormOption2 = 16384;
 	sgdwFileStreamBytes = sgdwStormOption2;
 	if (!s_soundreadbuffer)
-#line 2419
+#line 3000
 		s_soundreadbuffer = (BYTE *)SMemAlloc(sgdwFileStreamBytes, D2_THIS_FILE, __LINE__, 0);
-	if (ptFile->ptArchive && !ptFile->ptArchive->dwReadMode)
-		ptFile->ptArchive->dwReadMode = 1;
+	if (ptFile->ptArchive && (ptFile->ptArchive->dwReadMode == 0 || ptFile->ptArchive->dwReadMode == 1))
+		ptFile->ptArchive->dwReadMode = 2;
 	s_critsect.Leave();
 	if (dwBufferSize & (sgdwFileStreamBytes - 1))
 		dwBufferSize += sgdwFileStreamBytes - (dwBufferSize & (sgdwFileStreamBytes - 1));
@@ -1061,8 +1070,11 @@ BOOL __stdcall SFileDdaBeginEx(HANDLE hFile, DWORD dwBufferSize, DWORD dwFlags, 
 		DWORD adwChunk[2];
 
 		SFileSetFilePointer(hFile, 0, NULL, FILE_BEGIN);
-		if (!SFileReadFile(hFile, &tRiff, 3 * sizeof(DWORD), NULL, NULL))
+		if (!SFileReadFileEx2(hFile, &tRiff, 3 * sizeof(DWORD), NULL, NULL, 0, NULL))
+		{
+			SErrSetLastError(ERROR_INVALID_DATA);
 			return FALSE;
+		}
 		if (tRiff.ckid != 1179011410 || tRiff.fccType != 1163280727)
 		{
 			SErrSetLastError(ERROR_INVALID_DATA);
@@ -1076,10 +1088,16 @@ BOOL __stdcall SFileDdaBeginEx(HANDLE hFile, DWORD dwBufferSize, DWORD dwFlags, 
 		{
 			PCMWAVEFORMAT tPcm;
 
-			if (!SFileReadFile(hFile, &tPcm, sizeof(PCMWAVEFORMAT), NULL, NULL))
+			if (!SFileReadFileEx2(hFile, &tPcm, sizeof(PCMWAVEFORMAT), NULL, NULL, 0, NULL))
+			{
+				SErrSetLastError(ERROR_INVALID_DATA);
 				return FALSE;
+			}
 			if (SFileSetFilePointer(hFile, adwChunk[0] - sizeof(PCMWAVEFORMAT), NULL, FILE_CURRENT) == 0xFFFFFFFF)
+			{
+				SErrSetLastError(ERROR_INVALID_DATA);
 				return FALSE;
+			}
 			tFormat.wFormatTag = tPcm.wf.wFormatTag;
 			tFormat.nChannels = tPcm.wf.nChannels;
 			tFormat.nSamplesPerSec = tPcm.wf.nSamplesPerSec;
@@ -1142,6 +1160,7 @@ BOOL __stdcall SFileDdaBeginEx(HANDLE hFile, DWORD dwBufferSize, DWORD dwFlags, 
 	ptStream->nRefCount = 1;
 	if (ptFile)
 		ptFile->nRefCount++;
+	pBuffer->lpVtbl->SetCurrentPosition(pBuffer, 0);
 	ptFile->fStreaming = TRUE;
 	s_critsect.Leave();
 	SFileStartThread();
@@ -1167,9 +1186,7 @@ DWORD __stdcall SFileThreadProc(void *pParam)
 	DWORD dwLastPosition;
 	DWORD dwNow;
 	DWORD dwInterval;
-	REQUEST *ptNearest;
-	REQUEST *ptUrgent;
-	int nWait;
+	BOOL fUrgent;
 	REQUEST *ptRequest;
 	BYTE *pbDest;
 	DWORD dwRead;
@@ -1191,15 +1208,11 @@ DWORD __stdcall SFileThreadProc(void *pParam)
 			STORM_ITERATE_DELETE;
 		}
 		SFileAudioStreamPump();
-		SFileNextRequest(ptLastArchive, dwLastPosition, &ptNearest, &ptUrgent, &nWait);
-		if (ptUrgent && nWait <= 1000)
-			ptRequest = ptUrgent;
-		else if (ptNearest && dwNow - dwLast >= dwInterval)
-			ptRequest = ptNearest;
-		else
+		fUrgent = SFileNextRequest(ptLastArchive, dwLastPosition, &ptRequest);
+		if (!ptRequest || (!fUrgent && dwNow - dwLast < dwInterval))
 		{
 			s_critsect.Leave();
-			WaitForSingleObject(s_cdevent, ptNearest ? dwInterval - dwNow + dwLast : 250);
+			WaitForSingleObject(s_cdevent, ptRequest ? dwInterval - dwNow + dwLast : 250);
 			continue;
 		}
 
@@ -1324,9 +1337,9 @@ void __fastcall SFileAudioStreamPump(void)
 				continue;
 			if ((dwPlay - ptStream->dwWritePos) % ptStream->dwBufferSize < sgdwFileStreamBytes)
 				continue;
-			dwBytes = sgdwFileStreamBytes;
-			if (dwBytes >= ptStream->dwBufferSize - ptStream->dwWritePos)
-				dwBytes = ptStream->dwBufferSize - ptStream->dwWritePos;
+			dwBytes = ptStream->dwBufferSize - ptStream->dwWritePos;
+			if (sgdwFileStreamBytes < dwBytes)
+				dwBytes = sgdwFileStreamBytes;
 			ptFile = ptStream->ptFile;
 			if (dwBytes >= ptStream->dwDataSize + ptStream->dwDataOffset - ptFile->dwPosition)
 				dwBytes = ptStream->dwDataSize + ptStream->dwDataOffset - ptFile->dwPosition;
@@ -1336,7 +1349,7 @@ void __fastcall SFileAudioStreamPump(void)
 				if (dwEnd && dwEnd < dwBytes)
 					dwBytes -= dwEnd;
 			}
-			SFileQueueRequest(ptStream->ptFile, ptStream->ptFile->dwPosition, NULL, NULL, ptStream->pDsBuffer, ptStream->dwWritePos, ptStream, dwBytes, 0, FALSE, NULL, TRUE, FALSE, NULL);
+			SFileQueueRequest(ptStream->ptFile, ptStream->ptFile->dwPosition, NULL, NULL, ptStream->pDsBuffer, ptStream->dwWritePos, ptStream, dwBytes, (ptStream->dwBufferSize - 2 * sgdwFileStreamBytes) * 1000 / ptStream->dwAvgBytesPerSec, FALSE, NULL, TRUE, FALSE, NULL);
 			ptStream->ptFile->dwPosition += dwBytes;
 			ptStream->dwWritePos += sgdwFileStreamBytes;
 			if (ptStream->dwWritePos >= ptStream->dwBufferSize)
@@ -1351,14 +1364,14 @@ void __fastcall SFileAudioStreamPump(void)
 			ptStream->ptFile->dwPosition = ptStream->dwDataOffset + ptStream->dwStartOffset;
 			if (sgdwStormOption4)
 			{
-				dwDone = sgdwFileStreamBytes;
+				dwDone = *(volatile DWORD *)&sgdwFileStreamBytes;
 				if (dwDone >= dwTotal)
 					dwDone = dwTotal;
 				dwEnd = (ptStream->ptFile->dwPosition + dwDone)
 					& (ptStream->ptFile->ptArchive->dwSectorSize - 1);
 				if (dwEnd && dwEnd < dwDone)
 					dwDone -= dwEnd;
-				SFileQueueRequest(ptStream->ptFile, ptStream->ptFile->dwPosition, NULL, NULL, ptStream->pDsBuffer, 0, ptStream, dwDone, dwDelay++, FALSE, NULL, TRUE, FALSE, NULL);
+				SFileQueueRequest(ptStream->ptFile, ptStream->ptFile->dwPosition, NULL, NULL, ptStream->pDsBuffer, 0, ptStream, dwDone, dwDelay, FALSE, NULL, TRUE, FALSE, NULL);
 				ptStream->ptFile->dwPosition += dwDone;
 			}
 			while (dwDone < dwTotal)
@@ -1366,7 +1379,8 @@ void __fastcall SFileAudioStreamPump(void)
 				dwBytes = dwTotal - dwDone;
 				if (sgdwFileStreamBytes < dwBytes)
 					dwBytes = sgdwFileStreamBytes;
-				SFileQueueRequest(ptStream->ptFile, ptStream->ptFile->dwPosition, NULL, NULL, ptStream->pDsBuffer, dwDone, ptStream, dwBytes, dwDelay++, FALSE, NULL, TRUE, FALSE, NULL);
+				SFileQueueRequest(ptStream->ptFile, ptStream->ptFile->dwPosition, NULL, NULL, ptStream->pDsBuffer, dwDone, ptStream, dwBytes, dwDelay, FALSE, NULL, TRUE, FALSE, NULL);
+				dwDelay += sgdwFileStreamBytes * 1000 / ptStream->dwAvgBytesPerSec;
 				ptStream->ptFile->dwPosition += dwBytes;
 				dwDone += sgdwFileStreamBytes;
 			}
@@ -1396,20 +1410,27 @@ DWORD __fastcall SFileAudioStreamPosition(AUDIOSTREAM *ptStream)
 	return dwPlay;
 }
 
-void __fastcall SFileNextRequest(ARCHIVEREC *ptArchive, DWORD dwPosition, REQUEST **pptNearest, REQUEST **pptUrgent, int *pnWait)
+BOOL __fastcall SFileNextRequest(ARCHIVEREC *ptArchive, DWORD dwPosition, REQUEST **pptRequest)
 {
 	REQUEST *ptRequest;
+	REQUEST *ptBest;
 	ARCHIVEREC *ptOther;
 	DWORD dwBest;
 	DWORD dwDistance;
 	DWORD dwBehind;
 	DWORD dwNow;
 	int nWait;
+	int nBestWait;
+	BOOL fStream;
+	BOOL fPriority;
+	BOOL fDue;
 	int nFirst;
 
-	*pptNearest = NULL;
-	*pptUrgent = NULL;
-	*pnWait = 2147483647;
+	ptBest = NULL;
+	fDue = FALSE;
+	fPriority = FALSE;
+	fStream = FALSE;
+	nBestWait = 2147483647;
 	dwBest = 0xFFFFFFFF;
 	dwNow = GetTickCount();
 	nFirst = StormMax((int)s_cdreqlist.m_terminator.m_next, 0);
@@ -1420,8 +1441,44 @@ void __fastcall SFileNextRequest(ARCHIVEREC *ptArchive, DWORD dwPosition, REQUES
 			if (SFileRequestPrev(ptRequest) && ptRequest->pbKey == SFileRequestPrev(ptRequest)->pbKey)
 				continue;
 		}
+		nWait = ptRequest->dwDueTick - dwNow;
+		if (nWait < 1000 && ptRequest->ptStream)
+		{
+			if (!fStream || nWait < nBestWait)
+			{
+				ptBest = ptRequest;
+				nBestWait = nWait;
+				fStream = TRUE;
+				continue;
+			}
+		}
+		if (fStream)
+			continue;
+		if (ptRequest->nPriority >= 1)
+		{
+			if (!fPriority || nWait < nBestWait)
+			{
+				ptBest = ptRequest;
+				nBestWait = nWait;
+				fPriority = TRUE;
+				continue;
+			}
+		}
+		if (fPriority)
+			continue;
+		if (nWait < 1000 && nWait < nBestWait)
+		{
+			ptBest = ptRequest;
+			nBestWait = nWait;
+			fDue = TRUE;
+			continue;
+		}
+		if (fDue)
+			continue;
+		if (ptBest && ptBest->nPriority > ptRequest->nPriority)
+			continue;
 		dwDistance = 0;
-		if (sgfFileSeekOrder && !ptRequest->ptStream)
+		if (sgfFileSeekOrder)
 		{
 			ptOther = ptRequest->ptFile->ptArchive;
 			dwBehind = 0;
@@ -1437,20 +1494,15 @@ void __fastcall SFileNextRequest(ARCHIVEREC *ptArchive, DWORD dwPosition, REQUES
 			else
 				dwDistance = 0xFFFFFFFE;
 		}
-		if (dwDistance <= dwBest)
+		if (!ptBest || ptRequest->nPriority > ptBest->nPriority || dwDistance < dwBest || (dwDistance == dwBest && nWait < nBestWait))
 		{
+			ptBest = ptRequest;
+			nBestWait = nWait;
 			dwBest = dwDistance;
-			*pptNearest = ptRequest;
-		}
-		nWait = ptRequest->dwDueTick - dwNow;
-		if (ptRequest->fUrgent && nWait >= 1000)
-			nWait = 1000;
-		if (nWait < *pnWait)
-		{
-			*pnWait = nWait;
-			*pptUrgent = ptRequest;
 		}
 	}
+	*pptRequest = ptBest;
+	return fStream | fPriority | fDue;
 }
 
 void __fastcall SFileFillSoundBuffer(REQUEST *ptRequest)
@@ -1498,21 +1550,23 @@ void __fastcall SFileFillSoundBuffer(REQUEST *ptRequest)
 REQUEST *__fastcall SFileQueueRequest(FILEREC *ptFile, DWORD dwPosition, BYTE *pbDest, BYTE *pbKey, LPDIRECTSOUNDBUFFER pBuffer, DWORD dwBufferPosition, AUDIOSTREAM *ptStream, DWORD dwBytes, DWORD dwDelay, BOOL fWaitCapped, HANDLE hEvent, BOOL fFree, BOOL fSignal, FILECALLBACK *ptCallback)
 {
 	REQUEST *ptRequest;
+	DWORD dwTick;
 	VALIDATEBEGIN;
 	VALIDATE(pbDest || pBuffer);
 	VALIDATEEND;
 	s_critsect.Enter();
 	ptRequest = s_cdreqlist.NewNode(LINK_BEFORE, 0, 0);
 
+	dwTick = GetTickCount();
 	ptRequest->ptFile = ptFile;
-	ptRequest->dwPosition = dwPosition;
 	ptRequest->hEvent = hEvent;
+	ptRequest->dwPosition = dwPosition;
 	ptRequest->dwSeekPosition =
 		(ptFile->hFile != INVALID_HANDLE_VALUE)
 		? dwPosition
 		: ptFile->ptBlock->dwOffset + (dwPosition >> 1);
-	ptRequest->dwDueTick = GetTickCount() + dwDelay;
-	ptRequest->fUrgent = fWaitCapped;
+	ptRequest->dwDueTick = dwTick + dwDelay;
+	ptRequest->nPriority = fWaitCapped;
 	ptRequest->pbDest = pbDest;
 	ptRequest->pbKey = pbKey;
 	ptRequest->pDsBuffer = pBuffer;
@@ -1533,14 +1587,14 @@ BOOL __fastcall SFileFindChunk(HANDLE hFile, DWORD dwTag, DWORD *pdwChunk)
 {
 	DWORD adwHeader[2];
 
-	if (SFileReadFile(hFile, adwHeader, sizeof(adwHeader), NULL, NULL)) {
+	if (SFileReadFileEx2(hFile, adwHeader, sizeof(adwHeader), NULL, NULL, 0, NULL)) {
 		while (1)
 		{
 			if (adwHeader[0] == dwTag)
 				break;
 			if (SFileSetFilePointer(hFile, adwHeader[1], NULL, FILE_CURRENT) == 0xFFFFFFFF)
 				return FALSE;
-			if (!SFileReadFile(hFile, adwHeader, sizeof(adwHeader), NULL, NULL))
+			if (!SFileReadFileEx2(hFile, adwHeader, sizeof(adwHeader), NULL, NULL, 0, NULL))
 				return FALSE;
 		}
 		pdwChunk[0] = adwHeader[1];
@@ -1619,16 +1673,19 @@ BOOL __stdcall SFileDdaGetPos(HANDLE hFile, DWORD *pdwPosition, DWORD *pdwMaxPos
 		ptStream = SFileAudioStreamFind((FILEREC *)hFile);
 		if (!ptStream)
 			SErrSetLastError(0x85100072);
-		else if (ptStream->dwState == 4)
-			SErrSetLastError(0x85100072);
 		else
 		{
-			fResult = TRUE;
-			if (ptStream->dwState != 0 && ptStream->dwState != 1)
+			dwMaxPosition = ptStream->dwDataSize;
+			if (ptStream->dwState == 4)
+				SErrSetLastError(0x85100072);
+			else
 			{
-				SFileAudioStreamPosition(ptStream);
-				dwPosition = ptStream->dwBytesPlayed;
-				dwMaxPosition = ptStream->dwDataSize;
+				fResult = TRUE;
+				if (ptStream->dwState != 0 && ptStream->dwState != 1)
+				{
+					SFileAudioStreamPosition(ptStream);
+					dwPosition = ptStream->dwBytesPlayed;
+				}
 			}
 		}
 	}
@@ -1770,19 +1827,19 @@ BOOL __stdcall SFileDestroy(void)
 	}
 	if (s_hashsource)
 	{
-#line 2857
+#line 3453
 		SMemFree(s_hashsource, D2_THIS_FILE, __LINE__, 0);
 		s_hashsource = NULL;
 	}
 	if (s_explodebuffer)
 	{
-#line 2863
+#line 3459
 		SMemFree(s_explodebuffer, D2_THIS_FILE, __LINE__, 0);
 		s_explodebuffer = NULL;
 	}
 	if (s_soundreadbuffer)
 	{
-#line 2869
+#line 3465
 		SMemFree(s_soundreadbuffer, D2_THIS_FILE, __LINE__, 0);
 		s_soundreadbuffer = NULL;
 	}
@@ -1820,7 +1877,7 @@ BOOL __stdcall SFileGetArchiveInfo(HANDLE hArchive, int *pnPriority, BOOL *pfCdR
 	if (pnPriority)
 		*pnPriority = ptArchive->nPriority;
 	if (pfCdRom)
-		*pfCdRom = ptArchive->dwReadMode == 2;
+		*pfCdRom = ptArchive->dwReadMode == 3;
 	s_critsect.Leave();
 	return TRUE;
 }
@@ -1957,9 +2014,75 @@ DWORD __stdcall SFileGetFileSize(HANDLE hFile, DWORD *pdwFileSizeHigh)
 	return dwSize;
 }
 
+DWORD __fastcall SFileMixName(const char *pszName, DWORD *pdwHashA, DWORD *pdwHashB)
+{
+	DWORD dwSeed1;
+	DWORD dwSeed2;
+	DWORD dwSeed3;
+	DWORD dwLength;
+	char ch;
+
+	dwSeed1 = 2146271213;
+	dwSeed2 = 0xEEEEEEEE;
+	dwSeed3 = 324508639;
+	dwLength = 0;
+	while (*pszName)
+	{
+		ch = *pszName++;
+		if (ch >= 'a' && ch <= 'z')
+			ch -= 'a' - 'A';
+		if (ch == '/')
+			ch = '\\';
+		dwSeed1 = (dwSeed1 << 5) + (dwSeed1 >> 27) + (BYTE)ch + dwSeed2;
+		dwSeed2 = (BYTE)ch + dwSeed1 + dwSeed2 + (dwSeed2 << 5) + 3;
+		dwSeed3 ^= dwSeed1 * 31 + dwSeed2;
+		dwLength++;
+	}
+	pszName -= dwLength;
+	while (dwLength)
+	{
+		ch = pszName[--dwLength];
+		if (ch == '.' || ch == '\\')
+			break;
+		dwSeed3 = (dwSeed3 >> 3) ^ (dwSeed3 << 29) ^ (BYTE)ch;
+		dwSeed2 += dwSeed3 * 7;
+	}
+	dwSeed1 += dwSeed3 >> 3;
+	dwSeed2 ^= dwSeed1 << 7;
+	dwSeed3 -= dwSeed2 >> 11;
+	dwSeed1 ^= dwSeed3 * 9;
+	dwSeed2 += dwSeed1 >> 13;
+	dwSeed3 ^= dwSeed2 << 3;
+	dwSeed1 -= dwSeed3 >> 17;
+	dwSeed2 ^= dwSeed1 * 5;
+	dwSeed3 += dwSeed2 >> 7;
+	dwSeed1 ^= dwSeed3 << 11;
+	dwSeed2 -= dwSeed1 >> 5;
+	dwSeed3 ^= dwSeed2 * 33;
+	dwSeed1 += dwSeed2 >> 9;
+	dwSeed2 ^= dwSeed3 << 5;
+	dwSeed3 -= dwSeed1 >> 15;
+	dwSeed1 ^= dwSeed2 * 17;
+	dwSeed2 += dwSeed3 >> 19;
+	dwSeed3 ^= dwSeed1 << 13;
+	dwSeed1 -= dwSeed2 >> 21;
+	dwSeed2 ^= dwSeed3 * 3;
+	dwSeed3 += dwSeed1 >> 23;
+	dwSeed1 ^= dwSeed2 << 9;
+	dwSeed2 -= dwSeed3 >> 25;
+	dwSeed3 ^= dwSeed1 * 65;
+	dwSeed1 += dwSeed3 >> 29;
+	dwSeed2 ^= dwSeed1 << 15;
+	if (pdwHashA)
+		*pdwHashA = dwSeed1 ^ dwLength;
+	if (pdwHashB)
+		*pdwHashB = dwSeed2 ^ dwSeed3;
+	return dwSeed3;
+}
+
 BOOL __stdcall SFileLoadFile(const char *pszName, void **ppBuffer, DWORD *pdwSize, DWORD dwExtra, LPOVERLAPPED ptOverlapped)
 {
-	return SFileLoadFileFrom(NULL, pszName, ppBuffer, pdwSize, dwExtra, SFileOpenFlags(), ptOverlapped);
+	return SFileLoadFileFromPriority(NULL, pszName, ppBuffer, pdwSize, dwExtra, SFileOpenFlags(), ptOverlapped, 0);
 }
 
 DWORD __fastcall SFileOpenFlags(void)
@@ -1978,6 +2101,11 @@ DWORD __fastcall SFileOpenFlags(void)
 
 BOOL __stdcall SFileLoadFileFrom(HANDLE hArchive, const char *pszName, void **ppBuffer, DWORD *pdwSize, DWORD dwExtra, DWORD dwFlags, LPOVERLAPPED ptOverlapped)
 {
+	return SFileLoadFileFromPriority(hArchive, pszName, ppBuffer, pdwSize, dwExtra, dwFlags, ptOverlapped, 0);
+}
+
+BOOL __stdcall SFileLoadFileFromPriority(HANDLE hArchive, const char *pszName, void **ppBuffer, DWORD *pdwSize, DWORD dwExtra, DWORD dwFlags, LPOVERLAPPED ptOverlapped, int nPriority)
+{
 	HANDLE hFile;
 	DWORD dwSize;
 	BYTE *pbBuffer;
@@ -1995,9 +2123,9 @@ BOOL __stdcall SFileLoadFileFrom(HANDLE hArchive, const char *pszName, void **pp
 	if (SFileOpenFileEx(hArchive, pszName, dwFlags, &hFile))
 	{
 		dwSize = SFileGetFileSize(hFile, NULL);
-#line 3083
+#line 3699
 		pbBuffer = (BYTE *)SMemAlloc(dwSize + dwExtra, D2_THIS_FILE, __LINE__, 0);
-		if (SFileReadFile(hFile, pbBuffer, dwSize, NULL, ptOverlapped))
+		if (SFileReadFileEx2(hFile, pbBuffer, dwSize, NULL, ptOverlapped, nPriority, NULL))
 		{
 			if (dwExtra)
 				SMemZero(pbBuffer + dwSize, dwExtra);
@@ -2006,7 +2134,7 @@ BOOL __stdcall SFileLoadFileFrom(HANDLE hArchive, const char *pszName, void **pp
 				*pdwSize = dwSize;
 		}
 		else if (pbBuffer)
-#line 3096
+#line 3712
 			SMemFree(pbBuffer, D2_THIS_FILE, __LINE__, 0);
 	}
 	if (hFile)
@@ -2104,19 +2232,18 @@ BOOL __stdcall SFileOpenArchive(const char *pszName, int nPriority, DWORD dwFlag
 	ptArchive->hFile = hFile;
 	ptArchive->nRefCount = 1;
 
-	ptArchive->dwReadMode = fCdRom ? 2 : 0;
 	ptArchive->nPriority = nPriority;
 	if (fCdRom)
-		ptArchive->dwReadMode = 2;
+		ptArchive->dwReadMode = 3;
 	else if (dwFlags & 2)
 		ptArchive->dwReadMode = 1;
 	else
 		ptArchive->dwReadMode = 0;
 
-#line 3180
+#line 3795
 	ptArchive->ptHeader = (MPQHEADER *)SMemAlloc(sizeof(MPQHEADER), D2_THIS_FILE, __LINE__, 0);
 	ptArchive->dwArchiveOffset = 0;
-#line 3185
+#line 3800
 	pbBuffer = (BYTE *)SMemAlloc(4096, D2_THIS_FILE, __LINE__, 0);
 	dwBufferStart = 0;
 	dwBufferBytes = 0;
@@ -2135,7 +2262,7 @@ BOOL __stdcall SFileOpenArchive(const char *pszName, int nPriority, DWORD dwFlag
 				delete ptArchive;
 				SErrSetLastError(0x8510006C);
 				s_critsect.Leave();
-#line 3212
+#line 3827
 				SMemFree(pbBuffer, D2_THIS_FILE, __LINE__, 0);
 				return FALSE;
 			}
@@ -2151,19 +2278,19 @@ BOOL __stdcall SFileOpenArchive(const char *pszName, int nPriority, DWORD dwFlag
 		}
 		ptArchive->dwArchiveOffset += 512;
 	}
-#line 3247
+#line 3862
 	SMemFree(pbBuffer, D2_THIS_FILE, __LINE__, 0);
 
 	ptArchive->dwSectorSize = 512 << (BYTE)ptArchive->ptHeader->wSectorSizeShift;
-#line 3252
+#line 3867
 	ptArchive->pbCache = (BYTE *)SMemAlloc(ptArchive->dwSectorSize, D2_THIS_FILE, __LINE__, 0);
 	ptArchive->ptHashTable = (HASHENTRY *)SMemAlloc(ptArchive->ptHeader->dwHashTableEntries * sizeof(HASHENTRY),
-#line 3261
+#line 3876
 		D2_THIS_FILE, __LINE__, 0);
 	SFileReadRetry(ptArchive->ptHeader->dwHashTableOffset + ptArchive->dwArchiveOffset, &ptArchive->dwFilePosition, hFile, ptArchive->ptHashTable, ptArchive->ptHeader->dwHashTableEntries * sizeof(HASHENTRY), &dwTableRead, ptArchive->szFileName);
 	SFileDecrypt((DWORD *)ptArchive->ptHashTable, ptArchive->ptHeader->dwHashTableEntries * sizeof(HASHENTRY), SFileHashName("(hash table)", 3));
 	ptArchive->ptBlockTable = (BLOCKENTRY *)SMemAlloc(ptArchive->ptHeader->dwBlockTableEntries * sizeof(BLOCKENTRY),
-#line 3283
+#line 3898
 		D2_THIS_FILE, __LINE__, 0);
 	SFileReadRetry(ptArchive->ptHeader->dwBlockTableOffset + ptArchive->dwArchiveOffset, &ptArchive->dwFilePosition, hFile, ptArchive->ptBlockTable, ptArchive->ptHeader->dwBlockTableEntries * sizeof(BLOCKENTRY), &dwTableRead, ptArchive->szFileName);
 	SFileDecrypt((DWORD *)ptArchive->ptBlockTable, ptArchive->ptHeader->dwBlockTableEntries * sizeof(BLOCKENTRY), SFileHashName("(block table)", 3));
@@ -2373,7 +2500,7 @@ BOOL __stdcall SFileOpenFileEx(HANDLE hArchive, const char *pszName, DWORD dwFla
 			dwSectors = (ptBlock->dwSize + ptArchive->dwSectorSize - 1) / ptArchive->dwSectorSize;
 			pdwTable = NULL;
 			if (ptBlock->dwFlags & FILE_COMPRESSED)
-#line 3509
+#line 4124
 				pdwTable = (DWORD *)SMemAlloc((dwSectors + 1) * sizeof(DWORD), D2_THIS_FILE, __LINE__, 0);
 			ptFile = s_filelist.NewNode(LINK_AFTER, 0, 0);
 			SStrCopy(ptFile->szName, pszName, MAX_PATH);
@@ -2383,7 +2510,7 @@ BOOL __stdcall SFileOpenFileEx(HANDLE hArchive, const char *pszName, DWORD dwFla
 			ptFile->dwKey = dwKey;
 			ptFile->dwNumSectors = dwSectors;
 			ptFile->pdwSectorOffsets = pdwTable;
-#line 3520
+#line 4135
 			ptFile->pbReadBuffer = (BYTE *)SMemAlloc(4096, D2_THIS_FILE, __LINE__, 0);
 			ptFile->nRefCount = 1;
 			SFileArchiveAddRef(ptArchive);
@@ -2412,47 +2539,81 @@ inline DWORD __fastcall SFileHashName(const char *pszName, DWORD dwType)
 	return dwSeed1;
 }
 
-void __stdcall SFilePrioritizeRequest(void *pKey, BOOL fUrgent)
+void __stdcall SFilePrioritizeRequest(void *pKey, int nPriority)
 {
 	VALIDATEBEGIN;
 	VALIDATE(pKey);
 	VALIDATEENDVOID;
-	SFILETRACE(SFILETRACELOG, "SFilePrioritizeRequest(0x%x,%u)");
-	SFilePrioritizeRequests(pKey, fUrgent);
-	if (fUrgent)
+	SFILETRACE(SFILETRACELOG, "SFilePrioritizeRequest(0x%x,%d)");
+	SFilePrioritizeRequests(pKey, nPriority);
+	if (nPriority >= 1)
 		SetEvent(s_cdevent);
 }
 
-void __fastcall SFilePrioritizeRequests(void *pKey, BOOL fUrgent)
+void __fastcall SFilePrioritizeRequests(void *pKey, int nPriority)
 {
 	REQUEST *ptRequest;
+	REQUEST *ptPrevious;
+	BOOL fWasUrgent;
 	int nFirst;
 
 	if (!pKey)
 		return;
 	s_critsect.Enter();
+	ptPrevious = NULL;
 	nFirst = StormMax((int)s_cdreqlist.m_terminator.m_next, 0);
 	for (ptRequest = (REQUEST *)nFirst; (INT_PTR)ptRequest > 0; ptRequest = s_cdreqlist.LinkNext(ptRequest))
 	{
 		if (ptRequest->pbKey == pKey)
-			ptRequest->fUrgent = fUrgent;
+		{
+			fWasUrgent = ptRequest->nPriority >= 1;
+			ptRequest->nPriority = nPriority;
+			if (ptPrevious && nPriority >= 1 && !fWasUrgent)
+				SFileMergeRequests(ptPrevious, ptRequest);
+			ptPrevious = ptRequest;
+		}
 	}
 	s_critsect.Leave();
 }
 
+void __fastcall SFileMergeRequests(REQUEST *ptFirst, REQUEST *ptSecond)
+{
+	if (ptFirst->pbKey != ptSecond->pbKey)
+		return;
+	if (ptFirst->dwPosition + ptFirst->dwBytes != ptSecond->dwPosition)
+		return;
+	if (ptFirst->dwBytes + ptSecond->dwBytes > 1048576)
+		return;
+	if (!ptFirst->fFree)
+		return;
+	if ((DWORD)ptFirst->hEvent | (DWORD)ptFirst->pDsBuffer | (DWORD)ptFirst->ptStream | ptFirst->dwBytesRead | (DWORD)ptFirst->ptCallback | (DWORD)ptSecond->pDsBuffer | (DWORD)ptSecond->ptStream | ptSecond->dwBytesRead)
+		return;
+	ptSecond->dwPosition = ptFirst->dwPosition;
+	ptSecond->dwSeekPosition = ptFirst->dwSeekPosition;
+	ptSecond->dwDueTick = ptFirst->dwDueTick;
+	ptSecond->pbDest = ptFirst->pbDest;
+	ptSecond->dwBytes += ptFirst->dwBytes;
+	delete ptFirst;
+}
+
 BOOL __stdcall SFileReadFile(HANDLE hFile, void *pBuffer, DWORD dwBytes, DWORD *pdwRead, LPOVERLAPPED ptOverlapped)
 {
-	return SFileReadFileEx(hFile, pBuffer, dwBytes, pdwRead, ptOverlapped, NULL);
+	return SFileReadFileEx2(hFile, pBuffer, dwBytes, pdwRead, ptOverlapped, 0, NULL);
 }
 
 BOOL __stdcall SFileReadFileEx(HANDLE hFile, void *pBuffer, DWORD dwBytes, DWORD *pdwRead, LPOVERLAPPED ptOverlapped, FILECALLBACK *ptCallback)
+{
+	return SFileReadFileEx2(hFile, pBuffer, dwBytes, pdwRead, ptOverlapped, 0, ptCallback);
+}
+
+BOOL __stdcall SFileReadFileEx2(HANDLE hFile, void *pBuffer, DWORD dwBytes, DWORD *pdwRead, LPOVERLAPPED ptOverlapped, int nPriority, FILECALLBACK *ptCallback)
 {
 	if (pdwRead)
 		*pdwRead = 0;
 	VALIDATEBEGIN;
 	VALIDATE(pBuffer);
 	VALIDATEEND;
-	SFILETRACE(SFILETRACELOG, "SFileReadFileEx(0x%x,0x%x,%u,*bytesread,0x%x,0x%x)");
+	SFILETRACE(SFILETRACELOG, "SFileReadFileEx2(0x%x,0x%x,%u,*bytesread,0x%x,%d,0x%x)");
 
 	FILEREC *ptFile;
 	s_critsect.Enter();
@@ -2516,7 +2677,6 @@ BOOL __stdcall SFileReadFileEx(HANDLE hFile, void *pBuffer, DWORD dwBytes, DWORD
 
 	DWORD dwPosition = ptOverlapped ? ptOverlapped->Offset : ptFile->dwPosition;
 	DWORD dwRead = 0;
-	DWORD dwRate = sgdwFileRate;
 	if (ptFile->hFile == INVALID_HANDLE_VALUE && !ptFile->ptArchive->dwReadMode)
 	{
 		dwRead = SFileReadAt(ptFile, dwPosition, pbDest, dwToRead);
@@ -2525,6 +2685,13 @@ BOOL __stdcall SFileReadFileEx(HANDLE hFile, void *pBuffer, DWORD dwBytes, DWORD
 	}
 	else
 	{
+		DWORD dwRate = 1048576;
+		if (ptFile->ptArchive)
+		{
+			DWORD dwMode = ptFile->ptArchive->dwReadMode;
+			if (dwMode == 3 || dwMode == 2 || (dwMode == 1 && ptOverlapped))
+				dwRate = sgdwFileRate;
+		}
 		SFileStartThread();
 		REQUEST *ptRequest = NULL;
 		HANDLE hEvent = ptOverlapped ? ptOverlapped->hEvent : CreateEventA(NULL, TRUE, FALSE, NULL);
@@ -2535,7 +2702,7 @@ BOOL __stdcall SFileReadFileEx(HANDLE hFile, void *pBuffer, DWORD dwBytes, DWORD
 			BOOL fLast = dwPart == dwParts - 1;
 			DWORD dwOffset = dwPart * dwRate;
 			DWORD dwPartBytes = min(dwRate, dwToRead - dwOffset);
-			ptRequest = SFileQueueRequest(ptFile, dwPosition + dwPart * dwRate, pbDest + dwOffset, pbDest, NULL, 0, NULL, dwPartBytes, 2147483647, !ptOverlapped, fLast ? hEvent : NULL, ptOverlapped || !fLast, fLast, fLast ? ptCallback : NULL);
+			ptRequest = SFileQueueRequest(ptFile, dwPosition + dwPart * dwRate, pbDest + dwOffset, pbDest, NULL, 0, NULL, dwPartBytes, ptOverlapped ? 2147483647 : 0, ptOverlapped ? nPriority : 1, fLast ? hEvent : NULL, ptOverlapped || !fLast, fLast, fLast ? ptCallback : NULL);
 			if (!fLast)
 				dwRead += dwPartBytes;
 		}
@@ -2689,7 +2856,7 @@ BOOL __stdcall SFileUnloadFile(void *pBuffer)
 	VALIDATEBEGIN;
 	VALIDATE(pBuffer);
 	VALIDATEEND;
-#line 3891
+#line 4549
 	SMemFree(pBuffer, D2_THIS_FILE, __LINE__, 0);
 	return TRUE;
 }

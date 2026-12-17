@@ -987,10 +987,11 @@ HWND __fastcall SDlgCreateIndirect(HINSTANCE hInstance, DLGTEMPLATE *ptTemplate,
 		SendMessageA(hDlg, WM_SETFONT, (WPARAM)hFont, 0);
 	if (!SendMessageA(hDlg, WM_INITDIALOG, (WPARAM)hFocus, lParam))
 		hFocus = NULL;
-	for (hChild = GetTopWindow(hDlg); hChild; hChild = GetWindow(hChild, GW_HWNDNEXT))
+	hChild = GetTopWindow(hDlg);
+	while (hChild)
 	{
 		if (!SDlgFindBitmap(hChild, 65535))
-			continue;
+			goto next;
 		dwOldStyle = GetWindowLongA(hChild, GWL_STYLE);
 		SetPropA(hChild, "SDlg_OrigStyle", (HANDLE)(INT_PTR)dwOldStyle);
 		szClass[0] = 0;
@@ -1000,9 +1001,11 @@ HWND __fastcall SDlgCreateIndirect(HINSTANCE hInstance, DLGTEMPLATE *ptTemplate,
 		else if (!_stricmp(szClass, "ComboBox") || !_stricmp(szClass, "ListBox"))
 			dwNewStyle = dwOldStyle | CBS_OWNERDRAWFIXED;
 		else
-			continue;
+			goto next;
 		if (dwNewStyle != dwOldStyle)
 			SetWindowLongA(hChild, GWL_STYLE, dwNewStyle);
+next:
+		hChild = GetWindow(hChild, GW_HWNDNEXT);
 	}
 	if (!GetPropA(hDlg, "SDlg_EndDialog"))
 	{

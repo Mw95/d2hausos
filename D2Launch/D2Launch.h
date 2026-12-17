@@ -10,7 +10,7 @@
 #include "D2LaunchImports.h"
 
 #define MAX_CHILDREN 64
-#define NUM_CONTROLS 184
+#define NUM_CONTROLS 201
 
 enum
 {
@@ -30,6 +30,7 @@ typedef void(__fastcall *PFNCOMINTSTAGE)(int *pnStage);
 typedef D2COMINTCHARS *(__fastcall *PFNCOMINTCHARS)(DWORD dwArg);
 typedef void(__fastcall *PFNCOMINTTEXT)(const char *pszText);
 typedef BOOL(__fastcall *PFNCOMINTTEXT2)(const char *pszFirst, const char *pszSecond);
+typedef BOOL(__fastcall *PFNCOMINTTEXT3)(const char *pszFirst, const char *pszSecond, const char *pszThird);
 typedef HANDLE(__fastcall *PFNCOMINTHANDLE)(void);
 typedef void(__fastcall *PFNCOMINTVOID)(void);
 struct D2COMINTREALMS;
@@ -37,6 +38,9 @@ struct D2COMINTREPLY;
 typedef D2COMINTREALMS *(__fastcall *PFNCOMINTREALMS)(const char *pszText);
 typedef D2COMINTREPLY *(__fastcall *PFNCOMINTREPLY)(const char *pszRealm, const char *pszText);
 typedef DWORD(__fastcall *PFNCOMINTFETCH)(const char *pszFile, DWORD dwLength);
+
+class BNGatewayAccess;
+typedef BNGatewayAccess *(__cdecl *PFNCOMINTGATEWAYS)(void);
 
 struct D2COMINT
 {
@@ -64,6 +68,10 @@ struct D2COMINT
 	PFNCOMINTVOID pfnCancelDownload;
 	DWORD unobserved_7c[3];
 	PFNCOMINTSTAGE pfnGetStage;
+	DWORD unobserved_8c[5];
+	PFNCOMINTGATEWAYS pfnGetGateways;
+	PFNCOMINTTEXT3 pfnChangePassword;
+	PFNCOMINTGET pfnChangePasswordResult;
 };
 
 struct D2LAUNCHERRINFO
@@ -182,7 +190,9 @@ BOOL __stdcall BNetPatchLoop(DWORD dwArg);
 BOOL __stdcall BNetLoginLoop(DWORD dwArg);
 BOOL __stdcall BNetNewAccountLoop(DWORD dwArg);
 BOOL __fastcall BNetConnect(void);
-BOOL __fastcall BNetLogin(INIT_PARAMS *ptParams, BOOL fNewAccount);
+BOOL __fastcall BNetLogin(INIT_PARAMS *ptParams, BOOL fNewAccount, BOOL fChangePassword);
+BOOL __stdcall BNetChangePasswordLoop(DWORD dwArg);
+extern char gszNewPassword[];
 void __cdecl BNetDelete(void *pv);
 void *__cdecl BNetNew(DWORD dwSize);
 void __fastcall BNetLeave(void);
@@ -216,7 +226,6 @@ void __fastcall MainMenusSetWaitMark(BOOL fUnused);
 BOOL __fastcall MainMenusGetWaitMark(void);
 
 extern D2WIN_STRUCT sgatControls[NUM_CONTROLS];
-BOOL __stdcall MainMenusEventLoop(DWORD dwArg);
 BOOL __stdcall MainMenusMcpLoopCreateCharacter(DWORD dwArg);
 BOOL __stdcall MainMenusMcpLoopSelectCharacter(DWORD dwArg);
 BOOL __stdcall MainMenusMcpLoopDeleteCharacter(DWORD dwArg);
@@ -229,9 +238,9 @@ BOOL __stdcall MainMenusOnToLogin(_PARAMS *ptMsg);
 void __fastcall MainMenusTitleBox(const WORD *pwszTitle, const WORD *pwszText, PFNLAUNCHPENDING pfnAfter);
 void __fastcall MainMenusTitleBoxLarge(const WORD *pwszTitle, const WORD *pwszText, const WORD *pwszText2, PFNLAUNCHPENDING pfnAfter);
 void __fastcall MainMenusParmBox(const WORD *pwszTitle, const WORD *pwszText, const WORD *pwszParm, const WORD *pwszText2, PFNLAUNCHPENDING pfnAfter);
-void __fastcall MainMenusCancelBox(const WORD *pwszText, PFNLAUNCHPENDING pfnAfter);
-void __fastcall MainMenusOkBox(const WORD *pwszText, PFNLAUNCHPENDING pfnAfter);
+void __fastcall MainMenusCancelBox(const WORD *pwszText, PFNLAUNCHPENDING pfnAfter, BOOL fOk);
 void __fastcall MainMenusMessageBox(const WORD *pwszText, PFNLAUNCHPENDING pfnAfter);
+void __fastcall MainMenusOkBox(const WORD *pwszText, PFNLAUNCHPENDING pfnAfter);
 void __fastcall MainMenusCancelWait(void);
 BOOL __fastcall MainMenusWaitCancelled(void);
 void __fastcall MainMenusWaitBox(void);
@@ -323,19 +332,33 @@ BOOL __stdcall MainMenusOnCharSelExit(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnBackToMain(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusToCharSelSecond(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnCreateLocal(_PARAMS *ptMsg);
-BOOL __fastcall MainMenusShowShard(int nIndex, BOOL fSetEdit);
-BOOL __stdcall MainMenusOnShard(_PARAMS *ptMsg);
-BOOL __stdcall MainMenusOnRealmOk(_PARAMS *ptMsg);
-BOOL __stdcall MainMenusToCharSelThird(_PARAMS *ptMsg);
-BOOL __stdcall MainMenusOnRealmCancel(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnBoxButton(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnNewAccount(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnNothing(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnLogin(_PARAMS *ptMsg);
+BOOL __stdcall MainMenusOnGateway(_PARAMS *ptMsg);
+BOOL __stdcall MainMenusOnGatewayList(_PARAMS *ptMsg);
+BOOL __stdcall MainMenusOnGatewayOk(_PARAMS *ptMsg);
+BOOL __stdcall MainMenusOnGatewayCancel(_PARAMS *ptMsg);
+BOOL __stdcall MainMenusOnChangePassword(_PARAMS *ptMsg);
+BOOL __fastcall MainMenusIsDoubleClick(_PARAMS *ptMsg);
+int __fastcall MainMenusGetShardCount(void);
+void __fastcall MainMenusLoadShards(void);
+const char *__fastcall MainMenusGetShardName(int index);
+int __fastcall MainMenusConnectRealm(const char *pszRealm, BOOL fAsync);
+BOOL __stdcall MainMenusRealmLoop(DWORD dwArg);
+int __fastcall MainMenusRealmState(void);
+BOOL __stdcall CharSelOnGateway(_PARAMS *ptMsg);
+BOOL __stdcall CharSelOnGatewayList(_PARAMS *ptMsg);
+BOOL __stdcall CharSelOnGatewayOk(_PARAMS *ptMsg);
+BOOL __stdcall CharSelOnGatewayCancel(_PARAMS *ptMsg);
+BOOL __stdcall CharSelOnTimer(_PARAMS *ptMsg);
+void __fastcall CharSelCacheFree(void);
+char *__fastcall CharSelGetRealm(void);
+void __fastcall MainMenusAdjustLayout(void);
 BOOL __stdcall MainMenusOnReturn(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnNewAccountOk(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnToLoginScreen(_PARAMS *ptMsg);
-BOOL __fastcall MainMenusRealmJoin(void);
 BOOL __stdcall MainMenusOnAccountCreate(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnAccountCancel(_PARAMS *ptMsg);
 void __fastcall MainMenusLoadClassCels(void);

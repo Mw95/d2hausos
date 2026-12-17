@@ -14,11 +14,20 @@ int Unicode::isLeftToRight(void) const
 }
 int __fastcall Unicode::isLineBreak(const Unicode *pszStr, unsigned int nIndex)
 {
+	unsigned short wChar;
+	const Unicode *pChar;
+
 	if (nIndex)
 	{
-		if (!isspace(pszStr[nIndex]) && isspace(pszStr[nIndex - 1]))
+		if (StrGetUseLanguage() == 6)
+		{
+			wChar = pszStr[nIndex];
+			if (wChar == 8230 || wChar == 12289 || wChar == 12290 || wChar == 65281 || wChar == 65292 || wChar == 65294 || wChar == 65311 || wChar == 65377 || wChar == 65380 || wChar >= 'a' && wChar <= 'z' || wChar >= 65345 && wChar <= 65370 || wChar >= 'A' && wChar <= 'Z' || wChar >= 65313 && wChar <= 65338 || wChar >= '0' && wChar <= '9' || wChar >= 65296 && wChar <= 65305)
+				return 0;
 			return 1;
-		return 0;
+		}
+		pChar = pszStr + nIndex;
+		return !pszStr[nIndex].isWhitespace() && pChar[-1].isWhitespace();
 	}
 	return 1;
 }

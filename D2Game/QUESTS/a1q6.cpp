@@ -434,11 +434,11 @@ void __fastcall A1Q6UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 			{
 				dwDraw = D2CommonSeedRand(QuestsGetSeed(pQuest->ptGame), 7);
 				pqParam->hEventUnit->dwDropItemCode = sgadwA1Q6Drops1[dwDraw];
-				ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 44, FALSE);
+				ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 57, FALSE);
 			}
 			dwDraw = D2CommonSeedRand(QuestsGetSeed(pQuest->ptGame), 7);
 			pqParam->hEventUnit->dwDropItemCode = sgadwA1Q6Drops2[dwDraw];
-			ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 44, FALSE);
+			ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 57, FALSE);
 			pqParam->hEventUnit->dwDropItemCode = 0;
 		}
 		SUnitIterate(pqParam->ptGame, 0, pqParam->hEventUnit, A1Q6CreditInLevel);

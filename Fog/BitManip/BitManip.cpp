@@ -3,7 +3,7 @@
 #include "BitManip.h"
 #include "D2Macros.h"
 
-extern "C" const DWORD gdwBitMasks[32] =
+extern const DWORD gdwBitMasks[32] =
 {
 	1, 2, 4, 8, 16, 32, 64, 128,
 	256, 512, 1024, 2048, 4096, 8192, 16384, 32768,
@@ -11,7 +11,7 @@ extern "C" const DWORD gdwBitMasks[32] =
 	16777216, 33554432, 67108864, 134217728, 268435456, 536870912, 1073741824, 0x80000000,
 };
 
-extern "C" const DWORD gdwInvBitMasks[32] =
+extern const DWORD gdwInvBitMasks[32] =
 {
 	0xFFFFFFFE, 0xFFFFFFFD, 0xFFFFFFFB, 0xFFFFFFF7, 0xFFFFFFEF, 0xFFFFFFDF, 0xFFFFFFBF, 0xFFFFFF7F,
 	0xFFFFFEFF, 0xFFFFFDFF, 0xFFFFFBFF, 0xFFFFF7FF, 0xFFFFEFFF, 0xFFFFDFFF, 0xFFFFBFFF, 0xFFFF7FFF,

@@ -27,7 +27,7 @@
 #define UNIT_MISSILE			3
 #define UNIT_ITEM				4
 #define ITEMTYPE_GOLD			4
-#define ITEMSGetType(hItem)		D2CommonITEMSGetTypeRaw((DWORD)(hItem))
+#define ITEMSGetType(hItem)		D2CommonITEMSGetTypeRaw((DWORD)(hItem), (DWORD)(D2_THIS_FILE), __LINE__)
 
 #define STAT_LEVEL				12
 #define STAT_EXPERIENCE			13
@@ -172,7 +172,7 @@ void __fastcall PlayerInitUnit(GAME *ptGame, UNIT *hUnit  , DWORD dwUnitId)
 	EventUnitInit(ptGame, hUnit);
 	ArenaUnitNew(ptGame, hUnit);
 	PlayerPetsNew(ptGame, hUnit);
-	SUnitSetAlignment(hUnit, 0);
+	SUnitSetAlignment(hUnit, 0, TRUE);
 }
 
 void __fastcall PlayerFreeUnit(GAME *ptGame, UNIT *hPlayer)
@@ -294,13 +294,7 @@ static inline BOOL PlayerItemToBelt(GAME *ptGame, UNIT *hPlayer  , UNIT *hItem  
 	return ITEMSModePutInBelt(ptGame, hPlayer, hItem->dwId, D2CommonUnitGetX(hItem), TRUE, &nResult);
 }
 
-static inline void PlayerItemFill(UNIT *hItem)
-{
-	if (D2CommonITEMSGetType(hItem) == 5)
-		D2CommonStatsUnitSetValue(hItem, STAT_QUANTITY, 250);
-	else
-		D2CommonStatsUnitSetValue(hItem, STAT_DURABILITY, D2CommonStatsUnitCalcMaxDurability(hItem));
-}
+#define PlayerItemFill(hItem) if (D2CommonITEMSGetType(hItem) == 5) D2CommonStatsUnitSetValue(hItem, STAT_QUANTITY, 250); else D2CommonStatsUnitSetValue(hItem, STAT_DURABILITY, D2CommonStatsUnitCalcMaxDurability(hItem))
 
 void __fastcall PlayerAddStartItem(GAME *ptGame, UNIT *hPlayer, INITITEM *ptInitItem  )
 {
@@ -308,7 +302,7 @@ void __fastcall PlayerAddStartItem(GAME *ptGame, UNIT *hPlayer, INITITEM *ptInit
 	DWORD dwClass;
 	int i;
 
-#line 678
+#line 597
 	D2ASSERT(ptInitItem);
 	if (!D2CommonItemTblsFindItemByCode(ptInitItem->dwCode, &dwClass))
 		return;
@@ -321,7 +315,7 @@ void __fastcall PlayerAddStartItem(GAME *ptGame, UNIT *hPlayer, INITITEM *ptInit
 		{
 			if (!PlayerItemToBelt(ptGame, hPlayer, hItem) && !PlayerItemToInventory(ptGame, hPlayer, hItem))
 			{
-#line 690
+#line 609
 				D2ASSERT(0);
 			}
 		}
@@ -329,16 +323,20 @@ void __fastcall PlayerAddStartItem(GAME *ptGame, UNIT *hPlayer, INITITEM *ptInit
 		{
 			if (!PlayerEquipNewItem(ptGame, hPlayer, hItem) && !PlayerItemToInventory(ptGame, hPlayer, hItem))
 			{
-#line 696
+#line 615
 				D2ASSERT(0);
 			}
+#line 618
 			PlayerItemFill(hItem);
 		}
 		else
 		{
 			PlayerItemToInventory(ptGame, hPlayer, hItem);
+#line 625
 			PlayerItemFill(hItem);
+#line 630
 			if (D2CommonITEMSGetType(hItem) == 5)
+#line 624
 				D2CommonStatsUnitSetValue(hItem, STAT_QUANTITY, 100);
 		}
 	}
@@ -414,7 +412,7 @@ void __fastcall PlayerAddStartItems(UNIT *hPlayer, GAME *ptGame, BYTE bType)
 	{
 	case 0:
 		ptPlrStats = (CHARSTATSTXT *)D2CommonDataTblsGetCharStats(hPlayer->dwClassId);
-#line 732
+#line 652
 		D2ASSERT(ptPlrStats);
 		for (i = 0; i < PLAYER_NUM_INITITEMS; i++)
 			PlayerAddStartItem(ptGame, hPlayer, &ptPlrStats->atItems[i]);
@@ -443,13 +441,13 @@ void __fastcall PlayerAddActItems(UNIT *hPlayer, GAME *ptGame, BYTE bAct)
 	int i, j;
 
 	nClass = hPlayer->dwClassId;
-#line 626
+#line 543
 	D2WARN(bAct > 0);
 	ptInitItem = sgatPlayerActItems[bAct - 1][nClass];
 	for (i = 0; i < PLAYER_NUM_INITITEMS; i++, ptInitItem++)
 	{
 		D2_OPAQUE(ptInitItem);
-#line 630
+#line 547
 		D2ASSERT(ptInitItem);
 		if (!D2CommonItemTblsFindItemByCode(ptInitItem->dwCode, &dwClass))
 			continue;
@@ -462,7 +460,7 @@ void __fastcall PlayerAddActItems(UNIT *hPlayer, GAME *ptGame, BYTE bAct)
 			{
 				if (!PlayerItemToBelt(ptGame, hPlayer, hItem) && !PlayerItemToInventory(ptGame, hPlayer, hItem))
 				{
-#line 644
+#line 561
 					D2ASSERT(0);
 				}
 			}
@@ -470,14 +468,16 @@ void __fastcall PlayerAddActItems(UNIT *hPlayer, GAME *ptGame, BYTE bAct)
 			{
 				if (!PlayerEquipNewItem(ptGame, hPlayer, hItem) && !PlayerItemToInventory(ptGame, hPlayer, hItem))
 				{
-#line 650
+#line 567
 					D2ASSERT(0);
 				}
+#line 570
 				PlayerItemFill(hItem);
 			}
 			else
 			{
 				PlayerItemToInventory(ptGame, hPlayer, hItem);
+#line 578
 				PlayerItemFill(hItem);
 			}
 		}
@@ -491,7 +491,7 @@ void __fastcall PlayerSendItems(UNIT *hPlayer, CLIENT *ptClient)
 	UNIT *hItem;
 
 	hInventory = hPlayer->ptInventory;
-#line 780
+#line 700
 	D2ASSERT(hInventory);
 	for (ptNode = D2CommonINVENTORYGetCategoryListHead(hInventory); ptNode; ptNode = (void *)D2CommonINVENTORYNodeGetNext(ptNode))
 	{
@@ -524,7 +524,7 @@ void __fastcall PlayerClearBusy(UNIT *hUnit)
 	PLRINFO *ptPlayerInfo;
 
 	ptPlayerInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hUnit);
-#line 831
+#line 751
 	D2ASSERT(ptPlayerInfo->bBusy != FALSE);
 	ptPlayerInfo->bBusy = FALSE;
 }
@@ -604,13 +604,13 @@ void __fastcall PlayerPlaceDeadBody(GAME *ptGame, GAMEROOM *hRoom  , DWORD dwUni
 	void *ptPath;
 	int nItem;
 
-#line 915
+#line 835
 	D2ASSERT(hRoom);
 	(void)D2CommonCollisnFindSpawnPointStep(hRoom, ptCoord, 2, 39961, 4);
 	hDeadBody = SUnitFind(ptGame, UNIT_PLAYER, dwUnitId);
 	ptPath = hDeadBody->ptPath;
 	D2_OPAQUE(hDeadBody);
-#line 922
+#line 842
 	D2ASSERT(hDeadBody);
 	D2CommonStepPlaceUnit(ptPath, hDeadBody, hRoom, ptCoord->nX, ptCoord->nY);
 	hDeadBody->dwFlags0 |= 2;
@@ -629,10 +629,10 @@ void __fastcall PlayerSetPortalId(UNIT *hPlayer  , DWORD dwPortalId)
 {
 	PLRINFO *ptPlayerInfo;
 
-#line 944
+#line 864
 	D2ASSERT(hPlayer);
 	ptPlayerInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer);
-#line 947
+#line 867
 	D2ASSERT(ptPlayerInfo);
 	ptPlayerInfo->dwPortalId = dwPortalId;
 }
@@ -641,10 +641,10 @@ DWORD __fastcall PlayerGetPortalId(UNIT *hPlayer  )
 {
 	PLRINFO *ptPlayerInfo;
 
-#line 957
+#line 877
 	D2ASSERT(hPlayer);
 	ptPlayerInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer);
-#line 960
+#line 880
 	D2ASSERT(ptPlayerInfo);
 	return ptPlayerInfo->dwPortalId;
 }
@@ -656,10 +656,10 @@ void __fastcall PlayerRemovePortal(GAME *ptGame, UNIT *hPlayer  )
 	UNIT *hOther;
 	GAMEROOM *hRoom;
 
-#line 970
+#line 890
 	D2ASSERT(hPlayer);
 	ptPlayerInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer);
-#line 973
+#line 893
 	D2ASSERT(ptPlayerInfo);
 	hPortal = SUnitFind(ptGame, UNIT_OBJECT, ptPlayerInfo->dwPortalId);
 	if (!hPortal || hPortal->dwClassId != OBJECT_PORTAL)
@@ -693,13 +693,15 @@ BOOL __fastcall PlayerDropGold(GAME *ptGame, UNIT *hPlayer, DWORD dwUnitId, int 
 		return FALSE;
 	if (nAmount > (int)D2CommonUnitCalcGoldLimit(hPlayer))
 		return FALSE;
-	if (!nAmount)
+	if ((DWORD)nAmount <= 0)
 		return TRUE;
 	D2CommonUnitGetPosition(hPlayer, &tCoord);
 	dwPile = nAmount;
 	if (dwPile > PLAYER_MAX_GOLD_DROP)
 		dwPile = PLAYER_MAX_GOLD_DROP;
 	hGold = ITEMSDropOtherItem(ptGame, (GAMEROOM *)D2CommonUnitGetPathRoom(hPlayer), &tCoord, 4, TRUE, hPlayer);
+	if (!hGold)
+		return TRUE;
 	UnitStatSet(hGold, STAT_GOLD, dwPile);
 	if (hPlayer && hPlayer->eType == UNIT_PLAYER)
 		D2CommonUnitSetLinkedUnit(hGold, hPlayer);

@@ -175,7 +175,7 @@ void __fastcall A1Q4OperateDrop(QUEST *pQuest  , UNIT *hObject )
 	if (!pQuestRecord->nWirtDropsLeft)
 		return;
 	nLevel = 0;
-	if (!ITEMSDropFromUnit(pQuest->ptGame, hObject, 2, &nLevel, NULL, 44, FALSE))
+	if (!ITEMSDropFromUnit(pQuest->ptGame, hObject, 2, &nLevel, NULL, 57, FALSE))
 		return;
 	if (--pQuestRecord->nWirtDropsLeft > 0)
 		EventAdd(pQuest->ptGame, hObject, 7, pQuest->ptGame->nFrame + 10);

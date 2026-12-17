@@ -6,7 +6,9 @@
 extern "C" DWORD __stdcall StormOrdinal268(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal421(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal422(DWORD, DWORD, DWORD, DWORD, DWORD);
-extern "C" DWORD __fastcall FogOrdinal10150(void);   extern int PLACEHOLDER_HeaderCounterPad00; extern int PLACEHOLDER_HeaderCounterPad01; extern int PLACEHOLDER_HeaderCounterPad02; extern int PLACEHOLDER_HeaderCounterPad03; extern int PLACEHOLDER_HeaderCounterPad04; extern int PLACEHOLDER_HeaderCounterPad05; extern int PLACEHOLDER_HeaderCounterPad06; extern int PLACEHOLDER_HeaderCounterPad07; extern int PLACEHOLDER_HeaderCounterPad08; extern int PLACEHOLDER_HeaderCounterPad09;
+extern "C" void __fastcall FogOrdinal10181(int nGamma, void *pTable, double dContrast, int nEntrySize, int nCount, int nMax);
+#define FogGammaBuildRamp FogOrdinal10181
+extern "C" DWORD __fastcall FogOrdinal10150(void);   extern int PLACEHOLDER_HeaderCounterPad00; extern int PLACEHOLDER_HeaderCounterPad01; extern int PLACEHOLDER_HeaderCounterPad02;
 extern "C" DWORD __fastcall D2soundOrdinal10027(DWORD);
 
 extern "C"
@@ -24,7 +26,7 @@ extern "C"
 	DWORD __stdcall D2CMPOrdinal10048(DWORD, DWORD);
 	DWORD __stdcall D2CMPOrdinal10076(DWORD);
 	DWORD __stdcall D2CMPOrdinal10055(DWORD, DWORD, DWORD);
-	DWORD __stdcall D2CMPOrdinal10091(DWORD, DWORD);
+	DWORD __stdcall D2CMPOrdinal10091(DWORD, DWORD, DWORD);
 	__declspec(dllimport) DWORD __stdcall SmackClose(DWORD);
 	__declspec(dllimport) DWORD __stdcall SmackDoFrame(DWORD);
 	__declspec(dllimport) DWORD __stdcall SmackNextFrame(DWORD);
@@ -69,8 +71,8 @@ extern "C"
 	D2CMPOrdinal10048((DWORD)(pbSurface), (DWORD)(nPitch))
 #define D2CMPSpriteCacheGetContextCel(ptCelContext, fPoll, fAsyncAhead) \
 	((BOOL)D2CMPOrdinal10055((DWORD)(ptCelContext), (DWORD)(fPoll), (DWORD)(fAsyncAhead)))
-#define D2CMPTileCacheLoadTile(ptTile, dwUnused) \
-	((BOOL)D2CMPOrdinal10091((DWORD)(ptTile), (DWORD)(dwUnused)))
+#define D2CMPTileCacheLoadTile(ptTile, dwUnused, dwUnused2) \
+	((BOOL)D2CMPOrdinal10091((DWORD)(ptTile), (DWORD)(dwUnused), (DWORD)(dwUnused2)))
 
 extern "C"
 {

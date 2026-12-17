@@ -54,15 +54,12 @@ static inline int AiThinkAbs(int nValue)
 	return nValue;
 }
 #define ABS(nValue)				AiThinkAbs(nValue)
-
+typedef int AITHINKPAD01; typedef int AITHINKPAD02; typedef int AITHINKPAD03; typedef int AITHINKPAD04; typedef int AITHINKPAD05; typedef int AITHINKPAD06; typedef int AITHINKPAD07; typedef int AITHINKPAD08; typedef int AITHINKPAD09; typedef int AITHINKPAD10; typedef int AITHINKPAD11; typedef int AITHINKPAD12; typedef int AITHINKPAD13; typedef int AITHINKPAD14; typedef int AITHINKPAD15; typedef int AITHINKPAD16; typedef int AITHINKPAD17; typedef int AITHINKPAD18; typedef int AITHINKPAD19; typedef int AITHINKPAD20; typedef int AITHINKPAD21; typedef int AITHINKPAD22; typedef int AITHINKPAD23; typedef int AITHINKPAD24; typedef int AITHINKPAD25; typedef int AITHINKPAD26; typedef int AITHINKPAD27; typedef int AITHINKPAD28; typedef int AITHINKPAD29; typedef int AITHINKPAD30; typedef int AITHINKPAD31; typedef int AITHINKPAD32; typedef int AITHINKPAD33; typedef int AITHINKPAD34; typedef int AITHINKPAD35; typedef int AITHINKPAD36; typedef int AITHINKPAD37; typedef int AITHINKPAD38; typedef int AITHINKPAD39; typedef int AITHINKPAD40; typedef int AITHINKPAD41; typedef int AITHINKPAD42; typedef int AITHINKPAD43; typedef int AITHINKPAD44; typedef int AITHINKPAD45; typedef int AITHINKPAD46; typedef int AITHINKPAD47; typedef int AITHINKPAD48; typedef int AITHINKPAD49; typedef int AITHINKPAD50; typedef int AITHINKPAD51; typedef int AITHINKPAD52; typedef int AITHINKPAD53;
 static BOOL gbAiThink91Toggle = 0;
 static int gnAiThinkNpcWalks = 0;
-static int PLACEHOLDER_UnreferencedData_100bec54 = 0;
 
-void __fastcall AiThinkWait(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
+void __fastcall AiThinkNone(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 {
-	if (D2CommonUnitGetPathRoom(hUnit))
-		AiStand(ptGame, hUnit, 200);
 }
 
 void __fastcall AiThinkCircleTarget(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
@@ -2645,7 +2642,7 @@ void __fastcall AiThinkPatrolInit(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 	hOwner = AiGetOwner(hUnit);
 	if (!hOwner)
 	{
-#line 4075
+#line 4076
 		D2ASSERT(0);
 	}
 	nOwnerX = (int)D2CommonUnitGetX(hOwner);
@@ -3532,15 +3529,13 @@ void __fastcall AiThinkGloam(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 	};
 	ptSeed = &hUnit->tSeed;
 
-	if (hTarget && ptGame->nFrame > (int)ptAi->adwParam[2] && hTarget->eType == UNIT_PLAYER && (DWORD)AiThinkDistance(hUnit, hTarget) < 32 && D2CommonSeedRand(ptSeed, 1000) <= 2 && (int)ptAi->adwParam[0] < 4)
+	if (hTarget && ptGame->nFrame > (int)ptAi->adwParam[2] && hTarget->eType == UNIT_PLAYER && (DWORD)AiThinkDistance(hUnit, hTarget) < 32 && D2CommonSeedRand(ptSeed, 1000) <= (DWORD)ptGame->bDifficultyLevel + 2 && (int)ptAi->adwParam[0] < 4)
 		ptAi->adwParam[0] = 4;
 	if (ptAi->adwParam[0] == 4)
 	{
 		GAMEROOM *hRoom;
 		int j;
 		int i;
-		int nEnd;
-		DWORD dwStatList;
 		UNITFINDDATA tFind;
 		UNITFINDARGS tArgs;
 		int nX;
@@ -3565,18 +3560,6 @@ void __fastcall AiThinkGloam(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 				AiSetParam(tFind.phUnitsArray[i], 2, 0);
 				AiSetParam(tFind.phUnitsArray[i], 3, (DWORD)(i + 1));
 				AiStand(ptGame, tFind.phUnitsArray[i], 337 - ptGame->nFrame % 337);
-			}
-			if (hTarget && hTarget->eType == UNIT_PLAYER && hUnit && hUnit->eType == UNIT_MONSTER && !SUnitIsDead(hUnit) && !SUnitIsDead(hTarget))
-			{
-				nEnd = ptGame->nFrame + 864000;
-				dwStatList = D2CommonStatsAllocList(ptGame->pMemPool, 2, nEnd, hTarget->eType, hTarget->dwId);
-				if (dwStatList)
-				{
-					D2CommonStatsListSetValueB(dwStatList, 80, (ptGame->bDifficultyLevel + 1) * 200);
-					D2CommonStatsSetListEndFrame(dwStatList, nEnd);
-					EventAdd(ptGame, hTarget, 12, nEnd);
-					D2CommonStatsUnitLinkList(hTarget, dwStatList);
-				}
 			}
 		}
 		else if (tFind.nNumUnits >= 5)
@@ -3654,6 +3637,21 @@ void __fastcall AiThinkGloam(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 			ptAi->adwParam[2] = ptGame->nFrame + 1800;
 		}
 		AiStand(ptGame, hUnit, 337 - ptGame->nFrame % 337);
+		if (hTarget && hTarget->eType == UNIT_PLAYER && hUnit && hUnit->eType == UNIT_MONSTER && !SUnitIsDead(hUnit) && !SUnitIsDead(hTarget))
+		{
+			int nEnd;
+			DWORD dwStatList;
+
+			nEnd = ptGame->nFrame + 1728000;
+			dwStatList = D2CommonStatsAllocList(ptGame->pMemPool, 2, nEnd, hTarget->eType, hTarget->dwId);
+			if (dwStatList)
+			{
+				D2CommonStatsListSetValueB(dwStatList, 80, (ptGame->bDifficultyLevel + 1) * 50);
+				D2CommonStatsSetListEndFrame(dwStatList, nEnd);
+				EventAdd(ptGame, hTarget, 12, nEnd);
+				D2CommonStatsUnitLinkList(hTarget, dwStatList);
+			}
+		}
 		return;
 	}
 	if (ptAi->adwParam[0] == 5)
@@ -4154,7 +4152,7 @@ void __fastcall AiThinkFallen(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 	nX = (int)D2CommonUnitGetX(hUnit);
 	nY = (int)D2CommonUnitGetY(hUnit);
 	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
-#line 6047
+#line 6049
 	D2ASSERT(hRoom);
 	D2CommonDungeonRoomGetNear(hRoom, &phNear, &nNear);
 	while (nNear)
@@ -5035,6 +5033,14 @@ void __fastcall AiThinkItchies(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 	AiStand(ptGame, hUnit, 20);
 }
 
+void __fastcall AiThinkFoulCrowNestInit(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
+{
+	AIGENERAL *ptAi = ptParms->ptAi;
+
+	ptAi->adwParam[0] = (DWORD)ptGame->nFrame;
+	ptAi->adwParam[1] = 0;
+}
+
 void __fastcall AiThinkFoulCrowNest(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 {
 	UNIT *hTarget;
@@ -5256,14 +5262,6 @@ void __fastcall AiThinkBloodraven(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 		EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI);
 	}
 	AiSetModeOnTarget(ptGame, hUnit, MONMODE_ATTACK1, hTarget);
-}
-
-void __fastcall AiThinkFoulCrowNestInit(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
-{
-	AIGENERAL *ptAi = ptParms->ptAi;
-
-	ptAi->adwParam[0] = (DWORD)ptGame->nFrame;
-	ptAi->adwParam[1] = 0;
 }
 
 void __fastcall AiThinkMummyGenerator(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
@@ -5978,7 +5976,7 @@ BYTE __fastcall AiThinkNpcPath(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 	{
 		if (D2CommonSeedRand(&hUnit->tSeed, 100) < 66)
 		{
-#line 8452
+#line 8554
 			D2ASSERT(ptPresetPath->nNodes);
 			ptNode = &ptPresetPath->pArray[AiThinkRandom(&hUnit->tSeed, ptPresetPath->nNodes)];
 			pfnNode = sgapfnAiThinkNpcNode[ptNode->nAction];
@@ -6263,7 +6261,7 @@ BOOL __fastcall AiThinkWalkToQuestSpotStart(GAME *ptGame, UNIT *hUnit, AIPARMS *
 	return bStarted;
 }
 
-#line 8535
+#line 8637
 void __fastcall AiThinkRogueScout(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 {
 	int nDist;
@@ -6414,6 +6412,12 @@ void __fastcall AiThinkNavi(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 		return;
 	}
 	AiStand(ptGame, hUnit, 50);
+}
+
+void __fastcall AiThinkWait(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
+{
+	if (D2CommonUnitGetPathRoom(hUnit))
+		AiStand(ptGame, hUnit, 200);
 }
 
 void __fastcall AiThinkGroupMember(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
@@ -7143,7 +7147,7 @@ void __fastcall AiThinkDiablo(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 		if (!ptTargetNode)
 			continue;
 		hOther = ptTargetNode->hUnit;
-#line 10513
+#line 10619
 		D2ASSERT(UnitGetType (ptTargetNode->hUnit) == UNIT_PLAYER);
 		if (bAct != hOther->bAct)
 			continue;
@@ -8278,6 +8282,11 @@ void __fastcall AiThinkFleshBeast(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 	AiStand(ptGame, hUnit, 10);
 }
 
+int __fastcall AiGetKind(AIRECORDHEAD *ptRecord)
+{
+	return ptRecord->field_00;
+}
+
 void __fastcall AiSetParams(AIGENERAL *ptAi, int nParam0, int nParam1, int nParam2)
 {
 	if (!ptAi)
@@ -8533,7 +8542,7 @@ void __fastcall AiThinkSet(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, int nKind
 	PFNAITHINK pfnFunction;
 	int i;
 
-#line 13947
+#line 14582
 	D2WARN(! StatsGetState (hUnit, UNIT_STATE_UNINTERRUPTABLE));
 	if (!ptGame || !hUnit || !ptAi || nKind >= AITHINK_SPECIALS || hUnit->eType != UNIT_MONSTER)
 		return;
@@ -8570,7 +8579,7 @@ void __fastcall AiThinkSet(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, int nKind
 			((DWORD *)&tAiParms)[i] = 0;
 		tAiParms.ptAi = ptAi;
 		tAiParms.ptMonStats = (MONSTATSTXT *)D2CommonMonsterTblsGetStats(dwClass);
-#line 14002
+#line 14637
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptAiThink->pfnThinkInit), "ptAiThink->pfnThinkInit");
 		ptAiThink->pfnThinkInit(ptGame, hUnit, &tAiParms);
 	}
@@ -8584,7 +8593,7 @@ void __fastcall AiThinkSet(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, int nKind
 	}
 	ptAi->nThinkKind = nKind;
 	ptAi->pfnAi = pfnFunction;
-#line 14019
+#line 14654
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnFunction), "pfnFunction");
 }
 
@@ -8656,7 +8665,7 @@ static void __fastcall AiThinkReact(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 	}
 	if (AiRecordTestFlags((AIRECORDHEAD *)ptAi, AIFLAG_20))
 	{
-#line 14232
+#line 14867
 		D2ASSERT(UnitIsDead (hUnit) == FALSE);
 		if (D2CommonSeedRand(&hUnit->tSeed, 100) < 40)
 		{
@@ -8825,9 +8834,9 @@ void __fastcall AiThinkProcess(GAME *ptGame, UNIT *hUnit)
 	AIPARMS tAiParms;
 	int i;
 
-#line 14364
+#line 14999
 	D2ASSERT(ptGame);
-#line 14365
+#line 15000
 	D2ASSERT(hUnit);
 	for (i = 0; i < (int)(sizeof(tAiParms) / sizeof(DWORD)); i++)
 		((DWORD *)&tAiParms)[i] = 0;
@@ -8839,7 +8848,7 @@ void __fastcall AiThinkProcess(GAME *ptGame, UNIT *hUnit)
 		AiThinkReact(ptGame, hUnit, &tAiParms);
 	if (!(tAiParms.wFlags & 4))
 	{
-#line 14406
+#line 15041
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)tAiParms.ptAi->pfnAi), "tAiParms.ptAi->pfnAi");
 		tAiParms.ptAi->pfnAi(ptGame, hUnit, &tAiParms);
 	}

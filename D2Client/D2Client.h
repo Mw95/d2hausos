@@ -389,8 +389,8 @@
 #define GfxUnitUpdateOverlays GfxUnitUpdateOverlays_qv
 #define GfxUpdateNearSets GfxUpdateNearSets_bk0
 #define GfxUtil100d25b0 GfxUtil100d25b0_z2v
-#define GfxUtil100d2e70 GfxUtil100d2e70_ex
-#define GfxUtil100d5060 GfxUtil100d5060_9rm
+#define GFXUTILDoesUnitUseComponent GfxUtil100d2e70_ex
+#define GFXUTILGetOverlayAnimLength GfxUtil100d5060_9rm
 #define GuildEmblemDrawChosen GuildEmblemDrawChosen_akhul
 #define GuildEmblemDrawPicker GuildEmblemDrawPicker_6ey0
 #define GuildEmblemFreePictures GuildEmblemFreePictures_hyav
@@ -2452,6 +2452,7 @@ struct SCMD_ITEM
  	BYTE		bBodyLoc;
  	BYTE		bPage;
  	BYTE		bModType;
+ 	WORD		wVersion;
  	WORD		wDurability;
  	WORD		wMaxDurability;
  	DWORD		dwItemId;
@@ -2480,6 +2481,7 @@ struct SCMD_TRADEITEM
  	BYTE		bBodyLoc;
  	BYTE		bPage;
  	BYTE		bModType;
+ 	WORD		wField05New;
  	WORD		wDurability;
  	WORD		wMaxDurability;
  	DWORD		dwItemId;
@@ -2532,6 +2534,7 @@ struct SCMD_40
 {
  	BYTE		bCmd;
  	BYTE		bType;
+ 	BYTE		bField02New;
  	DWORD		dwId;
  	BYTE		field_06[4];
 };
@@ -3011,6 +3014,12 @@ struct SCMD_87
  	DWORD		dwId;
  	SCMD_87ENTRY		atSkills[1];
 };
+struct INVWEAPONCLASS
+{
+ 	int			nType;
+ 	WORD		wString;
+};
+
 #pragma pack(pop)
 
 #define GT_SINGLE_PLAYER	0
@@ -3396,6 +3405,7 @@ struct CLIENTVIEW
 {
  	DWORD		dwFlags;
  	RECT		tRect;
+ 	RECT		tRect2New;
  	int			nX;
  	int			nY;
  	BYTE		**pGouraudTblX;
@@ -4082,7 +4092,7 @@ typedef BOOL (__fastcall *PFNTEXTDONE)(DWORD dwContext, BOOL fByInput, DWORD dwB
 
 BOOL __fastcall ArchiveOpenFile(HD2ARCHIVE hArchive, const char *pszFileName, HANDLE *phFile, BOOL fAllowMissing);
 DWORD __fastcall ArchiveCloseFile(HD2ARCHIVE hArchive, HANDLE hFile);
-BOOL __fastcall ArchiveReadFile(HD2ARCHIVE hArchive, HANDLE hFile, void *pBuffer, DWORD dwBytesToRead);
+void __fastcall ArchiveReadFile(HD2ARCHIVE hArchive, HANDLE hFile, void *pBuffer, DWORD dwBytesToRead);
 void *__fastcall ArchiveAllocBufferAndRead(HD2ARCHIVE hArchive, const char *pszFileName, DWORD *pdwSize, const char *pszFile, int nLine);
 
 HCELFILE __fastcall ArchiveLoadCel(const char *pszName, DWORD eType);
@@ -4501,6 +4511,7 @@ BOOL __fastcall FaultOkCancelBox(const char *pszMessage);
 void *__fastcall MemAllocPages(DWORD dwSize);
 BOOL __fastcall MemFreePages(void *pMemory);
 
+void __fastcall QuestsClearInit(void);
 void __fastcall QuestsOnMessageByKind(SCMD_49 *ptCmd);
 void __fastcall QuestsOnStateBytes(BYTE *pbCmd);
 DWORD __stdcall QuestsGetState(DWORD dwArg, int idx);
@@ -4712,7 +4723,7 @@ void __fastcall UIModsWriteSkillLines(UNIT *ptItem, WORD *pwszText, int nMax);
 WORD *__fastcall UIModsWriteUndeadDamageLine(UNIT *ptItem, WORD *pwszText, int nMax);
 void __fastcall UIModsWriteGemEffectText(UNIT *hItem, WORD *pwszText, int nMax);
 void __fastcall UIModsWriteItemStatLines(UNIT *ptItem, WORD *pwszOut, DWORD dwMax);
-void __fastcall UIModsWriteSetBonusLines(UNIT *ptPlayer, WORD *pwszText, int nMax);
+void __fastcall UIModsWriteSetBonusLines(UNIT *ptPlayer, UNIT *ptItem, WORD *pwszText, int nMax);
 
 extern HCELFILE sghNpcMenu1013dfcc;
 DWORD __fastcall UINPCMenuEndInteraction(void);
@@ -4731,7 +4742,7 @@ void __fastcall UINPCMenuOnInteractionStart(BYTE bUnitType, DWORD dwUnitId, BYTE
 void __fastcall UINPCMenuSetTradePageRefresh(UNIT *hUnit);
 void __fastcall UINPCMenuClosePanelAndEnd(void);
 void __fastcall UINPCMenuStopInteraction(void);
-BOOL __fastcall UINPCMenuStartTransaction(UNIT *ptPlayer, UNIT *hItem, BOOL fOwn, int nX, int nY, DWORD dwFromGrid);
+BOOL __fastcall UINPCMenuStartTransaction(UNIT *ptPlayer, UNIT *hItem, BOOL fOwn, int nX, int nY, DWORD dwFromGrid, DWORD dwUnused);
 void __fastcall UINPCMenuOnCursorItemFreed(DWORD dwItemId);
 void __fastcall UINPCMenuOnGridItemLeft(DWORD dwItemId);
 void __fastcall UINPCMenuOnBodyItemLeft(DWORD dwItemId);
@@ -4916,6 +4927,7 @@ void __fastcall UIResetActPanels(void);
 DWORD __fastcall UIIdentity(DWORD dwValue);
 void __fastcall UIUpperCaseText(WORD *pwszText);
 WORD *__fastcall UIPrependColorCode(WORD *pszSrc, int nValue);
+Unicode *__fastcall UIStripColorCodes(Unicode *pszSrc);
 void __fastcall UIDrawOrFormatItemName(UNIT *ptItem, WORD *pwszOut, int nSize);
 void __fastcall UIDrawBoxFrame(RECT *ptRect);
 void __fastcall UIDraw(DWORD dwView);
@@ -5095,7 +5107,7 @@ BOOL __fastcall MonsterIsSuperUnique(UNIT *ptUnit);
 void __fastcall MonsterCreate(UNIT *ptUnit, DWORD hRoom, int nX, int nY, DWORD dwClass, DWORD dwMode);
 void __fastcall MonsterDestroy(UNIT *ptUnit);
 void __fastcall MonsterUpdate(UNIT *ptUnit);
-void __fastcall MonsterSpawnBleedMissiles(UNIT *ptUnit);
+void __fastcall MonsterSpawnBleedMissiles(UNIT *ptUnit, BOOL fChance);
 void __fastcall MonsterOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptParams);
 void __fastcall MonsterApplyPetRecord(UNIT *ptUnit, MONUNIQUE100B4080 *ptArg);
 BOOL __fastcall MonsterTestNotUniqueNorSuper(UNIT *ptUnit);
@@ -5150,7 +5162,7 @@ void __fastcall PlrSkillsAddState(UNIT *ptUnit, DWORD dwState, DWORD dwValue);
 void __fastcall PlrSkillsAddStateTwoValues(UNIT *ptUnit, DWORD dwState, DWORD dwValue, DWORD dwValue2);
 
 void __fastcall UnitInitGFX(UNIT *ptUnit);
-void __fastcall UnitGfxDraw(UNIT *ptUnit, DWORD dwLight, DWORD dwUnused3);
+void __fastcall UnitGfxDraw(UNIT *ptUnit, DWORD dwLight, DWORD fForce);
 
 void __fastcall UnitModeRemoveStaleTarget(UNIT *hUnit);
 void __fastcall UnitModeSnapToSquare(UNIT *ptUnit);
@@ -5193,7 +5205,7 @@ void __fastcall UnitSndUpdateFootsteps(UNIT *ptUnit);
 void __fastcall UnitSndRemoveSkillSounds(UNIT *ptUnit);
 void __fastcall UnitSndUpdateModeSounds(UNIT *ptUnit);
 void __fastcall UnitSndPlayHitSounds(UNIT *ptUnit, DWORD dwMode, BOOL fDelay);
-void __fastcall UnitSndPlayModeSounds(UNIT *ptUnit, DWORD dwMode);
+void __fastcall UnitSndPlayModeSounds(UNIT *ptUnit, DWORD dwMode, BOOL fMode);
 void __fastcall UnitSndPlayPlayerEvent(UNIT *ptUnit, WORD wEvent);
 void __fastcall UnitSndPlayEventById(DWORD dwId, BYTE bType, WORD wEvent);
 void __fastcall UnitSndPause(UNIT *ptUnit, int nCount);
@@ -5352,7 +5364,7 @@ DWORD __fastcall GFXUTILUnitGetDrawInventory(UNIT *ptUnit);
 void __fastcall GFXUTILUnitGetCelSize(UNIT *ptUnit, DWORD dwDirection, DWORD dwFrame, DWORD *pdwWidth, DWORD *pdwHeight);
 BOOL __fastcall GFXUTILUnitTestCelOnScreen(UNIT *ptUnit, int nX, int nY);
 BOOL __fastcall GFXUTILCelTestOnScreen(D2CEL *hCel, int nX, int nY, BOOL fWiden);
-BOOL __fastcall GfxUtil100d2e70(UNIT *ptUnit, int eComponent);
+BOOL __fastcall GFXUTILDoesUnitUseComponent(UNIT *ptUnit, int eComponent);
 DWORD __fastcall GFXUTILUnitGetCelContext(D2CELCONTEXT *ptCelContext, UNIT *ptUnit, DWORD dwCelFile, DWORD dwDirection, DWORD dwFrame, DWORD *pdwArg6, BYTE bComponent, DWORD dwMode);
 DWORD __fastcall GFXUTILPopSlotGetCelContext(D2CELCONTEXT *ptCelContext, DWORD dwDirection, DWORD dwFrame, int eComponent, DWORD dwMode, DWORD dwWClass, GFXCOFDATA *ptCofData, MONPOPSLOT *ptSlot, MONSTATS *ptUnused9, DWORD dwVariation);
 GFXCOFHEADER *__fastcall GFXUTILCofGetHeader(BYTE *lpbCofData);
@@ -5365,9 +5377,9 @@ BYTE __fastcall GFXUTILUnitGetModeLoaded(UNIT *ptUnit, int eComponent);
 void __fastcall GFXUTILUnitSetModeLoaded(UNIT *ptUnit, int eComponent, BYTE bValue);
 void __fastcall GFXUTILUnitUpdateDirection(UNIT *ptUnit, DWORD dwMode, DWORD *pnDirection, DWORD *pdwArg4, DWORD *pdwArg5, DWORD dwDirections, BOOL fConvertDirection);
 int __fastcall GFXUTILUnitCountComponentCels(UNIT *ptUnit, GFXCOFHEADER *ptCofHeader, BYTE *lpbCompByte, int *pnMax, DWORD dwDirection, DWORD dwFrame);
-BOOL __fastcall GFXUTILUnitGetOwnDrawMode(UNIT *ptUnit, int *pnDrawMode, DWORD dwIndex);
+BOOL __fastcall GFXUTILUnitGetOwnDrawMode(UNIT *ptUnit, int eComponent, int *pnDrawMode, DWORD dwIndex);
 BYTE *__fastcall GFXUTILUnitGetComponentColors(UNIT *ptUnit, int eComponent, BYTE *pbShift);
 DWORD __fastcall GFXUTILUnitTestComponentSelect(UNIT *ptUnit, int eComponent);
-DWORD __fastcall GfxUtil100d5060(UNIT *ptUnit, GFXOVERLAY *ptOverlay);
+DWORD __fastcall GFXUTILGetOverlayAnimLength(UNIT *ptUnit, GFXOVERLAY *ptOverlay);
 
 #endif

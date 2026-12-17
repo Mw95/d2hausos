@@ -8,7 +8,7 @@ extern DWORD gdwD2NetLocalValue;
 
 BOOL __fastcall D2NetServerLocalSend(void *pServer, const BYTE *pbData, int nSize);
 int __fastcall D2NetServerParse(const BYTE *pbData, int nBytes, int *pnPacket, int *pnHeader, int *pnType, int *pnFlood, SOCKET hSocket, DWORD dwOwner);
-BOOL __fastcall D2NetServerAccept(void *pServer, SOCKET hSocket);
+BOOL __fastcall D2NetServerAccept(void *pServer, SOCKET hSocket, DWORD dwUnused1, DWORD dwUnused2);
 BOOL __fastcall D2NetServerClose(void *pServer, SOCKET hSocket, const char *pszFile, int nLine);
 
 DWORD WINAPI ServerWait(DWORD dwValue)
@@ -20,6 +20,11 @@ BYTE *WINAPI ServerInit(int nMode, BOOL fForceSelect)
 {
 	gpD2NetServer = (BYTE *)(INT_PTR)FogQServerCreate(nMode, 3, 4000, fForceSelect, D2NetServerParse, D2NetServerAccept, D2NetServerClose, D2NetServerLocalSend);
 	return gpD2NetServer;
+}
+
+DWORD WINAPI ServerSetHook(int nHook, DWORD dwHook)
+{
+	return FogQServerSetHook(gpD2NetServer, nHook, dwHook);
 }
 
 DWORD WINAPI ServerSetMaxConnections(DWORD dwCount)
@@ -62,14 +67,14 @@ int WINAPI ServerReceiveOtherMessage(BYTE *pbBuffer, DWORD dwSize)
 
 DWORD WINAPI ServerSend(BYTE bQueue, SOCKET hSocket, const BYTE *pbData, int nLen)
 {
-#line 292
+#line 320
 	D2ASSERT(nLen <= MAX_MSG_SIZE);
 	return FogQServerSend(gpD2NetServer, hSocket, pbData, nLen);
 }
 
-DWORD WINAPI ServerGetAddress(SOCKET hSocket, char *pszAddress)
+DWORD WINAPI ServerGetAddress(SOCKET hSocket, char *pszAddress, int nSize)
 {
-	return FogQServerGetAddressString(gpD2NetServer, hSocket, pszAddress);
+	return FogQServerGetAddressString(gpD2NetServer, hSocket, pszAddress, nSize);
 }
 
 DWORD WINAPI ServerHackList(SOCKET hSocket, const char *pszFile, int nLine)
@@ -77,9 +82,24 @@ DWORD WINAPI ServerHackList(SOCKET hSocket, const char *pszFile, int nLine)
 	return FogQServerHackList(gpD2NetServer, hSocket, pszFile, nLine);
 }
 
+DWORD WINAPI ServerHackListIP(DWORD dwAddress, const char *pszFile, int nLine)
+{
+	return FogQServerHackListIP(gpD2NetServer, dwAddress, pszFile, nLine);
+}
+
+DWORD WINAPI ServerHackUnlistIP(DWORD dwAddress, const char *pszFile, int nLine)
+{
+	return FogQServerHackUnlistIP(gpD2NetServer, dwAddress, pszFile, nLine);
+}
+
+DWORD WINAPI ServerDisconnectIP(DWORD dwAddress, const char *pszFile, int nLine)
+{
+	return FogQServerDisconnectIP(gpD2NetServer, dwAddress, pszFile, nLine);
+}
+
 DWORD WINAPI ServerClose(DWORD dwValue)
 {
-#line 326
+#line 384
 	return FogQServerClose(gpD2NetServer, dwValue, D2_THIS_FILE, __LINE__);
 }
 
@@ -108,16 +128,16 @@ DWORD WINAPI ServerGetValue(SOCKET hSocket)
 	return gdwD2NetLocalValue;
 }
 
-DWORD __fastcall ServerInject(const BYTE *pbData, WORD wSize, SOCKET hSocket)
+BOOL __fastcall ServerInject(const BYTE *pbData, WORD wSize)
 {
-#line 373
+#line 450
 	D2ASSERT(wSize <= MAX_MSG_SIZE);
-	return FogQServerInject(gpD2NetServer, pbData, wSize, hSocket);
+	return FogQServerInject(gpD2NetServer, pbData, wSize, 0) != 0;
 }
 
 BOOL __fastcall ServerLocalSend(const BYTE *pbData, WORD wSize)
 {
-#line 387
+#line 464
 	D2ASSERT(wSize <= MAX_MSG_SIZE);
 	return FogQServerInject(gpD2NetServer, pbData, wSize, 0) != 0;
 }

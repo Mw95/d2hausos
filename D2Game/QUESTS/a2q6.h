@@ -15,5 +15,6 @@ int __fastcall A2Q6OperateObject(OBJOPERATE *pObjectParam);
 void __fastcall A2Q6ObjectUsed(GAME *ptGame, UNIT *hPlayer, UNIT *hObject);
 BOOL __fastcall A2Q6MonsterTest(GAME *ptGame, UNIT *hUnit);
 BOOL __fastcall A2Q6PortalSpot(GAME *ptGame, GAMECOORD *ptCoord, GAMEROOM **phRoom);
+void __fastcall A2Q6ObjectOperated(QUEST *pQuest, UNIT *hObject);
 
 #endif

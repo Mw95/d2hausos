@@ -504,8 +504,8 @@ static const AIFINDKIND sgatAiFindKinds[AIFIND_KINDS] =
 	{ 0, AiCountClassFn },
 };
 
-static UNIT * AiFindInRooms(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg, PFNAIFIND pfnFind);
-static UNIT * AiFindInRooms(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg, PFNAIFIND pfnFind)
+extern UNIT * AiFindInRooms(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg, PFNAIFIND pfnFind);
+__inline UNIT * AiFindInRooms(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg, PFNAIFIND pfnFind)
 {
 	GAMEROOM **pptRooms;
 	DWORD dwRooms;
@@ -570,7 +570,7 @@ __inline UNIT * AiFindPlayersInView(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pAr
 	return NULL;
 }
 
-static __inline UNIT * AiFindInViewedRooms(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg, PFNAIFIND pfnFind)
+extern UNIT * AiFindInViewedRooms(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg, PFNAIFIND pfnFind); __inline UNIT * AiFindInViewedRooms(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg, PFNAIFIND pfnFind)
 {
 	GAMEROOM **pptRooms;
 	DWORD dwRooms;
@@ -603,7 +603,7 @@ static __inline UNIT * AiFindInViewedRooms(GAME *ptGame, UNIT *hUnit, AIFINDRECO
 	return NULL;
 }
 
-static __inline UNIT * AiFindMinions(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg, PFNAIFIND pfnFind)
+extern UNIT * AiFindMinions(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg, PFNAIFIND pfnFind); __inline UNIT * AiFindMinions(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg, PFNAIFIND pfnFind)
 {
 	AIFINDMINION tFind;
 	UNIT *hOwner;
@@ -924,9 +924,9 @@ BOOL __fastcall AiFindCommandTarget(GAME *ptGame, UNIT *hUnit, BOOL bCheck, BOOL
 		if (D2CommonSeedNext(&hUnit->tSeed) & 1)
 		{
 			if (dwAlign == ALIGN_FRIENDLY)
-				SUnitSetAlignment(hUnit, ALIGN_HOSTILE);
+				SUnitSetAlignment(hUnit, ALIGN_HOSTILE, TRUE);
 			else if (dwAlign == ALIGN_HOSTILE)
-				SUnitSetAlignment(hUnit, ALIGN_FRIENDLY);
+				SUnitSetAlignment(hUnit, ALIGN_FRIENDLY, TRUE);
 		}
 		tFind.tNear.hUnit = NULL;
 		tFind.tNear.nDist = AIFIND_NONE;
@@ -948,7 +948,7 @@ BOOL __fastcall AiFindCommandTarget(GAME *ptGame, UNIT *hUnit, BOOL bCheck, BOOL
 		}
 		hTarget = tFind.tNear.hUnit;
 		nDist = tFind.tNear.nDist;
-		SUnitSetAlignment(hUnit, (BYTE)dwAlign);
+		SUnitSetAlignment(hUnit, (BYTE)dwAlign, TRUE);
 		break;
 	default:
 		hTarget = NULL;

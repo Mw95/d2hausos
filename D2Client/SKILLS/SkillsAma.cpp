@@ -159,7 +159,7 @@ static void __fastcall SkillsAmaOnMultipleShotUse(UNIT *ptUnit, int nLevel)
 	while (--nCount);
 }
 
-static BOOL __fastcall SkillsAmaTestMissileWeapon(UNIT *ptUnit)
+extern BOOL __fastcall SkillsAmaTestMissileWeapon(UNIT *ptUnit);   __inline BOOL __fastcall SkillsAmaTestMissileWeapon(UNIT *ptUnit)
 {
 	return D2CommonCOMPOSITIsRangedAttack(ptUnit) && SkillsTestWeaponUsable(ptUnit);
 }

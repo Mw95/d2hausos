@@ -159,7 +159,7 @@ DWORD __fastcall Wall2BuildCells(CLIENTVIEW *hView, DWORD dwArg)
 	sgtViewRect = tContext.tRect;
 	pWall->dwNumNodes = 0;
 	pWall->dwFlags = 0;
-#line 705
+#line 817
 	D2ASSERT(pWall->pSquares != NULL);
 	memset(pWall->pSquares, 0, pWall->dwNumSquares * sizeof (VIEWCELL));
 	D2CommonDungeonCalcScreenToTileFloor(hView->nX, hView->nY, &tTile.x, &tTile.y);
@@ -177,7 +177,7 @@ DWORD __fastcall Wall2BuildCells(CLIENTVIEW *hView, DWORD dwArg)
 		}
 	}
 	hUnit = UnitGetPlayer();
-#line 726
+#line 838
 	D2ASSERT(hUnit);
 	tContext.hRoom = UnitGetControlRoom();
 	sgnPlayerTileX = (int)(D2CommonUnitGetX(hUnit) / 5);
@@ -323,10 +323,10 @@ static BOOL __stdcall Wall2AddRoom(GAMEROOM *hRoom, WALL2CONTEXT *ptContext)
 
 		ptTile = &patTiles[i];
 		ptLibTile = (D2TILE *)ptTile->pTile;
+		nHeight = (int)D2CMPTileGetHeight(ptTile->pTile);
 		D2CommonDungeonCalcScreenToTileFloor(ptTile->nScreenX, ptTile->nScreenY, &lTileX, &lTileY);
 		lTileY--;
-		nHeight = (int)D2CMPTileGetHeight(ptTile->pTile);
-		if (ptTile->nScreenX > ptContext->tRect.right || ptTile->nScreenX < ptContext->tRect.left - 160)
+		if (ptTile->nScreenX > ptContext->tRect.right || ptTile->nScreenX + 160 < ptContext->tRect.left)
 			continue;
 		tAt.nY = ptTile->nScreenY;
 		tAt.nOffset = ptLibTile->wYOffset;
@@ -370,10 +370,10 @@ static BOOL __stdcall Wall2AddRoom(GAMEROOM *hRoom, WALL2CONTEXT *ptContext)
 		DWORD dwSide;
 
 		ptTile = &patTiles[i];
+		nHeight = (int)D2CMPTileGetHeight(ptTile->pTile);
 		D2CommonDungeonCalcScreenToTileFloor(ptTile->nScreenX, ptTile->nScreenY, &lTileX, &lTileY);
 		lTileY--;
-		nHeight = (int)D2CMPTileGetHeight(ptTile->pTile);
-		if (ptTile->nScreenX > ptContext->tRect.right || ptTile->nScreenX < ptContext->tRect.left - 160)
+		if (ptTile->nScreenX > ptContext->tRect.right || ptTile->nScreenX + 160 < ptContext->tRect.left)
 			continue;
 		if (ptTile->nScreenY + nHeight > ptContext->tRect.bottom || ptTile->nScreenY - nHeight < ptContext->tRect.top)
 			continue;
@@ -404,9 +404,9 @@ static BOOL __stdcall Wall2AddRoom(GAMEROOM *hRoom, WALL2CONTEXT *ptContext)
 		dwSide = pWall->dwSquareSide;
 		lTileX = lX;
 		lTileY = lY;
-#line 654
+#line 766
 		D2ASSERT(lTileX >= 0 && lTileX < (LONG) ( pWall->dwSquareSide ));
-#line 655
+#line 767
 		D2ASSERT(lTileY >= 0 && lTileY < (LONG) ( pWall->dwSquareSide ));
 		ptSquare = &pWall->pSquares[dwSide * lTileY + lTileX];
 		if (UnitTestDrawnUnder(hUnit))

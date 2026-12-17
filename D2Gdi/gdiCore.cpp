@@ -100,19 +100,19 @@ static void __fastcall GdiCreateBackBuffer(BOOL fWide)
 	struct { BITMAPINFOHEADER bmiHeader; RGBQUAD bmiColors[256]; } tBmi;
 	HDC hDC;
 
-#line 120
+#line 121
 	D2ASSERT(gpbOffscreenBuffer == NULL);
-	if (!fWide)
-	{
-		gnBufferWidth = 640;
-		gnBufferHeight = 480;
-		FogErrorManagerLog("Opening GDI window at 640x480...");
-	}
-	else
+	if (fWide)
 	{
 		gnBufferWidth = 800;
 		gnBufferHeight = 600;
 		FogErrorManagerLog("Opening GDI window at 800x600...");
+	}
+	else
+	{
+		gnBufferWidth = 640;
+		gnBufferHeight = 480;
+		FogErrorManagerLog("Opening GDI window at 640x480...");
 	}
 	memset(&tBmi, 0, sizeof(tBmi));
 	tBmi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
@@ -152,7 +152,7 @@ BOOL __fastcall GdiDestroyBackBuffer(void)
 
 void WINAPI GdiSetSuspended(DWORD dwValue)
 {
-#line 235
+#line 253
 	D2ASSERT(pcsPause);
 	EnterCriticalSection(pcsPause);
 	gfSuspended = dwValue;
@@ -163,7 +163,7 @@ BOOL WINAPI GdiEnterAndClear(void)
 {
 	if (gfSuspended)
 		return FALSE;
-#line 255
+#line 273
 	D2ASSERT(pcsPause);
 	EnterCriticalSection(pcsPause);
 	GdiClearBackBuffer(TRUE);
@@ -172,7 +172,7 @@ BOOL WINAPI GdiEnterAndClear(void)
 
 BOOL WINAPI GdiLeavePause(void)
 {
-#line 269
+#line 287
 	D2ASSERT(pcsPause);
 	LeaveCriticalSection(pcsPause);
 	return TRUE;
@@ -307,4 +307,29 @@ BOOL WINAPI GdiAlwaysFalse(void)
 BOOL WINAPI GdiGetFrameOpenQuery(void)
 {
 	return FALSE;
+}
+
+void __fastcall GdiGetPalette(HPALETTE *phPal, RGBQUAD **pptPal)
+{
+#line 542
+	D2ASSERT(phPal);
+	D2ASSERT(pptPal);
+	*phPal = sghPalette;
+	*pptPal = gargbColorTable;
+}
+
+void __fastcall GdiGetBackBuffer(BYTE **ppbBuffer, int *pnHeight, int *pnWidth)
+{
+#line 556
+	D2ASSERT(ppbBuffer);
+	D2ASSERT(pnHeight);
+	D2ASSERT(pnWidth);
+	*ppbBuffer = gpbOffscreenBuffer;
+	*pnHeight = gnBufferHeight;
+	*pnWidth = gnBufferWidth;
+}
+
+GDIBLITTABLE *__fastcall GdiGetBlitTable(void)
+{
+	return gptBlitTable;
 }

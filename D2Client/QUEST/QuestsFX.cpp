@@ -135,6 +135,7 @@ static void __fastcall QuestsFXOnHoradricStaff(void)
 		ParticleSetEndFromBelow(ptMissile, 1);
 	}
 	GfxUnitAddOverlay(ptObject, 181, 2, 0, 0, 0, 0, 0);
+	GfxLoadMonsterClassSets(211, 1);
 }
 
 static void __fastcall QuestsFXOnTaintedSun(void)
@@ -214,9 +215,9 @@ void __fastcall QuestsFX10022e20(int eTrigger)
 {
 	PFNQUESTTRIGGER pfnTrigger;
 
-#line 314
+#line 322
 	D2ASSERT(eTrigger < 32);
-#line 315
+#line 323
 	D2ASSERT(eTrigger < NUM_QUEST_TRIGGERS);
 	sgdw10139458 |= 1 << eTrigger;
 	pfnTrigger = sgapfnQuestTriggers[eTrigger];
@@ -445,7 +446,7 @@ int __fastcall QuestsFXGetRoomLight(DWORD hRoom, BYTE *pbRed, BYTE *pbGreen, BYT
 
 void __fastcall QuestsFXUpdateNewRoom(GAMEROOM *hRoom)
 {
-#line 630
+#line 638
 	D2ASSERT(hRoom);
 	if (D2CommonDungeonRoomGetLevelId(hRoom) == 8 && sgfDenOfEvilLightDone)
 		QuestsFXAddDenOfEvilMissiles(hRoom);
@@ -583,4 +584,10 @@ void __fastcall QuestsFXInit(void)
 	sgdwDiabloId = 0xFFFFFFFF;
 	for (i = 0; i < (int)(sizeof(QUESTFXLIGHT) / sizeof(DWORD)); i++)
 		((DWORD *)&sgtQuestLight)[i] = 0;
+}
+
+void __fastcall QuestsFXSetGameEndsTime(int nSeconds)
+{
+	if (nSeconds && nSeconds > 0 && !sgdwGameEndsTime)
+		sgdwGameEndsTime = FogAsyncDataGetTime() + nSeconds;
 }

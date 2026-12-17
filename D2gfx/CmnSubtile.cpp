@@ -428,13 +428,13 @@ void __fastcall CmnSubtileBuildGouraud(void)
 				sgabGouraud[i][j][k] = (BYTE)(nVal >> GOURAUD_SHIFT);
 				nVal += nStep;
 			}
-#line 641
+#line 645
 			D2ASSERT( ( nVal >> GOURAUD_SHIFT ) == j );
 		}
 	}
 }
 
-void __fastcall CmnSubtileSetClip(void)
+void __fastcall CmnSubtileSetClip(int nPitch, DWORD dwHeight)
 {
 	int nRight, nLeft;
 
@@ -486,7 +486,7 @@ void __fastcall CmnSubtileBlitBlock(BYTE *pbData, int nX, int nY)
 
 	if (nY < sgnBlockTop || nY >= sgnBlockBottom || nX < sgnBlockLeft || nX >= sgnBlockRight)
 		return;
-#line 732
+#line 754
 	D2ASSERT(gtCmnInfo.pbBuffer);
 	pbRow = sganRowOffsets[nY + 32] + gtCmnInfo.pbBuffer + nX;
 	pbDst = pbRow;
@@ -560,7 +560,7 @@ void __fastcall CmnSubtileBlitBlockLit(BYTE *pbData, int nX, int nY, BYTE bLight
 		return;
 	pbTable = gaabCmnLightTables[bLight >> 3];
 	pbDst = sganRowOffsets[nY + 32] + gtCmnInfo.pbBuffer + nX;
-#line 859
+#line 881
 	D2ASSERT(gtCmnInfo.pbBuffer);
 	if (nY >= sgnBlockInTop && nY < sgnBlockInBottom && nX >= sgnBlockInLeft && nX < sgnBlockInRight)
 		CmnSubtileDrawFlatRle(pbData, pbDst, pbTable, BLOCK_ROWS);
@@ -605,7 +605,7 @@ void __fastcall CmnSubtileBlitBlockGouraud(BYTE *pbData, int nX, int nY, int *pn
 	}
 	if (nY < sgnBlockTop || nY >= sgnBlockBottom || nX < sgnBlockLeft || nX >= sgnBlockRight)
 		return;
-#line 934
+#line 956
 	D2ASSERT(gtCmnInfo.pbBuffer);
 	pbDst = sganRowOffsets[nY + 32] + gtCmnInfo.pbBuffer + nX;
 	if (nY >= sgnBlockInTop && nY < sgnBlockInBottom && nX >= sgnBlockInLeft && nX < sgnBlockInRight)
@@ -630,7 +630,7 @@ void __fastcall CmnSubtileBlitBlockAlpha(BYTE *pbData, int nX, int nY, BYTE bAlp
 		return;
 	if (nY < sgnBlockTop || nY >= sgnBlockBottom || nX < sgnBlockLeft || nX >= sgnBlockRight)
 		return;
-#line 992
+#line 1014
 	D2ASSERT(gtCmnInfo.pbBuffer);
 	pbRow = sganRowOffsets[nY + 32] + gtCmnInfo.pbBuffer + nX;
 	pbDst = pbRow;
@@ -720,7 +720,7 @@ void __fastcall CmnSubtileBlitBlockGouraudAlpha(BYTE *pbData, int nX, int nY, in
 	nRightStep = pnLight[2] - pnLight[1];
 	if (nY < sgnBlockTop || nY >= sgnBlockBottom || nX < sgnBlockLeft || nX >= sgnBlockRight)
 		return;
-#line 1139
+#line 1161
 	D2ASSERT(gtCmnInfo.pbBuffer);
 	pbRow = sganRowOffsets[nY + 32] + gtCmnInfo.pbBuffer + nX;
 	pbDst = pbRow;

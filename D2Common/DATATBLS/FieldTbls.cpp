@@ -22,7 +22,7 @@ static int sgnFieldWidth = 0;
 static int sgnFieldHeight = 0;
 static int sgnFieldSize = 0;
 static int sgnFieldCenterX = 0;
-static int sgnFieldCenterY = 0;
+static int sgnFieldCenterY = 0; static DWORD sgadwFieldUnused[2] = { 0 };
 
 static int sgcnFieldStepX[9] =
 {
@@ -33,6 +33,19 @@ static int sgcnFieldStepY[9] =
 	-1, -1, 0, 1, 1, 1, 0, -1, 0,
 };
 
+void __fastcall FieldTblsLoadFile(HD2ARCHIVE hArchive)
+{
+	char szPath[MAX_PATH];
+	void *pBuffer;
+	int nSize;
+
+	wsprintfA(szPath, "%s\\expfield.d2", "DATA\\GLOBAL");
+#line 39
+	pBuffer = ArchiveAllocBufferAndRead(hArchive, szPath, (DWORD *)&nSize, D2_THIS_FILE, __LINE__);
+	FieldTblsLoad(pBuffer, nSize);
+}
+
+#line 36
 BOOL __stdcall FieldTblsLoad(void *pBuffer, int nBufferSize)
 {
 	void *pFile;
@@ -49,9 +62,9 @@ BOOL __stdcall FieldTblsLoad(void *pBuffer, int nBufferSize)
 	nWidth = *(int *)pBuffer;
 	pBuffer = (BYTE *)pBuffer + 4;
 	nSize = nWidth * nHeight;
-#line 46
+#line 61
 	pbField = (BYTE *)D2ALLOCPOOL(NULL, nSize);
-#line 48
+#line 63
 	D2ASSERT(pbField);
 	memcpy(pbField, pBuffer, nSize);
 	sgpbField = pbField;
@@ -62,7 +75,7 @@ BOOL __stdcall FieldTblsLoad(void *pBuffer, int nBufferSize)
 	sgnFieldCenterY = nHeight >> 1;
 	for (i = 0; i < 9; i++)
 		sgnFieldStepOffsets[i] = sgcnFieldStepY[i] * nWidth + sgcnFieldStepX[i];
-#line 64
+#line 79
 	D2FREE2(pFile);
 	return TRUE;
 }
@@ -71,7 +84,7 @@ BOOL __fastcall FieldTblsFree(void)
 {
 	if (sgpbField)
 	{
-#line 75
+#line 90
 		D2FREEPOOL(NULL, sgpbField);
 	}
 	sgpbField = NULL;
@@ -104,9 +117,9 @@ DWORD * __fastcall FieldTblsAllocPair(void)
 	DWORD *tField;
 	DWORD i;
 
-#line 119
+#line 134
 	tField = (DWORD *)D2ALLOCPOOL(NULL, 8);
-#line 120
+#line 135
 	D2ASSERT(tField);
 	for (i = 0; i < 2; i++)
 		tField[i] = 0;
@@ -115,15 +128,15 @@ DWORD * __fastcall FieldTblsAllocPair(void)
 
 void __stdcall FieldTblsFreePair(DWORD *tField)
 {
-#line 131
+#line 146
 	D2ASSERT(tField);
-#line 132
+#line 147
 	D2FREEPOOL(NULL, tField);
 }
 
 void __stdcall FieldTblsSetPair(DWORD *tField, DWORD dwA, DWORD dwB)
 {
-#line 145
+#line 160
 	D2ASSERT(tField);
 	tField[0] = dwA;
 	tField[1] = dwB;
@@ -131,7 +144,7 @@ void __stdcall FieldTblsSetPair(DWORD *tField, DWORD dwA, DWORD dwB)
 
 int __stdcall FieldTblsGetAt(DWORD *tField, int nX, int nY)
 {
-#line 160
+#line 175
 	D2ASSERT(tField);
 	return sgpbField[((nY - tField[1]) << 8) - tField[0] + nX];
 }
@@ -140,7 +153,7 @@ BOOL __stdcall FieldTblsStep(DWORD *tField, int *pnX, int *pnY)
 {
 	int nDir;
 
-#line 175
+#line 190
 	D2ASSERT(tField);
 	nDir = *(BYTE *)(sgnFieldCenterX + (int)sgpbField + ((*pnY - (int)tField[1] + sgnFieldCenterY) << 8) - (int)tField[0] + *pnX);
 	*pnX = sgcnFieldStepX[nDir] + *pnX;

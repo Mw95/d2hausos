@@ -152,7 +152,7 @@ static void __fastcall MissileUpdateQueenDeathCenter(UNIT *ptMissile);
 static BOOL __fastcall MissileOnHitQueenDeathGlob(UNIT *ptMissile, UNIT *ptTarget);
 static void __fastcall MissileUpdateDurielDeathControl(UNIT *ptMissile);
 static BOOL __fastcall MissileOnHitDurielDeathRock(UNIT *ptMissile, UNIT *ptTarget);
-typedef int zqpad0; typedef int zqpad1; typedef int zqpad2; typedef int zqpad3; typedef int zqpad4; typedef int zqpad5; typedef int zqpad6; typedef int zqpad7; typedef int zqpad8; typedef int zqpad9; typedef int zqpad10; typedef int zqpad11; typedef int zqpad12; typedef int zqpad13; typedef int zqpad14; typedef int zqpad15; typedef int zqpad16; typedef int zqpad17; typedef int zqpad18; typedef int zqpad19; typedef int zqpad20; typedef int zqpad21; typedef int zqpad22; typedef int zqpad23; typedef int zqpad24; typedef int zqpad25; typedef int zqpad26; typedef int zqpad27; typedef int zqpad28; typedef int zqpad29; typedef int zqpad30; typedef int zqpad31; typedef int zqpad32; typedef int zqpad33; typedef int zqpad34; typedef int zqpad35; typedef int zqpad36; typedef int zqpad37; typedef int zqpad38; typedef int zqpad39; typedef int zqpad40; typedef int zqpad41; typedef int zqpad42; typedef int zqpad43; typedef int zqpad44; typedef int zqpad45; typedef int zqpad46; typedef int zqpad47; typedef int zqpad48; typedef int zqpad49; typedef int zqpad50; typedef int zqpad51; typedef int zqpad52; typedef int zqpad53; typedef int zqpad54; typedef int zqpad55;
+typedef int zqpad0; typedef int zqpad1; typedef int zqpad2; typedef int zqpad3; typedef int zqpad4; typedef int zqpad5; typedef int zqpad6; typedef int zqpad7; typedef int zqpad8; typedef int zqpad9; typedef int zqpad10; typedef int zqpad11; typedef int zqpad12; typedef int zqpad13; typedef int zqpad14; typedef int zqpad15; typedef int zqpad16;
 static const MISSILESPOT sgatSpot[7] =
 {
 	{ 3, -2, 4 },
@@ -1063,6 +1063,8 @@ static BOOL __fastcall MissileOnHitLightningFury(UNIT *ptMissile, UNIT *ptTarget
 	ptOwner = UnitFindReferenced(ptMissile);
 	if (ptOwner)
 	{
+		for (i = 0; i < (int)(sizeof(tFound) / sizeof(DWORD)); i++)
+			((DWORD *)&tFound)[i] = 0;
 		ptOwnerAgain = UnitFindReferenced(ptMissile);
 		nX = (int)D2CommonUnitGetX(ptMissile);
 		nY = (int)D2CommonUnitGetY(ptMissile);
@@ -1245,7 +1247,7 @@ static BOOL __fastcall MissileOnHitFireBall(UNIT *ptMissile, UNIT *ptTarget)
 	int nY;
 
 	ptStats = (MISSILESTXT *)D2CommonMissileTblsGetMissile(MISSILE_FIREBALL);
-#line 790
+#line 791
 	D2ASSERT(ptStats);
 	ptOwner = ptMissile;
 	if (ptMissile)
@@ -1575,9 +1577,9 @@ static void __fastcall MissileUpdateFrozenOrb(UNIT *ptMissile)
 		tCreate.nLevel = (int)D2CommonMissileGetLevel(ptMissile);
 		tCreate.dwMissile = 261;
 		nDirection = (int)D2CommonMissileGetScratchFirst(ptMissile);
-#line 1063
-		D2ASSERT(nDirection < nDirections);
 #line 1064
+		D2ASSERT(nDirection < nDirections);
+#line 1065
 		D2ASSERT(nDirection >= 0);
 		tCreate.nDX = anA[nDirection];
 		tCreate.nDY = anB[nDirection];
@@ -2918,7 +2920,7 @@ static void __fastcall MissileUpdateBlaze(UNIT *ptMissile)
 		nFrame = ptStats->SubStart - 3;
 		if (nFrame < 0)
 		{
-#line 2789
+#line 2795
 			D2WARN(nFrame >= 0);
 			nFrame = 0;
 		}
@@ -2995,7 +2997,7 @@ static void __fastcall MissileUpdateDiabWallMaker(UNIT *ptMissile)
 	if (D2CommonStepTestSquareCrossed(ptMissile->ptPath))
 	{
 		hSkill = D2CommonSkillsFindByKey(ptOwner, 197);
-#line 2882
+#line 2888
 		D2ASSERT(hSkill);
 		MISSILE_CLEAR(tCreate);
 		tCreate.dwFlags = 33;
@@ -3025,7 +3027,7 @@ static void __fastcall MissileUpdateFingerMageSpider(UNIT *ptMissile)
 	int nDY;
 
 	hPath = ptMissile->ptPath;
-#line 2909
+#line 2915
 	D2ASSERT(hPath);
 	ptTarget = (UNIT *)D2CommonPathGetTarget(hPath);
 	ptOwner = UnitFindReferenced(ptMissile);
@@ -4058,7 +4060,7 @@ void __fastcall MissileUpdate(UNIT *ptUnit)
 
 	dwClass = ptUnit->dwClassId;
 	ptStats = (MISSILESTXT *)D2CommonMissileTblsGetMissile(dwClass);
-#line 5429
+#line 5838
 	D2ASSERT(ptStats);
 	if (ptStats->Flicker)
 	{
@@ -4105,7 +4107,7 @@ void __fastcall MissileUpdateDefault(UNIT *ptMissile)
 	int nSubStop;
 
 	ptStats = (MISSILESTXT *)D2CommonMissileTblsGetMissile(ptMissile->dwClassId);
-#line 5451
+#line 5860
 	D2ASSERT(ptStats);
 	if ((int)D2CommonMissileCalcRangeUsed(ptMissile) > (int)ptStats->InitSteps)
 		ptMissile->dwFlags &= ~262144;
@@ -4359,7 +4361,7 @@ UNIT * __fastcall MissileSpawnFromArgs(CMISSILEARGS *ptCreate)
 	if (!ptCreate->hSource)
 		return NULL;
 	ptStats = (MISSILESTXT *)D2CommonMissileTblsGetMissile(ptCreate->dwMissile);
-#line 5828
+#line 6237
 	D2ASSERT(ptStats);
 	if (ptCreate->dwFlags & 1)
 	{
@@ -4368,7 +4370,7 @@ UNIT * __fastcall MissileSpawnFromArgs(CMISSILEARGS *ptCreate)
 	}
 	else
 	{
-#line 5844
+#line 6253
 		D2ASSERT(ptCreate->hSpawnLocation);
 		nX = (int)D2CommonUnitGetX(ptCreate->hSpawnLocation);
 		nY = (int)D2CommonUnitGetY(ptCreate->hSpawnLocation);
@@ -4461,7 +4463,7 @@ UNIT * __fastcall MissileSpawnFromArgs(CMISSILEARGS *ptCreate)
 	{ nRange -= ptStats->Activate; D2CommonMissileSetActivateAt(ptMissile, nRange); }
 
 	hPath = ptMissile->ptPath;
-#line 5949
+#line 6358
 	D2ASSERT(hPath);
 	D2CommonPathSetVelocity(hPath, 0);
 	if (ptCreate->hTarget)
@@ -4490,7 +4492,7 @@ UNIT * __fastcall MissileSpawnFromArgs(CMISSILEARGS *ptCreate)
 		if (!dwDist)
 			dwDist = 1;
 		nXYVel = (DWORD)nVel << 4;
-#line 5980
+#line 6389
 		D2ASSERT(nXYVel);
 		dwFrames = (dwDist << 16) / nXYVel;
 		D2CommonMissileSetRangeLeft(ptMissile, dwFrames);

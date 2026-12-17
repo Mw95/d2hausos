@@ -233,7 +233,9 @@ void __fastcall UIShowItemsDraw(void)
 					dwColor = 2;
 					break;
 				default:
+#line 248
 					if (D2CommonITEMSDataTestFlags(ptItem, 2048) && D2CommonITEMSGetTypeHasInv(ptItem) && D2CommonITEMSGetTypeGemSockets(ptItem) > 0)
+#line 248
 						dwColor = 5;
 					break;
 				}

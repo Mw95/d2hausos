@@ -42,7 +42,7 @@ EXPORTS
     ?WindowHideAppBars_WorkBase@@YIXXZ @10038 NONAME
     ?WindowShowAppBars_Text@@YIXXZ @10039 NONAME
     ?WindowGetScreenSize_Base17@@YGKKK@Z @10040 NONAME
-    ?D2GfxQueryRenderer_Do@@YIXKH@Z @10041 NONAME
+    ?D2GfxQueryRenderer_Do@@YIHHH@Z @10041 NONAME
     ?WindowSetFullScreen_PartNew@@YGKH@Z @10045 NONAME
     ?D2GfxBeginFrame_TaskStd@@YIKXZ @10048 NONAME
     ?D2GfxEndFrameAndPresent_Work@@YIHXZ @10049 NONAME

@@ -17,6 +17,7 @@ struct Unicode
 	__declspec(dllimport) static char * __fastcall unicode2Win(char *pszDest, const Unicode *pwszSrc, int nCount);
 	__declspec(dllimport) static Unicode * __fastcall win2Unicode(Unicode *pwszDest, const char *pszSrc, int nCount);
 	__declspec(dllimport) static char * __fastcall toUtf(char *pszDest, const Unicode *pwszSrc, int nCount);
+	__declspec(dllimport) static void __cdecl sprintf(int nCount, Unicode *pwszDest, const Unicode *pwszFormat, ...);
 	static int strlen(const WORD *pwsz)             { return D2LangUnicodestrlen(pwsz); }
 	static WORD *strcpy(WORD *pwszDest, const WORD *pwszSrc)
 		{ return (WORD *)D2LangUnicodestrcpy(pwszDest, pwszSrc); }
@@ -56,12 +57,7 @@ struct Unicode
 		{ return D2LangUnicodestrnicmp(pwszA, pwszB, dwCount); }
 	static int strnicmp(const Unicode *pwszA, const Unicode *pwszB, DWORD dwCount)
 		{ return D2LangUnicodestrnicmp(pwszA, pwszB, dwCount); }
-	static const WORD *strstr(const WORD *pwszStr, const Unicode *pwszSub)
-		{ return (const WORD *)D2LangUnicodestrstr(pwszStr, pwszSub); }
-	static const Unicode *strstr(const Unicode *pwszStr, const WORD *pwszSub)
-		{ return (const Unicode *)D2LangUnicodestrstr(pwszStr, pwszSub); }
-	static const Unicode *strstr(const Unicode *pwszStr, const Unicode *pwszSub)
-		{ return (const Unicode *)D2LangUnicodestrstr(pwszStr, pwszSub); }
+	__declspec(dllimport) static Unicode * __fastcall strstr(const Unicode *pwszStr, const Unicode *pwszSub);
 };
 
 typedef struct HCELFILE__ *HCELFILE;

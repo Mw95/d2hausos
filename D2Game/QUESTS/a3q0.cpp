@@ -123,12 +123,6 @@ void __fastcall A3Q0IntroTalk(QUEST *pQuest  , QUESTPARAM *pqParam )
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 0);
 }
 
-BYTE __fastcall A3Q0IntroStatusFilter(QUEST *pQuest  , UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
-{
-	*pbStatus = 0;
-	return FALSE;
-}
-
 BYTE __fastcall A3Q0IntroActive(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord)
 {
 	if (nNpcClass == 245 && !PlrIntroTestMet(hPlayer, pQuest->ptGame, nNpcClass))
@@ -195,11 +189,6 @@ void __fastcall A3Q0Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, 253, 1);
 	else
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, 253, 0);
-}
-
-BYTE __fastcall A2Q8StatusFilter(QUEST *pQuest  , UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
-{
-	return FALSE;
 }
 
 BYTE __fastcall A3Q0Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord)

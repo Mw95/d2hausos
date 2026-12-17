@@ -31,7 +31,7 @@
 #include "../SKILLS/SkillSor.h"
 #include "FogImports.h"
 #include "UnitStat.h"
-
+typedef int MONSTERMODEUNUSED01; typedef int MONSTERMODEUNUSED02; typedef int MONSTERMODEUNUSED03; typedef int MONSTERMODEUNUSED04; typedef int MONSTERMODEUNUSED05; typedef int MONSTERMODEUNUSED06; typedef int MONSTERMODEUNUSED07; typedef int MONSTERMODEUNUSED08; typedef int MONSTERMODEUNUSED09; typedef int MONSTERMODEUNUSED10; typedef int MONSTERMODEUNUSED11; typedef int MONSTERMODEUNUSED12; typedef int MONSTERMODEUNUSED13; typedef int MONSTERMODEUNUSED14; typedef int MONSTERMODEUNUSED15; typedef int MONSTERMODEUNUSED16; typedef int MONSTERMODEUNUSED17; typedef int MONSTERMODEUNUSED18; typedef int MONSTERMODEUNUSED19; typedef int MONSTERMODEUNUSED20; typedef int MONSTERMODEUNUSED21; typedef int MONSTERMODEUNUSED22;
 #define UNIT_MONSTER			1
 #define NUM_MONSTERMODES		16
 #define NUM_DIFFICULTY_LEVELS	3
@@ -124,7 +124,7 @@ static int sganChampionTC[12] =
 	36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47,
 };
 static int PLACEHOLDER_UnreferencedData_100aae80 = sizeof(sganChampionTC) / sizeof(sganChampionTC[0]);
-typedef int MONSTERMODEUNUSED01; typedef int MONSTERMODEUNUSED02; typedef int MONSTERMODEUNUSED03; typedef int MONSTERMODEUNUSED04; typedef int MONSTERMODEUNUSED05; typedef int MONSTERMODEUNUSED06; typedef int MONSTERMODEUNUSED07; typedef int MONSTERMODEUNUSED08; typedef int MONSTERMODEUNUSED09; typedef int MONSTERMODEUNUSED10; typedef int MONSTERMODEUNUSED11; typedef int MONSTERMODEUNUSED12; typedef int MONSTERMODEUNUSED13; typedef int MONSTERMODEUNUSED14; typedef int MONSTERMODEUNUSED15; typedef int MONSTERMODEUNUSED16;
+
 static MONBOSSDROP sgatBossDrops[7] =
 {
 	{ 156, 58, 4, 6, 6, 4 },
@@ -182,6 +182,11 @@ void __fastcall MonsterModeClearOverride(UNIT *hUnit)
 	ptModeData->bDistMaxNext = 0;
 }
 
+DWORD __fastcall MonsterModeDataGetVelocity(MONMODEDATA *ptModeData)
+{
+	return ptModeData->nVelocity;
+}
+
 void __fastcall MonsterModeSetOverride(MONMODEDATA *ptModeData, DWORD dwPathType, DWORD dwVelocity, BYTE bDistMax)
 {
 	if (dwPathType)
@@ -226,11 +231,11 @@ static inline void MonsterModeDropRare(GAME *ptGame, UNIT *hUnit, BOOL bChampion
 	UNIT *hItem;
 
 	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
-#line 738
+#line 739
 	D2ASSERT(hRoom);
 	bAct = D2CommonDrlgGetActNum(0, D2CommonDungeonRoomGetLevelId(hRoom));
 	ptMonsterStats = (void *)D2CommonMonsterTblsGetStats(hUnit->dwClassId);
-#line 742
+#line 743
 	D2ASSERT(ptMonsterStats);
 	if (ptGame->bDifficultyLevel)
 		nTreasureClass = 69;
@@ -239,10 +244,10 @@ static inline void MonsterModeDropRare(GAME *ptGame, UNIT *hUnit, BOOL bChampion
 	else
 		nTreasureClass = sganRareTC[4];
 	ptTreasureClass = (void *)D2CommonMonsterTblsGetTreasureClass(nTreasureClass);
-#line 753
+#line 754
 	D2ASSERT(ptTreasureClass);
 	dwCode = ITEMSModeDrawCode(ptGame, (struct ITEMCODELIST *)ptTreasureClass, hUnit, bChampion);
-#line 757
+#line 758
 	D2ASSERT(dwCode);
 	nQuality = 0;
 	if (bChampion)
@@ -302,11 +307,11 @@ static inline void MonsterModeDropComponents(GAME *ptGame, UNIT *hUnit, MONMODEC
 	UNIT *hItem;
 
 	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
-#line 820
+#line 821
 	D2ASSERT(hRoom);
 	nPlayers = (DWORD)PlayerCountAlive(ptGame);
 	ptMonsterStats = ((MONSTATSTXT *)(D2CommonMonsterTblsGetStats(hUnit->dwClassId)));
-#line 824
+#line 825
 	D2ASSERT(ptMonsterStats);
 	ptPercent = (MONITEMPERCENTTXT *)D2CommonMonsterTblsGetMonItemPercent(0);
 	if (ptMonsterStats->bSpawnComponents != 1 || ptPercent->ComponentPercent <= 0)
@@ -349,7 +354,7 @@ static __inline DWORD MonsterModeGetBossIndex(int nClass)
 		if (nClass == sgatBossDrops[i].nClass)
 			return i;
 	}
-#line 886
+#line 887
 	D2FATAL("Boss is not in table!");
 	return 0;
 }
@@ -373,19 +378,21 @@ void __fastcall MonsterModeDropItems(GAME *ptGame, MONMODECHANGE *ptReq, DWORD d
 	UNIT *hItem;
 
 	hUnit = ptReq->hUnit;
-#line 934
+#line 935
 	D2ASSERT(hUnit);
 	if (hUnit->dwFlags0 & 131072)
 		return;
+#line 946
+	D2ASSERTMSG(hUnit->dwClassId != 344, "A bone wall died and didn't have the UNIT_MASK_SPAWNNOITEM bit set!");
 	if (D2CommonCollisnTestPoint(D2CommonUnitGetPathRoom(hUnit), D2CommonUnitGetX(hUnit), D2CommonUnitGetY(hUnit), 2049))
 		return;
 	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
-#line 946
+#line 953
 	D2ASSERT(hRoom);
 	nPlayers = PlayerCountAlive(ptGame);
 	bDropped = FALSE;
 	ptMonsterStats = ((MONSTATSTXT *)(D2CommonMonsterTblsGetStats(hUnit->dwClassId)));
-#line 953
+#line 960
 	D2ASSERT(ptMonsterStats);
 	bChampion = FALSE;
 	ptUnique = ((MONSTERDATA *)(hUnit->uTypeData))->ptUnique;
@@ -422,7 +429,7 @@ void __fastcall MonsterModeDropItems(GAME *ptGame, MONMODECHANGE *ptReq, DWORD d
 		ptPercent = (MONITEMPERCENTTXT *)D2CommonMonsterTblsGetMonItemPercent(0);
 	else
 		ptPercent = (MONITEMPERCENTTXT *)D2CommonMonsterTblsGetMonItemPercent(1);
-#line 996
+#line 1003
 	D2ASSERT(ptPercent);
 	MonsterModeDropComponents(ptGame, hUnit, ptReq, &bDropped);
 	if (!bDropped)
@@ -469,13 +476,14 @@ UNIT * __fastcall MonsterModeCreateItem(GAME *ptGame, UNIT *hUnit, DWORD dwCode,
 		tCreate.hSpawner = hUnit;
 		tCreate.ptGame = ptGame;
 		tCreate.dwClassId = nClass;
-		tCreate.dwMode = 3;
-		tCreate.hRoom = hRoom;
 		tCreate.ptSeed = NULL;
+		tCreate.wVersion = ptGame->wField50New;
+		tCreate.dwMode = 3;
 		tCreate.nX = tTo.nX;
 		tCreate.nY = tTo.nY;
-		tCreate.dwQuality = nQuality;
 		tCreate.wCreateFlags = 1;
+		tCreate.hRoom = hRoom;
+		tCreate.dwQuality = nQuality;
 		tCreate.nLevel = ITEMSGetUnitLevel(hUnit, LEVEL_ID_NONE);
 		return ITEMSCreateFromRecord(ptGame, &tCreate, FALSE); }
 	return NULL;
@@ -502,6 +510,7 @@ void __fastcall MonsterModeGoldFind(UNIT *hItem, MONMODECHANGE *ptReq)
 	int nPercent;
 	int nGold;
 
+#line 442
 	if (!hItem || D2CommonITEMSGetType(hItem) != 4)
 		return;
 	nPercent = 100;
@@ -513,7 +522,7 @@ void __fastcall MonsterModeGoldFind(UNIT *hItem, MONMODECHANGE *ptReq)
 
 static inline void MonsterModeChooseAdd(MONCHOOSEITEM *ptList, int *pnCount  , int nIndex, DWORD dwCode)
 {
-#line 466
+#line 467
 	D2ASSERT(*pnCount < MAX_CHOOSE_LIST);
 	ptList[*pnCount].dwCode = dwCode;
 	ptList[*pnCount].nIndex = nIndex;
@@ -525,7 +534,7 @@ static inline DWORD MonsterModeChooseDraw(UNIT *hUnit, MONCHOOSEITEM *ptList, in
 	int nFindIndex;
 
 	nFindIndex = (int)D2CommonSeedRand(&hUnit->tSeed, nCount);
-#line 482
+#line 483
 	D2ASSERT(nFindIndex < nCount);
 	return ptList[nFindIndex].dwCode;
 }
@@ -553,7 +562,7 @@ DWORD __fastcall MonsterModeChooseItem(UNIT *hUnit, DWORD dwCode)
 			return dwCode;
 		dwType = D2CommonITEMSGetTypeNoCheck(dwIndex);
 		ptDataTblDesc = (ITEMSTATSDATATBLDESC *)D2CommonItemTblsGetItemStatsDesc();
-#line 505
+#line 506
 		D2ASSERT(ptDataTblDesc);
 		nRecords = 0;
 		nFirst = 0;
@@ -581,7 +590,7 @@ DWORD __fastcall MonsterModeChooseItem(UNIT *hUnit, DWORD dwCode)
 		{
 			ptStat = ptFirst + i;
 			D2_OPAQUE(ptStat);
-#line 526
+#line 527
 			D2ASSERT(ptStat);
 			if (ptStat->type == (BYTE)dwType && ptStat->level <= dwLevel && ptStat->spawnable && !ptStat->quest)
 				MonsterModeChooseAdd(atList, &nCount, nFirst + i, ptStat->code); }
@@ -604,11 +613,11 @@ void __fastcall MonsterModeDropMagic(GAME *ptGame, UNIT *hUnit, MONMODECHANGE *p
 	UNIT *hItem;
 
 	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
-#line 550
+#line 551
 	D2ASSERT(hRoom);
 	bAct = D2CommonDrlgGetActNum(0, D2CommonDungeonRoomGetLevelId(hRoom));
 	ptMonsterStats = (void *)D2CommonMonsterTblsGetStats(hUnit->dwClassId);
-#line 554
+#line 555
 	D2ASSERT(ptMonsterStats);
 	dwTries = 0;
 	bDone = FALSE;
@@ -616,10 +625,10 @@ void __fastcall MonsterModeDropMagic(GAME *ptGame, UNIT *hUnit, MONMODECHANGE *p
 	{
 		nIdx = (int)D2CommonSeedRand(&hUnit->tSeed, 3);
 		ptTreasureClass = (void *)D2CommonMonsterTblsGetTreasureClass(sganChampionTC[bAct * 3 + nIdx]);
-#line 562
+#line 563
 		D2ASSERT(ptTreasureClass);
 		dwCode = ITEMSModeDrawCode(ptGame, (struct ITEMCODELIST *)ptTreasureClass, hUnit, FALSE);
-#line 567
+#line 568
 		D2ASSERT(dwCode);
 		MonsterModeAdjustQuality(ptReq, &nQuality, dwCode);
 		hItem = MonsterModeCreateItem(ptGame, hUnit, dwCode, nQuality);
@@ -634,7 +643,7 @@ void __fastcall MonsterModeDropMagic(GAME *ptGame, UNIT *hUnit, MONMODECHANGE *p
 		dwTries++;
 		if (dwTries > 250)
 		{
-#line 582
+#line 583
 			D2WARN("We tried 250 times to create a magic item!\nPlease tell Jon Morin");
 			return;
 		}
@@ -655,16 +664,18 @@ static void __fastcall MonsterModeDropTreasure(GAME *ptGame, UNIT *hUnit, BOOL b
 	int nQuality;
 	UNIT *hItem;
 	DWORD dwTmp;
+	int nLevelId;
 
 	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
-#line 662
+#line 663
 	D2ASSERT(hRoom);
-	bAct = D2CommonDrlgGetActNum(0, D2CommonDungeonRoomGetLevelId(hRoom));
+	nLevelId = D2CommonDungeonRoomGetLevelId(hRoom);
+	bAct = D2CommonDrlgGetActNum(0, nLevelId);
 	ptMonsterStats = ((MONSTATSTXT *)(D2CommonMonsterTblsGetStats(hUnit->dwClassId)));
-#line 666
+#line 667
 	D2ASSERT(ptMonsterStats);
 	nDifficulty = ptGame->bDifficultyLevel;
-#line 669
+#line 670
 	D2ASSERT(ptGame->bDifficultyLevel < NUM_DIFFICULTY_LEVELS);
 	for (nCount = 0; nCount < 4; nCount++)
 	{
@@ -681,12 +692,12 @@ static void __fastcall MonsterModeDropTreasure(GAME *ptGame, UNIT *hUnit, BOOL b
 		nTreasureClass = sganChampionTC[bAct * 3 + nIndex];
 	}
 	ptTreasureClass = (void *)D2CommonMonsterTblsGetTreasureClass(nTreasureClass);
-#line 685
+#line 686
 	D2ASSERT(ptTreasureClass);
 	dwTmp = ITEMSModeDrawCode(ptGame, (struct ITEMCODELIST *)ptTreasureClass, hUnit, bChampion);
 	if (!dwTmp)
 	{
-#line 692
+#line 693
 		FogErrorManagerLog("ITEMSGetItemInTreasureClass() call at line %d of file %s failed.\n", __LINE__,
 			D2_THIS_FILE);
 		dwTmp = ITEM_QUALITY_RUNE;
@@ -718,15 +729,11 @@ static void __fastcall MonsterModeDropTreasure(GAME *ptGame, UNIT *hUnit, BOOL b
 
 void __fastcall MonsterModeDropBoss(GAME *ptGame, UNIT *hUnit, MONMODECHANGE *ptReq)
 {
-	BOOL bQuest;
-	DWORD dwTries;
-	BOOL bDone;
+	struct { DWORD dwTries; BOOL bDone; DWORD dwOwnerType; DWORD dwOwnerId; BOOL bQuest; } t;
 	void *ptTreasureClass;
 	DWORD dwCode;
 	UNIT *hPlayer;
 	UNIT *hTarget;
-	DWORD dwOwnerType;
-	DWORD dwOwnerId;
 	void *ptQuest;
 	UNIT *hItem;
 	int nBoss;
@@ -734,18 +741,18 @@ void __fastcall MonsterModeDropBoss(GAME *ptGame, UNIT *hUnit, MONMODECHANGE *pt
 	if (!D2CommonMonsterRegionUnitIsBossRaw(0, (DWORD)hUnit))
 		return;
 	nBoss = (int)MonsterModeGetBossIndex(hUnit->dwClassId);
-	bQuest = QuestsTestQuest(ptGame, sgatBossDrops[nBoss].nQuest);
-	dwTries = 0;
-	bDone = FALSE;
-	while (!bDone)
+	t.bQuest = QuestsTestQuest(ptGame, sgatBossDrops[nBoss].nQuest);
+	t.dwTries = 0;
+	t.bDone = FALSE;
+	while (!t.bDone)
 	{
 		int nQuality;
 
 		ptTreasureClass = (void *)D2CommonMonsterTblsGetTreasureClass(sgatBossDrops[nBoss].nTreasureClass);
-#line 599
+#line 600
 		D2ASSERT(ptTreasureClass);
 		dwCode = ITEMSModeDrawCode(ptGame, (struct ITEMCODELIST *)ptTreasureClass, hUnit, TRUE);
-#line 603
+#line 604
 		D2ASSERT(dwCode);
 		nQuality = sgatBossDrops[nBoss].nQuality;
 		hPlayer = NULL;
@@ -756,15 +763,15 @@ void __fastcall MonsterModeDropBoss(GAME *ptGame, UNIT *hUnit, MONMODECHANGE *pt
 				hPlayer = hTarget;
 			else if (ptReq->hTarget && ptReq->hTarget->eType == UNIT_MONSTER)
 			{
-				AiGetOwnerId(hTarget, &dwOwnerId, &dwOwnerType);
-				if (dwOwnerType == UNIT_PLAYER)
-					hPlayer = SUnitFind(ptGame, UNIT_PLAYER, dwOwnerId);
+				AiGetOwnerId(hTarget, &t.dwOwnerId, &t.dwOwnerType);
+				if (t.dwOwnerType == UNIT_PLAYER)
+					hPlayer = SUnitFind(ptGame, UNIT_PLAYER, t.dwOwnerId);
 			}
 		}
 		ptQuest = NULL;
 		if (hPlayer)
 			ptQuest = ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
-		if (bQuest && ptQuest)
+		if (t.bQuest && ptQuest)
 		{
 			if (!D2CommonStepTestGridBit(ptQuest, sgatBossDrops[nBoss].nQuestFlag, 0) && !D2CommonStepTestGridBit(ptQuest, sgatBossDrops[nBoss].nQuestFlag, 1))
 				nQuality = sgatBossDrops[nBoss].nQualityQuest;
@@ -775,14 +782,14 @@ void __fastcall MonsterModeDropBoss(GAME *ptGame, UNIT *hUnit, MONMODECHANGE *pt
 		{
 			MonsterModeGoldFind(hItem, ptReq);
 			if ((int)D2CommonITEMSDataGetModType(hItem) == nQuality)
-				*(volatile BOOL *)&bDone = TRUE;
+				t.bDone = TRUE;
 			else
 				ITEMSFree(ptGame, hItem);
 		}
-		dwTries++;
-		if (dwTries > 250)
+		t.dwTries++;
+		if (t.dwTries > 250)
 		{
-#line 651
+#line 652
 			D2WARN("We tried 250 times to create a magic item!\nPlease tell Jon Morin");
 			return;
 		}
@@ -800,7 +807,7 @@ static void __fastcall MonsterModeDropUnique(GAME *ptGame, UNIT *hUnit)
 	if (ptUnique && (D2CommonMonsterRegionUnitIsBossRaw(0, (DWORD)hUnit) || MonsterUniqueIsChampion(ptUnique) || MonsterUniqueIsCounted(ptUnique)))
 		dwExtra = 1;
 	dwCode = ITEMSGetHealingPotion(hUnit);
-#line 920
+#line 921
 	D2ASSERT(dwCode);
 	for (; dwExtra > 0; dwExtra--)
 		MonsterModeCreateItem(ptGame, hUnit, dwCode, 2);
@@ -989,7 +996,7 @@ void __fastcall MonsterModeEndAttack(GAME *ptGame, UNIT *hUnit)
 		MonsterModeProcessEvent(ptGame, hUnit, EVENT_RUN_AI);
 		return;
 	}
-#line 1369
+#line 1376
 	D2ASSERT(! StatsGetState (hUnit, UNIT_STATE_UNINTERRUPTABLE));
 	if (StatsGetState(hUnit, UNIT_STATE_UNINTERRUPTABLE))
 	{
@@ -1122,7 +1129,7 @@ void __fastcall MonsterModeEndDeath(GAME *ptGame, UNIT *hUnit)
 {
 	int nIndex;
 
-#line 1524
+#line 1531
 	D2ASSERT(hUnit);
 	SUnitSetMode(ptGame, hUnit, 12);
 	nIndex = (int)D2CommonMonsterUnitGetTypeLocalIndex(hUnit);
@@ -1135,7 +1142,7 @@ void __fastcall MonsterModeEndDeath(GAME *ptGame, UNIT *hUnit)
 
 int __fastcall MonsterModeUpdateDeath(GAME *ptGame, UNIT *hUnit)
 {
-#line 1562
+#line 1569
 	D2WARN(MonsterUtilTestModeMove (hUnit, MMODE_DEATH));
 	SUnitStepAnim(ptGame, hUnit);
 	D2CommonUnitStepAnimState(hUnit);
@@ -1183,6 +1190,10 @@ int __fastcall MonsterModeUpdateSkillThree(GAME *ptGame, UNIT *hUnit)
 	if (D2CommonUnitTestAnimComplete(hUnit))
 		SUnitSetMode(ptGame, hUnit, 11);
 	return 1;
+}
+
+void __fastcall A2Q2UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
+{
 }
 
 BOOL __fastcall MonsterModeStartSkillFour(GAME *ptGame, MONMODECHANGE *ptReq)
@@ -1531,7 +1542,7 @@ void __fastcall MonsterModeUpdate(GAME *ptGame, UNIT *hUnit)
 	if (sgbMonModesOff)
 		return;
 	cptModeEntry = MonsterModeGetEntry(hUnit, hUnit->dwMode);
-#line 2082
+#line 2096
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)cptModeEntry->pfnDo), "cptModeEntry->pfnDo");
 	cptModeEntry->pfnDo(ptGame, hUnit);
 }
@@ -1543,7 +1554,7 @@ void __fastcall MonsterModeEnd(GAME *ptGame, UNIT *hUnit)
 	if (sgbMonModesOff)
 		return;
 	cptModeEntry = MonsterModeGetEntry(hUnit, hUnit->dwMode);
-#line 2098
+#line 2112
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)cptModeEntry->pfnEnd), "cptModeEntry->pfnEnd");
 	cptModeEntry->pfnEnd(ptGame, hUnit);
 }
@@ -1631,7 +1642,7 @@ BOOL __stdcall MonsterModeSet(GAME *ptGame, MONMODECHANGE *ptReq, BOOL bArg)
 	hMonster = ptReq->hUnit;
 	ptPath = hMonster->ptPath;
 	eMode = ptReq->eMode;
-#line 2114
+#line 2128
 	D2ASSERT(! StatsGetState (hMonster, UNIT_STATE_UNINTERRUPTABLE));
 	if (StatsGetState(hMonster, UNIT_STATE_UNINTERRUPTABLE))
 	{
@@ -1639,9 +1650,9 @@ BOOL __stdcall MonsterModeSet(GAME *ptGame, MONMODECHANGE *ptReq, BOOL bArg)
 		if (SUnitIsDead(hMonster))
 			return TRUE;
 	}
-#line 2121
+#line 2135
 	D2ASSERT(! ((UnitGetClass (hMonster) == MONSTERCLASS_UNDEADHORROR3) && (eMode == MMODE_ATTACK2)));
-#line 2122
+#line 2136
 	D2ASSERT(! ((UnitGetClass (hMonster) == MONSTERCLASS_IRONGOLEM) && (eMode == MMODE_ATTACK2)));
 	if (!SUnitIsDead(hMonster))
 		D2CommonPathSetCollisionByType(hMonster);
@@ -1662,7 +1673,7 @@ BOOL __stdcall MonsterModeSet(GAME *ptGame, MONMODECHANGE *ptReq, BOOL bArg)
 		MonsterUniqueOnMode(ptGame, hMonster);
 	}
 	cptModeEntry = MonsterModeGetEntry(hMonster, eMode);
-#line 2152
+#line 2166
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)cptModeEntry->pfnStart), "cptModeEntry->pfnStart");
 	bStarted = cptModeEntry->pfnStart(ptGame, ptReq);
 	if (!bStarted)
@@ -1751,7 +1762,7 @@ void __stdcall MonsterModeInit(UNIT *hUnit, int eMode  , MONMODECHANGE *ptReq)
 	DWORD bPathType;
 	int i;
 
-#line 2202
+#line 2216
 	D2ASSERT(eMode < NUM_MONSTERMODES);
 	D2CommonUnitSetSkillThirdCached(hUnit, 0);
 	for (i = 0; i < (int)(sizeof(MONMODECHANGE) / sizeof(DWORD)); i++)
@@ -1763,11 +1774,6 @@ void __stdcall MonsterModeInit(UNIT *hUnit, int eMode  , MONMODECHANGE *ptReq)
 	if (MonsterModeMoves(hUnit, eMode))
 		bPathType = 101;
 	ptReq->bPathType = bPathType;
-}
-
-void __fastcall ITEMSModeEventExpire(GAME *ptGame, UNIT *hUnit)
-{
-	D2CommonStatsUnitExpireLists(hUnit, ptGame->nFrame);
 }
 
 void __fastcall MonsterModeEventClearTarget(GAME *ptGame, UNIT *hUnit)
@@ -1789,7 +1795,7 @@ void __fastcall MonsterModeProcessEvent(GAME *ptGame, UNIT *hUnit, int eEvent  )
 		if (StatsGetState(hUnit, 1) && !SUnitIsDead(hUnit))
 			return;
 	}
-#line 2317
+#line 2331
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)scpfnProcessFunctions[eEvent]), "scpfnProcessFunctions[eEvent]");
 	scpfnProcessFunctions[eEvent](ptGame, hUnit);
 }
@@ -1806,7 +1812,7 @@ UNIT * __fastcall MonsterModeDropTreasureItem(GAME *ptGame, UNIT *hUnit, int nQu
 
 	ptMonsterStats = ((MONSTATSTXT *)(D2CommonMonsterTblsGetStats(hUnit->dwClassId)));
 	nDifficulty = ptGame->bDifficultyLevel;
-#line 2333
+#line 2347
 	D2ASSERT(ptGame->bDifficultyLevel < NUM_DIFFICULTY_LEVELS);
 	nCount = 0;
 	for (i = 0; i < 4; i++)

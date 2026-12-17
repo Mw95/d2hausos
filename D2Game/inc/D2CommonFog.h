@@ -26,8 +26,8 @@ extern "C"
 	DWORD __cdecl FogOrdinal10018(...);
 	DWORD __fastcall FogOrdinal10019(DWORD);
 	DWORD __cdecl FogOrdinal10020(...);
-	DWORD __cdecl FogOrdinal10021(...);
-	DWORD __cdecl FogOrdinal10022(...);
+	DWORD __cdecl FogOrdinal10021(char *, char *, int);
+	DWORD __cdecl FogOrdinal10022(const char *, const char *, int);
 	DWORD __cdecl FogOrdinal10023(...);
 	DWORD __cdecl FogOrdinal10024(...);
 	DWORD __cdecl FogOrdinal10025(...);
@@ -183,30 +183,7 @@ extern "C"
 	extern __declspec(dllimport) __int64 gqwCriticalSectionTimer[];
 }
 
-#ifdef FOG_ENTER_CRITICAL_SECTION_LATE
-static __inline void FogEnterCriticalSection(CRITICAL_SECTION *ptLock, int nLine);
-#else
-__inline void FogEnterCriticalSection(CRITICAL_SECTION *ptLock, int nLine)
-{
-	if (gfTimeCriticalSections)
-	{
-		LARGE_INTEGER tStart;
-		LARGE_INTEGER tEnd;
-		__int64 qwTime;
-
-		QueryPerformanceCounter(&tStart);
-		EnterCriticalSection(ptLock);
-		QueryPerformanceCounter(&tEnd);
-		qwTime = tEnd.QuadPart - tStart.QuadPart;
-		EnterCriticalSection(&gcsCriticalSectionTimer);
-		gqwCriticalSectionTimer[nLine] += qwTime;
-		LeaveCriticalSection(&gcsCriticalSectionTimer);
-	}
-	else
-		EnterCriticalSection(ptLock);
-}
-#endif
-#define FOG_ENTER_CRITICAL_SECTION(ptLock) FogEnterCriticalSection(ptLock, __LINE__)
+#define FOG_ENTER_CRITICAL_SECTION(ptLock) EnterCriticalSection(ptLock)
 
 #ifndef FogSafesockStartup
 #define FogSafesockStartup() \
@@ -312,12 +289,12 @@ __inline void FogEnterCriticalSection(CRITICAL_SECTION *ptLock, int nLine)
 
 #ifndef FogErrorManagerAssert
 #define FogErrorManagerAssert(pszExpression, pszFile, nLine) \
-	FogOrdinal10021((DWORD)(pszExpression), (DWORD)(pszFile), (DWORD)(nLine))
+	FogOrdinal10021((char *)(pszExpression), (char *)(pszFile), (int)(nLine))
 #endif
 
 #ifndef FogErrorManagerHalt
 #define FogErrorManagerHalt(pszMessage, pszFile, nLine) \
-	FogOrdinal10022((DWORD)(pszMessage), (DWORD)(pszFile), (DWORD)(nLine))
+	FogOrdinal10022((const char *)(pszMessage), (const char *)(pszFile), (int)(nLine))
 #endif
 
 #ifndef FogErrorManagerWarn

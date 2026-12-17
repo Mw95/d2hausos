@@ -10,10 +10,10 @@ PTCHATNODE __stdcall ChatNodeNew(void *pPool, const char *pszInput, DWORD dwFram
 	PTCHATNODE hNode;
 
 	InputLen = strlen(pszInput);
-#line 38
-	D2ASSERT(InputLen != 0);
+	if (InputLen == 0)
+		return NULL;
 	nClampedLen = (InputLen >= 255) ? 254 : InputLen;
-#line 51
+#line 50
 	hNode = (PTCHATNODE)D2ALLOCPOOL(pPool, sizeof(CHATNODE));
 	hNode->dwDuration = nClampedLen * 8 + 125;
 	hNode->dwEndFrame = hNode->dwDuration + dwFrame;
@@ -27,7 +27,7 @@ void __stdcall ChatNodeFree(void *pPool, PTCHATNODE hNode)
 {
 	if (hNode == NULL)
 		return;
-#line 68
+#line 67
 	D2FREEPOOL(pPool, hNode);
 }
 

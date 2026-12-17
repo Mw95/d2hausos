@@ -7,12 +7,45 @@ BOOL __fastcall D2MCPDispatchSocket(BYTE *pbMsg, DWORD dwLength, void *pContext)
 
 static DWORD D2MCPConnectThread(void);
 
+HANDLE __cdecl D2MCPGetThread(void)
+{
+	return gtMCP.hThread;
+}
+
 HANDLE __stdcall D2MCPConnect(D2MCPCONNECT *ptConnect)
 {
 	DWORD dwThreadId;
 
-	gtMCP.tConnect = *ptConnect;
-	return CreateThread(NULL, 0, (LPTHREAD_START_ROUTINE)D2MCPConnectThread, NULL, 0, &dwThreadId);
+	if (!gtMCP.hThread)
+	{
+		gtMCP.tConnect = *ptConnect;
+		gtMCP.hThread = CreateThread(NULL, 0, (LPTHREAD_START_ROUTINE)D2MCPConnectThread, NULL, 0, &dwThreadId);
+	}
+	return gtMCP.hThread;
+}
+
+static DWORD D2MCPWaitForReply(void)
+{
+	DWORD dwEnd;
+	DWORD dwWait;
+
+	if (!ToMCPSendHandshake(&gtMCP.tConnect))
+	{
+		gtMCP.dwStatus = D2MCP_STATUS_SENDFAILED;
+		return 1;
+	}
+	dwEnd = GetTickCount() + D2MCP_CONNECT_WAIT;
+	while (FogD2QSSocketGetConnection(gtMCP.ptSocket) && GetTickCount() < dwEnd)
+	{
+		dwWait = WaitForSingleObject(gtMCP.hReplyEvent, 0);
+		if (dwWait == WAIT_OBJECT_0)
+			return 1;
+		if (dwWait != WAIT_TIMEOUT)
+			break;
+		Sleep(10);
+	}
+	gtMCP.dwStatus = D2MCP_STATUS_FAILED;
+	return 1;
 }
 
 static DWORD D2MCPConnectThread(void)
@@ -46,10 +79,7 @@ static DWORD D2MCPConnectThread(void)
 			FogD2QSSocketSendRaw(ptSocket, &bSelector, 1);
 			if (!gtMCP.hReplyEvent)
 				gtMCP.hReplyEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
-			ToMCPSendHandshake(&gtMCP.tConnect);
-			if (WaitForSingleObject(gtMCP.hReplyEvent, D2MCP_CONNECT_WAIT))
-				gtMCP.dwStatus = D2MCP_STATUS_FAILED;
-			return 1;
+			return D2MCPWaitForReply();
 		}
 	}
 	gtMCP.dwStatus = D2MCP_STATUS_FAILED;
@@ -59,8 +89,21 @@ static DWORD D2MCPConnectThread(void)
 void __cdecl D2MCPClose(void)
 {
 	if (gtMCP.ptSocket)
+	{
 		FogD2QSSocketDestroy(gtMCP.ptSocket);
-	gtMCP.ptSocket = NULL;
+		gtMCP.ptSocket = NULL;
+	}
+	if (gtMCP.hThread)
+	{
+		WaitForSingleObject(gtMCP.hThread, INFINITE);
+		CloseHandle(gtMCP.hThread);
+		gtMCP.hThread = NULL;
+	}
+	if (gtMCP.hReplyEvent)
+	{
+		CloseHandle(gtMCP.hReplyEvent);
+		gtMCP.hReplyEvent = NULL;
+	}
 }
 
 BOOL __cdecl D2MCPIsConnected(void)

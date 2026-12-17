@@ -65,13 +65,15 @@ UNIT * __fastcall SelectFindSelectedUnit(void)
 {
 	UNIT *ptUnit;
 
-	if (!sgfSelected)
+	if (sgfSelected)
+	{
+		ptUnit = UnitGetFromId(sgdwSelectId, sgdwSelectType);
+		if (ptUnit && UnitTestSelect(ptUnit, 0, 0, FALSE))
+			return ptUnit;
+		sgfSelectHeld = FALSE;
+		sgfSelected = FALSE;
 		return NULL;
-	ptUnit = UnitGetFromId(sgdwSelectId, sgdwSelectType);
-	if (ptUnit && UnitTestSelect(ptUnit, 0, 0, FALSE))
-		return ptUnit;
-	sgfSelectHeld = FALSE;
-	sgfSelected = FALSE;
+	}
 	return NULL;
 }
 
@@ -262,7 +264,6 @@ void __fastcall SelectUpdateUnderCursor(void)
 	int nSplit;
 	int nCount;
 	int nX, nY;
-	BOOL fGo;
 
 	if (sgfSelectHeld)
 		return;
@@ -305,6 +306,11 @@ void __fastcall SelectUpdateUnderCursor(void)
 	nX += ScrollGetOffsetX();
 	nY += ScrollGetOffsetY();
 	ptSelected = SelectFindSelectedUnit();
+	if (ptSelected && UnitTestSelect(ptSelected, nX, nY, TRUE))
+	{
+		SelectSetUnit(ptSelected);
+		return;
+	}
 	ptPlayer = UnitGetPlayer();
 	if (!ptPlayer)
 		return;
@@ -322,26 +328,22 @@ void __fastcall SelectUpdateUnderCursor(void)
 	for (i = 0; i < dwNumNear; i++)
 	{
 		ptPrev = NULL;
-		fGo = TRUE;
 		nCount = 0;
-		for (ptUnit = pptNear[i]->ptUnitFirst; ptUnit && fGo; ptUnit = ptUnit->ptRoomNext)
+		for (ptUnit = pptNear[i]->ptUnitFirst; ptUnit; ptUnit = ptUnit->ptRoomNext)
 		{
 			eType = ptUnit->eType;
 			if (eType == UNIT_MISSILE)
 				continue;
 			if (ptPrev == ptUnit)
-			{
-				fGo = FALSE;
-				continue;
-			}
+				break;
 			ptPrev = ptUnit;
-			if (nCount >= 128)
+			if (nCount++ > 30000)
 			{
-				fGo = FALSE;
-				continue;
+#line 465
+				D2WARNMSG("Far too many units on screen");
+				break;
 			}
-			nCount++;
-			if (ptUnit == UnitGetControlUnit())
+			if (ptUnit == ptPlayer)
 				continue;
 			if (ptUnit->eType == UNIT_ROOMTILE && UnitTestPointOnWarpTile(ptUnit, nPlayerX, nPlayerY) && UnitTestPointOnWarpTile(ptUnit, nX, nY) && D2CommonUnitTestModeGroup(ptPlayer) && GameGetLeftButtonDown())
 			{
@@ -384,7 +386,16 @@ void __fastcall SelectUpdateUnderCursor(void)
 			if (eType != UNIT_OBJECT)
 			{
 				if (eBest == UNIT_OBJECT)
-					goto door;
+				{
+					if (D2CommonUnitIsDoorRaw((DWORD)ptBest))
+					{
+						if (SelectDoorLetsUnitBeforeIt(ptUnit, ptBest))
+							ptBest = ptUnit;
+					}
+					else if (nRankBest < nRankUnit)
+						ptBest = ptUnit;
+					continue;
+				}
 			}
 			else if (eBest != UNIT_OBJECT)
 			{
@@ -392,28 +403,17 @@ void __fastcall SelectUpdateUnderCursor(void)
 				{
 					if (SelectDoorHidesUnit(ptBest, ptUnit) && nRankBest < nRankUnit)
 						ptBest = ptUnit;
-					continue;
 				}
+				else if (nRankBest < nRankUnit)
+					ptBest = ptUnit;
+				continue;
+			}
+			if (nRankUnit != nRankBest)
+			{
 				if (nRankBest < nRankUnit)
 					ptBest = ptUnit;
-				continue;
 			}
-			if (nRankUnit == nRankBest)
-			{
-				if (SelectScreenDistance(ptPlayer, ptUnit) < SelectScreenDistance(ptPlayer, ptBest))
-					ptBest = ptUnit;
-			}
-			else if (nRankBest < nRankUnit)
-				ptBest = ptUnit;
-			continue;
-door:
-			if (D2CommonUnitIsDoorRaw((DWORD)ptBest))
-			{
-				if (SelectDoorLetsUnitBeforeIt(ptUnit, ptBest))
-					ptBest = ptUnit;
-				continue;
-			}
-			if (nRankBest < nRankUnit)
+			else if (SelectScreenDistance(ptPlayer, ptUnit) < SelectScreenDistance(ptPlayer, ptBest))
 				ptBest = ptUnit;
 		}
 	}

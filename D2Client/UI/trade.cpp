@@ -13,11 +13,11 @@ static DIALOG *sgpTrade10143420 = NULL;
 static int sgnTrade10143424 = 0;
 static BYTE sgbTrade10143428 = 0;
 typedef DWORD T_sgdwTrade10143418;
-
+void __fastcall UIInvSetTradeHold(void);
 static BOOL __fastcall UITradeOnAgreeOk(void);
 static BOOL __fastcall UITradeOnAgreeCancel(void);
 static BOOL __fastcall UITradeOnWaitingCancel(void);
-
+void __fastcall UIInvClearTradeHold(void);
 void __fastcall UITradeSetStateNone(void)
 {
 	sgnTrade10143424 = 0;
@@ -42,6 +42,7 @@ void __fastcall UITradeCancel(void)
 	if (UIGetState(23))
 	{
 		UIChangeState(23, 1, 0);
+		UIInvClearTradeHold();
 		UIInvCloseNPCTrade();
 		UnitTestNoControlUnitOrDead();
 	}
@@ -78,6 +79,7 @@ void __fastcall UITradeUpdateFrame(void)
 			{
 				MsgSendCommandThreeWords(79, 2, 0, 0);
 				UIChangeState(23, 1, 0);
+				UIInvClearTradeHold();
 				UIInvCloseNPCTrade();
 				sgnTrade10143424 = 0;
 			}
@@ -123,6 +125,7 @@ void __fastcall UITradeCancelPanelClosed(DWORD dwArg1)
 	if (UIGetState(23))
 	{
 		UIChangeState(23, 1, 0);
+		UIInvClearTradeHold();
 		UIInvCloseNPCTrade();
 		if (!UnitTestNoControlUnitOrDead() && dwArg1)
 			UIChangeState(1, 2, 0);
@@ -159,25 +162,25 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 
 	switch (pbCmd[1])
 	{
-	case 19:
+	case 21:
 		UIInvOpenCube();
 		return;
-	case 14:
+	case 16:
 		UIInvOpenBank();
 		return;
-	case 15:
+	case 17:
 		UIInvCloseBankQuiet();
 		return;
-	case 23:
+	case 25:
 		UIGuildStoneOnOpenRequest();
 		return;
-	case 27:
+	case 29:
 		UIInvOpenGuildVault();
 		return;
-	case 32:
+	case 34:
 		UIInvOpenTrophyCase();
 		return;
-	case 35:
+	case 37:
 		UIInvOpenGuildPosts();
 		return;
 	case 12:
@@ -198,6 +201,7 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 		if (UIGetState(23))
 		{
 			UIChangeState(23, 1, 0);
+			UIInvClearTradeHold();
 			UIInvCloseNPCTrade();
 			UnitTestNoControlUnitOrDead();
 		}
@@ -206,7 +210,7 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 			MsgSendCommandThreeWords(79, 2, 0, 0);
 			sgnTrade10143424 = 0;
 		}
-		break;
+		return;
 	case 13:
 		sgnTrade10143424 = 0;
 		sgbTrade10143428 = 0;
@@ -225,6 +229,7 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 		if (UIGetState(23))
 		{
 			UIChangeState(23, 1, 0);
+			UIInvClearTradeHold();
 			UIInvCloseNPCTrade();
 			if (!UnitTestNoControlUnitOrDead())
 				UIChangeState(1, 2, 0);
@@ -251,10 +256,11 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 					sgdwTrade1014340c = dwTick;
 					return;
 				}
+				UIInvClearTradeHold();
 				sgdwTrade1014340c = (DWORD)-1;
 			}
 			sgnTrade10143424 = 1;
-#line 300
+#line 302
 			D2ASSERT(sghDialogWaitingForOther == NULL);
 			sghDialogWaitingForOther = UIDialogCreateWithFrame(320, 100, UITradeOnWaitingCancel, UITradeOnWaitingCancel, 0, 1, 1, 0, 0, 0, 1);
 			UIDialogSetHighlightMode(sghDialogWaitingForOther, 1);
@@ -267,7 +273,7 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 		else
 		{
 			FogErrorManagerLog("waiting for query response mode:%d at line %d of file %s\n", sgnTrade10143424,
-#line 405
+#line 408
 				__LINE__, D2_THIS_FILE);
 		}
 		return;
@@ -301,6 +307,11 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 				UIDialogAddLine(sgpTrade10143420, (const WCHAR *)D2LangStrGetStringByIndex(3401), 15, 0, 0, 1, UITradeOnAgreeOk, 1);
 				UIDialogAddLine(sgpTrade10143420, (const WCHAR *)D2LangStrGetStringByIndex(3400), 15, 0, 0, 1, UITradeOnAgreeCancel, 1);
 				UIDialogSetHighlightLine(sgpTrade10143420, -1);
+				if (UIGetState(5))
+				{
+					MsgSendCommandThreeWords(79, 2, 0, 0);
+					return;
+				}
 				if (!UIGetState(23))
 				{
 					if (!UIChangeState(23, 0, 0))
@@ -325,7 +336,7 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 		}
 		else
 		{
-#line 455
+#line 463
 			FogErrorManagerLog(" mode:%d at line %d of file %s\n", sgnTrade10143424, __LINE__, D2_THIS_FILE);
 		}
 		return;
@@ -347,6 +358,7 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 		if (UIGetState(23))
 		{
 			UIChangeState(23, 1, 0);
+			UIInvClearTradeHold();
 			UIInvCloseNPCTrade();
 			UnitTestNoControlUnitOrDead();
 		}
@@ -376,14 +388,14 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 			UIInvSetTradeStates(0, 1);
 			FogErrorManagerLog("other ready mode %d recvd%d at line %d of file %s\n", sgnTrade10143424,
 				pbCmd[1],
-#line 484
+#line 492
 				__LINE__, D2_THIS_FILE);
 			return;
 		case 7:
 			return;
 		default:
 			FogErrorManagerLog("other ready mode %d recvd %d at line %d of file %s\n", nState, pbCmd[1],
-#line 488
+#line 496
 				__LINE__, D2_THIS_FILE);
 			return;
 		}
@@ -422,10 +434,16 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 			return;
 		default:
 			FogErrorManagerLog("other not ready state %s recvd %d at line %d of file %s\n", nState, pbCmd[1],
-#line 533
+#line 541
 				__LINE__, D2_THIS_FILE);
 			return;
 		}
+	case 14:
+		UIInvSetTradeHold();
+		return;
+	case 15:
+		UIInvClearTradeHold();
+		return;
 	default:
 		return;
 	}
@@ -557,6 +575,7 @@ BOOL __fastcall UITradeUpdateGiveUpTimeout(void)
 				if (UIGetState(23))
 				{
 					UIChangeState(23, 1, 0);
+					UIInvClearTradeHold();
 					UIInvCloseNPCTrade();
 					UnitTestNoControlUnitOrDead();
 				}

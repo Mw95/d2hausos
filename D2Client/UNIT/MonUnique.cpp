@@ -22,99 +22,94 @@ static void __fastcall MonUniqueSpawnBugLightning(UNIT *ptUnit, DWORD eMod, BOOL
 static void __fastcall MonUniqueSpawnSideMissiles(UNIT *ptMissile, DWORD eMod, BOOL fUnique);
 static void __fastcall MonUniqueRunModColumn(UNIT *ptUnit, UNIT *ptMissile, DWORD dwColumn);
 
-static struct
+static PFNUNIQUEMOD sgapfnUniqueMod[NUM_UNIQUEMODS] =
 {
-	PFNUNIQUEMOD sgapfnUniqueMod[NUM_UNIQUEMODS];
-	PFNUNIQUEMOD spfnUniqueModMode[NUM_UNIQUEMODS][5];
-	WORD sgawUniqueModName[NUM_UNIQUEMODS];
-} sgtUniqueMods =
+	NULL,
+	MonUniqueRollName,
+	NULL,
+	MonUniqueCreateLight,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	MonUniqueClearCounter,
+	MonUniqueRollName,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	MonUniqueAddTeleportSkill,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+};
+static PFNUNIQUEMOD spfnUniqueModMode[NUM_UNIQUEMODS][5] =
 {
-	{
-		NULL,
-		MonUniqueRollName,
-		NULL,
-		MonUniqueCreateLight,
-		NULL,
-		NULL,
-		NULL,
-		NULL,
-		NULL,
-		NULL,
-		NULL,
-		MonUniqueClearCounter,
-		MonUniqueRollName,
-		NULL,
-		NULL,
-		NULL,
-		NULL,
-		NULL,
-		NULL,
-		NULL,
-		NULL,
-		NULL,
-		NULL,
-		NULL,
-		NULL,
-		NULL,
-		MonUniqueAddTeleportSkill,
-		NULL,
-		NULL,
-		NULL,
-		NULL,
-		NULL,
-	},
-	{
-		{ NULL, NULL, NULL, NULL, NULL },
-		{ NULL, NULL, NULL, NULL, NULL },
-		{ NULL, NULL, NULL, NULL, NULL },
-		{ NULL, NULL, NULL, NULL, NULL },
-		{ NULL, NULL, NULL, NULL, NULL },
-		{ NULL, NULL, NULL, NULL, NULL },
-		{ NULL, MonUniqueCreateRatesForUnique, NULL, NULL, NULL },
-		{ NULL, NULL, NULL, NULL, NULL },
-		{ NULL, NULL, NULL, NULL, NULL },
-		{ NULL, NULL, MonUniqueSpawnCorpseExplodeFire, NULL, NULL },
-		{ NULL, NULL, MonUniqueSpawnDeathMissiles, NULL, NULL },
-		{ NULL, NULL, MonUniqueUpdateDeathAndDead, NULL, NULL },
-		{ NULL, NULL, NULL, NULL, NULL },
-		{ NULL, NULL, NULL, NULL, NULL },
-		{ NULL, NULL, NULL, NULL, NULL },
-		{ NULL, NULL, NULL, NULL, NULL },
-		{ NULL, MonUniqueCreateFixedRates, NULL, NULL, NULL },
-		{ NULL, NULL, MonUniqueSpawnLightMissiles, MonUniqueSpawnLightOnHit, NULL },
-		{ NULL, NULL, MonUniqueSpawnDeathMissiles, NULL, NULL },
-		{ NULL, NULL, NULL, NULL, NULL },
-		{ NULL, NULL, MonUniqueSpawnBugLightning, NULL, NULL },
-		{ NULL, NULL, NULL, NULL, NULL },
-		{ NULL, MonUniqueStartQuestDeathFx, NULL, NULL, NULL },
-		{ MonUniqueSpawnLightMissiles, NULL, NULL, NULL, NULL },
-		{ NULL, NULL, NULL, NULL, NULL },
-		{ NULL, NULL, NULL, NULL, NULL },
-		{ NULL, NULL, NULL, NULL, NULL },
-		{ NULL, NULL, NULL, NULL, NULL },
-		{ NULL, NULL, NULL, NULL, NULL },
-		{ NULL, NULL, NULL, NULL, MonUniqueSpawnSideMissiles },
-		{ NULL, NULL, NULL, NULL, NULL },
-		{ NULL, NULL, MonUniqueSpawnFireExplosion, NULL, NULL },
-	},
-	{
-		0, 0,
-		0, 0,
-		0, 3205,
-		3206, 3207,
-		3208, 3209,
-		0, 0,
-		0, 0,
-		0, 0,
-		0, 3211,
-		3210, 0,
-		0, 0,
-		0, 0,
-		3217, 3212,
-		3214, 3213,
-		3215, 3216,
-		3218, 0,
-	},
+	{ NULL, NULL, NULL, NULL, NULL },
+	{ NULL, NULL, NULL, NULL, NULL },
+	{ NULL, NULL, NULL, NULL, NULL },
+	{ NULL, NULL, NULL, NULL, NULL },
+	{ NULL, NULL, NULL, NULL, NULL },
+	{ NULL, NULL, NULL, NULL, NULL },
+	{ NULL, MonUniqueCreateRatesForUnique, NULL, NULL, NULL },
+	{ NULL, NULL, NULL, NULL, NULL },
+	{ NULL, NULL, NULL, NULL, NULL },
+	{ NULL, NULL, MonUniqueSpawnCorpseExplodeFire, NULL, NULL },
+	{ NULL, NULL, MonUniqueSpawnDeathMissiles, NULL, NULL },
+	{ NULL, NULL, MonUniqueUpdateDeathAndDead, NULL, NULL },
+	{ NULL, NULL, NULL, NULL, NULL },
+	{ NULL, NULL, NULL, NULL, NULL },
+	{ NULL, NULL, NULL, NULL, NULL },
+	{ NULL, NULL, NULL, NULL, NULL },
+	{ NULL, MonUniqueCreateFixedRates, NULL, NULL, NULL },
+	{ NULL, NULL, MonUniqueSpawnLightMissiles, MonUniqueSpawnLightOnHit, NULL },
+	{ NULL, NULL, MonUniqueSpawnDeathMissiles, NULL, NULL },
+	{ NULL, NULL, NULL, NULL, NULL },
+	{ NULL, NULL, MonUniqueSpawnBugLightning, NULL, NULL },
+	{ NULL, NULL, NULL, NULL, NULL },
+	{ NULL, MonUniqueStartQuestDeathFx, NULL, NULL, NULL },
+	{ MonUniqueSpawnLightMissiles, NULL, NULL, NULL, NULL },
+	{ NULL, NULL, NULL, NULL, NULL },
+	{ NULL, NULL, NULL, NULL, NULL },
+	{ NULL, NULL, NULL, NULL, NULL },
+	{ NULL, NULL, NULL, NULL, NULL },
+	{ NULL, NULL, NULL, NULL, NULL },
+	{ NULL, NULL, NULL, NULL, MonUniqueSpawnSideMissiles },
+	{ NULL, NULL, NULL, NULL, NULL },
+	{ NULL, NULL, MonUniqueSpawnFireExplosion, NULL, NULL },
+};
+static WORD sgawUniqueModName[NUM_UNIQUEMODS] =
+{
+	0, 0,
+	0, 0,
+	0, 3205,
+	3206, 3207,
+	3208, 3209,
+	0, 0,
+	0, 0,
+	0, 0,
+	0, 3211,
+	3210, 0,
+	0, 0,
+	0, 0,
+	3217, 3212,
+	3214, 3213,
+	3215, 3216,
+	3218, 0,
 };
 
 CMONUNIQUE * __fastcall MonUniqueCreateRecord(void)
@@ -290,13 +285,13 @@ void __fastcall MonUniqueApplyMods(UNIT *ptUnit)
 		fUnique = MonsterTestDataFlag(ptMonData, 1) != 0;
 		for (i = 0; i < 4; i++)
 		{
-			pfnMod = sgtUniqueMods.sgapfnUniqueMod[adwFirst[i]];
+			pfnMod = sgapfnUniqueMod[adwFirst[i]];
 			if (pfnMod)
 				pfnMod(ptUnit, adwFirst[i], fUnique);
 		}
 		for (i = 0; i < 9; i++)
 		{
-			pfnMod = sgtUniqueMods.sgapfnUniqueMod[ptUnique->adwMods[i]];
+			pfnMod = sgapfnUniqueMod[ptUnique->adwMods[i]];
 			if (pfnMod)
 				pfnMod(ptUnit, ptUnique->adwMods[i], fUnique);
 		}
@@ -668,7 +663,7 @@ static void __fastcall MonUniqueRunModColumn(UNIT *ptUnit, UNIT *ptMissile, DWOR
 		for (i = 0; i < 9; i++)
 		{
 			eMod = ptUnique->adwMods[i];
-			pfnMod = sgtUniqueMods.spfnUniqueModMode[eMod][dwColumn];
+			pfnMod = spfnUniqueModMode[eMod][dwColumn];
 			if (pfnMod)
 				pfnMod(ptUnit, eMod, fUnique);
 		}
@@ -677,12 +672,12 @@ static void __fastcall MonUniqueRunModColumn(UNIT *ptUnit, UNIT *ptMissile, DWOR
 	for (i = 0; i < 9; i++)
 	{
 		eMod = ptUnique->adwMods[i];
-		pfnMod = sgtUniqueMods.spfnUniqueModMode[eMod][MODE_MISSILEFIRE];
+		pfnMod = spfnUniqueModMode[eMod][MODE_MISSILEFIRE];
 		if (pfnMod)
 		{
-#line 796
+#line 798
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnMod), "spfnUniqueModMode[eMod][MODE_MISSILEFIRE]");
-			sgtUniqueMods.spfnUniqueModMode[eMod][MODE_MISSILEFIRE](ptMissile, eMod, fUnique);
+			spfnUniqueModMode[eMod][MODE_MISSILEFIRE](ptMissile, eMod, fUnique);
 		}
 	}
 }
@@ -734,7 +729,7 @@ void __fastcall MonUniqueWriteModsText(UNIT *ptUnit, WORD *pwszText, int nMax)
 	for (i = 0; i < 9; i++)
 	{
 		eMod = ptUnique->adwMods[i];
-		if (sgtUniqueMods.sgawUniqueModName[eMod])
+		if (sgawUniqueModName[eMod])
 		{
 			if (i && nLength + 1 < nMax - 1)
 			{
@@ -744,7 +739,7 @@ void __fastcall MonUniqueWriteModsText(UNIT *ptUnit, WORD *pwszText, int nMax)
 			}
 			if (nLength < nMax - 1)
 			{
-				pwszName = (const WORD *)D2LangStrGetStringByIndex(sgtUniqueMods.sgawUniqueModName[eMod]);
+				pwszName = (const WORD *)D2LangStrGetStringByIndex(sgawUniqueModName[eMod]);
 				if (D2LangUnicodestrlen(pwszName) + nLength < nMax - 1)
 				{
 					nLength += D2LangUnicodestrlen(pwszName);

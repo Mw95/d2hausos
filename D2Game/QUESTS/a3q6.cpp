@@ -507,7 +507,7 @@ void __fastcall A3Q6UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 	pqParam->hEventUnit->dwDropItemCode = A3Q6_CODE_MSS;
 	for (i = 0; i < pQuestRecord->nCreditedPlayers; i++)
 	{
-		if (ITEMSDropFromUnit(pqParam->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 44, FALSE))
+		if (ITEMSDropFromUnit(pqParam->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 57, FALSE))
 		{
 			pQuestRecord->bMssDropped = 1;
 			pQuestRecord->nMssDropped++;

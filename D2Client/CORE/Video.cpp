@@ -97,7 +97,6 @@ void __fastcall VideoPlay(int VideoId)
 {
 	char szPath[260];
 	char szName[260];
-	char szLocale[4];
 	DWORD dwMode;
 
 #line 181
@@ -129,6 +128,8 @@ void __fastcall VideoPlay(int VideoId)
 	}
 	if (gatVideos[VideoId].fLocal)
 	{
+		char szLocale[4];
+
 		D2LangStrGetLanguageName(szLocale, 0);
 		sprintf(szPath, "%s\\video\\%s\\%s", "DATA\\LOCAL", szLocale, szName);
 	}
@@ -144,6 +145,15 @@ void __fastcall VideoPlay(int VideoId)
 	FogErrorManagerLog("switch to video cd %d\n", GetTickCount());
 	if (D2WinArchiveOpenCinematicsDisc(DiscAskCinematics, FALSE))
 	{
+		if (gatVideos[VideoId].fLocal)
+		{
+			HANDLE hFile;
+
+			if (StormSFileOpenFileEx(0, szPath, 0, &hFile))
+				StormSFileCloseFile(hFile);
+			else
+				sprintf(szPath, "%s\\video\\%s\\%s", "DATA\\LOCAL", "ENG", szName);
+		}
 		sgbVideoPlaying = TRUE;
 		DWallStopCover();
 		UIChangeState(18, 0, 0);

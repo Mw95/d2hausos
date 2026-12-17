@@ -489,7 +489,7 @@ void __fastcall SoundHdrLoadWave(int eSound, BOOL fWait, BOOL fRecent)
 		return;
 	}
 #line 699
-	hAsync = (DWORD)FogAsyncDataLoad(0, szFilename, 1, 0, -1, 0, 0, D2_THIS_FILE, __LINE__);
+	hAsync = (DWORD)FogAsyncDataLoad(0, szFilename, 1, 0, -1, 0, 0, -2, D2_THIS_FILE, __LINE__);
 	ptHeader->dwAsyncHandle = hAsync;
 	if (!ptHeader->dwAsyncHandle)
 		return;

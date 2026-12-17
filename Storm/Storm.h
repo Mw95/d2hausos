@@ -6,20 +6,20 @@
 
 extern "C"
 {
-__declspec(dllimport) int __cdecl strncmp(const char *psz1, const char *psz2, unsigned int nCount);
-__declspec(dllimport) int __cdecl _strnicmp(const char *psz1, const char *psz2, unsigned int nCount);
-__declspec(dllimport) int __cdecl _stricmp(const char *psz1, const char *psz2);
-__declspec(dllimport) int __cdecl vsprintf(char *pszDest, const char *pszFormat, va_list pArgs);
-__declspec(dllimport) char *__cdecl strpbrk(const char *pszString, const char *pszCharSet);
-__declspec(dllimport) int __cdecl _vsnprintf(char *pszDest, unsigned int nCount, const char *pszFormat, va_list pArgs);
-__declspec(dllimport) char *__cdecl _strupr(char *pszString);
+int __cdecl strncmp(const char *psz1, const char *psz2, unsigned int nCount);
+int __cdecl _strnicmp(const char *psz1, const char *psz2, unsigned int nCount);
+int __cdecl _stricmp(const char *psz1, const char *psz2);
+int __cdecl vsprintf(char *pszDest, const char *pszFormat, va_list pArgs);
+char *__cdecl strpbrk(const char *pszString, const char *pszCharSet);
+int __cdecl _vsnprintf(char *pszDest, unsigned int nCount, const char *pszFormat, va_list pArgs);
+char *__cdecl _strupr(char *pszString);
 int __cdecl _purecall(void);
-__declspec(dllimport) void *__cdecl memmove(void *pDest, const void *pSource, unsigned int nCount);
-__declspec(dllimport) char *__cdecl strstr(const char *pszString, const char *pszFind);
-__declspec(dllimport) long __cdecl strtol(const char *pszString, char **ppszEnd, int nBase);
-__declspec(dllimport) unsigned long __cdecl strtoul(const char *pszString, char **ppszEnd, int nBase);
-__declspec(dllimport) char *__cdecl setlocale(int nCategory, const char *pszLocale);
-__declspec(dllimport) void __cdecl qsort(void *pBase, unsigned int nCount, unsigned int nWidth, int (__cdecl *pfnCompare)(const void *p1, const void *p2));
+void *__cdecl memmove(void *pDest, const void *pSource, unsigned int nCount);
+char *__cdecl strstr(const char *pszString, const char *pszFind);
+long __cdecl strtol(const char *pszString, char **ppszEnd, int nBase);
+unsigned long __cdecl strtoul(const char *pszString, char **ppszEnd, int nBase);
+char *__cdecl setlocale(int nCategory, const char *pszLocale);
+void __cdecl qsort(void *pBase, unsigned int nCount, unsigned int nWidth, int (__cdecl *pfnCompare)(const void *p1, const void *p2));
 double __cdecl pow(double dX, double dY);
 void __cdecl _CIpow(void);
 void __cdecl _ftol(void);

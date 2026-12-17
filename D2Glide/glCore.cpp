@@ -42,6 +42,7 @@ static int sgnBoards = 0;
 static BOOL sgfWindowOpen = 0;
 static BOOL sgfInitialized = 0;
 static BOOL sgfInCutscene = 0;
+static int sgnContrast = 0;
 static int sgnColorMode = 0;
 static int sgnAlphaMode = 0;
 static int sgnFilterMode = 0;
@@ -71,7 +72,7 @@ BOOL __cdecl GlideDetectBoards(void)
 
 BOOL __fastcall GlideSetup(GLDRAWCTX *ptDrawCtx, GLBLITTABLE *ptBlitTable)
 {
-#line 453
+#line 475
 	D2ASSERT(!sgfInitialized);
 	gptDrawCtx = ptDrawCtx;
 	sgptBlitTable = ptBlitTable;
@@ -92,7 +93,7 @@ BOOL __fastcall GlideSetup(GLDRAWCTX *ptDrawCtx, GLBLITTABLE *ptBlitTable)
 	GlideWallStartup();
 	GlideFloorGridInit();
 	GlideSmackStartup();
-#line 494
+#line 516
 	pcsPause = (CRITICAL_SECTION *)D2ALLOC2(sizeof(CRITICAL_SECTION));
 	InitializeCriticalSection(pcsPause);
 	return TRUE;
@@ -115,7 +116,7 @@ static void __cdecl GlideShutdownAtExit(void)
 	if (pcsPause)
 	{
 		DeleteCriticalSection(pcsPause);
-#line 546
+#line 568
 		D2FREE2(pcsPause);
 		pcsPause = NULL;
 	}
@@ -210,7 +211,7 @@ static BOOL __fastcall GlideOpenWindow(HWND hWnd, int nResolution)
 	int nTmu;
 	int i;
 
-#line 136
+#line 142
 	D2ASSERT(!sgfWindowOpen);
 	GlideCreateDebugFont();
 	fResult = FALSE;
@@ -422,7 +423,7 @@ void __cdecl GlideFlushCaches(void)
 
 void __fastcall GlideSetSuspended(HWND hWnd, int nResolution, BOOL fSuspend)
 {
-#line 677
+#line 707
 	D2ASSERT(pcsPause);
 	EnterCriticalSection(pcsPause);
 	if (fSuspend)
@@ -447,27 +448,27 @@ static __inline void GlideLoadGamma(int nGamma)
 	DWORD *pdwTable;
 	int nEntries;
 	int nBits;
-	int nMax;
-	int nValue;
-	int i;
+	float fGamma;
 
-	if (!grGet(5, 4, &nEntries))
-		return;
-	if (!grGet(42, 4, &nBits))
-		return;
-	nMax = (1 << nBits) - 1;
-#line 810
-	pdwTable = (DWORD *)StormSMemAlloc(nEntries * sizeof(DWORD), D2_THIS_FILE, __LINE__, 0);
-	for (i = 0; i < nEntries; i++)
+	if (sgnContrast > 0)
 	{
-		nValue = i * nMax * nGamma / ((nEntries - 1) * 100);
-		if (nValue >= nMax)
-			nValue = nMax;
-		pdwTable[i] = nValue;
+		if (!grGet(5, 4, &nEntries))
+			return;
+		if (!grGet(42, 4, &nBits))
+			return;
+#line 843
+		pdwTable = (DWORD *)StormSMemAlloc(nEntries * sizeof(DWORD), D2_THIS_FILE, __LINE__, 0);
+		FogGammaBuildRamp(nGamma, pdwTable, (double)sgnContrast, 4, nEntries, (1 << nBits) - 1);
+		grLoadGammaTable(nEntries, pdwTable, pdwTable, pdwTable);
+#line 854
+		StormSMemFree(pdwTable, D2_THIS_FILE, __LINE__, 0);
 	}
-	grLoadGammaTable(nEntries, pdwTable, pdwTable, pdwTable);
-#line 821
-	StormSMemFree(pdwTable, D2_THIS_FILE, __LINE__, 0);
+	else
+	{
+		fGamma = (float)nGamma * GL_GAMMA_SCALE;
+		GL_FLOAT_STORE(fGamma);
+		guGammaCorrectionRGB(fGamma, fGamma, fGamma);
+	}
 }
 
 BOOL __fastcall GlideRestart(void)
@@ -513,7 +514,7 @@ BOOL __fastcall GlideBeginFrame(void)
 	if (gfSuspended)
 		return FALSE;
 	sgfInFrame = TRUE;
-#line 771
+#line 801
 	D2ASSERT(pcsPause);
 	EnterCriticalSection(pcsPause);
 	grBufferClear(0, 0, 0);
@@ -542,7 +543,7 @@ BOOL __cdecl GlideHasGamma(void)
 
 BOOL __cdecl GlideEndFrame(void)
 {
-#line 845
+#line 918
 	D2ASSERT(pcsPause);
 	LeaveCriticalSection(pcsPause);
 	sgfInFrame = FALSE;
@@ -650,10 +651,16 @@ BOOL __cdecl GlideAlwaysFalse(void)
 
 BOOL __fastcall GlideGetFrameOpenQuery(int nQuery, DWORD *pdwValue)
 {
-	if (nQuery != 10)
-		return FALSE;
-	*pdwValue = sgfInFrame;
-	return TRUE;
+	switch (nQuery)
+	{
+	case 10:
+		*pdwValue = sgfInFrame;
+		return TRUE;
+	case 11:
+		sgnContrast = (int)pdwValue;
+		return TRUE;
+	}
+	return FALSE;
 }
 
 void __fastcall GlideSetTexCombine(DWORD nMode)

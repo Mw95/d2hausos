@@ -55,7 +55,7 @@ struct Unicode
 		{ return (const WORD *)D2LangUnicodestrstr(pwszStr, pwszSub); }
 	static const Unicode *strstr(const Unicode *pwszStr, const WORD *pwszSub)
 		{ return (const Unicode *)D2LangUnicodestrstr(pwszStr, pwszSub); }
-	__declspec(dllimport) static const Unicode * __fastcall strstr(const Unicode *pwszStr, const Unicode *pwszSub);
+	__declspec(dllimport) static Unicode * __fastcall strstr(const Unicode *pwszStr, const Unicode *pwszSub);
 	__declspec(dllimport) static Unicode * __fastcall strchr(const Unicode *pwszStr, Unicode wCh);
 	__declspec(dllimport) static Unicode * __fastcall toUnicode(Unicode *pwszDest, const char *pszSrc, int nCount);
 	__declspec(dllimport) static Unicode * __fastcall win2Unicode(Unicode *pwszDest, const char *pszSrc, int nCount);

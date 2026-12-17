@@ -136,7 +136,7 @@ void __fastcall SUnitMsgSendUnit(GAME *ptGame  , UNIT *hUnit , CLIENT *ptClient 
 		{
 			pInventory = hUnit->ptInventory;
 			hPlayer = SUnitFind(ptGame, UNIT_PLAYER, D2CommonINVENTORYGetOwnerId(pInventory));
-#line 143
+#line 152
 			D2ASSERT(hPlayer);
 			SCmdSendCorpseOwner(ptClient, hPlayer, hUnit, (hUnit->dwFlags >> 12) & 1);
 		}
@@ -261,7 +261,7 @@ sendtwo:
 			adwSent[nState / 32] |= 1 << (nState % 32);
 	}
 	pcdwStatesChanged = D2CommonStatsUnitGetChangedFlags(hUnit);
-#line 309
+#line 323
 	D2ASSERT(pcdwStatesChanged);
 	for (i = 0; i < (NUM_STATES + 31) / 32; i++)
 	{
@@ -287,9 +287,9 @@ void __fastcall SUnitMsgSendOverlay(UNIT *hUnit  , CLIENT *ptClient )
 	dwValue = D2CommonStatsListGetValueB(hList, 178);
 	nOverlay = dwValue & 255;
 	nFrames = (int)dwValue >> 8;
-#line 356
+#line 370
 	D2ASSERT(nOverlay >= 0 && nOverlay < NUM_OVERLAY_CLASSES);
-#line 359
+#line 373
 	D2ASSERT(nFrames < 256);
 	SCmdSendOverlay(ptClient, (BYTE)hUnit->eType, hUnit->dwId, (BYTE)nOverlay, (BYTE)nFrames);
 }
@@ -318,11 +318,12 @@ void __fastcall SUnitMsgSendChat(UNIT *hUnit  , CLIENT *ptClient )
 		if (PlayerListTestFlag(hUnit, hPlayer, PLAYERLIST_2))
 			return;
 	}
+	tChatData.bCmd = S2C_CHAT_MESSAGE;
 	tChatData.dwId = hUnit->dwId;
 	tChatData.bType = (BYTE)hUnit->eType;
-	tChatData.bCmd = S2C_CHAT_MESSAGE;
 	tChatData.szName[0] = 0;
 	tChatData.bKind = 5;
+	tChatData.field_02 = D2CommonChatNodeGetMessageByte(hChatNode);
 	for (i = 0; i < (int)(sizeof(tChatData.bCustomText) / sizeof(DWORD)); i++)
 		((DWORD *)tChatData.bCustomText)[i] = 0;
 	D2CommonChatNodeCopyString(hChatNode, tChatData.bCustomText);

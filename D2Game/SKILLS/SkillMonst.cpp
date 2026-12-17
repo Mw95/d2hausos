@@ -973,7 +973,7 @@ void __fastcall SkillsMonstRevive(GAME *ptGame, UNIT *hUnit)
 	int nLife;
 	DWORD *padwRegions;
 
-#line 1168
+#line 1178
 	D2ASSERT(UnitGetType (hUnit) == UNIT_MONSTER);
 	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
 	nLife = D2CommonStatsUnitGetBaseValue(hUnit, 7);
@@ -1073,7 +1073,7 @@ BOOL __fastcall SkillsPrimeBolt(GAME *ptGame, UNIT *hUnit, int nLevel)
 		tCreateMissile.dwModifyArg = (DWORD)i;
 		if (SkillsGetTargetSpot(ptGame, hUnit, &tCreateMissile.nDX, &tCreateMissile.nDY))
 		{
-#line 1309
+#line 1319
 			D2ASSERT(tCreateMissile.nDX && tCreateMissile.nDY);
 			MissilesCreate(ptGame, &tCreateMissile);
 		}
@@ -1419,6 +1419,7 @@ void __fastcall SkillsDiabWallModify(UNIT *hMissile, DWORD dwIndex)
 	{
 		nRange = 77;
 		D2CommonMissileSetRange(hMissile, nRange);
+		D2CommonMissileSetRangeLeft(hMissile, nRange);
 	}
 	ptPath = hMissile->ptPath;
 	D2CommonSeedSet(&hMissile->tSeed, D2CommonPathGetTargetXRaw((DWORD)ptPath) + dwIndex);
@@ -2010,14 +2011,14 @@ static MONSTERSKILLCHART sgptSkillChart[NUM_MONSTER_SKILLS] =
 
 BOOL __fastcall SkillsMonstStart(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nLevel)
 {
-#line 2462
+#line 2473
 	D2ASSERT(nSkillId >= SKILL_MONSTER_START);
-#line 2463
+#line 2474
 	D2ASSERT(nSkillId - SKILL_MONSTER_START < NUM_MONSTER_SKILLS);
 	if (!SkillsHasMana(hUnit))
 		return FALSE;
 	if (sgptSkillChart[nSkillId - SKILL_MONSTER_START].pfnStart) {
-#line 2468
+#line 2479
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptSkillChart[nSkillId - SKILL_MONSTER_START].pfnStart), "sgptSkillChart [nSkillId - SKILL_MONSTER_START].pfnStart");
 		if (sgptSkillChart[nSkillId - SKILL_MONSTER_START].pfnStart(ptGame, hUnit, nLevel)) {
 			SkillsUseMana(hUnit);
@@ -2028,12 +2029,12 @@ BOOL __fastcall SkillsMonstStart(GAME *ptGame, UNIT *hUnit, int nSkillId  , int 
 
 BOOL __fastcall SkillsMonstUse(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nLevel)
 {
-#line 2482
+#line 2493
 	D2ASSERT(nSkillId >= SKILL_MONSTER_START);
-#line 2483
+#line 2494
 	D2ASSERT(nSkillId - SKILL_MONSTER_START < NUM_MONSTER_SKILLS);
 	if (sgptSkillChart[nSkillId - SKILL_MONSTER_START].pfnUse) {
-#line 2486
+#line 2497
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptSkillChart[nSkillId - SKILL_MONSTER_START].pfnUse), "sgptSkillChart [nSkillId - SKILL_MONSTER_START].pfnUse");
 		if (sgptSkillChart[nSkillId - SKILL_MONSTER_START].pfnUse(ptGame, hUnit, nLevel)) {
 			if (!sgptSkillChart[nSkillId - SKILL_MONSTER_START].pfnStart)

@@ -55,13 +55,13 @@ static inline MONSTERDATA *MonsterAIAlloc(GAME *ptGame)
 	return ptMonster;
 }
 
-static inline void MonsterAIFree(GAME *ptGame, MONSTERDATA *ptMonster)
+extern void MonsterAIFree(GAME *ptGame, MONSTERDATA *ptMonster); __inline void MonsterAIFree(GAME *ptGame, MONSTERDATA *ptMonster)
 {
 #line 78
 	D2FREEPOOL(ptGame->pMemPool, ptMonster);
 }
 
-static inline THREATNODE **MonsterAIThreatListNew(GAME *ptGame)
+extern THREATNODE **MonsterAIThreatListNew(GAME *ptGame); __inline THREATNODE **MonsterAIThreatListNew(GAME *ptGame)
 {
 	THREATNODE **pptThreats;
 
@@ -136,9 +136,9 @@ void __fastcall MonsterAIPetInit(GAME *ptGame, UNIT *hPlayer, UNIT *hPet, MONPET
 	if (!hPlayer || !hPet || !ptDesc || UnitGetType(hPlayer) != UNIT_PLAYER)
 		return;
 	hPet->dwFlags0 |= 67240448;
-	SUnitSetAlignment(hPet, 0);
+	SUnitSetAlignment(hPet, 0, TRUE);
 	TargetsAddToList(ptGame, hPet, 0, hPlayer->nTargetListNo);
-	hOld = PlayerPetsFind(ptGame, hPlayer, PETTYPE_HIRELING);
+	hOld = PlayerPetsFind(ptGame, hPlayer, PETTYPE_HIRELING, 1);
 	if (hOld)
 	{
 		AiSetOwner(ptGame, hOld, (DWORD)-1, 1, 0, 0);
@@ -218,7 +218,7 @@ void __fastcall MonsterAIPetLevelUp(GAME *ptGame, UNIT *hPlayer)
 	D2ASSERT(hPlayer);
 #line 298
 	D2ASSERT(UnitGetType (hPlayer) == UNIT_PLAYER);
-	hPet = PlayerPetsFind(ptGame, hPlayer, PETTYPE_HIRELING);
+	hPet = PlayerPetsFind(ptGame, hPlayer, PETTYPE_HIRELING, 0);
 	if (!hPet)
 		return;
 	nPlayerLevel = D2CommonStatsUnitGetValue(hPlayer, 12);
@@ -338,6 +338,14 @@ BOOL __fastcall MonsterAIThreatAcked(UNIT *hMonster, UNIT *hUnit)
 	return FALSE;
 }
 
+static __inline void MonsterAIResetMonsterInteract(UNIT *hUnit)
+{
+	DWORD dwType, dwUnitId;
+
+	if (SUnitGetInteract(hUnit, &dwType, &dwUnitId) && dwType == UNIT_MONSTER)
+		SUnitResetInteract(hUnit);
+}
+
 void __fastcall MonsterAIDropThreat(GAME *ptGame, UNIT *hUnit, UNIT *hMonster, THREATNODE **pptThreats)
 {
 	THREATNODE *ptPrev;
@@ -355,8 +363,8 @@ void __fastcall MonsterAIDropThreat(GAME *ptGame, UNIT *hUnit, UNIT *hMonster, T
 				*pptThreats = ptNode->ptNext;
 			else
 				ptPrev->ptNext = ptNode->ptNext;
-			SUnitResetInteract(hUnit);
-#line 620
+			MonsterAIResetMonsterInteract(hUnit);
+#line 625
 			D2FREEPOOL(ptGame->pMemPool, ptNode);
 			if (!*pptThreats)
 				A2Q3Nothing(ptGame, hMonster);
@@ -368,8 +376,8 @@ void __fastcall MonsterAIDropThreat(GAME *ptGame, UNIT *hUnit, UNIT *hMonster, T
 				*pptThreats = ptNode->ptNext;
 			else
 				ptPrev->ptNext = ptNode->ptNext;
-			SUnitResetInteract(hUnit);
-#line 650
+			MonsterAIResetMonsterInteract(hUnit);
+#line 660
 			D2FREEPOOL(ptGame->pMemPool, ptNode);
 			return;
 		}
@@ -436,16 +444,16 @@ BOOL __fastcall MonsterAISetTargetCmd(UNIT *hMonster, int eTargetCmd, DWORD dwAr
 {
 	MONSTERDATA *ptMonster;
 
-#line 682
+#line 692
 	D2ASSERT(UnitGetType (hMonster) == UNIT_MONSTER);
 	if (!((MONSTATSTXT *)(D2CommonMonsterTblsGetStats(hMonster->dwClassId)))->bSwitch)
 		return FALSE;
-#line 690
+#line 700
 	D2ASSERT(hMonster);
 	ptMonster = ((MONSTERDATA *)(hMonster->uTypeData));
-#line 692
+#line 702
 	D2ASSERT(ptMonster);
-#line 693
+#line 703
 	D2ASSERT(eTargetCmd < NUM_MONSTERTARGETS);
 	ptMonster->eTargetCmd = eTargetCmd;
 	ptMonster->dwTargetCmdArg = dwArg;
@@ -456,10 +464,10 @@ int __fastcall MonsterAIGetTargetCmd(UNIT *hMonster)
 {
 	MONSTERDATA *ptMonster;
 
-#line 710
+#line 720
 	D2ASSERT(hMonster);
 	ptMonster = ((MONSTERDATA *)(hMonster->uTypeData));
-#line 712
+#line 722
 	D2ASSERT(ptMonster);
 	return ptMonster->eTargetCmd;
 }
@@ -468,10 +476,10 @@ DWORD __fastcall MonsterAIGetTargetCmdArg(UNIT *hMonster)
 {
 	MONSTERDATA *ptMonster;
 
-#line 725
+#line 735
 	D2ASSERT(hMonster);
 	ptMonster = ((MONSTERDATA *)(hMonster->uTypeData));
-#line 727
+#line 737
 	D2ASSERT(ptMonster);
 	return ptMonster->dwTargetCmdArg;
 }
@@ -480,12 +488,12 @@ void __fastcall MonsterAIClearTargetCmd(UNIT *hMonster)
 {
 	MONSTERDATA *ptMonster;
 
-#line 736
+#line 746
 	D2ASSERT(UnitGetType (hMonster) == UNIT_MONSTER);
-#line 742
+#line 752
 	D2ASSERT(hMonster);
 	ptMonster = ((MONSTERDATA *)(hMonster->uTypeData));
-#line 744
+#line 754
 	D2ASSERT(ptMonster);
 	ptMonster->eTargetCmd = 0;
 	ptMonster->dwTargetCmdArg = 0;
@@ -496,17 +504,17 @@ BOOL __fastcall MonsterAIThreatTold(UNIT *hMonster, UNIT *hUnit)
 	MONSTERDATA *ptMonster;
 	THREATNODE *ptNode;
 
-#line 761
+#line 771
 	D2ASSERT(hMonster);
 	ptMonster = ((MONSTERDATA *)(hMonster->uTypeData));
-#line 763
+#line 773
 	D2ASSERT(ptMonster);
 	for (ptNode = *ptMonster->pptThreats; ptNode; ptNode = ptNode->ptNext)
 	{
 		if (ptNode->hUnit == hUnit)
 			return ptNode->nState >= 1;
 	}
-#line 784
+#line 794
 	D2WARN("something really weird happened in MonsterRecivedClientAck");
 	return TRUE;
 }
@@ -519,7 +527,7 @@ void __fastcall MonsterAIClearThreats(GAME *ptGame, UNIT *hMonster, PFNTHREATCAL
 	THREATNODE *ptNext;
 
 	ptMonster = ((MONSTERDATA *)(hMonster->uTypeData));
-#line 793
+#line 803
 	D2ASSERT(ptMonster);
 	pptThreats = ptMonster->pptThreats;
 	for (ptNode = *pptThreats; ptNode; ptNode = ptNext)
@@ -529,7 +537,7 @@ void __fastcall MonsterAIClearThreats(GAME *ptGame, UNIT *hMonster, PFNTHREATCAL
 		SUnitResetInteract(ptNode->hUnit);
 		if (pfnCallback)
 			pfnCallback(ptNode->hUnit);
-#line 808
+#line 818
 		D2FREEPOOL(ptGame->pMemPool, ptNode);
 	}
 	*pptThreats = NULL;

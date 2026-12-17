@@ -18,6 +18,11 @@
 	((BOOL)D2gfxOrdinal10002((DWORD)(dwUnused1), (DWORD)(dwUnused2), (DWORD)(dwUnused3)))
 #endif
 
+#ifndef D2GfxQueryRenderer
+#define D2GfxQueryRenderer(nQuery, nValue) \
+	((int)D2gfxOrdinal10041((DWORD)(nQuery), (DWORD)(nValue)))
+#endif
+
 #ifndef D2GfxGetDisplayType
 #define D2GfxGetDisplayType() \
 	((int)((DWORD(__fastcall *)(void))D2gfxOrdinal10003)())

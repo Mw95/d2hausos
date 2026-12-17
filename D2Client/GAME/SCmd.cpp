@@ -204,36 +204,36 @@ SCMDSTRUCT sgatSCmds[NUM_SCMDS] =
 	{ SCmdOnTradeAnswer, 15, NULL },
 	{ SCmdOnNothing, 0, NULL },
 	{ SCmdOnUnitSound, 8, NULL },
-	{ SCmdOnItemSpawn, 66, NULL },
-	{ SCmdOnItemSpawnOnCursor, 66, NULL },
-	{ SCmdOnItemDrop, 66, NULL },
-	{ SCmdOnItemOnGround, 66, NULL },
-	{ SCmdOnItemToGrid, 66, NULL },
-	{ SCmdOnItemGridToCursor, 66, NULL },
-	{ SCmdOnItemToBodyLoc, 66, NULL },
-	{ SCmdOnItemSwapHands, 66, NULL },
-	{ SCmdOnItemBodyLocToCursor, 66, NULL },
-	{ SCmdOnItemBodyLocCursor, 66, NULL },
-	{ SCmdOnItemStatEmptyCursor, 66, NULL },
-	{ SCmdOnTradeUnitItem, 43, NULL },
-	{ SCmdOnTradeUnitItem, 43, NULL },
-	{ SCmdOnItemGridCursor, 66, NULL },
-	{ SCmdOnItemToBelt, 66, NULL },
-	{ SCmdOnItemBeltToCursor, 66, NULL },
-	{ SCmdOnItemBeltCursor, 66, NULL },
+	{ SCmdOnItemSpawn, 68, NULL },
+	{ SCmdOnItemSpawnOnCursor, 68, NULL },
+	{ SCmdOnItemDrop, 68, NULL },
+	{ SCmdOnItemOnGround, 68, NULL },
+	{ SCmdOnItemToGrid, 68, NULL },
+	{ SCmdOnItemGridToCursor, 68, NULL },
+	{ SCmdOnItemToBodyLoc, 68, NULL },
+	{ SCmdOnItemSwapHands, 68, NULL },
+	{ SCmdOnItemBodyLocToCursor, 68, NULL },
+	{ SCmdOnItemBodyLocCursor, 68, NULL },
+	{ SCmdOnItemStatEmptyCursor, 68, NULL },
+	{ SCmdOnTradeUnitItem, 45, NULL },
+	{ SCmdOnTradeUnitItem, 45, NULL },
+	{ SCmdOnItemGridCursor, 68, NULL },
+	{ SCmdOnItemToBelt, 68, NULL },
+	{ SCmdOnItemBeltToCursor, 68, NULL },
+	{ SCmdOnItemBeltCursor, 68, NULL },
 	{ SCmdOnItemStat, 11, NULL },
 	{ SCmdOnItemCursorFlag, 8, NULL },
 	{ SCmdOnItemFlag, 13, NULL },
-	{ SCmdOnItemBodyLocToGrid, 66, NULL },
+	{ SCmdOnItemBodyLocToGrid, 68, NULL },
 	{ SCmdOnCursorItemFree, 6, NULL },
-	{ SCmdOnItemToCursor, 66, NULL },
-	{ SCmdOnItemToSocket, 66, NULL },
+	{ SCmdOnItemToCursor, 68, NULL },
+	{ SCmdOnItemToSocket, 68, NULL },
 	{ SCmdOnNothingFirst, 13, NULL },
-	{ SCmdOnItemGridToBodyLoc, 66, NULL },
-	{ SCmdOnWornItemsRecount, 10, NULL },
-	{ SCmdOnWornItemsRetest, 10, NULL },
-	{ SCmdOnItemRemake, 66, NULL },
-	{ SCmdOnItemRemakeOnCursor, 66, NULL },
+	{ SCmdOnItemGridToBodyLoc, 68, NULL },
+	{ SCmdOnWornItemsRecount, 11, NULL },
+	{ SCmdOnWornItemsRetest, 11, NULL },
+	{ SCmdOnItemRemake, 68, NULL },
+	{ SCmdOnItemRemakeOnCursor, 68, NULL },
 	{ NULL, 0, NULL },
 	{ SCmdOnNothing, 16, SCmdOnUnitSkillOnUnit },
 	{ SCmdOnNothing, 15, SCmdOnUnitSkill },
@@ -480,7 +480,7 @@ int __fastcall SCmdGetPlayerActNum(void)
 	hRoom = UnitGetControlRoom();
 	if (hRoom)
 		return D2CommonDrlgGetActNum(0, D2CommonDungeonRoomGetLevelId(hRoom));
-#line 1512
+#line 1586
 	D2FATAL("Could not get act!");
 
 	return D2CommonDrlgGetActNum(0, D2CommonDungeonRoomGetLevelId(hRoom));
@@ -507,10 +507,16 @@ static void __fastcall SCmdOnGameLeave(BYTE *pbCmd)
 	if (gnGameType == 7 || gnGameType == 9)
 	{
 		if (!GameGetLeaveSent())
+		{
 			GameLeaveWithReason(8);
+			FogErrorManagerLog("[CONN]  Host in open game has quit");
+		}
 	}
 	if (gnGameType == 2 || gnGameType == 3)
+	{
 		GameLeaveWithReason(7);
+		FogErrorManagerLog("[CONN]  Received unexpected end-game message");
+	}
 	sgfLeave = TRUE;
 }
 
@@ -520,7 +526,7 @@ static void __fastcall SCmdOnRoomEnter(BYTE *pbCmd)
 	UNIT *ptPlayer;
 	DWORD hRoom; WORD wX = ptCmd->wX; WORD wY = ptCmd->wY;
 
-#line 1575
+#line 1656
 	D2ASSERT(ghAct);
 	ptPlayer = UnitGetPlayer();
 	hRoom = ptPlayer ? D2CommonUnitGetPathRoom(ptPlayer) : 0;
@@ -533,7 +539,7 @@ static void __fastcall SCmdOnRoomLeave(BYTE *pbCmd)
 	UNIT *ptPlayer;
 	DWORD hRoom; WORD wX = ptCmd->wX; WORD wY = ptCmd->wY;
 
-#line 1595
+#line 1676
 	D2ASSERT(ghAct);
 	ptPlayer = UnitGetPlayer();
 	hRoom = ptPlayer ? D2CommonUnitGetPathRoom(ptPlayer) : 0;
@@ -786,7 +792,7 @@ static void __fastcall SCmdOnUnitOverlay(BYTE *pbCmd)
 	ptUnit = UnitGetFromId(dwId, ptCmd->bType);
 	if (!ptUnit)
 		return;
-#line 2156
+#line 2237
 	D2ASSERT(ptCmd->bOverlay < NUM_OVERLAY_CLASSES);
 	UnitAddOverlay(ptUnit, ptCmd->bOverlay, ptCmd->bFrames);
 }
@@ -863,7 +869,7 @@ static void __fastcall SCmdOnUnitPlace(BYTE *pbCmd)
 		return;
 	if (D2CommonDungeonRoomIsNone(D2CommonUnitGetPathRoom(ptUnit)))
 	{
-#line 2277
+#line 2358
 		D2FATAL("Illegal packet in sSCmd_UnitWarpXY");
 	}
 	GameExtendLatenessGrace(3000);
@@ -877,7 +883,7 @@ static void __fastcall SCmdOnUnitModeData(UNIT *hUnit, BYTE *pbCmd)
 
 	if (hUnit == UnitGetPlayer())
 		return;
-#line 2312
+#line 2393
 	D2ASSERT(hUnit);
 	awPos[0] = *(WORD *)ptCmd->wX;
 	awPos[1] = *(WORD *)ptCmd->wY;
@@ -893,7 +899,7 @@ static void __fastcall SCmdOnUnitPositions(BYTE *pbCmd)
 	UNIT *ptUnit;
 	int i;
 
-#line 2332
+#line 2413
 	D2ASSERT(ptCmd->bNumUpdates != 0);
 	ptEntry = ptCmd->atUpdates;
 	for (i = 0; i < (int)ptCmd->bNumUpdates; i++)
@@ -937,7 +943,7 @@ static void __fastcall SCmdOnPlayerStatUpdate(BYTE *pbCmd)
 	nStat = -1;
 	bCmd = pbCmd[0];
 	hUnit = UnitGetControlUnit();
-#line 2414
+#line 2495
 	D2ASSERT(hUnit);
 	switch (bCmd)
 	{
@@ -1189,10 +1195,10 @@ static void __fastcall SCmdOnSkillValue(BYTE *pbCmd)
 		return;
 	wSkill = ptCmd->wSkillId;
 	hUnit = UnitGetFromId(ptCmd->dwId, UNIT_PLAYER);
-#line 2707
+#line 2788
 	D2ASSERT(hUnit);
 	hSkill = D2CommonSkillsFindByKey(hUnit, wSkill);
-#line 2710
+#line 2791
 	D2ASSERT(hSkill);
 	D2CommonSkillsSetNodeCount(hSkill, ptCmd->field_09);
 }
@@ -1526,11 +1532,11 @@ static void __fastcall SCmdOnEnvCycle(BYTE *pbCmd)
 	DWORD dwCycle = ptCmd->dwCycle;
 	DWORD dwAngle = ptCmd->dwAngle;
 
-#line 3271
+#line 3420
 	D2ASSERT(ghAct);
 	D2CommonEnvSetCycle(ghAct, UnitGetControlRoom(), dwCycle, dwAngle, ptCmd->bAlt);
 }
-#line 3242
+#line 3391
 
 static void __fastcall SCmdOnQuestMessage(BYTE *pbCmd)
 {
@@ -1700,7 +1706,7 @@ static void __fastcall SCmdOnPlayerInfoValue(BYTE *pbCmd)
 	DWORD dwBits = ptCmd->field_01;
 
 	hUnit = UnitGetControlUnit();
-#line 3579
+#line 3730
 	D2ASSERT(hUnit);
 	D2CommonUnitSetPlayerLevelBits(hUnit, dwBits);
 }
@@ -1710,7 +1716,7 @@ static void __fastcall SCmdOnPortalLevel(BYTE *pbCmd)
 	SCMD_59 tCmd;
 
 	tCmd = *(SCMD_59 *)pbCmd;
-#line 3591
+#line 3742
 	D2ASSERT(UnitGetControlUnit());
 	ObjectSetPortalInfo(&tCmd);
 }
@@ -2033,19 +2039,19 @@ static UNITPACKETS *SCmdGrowUnitPackets(UNIT *ptUnit)
 	ptGrown = UnitGetPackets(ptUnit);
 	if (!ptGrown)
 	{
-#line 4491
+#line 4648
 		ptGrown = (UNITPACKETS *)D2ALLOC2(sizeof(UNITPACKETS));
 		memset(ptGrown, 0, sizeof(UNITPACKETS));
 		UnitSetPackets(ptUnit, ptGrown);
 	}
 	nTotal = ptGrown->nTotal + 5;
-#line 4496
+#line 4653
 	pbData = (BYTE *)D2ALLOC2(nTotal * sgnMaxUnitPacketDataSize);
 	memset(pbData, 0, nTotal * sgnMaxUnitPacketDataSize);
 	if (ptGrown->pbData)
 	{
 		memcpy(pbData, ptGrown->pbData, ptGrown->nTotal * sgnMaxUnitPacketDataSize);
-#line 4500
+#line 4657
 		D2FREE2(ptGrown->pbData);
 	}
 	ptGrown->pbData = pbData;
@@ -2060,7 +2066,7 @@ static void SCmdQueueUnitPacket(UNIT *ptUnit, BYTE *pbPacket, int nSize)
 	ptPacket = UnitGetPackets(ptUnit);
 	if (!ptPacket || ptPacket->nUsed + 1 == ptPacket->nTotal)
 		ptPacket = SCmdGrowUnitPackets(ptUnit);
-#line 4516
+#line 4673
 	D2ASSERT(nSize <= sgnMaxUnitPacketDataSize);
 	memcpy(ptPacket->pbData + ptPacket->nUsed * sgnMaxUnitPacketDataSize, pbPacket, nSize);
 	ptPacket->nUsed++;
@@ -2094,11 +2100,11 @@ void __fastcall SCmdDispatch(BYTE *pbData, int nDataSize)
 		if (!D2NetGetServerMessageSize(pbBuffer, nDataSize, &nMsgSize))
 			return;
 		packetSize = nMsgSize;
-#line 4944
+#line 5101
 		D2ASSERT(bCmd < NUM_SCMDS);
 		nCmd = bCmd;
 		ptMsgStruct = &sgatSCmds[nCmd];
-#line 4951
+#line 5108
 		D2ASSERT((ptMsgStruct->nCmdSize == -1) || (packetSize == (ptMsgStruct->nCmdSize)));
 		if ((ptMsgStruct->nCmdSize == -1) || (packetSize == ptMsgStruct->nCmdSize))
 		{
@@ -2150,11 +2156,6 @@ void __fastcall SCmdDispatch(BYTE *pbData, int nDataSize)
 						UnitGetFromId(tWho.dwId, UNIT_MONSTER);
 				}
 				break;
-			case 32:
-				{
-					SCmdNothing((DWORD)pbBuffer, (DWORD)&tScratch);
-				}
-				break;
 			}
 			if (ptMsgStruct->pfProcess)
 				ptMsgStruct->pfProcess(pbBuffer);
@@ -2174,9 +2175,9 @@ void __fastcall SCmdFreeUnitPackets(UNIT *ptUnit)
 	ptPacket = UnitGetPackets(ptUnit);
 	if (!ptPacket)
 		return;
-#line 5147
+#line 5304
 	D2FREE2(ptPacket->pbData);
-#line 5148
+#line 5305
 	D2FREE2(ptPacket);
 	UnitSetPackets(ptUnit, NULL);
 }
@@ -2194,7 +2195,7 @@ void __fastcall SCmdProcessUnitPackets(UNIT *ptUnit)
 	ptPacket = UnitGetPackets(ptUnit);
 	if (!ptPacket)
 		return;
-#line 5162
+#line 5319
 	D2ASSERT(ptPacket->nUsed <= ptPacket->nTotal);
 	for (i = 0; i < ptPacket->nUsed; i++)
 	{
@@ -2203,12 +2204,12 @@ void __fastcall SCmdProcessUnitPackets(UNIT *ptUnit)
 			return;
 		packetSize = nMsgSize;
 		bCmd = pbPacket[0];
-#line 5174
+#line 5331
 		D2ASSERT(bCmd < NUM_SCMDS);
 		ptMsgStruct = &sgatSCmds[bCmd];
-#line 5177
+#line 5334
 		D2ASSERT((ptMsgStruct->nCmdSize == -1) || (packetSize == ptMsgStruct->nCmdSize));
-#line 5179
+#line 5336
 		D2ASSERT(ptMsgStruct->pfProcessUnit);
 		ptMsgStruct->pfProcessUnit(ptUnit, pbPacket);
 	}

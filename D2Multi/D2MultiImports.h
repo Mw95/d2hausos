@@ -40,13 +40,20 @@ extern "C" DWORD __cdecl D2MCPClientOrdinal10050(...);
 extern "C" DWORD __cdecl D2MCPClientOrdinal10052(...);
 extern "C" DWORD __cdecl D2MCPClientOrdinal10054(...);
 extern "C" void __stdcall D2MCPClientOrdinal10053(BOOL);
+extern "C" DWORD __stdcall D2MCPClientOrdinal10000(DWORD);
+extern "C" DWORD __cdecl D2MCPClientOrdinal10001(...);
+extern "C" DWORD __stdcall D2MCPClientOrdinal10009(DWORD);
+extern "C" void __stdcall D2MCPClientOrdinal10030(DWORD);
+extern "C" DWORD __cdecl D2MCPClientOrdinal10031(...);
+extern "C" DWORD __cdecl D2MCPClientOrdinal10055(...);
 extern "C" DWORD __fastcall D2MCPClientOrdinal10012(DWORD);
 extern "C" DWORD __fastcall D2MCPClientOrdinal10048(DWORD);
 extern "C" DWORD __fastcall D2MCPClientOrdinal10004(DWORD, WORD);
 extern "C" DWORD __fastcall D2MCPClientOrdinal10007(DWORD, WORD);
 extern "C" DWORD __fastcall D2MCPClientOrdinal10006(DWORD, WORD);
 extern "C" DWORD __fastcall D2MCPClientOrdinal10005(DWORD, DWORD, WORD);
-extern "C" DWORD __fastcall D2MCPClientOrdinal10027(BYTE);
+extern "C" DWORD __fastcall D2MCPClientOrdinal10027(BYTE, WORD);
+extern "C" DWORD __fastcall D2MCPClientOrdinal10059(const char *, DWORD);
 extern "C" DWORD __fastcall D2MCPClientOrdinal10049(DWORD);
 extern "C" DWORD __fastcall D2soundOrdinal10036(void);
 extern "C" DWORD __fastcall D2soundOrdinal10038(DWORD);
@@ -60,6 +67,9 @@ extern "C" DWORD __fastcall D2WinOrdinal10100(int, int, int, int, DWORD, DWORD, 
 extern "C" DWORD __fastcall D2WinOrdinal10102(DWORD);
 extern "C" DWORD __fastcall D2WinOrdinal10107(DWORD, DWORD);
 extern "C" DWORD __fastcall D2WinOrdinal10103(struct D2WINCONTROL *, BOOL);
+extern "C" DWORD __fastcall D2WinOrdinal10179(DWORD, DWORD, DWORD, DWORD);
+extern "C" DWORD __fastcall D2WinOrdinal10173(DWORD);
+extern "C" DWORD __fastcall D2WinOrdinal10175(DWORD);
 extern "C" DWORD __fastcall D2WinOrdinal10020(DWORD);
 extern "C" DWORD __stdcall D2WinOrdinal10009(DWORD, DWORD);
 extern "C" DWORD __fastcall D2WinOrdinal10021(DWORD, DWORD);
@@ -114,6 +124,7 @@ extern "C" DWORD __fastcall D2WinOrdinal10041(DWORD, DWORD);
 extern "C" BOOL __fastcall D2WinOrdinal10040(struct D2WINCONTROL *, const WORD *);
 extern "C" DWORD __fastcall D2WinOrdinal10057(DWORD);
 extern "C" DWORD __fastcall D2WinOrdinal10048(DWORD);
+extern "C" DWORD __fastcall D2WinOrdinal10051(DWORD);
 extern "C" DWORD __fastcall D2WinOrdinal10044(DWORD);
 extern "C" DWORD __fastcall D2WinOrdinal10045(DWORD);
 extern "C" DWORD __fastcall D2WinOrdinal10050(DWORD);
@@ -136,6 +147,8 @@ extern "C" DWORD __stdcall StormOrdinal426(DWORD, DWORD, DWORD, DWORD);
 
 #define D2LangStrDeleteTable() \
 	D2LangOrdinal10001()
+#define D2LangStrGetUseLanguage() \
+	((int)D2LangOrdinal10007())
 #define D2LangStrFormatUInt64SuffixRaw D2LangOrdinal10012
 #define D2LangStrGetStringByIndex(wStringId) \
 	((void *)D2LangOrdinal10004((WORD)(wStringId)))
@@ -193,6 +206,18 @@ extern "C" DWORD __stdcall StormOrdinal426(DWORD, DWORD, DWORD, DWORD);
 	D2MCPClientOrdinal10053((BOOL)(fReply))
 #define D2MCPClientToMCPSendQueueCancel() \
 	((BOOL)D2MCPClientOrdinal10054())
+#define D2MCPClientD2MCPConnect(ptConnect) \
+	((HANDLE)D2MCPClientOrdinal10000((DWORD)(ptConnect)))
+#define D2MCPClientD2MCPClose() \
+	D2MCPClientOrdinal10001()
+#define D2MCPClientToMCPSelectCharacter(pszName) \
+	((BOOL)D2MCPClientOrdinal10009((DWORD)(pszName)))
+#define D2MCPClientD2MCPSetSelectCharacterReply(f) \
+	D2MCPClientOrdinal10030((DWORD)(f))
+#define D2MCPClientD2MCPGetSelectCharacterReply() \
+	((BOOL)D2MCPClientOrdinal10031())
+#define D2MCPClientD2MCPGetThread() \
+	((HANDLE)D2MCPClientOrdinal10055())
 #define D2MCPClientD2MCPSetLadderCallback(pfn) \
 	D2MCPClientOrdinal10012((DWORD)(pfn))
 #define D2MCPClientD2MCPSetNewsCallback(pfn) \
@@ -205,8 +230,10 @@ extern "C" DWORD __stdcall StormOrdinal426(DWORD, DWORD, DWORD, DWORD);
 	((BOOL)D2MCPClientOrdinal10006((DWORD)(ptQuery), (WORD)(wToken)))
 #define D2MCPClientToMCPSendJoinGame(pszText1, pszText2, wToken) \
 	((BOOL)D2MCPClientOrdinal10005((DWORD)(pszText1), (DWORD)(pszText2), (WORD)(wToken)))
-#define D2MCPClientToMCPSendLadder(bValue) \
-	((BOOL)D2MCPClientOrdinal10027((BYTE)(bValue)))
+#define D2MCPClientToMCPSendLadder(bValue, wStart) \
+	((BOOL)D2MCPClientOrdinal10027((BYTE)(bValue), (WORD)(wStart)))
+#define D2MCPClientToMCPSendTextAndDword(pszText, dwValue) \
+	((BOOL)D2MCPClientOrdinal10059((pszText), (DWORD)(dwValue)))
 #define D2MCPClientToMCPSendNewsRequestRaw D2MCPClientOrdinal10049
 #define D2SoundFastInit() \
 	((DWORD(__fastcall *)(void))D2soundOrdinal10036)()
@@ -319,6 +346,15 @@ extern "C" DWORD __stdcall StormOrdinal426(DWORD, DWORD, DWORD, DWORD);
 	((BOOL)D2WinOrdinal10004((DWORD)(hCelFile)))
 #define D2WinSetCursor(hCelFile) \
 	((BOOL)D2WinOrdinal10007((DWORD)(hCelFile)))
+#define D2WinButtonSetTextUnicode(hButton, eFont, pwszText, dwColor) \
+	D2WinOrdinal10179((DWORD)(hButton), (DWORD)(eFont), (DWORD)(pwszText), (DWORD)(dwColor))
+#define D2WinTimerDisableKey(ptTimerData) \
+	D2WinOrdinal10173((DWORD)(ptTimerData))
+#define D2WinTimerSetPeriodic(ptTimerData) \
+	D2WinOrdinal10175((DWORD)(ptTimerData))
+extern "C" void __cdecl D2WinEditBoxSelectAll(void);
+#define D2WinEditBoxSelectAll(hChild) \
+	((void(__fastcall *)(DWORD))D2WinEditBoxSelectAll)((DWORD)(hChild))
 #define D2WinSetEscapeButton(ptChild) \
 	D2WinOrdinal10027((DWORD)(ptChild))
 #define D2WinSetInputChild(ptChild) \
@@ -344,6 +380,8 @@ extern "C" DWORD __stdcall StormOrdinal426(DWORD, DWORD, DWORD, DWORD);
 	D2WinOrdinal10040(hChild, pwszText)
 #define D2WinTextBoxGetLastLineNum(hChild) \
 	((int)D2WinOrdinal10057((DWORD)(hChild)))
+#define D2WinTextBoxGetVisibleLines(hChild) \
+	((int)D2WinOrdinal10051((DWORD)(hChild)))
 #define D2WinTextBoxGetNumLines(hChild) \
 	((int)D2WinOrdinal10048((DWORD)(hChild)))
 #define D2WinTextBoxGetSelectedLine(hChild) \
@@ -384,6 +422,9 @@ extern "C" DWORD __stdcall StormOrdinal426(DWORD, DWORD, DWORD, DWORD);
 		(DWORD)(lpOverlapped)))
 #define FogStringCapitalize(pszString) \
 	FogOrdinal10108((DWORD)(pszString))
+extern "C" char *__stdcall StormOrdinal571(const char *, char);
+#define StormSStrChr(pszString, chFind) \
+	StormOrdinal571((pszString), (chFind))
 #define StormSRegSaveValue(pszKey, pszValue, dwFlags, dwValue) \
 	((BOOL)StormOrdinal426((DWORD)(pszKey), (DWORD)(pszValue), (DWORD)(dwFlags), (DWORD)(dwValue)))
 #define StormSMemZero(pDest, dwBytes) \

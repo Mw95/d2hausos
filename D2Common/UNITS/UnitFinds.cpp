@@ -315,7 +315,6 @@ BOOL __stdcall UnitFindsTestUnit(PTUNIT hUnit, PTUNITFINDARGS ptData)
 	int nDY;
 	int nX;
 	int nY;
-	int nDist;
 	PTMONSTATS ptMonStats;
 	DWORD dwRoom;
 	DWORD eType;
@@ -330,22 +329,8 @@ BOOL __stdcall UnitFindsTestUnit(PTUNIT hUnit, PTUNITFINDARGS ptData)
 	D2ASSERT(ptData);
 	if ((ptData->dwFlags & 64) && ptData->nMatches >= ptData->nMaxMatches)
 		return FALSE;
-	if (nDX < 0)
-		nDX = -nDX;
-	if (nDY < 0)
-		nDY = -nDY;
-	if (nDY < nDX)
-	{
-		nDist = (nDX * 2 - nDY) >> 1;
-		if (nDist >= ptData->nDistance)
-			return FALSE;
-	}
-	else
-	{
-		nDist = (nDY * 2 - nDX) >> 1;
-		if (nDist >= ptData->nDistance)
-			return FALSE;
-	}
+	if (nDX * nDX + nDY * nDY > ptData->nDistance * ptData->nDistance)
+		return FALSE;
 
 	switch (eType)
 	{
@@ -421,7 +406,7 @@ BOOL __stdcall UnitFindsTestUnit(PTUNIT hUnit, PTUNITFINDARGS ptData)
 	}
 	if (ptData->dwFlags & 2048)
 	{
-#line 478
+#line 481
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptData->pfnFind), "ptData->pfnFind");
 		if (ptData->pfnFind(hUnit, ptData))
 			return FALSE;

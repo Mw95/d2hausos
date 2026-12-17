@@ -1,5 +1,5 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\GAME\\Game.cpp"
-#define FOG_ENTER_CRITICAL_SECTION_LATE
+
 #include <stdio.h>
 #include "../D2game.h"
 #include "../StormTableMembers.h"
@@ -37,7 +37,8 @@
 #define GAME_MAXRESPAWNS	2000
 #define MAX_UPDATES			55u
 
-static GAMEHANDLES sgdwGameHandles;
+static GAMEHANDLES hGameArray;
+#define RESERVED_SLOT ((DWORD)-1)
 static GAME *sgptFirstGame;
 static BOOL sgbHeartbeat = TRUE;
 static WORD sgwNextGameId = 1;
@@ -50,8 +51,7 @@ static GAMEDATATBL *sgptGameDataTbl = NULL;
 EVENTCALLBACKTABLE *ptEventCallbackTable = NULL;
 static DWORD sgdwStartAct = 0;
 static DWORD sgdwMaxPoolSize = 0;
-static BOOL sgbSendUpdates = FALSE;
-static DWORD sgdwFpsTick = 0;
+static BOOL sgbSendUpdates = FALSE; static DWORD PLACEHOLDER_UnreferencedData_6fd7476c = 0;
 static DWORD sgdwPoolTick = 0;
 static DWORD sgdwLastFrameTime = 0;
 static DWORD sgdwLastSendTime = 0;
@@ -69,10 +69,10 @@ void __fastcall GameSendClientData(CLIENT *ptClient);
 void __fastcall GameOnEndGame(DWORD dwClientId, BOOL bNotify);
 extern void GameCountFrame(GAME *ptGame);
 void __fastcall GameCheckHeartbeats(GAME *ptGame, BOOL *pbDropped);
-void __fastcall GameRespawnRooms(GAME *ptGame);
 static void __fastcall GameFreeIdleLevels(GAME *ptGame);
 static void __fastcall GameUpdateClients(GAME *ptGame);
-void __fastcall GameReleaseRooms(GAME *ptGame);
+extern void __fastcall GameReleaseRooms(GAME *ptGame);
+static void __fastcall GameReleaseRoomUnits(GAME *ptGame, GAMEROOM *hRoom);
 void __fastcall GameSendClientUpdates(GAME *ptGame, CLIENT *ptClient, BOOL bUpdate, DWORD dwUnused);
 void __fastcall GameClose(DWORD dwGame);
 void __fastcall GameFree(DWORD dwGame, GAME *ptGame);
@@ -95,13 +95,34 @@ static PFNGETDESCRIPTION sgpfnGetDescription[GAME_UNITTYPES] =
 	GameDescribeMissile,
 };
 
+void __cdecl GameLog(int nLevel, const char *pszFormat, ...)
+{
+	char szMessage[4096];
+	va_list pArgs;
+
+	va_start(pArgs, pszFormat);
+	vsprintf(szMessage, pszFormat, pArgs);
+	va_end(pArgs);
+	if (ptEventCallbackTable && ptEventCallbackTable->fpServerLogMessage)
+	{
+		ptEventCallbackTable->fpServerLogMessage(nLevel, "%s", szMessage);
+		return;
+	}
+	switch (nLevel)
+	{
+	case 1:
+		FogErrorManagerLog("%s", szMessage);
+		break;
+	}
+}
+
 BOOL __cdecl GameServerInit(void)
 {
 	int i;
 
 	StormSRegLoadValue("Diablo II", "PlayerPos", 0, &sgbSendUpdates);
 	for (i = 0; i < GAME_MAXGAMES; i++)
-		sgdwGameHandles[i] = 0;
+		hGameArray[i] = 0;
 	InitializeCriticalSection(&sgtGameListLock);
 	ClientsInitLists();
 	D2NetServerSetUnusedHook(GameDropClient);
@@ -122,34 +143,24 @@ BOOL __cdecl GameListFree(void)
 
 DWORD __fastcall GameFindById(WORD wGameId)
 {
-	GAME *ptGame;
 	DWORD dwGame;
-	int i;
+	DWORD dwFound;
 
-	for (i = 0; i < GAME_MAXGAMES; i++)
-	{
-		dwGame = sgdwGameHandles[i];
-		if (!dwGame)
-			continue;
-		ptGame = GameLockByHandle(dwGame);
-		if (!ptGame)
-			continue;
-		if (ptGame->wGameId == wGameId)
-		{
-			GameUnlock(ptGame);
-			return dwGame;
-		}
-		GameUnlock(ptGame);
-	}
-	return 0;
+	dwFound = 0;
+	EnterCriticalSection(&sgtGameListLock);
+	dwGame = hGameArray[wGameId - 1];
+	if (dwGame && dwGame != (DWORD)-1)
+		dwFound = dwGame;
+	LeaveCriticalSection(&sgtGameListLock);
+	return dwFound;
 }
 
 void __stdcall GameSetDataTable(GAMEDATATBL *ptGameDataTbl  , void *phGameList  )
 {
-#line 180
+#line 205
 	D2ASSERT(ptGameDataTbl);
 	sgptGameDataTbl = ptGameDataTbl;
-#line 182
+#line 207
 	D2ASSERT(phGameList);
 }
 
@@ -164,6 +175,19 @@ DWORD __stdcall GameSetSeed(DWORD dwSeed)
 	return dwSeed;
 }
 
+extern void GameEnterAct(GAME *ptGame, CLIENT *ptClient); __inline void GameEnterAct(GAME *ptGame, CLIENT *ptClient)
+{
+#line 295
+	D2ASSERT(ptClient);
+	LevelLoadAct(ptGame, ptClient->bAct);
+	LevelSendActInit(ptGame, ptClient);
+	GuildsSendSave(ptGame, ptClient);
+	ClientSetState(ptClient, 2);
+	GameLog(5, "[SERVER]  SrvSendActInit:        Sent act init to client %d '%s' for game %d '%s'", ptClient->dwClientId, ptClient->szName, (int)ptGame->wGameId, ptGame->szGameName);
+	ClientPlacePlayer(ptClient, ClientGetPlayerUnit(ptClient, TRUE), ptGame, NULL, 0, 0);
+	ClientSetState(ptClient, 3);
+}
+#line 221
 DWORD __cdecl GameGetFirstSeed(void)
 {
 	GAME *ptGame;
@@ -183,6 +207,7 @@ BOOL __fastcall GameCheckCreatePacket(DWORD dwClientId, SRVPACKET *ptPacket)
 	DWORD dwFlags;
 	char *szGameName;
 	char *szPlayer;
+	char szInGame[16];
 
 	bClass = ptPacket->tCreate.bClass;
 	dwFlags = ptPacket->tCreate.dwFlags;
@@ -192,28 +217,38 @@ BOOL __fastcall GameCheckCreatePacket(DWORD dwClientId, SRVPACKET *ptPacket)
 		goto lFalse;
 	if (!ArenaStringIsTerminated(szPlayer, 16))
 	{
-		GameLog(1, "[HACKLIST]  <D2CLTSYS_CREATEGAME>  CLIENTID:%d  ERROR: Invalid player name", dwClientId);
+		GameLog(3, "[HACKLIST]  <D2CLTSYS_CREATEGAME>  CLIENTID:%d  ERROR: Invalid player name", dwClientId);
+		GameLog(5, "[SERVER]  SrvVerifyCreateNewGame: *** Invalid player name for client %d '%s' ***", dwClientId, szPlayer);
 		return FALSE;
 	}
 	if (!ArenaStringIsTerminated(szGameName, 16))
 	{
-		GameLog(1, "[HACKLIST]  <D2CLTSYS_CREATEGAME>  PLAYER:%s  ERROR: Invalid game name", szGameName);
+		GameLog(3, "[HACKLIST]  <D2CLTSYS_CREATEGAME>  PLAYER:%s  ERROR: Invalid game name", szGameName);
+		GameLog(5, "[SERVER]  SrvVerifyCreateNewGame: *** Invalid game name '%s' for client %d '%s' ***", szGameName, dwClientId, szPlayer);
 		return FALSE;
 	}
 	if (!(dwFlags & 6))
 	{
-		GameLog(1, "[HACKLIST]  <D2CLTSYS_CREATEGAME>  PLAYER:%s  GAME:%s  FLAGS:%x  " "ERROR: Invalid Game Flags", szPlayer, szGameName, dwFlags);
+		GameLog(3, "[HACKLIST]  <D2CLTSYS_CREATEGAME>  PLAYER:%s  GAME:%s  FLAGS:%x  " "ERROR: Invalid Game Flags", szPlayer, szGameName, dwFlags);
 		return FALSE;
 	}
-	if ((BOOL)(!ClientsIdIsFree(dwClientId) || !ClientsNameIsFree(szPlayer)))
+	if (!ClientsIdIsFree(dwClientId, szInGame))
 	{
-		GameLog(1, "[HACKLIST]  <D2CLTSYS_CREATEGAME>  PLAYER:%s  GAME:%s  ERROR: Client already in a game", szPlayer, szGameName);
+		GameLog(3, "[HACKLIST]  <D2CLTSYS_CREATEGAME>  PLAYER:%s  GAME:%s  ERROR: Client already in a game", szPlayer, szGameName);
+		GameLog(5, "[SERVER]  SrvVerifyCreateNewGame: *** Client %d '%s' already in game '%s' ***", dwClientId, szPlayer, szInGame);
+		return FALSE;
+	}
+	if (!ClientsNameIsFree(szPlayer, szInGame))
+	{
+		GameLog(3, "[HACKLIST]  <D2CLTSYS_CREATEGAME>  PLAYER:%s  GAME:%s  ERROR: Client already in a game", szPlayer, szGameName);
+		GameLog(5, "[SERVER]  SrvVerifyCreateNewGame: *** Client %d '%s' already in game '%s' ***", dwClientId, szPlayer, szInGame);
 lFalse:
 		return FALSE;
 	}
 	if (bClass >= GAME_NUMCLASSES)
 	{
-		GameLog(1, "[HACKLIST]  <D2CLTSYS_CREATEGAME>  PLAYER:%s  GAME:%s  CLASS:%d  " "ERROR: Invalid player class", szPlayer, szGameName, (int)bClass);
+		GameLog(3, "[HACKLIST]  <D2CLTSYS_CREATEGAME>  PLAYER:%s  GAME:%s  CLASS:%d  " "ERROR: Invalid player class", szPlayer, szGameName, (int)bClass);
+		GameLog(5, "[SERVER]  SrvVerifyCreateNewGame: *** Invalid player class %d for client %d '%s' ***", (int)bClass, dwClientId, szPlayer);
 		return FALSE;
 	}
 	return TRUE;
@@ -226,12 +261,12 @@ static BOOL GameNameInUse(const char *szName)
 
 	for (i = 0; i < GAME_MAXGAMES; i++)
 	{
-		if (!sgdwGameHandles[i])
+		if (!hGameArray[i])
 			continue;
-		ptGame = GameLockByHandle(sgdwGameHandles[i]);
+		ptGame = GameLockByHandle(hGameArray[i]);
 		if (ptGame != NULL)
 		{
-			if (!StormSStrCmp(szName, ptGame->szGameName, 2147483647))
+			if (StormSStrCmp(szName, ptGame->szGameName, 2147483647) == 0)
 			{
 				GameUnlock(ptGame);
 				return TRUE;
@@ -259,17 +294,21 @@ static void __fastcall GameSetUniqueName(GAME *ptGame, char *szName, DWORD dwUnu
 	sprintf(szNewName, "%s~%d", szName, nGame++);
 	while (GameNameInUse(szNewName) && nGame < GAME_MAXNAMETRIES)
 		sprintf(szNewName, "%s~%d", szName, nGame++);
-#line 377
+#line 422
 	D2ASSERT(nGame < 100);
 	StormSStrCopy(ptGame->szGameName, szNewName, 2147483647);
 }
 
 __inline void GameSetHandle(WORD wGameId, DWORD dwGame)
 {
-#line 203
-	FOG_ENTER_CRITICAL_SECTION(&sgtGameListLock);
-	if (!sgdwGameHandles[wGameId])
-		sgdwGameHandles[wGameId] = dwGame;
+	EnterCriticalSection(&sgtGameListLock);
+	if (hGameArray[wGameId - 1] == RESERVED_SLOT)
+		hGameArray[wGameId - 1] = dwGame;
+	else
+	{
+#line 237
+		D2ASSERT(hGameArray[wGameId-1] == RESERVED_SLOT);
+	}
 	LeaveCriticalSection(&sgtGameListLock);
 }
 
@@ -304,15 +343,18 @@ BOOL __stdcall GameCreate(char *szGameName, char *szField36, DWORD dwArenaArg, D
 	DWORD dwGame;
 	WORD wGameId;
 
-#line 468
+#line 527
 	D2ASSERT(sgptGameDataTbl);
 	wGameId = GameNextId();
 	if (!wGameId)
+	{
+		GameLog(5, "[SERVER]  SrvCreateNewEmptyGame: *** Out of game slots! ***");
 		return FALSE;
+	}
 	ptGame = GameNewEntry(&dwGame);
-#line 488
+#line 549
 	D2ASSERT(ptGame);
-#line 491
+#line 552
 	ptGame->ptLock = (CRITICAL_SECTION *)D2ALLOCPOOL(NULL, sizeof(CRITICAL_SECTION));
 	InitializeCriticalSection(ptGame->ptLock);
 	FogMemPoolSystemInit(&ptGame->pMemPool, szGameName, 32768, 4096);
@@ -322,9 +364,10 @@ BOOL __stdcall GameCreate(char *szGameName, char *szField36, DWORD dwArenaArg, D
 	memset(ptGame->pUnitList[3], 0, sizeof(ptGame->pUnitList[3]));
 	memset(ptGame->pUnitList[4], 0, sizeof(ptGame->pUnitList[4]));
 	ptGame->field_20 = 1;
-	ptGame->wGameId = GameNextId();
+	ptGame->wGameId = wGameId;
 	GameSetUniqueName(ptGame, szGameName, 0);
 	StormSStrCopy(ptGame->szField36, szField36, 16);
+	ptGame->wField50New = 0;
 	ptGame->bField47 = bField47;
 	ptGame->bField48 = bField48;
 	ptGame->bField4a = bField4a;
@@ -346,6 +389,7 @@ BOOL __stdcall GameCreate(char *szGameName, char *szField36, DWORD dwArenaArg, D
 	TaskQueueGame(&ptGame->tTask, TASK_PROCESSGAME, dwGame);
 	ptGame->dwRate = GetTickCount();
 	*pwGameId = ptGame->wGameId;
+	GameLog(5, "[SERVER]  SrvCreateNewEmptyGame: Created game %d '%s'", (int)ptGame->wGameId, szGameName);
 	return TRUE;
 }
 
@@ -354,53 +398,86 @@ __inline WORD GameNextId(void)
 	WORD wStart;
 	WORD wGameId;
 
+	EnterCriticalSection(&sgtGameListLock);
 	wStart = sgwNextGameId;
-#line 231
-	FOG_ENTER_CRITICAL_SECTION(&sgtGameListLock);
 	wGameId = sgwNextGameId++;
-	while (sgdwGameHandles[wGameId])
+	if (sgwNextGameId > GAME_MAXGAMES)
+		sgwNextGameId = 1;
+	while (hGameArray[wGameId - 1])
 	{
+		wGameId = sgwNextGameId++;
 		if (sgwNextGameId > GAME_MAXGAMES)
 			sgwNextGameId = 1;
-		wGameId = sgwNextGameId++;
 		if (wGameId == wStart)
 		{
 			LeaveCriticalSection(&sgtGameListLock);
 			return 0;
 		}
 	}
+	hGameArray[wGameId - 1] = RESERVED_SLOT;
 	LeaveCriticalSection(&sgtGameListLock);
 	return wGameId;
 }
 
-DWORD __stdcall GameReceiveData(DWORD dwClientId, BYTE *pbData, WORD wLength, WORD wTotal, BOOL bDrop)
+DWORD __stdcall GameReceiveData(DWORD dwClientId, BYTE *pbData, WORD wLength, WORD wTotal, DWORD dwResult)
 {
 	GAME *ptGame;
 	CLIENT *ptClient;
+	const char *pszResult;
 
 	if (wTotal)
 	{
-		if (!ClientsAppendData(dwClientId, pbData, wLength, wTotal))
+		if (!ClientsAppendData(dwClientId, pbData, wLength, wTotal, dwResult == 0))
 			return TRUE;
 	}
-	if (!wTotal || bDrop)
+	if (dwResult)
 	{
-		FogErrorManagerLog("Character not found or Size was zero. Size=%i, Error=%i", wTotal, bDrop);
-#line 585
+		switch (dwResult)
+		{
+		case 3:
+			pszResult = "CSDATA_UNKNOWNCHAR";
+			break;
+		case 4:
+			pszResult = "CSDATA_CHARLOCKED";
+			break;
+		case 5:
+			pszResult = "CSDATA_CHARCORRUPT";
+			break;
+		case 6:
+			pszResult = "CSDATA_CHAREXISTS";
+			break;
+		default:
+			pszResult = "???";
+			break;
+		}
+		FogErrorManagerLog("Character error: csresult=%s(%d), size=%d", pszResult, dwResult, wTotal);
+#line 702
+		GameDropClient(dwClientId, D2_THIS_FILE, __LINE__);
+		return FALSE;
+	}
+	if (!wTotal)
+	{
+		FogErrorManagerLog("Character size was zero");
+#line 715
 		GameDropClient(dwClientId, D2_THIS_FILE, __LINE__);
 		return FALSE;
 	}
 	ptGame = GameLockByClient(dwClientId);
 	if (!ptGame)
+	{
+		GameLog(5, "[SERVER]  SrvRecvDatabaseCharacter: *** Failed SrvLockGame for client %d ***", dwClientId);
 		return FALSE;
+	}
 	ptClient = ClientsFindInGame(ptGame, dwClientId);
 	if (!ptClient)
 	{
+		GameLog(5, "[SERVER]  SrvRecvDatabaseCharacter: *** Failed ClientGetFromId for client %d in game %d '%s' ***", dwClientId, (int)ptGame->wGameId, ptGame->szGameName);
 		GameUnlock(ptGame);
 		return FALSE;
 	}
 	GameUnlock(ptGame);
 	SCmdSendCmd(ptClient, S2C_PING_CHALLENGE);
+	GameLog(5, "[SERVER]  SrvRecvDatabaseCharacter: Sent ACTINITDONE for client %d '%s'", dwClientId, ptClient->szName);
 	return wTotal;
 }
 
@@ -419,12 +496,13 @@ void __fastcall GameCreateFromPacket(DWORD dwClientId, char *szGameName, BYTE bG
 	int j;
 	WORD wGameId;
 
-#line 632
+#line 769
 	D2ASSERT(sgptGameDataTbl);
-	ptGame = GameNewEntry(&dwGame);
-#line 638
+	ptGame = sgptGameDataTbl->CreateLocked(&dwGame, &nLock);
+	sgptGameDataTbl->ReleaseLock(nLock);
+#line 775
 	D2ASSERT(ptGame);
-#line 641
+#line 778
 	ptGame->ptLock = (CRITICAL_SECTION *)D2ALLOCPOOL(NULL, sizeof(CRITICAL_SECTION));
 	InitializeCriticalSection(ptGame->ptLock);
 	ptGame->pMemPool = NULL;
@@ -437,11 +515,12 @@ void __fastcall GameCreateFromPacket(DWORD dwClientId, char *szGameName, BYTE bG
 	ptGame->wGameId = GameNextId();
 	GameSetUniqueName(ptGame, szGameName, dwClientId);
 	ptGame->bGameType = bGameType;
-	ptGame->field_268 = 1;
 	ptGame->field_60 = 0;
 	ptGame->field_260 = 0;
+	ptGame->field_268 = 1;
 	ptGame->bDifficultyLevel = bDifficulty;
 	ptGame->bField47 = bArenaType;
+	ptGame->wField50New = 0;
 	GameInitSeed(ptGame);
 	EventListCreate(ptGame);
 	ArenaNew(ptGame, wArena, dwFlags, bArenaType);
@@ -460,18 +539,20 @@ void __fastcall GameCreateFromPacket(DWORD dwClientId, char *szGameName, BYTE bG
 	SCmdSendGameFlags(ptClient, S2C_SET_ENVIRONMENT_STATE, ptGame);
 	SCmdSendCmd(ptClient, S2C_IGNORED_00);
 	ClientSetState(ptClient, 1);
+	GameLog(5, "[SERVER]  sSrvSendGameInit:      Sent game init to client %d '%s' for game %d '%s'", ptClient->dwClientId, ptClient->szName, (int)ptGame->wGameId, ptGame->szGameName);
 	ClientSetAct(ptClient, (BYTE)sgdwStartAct);
 	ptGame->dwMessageTick = FogAsyncDataGetTime();
 	TaskQueueGame(&ptGame->tTask, TASK_PROCESSGAME, dwGame);
-	if (ptEventCallbackTable)
+	if (ptEventCallbackTable && ptEventCallbackTable->fpGetDatabaseCharacter)
 	{
-#line 729
+#line 873
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptEventCallbackTable->fpGetDatabaseCharacter), "ptEventCallbackTable->fpGetDatabaseCharacter");
-		((PFNGETDATABASECHARACTER)ptEventCallbackTable->fpGetDatabaseCharacter)(szPlrName, dwClientId);
+		((PFNGETDATABASECHARACTER)ptEventCallbackTable->fpGetDatabaseCharacter)(&ptGame->dwDatabase, szPlrName, dwClientId);
+		ClientSetDataRequested(ptClient);
 	}
 	else
 		SCmdSendCmd(ptClient, S2C_PING_CHALLENGE);
-	GameLog(0, "[CLIENT]  <D2CLTSYS_CREATEGAME>  PLAYER:%s  GAME:%s  ERROR: None", szPlrName, szGameName);
+	GameLog(5, "[SERVER]  SrvCreateNewGame:      Client %d '%s' created game %d '%s'", dwClientId, szPlrName, (int)ptGame->wGameId, szGameName);
 }
 
 void __fastcall GameExchangePlayers(GAME *ptGame, CLIENT *ptClient)
@@ -483,7 +564,7 @@ void __fastcall GameExchangePlayers(GAME *ptGame, CLIENT *ptClient)
 	DWORD dwItem;
 
 	hNewUnit = ClientGetPlayerUnit(ptClient, FALSE);
-#line 750
+#line 903
 	D2ASSERT(hNewUnit);
 	for (ptOther = ptGame->ptClientList; ptOther; ptOther = ptOther->ptNextInGame)
 	{
@@ -524,7 +605,8 @@ BOOL __fastcall GameValidateJoinAct(DWORD dwClientId)
 {
 	if (!ClientsIsInState(dwClientId, 1))
 	{
-		GameLog(1, "[HACKLIST] <D2CLTSYS_JOINACT>  CLIENT:%d  ERROR: Invalid state to join act.", dwClientId);
+		GameLog(3, "[HACKLIST] <D2CLTSYS_JOINACT>  CLIENT:%d  ERROR: Invalid state to join act.", dwClientId);
+		GameLog(5, "[SERVER]  SrvVerifyJoinAct:      *** Client %d in invalid state ***", dwClientId);
 		return FALSE;
 	}
 	return TRUE;
@@ -557,18 +639,7 @@ void __fastcall GameRemoveClient(GAME *ptGame, DWORD dwClientId, const char *psz
 	D2NetServerHackList(dwClientId, pszFile, nLine);
 }
 
-static void GameEnterAct(GAME *ptGame, CLIENT *ptClient)
-{
-#line 260
-	D2ASSERT(ptClient);
-	LevelLoadAct(ptGame, ptClient->bAct);
-	LevelSendActInit(ptGame, ptClient);
-	GuildsSendSave(ptGame, ptClient);
-	ClientSetState(ptClient, 2);
-	ClientPlacePlayer(ptClient, ClientGetPlayerUnit(ptClient, TRUE), ptGame, NULL, 0, 0);
-	ClientSetState(ptClient, 3);
-}
-
+#line 305
 void __fastcall GameOnJoinAct(DWORD dwClientId)
 {
 	GAME *ptGame;
@@ -585,7 +656,7 @@ void __fastcall GameOnJoinAct(DWORD dwClientId)
 		SCmdSendJoinError(dwClientId, nError);
 		GameReportPlayers(ptGame);
 		ClientsRemove(ptGame, dwClientId);
-#line 900
+#line 1064
 		D2NetServerHackList(dwClientId, D2_THIS_FILE, __LINE__);
 		GameUnlock(ptGame);
 		return;
@@ -593,7 +664,7 @@ void __fastcall GameOnJoinAct(DWORD dwClientId)
 	GameEnterAct(ptGame, ptClient);
 	GameUnlock(ptGame);
 }
-#line 269
+#line 304
 
 extern BOOL GameIsValidPlayerName(const char *psz);
 __inline BOOL GameIsValidPlayerName(const char *psz)
@@ -637,45 +708,47 @@ lChecked:
 BOOL __fastcall GameJoin(DWORD dwClientId, WORD wGameId, BYTE bClass, BYTE *pbData, DWORD dwToken, char *szName, DWORD *pdwResult)
 {
 	char *szPlayer;
+	char szInGame[16];
 
 	szPlayer = (char *)pbData;
 	if (!ArenaStringIsTerminated(szPlayer, 16))
 	{
-		GameLog(1, "[HACKLIST] <D2CLTSYS_JOINGAME>  CLIENT:%d  GAMEID:%d  TOKEN:%x  " "ERROR: Invalid Player Name", dwClientId, (int)wGameId, dwToken);
+		GameLog(3, "[HACKLIST] <D2CLTSYS_JOINGAME>  CLIENT:%d  GAMEID:%d  TOKEN:%x  " "ERROR: Invalid Player Name", dwClientId, (int)wGameId, dwToken);
+		GameLog(5, "[SERVER]  SrvVerifyJoinGame:     *** Invalid player name for client %d '%s' ***", dwClientId, szPlayer);
 		return FALSE;
 	}
-	if (!ClientsIdIsFree(dwClientId))
+	if ((BOOL)(!ClientsIdIsFree(dwClientId, szInGame) || !ClientsNameIsFree(szPlayer, szInGame)))
 	{
-		GameLog(1, "[HACKLIST] <D2CLTSYS_JOINGAME>  ACCT:%s  CLIENT:%s  GAMEID:%d  TOKEN:%x  " "ERROR: Already in a Game", szName, szPlayer, (int)wGameId, dwToken);
-		return FALSE;
-	}
-	if (!ClientsNameIsFree(szPlayer))
-	{
-		GameLog(1, "[HACKLIST] <D2CLTSYS_JOINGAME>  ACCT:%s  CLIENT:%s  GAMEID:%d  TOKEN:%x  " "ERROR: Already in a Game", szName, szPlayer, (int)wGameId, dwToken);
+		GameLog(3, "[HACKLIST] <D2CLTSYS_JOINGAME>  ACCT:%s  CLIENT:%s  GAMEID:%d  TOKEN:%x  " "ERROR: Already in a Game", szName, szPlayer, (int)wGameId, dwToken);
+		GameLog(5, "[SERVER]  SrvVerifyJoinGame:     *** Client %d '%s' already in game '%s' ***", dwClientId, szPlayer, szInGame);
 		return FALSE;
 	}
 	if (!GameFindById(wGameId))
 	{
-		GameLog(1, "[HACKLIST] <D2CLTSYS_JOINGAME>  ACCT:%s  CLIENT:%s  GAMEID:%d  TOKEN:%x  " "ERROR: Invalid Game ID", szName, szPlayer, (int)wGameId, dwToken);
+		GameLog(3, "[HACKLIST] <D2CLTSYS_JOINGAME>  ACCT:%s  CLIENT:%s  GAMEID:%d  TOKEN:%x  " "ERROR: Invalid Game ID", szName, szPlayer, (int)wGameId, dwToken);
+		GameLog(5, "[SERVER]  SrvVerifyJoinGame:     *** Invalid gameId %d given to client %d '%s' ***", (int)wGameId, dwClientId, szPlayer);
 		return FALSE;
 	}
 	if (bClass >= GAME_NUMCLASSES)
 	{
-		GameLog(1, "[HACKLIST] <D2CLTSYS_JOINGAME>  ACCT:%s  CLIENT:%s  GAMEID:%d  TOKEN:%x  " "ERROR: Invalid Player Class", szName, szPlayer, (int)wGameId, dwToken);
+		GameLog(3, "[HACKLIST] <D2CLTSYS_JOINGAME>  ACCT:%s  CLIENT:%s  GAMEID:%d  TOKEN:%x  " "ERROR: Invalid Player Class", szName, szPlayer, (int)wGameId, dwToken);
+		GameLog(5, "[SERVER]  SrvVerifyJoinGame:     *** Invalid player class %d for client %d '%s' ***", (int)bClass, dwClientId, szPlayer);
 		return FALSE;
 	}
 	if (!GameIsValidPlayerName((char *)pbData))
 	{
-		GameLog(1, "[HACKLIST] <D2CLTSYS_JOINGAME>  ACCT:%s  CLIENT:%s  GAMEID:%d  TOKEN:%x  " "ERROR: Invalid Player Name", szName, (char *)pbData, (int)wGameId, dwToken);
+		GameLog(3, "[HACKLIST] <D2CLTSYS_JOINGAME>  ACCT:%s  CLIENT:%s  GAMEID:%d  TOKEN:%x  " "ERROR: Invalid Player Name", szName, (char *)pbData, (int)wGameId, dwToken);
+		GameLog(5, "[SERVER]  SrvVerifyJoinGame:     *** Invalid player name for client %d '%s' ***", dwClientId, szPlayer);
 		return FALSE;
 	}
 	if (!(ptEventCallbackTable))
 		return TRUE;
-#line 1109
+#line 1293
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptEventCallbackTable->fpFindPlayerToken), "ptEventCallbackTable->fpFindPlayerToken");
 	if (!((BOOL (__fastcall *)(char *, DWORD, int, char *, DWORD *))ptEventCallbackTable->fpFindPlayerToken)((char *)pbData, dwToken, wGameId, szName, pdwResult))
 	{
-		GameLog(1, "[HACKLIST] <D2CLTSYS_JOINGAME>  ACCT:%s  CLIENT:%s  GAMEID:%d  TOKEN:%x  " "ERROR: Invalid Token", szName, (char *)pbData, (int)wGameId, dwToken);
+		GameLog(3, "[HACKLIST] <D2CLTSYS_JOINGAME>  ACCT:%s  CLIENT:%s  GAMEID:%d  TOKEN:%x  " "ERROR: Invalid Token", szName, (char *)pbData, (int)wGameId, dwToken);
+		GameLog(5, "[SERVER]  SrvVerifyJoinGame:     *** Invalid player token %d for client %d '%s' ***", dwToken, dwClientId, szPlayer);
 		return FALSE;
 
 	}
@@ -694,27 +767,31 @@ void __fastcall GameJoinDone(DWORD dwClientId, WORD wGameId, BYTE bClass, BYTE *
 	DWORD dwGame;
 	GAMEPLAYERMSG tMsg;
 
-#line 1129
+#line 1321
 	D2ASSERT(sgptGameDataTbl);
 	dwGame = GameFindById(wGameId);
 	if (!dwGame)
+	{
+		GameLog(5, "[SERVER]  SrvJoinGame:           *** Game %d does not exist (client %d '%s') ***", (int)wGameId, dwClientId, (char *)pbData);
 		return;
+	}
 	ptGame = GameLockByHandle(dwGame);
 	if (!ptGame)
+	{
+		GameLog(5, "[SERVER]  SrvJoinGame:           *** Failed to lock game %d (client %d '%s') ***", (int)wGameId, dwClientId, (char *)pbData);
 		return;
+	}
 	D2NetServerSetValue(dwClientId, dwGame);
 	ptClient = ClientsNew(ptGame, dwClientId, bClass, (char *)pbData, szName, dwResult);
 	if (!ptClient)
 	{
-		if (ptEventCallbackTable)
+		if (ptEventCallbackTable && ptEventCallbackTable->fpUnlockDatabaseCharacter)
 		{
-			GameLog(1, "[HACKLIST] <D2CLTSYS_JOINGAME>  ACCT:%s  CLIENT:%s  GAMEID:%d  " "ERROR: Unable to add client to game", szName, (char *)pbData, (int)wGameId);
-			if (ptEventCallbackTable->fpUnlockDatabaseCharacter)
-			{
-#line 1154
-				D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptEventCallbackTable->fpUnlockDatabaseCharacter), "ptEventCallbackTable->fpUnlockDatabaseCharacter");
-				((PFNUNLOCKDATABASECHARACTER)ptEventCallbackTable->fpUnlockDatabaseCharacter)((char *)pbData);
-			}
+			GameLog(3, "[HACKLIST] <D2CLTSYS_JOINGAME>  ACCT:%s  CLIENT:%s  GAMEID:%d  " "ERROR: Unable to add client to game", szName, (char *)pbData, (int)wGameId);
+			GameLog(5, "[SERVER]  SrvJoinGame:           *** Unable to add client %d '%s' to game %d (unlocking character)", dwClientId, (char *)pbData, (int)wGameId);
+#line 1352
+			D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptEventCallbackTable->fpUnlockDatabaseCharacter), "ptEventCallbackTable->fpUnlockDatabaseCharacter");
+			((PFNUNLOCKDATABASECHARACTER)ptEventCallbackTable->fpUnlockDatabaseCharacter)(&ptGame->dwDatabase, (char *)pbData);
 		}
 		GameUnlock(ptGame);
 		GameEndClient(dwClientId);
@@ -723,6 +800,7 @@ void __fastcall GameJoinDone(DWORD dwClientId, WORD wGameId, BYTE bClass, BYTE *
 	SCmdSendGameFlags(ptClient, S2C_SET_ENVIRONMENT_STATE, ptGame);
 	SCmdSendCmd(ptClient, S2C_IGNORED_00);
 	ClientSetState(ptClient, 1);
+	GameLog(5, "[SERVER]  sSrvSendGameInit:      Sent game init to client %d '%s' for game %d '%s'", ptClient->dwClientId, ptClient->szName, (int)ptGame->wGameId, ptGame->szGameName);
 	ptClient->bAct = (BYTE)sgdwStartAct;
 	tMsg.bCmd = S2C_ROSTER_EVENT;
 	tMsg.bEvent = 2;
@@ -736,12 +814,14 @@ void __fastcall GameJoinDone(DWORD dwClientId, WORD wGameId, BYTE bClass, BYTE *
 	}
 	StormSStrCopy(tMsg.szName, ptClient->szName, 16);
 	PlrMsgSendSystemMsgAll(ptGame, &tMsg);
+	GameLog(5, "[SERVER]  SrvJoinGame:           client %d '%s' joined game %d '%s'", dwClientId, (char *)pbData, (int)wGameId, ptGame->szGameName);
 	GameUnlock(ptGame);
-	if (ptEventCallbackTable)
+	if (ptEventCallbackTable && ptEventCallbackTable->fpGetDatabaseCharacter)
 	{
-#line 1189
+#line 1389
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptEventCallbackTable->fpGetDatabaseCharacter), "ptEventCallbackTable->fpGetDatabaseCharacter");
-		((PFNGETDATABASECHARACTER)ptEventCallbackTable->fpGetDatabaseCharacter)((char *)pbData, dwClientId);
+		((PFNGETDATABASECHARACTER)ptEventCallbackTable->fpGetDatabaseCharacter)(&ptGame->dwDatabase, (char *)pbData, dwClientId);
+		ClientSetDataRequested(ptClient);
 	}
 	else
 		SCmdSendCmd(ptClient, S2C_PING_CHALLENGE);
@@ -752,11 +832,12 @@ void __fastcall GameFree(DWORD dwGame, GAME *ptGame)
 	CRITICAL_SECTION *ptLock;
 	int i;
 
-#line 1202
-	FOG_ENTER_CRITICAL_SECTION(&sgtGameListLock);
+	if (ptGame)
+		GameLog(5, "[SERVER]  SrvFreeGame:           freeing game %d '%s'", (int)ptGame->wGameId, ptGame->szGameName);
+	EnterCriticalSection(&sgtGameListLock);
 	for (i = 0; i < GAME_MAXGAMES; i++)
-		if (sgdwGameHandles[i] == dwGame)
-			sgdwGameHandles[i] = 0;
+		if (hGameArray[i] == dwGame)
+			hGameArray[i] = 0;
 	LeaveCriticalSection(&sgtGameListLock);
 	D2CommonMonsterRegionFreeLevelPopulation(ptGame->pMemPool, &ptGame->pMonRegions);
 	ObjectRgnFree(ptGame);
@@ -784,7 +865,7 @@ void __fastcall GameFree(DWORD dwGame, GAME *ptGame)
 	ptLock = ptGame->ptLock;
 	ptGame->ptLock = NULL;
 	DeleteCriticalSection(ptLock);
-#line 1266
+#line 1477
 	D2FREEPOOL(NULL, ptLock);
 }
 
@@ -792,7 +873,8 @@ BOOL __fastcall GameValidateEndGame(DWORD dwClientId)
 {
 	if (!ClientsIsInState(dwClientId, 4))
 	{
-		GameLog(1, "[HACKLIST] <D2CLTSYS_ENDGAME>  CLTID:%d  REASON:Tried to end game they weren't in.", dwClientId);
+		GameLog(3, "[HACKLIST] <D2CLTSYS_ENDGAME>  CLTID:%d  REASON:Tried to end game they weren't in.", dwClientId);
+		GameLog(5, "[SERVER]  SrvVerifyEndGame:      *** Client %d not in a game? ***", dwClientId);
 		return FALSE;
 	}
 	return TRUE;
@@ -819,7 +901,7 @@ void __fastcall GameReportPlayers(GAME *ptGame)
 		ppfnReport = &ptEventCallbackTable->pfnReportPlayer;
 		if (!*ppfnReport)
 			continue;
-		((PFNCALLBACK28)*ppfnReport)(ClientGetName(ptClient), (WORD)hUnit->dwClassId, D2CommonStatsUnitGetBaseValue(hUnit, 12), (int)D2CommonStatsUnitGetBaseValue(hUnit, 13), ClientGetFlags(ptClient));
+		((PFNCALLBACK28)*ppfnReport)(ClientGetName(ptClient), (WORD)hUnit->dwClassId, D2CommonStatsUnitGetBaseValue(hUnit, 12), (DWORD)D2CommonStatsUnitGetBaseValue(hUnit, 13), ClientGetFlags(ptClient));
 	}
 	GuildsSave(ptGame);
 }
@@ -843,6 +925,7 @@ void __fastcall GameLeaveClient(CLIENT *ptClient, DWORD bReason)
 	StormSStrCopy(tMsg.szName, ClientGetName(ptClient), 16);
 	PlrMsgSendSystemMsgAll(ptGame, &tMsg);
 	GameReportPlayers(ptGame);
+	GameLog(5, "[SERVER]  SrvDisconnectClient:   disconnect client %d '%s' from game %d '%s'", dwClientId, tMsg.szName, (int)ptGame->wGameId, ptGame->szGameName);
 	ClientsRemove(ptGame, ClientGetId(ptClient));
 	GameEndClient(dwClientId);
 }
@@ -854,10 +937,13 @@ void __fastcall GameOnDisconnect(DWORD dwClientId, DWORD bReason)
 	if (!dwClientId)
 		return;
 	ptGame = GameLockByClient(dwClientId);
-	if (!ptGame)
-		return;
-	GameLeaveClient(ClientsFindInGame(ptGame, dwClientId), (BYTE)bReason);
-	GameUnlock(ptGame);
+	if (ptGame)
+	{
+		GameLeaveClient(ClientsFindInGame(ptGame, dwClientId), bReason);
+		GameUnlock(ptGame);
+	}
+	else
+		GameLog(5, "[SERVER]  SrvDisconnectClientById: *** failed to disconnect client %d ***", dwClientId);
 }
 
 void __stdcall GameKickClient(DWORD dwClientId)
@@ -932,7 +1018,7 @@ void __fastcall GameSendClientData(CLIENT *ptClient)
 	ptClient->dwSendDelay = 5;
 	if (nLength > 255)
 		nLength = 255;
-#line 1293
+#line 1504
 	ptPiece = (GAMEDATAPIECE *)D2ALLOCPOOL(ptClient->ptGame->pMemPool, sizeof(GAMEDATAPIECE));
 	ptPiece->bCmd = 155;
 	ptPiece->bLength = (BYTE)nLength;
@@ -953,7 +1039,7 @@ void __fastcall GameSendClientData(CLIENT *ptClient)
 	}
 	else
 		ptClient->nSendErrors++;
-#line 1322
+#line 1533
 	D2FREEPOOL(ptClient->ptGame->pMemPool, ptPiece);
 }
 
@@ -965,41 +1051,46 @@ void __fastcall GameOnEndGame(DWORD dwClientId, BOOL bNotify)
 	GAMEPLAYERMSG tMsg;
 
 	ptGame = GameLockByClient(dwClientId);
-	if (!ptGame)
-		return;
-	GameReportPlayers(ptGame);
-	ptClient = ClientsFindInGame(ptGame, dwClientId);
-	dwAll = ClientIsHost(ptClient);
-	while (ptClient)
+	if (ptGame)
 	{
-		SCmdSendCmd(ptClient, S2C_ACT_LEAVE);
-		GameFlushClientData(ptGame, ptClient);
-		SCmdSendCmd(ptClient, S2C_UI_STATE_GATE);
-		SCmdSendSysGameEnd(dwClientId);
-		GameSendClientUpdates(ptGame, ptClient, FALSE, 0);
-		tMsg.bCmd = S2C_ROSTER_EVENT;
-		tMsg.bEvent = 3;
-		tMsg.bColor = 4;
-		tMsg.dwArg = 0;
-		ClientGetAccount(ptClient, tMsg.szAccount);
-		tMsg.szAccount[15] = '\0';
-		StormSStrCopy(tMsg.szName, ClientGetName(ptClient), 16);
-		ClientsRemove(ptGame, dwClientId);
-		if (bNotify)
-			PlrMsgSendSystemMsgAll(ptGame, &tMsg);
-		if (dwAll)
+		GameReportPlayers(ptGame);
+		ptClient = ClientsFindInGame(ptGame, dwClientId);
+		dwAll = ClientIsHost(ptClient);
+		while (ptClient)
 		{
-			ptClient = ClientsGetFirst(ptGame);
-			if (ptClient)
-				dwClientId = ClientGetId(ptClient);
+			SCmdSendCmd(ptClient, S2C_ACT_LEAVE);
+			GameFlushClientData(ptGame, ptClient);
+			SCmdSendCmd(ptClient, S2C_UI_STATE_GATE);
+			SCmdSendSysGameEnd(dwClientId);
+			GameSendClientUpdates(ptGame, ptClient, FALSE, 0);
+			tMsg.bCmd = S2C_ROSTER_EVENT;
+			tMsg.bEvent = 3;
+			tMsg.bColor = 4;
+			tMsg.dwArg = 0;
+			ClientGetAccount(ptClient, tMsg.szAccount);
+			tMsg.szAccount[15] = '\0';
+			StormSStrCopy(tMsg.szName, ClientGetName(ptClient), 16);
+			ClientsRemove(ptGame, dwClientId);
+			if (bNotify)
+				PlrMsgSendSystemMsgAll(ptGame, &tMsg);
+			GameLog(5, "[SERVER]  SrvEndGame: Disconnect %d '%s' from game %d '%s'", dwClientId, tMsg.szName, (int)ptGame->wGameId, ptGame->szGameName);
+			if (dwAll)
+			{
+				ptClient = ClientsGetFirst(ptGame);
+				if (ptClient)
+					dwClientId = ClientGetId(ptClient);
+			}
+			else
+				ptClient = NULL;
 		}
-		else
-			ptClient = NULL;
-		GameLog(0, "[SERVER]  Disconnect: %s", tMsg.szName);
+		GuildsSave(ptGame);
+		GameUnlock(ptGame);
+		if (ptGame->bGameType == 1 || ptGame->bGameType == 2)
+			Sleep(100);
+		D2NetServerClose(dwClientId);
 	}
-	GuildsSave(ptGame);
-	GameUnlock(ptGame);
-	D2NetServerClose(dwClientId);
+	else
+		GameLog(5, "[SERVER]  SrvEndGame: Client %d was not in any game", dwClientId);
 }
 
 void __fastcall GameDropHost(GAME *ptsGame, CLIENT *ptClient)
@@ -1038,9 +1129,11 @@ void __fastcall GameFindFirstClient(CLIENT *ptClient, CLIENT **pptFound)
 
 BOOL __fastcall GameValidateDisconnect(DWORD dwClientId)
 {
-	if (!ClientsIdIsFree(dwClientId))
+	char szName[16];
+
+	if (!ClientsIdIsFree(dwClientId, szName))
 	{
-		GameLog(1, "[HACKLIST] <D2CLTSYS_DISCONNECT>  CLTID:%d  REASON:Not in game", dwClientId);
+		GameLog(3, "[HACKLIST] <D2CLTSYS_DISCONNECT>  CLTID:%d  REASON:Not in game", dwClientId);
 		return FALSE;
 	}
 	return TRUE;
@@ -1058,6 +1151,7 @@ struct WATCHERINFOMSG
 {
 	BYTE		bType;
 	WATCHERINFO	tInfo;
+	BYTE		abUnused[128];
 };
 #pragma pack(pop)
 
@@ -1068,39 +1162,33 @@ void __fastcall GameWatchdogMessage(WATCHDOGMSG *ptMsg, int nLength)
 	char szAddress[16];
 	WATCHERINFOMSG tPacket;
 	WATCHERINFO tInfo;
+	int nSize;
 
 	hSocket = ptMsg->hSocket;
 	switch (ptMsg->bType)
 	{
 	case 250:
-		D2NetServerGetAddress(hSocket, szAddress);
-		if (ptEventCallbackTable->fpServerLogMessage)
-			ptEventCallbackTable->fpServerLogMessage(1, "[WATCHDOG]  Connect: %s", szAddress);
+		D2NetServerGetAddress(hSocket, szAddress, sizeof(szAddress));
 		abReply[0] = 250;
 		D2NetServerSend(2, hSocket, abReply, sizeof(abReply));
 		return;
 	case 251:
-		D2NetServerGetAddress(hSocket, szAddress);
-		if (ptEventCallbackTable->fpServerLogMessage)
-			ptEventCallbackTable->fpServerLogMessage(1, "[WATCHDOG]  Disconnect: %s", szAddress);
+		D2NetServerGetAddress(hSocket, szAddress, sizeof(szAddress));
 		abReply[0] = 251;
 		D2NetServerSend(2, hSocket, abReply, sizeof(abReply));
 		D2NetServerClose(hSocket);
 		return;
 	case 252:
-		D2NetServerGetAddress(hSocket, szAddress);
-		if (ptEventCallbackTable->fpServerLogMessage)
-			ptEventCallbackTable->fpServerLogMessage(1, "[WATCHDOG]  Tickle: %s", szAddress);
+		D2NetServerGetAddress(hSocket, szAddress, sizeof(szAddress));
 		abReply[0] = 252;
 		D2NetServerSend(2, hSocket, abReply, sizeof(abReply));
 		return;
+	case 1:
 	case 253:
 		if (!ptEventCallbackTable->pfnGetWatcherInfo || !ptEventCallbackTable->fpServerLogMessage)
 			return;
-		D2NetServerGetAddress(hSocket, szAddress);
-		ptEventCallbackTable->fpServerLogMessage(1, "[WATCHER]  Get Info: %s", szAddress);
 		ptEventCallbackTable->pfnGetWatcherInfo(&tInfo);
-		tPacket.bType = 253;
+		tPacket.bType = ptMsg->bType;
 		tPacket.tInfo.adwStats[0] = tInfo.adwStats[0];
 		tPacket.tInfo.adwStats[1] = tInfo.adwStats[1];
 		tPacket.tInfo.adwStats[2] = tInfo.adwStats[2];
@@ -1117,7 +1205,19 @@ void __fastcall GameWatchdogMessage(WATCHDOGMSG *ptMsg, int nLength)
 		tPacket.tInfo.adwCounts[2] = tInfo.adwCounts[2];
 		tPacket.tInfo.adwCounts[3] = tInfo.adwCounts[3];
 		tPacket.tInfo.adwCounts[4] = tInfo.adwCounts[4];
-		D2NetServerSend(2, hSocket, &tPacket, sizeof(tPacket));
+		tPacket.tInfo.adwCounts[5] = tInfo.adwCounts[5];
+		memcpy(tPacket.tInfo.adwField0C0New, tInfo.adwField0C0New, sizeof(tPacket.tInfo.adwField0C0New));
+		tPacket.tInfo.dwField0E0New = tInfo.dwField0E0New;
+		switch (tPacket.bType)
+		{
+		case 1:
+			nSize = sizeof(tPacket);
+			break;
+		default:
+			nSize = 189;
+			break;
+		}
+		D2NetServerSend(2, hSocket, &tPacket, nSize);
 		return;
 	}
 }
@@ -1138,7 +1238,7 @@ DWORD __stdcall GameProcessMessages(void)
 		if (nLength == -1)
 			break;
 		bAny = TRUE;
-		ArenaSrvMsgDispatch((SRVMSG *)abMessage, nLength);
+		ProcessCltSysMessage((SRVMSG *)abMessage, nLength);
 	}
 	while (1)
 	{
@@ -1146,7 +1246,7 @@ DWORD __stdcall GameProcessMessages(void)
 		if (nLength == -1)
 			break;
 		bAny = TRUE;
-		CCmdProcess((SRVMSG *)abMessage, nLength);
+		ProcessClientMessage((SRVMSG *)abMessage, nLength);
 	}
 	while (1)
 	{
@@ -1182,7 +1282,7 @@ void __fastcall GameRespawnRoom(GAME *ptGame, GAMEROOM *hRoom)
 				if (ptGame->ahRespawnRooms[i] == hRoom)
 				{
 					OutputDebugStringA("Oh yeah, we got some o'that respawing action. " "Going to manual override.\n");
-#line 1839
+#line 2097
 					D2WARN("Respawn: Get Kemmer");
 					ptGame->ahRespawnRooms[ptGame->nRespawnRooms] = hRoom;
 					ptGame->nRespawnRooms++;
@@ -1211,8 +1311,24 @@ void __fastcall GameRespawnRoom(GAME *ptGame, GAMEROOM *hRoom)
 
 void __fastcall GameUpdate(GAME *ptGame)
 {
+	GAMEROOM *hRoom;
+	int i;
+
 	GameCountFrame(ptGame);
-	GameRespawnRooms(ptGame);
+#line 2131
+	D2WARN(ptGame);
+	for (i = 0; i < NUM_ACTS; i++)
+	{
+		if (!ptGame->ptAct[i] || !ptGame->ptAct[i]->dwRoomsAdded)
+		{
+			continue;
+		}
+		for (hRoom = (GAMEROOM *)D2CommonDungeonActGetFirstRoom(ptGame->ptAct[i]); hRoom; hRoom = hRoom->ptActNext)
+		{
+			GameRespawnRoom(ptGame, hRoom);
+		}
+		ptGame->ptAct[i]->dwRoomsAdded = 0;
+	}
 	EventListRun(ptGame);
 	GameUpdateClients(ptGame);
 	LevelUpdateChangedUnits(ptGame);
@@ -1229,23 +1345,31 @@ __inline void GameCountFrame(GAME *ptGame)
 {
 	DWORD dwTick;
 	DWORD dwElapsed;
-	DWORD dwFrames;
 	DWORD dwPoolSize;
 
 	ptGame->nFrame++;
+	if (ptGame->dwAbendTest == 1)
+		*(BYTE *)0 = 0;
+	else if (ptGame->dwAbendTest == 2)
+		*(BYTE *)0xC0000001 = 0;
+	else if (ptGame->dwAbendTest == 3)
+	{
+#line 2500
+		D2ASSERT(0);
+	}
+	else if (ptGame->dwAbendTest == 4)
+	{
+#line 2504
+		FogErrorManagerAlloc(1879048192, D2_THIS_FILE, __LINE__, 0);
+	}
 	dwTick = GetTickCount();
 	dwElapsed = dwTick - ptGame->dwSecondTick;
 	if (dwElapsed >= 1000)
 	{
-		dwFrames = ptGame->dwFrames;
+		ptGame->dwFramesPerSecond = ptGame->dwFrames * 1000 / dwElapsed;
 		ptGame->dwFrames = 0;
 		ptGame->dwSecondTick = dwTick;
-		ptGame->dwFramesPerSecond = dwFrames * 1000 / dwElapsed;
-		if (dwTick - sgdwFpsTick > 10000)
-		{
-			sgdwFpsTick = dwTick;
-			sgdwMeasuredFps = ptGame->dwFramesPerSecond;
-		}
+		sgdwMeasuredFps = ptGame->dwFramesPerSecond;
 		dwPoolSize = FogMemPoolSystemGetSize(ptGame->pMemPool);
 		if (dwTick - sgdwPoolTick > 10000)
 		{
@@ -1258,12 +1382,10 @@ __inline void GameCountFrame(GAME *ptGame)
 	ptGame->dwFrames++;
 }
 
-void __fastcall GameReleaseRooms(GAME *ptGame)
+__inline void __fastcall GameReleaseRooms(GAME *ptGame)
 {
 	GAMEROOM *hRoom;
 	GAMEROOM *hNext;
-	UNIT *hUnit;
-	UNIT *hUnitNext;
 	int i;
 
 	for (i = 0; i < NUM_ACTS; i++)
@@ -1277,14 +1399,31 @@ void __fastcall GameReleaseRooms(GAME *ptGame)
 				continue;
 			if (!D2CommonDungeonRoomCanRelease(ptGame->ptAct[i], hRoom))
 				continue;
-			for (hUnit = hRoom->ptUnitFirst; hUnit; hUnit = hUnitNext)
-			{
-				hUnitNext = hUnit->ptRoomNext;
-				SUnitInactiveRemoveUnit(ptGame, hUnit);
-			}
+			GameReleaseRoomUnits(ptGame, hRoom);
 			D2CommonDungeonActRemoveRoom(ptGame->ptAct[i], hRoom);
 		}
 	}
+}
+
+static void __fastcall GameReleaseRoomUnits(GAME *ptGame, GAMEROOM *hRoom)
+{
+	UNIT *hUnit;
+	UNIT *hNext;
+
+	for (hUnit = hRoom->ptUnitFirst; hUnit; hUnit = hNext)
+	{
+		hNext = hUnit->ptRoomNext;
+		SUnitInactiveRemoveUnit(ptGame, hUnit);
+	}
+}
+
+static void __fastcall GameFreeIdleLevels(GAME *ptGame)
+{
+	int i;
+
+	for (i = 0; i < NUM_ACTS; i++)
+		if (ptGame->ptAct[i])
+			D2CommonDungeonActFreeIdleLevels(ptGame->ptAct[i]);
 }
 
 void __fastcall GameCheckHeartbeats(GAME *ptGame, BOOL *pbDropped)
@@ -1304,21 +1443,21 @@ void __fastcall GameCheckHeartbeats(GAME *ptGame, BOOL *pbDropped)
 		szName = ClientGetName(ptClient);
 		PlrSaveCharacter(ptGame, ClientGetPlayerUnit(ptClient, FALSE), szName);
 		*pbDropped = TRUE;
-		GameLog(1, "[DISCONNECT]  PLAYER:%s  REASON:Heartbeat Timeout", ClientGetName(ptClient));
+		GameLog(5, "[DISCONNECT]  PLAYER:%s  REASON:Heartbeat Timeout", ClientGetName(ptClient));
 		GameLeaveClient(ptClient, 0);
 	}
 	if (*pbDropped)
 		GameReportPlayers(ptGame);
 }
 
-static int sgnFrameMs = 1000 / sgnFps;
+static int sgnFrameMs_nw80 = 1000 / sgnFps;
 
 extern void GameStartFrame(DWORD dwNow, int nDelta, BOOL bLimit);
 __inline void GameStartFrame(DWORD dwNow, int nDelta, BOOL bLimit)
 {
-	nDelta -= sgnFrameMs;
-	if (bLimit && (DWORD)nDelta >= (DWORD)sgnFrameMs)
-		nDelta = sgnFrameMs;
+	nDelta -= sgnFrameMs_nw80;
+	if (bLimit && (DWORD)nDelta >= (DWORD)sgnFrameMs_nw80)
+		nDelta = sgnFrameMs_nw80;
 	sgdwLastFrameTime = dwNow - nDelta;
 }
 
@@ -1338,12 +1477,12 @@ DWORD __stdcall GameUpdateAll(BOOL bLimit)
 	if (!sgdwLastFrameTime)
 		sgdwLastFrameTime = dwNow;
 	nDelta = (int)(dwNow - sgdwLastFrameTime);
-	if (nDelta < sgnFrameMs)
+	if (nDelta < sgnFrameMs_nw80)
 		return 0;
 	GameStartFrame(dwNow, nDelta, bLimit);
 	for (i = 0; i < GAME_MAXGAMES; i++)
 	{
-		dwGame = sgdwGameHandles[i];
+		dwGame = hGameArray[i];
 		if (!dwGame)
 			continue;
 		ptGame = GameLockByHandle(dwGame);
@@ -1354,7 +1493,7 @@ DWORD __stdcall GameUpdateAll(BOOL bLimit)
 		{
 			if (ptGame->dwRateTick)
 			{
-				ptGame->dwRate = ((dwNow - ptGame->dwRateTick) << 10) / (DWORD)sgnFrameMs;
+				ptGame->dwRate = ((dwNow - ptGame->dwRateTick) << 10) / (DWORD)sgnFrameMs_nw80;
 				if (ptGame->dwRate < 10)
 					ptGame->dwRate = 10;
 				else if (ptGame->dwRate > 2048)
@@ -1377,36 +1516,6 @@ DWORD __stdcall GameUpdateAll(BOOL bLimit)
 	return aliTime[1].LowPart;
 }
 
-void __fastcall GameRespawnRooms(GAME *ptGame)
-{
-	GAMEROOM *hRoom;
-	int i;
-
-#line 1873
-	D2WARN(ptGame);
-	for (i = 0; i < NUM_ACTS; i++)
-	{
-		if (!ptGame->ptAct[i] || !ptGame->ptAct[i]->dwRoomsAdded)
-		{
-			continue;
-		}
-		for (hRoom = (GAMEROOM *)D2CommonDungeonActGetFirstRoom(ptGame->ptAct[i]); hRoom; hRoom = hRoom->ptActNext)
-		{
-			GameRespawnRoom(ptGame, hRoom);
-		}
-		ptGame->ptAct[i]->dwRoomsAdded = 0;
-	}
-}
-
-static void __fastcall GameFreeIdleLevels(GAME *ptGame)
-{
-	int i;
-
-	for (i = 0; i < NUM_ACTS; i++)
-		if (ptGame->ptAct[i])
-			D2CommonDungeonActFreeIdleLevels(ptGame->ptAct[i]);
-}
-
 static void __fastcall GameUpdateClients(GAME *ptGame)
 {
 	CLIENT *ptClient;
@@ -1424,8 +1533,8 @@ static void __fastcall GameUpdateClients(GAME *ptGame)
 	}
 	if (!ArenaTestRequiredFlag(ptGame))
 	{
-#line 2081
-		D2FATAL("Tell peter hu if it gets here!");
+#line 2341
+		D2FATAL("This should never happen! [sUpdateClients]");
 	}
 	GameCheckHeartbeats(ptGame, &bDropped);
 	if (bReport && !bDropped)
@@ -1454,7 +1563,7 @@ static void __fastcall GameUpdateClients(GAME *ptGame)
 				UNIT *hPlayer = ClientGetPlayerUnit(ptClient, FALSE);
 				if (hPlayer)
 				{
-					ITEMSModeCheckEquipment(ptGame, hPlayer, TRUE);
+					ITEMSModeCheckEquipment(ptGame, hPlayer, FALSE, TRUE);
 				}
 			}
 			GameExchangePlayers(ptGame, ptClient);
@@ -1468,7 +1577,7 @@ static void __fastcall GameUpdateClients(GAME *ptGame)
 			{
 				break;
 			}
-#line 2150
+#line 2410
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptEventCallbackTable->fpEnterGame), "ptEventCallbackTable->fpEnterGame");
 			((PFNENTERGAME)ptEventCallbackTable->fpEnterGame)(ptGame->wGameId, ptClient->szName, (WORD)hUnit->dwClassId, (DWORD)D2CommonStatsUnitGetValue(hUnit, 12), 0);
 			break;
@@ -1484,7 +1593,7 @@ static void __fastcall GameUpdateClients(GAME *ptGame)
 				UNIT *hPlayer = ClientGetPlayerUnit(ptClient, FALSE);
 				if (hPlayer)
 				{
-					ITEMSModeCheckEquipment(ptGame, hPlayer, TRUE);
+					ITEMSModeCheckEquipment(ptGame, hPlayer, FALSE, TRUE);
 				}
 			}
 			break;
@@ -1505,13 +1614,12 @@ static void GameSendClientState(CLIENT *ptClient)
 		return;
 	if (pdwUsed && (int)ptClient->dwUpdateFrames >= 10)
 		fRoom = TRUE;
-	if ((int)ptClient->dwUpdateFrames >= 20 || fRoom)
-	{
+	if ((int)ptClient->dwUpdateFrames >= 20)
+		fRoom = TRUE;
+#line 2674
+	D2ASSERT(UnitGetType ( hControl ) == UNIT_PLAYER);
+	if (PlrMsgSendLifeMana(hControl, hControl, fRoom))
 		ptClient->dwUpdateFrames = 0;
-#line 2405
-		D2ASSERT(UnitGetType ( hControl ) == UNIT_PLAYER);
-		PlrMsgSendLifeMana(hControl, hControl);
-	}
 }
 
 static void GameSendClientNear(GAME *ptGame, CLIENT *ptClient)
@@ -1526,12 +1634,12 @@ static void GameSendClientNear(GAME *ptGame, CLIENT *ptClient)
 	hControl = ClientGetPlayerUnit(ptClient, FALSE);
 	if (!hControl || (int)ptClient->dwUpdateFrames < 10)
 		return;
-#line 2425
+#line 2694
 	D2ASSERT(UnitGetType ( hControl ) == UNIT_PLAYER);
 	nUpdateSize = (499 - (int)*pdwUsed) / 9;
 	if (nUpdateSize > 0)
 	{
-#line 2435
+#line 2704
 		D2ASSERT(nUpdateSize <= MAX_UPDATES);
 		ClientUpdateNearPlayers(ptClient, nUpdateSize);
 		SCmdSendNearList(ptClient);
@@ -1545,9 +1653,9 @@ void __fastcall GameSendClientUpdates(GAME *ptGame, CLIENT *ptClient, BOOL bUpda
 	int nError;
 	BOOL bError;
 
-#line 2457
+#line 2726
 	D2ASSERT(ptGame);
-#line 2458
+#line 2727
 	D2ASSERT(ptClient);
 	if (bUpdate && ptClient->dwState == 4)
 	{
@@ -1589,26 +1697,7 @@ void __fastcall GameSendClientUpdates(GAME *ptGame, CLIENT *ptClient, BOOL bUpda
 			return;
 	}
 }
-static __inline void FogEnterCriticalSection(CRITICAL_SECTION *ptLock, int nLine)
-{
-	if (gfTimeCriticalSections)
-	{
-		LARGE_INTEGER tStart;
-		LARGE_INTEGER tEnd;
-		__int64 qwTime;
-
-		QueryPerformanceCounter(&tStart);
-		EnterCriticalSection(ptLock);
-		QueryPerformanceCounter(&tEnd);
-		qwTime = tEnd.QuadPart - tStart.QuadPart;
-		EnterCriticalSection(&gcsCriticalSectionTimer);
-		gqwCriticalSectionTimer[nLine] += qwTime;
-		LeaveCriticalSection(&gcsCriticalSectionTimer);
-	}
-	else
-		EnterCriticalSection(ptLock);
-}
-#line 2510
+#line 2779
 
 void __fastcall GameSendAllClientUpdates(GAME *ptGame, DWORD dwArg)
 {
@@ -1642,7 +1731,7 @@ DWORD __stdcall GameSendAll(BOOL fUpdated, BOOL fFinal)
 	}
 	for (i = 0; i < GAME_MAXGAMES; i++)
 	{
-		dwGame = sgdwGameHandles[i];
+		dwGame = hGameArray[i];
 		if (!dwGame)
 			continue;
 		ptGame = GameLockByHandle(dwGame);
@@ -1656,6 +1745,7 @@ DWORD __stdcall GameSendAll(BOOL fUpdated, BOOL fFinal)
 				ptGame->dwEmptyTick = dwNow;
 			if (dwNow - ptGame->dwEmptyTick > 300000 || (ptGame->nFrame > 1500 && ptGame->nFrame < 7500))
 			{
+				GameLog(5, "[SERVER]  Deleting game from SrvSendAllMsgs()");
 				GameUnlock(ptGame);
 				GameClose(dwGame);
 				continue;
@@ -1692,9 +1782,9 @@ GAME * __fastcall GameLockByClient(DWORD dwClientId)
 
 void __fastcall GameUnlock(GAME *ptGame)
 {
-#line 2728
+#line 3003
 	D2ASSERT(ptGame);
-#line 2729
+#line 3004
 	D2ASSERT(ptGame->ptLock != NULL);
 	LeaveCriticalSection(ptGame->ptLock);
 }
@@ -1711,13 +1801,13 @@ void __fastcall GameClose(DWORD dwGame)
 	{
 		if (ptEventCallbackTable->fpCloseGame)
 		{
-#line 2746
+#line 3021
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptEventCallbackTable->fpCloseGame), "ptEventCallbackTable->fpCloseGame");
 			((void (__fastcall *)(DWORD))ptEventCallbackTable->fpCloseGame)(ptGame->wGameId);
 		}
-		GameLog(0, "[SERVER]  Close Game: %s", ptGame->szGameName);
+		GameLog(5, "[SERVER]  Close Game: %s", ptGame->szGameName);
 	}
-#line 2755
+#line 3031
 	D2ASSERT(ptGame->ptLock != NULL);
 	FOG_ENTER_CRITICAL_SECTION(ptGame->ptLock);
 	GameFree(dwGame, ptGame);
@@ -1732,7 +1822,7 @@ GAME * __fastcall GameLockByHandle(DWORD dwGame)
 	ptGame = sgptGameDataTbl->Lock(dwGame, &nLock, FALSE);
 	if (ptGame != NULL)
 	{
-#line 2786
+#line 3062
 		D2ASSERT(ptGame != NULL);
 		D2ASSERT(ptGame->ptLock != NULL);
 		FOG_ENTER_CRITICAL_SECTION(ptGame->ptLock);
@@ -1757,7 +1847,7 @@ void __fastcall GameSendGameList(DWORD dwClientId)
 
 	for (i = 0; i < GAME_MAXGAMES; i++)
 	{
-		dwGame = sgdwGameHandles[i];
+		dwGame = hGameArray[i];
 		if (!dwGame)
 			continue;
 		ptGame = GameLockByHandle(dwGame);
@@ -1774,7 +1864,7 @@ void __fastcall GameSendGameList(DWORD dwClientId)
 
 BOOL __fastcall GameReceiveDataChunk(DWORD dwClientId, SRVPACKET *ptPacket)
 {
-	return ClientsAppendData(dwClientId, ptPacket->t5.abData, ptPacket->t5.bLength, ptPacket->t5.dwTotal);
+	return ClientsAppendData(dwClientId, ptPacket->t5.abData, ptPacket->t5.bLength, ptPacket->t5.dwTotal, FALSE);
 }
 
 void __cdecl GameCloseAll(void)
@@ -1789,11 +1879,11 @@ void __cdecl GameCloseAll(void)
 	TaskFreeQueues();
 	for (i = 0; i < GAME_MAXGAMES; i++)
 	{
-		dwGame = sgdwGameHandles[i];
+		dwGame = hGameArray[i];
 		if (!dwGame)
 			continue;
 		ptGame = GameLockByHandle(dwGame);
-#line 2887
+#line 3170
 		D2ASSERT(ptGame);
 		for (ptClient = ptGame->ptClientList; ptClient; ptClient = ptNext)
 		{
@@ -1806,6 +1896,7 @@ void __cdecl GameCloseAll(void)
 			ClientsRemove(ptGame, ptClient->dwClientId);
 		}
 		GuildsSave(ptGame);
+		GameLog(5, "[SERVER]  Deleting game from SrvEndAllGames()");
 		GameUnlock(ptGame);
 		GameClose(dwGame);
 	}
@@ -1818,7 +1909,7 @@ int __cdecl GameGetCount(void)
 
 	nGames = 0;
 	for (i = 0; i < GAME_MAXGAMES; i++)
-		if (sgdwGameHandles[i])
+		if (hGameArray[i])
 			nGames++;
 	return nGames;
 }
@@ -1840,7 +1931,7 @@ int __stdcall GameGetNumClients(WORD wGameId)
 	int nNumClients;
 
 	ptGame = GameLockByHandle(GameFindById(wGameId));
-#line 2955
+#line 3240
 	D2ASSERT(ptGame);
 	nNumClients = ptGame->nNumClients;
 	GameUnlock(ptGame);
@@ -1936,7 +2027,7 @@ int __stdcall GameGetIds(WORD *pwIds, int nMax)
 	{
 		if (nIds >= nMax)
 			break;
-		dwGame = sgdwGameHandles[i];
+		dwGame = hGameArray[i];
 		if (!dwGame)
 			continue;
 		ptGame = GameLockByHandle(dwGame);
@@ -2069,7 +2160,7 @@ static void GameCountUnitClass(GAMEUNITCLASS *ptHead, DWORD dwClassId)
 	int j;
 
 	ptList = ptHead;
-#line 3137
+#line 3422
 	D2ASSERT(ptList);
 	for (; ptList; ptList = ptList->ptNext)
 		if (ptList->dwClassId == dwClassId)
@@ -2077,7 +2168,7 @@ static void GameCountUnitClass(GAMEUNITCLASS *ptHead, DWORD dwClassId)
 			ptList->nCount++;
 			return;
 		}
-#line 3154
+#line 3439
 	ptClass = (GAMEUNITCLASS *)D2ALLOCPOOL(NULL, sizeof(GAMEUNITCLASS));
 	if (ptClass)
 	{
@@ -2132,7 +2223,7 @@ void __stdcall GameCountUnitClasses(WORD wGameId, GAMEUNITCLASS *ptHead, int eTy
 			GameCountUnitClass(ptHead, hUnit->dwClassId);
 	}
 	GameUnlock(ptGame);
-#line 3295
+#line 3580
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnGetDescription[eType]), "sgpfnGetDescription[eType]");
 	for (ptClass = ptHead->ptNext; ptClass; ptClass = ptClass->ptNext)
 		sgpfnGetDescription[eType](ptClass->szDesc, ptClass->dwClassId);
@@ -2162,7 +2253,7 @@ int __stdcall GameGetUnitInfo(WORD wGameId, int nCount, GAMEUNITINFO *ptInfo, DW
 		SUnitGetInfo(hUnit, &ptInfo[nFound]);
 		if (peTOUs[i])
 		{
-#line 3327
+#line 3612
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnGetDescription[peTOUs[i]]), "sgpfnGetDescription[peTOUs[i]]");
 			sgpfnGetDescription[peTOUs[i]](ptInfo[nFound].szDesc, hUnit->dwClassId);
 		}
@@ -2185,7 +2276,7 @@ void __stdcall GameCountAllUnits(GAMECENSUS *ptCensus)
 
 	for (i = 0; i < GAME_MAXGAMES; i++)
 	{
-		dwGame = sgdwGameHandles[i];
+		dwGame = hGameArray[i];
 		if (!dwGame)
 			continue;
 		ptGame = GameLockByHandle(dwGame);
@@ -2213,11 +2304,11 @@ void __stdcall GameBroadcast(BOOL bEvent, DWORD dwArg, char *szText)
 
 	for (i = 0; i < GAME_MAXGAMES; i++)
 	{
-		dwGame = sgdwGameHandles[i];
+		dwGame = hGameArray[i];
 		if (!dwGame)
 			continue;
 		ptGame = GameLockByHandle(dwGame);
-#line 3401
+#line 3686
 		D2ASSERT(ptGame);
 		if (bEvent)
 		{
@@ -2245,9 +2336,11 @@ void __stdcall GameSendText(WORD wGameId, char *szText)
 	GAME *ptGame;
 
 	ptGame = GameLockByHandle(GameFindById(wGameId));
-#line 3441
+#line 3726
 	D2ASSERT(ptGame);
 	szText[255] = '\0';
+	if (!strncmp("<ABEND> ", szText, 8))
+		ptGame->dwAbendTest = szText[8] & 15;
 	PlrMsgSendTextAll(ptGame, szText, 1);
 	GameUnlock(ptGame);
 }
@@ -2256,9 +2349,9 @@ void __fastcall GameForEachClient(GAME *ptsGame  , void (__fastcall *pfn)(CLIENT
 {
 	CLIENT *ptClient;
 
-#line 3460
+#line 3745
 	D2ASSERT(ptsGame);
-#line 3461
+#line 3746
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfn), "pfn");
 	for (ptClient = ptsGame->ptClientList; ptClient; ptClient = ptClient->ptNextInGame)
 		if (ptClient->dwState == 4)
@@ -2288,7 +2381,7 @@ int __stdcall GameSetFps(int nFps)
 
 	nFrameMs = 1000 / nFps;
 	sgnFps = nFps;
-	sgnFrameMs = nFrameMs;
+	sgnFrameMs_nw80 = nFrameMs;
 	return nFrameMs;
 }
 
@@ -2314,12 +2407,12 @@ void __fastcall GameClientUnitGone(CLIENT *ptClient, UNIT *hUnit)
 	if (!hUnit)
 		return;
 	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
-#line 3530
+#line 3815
 	D2ASSERT(ptClient->hRoom);
 	D2CommonDungeonRoomGetNear(ptClient->hRoom, &phClientRooms, &nRooms);
 	for (i = 0; i < nRooms; i++)
 	{
-#line 3535
+#line 3820
 		D2ASSERT(phClientRooms[i]);
 		if (hRoom == phClientRooms[i])
 		{
@@ -2327,9 +2420,4 @@ void __fastcall GameClientUnitGone(CLIENT *ptClient, UNIT *hUnit)
 			return;
 		}
 	}
-}
-
-static void GameListOrder(void)
-{
-	TSExplicitList<GAME, LIST_UNKNOWNOFFSET> tList;
 }

@@ -19,9 +19,9 @@ void __fastcall ObjectRgnAddSpot(GAME *ptGame, int nLevelId, int nX, int nY);
 BYTE __fastcall ObjectRgnIsOrientedSpotFar(GAME *ptGame, int nLevelId, int nX, int nY);
 void __fastcall ObjectRgnAddOrientedSpot(GAME *ptGame, int nLevelId, int nX, int nY);
 int __fastcall ObjectRgnGetMonClass(OBJOPERATE *pObjectParam);
-void __fastcall PartyScreenOnLoot(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg);
-void __fastcall PartyScreenOnHear(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg);
-void __fastcall PartyScreenOnSquelch(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg);
-void __fastcall PartyScreenOnAccept(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg);
+void __fastcall PartyScreenOnLoot(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg, int *pnResult);
+void __fastcall PartyScreenOnHear(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg, int *pnResult);
+void __fastcall PartyScreenOnSquelch(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg, int *pnResult);
+void __fastcall PartyScreenOnAccept(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg, int *pnResult);
 
 #endif

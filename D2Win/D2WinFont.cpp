@@ -33,8 +33,10 @@ typedef Unicode D2FONTCODE[2];
 #define sgpfnGetGlyph sgpfnGetGlyph_urf5
 #define sgptFont sgptFont_y
 #define sgdwLastPurge sgdwLastPurge_h9
-#define sgpwGlyphIndex sgpwGlyphIndex_g
 static DWORD sgeFont = 1;
+static int sgnFontRowStep = 16;
+static int sgnFontLineStep = 17;
+static int sgnFontHoverBase = 3;
 static D2FONTS sgatFonts;
 static D2FONTDIR sgszFontDir;
 static HCELFILE sghMonsterIndicators;
@@ -51,7 +53,7 @@ static D2FONT *sgptFont;
 static DWORD sgdwLastPurge;
 static BYTE sgbHoverBarColor;
 static BYTE sgbFontUnread = 0;
-static WORD *sgpwGlyphIndex;
+static BYTE sgbChatFontKorean = 0;
 
 static inline BOOL FontIsCode(WORD wChar)
 {
@@ -66,22 +68,13 @@ static inline BOOL FontIsCode(WORD wChar)
 #define SCREEN_HEIGHT() (sgtWindowData.field_14 == 1 ? 600 : 480)
 
 static void __fastcall D2WinFontLoadTable(DWORD eFont);
+static void __fastcall D2WinFontGetCelPath(DWORD eFont, char *pszPath, int Len);
 static D2FONTGLYPH *__fastcall D2WinFontGetGlyphLatin(WORD dwChar);
 static D2FONTGLYPH *__fastcall D2WinFontGetGlyphSearch(WORD dwChar);
 static int __fastcall D2WinFontGetTextWidthLines(const WORD *pStr);
 static void __fastcall sFontDrawText(const WORD *pwszText, int nX, int nY, int nWidth, DWORD dwColor, BOOL fCenter);
 static int __fastcall D2WinFontGetLineWidth(const WORD *pStr);
 static inline int D2WinFontCountLines(const WORD *pStr);
-
-static inline void D2WinFontGetCelPath(char *pszPath, int Len, DWORD eFont)
-{
-	char szFilename[260];
-
-	wsprintfA(szFilename, "%s\\%s\\", "DATA\\LOCAL", "Font");
-#line 120
-	D2ASSERT(Len > (int) (strlen (szFilename) + 20));
-	wsprintfA(pszPath, "%s%s%s", szFilename, sgszFontDir, sgapszFontNames[eFont]);
-}
 
 static inline void D2WinFontFixGlyph(D2FONTGLYPH *ptGlyph)
 {
@@ -91,9 +84,12 @@ static inline void D2WinFontGetTablePath(char *pszPath, int Len, DWORD eFont)
 	char szFilename[260];
 
 	wsprintfA(szFilename, "%s\\%s\\", "DATA\\LOCAL", "Font");
-#line 132
+#line 149
 	D2ASSERT(Len > (int) (strlen (szFilename) + 20));
-	wsprintfA(pszPath, "%s%s%s.tbl", szFilename, sgszFontDir, sgapszFontNames[eFont]);
+	if (sgbChatFontKorean && eFont == 13)
+		wsprintfA(pszPath, "%s%s%s.tbl", szFilename, "KOR\\", sgapszFontNames[eFont]);
+	else
+		wsprintfA(pszPath, "%s%s%s.tbl", szFilename, sgszFontDir, sgapszFontNames[eFont]);
 }
 
 void __fastcall D2WinFontInit(void)
@@ -103,6 +99,10 @@ void __fastcall D2WinFontInit(void)
 	int eLanguage;
 
 	eLanguage = D2LangStrGetUseLanguage();
+	sgbChatFontKorean = FALSE;
+	sgnFontRowStep = 16;
+	sgnFontLineStep = 17;
+	sgnFontHoverBase = 3;
 	if (eLanguage < 6)
 	{
 		sgpfnGetGlyph = D2WinFontGetGlyphLatin;
@@ -112,31 +112,48 @@ void __fastcall D2WinFontInit(void)
 	{
 		switch (eLanguage)
 		{
+		case 12:
+			sgbChatFontKorean = TRUE;
+			strcpy(sgszFontDir, "LATIN\\");
+			sgpfnGetGlyph = D2WinFontGetGlyphLatin;
+			break;
 		case 6:
+			sgnFontRowStep = 14;
+			sgnFontLineStep = 15;
+			sgnFontHoverBase = 5;
 			strcpy(sgszFontDir, "JPN\\");
+			sgpfnGetGlyph = D2WinFontGetGlyphSearch;
 			break;
 		case 7:
+			sgnFontHoverBase = 5;
 			strcpy(sgszFontDir, "KOR\\");
+			sgpfnGetGlyph = D2WinFontGetGlyphSearch;
 			break;
 		case 8:
 		case 9:
+			sgnFontRowStep = 14;
+			sgnFontLineStep = 14;
+			sgnFontHoverBase = 2;
 			strcpy(sgszFontDir, "CHI\\");
+			sgpfnGetGlyph = D2WinFontGetGlyphSearch;
 			break;
 		case 10:
 			strcpy(sgszFontDir, "LATIN2\\");
+			sgpfnGetGlyph = D2WinFontGetGlyphSearch;
 			break;
 		case 11:
 			strcpy(sgszFontDir, "CYR\\");
+			sgpfnGetGlyph = D2WinFontGetGlyphSearch;
 			break;
 		default:
 			strcpy(sgszFontDir, "Latin\\");
+			sgpfnGetGlyph = D2WinFontGetGlyphSearch;
 			break;
 		}
-		sgpfnGetGlyph = D2WinFontGetGlyphSearch;
 	}
 	if (!sgatFonts[1].hCelFile)
 	{
-		D2WinFontGetCelPath(szName, sizeof(szName) - 1, 1);
+		D2WinFontGetCelPath(1, szName, sizeof(szName) - 1);
 		sgatFonts[1].hCelFile = D2WinArchiveLoadCel(szName, 0);
 		D2WinFontLoadTable(1);
 	}
@@ -154,6 +171,30 @@ void __fastcall D2WinFontInit(void)
 	Unicode::toUnicode(sgwszMonsterCode, szName, 2);
 }
 
+static void __fastcall D2WinFontGetCelPath(DWORD eFont, char *pszPath, int Len)
+{
+	char szFilename[260];
+
+	wsprintfA(szFilename, "%s\\%s\\", "DATA\\LOCAL", "Font");
+#line 123
+	D2ASSERT(Len > (int) (strlen (szFilename) + 20));
+	if (!sgbChatFontKorean)
+	{
+		wsprintfA(pszPath, "%s%s%s", szFilename, sgszFontDir, sgapszFontNames[eFont]);
+	}
+	else
+	{
+		if (eFont == 13)
+		{
+			wsprintfA(pszPath, "%s%s%s", szFilename, "KOR\\", sgapszFontNames[eFont]);
+		}
+		else
+		{
+			wsprintfA(pszPath, "%s%s%s", szFilename, sgszFontDir, sgapszFontNames[eFont]);
+		}
+	}
+}
+
 static void __fastcall D2WinFontLoadTable(DWORD eFont)
 {
 	int i;
@@ -163,10 +204,10 @@ static void __fastcall D2WinFontLoadTable(DWORD eFont)
 	D2WinFontGetTablePath(szName, sizeof(szName) - 1, eFont);
 	if (sgatFonts[eFont].pTableFile)
 	{
-#line 148
+#line 179
 		D2FREE2(sgatFonts[eFont].pTableFile);
 	}
-#line 150
+#line 181
 	pTable = ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(), szName, NULL, D2_THIS_FILE, __LINE__);
 	sgatFonts[eFont].pTableFile = pTable;
 	sgatFonts[eFont].ptTable = (D2FONTTABLE *)sgatFonts[eFont].pTableFile;
@@ -188,19 +229,13 @@ void __fastcall D2WinFontDestroy(void)
 		}
 		if (sgatFonts[i].pTableFile)
 		{
-#line 257
+#line 306
 			D2FREE2(sgatFonts[i].pTableFile);
 			sgatFonts[i].pTableFile = NULL;
 		}
 	}
 	D2WinArchiveFreeCel(sghMonsterIndicators);
 	sghMonsterIndicators = NULL;
-	if (sgpwGlyphIndex)
-	{
-#line 265
-		D2FREE2(sgpwGlyphIndex);
-	}
-	sgpwGlyphIndex = NULL;
 }
 
 DWORD __fastcall D2WinFontSet(DWORD eFont)
@@ -209,7 +244,7 @@ DWORD __fastcall D2WinFontSet(DWORD eFont)
 	DWORD ePrevious;
 	DWORD dwNow;
 	D2FONT *ptFont;
-	DWORD i;
+	int i;
 
 	ePrevious = sgeFont;
 	dwNow = (DWORD)time(NULL);
@@ -222,7 +257,7 @@ DWORD __fastcall D2WinFontSet(DWORD eFont)
 	ptFont = &sgatFonts[eFont];
 	if (!ptFont->hCelFile)
 	{
-		D2WinFontGetCelPath(szName, sizeof(szName) - 1, eFont);
+		D2WinFontGetCelPath(eFont, szName, sizeof(szName) - 1);
 		ptFont->hCelFile = D2WinArchiveLoadCel(szName, 0);
 		D2WinFontLoadTable(eFont);
 		sgatFonts[eFont].dwLastSelectTime = dwNow;
@@ -240,6 +275,13 @@ DWORD __fastcall D2WinFontSet(DWORD eFont)
 		}
 	}
 	sgptFont = ptFont;
+	if (sgbChatFontKorean)
+	{
+		if (eFont == 13)
+			sgpfnGetGlyph = D2WinFontGetGlyphSearch;
+		else
+			sgpfnGetGlyph = D2WinFontGetGlyphLatin;
+	}
 	return ePrevious;
 }
 
@@ -255,18 +297,8 @@ static D2FONTGLYPH *__fastcall D2WinFontGetGlyphSearch(WORD dwChar)
 	D2FONT *ptFont;
 	int nLow, nHigh, nMiddle;
 	int nSteps;
-	WORD *pwIndex;
 
 	ptFont = &sgatFonts[sgeFont];
-	if (!sgpwGlyphIndex)
-	{
-#line 336
-		sgpwGlyphIndex = (WORD *)D2ALLOC2(65536 * sizeof(WORD));
-		memset(sgpwGlyphIndex, 255, 65536 * sizeof(WORD));
-	}
-	pwIndex = &sgpwGlyphIndex[(WORD)dwChar];
-	if (*pwIndex != 65535)
-		return &ptFont->ptGlyphs[*pwIndex];
 	nSteps = 0;
 	nLow = 0;
 	nHigh = ptFont->ptTable->wNumGlyphs - 1;
@@ -275,10 +307,7 @@ static D2FONTGLYPH *__fastcall D2WinFontGetGlyphSearch(WORD dwChar)
 		nSteps++;
 		nMiddle = (nHigh + nLow) / 2;
 		if ((WORD)dwChar == ptFont->ptGlyphs[nMiddle].wChar)
-		{
-			*pwIndex = (WORD)nMiddle;
 			return &ptFont->ptGlyphs[nMiddle];
-		}
 		if ((WORD)dwChar < ptFont->ptGlyphs[nMiddle].wChar)
 			nHigh = nMiddle - 1;
 		else
@@ -503,7 +532,7 @@ void __fastcall D2WinFontDrawHoverText(void)
 	if (!Unicode::strlen(sgwszHoverText))
 		return;
 	nWidth = D2WinFontGetTextWidthLines((const WORD *)sgwszHoverText) + 8;
-	nTextHeight = (FONT_HEIGHT() * D2WinFontCountLines((const WORD *)sgwszHoverText) * 17) / 10;
+	nTextHeight = (FONT_HEIGHT() * D2WinFontCountLines((const WORD *)sgwszHoverText) * sgnFontLineStep) / 10;
 	nX = sgnHoverX;
 	if (sgnHoverAlign == 1)
 		nX -= nWidth >> 1;
@@ -529,7 +558,7 @@ void __fastcall D2WinFontDrawHoverText(void)
 	{
 		D2gfxScaleFillSpan(nLeft, nBottom - nTextHeight, nLeft + nWidth, nBottom, 0, 2);
 	}
-	sFontDrawText((const WORD *)sgwszHoverText, nLeft, nBottom - (FONT_HEIGHT() * 3) / 10, nWidth, sgdwHoverColor, TRUE);
+	sFontDrawText((const WORD *)sgwszHoverText, nLeft, nBottom - (FONT_HEIGHT() * sgnFontHoverBase) / 10, nWidth, sgdwHoverColor, TRUE);
 }
 
 static int __fastcall D2WinFontGetTextWidthLines(const WORD *pStr)
@@ -538,7 +567,7 @@ static int __fastcall D2WinFontGetTextWidthLines(const WORD *pStr)
 	int nLength;
 	int i;
 
-#line 455
+#line 516
 	D2ASSERT(pStr);
 	nWidth = 0;
 	nWidest = 0;
@@ -633,7 +662,7 @@ static void __fastcall sFontDrawText(const WORD *pwszText, int nX, int nY, int n
 				nX = ((nWidth - D2WinFontGetLineWidth(&pwszText[i])) >> 1) + nLeft;
 			else
 				nX = nLeft;
-			nY += (-FONT_HEIGHT() * 16) / 10;
+			nY += -(FONT_HEIGHT() * sgnFontRowStep) / 10;
 		}
 	}
 }
@@ -644,7 +673,7 @@ static int __fastcall D2WinFontGetLineWidth(const WORD *pStr)
 	int nLength;
 	int i;
 
-#line 502
+#line 563
 	D2ASSERT(pStr);
 	nWidth = 0;
 	nLength = Unicode::strlen(pStr);
@@ -676,7 +705,7 @@ static inline int D2WinFontCountLines(const WORD *pStr)
 	int nLength;
 	int i;
 
-#line 536
+#line 597
 	D2ASSERT(pStr);
 	nLines = 1;
 	nLength = Unicode::strlen(pStr);
@@ -850,7 +879,7 @@ void __fastcall D2WinFontDrawBoxedText(const WORD *pwszText, int nX, int nY, DWO
 	int nScreenWidth, nScreenHeight;
 
 	nWidth = D2WinFontGetTextWidthLines(pwszText) + 8;
-	nTextHeight = (FONT_HEIGHT() * D2WinFontCountLines(pwszText) * 17) / 10;
+	nTextHeight = (FONT_HEIGHT() * D2WinFontCountLines(pwszText) * sgnFontLineStep) / 10;
 	nLeft = nX;
 	nBottom = nY + 2;
 	nScreenWidth = SCREEN_WIDTH();
@@ -888,7 +917,7 @@ void __fastcall D2WinFontDrawFramedText(const WORD *pwszText, int nX, int nY, DW
 void __fastcall D2WinFontGetTextSize(const WORD *pwszText, int *pnWidth, int *pnHeight)
 {
 	*pnWidth = D2WinFontGetTextWidthLines(pwszText);
-	*pnHeight = (FONT_HEIGHT() * D2WinFontCountLines(pwszText) * 17) / 10;
+	*pnHeight = (FONT_HEIGHT() * D2WinFontCountLines(pwszText) * sgnFontLineStep) / 10;
 }
 
 BOOL __fastcall D2WinFontIsValidChar(char chChar)
@@ -898,7 +927,7 @@ BOOL __fastcall D2WinFontIsValidChar(char chChar)
 	if (FONT_IS_CODE((BYTE)chChar))
 		return FALSE;
 	dwOffset = (DWORD)chChar / 32 % FONT_DWORDS_MAX;
-#line 1117
+#line 1196
 	D2ASSERT(dwOffset < FONT_DWORDS_MAX);
 	if ((sgadwValidChars[dwOffset] >> ((BYTE)chChar % 32)) & 1)
 		return TRUE;
@@ -912,7 +941,7 @@ void __fastcall D2WinFontDrawTextInBox(const WORD *pwszText, int nX, int nY, int
 	int nScreenWidth, nScreenHeight;
 	int nLeft, nBottom;
 
-	nTextHeight = (FONT_HEIGHT() * D2WinFontCountLines(pwszText) * 17) / 10;
+	nTextHeight = (FONT_HEIGHT() * D2WinFontCountLines(pwszText) * sgnFontLineStep) / 10;
 	nBottom = nY + 2;
 	nPad = (FONT_HEIGHT() * 4) / 10;
 	nScreenWidth = SCREEN_WIDTH();
@@ -975,7 +1004,7 @@ void __fastcall D2WinFontDrawHoverTextAt(const WORD *pwszText, int nX, int nY, D
 	if (!Unicode::strlen(pwszText))
 		return;
 	nWidth = D2WinFontGetTextWidthLines(pwszText) + 8;
-	nTextHeight = (FONT_HEIGHT() * D2WinFontCountLines(pwszText) * 17) / 10;
+	nTextHeight = (FONT_HEIGHT() * D2WinFontCountLines(pwszText) * sgnFontLineStep) / 10;
 	nLeft = nX;
 	if (nAlign == 1)
 		nLeft -= nWidth >> 1;

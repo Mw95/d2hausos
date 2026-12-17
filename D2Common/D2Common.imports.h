@@ -671,7 +671,7 @@ extern "C"
 	DWORD __stdcall D2CommonOrdinal10662(DWORD, DWORD);
 	DWORD __stdcall D2CommonOrdinal10663(DWORD);
 	DWORD __stdcall D2CommonOrdinal10664(DWORD, DWORD);
-	DWORD __stdcall D2CommonOrdinal10665(DWORD, DWORD);
+	DWORD __stdcall D2CommonOrdinal10665(DWORD, DWORD, DWORD, DWORD);
 	DWORD __stdcall D2CommonOrdinal10666(DWORD, DWORD, DWORD);
 	DWORD __stdcall D2CommonOrdinal10667(DWORD);
 	DWORD __stdcall D2CommonOrdinal10668(DWORD, DWORD);
@@ -715,7 +715,7 @@ extern "C"
 	BYTE __stdcall D2CommonOrdinal10706(DWORD);
 	BYTE __stdcall D2CommonOrdinal10707(DWORD, DWORD, DWORD, DWORD, DWORD);
 	BYTE __stdcall D2CommonOrdinal10708(DWORD, DWORD, DWORD);
-	DWORD __stdcall D2CommonOrdinal10709(DWORD);
+	DWORD __stdcall D2CommonOrdinal10709(DWORD, DWORD, DWORD);
 	DWORD __stdcall D2CommonOrdinal10710(DWORD);
 	BYTE __stdcall D2CommonOrdinal10711(DWORD);
 	DWORD __stdcall D2CommonOrdinal10712(DWORD, DWORD);
@@ -773,7 +773,7 @@ extern "C"
 	DWORD __stdcall D2CommonOrdinal10764(DWORD, DWORD);
 	DWORD __fastcall D2CommonOrdinal10765(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
 	DWORD __stdcall D2CommonOrdinal10766(DWORD);
-	BYTE __stdcall D2CommonOrdinal10767(DWORD);
+	DWORD __stdcall D2CommonOrdinal10767(DWORD);
 	DWORD __stdcall D2CommonOrdinal10768(DWORD, DWORD);
 	DWORD __stdcall D2CommonOrdinal10769(DWORD);
 	DWORD __stdcall D2CommonOrdinal10770(DWORD, DWORD);

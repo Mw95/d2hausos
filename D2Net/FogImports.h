@@ -12,8 +12,12 @@ extern "C" DWORD __stdcall FogOrdinal10115(DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall FogOrdinal10117(DWORD, DWORD);
 extern "C" DWORD __stdcall FogOrdinal10119(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall FogOrdinal10120(DWORD, DWORD, DWORD, DWORD);
-extern "C" DWORD __stdcall FogOrdinal10122(DWORD, DWORD, DWORD);
+extern "C" DWORD __stdcall FogOrdinal10122(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall FogOrdinal10123(DWORD, DWORD, DWORD, DWORD);
+extern "C" DWORD __stdcall FogOrdinal10124(DWORD, DWORD, DWORD, DWORD);
+extern "C" DWORD __stdcall FogOrdinal10176(DWORD, DWORD, DWORD, DWORD);
+extern "C" DWORD __stdcall FogOrdinal10177(DWORD, DWORD, DWORD, DWORD);
+extern "C" DWORD __stdcall FogOrdinal10205(DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall FogOrdinal10125(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall FogOrdinal10126(DWORD, DWORD);
 extern "C" DWORD __stdcall FogOrdinal10127(DWORD, DWORD);
@@ -27,30 +31,7 @@ extern "C" DWORD __stdcall FogOrdinal10157(DWORD);
 extern "C" DWORD __stdcall FogOrdinal10165(DWORD);
 extern "C" DWORD __stdcall FogOrdinal10166(DWORD, DWORD);
 
-extern "C" __declspec(dllimport) CRITICAL_SECTION gcsCriticalSectionTimer;
-extern "C" __declspec(dllimport) BOOL gfTimeCriticalSections;
-extern "C" __declspec(dllimport) __int64 gqwCriticalSectionTimer[];
-
-__inline void FogEnterCriticalSection(CRITICAL_SECTION *ptLock, int nLine)
-{
-	if (gfTimeCriticalSections)
-	{
-		LARGE_INTEGER tStart;
-		LARGE_INTEGER tEnd;
-		__int64 qwTime;
-
-		QueryPerformanceCounter(&tStart);
-		EnterCriticalSection(ptLock);
-		QueryPerformanceCounter(&tEnd);
-		qwTime = tEnd.QuadPart - tStart.QuadPart;
-		EnterCriticalSection(&gcsCriticalSectionTimer);
-		gqwCriticalSectionTimer[nLine] += qwTime;
-		LeaveCriticalSection(&gcsCriticalSectionTimer);
-	}
-	else
-		EnterCriticalSection(ptLock);
-}
-#define FOG_ENTER_CRITICAL_SECTION(ptLock) FogEnterCriticalSection(ptLock, __LINE__)
+#define FOG_ENTER_CRITICAL_SECTION(ptLock) EnterCriticalSection(ptLock)
 
 #define FogSafesockResolve(pszHost) \
 	((const char *)FogOrdinal10014((DWORD)(pszHost)))
@@ -71,11 +52,20 @@ __inline void FogEnterCriticalSection(CRITICAL_SECTION *ptLock, int nLine)
 #define FogQServerSend(ptServer, hSocket, pbData, nBytes) \
 	((int)FogOrdinal10120((DWORD)(ptServer), (DWORD)(hSocket), (DWORD)(pbData), (DWORD)(nBytes)))
 
-#define FogQServerGetAddressString(ptServer, hSocket, pszAddress) \
-	FogOrdinal10122((DWORD)(ptServer), (DWORD)(hSocket), (DWORD)(pszAddress))
+#define FogQServerGetAddressString(ptServer, hSocket, pszAddress, nSize) \
+	FogOrdinal10122((DWORD)(ptServer), (DWORD)(hSocket), (DWORD)(pszAddress), (DWORD)(nSize))
 
 #define FogQServerHackList(ptServer, hSocket, pszFile, nLine) \
 	FogOrdinal10123((DWORD)(ptServer), (DWORD)(hSocket), (DWORD)(pszFile), (DWORD)(nLine))
+
+#define FogQServerHackListIP(ptServer, dwAddress, pszFile, nLine) \
+	FogOrdinal10124((DWORD)(ptServer), (DWORD)(dwAddress), (DWORD)(pszFile), (DWORD)(nLine))
+#define FogQServerHackUnlistIP(ptServer, dwAddress, pszFile, nLine) \
+	FogOrdinal10176((DWORD)(ptServer), (DWORD)(dwAddress), (DWORD)(pszFile), (DWORD)(nLine))
+#define FogQServerDisconnectIP(ptServer, dwAddress, pszFile, nLine) \
+	FogOrdinal10177((DWORD)(ptServer), (DWORD)(dwAddress), (DWORD)(pszFile), (DWORD)(nLine))
+#define FogQServerSetHook(ptServer, nHook, pfnHook) \
+	FogOrdinal10205((DWORD)(ptServer), (DWORD)(nHook), (DWORD)(pfnHook))
 
 #define FogQServerClose(ptServer, hSocket, pszFile, nLine) \
 	FogOrdinal10125((DWORD)(ptServer), (DWORD)(hSocket), (DWORD)(pszFile), (DWORD)(nLine))

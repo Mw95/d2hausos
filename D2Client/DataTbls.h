@@ -20,6 +20,7 @@ struct EXCELCOLDESC
 	int nType;
 	int nLength;
 	int nOffset;
+	void *pReserved;
 };
 typedef struct EXCELCOLDESC EXCELCOLDESC, *PTEXCELCOLDESC;
 
@@ -115,8 +116,7 @@ struct CHARTEMPLATETXT
 {
 	char Name[30];
 	char Class[4];
-	BYTE unobserved_22[2];
-	int nClassId;
+	BYTE nClassId;
 	BYTE level;
 	BYTE act;
 	BYTE str;
@@ -129,6 +129,7 @@ struct CHARTEMPLATETXT
 	BYTE Velocity;
 	BYTE AttackRate;
 	BYTE OtherRate;
+	BYTE unobserved_2f[1];
 	int RightSkill;
 	int Skill[9];
 	int SkillLevel[9];
@@ -233,12 +234,11 @@ struct SKILLSTXT
 	BYTE reqint;
 	BYTE reqvit;
 	char reqskill1[31];
-	struct SKILLSTXT *ptReqSkill1;
 	char reqskill2[31];
-	BYTE unobserved_f7[1];
-	struct SKILLSTXT *ptReqSkill2;
 	char reqskill3[31];
-	BYTE unobserved_11b[1];
+	BYTE unobserved_112[2];
+	struct SKILLSTXT *ptReqSkill1;
+	struct SKILLSTXT *ptReqSkill2;
 	struct SKILLSTXT *ptReqSkill3;
 	int state1;
 	int state2;
@@ -430,6 +430,7 @@ struct ITEMMODTXT
 {
 	char code[8];
 	int nModOffset;
+	int param;
 	int min;
 	int max;
 };
@@ -438,6 +439,9 @@ typedef struct ITEMMODTXT ITEMMODTXT, *PTITEMMODTXT;
 struct ITEMSTXT
 {
 	BYTE completed;
+	BYTE bodyloc1;
+	BYTE bodyloc2;
+	BYTE throwable;
 	BYTE rarity;
 	BYTE level;
 	BYTE mindam;
@@ -449,6 +453,7 @@ struct ITEMSTXT
 	BYTE rangeadder;
 	BYTE strbonus;
 	BYTE dexbonus;
+	BYTE replenish;
 	int minac;
 	int maxac;
 	BYTE reqstr;
@@ -460,11 +465,7 @@ struct ITEMSTXT
 	BYTE durability;
 	BYTE nodurability;
 	BYTE missile;
-	BYTE replenish;
-	BYTE special;
 	BYTE component;
-	BYTE bodyloc1;
-	BYTE bodyloc2;
 	BYTE rArm;
 	BYTE lArm;
 	BYTE torso;
@@ -480,15 +481,13 @@ struct ITEMSTXT
 	BYTE quest;
 	BYTE transparent;
 	BYTE transtbl;
-	BYTE throwable;
-	BYTE unobserved_32[1];
+	BYTE special;
 	BYTE lightradius;
 	BYTE belt;
 	BYTE autobelt;
-	BYTE quivered;
 	BYTE stackable;
 	BYTE spawnable;
-	BYTE unobserved_39[1];
+	BYTE quivered;
 	WORD missiletype;
 	BYTE spellicon;
 	BYTE durwarning;
@@ -498,14 +497,15 @@ struct ITEMSTXT
 	BYTE Transmogrify;
 	BYTE TMogMin;
 	BYTE TMogMax;
-	BYTE bWeaponGroup;
 	BYTE bHitClass;
 	BYTE bOneOrTwoHanded;
+	WORD version;
 	BYTE Transform;
 	BYTE InvTrans;
+	BYTE compactsave;
 	BYTE weapongroupenum;
 	BYTE weaponspeedenum;
-	BYTE unobserved_4b[1];
+	BYTE bWeaponGroup;
 	int speed;
 	int bitfield1;
 	int cost;
@@ -527,14 +527,16 @@ struct ITEMSTXT
 	char uniqueinvfile[32];
 	DWORD BetterGem;
 	BYTE SkipName;
-	BYTE Min[14];
-	BYTE Max[14];
-	BYTE MagicMin[14];
-	BYTE MagicMax[14];
-	BYTE MagicLvl[14];
-	BYTE NightmareUpgrade;
-	BYTE HellUpgrade;
-	BYTE unobserved_1fd[3];
+	BYTE Min[17];
+	BYTE Max[17];
+	BYTE MagicMin[17];
+	BYTE MagicMax[17];
+	BYTE MagicLvl[17];
+	BYTE unobserved_20a[2];
+	DWORD NightmareUpgrade;
+	DWORD HellUpgrade;
+	BYTE PermStoreItem;
+	BYTE unobserved_215[3];
 };
 typedef struct ITEMSTXT ITEMSTXT, *PTITEMSTXT;
 
@@ -966,9 +968,18 @@ typedef struct INVENTORYTXT INVENTORYTXT, *PTINVENTORYTXT;
 
 struct MAGICAFFIXTXT
 {
+	char name[32];
+	WORD wNameString;
+	WORD version;
 	BYTE nummods;
-	BYTE unobserved_1[3];
+	BYTE unobserved_25[3];
 	ITEMMODTXT mod[3];
+	BYTE spawnable;
+	BYTE transform;
+	BYTE transformcolor;
+	BYTE unobserved_73[1];
+	int level;
+	int group;
 	BYTE Armor;
 	BYTE Shield;
 	BYTE Weapon;
@@ -981,18 +992,9 @@ struct MAGICAFFIXTXT
 	BYTE Belt;
 	BYTE Ring;
 	BYTE Amulet;
-	BYTE spawnable;
-	BYTE transform;
-	BYTE transformcolor;
-	BYTE unobserved_4f[1];
-	int level;
-	int group;
 	int divide;
 	int multiply;
 	int add;
-	char name[32];
-	WORD wNameString;
-	BYTE unobserved_86[2];
 };
 typedef struct MAGICAFFIXTXT MAGICAFFIXTXT, *PTMAGICAFFIXTXT;
 
@@ -1026,6 +1028,7 @@ typedef struct RAREAFFIXTXT RAREAFFIXTXT, *PTRAREAFFIXTXT;
 struct UNIQUEITEMSTXT
 {
 	DWORD code;
+	WORD version;
 	char name[32];
 	WORD wNameString;
 	BYTE beta;
@@ -1033,7 +1036,7 @@ struct UNIQUEITEMSTXT
 	BYTE invtransform;
 	BYTE transformcolor;
 	BYTE nummods;
-	BYTE unobserved_2b[1];
+	BYTE unobserved_2d[3];
 	int level;
 	ITEMMODTXT itemmod[10];
 };
@@ -1042,6 +1045,7 @@ typedef struct UNIQUEITEMSTXT UNIQUEITEMSTXT, *PTUNIQUEITEMSTXT;
 struct SETITEMSTXT
 {
 	char name[96];
+	WORD version;
 	WORD wNameString;
 	char prefix[32];
 	WORD wPrefixString;
@@ -1049,6 +1053,7 @@ struct SETITEMSTXT
 	BYTE numproperties;
 	BYTE transform;
 	BYTE transformcolor;
+	BYTE unobserved_8a[2];
 	int level;
 	DWORD item1;
 	WORD wItem1SuffixString;

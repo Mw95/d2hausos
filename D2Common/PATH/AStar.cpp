@@ -25,7 +25,7 @@ static const int sgcanAStarHashY[ASTAR_HASH_SIZE] =
 	53, 61, 103, 29, 52, 119, 46, 100, 3, 0, 126, 32, 81, 87, 9, 26, 14, 95, 113, 13, 54, 104, 82, 44, 72,
 	5, 78, 11, 39,
 };
-
+extern const int gnAStarUnused; const int gnAStarUnused = 0;
 #define ASTAR_HASH(tCoord)	\
 	((sgcanAStarHashX[(tCoord).wX & 127] + sgcanAStarHashY[(tCoord).wY & 127]) & 127)
 
@@ -73,7 +73,7 @@ static int __fastcall IDAstarBuildPath(PTASTARNODE ptNode, PTPATHINFO ptPathInfo
 	else if ((ptNode)->aptChild[6] == NULL) (ptNode)->aptChild[6] = (ptChild); \
 	else if ((ptNode)->aptChild[7] == NULL) (ptNode)->aptChild[7] = (ptChild)
 
-static PTASTARNODE IDAstarTakeFirst(PTASTARCONTEXT ptContext)
+extern PTASTARNODE IDAstarTakeFirst(PTASTARCONTEXT ptContext);   __inline PTASTARNODE IDAstarTakeFirst(PTASTARCONTEXT ptContext)
 {
 	PTASTARNODE ptNode;
 	PTASTARNODE ptPrev;

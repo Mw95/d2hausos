@@ -73,13 +73,13 @@ void __fastcall GlideSpriteClose(void)
 {
 	if (sgpbDecompressionBuffer)
 	{
-#line 111
+#line 116
 		D2FREE2(sgpbDecompressionBuffer);
 		sgpbDecompressionBuffer = NULL;
 	}
 	if (sgpbHighlightBuffer)
 	{
-#line 117
+#line 122
 		D2FREE2(sgpbHighlightBuffer);
 		sgpbHighlightBuffer = NULL;
 	}
@@ -105,7 +105,7 @@ static void __fastcall GlideSpriteCelFreed(GLTEXLOCATION *ptLocations)
 
 static inline void GlideSpriteGetInfo(GLSPRITEINFO *ptInfo, D2CELCONTEXT *ptCelContext)
 {
-#line 201
+#line 206
 	D2ASSERT(ptCelContext->hCel);
 	ptInfo->ptCelContext = ptCelContext;
 	ptInfo->nWidth = D2CMPCelGetWidth(ptCelContext->hCel);
@@ -355,7 +355,7 @@ static BOOL __fastcall GlideSpriteLoadTexture(GLSPRITEINFO *ptInfo, const BYTE *
 	int nAsked;
 	int n;
 
-#line 296
+#line 301
 	D2ASSERT(ptInfo->ptCelContext->hCel);
 	ptLocations = (GLTEXLOCATION *)D2CMPCelGetSlot(ptInfo->ptCelContext->hCel);
 	nAsked = nSlot;
@@ -375,7 +375,7 @@ static BOOL __fastcall GlideSpriteLoadTexture(GLSPRITEINFO *ptInfo, const BYTE *
 			ptLocations[nSlot].nWhichCache = 1;
 		else
 		{
-#line 334
+#line 339
 			D2FATAL("Sprite had bad cache location index!");
 		}
 	}
@@ -395,9 +395,9 @@ static BOOL __fastcall GlideSpriteLoadTexture(GLSPRITEINFO *ptInfo, const BYTE *
 		((GLTEXCACHEITEM *)ptCache->tItems)[ptLocations[nSlot].nIndex - 1].nSlot = nSlot;
 		((GLTEXCACHEITEM *)ptCache->tItems)[ptLocations[nSlot].nIndex - 1].pbPreMap = pbPreMap;
 		dwAddress = ((GLTEXCACHEITEM *)ptCache->tItems)[ptLocations[nSlot].nIndex - 1].dwAddress;
-#line 378
+#line 383
 		D2ASSERT(sgpbDecompressionBuffer);
-#line 379
+#line 384
 		D2ASSERT(ptInfo->nTexSize <= DECOMPRESSION_BUFFER_SIZE);
 		memset(sgpbDecompressionBuffer, 0, ptInfo->nTexSize);
 		switch (nSlot)
@@ -419,9 +419,9 @@ static BOOL __fastcall GlideSpriteLoadTexture(GLSPRITEINFO *ptInfo, const BYTE *
 			break;
 		case 3:
 			D2CMPCelContextDraw(ptInfo->ptCelContext, 1 - ptInfo->nXOffset, ptInfo->nTexHeight - ptInfo->nYOffset - 2, 0, 0, sgpbDecompressionBuffer, ptInfo->nTexHeight, ptInfo->nTexWidth, 0, 0, 0);
-#line 419
+#line 424
 			D2ASSERT(sgpbHighlightBuffer);
-#line 420
+#line 425
 			D2ASSERT(ptInfo->nTexSize <= DECOMPRESSION_BUFFER_SIZE);
 			memset(sgpbHighlightBuffer, 0, ptInfo->nTexSize);
 			pbFrom = sgpbDecompressionBuffer + ptInfo->nTexWidth;

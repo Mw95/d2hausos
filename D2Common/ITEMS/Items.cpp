@@ -7,6 +7,10 @@
 struct D2SEED * __stdcall ITEMSGetItemSeed(HUNIT hItem);
 void __stdcall ITEMSDataSetUniqueOrSetRow(HUNIT hItem, DWORD dwValue);
 
+extern const DWORD sgcadwItemSkillStats[];
+extern DWORD sgcnItemSkillStats;
+void __stdcall LoggingUnpackDword(int nPacked, DWORD *pdwLow, int *pnHigh);
+
 void __stdcall ITEMSCreateItemData(DWORD dwPool, HUNIT hItem)
 {
 	PTITEMDATA ptItemData;
@@ -14,16 +18,16 @@ void __stdcall ITEMSCreateItemData(DWORD dwPool, HUNIT hItem)
 
 	if (!hItem || UnitGetType(hItem) != UNIT_ITEM)
 	{
-#line 372
+#line 446
 		FogErrorManagerLog(" ----- JONM NOTE: Would have crashed, see code at ITEMSDataInit. From FILE: %s  LINE: %d", D2_THIS_FILE, __LINE__);
-#line 373
+#line 447
 		D2ASSERT(hItem);
-#line 374
+#line 448
 		D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	}
-#line 377
+#line 451
 	ptItemData = (PTITEMDATA)D2ALLOCPOOL(dwPool, sizeof(ITEMDATA));
-#line 378
+#line 452
 	D2ASSERT(ptItemData);
 	for (i = 0; i < (int)(sizeof(ITEMDATA) / sizeof(DWORD)); i++)
 		((DWORD *)ptItemData)[i] = 0;
@@ -35,15 +39,58 @@ void __stdcall ITEMSFreeItemData(DWORD dwPool, HUNIT hItem)
 {
 	if (!hItem || UnitGetType(hItem) != UNIT_ITEM)
 	{
-#line 393
+#line 467
 		FogErrorManagerLog(" ----- JONM NOTE: Would have crashed, see code at ITEMSDataRelease. From FILE: %s  LINE: %d", D2_THIS_FILE, __LINE__);
-#line 394
+#line 468
 		D2ASSERT(hItem);
-#line 395
+#line 469
 		D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	}
-#line 399
+#line 473
 	D2FREEPOOL(dwPool, hItem->uTypeData);
+}
+
+int __fastcall ITEMSGetLastSkillStat(HUNIT hItem, int *pnFreeStat)
+{
+	int nLastStat;
+	DWORD i;
+
+#line 481
+	D2ASSERT(hItem);
+	nLastStat = -1;
+	for (i = 0; i < sgcnItemSkillStats; i++)
+	{
+		if ((int)D2CommonStatsGetTotalValue(hItem, sgcadwItemSkillStats[i]) <= 0)
+			break;
+		nLastStat = sgcadwItemSkillStats[i];
+	}
+	if (pnFreeStat != NULL && i < sgcnItemSkillStats)
+		*pnFreeStat = sgcadwItemSkillStats[i];
+	return nLastStat;
+}
+
+int __fastcall ITEMSFindSkillStat(HUNIT hItem, int nSkill)
+{
+	DWORD i;
+	int nStat;
+	DWORD dwValue;
+	int nLevel;
+	DWORD dwSkill;
+
+#line 502
+	D2ASSERT(hItem);
+	for (i = 0; i < sgcnItemSkillStats; i++)
+	{
+		nStat = sgcadwItemSkillStats[i];
+		dwValue = D2CommonStatsGetTotalValue(hItem, nStat);
+		if (dwValue == 0)
+			return nStat;
+		nLevel = 0;
+		LoggingUnpackDword((int)dwValue, &dwSkill, &nLevel);
+		if ((int)dwSkill == nSkill)
+			return nStat;
+	}
+	return -1;
 }
 
 BYTE __stdcall ITEMSGetCategory(HUNIT hItem)
@@ -52,12 +99,12 @@ BYTE __stdcall ITEMSGetCategory(HUNIT hItem)
 
 	if (!hItem || UnitGetType(hItem) != UNIT_ITEM)
 	{
-#line 411
+#line 625
 		FogErrorManagerLog(" ----- JONM NOTE: Would have crashed, see code at ITEMSDataGetBodyLocation. From FILE: %s  LINE: %d", D2_THIS_FILE, __LINE__);
 		return 0;
 	}
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 416
+#line 630
 	D2ASSERT(ptItemData);
 	return ptItemData->bCategory;
 }
@@ -66,12 +113,12 @@ void __stdcall ITEMSSetCategory(HUNIT hItem, BYTE bCategory)
 {
 	PTITEMDATA ptItemData;
 
-#line 425
+#line 639
 	D2ASSERT(hItem);
-#line 426
+#line 640
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 429
+#line 643
 	D2ASSERT(ptItemData);
 	ptItemData->bCategory = bCategory;
 }
@@ -82,12 +129,12 @@ struct D2SEED * __stdcall ITEMSGetItemSeed(HUNIT hItem)
 
 	if (!hItem || UnitGetType(hItem) != UNIT_ITEM)
 	{
-#line 442
+#line 656
 		FogErrorManagerLog(" ----- JONM NOTE: Would have crashed, see code at ITEMSDataGetHRand. From FILE: %s  LINE: %d", D2_THIS_FILE, __LINE__);
 		return NULL;
 	}
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 447
+#line 661
 	D2ASSERT(ptItemData);
 	return &ptItemData->tSeed;
 }
@@ -96,12 +143,12 @@ void __stdcall ITEMSAdvanceItemSeed(HUNIT hItem)
 {
 	PTITEMDATA ptItemData;
 
-#line 456
+#line 670
 	D2ASSERT(hItem);
-#line 457
+#line 671
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 460
+#line 674
 	D2ASSERT(ptItemData);
 	D2CommonSeedInit(&ptItemData->tSeed);
 }
@@ -110,12 +157,12 @@ DWORD __stdcall ITEMSGetItemSeedValue(HUNIT hItem)
 {
 	PTITEMDATA ptItemData;
 
-#line 469
+#line 683
 	D2ASSERT(hItem);
-#line 470
+#line 684
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 473
+#line 687
 	D2ASSERT(ptItemData);
 	return ptItemData->dwSeedValue;
 }
@@ -124,12 +171,12 @@ void __stdcall ITEMSSetItemSeedValue(HUNIT hItem, DWORD dwSeedValue)
 {
 	PTITEMDATA ptItemData;
 
-#line 482
+#line 696
 	D2ASSERT(hItem);
-#line 483
+#line 697
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 486
+#line 700
 	D2ASSERT(ptItemData);
 	ptItemData->dwSeedValue = dwSeedValue;
 }
@@ -138,12 +185,12 @@ DWORD __stdcall ITEMSDataGetModType(HUNIT hItem)
 {
 	PTITEMDATA ptItemData;
 
-#line 495
+#line 709
 	D2ASSERT(hItem);
-#line 496
+#line 710
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 499
+#line 713
 	D2ASSERT(ptItemData);
 	return ptItemData->dwModType;
 }
@@ -152,12 +199,12 @@ void __stdcall ITEMSDataSetModType(HUNIT hItem, DWORD dwValue)
 {
 	PTITEMDATA ptItemData;
 
-#line 508
+#line 722
 	D2ASSERT(hItem);
-#line 509
+#line 723
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 512
+#line 726
 	D2ASSERT(ptItemData);
 	ptItemData->dwModType = dwValue;
 }
@@ -166,12 +213,12 @@ DWORD __stdcall ITEMSDataGetMagicPrefixAt(HUNIT hItem, int nIndex)
 {
 	PTITEMDATA ptItemData;
 
-#line 521
+#line 735
 	D2ASSERT(hItem);
-#line 522
+#line 736
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 525
+#line 739
 	D2ASSERT(ptItemData);
 	return ptItemData->adwMagicPrefixes[nIndex];
 }
@@ -180,12 +227,12 @@ void __stdcall ITEMSDataSetMagicPrefixAt(HUNIT hItem, DWORD dwValue, int nIndex)
 {
 	PTITEMDATA ptItemData;
 
-#line 534
+#line 748
 	D2ASSERT(hItem);
-#line 535
+#line 749
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 538
+#line 752
 	D2ASSERT(ptItemData);
 	ptItemData->adwMagicPrefixes[nIndex] = dwValue;
 }
@@ -194,12 +241,12 @@ DWORD __stdcall ITEMSDataGetMagicSuffixAt(HUNIT hItem, int nIndex)
 {
 	PTITEMDATA ptItemData;
 
-#line 547
+#line 761
 	D2ASSERT(hItem);
-#line 548
+#line 762
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 551
+#line 765
 	D2ASSERT(ptItemData);
 	return ptItemData->adwMagicSuffixes[nIndex];
 }
@@ -208,12 +255,12 @@ void __stdcall ITEMSDataSetMagicSuffixAt(HUNIT hItem, DWORD dwValue, int nIndex)
 {
 	PTITEMDATA ptItemData;
 
-#line 560
+#line 774
 	D2ASSERT(hItem);
-#line 561
+#line 775
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 564
+#line 778
 	D2ASSERT(ptItemData);
 	ptItemData->adwMagicSuffixes[nIndex] = dwValue;
 }
@@ -222,12 +269,12 @@ DWORD __stdcall ITEMSDataGetRarePrefix(HUNIT hItem)
 {
 	PTITEMDATA ptItemData;
 
-#line 573
+#line 787
 	D2ASSERT(hItem);
-#line 574
+#line 788
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 577
+#line 791
 	D2ASSERT(ptItemData);
 	return ptItemData->dwRarePrefix;
 }
@@ -236,12 +283,12 @@ void __stdcall ITEMSDataSetRarePrefix(HUNIT hItem, DWORD dwValue)
 {
 	PTITEMDATA ptItemData;
 
-#line 586
+#line 800
 	D2ASSERT(hItem);
-#line 587
+#line 801
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 590
+#line 804
 	D2ASSERT(ptItemData);
 	ptItemData->dwRarePrefix = dwValue;
 }
@@ -250,12 +297,12 @@ DWORD __stdcall ITEMSDataGetRareSuffix(HUNIT hItem)
 {
 	PTITEMDATA ptItemData;
 
-#line 599
+#line 813
 	D2ASSERT(hItem);
-#line 600
+#line 814
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 603
+#line 817
 	D2ASSERT(ptItemData);
 	return ptItemData->dwRareSuffix;
 }
@@ -264,28 +311,29 @@ void __stdcall ITEMSDataSetRareSuffix(HUNIT hItem, DWORD dwValue)
 {
 	PTITEMDATA ptItemData;
 
-#line 612
+#line 826
 	D2ASSERT(hItem);
-#line 613
+#line 827
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 616
+#line 830
 	D2ASSERT(ptItemData);
 	ptItemData->dwRareSuffix = dwValue;
 }
 
-DWORD __stdcall ITEMSDataTestFlags(HUNIT hItem, DWORD dwMask)
+#define ITEMSDataTestFlags(hItem, dwMask) ITEMSDataTestFlagsDebug(hItem, dwMask, __LINE__, D2_THIS_FILE)
+
+DWORD __stdcall ITEMSDataTestFlagsDebug(HUNIT hItem, DWORD dwMask, int nLine, const char *pszFile)
 {
 	PTITEMDATA ptItemData;
 
 	if (!hItem || UnitGetType(hItem) != UNIT_ITEM)
 	{
-#line 629
-		FogErrorManagerLog(" ----- JONM NOTE: Would have crashed, see code at ITEMSDataTestFlags. From FILE: %s  LINE: %d", D2_THIS_FILE, __LINE__);
+		FogErrorManagerLog(" ----- JONM NOTE: Would have crashed, see code at ITEMSDataTestFlags. From FILE: %s  LINE: %d", pszFile, nLine);
 		return 0;
 	}
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 634
+#line 848
 	D2ASSERT(ptItemData);
 	return ptItemData->dwFlags & dwMask;
 }
@@ -294,12 +342,12 @@ void __stdcall ITEMSDataSetFlags(HUNIT hItem, DWORD dwMask, DWORD fSet)
 {
 	PTITEMDATA ptItemData;
 
-#line 643
+#line 857
 	D2ASSERT(hItem);
-#line 644
+#line 858
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 647
+#line 861
 	D2ASSERT(ptItemData);
 	if (fSet)
 		ptItemData->dwFlags |= dwMask;
@@ -311,12 +359,12 @@ DWORD __stdcall ITEMSDataGetFlags(HUNIT hItem)
 {
 	PTITEMDATA ptItemData;
 
-#line 656
+#line 870
 	D2ASSERT(hItem);
-#line 657
+#line 871
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 660
+#line 874
 	D2ASSERT(ptItemData);
 	return ptItemData->dwFlags;
 }
@@ -327,12 +375,12 @@ DWORD __stdcall ITEMSDataTestCmdFlags(HUNIT hItem, DWORD dwMask)
 
 	if (!hItem || UnitGetType(hItem) != UNIT_ITEM)
 	{
-#line 673
+#line 887
 		FogErrorManagerLog(" ----- JONM NOTE: Would have crashed, see code at ITEMSDataTestCmdFlags. From FILE: %s  LINE: %d", D2_THIS_FILE, __LINE__);
 		return 0;
 	}
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 678
+#line 892
 	D2ASSERT(ptItemData);
 	return ptItemData->dwCmdFlags & dwMask;
 }
@@ -341,12 +389,12 @@ void __stdcall ITEMSDataSetCmdFlags(HUNIT hItem, DWORD dwMask, DWORD fSet)
 {
 	PTITEMDATA ptItemData;
 
-#line 687
+#line 901
 	D2ASSERT(hItem);
-#line 688
+#line 902
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 691
+#line 905
 	D2ASSERT(ptItemData);
 	if (fSet)
 		ptItemData->dwCmdFlags |= dwMask;
@@ -358,228 +406,6 @@ DWORD __stdcall ITEMSDataGetCmdFlags(HUNIT hItem)
 {
 	PTITEMDATA ptItemData;
 
-#line 700
-	D2ASSERT(hItem);
-#line 701
-	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
-	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 704
-	D2ASSERT(ptItemData);
-	return ptItemData->dwCmdFlags;
-}
-
-void __stdcall ITEMSDataSetMagicPrefix(HUNIT hItem, DWORD dwValue)
-{
-	PTITEMDATA ptItemData;
-
-#line 713
-	D2ASSERT(hItem);
-#line 714
-	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
-	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 717
-	D2ASSERT(ptItemData);
-	if (dwValue == 65535)
-		dwValue = 0xFFFFFFFF;
-	ptItemData->dwMagicPrefix = dwValue;
-}
-
-DWORD __stdcall ITEMSDataGetMagicPrefix(HUNIT hItem)
-{
-	PTITEMDATA ptItemData;
-
-#line 729
-	D2ASSERT(hItem);
-#line 730
-	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
-	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 733
-	D2ASSERT(ptItemData);
-	return ptItemData->dwMagicPrefix;
-}
-
-void __stdcall ITEMSDataSetMagicSuffix(HUNIT hItem, DWORD dwValue)
-{
-	PTITEMDATA ptItemData;
-
-#line 742
-	D2ASSERT(hItem);
-#line 743
-	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
-	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 746
-	D2ASSERT(ptItemData);
-	if (dwValue == 65535)
-		dwValue = 0xFFFFFFFF;
-	ptItemData->dwMagicSuffix = dwValue;
-}
-
-DWORD __stdcall ITEMSDataGetMagicSuffix(HUNIT hItem)
-{
-	PTITEMDATA ptItemData;
-
-#line 758
-	D2ASSERT(hItem);
-#line 759
-	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
-	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 762
-	D2ASSERT(ptItemData);
-	return ptItemData->dwMagicSuffix;
-}
-
-DWORD __stdcall ITEMSGetLevelId(HUNIT hItem)
-{
-	PTITEMDATA ptItemData;
-
-	if (!hItem || UnitGetType(hItem) != UNIT_ITEM)
-	{
-#line 775
-		FogErrorManagerLog(" ----- JONM NOTE: Would have crashed, see code at ITEMSDataGetLevelId. From FILE: %s  LINE: %d", D2_THIS_FILE, __LINE__);
-		return -1;
-	}
-	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 780
-	D2ASSERT(ptItemData);
-#line 781
-	D2ASSERT(ptItemData->nLevelId != 0);
-	return ptItemData->nLevelId;
-}
-
-void __stdcall ITEMSSetLevelId(HUNIT hItem, DWORD nLevelId)
-{
-	PTITEMDATA ptItemData;
-
-#line 790
-	D2ASSERT(hItem);
-#line 791
-	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
-	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 794
-	D2ASSERT(ptItemData);
-#line 795
-	D2ASSERT(nLevelId != 0);
-	ptItemData->nLevelId = nLevelId;
-}
-
-BYTE __stdcall ITEMSDataGetPage(HUNIT hItem)
-{
-	PTITEMDATA ptItemData;
-
-	if (!hItem || UnitGetType(hItem) != UNIT_ITEM)
-	{
-#line 808
-		FogErrorManagerLog(" ----- JONM NOTE: Would have crashed, see code at ITEMSDataGetPage. From FILE: %s  LINE: %d", D2_THIS_FILE, __LINE__);
-		return 255;
-	}
-	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 813
-	D2ASSERT(ptItemData);
-	return ptItemData->bPage;
-}
-
-void __stdcall ITEMSDataSetPage(HUNIT hItem, BYTE bValue)
-{
-	PTITEMDATA ptItemData;
-
-#line 822
-	D2ASSERT(hItem);
-#line 823
-	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
-	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 826
-	D2ASSERT(ptItemData);
-	ptItemData->bPage = bValue;
-}
-
-BYTE __stdcall ITEMSDataGetSwapPage(HUNIT hItem)
-{
-	PTITEMDATA ptItemData;
-
-#line 835
-	D2ASSERT(hItem);
-#line 836
-	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
-	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 839
-	D2ASSERT(ptItemData);
-	return ptItemData->bSwapPage;
-}
-
-void __stdcall ITEMSDataSetSwapPage(HUNIT hItem, BYTE bValue)
-{
-	PTITEMDATA ptItemData;
-
-#line 848
-	D2ASSERT(hItem);
-#line 849
-	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
-	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 852
-	D2ASSERT(ptItemData);
-	ptItemData->bSwapPage = bValue;
-}
-
-BYTE __stdcall ITEMSDataGetPreviousPage(HUNIT hItem)
-{
-	PTITEMDATA ptItemData;
-
-#line 862
-	D2ASSERT(hItem);
-#line 863
-	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
-	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 866
-	D2ASSERT(ptItemData);
-	return ptItemData->bPreviousPage;
-}
-
-void __stdcall ITEMSDataSetPreviousPage(HUNIT hItem, BYTE bValue)
-{
-	PTITEMDATA ptItemData;
-
-#line 875
-	D2ASSERT(hItem);
-#line 876
-	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
-	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 879
-	D2ASSERT(ptItemData);
-	ptItemData->bPreviousPage = bValue;
-}
-
-char * __stdcall ITEMSGetNameBuffer(HUNIT hItem)
-{
-	PTITEMDATA ptItemData;
-
-#line 888
-	D2ASSERT(hItem);
-#line 889
-	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
-	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 892
-	D2ASSERT(ptItemData);
-	return ptItemData->achBuf;
-}
-
-void __stdcall ITEMSSetNameBuffer(HUNIT hItem, const char *pszSrc)
-{
-	PTITEMDATA ptItemData;
-
-#line 901
-	D2ASSERT(hItem);
-#line 902
-	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
-	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 905
-	D2ASSERT(ptItemData);
-	strcpy(ptItemData->achBuf, pszSrc);
-}
-
-BYTE __stdcall ITEMSDataGetEarLevel(HUNIT hItem)
-{
-	PTITEMDATA ptItemData;
-
 #line 914
 	D2ASSERT(hItem);
 #line 915
@@ -587,10 +413,10 @@ BYTE __stdcall ITEMSDataGetEarLevel(HUNIT hItem)
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
 #line 918
 	D2ASSERT(ptItemData);
-	return ptItemData->bEarLevel;
+	return ptItemData->dwCmdFlags;
 }
 
-void __stdcall ITEMSDataSetEarLevel(HUNIT hItem, BYTE bValue)
+void __stdcall ITEMSDataSetMagicPrefix(HUNIT hItem, DWORD dwValue)
 {
 	PTITEMDATA ptItemData;
 
@@ -601,6 +427,228 @@ void __stdcall ITEMSDataSetEarLevel(HUNIT hItem, BYTE bValue)
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
 #line 931
 	D2ASSERT(ptItemData);
+	if (dwValue == 65535)
+		dwValue = 0xFFFFFFFF;
+	ptItemData->dwMagicPrefix = dwValue;
+}
+
+DWORD __stdcall ITEMSDataGetMagicPrefix(HUNIT hItem)
+{
+	PTITEMDATA ptItemData;
+
+#line 943
+	D2ASSERT(hItem);
+#line 944
+	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
+	ptItemData = (PTITEMDATA)hItem->uTypeData;
+#line 947
+	D2ASSERT(ptItemData);
+	return ptItemData->dwMagicPrefix;
+}
+
+void __stdcall ITEMSDataSetMagicSuffix(HUNIT hItem, DWORD dwValue)
+{
+	PTITEMDATA ptItemData;
+
+#line 956
+	D2ASSERT(hItem);
+#line 957
+	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
+	ptItemData = (PTITEMDATA)hItem->uTypeData;
+#line 960
+	D2ASSERT(ptItemData);
+	if (dwValue == 65535)
+		dwValue = 0xFFFFFFFF;
+	ptItemData->dwMagicSuffix = dwValue;
+}
+
+DWORD __stdcall ITEMSDataGetMagicSuffix(HUNIT hItem)
+{
+	PTITEMDATA ptItemData;
+
+#line 972
+	D2ASSERT(hItem);
+#line 973
+	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
+	ptItemData = (PTITEMDATA)hItem->uTypeData;
+#line 976
+	D2ASSERT(ptItemData);
+	return ptItemData->dwMagicSuffix;
+}
+
+DWORD __stdcall ITEMSGetLevelId(HUNIT hItem)
+{
+	PTITEMDATA ptItemData;
+
+	if (!hItem || UnitGetType(hItem) != UNIT_ITEM)
+	{
+#line 989
+		FogErrorManagerLog(" ----- JONM NOTE: Would have crashed, see code at ITEMSDataGetLevelId. From FILE: %s  LINE: %d", D2_THIS_FILE, __LINE__);
+		return -1;
+	}
+	ptItemData = (PTITEMDATA)hItem->uTypeData;
+#line 994
+	D2ASSERT(ptItemData);
+#line 995
+	D2ASSERT(ptItemData->nLevelId != 0);
+	return ptItemData->nLevelId;
+}
+
+void __stdcall ITEMSSetLevelId(HUNIT hItem, DWORD nLevelId)
+{
+	PTITEMDATA ptItemData;
+
+#line 1004
+	D2ASSERT(hItem);
+#line 1005
+	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
+	ptItemData = (PTITEMDATA)hItem->uTypeData;
+#line 1008
+	D2ASSERT(ptItemData);
+	if ((int)nLevelId <= 0)
+		nLevelId = 1;
+	ptItemData->nLevelId = nLevelId;
+}
+
+BYTE __stdcall ITEMSDataGetPage(HUNIT hItem)
+{
+	PTITEMDATA ptItemData;
+
+	if (!hItem || UnitGetType(hItem) != UNIT_ITEM)
+	{
+#line 1023
+		FogErrorManagerLog(" ----- JONM NOTE: Would have crashed, see code at ITEMSDataGetPage. From FILE: %s  LINE: %d", D2_THIS_FILE, __LINE__);
+		return 255;
+	}
+	ptItemData = (PTITEMDATA)hItem->uTypeData;
+#line 1028
+	D2ASSERT(ptItemData);
+	return ptItemData->bPage;
+}
+
+void __stdcall ITEMSDataSetPage(HUNIT hItem, BYTE bValue)
+{
+	PTITEMDATA ptItemData;
+
+#line 1037
+	D2ASSERT(hItem);
+#line 1038
+	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
+	ptItemData = (PTITEMDATA)hItem->uTypeData;
+#line 1041
+	D2ASSERT(ptItemData);
+	ptItemData->bPage = bValue;
+}
+
+BYTE __stdcall ITEMSDataGetSwapPage(HUNIT hItem)
+{
+	PTITEMDATA ptItemData;
+
+#line 1050
+	D2ASSERT(hItem);
+#line 1051
+	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
+	ptItemData = (PTITEMDATA)hItem->uTypeData;
+#line 1054
+	D2ASSERT(ptItemData);
+	return ptItemData->bSwapPage;
+}
+
+void __stdcall ITEMSDataSetSwapPage(HUNIT hItem, BYTE bValue)
+{
+	PTITEMDATA ptItemData;
+
+#line 1063
+	D2ASSERT(hItem);
+#line 1064
+	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
+	ptItemData = (PTITEMDATA)hItem->uTypeData;
+#line 1067
+	D2ASSERT(ptItemData);
+	ptItemData->bSwapPage = bValue;
+}
+
+BYTE __stdcall ITEMSDataGetPreviousPage(HUNIT hItem)
+{
+	PTITEMDATA ptItemData;
+
+#line 1077
+	D2ASSERT(hItem);
+#line 1078
+	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
+	ptItemData = (PTITEMDATA)hItem->uTypeData;
+#line 1081
+	D2ASSERT(ptItemData);
+	return ptItemData->bPreviousPage;
+}
+
+void __stdcall ITEMSDataSetPreviousPage(HUNIT hItem, BYTE bValue)
+{
+	PTITEMDATA ptItemData;
+
+#line 1090
+	D2ASSERT(hItem);
+#line 1091
+	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
+	ptItemData = (PTITEMDATA)hItem->uTypeData;
+#line 1094
+	D2ASSERT(ptItemData);
+	ptItemData->bPreviousPage = bValue;
+}
+
+char * __stdcall ITEMSGetNameBuffer(HUNIT hItem)
+{
+	PTITEMDATA ptItemData;
+
+#line 1103
+	D2ASSERT(hItem);
+#line 1104
+	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
+	ptItemData = (PTITEMDATA)hItem->uTypeData;
+#line 1107
+	D2ASSERT(ptItemData);
+	return ptItemData->achBuf;
+}
+
+void __stdcall ITEMSSetNameBuffer(HUNIT hItem, const char *pszSrc)
+{
+	PTITEMDATA ptItemData;
+
+#line 1116
+	D2ASSERT(hItem);
+#line 1117
+	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
+	ptItemData = (PTITEMDATA)hItem->uTypeData;
+#line 1120
+	D2ASSERT(ptItemData);
+	strcpy(ptItemData->achBuf, pszSrc);
+}
+
+BYTE __stdcall ITEMSDataGetEarLevel(HUNIT hItem)
+{
+	PTITEMDATA ptItemData;
+
+#line 1129
+	D2ASSERT(hItem);
+#line 1130
+	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
+	ptItemData = (PTITEMDATA)hItem->uTypeData;
+#line 1133
+	D2ASSERT(ptItemData);
+	return ptItemData->bEarLevel;
+}
+
+void __stdcall ITEMSDataSetEarLevel(HUNIT hItem, BYTE bValue)
+{
+	PTITEMDATA ptItemData;
+
+#line 1142
+	D2ASSERT(hItem);
+#line 1143
+	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
+	ptItemData = (PTITEMDATA)hItem->uTypeData;
+#line 1146
+	D2ASSERT(ptItemData);
 	ptItemData->bEarLevel = bValue;
 }
 
@@ -608,12 +656,12 @@ BYTE __stdcall ITEMSDataGetGfxIndex(HUNIT hItem)
 {
 	PTITEMDATA ptItemData;
 
-#line 940
+#line 1155
 	D2ASSERT(hItem);
-#line 941
+#line 1156
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 944
+#line 1159
 	D2ASSERT(ptItemData);
 	return ptItemData->bGfxIndex;
 }
@@ -622,12 +670,12 @@ void __stdcall ITEMSDataSetGfxIndex(HUNIT hItem, BYTE bValue)
 {
 	PTITEMDATA ptItemData;
 
-#line 953
+#line 1168
 	D2ASSERT(hItem);
-#line 954
+#line 1169
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 957
+#line 1172
 	D2ASSERT(ptItemData);
 	ptItemData->bGfxIndex = bValue;
 }
@@ -666,64 +714,80 @@ static ITEMMODCOSTREC sgtModCostTbl[] =
 };
 static DWORD sgnModCostSize = arrsize(sgtModCostTbl);
 
-DWORD gadwItemsUnread[1] = { 0 };
-
 static DWORD __fastcall ITEMSCostCalcByDefense(HUNIT hItem, PTITEMSTXT ptItemStats, DWORD dwCost, DWORD dwModType);
 static DWORD __fastcall ITEMSCostCalcPlain(HUNIT hItem, PTITEMSTXT ptItemStats, DWORD dwCost, DWORD dwModType);
 
 static ITEMTRANSLATEREC sgTranslateTbl[NUM_ITEM_TRANSLATE_ENTRIES] =
 {
-	{ 0, 0, 0, 0, 0, 0, 0, 0, 0, NULL },
-	{ 1, 0, 0, 0, 0, 0, 0, 0, 0, NULL },
-	{ 2, 0, 1, 1, 0, 1, 1, 1, 0, ITEMSCostCalcByDefense },
-	{ 3, 0, 1, 1, 0, 1, 1, 1, 0, ITEMSCostCalcByDefense },
-	{ 4, 0, 0, 0, 0, 0, 0, 0, 1, NULL },
-	{ 5, 0, 0, 0, 0, 0, 0, 1, 1, NULL },
-	{ 6, 0, 0, 0, 0, 0, 0, 1, 1, NULL },
-	{ 7, 0, 0, 0, 0, 0, 1, 0, 1, NULL },
-	{ 8, 0, 0, 0, 0, 0, 1, 0, 1, NULL },
-	{ 9, 0, 0, 0, 0, 0, 1, 0, 1, NULL },
-	{ 10, 0, 1, 0, 0, 0, 1, 1, 1, NULL },
-	{ 11, 0, 0, 0, 0, 0, 0, 0, 1, NULL },
-	{ 12, 0, 1, 0, 0, 0, 1, 1, 1, NULL },
-	{ 13, 0, 0, 0, 0, 0, 1, 1, 1, NULL },
-	{ 14, 0, 0, 0, 0, 0, 0, 0, 0, NULL },
-	{ 15, 0, 1, 1, 0, 1, 1, 1, 0, ITEMSCostCalcByDefense },
-	{ 16, 0, 1, 1, 0, 1, 1, 1, 0, ITEMSCostCalcByDefense },
-	{ 17, 0, 0, 0, 0, 0, 1, 0, 1, NULL },
-	{ 18, 0, 0, 0, 0, 0, 1, 0, 1, NULL },
-	{ 19, 0, 1, 1, 0, 1, 1, 1, 0, ITEMSCostCalcByDefense },
-	{ 20, 0, 0, 0, 0, 0, 1, 0, 1, NULL },
-	{ 21, 0, 0, 0, 0, 0, 0, 0, 1, NULL },
-	{ 22, 0, 0, 0, 0, 0, 1, 0, 1, NULL },
-	{ 23, 0, 0, 0, 0, 0, 0, 0, 0, NULL },
-	{ 24, 0, 1, 1, 1, 0, 1, 1, 0, NULL },
-	{ 25, 0, 1, 1, 1, 0, 1, 1, 0, NULL },
-	{ 26, 0, 1, 1, 1, 0, 1, 1, 0, NULL },
-	{ 27, 0, 1, 0, 1, 0, 1, 1, 0, NULL },
-	{ 28, 0, 1, 1, 1, 0, 1, 1, 0, NULL },
-	{ 29, 0, 1, 1, 1, 0, 1, 1, 0, NULL },
-	{ 30, 0, 1, 1, 1, 0, 1, 1, 0, NULL },
-	{ 31, 0, 1, 1, 1, 0, 1, 1, 0, NULL },
-	{ 32, 0, 1, 1, 1, 0, 1, 1, 0, NULL },
-	{ 33, 0, 1, 1, 1, 0, 1, 1, 0, NULL },
-	{ 34, 0, 1, 1, 1, 0, 1, 1, 0, NULL },
-	{ 35, 0, 1, 0, 1, 0, 1, 1, 0, NULL },
-	{ 36, 0, 1, 1, 1, 0, 1, 1, 0, NULL },
-	{ 37, 0, 1, 1, 0, 1, 1, 1, 0, ITEMSCostCalcByDefense },
-	{ 38, 0, 1, 0, 1, 0, 0, 1, 0, NULL },
-	{ 39, 0, 0, 0, 0, 0, 0, 0, 0, NULL },
-	{ 40, 0, 0, 0, 0, 0, 1, 0, 1, ITEMSCostCalcPlain },
-	{ 41, 0, 0, 0, 0, 0, 0, 0, 1, NULL },
-	{ 42, 0, 1, 0, 1, 0, 1, 1, 0, NULL },
-	{ 43, 0, 1, 0, 1, 0, 1, 1, 0, NULL },
+	{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, NULL },
+	{ 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, NULL },
+	{ 2, 51, 0, 0, 1, 1, 0, 1, 1, 1, 0, 0, 0, ITEMSCostCalcByDefense },
+	{ 3, 50, 0, 0, 1, 1, 0, 1, 1, 1, 0, 0, 0, ITEMSCostCalcByDefense },
+	{ 4, 52, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 255, NULL },
+	{ 5, 56, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 3, NULL },
+	{ 6, 56, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 3, NULL },
+	{ 7, 52, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 3, NULL },
+	{ 8, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 3, NULL },
+	{ 9, 52, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 3, NULL },
+	{ 10, 52, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0, 3, NULL },
+	{ 11, 52, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 3, NULL },
+	{ 12, 52, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0, 3, NULL },
+	{ 13, 52, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 3, NULL },
+	{ 14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, NULL },
+	{ 15, 50, 0, 0, 1, 1, 0, 1, 1, 1, 0, 0, 0, ITEMSCostCalcByDefense },
+	{ 16, 50, 0, 0, 1, 1, 0, 1, 1, 1, 0, 0, 0, ITEMSCostCalcByDefense },
+	{ 17, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 255, NULL },
+	{ 18, 52, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 3, NULL },
+	{ 19, 50, 0, 0, 1, 1, 0, 1, 1, 1, 0, 0, 0, ITEMSCostCalcByDefense },
+	{ 20, 53, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 3, NULL },
+	{ 21, 52, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 3, NULL },
+	{ 22, 52, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 3, NULL },
+	{ 23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, NULL },
+	{ 24, 46, 36, 0, 1, 1, 1, 0, 1, 1, 0, 0, 1, NULL },
+	{ 25, 46, 36, 0, 1, 1, 1, 0, 1, 1, 0, 0, 1, NULL },
+	{ 26, 46, 0, 0, 1, 1, 1, 0, 1, 1, 0, 0, 1, NULL },
+	{ 27, 47, 0, 0, 1, 0, 1, 0, 1, 1, 0, 0, 1, NULL },
+	{ 28, 46, 0, 0, 1, 1, 1, 0, 1, 1, 0, 0, 1, NULL },
+	{ 29, 46, 36, 0, 1, 1, 1, 0, 1, 1, 0, 0, 1, NULL },
+	{ 30, 46, 0, 0, 1, 1, 1, 0, 1, 1, 0, 0, 1, NULL },
+	{ 31, 46, 36, 0, 1, 1, 1, 0, 1, 1, 0, 0, 1, NULL },
+	{ 32, 46, 0, 0, 1, 1, 1, 0, 1, 1, 0, 0, 1, NULL },
+	{ 33, 46, 0, 0, 1, 1, 1, 0, 1, 1, 0, 1, 1, NULL },
+	{ 34, 46, 0, 0, 1, 1, 1, 0, 1, 1, 0, 0, 1, NULL },
+	{ 35, 47, 0, 0, 1, 0, 1, 0, 1, 1, 0, 0, 1, NULL },
+	{ 36, 46, 0, 0, 1, 1, 1, 0, 1, 1, 0, 0, 1, NULL },
+	{ 37, 50, 0, 0, 1, 1, 0, 1, 1, 1, 0, 0, 0, ITEMSCostCalcByDefense },
+	{ 38, 48, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 3, NULL },
+	{ 39, 52, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, NULL },
+	{ 40, 52, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 3, ITEMSCostCalcPlain },
+	{ 41, 52, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 3, NULL },
+	{ 42, 49, 32, 0, 1, 0, 1, 0, 1, 1, 0, 1, 1, NULL },
+	{ 43, 49, 28, 0, 1, 0, 1, 0, 1, 1, 0, 1, 1, NULL },
+	{ 44, 49, 33, 0, 1, 0, 1, 0, 1, 1, 0, 1, 1, NULL },
+	{ 45, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, NULL },
+	{ 46, 45, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, NULL },
+	{ 47, 45, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, NULL },
+	{ 48, 45, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, NULL },
+	{ 49, 45, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, NULL },
+	{ 50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, NULL },
+	{ 51, 50, 54, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, NULL },
+	{ 52, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, NULL },
+	{ 53, 52, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, NULL },
+	{ 54, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, NULL },
+	{ 55, 46, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, NULL },
+	{ 56, 52, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, NULL },
 };
 static int sgTranslateTblSize = NUM_ITEM_TRANSLATE_ENTRIES;
 
-static DWORD sgcadwVendorQuests[4] = { 4, 9, 17, 41 };
+static char *sgapszRingInvFiles[] = { "invrin1", "invrin2", "invrin3", "invrin4", "invrin5" };
+static int sgnRingInvFiles = arrsize(sgapszRingInvFiles);
+static char *sgapszAmuletInvFiles[] = { "invamu1", "invamu2", "invamu3" };
+static int sgnAmuletInvFiles = arrsize(sgapszAmuletInvFiles);
 
-static DWORD sgcadwItemSkillStats[] = { 107, 108, 109 };
-static int sgcnItemSkillStats = arrsize(sgcadwItemSkillStats);
+static DWORD sgcadwVendorQuests[4] = { 4, 9, 17, 41 };
+extern const DWORD sgcadwItemsUnused[2]; const DWORD sgcadwItemsUnused[2] = { 3, 11 };
+const DWORD sgcadwItemSkillStats[] = { 107, 108, 109 };
+DWORD sgcnItemSkillStats = arrsize(sgcadwItemSkillStats);
 
 static DWORD sgPotionTierTbl1[5] =
 	{ 540110952u, 540176488u, 540242024u, 540307560u, 540373096u };
@@ -759,25 +823,27 @@ static DWORD sgItemField00Tbl[4] =
 	{ 7u, 5u, 6u, 4u };
 static DWORD sgdwItemField00TblSize = 4;
 
+static BYTE sgabRepairSlots[12] = { 0, 1, 0, 1, 1, 1, 0, 0, 1, 1, 1, 0 };
+
 static DWORD sgadwNoStackQualities[] = { 0, 4, 5, 6, 7 };
 static DWORD sgdwNoStackQualities = arrsize(sgadwNoStackQualities);
 
 DWORD __stdcall ITEMSGetTranslateTblFirst(int eType)
 {
-#line 966
+#line 1187
 	D2ASSERT(eType <= sgTranslateTblSize);
 	return sgTranslateTbl[eType].field_00;
 }
 
 DWORD __stdcall ITEMSTestTypeIdentifiable(int eType)
 {
-#line 975
+#line 1203
 	D2ASSERT(eType <= sgTranslateTblSize);
 	return sgTranslateTbl[eType].dwIdentifiable;
 }
 
 DWORD __stdcall ITEMSGetTypeThrowableNoCheck(DWORD dwItemClassIndex);
-DWORD __stdcall ITEMSGetType(HUNIT hItem); DWORD __stdcall ITEMSGetTypeNoCheck(DWORD dwItemClassIndex);
+DWORD __stdcall ITEMSGetTypeNoCheck(DWORD dwItemClassIndex);
 
 DWORD __stdcall ITEMSTestRepairable(HUNIT hItem)
 {
@@ -785,7 +851,7 @@ DWORD __stdcall ITEMSTestRepairable(HUNIT hItem)
 
 	if (!hItem || UnitGetType(hItem) != UNIT_ITEM)
 	{
-#line 988
+#line 1217
 		FogErrorManagerLog(" ----- JONM NOTE: Would have crashed, see code at ITEMSCanBeRepaired. From FILE: %s  LINE: %d", D2_THIS_FILE, __LINE__);
 		return 0;
 	}
@@ -797,21 +863,202 @@ DWORD __stdcall ITEMSTestRepairable(HUNIT hItem)
 		eType = 1;
 	else
 		eType = (int)ITEMSGetTypeNoCheck(hItem->dwClassId);
-#line 1003
+#line 1249
 	D2ASSERT(eType <= sgTranslateTblSize);
 	return sgTranslateTbl[eType].dwRepairable;
+}
+
+static __inline int ITEMSGetTypeFast(HUNIT hItem)
+{
+	PTITEMTYPEDATA ptItemStats;
+
+	if (UnitGetType(hItem) != UNIT_ITEM)
+		return 1;
+	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(hItem->dwClassId);
+#line 1699
+	D2ASSERT(ptItemStats);
+	return ptItemStats->type;
+}
+
+int __stdcall ITEMSGetShootsByIndex(int eType)
+{
+	if (eType != 27)
+		return (eType != 35) ? 0 : 6;
+	return 5;
+}
+
+int __stdcall ITEMSGetShoots(HUNIT hItem)
+{
+	if (!hItem)
+		return 0;
+	switch (ITEMSGetTypeFast(hItem))
+	{
+	case 27:
+		return 5;
+	case 35:
+		return 6;
+	}
+	return 0;
+}
+
+int __stdcall ITEMSGetQuiverByIndex(int eType)
+{
+	switch (eType)
+	{
+	case 5:
+		return 27;
+	case 6:
+		return 35;
+	}
+	return 0;
+}
+
+int __stdcall ITEMSGetQuiver(HUNIT hItem)
+{
+	if (!hItem)
+		return 0;
+	return ITEMSGetQuiverByIndex(ITEMSGetTypeFast(hItem));
+}
+
+BOOL __stdcall ITEMSAutoStacksByIndex(int eType)
+{
+#line 1339
+	D2ASSERT(eType <= sgTranslateTblSize);
+	return sgTranslateTbl[eType].dwAutoStacks;
+}
+
+BOOL __stdcall ITEMSAutoStacks(HUNIT hItem)
+{
+#line 1350
+	return ITEMSAutoStacksByIndex(ITEMSGetType(hItem));
+}
+
+BOOL __stdcall ITEMSIsReload(HUNIT hItem)
+{
+	int eType;
+
+#line 1358
+	eType = ITEMSGetType(hItem);
+#line 1366
+	D2ASSERT(eType <= sgTranslateTblSize);
+	switch (eType)
+	{
+	case 5:
+	case 6:
+	case 33:
+	case 42:
+	case 43:
+		return TRUE;
+	}
+	return FALSE;
+}
+
+BOOL __stdcall ITEMSIsReEquip(HUNIT hItem)
+{
+#line 1387
+	switch (ITEMSGetType(hItem))
+	{
+	case 33:
+	case 38:
+	case 42:
+	case 43:
+		return TRUE;
+	}
+	return FALSE;
+}
+
+BYTE __stdcall ITEMSGetStorePage(HUNIT hItem)
+{
+	int eType;
+
+#line 1413
+	eType = ITEMSGetType(hItem);
+#line 1425
+	D2ASSERT(eType <= sgTranslateTblSize);
+	return sgTranslateTbl[eType].bStorePage;
+}
+
+BYTE __stdcall ITEMSGetVarInvGfx(HUNIT hItem)
+{
+	int eType;
+
+#line 1436
+	eType = ITEMSGetType(hItem);
+#line 1444
+	D2ASSERT(eType <= sgTranslateTblSize);
+	switch (eType)
+	{
+	case 10:
+		return (BYTE)sgnRingInvFiles;
+	case 12:
+		return (BYTE)sgnAmuletInvFiles;
+	}
+	return 0;
+}
+
+const char * __stdcall ITEMSGetVarInvGfxFile(HUNIT hItem, int nVariant)
+{
+	int eType;
+	int nMax;
+
+#line 1463
+	eType = ITEMSGetType(hItem);
+#line 1474
+	D2ASSERT(eType <= sgTranslateTblSize);
+	switch (eType)
+	{
+	case 10:
+		nMax = sgnRingInvFiles - 1;
+		nVariant = max(nVariant, 0);
+		return sgapszRingInvFiles[nVariant < nMax ? nVariant : nMax];
+	case 12:
+		nMax = sgnAmuletInvFiles - 1;
+		nVariant = max(nVariant, 0);
+		return sgapszAmuletInvFiles[nVariant < nMax ? nVariant : nMax];
+	}
+	return NULL;
+}
+
+BOOL __stdcall ITEMSIsMagicOnly(HUNIT hItem)
+{
+#line 1495
+	switch (ITEMSGetType(hItem))
+	{
+	case 10:
+	case 12:
+		return TRUE;
+	}
+	return FALSE;
+}
+
+BOOL __stdcall ITEMSIsNormalOnly(HUNIT hItem)
+{
+#line 1519
+	switch (ITEMSGetType(hItem))
+	{
+	case 7:
+	case 9:
+	case 18:
+	case 20:
+	case 22:
+	case 38:
+	case 40:
+	case 41:
+		return TRUE;
+	}
+	return FALSE;
 }
 
 DWORD __stdcall ITEMSGetTypeWClass(HUNIT hItem)
 {
 	PTITEMTYPEDATA ptStats;
 
-#line 1013
+#line 1549
 	D2ASSERT(hItem);
-#line 1014
+#line 1550
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 1017
+#line 1553
 	D2ASSERT(ptStats);
 	return ptStats->wclass;
 }
@@ -820,12 +1067,12 @@ DWORD __stdcall ITEMSGetTypeTwoHandedWClass(HUNIT hItem)
 {
 	PTITEMTYPEDATA ptStats;
 
-#line 1026
+#line 1562
 	D2ASSERT(hItem);
-#line 1027
+#line 1563
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 1030
+#line 1566
 	D2ASSERT(ptStats);
 	return ptStats->dwTwoHandedWClass;
 }
@@ -834,12 +1081,12 @@ DWORD __stdcall ITEMSGetTypeCode(HUNIT hItem)
 {
 	PTITEMTYPEDATA ptStats;
 
-#line 1044
+#line 1580
 	D2ASSERT(hItem);
-#line 1045
+#line 1581
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 1048
+#line 1584
 	D2ASSERT(ptStats);
 	return ptStats->code;
 }
@@ -848,12 +1095,12 @@ DWORD __stdcall ITEMSGetTypeAlternateGfxOrCode(HUNIT hItem)
 {
 	PTITEMTYPEDATA ptStats;
 
-#line 1057
+#line 1593
 	D2ASSERT(hItem);
-#line 1058
+#line 1594
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 1061
+#line 1597
 	D2ASSERT(ptStats);
 	if (ptStats->alternategfx != 0)
 		return ptStats->alternategfx;
@@ -864,12 +1111,12 @@ BYTE __stdcall ITEMSGetTypeComponent(HUNIT hItem)
 {
 	PTITEMTYPEDATA ptStats;
 
-#line 1070
+#line 1606
 	D2ASSERT(hItem);
-#line 1071
+#line 1607
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 1074
+#line 1610
 	D2ASSERT(ptStats);
 	return ptStats->component;
 }
@@ -880,12 +1127,12 @@ void __stdcall ITEMSGetTypeInvWidthHeight(HUNIT hItem, BYTE *pbInvWidth, BYTE *p
 
 	if (!hItem || UnitGetType(hItem) != UNIT_ITEM)
 	{
-#line 1091
+#line 1627
 		FogErrorManagerLog(" ----- JONM NOTE: Would have crashed, see code at ITEMSGetItemDimensions. From FILE: %s  LINE: %d", D2_THIS_FILE, __LINE__);
 		return;
 	}
 	ptStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 1096
+#line 1632
 	D2ASSERT(ptStats);
 	*pbInvWidth = ptStats->invwidth;
 	*pbInvHeight = ptStats->invheight;
@@ -897,12 +1144,12 @@ void __stdcall ITEMSGetTypeBodyLocs(HUNIT hItem, BYTE *pbBodyLoc1, BYTE *pbBodyL
 
 	if (!hItem || UnitGetType(hItem) != UNIT_ITEM)
 	{
-#line 1114
+#line 1650
 		FogErrorManagerLog(" ----- JONM NOTE: Would have crashed, see code at ITEMSGetBodyLocs. From FILE: %s  LINE: %d", D2_THIS_FILE, __LINE__);
 		return;
 	}
 	ptStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 1119
+#line 1664
 	D2ASSERT(ptStats);
 	if (ptStats != NULL)
 	{
@@ -911,18 +1158,22 @@ void __stdcall ITEMSGetTypeBodyLocs(HUNIT hItem, BYTE *pbBodyLoc1, BYTE *pbBodyL
 	}
 }
 
-DWORD __stdcall ITEMSGetType(HUNIT hItem)
+DWORD __stdcall ITEMSGetTypeDebug(HUNIT hItem, const char *pszFile, int nLine)
 {
 	PTITEMTYPEDATA ptItemStats;
 	DWORD dwClassId;
 
-#line 1131
-	D2ASSERT(hItem);
+	if (!hItem)
+	{
+		FogErrorManagerLog("ITEMSGetTypeDebug: Null item.  File:%s  Line:%d", pszFile, nLine);
+#line 1681
+		D2ASSERT(hItem);
+	}
 	if (UnitGetType(hItem) != UNIT_ITEM)
 		return 1;
 	dwClassId = hItem->dwClassId;
 	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(dwClassId);
-#line 1147
+#line 1699
 	D2ASSERT(ptItemStats);
 	return ptItemStats->type;
 }
@@ -932,7 +1183,7 @@ DWORD __stdcall ITEMSGetTypeNoCheck(DWORD dwItemClassIndex)
 	PTITEMTYPEDATA ptItemStats;
 
 	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(dwItemClassIndex);
-#line 1147
+#line 1699
 	D2ASSERT(ptItemStats);
 	return ptItemStats->type;
 }
@@ -941,12 +1192,12 @@ BYTE __stdcall ITEMSGetTypeLevel(HUNIT hItem)
 {
 	PTITEMTYPEDATA ptStats;
 
-#line 1156
+#line 1708
 	D2ASSERT(hItem);
-#line 1157
+#line 1709
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 1160
+#line 1712
 	D2ASSERT(ptStats);
 	return ptStats->level;
 }
@@ -964,26 +1215,52 @@ void __stdcall ITEMSSetOrClearFlags(DWORD *pdwFlags, DWORD dwMask, DWORD fSet)
 		*pdwFlags &= ~dwMask;
 }
 
-DWORD __stdcall ITEMSTestFitsInventorySpace(HUNIT hItem, HUNIT hOwner, int *pnFitsWidth, int *pnFitsHeight, int *pnFitsCount)
+static int __fastcall ITEMSCalcRequiredLevel(HUNIT hItem, BOOL fScale);
+DWORD __stdcall ITEMSGetTypeHasInv(HUNIT hItem);
+int __stdcall ITEMSGetRequiredLevel(HUNIT hItem);
+
+static int ITEMSSumSocketedStat(HUNIT hItem, int nStat)
+{
+	PTINVLISTNODE ptNode;
+	int nSum;
+	DWORD dwInventory;
+
+	nSum = 0;
+	if (ITEMSGetTypeHasInv(hItem))
+	{
+		dwInventory = hItem->ptInventory;
+		for (ptNode = (PTINVLISTNODE)D2CommonINVENTORYGetCategoryListHead(dwInventory); ptNode != NULL; ptNode = (PTINVLISTNODE)D2CommonINVENTORYNodeGetNext(ptNode))
+		{
+			HUNIT hSocketed = (HUNIT)D2CommonINVENTORYNodeGetKeyA(ptNode);
+			if (hItem->dwMode == 1)
+				nSum += D2CommonStatsUnitGetValue(hSocketed, nStat);
+		}
+	}
+	return nSum;
+}
+
+DWORD __stdcall ITEMSTestFitsInventorySpace(HUNIT hItem, HUNIT hOwner, BOOL fSockets, int *pnFitsWidth, int *pnFitsHeight, int *pnFitsCount)
 {
 	PTITEMTYPEDATA ptItemStats;
 	DWORD dwSocketFlag;
 	int nStatVal;
 	int nWidthScaled, nHeightScaled;
 	int nWidthStatResult, nHeightStatResult, nCountStatResult;
+	int nSocketSum;
 	int nOrd10715Result;
 	int fFitsWidth, fFitsHeight, fFitsCount;
+	int eType;
 
-#line 1192
+#line 1771
 	D2ASSERT(hItem);
-#line 1193
+#line 1772
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	fFitsWidth = 1;
 	fFitsHeight = 1;
 	fFitsCount = 1;
 	dwSocketFlag = ITEMSDataTestFlags(hItem, 16);
 	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 1200
+#line 1779
 	D2ASSERT(ptItemStats);
 
 	nHeightScaled = nWidthScaled = 0;
@@ -997,14 +1274,28 @@ DWORD __stdcall ITEMSTestFitsInventorySpace(HUNIT hItem, HUNIT hOwner, int *pnFi
 	nWidthStatResult = D2CommonStatsUnitGetValue(hOwner, 0);
 	if (nWidthStatResult > 0 && nWidthStatResult < (int)ptItemStats->reqstr + nWidthScaled)
 		fFitsWidth = 0;
+	else if (fSockets && D2CommonStatsTestModifying(hItem))
+	{
+		nSocketSum = ITEMSSumSocketedStat(hItem, 0);
+		nWidthStatResult -= nSocketSum;
+		if (nWidthStatResult > 0 && nWidthStatResult < (int)ptItemStats->reqstr + nWidthScaled)
+			fFitsWidth = 0;
+	}
 
 	nHeightStatResult = D2CommonStatsUnitGetValue(hOwner, 2);
 	if (nHeightStatResult > 0 && nHeightStatResult < (int)ptItemStats->reqdex + nHeightScaled)
 		fFitsHeight = 0;
+	else if (fSockets)
+	{
+		nSocketSum = ITEMSSumSocketedStat(hItem, 2);
+		nHeightStatResult -= nSocketSum;
+		if (nHeightStatResult > 0 && nHeightStatResult < (int)ptItemStats->reqdex + nHeightScaled)
+			fFitsHeight = 0;
+	}
 
 	if (dwSocketFlag != 0)
 	{
-		nOrd10715Result = D2CommonITEMSGetRequiredLevel(hItem);
+		nOrd10715Result = ITEMSGetRequiredLevel(hItem);
 		if (nOrd10715Result != -1)
 		{
 			nCountStatResult = D2CommonStatsUnitGetValue(hOwner, 12);
@@ -1020,35 +1311,24 @@ DWORD __stdcall ITEMSTestFitsInventorySpace(HUNIT hItem, HUNIT hOwner, int *pnFi
 	if (pnFitsCount != NULL)
 		*pnFitsCount = fFitsCount;
 
-	if (fFitsWidth)
+	if (fFitsWidth && fFitsHeight && fFitsCount && dwSocketFlag != 0)
 	{
-		if (!fFitsHeight)
-			return FALSE;
-		if (!fFitsCount)
-			return FALSE;
-		if (dwSocketFlag == 0)
-			return FALSE;
-
 		if (UnitGetType(hItem) == UNIT_ITEM)
-		{
-			if (ITEMSGetType(hItem) == 18)
-			{
-				if (D2CommonStatsUnitGetValue(hItem, 70) <= 0)
-					return FALSE;
-			} }
-		return TRUE; }
+			eType = ITEMSGetTypeNoCheck(hItem->dwClassId);
+		else
+			eType = 1;
+		if (eType != 18 || D2CommonStatsUnitGetValue(hItem, 70) > 0)
+			return TRUE;
+	}
 	return FALSE;
 }
-
-DWORD __stdcall ITEMSIsArmorNoCheck(DWORD dwItemClassIndex);
-DWORD __stdcall ITEMSIsWeaponNoCheck(DWORD dwItemClassIndex);
 
 BOOL __stdcall ITEMSTestUbercodeUnsetNoCheck(DWORD dwItemClassIndex)
 {
 	PTITEMSTXT ptItemStats;
 
 	ptItemStats = (PTITEMSTXT)D2CommonItemTblsGetItemStats(dwItemClassIndex);
-	if (!ITEMSIsArmorNoCheck(dwItemClassIndex) && !ITEMSIsWeaponNoCheck(dwItemClassIndex))
+	if (!ITEMSIsAByIndex(dwItemClassIndex, 50) && !ITEMSIsAByIndex(dwItemClassIndex, 45))
 		return FALSE;
 	if (ptItemStats->ubercode != 538976304)
 		return FALSE;
@@ -1059,14 +1339,16 @@ BOOL __stdcall ITEMSTestUbercodeUnsetNoCheck(DWORD dwItemClassIndex)
 
 BOOL __stdcall ITEMSTestUbercodeUnset(HUNIT hItem)
 {
-#line 1314
+#line 1902
 	D2ASSERT(hItem);
-#line 1315
+#line 1903
 	D2ASSERT(UnitGetType (hItem) == UNIT_ITEM);
 	return ITEMSTestUbercodeUnsetNoCheck(hItem->dwClassId);
 }
 
-int __stdcall ITEMSGetRequiredLevel(HUNIT hItem)
+void __stdcall LoggingUnpackDword(int nPacked, DWORD *pdwLow, int *pnHigh);
+
+static int __fastcall ITEMSCalcRequiredLevel(HUNIT hItem, BOOL fScale)
 {
 	int nLevel;
 	PTMAGICAFFIXTXT ptPrefix;
@@ -1074,7 +1356,7 @@ int __stdcall ITEMSGetRequiredLevel(HUNIT hItem)
 	PTUNIQUEITEMSTXT ptUniqueMods;
 	PTSETITEMSTXT ptSetMods;
 	PTSKILLSTXT ptSkill;
-	DWORD dwSkill;
+	DWORD dwStat;
 	DWORD dwModType;
 	int i;
 
@@ -1085,9 +1367,9 @@ int __stdcall ITEMSGetRequiredLevel(HUNIT hItem)
 	case 4:
 		ptPrefix = (PTMAGICAFFIXTXT)D2CommonItemTblsGetMagicAffix(ITEMSDataGetMagicPrefixAt(hItem, 0));
 		ptSuffix = (PTMAGICAFFIXTXT)D2CommonItemTblsGetMagicAffix(ITEMSDataGetMagicSuffixAt(hItem, 0));
-		if (ptPrefix != NULL && nLevel <= ptPrefix->level)
+		if (ptPrefix && nLevel <= ptPrefix->level)
 			nLevel = ptPrefix->level;
-		if (ptSuffix != NULL && nLevel <= ptSuffix->level)
+		if (ptSuffix && nLevel <= ptSuffix->level)
 			nLevel = ptSuffix->level;
 		break;
 	case 6:
@@ -1095,24 +1377,24 @@ int __stdcall ITEMSGetRequiredLevel(HUNIT hItem)
 		{
 			ptPrefix = (PTMAGICAFFIXTXT)D2CommonItemTblsGetMagicAffix(ITEMSDataGetMagicPrefixAt(hItem, i));
 			ptSuffix = (PTMAGICAFFIXTXT)D2CommonItemTblsGetMagicAffix(ITEMSDataGetMagicSuffixAt(hItem, i));
-			if (ptPrefix != NULL && nLevel <= ptPrefix->level)
+			if (ptPrefix && nLevel <= ptPrefix->level)
 				nLevel = ptPrefix->level;
-			if (ptSuffix != NULL && nLevel <= ptSuffix->level)
+			if (ptSuffix && nLevel <= ptSuffix->level)
 				nLevel = ptSuffix->level;
 		}
 		break;
 	case 7:
 		ptUniqueMods = (PTUNIQUEITEMSTXT)D2CommonItemTblsGetUniqueItem(ITEMSDataGetUniqueOrSetRow(hItem));
-		if (ptUniqueMods != NULL && nLevel <= ptUniqueMods->level)
+		if (ptUniqueMods && nLevel <= ptUniqueMods->level)
 			nLevel = ptUniqueMods->level;
 		break;
 	case 5:
 		ptSetMods = (PTSETITEMSTXT)D2CommonItemTblsGetSetItem(ITEMSDataGetUniqueOrSetRow(hItem));
-		if (ptSetMods != NULL && nLevel <= ptSetMods->level)
+		if (ptSetMods && nLevel <= ptSetMods->level)
 			nLevel = ptSetMods->level;
 		break;
 	}
-	if (nLevel != -1)
+	if (nLevel != -1 && fScale)
 	{
 		nLevel = nLevel * 3 / 4;
 		if (nLevel < 1)
@@ -1120,16 +1402,28 @@ int __stdcall ITEMSGetRequiredLevel(HUNIT hItem)
 	}
 	for (i = 0; i < sgcnItemSkillStats; i++)
 	{
-		dwSkill = D2CommonStatsGetTotalValue(hItem, sgcadwItemSkillStats[i]);
-		if (dwSkill == 0)
-			continue;
-		ptSkill = (PTSKILLSTXT)D2CommonDataTblsGetSkill(dwSkill & 65535);
-		if ((int)ptSkill->reqlevel > nLevel)
-			nLevel = ptSkill->reqlevel;
+		dwStat = D2CommonStatsGetTotalValue(hItem, sgcadwItemSkillStats[i]);
+		if (dwStat)
+		{
+			DWORD dwSkill;
+			int nSkillLevel;
+
+			LoggingUnpackDword((int)dwStat, &dwSkill, &nSkillLevel);
+			ptSkill = (PTSKILLSTXT)D2CommonDataTblsGetSkill(dwSkill);
+#line 2019
+			D2ASSERT(ptSkill);
+			if ((int)ptSkill->reqlevel > nLevel)
+				nLevel = ptSkill->reqlevel;
+		}
 	}
-	if (D2CommonITEMSTestUbercodeUnset(hItem) && nLevel < 25)
+	if (ITEMSTestUbercodeUnset(hItem) && nLevel < 25)
 		nLevel = 25;
 	return nLevel;
+}
+
+int __stdcall ITEMSGetRequiredLevel(HUNIT hItem)
+{
+	return ITEMSCalcRequiredLevel(hItem, TRUE);
 }
 
 DWORD __stdcall ITEMSTestTypeBodyLocEqual(HUNIT hItem, DWORD dwValue)
@@ -1138,7 +1432,7 @@ DWORD __stdcall ITEMSTestTypeBodyLocEqual(HUNIT hItem, DWORD dwValue)
 
 	if (!hItem || UnitGetType(hItem) != UNIT_ITEM)
 	{
-#line 1426
+#line 2048
 		FogErrorManagerLog(" ----- JONM NOTE: Would have crashed, see code at ITEMSCheckBodyLocation. From FILE: %s  LINE: %d", D2_THIS_FILE, __LINE__);
 		return FALSE;
 	}
@@ -1153,16 +1447,16 @@ DWORD __stdcall ITEMSGetTypeThrowableNoCheck(DWORD dwItemClassIndex)
 	PTITEMTYPEDATA ptItemStats;
 
 	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(dwItemClassIndex);
-#line 1445
+#line 2085
 	D2ASSERT(ptItemStats);
 	return ptItemStats->throwable;
 }
 
 DWORD __stdcall ITEMSGetTypeThrowable(HUNIT hItem)
 {
-#line 1454
+#line 2095
 	D2ASSERT(hItem);
-#line 1455
+#line 2096
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	return ITEMSGetTypeThrowableNoCheck(hItem->dwClassId);
 }
@@ -1171,7 +1465,7 @@ DWORD __stdcall ITEMSGetTypeMissileType(HUNIT hUnit)
 {
 	PTITEMTYPEDATA ptStats;
 
-#line 1464
+#line 2105
 	D2ASSERT(hUnit);
 	ptStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(hUnit->dwClassId);
 	return ptStats->missiletype;
@@ -1190,37 +1484,18 @@ DWORD __stdcall ITEMSTestTypeWClassEqualNoCheck(DWORD dwItemClassIndex, DWORD dw
 	PTITEMTYPEDATA ptItemStats;
 
 	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(dwItemClassIndex);
-#line 1485
+#line 2126
 	D2ASSERT(ptItemStats);
 	return ptItemStats->wclass == dwValue;
 }
 
 DWORD __stdcall ITEMSTestTypeWClassEqual(HUNIT hItem, DWORD dwValue)
 {
-#line 1498
+#line 2139
 	D2ASSERT(hItem);
-#line 1499
+#line 2140
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	return ITEMSTestTypeWClassEqualNoCheck(hItem->dwClassId, dwValue);
-}
-
-DWORD __stdcall ITEMSGetTypeQuiveredNoCheck(DWORD dwItemClassIndex)
-{
-	PTITEMTYPEDATA ptItemStats;
-
-	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(dwItemClassIndex);
-#line 1509
-	D2ASSERT(ptItemStats);
-	return ptItemStats->quivered;
-}
-
-DWORD __stdcall ITEMSGetTypeQuivered(HUNIT hItem)
-{
-#line 1519
-	D2ASSERT(hItem);
-#line 1520
-	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
-	return ITEMSGetTypeQuiveredNoCheck(hItem->dwClassId);
 }
 
 DWORD __stdcall ITEMSGetTypeTwoHandedNoCheck(DWORD dwItemClassIndex)
@@ -1228,16 +1503,16 @@ DWORD __stdcall ITEMSGetTypeTwoHandedNoCheck(DWORD dwItemClassIndex)
 	PTITEMTYPEDATA ptItemStats;
 
 	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(dwItemClassIndex);
-#line 1530
+#line 2150
 	D2ASSERT(ptItemStats);
 	return ptItemStats->bTwoHanded;
 }
 
 DWORD __stdcall ITEMSGetTypeTwoHanded(HUNIT hItem)
 {
-#line 1539
+#line 2159
 	D2ASSERT(hItem);
-#line 1540
+#line 2160
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	return ITEMSGetTypeTwoHandedNoCheck(hItem->dwClassId);
 }
@@ -1246,12 +1521,12 @@ DWORD __stdcall ITEMSGetTypeStackable(HUNIT hItem)
 {
 	PTITEMTYPEDATA ptItemStats;
 
-#line 1549
+#line 2169
 	D2ASSERT(hItem);
-#line 1550
+#line 2170
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 1552
+#line 2172
 	D2ASSERT(ptItemStats);
 	return ptItemStats->stackable;
 }
@@ -1260,12 +1535,12 @@ DWORD __stdcall ITEMSGetTypeBelt(HUNIT hItem)
 {
 	PTITEMTYPEDATA ptItemStats;
 
-#line 1561
+#line 2181
 	D2ASSERT(hItem);
-#line 1562
+#line 2182
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 1564
+#line 2184
 	D2ASSERT(ptItemStats);
 	return ptItemStats->belt;
 }
@@ -1329,12 +1604,12 @@ DWORD __stdcall ITEMSTestAutobeltOrFits(PTINVENTORY ptInventory, HUNIT hItem)
 {
 	PTITEMTYPEDATA ptItemStats;
 
-#line 1673
+#line 2293
 	D2ASSERT(hItem);
-#line 1674
+#line 2294
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 1676
+#line 2296
 	D2ASSERT(ptItemStats);
 	if (!(ptItemStats->autobelt)) {
 		if (INVENTORYTestItemFits(ptInventory, hItem) == (DWORD)-1)
@@ -1348,12 +1623,12 @@ DWORD __stdcall ITEMSGetTypeUseable(HUNIT hItem)
 
 	if (!hItem || UnitGetType(hItem) != UNIT_ITEM)
 	{
-#line 1696
+#line 2316
 		FogErrorManagerLog(" ----- JONM NOTE: Would have crashed, see code at ITEMSIsUseable. From FILE: %s  LINE: %d", D2_THIS_FILE, __LINE__);
 		return 0;
 	}
 	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 1701
+#line 2321
 	D2ASSERT(ptItemStats);
 	return ptItemStats->useable;
 }
@@ -1362,12 +1637,12 @@ DWORD __stdcall ITEMSGetTypeUnique(HUNIT hItem)
 {
 	PTITEMTYPEDATA ptItemStats;
 
-#line 1710
+#line 2330
 	D2ASSERT(hItem);
-#line 1711
+#line 2331
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 1714
+#line 2334
 	D2ASSERT(ptItemStats);
 	return ptItemStats->unique;
 }
@@ -1376,12 +1651,12 @@ DWORD __stdcall ITEMSGetTypeQuest(HUNIT hItem)
 {
 	PTITEMTYPEDATA ptItemStats;
 
-#line 1723
+#line 2343
 	D2ASSERT(hItem);
-#line 1724
+#line 2344
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 1727
+#line 2347
 	D2ASSERT(ptItemStats);
 	return ptItemStats->quest;
 }
@@ -1413,10 +1688,10 @@ void __fastcall ITEMSGetStatModsCost(HUNIT hItem, DWORD dwCost, DWORD *pdwCost)
 	PTITEMSTATCOSTTXT ptItemStatCost;
 	int nBonus;
 	int nValue;
-	int i;
+	DWORD i;
 
 	*pdwCost = 0;
-#line 1833
+#line 2453
 	D2ASSERT(sgnModCostSize < NUM_STATS);
 	for (i = 0; i < NUM_STATS; i++)
 	{
@@ -1448,7 +1723,7 @@ void __fastcall ITEMSGetStatModsCost(HUNIT hItem, DWORD dwCost, DWORD *pdwCost)
 
 DWORD __fastcall ITEMSGetRepairCost(HUNIT hItem, DWORD dwCost)
 {
-	int nMaxDurability;
+	int nMaxDurability; (void)((int)sgnModCostSize + (int)sgnModCostSize + (int)sgnModCostSize + (int)sgnModCostSize + (int)sgnModCostSize + (int)sgnModCostSize + (int)sgnModCostSize + (int)sgnModCostSize + (int)sgnModCostSize + (int)sgnModCostSize + (int)sgnModCostSize + (int)sgnModCostSize + (int)sgnModCostSize + (int)sgnModCostSize + (int)sgnModCostSize + (int)sgnModCostSize + (int)sgnModCostSize + (int)sgnModCostSize + (int)sgnModCostSize + (int)sgnModCostSize);
 	int nMissing;
 	DWORD dwRepair;
 
@@ -1467,7 +1742,7 @@ static int ITEMSGetTypeOrOne(HUNIT hUnit)
 {
 	if (UnitGetType(hUnit) != UNIT_ITEM)
 		return 1;
-	return (int)ITEMSGetTypeNoCheck(hUnit->dwClassId);
+	return (int)D2CommonITEMSGetTypeNoCheck(hUnit->dwClassId);
 }
 
 static BOOL ITEMSTestSkillItem(HUNIT hItem)
@@ -1483,6 +1758,7 @@ static BOOL ITEMSTestSkillItem(HUNIT hItem)
 static DWORD ITEMSGetSkillStatsCost(HUNIT hItem, DWORD dwCost)
 {
 	DWORD dwStat;
+	DWORD dwSkill;
 	int nLevel;
 	BYTE bRow;
 	DWORD dwSum;
@@ -1499,8 +1775,8 @@ static DWORD ITEMSGetSkillStatsCost(HUNIT hItem, DWORD dwCost)
 		dwStat = D2CommonStatsGetTotalValue(hItem, sgcadwItemSkillStats[i]);
 		if (dwStat == 0)
 			continue;
-		nLevel = (int)dwStat >> 16;
-		ptSkill = (PTSKILLSTXT)D2CommonDataTblsGetSkill(dwStat & 65535);
+		LoggingUnpackDword(dwStat, &dwSkill, &nLevel);
+		ptSkill = (PTSKILLSTXT)D2CommonDataTblsGetSkill(dwSkill);
 		bRow = ptSkill->skillrow + 1;
 		dwSum += nLevel * bRow;
 		dwSumCubed += nLevel * bRow * bRow * bRow;
@@ -1512,6 +1788,30 @@ static DWORD ITEMSGetSellCost(DWORD dwCost)
 {
 	return dwCost >> 2;
 }
+
+static __inline DWORD __fastcall ITEMSGetRepairCostInline(HUNIT hItem, DWORD dwCost)
+{
+	int nMaxDurability;
+	int nMissing;
+	DWORD dwRepair;
+
+	nMaxDurability = StatsUnitCalcMaxDurability(hItem);
+	if (nMaxDurability > 0)
+	{
+		nMissing = ((nMaxDurability - D2CommonStatsUnitGetValue(hItem, 72)) << 10) / nMaxDurability;
+		dwRepair = max(1, (nMissing * dwCost + 512) >> 10);
+	}
+	else
+		dwRepair = 0;
+	return dwRepair;
+}
+static PFNITEMCOSTCALC ITEMSGetCostCalc(int eType)
+{
+#line 2550
+	D2ASSERT(eType <= sgTranslateTblSize);
+	return sgTranslateTbl[eType].pfnCostCalc;
+}
+
 DWORD __stdcall ITEMSGetPrice(HUNIT hItem, DWORD dwCapFlag, DWORD dwQuestArg, int nVendor, int nMode)
 {
 	DWORD dwQuantity;
@@ -1531,12 +1831,13 @@ DWORD __stdcall ITEMSGetPrice(HUNIT hItem, DWORD dwCapFlag, DWORD dwQuestArg, in
 	PTRAREAFFIXTXT ptRare1;
 	PTRAREAFFIXTXT ptRare2;
 	int nMaxDurability;
-	DWORD dwInventory;
+	DWORD hItemInventory;
 	DWORD dwNode;
 	HUNIT hSocket;
 	BYTE bAct;
 	DWORD dwQuest;
 	DWORD dwMax;
+	PFNITEMCOSTCALC pfnCostCalc;
 
 	fFixed = FALSE;
 	dwQuantity = D2CommonStatsUnitGetValue(hItem, 70);
@@ -1544,10 +1845,12 @@ DWORD __stdcall ITEMSGetPrice(HUNIT hItem, DWORD dwCapFlag, DWORD dwQuestArg, in
 	eItemType = (int)ITEMSGetTypeNoCheck(nClass);
 	fAffixed = FALSE;
 	fSocketed = FALSE;
+#line 2570
 	if (ITEMSDataTestFlags(hItem, 131072))
+#line 2582
 		return 1;
 
-	if (eItemType == 5 || eItemType == 6)
+	if (D2CommonITEMSGetQuiverByIndex(ITEMSGetTypeOrOne(hItem)))
 	{
 		dwCost = max(5, dwQuantity >> 2);
 		fFixed = TRUE;
@@ -1555,7 +1858,7 @@ DWORD __stdcall ITEMSGetPrice(HUNIT hItem, DWORD dwCapFlag, DWORD dwQuestArg, in
 	else if (eItemType == 18)
 	{
 		ptBookMods = (PTBOOKSTXT)D2CommonItemTblsGetBook(ITEMSDataGetMagicSuffixAt(hItem, 0));
-#line 1943
+#line 2583
 		D2ASSERT(ptBookMods);
 		dwCost = ptBookMods->costpercharge * dwQuantity + ptBookMods->basecost;
 		fFixed = TRUE;
@@ -1563,7 +1866,7 @@ DWORD __stdcall ITEMSGetPrice(HUNIT hItem, DWORD dwCapFlag, DWORD dwQuestArg, in
 	else if (eItemType == 22)
 	{
 		ptBookMods = (PTBOOKSTXT)D2CommonItemTblsGetBook(ITEMSDataGetMagicSuffixAt(hItem, 0));
-#line 1950
+#line 2590
 		D2ASSERT(ptBookMods);
 		dwCost = ptBookMods->costpercharge * 2;
 		fFixed = TRUE;
@@ -1578,7 +1881,7 @@ DWORD __stdcall ITEMSGetPrice(HUNIT hItem, DWORD dwCapFlag, DWORD dwQuestArg, in
 	if (nMode == 2)
 	{
 		dwCost = (dwCost * 5 + 600) * 5;
-		if (ITEMSIsArmor(hItem))
+		if (ITEMSIsA(hItem, 50))
 			dwCost >>= 1;
 		if (dwCost > 800000)
 			dwCost = 800000;
@@ -1587,74 +1890,75 @@ DWORD __stdcall ITEMSGetPrice(HUNIT hItem, DWORD dwCapFlag, DWORD dwQuestArg, in
 
 	if (ITEMSGetTypeHasInv(hItem))
 	{
-		dwInventory = hItem->ptInventory;
-		if (D2CommonINVENTORYGetCategoryListCount(dwInventory) > 0)
+		hItemInventory = hItem->ptInventory;
+#line 2622
+		D2ASSERT(hItemInventory);
+		if (D2CommonINVENTORYGetCategoryListCount(hItemInventory) > 0)
 		{
 			fFixed = TRUE;
 			fSocketed = TRUE;
 		}
 	}
+#line 2633
 	fBit10 = ITEMSDataTestFlags(hItem, 16) != 0;
+#line 2621
 	dwModType = ITEMSDataGetModType(hItem);
 	ptPrefix = (PTMAGICAFFIXTXT)D2CommonItemTblsGetMagicAffix(ITEMSDataGetMagicPrefixAt(hItem, 0));
 	ptSuffix = (PTMAGICAFFIXTXT)D2CommonItemTblsGetMagicAffix(ITEMSDataGetMagicSuffixAt(hItem, 0));
-	if (fBit10)
+	if (fBit10 && !fFixed)
 	{
-		if (!fFixed)
-		{
-			DWORD dwModsCost;
+		DWORD dwModsCost;
+		int nMul, nDiv;
 
-			dwAdd = 0;
-			if (ptPrefix != NULL)
-			{
-				if (ptPrefix->multiply > 0 && ptPrefix->divide > 0)
-					dwAdd = (DWORD)(ptPrefix->multiply * dwCost) / (DWORD)ptPrefix->divide;
-				dwAdd += ptPrefix->add;
-			}
-			if (ptSuffix != NULL)
-			{
-				if (ptSuffix->multiply > 0 && ptSuffix->divide > 0)
-					dwAdd += (DWORD)(ptSuffix->multiply * dwCost) / (DWORD)ptSuffix->divide;
-				dwAdd += ptSuffix->add;
-			}
-			ITEMSGetStatModsCost(hItem, dwCost, &dwModsCost);
-			dwAdd += dwModsCost;
-			if (dwModType == 6)
-			{
-				ptRare1 = (PTRAREAFFIXTXT)D2CommonItemTblsGetRareAffix(ITEMSDataGetRarePrefix(hItem));
-				ptRare2 = (PTRAREAFFIXTXT)D2CommonItemTblsGetRareAffix(ITEMSDataGetRareSuffix(hItem));
-				if (ptRare1 != NULL)
-				{
-					if (ptRare1->divide > 0 && ptRare1->multiply > 0)
-						dwAdd += (DWORD)(ptRare1->multiply * dwCost) / (DWORD)ptRare1->divide;
-					dwAdd += ptRare1->add;
-				}
-				if (ptRare2 != NULL)
-				{
-					if (ptRare2->divide > 0 && ptRare2->multiply > 0)
-						dwAdd += (DWORD)(ptRare2->multiply * dwCost) / (DWORD)ptRare2->divide;
-					dwAdd += ptRare2->add;
-				}
-			}
-			dwCost += dwAdd;
-			if (dwAdd != 0)
-				fAffixed = TRUE;
+		dwAdd = 0;
+		if (ptPrefix != NULL)
+		{
+			if ((nMul = ptPrefix->multiply) > 0 && (nDiv = ptPrefix->divide) > 0)
+				dwAdd = (DWORD)(nMul * dwCost) / (DWORD)nDiv;
+			dwAdd += ptPrefix->add;
 		}
-		if (!fSocketed)
-			dwCost += ITEMSGetSkillStatsCost(hItem, dwCost);
-	}
+		if (ptSuffix != NULL)
+		{
+			if ((nMul = ptSuffix->multiply) > 0 && (nDiv = ptSuffix->divide) > 0)
+				dwAdd += (DWORD)(nMul * dwCost) / (DWORD)nDiv;
+			dwAdd += ptSuffix->add;
+		}
+		ITEMSGetStatModsCost(hItem, dwCost, &dwModsCost);
+		dwAdd += dwModsCost;
+		if (dwModType == 6)
+		{
+			ptRare1 = (PTRAREAFFIXTXT)D2CommonItemTblsGetRareAffix(ITEMSDataGetRarePrefix(hItem));
+			ptRare2 = (PTRAREAFFIXTXT)D2CommonItemTblsGetRareAffix(ITEMSDataGetRareSuffix(hItem));
+			if (ptRare1 != NULL)
+			{
+				if ((nDiv = ptRare1->divide) > 0 && (nMul = ptRare1->multiply) > 0)
+					dwAdd += (DWORD)(nMul * dwCost) / (DWORD)nDiv;
+				dwAdd += ptRare1->add;
+			}
+			if (ptRare2 != NULL)
+			{
+				if ((nDiv = ptRare2->divide) > 0 && (nMul = ptRare2->multiply) > 0)
+					dwAdd += (DWORD)(nMul * dwCost) / (DWORD)nDiv;
+				dwAdd += ptRare2->add;
+			}
+		}
+		dwCost += dwAdd;
+		if (dwAdd != 0)
+			fAffixed = TRUE;
+		}
+	if (fBit10 && !fSocketed)
+		dwCost += ITEMSGetSkillStatsCost(hItem, dwCost);
 
 	if (dwModType == 1)
 		dwCost = ITEMSGetSellCost(dwCost);
-	else if (eItemType < NUM_ITEM_TRANSLATE_ENTRIES && sgTranslateTbl[eItemType].pfnCostCalc != NULL && fBit10)
+	else if (eItemType < NUM_ITEM_TRANSLATE_ENTRIES)
 	{
-#line 2070
-		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgTranslateTbl[eItemType].pfnCostCalc), "sgTranslateTbl[eItemType].pfnCostCalc");
-
-		dwCost = sgTranslateTbl[eItemType].pfnCostCalc(hItem, ptItemStats, dwCost, dwModType);
+		pfnCostCalc = ITEMSGetCostCalc(eItemType);
+		if (pfnCostCalc != NULL)
+			dwCost = pfnCostCalc(hItem, ptItemStats, dwCost, dwModType);
 	}
 
-	if (!ITEMSGetTypeQuivered(hItem) && !ITEMSGetTypeThrowable(hItem))
+	if (!D2CommonITEMSGetQuiverByIndex(ITEMSGetTypeOrOne(hItem)) && !ITEMSGetTypeThrowable(hItem))
 	{
 		nMaxDurability = StatsUnitCalcMaxDurability(hItem);
 		if (nMaxDurability != 0 && nMaxDurability != D2CommonStatsUnitGetValue(hItem, 72) && nMode == 1)
@@ -1666,8 +1970,8 @@ DWORD __stdcall ITEMSGetPrice(HUNIT hItem, DWORD dwCapFlag, DWORD dwQuestArg, in
 		dwCost <<= 1;
 		if (ITEMSGetTypeHasInv(hItem))
 		{
-			dwInventory = hItem->ptInventory;
-			for (dwNode = (DWORD)D2CommonINVENTORYGetCategoryListHead(dwInventory); dwNode != 0; dwNode = D2CommonINVENTORYNodeGetNext(dwNode))
+			hItemInventory = hItem->ptInventory;
+			for (dwNode = (DWORD)D2CommonINVENTORYGetCategoryListHead(hItemInventory); dwNode != 0; dwNode = D2CommonINVENTORYNodeGetNext(dwNode))
 			{
 				hSocket = (HUNIT)D2CommonINVENTORYNodeGetKeyA(dwNode);
 				if (hSocket != NULL && ITEMSGetTypeOrOne(hSocket) == 20)
@@ -1693,7 +1997,7 @@ DWORD __stdcall ITEMSGetPrice(HUNIT hItem, DWORD dwCapFlag, DWORD dwQuestArg, in
 				dwCost = ITEMSGetSellCost(dwCost);
 			else
 			{
-				dwCost = ITEMSGetRepairCost(hItem, dwCost >> 3);
+				dwCost = ITEMSGetRepairCostInline(hItem, dwCost >> 3);
 				goto priced;
 			}
 		}
@@ -1707,7 +2011,7 @@ DWORD __stdcall ITEMSGetPrice(HUNIT hItem, DWORD dwCapFlag, DWORD dwQuestArg, in
 			if (nMode == 1)
 				dwCost = ITEMSGetSellCost(dwCost);
 			else
-				dwCost = ITEMSGetRepairCost(hItem, dwCost >> 3);
+				dwCost = ITEMSGetRepairCostInline(hItem, dwCost >> 3);
 		}
 		break;
 	case 177:
@@ -1786,16 +2090,16 @@ DWORD __stdcall ITEMSGetTypeMaxStackNoCheck(DWORD dwItemClassIndex)
 	PTITEMTYPEDATA ptItemStats;
 
 	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(dwItemClassIndex);
-#line 2244
+#line 2909
 	D2ASSERT(ptItemStats);
 	return ptItemStats->maxstack;
 }
 
 DWORD __stdcall ITEMSGetTypeMaxStack(HUNIT hItem)
 {
-#line 2253
+#line 2918
 	D2ASSERT(hItem);
-#line 2254
+#line 2919
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	return ITEMSGetTypeMaxStackNoCheck(hItem->dwClassId);
 }
@@ -1805,16 +2109,16 @@ DWORD __stdcall ITEMSGetTypeMinStackNoCheck(DWORD dwItemClassIndex)
 	PTITEMTYPEDATA ptItemStats;
 
 	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(dwItemClassIndex);
-#line 2264
+#line 2929
 	D2ASSERT(ptItemStats);
 	return ptItemStats->minstack;
 }
 
 DWORD __stdcall ITEMSGetTypeMinStack(HUNIT hItem)
 {
-#line 2273
+#line 2938
 	D2ASSERT(hItem);
-#line 2274
+#line 2939
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	return ITEMSGetTypeMinStackNoCheck(hItem->dwClassId);
 }
@@ -1823,12 +2127,12 @@ DWORD __stdcall ITEMSTestTypeBitfieldFourthBit(HUNIT hItem)
 {
 	PTITEMTYPEDATA ptItemStats;
 
-#line 2283
+#line 2948
 	D2ASSERT(hItem);
-#line 2284
+#line 2949
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 2286
+#line 2951
 	D2ASSERT(ptItemStats);
 	return ptItemStats->bitfield1 & 8;
 }
@@ -1838,19 +2142,19 @@ BYTE __stdcall ITEMSGetSpellIcon(HUNIT hItem)
 	PTBOOKSTXT ptBookMods;
 	PTITEMSTXT ptItemStats;
 
-#line 2298
+#line 2963
 	D2ASSERT(hItem);
-#line 2299
+#line 2964
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	if (ITEMSGetType(hItem) == 18 || ITEMSGetType(hItem) == 22)
 	{
 		ptBookMods = (PTBOOKSTXT)D2CommonItemTblsGetBook(ITEMSDataGetMagicSuffixAt(hItem, 0));
-#line 2303
+#line 2968
 		D2ASSERT(ptBookMods);
 		return ptBookMods->spellicon;
 	}
 	ptItemStats = (PTITEMSTXT)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 2307
+#line 2972
 	D2ASSERT(ptItemStats);
 	return ptItemStats->spellicon;
 }
@@ -1859,12 +2163,12 @@ BYTE __stdcall ITEMSGetTypeDurWarning(HUNIT hItem)
 {
 	PTITEMTYPEDATA ptItemStats;
 
-#line 2318
+#line 2983
 	D2ASSERT(hItem);
-#line 2319
+#line 2984
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 2321
+#line 2986
 	D2ASSERT(ptItemStats);
 	return ptItemStats->durwarning;
 }
@@ -1873,12 +2177,12 @@ BYTE __stdcall ITEMSGetTypeQntWarning(HUNIT hItem)
 {
 	PTITEMTYPEDATA ptItemStats;
 
-#line 2330
+#line 2995
 	D2ASSERT(hItem);
-#line 2331
+#line 2996
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 2333
+#line 2998
 	D2ASSERT(ptItemStats);
 	return ptItemStats->qntwarning;
 }
@@ -1887,12 +2191,12 @@ DWORD __stdcall ITEMSGetTypeStrBonus(HUNIT hItem)
 {
 	PTITEMTYPEDATA ptItemStats;
 
-#line 2342
+#line 3007
 	D2ASSERT(hItem);
-#line 2343
+#line 3008
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 2346
+#line 3011
 	D2ASSERT(ptItemStats);
 	return ptItemStats->strbonus;
 }
@@ -1901,12 +2205,12 @@ DWORD __stdcall ITEMSGetTypeDexBonus(HUNIT hItem)
 {
 	PTITEMTYPEDATA ptItemStats;
 
-#line 2355
+#line 3020
 	D2ASSERT(hItem);
-#line 2356
+#line 3021
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 2359
+#line 3024
 	D2ASSERT(ptItemStats);
 	return ptItemStats->dexbonus;
 }
@@ -1916,16 +2220,16 @@ DWORD __stdcall ITEMSGetTypeHasInvNoCheck(DWORD dwItemClassIndex)
 	PTITEMTYPEDATA ptItemStats;
 
 	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(dwItemClassIndex);
-#line 2369
+#line 3034
 	D2ASSERT(ptItemStats);
 	return ptItemStats->hasinv;
 }
 
 DWORD __stdcall ITEMSGetTypeHasInv(HUNIT hItem)
 {
-#line 2378
+#line 3043
 	D2ASSERT(hItem);
-#line 2379
+#line 3044
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	return ITEMSGetTypeHasInvNoCheck(hItem->dwClassId);
 }
@@ -1934,12 +2238,12 @@ BOOL __stdcall ITEMSTestTypeHasDurability(HUNIT hItem)
 {
 	PTITEMTYPEDATA ptItemStats;
 
-#line 2388
+#line 3053
 	D2ASSERT(hItem);
-#line 2389
+#line 3054
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 2391
+#line 3056
 	D2ASSERT(ptItemStats);
 	if (ptItemStats->durability > 0)
 	{
@@ -1953,14 +2257,32 @@ DWORD __stdcall ITEMSTestKeepsRolledQuality(HUNIT hItem)
 {
 	int eType;
 
-#line 2404
+#line 3069
 	D2ASSERT(hItem);
-#line 2405
+#line 3070
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	eType = (int)ITEMSGetTypeNoCheck(hItem->dwClassId);
-#line 2407
+#line 3078
 	D2ASSERT(eType <= sgTranslateTblSize);
 	return sgTranslateTbl[eType].dwKeepsRolledQuality;
+}
+
+int __stdcall ITEMSGetStaffMods(HUNIT hItem)
+{
+#line 3087
+	D2ASSERT(hItem);
+#line 3088
+	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
+	switch (ITEMSGetTypeNoCheck(hItem->dwClassId))
+	{
+	case 24:
+		return 3;
+	case 25:
+		return 2;
+	case 26:
+		return 1;
+	}
+	return 5;
 }
 
 BYTE __stdcall ITEMSGetTypeGemSocketsNoCheck(DWORD dwItemClassIndex)
@@ -1968,41 +2290,119 @@ BYTE __stdcall ITEMSGetTypeGemSocketsNoCheck(DWORD dwItemClassIndex)
 	PTITEMTYPEDATA ptItemStats;
 
 	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(dwItemClassIndex);
-#line 2417
+#line 3120
 	D2ASSERT(ptItemStats);
 	return ptItemStats->gemsockets;
 }
 
 BYTE __stdcall ITEMSGetTypeGemSockets(HUNIT hItem)
 {
-#line 2426
+#line 3130
 	D2ASSERT(hItem);
-#line 2427
+#line 3131
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	return ITEMSGetTypeGemSocketsNoCheck(hItem->dwClassId);
 }
 
-DWORD __stdcall ITEMSIsWeaponNoCheck(DWORD dwItemClassIndex)
+BYTE __stdcall ITEMSCurGemSockets(HUNIT hItem)
+{
+#line 3140
+	D2ASSERT(hItem);
+#line 3141
+	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
+	return ITEMSGetTypeGemSocketsNoCheck(hItem->dwClassId);
+}
+
+void __stdcall ITEMSSetGemSockets(HUNIT hItem, int nSockets)
+{
+}
+
+int __stdcall ITEMSGemApplyTypeByIndex(DWORD nIndex)
+{
+	switch (ITEMSGetTypeNoCheck(nIndex))
+	{
+	case 2:
+		return 2;
+	case 37:
+		return 1;
+	}
+#line 3196
+	D2ASSERT(ITEMSIsAByIndex(nIndex, ITEMTYPE_WEAPON_TYPE));
+	return 0;
+}
+
+int __stdcall ITEMSGemApplyType(HUNIT hItem)
+{
+#line 3207
+	D2ASSERT(hItem);
+#line 3208
+	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
+	return ITEMSGemApplyTypeByIndex(hItem->dwClassId);
+}
+
+BOOL __stdcall ITEMSIsGem(HUNIT hItem)
+{
+#line 3221
+	switch (ITEMSGetType(hItem))
+	{
+	case 20:
+		return TRUE;
+	}
+	return FALSE;
+}
+
+DWORD __stdcall ITEMSGetRuneWord(HUNIT hItem)
+{
+	return 0;
+}
+
+BOOL __stdcall ITEMSIsAByIndex(DWORD dwItemClassIndex, int nType)
 {
 	PTITEMTYPEDATA ptItemStats;
+	int anTypeStack[16];
+	int nStackIndex;
 	int eType;
 
 	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(dwItemClassIndex);
-#line 1147
+#line 1699
 	D2ASSERT(ptItemStats);
 	eType = (int)ptItemStats->type;
-#line 2437
-	D2ASSERT(eType <= sgTranslateTblSize);
-	return sgTranslateTbl[eType].dwWeapon;
+	if (!nType)
+		return TRUE;
+	if (!eType)
+		return FALSE;
+	nStackIndex = 0;
+	anTypeStack[0] = eType;
+	for (;;)
+	{
+		if (nType == eType)
+			return TRUE;
+#line 3345
+		D2ASSERT(eType <= sgTranslateTblSize);
+		if (sgTranslateTbl[eType].nEquiv1)
+		{
+			anTypeStack[nStackIndex++] = sgTranslateTbl[eType].nEquiv1;
+			if (sgTranslateTbl[eType].nEquiv2)
+				anTypeStack[nStackIndex++] = sgTranslateTbl[eType].nEquiv2;
+		}
+		if (nStackIndex >= 14)
+			break;
+		if (nStackIndex == 0)
+			return FALSE;
+		eType = anTypeStack[--nStackIndex];
+	}
+#line 3353
+	D2ASSERT(nStackIndex < 14);
+	return FALSE;
 }
 
-DWORD __stdcall ITEMSIsWeapon(HUNIT hItem)
+BOOL __stdcall ITEMSIsA(HUNIT hItem, int nType)
 {
-#line 2446
-	D2ASSERT(hItem);
-#line 2447
+	if (!hItem)
+		return FALSE;
+#line 3368
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
-	return ITEMSIsWeaponNoCheck(hItem->dwClassId);
+	return ITEMSIsAByIndex(hItem->dwClassId, nType);
 }
 
 DWORD __stdcall ITEMSTestTypeBitfieldFirstBit(DWORD dwItemClassIndex)
@@ -2010,7 +2410,7 @@ DWORD __stdcall ITEMSTestTypeBitfieldFirstBit(DWORD dwItemClassIndex)
 	PTITEMTYPEDATA ptItemStats;
 
 	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(dwItemClassIndex);
-#line 2457
+#line 3378
 	D2ASSERT(ptItemStats);
 	return ptItemStats->bitfield1 & 1;
 }
@@ -2020,7 +2420,7 @@ DWORD __stdcall ITEMSTestTypeBitfieldSecondBit(DWORD dwItemClassIndex)
 	PTITEMTYPEDATA ptItemStats;
 
 	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(dwItemClassIndex);
-#line 2467
+#line 3388
 	D2ASSERT(ptItemStats);
 	return ptItemStats->bitfield1 & 2;
 }
@@ -2030,7 +2430,7 @@ DWORD __stdcall ITEMSTestTypeBitfieldThirdBit(DWORD dwItemClassIndex)
 	PTITEMTYPEDATA ptItemStats;
 
 	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(dwItemClassIndex);
-#line 2477
+#line 3398
 	D2ASSERT(ptItemStats);
 	return ptItemStats->bitfield1 & 4;
 }
@@ -2040,7 +2440,7 @@ BOOL __stdcall ITEMSTestTypeSellableNoCheck(DWORD dwItemClassIndex)
 	PTITEMTYPEDATA ptItemStats;
 
 	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(dwItemClassIndex);
-#line 2487
+#line 3408
 	D2ASSERT(ptItemStats);
 	if (!(ptItemStats->quest >= 1)) {
 		if (ptItemStats->type != 39)
@@ -2050,14 +2450,14 @@ BOOL __stdcall ITEMSTestTypeSellableNoCheck(DWORD dwItemClassIndex)
 
 DWORD __stdcall ITEMSDataGetUniqueOrSetRow(HUNIT hItem)
 {
-	PTITEMDATA ptItemData;
+	PTITEMDATA ptItemData; (void)((int)sgnModCostSize + (int)sgnModCostSize + (int)sgnModCostSize + (int)sgnModCostSize + (int)sgnModCostSize + (int)sgnModCostSize + (int)sgnModCostSize + (int)sgnModCostSize + (int)sgnModCostSize + (int)sgnModCostSize + (int)sgnModCostSize + (int)sgnModCostSize + (int)sgnModCostSize);
 
-#line 2505
+#line 3426
 	D2ASSERT(hItem);
-#line 2506
+#line 3427
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 2508
+#line 3429
 	D2ASSERT(ptItemData);
 	return ptItemData->dwUniqueOrSetRow;
 }
@@ -2066,12 +2466,12 @@ void __stdcall ITEMSDataSetUniqueOrSetRow(HUNIT hItem, DWORD dwValue)
 {
 	PTITEMDATA ptItemData;
 
-#line 2517
+#line 3438
 	D2ASSERT(hItem);
-#line 2518
+#line 3439
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 2520
+#line 3441
 	D2ASSERT(ptItemData);
 	ptItemData->dwUniqueOrSetRow = dwValue;
 }
@@ -2080,12 +2480,12 @@ void __stdcall ITEMSDataSetOwnerId(HUNIT hItem, DWORD dwValue)
 {
 	PTITEMDATA ptItemData;
 
-#line 2528
+#line 3449
 	D2ASSERT(hItem);
-#line 2529
+#line 3450
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 2531
+#line 3452
 	D2ASSERT(ptItemData);
 	ptItemData->dwOwnerId = dwValue;
 }
@@ -2094,37 +2494,14 @@ DWORD __stdcall ITEMSDataGetOwnerId(HUNIT hItem)
 {
 	PTITEMDATA ptItemData;
 
-#line 2539
+#line 3460
 	D2ASSERT(hItem);
-#line 2540
+#line 3461
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptItemData = (PTITEMDATA)hItem->uTypeData;
-#line 2542
+#line 3463
 	D2ASSERT(ptItemData);
 	return ptItemData->dwOwnerId;
-}
-
-DWORD __stdcall ITEMSIsArmorNoCheck(DWORD dwItemClassIndex)
-{
-	PTITEMTYPEDATA ptItemStats;
-	int eType;
-
-	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(dwItemClassIndex);
-#line 1147
-	D2ASSERT(ptItemStats);
-	eType = (int)ptItemStats->type;
-#line 2552
-	D2ASSERT(eType <= sgTranslateTblSize);
-	return sgTranslateTbl[eType].dwArmor;
-}
-
-DWORD __stdcall ITEMSIsArmor(HUNIT hItem)
-{
-#line 2561
-	D2ASSERT(hItem);
-#line 2562
-	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
-	return ITEMSIsArmorNoCheck(hItem->dwClassId);
 }
 
 DWORD __stdcall ITEMSTestHasBodyLoc(HUNIT hItem)
@@ -2132,9 +2509,9 @@ DWORD __stdcall ITEMSTestHasBodyLoc(HUNIT hItem)
 	BYTE bBodyLoc1, bBodyLoc2;
 	int eType;
 
-#line 2571
+#line 3472
 	D2ASSERT(hItem);
-#line 2572
+#line 3473
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ITEMSGetTypeBodyLocs(hItem, &bBodyLoc1, &bBodyLoc2);
 	if (bBodyLoc1 == 0 && bBodyLoc2 == 0)
@@ -2143,46 +2520,22 @@ DWORD __stdcall ITEMSTestHasBodyLoc(HUNIT hItem)
 		eType = 1;
 	else
 		eType = (int)ITEMSGetTypeNoCheck(hItem->dwClassId);
-#line 2582
+#line 3489
 	D2ASSERT(eType <= sgTranslateTblSize);
 	return sgTranslateTbl[eType].dwHasBodyLoc;
 }
 
-DWORD __stdcall ITEMSIsMiscellaneousNoCheck(DWORD dwItemClassIndex)
+DWORD __stdcall ITEMSGetZeroB(HUNIT hItem)
 {
-	PTITEMTYPEDATA ptItemStats;
-	int eType;
-
-	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(dwItemClassIndex);
-#line 1147
-	D2ASSERT(ptItemStats);
-	eType = (int)ptItemStats->type;
-#line 2592
-	D2ASSERT(eType <= sgTranslateTblSize);
-	return sgTranslateTbl[eType].dwMiscellaneous;
-}
-
-DWORD __stdcall ITEMSIsMiscellaneous(HUNIT hItem)
-{
-#line 2601
-	D2ASSERT(hItem);
-#line 2602
+#line 3499
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
-	return ITEMSIsMiscellaneousNoCheck(hItem->dwClassId);
-}
-
-DWORD __stdcall ITEMSGetZeroA(DWORD dwUnused1)
-{
 	return 0;
 }
 
-DWORD __stdcall ITEMSGetZeroB(DWORD dwUnused1)
+DWORD __stdcall ITEMSGetConstantFive(HUNIT hItem)
 {
-	return 0;
-}
-
-DWORD __stdcall ITEMSGetConstantFive(DWORD dwUnused1)
-{
+#line 3517
+	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	return 5;
 }
 
@@ -2192,7 +2545,7 @@ WORD __stdcall ITEMSGetWClassIndex(HUNIT hItem)
 	DWORD i;
 
 	ptItemStats = (PTITEMSTXT)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 2712
+#line 3557
 	D2ASSERT(ptItemStats);
 	for (i = 0; i < sgnWClassTblSize; i++)
 	{
@@ -2207,16 +2560,16 @@ BOOL __stdcall ITEMSTestTypeTransmogrifyNoCheck(DWORD dwItemClassIndex)
 	PTITEMTYPEDATA ptItemStats;
 
 	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(dwItemClassIndex);
-#line 2728
+#line 3573
 	D2ASSERT(ptItemStats);
 	return ptItemStats->Transmogrify != 0;
 }
 
 BOOL __stdcall ITEMSTestTypeTransmogrify(HUNIT hItem)
 {
-#line 2741
+#line 3586
 	D2ASSERT(hItem);
-#line 2742
+#line 3587
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	return ITEMSTestTypeTransmogrifyNoCheck(hItem->dwClassId);
 }
@@ -2237,7 +2590,9 @@ BOOL __stdcall ITEMSTestModTypeMagicOrAbove(HUNIT hItem)
 
 BOOL __stdcall ITEMSTestSellable(HUNIT hItem)
 {
+#line 3618
 	if (!(ITEMSDataTestFlags(hItem, 4096) != 0)) {
+#line 3608
 		return ITEMSTestTypeSellableNoCheck(hItem->dwClassId); }
 	return FALSE;
 }
@@ -2246,12 +2601,12 @@ BYTE __stdcall ITEMSGetTypeHitClass(HUNIT hItem)
 {
 	PTITEMTYPEDATA ptStats;
 
-#line 2785
+#line 3630
 	D2ASSERT(hItem);
-#line 2786
+#line 3631
 	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
 	ptStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 2788
+#line 3633
 	D2ASSERT(ptStats);
 	return ptStats->bHitClass;
 }
@@ -2260,14 +2615,14 @@ BOOL __stdcall ITEMSTestOneOrTwoHanded(HUNIT hPlayer, HUNIT hItem)
 {
 	PTITEMTYPEDATA ptItemStats;
 
-#line 2797
+#line 3642
 	D2ASSERT(hItem);
 	ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 2800
+#line 3645
 	D2ASSERT(ptItemStats);
 	if (ptItemStats->bOneOrTwoHanded != 0)
 		return TRUE;
-#line 2806
+#line 3651
 	D2ASSERT(hPlayer);
 	if (hPlayer->eType == UNIT_PLAYER && hPlayer->dwClassId == 4 && ITEMSGetType(hItem) == 30 && ITEMSGetTypeTwoHanded(hItem))
 		return TRUE;
@@ -2279,9 +2634,9 @@ BOOL __stdcall ITEMSTestOneOrTwoHanded(HUNIT hPlayer, HUNIT hItem)
 
 static void ITEMSPackTransform(int nClass, int nTransform, BYTE *pbTransform)
 {
-#line 2828
+#line 3682
 	D2ASSERT(nClass < NUM_ICLASSES);
-#line 2829
+#line 3683
 	D2ASSERT(nTransform < NUM_ITRANSFORMS);
 	*pbTransform = (BYTE)((nTransform & 31) + (nClass << 5));
 }
@@ -2296,30 +2651,14 @@ BYTE * __stdcall ITEMSGetColorTransform(HUNIT hUnit, HUNIT hItemUnit, BYTE *pbTr
 	DWORD ptInventory;
 	void *pNode;
 	HUNIT hGem;
-	int i;
+	DWORD i;
 
 	if (hItem == NULL)
 		return NULL;
-	if (hUnit != NULL && D2CommonStatsGetState(hUnit, 16))
+	if (hUnit != NULL && D2CommonStatsGetState(hUnit, 16) && ITEMSIsA(hItem, 46))
 	{
-		PTITEMSTXT ptWeaponStats = (PTITEMSTXT)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-		int nGroup = ptWeaponStats->bWeaponGroup;
-
-		switch (nGroup)
-		{
-		case 1:
-		case 2:
-		case 3:
-		case 4:
-		case 7:
-		case 8:
-		case 9:
-		case 10:
-		case 11:
-		case 12:
-		case 13:
-			return D2CMPPalShiftGetTransform(ptWeaponStats->Transform, 9);
-		}
+		ptItemStats = (PTITEMSTXT)D2CommonItemTblsGetItemStats(hItem->dwClassId);
+		return D2CMPPalShiftGetTransform(ptItemStats->Transform, 9);
 	}
 	dwQuality = ITEMSDataGetModType(hItem);
 	if (dwQuality == 4 || dwQuality == 6)
@@ -2333,7 +2672,7 @@ BYTE * __stdcall ITEMSGetColorTransform(HUNIT hUnit, HUNIT hItemUnit, BYTE *pbTr
 			if (dwAffix == (DWORD)-1)
 				continue;
 			ptMagicMods = (PTMAGICAFFIXTXT)D2CommonItemTblsGetMagicAffix(dwAffix);
-#line 2878
+#line 3719
 			D2ASSERT(ptMagicMods);
 			if (ptMagicMods->transform)
 			{
@@ -2354,7 +2693,7 @@ BYTE * __stdcall ITEMSGetColorTransform(HUNIT hUnit, HUNIT hItemUnit, BYTE *pbTr
 			if (dwAffix == (DWORD)-1)
 				continue;
 			ptMagicMods = (PTMAGICAFFIXTXT)D2CommonItemTblsGetMagicAffix(dwAffix);
-#line 2896
+#line 3737
 			D2ASSERT(ptMagicMods);
 			if (ptMagicMods->transform)
 			{
@@ -2375,7 +2714,7 @@ BYTE * __stdcall ITEMSGetColorTransform(HUNIT hUnit, HUNIT hItemUnit, BYTE *pbTr
 		PTITEMSTXT ptUniqueStats;
 
 		ptUniqueMods = (PTUNIQUEITEMSTXT)D2CommonItemTblsGetUniqueItem(dwRow);
-#line 2911
+#line 3752
 		D2ASSERT(ptUniqueMods);
 		if (!ptUniqueMods->transform)
 			return NULL;
@@ -2396,7 +2735,7 @@ BYTE * __stdcall ITEMSGetColorTransform(HUNIT hUnit, HUNIT hItemUnit, BYTE *pbTr
 		PTITEMSTXT ptSetStats;
 
 		ptSetItemMods = (PTSETITEMSTXT)D2CommonItemTblsGetSetItem(dwRow);
-#line 2927
+#line 3768
 		D2ASSERT(ptSetItemMods);
 		if (!ptSetItemMods->transform)
 			return NULL;
@@ -2424,7 +2763,7 @@ BYTE * __stdcall ITEMSGetColorTransform(HUNIT hUnit, HUNIT hItemUnit, BYTE *pbTr
 	if (ITEMSGetType(hGem) != 20)
 		return NULL;
 	ptGemItemStats = (PTITEMSTXT)D2CommonItemTblsGetItemStats(hGem->dwClassId);
-#line 2954
+#line 3795
 	D2ASSERT(ptGemItemStats);
 	ptGemMods = (PTGEMSTXT)D2CommonItemTblsGetGem(ptGemItemStats->gemoffset);
 	ptItemStats = (PTITEMSTXT)D2CommonItemTblsGetItemStats(hItem->dwClassId);
@@ -2434,52 +2773,81 @@ BYTE * __stdcall ITEMSGetColorTransform(HUNIT hUnit, HUNIT hItemUnit, BYTE *pbTr
 	return D2CMPPalShiftGetTransform(ptItemStats->Transform, ptGemMods->transform);
 }
 
+static BOOL ITEMSTestSetOrMagic(DWORD dwQuality)
+{
+	return dwQuality == 5 || dwQuality == 4;
+}
+
+static BOOL ITEMSTestRareOrUnique(DWORD dwQuality)
+{
+	return dwQuality == 6 || dwQuality == 7;
+}
+
 BOOL __stdcall ITEMSTestModifiable(HUNIT hItem)
 {
 	DWORD dwClass;
-	DWORD dwType;
 	DWORD dwQuality;
 	PTITEMSTXT ptItemStats;
 
+#line 3816
 	if (ITEMSGetType(hItem) == 4)
+#line 3812
 		return FALSE;
+#line 3817
 	if (ITEMSDataTestFlags(hItem, 4096))
+#line 3814
 		return FALSE;
 	dwClass = hItem->dwClassId;
 	if (!ITEMSTestTypeBitfieldFirstBit(dwClass))
 		return FALSE;
-	dwType = ITEMSGetType(hItem);
-	if (dwType == 10 || dwType == 12)
+	if (ITEMSGetTypeThrowable(hItem))
 		return FALSE;
 	ptItemStats = (PTITEMSTXT)D2CommonItemTblsGetItemStats(dwClass);
-	if (ptItemStats->throwable)
-		return FALSE;
 	if (ptItemStats->quest && ITEMSGetTypeCode(hItem) != 543647084)
 		return FALSE;
+#line 3852
 	if (ITEMSGetTypeHasInv(hItem) && ITEMSGetTypeGemSockets(hItem) > 0 && ITEMSDataTestFlags(hItem, 2048))
+#line 3827
 		return FALSE;
 	dwQuality = D2CommonITEMSDataGetModType(hItem);
-	if (dwQuality == 5 || dwQuality == 4 || dwQuality == 6 || dwQuality == 7)
+	if (ITEMSTestSetOrMagic(dwQuality) || ITEMSTestRareOrUnique(dwQuality))
 		return FALSE;
 	return TRUE;
 }
 
-BYTE __stdcall ITEMSGetWeaponGroupEnum(HUNIT hItem)
+DWORD __stdcall ITEMSGetAllRepairCosts(void *pGame, HUNIT hUnit, int nVendor, DWORD dwCapFlag, DWORD dwQuestArg, void (__fastcall *pfnRepair)(void *pGame, HUNIT hItem, HUNIT hUnit))
 {
-	PTITEMTYPEDATA ptItemStats;
+	DWORD dwTotal;
+	DWORD ptInventory;
+	PTINVLISTNODE ptNode;
+	PTINVLISTNODE ptNext;
+	HUNIT hItem;
+	int nCategory;
+	int nMaxDurability;
+	int nDurability;
 
-#line 2446
-	D2ASSERT(hItem);
-#line 2447
-	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
-	if (ITEMSIsWeaponNoCheck(hItem->dwClassId) != 0)
+	dwTotal = 0;
+	ptInventory = hUnit->ptInventory;
+	ptNode = (PTINVLISTNODE)D2CommonINVENTORYGetCategoryListHead(ptInventory);
+	while (ptNode != NULL)
 	{
-		ptItemStats = (PTITEMTYPEDATA)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 3031
-		D2ASSERT(ptItemStats);
-		return ptItemStats->weapongroupenum;
+		ptNext = (PTINVLISTNODE)D2CommonINVENTORYNodeGetNext(ptNode);
+		nCategory = D2CommonINVENTORYNodeGetCategory(ptNode);
+		hItem = (HUNIT)D2CommonINVENTORYNodeGetKeyA(ptNode);
+		if (nCategory == 3 && sgabRepairSlots[D2CommonINVENTORYFindSlotIndex(ptInventory, hItem)])
+		{
+			nMaxDurability = D2CommonStatsUnitCalcMaxDurability(hItem);
+			nDurability = D2CommonStatsUnitGetValue(hItem, 72);
+			if (nMaxDurability && nDurability != nMaxDurability)
+			{
+				dwTotal += ITEMSGetPrice(hItem, dwCapFlag, dwQuestArg, nVendor, 3);
+				if (pfnRepair)
+					pfnRepair(pGame, hItem, hUnit);
+			}
+		}
+		ptNode = ptNext;
 	}
-	return 11;
+	return dwTotal;
 }
 
 BOOL __stdcall ITEMSTestCanStack(HUNIT hItem1, HUNIT hItem2)
@@ -2554,11 +2922,11 @@ BOOL __stdcall ITEMSTestSetComplete(HUNIT hUnit, HUNIT hItem)
 	nFound = 0;
 	dwSetId = ITEMSDataGetUniqueOrSetRow(hItem);
 	ptSetMods = (PTSETITEMSTXT)D2CommonItemTblsGetSetItem(dwSetId);
-#line 3127
+#line 4023
 	D2ASSERT(ptSetMods);
-	ptSetItemInfo = (PTSETITEMINFO)&ptSetMods->item1;
+	ptSetItemInfo = ptSetMods->items;
 	D2_OPAQUE(ptSetItemInfo);
-#line 3129
+#line 4025
 	D2ASSERT(ptSetItemInfo);
 	if (hUnit->ptInventory != 0)
 	{
@@ -2574,7 +2942,7 @@ BOOL __stdcall ITEMSTestSetComplete(HUNIT hUnit, HUNIT hItem)
 			if (ITEMSDataGetUniqueOrSetRow(hEquip) != dwSetId)
 				continue;
 			ptItemStats = (PTITEMSTXT)D2CommonItemTblsGetItemStats(hEquip->dwClassId);
-#line 3140
+#line 4036
 			D2ASSERT(ptItemStats);
 			for (i = 0; i < 6; i++)
 			{
@@ -2589,9 +2957,67 @@ BOOL __stdcall ITEMSTestSetComplete(HUNIT hUnit, HUNIT hItem)
 	return nFound == ptSetMods->numitems;
 }
 
+PTSETITEMINFO __stdcall ITEMSGetSetItemInfo(HUNIT hItem)
+{
+	PTSETITEMSTXT ptSetMods;
+	PTSETITEMINFO ptSetItemInfo;
+	PTITEMSTXT ptItemStats;
+	int i;
+
+	if (hItem == NULL)
+		return NULL;
+	if (ITEMSDataGetModType(hItem) != 5)
+		return NULL;
+	ptSetMods = (PTSETITEMSTXT)D2CommonItemTblsGetSetItem(ITEMSDataGetUniqueOrSetRow(hItem));
+#line 4128
+	D2ASSERT(ptSetMods);
+	ptSetItemInfo = ptSetMods->items;
+#line 4131
+	D2ASSERT(ptSetItemInfo);
+	ptItemStats = (PTITEMSTXT)D2CommonItemTblsGetItemStats(hItem->dwClassId);
+#line 4134
+	D2ASSERT(ptItemStats);
+	for (i = 0; i < 6; i++)
+	{
+		if (ptItemStats->code == ptSetItemInfo[i].item)
+			return &ptSetItemInfo[i];
+	}
+	return NULL;
+}
+
+int __stdcall ITEMSGetIndexInSet(HUNIT hItem)
+{
+	PTSETITEMSTXT ptSetMods;
+	PTSETITEMINFO ptSetItemInfo;
+	PTITEMSTXT ptItemStats;
+	int i;
+
+	if (hItem == NULL)
+		return 0;
+	if (ITEMSDataGetModType(hItem) != 5)
+		return 0;
+	ptSetMods = (PTSETITEMSTXT)D2CommonItemTblsGetSetItem(ITEMSDataGetUniqueOrSetRow(hItem));
+#line 4156
+	D2ASSERT(ptSetMods);
+	ptSetItemInfo = ptSetMods->items;
+#line 4159
+	D2ASSERT(ptSetItemInfo);
+	ptItemStats = (PTITEMSTXT)D2CommonItemTblsGetItemStats(hItem->dwClassId);
+#line 4162
+	D2ASSERT(ptItemStats);
+	for (i = 0; i < 6; i++)
+	{
+		if (ptItemStats->code == ptSetItemInfo[i].item)
+			return i;
+	}
+	return 0;
+}
+
 BOOL __stdcall ITEMSTestEffectsActive(HUNIT hItem)
 {
-	if (hItem != NULL && !ITEMSDataTestFlags(hItem, 256) && !ITEMSDataTestFlags(hItem, 16384))
+#line 4185
+	if (hItem != NULL && !ITEMSDataTestFlags(hItem, 256)
+		&& !ITEMSDataTestFlags(hItem, 16384))
 		return TRUE;
 	return FALSE;
 }
@@ -2610,7 +3036,9 @@ DWORD __stdcall ITEMSCountUnidentified(HUNIT hUnit)
 	while (dwNode != 0)
 	{
 		hItem = (HUNIT)D2CommonINVENTORYNodeGetKeyA(dwNode);
+#line 4205
 		if (!ITEMSDataTestFlags(hItem, 16))
+#line 3390
 		{
 			dwResult = D2CommonINVENTORYNodeGetCategory(dwNode);
 			if (dwResult == 1)
@@ -2667,4 +3095,71 @@ DWORD __stdcall ITEMSScaleValueByPlayerClassAlt(HUNIT hUnit, DWORD dwValue)
 		}
 	}
 	return dwResult;
+}
+
+DWORD ITEMSTestFlag80000(HUNIT hItem)
+{
+#line 4284
+	return ITEMSDataTestFlags(hItem, 524288);
+}
+
+WORD __stdcall ITEMSDataGetVersion(HUNIT hItem)
+{
+	PTITEMDATA ptItemData;
+
+#line 4291
+	D2ASSERT(hItem);
+#line 4292
+	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
+	ptItemData = (PTITEMDATA)hItem->uTypeData;
+#line 4294
+	D2ASSERT(ptItemData);
+	return ptItemData->wVersion;
+}
+
+void __stdcall ITEMSDataSetVersion(HUNIT hItem, WORD wVersion)
+{
+	PTITEMDATA ptItemData;
+
+#line 4302
+	D2ASSERT(hItem);
+#line 4303
+	D2ASSERT(UnitGetType(hItem) == UNIT_ITEM);
+	ptItemData = (PTITEMDATA)hItem->uTypeData;
+#line 4305
+	D2ASSERT(ptItemData);
+	ptItemData->wVersion = wVersion;
+}
+
+int __stdcall ITEMSGetAttackFrames(HUNIT hControlUnit, HUNIT hItem)
+{
+	char szCof[8];
+	DWORD dwWClass;
+	int nLength;
+	int nAnimSpeed;
+	int nFirstFrame;
+	int nSpeed;
+
+#line 4316
+	D2ASSERT(UnitGetType (hItem) == UNIT_ITEM);
+#line 4317
+	D2ASSERT(ITEMSIsA(hItem, ITEMTYPE_WEAPON_TYPE));
+#line 4318
+	D2ASSERT(hControlUnit);
+	nLength = 0;
+	nAnimSpeed = 0;
+	nFirstFrame = 0;
+	dwWClass = ITEMSGetTypeWClass(hItem);
+	D2CommonCOMPOSITGetCofName(hControlUnit, hControlUnit->dwClassId, 7, hControlUnit->eType, hControlUnit->ptInventory, szCof, &dwWClass, 0, 0);
+	if (!D2CommonAnimTblsGetAnimInfo(szCof, &nLength, &nAnimSpeed, &nFirstFrame))
+		return 45;
+#line 4343
+	D2ASSERT(nLength);
+	nSpeed = 100;
+	nSpeed += D2CommonStatsGetTotalValue(hItem, 92);
+	nSpeed += D2CommonStatsGetTotalValue(hItem, 93);
+	nSpeed += D2CommonStatsGetTotalValue(hItem, 94);
+	nSpeed += D2CommonStatsUnitGetValue(hItem, 68);
+	nAnimSpeed = nSpeed * nAnimSpeed / 100;
+	return (nLength << 8) / nAnimSpeed;
 }

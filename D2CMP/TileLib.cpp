@@ -27,7 +27,7 @@ void WINAPI TileLibraryAddProject(D2FINDTILEKEY ***ptTileLibrary, const char *sz
 			break;
 		}
 	}
-#line 39
+#line 41
 	D2ASSERT(ii < MAX_TILEPROJECT);
 }
 
@@ -58,7 +58,7 @@ int WINAPI TileLibraryFindTiles(D2FINDTILEKEY ***ptTileLibrary, DWORD dwValue1, 
 	int nCount;
 	int ii;
 
-#line 88
+#line 92
 	D2ASSERT(ptTileLibrary);
 	nLeft = nMax;
 	nFound = 0;
@@ -77,70 +77,84 @@ int WINAPI TileLibraryFindTiles(D2FINDTILEKEY ***ptTileLibrary, DWORD dwValue1, 
 
 DWORD WINAPI TileGetBaseTile(D2TILE *hTile)
 {
-#line 116
+#line 120
 	D2WARN(hTile);
 	return hTile->dwOrientation;
 }
 
 DWORD WINAPI TileGetStyle(D2TILE *hTile)
 {
-#line 117
+#line 121
 	D2WARN(hTile);
 	return hTile->dwStyle;
 }
 
 DWORD WINAPI TileGetFlags(D2TILE *hTile)
 {
-#line 118
+#line 122
 	D2WARN(hTile);
 	return hTile->wFlags;
 }
 
 DWORD WINAPI TileGetWidth(D2TILE *hTile)
 {
-#line 119
+#line 123
 	D2WARN(hTile);
 	return hTile->dwWidth;
 }
 
 DWORD WINAPI TileGetRarity(D2TILE *hTile)
 {
-#line 120
+#line 124
 	D2WARN(hTile);
 	return hTile->dwRarity;
 }
 
 DWORD WINAPI TileGetSequence(D2TILE *hTile)
 {
-#line 121
+#line 125
 	D2WARN(hTile);
 	return hTile->dwSequence;
 }
 
 DWORD WINAPI TileGetFirstDword(D2TILE *hTile)
 {
-#line 122
+#line 126
 	D2WARN(hTile);
 	return hTile->field_00;
 }
 
 DWORD WINAPI TileGetHeight(D2TILE *hTile)
 {
-#line 123
+#line 127
 	D2WARN(hTile);
 	return hTile->dwHeight;
 }
 
 BYTE *WINAPI TileGetCollisionMask(D2TILE *hTile)
 {
-#line 124
+#line 128
 	D2WARN(hTile);
 	return hTile->abCollisionMask;
 }
 
 DWORD WINAPI TileGetFifthDword(D2TILE *hTile)
 {
-#line 125
+#line 129
 	D2WARN(hTile);
 	return hTile->field_10;
+}
+
+WORD WINAPI TileGetYOffset(D2TILE *hTile)
+{
+#line 130
+	D2WARN(hTile);
+	return hTile->wYOffset;
+}
+
+char *WINAPI TileGetProjectName(D2TILE *hTile)
+{
+#line 131
+	D2WARN(hTile);
+	return hTile->pszProjectName;
 }

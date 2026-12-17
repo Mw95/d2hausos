@@ -555,7 +555,7 @@ void __fastcall UIGuildStoneOnOpenRequest(void)
 	if (!GuildGetData())
 	{
 		UIChangeState(27, 1, 0);
-		MsgSendCommandThreeWords(79, 25, 0, 0);
+		MsgSendCommandThreeWords(79, 27, 0, 0);
 		sgdwGuildStoneSent = 1;
 		return;
 	}
@@ -621,7 +621,7 @@ void __fastcall UIGuildStoneShutdownPanel(void)
 {
 	if (!sgdwGuildStoneSent)
 	{
-		MsgSendCommandThreeWords(79, 25, 0, 0);
+		MsgSendCommandThreeWords(79, 27, 0, 0);
 		sgdwGuildStoneSent = 1;
 	}
 	UIGuildStoneFree();
@@ -847,7 +847,7 @@ void __stdcall UIGuildStoneOnMouseUp(_PARAMS *ptMsg)
 		UIChangeState(27, 1, 0);
 		if (!sgdwGuildStoneSent)
 		{
-			MsgSendCommandThreeWords(79, 25, 0, 0);
+			MsgSendCommandThreeWords(79, 27, 0, 0);
 			sgdwGuildStoneSent = 1;
 		}
 		UIGuildStoneFree();
@@ -1032,7 +1032,7 @@ void __stdcall UIGuildStoneOnKeyClose(_PARAMS *ptMsg)
 	UIChangeState(27, 1, 0);
 	if (!sgdwGuildStoneSent)
 	{
-		MsgSendCommandThreeWords(79, 25, 0, 0);
+		MsgSendCommandThreeWords(79, 27, 0, 0);
 		sgdwGuildStoneSent = 1;
 	}
 	UIGuildStoneFree();

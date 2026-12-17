@@ -83,7 +83,7 @@ void __fastcall UIPartyFreeRows(void)
 	for (ptRec = sgptPartyRows; ptRec; ptRec = ptNext)
 	{
 		ptNext = ptRec->ptNext;
-#line 212
+#line 216
 		D2FREE2(ptRec);
 	}
 	sgptPartyRows = NULL;
@@ -115,7 +115,7 @@ void __fastcall UIPartyRebuildRows(void)
 	for (nRows = 0; ptRoster || nRows > 8; nRows++)
 	{
 		ptLast = sgptPartyRows;
-#line 276
+#line 280
 		ptRec = (PARTYREC *)D2ALLOC2(sizeof(PARTYREC));
 		memset(ptRec, 0, 205);
 		UIPartySetButton(&ptRec->atButtons[0], 1, 160, nY, sghPartyButtons, 0, 0, RosterGetButton(ptRoster));
@@ -197,12 +197,12 @@ static void UIPartyDrawOwnName(void)
 	nLength = D2LangUnicodeunicodenwidth(pszName, (int)strlen(pszName)) + 1;
 	if (nLength > 11)
 		if (nLength >= 14) D2WinFontSet(6); else D2WinFontSet(0);
-#line 466
+#line 470
 	pwszName = (WORD *)D2ALLOC2(2 * nLength);
 	D2LangUnicodetoUnicode(pwszName, pszName, (int)nLength);
 	UICharDrawTextCentered(13, 25, 160, pwszName, 0);
 	D2WinFontSet(0);
-#line 471
+#line 475
 	D2FREE2(pwszName);
 }
 
@@ -1043,7 +1043,7 @@ void __stdcall UIPartyOnLButtonUp(_PARAMS *ptMsg)
 						RosterOnButtonPressed(ptRoster);
 						dwState = RosterGetButton(ptRoster);
 						ptEntry = UIPartyFindRow(dwUnitId);
-#line 1016
+#line 1020
 						D2ASSERT(ptEntry != NULL);
 						ptEntry->atButtons[i].dwButtonState = dwState;
 					}

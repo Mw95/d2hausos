@@ -40,5 +40,6 @@ void __fastcall PlrModeStartID(GAME *ptGame, UNIT *hPlayer, void *ptSkill, int n
 void __fastcall PlrModeEventChat(GAME *ptGame, UNIT *hPlayer);
 void __fastcall PlrModeEventPeriodic(GAME *ptGame, UNIT *hPlayer);
 void __fastcall PlrModeEvent(GAME *ptGame, UNIT *hPlayer, int eEventType);
+void __fastcall PlrModeLogHack(const char *pszDesc, const char *pszFile, int nLine);
 
 #endif

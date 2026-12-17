@@ -98,7 +98,7 @@ struct D2MCPREPLY12
 };
 #pragma pack(pop)
 
-D2MCPLADDERDATA gtLadder = {0};
+static D2MCPLADDERDATA sgtLadder = {0};
 static int sgnLadderReceived = 0;
 static int sgnLadderTotal = 0;
 D2MCPLADDERBLOCK gtLadderBlock = {0};
@@ -164,7 +164,7 @@ BOOL __fastcall D2MCPOnJoinGameReply(BYTE *pbMsg, DWORD dwLength)
 				D2MCPSetStatus(D2MCP_STATUS_NOGAME);
 			return TRUE;
 		}
-		strcpy(gtMCP.szGameAddress, FogSafesockAddressToString(dwAddress));
+		StormSStrCopy(gtMCP.szGameAddress, FogSafesockAddressToString(dwAddress), sizeof(gtMCP.szGameAddress));
 	}
 	return TRUE;
 }
@@ -255,8 +255,8 @@ BOOL __fastcall D2MCPOnCallbackFirst(BYTE *pbMsg, DWORD dwLength)
 {
 	D2MCPREPLYWORD *ptReply = (D2MCPREPLYWORD *)pbMsg;
 
-	if (gtLadder.pfnCallback08)
-		gtLadder.pfnCallback08(ptReply->wValue, ptReply->abData);
+	if (sgtLadder.pfnCallback08)
+		sgtLadder.pfnCallback08(ptReply->wValue, ptReply->abData);
 	return TRUE;
 }
 
@@ -264,8 +264,8 @@ BOOL __fastcall D2MCPOnCallbackSecond(BYTE *pbMsg, DWORD dwLength)
 {
 	D2MCPREPLYWORD *ptReply = (D2MCPREPLYWORD *)pbMsg;
 
-	if (gtLadder.pfnCallback09)
-		gtLadder.pfnCallback09(ptReply->wValue, ptReply->abData + 1);
+	if (sgtLadder.pfnCallback09)
+		sgtLadder.pfnCallback09(ptReply->wValue, ptReply->abData + 1);
 	return TRUE;
 }
 
@@ -339,7 +339,7 @@ BOOL __fastcall D2MCPOnAddressReply(BYTE *pbMsg, DWORD dwLength)
 		D2MCPSetAddressReply(TRUE);
 		return TRUE;
 	}
-	strcpy(gtMCP.szGameAddress, FogSafesockAddressToString(dwAddress));
+	StormSStrCopy(gtMCP.szGameAddress, FogSafesockAddressToString(dwAddress), sizeof(gtMCP.szGameAddress));
 	D2MCPSetAddressReply(TRUE);
 	return TRUE;
 }
@@ -347,29 +347,59 @@ BOOL __fastcall D2MCPOnAddressReply(BYTE *pbMsg, DWORD dwLength)
 BOOL __fastcall D2MCPOnLadderChunk(BYTE *pbMsg, DWORD dwLength)
 {
 	D2MCPREPLY11 *ptReply = (D2MCPREPLY11 *)pbMsg;
-	WORD wTotal = ptReply->wTotal;
-	WORD wChunk = ptReply->wLength;
-	WORD wOffset = ptReply->wOffset;
+	WORD wTotal;
+	WORD wChunk;
+	WORD wOffset;
+	BYTE *pbData;
+	int nType;
+	int nCount;
+	int nSize;
+	int nBlock;
 
 	if (dwLength < 8)
 		return FALSE;
-	if (wTotal < 8)
+	wTotal = ptReply->wTotal;
+	wChunk = ptReply->wLength;
+	wOffset = ptReply->wOffset;
+	if (!wTotal && !wChunk && !wOffset)
+	{
+		sgtLadder.pfnLadder(0, 0, 0, NULL);
+		sgnLadderTotal = 0;
+		sgnLadderReceived = 0;
+		return TRUE;
+	}
+	if (wTotal < 12)
 		return FALSE;
 	if (wTotal != sgnLadderTotal)
 		sgnLadderTotal = wTotal;
 	sgnLadderReceived = wOffset;
-	if (sgnLadderReceived + wChunk > sgnLadderTotal)
+	if (sgnLadderReceived + wChunk > wTotal)
 		return FALSE;
-	memcpy((BYTE *)&gtLadder.tLadder + sgnLadderReceived, ptReply->abData, wChunk);
+	memcpy(sgtLadder.abLadder + sgnLadderReceived, ptReply->abData, wChunk);
 	sgnLadderReceived += wChunk;
 	if (sgnLadderReceived < sgnLadderTotal)
 		return TRUE;
-	gtLadderBlock.dwLadderCount = gtLadder.tLadder.dwCount;
-	gtLadderBlock.dwLadderSize = gtLadder.tLadder.dwSize;
-	if (sgnLadderTotal != (int)(((gtLadder.tLadder.dwSize + 12) * gtLadder.tLadder.dwCount + 8) & 65535))
-		return FALSE;
-	if (gtLadder.pfnLadder)
-		gtLadder.pfnLadder(gtLadder.tLadder.dwCount, gtLadder.tLadder.dwSize, gtLadder.tLadder.abEntries);
+	pbData = sgtLadder.abLadder;
+	do
+	{
+		nType = *(int *)pbData;
+		pbData += 4;
+		sgnLadderTotal -= 4;
+		nCount = *(int *)pbData;
+		pbData += 4;
+		sgnLadderTotal -= 4;
+		nSize = *(int *)pbData;
+		nBlock = (*(int *)pbData + 12) * nCount;
+		pbData += 4;
+		sgnLadderTotal -= 4;
+		if (nCount < 0 || nSize < 0 || nCount > 256 || nSize > 16 || nBlock > sgnLadderTotal || nType > 2000)
+			break;
+		if (sgtLadder.pfnLadder)
+			sgtLadder.pfnLadder(nType, nCount, nSize, pbData);
+		pbData += nBlock;
+		sgnLadderTotal -= (WORD)nBlock;
+	} while (sgnLadderTotal > 0);
+	sgnLadderTotal = 0;
 	return TRUE;
 }
 
@@ -379,8 +409,8 @@ BOOL __fastcall D2MCPOnNews(BYTE *pbMsg, DWORD dwLength)
 
 	if (dwLength < 2)
 		return FALSE;
-	if (gtLadder.pfnNews)
-		gtLadder.pfnNews(ptReply->bType, dwLength - 2, ptReply->abData);
+	if (sgtLadder.pfnNews)
+		sgtLadder.pfnNews(ptReply->bType, dwLength - 2, ptReply->abData);
 	return TRUE;
 }
 
@@ -388,6 +418,12 @@ BOOL __fastcall D2MCPOnQueuePosition(BYTE *pbMsg, DWORD dwLength)
 {
 	D2MCPSetQueuePosition(*(DWORD *)&pbMsg[1]);
 	D2MCPSetQueueReply(TRUE);
+	return TRUE;
+}
+
+BOOL __fastcall D2MCPOnCharacterData(BYTE *pbMsg, DWORD dwLength)
+{
+	D2MCPSetLastCharacterData(pbMsg, dwLength);
 	return TRUE;
 }
 
@@ -414,6 +450,8 @@ static D2MCPRECV sgapfnPollHandlers[D2MCP_NUM_MESSAGES] =
 	D2MCPOnNews,
 	NULL,
 	D2MCPOnQueuePosition,
+	D2MCPOnCharacterData,
+	NULL,
 };
 
 static D2MCPRECV sgapfnSocketHandlers[D2MCP_NUM_MESSAGES] =
@@ -422,7 +460,7 @@ static D2MCPRECV sgapfnSocketHandlers[D2MCP_NUM_MESSAGES] =
 	D2MCPOnHandshakeReply,
 	NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
 	NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
-	NULL, NULL,
+	NULL, NULL, NULL, NULL,
 };
 
 BOOL __fastcall D2MCPDispatchPoll(BYTE *pbMsg, DWORD dwLength)
@@ -461,20 +499,20 @@ BOOL __fastcall D2MCPDispatchSocket(BYTE *pbMsg, DWORD dwLength, void *pContext)
 
 void __fastcall D2MCPSetCallbackFirst(D2MCPWORDCALLBACK pfn)
 {
-	gtLadder.pfnCallback08 = pfn;
+	sgtLadder.pfnCallback08 = pfn;
 }
 
 void __fastcall D2MCPSetCallbackSecond(D2MCPWORDCALLBACK pfn)
 {
-	gtLadder.pfnCallback09 = pfn;
+	sgtLadder.pfnCallback09 = pfn;
 }
 
 void __fastcall D2MCPSetLadderCallback(D2MCPLADDERCALLBACK pfn)
 {
-	gtLadder.pfnLadder = pfn;
+	sgtLadder.pfnLadder = pfn;
 }
 
 void __fastcall D2MCPSetNewsCallback(D2MCPNEWSCALLBACK pfn)
 {
-	gtLadder.pfnNews = pfn;
+	sgtLadder.pfnNews = pfn;
 }

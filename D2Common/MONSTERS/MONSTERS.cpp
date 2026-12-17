@@ -315,8 +315,8 @@ BYTE __stdcall MonsterUnitGetBestSlotRank(HUNIT ptUnit)
 		pRecord = (BYTE *)D2CommonItemTblsFindItemByCode(dwCode, &dwOut2);
 		if (pRecord == NULL)
 			continue;
-		if (pRecord[51] > bBest)
-			bBest = pRecord[51];
+		if (pRecord[50] > bBest)
+			bBest = pRecord[50];
 	}
 	return bBest;
 }
@@ -384,7 +384,7 @@ BOOL __stdcall MonsterUnitTestBoss(HUNIT ptUnit)
 	if (ptUnit->eType == UNIT_MONSTER)
 	{
 		ptStats = (PTMONSTATS)D2CommonMonsterTblsGetStats(ptUnit->dwClassId);
-#line 497
+#line 521
 		D2ASSERT(ptStats);
 		if (ptStats->eBoss)
 			return TRUE;

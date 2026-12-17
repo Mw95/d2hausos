@@ -140,7 +140,7 @@ int __fastcall Unicode::strlen(const Unicode *pszStr)
 	}
 	return nLength;
 }
-const Unicode * __fastcall Unicode::strstri(const Unicode *pszStr, const Unicode *pszSub)
+Unicode * __fastcall Unicode::strstri(const Unicode *pszStr, const Unicode *pszSub)
 {
 	Unicode tCur;
 	int nMatched;
@@ -164,14 +164,14 @@ const Unicode * __fastcall Unicode::strstri(const Unicode *pszStr, const Unicode
 			nMatched++;
 		}
 		if (!pszSub->wUnit)
-			return pszStr - nMatched;
+			return (Unicode *)(pszStr - nMatched);
 		if (!pszStr->wUnit)
 			return NULL;
 		pszStr = pszStr - nMatched + 1;
 		pszSub -= nMatched;
 	}
 }
-const Unicode * __fastcall Unicode::strstr(const Unicode *pszStr, const Unicode *pszSub)
+Unicode * __fastcall Unicode::strstr(const Unicode *pszStr, const Unicode *pszSub)
 {
 	int nMatched;
 	unsigned short wStr;
@@ -197,7 +197,7 @@ const Unicode * __fastcall Unicode::strstr(const Unicode *pszStr, const Unicode 
 			nMatched++;
 		}
 		if (!pszSub->wUnit)
-			return pszStr - nMatched;
+			return (Unicode *)(pszStr - nMatched);
 		if (!pszStr->wUnit)
 			return NULL;
 		pszStr = pszStr - nMatched + 1;
@@ -265,7 +265,7 @@ void __cdecl Unicode::sprintf(int nMax, Unicode *pszDst, const Unicode *pszForma
 		D2_OPAQUE(puCurrent);
 		if (!puCurrent)
 		{
-#line 246
+#line 255
 			D2ASSERT(puCurrent);
 		}
 		switch (tSpec)
@@ -275,7 +275,7 @@ void __cdecl Unicode::sprintf(int nMax, Unicode *pszDst, const Unicode *pszForma
 		{
 			Unicode wNumber[15];
 			if (tSpec == 'd')
-				itoa((int)dwArg, szNumber, 10);
+				_itoa((int)dwArg, szNumber, 10);
 			else
 				_ultoa(dwArg, szNumber, 10);
 			toUnicode(wNumber, szNumber, 15);
@@ -320,7 +320,7 @@ void __cdecl Unicode::sprintf(int nMax, Unicode *pszDst, const Unicode *pszForma
 			strcpy(pszDst, (Unicode *)wPercent);
 			return;
 		default:
-#line 317
+#line 326
 			FogErrorManagerHalt("Unknown format specifier in Unicode::sprintf", D2_THIS_FILE, __LINE__);
 			exit(-1);
 		}

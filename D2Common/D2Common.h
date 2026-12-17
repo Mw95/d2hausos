@@ -517,7 +517,7 @@
 #define ITEMSDataSetSwapPage ITEMSDataSetSwapPage_9n
 #define ITEMSDataSetUniqueOrSetRow ITEMSDataSetUniqueOrSetRow_01s
 #define ITEMSDataTestCmdFlags ITEMSDataTestCmdFlags_r8
-#define ITEMSDataTestFlags ITEMSDataTestFlags_z4
+#define ITEMSDataTestFlagsDebug ITEMSDataTestFlagsDebug_z4
 #define ITEMSFreeItemData ITEMSFreeItemData_uc
 #define ITEMSGetCategory ITEMSGetCategory_c9
 #define ITEMSGetColorTransform ITEMSGetColorTransform_1en4
@@ -532,7 +532,7 @@
 #define ITEMSGetSpellIcon ITEMSGetSpellIcon_vcb
 #define ITEMSGetStatModsCost ITEMSGetStatModsCost_ud
 #define ITEMSGetTranslateTblFirst ITEMSGetTranslateTblFirst_81
-#define ITEMSGetType ITEMSGetType_4qv
+#define ITEMSGetTypeDebug ITEMSGetTypeDebug_4qv
 #define ITEMSGetTypeAlternateGfxOrCode ITEMSGetTypeAlternateGfxOrCode_4bp
 #define ITEMSGetTypeBelt ITEMSGetTypeBelt_1r
 #define ITEMSGetTypeBodyLocs ITEMSGetTypeBodyLocs_0ta
@@ -570,12 +570,7 @@
 #define ITEMSGetTypeWClass ITEMSGetTypeWClass_6on
 #define ITEMSGetWClassIndex ITEMSGetWClassIndex_6i9
 #define ITEMSGetWeaponGroupEnum ITEMSGetWeaponGroupEnum_vb1
-#define ITEMSGetZeroA ITEMSGetZeroA_6eb
 #define ITEMSGetZeroB ITEMSGetZeroB_0141h
-#define ITEMSIsArmor ITEMSIsArmor_y0n
-#define ITEMSIsArmorNoCheck ITEMSIsArmorNoCheck_10bu
-#define ITEMSIsMiscellaneous ITEMSIsMiscellaneous_716
-#define ITEMSIsMiscellaneousNoCheck ITEMSIsMiscellaneousNoCheck_29y
 #define ITEMSIsWeapon ITEMSIsWeapon_5
 #define ITEMSIsWeaponNoCheck ITEMSIsWeaponNoCheck_0054
 #define ITEMSMaskFlags ITEMSMaskFlags_b7k7
@@ -1720,29 +1715,32 @@ struct ITEMDATA
  	DWORD		dwSeedValue;
  	DWORD		dwCmdFlags;
  	DWORD		dwFlags;
+ 	WORD		wVersion;
 };
 typedef struct ITEMDATA ITEMDATA, *PTITEMDATA;
 struct ITEMTYPEDATA
 {
- 	BYTE		unobserved_0[2];
+ 	BYTE		unobserved_0[1];
+ 	BYTE		bodyloc1;
+ 	BYTE		bodyloc2;
+ 	BYTE		throwable;
+ 	BYTE		unobserved_4[1];
  	BYTE		level;
- 	BYTE		unobserved_3[9 - 3];
+ 	BYTE		unobserved_6[12 - 6];
  	BYTE		rangeadder;
  	BYTE		strbonus;
  	BYTE		dexbonus;
- 	BYTE		unobserved_c[20 - 12];
+ 	BYTE		unobserved_f[24 - 15];
  	BYTE		reqstr;
  	BYTE		reqdex;
- 	BYTE		unobserved_16[1];
+ 	BYTE		unobserved_1a[1];
  	BYTE		invwidth;
  	BYTE		invheight;
- 	BYTE		unobserved_19[1];
+ 	BYTE		unobserved_1d[1];
  	BYTE		durability;
  	BYTE		nodurability;
- 	BYTE		unobserved_1c[31 - 28];
+ 	BYTE		unobserved_20[1];
  	BYTE		component;
- 	BYTE		bodyloc1;
- 	BYTE		bodyloc2;
  	BYTE		unobserved_22[40 - 34];
  	BYTE		bTwoHanded;
  	BYTE		useable;
@@ -1750,28 +1748,27 @@ struct ITEMTYPEDATA
  	BYTE		unobserved_2b[45 - 43];
  	BYTE		unique;
  	BYTE		quest;
- 	BYTE		unobserved_2f[49 - 47];
- 	BYTE		throwable;
- 	BYTE		unobserved_32[52 - 50];
+ 	BYTE		unobserved_2f[51 - 47];
  	BYTE		belt;
  	BYTE		autobelt;
- 	BYTE		quivered;
  	BYTE		stackable;
- 	BYTE		unobserved_38[58 - 56];
+ 	BYTE		unobserved_36[1];
+ 	BYTE		quivered;
  	WORD		missiletype;
- 	BYTE		unobserved_3c[1];
+ 	BYTE		unobserved_3a[1];
  	BYTE		durwarning;
  	BYTE		qntwarning;
  	BYTE		hasinv;
  	BYTE		gemsockets;
  	BYTE		Transmogrify;
- 	BYTE		unobserved_42[68 - 66];
- 	BYTE		bWeaponGroup;
+ 	BYTE		unobserved_40[66 - 64];
  	BYTE		bHitClass;
  	BYTE		bOneOrTwoHanded;
- 	BYTE		unobserved_47[73 - 71];
+ 	BYTE		unobserved_44[73 - 68];
  	BYTE		weapongroupenum;
- 	BYTE		unobserved_4a[80 - 74];
+ 	BYTE		unobserved_4a[1];
+ 	BYTE		bWeaponGroup;
+ 	BYTE		unobserved_4c[80 - 76];
  	DWORD		bitfield1;
  	BYTE		unobserved_54[88 - 84];
  	DWORD		minstack;
@@ -1789,6 +1786,8 @@ typedef DWORD (__fastcall *PFNITEMCOSTCALC)(struct UNIT *hItem, struct ITEMSTXT 
 struct ITEMTRANSLATEREC
 {
  	DWORD		dwRowId;
+ 	DWORD		nEquiv1;
+ 	DWORD		nEquiv2;
  	DWORD		field_00;
  	DWORD		dwIdentifiable;
  	DWORD		dwRepairable;
@@ -1797,10 +1796,12 @@ struct ITEMTRANSLATEREC
  	DWORD		dwKeepsRolledQuality;
  	DWORD		dwHasBodyLoc;
  	DWORD		dwMiscellaneous;
+ 	DWORD		dwAutoStacks;
+ 	BYTE		bStorePage;
  	PFNITEMCOSTCALC	pfnCostCalc;
 };
 typedef struct ITEMTRANSLATEREC ITEMTRANSLATEREC;
-#define NUM_ITEM_TRANSLATE_ENTRIES	44
+#define NUM_ITEM_TRANSLATE_ENTRIES	57
 struct SKILL
 {
  	struct SKILLTYPEINFO	*ptType;
@@ -1853,11 +1854,9 @@ struct SKILLTYPEINFO
  	BYTE		reqdex;
  	BYTE		reqint;
  	BYTE		reqvit;
- 	BYTE		unobserved_b5[212 - 181];
+ 	BYTE		unobserved_b5[276 - 181];
  	struct SKILLTYPEINFO	*ptReqSkill1;
- 	BYTE		unobserved_d8[248 - 216];
  	struct SKILLTYPEINFO	*ptReqSkill2;
- 	BYTE		unobserved_fc[284 - 252];
  	struct SKILLTYPEINFO	*ptReqSkill3;
  	DWORD		state1;
  	BYTE		unobserved_124[308 - 292];
@@ -2036,6 +2035,7 @@ struct STATS_STRUCT
  	DWORD			dwStates4;
  	DWORD			adwChangedStats[6];
  	struct STATLIST		*ptExportList;
+ 	struct STATLIST		*ptListsEx;
  	struct UNIT		*hCloth;
  	DWORD			dwChangedStatsFlag;
 };
@@ -3173,19 +3173,24 @@ DWORD __stdcall ITEMSTestTypeGroupMatch(HUNIT hItem1, HUNIT hItem2);
 
 DWORD __stdcall ITEMSDataGetModType(HUNIT hItem);
 DWORD __stdcall ITEMSDataGetUniqueOrSetRow(HUNIT hItem);
-DWORD __stdcall ITEMSGetType(HUNIT hItem);
+DWORD __stdcall ITEMSGetTypeDebug(HUNIT hItem, const char *pszFile, int nLine);
+#define ITEMSGetType(hItem) ITEMSGetTypeDebug(hItem, D2_THIS_FILE, __LINE__)
 BYTE __stdcall ITEMSDataGetPage(HUNIT hItem);
 DWORD __stdcall ITEMSGetTypeTwoHanded(HUNIT hItem);
 BOOL __stdcall ITEMSTestOneOrTwoHanded(HUNIT hPlayer, HUNIT hItem);
 DWORD __stdcall ITEMSIsWeapon(HUNIT hItem);
+WORD __stdcall ITEMSDataGetVersion(HUNIT hItem);
+void __stdcall ITEMSDataSetVersion(HUNIT hItem, WORD wVersion);
+BOOL __stdcall ITEMSIsA(HUNIT hItem, int nType);
+BOOL __stdcall ITEMSIsAByIndex(DWORD dwItemClassIndex, int nType);
+#define ITEMTYPE_WEAPON_TYPE 45
 BYTE __stdcall ITEMSGetCategory(HUNIT hItem);
 PTINVLISTNODE __stdcall INVENTORYListFindNode(void *ptContainer, HUNIT hItem);
 
 void __stdcall ITEMSGetTypeInvWidthHeight(HUNIT hItem, BYTE *pbInvWidth, BYTE *pbInvHeight, const char *pszFile, int nLine);
 BYTE __stdcall ITEMSGetTypeComponent(HUNIT hItem);
 DWORD __stdcall ITEMSTestTypeBodyLocEqual(HUNIT hItem, DWORD dwValue);
-DWORD __stdcall ITEMSTestFitsInventorySpace(HUNIT hItem, HUNIT hOwner, int *pnFitsWidth, int *pnFitsHeight, int *pnFitsCount);
-DWORD __stdcall ITEMSIsArmor(HUNIT hItem);
+DWORD __stdcall ITEMSTestFitsInventorySpace(HUNIT hItem, HUNIT hOwner, BOOL fSockets, int *pnFitsWidth, int *pnFitsHeight, int *pnFitsCount);
 BOOL __stdcall ITEMSTestEffectsActive(HUNIT hItem);
 DWORD __stdcall ITEMSGetTypeBelt(HUNIT hItem);
 DWORD __stdcall UnitGetX(PTUNIT ptUnit);
@@ -3216,8 +3221,6 @@ void __stdcall StepLeaveRoom(PTPATH ptPath);
 
 #define DrlgRoomGetDrlg DrlgRoomGetDrlg_0k9
 #define DrlgTestClient DrlgTestClient_3lb
-
-extern int gnD2CommonSymPad0; extern int gnD2CommonSymPad1; extern int gnD2CommonSymPad2; extern int gnD2CommonSymPad3; extern int gnD2CommonSymPad4; extern int gnD2CommonSymPad5; extern int gnD2CommonSymPad6; extern int gnD2CommonSymPad7; extern int gnD2CommonSymPad8; extern int gnD2CommonSymPad9; extern int gnD2CommonSymPad10; extern int gnD2CommonSymPad11; extern int gnD2CommonSymPad12; extern int gnD2CommonSymPad13; extern int gnD2CommonSymPad14; extern int gnD2CommonSymPad15; extern int gnD2CommonSymPad16; extern int gnD2CommonSymPad17; extern int gnD2CommonSymPad18; extern int gnD2CommonSymPad19; extern int gnD2CommonSymPad20; extern int gnD2CommonSymPad21; extern int gnD2CommonSymPad22; extern int gnD2CommonSymPad23; extern int gnD2CommonSymPad24; extern int gnD2CommonSymPad25; extern int gnD2CommonSymPad26; extern int gnD2CommonSymPad27; extern int gnD2CommonSymPad28; extern int gnD2CommonSymPad29; extern int gnD2CommonSymPad30; extern int gnD2CommonSymPad31;
 
 #define ItemTblsGetItemIndex ItemTblsGetItemIndex_84
 #define StatsUnitGetChangedFlags StatsUnitGetChangedFlags_01t

@@ -30,20 +30,16 @@ void __fastcall SaveLoadNew(const char *pszName, BYTE bClass, BYTE *pbSummary, W
 	sgtSaveHeader.wLevel = 1;
 	sgtSaveHeader.dwFlags = wFlags | 1;
 	pb = pbSummary;
-	FogD2QSSocketWriteSevenBitPair(pb, 3);
+	FogD2QSSocketWriteSevenBitPair(pb, 4);
 	pb += 2;
-	for (i = 0; i < 16; i++)
-	{
+	memcpy(sgtSaveHeader.abComponentGfx, sgabNewGfx, sizeof(sgtSaveHeader.abComponentGfx));
+	for (i = 0; i < 11; i++)
 		*pb++ = sgabNewGfx[i];
-		sgtSaveHeader.abComponentGfx[i] = sgabNewGfx[i];
-	}
 	bClass++;
 	*pb++ = bClass;
-	for (i = 0; i < 16; i++)
-	{
-		*pb++ = 255;
-		sgtSaveHeader.abComponentColors[i] = 255;
-	}
+	memset(sgtSaveHeader.abComponentColors, 255, sizeof(sgtSaveHeader.abComponentColors));
+	memset(pb, 255, 11);
+	pb += 11;
 	dwFlags = sgtSaveHeader.dwFlags;
 	*pb++ = 1;
 	FogD2QSSocketWriteSevenBitPair(pb, dwFlags);
@@ -89,7 +85,7 @@ void __fastcall SaveLoadDelete(const char *pszFileName, const char *pszRealm)
 	char szRealmSave[MAX_PATH];
 	char szSave[MAX_PATH];
 
-#line 225
+#line 221
 	D2ASSERT(*pszFileName != '\0');
 	FogSafesockGetSavePath(szSave, MAX_PATH);
 	if (pszRealm && *pszRealm)
@@ -116,13 +112,13 @@ void __fastcall SaveLoadRead(const char *pszFileName, BYTE *pbClass, WORD *pwLev
 	DWORD nSize;
 	DWORD hFile;
 
-#line 263
+#line 259
 	D2ASSERT(*pszFileName != '\0');
 	FogSafesockGetSavePath(szSave, 1024);
 	sprintf(szPath, "%s%s.d2s", szSave, pszFileName);
 	hFile = (DWORD)FogSafesockCreateFile(szPath, GENERIC_READ, 0, 0, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, 0);
 	FogSafesockReadFile(hFile, &tHeader, sizeof(TPLAYERtSaveHeader), &nSize, 0);
-#line 280
+#line 276
 	D2ASSERT(nSize == sizeof(TPLAYERtSaveHeader));
 	*pbClass = (BYTE)tHeader.wClass;
 	if (tHeader.dwFlags & 2)
@@ -194,58 +190,62 @@ void __fastcall SaveLoadWriteSummary(const char *pszName, const BYTE *pbSummary,
 	FogSafesockCloseHandle(hFile);
 }
 
+static DWORD sgdwHeaderHash = StormSStrHash("Header", 0, 0), sgdwGameTimeHash = { StormSStrHash("Game Time", 0, 0) };
+
 BOOL __fastcall SaveLoadSummary(const char *pszFileName, BYTE *pbSummary)
 {
 	char szSave[1024];
 	char szPath[500];
-	TPLAYERtSaveHeader tHeader;
+	BYTE abFile[8192];
 	FILE *ptFile;
 	BOOL fRead;
 	BYTE *pb;
 	BYTE b7b;
 	BYTE b7c;
 	BYTE b7d;
+	TPLAYERtSaveHeader *ptHeader;
 	int i;
 
 	fRead = FALSE;
 	pb = pbSummary;
-#line 426
+#line 430
 	D2ASSERT(*pszFileName != '\0');
 	FogSafesockGetSavePath(szSave, 1024);
 	sprintf(szPath, "%s%s.d2s", szSave, pszFileName);
 	ptFile = fopen(szPath, "rb");
 	if (!ptFile)
 		return FALSE;
-	if (fread(&tHeader, sizeof(TPLAYERtSaveHeader), 1, ptFile) && tHeader.dwMagic == 0xAA55AA55 && tHeader.dwVersion == 71)
+	ptHeader = (TPLAYERtSaveHeader *)abFile;
+	if (fread(abFile, 1, sizeof(abFile), ptFile) >= sizeof(TPLAYERtSaveHeader) && ptHeader->dwMagic == 0xAA55AA55 && ptHeader->dwVersion == 71)
 	{
-		FogD2QSSocketWriteSevenBitPair(pb, 3);
+		FogD2QSSocketWriteSevenBitPair(pb, 4);
 		pb += 2;
-		if (tHeader.abComponentGfx[0] == 0)
+		if (ptHeader->abComponentGfx[0] == 0)
 		{
-			for (i = 0; i < 16; i++)
+			for (i = 0; i < 11; i++)
 				*pb++ = sgabNewGfx[i];
 		}
 		else
 		{
-			for (i = 0; i < 16; i++)
-				*pb++ = tHeader.abComponentGfx[i];
+			memcpy(pb, ptHeader->abComponentGfx, 11);
+			pb += 11;
 		}
-		*pb++ = (BYTE)((BYTE)tHeader.wClass + 1);
-		for (i = 0; i < 16; i++)
-			*pb++ = tHeader.abComponentColors[i];
-		*pb++ = (BYTE)tHeader.wLevel;
-		FogD2QSSocketWriteSevenBitPair(pb, tHeader.dwFlags);
+		*pb++ = (BYTE)((BYTE)ptHeader->wClass + 1);
+		memcpy(pb, ptHeader->abComponentColors, 11);
+		pb += 11;
+		*pb++ = (BYTE)ptHeader->wLevel;
+		FogD2QSSocketWriteSevenBitPair(pb, ptHeader->dwFlags);
 		pb += 2;
-		FogD2QSSocketWriteSevenBitPair(pb, SAVELOAD_DWORD59(tHeader));
+		FogD2QSSocketWriteSevenBitPair(pb, SAVELOAD_DWORD59(*ptHeader));
 		pb += 2;
-		b7b = tHeader.abGuildEmblem[0];
-		b7c = tHeader.abGuildEmblem[1];
-		b7d = tHeader.abGuildEmblem[2];
-		if (tHeader.abGuildEmblem[0] == 0)
+		b7b = ptHeader->abGuildEmblem[0];
+		b7c = ptHeader->abGuildEmblem[1];
+		b7d = ptHeader->abGuildEmblem[2];
+		if (ptHeader->abGuildEmblem[0] == 0)
 			b7b = 255;
-		if (tHeader.abGuildEmblem[1] == 0)
+		if (ptHeader->abGuildEmblem[1] == 0)
 			b7c = 255;
-		if (tHeader.abGuildEmblem[2] == 0)
+		if (ptHeader->abGuildEmblem[2] == 0)
 			b7d = 255;
 		*pb++ = b7b;
 		fRead = TRUE;
@@ -264,4 +264,5 @@ void __fastcall MainMenusBackground(void)
 	MainMenusCreateChild(6);
 	MainMenusCreateChild(7);
 	MainMenusLoadPalette(gszPaletteSkyDat, gszPaletteSkyPl2);
+	MainMenusAdjustLayout();
 }

@@ -1097,9 +1097,9 @@ static const int sgcanJungleSideDefs[16][4] =
 	{ 0, 571, 0, 0 }, { 572, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
 };
 
-static const int sgcanJungleClearingDefs[15] =
+static const int sgcanJungleClearingDefs[14] =
 {
-	575, 576, 577, 578, 579, 580, 0, 581, 582, 583, 0, 584, 0, 0, 0,
+	575, 576, 577, 578, 579, 580, 0, 581, 582, 583, 0, 584, 0, 0,
 };
 
 static void __fastcall sPlaceJungle(DRLGCOORDS *ptFrom, JUNGLEINFO *ptJungle, int nSide, int nWidth, int nHeight);
@@ -1200,7 +1200,7 @@ static DRLGLEVEL * __fastcall sCarveKurast(DRLGLEVEL *ptLevelArg)
 		ptJungle[nBaseOn].aptBranches[ptJungle[nBaseOn].nBranch] = ptNew;
 		ptJungle[i].ptBaseOn = &ptJungle[nBaseOn];
 		ptJungle[nBaseOn].nBranch++;
-#line 1562
+#line 1569
 		D2WARN(ptJungle[nBaseOn].nBranch <= JUNGLE_MAX_ATTACH);
 		if (nMinX > ptNew->tCoords.nTileX)
 			nMinX = ptNew->tCoords.nTileX;
@@ -1210,21 +1210,21 @@ static DRLGLEVEL * __fastcall sCarveKurast(DRLGLEVEL *ptLevelArg)
 			nMaxX = ptNew->tCoords.nTileX + ptNew->tCoords.nSizeTileX;
 		i++;
 	}
-#line 1577
+#line 1584
 	D2WARN((nMaxX - nMinX) % nPreset == 0);
-#line 1578
+#line 1585
 	D2WARN((nMaxY - nMinY) % nPreset == 0);
 
 	nGridW = (nMaxX - nMinX) / nPreset + 2;
 	nGridH = (nMaxY - nMinY) / nPreset + 2;
 	nGridSize = nGridH * nGridW * (int)sizeof(int);
-#line 1588
+#line 1595
 	pnOwner = (int *)D2ALLOCPOOL(pPool, nGridSize);
-#line 1589
+#line 1596
 	pnOrder = (int *)D2ALLOCPOOL(pPool, nGridSize);
-#line 1590
+#line 1597
 	pnMark = (int *)D2ALLOCPOOL(pPool, nGridSize);
-#line 1591
+#line 1598
 	pnDirs = (int *)D2ALLOCPOOL(pPool, nGridSize);
 
 restart:
@@ -1239,7 +1239,7 @@ restart:
 		nCellY = (ptJungle[j].tCoords.nTileY - nMinY) / nPreset + 1;
 		ptJungle[j].nCellX = nCellX;
 		ptJungle[j].nCellY = nCellY;
-#line 1611
+#line 1618
 		ptJungle[j].pnJungleDefs = (int *)D2ALLOCPOOL(pPool, nCellsY * nCellsX * (int)sizeof(int));
 		if (j == 0)
 			nFlip = (int)(SeedNext(&ptAct->tSeed) & 1);
@@ -1562,7 +1562,7 @@ restart:
 						nPDef = sgcanJungleSideDefs[nPDef - 1][2];
 					if (nCode & 128)
 						nPDef = sgcanJungleSideDefs[nPDef - 1][3];
-#line 1896
+#line 1903
 					D2WARN(nPDef != PRESET_DEF_NONE);
 				}
 				else
@@ -1574,7 +1574,7 @@ restart:
 				if (nCode >= 16)
 				{
 					nPDef = sgcanJungleClearingDefs[(nCode >> 4) - 1];
-#line 1909
+#line 1916
 					D2WARN(nPDef != PRESET_DEF_NONE);
 				}
 				*sGridCell(pnDirs, nGridW, x, y) = nPDef;
@@ -1618,13 +1618,13 @@ restart:
 		ptJungleLevel->nNumClearings = ptJungle[j].nNumClearings;
 		ptJungleLevel->tCoords = ptJungle[j].tCoords;
 	}
-#line 1966
+#line 1973
 	D2FREEPOOL(pPool, pnOwner);
-#line 1967
+#line 1974
 	D2FREEPOOL(pPool, pnOrder);
-#line 1968
+#line 1975
 	D2FREEPOOL(pPool, pnMark);
-#line 1969
+#line 1976
 	D2FREEPOOL(pPool, pnDirs);
 	return ptJungleLevel;
 }

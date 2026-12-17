@@ -64,6 +64,7 @@ int gnTexelBytes = 0;
 
 char gszRegistrationBlock2[128] = "REGISTRATION_BLOCK";
 static int PLACEHOLDER_UnreferencedData_1001ffc8[4] = { 640, 800, 480, 600 };
+static int sgnContrast = 100;
 
 extern "C" const GUID IID_IDirectDraw4;
 extern "C" const GUID IID_IDirect3D3;
@@ -85,7 +86,7 @@ BOOL WINAPI D3DDetectBoards(void)
 	DWORD dwSize;
 
 	tSystemInfo = (ERRORMANAGERSYSINFO *)FogErrorManagerGetSysInfo();
-#line 158
+#line 169
 	D2ASSERT(tSystemInfo);
 	if (tSystemInfo->dwOsType == 3 && !(tSystemInfo->flVersion >= 5.0f))
 	{
@@ -117,7 +118,7 @@ BOOL __fastcall D3DSetup(D3DDRAWCTX *ptDrawCtx, D3DBLITTABLE *ptBlitTable)
 	HRESULT hResult;
 
 	lpDD = NULL;
-#line 716
+#line 753
 	D2ASSERT(!sgfInitialized);
 	gptDrawCtx = ptDrawCtx;
 	gptBlitTable = ptBlitTable;
@@ -188,7 +189,7 @@ BOOL __fastcall D3DSetup(D3DDRAWCTX *ptDrawCtx, D3DBLITTABLE *ptBlitTable)
 	D3DWallStartup();
 	D3DSmackStartup();
 	FogErrorManagerLog("\n----------------------------------------------\n");
-#line 800
+#line 837
 	pcsPause = (CRITICAL_SECTION *)D2ALLOC2(sizeof(CRITICAL_SECTION));
 	InitializeCriticalSection(pcsPause);
 	return TRUE;
@@ -216,7 +217,7 @@ static void __cdecl D3DShutdown(void)
 	if (pcsPause)
 	{
 		DeleteCriticalSection(pcsPause);
-#line 847
+#line 884
 		D2FREE2(pcsPause);
 		pcsPause = NULL;
 	}
@@ -262,7 +263,7 @@ static BOOL __fastcall D3DOpenWindow(HWND hWnd, int nResolution)
 	DWORD dwFirst;
 	DWORD dwLimit;
 
-#line 372
+#line 395
 	D2ASSERT(!sgfWindowOpen);
 	ghWnd = hWnd;
 	if (!nResolution)
@@ -596,7 +597,7 @@ void WINAPI D3DFlushCaches(void)
 
 void __fastcall D3DSetSuspended(HWND hWnd, int nResolution, BOOL fSuspend)
 {
-#line 990
+#line 1027
 	D2ASSERT(pcsPause);
 	EnterCriticalSection(pcsPause);
 	if (fSuspend)
@@ -662,7 +663,7 @@ BOOL WINAPI D3DOpenCutscene(void)
 	if (!(gdwBitMasks[7] & gtVideoConfig.dwFlags) && !(gdwBitMasks[8] & gtVideoConfig.dwFlags))
 		return TRUE;
 	D3DCloseWindow();
-#line 1017
+#line 1054
 	D2ASSERT(!sgfWindowOpen);
 	return D3DOpenCutsceneWindow();
 }
@@ -690,7 +691,7 @@ BOOL __fastcall D3DBeginFrame(void)
 
 	if (gfSuspended)
 		return FALSE;
-#line 1130
+#line 1167
 	D2ASSERT(pcsPause);
 	EnterCriticalSection(pcsPause);
 	D3DEngineClear(FALSE);
@@ -712,21 +713,13 @@ void __fastcall D3DSetUnreadDword(DWORD dwValue)
 void __fastcall D3DSetGamma(int nGamma)
 {
 	D3DGAMMARAMP tRamp;
-	int nValue;
-	int nCap;
-	int i;
 	HRESULT hResult;
 
 	if (!(gtVideoConfig.dwFlags & gdwBitMasks[4]))
 		return;
-	for (i = 0; i < 256; i++)
-	{
-		nValue = (i << 8) * nGamma / 100;
-		nCap = nValue < 65535 ? nValue : 65535;
-		tRamp.field_200[i] = (WORD)nCap;
-		tRamp.field_400[i] = (WORD)nCap;
-		tRamp.field_000[i] = (WORD)nCap;
-	}
+	FogGammaBuildRamp(nGamma, tRamp.field_000, (double)sgnContrast, 2, 256, 65535);
+	memcpy(tRamp.field_200, tRamp.field_000, sizeof(tRamp.field_200));
+	memcpy(tRamp.field_400, tRamp.field_000, sizeof(tRamp.field_400));
 	if (sglpGamma)
 	{
 		hResult = sglpGamma->lpVtbl->field_10(sglpGamma, 0, &tRamp);
@@ -747,7 +740,7 @@ BOOL WINAPI D3DEndFrame(void)
 	hResult = glpDevice->lpVtbl->pfnEndScene(glpDevice);
 	if (hResult)
 		D3DLogError("EndScene failed!", hResult);
-#line 1229
+#line 1279
 	D2ASSERT(pcsPause);
 	LeaveCriticalSection(pcsPause);
 	return TRUE;
@@ -1064,8 +1057,14 @@ BOOL WINAPI D3DAlwaysFalse(void)
 	return FALSE;
 }
 
-BOOL WINAPI D3DGetFrameOpenQuery(void)
+BOOL __fastcall D3DSetOption(int nOption, int nValue)
 {
+	switch (nOption)
+	{
+	case 11:
+		sgnContrast = nValue;
+		return TRUE;
+	}
 	return FALSE;
 }
 
@@ -1809,4 +1808,10 @@ void __fastcall D3DLogDDError(const char *pszMessage, HRESULT hResult)
 		break;
 	}
 	FogErrorManagerLog("***** DirectDraw error: %s - %s (0x%x)", pszMessage, pszName, hResult);
+}
+
+void __fastcall D3DGetGammaInfo(int *pnContrast, DWORD *pdwFlags)
+{
+	*pnContrast = sgnContrast;
+	*pdwFlags = gtVideoConfig.dwFlags;
 }

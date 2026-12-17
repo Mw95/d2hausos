@@ -3,8 +3,8 @@
 #include <windows.h>
 
 extern "C" DWORD __fastcall FogOrdinal10014(DWORD);
-extern "C" DWORD __cdecl FogOrdinal10021(...);
-extern "C" DWORD __cdecl FogOrdinal10022(...);
+extern "C" DWORD __cdecl FogOrdinal10021(char *, char *, int);
+extern "C" DWORD __cdecl FogOrdinal10022(const char *, const char *, int);
 extern "C" DWORD __fastcall FogOrdinal10033(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __fastcall FogOrdinal10034(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall FogOrdinal10114(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
@@ -92,7 +92,7 @@ extern "C" DWORD __fastcall FogOrdinal10079(DWORD, DWORD, DWORD, DWORD);
 #define FogErrorManagerError(nLevel, pszMessage, pszFile, nLine) \
 	FogOrdinal10024((DWORD)(nLevel), (DWORD)(pszMessage), (DWORD)(pszFile), (DWORD)(nLine))
 #define FogErrorManagerHalt(pszMessage, pszFile, nLine) \
-	FogOrdinal10022((DWORD)(pszMessage), (DWORD)(pszFile), (DWORD)(nLine))
+	FogOrdinal10022((const char *)(pszMessage), (const char *)(pszFile), (int)(nLine))
 #define FogErrorManagerAssertRaw FogOrdinal10021
 #define FogErrorManagerHaltRaw FogOrdinal10022
 #define FogErrorManagerAllocRaw FogOrdinal10033

@@ -4,7 +4,7 @@
 
 DWORD __fastcall SafesockOpenStormFile(DWORD dwFileName, DWORD dwFileHandleOut);
 DWORD __fastcall SafesockCloseStormFile(DWORD dwArg);
-DWORD __fastcall SafesockReadStormFile(DWORD dwFile, DWORD dwBuffer, DWORD dwBytes, DWORD dwBytesReadOut, DWORD dwOverlapped, DWORD dwCallback);
+DWORD __fastcall SafesockReadStormFile(DWORD dwFile, DWORD dwBuffer, DWORD dwBytes, DWORD dwBytesReadOut, DWORD dwOverlapped, DWORD dwCallback, DWORD dwPriority);
 DWORD __fastcall SafesockGetStormFileSize(DWORD dwFile, DWORD dwFileSizeHighOut);
 DWORD __fastcall SafesockSetStormFilePointer(DWORD dwFile, DWORD dwDistance, DWORD dwDistanceHighOut, DWORD dwMethod);
 BOOL __fastcall SafesockGetSavePath(char *pszPath, DWORD dwSize);
@@ -17,9 +17,9 @@ BOOL __fastcall ErrorManagerPoolFree(D2POOLSYSTEM *pPool, void *pMemory, const c
 	SafesockOpenStormFile((DWORD)(dwFileName), (DWORD)(dwFileHandleOut))
 #define FogSafesockCloseStormFile(dwArg) \
 	SafesockCloseStormFile((DWORD)(dwArg))
-#define FogSafesockReadStormFile(dwFile, dwBuffer, dwBytes, dwBytesReadOut, dwOverlapped, dwCallback)    \
-	SafesockReadStormFile((DWORD)(dwFile), (DWORD)(dwBuffer), (DWORD)(dwBytes), (DWORD)(dwBytesReadOut), \
-		(DWORD)(dwOverlapped), (DWORD)(dwCallback))
+#define FogSafesockReadStormFile(dwFile, dwBuffer, dwBytes, dwBytesReadOut, dwOverlapped, dwCallback, dwPriority) \
+	SafesockReadStormFile((DWORD)(dwFile), (DWORD)(dwBuffer), (DWORD)(dwBytes), (DWORD)(dwBytesReadOut),          \
+		(DWORD)(dwOverlapped), (DWORD)(dwCallback), (DWORD)(dwPriority))
 #define FogSafesockGetStormFileSize(dwFile, dwFileSizeHighOut) \
 	SafesockGetStormFileSize((DWORD)(dwFile), (DWORD)(dwFileSizeHighOut))
 #define FogSafesockSetStormFilePointer(dwFile, dwDistance, dwDistanceHighOut, dwMethod) \

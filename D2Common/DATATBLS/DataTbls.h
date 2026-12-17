@@ -20,6 +20,7 @@ struct EXCELCOLDESC
 	int nType;
 	int nLength;
 	int nOffset;
+	void *pReserved;
 };
 typedef struct EXCELCOLDESC EXCELCOLDESC, *PTEXCELCOLDESC;
 
@@ -34,6 +35,7 @@ typedef struct EXCELCOLDESC EXCELCOLDESC, *PTEXCELCOLDESC;
 #define EXCEL_TYPE_CODE 9
 
 #define NUM_DIFFICULTY_LEVELS 3
+#define MAX_GEMITEM_PROPERTIES 3
 #define NUM_WARP_TYPES 71
 #define NUM_STATS 179
 
@@ -115,8 +117,7 @@ struct CHARTEMPLATETXT
 {
 	char Name[30];
 	char Class[4];
-	BYTE unobserved_22[2];
-	int nClassId;
+	BYTE nClassId;
 	BYTE level;
 	BYTE act;
 	BYTE str;
@@ -129,6 +130,7 @@ struct CHARTEMPLATETXT
 	BYTE Velocity;
 	BYTE AttackRate;
 	BYTE OtherRate;
+	BYTE unobserved_2f[1];
 	int RightSkill;
 	int Skill[9];
 	int SkillLevel[9];
@@ -233,12 +235,11 @@ struct SKILLSTXT
 	BYTE reqint;
 	BYTE reqvit;
 	char reqskill1[31];
-	struct SKILLSTXT *ptReqSkill1;
 	char reqskill2[31];
-	BYTE unobserved_f7[1];
-	struct SKILLSTXT *ptReqSkill2;
 	char reqskill3[31];
-	BYTE unobserved_11b[1];
+	BYTE unobserved_112[2];
+	struct SKILLSTXT *ptReqSkill1;
+	struct SKILLSTXT *ptReqSkill2;
 	struct SKILLSTXT *ptReqSkill3;
 	int state1;
 	int state2;
@@ -430,6 +431,7 @@ struct ITEMMODTXT
 {
 	char code[8];
 	int nModOffset;
+	int param;
 	int min;
 	int max;
 };
@@ -438,6 +440,9 @@ typedef struct ITEMMODTXT ITEMMODTXT, *PTITEMMODTXT;
 struct ITEMSTXT
 {
 	BYTE completed;
+	BYTE bodyloc1;
+	BYTE bodyloc2;
+	BYTE throwable;
 	BYTE rarity;
 	BYTE level;
 	BYTE mindam;
@@ -449,6 +454,7 @@ struct ITEMSTXT
 	BYTE rangeadder;
 	BYTE strbonus;
 	BYTE dexbonus;
+	BYTE replenish;
 	int minac;
 	int maxac;
 	BYTE reqstr;
@@ -460,11 +466,7 @@ struct ITEMSTXT
 	BYTE durability;
 	BYTE nodurability;
 	BYTE missile;
-	BYTE replenish;
-	BYTE special;
 	BYTE component;
-	BYTE bodyloc1;
-	BYTE bodyloc2;
 	BYTE rArm;
 	BYTE lArm;
 	BYTE torso;
@@ -480,15 +482,13 @@ struct ITEMSTXT
 	BYTE quest;
 	BYTE transparent;
 	BYTE transtbl;
-	BYTE throwable;
-	BYTE unobserved_32[1];
+	BYTE special;
 	BYTE lightradius;
 	BYTE belt;
 	BYTE autobelt;
-	BYTE quivered;
 	BYTE stackable;
 	BYTE spawnable;
-	BYTE unobserved_39[1];
+	BYTE quivered;
 	WORD missiletype;
 	BYTE spellicon;
 	BYTE durwarning;
@@ -498,14 +498,15 @@ struct ITEMSTXT
 	BYTE Transmogrify;
 	BYTE TMogMin;
 	BYTE TMogMax;
-	BYTE bWeaponGroup;
 	BYTE bHitClass;
 	BYTE bOneOrTwoHanded;
+	WORD version;
 	BYTE Transform;
 	BYTE InvTrans;
+	BYTE compactsave;
 	BYTE weapongroupenum;
 	BYTE weaponspeedenum;
-	BYTE unobserved_4b[1];
+	BYTE bWeaponGroup;
 	int speed;
 	int bitfield1;
 	int cost;
@@ -532,10 +533,11 @@ struct ITEMSTXT
 	BYTE MagicMin[17];
 	BYTE MagicMax[17];
 	BYTE MagicLvl[17];
-	BYTE NightmareUpgrade;
-	BYTE HellUpgrade;
+	BYTE unobserved_20a[2];
+	DWORD NightmareUpgrade;
+	DWORD HellUpgrade;
 	BYTE PermStoreItem;
-	BYTE unobserved_20d[3];
+	BYTE unobserved_215[3];
 };
 typedef struct ITEMSTXT ITEMSTXT, *PTITEMSTXT;
 
@@ -566,7 +568,7 @@ struct GEMSTXT
 	char name[32];
 	DWORD code;
 	WORD wCodeString;
-	BYTE nummods;
+	BYTE bNumProperties;
 	BYTE transform;
 	ITEMMODTXT weaponmod[3];
 	ITEMMODTXT helmmod[3];
@@ -602,6 +604,8 @@ typedef struct LOWQUALITYITEMSTXT LOWQUALITYITEMSTXT, *PTLOWQUALITYITEMSTXT;
 struct GAMBLETXT
 {
 	DWORD code;
+	DWORD dwLevel;
+	int nIndex;
 };
 typedef struct GAMBLETXT GAMBLETXT, *PTGAMBLETXT;
 
@@ -967,9 +971,18 @@ typedef struct INVENTORYTXT INVENTORYTXT, *PTINVENTORYTXT;
 
 struct MAGICAFFIXTXT
 {
+	char name[32];
+	WORD wNameString;
+	WORD version;
 	BYTE nummods;
-	BYTE unobserved_1[3];
+	BYTE unobserved_25[3];
 	ITEMMODTXT mod[3];
+	BYTE spawnable;
+	BYTE transform;
+	BYTE transformcolor;
+	BYTE unobserved_73[1];
+	int level;
+	int group;
 	BYTE Armor;
 	BYTE Shield;
 	BYTE Weapon;
@@ -982,18 +995,9 @@ struct MAGICAFFIXTXT
 	BYTE Belt;
 	BYTE Ring;
 	BYTE Amulet;
-	BYTE spawnable;
-	BYTE transform;
-	BYTE transformcolor;
-	BYTE unobserved_4f[1];
-	int level;
-	int group;
 	int divide;
 	int multiply;
 	int add;
-	char name[32];
-	WORD wNameString;
-	BYTE unobserved_86[2];
 };
 typedef struct MAGICAFFIXTXT MAGICAFFIXTXT, *PTMAGICAFFIXTXT;
 
@@ -1027,6 +1031,7 @@ typedef struct RAREAFFIXTXT RAREAFFIXTXT, *PTRAREAFFIXTXT;
 struct UNIQUEITEMSTXT
 {
 	DWORD code;
+	WORD version;
 	char name[32];
 	WORD wNameString;
 	BYTE beta;
@@ -1034,50 +1039,11 @@ struct UNIQUEITEMSTXT
 	BYTE invtransform;
 	BYTE transformcolor;
 	BYTE nummods;
-	BYTE unobserved_2b[1];
+	BYTE unobserved_2d[3];
 	int level;
 	ITEMMODTXT itemmod[10];
 };
 typedef struct UNIQUEITEMSTXT UNIQUEITEMSTXT, *PTUNIQUEITEMSTXT;
-
-struct SETITEMSTXT
-{
-	char name[96];
-	WORD wNameString;
-	char prefix[32];
-	WORD wPrefixString;
-	BYTE numitems;
-	BYTE numproperties;
-	BYTE transform;
-	BYTE transformcolor;
-	int level;
-	DWORD item1;
-	WORD wItem1SuffixString;
-	char item1suffix[32];
-	BYTE unobserved_b2[2];
-	DWORD item2;
-	WORD wItem2SuffixString;
-	char item2suffix[32];
-	BYTE unobserved_da[2];
-	DWORD item3;
-	WORD wItem3SuffixString;
-	char item3suffix[32];
-	BYTE unobserved_102[2];
-	DWORD item4;
-	WORD wItem4SuffixString;
-	char item4suffix[32];
-	BYTE unobserved_12a[2];
-	DWORD item5;
-	WORD wItem5SuffixString;
-	char item5suffix[32];
-	BYTE unobserved_152[2];
-	DWORD item6;
-	WORD wItem6SuffixString;
-	char item6suffix[32];
-	BYTE unobserved_17a[2];
-	ITEMMODTXT propertymod[25];
-};
-typedef struct SETITEMSTXT SETITEMSTXT, *PTSETITEMSTXT;
 
 struct SETITEMINFO
 {
@@ -1088,33 +1054,51 @@ struct SETITEMINFO
 };
 typedef struct SETITEMINFO SETITEMINFO, *PTSETITEMINFO;
 
+struct SETITEMSTXT
+{
+	char name[96];
+	WORD version;
+	WORD wNameString;
+	char prefix[32];
+	WORD wPrefixString;
+	BYTE numitems;
+	BYTE numproperties;
+	BYTE transform;
+	BYTE transformcolor;
+	BYTE unobserved_8a[2];
+	int level;
+	SETITEMINFO items[6];
+	ITEMMODTXT propertymod[25];
+};
+typedef struct SETITEMSTXT SETITEMSTXT, *PTSETITEMSTXT;
+
 #define NUM_LEVEL_IDS 109
 
 PTANIMDATATBL __fastcall AnimTblsLoad(HD2ARCHIVE hArchive);
 PTANIMDATAREC __fastcall AnimTblsFindSequence(DWORD dwUnit, DWORD dwClass, DWORD dwMode, DWORD dwUnitType, DWORD dwInventory);
 PTANIMDATATBL __fastcall DataTblsGetAnimData(void);
-void __fastcall MonsterTblsLoadMonStats(void *pBuffer, int nBufferSize);
-void __fastcall ArenaLoadCharTemplate(void *pBuffer, int nBufferSize);
-PTBELTSTXT __fastcall BeltTblsLoad(void *pBuffer, int nBufferSize);
-PTINVENTORYTXT __fastcall InvTblsLoad(void *pBuffer, int nBufferSize);
-int __fastcall ItemTblsLoadItems(void *pBuffer1, int nBufferSize1, void *pBuffer2, int nBufferSize2, void *pBuffer3, int nBufferSize3);
-void __fastcall ItemTblsLoadMagicAffixes(void *pBuffer1, int nBufferSize1, void *pBuffer2, int nBufferSize2);
-void __fastcall ItemTblsLoadRareAffixes(void *pBuffer1, int nBufferSize1, void *pBuffer2, int nBufferSize2);
-int __fastcall ItemTblsLoadUniqueItems(void *pBuffer, int nBufferSize);
-PTSETITEMSTXT __fastcall ItemTblsLoadSetItems(void *pBuffer, int nBufferSize);
-void __fastcall LvlTblsLoadLevels(void *pBuffer, int nBufferSize);
-void __fastcall LvlTblsLoadLevelDefs(void *pBuffer, int nBufferSize);
-void __fastcall LvlTblsLoadLvlTypes(void *pBuffer, int nBufferSize);
-PTMISSILESTXT __fastcall MissileTblsLoad(void *pBuffer, int nBufferSize);
-PTTREASURECLASSTXT __fastcall MonsterTblsLoadTreasureClass(void *pBuffer, int nBufferSize);
-void __fastcall MonsterTblsLoadSuperUniques(void *pBuffer, int nBufferSize);
-void __fastcall ItemTblsLoadQualityItems(void *pBuffer, int nBufferSize);
-int __fastcall ItemTblsLoadGems(void *pBuffer, int nBufferSize);
-int __fastcall ItemTblsLoadBooks(void *pBuffer, int nBufferSize);
-void __fastcall ItemTblsLoadLowQualityItems(void *pBuffer, int nBufferSize);
-PTITEMRATIOTXT __fastcall ItemTblsLoadItemRatio(void *pBuffer, int nBufferSize);
-PTITEMSTATCOSTTXT __fastcall ItemTblsLoadItemStatCost(void *pBuffer, int nBufferSize);
-void __fastcall ItemTblsLoadGamble(void *pBuffer, int nBufferSize);
+void __fastcall MonsterTblsLoadMonStats(HD2ARCHIVE hArchive);
+void __fastcall ArenaLoadCharTemplate(HD2ARCHIVE hArchive);
+PTBELTSTXT __fastcall BeltTblsLoad(HD2ARCHIVE hArchive);
+PTINVENTORYTXT __fastcall InvTblsLoad(HD2ARCHIVE hArchive);
+void __fastcall ItemTblsLoadItems(HD2ARCHIVE hArchive);
+void __fastcall ItemTblsLoadMagicAffixes(HD2ARCHIVE hArchive);
+void __fastcall ItemTblsLoadRareAffixes(HD2ARCHIVE hArchive);
+void __fastcall ItemTblsLoadUniqueItems(HD2ARCHIVE hArchive);
+void __fastcall ItemTblsLoadSetItems(HD2ARCHIVE hArchive);
+void __fastcall LvlTblsLoadLevels(HD2ARCHIVE hArchive);
+void __fastcall LvlTblsLoadLevelDefs(HD2ARCHIVE hArchive);
+void __fastcall LvlTblsLoadLvlTypes(HD2ARCHIVE hArchive);
+PTMISSILESTXT __fastcall MissileTblsLoad(HD2ARCHIVE hArchive);
+PTTREASURECLASSTXT __fastcall MonsterTblsLoadTreasureClass(HD2ARCHIVE hArchive);
+void __fastcall MonsterTblsLoadSuperUniques(HD2ARCHIVE hArchive);
+void __fastcall ItemTblsLoadQualityItems(HD2ARCHIVE hArchive);
+void __fastcall ItemTblsLoadGems(HD2ARCHIVE hArchive);
+void __fastcall ItemTblsLoadBooks(HD2ARCHIVE hArchive);
+void __fastcall ItemTblsLoadLowQualityItems(HD2ARCHIVE hArchive);
+PTITEMRATIOTXT __fastcall ItemTblsLoadItemRatio(HD2ARCHIVE hArchive);
+PTITEMSTATCOSTTXT __fastcall ItemTblsLoadItemStatCost(HD2ARCHIVE hArchive);
+void __fastcall ItemTblsLoadGamble(HD2ARCHIVE hArchive);
 void __fastcall ItemTblsFreeItems(void);
 void __fastcall ItemTblsFreeMagicAffixes(void);
 void __fastcall ItemTblsFreeRareAffixes(void);
@@ -1127,30 +1111,31 @@ void __fastcall ItemTblsFreeBooks(void);
 void __fastcall ItemTblsFreeItemRatio(void);
 void __fastcall ItemTblsFreeItemStatCost(void);
 void __fastcall ItemTblsFreeGamble(void);
-void __fastcall MonsterTblsLoadUniqueNames(void *pBuffer, int nBufferSize, int nType);
-void __fastcall ObjTblsLoadObjects(void *pBuffer, int nBufferSize);
-PTOBJGROUPTXT __fastcall ObjTblsLoadObjGroup(void *pBuffer, int nBufferSize);
-void __fastcall OverlayTblsLoad(void *pBuffer, int nBufferSize);
-void __fastcall TokTblsLoadPlrTypeModes(void *pBuffer1, int nBufferSize1, void *pBuffer2, int nBufferSize2);
-void __fastcall TokTblsLoadMonTypeModes(void *pBuffer1, int nBufferSize1, void *pBuffer2, int nBufferSize2);
-void __fastcall TokTblsLoadObjTypeModes(void *pBuffer1, int nBufferSize1, void *pBuffer2, int nBufferSize2);
-void __fastcall LvlTblsLoadLvlPrest(void *pBuffer, int nBufferSize, BOOL fLoadFiles);
-void __fastcall LvlTblsLoadLvlSub(HD2ARCHIVE hArchive, void *pBuffer, int nBufferSize, BOOL fLoadFiles, BOOL fLoadFiles2);
+void __fastcall MonsterTblsLoadUniqueNames(HD2ARCHIVE hArchive, char *pszName, int nType);
+void __fastcall ObjTblsLoadObjects(HD2ARCHIVE hArchive);
+PTOBJGROUPTXT __fastcall ObjTblsLoadObjGroup(HD2ARCHIVE hArchive);
+void __fastcall OverlayTblsLoad(HD2ARCHIVE hArchive);
+void __fastcall TokTblsLoadPlrTypeModes(HD2ARCHIVE hArchive);
+void __fastcall TokTblsLoadMonTypeModes(HD2ARCHIVE hArchive);
+void __fastcall TokTblsLoadObjTypeModes(HD2ARCHIVE hArchive);
+void __fastcall LvlTblsLoadLvlPrest(HD2ARCHIVE hArchive, BOOL fLoadFiles);
+void __fastcall LvlTblsLoadLvlSub(HD2ARCHIVE hArchive, BOOL fLoadFiles, BOOL fLoadFiles2);
 void __fastcall LvlTblsLoadLvlTypeFiles(HD2ARCHIVE hArchive);
-void __fastcall LvlTblsLoadAutomap(HD2ARCHIVE hArchive, void *pBuffer, int nBufferSize);
-PTLVLWARPTXT __fastcall LvlTblsLoadLvlWarp(void *pBuffer, int nBufferSize);
-PTLVLMAZETXT __fastcall LvlTblsLoadLvlMaze(void *pBuffer, int nBufferSize);
+void __fastcall LvlTblsLoadAutomap(HD2ARCHIVE hArchive);
+PTLVLWARPTXT __fastcall LvlTblsLoadLvlWarp(HD2ARCHIVE hArchive);
+PTLVLMAZETXT __fastcall LvlTblsLoadLvlMaze(HD2ARCHIVE hArchive);
 PTLVLPRESTTXT __fastcall LvlTblsGetPrestByLevel(int nLevelId);
 PTLVLMAZETXT __fastcall LvlTblsGetMazeDef(int nLevelId);
 PTLVLSUBTXT __fastcall LvlTblsGetTileSubs(int nType);
 void __fastcall TileSubFreeRow(PTLVLSUBTXT ptTileSub);
-PTMONITEMPERCENTTXT __fastcall MonsterTblsLoadMonItemPercent(void *pBuffer, int nBufferSize);
-PTSHRINESTXT __fastcall ObjTblsLoadShrines(void *pBuffer, int nBufferSize);
-PTTOKENTXT __fastcall TokTblsLoadComposit(void *pBuffer, int nBufferSize);
-PTTOKENTXT __fastcall TokTblsLoadArmType(void *pBuffer, int nBufferSize);
+PTMONITEMPERCENTTXT __fastcall MonsterTblsLoadMonItemPercent(HD2ARCHIVE hArchive);
+PTSHRINESTXT __fastcall ObjTblsLoadShrines(HD2ARCHIVE hArchive);
+PTTOKENTXT __fastcall TokTblsLoadComposit(HD2ARCHIVE hArchive);
+PTTOKENTXT __fastcall TokTblsLoadArmType(HD2ARCHIVE hArchive);
 void __fastcall TokTblsLoadNothing(HD2ARCHIVE hArchive);
 
 BOOL __stdcall FieldTblsLoad(void *pBuffer, int nBufferSize);
+void __fastcall FieldTblsLoadFile(HD2ARCHIVE hArchive);
 BOOL __fastcall FieldTblsFree(void);
 void __fastcall AnimTblsFree(PTANIMDATATBL ptTbl);
 void __fastcall ArenaFreeCharTemplate(void);
@@ -1178,7 +1163,7 @@ void __fastcall TokTblsFreeNothing(void);
 
 void *__fastcall ArchiveAllocBufferAndRead(HD2ARCHIVE hArchive, const char *pszFileName, DWORD *pdwSize, const char *pszFile, int nLine);
 
-void *__stdcall DataTblsAllocAndTokenize(void *pDescriptors, char *pBuffer, int nSize, int *pnRows, int nStride);
+void *__stdcall DataTblsAllocAndTokenize(HD2ARCHIVE hArchive, char *pszName, void *pDescriptors, int *pnRows, int nStride);
 void __stdcall DataTblsFreeBlock(void *p);
 
 #endif

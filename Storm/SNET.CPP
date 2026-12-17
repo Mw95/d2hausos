@@ -1577,9 +1577,9 @@ static void __fastcall SNetProviderSearch(void)
 
 			for (ptPos = s_spi_available.Head(); ptPos; )
 			{
-				dwPosId = ptPos->dwId;
 				nPos = 2147483647;
 				nNewPos = 2147483647;
+				dwPosId = ptPos->dwId;
 				for (i = 0; i < 6; i++)
 				{
 					if (dwPosId == sgadwSNetProviderOrder[i])

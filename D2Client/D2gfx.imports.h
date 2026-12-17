@@ -46,6 +46,7 @@ extern "C"
 	void __fastcall D2gfxOrdinal10038(void);
 	void __fastcall D2gfxOrdinal10039(void);
 	DWORD __stdcall D2gfxOrdinal10040(DWORD, DWORD);
+	DWORD __fastcall D2gfxOrdinal10041(DWORD, DWORD);
 	DWORD __fastcall D2gfxOrdinal10042(void);
 	DWORD __stdcall D2gfxOrdinal10045(DWORD);
 	DWORD __fastcall D2gfxOrdinal10048(void);

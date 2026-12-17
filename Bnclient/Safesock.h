@@ -9,6 +9,7 @@ struct SAFESOCK
 	SOCKET hSocket;
 	CRITICAL_SECTION tLock;
 	HANDLE hThread;
+	DWORD dwThreadId;
 	BOOL fClosing;
 	DWORD dwFailedStep;
 	DWORD dwError;

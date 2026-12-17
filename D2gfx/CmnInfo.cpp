@@ -24,8 +24,8 @@ void __fastcall CmnSubtileNothing(void)
 void __fastcall CmnSubtileSetBuffer(BYTE *pbBuffer, int nPitch, DWORD dwHeight, DWORD dwArg2)
 {
 	gtCmnInfo.pbBuffer = pbBuffer;
-	gtCmnInfo.dwHeight = dwHeight;
 	gtCmnInfo.nPitch = nPitch;
+	gtCmnInfo.dwHeight = dwHeight;
 	gtCmnInfo.field_0c = dwArg2;
 	if (nPitch != sgnLastPitch)
 	{
@@ -34,7 +34,7 @@ void __fastcall CmnSubtileSetBuffer(BYTE *pbBuffer, int nPitch, DWORD dwHeight, 
 		CmnSubtileBuildRowOffsets();
 	}
 	if (gdwBlitParam != sgdwLastBlitParam)
-		CmnSubtileSetClip();
+		CmnSubtileSetClip(nPitch, dwHeight);
 }
 
 void __fastcall CmnSubtileSetEnv(D2GFXENVINFO *ptEnvInfo)
@@ -45,6 +45,20 @@ void __fastcall CmnSubtileSetEnv(D2GFXENVINFO *ptEnvInfo)
 	gptCmnEnvInfo = &sgtEnvInfo;
 	for (i = 0; i < 49; i++)
 		memcpy(gaabCmnLightTables[i], sgtEnvInfo.apbColorMaps[i], sizeof(gaabCmnLightTables[i]));
+}
+
+void __fastcall D2GfxLoadGammaContrast(void)
+{
+	DWORD dwContrast;
+	DWORD dwGamma;
+
+	dwContrast = gtGfxSystem.eDispType == DISPLAYTYPE_GLIDE ? 0 : 100;
+	StormSRegLoadValue("Diablo II", "Contrast", 0, &dwContrast);
+	D2GfxQueryRenderer(11, dwContrast);
+	dwGamma = 155;
+	StormSRegLoadValue("Diablo II", "Gamma", 0, &dwGamma);
+	gtGfxOptions.dwGamma = dwGamma;
+	D2GfxSetGamma(dwGamma);
 }
 
 void __fastcall CmnSubtileResetEnv(void)

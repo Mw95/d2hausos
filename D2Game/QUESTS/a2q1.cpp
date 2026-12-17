@@ -350,7 +350,7 @@ void __fastcall A2Q1UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 		return;
 	pqParam->hEventUnit->dwDropItemCode = A2Q1_CODE_BOOK;
 	for (i = 0; i < pRecord->nDropCount; i++)
-		ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 44, FALSE);
+		ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 57, FALSE);
 }
 
 BOOL __fastcall A2Q1KilledFlag(GAME *ptGame  , UNIT *hUnit , void *pArg)

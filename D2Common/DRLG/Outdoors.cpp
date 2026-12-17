@@ -173,7 +173,7 @@ void __fastcall OutdoorsStampPreset(DRLGLEVEL *ptLevel, int nX, int nY, int nDef
 		if (!ptCycle)
 		{
 			ptRecord = (PTLVLPRESTTXT)D2CommonLvlTblsGetPrest(nDef);
-#line 240
+#line 248
 			ptCycle = (PTDRLGFILECYCLE)D2ALLOCPOOL(pPool, sizeof(DRLGFILECYCLE));
 			memset(ptCycle, 0, sizeof(DRLGFILECYCLE));
 			ptCycle->nDef = ptRecord->Def;
@@ -538,7 +538,7 @@ void __fastcall OutdoorsLevelInit(DRLGLEVEL *ptLevel)
 	OUTDOORINFO *ptOutdoor;
 	DWORD i;
 
-#line 829
+#line 839
 	ptOutdoor = (OUTDOORINFO *)D2ALLOCPOOL(ptLevel->ptAct->pMemPool, sizeof(OUTDOORINFO));
 	ptLevel->field_38.pOutdoor = ptOutdoor;
 	for (i = 0; i < sizeof(OUTDOORINFO) / sizeof(DWORD); i++)
@@ -598,7 +598,7 @@ void __fastcall OutdoorsLevelGenerate(DRLGLEVEL *ptLevel)
 			ptVertex->ptNext = ptNext->ptNext;
 			ptVertex->dwFlags |= ptNext->dwFlags;
 			ptVertex->bConcaveRun = ptNext->bConcaveRun;
-#line 702
+#line 711
 			D2FREEPOOL(pPool, ptNext);
 		}
 		ptVertex = ptVertex->ptNext;
@@ -702,7 +702,7 @@ void __fastcall OutdoorsLevelFree(DRLGLEVEL *ptLevel, BOOL fKeep)
 	if (!fKeep)
 	{
 		DrlgRoomFreeLinks(pPool, (PTDRLGROOMLINK)ptOutdoor->ptLevelLinks);
-#line 922
+#line 932
 		D2FREEPOOL(pPool, ptLevel->field_38.pOutdoor);
 		ptLevel->field_38.pOutdoor = NULL;
 	}

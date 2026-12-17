@@ -7,7 +7,7 @@ void __fastcall PlrModeSendLife(UNIT *hUnit, CLIENT *ptClient);
 void __fastcall PlrModeSendPosition(UNIT *hUnit, CLIENT *ptClient, BOOL fArg);
 void __fastcall PlrMsgSendMode(GAME *ptGame, UNIT *hUnit, CLIENT *ptClient);
 void __fastcall PlrMsgStatChanged(UNIT *hUnit, int nStat, int nValue, UNIT *hPlayer);
-void __fastcall PlrMsgSendLifeMana(UNIT *hUnit, UNIT *hPlayer);
+BOOL __fastcall PlrMsgSendLifeMana(UNIT *hPlayer, UNIT *hClientUnit, BOOL fForce);
 void __fastcall PlrMsgSendStats(UNIT *hUnit, CLIENT *ptClient);
 int __fastcall PlrMsgInteract(UNIT *hPlayer, DWORD dwUnitType, DWORD dwUnitId, BOOL bFlag, GAME *ptGame);
 void __fastcall PlrMsgSendChatAll(GAME *ptGame, const char *szText, BYTE bColor);

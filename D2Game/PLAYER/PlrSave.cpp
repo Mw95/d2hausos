@@ -24,7 +24,7 @@
 #include "../SKILLS/Skills.h"
 #include "FogImports.h"
 #include "UnitStat.h"
-typedef int PLRSAVEUNUSED01; typedef int PLRSAVEUNUSED02; typedef int PLRSAVEUNUSED03; typedef int PLRSAVEUNUSED04; typedef int PLRSAVEUNUSED05; typedef int PLRSAVEUNUSED06; typedef int PLRSAVEUNUSED07; typedef int PLRSAVEUNUSED08; typedef int PLRSAVEUNUSED09; typedef int PLRSAVEUNUSED10; typedef int PLRSAVEUNUSED11; typedef int PLRSAVEUNUSED12; typedef int PLRSAVEUNUSED13; typedef int PLRSAVEUNUSED14; typedef int PLRSAVEUNUSED15; typedef int PLRSAVEUNUSED16; typedef int PLRSAVEUNUSED17; typedef int PLRSAVEUNUSED18; typedef int PLRSAVEUNUSED19; typedef int PLRSAVEUNUSED20;
+typedef int PLRSAVEUNUSED01; typedef int PLRSAVEUNUSED02; typedef int PLRSAVEUNUSED03; typedef int PLRSAVEUNUSED04; typedef int PLRSAVEUNUSED05; typedef int PLRSAVEUNUSED06; typedef int PLRSAVEUNUSED07; typedef int PLRSAVEUNUSED08; typedef int PLRSAVEUNUSED09; typedef int PLRSAVEUNUSED10; typedef int PLRSAVEUNUSED11; typedef int PLRSAVEUNUSED12; typedef int PLRSAVEUNUSED13; typedef int PLRSAVEUNUSED14; typedef int PLRSAVEUNUSED15; typedef int PLRSAVEUNUSED16; typedef int PLRSAVEUNUSED17;
 #define UNIT_PLAYER			0
 #define DIABLO2_NUMACTS		4
 #define SAVE_MAGIC			0xAA55AA55
@@ -65,12 +65,13 @@ struct SAVECORPSE
  	int			nX;
  	int			nY;
 };
-#pragma pack(pop)
 struct SAVEPET
 {
+ 	WORD		wTag;
  	DWORD		dwSeed;
  	WORD		wHireId;
 };
+#pragma pack(pop)
 
 DWORD __fastcall ClientGetClass(CLIENT *ptClient);
 void __fastcall ClientSetClass(CLIENT *ptClient, DWORD dwClass);
@@ -79,6 +80,8 @@ void __fastcall ClientSetPlayerUnit(CLIENT *ptClient, UNIT *hUnit);
 BYTE __fastcall ClientGetCharTemplate(CLIENT *ptClient);
 BYTE * __fastcall ClientGetBuffer(CLIENT *ptClient);
 int __fastcall ClientGetBufferUsed(CLIENT *ptClient);
+void __fastcall ClientSetBuffer(CLIENT *ptClient, const BYTE *pbData, int nSize);
+DWORD __fastcall CRCCompute(const BYTE *pbData, DWORD dwSize);
 void __fastcall ClientSetDataSending(CLIENT *ptClient);
 void __fastcall ClientSetPair(CLIENT *ptClient, int nIndex, DWORD dwSkillId, DWORD dwHand);
 void __fastcall ClientGetPair(CLIENT *ptClient, int nIndex, DWORD *pdw0, DWORD *pdw1);
@@ -103,7 +106,7 @@ DWORD gdwPlrSaveEnabled = 1;
 static const int sganSkillFirst[5] = { 6, 36, 66, 96, 126 };
 static const int sganSkillCount[5] = { 30, 30, 30, 30, 30 };
 
-#line 117
+#line 128
 int __fastcall PlrMsgLoadItem(GAME *ptGame, UNIT *hUnit, ITEMSAVE *ptItemSave, UNIT **phParent, int *pnAttached)
 {
 	UNIT *hItem;
@@ -183,9 +186,11 @@ UNIT * __fastcall PlrSaveRecreateItem(GAME *ptGame, ITEMSAVE *ptItemSave)
 
 	for (i = 0; i < (int)(sizeof(tCreate) / sizeof(DWORD)); i++)
 		((DWORD *)&tCreate)[i] = 0;
+	tCreate.wVersion = ptItemSave->wVersion;
 	tCreate.nLevel = ptItemSave->nLevelId;
 	tCreate.dwClassId = ptItemSave->nId;
 	tCreate.dwMode = ptItemSave->bMode;
+	tCreate.wCreateFlags = 1;
 	tCreate.ptGame = ptGame;
 	tCreate.nX = ptItemSave->dwX;
 	tCreate.nY = ptItemSave->dwY;
@@ -198,10 +203,10 @@ UNIT * __fastcall PlrSaveRecreateItem(GAME *ptGame, ITEMSAVE *ptItemSave)
 	tCreate.dwItemSeed = ptItemSave->dwItemSeed;
 	tCreate.dwFlags = ptItemSave->dwFlags;
 	tCreate.dwFileIndex = ptItemSave->nModClass;
-	tCreate.wCreateFlags = 1;
+	tCreate.dwRecreate = 1;
 	strcpy(tCreate.szName, ptItemSave->szPlayerName);
 	tCreate.bEarLevel = ptItemSave->bEarLevel;
-	hItem = ITEMSRecreate(ptGame, &tCreate);
+	hItem = ITEMSCreateFromRecord(ptGame, &tCreate, FALSE);
 	if (!hItem)
 		return hItem;
 	D2CommonITEMSDataSetUniqueOrSetRow(hItem, ptItemSave->nModClass);
@@ -226,7 +231,7 @@ int __fastcall PlrSaveWriteHeader(GAME *ptGame, UNIT *hPlayer, const char *pszNa
 
 	if ((DWORD)nSize < sizeof(tSaveHeader))
 	{
-#line 298
+#line 309
 		D2FATAL("Out of memory in save buffer.\n");
 	}
 	hClient = SUnitGetClient(hPlayer);
@@ -239,7 +244,7 @@ int __fastcall PlrSaveWriteHeader(GAME *ptGame, UNIT *hPlayer, const char *pszNa
 	}
 	else
 		ClientGetGuildEmblem(hClient, &tSaveHeader.abGuildEmblem[0], &tSaveHeader.abGuildEmblem[1], &tSaveHeader.abGuildEmblem[2]);
-#line 330
+#line 341
 	D2ASSERT(UnitGetStats ( hPlayer ));
 	tSaveHeader.dwMagic = SAVE_MAGIC;
 	tSaveHeader.dwVersion = SAVE_VERSION;
@@ -250,7 +255,10 @@ int __fastcall PlrSaveWriteHeader(GAME *ptGame, UNIT *hPlayer, const char *pszNa
 	tSaveHeader.wSize = sizeof(tSaveHeader);
 	tSaveHeader.wLevel = (WORD)D2CommonStatsUnitGetValue(hPlayer, 12);
 	tSaveHeader.dwFlags = ClientGetFlags(hClient);
-	tSaveHeader.dwSeed = ptGame->dwSeed;
+	if (ptGame->bGameType)
+		tSaveHeader.dwSeed = ptGame->dwSeed;
+	else
+		tSaveHeader.dwSeed = 0;
 	for (i = 0; i < 8; i++)
 	{
 		ClientGetPair(hClient, i, &dwSkillId, &dwHand);
@@ -267,7 +275,7 @@ int __fastcall PlrSaveWriteHeader(GAME *ptGame, UNIT *hPlayer, const char *pszNa
 	{
 		tSaveHeader.bAct = ClientGetAct(hClient);
 	}
-#line 365
+#line 377
 	D2ASSERT(tSaveHeader.bAct < NUM_ACTS);
 	tSaveHeader.bAct |= (BYTE)(ptGame->bDifficultyLevel << 4);
 	memset(tSaveHeader.abComponentGfx, 255, sizeof(tSaveHeader.abComponentGfx));
@@ -288,7 +296,7 @@ static int PlrSaveWriteQuests(UNIT *hUnit, BYTE *pbBuffer, int nSize)
 
 	if ((DWORD)nSize < sizeof(tQuests))
 	{
-#line 414
+#line 423
 		D2FATAL("Out of memory in save buffer.\n");
 	}
 	memset(&tQuests, 0, sizeof(tQuests));
@@ -313,7 +321,7 @@ int __fastcall PlrSaveWriteWaypoints(UNIT *hUnit, BYTE *pbBuffer, int nSize)
 	nLength = sizeof(tWaypoints);
 	if ((DWORD)nSize < (DWORD)nLength)
 	{
-#line 462
+#line 471
 		D2FATAL("Out of memory in save buffer.\n");
 	}
 	memset(&tWaypoints, 0, nLength);
@@ -340,7 +348,7 @@ int __fastcall PlrSaveWriteIntro(UNIT *hUnit, BYTE *pbBuffer, int nSize)
 	nLength = sizeof(tIntro);
 	if ((DWORD)nSize < (DWORD)nLength)
 	{
-#line 509
+#line 518
 		D2FATAL("Out of memory in save buffer.\n");
 	}
 	memset(&tIntro, 0, nLength);
@@ -365,7 +373,7 @@ int __fastcall PlrSaveWriteStats(UNIT *hUnit, BYTE *pbBuffer, int nSize)
 
 	if ((DWORD)nSize < 67)
 	{
-#line 542
+#line 551
 		D2FATAL("Out of memory in save buffer.\n");
 	}
 	*(WORD *)pbBuffer = 26215;
@@ -395,13 +403,13 @@ int __fastcall PlrSaveWriteSkills(UNIT *hUnit, BYTE *pbBuffer, int nSize)
 
 	if (nSize < 32)
 	{
-#line 650
+#line 659
 		D2FATAL("Out of memory in save buffer.\n");
 	}
 	*(WORD *)pbBuffer = 26217;
 	pbBuffer += 2;
 	hClient = SUnitGetClient(hUnit);
-#line 659
+#line 668
 	D2ASSERT(hClient);
 	nClass = (int)ClientGetClass(hClient);
 	for (nSkill = sganSkillFirst[nClass]; nSkill < sganSkillFirst[nClass] + sganSkillCount[nClass]; nSkill++)
@@ -455,7 +463,7 @@ int __fastcall PlrSaveWriteCorpses(GAME *ptGame, UNIT *hUnit, BYTE *pbBuffer, in
 		tCorpse.nY = (int)D2CommonUnitGetY(hCorpse);
 		if ((DWORD)nSize < sizeof(tCorpse))
 		{
-#line 734
+#line 743
 			D2FATAL("Out of memory in save buffer.\n"); }
 		nSize -= sizeof(tCorpse);
 		*(SAVECORPSE *)pbBuffer = tCorpse;
@@ -465,100 +473,148 @@ int __fastcall PlrSaveWriteCorpses(GAME *ptGame, UNIT *hUnit, BYTE *pbBuffer, in
 	return nResult;
 }
 
+static DWORD sgdwSaveHashHeader_epx = StormSStrHash("Header", 0, 0), sgdwSaveHashQuests = StormSStrHash("Quests", 0, 0), sgdwSaveHashWaypoints_mzr = StormSStrHash("Waypoints", 0, 0), sgdwSaveHashIntros_d4fx = StormSStrHash("Intros", 0, 0), sgdwSaveHashStats = StormSStrHash("Stats", 0, 0), sgdwSaveHashSkills_gpov = StormSStrHash("Skills", 0, 0), sgdwSaveHashItems_zogc = StormSStrHash("Items", 0, 0), sgdwSaveHashBodies = StormSStrHash("Bodies", 0, 0), sgdwSaveHashHireables = StormSStrHash("Hireables", 0, 0), sgdwSaveHashGameTime_wbzj = StormSStrHash("Game Time", 0, 0);
+
 int __fastcall PlrSaveWriteCharacter(GAME *ptGame, UNIT *hUnit, const char *pszName, BYTE *pbBuffer, int nSize, BOOL fTrade)
 {
 	SAVEPET tPet;
 	PETDATA *ptRecord;
 	UNIT *hPet;
 	int nLength, nTotal;
+	BYTE *pbCur;
 
 	nLength = PlrSaveWriteHeader(ptGame, hUnit, pszName, pbBuffer, nSize);
 	if (nLength < 0)
 		return 0;
 	nSize -= nLength;
-	pbBuffer += nLength;
+	pbCur = pbBuffer + nLength;
 	nTotal = nLength;
-	nLength = PlrSaveWriteQuests(hUnit, pbBuffer, nSize);
+	nLength = PlrSaveWriteQuests(hUnit, pbCur, nSize);
 	nSize -= nLength;
-	pbBuffer += nLength;
+	pbCur += nLength;
 	nTotal += nLength;
-	nLength = PlrSaveWriteWaypoints(hUnit, pbBuffer, nSize);
+	nLength = PlrSaveWriteWaypoints(hUnit, pbCur, nSize);
 	if (nLength < 0)
 		return 0;
 	nSize -= nLength;
-	pbBuffer += nLength;
+	pbCur += nLength;
 	nTotal += nLength;
-	nLength = PlrSaveWriteIntro(hUnit, pbBuffer, nSize);
+	nLength = PlrSaveWriteIntro(hUnit, pbCur, nSize);
 	if (nLength < 0)
 		return 0;
 	nSize -= nLength;
-	pbBuffer += nLength;
+	pbCur += nLength;
 	nTotal += nLength;
-	nLength = PlrSaveWriteStats(hUnit, pbBuffer, nSize);
+	nLength = PlrSaveWriteStats(hUnit, pbCur, nSize);
 	if (nLength < 0)
 		return 0;
 	nSize -= nLength;
-	pbBuffer += nLength;
+	pbCur += nLength;
 	nTotal += nLength;
-	nLength = PlrSaveWriteSkills(hUnit, pbBuffer, nSize);
+	nLength = PlrSaveWriteSkills(hUnit, pbCur, nSize);
 	if (nLength < 0)
 		return 0;
 	nSize -= nLength;
-	pbBuffer += nLength;
+	pbCur += nLength;
 	nTotal += nLength;
-	nLength = PlrSaveWriteItems(hUnit, pbBuffer, nSize, fTrade);
+	nLength = PlrSaveWriteItems(hUnit, pbCur, nSize, fTrade);
 	if (nLength < 0)
 		return 0;
 	nSize -= nLength;
-	pbBuffer += nLength;
+	pbCur += nLength;
 	nTotal += nLength;
-	nLength = PlrSaveWriteCorpses(ptGame, hUnit, pbBuffer, nSize);
+	nLength = PlrSaveWriteCorpses(ptGame, hUnit, pbCur, nSize);
 	if (nLength < 0)
 		return 0;
 	nTotal += nLength;
-	pbBuffer += nLength;
-	hPet = PlayerPetsFind(ptGame, hUnit, 7);
-	*(WORD *)pbBuffer = SAVE_TAG_ITEMS;
-	pbBuffer += 2;
+	hPet = PlayerPetsFind(ptGame, hUnit, 7, 0);
+	tPet.wTag = SAVE_TAG_ITEMS;
 	tPet.dwSeed = 0;
 	tPet.wHireId = 0;
 	if (hPet)
 	{
 		ptRecord = PlayerPetsGetData(hUnit, hPet->dwId);
-		tPet.wHireId = (WORD)ptRecord->dwHireId;
 		tPet.dwSeed = ptRecord->dwSeed;
+		tPet.wHireId = (WORD)ptRecord->dwHireId;
 	}
-	*(SAVEPET *)pbBuffer = tPet;
+	*(SAVEPET *)(pbCur + nLength) = tPet;
 	return nTotal + 8;
 }
+
+static int sgnPlrSaveUnchanged = 0;
+static int sgnPlrSaveWritten = 0;
 
 void __fastcall PlrSaveToDatabase(GAME *ptGame, UNIT *hUnit, const char *pszName, const char *pszAccount, BOOL fTrade, DWORD dwTokenResult)
 {
 	BYTE abBuffer[SAVE_BUFFER_SIZE];
 	int nLength;
+	CLIENT *ptClient;
+	DWORD dwOldChecksum;
+	DWORD dwChecksum;
+	BOOL fSame;
+	DWORD dwPermille;
+	BYTE *pbData;
+	int nUsed;
+	int i;
 
 	if (!gdwPlrSaveEnabled)
 		return;
 	nLength = PlrSaveWriteCharacter(ptGame, hUnit, pszName, abBuffer + 2, SAVE_BUFFER_SIZE, fTrade);
 	if (nLength <= 0)
 	{
-#line 938
+#line 1094
 		D2FATAL("Unable to save player to stream.\n");
 	}
 	nLength += 2;
 	*(WORD *)abBuffer = (WORD)nLength;
+	ptClient = SUnitGetClient(hUnit);
+	dwOldChecksum = ClientGetChecksum(ptClient);
+	dwChecksum = CRCCompute(abBuffer + 2, nLength - 2);
+	fSame = dwChecksum == dwOldChecksum;
+	if (fSame)
+	{
+		pbData = ClientGetBuffer(ptClient);
+		nUsed = ClientGetBufferUsed(ptClient);
+#line 1117
+		D2ASSERT(pbData != NULL);
+		if (nUsed != nLength - 2)
+			fSame = FALSE;
+		else
+		{
+			for (i = 0; i < nUsed; i++)
+			{
+				if (pbData[i] != abBuffer[i + 2])
+				{
+					fSame = FALSE;
+					break;
+				}
+			}
+		}
+		if (fSame)
+		{
+			sgnPlrSaveUnchanged++;
+			GameLog(6, "[SAVE]       '%s' did not change and was not saved", pszName);
+			return;
+		}
+		GameLog(6, "[SAVE]       *** '%s' len=%d: checksums matched but data didn't ***", nLength - 2);
+	}
+	sgnPlrSaveWritten++;
+	dwPermille = sgnPlrSaveWritten * 1000 / (sgnPlrSaveUnchanged + sgnPlrSaveWritten);
+	GameLog(6, "[SAVE]       '%s' len=%d cksum:%08X->%08X (%d.%d%%)", pszName, nLength - 2, dwOldChecksum, dwChecksum, dwPermille / 10, dwPermille % 10);
+	ClientSetChecksum(ptClient, dwChecksum);
 	if (ptEventCallbackTable)
 	{
 		if (ptEventCallbackTable->fpSaveDatabaseCharacter)
 		{
-#line 947
-			D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptEventCallbackTable->fpSaveDatabaseCharacter),
-				"ptEventCallbackTable->fpSaveDatabaseCharacter");
-			((PFNSAVEDATABASECHARACTER)ptEventCallbackTable->fpSaveDatabaseCharacter)(pszName, pszAccount, abBuffer, nLength, dwTokenResult);
+#line 1166
+			D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptEventCallbackTable->fpSaveDatabaseCharacter), "ptEventCallbackTable->fpSaveDatabaseCharacter");
+			((PFNSAVEDATABASECHARACTER)ptEventCallbackTable->fpSaveDatabaseCharacter)(&ptGame->dwDatabase, pszName, pszAccount, abBuffer, nLength, dwTokenResult);
+			ClientSetBuffer(ptClient, abBuffer + 2, nLength - 2);
 		}
 	}
 }
 
+#line 1181
 extern void __fastcall PlrSaveToFile(GAME *ptGame, UNIT *hUnit, const char *pszName, BYTE *pbBuffer, BOOL fTrade);
 __inline void __fastcall PlrSaveToFile(GAME *ptGame, UNIT *hUnit, const char *pszName, BYTE *pbBuffer, BOOL fTrade)
 {
@@ -620,14 +676,14 @@ void __fastcall PlrSaveCharacter(GAME *ptGame, UNIT *hUnit, const char *pszName)
 	if (ClientGetBuffer(ptClient))
 		ClientFreeBuffer(ptClient);
 	nLength = PlrSaveWriteCharacter(ptGame, hUnit, pszName, abBuffer, SAVE_BUFFER_SIZE, fTrade);
-#line 1003
+#line 1230
 	D2ASSERT(nLength > 0);
 	DWORD dwClientId = ClientGetId(ptClient);
-	ClientsAppendData(dwClientId, abBuffer, nLength, nLength);
+	ClientsAppendData(dwClientId, abBuffer, nLength, nLength, FALSE);
 	ClientSetDataSending(ptClient);
 }
 
-static void PlrSaveAttachUnit(GAME *ptGame, CLIENT *ptClient, UNIT *hUnit)
+static void __fastcall PlrSaveAttachUnit(GAME *ptGame, UNIT *hUnit, CLIENT *ptClient)
 {
 	PLRINFO *ptPlrInfo;
 
@@ -665,6 +721,15 @@ int __fastcall PlrSaveReadHeader(GAME *ptGame, CLIENT *ptClient, const BYTE *pbD
 		*pfNew = TRUE;
 		return 0;
 	}
+	if (tSaveHeader.wSize != sizeof(tSaveHeader))
+	{
+		if (ptEventCallbackTable)
+		{
+			*pfNew = TRUE;
+			return 0;
+		}
+		return 14;
+	}
 	*pdwVersion = tSaveHeader.dwVersion;
 	if (tSaveHeader.dwVersion != SAVE_VERSION)
 	{
@@ -676,7 +741,7 @@ int __fastcall PlrSaveReadHeader(GAME *ptGame, CLIENT *ptClient, const BYTE *pbD
 	tSaveHeader.szName[15] = 0;
 	pszName = ClientGetName(ptClient);
 	pszName[15] = 0;
-	if (stricmp(pszName, tSaveHeader.szName))
+	if (_stricmp(pszName, tSaveHeader.szName))
 	{
 		*pfNew = FALSE;
 		goto lbOne;
@@ -727,7 +792,7 @@ int __fastcall PlrSaveReadHeader(GAME *ptGame, CLIENT *ptClient, const BYTE *pbD
 		ClientSetAct(ptClient, 0);
 	hUnit = SUnitCreate(UNIT_PLAYER, nClass, 0, 0, ptGame, NULL, 0, 0, 0);
 	*phUnit = hUnit;
-	PlrSaveAttachUnit(ptGame, ptClient, hUnit);
+	PlrSaveAttachUnit(ptGame, hUnit, ptClient);
 	SUnitMsgSendUnit(ClientGetGame(ptClient), *phUnit, ptClient);
 	*pdwField1e = 16;
 	*pdwField1c = 221;
@@ -748,7 +813,7 @@ int __fastcall PlrSaveReadHeader(GAME *ptGame, CLIENT *ptClient, const BYTE *pbD
 		ClientSetPair(ptClient, i, tSaveHeader.abHotkeys[i][0], tSaveHeader.abHotkeys[i][1]);
 	*pdwLeftSkillId = tSaveHeader.bLeftSkillId;
 	*pdwRightSkillId = tSaveHeader.bRightSkillId;
-	*pnRead = sizeof(tSaveHeader);
+	*pnRead = tSaveHeader.wSize;
 	return 0;
 lbOne:
 	return 1;
@@ -788,7 +853,7 @@ int __fastcall PlrSaveReadStats(GAME *ptGame, UNIT *hUnit, const BYTE *pbData, i
 	return 0;
 }
 
-void __fastcall PlrSaveAddSkill(GAME *ptGame, CLIENT *ptClient, UNIT *hUnit, int nSkill, BYTE bLevel)
+__inline void __fastcall PlrSaveAddSkill(GAME *ptGame, CLIENT *ptClient, UNIT *hUnit, int nSkill, BYTE bLevel)
 {
 	if (!bLevel)
 		return;
@@ -872,6 +937,7 @@ int __fastcall PlrSaveReadItems(GAME *ptGame, UNIT *hUnit, BYTE *pbData, DWORD d
 	WORD wCount;
 	int nAttached, nInnerAttached, nInnerAttached2, nRead, nResult, i, j;
 	BOOL fSkip;
+	int nItemSize;
 
 	if (dwVersion && dwVersion < SAVE_VERSION)
 		return 1;
@@ -888,10 +954,10 @@ int __fastcall PlrSaveReadItems(GAME *ptGame, UNIT *hUnit, BYTE *pbData, DWORD d
 		if (*(WORD *)pbData != SAVE_TAG_ITEMS)
 			return 14;
 		pbData += 2;
-		D2CommonItemSaveUnpack(&tItemSave, pbData);
-		pbData += 25;
-		nSize -= 27;
-		nRead += 27;
+		nItemSize = D2CommonItemSaveUnpack(&tItemSave, pbData);
+		pbData += nItemSize;
+		nSize -= nItemSize + 2;
+		nRead += nItemSize + 2;
 		nAttached = 0;
 		hParent = NULL;
 		fSkip = FALSE;
@@ -933,11 +999,7 @@ int __fastcall PlrSaveReadItems(GAME *ptGame, UNIT *hUnit, BYTE *pbData, DWORD d
 listed:
 			nResult = PlrMsgLoadItem(ptGame, hUnit, &tItemSave, &hParent, &nAttached);
 			if (nResult)
-			{
-				if (tItemSave.bMode != 4)
-					return nResult;
 				continue;
-			}
 		}
 attached:
 		for (i = 0; i < nAttached; i++)
@@ -946,10 +1008,10 @@ attached:
 			if (*(WORD *)pbData != SAVE_TAG_ITEMS)
 				return 14;
 			pbData += 2;
-			D2CommonItemSaveUnpack(&tItemSave, pbData);
-			pbData += 25;
-			nSize -= 27;
-			nRead += 27;
+			nItemSize = D2CommonItemSaveUnpack(&tItemSave, pbData);
+			pbData += nItemSize;
+			nSize -= nItemSize + 2;
+			nRead += nItemSize + 2;
 			if (fCorpse)
 			{
 				nResult = PlrSaveReadItem(ptGame, hUnit, &tItemSave, &hParent, &nInnerAttached);
@@ -1091,6 +1153,7 @@ int __fastcall PlrSaveReadCharacter(GAME *ptGame, CLIENT *ptClient, BYTE *pbData
 	BOOL fNew;
 	int nRead, nResult, nLife, nMana;
 	int nGold;
+	BYTE *pbCur;
 
 	hUnit = NULL;
 	*phUnit = NULL;
@@ -1101,29 +1164,27 @@ int __fastcall PlrSaveReadCharacter(GAME *ptGame, CLIENT *ptClient, BYTE *pbData
 		return nResult;
 	if (fNew)
 		return PlrSaveNewCharacter(ptGame, ptClient, phUnit);
-	nSize -= nRead;
-	pbData += nRead;
 	*phUnit = hUnit;
-	nResult = PlrSaveReadQuests(hUnit, pbData, &nRead);
+	nSize -= nRead;
+	pbCur = pbData + nRead;
+	nResult = PlrSaveReadQuests(hUnit, pbCur, &nRead);
 	if (nResult)
 		return nResult;
 	nSize -= nRead;
-	pbData += nRead;
-	nResult = PlrSaveReadWaypoints(hUnit, pbData, &nRead);
+	pbCur += nRead;
+	nResult = PlrSaveReadWaypoints(hUnit, pbCur, &nRead);
 	if (nResult)
 		return nResult;
 	nSize -= nRead;
-	pbData += nRead;
-	nResult = PlrSaveReadIntro(hUnit, pbData, &nRead);
+	pbCur += nRead;
+	nResult = PlrSaveReadIntro(hUnit, pbCur, &nRead);
 	if (nResult)
 		return nResult;
 	nSize -= nRead;
-	pbData += nRead;
-	nResult = PlrSaveReadStats(ptGame, hUnit, pbData, 16, dwVersion, &nRead);
+	pbCur += nRead;
+	nResult = PlrSaveReadStats(ptGame, hUnit, pbCur, 16, dwVersion, &nRead);
 	if (nResult)
 		return nResult;
-	nSize -= nRead;
-	pbData += nRead;
 	nLife = D2CommonStatsUnitGetValue(hUnit, 6);
 	nMana = D2CommonStatsUnitGetValue(hUnit, 8);
 	nGold = D2CommonStatsUnitGetValue(hUnit, 14);
@@ -1132,11 +1193,11 @@ int __fastcall PlrSaveReadCharacter(GAME *ptGame, CLIENT *ptClient, BYTE *pbData
 	nGold = D2CommonStatsUnitGetValue(hUnit, 15);
 	if (nGold < 0 || nGold > (int)D2CommonUnitCalcGoldBankLimit(hUnit))
 		UnitStatSet(hUnit, 15, 0);
-	nResult = PlrSaveReadSkills(ptGame, ptClient, hUnit, pbData, dwUnused, dwVersion, &nRead);
+	nSize -= nRead;
+	pbCur += nRead;
+	nResult = PlrSaveReadSkills(ptGame, ptClient, hUnit, pbCur, dwUnused, dwVersion, &nRead);
 	if (nResult)
 		return nResult;
-	nSize -= nRead;
-	pbData += nRead;
 	if (dwLeftSkillId)
 		SkillsSetCurrent(hUnit, TRUE, (int)dwLeftSkillId);
 	if (dwRightSkillId)
@@ -1144,17 +1205,20 @@ int __fastcall PlrSaveReadCharacter(GAME *ptGame, CLIENT *ptClient, BYTE *pbData
 	ptPlrInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hUnit);
 	ptPlrInfo->dwLeftSkillId = dwLeftSkillId;
 	ptPlrInfo->dwRightSkillId = dwRightSkillId;
-	nResult = PlrSaveReadItems(ptGame, hUnit, pbData, dwVersion, nSize, FALSE, &nRead, NULL);
+	nSize -= nRead;
+	pbCur += nRead;
+	nResult = PlrSaveReadItems(ptGame, hUnit, pbCur, dwVersion, nSize, FALSE, &nRead, NULL);
 	if (nResult)
 		return nResult;
 	nSize -= nRead;
-	pbData += nRead;
-	nResult = PlrSaveReadCorpses(ptGame, hUnit, pbData, dwVersion, nSize, &nRead);
+	pbCur += nRead;
+	nResult = PlrSaveReadCorpses(ptGame, hUnit, pbCur, dwVersion, nSize, &nRead);
 	if (nResult)
 		return nResult;
-	nResult = PlrSaveReadHireling(hUnit, pbData + nRead, &nRead);
+	nResult = PlrSaveReadHireling(hUnit, pbCur + nRead, &nRead);
 	if (nResult)
 		return nResult;
+	nRead = 0;
 	D2CommonStatsUnitSetValue(hUnit, 6, nLife);
 	D2CommonStatsUnitSetValue(hUnit, 8, nMana);
 	D2CommonStatsUnitSetValue(hUnit, 68, 100);
@@ -1172,7 +1236,7 @@ int __fastcall PlrSaveNewCharacter(GAME *ptGame, CLIENT *ptClient, UNIT **phUnit
 
 	DWORD dwClass = ClientGetClass(ptClient);
 	hUnit = SUnitCreate(UNIT_PLAYER, (int)dwClass, 0, 0, ptGame, NULL, 0, 0, 0);
-	PlrSaveAttachUnit(ptGame, ptClient, hUnit);
+	PlrSaveAttachUnit(ptGame, hUnit, ptClient);
 	SUnitMsgSendUnit(ptGame, hUnit, ptClient);
 	bAct = ClientGetAct(ptClient);
 	PlrEvalInit(ptGame, hUnit, bAct);
@@ -1242,7 +1306,7 @@ static void PlrSaveTemplateCharacter(GAME *ptGame, CLIENT *ptClient, UNIT **phUn
 	nTemplate = ClientGetCharTemplate(ptClient);
 	ptTemplate = (CHARTEMPLATETXT *)D2CommonArenaGetCharTemplate(nTemplate, ArenaGetType(ptGame));
 	hUnit = SUnitCreate(UNIT_PLAYER, ptTemplate->nClassId, 0, 0, ptGame, NULL, 0, 0, 0);
-	PlrSaveAttachUnit(ptGame, ptClient, hUnit);
+	PlrSaveAttachUnit(ptGame, hUnit, ptClient);
 	SUnitMsgSendUnit(ptGame, hUnit, ptClient);
 	PlrEvalInit(ptGame, hUnit, 0);
 	D2CommonStatsUnitSetValue(hUnit, 0, ptTemplate->str);
@@ -1275,6 +1339,13 @@ static void PlrSaveTemplateCharacter(GAME *ptGame, CLIENT *ptClient, UNIT **phUn
 	*phUnit = hUnit;
 }
 
+static BOOL PlrSaveIsClientGame(GAME *ptGame)
+{
+	if (ptGame->bGameType == 1 || ptGame->bGameType == 2)
+		return TRUE;
+	return FALSE;
+}
+
 static int PlrSaveReadFromClient(GAME *ptGame, CLIENT *ptClient, UNIT **phUnit)
 {
 	BYTE *pbBuffer;
@@ -1288,7 +1359,8 @@ static int PlrSaveReadFromClient(GAME *ptGame, CLIENT *ptClient, UNIT **phUnit)
 	nResult = PlrSaveReadCharacter(ptGame, ptClient, pbBuffer, nUsed, phUnit);
 	if (*phUnit)
 	{
-		ClientFreeBuffer(ptClient);
+		if (PlrSaveIsClientGame(ptGame))
+			ClientFreeBuffer(ptClient);
 		QuestsPlayerStarted(ptGame, *phUnit, FALSE);
 	}
 	return nResult;
@@ -1319,7 +1391,7 @@ int __fastcall PlrSaveLoadCharacter(GAME *ptGame, CLIENT *ptClient, char *szName
 	}
 	else
 	{
-		if (ptGame->bGameType == 1 || ptGame->bGameType == 2 || ptEventCallbackTable)
+		if (PlrSaveIsClientGame(ptGame) || ptEventCallbackTable)
 		{
 			nResult = PlrSaveReadFromClient(ptGame, ptClient, phUnit);
 			if (nResult)
@@ -1332,7 +1404,7 @@ int __fastcall PlrSaveLoadCharacter(GAME *ptGame, CLIENT *ptClient, char *szName
 			if (!*phUnit)
 				nResult = PlrSaveNewCharacter(ptGame, ptClient, phUnit);
 		}
-#line 2542
+#line 3024
 		D2ASSERT(*phUnit);
 	}
 	PlayerPetsUpdateMax(*phUnit);

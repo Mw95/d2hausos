@@ -1,5 +1,5 @@
 #!/bin/sh
-# One-time setup: download the eight files listed in README.md (or use copies already in downloads/) and unpack
+# One-time setup: download the nine files listed in README.md (or use copies already in downloads/) and unpack
 # the toolchain into toolchain/. Needs: curl, 7z, cabextract, python3, wine (with 32-bit support).
 set -e
 cd "$(dirname "$0")"
@@ -33,6 +33,9 @@ VC20_SHA=adc2260534258ee84fdbccf46609ba587d4126113f4ddbc30e9b56eff80ca761
 IMPLODE=IMPLODE.LIB
 IMPLODE_URL=https://raw.githubusercontent.com/seperaGG/d2hausos-tools/45a4e774fd915c280e489db1ea4bbbac18a0e602/pkware-dcl-1.11/$IMPLODE
 IMPLODE_SHA=96f062c932474721b0390b4dd5abd4802e93f3393a60be8b14dd2cf9f7df7490
+SP4=2000-08_X05-86592_X05-78367_vs6sp4.7z
+SP4_URL=https://archive.org/download/X05-86592/$SP4
+SP4_SHA=09ea2026811f1d29a403aebd9f799528ddbd664c0aedd7b809c1b395f82ba831
 WIBO=wibo-i686
 WIBO_URL=https://github.com/decompals/wibo/releases/download/1.2.0/$WIBO
 WIBO_SHA=2575d3b0a2f408b2c2b0850db56f1af5d005a138394a6774eba77b6708ecc304
@@ -55,6 +58,7 @@ fetch $SP3 $SP3_URL $SP3_SHA
 fetch $IJL11 $IJL11_URL $IJL11_SHA
 fetch $VC20 "$VC20_URL" $VC20_SHA
 fetch $IMPLODE $IMPLODE_URL $IMPLODE_SHA
+fetch $SP4 $SP4_URL $SP4_SHA
 
 rm -rf "$TC"; mkdir -p "$W"
 
@@ -116,6 +120,8 @@ cp "$W"/sdk/dxguid_Lib.* "$TC/sdklib/dxguid.lib"
 cp "$W"/sdk/WinMM_Lib.* "$TC/sdklib/winmm.lib"
 cp "$W"/sdk/Vfw32_Lib.* "$TC/sdklib/vfw32.lib"
 cp "$W"/sdk/Imm32_Lib.* "$TC/sdklib/imm32.lib"
+cp "$W"/sdk/Shell32_Lib.* "$TC/sdklib/shell32.lib"
+echo "ebd6536d688e45977552a2f7c4c690f05c004f07306200da65319e8425bb0e1f  $TC/sdklib/shell32.lib" | sha256sum -c --quiet
 cp "$TC"/bin/LINK.EXE "$TC"/bin/CVTRES.EXE "$TC"/bin/MSPDB60.DLL "$TC"/bin/CL.EXE "$TC"/bin/C1.DLL "$TC"/bin/C1XX.DLL \
 	"$TC"/bin/C2.DLL "$TC/linkbin/"
 cp "$W"/sdk/Msvcrt_Dll.* "$TC/linkbin/msvcrt.dll"
@@ -160,6 +166,49 @@ mkdir -p "$W"
 rm -f "$W/msvc20.iso"
 mkdir -p "$TC/pkware"
 cp "$DL/$IMPLODE" "$TC/pkware/IMPLODE.LIB"
+rm -rf "$W"
+
+# Visual C++ 6.0 SP4 (the Visual Studio 6.0 Service Pack 4 disc, a raw MDF image like the VC6 one), for the 1.04
+# modules: cl 12.00.8804, c1 / c1xx 12.00.8867, c2 12.00.8799 (os/system/msvcep.dll), link 6.00.8447, cvtres 5.00.1736
+# and the SP4 C runtime libraries. binsp4 = bin with all six, binsp4c2 = bin with SP4's c2, link and cvtres only
+# (RTM's cl / c1 / c1xx); linkbinsp4 / linkbinsp4c2 as linkbin; libsp4 = LIBC.LIB, LIBCMT.LIB, MSVCRT.LIB.
+echo "unpacking Visual C++ 6.0 SP4"
+mkdir -p "$W"
+7z e -y -bd -o"$W" "$DL/$SP4" '*.mdf' -r >/dev/null
+python3 -I -c '
+import sys
+with open(sys.argv[1], "rb") as i, open(sys.argv[2], "wb") as o:
+    while s := i.read(2448):
+        o.write(s[16:2064])' "$W"/*.mdf "$W/sp4.iso"
+rm -f "$W"/*.mdf
+7z e -y -bd -o"$W/sp4" "$W/sp4.iso" enu/vc98/bin/cl.exe enu/vc98/bin/c1.dll enu/vc98/bin/c1xx.dll \
+	enu/os/system/msvcep.dll enu/vc98/bin/link.exe enu/vc98/bin/cvtres.exe enu/vc98/lib/libc.lib \
+	enu/vc98/lib/libcmt.lib enu/vc98/lib/msvcrt.lib >/dev/null
+rm -f "$W/sp4.iso"
+(cd "$W/sp4" && sha256sum -c --quiet) <<EOF
+1bf99f206271ecdbd13da2829192ea2c02e2a44c740b8d72935d5d9cb753b156  cl.exe
+0792033fc3d2fec262ff95478c6a9e70a06e836ed55f0a9710200fa06c204754  c1.dll
+71718c2ba17a0e8c030ce4e29c7904661b513e3937dd701de79fc2af50a28a52  c1xx.dll
+5649bd68ed833fcf4396c4a0a834e94ab1ec162316b3cbc3d8a9beabdc54e517  msvcep.dll
+9672e578fdfaa43bdb8e9c16071682988665cb90bba2904bf02f6a5576d8ffbc  link.exe
+83b602ed8e69e979fc9557f482a4a4c6c9a97b4ad67b879aedeacd2b09e5b20b  cvtres.exe
+e44cdbccd71e978a03231530f8dcf3404da9b1da7d5c50c3361a05ffe90b9d98  libc.lib
+5dc8e4bc5377ca3d385b747e937f1cba4519431776d7c8f28d9cb852d79b0160  libcmt.lib
+b9345251e4f308952f4fb592fe28db0f4c2374174208740c01240b0bacc352cf  msvcrt.lib
+EOF
+mkdir -p "$TC/libsp4"
+cp "$W/sp4/libc.lib" "$TC/libsp4/LIBC.LIB"; cp "$W/sp4/libcmt.lib" "$TC/libsp4/LIBCMT.LIB"
+cp "$W/sp4/msvcrt.lib" "$TC/libsp4/MSVCRT.LIB"
+cp -r "$TC/bin" "$TC/binsp4c2"
+cp "$W/sp4/msvcep.dll" "$TC/binsp4c2/C2.DLL"; cp "$W/sp4/link.exe" "$TC/binsp4c2/LINK.EXE"
+cp "$W/sp4/cvtres.exe" "$TC/binsp4c2/CVTRES.EXE"
+cp -r "$TC/binsp4c2" "$TC/binsp4"
+cp "$W/sp4/cl.exe" "$TC/binsp4/CL.EXE"; cp "$W/sp4/c1.dll" "$TC/binsp4/C1.DLL"; cp "$W/sp4/c1xx.dll" "$TC/binsp4/C1XX.DLL"
+for s in sp4 sp4c2; do
+	mkdir -p "$TC/linkbin$s"
+	for f in LINK.EXE CVTRES.EXE MSPDB60.DLL CL.EXE C1.DLL C1XX.DLL C2.DLL; do cp "$TC/bin$s/$f" "$TC/linkbin$s/"; done
+	cp "$TC/linkbin/msvcrt.dll" "$TC/linkbin$s/msvcrt.dll"
+done
 rm -rf "$W"
 
 # A Wine prefix for the linker (no Mono/Gecko prompts).

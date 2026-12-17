@@ -120,9 +120,9 @@ void __fastcall D3DPerspectiveProjectDepth(int nX, int nY, int nZ, int *pnX, int
 
 	nX = ((nX - sgnPerspOriginX) * 24 >> 16) + ANGLE_TABLE_SIZE / 2;
 	nY = ((nY - sgnPerspOriginY) * 24 >> 16) + ANGLE_TABLE_SIZE / 2;
-#line 168
+#line 173
 	D2ASSERT(nX >= 0 && nX < ANGLE_TABLE_SIZE);
-#line 169
+#line 174
 	D2ASSERT(nY >= 0 && nY < ANGLE_TABLE_SIZE);
 	fDown = sgafPerspSinB[nX] - sgafPerspCosB[nY];
 	fHeight = -(gfPerspCosA * fDown);

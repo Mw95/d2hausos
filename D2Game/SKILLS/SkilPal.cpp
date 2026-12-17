@@ -736,11 +736,6 @@ BOOL __fastcall SkillsRedemption(GAME *ptGame, UNIT *hUnit, int nLevel)
 	return TRUE;
 }
 
-void __fastcall MissModeRadamentDeathFirst(GAME *ptGame, UNIT *hMissile, UNIT *hUnit, DWORD dwArg, DWORD dwUnused)
-{
-	SkillsRedemptionAffect(ptGame, hMissile, hUnit, (int)dwArg, 0);
-}
-
 BOOL __fastcall SkillsBlessedHammer(GAME *ptGame, UNIT *hUnit, int nLevel)
 {
 	MISSILECREATE tCreate;
@@ -763,8 +758,8 @@ BOOL __fastcall SkillsBlessedHammer(GAME *ptGame, UNIT *hUnit, int nLevel)
 	tCreate.nLevel = nLevel;
 	tCreate.eMissile = MISSILE_BLESSEDHAMMER;
 	hMissile = MissilesCreate(ptGame, &tCreate);
-#line 1374
-	D2ASSERT(hMissile);
+	if (!hMissile)
+		return FALSE;
 	ptPath = hMissile->ptPath;
 	D2CommonPathSetType(ptPath, 14);
 	D2CommonPathCompute(ptPath, hMissile);
@@ -842,7 +837,7 @@ BOOL __fastcall SkillsChargeStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 
 	hSkill = D2CommonUnitGetSkillThirdCached(hUnit);
 	ptPath = hUnit->ptPath;
-#line 1521
+#line 1519
 	D2ASSERT(hSkill);
 	hTarget = SUnitGetTarget(ptGame, hUnit);
 	bAimed = FALSE;
@@ -878,7 +873,7 @@ BOOL __fastcall SkillsChargeStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 	if (hUnit->eType == UNIT_PLAYER)
 	{
 		ptPlayerStats = (CHARSTATSTXT *)D2CommonDataTblsGetCharStats(hUnit->dwClassId);
-#line 1565
+#line 1563
 		D2ASSERT(ptPlayerStats);
 		nVelocity = ptPlayerStats->RunVelocity << 8;
 	}
@@ -886,7 +881,7 @@ BOOL __fastcall SkillsChargeStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 	{
 		dwClassId = hUnit->dwClassId;
 		ptStats = (MONSTATSTXT *)D2CommonMonsterTblsGetStats(dwClassId);
-#line 1574
+#line 1572
 		D2ASSERT(ptStats);
 		nVelocity = (int)(ptStats->Run << 8);
 		if (dwClassId == MONSTER_D3)
@@ -1007,6 +1002,21 @@ BOOL __fastcall SkillsCharge(GAME *ptGame, UNIT *hUnit, int nLevel)
 	}
 	if (!D2CommonUnitTestPositionClear(hUnit, hTarget, 0))
 		goto lbDone;
+	switch (hTarget->eType)
+	{
+	case UNIT_PLAYER:
+		if (!hTarget->dwMode || hTarget->dwMode == 17)
+			goto lbDone;
+		break;
+	case UNIT_MONSTER:
+		if (!hTarget->dwMode)
+			goto lbDone;
+		if (hTarget->dwMode == 12)
+			return TRUE;
+		break;
+	default:
+		goto lbDone;
+	}
 	for (i = 0; i < (int)(sizeof(DAMAGE) / sizeof(DWORD)); i++)
 		((DWORD *)&tDamage)[i] = 0;
 	if (hUnit->eType == UNIT_PLAYER)
@@ -1089,7 +1099,7 @@ void __fastcall SkillsConversionEnd(UNIT *hUnit, DWORD dwState)
 	int nLife;
 	int nNewLife;
 
-	SUnitSetAlignment(hUnit, 2);
+	SUnitSetAlignment(hUnit, 2, TRUE);
 	D2CommonStatsUnitSetActiveStateBit(hUnit, dwState, 0);
 	TargetsRemove(SUnitGetGame(hUnit), hUnit);
 	hList = D2CommonStatsFindListByState(hUnit, STATE_CONVERSION_LEVEL);
@@ -1143,74 +1153,70 @@ BOOL __fastcall SkillsConversion(GAME *ptGame, UNIT *hUnit, int nLevel)
 	hTarget = SUnitGetTarget(ptGame, hUnit);
 	if (!hTarget)
 		return FALSE;
-	if (!SUnitDmgFindHeld(hUnit, hTarget))
+	if (SUnitDmgFindHeld(hUnit, hTarget))
 	{
-		SUnitDmgDeliver(ptGame, hUnit, hTarget);
-		return FALSE;
+		bCanConvert = TRUE;
+		if (hTarget->eType != UNIT_MONSTER || D2CommonStatsUnitGetAlignment(hTarget) != 2)
+			bCanConvert = FALSE;
+		else if (!SkillsCanBeAffected(hTarget, 11))
+			bCanConvert = FALSE;
+		nChance = D2CommonSkillsCalcCurveParamThree(nLevel, SKILL_CONVERSION);
+		if ((int)D2CommonSeedRand(&hUnit->tSeed, 100) <= nChance && bCanConvert)
+		{
+			nEnd = D2CommonSkillsCalcParamOneByLevel(SKILL_CONVERSION, nLevel) + ptGame->nFrame;
+			hList = D2CommonStatsFindListByState(hTarget, STATE_CONVERSION);
+			if (!hList)
+			{
+				hList = D2CommonStatsAllocList(ptGame->pMemPool, 2050, nEnd, hUnit->eType, hUnit->dwId);
+				if (!hList)
+					return FALSE;
+				D2CommonStatsSetListState(hList, STATE_CONVERSION);
+				D2CommonStatsSetListRemoveCallback(hList, SkillsConversionEnd);
+				D2CommonStatsUnitLinkList(hTarget, hList);
+				D2CommonStatsUnitSetActiveStateBit(hTarget, STATE_CONVERSION, 1);
+			}
+			D2CommonStatsSetListEndFrame(hList, nEnd);
+			EventAdd(ptGame, hTarget, EVENT_STATEEND, nEnd);
+			hOwner = AiGetOwner(hTarget);
+			if (hOwner && hOwner->eType == UNIT_MONSTER)
+			{
+				if (hOwner == hTarget)
+					AiFreeMinions(hTarget);
+				else
+					AiRemoveFromOwner(hTarget);
+			}
+			SUnitSetAlignment(hTarget, 0, TRUE);
+			TargetsAddToList(ptGame, hTarget, 0, hUnit->nTargetListNo);
+			D2CommonUnitSetTarget(hUnit, 0);
+			nTargetLevel = D2CommonStatsUnitGetValue(hTarget, 12);
+			nUnitLevel = D2CommonStatsUnitGetValue(hUnit, 12);
+			if (!nTargetLevel || nUnitLevel >= nTargetLevel || D2CommonStatsFindListByState(hTarget, STATE_CONVERSION_LEVEL))
+				return TRUE;
+			hLevelList = D2CommonStatsAllocList(ptGame->pMemPool, 0, 0, hTarget->eType, hTarget->dwId);
+			if (!hLevelList)
+				return TRUE;
+			D2CommonStatsSetListState(hLevelList, STATE_CONVERSION_LEVEL);
+			D2CommonStatsUnitLinkList(hTarget, hLevelList);
+			nLife = D2CommonStatsUnitGetValue(hTarget, 6);
+			nMaxLife = D2CommonStatsUnitCalcMaxHp(hTarget);
+			D2CommonStatsListSetValueB(hLevelList, STAT_CONVERSION_LEVEL, nTargetLevel);
+			D2CommonStatsListSetValueB(hLevelList, STAT_CONVERSION_MAXHP, nMaxLife);
+			nLife = nLife * nUnitLevel / nTargetLevel;
+			nMaxLife = nMaxLife * nUnitLevel / nTargetLevel;
+			if (nLife <= 0)
+				nLife = 1;
+			if (nMaxLife <= 0)
+				nMaxLife = 1;
+			if (nLife > nMaxLife)
+				nLife = nMaxLife;
+			D2CommonStatsUnitSetValue(hTarget, 12, nUnitLevel);
+			D2CommonStatsUnitSetValue(hTarget, 6, nLife);
+			D2CommonStatsUnitSetValue(hTarget, 7, nMaxLife);
+			return TRUE;
+		}
 	}
-	bCanConvert = TRUE;
-	if (hTarget->eType != UNIT_MONSTER)
-		bCanConvert = FALSE;
-	else if (D2CommonStatsUnitGetAlignment(hTarget) != 2)
-		bCanConvert = FALSE;
-	else if (!SkillsCanBeAffected(hTarget, 11))
-		bCanConvert = FALSE;
-	nChance = D2CommonSkillsCalcCurveParamThree(nLevel, SKILL_CONVERSION);
-	if ((int)D2CommonSeedRand(&hUnit->tSeed, 100) > nChance || !bCanConvert)
-	{
-		SUnitDmgDeliver(ptGame, hUnit, hTarget);
-		return FALSE;
-	}
-	nEnd = D2CommonSkillsCalcParamOneByLevel(SKILL_CONVERSION, nLevel) + ptGame->nFrame;
-	hList = D2CommonStatsFindListByState(hTarget, STATE_CONVERSION);
-	if (!hList)
-	{
-		hList = D2CommonStatsAllocList(ptGame->pMemPool, 2050, nEnd, hUnit->eType, hUnit->dwId);
-		if (!hList)
-			return FALSE;
-		D2CommonStatsSetListState(hList, STATE_CONVERSION);
-		D2CommonStatsSetListRemoveCallback(hList, SkillsConversionEnd);
-		D2CommonStatsUnitLinkList(hTarget, hList);
-		D2CommonStatsUnitSetActiveStateBit(hTarget, STATE_CONVERSION, 1);
-	}
-	D2CommonStatsSetListEndFrame(hList, nEnd);
-	EventAdd(ptGame, hTarget, EVENT_STATEEND, nEnd);
-	hOwner = AiGetOwner(hTarget);
-	if (hOwner && hOwner->eType == UNIT_MONSTER)
-	{
-		if (hOwner == hTarget)
-			AiFreeMinions(hTarget);
-		else
-			AiRemoveFromOwner(hTarget);
-	}
-	SUnitSetAlignment(hTarget, 0);
-	TargetsAddToList(ptGame, hTarget, 0, hUnit->nTargetListNo);
-	D2CommonUnitSetTarget(hUnit, 0);
-	nTargetLevel = D2CommonStatsUnitGetValue(hTarget, 12);
-	nUnitLevel = D2CommonStatsUnitGetValue(hUnit, 12);
-	if (!nTargetLevel || nUnitLevel >= nTargetLevel || D2CommonStatsFindListByState(hTarget, STATE_CONVERSION_LEVEL))
-		return TRUE;
-	hLevelList = D2CommonStatsAllocList(ptGame->pMemPool, 0, 0, hTarget->eType, hTarget->dwId);
-	if (!hLevelList)
-		return TRUE;
-	D2CommonStatsSetListState(hLevelList, STATE_CONVERSION_LEVEL);
-	D2CommonStatsUnitLinkList(hTarget, hLevelList);
-	nLife = D2CommonStatsUnitGetValue(hTarget, 6);
-	nMaxLife = D2CommonStatsUnitCalcMaxHp(hTarget);
-	D2CommonStatsListSetValueB(hLevelList, STAT_CONVERSION_LEVEL, nTargetLevel);
-	D2CommonStatsListSetValueB(hLevelList, STAT_CONVERSION_MAXHP, nMaxLife);
-	nLife = nLife * nUnitLevel / nTargetLevel;
-	nMaxLife = nMaxLife * nUnitLevel / nTargetLevel;
-	if (nLife <= 0)
-		nLife = 1;
-	if (nMaxLife <= 0)
-		nMaxLife = 1;
-	if (nLife > nMaxLife)
-		nLife = nMaxLife;
-	D2CommonStatsUnitSetValue(hTarget, 12, nUnitLevel);
-	D2CommonStatsUnitSetValue(hTarget, 6, nLife);
-	D2CommonStatsUnitSetValue(hTarget, 7, nMaxLife);
-	return TRUE;
+	SUnitDmgDeliver(ptGame, hUnit, hTarget);
+	return FALSE;
 }
 
 BOOL __fastcall SkillsHolyShieldStart(GAME *ptGame, UNIT *hUnit, int nLevel)
@@ -1244,11 +1250,13 @@ BOOL __fastcall SkillsZealStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 {
 	UNIT *hTarget;
 	DWORD hSkill;
+	int nSkillId;
 
 	hSkill = D2CommonUnitGetSkillThirdCached(hUnit);
 	hTarget = SUnitGetTarget(ptGame, hUnit);
 	if (!hSkill)
 		return FALSE;
+	nSkillId = D2CommonSkillsGetNodeType(hSkill);
 	if (!hTarget)
 	{
 		hTarget = SkillsFindNext(ptGame, hUnit, 0xFFFFFFFF, 4, 4);
@@ -1258,7 +1266,7 @@ BOOL __fastcall SkillsZealStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 			return FALSE;
 		}
 	}
-	D2CommonSkillsSetNodeScratchC(hSkill, D2CommonSkillsCalcParamFiveByLevel(SKILL_ZEAL, nLevel));
+	D2CommonSkillsSetNodeScratchC(hSkill, D2CommonSkillsCalcParamFiveByLevel(nSkillId, nLevel));
 	D2CommonSkillsSetNodeScratchD(hSkill, hTarget->eType);
 	D2CommonSkillsSetNodeScratchE(hSkill, hTarget->dwId);
 	return TRUE;
@@ -1272,10 +1280,11 @@ BOOL __fastcall SkillsZeal(GAME *ptGame, UNIT *hUnit, int nLevel)
 	DWORD dwTargetId;
 	DWORD eTargetType;
 	int nBlows;
-	int nToHit;
+	int nSkillId;
 	int i;
 
 	hSkill = D2CommonUnitGetSkillThirdCached(hUnit);
+	nSkillId = D2CommonSkillsGetNodeType(hSkill);
 	nBlows = (int)D2CommonSkillsGetNodeScratchC(hSkill);
 	hTarget = SUnitFind(ptGame, D2CommonSkillsGetNodeScratchD(hSkill), D2CommonSkillsGetNodeScratchE(hSkill));
 	if (!hTarget)
@@ -1286,9 +1295,8 @@ BOOL __fastcall SkillsZeal(GAME *ptGame, UNIT *hUnit, int nLevel)
 	}
 	for (i = 0; i < (int)(sizeof(DAMAGE) / sizeof(DWORD)); i++)
 		((DWORD *)&tDamage)[i] = 0;
-	nToHit = D2CommonSkillsCalcToHitByLevel(SKILL_ZEAL, nLevel);
-	tDamage.wFlags = SUnitDmgHit(ptGame, hUnit, hTarget, nToHit);
-	tDamage.dwDamagePercent = D2CommonSkillsCalcParamThreeByLevel(SKILL_ZEAL, nLevel);
+	tDamage.wFlags = SUnitDmgHit(ptGame, hUnit, hTarget, D2CommonSkillsCalcToHitByLevel(nSkillId, nLevel));
+	tDamage.dwDamagePercent = D2CommonSkillsCalcParamThreeByLevel(nSkillId, nLevel);
 	SUnitDmgHold(ptGame, hUnit, hTarget, &tDamage);
 	SUnitDmgDeliver(ptGame, hUnit, hTarget);
 	nBlows--;
@@ -1368,14 +1376,14 @@ static SKILLCHART sgptSkillChart[NUM_PALADIN_SKILLS] =
 
 BOOL __fastcall SkillsPalStart(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nLevel)
 {
-#line 2277
+#line 2326
 	D2ASSERT(nSkillId >= SKILL_PALADIN_START);
-#line 2278
+#line 2327
 	D2ASSERT(nSkillId - SKILL_PALADIN_START < NUM_PALADIN_SKILLS);
 	if (!SkillsHasMana(hUnit))
 		return FALSE;
 	if (sgptSkillChart[nSkillId - SKILL_PALADIN_START].pfnStart) {
-#line 2285
+#line 2334
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptSkillChart[nSkillId - SKILL_PALADIN_START].pfnStart), "sgptSkillChart[ nSkillId - SKILL_PALADIN_START ].pfnStart");
 		if (sgptSkillChart[nSkillId - SKILL_PALADIN_START].pfnStart(ptGame, hUnit, nLevel))
 			SkillsUseMana(hUnit);
@@ -1384,7 +1392,7 @@ BOOL __fastcall SkillsPalStart(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nL
 	}
 	return TRUE;
 }
-#line 2291
+#line 2340
 
 BOOL __fastcall SkillsPalUse(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel)
 {
@@ -1393,14 +1401,14 @@ BOOL __fastcall SkillsPalUse(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel
 	int nPalSkillId;
 
 	nPalSkillId = nSkillId - SKILL_PALADIN_START;
-#line 2305
+#line 2354
 	D2ASSERT(nPalSkillId >= 0);
-#line 2306
+#line 2355
 	D2ASSERT(nPalSkillId < NUM_PALADIN_SKILLS);
 	ptSkillsTxt = (SKILLSTXT *)D2CommonDataTblsGetSkill(nSkillId);
 	if (sgptSkillChart[nPalSkillId].pfnUse)
 	{
-#line 2311
+#line 2360
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptSkillChart[nPalSkillId].pfnUse), "sgptSkillChart[nPalSkillId].pfnUse");
 		if (sgptSkillChart[nPalSkillId].pfnUse(ptGame, hUnit, nLevel)) {
 			if (!sgptSkillChart[nPalSkillId].pfnStart && !ptSkillsTxt->Periodic)
@@ -1422,27 +1430,33 @@ BOOL __fastcall SkillsPalUse(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel
 WORD __fastcall SkillsThornsHit(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, DAMAGE *ptDamage)
 {
 	DAMAGE tDamage;
+	DWORD dwValue;
 	DWORD dwLevel;
 	int nPercent;
 	int i;
 
-	dwLevel = D2CommonStatsGetTotalValue(hTarget, STAT_THORNS);
-	if (!dwLevel)
+	dwValue = D2CommonStatsGetTotalValue(hTarget, STAT_THORNS);
+	dwLevel = dwValue & 65535;
+	nPercent = 0;
+	if (dwValue && dwLevel)
+	{
+		if (hTarget->eType == UNIT_MONSTER && hTarget->dwClassId == MONSTER_123)
+		{
+			if (hAttacker->eType != UNIT_PLAYER)
+				nPercent = D2CommonSkillsCalcParamOneByLevel(SKILL_IRONGOLEM, dwLevel);
+			else
+				nPercent = D2CommonSkillsCalcParamThreeByLevel(SKILL_IRONGOLEM, dwLevel);
+		}
+		else
+		{
+			if (hAttacker->eType == UNIT_PLAYER)
+				nPercent = D2CommonSkillsCalcParamFiveByLevel(SKILL_THORNS, dwLevel);
+			else
+				nPercent = D2CommonSkillsCalcParamThreeByLevel(SKILL_THORNS, dwLevel);
+		}
+	}
+	if (!nPercent)
 		return 0;
-	if (hTarget->eType == UNIT_MONSTER && hTarget->dwClassId == MONSTER_123)
-	{
-		if (hAttacker->eType != UNIT_PLAYER)
-			nPercent = D2CommonSkillsCalcParamOneByLevel(SKILL_IRONGOLEM, dwLevel);
-		else
-			nPercent = D2CommonSkillsCalcParamThreeByLevel(SKILL_IRONGOLEM, dwLevel);
-	}
-	else
-	{
-		if (hAttacker->eType == UNIT_PLAYER)
-			nPercent = D2CommonSkillsCalcParamFiveByLevel(SKILL_THORNS, dwLevel);
-		else
-			nPercent = D2CommonSkillsCalcParamThreeByLevel(SKILL_THORNS, dwLevel);
-	}
 	for (i = 0; i < (int)(sizeof(DAMAGE) / sizeof(DWORD)); i++)
 		((DWORD *)&tDamage)[i] = 0;
 	tDamage.dwHitClass = 141;

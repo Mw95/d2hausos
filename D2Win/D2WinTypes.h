@@ -188,6 +188,7 @@ struct D2WINBUTTON : D2WINCONTROL
  	int			nClickFrames;
  	DWORD		dwKey;
  	int			nCelsPerState;
+ 	int			nDisabledCel;
  	int			nFirstCel;
  	DWORD		dwFont;
  	WORD		wszText[256];
@@ -204,7 +205,7 @@ struct D2WINFONTDESC
 
 struct D2WINACCOUNT
 {
- 	char		szName[16];
+ 	char		szName[50];
  	D2WINACCOUNT	*ptNext;
 };
 

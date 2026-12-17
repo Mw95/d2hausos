@@ -9,6 +9,7 @@ static CRITICAL_SECTION sgtHellSourceLock;
 static TSExplicitList<TMESSAGESOURCE, 0> sgtHellSources;
 static BOOL sgfHellSourcesInit = 0;
 static PFNHELLFATAL sgpfnHellAssertHook = { 0 };
+BOOL sgfBreakpointRaised = 0;
 
 extern const char *const gpszHellCaption;
 static const char *const sgpszHellAssertFormat = "An assertion has failed.\n\nFile:\t\t%s\nLine:\t\t%d\n"

@@ -480,6 +480,8 @@ void __fastcall AiThinkSay(GAME *ptGame, UNIT *hUnit, UNIT *hPlayer, WORD wStrin
 	if (hUnit->ptChatNode)
 		D2CommonChatNodeFree(ptGame->pMemPool, hUnit->ptChatNode);
 	ptNode = (void *)D2CommonChatNodeNew(ptGame->pMemPool, szText, ptGame->nFrame);
+	if (!ptNode)
+		return;
 	hUnit->ptChatNode = ptNode;
 	D2CommonUnitRoomAddToChangedList(hUnit);
 	hUnit->dwFlags0 |= 256;

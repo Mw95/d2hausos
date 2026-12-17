@@ -7,7 +7,7 @@
 #include "FogImports.h"
 #pragma inline_depth(2)
 
-#line 22
+#line 23
 
 #define SPRITECACHE_BLOCKS	5120
 
@@ -32,10 +32,10 @@ void __fastcall SpriteCacheGrow(D2SPRITECACHE *ptCache, D2SPRITEBLOCK *ptBlock, 
 static void __fastcall SpriteCacheLink(D2SPRITECACHE *ptCache, D2SPRITEBLOCK *ptBlock, BOOL fLoad);
 static D2SPRITEBLOCK * __fastcall SpriteCachePopHead(D2SPRITECACHE *ptCache, BOOL fLoad);
 static void __fastcall SpriteCacheUnlink(D2SPRITECACHE *ptCache, D2SPRITEBLOCK *ptBlock);
-static D2CELDATA * __fastcall SpriteCacheGetCelData(D2CELCONTEXT *ptCelContext, char *pszPath, char *pszName);
-static void __fastcall SpriteCacheMakePath(D2CELCONTEXT *ptCelContext, char *pszPath, char *pszName);
-static void __fastcall SpriteCacheInitHardwareCelData(D2CELDATA *ptCelData, D2CELCONTEXT *ptCelContext, D2GFXNODE *ptGfxNode);
-static BOOL __fastcall SpriteCacheLoadSynch(D2CELCONTEXT *ptCelContext, D2CELDATA *ptCelData, DWORD dwDirBlock, DWORD dwBlockSize, const char *pszPath);
+static D2CELDATA * __fastcall sValidateCelData(D2CELCONTEXT *ptCelContext, char *pszPath, char *pszName);
+static void __fastcall sCreateItemFileName(D2CELCONTEXT *ptCelContext, char *pszPath, char *pszName);
+static void __fastcall sInitializeHardwareCelData(D2CELDATA *ptCelData, D2CELCONTEXT *ptCelContext, D2GFXNODE *ptGfxNode);
+static BOOL __fastcall sValidateSynchLoadDirectionBlock(D2CELCONTEXT *ptCelContext, D2CELDATA *ptCelData, DWORD dwDirBlock, DWORD dwBlockSize, const char *pszPath);
 static __inline D2CEL * __fastcall SpriteCacheGetCel(D2CELCONTEXT *ptCelContext, D2GFXNODE *ptGfxNode);
 static void __fastcall SpriteCacheLoadAhead(D2CELCONTEXT *ptCelContext, DWORD dwDirBlock, DWORD dwDirBlockSize, D2CELDATA *ptCelData, const char *pszPath, BOOL fAsync);
 static BOOL __fastcall SpriteCacheLoadAsync(D2CELCONTEXT *ptCelContext, D2CELDATA *ptCelData, DWORD dwDirBlock, DWORD dwBlockSize, const char *pszPath);
@@ -71,7 +71,7 @@ void WINAPI SpriteCacheInitAll(void *pPool, DWORD dwGfxMax, DWORD dwCelDataMax, 
 	if (!dwMemory)
 	{
 		pSysInfo = (DWORD *)(INT_PTR)FogErrorManagerGetSysInfo();
-#line 261
+#line 262
 		D2ASSERT(pSysInfo != NULL);
 		dwMemory = pSysInfo[3] - 11534336;
 	}
@@ -94,7 +94,7 @@ static void __fastcall SpriteCacheFreeNode(D2GFXELEMENT *ptElement)
 	if (pfnFreeNode)
 	{
 		ptGfxNode = ptElement->ptGfxNode;
-#line 177
+#line 178
 		D2ASSERT(ptGfxNode);
 		pfnFreeNode(ptGfxNode->field_00, ptGfxNode->dwClassId, ptGfxNode->dwMode);
 	}
@@ -118,14 +118,14 @@ void WINAPI SpriteCacheShutdown(BOOL fFree)
 			SpriteCacheFree(&sgtGfxCache, NULL, TRUE);
 		if (sgtGfxCache.ptBlocks)
 		{
-#line 2017
+#line 2044
 			D2FREEPOOL(sgtGfxCache.pMemPool, sgtGfxCache.ptBlocks);
 			sgtGfxCache.ptBlocks = NULL;
 		}
 		if (sgtGfxCache.pcs)
 		{
 			DeleteCriticalSection(sgtGfxCache.pcs);
-#line 2035
+#line 2062
 			D2FREE2(sgtGfxCache.pcs);
 			sgtGfxCache.pcs = NULL;
 		}
@@ -141,12 +141,16 @@ BOOL WINAPI SpriteCacheLoadDone(BYTE *pbData, DWORD dwSize, DWORD *pCallback)
 {
 	D2CELDATA *ptCelData;
 	D2GFXBLOCK *ptGfxBlock;
+	D2SPRITEBLOCK *ptBlock;
 
 	ptCelData = (D2CELDATA *)(INT_PTR)pCallback[1];
 	ptGfxBlock = (D2GFXBLOCK *)(INT_PTR)pCallback[2];
+	ptBlock = ptGfxBlock->ptCacheBlock;
+	ptBlock->fSpriteFlags |= spriteFlagNoPurge;
 	pCallback[5] = (DWORD)(INT_PTR)CodecDecodeSprite((DWORD *)pbData, sgtGfxCache.pMemPool, dwSize, ptCelData, ptGfxBlock, pCallback[3], pCallback[4], &pCallback[6], ptCelData->szFileName);
+	ptBlock->fSpriteFlags &= ~spriteFlagNoPurge;
 	ptGfxBlock->bFlags &= ~GFXBLOCK_PENDING;
-	SpriteCacheGrow(&sgtGfxCache, ptGfxBlock->ptCacheBlock, pCallback[6], FALSE);
+	SpriteCacheGrow(&sgtGfxCache, ptBlock, pCallback[6], FALSE);
 	if (!pCallback[5])
 		ptCelData->bFlags |= CELDATAFLAG_NOFILE;
 	return TRUE;
@@ -171,7 +175,7 @@ BOOL WINAPI SpriteCacheGetContextCel(D2CELCONTEXT *ptCelContext, BOOL fPoll, BOO
 	BOOL fLoaded;
 	BOOL fResult;
 
-#line 1458
+#line 1480
 	D2ASSERT(ptCelContext);
 	ptCelContext->hCel = NULL;
 	if (ptCelContext->hCelFile)
@@ -181,7 +185,7 @@ BOOL WINAPI SpriteCacheGetContextCel(D2CELCONTEXT *ptCelContext, BOOL fPoll, BOO
 	}
 	char szPath[MAX_PATH] = { 0 };
 	char szName[MAX_PATH] = { 0 };
-	ptCelData = SpriteCacheGetCelData(ptCelContext, szPath, szName);
+	ptCelData = sValidateCelData(ptCelContext, szPath, szName);
 	dwDirBlock = 0;
 	dwDirBlockSize = 0;
 	ptElement = GfxHashFind(&sgtGfxHash, ptCelContext, &dwDirBlock, &dwDirBlockSize, ptCelData);
@@ -192,7 +196,7 @@ BOOL WINAPI SpriteCacheGetContextCel(D2CELCONTEXT *ptCelContext, BOOL fPoll, BOO
 		if (ptElement)
 		{
 			hAsyncData = ptElement->ptGfxNode->tGfxBlock.lpAsyncData;
-#line 1496
+#line 1518
 			D2ASSERT(hAsyncData);
 			fLoaded = FogAsyncDataIsLoaded(hAsyncData);
 		}
@@ -201,26 +205,26 @@ BOOL WINAPI SpriteCacheGetContextCel(D2CELCONTEXT *ptCelContext, BOOL fPoll, BOO
 			dwDirection = ptCelContext->dwDirection * ptCelData->tHeader[CELHDR_DIRS] >> 6;
 			ptCelContext->dwDirection = SpriteCacheTurn(CelConvertDirection(dwDirection, ptCelData->tHeader[CELHDR_DIRS], dwDirBlockSize, ptCelContext->bUnitFlags & CELCONTEXTUNIT_CONVERT), ptCelData);
 			ptElement = GfxHashFind(&sgtGfxHash, ptCelContext, &dwDirBlock, &dwDirBlockSize, ptCelData);
-#line 1507
+#line 1529
 			D2ASSERT(dwDirBlock == 0);
 		}
 	}
 	if (ptElement)
 	{
 		ptGfxNode = ptElement->ptGfxNode;
-#line 1515
+#line 1537
 		D2ASSERT(ptGfxNode);
 		if (ptGfxNode->tGfxBlock.bFlags & GFXBLOCK_NOFILE)
 			return FALSE;
-#line 1523
+#line 1545
 		D2ASSERT(ptGfxNode->tGfxBlock.lpAsyncData);
 		if (fPoll)
 			return FogAsyncDataIsLoaded(ptGfxNode->tGfxBlock.lpAsyncData) != 0;
 		SpriteCacheTouch(&sgtGfxCache, ptElement->ptCacheBlock);
 		if (!ptGfxNode->tGfxBlock.fHardwareCelData)
-			SpriteCacheInitHardwareCelData(ptCelData, ptCelContext, ptGfxNode);
+			sInitializeHardwareCelData(ptCelData, ptCelContext, ptGfxNode);
 		ptCelContext->hCel = SpriteCacheGetCel(ptCelContext, ptGfxNode);
-#line 1550
+#line 1572
 		D2ASSERT(ptCelContext->hCel);
 		if (!fLoaded && !dwDirBlock && dwDirBlockSize > 1)
 			SpriteCacheLoadAhead(ptCelContext, 0, dwDirBlockSize, ptCelData, szPath, fAsyncAhead);
@@ -229,14 +233,14 @@ BOOL WINAPI SpriteCacheGetContextCel(D2CELCONTEXT *ptCelContext, BOOL fPoll, BOO
 	{
 		if (fPoll)
 			return FALSE;
-		fResult = SpriteCacheLoadSynch(ptCelContext, ptCelData, dwDirBlock, dwDirBlockSize, szPath);
+		fResult = sValidateSynchLoadDirectionBlock(ptCelContext, ptCelData, dwDirBlock, dwDirBlockSize, szPath);
 		if (fResult)
 			SpriteCacheLoadAhead(ptCelContext, dwDirBlock, dwDirBlockSize, ptCelData, szPath, fAsyncAhead);
 	}
 	return fResult;
 }
 
-static D2CELDATA * __fastcall SpriteCacheGetCelData(D2CELCONTEXT *ptCelContext, char *pszPath, char *pszName)
+static D2CELDATA * __fastcall sValidateCelData(D2CELCONTEXT *ptCelContext, char *pszPath, char *pszName)
 {
 	D2CELDATAELEMENT *ptHashTableElement;
 	D2CELDATA *ptCelData;
@@ -250,7 +254,7 @@ static D2CELDATA * __fastcall SpriteCacheGetCelData(D2CELCONTEXT *ptCelContext, 
 	HANDLE hFile;
 	DWORD i;
 
-	SpriteCacheMakePath(ptCelContext, pszPath, pszName);
+	sCreateItemFileName(ptCelContext, pszPath, pszName);
 	ptHashTableElement = CelDataHashFind(&sgtCelDataHash, pszName);
 	if (ptHashTableElement)
 	{
@@ -260,10 +264,10 @@ static D2CELDATA * __fastcall SpriteCacheGetCelData(D2CELCONTEXT *ptCelContext, 
 	else
 	{
 		ptHashTableElement = CelDataHashAdd(sgtCelDataCache.pMemPool, &sgtCelDataHash, NULL, pszName);
-#line 841
+#line 862
 		D2ASSERT(ptHashTableElement);
 		ptHashTableElement->lpBlock = LRUCacheAlloc(&sgtCelDataCache, sizeof(D2CELDATA), ptHashTableElement);
-#line 846
+#line 867
 		D2ASSERT(ptHashTableElement->lpBlock);
 		ptCelData = (D2CELDATA *)ptHashTableElement->lpBlock->lpData;
 		memset(ptCelData, 0, sizeof(D2CELDATA));
@@ -282,7 +286,7 @@ static D2CELDATA * __fastcall SpriteCacheGetCelData(D2CELCONTEXT *ptCelContext, 
 					DWORD tHeader[7];
 
 					memset(tHeader, 0, sizeof(tHeader));
-					FogSafesockReadStormFile(hFile, tHeader, 6 * sizeof(DWORD), 0, 0, 0);
+					FogSafesockReadStormFile(hFile, tHeader, 6 * sizeof(DWORD), 0, 0, 0, 0);
 					dwNumDirections = tHeader[4];
 					dwNumFrames = tHeader[5];
 					dwHeader1 = tHeader[1];
@@ -296,11 +300,11 @@ static D2CELDATA * __fastcall SpriteCacheGetCelData(D2CELCONTEXT *ptCelContext, 
 				ptCelData->tHeader[0] = dwHeader0;
 				ptCelData->tHeader[2] = dwHeader2;
 				dwTotalCels = dwNumFrames * dwNumDirections;
-#line 889
+#line 910
 				D2ASSERT(dwTotalCels < OFFSET_ARRAYSIZE);
-				FogSafesockReadStormFile(hFile, sgdwCelOffsets, dwTotalCels * sizeof(DWORD), 0, 0, 0);
+				FogSafesockReadStormFile(hFile, sgdwCelOffsets, dwTotalCels * sizeof(DWORD), 0, 0, 0, 0);
 				FogSafesockCloseStormFile(hFile);
-#line 894
+#line 915
 				D2ASSERTMSG(ptCelData->tHeader[CELHDR_DIRS] < MAX_DIROFFSETS, "ptCelData->tHeader.dwNumDirections < MAX_DIROFFSETS");
 
 				for (i = 0; i < ptCelData->tHeader[CELHDR_DIRS]; i++)
@@ -311,7 +315,7 @@ static D2CELDATA * __fastcall SpriteCacheGetCelData(D2CELCONTEXT *ptCelContext, 
 				ptCelData->bFlags |= CELDATAFLAG_NOFILE;
 		}
 	}
-#line 913
+#line 934
 	D2ASSERTMSG(ptCelData, "[sValidateCelData] ptCelData was NULL.\n");
 	return ptCelData;
 }
@@ -326,7 +330,7 @@ static __inline void SpriteCacheToken(char *pszToken, const char *pszCode)
 
 static __inline void SpriteCacheItemPath(D2CELCONTEXT *ptCelContext, char *pszPath, char *pszName)
 {
-#line 325
+#line 326
 	D2ASSERT(ptCelContext->tUnitInfo.pszFileName);
 	strcpy(pszName, ptCelContext->tUnitInfo.pszFileName);
 	if (ptCelContext->dwMode == 4)
@@ -342,13 +346,13 @@ static __inline void SpriteCacheItemPath(D2CELCONTEXT *ptCelContext, char *pszPa
 		wsprintfA(pszPath, "%s\\items\\%s.dc6", "DATA\\GLOBAL", pszName);
 		return;
 	}
-#line 348
-	D2FATAL("[sCreateItemFileName] This should never happen. Please tell Jon Morin!\n");
+#line 350
+	D2FATAL("[sCreateItemFileName] This should never happen.\n");
 }
 
 static __inline void SpriteCacheOverlayPath(D2CELCONTEXT *ptCelContext, char *pszPath, char *pszName)
 {
-#line 361
+#line 363
 	D2ASSERT(ptCelContext->tUnitInfo.pszFileName);
 	strcpy(pszName, ptCelContext->tUnitInfo.pszFileName);
 	if (ptCelContext->dwOverlayClass != 122)
@@ -367,7 +371,7 @@ static __inline void SpriteCacheOverlayPath(D2CELCONTEXT *ptCelContext, char *ps
 
 static __inline void SpriteCacheMissilePath(D2CELCONTEXT *ptCelContext, char *pszPath, char *pszName)
 {
-#line 393
+#line 395
 	D2ASSERT(ptCelContext->tUnitInfo.pszFileName);
 	strcpy(pszName, ptCelContext->tUnitInfo.pszFileName);
 	if (sgbCompressedData)
@@ -379,7 +383,7 @@ static __inline void SpriteCacheMissilePath(D2CELCONTEXT *ptCelContext, char *ps
 		wsprintfA(pszPath, "%s\\%s.dc6", "DATA\\GLOBAL\\MISSILES", pszName);
 }
 
-static void __fastcall SpriteCacheMakePath(D2CELCONTEXT *ptCelContext, char *pszPath, char *pszName)
+static void __fastcall sCreateItemFileName(D2CELCONTEXT *ptCelContext, char *pszPath, char *pszName)
 {
 	char szUnit[4];
 	char szComponent[4];
@@ -440,7 +444,7 @@ static void __fastcall SpriteCacheMakePath(D2CELCONTEXT *ptCelContext, char *psz
 		strcpy(pszPath, "DATA\\GLOBAL\\OBJECTS");
 		break;
 	default:
-#line 490
+#line 492
 		D2FATAL("Invalid Unit Type");
 	}
 	strcat(pszPath, "\\");
@@ -458,7 +462,7 @@ static void __fastcall SpriteCacheMakePath(D2CELCONTEXT *ptCelContext, char *psz
 		strcat(pszPath, ".DC6");
 }
 
-static void __fastcall SpriteCacheInitHardwareCelData(D2CELDATA *ptCelData, D2CELCONTEXT *ptCelContext, D2GFXNODE *ptGfxNode)
+static void __fastcall sInitializeHardwareCelData(D2CELDATA *ptCelData, D2CELCONTEXT *ptCelContext, D2GFXNODE *ptGfxNode)
 {
 	char szMessage[256];
 	D2CELSLOT *ptSlot;
@@ -468,20 +472,20 @@ static void __fastcall SpriteCacheInitHardwareCelData(D2CELDATA *ptCelData, D2CE
 	DWORD dwFrame;
 	DWORD dwSlots;
 
-#line 1051
+#line 1072
 	D2ASSERT(ptCelContext);
-#line 1052
+#line 1073
 	D2ASSERT(ptGfxNode);
-#line 1053
+#line 1074
 	D2ASSERT(!(ptCelData->bFlags & CELDATAFLAG_NOFILE));
-#line 1056
+#line 1077
 	D2ASSERTMSG(!ptGfxNode->tGfxBlock.fHardwareCelData, "!ptGfxBlock->fHardwareCelData");
 	dwSlots = (DWORD)ptGfxNode->tGfxBlock.bCelsPerDirection * ptGfxNode->tGfxBlock.bNumDirections;
-#line 1061
+#line 1082
 	ptSlot = (D2CELSLOT *)D2ALLOCPOOL(sgtGfxCache.pMemPool, dwSlots * sizeof(D2CELSLOT));
 	memset(ptSlot, 0, dwSlots * sizeof(D2CELSLOT));
 	lpbData = FogAsyncDataGetBuffer(ptGfxNode->tGfxBlock.lpAsyncData);
-#line 1074
+#line 1095
 	D2ASSERT(lpbData);
 	dwOffset = ptGfxNode->tGfxBlock.nOffsets[ptGfxNode->tGfxBlock.bFirstDirection];
 	for (dwFrame = 0; dwFrame < (DWORD)ptGfxNode->tGfxBlock.bCelsPerDirection * ptGfxNode->tGfxBlock.bNumDirections; dwFrame++)
@@ -492,9 +496,9 @@ static void __fastcall SpriteCacheInitHardwareCelData(D2CELDATA *ptCelData, D2CE
 			char szPath[MAX_PATH] = { 0 };
 			char szName[MAX_PATH] = { 0 };
 
-			SpriteCacheMakePath(ptCelContext, szPath, szName);
-#line 1197
-			D2FATAL((char *)(INT_PTR)FogDataArraysSprintf((DWORD)szMessage, (DWORD) "[sInitializeHardwareCelData] There offsets are screwed for the Cel File:\n\n%s\n\n" "Please tell Jon Morin!\n", (DWORD)szPath));
+			sCreateItemFileName(ptCelContext, szPath, szName);
+#line 1219
+			D2FATAL((char *)(INT_PTR)FogDataArraysSprintf((DWORD)szMessage, (DWORD) "[sInitializeHardwareCelData] There offsets are screwed for the Cel File:\n\n%s\n", (DWORD)szPath));
 
 		}
 		pCel->ptSlot = ptSlot;
@@ -524,7 +528,7 @@ static __inline D2GFXNODE *SpriteCacheNewSynchNode(D2CELCONTEXT *ptCelContext, D
 	D2SPRITEBLOCK *ptBlock;
 
 	ptBlock = SpriteCacheAlloc(&sgtGfxCache, sizeof(D2GFXNODE), NULL, FALSE);
-#line 1225
+#line 1247
 	D2ASSERT(ptBlock);
 	*pptBlock = ptBlock;
 	return SpriteCacheInitNode(ptBlock, ptCelContext);
@@ -542,7 +546,7 @@ static __inline DWORD SpriteCacheDirection(D2CELCONTEXT *ptCelContext, D2GFXBLOC
 {
 	ptCelContext->dwCelsPerDirection = ptGfxBlock->bCelsPerDirection;
 	D2_OPAQUE(ptGfxBlock);
-#line 930
+#line 951
 	D2ASSERT(ptGfxBlock);
 	if (CELCONTEXT_ISOVERLAY(ptCelContext))
 		return CelGetGameDirection(ptCelContext->dwDirection, ptGfxBlock->field_03 - 1);
@@ -556,9 +560,9 @@ static __inline DWORD SpriteCacheDirection(D2CELCONTEXT *ptCelContext, D2GFXBLOC
 static __inline void SpriteCacheSetCel(D2CELCONTEXT *ptCelContext, D2CELDATA *ptCelData, D2GFXNODE *ptGfxNode)
 {
 	if (!ptGfxNode->tGfxBlock.fHardwareCelData)
-		SpriteCacheInitHardwareCelData(ptCelData, ptCelContext, ptGfxNode);
+		sInitializeHardwareCelData(ptCelData, ptCelContext, ptGfxNode);
 	ptCelContext->hCel = SpriteCacheGetCel(ptCelContext, ptGfxNode);
-#line 1284
+#line 1306
 	D2ASSERT(ptCelContext->hCel);
 }
 
@@ -567,7 +571,7 @@ static __inline BOOL SpriteCacheAddSynchNode(D2SPRITEBLOCK *ptBlock, D2GFXNODE *
 	D2GFXELEMENT *ptHashTableElement;
 
 	ptHashTableElement = GfxHashAdd(sgtGfxCache.pMemPool, &sgtGfxHash, (D2GFXNODE *)ptBlock->lpData, ptCelContext, ptCelData);
-#line 1259
+#line 1281
 	D2ASSERT(ptHashTableElement);
 	ptBlock->ptOwner = ptHashTableElement;
 	ptHashTableElement->ptCacheBlock = ptBlock;
@@ -580,7 +584,7 @@ static __inline BOOL SpriteCacheAddSynchNode(D2SPRITEBLOCK *ptBlock, D2GFXNODE *
 	return TRUE;
 }
 
-static BOOL __fastcall SpriteCacheLoadSynch(D2CELCONTEXT *ptCelContext, D2CELDATA *ptCelData, DWORD dwDirBlock, DWORD dwBlockSize, const char *pszPath)
+static BOOL __fastcall sValidateSynchLoadDirectionBlock(D2CELCONTEXT *ptCelContext, D2CELDATA *ptCelData, DWORD dwDirBlock, DWORD dwBlockSize, const char *pszPath)
 {
 	char szMessage[256];
 	D2SPRITEBLOCK *ptBlock;
@@ -601,15 +605,15 @@ static BOOL __fastcall SpriteCacheLoadSynch(D2CELCONTEXT *ptCelContext, D2CELDAT
 		D2_OPAQUE(ptCelData);
 		D2_OPAQUE(ptGfxNode);
 		D2_OPAQUE(ptCelContext);
-#line 586
+#line 607
 		D2ASSERT(ptCelData);
-#line 587
+#line 608
 		D2ASSERT(ptGfxNode);
-#line 588
+#line 609
 		D2ASSERT(ptCelContext);
 		if (CELCONTEXT_ISOVERLAY(ptCelContext) || ptCelContext->dwUnitType == UNITGFX_MISSILE)
 		{
-#line 596
+#line 617
 			D2ASSERT(dwBlockSize == 1);
 			dwFirst = CelGetGameDirection(ptCelContext->dwDirection, ptCelData->tHeader[CELHDR_DIRS]);
 			dwLast = dwFirst + 1;
@@ -639,21 +643,21 @@ static BOOL __fastcall SpriteCacheLoadSynch(D2CELCONTEXT *ptCelContext, D2CELDAT
 			char szPath[MAX_PATH] = { 0 };
 			char szName[MAX_PATH] = { 0 };
 
-			SpriteCacheMakePath(ptCelContext, szPath, szName);
-#line 638
+			sCreateItemFileName(ptCelContext, szPath, szName);
+#line 659
 			D2ASSERTMSG(0, (char *)(INT_PTR)FogDataArraysSprintf((DWORD)szMessage, (DWORD) "[sValidateSynchLoadDirectionBlock] There are differences between the CEL Data and the " "Cel File:\n\n%s", (DWORD)szPath));
 
 		}
-#line 640
+#line 661
 		D2ASSERT(!ptGfxNode->tGfxBlock.lpAsyncData);
 		SpriteCacheSetBlock(ptGfxNode, ptCelData, dwDirBlock, dwBlockSize);
 		dwFirstOffset = *pdwOffset;
 		for (i = dwFirst; i <= dwLast; i++)
 		{
-#line 657
+#line 678
 			D2ASSERT(i < MAX_DIROFFSETS);
 			ptGfxNode->tGfxBlock.nOffsets[i] = ptCelData->adwDirOffsets[i] - dwFirstOffset;
-#line 659
+#line 680
 			D2ASSERT(ptGfxNode->tGfxBlock.nOffsets[i] >= 0);
 		}
 		if (ptCelData->bFlags & CELDATAFLAG_DCC)
@@ -667,18 +671,18 @@ static BOOL __fastcall SpriteCacheLoadSynch(D2CELCONTEXT *ptCelContext, D2CELDAT
 			tLoad[3] = dwDirBlock * dwBlockSize;
 			tLoad[4] = dwBlockSize;
 			ptGfxNode->tGfxBlock.bFlags |= GFXBLOCK_PENDING;
-#line 684
-			hAsyncData = D2ASYNCLOAD(sgtGfxCache.pMemPool, pszPath, FALSE, *pdwOffset, dwSize, NULL, tLoad);
+#line 705
+			hAsyncData = D2ASYNCLOAD(sgtGfxCache.pMemPool, pszPath, FALSE, *pdwOffset, dwSize, NULL, tLoad, -2);
 			ptGfxNode->tGfxBlock.lpAsyncData = hAsyncData;
 			FogAsyncDataGetSize(ptGfxNode->tGfxBlock.lpAsyncData);
 		}
 		else
 		{
-#line 700
-			hAsyncData = D2ASYNCLOAD(sgtGfxCache.pMemPool, pszPath, FALSE, *pdwOffset, dwSize, NULL, NULL);
+#line 721
+			hAsyncData = D2ASYNCLOAD(sgtGfxCache.pMemPool, pszPath, FALSE, *pdwOffset, dwSize, NULL, NULL, -2);
 			ptGfxNode->tGfxBlock.lpAsyncData = hAsyncData;
 		}
-#line 706
+#line 727
 		D2ASSERT(ptGfxNode->tGfxBlock.lpAsyncData);
 	}
 	return SpriteCacheAddSynchNode(ptBlock, ptGfxNode, ptCelContext, ptCelData);
@@ -692,9 +696,9 @@ static __inline D2CEL * __fastcall SpriteCacheGetCel(D2CELCONTEXT *ptCelContext,
 	DWORD dwOffset;
 	DWORD dwFrames;
 
-#line 997
+#line 1018
 	D2ASSERT(ptGfxNode);
-#line 998
+#line 1019
 	D2ASSERT(ptGfxNode->tGfxBlock.lpAsyncData);
 	ptGfxBlock = &ptGfxNode->tGfxBlock;
 	lpbData = FogAsyncDataGetBuffer(ptGfxBlock->lpAsyncData);
@@ -718,9 +722,9 @@ static void __fastcall SpriteCacheLoadAhead(D2CELCONTEXT *ptCelContext, DWORD dw
 	BOOL fAhead;
 	DWORD nDirs;
 
-#line 1388
+#line 1410
 	D2ASSERT(ptCelData);
-#line 1389
+#line 1411
 	D2ASSERT(ptCelContext);
 	fAhead = TRUE;
 	if (!CELCONTEXT_ISOVERLAY(ptCelContext) && ptCelContext->dwUnitType == UNITGFX_PLAYER)
@@ -734,14 +738,14 @@ static void __fastcall SpriteCacheLoadAhead(D2CELCONTEXT *ptCelContext, DWORD dw
 	ptCelContext->dwDirection = SpriteCacheTurn(CelGetDirectionConversion(dwDirBlockSize, nDirs), ptCelData);
 	if (GfxHashFind(&sgtGfxHash, ptCelContext, &dwDirBlock, &dwDirBlockSize, ptCelData))
 		return;
-#line 1427
+#line 1449
 	D2ASSERT(dwDirBlock == 1);
-#line 1428
+#line 1450
 	D2ASSERT(dwDirBlockSize > 1);
 	if (fAsync)
 		SpriteCacheLoadAsync(ptCelContext, ptCelData, 1, dwDirBlockSize, pszPath);
 	else
-		SpriteCacheLoadSynch(ptCelContext, ptCelData, 1, dwDirBlockSize, pszPath);
+		sValidateSynchLoadDirectionBlock(ptCelContext, ptCelData, 1, dwDirBlockSize, pszPath);
 }
 
 static __inline BOOL SpriteCacheAddAsyncNode(D2SPRITEBLOCK *ptBlock, D2GFXNODE *ptGfxNode, D2CELCONTEXT *ptCelContext, D2CELDATA *ptCelData)
@@ -749,7 +753,7 @@ static __inline BOOL SpriteCacheAddAsyncNode(D2SPRITEBLOCK *ptBlock, D2GFXNODE *
 	D2GFXELEMENT *ptHashTableElement;
 
 	ptHashTableElement = GfxHashAdd(sgtGfxCache.pMemPool, &sgtGfxHash, (D2GFXNODE *)ptBlock->lpData, ptCelContext, ptCelData);
-#line 1346
+#line 1368
 	D2ASSERT(ptHashTableElement);
 	ptBlock->ptOwner = ptHashTableElement;
 	ptHashTableElement->ptCacheBlock = ptBlock;
@@ -787,11 +791,11 @@ static BOOL __fastcall SpriteCacheLoadAsync(D2CELCONTEXT *ptCelContext, D2CELDAT
 				D2_OPAQUE(ptCelData);
 				D2_OPAQUE(ptGfxNode);
 				D2_OPAQUE(ptCelContext);
-#line 724
+#line 745
 				D2ASSERT(ptCelData);
-#line 725
+#line 746
 				D2ASSERT(ptGfxNode);
-#line 726
+#line 747
 				D2ASSERT(ptCelContext);
 				dwFirst = 0;
 				dwLast = 0;
@@ -804,18 +808,18 @@ static BOOL __fastcall SpriteCacheLoadAsync(D2CELCONTEXT *ptCelContext, D2CELDAT
 				}
 				pdwOffset = &ptCelData->adwDirOffsets[dwFirst];
 				dwSize = ptCelData->adwDirOffsets[dwLast] - *pdwOffset;
-#line 750
+#line 771
 				D2ASSERT(dwSize);
-#line 751
+#line 772
 				D2ASSERT(!ptGfxNode->tGfxBlock.lpAsyncData);
 				SpriteCacheSetBlock(ptGfxNode, ptCelData, dwDirBlock, dwBlockSize);
 				dwFirstOffset = *pdwOffset;
 				for (i = dwFirst; i <= dwLast; i++)
 				{
-#line 771
+#line 792
 					D2ASSERT(i < MAX_DIROFFSETS);
 					ptGfxNode->tGfxBlock.nOffsets[i] = ptCelData->adwDirOffsets[i] - dwFirstOffset;
-#line 773
+#line 794
 					D2ASSERT(ptGfxNode->tGfxBlock.nOffsets[i] >= 0);
 				}
 				if (ptCelData->bFlags & CELDATAFLAG_DCC)
@@ -823,20 +827,20 @@ static BOOL __fastcall SpriteCacheLoadAsync(D2CELCONTEXT *ptCelContext, D2CELDAT
 					DWORD tLoad[7];
 
 					memset(tLoad, 0, sizeof(tLoad));
-					tLoad[3] = dwDirBlock * dwBlockSize;
-					tLoad[2] = (DWORD)(INT_PTR)&ptGfxNode->tGfxBlock;
-					tLoad[4] = dwBlockSize;
-					ptGfxNode->tGfxBlock.bFlags |= GFXBLOCK_PENDING;
 					tLoad[0] = (DWORD)(INT_PTR)SpriteCacheLoadDone;
 					tLoad[1] = (DWORD)(INT_PTR)ptCelData;
-#line 794
-					hAsyncData = D2ASYNCLOAD(sgtGfxCache.pMemPool, pszPath, TRUE, *pdwOffset, dwSize, NULL, tLoad);
+					tLoad[2] = (DWORD)(INT_PTR)&ptGfxNode->tGfxBlock;
+					tLoad[3] = dwDirBlock * dwBlockSize;
+					tLoad[4] = dwBlockSize;
+					ptGfxNode->tGfxBlock.bFlags |= GFXBLOCK_PENDING;
+#line 815
+					hAsyncData = D2ASYNCLOAD(sgtGfxCache.pMemPool, pszPath, TRUE, *pdwOffset, dwSize, NULL, tLoad, -2);
 					ptGfxNode->tGfxBlock.lpAsyncData = hAsyncData;
 				}
 				else
 				{
-#line 805
-					hAsyncData = D2ASYNCLOAD(sgtGfxCache.pMemPool, pszPath, TRUE, *pdwOffset, dwSize, NULL, NULL);
+#line 826
+					hAsyncData = D2ASYNCLOAD(sgtGfxCache.pMemPool, pszPath, TRUE, *pdwOffset, dwSize, NULL, NULL, -2);
 					ptGfxNode->tGfxBlock.lpAsyncData = hAsyncData;
 				}
 				if (ptGfxNode->tGfxBlock.lpAsyncData && dwSize != (DWORD)-1)
@@ -859,7 +863,7 @@ BOOL WINAPI SpriteCacheLoadContext(D2CELCONTEXT *ptCelContext)
 	DWORD dwDirBlockSize;
 	DWORD dwDirection;
 
-#line 1598
+#line 1620
 	D2ASSERT(ptCelContext);
 	if (ptCelContext->hCelFile)
 	{
@@ -870,7 +874,7 @@ BOOL WINAPI SpriteCacheLoadContext(D2CELCONTEXT *ptCelContext)
 		char szPath[MAX_PATH] = { 0 };
 		char szName[MAX_PATH] = { 0 };
 
-		ptCelData = SpriteCacheGetCelData(ptCelContext, szPath, szName);
+		ptCelData = sValidateCelData(ptCelContext, szPath, szName);
 		dwDirBlock = 0;
 		dwDirBlockSize = 0;
 		ptHashTableElement = GfxHashFind(&sgtGfxHash, ptCelContext, &dwDirBlock, &dwDirBlockSize, ptCelData);
@@ -885,9 +889,9 @@ BOOL WINAPI SpriteCacheLoadContext(D2CELCONTEXT *ptCelContext)
 			dwDirection = ptCelContext->dwDirection * ptCelData->tHeader[CELHDR_DIRS] >> 6;
 			ptCelContext->dwDirection = SpriteCacheTurn(CelConvertDirection(dwDirection, ptCelData->tHeader[CELHDR_DIRS], dwDirBlockSize, ptCelContext->bUnitFlags & CELCONTEXTUNIT_CONVERT), ptCelData);
 			ptHashTableElement = GfxHashFind(&sgtGfxHash, ptCelContext, &dwDirBlock, &dwDirBlockSize, ptCelData);
-#line 1653
+#line 1675
 			D2ASSERT(ptHashTableElement);
-#line 1654
+#line 1676
 			D2ASSERT(dwDirBlock == 0);
 		}
 		return SpriteCacheLoadAsync(ptCelContext, ptCelData, dwDirBlock, dwDirBlockSize, szPath);
@@ -903,7 +907,7 @@ DWORD __fastcall SpriteCacheGetAllocated(void)
 {
 	DWORD dwAllocated;
 
-#line 1681
+#line 1703
 	D2ASSERT(sgtGfxCache.pcs);
 	EnterCriticalSection(sgtGfxCache.pcs);
 	dwAllocated = sgtGfxCache.dwAllocated;
@@ -940,7 +944,7 @@ void __fastcall SpriteCacheInit(D2SPRITECACHE *ptCache, void *pPool, DWORD dwMax
 	ptCache->dwMaxAllocated = dwMaxAllocated;
 	ptCache->dwAllocated = 0;
 	ptCache->field_2c = pfnFree;
-#line 1948
+#line 1975
 	ptCache->ptBlocks = (D2SPRITEBLOCK *)D2ALLOCPOOL(pPool, SPRITECACHE_BLOCKS * sizeof(D2SPRITEBLOCK));
 	memset(ptCache->ptBlocks, 0, SPRITECACHE_BLOCKS * sizeof(D2SPRITEBLOCK));
 	for (i = 0; i < SPRITECACHE_BLOCKS; i++)
@@ -965,7 +969,7 @@ void __fastcall SpriteCacheInit(D2SPRITECACHE *ptCache, void *pPool, DWORD dwMax
 	ptCache->dwNumUses = 0;
 	if (!ptCache->pcs)
 	{
-#line 1988
+#line 2015
 		ptCache->pcs = (CRITICAL_SECTION *)D2ALLOC2(sizeof(CRITICAL_SECTION));
 		InitializeCriticalSection(ptCache->pcs);
 	}
@@ -977,14 +981,14 @@ void __fastcall SpriteCacheDestroy(D2SPRITECACHE *ptCache)
 		SpriteCacheFree(ptCache, NULL, TRUE);
 	if (ptCache->ptBlocks)
 	{
-#line 2017
+#line 2044
 		D2FREEPOOL(ptCache->pMemPool, ptCache->ptBlocks);
 		ptCache->ptBlocks = NULL;
 	}
 	if (ptCache->pcs)
 	{
 		DeleteCriticalSection(ptCache->pcs);
-#line 2035
+#line 2062
 		D2FREE2(ptCache->pcs);
 		ptCache->pcs = NULL;
 	}
@@ -995,7 +999,7 @@ D2SPRITEBLOCK * __fastcall SpriteCacheAlloc(D2SPRITECACHE *ptCache, DWORD dwSize
 	D2SPRITEBLOCK *ptBlock;
 	int nOldest;
 
-#line 2055
+#line 2082
 	D2ASSERT(dwSize < ptCache->dwMaxAllocated);
 	nOldest = 0;
 	if (fLoad)
@@ -1017,7 +1021,7 @@ D2SPRITEBLOCK * __fastcall SpriteCacheAlloc(D2SPRITECACHE *ptCache, DWORD dwSize
 		ptBlock->fSpriteFlags |= spriteFlagLoad;
 	else
 		ptBlock->fSpriteFlags &= ~spriteFlagLoad;
-#line 2092
+#line 2119
 	ptBlock->lpData = D2ALLOCPOOL(ptCache->pMemPool, dwSize);
 	ptBlock->dwSize = dwSize;
 	ptBlock->ptOwner = pOwner;
@@ -1031,7 +1035,7 @@ static D2SPRITEBLOCK * __fastcall SpriteCacheTakeFree(D2SPRITECACHE *ptCache, DW
 	D2SPRITEBLOCK *ptBlock = NULL;
 	D2SPRITEBLOCK *ptHead;
 
-#line 2117
+#line 2144
 	D2ASSERT(ptCache->pcs);
 	EnterCriticalSection(ptCache->pcs);
 	if (ptCache->dwNumUsed != SPRITECACHE_BLOCKS && dwSize + ptCache->dwAllocated <= ptCache->dwMaxAllocated)
@@ -1054,7 +1058,7 @@ static D2SPRITEBLOCK * __fastcall SpriteCacheTakeFree(D2SPRITECACHE *ptCache, DW
 		}
 		SpriteCacheLink(ptCache, ptBlock, fLoad);
 		D2_OPAQUE(ptBlock);
-#line 2131
+#line 2158
 		D2ASSERT(ptBlock);
 		ptCache->dwNumUsed++;
 		ptCache->dwAllocated += dwSize;
@@ -1082,9 +1086,9 @@ D2SPRITEBLOCK * __fastcall SpriteCacheFree(D2SPRITECACHE *ptCache, D2SPRITEBLOCK
 		SpriteCacheUnlink(ptCache, ptBlock);
 	if (ptBlock)
 	{
-#line 2194
+#line 2221
 		D2ASSERT(!(ptBlock->fSpriteFlags & spriteFlagNoPurge));
-#line 2196
+#line 2223
 		D2ASSERT(ptCache->pcs);
 		EnterCriticalSection(ptCache->pcs);
 		ptCache->dwAllocated -= ptBlock->dwSize;
@@ -1096,7 +1100,7 @@ D2SPRITEBLOCK * __fastcall SpriteCacheFree(D2SPRITECACHE *ptCache, D2SPRITEBLOCK
 		}
 		if (ptBlock->lpData)
 		{
-#line 2214
+#line 2241
 			D2FREEPOOL(ptCache->pMemPool, ptBlock->lpData);
 			ptBlock->lpData = NULL;
 		}
@@ -1121,7 +1125,7 @@ void __fastcall SpriteCacheTouch(D2SPRITECACHE *ptCache, D2SPRITEBLOCK *ptBlock)
 	if (!ptCache->dwNumUsed)
 		return;
 	ptCache->dwNumUses++;
-#line 2251
+#line 2278
 	D2ASSERT(ptBlock);
 	SpriteCacheUnlink(ptCache, ptBlock);
 	ptBlock->fSpriteFlags &= ~spriteFlagLoad;
@@ -1134,7 +1138,7 @@ void __fastcall SpriteCacheGrow(D2SPRITECACHE *ptCache, D2SPRITEBLOCK *ptBlock, 
 	DWORD dwAllocated;
 	DWORD dwNewSize;
 
-#line 2284
+#line 2311
 	D2ASSERT(ptCache->pcs);
 	EnterCriticalSection(ptCache->pcs);
 	dwNewSize = ptBlock->dwSize + dwMore;
@@ -1149,7 +1153,7 @@ void __fastcall SpriteCacheGrow(D2SPRITECACHE *ptCache, D2SPRITEBLOCK *ptBlock, 
 		ptFreedBlock = SpriteCacheFree(ptCache, NULL, fLoads);
 		if (!ptFreedBlock)
 			break;
-#line 2305
+#line 2332
 		D2ASSERT(ptFreedBlock != ptBlock);
 		EnterCriticalSection(ptCache->pcs);
 		dwAllocated = ptCache->dwAllocated;
@@ -1242,7 +1246,7 @@ static D2SPRITEBLOCK * __fastcall SpriteCachePopHead(D2SPRITECACHE *ptCache, BOO
 
 static void __fastcall SpriteCacheUnlink(D2SPRITECACHE *ptCache, D2SPRITEBLOCK *ptBlock)
 {
-#line 2492
+#line 2519
 	D2ASSERT(ptBlock);
 	if (ptBlock->fSpriteFlags & spriteFlagLoad)
 	{
@@ -1299,7 +1303,7 @@ int __fastcall SpriteCacheCountLoading(void)
 		if (!ptGfxNode || (ptGfxNode->tGfxBlock.bFlags & GFXBLOCK_NOFILE))
 			continue;
 		hAsyncData = ptGfxNode->tGfxBlock.lpAsyncData;
-#line 2581
+#line 2608
 		D2ASSERT(hAsyncData);
 		if (!FogAsyncDataIsLoaded(hAsyncData))
 			nLoading++;
@@ -1319,7 +1323,7 @@ BOOL WINAPI SpriteCacheIsLoading(DWORD dwValue0, DWORD dwMode, DWORD dwClass)
 		if (!ptGfxNode || (ptGfxNode->tGfxBlock.bFlags & GFXBLOCK_NOFILE) || ptGfxNode->dwClassId != dwClass || ptGfxNode->dwMode != dwMode || ptGfxNode->field_00 != dwValue0)
 			continue;
 		hAsyncData = ptGfxNode->tGfxBlock.lpAsyncData;
-#line 2613
+#line 2640
 		D2ASSERT(hAsyncData);
 		if (!FogAsyncDataIsLoaded(hAsyncData))
 			return TRUE;

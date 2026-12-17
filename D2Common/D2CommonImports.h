@@ -2045,7 +2045,7 @@
 	D2CommonOrdinal10664((DWORD)(hItem), (DWORD)(dwValue))
 
 #define D2CommonITEMSDataTestFlags(hItem, dwMask) \
-	D2CommonOrdinal10665((DWORD)(hItem), (DWORD)(dwMask))
+	D2CommonOrdinal10665((DWORD)(hItem), (DWORD)(dwMask), __LINE__, (DWORD)D2_THIS_FILE)
 
 #define D2CommonITEMSDataSetFlags(hItem, dwMask, fSet) \
 	D2CommonOrdinal10666((DWORD)(hItem), (DWORD)(dwMask), (DWORD)(fSet))
@@ -2177,7 +2177,7 @@
 	D2CommonOrdinal10708((DWORD)(hItem), (DWORD)(pbBodyLoc1), (DWORD)(pbBodyLoc2))
 
 #define D2CommonITEMSGetType(hItem) \
-	D2CommonOrdinal10709((DWORD)(hItem))
+	D2CommonOrdinal10709((DWORD)(hItem), (DWORD)D2_THIS_FILE, __LINE__)
 
 #define D2CommonITEMSGetTypeNoCheck(dwItemClassIndex) \
 	D2CommonOrdinal10710((DWORD)(dwItemClassIndex))
@@ -2355,6 +2355,8 @@
 
 #define D2CommonITEMSGetWeaponGroupEnum(hItem) \
 	((BYTE)D2CommonOrdinal10767((DWORD)(hItem)))
+
+#define D2CommonITEMSGetQuiverByIndex(eType) ((int)D2CommonOrdinal10767((DWORD)(eType)))
 
 #define D2CommonITEMSTestCanStack(hItem1, hItem2) \
 	((BOOL)D2CommonOrdinal10768((DWORD)(hItem1), (DWORD)(hItem2)))

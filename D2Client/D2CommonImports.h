@@ -1692,18 +1692,18 @@
 #define D2CommonStatsUnitCalcArmorClass(hUnit) \
 	((int)D2CommonOrdinal10548((DWORD)(hUnit)))
 
-#define D2CommonExcelParseRecords(file, ptDataTable, pRecords, nMemHgt, nMemSpan)                  \
-	D2CommonOrdinal10549((DWORD)(file), (DWORD)(ptDataTable), (DWORD)(pRecords), (DWORD)(nMemHgt), \
+#define D2CommonExcelParseRecords(file, ptDataTable, pRecords, nMemHgt, nMemSpan)             \
+	FogOrdinal10200((DWORD)(file), (DWORD)(ptDataTable), (DWORD)(pRecords), (DWORD)(nMemHgt), \
 		(DWORD)(nMemSpan))
 
 #define D2CommonExcelOpen(pBuffer, nSize) \
-	D2CommonOrdinal10550((DWORD)(pBuffer), (DWORD)(nSize))
+	FogOrdinal10201((DWORD)(pBuffer), (DWORD)(nSize))
 
 #define D2CommonExcelFileFree(ptFile) \
-	D2CommonOrdinal10551((DWORD)(ptFile))
+	FogOrdinal10202((DWORD)(ptFile))
 
 #define D2CommonExcelFileGetRowCount(ptFile) \
-	D2CommonOrdinal10552((DWORD)(ptFile))
+	FogOrdinal10203((DWORD)(ptFile))
 
 #define D2CommonDataTblsFreeAll() \
 	D2CommonOrdinal10553()
@@ -2045,7 +2045,7 @@
 	D2CommonOrdinal10664((DWORD)(hItem), (DWORD)(dwValue))
 
 #define D2CommonITEMSDataTestFlags(hItem, dwMask) \
-	D2CommonOrdinal10665((DWORD)(hItem), (DWORD)(dwMask))
+	D2CommonOrdinal10665((DWORD)(hItem), (DWORD)(dwMask), (DWORD)__LINE__, (DWORD)D2_THIS_FILE)
 
 #define D2CommonITEMSDataSetFlags(hItem, dwMask, fSet) \
 	D2CommonOrdinal10666((DWORD)(hItem), (DWORD)(dwMask), (DWORD)(fSet))
@@ -2111,7 +2111,7 @@
 	D2CommonOrdinal10686((DWORD)(hItem), (DWORD)(bValue))
 
 #define D2CommonITEMSIsWeapon(hItem) \
-	D2CommonOrdinal10687((DWORD)(hItem))
+	D2CommonITEMSIsA((hItem), 45)
 
 #define D2CommonITEMSIsWeaponNoCheck(dwItemClassIndex) \
 	D2CommonOrdinal10688((DWORD)(dwItemClassIndex))
@@ -2129,7 +2129,7 @@
 	D2CommonOrdinal10692((DWORD)(hItem))
 
 #define D2CommonITEMSIsArmor(hItem) \
-	D2CommonOrdinal10693((DWORD)(hItem))
+	D2CommonITEMSIsA((hItem), 50)
 
 #define D2CommonITEMSIsArmorNoCheck(dwItemClassIndex) \
 	D2CommonOrdinal10694((DWORD)(dwItemClassIndex))
@@ -2177,7 +2177,7 @@
 	D2CommonOrdinal10708((DWORD)(hItem), (DWORD)(pbBodyLoc1), (DWORD)(pbBodyLoc2))
 
 #define D2CommonITEMSGetType(hItem) \
-	D2CommonOrdinal10709((DWORD)(hItem))
+	D2CommonOrdinal10709((DWORD)(hItem), (DWORD)D2_THIS_FILE, (DWORD)__LINE__)
 
 #define D2CommonITEMSGetTypeNoCheck(dwItemClassIndex) \
 	D2CommonOrdinal10710((DWORD)(dwItemClassIndex))
@@ -2191,9 +2191,12 @@
 #define D2CommonITEMSSetOrClearFlags(pdwFlags, dwMask, fSet) \
 	D2CommonOrdinal10713((DWORD)(pdwFlags), (DWORD)(dwMask), (DWORD)(fSet))
 
-#define D2CommonITEMSTestFitsInventorySpace(hItem, hOwner, pnFitsWidth, pnFitsHeight, pnFitsCount)     \
-	D2CommonOrdinal10714((DWORD)(hItem), (DWORD)(hOwner), (DWORD)(pnFitsWidth), (DWORD)(pnFitsHeight), \
+#define D2CommonITEMSTestFitsInventorySpace(hItem, hOwner, pnFitsWidth, pnFitsHeight, pnFitsCount)        \
+	D2CommonOrdinal10714((DWORD)(hItem), (DWORD)(hOwner), 0, (DWORD)(pnFitsWidth), (DWORD)(pnFitsHeight), \
 		(DWORD)(pnFitsCount))
+#define D2CommonITEMSTestFitsInventorySpace2(hItem, hOwner, dwArg, pnFitsWidth, pnFitsHeight, pnFitsCount) \
+	D2CommonOrdinal10714((DWORD)(hItem), (DWORD)(hOwner), (DWORD)(dwArg), (DWORD)(pnFitsWidth),            \
+		(DWORD)(pnFitsHeight), (DWORD)(pnFitsCount))
 
 #define D2CommonITEMSGetRequiredLevel(hItem) \
 	((int)D2CommonOrdinal10715((DWORD)(hItem)))
@@ -2220,7 +2223,7 @@
 	D2CommonOrdinal10722((DWORD)(hItem), (DWORD)(dwValue))
 
 #define D2CommonITEMSGetTypeQuivered(hItem) \
-	D2CommonOrdinal10723((DWORD)(hItem))
+	D2CommonITEMSGetQuiver(hItem)
 
 #define D2CommonITEMSGetTypeQuiveredNoCheck(dwItemClassIndex) \
 	D2CommonOrdinal10724((DWORD)(dwItemClassIndex))
@@ -2583,7 +2586,7 @@
 	D2CommonOrdinal10840((DWORD)(hUnit), (DWORD)(nSkillId))
 
 #define D2CommonSkillsRefreshPassives(hUnit) \
-	((int)D2CommonOrdinal10841((DWORD)(hUnit)))
+	D2CommonOrdinal10841((DWORD)(hUnit))
 
 #define D2CommonSkillsGetNodeModeIfAny(dwUnit, ptSkill) \
 	D2CommonOrdinal10842((DWORD)(dwUnit), (DWORD)(ptSkill))
@@ -4479,5 +4482,48 @@
 #define D2CommonPathRestoreCollisionMaskRaw D2CommonOrdinal11103
 #define D2CommonItemSaveGetRaw D2CommonOrdinal11104
 #define D2CommonINVENTORYSoftResetRaw D2CommonOrdinal11105
+
+#define D2CommonUnitCanDualWield(hUnit) \
+	((BOOL)D2CommonOrdinal11109((DWORD)(hUnit)))
+#define D2CommonITEMSChooseMagicAffix(hItem, fForce, fApply, fPrefix) \
+	((int)D2CommonOrdinal11110((DWORD)(hItem), (DWORD)(fForce), (DWORD)(fApply), (DWORD)(fPrefix)))
+#define D2CommonITEMSMakeRare(hItem, nLevel) \
+	((BOOL)D2CommonOrdinal11112((DWORD)(hItem), (DWORD)(nLevel)))
+#define D2CommonITEMSFindBook(hItem, fScroll) \
+	((int)D2CommonOrdinal11113((DWORD)(hItem), (DWORD)(fScroll)))
+#define D2CommonITEMSMakeSet(hItem) \
+	((BOOL)D2CommonOrdinal11114((DWORD)(hItem)))
+#define D2CommonITEMSMakeHiQuality(hItem, nLevel) \
+	((BOOL)D2CommonOrdinal11115((DWORD)(hItem), (DWORD)(nLevel)))
+#define D2CommonITEMSMakeLowQuality(hItem) \
+	((BOOL)D2CommonOrdinal11116((DWORD)(hItem)))
+#define D2CommonITEMSDataGetVersion(hItem) \
+	((WORD)D2CommonOrdinal11117((DWORD)(hItem)))
+#define D2CommonITEMSDataSetVersion(hItem, wVersion) \
+	D2CommonOrdinal11118((DWORD)(hItem), (WORD)(wVersion))
+#define D2CommonITEMSGetAttackFrames(hUnit, hItem) \
+	((int)D2CommonOrdinal11122((DWORD)(hUnit), (DWORD)(hItem)))
+#define D2CommonSkillsGetPlayerClass(nSkill, pnClass) \
+	((BOOL)D2CommonOrdinal11120((DWORD)(nSkill), (DWORD)(pnClass)))
+#define D2CommonITEMSIsA(hItem, nType) \
+	((BOOL)((DWORD(__stdcall *)(DWORD, DWORD))ITEMSIsA)((DWORD)(hItem), (DWORD)(nType)))
+#define D2CommonITEMSGetShoots(hItem) \
+	((int)((DWORD(__stdcall *)(DWORD))ITEMSGetShoots)((DWORD)(hItem)))
+#define D2CommonITEMSGetQuiver(hItem) \
+	((int)((DWORD(__stdcall *)(DWORD))ITEMSGetQuiver)((DWORD)(hItem)))
+#define D2CommonITEMSCurGemSockets(hItem) \
+	(((BYTE(__stdcall *)(DWORD))ITEMSCurGemSockets)((DWORD)(hItem)))
+#define D2CommonITEMSGemApplyType(hItem) \
+	((int)((DWORD(__stdcall *)(DWORD))ITEMSGemApplyType)((DWORD)(hItem)))
+#define D2CommonITEMSIsGem(hItem) \
+	((BOOL)((DWORD(__stdcall *)(DWORD))ITEMSIsGem)((DWORD)(hItem)))
+#define D2CommonITEMSGetVarInvGfx(hItem) \
+	(((BYTE(__stdcall *)(DWORD))ITEMSGetVarInvGfx)((DWORD)(hItem)))
+#define D2CommonITEMSGetVarInvGfxFile(hItem, nIndex) \
+	((const char *)((DWORD(__stdcall *)(DWORD, DWORD))ITEMSGetVarInvGfxFile)((DWORD)(hItem), (DWORD)(nIndex)))
+#define D2CommonStatsListAddToList(ptList, ptOther) \
+	((DWORD(__stdcall *)(DWORD, DWORD))StatsListAddToList)((DWORD)(ptList), (DWORD)(ptOther))
+#define D2CommonStatsGetListWithStateAndFlag(hUnit, nState, dwFlag) \
+	((DWORD(__stdcall *)(DWORD, DWORD, DWORD))StatsGetListWithStateAndFlag)((DWORD)(hUnit), (DWORD)(nState), (DWORD)(dwFlag))
 
 #endif

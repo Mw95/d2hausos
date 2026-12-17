@@ -344,7 +344,7 @@ DWORD __fastcall RosterPetsTestHostileToPlayer(UNIT *ptUnit)
 			break;
 	dwOwner = ptPet ? ptPet->dwOwnerId : 0xFFFFFFFF;
 	dwControlId = UnitGetPlayer()->dwId;
-#line 462
+#line 473
 	D2ASSERT(dwControlId != INVALID_PLAYER_ID);
 	if (!(dwOwner == 0xFFFFFFFF)) {
 		return PlayerListGetFlagsMasked(dwOwner, dwControlId, 8); }

@@ -45,8 +45,8 @@
 #define D2NetClientGetLocalAddress(pszAddress) \
 	D2NetOrdinal10013((DWORD)(pszAddress))
 
-#define D2NetServerGetAddress(hSocket, pszAddress) \
-	D2NetOrdinal10014((DWORD)(hSocket), (DWORD)(pszAddress))
+#define D2NetServerGetAddress(hSocket, pszAddress, dwSize) \
+	D2NetOrdinal10014((DWORD)(hSocket), (DWORD)(pszAddress), (DWORD)(dwSize))
 
 #define D2NetServerHackList(hSocket, pszFile, nLine) \
 	D2NetOrdinal10015((DWORD)(hSocket), (DWORD)(pszFile), (DWORD)(nLine))

@@ -73,7 +73,11 @@ EXPORTS
     D2WinCutsceneCloseWindow DATA
     D2WinCutsceneCreateWindow DATA
     D2WinEditBoxDeselect DATA
-    D2WinEditBoxSelectAll DATA
+    D2WinEditBoxSelectAll
     D2WinNukeCaches DATA
     D2WinScrollbarGetMaxValue DATA
     D2WinSetQuitCallback DATA
+    @D2WinOrdinal10179@16 @10179 NONAME
+    @D2WinOrdinal10173@4 @10173 NONAME
+    @D2WinOrdinal10175@4 @10175 NONAME
+    @D2WinOrdinal10051@4 @10051 NONAME

@@ -264,7 +264,7 @@ static BYTE *D2CompCofNodeGetData(TCOFNODE *ptCofNode)
 	BYTE *lpbCofData;
 
 	lpbCofData = ptCofNode->lpbCofFile;
-#line 642
+#line 653
 	D2ASSERT(lpbCofData);
 	return lpbCofData;
 }
@@ -273,11 +273,11 @@ static BYTE *D2CompReadCof(const char *pszPath, DWORD *pdwSize)
 {
 	BYTE *lpbCofData;
 
-#line 656
+#line 667
 	lpbCofData = (BYTE *)ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(), pszPath, pdwSize, D2_THIS_FILE, __LINE__);
-#line 657
+#line 668
 	D2ASSERT(lpbCofData);
-#line 666
+#line 677
 	D2ASSERT(((PTCOFHEADER)lpbCofData)->bVersion == COF_VERSION);
 	return lpbCofData;
 }
@@ -292,7 +292,7 @@ static BYTE *D2CompGetDrawOrder(BYTE *lpbCofData, int nDirection, int nFrame)
 	lpbFirstByte = lpbCofData + sizeof(TCOFHEADER)
 		+ (ptHeader->bNumFrames * nDirection + nFrame + (int)sizeof(TCOFLAYER)) * ptHeader->bNumLayers
 		+ ptHeader->bNumFrames;
-#line 685
+#line 696
 	D2ASSERT(lpbFirstByte);
 	return lpbFirstByte;
 }
@@ -312,7 +312,7 @@ static TCOFNODE *D2CompAddCofNode(DWORD eClass, DWORD eMode, DWORD dwWClassToken
 	}
 	if (ptNode)
 		return ptNode;
-#line 732
+#line 743
 	ptCofNode = (TCOFNODE *)D2ALLOC2(sizeof(TCOFNODE));
 	memset(ptCofNode, 0, sizeof(TCOFNODE));
 	ptCofNode->dwMode = eMode;
@@ -333,7 +333,7 @@ static void D2CompRemoveCofNode(TCOFNODE *ptRemCofNode)
 	TCOFNODE *ptNext;
 	TCOFNODE *ptPrev;
 
-#line 762
+#line 773
 	D2ASSERT(ptRemCofNode);
 	if (!sgptCofNodes)
 		return;
@@ -341,7 +341,7 @@ static void D2CompRemoveCofNode(TCOFNODE *ptRemCofNode)
 		return;
 	ptPrev = ptRemCofNode->ptPrev;
 	ptNext = ptRemCofNode->ptNext;
-#line 774
+#line 785
 	D2FREE2(ptRemCofNode->lpbCofFile);
 	ptRemCofNode->lpbCofFile = NULL;
 	if (!ptPrev)
@@ -357,7 +357,7 @@ static void D2CompRemoveCofNode(TCOFNODE *ptRemCofNode)
 		ptPrev->ptNext = ptNext;
 		ptNext->ptPrev = ptPrev;
 	}
-#line 799
+#line 810
 	D2FREE2(ptRemCofNode);
 }
 
@@ -365,10 +365,10 @@ static BYTE D2CompGetGameDirection(BYTE bDirection, DWORD dwDirections)
 {
 	BYTE bDir;
 
-#line 1041
+#line 1053
 	D2ASSERT(bDirection < CELFILE_NUMGAMEDIRECTIONS);
 	bDir = sgabGameDirections[ArchiveBitFindFirstSet(dwDirections)][bDirection];
-#line 1043
+#line 1055
 	D2ASSERT(bDir <= CELFILE_NUMGAMEDIRECTIONS);
 	return bDir;
 }
@@ -387,7 +387,7 @@ static int D2CompCountCels(D2COMPOSITEUNIT *hCompositeUnit, BYTE *lpbCofData, BY
 	for (i = 0; i < (int)((PTCOFHEADER)lpbCofData)->bNumLayers; i++)
 	{
 		eComponent = lpbFirstByte[i];
-#line 1065
+#line 1077
 		D2ASSERT(eComponent < NUM_COMPONENTS);
 		memset(&tCelContext, 0, sizeof(tCelContext));
 		tCelContext.hCelFile = NULL;
@@ -413,7 +413,7 @@ static void D2CompAddExtraString(D2COMPEXTRASTRING *ptStrings, int *nStrCount, c
 	int nWidth;
 
 	ptString = &ptStrings[*nStrCount];
-#line 1458
+#line 1501
 	D2ASSERT(*nStrCount < MAXIMUM_NUMBER_OF_EXTRA_DATA_STRINGS);
 	(void)D2LangUnicodestrcpy(ptString->wszText, pwszText);
 	D2WinFontGetTextSize((const WORD *)ptString->wszText, &ptString->nWidth, &ptString->nHeight);
@@ -441,7 +441,7 @@ static void D2CompUnlinkAndFree(D2COMPOSITEUNIT *hCompositeUnit)
 		if (ptNext)
 			ptNext->ptPrev = ptPrev;
 	}
-#line 1725
+#line 1776
 	D2FREE2(hCompositeUnit);
 }
 
@@ -449,9 +449,9 @@ static void D2CompAllocGfxInfo(D2COMPOSITEUNIT *ptUnit)
 {
 	TGFXINFO *ptGfxInfo;
 
-#line 1737
+#line 1788
 	ptGfxInfo = (TGFXINFO *)D2ALLOC2(sizeof(TGFXINFO));
-#line 1738
+#line 1789
 	D2ASSERT(ptGfxInfo);
 	ptGfxInfo->ptCofNode = NULL;
 	ptUnit->ptGfxInfo = ptGfxInfo;
@@ -489,17 +489,17 @@ void __fastcall sGetCelContextInfo(D2COMPOSITEUNIT *hCompositeUnit, D2CELCONTEXT
 	if (hCompositeUnit->adwGearTokens[eComponent])
 		ptCelContext->tUnitInfo.dwVariantToken = hCompositeUnit->adwGearTokens[eComponent];
 	ptGfxInfo = hCompositeUnit->ptGfxInfo;
-#line 931
+#line 942
 	D2ASSERT(ptGfxInfo);
 	dwArg5 = 0;
 	dwArg4 = 0;
 	lpbCofData = D2CompGetCofData(ptGfxInfo, hCompositeUnit->dwClassId, hCompositeUnit->dwMode, &dwArg4, &dwArg5, sgadwWClassTokens[hCompositeUnit->dwWeaponClass]);
-#line 935
+#line 946
 	D2ASSERT(lpbCofData);
 	ptLayer = (TCOFLAYER *)(lpbCofData + sizeof(TCOFHEADER));
 	for (i = 0; i < ((PTCOFHEADER)lpbCofData)->bNumLayers; ptLayer++, i++)
 	{
-#line 943
+#line 954
 		D2ASSERT(eComponent < NUM_COMPONENTS);
 		if (ptLayer->bComponent == eComponent)
 		{
@@ -509,8 +509,8 @@ void __fastcall sGetCelContextInfo(D2COMPOSITEUNIT *hCompositeUnit, D2CELCONTEXT
 				ptCelContext->dwUnitType = 1;
 			ptCelContext->tUnitInfo.dwModeToken = sgadwModeTokens[ptCelContext->dwMode];
 			if (!ptCelContext->tUnitInfo.dwVariantToken)
-#line 959
-				D2FATAL("[sGetCelContextInfo] This should not happen. Please tell Jon Morin!\n");
+#line 971
+				D2FATAL("[sGetCelContextInfo] This should not happen.\n");
 			*(DWORD *)szToken = 0;
 			szToken[0] = ptLayer->szWClass[0] ? ptLayer->szWClass[0] : ' ';
 
@@ -524,7 +524,7 @@ void __fastcall sGetCelContextInfo(D2COMPOSITEUNIT *hCompositeUnit, D2CELCONTEXT
 			break;
 		}
 	}
-#line 971
+#line 983
 	D2ASSERT(ptCelContext->tUnitInfo.dwComponentToken);
 	D2ASSERT(ptCelContext->tUnitInfo.dwUnitToken);
 	D2ASSERT(ptCelContext->tUnitInfo.dwWClassToken);
@@ -538,7 +538,7 @@ static inline TUNITCOFNODE *D2CompFindUnitCofNode(TGFXINFO *ptGfxInfo, DWORD eMo
 {
 	TUNITCOFNODE *ptUnitCofNode;
 
-#line 875
+#line 886
 	D2ASSERT(ptGfxInfo);
 	for (ptUnitCofNode = ptGfxInfo->ptCofNode; ptUnitCofNode; ptUnitCofNode = ptUnitCofNode->ptNext)
 	{
@@ -597,18 +597,18 @@ static BYTE * __fastcall D2CompGetCofData(TGFXINFO *ptGfxInfo, DWORD eClass, DWO
 		D2CompGetCofPath(eClass, eMode, dwWClassToken, szPath);
 		if (!szPath[0])
 			return NULL;
-#line 889
+#line 900
 		ptUnitCofNode = (TUNITCOFNODE *)D2ALLOC2(sizeof(TUNITCOFNODE));
 		D2ASSERT(ptUnitCofNode);
 		memset(ptUnitCofNode, 0, sizeof(TUNITCOFNODE));
 		ptCofNode = D2CompAddCofNode(eClass, eMode, dwWClassToken, szPath);
-#line 893
+#line 904
 		D2ASSERT(ptCofNode);
 		ptUnitCofNode->ptCofNode = ptCofNode;
 		ptUnitCofNode->ptNext = ptGfxInfo->ptCofNode;
 		ptGfxInfo->ptCofNode = ptUnitCofNode;
 	}
-#line 899
+#line 910
 	D2ASSERT(ptUnitCofNode->ptCofNode->lpbCofFile);
 	return ptUnitCofNode->ptCofNode->lpbCofFile;
 }
@@ -628,14 +628,14 @@ void __fastcall D2CompUnitDrawUnder(D2COMPOSITEUNIT *hCompositeUnit)
 	DWORD j;
 	int nMax;
 
-#line 1102
+#line 1114
 	D2ASSERT(hCompositeUnit);
 	if (!(hCompositeUnit->dwFlags & gdwBitMasks[0]) || !(hCompositeUnit->dwFlags & gdwBitMasks[2]))
 		return;
 	nX = hCompositeUnit->nX - 2;
 	nY = hCompositeUnit->nY;
 	ptGfxInfo = hCompositeUnit->ptGfxInfo;
-#line 1118
+#line 1130
 	D2ASSERT(ptGfxInfo);
 	eMode = hCompositeUnit->dwMode;
 	dwToken = sgadwWClassTokens[hCompositeUnit->dwWeaponClass];
@@ -647,7 +647,7 @@ void __fastcall D2CompUnitDrawUnder(D2COMPOSITEUNIT *hCompositeUnit)
 	if (!ptUnitCofNode)
 		return;
 	lpbCofData = ptUnitCofNode->ptCofNode->lpbCofFile;
-#line 1126
+#line 1138
 	D2ASSERT(lpbCofData);
 	nFrame = hCompositeUnit->nAnimPos >> 8;
 	lpbFirstByte = D2CompGetDrawOrder(lpbCofData, hCompositeUnit->bDirection, nFrame);
@@ -660,7 +660,7 @@ void __fastcall D2CompUnitDrawUnder(D2COMPOSITEUNIT *hCompositeUnit)
 		D2CELCONTEXT tCelContext;
 
 		eComponent = lpbFirstByte[j];
-#line 1141
+#line 1153
 		D2ASSERT(eComponent < NUM_COMPONENTS);
 		memset(&tCelContext, 0, sizeof(tCelContext));
 		tCelContext.bComponent = (BYTE)eComponent;
@@ -704,13 +704,13 @@ BOOL __fastcall D2CompUnitDraw(D2COMPOSITEUNIT *hCompositeUnit, DWORD dwColor)
 	DWORD eMode;
 	int i;
 
-#line 1166
+#line 1178
 	D2ASSERT(hCompositeUnit);
 	if (!(hCompositeUnit->dwFlags & gdwBitMasks[0]))
 		return FALSE;
 	if (hCompositeUnit->dwFlags & gdwBitMasks[10])
 	{
-#line 1177
+#line 1189
 		D2ASSERT(sghSelectedCelFile);
 		memset(&tCelContext, 0, sizeof(tCelContext));
 		tCelContext.hCelFile = sghSelectedCelFile;
@@ -730,7 +730,7 @@ BOOL __fastcall D2CompUnitDraw(D2COMPOSITEUNIT *hCompositeUnit, DWORD dwColor)
 		D2gfxScaleDrawCel(&tCelContext, hCompositeUnit->nX - 20, hCompositeUnit->nY - 60, -1, 5, abEmblemShift);
 	}
 	ptGfxInfo = hCompositeUnit->ptGfxInfo;
-#line 1213
+#line 1225
 	D2ASSERT(ptGfxInfo);
 	eMode = hCompositeUnit->dwMode;
 	dwToken = sgadwWClassTokens[hCompositeUnit->dwWeaponClass];
@@ -742,7 +742,7 @@ BOOL __fastcall D2CompUnitDraw(D2COMPOSITEUNIT *hCompositeUnit, DWORD dwColor)
 	if (!ptUnitCofNode)
 		return FALSE;
 	lpbCofData = ptUnitCofNode->ptCofNode->lpbCofFile;
-#line 1222
+#line 1234
 	D2ASSERT(lpbCofData);
 	nFrame = hCompositeUnit->nAnimPos >> 8;
 	lpbFirstByte = D2CompGetDrawOrder(lpbCofData, hCompositeUnit->bDirection, nFrame);
@@ -781,7 +781,7 @@ BOOL __fastcall D2CompUnitDraw(D2COMPOSITEUNIT *hCompositeUnit, DWORD dwColor)
 	}
 	if (hCompositeUnit->dwFlags & gdwBitMasks[9])
 	{
-#line 1291
+#line 1303
 		D2ASSERT(sghSquelchCelFile);
 		memset(&tCelContext, 0, sizeof(tCelContext));
 		tCelContext.hCelFile = sghSquelchCelFile;
@@ -792,7 +792,7 @@ BOOL __fastcall D2CompUnitDraw(D2COMPOSITEUNIT *hCompositeUnit, DWORD dwColor)
 	return TRUE;
 }
 
-static void D2CompDrawCutName(D2COMPOSITEUNIT *hCompositeUnit, Unicode *pwszName, int nY, BOOL fFlag5)
+static void D2CompDrawCutName(D2COMPOSITEUNIT *hCompositeUnit, Unicode *pwszName, int nY, DWORD dwColor, BOOL fShadow)
 {
 	char szName[512];
 	BOOL fCut;
@@ -819,23 +819,39 @@ static void D2CompDrawCutName(D2COMPOSITEUNIT *hCompositeUnit, Unicode *pwszName
 		strcat(szName, "...");
 	Unicode::win2Unicode(pwszName, szName, 299);
 	D2WinFontGetTextSize((const WORD *)pwszName, &nWidth, &nHeight);
-	D2WinFontDrawText((const WORD *)pwszName, hCompositeUnit->nX - (nWidth >> 1), nY, fFlag5, 0);
+	if (fShadow)
+		D2WinFontDrawText((const WORD *)pwszName, hCompositeUnit->nX - (nWidth >> 1) - 1, nY - 1, 6, 0);
+	D2WinFontDrawText((const WORD *)pwszName, hCompositeUnit->nX - (nWidth >> 1), nY, dwColor, 0);
 }
 
 BOOL __fastcall D2CompUnitDrawName(D2COMPOSITEUNIT *hCompositeUnit)
 {
 	const char *pszTitle;
-	BOOL fFlag5;
+	DWORD dwColor;
+	BOOL fShadow;
 	int nRank;
 	int nY;
 
-#line 1365
+#line 1377
 	D2ASSERT(hCompositeUnit);
 	if (!(hCompositeUnit->dwFlags & gdwBitMasks[1]))
 		return FALSE;
-	fFlag5 = (hCompositeUnit->dwFlags & gdwBitMasks[5]) != 0;
 	nY = hCompositeUnit->nY + 6;
 	Unicode wszName[256];
+	dwColor = 0;
+	fShadow = FALSE;
+	if (hCompositeUnit->dwClassId == 16)
+	{
+		fShadow = TRUE;
+		dwColor = 3;
+	}
+	else if (hCompositeUnit->dwClassId == 14)
+	{
+		dwColor = 3;
+		fShadow = TRUE;
+	}
+	else if (hCompositeUnit->dwFlags & gdwBitMasks[5])
+		dwColor = 1;
 	if (hCompositeUnit->dwFlags & gdwBitMasks[8])
 		nY += 15;
 	if (!(hCompositeUnit->dwFlags & gdwBitMasks[6]) && !(hCompositeUnit->dwFlags & gdwBitMasks[7]))
@@ -865,7 +881,7 @@ BOOL __fastcall D2CompUnitDrawName(D2COMPOSITEUNIT *hCompositeUnit)
 		Unicode::toUnicode(wszBrace, "}", 256);
 		Unicode::strcat(wszName, wszBrace);
 	}
-	D2CompDrawCutName(hCompositeUnit, wszName, nY, fFlag5);
+	D2CompDrawCutName(hCompositeUnit, wszName, nY, dwColor, fShadow);
 	return TRUE;
 }
 
@@ -882,9 +898,12 @@ BOOL __fastcall D2CompUnitDrawInfo(D2COMPOSITEUNIT *hCompositeUnit)
 	int nTop;
 	int nShift;
 	int nTextY;
+	int nFirstColor;
 	int i;
+	int nColor;
+	D2COMPEXTRASTRING *ptString;
 
-#line 1474
+#line 1517
 	D2ASSERT(hCompositeUnit);
 	Unicode wszText[256];
 	if (!(hCompositeUnit->dwFlags & gdwBitMasks[3]))
@@ -898,6 +917,7 @@ BOOL __fastcall D2CompUnitDrawInfo(D2COMPOSITEUNIT *hCompositeUnit)
 	nTotalHeight = 0;
 	D2COMPEXTRASTRING atStrings[MAXIMUM_NUMBER_OF_EXTRA_DATA_STRINGS];
 	nValidStrings = 0;
+	nFirstColor = 0;
 	D2WinFontSet(1);
 	fDiablo2 = FALSE;
 	if (hCompositeUnit->dwClassId == 15)
@@ -910,11 +930,13 @@ BOOL __fastcall D2CompUnitDrawInfo(D2COMPOSITEUNIT *hCompositeUnit)
 	{
 		(void)D2LangUnicodetoUnicode(wszText, "Sysop", 256);
 		D2CompAddExtraString(atStrings, &nValidStrings, (const WORD *)wszText, &nMaxWidth, &nTotalHeight);
+		nFirstColor = 3;
 	}
 	else if (hCompositeUnit->dwClassId == 14)
 	{
 		(void)D2LangUnicodetoUnicode(wszText, "Blizzard Rep", 256);
 		D2CompAddExtraString(atStrings, &nValidStrings, (const WORD *)wszText, &nMaxWidth, &nTotalHeight);
+		nFirstColor = 3;
 	}
 	else if (hCompositeUnit->dwClassId == 19)
 	{
@@ -999,12 +1021,16 @@ BOOL __fastcall D2CompUnitDrawInfo(D2COMPOSITEUNIT *hCompositeUnit)
 	D2gfxScaleFillSpan(nLeft, nTop, nLeft + nMaxWidth, nBoxY, 0, 2);
 	nBoxX += nShift;
 	nTextY = nTop + 3;
-#line 1643
+#line 1690
 	D2ASSERT(nValidStrings <= MAXIMUM_NUMBER_OF_EXTRA_DATA_STRINGS);
 	for (i = 0; i < nValidStrings; i++)
 	{
-		nTextY += atStrings[i].nHeight;
-		D2WinFontDrawText((const WORD *)atStrings[i].wszText, nBoxX - (atStrings[i].nWidth >> 1), nTextY, 0, 0);
+		ptString = &atStrings[i];
+		nTextY += ptString->nHeight;
+		nColor = 0;
+		if (i == 0)
+			nColor = nFirstColor;
+		D2WinFontDrawText((const WORD *)ptString->wszText, nBoxX - (ptString->nWidth >> 1), nTextY, nColor, 0);
 	}
 	return TRUE;
 }
@@ -1015,20 +1041,20 @@ void __stdcall D2CompFree(D2COMPOSITEUNIT *hCompositeUnit, BOOL fFreeUnit)
 	TUNITCOFNODE *ptUnitCofNode;
 	TUNITCOFNODE *ptNext;
 
-#line 1754
+#line 1805
 	D2ASSERT(hCompositeUnit);
 	ptGfxInfo = hCompositeUnit->ptGfxInfo;
-#line 1758
+#line 1809
 	D2ASSERT(ptGfxInfo);
 	for (ptUnitCofNode = ptGfxInfo->ptCofNode; ptUnitCofNode; ptUnitCofNode = ptNext)
 	{
 		ptNext = ptUnitCofNode->ptNext;
 		D2CompRemoveCofNode(ptUnitCofNode->ptCofNode);
-#line 1766
+#line 1817
 		D2FREE2(ptUnitCofNode);
 	}
 	ptGfxInfo->ptCofNode = NULL;
-#line 1772
+#line 1823
 	D2FREE2(ptGfxInfo);
 	if (hCompositeUnit->hEmblemCelFile)
 	{
@@ -1041,7 +1067,7 @@ void __stdcall D2CompFree(D2COMPOSITEUNIT *hCompositeUnit, BOOL fFreeUnit)
 
 void __stdcall D2CompSetUserData(D2COMPOSITEUNIT *hCompositeUnit, const WORD *pwszAccount, const WORD *pwszCharacter, const WORD *pwszBraced, const WORD *pwszRealm, int nLevel, DWORD dwProduct)
 {
-#line 1803
+#line 1854
 	D2ASSERT(hCompositeUnit);
 	(void)D2LangUnicodestrcpy(hCompositeUnit->wszAccountName, pwszAccount);
 	(void)D2LangUnicodestrcpy(hCompositeUnit->wszCharacterName, pwszCharacter);
@@ -1059,7 +1085,7 @@ BOOL __fastcall D2CompSetMode(D2COMPOSITEUNIT *hCompositeUnit, DWORD eMode)
 	BYTE *lpbCofData;
 	PTCOFHEADER ptHeader;
 
-#line 1826
+#line 1877
 	D2ASSERT(hCompositeUnit);
 	ptGfxInfo = hCompositeUnit->ptGfxInfo;
 	for (ptUnitCofNode = ptGfxInfo->ptCofNode; ptUnitCofNode; ptUnitCofNode = ptUnitCofNode->ptNext)
@@ -1094,9 +1120,9 @@ D2COMPOSITEUNIT * __stdcall D2CompCreate(DWORD eClass, DWORD eMode, const BYTE *
 	char szMessage[256];
 	DWORD i;
 
-#line 1952
+#line 2561
 	D2ASSERTMSG(sgdwCodes == 283, COMP_CODE_TABLE_MESSAGE(szMessage));
-#line 1954
+#line 2563
 	ptNewUnit = (D2COMPOSITEUNIT *)D2ALLOC2(sizeof(D2COMPOSITEUNIT));
 	D2ASSERT(ptNewUnit);
 	memset(ptNewUnit, 0, sizeof(D2COMPOSITEUNIT));
@@ -1148,7 +1174,7 @@ static BOOL __fastcall D2CompLoadCof(D2COMPOSITEUNIT *ptCompositeUnit)
 	DWORD dwArg4;
 	DWORD dwArg5;
 
-#line 1661
+#line 1712
 	D2ASSERT(ptCompositeUnit);
 	if (ptCompositeUnit->dwClassId >= sgdwClassTokens || ptCompositeUnit->dwMode >= sgdwModeTokens || ptCompositeUnit->dwWeaponClass >= sgdwWClassTokens)
 	{
@@ -1157,7 +1183,7 @@ static BOOL __fastcall D2CompLoadCof(D2COMPOSITEUNIT *ptCompositeUnit)
 		ptCompositeUnit->dwWeaponClass = 1;
 	}
 	ptGfxInfo = ptCompositeUnit->ptGfxInfo;
-#line 1674
+#line 1725
 	D2ASSERT(ptGfxInfo);
 	dwArg5 = 0;
 	dwArg4 = 0;
@@ -1170,7 +1196,7 @@ static BOOL __fastcall D2CompLoadCof(D2COMPOSITEUNIT *ptCompositeUnit)
 		dwArg5 = 0;
 		dwArg4 = 0;
 		lpbCurrCofData = D2CompGetCofData(ptGfxInfo, 5, 5, &dwArg4, &dwArg5, sgadwWClassTokens[1]);
-#line 1689
+#line 1740
 		D2ASSERT(lpbCurrCofData);
 	}
 	return TRUE;
@@ -1212,9 +1238,9 @@ BOOL __stdcall D2CompReset(D2COMPOSITEUNIT *ptUnit, DWORD eClass, DWORD eMode, c
 	DWORD i;
 	BOOL fResult;
 
-#line 2034
+#line 2664
 	D2ASSERTMSG(sgdwCodes == 283, COMP_CODE_TABLE_MESSAGE(szMessage));
-#line 2037
+#line 2667
 	D2ASSERT(ptUnit);
 	D2CompAllocGfxInfo(ptUnit);
 	ptUnit->dwClassId = eClass;
@@ -1257,7 +1283,7 @@ BOOL __stdcall D2CompReset(D2COMPOSITEUNIT *ptUnit, DWORD eClass, DWORD eMode, c
 	}
 	return fResult;
 }
-#line 2073
+#line 2723
 
 void __cdecl D2CompFreeAll(void)
 {
@@ -1268,7 +1294,7 @@ void __cdecl D2CompFreeAll(void)
 	{
 		ptNext = ptUnit->ptNext;
 		D2CompFree(ptUnit, FALSE);
-#line 2106
+#line 2756
 		D2FREE2(ptUnit);
 	}
 	sgptUnits = NULL;
@@ -1281,7 +1307,7 @@ D2COMPOSITEUNIT * __fastcall D2CompGetFirst(void)
 
 D2COMPOSITEUNIT * __stdcall D2CompGetNext(D2COMPOSITEUNIT *ptUnit)
 {
-#line 2126
+#line 2776
 	D2ASSERT(ptUnit);
 	return ptUnit->ptNext;
 }
@@ -1291,7 +1317,7 @@ void __stdcall D2CompSetDirection(D2COMPOSITEUNIT *ptUnit, BYTE bDirection)
 	int nMax;
 	int nDirection;
 
-#line 2137
+#line 2787
 	D2ASSERT(ptUnit);
 	nMax = ptUnit->bNumDirections;
 	nDirection = bDirection;
@@ -1301,14 +1327,14 @@ void __stdcall D2CompSetDirection(D2COMPOSITEUNIT *ptUnit, BYTE bDirection)
 
 BYTE __stdcall D2CompGetDirections(D2COMPOSITEUNIT *ptUnit)
 {
-#line 2147
+#line 2797
 	D2ASSERT(ptUnit);
 	return ptUnit->bNumDirections;
 }
 
 int __stdcall D2CompGetFrames(D2COMPOSITEUNIT *ptUnit)
 {
-#line 2157
+#line 2807
 	D2ASSERT(ptUnit);
 	return ptUnit->nFrames;
 }
@@ -1317,7 +1343,7 @@ void __stdcall D2CompSetFrame(D2COMPOSITEUNIT *ptUnit, int nFrame)
 {
 	int nMax;
 
-#line 2168
+#line 2818
 	D2ASSERT(ptUnit);
 	nMax = ptUnit->nFrames << 8;
 	nFrame = nFrame > 0 ? nFrame : 0;
@@ -1328,28 +1354,28 @@ void __stdcall D2CompSetFrame(D2COMPOSITEUNIT *ptUnit, int nFrame)
 
 void __stdcall D2CompSetX(D2COMPOSITEUNIT *ptUnit, int nX)
 {
-#line 2179
+#line 2829
 	D2ASSERT(ptUnit);
 	ptUnit->nX = nX;
 }
 
 void __stdcall D2CompSetY(D2COMPOSITEUNIT *ptUnit, int nY)
 {
-#line 2190
+#line 2840
 	D2ASSERT(ptUnit);
 	ptUnit->nY = nY;
 }
 
 DWORD __stdcall D2CompGetFlags(D2COMPOSITEUNIT *hCompositeUnit)
 {
-#line 2199
+#line 2849
 	D2ASSERT(hCompositeUnit);
 	return hCompositeUnit->dwFlags;
 }
 
 void __stdcall D2CompSetFlags(D2COMPOSITEUNIT *hCompositeUnit, DWORD dwFlags)
 {
-#line 2212
+#line 2862
 	D2ASSERT(hCompositeUnit);
 	hCompositeUnit->dwFlags = dwFlags;
 }
@@ -1358,7 +1384,7 @@ void __stdcall D2CompSetEmblem(D2COMPOSITEUNIT *hCompositeUnit, BYTE bIcon, BYTE
 {
 	char szPath[512];
 
-#line 2226
+#line 2876
 	D2ASSERT(hCompositeUnit);
 	if (bIcon < 1 || bIcon > 32)
 		return;
@@ -1396,7 +1422,7 @@ static void __fastcall D2CompLoadPalette(const char *pszName, int nPalette)
 	strcat(szPath, ".dat");
 	if (ArchiveOpenFile(NULL, szPath, &hFile, TRUE) == FALSE)
 	{
-#line 2266
+#line 2916
 		D2WARN(0);
 		memset(sgatPalettes[nPalette].aabShifts, 0, sizeof(sgatPalettes[nPalette].aabShifts));
 	}

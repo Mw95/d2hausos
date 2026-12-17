@@ -30,5 +30,6 @@ int __fastcall D2NetGetClientMessageSize(const BYTE *pbData, int nBytes, int *nM
 void __fastcall ClientLocalReceive(const BYTE *pbData, int nBytes);
 
 BOOL __fastcall ServerLocalSend(const BYTE *pbData, WORD wSize);
+BOOL __fastcall ServerInject(const BYTE *pbData, WORD wSize);
 
 #endif

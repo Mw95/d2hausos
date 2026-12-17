@@ -23,8 +23,8 @@ void __fastcall UnitInitGFX(UNIT *ptUnit)
 	case UNIT_ITEM:
 		break;
 	default:
-#line 38
-		D2FATAL("[UnitInitGFX] Invalid unit type! Please tell Jon Morin.\n");
+#line 39
+		D2FATAL("[UnitInitGFX] Invalid unit type!\n");
 	}
 }
 
@@ -35,7 +35,7 @@ void __fastcall UnitGfxDrawServerPosition(UNIT *ptUnit)
 	int nX1;
 	int nY1;
 
-#line 81
+#line 82
 	D2ASSERT(ptUnit);
 	nX = ptUnit->dwServerX;
 	nY = ptUnit->dwServerY;
@@ -99,7 +99,7 @@ static inline BOOL UnitGfxTestInSight(UNIT *ptUnit)
 	return TRUE;
 }
 
-void __fastcall UnitGfxDraw(UNIT *ptUnit, DWORD dwLight, DWORD dwUnused3)
+void __fastcall UnitGfxDraw(UNIT *ptUnit, DWORD dwLight, DWORD fForce)
 {
 	BOOL fPerspective;
 	int nX;
@@ -110,7 +110,7 @@ void __fastcall UnitGfxDraw(UNIT *ptUnit, DWORD dwLight, DWORD dwUnused3)
 	BOOL fFlag;
 	OBJECTSTXT *ptObjectData;
 
-	if (ptUnit->dwFlags & 262144)
+	if (!fForce && (ptUnit->dwFlags & 262144))
 		return;
 	if (ptUnit->eType == UNIT_PLAYER && ptUnit->dwMode == 17 && !D2CommonStatsGetState(ptUnit, 7))
 		return;

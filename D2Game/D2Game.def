@@ -6,7 +6,7 @@ EXPORTS
     ?GameUpdateAll@@YGKH@Z @10004 NONAME
     ?GameSendAll@@YGKHH@Z @10005 NONAME
     ?GameCloseAll@@YAXXZ @10006 NONAME
-    ?GameReceiveData@@YGKKPAEGGH@Z @10007 NONAME
+    ?GameReceiveData@@YGKKPAEGGK@Z @10007 NONAME
     ?GameSetFps@@YGHH@Z @10008 NONAME
     ?GameSetStartAct@@YGKK@Z @10009 NONAME
     ?GameSetSeed@@YGKK@Z @10010 NONAME
@@ -30,6 +30,7 @@ EXPORTS
     ?DebugFindRoom@@YGPAUGAMEROOM@@EHH@Z @10028 NONAME
     ?PlrSaveCharacterStd@@YGXPAUGAME@@PAUUNIT@@PBD@Z @10029 NONAME
     ?SUnitDmgRollRange@@YGHPAUUNIT@@PAH1@Z @10033 NONAME
+    ?GuildsSpawnRankObject@@YIXPAUGAME@@HE@Z @10034 NONAME
     ?DebugQuestsClearGate@@YAXXZ @10035 NONAME
     ?PlrMsgSetSaveEnabled@@YIXK@Z @10036 NONAME
     ?QuestsGetPickedSet@@YGKPAUGAME@@@Z @10037 NONAME

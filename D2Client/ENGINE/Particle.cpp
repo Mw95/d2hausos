@@ -238,8 +238,8 @@ void __stdcall ParticleUpdate(UNIT *ptUnit)
 		int nY;
 
 		hSourceUnit = UnitFindReferenced(ptUnit);
-#line 390
-		D2ASSERT(hSourceUnit);
+#line 396
+		if (hSourceUnit) {
 		nX = 0;
 		nY = 0;
 		dwWhat = 8;
@@ -249,26 +249,26 @@ void __stdcall ParticleUpdate(UNIT *ptUnit)
 			dwWhat = 14;
 			break;
 		case 3:
-#line 399
+#line 405
 			D2WARN(UnitGetType (hSourceUnit) == UNIT_MONSTER);
 			if (hSourceUnit->dwMode == 0 || hSourceUnit->dwMode == 12)
 				return;
-			dwWhat = 10;
+			dwWhat = 14;
 			break;
 		}
 		GfxUnitLoadCelOffsets(hSourceUnit, dwWhat, &nX, &nY);
 		ptParticle->nScreenX = nX;
 		ptParticle->nScreenHeight = nY;
+		if (ptUnit->eType == 3)
+			ptParticle->nScreenHeight += 10;
 		ptOther = GfxUnitGetParticle(hSourceUnit);
 		ptParticle->nScreenX += ptOther ? ptOther->nScreenX : 0;
-		ptOther = GfxUnitGetParticle(hSourceUnit);
-		ptParticle->nScreenY = ptOther ? ptOther->nScreenY : 0;
 		ptOther = GfxUnitGetParticle(hSourceUnit);
 		ptParticle->nScreenHeight += ptOther ? ptOther->nScreenHeight : 0;
 		ptParticle->nX = ptParticle->nScreenX;
 		ptParticle->nY = ptParticle->nScreenY;
 		D2CommonEnvScreenToTilePair(&ptParticle->nX, &ptParticle->nY);
-		ptParticle->nZ = -(ptParticle->nScreenHeight << 11);
+		ptParticle->nZ = -(ptParticle->nScreenHeight << 11); }
 	}
 	else if (!(dwFlags & 32) && ptParticle->nX >> 11 <= ptParticle->nEndX && ptParticle->nY >> 11 <= ptParticle->nEndY && ptParticle->nZ >> 11 <= ptParticle->nEndZ)
 	{

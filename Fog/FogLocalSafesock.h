@@ -16,9 +16,9 @@
 	((BOOL)StormOrdinal274((DWORD)(dwMode), (DWORD)(pfnCallback)))
 #define StormSFileEnableSeekOptimization(fEnable) \
 	StormOrdinal286((DWORD)(fEnable))
-#define StormSFileReadFileEx(hFile, pBuffer, dwBytes, pdwRead, ptOverlapped, ptCallback)         \
-	((BOOL)StormOrdinal287((DWORD)(hFile), (DWORD)(pBuffer), (DWORD)(dwBytes), (DWORD)(pdwRead), \
-		(DWORD)(ptOverlapped), (DWORD)(ptCallback)))
+#define StormSFileReadFileEx(hFile, pBuffer, dwBytes, pdwRead, ptOverlapped, dwPriority, ptCallback) \
+	((BOOL)StormOrdinal289((DWORD)(hFile), (DWORD)(pBuffer), (DWORD)(dwBytes), (DWORD)(pdwRead),     \
+		(DWORD)(ptOverlapped), (DWORD)(dwPriority), (DWORD)(ptCallback)))
 #define StormSRegLoadString(pszKey, pszValue, dwFlags, pszBuffer, dwBufferChars)                     \
 	((BOOL)StormOrdinal422((DWORD)(pszKey), (DWORD)(pszValue), (DWORD)(dwFlags), (DWORD)(pszBuffer), \
 		(DWORD)(dwBufferChars)))
@@ -39,7 +39,7 @@ extern "C" DWORD __stdcall StormOrdinal270(DWORD);
 extern "C" DWORD __stdcall StormOrdinal271(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal274(DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal286(DWORD);
-extern "C" DWORD __stdcall StormOrdinal287(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
+extern "C" DWORD __stdcall StormOrdinal289(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal304(DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal422(DWORD, DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal425(DWORD, DWORD, DWORD, DWORD);

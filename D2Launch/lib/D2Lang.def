@@ -50,3 +50,4 @@ EXPORTS
     ?unloadSysMap@Unicode@@SIXXZ DATA
     ?utfnwidth@Unicode@@SIIPBU1@H@Z DATA
     ?utfwidth@Unicode@@QBEHXZ DATA
+    @D2LangOrdinal10007@0 @10007 NONAME

@@ -15,7 +15,7 @@ extern "C"
 	DWORD __stdcall D2CMPOrdinal10040(DWORD);
 	DWORD __stdcall D2CMPOrdinal10048(DWORD, DWORD);
 	DWORD __stdcall D2CMPOrdinal10055(DWORD, DWORD, DWORD);
-	DWORD __stdcall D2CMPOrdinal10091(DWORD, DWORD);
+	DWORD __stdcall D2CMPOrdinal10091(DWORD, DWORD, DWORD);
 	__declspec(dllimport) DWORD __stdcall SmackClose(DWORD);
 	__declspec(dllimport) DWORD __stdcall SmackDoFrame(DWORD);
 	__declspec(dllimport) DWORD __stdcall SmackNextFrame(DWORD);
@@ -54,7 +54,7 @@ extern "C"
 	D2CMPOrdinal10048((DWORD)(pbSurface), (DWORD)(nPitch))
 #define D2CMPSpriteCacheGetContextCel(ptCelContext, fPoll, fAsyncAhead) \
 	((BOOL)D2CMPOrdinal10055((DWORD)(ptCelContext), (DWORD)(fPoll), (DWORD)(fAsyncAhead)))
-#define D2CMPTileCacheLoadTile(ptTile, dwUnused) \
-	((BOOL)D2CMPOrdinal10091((DWORD)(ptTile), (DWORD)(dwUnused)))
+#define D2CMPTileCacheLoadTile(ptTile, dwUnused, dwUnused2) \
+	((BOOL)D2CMPOrdinal10091((DWORD)(ptTile), (DWORD)(dwUnused), (DWORD)(dwUnused2)))
 
 #endif

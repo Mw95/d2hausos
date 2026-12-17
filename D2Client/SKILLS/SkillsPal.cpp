@@ -316,7 +316,7 @@ static void __fastcall SkillsPalOnChargeUse(UNIT *ptUnit, int nLevel)
 
 	if (ptUnit->eType == UNIT_MONSTER && D2CommonMonsterUnitGetTypeLocalIndex(ptUnit) == 73 && ptTarget)
 	{
-		MissileSpawnAtPosition(ptUnit, MISSILE_ICEEXPLODE, (int)D2CommonUnitGetX(ptTarget), (int)D2CommonUnitGetY(ptTarget), 0);
+		MissileSpawnAtPosition(ptUnit, MISSILE_ICEEXPLODE, (int)D2CommonUnitGetX(ptUnit), (int)D2CommonUnitGetY(ptUnit), 0);
 	}
 }
 
@@ -331,6 +331,7 @@ void __fastcall SkillsPalOnChargeEnd(UNIT *ptUnit)
 	dwFlags = D2CommonSkillsGetNodeFlags(hSkill);
 	if ((BYTE)dwFlags & 1)
 		D2CommonSkillsSetNodeFlags(hSkill, (dwFlags & ~1u) | 2);
+	D2CommonStatsUnitSetActiveStateBit(ptUnit, 54, 0);
 }
 
 static BOOL __fastcall SkillsPalOnSacrificeStart(UNIT *ptUnit, int nLevel)
@@ -407,7 +408,7 @@ static void __fastcall SkillsPalOnBlessedHammerUse(UNIT *ptUnit, int nLevel)
 	tCreate.nLevel = nLevel;
 	tCreate.dwMissile = 92;
 	hMissile = MissileSpawnFromArgs(&tCreate);
-#line 457
+#line 465
 	D2ASSERT(hMissile);
 	hPath = hMissile->ptPath;
 	D2CommonPathSetType(hPath, 14);
@@ -470,7 +471,7 @@ static BOOL __fastcall SkillsPalOnZealStart(UNIT *ptUnit, int nLevel)
 	}
 
 	D2CommonPathTurnToSquare(ptUnit->ptPath, ((int)D2CommonUnitGetX(ptTarget)), ((int)D2CommonUnitGetY(ptTarget)), 0);
-	D2CommonSkillsSetNodeScratchC(hSkill, D2CommonSkillsCalcParamFiveByLevel(SKILL_ZEAL, nLevel));
+	D2CommonSkillsSetNodeScratchC(hSkill, D2CommonSkillsCalcParamFiveByLevel(D2CommonSkillsGetNodeType(hSkill), nLevel));
 	D2CommonSkillsSetNodeScratchD(hSkill, ptTarget->eType);
 	D2CommonSkillsSetNodeScratchE(hSkill, ptTarget->dwId);
 	return TRUE;
@@ -556,7 +557,7 @@ void __fastcall SkillsPalAssertPlayerOnCount(UNIT *hUnit)
 	if (++sgnPal10139478 < 25)
 		return;
 	sgnPal10139478 = 0;
-#line 697
+#line 711
 	D2ASSERT(UnitGetType(hUnit) == UNIT_PLAYER);
 }
 
@@ -567,7 +568,7 @@ void __fastcall SkillsPalOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
 
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	nSkillId -= SKILL_PALADIN_FIRST;
-#line 799
+#line 813
 	D2ASSERT(nSkillId >= 0 && nSkillId < NUM_PALADIN_SKILLS);
 	if (!hSkill)
 		return;
@@ -591,7 +592,7 @@ void __fastcall SkillsPalOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel)
 {
 
 	nSkillId -= SKILL_PALADIN_FIRST;
-#line 830
+#line 844
 	D2ASSERT(nSkillId >= 0 && nSkillId < NUM_PALADIN_SKILLS);
 	if (sgatPaladinSkills[nSkillId].pfnStart && !sgatPaladinSkills[nSkillId].pfnStart(ptUnit, nLevel))
 	{

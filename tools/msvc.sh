@@ -1,8 +1,12 @@
 #!/bin/sh
 # Run a Visual C++ 6.0 RTM tool from ../toolchain (made by ../setup.sh):
-#   tools/msvc.sh cl|lib|link|rc|mc|cl-sp3|cvtres-sp3|lib20 <arguments>
+#   tools/msvc.sh cl|lib|link|rc|mc|cvtres|cl-sp3|cvtres-sp3|lib20|pdbdir <arguments>
 # cl-sp3: cl with VC6 SP3's back end (c2.dll 12.00.8447; toolchain/binsp3), cvtres-sp3: SP3's cvtres 5.00.1736.
-# lib20: Visual C++ 2.0's LIB.EXE (toolchain/vc20).
+# lib20: Visual C++ 2.0's LIB.EXE (toolchain/vc20). pdbdir: prints (and creates) the Unix path of C:\D2\Release in the
+# Wine prefix, where a /PDB:C:\D2\Release\<name>.pdb goes.
+# D2_TOOLSET: unset or rtm = VC6 RTM (toolchain/bin, linkbin); sp4 = VC6 SP4's cl / c1 / c1xx / c2, link and cvtres
+# (toolchain/binsp4, linkbinsp4); sp4c2 = RTM's cl / c1 / c1xx with SP4's c2, link and cvtres (binsp4c2, linkbinsp4c2);
+# both sp4 toolsets put SP4's C runtime libraries (toolchain/libsp4) ahead of the others.
 # cl and lib run under wibo, rc and mc under Wine. link runs under Wine, because wibo cannot do an incremental link, and on Microsoft's
 # msvcrt.dll, because Wine's own qsort orders the import table differently.
 # LINK_TIME="YYYY-MM-DD hh:mm:ss" (UTC) runs the linker on a frozen clock (libfaketime), so it writes the
@@ -10,15 +14,22 @@
 set -e
 TC=$(cd "$(dirname "$0")/.." && pwd)/toolchain
 tool=$1; shift
+case ${D2_TOOLSET:-rtm} in
+	rtm) BIN=bin; LIBX= ;;
+	sp4 | sp4c2) BIN=bin$D2_TOOLSET; LIBX=$TC/libsp4 ;;
+	*) echo "msvc.sh: unknown D2_TOOLSET $D2_TOOLSET (rtm | sp4 | sp4c2)" >&2; exit 2 ;;
+esac
 case $tool in
 	cl)   exe=CL.EXE ;;
 	lib)  exe=LIB.EXE ;;
 	link) exe=LINK.EXE ;;
 	rc)   exe=RC.EXE ;;
+	cvtres) exe=CVTRES.EXE ;;
 	cl-sp3)     exe=CL.EXE ;;
 	cvtres-sp3) exe=CVTRES.EXE ;;
 	mc)    exe=MC.EXE ;;
 	lib20) exe=LIB.EXE ;;
+	pdbdir) d=$TC/wineprefix/drive_c/D2/Release; mkdir -p "$d"; echo "$d"; exit 0 ;;
 	*) echo "msvc.sh: unknown tool $tool" >&2; exit 2 ;;
 esac
 if [ "$tool" = lib20 ]; then exec "$TC/wibo" "$TC/vc20/$exe" "$@"; fi
@@ -29,19 +40,20 @@ if [ "$tool" = rc ] || [ "$tool" = mc ]; then
 	exec wine "$TC/bin/$exe" "$@"
 fi
 if [ "$tool" != link ]; then
-	export INCLUDE="$TC/sdkinclude;$TC/include" LIB="$TC/sdklib;$TC/lib"
+	export INCLUDE="$TC/sdkinclude;$TC/include" LIB="${LIBX:+$LIBX;}$TC/sdklib;$TC/lib"
 	case $tool in *-sp3) exec "$TC/wibo" "$TC/binsp3/$exe" "$@" ;; esac
-	exec "$TC/wibo" "$TC/bin/$exe" "$@"
+	exec "$TC/wibo" "$TC/$BIN/$exe" "$@"
 fi
 export WINEPREFIX=$TC/wineprefix WINEDEBUG=-all
 export INCLUDE="$(winepath -w "$TC/sdkinclude");$(winepath -w "$TC/include")"
 export LIB="$(winepath -w "$TC/sdklib");$(winepath -w "$TC/lib")"
+[ -z "$LIBX" ] || LIB="$(winepath -w "$LIBX");$LIB"
 export WINEDLLOVERRIDES="msvcrt=n"
 if [ -n "$LINK_TIME" ]; then
 	# A wineserver started under the frozen clock hangs on exit, so one is started first on the real clock.
 	WS=$(command -v wineserver || ls /usr/lib/wine/wineserver /usr/lib/x86_64-linux-gnu/wine/wineserver \
 		/usr/lib/i386-linux-gnu/wine/wineserver 2>/dev/null | head -n 1 || true)
 	if [ -n "$WS" ]; then "$WS" -p 5 || true; else WINEDLLOVERRIDES= wine cmd /c exit >/dev/null 2>&1 || true; fi
-	exec env TZ=UTC faketime -f "$LINK_TIME" wine "$TC/linkbin/$exe" "$@"
+	exec env TZ=UTC faketime -f "$LINK_TIME" wine "$TC/link$BIN/$exe" "$@"
 fi
-exec wine "$TC/linkbin/$exe" "$@"
+exec wine "$TC/link$BIN/$exe" "$@"

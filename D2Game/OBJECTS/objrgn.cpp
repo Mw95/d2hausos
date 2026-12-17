@@ -356,7 +356,7 @@ int __fastcall ObjectRgnGetMonClass(OBJOPERATE *pObjectParam)
 	return ptLevel->nMonClass;
 }
 
-void __fastcall PartyScreenOnLoot(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg)
+void __fastcall PartyScreenOnLoot(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg, int *pnResult)
 {
 	GAMEPLAYERMSG tMsg;
 	CLIENT *ptClient;
@@ -410,7 +410,7 @@ void __fastcall PartyScreenOnLoot(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWOR
 	SCmdSendSystemMsg(ptClient, (SCMDSYSTEMMSG *)&tMsg);
 }
 
-void __fastcall PartyScreenOnHear(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg)
+void __fastcall PartyScreenOnHear(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg, int *pnResult)
 {
 	PlayerListAdd(ptGame, hUnit, hTarget);
 	PlayerListAdd(ptGame, hTarget, hUnit);
@@ -420,7 +420,7 @@ void __fastcall PartyScreenOnHear(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWOR
 	SCmdSendPlayerInfo(hTarget, hUnit);
 }
 
-void __fastcall PartyScreenOnSquelch(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg)
+void __fastcall PartyScreenOnSquelch(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg, int *pnResult)
 {
 	PlayerListAdd(ptGame, hUnit, hTarget);
 	PlayerListAdd(ptGame, hTarget, hUnit);
@@ -429,7 +429,7 @@ void __fastcall PartyScreenOnSquelch(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, D
 	SCmdSendPlayerInfo(hUnit, hTarget);
 	SCmdSendPlayerInfo(hTarget, hUnit);
 }
-void __fastcall PartyScreenOnAccept(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg)
+void __fastcall PartyScreenOnAccept(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg, int *pnResult)
 {
 	GAMEPLAYERMSG tMsg;
 	PARTYJOINARG tArg;

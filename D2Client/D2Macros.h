@@ -36,8 +36,8 @@
 #define D2ALLOCPOOL(pPool, nSize)	((void *)FogErrorManagerPoolAllocRaw((DWORD)(pPool), (DWORD)(nSize), (DWORD)D2_THIS_FILE, \
 	__LINE__, 0))
 #define D2FREEPOOL(pPool, p)	FogErrorManagerPoolFreeRaw((DWORD)(pPool), (DWORD)(p), (DWORD)D2_THIS_FILE, __LINE__, 0)
-#define D2ASYNCLOAD(pPool, pszFile, fAsync, dwOffset, nSize, pbBuffer, pCallback) \
+#define D2ASYNCLOAD(pPool, pszFile, fAsync, dwOffset, nSize, pbBuffer, pCallback, nPriority) \
 	((void *)(INT_PTR)FogAsyncDataLoadRaw((DWORD)(pPool), (DWORD)(pszFile), (DWORD)(fAsync), (DWORD)(dwOffset), \
-	(DWORD)(nSize), (DWORD)(pbBuffer), (DWORD)(pCallback), (DWORD)D2_THIS_FILE, __LINE__))
+	(DWORD)(nSize), (DWORD)(pbBuffer), (DWORD)(pCallback), (DWORD)(nPriority), (DWORD)D2_THIS_FILE, __LINE__))
 
 #endif

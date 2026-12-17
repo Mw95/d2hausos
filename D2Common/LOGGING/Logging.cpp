@@ -5,12 +5,6 @@
 #include "D2Common.imports.h"
 #include "D2Macros.h"
 
-void __stdcall LoggingUnpackDword(int nPacked, DWORD *pdwLow, int *pnHigh)
-{
-	*pdwLow = (DWORD)nPacked & 65535;
-	*pnHigh = nPacked >> 16;
-}
-
 static CRITICAL_SECTION sgtLogLock;
 static FILE *sghLogFile = NULL;
 static DWORD sgfLogEnabled = 0;
@@ -27,7 +21,7 @@ void __fastcall LoggingToggle(DWORD fEnable)
 			return;
 		InitializeCriticalSection(&sgtLogLock);
 #line 236
-		FOG_ENTER_CRITICAL_SECTION(&sgtLogLock);
+		EnterCriticalSection(&sgtLogLock);
 		sghLogFile = fopen("d2log.txt", "wt");
 		LeaveCriticalSection(&sgtLogLock);
 		if (sghLogFile)
@@ -41,7 +35,7 @@ void __fastcall LoggingToggle(DWORD fEnable)
 	if (!hOld)
 		return;
 #line 266
-	FOG_ENTER_CRITICAL_SECTION(&sgtLogLock);
+	EnterCriticalSection(&sgtLogLock);
 	fclose(sghLogFile);
 	LeaveCriticalSection(&sgtLogLock);
 	DeleteCriticalSection(&sgtLogLock);
@@ -101,7 +95,7 @@ void __cdecl LoggingWrite(int nArg1, int nArg2, int nArg3, DWORD dwFlags, const 
 	if (!sghLogFile)
 		return;
 #line 162
-	FOG_ENTER_CRITICAL_SECTION(&sgtLogLock);
+	EnterCriticalSection(&sgtLogLock);
 	pszFmt = pszFormat;
 	pFile = sghLogFile;
 	if (sgfLogEnabled)
@@ -130,7 +124,7 @@ void __cdecl LoggingWriteGameRecord(int nGame, int nFrame, int nClient, int nTyp
 	if (!sghLogFile || !sgfLogEnabled)
 		return;
 #line 188
-	FOG_ENTER_CRITICAL_SECTION(&sgtLogLock);
+	EnterCriticalSection(&sgtLogLock);
 	sprintf(szBuf, "Game:%02d\tFrame:%d\tClient:%02d\t", nGame, nFrame, nClient);
 	if (nType == 1)
 		strcat(szBuf, "Type:System\t");
@@ -154,7 +148,7 @@ DWORD __fastcall LoggingOpenNamed(const char *pszFileName)
 		return 1;
 	InitializeCriticalSection(&sgtLogLock);
 #line 236
-	FOG_ENTER_CRITICAL_SECTION(&sgtLogLock);
+	EnterCriticalSection(&sgtLogLock);
 	sghLogFile = fopen(pszFileName, "wt");
 	LeaveCriticalSection(&sgtLogLock);
 	if (sghLogFile)
@@ -171,7 +165,7 @@ DWORD __fastcall LoggingCloseNamed(void)
 	if (!sghLogFile)
 		return 1;
 #line 266
-	FOG_ENTER_CRITICAL_SECTION(&sgtLogLock);
+	EnterCriticalSection(&sgtLogLock);
 	fclose(sghLogFile);
 	LeaveCriticalSection(&sgtLogLock);
 	DeleteCriticalSection(&sgtLogLock);

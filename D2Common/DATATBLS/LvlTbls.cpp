@@ -52,170 +52,170 @@ static const char sgcszBaseTileNames[NUM_BASE_TILES][8] =
 
 #define LEVEL_TYPE_NONE		0
 
-void __fastcall LvlTblsLoadLevels(void *pBuffer, int nBufferSize)
+void __fastcall LvlTblsLoadLevels(HD2ARCHIVE hArchive)
 {
 	EXCELCOLDESC tDesc[] =
 	{
-		{ "Id", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, Id) },
-		{ "Pal", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, Pal) },
-		{ "Act", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, Act) },
-		{ "Rain", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, Rain) },
-		{ "Mud", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, Mud) },
-		{ "NoPer", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, NoPer) },
-		{ "IsInside", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, IsInside) },
-		{ "WarpDist", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, WarpDist) },
-		{ "MonLvl1", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, MonLvl1) },
-		{ "MonLvl2", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, MonLvl2) },
-		{ "MonLvl3", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, MonLvl3) },
-		{ "MonDen", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, MonDen) },
-		{ "MonUMin", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, MonUMin) },
-		{ "MonUMax", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, MonUMax) },
-		{ "MonWndr", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, MonWndr) },
-		{ "MonSpcWalk", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, MonSpcWalk) },
-		{ "ObjGrp0", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjGrp[0]) },
-		{ "ObjGrp1", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjGrp[1]) },
-		{ "ObjGrp2", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjGrp[2]) },
-		{ "ObjGrp3", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjGrp[3]) },
-		{ "ObjGrp4", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjGrp[4]) },
-		{ "ObjGrp5", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjGrp[5]) },
-		{ "ObjGrp6", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjGrp[6]) },
-		{ "ObjGrp7", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjGrp[7]) },
-		{ "ObjPrb0", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjPrb[0]) },
-		{ "ObjPrb1", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjPrb[1]) },
-		{ "ObjPrb2", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjPrb[2]) },
-		{ "ObjPrb3", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjPrb[3]) },
-		{ "ObjPrb4", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjPrb[4]) },
-		{ "ObjPrb5", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjPrb[5]) },
-		{ "ObjPrb6", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjPrb[6]) },
-		{ "ObjPrb7", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjPrb[7]) },
-		{ "Quest", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, Quest) },
-		{ "Mtot", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, Mtot) },
-		{ "M1", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[0]) },
-		{ "M2", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[1]) },
-		{ "M3", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[2]) },
-		{ "M4", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[3]) },
-		{ "M5", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[4]) },
-		{ "M6", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[5]) },
-		{ "M7", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[6]) },
-		{ "M8", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[7]) },
-		{ "M9", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[8]) },
-		{ "M10", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[9]) },
-		{ "M11", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[10]) },
-		{ "M12", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[11]) },
-		{ "M13", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[12]) },
-		{ "M14", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[13]) },
-		{ "M15", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[14]) },
-		{ "M16", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[15]) },
-		{ "M17", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[16]) },
-		{ "M18", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[17]) },
-		{ "M19", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[18]) },
-		{ "M20", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[19]) },
-		{ "M21", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[20]) },
-		{ "M22", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[21]) },
-		{ "M23", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[22]) },
-		{ "M24", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[23]) },
-		{ "M25", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[24]) },
-		{ "S1", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[0]) },
-		{ "S2", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[1]) },
-		{ "S3", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[2]) },
-		{ "S4", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[3]) },
-		{ "S5", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[4]) },
-		{ "S6", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[5]) },
-		{ "S7", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[6]) },
-		{ "S8", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[7]) },
-		{ "S9", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[8]) },
-		{ "S10", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[9]) },
-		{ "S11", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[10]) },
-		{ "S12", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[11]) },
-		{ "S13", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[12]) },
-		{ "S14", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[13]) },
-		{ "S15", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[14]) },
-		{ "S16", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[15]) },
-		{ "S17", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[16]) },
-		{ "S18", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[17]) },
-		{ "S19", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[18]) },
-		{ "S20", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[19]) },
-		{ "S21", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[20]) },
-		{ "S22", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[21]) },
-		{ "S23", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[22]) },
-		{ "S24", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[23]) },
-		{ "S25", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[24]) },
-		{ "Utot", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, Utot) },
-		{ "U1", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[0]) },
-		{ "U2", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[1]) },
-		{ "U3", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[2]) },
-		{ "U4", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[3]) },
-		{ "U5", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[4]) },
-		{ "U6", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[5]) },
-		{ "U7", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[6]) },
-		{ "U8", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[7]) },
-		{ "U9", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[8]) },
-		{ "U10", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[9]) },
-		{ "U11", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[10]) },
-		{ "U12", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[11]) },
-		{ "U13", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[12]) },
-		{ "U14", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[13]) },
-		{ "U15", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[14]) },
-		{ "U16", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[15]) },
-		{ "U17", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[16]) },
-		{ "U18", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[17]) },
-		{ "U19", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[18]) },
-		{ "U20", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[19]) },
-		{ "U21", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[20]) },
-		{ "U22", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[21]) },
-		{ "U23", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[22]) },
-		{ "U24", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[23]) },
-		{ "U25", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[24]) },
-		{ "C1", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, C[0]) },
-		{ "C2", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, C[1]) },
-		{ "C3", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, C[2]) },
-		{ "C4", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, C[3]) },
-		{ "C5", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, C[4]) },
-		{ "CA1", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, CA[0]) },
-		{ "CA2", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, CA[1]) },
-		{ "CA3", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, CA[2]) },
-		{ "CA4", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, CA[3]) },
-		{ "CA5", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, CA[4]) },
-		{ "CD1", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, CD[0]) },
-		{ "CD2", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, CD[1]) },
-		{ "CD3", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, CD[2]) },
-		{ "CD4", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, CD[3]) },
-		{ "CD5", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, CD[4]) },
-		{ "Themes", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, Themes) },
-		{ "SoundEnv", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, SoundEnv) },
-		{ "Waypoint", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, Waypoint) },
-		{ "LevelName", EXCEL_TYPE_STRING, 39, offsetof(LEVELDATAREC, LevelName) },
-		{ "LevelWarp", EXCEL_TYPE_STRING, 39, offsetof(LEVELDATAREC, LevelWarp) },
-		{ "EntryFile", EXCEL_TYPE_STRING, 39, offsetof(LEVELDATAREC, EntryFile) },
-		{ "end", EXCEL_TYPE_END, 0, 0 },
+		{ "Id", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, Id), NULL },
+		{ "Pal", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, Pal), NULL },
+		{ "Act", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, Act), NULL },
+		{ "Rain", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, Rain), NULL },
+		{ "Mud", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, Mud), NULL },
+		{ "NoPer", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, NoPer), NULL },
+		{ "IsInside", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, IsInside), NULL },
+		{ "WarpDist", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, WarpDist), NULL },
+		{ "MonLvl1", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, MonLvl1), NULL },
+		{ "MonLvl2", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, MonLvl2), NULL },
+		{ "MonLvl3", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, MonLvl3), NULL },
+		{ "MonDen", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, MonDen), NULL },
+		{ "MonUMin", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, MonUMin), NULL },
+		{ "MonUMax", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, MonUMax), NULL },
+		{ "MonWndr", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, MonWndr), NULL },
+		{ "MonSpcWalk", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, MonSpcWalk), NULL },
+		{ "ObjGrp0", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjGrp[0]), NULL },
+		{ "ObjGrp1", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjGrp[1]), NULL },
+		{ "ObjGrp2", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjGrp[2]), NULL },
+		{ "ObjGrp3", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjGrp[3]), NULL },
+		{ "ObjGrp4", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjGrp[4]), NULL },
+		{ "ObjGrp5", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjGrp[5]), NULL },
+		{ "ObjGrp6", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjGrp[6]), NULL },
+		{ "ObjGrp7", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjGrp[7]), NULL },
+		{ "ObjPrb0", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjPrb[0]), NULL },
+		{ "ObjPrb1", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjPrb[1]), NULL },
+		{ "ObjPrb2", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjPrb[2]), NULL },
+		{ "ObjPrb3", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjPrb[3]), NULL },
+		{ "ObjPrb4", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjPrb[4]), NULL },
+		{ "ObjPrb5", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjPrb[5]), NULL },
+		{ "ObjPrb6", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjPrb[6]), NULL },
+		{ "ObjPrb7", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, ObjPrb[7]), NULL },
+		{ "Quest", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, Quest), NULL },
+		{ "Mtot", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, Mtot), NULL },
+		{ "M1", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[0]), NULL },
+		{ "M2", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[1]), NULL },
+		{ "M3", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[2]), NULL },
+		{ "M4", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[3]), NULL },
+		{ "M5", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[4]), NULL },
+		{ "M6", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[5]), NULL },
+		{ "M7", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[6]), NULL },
+		{ "M8", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[7]), NULL },
+		{ "M9", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[8]), NULL },
+		{ "M10", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[9]), NULL },
+		{ "M11", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[10]), NULL },
+		{ "M12", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[11]), NULL },
+		{ "M13", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[12]), NULL },
+		{ "M14", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[13]), NULL },
+		{ "M15", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[14]), NULL },
+		{ "M16", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[15]), NULL },
+		{ "M17", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[16]), NULL },
+		{ "M18", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[17]), NULL },
+		{ "M19", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[18]), NULL },
+		{ "M20", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[19]), NULL },
+		{ "M21", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[20]), NULL },
+		{ "M22", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[21]), NULL },
+		{ "M23", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[22]), NULL },
+		{ "M24", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[23]), NULL },
+		{ "M25", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, M[24]), NULL },
+		{ "S1", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[0]), NULL },
+		{ "S2", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[1]), NULL },
+		{ "S3", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[2]), NULL },
+		{ "S4", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[3]), NULL },
+		{ "S5", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[4]), NULL },
+		{ "S6", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[5]), NULL },
+		{ "S7", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[6]), NULL },
+		{ "S8", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[7]), NULL },
+		{ "S9", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[8]), NULL },
+		{ "S10", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[9]), NULL },
+		{ "S11", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[10]), NULL },
+		{ "S12", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[11]), NULL },
+		{ "S13", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[12]), NULL },
+		{ "S14", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[13]), NULL },
+		{ "S15", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[14]), NULL },
+		{ "S16", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[15]), NULL },
+		{ "S17", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[16]), NULL },
+		{ "S18", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[17]), NULL },
+		{ "S19", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[18]), NULL },
+		{ "S20", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[19]), NULL },
+		{ "S21", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[20]), NULL },
+		{ "S22", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[21]), NULL },
+		{ "S23", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[22]), NULL },
+		{ "S24", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[23]), NULL },
+		{ "S25", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, S[24]), NULL },
+		{ "Utot", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, Utot), NULL },
+		{ "U1", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[0]), NULL },
+		{ "U2", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[1]), NULL },
+		{ "U3", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[2]), NULL },
+		{ "U4", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[3]), NULL },
+		{ "U5", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[4]), NULL },
+		{ "U6", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[5]), NULL },
+		{ "U7", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[6]), NULL },
+		{ "U8", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[7]), NULL },
+		{ "U9", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[8]), NULL },
+		{ "U10", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[9]), NULL },
+		{ "U11", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[10]), NULL },
+		{ "U12", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[11]), NULL },
+		{ "U13", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[12]), NULL },
+		{ "U14", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[13]), NULL },
+		{ "U15", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[14]), NULL },
+		{ "U16", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[15]), NULL },
+		{ "U17", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[16]), NULL },
+		{ "U18", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[17]), NULL },
+		{ "U19", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[18]), NULL },
+		{ "U20", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[19]), NULL },
+		{ "U21", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[20]), NULL },
+		{ "U22", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[21]), NULL },
+		{ "U23", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[22]), NULL },
+		{ "U24", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[23]), NULL },
+		{ "U25", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, U[24]), NULL },
+		{ "C1", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, C[0]), NULL },
+		{ "C2", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, C[1]), NULL },
+		{ "C3", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, C[2]), NULL },
+		{ "C4", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, C[3]), NULL },
+		{ "C5", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, C[4]), NULL },
+		{ "CA1", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, CA[0]), NULL },
+		{ "CA2", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, CA[1]), NULL },
+		{ "CA3", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, CA[2]), NULL },
+		{ "CA4", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, CA[3]), NULL },
+		{ "CA5", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, CA[4]), NULL },
+		{ "CD1", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, CD[0]), NULL },
+		{ "CD2", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, CD[1]), NULL },
+		{ "CD3", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, CD[2]), NULL },
+		{ "CD4", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, CD[3]), NULL },
+		{ "CD5", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, CD[4]), NULL },
+		{ "Themes", EXCEL_TYPE_DWORD, 0, offsetof(LEVELDATAREC, Themes), NULL },
+		{ "SoundEnv", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, SoundEnv), NULL },
+		{ "Waypoint", EXCEL_TYPE_BYTE, 0, offsetof(LEVELDATAREC, Waypoint), NULL },
+		{ "LevelName", EXCEL_TYPE_STRING, 39, offsetof(LEVELDATAREC, LevelName), NULL },
+		{ "LevelWarp", EXCEL_TYPE_STRING, 39, offsetof(LEVELDATAREC, LevelWarp), NULL },
+		{ "EntryFile", EXCEL_TYPE_STRING, 39, offsetof(LEVELDATAREC, EntryFile), NULL },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
 	int nSize;
-	PTLEVELDATAREC ptLevels;
-	DWORD i;
+	PTLEVELDATAREC ptLevel;
+	int i;
 	int j;
 
-	ptLevels = (PTLEVELDATAREC)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nSize, sizeof(LEVELDATAREC));
-#line 185
+	gptLevelDataTxt = (PTLEVELDATAREC)DataTblsAllocAndTokenize(hArchive, "levels", tDesc, &nSize, sizeof(LEVELDATAREC));
+#line 186
 	D2ASSERT(NUM_LEVEL_IDS == nSize);
-	for (i = 0; i < (DWORD)nSize; i++)
+	for (i = 0; i < nSize; i++)
 	{
+		ptLevel = &gptLevelDataTxt[i];
 		for (j = 0; j < 20; j++)
-			((DWORD *)ptLevels[i].wszLevelName)[j] = 0;
+			((DWORD *)ptLevel->wszLevelName)[j] = 0;
 		for (j = 0; j < 20; j++)
-			((DWORD *)ptLevels[i].wszLevelWarp)[j] = 0;
-		(void)D2LangUnicodestrncpy(ptLevels[i].wszLevelName, D2LangStrGetStringByKey(ptLevels[i].LevelName), 40);
-		ptLevels[i].wszLevelName[39] = 0;
-		(void)D2LangUnicodestrncpy(ptLevels[i].wszLevelWarp, D2LangStrGetStringByKey(ptLevels[i].LevelWarp), 40);
-		ptLevels[i].wszLevelWarp[39] = 0;
+			((DWORD *)ptLevel->wszLevelWarp)[j] = 0;
+		(void)D2LangUnicodestrncpy(ptLevel->wszLevelName, D2LangStrGetStringByKey(ptLevel->LevelName), 40);
+		ptLevel->wszLevelName[39] = 0;
+		(void)D2LangUnicodestrncpy(ptLevel->wszLevelWarp, D2LangStrGetStringByKey(ptLevel->LevelWarp), 40);
+		ptLevel->wszLevelWarp[39] = 0;
 	}
-	gptLevelDataTxt = ptLevels;
 }
 
 PTLEVELDATAREC __stdcall LvlTblsGetLevelData(int eLevelID)
 {
-#line 226
+#line 217
 	D2ASSERT(eLevelID < NUM_LEVEL_IDS);
-#line 227
+#line 218
 	D2ASSERT(eLevelID > 0);
 	return &gptLevelDataTxt[eLevelID];
 }
@@ -246,54 +246,53 @@ int * __fastcall LvlTblsGetPortalLevels(int *pnCount)
 	return gpnPortalLevels;
 }
 
-void __fastcall LvlTblsLoadLevelDefs(void *pBuffer, int nBufferSize)
+void __fastcall LvlTblsLoadLevelDefs(HD2ARCHIVE hArchive)
 {
 	EXCELCOLDESC tDesc[] =
 	{
-		{ "Layer", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Layer) },
-		{ "SizeX", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, SizeX) },
-		{ "SizeY", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, SizeY) },
-		{ "OffsetX", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, OffsetX) },
-		{ "OffsetY", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, OffsetY) },
-		{ "Depend", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Depend) },
-		{ "DrlgType", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, DrlgType) },
-		{ "LevelType", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, LevelType) },
-		{ "SubType", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, SubType) },
-		{ "SubTheme", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, SubTheme) },
-		{ "SubWaypoint", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, SubWaypoint) },
-		{ "SubShrine", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, SubShrine) },
-		{ "Vis0", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Vis[0]) },
-		{ "Vis1", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Vis[1]) },
-		{ "Vis2", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Vis[2]) },
-		{ "Vis3", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Vis[3]) },
-		{ "Vis4", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Vis[4]) },
-		{ "Vis5", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Vis[5]) },
-		{ "Vis6", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Vis[6]) },
-		{ "Vis7", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Vis[7]) },
-		{ "Warp0", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Warp[0]) },
-		{ "Warp1", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Warp[1]) },
-		{ "Warp2", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Warp[2]) },
-		{ "Warp3", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Warp[3]) },
-		{ "Warp4", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Warp[4]) },
-		{ "Warp5", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Warp[5]) },
-		{ "Warp6", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Warp[6]) },
-		{ "Warp7", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Warp[7]) },
-		{ "Intensity", EXCEL_TYPE_BYTE, 0, offsetof(LEVELSREC, Intensity) },
-		{ "Red", EXCEL_TYPE_BYTE, 0, offsetof(LEVELSREC, Red) },
-		{ "Green", EXCEL_TYPE_BYTE, 0, offsetof(LEVELSREC, Green) },
-		{ "Blue", EXCEL_TYPE_BYTE, 0, offsetof(LEVELSREC, Blue) },
-		{ "Portal", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Portal) },
-		{ "Position", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Position) },
-		{ "SaveMonsters", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, SaveMonsters) },
-		{ "LOSDraw", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, LOSDraw) },
-		{ "end", EXCEL_TYPE_END, 0, 0 },
+		{ "Layer", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Layer), NULL },
+		{ "SizeX", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, SizeX), NULL },
+		{ "SizeY", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, SizeY), NULL },
+		{ "OffsetX", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, OffsetX), NULL },
+		{ "OffsetY", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, OffsetY), NULL },
+		{ "Depend", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Depend), NULL },
+		{ "DrlgType", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, DrlgType), NULL },
+		{ "LevelType", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, LevelType), NULL },
+		{ "SubType", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, SubType), NULL },
+		{ "SubTheme", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, SubTheme), NULL },
+		{ "SubWaypoint", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, SubWaypoint), NULL },
+		{ "SubShrine", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, SubShrine), NULL },
+		{ "Vis0", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Vis[0]), NULL },
+		{ "Vis1", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Vis[1]), NULL },
+		{ "Vis2", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Vis[2]), NULL },
+		{ "Vis3", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Vis[3]), NULL },
+		{ "Vis4", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Vis[4]), NULL },
+		{ "Vis5", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Vis[5]), NULL },
+		{ "Vis6", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Vis[6]), NULL },
+		{ "Vis7", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Vis[7]), NULL },
+		{ "Warp0", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Warp[0]), NULL },
+		{ "Warp1", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Warp[1]), NULL },
+		{ "Warp2", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Warp[2]), NULL },
+		{ "Warp3", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Warp[3]), NULL },
+		{ "Warp4", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Warp[4]), NULL },
+		{ "Warp5", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Warp[5]), NULL },
+		{ "Warp6", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Warp[6]), NULL },
+		{ "Warp7", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Warp[7]), NULL },
+		{ "Intensity", EXCEL_TYPE_BYTE, 0, offsetof(LEVELSREC, Intensity), NULL },
+		{ "Red", EXCEL_TYPE_BYTE, 0, offsetof(LEVELSREC, Red), NULL },
+		{ "Green", EXCEL_TYPE_BYTE, 0, offsetof(LEVELSREC, Green), NULL },
+		{ "Blue", EXCEL_TYPE_BYTE, 0, offsetof(LEVELSREC, Blue), NULL },
+		{ "Portal", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Portal), NULL },
+		{ "Position", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, Position), NULL },
+		{ "SaveMonsters", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, SaveMonsters), NULL },
+		{ "LOSDraw", EXCEL_TYPE_DWORD, 0, offsetof(LEVELSREC, LOSDraw), NULL },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
-	int nRows;
 	PTLEVELSREC ptLevels;
 	int nPortalIndex;
 	int i;
 
-	ptLevels = (PTLEVELSREC)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nRows, sizeof(LEVELSREC));
+	ptLevels = (PTLEVELSREC)DataTblsAllocAndTokenize(hArchive, "leveldefs", tDesc, NULL, sizeof(LEVELSREC));
 	gptLevelDefsTxt = ptLevels;
 	sgnPortalLevels = 0;
 	for (i = 0; i < NUM_LEVEL_IDS; i++)
@@ -303,7 +302,7 @@ void __fastcall LvlTblsLoadLevelDefs(void *pBuffer, int nBufferSize)
 	}
 	if (sgnPortalLevels)
 	{
-#line 277
+#line 268
 		gpnPortalLevels = (int *)D2ALLOCPOOL(NULL, sgnPortalLevels * sizeof(int));
 		memset(gpnPortalLevels, 0, sgnPortalLevels * sizeof(int));
 	}
@@ -312,7 +311,7 @@ void __fastcall LvlTblsLoadLevelDefs(void *pBuffer, int nBufferSize)
 	{
 		if (ptLevels->Portal)
 		{
-#line 287
+#line 278
 			D2ASSERT(nPortalIndex < sgnPortalLevels);
 			gpnPortalLevels[nPortalIndex++] = i;
 		}
@@ -324,7 +323,7 @@ void __fastcall LvlTblsFreeLevelDefs(void)
 	DataTblsFreeBlock(gptLevelDefsTxt);
 	if (gpnPortalLevels)
 	{
-#line 381
+#line 363
 		D2FREEPOOL(NULL, gpnPortalLevels);
 	}
 }
@@ -334,57 +333,56 @@ PTLEVELSREC __fastcall LvlTblsGetLevelDef(int eLevelID)
 	return &gptLevelDefsTxt[eLevelID];
 }
 
-void __fastcall LvlTblsLoadLvlTypes(void *pBuffer, int nBufferSize)
+void __fastcall LvlTblsLoadLvlTypes(HD2ARCHIVE hArchive)
 {
 	EXCELCOLDESC tDesc[] =
 	{
-		{ "File 1", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[0]) },
-		{ "File 2", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[1]) },
-		{ "File 3", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[2]) },
-		{ "File 4", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[3]) },
-		{ "File 5", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[4]) },
-		{ "File 6", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[5]) },
-		{ "File 7", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[6]) },
-		{ "File 8", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[7]) },
-		{ "File 9", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[8]) },
-		{ "File 10", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[9]) },
-		{ "File 11", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[10]) },
-		{ "File 12", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[11]) },
-		{ "File 13", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[12]) },
-		{ "File 14", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[13]) },
-		{ "File 15", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[14]) },
-		{ "File 16", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[15]) },
-		{ "File 17", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[16]) },
-		{ "File 18", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[17]) },
-		{ "File 19", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[18]) },
-		{ "File 20", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[19]) },
-		{ "File 21", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[20]) },
-		{ "File 22", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[21]) },
-		{ "File 23", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[22]) },
-		{ "File 24", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[23]) },
-		{ "File 25", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[24]) },
-		{ "File 26", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[25]) },
-		{ "File 27", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[26]) },
-		{ "File 28", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[27]) },
-		{ "File 29", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[28]) },
-		{ "File 30", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[29]) },
-		{ "File 31", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[30]) },
-		{ "File 32", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[31]) },
-		{ "Act", EXCEL_TYPE_BYTE, 0, offsetof(LVLTYPESTXT, Act) },
-		{ "end", EXCEL_TYPE_END, 0, 0 },
+		{ "File 1", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[0]), NULL },
+		{ "File 2", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[1]), NULL },
+		{ "File 3", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[2]), NULL },
+		{ "File 4", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[3]), NULL },
+		{ "File 5", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[4]), NULL },
+		{ "File 6", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[5]), NULL },
+		{ "File 7", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[6]), NULL },
+		{ "File 8", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[7]), NULL },
+		{ "File 9", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[8]), NULL },
+		{ "File 10", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[9]), NULL },
+		{ "File 11", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[10]), NULL },
+		{ "File 12", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[11]), NULL },
+		{ "File 13", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[12]), NULL },
+		{ "File 14", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[13]), NULL },
+		{ "File 15", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[14]), NULL },
+		{ "File 16", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[15]), NULL },
+		{ "File 17", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[16]), NULL },
+		{ "File 18", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[17]), NULL },
+		{ "File 19", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[18]), NULL },
+		{ "File 20", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[19]), NULL },
+		{ "File 21", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[20]), NULL },
+		{ "File 22", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[21]), NULL },
+		{ "File 23", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[22]), NULL },
+		{ "File 24", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[23]), NULL },
+		{ "File 25", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[24]), NULL },
+		{ "File 26", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[25]), NULL },
+		{ "File 27", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[26]), NULL },
+		{ "File 28", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[27]), NULL },
+		{ "File 29", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[28]), NULL },
+		{ "File 30", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[29]), NULL },
+		{ "File 31", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[30]), NULL },
+		{ "File 32", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[31]), NULL },
+		{ "Act", EXCEL_TYPE_BYTE, 0, offsetof(LVLTYPESTXT, Act), NULL },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
 	char szPath[60];
-	int nRows;
 	PTLVLTYPESTXT ptLvlTypes;
 	char *pszFile;
 	int nLength;
 	int k;
-	DWORD i;
+	int i;
 	DWORD j;
 
-	ptLvlTypes = (PTLVLTYPESTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nRows, sizeof(LVLTYPESTXT));
-	sgptDrlgLevelTypeDefs = ptLvlTypes;
-	for (i = 0; i < (DWORD)nRows; ptLvlTypes++, i++)
+	sgptDrlgLevelTypeDefs = (PTLVLTYPESTXT)DataTblsAllocAndTokenize(hArchive, "lvltypes", tDesc, &gnLvlTypes, sizeof(LVLTYPESTXT));
+	ptLvlTypes = sgptDrlgLevelTypeDefs;
+	for (i = 0; i < gnLvlTypes; ptLvlTypes++, i++)
 	{
 		for (j = 0; j < 32; j++)
 		{
@@ -405,7 +403,6 @@ void __fastcall LvlTblsLoadLvlTypes(void *pBuffer, int nBufferSize)
 			}
 		}
 	}
-	gnLvlTypes = nRows;
 }
 
 void __fastcall LvlTblsFreeLvlTypes(void)
@@ -415,7 +412,7 @@ void __fastcall LvlTblsFreeLvlTypes(void)
 
 PTLVLTYPESTXT __stdcall LvlTblsGetLevelTypeDef(int nType)
 {
-#line 503
+#line 475
 	D2ASSERT(sgptDrlgLevelTypeDefs);
 	return &sgptDrlgLevelTypeDefs[nType];
 }
@@ -440,55 +437,53 @@ void __stdcall LvlTblsGetLevelTypeFile(int nType, int nFile, char *pszFile)
 		strcpy(pszFile, ptType->File[nFile]);
 }
 
-void __fastcall LvlTblsLoadLvlPrest(void *pBuffer, int nBufferSize, BOOL fLoadFiles)
+void __fastcall LvlTblsLoadLvlPrest(HD2ARCHIVE hArchive, BOOL fLoadFiles)
 {
 	EXCELCOLDESC tDesc[] =
 	{
-		{ "Def", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, Def) },
-		{ "LevelId", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, LevelId) },
-		{ "Populate", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, Populate) },
-		{ "Logicals", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, Logicals) },
-		{ "Outdoors", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, Outdoors) },
-		{ "Animate", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, Animate) },
-		{ "KillEdge", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, KillEdge) },
-		{ "FillBlanks", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, FillBlanks) },
-		{ "SizeX", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, SizeX) },
-		{ "SizeY", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, SizeY) },
-		{ "AutoMap", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, AutoMap) },
-		{ "Scan", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, Scan) },
-		{ "Pops", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, Pops) },
-		{ "PopPad", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, PopPad) },
-		{ "Files", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, Files) },
-		{ "File1", EXCEL_TYPE_STRING, 59, offsetof(LVLPRESTTXT, File[0]) },
-		{ "File2", EXCEL_TYPE_STRING, 59, offsetof(LVLPRESTTXT, File[1]) },
-		{ "File3", EXCEL_TYPE_STRING, 59, offsetof(LVLPRESTTXT, File[2]) },
-		{ "File4", EXCEL_TYPE_STRING, 59, offsetof(LVLPRESTTXT, File[3]) },
-		{ "File5", EXCEL_TYPE_STRING, 59, offsetof(LVLPRESTTXT, File[4]) },
-		{ "File6", EXCEL_TYPE_STRING, 59, offsetof(LVLPRESTTXT, File[5]) },
-		{ "Dt1Mask", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, Dt1Mask) },
-		{ "end", EXCEL_TYPE_END, 0, 0 },
+		{ "Def", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, Def), NULL },
+		{ "LevelId", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, LevelId), NULL },
+		{ "Populate", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, Populate), NULL },
+		{ "Logicals", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, Logicals), NULL },
+		{ "Outdoors", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, Outdoors), NULL },
+		{ "Animate", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, Animate), NULL },
+		{ "KillEdge", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, KillEdge), NULL },
+		{ "FillBlanks", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, FillBlanks), NULL },
+		{ "SizeX", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, SizeX), NULL },
+		{ "SizeY", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, SizeY), NULL },
+		{ "AutoMap", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, AutoMap), NULL },
+		{ "Scan", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, Scan), NULL },
+		{ "Pops", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, Pops), NULL },
+		{ "PopPad", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, PopPad), NULL },
+		{ "Files", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, Files), NULL },
+		{ "File1", EXCEL_TYPE_STRING, 59, offsetof(LVLPRESTTXT, File[0]), NULL },
+		{ "File2", EXCEL_TYPE_STRING, 59, offsetof(LVLPRESTTXT, File[1]), NULL },
+		{ "File3", EXCEL_TYPE_STRING, 59, offsetof(LVLPRESTTXT, File[2]), NULL },
+		{ "File4", EXCEL_TYPE_STRING, 59, offsetof(LVLPRESTTXT, File[3]), NULL },
+		{ "File5", EXCEL_TYPE_STRING, 59, offsetof(LVLPRESTTXT, File[4]), NULL },
+		{ "File6", EXCEL_TYPE_STRING, 59, offsetof(LVLPRESTTXT, File[5]), NULL },
+		{ "Dt1Mask", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, Dt1Mask), NULL },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
 	char szPath[60];
 	int nSize;
-	PTLVLPRESTTXT ptLvlPrest, ptRow;
+	PTLVLPRESTTXT ptRow;
 	char *pszFile;
 	int nLength;
 	int k;
-	DWORD i;
+	int i;
 	DWORD j;
 
-	nSize = 0;
-	ptLvlPrest = (PTLVLPRESTTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nSize, sizeof(LVLPRESTTXT));
-#line 583
+	gptLvlPrestTxt = (PTLVLPRESTTXT)DataTblsAllocAndTokenize(hArchive, "lvlprest", tDesc, &nSize, sizeof(LVLPRESTTXT));
+#line 556
 	D2ASSERT(nSize == NUM_PRESET_DEFS);
-	gptLvlPrestTxt = ptLvlPrest;
 	if (fLoadFiles)
 	{
-#line 598
+#line 562
 		gpptPresetFiles = (PTPRESETDS1 *)D2ALLOC2(NUM_PRESET_DEFS * 6 * sizeof(PTPRESETDS1));
 		memset(gpptPresetFiles, 0, NUM_PRESET_DEFS * 6 * sizeof(PTPRESETDS1));
 	}
-	for (i = 0, ptRow = ptLvlPrest; i < (DWORD)nSize; i++, ptRow++)
+	for (i = 0, ptRow = gptLvlPrestTxt; i < nSize; i++, ptRow++)
 	{
 		for (j = 0; j < 6; j++)
 		{
@@ -522,7 +517,7 @@ void __fastcall LvlTblsFreeLvlPrest(void)
 			if (gpptPresetFiles[i])
 				PresetFreeFile(&gpptPresetFiles[i]);
 		}
-#line 631
+#line 597
 		D2FREE2(gpptPresetFiles);
 		gpptPresetFiles = NULL;
 	}
@@ -546,29 +541,27 @@ PTLVLPRESTTXT __fastcall LvlTblsGetPrestByLevel(int nLevelId)
 	return NULL;
 }
 
-PTLVLWARPTXT __fastcall LvlTblsLoadLvlWarp(void *pBuffer, int nBufferSize)
+PTLVLWARPTXT __fastcall LvlTblsLoadLvlWarp(HD2ARCHIVE hArchive)
 {
 	EXCELCOLDESC tDesc[] =
 	{
-		{ "SelectX", EXCEL_TYPE_DWORD, 0, offsetof(LVLWARPTXT, SelectX) },
-		{ "SelectY", EXCEL_TYPE_DWORD, 0, offsetof(LVLWARPTXT, SelectY) },
-		{ "SelectDX", EXCEL_TYPE_DWORD, 0, offsetof(LVLWARPTXT, SelectDX) },
-		{ "SelectDY", EXCEL_TYPE_DWORD, 0, offsetof(LVLWARPTXT, SelectDY) },
-		{ "ExitWalkX", EXCEL_TYPE_DWORD, 0, offsetof(LVLWARPTXT, ExitWalkX) },
-		{ "ExitWalkY", EXCEL_TYPE_DWORD, 0, offsetof(LVLWARPTXT, ExitWalkY) },
-		{ "OffsetX", EXCEL_TYPE_DWORD, 0, offsetof(LVLWARPTXT, OffsetX) },
-		{ "OffsetY", EXCEL_TYPE_DWORD, 0, offsetof(LVLWARPTXT, OffsetY) },
-		{ "LitVersion", EXCEL_TYPE_DWORD, 0, offsetof(LVLWARPTXT, LitVersion) },
-		{ "end", EXCEL_TYPE_END, 0, 0 },
+		{ "SelectX", EXCEL_TYPE_DWORD, 0, offsetof(LVLWARPTXT, SelectX), NULL },
+		{ "SelectY", EXCEL_TYPE_DWORD, 0, offsetof(LVLWARPTXT, SelectY), NULL },
+		{ "SelectDX", EXCEL_TYPE_DWORD, 0, offsetof(LVLWARPTXT, SelectDX), NULL },
+		{ "SelectDY", EXCEL_TYPE_DWORD, 0, offsetof(LVLWARPTXT, SelectDY), NULL },
+		{ "ExitWalkX", EXCEL_TYPE_DWORD, 0, offsetof(LVLWARPTXT, ExitWalkX), NULL },
+		{ "ExitWalkY", EXCEL_TYPE_DWORD, 0, offsetof(LVLWARPTXT, ExitWalkY), NULL },
+		{ "OffsetX", EXCEL_TYPE_DWORD, 0, offsetof(LVLWARPTXT, OffsetX), NULL },
+		{ "OffsetY", EXCEL_TYPE_DWORD, 0, offsetof(LVLWARPTXT, OffsetY), NULL },
+		{ "LitVersion", EXCEL_TYPE_DWORD, 0, offsetof(LVLWARPTXT, LitVersion), NULL },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
-	int nSize = 0;
-	PTLVLWARPTXT ptLvlWarp;
+	int nSize;
 
-	ptLvlWarp = (PTLVLWARPTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nSize, sizeof(LVLWARPTXT));
-#line 689
+	sgptWarpDefs = (PTLVLWARPTXT)DataTblsAllocAndTokenize(hArchive, "lvlwarp", tDesc, &nSize, sizeof(LVLWARPTXT));
+#line 655
 	D2ASSERT(nSize == NUM_WARP_TYPES);
-	sgptWarpDefs = ptLvlWarp;
-	return ptLvlWarp;
+	return sgptWarpDefs;
 }
 
 void __fastcall LvlTblsFreeLvlWarp(void)
@@ -578,31 +571,27 @@ void __fastcall LvlTblsFreeLvlWarp(void)
 
 PTLVLWARPTXT __fastcall LvlTblsGetWarpDef(int nWarp)
 {
-#line 713
+#line 669
 	D2ASSERT(sgptWarpDefs);
 	if (nWarp == -1)
 		return NULL;
 	return &sgptWarpDefs[nWarp];
 }
 
-PTLVLMAZETXT __fastcall LvlTblsLoadLvlMaze(void *pBuffer, int nBufferSize)
+PTLVLMAZETXT __fastcall LvlTblsLoadLvlMaze(HD2ARCHIVE hArchive)
 {
 	EXCELCOLDESC tDesc[] =
 	{
-		{ "Level", EXCEL_TYPE_DWORD, 0, offsetof(LVLMAZETXT, Level) },
-		{ "Rooms", EXCEL_TYPE_DWORD, 0, offsetof(LVLMAZETXT, Rooms) },
-		{ "SizeX", EXCEL_TYPE_DWORD, 0, offsetof(LVLMAZETXT, SizeX) },
-		{ "SizeY", EXCEL_TYPE_DWORD, 0, offsetof(LVLMAZETXT, SizeY) },
-		{ "Merge", EXCEL_TYPE_DWORD, 0, offsetof(LVLMAZETXT, Merge) },
-		{ "end", EXCEL_TYPE_END, 0, 0 },
+		{ "Level", EXCEL_TYPE_DWORD, 0, offsetof(LVLMAZETXT, Level), NULL },
+		{ "Rooms", EXCEL_TYPE_DWORD, 0, offsetof(LVLMAZETXT, Rooms), NULL },
+		{ "SizeX", EXCEL_TYPE_DWORD, 0, offsetof(LVLMAZETXT, SizeX), NULL },
+		{ "SizeY", EXCEL_TYPE_DWORD, 0, offsetof(LVLMAZETXT, SizeY), NULL },
+		{ "Merge", EXCEL_TYPE_DWORD, 0, offsetof(LVLMAZETXT, Merge), NULL },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
-	int nRows;
-	PTLVLMAZETXT ptLvlMaze;
 
-	ptLvlMaze = (PTLVLMAZETXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nRows, sizeof(LVLMAZETXT));
-	sgptMazeDefs = ptLvlMaze;
-	sgnMazeDefs = nRows;
-	return ptLvlMaze;
+	sgptMazeDefs = (PTLVLMAZETXT)DataTblsAllocAndTokenize(hArchive, "lvlmaze", tDesc, &sgnMazeDefs, sizeof(LVLMAZETXT));
+	return sgptMazeDefs;
 }
 
 void __fastcall LvlTblsFreeLvlMaze(void)
@@ -614,48 +603,46 @@ PTLVLMAZETXT __fastcall LvlTblsGetMazeDef(int nLevelId)
 {
 	int ii;
 
-#line 764
+#line 709
 	D2ASSERT(sgptMazeDefs);
 	for (ii = 0; ii < sgnMazeDefs; ii++)
 	{
 		if (sgptMazeDefs[ii].Level == nLevelId)
 			return &sgptMazeDefs[ii];
 	}
-#line 773
+#line 718
 	D2ASSERT(ii < sgnMazeDefs);
 }
-#line 776
+#line 710
 
-void __fastcall LvlTblsLoadLvlSub(HD2ARCHIVE hArchive, void *pBuffer, int nBufferSize, BOOL fLoadFiles, BOOL fLoadFiles2)
+void __fastcall LvlTblsLoadLvlSub(HD2ARCHIVE hArchive, BOOL fLoadFiles, BOOL fLoadFiles2)
 {
 	EXCELCOLDESC tDesc[] =
 	{
-		{ "Type", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Type) },
-		{ "File", EXCEL_TYPE_STRING, 59, offsetof(LVLSUBTXT, File) },
-		{ "CheckAll", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, CheckAll) },
-		{ "BordType", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, BordType) },
-		{ "GridSize", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, GridSize) },
-		{ "Dt1Mask", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Dt1Mask) },
-		{ "Prob0", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Prob[0]) },
-		{ "Trials0", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Trials[0]) },
-		{ "Max0", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Max[0]) },
-		{ "Prob1", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Prob[1]) },
-		{ "Trials1", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Trials[1]) },
-		{ "Max1", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Max[1]) },
-		{ "Prob2", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Prob[2]) },
-		{ "Trials2", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Trials[2]) },
-		{ "Max2", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Max[2]) },
-		{ "Prob3", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Prob[3]) },
-		{ "Trials3", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Trials[3]) },
-		{ "Max3", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Max[3]) },
-		{ "Prob4", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Prob[4]) },
-		{ "Trials4", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Trials[4]) },
-		{ "Max4", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Max[4]) },
-		{ "end", EXCEL_TYPE_END, 0, 0 },
+		{ "Type", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Type), NULL },
+		{ "File", EXCEL_TYPE_STRING, 59, offsetof(LVLSUBTXT, File), NULL },
+		{ "CheckAll", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, CheckAll), NULL },
+		{ "BordType", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, BordType), NULL },
+		{ "GridSize", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, GridSize), NULL },
+		{ "Dt1Mask", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Dt1Mask), NULL },
+		{ "Prob0", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Prob[0]), NULL },
+		{ "Trials0", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Trials[0]), NULL },
+		{ "Max0", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Max[0]), NULL },
+		{ "Prob1", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Prob[1]), NULL },
+		{ "Trials1", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Trials[1]), NULL },
+		{ "Max1", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Max[1]), NULL },
+		{ "Prob2", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Prob[2]), NULL },
+		{ "Trials2", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Trials[2]), NULL },
+		{ "Max2", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Max[2]), NULL },
+		{ "Prob3", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Prob[3]), NULL },
+		{ "Trials3", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Trials[3]), NULL },
+		{ "Max3", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Max[3]), NULL },
+		{ "Prob4", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Prob[4]), NULL },
+		{ "Trials4", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Trials[4]), NULL },
+		{ "Max4", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Max[4]), NULL },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
 	char szPath[60];
-	int nRows;
-	PTLVLSUBTXT ptLvlSub;
 	int nMaxType;
 	int nType;
 	char *pszFile;
@@ -663,24 +650,22 @@ void __fastcall LvlTblsLoadLvlSub(HD2ARCHIVE hArchive, void *pBuffer, int nBuffe
 	int k;
 	int i;
 	int ii;
+	PTLVLSUBTXT ptLvlSub;
 
-	nRows = 0;
-	ptLvlSub = (PTLVLSUBTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nRows, sizeof(LVLSUBTXT));
-	sgptTileSubs = ptLvlSub;
-	gnLvlSub = nRows;
 	nMaxType = 0;
-	for (i = 0; i < nRows; i++)
+	sgptTileSubs = (PTLVLSUBTXT)DataTblsAllocAndTokenize(hArchive, "lvlsub", tDesc, &gnLvlSub, sizeof(LVLSUBTXT));
+	for (i = 0; i < gnLvlSub; i++)
 	{
-		if (ptLvlSub[i].Type > nMaxType)
-			nMaxType = ptLvlSub[i].Type;
+		if (sgptTileSubs[i].Type > nMaxType)
+			nMaxType = sgptTileSubs[i].Type;
 	}
 	if (nMaxType)
 	{
-#line 841
+#line 775
 		sgpnTileSubsTypeStart = (int *)D2ALLOCPOOL(NULL, (nMaxType + 1) * sizeof(int));
 		memset(sgpnTileSubsTypeStart, 0, (nMaxType + 1) * sizeof(int));
 		nType = 0;
-		for (i = 0; i < nRows; i++)
+		for (i = 0; i < gnLvlSub; i++)
 		{
 			if (sgptTileSubs[i].Type != nType)
 			{
@@ -691,21 +676,22 @@ void __fastcall LvlTblsLoadLvlSub(HD2ARCHIVE hArchive, void *pBuffer, int nBuffe
 	}
 	if (!fLoadFiles)
 	{
-#line 857
+#line 791
 		D2ASSERT(gptSubsFilesCS == FALSE);
-#line 859
+#line 793
 		gptSubsFilesCS = (LPCRITICAL_SECTION)D2ALLOC2(sizeof(CRITICAL_SECTION));
 		InitializeCriticalSection(gptSubsFilesCS);
 	}
 	if (fLoadFiles || fLoadFiles2)
 	{
-#line 865
+#line 799
 		sgpptSubsFiles = (PTPRESETDS1 *)D2ALLOC2(gnLvlSub * sizeof(PTPRESETDS1));
 		memset(sgpptSubsFiles, 0, gnLvlSub * sizeof(PTPRESETDS1));
 	}
-	for (ii = 0; ii < nRows; ii++)
+	ptLvlSub = sgptTileSubs;
+	for (ii = 0; ii < gnLvlSub; ii++, ptLvlSub++)
 	{
-		pszFile = ptLvlSub[ii].File;
+		pszFile = ptLvlSub->File;
 		nLength = strlen(pszFile);
 		if (nLength != 0)
 			for (k = 0; k < nLength; k++)
@@ -721,7 +707,7 @@ void __fastcall LvlTblsLoadLvlSub(HD2ARCHIVE hArchive, void *pBuffer, int nBuffe
 		if (fLoadFiles || fLoadFiles2)
 		{
 			PresetLoadFile(&sgpptSubsFiles[ii], NULL, pszFile);
-#line 879
+#line 815
 			D2ASSERT(sgpptSubsFiles[ii]->nClusters);
 		}
 	}
@@ -738,7 +724,7 @@ void __fastcall LvlTblsFreeLvlSub(void)
 			if (sgpptSubsFiles[i])
 				PresetFreeFile(&sgpptSubsFiles[i]);
 		}
-#line 895
+#line 831
 		D2FREE2(sgpptSubsFiles);
 		sgpptSubsFiles = NULL;
 	}
@@ -751,14 +737,14 @@ void __fastcall LvlTblsFreeLvlSub(void)
 	}
 	if (sgpnTileSubsTypeStart)
 	{
-#line 911
+#line 847
 		D2FREEPOOL(NULL, sgpnTileSubsTypeStart);
 		sgpnTileSubsTypeStart = NULL;
 	}
 	if (gptSubsFilesCS)
 	{
 		DeleteCriticalSection(gptSubsFilesCS);
-#line 918
+#line 854
 		D2FREE2(gptSubsFilesCS);
 		gptSubsFilesCS = NULL;
 	}
@@ -766,11 +752,11 @@ void __fastcall LvlTblsFreeLvlSub(void)
 
 PTLVLSUBTXT __fastcall LvlTblsGetTileSubs(int nType)
 {
-#line 928
+#line 864
 	D2ASSERT(nType >= 0);
-#line 929
+#line 865
 	D2ASSERT(sgptTileSubs);
-#line 930
+#line 866
 	D2ASSERT(sgpnTileSubsTypeStart);
 	return &sgptTileSubs[sgpnTileSubsTypeStart[nType]];
 }
@@ -783,9 +769,9 @@ void __fastcall LvlTblsLoadLvlTypeFiles(HD2ARCHIVE hArchive)
 	int j;
 	int nSize;
 
-#line 959
+#line 895
 	D2ASSERT(sgptDrlgLevelTypeDefs);
-#line 962
+#line 898
 	nSize = gnLvlTypes * 4096; gpbLvlTypeTiles = (BYTE *)D2ALLOCPOOL(NULL, nSize);
 	memset(gpbLvlTypeTiles, 0, nSize);
 	pbTiles = gpbLvlTypeTiles;
@@ -806,7 +792,7 @@ void __fastcall LvlTblsFreeLvlTypeFiles(void)
 {
 	if (gpbLvlTypeTiles)
 	{
-#line 998
+#line 934
 		D2FREEPOOL(NULL, gpbLvlTypeTiles);
 	}
 }
@@ -822,7 +808,7 @@ static __inline int LvlTblsGetLevelType(const char *pszName)
 		if (!strcmp(pszName, sgcszLevelTypeNames[ii]))
 			return ii;
 	}
-#line 1101
+#line 1040
 	D2ASSERT(ii < NUM_LEVEL_TYPES);
 	return ii;
 }
@@ -838,27 +824,27 @@ static __inline int LvlTblsGetBaseTile(const char *pszName)
 		if (!strcmp(pszName, sgcszBaseTileNames[ii]))
 			return ii;
 	}
-#line 1143
+#line 1082
 	D2ASSERT(ii < NUM_BASE_TILES);
 	return ii;
 }
 
-void __fastcall LvlTblsLoadAutomap(HD2ARCHIVE hArchive, void *pBuffer, int nBufferSize)
+void __fastcall LvlTblsLoadAutomap(HD2ARCHIVE hArchive)
 {
 	D2CommonSeedInit(sgptAutomapSeed);
 	D2CommonSeedSet(sgptAutomapSeed, 0);
 	EXCELCOLDESC tDesc[] =
 	{
-		{ "LevelName", EXCEL_TYPE_STRING, 15, offsetof(AUTOMAPTXT, LevelName) },
-		{ "TileName", EXCEL_TYPE_STRING, 7, offsetof(AUTOMAPTXT, TileName) },
-		{ "Style", EXCEL_TYPE_BYTE, 0, offsetof(AUTOMAPTXT, Style) },
-		{ "StartSequence", EXCEL_TYPE_BYTE, 0, offsetof(AUTOMAPTXT, StartSequence) },
-		{ "EndSequence", EXCEL_TYPE_BYTE, 0, offsetof(AUTOMAPTXT, EndSequence) },
-		{ "Cel1", EXCEL_TYPE_DWORD, 0, offsetof(AUTOMAPTXT, Cel[0]) },
-		{ "Cel2", EXCEL_TYPE_DWORD, 0, offsetof(AUTOMAPTXT, Cel[1]) },
-		{ "Cel3", EXCEL_TYPE_DWORD, 0, offsetof(AUTOMAPTXT, Cel[2]) },
-		{ "Cel4", EXCEL_TYPE_DWORD, 0, offsetof(AUTOMAPTXT, Cel[3]) },
-		{ "end", EXCEL_TYPE_END, 0, 0 },
+		{ "LevelName", EXCEL_TYPE_STRING, 15, offsetof(AUTOMAPTXT, LevelName), NULL },
+		{ "TileName", EXCEL_TYPE_STRING, 7, offsetof(AUTOMAPTXT, TileName), NULL },
+		{ "Style", EXCEL_TYPE_BYTE, 0, offsetof(AUTOMAPTXT, Style), NULL },
+		{ "StartSequence", EXCEL_TYPE_BYTE, 0, offsetof(AUTOMAPTXT, StartSequence), NULL },
+		{ "EndSequence", EXCEL_TYPE_BYTE, 0, offsetof(AUTOMAPTXT, EndSequence), NULL },
+		{ "Cel1", EXCEL_TYPE_DWORD, 0, offsetof(AUTOMAPTXT, Cel[0]), NULL },
+		{ "Cel2", EXCEL_TYPE_DWORD, 0, offsetof(AUTOMAPTXT, Cel[1]), NULL },
+		{ "Cel3", EXCEL_TYPE_DWORD, 0, offsetof(AUTOMAPTXT, Cel[2]), NULL },
+		{ "Cel4", EXCEL_TYPE_DWORD, 0, offsetof(AUTOMAPTXT, Cel[3]), NULL },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
 	int nSize;
 	PTAUTOMAPTXT ptAutomap;
@@ -867,8 +853,8 @@ void __fastcall LvlTblsLoadAutomap(HD2ARCHIVE hArchive, void *pBuffer, int nBuff
 	int ii;
 	int k;
 
-	ptAutomap = (PTAUTOMAPTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nSize, sizeof(AUTOMAPTXT));
-#line 1188
+	ptAutomap = (PTAUTOMAPTXT)DataTblsAllocAndTokenize(hArchive, "automap", tDesc, &nSize, sizeof(AUTOMAPTXT));
+#line 1121
 	ptSubs = (PTAUTOMAPSUB)D2ALLOCPOOL(NULL, nSize * sizeof(AUTOMAPSUB));
 	memset(ptSubs, 0, nSize * sizeof(AUTOMAPSUB));
 	for (ii = 0; ii < nSize; ii++)
@@ -889,7 +875,7 @@ void __fastcall LvlTblsLoadAutomap(HD2ARCHIVE hArchive, void *pBuffer, int nBuff
 				break;
 			ptSubs[ii].nCelNum++;
 		}
-#line 1210
+#line 1143
 		D2ASSERT(ptSubs[ii].nCelNum);
 	}
 	DataTblsFreeBlock(ptAutomap);
@@ -909,7 +895,7 @@ void __fastcall LvlTblsLoadAutomap(HD2ARCHIVE hArchive, void *pBuffer, int nBuff
 		ii++;
 		sgtAutomapRanges[nType].nEnd = ii;
 	}
-#line 1237
+#line 1170
 	D2ASSERT(ii <= nSize);
 }
 
@@ -921,13 +907,13 @@ int __fastcall LvlTblsGetAutomapCel(int eLevelType, int nTile, int nStyle, int n
 	PTAUTOMAPSUB ptSub;
 	int nCel;
 
-#line 1244
+#line 1177
 	D2ASSERT(eLevelType != LEVEL_TYPE_NONE);
 	nStart = sgtAutomapRanges[eLevelType].nStart;
 	nEnd = sgtAutomapRanges[eLevelType].nEnd;
 	if (nStart == -1)
 		return -1;
-#line 1254
+#line 1187
 	D2ASSERT(nEnd != -1);
 	for (i = nStart; i < nEnd; i++)
 	{
@@ -948,7 +934,7 @@ void __fastcall LvlTblsFreeAutomap(void)
 {
 	if (sgptAutomapSubs)
 	{
-#line 1276
+#line 1209
 		D2FREEPOOL(NULL, sgptAutomapSubs);
 	}
 	sgptAutomapSubs = NULL;

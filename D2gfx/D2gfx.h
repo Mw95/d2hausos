@@ -89,7 +89,7 @@ struct D2GFXRENDERER
 	DWORD(__fastcall *field_24)(HWND hWnd, int nResolution);
 	DWORD(__fastcall *field_28)(DWORD dwArg);
 	DWORD(__fastcall *field_2c)(DWORD dwFullScreen, BOOL fWindowed);
-	void(__fastcall *field_30)(DWORD dwQuery, BOOL fArg2);
+	BOOL(__fastcall *field_30)(int nOption, int nValue);
 	DWORD(__stdcall *field_34)(void);
 	DWORD(__fastcall *field_38)(DWORD dwFileName, DWORD dwMode, DWORD dwTickProc);
 	DWORD(__stdcall *field_3c)(void);
@@ -160,6 +160,8 @@ void __fastcall CmnSubtileBlitBlockGouraudAlpha(BYTE *pbData, int nX, int nY, in
 
 extern "C" BOOL WINAPI DllMain(HINSTANCE hInstance, DWORD dwReason, LPVOID lpReserved);
 void __stdcall D2GfxSetGamma(DWORD dwGamma);
+void __fastcall D2GfxLoadGammaContrast(void);
+BOOL __fastcall D2GfxQueryRenderer(int nOption, int nValue);
 
 DWORD __stdcall ScaleSetPalette(PALETTEENTRY *ptEntries);
 void __stdcall ScaleSetEnvInfo(D2GFXENVINFO *ptEnvInfo);

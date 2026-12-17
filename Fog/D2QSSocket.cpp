@@ -51,7 +51,7 @@ BOOL __stdcall D2QSSocketSend(D2QSSOCKET *pSocket, const BYTE *pbData, WORD wByt
 	if (!pSocket)
 		return FALSE;
 	tMsg.wBytes = wBytes + sizeof(tMsg.wBytes);
-#line 48
+#line 49
 	D2ASSERT(tMsg.wBytes < MAXBUFFERSIZE);
 	if (!pSocket->ptConnection)
 		return FALSE;
@@ -61,21 +61,23 @@ BOOL __stdcall D2QSSocketSend(D2QSSOCKET *pSocket, const BYTE *pbData, WORD wByt
 	StormSMemCopy(abBuffer, &tMsg.wBytes, sizeof(tMsg.wBytes));
 	if (pbData && nTotal < MAXBUFFERSIZE)
 		StormSMemCopy(abBuffer + sizeof(tMsg.wBytes), pbData, wBytes);
-	SafesockSend(pSocket->ptConnection, (const char *)abBuffer, nTotal);
-	return TRUE;
+	return nTotal == SafesockSend(pSocket->ptConnection, (const char *)abBuffer, nTotal);
 }
 
 BOOL __stdcall D2QSSocketSendRaw(D2QSSOCKET *pSocket, const BYTE *pbData, WORD wBytes)
 {
+	WORD wSent;
+
+	wSent = 0;
 	if (!pSocket)
 		return FALSE;
 	if (!pSocket->ptConnection)
 		return FALSE;
 	SafesockLock(pSocket->ptConnection);
 	if (pbData && wBytes)
-		SafesockSendUnlocked(pSocket->ptConnection, (const char *)pbData, wBytes);
+		wSent = SafesockSendUnlocked(pSocket->ptConnection, (const char *)pbData, wBytes);
 	SafesockUnlock(pSocket->ptConnection);
-	return TRUE;
+	return wBytes == wSent;
 }
 
 DWORD __stdcall D2QSSocketReceive(D2QSSOCKET *pSocket, BYTE *pbBuffer, WORD wMax)
@@ -101,13 +103,13 @@ int __fastcall D2QSSocketDispatch(D2QSSOCKET *pSocket, BYTE *pbBuffer, int nByte
 		nPacketSize = *(WORD *)(pbPacket + pSocket->nSizeFieldOffset);
 		if (nLeft < pSocket->nHeaderSize || nLeft < nPacketSize)
 			break;
-#line 149
+#line 157
 		D2ASSERT(nPacketSize < MAXBUFFERSIZE);
 		pbData = pbPacket + pSocket->nHeaderSize;
 		nData = nPacketSize - pSocket->nHeaderSize;
 		if (pSocket->fpDispatcher)
 		{
-#line 155
+#line 163
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)pSocket->fpDispatcher), "pSocket->fpDispatcher");
 			if (pSocket->nSizeFieldOffset > 0)
 				fTaken = pSocket->fpDispatcher(pbPacket, nPacketSize, pSocket->pContext);
@@ -146,7 +148,12 @@ void __stdcall D2QSSocketSetHeader(D2QSSOCKET *pSocket, int nHeaderSize, int nSi
 void __stdcall D2QSSocketStopUnused(D2QSSOCKET *pSocket)
 {
 	if (pSocket && pSocket->ptConnection && pSocket->ptConnection->hThread)
+	{
 		pSocket->fStop = TRUE;
+		FOG_ENTER_CRITICAL_SECTION(&pSocket->ptConnection->tLock);
+		pSocket->ptConnection->fClosing = TRUE;
+		LeaveCriticalSection(&pSocket->ptConnection->tLock);
+	}
 }
 
 DWORD __stdcall D2QSSocketReceiveThread(void *pContext)
@@ -162,7 +169,7 @@ DWORD __stdcall D2QSSocketReceiveThread(void *pContext)
 
 	pSocket = (D2QSSOCKET *)pContext;
 	nHave = 0;
-	while (!pSocket->ptConnection)
+	while (!pSocket->ptConnection && !pSocket->fStop)
 		Sleep(0);
 	while (!pSocket->fStop)
 	{
@@ -178,25 +185,13 @@ DWORD __stdcall D2QSSocketReceiveThread(void *pContext)
 				dwGot = SafesockRecv(pSocket->ptConnection, (char *)abBuffer + nHave, MAXBUFFERSIZE - nHave);
 				SafesockGetError(pSocket->ptConnection, &dwStep, &dwError);
 				if (dwStep || dwGot <= 0)
-				{
-					if (pSocket && pSocket->ptConnection && pSocket->ptConnection->hThread)
-					{
-						SafesockClose(pSocket->ptConnection);
-						pSocket->ptConnection = NULL;
-					}
 					return 0;
-				}
 				dwRoom = MAXBUFFERSIZE - nHave;
 				nHave = D2QSSocketDispatch(pSocket, abBuffer, dwGot + nHave);
 				if (dwGot < dwRoom)
 					break;
 			}
 		}
-	}
-	if (pSocket && pSocket->ptConnection && pSocket->ptConnection->hThread)
-	{
-		SafesockClose(pSocket->ptConnection);
-		pSocket->ptConnection = NULL;
 	}
 	return 0;
 }
@@ -233,7 +228,12 @@ HANDLE __stdcall D2QSSocketStartAsync(D2QSSOCKET *pSocket)
 void __stdcall D2QSSocketStop(D2QSSOCKET *pSocket)
 {
 	if (pSocket && pSocket->ptConnection && pSocket->ptConnection->hThread)
+	{
 		pSocket->fStop = TRUE;
+		FOG_ENTER_CRITICAL_SECTION(&pSocket->ptConnection->tLock);
+		pSocket->ptConnection->fClosing = TRUE;
+		LeaveCriticalSection(&pSocket->ptConnection->tLock);
+	}
 }
 
 D2QSSOCKET * __stdcall D2QSSocketCreate(const char *szIpAddr, DWORD nPort, const char *pszName)
@@ -241,11 +241,11 @@ D2QSSOCKET * __stdcall D2QSSocketCreate(const char *szIpAddr, DWORD nPort, const
 	D2QSSOCKET *pSocket;
 	int i;
 
-#line 452
+#line 457
 	D2ASSERT(szIpAddr);
-#line 453
+#line 458
 	D2ASSERT(strlen(szIpAddr) < MAX_PATH-1);
-#line 455
+#line 460
 	pSocket = (D2QSSOCKET *)D2ALLOC2(sizeof(D2QSSOCKET));
 	if (pSocket)
 	{
@@ -268,24 +268,14 @@ void __stdcall D2QSSocketDestroy(D2QSSOCKET *pSocket)
 {
 	if (!pSocket)
 		return;
-	if (pSocket->ptConnection && pSocket->ptConnection->hThread)
-		pSocket->fStop = TRUE;
-	if (pSocket->ptConnection)
-	{
-		ResetEvent(pSocket->ptConnection->hThread);
-		pSocket->fStop = TRUE;
-		while (1)
-			if (!pSocket->ptConnection || !WaitForSingleObject(pSocket->ptConnection->hThread, 10))
-				break;
-	}
-
+	D2QSSocketStop(pSocket);
 	D2QSQueueDestroy(&pSocket->tQueue);
 	if (pSocket->ptConnection && pSocket->ptConnection->hThread)
 	{
 		SafesockClose(pSocket->ptConnection);
 		pSocket->ptConnection = NULL;
 	}
-#line 506
+#line 515
 	D2FREE2(pSocket);
 }
 

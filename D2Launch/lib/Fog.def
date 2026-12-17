@@ -16,7 +16,7 @@ EXPORTS
     @FogOrdinal10136@4 @10136 NONAME
     @FogOrdinal10145@4 @10145 NONAME
     @FogOrdinal10076@4 @10076 NONAME
-    @FogOrdinal10077@24 @10077 NONAME
+    @FogOrdinal10077@28 @10077 NONAME
     @FogOrdinal10078@8 @10078 NONAME
     @FogOrdinal10075@8 @10075 NONAME
     @FogOrdinal10014@4 @10014 NONAME
@@ -29,3 +29,8 @@ EXPORTS
     gcsCriticalSectionTimer DATA
     gfTimeCriticalSections DATA
     gqwCriticalSectionTimer DATA
+    ExcelIndexAddCode DATA
+    ExcelIndexCreate DATA
+    ExcelIndexFree DATA
+    ExcelIndexGetIndexFromCode DATA
+    FogStringLower DATA

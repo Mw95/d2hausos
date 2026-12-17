@@ -187,11 +187,11 @@ static BOOL __stdcall ClientCmdSet(CLIENTCMDARG *ptArg, DWORD dwArg)
 
 static BOOL __stdcall ClientCmdMode(CLIENTCMDARG *ptArg, DWORD dwArg)
 {
-	int nMode;
+	DWORD nMode;
 
 	for (nMode = 0; nMode < 11; nMode++)
 	{
-		if (sgapszAppModeNames[nMode] && stricmp(sgapszAppModeNames[nMode], ptArg->pszValue) == 0)
+		if (sgapszAppModeNames[nMode] && _stricmp(sgapszAppModeNames[nMode], ptArg->pszValue) == 0)
 		{
 			gnAppMode = nMode;
 			return TRUE;
@@ -298,7 +298,7 @@ static void __stdcall ClientCmdLineUnknown(DWORD dwArg);
 static __inline BOOL ClientReadCmdLine(INIT_PARAMS *ptParams)
 {
 	char szCmdLine[260];
-	int i;
+	DWORD i;
 
 	StormSCmdRegisterArgList(sgatCmdOptions, 8);
 	for (i = 0; i < 1; i++)
@@ -354,7 +354,7 @@ int __stdcall ClientMain(HINSTANCE hInstance, INIT_PARAMS *ptParams)
 	while (gnAppMode != APPMODE_EXIT)
 	{
 		gnAppMode = gapfnAppMode[gnAppMode]();
-#line 656
+#line 657
 		D2ASSERT(gnAppMode < APPMODE_LAST);
 		D2ASSERT(gnAppMode > APPMODE_CONTINUE);
 	}

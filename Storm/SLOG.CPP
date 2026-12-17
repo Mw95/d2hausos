@@ -164,7 +164,7 @@ static void __fastcall SLogUnlock(DWORD dwList)
 
 void __fastcall SLogDestroy(void)
 {
-	int nList;
+	DWORD nList;
 
 	SLogFlushAll();
 	for (nList = 0; nList < 4; nList++)
@@ -297,7 +297,7 @@ void __stdcall SLogFlush(DWORD dwLog)
 
 void __stdcall SLogFlushAll(void)
 {
-	int nList;
+	DWORD nList;
 	LOGREC *ptLog;
 
 	for (nList = 0; nList < 4; nList++)
@@ -311,7 +311,7 @@ void __stdcall SLogFlushAll(void)
 
 void __fastcall SLogInitialize(void)
 {
-	int nList;
+	DWORD nList;
 
 	for (nList = 0; nList < 4; nList++)
 		InitializeCriticalSection(&sgaLogCrit[nList]);

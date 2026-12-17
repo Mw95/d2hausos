@@ -52,7 +52,7 @@ BOOL __fastcall SUnitIsHostile(GAME *ptGame, UNIT *hUnit, UNIT *hOther);
 BOOL __fastcall SUnitIsTargetPet(GAME *ptGame, UNIT *hUnit, UNIT *hOther, int nSkill);
 BOOL __fastcall SUnitIsTargetAlly(GAME *ptGame, UNIT *hUnit, UNIT *hOther, int nSkill);
 BOOL __fastcall SUnitIsAlly(GAME *ptGame, UNIT *hUnit, UNIT *hOther);
-void __fastcall SUnitSetAlignment(UNIT *hUnit, BYTE eAlignNew);
+void __fastcall SUnitSetAlignment(UNIT *hUnit, BYTE eAlignNew, BOOL fRegion);
 void __fastcall SUnitSetStateEndLinked(UNIT *hUnit, BOOL bSet);
 BOOL __fastcall SUnitMoveToRoom(GAME *ptGame, UNIT *hUnit, GAMEROOM *hRoom, int nX, int nY, BOOL bExact, BOOL bTeleported);
 WORD __fastcall SUnitGetParty(UNIT *hUnit);

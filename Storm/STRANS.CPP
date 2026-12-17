@@ -567,6 +567,23 @@ BOOL __stdcall STransCreateMask(const BYTE *pbBits, int nWidth, int nHeight, DWO
 	return STransCreateRecord(pbBits, nWidth, nHeight, dwBitDepth, prcArea, dwColorKey, TRUE, pptTrans);
 }
 
+DWORD __fastcall STransCountColorKey(const BYTE *pbBits, int nWidth, int nHeight, BYTE bColorKey)
+{
+	DWORD dwCount;
+	int x;
+
+	dwCount = 0;
+	while (nHeight--)
+	{
+		for (x = 0; x < nWidth; x++)
+		{
+			if (*pbBits++ == bColorKey)
+				dwCount++;
+		}
+	}
+	return dwCount;
+}
+
 BOOL __stdcall STransCreateMaskInclusive(const BYTE *pbBits, int nWidth, int nHeight, DWORD dwBitDepth, const RECT *prcArea, DWORD dwColorKey, TRANS **pptTrans)
 {
 	RECT rcArea;

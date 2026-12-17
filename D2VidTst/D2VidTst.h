@@ -260,11 +260,11 @@ struct VTD3DDEVICEINFO
 	int nModes;
 };
 
-extern "C" DWORD __fastcall FogOrdinal10017(DWORD, DWORD);
+extern "C" DWORD __fastcall FogOrdinal10017(DWORD, DWORD, DWORD);
 extern "C" void *__fastcall FogOrdinal10020(void);
 extern "C" DWORD __cdecl FogOrdinal10026(...);
-#define FogErrorManagerInit(pszAppName, pfnCallback) \
-	FogOrdinal10017((DWORD)(pszAppName), (DWORD)(pfnCallback))
+#define FogErrorManagerInit(pszAppName, pfnCallback, pszExtra) \
+	FogOrdinal10017((DWORD)(pszAppName), (DWORD)(pfnCallback), (DWORD)(pszExtra))
 #define FogErrorManagerGetSysInfo() FogOrdinal10020()
 #define FogErrorManagerLog FogOrdinal10026
 
@@ -329,6 +329,12 @@ BOOL __stdcall sEnumerateDDrawDevices(GUID *ptGuid, LPSTR pszDescription, LPSTR 
 BOOL __stdcall VidTstEnumDDrawModes(VTSURFDESC1 *ptDesc, VTDDRAWDEVICE *ptDevice);
 void __fastcall VidTstLogDDrawError(const char *pszCall, HRESULT hResult);
 int __fastcall GlideDetect(HINSTANCE hInstance);
+WORD __fastcall LocaleSet(BYTE nLocale);
+HWND __fastcall LocaleCreateDialog(HINSTANCE hInstance, LPCSTR pszTemplate, HWND hParent, DLGPROC pfnDialog);
+void *__fastcall LocaleFindResource(HINSTANCE hInstance, LPCSTR pszType, LPCSTR pszName);
+int __fastcall LocaleDialogBox(HINSTANCE hInstance, LPCSTR pszTemplate, HWND hParent, DLGPROC pfnDialog);
+HCURSOR __fastcall LocaleLoadCursor(HINSTANCE hInstance, LPCSTR pszCursor);
+int __fastcall LocaleLoadString(HINSTANCE hInstance, UINT uId, char *pszBuffer, int nBufferMax);
 BOOL __cdecl FaultErrorBox(DWORD dwError, ...);
 
 #endif

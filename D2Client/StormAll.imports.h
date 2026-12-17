@@ -70,8 +70,7 @@ extern "C"
 	DWORD __stdcall StormOrdinal251(DWORD, DWORD);
 	DWORD __fastcall StormOrdinal252_ThisCall(DWORD, DWORD, DWORD);
 #define StormOrdinal252(p0, p1) StormOrdinal252_ThisCall(p0, 0, p1)
-	DWORD __fastcall StormOrdinal253_ThisCall(DWORD, DWORD, DWORD);
-#define StormOrdinal253(p0, p1) StormOrdinal253_ThisCall(p0, 0, p1)
+	DWORD __stdcall StormOrdinal253(DWORD);
 	DWORD __stdcall StormOrdinal254(DWORD, DWORD, DWORD);
 	DWORD __stdcall StormOrdinal255(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
 	DWORD __stdcall StormOrdinal256(void);

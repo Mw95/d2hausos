@@ -7,6 +7,7 @@
 char gszRegistrationBlock2[128] = "REGISTRATION_BLOCK";
 static int sganScreenWidth[2] = { 640, 800 };
 static int sganScreenHeight[2] = { 480, 600 };
+static int sgnContrast = 100;
 static int sgnGamma = 100;
 
 static PALETTEENTRY sgatPaletteSource[256] = { 0 };
@@ -53,7 +54,7 @@ BOOL WINAPI DdDetectBoards(void)
 	DWORD dwSize;
 
 	tSystemInfo = (ERRORMANAGERSYSINFO *)FogErrorManagerGetSysInfo();
-#line 95
+#line 108
 	D2ASSERT(tSystemInfo);
 	if (tSystemInfo->dwOsType == 3 && !(tSystemInfo->flVersion >= 5.0f))
 		sgfDirectX3 = TRUE;
@@ -103,7 +104,7 @@ BOOL __fastcall DdSetup(DDDRAWCTX *ptDrawCtx, DDBLITTABLE *ptBlitTable)
 	atexit(DdShutdown);
 	sgfInitialized = TRUE;
 	FogErrorManagerLog("\n----------------------------------------------\n");
-#line 221
+#line 234
 	pcsPause = (CRITICAL_SECTION *)D2ALLOC2(sizeof(CRITICAL_SECTION));
 	InitializeCriticalSection(pcsPause);
 	return TRUE;
@@ -121,7 +122,7 @@ static void __cdecl DdShutdown(void)
 	if (pcsPause)
 	{
 		DeleteCriticalSection(pcsPause);
-#line 264
+#line 277
 		D2FREE2(pcsPause);
 		pcsPause = NULL;
 	}
@@ -168,7 +169,7 @@ static BOOL __fastcall DdOpenWindow(int nResolution)
 	int nWidth;
 	int nHeight;
 
-#line 293
+#line 306
 	D2ASSERT(!sgfWindowOpen);
 	if (!nResolution)
 	{
@@ -194,7 +195,7 @@ static BOOL __fastcall DdOpenWindow(int nResolution)
 		DdLogError("SetCooperativeLevel failed!", hResult);
 		return FALSE;
 	}
-#line 439
+#line 452
 	D2ASSERT(sglpDD);
 	hResult = sglpDD->SetDisplayMode(sgnModeWidth, sgnModeHeight, 8);
 	if (hResult)
@@ -291,7 +292,7 @@ void __fastcall DdSetSuspended(HWND hWnd, int nResolution, BOOL fSuspend)
 {
 	HRESULT hResult;
 
-#line 714
+#line 727
 	D2ASSERT(pcsPause);
 	EnterCriticalSection(pcsPause);
 	if (fSuspend)
@@ -385,7 +386,7 @@ BOOL WINAPI DdOpenCutscene(void)
 	if (gfSuspended)
 		return FALSE;
 	DdCloseWindow();
-#line 577
+#line 590
 	D2ASSERT(!sgfWindowOpen);
 	return DdOpenCutsceneWindow();
 }
@@ -401,7 +402,7 @@ void __fastcall DdPlayCutscene(const char *pszFileName, int nMode, void (__stdca
 	memset(&tFx.dwDDFX, 0, sizeof(tFx) - sizeof(DWORD));
 	sgfCutscene = TRUE;
 	tFx.dwFillColor = 0;
-#line 854
+#line 867
 	D2ASSERT(glpddsPrimary);
 	hResult = glpddsPrimary->Blt(NULL, NULL, NULL, 1024, &tFx);
 	if (hResult)
@@ -433,7 +434,7 @@ BOOL WINAPI DdLockRender(void)
 
 	if (gfSuspended)
 		return FALSE;
-#line 910
+#line 923
 	D2ASSERT(pcsPause);
 	EnterCriticalSection(pcsPause);
 	DdClearRender(TRUE);
@@ -464,7 +465,7 @@ BOOL WINAPI DdUnlockRender(void)
 	}
 	gpbSurface = NULL;
 	gptBlitTable->pfnSetSurface(NULL, 0, 0, 0);
-#line 987
+#line 1000
 	D2ASSERT(pcsPause);
 	LeaveCriticalSection(pcsPause);
 	return TRUE;
@@ -569,27 +570,20 @@ void __fastcall DdGetScreenSize(int *pnWidth, int *pnHeight)
 	*pnHeight = gnBufferHeight;
 }
 
-int __fastcall DdSetPaletteEntries(const PALETTEENTRY *ptEntries)
+void __fastcall DdSetPaletteEntries(const PALETTEENTRY *ptEntries)
 {
-	int nRed;
-	int nGreen;
-	int nBlue;
-	int nCap;
+	BYTE abRamp[256];
 	int i;
 
 	memcpy(sgatPaletteSource, ptEntries, sizeof(sgatPaletteSource));
+	FogGammaBuildRamp(sgnGamma, abRamp, (double)sgnContrast, 1, 256, 255);
 	for (i = 0; i < 256; i++)
 	{
-		nRed = sgatPaletteSource[i].peRed * sgnGamma / 100;
-		nGreen = sgatPaletteSource[i].peGreen * sgnGamma / 100;
-		nBlue = sgatPaletteSource[i].peBlue * sgnGamma / 100;
-		gatPaletteEntries[i].peRed = (BYTE)(nRed < 255 ? nRed : 255);
-		gatPaletteEntries[i].peGreen = (BYTE)(nGreen < 255 ? nGreen : 255);
-		nCap = nBlue < 255 ? nBlue : 255;
-		gatPaletteEntries[i].peBlue = (BYTE)nCap;
+		gatPaletteEntries[i].peRed = abRamp[sgatPaletteSource[i].peRed];
+		gatPaletteEntries[i].peGreen = abRamp[sgatPaletteSource[i].peGreen];
+		gatPaletteEntries[i].peBlue = abRamp[sgatPaletteSource[i].peBlue];
 	}
 	sgfPaletteDirty = TRUE;
-	return nCap;
 }
 
 void __fastcall DdSetEnvInfo(const DDENVINFO *ptEnvInfo)
@@ -602,29 +596,20 @@ void WINAPI DdNothingSetUnreadDword(void)
 {
 }
 
-int __fastcall DdSetGamma(int nGamma)
+void __fastcall DdSetGamma(int nGamma)
 {
-	int nRed;
-	int nGreen;
-	int nBlue;
-	int nCap;
+	BYTE abRamp[256];
 	int i;
 
 	sgnGamma = nGamma;
+	FogGammaBuildRamp(nGamma, abRamp, (double)sgnContrast, 1, 256, 255);
 	for (i = 0; i < 256; i++)
 	{
-		nRed = sgatPaletteSource[i].peRed * nGamma / 100;
-		nGreen = sgatPaletteSource[i].peGreen * nGamma / 100;
-		nBlue = sgatPaletteSource[i].peBlue * nGamma / 100;
-		gatPaletteEntries[i].peRed = (BYTE)(nRed < 255 ? nRed : 255);
-		if (nGreen >= 255)
-			nGreen = 255;
-		gatPaletteEntries[i].peGreen = (BYTE)nGreen;
-		nCap = nBlue < 255 ? nBlue : 255;
-		gatPaletteEntries[i].peBlue = (BYTE)nCap;
+		gatPaletteEntries[i].peRed = abRamp[sgatPaletteSource[i].peRed];
+		gatPaletteEntries[i].peGreen = abRamp[sgatPaletteSource[i].peGreen];
+		gatPaletteEntries[i].peBlue = abRamp[sgatPaletteSource[i].peBlue];
 	}
 	sgfPaletteDirty = TRUE;
-	return nCap;
 }
 
 BOOL WINAPI DdHasGamma(void)
@@ -672,8 +657,14 @@ BOOL WINAPI DdAlwaysFalse(void)
 	return FALSE;
 }
 
-BOOL WINAPI DdGetFrameOpenQuery(void)
+BOOL __fastcall DdSetOption(int nOption, int nValue)
 {
+	switch (nOption)
+	{
+	case 11:
+		sgnContrast = nValue;
+		return TRUE;
+	}
 	return FALSE;
 }
 

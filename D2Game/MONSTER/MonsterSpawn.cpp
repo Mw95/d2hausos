@@ -82,7 +82,7 @@ static struct CRITTERRUN sgatCritterRun[NUM_ACTS] =
 	{ 0, 1 }, { 0, 0 }, { 0, 0 }, { 0, 0 },
 };
 
-static FORMATIONPOINT sgatUniqueFormation154[5] =
+static int sganUniqueFormation154[5][3] =
 {
 	{ 4, 0, 1 }, { 1, 1, 1 }, { 1, -1, 3 }, { -1, -1, 3 }, { -1, 1, 3 },
 };
@@ -288,14 +288,22 @@ UNIT * __fastcall MonsterSpawnClass(GAME *ptGame, GAMEROOM *hRoom, int nClass, i
 	{
 		int nLevelId;
 
-		if (nClass == 427)
+		switch (nClass)
+		{
+		case 427:
 			nClass = 19;
-		else if (nClass == 428)
+			break;
+		case 428:
 			nClass = 58;
-		else if (nClass == 432)
+			break;
+		case 432:
 			nClass = 141;
-		else if (nClass == 433)
+			break;
+		case 433:
 			nClass = 278;
+			break;
+		}
+#line 299
 		nClass = (int)D2CommonMonsterResolvePopulationIndex(hRoom, nClass);
 		nLevelId = (int)D2CommonDungeonRoomGetLevelId(hRoom);
 		{
@@ -677,6 +685,9 @@ void __fastcall MonsterRegionModeChange(DWORD *padwRegions, UNIT *hUnit, int nMo
 
 	if (hUnit->eType != 1)
 		return;
+	if (SUnitIsDead(hUnit))
+		return;
+#line 680
 	pRecord = ((MONSTERDATA *)hUnit->uTypeData)->pRegionRef;
 	if (AiRecordTestFlags((AIRECORDHEAD *)pRecord, AIFLAG_02))
 		return;
@@ -1186,14 +1197,14 @@ lFound:
 		switch (ptStats->bAlign)
 		{
 		case 1:
-			SUnitSetAlignment(hMonster, 0);
+			SUnitSetAlignment(hMonster, 0, TRUE);
 			hMonster->dwFlags0 |= 131072;
 			break;
 		case 2:
-			SUnitSetAlignment(hMonster, 1);
+			SUnitSetAlignment(hMonster, 1, TRUE);
 			break;
 		default:
-			SUnitSetAlignment(hMonster, 2);
+			SUnitSetAlignment(hMonster, 2, TRUE);
 			break;
 		}
 		if (!((BYTE)wFlags & 2))
@@ -1253,6 +1264,9 @@ lFound:
 				break;
 			case 250:
 				QuestsAttachUnit(ptGame, hMonster, 12);
+				hMonster->dwFlags0 |= 2048;
+				AiRecordSetFlags((AIRECORDHEAD *)((MONSTERDATA *)hMonster->uTypeData)->pRegionRef, AIFLAG_01, TRUE);
+#line 1256
 				break;
 			case 243:
 				MonsterUniqueAddMod(ptGame, hMonster, 22, 1);
@@ -1702,7 +1716,7 @@ BOOL __fastcall MonsterSpawnFormationAt(GAME *ptGame, GAMEROOM *hRoom, DWORD dwU
 			return bRet;
 		nX = (int)D2CommonUnitGetX(hUnit);
 		nY = (int)D2CommonUnitGetY(hUnit);
-		bRet = MonsterSpawnFormation(ptGame, hRoom, nX, nY, NULL, 340, 8, sgatUniqueFormation154, wFlags);
+		bRet = MonsterSpawnFormation(ptGame, hRoom, nX, nY, NULL, 340, 8, (const FORMATIONPOINT *)sganUniqueFormation154, wFlags);
 	}
 	return bRet;
 }

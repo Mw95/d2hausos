@@ -157,7 +157,7 @@ void __stdcall COMPOSITGetCofName(HUNIT hUnit, DWORD nClass, DWORD nMode, DWORD 
 	}
 
 	default:
-#line 264
+#line 268
 		D2ASSERT(0);
 	case UNIT_OBJECT:
 		dwClassToken = ((PTTOKENTXT)D2CommonTokTblsGetObjectToken(nClass, 0))->token;
@@ -171,7 +171,7 @@ void __stdcall COMPOSITGetCofName(HUNIT hUnit, DWORD nClass, DWORD nMode, DWORD 
 void __stdcall COMPOSITGetCofNameForUnit(PTUNIT hUnit, DWORD dwCofNameOut, DWORD dwWeaponClassOut, DWORD dwFullPath, DWORD dwResolve, DWORD dwInventory, DWORD dwMode)
 {
 	DWORD dwFlag, dwOut, dwIndex, dwParam3;
-#line 280
+#line 284
 	D2ASSERT(hUnit);
 	dwFlag = hUnit->eType;
 	dwOut = hUnit->dwClassId;
@@ -242,10 +242,10 @@ DWORD __stdcall COMPOSITGetWeaponClass(HUNIT hUnit, DWORD eTOU, DWORD nClass, DW
 				hLeft = (HUNIT)D2CommonINVENTORYGetLocSlot(dwInventory, 5);
 				if (!D2CommonITEMSTestEffectsActive(hLeft))
 					hLeft = NULL;
-				if (nClass == 4 && hRight != NULL && D2CommonITEMSIsWeapon(hRight) && hLeft != NULL && D2CommonITEMSIsWeapon(hLeft))
+				if (nClass == 4 && ITEMSIsA(hRight, 45) && ITEMSIsA(hLeft, 45))
 				{
 					hPrimary = (HUNIT)D2CommonINVENTORYFindEquippedMatch(dwInventory);
-#line 425
+#line 433
 					D2ASSERT(hPrimary);
 					dwPrimary = D2CommonITEMSGetWClassIndexRaw((DWORD)hPrimary) & 65535;
 					if (hRight == hPrimary)
@@ -272,7 +272,7 @@ DWORD __stdcall COMPOSITGetWeaponClass(HUNIT hUnit, DWORD eTOU, DWORD nClass, DW
 						*pdwIndex = COMPOSITGetWeaponClassIndex(544502577);
 						return 544502577;
 					}
-#line 461
+#line 469
 					D2FATAL("Unknown weapon class for Barbarian!");
 				}
 				if (D2CommonINVENTORYTestCanEquipSlot(hUnit, dwInventory) == 2)
@@ -289,7 +289,7 @@ DWORD __stdcall COMPOSITGetWeaponClass(HUNIT hUnit, DWORD eTOU, DWORD nClass, DW
 		return ptCharStats->basewclass;
 
 	default:
-#line 516
+#line 533
 		D2ASSERT(0);
 	case UNIT_OBJECT:
 		*pdwIndex = COMPOSITGetWeaponClassIndex(COMPOSIT_HTH);
@@ -311,7 +311,7 @@ DWORD __stdcall COMPOSITGetUnitWeaponClass(PTUNIT hUnit, DWORD dwInventory, DWOR
 {
 	DWORD dwFlag, dwOut, dwModeOrig;
 
-#line 529
+#line 546
 	D2ASSERT(hUnit);
 	dwFlag = hUnit->eType;
 	dwOut = hUnit->dwClassId;
@@ -337,7 +337,7 @@ BOOL __stdcall COMPOSITIsRangedAttack(PTUNIT hUnit)
 
 	dwIndex = (DWORD)-1;
 	dwInventory = hUnit->ptInventory;
-#line 529
+#line 546
 	D2ASSERT(hUnit);
 	dwFlag = hUnit->eType;
 	dwOut = hUnit->dwClassId;
@@ -349,7 +349,7 @@ BOOL __stdcall COMPOSITIsRangedAttack(PTUNIT hUnit)
 
 DWORD __stdcall COMPOSITGetComponentByte(int eComponent, BYTE *pbRecord)
 {
-#line 583
+#line 600
 	D2ASSERT(eComponent < NUM_COMPONENTS);
 	switch (eComponent)
 	{
@@ -366,6 +366,6 @@ DWORD __stdcall COMPOSITGetComponentByte(int eComponent, BYTE *pbRecord)
 	case 9:
 		return pbRecord[5];
 	}
-#line 598
+#line 615
 	D2FATAL(NULL);
 }

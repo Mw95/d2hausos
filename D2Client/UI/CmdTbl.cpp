@@ -332,7 +332,9 @@ void __cdecl UICmdTblOnBeltShow(void)
 	if (!ptPlayer)
 		return;
 	hItem = D2CommonINVENTORYGetLocSlot(ptPlayer->ptInventory, 8);
+#line 306
 	if (hItem && D2CommonITEMSGetType(hItem) == 19)
+#line 336
 		UIChangeState(31, 2, 0);
 }
 
@@ -598,7 +600,7 @@ void __fastcall UICmdTblOnMouseThirdDown(void)
 {
 	if (sgpfnMouse3DownFn)
 	{
-#line 774
+#line 804
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouse3DownFn), "sgpfnMouse3DownFn");
 		sgpfnMouse3DownFn();
 	}
@@ -608,7 +610,7 @@ void __fastcall UICmdTblOnMouseThirdLift(void)
 {
 	if (sgpfnMouse3LiftFn)
 	{
-#line 786
+#line 816
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouse3LiftFn), "sgpfnMouse3LiftFn");
 		sgpfnMouse3LiftFn();
 	}
@@ -618,7 +620,7 @@ void __fastcall UICmdTblOnMouseFourthDown(void)
 {
 	if (sgpfnMouse4DownFn)
 	{
-#line 797
+#line 827
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouse4DownFn), "sgpfnMouse4DownFn");
 		sgpfnMouse4DownFn();
 	}
@@ -628,7 +630,7 @@ void __fastcall UICmdTblOnMouseFourthLift(void)
 {
 	if (sgpfnMouse4LiftFn)
 	{
-#line 810
+#line 840
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouse4LiftFn), "sgpfnMouse4LiftFn");
 		sgpfnMouse4LiftFn();
 	}
@@ -638,7 +640,7 @@ void __fastcall UICmdTblOnMouseFifthDown(void)
 {
 	if (sgpfnMouse5DownFn)
 	{
-#line 822
+#line 852
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouse5DownFn), "sgpfnMouse5DownFn");
 		sgpfnMouse5DownFn();
 	}
@@ -648,7 +650,7 @@ void __fastcall UICmdTblOnMouseFifthLift(void)
 {
 	if (sgpfnMouse5LiftFn)
 	{
-#line 834
+#line 864
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouse5LiftFn), "sgpfnMouse5LiftFn");
 		sgpfnMouse5LiftFn();
 	}
@@ -660,7 +662,7 @@ void __fastcall UICmdTblOnMouseWheel(int nNotches)
 	{
 		if (sgpfnMouseWheelUpFn)
 		{
-#line 848
+#line 878
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouseWheelUpFn), "sgpfnMouseWheelUpFn");
 			sgpfnMouseWheelUpFn();
 		}
@@ -669,7 +671,7 @@ void __fastcall UICmdTblOnMouseWheel(int nNotches)
 	{
 		if (sgpfnMouseWheelDownFn)
 		{
-#line 856
+#line 886
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouseWheelDownFn), "sgpfnMouseWheelDownFn");
 			sgpfnMouseWheelDownFn();
 		}
@@ -913,18 +915,18 @@ static void __fastcall UICmdTblLoadDefaultKeys(void)
 	D2LangStrGetLanguageName(szLanguage, 0);
 	sprintf(szPath, "%s\\CMD\\%s\\default.key", "DATA\\LOCAL", szLanguage);
 	ptFile = (CMDDEFAULTSFILE *)ArchiveAllocBufferAndRead((HD2ARCHIVE)D2WinArchiveGetArchive(),
-#line 1180
+#line 1210
 		szPath, NULL, D2_THIS_FILE, __LINE__);
 	if (!ptFile)
 		return;
 	if (ptFile->wMagic == CMD_DEFAULTS_MAGIC && ptFile->wVersion == CMD_KEYFILE_VERSION && ptFile->wSize == CMD_DEFAULTS_SIZE)
 	{
 		memcpy(sgatCmdDefaults, ptFile->atMappings, sizeof(sgatCmdDefaults));
-#line 1192
+#line 1222
 		D2FREE2(ptFile);
 		return;
 	}
-#line 1197
+#line 1227
 	D2FREE2(ptFile);
 }
 
@@ -1416,7 +1418,7 @@ static void __stdcall UICmdTblOnKeyDown(_PARAMS *ptMsg)
 		{
 			if (sgCurrCmdMapping[idx].wKey == VK_F4 && (GetKeyState(VK_MENU) & 32768))
 				return;
-#line 1884
+#line 1914
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgKeyDownFunctions[sgCurrCmdMapping[idx].eCmd]), "sgKeyDownFunctions[sgCurrCmdMapping[idx].eCmd]");
 			sgKeyDownFunctions[sgCurrCmdMapping[idx].eCmd]();
 			ptMsg->dwHandled = 1;
@@ -1441,7 +1443,7 @@ static void __stdcall UICmdTblOnKeyLift(_PARAMS *ptMsg)
 		pfnFound = sgKeyLiftFunctions[sgCurrCmdMapping[idx].eCmd];
 		if (pfnFound)
 		{
-#line 1919
+#line 1949
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgKeyLiftFunctions[sgCurrCmdMapping[idx].eCmd]), "sgKeyLiftFunctions[sgCurrCmdMapping[idx].eCmd]");
 			sgKeyLiftFunctions[sgCurrCmdMapping[idx].eCmd]();
 			ptMsg->dwHandled = 1;

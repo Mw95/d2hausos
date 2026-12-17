@@ -14,7 +14,7 @@ extern D2GFXENVINFO *gptCmnEnvInfo;
 extern BYTE gaabCmnLightTables[49][256];
 
 void __fastcall CmnSubtileBuildGouraud(void);
-void __fastcall CmnSubtileSetClip(void);
+void __fastcall CmnSubtileSetClip(int nPitch, DWORD dwHeight);
 void __fastcall CmnSubtileBuildRowOffsets(void);
 
 #endif

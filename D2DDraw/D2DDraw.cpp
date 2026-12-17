@@ -16,10 +16,10 @@ BOOL WINAPI DdUnlockRender(void);
 BOOL __fastcall DdPresent(void);
 BOOL __fastcall DdExpandToRgb(BYTE *pbDest);
 void __fastcall DdGetScreenSize(int *pnWidth, int *pnHeight);
-int __fastcall DdSetPaletteEntries(const PALETTEENTRY *ptEntries);
+void __fastcall DdSetPaletteEntries(const PALETTEENTRY *ptEntries);
 void __fastcall DdSetEnvInfo(const DDENVINFO *ptEnvInfo);
 void WINAPI DdNothingSetUnreadDword(void);
-int __fastcall DdSetGamma(int nGamma);
+void __fastcall DdSetGamma(int nGamma);
 BOOL WINAPI DdHasGamma(void);
 void WINAPI DdNothingSetVertexColor(DWORD dwValue);
 void WINAPI DdNothingSetPerspOrigin(void);
@@ -29,7 +29,7 @@ void WINAPI DdNothingResetPerspDepth(void);
 BOOL __fastcall DdReinit(HWND hWnd, int nResolution);
 BOOL WINAPI DdGetMemoryBudget(void);
 BOOL WINAPI DdAlwaysFalse(void);
-BOOL WINAPI DdGetFrameOpenQuery(void);
+BOOL __fastcall DdSetOption(int nOption, int nValue);
 
 DWORD __fastcall DdGetInterface(void)
 {
@@ -47,7 +47,7 @@ DWORD __fastcall DdGetInterface(void)
 			(void *)DdReinit,
 			(void *)DdExpandToRgb,
 			(void *)DdAlwaysFalse,
-			(void *)DdGetFrameOpenQuery,
+			(void *)DdSetOption,
 			(void *)DdOpenCutscene,
 			(void *)DdPlayCutscene,
 			(void *)DdIsCutscene,

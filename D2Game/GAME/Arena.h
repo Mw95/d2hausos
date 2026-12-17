@@ -16,7 +16,7 @@ void __fastcall ArenaFree(GAME *ptGame);
 void __fastcall ArenaSendTagsOnJoin(GAME *ptGame, CLIENT *ptClient);
 DWORD __fastcall ArenaTestRequiredFlag(GAME *ptGame);
 BOOL __fastcall ArenaStringIsTerminated(const char *psz, int nMax);
-void __fastcall ArenaSrvMsgDispatch(SRVMSG *ptMsg, DWORD dwLength);
+void __fastcall ProcessCltSysMessage(SRVMSG *ptMsg, DWORD dwLength);
 void __fastcall ArenaUnitFree(GAME *ptGame, UNIT *hUnit);
 void __fastcall ArenaUnitClear(GAME *ptGame, UNIT *hUnit);
 

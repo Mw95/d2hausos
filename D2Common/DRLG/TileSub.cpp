@@ -339,10 +339,10 @@ static void __fastcall sLvlSubPlaceClusterInRoom(void *pPool, int nX, int nY, PT
 			for (k = 0; k < nPairs; k++)
 			{
 				nCell = DrlgGridGet(&ptTileSub->atWalls[k], nFileX + i, nFileY + j);
-				if (nCell & 1)
+				if ((nCell & 1) && ptCtx->aptWallGrids[k] != NULL)
 					DrlgGridApply(ptCtx->aptWallGrids[k], nX + i, nY + j, nCell, 3);
 				nCell = DrlgGridGet(&ptTileSub->atOrientations[k], nFileX + i, nFileY + j);
-				if (nCell)
+				if (nCell && ptCtx->aptOrientationGrids[k] != NULL)
 					DrlgGridApply(ptCtx->aptOrientationGrids[k], nX + i, nY + j, nCell, 3);
 			}
 			nCell = DrlgGridGet(&ptTileSub->tShadows, nFileX + i, nFileY + j);
@@ -402,7 +402,7 @@ static BOOL __fastcall sLvlSubTestFitsOpen(int nX, int nY, PTTILESUBROOM ptCtx, 
 				return FALSE;
 			for (k = 0; k < nGrids; k++)
 			{
-				if (DrlgGridGet(ptCtx->aptWallGrids[k], nX + i, nY + j) & 1)
+				if (ptCtx->aptWallGrids[k] && (DrlgGridGet(ptCtx->aptWallGrids[k], nX + i, nY + j) & 1))
 					return FALSE;
 			}
 		}
@@ -545,7 +545,7 @@ void __fastcall TileSubLoadFile(struct HD2ARCHIVE__ *hArchive, PTLVLSUBTXT ptTil
 	tCoords.nTileY = 0;
 	tCoords.nSizeTileX = nStride;
 	tCoords.nSizeTileY = nHeight;
-#line 687
+#line 689
 	D2WARN(ptTileSub->ptFile->nClusters);
 	for (i = 0; i < ptTileSub->ptFile->nWallLayers; i++)
 	{

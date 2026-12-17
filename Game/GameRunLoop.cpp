@@ -4,13 +4,12 @@
 #include <stdlib.h>
 #include "GameImports.h"
 
-#define NUM_MODES		7
+#define NUM_MODES		6
 #define MODE_SERVER		2
 
 static const char *sgcpszModeDlls[NUM_MODES] =
 {
-	"none.dll", "D2Client.dll", "D2Server.dll", "D2Multi.dll", "D2Launch.dll", "D2MultiLAN.dll",
-	"D2EClient.dll",
+	"none.dll", "D2Client.dll", "D2Server.dll", "D2Multi.dll", "D2Launch.dll", "D2EClient.dll",
 };
 
 static int sgnMode = 0;
@@ -47,8 +46,6 @@ int __fastcall GameRunLoop(HINSTANCE hInstance, INIT_PARAMS *pOptions, int nMode
 		nRender = 4;
 	else if (pOptions->bWindow)
 		nRender = 1;
-	else if (pOptions->bOpenGL)
-		nRender = 5;
 	else
 		nRender = pOptions->bD3D ? 6 : 3;
 	fWindowed = pOptions->bWindow != 0;

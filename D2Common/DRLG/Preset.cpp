@@ -175,7 +175,7 @@ void __fastcall PresetReadFile(PTPRESETDS1 ptFile, struct HD2ARCHIVE__ *hArchive
 	int i;
 	int k;
 
-#line 871
+#line 926
 	pdw = (int *)ArchiveAllocBufferAndRead(hArchive, pszFileName, NULL, D2_THIS_FILE, __LINE__);
 	ptFile->pnBuffer = pdw;
 	nAct = 0;
@@ -343,7 +343,7 @@ void __fastcall PresetReadFile(PTPRESETDS1 ptFile, struct HD2ARCHIVE__ *hArchive
 		if (nVersion >= 18)
 			pdw++;
 		ptFile->nClusters = *pdw++;
-#line 1211
+#line 1266
 		ptFile->ptClusters = (PTPRESETCLUSTER)D2ALLOCPOOL(NULL, ptFile->nClusters * sizeof(PRESETCLUSTER));
 		for (i = 0; i < ptFile->nClusters; i++)
 		{
@@ -371,9 +371,9 @@ void __fastcall PresetReadFile(PTPRESETDS1 ptFile, struct HD2ARCHIVE__ *hArchive
 					if (ptUnit->nX == nX && ptUnit->nY == nY)
 						break;
 				}
-#line 1262
+#line 1317
 				ptUnit->ptPath = (PTPRESETFILELIST)D2ALLOCPOOL(NULL, sizeof(PRESETFILELIST));
-#line 1263
+#line 1318
 				ptUnit->ptPath->pArray = (BYTE *)D2ALLOCPOOL(NULL, nNodes * sizeof(PRESETPATHNODE));
 				ptUnit->ptPath->nNodes = nNodes;
 				for (k = 0; k < nNodes; k++)
@@ -405,8 +405,8 @@ LPCRITICAL_SECTION gptSubsFilesCS;
 static void __fastcall sLockPresetCache(void)
 {
 	if (gptSubsFilesCS)
-#line 851
-		FOG_ENTER_CRITICAL_SECTION(gptSubsFilesCS);
+#line 906
+		EnterCriticalSection(gptSubsFilesCS);
 }
 
 static void __fastcall sUnlockPresetCache(void)
@@ -430,9 +430,9 @@ void __fastcall PresetLoadFile(PTPRESETDS1 *pptFile, struct HD2ARCHIVE__ *hArchi
 			return;
 		}
 	}
-#line 1312
+#line 1367
 	ptNode = (PTPRESETCACHE)D2ALLOCPOOL(NULL, sizeof(PRESETCACHE));
-#line 1313
+#line 1368
 	*pptFile = (PTPRESETDS1)D2ALLOCPOOL(NULL, sizeof(PRESETDS1));
 	memset(*pptFile, 0, sizeof(PRESETDS1));
 	strcpy(ptNode->szFileName, pszFileName);
@@ -460,16 +460,16 @@ void __fastcall PresetFreeFileData(PTPRESETDS1 ptFile)
 {
 	if (ptFile->pnBuffer)
 	{
-#line 1336
+#line 1391
 		D2FREE2(ptFile->pnBuffer);
 	}
 	if (ptFile->ptClusters)
 	{
-#line 1337
+#line 1392
 		D2FREEPOOL(NULL, ptFile->ptClusters);
 	}
 	sFreeUnitList(NULL, ptFile->ptUnits);
-#line 1349
+#line 1404
 	D2FREEPOOL(NULL, ptFile);
 }
 
@@ -494,7 +494,7 @@ void __fastcall PresetFreeFile(PTPRESETDS1 *pptFile)
 			sgptPresetCache = ptNode->ptNext;
 		sUnlockPresetCache();
 		PresetFreeFileData(*pptFile);
-#line 1400
+#line 1455
 		D2FREEPOOL(NULL, ptNode);
 		*pptFile = NULL;
 		return;
@@ -507,7 +507,7 @@ PTPRESETUNIT __fastcall PresetUnitClone(void *pPool, PTPRESETUNIT ptSource, int 
 	PTPRESETUNIT ptUnit;
 	DWORD i;
 
-#line 1418
+#line 1473
 	ptUnit = (PTPRESETUNIT)D2ALLOCPOOL(pPool, sizeof(PRESETUNIT));
 	for (i = 0; i < sizeof(PRESETUNIT) / sizeof(DWORD); i++)
 		((DWORD *)ptUnit)[i] = 0;
@@ -533,7 +533,7 @@ void __fastcall PresetUnitFree(void *pPool, PTPRESETUNIT ptUnit)
 {
 	if (ptUnit->ptPath)
 		PresetFileListFree(pPool, ptUnit->ptPath);
-#line 1451
+#line 1506
 	D2FREEPOOL(pPool, ptUnit);
 }
 
@@ -541,11 +541,11 @@ PTPRESETFILELIST __fastcall PresetFileListClone(void *pPool, PTPRESETFILELIST pS
 {
 	PTPRESETFILELIST pNew;
 
-#line 1460
+#line 1515
 	pNew = (PTPRESETFILELIST)D2ALLOCPOOL(pPool, sizeof(PRESETFILELIST));
 	memset(pNew, 0, sizeof(PRESETFILELIST));
 	pNew->nNodes = pSource->nNodes;
-#line 1465
+#line 1520
 	pNew->pArray = (BYTE *)D2ALLOCPOOL(pPool, pNew->nNodes * sizeof(PRESETPATHNODE));
 	memcpy(pNew->pArray, pSource->pArray, pNew->nNodes * sizeof(PRESETPATHNODE));
 	return pNew;
@@ -560,9 +560,9 @@ DWORD __fastcall PresetInfoDetachFirstDword(PTPRESETINFO pInfo, DWORD *pdwOut)
 
 void __fastcall PresetFileListFree(void *pPool, PTPRESETFILELIST pList)
 {
-#line 1495
+#line 1550
 	D2FREEPOOL(pPool, pList->pArray);
-#line 1496
+#line 1551
 	D2FREEPOOL(pPool, pList);
 }
 
@@ -789,10 +789,10 @@ void __fastcall PresetRoomFreeInfo(ROOM *ptRoom)
 		sFreeInfoGrids(pPool, ptRoom);
 		if (ptInfo->ptPoints)
 		{
-#line 1807
+#line 1862
 			D2FREEPOOL(pPool, ptInfo->ptPoints);
 		}
-#line 1810
+#line 1865
 		D2FREEPOOL(pPool, ptInfo);
 		ptRoom->field_20.ptPreset = NULL;
 	}
@@ -837,7 +837,7 @@ void __fastcall PresetRoomNewInfo(ROOM *ptRoom)
 	PTPRESETINFO ptInfo;
 	DWORD i;
 
-#line 1831
+#line 1886
 	ptInfo = (PTPRESETINFO)D2ALLOCPOOL(ptRoom->ptLevel->ptAct->pMemPool, sizeof(PRESETINFO));
 	for (i = 0; i < sizeof(PRESETINFO) / sizeof(DWORD); i++)
 		((DWORD *)ptInfo)[i] = 0;
@@ -976,7 +976,7 @@ static void __fastcall sPlaceBurialPoints(void *pPool, ROOM *ptRoom)
 	nPoints = 0;
 	if (ptInfo->ptPoints)
 		return;
-#line 1988
+#line 2043
 	ptInfo->ptPoints = (GAMECOORD *)D2ALLOCPOOL(pPool, 6 * sizeof(GAMECOORD));
 	for (nRow = 0; nRow < ptRoom->tCoords.nSizeTileY; nRow++)
 	{
@@ -1028,7 +1028,7 @@ void __fastcall PresetRoomBuildTilesB(ROOM *ptRoom)
 	int nFillBlanks;
 	int nPairs;
 	int nFloors;
-	int i;
+	int i = 0;
 
 	RoomTileAllocBlock(ptRoom);
 	ptInfo = ptRoom->field_20.ptPreset;
@@ -1223,19 +1223,19 @@ static void __fastcall PresetRegionFill(DRLGLEVEL *ptLevel, DRLGGRID *ptGrid, DW
 		return;
 	PresetLoadFile(&ptRegion->ptFile, ptAct->hArchive, ptRegion->pRecord->File[ptRegion->nIndex]);
 	PresetRegionAttachUnits(pPool, ptRegion, &ptLevel->tSeed);
-#line 2257
+#line 2312
 	D2WARN(ptRegion->ptFile->nSizeX == ptRegion->tCoords.nSizeTileX);
-#line 2258
+#line 2313
 	D2WARN(ptRegion->ptFile->nSizeY == ptRegion->tCoords.nSizeTileY);
 	if (nPops)
 	{
-#line 2263
+#line 2318
 		ptRegion->pnPopIds = (int *)D2ALLOCPOOL(pPool, nPops * sizeof(int));
-#line 2264
+#line 2319
 		ptRegion->pnPopSubs = (int *)D2ALLOCPOOL(pPool, nPops * sizeof(int));
-#line 2265
+#line 2320
 		ptRegion->pnPopTicks = (int *)D2ALLOCPOOL(pPool, nPops * sizeof(int));
-#line 2266
+#line 2321
 		ptRegion->ptPopCoords = (DRLGCOORDS *)D2ALLOCPOOL(pPool, nPops * sizeof(DRLGCOORDS));
 	}
 	memset(ptRegion->pnPopIds, 0, nPops * sizeof(int));
@@ -1366,7 +1366,7 @@ PTPRESETSUBINFO __fastcall PresetRegionNew(DRLGLEVEL *ptLevel, int nDef, DRLGCOO
 	PTLVLPRESTTXT ptRecord;
 	DWORD i;
 
-#line 2500
+#line 2555
 	ptRegion = (PTPRESETSUBINFO)D2ALLOCPOOL(ptLevel->ptAct->pMemPool, sizeof(PRESETSUBINFO));
 	for (i = 0; i < sizeof(PRESETSUBINFO) / sizeof(DWORD); i++)
 		((DWORD *)ptRegion)[i] = 0;
@@ -1416,25 +1416,25 @@ void __fastcall PresetFreeRegions(void *pPool, PTPRESETSUBINFO ptFirst)
 		sFreeUnitList(pPool, ptRegion->ptUnits);
 		if (ptRegion->pnPopIds)
 		{
-#line 2575
+#line 2630
 			D2FREEPOOL(pPool, ptRegion->pnPopIds);
 		}
 		if (ptRegion->pnPopSubs)
 		{
-#line 2576
+#line 2631
 			D2FREEPOOL(pPool, ptRegion->pnPopSubs);
 		}
 		if (ptRegion->pnPopTicks)
 		{
-#line 2577
+#line 2632
 			D2FREEPOOL(pPool, ptRegion->pnPopTicks);
 		}
 		if (ptRegion->ptPopCoords)
 		{
-#line 2578
+#line 2633
 			D2FREEPOOL(pPool, ptRegion->ptPopCoords);
 		}
-#line 2580
+#line 2635
 		D2FREEPOOL(pPool, ptRegion);
 	}
 }
@@ -1546,7 +1546,7 @@ static void __fastcall PresetRoomFadeDoor(ROOM *ptRoom, int nSub, DRLGCOORDS *pt
 	int nX;
 	int nY;
 
-#line 2625
+#line 2680
 	D2ASSERT(ptRoom->ptDrlgTiles);
 	DRLGCOORDS tRect = { 0 };
 	tRect.nTileX = ptDoor->nTileX - 1;
@@ -1618,9 +1618,11 @@ void __fastcall PresetLevelInit(DRLGLEVEL *ptLevel)
 	PTPRESETLEVEL ptPreset;
 	PTLVLPRESTTXT ptRecord;
 
-#line 2815
+#line 2870
 	ptPreset = (PTPRESETLEVEL)D2ALLOCPOOL(ptLevel->ptAct->pMemPool, sizeof(PRESETLEVEL));
 	ptRecord = LvlTblsGetPrestByLevel((int)ptLevel->nLevelId);
+#line 2872
+	D2ASSERTMSG(ptRecord, "Level labeled as Preset, but no preset claims the level");
 	ptLevel->field_38.ptPreset = ptPreset;
 	memset(ptPreset, 0, sizeof(PRESETLEVEL));
 	if (ptRecord->Files)
@@ -1680,7 +1682,7 @@ void __fastcall PresetLevelFree(DRLGLEVEL *ptLevel, BOOL fKeep)
 	ptLevel->field_38.ptPreset->ptRegion = NULL;
 	if (!fKeep)
 	{
-#line 2908
+#line 2967
 		D2FREEPOOL(ptLevel->ptAct->pMemPool, ptLevel->field_38.ptPreset);
 		ptLevel->field_38.ptPreset = NULL;
 	}

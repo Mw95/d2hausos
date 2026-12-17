@@ -31,7 +31,7 @@ int __fastcall D2NetDequeue(CRITICAL_SECTION *ptLock, D2NETMSG **pptQueue, BYTE 
 	D2NETMSG *ptMsg;
 	int nSize;
 
-#line 50
+#line 51
 	FOG_ENTER_CRITICAL_SECTION(ptLock);
 	ptMsg = *pptQueue;
 	if (!ptMsg || (gnD2NetMode == 2 && GetTickCount() - ptMsg->dwQueuedTick < 500))
@@ -45,7 +45,7 @@ int __fastcall D2NetDequeue(CRITICAL_SECTION *ptLock, D2NETMSG **pptQueue, BYTE 
 		memcpy(pbBuffer, ptMsg, dwSize);
 		nSize = ptMsg->nSize;
 		*pptQueue = ptMsg->ptNext;
-#line 68
+#line 69
 		D2FREE2(ptMsg);
 	}
 	LeaveCriticalSection(ptLock);
@@ -56,12 +56,12 @@ BOOL __fastcall D2NetFlush(CRITICAL_SECTION *ptLock, D2NETMSG **pptQueue)
 {
 	D2NETMSG *ptMsg;
 
-#line 85
+#line 86
 	FOG_ENTER_CRITICAL_SECTION(ptLock);
 	while ((ptMsg = *pptQueue) != NULL)
 	{
 		*pptQueue = ptMsg->ptNext;
-#line 91
+#line 92
 		D2FREE2(ptMsg);
 	}
 	LeaveCriticalSection(ptLock);
@@ -72,9 +72,9 @@ static int sgnServerMessageSizes[] =
 {
 	1, 6, 1, 12, 1, 1, 1, 6, 6, 11, 6, 6, 9, 13, 12, 16,
 	16, 8, 26, 14, 18, 11, -1, 0, 15, 2, 2, 3, 5, 3, 4, 6,
-	10, 12, 12, 9, 90, 90, -1, 40, 103, 97, 15, 0, 8, 66, 66, 66,
-	66, 66, 66, 66, 66, 66, 66, 66, 43, 43, 66, 66, 66, 66, 11, 8,
-	13, 66, 6, 66, 66, 13, 66, 10, 10, 66, 66, 0, 16, 15, 7, 1,
+	10, 12, 12, 9, 90, 90, -1, 40, 103, 97, 15, 0, 8, 68, 68, 68,
+	68, 68, 68, 68, 68, 68, 68, 68, 45, 45, 68, 68, 68, 68, 11, 8,
+	13, 68, 6, 68, 68, 13, 68, 11, 11, 68, 68, 0, 16, 15, 7, 1,
 	15, 14, 37, 10, 3, 13, 46, 14, 7, 26, 40, -1, 5, 5, 31, 5,
 	7, 2, 7, 21, 0, 7, 7, 15, 20, 12, 12, 16, 16, 10, 1, 1,
 	1, 1, 1, 33, 10, 13, 6, 2, 21, 6, 13, 4, 6, 18, 5, 9,
@@ -122,8 +122,8 @@ int __fastcall D2NetGetServerMessageSize(const BYTE *pbData, int nBytes, int *nM
 	if (bCmd >= 157)
 		return 0;
 	*nMsgSize = sgnServerMessageSizes[bCmd];
-#line 473
-	D2ASSERT(*nMsgSize != 0);
+	if (!*nMsgSize)
+		return 0;
 	if (*nMsgSize < 0)
 	{
 		switch (bCmd)
@@ -182,12 +182,15 @@ int __fastcall D2NetGetClientMessageSize(const BYTE *pbData, int nBytes, int *nM
 		return 0;
 	bCmd = pbData[0];
 	if (bCmd == 255)
-		return 16;
+	{
+		*nMsgSize = 16;
+		return 1;
+	}
 	if (bCmd >= 106)
 		return 0;
 	*nMsgSize = sgnClientMessageSizes[bCmd];
-#line 564
-	D2ASSERT(*nMsgSize != 0);
+	if (!*nMsgSize)
+		return 0;
 	if (*nMsgSize < 0)
 	{
 		switch (bCmd)
@@ -269,7 +272,7 @@ int __fastcall D2NetServerParse(const BYTE *pbData, int nBytes, int *pnPacket, i
 	return 3;
 }
 
-BOOL __fastcall D2NetServerAccept(void *pServer, SOCKET hSocket)
+BOOL __fastcall D2NetServerAccept(void *pServer, SOCKET hSocket, DWORD dwUnused1, DWORD dwUnused2)
 {
 	BYTE bCmd;
 

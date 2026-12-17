@@ -91,12 +91,19 @@ EXPORTS
     ?TileLibraryFindTiles_0u@@YGHPAPAPAUD2FINDTILEKEY@@KKKPAPAUD2TILE@@H@Z @10088 NONAME
     ?TileCacheInit_e7o@@YGXPAXK@Z @10089 NONAME
     ?TileCacheShutdown_u4@@YGXH@Z @10090 NONAME
-    ?TileCacheLoadTile_0w@@YGHPAUD2TILE@@K@Z @10091 NONAME
+    ?TileCacheLoadTile_0w@@YGHPAUD2TILE@@KK@Z @10091 NONAME
     ?TileCacheGetStats_qb4@@YGXPAK000@Z @10092 NONAME
     ?TileCacheResetStats_ago0@@YIXXZ @10093 NONAME
     ?TileProjectsFreeAll_x0@@YAXXZ @10094 NONAME
-    ?TileProjectsGet_xh@@YGXPAPAPAUD2FINDTILEKEY@@PBD@Z @10095 NONAME
+    ?TileProjectsGet_xh@@YGPAUD2TILEPROJECT@@PAPAPAUD2FINDTILEKEY@@PBD@Z @10095 NONAME
     ?PalShiftLoad_eg8@@YIXXZ @10096 NONAME
     ?PalShiftSetLevel_kx1@@YGXH@Z @10097 NONAME
     ?PalShiftGetTransform_q5@@YGPAEHH@Z @10098 NONAME
     ?SpriteCacheAbandonLoads_zb@@YIXXZ @10099 NONAME
+    ?TileGetYOffset@@YGGPAUD2TILE@@@Z @10100 NONAME
+    ?TileGetProjectName@@YGPADPAUD2TILE@@@Z @10101 NONAME
+    ?TileCacheFlush@@YIXXZ @10102 NONAME
+    ?TileCacheNothing1@@YGXXZ @10103 NONAME
+    ?TileCacheNothing2@@YGXXZ @10104 NONAME
+    ?TileCacheNothing3@@YGXKK@Z @10105 NONAME
+    ?TileCacheNothing4@@YGXXZ @10106 NONAME

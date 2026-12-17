@@ -13,7 +13,7 @@
 
 void __stdcall GameKickClient(DWORD dwClientId);
 
-void __fastcall ArenaSrvMsgDispatch(SRVMSG *ptMsg, DWORD dwLength)
+void __fastcall ProcessCltSysMessage(SRVMSG *ptMsg, DWORD dwLength)
 {
 	DWORD dwClientId;
 	GAME *ptGame;
@@ -35,7 +35,8 @@ void __fastcall ArenaSrvMsgDispatch(SRVMSG *ptMsg, DWORD dwLength)
 			GameCreateFromPacket(dwClientId, ptPacket->tCreate.szGameName, ptPacket->tCreate.bGameType, ptPacket->tCreate.bClass, ptPacket->tCreate.szPlrName, ptPacket->tCreate.wArena, ptPacket->tCreate.dwFlags, ptPacket->tCreate.bArenaType, ptPacket->tCreate.bField2b, ptPacket->tCreate.bField2c, ptPacket->tCreate.bDifficulty);
 			return;
 		}
-#line 117
+		GameLog(3, "[HACKLIST]  ProcessCltSysMessage(D2CLTSYS_NEWGAME)");
+#line 121
 		GameDropClient(dwClientId, D2_THIS_FILE, __LINE__);
 		return;
 	}
@@ -60,7 +61,7 @@ void __fastcall ArenaSrvMsgDispatch(SRVMSG *ptMsg, DWORD dwLength)
 				dwError = 6;
 			else if (!(ptGame = GameLockByHandle(dwGame)))
 				dwError = 6;
-			else if (dwField08 != 3)
+			else if (dwField08 != 4)
 				dwError = 16;
 			else
 			{
@@ -72,7 +73,7 @@ void __fastcall ArenaSrvMsgDispatch(SRVMSG *ptMsg, DWORD dwLength)
 			if (dwError)
 			{
 				SCmdSendJoinError(dwClientId, dwError);
-#line 139
+#line 144
 				D2NetServerHackList(dwClientId, D2_THIS_FILE, __LINE__);
 			}
 		}
@@ -82,7 +83,8 @@ void __fastcall ArenaSrvMsgDispatch(SRVMSG *ptMsg, DWORD dwLength)
 			GameJoinDone(dwClientId, ptPacket->tJoin.wGameId, ptPacket->tJoin.bClass, ptPacket->tJoin.abData, szName, dwResult);
 			return;
 		}
-#line 147
+		GameLog(3, "[HACKLIST]  ProcessCltSysMessage(D2CLTSYS_JOINGAME)");
+#line 168
 		GameDropClient(dwClientId, D2_THIS_FILE, __LINE__);
 		return;
 	}
@@ -96,7 +98,8 @@ void __fastcall ArenaSrvMsgDispatch(SRVMSG *ptMsg, DWORD dwLength)
 			GameSendGameList(dwClientId);
 			return;
 		}
-#line 161
+		GameLog(3, "[HACKLIST]  ProcessCltSysMessage(D2CLTSYS_JOINLIST)");
+#line 184
 		GameDropClient(dwClientId, D2_THIS_FILE, __LINE__);
 		return;
 	case 100:
@@ -105,7 +108,8 @@ void __fastcall ArenaSrvMsgDispatch(SRVMSG *ptMsg, DWORD dwLength)
 			GameOnJoinAct(dwClientId);
 			return;
 		}
-#line 168
+		GameLog(3, "[HACKLIST]  ProcessCltSysMessage(D2CLTSYS_JOINACT)");
+#line 193
 		GameDropClient(dwClientId, D2_THIS_FILE, __LINE__);
 		return;
 	case 101:
@@ -116,7 +120,8 @@ void __fastcall ArenaSrvMsgDispatch(SRVMSG *ptMsg, DWORD dwLength)
 			GameReceiveDataChunk(dwClientId, ptPacket);
 			return;
 		}
-#line 177
+		GameLog(3, "[HACKLIST]  ProcessCltSysMessage(D2CLTSYS_OPENCHAR)");
+#line 204
 		GameDropClient(dwClientId, D2_THIS_FILE, __LINE__);
 		return;
 	}
@@ -126,7 +131,8 @@ void __fastcall ArenaSrvMsgDispatch(SRVMSG *ptMsg, DWORD dwLength)
 			GameOnDisconnect(dwClientId, 0);
 			return;
 		}
-#line 184
+		GameLog(3, "[HACKLIST]  ProcessCltSysMessage(D2CLTSYS_FORCEDISCONNECT)");
+#line 213
 		GameDropClient(dwClientId, D2_THIS_FILE, __LINE__);
 		return;
 	case 105:
@@ -135,7 +141,7 @@ void __fastcall ArenaSrvMsgDispatch(SRVMSG *ptMsg, DWORD dwLength)
 	}
 }
 
-void __fastcall CCmdProcess(SRVMSG *ptMsg, DWORD dwLength)
+void __fastcall ProcessClientMessage(SRVMSG *ptMsg, DWORD dwLength)
 {
 	DWORD dwClientId;
 	BYTE *pbCommand;
@@ -147,15 +153,18 @@ void __fastcall CCmdProcess(SRVMSG *ptMsg, DWORD dwLength)
 	pbCommand = &ptMsg->uPacket.bCmd;
 	ptGame = GameLockByClient(dwClientId);
 	if (!ptGame)
+	{
+		GameLog(2, "[ProcessClientMessage] Client %d is not in any game", dwClientId);
 		return;
+	}
 	ptClient = ClientsFindInGame(ptGame, dwClientId);
-#line 217
+#line 251
 	D2ASSERT(ptClient);
 	hUnit = ClientGetPlayerUnit(ptClient, FALSE);
 	if (hUnit && hUnit->eType == UNIT_PLAYER && PlrMsgHandleCommand(ptGame, hUnit, pbCommand, (int)dwLength) >= 3)
 	{
-		GameLog(1, "[HACKLIST]  Client '%s' believed to be cheating.  Command was:%d", ptClient->szName, (DWORD)*pbCommand);
-#line 231
+		GameLog(3, "[HACKLIST]  ProcessClientMessage: Client %d '%s' believed to be cheating. Command was %d", dwClientId, ptClient->szName, (DWORD)*pbCommand);
+#line 270
 		GameRemoveClient(ptGame, dwClientId, D2_THIS_FILE, __LINE__);
 	}
 	GameUnlock(ptGame);

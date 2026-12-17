@@ -241,7 +241,7 @@ static ROOM *__fastcall sSetChamberPreset(ROOM *ptRoom, BOOL fUnfixed)
 		nDef += 836;
 		break;
 	default:
-#line 295
+#line 320
 		D2FATAL("sSetChamberPreset() - Some really bad voodoo here!");
 	}
 	if (nDef)
@@ -382,16 +382,16 @@ void __fastcall MazeLevelGenerate(DRLGLEVEL *ptLevel)
 		{
 			sBuildRing(ptLevel, 5);
 			ptRoom = sReplaceRoomPreset(ptLevel, 709, 735, -1, FALSE);
-#line 1871
+#line 1931
 			D2WARN(ptRoom);
 			ptRoom = sReplaceRoomPreset(ptLevel, 710, 736, -1, FALSE);
-#line 1872
+#line 1932
 			D2WARN(ptRoom);
 			ptRoom = sReplaceRoomPreset(ptLevel, 713, 737, -1, FALSE);
-#line 1873
+#line 1933
 			D2WARN(ptRoom);
 			ptRoom = sReplaceRoomPreset(ptLevel, 714, 738, -1, FALSE);
-#line 1874
+#line 1934
 			D2WARN(ptRoom);
 		}
 		else
@@ -403,7 +403,7 @@ void __fastcall MazeLevelGenerate(DRLGLEVEL *ptLevel)
 		sGrowRooms(ptLevel);
 		break;
 	default:
-#line 1889
+#line 1961
 		D2FATAL("MazeLevelGenerate() - Some really bad voodoo here!");
 	}
 	switch (ptLevel->nLevelId)
@@ -684,7 +684,7 @@ static void __fastcall sGrowRooms(DRLGLEVEL *ptLevel)
 	{
 		ptRoom = sGetRandomRoom(ptLevel);
 		nDirection = sSeedBits(&ptRoom->tSeed, 3);
-		if (sRoomIsUnfixed(ptRoom))
+		if (sRoomIsUnfixed(ptRoom) != FALSE)
 			sAddRoomInDir(ptRoom, nDirection, TRUE);
 	}
 }
@@ -792,6 +792,20 @@ static void __fastcall sPlaceWarpRoom(DRLGLEVEL *ptLevel, const MAZEWARPDEF *ptW
 		*pnDirection = (*pnDirection + 1) % 4;
 }
 
+static ROOM *__fastcall sAddRoomWithPreset(ROOM *ptSource, int nDirection, int nDef, int nFile, BOOL fChamber)
+{
+	ROOM *ptRoom;
+
+	ptRoom = sNewRoomInDir(ptSource, nDirection, FALSE);
+	if (ptRoom != NULL)
+	{
+		if (fChamber)
+			sSetChamberPreset(ptSource, TRUE);
+		sSetRoomPreset(ptRoom, nDef, nFile, FALSE);
+	}
+	return ptRoom;
+}
+
 static void __fastcall sPlaceCatacombsWarps(DRLGLEVEL *ptLevel)
 {
 	int nDirection;
@@ -884,7 +898,6 @@ static void __fastcall sPlaceTombStuff(DRLGLEVEL *ptLevel)
 	ROOM *ptRoom;
 	PTPRESETINFO ptInfo;
 	int nDirection;
-	const MAZEWARPDEF *ptWarp;
 
 	ptInfo = NULL;
 	nDirection = 0;
@@ -909,68 +922,27 @@ static void __fastcall sPlaceTombStuff(DRLGLEVEL *ptLevel)
 		nDirection = 3;
 		break;
 	default:
-#line 1154
+#line 1179
 		D2ASSERTMSG(FALSE, "sPlaceTombStuff() - Why isn't the first room the preset warp room?");
 	}
 	if ((int)ptLevel->nLevelId >= 55 && (int)ptLevel->nLevelId <= 58)
-	{
-		ptWarp = &sgcatMazeWarps[22][nDirection];
-		sPlaceWarpRoom(ptLevel, ptWarp, &nDirection);
-	}
+		sPlaceWarpRoom(ptLevel, &sgcatMazeWarps[22][nDirection], &nDirection);
 	if (ptLevel->nLevelId == 57)
-	{
-		ptWarp = &sgcatMazeWarps[23][nDirection];
-		sPlaceWarpRoom(ptLevel, ptWarp, &nDirection);
-	}
+		sPlaceWarpRoom(ptLevel, &sgcatMazeWarps[23][nDirection], &nDirection);
 	if (ptLevel->nLevelId == 59 || ptLevel->nLevelId == 61)
-	{
-		ptWarp = &sgcatMazeWarps[24][nDirection];
-		sPlaceWarpRoom(ptLevel, ptWarp, &nDirection);
-	}
+		sPlaceWarpRoom(ptLevel, &sgcatMazeWarps[24][nDirection], &nDirection);
 	if ((int)ptLevel->nLevelId >= 66 && (int)ptLevel->nLevelId <= 72 && (int)ptLevel->nLevelId != ptLevel->ptAct->nTombLevelIdA)
-	{
-		ptWarp = &sgcatMazeWarps[24][nDirection];
-		sPlaceWarpRoom(ptLevel, ptWarp, &nDirection);
-	}
+		sPlaceWarpRoom(ptLevel, &sgcatMazeWarps[24][nDirection], &nDirection);
 	if (ptLevel->nLevelId == 59)
-	{
-		ptWarp = &sgcatMazeWarps[25][nDirection];
-		sPlaceWarpRoom(ptLevel, ptWarp, &nDirection);
-	}
+		sPlaceWarpRoom(ptLevel, &sgcatMazeWarps[25][nDirection], &nDirection);
 	if (ptLevel->nLevelId == 60)
-	{
-		ptWarp = &sgcatMazeWarps[26][nDirection];
-		sPlaceWarpRoom(ptLevel, ptWarp, &nDirection);
-	}
+		sPlaceWarpRoom(ptLevel, &sgcatMazeWarps[26][nDirection], &nDirection);
 	if (ptLevel->nLevelId == 59 || ptLevel->nLevelId == 61)
-	{
-		ptWarp = &sgcatMazeWarps[27][nDirection];
-		sPlaceWarpRoom(ptLevel, ptWarp, &nDirection);
-	}
+		sPlaceWarpRoom(ptLevel, &sgcatMazeWarps[27][nDirection], &nDirection);
 	if ((int)ptLevel->nLevelId == ptLevel->ptAct->nTombLevelIdA)
-	{
-		ptWarp = &sgcatMazeWarps[28][nDirection];
-		sPlaceWarpRoom(ptLevel, ptWarp, &nDirection);
-	}
+		sPlaceWarpRoom(ptLevel, &sgcatMazeWarps[28][nDirection], &nDirection);
 	if ((int)ptLevel->nLevelId == ptLevel->ptAct->nTombLevelIdB)
-	{
-		ptWarp = &sgcatMazeWarps[29][nDirection];
-		sPlaceWarpRoom(ptLevel, ptWarp, &nDirection);
-	}
-}
-
-static ROOM *__fastcall sAddRoomWithPreset(ROOM *ptSource, int nDirection, int nDef, int nFile, BOOL fChamber)
-{
-	ROOM *ptRoom;
-
-	ptRoom = sNewRoomInDir(ptSource, nDirection, FALSE);
-	if (ptRoom)
-	{
-		if (fChamber)
-			sSetChamberPreset(ptSource, TRUE);
-		sSetRoomPreset(ptRoom, nDef, nFile, FALSE);
-	}
-	return ptRoom;
+		sPlaceWarpRoom(ptLevel, &sgcatMazeWarps[29][nDirection], &nDirection);
 }
 
 static void __fastcall sPlaceLairWarps(DRLGLEVEL *ptLevel)
@@ -1133,7 +1105,7 @@ static void __fastcall sPlaceRiverOfFlame(DRLGLEVEL *ptLevel)
 	nX = ptNew->tCoords.nSizeTileX * 2 - ptNew->tCoords.nTileX + ptSanctum->tCoords.nTileX;
 	nY = ptSanctum->tCoords.nSizeTileY - ptNew->tCoords.nTileY + ptSanctum->tCoords.nTileY;
 	sPlaceWarpRoom(ptLevel, &sgcatRiverWarps[sSeedBits(&ptLevel->tSeed, 1)], NULL);
-#line 1493
+#line 1518
 	pptRooms = (ROOM **)D2ALLOCPOOL(pPool, ptLevel->nNumRooms * sizeof(ROOM *));
 	nRooms = ptLevel->nNumRooms;
 	ptRoom = ptLevel->ptRoomFirst;
@@ -1149,7 +1121,7 @@ static void __fastcall sPlaceRiverOfFlame(DRLGLEVEL *ptLevel)
 		for (j = 0; j < 8; j++)
 			sAddRoomWithPreset(pptRooms[i], j, 836, -1, FALSE);
 	}
-#line 1516
+#line 1541
 	D2FREEPOOL(pPool, pptRooms);
 	for (ptRoom = ptLevel->ptRoomFirst; ptRoom; ptRoom = ptRoom->ptLevelNext)
 	{
@@ -1316,7 +1288,7 @@ static void __fastcall sRoomsToPresets(DRLGLEVEL *ptLevel)
 				}
 				if (!ptCycle)
 				{
-#line 1671
+#line 1731
 					ptCycle = (PTDRLGFILECYCLE)D2ALLOCPOOL(pPool, sizeof(DRLGFILECYCLE));
 					memset(ptCycle, 0, sizeof(DRLGFILECYCLE));
 					ptCycle->nDef = nDef;

@@ -426,10 +426,6 @@ BOOL __fastcall A2Q5UpdatePlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-void __fastcall A2Q5UnitAttached(GAME *ptGame  , QUEST *pQuest , UNIT *hUnit  )
-{
-}
-
 UNIT * __fastcall A2Q6EventAll(GAME *ptGame  )
 {
 	return SUnitIterate(ptGame, 0, NULL, A2Q6Event);

@@ -80,9 +80,8 @@ static AUTOMAPBLOCK *sgptAutomapCellBlocks = 0;
 static int sgnAutomapCellCount = 0;
 static AUTOMAPLEVEL *sgptAutomapLevels = 0;
 static AUTOMAPLEVEL *sgptAutomapLevelShown = 0;
-static HCELFILE sghMaxiMap = 0;
-static HCELFILE sghAct2Map = 0;
-static HCELFILE sghAct4Map = 0;
+static HCELFILE sgahAutomapMaps[3] = { 0 };
+
 static DWORD sgadwNumMapFrames[3] = {0};
 static int sgnAutomapOffsetX = 0;
 static int sgnAutomapOffsetY = 0;
@@ -273,7 +272,7 @@ AUTOMAPCELL * __fastcall UIAutomapAllocCell(void)
 	}
 	if (!ptBlock)
 	{
-#line 673
+#line 689
 		ptBlock = (AUTOMAPBLOCK *)D2ALLOC2(sizeof(AUTOMAPBLOCK));
 		for (i = 0; i < (int)(sizeof(AUTOMAPBLOCK) / sizeof(DWORD)); i++)
 			((DWORD *)ptBlock)[i] = 0;
@@ -300,7 +299,7 @@ static inline void UIAutomapFreeCells(void)
 	{
 		ptNext = ptBlock;
 		ptBlock = ptBlock->ptNext;
-#line 1117
+#line 1133
 		D2FREE2(ptNext);
 	}
 	sgptAutomapCellBlocks = NULL;
@@ -324,7 +323,7 @@ static inline AUTOMAPLEVEL *UIAutomapLevelShow(DWORD dwLayer)
 	}
 	if (!ptLevel)
 	{
-#line 1315
+#line 1340
 		ptNew = (AUTOMAPLEVEL *)D2ALLOC2(sizeof(AUTOMAPLEVEL));
 		for (i = 0; i < (int)(sizeof(AUTOMAPLEVEL) / sizeof(DWORD)); i++)
 			((DWORD *)ptNew)[i] = 0;
@@ -361,7 +360,7 @@ void __fastcall UIAutomapUpdate(void)
 		return;
 	}
 	hUnit = UnitGetPlayer();
-#line 1478
+#line 1503
 	D2ASSERT(hUnit);
 	sgnAutomapPlayerX = (int)D2CommonUnitGetScreenX(hUnit);
 	sgnAutomapPlayerY = (int)D2CommonUnitGetScreenY(hUnit);
@@ -410,28 +409,28 @@ static void __fastcall UIAutomapSaveLevel(void)
 		return;
 	if (tSave.dwFloorSize)
 	{
-#line 1065
+#line 1081
 		sgpwSaveCursor = (WORD *)D2ALLOC2(tSave.dwFloorSize);
 		tSave.apwCells[0] = sgpwSaveCursor;
 		UIAutomapWriteTreeCells(sgptAutomapLevelShown->ptFloorCells);
 	}
 	if (tSave.dwWallsSize)
 	{
-#line 1072
+#line 1088
 		sgpwSaveCursor = (WORD *)D2ALLOC2(tSave.dwWallsSize);
 		tSave.apwCells[1] = sgpwSaveCursor;
 		UIAutomapWriteTreeCells(sgptAutomapLevelShown->ptWallCells);
 	}
 	if (tSave.dwUnitsSize)
 	{
-#line 1079
+#line 1095
 		sgpwSaveCursor = (WORD *)D2ALLOC2(tSave.dwUnitsSize);
 		tSave.apwCells[2] = sgpwSaveCursor;
 		UIAutomapWriteTreeCells(sgptAutomapLevelShown->ptUnitCells);
 	}
 	if (tSave.dwExtraSize)
 	{
-#line 1086
+#line 1102
 		sgpwSaveCursor = (WORD *)D2ALLOC2(tSave.dwExtraSize);
 		tSave.apwCells[3] = sgpwSaveCursor;
 		UIAutomapWriteTreeCells(sgptAutomapLevelShown->ptExtraCells);
@@ -439,22 +438,22 @@ static void __fastcall UIAutomapSaveLevel(void)
 	UIAutomapWriteLevelRecord(&tSave);
 	if (tSave.apwCells[0])
 	{
-#line 1096
+#line 1112
 		D2FREE2(tSave.apwCells[0]);
 	}
 	if (tSave.apwCells[1])
 	{
-#line 1097
+#line 1113
 		D2FREE2(tSave.apwCells[1]);
 	}
 	if (tSave.apwCells[2])
 	{
-#line 1098
+#line 1114
 		D2FREE2(tSave.apwCells[2]);
 	}
 	if (tSave.apwCells[3])
 	{
-#line 1099
+#line 1115
 		D2FREE2(tSave.apwCells[3]);
 	}
 	}
@@ -624,7 +623,7 @@ static inline void __fastcall UIAutomapWriteTreeCells(AUTOMAPCELL *ptCell)
 	UIAutomapWriteTreeCells(ptCell->ptMore);
 }
 
-static inline void UIAutomapLoadCell(short sCelNum, short sPixelX, short sPixelY, AUTOMAPCELL **ppRoot)
+extern void UIAutomapLoadCell(short sCelNum, short sPixelX, short sPixelY, AUTOMAPCELL **ppRoot);   __inline void UIAutomapLoadCell(short sCelNum, short sPixelX, short sPixelY, AUTOMAPCELL **ppRoot)
 {
 	AUTOMAPCELL *ptCell;
 
@@ -698,11 +697,11 @@ static void __fastcall UIAutomapLoadLevel(void)
 			}
 			if (tAutoData.dwFloorSize)
 			{
-#line 1204
+#line 1220
 				pwBuf = (short *)D2ALLOC2(tAutoData.dwFloorSize);
 				dwWords = tAutoData.dwFloorSize >> 1;
 				FogSafesockReadFile(hFile, pwBuf, tAutoData.dwFloorSize, &dwBytes, 0);
-#line 1209
+#line 1225
 				D2ASSERT(dwBytes == tAutoData.dwFloorSize);
 				for (i = 0; i < dwWords; i += 3)
 				{
@@ -713,16 +712,16 @@ static void __fastcall UIAutomapLoadLevel(void)
 					}
 					UIAutomapLoadCell(pwBuf[i], pwBuf[i + 1], pwBuf[i + 2], &sgptAutomapLevelShown->ptFloorCells);
 				}
-#line 1221
+#line 1237
 				D2FREE2(pwBuf);
 			}
 			if (tAutoData.dwWallsSize)
 			{
-#line 1225
+#line 1241
 				pwBuf = (short *)D2ALLOC2(tAutoData.dwWallsSize);
 				dwWords = tAutoData.dwWallsSize >> 1;
 				FogSafesockReadFile(hFile, pwBuf, tAutoData.dwWallsSize, &dwBytes, 0);
-#line 1230
+#line 1246
 				D2ASSERT(dwBytes == tAutoData.dwWallsSize);
 				for (i = 0; i < dwWords; i += 3)
 				{
@@ -733,36 +732,41 @@ static void __fastcall UIAutomapLoadLevel(void)
 					}
 					UIAutomapLoadCell(pwBuf[i], pwBuf[i + 1], pwBuf[i + 2], &sgptAutomapLevelShown->ptWallCells);
 				}
-#line 1242
+#line 1258
 				D2FREE2(pwBuf);
 			}
-			if (tAutoData.dwUnitsSize && tAutoData.dwObjectSeed == sgptGameSeeds->dwObjectSeed)
+			if (tAutoData.dwUnitsSize)
 			{
-#line 1246
-				pwBuf = (short *)D2ALLOC2(tAutoData.dwUnitsSize);
-				dwWords = tAutoData.dwUnitsSize >> 1;
-				FogSafesockReadFile(hFile, pwBuf, tAutoData.dwUnitsSize, &dwBytes, 0);
-#line 1251
-				D2ASSERT(dwBytes == tAutoData.dwUnitsSize);
-				for (i = 0; i < dwWords; i += 3)
+				if (tAutoData.dwObjectSeed == sgptGameSeeds->dwObjectSeed)
 				{
-					if (pwBuf[i] >= (int)sgadwNumMapFrames[0])
+#line 1265
+					pwBuf = (short *)D2ALLOC2(tAutoData.dwUnitsSize);
+					dwWords = tAutoData.dwUnitsSize >> 1;
+					FogSafesockReadFile(hFile, pwBuf, tAutoData.dwUnitsSize, &dwBytes, 0);
+#line 1270
+					D2ASSERT(dwBytes == tAutoData.dwUnitsSize);
+					for (i = 0; i < dwWords; i += 3)
 					{
-						UIAutomapCutChain(hFile, dwPos, adwIndex);
-						break;
+						if (pwBuf[i] >= (int)sgadwNumMapFrames[0])
+						{
+							UIAutomapCutChain(hFile, dwPos, adwIndex);
+							break;
+						}
+						UIAutomapLoadCell(pwBuf[i], pwBuf[i + 1], pwBuf[i + 2], &sgptAutomapLevelShown->ptUnitCells);
 					}
-					UIAutomapLoadCell(pwBuf[i], pwBuf[i + 1], pwBuf[i + 2], &sgptAutomapLevelShown->ptUnitCells);
+#line 1282
+					D2FREE2(pwBuf);
 				}
-#line 1263
-				D2FREE2(pwBuf);
+				else
+					FogSafesockSetFilePointer(hFile, tAutoData.dwUnitsSize, 0, 1);
 			}
 			if (tAutoData.dwExtraSize)
 			{
-#line 1267
+#line 1292
 				pwBuf = (short *)D2ALLOC2(tAutoData.dwExtraSize);
 				dwWords = tAutoData.dwExtraSize >> 1;
 				FogSafesockReadFile(hFile, pwBuf, tAutoData.dwExtraSize, &dwBytes, 0);
-#line 1272
+#line 1297
 				D2ASSERT(dwBytes == tAutoData.dwExtraSize);
 				for (i = 0; i < dwWords; i += 3)
 				{
@@ -773,7 +777,7 @@ static void __fastcall UIAutomapLoadLevel(void)
 					}
 					UIAutomapLoadCell(pwBuf[i], pwBuf[i + 1], pwBuf[i + 2], &sgptAutomapLevelShown->ptExtraCells);
 				}
-#line 1284
+#line 1309
 				D2FREE2(pwBuf);
 			}
 			dwPos = dwNext;
@@ -788,7 +792,7 @@ static inline AUTOMAPCELL *UIAutomapBalanceLessHigh(AUTOMAPCELL *ptRoot)
 	AUTOMAPCELL *ptPivot;
 
 	ptLess = ptRoot->ptLess;
-#line 413
+#line 429
 	D2ASSERT(ptLess->sBalence == BALANCE_LHIGH || ptLess->sBalence == BALANCE_MHIGH);
 	if (ptLess->sBalence == BALANCE_LHIGH)
 	{
@@ -827,7 +831,7 @@ static inline AUTOMAPCELL *UIAutomapBalanceMoreHigh(AUTOMAPCELL *ptRoot)
 	AUTOMAPCELL *ptPivot;
 
 	ptMore = ptRoot->ptMore;
-#line 472
+#line 488
 	D2ASSERT(ptMore->sBalence == BALANCE_LHIGH || ptMore->sBalence == BALANCE_MHIGH);
 	if (ptMore->sBalence == BALANCE_MHIGH)
 	{
@@ -947,9 +951,9 @@ static inline void __fastcall UIAutomapRotateTreeLess(AUTOMAPCELL **ppRoot)
 	AUTOMAPCELL *ptMore;
 
 	ptRoot = *ppRoot;
-#line 375
+#line 391
 	D2ASSERT(ptRoot != NULL);
-#line 376
+#line 392
 	D2ASSERT(ptRoot->ptMore != NULL);
 	ptMore = ptRoot->ptMore;
 	ptRoot->ptMore = ptMore->ptLess;
@@ -963,9 +967,9 @@ static inline void __fastcall UIAutomapRotateTreeMore(AUTOMAPCELL **ppRoot)
 	AUTOMAPCELL *ptLess;
 
 	ptRoot = *ppRoot;
-#line 392
+#line 408
 	D2ASSERT(ptRoot != NULL);
-#line 393
+#line 409
 	D2ASSERT(ptRoot->ptLess != NULL);
 	ptLess = ptRoot->ptLess;
 	ptRoot->ptLess = ptLess->ptMore;
@@ -1063,11 +1067,11 @@ static void __fastcall UIAutomapAddTile(DRLGTILE *ptTile, ROOM *ptDrlgRoom, AUTO
 	D2CommonDungeonCalcTileToScreen(&nPixelX, &nPixelY);
 	nPixelX /= 10;
 	nPixelY /= 10;
-#line 725
+#line 741
 	D2ASSERT(nPixelX >= SHRT_MIN && nPixelX <= SHRT_MAX);
-#line 726
+#line 742
 	D2ASSERT(nPixelY >= SHRT_MIN && nPixelY <= SHRT_MAX);
-#line 727
+#line 743
 	D2ASSERT(nCelNum >= SHRT_MIN && nCelNum <= SHRT_MAX);
 	ptCell->sCelNum = (short)nCelNum;
 	ptCell->sPixelX = (short)nPixelX;
@@ -1084,11 +1088,11 @@ static void __fastcall UIAutomapAddObject(UNIT *ptUnit, int nCelNum, AUTOMAPCELL
 	ptCell = UIAutomapAllocCell();
 	nPixelX = (int)D2CommonUnitGetScreenX(ptUnit) / 10 + 1;
 	nPixelY = (int)D2CommonUnitGetScreenY(ptUnit) / 10 - 3;
-#line 772
+#line 788
 	D2ASSERT(nPixelX >= SHRT_MIN && nPixelX <= SHRT_MAX);
-#line 773
+#line 789
 	D2ASSERT(nPixelY >= SHRT_MIN && nPixelY <= SHRT_MAX);
-#line 774
+#line 790
 	D2ASSERT(nCelNum >= SHRT_MIN && nCelNum <= SHRT_MAX);
 	ptCell->sCelNum = (short)nCelNum;
 	ptCell->sPixelX = (short)nPixelX;
@@ -1144,7 +1148,7 @@ void __stdcall AutoMapAddTown(int nLevel, int nFile, int nX, int nY)
 	ptLevel = UIAutomapLevelShow((DWORD)((LEVELSREC *)D2CommonLvlTblsGetLevelDef(nLevel))->Layer);
 	if (nLevel != 40)
 	{
-#line 1605
+#line 1648
 		D2ASSERTMSG(nLevel == 103, "AutoMapAddTown() - Why are you calling this function here???");
 		pnSkip = NULL;
 		ptLevel->dwMapStyle = 2;
@@ -1192,11 +1196,11 @@ void __stdcall AutoMapAddTown(int nLevel, int nFile, int nX, int nY)
 			}
 			if (!fSkip)
 			{
-#line 1643
+#line 1686
 				D2ASSERT(nPixelX >= SHRT_MIN && nPixelX <= SHRT_MAX);
-#line 1644
+#line 1687
 				D2ASSERT(nPixelY >= SHRT_MIN && nPixelY <= SHRT_MAX);
-#line 1645
+#line 1688
 				D2ASSERT(nCelNum >= SHRT_MIN && nCelNum <= SHRT_MAX);
 				ptCell = UIAutomapAllocCell();
 				ptCell->dwFromFile = 0;
@@ -1238,7 +1242,7 @@ void __fastcall UIAutomapDraw(void)
 		sgnAutomapDrawX = nCenterX + sgnAutomapOffsetX + 40;
 		sgnAutomapDrawY = nCenterY + sgnAutomapOffsetY + 15;
 		AUTOMAPDRAW tDraw;
-		tDraw.hCelFile = sghMaxiMap;
+		tDraw.hCelFile = sgahAutomapMaps[0];
 		tDraw.nLeft = -16;
 		tDraw.nTop = -32;
 		tDraw.nRight = 656;
@@ -1252,7 +1256,7 @@ void __fastcall UIAutomapDraw(void)
 		{
 		case 1:
 			tDraw.nLeft = -160;
-			tDraw.hCelFile = sghAct2Map;
+			tDraw.hCelFile = sgahAutomapMaps[1];
 			tDraw.nTop = -100;
 			tDraw.nRight = 800;
 			tDraw.nBottom = 580;
@@ -1261,7 +1265,7 @@ void __fastcall UIAutomapDraw(void)
 			break;
 		case 2:
 			tDraw.nLeft = -136;
-			tDraw.hCelFile = sghAct4Map;
+			tDraw.hCelFile = sgahAutomapMaps[2];
 			tDraw.nTop = -90;
 			tDraw.nRight = 776;
 			tDraw.nBottom = 570;
@@ -1270,7 +1274,7 @@ void __fastcall UIAutomapDraw(void)
 			break;
 		default:
 			tDraw.nLeft = -16;
-			tDraw.hCelFile = sghMaxiMap;
+			tDraw.hCelFile = sgahAutomapMaps[0];
 			tDraw.nTop = -32;
 			tDraw.nRight = 656;
 			tDraw.nBottom = 512;
@@ -1398,7 +1402,7 @@ static void __fastcall UIAutomapDrawTree(AUTOMAPCELL *ptCell, AUTOMAPDRAW *ptDra
 		tContext.dwDirection = 0;
 		if (sgnAutomapFades == 2)
 			dwMode = 1;
-		if (sgnAutomapFades && ptDraw->hCelFile == sghMaxiMap)
+		if (sgnAutomapFades && ptDraw->hCelFile == sgahAutomapMaps[0])
 		{
 			nFadeX = ptDraw->nFadeOffsetX + nX;
 			nFadeY = ptDraw->nFadeOffsetY + nY;
@@ -1446,7 +1450,7 @@ static void __fastcall UIAutomapDrawUnit(UNIT *ptUnit)
 	BYTE bColor;
 	int nX;
 	int nY;
-	int i;
+	DWORD i;
 
 	bColor = 0;
 	eType = ptUnit->eType;
@@ -1560,7 +1564,7 @@ static void __fastcall UIAutomapDrawUnit(UNIT *ptUnit)
 	case UNIT_PLAYER:
 		for (i = 0; i < 12; i++)
 			D2gfxScaleDrawLine(nX + sganUnitMarkCross[i][0] * 2, nY + sganUnitMarkCross[i][1] * 2, nX + sganUnitMarkCross[i + 1][0] * 2, nY + sganUnitMarkCross[i + 1][1] * 2, bColor, 255);
-		if (!sgfAutomapParty || ptUnit == UnitGetPlayer())
+		if (!sgfAutomapPartyNames || !sgfAutomapParty || ptUnit == UnitGetPlayer())
 			return;
 		bColor = bColor == sgabAutomapColors[3] ? 2 : 1;
 		pszName = (const char *)D2CommonUnitGetPlrInfo(ptUnit);
@@ -1585,7 +1589,7 @@ static inline void __fastcall UIAutomapDrawCross(int nX, int nY, BYTE bColor)
 	int nY1 = 0;
 	int nX2 = 0;
 	int nY2 = 0;
-	int i = 0;
+	DWORD i = 0;
 
 	for (i = 0; i < 12; i++)
 	{
@@ -1612,7 +1616,7 @@ static void __fastcall UIAutomapDrawRosterPlayer(ROSTERINFO *ptRoster)
 	BYTE bAct;
 	int nX;
 	int nY;
-	int i;
+	DWORD i;
 
 	dwX = 0;
 	dwY = 0;
@@ -1685,7 +1689,7 @@ static void __fastcall UIAutomapDrawDifficulty(void)
 
 	nLength = D2LangUnicodestrlen((const WORD *)D2LangStrGetStringByIndex(wStringId))
 		+ D2LangUnicodestrlen((const WORD *)D2LangStrGetStringByIndex(strautomapdif));
-#line 2319
+#line 2377
 	D2ASSERTMSG(nLength + 3 < AUTOMAP_LOCAL_BUFFER_MAX, "Unicode::strlen(StrGetStringByIndex(strautomapdif)) + " "Unicode::strlen(StrGetStringByIndex(wStringId)) + 3 < AUTOMAP_LOCAL_BUFFER_MAX");
 
 	pwszDifficulty = (const WORD *)D2LangStrGetStringByIndex(wStringId);
@@ -1702,14 +1706,14 @@ void __fastcall UIAutomapInit(void)
 	int i;
 
 	sprintf(szPath, "%s\\UI\\AutoMap\\MaxiMap", "DATA\\GLOBAL");
-	sghMaxiMap = ArchiveLoadCel(szPath, 0);
-	sgadwNumMapFrames[0] = D2CMPCelFileGetNumFrames(sghMaxiMap);
+	sgahAutomapMaps[0] = ArchiveLoadCel(szPath, 0);
+	sgadwNumMapFrames[0] = D2CMPCelFileGetNumFrames(sgahAutomapMaps[0]);
 	sprintf(szPath, "%s\\UI\\AutoMap\\Act2Map", "DATA\\GLOBAL");
-	sghAct2Map = ArchiveLoadCel(szPath, 0);
-	sgadwNumMapFrames[1] = D2CMPCelFileGetNumFrames(sghAct2Map);
+	sgahAutomapMaps[1] = ArchiveLoadCel(szPath, 0);
+	sgadwNumMapFrames[1] = D2CMPCelFileGetNumFrames(sgahAutomapMaps[1]);
 	sprintf(szPath, "%s\\UI\\AutoMap\\Act4Map", "DATA\\GLOBAL");
-	sghAct4Map = ArchiveLoadCel(szPath, 0);
-	sgadwNumMapFrames[2] = D2CMPCelFileGetNumFrames(sghAct4Map);
+	sgahAutomapMaps[2] = ArchiveLoadCel(szPath, 0);
+	sgadwNumMapFrames[2] = D2CMPCelFileGetNumFrames(sgahAutomapMaps[2]);
 	for (i = 0; i < 2048; i++)
 		sganCelGroups[i] = -1;
 	for (i = 0; i < (int)(sizeof(sgatCelGroupPairs) / sizeof(sgatCelGroupPairs[0])); i++)
@@ -1732,17 +1736,17 @@ void __fastcall UIAutomapShutdown(void)
 {
 	AUTOMAPLEVEL *ptLevel;
 	AUTOMAPLEVEL *ptNext;
+	int i;
 
 	UIAutomapFreeCells();
-	ArchiveFreeCel(sghMaxiMap);
-	ArchiveFreeCel(sghAct2Map);
-	ArchiveFreeCel(sghAct4Map);
+	for (i = 0; i < 3; i++)
+		ArchiveFreeCel(sgahAutomapMaps[i]);
 	ptLevel = sgptAutomapLevels;
 	while (ptLevel)
 	{
 		ptNext = ptLevel;
 		ptLevel = ptLevel->ptNext;
-#line 2451
+#line 2516
 		D2FREE2(ptNext);
 	}
 	sgptAutomapLevels = NULL;

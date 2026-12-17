@@ -686,46 +686,6 @@ void __stdcall CmdOnArrowRight(_PARAMS *ptMsg)
 	StormSMsgBreakHandlerChain(ptMsg);
 }
 
-void __stdcall CmdOnPageUp(_PARAMS *ptMsg)
-{
-	int nRowBefore;
-
-	if (GameGetLeave())
-	{
-		ptMsg->dwHandled = 0;
-		return;
-	}
-	nRowBefore = sgnCmdRow;
-	CmdRowSet(sgnCmdRow - 14);
-	while (sgatCmdRows[sgnCmdRow].dwCommand == 45)
-		CmdRowSet(sgnCmdRow - 1);
-	if (nRowBefore != sgnCmdRow)
-		SoundInstCreateOrReuse(1, NULL, 0, 0, 0);
-	ptMsg->dwHandled = 1;
-	ptMsg->dwResult = 0;
-	StormSMsgBreakHandlerChain(ptMsg);
-}
-
-void __stdcall CmdOnPageDown(_PARAMS *ptMsg)
-{
-	int nRowBefore;
-
-	if (GameGetLeave())
-	{
-		ptMsg->dwHandled = 0;
-		return;
-	}
-	nRowBefore = sgnCmdRow;
-	CmdRowSet(sgnCmdRow + 14);
-	while (sgatCmdRows[sgnCmdRow].dwCommand == 45)
-		CmdRowSet(sgnCmdRow + 1);
-	if (nRowBefore != sgnCmdRow)
-		SoundInstCreateOrReuse(1, NULL, 0, 0, 0);
-	ptMsg->dwHandled = 1;
-	ptMsg->dwResult = 0;
-	StormSMsgBreakHandlerChain(ptMsg);
-}
-
 void __stdcall CmdOnEnter(_PARAMS *ptMsg)
 {
 	if (GameGetLeave())

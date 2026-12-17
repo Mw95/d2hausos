@@ -7,7 +7,7 @@
 #include "D2Lang.imports.h"
 #include "D2CMP.imports.h"
 #include "D2Common.imports.h"
-typedef int zqpad0; typedef int zqpad1; typedef int zqpad2; typedef int zqpad3; typedef int zqpad4; typedef int zqpad5; typedef int zqpad6; typedef int zqpad7; typedef int zqpad8; typedef int zqpad9; typedef int zqpad10; typedef int zqpad11; typedef int zqpad12; typedef int zqpad13; typedef int zqpad14; typedef int zqpad15;
+
 #define UI_TOGGLE		2
 #define UI_STATE_SHARE	0
 
@@ -120,7 +120,7 @@ static int sganUiStatePool[2][35] = { 0 };
 static DWORD sgdwUi10143838 = 0;
 static int sgnUi1014383c = 0;
 static BYTE sgabUiLoadColor[2] = { 0 };
-static DWORD sgdwUi10143844 = 0;
+static DWORD sgdwUi10143844 = 0; static DWORD sgdwUiUnused6fc54efc = 0;
 typedef UIQUESTPIC T_sgatUiQuestPics[2];
 #define sgatUiQuestPics (*(T_sgatUiQuestPics *)((BYTE *)&sgtUiDataBlock + 0))
 typedef int T_sgnUiQuestPics;
@@ -321,7 +321,7 @@ static CLIENTMSGHANDLER sgatUiHandlers1010bb90[7] =
 	{ 3, VK_RETURN, UIRestartMenuOnEnterKey },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010bbe8[15] =
+static CLIENTMSGHANDLER sgatUiHandlers1010bbe8[13] =
 {
 	{ 0, WM_LBUTTONDOWN, CmdOnMouseDown },
 	{ 0, WM_LBUTTONUP, CmdOnMouseUp },
@@ -331,8 +331,6 @@ static CLIENTMSGHANDLER sgatUiHandlers1010bbe8[15] =
 	{ 3, VK_UP, CmdOnArrowUp },
 	{ 3, VK_LEFT, CmdOnArrowLeft },
 	{ 3, VK_RIGHT, CmdOnArrowRight },
-	{ 3, VK_PRIOR, CmdOnPageUp },
-	{ 3, VK_NEXT, CmdOnPageDown },
 	{ 3, VK_RETURN, CmdOnEnter },
 	{ 3, VK_DELETE, CmdOnClearBinding },
 	{ 3, 8, CmdOnClearBinding },
@@ -379,17 +377,14 @@ static CLIENTMSGHANDLER sgatUiHandlers1010bd78[2] =
 	{ 0, WM_RBUTTONDOWN, UITextOnScrollButtonDown },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010bd90[9] =
+static CLIENTMSGHANDLER sgatUiHandlers1010bd90[5] =
 {
 	{ 0, WM_LBUTTONDOWN, WpMouseDown },
 	{ 0, WM_LBUTTONUP, WpMouseUp },
 	{ 0, WM_RBUTTONDOWN, WpMouseDown },
 	{ 0, WM_RBUTTONUP, WpMouseUp },
 	{ 0, WM_CHAR, WpCancel },
-	{ 0, WM_SYSKEYDOWN, WpCancel },
-	{ 0, WM_SYSKEYUP, WpCancel },
-	{ 3, VK_ESCAPE, WpCancel },
-	{ 3, VK_ESCAPE, WpCancel },
+
 };
 
 static CLIENTMSGHANDLER sgatUiHandlers1010be00[2] =
@@ -404,7 +399,7 @@ static CLIENTMSGHANDLER sgatUiHandlers1010be18[2] =
 	{ 0, WM_LBUTTONUP, UIPartyOnLButtonUp },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010be30[12] =
+static CLIENTMSGHANDLER sgatUiHandlers1010be30[11] =
 {
 	{ 0, WM_RBUTTONDOWN, UIInvTradeOnRButton },
 	{ 0, WM_RBUTTONUP, UIInvTradeOnRButton },
@@ -416,11 +411,11 @@ static CLIENTMSGHANDLER sgatUiHandlers1010be30[12] =
 	{ 3, VK_OEM_3, UIInvOnBeltKey },
 	{ 3, VK_RETURN, UIInvOnEnterKey },
 	{ 3, VK_SPACE, UIInvTradeOnCloseKey },
-	{ 3, VK_OEM_3, UIInvOnBeltKey },
+
 	{ 3, 'N', UIOnExpireMessagesKey },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010bec0[11] =
+static CLIENTMSGHANDLER sgatUiHandlers1010bec0[10] =
 {
 	{ 0, WM_RBUTTONDOWN, UIInvNPCTradeOnRButtonDown },
 	{ 0, WM_LBUTTONDOWN, UIInvBankOnLButtonDown },
@@ -430,12 +425,12 @@ static CLIENTMSGHANDLER sgatUiHandlers1010bec0[11] =
 	{ 3, VK_SPACE, UIInvBankOnCloseKey },
 	{ 3, VK_OEM_3, UIInvOnBeltKey },
 	{ 3, VK_SPACE, UIInvBankOnCloseKey },
-	{ 3, VK_OEM_3, UIInvOnBeltKey },
+
 	{ 3, 'N', UIOnExpireMessagesKey },
 	{ 3, VK_RETURN, UIInvOnEnterKey },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010bf48[11] =
+static CLIENTMSGHANDLER sgatUiHandlers1010bf48[10] =
 {
 	{ 0, WM_RBUTTONDOWN, UIInvNPCTradeOnRButtonDown },
 	{ 0, WM_LBUTTONDOWN, UIInvCubeOnLButtonDown },
@@ -445,7 +440,7 @@ static CLIENTMSGHANDLER sgatUiHandlers1010bf48[11] =
 	{ 3, VK_SPACE, UIInvCubeOnCloseKey },
 	{ 3, VK_OEM_3, UIInvOnBeltKey },
 	{ 3, VK_SPACE, UIInvCubeOnCloseKey },
-	{ 3, VK_OEM_3, UIInvOnBeltKey },
+
 	{ 3, 'N', UIOnExpireMessagesKey },
 	{ 3, VK_RETURN, UIInvOnEnterKey },
 };
@@ -582,7 +577,7 @@ static struct
 		1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
 		0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0,
 		0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0,
-		0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+		0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0,
 		0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1,
 		0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0,
 		0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0,
@@ -942,7 +937,7 @@ static struct
 		1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1,
 		0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0,
 		0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0,
-		0, 1,
+		0, 1, 0, 0, 0, 1,
 	},
 	{
 		sganUiStatePool[0], (int *)((BYTE *)&sgtUiDataBlock + 32),
@@ -1159,7 +1154,7 @@ WORD * __fastcall UIPrependColorCode(WORD *pszSrc, int nValue)
 
 	if (!*pszSrc)
 		return pszSrc;
-#line 779
+#line 782
 	D2ASSERT(Unicode::strlen(pszSrc) < 500);
 	Unicode wszText[512] = {0};
 	D2LangUnicodestrcpy(wszText, (const WORD *)D2LangStrGetStringByIndex(3994));
@@ -1172,13 +1167,32 @@ WORD * __fastcall UIPrependColorCode(WORD *pszSrc, int nValue)
 	return pszSrc;
 }
 
+Unicode * __fastcall UIStripColorCodes(Unicode *pszSrc)
+{
+	const Unicode *pszCode;
+	Unicode *pszFound;
+	int nLength;
+
+#line 823
+	D2ASSERT(Unicode::strlen(pszSrc) < 500);
+	pszCode = (const Unicode *)D2LangStrGetStringByIndex(3994);
+	nLength = Unicode::strlen(pszCode);
+	for (pszFound = Unicode::strstr(pszSrc, pszCode); pszFound; pszFound = Unicode::strstr(pszSrc, pszCode))
+	{
+		if (!pszFound[nLength].wChar)
+			break;
+		memmove(pszFound, &pszFound[nLength + 1], (Unicode::strlen(pszFound) - nLength) * sizeof(Unicode));
+	}
+	return pszSrc;
+}
+
 WORD * __fastcall UIWrapTextColorCodes(WORD *pszSrc, int nValue, int nValue2)
 {
 	char szNumber[4];
 
 	if (!*pszSrc)
 		return pszSrc;
-#line 807
+#line 860
 	D2ASSERT(Unicode::strlen(pszSrc) < 500);
 	Unicode wszText[512] = {0};
 	Unicode wszNumber[3];
@@ -1336,7 +1350,9 @@ void __fastcall UIDrawOrFormatItemName(UNIT *ptItem, WORD *pwszOut, int nSize)
 		dwColor = 4;
 		break;
 	default:
+#line 1237
 		if (D2CommonITEMSDataTestFlags(ptItem, 2048))
+#line 1018
 			dwColor = 5;
 		break;
 	}
@@ -1344,7 +1360,9 @@ void __fastcall UIDrawOrFormatItemName(UNIT *ptItem, WORD *pwszOut, int nSize)
 	if (ptItemStats->quest && ptItemStats->code != 543647084)
 		dwColor = 4;
 	Unicode szString[128] = {0};
+#line 1258
 	if (D2CommonITEMSGetType(ptItem) == 4)
+#line 1026
 	{
 		nAmount = D2CommonStatsUnitGetValue(ptItem, 14);
 		Unicode wszNumber[10];
@@ -1360,7 +1378,7 @@ void __fastcall UIDrawOrFormatItemName(UNIT *ptItem, WORD *pwszOut, int nSize)
 			return;
 		}
 		UIPrependColorCode((WORD *)szString, dwColor);
-#line 1222
+#line 1275
 		D2ASSERT(Unicode::strlen(szString) < nSize);
 		D2LangUnicodestrcpy(pwszOut, szString);
 		return;
@@ -1373,7 +1391,7 @@ void __fastcall UIDrawOrFormatItemName(UNIT *ptItem, WORD *pwszOut, int nSize)
 		return;
 	}
 	UIPrependColorCode((WORD *)szItemName, dwColor);
-#line 1233
+#line 1286
 	D2ASSERT(Unicode::strlen(szItemName) < nSize);
 	D2LangUnicodestrcpy(pwszOut, szItemName);
 }
@@ -1627,7 +1645,7 @@ void __fastcall UIUpdateUnitHoverText(UNIT *ptUnit)
 			if (bFlags & 64)
 			{
 				pwszName = UnitGetName(ptUnit);
-				hRoom = UnitGetControlRoom();
+				hRoom = D2CommonUnitGetPathRoom(ptUnit);
 				if (!hRoom)
 					return;
 				ptLevel = (LEVELDATAREC *)D2CommonLvlTblsGetLevelData(D2CommonDungeonRoomGetLevelId(hRoom));
@@ -2284,7 +2302,7 @@ void __fastcall UIInitPanel(DWORD nUIId)
 		break;
 	case 11:
 		CmdOnPanelOpenClose(1);
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bbe8, 15);
+		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bbe8, 13);
 		if (GameHasWheel() || GameHasMsWheel())
 			WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bca0, 1);
 		break;
@@ -2305,7 +2323,7 @@ void __fastcall UIInitPanel(DWORD nUIId)
 		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bd78, 2);
 		break;
 	case 20:
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bd90, 9);
+		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bd90, 5);
 		break;
 	case 21:
 		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010be00, 2);
@@ -2319,19 +2337,19 @@ void __fastcall UIInitPanel(DWORD nUIId)
 		UITradeSetPanelOpened();
 		UIInvClearOpeningFlag();
 		UISetPanelKeys(&sgatUiKeys[4]);
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010be30, 12);
+		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010be30, 11);
 		break;
 	case 25:
 		UICmdTblRegisterKeyHandlers(0, 1);
 		UIInvLoadBankPicture();
 		UISetPanelKeys(&sgatUiKeys[2]);
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bec0, 11);
+		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bec0, 10);
 		break;
 	case 26:
 		UICmdTblRegisterKeyHandlers(0, 1);
 		UIInvLoadCubePicture();
 		UISetPanelKeys(&sgatUiKeys[5]);
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bf48, 11);
+		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bf48, 10);
 		break;
 	case 27:
 		UICmdTblRegisterKeyHandlers(0, 1);
@@ -2487,7 +2505,7 @@ void __fastcall UIShutdownPanel(DWORD nUIId)
 	case 11:
 		if (GameHasWheel() || GameHasMsWheel())
 			WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bca0, 1);
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bbe8, 15);
+		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bbe8, 13);
 		CmdOnPanelOpenClose(0);
 		break;
 	case 12:
@@ -2513,7 +2531,7 @@ void __fastcall UIShutdownPanel(DWORD nUIId)
 		UISetOpenDelay();
 		break;
 	case 20:
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bd90, 9);
+		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bd90, 5);
 		WpSendClose();
 		UISetOpenDelay();
 		break;
@@ -2530,7 +2548,7 @@ void __fastcall UIShutdownPanel(DWORD nUIId)
 			break;
 		ScrollSetSplit(0);
 		UIDestroyNumberBox();
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010be30, 12);
+		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010be30, 11);
 		UISetOpenDelay();
 		UITradeCancelPanelClosed(0);
 		UICmdTblRegisterKeyHandlers(1, 1);
@@ -2539,14 +2557,14 @@ void __fastcall UIShutdownPanel(DWORD nUIId)
 		UIDestroyNumberBox();
 		ScrollSetSplit(0);
 		UIInvCloseBank();
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bec0, 11);
+		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bec0, 10);
 		UISetOpenDelay();
 		UICmdTblRegisterKeyHandlers(1, 1);
 		break;
 	case 26:
 		ScrollSetSplit(0);
 		UIInvCloseCube();
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bf48, 11);
+		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bf48, 10);
 		UISetOpenDelay();
 		UICmdTblRegisterKeyHandlers(1, 1);
 		break;
@@ -2602,7 +2620,7 @@ void __fastcall UIShutdownPanel(DWORD nUIId)
 
 DWORD __fastcall UIGetState(DWORD nUIId)
 {
-#line 2625
+#line 2693
 	D2ASSERT(nUIId < NUM_UI);
 	return sganUiState[nUIId];
 }
@@ -2613,7 +2631,7 @@ static inline BOOL UIStateAllowed(DWORD nUIId, DWORD nUIState)
 	DWORD dwNpc;
 	int i;
 
-#line 4186
+#line 4414
 	D2ASSERT(sgNumStateTbl == NUM_UI);
 	if (nUIState != 0 && (nUIState != UI_TOGGLE || sganUiState[nUIId]))
 		return TRUE;
@@ -2664,7 +2682,7 @@ static inline BOOL UIStateAllowed(DWORD nUIId, DWORD nUIState)
 		case 2:
 			return FALSE;
 		default:
-#line 4265
+#line 4493
 			D2ASSERT(nUIId != UI_STATE_SHARE);
 			FogErrorManagerLog(" requested %d but %d says it's an error in ui.cpp\n", nUIId, i);
 			return FALSE;
@@ -2681,9 +2699,9 @@ DWORD __fastcall UIChangeState(DWORD nUIId, DWORD nUIState, BOOL fMoveCursor)
 	int nX;
 	int nY;
 
-#line 4284
+#line 4512
 	D2ASSERT(nUIId < NUM_UI);
-#line 4285
+#line 4513
 	D2ASSERT(nUIState <= UI_TOGGLE);
 	dwOld = sganUiState[nUIId];
 	if (!UIStateAllowed(nUIId, nUIState))
@@ -3067,7 +3085,7 @@ static void __fastcall UIDestroyNumberBox(void)
 		UIInvCloseGoldPrompt();
 		return;
 	}
-#line 4978
+#line 5209
 	FogErrorManagerLog("not implemented dummy %s %d ", D2_THIS_FILE, __LINE__);
 }
 
@@ -3185,9 +3203,9 @@ void __fastcall UICreateNumberBox(int nKind)
 	{
 		UIDialogAddLine(sgpUi10143440, ptLine->pwszText, 24, 0, 4, 1, 0, 0);
 		ptNext = ptLine->ptNext;
-#line 5289
+#line 5524
 		D2FREE2(ptLine->pwszText);
-#line 5290
+#line 5525
 		D2FREE2(ptLine);
 		ptLine = ptNext;
 	}
@@ -3309,19 +3327,19 @@ static BOOL __fastcall UINumberBoxOnAccept(void)
 		UITradeChangeGoldOffer(dwValue);
 		break;
 	case 4:
-		MsgSendCommandThreeWords(79, 17, (WORD)(dwValue >> 16), (WORD)dwValue);
+		MsgSendCommandThreeWords(79, 19, (WORD)(dwValue >> 16), (WORD)dwValue);
 		break;
 	case 3:
-		MsgSendCommandThreeWords(79, 18, (WORD)(dwValue >> 16), (WORD)dwValue);
+		MsgSendCommandThreeWords(79, 20, (WORD)(dwValue >> 16), (WORD)dwValue);
 		break;
 	case 5:
-		MsgSendCommandThreeWords(79, 26, (WORD)(dwValue >> 16), (WORD)dwValue);
+		MsgSendCommandThreeWords(79, 28, (WORD)(dwValue >> 16), (WORD)dwValue);
 		break;
 	case 7:
-		MsgSendCommandThreeWords(79, 30, (WORD)(dwValue >> 16), (WORD)dwValue);
+		MsgSendCommandThreeWords(79, 32, (WORD)(dwValue >> 16), (WORD)dwValue);
 		break;
 	case 6:
-		MsgSendCommandThreeWords(79, 31, (WORD)(dwValue >> 16), (WORD)dwValue);
+		MsgSendCommandThreeWords(79, 33, (WORD)(dwValue >> 16), (WORD)dwValue);
 		break;
 	default:
 		return TRUE;
@@ -3394,7 +3412,7 @@ void * __fastcall UIReadFileWhole(const char *pszName, DWORD *pdwSize)
 	if (hFile == INVALID_HANDLE_VALUE)
 		return NULL;
 	*pdwSize = GetFileSize(hFile, NULL);
-#line 5423
+#line 5658
 	pbData = (BYTE *)D2ALLOC2(*pdwSize);
 	memset(pbData, 0, *pdwSize);
 	ReadFile(hFile, pbData, *pdwSize, &dwRead, NULL);
@@ -3569,7 +3587,7 @@ void __fastcall UIDrawLoadingScreen(DWORD dwStep)
 		{
 			if (!sghLoadScreenProgress)
 				UIBeginLoadingScreen();
-#line 5731
+#line 5966
 			D2ASSERT(sghLoadScreenProgress);
 			if (dwType == 6 || dwType == 8 || dwType == 7 || dwType == 9)
 			{

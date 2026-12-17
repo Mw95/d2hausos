@@ -45,7 +45,7 @@ D2FINDTILEKEY **WINAPI TileProjectsFind(const char *szName)
 	return NULL;
 }
 
-void WINAPI TileProjectsGet(D2FINDTILEKEY ***pptHash, const char *szName)
+D2TILEPROJECT *WINAPI TileProjectsGet(D2FINDTILEKEY ***pptHash, const char *szName)
 {
 	D2TILEPROJECTRECORD *ptRecord;
 	D2TILEPROJECT *ptProject = NULL;
@@ -60,7 +60,7 @@ void WINAPI TileProjectsGet(D2FINDTILEKEY ***pptHash, const char *szName)
 	if (ptRecord)
 	{
 		*pptHash = ptRecord->pptFindTiles;
-		return;
+		return ptRecord->ptProject;
 	}
 	dwSize = TileCacheProjectSize(szName);
 #line 106
@@ -84,6 +84,7 @@ void WINAPI TileProjectsGet(D2FINDTILEKEY ***pptHash, const char *szName)
 	ptRecord->pptFindTiles = hFindTile;
 	strcpy(ptRecord->szName, szName);
 	*pptHash = ptRecord->pptFindTiles;
+	return ptProject;
 }
 
 int WINAPI TileProjectsForEachTile(void(__fastcall *pfnTile)(D2TILE *ptTile, void *pArg), void *pArg)

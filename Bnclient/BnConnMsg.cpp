@@ -5,6 +5,7 @@
 
 static DWORD sgdwLoginResult = 255;
 
+DWORD sgdwChangePasswordResult = 0;
 BNMESSAGEDWORDS sgadwResult = { 0 };
 DWORD sgdwCDKeyReplyCode = 0;
 DWORD sgdwCreateAccountResult = 0;
@@ -157,6 +158,11 @@ DWORD __fastcall BnConnectGetCreateAccountResult(void)
 	return sgdwCreateAccountResult;
 }
 
+DWORD __fastcall BnConnectGetChangePasswordResult(void)
+{
+	return sgdwChangePasswordResult;
+}
+
 BOOL __fastcall BnConnectReset(void)
 {
 	int i;
@@ -231,6 +237,15 @@ BOOL __fastcall BnConnectOnCreateAccountReply(BYTE *pbData, DWORD dwLength)
 {
 	sgdwCreateAccountResult = *(DWORD *)pbData;
 	sgadwResult[61] = TRUE;
+	return TRUE;
+}
+
+BOOL __fastcall BnConnectOnChangePasswordReply(BYTE *pbData, DWORD dwLength)
+{
+	sgdwChangePasswordResult = *(DWORD *)pbData;
+	sgadwResult[49] = TRUE;
+	if (!sgdwChangePasswordResult)
+		BnMessQueueSetReason(10);
 	return TRUE;
 }
 
@@ -459,6 +474,12 @@ BOOL __fastcall BnConnectOnRealmList(BYTE *pbData, DWORD dwLength)
 	return TRUE;
 }
 
+BOOL __fastcall BnConnectOnAdUrl(BYTE *pbData, DWORD dwLength)
+{
+	BnSendStoreAdUrl(pbData, dwLength);
+	return TRUE;
+}
+
 BOOL __fastcall BnConnectOnRealmLogonReply(BYTE *pbData, DWORD dwLength)
 {
 	BnSendStoreRealmLogon(pbData, dwLength);
@@ -491,11 +512,12 @@ static PFNBNRECV sgapfnRecv[NUM_BNMESSAGES] =
 	 	NULL, BnConnectOnEcho, BnConnectOnUserData, NULL,
 	 	BnConnectOnKeepNonce, BnConnectOnKeepZeroFlag, BnConnectOnKeepResult, NULL,
 	 	NULL, NULL, NULL, NULL,
-	 	NULL, NULL, NULL, BnConnectOnFileReply,
+	 	NULL, BnConnectOnChangePasswordReply, NULL, BnConnectOnFileReply,
 	 	BnConnectOnRealmList, BnConnectOnRealmLogonReply, BnConnectOnCDKeyReply,
 			BnConnectOnCharacterList,
 	 	NULL, NULL, BnConnectOnLoginReply, NULL,
-	 	NULL, BnConnectOnCreateAccountReply
+	 	NULL, BnConnectOnCreateAccountReply, NULL, NULL,
+	 	NULL, BnConnectOnAdUrl
 };
 
 BOOL __fastcall BnConnectDispatch(BYTE bMessage, BYTE *pbData, DWORD dwLength)

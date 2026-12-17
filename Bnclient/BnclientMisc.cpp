@@ -56,11 +56,16 @@ static BNCLIENTINTERFACE sgtInterface =
 	BnSendGetCreateGameResult,
 	BnSendBareMessage,
 	BnMessQueueCheckCDKey,
+	BnConnectGetGateways,
+	BnConnectChangePassword,
+	BnConnectChangePasswordResult,
+	BnSendQueryAdUrl,
 };
 
-BOOL __cdecl BnclientLogControl(int nWhat, int nValue)
+BOOL __cdecl BnclientLogControl(int nWhat, ...)
 {
 	BOOL fResult;
+	va_list pArgs;
 
 	fResult = FALSE;
 	sgtLogLock.Enter();
@@ -72,7 +77,11 @@ BOOL __cdecl BnclientLogControl(int nWhat, int nValue)
 		fResult = TRUE;
 	}
 	else if (nWhat == 2)
-		StormSLogAddIndent(sgtLog.m_dwLog, nValue);
+	{
+		va_start(pArgs, nWhat);
+		StormSLogAddIndent(sgtLog.m_dwLog, va_arg(pArgs, int));
+		va_end(pArgs);
+	}
 	sgtLogLock.Leave();
 	return fResult;
 }

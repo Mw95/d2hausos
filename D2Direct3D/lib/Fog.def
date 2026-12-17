@@ -7,7 +7,13 @@ EXPORTS
     FogOrdinal10020 @10020 NONAME
     @FogOrdinal10033@16 @10033 NONAME
     @FogOrdinal10034@16 @10034 NONAME
+    @FogOrdinal10181@28 @10181 NONAME
     FogOrdinal10022 @10022 NONAME
+    ExcelIndexAddCode
+    ExcelIndexCreate
+    ExcelIndexFree
+    ExcelIndexGetIndexFromCode
+    FogStringLower
     PERFORMANCE_ACCUMULATOR DATA
     PERFORMANCE_ACCUMULATOR_INDEX DATA
     PERFORMANCE_FREQUENCY_TICKS_PER_MICROSEC DATA

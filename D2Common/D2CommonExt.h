@@ -51,6 +51,15 @@ extern "C" __declspec(dllimport) DWORD __fastcall D2LangOrdinal10042(DWORD, DWOR
 	((void *)D2LangOrdinal10003((DWORD)(pszKey)))
 #define D2LangUnicodestrncpy(pszDst, pszSrc, nCount) \
 	((void *)D2LangOrdinal10042((DWORD)(pszDst), (DWORD)(pszSrc), (DWORD)(nCount)))
+struct Unicode
+{
+	WORD wChar;
+	__declspec(dllimport) Unicode(WORD wCh = 0);
+	__declspec(dllimport) static Unicode * __fastcall strcpy(Unicode *pwszDest, const Unicode *pwszSrc);
+	__declspec(dllimport) static Unicode * __fastcall strcat(Unicode *pwszDest, const Unicode *pwszSrc);
+	__declspec(dllimport) static Unicode * __fastcall strncpy(Unicode *pwszDest, const Unicode *pwszSrc, int nCount);
+	__declspec(dllimport) static Unicode * __fastcall toUnicode(Unicode *pwszDest, const char *pszSrc, int nCount);
+};
 #define D2LangStrGetStringByIndex(wStringId) \
 	((void *)D2LangOrdinal10004((WORD)(wStringId)))
 

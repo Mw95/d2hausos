@@ -4,9 +4,17 @@ EXPORTS
     gdwBitMasks DATA
     FogOrdinal10026 @10026 NONAME
     @FogOrdinal10020@0 @10020 NONAME
-    @FogOrdinal10017@8 @10017 NONAME
+    @FogOrdinal10017@12 @10017 NONAME
     PERFORMANCE_ACCUMULATOR DATA
     PERFORMANCE_ACCUMULATOR_INDEX DATA
     PERFORMANCE_FREQUENCY_TICKS_PER_MICROSEC DATA
     PERFORMANCE_FREQUENCY_TICKS_PER_MILLISEC DATA
     FogOrdinal10021 @10021 NONAME
+    gcsCriticalSectionTimer DATA
+    gfTimeCriticalSections DATA
+    gqwCriticalSectionTimer DATA
+    FogStringLower
+    ExcelIndexAddCode
+    ExcelIndexCreate
+    ExcelIndexFree
+    ExcelIndexGetIndexFromCode

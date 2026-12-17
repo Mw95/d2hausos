@@ -5,18 +5,19 @@
 #include <string.h>
 #include "D2MCPClientImports.h"
 
-#define D2MCP_NUM_MESSAGES 21
+#define D2MCP_NUM_MESSAGES 23
 #define D2MCP_TEXT_MAX 1024
-#define D2MCP_LADDER_MAX 8192
+#define D2MCP_LADDER_MAX 24576
 #define D2MCP_STATUS_NOGAME 40
 #define D2MCP_STATUS_FAILED 2
+#define D2MCP_STATUS_SENDFAILED 11
 #define D2MCP_CONNECT_WAIT 60000
 
 struct D2QSSOCKET;
 
 typedef BOOL(__fastcall *D2MCPRECV)(BYTE *pbMsg, DWORD dwLength);
 typedef void(__fastcall *D2MCPWORDCALLBACK)(WORD wValue, BYTE *pbData);
-typedef void(__fastcall *D2MCPLADDERCALLBACK)(DWORD dwCount, DWORD dwSize, BYTE *pbEntries);
+typedef void(__fastcall *D2MCPLADDERCALLBACK)(int nType, int nCount, int nSize, BYTE *pbEntries);
 typedef void(__fastcall *D2MCPNEWSCALLBACK)(DWORD dwType, DWORD dwLength, BYTE *pbData);
 
 struct D2MCPCONNECT
@@ -71,16 +72,9 @@ struct D2MCPGAMEINFO
 	char aszPlayerNames[16][16];
 };
 
-struct D2MCPLADDER
-{
-	DWORD dwCount;
-	DWORD dwSize;
-	BYTE abEntries[D2MCP_LADDER_MAX - 8];
-};
-
 struct D2MCPLADDERDATA
 {
-	D2MCPLADDER tLadder;
+	BYTE abLadder[D2MCP_LADDER_MAX];
 	D2MCPWORDCALLBACK pfnCallback08;
 	D2MCPWORDCALLBACK pfnCallback09;
 	D2MCPLADDERCALLBACK pfnLadder;
@@ -91,9 +85,7 @@ struct D2MCPLADDERBLOCK
 {
 	DWORD dwLadderCount;
 	DWORD dwLadderSize;
-	DWORD unobserved_08;
 };
-extern D2MCPLADDERDATA gtLadder;
 extern D2MCPLADDERBLOCK gtLadderBlock;
 
 struct D2MCPGLOBALS
@@ -117,9 +109,9 @@ struct D2MCPGLOBALS
 	DWORD unobserved_2714;
 	D2MCPCONNECT tConnect;
 	BOOL fReply10;
+	HANDLE hThread;
 	D2QSSOCKET *ptSocket;
 	BOOL fReply0F;
-	DWORD unobserved_27dc;
 	D2MCPGAMEINFO tGame;
 	char szReply0E2[28];
 	BOOL fReply0A;
@@ -130,6 +122,7 @@ struct D2MCPGLOBALS
 extern D2MCPGLOBALS gtMCP;
 
 extern "C" BOOL WINAPI DllMain(HINSTANCE hInstance, DWORD dwReason, LPVOID lpReserved);
+HANDLE __cdecl D2MCPGetThread(void);
 HANDLE __stdcall D2MCPConnect(D2MCPCONNECT *ptConnect);
 void __cdecl D2MCPClose(void);
 BOOL __cdecl D2MCPIsConnected(void);
@@ -168,6 +161,8 @@ DWORD __cdecl D2MCPGetQueuePosition(void);
 void __stdcall D2MCPSetQueuePosition(DWORD dwPosition);
 BOOL __cdecl D2MCPGetQueueReply(void);
 void __stdcall D2MCPSetQueueReply(BOOL f);
+BYTE *__cdecl D2MCPGetLastCharacterData(void);
+void __stdcall D2MCPSetLastCharacterData(BYTE *pbMsg, DWORD dwLength);
 
 BOOL __stdcall ToMCPCreateCharacter(const char *pszName, DWORD dwClass, DWORD dwFlags);
 BOOL __stdcall ToMCPSelectCharacter(const char *pszName);
@@ -180,14 +175,16 @@ BOOL __fastcall ToMCPSendGameListQuery(D2MCPGAMEQUERY *ptQuery, WORD wToken);
 BOOL __fastcall ToMCPSendGameDetailsQuery(const char *pszText, WORD wToken);
 BOOL __fastcall ToMCPSendTextAndWordFirst(const char *pszText, WORD wToken);
 BOOL __fastcall ToMCPSendTextAndWordSecond(const char *pszText, WORD wToken);
-BOOL __fastcall ToMCPSendDeleteCharacter(WORD wToken);
+BOOL __fastcall ToMCPSendDeleteCharacter(const char *pszName, WORD wToken);
 BOOL __fastcall ToMCPSendTwoTexts(const char *pszText1, const char *pszText2);
 BOOL __fastcall ToMCPSendText(const char *pszText);
 BOOL __cdecl ToMCPSendBareFirst(void);
 BOOL __cdecl ToMCPSendBareSecond(void);
 BOOL __cdecl ToMCPSendBareThird(void);
-BOOL __fastcall ToMCPSendLadder(BYTE bValue);
+BOOL __fastcall ToMCPSendLadder(BYTE bValue, WORD wValue);
 BOOL __cdecl ToMCPSendNewsRequest(void);
 BOOL __cdecl ToMCPSendQueueCancel(void);
+BOOL __cdecl ToMCPSendCharacterDataRequest(void);
+BOOL __fastcall ToMCPSendTextAndDword(const char *pszText, DWORD dwValue);
 
 #endif

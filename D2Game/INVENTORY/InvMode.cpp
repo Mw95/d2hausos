@@ -41,7 +41,7 @@ void __fastcall INVENTORYModeSendItems(GAME *ptGame, UNIT *hUnit, CLIENT *ptClie
 	UNIT *hSubItem;
 
 	hInventory = hUnit->ptInventory;
-#line 236
+#line 244
 	D2ASSERT(hInventory);
 	if (hOtherInventory)
 		hInventory = hOtherInventory;
@@ -54,7 +54,7 @@ void __fastcall INVENTORYModeSendItems(GAME *ptGame, UNIT *hUnit, CLIENT *ptClie
 		if (!(hItem->dwFlags & 1))
 			continue;
 		hItemInventory = hItem->ptInventory;
-#line 254
+#line 262
 		D2ASSERT(hItemInventory);
 		for (ptItemNode = D2CommonINVENTORYGetDeltaListHead(hItemInventory); ptItemNode; ptItemNode = (void *)D2CommonINVENTORYNodeGetKeyB(ptItemNode))
 		{
@@ -167,28 +167,40 @@ BOOL __fastcall INVENTORYModeSendItem(UNIT *hUnit, UNIT *hItem, UNIT *hUnused, C
 		SCmdSendItemEquipFromGrid(ptClient, hUnit, hItem, 0);
 		return TRUE;
 	}
+#line 183
 	if (D2CommonITEMSDataTestFlags(hItem, 256))
+#line 375
 	{
 		if (hUnit != hPlayer && hItem->dwMode != 1)
 			return FALSE;
+#line 193
 		SCmdSendItemFlag(ptClient, hUnit, hItem, 256, D2CommonITEMSDataTestFlags(hItem, 256));
+#line 379
 		return TRUE;
 	}
+#line 197
 	if (D2CommonITEMSDataTestFlags(hItem, 512))
+#line 382
 	{
 		if (hUnit != hPlayer && hItem->dwMode != 1)
 			return FALSE;
+#line 207
 		SCmdSendItemFlag(ptClient, hUnit, hItem, 512, D2CommonITEMSDataTestFlags(hItem, 512));
+#line 386
 		return TRUE;
 	}
+#line 211
 	if (!(!D2CommonITEMSDataTestFlags(hItem, 1)))
+#line 389
 	{
 		dwMode = hItem->dwMode;
 		if (hUnit != hPlayer && (dwMode == 0 || dwMode == 2))
 			return FALSE;
 		if (dwMode != 0 && dwMode != 1 && dwMode != 2)
 			return FALSE;
+#line 227
 		if (hUnit == hPlayer && D2CommonITEMSDataTestFlags(hItem, 262144))
+#line 396
 			return FALSE;
 		SCmdSendItemHeld(ptClient, hUnit, hItem, 0);
 		return TRUE;
@@ -247,14 +259,16 @@ void __fastcall INVENTORYModeResetItems(GAME *ptGame, UNIT *hUnit)
 			continue;
 		if (ITEMSDataTestCmdFlags(hItem, 16) || ITEMSDataTestCmdFlags(hItem, 16384))
 			D2CommonITEMSSetCategory(hItem, 0);
+#line 430
 		if (ITEMSDataTestCmdFlags(hItem, 32) && D2CommonITEMSDataTestFlags(hItem, 128))
+#line 455
 			D2CommonITEMSSetCategory(hItem, 0);
 		INVENTORYModeClearItemFlags(ptGame, hItem);
 		if (hItem->dwFlags & 1)
 		{
 			D2CommonUnitSetChanged(hItem, 0);
 			hItemInventory = hItem->ptInventory;
-#line 452
+#line 466
 			D2ASSERT(hItemInventory);
 			for (ptItemNode = D2CommonINVENTORYGetDeltaListHead(hItemInventory); ptItemNode; ptItemNode = (void *)D2CommonINVENTORYNodeGetKeyB(ptItemNode))
 			{

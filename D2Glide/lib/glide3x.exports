@@ -33,3 +33,4 @@ grTexMaxAddress@4 77
 grTexMinAddress@4 78
 grTexSource@16 83
 grVertexLayout@12 85
+guGammaCorrectionRGB@12 93

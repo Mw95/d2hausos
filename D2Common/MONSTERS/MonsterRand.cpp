@@ -955,12 +955,12 @@ DWORD __stdcall MonsterRandGetComponentCode(PTUNIT hUnit, DWORD nComponent, DWOR
 	DWORD nClass;
 	DWORD dwIndex;
 
-#line 3196
+#line 3307
 	D2ASSERT(hUnit);
-#line 3197
+#line 3308
 	D2ASSERT(nComponent < NUM_COMPONENTS);
 	nClass = hUnit->dwClassId;
-#line 3205
+#line 3316
 	D2ASSERT(nClass < NUM_MONSTERCLASS);
 
 	pdwBlock = (const DWORD *)sgcadwMonComponentCodes[nClass];
@@ -987,9 +987,9 @@ DWORD __stdcall MonsterRandGetClassComponentCode(DWORD nClass, DWORD nComponent,
 	const DWORD *pdwBlock;
 	const DWORD *pdwRun;
 
-#line 3240
+#line 3351
 	D2ASSERT(nComponent < NUM_COMPONENTS);
-#line 3242
+#line 3353
 	D2ASSERT(nClass < NUM_MONSTERCLASS);
 
 	pdwBlock = (const DWORD *)sgcadwMonComponentCodes[nClass];
@@ -1019,11 +1019,11 @@ void __stdcall MonsterRandRollVariations(struct D2SEED *hRand, PTMONPOPSLOT ptMo
 	BYTE bSlot, bValue;
 	BOOL fDuplicate;
 
-#line 3267
+#line 3378
 	D2ASSERT(hRand);
-#line 3268
+#line 3379
 	D2ASSERT(ptMonsterNode);
-#line 3269
+#line 3380
 	D2ASSERT(ptMonsterNode->nClass < NUM_MONSTERCLASS);
 
 	pbRow = sgcbMonComponentTable[ptMonsterNode->nClass];
@@ -1055,7 +1055,7 @@ retry:
 		pbVar[nTotal * 2] = bSlot;
 		pbVar[nTotal * 2 + 1] = bValue;
 		ptMonsterNode->bTotalVariations++;
-#line 3324
+#line 3435
 		D2ASSERT(ptMonsterNode->bTotalVariations <= MONSTERS_MAX_COMPOSITE);
 	}
 }

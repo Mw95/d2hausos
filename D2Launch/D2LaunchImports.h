@@ -37,6 +37,9 @@ extern "C"
 	DWORD __fastcall D2WinOrdinal10038(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
 	DWORD __fastcall D2WinOrdinal10040(DWORD, DWORD);
 	DWORD __fastcall D2WinOrdinal10041(DWORD, DWORD);
+	DWORD __fastcall D2WinOrdinal10044(DWORD);
+	DWORD __fastcall D2WinOrdinal10182(DWORD, DWORD, DWORD);
+	DWORD __fastcall D2WinOrdinal10179(DWORD, DWORD, DWORD, DWORD);
 	DWORD __fastcall D2WinOrdinal10042(DWORD, DWORD, DWORD);
 	DWORD __fastcall D2WinOrdinal10043(DWORD);
 	DWORD __fastcall D2WinOrdinal10045(DWORD);
@@ -63,6 +66,7 @@ extern "C"
 	DWORD __fastcall D2WinOrdinal10097(DWORD);
 	DWORD __stdcall D2WinOrdinal10098(DWORD, DWORD);
 	DWORD __fastcall D2WinOrdinal10099(DWORD);
+	DWORD __fastcall D2WinOrdinal10105(DWORD, DWORD, DWORD, DWORD, DWORD);
 	DWORD __fastcall D2WinOrdinal10106(DWORD, DWORD);
 	DWORD __fastcall D2WinOrdinal10114(const WORD *);
 	DWORD __fastcall D2WinOrdinal10118(void);
@@ -94,6 +98,7 @@ extern "C"
 	DWORD __fastcall D2LangOrdinal10000(DWORD);
 	DWORD __fastcall D2LangOrdinal10001(void);
 	DWORD __fastcall D2LangOrdinal10004(WORD);
+	DWORD __fastcall D2LangOrdinal10007(void);
 	DWORD __stdcall D2LangOrdinal10006(DWORD, DWORD);
 	__declspec(dllimport) DWORD __fastcall D2LangOrdinal10017(DWORD);
 	__declspec(dllimport) DWORD __fastcall D2LangOrdinal10033(DWORD, DWORD);
@@ -143,11 +148,15 @@ extern "C"
 	DWORD __cdecl D2MCPClientOrdinal10003(...);
 	DWORD __stdcall D2MCPClientOrdinal10008(DWORD, DWORD, WORD);
 	DWORD __stdcall D2MCPClientOrdinal10009(DWORD);
-	DWORD __fastcall D2MCPClientOrdinal10021(WORD);
+	DWORD __fastcall D2MCPClientOrdinal10021(DWORD, WORD);
 	DWORD __stdcall D2MCPClientOrdinal10028(DWORD);
 	DWORD __cdecl D2MCPClientOrdinal10029(...);
 	DWORD __stdcall D2MCPClientOrdinal10030(DWORD);
 	DWORD __cdecl D2MCPClientOrdinal10031(...);
+	DWORD __cdecl D2MCPClientOrdinal10055(...);
+	DWORD __cdecl D2MCPClientOrdinal10056(...);
+	DWORD __cdecl D2MCPClientOrdinal10057(...);
+	DWORD __stdcall D2MCPClientOrdinal10058(DWORD, DWORD);
 	DWORD __stdcall D2MCPClientOrdinal10032(DWORD);
 	DWORD __cdecl D2MCPClientOrdinal10033(...);
 	DWORD __cdecl D2MCPClientOrdinal10046(...);
@@ -185,6 +194,9 @@ extern "C"
 	DWORD __stdcall StormOrdinal491(DWORD, DWORD, DWORD);
 	DWORD __stdcall StormOrdinal508(const char *, const char *, DWORD);
 	DWORD __cdecl StormOrdinal578(...);
+	int __stdcall StormOrdinal509(DWORD, DWORD, DWORD);
+	DWORD __stdcall StormOrdinal253(DWORD);
+	DWORD __stdcall StormOrdinal268(DWORD, DWORD, DWORD, DWORD);
 }
 
 #define D2WinInitGraphics(dwWindowed, nResolution) \
@@ -280,6 +292,20 @@ extern "C"
 #define D2WinTextBoxAddColorLineUTF(hChild, pszText, dwColor) \
 	((BOOL)D2WinOrdinal10042((DWORD)(hChild), (DWORD)(pszText), (DWORD)(dwColor)))
 
+#define D2WinTextBoxGetSelectedLine(hChild) \
+	((const WORD *)D2WinOrdinal10044((DWORD)(hChild)))
+
+#define D2WinTextBoxSetLineColor(hChild, nLine, dwColor) \
+	D2WinOrdinal10182((DWORD)(hChild), (DWORD)(nLine), (DWORD)(dwColor))
+
+#define D2WinButtonSetTextUnicode(hButton, eFont, pwszText, dwColor) \
+	D2WinOrdinal10179((DWORD)(hButton), (DWORD)(eFont), (DWORD)(pwszText), (DWORD)(dwColor))
+
+extern "C" void __cdecl D2WinEditBoxSelectAll(void);
+
+#define D2WinEditBoxSelectAll(hChild) \
+	((void(__fastcall *)(DWORD))D2WinEditBoxSelectAll)((DWORD)(hChild))
+
 #define D2WinClearTextBox(hChild) \
 	((BOOL)D2WinOrdinal10043((DWORD)(hChild)))
 
@@ -330,6 +356,9 @@ extern "C"
 
 #define D2WinEditBoxSetMaxLength(hChild, nMaxLength) \
 	D2WinOrdinal10076((DWORD)(hChild), (DWORD)(nMaxLength))
+
+#define D2WinButtonSetRect(ptBtnData, nX, nY, nWidth, nHeight) \
+	D2WinOrdinal10105((DWORD)(ptBtnData), (DWORD)(nX), (DWORD)(nY), (DWORD)(nWidth), (DWORD)(nHeight))
 
 #define D2WinImageSetPosition(ptImageData, nX, nY) \
 	((BOOL)D2WinOrdinal10080((DWORD)(ptImageData), (DWORD)(nX), (DWORD)(nY)))
@@ -439,6 +468,9 @@ extern "C"
 
 #define D2LangStrDeleteTable() \
 	D2LangOrdinal10001()
+
+#define D2LangStrGetUseLanguage() \
+	((int)D2LangOrdinal10007())
 
 #define D2LangStrGetStringByIndex(wStringId) \
 	((void *)D2LangOrdinal10004((WORD)(wStringId)))
@@ -550,14 +582,26 @@ extern "C"
 #define D2MCPClientD2MCPPoll() \
 	((BOOL)D2MCPClientOrdinal10003())
 
+#define D2MCPClientD2MCPGetThread() \
+	((HANDLE)D2MCPClientOrdinal10055())
+
+#define D2MCPClientToMCPSendCharacterDataRequest() \
+	((BOOL)D2MCPClientOrdinal10056())
+
+#define D2MCPClientD2MCPGetLastCharacterData() \
+	((BYTE *)D2MCPClientOrdinal10057())
+
+#define D2MCPClientD2MCPSetLastCharacterData(pbMsg, dwLength) \
+	D2MCPClientOrdinal10058((DWORD)(pbMsg), (DWORD)(dwLength))
+
 #define D2MCPClientToMCPCreateCharacter(pszName, dwClass, dwFlags) \
 	((BOOL)D2MCPClientOrdinal10008((DWORD)(pszName), (DWORD)(dwClass), (WORD)(dwFlags)))
 
 #define D2MCPClientToMCPSelectCharacter(pszName) \
 	((BOOL)D2MCPClientOrdinal10009((DWORD)(pszName)))
 
-#define D2MCPClientToMCPSendDeleteCharacter(wToken) \
-	((BOOL)D2MCPClientOrdinal10021((DWORD)(wToken)))
+#define D2MCPClientToMCPSendDeleteCharacter(pszName, wToken) \
+	((BOOL)D2MCPClientOrdinal10021((DWORD)(pszName), (WORD)(wToken)))
 
 #define D2MCPClientD2MCPSetCreateCharacterReply(f) \
 	D2MCPClientOrdinal10028((DWORD)(f))
@@ -636,6 +680,15 @@ extern "C"
 #define StormSRegLoadString(pszKey, pszValue, dwFlags, pszBuffer, dwBufferChars)                     \
 	((BOOL)StormOrdinal422((DWORD)(pszKey), (DWORD)(pszValue), (DWORD)(dwFlags), (DWORD)(pszBuffer), \
 		(DWORD)(dwBufferChars)))
+
+#define StormSFileCloseFile(hFile) \
+	((BOOL)StormOrdinal253((DWORD)(hFile)))
+
+#define StormSFileOpenFileEx(hArchive, pszName, dwFlags, phFile) \
+	((BOOL)StormOrdinal268((DWORD)(hArchive), (DWORD)(pszName), (DWORD)(dwFlags), (DWORD)(phFile)))
+
+#define StormSStrCmpI(pszString1, pszString2, dwMaxLength) \
+	StormOrdinal509((DWORD)(pszString1), (DWORD)(pszString2), (DWORD)(dwMaxLength))
 
 #define StormSRegSaveString(pszKey, pszValue, dwFlags, pszString) \
 	((BOOL)StormOrdinal425((DWORD)(pszKey), (DWORD)(pszValue), (DWORD)(dwFlags), (DWORD)(pszString)))

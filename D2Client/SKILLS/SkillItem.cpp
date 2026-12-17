@@ -40,7 +40,7 @@ void __fastcall SkillsItemOnActiveState(UNIT *ptUnit)
 	if (dwFrame <= sgdwNextBleedFrame)
 		return;
 	sgdwNextBleedFrame = dwFrame + 5;
-	MonsterSpawnBleedMissiles(ptUnit);
+	MonsterSpawnBleedMissiles(ptUnit, FALSE);
 }
 
 DWORD __fastcall SkillsCalcAheadPosition(UNIT *ptUnit, int *pnX, int *pnY)

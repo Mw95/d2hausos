@@ -95,7 +95,8 @@ static BOOL __fastcall sPaletteLoad(const char *pszDat, const char *pszPl2)
 	D2WINPL2FILE *ptPl2;
 	int nRed, nGreen, nBlue;
 	BYTE bRed;
-	int i;
+	DWORD i;
+	int j;
 
 #line 99
 	pbDat = (BYTE *)ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(), pszDat, NULL, D2_THIS_FILE, __LINE__);
@@ -133,12 +134,12 @@ static BOOL __fastcall sPaletteLoad(const char *pszDat, const char *pszPl2)
 		bRed = sgatPalette[i].peRed;
 		sgabRedIndex[i] = (BYTE)D2CMPPaletteFindNearest(sgatPalette, 256, bRed, 0, 0);
 	}
-	for (i = 0; i < 3; i++)
-		tTables.apbBlendModes[i] = sgaabTable03500[i];
-	for (i = 0; i < 49; i++)
-		tTables.apbColorMaps[i] = sgaabTable00400[i];
-	for (i = 0; i < 13; i++)
-		tTables.apbPreMaps[i] = sgaabTable6b627[i];
+	for (j = 0; j < 3; j++)
+		tTables.apbBlendModes[j] = sgaabTable03500[j];
+	for (j = 0; j < 49; j++)
+		tTables.apbColorMaps[j] = sgaabTable00400[j];
+	for (j = 0; j < 13; j++)
+		tTables.apbPreMaps[j] = sgaabTable6b627[j];
 	tTables.pbBlendMode3 = sgabTable33500;
 	tTables.pbBlendMode4 = sgabTable43500;
 	tTables.pbBlendMode6 = sgabTable5b500;

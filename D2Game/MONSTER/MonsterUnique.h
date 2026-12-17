@@ -13,12 +13,12 @@ int *__fastcall MonsterUniqueGetMods(struct MONSTERUNIQUE *ptUnique);
 WORD __fastcall MonsterUniqueGetId(struct MONSTERUNIQUE *ptUnique);
 DWORD __fastcall MonsterUniqueIsChampion(struct MONSTERUNIQUE *ptUnique);
 DWORD __fastcall MonsterUniqueIsSuperUnique(struct MONSTERUNIQUE *ptUnique);
+DWORD __fastcall MonsterRegionRefGetLevel(void *ptRef);
+DWORD __fastcall MonsterModeDataGetVelocity(MONMODEDATA *ptModeData);
 DWORD __fastcall MonsterUniqueIsCounted(struct MONSTERUNIQUE *ptUnique);
-DWORD __fastcall MonsterUniqueIsUnique(struct MONSTERUNIQUE *ptUnique);
 DWORD __fastcall MonsterUniqueIsMinion(struct MONSTERUNIQUE *ptUnique);
 
-#define MonsterRegionRefGetLevel(ptRef) MonsterUniqueIsUnique((struct MONSTERUNIQUE *)(ptRef))
-#define MonsterModeDataGetVelocity(ptMode) MonsterUniqueIsCounted((struct MONSTERUNIQUE *)(ptMode))
+#define MonsterUniqueIsUnique(ptUnique) MonsterRegionRefGetLevel((void *)(ptUnique))
 BOOL __fastcall MonsterUniqueHasMods(struct MONSTERUNIQUE *ptUnique);
 DWORD __fastcall MonsterUniqueGetBurstFlag(struct MONSTERUNIQUE *ptUnique);
 void __fastcall MonsterUniqueModInitId(UNIT *hUnit, int eMod, BOOL fCount);

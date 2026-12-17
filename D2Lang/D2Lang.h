@@ -84,8 +84,8 @@ struct __declspec(dllexport) Unicode
 	static Unicode * __fastcall strcpy(Unicode *pszDst, const Unicode *pszSrc);
 	static int __fastcall strlen(const Unicode *pszStr);
 	static void __cdecl sprintf(int nMax, Unicode *pszDst, const Unicode *pszFormat, ...);
-	static const Unicode * __fastcall strstri(const Unicode *pszStr, const Unicode *pszSub);
-	static const Unicode * __fastcall strstr(const Unicode *pszStr, const Unicode *pszSub);
+	static Unicode * __fastcall strstri(const Unicode *pszStr, const Unicode *pszSub);
+	static Unicode * __fastcall strstr(const Unicode *pszStr, const Unicode *pszSub);
 	int isLeftToRight(void) const;
 	static Unicode * __fastcall win2Unicode(Unicode *pszDst, const char *pszSrc, int nCount);
 	static char * __fastcall unicode2Win(char *pszDst, const Unicode *pszSrc, int nCount);

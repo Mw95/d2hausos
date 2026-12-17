@@ -7,6 +7,14 @@
 #include "mem.h"
 #include "D2Macros.h"
 
+#define TEST_FLAG(dwFlags, dwFlag) ((dwFlags) & (dwFlag))
+#define ASYNC_DATA_FLAGS_LOADED 1
+#define ASYNC_DATA_FLAGS_OWNS_BUFFER 2
+#define ASYNC_DATA_FLAGS_POSTPONED 8
+#define ASYNC_DATA_FLAGS_DEBUG_TAG_MASK 0xfffffff0
+#define ASYNC_DATA_FLAGS_DEBUG_TAG 1098086752
+#define ASYNC_DATA_PRIORITY_NORMAL 0
+
 struct ASYNCEVENT
 {
 	HANDLE hEvent;
@@ -23,11 +31,16 @@ struct ASYNCDATA
 	ASYNCEVENT *ptEvent;
 	BYTE *ptBuffer;
 	DWORD dwSize;
-	BOOL fLoaded;
-	BOOL fOwnsBuffer;
+	int nPriority;
+	DWORD dwFlags;
+	int nPostponedPriority;
+	ASYNCDATA *ptNextPostponed;
 };
 
+static int sgnPostponedPriorityChanges = 0;
+static ASYNCDATA *sgptPostponedAsyncData = 0;
 static BOOL sgfAsyncDataEnabled = 0;
+static DWORD sgdwAsyncEvents = 0;
 static ASYNCEVENT *sgptAsyncEventArray = 0;
 
 void __fastcall AsyncDataInit(BOOL fEnable)
@@ -35,33 +48,34 @@ void __fastcall AsyncDataInit(BOOL fEnable)
 	int i;
 	ASYNCEVENT *ptEvent;
 
-#line 87
+#line 123
 	D2ASSERT(!sgfAsyncDataEnabled);
 	StormSFileSetAsyncRate(262144);
 	StormSFileSetDataChunkSize(16384);
 	if (!fEnable)
 		return;
-#line 100
-	sgptAsyncEventArray = (ASYNCEVENT *)D2ALLOC2(128 * sizeof(ASYNCEVENT));
-#line 101
+#line 136
+	sgptAsyncEventArray = (ASYNCEVENT *)D2ALLOC2(1024 * sizeof(ASYNCEVENT));
+#line 137
 	D2ASSERT(sgptAsyncEventArray);
-	for (i = 0; i < 128; i++)
+	for (i = 0; i < 256; i++)
 	{
 		ptEvent = &sgptAsyncEventArray[i];
 		ptEvent->hEvent = CreateEventA(NULL, TRUE, FALSE, NULL);
 		ptEvent->fFree = TRUE;
 	}
+	sgdwAsyncEvents = 256;
 	sgfAsyncDataEnabled = TRUE;
 }
 
 void __fastcall AsyncDataShutdown(void)
 {
 	ASYNCEVENT *ptEvent;
-	int i;
+	DWORD i;
 
 	if (sgptAsyncEventArray)
 	{
-		for (i = 0; i < 128; i++)
+		for (i = 0; i < sgdwAsyncEvents; i++)
 		{
 			ptEvent = &sgptAsyncEventArray[i];
 			if (ptEvent && ptEvent->hEvent)
@@ -70,9 +84,10 @@ void __fastcall AsyncDataShutdown(void)
 				ptEvent->hEvent = NULL;
 			}
 		}
-#line 133
+#line 174
 		D2FREE2(sgptAsyncEventArray);
 		sgptAsyncEventArray = NULL;
+		sgdwAsyncEvents = 0;
 	}
 	sgfAsyncDataEnabled = FALSE;
 }
@@ -81,7 +96,7 @@ void __fastcall AsyncDataComplete(ASYNCDATA *ptAsyncData)
 {
 	ASYNCEVENT *ptEvent;
 
-	if (ptAsyncData->fLoaded)
+	if (TEST_FLAG(ptAsyncData->dwFlags, ASYNC_DATA_FLAGS_LOADED))
 		return;
 	ptEvent = ptAsyncData->ptEvent;
 	if (ptEvent)
@@ -96,10 +111,10 @@ void __fastcall AsyncDataComplete(ASYNCDATA *ptAsyncData)
 		FogSafesockCloseStormFile(ptAsyncData->dwStormFile);
 		ptAsyncData->dwStormFile = 0;
 	}
-	ptAsyncData->fLoaded = TRUE;
+	ptAsyncData->dwFlags |= ASYNC_DATA_FLAGS_LOADED;
 	if (ptAsyncData->adwCallback[5])
 	{
-#line 171
+#line 215
 		D2FREEPOOL(ptAsyncData->dwMemPool, ptAsyncData->ptBuffer);
 		ptAsyncData->ptBuffer = (BYTE *)ptAsyncData->adwCallback[5];
 		ptAsyncData->dwSize = ptAsyncData->adwCallback[6];
@@ -110,20 +125,20 @@ void __fastcall AsyncDataComplete(ASYNCDATA *ptAsyncData)
 ASYNCEVENT *__fastcall AsyncDataGetFreeEvent(void)
 {
 	ASYNCEVENT *ptEvent;
-	int i;
+	DWORD i;
 
 	if (!sgfAsyncDataEnabled)
 		return NULL;
-	ptEvent = sgptAsyncEventArray;
-	for (i = 0; i < 128; i++, ptEvent++)
+	for (i = 0; i < sgdwAsyncEvents; i++)
 	{
+		ptEvent = &sgptAsyncEventArray[i];
 		if (ptEvent->fFree)
 		{
 			ptEvent->fFree = FALSE;
 			return ptEvent;
 		}
 	}
-	for (i = 0; i < 128; i++)
+	for (i = 0; i < sgdwAsyncEvents; i++)
 	{
 		ptEvent = &sgptAsyncEventArray[i];
 		if (WaitForSingleObject(ptEvent->hEvent, 0) == WAIT_OBJECT_0)
@@ -133,28 +148,37 @@ ASYNCEVENT *__fastcall AsyncDataGetFreeEvent(void)
 			return ptEvent;
 		}
 	}
+	if (sgdwAsyncEvents < 1024)
+	{
+		ptEvent = &sgptAsyncEventArray[sgdwAsyncEvents++];
+		ptEvent->hEvent = CreateEventA(NULL, TRUE, FALSE, NULL);
+		ptEvent->fFree = FALSE;
+		return ptEvent;
+	}
 	return NULL;
 }
 
-ASYNCDATA *__fastcall AsyncDataLoad(void *pPool, const char *pszFile, BOOL fAsync, DWORD dwOffset, int nSize, BYTE *pbBuffer, DWORD *pCallback, const char *pszSrcFile, int nSrcLine)
+ASYNCDATA *__fastcall AsyncDataLoad(void *pPool, const char *pszFile, BOOL fAsync, DWORD dwOffset, int nSize, BYTE *pbBuffer, DWORD *pCallback, int nPriority, const char *pszSrcFile, int nSrcLine)
 {
 	ASYNCDATA *ptAsyncData;
 	int i;
 
-#line 237
+#line 301
 	ptAsyncData = (ASYNCDATA *)D2ALLOCPOOL(pPool, sizeof(ASYNCDATA));
-	for (i = 0; i < 19; i++)
+	for (i = 0; i < (int)(sizeof(ASYNCDATA) / sizeof(DWORD)); i++)
 		((DWORD *)ptAsyncData)[i] = 0;
+	ptAsyncData->dwFlags = ASYNC_DATA_FLAGS_DEBUG_TAG;
 	if (!FogSafesockOpenStormFile(pszFile, &ptAsyncData->dwStormFile))
 	{
-#line 243
+#line 311
 		FogErrorManagerError(3, pszFile, D2_THIS_FILE, __LINE__);
 		exit(-1);
 	}
 	ptAsyncData->dwMemPool = (DWORD)(INT_PTR)pPool;
+	ptAsyncData->nPriority = nPriority;
 	if (dwOffset && FogSafesockSetStormFilePointer(ptAsyncData->dwStormFile, dwOffset, 0, 0) == (DWORD)-1)
 	{
-#line 256
+#line 325
 		FogErrorManagerError(3, pszFile, D2_THIS_FILE, __LINE__);
 		exit(-1);
 	}
@@ -165,12 +189,12 @@ ASYNCDATA *__fastcall AsyncDataLoad(void *pPool, const char *pszFile, BOOL fAsyn
 	if (pbBuffer)
 	{
 		ptAsyncData->ptBuffer = pbBuffer;
-		ptAsyncData->fOwnsBuffer = FALSE;
+		ptAsyncData->dwFlags &= ~ASYNC_DATA_FLAGS_OWNS_BUFFER;
 	}
 	else
 	{
 		ptAsyncData->ptBuffer = (BYTE *)MemPoolAlloc((D2POOLSYSTEM *)pPool, ptAsyncData->dwSize, pszSrcFile, nSrcLine);
-		ptAsyncData->fOwnsBuffer = TRUE;
+		ptAsyncData->dwFlags |= ASYNC_DATA_FLAGS_OWNS_BUFFER;
 	}
 	if (pCallback)
 	{
@@ -188,22 +212,22 @@ ASYNCDATA *__fastcall AsyncDataLoad(void *pPool, const char *pszFile, BOOL fAsyn
 				FogSafesockCloseStormFile(ptAsyncData->dwStormFile);
 				ptAsyncData->dwStormFile = 0;
 			}
-			if (ptAsyncData->fOwnsBuffer)
+			if (TEST_FLAG(ptAsyncData->dwFlags, ASYNC_DATA_FLAGS_OWNS_BUFFER))
 			{
-#line 319
+#line 391
 				D2FREEPOOL(pPool, ptAsyncData->ptBuffer);
 			}
-#line 321
+#line 393
 			D2FREEPOOL(pPool, ptAsyncData);
 			return NULL;
 		}
 		ptAsyncData->ptEvent->ptAsyncData = ptAsyncData;
 		ptAsyncData->tOverlapped.hEvent = ptAsyncData->ptEvent->hEvent;
 		ptAsyncData->tOverlapped.Offset = dwOffset;
-		FogSafesockReadStormFile(ptAsyncData->dwStormFile, ptAsyncData->ptBuffer, ptAsyncData->dwSize, 0, &ptAsyncData->tOverlapped, pCallback);
+		FogSafesockReadStormFile(ptAsyncData->dwStormFile, ptAsyncData->ptBuffer, ptAsyncData->dwSize, 0, &ptAsyncData->tOverlapped, pCallback, nPriority);
 		return ptAsyncData;
 	}
-	FogSafesockReadStormFile(ptAsyncData->dwStormFile, ptAsyncData->ptBuffer, ptAsyncData->dwSize, 0, 0, 0);
+	FogSafesockReadStormFile(ptAsyncData->dwStormFile, ptAsyncData->ptBuffer, ptAsyncData->dwSize, 0, 0, 0, nPriority);
 	if (pCallback && pCallback[0])
 		((void(__stdcall *)(BYTE *, DWORD, DWORD *))(INT_PTR)pCallback[0])(ptAsyncData->ptBuffer, ptAsyncData->dwSize, pCallback);
 	AsyncDataComplete(ptAsyncData);
@@ -212,55 +236,120 @@ ASYNCDATA *__fastcall AsyncDataLoad(void *pPool, const char *pszFile, BOOL fAsyn
 
 BOOL __fastcall AsyncDataIsLoaded(ASYNCDATA *ptAsyncData)
 {
-#line 377
+#line 449
 	D2ASSERT(ptAsyncData);
-	if (!ptAsyncData->fLoaded && WaitForSingleObject(ptAsyncData->ptEvent->hEvent, 0) == WAIT_OBJECT_0)
+	D2ASSERT((ptAsyncData->dwFlags & ASYNC_DATA_FLAGS_DEBUG_TAG_MASK) == ASYNC_DATA_FLAGS_DEBUG_TAG);
+	if (!TEST_FLAG(ptAsyncData->dwFlags, ASYNC_DATA_FLAGS_LOADED) && WaitForSingleObject(ptAsyncData->ptEvent->hEvent, 0) == WAIT_OBJECT_0)
 		AsyncDataComplete(ptAsyncData);
-	return ptAsyncData->fLoaded;
+	return TEST_FLAG(ptAsyncData->dwFlags, ASYNC_DATA_FLAGS_LOADED);
+}
+
+void __fastcall AsyncDataSetPriority(ASYNCDATA *ptAsyncData, int nPriority)
+{
+#line 472
+	D2ASSERT(ptAsyncData);
+	D2ASSERT((ptAsyncData->dwFlags & ASYNC_DATA_FLAGS_DEBUG_TAG_MASK) == ASYNC_DATA_FLAGS_DEBUG_TAG);
+	D2ASSERT(nPriority <= ASYNC_DATA_PRIORITY_NORMAL);
+	if (sgnPostponedPriorityChanges > 0)
+	{
+		if (TEST_FLAG(ptAsyncData->dwFlags, ASYNC_DATA_FLAGS_POSTPONED))
+		{
+			if (nPriority > ptAsyncData->nPriority)
+				ptAsyncData->nPriority = nPriority;
+		}
+		else
+		{
+			ptAsyncData->nPostponedPriority = ptAsyncData->nPriority;
+			ptAsyncData->nPriority = nPriority;
+			ptAsyncData->dwFlags |= ASYNC_DATA_FLAGS_POSTPONED;
+			ptAsyncData->ptNextPostponed = sgptPostponedAsyncData;
+			sgptPostponedAsyncData = ptAsyncData;
+		}
+	}
+	else if (nPriority != ptAsyncData->nPriority)
+	{
+		ptAsyncData->nPriority = nPriority;
+		StormSFilePrioritizeRequest(ptAsyncData->ptBuffer, nPriority);
+	}
+}
+
+static __inline void AsyncDataClearFlags(ASYNCDATA *ptAsyncData, DWORD dwFlags)
+{
+	ptAsyncData->dwFlags &= ~dwFlags;
+}
+
+void __fastcall AsyncDataPostponePriorityChanges(BOOL fPostpone)
+{
+	ASYNCDATA *ptAsyncData;
+	ASYNCDATA *ptNext;
+
+	if (fPostpone)
+	{
+		sgnPostponedPriorityChanges++;
+		return;
+	}
+#line 527
+	D2ASSERT(sgnPostponedPriorityChanges > 0);
+	if (--sgnPostponedPriorityChanges)
+		return;
+	for (ptAsyncData = sgptPostponedAsyncData; ptAsyncData; ptAsyncData = ptNext)
+	{
+		ptNext = ptAsyncData->ptNextPostponed;
+		if (ptAsyncData->nPriority != ptAsyncData->nPostponedPriority)
+			StormSFilePrioritizeRequest(ptAsyncData->ptBuffer, ptAsyncData->nPriority);
+		AsyncDataClearFlags(ptAsyncData, ASYNC_DATA_FLAGS_POSTPONED);
+		ptAsyncData->nPostponedPriority = 0;
+		ptAsyncData->ptNextPostponed = NULL;
+	}
+	sgptPostponedAsyncData = NULL;
 }
 
 void __fastcall AsyncDataWait(ASYNCDATA *ptAsyncData)
 {
 	DWORD dwRet;
 
-#line 398
+#line 560
 	D2ASSERT(ptAsyncData);
-	if (!ptAsyncData->fLoaded && WaitForSingleObject(ptAsyncData->ptEvent->hEvent, 0) == WAIT_OBJECT_0)
+	D2ASSERT((ptAsyncData->dwFlags & ASYNC_DATA_FLAGS_DEBUG_TAG_MASK) == ASYNC_DATA_FLAGS_DEBUG_TAG);
+	if (!TEST_FLAG(ptAsyncData->dwFlags, ASYNC_DATA_FLAGS_LOADED) && WaitForSingleObject(ptAsyncData->ptEvent->hEvent, 0) == WAIT_OBJECT_0)
 		AsyncDataComplete(ptAsyncData);
-	if (ptAsyncData->fLoaded)
+	if (TEST_FLAG(ptAsyncData->dwFlags, ASYNC_DATA_FLAGS_LOADED))
 		return;
 	StormSFilePrioritizeRequest(ptAsyncData->ptBuffer, 1);
 	dwRet = WaitForSingleObject(ptAsyncData->ptEvent->hEvent, INFINITE);
-#line 418
+#line 582
 	D2ASSERT(dwRet == WAIT_OBJECT_0);
 	AsyncDataComplete(ptAsyncData);
 }
 
 BYTE *__fastcall AsyncDataGetBuffer(ASYNCDATA *ptAsyncData)
 {
-#line 441
+#line 605
 	D2ASSERT(ptAsyncData);
-	if (!ptAsyncData->fLoaded)
-	{
+	D2ASSERT((ptAsyncData->dwFlags & ASYNC_DATA_FLAGS_DEBUG_TAG_MASK) == ASYNC_DATA_FLAGS_DEBUG_TAG);
+	if (!TEST_FLAG(ptAsyncData->dwFlags, ASYNC_DATA_FLAGS_LOADED))
 		AsyncDataWait(ptAsyncData);
-#line 446
-		D2ASSERT(ptAsyncData->fLoaded);
-	}
+#line 612
+	D2ASSERT(TEST_FLAG(ptAsyncData->dwFlags, ASYNC_DATA_FLAGS_LOADED));
 	return ptAsyncData->ptBuffer;
 }
 
 DWORD __fastcall AsyncDataGetSize(ASYNCDATA *ptAsyncData)
 {
-#line 457
+#line 623
 	D2ASSERT(ptAsyncData);
+	D2ASSERT((ptAsyncData->dwFlags & ASYNC_DATA_FLAGS_DEBUG_TAG_MASK) == ASYNC_DATA_FLAGS_DEBUG_TAG);
 	return ptAsyncData->dwSize;
 }
 
 void __fastcall AsyncDataSetBuffer(ASYNCDATA *ptAsyncData, int nUnused, BYTE *pbBuffer, DWORD dwSize)
 {
-#line 469
-	D2ASSERT(ptAsyncData && ptAsyncData->fLoaded);
-#line 472
+#line 636
+	D2ASSERT(ptAsyncData);
+	D2ASSERT((ptAsyncData->dwFlags & ASYNC_DATA_FLAGS_DEBUG_TAG_MASK) == ASYNC_DATA_FLAGS_DEBUG_TAG);
+#line 639
+	D2ASSERT(TEST_FLAG(ptAsyncData->dwFlags, ASYNC_DATA_FLAGS_LOADED));
+#line 642
 	D2FREEPOOL(ptAsyncData->dwMemPool, ptAsyncData->ptBuffer);
 	ptAsyncData->ptBuffer = pbBuffer;
 	ptAsyncData->dwSize = dwSize;
@@ -268,25 +357,38 @@ void __fastcall AsyncDataSetBuffer(ASYNCDATA *ptAsyncData, int nUnused, BYTE *pb
 
 void __fastcall AsyncDataFree(ASYNCDATA *ptAsyncData)
 {
-#line 484
+	ASYNCDATA **pptLink;
+
+#line 654
 	D2ASSERT(ptAsyncData);
-	if (!ptAsyncData->fLoaded && WaitForSingleObject(ptAsyncData->ptEvent->hEvent, 0) == WAIT_OBJECT_0)
-		AsyncDataComplete(ptAsyncData);
-	if (!ptAsyncData->fLoaded)
+	D2ASSERT((ptAsyncData->dwFlags & ASYNC_DATA_FLAGS_DEBUG_TAG_MASK) == ASYNC_DATA_FLAGS_DEBUG_TAG);
+	if (TEST_FLAG(ptAsyncData->dwFlags, ASYNC_DATA_FLAGS_POSTPONED))
+	{
+		for (pptLink = &sgptPostponedAsyncData; pptLink; pptLink = &(*pptLink)->ptNextPostponed)
+		{
+			if (*pptLink == ptAsyncData)
+			{
+				*pptLink = ptAsyncData->ptNextPostponed;
+				break;
+			}
+		}
+	}
+	if (!AsyncDataIsLoaded(ptAsyncData))
 	{
 		StormSFileCancelRequest(ptAsyncData->ptBuffer);
 		WaitForSingleObject(ptAsyncData->ptEvent->hEvent, INFINITE);
 		AsyncDataComplete(ptAsyncData);
 	}
-	if (ptAsyncData->fOwnsBuffer)
+	if (TEST_FLAG(ptAsyncData->dwFlags, ASYNC_DATA_FLAGS_OWNS_BUFFER))
 	{
-#line 518
+#line 705
 		D2ASSERT(ptAsyncData->ptBuffer);
-#line 521
+#line 708
 		D2FREEPOOL(ptAsyncData->dwMemPool, ptAsyncData->ptBuffer);
 		ptAsyncData->ptBuffer = NULL;
+		ptAsyncData->dwFlags &= ~ASYNC_DATA_FLAGS_DEBUG_TAG_MASK;
 	}
-#line 525
+#line 715
 	D2FREEPOOL(ptAsyncData->dwMemPool, ptAsyncData);
 }
 

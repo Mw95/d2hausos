@@ -161,7 +161,7 @@ void __fastcall WpDraw(void)
 	nCursorX = (int)CursorGetX();
 	nCursorY = (int)CursorGetY();
 	tCelContext.hCelFile = sghWpTabs;
-	for (i = 0; i < 4; i++)
+	for (i = 0; i < sizeof(sganWpTabX) / sizeof(sganWpTabX[0]); i++)
 	{
 		if (i == sgnWpTab)
 		{
@@ -234,7 +234,7 @@ void __fastcall WpDraw(void)
 
 void __stdcall WpCancel(_PARAMS *ptMsg)
 {
-	if (ptMsg->dwMessage == WM_CHAR && ptMsg->dwWParam == VK_TAB)
+	if (ptMsg->dwMessage == WM_CHAR && ptMsg->dwWParam == VK_TAB || ptMsg->dwMessage == WM_SYSKEYDOWN && ptMsg->dwWParam == VK_F4)
 		return;
 	WpSendClose();
 	UIChangeState(20, 1, 1);

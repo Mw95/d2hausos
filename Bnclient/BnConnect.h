@@ -30,8 +30,10 @@ DWORD WINAPI BnConnectPump(LPVOID pArg);
 BOOL __fastcall BnConnectSetName(const char *pszName);
 BOOL __fastcall BnConnectOnLobbyNotification(BYTE *pbData, DWORD dwLength);
 void __fastcall BnConnectSetStage(int nStage);
+BOOL __fastcall BnConnectRequestServerIni(void);
 BOOL __fastcall BnConnectSetCancelled(void);
 DWORD __fastcall BnConnectGetCreateAccountResult(void);
+DWORD __fastcall BnConnectGetChangePasswordResult(void);
 BOOL __fastcall BnConnectReset(void);
 BOOL __fastcall BnConnectDispatch(BYTE bMessage, BYTE *pbData, DWORD dwLength);
 

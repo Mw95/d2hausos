@@ -19,7 +19,7 @@ EXPORTS
     FogOrdinal10024 @10024 NONAME
     @FogOrdinal10078@8 @10078 NONAME
     @FogOrdinal10079@16 @10079 NONAME
-    @FogOrdinal10077@24 @10077 NONAME
+    @FogOrdinal10077@28 @10077 NONAME
     PERFORMANCE_ACCUMULATOR DATA
     PERFORMANCE_ACCUMULATOR_INDEX DATA
     PERFORMANCE_FREQUENCY_TICKS_PER_MICROSEC DATA
@@ -27,3 +27,8 @@ EXPORTS
     gcsCriticalSectionTimer DATA
     gfTimeCriticalSections DATA
     gqwCriticalSectionTimer DATA
+    ExcelIndexAddCode
+    ExcelIndexCreate
+    ExcelIndexFree
+    ExcelIndexGetIndexFromCode
+    FogStringLower

@@ -1,12 +1,12 @@
 LIBRARY D2Win
 EXPORTS
-    D2WinCutsceneCloseWindow @10182
-    D2WinCutsceneCreateWindow @10183
-    D2WinEditBoxDeselect @10179
-    D2WinEditBoxSelectAll @10180
-    D2WinNukeCaches @10184
-    D2WinScrollbarGetMaxValue @10181
-    D2WinSetQuitCallback @10185
+    D2WinCutsceneCloseWindow @10186
+    D2WinCutsceneCreateWindow @10187
+    D2WinEditBoxDeselect @10183
+    D2WinEditBoxSelectAll @10184
+    D2WinNukeCaches @10188
+    D2WinScrollbarGetMaxValue @10185
+    D2WinSetQuitCallback @10189
     ?D2WinCreateWindow_Raw31@@YGKKKKK@Z @10000 NONAME
     ?D2WinInitGraphics_Sub14@@YGHKH@Z @10001 NONAME
     ?D2WinCloseGraphics_Unit34@@YIHXZ @10002 NONAME
@@ -186,3 +186,7 @@ EXPORTS
     ?D2WinArchiveAskCinematicsDisc_ImplRun@@YIHXZ @10176 NONAME
     ?D2WinSmackRequestReopen_OpVal2@@YIXXZ @10177 NONAME
     ?D2WinArchiveNeedPlayDisc_FnVal2@@YIHXZ @10178 NONAME
+    ?D2WinButtonSetTextUnicode@@YIXPAUD2WINBUTTON@@KPBGK@Z @10179 NONAME
+    ?D2WinTextBoxSetVisible@@YIXPAUD2WINTEXTBOX@@H@Z @10180 NONAME
+    ?D2WinArchiveCheckExpansion@@YIHXZ @10181 NONAME
+    ?D2WinTextBoxSetLineColor@@YIHPAUD2WINTEXTBOX@@HK@Z @10182 NONAME

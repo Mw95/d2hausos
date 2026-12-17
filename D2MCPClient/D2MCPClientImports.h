@@ -38,4 +38,8 @@ extern "C" DWORD __stdcall FogOrdinal10058(DWORD);
 #define FogD2QSSocketGetConnection(pSocket) \
 	((void *)FogOrdinal10058((DWORD)(pSocket)))
 
+extern "C" DWORD __stdcall StormOrdinal506(DWORD);
+#define StormSStrLen(pszString) \
+	StormOrdinal506((DWORD)(pszString))
+
 #endif

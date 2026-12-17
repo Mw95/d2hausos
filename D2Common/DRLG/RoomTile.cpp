@@ -226,7 +226,7 @@ static void __fastcall sSetTileFlags(ROOM *ptRoom, PTDRLGTILE ptTile, DWORD dwCe
 		ptTile->dwFlags |= 2048;
 }
 
-static int __fastcall sFindDoorRow(int nLevelId, DWORD dwCell, BOOL fOrient9)
+extern int __fastcall sFindDoorRow(int nLevelId, DWORD dwCell, BOOL fOrient9);   __inline int __fastcall sFindDoorRow(int nLevelId, DWORD dwCell, BOOL fOrient9)
 {
 	int nLevel;
 	int nLast;
@@ -396,7 +396,7 @@ void __fastcall RoomTileTrimShadows(ROOM *ptRoom)
 	{
 		if (ptArrays->ptShadows)
 		{
-#line 574
+#line 579
 			D2FREEPOOL(pPool, ptArrays->ptShadows);
 		}
 		ptArrays->ptShadows = NULL;
@@ -404,7 +404,7 @@ void __fastcall RoomTileTrimShadows(ROOM *ptRoom)
 	}
 	if (ptArrays->nNumShadows <= (int)ptBlock->dwShadowCount)
 		return;
-#line 582
+#line 587
 	ptArrays->ptShadows = (PTDRLGTILE)D2REALLOCPOOL(pPool, ptArrays->ptShadows, ptBlock->dwShadowCount * sizeof(DRLGTILE));
 	for (i = 0; i < (int)ptBlock->dwShadowCount - 1; i++)
 		ptArrays->ptShadows[i].ptNext = &ptArrays->ptShadows[i + 1];
@@ -582,7 +582,7 @@ static void __fastcall sAddWarpTiles(ROOM *ptRoom, PTDRLGTILE ptTile, DWORD dwCe
 	}
 	if (!ptWarp)
 	{
-#line 640
+#line 645
 		D2WARN(ptWarp);
 		return;
 	}
@@ -593,7 +593,7 @@ static void __fastcall sAddWarpTiles(ROOM *ptRoom, PTDRLGTILE ptTile, DWORD dwCe
 	ptWarp->ptRoomTiles = ptTile;
 	ptLevel = ptRoom->ptLevel;
 	pctWarpDef = DrlgWarpGetWarpDef(ptLevel, bCode);
-#line 663
+#line 668
 	D2WARN(pctWarpDef);
 	if (pctWarpDef->LitVersion)
 	{
@@ -699,7 +699,7 @@ static __inline PTDRLGTILEGROUP sNewTileGroup(void *pPool, ROOM *ptRoom, BOOL fF
 {
 	PTDRLGTILEGROUP ptGroup;
 
-#line 833
+#line 838
 	ptGroup = (PTDRLGTILEGROUP)D2ALLOCPOOL(pPool, sizeof(DRLGTILEGROUP));
 	ptGroup->nFloorGroup = fFloor;
 	ptGroup->ptTiles = NULL;
@@ -936,7 +936,7 @@ void __fastcall RoomTileAllocBlock(ROOM *ptRoom)
 
 	if (ptRoom->ptDrlgTiles)
 		return;
-#line 1256
+#line 1262
 	ptTiles = (PTDRLGTILEBLOCK)D2ALLOCPOOL(ptRoom->ptLevel->ptAct->pMemPool, sizeof(DRLGTILEBLOCK));
 	ptRoom->ptDrlgTiles = ptTiles;
 	for (i = 0; i < sizeof(DRLGTILEBLOCK) / sizeof(DWORD); i++)
@@ -952,19 +952,19 @@ void __fastcall RoomTileAllocArrays(ROOM *ptRoom)
 	ptArrays = &ptRoom->ptDrlgTiles->tTileArrays;
 	if (ptArrays->nNumFloors)
 	{
-#line 1274
+#line 1280
 		ptArrays->ptFloors = (PTDRLGTILE)D2ALLOCPOOL(pPool, ptArrays->nNumFloors * sizeof(DRLGTILE));
 		memset(ptArrays->ptFloors, 0, ptArrays->nNumFloors * sizeof(DRLGTILE));
 	}
 	if (ptArrays->nNumWalls)
 	{
-#line 1280
+#line 1286
 		ptArrays->ptWalls = (PTDRLGTILE)D2ALLOCPOOL(pPool, ptArrays->nNumWalls * sizeof(DRLGTILE));
 		memset(ptArrays->ptWalls, 0, ptArrays->nNumWalls * sizeof(DRLGTILE));
 	}
 	if (ptArrays->nNumShadows && !ptArrays->ptShadows)
 	{
-#line 1286
+#line 1292
 		ptArrays->ptShadows = (PTDRLGTILE)D2ALLOCPOOL(pPool, ptArrays->nNumShadows * sizeof(DRLGTILE));
 		memset(ptArrays->ptShadows, 0, ptArrays->nNumShadows * sizeof(DRLGTILE));
 	}
@@ -978,7 +978,7 @@ void __fastcall RoomTileGrowShadows(void *pPool, PTDRLGTILEBLOCK ptBlock, int nE
 	if (!nExtra)
 		return;
 	ptArrays = &ptBlock->tTileArrays;
-#line 1300
+#line 1306
 	ptArrays->ptShadows = (PTDRLGTILE)D2REALLOCPOOL(pPool, ptArrays->ptShadows,
 		(ptArrays->nNumShadows + nExtra) * sizeof(DRLGTILE));
 	for (i = 0; i < (int)ptBlock->dwShadowCount - 1; i++)
@@ -1003,17 +1003,17 @@ static __inline void sFreeTileArrays(void *pPool, PTDRLGTILEARRAYS ptArrays)
 		return;
 	if (ptArrays->ptWalls)
 	{
-#line 1339
+#line 1345
 		D2FREEPOOL(pPool, ptArrays->ptWalls);
 	}
 	if (ptArrays->ptFloors)
 	{
-#line 1340
+#line 1346
 		D2FREEPOOL(pPool, ptArrays->ptFloors);
 	}
 	if (ptArrays->ptShadows)
 	{
-#line 1341
+#line 1347
 		D2FREEPOOL(pPool, ptArrays->ptShadows);
 	}
 }
@@ -1038,7 +1038,7 @@ void __fastcall RoomTileFree(ROOM *ptRoom)
 		{
 			ptGroup = ptNextGroup;
 			ptNextGroup = ptGroup->ptNext;
-#line 1366
+#line 1372
 			D2FREEPOOL(pPool, ptGroup);
 		}
 		ptTiles->ptFirstGroup = NULL;
@@ -1047,12 +1047,12 @@ void __fastcall RoomTileFree(ROOM *ptRoom)
 		{
 			ptAnim = ptNextAnim;
 			ptNextAnim = ptAnim->ptNext;
-#line 1378
+#line 1384
 			D2FREEPOOL(pPool, ptAnim->pptFrames);
-#line 1379
+#line 1385
 			D2FREEPOOL(pPool, ptAnim);
 		}
-#line 1382
+#line 1388
 		D2FREEPOOL(pPool, ptTiles);
 		ptRoom->ptDrlgTiles = NULL;
 	}

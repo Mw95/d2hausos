@@ -22,4 +22,8 @@
 #define SKILL_THROWING_MASTERY 135
 #define SKILL_UNSUMMON 3
 
+#ifndef NUM_PLAYERCLASS
+#define NUM_PLAYERCLASS 5
+#endif
+
 #endif

@@ -57,7 +57,7 @@ BOOL __fastcall GlideBindTile(GLTILE *pTile)
 	BOOL fResult;
 
 	fResult = FALSE;
-	if (D2CMPTileCacheLoadTile(pTile, 1))
+	if (D2CMPTileCacheLoadTile(pTile, 1, 0))
 	{
 #line 208
 	D2ASSERT(pTile->sCacheIndex >= INVALID_HARDWARE_ADDRESS);

@@ -111,6 +111,6 @@
 #define D3DSetVertexLight D3DSetVertexLight_ncoa
 #define D3DCreateDebugFont D3DCreateDebugFont_9w
 #define D3DDrawDiamond D3DDrawDiamond_s2s
-#define D3DGetFrameOpenQuery D3DGetFrameOpenQuery_7npa
+#define D3DSetOption D3DSetOption_7npa
 #define D3DGetMemoryBudget D3DGetMemoryBudget_urqg
 #define D3DFloorCacheFlush D3DFloorCacheFlush_kqp

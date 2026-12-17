@@ -19,7 +19,7 @@ extern "C"
 	DWORD __stdcall D2NetOrdinal10011(DWORD, DWORD);
 	DWORD __stdcall D2NetOrdinal10012(DWORD, DWORD);
 	DWORD __stdcall D2NetOrdinal10013(DWORD);
-	DWORD __stdcall D2NetOrdinal10014(DWORD, DWORD);
+	DWORD __stdcall D2NetOrdinal10014(DWORD, DWORD, DWORD);
 	DWORD __stdcall D2NetOrdinal10015(DWORD, DWORD, DWORD);
 	DWORD __stdcall D2NetOrdinal10016(DWORD);
 	DWORD __cdecl D2NetOrdinal10017(...);

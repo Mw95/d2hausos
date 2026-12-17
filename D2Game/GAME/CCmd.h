@@ -3,6 +3,6 @@
 
 #include "../D2game.h"
 
-void __fastcall CCmdProcess(SRVMSG *ptMsg, DWORD dwLength);
+void __fastcall ProcessClientMessage(SRVMSG *ptMsg, DWORD dwLength);
 
 #endif

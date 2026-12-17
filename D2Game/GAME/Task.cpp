@@ -6,11 +6,12 @@
 #include "Game.h"
 #include "SCmd.h"
 #include "Task.h"
+#include "Event.h"
 
 #define NUM_TASKQUEUES		32
 #define TASK_INTERVAL		40
 #define TASK_EMPTYGAMETIME	300000
-#define TASK_MESSAGETIMEOUT	900
+#define TASK_MESSAGETIMEOUT	1800
 
 struct TASKQUEUE
 {
@@ -79,16 +80,17 @@ static inline void TaskQueueDropTask(DWORD nQueue)
 	if (ptQueue)
 	{
 		ptTaskQTailLink = LinkListGetTail(&sgtQueues);
-#line 349
+#line 356
 		D2ASSERT(ptTaskQTailLink);
 		ptTailQueue = TASKQUEUEOF(ptTaskQTailLink);
 		if (ptTailQueue->nTasks == ptQueue->nTasks + 1)
 		{
 			sgatQueueCritSect[ptTailQueue->nIndex].Enter();
 			ptTaskBalanceLink = LinkListGetTail(&ptTailQueue->tTasks);
-#line 358
+#line 365
 			D2ASSERT(ptTaskBalanceLink);
-			LinkListUnlink(ptTaskBalanceLink);
+			ptTaskBalanceLink->ptPrev->ptNext = ptTaskBalanceLink->ptNext;
+			ptTaskBalanceLink->ptNext->ptPrev = ptTaskBalanceLink->ptPrev;
 			sgatQueueCritSect[ptTailQueue->nIndex].Leave();
 			sgatQueueCritSect[ptQueue->nIndex].Enter();
 			TaskQueueInsertTask(ptQueue, TASKOF(ptTaskBalanceLink), 0);
@@ -118,13 +120,13 @@ void __cdecl TaskFreeQueues(void)
 	int i;
 
 	sgtTasksLock.Enter();
-	for (i = 0; i < NUM_TASKQUEUES; i++)
+	for (i = 0; i < arrsize(sgaptQueue); i++)
 	{
 		sgatQueueCritSect[i].Enter();
 		if (sgaptQueue[i])
 		{
 			LinkListUnlink(&sgaptQueue[i]->tLink);
-#line 412
+#line 419
 			D2FREEPOOL(NULL, sgaptQueue[i]);
 			sgaptQueue[i] = NULL;
 		}
@@ -209,7 +211,7 @@ int __cdecl TaskCreateQueue(void)
 	sgatQueueCritSect[nIndex].Enter();
 	if (!sgaptQueue[nIndex])
 	{
-#line 441
+#line 448
 		ptNew = (TASKQUEUE *)D2ALLOCPOOL(NULL, sizeof(TASKQUEUE));
 		ptNew->nIndex = nIndex;
 		ptNew->nTasks = 0;
@@ -361,6 +363,7 @@ static inline BOOL TaskGameCloseExpired(DWORD nQueue, TASK *ptTask, GAME *ptGame
 {
 	if (TaskGameIsExpired(ptGame))
 	{
+		GameLog(5, "[SERVER]  Deleting game from sSrvTaskProcessGame(), empty game");
 		GameUnlock(ptGame);
 		GameClose(dwGameId);
 		return TRUE;
@@ -394,6 +397,7 @@ static inline void TaskRunGameFrame(DWORD nQueue, TASK *ptTask)
 			SCmdSendPumpEndNow(ptClient->dwClientId);
 			ClientsRemove(ptGame, ptClient->dwClientId);
 		}
+		GameLog(5, "[SERVER]  Deleting game from sSrvTaskProcessGame(), I/O timeout");
 		GameUnlock(ptGame);
 		GameClose(dwGameId);
 	}
@@ -404,7 +408,7 @@ static inline void TaskRunGameFrame(DWORD nQueue, TASK *ptTask)
 
 void __fastcall TaskProcessGame(DWORD nQueue, TASK *ptTask)
 {
-#line 545
+#line 552
 	D2ASSERT(ptTask->eType == TASK_PROCESSGAME);
 	TaskRunGameFrame(nQueue, ptTask);
 }

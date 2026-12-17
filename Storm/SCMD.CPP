@@ -579,37 +579,22 @@ static BOOL __fastcall SCmdParseOption(const char *pszOption, CMDPARSE *ptParse,
 	return TRUE;
 }
 
-BOOL __fastcall SCmdMatchName(CMDDEF *ptDef, const char *pszName, CMDPARSE *ptParse)
-{
-	int nIndex;
-	char chDef;
-	char chName;
-
-	for (nIndex = 0; nIndex < ptDef->nNameLength; nIndex++)
-	{
-		chDef = ptDef->szName[nIndex];
-		chName = pszName[nIndex];
-		if (!(ptDef->dwFlags & CMD_FLAG_CASE))
-		{
-			if (chDef >= 'a' && chDef <= 'z')
-				chDef -= 'a' - 'A';
-			if (chName >= 'a' && chName <= 'z')
-				chName -= 'a' - 'A';
-		}
-		if (chDef != chName)
-			return FALSE;
-	}
-	ptParse->ptDef = ptDef;
-	ptParse->nNameLength = nIndex;
-	for (nIndex = 0; nIndex < ptDef->nNameLength && nIndex < (int)sizeof(ptParse->szName) - 1; nIndex++)
-		ptParse->szName[nIndex] = ptDef->szName[nIndex];
-	ptParse->szName[nIndex] = 0;
-	return TRUE;
-}
-
 BOOL __stdcall SCmdProcessCommandLine(PFNCMDEXTRA pfnExtra, PFNCMDERROR pfnError)
 {
 	return SCmdProcess(GetCommandLineA(), TRUE, pfnExtra, pfnError);
+}
+
+BOOL __fastcall SCmdMatchName(CMDDEF *ptDef, const char *pszName, CMDPARSE *ptParse)
+{
+	char chName;
+
+	chName = pszName[0];
+	if (chName >= 'a' && chName <= 'z')
+		chName -= 'a' - 'A';
+	if (ptDef->szName[0] != chName)
+		return FALSE;
+	ptParse->ptDef = ptDef;
+	return TRUE;
 }
 
 BOOL __stdcall SCmdRegisterArgument(DWORD dwFlags, DWORD dwId, const char *pszName, void *pVariable, DWORD dwVariableSize, DWORD dwBits, DWORD dwMask, PFNCMDCALLBACK pfnCallback);

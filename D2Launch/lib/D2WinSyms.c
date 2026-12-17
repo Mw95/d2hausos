@@ -68,6 +68,10 @@ void __fastcall D2WinOrdinal10114(int a0) { }
 void __fastcall D2WinOrdinal10118(void) { }
 void __fastcall D2WinOrdinal10120(int a0) { }
 int D2WinEditBoxDeselect;
-int D2WinEditBoxSelectAll;
+void D2WinEditBoxSelectAll(void) { }
+void __fastcall D2WinOrdinal10105(int a0, int a1, int a2, int a3, int a4) { }
 int D2WinNukeCaches;
 int D2WinScrollbarGetMaxValue;
+void __fastcall D2WinOrdinal10044(int a0) { }
+void __fastcall D2WinOrdinal10182(int a0, int a1, int a2) { }
+void __fastcall D2WinOrdinal10179(int a0, int a1, int a2, int a3) { }

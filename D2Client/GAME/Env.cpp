@@ -3,7 +3,7 @@
 #include "DataArrays.h"
 #include "D2Macros.h"
 
-BOOL sgfEnvThunder = 1;
+BOOL sgfEnvThunder = 1; static DWORD sgdwEnvUnused1012c1cc = 0;
 BYTE sgabEnvColor1[12] = {0};
 int sgnEnvAngleTo = 0;
 float sgflEnvRain = 0;
@@ -39,7 +39,7 @@ DWORD sgdwEnvPhaseFrames = 0;
 DWORD sgdwEnvPhase = 0;
 static BOOL sgfEnvRained = 0;
 static BOOL sgfEnvBubbled = 0;
-static int sgnEnvCycleTextFrames = 0;
+static int sgnEnvCycleTextFrames = 0; static DWORD sgdwEnvUnused1012c2c4 = 0;
 
 struct ENVSPLASH
 {

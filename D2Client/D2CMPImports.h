@@ -515,6 +515,11 @@
 	D2CMPOrdinal10099()
 #endif
 
+#ifndef D2CMPTileCacheFlush
+#define D2CMPTileCacheFlush() \
+	D2CMPOrdinal10102()
+#endif
+
 #ifndef D2CMPPaletteCreateTablesRaw
 #define D2CMPPaletteCreateTablesRaw D2CMPOrdinal10000
 #endif

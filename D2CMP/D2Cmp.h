@@ -377,7 +377,7 @@ D2FINDTILEKEY ** __fastcall TileProjectFindTiles(D2TILEPROJECT *hProject);
 void WINAPI TileProjectTileParts(D2TILE *ptTile);
 
 void __cdecl TileProjectsFreeAll(void);
-void WINAPI TileProjectsGet(D2FINDTILEKEY ***pptHash, const char *szName);
+D2TILEPROJECT * WINAPI TileProjectsGet(D2FINDTILEKEY ***pptHash, const char *szName);
 D2FINDTILEKEY ** WINAPI TileProjectsFind(const char *szName);
 int WINAPI TileProjectsForEachTile(void (__fastcall *pfnTile)(D2TILE *ptTile, void *pArg), void *pArg);
 D2TILEPROJECT * WINAPI TileProjectsFindTileProject(D2TILE *ptTile);

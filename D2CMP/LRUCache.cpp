@@ -5,7 +5,7 @@
 
 void __fastcall LRUCacheInit(D2LRUCACHE *ptCache, void *pPool, DWORD dwMaxAllocated, void (__fastcall *pfnFree)(D2LRUBLOCK *ptBlock), DWORD dwMaxBlocks)
 {
-	int i;
+	DWORD i;
 	D2LRUBLOCK *ptBlocks;
 
 	ptCache->pMemPool = pPool;
@@ -16,10 +16,10 @@ void __fastcall LRUCacheInit(D2LRUCACHE *ptCache, void *pPool, DWORD dwMaxAlloca
 #line 47
 	ptCache->ptBlocks = (D2LRUBLOCK *)D2ALLOCPOOL(ptCache->pMemPool, ptCache->dwMaxBlocks * sizeof(D2LRUBLOCK));
 	memset(ptCache->ptBlocks, 0, dwMaxBlocks * sizeof(D2LRUBLOCK));
-	for (i = 0; (DWORD)i < ptCache->dwMaxBlocks; i++)
+	for (i = 0; i < ptCache->dwMaxBlocks; i++)
 	{
 		ptBlocks = ptCache->ptBlocks;
-		if ((DWORD)i < ptCache->dwMaxBlocks - 1)
+		if (i < ptCache->dwMaxBlocks - 1)
 			ptBlocks[i].ptNext = &ptBlocks[i + 1];
 		if (i > 0)
 		{

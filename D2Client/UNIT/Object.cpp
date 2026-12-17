@@ -443,7 +443,7 @@ static void __fastcall ObjectShrineOnEnirhs(UNIT *ptUnit, UNIT *ptPlayer, SHRINE
 	char *pszName = (char *)D2CommonUnitGetPlrInfo(ptPlayer);
 
 	if (pszName)
-		strncpy(pszName, strrev(pszName), 16);
+		strncpy(pszName, _strrev(pszName), 16);
 }
 
 static inline int ObjectMissileLevel(UNIT *ptPlayer)
@@ -840,7 +840,7 @@ void __fastcall ObjectUpdateByClientFn(UNIT *ptUnit)
 {
 	OBJECTSTXT *ptTypeData = (OBJECTSTXT *)D2CommonObjTblsGetObject(ptUnit->dwClassId);
 
-#line 1456
+#line 1173
 	D2ASSERT(ptTypeData->bClientProcessFunction < sizeof( sgpfnProcessFunctions ) / \
 		sizeof( ptClientObjectProcess ));
 	if (ptTypeData->bClientProcessFunction)
@@ -853,16 +853,16 @@ void __fastcall ObjectSetPortalInfo(SCMD_59 *ptCmd)
 	BYTE nLevelId;
 	BYTE bFlags;
 
-#line 1473
+#line 1190
 	D2ASSERT(ptCmd);
 	hSrcPortal = UnitGetFromId(ptCmd->dwPortalId, UNIT_OBJECT);
-#line 1476
+#line 1193
 	D2ASSERT(hSrcPortal);
-#line 1479
+#line 1196
 	D2ASSERT(UnitGetClass(hSrcPortal) == OBJECTCLASS_TOWNPORTAL || UnitGetClass(hSrcPortal) == OBJECTCLASS_PORTALPERMANENT);
 	nLevelId = ptCmd->bLevelId;
 	D2_OPAQUE(nLevelId);
-#line 1481
+#line 1198
 	D2ASSERTMSG(nLevelId <= 255, "ptCmd->bLevelId <= 255");
 	OBJECT_DATA(hSrcPortal)->field_04 = (BYTE)nLevelId;
 	bFlags = D2CommonUnitGetObjectFlags(hSrcPortal);

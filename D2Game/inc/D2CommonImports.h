@@ -2048,7 +2048,7 @@
 	D2CommonOrdinal10664((DWORD)(hItem), (DWORD)(dwValue))
 
 #define D2CommonITEMSDataTestFlags(hItem, dwMask) \
-	D2CommonOrdinal10665((DWORD)(hItem), (DWORD)(dwMask))
+	D2CommonOrdinal10665((DWORD)(hItem), (DWORD)(dwMask), __LINE__, (DWORD)(D2_THIS_FILE))
 
 #define D2CommonITEMSDataSetFlags(hItem, dwMask, fSet) \
 	D2CommonOrdinal10666((DWORD)(hItem), (DWORD)(dwMask), (DWORD)(fSet))
@@ -2114,10 +2114,10 @@
 	D2CommonOrdinal10686((DWORD)(hItem), (DWORD)(bValue))
 
 #define D2CommonITEMSIsWeapon(hItem) \
-	D2CommonOrdinal10687((DWORD)(hItem))
+	((DWORD(__stdcall *)(DWORD, DWORD))ITEMSIsA)((DWORD)(hItem), 45)
 
 #define D2CommonITEMSIsWeaponNoCheck(dwItemClassIndex) \
-	D2CommonOrdinal10688((DWORD)(dwItemClassIndex))
+	((DWORD(__stdcall *)(DWORD, DWORD))ITEMSIsAByIndex)((DWORD)(dwItemClassIndex), 45)
 
 #define D2CommonITEMSDataGetUniqueOrSetRow(hItem) \
 	D2CommonOrdinal10689((DWORD)(hItem))
@@ -2132,19 +2132,19 @@
 	D2CommonOrdinal10692((DWORD)(hItem))
 
 #define D2CommonITEMSIsArmor(hItem) \
-	D2CommonOrdinal10693((DWORD)(hItem))
+	((DWORD(__stdcall *)(DWORD, DWORD))ITEMSIsA)((DWORD)(hItem), 50)
 
 #define D2CommonITEMSIsArmorNoCheck(dwItemClassIndex) \
-	D2CommonOrdinal10694((DWORD)(dwItemClassIndex))
+	((DWORD(__stdcall *)(DWORD, DWORD))ITEMSIsAByIndex)((DWORD)(dwItemClassIndex), 50)
 
 #define D2CommonITEMSTestHasBodyLoc(hItem) \
 	D2CommonOrdinal10695((DWORD)(hItem))
 
 #define D2CommonITEMSIsMiscellaneousNoCheck(dwItemClassIndex) \
-	D2CommonOrdinal10696((DWORD)(dwItemClassIndex))
+	((DWORD(__stdcall *)(DWORD, DWORD))ITEMSIsAByIndex)((DWORD)(dwItemClassIndex), 52)
 
 #define D2CommonITEMSIsMiscellaneous(hItem) \
-	D2CommonOrdinal10697((DWORD)(hItem))
+	((DWORD(__stdcall *)(DWORD, DWORD))ITEMSIsA)((DWORD)(hItem), 52)
 
 #define D2CommonITEMSGetZeroA(dwUnused1) \
 	D2CommonOrdinal10698((DWORD)(dwUnused1))
@@ -2180,7 +2180,7 @@
 	D2CommonOrdinal10708((DWORD)(hItem), (DWORD)(pbBodyLoc1), (DWORD)(pbBodyLoc2))
 
 #define D2CommonITEMSGetType(hItem) \
-	D2CommonOrdinal10709((DWORD)(hItem))
+	D2CommonOrdinal10709((DWORD)(hItem), (DWORD)(D2_THIS_FILE), __LINE__)
 
 #define D2CommonITEMSGetTypeNoCheck(dwItemClassIndex) \
 	D2CommonOrdinal10710((DWORD)(dwItemClassIndex))
@@ -2194,8 +2194,8 @@
 #define D2CommonITEMSSetOrClearFlags(pdwFlags, dwMask, fSet) \
 	D2CommonOrdinal10713((DWORD)(pdwFlags), (DWORD)(dwMask), (DWORD)(fSet))
 
-#define D2CommonITEMSTestFitsInventorySpace(hItem, hOwner, pnFitsWidth, pnFitsHeight, pnFitsCount)     \
-	D2CommonOrdinal10714((DWORD)(hItem), (DWORD)(hOwner), (DWORD)(pnFitsWidth), (DWORD)(pnFitsHeight), \
+#define D2CommonITEMSTestFitsInventorySpace(hItem, hOwner, fSockets, pnFitsWidth, pnFitsHeight, pnFitsCount)              \
+	D2CommonOrdinal10714((DWORD)(hItem), (DWORD)(hOwner), (DWORD)(fSockets), (DWORD)(pnFitsWidth), (DWORD)(pnFitsHeight), \
 		(DWORD)(pnFitsCount))
 
 #define D2CommonITEMSGetRequiredLevel(hItem) \
@@ -3380,6 +3380,75 @@
 
 #define D2CommonINVENTORYSoftReset(ptInventory) \
 	D2CommonOrdinal11105((DWORD)(ptInventory))
+
+#define D2CommonUnitIsBarbarian(hUnit) \
+	((BOOL)D2CommonOrdinal11109((DWORD)(hUnit)))
+
+#define D2CommonITEMSChooseMagicAffix(hItem, fForce, fApply, fPrefix) \
+	((int)D2CommonOrdinal11110((DWORD)(hItem), (DWORD)(fForce), (DWORD)(fApply), (DWORD)(fPrefix)))
+
+#define D2CommonITEMSMakeRare(hItem, nLevel) \
+	((BOOL)D2CommonOrdinal11112((DWORD)(hItem), (DWORD)(nLevel)))
+
+#define D2CommonITEMSFindBook(hItem, fScroll) \
+	((int)D2CommonOrdinal11113((DWORD)(hItem), (DWORD)(fScroll)))
+
+#define D2CommonITEMSMakeSet(hItem) \
+	((BOOL)D2CommonOrdinal11114((DWORD)(hItem)))
+
+#define D2CommonITEMSMakeHiQuality(hItem, nLevel) \
+	((BOOL)D2CommonOrdinal11115((DWORD)(hItem), (DWORD)(nLevel)))
+
+#define D2CommonITEMSMakeLowQuality(hItem) \
+	((BOOL)D2CommonOrdinal11116((DWORD)(hItem)))
+
+#define D2CommonITEMSDataGetVersion(hItem) \
+	((WORD)D2CommonOrdinal11117((DWORD)(hItem)))
+
+#define D2CommonITEMSDataSetVersion(hItem, wVersion) \
+	D2CommonOrdinal11118((DWORD)(hItem), (WORD)(wVersion))
+
+#define D2CommonITEMSGetAllRepairCosts(ptGame, hUnit, nVendor, dwDifficulty, pQuestRecord, pfnRepair) \
+	((int)D2CommonOrdinal11121((DWORD)(ptGame), (DWORD)(hUnit), (DWORD)(nVendor), (DWORD)(dwDifficulty), (DWORD)(pQuestRecord), (DWORD)(pfnRepair)))
+
+#define D2CommonITEMSIsMagicOnly(hItem) \
+	((BOOL)((DWORD(__stdcall *)(DWORD))ITEMSIsMagicOnly)((DWORD)(hItem)))
+
+#define D2CommonITEMSIsNormalOnly(hItem) \
+	((BOOL)((DWORD(__stdcall *)(DWORD))ITEMSIsNormalOnly)((DWORD)(hItem)))
+
+#define D2CommonITEMSGetQuiver(hItem) \
+	((int)((DWORD(__stdcall *)(DWORD))ITEMSGetQuiver)((DWORD)(hItem)))
+
+#define D2CommonITEMSGetQuiverByIndex(dwItemClassIndex) \
+	((int)((DWORD(__stdcall *)(DWORD))ITEMSGetQuiverByIndex)((DWORD)(dwItemClassIndex)))
+
+#define D2CommonITEMSGetShoots(hItem) \
+	((int)((DWORD(__stdcall *)(DWORD))ITEMSGetShoots)((DWORD)(hItem)))
+
+#define D2CommonITEMSGetStorePage(hItem) \
+	((BYTE)((DWORD(__stdcall *)(DWORD))ITEMSGetStorePage)((DWORD)(hItem)))
+
+#define D2CommonITEMSAutoStacks(hItem) \
+	((BOOL)((DWORD(__stdcall *)(DWORD))ITEMSAutoStacks)((DWORD)(hItem)))
+
+#define D2CommonITEMSCurGemSockets(hItem) \
+	(((BYTE(__stdcall *)(DWORD))ITEMSCurGemSockets)((DWORD)(hItem)))
+
+#define D2CommonITEMSGemApplyType(hItem) \
+	((int)((DWORD(__stdcall *)(DWORD))ITEMSGemApplyType)((DWORD)(hItem)))
+
+#define D2CommonITEMSIsGem(hItem) \
+	((BOOL)((DWORD(__stdcall *)(DWORD))ITEMSIsGem)((DWORD)(hItem)))
+
+#define D2CommonITEMSIsReEquip(hItem) \
+	((BOOL)((DWORD(__stdcall *)(DWORD))ITEMSIsReEquip)((DWORD)(hItem)))
+
+#define D2CommonITEMSIsReload(hItem) \
+	((BOOL)((DWORD(__stdcall *)(DWORD))ITEMSIsReload)((DWORD)(hItem)))
+
+#define D2CommonITEMSIsA(hItem, nType) \
+	((BOOL)((DWORD(__stdcall *)(DWORD, DWORD))ITEMSIsA)((DWORD)(hItem), (DWORD)(nType)))
 
 #define D2CommonDrlgGetLevelTypeRaw D2CommonOrdinal10000
 #define D2CommonDrlgGetActNumRaw D2CommonOrdinal10001

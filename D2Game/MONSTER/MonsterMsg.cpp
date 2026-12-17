@@ -75,9 +75,9 @@ void __fastcall MonsterSendMode(GAME *ptGame, UNIT *hMonster, CLIENT *hClient)
 	bField1 = 0;
 	bField2 = 0;
 	bField3 = 0;
-#line 184
+#line 189
 	D2ASSERT(hMonster);
-#line 185
+#line 190
 	D2ASSERT(hClient);
 	dwMode = hMonster->dwMode;
 	ptModeInfo = &sgatMonModeInfo[dwMode];
@@ -220,8 +220,8 @@ void __fastcall MonsterSendMode(GAME *ptGame, UNIT *hMonster, CLIENT *hClient)
 	dwUnitId = hMonster->dwId;
 	if (hTarget && ClientSeesUnit(hTarget, hClient))
 	{
-		SCmdSendUnitAt(hClient, 1, dwUnitId, (BYTE)hTarget->eType, hTarget->dwId, (WORD)dwNodeType, wSkillArg, bCombined);
+		SCmdSendUnitAt(hClient, 1, dwUnitId, (BYTE)hTarget->eType, hTarget->dwId, (WORD)dwNodeType, wSkillArg, bCombined, 0);
 		return;
 	}
-	SCmdSendTargetPoint(hClient, 1, dwUnitId, (WORD)D2CommonPathGetTargetXRaw((DWORD)hMonster->ptPath), (WORD)D2CommonPathGetTargetYRaw((DWORD)hMonster->ptPath), (WORD)dwNodeType, wSkillArg, bCombined);
+	SCmdSendTargetPoint(hClient, 1, dwUnitId, (WORD)D2CommonPathGetTargetXRaw((DWORD)hMonster->ptPath), (WORD)D2CommonPathGetTargetYRaw((DWORD)hMonster->ptPath), (WORD)dwNodeType, wSkillArg, bCombined, 0);
 }

@@ -103,7 +103,7 @@ struct BNCLIENTINTERFACE
 	BOOL(__fastcall *pfnDisconnect)(void);
 	BOOL(__fastcall *pfnSend0E)(const char *pszLine);
 	char *(__fastcall *pfnGetName)(void);
-	BOOL(__fastcall *pfnSend0C)(const char *pszChannel);
+	BOOL(__fastcall *pfnSend0C)(const char *pszChannel, BOOL fForce);
 	BYTE *(__fastcall *pfnRequest0B)(void);
 	DWORD(__fastcall *pfnPop)(int *pnKind, BYTE *pbData);
 	BOOL(__fastcall *pfnGetError)(BNERRINFO *errInfo);
@@ -136,6 +136,11 @@ struct BNCLIENTINTERFACE
 	BOOL(__cdecl *pfnLogControl)(int nWhat, int nValue);
 	BOOL(__fastcall *pfnGet1C)(DWORD *pdwResult);
 	BOOL(__fastcall *pfnSend02)(void);
+	BOOL(__fastcall *pfnCheckCDKey)(void);
+	void *(__cdecl *pfnGetGateways)(void);
+	BOOL(__fastcall *pfnChangePassword)(const char *pszAccount, const char *pszOldPassword, const char *pszNewPassword);
+	BOOL(__fastcall *pfnChangePasswordResult)(DWORD *pdwResult);
+	BYTE *(__fastcall *pfnQueryAdUrl)(DWORD dwId);
 };
 
 struct BNAD

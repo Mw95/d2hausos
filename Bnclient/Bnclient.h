@@ -16,7 +16,7 @@
 
 extern "C" DWORD __cdecl StormOrdinal548(DWORD dwLog, const char *pszFormat, ...);
 
-#define NUM_BNMESSAGES		62
+#define NUM_BNMESSAGES		66
 #define MAX_SIMULTANEOUS_CONNECTS	32
 #define BNET_PORT			6112
 
@@ -37,33 +37,48 @@ struct BNSERVER
 {
  	char		szHost[256];
  	SAFESOCK	*ptSock;
+ 	DWORD		unobserved_104;
 };
 
-struct BNGATEWAYS
+#ifndef BNGATEWAYACCESS_API
+#define BNGATEWAYACCESS_API
+#endif
+class BNGATEWAYACCESS_API BNGatewayAccess
 {
- 	char		cNone;
- 	BYTE		unobserved_01[3];
- 	BOOL		fChosen;
- 	int			nGateways;
- 	int			nGateway;
- 	char		*regionList;
- 	int			regionListSize;
- 	DWORD		regionListVersion;
- 	BOOL		fOverride;
+public:
+	char		cNone;
+	BYTE		unobserved_01[3];
+	BOOL		fChosen;
+	int			nGateways;
+	int			nGateway;
+	char		*regionList;
+	int			regionListSize;
+	DWORD		regionListVersion;
+	BOOL		fOverride;
+	char		*realmsList;
 
-	void Load(void);
-	void PickByBias(int nBias);
-	void Save(void);
-	char * GetGateway(int nGateway);
-	char * GetHost(int nGateway);
-	long GetZone(int nGateway);
-	char * GetName(int nGateway);
-	void SetGateway(int nGateway);
-	void Read(const char *pszValue);
-	void ReadList(void);
-	void WriteDefault(void);
-	void Update(char *pszIni);
-	char * FindSection(char *pszText, const char *pszName);
+	int __stdcall NumGateways(void) { return nGateways; }
+	int __stdcall CurGateway(void) { return nGateway; }
+	void __stdcall Load(void);
+	void __stdcall Unload(void);
+	char * __stdcall DNS(int nGateway);
+	int __stdcall GMT(int nGateway);
+	char * __stdcall Name(int nGateway);
+	char * __stdcall Realm(int nGateway);
+	void __stdcall SetCurGateway(int nGateway);
+	void __stdcall UpdateGatewaysFromIni(char *pszIni);
+private:
+	int GetSystemTimeZone(void);
+	void PickClosestZone(int nBias);
+	char * Nth(int nGateway);
+	void GetGatewayList(const char *pszValue);
+	void GetBattlenetGatewayList(void);
+	void GetBattlenetRealmsList(void);
+	void WriteDefaultGatewayList(void);
+	char * SkipToEOL(char *p, char *pEnd);
+	char * SkipEOL(char *p, char *pEnd);
+	char * FindSection(char *pszText, char *pszName);
+	char * FindKey(char *pszText, char *pszKey);
 };
 #define BASE_REGIONLIST_VERSION		1000
 
@@ -119,7 +134,7 @@ struct BNERRINFO
 
 #define BN_PLATFORM			1230518326
 #define BN_PRODUCT			1144144982
-#define BN_VERSION		3
+#define BN_VERSION		4
 
 struct BNREPLY35
 {
@@ -136,7 +151,7 @@ struct BNCLIENTINTERFACE
  	BOOL		(__fastcall *pfnDisconnect)(void);
  	BOOL		(__fastcall *pfnSend0E)(const char *pszLine);
  	char *		(__fastcall *pfnGetName)(void);
- 	BOOL		(__fastcall *pfnSend0C)(const char *pszChannel);
+ 	BOOL		(__fastcall *pfnSend0C)(const char *pszChannel, BOOL fForced);
  	BYTE *		(__fastcall *pfnRequest0B)(void);
  	DWORD		(__fastcall *pfnPop)(int *pnKind, BYTE *pbData);
  	BOOL		(__fastcall *pfnGetError)(BNERRINFO *errInfo);
@@ -166,15 +181,19 @@ struct BNCLIENTINTERFACE
  	BOOL		(__fastcall *pfnReadUserData)(DWORD dwCount, DWORD dwId, char **ppszValues, DWORD *pdwSizes);
  	void		(__fastcall *pfnGetStage)(int *pState);
  	void		(__cdecl *pfnLogPrintf)(const char *pszFormat, ...);
- 	BOOL		(__cdecl *pfnLogControl)(int nWhat, int nValue);
+ 	BOOL		(__cdecl *pfnLogControl)(int nWhat, ...);
  	BOOL		(__fastcall *pfnGet1C)(DWORD *pdwResult);
  	BOOL		(__fastcall *pfnSend02)(void);
  	BOOL		(__fastcall *pfnCheckCDKey)(void);
+ 	BNGatewayAccess * (__cdecl *pfnGetGateways)(void);
+ 	BOOL		(__fastcall *pfnChangePassword)(const char *pszAccount, const char *pszOldPassword, const char *pszNewPassword);
+ 	BOOL		(__fastcall *pfnChangePasswordResult)(DWORD *pdwResult);
+ 	BYTE *		(__fastcall *pfnQueryAdUrl)(DWORD dwId);
 };
 
 extern DWORD gdwLastAdId;
 extern DWORD gdwNonce;
-extern BNGATEWAYS gtGateways;
+extern BNGatewayAccess gtGateways;
 
 int __fastcall BnConnectSend(BYTE bMessage, const void *pData, DWORD dwLength);
 void __cdecl BnConnectDebugPrint(const char *pszFormat, ...);
@@ -203,11 +222,14 @@ BOOL __fastcall BnSendLogin(const char *pszAccount, const char *pszPassword);
 BOOL __fastcall BnSendCreateAccount(const char *pszAccount, const char *pszPassword);
 BOOL __fastcall BnSendVersion(void);
 void __fastcall BnSendStoreRealmList(const BYTE *pbData, DWORD dwLength);
+void __fastcall BnSendStoreAdUrl(const BYTE *pbData, DWORD dwLength);
+BYTE * __fastcall BnSendQueryAdUrl(DWORD dwId);
+BOOL __fastcall BnSendChangePassword(const char *pszAccount, const char *pszOldPassword, const char *pszNewPassword);
 BYTE * __fastcall BnSendRequestRealmList(const char *pszText);
 void __fastcall BnSendStoreChannelList(const BYTE *pbData, DWORD dwLength);
 void __fastcall BnSendFreeChannelList(void);
 BYTE * __fastcall BnSendRequestChannelList(void);
-BOOL __fastcall BnSendJoinChannel(const char *pszChannel);
+BOOL __fastcall BnSendJoinChannel(const char *pszChannel, BOOL fForced);
 BOOL __fastcall BnSendEnterChat(const char *pszFirst, const char *pszSecond, DWORD dwUnused);
 BOOL __fastcall BnSendLeaveChannel(void);
 BOOL __fastcall BnSendChatLine(const char *pszLine);
@@ -277,10 +299,6 @@ unsigned long __fastcall BnDownloadPatch(const char *pszList, DWORD dwLength);
 BOOL __fastcall BnDownloadSetVersionFile(const char *pszFile);
 BOOL __fastcall BnDownloadHasVersionFile(void);
 
-char * __stdcall BNetGWSkipToLineEnd(char *p, char *pEnd);
-char * __stdcall BNetGWSkipLineBreaks(char *p, char *pEnd);
-char * __stdcall BNetGWFindKey(char *pszText, const char *pszKey);
-
 class BNLOCK
 {
 	CRITICAL_SECTION	m_tSection;
@@ -298,7 +316,7 @@ BOOL __fastcall CacheFind(const char *pszFile, FILETIME *ptTime, BYTE **ppbData,
 BOOL __fastcall CacheStore(const char *pszFile, const BYTE *pbData, DWORD dwBytes, const FILETIME *ptTime, DWORD dwKeepSeconds, DWORD dwExpireSeconds);
 
 void __cdecl BnclientLogPrintf(const char *pszFormat, ...);
-BOOL __cdecl BnclientLogControl(int nWhat, int nValue);
+BOOL __cdecl BnclientLogControl(int nWhat, ...);
 
 BOOL __fastcall BnMessQueueInit(void);
 BOOL __fastcall BnMessQueueDestroy(void);
@@ -317,6 +335,9 @@ BOOL __fastcall BnConnectLeaveChannel(void);
 int __fastcall BnConnectZero(void);
 BOOL __fastcall BnConnectCreateAccount(const char *pszFirst, const char *pszSecond);
 BOOL __fastcall BnConnectCreateAccountResult(DWORD *pdwResult);
+BNGatewayAccess * __cdecl BnConnectGetGateways(void);
+BOOL __fastcall BnConnectChangePassword(const char *pszAccount, const char *pszOldPassword, const char *pszNewPassword);
+BOOL __fastcall BnConnectChangePasswordResult(DWORD *pdwResult);
 BOOL __fastcall BnConnectIsConnected(void);
 void __fastcall BnConnectGetStage(int *pState);
 

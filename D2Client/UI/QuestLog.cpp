@@ -378,7 +378,7 @@ static struct
 			{
 				{ 960, 430 },
 				{ 962, 431 },
-				{ 963, 431 },
+				{ 10019, 431 },
 				{ 964, 431 },
 				{ 965, 302 },
 				{ 966, 442 },
@@ -682,6 +682,7 @@ static void __fastcall UIQuestLogBuildActRecords(int nAct, BOOL fReset);
 static BOOL __fastcall UIQuestLogOnQuestionAnswered(DWORD dwContext, BOOL fByInput, DWORD dwButtonDown);
 static void __fastcall UIQuestLogClearCainUnitFlag(UNIT *ptUnit);
 void __fastcall UIQuestLogTogglePanel(BOOL fMoveCursor);
+void __fastcall QuestsFXSetGameEndsTime(int nSeconds);
 static void __fastcall UIQuestLogLoadCels(void);
 
 void __fastcall UIQuestLogInit(void)
@@ -980,7 +981,7 @@ void __fastcall UIQuestLogDraw(void)
 					{
 						D2WinFontDrawText(ptLine->pwszText, sgnQuestTextX, sgnQuestTextY + k, 0, 0);
 						ptNext = ptLine->ptNext;
-#line 1938
+#line 2113
 						D2FREE2(ptLine->pwszText);
 						D2FREE2(ptLine);
 						k += 20;
@@ -1051,6 +1052,7 @@ static void __fastcall UIQuestLogFillRecord(QUESTLOGREC *ptRec)
 		}
 	if (nIndex == -1)
 	{
+lFail:
 		ptRec->dwPictureState = 2;
 		return;
 	}
@@ -1074,9 +1076,9 @@ static void __fastcall UIQuestLogFillRecord(QUESTLOGREC *ptRec)
 		{
 			ptRec->wNameId = pQuestLog->wNameId;
 			bStatus = 7;
-#line 909
-			D2ASSERT(Unicode::strlen(StrGetStringByIndex( pQuestLog->QuestStatus[bStatus-1].wShortDescriptionId ) ) < QUESTLOG_MAX_CHARS);
-			D2LangUnicodestrcpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId));
+#line 1066
+			D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId), QUESTLOG_MAX_CHARS);
+			ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
 			sgQuestLog.abStatusShown[nIndex] = bStatus;
 			ptRec->wSpeechId = pQuestLog->QuestStatus[bStatus - 1].wSpeechId;
 			ptRec->dwPictureState = 3;
@@ -1088,9 +1090,9 @@ static void __fastcall UIQuestLogFillRecord(QUESTLOGREC *ptRec)
 		{
 			ptRec->wNameId = pQuestLog->wNameId;
 			bStatus = 5;
-#line 924
-			D2ASSERT(Unicode::strlen(StrGetStringByIndex( pQuestLog->QuestStatus[bStatus-1].wShortDescriptionId ) ) < QUESTLOG_MAX_CHARS);
-			D2LangUnicodestrcpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId));
+#line 1081
+			D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId), QUESTLOG_MAX_CHARS);
+			ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
 			sgQuestLog.abStatusShown[nIndex] = bStatus;
 			ptRec->wSpeechId = pQuestLog->QuestStatus[bStatus - 1].wSpeechId;
 			ptRec->dwPictureState = 3;
@@ -1102,9 +1104,9 @@ static void __fastcall UIQuestLogFillRecord(QUESTLOGREC *ptRec)
 		{
 			ptRec->wNameId = pQuestLog->wNameId;
 			bStatus = 6;
-#line 938
-			D2ASSERT(Unicode::strlen(StrGetStringByIndex( pQuestLog->QuestStatus[bStatus-1].wShortDescriptionId ) ) < QUESTLOG_MAX_CHARS);
-			D2LangUnicodestrcpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId));
+#line 1095
+			D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId), QUESTLOG_MAX_CHARS);
+			ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
 			sgQuestLog.abStatusShown[nIndex] = bStatus;
 			ptRec->wSpeechId = pQuestLog->QuestStatus[bStatus - 1].wSpeechId;
 			ptRec->dwPictureState = 3;
@@ -1119,9 +1121,9 @@ static void __fastcall UIQuestLogFillRecord(QUESTLOGREC *ptRec)
 		{
 			bStatus = (BYTE)(pQuestLog->field_04 + 1);
 			ptRec->wNameId = pQuestLog->wNameId;
-#line 957
-			D2ASSERT(Unicode::strlen(StrGetStringByIndex( pQuestLog->QuestStatus[bStatus-1].wShortDescriptionId ) ) < QUESTLOG_MAX_CHARS);
-			D2LangUnicodestrcpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId));
+#line 1114
+			D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId), QUESTLOG_MAX_CHARS);
+			ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
 			ptRec->bStatusChanged = bStatus != sgQuestLog.abStatusShown[nIndex];
 			{
 			const WORD wSpeechId = pQuestLog->QuestStatus[bStatus - 1].wSpeechId;
@@ -1153,9 +1155,9 @@ static void __fastcall UIQuestLogFillRecord(QUESTLOGREC *ptRec)
 			return;
 		}
 		ptRec->wNameId = pQuestLog->wNameId;
-#line 995
-		D2ASSERT(Unicode::strlen(StrGetStringByIndex( wStringId ) ) < QUESTLOG_MAX_CHARS);
-		D2LangUnicodestrcpy(ptRec->wszText, StrGetStringByIndex(wStringId));
+#line 1152
+		D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(wStringId), QUESTLOG_MAX_CHARS);
+		ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
 		ptRec->wSpeechId = pQuestLog->wSpeechId;
 		sgQuestLog.abStatusShown[nIndex] = bStatus;
 		ptRec->bHasText = 1;
@@ -1175,9 +1177,9 @@ static void __fastcall UIQuestLogFillRecord(QUESTLOGREC *ptRec)
 			return;
 		}
 		ptRec->wNameId = pQuestLog->wNameId;
-#line 1021
-		D2ASSERT(Unicode::strlen(StrGetStringByIndex( pQuestLog->QuestStatus[bStatus-1].wShortDescriptionId ) ) < QUESTLOG_MAX_CHARS);
-		D2LangUnicodestrcpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId));
+#line 1178
+		D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId), QUESTLOG_MAX_CHARS);
+		ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
 		ptRec->wSpeechId = pQuestLog->QuestStatus[bStatus - 1].wSpeechId;
 		sgQuestLog.abStatusShown[nIndex] = bStatus;
 		if (ptRec->dwQuestRecordIndex == 27)
@@ -1210,22 +1212,22 @@ static void __fastcall UIQuestLogFillRecord(QUESTLOGREC *ptRec)
 					sprintf(szNumber, "%d", UIQuestLogMonstersLeft(pQuestLog));
 					D2LangUnicodetoUnicode(wszNumber, szNumber, 9);
 					D2LangUnicodestrcpy(ptRec->wszText, pszTemplate);
-#line 1065
+#line 1222
 					D2ASSERT(Unicode::strlen(pszTemplate) < QUESTLOG_MAX_CHARS - 20);
 					D2LangUnicodestrcat(ptRec->wszText, wszNumber);
 				}
 				else
 				{
-#line 1071
-					D2ASSERT(Unicode::strlen(StrGetStringByIndex( strQuestA1Q140 ) )< QUESTLOG_MAX_CHARS);
-					D2LangUnicodestrcpy(ptRec->wszText, StrGetStringByIndex(strQuestA1Q140));
+					pszTemplate = StrGetStringByIndex(strQuestA1Q140);
+					D2LangUnicodestrncpy(ptRec->wszText, pszTemplate, QUESTLOG_MAX_CHARS);
+					ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
 				}
 			}
 			else
 			{
-#line 1078
-				D2ASSERT(Unicode::strlen(pszTemplate ) < QUESTLOG_MAX_CHARS);
-				D2LangUnicodestrcpy(ptRec->wszText, pszTemplate);
+#line 1235
+				D2LangUnicodestrncpy(ptRec->wszText, pszTemplate, QUESTLOG_MAX_CHARS);
+				ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
 			}
 			ptRec->wNameId = pQuestLog->wNameId;
 			ptRec->bStatusChanged = 0;
@@ -1246,26 +1248,22 @@ static void __fastcall UIQuestLogFillRecord(QUESTLOGREC *ptRec)
 		}
 		ptRec->wNameId = pQuestLog->wNameId;
 		if ((!fDone && !D2CommonStepTestGridBit(hQuest, sgatQuestLogQuests[nIndex].dwQuestRecordIndex, 1) && hQuest2 && D2CommonStepTestGridBit(hQuest2, sgatQuestLogQuests[nIndex].dwQuestRecordIndex, 13) && ptRec->dwQuestRecordIndex != 19) || D2CommonStepTestGridBit(hQuest, sgatQuestLogQuests[nIndex].dwQuestRecordIndex, 14))
-			wStringId = (WORD)(3729 + (gnGameType != 0));
+			wStringId = gnGameType ? 3730 : 3729;
 		else
 		{
 			wStringId = pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId;
 			if (wStringId == 3727 && !gnGameType)
 				wStringId = 3729;
 		}
-#line 1146
-		D2ASSERT(Unicode::strlen(StrGetStringByIndex( wStringId ) ) < QUESTLOG_MAX_CHARS);
-		D2LangUnicodestrcpy(ptRec->wszText, StrGetStringByIndex(wStringId));
+#line 1303
+		D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(wStringId), QUESTLOG_MAX_CHARS);
+		ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
 		{
 		WORD wSpeechId;
 		ptRec->bStatusChanged = 0;
 		if (bStatus != sgQuestLog.abStatusShown[nIndex] && sgatQuestLogQuests[nIndex].ptDesc)
-		{
 			ptRec->bStatusChanged = 1;
-			wSpeechId = pQuestLog->QuestStatus[bStatus - 1].wSpeechId;
-		}
-		else
-			wSpeechId = pQuestLog->QuestStatus[bStatus - 1].wSpeechId;
+		wSpeechId = pQuestLog->QuestStatus[bStatus - 1].wSpeechId;
 		sgQuestLog.abStatusShown[nIndex] = bStatus;
 		ptRec->wSpeechId = wSpeechId;
 		}
@@ -1280,9 +1278,9 @@ static void __fastcall UIQuestLogFillRecord(QUESTLOGREC *ptRec)
 		if (ptRec->dwQuestRecordIndex == 21 && !D2CommonStepTestGridBit(hQuest, 21, 0) && D2CommonStepTestGridBit(hQuest, 21, 4) == 1)
 		{
 			wStringId = 989;
-#line 1189
-			D2ASSERT(Unicode::strlen(StrGetStringByIndex( wStringId ) ) < QUESTLOG_MAX_CHARS);
-			D2LangUnicodestrcpy(ptRec->wszText, StrGetStringByIndex(wStringId));
+#line 1346
+			D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(wStringId), QUESTLOG_MAX_CHARS);
+			ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
 			ptRec->wSpeechId = 3725;
 			ptRec->bHasText = 1;
 			ptRec->dwPictureState = 3;
@@ -1292,31 +1290,36 @@ static void __fastcall UIQuestLogFillRecord(QUESTLOGREC *ptRec)
 		{
 			if (fDone || D2CommonStepTestGridBit(hQuest, sgatQuestLogQuests[nIndex].dwQuestRecordIndex, 1))
 			{
-				ptRec->dwPictureState = 2;
-				return;
+				goto lFail;
 			}
-			wStringId = (WORD)(3729 + (gnGameType != 0));
-#line 1211
-			D2ASSERT(Unicode::strlen(StrGetStringByIndex( wStringId ) ) < QUESTLOG_MAX_CHARS);
+			wStringId = 3730;
+			if (!gnGameType)
+				wStringId = 3729;
+			D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(wStringId), QUESTLOG_MAX_CHARS);
+			ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
+			ptRec->wSpeechId = 3725;
+			ptRec->bHasText = 1;
+			ptRec->dwPictureState = 3;
+			return;
 		}
 	}
 	else if (D2CommonStepTestGridBit(hQuest2, sgatQuestLogQuests[nIndex].dwQuestRecordIndex, 15))
 	{
 		if (fDone || D2CommonStepTestGridBit(hQuest, sgatQuestLogQuests[nIndex].dwQuestRecordIndex, 1))
 		{
-			ptRec->dwPictureState = 2;
-			return;
+			goto lFail;
 		}
-		wStringId = (WORD)(3729 + (gnGameType != 0));
-#line 1234
-		D2ASSERT(Unicode::strlen(StrGetStringByIndex( wStringId ) ) < QUESTLOG_MAX_CHARS);
+		wStringId = 3730;
+		if (!gnGameType)
+			wStringId = 3729;
 	}
 	else
 	{
 		ptRec->dwPictureState = 2;
 		return;
 	}
-	D2LangUnicodestrcpy(ptRec->wszText, StrGetStringByIndex(wStringId));
+	D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(wStringId), QUESTLOG_MAX_CHARS);
+	ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
 	ptRec->wSpeechId = 3725;
 	ptRec->bHasText = 1;
 	ptRec->dwPictureState = 3;
@@ -1338,7 +1341,7 @@ static inline int UIQuestLogButtonAt(int nX, int nY)
 {
 	int i;
 
-#line 1583
+#line 1747
 	D2ASSERT(sgQuestLog.nPageActiveButtonCount <= sizeof(sgQuestLogButtonPositions)/sizeof(QUESTLOGBUTTONPOSITIONT));
 	for (i = 0; i < sgQuestLog.nPageActiveButtonCount; i++)
 		if (nX >= sgQuestLogButtonPositions[i].nButtonX && nX < sgQuestLogButtonPositions[i].nButtonX + 56 && nY >= sgQuestLogButtonPositions[i].nButtonY && nY < sgQuestLogButtonPositions[i].nButtonY + 52)
@@ -1859,6 +1862,9 @@ void __fastcall UIQuestLogOnUpdate(DWORD dwUnused1, BYTE *pbCmd)
 		{
 			switch (pbCmd[1])
 			{
+			case 13:
+				GfxLoadMonsterClassSets(211, 1);
+				return;
 			case 23:
 				GameSetLeave();
 				return;
@@ -1914,10 +1920,17 @@ void __fastcall UIQuestLogOnUpdate(DWORD dwUnused1, BYTE *pbCmd)
 			if (D2CommonStepTestGridBit(hQuest, 1, 1))
 				return;
 			sgQuestLog.field_01c = pbCmd[4];
+			if ((int)sgQuestLog.field_01c > 5 || (int)sgQuestLog.field_01c < 0)
+				sgQuestLog.field_01c = 666;
 			if (sgQuestLog.field_01c != 5)
 			{
 				nIndex = UIQuestLogFindQuest(1);
 				sgQuestLog.tMsg.abStatus[nIndex] = pbCmd[3];
+				return;
+			}
+			if (pbCmd[1] == 23)
+			{
+				QuestsFXSetGameEndsTime(pbCmd[4] < 1 ? 1 : pbCmd[4]);
 				return;
 			}
 		}
@@ -1934,7 +1947,11 @@ void __fastcall UIQuestLogOnUpdate(DWORD dwUnused1, BYTE *pbCmd)
 		return;
 	nIndex = UIQuestLogFindQuest(pbCmd[1]);
 	if (nIndex != -1)
+	{
+		if (pbCmd[3] >= 14)
+			FogErrorManagerLog("Bad ptCmd->bNewStatus = %d for %d alert %d\n", pbCmd[3], pbCmd[1], pbCmd[2]);
 		sgQuestLog.tMsg.abStatus[nIndex] = pbCmd[3];
+	}
 }
 
 static void __fastcall UIQuestLogClearCainUnitFlag(UNIT *ptUnit)
@@ -1971,7 +1988,7 @@ void __fastcall UIQuestLogClearActSelections(void)
 BOOL __fastcall UIQuestLogTestQuestFlagsClear(DWORD dwQuest)
 {
 	DWORD dwNumber;
-	int i;
+	DWORD i;
 
 	if (QuestsGetState(0, (int)dwQuest))
 	{

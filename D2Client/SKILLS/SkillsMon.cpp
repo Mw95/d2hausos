@@ -969,6 +969,7 @@ static void __fastcall SkillsMonOnDiabWallMissileMade(UNIT *ptMissile, DWORD dwN
 	{
 		nRange = 77;
 		D2CommonMissileSetRange(ptMissile, 77);
+		D2CommonMissileSetRangeLeft(ptMissile, 77);
 	}
 	ptPath = ptMissile->ptPath;
 	pdwSeed = &ptMissile->tSeed;
@@ -1306,7 +1307,7 @@ void __fastcall SkillsMonOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
 
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	nSkillId -= SKILL_MONSTER_FIRST;
-#line 1612
+#line 1627
 	D2ASSERT(nSkillId >= 0 && nSkillId < NUM_MONSTER_SKILLS);
 	if (!hSkill)
 		return;
@@ -1333,7 +1334,7 @@ void __fastcall SkillsMonOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel)
 	DWORD dwOverlay;
 
 	nSkillId -= SKILL_MONSTER_FIRST;
-#line 1648
+#line 1663
 	D2ASSERT(nSkillId >= 0 && nSkillId < NUM_MONSTER_SKILLS);
 	nRow = nSkillId;
 	if (sgatMonsterSkills[nRow].pfnStart && !sgatMonsterSkills[nRow].pfnStart(ptUnit, nLevel))

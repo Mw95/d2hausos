@@ -44,20 +44,20 @@ void __fastcall ViewInitGouraudTables(void)
 	BYTE *pbTblY, *pbTblXVal, *pbTile;
 	BYTE **ppbEntry;
 	BYTE *pbEntry;
-	int nFrom, nTo;
+	DWORD nFrom, nTo;
 	int nValue, nStep;
 	int i;
 	BYTE bLight;
 
-#line 192
+#line 199
 	D2ASSERT(!sgpGouraudTblX);
-#line 193
+#line 200
 	D2ASSERT(!sgpGouraudTblY);
-#line 194
+#line 201
 	D2ASSERT(!sgpGouraudTblXVal);
-#line 195
+#line 202
 	D2ASSERT(!gpSubtileGouraudTbl);
-#line 196
+#line 203
 	D2ASSERT(!gpTileGouraudTbl);
 	D2WinPaletteCopyPL2Tables(sgaabViewLight);
 	ppbTblX = (BYTE **)MemAllocPages(36864);
@@ -66,8 +66,8 @@ void __fastcall ViewInitGouraudTables(void)
 	{
 		for (nTo = 0; nTo < 2097152; nTo += 65536)
 		{
-			nValue = nFrom;
-			nStep = (nTo - nFrom) / 8;
+			nValue = (int)nFrom;
+			nStep = (int)(nTo - nFrom) / 8;
 			for (i = 8; i; i--)
 			{
 				bLight = (BYTE)(nValue / 65536);
@@ -84,8 +84,8 @@ void __fastcall ViewInitGouraudTables(void)
 	{
 		for (nTo = 0; nTo < 2097152; nTo += 65536)
 		{
-			nValue = nFrom;
-			nStep = (nTo - nFrom) / 16;
+			nValue = (int)nFrom;
+			nStep = (int)(nTo - nFrom) / 16;
 			for (i = 16; i; i--)
 			{
 				*pbEntry++ = (BYTE)(nValue / 65536);
@@ -100,8 +100,8 @@ void __fastcall ViewInitGouraudTables(void)
 	{
 		for (nTo = 0; nTo < 2097152; nTo += 65536)
 		{
-			nValue = nFrom;
-			nStep = (nTo - nFrom) / 32;
+			nValue = (int)nFrom;
+			nStep = (int)(nTo - nFrom) / 32;
 			for (i = 32; i; i--)
 			{
 				*pbEntry++ = (BYTE)(nValue / 65536);
@@ -116,8 +116,8 @@ void __fastcall ViewInitGouraudTables(void)
 	{
 		for (nTo = 0; nTo < 2097152; nTo += 65536)
 		{
-			nValue = nFrom;
-			nStep = (nTo - nFrom) / 32;
+			nValue = (int)nFrom;
+			nStep = (int)(nTo - nFrom) / 32;
 			for (i = 32; i; i--)
 			{
 				bLight = (BYTE)(nValue / 65536);
@@ -133,8 +133,8 @@ void __fastcall ViewInitGouraudTables(void)
 	{
 		for (nTo = 0; nTo < 2097152; nTo += 65536)
 		{
-			nStep = (nTo - nFrom) / 40;
-			nValue = nFrom;
+			nStep = (int)(nTo - nFrom) / 40;
+			nValue = (int)nFrom;
 			for (i = 40; i; i--)
 			{
 				*pbEntry++ = (BYTE)(nValue / 65536);
@@ -149,13 +149,13 @@ void __fastcall ViewFreeGouraudTables(void)
 {
 	if (!sgpGouraudTblX)
 		return;
-#line 222
+#line 229
 	D2ASSERT(sgpGouraudTblY);
-#line 223
+#line 230
 	D2ASSERT(sgpGouraudTblXVal);
-#line 224
+#line 231
 	D2ASSERT(gpSubtileGouraudTbl);
-#line 225
+#line 232
 	D2ASSERT(gpTileGouraudTbl);
 	MemFreePages(sgpGouraudTblX);
 	if (sgpGouraudTblY)
@@ -178,13 +178,13 @@ DWORD __fastcall ViewCreate(void)
 {
 	CLIENTVIEW *hView;
 
-#line 251
+#line 258
 	D2ASSERT(sgpGouraudTblX);
-#line 252
+#line 259
 	D2ASSERT(sgpGouraudTblY);
-#line 253
+#line 260
 	D2ASSERT(sgpGouraudTblXVal);
-#line 255
+#line 262
 	hView = (CLIENTVIEW *)D2ALLOC2(sizeof(CLIENTVIEW));
 	SetRect(&hView->tRect, 0, 0, 0, 0);
 	hView->dwFlags = 0;
@@ -201,7 +201,7 @@ DWORD __fastcall ViewCreate(void)
 void __fastcall ViewDestroy(DWORD hView)
 {
 	Wall2FreeCells((CLIENTVIEW *)hView);
-#line 291
+#line 298
 	D2FREE2(hView);
 }
 
@@ -212,7 +212,23 @@ void __fastcall ViewSetChanged(DWORD hView)
 
 void __fastcall ViewSetRect(DWORD hView, int nLeft, int nTop, int nRight, int nBottom)
 {
+	BOOL fPerspective;
+	int nSplit;
+
 	SetRect(&((CLIENTVIEW *)hView)->tRect, nLeft, nTop, nRight, nBottom);
+	fPerspective = D2GfxGetPerspective();
+	SetRect(&((CLIENTVIEW *)hView)->tRect2New, -80, -80, 720, 433);
+	if (fPerspective)
+	{
+		((CLIENTVIEW *)hView)->tRect2New.left -= 15;
+		((CLIENTVIEW *)hView)->tRect2New.right += 15;
+	}
+	nSplit = ScrollGetSplit();
+	if (nSplit == -160 || nSplit == 160)
+	{
+		((CLIENTVIEW *)hView)->tRect2New.right -= 160;
+		((CLIENTVIEW *)hView)->tRect2New.left += 160;
+	}
 	((CLIENTVIEW *)hView)->dwFlags |= 1;
 }
 
@@ -241,18 +257,18 @@ void __fastcall ViewGetPosition(DWORD hView, int *pnX, int *pnY)
 
 void __fastcall ViewCalcGamePosition(DWORD hView, int nX, int nY, int *plGameX, int *plGameY)
 {
-#line 394
+#line 443
 	D2ASSERT(hView);
-#line 395
+#line 444
 	D2ASSERT(plGameX);
-#line 396
+#line 445
 	D2ASSERT(plGameY);
 	D2CommonEnvComputeTileBoundsPair(((CLIENTVIEW *)hView)->nX + nX, ((CLIENTVIEW *)hView)->nY + nY, plGameX, plGameY);
 }
 
 void __fastcall ViewUpdate(DWORD hView, DWORD dwArg)
 {
-#line 410
+#line 459
 	D2ASSERT(hView);
 	if (!((CLIENTVIEW *)hView)->tRect.right && !((CLIENTVIEW *)hView)->tRect.bottom)
 		return;
@@ -270,7 +286,7 @@ void __fastcall ViewDrawWorld(DWORD dwView)
 	int nRed, nGreen, nBlue;
 	int nGrey;
 	int nX, nY;
-	int i;
+	int i; BOOL fLightMapUnused = sgfDrawLightMap;
 
 	if (!hView->tRect.right && !hView->tRect.bottom)
 		return;
@@ -281,9 +297,10 @@ void __fastcall ViewDrawWorld(DWORD dwView)
 		ptPlayer = UnitGetPlayer();
 		nX = (int)D2CommonUnitGetXFixed(ptPlayer);
 		nY = (int)D2CommonUnitGetYFixed(ptPlayer);
+		int nShakeX = 0;
+		int nShakeY = 0;
 		if (sgnShakeAmplitude)
 		{
-			int nShakeX, nShakeY;
 			nShakeX = sgnShakeOffsetX << 16;
 			nShakeY = sgnShakeOffsetY << 16;
 			D2CommonEnvScreenToTilePair(&nShakeX, &nShakeY);
@@ -292,7 +309,7 @@ void __fastcall ViewDrawWorld(DWORD dwView)
 		}
 		D2gfxScaleSetPerspectiveCenter(nX, nY);
 	}
-	dwFrame = GameGetFrameNumber();
+	dwFrame = GameGetFrame();
 	if (dwFrame > sgdwLastDrawFrame)
 	{
 		sgdwLastDrawFrame = dwFrame;

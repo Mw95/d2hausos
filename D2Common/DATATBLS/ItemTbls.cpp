@@ -4,6 +4,7 @@
 #include "D2Macros.h"
 #include "DataTbls.h"
 #include <stddef.h>
+#include <stdlib.h>
 
 struct ITEMMODCODE
 {
@@ -11,7 +12,6 @@ struct ITEMMODCODE
  	int			nModOffset;
 };
 typedef struct ITEMMODCODE ITEMMODCODE;
-
 struct WEAPONGROUP
 {
  	char		szName[16];
@@ -39,14 +39,6 @@ typedef struct GEMCONVERSION GEMCONVERSION;
 #define NUM_WEAPON_GROUPS		14
 #define NUM_SPELLFUNCOFFSETS	23
 #define NUM_GEMOFFSETS			35
-
-static WEAPONGROUP sgtWeaponGroupTbl[] =
-{
-	{ "none", 0 }, { "1hsword", 1 }, { "2hsword", 2 }, { "1haxe", 3 }, { "2haxe", 4 },
-	{ "bow", 5 }, { "crossbow", 6 }, { "javelin", 7 }, { "spear", 8 }, { "polearm", 9 },
-	{ "1hmace", 10 }, { "2hmace", 11 }, { "dagger", 12 }, { "staff", 13 },
-};
-static int sgnWeaponGroupTblSize = arrsize(sgtWeaponGroupTbl);
 
 static ITEMMODCODE sgtItemModCodes[] =
 {
@@ -172,15 +164,19 @@ struct ITEMRATIODATATBLDESC
 };
 typedef struct ITEMRATIODATATBLDESC ITEMRATIODATATBLDESC;
 
-static void __fastcall ItemTblsResolveMagicMods(PTMAGICAFFIXTXT ptMods);
+static void __fastcall ItemTblsResolveMagicMods(PTITEMMODTXT ptProperty);
 
 struct ITEMSTATSDATATBLDESC
 {
  	int			nSize;
  	PTITEMSTXT	ptItemStats;
  	PTITEMSTXT	ptWeaponsStart;
+ 	int			nWeapons;
  	PTITEMSTXT	ptArmorStart;
+ 	int			nArmor;
  	PTITEMSTXT	ptMiscStart;
+ 	int			nMisc;
+ 	WORD		*pwIndexOldToCurrent;
 };
 typedef struct ITEMSTATSDATATBLDESC ITEMSTATSDATATBLDESC;
 
@@ -202,21 +198,25 @@ PTITEMSTATCOSTTXT gptItemStatCostTxt = NULL;
 static ITEMRATIODATATBLDESC sgtItemRatioDataTblDesc = { 0 };
 static SETITEMMODSDATATBLDESC sgtSetItemModsDataTblDesc = { 0 };
 static UNIQUEITEMMODSDATATBLDESC sgtUniqueItemModsDataTblDesc = { 0 };
-int gnGambleItems = 0;
-int *gpnGambleItems = NULL;
+struct GAMBLEDATATBLDESC
+{
+ 	int			nSize;
+ 	int			*pnItems;
+ 	int			anLevelStart[100];
+};
+typedef struct GAMBLEDATATBLDESC GAMBLEDATATBLDESC;
+static GAMBLEDATATBLDESC sgtGambleDataTblDesc = { 0 };
 static MAGICITEMMODSDATATBLDESC sgtMagicItemModsDataTblDesc = { 0 };
 static HIQUALITYITEMMODSDATATBLDESC sgtHiqualityItemModsDataTblDesc = { 0 };
 PTITEMCODENODE gptItemCodeTree = NULL;
-
-static void __fastcall ItemTblsInsertCodeNode(PTITEMCODENODE *pptLink, PTITEMCODENODE ptNode);
-
+static __inline void __fastcall ItemTblsInsertCodeNode(PTITEMCODENODE *pptLink, PTITEMCODENODE ptNode);
 static __inline void ItemTblsSetSpellOffset(PTITEMSTXT ptStats)
 {
 	DWORD i;
 
-#line 513
+#line 384
 	D2ASSERT(ptStats);
-#line 514
+#line 385
 	D2ASSERT(sgnSpellFuncConversionTblSize == NUM_SPELLFUNCOFFSETS);
 	ptStats->spelloffset = -1;
 	for (i = 0; i < (DWORD)sgnSpellFuncConversionTblSize; i++)
@@ -226,27 +226,13 @@ static __inline void ItemTblsSetSpellOffset(PTITEMSTXT ptStats)
 	}
 }
 
-static __inline void ItemTblsSetWeaponGroup(PTITEMSTXT ptStats)
-{
-	int i;
-
-#line 532
-	D2ASSERT(ptStats);
-#line 533
-	D2ASSERT(sgnWeaponGroupTblSize == NUM_WEAPON_GROUPS);
-	ptStats->bWeaponGroup = 0;
-	for (i = 0; i < sgnWeaponGroupTblSize; i++)
-	{
-		if (!stricmp(ptStats->group, sgtWeaponGroupTbl[i].szName))
-			ptStats->bWeaponGroup = (BYTE)sgtWeaponGroupTbl[i].nWeaponGroup;
-	}
-}
-
 static __inline void ItemTblsSetGemOffset(PTITEMSTXT ptStats)
 {
 	DWORD i;
 
-#line 549
+#line 404
+	D2ASSERT(ptStats);
+#line 405
 	D2ASSERT(sgnGemConversionTblSize == NUM_GEMOFFSETS);
 	ptStats->gemoffset = -1;
 	for (i = 0; i < (DWORD)sgnGemConversionTblSize; i++)
@@ -260,7 +246,7 @@ static __inline void ItemTblsAddCodeNode(DWORD dwItem)
 {
 	PTITEMCODENODE ptNode;
 
-#line 2299
+#line 2497
 	ptNode = (PTITEMCODENODE)D2ALLOCPOOL(NULL, sizeof(ITEMCODENODE));
 	ptNode->ptItemStats = &sgtItemStatsDataTblDesc.ptItemStats[dwItem];
 	ptNode->dwCode = ptNode->ptItemStats->code;
@@ -269,256 +255,239 @@ static __inline void ItemTblsAddCodeNode(DWORD dwItem)
 	ItemTblsInsertCodeNode(&gptItemCodeTree, ptNode);
 }
 
-static __inline void ItemTblsSetName(PTITEMSTXT ptStats)
+static __inline void ItemTblsSetName(int nItem)
 {
 	char szCode[4];
-	int k;
 
-	for (k = 0; k < 16; k++)
-		((DWORD *)ptStats->wszName)[k] = 0;
+	memset(sgtItemStatsDataTblDesc.ptItemStats[nItem].wszName, 0, 64);
+	szCode[0] = ((char *)&sgtItemStatsDataTblDesc.ptItemStats[nItem].code)[0] == ' ' ? 0 : ((char *)&sgtItemStatsDataTblDesc.ptItemStats[nItem].code)[0];
+	szCode[1] = ((char *)&sgtItemStatsDataTblDesc.ptItemStats[nItem].code)[1] == ' ' ? 0 : ((char *)&sgtItemStatsDataTblDesc.ptItemStats[nItem].code)[1];
+	szCode[2] = ((char *)&sgtItemStatsDataTblDesc.ptItemStats[nItem].code)[2] == ' ' ? 0 : ((char *)&sgtItemStatsDataTblDesc.ptItemStats[nItem].code)[2];
 	szCode[3] = 0;
-	szCode[0] = ((char *)&ptStats->code)[0] == ' ' ? 0 : ((char *)&ptStats->code)[0];
-	szCode[1] = ((char *)&ptStats->code)[1] == ' ' ? 0 : ((char *)&ptStats->code)[1];
-	szCode[2] = ((char *)&ptStats->code)[2] == ' ' ? 0 : ((char *)&ptStats->code)[2];
-	(void)D2LangUnicodestrncpy(ptStats->wszName, D2LangStrGetStringByKey(szCode), 64);
+	(void)D2LangUnicodestrncpy(sgtItemStatsDataTblDesc.ptItemStats[nItem].wszName, D2LangStrGetStringByKey(szCode), 64);
 }
 
-int __fastcall ItemTblsLoadItems(void *pBuffer1, int nBufferSize1, void *pBuffer2, int nBufferSize2, void *pBuffer3, int nBufferSize3)
+void __fastcall ItemTblsLoadItems(HD2ARCHIVE hArchive)
 {
 	EXCELCOLDESC tDesc[] =
 	{
-		{ "completed", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, completed) },
-		{ "rarity", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, rarity) },
-		{ "level", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, level) },
-		{ "mindam", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, mindam) },
-		{ "maxdam", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, maxdam) },
-		{ "2handmindam", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, bTwoHandMinDam) },
-		{ "2handmaxdam", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, bTwoHandMaxDam) },
-		{ "rangeadder", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, rangeadder) },
-		{ "strbonus", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, strbonus) },
-		{ "dexbonus", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, dexbonus) },
-		{ "minac", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTXT, minac) },
-		{ "maxac", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTXT, maxac) },
-		{ "speed", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTXT, speed) },
-		{ "reqstr", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, reqstr) },
-		{ "reqdex", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, reqdex) },
-		{ "absorbs", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, absorbs) },
-		{ "invwidth", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, invwidth) },
-		{ "invheight", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, invheight) },
-		{ "block", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, block) },
-		{ "durability", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, durability) },
-		{ "nodurability", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, nodurability) },
-		{ "missile", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, missile) },
-		{ "replenish", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, replenish) },
-		{ "special", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, special) },
-		{ "component", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, component) },
-		{ "bodyloc1", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, bodyloc1) },
-		{ "bodyloc2", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, bodyloc2) },
-		{ "cost", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTXT, cost) },
-		{ "code", EXCEL_TYPE_CODE, 0, offsetof(ITEMSTXT, code) },
-		{ "alternategfx", EXCEL_TYPE_CODE, 0, offsetof(ITEMSTXT, alternategfx) },
-		{ "ubercode", EXCEL_TYPE_CODE, 0, offsetof(ITEMSTXT, ubercode) },
-		{ "spelloffset", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTXT, spelloffset) },
-		{ "wclass", EXCEL_TYPE_CODE, 0, offsetof(ITEMSTXT, wclass) },
-		{ "2handedwclass", EXCEL_TYPE_CODE, 0, offsetof(ITEMSTXT, dwTwoHandedWClass) },
-		{ "group", EXCEL_TYPE_OPTSTRING, 15, offsetof(ITEMSTXT, group) },
-		{ "1or2handed", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, bOneOrTwoHanded) },
-		{ "hit class", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, bHitClass) },
-		{ "name", EXCEL_TYPE_STRING, 63, offsetof(ITEMSTXT, name) },
-		{ "flippyfile", EXCEL_TYPE_STRING, 31, offsetof(ITEMSTXT, flippyfile) },
-		{ "invfile", EXCEL_TYPE_STRING, 31, offsetof(ITEMSTXT, invfile) },
-		{ "uniqueinvfile", EXCEL_TYPE_STRING, 31, offsetof(ITEMSTXT, uniqueinvfile) },
-		{ "BetterGem", EXCEL_TYPE_CODE, 0, offsetof(ITEMSTXT, BetterGem) },
-		{ "rArm", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, rArm) },
-		{ "lArm", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, lArm) },
-		{ "torso", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, torso) },
-		{ "legs", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, legs) },
-		{ "rspad", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, rspad) },
-		{ "lspad", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, lspad) },
-		{ "2handed", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, bTwoHanded) },
-		{ "useable", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, useable) },
-		{ "type", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, type) },
-		{ "subtype", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, subtype) },
-		{ "sound", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, sound) },
-		{ "unique", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, unique) },
-		{ "quest", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, quest) },
-		{ "transparent", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, transparent) },
-		{ "transtbl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, transtbl) },
-		{ "throwable", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, throwable) },
-		{ "lightradius", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, lightradius) },
-		{ "quivered", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, quivered) },
-		{ "belt", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, belt) },
-		{ "autobelt", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, autobelt) },
-		{ "stackable", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, stackable) },
-		{ "minstack", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTXT, minstack) },
-		{ "maxstack", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTXT, maxstack) },
-		{ "spawnable", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, spawnable) },
-		{ "missiletype", EXCEL_TYPE_WORD, 0, offsetof(ITEMSTXT, missiletype) },
-		{ "spellicon", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, spellicon) },
-		{ "durwarning", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, durwarning) },
-		{ "qntwarning", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, qntwarning) },
-		{ "hasinv", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, hasinv) },
-		{ "gemsockets", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, gemsockets) },
-		{ "gemoffset", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTXT, gemoffset) },
-		{ "SkipName", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, SkipName) },
-		{ "bitfield1", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTXT, bitfield1) },
-		{ "CharsiMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[2]) },
-		{ "CharsiMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[2]) },
-		{ "CharsiMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[2]) },
-		{ "CharsiMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[2]) },
-		{ "CharsiMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[2]) },
-		{ "GheedMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[1]) },
-		{ "GheedMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[1]) },
-		{ "GheedMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[1]) },
-		{ "GheedMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[1]) },
-		{ "GheedMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[1]) },
-		{ "AkaraMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[0]) },
-		{ "AkaraMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[0]) },
-		{ "AkaraMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[0]) },
-		{ "AkaraMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[0]) },
-		{ "AkaraMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[0]) },
-		{ "FaraMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[3]) },
-		{ "FaraMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[3]) },
-		{ "FaraMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[3]) },
-		{ "FaraMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[3]) },
-		{ "FaraMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[3]) },
-		{ "LysanderMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[4]) },
-		{ "LysanderMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[4]) },
-		{ "LysanderMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[4]) },
-		{ "LysanderMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[4]) },
-		{ "LysanderMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[4]) },
-		{ "DrognanMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[5]) },
-		{ "DrognanMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[5]) },
-		{ "DrognanMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[5]) },
-		{ "DrognanMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[5]) },
-		{ "DrognanMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[5]) },
-		{ "HraltiMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[6]) },
-		{ "HraltiMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[6]) },
-		{ "HraltiMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[6]) },
-		{ "HraltiMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[6]) },
-		{ "HraltiMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[6]) },
-		{ "AlkorMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[7]) },
-		{ "AlkorMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[7]) },
-		{ "AlkorMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[7]) },
-		{ "AlkorMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[7]) },
-		{ "AlkorMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[7]) },
-		{ "OrmusMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[8]) },
-		{ "OrmusMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[8]) },
-		{ "OrmusMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[8]) },
-		{ "OrmusMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[8]) },
-		{ "OrmusMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[8]) },
-		{ "ElzixMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[9]) },
-		{ "ElzixMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[9]) },
-		{ "ElzixMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[9]) },
-		{ "ElzixMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[9]) },
-		{ "ElzixMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[9]) },
-		{ "AshearaMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[10]) },
-		{ "AshearaMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[10]) },
-		{ "AshearaMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[10]) },
-		{ "AshearaMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[10]) },
-		{ "AshearaMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[10]) },
-		{ "CainMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[11]) },
-		{ "CainMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[11]) },
-		{ "CainMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[11]) },
-		{ "CainMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[11]) },
-		{ "CainMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[11]) },
-		{ "HalbuMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[12]) },
-		{ "HalbuMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[12]) },
-		{ "HalbuMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[12]) },
-		{ "HalbuMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[12]) },
-		{ "HalbuMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[12]) },
-		{ "JamellaMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[13]) },
-		{ "JamellaMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[13]) },
-		{ "JamellaMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[13]) },
-		{ "JamellaMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[13]) },
-		{ "JamellaMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[13]) },
-		{ "MalahMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[14]) },
-		{ "MalahMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[14]) },
-		{ "MalahMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[14]) },
-		{ "MalahMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[14]) },
-		{ "MalahMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[14]) },
-		{ "LarzukMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[15]) },
-		{ "LarzukMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[15]) },
-		{ "LarzukMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[15]) },
-		{ "LarzukMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[15]) },
-		{ "LarzukMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[15]) },
-		{ "DrehyaMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[16]) },
-		{ "DrehyaMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[16]) },
-		{ "DrehyaMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[16]) },
-		{ "DrehyaMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[16]) },
-		{ "DrehyaMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[16]) },
-		{ "Transmogrify", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, Transmogrify) },
-		{ "TMogType", EXCEL_TYPE_CODE, 0, offsetof(ITEMSTXT, TMogType) },
-		{ "TMogMin", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, TMogMin) },
-		{ "TMogMax", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, TMogMax) },
-		{ "weapongroupenum", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, weapongroupenum) },
-		{ "weaponspeedenum", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, weaponspeedenum) },
-		{ "minmisdam", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, minmisdam) },
-		{ "maxmisdam", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, maxmisdam) },
-		{ "Transform", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Transform) },
-		{ "InvTrans", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, InvTrans) },
-		{ "NightmareUpgrade", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, NightmareUpgrade) },
-		{ "HellUpgrade", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, HellUpgrade) },
-		{ "PermStoreItem", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, PermStoreItem) },
-		{ "end", EXCEL_TYPE_END, 0, 0 },
+		{ "version", EXCEL_TYPE_WORD, 0, offsetof(ITEMSTXT, version), NULL },
+		{ "compactsave", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, compactsave), NULL },
+		{ "type", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, type), NULL },
+		{ "completed", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, completed), NULL },
+		{ "bodyloc1", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, bodyloc1), NULL },
+		{ "bodyloc2", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, bodyloc2), NULL },
+		{ "throwable", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, throwable), NULL },
+		{ "hit class", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, bHitClass), NULL },
+		{ "code", EXCEL_TYPE_CODE, 0, offsetof(ITEMSTXT, code), NULL },
+		{ "alternategfx", EXCEL_TYPE_CODE, 0, offsetof(ITEMSTXT, alternategfx), NULL },
+		{ "spawnable", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, spawnable), NULL },
+		{ "rarity", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, rarity), NULL },
+		{ "level", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, level), NULL },
+		{ "mindam", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, mindam), NULL },
+		{ "maxdam", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, maxdam), NULL },
+		{ "2handmindam", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, bTwoHandMinDam), NULL },
+		{ "2handmaxdam", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, bTwoHandMaxDam), NULL },
+		{ "minmisdam", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, minmisdam), NULL },
+		{ "maxmisdam", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, maxmisdam), NULL },
+		{ "minac", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTXT, minac), NULL },
+		{ "maxac", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTXT, maxac), NULL },
+		{ "block", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, block), NULL },
+		{ "absorbs", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, absorbs), NULL },
+		{ "rangeadder", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, rangeadder), NULL },
+		{ "speed", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTXT, speed), NULL },
+		{ "strbonus", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, strbonus), NULL },
+		{ "dexbonus", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, dexbonus), NULL },
+		{ "reqstr", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, reqstr), NULL },
+		{ "reqdex", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, reqdex), NULL },
+		{ "invwidth", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, invwidth), NULL },
+		{ "invheight", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, invheight), NULL },
+		{ "stackable", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, stackable), NULL },
+		{ "minstack", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTXT, minstack), NULL },
+		{ "maxstack", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTXT, maxstack), NULL },
+		{ "flippyfile", EXCEL_TYPE_STRING, 31, offsetof(ITEMSTXT, flippyfile), NULL },
+		{ "invfile", EXCEL_TYPE_STRING, 31, offsetof(ITEMSTXT, invfile), NULL },
+		{ "uniqueinvfile", EXCEL_TYPE_STRING, 31, offsetof(ITEMSTXT, uniqueinvfile), NULL },
+		{ "durability", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, durability), NULL },
+		{ "nodurability", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, nodurability), NULL },
+		{ "missile", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, missile), NULL },
+		{ "component", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, component), NULL },
+		{ "cost", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTXT, cost), NULL },
+		{ "ubercode", EXCEL_TYPE_CODE, 0, offsetof(ITEMSTXT, ubercode), NULL },
+		{ "wclass", EXCEL_TYPE_CODE, 0, offsetof(ITEMSTXT, wclass), NULL },
+		{ "2handedwclass", EXCEL_TYPE_CODE, 0, offsetof(ITEMSTXT, dwTwoHandedWClass), NULL },
+		{ "1or2handed", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, bOneOrTwoHanded), NULL },
+		{ "name", EXCEL_TYPE_STRING, 63, offsetof(ITEMSTXT, name), NULL },
+		{ "BetterGem", EXCEL_TYPE_CODE, 0, offsetof(ITEMSTXT, BetterGem), NULL },
+		{ "rArm", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, rArm), NULL },
+		{ "lArm", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, lArm), NULL },
+		{ "torso", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, torso), NULL },
+		{ "legs", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, legs), NULL },
+		{ "rspad", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, rspad), NULL },
+		{ "lspad", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, lspad), NULL },
+		{ "2handed", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, bTwoHanded), NULL },
+		{ "useable", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, useable), NULL },
+		{ "subtype", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, subtype), NULL },
+		{ "sound", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, sound), NULL },
+		{ "unique", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, unique), NULL },
+		{ "quest", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, quest), NULL },
+		{ "transparent", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, transparent), NULL },
+		{ "transtbl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, transtbl), NULL },
+		{ "lightradius", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, lightradius), NULL },
+		{ "belt", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, belt), NULL },
+		{ "autobelt", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, autobelt), NULL },
+		{ "missiletype", EXCEL_TYPE_WORD, 0, offsetof(ITEMSTXT, missiletype), NULL },
+		{ "spellicon", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, spellicon), NULL },
+		{ "durwarning", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, durwarning), NULL },
+		{ "qntwarning", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, qntwarning), NULL },
+		{ "hasinv", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, hasinv), NULL },
+		{ "gemsockets", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, gemsockets), NULL },
+		{ "gemoffset", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTXT, gemoffset), NULL },
+		{ "SkipName", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, SkipName), NULL },
+		{ "bitfield1", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTXT, bitfield1), NULL },
+		{ "CharsiMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[2]), NULL },
+		{ "CharsiMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[2]), NULL },
+		{ "CharsiMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[2]), NULL },
+		{ "CharsiMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[2]), NULL },
+		{ "CharsiMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[2]), NULL },
+		{ "GheedMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[1]), NULL },
+		{ "GheedMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[1]), NULL },
+		{ "GheedMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[1]), NULL },
+		{ "GheedMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[1]), NULL },
+		{ "GheedMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[1]), NULL },
+		{ "AkaraMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[0]), NULL },
+		{ "AkaraMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[0]), NULL },
+		{ "AkaraMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[0]), NULL },
+		{ "AkaraMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[0]), NULL },
+		{ "AkaraMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[0]), NULL },
+		{ "FaraMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[3]), NULL },
+		{ "FaraMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[3]), NULL },
+		{ "FaraMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[3]), NULL },
+		{ "FaraMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[3]), NULL },
+		{ "FaraMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[3]), NULL },
+		{ "LysanderMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[4]), NULL },
+		{ "LysanderMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[4]), NULL },
+		{ "LysanderMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[4]), NULL },
+		{ "LysanderMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[4]), NULL },
+		{ "LysanderMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[4]), NULL },
+		{ "DrognanMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[5]), NULL },
+		{ "DrognanMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[5]), NULL },
+		{ "DrognanMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[5]), NULL },
+		{ "DrognanMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[5]), NULL },
+		{ "DrognanMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[5]), NULL },
+		{ "HraltiMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[6]), NULL },
+		{ "HraltiMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[6]), NULL },
+		{ "HraltiMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[6]), NULL },
+		{ "HraltiMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[6]), NULL },
+		{ "HraltiMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[6]), NULL },
+		{ "AlkorMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[7]), NULL },
+		{ "AlkorMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[7]), NULL },
+		{ "AlkorMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[7]), NULL },
+		{ "AlkorMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[7]), NULL },
+		{ "AlkorMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[7]), NULL },
+		{ "OrmusMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[8]), NULL },
+		{ "OrmusMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[8]), NULL },
+		{ "OrmusMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[8]), NULL },
+		{ "OrmusMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[8]), NULL },
+		{ "OrmusMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[8]), NULL },
+		{ "ElzixMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[9]), NULL },
+		{ "ElzixMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[9]), NULL },
+		{ "ElzixMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[9]), NULL },
+		{ "ElzixMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[9]), NULL },
+		{ "ElzixMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[9]), NULL },
+		{ "AshearaMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[10]), NULL },
+		{ "AshearaMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[10]), NULL },
+		{ "AshearaMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[10]), NULL },
+		{ "AshearaMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[10]), NULL },
+		{ "AshearaMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[10]), NULL },
+		{ "CainMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[11]), NULL },
+		{ "CainMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[11]), NULL },
+		{ "CainMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[11]), NULL },
+		{ "CainMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[11]), NULL },
+		{ "CainMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[11]), NULL },
+		{ "HalbuMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[12]), NULL },
+		{ "HalbuMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[12]), NULL },
+		{ "HalbuMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[12]), NULL },
+		{ "HalbuMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[12]), NULL },
+		{ "HalbuMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[12]), NULL },
+		{ "JamellaMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[13]), NULL },
+		{ "JamellaMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[13]), NULL },
+		{ "JamellaMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[13]), NULL },
+		{ "JamellaMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[13]), NULL },
+		{ "JamellaMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[13]), NULL },
+		{ "MalahMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[14]), NULL },
+		{ "MalahMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[14]), NULL },
+		{ "MalahMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[14]), NULL },
+		{ "MalahMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[14]), NULL },
+		{ "MalahMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[14]), NULL },
+		{ "LarzukMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[15]), NULL },
+		{ "LarzukMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[15]), NULL },
+		{ "LarzukMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[15]), NULL },
+		{ "LarzukMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[15]), NULL },
+		{ "LarzukMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[15]), NULL },
+		{ "DrehyaMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[16]), NULL },
+		{ "DrehyaMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[16]), NULL },
+		{ "DrehyaMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[16]), NULL },
+		{ "DrehyaMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[16]), NULL },
+		{ "DrehyaMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[16]), NULL },
+		{ "Transmogrify", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, Transmogrify), NULL },
+		{ "TMogType", EXCEL_TYPE_CODE, 0, offsetof(ITEMSTXT, TMogType), NULL },
+		{ "TMogMin", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, TMogMin), NULL },
+		{ "TMogMax", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, TMogMax), NULL },
+		{ "Transform", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Transform), NULL },
+		{ "InvTrans", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, InvTrans), NULL },
+		{ "NightmareUpgrade", EXCEL_TYPE_CODE, 0, offsetof(ITEMSTXT, NightmareUpgrade), NULL },
+		{ "HellUpgrade", EXCEL_TYPE_CODE, 0, offsetof(ITEMSTXT, HellUpgrade), NULL },
+		{ "PermStoreItem", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, PermStoreItem), NULL },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
-	int nWeapons;
-	int nArmor;
-	int nMisc;
-	int nItems;
 	PTITEMSTXT ptWeapons;
 	PTITEMSTXT ptArmor;
 	PTITEMSTXT ptMisc;
 	PTITEMSTXT ptItems;
-	PTITEMSTXT ptArmorStart;
 	PTITEMSTXT ptStats;
-	DWORD i;
+	int nOld;
+	int i;
 
-	ptWeapons = (PTITEMSTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer1, nBufferSize1, &nWeapons, sizeof(ITEMSTXT));
-	for (i = 0; i < (DWORD)nWeapons; i++)
-	{
-		ptStats = &ptWeapons[i];
-		ItemTblsSetName(ptStats);
-		ItemTblsSetWeaponGroup(ptStats);
-	}
-	ptArmor = (PTITEMSTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer2, nBufferSize2, &nArmor, sizeof(ITEMSTXT));
-	for (i = 0; i < (DWORD)nArmor; i++)
-	{
-		ptStats = &ptArmor[i];
-		ItemTblsSetName(ptStats);
-	}
-	ptMisc = (PTITEMSTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer3, nBufferSize3, &nMisc, sizeof(ITEMSTXT));
-	for (i = 0; i < (DWORD)nMisc; i++)
-	{
-		ptStats = &ptMisc[i];
-		ItemTblsSetName(ptStats);
-		ItemTblsSetSpellOffset(ptStats);
-		ItemTblsSetGemOffset(ptStats);
-	}
-
-	nItems = nWeapons + nArmor + nMisc;
-#line 857
-	ptItems = (PTITEMSTXT)D2ALLOCPOOL(NULL, nItems * sizeof(ITEMSTXT));
-	memcpy(ptItems, ptWeapons, nWeapons * sizeof(ITEMSTXT));
-	ptStats = &ptItems[nWeapons];
-	ptArmorStart = ptStats;
-	memcpy(ptStats, ptArmor, nArmor * sizeof(ITEMSTXT));
-	ptStats += nArmor;
-	memcpy(ptStats, ptMisc, nMisc * sizeof(ITEMSTXT));
+	ptWeapons = (PTITEMSTXT)DataTblsAllocAndTokenize(hArchive, "weapons", tDesc, &sgtItemStatsDataTblDesc.nWeapons, sizeof(ITEMSTXT));
+	ptArmor = (PTITEMSTXT)DataTblsAllocAndTokenize(hArchive, "armor", tDesc, &sgtItemStatsDataTblDesc.nArmor, sizeof(ITEMSTXT));
+	ptMisc = (PTITEMSTXT)DataTblsAllocAndTokenize(hArchive, "misc", tDesc, &sgtItemStatsDataTblDesc.nMisc, sizeof(ITEMSTXT));
+	sgtItemStatsDataTblDesc.nSize = sgtItemStatsDataTblDesc.nWeapons + sgtItemStatsDataTblDesc.nMisc + sgtItemStatsDataTblDesc.nArmor;
+#line 647
+	sgtItemStatsDataTblDesc.ptItemStats = (PTITEMSTXT)D2ALLOCPOOL(NULL, sgtItemStatsDataTblDesc.nSize * sizeof(ITEMSTXT));
+	ptItems = sgtItemStatsDataTblDesc.ptItemStats;
+	sgtItemStatsDataTblDesc.ptWeaponsStart = ptItems;
+	memcpy(ptItems, ptWeapons, sgtItemStatsDataTblDesc.nWeapons * sizeof(ITEMSTXT));
+	ptStats = &ptItems[sgtItemStatsDataTblDesc.nWeapons];
+	sgtItemStatsDataTblDesc.ptArmorStart = ptStats;
+	memcpy(ptStats, ptArmor, sgtItemStatsDataTblDesc.nArmor * sizeof(ITEMSTXT));
+	ptStats += sgtItemStatsDataTblDesc.nArmor;
+	sgtItemStatsDataTblDesc.ptMiscStart = ptStats;
+	memcpy(ptStats, ptMisc, sgtItemStatsDataTblDesc.nMisc * sizeof(ITEMSTXT));
 	DataTblsFreeBlock(ptWeapons);
 	DataTblsFreeBlock(ptArmor);
 	DataTblsFreeBlock(ptMisc);
-	sgtItemStatsDataTblDesc.nSize = nItems;
-	sgtItemStatsDataTblDesc.ptItemStats = ptItems;
-	sgtItemStatsDataTblDesc.ptWeaponsStart = ptItems;
-	sgtItemStatsDataTblDesc.ptArmorStart = ptArmorStart;
-	sgtItemStatsDataTblDesc.ptMiscStart = ptStats;
-	for (i = 0; i < (DWORD)sgtItemStatsDataTblDesc.nSize; i++)
+#line 670
+	sgtItemStatsDataTblDesc.pwIndexOldToCurrent = (WORD *)D2ALLOCPOOL(NULL, sgtItemStatsDataTblDesc.nSize * sizeof(WORD));
+	memset(sgtItemStatsDataTblDesc.pwIndexOldToCurrent, 0, sgtItemStatsDataTblDesc.nSize * sizeof(WORD));
+	nOld = 0;
+	for (i = 0, ptStats = sgtItemStatsDataTblDesc.ptItemStats; i < sgtItemStatsDataTblDesc.nSize; ptStats++, i++)
+	{
+		if (ptStats->version == 0)
+			sgtItemStatsDataTblDesc.pwIndexOldToCurrent[nOld++] = (WORD)i;
+	}
+	for (i = 0; i < sgtItemStatsDataTblDesc.nSize; i++)
+		ItemTblsSetName(i);
+	for (i = 0; i < sgtItemStatsDataTblDesc.nMisc; i++)
+	{
+		ItemTblsSetSpellOffset(&sgtItemStatsDataTblDesc.ptMiscStart[i]);
+		ItemTblsSetGemOffset(&sgtItemStatsDataTblDesc.ptMiscStart[i]);
+	}
+	for (i = 0; i < sgtItemStatsDataTblDesc.nSize; i++)
 		ItemTblsAddCodeNode(i);
-	return sgtItemStatsDataTblDesc.nSize;
 }
 
-static void __fastcall ItemTblsFreeCodeNode(PTITEMCODENODE ptNode);
+static __inline void __fastcall ItemTblsFreeCodeNode(PTITEMCODENODE ptNode);
 
 void __fastcall ItemTblsFreeItems(void)
 {
@@ -530,8 +499,13 @@ void __fastcall ItemTblsFreeItems(void)
 	gptItemCodeTree = NULL;
 	if (ptStats)
 	{
-#line 907
+#line 726
 		D2FREEPOOL(NULL, ptStats);
+	}
+	if (sgtItemStatsDataTblDesc.pwIndexOldToCurrent)
+	{
+#line 729
+		D2FREEPOOL(NULL, sgtItemStatsDataTblDesc.pwIndexOldToCurrent);
 	}
 	sgtItemStatsDataTblDesc.ptItemStats = NULL;
 }
@@ -541,23 +515,24 @@ ITEMSTATSDATATBLDESC * __fastcall ItemTblsGetItemStatsDesc(void)
 	return &sgtItemStatsDataTblDesc;
 }
 
-DWORD __stdcall ItemTblsGetItemIndex(DWORD nIndex)
+DWORD __stdcall ItemTblsGetItemIndex(int nIndex)
 {
-	return nIndex;
+#line 747
+	D2ASSERT(nIndex < (int) sgtItemStatsDataTblDesc.nSize);
+#line 748
+	D2ASSERT(nIndex >= 0);
+#line 749
+	D2ASSERT(sgtItemStatsDataTblDesc.pwIndexOldToCurrent);
+	return sgtItemStatsDataTblDesc.pwIndexOldToCurrent[nIndex];
 }
 
 PTITEMSTXT __stdcall ItemTblsGetItemStats(DWORD nIndex)
 {
-	PTITEMSTXT ptStats;
-
-	if (nIndex >= (DWORD)sgtItemStatsDataTblDesc.nSize)
+	if ((int)nIndex >= sgtItemStatsDataTblDesc.nSize)
 		return NULL;
-#line 948
+#line 762
 	D2ASSERT(sgtItemStatsDataTblDesc.ptItemStats);
-	ptStats = sgtItemStatsDataTblDesc.ptItemStats + nIndex;
-#line 949
-	D2ASSERT((sgtItemStatsDataTblDesc.ptItemStats + nIndex));
-	return ptStats;
+	return &sgtItemStatsDataTblDesc.ptItemStats[nIndex];
 }
 
 PTITEMSTXT __stdcall ItemTblsFindItemByCode(DWORD dwCode, int *pnIndex)
@@ -571,16 +546,19 @@ PTITEMSTXT __stdcall ItemTblsFindItemByCode(DWORD dwCode, int *pnIndex)
 		if (dwCode == ptNode->dwCode)
 		{
 			ptStats = ptNode->ptItemStats;
-			if (!ptStats)
-				return NULL;
-			*pnIndex = ptStats - sgtItemStatsDataTblDesc.ptItemStats;
-			return ptStats;
+			if (ptStats)
+			{
+				*pnIndex = ptStats - sgtItemStatsDataTblDesc.ptItemStats;
+				return ptStats;
+			}
+			break;
 		}
 		if (dwCode < ptNode->dwCode)
 			ptNode = ptNode->ptLower;
 		else if (dwCode > ptNode->dwCode)
 			ptNode = ptNode->ptHigher;
 	}
+	*pnIndex = 0;
 	return NULL;
 }
 
@@ -607,111 +585,105 @@ int __stdcall ItemTblsFindItemIndexByCode(DWORD dwCode)
 	return -1;
 }
 
-void __fastcall ItemTblsLoadMagicAffixes(void *pBuffer1, int nBufferSize1, void *pBuffer2, int nBufferSize2)
+void __fastcall ItemTblsLoadMagicAffixes(HD2ARCHIVE hArchive)
 {
 	EXCELCOLDESC tDesc[] =
 	{
-		{ "nummods", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, nummods) },
-		{ "mod1code", EXCEL_TYPE_STRING, 4, offsetof(MAGICAFFIXTXT, mod[0].code) },
-		{ "mod1offset", EXCEL_TYPE_DWORD, 0, offsetof(MAGICAFFIXTXT, mod[0].nModOffset) },
-		{ "mod1min", EXCEL_TYPE_DWORD, 0, offsetof(MAGICAFFIXTXT, mod[0].min) },
-		{ "mod1max", EXCEL_TYPE_DWORD, 0, offsetof(MAGICAFFIXTXT, mod[0].max) },
-		{ "mod2code", EXCEL_TYPE_STRING, 4, offsetof(MAGICAFFIXTXT, mod[1].code) },
-		{ "mod2offset", EXCEL_TYPE_DWORD, 0, offsetof(MAGICAFFIXTXT, mod[1].nModOffset) },
-		{ "mod2min", EXCEL_TYPE_DWORD, 0, offsetof(MAGICAFFIXTXT, mod[1].min) },
-		{ "mod2max", EXCEL_TYPE_DWORD, 0, offsetof(MAGICAFFIXTXT, mod[1].max) },
-		{ "mod3code", EXCEL_TYPE_STRING, 4, offsetof(MAGICAFFIXTXT, mod[2].code) },
-		{ "mod3offset", EXCEL_TYPE_DWORD, 0, offsetof(MAGICAFFIXTXT, mod[2].nModOffset) },
-		{ "mod3min", EXCEL_TYPE_DWORD, 0, offsetof(MAGICAFFIXTXT, mod[2].min) },
-		{ "mod3max", EXCEL_TYPE_DWORD, 0, offsetof(MAGICAFFIXTXT, mod[2].max) },
-		{ "transform", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, transform) },
-		{ "transformcolor", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, transformcolor) },
-		{ "Armor", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, Armor) },
-		{ "Weapon", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, Weapon) },
-		{ "Shield", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, Shield) },
-		{ "Scepter", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, Scepter) },
-		{ "Wand", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, Wand) },
-		{ "Staff", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, Staff) },
-		{ "Bow", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, Bow) },
-		{ "Boots", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, Boots) },
-		{ "Gloves", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, Gloves) },
-		{ "Belt", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, Belt) },
-		{ "Ring", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, Ring) },
-		{ "Amulet", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, Amulet) },
-		{ "divide", EXCEL_TYPE_DWORD, 0, offsetof(MAGICAFFIXTXT, divide) },
-		{ "multiply", EXCEL_TYPE_DWORD, 0, offsetof(MAGICAFFIXTXT, multiply) },
-		{ "add", EXCEL_TYPE_DWORD, 0, offsetof(MAGICAFFIXTXT, add) },
-		{ "name", EXCEL_TYPE_STRING, 31, offsetof(MAGICAFFIXTXT, name) },
-		{ "spawnable", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, spawnable) },
-		{ "level", EXCEL_TYPE_DWORD, 0, offsetof(MAGICAFFIXTXT, level) },
-		{ "group", EXCEL_TYPE_DWORD, 0, offsetof(MAGICAFFIXTXT, group) },
-		{ "end", EXCEL_TYPE_END, 0, 0 },
+		{ "name", EXCEL_TYPE_STRING, 31, offsetof(MAGICAFFIXTXT, name), NULL },
+		{ "spawnable", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, spawnable), NULL },
+		{ "level", EXCEL_TYPE_DWORD, 0, offsetof(MAGICAFFIXTXT, level), NULL },
+		{ "group", EXCEL_TYPE_DWORD, 0, offsetof(MAGICAFFIXTXT, group), NULL },
+		{ "version", EXCEL_TYPE_WORD, 0, offsetof(MAGICAFFIXTXT, version), NULL },
+		{ "nummods", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, nummods), NULL },
+		{ "mod1code", EXCEL_TYPE_STRING, 4, offsetof(MAGICAFFIXTXT, mod[0].code), NULL },
+		{ "mod2code", EXCEL_TYPE_STRING, 4, offsetof(MAGICAFFIXTXT, mod[1].code), NULL },
+		{ "mod3code", EXCEL_TYPE_STRING, 4, offsetof(MAGICAFFIXTXT, mod[2].code), NULL },
+		{ "Armor", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, Armor), NULL },
+		{ "Weapon", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, Weapon), NULL },
+		{ "Shield", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, Shield), NULL },
+		{ "Scepter", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, Scepter), NULL },
+		{ "Wand", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, Wand), NULL },
+		{ "Staff", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, Staff), NULL },
+		{ "Bow", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, Bow), NULL },
+		{ "Boots", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, Boots), NULL },
+		{ "Gloves", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, Gloves), NULL },
+		{ "Belt", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, Belt), NULL },
+		{ "Ring", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, Ring), NULL },
+		{ "Amulet", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, Amulet), NULL },
+		{ "mod1param", EXCEL_TYPE_DWORD, 0, offsetof(MAGICAFFIXTXT, mod[0].param), NULL },
+		{ "mod1min", EXCEL_TYPE_DWORD, 0, offsetof(MAGICAFFIXTXT, mod[0].min), NULL },
+		{ "mod1max", EXCEL_TYPE_DWORD, 0, offsetof(MAGICAFFIXTXT, mod[0].max), NULL },
+		{ "mod2param", EXCEL_TYPE_DWORD, 0, offsetof(MAGICAFFIXTXT, mod[1].param), NULL },
+		{ "mod2min", EXCEL_TYPE_DWORD, 0, offsetof(MAGICAFFIXTXT, mod[1].min), NULL },
+		{ "mod2max", EXCEL_TYPE_DWORD, 0, offsetof(MAGICAFFIXTXT, mod[1].max), NULL },
+		{ "mod3param", EXCEL_TYPE_DWORD, 0, offsetof(MAGICAFFIXTXT, mod[2].param), NULL },
+		{ "mod3min", EXCEL_TYPE_DWORD, 0, offsetof(MAGICAFFIXTXT, mod[2].min), NULL },
+		{ "mod3max", EXCEL_TYPE_DWORD, 0, offsetof(MAGICAFFIXTXT, mod[2].max), NULL },
+		{ "transform", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, transform), NULL },
+		{ "transformcolor", EXCEL_TYPE_BYTE, 0, offsetof(MAGICAFFIXTXT, transformcolor), NULL },
+		{ "divide", EXCEL_TYPE_DWORD, 0, offsetof(MAGICAFFIXTXT, divide), NULL },
+		{ "multiply", EXCEL_TYPE_DWORD, 0, offsetof(MAGICAFFIXTXT, multiply), NULL },
+		{ "add", EXCEL_TYPE_DWORD, 0, offsetof(MAGICAFFIXTXT, add), NULL },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
+
 	int nSuffixes;
 	int nPrefixes;
-	int nRows;
 	PTMAGICAFFIXTXT ptSuffixes;
 	PTMAGICAFFIXTXT ptPrefixes;
-	PTMAGICAFFIXTXT ptItemMods;
-	PTMAGICAFFIXTXT ptPrefixStart;
+	PTMAGICAFFIXTXT ptMods;
+	PTITEMMODTXT ptMod;
 	void *pString;
-	DWORD i;
+	int i;
+	DWORD j;
 
-	ptSuffixes = (PTMAGICAFFIXTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer1, nBufferSize1, &nSuffixes, sizeof(MAGICAFFIXTXT));
-	pString = NULL;
-	for (i = 0; i < (DWORD)nSuffixes; i++)
-	{
-		ptSuffixes[i].wNameString = D2LangStrGetStringIndexByKey(ptSuffixes[i].name, &pString);
-		ItemTblsResolveMagicMods(&ptSuffixes[i]);
-	}
-	ptPrefixes = (PTMAGICAFFIXTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer2, nBufferSize2, &nPrefixes, sizeof(MAGICAFFIXTXT));
-	for (i = 0; i < (DWORD)nPrefixes; i++)
-	{
-		ptPrefixes[i].wNameString = D2LangStrGetStringIndexByKey(ptPrefixes[i].name, &pString);
-		ItemTblsResolveMagicMods(&ptPrefixes[i]);
-	}
-	nRows = nPrefixes + nSuffixes;
-#line 1111
-	ptItemMods = (PTMAGICAFFIXTXT)D2ALLOCPOOL(NULL, nRows * sizeof(MAGICAFFIXTXT));
-	memcpy(ptItemMods, ptSuffixes, nSuffixes * sizeof(MAGICAFFIXTXT));
-	ptPrefixStart = &ptItemMods[nSuffixes];
-	memcpy(ptPrefixStart, ptPrefixes, nPrefixes * sizeof(MAGICAFFIXTXT));
+	ptSuffixes = (PTMAGICAFFIXTXT)DataTblsAllocAndTokenize(hArchive, "magicsuffix", tDesc, &nSuffixes, sizeof(MAGICAFFIXTXT));
+	ptPrefixes = (PTMAGICAFFIXTXT)DataTblsAllocAndTokenize(hArchive, "magicprefix", tDesc, &nPrefixes, sizeof(MAGICAFFIXTXT));
+	sgtMagicItemModsDataTblDesc.nSize = nPrefixes + nSuffixes;
+#line 934
+	sgtMagicItemModsDataTblDesc.ptItemMods = (PTMAGICAFFIXTXT)D2ALLOCPOOL(NULL, sgtMagicItemModsDataTblDesc.nSize * sizeof(MAGICAFFIXTXT));
+	sgtMagicItemModsDataTblDesc.ptSuffixes = sgtMagicItemModsDataTblDesc.ptItemMods;
+	memcpy(sgtMagicItemModsDataTblDesc.ptSuffixes, ptSuffixes, nSuffixes * sizeof(MAGICAFFIXTXT));
+	sgtMagicItemModsDataTblDesc.ptPrefixes = &sgtMagicItemModsDataTblDesc.ptSuffixes[nSuffixes];
+	memcpy(sgtMagicItemModsDataTblDesc.ptPrefixes, ptPrefixes, nPrefixes * sizeof(MAGICAFFIXTXT));
 	DataTblsFreeBlock(ptSuffixes);
 	DataTblsFreeBlock(ptPrefixes);
-	sgtMagicItemModsDataTblDesc.nSize = nRows;
-	sgtMagicItemModsDataTblDesc.ptItemMods = ptItemMods;
-	sgtMagicItemModsDataTblDesc.ptSuffixes = ptItemMods;
-	sgtMagicItemModsDataTblDesc.ptPrefixes = ptPrefixStart;
+	pString = NULL;
+	for (i = 0; i < sgtMagicItemModsDataTblDesc.nSize; i++)
+		sgtMagicItemModsDataTblDesc.ptItemMods[i].wNameString = D2LangStrGetStringIndexByKey(sgtMagicItemModsDataTblDesc.ptItemMods[i].name, &pString);
+	for (i = 0; i < sgtMagicItemModsDataTblDesc.nSize; i++)
+	{
+		ptMods = &sgtMagicItemModsDataTblDesc.ptItemMods[i];
+#line 850
+		D2ASSERT(ptMods);
+		ptMod = ptMods->mod;
+		for (j = 0; j < ptMods->nummods; j++, ptMod++)
+			ItemTblsResolveMagicMods(ptMod);
+	}
 }
 
-static void __fastcall ItemTblsResolveMagicMods(PTMAGICAFFIXTXT ptMods)
+static void __fastcall ItemTblsResolveMagicMods(PTITEMMODTXT ptProperty)
 {
-	PTITEMMODTXT ptMod;
 	BOOL fFound;
-	DWORD j;
 	DWORD k;
 
-#line 991
-	D2ASSERT(ptMods);
-	for (j = 0; j < ptMods->nummods; j++)
+#line 826
+	D2ASSERT(ptProperty);
+	ptProperty->nModOffset = -1;
+	fFound = FALSE;
+	for (k = 0; k < (DWORD)sgnItemModCodes; k++)
 	{
-		ptMod = &ptMods->mod[j];
-		ptMod->nModOffset = -1;
-		fFound = FALSE;
-		for (k = 0; k < (DWORD)sgnItemModCodes; k++)
+		if (_stricmp(ptProperty->code, sgtItemModCodes[k].pszCode) == 0)
 		{
-			if (!stricmp(ptMod->code, sgtItemModCodes[k].pszCode))
-			{
-				ptMod->nModOffset = sgtItemModCodes[k].nModOffset;
-				fFound = TRUE;
-				break;
-			}
+			ptProperty->nModOffset = sgtItemModCodes[k].nModOffset;
+			fFound = TRUE;
+			break;
 		}
-		if (ptMod->code[0])
-		{
-#line 1006
-			D2ASSERT(fFound);
-		}
+	}
+	if (ptProperty->code[0] != '\0' && fFound == FALSE)
+	{
+#line 839
+		D2ASSERT(fFound);
 	}
 }
 
@@ -719,7 +691,7 @@ void __fastcall ItemTblsFreeMagicAffixes(void)
 {
 	if (sgtMagicItemModsDataTblDesc.ptItemMods)
 	{
-#line 1136
+#line 962
 		D2FREEPOOL(NULL, sgtMagicItemModsDataTblDesc.ptItemMods);
 	}
 	sgtMagicItemModsDataTblDesc.ptItemMods = NULL;
@@ -736,78 +708,71 @@ PTMAGICAFFIXTXT __stdcall ItemTblsGetMagicAffix(int nIndex)
 
 	if (nIndex < sgtMagicItemModsDataTblDesc.nSize && nIndex != -1)
 	{
-#line 1156
+#line 982
 		D2ASSERT(sgtMagicItemModsDataTblDesc.ptItemMods);
 		ptRow = sgtMagicItemModsDataTblDesc.ptItemMods + nIndex;
-#line 1157
+#line 983
 		D2ASSERT((sgtMagicItemModsDataTblDesc.ptItemMods + nIndex));
 		return ptRow;
 	}
 	return NULL;
 }
 
-void __fastcall ItemTblsLoadRareAffixes(void *pBuffer1, int nBufferSize1, void *pBuffer2, int nBufferSize2)
+void __fastcall ItemTblsLoadRareAffixes(HD2ARCHIVE hArchive)
 {
 	EXCELCOLDESC tDesc[] =
 	{
-		{ "Armor", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Armor) },
-		{ "Helm", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Helm) },
-		{ "Shield", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Shield) },
-		{ "Sword", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Sword) },
-		{ "Axe", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Axe) },
-		{ "Mace", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Mace) },
-		{ "Spear", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Spear) },
-		{ "Scepter", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Scepter) },
-		{ "Wand", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Wand) },
-		{ "Staff", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Staff) },
-		{ "Bow", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Bow) },
-		{ "Boots", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Boots) },
-		{ "Gloves", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Gloves) },
-		{ "Belt", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Belt) },
-		{ "Ring", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Ring) },
-		{ "Amulet", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Amulet) },
-		{ "divide", EXCEL_TYPE_DWORD, 0, offsetof(RAREAFFIXTXT, divide) },
-		{ "multiply", EXCEL_TYPE_DWORD, 0, offsetof(RAREAFFIXTXT, multiply) },
-		{ "add", EXCEL_TYPE_DWORD, 0, offsetof(RAREAFFIXTXT, add) },
-		{ "name", EXCEL_TYPE_STRING, 31, offsetof(RAREAFFIXTXT, name) },
-		{ "end", EXCEL_TYPE_END, 0, 0 },
+		{ "Armor", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Armor), NULL },
+		{ "Helm", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Helm), NULL },
+		{ "Shield", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Shield), NULL },
+		{ "Sword", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Sword), NULL },
+		{ "Axe", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Axe), NULL },
+		{ "Mace", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Mace), NULL },
+		{ "Spear", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Spear), NULL },
+		{ "Scepter", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Scepter), NULL },
+		{ "Wand", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Wand), NULL },
+		{ "Staff", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Staff), NULL },
+		{ "Bow", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Bow), NULL },
+		{ "Boots", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Boots), NULL },
+		{ "Gloves", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Gloves), NULL },
+		{ "Belt", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Belt), NULL },
+		{ "Ring", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Ring), NULL },
+		{ "Amulet", EXCEL_TYPE_BYTE, 0, offsetof(RAREAFFIXTXT, Amulet), NULL },
+		{ "divide", EXCEL_TYPE_DWORD, 0, offsetof(RAREAFFIXTXT, divide), NULL },
+		{ "multiply", EXCEL_TYPE_DWORD, 0, offsetof(RAREAFFIXTXT, multiply), NULL },
+		{ "add", EXCEL_TYPE_DWORD, 0, offsetof(RAREAFFIXTXT, add), NULL },
+		{ "name", EXCEL_TYPE_STRING, 31, offsetof(RAREAFFIXTXT, name), NULL },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
+
 	int nSuffixes;
 	int nPrefixes;
-	int nRows;
 	PTRAREAFFIXTXT ptSuffixes;
 	PTRAREAFFIXTXT ptPrefixes;
-	PTRAREAFFIXTXT ptItemMods;
-	PTRAREAFFIXTXT ptPrefixStart;
 	void *pString;
-	DWORD i;
+	int i;
 
-	ptSuffixes = (PTRAREAFFIXTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer1, nBufferSize1, &nSuffixes, sizeof(RAREAFFIXTXT));
-	pString = NULL;
-	for (i = 0; i < (DWORD)nSuffixes; i++)
-		ptSuffixes[i].wNameString = D2LangStrGetStringIndexByKey(ptSuffixes[i].name, &pString);
-	ptPrefixes = (PTRAREAFFIXTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer2, nBufferSize2, &nPrefixes, sizeof(RAREAFFIXTXT));
-	for (i = 0; i < (DWORD)nPrefixes; i++)
-		ptPrefixes[i].wNameString = D2LangStrGetStringIndexByKey(ptPrefixes[i].name, &pString);
-	nRows = nSuffixes + nPrefixes;
-#line 1238
-	ptItemMods = (PTRAREAFFIXTXT)D2ALLOCPOOL(NULL, nRows * sizeof(RAREAFFIXTXT));
-	memcpy(ptItemMods, ptSuffixes, nSuffixes * sizeof(RAREAFFIXTXT));
-	ptPrefixStart = &ptItemMods[nSuffixes];
-	memcpy(ptPrefixStart, ptPrefixes, nPrefixes * sizeof(RAREAFFIXTXT));
+	ptSuffixes = (PTRAREAFFIXTXT)DataTblsAllocAndTokenize(hArchive, "raresuffix", tDesc, &nSuffixes, sizeof(RAREAFFIXTXT));
+	ptPrefixes = (PTRAREAFFIXTXT)DataTblsAllocAndTokenize(hArchive, "rareprefix", tDesc, &nPrefixes, sizeof(RAREAFFIXTXT));
+	sgtRareItemModsDataTblDesc.nSize = nSuffixes + nPrefixes;
+#line 1030
+	sgtRareItemModsDataTblDesc.ptItemMods = (PTRAREAFFIXTXT)D2ALLOCPOOL(NULL, sgtRareItemModsDataTblDesc.nSize * sizeof(RAREAFFIXTXT));
+	sgtRareItemModsDataTblDesc.ptSuffixes = sgtRareItemModsDataTblDesc.ptItemMods;
+	memcpy(sgtRareItemModsDataTblDesc.ptSuffixes, ptSuffixes, nSuffixes * sizeof(RAREAFFIXTXT));
+	sgtRareItemModsDataTblDesc.ptPrefixes = &sgtRareItemModsDataTblDesc.ptSuffixes[nSuffixes];
+	memcpy(sgtRareItemModsDataTblDesc.ptPrefixes, ptPrefixes, nPrefixes * sizeof(RAREAFFIXTXT));
 	DataTblsFreeBlock(ptSuffixes);
 	DataTblsFreeBlock(ptPrefixes);
-	sgtRareItemModsDataTblDesc.ptItemMods = ptItemMods;
-	sgtRareItemModsDataTblDesc.ptSuffixes = ptItemMods;
-	sgtRareItemModsDataTblDesc.ptPrefixes = ptPrefixStart;
-	sgtRareItemModsDataTblDesc.nSize = nRows;
+	pString = NULL;
+	for (i = 0; i < sgtRareItemModsDataTblDesc.nSize; i++)
+		sgtRareItemModsDataTblDesc.ptItemMods[i].wNameString = D2LangStrGetStringIndexByKey(sgtRareItemModsDataTblDesc.ptItemMods[i].name, &pString);
 }
 
 void __fastcall ItemTblsFreeRareAffixes(void)
 {
 	if (sgtRareItemModsDataTblDesc.ptItemMods)
 	{
-#line 1263
+#line 1053
 		D2FREEPOOL(NULL, sgtRareItemModsDataTblDesc.ptItemMods);
 	}
 	sgtRareItemModsDataTblDesc.ptItemMods = NULL;
@@ -824,102 +789,90 @@ PTRAREAFFIXTXT __stdcall ItemTblsGetRareAffix(int nIndex)
 
 	if (nIndex < sgtRareItemModsDataTblDesc.nSize && nIndex != -1)
 	{
-#line 1283
+#line 1073
 		D2ASSERT(sgtRareItemModsDataTblDesc.ptItemMods);
 		ptRow = sgtRareItemModsDataTblDesc.ptItemMods + nIndex;
-#line 1284
+#line 1074
 		D2ASSERT((sgtRareItemModsDataTblDesc.ptItemMods + nIndex));
 		return ptRow;
 	}
 	return NULL;
 }
 
-int __fastcall ItemTblsLoadUniqueItems(void *pBuffer, int nBufferSize)
+void __fastcall ItemTblsLoadUniqueItems(HD2ARCHIVE hArchive)
 {
+	PTUNIQUEITEMSTXT ptMods;
 	EXCELCOLDESC tDesc[] =
 	{
-		{ "code", EXCEL_TYPE_CODE, 0, offsetof(UNIQUEITEMSTXT, code) },
-		{ "name", EXCEL_TYPE_STRING, 31, offsetof(UNIQUEITEMSTXT, name) },
-		{ "beta", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUEITEMSTXT, beta) },
-		{ "level", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, level) },
-		{ "transform", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUEITEMSTXT, transform) },
-		{ "invtransform", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUEITEMSTXT, invtransform) },
-		{ "transformcolor", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUEITEMSTXT, transformcolor) },
-		{ "nummods", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUEITEMSTXT, nummods) },
-		{ "itemmod1code", EXCEL_TYPE_STRING, 4, offsetof(UNIQUEITEMSTXT, itemmod[0].code) },
-		{ "itemmod1min", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[0].min) },
-		{ "itemmod1max", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[0].max) },
-		{ "itemmod2code", EXCEL_TYPE_STRING, 4, offsetof(UNIQUEITEMSTXT, itemmod[1].code) },
-		{ "itemmod2min", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[1].min) },
-		{ "itemmod2max", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[1].max) },
-		{ "itemmod3code", EXCEL_TYPE_STRING, 4, offsetof(UNIQUEITEMSTXT, itemmod[2].code) },
-		{ "itemmod3min", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[2].min) },
-		{ "itemmod3max", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[2].max) },
-		{ "itemmod4code", EXCEL_TYPE_STRING, 4, offsetof(UNIQUEITEMSTXT, itemmod[3].code) },
-		{ "itemmod4min", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[3].min) },
-		{ "itemmod4max", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[3].max) },
-		{ "itemmod5code", EXCEL_TYPE_STRING, 4, offsetof(UNIQUEITEMSTXT, itemmod[4].code) },
-		{ "itemmod5min", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[4].min) },
-		{ "itemmod5max", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[4].max) },
-		{ "itemmod6code", EXCEL_TYPE_STRING, 4, offsetof(UNIQUEITEMSTXT, itemmod[5].code) },
-		{ "itemmod6min", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[5].min) },
-		{ "itemmod6max", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[5].max) },
-		{ "itemmod7code", EXCEL_TYPE_STRING, 4, offsetof(UNIQUEITEMSTXT, itemmod[6].code) },
-		{ "itemmod7min", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[6].min) },
-		{ "itemmod7max", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[6].max) },
-		{ "itemmod8code", EXCEL_TYPE_STRING, 4, offsetof(UNIQUEITEMSTXT, itemmod[7].code) },
-		{ "itemmod8min", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[7].min) },
-		{ "itemmod8max", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[7].max) },
-		{ "itemmod9code", EXCEL_TYPE_STRING, 4, offsetof(UNIQUEITEMSTXT, itemmod[8].code) },
-		{ "itemmod9min", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[8].min) },
-		{ "itemmod9max", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[8].max) },
-		{ "itemmod10code", EXCEL_TYPE_STRING, 4, offsetof(UNIQUEITEMSTXT, itemmod[9].code) },
-		{ "itemmod10min", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[9].min) },
-		{ "itemmod10max", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[9].max) },
-		{ "end", EXCEL_TYPE_END, 0, 0 },
+		{ "code", EXCEL_TYPE_CODE, 0, offsetof(UNIQUEITEMSTXT, code), NULL },
+		{ "name", EXCEL_TYPE_STRING, 31, offsetof(UNIQUEITEMSTXT, name), NULL },
+		{ "version", EXCEL_TYPE_WORD, 0, offsetof(UNIQUEITEMSTXT, version), NULL },
+		{ "beta", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUEITEMSTXT, beta), NULL },
+		{ "level", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, level), NULL },
+		{ "transform", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUEITEMSTXT, transform), NULL },
+		{ "invtransform", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUEITEMSTXT, invtransform), NULL },
+		{ "transformcolor", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUEITEMSTXT, transformcolor), NULL },
+		{ "nummods", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUEITEMSTXT, nummods), NULL },
+		{ "itemmod1code", EXCEL_TYPE_STRING, 4, offsetof(UNIQUEITEMSTXT, itemmod[0].code), NULL },
+		{ "itemmod2code", EXCEL_TYPE_STRING, 4, offsetof(UNIQUEITEMSTXT, itemmod[1].code), NULL },
+		{ "itemmod3code", EXCEL_TYPE_STRING, 4, offsetof(UNIQUEITEMSTXT, itemmod[2].code), NULL },
+		{ "itemmod4code", EXCEL_TYPE_STRING, 4, offsetof(UNIQUEITEMSTXT, itemmod[3].code), NULL },
+		{ "itemmod5code", EXCEL_TYPE_STRING, 4, offsetof(UNIQUEITEMSTXT, itemmod[4].code), NULL },
+		{ "itemmod6code", EXCEL_TYPE_STRING, 4, offsetof(UNIQUEITEMSTXT, itemmod[5].code), NULL },
+		{ "itemmod7code", EXCEL_TYPE_STRING, 4, offsetof(UNIQUEITEMSTXT, itemmod[6].code), NULL },
+		{ "itemmod8code", EXCEL_TYPE_STRING, 4, offsetof(UNIQUEITEMSTXT, itemmod[7].code), NULL },
+		{ "itemmod9code", EXCEL_TYPE_STRING, 4, offsetof(UNIQUEITEMSTXT, itemmod[8].code), NULL },
+		{ "itemmod10code", EXCEL_TYPE_STRING, 4, offsetof(UNIQUEITEMSTXT, itemmod[9].code), NULL },
+		{ "itemmod1param", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[0].param), NULL },
+		{ "itemmod1min", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[0].min), NULL },
+		{ "itemmod1max", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[0].max), NULL },
+		{ "itemmod2param", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[1].param), NULL },
+		{ "itemmod2min", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[1].min), NULL },
+		{ "itemmod2max", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[1].max), NULL },
+		{ "itemmod3param", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[2].param), NULL },
+		{ "itemmod3min", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[2].min), NULL },
+		{ "itemmod3max", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[2].max), NULL },
+		{ "itemmod4param", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[3].param), NULL },
+		{ "itemmod4min", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[3].min), NULL },
+		{ "itemmod4max", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[3].max), NULL },
+		{ "itemmod5param", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[4].param), NULL },
+		{ "itemmod5min", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[4].min), NULL },
+		{ "itemmod5max", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[4].max), NULL },
+		{ "itemmod6param", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[5].param), NULL },
+		{ "itemmod6min", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[5].min), NULL },
+		{ "itemmod6max", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[5].max), NULL },
+		{ "itemmod7param", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[6].param), NULL },
+		{ "itemmod7min", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[6].min), NULL },
+		{ "itemmod7max", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[6].max), NULL },
+		{ "itemmod8param", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[7].param), NULL },
+		{ "itemmod8min", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[7].min), NULL },
+		{ "itemmod8max", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[7].max), NULL },
+		{ "itemmod9param", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[8].param), NULL },
+		{ "itemmod9min", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[8].min), NULL },
+		{ "itemmod9max", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[8].max), NULL },
+		{ "itemmod10param", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[9].param), NULL },
+		{ "itemmod10min", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[9].min), NULL },
+		{ "itemmod10max", EXCEL_TYPE_DWORD, 0, offsetof(UNIQUEITEMSTXT, itemmod[9].max), NULL },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
-	int nRows;
-	PTUNIQUEITEMSTXT ptUniqueItems;
-	PTUNIQUEITEMSTXT ptMods;
-	PTITEMMODTXT ptMod;
-	BOOL fFound;
-	void *pString;
-	DWORD i;
-	DWORD j;
-	DWORD k;
 
-	ptUniqueItems = (PTUNIQUEITEMSTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nRows, sizeof(UNIQUEITEMSTXT));
+	PTITEMMODTXT ptMod;
+	void *pString;
+	int i;
+	DWORD j;
+
+	sgtUniqueItemModsDataTblDesc.ptItemMods = (PTUNIQUEITEMSTXT)DataTblsAllocAndTokenize(hArchive, "uniqueitems", tDesc, &sgtUniqueItemModsDataTblDesc.nSize, sizeof(UNIQUEITEMSTXT));
 	pString = NULL;
-	for (i = 0; i < (DWORD)nRows; i++)
+	for (i = 0; i < sgtUniqueItemModsDataTblDesc.nSize; i++)
 	{
-		ptUniqueItems[i].wNameString = D2LangStrGetStringIndexByKey(ptUniqueItems[i].name, &pString);
-		ptMods = &ptUniqueItems[i];
-#line 1293
+		sgtUniqueItemModsDataTblDesc.ptItemMods[i].wNameString = D2LangStrGetStringIndexByKey(sgtUniqueItemModsDataTblDesc.ptItemMods[i].name, &pString);
+		ptMods = &sgtUniqueItemModsDataTblDesc.ptItemMods[i];
+#line 1083
 		D2ASSERT(ptMods);
-		for (j = 0; j < ptMods->nummods; j++)
-		{
-			ptMod = &ptMods->itemmod[j];
-			ptMod->nModOffset = -1;
-			fFound = FALSE;
-			for (k = 0; k < (DWORD)sgnItemModCodes; k++)
-			{
-				if (!stricmp(ptMod->code, sgtItemModCodes[k].pszCode))
-				{
-					ptMod->nModOffset = sgtItemModCodes[k].nModOffset;
-					fFound = TRUE;
-					break;
-				}
-			}
-			if (ptMod->code[0])
-			{
-#line 1308
-				D2ASSERT(fFound);
-			}
-		}
+		ptMod = ptMods->itemmod;
+		for (j = 0; j < ptMods->nummods; j++, ptMod++)
+			ItemTblsResolveMagicMods(ptMod);
 	}
-	sgtUniqueItemModsDataTblDesc.ptItemMods = ptUniqueItems;
-	sgtUniqueItemModsDataTblDesc.nSize = nRows;
-	return nRows;
 }
 
 void __fastcall ItemTblsFreeUniqueItems(void)
@@ -938,165 +891,165 @@ PTUNIQUEITEMSTXT __stdcall ItemTblsGetUniqueItem(int nIndex)
 
 	if (nIndex < sgtUniqueItemModsDataTblDesc.nSize && nIndex != -1)
 	{
-#line 1413
+#line 1205
 		D2ASSERT(sgtUniqueItemModsDataTblDesc.ptItemMods);
 		ptRow = sgtUniqueItemModsDataTblDesc.ptItemMods + nIndex;
-#line 1414
+#line 1206
 		D2ASSERT((sgtUniqueItemModsDataTblDesc.ptItemMods + nIndex));
 		return ptRow;
 	}
 	return NULL;
 }
 
-PTSETITEMSTXT __fastcall ItemTblsLoadSetItems(void *pBuffer, int nBufferSize)
+void __fastcall ItemTblsLoadSetItems(HD2ARCHIVE hArchive)
 {
 	EXCELCOLDESC tDesc[] =
 	{
-		{ "name", EXCEL_TYPE_STRING, 95, offsetof(SETITEMSTXT, name) },
-		{ "prefix", EXCEL_TYPE_STRING, 31, offsetof(SETITEMSTXT, prefix) },
-		{ "numitems", EXCEL_TYPE_BYTE, 0, offsetof(SETITEMSTXT, numitems) },
-		{ "numproperties", EXCEL_TYPE_BYTE, 0, offsetof(SETITEMSTXT, numproperties) },
-		{ "level", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, level) },
-		{ "transform", EXCEL_TYPE_BYTE, 0, offsetof(SETITEMSTXT, transform) },
-		{ "transformcolor", EXCEL_TYPE_BYTE, 0, offsetof(SETITEMSTXT, transformcolor) },
-		{ "item1", EXCEL_TYPE_CODE, 0, offsetof(SETITEMSTXT, item1) },
-		{ "item1suffix", EXCEL_TYPE_STRING, 31, offsetof(SETITEMSTXT, item1suffix) },
-		{ "item2", EXCEL_TYPE_CODE, 0, offsetof(SETITEMSTXT, item2) },
-		{ "item2suffix", EXCEL_TYPE_STRING, 31, offsetof(SETITEMSTXT, item2suffix) },
-		{ "item3", EXCEL_TYPE_CODE, 0, offsetof(SETITEMSTXT, item3) },
-		{ "item3suffix", EXCEL_TYPE_STRING, 31, offsetof(SETITEMSTXT, item3suffix) },
-		{ "item4", EXCEL_TYPE_CODE, 0, offsetof(SETITEMSTXT, item4) },
-		{ "item4suffix", EXCEL_TYPE_STRING, 31, offsetof(SETITEMSTXT, item4suffix) },
-		{ "item5", EXCEL_TYPE_CODE, 0, offsetof(SETITEMSTXT, item5) },
-		{ "item5suffix", EXCEL_TYPE_STRING, 31, offsetof(SETITEMSTXT, item5suffix) },
-		{ "item6", EXCEL_TYPE_CODE, 0, offsetof(SETITEMSTXT, item6) },
-		{ "item6suffix", EXCEL_TYPE_STRING, 31, offsetof(SETITEMSTXT, item6suffix) },
-		{ "propertymod1code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[0].code) },
-		{ "propertymod1min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[0].min) },
-		{ "propertymod1max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[0].max) },
-		{ "propertymod2code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[1].code) },
-		{ "propertymod2min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[1].min) },
-		{ "propertymod2max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[1].max) },
-		{ "propertymod3code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[2].code) },
-		{ "propertymod3min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[2].min) },
-		{ "propertymod3max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[2].max) },
-		{ "propertymod4code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[3].code) },
-		{ "propertymod4min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[3].min) },
-		{ "propertymod4max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[3].max) },
-		{ "propertymod5code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[4].code) },
-		{ "propertymod5min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[4].min) },
-		{ "propertymod5max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[4].max) },
-		{ "propertymod6code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[5].code) },
-		{ "propertymod6min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[5].min) },
-		{ "propertymod6max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[5].max) },
-		{ "propertymod7code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[6].code) },
-		{ "propertymod7min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[6].min) },
-		{ "propertymod7max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[6].max) },
-		{ "propertymod8code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[7].code) },
-		{ "propertymod8min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[7].min) },
-		{ "propertymod8max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[7].max) },
-		{ "propertymod9code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[8].code) },
-		{ "propertymod9min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[8].min) },
-		{ "propertymod9max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[8].max) },
-		{ "propertymod10code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[9].code) },
-		{ "propertymod10min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[9].min) },
-		{ "propertymod10max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[9].max) },
-		{ "propertymod11code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[10].code) },
-		{ "propertymod11min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[10].min) },
-		{ "propertymod11max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[10].max) },
-		{ "propertymod12code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[11].code) },
-		{ "propertymod12min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[11].min) },
-		{ "propertymod12max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[11].max) },
-		{ "propertymod13code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[12].code) },
-		{ "propertymod13min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[12].min) },
-		{ "propertymod13max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[12].max) },
-		{ "propertymod14code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[13].code) },
-		{ "propertymod14min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[13].min) },
-		{ "propertymod14max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[13].max) },
-		{ "propertymod15code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[14].code) },
-		{ "propertymod15min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[14].min) },
-		{ "propertymod15max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[14].max) },
-		{ "propertymod16code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[15].code) },
-		{ "propertymod16min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[15].min) },
-		{ "propertymod16max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[15].max) },
-		{ "propertymod17code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[16].code) },
-		{ "propertymod17min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[16].min) },
-		{ "propertymod17max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[16].max) },
-		{ "propertymod18code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[17].code) },
-		{ "propertymod18min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[17].min) },
-		{ "propertymod18max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[17].max) },
-		{ "propertymod19code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[18].code) },
-		{ "propertymod19min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[18].min) },
-		{ "propertymod19max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[18].max) },
-		{ "propertymod20code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[19].code) },
-		{ "propertymod20min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[19].min) },
-		{ "propertymod20max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[19].max) },
-		{ "propertymod21code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[20].code) },
-		{ "propertymod21min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[20].min) },
-		{ "propertymod21max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[20].max) },
-		{ "propertymod22code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[21].code) },
-		{ "propertymod22min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[21].min) },
-		{ "propertymod22max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[21].max) },
-		{ "propertymod23code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[22].code) },
-		{ "propertymod23min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[22].min) },
-		{ "propertymod23max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[22].max) },
-		{ "propertymod24code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[23].code) },
-		{ "propertymod24min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[23].min) },
-		{ "propertymod24max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[23].max) },
-		{ "propertymod25code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[24].code) },
-		{ "propertymod25min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[24].min) },
-		{ "propertymod25max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[24].max) },
-		{ "end", EXCEL_TYPE_END, 0, 0 },
+		{ "name", EXCEL_TYPE_STRING, 95, offsetof(SETITEMSTXT, name), NULL },
+		{ "version", EXCEL_TYPE_WORD, 0, offsetof(SETITEMSTXT, version), NULL },
+		{ "prefix", EXCEL_TYPE_STRING, 31, offsetof(SETITEMSTXT, prefix), NULL },
+		{ "numitems", EXCEL_TYPE_BYTE, 0, offsetof(SETITEMSTXT, numitems), NULL },
+		{ "level", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, level), NULL },
+		{ "transform", EXCEL_TYPE_BYTE, 0, offsetof(SETITEMSTXT, transform), NULL },
+		{ "transformcolor", EXCEL_TYPE_BYTE, 0, offsetof(SETITEMSTXT, transformcolor), NULL },
+		{ "numproperties", EXCEL_TYPE_BYTE, 0, offsetof(SETITEMSTXT, numproperties), NULL },
+		{ "item1", EXCEL_TYPE_CODE, 0, offsetof(SETITEMSTXT, items[0].item), NULL },
+		{ "item1suffix", EXCEL_TYPE_STRING, 31, offsetof(SETITEMSTXT, items[0].itemsuffix), NULL },
+		{ "item2", EXCEL_TYPE_CODE, 0, offsetof(SETITEMSTXT, items[1].item), NULL },
+		{ "item2suffix", EXCEL_TYPE_STRING, 31, offsetof(SETITEMSTXT, items[1].itemsuffix), NULL },
+		{ "item3", EXCEL_TYPE_CODE, 0, offsetof(SETITEMSTXT, items[2].item), NULL },
+		{ "item3suffix", EXCEL_TYPE_STRING, 31, offsetof(SETITEMSTXT, items[2].itemsuffix), NULL },
+		{ "item4", EXCEL_TYPE_CODE, 0, offsetof(SETITEMSTXT, items[3].item), NULL },
+		{ "item4suffix", EXCEL_TYPE_STRING, 31, offsetof(SETITEMSTXT, items[3].itemsuffix), NULL },
+		{ "item5", EXCEL_TYPE_CODE, 0, offsetof(SETITEMSTXT, items[4].item), NULL },
+		{ "item5suffix", EXCEL_TYPE_STRING, 31, offsetof(SETITEMSTXT, items[4].itemsuffix), NULL },
+		{ "item6", EXCEL_TYPE_CODE, 0, offsetof(SETITEMSTXT, items[5].item), NULL },
+		{ "item6suffix", EXCEL_TYPE_STRING, 31, offsetof(SETITEMSTXT, items[5].itemsuffix), NULL },
+		{ "propertymod1code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[0].code), NULL },
+		{ "propertymod1param", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[0].param), NULL },
+		{ "propertymod1min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[0].min), NULL },
+		{ "propertymod1max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[0].max), NULL },
+		{ "propertymod2code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[1].code), NULL },
+		{ "propertymod2param", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[1].param), NULL },
+		{ "propertymod2min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[1].min), NULL },
+		{ "propertymod2max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[1].max), NULL },
+		{ "propertymod3code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[2].code), NULL },
+		{ "propertymod3param", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[2].param), NULL },
+		{ "propertymod3min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[2].min), NULL },
+		{ "propertymod3max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[2].max), NULL },
+		{ "propertymod4code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[3].code), NULL },
+		{ "propertymod4param", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[3].param), NULL },
+		{ "propertymod4min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[3].min), NULL },
+		{ "propertymod4max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[3].max), NULL },
+		{ "propertymod5code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[4].code), NULL },
+		{ "propertymod5param", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[4].param), NULL },
+		{ "propertymod5min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[4].min), NULL },
+		{ "propertymod5max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[4].max), NULL },
+		{ "propertymod6code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[5].code), NULL },
+		{ "propertymod6param", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[5].param), NULL },
+		{ "propertymod6min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[5].min), NULL },
+		{ "propertymod6max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[5].max), NULL },
+		{ "propertymod7code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[6].code), NULL },
+		{ "propertymod7param", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[6].param), NULL },
+		{ "propertymod7min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[6].min), NULL },
+		{ "propertymod7max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[6].max), NULL },
+		{ "propertymod8code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[7].code), NULL },
+		{ "propertymod8param", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[7].param), NULL },
+		{ "propertymod8min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[7].min), NULL },
+		{ "propertymod8max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[7].max), NULL },
+		{ "propertymod9code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[8].code), NULL },
+		{ "propertymod9param", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[8].param), NULL },
+		{ "propertymod9min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[8].min), NULL },
+		{ "propertymod9max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[8].max), NULL },
+		{ "propertymod10code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[9].code), NULL },
+		{ "propertymod10param", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[9].param), NULL },
+		{ "propertymod10min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[9].min), NULL },
+		{ "propertymod10max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[9].max), NULL },
+		{ "propertymod11code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[10].code), NULL },
+		{ "propertymod11param", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[10].param), NULL },
+		{ "propertymod11min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[10].min), NULL },
+		{ "propertymod11max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[10].max), NULL },
+		{ "propertymod12code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[11].code), NULL },
+		{ "propertymod12param", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[11].param), NULL },
+		{ "propertymod12min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[11].min), NULL },
+		{ "propertymod12max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[11].max), NULL },
+		{ "propertymod13code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[12].code), NULL },
+		{ "propertymod13param", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[12].param), NULL },
+		{ "propertymod13min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[12].min), NULL },
+		{ "propertymod13max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[12].max), NULL },
+		{ "propertymod14code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[13].code), NULL },
+		{ "propertymod14param", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[13].param), NULL },
+		{ "propertymod14min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[13].min), NULL },
+		{ "propertymod14max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[13].max), NULL },
+		{ "propertymod15code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[14].code), NULL },
+		{ "propertymod15param", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[14].param), NULL },
+		{ "propertymod15min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[14].min), NULL },
+		{ "propertymod15max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[14].max), NULL },
+		{ "propertymod16code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[15].code), NULL },
+		{ "propertymod16param", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[15].param), NULL },
+		{ "propertymod16min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[15].min), NULL },
+		{ "propertymod16max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[15].max), NULL },
+		{ "propertymod17code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[16].code), NULL },
+		{ "propertymod17param", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[16].param), NULL },
+		{ "propertymod17min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[16].min), NULL },
+		{ "propertymod17max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[16].max), NULL },
+		{ "propertymod18code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[17].code), NULL },
+		{ "propertymod18param", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[17].param), NULL },
+		{ "propertymod18min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[17].min), NULL },
+		{ "propertymod18max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[17].max), NULL },
+		{ "propertymod19code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[18].code), NULL },
+		{ "propertymod19param", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[18].param), NULL },
+		{ "propertymod19min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[18].min), NULL },
+		{ "propertymod19max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[18].max), NULL },
+		{ "propertymod20code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[19].code), NULL },
+		{ "propertymod20param", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[19].param), NULL },
+		{ "propertymod20min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[19].min), NULL },
+		{ "propertymod20max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[19].max), NULL },
+		{ "propertymod21code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[20].code), NULL },
+		{ "propertymod21param", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[20].param), NULL },
+		{ "propertymod21min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[20].min), NULL },
+		{ "propertymod21max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[20].max), NULL },
+		{ "propertymod22code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[21].code), NULL },
+		{ "propertymod22param", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[21].param), NULL },
+		{ "propertymod22min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[21].min), NULL },
+		{ "propertymod22max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[21].max), NULL },
+		{ "propertymod23code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[22].code), NULL },
+		{ "propertymod23param", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[22].param), NULL },
+		{ "propertymod23min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[22].min), NULL },
+		{ "propertymod23max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[22].max), NULL },
+		{ "propertymod24code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[23].code), NULL },
+		{ "propertymod24param", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[23].param), NULL },
+		{ "propertymod24min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[23].min), NULL },
+		{ "propertymod24max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[23].max), NULL },
+		{ "propertymod25code", EXCEL_TYPE_STRING, 4, offsetof(SETITEMSTXT, propertymod[24].code), NULL },
+		{ "propertymod25param", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[24].param), NULL },
+		{ "propertymod25min", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[24].min), NULL },
+		{ "propertymod25max", EXCEL_TYPE_DWORD, 0, offsetof(SETITEMSTXT, propertymod[24].max), NULL },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
-	int nRows;
-	PTSETITEMSTXT ptSetItems;
-	PTSETITEMSTXT ptMods;
-	PTITEMMODTXT ptMod;
-	BOOL fFound;
-	void *pString;
-	DWORD i;
-	DWORD j;
-	DWORD k;
 
-	ptSetItems = (PTSETITEMSTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nRows, sizeof(SETITEMSTXT));
+	PTSETITEMSTXT ptMods;
+	WORD wString;
+	void *pString;
+	int i;
+	int j;
+	int k;
+
+	sgtSetItemModsDataTblDesc.ptItemMods = (PTSETITEMSTXT)DataTblsAllocAndTokenize(hArchive, "setitems", tDesc, &sgtSetItemModsDataTblDesc.nSize, sizeof(SETITEMSTXT));
 	pString = NULL;
-	for (i = 0; i < (DWORD)nRows; i++)
+	for (i = 0; i < sgtSetItemModsDataTblDesc.nSize; i++)
 	{
-		ptSetItems[i].wNameString = D2LangStrGetStringIndexByKey(ptSetItems[i].name, &pString);
-		ptSetItems[i].wPrefixString = D2LangStrGetStringIndexByKey(ptSetItems[i].prefix, &pString);
-		ptSetItems[i].wItem1SuffixString = D2LangStrGetStringIndexByKey(ptSetItems[i].item1suffix, &pString);
-		ptSetItems[i].wItem2SuffixString = D2LangStrGetStringIndexByKey(ptSetItems[i].item2suffix, &pString);
-		ptSetItems[i].wItem3SuffixString = D2LangStrGetStringIndexByKey(ptSetItems[i].item3suffix, &pString);
-		ptSetItems[i].wItem4SuffixString = D2LangStrGetStringIndexByKey(ptSetItems[i].item4suffix, &pString);
-		ptSetItems[i].wItem5SuffixString = D2LangStrGetStringIndexByKey(ptSetItems[i].item5suffix, &pString);
-		ptSetItems[i].wItem6SuffixString = D2LangStrGetStringIndexByKey(ptSetItems[i].item6suffix, &pString);
-		ptMods = &ptSetItems[i];
-#line 1423
+		sgtSetItemModsDataTblDesc.ptItemMods[i].wNameString = D2LangStrGetStringIndexByKey(sgtSetItemModsDataTblDesc.ptItemMods[i].name, &pString);
+		wString = D2LangStrGetStringIndexByKey(sgtSetItemModsDataTblDesc.ptItemMods[i].prefix, &pString);
+		sgtSetItemModsDataTblDesc.ptItemMods[i].wPrefixString = wString;
+		for (j = 0; j < 6; j++)
+			sgtSetItemModsDataTblDesc.ptItemMods[i].items[j].wItemSuffixString = D2LangStrGetStringIndexByKey(sgtSetItemModsDataTblDesc.ptItemMods[i].items[j].itemsuffix, &pString);
+		ptMods = &sgtSetItemModsDataTblDesc.ptItemMods[i];
+#line 1216
 		D2ASSERT(ptMods);
-		for (j = 0; j < arrsize(ptMods->propertymod); j++)
-		{
-			ptMod = &ptMods->propertymod[j];
-			ptMod->nModOffset = -1;
-			fFound = FALSE;
-			for (k = 0; k < (DWORD)sgnItemModCodes; k++)
-			{
-				if (!stricmp(ptMod->code, sgtItemModCodes[k].pszCode))
-				{
-					ptMod->nModOffset = sgtItemModCodes[k].nModOffset;
-					fFound = TRUE;
-					break;
-				}
-			}
-			if (ptMod->code[0])
-			{
-#line 1438
-				D2ASSERT(fFound);
-			}
-		}
+		for (k = 0; k < 25; k++)
+			ItemTblsResolveMagicMods(&ptMods->propertymod[k]);
 	}
-	sgtSetItemModsDataTblDesc.nSize = nRows;
-	sgtSetItemModsDataTblDesc.ptItemMods = ptSetItems;
-	return ptSetItems;
 }
 
 void __fastcall ItemTblsFreeSetItems(void)
@@ -1115,95 +1068,65 @@ PTSETITEMSTXT __stdcall ItemTblsGetSetItem(int nIndex)
 
 	if (nIndex < sgtSetItemModsDataTblDesc.nSize && nIndex != -1)
 	{
-#line 1608
+#line 1640
 		D2ASSERT(sgtSetItemModsDataTblDesc.ptItemMods);
 		ptRow = sgtSetItemModsDataTblDesc.ptItemMods + nIndex;
-#line 1609
+#line 1641
 		D2ASSERT((sgtSetItemModsDataTblDesc.ptItemMods + nIndex));
 		return ptRow;
 	}
 	return NULL;
 }
 
-void __fastcall ItemTblsLoadQualityItems(void *pBuffer, int nBufferSize)
+void __fastcall ItemTblsLoadQualityItems(HD2ARCHIVE hArchive)
 {
 	EXCELCOLDESC tDesc[] =
 	{
-		{ "nummods", EXCEL_TYPE_BYTE, 0, offsetof(QUALITYITEMSTXT, nummods) },
-		{ "mod1code", EXCEL_TYPE_STRING, 4, offsetof(QUALITYITEMSTXT, mod[0].code) },
-		{ "mod1offset", EXCEL_TYPE_DWORD, 0, offsetof(QUALITYITEMSTXT, mod[0].nModOffset) },
-		{ "mod1min", EXCEL_TYPE_DWORD, 0, offsetof(QUALITYITEMSTXT, mod[0].min) },
-		{ "mod1max", EXCEL_TYPE_DWORD, 0, offsetof(QUALITYITEMSTXT, mod[0].max) },
-		{ "mod2code", EXCEL_TYPE_STRING, 4, offsetof(QUALITYITEMSTXT, mod[1].code) },
-		{ "mod2offset", EXCEL_TYPE_DWORD, 0, offsetof(QUALITYITEMSTXT, mod[1].nModOffset) },
-		{ "mod2min", EXCEL_TYPE_DWORD, 0, offsetof(QUALITYITEMSTXT, mod[1].min) },
-		{ "mod2max", EXCEL_TYPE_DWORD, 0, offsetof(QUALITYITEMSTXT, mod[1].max) },
-		{ "effect1", EXCEL_TYPE_STRING, 31, offsetof(QUALITYITEMSTXT, effect1) },
-		{ "effect2", EXCEL_TYPE_STRING, 31, offsetof(QUALITYITEMSTXT, effect2) },
-		{ "armor", EXCEL_TYPE_BYTE, 0, offsetof(QUALITYITEMSTXT, armor) },
-		{ "weapon", EXCEL_TYPE_BYTE, 0, offsetof(QUALITYITEMSTXT, weapon) },
-		{ "shield", EXCEL_TYPE_BYTE, 0, offsetof(QUALITYITEMSTXT, shield) },
-		{ "scepter", EXCEL_TYPE_BYTE, 0, offsetof(QUALITYITEMSTXT, scepter) },
-		{ "wand", EXCEL_TYPE_BYTE, 0, offsetof(QUALITYITEMSTXT, wand) },
-		{ "staff", EXCEL_TYPE_BYTE, 0, offsetof(QUALITYITEMSTXT, staff) },
-		{ "bow", EXCEL_TYPE_BYTE, 0, offsetof(QUALITYITEMSTXT, bow) },
-		{ "boots", EXCEL_TYPE_BYTE, 0, offsetof(QUALITYITEMSTXT, boots) },
-		{ "gloves", EXCEL_TYPE_BYTE, 0, offsetof(QUALITYITEMSTXT, gloves) },
-		{ "belt", EXCEL_TYPE_BYTE, 0, offsetof(QUALITYITEMSTXT, belt) },
-		{ "end", EXCEL_TYPE_END, 0, 0 },
+		{ "nummods", EXCEL_TYPE_BYTE, 0, offsetof(QUALITYITEMSTXT, nummods), NULL },
+		{ "mod1code", EXCEL_TYPE_STRING, 4, offsetof(QUALITYITEMSTXT, mod[0].code), NULL },
+		{ "mod2code", EXCEL_TYPE_STRING, 4, offsetof(QUALITYITEMSTXT, mod[1].code), NULL },
+		{ "mod1param", EXCEL_TYPE_DWORD, 0, offsetof(QUALITYITEMSTXT, mod[0].param), NULL },
+		{ "mod1min", EXCEL_TYPE_DWORD, 0, offsetof(QUALITYITEMSTXT, mod[0].min), NULL },
+		{ "mod1max", EXCEL_TYPE_DWORD, 0, offsetof(QUALITYITEMSTXT, mod[0].max), NULL },
+		{ "mod2param", EXCEL_TYPE_DWORD, 0, offsetof(QUALITYITEMSTXT, mod[1].param), NULL },
+		{ "mod2min", EXCEL_TYPE_DWORD, 0, offsetof(QUALITYITEMSTXT, mod[1].min), NULL },
+		{ "mod2max", EXCEL_TYPE_DWORD, 0, offsetof(QUALITYITEMSTXT, mod[1].max), NULL },
+		{ "effect1", EXCEL_TYPE_STRING, 31, offsetof(QUALITYITEMSTXT, effect1), NULL },
+		{ "effect2", EXCEL_TYPE_STRING, 31, offsetof(QUALITYITEMSTXT, effect2), NULL },
+		{ "armor", EXCEL_TYPE_BYTE, 0, offsetof(QUALITYITEMSTXT, armor), NULL },
+		{ "weapon", EXCEL_TYPE_BYTE, 0, offsetof(QUALITYITEMSTXT, weapon), NULL },
+		{ "shield", EXCEL_TYPE_BYTE, 0, offsetof(QUALITYITEMSTXT, shield), NULL },
+		{ "scepter", EXCEL_TYPE_BYTE, 0, offsetof(QUALITYITEMSTXT, scepter), NULL },
+		{ "wand", EXCEL_TYPE_BYTE, 0, offsetof(QUALITYITEMSTXT, wand), NULL },
+		{ "staff", EXCEL_TYPE_BYTE, 0, offsetof(QUALITYITEMSTXT, staff), NULL },
+		{ "bow", EXCEL_TYPE_BYTE, 0, offsetof(QUALITYITEMSTXT, bow), NULL },
+		{ "boots", EXCEL_TYPE_BYTE, 0, offsetof(QUALITYITEMSTXT, boots), NULL },
+		{ "gloves", EXCEL_TYPE_BYTE, 0, offsetof(QUALITYITEMSTXT, gloves), NULL },
+		{ "belt", EXCEL_TYPE_BYTE, 0, offsetof(QUALITYITEMSTXT, belt), NULL },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
-	int nRows;
-	PTQUALITYITEMSTXT ptQualityItems;
+
 	PTQUALITYITEMSTXT ptMods;
 	PTITEMMODTXT ptMod;
-	BOOL fFound;
-	char *pszEffect;
 	void *pString;
-	DWORD i;
+	int i;
 	DWORD j;
-	DWORD k;
 
-	ptQualityItems = (PTQUALITYITEMSTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nRows, sizeof(QUALITYITEMSTXT));
-	for (i = 0; i < (DWORD)nRows; i++)
-	{
-		ptMods = &ptQualityItems[i];
-#line 1618
-		D2ASSERT(ptMods);
-		for (j = 0; j < ptMods->nummods; j++)
-		{
-			ptMod = &ptMods->mod[j];
-			ptMod->nModOffset = -1;
-			fFound = FALSE;
-			for (k = 0; k < (DWORD)sgnItemModCodes; k++)
-			{
-				if (!stricmp(ptMod->code, sgtItemModCodes[k].pszCode))
-				{
-					ptMod->nModOffset = sgtItemModCodes[k].nModOffset;
-					fFound = TRUE;
-					break;
-				}
-			}
-			if (ptMod->code[0])
-			{
-#line 1633
-				D2ASSERT(fFound);
-			}
-		}
-	}
+	sgtHiqualityItemModsDataTblDesc.ptItemMods = (PTQUALITYITEMSTXT)DataTblsAllocAndTokenize(hArchive, "qualityitems", tDesc, &sgtHiqualityItemModsDataTblDesc.nSize, sizeof(QUALITYITEMSTXT));
 	pString = NULL;
-	for (i = 0; i < (DWORD)nRows; i++)
+	for (i = 0; i < sgtHiqualityItemModsDataTblDesc.nSize; i++)
 	{
-		ptMods = &ptQualityItems[i];
-		pszEffect = ptMods->effect1;
-		if (pszEffect)
-			ptMods->wEffect1String = D2LangStrGetStringIndexByKey(pszEffect, &pString);
-		pszEffect = ptMods->effect2;
-		if (pszEffect)
-			ptMods->wEffect2String = D2LangStrGetStringIndexByKey(pszEffect, &pString);
+		ptMods = &sgtHiqualityItemModsDataTblDesc.ptItemMods[i];
+#line 1651
+		D2ASSERT(ptMods);
+		ptMod = ptMods->mod;
+		for (j = 0; j < ptMods->nummods; j++, ptMod++)
+			ItemTblsResolveMagicMods(ptMod);
+		if (sgtHiqualityItemModsDataTblDesc.ptItemMods[i].effect1[0])
+			sgtHiqualityItemModsDataTblDesc.ptItemMods[i].wEffect1String = D2LangStrGetStringIndexByKey(sgtHiqualityItemModsDataTblDesc.ptItemMods[i].effect1, &pString);
+		if (sgtHiqualityItemModsDataTblDesc.ptItemMods[i].effect2[0])
+			sgtHiqualityItemModsDataTblDesc.ptItemMods[i].wEffect2String = D2LangStrGetStringIndexByKey(sgtHiqualityItemModsDataTblDesc.ptItemMods[i].effect2, &pString);
 	}
-	sgtHiqualityItemModsDataTblDesc.ptItemMods = ptQualityItems;
-	sgtHiqualityItemModsDataTblDesc.nSize = nRows;
-
 }
 
 void __fastcall ItemTblsFreeQualityItems(void)
@@ -1222,101 +1145,101 @@ PTQUALITYITEMSTXT __stdcall ItemTblsGetQualityItem(int nIndex)
 
 	if (nIndex < sgtHiqualityItemModsDataTblDesc.nSize && nIndex != -1)
 	{
-#line 1732
+#line 1741
 		D2ASSERT(sgtHiqualityItemModsDataTblDesc.ptItemMods);
 		ptRow = sgtHiqualityItemModsDataTblDesc.ptItemMods + nIndex;
-#line 1733
+#line 1742
 		D2ASSERT((sgtHiqualityItemModsDataTblDesc.ptItemMods + nIndex));
 		return ptRow;
 	}
 	return NULL;
 }
 
-int __fastcall ItemTblsLoadGems(void *pBuffer, int nBufferSize)
+void __fastcall ItemTblsLoadGems(HD2ARCHIVE hArchive)
 {
 	EXCELCOLDESC tDesc[] =
 	{
-		{ "name", EXCEL_TYPE_STRING, 31, offsetof(GEMSTXT, name) },
-		{ "code", EXCEL_TYPE_CODE, 0, offsetof(GEMSTXT, code) },
-		{ "transform", EXCEL_TYPE_BYTE, 0, offsetof(GEMSTXT, transform) },
-		{ "nummods", EXCEL_TYPE_BYTE, 0, offsetof(GEMSTXT, nummods) },
-		{ "weaponmod1code", EXCEL_TYPE_STRING, 4, offsetof(GEMSTXT, weaponmod[0].code) },
-		{ "weaponmod1offset", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, weaponmod[0].nModOffset) },
-		{ "weaponmod1min", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, weaponmod[0].min) },
-		{ "weaponmod1max", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, weaponmod[0].max) },
-		{ "weaponmod2code", EXCEL_TYPE_STRING, 4, offsetof(GEMSTXT, weaponmod[1].code) },
-		{ "weaponmod2offset", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, weaponmod[1].nModOffset) },
-		{ "weaponmod2min", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, weaponmod[1].min) },
-		{ "weaponmod2max", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, weaponmod[1].max) },
-		{ "weaponmod3code", EXCEL_TYPE_STRING, 4, offsetof(GEMSTXT, weaponmod[2].code) },
-		{ "weaponmod3offset", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, weaponmod[2].nModOffset) },
-		{ "weaponmod3min", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, weaponmod[2].min) },
-		{ "weaponmod3max", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, weaponmod[2].max) },
-		{ "helmmod1code", EXCEL_TYPE_STRING, 4, offsetof(GEMSTXT, helmmod[0].code) },
-		{ "helmmod1offset", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, helmmod[0].nModOffset) },
-		{ "helmmod1min", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, helmmod[0].min) },
-		{ "helmmod1max", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, helmmod[0].max) },
-		{ "helmmod2code", EXCEL_TYPE_STRING, 4, offsetof(GEMSTXT, helmmod[1].code) },
-		{ "helmmod2offset", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, helmmod[1].nModOffset) },
-		{ "helmmod2min", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, helmmod[1].min) },
-		{ "helmmod2max", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, helmmod[1].max) },
-		{ "helmmod3code", EXCEL_TYPE_STRING, 4, offsetof(GEMSTXT, helmmod[2].code) },
-		{ "helmmod3offset", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, helmmod[2].nModOffset) },
-		{ "helmmod3min", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, helmmod[2].min) },
-		{ "helmmod3max", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, helmmod[2].max) },
-		{ "shieldmod1code", EXCEL_TYPE_STRING, 4, offsetof(GEMSTXT, shieldmod[0].code) },
-		{ "shieldmod1offset", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, shieldmod[0].nModOffset) },
-		{ "shieldmod1min", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, shieldmod[0].min) },
-		{ "shieldmod1max", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, shieldmod[0].max) },
-		{ "shieldmod2code", EXCEL_TYPE_STRING, 4, offsetof(GEMSTXT, shieldmod[1].code) },
-		{ "shieldmod2offset", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, shieldmod[1].nModOffset) },
-		{ "shieldmod2min", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, shieldmod[1].min) },
-		{ "shieldmod2max", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, shieldmod[1].max) },
-		{ "shieldmod3code", EXCEL_TYPE_STRING, 4, offsetof(GEMSTXT, shieldmod[2].code) },
-		{ "shieldmod3offset", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, shieldmod[2].nModOffset) },
-		{ "shieldmod3min", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, shieldmod[2].min) },
-		{ "shieldmod3max", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, shieldmod[2].max) },
-		{ "end", EXCEL_TYPE_END, 0, 0 },
+		{ "name", EXCEL_TYPE_STRING, 31, offsetof(GEMSTXT, name), NULL },
+		{ "code", EXCEL_TYPE_CODE, 0, offsetof(GEMSTXT, code), NULL },
+		{ "weaponmod1code", EXCEL_TYPE_STRING, 4, offsetof(GEMSTXT, weaponmod[0].code), NULL },
+		{ "weaponmod2code", EXCEL_TYPE_STRING, 4, offsetof(GEMSTXT, weaponmod[1].code), NULL },
+		{ "weaponmod3code", EXCEL_TYPE_STRING, 4, offsetof(GEMSTXT, weaponmod[2].code), NULL },
+		{ "helmmod1code", EXCEL_TYPE_STRING, 4, offsetof(GEMSTXT, helmmod[0].code), NULL },
+		{ "helmmod2code", EXCEL_TYPE_STRING, 4, offsetof(GEMSTXT, helmmod[1].code), NULL },
+		{ "helmmod3code", EXCEL_TYPE_STRING, 4, offsetof(GEMSTXT, helmmod[2].code), NULL },
+		{ "shieldmod1code", EXCEL_TYPE_STRING, 4, offsetof(GEMSTXT, shieldmod[0].code), NULL },
+		{ "shieldmod2code", EXCEL_TYPE_STRING, 4, offsetof(GEMSTXT, shieldmod[1].code), NULL },
+		{ "shieldmod3code", EXCEL_TYPE_STRING, 4, offsetof(GEMSTXT, shieldmod[2].code), NULL },
+		{ "transform", EXCEL_TYPE_BYTE, 0, offsetof(GEMSTXT, transform), NULL },
+		{ "nummods", EXCEL_TYPE_BYTE, 0, offsetof(GEMSTXT, bNumProperties), NULL },
+		{ "weaponmod1param", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, weaponmod[0].param), NULL },
+		{ "weaponmod1min", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, weaponmod[0].min), NULL },
+		{ "weaponmod1max", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, weaponmod[0].max), NULL },
+		{ "weaponmod2param", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, weaponmod[1].param), NULL },
+		{ "weaponmod2min", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, weaponmod[1].min), NULL },
+		{ "weaponmod2max", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, weaponmod[1].max), NULL },
+		{ "weaponmod3param", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, weaponmod[2].param), NULL },
+		{ "weaponmod3min", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, weaponmod[2].min), NULL },
+		{ "weaponmod3max", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, weaponmod[2].max), NULL },
+		{ "helmmod1param", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, helmmod[0].param), NULL },
+		{ "helmmod1min", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, helmmod[0].min), NULL },
+		{ "helmmod1max", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, helmmod[0].max), NULL },
+		{ "helmmod2param", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, helmmod[1].param), NULL },
+		{ "helmmod2min", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, helmmod[1].min), NULL },
+		{ "helmmod2max", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, helmmod[1].max), NULL },
+		{ "helmmod3param", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, helmmod[2].param), NULL },
+		{ "helmmod3min", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, helmmod[2].min), NULL },
+		{ "helmmod3max", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, helmmod[2].max), NULL },
+		{ "shieldmod1param", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, shieldmod[0].param), NULL },
+		{ "shieldmod1min", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, shieldmod[0].min), NULL },
+		{ "shieldmod1max", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, shieldmod[0].max), NULL },
+		{ "shieldmod2param", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, shieldmod[1].param), NULL },
+		{ "shieldmod2min", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, shieldmod[1].min), NULL },
+		{ "shieldmod2max", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, shieldmod[1].max), NULL },
+		{ "shieldmod3param", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, shieldmod[2].param), NULL },
+		{ "shieldmod3min", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, shieldmod[2].min), NULL },
+		{ "shieldmod3max", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, shieldmod[2].max), NULL },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
-	int nRows;
-	PTGEMSTXT ptGems;
+
 	PTGEMSTXT ptMods;
 	PTITEMMODTXT ptModLists[3];
 	PTITEMMODTXT ptMod;
 	BOOL fFound;
 	void *pString;
-	DWORD i;
+	int i;
 	DWORD j;
 	DWORD k;
 	DWORD m;
 
-	ptGems = (PTGEMSTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nRows, sizeof(GEMSTXT));
+	sgtGemItemModsDataTblDesc.ptItemMods = (PTGEMSTXT)DataTblsAllocAndTokenize(hArchive, "gems", tDesc, &sgtGemItemModsDataTblDesc.nSize, sizeof(GEMSTXT));
 	pString = NULL;
-	for (i = 0; i < (DWORD)nRows; i++)
+	for (i = 0; i < sgtGemItemModsDataTblDesc.nSize; i++)
 	{
 		char szCode[4];
 
+		szCode[0] = ((char *)&sgtGemItemModsDataTblDesc.ptItemMods[i].code)[0] == ' ' ? 0 : ((char *)&sgtGemItemModsDataTblDesc.ptItemMods[i].code)[0];
+		szCode[1] = ((char *)&sgtGemItemModsDataTblDesc.ptItemMods[i].code)[1] == ' ' ? 0 : ((char *)&sgtGemItemModsDataTblDesc.ptItemMods[i].code)[1];
+		szCode[2] = ((char *)&sgtGemItemModsDataTblDesc.ptItemMods[i].code)[2] == ' ' ? 0 : ((char *)&sgtGemItemModsDataTblDesc.ptItemMods[i].code)[2];
 		szCode[3] = 0;
-		szCode[0] = ((char *)&ptGems[i].code)[0] == ' ' ? 0 : ((char *)&ptGems[i].code)[0];
-		szCode[1] = ((char *)&ptGems[i].code)[1] == ' ' ? 0 : ((char *)&ptGems[i].code)[1];
-		szCode[2] = ((char *)&ptGems[i].code)[2] == ' ' ? 0 : ((char *)&ptGems[i].code)[2];
-		ptGems[i].wCodeString = D2LangStrGetStringIndexByKey(szCode, &pString);
-		ptMods = &ptGems[i];
+		sgtGemItemModsDataTblDesc.ptItemMods[i].wCodeString = D2LangStrGetStringIndexByKey(szCode, &pString);
+		ptMods = &sgtGemItemModsDataTblDesc.ptItemMods[i];
 		ptModLists[0] = ptMods->weaponmod;
 		ptModLists[1] = ptMods->helmmod;
 		ptModLists[2] = ptMods->shieldmod;
-#line 1749
+#line 1759
 		D2ASSERT(ptMods);
+		D2ASSERT(ptMods->bNumProperties <= MAX_GEMITEM_PROPERTIES);
 		for (j = 0; j < 3; j++)
 		{
-			for (k = 0; k < ptMods->nummods; k++)
+			for (k = 0; k < ptMods->bNumProperties; k++)
 			{
 				ptMod = &ptModLists[j][k];
 				ptMod->nModOffset = -1;
 				fFound = FALSE;
 				for (m = 0; m < (DWORD)sgnItemModCodes; m++)
 				{
-					if (!stricmp(ptMod->code, sgtItemModCodes[m].pszCode))
+					if (!_stricmp(ptMod->code, sgtItemModCodes[m].pszCode))
 					{
 						ptMod->nModOffset = sgtItemModCodes[m].nModOffset;
 						fFound = TRUE;
@@ -1325,15 +1248,12 @@ int __fastcall ItemTblsLoadGems(void *pBuffer, int nBufferSize)
 				}
 				if (ptMod->code[0])
 				{
-#line 1765
+#line 1776
 					D2ASSERT(fFound);
 				}
 			}
 		}
 	}
-	sgtGemItemModsDataTblDesc.ptItemMods = ptGems;
-	sgtGemItemModsDataTblDesc.nSize = nRows;
-	return nRows;
 }
 
 void __fastcall ItemTblsFreeGems(void)
@@ -1352,46 +1272,45 @@ PTGEMSTXT __stdcall ItemTblsGetGem(int nIndex)
 
 	if (nIndex < sgtGemItemModsDataTblDesc.nSize && nIndex != -1)
 	{
-#line 1875
+#line 1903
 		D2ASSERT(sgtGemItemModsDataTblDesc.ptItemMods);
 		ptRow = sgtGemItemModsDataTblDesc.ptItemMods + nIndex;
-#line 1876
+#line 1904
 		D2ASSERT((sgtGemItemModsDataTblDesc.ptItemMods + nIndex));
 		return ptRow;
 	}
 	return NULL;
 }
 
-int __fastcall ItemTblsLoadBooks(void *pBuffer, int nBufferSize)
+void __fastcall ItemTblsLoadBooks(HD2ARCHIVE hArchive)
 {
 	EXCELCOLDESC tDesc[] =
 	{
-		{ "name", EXCEL_TYPE_STRING, 31, offsetof(BOOKSTXT, name) },
-		{ "completed", EXCEL_TYPE_BYTE, 0, offsetof(BOOKSTXT, completed) },
-		{ "scrollspellcode", EXCEL_TYPE_CODE, 0, offsetof(BOOKSTXT, scrollspellcode) },
-		{ "bookspellcode", EXCEL_TYPE_CODE, 0, offsetof(BOOKSTXT, bookspellcode) },
-		{ "spelloffset", EXCEL_TYPE_DWORD, 0, offsetof(BOOKSTXT, spelloffset) },
-		{ "skillscrolloffset", EXCEL_TYPE_DWORD, 0, offsetof(BOOKSTXT, skillscrolloffset) },
-		{ "skillbookoffset", EXCEL_TYPE_DWORD, 0, offsetof(BOOKSTXT, skillbookoffset) },
-		{ "spellicon", EXCEL_TYPE_BYTE, 0, offsetof(BOOKSTXT, spellicon) },
-		{ "basecost", EXCEL_TYPE_DWORD, 0, offsetof(BOOKSTXT, basecost) },
-		{ "costpercharge", EXCEL_TYPE_DWORD, 0, offsetof(BOOKSTXT, costpercharge) },
-		{ "end", EXCEL_TYPE_END, 0, 0 },
+		{ "name", EXCEL_TYPE_STRING, 31, offsetof(BOOKSTXT, name), NULL },
+		{ "completed", EXCEL_TYPE_BYTE, 0, offsetof(BOOKSTXT, completed), NULL },
+		{ "scrollspellcode", EXCEL_TYPE_CODE, 0, offsetof(BOOKSTXT, scrollspellcode), NULL },
+		{ "bookspellcode", EXCEL_TYPE_CODE, 0, offsetof(BOOKSTXT, bookspellcode), NULL },
+		{ "spelloffset", EXCEL_TYPE_DWORD, 0, offsetof(BOOKSTXT, spelloffset), NULL },
+		{ "skillscrolloffset", EXCEL_TYPE_DWORD, 0, offsetof(BOOKSTXT, skillscrolloffset), NULL },
+		{ "skillbookoffset", EXCEL_TYPE_DWORD, 0, offsetof(BOOKSTXT, skillbookoffset), NULL },
+		{ "spellicon", EXCEL_TYPE_BYTE, 0, offsetof(BOOKSTXT, spellicon), NULL },
+		{ "basecost", EXCEL_TYPE_DWORD, 0, offsetof(BOOKSTXT, basecost), NULL },
+		{ "costpercharge", EXCEL_TYPE_DWORD, 0, offsetof(BOOKSTXT, costpercharge), NULL },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
-	int nRows;
-	PTBOOKSTXT ptBooks;
+
 	PTBOOKSTXT ptStats;
 	void *pString;
-	DWORD i;
+	int i;
 	DWORD j;
 
-	ptBooks = (PTBOOKSTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nRows, sizeof(BOOKSTXT));
+	sgtBookItemModsDataTblDesc.ptItemMods = (PTBOOKSTXT)DataTblsAllocAndTokenize(hArchive, "books", tDesc, &sgtBookItemModsDataTblDesc.nSize, sizeof(BOOKSTXT));
 	pString = NULL;
-	for (i = 0; i < (DWORD)nRows; i++)
+	for (i = 0; i < sgtBookItemModsDataTblDesc.nSize; i++)
 	{
-		ptBooks[i].wNameString = D2LangStrGetStringIndexByKey(ptBooks[i].name, &pString);
-		ptStats = &ptBooks[i];
-#line 1885
+		sgtBookItemModsDataTblDesc.ptItemMods[i].wNameString = D2LangStrGetStringIndexByKey(sgtBookItemModsDataTblDesc.ptItemMods[i].name, &pString);
+		ptStats = &sgtBookItemModsDataTblDesc.ptItemMods[i];
+#line 1913
 		D2ASSERT(ptStats);
 		ptStats->spelloffset = -1;
 		for (j = 0; j < (DWORD)sgnSpellFuncConversionTblSize; j++)
@@ -1404,9 +1323,6 @@ int __fastcall ItemTblsLoadBooks(void *pBuffer, int nBufferSize)
 			}
 		}
 	}
-	sgtBookItemModsDataTblDesc.ptItemMods = ptBooks;
-	sgtBookItemModsDataTblDesc.nSize = nRows;
-	return nRows;
 }
 
 void __fastcall ItemTblsFreeBooks(void)
@@ -1425,34 +1341,31 @@ PTBOOKSTXT __stdcall ItemTblsGetBook(int nIndex)
 
 	if (nIndex < sgtBookItemModsDataTblDesc.nSize && nIndex != -1)
 	{
-#line 1971
+#line 1988
 		D2ASSERT(sgtBookItemModsDataTblDesc.ptItemMods);
 		ptRow = sgtBookItemModsDataTblDesc.ptItemMods + nIndex;
-#line 1972
+#line 1989
 		D2ASSERT((sgtBookItemModsDataTblDesc.ptItemMods + nIndex));
 		return ptRow;
 	}
 	return NULL;
 }
 
-void __fastcall ItemTblsLoadLowQualityItems(void *pBuffer, int nBufferSize)
+void __fastcall ItemTblsLoadLowQualityItems(HD2ARCHIVE hArchive)
 {
 	EXCELCOLDESC tDesc[] =
 	{
-		{ "Name", EXCEL_TYPE_STRING, 31, offsetof(LOWQUALITYITEMSTXT, Name) },
-		{ "end", EXCEL_TYPE_END, 0, 0 },
+		{ "Name", EXCEL_TYPE_STRING, 31, offsetof(LOWQUALITYITEMSTXT, Name), NULL },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
-	int nRows;
-	PTLOWQUALITYITEMSTXT ptLowQualityItems;
-	void *pString;
-	DWORD i;
 
-	ptLowQualityItems = (PTLOWQUALITYITEMSTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nRows, sizeof(LOWQUALITYITEMSTXT));
+	void *pString;
+	int i;
+
+	sgtLowQualityItemModsDataTblDesc.ptItemMods = (PTLOWQUALITYITEMSTXT)DataTblsAllocAndTokenize(hArchive, "lowqualityitems", tDesc, &sgtLowQualityItemModsDataTblDesc.nSize, sizeof(LOWQUALITYITEMSTXT));
 	pString = NULL;
-	for (i = 0; i < (DWORD)nRows; i++)
-		ptLowQualityItems[i].wNameString = D2LangStrGetStringIndexByKey(ptLowQualityItems[i].Name, &pString);
-	sgtLowQualityItemModsDataTblDesc.nSize = nRows;
-	sgtLowQualityItemModsDataTblDesc.ptItemMods = ptLowQualityItems;
+	for (i = 0; i < sgtLowQualityItemModsDataTblDesc.nSize; i++)
+		sgtLowQualityItemModsDataTblDesc.ptItemMods[i].wNameString = D2LangStrGetStringIndexByKey(sgtLowQualityItemModsDataTblDesc.ptItemMods[i].Name, &pString);
 }
 
 void __fastcall ItemTblsFreeLowQualityItems(void)
@@ -1471,41 +1384,37 @@ PTLOWQUALITYITEMSTXT __stdcall ItemTblsGetLowQualityItem(int nIndex)
 
 	if (nIndex < sgtLowQualityItemModsDataTblDesc.nSize && nIndex != -1)
 	{
-#line 2037
+#line 2040
 		D2ASSERT(sgtLowQualityItemModsDataTblDesc.ptItemMods);
 		ptRow = sgtLowQualityItemModsDataTblDesc.ptItemMods + nIndex;
-#line 2038
+#line 2041
 		D2ASSERT((sgtLowQualityItemModsDataTblDesc.ptItemMods + nIndex));
 		return ptRow;
 	}
 	return NULL;
 }
 
-PTITEMRATIOTXT __fastcall ItemTblsLoadItemRatio(void *pBuffer, int nBufferSize)
+PTITEMRATIOTXT __fastcall ItemTblsLoadItemRatio(HD2ARCHIVE hArchive)
 {
 	EXCELCOLDESC tDesc[] =
 	{
-		{ "Unique", EXCEL_TYPE_DWORD, 0, offsetof(ITEMRATIOTXT, Unique) },
-		{ "UniqueDivisor", EXCEL_TYPE_DWORD, 0, offsetof(ITEMRATIOTXT, UniqueDivisor) },
-		{ "Rare", EXCEL_TYPE_DWORD, 0, offsetof(ITEMRATIOTXT, Rare) },
-		{ "RareDivisor", EXCEL_TYPE_DWORD, 0, offsetof(ITEMRATIOTXT, RareDivisor) },
-		{ "Set", EXCEL_TYPE_DWORD, 0, offsetof(ITEMRATIOTXT, Set) },
-		{ "SetDivisor", EXCEL_TYPE_DWORD, 0, offsetof(ITEMRATIOTXT, SetDivisor) },
-		{ "Magic", EXCEL_TYPE_DWORD, 0, offsetof(ITEMRATIOTXT, Magic) },
-		{ "MagicDivisor", EXCEL_TYPE_DWORD, 0, offsetof(ITEMRATIOTXT, MagicDivisor) },
-		{ "HiQuality", EXCEL_TYPE_DWORD, 0, offsetof(ITEMRATIOTXT, HiQuality) },
-		{ "HiQualityDivisor", EXCEL_TYPE_DWORD, 0, offsetof(ITEMRATIOTXT, HiQualityDivisor) },
-		{ "Normal", EXCEL_TYPE_DWORD, 0, offsetof(ITEMRATIOTXT, Normal) },
-		{ "NormalDivisor", EXCEL_TYPE_DWORD, 0, offsetof(ITEMRATIOTXT, NormalDivisor) },
-		{ "end", EXCEL_TYPE_END, 0, 0 },
+		{ "Unique", EXCEL_TYPE_DWORD, 0, offsetof(ITEMRATIOTXT, Unique), NULL },
+		{ "UniqueDivisor", EXCEL_TYPE_DWORD, 0, offsetof(ITEMRATIOTXT, UniqueDivisor), NULL },
+		{ "Rare", EXCEL_TYPE_DWORD, 0, offsetof(ITEMRATIOTXT, Rare), NULL },
+		{ "RareDivisor", EXCEL_TYPE_DWORD, 0, offsetof(ITEMRATIOTXT, RareDivisor), NULL },
+		{ "Set", EXCEL_TYPE_DWORD, 0, offsetof(ITEMRATIOTXT, Set), NULL },
+		{ "SetDivisor", EXCEL_TYPE_DWORD, 0, offsetof(ITEMRATIOTXT, SetDivisor), NULL },
+		{ "Magic", EXCEL_TYPE_DWORD, 0, offsetof(ITEMRATIOTXT, Magic), NULL },
+		{ "MagicDivisor", EXCEL_TYPE_DWORD, 0, offsetof(ITEMRATIOTXT, MagicDivisor), NULL },
+		{ "HiQuality", EXCEL_TYPE_DWORD, 0, offsetof(ITEMRATIOTXT, HiQuality), NULL },
+		{ "HiQualityDivisor", EXCEL_TYPE_DWORD, 0, offsetof(ITEMRATIOTXT, HiQualityDivisor), NULL },
+		{ "Normal", EXCEL_TYPE_DWORD, 0, offsetof(ITEMRATIOTXT, Normal), NULL },
+		{ "NormalDivisor", EXCEL_TYPE_DWORD, 0, offsetof(ITEMRATIOTXT, NormalDivisor), NULL },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
-	int nRows;
-	PTITEMRATIOTXT ptItemRatio;
 
-	ptItemRatio = (PTITEMRATIOTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nRows, sizeof(ITEMRATIOTXT));
-	sgtItemRatioDataTblDesc.ptItemMods = ptItemRatio;
-	sgtItemRatioDataTblDesc.nSize = nRows;
-	return ptItemRatio;
+	sgtItemRatioDataTblDesc.ptItemMods = (PTITEMRATIOTXT)DataTblsAllocAndTokenize(hArchive, "itemratio", tDesc, &sgtItemRatioDataTblDesc.nSize, sizeof(ITEMRATIOTXT));
+	return sgtItemRatioDataTblDesc.ptItemMods;
 }
 
 void __fastcall ItemTblsFreeItemRatio(void)
@@ -1529,35 +1438,29 @@ PTITEMRATIOTXT __stdcall ItemTblsGetItemRatio(DWORD dwItemClassIndex, DWORD dwUn
 	D2_OPAQUE(nRatioIndex);
 	if (nRatioIndex < sgtItemRatioDataTblDesc.nSize && nRatioIndex >= 0)
 	{
-#line 2113
+#line 2102
 		D2ASSERT(sgtItemRatioDataTblDesc.ptItemMods);
 		ptRow = sgtItemRatioDataTblDesc.ptItemMods + nRatioIndex;
-#line 2114
+#line 2103
 		D2ASSERT((sgtItemRatioDataTblDesc.ptItemMods + nRatioIndex));
 		return ptRow;
 	}
 	return NULL;
 }
 
-PTITEMSTATCOSTTXT __fastcall ItemTblsLoadItemStatCost(void *pBuffer, int nBufferSize)
+PTITEMSTATCOSTTXT __fastcall ItemTblsLoadItemStatCost(HD2ARCHIVE hArchive)
 {
 	EXCELCOLDESC tDesc[] =
 	{
-		{ "divide", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTATCOSTTXT, divide) },
-		{ "multiply", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTATCOSTTXT, multiply) },
-		{ "add", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTATCOSTTXT, add) },
-		{ "ItemSpecific", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTATCOSTTXT, ItemSpecific) },
-		{ "end", EXCEL_TYPE_END, 0, 0 },
+		{ "divide", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTATCOSTTXT, divide), NULL },
+		{ "multiply", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTATCOSTTXT, multiply), NULL },
+		{ "add", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTATCOSTTXT, add), NULL },
+		{ "ItemSpecific", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTATCOSTTXT, ItemSpecific), NULL },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
-	int nSize;
-	PTITEMSTATCOSTTXT ptItemStatCost;
 
-	ptItemStatCost = (PTITEMSTATCOSTTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nSize, sizeof(ITEMSTATCOSTTXT));
-	gnItemStatCost = nSize;
-#line 2149
-	D2ASSERT(nSize == NUM_STATS);
-	gptItemStatCostTxt = ptItemStatCost;
-	return ptItemStatCost;
+	gptItemStatCostTxt = (PTITEMSTATCOSTTXT)DataTblsAllocAndTokenize(hArchive, "itemstatcost", tDesc, &gnItemStatCost, sizeof(ITEMSTATCOSTTXT));
+	return gptItemStatCostTxt;
 }
 
 void __fastcall ItemTblsFreeItemStatCost(void)
@@ -1567,62 +1470,86 @@ void __fastcall ItemTblsFreeItemStatCost(void)
 
 PTITEMSTATCOSTTXT __stdcall ItemTblsGetItemStatCost(int nStat)
 {
-	if ((DWORD)nStat < (DWORD)gnItemStatCost)
+	if (nStat < gnItemStatCost)
 		return &gptItemStatCostTxt[nStat];
 	return NULL;
 }
 
-void __fastcall ItemTblsLoadGamble(void *pBuffer, int nBufferSize)
+static int __cdecl ItemTblsCompareGambleLevel(const void *pA, const void *pB)
+{
+	if (((PTGAMBLETXT)pA)->dwLevel > ((PTGAMBLETXT)pB)->dwLevel)
+		return 1;
+	if (((PTGAMBLETXT)pA)->dwLevel < ((PTGAMBLETXT)pB)->dwLevel)
+		return -1;
+	return 0;
+}
+
+void __fastcall ItemTblsLoadGamble(HD2ARCHIVE hArchive)
 {
 	EXCELCOLDESC tDesc[] =
 	{
-		{ "code", EXCEL_TYPE_CODE, 0, offsetof(GAMBLETXT, code) },
-		{ "end", EXCEL_TYPE_END, 0, 0 },
+		{ "code", EXCEL_TYPE_CODE, 0, offsetof(GAMBLETXT, code), NULL },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
-	int nRows;
-	PTGAMBLETXT ptGamble;
-	int nCount;
-	int nId;
-	DWORD i;
 
-	ptGamble = (PTGAMBLETXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nRows, sizeof(GAMBLETXT));
-	if (nRows)
+	PTGAMBLETXT ptGamble;
+	PTITEMSTXT ptItemStats;
+	int nLevel;
+	int nId;
+	int i;
+
+	ptGamble = (PTGAMBLETXT)DataTblsAllocAndTokenize(hArchive, "gamble", tDesc, &sgtGambleDataTblDesc.nSize, sizeof(GAMBLETXT));
+	if (sgtGambleDataTblDesc.nSize)
 	{
-#line 2205
-		gpnGambleItems = (int *)D2ALLOCPOOL(NULL, nRows * sizeof(int));
+#line 2202
+		sgtGambleDataTblDesc.pnItems = (int *)D2ALLOCPOOL(NULL, sgtGambleDataTblDesc.nSize * sizeof(int));
+		for (i = 0; i < sgtGambleDataTblDesc.nSize; i++)
+		{
+			ptItemStats = ItemTblsFindItemByCode(ptGamble[i].code, &nId);
+#line 2209
+			D2ASSERT(ptItemStats != NULL);
+			ptGamble[i].dwLevel = ptItemStats->level;
+			ptGamble[i].nIndex = nId;
+		}
+		qsort(ptGamble, sgtGambleDataTblDesc.nSize, sizeof(GAMBLETXT), ItemTblsCompareGambleLevel);
 	}
 	else
-		gpnGambleItems = NULL;
-	nCount = 0;
-	for (i = 0; i < (DWORD)nRows; i++)
+		sgtGambleDataTblDesc.pnItems = NULL;
+	for (i = 0; i < sgtGambleDataTblDesc.nSize; i++)
+		sgtGambleDataTblDesc.pnItems[i] = ptGamble[i].nIndex;
+	sgtGambleDataTblDesc.anLevelStart[0] = 2;
+	for (nLevel = 1; nLevel < 100; nLevel++)
 	{
-		if (ItemTblsFindItemByCode(ptGamble[i].code, &nId))
+		sgtGambleDataTblDesc.anLevelStart[nLevel] = sgtGambleDataTblDesc.nSize;
+		for (i = 0; i < sgtGambleDataTblDesc.nSize; i++)
 		{
-			gpnGambleItems[nCount] = nId;
-			nCount++;
+			if (nLevel < (int)ptGamble[i].dwLevel)
+			{
+				sgtGambleDataTblDesc.anLevelStart[nLevel] = i;
+				break;
+			}
 		}
 	}
-	gnGambleItems = nCount;
 	DataTblsFreeBlock(ptGamble);
 }
 
 void __fastcall ItemTblsFreeGamble(void)
 {
-	if (gpnGambleItems)
+	if (sgtGambleDataTblDesc.pnItems)
 	{
-#line 2235
-		D2FREEPOOL(NULL, gpnGambleItems);
-		gpnGambleItems = NULL;
-		gnGambleItems = 0;
+#line 2252
+		D2FREEPOOL(NULL, sgtGambleDataTblDesc.pnItems);
+		sgtGambleDataTblDesc.pnItems = NULL;
+		sgtGambleDataTblDesc.nSize = 0;
 	}
 }
 
 int * __fastcall ItemTblsGetGambleItems(void)
 {
-	return &gnGambleItems;
+	return &sgtGambleDataTblDesc.nSize;
 }
 
-static void __fastcall ItemTblsInsertCodeNode(PTITEMCODENODE *pptLink, PTITEMCODENODE ptNode)
+static __inline void __fastcall ItemTblsInsertCodeNode(PTITEMCODENODE *pptLink, PTITEMCODENODE ptNode)
 {
 	if (!*pptLink)
 	{
@@ -1635,12 +1562,12 @@ static void __fastcall ItemTblsInsertCodeNode(PTITEMCODENODE *pptLink, PTITEMCOD
 		ItemTblsInsertCodeNode(&(*pptLink)->ptHigher, ptNode);
 }
 
-static void __fastcall ItemTblsFreeCodeNode(PTITEMCODENODE ptNode)
+static __inline void __fastcall ItemTblsFreeCodeNode(PTITEMCODENODE ptNode)
 {
 	if (ptNode->ptLower)
 		ItemTblsFreeCodeNode(ptNode->ptLower);
 	if (ptNode->ptHigher)
 		ItemTblsFreeCodeNode(ptNode->ptHigher);
-#line 2324
+#line 2522
 	D2FREEPOOL(NULL, ptNode);
 }

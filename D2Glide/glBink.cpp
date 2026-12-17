@@ -33,7 +33,7 @@ void __fastcall GlidePlayBinkFile(const char *pszFileName, int nMode, void(__std
 	sgfBinkStop = FALSE;
 	if (sgptBink || gfSuspended)
 		return;
-	sgdwBinkSurfaceType = 3;
+	sgdwBinkSurfaceType = 2;
 	BinkSetSoundSystem((DWORD)BinkOpenDirectSound, 0);
 	dwQuality = 4;
 	if (FogSafesockGetFileOption())

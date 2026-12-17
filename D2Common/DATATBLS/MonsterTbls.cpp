@@ -103,259 +103,255 @@ static __inline void MonsterTblsInitSpeeds(int nSize)
 	}
 }
 
-void __fastcall MonsterTblsLoadMonStats(void *pBuffer, int nBufferSize)
+void __fastcall MonsterTblsLoadMonStats(HD2ARCHIVE hArchive)
 {
+	PTMONSTATS ptCrawl;
 	EXCELCOLDESC tDesc[] =
 		{
-			{"Class", EXCEL_TYPE_STRING, 59, offsetof(MONSTATS, Class)},
-			{"Descriptor", EXCEL_TYPE_STRING, 59, offsetof(MONSTATS, Descriptor)},
-			{"BaseId", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, nBaseId)},
-			{"Spawned", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Spawned)},
-			{"Code", EXCEL_TYPE_STRING, 4, offsetof(MONSTATS, Code)},
-			{"NoMap", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, NoMap)},
-			{"SizeX", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, dwSizeX)},
-			{"SizeY", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, SizeY)},
-			{"Height", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Height)},
-			{"OverlayHeight", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, OverlayHeight)},
-			{"Velocity", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, nVelocity)},
-			{"Run", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, Run)},
-			{"Level", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Level[0])},
-			{"Level(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Level[1])},
-			{"Level(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Level[2])},
-			{"MeleeRng", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bMeleeRng)},
-			{"Rarity", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Rarity)},
-			{"MinGrp", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bMinGrp)},
-			{"MaxGrp", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bMaxGrp)},
-			{"HD", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, HD)},
-			{"TR", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TR)},
-			{"LG", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, LG)},
-			{"RA", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, RA)},
-			{"LA", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, LA)},
-			{"RH", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, RH)},
-			{"LH", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, LH)},
-			{"SH", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, SH)},
-			{"S1", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S[0])},
-			{"S2", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S[1])},
-			{"S3", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S[2])},
-			{"S4", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S[3])},
-			{"S5", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S[4])},
-			{"S6", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S[5])},
-			{"S7", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S[6])},
-			{"S8", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S[7])},
-			{"TotalPieces", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TotalPieces)},
-			{"BaseW", EXCEL_TYPE_CODE, 0, offsetof(MONSTATS, BaseW)},
-			{"AIParam1", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, AIParam[0])},
-			{"AIParam2", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, AIParam[1])},
-			{"AIParam3", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, AIParam[2])},
-			{"AIParam4", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, AIParam[3])},
-			{"AIParam5", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, AIParam[4])},
-			{"ModeDH", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ModeDH)},
-			{"ModeN", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ModeN)},
-			{"ModeW", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bModeW)},
-			{"ModeGH", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bModeGH)},
-			{"ModeA1", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bModeA1)},
-			{"ModeA2", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ModeA2)},
-			{"ModeB", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ModeB)},
-			{"ModeC", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ModeC)},
-			{"ModeS1", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bModeS1)},
-			{"ModeS2", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bModeS2)},
-			{"ModeS3", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ModeS3)},
-			{"ModeS4", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ModeS4)},
-			{"ModeDD", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ModeDD)},
-			{"ModeKB", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bModeKB)},
-			{"ModeSQ", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ModeSQ)},
-			{"ModeRN", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bModeRN)},
-			{"ElMode", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ElMode)},
-			{"ElType", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ElType)},
-			{"ElPct", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ElPct)},
-			{"ElMinD", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ElMinD)},
-			{"ElMaxD", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ElMaxD)},
-			{"ElDur", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ElDur)},
-			{"MissA1", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, MissA1)},
-			{"MissA2", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, MissA2)},
-			{"MissS1", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, dwMissS1)},
-			{"MissS2", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, MissS2)},
-			{"MissS3", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, MissS3)},
-			{"MissS4", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, MissS4)},
-			{"MissC", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, MissC)},
-			{"MissSQ", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, MissSQ)},
-			{"A1Move", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, A1Move)},
-			{"A2Move", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, A2Move)},
-			{"S1Move", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S1Move)},
-			{"S2Move", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S2Move)},
-			{"S3Move", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S3Move)},
-			{"S4Move", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S4Move)},
-			{"CMove", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bCMove)},
-			{"Align", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bAlign)},
-			{"IsMelee", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bIsMelee)},
-			{"IsSel", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, IsSel)},
-			{"IsSel2", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, IsSel2)},
-			{"NeverSel", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, NeverSel)},
-			{"CorpseSel", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, CorpseSel)},
-			{"IsAtt", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bIsAtt)},
-			{"IsNPC", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bIsNPC)},
-			{"IsCritter", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bIsCritter)},
-			{"InTown", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bInTown)},
-			{"Bleed", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Bleed)},
-			{"Shadow", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Shadow)},
-			{"Light", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Light)},
-			{"NoUniqueShift", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, NoUniqueShift)},
-			{"CompositeDeath", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, CompositeDeath)},
-			{"Skill1", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, Skill1)},
-			{"Skill1Seq", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Skill1Seq)},
-			{"Skill1Lvl", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Skill1Lvl)},
-			{"Skill2", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, Skill2)},
-			{"Skill2Seq", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Skill2Seq)},
-			{"Skill2Lvl", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Skill2Lvl)},
-			{"Skill3", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, Skill3)},
-			{"Skill3Seq", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Skill3Seq)},
-			{"Skill3Lvl", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Skill3Lvl)},
-			{"Skill4", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, Skill4)},
-			{"Skill4Seq", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Skill4Seq)},
-			{"Skill4Lvl", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Skill4Lvl)},
-			{"Skill5", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, Skill5)},
-			{"Skill5Seq", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Skill5Seq)},
-			{"Skill5Lvl", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Skill5Lvl)},
-			{"LightR", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, LightR)},
-			{"LightG", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, LightG)},
-			{"LightB", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, LightB)},
-			{"DamageResist", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, DamageResist[0])},
-			{"DamageResist(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, DamageResist[1])},
-			{"DamageResist(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, DamageResist[2])},
-			{"MagicResist", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, MagicResist[0])},
-			{"MagicResist(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, MagicResist[1])},
-			{"MagicResist(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, MagicResist[2])},
-			{"FireResist", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, FireResist[0])},
-			{"FireResist(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, FireResist[1])},
-			{"FireResist(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, FireResist[2])},
-			{"LightResist", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, LightResist[0])},
-			{"LightResist(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, LightResist[1])},
-			{"LightResist(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, LightResist[2])},
-			{"ColdResist", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ColdResist[0])},
-			{"ColdResist(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ColdResist[1])},
-			{"ColdResist(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ColdResist[2])},
-			{"PoisonResist", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, PoisonResist[0])},
-			{"PoisonResist(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, PoisonResist[1])},
-			{"PoisonResist(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, PoisonResist[2])},
-			{"DamageRegen", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, nDamageRegen)},
-			{"eLUndead", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bLUndead)},
-			{"eHUndead", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bHUndead)},
-			{"eDemon", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, eDemon)},
-			{"eMagicUsing", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, eMagicUsing)},
-			{"eLarge", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, eLarge)},
-			{"eSmall", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, eSmall)},
-			{"eFlying", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bFlying)},
-			{"eOpenDoors", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bOpenDoors)},
-			{"eBoss", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, eBoss)},
-			{"eSpawnCol", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bSpawnCol)},
-			{"PixHeight", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, PixHeight)},
-			{"Interact", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bInteract)},
-			{"MinHP", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, anMinHP[0])},
-			{"MinHP(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, anMinHP[1])},
-			{"MinHP(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, anMinHP[2])},
-			{"MaxHP", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, MaxHP[0])},
-			{"MaxHP(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, MaxHP[1])},
-			{"MaxHP(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, MaxHP[2])},
-			{"AC", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, AC[0])},
-			{"AC(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, AC[1])},
-			{"AC(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, AC[2])},
-			{"Exp", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, Exp[0])},
-			{"Exp(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, Exp[1])},
-			{"Exp(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, Exp[2])},
-			{"ToBlock", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bToBlock)},
-			{"A1MinD", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, pnAttack1MinDamage[0])},
-			{"A1MinD(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, pnAttack1MinDamage[1])},
-			{"A1MinD(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, pnAttack1MinDamage[2])},
-			{"A1MaxD", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, pnAttack1MaxDamage[0])},
-			{"A1MaxD(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, pnAttack1MaxDamage[1])},
-			{"A1MaxD(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, pnAttack1MaxDamage[2])},
-			{"A1ToHit", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A1ToHit[0])},
-			{"A1ToHit(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A1ToHit[1])},
-			{"A1ToHit(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A1ToHit[2])},
-			{"A2MinD", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A2MinD[0])},
-			{"A2MinD(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A2MinD[1])},
-			{"A2MinD(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A2MinD[2])},
-			{"A2MaxD", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A2MaxD[0])},
-			{"A2MaxD(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A2MaxD[1])},
-			{"A2MaxD(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A2MaxD[2])},
-			{"A2ToHit", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A2ToHit[0])},
-			{"A2ToHit(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A2ToHit[1])},
-			{"A2ToHit(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A2ToHit[2])},
-			{"S1MinD", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, S1MinD[0])},
-			{"S1MinD(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, S1MinD[1])},
-			{"S1MinD(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, S1MinD[2])},
-			{"S1MaxD", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, S1MaxD[0])},
-			{"S1MaxD(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, S1MaxD[1])},
-			{"S1MaxD(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, S1MaxD[2])},
-			{"S1ToHit", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, S1ToHit[0])},
-			{"S1ToHit(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, S1ToHit[1])},
-			{"S1ToHit(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, S1ToHit[2])},
-			{"SpawnComponents", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bSpawnComponents)},
-			{"Soft", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bSoft)},
-			{"Heart", EXCEL_TYPE_CODE, 0, offsetof(MONSTATS, Heart)},
-			{"BodyPart", EXCEL_TYPE_CODE, 0, offsetof(MONSTATS, BodyPart)},
-			{"TreasureClass1", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TreasureClass[0][0])},
-			{"TreasureClass2", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TreasureClass[0][1])},
-			{"TreasureClass3", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TreasureClass[0][2])},
-			{"TreasureClass4", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TreasureClass[0][3])},
-			{"TreasureClass1(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TreasureClass[1][0])},
-			{"TreasureClass2(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TreasureClass[1][1])},
-			{"TreasureClass3(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TreasureClass[1][2])},
-			{"TreasureClass4(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TreasureClass[1][3])},
-			{"TreasureClass1(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TreasureClass[2][0])},
-			{"TreasureClass2(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TreasureClass[2][1])},
-			{"TreasureClass3(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TreasureClass[2][2])},
-			{"TreasureClass4(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TreasureClass[2][3])},
-			{"SpawnPctBonus", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bSpawnPctBonus)},
-			{"Killable", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bKillable)},
-			{"Switch", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bSwitch)},
-			{"Restore", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bRestore)},
-			{"NeverCount", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bNeverCount)},
-			{"HitClass", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, HitClass)},
-			{"SplEndDeath", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, SplEndDeath)},
-			{"SplGetModeChart", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, SplGetModeChart)},
-			{"SplEndGeneric", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, SplEndGeneric)},
-			{"SplClientEnd", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, SplClientEnd)},
-			{"DeadCollision", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bDeadCollision)},
-			{"UnflatDead", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, UnflatDead)},
-			{"BloodLocal", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, BloodLocal)},
-			{"DeathDamage", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bDeathDamage)},
-			{"PetIgnore", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bPetIgnore)},
-			{"NoGfxHitTest", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, NoGfxHitTest)},
-			{"HitTestTop", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, HitTestTop)},
-			{"HitTestLeft", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, HitTestLeft)},
-			{"HitTestWidth", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, HitTestWidth)},
-			{"HitTestHeight", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, HitTestHeight)},
-			{"end", EXCEL_TYPE_END, 0, 0},
+			{"Class", EXCEL_TYPE_STRING, 59, offsetof(MONSTATS, Class), NULL},
+			{"Descriptor", EXCEL_TYPE_STRING, 59, offsetof(MONSTATS, Descriptor), NULL},
+			{"BaseId", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, nBaseId), NULL},
+			{"Spawned", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Spawned), NULL},
+			{"Code", EXCEL_TYPE_STRING, 4, offsetof(MONSTATS, Code), NULL},
+			{"NoMap", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, NoMap), NULL},
+			{"SizeX", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, dwSizeX), NULL},
+			{"SizeY", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, SizeY), NULL},
+			{"Height", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Height), NULL},
+			{"OverlayHeight", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, OverlayHeight), NULL},
+			{"Velocity", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, nVelocity), NULL},
+			{"Run", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, Run), NULL},
+			{"Level", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Level[0]), NULL},
+			{"Level(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Level[1]), NULL},
+			{"Level(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Level[2]), NULL},
+			{"MeleeRng", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bMeleeRng), NULL},
+			{"Rarity", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Rarity), NULL},
+			{"MinGrp", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bMinGrp), NULL},
+			{"MaxGrp", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bMaxGrp), NULL},
+			{"HD", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, HD), NULL},
+			{"TR", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TR), NULL},
+			{"LG", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, LG), NULL},
+			{"RA", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, RA), NULL},
+			{"LA", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, LA), NULL},
+			{"RH", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, RH), NULL},
+			{"LH", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, LH), NULL},
+			{"SH", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, SH), NULL},
+			{"S1", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S[0]), NULL},
+			{"S2", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S[1]), NULL},
+			{"S3", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S[2]), NULL},
+			{"S4", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S[3]), NULL},
+			{"S5", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S[4]), NULL},
+			{"S6", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S[5]), NULL},
+			{"S7", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S[6]), NULL},
+			{"S8", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S[7]), NULL},
+			{"TotalPieces", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TotalPieces), NULL},
+			{"BaseW", EXCEL_TYPE_CODE, 0, offsetof(MONSTATS, BaseW), NULL},
+			{"AIParam1", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, AIParam[0]), NULL},
+			{"AIParam2", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, AIParam[1]), NULL},
+			{"AIParam3", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, AIParam[2]), NULL},
+			{"AIParam4", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, AIParam[3]), NULL},
+			{"AIParam5", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, AIParam[4]), NULL},
+			{"ModeDH", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ModeDH), NULL},
+			{"ModeN", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ModeN), NULL},
+			{"ModeW", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bModeW), NULL},
+			{"ModeGH", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bModeGH), NULL},
+			{"ModeA1", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bModeA1), NULL},
+			{"ModeA2", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ModeA2), NULL},
+			{"ModeB", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ModeB), NULL},
+			{"ModeC", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ModeC), NULL},
+			{"ModeS1", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bModeS1), NULL},
+			{"ModeS2", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bModeS2), NULL},
+			{"ModeS3", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ModeS3), NULL},
+			{"ModeS4", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ModeS4), NULL},
+			{"ModeDD", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ModeDD), NULL},
+			{"ModeKB", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bModeKB), NULL},
+			{"ModeSQ", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ModeSQ), NULL},
+			{"ModeRN", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bModeRN), NULL},
+			{"ElMode", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ElMode), NULL},
+			{"ElType", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ElType), NULL},
+			{"ElPct", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ElPct), NULL},
+			{"ElMinD", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ElMinD), NULL},
+			{"ElMaxD", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ElMaxD), NULL},
+			{"ElDur", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ElDur), NULL},
+			{"MissA1", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, MissA1), NULL},
+			{"MissA2", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, MissA2), NULL},
+			{"MissS1", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, dwMissS1), NULL},
+			{"MissS2", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, MissS2), NULL},
+			{"MissS3", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, MissS3), NULL},
+			{"MissS4", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, MissS4), NULL},
+			{"MissC", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, MissC), NULL},
+			{"MissSQ", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, MissSQ), NULL},
+			{"A1Move", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, A1Move), NULL},
+			{"A2Move", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, A2Move), NULL},
+			{"S1Move", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S1Move), NULL},
+			{"S2Move", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S2Move), NULL},
+			{"S3Move", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S3Move), NULL},
+			{"S4Move", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S4Move), NULL},
+			{"CMove", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bCMove), NULL},
+			{"Align", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bAlign), NULL},
+			{"IsMelee", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bIsMelee), NULL},
+			{"IsSel", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, IsSel), NULL},
+			{"IsSel2", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, IsSel2), NULL},
+			{"NeverSel", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, NeverSel), NULL},
+			{"CorpseSel", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, CorpseSel), NULL},
+			{"IsAtt", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bIsAtt), NULL},
+			{"IsNPC", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bIsNPC), NULL},
+			{"IsCritter", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bIsCritter), NULL},
+			{"InTown", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bInTown), NULL},
+			{"Bleed", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Bleed), NULL},
+			{"Shadow", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Shadow), NULL},
+			{"Light", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Light), NULL},
+			{"NoUniqueShift", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, NoUniqueShift), NULL},
+			{"CompositeDeath", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, CompositeDeath), NULL},
+			{"Skill1", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, Skill1), NULL},
+			{"Skill1Seq", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Skill1Seq), NULL},
+			{"Skill1Lvl", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Skill1Lvl), NULL},
+			{"Skill2", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, Skill2), NULL},
+			{"Skill2Seq", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Skill2Seq), NULL},
+			{"Skill2Lvl", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Skill2Lvl), NULL},
+			{"Skill3", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, Skill3), NULL},
+			{"Skill3Seq", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Skill3Seq), NULL},
+			{"Skill3Lvl", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Skill3Lvl), NULL},
+			{"Skill4", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, Skill4), NULL},
+			{"Skill4Seq", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Skill4Seq), NULL},
+			{"Skill4Lvl", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Skill4Lvl), NULL},
+			{"Skill5", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, Skill5), NULL},
+			{"Skill5Seq", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Skill5Seq), NULL},
+			{"Skill5Lvl", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Skill5Lvl), NULL},
+			{"LightR", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, LightR), NULL},
+			{"LightG", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, LightG), NULL},
+			{"LightB", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, LightB), NULL},
+			{"DamageResist", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, DamageResist[0]), NULL},
+			{"DamageResist(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, DamageResist[1]), NULL},
+			{"DamageResist(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, DamageResist[2]), NULL},
+			{"MagicResist", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, MagicResist[0]), NULL},
+			{"MagicResist(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, MagicResist[1]), NULL},
+			{"MagicResist(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, MagicResist[2]), NULL},
+			{"FireResist", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, FireResist[0]), NULL},
+			{"FireResist(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, FireResist[1]), NULL},
+			{"FireResist(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, FireResist[2]), NULL},
+			{"LightResist", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, LightResist[0]), NULL},
+			{"LightResist(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, LightResist[1]), NULL},
+			{"LightResist(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, LightResist[2]), NULL},
+			{"ColdResist", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ColdResist[0]), NULL},
+			{"ColdResist(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ColdResist[1]), NULL},
+			{"ColdResist(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ColdResist[2]), NULL},
+			{"PoisonResist", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, PoisonResist[0]), NULL},
+			{"PoisonResist(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, PoisonResist[1]), NULL},
+			{"PoisonResist(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, PoisonResist[2]), NULL},
+			{"DamageRegen", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, nDamageRegen), NULL},
+			{"eLUndead", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bLUndead), NULL},
+			{"eHUndead", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bHUndead), NULL},
+			{"eDemon", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, eDemon), NULL},
+			{"eMagicUsing", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, eMagicUsing), NULL},
+			{"eLarge", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, eLarge), NULL},
+			{"eSmall", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, eSmall), NULL},
+			{"eFlying", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bFlying), NULL},
+			{"eOpenDoors", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bOpenDoors), NULL},
+			{"eBoss", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, eBoss), NULL},
+			{"eSpawnCol", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bSpawnCol), NULL},
+			{"PixHeight", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, PixHeight), NULL},
+			{"Interact", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bInteract), NULL},
+			{"MinHP", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, anMinHP[0]), NULL},
+			{"MinHP(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, anMinHP[1]), NULL},
+			{"MinHP(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, anMinHP[2]), NULL},
+			{"MaxHP", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, MaxHP[0]), NULL},
+			{"MaxHP(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, MaxHP[1]), NULL},
+			{"MaxHP(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, MaxHP[2]), NULL},
+			{"AC", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, AC[0]), NULL},
+			{"AC(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, AC[1]), NULL},
+			{"AC(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, AC[2]), NULL},
+			{"Exp", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, Exp[0]), NULL},
+			{"Exp(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, Exp[1]), NULL},
+			{"Exp(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, Exp[2]), NULL},
+			{"ToBlock", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bToBlock), NULL},
+			{"A1MinD", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, pnAttack1MinDamage[0]), NULL},
+			{"A1MinD(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, pnAttack1MinDamage[1]), NULL},
+			{"A1MinD(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, pnAttack1MinDamage[2]), NULL},
+			{"A1MaxD", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, pnAttack1MaxDamage[0]), NULL},
+			{"A1MaxD(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, pnAttack1MaxDamage[1]), NULL},
+			{"A1MaxD(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, pnAttack1MaxDamage[2]), NULL},
+			{"A1ToHit", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A1ToHit[0]), NULL},
+			{"A1ToHit(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A1ToHit[1]), NULL},
+			{"A1ToHit(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A1ToHit[2]), NULL},
+			{"A2MinD", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A2MinD[0]), NULL},
+			{"A2MinD(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A2MinD[1]), NULL},
+			{"A2MinD(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A2MinD[2]), NULL},
+			{"A2MaxD", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A2MaxD[0]), NULL},
+			{"A2MaxD(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A2MaxD[1]), NULL},
+			{"A2MaxD(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A2MaxD[2]), NULL},
+			{"A2ToHit", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A2ToHit[0]), NULL},
+			{"A2ToHit(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A2ToHit[1]), NULL},
+			{"A2ToHit(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A2ToHit[2]), NULL},
+			{"S1MinD", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, S1MinD[0]), NULL},
+			{"S1MinD(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, S1MinD[1]), NULL},
+			{"S1MinD(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, S1MinD[2]), NULL},
+			{"S1MaxD", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, S1MaxD[0]), NULL},
+			{"S1MaxD(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, S1MaxD[1]), NULL},
+			{"S1MaxD(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, S1MaxD[2]), NULL},
+			{"S1ToHit", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, S1ToHit[0]), NULL},
+			{"S1ToHit(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, S1ToHit[1]), NULL},
+			{"S1ToHit(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, S1ToHit[2]), NULL},
+			{"SpawnComponents", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bSpawnComponents), NULL},
+			{"Soft", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bSoft), NULL},
+			{"Heart", EXCEL_TYPE_CODE, 0, offsetof(MONSTATS, Heart), NULL},
+			{"BodyPart", EXCEL_TYPE_CODE, 0, offsetof(MONSTATS, BodyPart), NULL},
+			{"TreasureClass1", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TreasureClass[0][0]), NULL},
+			{"TreasureClass2", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TreasureClass[0][1]), NULL},
+			{"TreasureClass3", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TreasureClass[0][2]), NULL},
+			{"TreasureClass4", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TreasureClass[0][3]), NULL},
+			{"TreasureClass1(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TreasureClass[1][0]), NULL},
+			{"TreasureClass2(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TreasureClass[1][1]), NULL},
+			{"TreasureClass3(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TreasureClass[1][2]), NULL},
+			{"TreasureClass4(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TreasureClass[1][3]), NULL},
+			{"TreasureClass1(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TreasureClass[2][0]), NULL},
+			{"TreasureClass2(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TreasureClass[2][1]), NULL},
+			{"TreasureClass3(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TreasureClass[2][2]), NULL},
+			{"TreasureClass4(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TreasureClass[2][3]), NULL},
+			{"SpawnPctBonus", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bSpawnPctBonus), NULL},
+			{"Killable", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bKillable), NULL},
+			{"Switch", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bSwitch), NULL},
+			{"Restore", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bRestore), NULL},
+			{"NeverCount", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bNeverCount), NULL},
+			{"HitClass", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, HitClass), NULL},
+			{"SplEndDeath", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, SplEndDeath), NULL},
+			{"SplGetModeChart", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, SplGetModeChart), NULL},
+			{"SplEndGeneric", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, SplEndGeneric), NULL},
+			{"SplClientEnd", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, SplClientEnd), NULL},
+			{"DeadCollision", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bDeadCollision), NULL},
+			{"UnflatDead", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, UnflatDead), NULL},
+			{"BloodLocal", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, BloodLocal), NULL},
+			{"DeathDamage", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bDeathDamage), NULL},
+			{"PetIgnore", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bPetIgnore), NULL},
+			{"NoGfxHitTest", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, NoGfxHitTest), NULL},
+			{"HitTestTop", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, HitTestTop), NULL},
+			{"HitTestLeft", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, HitTestLeft), NULL},
+			{"HitTestWidth", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, HitTestWidth), NULL},
+			{"HitTestHeight", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, HitTestHeight), NULL},
+			{"end", EXCEL_TYPE_END, 0, 0, NULL},
 	};
 	int nSize;
-	PTMONSTATS ptMonStats;
 	PTMONSTATSRUN ptRun;
-	PTMONSTATS ptCrawl;
 	int nBaseId;
 	int nCount;
 	int i;
 	DWORD j;
 	int k;
 
-	ptMonStats = (PTMONSTATS)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nSize, sizeof(MONSTATS));
+	sgptMonsterInitStats = (PTMONSTATS)DataTblsAllocAndTokenize(hArchive, "monstats", tDesc, &nSize, sizeof(MONSTATS));
 	for (i = 0; i < nSize; i++)
 	{
-		for (k = 0; k < 15; k++)
-			((DWORD *)ptMonStats[i].awName)[k] = 0;
-		for (k = 0; k < 15; k++)
-			((DWORD *)ptMonStats[i].awDescriptor)[k] = 0;
-		(void)D2LangUnicodestrncpy(ptMonStats[i].awName, D2LangStrGetStringByKey(ptMonStats[i].Class), 60);
-		(void)D2LangUnicodestrncpy(ptMonStats[i].awDescriptor, D2LangStrGetStringByKey(ptMonStats[i].Descriptor), 60);
-		ptMonStats[i].Rarity++;
+		memset(sgptMonsterInitStats[i].awName, 0, 60);
+		memset(sgptMonsterInitStats[i].awDescriptor, 0, 60);
+		(void)D2LangUnicodestrncpy(sgptMonsterInitStats[i].awName, D2LangStrGetStringByKey(sgptMonsterInitStats[i].Class), 60);
+		(void)D2LangUnicodestrncpy(sgptMonsterInitStats[i].awDescriptor, D2LangStrGetStringByKey(sgptMonsterInitStats[i].Descriptor), 60);
+		sgptMonsterInitStats[i].Rarity++;
 	}
-	sgptMonsterInitStats = ptMonStats;
 	j = nSize;
-#line 94
+#line 117
 	ptRun = (PTMONSTATSRUN)D2ALLOCPOOL(NULL, nSize * sizeof(MONSTATSRUN));
 	gptMonStatsRuns = ptRun;
 	ptCrawl = sgptMonsterInitStats;
-#line 99
+#line 122
 	D2ASSERT(ptCrawl != NULL);
 	nBaseId = ptCrawl->nBaseId;
 	nCount = 0;
@@ -391,7 +387,7 @@ void __fastcall MonsterTblsFreeMonStats(void)
 	sgptMonsterInitStats = NULL;
 	if (gptMonStatsRuns)
 	{
-#line 429
+#line 448
 		D2FREEPOOL(NULL, gptMonStatsRuns);
 	}
 	gptMonStatsRuns = NULL;
@@ -414,64 +410,64 @@ void __fastcall MonsterTblsFreeMonStats(void)
 
 PTMONSTATS __stdcall MonsterTblsGetStats(int nClass)
 {
-#line 456
+#line 475
 	D2ASSERT(sgptMonsterInitStats);
 	return &sgptMonsterInitStats[nClass];
 }
 
 void __stdcall MonsterTblsSetVelocity(int nClass, int nVelocity)
 {
-#line 463
+#line 482
 	D2ASSERT(sgptMonsterInitStats);
 	sgptMonsterInitStats[nClass].nVelocity = nVelocity;
 }
 
-void __fastcall MonsterTblsLoadUniqueNames(void *pBuffer, int nBufferSize, int nType)
+void __fastcall MonsterTblsLoadUniqueNames(HD2ARCHIVE hArchive, char *pszName, int nType)
 {
 	EXCELCOLDESC tDesc[] =
 		{
-			{"Name", EXCEL_TYPE_STRING, 59, offsetof(UNIQUENAMETXT, Name)},
-			{"MonType1", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[0])},
-			{"MonType2", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[1])},
-			{"MonType3", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[2])},
-			{"MonType4", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[3])},
-			{"MonType5", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[4])},
-			{"MonType6", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[5])},
-			{"MonType7", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[6])},
-			{"MonType8", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[7])},
-			{"MonType9", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[8])},
-			{"MonType10", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[9])},
-			{"MonType11", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[10])},
-			{"MonType12", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[11])},
-			{"MonType13", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[12])},
-			{"MonType14", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[13])},
-			{"MonType15", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[14])},
-			{"MonType16", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[15])},
-			{"MonType17", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[16])},
-			{"MonType18", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[17])},
-			{"MonType19", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[18])},
-			{"MonType20", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[19])},
-			{"MonType21", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[20])},
-			{"MonType22", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[21])},
-			{"MonType23", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[22])},
-			{"MonType24", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[23])},
-			{"MonType25", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[24])},
-			{"MonType26", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[25])},
-			{"MonType27", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[26])},
-			{"MonType28", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[27])},
-			{"MonType29", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[28])},
-			{"MonType30", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[29])},
-			{"MonType31", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[30])},
-			{"MonType32", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[31])},
-			{"MonType33", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[32])},
-			{"MonType34", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[33])},
-			{"MonType35", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[34])},
-			{"MonType36", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[35])},
-			{"end", EXCEL_TYPE_END, 0, 0},
+			{"Name", EXCEL_TYPE_STRING, 59, offsetof(UNIQUENAMETXT, Name), NULL},
+			{"MonType1", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[0]), NULL},
+			{"MonType2", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[1]), NULL},
+			{"MonType3", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[2]), NULL},
+			{"MonType4", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[3]), NULL},
+			{"MonType5", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[4]), NULL},
+			{"MonType6", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[5]), NULL},
+			{"MonType7", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[6]), NULL},
+			{"MonType8", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[7]), NULL},
+			{"MonType9", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[8]), NULL},
+			{"MonType10", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[9]), NULL},
+			{"MonType11", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[10]), NULL},
+			{"MonType12", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[11]), NULL},
+			{"MonType13", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[12]), NULL},
+			{"MonType14", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[13]), NULL},
+			{"MonType15", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[14]), NULL},
+			{"MonType16", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[15]), NULL},
+			{"MonType17", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[16]), NULL},
+			{"MonType18", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[17]), NULL},
+			{"MonType19", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[18]), NULL},
+			{"MonType20", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[19]), NULL},
+			{"MonType21", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[20]), NULL},
+			{"MonType22", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[21]), NULL},
+			{"MonType23", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[22]), NULL},
+			{"MonType24", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[23]), NULL},
+			{"MonType25", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[24]), NULL},
+			{"MonType26", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[25]), NULL},
+			{"MonType27", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[26]), NULL},
+			{"MonType28", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[27]), NULL},
+			{"MonType29", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[28]), NULL},
+			{"MonType30", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[29]), NULL},
+			{"MonType31", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[30]), NULL},
+			{"MonType32", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[31]), NULL},
+			{"MonType33", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[32]), NULL},
+			{"MonType34", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[33]), NULL},
+			{"MonType35", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[34]), NULL},
+			{"MonType36", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[35]), NULL},
+			{"end", EXCEL_TYPE_END, 0, 0, NULL},
 	};
 	int *pnCount;
 	PTUNIQUENAMETXT *pptNames;
-	DWORD i;
+	int i;
 
 	switch (nType)
 	{
@@ -492,8 +488,8 @@ void __fastcall MonsterTblsLoadUniqueNames(void *pBuffer, int nBufferSize, int n
 		pptNames = &gptUniqueAppellationTxt;
 		break;
 	}
-	*pptNames = (PTUNIQUENAMETXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, pnCount, sizeof(UNIQUENAMETXT));
-	for (i = 0; i < (DWORD)*pnCount; i++)
+	*pptNames = (PTUNIQUENAMETXT)DataTblsAllocAndTokenize(hArchive, pszName, tDesc, pnCount, sizeof(UNIQUENAMETXT));
+	for (i = 0; i < *pnCount; i++)
 	{
 		if (strlen((*pptNames)[i].Name))
 		{
@@ -547,45 +543,45 @@ WORD *__fastcall MonsterTblsRollUniqueAppellation(PTUNIT hUnit)
 	return gptUniqueAppellationTxt[dwIndex].wszName;
 }
 
-PTTREASURECLASSTXT __fastcall MonsterTblsLoadTreasureClass(void *pBuffer, int nBufferSize)
+PTTREASURECLASSTXT __fastcall MonsterTblsLoadTreasureClass(HD2ARCHIVE hArchive)
 {
 	EXCELCOLDESC tDesc[] =
 		{
-			{"NumCodes", EXCEL_TYPE_BYTE, 0, offsetof(TREASURECLASSTXT, NumCodes)},
-			{"Code1", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[0])},
-			{"Code2", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[1])},
-			{"Code3", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[2])},
-			{"Code4", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[3])},
-			{"Code5", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[4])},
-			{"Code6", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[5])},
-			{"Code7", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[6])},
-			{"Code8", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[7])},
-			{"Code9", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[8])},
-			{"Code10", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[9])},
-			{"Code11", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[10])},
-			{"Code12", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[11])},
-			{"Code13", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[12])},
-			{"Code14", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[13])},
-			{"Code15", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[14])},
-			{"Code16", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[15])},
-			{"Code17", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[16])},
-			{"Code18", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[17])},
-			{"Code19", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[18])},
-			{"Code20", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[19])},
-			{"Code21", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[20])},
-			{"Code22", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[21])},
-			{"Code23", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[22])},
-			{"Code24", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[23])},
-			{"Code25", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[24])},
-			{"Code26", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[25])},
-			{"Code27", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[26])},
-			{"Code28", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[27])},
-			{"Code29", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[28])},
-			{"Code30", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[29])},
-			{"end", EXCEL_TYPE_END, 0, 0},
+			{"NumCodes", EXCEL_TYPE_BYTE, 0, offsetof(TREASURECLASSTXT, NumCodes), NULL},
+			{"Code1", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[0]), NULL},
+			{"Code2", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[1]), NULL},
+			{"Code3", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[2]), NULL},
+			{"Code4", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[3]), NULL},
+			{"Code5", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[4]), NULL},
+			{"Code6", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[5]), NULL},
+			{"Code7", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[6]), NULL},
+			{"Code8", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[7]), NULL},
+			{"Code9", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[8]), NULL},
+			{"Code10", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[9]), NULL},
+			{"Code11", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[10]), NULL},
+			{"Code12", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[11]), NULL},
+			{"Code13", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[12]), NULL},
+			{"Code14", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[13]), NULL},
+			{"Code15", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[14]), NULL},
+			{"Code16", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[15]), NULL},
+			{"Code17", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[16]), NULL},
+			{"Code18", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[17]), NULL},
+			{"Code19", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[18]), NULL},
+			{"Code20", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[19]), NULL},
+			{"Code21", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[20]), NULL},
+			{"Code22", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[21]), NULL},
+			{"Code23", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[22]), NULL},
+			{"Code24", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[23]), NULL},
+			{"Code25", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[24]), NULL},
+			{"Code26", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[25]), NULL},
+			{"Code27", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[26]), NULL},
+			{"Code28", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[27]), NULL},
+			{"Code29", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[28]), NULL},
+			{"Code30", EXCEL_TYPE_CODE, 0, offsetof(TREASURECLASSTXT, Code[29]), NULL},
+			{"end", EXCEL_TYPE_END, 0, 0, NULL},
 	};
 
-	sgtTreasureClassDataTblDesc.ptTreasureClass = (PTTREASURECLASSTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &sgtTreasureClassDataTblDesc.nSize, sizeof(TREASURECLASSTXT));
+	sgtTreasureClassDataTblDesc.ptTreasureClass = (PTTREASURECLASSTXT)DataTblsAllocAndTokenize(hArchive, "treasureclass", tDesc, &sgtTreasureClassDataTblDesc.nSize, sizeof(TREASURECLASSTXT));
 	return sgtTreasureClassDataTblDesc.ptTreasureClass;
 }
 
@@ -603,27 +599,27 @@ PTTREASURECLASSTXT __stdcall MonsterTblsGetTreasureClass(int nIndex)
 {
 	if (nIndex < sgtTreasureClassDataTblDesc.nSize && nIndex != -1)
 	{
-#line 694
+#line 697
 		D2ASSERT(sgtTreasureClassDataTblDesc.ptTreasureClass);
-#line 695
+#line 698
 		D2ASSERT((sgtTreasureClassDataTblDesc.ptTreasureClass + nIndex));
 		return sgtTreasureClassDataTblDesc.ptTreasureClass + nIndex;
 	}
 	return NULL;
 }
 
-PTMONITEMPERCENTTXT __fastcall MonsterTblsLoadMonItemPercent(void *pBuffer, int nBufferSize)
+PTMONITEMPERCENTTXT __fastcall MonsterTblsLoadMonItemPercent(HD2ARCHIVE hArchive)
 {
 	EXCELCOLDESC tDesc[] =
 		{
-			{"HeartPercent", EXCEL_TYPE_BYTE, 0, offsetof(MONITEMPERCENTTXT, HeartPercent)},
-			{"BodyPartPercent", EXCEL_TYPE_BYTE, 0, offsetof(MONITEMPERCENTTXT, BodyPartPercent)},
-			{"TreasureClassPercent", EXCEL_TYPE_BYTE, 0, offsetof(MONITEMPERCENTTXT, TreasureClassPercent)},
-			{"ComponentPercent", EXCEL_TYPE_BYTE, 0, offsetof(MONITEMPERCENTTXT, ComponentPercent)},
-			{"end", EXCEL_TYPE_END, 0, 0},
+			{"HeartPercent", EXCEL_TYPE_BYTE, 0, offsetof(MONITEMPERCENTTXT, HeartPercent), NULL},
+			{"BodyPartPercent", EXCEL_TYPE_BYTE, 0, offsetof(MONITEMPERCENTTXT, BodyPartPercent), NULL},
+			{"TreasureClassPercent", EXCEL_TYPE_BYTE, 0, offsetof(MONITEMPERCENTTXT, TreasureClassPercent), NULL},
+			{"ComponentPercent", EXCEL_TYPE_BYTE, 0, offsetof(MONITEMPERCENTTXT, ComponentPercent), NULL},
+			{"end", EXCEL_TYPE_END, 0, 0, NULL},
 	};
 
-	sgtMonItemPercentDataTblDesc.ptPercent = (PTMONITEMPERCENTTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &sgtMonItemPercentDataTblDesc.nSize, sizeof(MONITEMPERCENTTXT));
+	sgtMonItemPercentDataTblDesc.ptPercent = (PTMONITEMPERCENTTXT)DataTblsAllocAndTokenize(hArchive, "monitempercent", tDesc, &sgtMonItemPercentDataTblDesc.nSize, sizeof(MONITEMPERCENTTXT));
 	return sgtMonItemPercentDataTblDesc.ptPercent;
 }
 
@@ -641,41 +637,37 @@ PTMONITEMPERCENTTXT __stdcall MonsterTblsGetMonItemPercent(int nIndex)
 {
 	if (nIndex < sgtMonItemPercentDataTblDesc.nSize && nIndex != -1)
 	{
-#line 753
+#line 749
 		D2ASSERT(sgtMonItemPercentDataTblDesc.ptPercent);
-#line 754
+#line 750
 		D2ASSERT((sgtMonItemPercentDataTblDesc.ptPercent + nIndex));
 		return sgtMonItemPercentDataTblDesc.ptPercent + nIndex;
 	}
 	return NULL;
 }
 
-void __fastcall MonsterTblsLoadSuperUniques(void *pBuffer, int nBufferSize)
+void __fastcall MonsterTblsLoadSuperUniques(HD2ARCHIVE hArchive)
 {
 	EXCELCOLDESC tDesc[] =
 		{
-			{"Name", EXCEL_TYPE_STRING, 59, offsetof(SUPERUNIQUESTXT, Name)},
-			{"Class", EXCEL_TYPE_DWORD, 0, offsetof(SUPERUNIQUESTXT, Class)},
-			{"Mod1", EXCEL_TYPE_DWORD, 0, offsetof(SUPERUNIQUESTXT, Mod1)},
-			{"Mod2", EXCEL_TYPE_DWORD, 0, offsetof(SUPERUNIQUESTXT, Mod2)},
-			{"Mod3", EXCEL_TYPE_DWORD, 0, offsetof(SUPERUNIQUESTXT, Mod3)},
-			{"MinGrp", EXCEL_TYPE_DWORD, 0, offsetof(SUPERUNIQUESTXT, MinGrp)},
-			{"MaxGrp", EXCEL_TYPE_DWORD, 0, offsetof(SUPERUNIQUESTXT, MaxGrp)},
-			{"end", EXCEL_TYPE_END, 0, 0},
+			{"Name", EXCEL_TYPE_STRING, 59, offsetof(SUPERUNIQUESTXT, Name), NULL},
+			{"Class", EXCEL_TYPE_DWORD, 0, offsetof(SUPERUNIQUESTXT, Class), NULL},
+			{"Mod1", EXCEL_TYPE_DWORD, 0, offsetof(SUPERUNIQUESTXT, Mod1), NULL},
+			{"Mod2", EXCEL_TYPE_DWORD, 0, offsetof(SUPERUNIQUESTXT, Mod2), NULL},
+			{"Mod3", EXCEL_TYPE_DWORD, 0, offsetof(SUPERUNIQUESTXT, Mod3), NULL},
+			{"MinGrp", EXCEL_TYPE_DWORD, 0, offsetof(SUPERUNIQUESTXT, MinGrp), NULL},
+			{"MaxGrp", EXCEL_TYPE_DWORD, 0, offsetof(SUPERUNIQUESTXT, MaxGrp), NULL},
+			{"end", EXCEL_TYPE_END, 0, 0, NULL},
 	};
 	int nRows;
-	PTSUPERUNIQUESTXT ptSuperUniques;
-	DWORD i;
-	DWORD j;
+	int i;
 
-	ptSuperUniques = (PTSUPERUNIQUESTXT)DataTblsAllocAndTokenize(tDesc, (char *)pBuffer, nBufferSize, &nRows, sizeof(SUPERUNIQUESTXT));
-	for (i = 0; i < (DWORD)nRows; i++)
+	gptSuperUniquesTxt = (PTSUPERUNIQUESTXT)DataTblsAllocAndTokenize(hArchive, "superuniques", tDesc, &nRows, sizeof(SUPERUNIQUESTXT));
+	for (i = 0; i < nRows; i++)
 	{
-		for (j = 0; j < 60 / sizeof(DWORD); j++)
-			((DWORD *)ptSuperUniques[i].wszName)[j] = 0;
-		(void)D2LangUnicodestrncpy(ptSuperUniques[i].wszName, D2LangStrGetStringByKey(ptSuperUniques[i].Name), 60);
+		memset(gptSuperUniquesTxt[i].wszName, 0, 60);
+		(void)D2LangUnicodestrncpy(gptSuperUniquesTxt[i].wszName, D2LangStrGetStringByKey(gptSuperUniquesTxt[i].Name), 60);
 	}
-	gptSuperUniquesTxt = ptSuperUniques;
 }
 
 PTSUPERUNIQUESTXT __stdcall MonsterTblsGetSuperUnique(int nIndex)
@@ -685,14 +677,14 @@ PTSUPERUNIQUESTXT __stdcall MonsterTblsGetSuperUnique(int nIndex)
 
 BOOL __stdcall MonsterTblsTestSecondIsSel(PTUNIT hMonster)
 {
-#line 808
+#line 796
 	D2ASSERT(UnitGetType (hMonster) == UNIT_MONSTER);
 	return MonsterTblsGetStats(hMonster->dwClassId)->IsSel2 != 0;
 }
 
 BOOL __stdcall MonsterTblsTestNeverSel(PTUNIT hMonster)
 {
-#line 819
+#line 807
 	D2ASSERT(UnitGetType (hMonster) == UNIT_MONSTER);
 	return MonsterTblsGetStats(hMonster->dwClassId)->NeverSel != 0;
 }

@@ -189,7 +189,7 @@ int __fastcall A2Q2OperateScroll(OBJOPERATE *pObjectParam  )
 			pRecord->nDropCount = 0;
 			SUnitIterate(pObjectParam->ptGame, 0, pObjectParam->hPlayer, A2Q2CountScroll);
 			for (i = 0; i < pRecord->nDropCount; i++)
-				ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 7, &nLevel, NULL, 44, TRUE);
+				ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 7, &nLevel, NULL, 57, TRUE);
 		}
 	}
 	return 0;
@@ -211,6 +211,10 @@ BOOL __fastcall A2Q2CountScroll(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
+void __fastcall A2Q5UnitAttached(GAME *ptGame  , QUEST *pQuest , UNIT *hUnit  )
+{
+}
+
 int __fastcall A2Q2OperateShaft(OBJOPERATE *pObjectParam  )
 {
 	QUEST *pQuest;
@@ -229,7 +233,7 @@ int __fastcall A2Q2OperateShaft(OBJOPERATE *pObjectParam  )
 			SUnitIterate(pObjectParam->ptGame, 0, pObjectParam->hPlayer, A2Q2CountShaft);
 			for (i = 0; i < pRecord->nDropCount; i++)
 			{
-				if (ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 7, &nLevel, NULL, 44, TRUE))
+				if (ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 7, &nLevel, NULL, 57, TRUE))
 				{
 					pRecord->bShaftDropped = 1;
 					pRecord->nShaftCount++;
@@ -276,7 +280,7 @@ int __fastcall A2Q2OperateBox(OBJOPERATE *pObjectParam  )
 			SUnitIterate(pObjectParam->ptGame, 0, pObjectParam->hPlayer, A2Q2CountBox);
 			for (i = 0; i < pRecord->nDropCount; i++)
 			{
-				if (ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 2, &nLevel, NULL, 44, TRUE))
+				if (ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 2, &nLevel, NULL, 57, TRUE))
 				{
 					pRecord->bCubeDropped = 1;
 					pRecord->nCubeCount++;
@@ -299,18 +303,9 @@ BOOL __fastcall A2Q2CountBox(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-void __fastcall A2Q2BoxState(GAME *ptGame  , int *pnCount, BYTE *pbFlag)
+extern void __fastcall A2Q3Nothing(GAME *ptGame, UNIT *hUnit);
+__inline void __fastcall A2Q3Nothing(GAME *ptGame  , UNIT *hUnit )
 {
-	QUEST *pQuest;
-
-	pQuest = QuestsFind(ptGame, 9);
-	if (pQuest)
-	{
-		*pnCount = ((A2Q2RECORD *)pQuest->pQuestRecord)->nCubeCount;
-		*pbFlag = ((A2Q2RECORD *)pQuest->pQuestRecord)->bCubeDropped;
-	}
-	*pnCount = 0;
-	*pbFlag = 1;
 }
 
 void __fastcall A2Q3PartyCredit(GAME *ptGame  , UNIT *hUnit , void *pArg)
@@ -350,7 +345,7 @@ BYTE __fastcall A2Q3Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *
 	return FALSE;
 }
 
-static __inline BOOL A2Q3StartCycle(QUEST *pQuest)
+extern BOOL A2Q3StartCycle(QUEST *pQuest); __inline BOOL A2Q3StartCycle(QUEST *pQuest)
 {
 	GAME *ptGame;
 
@@ -722,7 +717,7 @@ int __fastcall A2Q3OperateObject(OBJOPERATE *pObjectParam  )
 		pObjectParam->hObject->dwDropItemCode = A2Q2_CODE_AMULET;
 		for (i = 0; i < pQuestRecord->nDropCount; i++)
 		{
-			if (ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 7, &nLevel, NULL, 44, FALSE))
+			if (ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 7, &nLevel, NULL, 57, FALSE))
 				nDropped++;
 		}
 		pQuest9 = QuestsFind(pQuest->ptGame, 9);
@@ -776,7 +771,7 @@ int __fastcall A2Q3OperateObject(OBJOPERATE *pObjectParam  )
 		pObjectParam->hObject->dwDropItemCode = A2Q2_CODE_AMULET;
 		for (i = 0; i < pQuestRecord->nDropCount; i++)
 		{
-			if (ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 7, &nLevel, NULL, 44, FALSE))
+			if (ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 7, &nLevel, NULL, 57, FALSE))
 				nDropped++;
 		}
 		pQuest9 = QuestsFind(pQuest->ptGame, 9);

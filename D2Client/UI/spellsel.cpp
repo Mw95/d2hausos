@@ -349,7 +349,6 @@ void __fastcall UISpellselDrawLeftHand(void)
 	int nY;
 	BOOL fRow, fRow2, fRow3;
 	int nPass;
-	int nId;
 	int nSkill;
 
 	if (!sgfSpellSelLeft)
@@ -388,14 +387,13 @@ void __fastcall UISpellselDrawLeftHand(void)
 				continue;
 			if (nPass == 0)
 			{
-				nId = (int)ptSkillTxt->dwSkillId;
-				if (nId == 1)
+				if ((int)ptSkillTxt->dwSkillId == 1)
 					continue;
-				if (ptPlayer->dwClassId == 4)
+				if (D2CommonUnitCanDualWield(ptPlayer))
 				{
-					if (nId >= 6)
+					if ((int)ptSkillTxt->dwSkillId >= 6)
 						continue;
-					if (nId == 5)
+					if ((int)ptSkillTxt->dwSkillId == 5)
 						continue;
 					UISpellselDrawListSkillIcon(sghSpellSelIcons, ptSkillTxt, dwMode, nX0, nY, 1);
 					SPELLSEL_X(sgtSpellSelList.bCount) = nX0;
@@ -407,7 +405,7 @@ void __fastcall UISpellselDrawLeftHand(void)
 				}
 				else
 				{
-					if (nId >= 6)
+					if ((int)ptSkillTxt->dwSkillId >= 6)
 						continue;
 					UISpellselDrawListSkillIcon(sghSpellSelIcons, ptSkillTxt, dwMode, nX0, nY, 1);
 					SPELLSEL_X(sgtSpellSelList.bCount) = nX0;
@@ -670,7 +668,6 @@ void __fastcall UISpellselDrawLeftHints(void)
 	int nLevel;
 	int nCursorX, nCursorY;
 	int nPass;
-	int nId;
 
 	ptPlayer = UnitGetPlayer();
 	hSkill = D2CommonUnitGetFirstSkill(ptPlayer);
@@ -701,12 +698,11 @@ void __fastcall UISpellselDrawLeftHints(void)
 				continue;
 			if (nPass == 0)
 			{
-				nId = (int)ptSkillTxt->dwSkillId;
-				if (nId == 1)
+				if ((int)ptSkillTxt->dwSkillId == 1)
 					continue;
-				if (ptPlayer->dwClassId == 4)
+				if (D2CommonUnitCanDualWield(ptPlayer))
 				{
-					if (nId >= 6)
+					if ((int)ptSkillTxt->dwSkillId >= 6)
 						continue;
 					nCursorX = (int)CursorGetX();
 					nCursorY = (int)CursorGetY();
@@ -722,7 +718,7 @@ void __fastcall UISpellselDrawLeftHints(void)
 				}
 				else
 				{
-					if (nId >= 6)
+					if ((int)ptSkillTxt->dwSkillId >= 6)
 						continue;
 					nCursorX = (int)CursorGetX();
 					nCursorY = (int)CursorGetY();

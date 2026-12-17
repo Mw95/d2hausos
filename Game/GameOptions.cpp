@@ -4,9 +4,7 @@
 #include <stdlib.h>
 #include "GameImports.h"
 
-#define NUM_OPTIONROWS 49
-
-static OPTIONROW sgtOptionTable[NUM_OPTIONROWS] =
+static OPTIONROW sgtOptionTable[] =
 	{
 		{"VIDEO", "WINDOW", "w", OPTION_FLAG, 0, 0},
 		{"VIDEO", "3DFX", "3dfx", OPTION_FLAG, 1, 0},
@@ -58,6 +56,19 @@ static OPTIONROW sgtOptionTable[NUM_OPTIONROWS] =
 		{"NETWORK", "OPENC", "openc", OPTION_FLAG, 123, 0},
 		{"FILEIO", "NOCOMPRESS", "nocompress", OPTION_FLAG, 507, 0},
 };
+
+#define NUM_OPTIONROWS (sizeof(sgtOptionTable) / sizeof(sgtOptionTable[0]))
+
+void __cdecl operator delete(void *pMemory)
+{
+	if (pMemory)
+		StormSMemFree(pMemory, "delete", -1, 0);
+}
+
+void *__cdecl operator new(unsigned int nSize)
+{
+	return StormSMemAlloc(nSize, "new", -1, 0);
+}
 
 struct OPTIONPARSEFRAME
 {
@@ -226,13 +237,4 @@ void __fastcall GameOptionTrimValue(char *pszValue)
 		pszValue[j] = szCopy[i];
 	}
 	pszValue[j] = '\0';
-}
-
-BOOL __fastcall GameOptionCopyRegData(const char *pszKey, const char *pszValue, void *pData, DWORD dwSize)
-{
-	DWORD dwRead;
-
-	if (!StormSRegLoadData(pszKey, pszValue, 0, pData, dwSize, &dwRead))
-		return FALSE;
-	return StormSRegSaveData(pszKey, pszValue, 0, pData, dwRead);
 }

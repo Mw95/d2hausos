@@ -254,7 +254,7 @@ static MEMHEAP *__fastcall sMemHeapCreate(const char *pszName, int nLine, DWORD 
 
 static void __fastcall SMemReleaseEmpty(void)
 {
-	int nList;
+	DWORD nList;
 	MEMHEAP **pptLink;
 	MEMHEAP *ptHeap;
 
@@ -673,7 +673,7 @@ static void __fastcall SMemBlockSplit(MEMHEAP *ptHeap, MEMBLOCK *ptBlock, DWORD 
 
 BOOL __fastcall SMemDestroy(void)
 {
-	int nList;
+	DWORD nList;
 	MEMHEAP **pptLink;
 	MEMHEAP *ptHeap;
 
@@ -1337,7 +1337,7 @@ DWORD __stdcall SMemHeapSize(DWORD dwHeap, DWORD dwFlags, void *pMemory)
 
 void __fastcall SMemInitialize(void)
 {
-	int nList;
+	DWORD nList;
 
 	if (sgfMemReady)
 		return;

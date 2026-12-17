@@ -158,9 +158,9 @@ void __fastcall GlidePerspectiveProjectDepth(int nX, int nY, int nZ, int *pnX, i
 
 	nX = ((nX - sgnPerspOriginX) * 24 >> 16) + ANGLE_TABLE_SIZE / 2;
 	nY = ((nY - sgnPerspOriginY) * 24 >> 16) + ANGLE_TABLE_SIZE / 2;
-#line 207
+#line 212
 	D2ASSERT(nX >= 0 && nX < ANGLE_TABLE_SIZE);
-#line 208
+#line 213
 	D2ASSERT(nY >= 0 && nY < ANGLE_TABLE_SIZE);
 	fDown = sgpfPerspSinB[nX] - sgpfPerspCosB[nY];
 	fHeight = -(gfPerspCosA * fDown);

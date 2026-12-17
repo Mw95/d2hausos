@@ -198,7 +198,7 @@ BYTE *__fastcall PalShiftFindTable(UNIT *ptUnit)
 		if (sgfRandTransform)
 		{
 			eTransform -= 8;
-#line 344
+#line 345
 			D2ASSERT(eTransform >= 0 && eTransform < NUM_RANDTABLES);
 			return sgaabRandTransform[eTransform];
 		}

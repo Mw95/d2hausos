@@ -2,7 +2,7 @@
 #include "../D2Client.h"
 #include "D2Macros.h"
 #include "../DataTbls.h"
-
+typedef int SkillsBarPad01; typedef int SkillsBarPad02; typedef int SkillsBarPad03; typedef int SkillsBarPad04; typedef int SkillsBarPad05; typedef int SkillsBarPad06; typedef int SkillsBarPad07; typedef int SkillsBarPad08; typedef int SkillsBarPad09; typedef int SkillsBarPad10; typedef int SkillsBarPad11; typedef int SkillsBarPad12; typedef int SkillsBarPad13; typedef int SkillsBarPad14; typedef int SkillsBarPad15; typedef int SkillsBarPad16; typedef int SkillsBarPad17; typedef int SkillsBarPad18; typedef int SkillsBarPad19; typedef int SkillsBarPad20; typedef int SkillsBarPad21; typedef int SkillsBarPad22; typedef int SkillsBarPad23; typedef int SkillsBarPad24; typedef int SkillsBarPad25; typedef int SkillsBarPad26; typedef int SkillsBarPad27; typedef int SkillsBarPad28; typedef int SkillsBarPad29; typedef int SkillsBarPad30; typedef int SkillsBarPad31; typedef int SkillsBarPad32; typedef int SkillsBarPad33; typedef int SkillsBarPad34; typedef int SkillsBarPad35; typedef int SkillsBarPad36; typedef int SkillsBarPad37; typedef int SkillsBarPad38;
 #define NUM_BARBARIAN_SKILLS		30
 #define SKILL_BARBARIAN_FIRST		126
 #define NUM_LEAP_STEPS				2
@@ -51,7 +51,7 @@ static const SKILLLEAPSTEP sgatLeapSteps[NUM_LEAP_STEPS] =
 	{ 27, -270, 8462 },
 	{ 36, -72, 1224 },
 };
-
+extern const int gaiSkillsBarUnused[2] = { 2, 0 };
 static const SKILLCLASS sgatBarbarianSkills[NUM_BARBARIAN_SKILLS] =
 {
 	{ 0, -1, SkillsBarOnBashStart, 65535, 0, NULL },
@@ -123,7 +123,7 @@ static void __fastcall SkillsBarOnFindPotionUse(UNIT *ptUnit, int nLevel)
 	ptUnit->dwFlags0 |= 64;
 	if (!ptTarget)
 		return;
-	MonsterSpawnBleedMissiles(ptTarget);
+	MonsterSpawnBleedMissiles(ptTarget, FALSE);
 	SoundInstCreateOrReuse(1922, ptTarget, 0, 0, 0);
 }
 
@@ -262,7 +262,9 @@ static void __fastcall SkillsBarOnDoubleThrowUse(UNIT *ptUnit, int nLevel)
 	dwMissile = D2CommonITEMSGetTypeMissileType(hItem);
 	if (dwMissile == 65535)
 		return;
+#line 271
 	if (D2CommonITEMSGetType(hItem) == 38)
+#line 266
 	{
 		SkillsGetAimPosition(ptUnit, &dwX, &dwY);
 		MissileSpawnWithParticles(ptUnit, dwMissile, dwX, dwY, (DWORD)nLevel, 0);
@@ -290,7 +292,7 @@ static void __fastcall SkillsBarOnFindItemUse(UNIT *ptUnit, int nLevel)
 	ptUnit->dwFlags0 |= 64;
 	if (!ptTarget || !D2CommonUnitTestMonsterSoft(ptTarget))
 		return;
-	MonsterSpawnBleedMissiles(ptTarget);
+	MonsterSpawnBleedMissiles(ptTarget, FALSE);
 	SoundInstCreateOrReuse(1922, ptUnit, 0, 0, 0);
 }
 
@@ -627,6 +629,7 @@ void __fastcall SkillsBarOnLeapEnd(UNIT *ptUnit)
 	D2CommonCollisnClearPattern(D2CommonUnitGetPathRoom(ptUnit), nX, nY, D2CommonPathGetCollisionPatternByUnit(ptUnit), dwWalk);
 	UnitWarpToPoint(ptUnit, nX, nY, 0);
 	SkillsBarSetPathWalking(ptUnit, nX, nY);
+	D2CommonStatsUnitSetActiveStateBit(ptUnit, 54, FALSE);
 }
 
 static void __fastcall SkillsBarOnLeapUse(UNIT *ptUnit, int nLevel)
@@ -638,7 +641,7 @@ static void __fastcall SkillsBarOnLeapUse(UNIT *ptUnit, int nLevel)
 	hSkill = D2CommonSkillsFindByKey(ptUnit, SKILL_LEAP);
 	dwFlags = D2CommonSkillsGetNodeFlags(hSkill);
 	fMonster = ptUnit->eType == UNIT_MONSTER;
-#line 853
+#line 861
 	D2ASSERT(hSkill);
 	if ((dwFlags & 256) && !SkillsBarUpdateLeap(ptUnit, hSkill, 1))
 		return;
@@ -661,7 +664,7 @@ static BOOL __fastcall SkillsBarOnLeapAttackStart(UNIT *ptUnit, int nLevel)
 	DWORD hRoom;
 
 	hSkill = D2CommonSkillsFindByKey(ptUnit, SKILL_LEAP_ATTACK);
-#line 883
+#line 891
 	D2ASSERT(hSkill);
 	ptTarget = UnitFindPathTarget(ptUnit);
 	nX = 0;
@@ -703,7 +706,7 @@ static void __fastcall SkillsBarOnLeapAttackUse(UNIT *ptUnit, int nLevel)
 
 	hSkill = D2CommonSkillsFindByKey(ptUnit, SKILL_LEAP_ATTACK);
 	dwFlags = D2CommonSkillsGetNodeFlags(hSkill);
-#line 947
+#line 955
 	D2ASSERT(hSkill);
 	if (dwFlags & 256)
 	{
@@ -834,9 +837,9 @@ static BOOL __fastcall SkillsBarOnWhirlwindStart(UNIT *hPlayer, int nLevel)
 
 	hSkill = D2CommonSkillsFindByKey(hPlayer, SKILL_WHIRLWIND);
 	hPath = hPlayer->ptPath;
-#line 1127
+#line 1135
 	D2ASSERT(UnitGetType (hPlayer) == UNIT_PLAYER);
-#line 1128
+#line 1136
 	D2ASSERT(hSkill);
 	if (!SkillsGetAimPosition(hPlayer, (DWORD *)&nX, (DWORD *)&nY))
 		return FALSE;
@@ -851,12 +854,12 @@ static BOOL __fastcall SkillsBarOnWhirlwindStart(UNIT *hPlayer, int nLevel)
 		return FALSE;
 	}
 	ptStats = (CHARSTATSTXT *)D2CommonDataTblsGetCharStats(hPlayer->dwClassId);
-#line 1152
+#line 1160
 	D2ASSERT(ptStats);
 	D2CommonPathSetVelocity(hPath, (DWORD)ptStats->WalkVelocity << 8);
 	D2CommonPathSetCollisionTestMask(hPath, 1025);
 	nLength = (int)D2CommonPathGetSteps(hPath, &ptPoints);
-#line 1161
+#line 1169
 	D2ASSERT(nLength);
 	nX = ptPoints[nLength - 1].wX;
 	nY = ptPoints[nLength - 1].wY;
@@ -910,7 +913,7 @@ static void __fastcall SkillsBarOnWhirlwindUse(UNIT *ptUnit, int nLevel)
 
 	hSkill = D2CommonSkillsFindByKey(ptUnit, SKILL_WHIRLWIND);
 	hPath = ptUnit->ptPath;
-#line 1238
+#line 1246
 	D2ASSERT(hSkill);
 	nX = (int)D2CommonSkillsGetNodeScratchC(hSkill);
 	nY = (int)D2CommonSkillsGetNodeScratchD(hSkill);
@@ -938,12 +941,13 @@ void __fastcall SkillsBarOnWhirlwindEnd(UNIT *ptUnit)
 	DWORD dwFlags;
 
 	hSkill = D2CommonSkillsFindByKey(ptUnit, SKILL_WHIRLWIND);
-#line 1282
+#line 1290
 	D2ASSERT(hSkill);
 	dwFlags = D2CommonSkillsGetNodeFlags(hSkill);
 	if ((BYTE)dwFlags & 1)
 		D2CommonSkillsSetNodeFlags(hSkill, dwFlags | 2);
 	SoundInstStopByHandle(UnitSndFindInstanceInGroup(ptUnit, 1954));
+	D2CommonStatsUnitSetActiveStateBit(ptUnit, 54, 0);
 }
 
 void __fastcall SkillsBarOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
@@ -954,7 +958,7 @@ void __fastcall SkillsBarOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
 
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	nSkillId -= SKILL_BARBARIAN_FIRST;
-#line 1410
+#line 1426
 	D2ASSERT(nSkillId >= 0 && nSkillId < NUM_BARBARIAN_SKILLS);
 	if (!hSkill)
 		return;
@@ -979,7 +983,7 @@ void __fastcall SkillsBarOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel)
 	const SKILLCLASS *ptSkill;
 
 	nSkillId -= SKILL_BARBARIAN_FIRST;
-#line 1441
+#line 1457
 	D2ASSERT(nSkillId >= 0 && nSkillId < NUM_BARBARIAN_SKILLS);
 	if (sgatBarbarianSkills[nSkillId].pfnStart && !sgatBarbarianSkills[nSkillId].pfnStart(ptUnit, nLevel))
 	{

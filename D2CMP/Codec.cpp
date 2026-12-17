@@ -353,7 +353,7 @@ BOOL __fastcall CodecEncodeCel(D2DCCCELL *curcell, D2CEL *pCel, BYTE *pbData)
 	}
 	if (dest != &pCel->abData[pCel->dwDataSize])
 	{
-#line 1232
+#line 1234
 		FogErrorManagerLog(CODEC_DESTERROR, dest, &pCel->abData[pCel->dwDataSize], D2_THIS_FILE, __LINE__);
 		return FALSE;
 	}
@@ -371,7 +371,7 @@ BOOL __fastcall CodecReadHeader(const char *pszFileName, D2CELDATA *ptCelData)
 	FogSafesockOpenStormFile(pszFileName, &hFile);
 	if (!hFile)
 		return FALSE;
-	fRead = FogSafesockReadStormFile(hFile, &header, sizeof(header), &dwRead, 0, 0)
+	fRead = FogSafesockReadStormFile(hFile, &header, sizeof(header), &dwRead, 0, 0, 0)
 		&& dwRead == sizeof(header) && header.bSignature == CODEC_SIGNATURE;
 	if (fRead)
 	{
@@ -380,10 +380,10 @@ BOOL __fastcall CodecReadHeader(const char *pszFileName, D2CELDATA *ptCelData)
 		ptCelData->tHeader[2] = 0;
 		ptCelData->tHeader[CELHDR_DIRS] = header.spriteDirections;
 		ptCelData->tHeader[CELHDR_FRAMES] = header.dwFramesPerDir;
-#line 1271
+#line 1273
 		D2ASSERT(header.spriteDirections <= 32);
 		dwSize = header.spriteDirections * sizeof(DWORD);
-		fRead = FogSafesockReadStormFile(hFile, ptCelData->adwDirOffsets, dwSize, &dwRead, 0, 0) && dwRead == dwSize;
+		fRead = FogSafesockReadStormFile(hFile, ptCelData->adwDirOffsets, dwSize, &dwRead, 0, 0, 0) && dwRead == dwSize;
 	}
 	if (!fRead)
 	{
@@ -410,7 +410,7 @@ static __inline BYTE *CodecAllocCels(DWORD *pdwData, void *pPool, D2CELDATA *ptC
 		ptGfxBlock->nOffsets[dir] = *pdwSize;
 		*pdwSize += dwDirSize;
 	}
-#line 1372
+#line 1374
 	return (BYTE *)D2ALLOCPOOL(pPool, *pdwSize);
 }
 
@@ -559,9 +559,9 @@ BYTE * __fastcall CodecDecodeSprite(DWORD *pdwData, void *pPool, int nSize, D2CE
 		{
 			left = curcell->nOffsetX - tDir.nLeft;
 			top = curcell->nOffsetY - (curcell->dwTopDown ? 0 : curcell->nHeight) - tDir.nTop;
-#line 1560
+#line 1562
 			D2ASSERT(left >= 0);
-#line 1561
+#line 1563
 			D2ASSERT(top >= 0);
 			curcell->nStride = tDir.nWidth;
 			curcell->image = &sgabPixels[tDir.nWidth * top + left];
@@ -594,7 +594,7 @@ BYTE * __fastcall CodecDecodeSprite(DWORD *pdwData, void *pPool, int nSize, D2CE
 					pCel->dwDataSize = curcell->dwControlSize;
 					pCel->dwExtraSize = 0;
 					pCel->ptSlot = NULL;
-#line 1607
+#line 1609
 					D2ASSERT(curcell->image);
 					if (!CodecEncodeCel(curcell, pCel, pCel->abData))
 					{
@@ -605,7 +605,7 @@ BYTE * __fastcall CodecDecodeSprite(DWORD *pdwData, void *pPool, int nSize, D2CE
 						for (i = 0; i < nSize; i++)
 							nSum += ((BYTE *)pdwData)[i];
 						FogErrorManagerLog("Buffer -- Len:%d  Checksum:%d", nSize, nSum);
-#line 1621
+#line 1623
 						D2FATAL("Error decompressing sprite");
 					}
 					pCel = (D2CEL *)((BYTE *)pCel + CELSIZE(pCel->dwDataSize + pCel->dwExtraSize));

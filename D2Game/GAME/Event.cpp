@@ -146,9 +146,47 @@ CLIENTSENTSTATS * __fastcall ClientGetSentStats(CLIENT *hClient)
 {
 #undef D2_THIS_FILE
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\GAME\\Clients.cpp"
-#line 2034
+#line 2188
 	D2ASSERT(hClient);
 	return &hClient->tSent;
+}
+
+void __fastcall ClientMarkLongMove(GAME *ptGame, UNIT *hUnit)
+{
+	CLIENT *ptClient;
+	int i;
+
+#line 2199
+	D2ASSERT(UnitGetType (hUnit) == UNIT_PLAYER);
+	ptClient = SUnitGetClient(hUnit);
+#line 2202
+	D2ASSERT(ptClient);
+	for (i = 0; i < 3; i++)
+	{
+		if (!ptClient->adwField380New[i] || ptGame->nFrame - ptClient->adwField380New[i] > 1500)
+		{
+			ptClient->adwField380New[i] = ptGame->nFrame;
+			return;
+		}
+	}
+}
+
+BOOL __fastcall ClientLongMovesFull(GAME *ptGame, UNIT *hUnit)
+{
+	CLIENT *ptClient;
+	int i;
+
+#line 2217
+	D2ASSERT(UnitGetType (hUnit) == UNIT_PLAYER);
+	ptClient = SUnitGetClient(hUnit);
+#line 2220
+	D2ASSERT(ptClient);
+	for (i = 0; i < 3; i++)
+	{
+		if (!ptClient->adwField380New[i] || ptGame->nFrame - ptClient->adwField380New[i] > 1500)
+			return FALSE;
+	}
+	return TRUE;
 }
 #undef D2_THIS_FILE
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\GAME\\Event.cpp"
@@ -658,21 +696,4 @@ int __fastcall EventGetFirstFrame(GAME *ptGame, UNIT *hUnit, int eEventType)
 		}
 	}
 	return nFrame;
-}
-
-void __cdecl GameLog(int nLevel, const char *pszFormat, ...)
-{
-	char szMessage[4096];
-	va_list pArgs;
-
-	va_start(pArgs, pszFormat);
-	vsprintf(szMessage, pszFormat, pArgs);
-	va_end(pArgs);
-	if (ptEventCallbackTable && ptEventCallbackTable->fpServerLogMessage)
-	{
-		ptEventCallbackTable->fpServerLogMessage(nLevel, szMessage);
-		return;
-	}
-	if (nLevel)
-		FogErrorManagerLog(szMessage);
 }

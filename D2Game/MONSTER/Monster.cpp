@@ -52,11 +52,6 @@ void __fastcall MonsterRegionRefSetPrevMode(MONSTERREGIONREF *ptRef, DWORD dwVal
 	ptRef->dwPrevMode = dwValue;
 }
 
-int __fastcall AiGetKind(AIRECORDHEAD *ptRecord)
-{
-	return ptRecord->field_00;
-}
-
 void __fastcall MonsterRegionRefSetLevel(MONSTERREGIONREF *ptRef, DWORD dwLevelId)
 {
 	ptRef->dwLevelId = dwLevelId;
@@ -143,6 +138,11 @@ static void MonsterSetupStats(GAME *ptGame, GAMEROOM *hRoom, MONPOPSLOT *ptSlot,
 		hUnit->dwFlags0 |= 4;
 	if (ptStats->bPetIgnore)
 		hUnit->dwFlags0 |= 1073741824;
+}
+
+DWORD __fastcall MonsterRegionRefGetLevel(void *ptRef)
+{
+	return ((MONSTERREGIONREF *)ptRef)->dwLevelId;
 }
 
 BOOL __fastcall AiRecordTestFlags(AIRECORDHEAD *ptRecord, WORD wMask)

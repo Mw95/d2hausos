@@ -1,0 +1,25 @@
+LIBRARY Bnclient
+EXPORTS
+    ?Name@BNGatewayAccess@@QAGPADH@Z
+    ?Realm@BNGatewayAccess@@QAGPADH@Z
+    ?SetCurGateway@BNGatewayAccess@@QAGXH@Z
+    ??4BNGatewayAccess@@QAEAAV0@ABV0@@Z DATA
+    ?CurGateway@BNGatewayAccess@@QAGHXZ DATA
+    ?DNS@BNGatewayAccess@@QAGPADH@Z DATA
+    ?FindKey@BNGatewayAccess@@AAEPADPAD0@Z DATA
+    ?FindSection@BNGatewayAccess@@AAEPADPAD0@Z DATA
+    ?GMT@BNGatewayAccess@@QAGHH@Z DATA
+    ?GetBattlenetGatewayList@BNGatewayAccess@@AAEXXZ DATA
+    ?GetBattlenetRealmsList@BNGatewayAccess@@AAEXXZ DATA
+    ?GetGatewayList@BNGatewayAccess@@AAEXPBD@Z DATA
+    ?GetSystemTimeZone@BNGatewayAccess@@AAEHXZ DATA
+    ?Load@BNGatewayAccess@@QAGXXZ DATA
+    ?Nth@BNGatewayAccess@@AAEPADH@Z DATA
+    ?NumGateways@BNGatewayAccess@@QAGHXZ DATA
+    ?PickClosestZone@BNGatewayAccess@@AAEXH@Z DATA
+    ?SkipEOL@BNGatewayAccess@@AAEPADPAD0@Z DATA
+    ?SkipToEOL@BNGatewayAccess@@AAEPADPAD0@Z DATA
+    ?Unload@BNGatewayAccess@@QAGXXZ DATA
+    ?UpdateGatewaysFromIni@BNGatewayAccess@@QAGXPAD@Z DATA
+    ?WriteDefaultGatewayList@BNGatewayAccess@@AAEXXZ DATA
+    QueryInterface DATA

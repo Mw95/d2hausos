@@ -1,13 +1,13 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Client\\GAME\\Msg.cpp"
 #include "../D2Client.h"
 #include "D2Macros.h"
-extern int gnMsgUnused01; extern int gnMsgUnused02; extern int gnMsgUnused03; extern int gnMsgUnused04; extern int gnMsgUnused05; extern int gnMsgUnused06; extern int gnMsgUnused07; extern int gnMsgUnused08; extern int gnMsgUnused09; extern int gnMsgUnused10; extern int gnMsgUnused11; extern int gnMsgUnused12; extern int gnMsgUnused13; extern int gnMsgUnused14; extern int gnMsgUnused15; extern int gnMsgUnused16; extern int gnMsgUnused17; extern int gnMsgUnused18; extern int gnMsgUnused19; extern int gnMsgUnused20;
+extern int gnMsgUnused01; extern int gnMsgUnused02; extern int gnMsgUnused03; extern int gnMsgUnused04; extern int gnMsgUnused05; extern int gnMsgUnused06; extern int gnMsgUnused07; extern int gnMsgUnused08; extern int gnMsgUnused09; extern int gnMsgUnused10; extern int gnMsgUnused11; extern int gnMsgUnused12; extern int gnMsgUnused13; extern int gnMsgUnused14; extern int gnMsgUnused15; extern int gnMsgUnused16; extern int gnMsgUnused17; extern int gnMsgUnused18; extern int gnMsgUnused19; extern int gnMsgUnused20; extern int gnMsgUnused21; extern int gnMsgUnused22; extern int gnMsgUnused23; extern int gnMsgUnused24; extern int gnMsgUnused25; extern int gnMsgUnused26; extern int gnMsgUnused27; extern int gnMsgUnused28; extern int gnMsgUnused29; extern int gnMsgUnused30; extern int gnMsgUnused31; extern int gnMsgUnused32; extern int gnMsgUnused33; extern int gnMsgUnused34; extern int gnMsgUnused35; extern int gnMsgUnused36; extern int gnMsgUnused37; extern int gnMsgUnused38; extern int gnMsgUnused39; extern int gnMsgUnused40; extern int gnMsgUnused41; extern int gnMsgUnused42; extern int gnMsgUnused43; extern int gnMsgUnused44; extern int gnMsgUnused45; extern int gnMsgUnused46; extern int gnMsgUnused47; extern int gnMsgUnused48; extern int gnMsgUnused49; extern int gnMsgUnused50; extern int gnMsgUnused51; extern int gnMsgUnused52; extern int gnMsgUnused53; extern int gnMsgUnused54; extern int gnMsgUnused55; extern int gnMsgUnused56; extern int gnMsgUnused57; extern int gnMsgUnused58; extern int gnMsgUnused59;
 extern char sgszServer[260];
 extern char sgszServerType4[260];
 extern DWORD sgdwGameList;
 DWORD sgdwPingTick = 0;
 int sgnProgress = 0;
-DWORD sgadwMsg1012ef20[1] = { 0 };
+
 extern DWORD sgdwMsgBytes;
 extern DWORD sgdwMsgCount;
 
@@ -344,7 +344,7 @@ void __fastcall MsgSendSavedCharacter(BOOL fShow)
 	int nLen;
 	int i, j;
 
-#line 376
+#line 386
 	D2ASSERT(gszPlrName[0] != '\0');
 	FogSafesockGetSavePath(szPath, 1024);
 	sprintf(szFile, "%s%s.d2s", szPath, gszPlrName);
@@ -359,13 +359,13 @@ void __fastcall MsgSendSavedCharacter(BOOL fShow)
 		{
 			nSize = ftell(pFile);
 			fseek(pFile, 0, 0);
-#line 396
+#line 406
 			pbData = (BYTE *)D2ALLOC2(nSize);
 			fread(pbData, nSize, 1, pFile);
 			fclose(pFile);
 		}
 	}
-#line 447
+#line 457
 	D2ASSERT(pbData);
 	if (fShow)
 		MsgDrawProgressWait(0, 0);
@@ -394,7 +394,7 @@ void __fastcall MsgSendSavedCharacter(BOOL fShow)
 	D2NetSendToServer(0, &tMsg, nLen);
 	sgdwMsgBytes += nLen;
 	sgdwMsgCount++;
-#line 495
+#line 505
 	D2FREE2(pbData);
 	MsgSetProgress(nPieces, nPieces);
 }
@@ -403,7 +403,7 @@ static inline void MsgSend(const void *pMsg, int nLen)
 {
 	BYTE abBuffer[D2NET_MAX_MESSAGE_SIZE];
 
-#line 506
+#line 516
 	D2ASSERT(nLen < (D2NET_MAX_MESSAGE_SIZE ));
 	memcpy(abBuffer, pMsg, nLen);
 	if (D2NetSendToServer(1, abBuffer, nLen))
@@ -602,7 +602,7 @@ void __fastcall MsgSendChat(const CMSG_NAMED *ptRecord)
 	BYTE *pbPos;
 	int nLen;
 
-#line 879
+#line 889
 	pbMsg = (BYTE *)D2ALLOC2(260);
 	pbMsg[0] = ptRecord->bCmd;
 	pbMsg[1] = ptRecord->bKind;
@@ -616,6 +616,6 @@ void __fastcall MsgSendChat(const CMSG_NAMED *ptRecord)
 	*pbPos = '\0';
 	nLen = pbPos - pbMsg + 1;
 	MsgSend(pbMsg, nLen);
-#line 925
+#line 935
 	D2FREE2(pbMsg);
 }

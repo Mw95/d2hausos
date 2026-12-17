@@ -72,7 +72,7 @@ EXPORTS
     D2CommonOrdinal10712@8 @10712 NONAME
     D2CommonOrdinal10754@4 @10754 NONAME
     D2CommonOrdinal10667@4 @10667 NONAME
-    D2CommonOrdinal10665@8 @10665 NONAME
+    D2CommonOrdinal10665@16 @10665 NONAME
     D2CommonOrdinal10683@4 @10683 NONAME
     D2CommonOrdinal10681@4 @10681 NONAME
     D2CommonOrdinal10675@4 @10675 NONAME
@@ -82,7 +82,7 @@ EXPORTS
     D2CommonOrdinal10672@4 @10672 NONAME
     D2CommonOrdinal10689@4 @10689 NONAME
     D2CommonOrdinal10655@4 @10655 NONAME
-    D2CommonOrdinal10709@4 @10709 NONAME
+    D2CommonOrdinal10709@12 @10709 NONAME
     D2CommonOrdinal10649@4 @10649 NONAME
     D2CommonOrdinal10435@8 @10435 NONAME
     D2CommonOrdinal10775@4 @10775 NONAME
@@ -125,7 +125,7 @@ EXPORTS
     D2CommonOrdinal10254@8 @10254 NONAME
     D2CommonOrdinal10771@4 @10771 NONAME
     D2CommonOrdinal10695@4 @10695 NONAME
-    D2CommonOrdinal10714@20 @10714 NONAME
+    D2CommonOrdinal10714@24 @10714 NONAME
     D2CommonOrdinal10498@8 @10498 NONAME
     D2CommonOrdinal10717@4 @10717 NONAME
     D2CommonOrdinal10725@4 @10725 NONAME
@@ -690,3 +690,58 @@ EXPORTS
     D2CommonOrdinal10853@8 @10853 NONAME
     D2CommonOrdinal10850@8 @10850 NONAME
     D2CommonOrdinal10919@8 @10919 NONAME
+    D2CommonOrdinal10546@4 @10546 NONAME
+    D2CommonOrdinal10547@4 @10547 NONAME
+    D2CommonOrdinal10800@4 @10800 NONAME
+    D2CommonOrdinal10733@4 @10733 NONAME
+    D2CommonOrdinal11109@4 @11109 NONAME
+    D2CommonOrdinal11110@16 @11110 NONAME
+    D2CommonOrdinal11112@8 @11112 NONAME
+    D2CommonOrdinal11113@8 @11113 NONAME
+    D2CommonOrdinal11114@4 @11114 NONAME
+    D2CommonOrdinal11115@8 @11115 NONAME
+    D2CommonOrdinal11116@4 @11116 NONAME
+    D2CommonOrdinal11117@4 @11117 NONAME
+    D2CommonOrdinal11118@8 @11118 NONAME
+    D2CommonOrdinal11121@24 @11121 NONAME
+    DataTablesGetItemTypeStatsByIndex
+    DataTablesGetItemTypeStatsTblDesc
+    ITEMMODSCalcEtherealMods
+    ITEMSAutoStacks
+    ITEMSAutoStacksByIndex
+    ITEMSCalculateRuneItemMods
+    ITEMSCurGemSockets
+    ITEMSGemApplyType
+    ITEMSGemApplyTypeByIndex
+    ITEMSGetIndexInSet
+    ITEMSGetItemSkillAndLevelAndChance
+    ITEMSGetQuiver
+    ITEMSGetQuiverByIndex
+    ITEMSGetRuneWord
+    ITEMSGetSetCompletionRecord
+    ITEMSGetSetItemInfo
+    ITEMSGetShoots
+    ITEMSGetShootsByIndex
+    ITEMSGetStaffMods
+    ITEMSGetStorePage
+    ITEMSGetVarInvGfx
+    ITEMSGetVarInvGfxFile
+    ITEMSIsA
+    ITEMSIsAByIndex
+    ITEMSIsGem
+    ITEMSIsMagicOnly
+    ITEMSIsNormalOnly
+    ITEMSIsReEquip
+    ITEMSIsReload
+    ITEMSRecalculateSetItemMods
+    ITEMSSetGemSockets
+    SkillGetClass
+    SkillsAdjustAttackRateToForm
+    SkillsGetCountByClass
+    SkillsGetFirstByClass
+    StatsChangeSetInactiveFlag
+    StatsGetListWithStateAndFlag
+    StatsGetListWithStateOrFlag
+    StatsGetNextListWithFlag
+    StatsListAddToList
+    UnitGetMonsterAttackingWeapon

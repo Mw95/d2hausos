@@ -23,14 +23,14 @@ void __fastcall PartyScreenTellLeft(GAME *ptGame, UNIT *hPlayer, void *pArg);
 void __fastcall PartyScreenInviteEach(GAME *ptGame, UNIT *hPlayer, void *pArg);
 void __fastcall PartyScreenResetEach(GAME *ptGame, UNIT *hPlayer, void *pArg);
 
-typedef void (__fastcall *PFNPARTYCOMMAND)(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg);
+typedef void (__fastcall *PFNPARTYCOMMAND)(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg, int *pnResult);
 struct PARTYCOMMAND
 {
 	PFNPARTYCOMMAND	pfnProcess;
 };
 typedef struct PARTYCOMMAND PARTYCOMMAND;
 
-void __fastcall PartyScreenOnCancel(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg)
+void __fastcall PartyScreenOnCancel(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg, int *pnResult)
 {
 	GAMEPLAYERMSG tMsg;
 	CLIENT *ptClient;
@@ -67,7 +67,7 @@ void __fastcall PartyScreenOnCancel(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DW
 	PlayerListSendState(hTarget, hUnit);
 }
 
-void __fastcall PartyScreenOnInvite(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg)
+void __fastcall PartyScreenOnInvite(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg, int *pnResult)
 {
 	GAMEPLAYERMSG tMsg;
 	CLIENT *ptClient;
@@ -98,13 +98,13 @@ void __fastcall PartyScreenOnInvite(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DW
 	PlayerListSendState(hTarget, hUnit);
 }
 
-void __fastcall PartyScreenOnLeave(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg)
+void __fastcall PartyScreenOnLeave(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg, int *pnResult)
 {
 	WORD t79 = SUnitGetParty(hUnit);
 	PartyForEach(ptGame, t79, PartyScreenTellLeft, hUnit);
 	PartyRemovePlayer(ptGame, hUnit);
 }
-#line 131
+#line 143
 
 void __fastcall PartyScreenTellLeft(GAME *ptGame, UNIT *hPlayer, void *pArg)
 {
@@ -129,7 +129,7 @@ void __fastcall PartyScreenTellLeft(GAME *ptGame, UNIT *hPlayer, void *pArg)
 	SCmdSendSystemMsg(ptClient, (SCMDSYSTEMMSG *)&tMsg);
 }
 
-void __fastcall PartyScreenOnHostile(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg)
+void __fastcall PartyScreenOnHostile(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg, int *pnResult)
 {
 	GAMEPLAYERMSG tMsg;
 	CLIENT *ptClient;
@@ -137,7 +137,14 @@ void __fastcall PartyScreenOnHostile(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, D
 	WORD wParty;
 	BOOL fDeclared;
 	int i;
+	DWORD dwRoom;
 
+	dwRoom = D2CommonUnitGetPathRoom(hUnit);
+	if (!dwRoom || !D2CommonDungeonRoomIsTown(dwRoom) || D2CommonStatsUnitGetBaseValue(hUnit, STAT_LEVEL) < PARTY_MIN_LEVEL || D2CommonStatsUnitGetBaseValue(hTarget, STAT_LEVEL) < PARTY_MIN_LEVEL)
+	{
+		*pnResult = 1;
+		return;
+	}
 	PlayerListAdd(ptGame, hUnit, hTarget);
 	PlayerListAdd(ptGame, hTarget, hUnit);
 	if (PlayerListTestFlag(hUnit, hTarget, 8) == dwArg)
@@ -266,17 +273,21 @@ static const PARTYCOMMAND sgcptPartyCommands[10] =
 	{ PartyScreenOnLeave },
 };
 
-void __fastcall PartyScreenCommand(GAME *ptGame, UNIT *hUnit, int eCommand  , DWORD dwUnitId, DWORD dwArg)
+int __fastcall PartyScreenCommand(GAME *ptGame, UNIT *hUnit, int eCommand  , DWORD dwUnitId, DWORD dwArg)
 {
 	UNIT *hTarget;
+	int nResult;
 
+	nResult = 0;
 	hTarget = SUnitFind(ptGame, UNIT_PLAYER, dwUnitId);
-	if (!hTarget)
-		return;
-	if (!sgcptPartyCommands[eCommand].pfnProcess)
-		return;
-#line 527
-	D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgcptPartyCommands[eCommand].pfnProcess),
-		"sgcptPartyCommands[eCommand].pfnProcess");
-	sgcptPartyCommands[eCommand].pfnProcess(ptGame, hUnit, hTarget, dwArg);
+	if (hTarget && sgcptPartyCommands[eCommand].pfnProcess)
+	{
+#line 539
+		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgcptPartyCommands[eCommand].pfnProcess),
+			"sgcptPartyCommands[eCommand].pfnProcess");
+		sgcptPartyCommands[eCommand].pfnProcess(ptGame, hUnit, hTarget, dwArg, &nResult);
+		if (nResult)
+			return 3;
+	}
+	return 0;
 }

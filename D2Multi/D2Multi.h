@@ -15,7 +15,7 @@
 #endif
 
 #define MAX_CHILDREN 32
-#define NUM_CONTROLS 148
+#define NUM_CONTROLS 157
 #define NUM_LOBBY_CONTROLS 17
 #define NUM_LOBBY_BUTTONS 11
 #define NUM_HISTORY 10
@@ -45,13 +45,12 @@ typedef BOOL(__stdcall *PFNCHATDONE)(DWORD dwArg);
 
 typedef D2WINCONTROL *CHATLOBBY[NUM_LOBBY_CONTROLS];
 typedef D2WINCONTROL *CHATBUTTONS[NUM_LOBBY_BUTTONS];
-typedef char CHATADTEXT[1024];
 typedef char CHATREPLYNAME[256];
 
 struct D2CHATUSER
 {
 	DWORD dwProduct;
-	char szName[16];
+	char szName[50];
 	char szCharName[16];
 	char szRealmName[32];
 	BYTE abCodes[16];
@@ -73,7 +72,6 @@ extern D2WIN_STRUCT gatControls[NUM_CONTROLS];
 extern WORD gwNextToken;
 extern CHATREPLYNAME gszReplyName;
 extern BNCLIENTINTERFACE *gptComInt;
-extern CHATADTEXT gszAdText;
 extern DWORD gdwAdId;
 extern CHATLOBBY gahLobby;
 extern CHATBUTTONS gahLobbyButtons;
@@ -99,6 +97,12 @@ BOOL __fastcall ChatDlgOkBox(const WORD *pwszText, PFNCHATDONE pfnDone);
 BOOL __fastcall ChatDlgShowNames(BOOL fShow);
 BOOL __fastcall ChatDlgResetLobbyButtons(void);
 BOOL __fastcall ChatDlgCancelQueue(void);
+void __fastcall ChatDlgShowAccountLadder(const char *pszAccount, BOOL fHardcore);
+void __fastcall ChatDlgCreateHardcoreLadder(void);
+void __fastcall ChatDlgCreateStandardLadder(void);
+const char *__fastcall ChatDlgGetAccountName(const char *pszName);
+void __fastcall ChatDlgGetCharName(const char *pszName, char *pszChar);
+extern BOOL gfOpenBattleNet;
 void __fastcall ChatDlgClosePanels(void);
 BOOL __stdcall ChatDlgIdle(int nPass);
 BOOL __stdcall ChatDlgWaitDone(DWORD dwArg);
@@ -144,12 +148,15 @@ BOOL __fastcall ComCallbackEventChannel(DWORD dwFlags, DWORD dwArg, const char *
 BOOL __fastcall ComCallbackEventFlags(DWORD dwFlags, DWORD dwArg, const char *pszName, const char *pszText);
 BOOL __fastcall ComCallbackEventText(DWORD dwFlags, DWORD dwArg, const char *pszName, const char *pszText);
 void __fastcall ComCallbackEchoLine(const char *pszLine);
-void __fastcall ComCallbackAddCharName(const char *pszAccount, const char *pszChar);
-void __fastcall ComCallbackGetNames(const char *pszAccount, const char **ppszTitle, const char **ppszChar);
+void __fastcall ComCallbackAddCharName(const char *pszName, const char *pszChar);
+void __fastcall ComCallbackGetNames(const char *pszName, char *pszTitle, char *pszChar);
 BOOL __fastcall ComCallbackEventTalk(DWORD dwFlags, DWORD dwArg, const char *pszName, const char *pszText);
 BOOL __fastcall ComCallbackTrue(void);
 BOOL __fastcall ComCallbackEventInfo(DWORD dwFlags, DWORD dwArg, const char *pszName, const char *pszText);
 BOOL __fastcall ComCallbackEventError(DWORD dwFlags, DWORD dwArg, const char *pszName, const char *pszText);
+BOOL __fastcall ComCallbackEventChannelFull(DWORD dwFlags, DWORD dwArg, const char *pszName, const char *pszText);
+BOOL __fastcall ComCallbackEventChannelEmpty(DWORD dwFlags, DWORD dwArg, const char *pszName, const char *pszText);
+BOOL __fastcall ComCallbackEventChannelRestricted(DWORD dwFlags, DWORD dwArg, const char *pszName, const char *pszText);
 BOOL __fastcall ComCallbackEventEmote(DWORD dwFlags, DWORD dwArg, const char *pszName, const char *pszText);
 BOOL __fastcall ComCallbackEventWhisper(DWORD dwFlags, DWORD dwArg, const char *pszName, const char *pszText);
 BOOL __fastcall ComCallbackEventWhisperSent(DWORD dwFlags, DWORD dwArg, const char *pszName, const char *pszText);
@@ -193,11 +200,13 @@ BOOL __stdcall GateOnColumn(_PARAMS *ptMsg);
 BOOL __stdcall GateOnNormal(_PARAMS *ptMsg);
 BOOL __stdcall GateOnNightmare(_PARAMS *ptMsg);
 BOOL __stdcall GateOnHell(_PARAMS *ptMsg);
-void __fastcall GateShowMyProfile(void);
-void __fastcall GateShowProfile(const char *pszAccount);
+void __fastcall GateShowMyProfile(const char *pszCharName, BOOL fHardcore);
+void __fastcall GateShowProfile(const char *pszName, const char *pszCharName, BOOL fHardcore);
+void __fastcall GateGetProfileCharName(char *pszDest);
 void __fastcall GateClosePanel(void);
 BOOL __stdcall GateOnPanelCancel(_PARAMS *ptMsg);
 BOOL __stdcall GateOnPanelOk(_PARAMS *ptMsg);
+BOOL __stdcall GateOnPanelLadder(_PARAMS *ptMsg);
 BOOL __fastcall GateOpenPopup(void);
 BOOL __fastcall GateClosePopup(void);
 

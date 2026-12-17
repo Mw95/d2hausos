@@ -605,7 +605,7 @@ static __inline BOOL PaletteLoadPcx(const char *pszPalette)
 	HANDLE hFile;
 	DWORD dwPaletteRead;
 	DWORD dwRead;
-	int i;
+	DWORD i;
 
 	hFile = CreateFileA(pszPalette, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
 	if (hFile == INVALID_HANDLE_VALUE)
@@ -647,6 +647,7 @@ BOOL WINAPI PaletteLoad(const char *pszPalette, int PaletteStartEntry, int Palet
 	HANDLE hFile;
 	DWORD dwSizeHigh;
 	int i;
+	DWORD dwEntry;
 
 #line 950
 	D2ASSERT(pszPalette != NULL);
@@ -679,11 +680,11 @@ BOOL WINAPI PaletteLoad(const char *pszPalette, int PaletteStartEntry, int Palet
 			ReadFile(hFile, sgabPaletteFile, 768, &dwRead, NULL);
 			if (dwRead == 768)
 			{
-				for (i = 0; i < NUMBER_PALETTE_ENTRIES; i++)
+				for (dwEntry = 0; dwEntry < NUMBER_PALETTE_ENTRIES; dwEntry++)
 				{
-					sgabPalette[i][2] = sgabPaletteFile[3 * i];
-					sgabPalette[i][1] = sgabPaletteFile[3 * i + 1];
-					sgabPalette[i][0] = sgabPaletteFile[3 * i + 2];
+					sgabPalette[dwEntry][2] = sgabPaletteFile[3 * dwEntry];
+					sgabPalette[dwEntry][1] = sgabPaletteFile[3 * dwEntry + 1];
+					sgabPalette[dwEntry][0] = sgabPaletteFile[3 * dwEntry + 2];
 				}
 				sgfPaletteLoaded = TRUE;
 				CloseHandle(hFile);
@@ -697,11 +698,11 @@ BOOL WINAPI PaletteLoad(const char *pszPalette, int PaletteStartEntry, int Palet
 		sgfPaletteLoaded = PaletteLoadPcx(pszPalette);
 		return sgfPaletteLoaded;
 	}
-	for (i = 0; i < NUMBER_PALETTE_ENTRIES; i++)
+	for (dwEntry = 0; dwEntry < NUMBER_PALETTE_ENTRIES; dwEntry++)
 	{
-		sgabPalette[i][0] = (BYTE)i;
-		sgabPalette[i][1] = (BYTE)i;
-		sgabPalette[i][2] = (BYTE)i;
+		sgabPalette[dwEntry][0] = (BYTE)dwEntry;
+		sgabPalette[dwEntry][1] = (BYTE)dwEntry;
+		sgabPalette[dwEntry][2] = (BYTE)dwEntry;
 	}
 	sgfPaletteLoaded = TRUE;
 	return TRUE;

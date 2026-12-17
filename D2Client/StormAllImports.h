@@ -351,7 +351,7 @@
 
 #ifndef StormSFileCloseFile
 #define StormSFileCloseFile(hFile) \
-	((BOOL)((DWORD(__stdcall *)(DWORD))StormOrdinal253)((DWORD)(hFile)))
+	((BOOL)StormOrdinal253((DWORD)(hFile)))
 #endif
 
 #ifndef StormSFileDdaBegin
@@ -1904,7 +1904,7 @@
 #define StormSFileCloseArchiveRaw StormOrdinal252_ThisCall
 #endif
 #ifndef StormSFileCloseFileRaw
-#define StormSFileCloseFileRaw StormOrdinal253_ThisCall
+#define StormSFileCloseFileRaw StormOrdinal253
 #endif
 #ifndef StormSFileDdaBeginRaw
 #define StormSFileDdaBeginRaw StormOrdinal254

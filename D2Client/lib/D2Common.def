@@ -25,8 +25,6 @@ EXPORTS
     D2CommonOrdinal10599@4 @10599 NONAME
     D2CommonOrdinal10056@4 @10056 NONAME
     D2CommonOrdinal10833@4 @10833 NONAME
-    D2CommonOrdinal10834@4 @10834 NONAME
-    D2CommonOrdinal10830@4 @10830 NONAME
     D2CommonOrdinal10488@4 @10488 NONAME
     D2CommonOrdinal10832@20 @10832 NONAME
     D2CommonOrdinal10037@32 @10037 NONAME
@@ -57,6 +55,7 @@ EXPORTS
     D2CommonOrdinal10181@8 @10181 NONAME
     D2CommonOrdinal10211@4 @10211 NONAME
     D2CommonOrdinal10495@12 @10495 NONAME
+    D2CommonOrdinal10497@8 @10497 NONAME
     D2CommonOrdinal10922@12 @10922 NONAME
     D2CommonOrdinal10852@16 @10852 NONAME
     D2CommonOrdinal10905@8 @10905 NONAME
@@ -71,7 +70,6 @@ EXPORTS
     D2CommonOrdinal10028@8 @10028 NONAME
     D2CommonOrdinal10094@12 @10094 NONAME
     D2CommonOrdinal10109@8 @10109 NONAME
-    D2CommonOrdinal10096@4 @10096 NONAME
     D2CommonOrdinal10031@8 @10031 NONAME
     D2CommonOrdinal10387@4 @10387 NONAME
     D2CommonOrdinal10090@8 @10090 NONAME
@@ -92,7 +90,6 @@ EXPORTS
     D2CommonOrdinal10746@4 @10746 NONAME
     D2CommonOrdinal10858@4 @10858 NONAME
     @D2CommonOrdinal10861@4 @10861 NONAME
-    D2CommonOrdinal10115@16 @10115 NONAME
     @D2CommonOrdinal10821@4 @10821 NONAME
     @D2CommonOrdinal10813@4 @10813 NONAME
     D2CommonOrdinal10048@12 @10048 NONAME
@@ -100,7 +97,6 @@ EXPORTS
     D2CommonOrdinal10029@4 @10029 NONAME
     D2CommonOrdinal10032@8 @10032 NONAME
     D2CommonOrdinal10051@8 @10051 NONAME
-    @D2CommonOrdinal10982@12 @10982 NONAME
     D2CommonOrdinal10561@4 @10561 NONAME
     D2CommonOrdinal10965@12 @10965 NONAME
     D2CommonOrdinal11018@8 @11018 NONAME
@@ -114,7 +110,7 @@ EXPORTS
     D2CommonOrdinal10254@8 @10254 NONAME
     D2CommonOrdinal10498@8 @10498 NONAME
     D2CommonOrdinal10318@4 @10318 NONAME
-    D2CommonOrdinal10709@4 @10709 NONAME
+    D2CommonOrdinal10709@12 @10709 NONAME
     D2CommonOrdinal10428@4 @10428 NONAME
     D2CommonOrdinal10372@8 @10372 NONAME
     D2CommonOrdinal10853@8 @10853 NONAME
@@ -122,6 +118,7 @@ EXPORTS
     D2CommonOrdinal10931@4 @10931 NONAME
     D2CommonOrdinal10718@4 @10718 NONAME
     D2CommonOrdinal10978 @10978 NONAME
+    D2CommonOrdinal11109@4 @11109 NONAME
     D2CommonOrdinal10842@8 @10842 NONAME
     D2CommonOrdinal10271@16 @10271 NONAME
     D2CommonOrdinal10081@4 @10081 NONAME
@@ -132,7 +129,7 @@ EXPORTS
     D2CommonOrdinal10566@4 @10566 NONAME
     D2CommonOrdinal10878@8 @10878 NONAME
     D2CommonOrdinal10874@4 @10874 NONAME
-    D2CommonOrdinal10687@4 @10687 NONAME
+    ITEMSIsA
     D2CommonOrdinal10771@4 @10771 NONAME
     D2CommonOrdinal10408@12 @10408 NONAME
     D2CommonOrdinal10168@12 @10168 NONAME
@@ -149,6 +146,7 @@ EXPORTS
     D2CommonOrdinal10461@8 @10461 NONAME
     D2CommonOrdinal10454@20 @10454 NONAME
     D2CommonOrdinal10880@4 @10880 NONAME
+    D2CommonOrdinal10841@4 @10841 NONAME
     D2CommonOrdinal10923@12 @10923 NONAME
     D2CommonOrdinal10932@4 @10932 NONAME
     D2CommonOrdinal10847@4 @10847 NONAME
@@ -211,7 +209,6 @@ EXPORTS
     D2CommonOrdinal10231@4 @10231 NONAME
     D2CommonOrdinal10997@8 @10997 NONAME
     D2CommonOrdinal10998@4 @10998 NONAME
-    D2CommonOrdinal10497@8 @10497 NONAME
     D2CommonOrdinal10394@8 @10394 NONAME
     D2CommonOrdinal10178@4 @10178 NONAME
     D2CommonOrdinal10944@24 @10944 NONAME
@@ -277,29 +274,26 @@ EXPORTS
     D2CommonOrdinal10661@4 @10661 NONAME
     D2CommonOrdinal10659@8 @10659 NONAME
     D2CommonOrdinal10280@4 @10280 NONAME
-    D2CommonOrdinal10683@4 @10683 NONAME
     D2CommonOrdinal10681@4 @10681 NONAME
+    D2CommonOrdinal10683@4 @10683 NONAME
     D2CommonOrdinal10584@4 @10584 NONAME
     D2CommonOrdinal10689@4 @10689 NONAME
     D2CommonOrdinal10655@4 @10655 NONAME
-    D2CommonOrdinal10665@8 @10665 NONAME
+    D2CommonOrdinal10665@16 @10665 NONAME
     D2CommonOrdinal10570@4 @10570 NONAME
+    D2CommonOrdinal10571@8 @10571 NONAME
     D2CommonOrdinal10582@4 @10582 NONAME
-    D2CommonOrdinal10767@4 @10767 NONAME
     D2CommonOrdinal10548@4 @10548 NONAME
     D2CommonOrdinal10546@4 @10546 NONAME
     D2CommonOrdinal10547@4 @10547 NONAME
-    D2CommonOrdinal10693@4 @10693 NONAME
     D2CommonOrdinal10715@4 @10715 NONAME
     D2CommonOrdinal10761@4 @10761 NONAME
     D2CommonOrdinal10716@8 @10716 NONAME
-    D2CommonOrdinal10714@20 @10714 NONAME
-    D2CommonOrdinal10299@4 @10299 NONAME
-    D2CommonOrdinal10300@4 @10300 NONAME
-    D2CommonOrdinal10274@4 @10274 NONAME
+    D2CommonOrdinal10714@24 @10714 NONAME
+    ITEMSGetShoots
     D2CommonOrdinal10758@4 @10758 NONAME
     D2CommonOrdinal10754@4 @10754 NONAME
-    D2CommonOrdinal10723@4 @10723 NONAME
+    ITEMSGetQuiver
     D2CommonOrdinal10707@20 @10707 NONAME
     D2CommonOrdinal10404@8 @10404 NONAME
     D2CommonOrdinal10287@8 @10287 NONAME
@@ -311,6 +305,10 @@ EXPORTS
     D2CommonOrdinal10604@12 @10604 NONAME
     D2CommonOrdinal10603@8 @10603 NONAME
     D2CommonOrdinal10602@8 @10602 NONAME
+    D2CommonOrdinal10299@4 @10299 NONAME
+    D2CommonOrdinal10300@4 @10300 NONAME
+    ITEMSCurGemSockets
+    D2CommonOrdinal10274@4 @10274 NONAME
     D2CommonOrdinal10245@28 @10245 NONAME
     D2CommonOrdinal10244@32 @10244 NONAME
     D2CommonOrdinal10677@4 @10677 NONAME
@@ -322,23 +320,28 @@ EXPORTS
     D2CommonOrdinal10928@8 @10928 NONAME
     D2CommonOrdinal10898@12 @10898 NONAME
     D2CommonOrdinal10897@12 @10897 NONAME
+    D2CommonOrdinal11122@8 @11122 NONAME
     D2CommonOrdinal10773@8 @10773 NONAME
     D2CommonOrdinal10772@8 @10772 NONAME
     D2CommonOrdinal10704@4 @10704 NONAME
     D2CommonOrdinal10770@8 @10770 NONAME
-    D2CommonOrdinal10571@8 @10571 NONAME
     D2CommonOrdinal10295@16 @10295 NONAME
     D2CommonOrdinal11061@4 @11061 NONAME
     D2CommonOrdinal10741@4 @10741 NONAME
     D2CommonOrdinal10768@8 @10768 NONAME
     D2CommonOrdinal10249@28 @10249 NONAME
     D2CommonOrdinal11057@4 @11057 NONAME
+    ITEMSIsGem
     D2CommonOrdinal10732@4 @10732 NONAME
     D2CommonOrdinal10731@4 @10731 NONAME
     D2CommonOrdinal11068@16 @11068 NONAME
     D2CommonOrdinal10986@12 @10986 NONAME
     D2CommonOrdinal10985@12 @10985 NONAME
-    D2CommonOrdinal10465@8 @10465 NONAME
+    D2CommonOrdinal11120@8 @11120 NONAME
+    D2CommonOrdinal10774@12 @10774 NONAME
+    D2CommonOrdinal10466@4 @10466 NONAME
+    StatsListAddToList
+    StatsGetListWithStateAndFlag
     D2CommonOrdinal10248@4 @10248 NONAME
     D2CommonOrdinal10276@4 @10276 NONAME
     D2CommonOrdinal10808@8 @10808 NONAME
@@ -396,6 +399,7 @@ EXPORTS
     D2CommonOrdinal10496@12 @10496 NONAME
     D2CommonOrdinal10904@4 @10904 NONAME
     D2CommonOrdinal10803@4 @10803 NONAME
+    D2CommonOrdinal10800@4 @10800 NONAME
     D2CommonOrdinal10797@8 @10797 NONAME
     D2CommonOrdinal10794@8 @10794 NONAME
     D2CommonOrdinal10796@4 @10796 NONAME
@@ -406,6 +410,7 @@ EXPORTS
     D2CommonOrdinal10793@12 @10793 NONAME
     D2CommonOrdinal10799@8 @10799 NONAME
     D2CommonOrdinal10798@4 @10798 NONAME
+    D2CommonOrdinal10801@8 @10801 NONAME
     D2CommonOrdinal10085@4 @10085 NONAME
     D2CommonOrdinal10057@8 @10057 NONAME
     D2CommonOrdinal10598@4 @10598 NONAME
@@ -449,7 +454,9 @@ EXPORTS
     D2CommonOrdinal10632@4 @10632 NONAME
     D2CommonOrdinal10631@4 @10631 NONAME
     D2CommonOrdinal10205@8 @10205 NONAME
+    D2CommonOrdinal10206@4 @10206 NONAME
     D2CommonOrdinal10448@12 @10448 NONAME
+    D2CommonOrdinal10465@8 @10465 NONAME
     D2CommonOrdinal10492@4 @10492 NONAME
     D2CommonOrdinal10237@20 @10237 NONAME
     D2CommonOrdinal10504@8 @10504 NONAME
@@ -461,9 +468,9 @@ EXPORTS
     D2CommonOrdinal10238@4 @10238 NONAME
     D2CommonOrdinal10369@4 @10369 NONAME
     D2CommonOrdinal10373@4 @10373 NONAME
-    D2CommonOrdinal10466@4 @10466 NONAME
     D2CommonOrdinal10458@8 @10458 NONAME
     D2CommonOrdinal10686@8 @10686 NONAME
+    ITEMSGetVarInvGfx
     D2CommonOrdinal10656@8 @10656 NONAME
     D2CommonOrdinal10678@8 @10678 NONAME
     D2CommonOrdinal10783@4 @10783 NONAME
@@ -478,30 +485,28 @@ EXPORTS
     D2CommonOrdinal10653@4 @10653 NONAME
     D2CommonOrdinal10654@8 @10654 NONAME
     D2CommonOrdinal10712@8 @10712 NONAME
+    D2CommonOrdinal11118@8 @11118 NONAME
+    D2CommonOrdinal11114@4 @11114 NONAME
     D2CommonOrdinal10777@20 @10777 NONAME
+    D2CommonOrdinal10674@4 @10674 NONAME
+    D2CommonOrdinal11110@16 @11110 NONAME
+    D2CommonOrdinal10672@4 @10672 NONAME
+    D2CommonOrdinal11112@8 @11112 NONAME
+    D2CommonOrdinal11115@8 @11115 NONAME
+    D2CommonOrdinal11113@8 @11113 NONAME
+    D2CommonOrdinal11117@4 @11117 NONAME
     D2CommonOrdinal10784@8 @10784 NONAME
-    D2CommonOrdinal10449@12 @10449 NONAME
-    @D2CommonOrdinal10583@0 @10583 NONAME
+    D2CommonOrdinal11116@4 @11116 NONAME
     D2CommonOrdinal10590@8 @10590 NONAME
     D2CommonOrdinal10664@8 @10664 NONAME
     D2CommonOrdinal10662@8 @10662 NONAME
     D2CommonOrdinal10660@12 @10660 NONAME
     D2CommonOrdinal10658@12 @10658 NONAME
-    @D2CommonOrdinal10587@0 @10587 NONAME
-    D2CommonOrdinal10781@8 @10781 NONAME
-    @D2CommonOrdinal10575@0 @10575 NONAME
-    D2CommonOrdinal10674@4 @10674 NONAME
-    D2CommonOrdinal10780@8 @10780 NONAME
-    D2CommonOrdinal10675@4 @10675 NONAME
-    @D2CommonOrdinal10573@0 @10573 NONAME
-    D2CommonOrdinal10672@4 @10672 NONAME
-    @D2CommonOrdinal10579@0 @10579 NONAME
-    D2CommonOrdinal10782@8 @10782 NONAME
-    @D2CommonOrdinal10581@0 @10581 NONAME
     D2CommonOrdinal10251@8 @10251 NONAME
     D2CommonOrdinal10252@16 @10252 NONAME
     D2CommonOrdinal10435@8 @10435 NONAME
     D2CommonOrdinal10286@8 @10286 NONAME
+    ITEMSGemApplyType
     D2CommonOrdinal10586@4 @10586 NONAME
     D2CommonOrdinal10246@28 @10246 NONAME
     D2CommonOrdinal10239@12 @10239 NONAME
@@ -517,9 +522,6 @@ EXPORTS
     D2CommonOrdinal10263@12 @10263 NONAME
     D2CommonOrdinal10264@8 @10264 NONAME
     D2CommonOrdinal10503@4 @10503 NONAME
-    D2CommonOrdinal10608@16 @10608 NONAME
-    D2CommonOrdinal10785@36 @10785 NONAME
-    D2CommonOrdinal10702@4 @10702 NONAME
     D2CommonOrdinal11105@4 @11105 NONAME
     D2CommonOrdinal10257@8 @10257 NONAME
     D2CommonOrdinal10540@4 @10540 NONAME
@@ -585,6 +587,7 @@ EXPORTS
     @D2CommonOrdinal10621@4 @10621 NONAME
     @D2CommonOrdinal10619@4 @10619 NONAME
     @D2CommonOrdinal10620@4 @10620 NONAME
+    D2CommonOrdinal10830@4 @10830 NONAME
     D2CommonOrdinal11062@8 @11062 NONAME
     D2CommonOrdinal11065@8 @11065 NONAME
     D2CommonOrdinal11058@8 @11058 NONAME
@@ -611,27 +614,22 @@ EXPORTS
     D2CommonOrdinal10175@4 @10175 NONAME
     D2CommonOrdinal10314@4 @10314 NONAME
     D2CommonOrdinal10706@4 @10706 NONAME
-    D2CommonOrdinal10294@8 @10294 NONAME
     D2CommonOrdinal10227@20 @10227 NONAME
     D2CommonOrdinal10514@4 @10514 NONAME
     D2CommonOrdinal10463@4 @10463 NONAME
     D2CommonOrdinal10477@4 @10477 NONAME
     D2CommonOrdinal10640@4 @10640 NONAME
+    D2CommonOrdinal10449@12 @10449 NONAME
     D2CommonOrdinal10452@4 @10452 NONAME
     D2CommonOrdinal10481@4 @10481 NONAME
     D2CommonOrdinal10476@4 @10476 NONAME
     @D2CommonOrdinal10778@20 @10778 NONAME
     D2CommonOrdinal10472@4 @10472 NONAME
     D2CommonOrdinal10474@4 @10474 NONAME
-    D2CommonOrdinal10841@4 @10841 NONAME
     D2CommonOrdinal10357@12 @10357 NONAME
     D2CommonOrdinal10002@4 @10002 NONAME
     D2CommonOrdinal10217@16 @10217 NONAME
     D2CommonOrdinal10494@8 @10494 NONAME
-    D2CommonOrdinal10551@4 @10551 NONAME
-    D2CommonOrdinal10549@20 @10549 NONAME
-    D2CommonOrdinal10552@4 @10552 NONAME
-    D2CommonOrdinal10550@8 @10550 NONAME
     D2CommonOrdinal11033@24 @11033 NONAME
     D2CommonOrdinal11031@4 @11031 NONAME
     D2CommonOrdinal11034@24 @11034 NONAME
@@ -657,6 +655,64 @@ EXPORTS
     D2CommonOrdinal10790@4 @10790 NONAME
     D2CommonOrdinal10256@8 @10256 NONAME
     D2CommonOrdinal10950@12 @10950 NONAME
+    ITEMSGetVarInvGfxFile
     D2CommonOrdinal10685@4 @10685 NONAME
     D2CommonOrdinal10951@12 @10951 NONAME
     D2CommonOrdinal10111@8 @10111 NONAME
+    D2CommonOrdinal10834@4 @10834 NONAME
+    D2CommonOrdinal10096@4 @10096 NONAME
+    D2CommonOrdinal10115@16 @10115 NONAME
+    @D2CommonOrdinal10982@12 @10982 NONAME
+    D2CommonOrdinal10687@4 @10687 NONAME
+    D2CommonOrdinal10767@4 @10767 NONAME
+    D2CommonOrdinal10693@4 @10693 NONAME
+    D2CommonOrdinal10723@4 @10723 NONAME
+    @D2CommonOrdinal10583@0 @10583 NONAME
+    @D2CommonOrdinal10587@0 @10587 NONAME
+    D2CommonOrdinal10781@8 @10781 NONAME
+    @D2CommonOrdinal10575@0 @10575 NONAME
+    D2CommonOrdinal10780@8 @10780 NONAME
+    D2CommonOrdinal10675@4 @10675 NONAME
+    @D2CommonOrdinal10573@0 @10573 NONAME
+    @D2CommonOrdinal10579@0 @10579 NONAME
+    D2CommonOrdinal10782@8 @10782 NONAME
+    @D2CommonOrdinal10581@0 @10581 NONAME
+    D2CommonOrdinal10608@16 @10608 NONAME
+    D2CommonOrdinal10785@36 @10785 NONAME
+    D2CommonOrdinal10702@4 @10702 NONAME
+    D2CommonOrdinal10294@8 @10294 NONAME
+    D2CommonOrdinal10551@4 @10551 NONAME
+    D2CommonOrdinal10549@20 @10549 NONAME
+    D2CommonOrdinal10552@4 @10552 NONAME
+    D2CommonOrdinal10550@8 @10550 NONAME
+    DataTablesGetItemTypeStatsByIndex
+    DataTablesGetItemTypeStatsTblDesc
+    ITEMMODSCalcEtherealMods
+    ITEMSAutoStacks
+    ITEMSAutoStacksByIndex
+    ITEMSCalculateRuneItemMods
+    ITEMSGemApplyTypeByIndex
+    ITEMSGetIndexInSet
+    ITEMSGetItemSkillAndLevelAndChance
+    ITEMSGetQuiverByIndex
+    ITEMSGetRuneWord
+    ITEMSGetSetCompletionRecord
+    ITEMSGetSetItemInfo
+    ITEMSGetShootsByIndex
+    ITEMSGetStaffMods
+    ITEMSGetStorePage
+    ITEMSIsAByIndex
+    ITEMSIsMagicOnly
+    ITEMSIsNormalOnly
+    ITEMSIsReEquip
+    ITEMSIsReload
+    ITEMSRecalculateSetItemMods
+    ITEMSSetGemSockets
+    SkillGetClass
+    SkillsAdjustAttackRateToForm
+    SkillsGetCountByClass
+    SkillsGetFirstByClass
+    StatsChangeSetInactiveFlag
+    StatsGetListWithStateOrFlag
+    StatsGetNextListWithFlag
+    UnitGetMonsterAttackingWeapon

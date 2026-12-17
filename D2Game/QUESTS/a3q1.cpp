@@ -119,7 +119,7 @@ int __fastcall A3Q1OperateObject(OBJOPERATE *pObjectParam  )
 	if (pObjectParam->hObject->dwMode)
 		return 0;
 	pObjectParam->hObject->dwDropItemCode = A3Q1_CODE_BOOK;
-	if (!ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 2, &nLevel, NULL, 44, FALSE))
+	if (!ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 2, &nLevel, NULL, 57, FALSE))
 		return 0;
 	D2CommonUnitSetMode(pObjectParam->hObject, 2);
 	pRecord = (A3Q1RECORD *)pQuest->pQuestRecord;

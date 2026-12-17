@@ -520,7 +520,7 @@ extern __inline WORD __stdcall CollisnTestPattern(GAMEROOM *hRoom, int nX, int n
 	}
 }
 
-static inline BOOL CollisnTestPatternAnyBlock(GAMEROOM *hRoom, int nX, int nY, DWORD dwPattern)
+extern BOOL CollisnTestPatternAnyBlock(GAMEROOM *hRoom, int nX, int nY, DWORD dwPattern);   __inline BOOL CollisnTestPatternAnyBlock(GAMEROOM *hRoom, int nX, int nY, DWORD dwPattern)
 {
 	GAMERECTLTRB tRect;
 	GAMEROOM *ptFound;

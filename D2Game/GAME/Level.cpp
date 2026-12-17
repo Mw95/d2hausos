@@ -276,7 +276,7 @@ void __fastcall LevelChangeAct(GAME *ptGame, CLIENT *ptClient, DWORD dwLevelId, 
 	LevelLoadAct(ptGame, bNewAct);
 	ClientSetState(ptClient, 5);
 	hUnit = ClientGetPlayerUnit(ptClient, FALSE);
-#line 426
+#line 431
 	D2ASSERT(hUnit);
 	if (hUnit->eType == UNIT_PLAYER)
 		PlayerPetsClearAll(ptGame, hUnit);
@@ -286,11 +286,11 @@ void __fastcall LevelChangeAct(GAME *ptGame, CLIENT *ptClient, DWORD dwLevelId, 
 	ptPath = hUnit->ptPath;
 	hOldRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
 	fRet = D2CommonStepTeleportUnit(ptPath, hUnit, 0, 0, 0);
-#line 441
+#line 449
 	D2ASSERT(fRet);
 	SUnitUpdateClients(ptGame, hUnit, hOldRoom);
 	fRet = D2CommonStepTeleportUnit(ptPath, hUnit, hRoom, nX, nY);
-#line 446
+#line 454
 	D2ASSERT(fRet);
 	ClientSetRoom(ptClient, NULL);
 	SCmdSendCmd(ptClient, S2C_ACT_LEAVE);
@@ -315,7 +315,7 @@ void __fastcall LevelWarpUnit(GAME *ptGame, UNIT *hUnit, DWORD dwLevelId, DWORD 
 
 	bAct = D2CommonDrlgGetActNum(0, dwLevelId);
 	hClient = SUnitGetClient(hUnit);
-#line 478
+#line 491
 	D2ASSERT(hClient);
 	dwOldLevelId = 0;
 	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);

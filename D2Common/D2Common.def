@@ -549,14 +549,14 @@ EXPORTS
     ?StatsUnitCalcMaxDamage_2im@@YGHPAUUNIT@@@Z @10546 NONAME
     ?StatsUnitCalcMinDamage_gg4@@YGHPAUUNIT@@@Z @10547 NONAME
     ?StatsUnitCalcArmorClass_dxp@@YGHPAUUNIT@@@Z @10548 NONAME
-    ?ExcelParseRecords_lx8@@YGXPAUEXCELFILE@@PAUEXCELCOLDESC@@PAEKK@Z @10549 NONAME
-    ?ExcelOpen_aqf@@YGPAUEXCELFILE@@PADH@Z @10550 NONAME
-    ?ExcelFileFree_rwu@@YGXPAUEXCELFILE@@@Z @10551 NONAME
-    ?ExcelFileGetRowCount_008@@YGKPAUEXCELFILE@@@Z @10552 NONAME
+    SkillGetClass @10549
+    DataTablesGetItemTypeStatsByIndex=?DataTablesGetItemTypeStatsByIndex@@YGPAXH@Z @10550
+    DataTablesGetItemTypeStatsTblDesc=?DataTablesGetItemTypeStatsTblDesc@@YIPAXXZ @10551
+    ITEMMODSCalcEtherealMods=?ITEMMODSCalcEtherealMods@@YGXPAUUNIT@@@Z @10552
     ?DataTblsFreeAll_wq35@@YGXXZ @10553 NONAME
     ?DataTblsLoadAll_0id@@YGXPAUHD2ARCHIVE__@@KK@Z @10554 NONAME
-    ?DataTblsLoadExcelFile_00u@@YGPAXPAUHD2ARCHIVE__@@PADPAH@Z @10555 NONAME
-    ?DataTblsAllocAndTokenize_ryb@@YGPAXPAXPADHPAHH@Z @10556 NONAME
+    ?DataTblsLoadExcelFile_00u@@YGPAXPAUHD2ARCHIVE__@@PBD1PAH@Z @10555 NONAME
+    ?DataTblsAllocAndTokenize_ryb@@YGPAXPAUHD2ARCHIVE__@@PADPAXPAHH@Z @10556 NONAME
     ?DataTblsFreeBlock_3nfh@@YGXPAX@Z @10557 NONAME
     ?DataTblsNothing_hnj@@YGXKKKK@Z @10558 NONAME
     ?DataTblsGetCharStats_2e@@YGPAUCHARSTATSTXT@@H@Z @10559 NONAME
@@ -608,7 +608,7 @@ EXPORTS
     ?BeltTblsGetBelt_r85@@YGXHPAUBELTSTXT@@@Z @10605 NONAME
     ?BeltTblsGetBox_6t@@YGXHPAUBELTBOXTXT@@H@Z @10606 NONAME
     ?AnimTblsSetUnitAnimSpeed_l4@@YGXPAUUNIT@@K@Z @10607 NONAME
-    ?AnimTblsGetAnimInfo_3su@@YGXPADPAK11@Z @10608 NONAME
+    ?AnimTblsGetAnimInfo_3su@@YGHPADPAK11@Z @10608 NONAME
     ?MonsterTblsSetVelocity_csno@@YGXHH@Z @10609 NONAME
     ?TokTblsGetPlayerDesc_d35@@YIPAUTOKENDATATBLDESC@@XZ @10610 NONAME
     ?TokTblsGetMonsterDesc_kq@@YIPAUTOKENDATATBLDESC@@XZ @10611 NONAME
@@ -665,7 +665,7 @@ EXPORTS
     ?ITEMSDataSetRarePrefix_21v@@YGXPAUUNIT@@K@Z @10662 NONAME
     ?ITEMSDataGetRareSuffix_7d@@YGKPAUUNIT@@@Z @10663 NONAME
     ?ITEMSDataSetRareSuffix_16s@@YGXPAUUNIT@@K@Z @10664 NONAME
-    ?ITEMSDataTestFlags_z4@@YGKPAUUNIT@@K@Z @10665 NONAME
+    ?ITEMSDataTestFlagsDebug_z4@@YGKPAUUNIT@@KHPBD@Z @10665 NONAME
     ?ITEMSDataSetFlags_grk@@YGXPAUUNIT@@KK@Z @10666 NONAME
     ?ITEMSDataGetFlags_py4@@YGKPAUUNIT@@@Z @10667 NONAME
     ?ITEMSDataTestCmdFlags_r8@@YGKPAUUNIT@@K@Z @10668 NONAME
@@ -687,20 +687,20 @@ EXPORTS
     ?ITEMSDataSetEarLevel_i@@YGXPAUUNIT@@E@Z @10684 NONAME
     ?ITEMSDataGetGfxIndex_ug8@@YGEPAUUNIT@@@Z @10685 NONAME
     ?ITEMSDataSetGfxIndex_5s@@YGXPAUUNIT@@E@Z @10686 NONAME
-    ?ITEMSIsWeapon_5@@YGKPAUUNIT@@@Z @10687 NONAME
-    ?ITEMSIsWeaponNoCheck_0054@@YGKK@Z @10688 NONAME
+    ITEMSAutoStacks=?ITEMSAutoStacks@@YGHPAUUNIT@@@Z @10687
+    ITEMSAutoStacksByIndex=?ITEMSAutoStacksByIndex@@YGHH@Z @10688
     ?ITEMSDataGetUniqueOrSetRow_0xv@@YGKPAUUNIT@@@Z @10689 NONAME
     ?ITEMSDataSetUniqueOrSetRow_01s@@YGXPAUUNIT@@K@Z @10690 NONAME
     ?ITEMSDataSetOwnerId_80@@YGXPAUUNIT@@K@Z @10691 NONAME
     ?ITEMSDataGetOwnerId_0xb@@YGKPAUUNIT@@@Z @10692 NONAME
-    ?ITEMSIsArmor_y0n@@YGKPAUUNIT@@@Z @10693 NONAME
-    ?ITEMSIsArmorNoCheck_10bu@@YGKK@Z @10694 NONAME
+    ITEMSCalculateRuneItemMods=?ITEMSCalculateRuneItemMods@@YGKPAUUNIT@@0K@Z @10693
+    ITEMSCurGemSockets=?ITEMSCurGemSockets@@YGEPAUUNIT@@@Z @10694
     ?ITEMSTestHasBodyLoc_0e@@YGKPAUUNIT@@@Z @10695 NONAME
-    ?ITEMSIsMiscellaneousNoCheck_29y@@YGKK@Z @10696 NONAME
-    ?ITEMSIsMiscellaneous_716@@YGKPAUUNIT@@@Z @10697 NONAME
-    ?ITEMSGetZeroA_6eb@@YGKK@Z @10698 NONAME
-    ?ITEMSGetZeroB_0141h@@YGKK@Z @10699 NONAME
-    ?ITEMSGetConstantFive_6bt@@YGKK@Z @10700 NONAME
+    ITEMSGemApplyType=?ITEMSGemApplyType@@YGHPAUUNIT@@@Z @10696
+    ITEMSGemApplyTypeByIndex=?ITEMSGemApplyTypeByIndex@@YGHK@Z @10697
+    ITEMSGetIndexInSet=?ITEMSGetIndexInSet@@YGHPAUUNIT@@@Z @10698
+    ?ITEMSGetZeroB_0141h@@YGKPAUUNIT@@@Z @10699 NONAME
+    ?ITEMSGetConstantFive_6bt@@YGKPAUUNIT@@@Z @10700 NONAME
     ?ITEMSTestSellable_i2w@@YGHPAUUNIT@@@Z @10701 NONAME
     ?ITEMSGetTypeWClass_6on@@YGKPAUUNIT@@@Z @10702 NONAME
     ?ITEMSGetTypeTwoHandedWClass_4rh@@YGKPAUUNIT@@@Z @10703 NONAME
@@ -709,12 +709,12 @@ EXPORTS
     ?ITEMSGetTypeComponent_ts@@YGEPAUUNIT@@@Z @10706 NONAME
     ?ITEMSGetTypeInvWidthHeight_04@@YGXPAUUNIT@@PAE1PBDH@Z @10707 NONAME
     ?ITEMSGetTypeBodyLocs_0ta@@YGXPAUUNIT@@PAE1@Z @10708 NONAME
-    ?ITEMSGetType_4qv@@YGKPAUUNIT@@@Z @10709 NONAME
+    ?ITEMSGetTypeDebug_4qv@@YGKPAUUNIT@@PBDH@Z @10709 NONAME
     ?ITEMSGetTypeNoCheck_c9l@@YGKK@Z @10710 NONAME
     ?ITEMSGetTypeLevel_7m@@YGEPAUUNIT@@@Z @10711 NONAME
     ?ITEMSMaskFlags_b7k7@@YGKKK@Z @10712 NONAME
     ?ITEMSSetOrClearFlags_5rw@@YGXPAKKK@Z @10713 NONAME
-    ?ITEMSTestFitsInventorySpace_cor@@YGKPAUUNIT@@0PAH11@Z @10714 NONAME
+    ?ITEMSTestFitsInventorySpace_cor@@YGKPAUUNIT@@0HPAH11@Z @10714 NONAME
     ?ITEMSGetRequiredLevel_hb@@YGHPAUUNIT@@@Z @10715 NONAME
     ?ITEMSTestTypeBodyLocEqual_70@@YGKPAUUNIT@@K@Z @10716 NONAME
     ?ITEMSGetTypeThrowable_q70@@YGKPAUUNIT@@@Z @10717 NONAME
@@ -723,8 +723,8 @@ EXPORTS
     ?ITEMSGetTypeThrowableNoCheck_52@@YGKK@Z @10720 NONAME
     ?ITEMSTestTypeWClassEqualNoCheck_9wu@@YGKKK@Z @10721 NONAME
     ?ITEMSTestTypeWClassEqual_x@@YGKPAUUNIT@@K@Z @10722 NONAME
-    ?ITEMSGetTypeQuivered_i4@@YGKPAUUNIT@@@Z @10723 NONAME
-    ?ITEMSGetTypeQuiveredNoCheck_f2nx@@YGKK@Z @10724 NONAME
+    ITEMSGetItemSkillAndLevelAndChance=?ITEMSGetItemSkillAndLevelAndChance@@YGXHPAH00@Z @10723
+    ITEMSGetQuiver=?ITEMSGetQuiver@@YGHPAUUNIT@@@Z @10724
     ?ITEMSGetTypeTwoHanded_vj@@YGKPAUUNIT@@@Z @10725 NONAME
     ?ITEMSGetTypeTwoHandedNoCheck_z7fw0@@YGKK@Z @10726 NONAME
     ?ITEMSGetTypeStackable_e3m@@YGKPAUUNIT@@@Z @10727 NONAME
@@ -767,7 +767,7 @@ EXPORTS
     ?ITEMSTestOneOrTwoHanded_8n1@@YGHPAUUNIT@@0@Z @10764 NONAME
     ?ITEMSGetColorTransform_1en4@@YGPAEPAUUNIT@@0PAEH@Z @10765 NONAME
     ?ITEMSTestModifiable_e@@YGHPAUUNIT@@@Z @10766 NONAME
-    ?ITEMSGetWeaponGroupEnum_vb1@@YGEPAUUNIT@@@Z @10767 NONAME
+    ITEMSGetQuiverByIndex=?ITEMSGetQuiverByIndex@@YGHH@Z @10767
     ?ITEMSTestCanStack_w4q@@YGHPAUUNIT@@0@Z @10768 NONAME
     ?ITEMSValidateQuantity_0rj@@YGHPAUUNIT@@@Z @10769 NONAME
     ?ITEMSTestSetComplete_f9@@YGHPAUUNIT@@0@Z @10770 NONAME
@@ -841,7 +841,7 @@ EXPORTS
     ?SkillsLookupKeyAFromKeyB_zk6y@@YGKK@Z @10838 NONAME
     ?SkillsLookupKeyBFromKeyA_f6a6f@@YGKK@Z @10839 NONAME
     ?SkillsUpdatePassive_19r@@YGXPAUUNIT@@K@Z @10840 NONAME
-    ?SkillsRefreshPassives_aq@@YGHPAUUNIT@@@Z @10841 NONAME
+    ?SkillsRefreshPassives_aq@@YGXPAUUNIT@@@Z @10841 NONAME
     ?SkillsGetNodeModeIfAny_gyl@@YGKKPAUSKILL@@@Z @10842 NONAME
     ?SkillsGetNodeShiver_xo@@YGKPAUSKILL@@@Z @10843 NONAME
     ?SkillsGetNodeRange_m9f@@YGKPAUSKILL@@@Z @10844 NONAME
@@ -1107,5 +1107,46 @@ EXPORTS
     ?ItemSaveGet_cfy@@YGPAUITEMSAVE@@PAU1@PAUUNIT@@@Z @11104 NONAME
     ?INVENTORYSoftReset_zo@@YGXPAUINVENTORY@@@Z @11105 NONAME
     ?StatsUnitGetChangedFlags_01t@@YGPAKPAUUNIT@@@Z @11106 NONAME
-    ?ItemTblsGetItemIndex_84@@YGKK@Z @11107 NONAME
+    ?ItemTblsGetItemIndex_84@@YGKH@Z @11107 NONAME
     ?MonsterNothing_ah9@@YGXKKK@Z @11108 NONAME
+    ITEMSIsA=?ITEMSIsA@@YGHPAUUNIT@@H@Z @11132
+    ITEMSIsAByIndex=?ITEMSIsAByIndex@@YGHKH@Z @11133
+    ?ITEMSDataGetVersion@@YGGPAUUNIT@@@Z @11117 NONAME
+    ?ITEMSDataSetVersion@@YGXPAUUNIT@@G@Z @11118 NONAME
+    ITEMSGetShoots=?ITEMSGetShoots@@YGHPAUUNIT@@@Z @11126
+    ITEMSGetShootsByIndex=?ITEMSGetShootsByIndex@@YGHH@Z @11127
+    ?UnitIsBarbarian@@YGHPAUUNIT@@@Z @11109 NONAME
+    ?ITEMSChooseMagicAffix@@YGHPAUUNIT@@HHH@Z @11110 NONAME
+    ?ITEMSChooseRareAffix@@YGHPAUUNIT@@H@Z @11111 NONAME
+    ?ITEMSMakeRare@@YGHPAUUNIT@@H@Z @11112 NONAME
+    ?ITEMSFindBook@@YGHPAUUNIT@@H@Z @11113 NONAME
+    ?ITEMSMakeSet@@YGHPAUUNIT@@@Z @11114 NONAME
+    ?ITEMSMakeHiQuality@@YGHPAUUNIT@@H@Z @11115 NONAME
+    ?ITEMSMakeLowQuality@@YGHPAUUNIT@@@Z @11116 NONAME
+    ?ITEMSDecodeSkillTab@@YGXHPAH00@Z @11119 NONAME
+    ?SkillsGetPlayerClass@@YGHKPAH@Z @11120 NONAME
+    ?ITEMSGetAllRepairCosts@@YGKPAXPAUUNIT@@HKKP6IX011@Z@Z @11121 NONAME
+    ?ITEMSGetAttackFrames@@YGHPAUUNIT@@0@Z @11122 NONAME
+    ITEMSGetRuneWord=?ITEMSGetRuneWord@@YGKPAUUNIT@@@Z @11123
+    ITEMSGetSetCompletionRecord=?ITEMSGetSetCompletionRecord@@YGKPAUUNIT@@0K@Z @11124
+    ITEMSGetSetItemInfo=?ITEMSGetSetItemInfo@@YGPAUSETITEMINFO@@PAUUNIT@@@Z @11125
+    ITEMSGetStaffMods=?ITEMSGetStaffMods@@YGHPAUUNIT@@@Z @11128
+    ITEMSGetStorePage=?ITEMSGetStorePage@@YGEPAUUNIT@@@Z @11129
+    ITEMSGetVarInvGfx=?ITEMSGetVarInvGfx@@YGEPAUUNIT@@@Z @11130
+    ITEMSGetVarInvGfxFile=?ITEMSGetVarInvGfxFile@@YGPBDPAUUNIT@@H@Z @11131
+    ITEMSIsGem=?ITEMSIsGem@@YGHPAUUNIT@@@Z @11134
+    ITEMSIsMagicOnly=?ITEMSIsMagicOnly@@YGHPAUUNIT@@@Z @11135
+    ITEMSIsNormalOnly=?ITEMSIsNormalOnly@@YGHPAUUNIT@@@Z @11136
+    ITEMSIsReEquip=?ITEMSIsReEquip@@YGHPAUUNIT@@@Z @11137
+    ITEMSIsReload=?ITEMSIsReload@@YGHPAUUNIT@@@Z @11138
+    ITEMSRecalculateSetItemMods=?ITEMSRecalculateSetItemMods@@YGKPAUUNIT@@0K@Z @11139
+    ITEMSSetGemSockets=?ITEMSSetGemSockets@@YGXPAUUNIT@@H@Z @11140
+    SkillsAdjustAttackRateToForm=?SkillsAdjustAttackRateToForm@@YGXPAUUNIT@@@Z @11141
+    SkillsGetCountByClass=?SkillsGetCountByClass@@YGHH@Z @11142
+    SkillsGetFirstByClass=?SkillsGetFirstByClass@@YGHH@Z @11143
+    StatsChangeSetInactiveFlag=?StatsChangeSetInactiveFlag@@YGHPAUUNIT@@KH@Z @11144
+    StatsGetListWithStateAndFlag=?StatsGetListWithStateAndFlag@@YGPAUSTATLIST@@PAUUNIT@@KK@Z @11145
+    StatsGetListWithStateOrFlag=?StatsGetListWithStateOrFlag@@YGPAUSTATLIST@@PAUUNIT@@KK@Z @11146
+    StatsGetNextListWithFlag=?StatsGetNextListWithFlag@@YGPAUSTATLIST@@PAU1@K@Z @11147
+    StatsListAddToList=?StatsListAddToList@@YGXPAUSTATLIST@@0@Z @11148
+    UnitGetMonsterAttackingWeapon=?UnitGetMonsterAttackingWeapon@@YGPAUUNIT@@PAU1@@Z @11149

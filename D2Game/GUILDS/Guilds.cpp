@@ -25,10 +25,6 @@ void __fastcall GuildsInit(GAME *ptGame)
 		ptGame->pGuildData = (void *)D2CommonGuildsDataNew(ptGame->pMemPool);
 }
 
-void __fastcall GuildsSpawnRankObject(GAME *ptGame, int nLevelId, BYTE bRank)
-{
-}
-
 void __fastcall GuildsFree(GAME *ptGame)
 {
 	if (!ptGame->pGuildData)
@@ -130,6 +126,10 @@ void * __fastcall GuildsGetData(GAME *ptGame)
 	return ptGame->pGuildData;
 }
 
+void __fastcall GuildsSpawnRankObject(GAME *ptGame, int nLevelId, BYTE bRank)
+{
+}
+
 extern void __fastcall GuildsSaveToDatabase(const char *pszTag, BYTE *pbBuffer, int nLength);
 __inline void __fastcall GuildsSaveToDatabase(const char *pszTag, BYTE *pbBuffer, int nLength)
 {
@@ -182,36 +182,36 @@ void __fastcall GuildsLoadItems(GAME *ptGame, UNIT *hUnit, BYTE *pbData, WORD wL
 	UNIT *hParent;
 	int nUnused;
 	int nAttached;
+	int nItemSaveSize;
 	WORD dwCount;
 	DWORD i;
 	int j;
-	int k;
 
 	dwCount = *(WORD *)pbData;
-	wLength -= 2;
 	pbData += 2;
+	wLength -= 2;
+#line 321
+	D2WARNMSG("The new item save method is not working for guilds");
 	if (!((int)wLength < (int)(dwCount * COMPACTED_ITEM_SIZE)))
 	{
 		for (i = 0; i < dwCount; i++)
 		{
-			for (k = 0; k < (int)(sizeof(ITEMSAVE) / sizeof(DWORD)); k++)
-				((DWORD *)&tItemSave)[k] = 0;
-			D2CommonItemSaveUnpack(&tItemSave, pbData);
-			pbData += COMPACTED_ITEM_SIZE;
-#line 335
-			D2ASSERT(wLength >= COMPACTED_ITEM_SIZE);
-			wLength -= COMPACTED_ITEM_SIZE;
+			memset(&tItemSave, 0, sizeof(ITEMSAVE));
+			nItemSaveSize = D2CommonItemSaveUnpack(&tItemSave, pbData);
+			pbData += nItemSaveSize;
+#line 337
+			D2ASSERT(wLength >= nItemSaveSize);
+			wLength -= nItemSaveSize;
 			hParent = NULL;
 			PlrMsgLoadItem(ptGame, hUnit, &tItemSave, &hParent, &nAttached);
 			for (j = 0; j < nAttached; j++)
 			{
-				for (k = 0; k < (int)(sizeof(ITEMSAVE) / sizeof(DWORD)); k++)
-					((DWORD *)&tItemSave)[k] = 0;
-				D2CommonItemSaveUnpack(&tItemSave, pbData);
-				pbData += COMPACTED_ITEM_SIZE;
-#line 349
-				D2ASSERT(wLength >= COMPACTED_ITEM_SIZE);
-				wLength -= COMPACTED_ITEM_SIZE;
+				memset(&tItemSave, 0, sizeof(ITEMSAVE));
+				nItemSaveSize = D2CommonItemSaveUnpack(&tItemSave, pbData);
+				pbData += nItemSaveSize;
+#line 351
+				D2ASSERT(wLength >= nItemSaveSize);
+				wLength -= nItemSaveSize;
 				PlrMsgLoadItem(ptGame, hUnit, &tItemSave, &hParent, &nUnused); }
 		} }
 }

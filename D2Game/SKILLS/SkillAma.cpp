@@ -404,6 +404,7 @@ BOOL __fastcall SkillsGuidedArrow(GAME *ptGame, UNIT *hUnit, int nLevel)
 	tCreate.hSource = hUnit;
 	tCreate.hSpawnLocation = hUnit;
 	tCreate.hTarget = hTarget;
+	tCreate.nLevel = nLevel;
 	tCreate.nDX = nX;
 	tCreate.nDY = nY;
 	tCreate.eMissile = 86;
@@ -819,7 +820,7 @@ BOOL __fastcall SkillsValkyrie(GAME *ptGame, UNIT *hUnit, int nLevel)
 	for (i = 0; i < 2; i++)
 	{
 		ptInitItem = &sgatValkyrieItems[i];
-#line 999
+#line 1000
 		D2ASSERT(ptInitItem);
 		if (!SkillsValkyrieFindItem(ptInitItem, &dwClass))
 			continue;
@@ -829,7 +830,7 @@ BOOL __fastcall SkillsValkyrie(GAME *ptGame, UNIT *hUnit, int nLevel)
 		if (!ptInitItem->bLocation)
 			continue;
 		fRet = ITEMSModeEquipCursorItem(ptGame, hPet, hItem->dwId, D2CommonITEMSGetCategoryRaw((DWORD)hItem), TRUE, &nResult);
-#line 1015
+#line 1016
 		D2ASSERT(fRet);
 		D2CommonStatsUnitSetValue(hItem, STAT_DURABILITY, D2CommonStatsUnitCalcMaxDurability(hItem));
 	}
@@ -851,18 +852,18 @@ BOOL __fastcall SkillsAmaMissileStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 		return FALSE; }
 	return TRUE;
 }
-#line 1038
+#line 1039
 
 BOOL __fastcall SkillsAmaStart(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nLevel)
 {
-#line 1191
-	D2ASSERT(nSkillId >= SKILL_AMAZON_START);
 #line 1192
+	D2ASSERT(nSkillId >= SKILL_AMAZON_START);
+#line 1193
 	D2ASSERT(nSkillId - SKILL_AMAZON_START < NUM_AMAZON_SKILLS);
 	if (!SkillsHasMana(hUnit))
 		return FALSE;
 	if (sgptSkillChart[nSkillId - SKILL_AMAZON_START].pfnStart) {
-#line 1198
+#line 1199
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptSkillChart[nSkillId - SKILL_AMAZON_START].pfnStart),
 			"sgptSkillChart[nSkillId - SKILL_AMAZON_START].pfnStart");
 		if (sgptSkillChart[nSkillId - SKILL_AMAZON_START].pfnStart(ptGame, hUnit, nLevel))
@@ -872,7 +873,7 @@ BOOL __fastcall SkillsAmaStart(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nL
 	}
 	return TRUE;
 }
-#line 1206
+#line 1207
 
 BOOL __fastcall SkillsAmaUse(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel)
 {
@@ -880,13 +881,13 @@ BOOL __fastcall SkillsAmaUse(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel
 	int nAmaSkillId;
 
 	nAmaSkillId = nSkillId - SKILL_AMAZON_START;
-#line 1220
-	D2ASSERT(nAmaSkillId >= 0);
 #line 1221
+	D2ASSERT(nAmaSkillId >= 0);
+#line 1222
 	D2ASSERT(nAmaSkillId < NUM_AMAZON_SKILLS);
 	if (sgptSkillChart[nAmaSkillId].pfnUse)
 	{
-#line 1224
+#line 1225
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptSkillChart[nAmaSkillId].pfnUse),
 			"sgptSkillChart[nAmaSkillId].pfnUse");
 		if (sgptSkillChart[nAmaSkillId].pfnUse(ptGame, hUnit, nLevel)) {

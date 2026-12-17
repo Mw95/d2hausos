@@ -105,6 +105,7 @@ extern "C"
 	void __stdcall D2CMPOrdinal10097(DWORD);
 	DWORD __stdcall D2CMPOrdinal10098(DWORD, DWORD);
 	void __fastcall D2CMPOrdinal10099(void);
+	void __fastcall D2CMPOrdinal10102(void);
 }
 
 #endif

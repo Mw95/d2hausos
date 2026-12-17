@@ -63,7 +63,7 @@ static __inline void StepClearSteps(PTPATH ptPath)
 	ptPath->dwFlags &= ~32;
 }
 
-static __inline void StepClearVelocity(PTPATH ptPath)
+extern void StepClearVelocity(PTPATH ptPath);   __inline void StepClearVelocity(PTPATH ptPath)
 {
 	ptPath->dwVelocityX = sgctZeroStepVector.dwX;
 	ptPath->dwVelocityY = sgctZeroStepVector.dwY;
@@ -540,8 +540,8 @@ static __inline BOOL StepWalkSquares(PTPATH ptPath, int nMoveX, int nMoveY, stru
 			if (dwSaveSteps)
 				ptPath->atSavedSteps[ptPath->nSteps] = tNext;
 			ptPath->nSteps++;
-#line 634
-			D2ASSERT(ptPath->nSteps < MAX_STEP_LEN);
+			if (ptPath->nSteps >= MAX_STEP_LEN)
+				break;
 		}
 		tCurPos = tNextPos;
 		tCur = tNext;
@@ -623,10 +623,12 @@ static BOOL __fastcall StepMove(PTPATH ptPath, struct GAMECOORD *ptNext, int *pn
 	}
 
 	*ptNext = tNew;
-	if (!fReachesStep)
-		return FALSE;
-	ptPath->dwStepIndex++;
-	return TRUE;
+	if (fReachesStep)
+	{
+		ptPath->dwStepIndex++;
+		return TRUE;
+	}
+	return FALSE;
 }
 
 BOOL __stdcall StepUnitTestAtTarget(HUNIT ptUnit)
@@ -706,7 +708,7 @@ static BOOL __fastcall StepTeleport(PTPATH ptPath, GAMEROOM *hRoomDest, struct T
 	tCoord.dwX = StepSquareCentre(tDest.wX);
 	tCoord.dwY = StepSquareCentre(tDest.wY);
 	StepSetCoord(ptPath, tCoord, hRoomDest);
-#line 1120
+#line 1124
 	D2ASSERT(COORD_TEST_EQUAL(tDest, sgctZeroGameCoord) || DungeonFindRoomGame( hRoomDest, tDest.wX, tDest.wY ));
 	StepFinishMove(ptPath);
 	return TRUE;
@@ -760,7 +762,7 @@ BOOL __stdcall StepPlaceUnit(PTPATH ptPath, DWORD dwUnused, GAMEROOM *hRoomDest,
 	tCoord.dwX = StepSquareCentre(tDest.wX);
 	tCoord.dwY = StepSquareCentre(tDest.wY);
 	StepSetCoord(ptPath, tCoord, hRoomDest);
-#line 1187
+#line 1191
 	D2ASSERT(COORD_TEST_EQUAL(tDest, sgctZeroGameCoord) || DungeonFindRoomGame( hRoomDest, tDest.wX, tDest.wY ));
 	StepSnapToSquare(ptPath);
 	StepClearSteps(ptPath);
@@ -808,7 +810,7 @@ BOOL __stdcall StepMoveUnit(PTPATH ptPath, HUNIT hUnit, GAMEROOM *hRoomDest, DWO
 {
 	struct GAMECOORD tCoord;
 
-#line 1252
+#line 1256
 	D2WARN(UnitGetType(hUnit) == UNIT_PLAYER || UnitGetType(hUnit) == UNIT_MONSTER);
 	if (CollisnMovePatternRooms((GAMEROOM *)ptPath->dwRoom, ptPath->tGameCoord.dwX >> 16, ptPath->tGameCoord.dwY >> 16, hRoomDest, nX, nY, ptPath->dwCollisionPattern, ptPath->dwCollisionMask, ptPath->dwCollisionTestMask))
 		return FALSE;
@@ -818,12 +820,12 @@ BOOL __stdcall StepMoveUnit(PTPATH ptPath, HUNIT hUnit, GAMEROOM *hRoomDest, DWO
 	tCoord.dwX = StepSquareCentre(nX);
 	tCoord.dwY = StepSquareCentre(nY);
 	StepSetCoord(ptPath, tCoord, hRoomDest);
-#line 1275
+#line 1279
 	D2ASSERT(DungeonFindRoomGame( hRoomDest, nX, nY ));
 	StepFinishMove(ptPath);
 	return TRUE;
 }
-#line 1285
+#line 1289
 
 void __stdcall StepSnapToSquare(PTPATH ptPath)
 {
@@ -843,9 +845,9 @@ void __stdcall StepRideHorse(HUNIT hRiderUnit, HUNIT hHorseUnit)
 {
 	PTPATH ptRider, ptHorse;
 
-#line 1310
+#line 1314
 	D2ASSERT(hRiderUnit);
-#line 1311
+#line 1315
 	D2ASSERT(hHorseUnit);
 	ptRider = hRiderUnit->ptPath;
 	ptHorse = hHorseUnit->ptPath;

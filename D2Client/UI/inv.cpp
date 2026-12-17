@@ -6,27 +6,7 @@
 #include "D2Lang.imports.h"
 #include "CmnItems.h"
 
-static void __fastcall UIInvUnused01(void);
-static void __fastcall UIInvUnused02(void);
-static void __fastcall UIInvUnused03(void);
-static void __fastcall UIInvUnused04(void);
-static void __fastcall UIInvUnused05(void);
-static void __fastcall UIInvUnused06(void);
-static void __fastcall UIInvUnused07(void);
-static void __fastcall UIInvUnused08(void);
-static void __fastcall UIInvUnused09(void);
-static void __fastcall UIInvUnused10(void);
-static void __fastcall UIInvUnused11(void);
-static void __fastcall UIInvUnused12(void);
-static void __fastcall UIInvUnused13(void);
-static void __fastcall UIInvUnused14(void);
-static void __fastcall UIInvUnused15(void);
-static void __fastcall UIInvUnused16(void);
-static void __fastcall UIInvUnused17(void);
-static void __fastcall UIInvUnused18(void);
-static void __fastcall UIInvUnused19(void);
-static void __fastcall UIInvUnused20(void);
-#line 8
+#line 142
 static DWORD sgdwInv100fabe0 = 1;
 static DWORD sgdwInv100fabe4 = 1;
 static int sgnInvTextX = -1;
@@ -41,25 +21,11 @@ static BOOL __fastcall UIInvBodyLocOnOther(UNIT *ptPlayer, DWORD dwInventory, in
 
 typedef BOOL (__fastcall *PFNINVBODYLOC)(UNIT *ptPlayer, DWORD dwInventory, int nLoc);
 
-static PFNINVBODYLOC sgapfnInvBodyLoc[11] =
-{
-	NULL,
-	UIInvBodyLocOnOther,
-	UIInvBodyLocOnOther,
-	UIInvBodyLocOnOther,
-	UIInvBodyLocOnRArm,
-	UIInvBodyLocOnLArm,
-	UIInvBodyLocOnOther,
-	UIInvBodyLocOnOther,
-	UIInvBodyLocOnOther,
-	UIInvBodyLocOnOther,
-	UIInvBodyLocOnOther,
-};
-
 static struct
 {
-	INVNAMEDVALUE atInvWeaponClass[11];
-	BYTE field_42[2];
+	PFNINVBODYLOC apfnInvBodyLoc[11];
+	INVWEAPONCLASS atInvWeaponClass[11];
+	BYTE field_42[6];
 	BYTE abAtInvSpeedName[40];
 	int aanInvSpeed[18][5];
 	int aanInvSpeedColumn[5][2];
@@ -73,17 +39,30 @@ static struct
 } sgtInvDataBlock =
 {
 	{
-		{ 4077, 1 },
-		{ 4078, 2 },
-		{ 4079, 3 },
-		{ 4080, 4 },
-		{ 4081, 5 },
-		{ 4082, 6 },
-		{ 4083, 7 },
-		{ 4084, 8 },
-		{ 4085, 9 },
-		{ 4086, 10 },
-		{ 4087 },
+		NULL,
+		UIInvBodyLocOnOther,
+		UIInvBodyLocOnOther,
+		UIInvBodyLocOnOther,
+		UIInvBodyLocOnRArm,
+		UIInvBodyLocOnLArm,
+		UIInvBodyLocOnOther,
+		UIInvBodyLocOnOther,
+		UIInvBodyLocOnOther,
+		UIInvBodyLocOnOther,
+		UIInvBodyLocOnOther,
+	},
+	{
+		{ 36, 4077 },
+		{ 28, 4078 },
+		{ 30, 4079 },
+		{ 32, 4080 },
+		{ 38, 4081 },
+		{ 44, 4082 },
+		{ 33, 4083 },
+		{ 27, 4084 },
+		{ 26, 4085 },
+		{ 34, 4086 },
+		{ 35, 4087 },
 	},
 	{ 0 },
 	{
@@ -149,24 +128,25 @@ static int sgaanInvPageTabX[4][4] =
 	{ 273 }, { 169, 273 }, { 169, 221, 273 }, { 115, 169, 221, 273 },
 };
 static int sgn100faf94 = 4;
-typedef INVNAMEDVALUE T_sgatInvWeaponClass[11];
-#define sgatInvWeaponClass (*(T_sgatInvWeaponClass *)((BYTE *)&sgtInvDataBlock + 0))
+typedef PFNINVBODYLOC T_sgapfnInvBodyLoc[11]; typedef INVWEAPONCLASS T_sgatInvWeaponClass[11];
+#define sgapfnInvBodyLoc (*(T_sgapfnInvBodyLoc *)((BYTE *)&sgtInvDataBlock + 0))
+#define sgatInvWeaponClass (*(T_sgatInvWeaponClass *)((BYTE *)&sgtInvDataBlock + 44))
 typedef INVNAMEDVALUE T_sgatInvSpeedName[7];
-#define sgatInvSpeedName (*(T_sgatInvSpeedName *)((BYTE *)&sgtInvDataBlock + 68))
+#define sgatInvSpeedName (*(T_sgatInvSpeedName *)((BYTE *)&sgtInvDataBlock + 116))
 typedef int T_sgaanInvSpeed[18][5];
-#define sgaanInvSpeed (*(T_sgaanInvSpeed *)((BYTE *)&sgtInvDataBlock + 108))
+#define sgaanInvSpeed (*(T_sgaanInvSpeed *)((BYTE *)&sgtInvDataBlock + 156))
 typedef int T_sgaanInvSpeedColumn[5][2];
-#define sgaanInvSpeedColumn (*(T_sgaanInvSpeedColumn *)((BYTE *)&sgtInvDataBlock + 468))
+#define sgaanInvSpeedColumn (*(T_sgaanInvSpeedColumn *)((BYTE *)&sgtInvDataBlock + 516))
 typedef INVSPELLROW T_sgatInvSpellRow[10];
-#define sgatInvSpellRow (*(T_sgatInvSpellRow *)((BYTE *)&sgtInvDataBlock + 512))
+#define sgatInvSpellRow (*(T_sgatInvSpellRow *)((BYTE *)&sgtInvDataBlock + 560))
 typedef DWORD T_sgdwInvSpellRows;
-#define sgdwInvSpellRows (*(T_sgdwInvSpellRows *)((BYTE *)&sgtInvDataBlock + 632))
+#define sgdwInvSpellRows (*(T_sgdwInvSpellRows *)((BYTE *)&sgtInvDataBlock + 680))
 typedef int T_sgaanInvBodyPicPos[10][2];
-#define sgaanInvBodyPicPos (*(T_sgaanInvBodyPicPos *)((BYTE *)&sgtInvDataBlock + 640))
+#define sgaanInvBodyPicPos (*(T_sgaanInvBodyPicPos *)((BYTE *)&sgtInvDataBlock + 688))
 typedef INVTAB T_sgatInvTab[4];
-#define sgatInvTab (*(T_sgatInvTab *)((BYTE *)&sgtInvDataBlock + 720))
+#define sgatInvTab (*(T_sgatInvTab *)((BYTE *)&sgtInvDataBlock + 768))
 typedef int T_sgnInvTabs;
-#define sgnInvTabs (*(T_sgnInvTabs *)((BYTE *)&sgtInvDataBlock + 792))
+#define sgnInvTabs (*(T_sgnInvTabs *)((BYTE *)&sgtInvDataBlock + 840))
 static struct
 {
 	INVRECTTXT tInvTrophyRect;
@@ -251,6 +231,7 @@ static struct
 	DWORD dwInv1013dcb8;
 	DWORD dwInv1013dcbc;
 	DWORD dwInv1013dcc0;
+	DWORD dwInvTradeHold;
 	DWORD dwInv1013dcc4;
 	DWORD dwInv1013dcc8;
 	DWORD dwInv1013dccc;
@@ -267,15 +248,7 @@ static struct
 	DWORD dwInv1013dcf8;
 	BYTE field_36c[4];
 } sgtInvBodyLocBlock = { 0 };
-static struct
-{
-	HCELFILE ahInvPics[7];
-	DWORD dwInv1013dd1c;
-	DWORD dwInv1013dd20;
-	BYTE field_394[4];
-	DWORD dwInv1013dd28;
-	DWORD dwInv1013dd2c;
-} sgtInv1013dd00Block = { 0 };
+static DWORD sgtInv1013dd00Block[12] = { 0 };
 typedef INVRECTTXT T_sgtInvTrophyRect;
 #define sgtInvTrophyRect (*(T_sgtInvTrophyRect *)((BYTE *)&sgtInvBlock + 0))
 typedef INVRECTTXT T_sgtInvNpcRect;
@@ -394,34 +367,36 @@ typedef DWORD T_sgdwInv1013dcbc;
 #define sgdwInv1013dcbc (*(T_sgdwInv1013dcbc *)((BYTE *)&sgtInvBodyLocBlock + 236))
 typedef DWORD T_sgdwInv1013dcc0;
 #define sgdwInv1013dcc0 (*(T_sgdwInv1013dcc0 *)((BYTE *)&sgtInvBodyLocBlock + 240))
+typedef DWORD T_sgdwInvTradeHold;
+#define sgdwInvTradeHold (*(T_sgdwInvTradeHold *)((BYTE *)&sgtInvBodyLocBlock + 244))
 typedef DWORD T_sgdwInv1013dcc4;
-#define sgdwInv1013dcc4 (*(T_sgdwInv1013dcc4 *)((BYTE *)&sgtInvBodyLocBlock + 244))
+#define sgdwInv1013dcc4 (*(T_sgdwInv1013dcc4 *)((BYTE *)&sgtInvBodyLocBlock + 248))
 typedef DWORD T_sgdwInv1013dcc8;
-#define sgdwInv1013dcc8 (*(T_sgdwInv1013dcc8 *)((BYTE *)&sgtInvBodyLocBlock + 248))
+#define sgdwInv1013dcc8 (*(T_sgdwInv1013dcc8 *)((BYTE *)&sgtInvBodyLocBlock + 252))
 typedef DWORD T_sgdwInv1013dccc;
-#define sgdwInv1013dccc (*(T_sgdwInv1013dccc *)((BYTE *)&sgtInvBodyLocBlock + 252))
+#define sgdwInv1013dccc (*(T_sgdwInv1013dccc *)((BYTE *)&sgtInvBodyLocBlock + 256))
 typedef DWORD T_sgdwInv1013dcd0;
-#define sgdwInv1013dcd0 (*(T_sgdwInv1013dcd0 *)((BYTE *)&sgtInvBodyLocBlock + 256))
+#define sgdwInv1013dcd0 (*(T_sgdwInv1013dcd0 *)((BYTE *)&sgtInvBodyLocBlock + 260))
 typedef DWORD T_sgdwInv1013dcd4;
-#define sgdwInv1013dcd4 (*(T_sgdwInv1013dcd4 *)((BYTE *)&sgtInvBodyLocBlock + 260))
+#define sgdwInv1013dcd4 (*(T_sgdwInv1013dcd4 *)((BYTE *)&sgtInvBodyLocBlock + 264))
 typedef DWORD T_sgdwInv1013dcd8;
-#define sgdwInv1013dcd8 (*(T_sgdwInv1013dcd8 *)((BYTE *)&sgtInvBodyLocBlock + 264))
+#define sgdwInv1013dcd8 (*(T_sgdwInv1013dcd8 *)((BYTE *)&sgtInvBodyLocBlock + 268))
 typedef DWORD T_sgdwInv1013dcdc;
-#define sgdwInv1013dcdc (*(T_sgdwInv1013dcdc *)((BYTE *)&sgtInvBodyLocBlock + 268))
+#define sgdwInv1013dcdc (*(T_sgdwInv1013dcdc *)((BYTE *)&sgtInvBodyLocBlock + 272))
 typedef DWORD T_sgdwInv1013dce0;
-#define sgdwInv1013dce0 (*(T_sgdwInv1013dce0 *)((BYTE *)&sgtInvBodyLocBlock + 272))
+#define sgdwInv1013dce0 (*(T_sgdwInv1013dce0 *)((BYTE *)&sgtInvBodyLocBlock + 276))
 typedef DWORD T_sgdwInv1013dce4;
-#define sgdwInv1013dce4 (*(T_sgdwInv1013dce4 *)((BYTE *)&sgtInvBodyLocBlock + 276))
+#define sgdwInv1013dce4 (*(T_sgdwInv1013dce4 *)((BYTE *)&sgtInvBodyLocBlock + 280))
 typedef DWORD T_sgdwInv1013dce8;
-#define sgdwInv1013dce8 (*(T_sgdwInv1013dce8 *)((BYTE *)&sgtInvBodyLocBlock + 280))
+#define sgdwInv1013dce8 (*(T_sgdwInv1013dce8 *)((BYTE *)&sgtInvBodyLocBlock + 284))
 typedef DWORD T_sgdwInv1013dcec;
-#define sgdwInv1013dcec (*(T_sgdwInv1013dcec *)((BYTE *)&sgtInvBodyLocBlock + 284))
+#define sgdwInv1013dcec (*(T_sgdwInv1013dcec *)((BYTE *)&sgtInvBodyLocBlock + 288))
 typedef DWORD T_sgdwInv1013dcf0;
-#define sgdwInv1013dcf0 (*(T_sgdwInv1013dcf0 *)((BYTE *)&sgtInvBodyLocBlock + 288))
+#define sgdwInv1013dcf0 (*(T_sgdwInv1013dcf0 *)((BYTE *)&sgtInvBodyLocBlock + 292))
 typedef DWORD T_sgdwInv1013dcf4;
-#define sgdwInv1013dcf4 (*(T_sgdwInv1013dcf4 *)((BYTE *)&sgtInvBodyLocBlock + 292))
+#define sgdwInv1013dcf4 (*(T_sgdwInv1013dcf4 *)((BYTE *)&sgtInvBodyLocBlock + 296))
 typedef DWORD T_sgdwInv1013dcf8;
-#define sgdwInv1013dcf8 (*(T_sgdwInv1013dcf8 *)((BYTE *)&sgtInvBodyLocBlock + 296))
+#define sgdwInv1013dcf8 (*(T_sgdwInv1013dcf8 *)((BYTE *)&sgtInvBodyLocBlock + 300))
 typedef HCELFILE T_sgahInvPics[7];
 #define sgahInvPics (*(T_sgahInvPics *)((BYTE *)&sgtInv1013dd00Block + 0))
 typedef DWORD T_sgdwInv1013dd1c;
@@ -439,6 +414,7 @@ void __fastcall UIInvReplaceTextArgument(WORD *pwszText, int nIndex, const WORD 
 BOOL __fastcall UIInvTestPointInPanel(int nX, int nY);
 static void __fastcall UIInvCopyInventoryRows(void);
 static void __fastcall UIInvDrawGridItems(UNIT *ptUnit);
+static void __fastcall UIInvDrawSockets(UNIT *ptItem, INVGRIDTXT *ptGrid, int nX, int nY);
 static void __fastcall UIInvDrawGridBoxes(INVGRIDTXT *ptGrid, DWORD dwX, DWORD dwY, BYTE bWidth, BYTE bHeight, int nColor);
 static void __fastcall UIInvWriteQuantityName(UNIT *ptItem, WORD *pwszText, ITEMSTXT *ptItemStats);
 static void __fastcall UIInvWriteDurability(UNIT *ptItem, WORD *pwszText, ITEMSTXT *ptItemStats);
@@ -453,7 +429,7 @@ static void __fastcall UIInvWriteDefense(UNIT *ptItem, WORD *pwszText, ITEMSTXT 
 static void __fastcall UIInvWriteQuantity(UNIT *ptItem, WORD *pwszText, ITEMSTXT *ptItemStats);
 static WORD *__fastcall UIInvWriteAttackSpeed(UNIT *ptItem, WORD *pwszText, ITEMSTXT *ptItemStats);
 static void __fastcall UIInvWriteSpellLine(UNIT *ptItem, WORD *pwszText, ITEMSTXT *ptItemStats);
-static WORD *__fastcall UIInvWriteNamePrice(const WORD *pwszName, WORD *pwszText);
+static void __fastcall UIInvWriteNamePrice(const WORD *pwszName, WORD *pwszText);
 static void __fastcall UIInvDrawGemDesc(void);
 static void __fastcall UIInvDrawBookDesc(void);
 static void __fastcall UIInvDrawItemDesc(void);
@@ -467,6 +443,7 @@ void __stdcall UIInvOnLButtonUp(_PARAMS *ptMsg);
 void __stdcall UIInvOnMouseMove(_PARAMS *ptMsg);
 static void __fastcall UIInvSelectGridPlace(UNIT *ptPlayer, DWORD dwInventory, UNIT *hItem, DWORD dwX, DWORD dwY, INVGRIDTXT *ptGrid, BYTE bPage);
 void __stdcall UIInvOnRButtonDown(_PARAMS *ptMsg);
+static BOOL __fastcall UIInvUseItemAt(UNIT *ptPlayer, DWORD dwInventory, int nX, int nY, BYTE bPage);
 static void __fastcall UIInvSelectNPCTradePage(BYTE bPage);
 void __stdcall UIInvNPCTradeOnRButtonDown(_PARAMS *ptMsg);
 void __stdcall UIInvNPCTradeOnCloseKey(_PARAMS *ptMsg);
@@ -503,11 +480,13 @@ void __stdcall UIInvTrophyCaseOnLButtonUp(_PARAMS *ptMsg);
 #define PLAYERCLASS_AMAZON	0
 #define ITEMTYPE_GEM		20
 #define ITEMTYPE_BOOK		18
+#define ITEMTYPE_SOCKETFILLER_TYPE	53
+#define ITEMSIsA(hItem, nType)	D2CommonITEMSIsA(hItem, nType)
 #define BUYSELL_VERIFY		5
 #define BUYSELL_WAITING_FOR_RESULTS	6
 #define BUYSELL_DISPLAYING_RESULTS	7
 #define MAX_INV_PAGES		5
-#define ITEMSGetType(hItem)	D2CommonITEMSGetTypeRaw((DWORD)(hItem))
+#define ITEMSGetType(hItem)	D2CommonITEMSGetTypeRaw((DWORD)(hItem), (DWORD)D2_THIS_FILE, (DWORD)__LINE__)
 #define INV_CODE_BOX		544763746
 #define INV_CODE_EAR		544366949
 #define INV_TYPE_16		22
@@ -648,7 +627,7 @@ BOOL __fastcall UIInvTestPointInPanel(int nX, int nY)
 
 static inline const WORD *UIInvClassName(DWORD nClass)
 {
-#line 1278
+#line 1450
 	D2ASSERT(nClass >= PLAYERCLASS_AMAZON && nClass < NUM_PLAYERCLASS);
 	switch (nClass)
 	{
@@ -685,26 +664,33 @@ void __fastcall UIInvWriteItemName(UNIT *ptItem, WORD *pwszName, int MaxLen)
 	DWORD i;
 	int nType;
 	int Len;
+	DWORD dwClassId;
 
 	if (!ptItem)
 		return;
 	Unicode wszFirst[512];
 	Unicode wszSecond[512];
 	Unicode wszBuilt[512];
+	char szAffix[512];
 	pwszF9b = (const WORD *)D2LangStrGetStringByIndex(3995);
 	pwszF9e = (const WORD *)D2LangStrGetStringByIndex(3998);
 	Len = 0;
-	ptItemStats = (ITEMSTXT *)D2CommonItemTblsGetItemStats(ptItem->dwClassId);
-#line 1323
+	dwClassId = ptItem->dwClassId;
+	ptItemStats = (ITEMSTXT *)D2CommonItemTblsGetItemStats(dwClassId);
+#line 1495
 	D2ASSERT(ptItemStats);
+#line 1496
 	nType = (int)D2CommonITEMSGetType(ptItem);
+#line 1510
+#line 1508
 	if (D2CommonITEMSDataTestFlags(ptItem, 16))
+#line 1511
 	{
 		switch (D2CommonITEMSDataGetModType(ptItem))
 		{
 		case 1:
 			pPrefix = (LOWQUALITYITEMSTXT *)D2CommonItemTblsGetLowQualityItem(D2CommonITEMSDataGetUniqueOrSetRow(ptItem));
-#line 1331
+#line 1516
 			D2ASSERT(pPrefix);
 			UIInvFormatText(pwszName, (const WORD *)D2LangStrGetStringByIndex(1712), (const WORD *)D2LangStrGetStringByIndex(pPrefix->wNameString), ptItemStats->wszName, NULL);
 			break;
@@ -763,7 +749,9 @@ void __fastcall UIInvWriteItemName(UNIT *ptItem, WORD *pwszName, int MaxLen)
 					Unicode::win2Unicode(wszParen, szParen, 2);
 					D2LangUnicodestrcat(wszOwner, wszParen);
 				}
+#line 1670
 				if (D2CommonITEMSDataTestFlags(ptItem, 32768))
+#line 1575
 				{
 					D2LangUnicodestrcpy(pwszName, (const WORD *)D2LangStrGetStringByIndex(5126));
 					D2LangUnicodestrcat(pwszName, pwszF9e);
@@ -788,7 +776,9 @@ void __fastcall UIInvWriteItemName(UNIT *ptItem, WORD *pwszName, int MaxLen)
 			else
 			{
 				dwItem80 = ptItem->ptInventory;
+#line 1695
 				if (D2CommonITEMSDataTestFlags(ptItem, 2048) && D2CommonINVENTORYGetCategoryListCount(dwItem80))
+#line 1600
 				{
 					UIInvFormatText(pwszName, (const WORD *)D2LangStrGetStringByIndex(1715), (const WORD *)D2LangStrGetStringByIndex(1728), ptItemStats->wszName, NULL);
 				}
@@ -806,23 +796,51 @@ void __fastcall UIInvWriteItemName(UNIT *ptItem, WORD *pwszName, int MaxLen)
 			ptRareSuffix = (RAREAFFIXTXT *)D2CommonItemTblsGetRareAffix(D2CommonITEMSDataGetRareSuffix(ptItem));
 			if (ptRarePrefix)
 			{
-				Len = Unicode::strlen((const WORD *)D2LangStrGetStringByIndex(ptRarePrefix->wNameString));
-				D2LangUnicodestrcpy(wszFirst, (const WORD *)D2LangStrGetStringByIndex(ptRarePrefix->wNameString));
+				if (ptRarePrefix->wNameString)
+				{
+					Len = Unicode::strlen((const WORD *)D2LangStrGetStringByIndex(ptRarePrefix->wNameString));
+					D2LangUnicodestrcpy(wszFirst, (const WORD *)D2LangStrGetStringByIndex(ptRarePrefix->wNameString));
+				}
+				else
+				{
+					strcpy(szAffix, "(");
+					strcat(szAffix, ptRarePrefix->name);
+					strcat(szAffix, ")");
+					Len = strlen(szAffix);
+					Unicode::toUnicode(wszFirst, szAffix, 512);
+				}
 			}
 			else
 				wszFirst[0] = 0;
 			if (ptRareSuffix)
 			{
-				Len += Unicode::strlen((const WORD *)D2LangStrGetStringByIndex(ptRareSuffix->wNameString));
-				if (ptRarePrefix)
-					D2LangUnicodestrcat(wszSecond, (const WORD *)D2LangStrGetStringByIndex(ptRareSuffix->wNameString));
+				if (ptRareSuffix->wNameString)
+				{
+					Len += Unicode::strlen((const WORD *)D2LangStrGetStringByIndex(ptRareSuffix->wNameString));
+					if (ptRarePrefix)
+						D2LangUnicodestrcat(wszSecond, (const WORD *)D2LangStrGetStringByIndex(ptRareSuffix->wNameString));
+					else
+						D2LangUnicodestrcpy(wszSecond, (const WORD *)D2LangStrGetStringByIndex(ptRareSuffix->wNameString));
+				}
 				else
-					D2LangUnicodestrcpy(wszSecond, (const WORD *)D2LangStrGetStringByIndex(ptRareSuffix->wNameString));
+				{
+					Unicode wszSuffix[512];
+
+					strcpy(szAffix, "(");
+					strcat(szAffix, ptRareSuffix->name);
+					strcat(szAffix, ")");
+					Unicode::toUnicode(wszSuffix, szAffix, 512);
+					Len += Unicode::strlen(wszSuffix);
+					if (ptRarePrefix)
+						D2LangUnicodestrcat(wszSecond, wszSuffix);
+					else
+						D2LangUnicodestrcpy(wszSecond, wszSuffix);
+				}
 			}
 			else
 				wszSecond[0] = 0;
 			Len += Unicode::strlen(ptItemStats->wszName) + 3;
-#line 1571
+#line 1828
 			D2ASSERT(Len < MaxLen); D2ASSERT(Len < MaxLen);
 			D2LangUnicodestrcpy(wszBuilt, UIInvGetTextAfterEndTag(ptItemStats->wszName));
 			D2LangUnicodestrcat(wszBuilt, pwszF9e);
@@ -834,7 +852,7 @@ void __fastcall UIInvWriteItemName(UNIT *ptItem, WORD *pwszName, int MaxLen)
 			break;
 		case 7:
 			ptUnique = (UNIQUEITEMSTXT *)D2CommonItemTblsGetUniqueItem(D2CommonITEMSDataGetUniqueOrSetRow(ptItem));
-#line 1589
+#line 1846
 			D2ASSERT(ptUnique);
 			if (!ptItemStats->SkipName)
 			{
@@ -846,19 +864,21 @@ void __fastcall UIInvWriteItemName(UNIT *ptItem, WORD *pwszName, int MaxLen)
 		case 5:
 			{
 			ptSet = (SETITEMSTXT *)D2CommonItemTblsGetSetItem(D2CommonITEMSDataGetUniqueOrSetRow(ptItem));
-#line 1604
+#line 1875
 			D2ASSERT(ptSet);
 			for (i = 0; i < 6; i++)
 			{
 				ptSetInfo = (SETITEMINFO *)&ptSet->item1 + i;
 				D2_OPAQUE(ptSetInfo);
-#line 1609
+#line 1880
 				D2ASSERT(ptSetInfo);
 				if (ptItemStats->code == ptSetInfo->item)
 					break;
 			}
 			D2LangUnicodestrcpy(pwszName, UIInvGetTextAfterEndTag(ptItemStats->wszName));
 			D2LangUnicodestrcat(pwszName, pwszF9e);
+			if (!ptSet->wPrefixString || !ptSetInfo->wItemSuffixString)
+				break;
 			Unicode wszText[100] = {0};
 			UIInvFormatText((WORD *)wszText, (const WORD *)D2LangStrGetStringByIndex(1719), (const WORD *)D2LangStrGetStringByIndex(ptSet->wPrefixString), (const WORD *)D2LangStrGetStringByIndex(ptSetInfo->wItemSuffixString), NULL);
 			D2LangUnicodestrcat(pwszName, wszText);
@@ -869,26 +889,49 @@ void __fastcall UIInvWriteItemName(UNIT *ptItem, WORD *pwszName, int MaxLen)
 			ptMagicSuffix = (MAGICAFFIXTXT *)D2CommonItemTblsGetMagicAffix(D2CommonITEMSDataGetMagicSuffixAt(ptItem, 0));
 			if (ptMagicPrefix)
 			{
-				Len = Unicode::strlen((const WORD *)D2LangStrGetStringByIndex(ptMagicPrefix->wNameString));
-				D2LangUnicodestrcpy(wszFirst, (const WORD *)D2LangStrGetStringByIndex(ptMagicPrefix->wNameString));
+				if (ptMagicPrefix->wNameString)
+				{
+					Len = Unicode::strlen((const WORD *)D2LangStrGetStringByIndex(ptMagicPrefix->wNameString));
+					D2LangUnicodestrcpy(wszFirst, (const WORD *)D2LangStrGetStringByIndex(ptMagicPrefix->wNameString));
+				}
+				else
+				{
+					strcpy(szAffix, "(");
+					strcat(szAffix, ptMagicPrefix->name);
+					strcat(szAffix, ")");
+					Len = strlen(szAffix);
+					Unicode::toUnicode(wszFirst, szAffix, 512);
+				}
 			}
 			else
 				wszFirst[0] = 0;
 			if (ptMagicSuffix)
 			{
-				Len += Unicode::strlen((const WORD *)D2LangStrGetStringByIndex(ptMagicSuffix->wNameString));
-				D2LangUnicodestrcat(wszSecond, (const WORD *)D2LangStrGetStringByIndex(ptMagicSuffix->wNameString));
+				if (ptMagicSuffix->wNameString)
+				{
+					Len += Unicode::strlen((const WORD *)D2LangStrGetStringByIndex(ptMagicSuffix->wNameString));
+					D2LangUnicodestrcat(wszSecond, (const WORD *)D2LangStrGetStringByIndex(ptMagicSuffix->wNameString));
+				}
+				else
+				{
+					strcpy(szAffix, "(");
+					strcat(szAffix, ptMagicSuffix->name);
+					strcat(szAffix, ")");
+					Len += strlen(szAffix);
+					Unicode::toUnicode(wszFirst, szAffix, 512);
+					D2LangUnicodestrcat(wszSecond, wszFirst);
+				}
 			}
 			else
 				wszSecond[0] = 0;
 			Len += Unicode::strlen(ptItemStats->wszName) + 3;
 
-#line 1651
+#line 1951
 			D2ASSERT(Len < MaxLen); D2ASSERT(Len < MaxLen);
 			UIInvFormatText(pwszName, (const WORD *)D2LangStrGetStringByIndex(1714), wszFirst, ptItemStats->wszName, wszSecond, NULL);
 			break;
 		default:
-#line 1660
+#line 1960
 			D2ASSERT(0);
 			break;
 		}
@@ -937,6 +980,53 @@ void __fastcall UIInvUnloadPictures(void)
 	sghInvGoldButton = NULL;
 }
 
+static void __fastcall UIInvDrawTransmuteDesc(void)
+{
+	const WORD *pwszF9e;
+	ITEMSTXT *ptOldItemStats;
+	ITEMSTXT *ptNewItemStats;
+	DWORD dwIndex;
+	int nWidth;
+	int nHeight;
+
+	Unicode wszText[1024];
+	pwszF9e = (const WORD *)D2LangStrGetStringByIndex(3998);
+	if (!D2CommonITEMSTestTypeTransmogrify(sghSelItem))
+		return;
+	ptOldItemStats = (ITEMSTXT *)D2CommonItemTblsGetItemStats(sghSelItem->dwClassId);
+#line 3160
+	D2ASSERT(ptOldItemStats);
+	dwIndex = 0;
+	ptNewItemStats = (ITEMSTXT *)D2CommonItemTblsFindItemByCode(ptOldItemStats->TMogType, &dwIndex);
+#line 3163
+	D2ASSERT(ptNewItemStats);
+	Unicode::strcpy(wszText, (const WORD *)D2LangStrGetStringByIndex(5387));
+	Unicode::strcpy(wszText, ptNewItemStats->wszName);
+	Unicode::strcat(wszText, pwszF9e);
+	Unicode::strcat(wszText, (const WORD *)D2LangStrGetStringByIndex(5387));
+	Unicode::strcat(wszText, pwszF9e);
+	Unicode wszName[128];
+	UIInvWriteItemName(sghSelItem, (WORD *)wszName, 256);
+	UIIdentity((DWORD)wszName);
+	Unicode::strcat(wszText, wszName);
+	Unicode wszLines[1024] = { 0 };
+	if ((int)sgInventoryMode >= 1 && (int)sgInventoryMode <= 9)
+		UIInvWriteNamePrice((const WORD *)wszText, (WORD *)wszLines);
+	else
+		Unicode::strcpy(wszLines, wszText);
+	UIIdentity((DWORD)wszLines);
+	D2WinFontGetTextSize((WORD *)wszLines, &nWidth, &nHeight);
+	if (sgnInvTextY - nHeight > 0)
+		D2WinFontSetHoverText((WORD *)wszLines, sgnInvTextX, sgnInvTextY, 0, 0);
+	else
+		D2WinFontSetHoverText((WORD *)wszLines, sgnInvTextLowX, sgnInvTextLowY + nHeight, 0, 0);
+}
+
+static inline DWORD UIInvGetClassId(UNIT *hItem)
+{
+	return hItem->dwClassId;
+}
+
 static void UIInvDrawDesc(void)
 {
 	const WORD *pwszF9e;
@@ -948,7 +1038,6 @@ static void UIInvDrawDesc(void)
 	BOOL fLevelOk;
 	DWORD dwQuality;
 	DWORD dwString;
-	DWORD dwType;
 	int nTextColor;
 	int nNameColor;
 	int nLevelColor;
@@ -980,7 +1069,7 @@ static void UIInvDrawDesc(void)
 	Unicode wszSmite[256];
 	Unicode wszDefense[256];
 	Unicode wszUnid[256];
-	Unicode wszFlag[16];
+	Unicode wszFlag[256];
 	Unicode wszQuantity[256];
 	Unicode wszSpeed[256];
 	Unicode wszName[512];
@@ -1040,31 +1129,33 @@ static void UIInvDrawDesc(void)
 		UIInvDrawTransmuteDesc();
 		return;
 	}
+#line 3342
 	if (dwQuality == 5 && D2CommonITEMSDataTestFlags(sghSelItem, 16))
 	{
 		UIInvDrawItemDesc();
 		return;
 	}
-	if (ITEMSGetType(sghSelItem) == ITEMTYPE_GEM)
+	if (ITEMSIsA(sghSelItem, ITEMTYPE_SOCKETFILLER_TYPE))
 	{
 		UIInvDrawGemDesc();
 		return;
 	}
+#line 3355
 	if (ITEMSGetType(sghSelItem) == ITEMTYPE_BOOK)
 	{
 		UIInvDrawBookDesc();
 		return;
 	}
-	dwType = sghSelItem->dwClassId;
-	ptItemStats = (ITEMSTXT *)D2CommonItemTblsGetItemStats(dwType);
-#line 2894
+	ptItemStats = (ITEMSTXT *)D2CommonItemTblsGetItemStats(UIInvGetClassId(sghSelItem));
+#line 3374
 	D2ASSERT(ptItemStats);
-	if (ITEMSGetType(sghSelItem) == 5 || ITEMSGetType(sghSelItem) == 6)
+	if (D2CommonITEMSGetQuiver(sghSelItem))
 		UIInvWriteQuantityName(sghSelItem, (WORD *)wszText, ptItemStats);
 	else
 	{
 		UIInvWriteDurability(sghSelItem, (WORD *)wszDurability, ptItemStats);
 		D2CommonITEMSTestFitsInventorySpace(sghSelItem, ptPlayer, &fStrOk, &fDexOk, &fLevelOk);
+#line 3395
 		if (dwQuality != 5 || D2CommonITEMSDataTestFlags(sghSelItem, 16))
 		{
 			nLevel = D2CommonITEMSGetRequiredLevel(sghSelItem);
@@ -1104,7 +1195,7 @@ static void UIInvDrawDesc(void)
 					UIInvWriteDamage(sghSelItem, (WORD *)wszDamage, ptItemStats);
 				UIInvWriteAttackSpeed(sghSelItem, (WORD *)wszSpeed, ptItemStats);
 			}
-			if (ITEMSGetType(sghSelItem) == 2)
+			if (D2CommonITEMSIsA(sghSelItem, 51))
 			{
 				if (ptPlayer->dwClassId == 3)
 					UIInvWriteSmiteDamage(sghSelItem, (WORD *)wszSmite, ptItemStats);
@@ -1113,38 +1204,46 @@ static void UIInvDrawDesc(void)
 			if (D2CommonITEMSIsArmor(sghSelItem) && D2CommonStatsUnitCalcArmorClass(sghSelItem) > 0)
 				UIInvWriteDefense(sghSelItem, (WORD *)wszDefense, ptItemStats);
 		}
-		if (dwQuality == 7)
+		switch (dwQuality)
+		{
+		case 7:
 			nNameColor = 4;
-		else if (dwQuality == 4)
+			break;
+		case 4:
 			nNameColor = 3;
-		else if (dwQuality == 6)
+			break;
+		case 6:
 			nNameColor = 9;
-		else if (dwQuality == 5)
+			break;
+		case 5:
 			nNameColor = 2;
-		else if (D2CommonITEMSDataTestFlags(sghSelItem, 2048))
-			nNameColor = 5;
+			break;
+		default:
+#line 3484
+			if (D2CommonITEMSDataTestFlags(sghSelItem, 2048))
+				nNameColor = 5;
+		}
+#line 3496
 		if (!D2CommonITEMSDataTestFlags(sghSelItem, 16) && (int)1 <= sgInventoryMode && (int)sgInventoryMode <= 9 && !sgdwInv100fabe4)
 			nNameColor = 0;
+#line 3508
 		if (D2CommonITEMSDataTestFlags(sghSelItem, 16))
 		{
+#line 3511
 			if (!D2CommonITEMSDataTestFlags(sghSelItem, 2048))
 				UIInvWriteQuantity(sghSelItem, (WORD *)wszQuantity, ptItemStats);
 			if (dwQuality == 3)
 			{
-				dwType = D2CommonITEMSGetType(sghSelItem);
-				if ((int)dwType >= 24 && (int)dwType <= 26)
-				{
-					UIModsWriteSkillLines(sghSelItem, (WORD *)wszText, 2048);
-					Unicode::strcat(wszMods, wszText);
-				}
-				if (!D2CommonITEMSGetWeaponGroupEnum(sghSelItem) && !D2CommonStatsGetTotalValue(sghSelItem, 122))
+				UIModsWriteSkillLines(sghSelItem, (WORD *)wszText, 2048);
+				Unicode::strcat(wszMods, wszText);
+				if (D2CommonITEMSIsA(sghSelItem, 36) && !D2CommonStatsGetTotalValue(sghSelItem, 122))
 				{
 					wszText[0] = 0;
 					UIModsWriteUndeadDamageLine(sghSelItem, (WORD *)wszText, 2048);
 					Unicode::strcat(wszMods, wszText);
 				}
 				ptHiquality = (QUALITYITEMSTXT *)D2CommonItemTblsGetQualityItem(D2CommonITEMSDataGetUniqueOrSetRow(sghSelItem));
-#line 3035
+#line 3533
 				D2ASSERT(ptHiquality);
 				if (ptHiquality->wEffect1String)
 				{
@@ -1171,6 +1270,7 @@ static void UIInvDrawDesc(void)
 			Unicode::strcpy(wszUnid, (const WORD *)D2LangStrGetStringByIndex(3455));
 			Unicode::strcat(wszUnid, pwszF9e);
 		}
+#line 3556
 		if (ITEMSGetType(sghSelItem) == 9)
 			UIInvWriteSpellLine(sghSelItem, (WORD *)wszQuantity, ptItemStats);
 		UIInvWriteItemName(sghSelItem, (WORD *)wszName, 128);
@@ -1187,7 +1287,8 @@ static void UIInvDrawDesc(void)
 		Unicode::strcat(wszText, UIPrependColorCode((WORD *)wszSmite, 0));
 		Unicode::strcat(wszText, UIPrependColorCode((WORD *)wszBlock, 0));
 		Unicode::strcat(wszText, UIPrependColorCode((WORD *)wszDefense, 0));
-		if (!D2CommonITEMSTestEffectsActive(sghSelItem))
+#line 3589
+		if (D2CommonITEMSDataTestFlags(sghSelItem, 256))
 			nNameColor = 1;
 		Unicode::strcat(wszText, UIPrependColorCode((WORD *)wszName, nNameColor));
 	}
@@ -1414,34 +1515,17 @@ static __inline void UIInvDrawEquippedItem(UNIT *ptPlayer, DWORD dwInventory, in
 		else
 			INV_BOX_LOC(&sgatInvBodyLocs[nLoc], sgabInvColors[1]);
 		GfxItemDrawInPanel(ptItem, nX, nY);
+#line 1379
 		if (!D2CommonITEMSGetTypeHasInv(ptItem) || D2CommonITEMSGetTypeGemSockets(ptItem) <= 0 || !D2CommonITEMSDataTestFlags(ptItem, 2048))
 			return;
-		nY = ((D2CommonITEMSGetTypeGemSockets(ptItem) * sgtInvGrid.BoxHeight + sgatInvBodyLocs[nLoc].Height) >> 1)
-			+ sgatInvBodyLocs[nLoc].Top;
-		dwItemInventory = ptItem->ptInventory;
-		dwSocket = (DWORD)D2CommonINVENTORYGetCategoryListHead(dwItemInventory);
-		for (dwSocketCount = 0; dwSocketCount < D2CommonITEMSGetTypeGemSockets(ptItem); dwSocketCount++)
-		{
-			if (dwSocketCount > 0)
-				nY -= sgtInvGrid.BoxHeight;
-			memset(&tCelContext, 0, sizeof(tCelContext));
-			tCelContext.hCelFile = sghPanelGemSocket;
-			tCelContext.dwDirection = 0;
-			tCelContext.dwFrame = 0;
-			D2gfxScaleDrawCel(&tCelContext, nX - 2, nY, -1, 0, 0);
-			if (dwSocket)
-			{
-				ptGem = (UNIT *)D2CommonINVENTORYNodeGetKeyA(dwSocket);
-				GfxItemDrawInPanel(ptGem, nX - 1, nY - sgtInvGrid.BoxHeight);
-				dwSocket = D2CommonINVENTORYNodeGetNext(dwSocket);
-			}
-		}
+		UIInvDrawSockets(ptItem, &sgtInvGrid, nX, nY);
 		return;
 	}
-	if (!ptOther && (ITEMSGetType(ptItem) == 27 || ITEMSGetType(ptItem) == 35 || ITEMSGetType(ptItem) == 5 || ITEMSGetType(ptItem) == 6))
+	if (!ptOther && (D2CommonITEMSGetShoots(ptItem) || D2CommonITEMSGetQuiver(ptItem)))
 		INV_BOX_LOC(&sgatInvBodyLocs[nLoc], sgabInvColors[0]);
 	else if (D2CommonITEMSTestFitsInventorySpace(ptItem, ptPlayer, 0, 0, 0) && !ItemTestStatListOrPlayerState(ptItem) && D2CommonITEMSTestEffectsActive(ptItem))
 	{
+#line 1424
 		if (!D2CommonITEMSDataTestFlags(ptItem, 16))
 			INV_BOX_LOC(&sgatInvBodyLocs[nLoc], sgabInvColors[4]);
 	}
@@ -1524,12 +1608,12 @@ static void UIInvDrawTradeNames(void)
 		} while (D2WinFontGetTextWidth(wszTradeName) > 112);
 	}
 	D2WinFontDrawText(wszTradeName, 25, 242, 0, 0);
-	D2WinFontDrawText(D2LangStrGetStringByIndex(2215), 178, 27, 0, 0);
+	D2WinFontDrawText(D2LangStrGetStringByIndex(2215), 187 - D2WinFontGetTextWidth(D2LangStrGetStringByIndex(2215)) / 2, 27, 0, 0);
 	Unicode wszTradeGold[15];
 	StormSStrPrintf(szTradeGold, 15, "%d", UITradeGetPartnerGold());
 	Unicode::win2Unicode(wszTradeGold, szTradeGold, 15);
 	D2WinFontDrawText(wszTradeGold, 292 - D2WinFontGetTextWidth(wszTradeGold), 27, 0, 0);
-	D2WinFontDrawText(D2LangStrGetStringByIndex(2215), 178, 242, 0, 0);
+	D2WinFontDrawText(D2LangStrGetStringByIndex(2215), 187 - D2WinFontGetTextWidth(D2LangStrGetStringByIndex(2215)) / 2, 242, 0, 0);
 	StormSStrPrintf(szTradeGold, 15, "%d", UITradeGetOwnGold());
 	Unicode::win2Unicode(wszTradeGold, szTradeGold, 15);
 	D2WinFontDrawText(wszTradeGold, 292 - D2WinFontGetTextWidth(wszTradeGold), 242, 0, 0);
@@ -1544,7 +1628,7 @@ void __fastcall UIInvDrawPanel(void)
 	UNIT *ptItem;
 	UNIT *ptOther;
 	DWORD dwInventory;
-
+	int nUnitsUnused = (int)sgInventoryMode + (int)sgInventoryMode + (int)sgInventoryMode + (int)sgInventoryMode + (int)sgInventoryMode + (int)sgInventoryMode + (int)sgInventoryMode + (int)sgInventoryMode + (int)sgInventoryMode + (int)sgInventoryMode;
 	DWORD dwRecord;
 	DWORD dwUnitId;
 	DWORD dwTick;
@@ -1621,7 +1705,7 @@ void __fastcall UIInvDrawPanel(void)
 		if (GameGetLeave() || UnitTestNoControlUnitOrDead())
 		{
 			UIChangeState(26, 1, 0);
-			MsgSendCommandThreeWords(79, 21, 0, 0);
+			MsgSendCommandThreeWords(79, 23, 0, 0);
 			return;
 		}
 		if (sghInv1013dbb8)
@@ -1681,14 +1765,14 @@ void __fastcall UIInvDrawPanel(void)
 	case 16:
 		if (!(dwRecord = GuildGetData()))
 		{
-#line 3467
+#line 3976
 			D2WARNMSG("Invalid state for guild operations!");
 			break;
 		}
 		dwUnitId = D2CommonGuildsGetVaultUnitId(dwRecord); ptUnit = UnitGetFromId(dwUnitId, 2);
 		if (!ptUnit)
 		{
-#line 3474
+#line 3983
 			D2WARNMSG("Missing Guild Vault!");
 			break;
 		}
@@ -1721,14 +1805,14 @@ void __fastcall UIInvDrawPanel(void)
 	case 17:
 		if (!(dwRecord = GuildGetData()))
 		{
-#line 3531
+#line 4040
 			D2WARNMSG("Invalid state for guild operations!");
 			break;
 		}
 		dwUnitId = D2CommonGuildsGetTrophyCaseUnitId(dwRecord); ptUnit = UnitGetFromId(dwUnitId, 2);
 		if (!ptUnit)
 		{
-#line 3539
+#line 4048
 			D2WARNMSG("Missing Guild Trophy Case!");
 			break;
 		}
@@ -1824,7 +1908,12 @@ void __fastcall UIInvDrawPanel(void)
 			tPanelContext.dwFrame = 16;
 			D2gfxScaleDrawCel(&tPanelContext, 275, 202, -1, 5, 0);
 		}
-		if (!sgdwInv1013dcac && !sgdwInv1013dcb4)
+		if (sgdwInvTradeHold)
+		{
+			tPanelContext.dwFrame = 16;
+			D2gfxScaleDrawCelPalette(&tPanelContext, 223, 416, -1, 5, 1);
+		}
+		else if (!sgdwInv1013dcac && !sgdwInv1013dcb4)
 		{
 			tPanelContext.dwFrame = 16;
 			D2gfxScaleDrawCel(&tPanelContext, 223, 416, -1, 5, 0);
@@ -1919,7 +2008,7 @@ static void UIInvDrawPlace(DWORD dwInventory, INVGRIDTXT *ptGrid, int nRecord, B
 
 	if (bPage == 255)
 	{
-#line 771
+#line 905
 		FogErrorManagerLog(" Invalid page %d at line %d of file %s\n", 255, __LINE__, D2_THIS_FILE);
 		return;
 	}
@@ -1948,6 +2037,133 @@ static void UIInvDrawPlace(DWORD dwInventory, INVGRIDTXT *ptGrid, int nRecord, B
 		return;
 	}
 	UIInvDrawGridBoxes(ptGrid, (DWORD)sgnInvPlaceX, (DWORD)sgnInvPlaceY, bWidth, bHeight, 0);
+}
+
+struct INVSOCKETPOS
+{
+	int nX;
+	int nY;
+};
+
+static const INVSOCKETPOS sgatInvSocketPos[6][2][4][6] =
+{
+	{
+		{
+			{ { 1, 1 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 1, 2 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 1, 3 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 1, 4 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+		},
+		{
+			{ { 2, 1 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 2, 2 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 2, 3 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 2, 4 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+		},
+	},
+	{
+		{
+			{ { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 1, 1 }, { 1, 3 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 1, 2 }, { 1, 4 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 1, 3 }, { 1, 5 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+		},
+		{
+			{ { 1, 1 }, { 3, 1 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 2, 1 }, { 2, 3 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 2, 2 }, { 2, 4 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 2, 2 }, { 2, 6 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+		},
+	},
+	{
+		{
+			{ { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 1, 1 }, { 1, 3 }, { 1, 5 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 1, 2 }, { 1, 4 }, { 1, 6 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+		},
+		{
+			{ { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 1, 1 }, { 3, 1 }, { 2, 3 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 2, 1 }, { 2, 3 }, { 2, 5 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 2, 2 }, { 2, 4 }, { 2, 6 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+		},
+	},
+	{
+		{
+			{ { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 1, 1 }, { 1, 3 }, { 1, 5 }, { 1, 7 }, { 0, 0 }, { 0, 0 } },
+		},
+		{
+			{ { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 1, 1 }, { 3, 3 }, { 1, 3 }, { 3, 1 }, { 0, 0 }, { 0, 0 } },
+			{ { 1, 2 }, { 3, 4 }, { 1, 4 }, { 3, 2 }, { 0, 0 }, { 0, 0 } },
+			{ { 2, 1 }, { 2, 3 }, { 2, 5 }, { 2, 7 }, { 0, 0 }, { 0, 0 } },
+		},
+	},
+	{
+		{
+			{ { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+		},
+		{
+			{ { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 2, 3 }, { 1, 1 }, { 3, 5 }, { 1, 5 }, { 3, 1 }, { 0, 0 } },
+			{ { 2, 4 }, { 1, 2 }, { 3, 6 }, { 1, 6 }, { 3, 2 }, { 0, 0 } },
+		},
+	},
+	{
+		{
+			{ { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+		},
+		{
+			{ { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+			{ { 1, 1 }, { 1, 3 }, { 1, 5 }, { 3, 1 }, { 3, 3 }, { 3, 5 } },
+			{ { 1, 2 }, { 1, 4 }, { 1, 6 }, { 3, 2 }, { 3, 4 }, { 3, 6 } },
+		},
+	},
+};
+
+static void __fastcall UIInvDrawSockets(UNIT *ptItem, INVGRIDTXT *ptGrid, int nX, int nY)
+{
+	D2CELCONTEXT tCelContext;
+	const INVSOCKETPOS *ptPos;
+	UNIT *ptGem;
+	DWORD dwSocket;
+	DWORD i;
+	BYTE bWidth;
+	BYTE bHeight;
+	int nPosX;
+	int nPosY;
+	DWORD dwInventory = ptItem->ptInventory;
+	dwSocket = (DWORD)D2CommonINVENTORYGetCategoryListHead(dwInventory);
+	ITEMSGetItemDimensions(ptItem, &bWidth, &bHeight);
+	ptPos = sgatInvSocketPos[D2CommonITEMSCurGemSockets(ptItem) - 1][bWidth - 1][bHeight - 1];
+	for (i = 0; i < D2CommonITEMSCurGemSockets(ptItem); i++)
+	{
+		nPosX = (ptPos[i].nX - 1) * ptGrid->BoxWidth / 2 + nX;
+		nPosY = (ptPos[i].nY + 1) * ptGrid->BoxHeight / 2 + nY;
+		memset(&tCelContext, 0, sizeof(tCelContext));
+		tCelContext.hCelFile = sghPanelGemSocket;
+		tCelContext.dwDirection = 0;
+		tCelContext.dwFrame = 0;
+		D2gfxScaleDrawCel(&tCelContext, nPosX - 1, nPosY, -1, 0, 0);
+		if (dwSocket)
+		{
+			ptGem = (UNIT *)D2CommonINVENTORYNodeGetKeyA(dwSocket);
+			GfxItemDrawInPanel(ptGem, nPosX, nPosY - ptGrid->BoxHeight);
+			dwSocket = D2CommonINVENTORYNodeGetNext(dwSocket);
+		}
+	}
 }
 
 static void __fastcall UIInvDrawGridItems(UNIT *ptUnit)
@@ -2013,7 +2229,7 @@ static void __fastcall UIInvDrawGridItems(UNIT *ptUnit)
 			ptGrid = &sgtInvTrophyGrid;
 			break;
 		default:
-#line 856
+#line 1024
 			D2WARNMSG("Tried to access inventory of unhandled object!");
 			return;
 		}
@@ -2046,33 +2262,21 @@ static void __fastcall UIInvDrawGridItems(UNIT *ptUnit)
 			else
 				UIInvDrawGridBoxes(ptGrid, (DWORD)nX, (DWORD)nY, bWidth, bHeight, 1);
 			GfxItemDrawInPanel(ptItem, ptGrid->Left + ptGrid->BoxWidth * nX, ptGrid->Top + ptGrid->BoxHeight * nY);
+#line 1103
 			if (!D2CommonITEMSGetTypeHasInv(ptItem) || D2CommonITEMSGetTypeGemSockets(ptItem) <= 0 || !D2CommonITEMSDataTestFlags(ptItem, 2048))
+#line 1057
 				goto NextNode;
-			nLeft = ptGrid->BoxWidth * nX + ptGrid->Left;
-			nTop = ptGrid->BoxHeight * nY + ptGrid->Top;
-			dwItemInventory = ptItem->ptInventory;
-			dwSocket = (DWORD)D2CommonINVENTORYGetCategoryListHead(dwItemInventory);
-			for (i = 0; i < D2CommonITEMSGetTypeGemSockets(ptItem); i++)
-			{
-				nSocketY = ((int)bHeight - (int)i) * ptGrid->BoxHeight + nTop;
-				memset(&tCelContext, 0, sizeof(tCelContext));
-				tCelContext.hCelFile = sghPanelGemSocket;
-				tCelContext.dwDirection = 0;
-				tCelContext.dwFrame = 0;
-				D2gfxScaleDrawCel(&tCelContext, nLeft - 1, nSocketY, -1, 0, 0);
-				if (dwSocket)
-				{
-					ptGem = (UNIT *)D2CommonINVENTORYNodeGetKeyA(dwSocket);
-					GfxItemDrawInPanel(ptGem, nLeft, nSocketY - ptGrid->BoxHeight);
-					dwSocket = D2CommonINVENTORYNodeGetNext(dwSocket);
-				}
-			}
+			UIInvDrawSockets(ptItem, ptGrid, ptGrid->Left + ptGrid->BoxWidth * nX, ptGrid->Top + ptGrid->BoxHeight * nY);
 		}
 		else
 		{
+#line 1134
 			if (D2CommonITEMSTestFitsInventorySpace(ptItem, ptPlayer, 0, 0, 0) && !D2CommonITEMSDataTestFlags(ptItem, 4) && !ItemTestStatListOrPlayerState(ptItem) && D2CommonITEMSTestEffectsActive(ptItem))
+#line 1081
 			{
+#line 1138
 				if (!D2CommonITEMSDataTestFlags(ptItem, 16))
+#line 1083
 					UIInvDrawGridBoxes(ptGrid, (DWORD)nX, (DWORD)nY, bWidth, bHeight, 4);
 				else
 					UIInvDrawGridBoxes(ptGrid, (DWORD)nX, (DWORD)nY, bWidth, bHeight, 2);
@@ -2215,7 +2419,7 @@ static void __fastcall UIInvWriteDurability(UNIT *ptItem, WORD *pwszText, ITEMST
 
 	pwszF9b = (const WORD *)D2LangStrGetStringByIndex(3995);
 	pwszF9e = (const WORD *)D2LangStrGetStringByIndex(3998);
-	if (!D2CommonITEMSTestTypeHasDurability(ptItem) || D2CommonStatsUnitCalcMaxDurability(ptItem) <= 0)
+	if (!D2CommonITEMSTestTypeHasDurability(ptItem) || D2CommonStatsUnitCalcMaxDurability(ptItem) <= 0 || D2CommonITEMSGetTypeThrowable(ptItem))
 		return;
 	fColored = FALSE;
 	if (D2CommonStatsUnitGetBonusValue(ptItem, 75))
@@ -2239,12 +2443,15 @@ static void __fastcall UIInvWriteDurability(UNIT *ptItem, WORD *pwszText, ITEMST
 static void __fastcall UIInvWriteSocketed(UNIT *hItem, Unicode *pwszText)
 {
 	const WORD *pwszSep;
-
+	Unicode wszEmpty[16];
 	pwszSep = (const WORD *)D2LangStrGetStringByIndex(3998);
+	Unicode::win2Unicode(wszEmpty, "", 15);
+	Unicode::strcpy(pwszText, wszEmpty);
+#line 2071
 	if (D2CommonITEMSDataTestFlags(hItem, 2048))
 	{
-		Unicode::strcpy(pwszText, (const WORD *)D2LangStrGetStringByIndex(3453));
-		Unicode::strcat(pwszText, pwszSep);
+		Unicode::strcat(pwszText, (const Unicode *)D2LangStrGetStringByIndex(3453));
+		Unicode::strcat(pwszText, (const Unicode *)pwszSep);
 	}
 }
 
@@ -2314,7 +2521,9 @@ static void __fastcall UIInvWriteDamage(UNIT *ptItem, WORD *pwszText, ITEMSTXT *
 	pwszF9b = (const WORD *)D2LangStrGetStringByIndex(3995);
 	pwszF9e = (const WORD *)D2LangStrGetStringByIndex(3998);
 	ptPlayer = UnitGetPlayer();
+#line 2167
 	if (D2CommonITEMSGetType(ptItem) == 38)
+#line 1325
 		return;
 	fColored = FALSE;
 	if (D2CommonStatsUnitGetBonusValue(ptItem, 18) || D2CommonStatsUnitGetBonusValue(ptItem, 17) || D2CommonStatsUnitGetBonusValue(ptItem, 21) || D2CommonStatsUnitGetBonusValue(ptItem, 22))
@@ -2502,7 +2711,7 @@ static void __fastcall UIInvWriteDefense(UNIT *ptItem, WORD *pwszText, ITEMSTXT 
 	nDefense = D2CommonStatsUnitCalcArmorClass(sghSelItem);
 	ptControl = UnitGetControlUnit();
 	dwSkill = D2CommonSkillsFindByKey(ptControl, 117);
-	if (dwSkill && D2CommonStatsGetState(ptControl, 101) && D2CommonITEMSGetType(ptItem) == 2)
+	if (dwSkill && D2CommonStatsGetState(ptControl, 101) && D2CommonITEMSIsA(ptItem, 51))
 	{
 		nDefense += (int)((DWORD)D2CommonSkillsCalcParamThreeByLevel(SKILL_HOLY_SHIELD, D2CommonSkillsCalcNodeLevel(ptControl, dwSkill, 1)) * nDefense) / 100;
 		fColored = TRUE;
@@ -2547,11 +2756,13 @@ static WORD * __fastcall UIInvWriteAttackSpeed(UNIT *ptItem, WORD *pwszText, ITE
 	UNIT *ptControl;
 	DWORD dwType;
 	BOOL fThrown;
+	int nClass;
 
 	pwszF9b = (const WORD *)D2LangStrGetStringByIndex(3995);
 	pwszF9e = (const WORD *)D2LangStrGetStringByIndex(3998);
 	pwszF9c = (const WORD *)D2LangStrGetStringByIndex(3996);
-	nRate = ItemCalcWeaponAttackRate(ptItem);
+	ptControl = UnitGetPlayer();
+	nRate = D2CommonITEMSGetAttackFrames(ptControl, ptItem);
 	fColored = FALSE;
 	if (D2CommonStatsUnitGetBonusValue(ptItem, 92) || D2CommonStatsUnitGetBonusValue(ptItem, 93) || D2CommonStatsUnitGetBonusValue(ptItem, 94))
 		fColored = TRUE;
@@ -2561,15 +2772,29 @@ static WORD * __fastcall UIInvWriteAttackSpeed(UNIT *ptItem, WORD *pwszText, ITE
 		nColumn = 1;
 	else
 	{
-		ptControl = UnitGetControlUnit();
+		ptControl = UnitGetPlayer();
+#line 2484
 		dwType = D2CommonITEMSGetType(ptItem);
+#line 1573
 		fThrown = (dwType == 27 || dwType == 35) ? 1 : 0;
 		nColumn = sgaanInvSpeed[nRate - 10][sgaanInvSpeedColumn[ptControl->dwClassId][fThrown]];
 	}
-	D2LangUnicodestrcpy(pwszText, (const WORD *)D2LangStrGetStringByIndex(sgatInvWeaponClass[ptItemStats->weapongroupenum].wString));
-	D2LangUnicodestrcat(pwszText, pwszF9b);
-	D2LangUnicodestrcat(pwszText, pwszF9c);
-	D2LangUnicodestrcat(pwszText, pwszF9b);
+	nClass = -1;
+	for (int i = 0; i < 11; i++)
+	{
+		if (D2CommonITEMSIsA(ptItem, sgatInvWeaponClass[i].nType))
+		{
+			nClass = i;
+			break;
+		}
+	}
+	if (nClass >= 0)
+	{
+		D2LangUnicodestrcpy(pwszText, (const WORD *)D2LangStrGetStringByIndex(sgatInvWeaponClass[nClass].wString));
+		D2LangUnicodestrcat(pwszText, pwszF9b);
+		D2LangUnicodestrcat(pwszText, pwszF9c);
+		D2LangUnicodestrcat(pwszText, pwszF9b);
+	}
 	Unicode wszSpeed[256];
 	D2LangUnicodestrcpy(wszSpeed, (const WORD *)D2LangStrGetStringByIndex(sgatInvSpeedName[nColumn].wString));
 	if (fColored)
@@ -2621,29 +2846,27 @@ static void __fastcall UIInvWriteSpellLine(UNIT *ptItem, WORD *pwszText, ITEMSTX
 	D2LangUnicodestrcat(pwszText, pwszF9e);
 }
 
-static WORD * __fastcall UIInvWriteNamePrice(const WORD *pwszName, WORD *pwszText)
+static void __fastcall UIInvWriteNamePrice(const WORD *pwszName, WORD *pwszText)
 {
 	Unicode wszPrice[64] = { 0 };
 	const WORD *pwszF9e;
 	DWORD dwPrice;
 
 	pwszF9e = (const WORD *)D2LangStrGetStringByIndex(3998);
+	D2LangUnicodestrcpy(pwszText, pwszName);
 	if (UINPCMenuFormatItemPrice(sghSelItem, sgdwInv100fabe4, &dwPrice, (WORD *)wszPrice, 64))
 	{
-		D2LangUnicodestrcpy(pwszText, pwszName);
 		if (((WORD *)wszPrice)[0])
 			D2LangUnicodestrcat(pwszText, pwszF9e);
-		return (WORD *)D2LangUnicodestrcat(pwszText, wszPrice);
+		D2LangUnicodestrcat(pwszText, wszPrice);
 	}
-	if (sgInventoryMode != 4)
+	else if (sgInventoryMode != 4)
 	{
-		D2LangUnicodestrcpy(pwszText, pwszName);
 		Unicode wszNoSale[64];
 		D2LangUnicodestrcpy(wszNoSale, (const WORD *)D2LangStrGetStringByIndex(3333));
 		D2LangUnicodestrcat(pwszText, pwszF9e);
-		return (WORD *)D2LangUnicodestrcat(pwszText, UIPrependColorCode((WORD *)wszNoSale, 1));
+		D2LangUnicodestrcat(pwszText, UIPrependColorCode((WORD *)wszNoSale, 1));
 	}
-	return (WORD *)D2LangUnicodestrcpy(pwszText, pwszName);
 }
 
 static void __fastcall UIInvDrawGemDesc(void)
@@ -2655,8 +2878,8 @@ static void __fastcall UIInvDrawGemDesc(void)
 	Unicode wszText[1024];
 	Unicode wszGem[512];
 	pwszF9e = (const WORD *)D2LangStrGetStringByIndex(3998);
-#line 2337
-	D2ASSERT(sghSelItem && ITEMSGetType(sghSelItem) == ITEMTYPE_GEM);
+#line 2771
+	D2ASSERT(ITEMSIsA(sghSelItem, ITEMTYPE_SOCKETFILLER_TYPE));
 	UIModsWriteGemEffectText(sghSelItem, (WORD *)wszGem, 512);
 	D2LangUnicodestrcpy(wszText, wszGem);
 	D2LangUnicodestrcat(wszText, pwszF9e);
@@ -2692,11 +2915,11 @@ static void __fastcall UIInvDrawBookDesc(void)
 	int nHeight;
 
 	pwszF9e = (const WORD *)D2LangStrGetStringByIndex(3998);
-#line 2389
+#line 2824
 	D2ASSERT(sghSelItem && ITEMSGetType(sghSelItem) == ITEMTYPE_BOOK);
 	dwClassId = sghSelItem->dwClassId;
 	ptItemStats = (ITEMSTXT *)D2CommonItemTblsGetItemStats(dwClassId);
-#line 2393
+#line 2828
 	D2ASSERT(ptItemStats);
 	UIInvWriteQuantity(sghSelItem, (WORD *)wszText, ptItemStats);
 	if (!sgInventoryMode)
@@ -2790,6 +3013,7 @@ static void __fastcall UIInvDrawItemDesc(void)
 	Unicode wszSpeed[256];
 	Unicode wszSetItems[512];
 	Unicode wszMods[512];
+	Unicode wszUnused[512];
 	Unicode wszOwner[512];
 	pwszF9e = (const WORD *)D2LangStrGetStringByIndex(3998);
 	ptPlayer = UnitGetPlayer();
@@ -2802,10 +3026,10 @@ static void __fastcall UIInvDrawItemDesc(void)
 		return;
 	dwClassId = sghSelItem->dwClassId;
 	ptItemStats = (ITEMSTXT *)D2CommonItemTblsGetItemStats(dwClassId);
-#line 2478
+#line 2914
 	D2ASSERT(ptItemStats);
 	ptSetMods = (SETITEMSTXT *)D2CommonItemTblsGetSetItem(D2CommonITEMSDataGetUniqueOrSetRow(sghSelItem));
-#line 2487
+#line 2923
 	D2ASSERT(ptSetMods);
 	D2LangUnicodestrcpy(wszSetName, (const WORD *)D2LangStrGetStringByIndex(ptSetMods->wNameString));
 	D2LangUnicodestrcat(wszSetName, pwszF9e);
@@ -2857,7 +3081,7 @@ static void __fastcall UIInvDrawItemDesc(void)
 			D2LangUnicodestrcat(wszLines, wszDamage);
 		}
 	}
-	if (D2CommonITEMSGetType(sghSelItem) == 2)
+	if (D2CommonITEMSIsA(sghSelItem, 51))
 	{
 		if (ptPlayer->dwClassId == 3)
 		{
@@ -2882,15 +3106,18 @@ static void __fastcall UIInvDrawItemDesc(void)
 	UIModsWriteItemStatLines(sghSelItem, (WORD *)wszMods, 1024);
 	wszOwner[0] = 0;
 	if (sghSelItem->dwMode == 1 && D2CommonITEMSTestSetComplete(ptPlayer, sghSelItem))
-		UIModsWriteSetBonusLines(ptPlayer, (WORD *)wszOwner, 1024);
+		UIModsWriteSetBonusLines(ptPlayer, sghSelItem, (WORD *)wszOwner, 1024);
 	for (i = 0; i < ptSetMods->numitems; i++)
 	{
 		ptItemInfo = &((SETITEMINFO *)&ptSetMods->item1)[i];
-#line 2601
+#line 3047
 		D2ASSERT(ptItemInfo);
 		ptOwned = UIInvFindOwnedSetItem(dwInventory, ptItemInfo->item, D2CommonITEMSDataGetUniqueOrSetRow(sghSelItem));
-		UIInvFormatText((WORD *)wszText, (const WORD *)D2LangStrGetStringByIndex(1719), (const WORD *)D2LangStrGetStringByIndex(ptSetMods->wPrefixString), (const WORD *)D2LangStrGetStringByIndex(ptItemInfo->wItemSuffixString), NULL);
-		D2LangUnicodestrcat(wszText, pwszF9e);
+		if (ptSetMods->wPrefixString && ptItemInfo->wItemSuffixString)
+		{
+			UIInvFormatText((WORD *)wszText, (const WORD *)D2LangStrGetStringByIndex(1719), (const WORD *)D2LangStrGetStringByIndex(ptSetMods->wPrefixString), (const WORD *)D2LangStrGetStringByIndex(ptItemInfo->wItemSuffixString), NULL);
+			D2LangUnicodestrcat(wszText, pwszF9e);
+		}
 		if (ptOwned)
 			UIPrependColorCode((WORD *)wszText, 2);
 		else
@@ -2940,48 +3167,6 @@ static void __fastcall UIInvDrawItemDesc(void)
 		D2WinFontSetHoverText(wszFinal, sgnInvTextX, sgnInvTextY, 0, 1);
 	else
 		D2WinFontSetHoverText(wszFinal, sgnInvTextLowX, nHeight + sgnInvTextLowY, 0, 1);
-}
-
-static void __fastcall UIInvDrawTransmuteDesc(void)
-{
-	const WORD *pwszF9e;
-	ITEMSTXT *ptOldItemStats;
-	ITEMSTXT *ptNewItemStats;
-	DWORD dwIndex;
-	int nWidth;
-	int nHeight;
-
-	Unicode wszText[1024];
-	pwszF9e = (const WORD *)D2LangStrGetStringByIndex(3998);
-	if (!D2CommonITEMSTestTypeTransmogrify(sghSelItem))
-		return;
-	ptOldItemStats = (ITEMSTXT *)D2CommonItemTblsGetItemStats(sghSelItem->dwClassId);
-#line 2707
-	D2ASSERT(ptOldItemStats);
-	dwIndex = 0;
-	ptNewItemStats = (ITEMSTXT *)D2CommonItemTblsFindItemByCode(ptOldItemStats->TMogType, &dwIndex);
-#line 2710
-	D2ASSERT(ptNewItemStats);
-	D2LangUnicodestrcpy(wszText, (const WORD *)D2LangStrGetStringByIndex(5387));
-	D2LangUnicodestrcpy(wszText, ptNewItemStats->wszName);
-	D2LangUnicodestrcat(wszText, pwszF9e);
-	D2LangUnicodestrcat(wszText, (const WORD *)D2LangStrGetStringByIndex(5387));
-	D2LangUnicodestrcat(wszText, pwszF9e);
-	Unicode wszName[128];
-	UIInvWriteItemName(sghSelItem, (WORD *)wszName, 256);
-	UIIdentity((DWORD)wszName);
-	D2LangUnicodestrcat(wszText, wszName);
-	Unicode wszLines[1024] = { 0 };
-	if ((int)sgInventoryMode >= 1 && (int)sgInventoryMode <= 9)
-		UIInvWriteNamePrice((const WORD *)wszText, (WORD *)wszLines);
-	else
-		D2LangUnicodestrcpy(wszLines, wszText);
-	UIIdentity((DWORD)wszLines);
-	D2WinFontGetTextSize((WORD *)wszLines, &nWidth, &nHeight);
-	if (sgnInvTextY - nHeight > 0)
-		D2WinFontSetHoverText((WORD *)wszLines, sgnInvTextX, sgnInvTextY, 0, 0);
-	else
-		D2WinFontSetHoverText((WORD *)wszLines, sgnInvTextLowX, sgnInvTextLowY + nHeight, 0, 0);
 }
 
 BOOL __fastcall UIInvThrottleAction(void)
@@ -3087,7 +3272,7 @@ static BOOL __fastcall UIInvBodyLocOnRArm(UNIT *ptPlayer, DWORD dwInventory, int
 			}
 			return bResult;
 		}
-		if ((int)sgInventoryMode < 19 && hLoc4 && UINPCMenuStartTransaction(ptPlayer, hLoc4, TRUE, sgnInv1013db08, sgnInv1013db10, 0))
+		if ((int)sgInventoryMode < 19 && hLoc4 && UINPCMenuStartTransaction(ptPlayer, hLoc4, TRUE, sgnInv1013db08, sgnInv1013db10, 0, 0))
 		{
 			sgInventoryMode = 5;
 			CursorSetHeldItem(NULL);
@@ -3202,7 +3387,7 @@ static BOOL __fastcall UIInvBodyLocOnLArm(UNIT *ptPlayer, DWORD dwInventory, int
 			}
 			return bResult;
 		}
-		if ((int)sgInventoryMode < 19 && hLoc5 && UINPCMenuStartTransaction(ptPlayer, hLoc5, TRUE, sgnInv1013db08, sgnInv1013db10, 0))
+		if ((int)sgInventoryMode < 19 && hLoc5 && UINPCMenuStartTransaction(ptPlayer, hLoc5, TRUE, sgnInv1013db08, sgnInv1013db10, 0, 0))
 		{
 			sgInventoryMode = 5;
 			CursorSetHeldItem(NULL);
@@ -3313,7 +3498,7 @@ static BOOL __fastcall UIInvBodyLocOnOther(UNIT *ptPlayer, DWORD dwInventory, in
 		else if ((int)sgInventoryMode < 19)
 		{
 			hItem = (UNIT *)D2CommonINVENTORYGetLocSlot(dwInventory, nLoc);
-			if (hItem && UINPCMenuStartTransaction(ptPlayer, hItem, TRUE, sgnInv1013db08, sgnInv1013db10, 0))
+			if (hItem && UINPCMenuStartTransaction(ptPlayer, hItem, TRUE, sgnInv1013db08, sgnInv1013db10, 0, 0))
 			{
 				sgInventoryMode = 5;
 				CursorSetHeldItem(NULL);
@@ -3497,7 +3682,7 @@ void __stdcall UIInvOnLButtonDown(_PARAMS *ptMsg)
 						DWORD dwCount;
 
 						ptItemStats = (ITEMSTXT *)D2CommonItemTblsGetItemStats(hCursorItem->dwClassId);
-#line 4705
+#line 5223
 						D2ASSERT(ptItemStats);
 						if (ptItemStats->code != INV_CODE_BOX)
 						{
@@ -3516,7 +3701,10 @@ void __stdcall UIInvOnLButtonDown(_PARAMS *ptMsg)
 											MsgSendGuildItemPair(2, hCursorItem->dwId, hFound->dwId, 0, 0);
 										}
 									}
-									else if (ITEMSGetType(hCursorItem) == INV_TYPE_16 && ITEMSGetType(hFound) == ITEMTYPE_BOOK && D2CommonITEMSDataGetMagicSuffixAt(hCursorItem, 0) == D2CommonITEMSDataGetMagicSuffixAt(hFound, 0) && (int)D2CommonStatsUnitGetValue(hFound, 70) < (int)D2CommonITEMSGetTypeMaxStack(hFound))
+#line 5245
+									else if (ITEMSGetType(hCursorItem) == INV_TYPE_16 &&
+										ITEMSGetType(hFound) == ITEMTYPE_BOOK && D2CommonITEMSDataGetMagicSuffixAt(hCursorItem, 0) == D2CommonITEMSDataGetMagicSuffixAt(hFound, 0) && (int)D2CommonStatsUnitGetValue(hFound, 70) < (int)D2CommonITEMSGetTypeMaxStack(hFound))
+#line 5242
 									{
 										if (UIInvThrottleAction())
 										{
@@ -3597,7 +3785,7 @@ void __stdcall UIInvOnLButtonDown(_PARAMS *ptMsg)
 						DWORD dwCount;
 
 						ptItemStats = (ITEMSTXT *)D2CommonItemTblsGetItemStats(hCursorItem->dwClassId);
-#line 4843
+#line 5361
 						D2ASSERT(ptItemStats);
 						if (ptItemStats->code != INV_CODE_BOX)
 						{
@@ -3655,7 +3843,7 @@ static void __fastcall UIInvCalcItemBox(UNIT *hItem, DWORD dwX, DWORD dwY, INVGR
 	BYTE bHeight;
 	int n;
 
-#line 3924
+#line 4438
 	D2ASSERT(hItem);
 	dwCol = (dwX - ptGrid->Left) / ptGrid->BoxWidth;
 	dwRow = (dwY - ptGrid->Top) / ptGrid->BoxHeight;
@@ -3699,7 +3887,7 @@ static BOOL __fastcall UIInvClickGridBox(UNIT *ptPlayer, DWORD dwInventory, int 
 	bResult = FALSE;
 	if (bPage == 255)
 	{
-#line 4026
+#line 4540
 		FogErrorManagerLog(" Invalid page %d at line %d of file %s\n", bPage, __LINE__, D2_THIS_FILE);
 		return FALSE;
 	}
@@ -3767,14 +3955,14 @@ static BOOL __fastcall UIInvClickGridBox(UNIT *ptPlayer, DWORD dwInventory, int 
 						break;
 					}
 				case 3: case 4: case 5:
-					if ((int)sgInventoryMode < 19 && UINPCMenuStartTransaction(ptPlayer, hItem, fPlayer, nX, nY, 0))
+					if ((int)sgInventoryMode < 19 && UINPCMenuStartTransaction(ptPlayer, hItem, fPlayer, nX, nY, 0, 0))
 					{
 						sgInventoryMode = 5;
 						CursorSetHeldItem(NULL);
 					}
 					break;
 				default:
-					if ((int)sgInventoryMode < 19 && UINPCMenuStartTransaction(ptPlayer, hItem, fPlayer, nX, nY, 0))
+					if ((int)sgInventoryMode < 19 && UINPCMenuStartTransaction(ptPlayer, hItem, fPlayer, nX, nY, 0, 0))
 					{
 						sgInventoryMode = 5;
 						CursorSetHeldItem(NULL);
@@ -3807,9 +3995,15 @@ static BOOL __fastcall UIInvClickGridBox(UNIT *ptPlayer, DWORD dwInventory, int 
 					BOOL fPlace = TRUE;
 					DWORD dwFoundInv = hFound->ptInventory;
 
-					if (ITEMSGetType(hCursorItem) == ITEMTYPE_GEM && D2CommonITEMSDataTestFlags(hFound, 2048) && D2CommonITEMSGetTypeHasInv(hFound) && D2CommonITEMSGetTypeGemSockets(hFound) > 0 && sgInventoryMode != 10 && sgInventoryMode != 11 && !D2CommonITEMSDataTestFlags(hFound, 256))
+#line 4648
+					if (D2CommonITEMSIsGem(hCursorItem) &&
+						D2CommonITEMSDataTestFlags(hFound, 2048) &&
+						D2CommonITEMSGetTypeHasInv(hFound) &&
+						D2CommonITEMSGetTypeGemSockets(hFound) > 0 &&
+						sgInventoryMode != 10 && sgInventoryMode != 11 &&
+						!D2CommonITEMSDataTestFlags(hFound, 256))
 					{
-						if (D2CommonINVENTORYGetCategoryListCount(dwFoundInv) < D2CommonITEMSGetTypeGemSockets(hFound) && !ItemTestStatListOrPlayerState(hCursorItem) && UIInvThrottleAction())
+						if (D2CommonINVENTORYGetCategoryListCount(dwFoundInv) < D2CommonITEMSCurGemSockets(hFound) && !ItemTestStatListOrPlayerState(hCursorItem) && UIInvThrottleAction())
 						{
 							MsgSendCommandTwoDwords(40, hCursorItem->dwId, hFound->dwId);
 							ItemCreateStatList(hCursorItem);
@@ -3818,7 +4012,9 @@ static BOOL __fastcall UIInvClickGridBox(UNIT *ptPlayer, DWORD dwInventory, int 
 							bResult = TRUE;
 						}
 					}
-					if (ITEMSGetType(hCursorItem) == INV_TYPE_16 && ITEMSGetType(hFound) == ITEMTYPE_BOOK && D2CommonITEMSDataGetMagicSuffixAt(hCursorItem, 0) == D2CommonITEMSDataGetMagicSuffixAt(hFound, 0) && !ItemTestStatListOrPlayerState(hCursorItem) && UIInvThrottleAction() && UIInvTestNotTradeScreen())
+#line 4667
+					if (ITEMSGetType(hCursorItem) == INV_TYPE_16 &&
+						ITEMSGetType(hFound) == ITEMTYPE_BOOK && D2CommonITEMSDataGetMagicSuffixAt(hCursorItem, 0) == D2CommonITEMSDataGetMagicSuffixAt(hFound, 0) && !ItemTestStatListOrPlayerState(hCursorItem) && UIInvThrottleAction() && UIInvTestNotTradeScreen())
 					{
 						UISpellselUnbindEmptyScrollKeys();
 						MsgSendCommandTwoDwords(41, hCursorItem->dwId, hFound->dwId);
@@ -3828,7 +4024,7 @@ static BOOL __fastcall UIInvClickGridBox(UNIT *ptPlayer, DWORD dwInventory, int 
 						bResult = TRUE;
 					}
 					ptItemStats = (ITEMSTXT *)D2CommonItemTblsGetItemStats(hFound->dwClassId);
-#line 4172
+#line 4686
 					D2ASSERT(ptItemStats);
 					if (ptItemStats->code == INV_CODE_BOX && !ItemTestStatListOrPlayerState(hCursorItem) && UIInvThrottleAction())
 					{
@@ -3858,7 +4054,7 @@ static BOOL __fastcall UIInvClickGridBox(UNIT *ptPlayer, DWORD dwInventory, int 
 				if (bPage == 3)
 				{
 					ptItemStats = (ITEMSTXT *)D2CommonItemTblsGetItemStats(hCursorItem->dwClassId);
-#line 4209
+#line 4723
 					D2ASSERT(ptItemStats);
 					if (ptItemStats->code == INV_CODE_BOX)
 						return TRUE;
@@ -3972,7 +4168,12 @@ void __stdcall UIInvOnMouseMove(_PARAMS *ptMsg)
 					hHand = (UNIT *)D2CommonINVENTORYGetLocSlot(dwInventory, 4);
 					if (!hHand)
 						hHand = (UNIT *)D2CommonINVENTORYGetLocSlot(ptPlayer->ptInventory, 5);
-					if (hHand && hItem && ITEMSGetType(hHand) != 35 && ITEMSGetType(hItem) != 35 && ITEMSGetType(hHand) != 27 && ITEMSGetType(hItem) != 27)
+#line 5865
+					if (hHand && hItem && ITEMSGetType(hHand) != 35 &&
+						ITEMSGetType(hItem) != 35 &&
+						ITEMSGetType(hHand) != 27 &&
+						ITEMSGetType(hItem) != 27)
+#line 4837
 						hItem = hHand;
 				}
 				if (hItem)
@@ -4195,7 +4396,74 @@ static void __fastcall UIInvSelectGridPlace(UNIT *ptPlayer, DWORD dwInventory, U
 	}
 }
 
-static BOOL UIInvUseItemAt(UNIT *ptPlayer, DWORD dwInventory, int nX, int nY)
+void __stdcall UIInvOnRButtonDown(_PARAMS *ptMsg)
+{
+	UNIT *ptPlayer;
+	DWORD dwInventory;
+	UNIT *hItem;
+	int nX, nY;
+	int i;
+
+	if (GameGetLeave() || UnitTestNoControlUnitOrDead())
+	{
+		ptMsg->dwHandled = 0;
+		return;
+	}
+	nX = (int)(WORD)ptMsg->dwLParam;
+	nY = (int)(ptMsg->dwLParam >> 16);
+	ptPlayer = UnitGetPlayer();
+	UIInvCopyInventoryRows();
+	dwInventory = ptPlayer->ptInventory;
+	if (UIPanelTestPointOnBelt(ptMsg))
+		return;
+	if (nX <= sgtInvRect.Left || nX >= sgtInvRect.Right || nY < sgtInvRect.Top || nY > sgtInvRect.Bottom)
+		return;
+	ptMsg->dwHandled = 1;
+	ptMsg->dwResult = 0;
+	if (nX < sgtInvGrid.Left || nX > sgtInvGrid.Right || nY < sgtInvGrid.Top || nY > sgtInvGrid.Bottom)
+		ptMsg->dwHandled = 0;
+	else if (UIInvUseItemAt(ptPlayer, dwInventory, nX, nY, 0))
+	{
+		if ((int)sgInventoryMode >= 2 && (int)sgInventoryMode <= 4)
+		{
+			for (i = 0; i < 4; i++)
+				sgatInvPageTab[i].dwPressed = 0;
+			sgInventoryMode = 1;
+			ptPlayer = UnitGetPlayer();
+			dwInventory = ptPlayer->ptInventory;
+			hItem = (UNIT *)D2CommonINVENTORYGetCursorItem(dwInventory);
+			CursorSetHeldItem(hItem);
+		}
+		StormSMsgBreakHandlerChain(ptMsg);
+		return;
+	}
+	if (sgInventoryMode)
+	{
+		if (CursorGetState() == 6)
+			UISendCursorItemBack();
+		else if (CursorGetState() == 8)
+			MsgSendCommandDword(76, (DWORD)-1);
+		else if ((int)sgInventoryMode >= 2 && (int)sgInventoryMode <= 4)
+		{
+			for (i = 0; i < 4; i++)
+				sgatInvPageTab[i].dwPressed = 0;
+			sgInventoryMode = 1;
+			ptPlayer = UnitGetPlayer();
+			dwInventory = ptPlayer->ptInventory;
+			hItem = (UNIT *)D2CommonINVENTORYGetCursorItem(dwInventory);
+			CursorSetHeldItem(hItem);
+		}
+		StormSMsgBreakHandlerChain(ptMsg);
+		return;
+	}
+	if (CursorGetState() == 6)
+		UISendCursorItemBack();
+	else if (CursorGetState() == 8)
+		MsgSendCommandDword(76, (DWORD)-1);
+	return;
+}
+
+static BOOL __fastcall UIInvUseItemAt(UNIT *ptPlayer, DWORD dwInventory, int nX, int nY, BYTE bPage)
 {
 	DWORD dwRecord;
 	DWORD dwCol, dwRow;
@@ -4206,9 +4474,17 @@ static BOOL UIInvUseItemAt(UNIT *ptPlayer, DWORD dwInventory, int nX, int nY)
 	ITEMSTXT *ptItemStats;
 
 	dwRecord = D2CommonUnitGetInvRecordIndex(ptPlayer, 0);
-	dwCol = (DWORD)(nX - sgtInvGrid.Left) / sgtInvGrid.BoxWidth;
-	dwRow = (DWORD)(nY - sgtInvGrid.Top) / sgtInvGrid.BoxHeight;
-	hItem = (UNIT *)D2CommonINVENTORYGetItemAt(dwInventory, dwCol, dwRow, &nItemX, &nItemY, dwRecord, 0);
+	if (!bPage)
+	{
+		dwCol = (DWORD)(nX - sgtInvGrid.Left) / sgtInvGrid.BoxWidth;
+		dwRow = (DWORD)(nY - sgtInvGrid.Top) / sgtInvGrid.BoxHeight;
+	}
+	else
+	{
+		dwCol = (DWORD)(nX - sgtInvBankGrid.Left) / sgtInvBankGrid.BoxWidth;
+		dwRow = (DWORD)(nY - sgtInvBankGrid.Top) / sgtInvBankGrid.BoxHeight;
+	}
+	hItem = (UNIT *)D2CommonINVENTORYGetItemAt(dwInventory, dwCol, dwRow, &nItemX, &nItemY, dwRecord, bPage);
 	if (hItem)
 	{
 		if (!D2CommonINVENTORYGetCursorItem(dwInventory) && D2CommonITEMSTestTypeTransmogrify(hItem))
@@ -4243,80 +4519,6 @@ static BOOL UIInvUseItemAt(UNIT *ptPlayer, DWORD dwInventory, int nX, int nY)
 		}
 	}
 	return FALSE;
-}
-
-void __stdcall UIInvOnRButtonDown(_PARAMS *ptMsg)
-{
-	UNIT *ptPlayer;
-	DWORD dwInventory;
-	int nX, nY;
-	BOOL fUsed;
-	int i;
-
-	if (GameGetLeave() || UnitTestNoControlUnitOrDead())
-	{
-		ptMsg->dwHandled = 0;
-		return;
-	}
-	nX = (int)(WORD)ptMsg->dwLParam;
-	nY = (int)(ptMsg->dwLParam >> 16);
-	ptPlayer = UnitGetPlayer();
-	UIInvCopyInventoryRows();
-	dwInventory = ptPlayer->ptInventory;
-	if (UIPanelTestPointOnBelt(ptMsg))
-		return;
-	if (nX <= sgtInvRect.Left || nX >= sgtInvRect.Right || nY < sgtInvRect.Top || nY > sgtInvRect.Bottom)
-		return;
-	ptMsg->dwHandled = 1;
-	ptMsg->dwResult = 0;
-	fUsed = FALSE;
-	if (nX < sgtInvGrid.Left || nX > sgtInvGrid.Right || nY < sgtInvGrid.Top || nY > sgtInvGrid.Bottom)
-		ptMsg->dwHandled = 0;
-	else
-		fUsed = UIInvUseItemAt(ptPlayer, dwInventory, nX, nY);
-	if (fUsed)
-	{
-		if ((int)sgInventoryMode >= 2 && (int)sgInventoryMode <= 4)
-		{
-			for (i = 0; i < 4; i++)
-				sgatInvPageTab[i].dwPressed = 0;
-			sgInventoryMode = 1;
-			dwInventory = UnitGetPlayer()->ptInventory;
-			CursorSetHeldItem((UNIT *)D2CommonINVENTORYGetCursorItem(dwInventory));
-		}
-		StormSMsgBreakHandlerChain(ptMsg);
-		return;
-	}
-	if (sgInventoryMode)
-	{
-		if (CursorGetState() == 6)
-		{
-			UISendCursorItemBack();
-			StormSMsgBreakHandlerChain(ptMsg);
-			return;
-		}
-		if (CursorGetState() == 8)
-		{
-			MsgSendCommandDword(76, (DWORD)-1);
-			StormSMsgBreakHandlerChain(ptMsg);
-			return;
-		}
-		if ((int)sgInventoryMode >= 2 && (int)sgInventoryMode <= 4)
-		{
-			for (i = 0; i < 4; i++)
-				sgatInvPageTab[i].dwPressed = 0;
-			sgInventoryMode = 1;
-			dwInventory = UnitGetPlayer()->ptInventory;
-			CursorSetHeldItem((UNIT *)D2CommonINVENTORYGetCursorItem(dwInventory));
-		}
-		StormSMsgBreakHandlerChain(ptMsg);
-		return;
-	}
-	if (CursorGetState() == 6)
-		UISendCursorItemBack();
-	else if (CursorGetState() == 8)
-		MsgSendCommandDword(76, (DWORD)-1);
-	return;
 }
 
 void __fastcall UIInvClearDescAndSelection(void)
@@ -4516,6 +4718,8 @@ void __fastcall UIInvOpenNPCTrade(void)
 			sgbInvPage = 0;
 			break;
 		case 148:
+		case 257:
+		case 405:
 			fTick = TRUE;
 			sgbInvPage = 3;
 			break;
@@ -4547,7 +4751,7 @@ void __fastcall UIInvEndBuySellVerify(void)
 
 	if (sgInventoryMode != BUYSELL_VERIFY)
 		FogErrorManagerLog("Inventory mode is %d\n", sgInventoryMode);
-#line 6008
+#line 6537
 	D2ASSERT(sgInventoryMode == BUYSELL_VERIFY);
 	for (i = 0; i < 4; i++)
 		sgatInvPageTab[i].dwPressed = 0;
@@ -4557,7 +4761,7 @@ void __fastcall UIInvEndBuySellVerify(void)
 
 void __fastcall UIInvSetBuySellWaitingChecked(void)
 {
-#line 6017
+#line 6546
 	D2ASSERT(sgInventoryMode == BUYSELL_VERIFY);
 	sgInventoryMode = BUYSELL_WAITING_FOR_RESULTS;
 }
@@ -4571,7 +4775,7 @@ void __fastcall UIInvEndBuySellWaiting(void)
 {
 	int i;
 
-#line 6035
+#line 6564
 	D2ASSERT(sgInventoryMode == BUYSELL_WAITING_FOR_RESULTS);
 	sgnInv1013dbc8 = -1;
 	for (i = 0; i < sgnInvPageTabs; i++)
@@ -4590,7 +4794,7 @@ void __fastcall UIInvEndBuySellWaiting(void)
 
 void __fastcall UIInvSetBuySellDisplaying(void)
 {
-#line 6056
+#line 6585
 	D2ASSERT(sgInventoryMode == BUYSELL_WAITING_FOR_RESULTS);
 	sgInventoryMode = BUYSELL_DISPLAYING_RESULTS;
 }
@@ -4599,7 +4803,7 @@ void __fastcall UIInvEndBuySellDisplaying(void)
 {
 	int i;
 
-#line 6062
+#line 6591
 	D2ASSERT(sgInventoryMode == BUYSELL_DISPLAYING_RESULTS);
 	for (i = 0; i < 4; i++)
 		sgatInvPageTab[i].dwPressed = 0;
@@ -4785,7 +4989,7 @@ void __stdcall UIInvNPCTradeOnRButtonDown(_PARAMS *ptMsg)
 							ptNpc = UnitGetFromId(dwId, 1);
 							if (ptNpc)
 							{
-								if (sghSelItem && UINPCMenuStartTransaction(ptNpc, sghSelItem, FALSE, nX, nY, 1))
+								if (sghSelItem && UINPCMenuStartTransaction(ptNpc, sghSelItem, FALSE, nX, nY, 1, 0))
 									CursorSetHeldItem(NULL);
 							}
 							else
@@ -4849,7 +5053,12 @@ void __stdcall UIInvNPCTradeOnRButtonDown(_PARAMS *ptMsg)
 		else if (sgInventoryMode == 12)
 		{
 			if (nX > sgtInvBankGrid.Left && nX <= sgtInvBankGrid.Right && nY >= sgtInvBankGrid.Top && nY <= sgtInvBankGrid.Bottom)
-				UnitSndPlayPlayerEvent(ptPlayer, 18);
+			{
+				if (nX > sgtInvRect.Left && nX < sgtInvRect.Right && nY >= sgtInvRect.Top && nY <= sgtInvRect.Bottom)
+					UIInvOnRButtonDown(ptMsg);
+				else
+					UIInvUseItemAt(ptPlayer, ptPlayer->ptInventory, nX, nY, 4);
+			}
 		}
 		else if ((int)sgInventoryMode >= 2 && (int)sgInventoryMode <= 4)
 		{
@@ -4975,7 +5184,7 @@ void __stdcall UIInvNPCTradeOnLButtonDown(_PARAMS *ptMsg)
 			hItem = CursorGetHeldItem();
 			if (!hItem)
 				return;
-			if (UINPCMenuStartTransaction(ptNpc, hItem, TRUE, nX, nY, 1))
+			if (UINPCMenuStartTransaction(ptNpc, hItem, TRUE, nX, nY, 1, 0))
 				CursorSetHeldItem(NULL);
 			return;
 		}
@@ -5156,7 +5365,7 @@ void __stdcall UIInvNPCTradeOnLButtonUp(_PARAMS *ptMsg)
 						return;
 					}
 					sgInventoryMode = ptTab->dwInventoryMode;
-#line 6996
+#line 7599
 					D2ASSERT(sgbNPCMaxPages < MAX_INV_PAGES);
 					if (ptTab->wFrame == 14)
 					{
@@ -5508,7 +5717,7 @@ void __stdcall UIInvTradeOnLButtonDown(_PARAMS *ptMsg)
 		StormSMsgBreakHandlerChain(ptMsg);
 		return;
 	}
-	if (nX > 223 && nX < 268 && nY > 371 && nY < 416)
+	if (nX > 223 && nX < 255 && nY > 384 && nY < 416)
 	{
 		sgdwInv1013dcbc = 1;
 		if (sgdwInv1013dcb4 == 1)
@@ -5523,7 +5732,7 @@ void __stdcall UIInvTradeOnLButtonDown(_PARAMS *ptMsg)
 			SoundInstCreateOrReuse(4, NULL, 0, 0, 0);
 		}
 	}
-	else if (nX > 275 && nX < 320 && nY > 371 && nY < 416)
+	else if (nX > 275 && nX < 307 && nY > 384 && nY < 416)
 	{
 		sgdwInv1013dcc0 = 1;
 		sgdwInv1013dcb8 = 1;
@@ -5591,7 +5800,7 @@ void __stdcall UIInvTradeOnLButtonUp(_PARAMS *ptMsg)
 	}
 	if (nX <= sgtInvTrade2Grid.Left || nX >= sgtInvTrade2Grid.Right || nY < sgtInvTrade2Grid.Top || nY > sgtInvTrade2Grid.Bottom)
 	{
-		if (nX > 223 && nX < 268 && nY > 371 && nY < 416)
+		if (nX > 223 && nX < 255 && nY > 384 && nY < 416)
 		{
 			if (sgdwInv1013dcb4 && sgdwInv1013dcbc)
 				UITradeAccept(0);
@@ -5602,7 +5811,7 @@ void __stdcall UIInvTradeOnLButtonUp(_PARAMS *ptMsg)
 			StormSMsgBreakHandlerChain(ptMsg);
 			return;
 		}
-		if (nX > 275 && nX < 320 && nY > 371 && nY < 416)
+		if (nX > 275 && nX < 307 && nY > 384 && nY < 416)
 		{
 			if (sgdwInv1013dcb8 && sgdwInv1013dcc0)
 			{
@@ -5895,7 +6104,7 @@ void __stdcall UIInvBankOnLButtonUp(_PARAMS *ptMsg)
 		{
 			sgdwInv1013dcd0 = 0;
 			UIChangeState(25, 1, 0);
-			MsgSendCommandThreeWords(79, 16, 0, 0);
+			MsgSendCommandThreeWords(79, 18, 0, 0);
 		}
 		sgdwInv1013dcd4 = 0;
 		sgdwInv1013dd28 = 0;
@@ -5957,7 +6166,7 @@ void __stdcall UIInvBankOnCloseKey(_PARAMS *ptMsg)
 	if (UIGetStateUnchecked(5))
 		return;
 	UIChangeState(25, 1, 0);
-	MsgSendCommandThreeWords(79, 16, 0, 0);
+	MsgSendCommandThreeWords(79, 18, 0, 0);
 }
 
 void __stdcall UIInvOnBeltKey(_PARAMS *ptMsg)
@@ -5998,7 +6207,7 @@ void __fastcall UIInvCloseBank(void)
 	{
 		sgInventoryMode = 0;
 		UIChangeState(25, 1, 0);
-		MsgSendCommandThreeWords(79, 16, 0, 0);
+		MsgSendCommandThreeWords(79, 18, 0, 0);
 	}
 	if (sghInv1013dbb4)
 	{
@@ -6183,7 +6392,7 @@ void __stdcall UIInvCubeOnLButtonUp(_PARAMS *ptMsg)
 			sgdwInv1013dcd8 = 0;
 			sgdwInv1013db98 = 0;
 			UIChangeState(26, 1, 0);
-			MsgSendCommandThreeWords(79, 21, 0, 0);
+			MsgSendCommandThreeWords(79, 23, 0, 0);
 		}
 		sgdwInv1013dcdc = 0;
 		sgdwInv1013dd28 = 0;
@@ -6197,7 +6406,7 @@ void __stdcall UIInvCubeOnLButtonUp(_PARAMS *ptMsg)
 		if (sgdwInv1013dce0)
 		{
 			sgdwInv1013dce0 = 0;
-			MsgSendCommandThreeWords(79, 22, 0, 0);
+			MsgSendCommandThreeWords(79, 24, 0, 0);
 		}
 		sgdwInv1013dce4 = 0;
 		sgdwInv1013dd28 = 0;
@@ -6276,7 +6485,7 @@ void __stdcall UIInvCubeOnCloseKey(_PARAMS *ptMsg)
 	StormSMsgBreakHandlerChain(ptMsg);
 	sgdwInv1013db98 = 0;
 	UIChangeState(26, 1, 0);
-	MsgSendCommandThreeWords(79, 21, 0, 0);
+	MsgSendCommandThreeWords(79, 23, 0, 0);
 }
 
 void __fastcall UIInvOpenCube(void)
@@ -6310,7 +6519,7 @@ void __fastcall UIInvCloseCube(void)
 		sgInventoryMode = 0;
 		sgdwInv1013db98 = 0;
 		UIChangeState(26, 1, 0);
-		MsgSendCommandThreeWords(79, 21, 0, 0);
+		MsgSendCommandThreeWords(79, 23, 0, 0);
 	}
 	if (sghInv1013dbb8)
 	{
@@ -6354,7 +6563,7 @@ void __fastcall UIInvCloseGuildVault(void)
 	{
 		sgInventoryMode = 0;
 		UIChangeState(28, 1, 0);
-		MsgSendCommandThreeWords(79, 29, 0, 0);
+		MsgSendCommandThreeWords(79, 31, 0, 0);
 	}
 	if (sghInv1013dbbc)
 	{
@@ -6497,7 +6706,7 @@ void __stdcall UIInvGuildVaultOnLButtonUp(_PARAMS *ptMsg)
 		{
 			sgdwInv1013dcec = 0;
 			UIChangeState(28, 1, 0);
-			MsgSendCommandThreeWords(79, 29, 0, 0);
+			MsgSendCommandThreeWords(79, 31, 0, 0);
 		}
 		sgdwInv1013dcf0 = 0;
 		sgdwInv1013dd28 = 0;
@@ -6579,7 +6788,7 @@ void __stdcall UIInvGuildVaultOnCloseKey(_PARAMS *ptMsg)
 	ptMsg->dwResult = 0;
 	StormSMsgBreakHandlerChain(ptMsg);
 	UIChangeState(28, 1, 0);
-	MsgSendCommandThreeWords(79, 29, 0, 0);
+	MsgSendCommandThreeWords(79, 31, 0, 0);
 }
 
 void __stdcall UIInvGuildVaultOnChar(_PARAMS *ptMsg)
@@ -6622,7 +6831,7 @@ void __fastcall UIInvCloseTrophyCase(void)
 	{
 		sgInventoryMode = 0;
 		UIChangeState(29, 1, 0);
-		MsgSendCommandThreeWords(79, 34, 0, 0);
+		MsgSendCommandThreeWords(79, 36, 0, 0);
 	}
 	if (sghInv1013dbc0)
 	{
@@ -6727,7 +6936,7 @@ void __stdcall UIInvTrophyCaseOnLButtonUp(_PARAMS *ptMsg)
 		{
 			sgdwInv1013dcf4 = 0;
 			UIChangeState(29, 1, 0);
-			MsgSendCommandThreeWords(79, 34, 0, 0);
+			MsgSendCommandThreeWords(79, 36, 0, 0);
 		}
 		sgdwInv1013dcf8 = 0;
 		sgdwInv1013dd28 = 0;
@@ -6803,7 +7012,7 @@ void __stdcall UIInvTrophyCaseOnCloseKey(_PARAMS *ptMsg)
 	ptMsg->dwResult = 0;
 	StormSMsgBreakHandlerChain(ptMsg);
 	UIChangeState(29, 1, 0);
-	MsgSendCommandThreeWords(79, 34, 0, 0);
+	MsgSendCommandThreeWords(79, 36, 0, 0);
 }
 
 void __stdcall UIInvTrophyCaseOnChar(_PARAMS *ptMsg)
@@ -6863,7 +7072,7 @@ void __fastcall UIInvCreateGuildPostsDialog(void)
 static BOOL __fastcall UIInvOnGuildPostsCancel(void)
 {
 	UIChangeState(30, 1, 0);
-	MsgSendCommandThreeWords(79, 37, 0, 0);
+	MsgSendCommandThreeWords(79, 39, 0, 0);
 	return TRUE;
 }
 
@@ -6886,7 +7095,7 @@ static BOOL __fastcall UIInvOnGuildPostsButton(void)
 {
 	SoundInstCreateOrReuse(2, NULL, 0, 0, 0);
 	UIChangeState(30, 1, 0);
-	MsgSendCommandThreeWords(79, 37, 0, 0);
+	MsgSendCommandThreeWords(79, 39, 0, 0);
 	return TRUE;
 }
 
@@ -6897,7 +7106,7 @@ void __fastcall UIInvCloseGuildPosts(void)
 	{
 		sgInventoryMode = 0;
 		UIChangeState(30, 1, 0);
-		MsgSendCommandThreeWords(79, 37, 0, 0);
+		MsgSendCommandThreeWords(79, 39, 0, 0);
 	}
 	if (sgpInv1013dae8)
 	{
@@ -6929,7 +7138,7 @@ void __stdcall UIInvGuildPostsOnCloseKey(_PARAMS *ptMsg)
 	ptMsg->dwResult = 0;
 	StormSMsgBreakHandlerChain(ptMsg);
 	UIChangeState(30, 1, 0);
-	MsgSendCommandThreeWords(79, 37, 0, 0);
+	MsgSendCommandThreeWords(79, 39, 0, 0);
 }
 
 void __stdcall UIInvGuildPostsAnswerMessage(_PARAMS *ptMsg)
@@ -7029,10 +7238,40 @@ BOOL __fastcall UIInvTestItemSelected(void)
 	return sghSelItem != NULL;
 }
 
+static __inline UNIT *UIInvGetCursorItem(void)
+{
+	UNIT *ptPlayer;
+
+	ptPlayer = UnitGetPlayer();
+	if (ptPlayer)
+		return (UNIT *)D2CommonINVENTORYGetCursorItem(ptPlayer->ptInventory);
+	return NULL;
+}
+
 void __fastcall UIInvClearModeAndPoint(void)
 {
 	sgdwInv1013dd28 = 0;
 	sgInventoryMode = 0;
 	sgnInv1013db08 = 0;
 	sgnInv1013db10 = 0;
+	UNIT *ptPlayer;
+
+	ptPlayer = UnitGetPlayer();
+	if (ptPlayer)
+	{
+		if (!D2CommonINVENTORYGetCursorItem(ptPlayer->ptInventory))
+			CursorSetHeldItem(NULL);
+	}
+	else
+		CursorSetHeldItem(NULL);
+}
+
+void __fastcall UIInvSetTradeHold(void)
+{
+	sgdwInvTradeHold = 1;
+}
+
+void __fastcall UIInvClearTradeHold(void)
+{
+	sgdwInvTradeHold = 0;
 }

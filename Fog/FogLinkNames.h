@@ -118,7 +118,7 @@
 #define QServer98Send QServer98Send_Req14
 #define QServer98Start QServer98Start_Run12
 #define QServer98Stop QServer98Stop_Pass
-#define QServerAddClient QServerAddClient_0mj
+#define QSrvAddClient QSrvAddClient_0mj
 #define QServerAddressFull QServerAddressFull_h9
 #define QServerAgeBlocks QServerAgeBlocks_e9
 #define QServerAllowConnect QServerAllowConnect_09f
@@ -127,11 +127,11 @@
 #define QServerClientAddRef QServerClientAddRef_01j
 #define QServerClientRelease QServerClientRelease_68
 #define QServerClose QServerClose_rw
-#define QServerCreate QServerCreate_0dk
+#define QSInit QSInit_0dk
 #define QServerDestroy QServerDestroy_sg
-#define QServerDisconnect QServerDisconnect_1a
-#define QServerDisconnectAddress QServerDisconnectAddress_77
-#define QServerDropAddress QServerDropAddress_Key
+#define QSHackList QSHackList_1a
+#define QSHackListIP QSHackListIP_77
+#define QSBanByAddr QSBanByAddr_Key
 #define QServerFindClient QServerFindClient_1j9
 #define QServerFlushMessages QServerFlushMessages_1ny
 #define QServerGetAddress QServerGetAddress_Fn17

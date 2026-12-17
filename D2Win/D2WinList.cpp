@@ -2,7 +2,7 @@
 #include "D2Win.h"
 #include "D2Macros.h"
 
-static int sganLineHeights[NUM_FONTS] = { 8, 16, 30, 42 };
+static const int sganLineHeights[NUM_FONTS] = { 8, 16, 30, 42 };
 
 static HCELFILE sghPentagram = NULL;
 static DWORD sgdwLastClickTick = 0;
