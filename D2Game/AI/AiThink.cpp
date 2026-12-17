@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\Ai\\AiThink.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\Ai\\AiThink.cpp"
 
 #include <stdio.h>
 #include "../D2game.h"
@@ -57,6 +57,12 @@ static inline int AiThinkAbs(int nValue)
 typedef int AITHINKPAD01; typedef int AITHINKPAD02; typedef int AITHINKPAD03; typedef int AITHINKPAD04; typedef int AITHINKPAD05; typedef int AITHINKPAD06; typedef int AITHINKPAD07; typedef int AITHINKPAD08; typedef int AITHINKPAD09; typedef int AITHINKPAD10; typedef int AITHINKPAD11; typedef int AITHINKPAD12; typedef int AITHINKPAD13; typedef int AITHINKPAD14; typedef int AITHINKPAD15; typedef int AITHINKPAD16; typedef int AITHINKPAD17; typedef int AITHINKPAD18; typedef int AITHINKPAD19; typedef int AITHINKPAD20; typedef int AITHINKPAD21; typedef int AITHINKPAD22; typedef int AITHINKPAD23; typedef int AITHINKPAD24; typedef int AITHINKPAD25; typedef int AITHINKPAD26; typedef int AITHINKPAD27; typedef int AITHINKPAD28; typedef int AITHINKPAD29; typedef int AITHINKPAD30; typedef int AITHINKPAD31; typedef int AITHINKPAD32; typedef int AITHINKPAD33; typedef int AITHINKPAD34; typedef int AITHINKPAD35; typedef int AITHINKPAD36; typedef int AITHINKPAD37; typedef int AITHINKPAD38; typedef int AITHINKPAD39; typedef int AITHINKPAD40; typedef int AITHINKPAD41; typedef int AITHINKPAD42; typedef int AITHINKPAD43; typedef int AITHINKPAD44; typedef int AITHINKPAD45; typedef int AITHINKPAD46; typedef int AITHINKPAD47; typedef int AITHINKPAD48; typedef int AITHINKPAD49; typedef int AITHINKPAD50; typedef int AITHINKPAD51; typedef int AITHINKPAD52; typedef int AITHINKPAD53;
 static BOOL gbAiThink91Toggle = 0;
 static int gnAiThinkNpcWalks = 0;
+
+void __fastcall AiThinkWait(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
+{
+	if (D2CommonUnitGetPathRoom(hUnit))
+		AiStand(ptGame, hUnit, 200);
+}
 
 void __fastcall AiThinkCircleTarget(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 {
@@ -5029,6 +5035,14 @@ void __fastcall AiThinkItchies(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 	AiStand(ptGame, hUnit, 20);
 }
 
+void __fastcall AiThinkFoulCrowNestInit(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
+{
+	AIGENERAL *ptAi = ptParms->ptAi;
+
+	ptAi->adwParam[0] = (DWORD)ptGame->nFrame;
+	ptAi->adwParam[1] = 0;
+}
+
 void __fastcall AiThinkFoulCrowNest(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 {
 	UNIT *hTarget;
@@ -5285,14 +5299,6 @@ void __fastcall AiThinkMummyGenerator(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParm
 		}
 	}
 	AiStand(ptGame, hUnit, (int)D2CommonSeedRand(&hUnit->tSeed, 10) + 20);
-}
-
-void __fastcall AiThinkFoulCrowNestInit(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
-{
-	AIGENERAL *ptAi = ptParms->ptAi;
-
-	ptAi->adwParam[0] = (DWORD)ptGame->nFrame;
-	ptAi->adwParam[1] = 0;
 }
 
 void __fastcall AiThinkSuckerNest(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
@@ -6408,12 +6414,6 @@ void __fastcall AiThinkNavi(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 		return;
 	}
 	AiStand(ptGame, hUnit, 50);
-}
-
-void __fastcall AiThinkWait(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
-{
-	if (D2CommonUnitGetPathRoom(hUnit))
-		AiStand(ptGame, hUnit, 200);
 }
 
 void __fastcall AiThinkGroupMember(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
@@ -8284,6 +8284,11 @@ void __fastcall AiThinkFleshBeast(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 		return;
 	}
 	AiStand(ptGame, hUnit, 10);
+}
+
+int __fastcall AiGetKind(AIRECORDHEAD *ptRecord)
+{
+	return ptRecord->field_00;
 }
 
 void __fastcall AiSetParams(AIGENERAL *ptAi, int nParam0, int nParam1, int nParam2)

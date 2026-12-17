@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\Fog\\Src\\QServer\\QServer.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\Fog\\Src\\QServer\\QServer.cpp"
 #include "FogLocal.h"
 #include <winsock.h>
 #include <stdlib.h>
@@ -137,7 +137,7 @@ DWORD __stdcall QServerSetConnectionValue(QSERVER *ptServer, int nConnection, DW
 	return dwOld;
 }
 
-extern __inline BOOL QServerTestValid(QSERVER *ptServer)
+static __inline BOOL QServerTestValid(QSERVER *ptServer)
 {
 	if (ptServer == NULL)
 		return FALSE;
@@ -1305,14 +1305,6 @@ void __stdcall QSDisconnectIP(QSERVER *ptServer, struct in_addr tAddress, const 
 	QServerTrace("HACK", "[HACKLIST]  IP:%s  QSDisconnectIP() from FILE:%s  LINE:%d", inet_ntoa(tAddress), pszFile, nLine);
 }
 
-void __stdcall D2QSSocketNothing(DWORD dwUnused)
-{
-}
-
-void __stdcall QServerNothing(struct QSERVER *ptServer)
-{
-}
-
 BOOL __stdcall QServerNothing3(QSERVER *ptServer)
 {
 	return FALSE;
@@ -1462,7 +1454,7 @@ static BOOL __fastcall QServerReleaseAddress(QSERVER *ptServer, DWORD *pdwAddres
 	return FALSE;
 }
 
-extern __inline void QServerExpireRates(QSERVER *ptServer, DWORD dwNow)
+static __inline void QServerExpireRates(QSERVER *ptServer, DWORD dwNow)
 {
 	QSRATE *ptRate;
 	QSRATE *ptPrev;
@@ -1610,6 +1602,10 @@ int __stdcall QServerGetNumMessages(QSERVER *ptServer)
 	}
 	LeaveCriticalSection(&ptServer->tLock);
 	return nCount;
+}
+
+void __stdcall QServerNothing(struct QSERVER *ptServer)
+{
 }
 
 void __stdcall QServerNothing2(struct QSERVER *ptServer, DWORD dwValue)

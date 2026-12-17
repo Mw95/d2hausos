@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2DDraw\\Src\\D2DDraw.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2DDraw\\Src\\D2DDraw.cpp"
 #include "ddCore.h"
 
 BOOL WINAPI DdDetectBoards(void);

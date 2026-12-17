@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\QUESTS\\a1q1.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\QUESTS\\a1q1.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "QUESTS.h"
@@ -222,11 +222,6 @@ void __fastcall A1Q1WarrivTalk(QUEST *pQuest  , QUESTPARAM *pqParam )
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, 155, 1);
 	else
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, 155, 0);
-}
-
-BYTE __fastcall A2Q8StatusFilter(QUEST *pQuest  , UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
-{
-	return FALSE;
 }
 
 BYTE __fastcall A1Q1WarrivActive(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer  , void *pPlayerRecord)

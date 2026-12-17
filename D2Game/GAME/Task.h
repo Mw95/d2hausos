@@ -5,7 +5,7 @@
 
 void __cdecl TaskInitTimer(void);
 void __cdecl TaskFreeQueues(void);
-int __cdecl TaskCreateQueue(void);
+int __fastcall TaskCreateQueue(void);
 BOOL __fastcall TaskQueueGame(TASK *ptTask, DWORD eType, DWORD dwGameId);
 int __fastcall TaskGetDue(DWORD nQueue, TASK **pptTask);
 int __fastcall TaskGetWait(DWORD nQueue);

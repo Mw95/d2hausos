@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\GAME\\Game.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\GAME\\Game.cpp"
 
 #include <stdio.h>
 #include "../D2game.h"
@@ -264,14 +264,15 @@ static BOOL GameNameInUse(const char *szName)
 		if (!hGameArray[i])
 			continue;
 		ptGame = GameLockByHandle(hGameArray[i]);
-		if (!ptGame)
-			continue;
-		if (StormSStrCmpI(szName, ptGame->szGameName, 16) == 0)
+		if (ptGame != NULL)
 		{
+			if (StormSStrCmpI(szName, ptGame->szGameName, 16) == 0)
+			{
+				GameUnlock(ptGame);
+				return TRUE;
+			}
 			GameUnlock(ptGame);
-			return TRUE;
 		}
-		GameUnlock(ptGame);
 	}
 	return FALSE;
 }
@@ -1077,7 +1078,7 @@ void __fastcall GameOnEndGame(DWORD dwClientId, BOOL bNotify)
 	{
 		ptClient = ClientsFindInGame(ptGame, dwClientId);
 		dwAll = ClientIsHost(ptClient);
-		if (dwAll)
+		if (dwAll || ptGame->bGameType)
 			GameReportPlayers(ptGame);
 		while (ptClient)
 		{
@@ -1194,6 +1195,8 @@ void __fastcall GameWatchdogMessage(WATCHDOGMSG *ptMsg, int nLength)
 	WATCHERINFO tInfo;
 	int nSize;
 
+	if (!ptEventCallbackTable)
+		return;
 	hSocket = ptMsg->hSocket;
 	switch (ptMsg->bType)
 	{
@@ -1319,7 +1322,7 @@ void __fastcall GameRespawnRoom(GAME *ptGame, GAMEROOM *hRoom)
 				if (ptGame->ahRespawnRooms[i] == hRoom)
 				{
 					OutputDebugStringA("Oh yeah, we got some o'that respawing action. " "Going to manual override.\n");
-#line 2217
+#line 2223
 					D2WARN("Respawn: Get Kemmer");
 					ptGame->ahRespawnRooms[ptGame->nRespawnRooms] = hRoom;
 					ptGame->nRespawnRooms++;
@@ -1352,7 +1355,7 @@ void __fastcall GameUpdate(GAME *ptGame)
 	int i;
 
 	GameCountFrame(ptGame);
-#line 2251
+#line 2257
 	D2WARN(ptGame);
 	for (i = 0; i < NUM_ACTS; i++)
 	{
@@ -1391,12 +1394,12 @@ __inline void GameCountFrame(GAME *ptGame)
 		*(BYTE *)0xC0000001 = 0;
 	else if (ptGame->dwAbendTest == 3)
 	{
-#line 2639
+#line 2645
 		D2ASSERT(0);
 	}
 	else if (ptGame->dwAbendTest == 4)
 	{
-#line 2643
+#line 2649
 		FogErrorManagerAlloc(1879048192, D2_THIS_FILE, __LINE__, 0);
 	}
 	dwTick = GetTickCount();
@@ -1570,7 +1573,7 @@ static void __fastcall GameUpdateClients(GAME *ptGame)
 	}
 	if (!ArenaTestRequiredFlag(ptGame))
 	{
-#line 2480
+#line 2486
 		D2FATAL("This should never happen! [sUpdateClients]");
 	}
 	GameCheckHeartbeats(ptGame, &bDropped);
@@ -1614,7 +1617,7 @@ static void __fastcall GameUpdateClients(GAME *ptGame)
 			{
 				break;
 			}
-#line 2549
+#line 2555
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptEventCallbackTable->fpEnterGame), "ptEventCallbackTable->fpEnterGame");
 			((PFNENTERGAME)ptEventCallbackTable->fpEnterGame)(ptGame->wGameId, ptClient->szName, (WORD)hUnit->dwClassId, (DWORD)D2CommonStatsUnitGetValue(hUnit, 12), 0);
 			break;
@@ -1653,7 +1656,7 @@ static void GameSendClientState(CLIENT *ptClient)
 		fRoom = TRUE;
 	if ((int)ptClient->dwUpdateFrames >= 20)
 		fRoom = TRUE;
-#line 2813
+#line 2819
 	D2ASSERT(UnitGetType ( hControl ) == UNIT_PLAYER);
 	if (PlrMsgSendLifeMana(hControl, hControl, fRoom))
 		ptClient->dwUpdateFrames = 0;
@@ -1671,12 +1674,12 @@ static void GameSendClientNear(GAME *ptGame, CLIENT *ptClient)
 	hControl = ClientGetPlayerUnit(ptClient, FALSE);
 	if (!hControl || (int)ptClient->dwUpdateFrames < 10)
 		return;
-#line 2833
+#line 2839
 	D2ASSERT(UnitGetType ( hControl ) == UNIT_PLAYER);
 	nUpdateSize = (499 - (int)*pdwUsed) / 9;
 	if (nUpdateSize > 0)
 	{
-#line 2843
+#line 2849
 		D2ASSERT(nUpdateSize <= MAX_UPDATES);
 		ClientUpdateNearPlayers(ptClient, nUpdateSize);
 		SCmdSendNearList(ptClient);
@@ -1689,9 +1692,9 @@ void __fastcall GameSendClientUpdates(GAME *ptGame, CLIENT *ptClient, BOOL bUpda
 	int nSent;
 	BOOL bError;
 
-#line 2865
+#line 2871
 	D2ASSERT(ptGame);
-#line 2866
+#line 2872
 	D2ASSERT(ptClient);
 	if (bUpdate && ptClient->dwState == 4)
 	{
@@ -1732,7 +1735,7 @@ void __fastcall GameSendClientUpdates(GAME *ptGame, CLIENT *ptClient, BOOL bUpda
 			return;
 	}
 }
-#line 2918
+#line 2924
 
 void __fastcall GameSendAllClientUpdates(GAME *ptGame, DWORD dwArg)
 {
@@ -1817,9 +1820,9 @@ GAME * __fastcall GameLockByClient(DWORD dwClientId)
 
 void __fastcall GameUnlock(GAME *ptGame)
 {
-#line 3144
+#line 3150
 	D2ASSERT(ptGame);
-#line 3145
+#line 3151
 	D2ASSERT(ptGame->ptLock != NULL);
 	LeaveCriticalSection(ptGame->ptLock);
 }
@@ -1836,13 +1839,13 @@ void __fastcall GameClose(DWORD dwGame)
 	{
 		if (ptEventCallbackTable->fpCloseGame)
 		{
-#line 3162
+#line 3168
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptEventCallbackTable->fpCloseGame), "ptEventCallbackTable->fpCloseGame");
 			((void (__fastcall *)(DWORD))ptEventCallbackTable->fpCloseGame)(ptGame->wGameId);
 		}
 		GameLog(5, "[SERVER]  Close Game: %s", ptGame->szGameName);
 	}
-#line 3172
+#line 3178
 	D2ASSERT(ptGame->ptLock != NULL);
 	FOG_ENTER_CRITICAL_SECTION(ptGame->ptLock);
 	GameFree(dwGame, ptGame);
@@ -1857,18 +1860,13 @@ GAME * __fastcall GameLockByHandle(DWORD dwGame)
 	ptGame = sgptGameDataTbl->Lock(dwGame, &nLock, FALSE);
 	if (ptGame != NULL)
 	{
-#line 3203
+#line 3209
 		D2ASSERT(ptGame != NULL);
 		D2ASSERT(ptGame->ptLock != NULL);
 		FOG_ENTER_CRITICAL_SECTION(ptGame->ptLock);
 		sgptGameDataTbl->ReleaseLock(nLock);
 	}
 	return ptGame;
-}
-
-BOOL __fastcall GameReturnTrue(DWORD dwClientId)
-{
-	return TRUE;
 }
 
 void __fastcall GameSendGameList(DWORD dwClientId)
@@ -1897,6 +1895,11 @@ void __fastcall GameSendGameList(DWORD dwClientId)
 	LevelSendSysPlayer(dwClientId, 65535, 0, "");
 }
 
+BOOL __fastcall GameReturnTrue(DWORD dwClientId)
+{
+	return TRUE;
+}
+
 BOOL __fastcall GameReceiveDataChunk(DWORD dwClientId, SRVPACKET *ptPacket)
 {
 	return ClientsAppendData(dwClientId, ptPacket->t5.abData, ptPacket->t5.bLength, ptPacket->t5.dwTotal, FALSE);
@@ -1918,7 +1921,7 @@ void __cdecl GameCloseAll(void)
 		if (!dwGame)
 			continue;
 		ptGame = GameLockByHandle(dwGame);
-#line 3311
+#line 3317
 		D2ASSERT(ptGame);
 		for (ptClient = ptGame->ptClientList; ptClient; ptClient = ptNext)
 		{
@@ -2012,7 +2015,7 @@ int __stdcall GameGetNumClients(WORD wGameId)
 	int nNumClients;
 
 	ptGame = GameLockByHandle(GameFindById(wGameId));
-#line 3449
+#line 3455
 	D2ASSERT(ptGame);
 	nNumClients = ptGame->nNumClients;
 	GameUnlock(ptGame);
@@ -2241,7 +2244,7 @@ static void GameCountUnitClass(GAMEUNITCLASS *ptHead, DWORD dwClassId)
 	int j;
 
 	ptList = ptHead;
-#line 3631
+#line 3637
 	D2ASSERT(ptList);
 	for (; ptList; ptList = ptList->ptNext)
 		if (ptList->dwClassId == dwClassId)
@@ -2249,7 +2252,7 @@ static void GameCountUnitClass(GAMEUNITCLASS *ptHead, DWORD dwClassId)
 			ptList->nCount++;
 			return;
 		}
-#line 3648
+#line 3654
 	ptClass = (GAMEUNITCLASS *)D2ALLOCPOOL(NULL, sizeof(GAMEUNITCLASS));
 	if (ptClass)
 	{
@@ -2304,7 +2307,7 @@ void __stdcall GameCountUnitClasses(WORD wGameId, GAMEUNITCLASS *ptHead, int eTy
 			GameCountUnitClass(ptHead, hUnit->dwClassId);
 	}
 	GameUnlock(ptGame);
-#line 3789
+#line 3795
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnGetDescription[eType]), "sgpfnGetDescription[eType]");
 	for (ptClass = ptHead->ptNext; ptClass; ptClass = ptClass->ptNext)
 		sgpfnGetDescription[eType](ptClass->szDesc, ptClass->dwClassId);
@@ -2334,7 +2337,7 @@ int __stdcall GameGetUnitInfo(WORD wGameId, int nCount, GAMEUNITINFO *ptInfo, DW
 		SUnitGetInfo(hUnit, &ptInfo[nFound]);
 		if (peTOUs[i])
 		{
-#line 3821
+#line 3827
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnGetDescription[peTOUs[i]]), "sgpfnGetDescription[peTOUs[i]]");
 			sgpfnGetDescription[peTOUs[i]](ptInfo[nFound].szDesc, hUnit->dwClassId);
 		}
@@ -2389,7 +2392,7 @@ void __stdcall GameBroadcast(BOOL bEvent, DWORD dwArg, char *szText)
 		if (!dwGame)
 			continue;
 		ptGame = GameLockByHandle(dwGame);
-#line 3895
+#line 3901
 		D2ASSERT(ptGame);
 		if (bEvent)
 		{
@@ -2417,7 +2420,7 @@ void __stdcall GameSendText(WORD wGameId, char *szText)
 	GAME *ptGame;
 
 	ptGame = GameLockByHandle(GameFindById(wGameId));
-#line 3935
+#line 3941
 	D2ASSERT(ptGame);
 	szText[255] = '\0';
 	if (!strncmp("<ABEND> ", szText, 8))
@@ -2430,9 +2433,9 @@ void __fastcall GameForEachClient(GAME *ptsGame  , void (__fastcall *pfn)(CLIENT
 {
 	CLIENT *ptClient;
 
-#line 3954
+#line 3960
 	D2ASSERT(ptsGame);
-#line 3955
+#line 3961
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfn), "pfn");
 	for (ptClient = ptsGame->ptClientList; ptClient; ptClient = ptClient->ptNextInGame)
 		if (ptClient->dwState == 4)
@@ -2488,12 +2491,12 @@ void __fastcall GameClientUnitGone(CLIENT *ptClient, UNIT *hUnit)
 	if (!hUnit)
 		return;
 	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
-#line 4024
+#line 4030
 	D2ASSERT(ptClient->hRoom);
 	D2CommonDungeonRoomGetNear(ptClient->hRoom, &phClientRooms, &nRooms);
 	for (i = 0; i < nRooms; i++)
 	{
-#line 4029
+#line 4035
 		D2ASSERT(phClientRooms[i]);
 		if (hRoom == phClientRooms[i])
 		{

@@ -1,10 +1,5 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Multi\\Src\\ChatDlg.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Multi\\Src\\ChatDlg.cpp"
 #include "D2Multi.h"
-extern int gnChatDlgUnused01; extern int gnChatDlgUnused02; extern int gnChatDlgUnused03; extern int gnChatDlgUnused04; extern int gnChatDlgUnused05;
-extern int gnChatDlgUnused06; extern int gnChatDlgUnused07; extern int gnChatDlgUnused08; extern int gnChatDlgUnused09; extern int gnChatDlgUnused10;
-extern int gnChatDlgUnused11; extern int gnChatDlgUnused12; extern int gnChatDlgUnused13; extern int gnChatDlgUnused14; extern int gnChatDlgUnused15;
-extern int gnChatDlgUnused16; extern int gnChatDlgUnused17; extern int gnChatDlgUnused18; extern int gnChatDlgUnused19; extern int gnChatDlgUnused20;
-extern int gnChatDlgUnused21; extern int gnChatDlgUnused22; extern int gnChatDlgUnused23; extern int gnChatDlgUnused24; extern int gnChatDlgUnused25;
 
 #line 56
 

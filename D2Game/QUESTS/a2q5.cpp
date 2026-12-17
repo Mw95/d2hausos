@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\QUESTS\\a2q5.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\QUESTS\\a2q5.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Clients.h"
@@ -223,6 +223,11 @@ BOOL __fastcall A2Q5SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
+void __fastcall A2Q5PlayerDone(QUEST *pQuest, QUESTPARAM *pqParam)
+{
+	QuestsPlayerDone(pQuest, pqParam);
+}
+
 void __fastcall A2Q5UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A2Q5RECORD *pQuestRecord;
@@ -365,6 +370,10 @@ void __fastcall A2Q5ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	if (pQuest->bActive && (int)pqParam->field_18 >= 40 && pqParam->field_14 == 40)
 		QuestsPlayerLeft(pQuest, pqParam);
+}
+
+void __fastcall A2Q5UnitAttached(GAME *ptGame  , QUEST *pQuest , UNIT *hUnit  )
+{
 }
 
 void __fastcall A2Q5PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\Fog\\Src\\String\\FogString.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\Fog\\Src\\String\\FogString.cpp"
 #include "../FogLocal.h"
 #include <ctype.h>
 #include "D2Macros.h"

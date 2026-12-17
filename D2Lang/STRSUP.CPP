@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Lang\\Unicode\\STRSUP.CPP"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Lang\\Unicode\\STRSUP.CPP"
 #include "D2Lang.h"
 #include <stdio.h>
 #include <stdlib.h>

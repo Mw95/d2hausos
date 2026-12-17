@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Lang\\StrTable\\strtable.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Lang\\StrTable\\strtable.cpp"
 #include <windows.h>
 #include "D2Lang.h"
 #include "strtable.h"

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Client\\UI\\text.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\UI\\text.cpp"
 #include "D2Client.h"
 #include "DataTbls.h"
 #include "D2Macros.h"
@@ -796,8 +796,9 @@ TEXTLINE * __fastcall UITextCreateLines(const WCHAR *pwszText, DWORD *pdwLines, 
 			nEnd = nLength;
 			if (nStart > nLength)
 				return ptFirst;
+			continue;
 		}
-		else if (nLineWidth > nWidth)
+		if (nLineWidth > nWidth)
 		{
 			nEnd = nLength;
 			if (nLength > nStart)
@@ -843,21 +844,19 @@ TEXTLINE * __fastcall UITextCreateLines(const WCHAR *pwszText, DWORD *pdwLines, 
 			nEnd = nLength;
 			if (nStart > nLength)
 				return ptFirst;
+			continue;
 		}
-		else
-		{
-			ptLine = UITextCreateLine(&pwszText[nStart], nEnd - nStart + 1, 1);
-			(*pdwLines)++;
-			if (ptLast)
-				ptLast->ptNext = ptLine;
-			ptLast = ptLine;
-			if (!ptFirst)
-				ptFirst = ptLine;
-			nStart = nEnd + 1;
-			nEnd = nLength;
-			if (nStart > nLength)
-				return ptFirst;
-		}
+		ptLine = UITextCreateLine(&pwszText[nStart], nEnd - nStart + 1, 1);
+		(*pdwLines)++;
+		if (ptLast)
+			ptLast->ptNext = ptLine;
+		ptLast = ptLine;
+		if (!ptFirst)
+			ptFirst = ptLine;
+		nStart = nEnd + 1;
+		nEnd = nLength;
+		if (nStart > nLength)
+			return ptFirst;
 	}
 }
 
@@ -867,8 +866,6 @@ static TEXTLINE * __fastcall UITextCreateLine(const WCHAR *pwszText, int Len, BO
 	const WORD *pwszFrom;
 	int nCount;
 
-#line 1499
-	D2ASSERT(Len < 200);
 #line 1501
 	ptLine = (TEXTLINE *)D2ALLOC2(sizeof(TEXTLINE));
 #line 1502

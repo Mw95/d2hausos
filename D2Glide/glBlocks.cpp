@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Glide\\Src\\glBlocks.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Glide\\Src\\glBlocks.cpp"
 #include "glCore.h"
 #include "glCaches.h"
 #include "StormImports.h"

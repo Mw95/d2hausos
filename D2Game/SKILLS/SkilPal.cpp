@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\SKILLS\\SkilPal.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\SKILLS\\SkilPal.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../AI/AiGeneral.h"
@@ -613,16 +613,6 @@ void __fastcall SkillsHolyFreezeAffect(GAME *ptGame, UNIT *hUnit, UNIT *hTarget,
 		D2CommonStatsUnitSetActiveStateBit(hTarget, STATE_6B, 0);
 }
 
-void __fastcall SkillsHolyFreezeEnd(UNIT *hUnit, DWORD dwState)
-{
-	if (SUnitIsDead(hUnit) && D2CommonStatsUnitTestStateKept(hUnit, dwState))
-		return;
-	D2CommonStatsUnitSetActiveStateBit(hUnit, dwState, 0);
-	if (!SUnitIsDead(hUnit))
-		D2CommonStatsUnitSetActiveStateBit(hUnit, STATE_6B, 0);
-	D2CommonUnitUpdateAnimRate(hUnit);
-}
-
 BOOL __fastcall SkillsHolyShock(GAME *ptGame, UNIT *hUnit, int nLevel)
 {
 	SkillsDamageAuraPulse(ptGame, hUnit, nLevel, SKILL_HOLY_SHOCK, STATE_HOLYSHOCK, AURA_FINDFLAGS, SkillsHolyShockAffect);
@@ -744,6 +734,11 @@ BOOL __fastcall SkillsRedemption(GAME *ptGame, UNIT *hUnit, int nLevel)
 	SkillsAreaEffectAt(ptGame, 12290, (int)D2CommonUnitGetX(hUnit), (int)D2CommonUnitGetY(hUnit), hUnit, SKILL_REDEMPTION, nLevel, (PFNAREAAFFECT)MissModeRadamentDeathFirst);
 	SkillsAuraSetState(hUnit, hUnit, SKILL_REDEMPTION, nLevel, 0xFFFFFFFF, 0, STATE_REDEMPTION, 0);
 	return TRUE;
+}
+
+void __fastcall MissModeRadamentDeathFirst(GAME *ptGame, UNIT *hMissile, UNIT *hUnit, DWORD dwArg, DWORD dwUnused)
+{
+	SkillsRedemptionAffect(ptGame, hMissile, hUnit, (int)dwArg, 0);
 }
 
 BOOL __fastcall SkillsBlessedHammer(GAME *ptGame, UNIT *hUnit, int nLevel)

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Glide\\Src\\glWall.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Glide\\Src\\glWall.cpp"
 #include "glCore.h"
 #include "glCaches.h"
 #include "StormImports.h"
@@ -20,7 +20,13 @@ static GLVERTEX *sgaptWallStrip1[10] =
 	&sgatWallGrid[1], &sgatWallGrid[2], &sgatWallGrid[4], &sgatWallGrid[5], &sgatWallGrid[7],
 	&sgatWallGrid[8], &sgatWallGrid[10], &sgatWallGrid[11], &sgatWallGrid[13], &sgatWallGrid[14]
 };
-static int sgaanWallCorner[NUMBER_OF_SUPPORTED_TILE_TYPES][6][3] =
+struct GLWALLCORNER
+{
+	int			nX;
+	int			nY;
+	int			nHeight;
+};
+static GLWALLCORNER sgatWallCorner[NUMBER_OF_SUPPORTED_TILE_TYPES][6] =
 {
 	{ { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 } },
 	{ { 0, 5, -40 }, { 0, 3, -56 }, { 0, 1, -72 }, { 0, -1, -88 }, { 0, -3, -104 }, { 0, -5, -120 } },
@@ -42,7 +48,7 @@ void __fastcall GlideWallStartup(void)
 	int j;
 	int nX;
 	int nY;
-	int *pnCorner;
+	GLWALLCORNER *ptCorner;
 	float flT;
 
 	sgatWallQuad[0].flX = 0.0f;
@@ -81,11 +87,11 @@ void __fastcall GlideWallStartup(void)
 	{
 		for (nColumn = 0; nColumn < 6; nColumn++)
 		{
-			pnCorner = sgaanWallCorner[nType][nColumn];
-			nX = pnCorner[0];
-			nY = pnCorner[1];
-			pnCorner[0] = nX << 16;
-			pnCorner[1] = nY << 16;
+			ptCorner = &sgatWallCorner[nType][nColumn];
+			nX = ptCorner->nX;
+			nY = ptCorner->nY;
+			ptCorner->nX = nX << 16;
+			ptCorner->nY = nY << 16;
 		}
 	}
 	sgfWallCornersReady = TRUE;
@@ -342,8 +348,8 @@ static BOOL __fastcall GlideWallDrawLitPerspective(GLTILE *pTile, int nX, int nY
 	int nShift;
 	int nPartX;
 	int nPartY;
-	const int *pnLeft;
-	const int *pnRight;
+	const GLWALLCORNER *ptLeft;
+	const GLWALLCORNER *ptRight;
 	int nLeftX;
 	int nLeftY;
 	int nLeftZ;
@@ -387,14 +393,14 @@ static BOOL __fastcall GlideWallDrawLitPerspective(GLTILE *pTile, int nX, int nY
 #line 542
 		D2ASSERT(nOffsetX >= 0 && nOffsetX < 5);
 		nNext = nOffsetX + 1;
-		pnLeft = sgaanWallCorner[nType][nOffsetX];
-		pnRight = sgaanWallCorner[nType][nNext];
-		nLeftX = pnLeft[0] + nX;
-		nLeftY = pnLeft[1] + nY;
-		nLeftZ = pnLeft[2] - nPartY;
-		nRightX = pnRight[0] + nX;
-		nRightY = pnRight[1] + nY;
-		nRightZ = pnRight[2] - nPartY;
+		ptLeft = &sgatWallCorner[nType][nOffsetX];
+		ptRight = &sgatWallCorner[nType][nNext];
+		nLeftX = ptLeft->nX + nX;
+		nLeftY = ptLeft->nY + nY;
+		nLeftZ = ptLeft->nHeight - nPartY;
+		nRightX = ptRight->nX + nX;
+		nRightY = ptRight->nY + nY;
+		nRightZ = ptRight->nHeight - nPartY;
 		GlidePerspectiveProject(nLeftX, nLeftY, nLeftZ, &nScreenX, &nScreenY);
 		sgatWallGrid[0].flX = (float)nScreenX;
 		sgatWallGrid[0].flY = (float)nScreenY;

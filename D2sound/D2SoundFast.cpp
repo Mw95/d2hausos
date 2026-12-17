@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Sound\\Src\\D2SoundFast.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Sound\\Src\\D2SoundFast.cpp"
 #include <string.h>
 #include "D2Sound.h"
 #include "D2Macros.h"

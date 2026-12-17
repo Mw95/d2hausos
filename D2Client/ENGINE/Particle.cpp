@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Client\\ENGINE\\Particle.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\ENGINE\\Particle.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 
@@ -333,7 +333,7 @@ DWORD __stdcall ParticleSetEnded(UNIT *ptUnit)
 		ptParticle->dwFlags |= 1;
 	return (DWORD)ptParticle;
 }
-
+void __fastcall ParticleUnusedSortRow(int nA, int nB) { UnitSndChangeMode((UNIT *)(nA * nB + nA / 3 - nB * 5), nA ^ nB); }
 BOOL __stdcall ParticleIsEnded(UNIT *ptUnit)
 {
 	PARTICLE *ptParticle = GfxUnitGetParticle(ptUnit);

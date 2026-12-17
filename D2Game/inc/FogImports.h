@@ -108,7 +108,7 @@ extern "C" DWORD __cdecl FogOrdinal10020(...);
 extern "C" DWORD __cdecl FogOrdinal10023(...);
 extern "C" DWORD __cdecl FogOrdinal10026(...);
 extern "C" void __cdecl FogOrdinal10175(const char *pszLog, const char *pszFormat, ...);
-extern "C" void __cdecl FogOrdinal10183(const char *pszLog, const char *pszPrefix, const void *pData, unsigned int nSize);
+extern "C" void __cdecl FogOrdinal10183(const char *pszLog, const char *pszPrefix, const void *pData, unsigned int nSize, int fRelative, int fContinue);
 extern "C" DWORD __fastcall FogOrdinal10066(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __fastcall FogOrdinal10067(DWORD, DWORD);
 extern "C" DWORD __fastcall FogOrdinal10069(DWORD, DWORD);

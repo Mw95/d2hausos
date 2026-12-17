@@ -2,11 +2,13 @@
 # Run a Visual C++ 6.0 RTM tool from ../toolchain (made by ../setup.sh):
 #   tools/msvc.sh cl|lib|link|rc|mc|cvtres|cl-sp3|cvtres-sp3|lib20|pdbdir <arguments>
 # cl-sp3: cl with VC6 SP3's back end (c2.dll 12.00.8447; toolchain/binsp3), cvtres-sp3: SP3's cvtres 5.00.1736.
-# lib20: Visual C++ 2.0's LIB.EXE (toolchain/vc20). pdbdir: prints (and creates) the Unix path of C:\D2\Release in the
-# Wine prefix, where a /PDB:C:\D2\Release\<name>.pdb goes.
+# lib20: Visual C++ 2.0's LIB.EXE (toolchain/vc20). pdbdir: prints (and creates) the Unix path of
+# C:\Projects\D2106\Release in the Wine prefix, where a /PDB:C:\Projects\D2106\Release\<name>.pdb goes (pdbdir D2:
+# C:\D2\Release, for Storm).
 # D2_TOOLSET: unset or rtm = VC6 RTM (toolchain/bin, linkbin); sp4 = VC6 SP4's cl / c1 / c1xx / c2, link and cvtres
 # (toolchain/binsp4, linkbinsp4); sp4c2 = RTM's cl / c1 / c1xx with SP4's c2, link and cvtres (binsp4c2, linkbinsp4c2);
 # both sp4 toolsets put SP4's C runtime libraries (toolchain/libsp4) ahead of the others.
+# D2_DXSDK=1 puts the DirectX 8.0 SDK's ddraw, dsound and dxguid libraries (toolchain/dx8sdk) first, for link.
 # cl and lib run under wibo, rc and mc under Wine. link runs under Wine, because wibo cannot do an incremental link, and on Microsoft's
 # msvcrt.dll, because Wine's own qsort orders the import table differently.
 # LINK_TIME="YYYY-MM-DD hh:mm:ss" (UTC) runs the linker on a frozen clock (libfaketime), so it writes the
@@ -29,7 +31,7 @@ case $tool in
 	cvtres-sp3) exe=CVTRES.EXE ;;
 	mc)    exe=MC.EXE ;;
 	lib20) exe=LIB.EXE ;;
-	pdbdir) d=$TC/wineprefix/drive_c/D2/Release; mkdir -p "$d"; echo "$d"; exit 0 ;;
+	pdbdir) d=$TC/wineprefix/drive_c/${1:-Projects/D2106}/Release; mkdir -p "$d"; echo "$d"; exit 0 ;;
 	*) echo "msvc.sh: unknown tool $tool" >&2; exit 2 ;;
 esac
 if [ "$tool" = lib20 ]; then exec "$TC/wibo" "$TC/vc20/$exe" "$@"; fi
@@ -48,6 +50,7 @@ export WINEPREFIX=$TC/wineprefix WINEDEBUG=-all
 export INCLUDE="$(winepath -w "$TC/sdkinclude");$(winepath -w "$TC/include")"
 export LIB="$(winepath -w "$TC/sdklib");$(winepath -w "$TC/lib")"
 [ -z "$LIBX" ] || LIB="$(winepath -w "$LIBX");$LIB"
+[ -z "$D2_DXSDK" ] || LIB="$(winepath -w "$TC/dx8sdk");$LIB"
 export WINEDLLOVERRIDES="msvcrt=n"
 if [ -n "$LINK_TIME" ]; then
 	# A wineserver started under the frozen clock hangs on exit, so one is started first on the real clock.

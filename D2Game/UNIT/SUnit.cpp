@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include "../D2game.h"
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\UNIT\\SUnit.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\UNIT\\SUnit.cpp"
 #include "D2Macros.h"
 #include "../GAME/Arena.h"
 #include "../GAME/Clients.h"

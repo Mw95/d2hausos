@@ -1,5 +1,5 @@
 #!/bin/sh
-# One-time setup: download the nine files listed in README.md (or use copies already in downloads/) and unpack
+# One-time setup: download the ten files listed in README.md (or use copies already in downloads/) and unpack
 # the toolchain into toolchain/. Needs: curl, 7z, cabextract, python3, wine (with 32-bit support).
 set -e
 cd "$(dirname "$0")"
@@ -36,6 +36,9 @@ IMPLODE_SHA=96f062c932474721b0390b4dd5abd4802e93f3393a60be8b14dd2cf9f7df7490
 SP4=2000-08_X05-86592_X05-78367_vs6sp4.7z
 SP4_URL=https://archive.org/download/X05-86592/$SP4
 SP4_SHA=09ea2026811f1d29a403aebd9f799528ddbd664c0aedd7b809c1b395f82ba831
+DX8=dx8sdk.exe
+DX8_URL=https://archive.org/download/dx8sdk/$DX8
+DX8_SHA=719f8fe4f02af5f435aac4a90bf9ef958210e6bd1d1e9715f26d13b10a73cb6c
 WIBO=wibo-i686
 WIBO_URL=https://github.com/decompals/wibo/releases/download/1.2.0/$WIBO
 WIBO_SHA=2575d3b0a2f408b2c2b0850db56f1af5d005a138394a6774eba77b6708ecc304
@@ -59,6 +62,7 @@ fetch $IJL11 $IJL11_URL $IJL11_SHA
 fetch $VC20 "$VC20_URL" $VC20_SHA
 fetch $IMPLODE $IMPLODE_URL $IMPLODE_SHA
 fetch $SP4 $SP4_URL $SP4_SHA
+fetch $DX8 $DX8_URL $DX8_SHA
 
 rm -rf "$TC"; mkdir -p "$W"
 
@@ -210,6 +214,22 @@ for s in sp4 sp4c2; do
 	cp "$TC/linkbin/msvcrt.dll" "$TC/linkbin$s/msvcrt.dll"
 done
 rm -rf "$W"
+
+# DirectX 8.0 SDK, for D2DDraw, D2Direct3D and D2sound: only its ddraw, dsound and dxguid libraries. dx8sdk.exe is a
+# self-extracting zip; it is read as a zip and never run.
+echo "unpacking ddraw.lib, dsound.lib and dxguid.lib of the DirectX 8.0 SDK"
+mkdir -p "$TC/dx8sdk"
+python3 -I -c '
+import sys, zipfile
+z = zipfile.ZipFile(sys.argv[1])
+for f in ("ddraw.lib", "dsound.lib", "dxguid.lib"):
+    with open(sys.argv[2] + "/" + f, "wb") as o:
+        o.write(z.read("lib/" + f))' "$DL/$DX8" "$TC/dx8sdk"
+(cd "$TC/dx8sdk" && sha256sum -c --quiet) <<EOF
+5d09dfd37c308e2b78a213e8ddaf547d1e785d9a56b6843e49cbfc015a8c9149  ddraw.lib
+f8b660968270801ecf4b0cf0ff2d00f0687cf1fdbc3936c8e6d82ad09bec085c  dsound.lib
+70a74a5e9c195f73db8d6a9bd082611825d07605b67fc7bceb10171d2c194cce  dxguid.lib
+EOF
 
 # A Wine prefix for the linker (no Mono/Gecko prompts).
 echo "creating Wine prefix"

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Net\\SRC\\Client.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Net\\SRC\\Client.cpp"
 #include <string.h>
 #include "D2Net.h"
 #include "FogImports.h"

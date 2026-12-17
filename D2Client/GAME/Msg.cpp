@@ -1,7 +1,7 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Client\\GAME\\Msg.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\GAME\\Msg.cpp"
 #include "../D2Client.h"
 #include "D2Macros.h"
-extern int gnMsgUnused01; extern int gnMsgUnused02; extern int gnMsgUnused03; extern int gnMsgUnused04; extern int gnMsgUnused05; extern int gnMsgUnused06; extern int gnMsgUnused07; extern int gnMsgUnused08; extern int gnMsgUnused09; extern int gnMsgUnused10; extern int gnMsgUnused11; extern int gnMsgUnused12; extern int gnMsgUnused13; extern int gnMsgUnused14; extern int gnMsgUnused15; extern int gnMsgUnused16; extern int gnMsgUnused17; extern int gnMsgUnused18; extern int gnMsgUnused19; extern int gnMsgUnused20; extern int gnMsgUnused21; extern int gnMsgUnused22; extern int gnMsgUnused23; extern int gnMsgUnused24; extern int gnMsgUnused25; extern int gnMsgUnused26; extern int gnMsgUnused27; extern int gnMsgUnused28; extern int gnMsgUnused29; extern int gnMsgUnused30; extern int gnMsgUnused31; extern int gnMsgUnused32; extern int gnMsgUnused33; extern int gnMsgUnused34; extern int gnMsgUnused35; extern int gnMsgUnused36; extern int gnMsgUnused37; extern int gnMsgUnused38; extern int gnMsgUnused39;
+extern int gnMsgUnused01; extern int gnMsgUnused02; extern int gnMsgUnused03; extern int gnMsgUnused04; extern int gnMsgUnused05; extern int gnMsgUnused06; extern int gnMsgUnused07; extern int gnMsgUnused08; extern int gnMsgUnused09; extern int gnMsgUnused10; extern int gnMsgUnused11; extern int gnMsgUnused12; extern int gnMsgUnused13; extern int gnMsgUnused14; extern int gnMsgUnused15; extern int gnMsgUnused16; extern int gnMsgUnused17; extern int gnMsgUnused18; extern int gnMsgUnused19; extern int gnMsgUnused20; extern int gnMsgUnused21; extern int gnMsgUnused22; extern int gnMsgUnused23; extern int gnMsgUnused24; extern int gnMsgUnused25; extern int gnMsgUnused26; extern int gnMsgUnused27; extern int gnMsgUnused28; extern int gnMsgUnused29; extern int gnMsgUnused30; extern int gnMsgUnused31; extern int gnMsgUnused32; extern int gnMsgUnused33; extern int gnMsgUnused34; extern int gnMsgUnused35; extern int gnMsgUnused36;
 extern char sgszServer[260];
 extern char sgszServerType4[260];
 extern DWORD sgdwGameList;
@@ -336,9 +336,9 @@ void __fastcall MsgSendSavedCharacter(BOOL fShow)
 	char szFile[500];
 	CMSG_05 tMsg;
 	FILE *pFile;
+	int nSize = 0;
 	BYTE *pbData = NULL;
 	BYTE *pb;
-	int nSize = 0;
 	int nPieces;
 	int nRest;
 	int nLen;
@@ -603,7 +603,7 @@ void __fastcall MsgSendChat(const CMSG_NAMED *ptRecord)
 	int nLen;
 
 #line 889
-	pbMsg = (BYTE *)D2ALLOC2(260);
+	pbMsg = (BYTE *)D2ALLOC2(276);
 	pbMsg[0] = ptRecord->bCmd;
 	pbMsg[1] = ptRecord->bKind;
 	pbMsg[2] = ptRecord->field_02;

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\MONSTER\\MonsterUnique.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\MONSTER\\MonsterUnique.cpp"
 
 #include <string.h>
 #include "../D2game.h"
@@ -140,6 +140,16 @@ DWORD __fastcall MonsterUniqueIsChampion(struct MONSTERUNIQUE *ptUnique)
 DWORD __fastcall MonsterUniqueIsSuperUnique(struct MONSTERUNIQUE *ptUnique)
 {
 	return ptUnique->dwSuperUnique;
+}
+
+DWORD __fastcall MonsterUniqueIsCounted(struct MONSTERUNIQUE *ptUnique)
+{
+	return ptUnique->dwRegionCounted;
+}
+
+DWORD __fastcall MonsterRegionRefGetLevel(void *ptRef)
+{
+	return ((MONSTERREGIONREF *)ptRef)->dwLevelId;
 }
 
 DWORD __fastcall MonsterUniqueIsMinion(struct MONSTERUNIQUE *ptUnique)
@@ -361,11 +371,6 @@ BOOL __fastcall MonsterUniqueTypeSetupStoneSkin(UNIT *hUnit, int *peMod)
 {
 	*peMod = 28;
 	return TRUE;
-}
-
-DWORD __fastcall MonsterUniqueIsCounted(struct MONSTERUNIQUE *ptUnique)
-{
-	return ptUnique->dwRegionCounted;
 }
 
 BOOL __fastcall MonsterUniqueTypeSetupShots(UNIT *hUnit, int *peMod)

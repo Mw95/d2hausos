@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\Fog\\Src\\BitManip\\BitManip.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\Fog\\Src\\BitManip\\BitManip.cpp"
 #include "../FogLocal.h"
 #include "BitManip.h"
 #include "D2Macros.h"

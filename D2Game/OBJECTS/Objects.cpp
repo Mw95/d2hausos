@@ -1,5 +1,5 @@
 #include "../D2game.h"
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\OBJECTS\\Objects.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\OBJECTS\\Objects.cpp"
 #include "D2Macros.h"
 #include "../GAME/Event.h"
 #include "../ITEMS/Items.h"
@@ -22,7 +22,7 @@
 #include "../QUESTS/a4q3.h"
 #include "../UNIT/SUnit.h"
 #include "../GUILDS/Guilds.h"
-typedef int OBJECTSUNUSED01; typedef int OBJECTSUNUSED02; typedef int OBJECTSUNUSED03; typedef int OBJECTSUNUSED04; typedef int OBJECTSUNUSED05; typedef int OBJECTSUNUSED06; typedef int OBJECTSUNUSED07; typedef int OBJECTSUNUSED08; typedef int OBJECTSUNUSED09; typedef int OBJECTSUNUSED10; typedef int OBJECTSUNUSED11; typedef int OBJECTSUNUSED12; typedef int OBJECTSUNUSED13; typedef int OBJECTSUNUSED14; typedef int OBJECTSUNUSED15; typedef int OBJECTSUNUSED16; typedef int OBJECTSUNUSED17; typedef int OBJECTSUNUSED18; typedef int OBJECTSUNUSED19; typedef int OBJECTSUNUSED20; typedef int OBJECTSUNUSED21; typedef int OBJECTSUNUSED22; typedef int OBJECTSUNUSED23; typedef int OBJECTSUNUSED24; typedef int OBJECTSUNUSED25; typedef int OBJECTSUNUSED26; typedef int OBJECTSUNUSED27; typedef int OBJECTSUNUSED28; typedef int OBJECTSUNUSED29; typedef int OBJECTSUNUSED30; typedef int OBJECTSUNUSED31; typedef int OBJECTSUNUSED32; typedef int OBJECTSUNUSED33; typedef int OBJECTSUNUSED34; typedef int OBJECTSUNUSED35; typedef int OBJECTSUNUSED36; typedef int OBJECTSUNUSED37; typedef int OBJECTSUNUSED38; typedef int OBJECTSUNUSED39; typedef int OBJECTSUNUSED40;
+typedef int OBJECTSUNUSED01; typedef int OBJECTSUNUSED02; typedef int OBJECTSUNUSED03; typedef int OBJECTSUNUSED04; typedef int OBJECTSUNUSED05; typedef int OBJECTSUNUSED06; typedef int OBJECTSUNUSED07; typedef int OBJECTSUNUSED08; typedef int OBJECTSUNUSED09; typedef int OBJECTSUNUSED10; typedef int OBJECTSUNUSED11; typedef int OBJECTSUNUSED12; typedef int OBJECTSUNUSED13; typedef int OBJECTSUNUSED14; typedef int OBJECTSUNUSED15; typedef int OBJECTSUNUSED16; typedef int OBJECTSUNUSED17; typedef int OBJECTSUNUSED18; typedef int OBJECTSUNUSED19; typedef int OBJECTSUNUSED20; typedef int OBJECTSUNUSED21; typedef int OBJECTSUNUSED22; typedef int OBJECTSUNUSED23; typedef int OBJECTSUNUSED24; typedef int OBJECTSUNUSED25; typedef int OBJECTSUNUSED26; typedef int OBJECTSUNUSED27; typedef int OBJECTSUNUSED28; typedef int OBJECTSUNUSED29; typedef int OBJECTSUNUSED30;
 #define UNIT_PLAYER_TYPE	0
 #define UNIT_OBJECT			2
 #define NUM_OBJECTMODES		8
@@ -716,6 +716,10 @@ void __fastcall ObjectInitOperatingRandom(OBJINIT *ptInit)
 
 	if (D2CommonSeedRand(ptSeed, 2))
 		D2CommonUnitSetMode(ptInit->hObject, 1);
+}
+
+void __fastcall A2Q2UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
+{
 }
 
 void __fastcall ObjectInitTownLevel(OBJINIT *ptInit)
@@ -1582,6 +1586,11 @@ static __inline BOOL ObjectSpawnClearAtI(GAMEROOM *hRoom, int nSizeX, int nSizeY
 		return FALSE;
 	}
 	return FALSE;
+}
+
+BOOL __fastcall ObjectThemeNone(GAME *ptGame, GAMEROOM *hRoom, GAMERECT *ptRect)
+{
+	return TRUE;
 }
 
 BOOL __fastcall ObjectThemeFill(GAME *ptGame, GAMEROOM *hRoom, GAMERECT *ptRect)

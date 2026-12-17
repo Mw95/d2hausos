@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Multi\\Src\\ComCallback.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Multi\\Src\\ComCallback.cpp"
 #include "D2Multi.h"
 
 #define PRODUCT_D2DV		1144144982

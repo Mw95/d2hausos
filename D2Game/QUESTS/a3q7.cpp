@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\QUESTS\\a3q7.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\QUESTS\\a3q7.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../MONSTER/MonsterUnique.h"
@@ -155,11 +155,6 @@ void __fastcall A3Q7Init(QUEST *pQuest)
 	pQuest->pStatusFilter = A2Q8StatusFilter;
 	pQuest->pActiveFilter = A2Q0IntroActive;
 	((A3Q7RECORD *)pQuest->pQuestRecord)->bDarkWandererPending = 1;
-}
-
-BYTE __fastcall A2Q0IntroActive(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord)
-{
-	return FALSE;
 }
 
 void __fastcall A3Q7PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam)

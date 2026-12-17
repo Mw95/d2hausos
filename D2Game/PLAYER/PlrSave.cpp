@@ -1,7 +1,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include "../D2game.h"
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\PLAYER\\PlrSave.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\PLAYER\\PlrSave.cpp"
 #include "D2Macros.h"
 #include "../GAME/Arena.h"
 #include "../GAME/Clients.h"
@@ -1119,6 +1119,8 @@ int __fastcall PlrSaveReadItems(GAME *ptGame, CLIENT *ptClient, UNIT *hUnit, BYT
 			*pnErrorPos += nRead;
 			return 7;
 		}
+		if (tItemSave.nId == -1)
+			continue;
 		atDupes[nDupes].dwItemCode = tItemSave.dwItemCode;
 		atDupes[nDupes].nModClass = tItemSave.nModClass;
 		atDupes[nDupes].nLevelId = tItemSave.nLevelId;
@@ -1241,6 +1243,8 @@ attached:
 				*pnErrorPos += nRead;
 				return 7;
 			}
+			if (tItemSave.nId == -1)
+				continue;
 			if (fCorpse)
 			{
 				nResult = PlrSaveReadItem(ptGame, hUnit, &tItemSave, &hParent, &nInnerAttached);
@@ -1702,7 +1706,7 @@ int __fastcall PlrSaveLoadCharacter(GAME *ptGame, CLIENT *ptClient, char *szName
 			if (!*phUnit)
 				nResult = PlrSaveNewCharacter(ptGame, ptClient, phUnit);
 		}
-#line 3712
+#line 3800
 		D2ASSERT(*phUnit);
 	}
 	PlayerPetsUpdateMax(*phUnit);

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Client\\Ui\\CmdTbl.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\Ui\\CmdTbl.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 #include "D2Common.imports.h"
@@ -272,7 +272,6 @@ static void __cdecl UICmdTblOnSkillThree(void)
 	else
 		UISpellselUseKey(2);
 }
-void __fastcall UICmdTblUnusedSortRow(int nA, int nB) { UnitSndChangeMode((UNIT *)(nA * nB + nA / 3 - nB * 5), nA ^ nB); }
 
 static void __cdecl UICmdTblOnSkillFour(void)
 {

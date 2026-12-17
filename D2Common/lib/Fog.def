@@ -13,7 +13,6 @@ EXPORTS
     FogOrdinal10023 @10023 NONAME
     FogOrdinal10026 @10026 NONAME
     FogOrdinal10016 @10016 NONAME
-    @FogOrdinal10188@8 @10188 NONAME
     @FogOrdinal10142@24 @10142 NONAME
     FogOrdinal10062@4 @10062 NONAME
     FogOrdinal10061@4 @10061 NONAME
@@ -48,6 +47,7 @@ EXPORTS
     gcsCriticalSectionTimer DATA
     gfTimeCriticalSections DATA
     gqwCriticalSectionTimer DATA
+    ; 1.06 Fog named exports (not imported; they set the hints of the names behind them, q106i)
     BitBufferByteAlign
     ExcelIndexAddStr
     ExcelIndexGetCodeFromIndex

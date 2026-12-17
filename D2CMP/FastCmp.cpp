@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Cmp\\SRC\\FastCmp.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Cmp\\SRC\\FastCmp.cpp"
 #include <math.h>
 #include "D2Cmp.h"
 #include "D2Cmp.h"

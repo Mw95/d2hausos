@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Cmp\\Src\\CelDataHash.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Cmp\\Src\\CelDataHash.cpp"
 #include "D2Cmp.h"
 #include "StormImports.h"
 #include "D2Macros.h"

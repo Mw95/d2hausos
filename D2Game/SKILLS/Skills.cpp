@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\SKILLS\\Skills.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\SKILLS\\Skills.cpp"
 
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -26,7 +26,7 @@
 #include "SkilPal.h"
 #include "Skills.h"
 #include "SkillSor.h"
-typedef int SKILLSPAD01; typedef int SKILLSPAD02; typedef int SKILLSPAD03; typedef int SKILLSPAD04; typedef int SKILLSPAD05; typedef int SKILLSPAD06; typedef int SKILLSPAD07; typedef int SKILLSPAD08; typedef int SKILLSPAD09; typedef int SKILLSPAD10; typedef int SKILLSPAD11; typedef int SKILLSPAD12; typedef int SKILLSPAD13; typedef int SKILLSPAD14; typedef int SKILLSPAD15; typedef int SKILLSPAD16; typedef int SKILLSPAD17; typedef int SKILLSPAD18; typedef int SKILLSPAD19; typedef int SKILLSPAD20; typedef int SKILLSPAD21; typedef int SKILLSPAD22; typedef int SKILLSPAD23; typedef int SKILLSPAD24; typedef int SKILLSPAD25; typedef int SKILLSPAD26; typedef int SKILLSPAD27; typedef int SKILLSPAD28;
+typedef int SKILLSPAD01; typedef int SKILLSPAD02; typedef int SKILLSPAD03; typedef int SKILLSPAD04; typedef int SKILLSPAD05; typedef int SKILLSPAD06; typedef int SKILLSPAD07; typedef int SKILLSPAD08; typedef int SKILLSPAD09; typedef int SKILLSPAD10; typedef int SKILLSPAD11; typedef int SKILLSPAD12; typedef int SKILLSPAD13;
 enum { NUM_COMMON_SKILLS = 6 };
 enum { NUM_SKILL_CLASSES = 7 };
 #define SKILLPAGE_LIGHTNING		2

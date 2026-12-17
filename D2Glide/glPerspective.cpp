@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Glide\\Src\\glPerspective.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Glide\\Src\\glPerspective.cpp"
 #include "glCore.h"
 #include "StormImports.h"
 #include "D2GlideImports.h"

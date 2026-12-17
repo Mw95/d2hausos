@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\Player\\PlrTrade.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\Player\\PlrTrade.cpp"
 #include <windows.h>
 #include "../D2game.h"
 #include "D2Macros.h"

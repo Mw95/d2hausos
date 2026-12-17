@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Direct3D\\Src\\d3dCore.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Direct3D\\Src\\d3dCore.cpp"
 #include "d3dCore.h"
 #include "d3dCaches.h"
 #include "StormImports.h"

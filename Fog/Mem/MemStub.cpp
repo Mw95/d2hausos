@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\Fog\\Src\\Mem\\MemStub.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\Fog\\Src\\Mem\\MemStub.cpp"
 #include "FogLocal.h"
 #include "Mem/mem.h"
 

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Gdi\\Src\\D2Gdi.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Gdi\\Src\\D2Gdi.cpp"
 #include "gdiCore.h"
 
 BOOL WINAPI GdiAlwaysTrue(void);

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Cmp\\SRC\\Tilecmp.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Cmp\\SRC\\Tilecmp.cpp"
 #include "D2Cmp.h"
 #include "D2Macros.h"
 #line 12

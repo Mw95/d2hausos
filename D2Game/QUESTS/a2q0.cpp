@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\QUESTS\\a2q0.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\QUESTS\\a2q0.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../PLAYER/PlrIntro.h"
@@ -134,6 +134,11 @@ void __fastcall A2Q0IntroTalk(QUEST *pQuest  , QUESTPARAM *pqParam )
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 1);
 	else
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 0);
+}
+
+BYTE __fastcall A2Q0IntroActive(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer  , void *pPlayerRecord)
+{
+	return FALSE;
 }
 
 void __fastcall A2Q0Init(QUEST *pQuest  )

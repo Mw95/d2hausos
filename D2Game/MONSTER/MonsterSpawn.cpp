@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\MONSTER\\MonsterSpawn.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\MONSTER\\MonsterSpawn.cpp"
 
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -975,9 +975,10 @@ UNIT * __fastcall MonsterSpawnAround(MONSPAWNCTX *ptCtx)
 	int nRing;
 	int nRings;
 	int nSide;
-	int nSteps;
 	int nX;
 	int nY;
+	int nTileX;
+	int nTileY;
 	int nDX;
 	int nDY;
 	int nOffX;
@@ -1069,16 +1070,16 @@ UNIT * __fastcall MonsterSpawnAround(MONSPAWNCTX *ptCtx)
 				ptTile = &ptTiles[dwTile];
 				if (ptTile->pTile && D2CMPTileGetFlags(ptTile->pTile) & 2)
 				{
-					nX = (ptTile->nX + atRoomRects[1].nX) * 5 + 3;
-					nY = (ptTile->nY + atRoomRects[1].nY) * 5 + 3;
-					if (!D2CommonCollisnTestPoint(hRoom, nX, nY, 256))
+					nTileX = (ptTile->nX + atRoomRects[1].nX) * 5 + 3;
+					nTileY = (ptTile->nY + atRoomRects[1].nY) * 5 + 3;
+					if (!D2CommonCollisnTestPoint(hRoom, nTileX, nTileY, 256))
 					{
 						for (i = 0; i < 4; i++)
 						{
-							if (!D2CommonCollisnTestSize(hRoom, nX + sgatSpawnOffsets[i].x, nY + sgatSpawnOffsets[i].y, 2, 7177))
+							if (!D2CommonCollisnTestSize(hRoom, nTileX + sgatSpawnOffsets[i].x, nTileY + sgatSpawnOffsets[i].y, 2, 7177))
 							{
-								nFoundX = nX;
-								nFoundY = nY;
+								nFoundX = nTileX;
+								nFoundY = nTileY;
 								goto lFound;
 							}
 						}
@@ -1118,13 +1119,14 @@ lFound:
 			nX += nOffX;
 			nY += nOffY;
 			nMinX = ptCtx->nX - nRing;
+			nMaxY = ptCtx->nY - nRing;
 			nMaxX = nMinX + nSide;
-			nMaxY = ptCtx->nY - nRing + nSide;
+			nMaxY += nSide;
 			nMinY = ptCtx->nY - nRing;
-			nSteps = nSide * 4;
-			if (!nSteps)
-				nSteps = 1;
-			for (; nSteps > 0; nSteps--)
+			i = nSide * 4;
+			if (!i)
+				i = 1;
+			for (; i > 0; i--)
 			{
 				if (nX == nMinX && nY == nMinY)
 				{

@@ -1,5 +1,5 @@
 #include "../D2game.h"
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\QUESTS\\a2q3.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\QUESTS\\a2q3.cpp"
 #include "D2Macros.h"
 #include "../GAME/Clients.h"
 #include "../GAME/SCmd.h"
@@ -297,11 +297,6 @@ BOOL __fastcall A2Q2CountBox(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	if (pQuest)
 		((A2Q2RECORD *)pQuest->pQuestRecord)->nDropCount++;
 	return FALSE;
-}
-
-extern void __fastcall A2Q3Nothing(GAME *ptGame, UNIT *hUnit);
-__inline void __fastcall A2Q3Nothing(GAME *ptGame  , UNIT *hUnit )
-{
 }
 
 void __fastcall A2Q3PartyCredit(GAME *ptGame  , UNIT *hUnit , void *pArg)

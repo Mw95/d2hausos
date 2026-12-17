@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\Logging\\ProfCore.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\Logging\\ProfCore.cpp"
 #include "../D2Common.h"
 #include "D2Common.imports.h"
 #include "D2Macros.h"
@@ -47,10 +47,10 @@ void __fastcall ProfDump(void)
 	int i;
 
 	QueryPerformanceFrequency(&tFreq);
-	LoggingWrite(1, 2, 1, 524288, "C:\\D2\\Source\\D2Common\\Logging\\ProfCore.cpp", 78, "PROFILING DUMP FREQUENCY %d:\n", (int)tFreq.LowPart, (int)tFreq.HighPart);
+	LoggingWrite(1, 2, 1, 524288, "C:\\Projects\\D2106\\Source\\D2Common\\Logging\\ProfCore.cpp", 78, "PROFILING DUMP FREQUENCY %d:\n", (int)tFreq.LowPart, (int)tFreq.HighPart);
 	for (i = 0; i < NUM_PROF_ZONES; i++)
 	{
-		LoggingWrite(1, 2, 1, 524288, "C:\\D2\\Source\\D2Common\\Logging\\ProfCore.cpp", 84, "FUNCTION: %30s, TIME %12d, COUNT %5d", sgatProfZones[i].szName, (int)sgatProfZones[i].qwTime, sgatProfZones[i].nCount);
+		LoggingWrite(1, 2, 1, 524288, "C:\\Projects\\D2106\\Source\\D2Common\\Logging\\ProfCore.cpp", 84, "FUNCTION: %30s, TIME %12d, COUNT %5d", sgatProfZones[i].szName, (int)sgatProfZones[i].qwTime, sgatProfZones[i].nCount);
 	}
 }
 
@@ -60,10 +60,10 @@ void __fastcall ProfDumpAndReset(void)
 	int i;
 
 	QueryPerformanceFrequency(&tFreq);
-	LoggingWrite(1, 2, 1, 524288, "C:\\D2\\Source\\D2Common\\Logging\\ProfCore.cpp", 78, "PROFILING DUMP FREQUENCY %d:\n", (int)tFreq.LowPart, (int)tFreq.HighPart);
+	LoggingWrite(1, 2, 1, 524288, "C:\\Projects\\D2106\\Source\\D2Common\\Logging\\ProfCore.cpp", 78, "PROFILING DUMP FREQUENCY %d:\n", (int)tFreq.LowPart, (int)tFreq.HighPart);
 	for (i = 0; i < NUM_PROF_ZONES; i++)
 	{
-		LoggingWrite(1, 2, 1, 524288, "C:\\D2\\Source\\D2Common\\Logging\\ProfCore.cpp", 84, "FUNCTION: %30s, TIME %12d, COUNT %5d", sgatProfZones[i].szName, (int)sgatProfZones[i].qwTime, sgatProfZones[i].nCount);
+		LoggingWrite(1, 2, 1, 524288, "C:\\Projects\\D2106\\Source\\D2Common\\Logging\\ProfCore.cpp", 84, "FUNCTION: %30s, TIME %12d, COUNT %5d", sgatProfZones[i].szName, (int)sgatProfZones[i].qwTime, sgatProfZones[i].nCount);
 	}
 	for (i = 0; i < NUM_PROF_ZONES; i++)
 	{

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\UNITS\\UnitRoom.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\UNITS\\UnitRoom.cpp"
 #define D2_FOG_ASSERT_PROTOTYPE
 #include "../D2Common.h"
 #include "../D2CommonImports.h"

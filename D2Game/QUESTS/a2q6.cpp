@@ -1,5 +1,5 @@
 #include "../D2game.h"
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\QUESTS\\a2q6.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\QUESTS\\a2q6.cpp"
 #include "D2Macros.h"
 #include "../GAME/Clients.h"
 #include "../GAME/Event.h"
@@ -316,11 +316,6 @@ void __fastcall A2Q6Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 	if ((DWORD)nTable >= 8)
 		return;
 	QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, nTable);
-}
-
-void __fastcall A2Q5PlayerDone(QUEST *pQuest, QUESTPARAM *pqParam)
-{
-	QuestsPlayerDone(pQuest, pqParam);
 }
 
 void __fastcall A2Q6Activate(QUEST *pQuest  , QUESTPARAM *pqParam )

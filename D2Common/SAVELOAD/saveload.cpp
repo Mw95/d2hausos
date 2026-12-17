@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\SaveLoad\\saveload.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\SaveLoad\\saveload.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
@@ -432,8 +432,6 @@ int __stdcall ItemSaveUnpack(PTITEMSAVE ptItemSave, BYTE *pbBuffer)
 			ptItemSave->bPage = (BYTE)FogBitManipReadUnsigned(&tBuffer, 8);
 		}
 		ptItemSave->nId = D2CommonItemTblsFindItemIndexByCode(ptItemSave->dwItemCode);
-		if (ptItemSave->nId == -1)
-			return 0;
 		return FogBitManipGetBytesUsed(&tBuffer);
 	}
 	ptItemSave->wVersion = 0;

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Multi\\Src\\D2MultiMisc.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Multi\\Src\\D2MultiMisc.cpp"
 #include "D2Multi.h"
 
 static HINSTANCE sghInstance = 0;

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Client\\UI\\automap.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\UI\\automap.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 #include "DataTbls.h"
@@ -623,7 +623,7 @@ static inline void __fastcall UIAutomapWriteTreeCells(AUTOMAPCELL *ptCell)
 	UIAutomapWriteTreeCells(ptCell->ptMore);
 }
 
-extern void UIAutomapLoadCell(short sCelNum, short sPixelX, short sPixelY, AUTOMAPCELL **ppRoot);   __inline void UIAutomapLoadCell(short sCelNum, short sPixelX, short sPixelY, AUTOMAPCELL **ppRoot)
+static inline void UIAutomapLoadCell(short sCelNum, short sPixelX, short sPixelY, AUTOMAPCELL **ppRoot)
 {
 	AUTOMAPCELL *ptCell;
 

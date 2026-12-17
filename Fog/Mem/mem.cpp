@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\Fog\\Src\\Mem\\mem.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\Fog\\Src\\Mem\\mem.cpp"
 #include "FogLocal.h"
 #include <stdlib.h>
 #include <stdio.h>
@@ -177,7 +177,7 @@ extern __inline void * __fastcall MemLargeAlloc(D2POOLSYSTEM *ptPoolSystem, int 
 	return pHdr + 1;
 }
 
-void __fastcall MemLargeFree(D2POOLSYSTEM *ptPoolSystem, void *pMemory, const char *pszFile, int nLine)
+extern __inline void __fastcall MemLargeFree(D2POOLSYSTEM *ptPoolSystem, void *pMemory, const char *pszFile, int nLine)
 {
 	D2POOLLARGEHDR *pPrev;
 	D2POOLLARGEHDR *pHdr;
@@ -229,11 +229,7 @@ void * __fastcall MemLargeRealloc(D2POOLSYSTEM *ptPoolSystem, void *pMemory, int
 				pPrev->pNext = pHdr->pNext;
 			pHdr = (D2POOLLARGEHDR *)realloc(pMemory, nSize + sizeof(D2POOLLARGEHDR));
 			if (!pHdr)
-			{
-#line 1014
-				FOG_LEAVE_CRITICAL_SECTION(&ptPoolSystem->tLock);
-				return NULL;
-			}
+				break;
 			nHash = MemLargeHash(pHdr);
 			pHdr->pNext = ptPoolSystem->ptLargeBlocks[nHash];
 			ptPoolSystem->ptLargeBlocks[nHash] = pHdr;
@@ -549,7 +545,7 @@ extern __inline D2POOLBLOCK *MemPoolTreeFind(D2POOLSYSTEM *ptPoolSystem, BYTE *p
 	return pPoolBlock;
 }
 
-extern __inline void __fastcall MemPoolBlockToHead(D2POOLSYSTEM *ptPoolSystem, D2POOL *pPool, D2POOLBLOCK *pPoolBlock)
+static __inline void __fastcall MemPoolBlockToHead(D2POOLSYSTEM *ptPoolSystem, D2POOL *pPool, D2POOLBLOCK *pPoolBlock)
 {
 	if (pPoolBlock->ptPrev && pPoolBlock->ptPrev->nUsedElements >= pPool->nMemBlocksPerPool)
 	{

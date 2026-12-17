@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\ITEMS\\ItemMode.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\ITEMS\\ItemMode.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Clients.h"
@@ -3346,7 +3346,8 @@ BOOL __fastcall ITEMSModeEquipFromGrid(GAME *ptGame, UNIT *hUnit, DWORD dwItemId
 	return FALSE;
 }
 
-void __fastcall ITEMSModeEventExpire(GAME *ptGame, UNIT *hUnit)
+extern void __fastcall ITEMSModeEventExpireI(GAME *ptGame, UNIT *hUnit);
+__inline void __fastcall ITEMSModeEventExpireI(GAME *ptGame, UNIT *hUnit)
 {
 	D2CommonStatsUnitExpireLists(hUnit, ptGame->nFrame);
 }

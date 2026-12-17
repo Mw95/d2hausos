@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\MISSILES\\MissMode.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\MISSILES\\MissMode.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Event.h"
@@ -1365,11 +1365,6 @@ int __fastcall MissModeModeGrimWard(GAME *ptGame, UNIT *hMissile)
 	return MissModeModeDefault(ptGame, hMissile);
 }
 
-BOOL __fastcall ObjectThemeNone(GAME *ptGame, GAMEROOM *hRoom, GAMERECT *ptRect)
-{
-	return TRUE;
-}
-
 int __fastcall MissModeHitGrimWardScare(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
 {
 	UNIT *hWard;
@@ -2239,11 +2234,6 @@ int __fastcall MissModeModeRadamentDeath(GAME *ptGame, UNIT *hMissile)
 	return MissModeModeDefault(ptGame, hMissile);
 }
 
-void __fastcall MissModeRadamentDeathFirst(GAME *ptGame, UNIT *hMissile, UNIT *hUnit, DWORD dwArg, DWORD dwUnused)
-{
-	SkillsRedemptionAffect(ptGame, hMissile, hUnit, (int)dwArg, 0);
-}
-
 void __fastcall MissModeRadamentDeathLast(GAME *ptGame, UNIT *hMissile, UNIT *hUnit, DWORD dwArg, DWORD dwUnused)
 {
 	SkillsRedemptionAffect(ptGame, hMissile, hUnit, (int)dwArg, 1);
@@ -2529,6 +2519,11 @@ Done:
 lOne:
 	return 1;
 
+}
+
+void __fastcall PlrMsgStateEnd(UNIT *hUnit, DWORD dwState)
+{
+	D2CommonStatsUnitSetActiveStateBit(hUnit, dwState, 0);
 }
 
 void __fastcall MissModeRun(GAME *ptGame, UNIT *hMissile, int eEventType)

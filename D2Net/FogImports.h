@@ -3,7 +3,6 @@
 #include <windows.h>
 
 extern "C" DWORD __fastcall FogOrdinal10014(DWORD);
-extern "C" void __fastcall FogOrdinal10188(DWORD, DWORD);
 extern "C" DWORD __fastcall FogOrdinal10216(DWORD, DWORD);
 extern "C" int __fastcall FogOrdinal10217(DWORD, DWORD, DWORD, DWORD);
 extern "C" int __fastcall FogOrdinal10218(DWORD, DWORD, DWORD, DWORD);
@@ -38,9 +37,7 @@ extern "C" DWORD __stdcall FogOrdinal10157(DWORD);
 extern "C" DWORD __stdcall FogOrdinal10165(DWORD);
 extern "C" DWORD __stdcall FogOrdinal10166(DWORD, DWORD);
 
-#define FogEnterCriticalSection(ptLock, nLine) \
-	FogOrdinal10188((DWORD)(ptLock), (DWORD)(nLine))
-#define FOG_ENTER_CRITICAL_SECTION(ptLock) FogEnterCriticalSection(ptLock, __LINE__)
+#define FOG_ENTER_CRITICAL_SECTION(ptLock) EnterCriticalSection(ptLock)
 
 #define FogHuffmanTally(pbData, nSize) \
 	FogOrdinal10216((DWORD)(pbData), (DWORD)(nSize))

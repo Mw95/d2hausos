@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Launch\\Src\\MainMenus.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Launch\\Src\\MainMenus.cpp"
 #include "D2Launch.h"
 #include "D2Macros.h"
 

@@ -1,5 +1,5 @@
 #include <stdarg.h>
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Client\\UI\\inv.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\UI\\inv.cpp"
 #include "D2Client.h"
 #include "DataTbls.h"
 #include "D2Macros.h"

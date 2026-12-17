@@ -5,7 +5,7 @@
 #include "StormImports.h"
 
 extern "C" DWORD __stdcall StormOrdinal426(DWORD, DWORD, DWORD, DWORD);
-extern "C" void __fastcall FogOrdinal10208(DWORD dwThreadId, HANDLE hThread);
+extern "C" void __fastcall FogOrdinal10208(DWORD dwThreadId, HANDLE hThread, int nValue);
 #define FogThreadNotify FogOrdinal10208
 extern "C" void __fastcall FogOrdinal10209(DWORD dwValue);
 #define FogThreadEnd FogOrdinal10209

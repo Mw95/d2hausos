@@ -1,5 +1,5 @@
 #include "../D2game.h"
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\SKILLS\\SkillSor.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\SKILLS\\SkillSor.cpp"
 #include "D2Macros.h"
 #include "../AI/AiGeneral.h"
 #include "../AI/AiThink.h"

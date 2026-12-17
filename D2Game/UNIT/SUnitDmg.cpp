@@ -1,5 +1,5 @@
 #include "../D2game.h"
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\UNIT\\SUnitDmg.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\UNIT\\SUnitDmg.cpp"
 #include "D2Macros.h"
 #include "../DEBUG/Debug.h"
 #include "../GAME/Event.h"
@@ -737,6 +737,16 @@ void __fastcall SUnitDmgChill(UNIT *hAttacker, UNIT *hTarget, int nLength)
 		D2CommonStatsUnitSetActiveStateBit(hTarget, STATE_6B, 1);
 	else
 		D2CommonStatsUnitSetActiveStateBit(hTarget, STATE_6B, 0);
+}
+
+void __fastcall SkillsHolyFreezeEnd(UNIT *hUnit, DWORD dwState)
+{
+	if (SUnitIsDead(hUnit) && D2CommonStatsUnitTestStateKept(hUnit, dwState))
+		return;
+	D2CommonStatsUnitSetActiveStateBit(hUnit, dwState, 0);
+	if (!SUnitIsDead(hUnit))
+		D2CommonStatsUnitSetActiveStateBit(hUnit, STATE_6B, 0);
+	D2CommonUnitUpdateAnimRate(hUnit);
 }
 
 void __fastcall SUnitDmgLeech(UNIT *hAttacker, UNIT *hTarget, int nLife, DAMAGE *ptDamage)

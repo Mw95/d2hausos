@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Client\\CORE\\WNDPROC.CPP"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\CORE\\WNDPROC.CPP"
 #include "D2Client.h"
 #include "D2Macros.h"
 

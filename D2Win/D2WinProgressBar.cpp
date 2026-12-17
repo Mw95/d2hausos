@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Win\\Src\\D2WinProgressBar.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Win\\Src\\D2WinProgressBar.cpp"
 #include "D2Win.h"
 #include "D2Macros.h"
 

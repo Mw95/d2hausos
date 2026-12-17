@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Client\\Skills\\SkillsNec.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\Skills\\SkillsNec.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 
@@ -494,7 +494,7 @@ static BOOL __fastcall SkillsNecOnReviveStart(UNIT *ptUnit, int nLevel)
 		SoundInstCreateOrReuse(1899, ptMissile, 0, 0, 0);
 	return TRUE;
 }
-void __fastcall SkillsNecUnusedSortRow(int nA, int nB) { UnitSndChangeMode((UNIT *)(nA * nB + nA / 3 - nB * 5), nA ^ nB); }
+
 void __fastcall SkillsNecOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
 {
 	DWORD hSkill;

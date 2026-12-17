@@ -1,10 +1,10 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\DATATBLS\\TokTbls.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DATATBLS\\TokTbls.cpp"
 #include "../D2Common.h"
 #include "D2Common.imports.h"
 #include "D2Macros.h"
 #include "DataTbls.h"
 #include <stddef.h>
-extern int gnTokTblsSymPad0; extern int gnTokTblsSymPad1; extern int gnTokTblsSymPad2; extern int gnTokTblsSymPad3; extern int gnTokTblsSymPad4; extern int gnTokTblsSymPad5; extern int gnTokTblsSymPad6; extern int gnTokTblsSymPad7; extern int gnTokTblsSymPad8; extern int gnTokTblsSymPad9; extern int gnTokTblsSymPad10; extern int gnTokTblsSymPad11; extern int gnTokTblsSymPad12; extern int gnTokTblsSymPad13; extern int gnTokTblsSymPad14;
+
 struct TOKENDATATBLDESC
 {
 	int nSize;

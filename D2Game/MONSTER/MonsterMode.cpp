@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\MONSTER\\MonsterMode.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\MONSTER\\MonsterMode.cpp"
 #include <stddef.h>
 #include "../D2game.h"
 #include "../AI/AiThink.h"
@@ -1197,10 +1197,6 @@ int __fastcall MonsterModeUpdateSkillThree(GAME *ptGame, UNIT *hUnit)
 	return 1;
 }
 
-void __fastcall A2Q2UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
-{
-}
-
 BOOL __fastcall MonsterModeStartSkillFour(GAME *ptGame, MONMODECHANGE *ptReq)
 {
 	UNIT *hUnit;
@@ -1777,6 +1773,11 @@ void __stdcall MonsterModeInit(UNIT *hUnit, int eMode  , MONMODECHANGE *ptReq)
 	if (MonsterModeMoves(hUnit, eMode))
 		bPathType = 101;
 	ptReq->bPathType = bPathType;
+}
+
+void __fastcall ITEMSModeEventExpire(GAME *ptGame, UNIT *hUnit)
+{
+	D2CommonStatsUnitExpireLists(hUnit, ptGame->nFrame);
 }
 
 void __fastcall PlrModeEventChat(GAME *ptGame, UNIT *hPlayer)

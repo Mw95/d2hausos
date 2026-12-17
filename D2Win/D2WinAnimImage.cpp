@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Win\\D2WinAnimImage.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Win\\D2WinAnimImage.cpp"
 #include "D2Win.h"
 #include "D2Macros.h"
 

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\MONSTER\\Monster.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\MONSTER\\Monster.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Event.h"
@@ -50,11 +50,6 @@ void __fastcall MonsterFreeRegionRef(GAME *ptGame, MONSTERREGIONREF *ptRef)
 void __fastcall MonsterRegionRefSetPrevMode(MONSTERREGIONREF *ptRef, DWORD dwValue)
 {
 	ptRef->dwPrevMode = dwValue;
-}
-
-int __fastcall AiGetKind(AIRECORDHEAD *ptRecord)
-{
-	return ptRecord->field_00;
 }
 
 void __fastcall MonsterRegionRefSetLevel(MONSTERREGIONREF *ptRef, DWORD dwLevelId)
@@ -143,11 +138,6 @@ static void MonsterSetupStats(GAME *ptGame, GAMEROOM *hRoom, MONPOPSLOT *ptSlot,
 		hUnit->dwFlags0 |= 4;
 	if (ptStats->bPetIgnore)
 		hUnit->dwFlags0 |= 1073741824;
-}
-
-DWORD __fastcall MonsterRegionRefGetLevel(void *ptRef)
-{
-	return ((MONSTERREGIONREF *)ptRef)->dwLevelId;
 }
 
 void __fastcall AiRecordSetFlags(AIRECORDHEAD *ptRecord, WORD wMask, BOOL bSet)

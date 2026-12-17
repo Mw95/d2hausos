@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\Fog\\Src\\Gamma.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\Fog\\Src\\Gamma.cpp"
 #include "FogLocal.h"
 #include <math.h>
 #include "D2Macros.h"
@@ -46,8 +46,4 @@ void __fastcall FogGammaBuildRamp(int nGammaValue, void *pGammaTable, double flP
 			break;
 		}
 	}
-}
-
-void __fastcall QServerNoteThread(DWORD dwThreadId, HANDLE hThread)
-{
 }

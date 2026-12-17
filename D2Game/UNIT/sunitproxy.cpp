@@ -1,5 +1,5 @@
 #include "../D2game.h"
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\UNIT\\sunitproxy.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\UNIT\\sunitproxy.cpp"
 #include "D2Macros.h"
 #include "../INVENTORY/InvMode.h"
 #include "../ITEMS/Items.h"
@@ -77,6 +77,10 @@ static void SUnitProxyFreeItems(GAME *ptGame, void *hInventory)
 		D2CommonINVENTORYNodeGetCategory(hNode);
 		SUnitFree(ptGame, hItem);
 	}
+}
+
+void __fastcall A2Q3Nothing(GAME *ptGame, UNIT *hUnit)
+{
 }
 
 NPCPROXY *__fastcall SUnitProxyFindNpc(GAME *ptGame, DWORD mc  , int *pnIndex )

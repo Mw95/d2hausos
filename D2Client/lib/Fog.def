@@ -64,6 +64,7 @@ EXPORTS
     FogOrdinal10201@8 @10201 NONAME
     FogOrdinal10202@4 @10202 NONAME
     FogOrdinal10203@4 @10203 NONAME
+    ; 1.06 Fog named exports (not imported; they set the hints of the names behind them, q106i)
     BitBufferByteAlign
     ExcelIndexAddStr
     ExcelIndexGetCodeFromIndex

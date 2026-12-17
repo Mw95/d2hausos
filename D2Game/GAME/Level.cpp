@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\GAME\\Level.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\GAME\\Level.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "Arena.h"

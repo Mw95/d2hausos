@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\GAME\\SCmd.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\GAME\\SCmd.cpp"
 #include <string.h>
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -1380,8 +1380,7 @@ static inline BOOL SCmdPetLifeChanged(UNIT *hPlayer, UNIT *hUnit, int nLife)
 	return SCmdLifeChanged(ptTrack, nLife);
 }
 
-extern BOOL SCmdUnitLifeChanged(CLIENT *ptClient, UNIT *hUnit, int nLife, int nLevelId);
-__inline BOOL SCmdUnitLifeChanged(CLIENT *ptClient, UNIT *hUnit, int nLife, int nLevelId)
+static __inline BOOL SCmdUnitLifeChanged(CLIENT *ptClient, UNIT *hUnit, int nLife, int nLevelId)
 {
 	UNIT *hPlayer;
 	MONSTERDATA *ptMonsterData;

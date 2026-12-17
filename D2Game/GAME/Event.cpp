@@ -1,5 +1,5 @@
 #include "../D2game.h"
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\GAME\\Event.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\GAME\\Event.cpp"
 #include "D2Macros.h"
 #include <stdio.h>
 #define D2_EVENT_CPP
@@ -145,7 +145,7 @@ void __fastcall ClientGetTokenResult(CLIENT *ptClient, DWORD *pdwOut)
 CLIENTSENTSTATS * __fastcall ClientGetSentStats(CLIENT *hClient)
 {
 #undef D2_THIS_FILE
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\GAME\\Clients.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\GAME\\Clients.cpp"
 #line 2305
 	D2ASSERT(hClient);
 	return &hClient->tSent;
@@ -170,7 +170,7 @@ __inline BOOL __fastcall ClientLongMovesFull(GAME *ptGame, UNIT *hUnit)
 	return TRUE;
 }
 #undef D2_THIS_FILE
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\GAME\\Event.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\GAME\\Event.cpp"
 
 static inline void EventHeaderInit(EVENTHEADER *ptHeaderNew  )
 {

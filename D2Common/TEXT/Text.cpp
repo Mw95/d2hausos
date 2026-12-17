@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\Text\\Text.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\Text\\Text.cpp"
 #include "../D2Common.h"
 #include "D2Common.imports.h"
 #include "D2Macros.h"

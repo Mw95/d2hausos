@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\Fog\\Src\\QServer\\QServerNT.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\Fog\\Src\\QServer\\QServerNT.cpp"
 #include "FogLocal.h"
 #include <winsock.h>
 #include "QServer.h"
@@ -37,7 +37,7 @@ SOCKET __fastcall QServerNTAddPort(QSERVER *ptServer, u_short nPort)
 	hPort = CreateIoCompletionPort(INVALID_HANDLE_VALUE, NULL, 0, 0);
 #line 76
 	D2ASSERT(hPort);
-#line 133
+#line 136
 	hSocket = socket(AF_INET, SOCK_STREAM, 0);
 	if (hSocket == INVALID_SOCKET)
 	{
@@ -72,21 +72,21 @@ SOCKET __fastcall QServerNTAddPort(QSERVER *ptServer, u_short nPort)
 	ptServer->adwConnectionValues[nConnection] = 1;
 #line 151
 	ptArg = (QSTHREADARG *)D2ALLOC2(sizeof(QSTHREADARG));
-#line 208
+#line 211
 	ptArg->ptServer = ptServer;
 	ptArg->nConnection = nConnection;
 	ptServer->ahThreads[nConnection] = CreateThread(NULL, 0, QServerNTAcceptThread, ptArg, 0, &ptServer->adwThreadIds[nConnection]);
-	QServerNoteThread(ptServer->adwThreadIds[nConnection], ptServer->ahThreads[nConnection]);
+	QServerNoteThread(ptServer->adwThreadIds[nConnection], ptServer->ahThreads[nConnection], TRUE);
 	ErrorManagerLog("Created Thread ID: %04x for NetServer", ptServer->adwThreadIds[nConnection]);
 	if (ptServer->readInThread)
 	{
-#line 168
+#line 169
 		ptArg = (QSTHREADARG *)D2ALLOC2(sizeof(QSTHREADARG));
-#line 225
+#line 228
 		ptArg->ptServer = ptServer;
 		ptArg->nConnection = nConnection;
 		ptServer->ahReadThreads[nConnection] = CreateThread(NULL, 0, QServerNTReadThread, ptArg, 0, &ptServer->adwReadThreadIds[nConnection]);
-		QServerNoteThread(ptServer->adwReadThreadIds[nConnection], ptServer->ahReadThreads[nConnection]);
+		QServerNoteThread(ptServer->adwReadThreadIds[nConnection], ptServer->ahReadThreads[nConnection], TRUE);
 		ErrorManagerLog("Created Thread ID: %04x for Read", ptServer->adwReadThreadIds[nConnection]);
 	}
 	return hSocket;
@@ -98,9 +98,9 @@ void __fastcall QServerNTStop(QSERVER *ptServer)
 	int nHandles;
 	int i;
 
-#line 198
+#line 201
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 241
+#line 244
 	nHandles = 0;
 	for (i = 0; i < QSERVER_CONNECTIONS; i++)
 	{
@@ -151,7 +151,7 @@ static DWORD __stdcall QServerNTAcceptThread(void *pContext)
 	ptArg = (QSTHREADARG *)pContext;
 	ptServer = ptArg->ptServer;
 	nConnection = ptArg->nConnection;
-#line 254
+#line 256
 	D2FREE2(ptArg);
 	ErrorManagerLog("Started sAcceptThread:conn=%d socket=%d", nConnection, ptServer->ahListenSockets[nConnection]);
 	tNext.HighPart = GetTickCount();
@@ -159,7 +159,7 @@ static DWORD __stdcall QServerNTAcceptThread(void *pContext)
 	{
 		if (ptServer->afStopThread[nConnection])
 		{
-#line 271
+#line 275
 			FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
 			ptServer->afStopThread[nConnection] = FALSE;
 			LeaveCriticalSection(&ptServer->tLock);
@@ -195,7 +195,7 @@ static DWORD __stdcall QServerNTAcceptThread(void *pContext)
 				SetThreadPriority(ptServer->ahThreads[nConnection], nPriority);
 			QServerNTAccept(ptServer, nConnection);
 			QueryPerformanceCounter(&qwEnd);
-#line 336
+#line 340
 			FOG_ENTER_CRITICAL_SECTION(&ptServer->tStatsLock);
 			*(__int64 *)ptServer->atStats[nConnection].adwAcceptTime += qwEnd.QuadPart - qwStart.QuadPart;
 			pqwStamps = (__int64 *)ptServer->atStats[nConnection].adwStamps;
@@ -221,9 +221,9 @@ BOOL __fastcall QServerNTSend(QSERVER *ptServer, QSCLIENT *ptClient, const BYTE 
 	int nClientId;
 	int nSent;
 
-#line 493
+#line 496
 	FOG_ENTER_CRITICAL_SECTION(&ptClient->tLock);
-#line 284
+#line 287
 	ptClient->dwWriteTime = AsyncDataGetTime();
 	if (ptClient->ptSendQueue)
 		QServerNTQueue(ptClient, pbData, dwBytes);
@@ -232,9 +232,9 @@ BOOL __fastcall QServerNTSend(QSERVER *ptServer, QSCLIENT *ptClient, const BYTE 
 		if (ptClient->hSocket == INVALID_SOCKET)
 		{
 			nClientId = ptClient->clientID;
-#line 524
+#line 527
 			FOG_LEAVE_CRITICAL_SECTION(&ptClient->tLock);
-#line 525
+#line 528
 			QServerCloseClient(ptServer, nClientId, D2_THIS_FILE, __LINE__);
 			QServerClientRelease(ptServer, ptClient);
 			return FALSE;
@@ -245,9 +245,9 @@ BOOL __fastcall QServerNTSend(QSERVER *ptServer, QSCLIENT *ptClient, const BYTE 
 			if (WSAGetLastError() != WSAEWOULDBLOCK)
 			{
 				nClientId = ptClient->clientID;
-#line 541
+#line 544
 				FOG_LEAVE_CRITICAL_SECTION(&ptClient->tLock);
-#line 545
+#line 548
 				QServerCloseClient(ptServer, nClientId, D2_THIS_FILE, __LINE__);
 				return FALSE;
 			}
@@ -259,9 +259,9 @@ BOOL __fastcall QServerNTSend(QSERVER *ptServer, QSCLIENT *ptClient, const BYTE 
 			QServerNTWrite(ptServer, ptClient);
 		}
 	}
-#line 596
+#line 599
 	FOG_LEAVE_CRITICAL_SECTION(&ptClient->tLock);
-#line 557
+#line 560
 	return TRUE;
 }
 
@@ -274,11 +274,11 @@ static DWORD __stdcall QServerNTReadThread(void *pContext)
 	ptArg = (QSTHREADARG *)pContext;
 	ptServer = ptArg->ptServer;
 	nConnection = ptArg->nConnection;
-#line 667
+#line 670
 	D2FREE2(ptArg);
-#line 668
+#line 671
 	D2ASSERT(ptServer->readInThread);
-#line 667
+#line 670
 	ErrorManagerLog("Started sReadThread:conn=%d", nConnection);
 	while (1)
 	{
@@ -286,9 +286,9 @@ static DWORD __stdcall QServerNTReadThread(void *pContext)
 			break;
 		QServerNTProcess(ptServer, nConnection, 50);
 	}
-#line 675
+#line 678
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 675
+#line 678
 	ptServer->afStopReadThread[nConnection] = FALSE;
 	LeaveCriticalSection(&ptServer->tLock);
 	QServerEndThread(0);
@@ -372,9 +372,9 @@ static BOOL __fastcall QServerNTProcess(QSERVER *ptServer, int nConnection, DWOR
 				QServerTrace("QSRV", "[NTRdQ]          0 bytes on client %d refcount=%d %s", ptClient->clientID, ptClient->lRefCount, pszType);
 				if (ptClient->hSocket != INVALID_SOCKET)
 				{
-#line 840
+#line 844
 					QServerCloseClient(ptServer, ptClient->clientID, D2_THIS_FILE, __LINE__);
-#line 839
+#line 843
 				}
 				if (ptClient->lRefCount != 1)
 					QServerTrace("REF", "GQCS2b client %d refcount=%d", ptClient->clientID, ptClient->lRefCount);
@@ -383,27 +383,27 @@ static BOOL __fastcall QServerNTProcess(QSERVER *ptServer, int nConnection, DWOR
 			else if (fWrite)
 			{
 				QServerNTRemoveFromQueue(ptClient);
-#line 865
+#line 869
 				FOG_ENTER_CRITICAL_SECTION(&ptClient->tLock);
-#line 848
+#line 852
 				if (!ptClient->fClosing)
 					QServerNTWrite(ptServer, ptClient);
-#line 871
+#line 875
 				FOG_LEAVE_CRITICAL_SECTION(&ptClient->tLock);
-#line 851
+#line 855
 				QServerClientRelease(ptServer, ptClient);
 			}
 			else if (fRead)
 			{
-#line 884
+#line 888
 				FOG_ENTER_CRITICAL_SECTION(&ptClient->tLock);
-#line 852
+#line 856
 				ptClient->readOverlappedTag &= ~4;
 				ptClient->nMsgBuffSize += dwBytes;
 				ptClient->dwReadTime = AsyncDataGetTime();
-#line 891
+#line 895
 				FOG_LEAVE_CRITICAL_SECTION(&ptClient->tLock);
-#line 856
+#line 860
 				QServerParse(ptServer, ptClient);
 				fResult = TRUE;
 				if (!ptClient->fClosing)
@@ -424,9 +424,9 @@ static BOOL __fastcall QServerNTProcess(QSERVER *ptServer, int nConnection, DWOR
 			QServerTrace("QSRV", "[NTRdQ]          I/O err %d on client %d refcount=%d", dwError, ptClient->clientID, ptClient->lRefCount);
 			if (ptClient->lRefCount <= 1)
 				QServerTrace("REF", "GQCS3 client %d refcount=%d", ptClient->clientID, ptClient->lRefCount);
-#line 934
+#line 938
 			QServerCloseClient(ptServer, ptClient->clientID, D2_THIS_FILE, __LINE__);
-#line 940
+#line 944
 			if (ptClient->lRefCount != 1)
 				QServerTrace("REF", "GQCS4 client %d refcount=%d", ptClient->clientID, ptClient->lRefCount);
 			QServerClientRelease(ptServer, ptClient);
@@ -435,9 +435,9 @@ static BOOL __fastcall QServerNTProcess(QSERVER *ptServer, int nConnection, DWOR
 		{
 			if (dwError == WAIT_TIMEOUT)
 				break;
-#line 945
+#line 949
 			D2ASSERT(0);
-#line 951
+#line 955
 		}
 		dwMilliseconds = 0;
 	}
@@ -452,7 +452,7 @@ static BOOL __fastcall QServerNTRead(QSERVER *ptServer, QSCLIENT *ptClient, BOOL
 	int nClientId;
 	BOOL fResult;
 
-#line 966
+#line 970
 	FOG_ENTER_CRITICAL_SECTION(&ptClient->tLock);
 	pbBuffer = ptClient->abMsgBuff + ptClient->nMsgBuffSize;
 	dwBuffLeft = READ_BUFFER_SIZE - ptClient->nMsgBuffSize;
@@ -462,23 +462,23 @@ static BOOL __fastcall QServerNTRead(QSERVER *ptServer, QSCLIENT *ptClient, BOOL
 			ErrorManagerLogTo("READ", "[sQSNTRead] dwBuffLeft <= 0");
 		if (ptClient->lRefCount != 1)
 			QServerTrace("REF", "QR1 client %d refcount=%d", ptClient->clientID, ptClient->lRefCount);
-#line 980
+#line 984
 		QServerCloseClient(ptServer, ptClient->clientID, D2_THIS_FILE, __LINE__);
-#line 982
+#line 986
 		FOG_LEAVE_CRITICAL_SECTION(&ptClient->tLock);
 		return FALSE;
 	}
-#line 988
+#line 992
 	D2ASSERT((ptClient->readOverlappedTag & 4) == 0);
 	ptClient->readOverlappedTag |= 4;
-#line 991
+#line 995
 	D2ASSERT(!ptClient->tReadOverlapped.hEvent);
 	if (ptClient->hSocket == INVALID_SOCKET)
 	{
 		if (fLog)
 			ErrorManagerLogTo("READ", "[sQSNTRead] client %d: ptClient->hSocket == INVALID_SOCKET", ptClient->clientID);
 		nClientId = ptClient->clientID;
-#line 1004
+#line 1008
 		FOG_LEAVE_CRITICAL_SECTION(&ptClient->tLock);
 		QServerCloseClient(ptServer, nClientId, D2_THIS_FILE, __LINE__);
 		QServerClientRelease(ptServer, ptClient);
@@ -494,7 +494,7 @@ static BOOL __fastcall QServerNTRead(QSERVER *ptServer, QSCLIENT *ptClient, BOOL
 	}
 	if (fResult)
 	{
-#line 1047
+#line 1051
 		FOG_LEAVE_CRITICAL_SECTION(&ptClient->tLock);
 		return fResult;
 	}
@@ -505,7 +505,7 @@ static BOOL __fastcall QServerNTRead(QSERVER *ptServer, QSCLIENT *ptClient, BOOL
 	QServerClientRelease(ptServer, ptClient);
 	if (ptClient->lRefCount != 1)
 		QServerTrace("REF", "QR3 client %d refcount=%d", ptClient->clientID, ptClient->lRefCount);
-#line 1041
+#line 1045
 	QServerCloseClient(ptServer, ptClient->clientID, D2_THIS_FILE, __LINE__);
 	return FALSE;
 }
@@ -515,7 +515,7 @@ static __inline void QServerNTQueue(QSCLIENT *ptClient, const BYTE *pbData, DWOR
 	QSSENDBUF *ptBuffer;
 	QSSENDBUF *ptTail;
 
-#line 1057
+#line 1061
 	ptBuffer = (QSSENDBUF *)D2ALLOC2(dwBytes + sizeof(QSSENDBUF));
 	memcpy(ptBuffer + 1, pbData, dwBytes);
 	ptBuffer->dwDataSize = dwBytes;
@@ -544,7 +544,7 @@ static __inline SOCKET QServerNTAccept(QSERVER *ptServer, int nConnection)
 	QueryPerformanceCounter((LARGE_INTEGER *)ptServer->atStats[nConnection].adwStamps[0]);
 	memset(&tAddress, 0, sizeof(tAddress));
 	nLength = sizeof(tAddress);
-#line 1115
+#line 1119
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tStatsLock);
 	ptServer->atStats[nConnection].dwAccepts++;
 	LeaveCriticalSection(&ptServer->tStatsLock);
@@ -552,7 +552,7 @@ static __inline SOCKET QServerNTAccept(QSERVER *ptServer, int nConnection)
 	QueryPerformanceCounter((LARGE_INTEGER *)ptServer->atStats[nConnection].adwStamps[1]);
 	if (hNewSocket == INVALID_SOCKET)
 	{
-#line 1127
+#line 1131
 		FOG_ENTER_CRITICAL_SECTION(&ptServer->tStatsLock);
 		ptServer->atStats[nConnection].dwAcceptErrors++;
 		LeaveCriticalSection(&ptServer->tStatsLock);
@@ -566,21 +566,21 @@ static __inline SOCKET QServerNTAccept(QSERVER *ptServer, int nConnection)
 	QueryPerformanceCounter((LARGE_INTEGER *)ptServer->atStats[nConnection].adwStamps[2]);
 	if (!nReason && QServerAddressFull(ptServer, &tAddress.sin_addr.s_addr))
 	{
-#line 1162
+#line 1166
 		QSBanByAddr(ptServer, &tAddress.sin_addr.s_addr, D2_THIS_FILE, __LINE__);
 		nReason = 2;
 	}
 	QueryPerformanceCounter((LARGE_INTEGER *)ptServer->atStats[nConnection].adwStamps[3]);
 	if (!nReason && !QServerAllowConnect(ptServer, &tAddress.sin_addr.s_addr) && !QServerIsFiltered(ptServer, tAddress.sin_addr))
 	{
-#line 1171
+#line 1175
 		QServerBlockAddress(ptServer, tAddress.sin_addr, D2_THIS_FILE, __LINE__);
 		nReason = 3;
 	}
 	QueryPerformanceCounter((LARGE_INTEGER *)ptServer->atStats[nConnection].adwStamps[4]);
 	if (nReason)
 	{
-#line 1178
+#line 1182
 		FOG_ENTER_CRITICAL_SECTION(&ptServer->tStatsLock);
 		ptServer->atStats[nConnection].dwRejects++;
 		LeaveCriticalSection(&ptServer->tStatsLock);
@@ -599,13 +599,13 @@ static __inline SOCKET QServerNTAccept(QSERVER *ptServer, int nConnection)
 	QueryPerformanceCounter((LARGE_INTEGER *)ptServer->atStats[nConnection].adwStamps[5]);
 	dwNonBlocking = 1;
 	ioctlsocket(hNewSocket, FIONBIO, &dwNonBlocking);
-#line 1209
+#line 1213
 	D2ASSERT(ptClient->hSocket == hNewSocket);
 	CreateIoCompletionPort((HANDLE)hNewSocket, ptServer->ahPorts[nConnection], ptClient->clientID, 0);
 	QueryPerformanceCounter((LARGE_INTEGER *)ptServer->atStats[nConnection].adwStamps[6]);
 	if (!QServerNTRead(ptServer, ptClient, TRUE))
 	{
-#line 1218
+#line 1222
 		FOG_ENTER_CRITICAL_SECTION(&ptServer->tStatsLock);
 		ptServer->atStats[nConnection].dwReadFails++;
 		LeaveCriticalSection(&ptServer->tStatsLock);
@@ -614,11 +614,11 @@ static __inline SOCKET QServerNTAccept(QSERVER *ptServer, int nConnection)
 	QueryPerformanceCounter((LARGE_INTEGER *)ptServer->atStats[nConnection].adwStamps[7]);
 	if (ptServer->pfnAccept)
 	{
-#line 1230
+#line 1234
 		ptServer->pfnAccept(ptServer, ptClient->clientID, D2_THIS_FILE, __LINE__);
 	}
 	QueryPerformanceCounter((LARGE_INTEGER *)ptServer->atStats[nConnection].adwStamps[8]);
-#line 1233
+#line 1237
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tStatsLock);
 	ptServer->atStats[nConnection].dwAccepted++;
 	LeaveCriticalSection(&ptServer->tStatsLock);
@@ -636,9 +636,9 @@ static BOOL __fastcall QServerNTWrite(QSERVER *ptServer, QSCLIENT *ptClient)
 		return TRUE;
 	QServerClientAddRef(ptServer, ptClient);
 	ptBuffer = ptClient->ptSendQueue;
-#line 1261
+#line 1265
 	D2ASSERT(ptClient->hSocket != INVALID_SOCKET);
-#line 1236
+#line 1240
 	fResult = WriteFile((HANDLE)ptClient->hSocket, ptBuffer + 1, ptBuffer->dwDataSize, &dwWritten, &ptClient->tWriteOverlapped);
 	dwError = GetLastError();
 	if (!fResult && dwError != ERROR_IO_PENDING)
@@ -648,9 +648,9 @@ static BOOL __fastcall QServerNTWrite(QSERVER *ptServer, QSCLIENT *ptClient)
 		QServerClientRelease(ptServer, ptClient);
 		if (ptClient->lRefCount != 1)
 			QServerTrace("REF", "QW2 client %d refcount=%d", ptClient->clientID, ptClient->lRefCount);
-#line 1276
+#line 1280
 		QServerCloseClient(ptServer, ptClient->clientID, D2_THIS_FILE, __LINE__);
-#line 1256
+#line 1260
 		return FALSE;
 	}
 	if (dwError == ERROR_IO_PENDING)
@@ -666,20 +666,20 @@ extern __inline void QServerNTRemoveFromQueue(QSCLIENT *ptClient)
 {
 	QSSENDBUF *ptBuffer;
 
-#line 1305
+#line 1309
 	FOG_ENTER_CRITICAL_SECTION(&ptClient->tLock);
-#line 1267
+#line 1271
 	ptBuffer = ptClient->ptSendQueue;
 	if (!ptBuffer)
 		ErrorManagerLogTo("", "[sQSNTRemoveFromQueue] ptClient->ptWriteHead is NULL!");
 	else
 		ptClient->ptSendQueue = ptBuffer->ptNext;
 	ptClient->writeOverlappedTag &= ~4;
-#line 1322
+#line 1326
 	FOG_LEAVE_CRITICAL_SECTION(&ptClient->tLock);
-#line 1274
+#line 1278
 	if (ptBuffer)
-#line 1353
+#line 1357
 		D2FREE2(ptBuffer);
-#line 1276
+#line 1280
 }

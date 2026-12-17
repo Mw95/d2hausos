@@ -3223,7 +3223,7 @@ void __stdcall StepLeaveRoom(PTPATH ptPath);
 
 #define DrlgRoomGetDrlg DrlgRoomGetDrlg_0k9
 #define DrlgTestClient DrlgTestClient_3lb
-extern int gnD2CommonSymPad0; extern int gnD2CommonSymPad1; extern int gnD2CommonSymPad2; extern int gnD2CommonSymPad3; extern int gnD2CommonSymPad4;
+extern int gnD2CommonSymPad0; extern int gnD2CommonSymPad1; extern int gnD2CommonSymPad2; extern int gnD2CommonSymPad3; extern int gnD2CommonSymPad4; extern int gnD2CommonSymPad5; extern int gnD2CommonSymPad6; extern int gnD2CommonSymPad7; extern int gnD2CommonSymPad8; extern int gnD2CommonSymPad9; extern int gnD2CommonSymPad10; extern int gnD2CommonSymPad11; extern int gnD2CommonSymPad12; extern int gnD2CommonSymPad13; extern int gnD2CommonSymPad14; extern int gnD2CommonSymPad15; extern int gnD2CommonSymPad16; extern int gnD2CommonSymPad17; extern int gnD2CommonSymPad18; extern int gnD2CommonSymPad19; extern int gnD2CommonSymPad20; extern int gnD2CommonSymPad21; extern int gnD2CommonSymPad22; extern int gnD2CommonSymPad23; extern int gnD2CommonSymPad24; extern int gnD2CommonSymPad25; extern int gnD2CommonSymPad26; extern int gnD2CommonSymPad27; extern int gnD2CommonSymPad28; extern int gnD2CommonSymPad29; extern int gnD2CommonSymPad30; extern int gnD2CommonSymPad31;
 
 #define ItemTblsGetItemIndex ItemTblsGetItemIndex_84
 #define StatsUnitGetChangedFlags StatsUnitGetChangedFlags_01t

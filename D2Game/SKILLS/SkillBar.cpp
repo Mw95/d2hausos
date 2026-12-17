@@ -1,5 +1,5 @@
 #include "../D2game.h"
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Game\\SKILLS\\SkillBar.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\SKILLS\\SkillBar.cpp"
 #include "D2Macros.h"
 #include "../AI/AiGeneral.h"
 #include "../AI/AiThink.h"
@@ -352,11 +352,6 @@ void __fastcall SkillsShoutApply(GAME *ptGame, UNIT *hTarget, UNIT *hOwner, int 
 	D2CommonStatsListSetValueB(hList, 171, D2CommonSkillsCalcParamOneByLevel(SKILL_SHOUT, nLevel));
 	D2CommonStatsSetListEndFrame(hList, nEndFrame);
 	EventAdd(ptGame, hTarget, 12, nEndFrame);
-}
-
-void __fastcall PlrMsgStateEnd(UNIT *hUnit, DWORD dwState)
-{
-	D2CommonStatsUnitSetActiveStateBit(hUnit, dwState, 0);
 }
 
 BOOL __fastcall SkillsShout(GAME *ptGame, UNIT *hUnit, int nLevel)

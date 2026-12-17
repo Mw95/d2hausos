@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Cmp\\Src\\SpriteCache.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Cmp\\Src\\SpriteCache.cpp"
 #include <stdio.h>
 #include "D2Cmp.h"
 #include "D2Cmp.h"

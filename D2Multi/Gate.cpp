@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Multi\\Src\\Gate.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Multi\\Src\\Gate.cpp"
 #include "D2Multi.h"
 
 #define NUM_GAMES			1000

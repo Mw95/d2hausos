@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Client\\UNIT\\Object.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\UNIT\\Object.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 #include "DataTbls.h"

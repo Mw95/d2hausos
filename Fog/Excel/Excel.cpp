@@ -1,9 +1,8 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\Fog\\Src\\Excel\\Excel.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\Fog\\Src\\Excel\\Excel.cpp"
 #include "../FogLocal.h"
 #include "../FogLocalAsync.h"
 #include "../FogLocalSafesock.h"
 #include "D2Macros.h"
-  typedef int ExcelPadA01; typedef int ExcelPadA02; typedef int ExcelPadA03; typedef int ExcelPadA04; typedef int ExcelPadA05; typedef int ExcelPadA06; typedef int ExcelPadA07; typedef int ExcelPadA08; typedef int ExcelPadA09; typedef int ExcelPadA10; typedef int ExcelPadA11; typedef int ExcelPadA12; typedef int ExcelPadA13; typedef int ExcelPadA14; typedef int ExcelPadA15; typedef int ExcelPadA16; typedef int ExcelPadA17; typedef int ExcelPadA18; typedef int ExcelPadA19; typedef int ExcelPadA20; typedef int ExcelPadA21; typedef int ExcelPadA22; typedef int ExcelPadA23; typedef int ExcelPadA24; typedef int ExcelPadA25; typedef int ExcelPadA26; typedef int ExcelPadA27;
 #define EXCELMAXCELLS 280
 #define SYM_TAB '\t'
 #define SYM_CR '\r'
@@ -142,7 +141,6 @@ DWORD __stdcall ExcelGetRowCount(EXCELFILE *file)
 	return file->nRowCount;
 }
 
-  typedef int ExcelPadB01; typedef int ExcelPadB02; typedef int ExcelPadB03; typedef int ExcelPadB04; typedef int ExcelPadB05; typedef int ExcelPadB06; typedef int ExcelPadB07; typedef int ExcelPadB08; typedef int ExcelPadB09; typedef int ExcelPadB10; typedef int ExcelPadB11; typedef int ExcelPadB12; typedef int ExcelPadB13; typedef int ExcelPadB14; typedef int ExcelPadB15; typedef int ExcelPadB16; typedef int ExcelPadB17; typedef int ExcelPadB18; typedef int ExcelPadB19; typedef int ExcelPadB20; typedef int ExcelPadB21; typedef int ExcelPadB22; typedef int ExcelPadB23; typedef int ExcelPadB24; typedef int ExcelPadB25; typedef int ExcelPadB26; typedef int ExcelPadB27; typedef int ExcelPadB28; typedef int ExcelPadB29; typedef int ExcelPadB30; typedef int ExcelPadB31; typedef int ExcelPadB32; typedef int ExcelPadB33; typedef int ExcelPadB34; typedef int ExcelPadB35; typedef int ExcelPadB36; typedef int ExcelPadB37; typedef int ExcelPadB38; typedef int ExcelPadB39; typedef int ExcelPadB40; typedef int ExcelPadB41; typedef int ExcelPadB42; typedef int ExcelPadB43; typedef int ExcelPadB44; typedef int ExcelPadB45; typedef int ExcelPadB46; typedef int ExcelPadB47; typedef int ExcelPadB48; typedef int ExcelPadB49; typedef int ExcelPadB50; typedef int ExcelPadB51;
 static int __stdcall ExcelMapColumns(WORD *pwColumns, EXCELFILE *file, EXCELFIELD *ptFields)
 {
 	EXCELNAME *aptBuckets[256];
@@ -363,22 +361,22 @@ extern "C" int __stdcall ExcelIndexGetIndexFromCode(void *pIndex, DWORD dwCode, 
 	return -1;
 }
 
-extern "C" int __stdcall ExcelIndexGetCodeFromIndex(void *pIndex, int nIndex, int nUnused)
-{
-	return -1;
-}
-
-extern "C" int __stdcall ExcelIndexGetIndexFromStr(void *pIndex, const char *pszStr, int nUnused)
-{
-	return -1;
-}
-
 extern "C" BOOL __stdcall ExcelIndexAddCode(void *pIndex, DWORD dwCode)
 {
 	return FALSE;
 }
 
+extern "C" int __stdcall ExcelIndexGetCodeFromIndex(void *pIndex, int nIndex, int nUnused)
+{
+	return -1;
+}
+
 extern "C" int __stdcall ExcelIndexAddStr(void *pIndex, const char *pszStr)
+{
+	return -1;
+}
+
+extern "C" int __stdcall ExcelIndexGetIndexFromStr(void *pIndex, const char *pszStr, int nUnused)
 {
 	return -1;
 }

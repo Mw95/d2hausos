@@ -47,7 +47,7 @@ static void __stdcall ScreenOnClickIgnoredFirst(_PARAMS *ptMsg)
 	ptMsg->dwHandled = 0;
 	ptMsg->dwResult = 0;
 }
-
+void __fastcall ScreenUnusedSortRow(int nA, int nB) { UnitSndChangeMode((UNIT *)(nA * nB + nA / 3 - nB * 5), nA ^ nB); }
 static void __stdcall ScreenOnClickIgnoredSecond(_PARAMS *ptMsg)
 {
 	ptMsg->dwHandled = 0;

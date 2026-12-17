@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\DRLG\\Preset.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DRLG\\Preset.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
@@ -406,7 +406,7 @@ static void __fastcall sLockPresetCache(void)
 {
 	if (gptSubsFilesCS)
 #line 906
-		FOG_ENTER_CRITICAL_SECTION(gptSubsFilesCS);
+		EnterCriticalSection(gptSubsFilesCS);
 }
 
 static void __fastcall sUnlockPresetCache(void)
@@ -1028,7 +1028,7 @@ void __fastcall PresetRoomBuildTilesB(ROOM *ptRoom)
 	int nFillBlanks;
 	int nPairs;
 	int nFloors;
-	int i = 0;
+	int i;
 
 	RoomTileAllocBlock(ptRoom);
 	ptInfo = ptRoom->field_20.ptPreset;
