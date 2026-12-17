@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\MISSILES\\MissMode.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\MISSILES\\MissMode.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Event.h"
@@ -19,12 +19,17 @@
 #include "../SKILLS/Skills.h"
 #include "../SKILLS/SkillSor.h"
 #include "../SKILLS/SkilPal.h"
+#include "../SKILLS/SkillAss.h"
+#include "../QUESTS/QUESTS.h"
+#include "../MONSTER/MonsterSpawn.h"
+#include "../MONSTER/MonsterMsg.h"
 
+#define UNIT_PLAYER			0
 #define UNIT_MONSTER		1
 #define UNIT_OBJECT			2
 #define UNIT_MISSILE		3
 #define NUM_DIFFICULTY_LEVELS	3
-#define NUM_MISSILE_CLASSES	385
+#define NUM_MISSILE_CLASSES	644
 
 typedef struct MISSSKILLSTXT MISSSKILLSTXT;
 typedef struct MISSOBJECTSTXT MISSOBJECTSTXT;
@@ -54,12 +59,64 @@ MISSILEMODECHART gptMissileModeChart[NUM_MISSILE_MODES] =
 	{ MissilesCollideUnit,     389 },
 };
 
+int __fastcall MissModeHit429(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);
+void __fastcall MissModeDamage640(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, DAMAGE *ptDamage);
+int __fastcall MissModeHit385(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);
+int __fastcall MissModeMode498(GAME *ptGame, UNIT *hMissile);
+int __fastcall MissModeMode540(GAME *ptGame, UNIT *hMissile);
+int __fastcall MissModeHit505(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);
+void __fastcall MissModeDamage511(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, DAMAGE *ptDamage);
+int __fastcall MissModeMode392(GAME *ptGame, UNIT *hMissile);
+int __fastcall MissModeHit392(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);
+int __fastcall MissModeMode393(GAME *ptGame, UNIT *hMissile);
+int __fastcall MissModeHit407(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);
+int __fastcall MissModeHit409(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);
+int __fastcall MissModeHit411(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);
+int __fastcall MissModeHit425(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);
+int __fastcall MissModeHit453(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);
+int __fastcall MissModeHit452(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);
+int __fastcall MissModeMode458(GAME *ptGame, UNIT *hMissile);
+int __fastcall MissModeMode461(GAME *ptGame, UNIT *hMissile);
+int __fastcall MissModeMode471(GAME *ptGame, UNIT *hMissile);
+int __fastcall MissModeHit472(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);
+int __fastcall MissModeHit475(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);
+int __fastcall MissModeHit436(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);
+int __fastcall MissModeHit431(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);
+int __fastcall MissModeMode431(GAME *ptGame, UNIT *hMissile);
+int __fastcall MissModeMode441(GAME *ptGame, UNIT *hMissile);
+int __fastcall MissModeHit419(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);
+int __fastcall MissModeHit422(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);
+int __fastcall MissModeMode478(GAME *ptGame, UNIT *hMissile);
+int __fastcall MissModeMode479(GAME *ptGame, UNIT *hMissile);
+int __fastcall MissModeHit481(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);
+void __fastcall MissModeDamage462(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, DAMAGE *ptDamage);
+void __fastcall MissModeDamage477(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, DAMAGE *ptDamage);
+int __fastcall MissModeMode515(GAME *ptGame, UNIT *hMissile);
+int __fastcall MissModeMode517(GAME *ptGame, UNIT *hMissile);
+int __fastcall MissModeHit516(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);
+void __fastcall MissModeDamage516(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, DAMAGE *ptDamage);
+int __fastcall MissModeMode520(GAME *ptGame, UNIT *hMissile);
+int __fastcall MissModeMode546(GAME *ptGame, UNIT *hMissile);
+int __fastcall MissModeHit550(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);
+int __fastcall MissModeHit554(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);
+int __fastcall MissModeHit577(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);
+int __fastcall MissModeMode625(GAME *ptGame, UNIT *hMissile);
+int __fastcall MissModeHit625(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);
+int __fastcall MissModeMode569(GAME *ptGame, UNIT *hMissile);
+
+void __fastcall MissModeSlowTarget(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, int nFrame);
+void __fastcall MissModeModifyRange(UNIT *hMissile, DWORD dwArg);
+BOOL __fastcall MonsterSpawnAtMissile(GAME *ptGame, GAMEROOM *hRoom, int nX, int nY);
+BOOL __fastcall SkillsDruidMissileHit(GAME *ptGame, UNIT *hOwner, UNIT *hTarget, int nFrames, int nLevel);
+
 struct MISSILECHART
 {
  	PFNMISSILEMODE		pfnMode;
  	PFNMISSILEHIT		pfnHit;
  	PFNMISSILEDAMAGE	pfnDamage;
 };
+static const int sgnHit452X[18] = { 2, -2, 0, 0, -3, 0, 3, -1, 1, -1, 2, -4, -3, -1, 0, 1, 3, 4 };
+static const int sgnHit452Y[18] = { -2, -2, 2, 5, 3, 3, 3, 2, 1, -1, -1, -2, -2, -3, -4, -3, -3, -2 };
 static const MISSILECHART sgptMissileChart[NUM_MISSILE_CLASSES] =
 {
 	{ MissModeModeDefault, NULL, NULL },
@@ -447,6 +504,265 @@ static const MISSILECHART sgptMissileChart[NUM_MISSILE_CLASSES] =
 	{ MissModeModeDefault, NULL, NULL },
 	{ MissModeModeDefault, NULL, NULL },
 	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, MissModeHit385, NULL },
+	{ MissModeModeDefault, MissModeHitPotion, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, MissModeHit385, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeMode392, MissModeHit392, NULL },
+	{ MissModeMode393, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ NULL, NULL, NULL },
+	{ NULL, NULL, NULL },
+	{ NULL, NULL, NULL },
+	{ MissModeModeDefault, MissModeHitFireBall, NULL },
+	{ NULL, NULL, NULL },
+	{ NULL, NULL, NULL },
+	{ MissModeModeDefault, MissModeHit407, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, MissModeHit409, NULL },
+	{ NULL, NULL, NULL },
+	{ MissModeModeDefault, MissModeHit411, NULL },
+	{ MissModeModeDefault, MissModeHit385, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ NULL, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, MissModeHitFreezingArrow, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, MissModeHit419, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, MissModeHit422, NULL },
+	{ MissModeModeFire, NULL, NULL },
+	{ NULL, NULL, NULL },
+	{ MissModeModeDefault, MissModeHit425, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, MissModeHit429, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeMode431, MissModeHit431, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, MissModeHit429, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, MissModeHit436, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeMode431, MissModeHit431, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeMode441, MissModeHitFireBall, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeFirewallMaker, MissModeHit452, NULL },
+	{ MissModeModeDefault, MissModeHit453, NULL },
+	{ NULL, NULL, NULL },
+	{ MissModeModeFire, NULL, NULL },
+	{ NULL, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeMode458, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeMode461, NULL, NULL },
+	{ MissModeModeDefault, NULL, MissModeDamage462 },
+	{ MissModeModeDefault, NULL, MissModeDamage462 },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ NULL, NULL, NULL },
+	{ NULL, NULL, NULL },
+	{ NULL, NULL, NULL },
+	{ NULL, NULL, NULL },
+	{ NULL, NULL, NULL },
+	{ MissModeMode471, NULL, NULL },
+	{ MissModeModeDefault, MissModeHit472, NULL },
+	{ MissModeModeDefault, MissModeHit472, NULL },
+	{ MissModeMode471, NULL, NULL },
+	{ MissModeModeDefault, MissModeHit475, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, MissModeDamage477 },
+	{ MissModeMode478, NULL, NULL },
+	{ MissModeMode479, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, MissModeHit481, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, MissModeHit385, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeMode498, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, MissModeHit505, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, MissModeDamage511 },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeMode515, NULL, NULL },
+	{ MissModeModeDefault, MissModeHit516, MissModeDamage516 },
+	{ MissModeMode517, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeMode520, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ NULL, NULL, NULL },
+	{ NULL, NULL, NULL },
+	{ NULL, NULL, NULL },
+	{ NULL, NULL, NULL },
+	{ NULL, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeMode540, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeMode546, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, MissModeHit550, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, MissModeHit554, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ NULL, NULL, NULL },
+	{ MissModeModeDefault, MissModeHitMeteor, NULL },
+	{ NULL, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, MissModeHitChainLightning, NULL },
+	{ MissModeMode569, NULL, MissModeDamageIceArrow },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, MissModeHit577, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeMode517, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeMode625, MissModeHit625, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, MissModeDamage640 },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
+	{ MissModeModeDefault, NULL, NULL },
 };
 
 static inline int MissModeRollStat(UNIT *hMissile, int nStatMin, int nStatMax)
@@ -483,6 +799,7 @@ void __fastcall MissModeApplyDamage(GAME *ptGame, UNIT *hMissile, UNIT *hTarget,
 	if (!hOwner)
 		return;
 	SkillsFireMasteryDamage(hOwner, ptDamage);
+	SkillsLightningMasteryDamage(hOwner, ptDamage);
 	ptTxt = (MISSILESTXT *)D2CommonMissileTblsGetMissile(hMissile->dwClassId);
 	ptDamage->wFlags |= 1;
 	if (hMissile->eType == UNIT_MISSILE)
@@ -499,17 +816,17 @@ void __fastcall MissModeApplyDamage(GAME *ptGame, UNIT *hMissile, UNIT *hTarget,
 	if (ptDamage->nPhysicalDamage)
 	{
 		dwResult = SUnitDmgBlock(hOwner, hTarget, TRUE, TRUE);
-		if ((dwResult & 15) && !ptTxt->GetHit && !ptTxt->KnockBack)
+		if ((dwResult & 31) && !ptTxt->GetHit && !ptTxt->KnockBack)
 		{
 			ptDamage->wFlags = (WORD)((ptDamage->wFlags & 65534) | 16384);
-			dwResult &= ~15;
+			dwResult &= ~31;
 		}
 	}
 	if (dwResult & 8)
 		ptDamage->wFlags |= 512;
 	if (dwResult & 2)
 		ptDamage->wFlags |= 256;
-	if (dwResult & 1)
+	if (dwResult & 17)
 		ptDamage->wFlags |= 16;
 	if (dwResult)
 		ptDamage->wFlags &= 65534;
@@ -517,6 +834,8 @@ void __fastcall MissModeApplyDamage(GAME *ptGame, UNIT *hMissile, UNIT *hTarget,
 	if (!ptDamage->dwHitClass)
 		ptDamage->dwFixedHitClass = 1;
 	MonsterModeCriticalHit(hOwner, hTarget, ptDamage);
+	if (D2CommonMissileGetFlags(hMissile) & 1)
+		ptDamage->dwFlags0 |= 32;
 	if (ptDamage->wFlags & 1)
 		SUnitDmgApply(ptGame, hOwner, hTarget, 1, ptDamage);
 	SUnitDmgReact(ptGame, hOwner, hTarget, ptDamage);
@@ -573,7 +892,7 @@ int __fastcall MissModeHitFireBall(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
 	return 1;
 }
 
-int __fastcall MissModeHitPotion(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
+int __fastcall MissModeHit429(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
 {
 	MISSILESTXT *ptTxt;
 	int nX;
@@ -582,26 +901,30 @@ int __fastcall MissModeHitPotion(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
 	int i;
 	int nParam;
 
-	if (!(hTarget)) {
-		ptTxt = (MISSILESTXT *)D2CommonMissileTblsGetMissile(hMissile->dwClassId);
-		nX = (int)D2CommonUnitGetX(hMissile);
-		nY = (int)D2CommonUnitGetY(hMissile);
-		for (i = 0; i < (int)(sizeof(DAMAGE) / sizeof(DWORD)); i++)
-			((DWORD *)&tDamage)[i] = 0;
-		tDamage.nPhysicalDamage = MissModeRollStat(hMissile, 21, 22);
-		tDamage.nFireDamage = MissModeRollStat(hMissile, 48, 49);
-		tDamage.nMagicDamage = MissModeRollStat(hMissile, 52, 52);
-		tDamage.nLightningDamage = MissModeRollStat(hMissile, 50, 51);
-		tDamage.nColdDamage = MissModeRollStat(hMissile, 54, 55);
-		tDamage.nColdLength = D2CommonStatsUnitGetValue(hMissile, 56);
-		tDamage.nPoisonDamage = MissModeRollStat(hMissile, 57, 58);
-		tDamage.nPoisonLength = D2CommonStatsUnitGetValue(hMissile, 59);
-		nParam = ptTxt->Param1;
-		if (SUnitDmgSplash(ptGame, hMissile, nX, nY, nParam, &tDamage, FALSE, FALSE, NULL, 0))
-			return 1;
-		else
-			return 3;
-	}
+	ptTxt = (MISSILESTXT *)D2CommonMissileTblsGetMissile(hMissile->dwClassId);
+	nX = (int)D2CommonUnitGetX(hMissile);
+	nY = (int)D2CommonUnitGetY(hMissile);
+	for (i = 0; i < (int)(sizeof(DAMAGE) / sizeof(DWORD)); i++)
+		((DWORD *)&tDamage)[i] = 0;
+	tDamage.nPhysicalDamage = MissModeRollStat(hMissile, 21, 22);
+	tDamage.nFireDamage = MissModeRollStat(hMissile, 48, 49);
+	tDamage.nMagicDamage = MissModeRollStat(hMissile, 52, 52);
+	tDamage.nLightningDamage = MissModeRollStat(hMissile, 50, 51);
+	tDamage.nColdDamage = MissModeRollStat(hMissile, 54, 55);
+	tDamage.nColdLength = D2CommonStatsUnitGetValue(hMissile, 56);
+	tDamage.nPoisonDamage = MissModeRollStat(hMissile, 57, 58);
+	tDamage.nPoisonLength = D2CommonStatsUnitGetValue(hMissile, 59);
+	nParam = ptTxt->Param1;
+	if (SUnitDmgSplash(ptGame, hMissile, nX, nY, nParam, &tDamage, FALSE, FALSE, NULL, 0))
+		return 1;
+	else
+		return 3;
+}
+
+int __fastcall MissModeHitPotion(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
+{
+	if (!hTarget)
+		return MissModeHit429(ptGame, hMissile, NULL);
 	return 0;
 }
 
@@ -615,7 +938,6 @@ int __fastcall MissModeHitFreezingArrow(GAME *ptGame, UNIT *hMissile, UNIT *hTar
 
 	for (i = 0; i < (int)(sizeof(DAMAGE) / sizeof(DWORD)); i++)
 		((DWORD *)&tDamage)[i] = 0;
-	tDamage.nPhysicalDamage = MissModeRollStat(hMissile, 21, 22);
 	tDamage.nColdDamage = MissModeRollStat(hMissile, 54, 55);
 	tDamage.nFreezeLength = D2CommonStatsUnitGetValue(hMissile, 56);
 
@@ -867,16 +1189,28 @@ void __fastcall MissModeDamageIceBlast(GAME *ptGame, UNIT *hMissile, UNIT *hTarg
 void __fastcall MissModeDamageBlessedHammer(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, DAMAGE *ptDamage)
 {
 	MONSTATSTXT *ptStats;
-	UNIT *hOwner;
 
-	hOwner = SUnitGetOwner(ptGame, hMissile);
-	if (hOwner)
-		ptDamage->nPhysicalDamage = ptDamage->nPhysicalDamage * D2CommonStatsUnitGetValue(hOwner, 25) / 100 + ptDamage->nPhysicalDamage;
 	if (hTarget->eType != UNIT_MONSTER)
 		return;
 	ptStats = (MONSTATSTXT *)D2CommonMonsterTblsGetStats(hTarget->dwClassId);
 	if (ptStats->bLUndead || ptStats->bHUndead)
-		ptDamage->nPhysicalDamage += ptDamage->nPhysicalDamage >> 1;
+		ptDamage->nMagicDamage += ptDamage->nMagicDamage >> 1;
+}
+
+void __fastcall MissModeDamage640(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, DAMAGE *ptDamage)
+{
+	UNIT *hOwner;
+	MONSTATSTXT *ptStats;
+
+	hOwner = SUnitGetOwner(ptGame, hMissile);
+	if (hOwner)
+		ptDamage->nPhysicalDamage += ptDamage->nPhysicalDamage * D2CommonStatsUnitGetValue(hOwner, 25) / 100;
+	if (hTarget->eType == UNIT_MONSTER)
+	{
+		ptStats = (MONSTATSTXT *)D2CommonMonsterTblsGetStats(hTarget->dwClassId);
+		if (ptStats->bLUndead || ptStats->bHUndead)
+			ptDamage->nPhysicalDamage += ptDamage->nPhysicalDamage >> 1;
+	}
 }
 
 int __fastcall MissModeHitChainLightning(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
@@ -906,6 +1240,9 @@ int __fastcall MissModeHitChainLightning(GAME *ptGame, UNIT *hMissile, UNIT *hTa
 		break;
 	case 232:
 		nSkill = 34;
+		break;
+	case 568:
+		nSkill = 280;
 		break;
 	default:
 		return 3;
@@ -1067,7 +1404,11 @@ int __fastcall MissModeHitMeteor(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
 	int nParam;
 	UNIT *hOwner;
 	int nLevel;
+	MISSILESTXT *ptTxt;
+	SKILLSTXT *ptSkill;
+	int nAdd;
 	int nMin;
+	int nMax;
 	int nRange;
 	int nRoll;
 	MISSILECREATE tCreate;
@@ -1082,25 +1423,43 @@ int __fastcall MissModeHitMeteor(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
 	case 133:
 		nSkill = 171;
 		break;
+	case 564:
+		nSkill = 280;
+		break;
 	default:
 		return 1;
 	}
 	nLevel = (int)D2CommonMissileGetLevel(hMissile);
 	nX = (int)D2CommonUnitGetX(hMissile);
 	nY = (int)D2CommonUnitGetY(hMissile);
-	nParam = D2CommonSkillsCalcParamOneByLevel(nSkill, nLevel);
+	if (nSkill == 280)
+		nParam = D2CommonSkillsGetTypeParamTwo(nSkill);
+	else
+		nParam = D2CommonSkillsCalcParamOneByLevel(nSkill, nLevel);
 	hOwner = SUnitGetOwner(ptGame, hMissile);
 	if (!hOwner)
 		return 1;
 	for (i = 0; i < (int)(sizeof(DAMAGE) / sizeof(DWORD)); i++)
 		((DWORD *)&tDamage)[i] = 0;
-	nMin = D2CommonSkillsCalcEMinByLevel(nSkill, nLevel);
-	nRange = D2CommonSkillsCalcEMaxByLevel(nSkill, nLevel) - nMin;
+	if (hMissile->dwClassId == 564)
+	{
+		ptTxt = (MISSILESTXT *)D2CommonMissileTblsGetMissile(563);
+		nAdd = D2CommonMissileCalcELevDamage(563, nLevel);
+		nMin = (ptTxt->EMin + nAdd) << ptTxt->HitShift;
+		nMax = (ptTxt->EMax + nAdd) << ptTxt->HitShift;
+	}
+	else
+	{
+		ptSkill = (SKILLSTXT *)D2CommonDataTblsGetSkill(nSkill);
+		nMin = D2CommonSkillsCalcEMinByLevel(nSkill, nLevel) << ptSkill->HitShift;
+		nMax = D2CommonSkillsCalcEMaxByLevel(nSkill, nLevel) << ptSkill->HitShift;
+	}
+	nRange = nMax - nMin;
 	if (nRange)
 		nRoll = (int)D2CommonSeedRand(&hMissile->tSeed, nRange);
 	else
 		nRoll = 0;
-	tDamage.nFireDamage = (nRoll + nMin) << 8;
+	tDamage.nFireDamage = nRoll + nMin;
 	tDamage.dwFlags0 = 4;
 	if (!SUnitDmgSplash(ptGame, hMissile, nX, nY, nParam, &tDamage, FALSE, FALSE, NULL, 1411))
 		nResult = 3;
@@ -1272,12 +1631,21 @@ int __fastcall MissModeModeFirewallMaker(GAME *ptGame, UNIT *hMissile)
 		tCreate.nX = nX;
 		tCreate.nY = nY;
 		tCreate.nLevel = D2CommonStatsUnitGetValue(hMissile, 12);
-		if (hMissile->dwClassId != 130)
+		switch (hMissile->dwClassId)
+		{
+		default:
 			tCreate.eMissile = 69;
-		else if (tCreate.hSource->dwClassId != 45)
-			tCreate.eMissile = 131;
-		else
-			tCreate.eMissile = 331;
+			break;
+		case 458:
+			tCreate.eMissile = 457;
+			break;
+		case 452:
+			tCreate.eMissile = 455;
+			break;
+		case 130:
+			tCreate.eMissile = tCreate.hSource->dwClassId != 45 ? 131 : 331;
+			break;
+		}
 		tCreate.nDX = (int)D2CommonUnitGetX(hMissile);
 		tCreate.nDY = (int)D2CommonUnitGetY(hMissile);
 		MissilesCreate(ptGame, &tCreate);
@@ -1321,7 +1689,7 @@ int __fastcall MissModeModeBoneWallMaker(GAME *ptGame, UNIT *hMissile)
 					AiSetOwner(ptGame, hWall, D2CommonMissileGetScratchFirst(hMissile), 1, 0, 0);
 					AiAddMinion(ptGame, hTargetUnit, hWall);
 					MonsterUniqueAddMod(ptGame, hWall, 15, 0);
-					nLevel = (int)D2CommonSkillsCalcNodeLevel(hOwner, D2CommonSkillsFindByKey(hOwner, 78), 1);
+					nLevel = (int)D2CommonSkillsCalcNodeLevel(hOwner, D2CommonSkillsFindByKey(hOwner, 78, -1), 1);
 					nLife = D2CommonStatsUnitCalcMaxHp(hWall);
 					nLife += (int)D2CommonSkillsGetTypeParamOne(SKILL_BONE_WALL) * (nLevel - 1) * nLife / 100;
 					D2CommonStatsUnitSetValue(hWall, 6, nLife);
@@ -1380,7 +1748,7 @@ int __fastcall MissModeHitGrimWardScare(GAME *ptGame, UNIT *hMissile, UNIT *hTar
 			if ((int)D2CommonUnitGetProximityMetric(hWard, hTarget) < nRange)
 			{
 				dwDuration = D2CommonSkillsGetTypeParamSix(SKILL_GRIM_WARD);
-				MonsterScare(ptGame, hWard, hTarget, D2CommonSkillsGetTypeParamFive(SKILL_GRIM_WARD), dwDuration);
+				MonsterScare(ptGame, hWard, hTarget, SKILL_GRIM_WARD, D2CommonSkillsGetTypeParamFive(SKILL_GRIM_WARD), dwDuration);
 			}
 		}
 	}
@@ -1421,9 +1789,9 @@ int __fastcall MissModeModeFrozenOrb(GAME *ptGame, UNIT *hMissile)
 		tCreate.nLevel = (int)D2CommonMissileGetLevel(hMissile);
 		tCreate.eMissile = 261;
 		nDirection = (int)D2CommonMissileGetScratchFirst(hMissile);
-#line 1587
+#line 1628
 		D2ASSERT(nDirection < nDirections);
-#line 1588
+#line 1629
 		D2ASSERT(nDirection >= 0);
 		tCreate.nDX = anX[nDirection];
 		tCreate.nDY = anY[nDirection];
@@ -1464,7 +1832,7 @@ int __fastcall MissModeModeFrozenOrbNova(GAME *ptGame, UNIT *hMissile)
 		nB = (nOldA + nB) / 2;
 		nY = (int)D2CommonUnitGetY(hMissile) + nB;
 		D2CommonPathSetTargetCoord(ptPath, D2CommonUnitGetX(hMissile) + nA, nY);
-		D2CommonPathCompute(ptPath, hMissile);
+		D2CommonPathCompute(ptPath, hMissile, 0);
 		D2CommonMissileSetScratchFirst(hMissile, nA);
 		D2CommonMissileSetScratchSecond(hMissile, nB);
 	}
@@ -1686,7 +2054,7 @@ static __inline void MissModeGuidedSteer(UNIT *hFound, UNIT *hMissile)
 	}
 	if (nDistance >= 25)
 		return;
-	D2CommonPathCompute(ptPath, hMissile);
+	D2CommonPathCompute(ptPath, hMissile, 0);
 }
 
 static __inline BOOL MissModeGuidedSeek(GAME *ptGame, UNIT *hMissile)
@@ -1855,7 +2223,7 @@ int __fastcall MissModeModeGuided(GAME *ptGame, UNIT *hMissile)
 			{
 				nDistance = (int)D2CommonUnitGetProximityMetric(hMissile, hTarget);
 				if (nDistance > 3 && nDistance < 25)
-					D2CommonPathCompute(ptPath, hMissile);
+					D2CommonPathCompute(ptPath, hMissile, 0);
 			}
 		}
 		return MissModeModeDefault(ptGame, hMissile);
@@ -1893,12 +2261,16 @@ void __fastcall MissModeSpiderGooEnd(UNIT *hUnit, int nState)
 
 int __fastcall MissModeHitSpiderGoo(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
 {
-	int nFrame;
-	void *hList;
-
 	if (!hTarget)
 		return 0;
-	nFrame = ptGame->nFrame + 10;
+	MissModeSlowTarget(ptGame, hMissile, hTarget, ptGame->nFrame + 10);
+	return 0;
+}
+
+void __fastcall MissModeSlowTarget(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, int nFrame)
+{
+	void *hList;
+
 	hList = (void *)D2CommonStatsFindListByState(hTarget, 24);
 	if (!hList)
 	{
@@ -1917,7 +2289,6 @@ int __fastcall MissModeHitSpiderGoo(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
 		EventAdd(ptGame, hTarget, 12, nFrame);
 		D2CommonUnitUpdateAnimRate(hTarget);
 	}
-	return 0;
 }
 
 int __fastcall MissModeHitHowl(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
@@ -1939,7 +2310,7 @@ int __fastcall MissModeHitHowl(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
 			if (nPower > D2CommonStatsUnitGetValue(hTarget, 12))
 			{
 				dwDuration = D2CommonSkillsCalcParamFiveByLevel(SKILL_HOWL, nLevel);
-				MonsterScare(ptGame, hOwner, hTarget, D2CommonSkillsCalcParamThreeByLevel(SKILL_HOWL, nLevel), dwDuration);
+				MonsterScare(ptGame, hOwner, hTarget, SKILL_HOWL, D2CommonSkillsCalcParamThreeByLevel(SKILL_HOWL, nLevel), dwDuration);
 			}
 		}
 	}
@@ -2017,7 +2388,7 @@ int __fastcall MissModeModeFingerMageSpider(GAME *ptGame, UNIT *hMissile)
 	int nStepY;
 
 	hPath = hMissile->ptPath;
-#line 2322
+#line 2368
 	D2ASSERT(hPath);
 	hTarget = SUnitGetTarget(ptGame, hMissile);
 	hOwner = SUnitGetOwner(ptGame, hMissile);
@@ -2045,7 +2416,7 @@ int __fastcall MissModeModeFingerMageSpider(GAME *ptGame, UNIT *hMissile)
 				nStepY = -2;
 		}
 		D2CommonPathSetTargetCoord(hPath, D2CommonUnitGetX(hMissile) + nStepX, D2CommonUnitGetY(hMissile) + nStepY);
-		D2CommonPathCompute(hPath, hMissile);
+		D2CommonPathCompute(hPath, hMissile, 0);
 	}
 	return MissModeModeDefault(ptGame, hMissile);
 }
@@ -2141,7 +2512,7 @@ int __fastcall MissModeHitTowerChestSpawner(GAME *ptGame, UNIT *hMissile, UNIT *
 	if (!hTarget)
 	{
 		hRoom = (void *)D2CommonUnitGetPathRoom(hMissile);
-#line 2464
+#line 2510
 		D2ASSERT(hRoom);
 		D2CommonDungeonRoomSetHold(hRoom, 1);
 	}
@@ -2169,7 +2540,7 @@ int __fastcall MissModeModeTowerChestSpawner(GAME *ptGame, UNIT *hMissile)
 	{
 		hObject = SUnitFind(ptGame, UNIT_OBJECT, D2CommonMissileGetScratchFirst(hMissile));
 		if (hObject)
-			SUnitSetEvent(hObject, 73, NULL);
+			SUnitSetEvent(hObject, 91, NULL);
 	}
 	if (nFrame == ptTxt->Range - ptTxt->Param1)
 	{
@@ -2195,9 +2566,9 @@ int __fastcall MissModeModeTowerChestSpawner(GAME *ptGame, UNIT *hMissile)
 		if (hRoom)
 		{
 			ptLvlData = (MISSLEVELDATA *)D2CommonLvlTblsGetLevelData(D2CommonDungeonRoomGetLevelId(hRoom));
-#line 2521
+#line 2567
 			D2ASSERT(ptLvlData);
-#line 2522
+#line 2568
 			D2ASSERT(ptGame->bDifficultyLevel < NUM_DIFFICULTY_LEVELS);
 			nLevel = ptLvlData->MonLvl[ptGame->bDifficultyLevel];
 			for (i = 0; i < (int)(sizeof(ITEMCREATE) / sizeof(DWORD)); i++)
@@ -2234,6 +2605,7 @@ int __fastcall MissModeModeRadamentDeath(GAME *ptGame, UNIT *hMissile)
 	return MissModeModeDefault(ptGame, hMissile);
 }
 
+#line 2609
 void __fastcall MissModeRadamentDeathLast(GAME *ptGame, UNIT *hMissile, UNIT *hUnit, DWORD dwArg, DWORD dwUnused)
 {
 	SkillsRedemptionAffect(ptGame, hMissile, hUnit, (int)dwArg, 1);
@@ -2269,7 +2641,7 @@ int __fastcall MissModeHitOrbMist(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
 	if (!(hTarget))
 	{
 		hStairs = SUnitFind(ptGame, UNIT_OBJECT, D2CommonMissileGetScratchFirst(hMissile));
-#line 2654
+#line 2700
 		D2ASSERT(hStairs);
 		hRoomX = (void *)D2CommonUnitGetPathRoom(hStairs);
 		D2CommonDungeonRoomSetHold(hRoomX, 1);
@@ -2281,6 +2653,1003 @@ int __fastcall MissModeHitOrbMist(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
 	return 0;
 }
 
+int __fastcall MissModeHit385(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
+{
+	UNIT *hNew;
+
+	if (hTarget)
+		return 0;
+	hNew = SkillsCreateMissileAt(ptGame, SUnitGetOwner(ptGame, hMissile), D2CommonMissileGetLevel(hMissile), hMissile->dwClassId + 1, D2CommonUnitGetX(hMissile), D2CommonUnitGetY(hMissile));
+	if (hNew)
+		D2CommonMissileSetScratchFirst(hNew, D2CommonMissileGetScratchFirst(hMissile));
+	return 1;
+}
+
+int __fastcall MissModeMode498(GAME *ptGame, UNIT *hMissile)
+{
+	int nUsed;
+	int nLevel;
+	UNIT *hOwner;
+	int nLife;
+	int nMaxLife;
+
+	nUsed = D2CommonMissileCalcRangeUsed(hMissile);
+	nLevel = D2CommonMissileGetLevel(hMissile);
+	if (nUsed == 45)
+	{
+		hOwner = SUnitGetOwner(ptGame, hMissile);
+		if (hOwner && !SUnitIsDead(hOwner))
+		{
+			nLife = D2CommonStatsUnitGetValue(hOwner, 6) >> 8;
+			nMaxLife = D2CommonStatsUnitCalcMaxHp(hOwner) >> 8;
+			if (nLife < nMaxLife)
+			{
+				nLife += D2CommonSkillsCalcCurveParamFive(nLevel, 231) * nMaxLife / 100;
+				if (nLife > nMaxLife)
+					nLife = nMaxLife;
+				D2CommonStatsUnitSetValue(hOwner, 6, nLife << 8);
+				D2CommonUnitAddAnimOverlay(hOwner, 151, 0);
+			}
+		}
+	}
+	return MissModeModeDefault(ptGame, hMissile);
+}
+
+int __fastcall MissModeMode540(GAME *ptGame, UNIT *hMissile)
+{
+	int nUsed;
+	int nLevel;
+	UNIT *hOwner;
+	int nMana;
+	int nMaxMana;
+
+	nUsed = D2CommonMissileCalcRangeUsed(hMissile);
+	nLevel = D2CommonMissileGetLevel(hMissile);
+	if (nUsed == 45)
+	{
+		hOwner = SUnitGetOwner(ptGame, hMissile);
+		if (hOwner && !SUnitIsDead(hOwner))
+		{
+			nMana = D2CommonStatsUnitGetValue(hOwner, 8) >> 8;
+			nMaxMana = D2CommonStatsUnitCalcMaxMana(hOwner) >> 8;
+			if (nMana < nMaxMana)
+			{
+				nMana += D2CommonSkillsCalcCurveParamFive(nLevel, 241) * nMaxMana / 100;
+				if (nMana > nMaxMana)
+					nMana = nMaxMana;
+				D2CommonStatsUnitSetValue(hOwner, 8, nMana << 8);
+				D2CommonUnitAddAnimOverlay(hOwner, 152, 0);
+			}
+		}
+	}
+	return MissModeModeDefault(ptGame, hMissile);
+}
+
+int __fastcall MissModeHit505(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
+{
+	UNIT *hOwner = SUnitGetOwner(ptGame, hMissile);
+	int nDX[8] = { 16, 16, 0, -16, -16, -16, 0, 16 };
+	int nDY[8] = { 0, 16, 16, 16, 0, -16, -16, -16 };
+	MISSILECREATE tCreate;
+	UNIT *hNew;
+	int i;
+
+	if (hOwner)
+	{
+		for (i = 0; i < (int)(sizeof(MISSILECREATE) / sizeof(DWORD)); i++)
+			((DWORD *)&tCreate)[i] = 0;
+		tCreate.dwFlags = 2;
+		tCreate.hSource = hOwner;
+		tCreate.hSpawnLocation = hMissile;
+		tCreate.nLevel = D2CommonMissileGetLevel(hMissile);
+		switch (hMissile->dwClassId)
+		{
+		case 505:
+			tCreate.eMissile = 506;
+			break;
+		case 507:
+			tCreate.eMissile = 508;
+			break;
+		case 509:
+			tCreate.eMissile = 510;
+			break;
+		default:
+			return 1;
+		}
+		for (i = 0; i < 8; i++)
+		{
+			tCreate.nDX = nDX[i];
+			tCreate.nDY = nDY[i];
+			hNew = MissilesCreate(ptGame, &tCreate);
+			if (hNew)
+			{
+				D2CommonMissileSetScratchFirst(hNew, nDX[i]);
+				D2CommonMissileSetScratchSecond(hNew, nDY[i]);
+			}
+		}
+	}
+	return 1;
+}
+
+void __fastcall MissModeDamage511(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, DAMAGE *ptDamage)
+{
+	ptDamage->nStunLength = D2CommonSkillsCalcParamOneByLevel(154, D2CommonMissileGetLevel(hMissile));
+	ptDamage->dwHitClass = 96;
+}
+
+static __inline int MissModeFollowOwner(GAME *ptGame, UNIT *hMissile)
+{
+	UNIT *hOwner;
+	void *ptPath;
+	BOOL fRet;
+
+	hOwner = SUnitGetOwner(ptGame, hMissile);
+	if (!hOwner || SUnitIsDead(hOwner))
+	{
+		MissModeCollide(ptGame, hMissile, NULL, TRUE);
+		return 2;
+	}
+	hOwner = SUnitGetOwner(ptGame, hMissile);
+	ptPath = hMissile->ptPath;
+	if (hOwner && ptPath)
+	{
+		fRet = D2CommonStepTeleportUnit(ptPath, hMissile, D2CommonUnitGetPathRoom(hOwner), D2CommonUnitGetX(hOwner), D2CommonUnitGetY(hOwner));
+#line 3029
+		D2ASSERT(fRet);
+	}
+	D2CommonMissileSetRangeLeft(hMissile, 10);
+	MissModeModeDefault(ptGame, hMissile);
+	return 1;
+}
+
+int __fastcall MissModeMode392(GAME *ptGame, UNIT *hMissile)
+{
+	return MissModeFollowOwner(ptGame, hMissile);
+}
+
+int __fastcall MissModeHit392(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
+{
+	return hTarget ? 2 : 0;
+}
+
+int __fastcall MissModeMode393(GAME *ptGame, UNIT *hMissile)
+{
+	if (D2CommonStepTestSquareCrossed(hMissile->ptPath))
+		SkillsCreateMissileAt(ptGame, SUnitGetOwner(ptGame, hMissile), D2CommonMissileGetLevel(hMissile), 394, D2CommonUnitGetX(hMissile), D2CommonUnitGetY(hMissile));
+	return MissModeFollowOwner(ptGame, hMissile);
+}
+
+int __fastcall MissModeHit407(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
+{
+	MISSILECREATE tCreate;
+	MISSILESTXT *ptTxt;
+	int nCount;
+	int i;
+
+	for (i = 0; i < (int)(sizeof(MISSILECREATE) / sizeof(DWORD)); i++)
+		((DWORD *)&tCreate)[i] = 0;
+	tCreate.dwFlags = 3;
+	tCreate.nX = D2CommonUnitGetX(hMissile);
+	tCreate.nY = D2CommonUnitGetY(hMissile);
+	tCreate.hSource = SUnitGetOwner(ptGame, hMissile);
+	tCreate.eMissile = 408;
+	tCreate.nLevel = D2CommonMissileGetLevel(hMissile);
+	tCreate.pfnModify = MissModeModifyRange;
+	ptTxt = (MISSILESTXT *)D2CommonMissileTblsGetMissile(407);
+	nCount = (D2CommonMissileGetLevel(hMissile) - 1) * ptTxt->Param2 + ptTxt->Param1;
+	SkillsMissileArray(ptGame, nCount, &tCreate);
+	return 1;
+}
+
+void __fastcall MissModeModifyRange(UNIT *hMissile, DWORD dwArg)
+{
+	int nRange;
+	void *ptPath;
+
+	if (!hMissile)
+		return;
+	nRange = D2CommonMissileGetRange(hMissile);
+#line 3096
+	D2WARN(nRange < 255);
+	ptPath = hMissile->ptPath;
+	D2CommonSeedSet(&hMissile->tSeed, D2CommonPathGetTargetXRaw((DWORD)ptPath));
+	D2CommonPathSetType(ptPath, 10);
+	D2CommonPathSetDistMax(ptPath, nRange);
+	D2CommonPathCompute(ptPath, hMissile, 0);
+}
+
+int __fastcall MissModeHit409(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
+{
+	MonsterSpawnAtMissile(ptGame, (GAMEROOM *)D2CommonUnitGetPathRoom(hMissile), D2CommonUnitGetX(hMissile), D2CommonUnitGetY(hMissile));
+	return 1;
+}
+
+int __fastcall MissModeHit411(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
+{
+	int nLevel;
+	int nCount;
+
+	nLevel = D2CommonMissileGetLevel(hMissile);
+	nCount = D2CommonSkillsCalcParamOneByLevel(288, nLevel);
+	SkillsMissileVolley(ptGame, hMissile, SUnitGetOwner(ptGame, hMissile), 412, nCount, nCount / 4, nLevel);
+	return 1;
+}
+
+int __fastcall MissModeHit425(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
+{
+	MISSILESTXT *ptTxt;
+	int nMin;
+	int nMax;
+	int nRange;
+	int nRoll;
+	int nHeal;
+	int nLife;
+	int nMaxLife;
+
+	if (!hTarget)
+		return 1;
+	ptTxt = (MISSILESTXT *)D2CommonMissileTblsGetMissile(hMissile->dwClassId);
+	nMin = D2CommonSkillsCalcValueA(ptTxt->Skill, hMissile, D2CommonMissileGetLevel(hMissile)) << 8;
+	nMax = D2CommonSkillsCalcValueB(ptTxt->Skill, hMissile, D2CommonMissileGetLevel(hMissile)) << 8;
+	nRange = nMax - nMin;
+	if (nRange)
+		nRoll = (int)D2CommonSeedRand(&hMissile->tSeed, nRange);
+	else
+		nRoll = 0;
+	nHeal = nRoll + nMin;
+	nLife = D2CommonStatsUnitGetValue(hTarget, 6);
+	nMaxLife = D2CommonStatsUnitCalcMaxHp(hTarget);
+	if (nLife != nMaxLife)
+		D2CommonUnitAddAnimOverlay(hTarget, 151, 0);
+	if (nLife + nHeal > nMaxLife)
+		D2CommonStatsUnitSetValue(hTarget, 6, nMaxLife);
+	else
+		D2CommonStatsUnitAddValue(hTarget, 6, nHeal);
+	return ptTxt->CollideKill != 0;
+}
+
+int __fastcall MissModeHit453(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
+{
+	MISSILECREATE tCreate;
+	int nX;
+	int nY;
+	int i;
+
+	nX = D2CommonUnitGetX(hMissile);
+	nY = D2CommonUnitGetY(hMissile);
+	for (i = 0; i < (int)(sizeof(MISSILECREATE) / sizeof(DWORD)); i++)
+		((DWORD *)&tCreate)[i] = 0;
+	tCreate.dwFlags = 33;
+	tCreate.hSource = SUnitGetOwner(ptGame, hMissile);
+	tCreate.nX = nX;
+	tCreate.nY = nY;
+	tCreate.nLevel = D2CommonMissileGetLevel(hMissile);
+	tCreate.eMissile = 452;
+	tCreate.nDX = D2CommonPathGetTargetXRaw((DWORD)hMissile->ptPath);
+	tCreate.nDY = D2CommonPathGetTargetYRaw((DWORD)hMissile->ptPath);
+	MissilesCreate(ptGame, &tCreate);
+	return 1;
+}
+
+int __fastcall MissModeHit452(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
+{
+	int nResult;
+	int nX;
+	int nY;
+	DAMAGE tDamage;
+	int i;
+	int nParam;
+	UNIT *hOwner;
+	int nLevel;
+
+	nResult = 1;
+	if (hTarget && hTarget->eType == UNIT_MONSTER && ((MONSTATSTXT *)D2CommonMonsterTblsGetStats(hTarget->dwClassId))->eLarge || !hTarget)
+	{
+		nX = (int)D2CommonUnitGetX(hMissile);
+		nY = (int)D2CommonUnitGetY(hMissile);
+	}
+	else
+		return 2;
+	for (i = 0; i < (int)(sizeof(DAMAGE) / sizeof(DWORD)); i++)
+		((DWORD *)&tDamage)[i] = 0;
+	tDamage.nPhysicalDamage = MissModeRollStat(hMissile, 21, 22);
+	tDamage.nFireDamage = MissModeRollStat(hMissile, 48, 49);
+	nParam = D2CommonSkillsGetTypeParamOne(229);
+	if (!SUnitDmgSplash(ptGame, hMissile, nX, nY, nParam, &tDamage, FALSE, FALSE, NULL, 0))
+		nResult = 3;
+	nX = (int)D2CommonUnitGetX(hMissile);
+	nY = (int)D2CommonUnitGetY(hMissile);
+	hOwner = SUnitGetOwner(ptGame, hMissile);
+	nLevel = D2CommonMissileGetLevel(hMissile);
+	for (i = 0; i < 18; i++)
+		SkillsCreateMissileAt(ptGame, hOwner, nLevel, 455, nX + sgnHit452X[i], nY + sgnHit452Y[i]);
+	return nResult;
+}
+
+int __fastcall MissModeMode458(GAME *ptGame, UNIT *hMissile)
+{
+	int nX;
+	int nY;
+
+	nX = D2CommonUnitGetX(hMissile);
+	nY = D2CommonUnitGetY(hMissile);
+	if (D2CommonStepTestSquareCrossed(hMissile->ptPath))
+	{
+		MISSILECREATE tCreate;
+		int i;
+
+		for (i = 0; i < (int)(sizeof(MISSILECREATE) / sizeof(DWORD)); i++)
+			((DWORD *)&tCreate)[i] = 0;
+		tCreate.dwFlags = 1;
+		tCreate.hSource = SUnitGetOwner(ptGame, hMissile);
+		tCreate.nX = nX;
+		tCreate.nY = nY;
+		tCreate.nLevel = D2CommonMissileGetLevel(hMissile);
+		tCreate.eMissile = 457;
+		MissilesCreate(ptGame, &tCreate);
+	}
+	return MissModeModeDefault(ptGame, hMissile);
+}
+
+int __fastcall MissModeMode461(GAME *ptGame, UNIT *hMissile)
+{
+	MissModeCreateNearby(ptGame, hMissile, D2CommonSkillsGetTypeParamOne(234), D2CommonSkillsGetTypeParamTwo(234), 462, 69);
+	return MissModeModeDefault(ptGame, hMissile);
+}
+
+int __fastcall MissModeMode471(GAME *ptGame, UNIT *hMissile)
+{
+	int nClass;
+	int nUsed;
+
+	nClass = hMissile->dwClassId;
+	nUsed = D2CommonMissileGetRangeLeft(hMissile);
+	if (!(nUsed % ((MISSILESTXT *)D2CommonMissileTblsGetMissile(nClass))->Param1))
+		SkillsCreateMissileAt(ptGame, SUnitGetOwner(ptGame, hMissile), D2CommonMissileGetLevel(hMissile), nClass + 1, D2CommonUnitGetX(hMissile), D2CommonUnitGetY(hMissile));
+	return MissModeModeDefault(ptGame, hMissile);
+}
+
+int __fastcall MissModeHit472(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
+{
+	int nFrame;
+
+	if (hTarget)
+	{
+		nFrame = ((MISSILESTXT *)D2CommonMissileTblsGetMissile(hMissile->dwClassId))->Param2 + ptGame->nFrame;
+		MissModeSlowTarget(ptGame, hMissile, hTarget, nFrame);
+	}
+	return 0;
+}
+
+int __fastcall MissModeHit475(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
+{
+	MISSILESTXT *ptTxt;
+	int nUsed;
+
+	if (hTarget)
+	{
+		ptTxt = (MISSILESTXT *)D2CommonMissileTblsGetMissile(hMissile->dwClassId);
+		nUsed = D2CommonMissileCalcRangeUsed(hMissile);
+		if (nUsed < (int)D2CommonMissileGetRange(hMissile) - ptTxt->Param1)
+			return 2;
+	}
+	return 0;
+}
+
+int __fastcall MissModeHit436(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
+{
+	if (!hTarget)
+		hTarget = hMissile;
+	MissModeCreateRingOfSixteen(ptGame, SUnitGetOwner(ptGame, hMissile), hTarget, 437, 3, D2CommonMissileGetLevel(hMissile));
+	return 3;
+}
+
+int __fastcall MissModeHit431(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
+{
+	MISSILECREATE tCreate;
+	int nClass;
+	int nCount;
+	int i;
+
+	nClass = hMissile->dwClassId;
+	for (i = 0; i < (int)(sizeof(MISSILECREATE) / sizeof(DWORD)); i++)
+		((DWORD *)&tCreate)[i] = 0;
+	tCreate.dwFlags = 3;
+	tCreate.nX = D2CommonUnitGetX(hMissile);
+	tCreate.nY = D2CommonUnitGetY(hMissile);
+	tCreate.hSource = SUnitGetOwner(ptGame, hMissile);
+	if (nClass == 438)
+	{
+		tCreate.eMissile = 440;
+		nCount = 18;
+	}
+	else
+	{
+		tCreate.eMissile = 433;
+		nCount = 10;
+	}
+	tCreate.nLevel = D2CommonMissileGetLevel(hMissile);
+	tCreate.pfnModify = MissModeModifyRange;
+	SkillsMissileArray(ptGame, nCount, &tCreate);
+	return 1;
+}
+
+static __inline void MissModeCreatePair(GAME *ptGame, UNIT *hMissile, MISSILECREATE *ptCreate, int nX, int nY, int eMissile)
+{
+	int i;
+
+	for (i = 0; i < (int)(sizeof(MISSILECREATE) / sizeof(DWORD)); i++)
+		((DWORD *)ptCreate)[i] = 0;
+	ptCreate->dwFlags = 11;
+	ptCreate->hSource = SUnitGetOwner(ptGame, hMissile);
+	ptCreate->nX = nX;
+	ptCreate->nY = nY;
+	ptCreate->nLevel = D2CommonMissileGetLevel(hMissile);
+	ptCreate->eMissile = eMissile;
+	ptCreate->nSubLoops = 3;
+	ptCreate->nDX = D2CommonMissileGetScratchFirst(hMissile);
+	ptCreate->nDY = D2CommonMissileGetScratchSecond(hMissile);
+	MissilesCreate(ptGame, ptCreate);
+	for (i = 0; i < (int)(sizeof(MISSILECREATE) / sizeof(DWORD)); i++)
+		((DWORD *)ptCreate)[i] = 0;
+	ptCreate->dwFlags = 11;
+	ptCreate->hSource = SUnitGetOwner(ptGame, hMissile);
+	ptCreate->nX = nX;
+	ptCreate->nY = nY;
+	ptCreate->nLevel = D2CommonMissileGetLevel(hMissile);
+	ptCreate->eMissile = eMissile;
+	ptCreate->nSubLoops = 3;
+	ptCreate->nDX = -(int)D2CommonMissileGetScratchFirst(hMissile);
+	ptCreate->nDY = -(int)D2CommonMissileGetScratchSecond(hMissile);
+	MissilesCreate(ptGame, ptCreate);
+}
+
+int __fastcall MissModeMode431(GAME *ptGame, UNIT *hMissile)
+{
+	int nX;
+	int nY;
+	int nClass;
+	void *hPath;
+	int nDX;
+	int nDY;
+	MISSILECREATE tCreate;
+
+	nX = D2CommonUnitGetX(hMissile);
+	nY = D2CommonUnitGetY(hMissile);
+	nClass = hMissile->dwClassId;
+	if ((int)D2CommonMissileCalcRangeUsed(hMissile) < 2)
+	{
+		hPath = hMissile->ptPath;
+#line 3457
+		D2ASSERT(hPath);
+		nDX = D2CommonPathGetTargetXRaw((DWORD)hPath) - D2CommonUnitGetX(hMissile);
+		nDY = D2CommonPathGetTargetYRaw((DWORD)hPath) - D2CommonUnitGetY(hMissile);
+		D2CommonMissileSetScratchFirst(hMissile, -nDY);
+		D2CommonMissileSetScratchSecond(hMissile, nDX);
+	}
+	if (D2CommonStepTestSquareCrossed(hMissile->ptPath))
+	{
+		if (nClass == 438)
+			MissModeCreatePair(ptGame, hMissile, &tCreate, nX, nY, 439);
+		else
+			MissModeCreatePair(ptGame, hMissile, &tCreate, nX, nY, 432);
+	}
+	return MissModeModeDefault(ptGame, hMissile);
+}
+
+int __fastcall MissModeMode441(GAME *ptGame, UNIT *hMissile)
+{
+	int nX;
+	int nY;
+
+	nX = D2CommonUnitGetX(hMissile);
+	nY = D2CommonUnitGetY(hMissile);
+	if (D2CommonStepTestSquareCrossed(hMissile->ptPath))
+	{
+		MISSILECREATE tCreate;
+		int i;
+
+		for (i = 0; i < (int)(sizeof(MISSILECREATE) / sizeof(DWORD)); i++)
+			((DWORD *)&tCreate)[i] = 0;
+		tCreate.dwFlags = 9;
+		tCreate.hSource = SUnitGetOwner(ptGame, hMissile);
+		tCreate.nX = nX;
+		tCreate.nY = nY;
+		tCreate.nLevel = D2CommonMissileGetLevel(hMissile);
+		tCreate.eMissile = 443;
+		tCreate.nSubLoops = 3;
+		MissilesCreate(ptGame, &tCreate);
+	}
+	return MissModeModeDefault(ptGame, hMissile);
+}
+
+int __fastcall MissModeHit419(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
+{
+	if (!hTarget)
+		hTarget = hMissile;
+	MissModeCreateRingOfSixteen(ptGame, SUnitGetOwner(ptGame, hMissile), hTarget, 420, 2, D2CommonMissileGetLevel(hMissile));
+	return 3;
+}
+
+int __fastcall MissModeHit422(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
+{
+	int nResult;
+	int nX;
+	int nY;
+	DAMAGE tDamage;
+	int i;
+	int nParam;
+	UNIT *hOwner;
+	int nLevel;
+
+	nResult = 1;
+	nX = (int)D2CommonUnitGetX(hMissile);
+	nY = (int)D2CommonUnitGetY(hMissile);
+	for (i = 0; i < (int)(sizeof(DAMAGE) / sizeof(DWORD)); i++)
+		((DWORD *)&tDamage)[i] = 0;
+	tDamage.nPhysicalDamage = MissModeRollStat(hMissile, 21, 22);
+	tDamage.nFireDamage = MissModeRollStat(hMissile, 48, 49);
+	nParam = D2CommonSkillsGetTypeParamOne(305);
+	if (!SUnitDmgSplash(ptGame, hMissile, nX, nY, nParam, &tDamage, FALSE, FALSE, NULL, 0))
+		nResult = 3;
+	nX = (int)D2CommonUnitGetX(hMissile);
+	nY = (int)D2CommonUnitGetY(hMissile);
+	hOwner = SUnitGetOwner(ptGame, hMissile);
+	nLevel = D2CommonMissileGetLevel(hMissile);
+	for (i = 0; i < 18; i++)
+		SkillsCreateMissileAt(ptGame, hOwner, nLevel, 423, nX + sgnHit452X[i], nY + sgnHit452Y[i]);
+	return nResult;
+}
+
+int __fastcall MissModeMode478(GAME *ptGame, UNIT *hMissile)
+{
+	int nUsed;
+	DAMAGE tDamage;
+	int i;
+
+	nUsed = (int)D2CommonMissileCalcRangeUsed(hMissile);
+	if (!(nUsed % (int)D2CommonSkillsGetTypeParamOne(245)))
+	{
+		for (i = 0; i < (int)(sizeof(DAMAGE) / sizeof(DWORD)); i++)
+			((DWORD *)&tDamage)[i] = 0;
+		tDamage.nPhysicalDamage = MissModeRollStat(hMissile, 21, 22);
+		SUnitDmgSplash(ptGame, hMissile, D2CommonUnitGetX(hMissile), D2CommonUnitGetY(hMissile), D2CommonSkillsGetTypeParamTwo(245), &tDamage, FALSE, FALSE, NULL, 0);
+	}
+	return MissModeModeDefault(ptGame, hMissile);
+}
+
+int __fastcall MissModeMode479(GAME *ptGame, UNIT *hMissile)
+{
+	D2SEED *ptSeed;
+	UNIT *hOwner;
+	DWORD dwSeed;
+	int nRange;
+	int nDelay;
+	int nLevel;
+	int nUsed;
+	int nOffX;
+	int nOffY;
+	MISSILECREATE tCreate;
+	int i;
+
+	ptSeed = &hMissile->tSeed;
+	hOwner = SUnitGetOwner(ptGame, hMissile);
+	dwSeed = D2CommonMissileGetScratchFirst(hMissile);
+	nRange = D2CommonSkillsGetTypeParamOne(244);
+	nDelay = D2CommonSkillsGetTypeParamTwo(244);
+	nLevel = D2CommonMissileGetLevel(hMissile);
+	nUsed = D2CommonMissileCalcRangeUsed(hMissile);
+#line 3653
+	D2ASSERT(nDelay);
+	D2ASSERT(nRange);
+	if (hOwner && nUsed > 2 && nUsed < 128 && !(nUsed % nDelay))
+	{
+		D2CommonSeedSet(ptSeed, dwSeed);
+		nOffX = D2CommonSeedRand(ptSeed, 2 * nRange) - nRange;
+		nOffY = D2CommonSeedRand(ptSeed, 2 * nRange) - nRange;
+		D2CommonMissileSetScratchFirst(hMissile, D2CommonSeedGetLow(ptSeed));
+		for (i = 0; i < (int)(sizeof(MISSILECREATE) / sizeof(DWORD)); i++)
+			((DWORD *)&tCreate)[i] = 0;
+		tCreate.dwFlags = 1312;
+		tCreate.hSource = hOwner;
+		tCreate.hSpawnLocation = hMissile;
+		tCreate.nDX = D2CommonUnitGetX(hMissile) + nOffX;
+		tCreate.nDY = D2CommonUnitGetY(hMissile) + nOffY;
+		tCreate.field_24 = 30;
+		tCreate.nLevel = nLevel;
+		tCreate.eMissile = 481;
+		MissilesCreate(ptGame, &tCreate);
+	}
+	return MissModeModeDefault(ptGame, hMissile);
+}
+
+int __fastcall MissModeHit481(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
+{
+	MISSILECREATE tCreate;
+	int i;
+
+	for (i = 0; i < (int)(sizeof(MISSILECREATE) / sizeof(DWORD)); i++)
+		((DWORD *)&tCreate)[i] = 0;
+	tCreate.hSource = SUnitGetOwner(ptGame, hMissile);
+	tCreate.nLevel = D2CommonMissileGetLevel(hMissile);
+	tCreate.eMissile = 483;
+	tCreate.hSpawnLocation = hMissile;
+	MissilesCreate(ptGame, &tCreate);
+	return 1;
+}
+
+void __fastcall MissModeDamage462(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, DAMAGE *ptDamage)
+{
+	if (hTarget)
+		D2CommonUnitAddAnimOverlay(hTarget, 81, 0);
+}
+
+void __fastcall MissModeDamage477(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, DAMAGE *ptDamage)
+{
+	ptDamage->nStunLength = D2CommonSkillsGetTypeParamTwo(240);
+	ptDamage->dwHitClass = 96;
+}
+
+int __fastcall MissModeMode515(GAME *ptGame, UNIT *hMissile)
+{
+	UNIT *hOwner;
+	UNIT *hUnit;
+	UNIT *hFollow;
+	void *ptPath;
+	BOOL fRet;
+	MISSILECREATE tCreate;
+	UNIT *hNew;
+	void *ptList;
+	int i;
+
+	hOwner = SUnitGetOwner(ptGame, hMissile);
+	hUnit = SUnitFind(ptGame, D2CommonMissileGetScratchFirst(hMissile), D2CommonMissileGetScratchSecond(hMissile));
+	if (!hUnit || !hOwner || SUnitIsDead(hOwner) || (int)D2CommonMissileGetRangeLeft(hMissile) < 0)
+	{
+		MissModeCollide(ptGame, hMissile, NULL, TRUE);
+		return 2;
+	}
+	hFollow = SUnitGetOwner(ptGame, hMissile);
+	ptPath = hMissile->ptPath;
+	if (hFollow && ptPath)
+	{
+		fRet = D2CommonStepTeleportUnit(ptPath, hMissile, D2CommonUnitGetPathRoom(hFollow), D2CommonUnitGetX(hFollow), D2CommonUnitGetY(hFollow));
+#line 3029
+		D2ASSERT(fRet);
+	}
+	if (!(ptGame->nFrame % 4))
+	{
+		for (i = 0; i < (int)(sizeof(MISSILECREATE) / sizeof(DWORD)); i++)
+			((DWORD *)&tCreate)[i] = 0;
+		tCreate.dwFlags = 2;
+		tCreate.eMissile = 516;
+		tCreate.hSource = hUnit;
+		tCreate.hSpawnLocation = hMissile;
+		tCreate.nLevel = D2CommonMissileGetLevel(hMissile);
+		tCreate.nDX = D2CommonSeedRand(&hUnit->tSeed, 16) - 8;
+		tCreate.nDY = D2CommonSeedRand(&hUnit->tSeed, 16) - 8;
+		hNew = MissilesCreate(ptGame, &tCreate);
+		ptList = (void *)D2CommonStatsFindListByState(hOwner, 112);
+		if (hNew && ptList)
+			D2CommonMissileSetScratchFirst(hNew, D2CommonStatsGetListEndFrame(ptList));
+	}
+	MissModeModeDefault(ptGame, hMissile);
+	return 1;
+}
+
+int __fastcall MissModeMode517(GAME *ptGame, UNIT *hMissile)
+{
+	UNIT *hOwner;
+	int nClass;
+	int nDX;
+	int nDY;
+	MISSILECREATE tCreate;
+	int i;
+
+	hOwner = SUnitGetOwner(ptGame, hMissile);
+	if (!hOwner)
+	{
+		MissModeCollide(ptGame, hMissile, NULL, FALSE);
+		return 2;
+	}
+	nClass = hMissile->dwClassId + 1;
+	if (D2CommonStepTestSquareCrossed(hMissile->ptPath))
+	{
+		nDX = D2CommonMissileGetScratchFirst(hMissile);
+		nDY = D2CommonMissileGetScratchSecond(hMissile);
+		for (i = 0; i < (int)(sizeof(MISSILECREATE) / sizeof(DWORD)); i++)
+			((DWORD *)&tCreate)[i] = 0;
+		tCreate.dwFlags = 2;
+		tCreate.hSource = hOwner;
+		tCreate.hSpawnLocation = hMissile;
+		tCreate.nLevel = D2CommonMissileGetLevel(hMissile);
+		tCreate.nDX = nDX;
+		tCreate.nDY = nDY;
+		tCreate.eMissile = nClass;
+		MissilesCreate(ptGame, &tCreate);
+		tCreate.nDX = -nDX;
+		tCreate.nDY = -nDY;
+		MissilesCreate(ptGame, &tCreate);
+	}
+	return MissModeModeDefault(ptGame, hMissile);
+}
+
+int __fastcall MissModeHit516(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
+{
+	UNIT *hOwner;
+	int nLevel;
+	int nFrames;
+
+	hOwner = SUnitGetOwner(ptGame, hMissile);
+	nLevel = D2CommonMissileGetLevel(hMissile);
+	if (hOwner && hTarget)
+	{
+		nFrames = D2CommonMissileGetScratchFirst(hMissile) - ptGame->nFrame;
+		if (nFrames >= 10 && nFrames <= D2CommonSkillsCalcELenByLevel(238, nLevel))
+		{
+			SkillsDruidMissileHit(ptGame, hOwner, hTarget, nFrames, nLevel);
+			return 2;
+		}
+	}
+	return 1;
+}
+
+void __fastcall MissModeDamage516(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, DAMAGE *ptDamage)
+{
+	UNIT *hOwner;
+	int nLevel;
+	int nFrames;
+
+	hOwner = SUnitGetOwner(ptGame, hMissile);
+	nLevel = D2CommonMissileGetLevel(hMissile);
+	if (hOwner && hTarget)
+	{
+		nFrames = D2CommonMissileGetScratchFirst(hMissile) - ptGame->nFrame;
+		if (nFrames >= 10 && nFrames <= D2CommonSkillsCalcELenByLevel(238, nLevel))
+		{
+			ptDamage->nPoisonLength = nFrames;
+			return;
+		}
+		ptDamage->nPoisonDamage = 0;
+		ptDamage->nPoisonLength = 0;
+	}
+	else
+	{
+		ptDamage->nPoisonDamage = 0;
+		ptDamage->nPoisonLength = 0;
+	}
+}
+
+static __inline void MissModeMarkStill(UNIT *hMissile)
+{
+	GAMEROOM *hRoom;
+	void *ptPath;
+	int nX;
+	int nY;
+
+	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hMissile);
+	ptPath = hMissile->ptPath;
+	nX = D2CommonUnitGetX(hMissile);
+	nY = D2CommonUnitGetY(hMissile);
+	if (!ptPath || !D2CommonPathGetVelocity(ptPath))
+		D2CommonCollisnSetPoint(hRoom, nX, nY, 64);
+}
+
+int __fastcall MissModeMode520(GAME *ptGame, UNIT *hMissile)
+{
+	UNIT *hOwner;
+	MISSILECREATE tCreate;
+	int i;
+
+	hOwner = SUnitGetOwner(ptGame, hMissile);
+	if (D2CommonStepTestSquareCrossed(hMissile->ptPath))
+	{
+		for (i = 0; i < (int)(sizeof(MISSILECREATE) / sizeof(DWORD)); i++)
+			((DWORD *)&tCreate)[i] = 0;
+		tCreate.dwFlags = 9;
+		tCreate.hSource = hOwner;
+		tCreate.hSpawnLocation = hMissile;
+		tCreate.nLevel = D2CommonMissileGetLevel(hMissile);
+		tCreate.eMissile = 521;
+		tCreate.nSubLoops = 3;
+		MissilesCreate(ptGame, &tCreate);
+	}
+	MissModeMarkStill(hMissile);
+	return MissModeModeDefault(ptGame, hMissile);
+}
+
+int __fastcall MissModeMode546(GAME *ptGame, UNIT *hMissile)
+{
+	MISSILESTXT *ptTxt;
+	int nLeft;
+	int nKind;
+	int nDelay;
+	UNIT *hOwner;
+	int nRange;
+	int nX;
+	int nY;
+	int nTargetX;
+	int nTargetY;
+	MISSILECREATE tCreate;
+	int i;
+
+	ptTxt = (MISSILESTXT *)D2CommonMissileTblsGetMissile(hMissile->dwClassId);
+	nLeft = D2CommonMissileGetRangeLeft(hMissile);
+	nX = D2CommonUnitGetX(hMissile);
+	D2CommonSeedSet(&hMissile->tSeed, nX);
+	nKind = D2CommonSeedRand(&hMissile->tSeed, 2);
+	if (nLeft <= ptTxt->Range - ptTxt->Param1)
+	{
+		switch (nKind)
+		{
+		case 0:
+			nDelay = D2CommonSkillsGetTypeParamTwo(284);
+#line 3981
+			D2ASSERT(nDelay);
+			hOwner = SUnitGetOwner(SUnitGetGame(hMissile), hMissile);
+			if (hOwner && !(nLeft % nDelay))
+			{
+				nX = D2CommonUnitGetX(hMissile) + nLeft;
+				D2CommonSeedSet(&hMissile->tSeed, nX);
+				nRange = ((MISSILESTXT *)D2CommonMissileTblsGetMissile(547))->Param1;
+				nX = D2CommonUnitGetX(hMissile);
+				nY = D2CommonUnitGetY(hMissile);
+				nTargetX = nX - nRange + D2CommonSeedRand(&hMissile->tSeed, 2 * nRange);
+				nTargetY = nY - nRange + D2CommonSeedRand(&hMissile->tSeed, 2 * nRange);
+				for (i = 0; i < (int)(sizeof(MISSILECREATE) / sizeof(DWORD)); i++)
+					((DWORD *)&tCreate)[i] = 0;
+				tCreate.dwFlags = 32;
+				tCreate.hSource = hOwner;
+				tCreate.hSpawnLocation = hMissile;
+				tCreate.nLevel = D2CommonMissileGetLevel(hMissile);
+				tCreate.eMissile = 547;
+				tCreate.nDX = nTargetX;
+				tCreate.nDY = nTargetY;
+				MissilesCreate(SUnitGetGame(hMissile), &tCreate);
+			}
+			break;
+		case 1:
+			nDelay = D2CommonSkillsGetTypeParamOne(284);
+			hOwner = SUnitGetOwner(SUnitGetGame(hMissile), hMissile);
+			if (hOwner && !(nLeft % nDelay))
+				MissModeCreateRingOfSixteen(SUnitGetGame(hMissile), hOwner, hMissile, 549, 2, D2CommonMissileGetLevel(hMissile));
+			break;
+		}
+	}
+	MissModeMarkStill(hMissile);
+	return MissModeModeDefault(ptGame, hMissile);
+}
+
+int __fastcall MissModeHit550(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
+{
+	UNIT *hOwner;
+	void *hSkill;
+	int nClass;
+
+	if (hTarget)
+		return 1;
+	hOwner = SUnitGetOwner(ptGame, hMissile);
+	if (!hOwner)
+		return 1;
+	hSkill = (void *)D2CommonSkillsFindByKey(hOwner, 286, -1);
+	if (!hSkill)
+		return 1;
+	nClass = D2CommonSkillsGetNodeScratchC(hSkill);
+	MonsterSpawnClass(ptGame, (GAMEROOM *)D2CommonUnitGetPathRoom(hMissile), nClass, D2CommonUnitGetX(hMissile), D2CommonUnitGetY(hMissile), 1);
+	return 1;
+}
+
+int __fastcall MissModeHit554(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
+{
+	if (hTarget && hTarget->eType == UNIT_PLAYER)
+		D2CommonStatsUnitSetValue(hTarget, 8, D2CommonStatsUnitGetValue(hTarget, 8) / 2);
+	return 2;
+}
+
+int __fastcall MissModeHit577(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
+{
+	UNIT *hOwner;
+	UNIT *hNew;
+	int nLevel;
+	int nX;
+	int nY;
+
+	hOwner = SUnitGetOwner(ptGame, hMissile);
+	nLevel = D2CommonMissileGetLevel(hMissile);
+	nX = D2CommonUnitGetX(hMissile);
+	nY = D2CommonUnitGetY(hMissile);
+	if (hOwner)
+	{
+		hNew = SkillsCreateMissileAt(ptGame, hOwner, nLevel, 580, nX, nY);
+		if (hNew)
+		{
+			MissModeHitFireBall(ptGame, hNew, hTarget);
+			SUnitFree(ptGame, hNew);
+		}
+		SkillsCreateMissileAt(ptGame, hOwner, nLevel, 623, nX, nY);
+	}
+	return 1;
+}
+
+int __fastcall MissModeMode625(GAME *ptGame, UNIT *hMissile)
+{
+	int nLeft;
+	GAMEROOM *hRoom;
+
+	nLeft = D2CommonMissileGetRangeLeft(hMissile);
+	if (!D2CommonMissileGetScratchFirst(hMissile) && nLeft <= 100)
+	{
+		D2CommonMissileSetScratchFirst(hMissile, 1);
+		hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hMissile);
+		if (QuestsTestQuest(ptGame, 36))
+			MonsterSpawn(ptGame, hRoom, D2CommonUnitGetX(hMissile) - 5, D2CommonUnitGetY(hMissile) - 5, 521, 1, 4, 66);
+		D2CommonDungeonRoomSetHold(hRoom, 1);
+	}
+	return MissModeModeDefault(ptGame, hMissile);
+}
+
+int __fastcall MissModeHit625(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
+{
+	GAMEROOM *hRoom;
+
+	if (!hTarget && !D2CommonMissileGetScratchFirst(hMissile))
+	{
+		D2CommonMissileSetScratchFirst(hMissile, 1);
+		hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hMissile);
+		if (QuestsTestQuest(ptGame, 36))
+			MonsterSpawn(ptGame, hRoom, D2CommonUnitGetX(hMissile) - 5, D2CommonUnitGetY(hMissile) - 5, 521, 1, 4, 66);
+		D2CommonDungeonRoomSetHold(hRoom, 1);
+	}
+	return 0;
+}
+
+int __fastcall MissModeMode569(GAME *ptGame, UNIT *hMissile)
+{
+	D2SEED *hRand;
+	DWORD dwDir;
+	int nDirX;
+	int nDirY;
+	int nSideX;
+	int nSideY;
+	int nX;
+	int nY;
+	void *hPath;
+
+	if ((int)D2CommonMissileCalcRangeUsed(hMissile) % 3)
+		return MissModeModeDefault(ptGame, hMissile);
+	hRand = &hMissile->tSeed;
+#line 4176
+	D2ASSERT(hRand);
+	D2CommonSeedSet(hRand, D2CommonMissileGetScratchFirst(hMissile));
+	dwDir = D2CommonMissileGetScratchSecond(hMissile);
+	nDirX = (short)dwDir;
+	nDirY = (short)(dwDir >> 16);
+	if (D2CommonSeedRand(hRand, 2))
+	{
+		nSideX = -nDirY;
+		nSideY = nDirX;
+	}
+	else
+	{
+		nSideX = nDirY;
+		nSideY = -nDirX;
+	}
+	nX = (nSideX + nDirX * 4) / 4;
+	nY = (nSideY + nDirY * 4) / 4;
+	if (!nX)
+		nX = 1;
+	if (!nY)
+		nY = 1;
+	hPath = hMissile->ptPath;
+#line 4204
+	D2ASSERT(hPath);
+	D2CommonPathSetTargetCoord(hPath, D2CommonUnitGetX(hMissile) + nX, D2CommonUnitGetY(hMissile) + nY);
+	D2CommonPathCompute(hPath, hMissile, 0);
+	D2CommonMissileSetScratchFirst(hMissile, D2CommonSeedGetLow(hRand));
+	D2CommonMissileSetScratchSecond(hMissile, ((nY & 65535) << 16) + (nX & 65535));
+	return MissModeModeDefault(ptGame, hMissile);
+}
+
 void __fastcall MissModeHitUnit(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, PFNMISSILEDAMAGE pfnDamage)
 {
 	DAMAGE tDamage;
@@ -2289,7 +3658,7 @@ void __fastcall MissModeHitUnit(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, PFN
 	int nChance;
 	int i;
 
-#line 4459
+#line 4935
 	D2ASSERT(hTarget);
 	for (i = 0; i < (int)(sizeof(DAMAGE) / sizeof(DWORD)); i++)
 		((DWORD *)&tDamage)[i] = 0;
@@ -2303,6 +3672,8 @@ void __fastcall MissModeHitUnit(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, PFN
 	tDamage.nColdLength = D2CommonStatsUnitGetValue(hMissile, 56);
 	tDamage.nManaDrain = D2CommonStatsUnitGetValue(hMissile, 62);
 	tDamage.nLifeDrain = D2CommonStatsUnitGetValue(hMissile, 60);
+	tDamage.nBurnDamage = MissModeRollStat(hMissile, 316, 317);
+	tDamage.nBurnLength = D2CommonStatsUnitGetValue(hMissile, 315);
 	hSkill = (void *)D2CommonMissileGetIndexedByteRaw((DWORD)hMissile, 0);
 	if (hSkill)
 	{
@@ -2363,7 +3734,7 @@ int __fastcall MissModeModeDefault(GAME *ptGame, UNIT *hMissile)
 	nSteps = (int)D2CommonPathGetSavedSteps(ptPath, &ptSteps);
 	hRoom = D2CommonUnitGetPathRoom(hMissile);
 	ptChart = &gptMissileModeChart[eMode];
-#line 4545
+#line 5025
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)gptMissileModeChart[eMode].pfnUnitTest), "gptMissileModeChart[eMode].pfnUnitTest");
 	for (i = 0; i < nSteps; i++)
 	{
@@ -2414,6 +3785,30 @@ __inline BOOL MissModeCollideKind(DWORD eMode, UNIT *hUnit)
 	return TRUE;
 }
 
+static __inline void MissModeSetNextHit(UNIT *hMissile, UNIT *hTarget)
+{
+	MISSILESTXT *ptTxt;
+	GAME *ptGame;
+	int nFrame;
+	void *hList;
+
+	ptTxt = (MISSILESTXT *)D2CommonMissileTblsGetMissile(hMissile->dwClassId);
+	if (ptTxt->NextHit && hTarget)
+	{
+		ptGame = SUnitGetGame(hMissile);
+		nFrame = ptTxt->NextDelay + ptGame->nFrame;
+		hList = (void *)D2CommonStatsAllocList(ptGame->pMemPool, 2, nFrame, hTarget->eType, hTarget->dwId);
+		if (hList)
+		{
+			EventAdd(ptGame, hTarget, 12, nFrame);
+			D2CommonStatsSetListState(hList, 86);
+			D2CommonStatsSetListRemoveCallback(hList, SkillsConcentrateEnd);
+			D2CommonStatsUnitLinkList(hTarget, hList);
+			D2CommonStatsUnitSetActiveStateBit(hTarget, 86, 1);
+		}
+	}
+}
+
 int __fastcall MissModeCollide(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, BOOL fExplode)
 {
 	int eClass;
@@ -2422,8 +3817,6 @@ int __fastcall MissModeCollide(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, BOOL
 	int nResult;
 	int nHit;
 	int nPierce;
-	int nFrame;
-	void *hList;
 	DWORD hRoom;
 	DWORD dwSize;
 	DWORD dwY;
@@ -2469,6 +3862,7 @@ int __fastcall MissModeCollide(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, BOOL
 	{
 		if (ptTxt->ToHit && !SUnitDmgRollHit(hOwner, hTarget, MissModeToHitI(hMissile), 1))
 		{
+			MissModeSetNextHit(hMissile, hTarget);
 			SkillsChillingArmorHit(ptGame, hMissile, hTarget);
 			return 2;
 		}
@@ -2477,27 +3871,12 @@ int __fastcall MissModeCollide(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, BOOL
 		goto Done;
 	if (nHit & 2)
 	{
-		if (ptTxt->NextHit)
-		{
-			if (!hTarget)
-				goto Hit;
-			nFrame = ptTxt->NextDelay + ptGame->nFrame;
-			hList = (void *)D2CommonStatsAllocList(ptGame->pMemPool, 2, nFrame, hTarget->eType, hTarget->dwId);
-			if (hList)
-			{
-				EventAdd(ptGame, hTarget, 12, nFrame);
-				D2CommonStatsSetListState(hList, 86);
-				D2CommonStatsSetListRemoveCallback(hList, PlrMsgStateEnd);
-				D2CommonStatsUnitLinkList(hTarget, hList);
-				D2CommonStatsUnitSetActiveStateBit(hTarget, 86, 1);
-			}
-		}
+		MissModeSetNextHit(hMissile, hTarget);
 		if (hTarget && D2CommonStatsGetState(hTarget, 20))
 			SkillsChillingArmorHit(ptGame, hMissile, hTarget);
-Hit:
 		if (sgptMissileChart[eClass].pfnHit)
 		{
-#line 4772
+#line 5263
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptMissileChart[eClass].pfnHit), "sgptMissileChart[eClass].pfnHit");
 			nResult = sgptMissileChart[eClass].pfnHit(ptGame, hMissile, hTarget);
 			if (nResult & 4)
@@ -2521,11 +3900,6 @@ lOne:
 
 }
 
-void __fastcall PlrMsgStateEnd(UNIT *hUnit, DWORD dwState)
-{
-	D2CommonStatsUnitSetActiveStateBit(hUnit, dwState, 0);
-}
-
 void __fastcall MissModeRun(GAME *ptGame, UNIT *hMissile, int eEventType)
 {
 	int eClass;
@@ -2542,7 +3916,7 @@ void __fastcall MissModeRun(GAME *ptGame, UNIT *hMissile, int eEventType)
 		SUnitFree(ptGame, hMissile);
 		return;
 	}
-#line 4822
+#line 5313
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptMissileChart[eClass].pfnMode), "sgptMissileChart[eClass].pfnMode");
 	if (sgptMissileChart[eClass].pfnMode(ptGame, hMissile) == 2)
 		SUnitFree(ptGame, hMissile);

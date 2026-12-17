@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\Skills\\SkillsPal.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\Skills\\SkillsPal.cpp"
 #include "../D2Client.h"
 #include "../D2Macros.h"
 #include "../DataTbls.h"
@@ -8,7 +8,7 @@ static int sgnPal10139478;
 #define NUM_PALADIN_SKILLS 30
 #define SKILL_PALADIN_FIRST 96
 #define SKILL_CHARGE 107
-#define SkillsGetType(hSkill) D2CommonSkillsGetNodeTypeRaw((DWORD)(hSkill), (DWORD)D2_THIS_FILE, (DWORD)__LINE__)
+#define SkillsGetType(hSkill) D2CommonSkillsGetNodeTypeRaw((DWORD)(hSkill))
 #define SKILLSPAL_AROUND_X {0, -1, -2, -1, 0, 1, 2, 1}
 #define SKILLSPAL_AROUND_Y {2, 1, 0, -1, -2, -1, 0, 1}
 
@@ -20,11 +20,11 @@ static BOOL __fastcall SkillsPalOnSacrificeStart(UNIT *ptUnit, int nLevel);
 static void __fastcall SkillsPalOnSacrificeUse(UNIT *ptUnit, int nLevel);
 static BOOL __fastcall SkillsPalOnVengeanceStart(UNIT *ptUnit, int nLevel);
 static BOOL __fastcall SkillsPalOnConversionStart(UNIT *ptUnit, int nLevel);
-static void __fastcall SkillsPalOnBlessedHammerUse(UNIT *ptUnit, int nLevel);
-static void __fastcall SkillsPalOnFistOfTheHeavensUse(UNIT *ptUnit, int nLevel);
+void __fastcall SkillsPalOnBlessedHammerUse(UNIT *ptUnit, int nLevel);
+void __fastcall SkillsPalOnFistOfTheHeavensUse(UNIT *ptUnit, int nLevel);
 static BOOL __fastcall SkillsPalOnSmiteStart(UNIT *ptUnit, int nLevel);
-static BOOL __fastcall SkillsPalOnZealStart(UNIT *ptUnit, int nLevel);
-static void __fastcall SkillsPalOnZealUse(UNIT *ptUnit, int nLevel);
+BOOL __fastcall SkillsPalOnZealStart(UNIT *ptUnit, int nLevel);
+void __fastcall SkillsPalOnZealUse(UNIT *ptUnit, int nLevel);
 void __fastcall SkillsPalUpdateSanctuary(UNIT *ptUnit);
 void __fastcall SkillsPalAssertPlayerOnCount(UNIT *hUnit);
 void __fastcall SkillsPalOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel);
@@ -32,36 +32,36 @@ void __fastcall SkillsPalOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel);
 
 static const SKILLCLASS sgatPaladinSkills[NUM_PALADIN_SKILLS] =
 	{
-		{0, -1, SkillsPalOnSacrificeStart, 65535, 0, SkillsPalOnSacrificeUse},
-		{0, -1, SkillsPalOnSmiteStart, 65535, 0, NULL},
-		{0, -1, NULL, 65535, 0, NULL},
-		{0, -1, NULL, 65535, 0, NULL},
-		{0, -1, NULL, 65535, 0, NULL},
-		{1803, 28, NULL, 55, 0, NULL},
-		{0, -1, NULL, 65535, 0, NULL},
-		{0, -1, NULL, 65535, 0, NULL},
-		{0, -1, NULL, 65535, 0, NULL},
-		{0, -1, NULL, 65535, 0, NULL},
-		{1815, -1, SkillsPalOnZealStart, 65535, 0, SkillsPalOnZealUse},
-		{0, -1, SkillsPalOnChargeStart, 65535, 0, SkillsPalOnChargeUse},
-		{0, -1, NULL, 65535, 0, NULL},
-		{0, -1, NULL, 65535, 0, NULL},
-		{0, -1, NULL, 65535, 0, NULL},
-		{0, -1, SkillsPalOnVengeanceStart, 65535, 0, NULL},
-		{1803, -1, NULL, 65535, 0, SkillsPalOnBlessedHammerUse},
-		{0, -1, NULL, 65535, 0, NULL},
-		{0, -1, NULL, 65535, 0, NULL},
-		{0, -1, NULL, 65535, 0, NULL},
-		{0, -1, SkillsPalOnConversionStart, 65535, 0, NULL},
-		{1810, -1, NULL, 65535, 0, NULL},
-		{0, -1, NULL, 65535, 0, NULL},
-		{0, 28, NULL, 65535, 0, NULL},
-		{0, -1, NULL, 65535, 0, NULL},
-		{0, -1, NULL, 65535, 0, SkillsPalOnFistOfTheHeavensUse},
-		{0, -1, NULL, 65535, 0, NULL},
-		{0, -1, NULL, 65535, 0, NULL},
-		{0, -1, NULL, 65535, 0, NULL},
-		{0, -1, NULL, 65535, 0, NULL},
+		{0, -1, SkillsPalOnSacrificeStart, 65535, SkillsPalOnSacrificeUse},
+		{0, -1, SkillsPalOnSmiteStart, 65535, NULL},
+		{0, -1, NULL, 65535, NULL},
+		{0, -1, NULL, 65535, NULL},
+		{0, -1, NULL, 65535, NULL},
+		{2380, 28, NULL, 55, NULL},
+		{0, -1, NULL, 65535, NULL},
+		{0, -1, NULL, 65535, NULL},
+		{0, -1, NULL, 65535, NULL},
+		{0, -1, NULL, 65535, NULL},
+		{2392, -1, SkillsPalOnZealStart, 65535, SkillsPalOnZealUse},
+		{0, -1, SkillsPalOnChargeStart, 65535, SkillsPalOnChargeUse},
+		{0, -1, NULL, 65535, NULL},
+		{0, -1, NULL, 65535, NULL},
+		{0, -1, NULL, 65535, NULL},
+		{0, -1, SkillsPalOnVengeanceStart, 65535, NULL},
+		{2380, -1, NULL, 65535, SkillsPalOnBlessedHammerUse},
+		{0, -1, NULL, 65535, NULL},
+		{0, -1, NULL, 65535, NULL},
+		{0, -1, NULL, 65535, NULL},
+		{0, -1, SkillsPalOnConversionStart, 65535, NULL},
+		{2387, -1, NULL, 65535, NULL},
+		{0, -1, NULL, 65535, NULL},
+		{0, 28, NULL, 65535, NULL},
+		{0, -1, NULL, 65535, NULL},
+		{0, -1, NULL, 65535, SkillsPalOnFistOfTheHeavensUse},
+		{0, -1, NULL, 65535, NULL},
+		{0, -1, NULL, 65535, NULL},
+		{0, -1, NULL, 65535, NULL},
+		{0, -1, NULL, 65535, NULL},
 };
 
 void __fastcall SkillsPalDrawChargeTrail(UNIT *ptUnit, DWORD dwLight, DWORD dwPreDraw)
@@ -165,7 +165,19 @@ static BOOL __fastcall SkillsPalOnChargeStart(UNIT *ptUnit, int nLevel)
 	if (ptUnit->eType == UNIT_PLAYER && ptTarget && D2CommonUnitTestPositionClear(ptUnit, ptTarget, 0))
 		return SkillsSetModeAtTarget(ptUnit, ptTarget);
 	if (ptUnit->eType == UNIT_PLAYER)
-		SoundInstCreateOrReuse(1799, ptUnit, 0, 0, 0);
+		SoundInstCreateOrReuse(2376, ptUnit, 0, 0, 0);
+	else if (ptUnit->eType == UNIT_MONSTER)
+	{
+		switch ((int)D2CommonMonsterUnitGetTypeLocalIndex(ptUnit))
+		{
+		case 436:
+			SoundInstCreateOrReuse(2220, ptUnit, 0, 0, 0);
+			break;
+		case 441:
+			SoundInstCreateOrReuse(1749, ptUnit, 0, 0, 0);
+			break;
+		}
+	}
 	if (ptTarget && !D2CommonStatsGetState(ptTarget, 54))
 	{
 		D2CommonSkillsSetNodeScratchC(hSkill, ptTarget->eType);
@@ -180,7 +192,7 @@ static BOOL __fastcall SkillsPalOnChargeStart(UNIT *ptUnit, int nLevel)
 	if (ptUnit->eType == UNIT_PLAYER)
 	{
 		ptPlayerStats = (CHARSTATSTXT *)D2CommonDataTblsGetCharStats(ptUnit->dwClassId);
-#line 148
+#line 153
 		D2ASSERT(ptPlayerStats);
 		nSpeed = (int)ptPlayerStats->RunVelocity << 8;
 	}
@@ -188,7 +200,7 @@ static BOOL __fastcall SkillsPalOnChargeStart(UNIT *ptUnit, int nLevel)
 	{
 		dwClass = ptUnit->dwClassId;
 		ptStats = (MONSTATS *)D2CommonMonsterTblsGetStats(dwClass);
-#line 155
+#line 160
 		D2ASSERT(ptStats);
 		nSpeed = ptStats->Run << 8;
 		if (dwClass == 211)
@@ -196,11 +208,12 @@ static BOOL __fastcall SkillsPalOnChargeStart(UNIT *ptUnit, int nLevel)
 		D2CommonPathSetDistMax(hPath, 30);
 	}
 	nSpeed = D2CommonStatsUnitGetValue(ptUnit, 67) * nSpeed / 100;
-	D2CommonPathSetVelocity(hPath, (int)D2CommonSkillsGetTypeParamOne(SKILL_CHARGE) * nSpeed / 100);
+	nSpeed = (int)D2CommonSkillsGetTypeParamOne(SKILL_CHARGE) * nSpeed / 100;
+	D2CommonPathSetVelocity(hPath, nSpeed);
 	D2CommonPathCompute(hPath, ptUnit);
 	if (ptTarget)
 		UnitTurnToFollowed(ptUnit, 1);
-	D2CommonSkillsSetNodeFlags(hSkill, 1);
+	D2CommonSkillsSetNodeFlags(hSkill, 4097);
 	D2CommonSkillsSetNodeScratchE(hSkill, 0);
 	SkillsCreateDelayEvent(ptUnit);
 	return TRUE;
@@ -230,11 +243,23 @@ static void __fastcall SkillsPalOnChargeUse(UNIT *ptUnit, int nLevel)
 		UnitSndPlayHitSounds(ptUnit, ptUnit->dwMode, 0);
 		return;
 	}
-	if (ptUnit->eType == UNIT_MONSTER && ptUnit->dwClassId == 211 && (ptUnit->nSeqPos & 0xFFFFFF00) == 1280)
-		UnitSndPlayHitSounds(ptUnit, ptUnit->dwMode, 1);
 	if (ptUnit->eType == UNIT_MONSTER)
 	{
-		switch (D2CommonMonsterUnitGetTypeLocalIndex(ptUnit))
+		switch ((int)D2CommonMonsterUnitGetTypeLocalIndex(ptUnit))
+		{
+		case 211:
+			if ((ptUnit->nSeqPos & 0xFFFFFF00) == 1280)
+				UnitSndPlayHitSounds(ptUnit, ptUnit->dwMode, 1);
+			break;
+		case 441:
+			if ((ptUnit->nSeqPos & 0xFFFFFF00) == 4096)
+				SoundInstCreateOrReuse(2220, ptUnit, 0, 0, 0);
+			break;
+		}
+	}
+	if (ptUnit->eType == UNIT_MONSTER)
+	{
+		switch ((int)D2CommonMonsterUnitGetTypeLocalIndex(ptUnit))
 		{
 		case 211:
 			nFrames = 31;
@@ -243,6 +268,14 @@ static void __fastcall SkillsPalOnChargeUse(UNIT *ptUnit, int nLevel)
 		case 73:
 			nFrames = 14;
 			nTurns = 7;
+			break;
+		case 436:
+			nFrames = 29;
+			nTurns = 10;
+			break;
+		case 441:
+			nFrames = 22;
+			nTurns = 14;
 			break;
 		}
 	}
@@ -278,7 +311,8 @@ static void __fastcall SkillsPalOnChargeUse(UNIT *ptUnit, int nLevel)
 				return;
 			}
 			D2CommonSkillsSetNodeFlags(hSkill, 0);
-			ptUnit->nAnimLength = 256;
+			if (ptUnit->eType != UNIT_MONSTER || D2CommonMonsterUnitGetTypeLocalIndex(ptUnit) != 436 || D2CommonMonsterUnitGetTypeLocalIndex(ptUnit) != 441)
+				ptUnit->nAnimLength = 256;
 			return;
 		}
 		if ((int)ptUnit->nSeqPos >> 8 >= nTurns)
@@ -325,9 +359,7 @@ void __fastcall SkillsPalOnChargeEnd(UNIT *ptUnit)
 	DWORD hSkill;
 	DWORD dwFlags;
 
-	hSkill = D2CommonSkillsFindByKey(ptUnit, SKILL_CHARGE);
-#line 341
-	D2ASSERT(hSkill);
+	hSkill = D2CommonSkillsFindByKeyAnyItem(ptUnit, SKILL_CHARGE);
 	dwFlags = D2CommonSkillsGetNodeFlags(hSkill);
 	if ((BYTE)dwFlags & 1)
 		D2CommonSkillsSetNodeFlags(hSkill, (dwFlags & ~1u) | 2);
@@ -339,7 +371,7 @@ static BOOL __fastcall SkillsPalOnSacrificeStart(UNIT *ptUnit, int nLevel)
 	int nDelay;
 
 	nDelay = UnitSndGetHitDelay(ptUnit, 3);
-	SoundInstCreateOrReuse(1812, ptUnit, (DWORD)nDelay, 0, 0);
+	SoundInstCreateOrReuse(2389, ptUnit, (DWORD)nDelay, 0, 0);
 	return TRUE;
 }
 
@@ -350,6 +382,7 @@ static void __fastcall SkillsPalOnSacrificeUse(UNIT *ptUnit, int nLevel)
 	int nX;
 	int nY;
 
+	ptUnit->dwFlags0 |= 64;
 	if (!UnitFindPathTarget(ptUnit))
 		return;
 	if (D2CommonPathGetVelocity(ptUnit->ptPath))
@@ -373,7 +406,7 @@ static BOOL __fastcall SkillsPalOnVengeanceStart(UNIT *ptUnit, int nLevel)
 	int nDelay;
 
 	nDelay = UnitSndGetHitDelay(ptUnit, 3);
-	SoundInstCreateOrReuse(1814, ptUnit, (DWORD)nDelay, 0, 0);
+	SoundInstCreateOrReuse(2391, ptUnit, (DWORD)nDelay, 0, 0);
 	return TRUE;
 }
 
@@ -382,11 +415,11 @@ static BOOL __fastcall SkillsPalOnConversionStart(UNIT *ptUnit, int nLevel)
 	int nDelay;
 
 	nDelay = UnitSndGetHitDelay(ptUnit, 3);
-	SoundInstCreateOrReuse(1814, ptUnit, (DWORD)nDelay, 0, 0);
+	SoundInstCreateOrReuse(2391, ptUnit, (DWORD)nDelay, 0, 0);
 	return TRUE;
 }
 
-static void __fastcall SkillsPalOnBlessedHammerUse(UNIT *ptUnit, int nLevel)
+void __fastcall SkillsPalOnBlessedHammerUse(UNIT *ptUnit, int nLevel)
 {
 	CMISSILEARGS tCreate;
 	int nX;
@@ -398,7 +431,7 @@ static void __fastcall SkillsPalOnBlessedHammerUse(UNIT *ptUnit, int nLevel)
 	ptUnit->dwFlags0 |= 64;
 	if (!SkillsGetAimPosition(ptUnit, (DWORD *)&nX, (DWORD *)&nY))
 		return;
-	for (i = 0; i < 21; i++)
+	for (i = 0; i < 22; i++)
 		((DWORD *)&tCreate)[i] = 0;
 	tCreate.dwFlags = 32;
 	tCreate.nDX = nX;
@@ -408,25 +441,25 @@ static void __fastcall SkillsPalOnBlessedHammerUse(UNIT *ptUnit, int nLevel)
 	tCreate.nLevel = nLevel;
 	tCreate.dwMissile = 92;
 	hMissile = MissileSpawnFromArgs(&tCreate);
-#line 465
+#line 479
 	D2ASSERT(hMissile);
 	hPath = hMissile->ptPath;
 	D2CommonPathSetType(hPath, 14);
 	D2CommonPathCompute(hPath, hMissile);
 }
 
-static void __fastcall SkillsPalOnFistOfTheHeavensUse(UNIT *ptUnit, int nLevel)
+void __fastcall SkillsPalOnFistOfTheHeavensUse(UNIT *ptUnit, int nLevel)
 {
 	CMISSILEARGS tCreate;
 	UNIT *ptTarget;
 	UNIT *ptMissile;
 	int i;
 
-	SoundInstCreateOrReuse(1801, ptUnit, 0, 0, 0);
+	SoundInstCreateOrReuse(2378, ptUnit, 0, 0, 0);
 	ptTarget = UnitFindPathTarget(ptUnit);
 	if (!ptTarget)
 		return;
-	for (i = 0; i < 21; i++)
+	for (i = 0; i < 22; i++)
 		((DWORD *)&tCreate)[i] = 0;
 	tCreate.dwFlags = 1;
 	tCreate.hSource = ptUnit;
@@ -445,17 +478,24 @@ static BOOL __fastcall SkillsPalOnSmiteStart(UNIT *ptUnit, int nLevel)
 {
 	if (ptUnit->eType == UNIT_PLAYER)
 		SoundInstCreateOrReuse(UnitSndGetHitClassSound(ptUnit, 5), ptUnit, 4, 0, 0);
-	if (ptUnit->eType == UNIT_MONSTER && ptUnit->dwClassId == 211)
-		SoundInstCreateOrReuse(UnitSndGetHitClassSound(ptUnit, 5), ptUnit, 6, 0, 0);
+	if (ptUnit->eType == UNIT_MONSTER)
+	{
+		if (ptUnit->dwClassId == 211)
+			SoundInstCreateOrReuse(UnitSndGetHitClassSound(ptUnit, 5), ptUnit, 6, 0, 0);
+		if (ptUnit->dwClassId == 428)
+			SoundInstCreateOrReuse(768, ptUnit, 0, 0, 0);
+	}
 	return TRUE;
 }
 
-static BOOL __fastcall SkillsPalOnZealStart(UNIT *ptUnit, int nLevel)
+BOOL __fastcall SkillsPalOnZealStart(UNIT *ptUnit, int nLevel)
 {
 	DWORD hSkill;
 	UNIT *ptTarget;
-	int nX;
-	int nY;
+	DWORD dwSkill;
+	int nMax;
+	int nCount;
+
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	ptTarget = UnitFindPathTarget(ptUnit);
 	if (!hSkill)
@@ -471,15 +511,20 @@ static BOOL __fastcall SkillsPalOnZealStart(UNIT *ptUnit, int nLevel)
 	}
 
 	D2CommonPathTurnToSquare(ptUnit->ptPath, ((int)D2CommonUnitGetX(ptTarget)), ((int)D2CommonUnitGetY(ptTarget)), 0);
-#line 569
-	D2CommonSkillsSetNodeScratchC(hSkill, D2CommonSkillsCalcParamFiveByLevel(D2CommonSkillsGetNodeType(hSkill), nLevel));
-#line 528
+#line 583
+	dwSkill = D2CommonSkillsGetNodeType(hSkill);
+#line 542
+	nMax = (int)D2CommonSkillsGetTypeParamSix(dwSkill);
+	nCount = (int)D2CommonSkillsGetTypeParamFive(dwSkill) + nLevel - 1;
+	if (nCount >= nMax)
+		nCount = nMax;
+	D2CommonSkillsSetNodeScratchC(hSkill, nCount);
 	D2CommonSkillsSetNodeScratchD(hSkill, ptTarget->eType);
 	D2CommonSkillsSetNodeScratchE(hSkill, ptTarget->dwId);
 	return TRUE;
 }
 
-static void __fastcall SkillsPalOnZealUse(UNIT *ptUnit, int nLevel)
+void __fastcall SkillsPalOnZealUse(UNIT *ptUnit, int nLevel)
 {
 	DWORD hSkill;
 	int nCount;
@@ -489,6 +534,8 @@ static void __fastcall SkillsPalOnZealUse(UNIT *ptUnit, int nLevel)
 	int nY;
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	nCount = (int)D2CommonSkillsGetNodeScratchC(hSkill);
+	if (nCount <= 0)
+		return;
 	dwType = D2CommonSkillsGetNodeScratchD(hSkill);
 	ptTarget = UnitGetFromId(D2CommonSkillsGetNodeScratchE(hSkill), dwType);
 	if (!ptTarget)
@@ -497,9 +544,10 @@ static void __fastcall SkillsPalOnZealUse(UNIT *ptUnit, int nLevel)
 		if (!ptTarget)
 			return;
 	}
-	if (--nCount <= 0)
-		return;
+	nCount--;
 	D2CommonSkillsSetNodeScratchC(hSkill, nCount);
+	if (nCount <= 0)
+		return;
 	ptTarget = SkillsFindNextUnitInRange(ptUnit, ptTarget->dwId, 4, 4);
 	if (!ptTarget)
 		return;
@@ -507,9 +555,9 @@ static void __fastcall SkillsPalOnZealUse(UNIT *ptUnit, int nLevel)
 	D2CommonPathTurnToSquare(ptUnit->ptPath, ((int)D2CommonUnitGetX(ptTarget)), ((int)D2CommonUnitGetY(ptTarget)), 0);
 	D2CommonSkillsSetNodeScratchD(hSkill, ptTarget->eType);
 	D2CommonSkillsSetNodeScratchE(hSkill, ptTarget->dwId);
-#line 631
+#line 645
 	SkillsSetMissileSlowerByPercent(ptUnit, (int)D2CommonSkillsGetTypeParamTwo(SkillsGetType(hSkill)));
-#line 562
+#line 576
 	UnitSndPlayHitSounds(ptUnit, ptUnit->dwMode, 1);
 }
 
@@ -530,13 +578,13 @@ void __fastcall SkillsPalUpdateSanctuary(UNIT *ptUnit)
 	hRoom = D2CommonUnitGetPathRoom(ptUnit);
 	if (!hRoom || D2CommonDungeonRoomIsTown(hRoom))
 		return;
-	nLevel = (int)D2CommonSkillsCalcNodeLevel(ptUnit, D2CommonSkillsFindByKey(ptUnit, 119), 1);
+	nLevel = (int)D2CommonSkillsCalcNodeLevel(ptUnit, D2CommonSkillsFindByKeyAnyItem(ptUnit, 119), 1);
 	nRadius = D2CommonSkillsCalcParamOneByLevel(SKILL_SANCTUARY, nLevel);
 	nSquare = nRadius * nRadius;
 	nParam = (int)D2CommonSkillsGetTypeParamOne(SKILL_SANCTUARY);
 	dwDraw = D2CommonSeedRand(&ptUnit->tSeed, 18) + 1;
 	dwCount = (DWORD)(nSquare / (nParam * nParam)) / dwDraw;
-	for (i = 0; i < 21; i++)
+	for (i = 0; i < 22; i++)
 		((DWORD *)&tCreate)[i] = 0;
 	tCreate.dwFlags = 8193;
 	tCreate.hSource = ptUnit;
@@ -561,7 +609,7 @@ void __fastcall SkillsPalAssertPlayerOnCount(UNIT *hUnit)
 	if (++sgnPal10139478 < 25)
 		return;
 	sgnPal10139478 = 0;
-#line 711
+#line 725
 	D2ASSERT(UnitGetType(hUnit) == UNIT_PLAYER);
 }
 
@@ -572,7 +620,7 @@ void __fastcall SkillsPalOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
 
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	nSkillId -= SKILL_PALADIN_FIRST;
-#line 813
+#line 831
 	D2ASSERT(nSkillId >= 0 && nSkillId < NUM_PALADIN_SKILLS);
 	if (!hSkill)
 		return;
@@ -580,8 +628,6 @@ void __fastcall SkillsPalOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
 	{
 		SkillsSpawnMissileTowardAim(ptUnit, sgatPaladinSkills[nSkillId].dwMissile, (DWORD)nLevel);
 		ptUnit->dwFlags0 |= 64;
-		if (sgatPaladinSkills[nSkillId].dwUseSound)
-			SoundInstCreateOrReuse(sgatPaladinSkills[nSkillId].dwUseSound, ptUnit, 0, 0, 0);
 	}
 	if (sgatPaladinSkills[nSkillId].pfnDo)
 		sgatPaladinSkills[nSkillId].pfnDo(ptUnit, nLevel);
@@ -596,7 +642,7 @@ void __fastcall SkillsPalOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel)
 {
 
 	nSkillId -= SKILL_PALADIN_FIRST;
-#line 844
+#line 859
 	D2ASSERT(nSkillId >= 0 && nSkillId < NUM_PALADIN_SKILLS);
 	if (sgatPaladinSkills[nSkillId].pfnStart && !sgatPaladinSkills[nSkillId].pfnStart(ptUnit, nLevel))
 	{

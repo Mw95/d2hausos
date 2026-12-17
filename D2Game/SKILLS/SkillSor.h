@@ -3,8 +3,10 @@
 
 #include "../D2game.h"
 
-BOOL __fastcall SkillsInferno(GAME *ptGame, UNIT *hUnit, int nLevel);
-BOOL __fastcall SkillsSorInfernoStart(GAME *ptGame, UNIT *hUnit, int nLevel, int nMissile);
+BOOL __fastcall SkillsInferno(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel, int nMissile);
+BOOL __fastcall SkillsInfernoUse(GAME *ptGame, UNIT *hUnit, int nLevel);
+BOOL __fastcall SkillsSorInfernoStart(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel, int nMissile);
+void __fastcall SkillsInfernoEnd(UNIT *hUnit, DWORD dwState);
 BOOL __fastcall SkillsInfernoStart(GAME *ptGame, UNIT *hUnit, int nLevel);
 BOOL __fastcall SkillsFrozenArmor(GAME *ptGame, UNIT *hUnit, int nLevel);
 void __fastcall SkillsFrozenArmorHit(GAME *ptGame, UNIT *hUnit, UNIT *hTarget);
@@ -37,5 +39,7 @@ void __fastcall SkillsFireMasteryDamage(UNIT *hUnit, DAMAGE *ptDamage);
 BOOL __fastcall SkillsSorStart(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel);
 BOOL __fastcall SkillsSorUse(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel);
 void __fastcall SkillsChillingArmorHit(GAME *ptGame, UNIT *hMissile, UNIT *hUnit);
+
+void __fastcall SkillsLightningMasteryDamage(UNIT *hUnit, DAMAGE *ptDamage);
 
 #endif

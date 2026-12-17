@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2BNClient\\BnConnect.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2BNClient\\BnConnect.cpp"
 #include "Bnclient.h"
 #include "D2Macros.h"
 #include "FogImports.h"
@@ -6,9 +6,6 @@
 
 #include "BnConnect.h"
 
-extern int PLACEHOLDER_SymbolCounterPad00; extern int PLACEHOLDER_SymbolCounterPad01; extern int PLACEHOLDER_SymbolCounterPad02; extern int PLACEHOLDER_SymbolCounterPad03; extern int PLACEHOLDER_SymbolCounterPad04; extern int PLACEHOLDER_SymbolCounterPad05; extern int PLACEHOLDER_SymbolCounterPad06; extern int PLACEHOLDER_SymbolCounterPad07;
-extern int PLACEHOLDER_SymbolCounterPad08; extern int PLACEHOLDER_SymbolCounterPad09; extern int PLACEHOLDER_SymbolCounterPad10; extern int PLACEHOLDER_SymbolCounterPad11; extern int PLACEHOLDER_SymbolCounterPad12; extern int PLACEHOLDER_SymbolCounterPad13; extern int PLACEHOLDER_SymbolCounterPad14; extern int PLACEHOLDER_SymbolCounterPad15;
-extern int PLACEHOLDER_SymbolCounterPad16;
 BNHOSTNAME sgszGateway = { 0 };
 u_long sgdwHostAddress = 0;
 int sgnStage = 0;
@@ -196,9 +193,9 @@ BOOL __stdcall sFastestConnect(char *pszServers)
 		BnclientLogPrintf("Verifying CD key");
 		if (!BnMessQueueSendCDKey())
 			return FALSE;
-		if (!BnConnectWaitMessage(54))
+		if (!BnConnectWaitMessage(66))
 			return FALSE;
-		if (!BnConnectGetResult(54))
+		if (!BnConnectGetResult(66))
 			return FALSE;
 		BnConnectRequestServerIni();
 		BnclientLogPrintf("Connected to Battle.net");
@@ -267,7 +264,7 @@ DWORD WINAPI GetServersList(LPVOID pArg)
 	for (swapA = 0; swapA < nLast; swapA++)
 	{
 		swapB = rand() * (nLast - swapA) / 32768 + swapA;
-#line 436
+#line 443
 		D2ASSERT(swapA <= swapB);
 		BnConnectDebugPrint("%d <-> %d SWAP", swapA, swapB);
 		dwSwap = *(u_long *)ppszAddress[swapA];
@@ -406,7 +403,7 @@ HANDLE __fastcall BnConnectConnect(void)
 
 void __fastcall BnConnectGetStage(int *pState)
 {
-#line 641
+#line 648
 	D2ASSERT(pState != NULL);
 	*pState = sgnStage;
 }
@@ -454,11 +451,11 @@ BOOL __fastcall BnConnectChangePasswordResult(DWORD *pdwResult)
 	return BnConnectIsHandled(49);
 }
 
-BOOL __fastcall BnConnectEnterChat(const char *pszFirst, const char *pszSecond, DWORD dwThird, const char *pszFourth)
+BOOL __fastcall BnConnectEnterChat(const char *pszFirst, const char *pszSecond, DWORD dwThird, const char *pszFourth, BOOL fClassic)
 {
 	BnConnectClearMessage(10);
 	BnSendEnterChat(pszFirst, pszSecond, dwThird);
-	BnSendJoinChannel(pszFourth, TRUE);
+	BnSendJoinChannel(pszFourth, TRUE, fClassic);
 	BnConnectWaitMessage(10);
 	if (BnConnectIsCancelled())
 	{
@@ -520,25 +517,7 @@ BOOL __fastcall BnConnectSendLine(const char *pszLine)
 
 int __fastcall BnConnectSend(BYTE bMessage, const void *pData, DWORD dwLength)
 {
-	BNHEADER tHeader;
-	BYTE abBuffer[8192];
-	DWORD dwSize;
-
-	tHeader.bSignature = 255;
-	tHeader.bMessage = bMessage;
-	tHeader.wLength = (WORD)(dwLength + sizeof(tHeader));
-	if (!sgptConnection || sgfAbort)
-	{
-		BnConnectSetCancelled();
-		return 0;
-	}
-	if (!pData)
-		dwLength = 0;
-	dwSize = dwLength + sizeof(tHeader);
-	StormSMemCopy(abBuffer, &tHeader, sizeof(tHeader));
-	if (pData && dwSize < sizeof(abBuffer))
-		StormSMemCopy(abBuffer + sizeof(tHeader), pData, dwLength);
-	return FogSafesockSend(sgptConnection, abBuffer, dwSize);
+	return BnConnectSendMessage(bMessage, pData, dwLength);
 }
 
 BOOL __fastcall BnConnectQueueText(const char *pszText)

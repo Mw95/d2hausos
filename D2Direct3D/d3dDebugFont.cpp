@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Direct3D\\Src\\d3dDebugFont.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Direct3D\\Src\\d3dDebugFont.cpp"
 #include "d3dCaches.h"
 #include "StormImports.h"
 #include "D2Direct3DImports.h"
@@ -63,15 +63,15 @@ DWORD __fastcall D3DCreateDebugFont(DWORD dwBase)
 		if (hResult)
 			D3DLogDDError("Failed to unlock memory surface", hResult);
 		success = D3DCreateDeviceTexture(&sgalpddsFont[nChar - 32], &sgalptexFont[nChar - 32], 8, 16);
-#line 192
+#line 191
 		D2ASSERT(success);
 		if (gtVideoConfig.dwFlags & gdwBitMasks[10])
 			D3DCopySurface(sgalpddsFont[nChar - 32], lpddsMemory, 16);
 		else
 			sgalptexFont[nChar - 32]->lpVtbl->field_14(sgalptexFont[nChar - 32], lptexMemory);
 	}
-	lpddsMemory->lpVtbl->field_08(lpddsMemory);
 	lptexMemory->lpVtbl->field_08(lptexMemory);
+	lpddsMemory->lpVtbl->field_08(lpddsMemory);
 	GetCharWidthA(hDC, 32, 127, sganCharWidth);
 	DeleteObject(hBitmap);
 	DeleteObject(hFont);
@@ -113,15 +113,15 @@ void WINAPI D3DFreeDebugFont(void)
 
 	for (i = 0; i < 96; i++)
 	{
-		if (sgalpddsFont[i])
-		{
-			sgalpddsFont[i]->lpVtbl->field_08(sgalpddsFont[i]);
-			sgalpddsFont[i] = NULL;
-		}
 		if (sgalptexFont[i])
 		{
 			sgalptexFont[i]->lpVtbl->field_08(sgalptexFont[i]);
 			sgalptexFont[i] = NULL;
+		}
+		if (sgalpddsFont[i])
+		{
+			sgalpddsFont[i]->lpVtbl->field_08(sgalpddsFont[i]);
+			sgalpddsFont[i] = NULL;
 		}
 	}
 }

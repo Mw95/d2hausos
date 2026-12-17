@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\3rdParty\\STORM\\SOURCE\\SCOMP.CPP"
+#define D2_THIS_FILE "D:\\D2\\3rdParty\\STORM\\SOURCE\\SCOMP.CPP"
 #include "Storm.h"
 #include "StormTpl.h"
 

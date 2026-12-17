@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Net\\SRC\\Server.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Net\\SRC\\Server.cpp"
 #include "D2Net.h"
 #include "FogImports.h"
 #include "D2Macros.h"
@@ -47,12 +47,13 @@ DWORD WINAPI ServerSetBlocking(DWORD dwValue)
 	return FogQServerSetBlocking(gpD2NetServer, dwValue);
 }
 
-DWORD __cdecl ServerShutdown(void)
+void __cdecl ServerShutdown(void)
 {
 	BYTE bCmd;
 
-	bCmd = 152;
-	return FogQServerDestroy(gpD2NetServer, &bCmd, 1);
+	bCmd = 168;
+	FogQServerDestroy(gpD2NetServer, &bCmd, 1);
+	gpD2NetServer = NULL;
 }
 
 int WINAPI ServerReceiveClientCommand(BYTE *pbBuffer, DWORD dwSize)
@@ -75,20 +76,20 @@ DWORD WINAPI ServerSend(BYTE bQueue, SOCKET hSocket, const BYTE *pbData, int nLe
 	BYTE abPacket[2 * MAX_MSG_SIZE + 2];
 	DWORD size;
 
-#line 329
+#line 330
 	D2ASSERT(nLen <= MAX_MSG_SIZE);
 	if (D2NetIsLocal())
 	{
 		ClientLocalReceive(pbData, nLen);
 		return TRUE;
 	}
-	if (bQueue || pbData[0] != 151)
+	if (bQueue || pbData[0] != 167)
 	{
 		FogHuffmanTally(pbData, nLen);
 		if (bQueue != 2)
 		{
 			size = FogHuffmanEncode(&abPacket[2], 2 * MAX_MSG_SIZE, pbData, nLen);
-#line 357
+#line 358
 			D2ASSERT(size != 0);
 			size++;
 			if (size < 240)
@@ -132,13 +133,14 @@ DWORD WINAPI ServerDisconnectIP(DWORD dwAddress, const char *pszFile, int nLine)
 
 DWORD WINAPI ServerClose(DWORD dwValue)
 {
-#line 428
+#line 429
 	return FogQServerClose(gpD2NetServer, dwValue, D2_THIS_FILE, __LINE__);
 }
 
-DWORD WINAPI ServerSetBlockCallback(DWORD dwCallback)
+void WINAPI ServerSetBlockCallback(DWORD dwCallback)
 {
-	return FogQServerSetBlockHook(gpD2NetServer, dwCallback);
+	if (gpD2NetServer)
+		FogQServerSetBlockHook(gpD2NetServer, dwCallback);
 }
 
 DWORD WINAPI ServerSetUnusedHook(DWORD dwValue)
@@ -163,14 +165,14 @@ DWORD WINAPI ServerGetValue(SOCKET hSocket)
 
 BOOL __fastcall ServerInject(const BYTE *pbData, WORD wSize)
 {
-#line 494
+#line 496
 	D2ASSERT(wSize <= MAX_MSG_SIZE);
 	return FogQServerInject(gpD2NetServer, pbData, wSize, 0) != 0;
 }
 
 BOOL __fastcall ServerLocalSend(const BYTE *pbData, WORD wSize)
 {
-#line 508
+#line 510
 	D2ASSERT(wSize <= MAX_MSG_SIZE);
 	return FogQServerInject(gpD2NetServer, pbData, wSize, 0) != 0;
 }

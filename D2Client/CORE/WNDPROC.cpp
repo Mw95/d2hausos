@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\CORE\\WNDPROC.CPP"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\CORE\\WNDPROC.CPP"
 #include "D2Client.h"
 #include "D2Macros.h"
 
@@ -153,7 +153,7 @@ void __fastcall WndProcRegister(HWND hWnd, CLIENTMSGHANDLER *ptTable, DWORD dwCo
 {
 	DWORD i;
 
-#line 370
+#line 371
 	D2ASSERT(hWnd);
 	for (i = 0; i < dwCount; i++)
 		WndProcRegisterOne(hWnd, ptTable[i].dwType, ptTable[i].dwId, ptTable[i].pfnHandler);
@@ -162,7 +162,7 @@ void __fastcall WndProcUnregister(HWND hWnd, CLIENTMSGHANDLER *ptTable, DWORD dw
 {
 	DWORD i;
 
-#line 388
+#line 390
 	D2ASSERT(hWnd);
 	for (i = 0; i < dwCount; i++)
 		WndProcUnregisterOne(hWnd, ptTable[i].dwType, ptTable[i].dwId, ptTable[i].pfnHandler);
@@ -180,7 +180,7 @@ CLIENTMSGHANDLER sgatWndProcHandlers[6] =
 
 BOOL __fastcall WndProcInit(HWND hWnd)
 {
-#line 406
+#line 408
 	D2ASSERT(hWnd);
 	WndProcRegister(hWnd, sgatWndProcHandlers, 6);
 	StormSMsgPushRegisterState(hWnd);

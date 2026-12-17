@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Direct3D\\Src\\d3dCore.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Direct3D\\Src\\d3dCore.cpp"
 #include "d3dCore.h"
 #include "d3dCaches.h"
 #include "StormImports.h"
@@ -61,9 +61,11 @@ DWORD gfSuspended = 0;
 CRITICAL_SECTION *pcsPause = 0;
 HWND ghWnd = 0;
 int gnTexelBytes = 0;
+static BOOL sgfInGame = 0;
 
 char gszRegistrationBlock2[128] = "REGISTRATION_BLOCK";
-static int PLACEHOLDER_UnreferencedData_1001ffc8[4] = { 640, 800, 480, 600 };
+static int sganScreenWidth[4] = { 640, 800, 800 };
+static int sganScreenHeight[4] = { 480, 600, 600 };
 static int sgnContrast = 100;
 
 extern "C" const GUID IID_IDirectDraw4;
@@ -278,6 +280,16 @@ static BOOL __fastcall D3DOpenWindow(HWND hWnd, int nResolution)
 		gnScreenHeight = 600;
 		FogErrorManagerLog("Opening Direct3D window at 800x600...");
 	}
+	switch (nResolution)
+	{
+	case 0:
+	case 2:
+		sgfInGame = TRUE;
+		break;
+	default:
+		sgfInGame = FALSE;
+		break;
+	}
 	hResult = glpDD->lpVtbl->pfnSetCooperativeLevel(glpDD, ghWnd, 1041);
 	if (hResult)
 	{
@@ -461,23 +473,8 @@ static BOOL __fastcall D3DOpenWindow(HWND hWnd, int nResolution)
 		if ((int)dwMemory >= 33554432)
 			dwMemory = 33554432;
 	}
-	if (!(gnScreenWidth == 640 && gnScreenHeight == 480))
-	{
-		gtMemoryBudget.dwFloorBase = 0;
-		gtMemoryBudget.dwSubtileBase = 0;
-		dwBase = D3DSmackCreateBuffer(0);
-		dwFirst = dwBase;
-		dwRest = dwMemory - dwBase;
-		dwLimit = dwRest * 70 / 100 + dwBase;
-		dwBase = D3DTextureCacheInit(&gatTextureCache[0], dwBase, dwLimit, 256, 256);
-		gtMemoryBudget.dwTexture256Bytes = (gatTextureCache[0].nMaxNumItems * gnTexelBytes) << 16;
-		dwLimit = dwRest * 80 / 100 + dwFirst;
-		dwBase = D3DTextureCacheInit(&gatTextureCache[1], dwBase, dwLimit, 128, 128);
-		gtMemoryBudget.dwTexture128Bytes = (gatTextureCache[1].nMaxNumItems * gnTexelBytes) << 14;
-		D3DTextureCacheInit(&gatTextureCache[2], dwBase, dwMemory, 32, 32);
-		gtMemoryBudget.dwTexture32Bytes = (gatTextureCache[2].nMaxNumItems * gnTexelBytes) << 10;
-	}
-	else
+	dwBase = 0;
+	if (sgfInGame)
 	{
 		if (gdwBitMasks[6] & gtVideoConfig.dwFlags)
 		{
@@ -492,8 +489,8 @@ static BOOL __fastcall D3DOpenWindow(HWND hWnd, int nResolution)
 		dwFloorBytes = gnFloorRows * gnFloorCells * gnTexelBytes;
 		dwSubtileBytes = gnTexelBytes << 10;
 		dwFloor = D3DMin(dwMemory >> 1, (gnTexelBytes * 3) << 20);
-		dwSubtile = D3DMin(dwMemory >> 3, gnTexelBytes << 20);
-		dwBase = D3DCreateDebugFont(0);
+		dwSubtile = D3DMin(dwMemory >> 3, (DWORD)((gnTexelBytes * 3) << 20) >> 1);
+		dwBase = D3DCreateDebugFont(dwBase);
 		gtMemoryBudget.dwFloorBase = dwFloor;
 		dwBase = D3DFloorCacheInit(&gtFloorCache, dwBase, dwFloor + dwBase, dwFloorBytes);
 		gtMemoryBudget.dwSubtileBase = dwSubtile;
@@ -504,6 +501,22 @@ static BOOL __fastcall D3DOpenWindow(HWND hWnd, int nResolution)
 		dwBase = D3DTextureCacheInit(&gatTextureCache[0], dwBase, dwLimit, 256, 256);
 		gtMemoryBudget.dwTexture256Bytes = (gatTextureCache[0].nMaxNumItems * gnTexelBytes) << 16;
 		dwLimit = dwRest * 75 / 100 + dwFirst;
+		dwBase = D3DTextureCacheInit(&gatTextureCache[1], dwBase, dwLimit, 128, 128);
+		gtMemoryBudget.dwTexture128Bytes = (gatTextureCache[1].nMaxNumItems * gnTexelBytes) << 14;
+		D3DTextureCacheInit(&gatTextureCache[2], dwBase, dwMemory, 32, 32);
+		gtMemoryBudget.dwTexture32Bytes = (gatTextureCache[2].nMaxNumItems * gnTexelBytes) << 10;
+	}
+	else
+	{
+		gtMemoryBudget.dwFloorBase = 0;
+		gtMemoryBudget.dwSubtileBase = 0;
+		dwBase = D3DSmackCreateBuffer(dwBase);
+		dwFirst = dwBase;
+		dwRest = dwMemory - dwBase;
+		dwLimit = dwRest * 70 / 100 + dwBase;
+		dwBase = D3DTextureCacheInit(&gatTextureCache[0], dwBase, dwLimit, 256, 256);
+		gtMemoryBudget.dwTexture256Bytes = (gatTextureCache[0].nMaxNumItems * gnTexelBytes) << 16;
+		dwLimit = dwRest * 80 / 100 + dwFirst;
 		dwBase = D3DTextureCacheInit(&gatTextureCache[1], dwBase, dwLimit, 128, 128);
 		gtMemoryBudget.dwTexture128Bytes = (gatTextureCache[1].nMaxNumItems * gnTexelBytes) << 14;
 		D3DTextureCacheInit(&gatTextureCache[2], dwBase, dwMemory, 32, 32);
@@ -526,16 +539,13 @@ static void WINAPI D3DCloseWindow(void)
 	FogErrorManagerLog("Closing Direct3D window....");
 	D3DEngineClose();
 	D3DBlocksClose();
-	if (gnScreenWidth == 640)
+	if (sgfInGame)
 	{
-		if (gnScreenHeight == 480)
-		{
-			D3DFreeDebugFont();
-			D3DFloorCacheFlush(&gtFloorCache, TRUE);
-			D3DSubtileCacheFlush(&gtSubtileCache, TRUE);
-		}
+		D3DFreeDebugFont();
+		D3DFloorCacheFlush(&gtFloorCache, TRUE);
+		D3DSubtileCacheFlush(&gtSubtileCache, TRUE);
 	}
-	else if (gnScreenWidth == 800 && gnScreenHeight == 600)
+	else
 		D3DSmackFreeBuffer();
 	D3DTextureCacheFlush(&gatTextureCache[0], TRUE);
 	D3DTextureCacheFlush(&gatTextureCache[1], TRUE);
@@ -685,7 +695,7 @@ BOOL WINAPI D3DIsCutscene(void)
 	return sgfInCutscene;
 }
 
-BOOL __fastcall D3DBeginFrame(void)
+BOOL __fastcall D3DBeginFrame(BOOL fClear, BYTE bRed, BYTE bGreen, BYTE bBlue)
 {
 	HRESULT hResult;
 
@@ -694,7 +704,8 @@ BOOL __fastcall D3DBeginFrame(void)
 #line 1167
 	D2ASSERT(pcsPause);
 	EnterCriticalSection(pcsPause);
-	D3DEngineClear(FALSE);
+	if (fClear)
+		D3DEngineClear(FALSE);
 	sgnBlendMode = 0;
 	sgnAlphaMode = 0;
 	sgnFilterMode = 0;
@@ -740,7 +751,7 @@ BOOL WINAPI D3DEndFrame(void)
 	hResult = glpDevice->lpVtbl->pfnEndScene(glpDevice);
 	if (hResult)
 		D3DLogError("EndScene failed!", hResult);
-#line 1279
+#line 1280
 	D2ASSERT(pcsPause);
 	LeaveCriticalSection(pcsPause);
 	return TRUE;
@@ -1810,8 +1821,3 @@ void __fastcall D3DLogDDError(const char *pszMessage, HRESULT hResult)
 	FogErrorManagerLog("***** DirectDraw error: %s - %s (0x%x)", pszMessage, pszName, hResult);
 }
 
-void __fastcall D3DGetGammaInfo(int *pnContrast, DWORD *pdwFlags)
-{
-	*pnContrast = sgnContrast;
-	*pdwFlags = gtVideoConfig.dwFlags;
-}

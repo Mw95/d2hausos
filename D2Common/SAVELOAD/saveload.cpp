@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\SaveLoad\\saveload.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\SaveLoad\\saveload.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
@@ -7,7 +7,7 @@
 
 #define ITEMSAVE_TAG		19786
 #define ITEMSAVE_PACKED		25
-#define ITEMSAVE_BUFFER		50
+#define ITEMSAVE_BUFFER		64
 #define ITEMSAVE_FLAG_NEW	1048576
 #define ITEMSAVE_FLAG_COMPACT	2097152
 #define ITEMSAVE_EAR_CODE	544366949
@@ -50,8 +50,7 @@ struct BITBUFFER
 };
 typedef struct BITBUFFER BITBUFFER;
 
-static int __fastcall ItemSavePackItem(HUNIT hItem, BYTE *pbBuffer, DWORD nSize);
-static int __fastcall ItemSavePack(BYTE *pbBuffer, PTITEMSAVE ptItemSave, int nBytes);
+int __stdcall ITEMSPackItem(HUNIT hItem, BYTE *pbBuffer, int nSize, BOOL fSave, BOOL fSocketed, BOOL fBrief);
 
 PTITEMSAVE __stdcall ItemSaveGet(PTITEMSAVE ptItemSave, HUNIT hItem)
 {
@@ -88,7 +87,7 @@ PTITEMSAVE __stdcall ItemSaveGet(PTITEMSAVE ptItemSave, HUNIT hItem)
 	else
 	{
 		nQuantity = D2CommonStatsUnitGetValue(hItem, 70);
-#line 165
+#line 158
 		D2ASSERT(nQuantity >= 0);
 		tItemSave.nValue = nQuantity;
 	}
@@ -101,9 +100,9 @@ PTITEMSAVE __stdcall ItemSaveGet(PTITEMSAVE ptItemSave, HUNIT hItem)
 	tItemSave.dwItemSeed = D2CommonITEMSGetItemSeedValue(hItem);
 	tItemSave.dwFlags = D2CommonITEMSDataGetFlags(hItem);
 	tItemSave.bPage = D2CommonITEMSDataGetPage(hItem);
-#line 179
+#line 172
 	if (D2CommonITEMSGetType(hItem) == 7)
-#line 179
+#line 172
 	{
 		strcpy(tItemSave.szPlayerName, D2CommonITEMSGetNameBuffer(hItem));
 		tItemSave.bEarLevel = D2CommonITEMSDataGetEarLevel(hItem);
@@ -127,7 +126,7 @@ static int ItemSaveCountItems(PTINVENTORY hInventory)
 	for (dwNode = (DWORD)D2CommonINVENTORYGetCategoryListHead(hInventory); dwNode; dwNode = D2CommonINVENTORYNodeGetNext(dwNode))
 	{
 		hItem = (HUNIT)D2CommonINVENTORYNodeGetKeyA(dwNode);
-#line 299
+#line 292
 		D2ASSERT(hItem);
 		if (!(hItem->dwFlags & 32768))
 			nCount++;
@@ -135,11 +134,17 @@ static int ItemSaveCountItems(PTINVENTORY hInventory)
 	return nCount;
 }
 
-int __stdcall ItemSavePackList(PTINVENTORY hInventory, BYTE *pbBuffer, DWORD nSize, DWORD dwUnused)
+static int ItemSavePackItem(HUNIT hItem, BYTE *pbBuffer, int nSize)
 {
+	if (hItem->dwFlags & 32768)
+		return 0;
+	return ITEMSPackItem(hItem, pbBuffer, nSize, TRUE, TRUE, FALSE);
+}
+
+int __stdcall ItemSavePackList(PTINVENTORY hInventory, BYTE *pbBuffer, int nSize, DWORD dwUnused)
+{
+	BYTE *pbStart;
 	int nCount;
-	int nTotal;
-	int nWritten;
 	DWORD dwNode;
 	HUNIT hItem;
 	HUNIT hFirst;
@@ -147,18 +152,18 @@ int __stdcall ItemSavePackList(PTINVENTORY hInventory, BYTE *pbBuffer, DWORD nSi
 	HUNIT hRight;
 	BYTE bLocation;
 
+	pbStart = pbBuffer;
+	if (nSize < pbBuffer - pbStart + (int)sizeof(WORD))
+		return pbBuffer - pbStart;
 	*(WORD *)pbBuffer = ITEMSAVE_TAG;
-
 	pbBuffer += sizeof(WORD);
-	nSize -= sizeof(WORD);
 	nCount = ItemSaveCountItems(hInventory);
-
+	if (nSize < pbBuffer - pbStart + (int)sizeof(WORD))
+		return pbBuffer - pbStart;
 	*(WORD *)pbBuffer = (WORD)nCount;
 	pbBuffer += sizeof(WORD);
-	nSize -= sizeof(WORD);
-	nTotal = 2 * sizeof(WORD);
 	if (hInventory == NULL)
-		return nTotal;
+		return pbBuffer - pbStart;
 
 	dwNode = (DWORD)D2CommonINVENTORYGetCategoryListHead(hInventory);
 	while (dwNode)
@@ -170,10 +175,7 @@ int __stdcall ItemSavePackList(PTINVENTORY hInventory, BYTE *pbBuffer, DWORD nSi
 			dwNode = D2CommonINVENTORYNodeGetNext(dwNode);
 			continue;
 		}
-		nWritten = ItemSavePackItem(hItem, pbBuffer, nSize);
-		pbBuffer += nWritten;
-		nTotal += nWritten;
-		nSize -= nWritten;
+		pbBuffer += ItemSavePackItem(hItem, pbBuffer, nSize - (pbBuffer - pbStart));
 		dwNode = D2CommonINVENTORYNodeGetNext(dwNode);
 	}
 
@@ -184,199 +186,29 @@ int __stdcall ItemSavePackList(PTINVENTORY hInventory, BYTE *pbBuffer, DWORD nSi
 	{
 		if (hLeft == hFirst)
 		{
-			nWritten = ItemSavePackItem(hLeft, pbBuffer, nSize);
-			pbBuffer += nWritten;
-			nTotal += nWritten;
-			nSize -= nWritten;
+			pbBuffer += ItemSavePackItem(hLeft, pbBuffer, nSize - (pbBuffer - pbStart));
 			if (hRight != NULL)
-			{
-				nWritten = ItemSavePackItem(hRight, pbBuffer, nSize);
-				pbBuffer += nWritten;
-				nTotal += nWritten;
-				nSize -= nWritten;
-			}
+				pbBuffer += ItemSavePackItem(hRight, pbBuffer, nSize - (pbBuffer - pbStart));
 		}
-		else if (hRight == hFirst)
+		else
 		{
-			nWritten = ItemSavePackItem(hRight, pbBuffer, nSize);
-			pbBuffer += nWritten;
-			nTotal += nWritten;
-			nSize -= nWritten;
+			pbBuffer += ItemSavePackItem(hRight, pbBuffer, nSize - (pbBuffer - pbStart));
 			if (hLeft != NULL)
-			{
-				nWritten = ItemSavePackItem(hLeft, pbBuffer, nSize);
-				pbBuffer += nWritten;
-				nTotal += nWritten;
-				nSize -= nWritten;
-			}
+				pbBuffer += ItemSavePackItem(hLeft, pbBuffer, nSize - (pbBuffer - pbStart));
 		}
 	}
 	else
 	{
 		if (hLeft != NULL)
-		{
-			nWritten = ItemSavePackItem(hLeft, pbBuffer, nSize);
-			pbBuffer += nWritten;
-			nTotal += nWritten;
-			nSize -= nWritten;
-		}
+			pbBuffer += ItemSavePackItem(hLeft, pbBuffer, nSize - (pbBuffer - pbStart));
 		if (hRight != NULL)
-		{
-			nWritten = ItemSavePackItem(hRight, pbBuffer, nSize);
-			pbBuffer += nWritten;
-			nTotal += nWritten;
-			nSize -= nWritten;
-		}
+			pbBuffer += ItemSavePackItem(hRight, pbBuffer, nSize - (pbBuffer - pbStart));
 	}
 
 	hItem = (HUNIT)D2CommonINVENTORYGetCursorItem(hInventory);
 	if (hItem != NULL)
-		nTotal += ItemSavePackItem(hItem, pbBuffer, nSize);
-	return nTotal;
-}
-
-static int __fastcall ItemSavePackItem(HUNIT hItem, BYTE *pbBuffer, DWORD nSize)
-{
-	ITEMSAVE tNodeResult;
-	ITEMSAVE tPacked;
-	ITEMSAVE tResult;
-	DWORD dwInventory;
-	DWORD dwNode;
-	int nTotal;
-	int nBytes;
-
-	if (hItem->dwFlags & 32768)
-		return 0;
-	if (nSize < sizeof(ITEMSAVE))
-	{
-#line 217
-		D2FATAL("Out of memory in save buffer.\n");
-	}
-	{
-		ITEMSAVE tItemSave;
-
-		tItemSave = *ItemSaveGet(&tResult, hItem);
-		*(WORD *)pbBuffer = ITEMSAVE_TAG;
-		pbBuffer += sizeof(WORD);
-		tPacked = tItemSave;
-	}
-	nBytes = ItemSavePack(pbBuffer, &tPacked, ITEMSAVE_BUFFER);
-	pbBuffer += nBytes;
-	nTotal = sizeof(WORD) + nBytes;
-	nSize -= sizeof(WORD) + nBytes;
-	if (tPacked.bNumItemsAttached > 0)
-	{
-		dwInventory = hItem->ptInventory;
-		for (dwNode = (DWORD)D2CommonINVENTORYGetCategoryListHead(dwInventory); dwNode; dwNode = D2CommonINVENTORYNodeGetNext(dwNode))
-		{
-			ITEMSAVE tNodeSave;
-
-			if (nSize < sizeof(ITEMSAVE))
-			{
-#line 246
-				D2FATAL("Out of memory in save buffer.\n");
-			}
-			tNodeSave = *ItemSaveGet(&tNodeResult, (HUNIT)D2CommonINVENTORYNodeGetKeyA(dwNode));
-			tResult = tNodeSave;
-			*(WORD *)pbBuffer = ITEMSAVE_TAG;
-			pbBuffer += sizeof(WORD);
-			nBytes = ItemSavePack(pbBuffer, &tResult, ITEMSAVE_BUFFER);
-			pbBuffer += nBytes;
-			nTotal += sizeof(WORD) + nBytes;
-			nSize -= sizeof(WORD) + nBytes;
-		}
-	}
-	return nTotal;
-}
-
-static int __fastcall ItemSavePack(BYTE *pbBuffer, PTITEMSAVE ptItemSave, int nBytes)
-{
-	BITBUFFER tBuffer;
-	PTITEMSTXT ptItemStats;
-	int i;
-
-	FogBitManipInitBuffer(&tBuffer, pbBuffer, ITEMSAVE_BUFFER);
-	ptItemStats = (PTITEMSTXT)D2CommonItemTblsGetItemStats(ptItemSave->nId);
-	if (ptItemStats->compactsave)
-		D2CommonITEMSSetOrClearFlags(&ptItemSave->dwFlags, ITEMSAVE_FLAG_COMPACT, TRUE);
-	ptItemSave->dwFlags |= ITEMSAVE_FLAG_NEW;
-	FogBitManipWrite(&tBuffer, ptItemSave->dwFlags, 32);
-	if (D2CommonITEMSMaskFlags(ptItemSave->dwFlags, ITEMSAVE_FLAG_COMPACT))
-	{
-		FogBitManipWrite(&tBuffer, ptItemSave->wVersion, 10);
-#line 58
-		D2ASSERT(ptItemSave->wVersion < 1024);
-		FogBitManipWrite(&tBuffer, ptItemSave->bLocation, 5);
-#line 60
-		D2ASSERT(ptItemSave->bLocation < 32);
-		FogBitManipWrite(&tBuffer, ptItemSave->bMode, 3);
-#line 62
-		D2ASSERT(ptItemSave->bMode < 8);
-		if (ptItemSave->dwX >= 32)
-			ptItemSave->dwX = 0;
-		FogBitManipWrite(&tBuffer, ptItemSave->dwX, 5);
-		if (ptItemSave->dwY >= 8)
-			ptItemSave->dwX = 0;
-		FogBitManipWrite(&tBuffer, ptItemSave->dwY, 3);
-#line 70
-		D2ASSERT((int)ptItemSave->nModClass < 512 && (int)ptItemSave->nModClass >= -512);
-		FogBitManipWrite(&tBuffer, ptItemSave->bPage, 8);
-		if (D2CommonITEMSMaskFlags(ptItemSave->dwFlags, 65536))
-		{
-			FogBitManipWrite(&tBuffer, ptItemSave->nModClass, 3);
-			FogBitManipWrite(&tBuffer, ptItemSave->bEarLevel, 8);
-			for (i = 0; i < sizeof(ptItemSave->szPlayerName); i++)
-			{
-#line 80
-				D2ASSERT((int)ptItemSave->szPlayerName[i] < 128 && (int)ptItemSave->szPlayerName[i] >= -128);
-				FogBitManipWrite(&tBuffer, ptItemSave->szPlayerName[i], 7);
-			}
-		}
-		else
-			FogBitManipWrite(&tBuffer, ptItemSave->dwItemCode, 32);
-	}
-	else
-	{
-		FogBitManipWrite(&tBuffer, ptItemSave->wVersion, 10);
-#line 93
-		D2ASSERT(ptItemSave->wVersion < 1024);
-#line 95
-		D2ASSERT(ptItemSave->dwItemCode);
-		FogBitManipWrite(&tBuffer, ptItemSave->dwItemCode, 32);
-		FogBitManipWrite(&tBuffer, ptItemSave->bLocation, 5);
-#line 100
-		D2ASSERT(ptItemSave->bLocation < 32);
-		FogBitManipWrite(&tBuffer, ptItemSave->bNumItemsAttached, 3);
-#line 102
-		D2ASSERT(ptItemSave->bNumItemsAttached < 8);
-		FogBitManipWrite(&tBuffer, ptItemSave->nLevelId, 12);
-#line 104
-		D2ASSERT(ptItemSave->nLevelId < 4096);
-		FogBitManipWrite(&tBuffer, ptItemSave->bMode, 3);
-#line 106
-		D2ASSERT(ptItemSave->bMode < 8);
-		FogBitManipWrite(&tBuffer, ptItemSave->bSpecMods, 4);
-#line 108
-		D2ASSERT(ptItemSave->bSpecMods < 16);
-		FogBitManipWrite(&tBuffer, ptItemSave->nValue, 20);
-#line 110
-		D2ASSERT(ptItemSave->nValue < (1<<20));
-		FogBitManipWrite(&tBuffer, ptItemSave->dwDurability, 8);
-		FogBitManipWrite(&tBuffer, ptItemSave->dwMaxDurability, 8);
-		if (ptItemSave->dwX >= 32)
-			ptItemSave->dwX = 0;
-		FogBitManipWrite(&tBuffer, ptItemSave->dwX, 5);
-		if (ptItemSave->dwY >= 8)
-			ptItemSave->dwY = 0;
-		FogBitManipWrite(&tBuffer, ptItemSave->dwY, 3);
-		FogBitManipWrite(&tBuffer, ptItemSave->nModClass, 10);
-#line 121
-		D2ASSERT((int)ptItemSave->nModClass < 512 && (int)ptItemSave->nModClass >= -512);
-		FogBitManipWrite(&tBuffer, ptItemSave->dwInitSeed, 32);
-		FogBitManipWrite(&tBuffer, ptItemSave->dwItemSeed, 32);
-		FogBitManipWrite(&tBuffer, ptItemSave->bPage, 8);
-	}
-	return FogBitManipGetBytesUsed(&tBuffer);
+		pbBuffer += ItemSavePackItem(hItem, pbBuffer, nSize - (pbBuffer - pbStart));
+	return pbBuffer - pbStart;
 }
 
 int __stdcall ItemSaveUnpack(PTITEMSAVE ptItemSave, BYTE *pbBuffer)
@@ -474,8 +306,8 @@ int __stdcall ItemSaveUnpack(PTITEMSAVE ptItemSave, BYTE *pbBuffer)
 	ptItemSave->bPage = (BYTE)FogBitManipReadUnsigned(&tBuffer, 8);
 	ptItemSave->nId = ItemTblsGetItemIndex(nOldId);
 	ptStats = (PTITEMSTXT)D2CommonItemTblsGetItemStats(ptItemSave->nId);
-	if (ptStats == NULL)
-		return 0;
+#line 516
+	D2ASSERT(ptStats);
 	ptItemSave->dwItemCode = ptStats->code;
 	return ITEMSAVE_PACKED;
 }

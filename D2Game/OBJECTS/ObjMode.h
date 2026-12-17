@@ -3,7 +3,7 @@
 
 #include "../D2game.h"
 
-#define NUM_OPERATE_FUNCTIONS 60
+#define NUM_OPERATE_FUNCTIONS 74
 
 typedef void(__fastcall *PFNOBJEVENT)(GAME *ptGame, UNIT *hObject);
 typedef int(__fastcall *PFNOBJECTOPERATE)(OBJOPERATE *pObjectParam);

@@ -1,11 +1,6 @@
 #define sgnPerspOriginY sgnPerspOriginY_ndp
 #define sgafPerspCosA sgafPerspCosA_fe
-#define gfPerspCosA256 gfPerspCosA256_zsl
-#define gfPerspSinA256 gfPerspSinA256_z
 #define sgafPerspSinB sgafPerspSinB_r
-#define gfPerspSinA gfPerspSinA_cya6
-#define gfPerspSinB gfPerspSinB_q4tw
-#define gfPerspCosB gfPerspCosB_fs52
 
 #define D3DHasGamma D3DHasGamma_4t6o
 #define D3DDetectBoards D3DDetectBoards_5l9m

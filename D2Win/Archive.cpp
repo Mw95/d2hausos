@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Hell\\SRC\\Archive.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Hell\\SRC\\Archive.cpp"
 #include <windows.h>
 #include "Archive.h"
 #include "D2Macros.h"
@@ -113,21 +113,21 @@ void *__fastcall ArchiveAllocBufferAndRead(HD2ARCHIVE hArchive, const char *pszF
 	return pBuffer;
 }
 
-HD2ARCHIVE __fastcall ArchiveOpen(const char *pszModule, const char *pszArchive, const char *pszKey, const char *pszProbeFile, BOOL fCdRom, BOOL (*pfnRetry)(void))
+HD2ARCHIVE __fastcall ArchiveOpen(const char *pszModule, const char *pszArchive, const char *pszKey, const char *pszProbeFile, BOOL fCdRom, BOOL (*pfnRetry)(void), DWORD dwPriority)
 {
 	HD2ARCHIVE hArchive;
 
-#line 491
+#line 492
 	hArchive = (HD2ARCHIVE)D2ALLOC2(sizeof(D2ARCHIVE));
 	hArchive->hStormArchive = NULL;
 	while (!hArchive->hStormArchive)
 	{
-		hArchive->hStormArchive = ArchiveOpenStorm(hArchive->szPath, pszModule, pszArchive, pszKey, 1000, fCdRom);
+		hArchive->hStormArchive = ArchiveOpenStorm(hArchive->szPath, pszModule, pszArchive, pszKey, dwPriority, fCdRom);
 		if (hArchive->hStormArchive)
 			break;
 		if (!pfnRetry || !pfnRetry())
 		{
-#line 509
+#line 510
 			D2FREE2(hArchive);
 			return NULL;
 		}
@@ -192,7 +192,7 @@ void __fastcall ArchiveClose(HD2ARCHIVE hArchive)
 	if (hArchive->hStormArchive)
 		StormSFileCloseArchiveRaw((DWORD)hArchive->hStormArchive);
 	hArchive->hStormArchive = NULL;
-#line 568
+#line 572
 	D2FREE2(hArchive);
 }
 

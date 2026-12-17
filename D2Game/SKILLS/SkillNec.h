@@ -58,4 +58,6 @@ void __fastcall SkillsBloodGolemLife(UNIT *hGolem, UNIT *hTarget, int nDamage);
 int __fastcall SkillsBloodGolemShare(UNIT *hUnit, int nDamage);
 int __fastcall SkillsBloodGolemHeal(GAME *ptGame, UNIT *hUnit, int nValue);
 
+BOOL __fastcall SkillsExplodeCorpse(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nSkillId, int nLevel);
+
 #endif

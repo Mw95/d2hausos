@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Glide\\Src\\glFloor.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Glide\\Src\\glFloor.cpp"
 #include "glCore.h"
 #include "D2GlideImports.h"
 
@@ -6,11 +6,10 @@ struct GLTILE;
 
 struct GLTILEPOINT
 {
- 	int			nLightRow;
+ 	BYTE		bLightRow;
  	BYTE		bRed;
  	BYTE		bGreen;
  	BYTE		bBlue;
- 	BYTE		unobserved_07;
  	int			nX;
  	int			nY;
 };
@@ -72,11 +71,11 @@ void __fastcall GlideFloorGridInit(void)
 		}
 }
 
-static inline DWORD GlideTilePointColor(const GLTILEPOINT *ptPoint)
+DWORD __fastcall GlideTilePointColor(const GLTILEPOINT *ptPoint)
 {
 	const BYTE *pbRow;
 
-	pbRow = gpbLightTable + (ptPoint->nLightRow << 8);
+	pbRow = gpbLightTable + (ptPoint->bLightRow << 8);
 	return ((((0xFFFFFF00 | pbRow[ptPoint->bRed]) << 8) | pbRow[ptPoint->bGreen]) << 8)
 		| pbRow[ptPoint->bBlue];
 }
@@ -95,7 +94,7 @@ void __fastcall GlideDrawTile(GLTILE *pTile, const GLTILEPOINT *ptPoints, DWORD 
 		GlideSetAlphaMode(4);
 		grConstantColorValue(bAlpha);
 	}
-	if (nFilter == 1) GlideSetFilterMode(2); else GlideSetFilterMode(1);
+	if (nFilter) GlideSetFilterMode(2); else GlideSetFilterMode(1);
 	if (gptDrawCtx->dwFlatLighting)
 	{
 		sgatTileGrid[0].dwColor = GlideTilePointColor(&ptPoints[0]);

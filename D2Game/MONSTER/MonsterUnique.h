@@ -16,6 +16,8 @@ DWORD __fastcall MonsterUniqueIsSuperUnique(struct MONSTERUNIQUE *ptUnique);
 DWORD __fastcall MonsterRegionRefGetLevel(void *ptRef);
 DWORD __fastcall MonsterModeDataGetVelocity(MONMODEDATA *ptModeData);
 DWORD __fastcall MonsterUniqueIsCounted(struct MONSTERUNIQUE *ptUnique);
+DWORD __fastcall MonsterUniqueGetField18(struct MONSTERUNIQUE *ptUnique);
+DWORD __fastcall MonsterUniqueGetField1C(struct MONSTERUNIQUE *ptUnique);
 DWORD __fastcall MonsterUniqueIsMinion(struct MONSTERUNIQUE *ptUnique);
 
 #define MonsterUniqueIsUnique(ptUnique) MonsterRegionRefGetLevel((void *)(ptUnique))
@@ -98,7 +100,7 @@ UNIT *__fastcall MonsterUniqueSpawnSuper(GAME *ptGame, GAMEROOM *hRoom, int nX, 
 UNIT *__fastcall MonsterUniqueRecreate(GAME *ptGame, GAMEROOM *hRoom, int nX, int nY, int nClass, int nGroup, WORD nUniqueId, DWORD dwChampion, const int *peMods);
 UNIT *__fastcall MonsterUniqueSpawnWithMods(GAME *ptGame, GAMEROOM *hRoom, int nX, int nY, int nClass, int nGroup, const int *peMods);
 void __fastcall MonsterUniqueAddMod(GAME *ptGame, UNIT *hMonster, int eMod, BOOL fCount);
-void __fastcall MonsterUniqueMakeChampion(GAME *ptGame, UNIT *hMonster);
+void __fastcall MonsterUniqueMakeChampion(GAME *ptGame, UNIT *hMonster, int eMod);
 void __fastcall MonsterUniqueMakeUnique(GAME *ptGame, UNIT *hMonster);
 UNIT *__fastcall MonsterUniqueCreateShrine(GAME *ptGame, GAMEROOM *hRoom, int nClass, int nX, int nY, DWORD dwArg);
 UNIT *__fastcall MonsterUniqueCreateActObject(GAME *ptGame, GAMEROOM *hRoom, int nClass, int nX, int nY, DWORD dwUnused);

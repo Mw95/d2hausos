@@ -1,9 +1,9 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\ENGINE\\Cursor.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\ENGINE\\Cursor.cpp"
 #include "../D2Client.h"
 #include "D2Macros.h"
 
-static int sgnCursorX = 320;
-static int sgnCursorY = 240;
+static int sgnMouseX;
+static int sgnMouseY;
 UNIT *sgptCursorItem;
 static DWORD sgtCursorBlock[15];
 typedef HCELFILE T_sgahCursorCel[NUM_CURSORS];
@@ -37,8 +37,8 @@ void __stdcall CursorOnButtonUp(_PARAMS *ptMsg);
 static __inline void __cdecl CursorUpdateDrawPicture(void);
 static void __cdecl CursorDrawBuySell(void);
 static int __fastcall CursorGetAnimLength(int Type);
-static void __fastcall CursorAdvancePicture(void);
-void __fastcall CursorSetPos(int nX, int nY);
+extern void __fastcall CursorAdvancePicture(void);
+static void __fastcall CursorSetPos(int nX, int nY);
 
 CLIENTMSGHANDLER sgatCursorHandlers[3] =
 {
@@ -72,41 +72,39 @@ int sgan1011b0f0[32][2] =
 int sgn1011b1f0 = 32;
 int sgn1011b1f4 = 1;
 
-void __fastcall CursorNoOpFirst(void)
-{
-}
-
+#line 79
 void __fastcall CursorNoOpSecond(void)
 {
 }
 
+#line 75
+void __fastcall CursorNoOpFirst(void)
+{
+}
+
+#line 83
 static void __stdcall CursorOnMouseMove(_PARAMS *ptMsg)
 {
-	int nWidth;
-	int nHeight;
 	BOOL fMove;
 
-	sgnCursorX = LOWORD(ptMsg->dwLParam);
-	sgnCursorY = ptMsg->dwLParam >> 16;
-	D2gfxWindowGetScreenSize(&nWidth, &nHeight);
-	nWidth--;
-	nHeight--;
+	sgnMouseX = LOWORD(ptMsg->dwLParam);
+	sgnMouseY = ptMsg->dwLParam >> 16;
 	if (D2GfxTestDisplayTypeGlideOrUp() && !FogErrorManagerIsInError())
 	{
 		fMove = FALSE;
-		if (sgnCursorX > nWidth)
+		if (sgnMouseX > gnScreenWidth - 1)
 		{
-			sgnCursorX = nWidth;
+			sgnMouseX = gnScreenWidth - 1;
 			fMove = TRUE;
 		}
-		if (sgnCursorY > nHeight)
+		if (sgnMouseY > gnScreenHeight - 1)
 		{
-			sgnCursorY = nHeight;
+			sgnMouseY = gnScreenHeight - 1;
 			fMove = TRUE;
 		}
 		if (fMove)
 		{
-			CursorSetPos(sgnCursorX, sgnCursorY);
+			CursorSetPos(sgnMouseX, sgnMouseY);
 			return;
 		}
 	}
@@ -131,10 +129,11 @@ static void __stdcall CursorOnNcMouseMove(_PARAMS *ptMsg)
 	ptMsg->dwResult = 0;
 }
 
+#line 132
 void __stdcall CursorOnButtonDown(_PARAMS *ptMsg)
 {
-	sgnCursorX = LOWORD(ptMsg->dwLParam);
-	sgnCursorY = ptMsg->dwLParam >> 16;
+	sgnMouseX = LOWORD(ptMsg->dwLParam);
+	sgnMouseY = ptMsg->dwLParam >> 16;
 	sgdwCursorTick = GetTickCount();
 	if (sgdwCursorState != 5 && sgatCursors[sgnCursorType].fPressAnim)
 	{
@@ -147,8 +146,8 @@ void __stdcall CursorOnButtonDown(_PARAMS *ptMsg)
 
 void __stdcall CursorOnButtonUp(_PARAMS *ptMsg)
 {
-	sgnCursorX = LOWORD(ptMsg->dwLParam);
-	sgnCursorY = ptMsg->dwLParam >> 16;
+	sgnMouseX = LOWORD(ptMsg->dwLParam);
+	sgnMouseY = ptMsg->dwLParam >> 16;
 	sgdwCursorTick = GetTickCount();
 	if (sgdwCursorState == 5)
 	{
@@ -206,13 +205,11 @@ UNIT * __fastcall CursorGetHeldItem(void)
 	return sgptCursorItem;
 }
 
-BOOL __fastcall CursorInit(int nWidth, int nHeight, int nLeft)
+BOOL __fastcall CursorInit(int nLeft)
 {
 	char szPath[80];
 	int i;
 
-	sgnCursorWidth = nWidth;
-	sgnCursorHeight = nHeight;
 	sgnCursorLeft = nLeft;
 	WndProcRegister(D2gfxWindowGetHandle(), sgatCursorHandlers, 3);
 	for (i = 0; i < NUM_CURSORS; i++)
@@ -226,6 +223,8 @@ BOOL __fastcall CursorInit(int nWidth, int nHeight, int nLeft)
 	sgnCursorFrame = 0;
 	sgw10168198 = 0;
 	sgdwCursorTick = GetTickCount();
+	sgnMouseX = gnScreenWidth / 2;
+	sgnMouseY = gnScreenHeight / 2;
 	return TRUE;
 }
 
@@ -247,9 +246,9 @@ void __fastcall CursorShutdown(void)
 
 static BOOL __fastcall CursorTestAnimated(int Type)
 {
-#line 133
+#line 131
 	D2ASSERT(NUM_CURSORS == nCursorTableSize);
-#line 134
+#line 132
 	D2ASSERT(Type < NUM_CURSORS);
 	return sgatCursors[Type].fAnimated;
 }
@@ -257,18 +256,26 @@ static BOOL __fastcall CursorTestAnimated(int Type)
 static void __fastcall CursorDrawPicture(void)
 {
 	D2CELCONTEXT tCelContext;
-	int nX = sgnCursorX + sgnCursorLeft;
-	int nY = sgnCursorY;
+	int nX = sgnMouseX + sgnCursorLeft;
+	int nY = sgnMouseY;
 	int i;
 
 	if (nY < 0)
+	{
 		nY = 0;
-	else if (nY > sgnCursorHeight - 1)
-		nY = sgnCursorHeight - 1;
+	}
+	else if (nY > gnScreenHeight - 1)
+	{
+		nY = gnScreenHeight - 1;
+	}
 	if (nX < sgnCursorLeft)
+	{
 		nX = sgnCursorLeft;
-	else if (nX > sgnCursorWidth - sgnCursorLeft - 1)
-		nX = sgnCursorWidth - sgnCursorLeft - 1;
+	}
+	else if (nX > gnScreenWidth - sgnCursorLeft - 1)
+	{
+		nX = gnScreenWidth - sgnCursorLeft - 1;
+	}
 	for (i = 0; i < (int)(sizeof tCelContext / sizeof(DWORD)); i++)
 		((DWORD *)&tCelContext)[i] = 0;
 	tCelContext.hCelFile = (HCELFILE)sgahCursorCel[sgnCursorType];
@@ -285,9 +292,9 @@ static __inline void __cdecl CursorUpdateDrawPicture(void)
 
 static int __fastcall CursorGetAnimLength(int Type)
 {
-#line 155
+#line 153
 	D2ASSERT(NUM_CURSORS == nCursorTableSize);
-#line 156
+#line 154
 	D2ASSERT(Type < NUM_CURSORS);
 	return sgatCursors[Type].nFrames << 8;
 }
@@ -326,7 +333,7 @@ static void __fastcall CursorStepForward(void)
 		sgnCursorFrame = 0;
 		return;
 	}
-#line 492
+#line 486
 	D2ASSERT(0);
 }
 
@@ -335,17 +342,20 @@ static void __fastcall CursorStepBackward(void)
 	int nLength;
 
 	sgnCursorFrame -= 64;
-	if (sgnCursorFrame >= 0)
-		return;
-	if (sgatCursors[sgnCursorType].fLoop)
+	if (sgnCursorFrame < 0)
 	{
-		nLength = CursorGetAnimLength(sgnCursorType);
-		sgnCursorFrame -= nLength;
-		return;
+		if (sgatCursors[sgnCursorType].fLoop)
+		{
+			nLength = CursorGetAnimLength(sgnCursorType);
+			sgnCursorFrame -= nLength;
+		}
+		else
+		{
+			sgdwCursorState = 1;
+			sgnCursorType = 5;
+			sgnCursorFrame = 0;
+		}
 	}
-	sgdwCursorState = 1;
-	sgnCursorType = 5;
-	sgnCursorFrame = 0;
 }
 
 static void __fastcall CursorCheckIdle(void)
@@ -358,7 +368,7 @@ static void __fastcall CursorCheckIdle(void)
 	}
 }
 
-static void __fastcall CursorAdvancePicture(void)
+__inline void __fastcall CursorAdvancePicture(void)
 {
 	if (CursorTestAnimated(sgnCursorType))
 	{
@@ -378,8 +388,8 @@ static void __cdecl CursorDrawBuySell(void)
 	tCelContext.hCelFile = (HCELFILE)sgahCursorCel[6];
 	tCelContext.dwFrame = sgnCursorFrame;
 	tCelContext.dwDirection = 0;
-	int nX = sgnCursorX + sgnCursorLeft;
-	int nY = sgnCursorY + 33;
+	int nX = sgnMouseX + sgnCursorLeft;
+	int nY = sgnMouseY + 33;
 	D2gfxScaleDrawCel(&tCelContext, nX, nY, -1, 5, 0);
 }
 
@@ -400,10 +410,10 @@ void __fastcall CursorDraw(void)
 			return;
 		if (!D2CMPSpriteCacheGetContextCel(&tCelContext, 0, 1))
 			return;
-#line 634
+#line 628
 		D2ASSERT(tCelContext.hCel);
 		dwHeight = D2CMPCelGetHeight(tCelContext.hCel);
-		GfxItemDrawInPanel(sgptCursorItem, sgnCursorX - (int)(D2CMPCelGetWidth(tCelContext.hCel) >> 1) + sgnCursorLeft, sgnCursorY - (int)(dwHeight >> 1));
+		GfxItemDrawInPanel(sgptCursorItem, sgnMouseX - (int)(D2CMPCelGetWidth(tCelContext.hCel) >> 1) + sgnCursorLeft, sgnMouseY - (int)(dwHeight >> 1));
 		return;
 	}
 	sgatCursors[sgnCursorType].pfnDraw();
@@ -426,10 +436,10 @@ void __fastcall CursorDrawAllPictures(void)
 			return;
 		if (!D2CMPSpriteCacheGetContextCel(&tCelContext, 0, 1))
 			return;
-#line 696
+#line 690
 		D2ASSERT(tCelContext.hCel);
 		dwHeight = D2CMPCelGetHeight(tCelContext.hCel);
-		GfxItemDrawInPanel(sgptCursorItem, sgnCursorX - (int)(D2CMPCelGetWidth(tCelContext.hCel) >> 1) + sgnCursorLeft, sgnCursorY - (int)(dwHeight >> 1));
+		GfxItemDrawInPanel(sgptCursorItem, sgnMouseX - (int)(D2CMPCelGetWidth(tCelContext.hCel) >> 1) + sgnCursorLeft, sgnMouseY - (int)(dwHeight >> 1));
 		return;
 	}
 	if (sgnCursorType < NUM_CURSORS)
@@ -438,28 +448,28 @@ void __fastcall CursorDrawAllPictures(void)
 
 DWORD __fastcall CursorGetX(void)
 {
-	return (DWORD)sgnCursorX;
+	return (DWORD)sgnMouseX;
 }
 
 DWORD __fastcall CursorGetY(void)
 {
-	return (DWORD)sgnCursorY;
+	return (DWORD)sgnMouseY;
 }
 
-void __fastcall CursorSetPos(int nX, int nY)
+static void __fastcall CursorSetPos(int nX, int nY)
 {
 	SetCursorPos(nX, nY);
-	sgnCursorX = nX;
-	sgnCursorY = nY;
+	sgnMouseX = nX;
+	sgnMouseY = nY;
 }
 
 void __fastcall CursorSetGameAreaPos(int nX, int nY)
 {
 	RECT tRect;
 
-#line 780
+#line 774
 	D2ASSERT(nX >= 0);
-#line 781
+#line 775
 	D2ASSERT(nY >= 0);
 	if (!D2gfxWindowTestFullScreen())
 	{
@@ -467,13 +477,13 @@ void __fastcall CursorSetGameAreaPos(int nX, int nY)
 		int nScreenY = GetSystemMetrics(SM_CYCAPTION) + tRect.top + nY;
 		int nScreenX = GetSystemMetrics(SM_CXDLGFRAME) + tRect.left + nX;
 		SetCursorPos(nScreenX, nScreenY);
-		sgnCursorY = nY;
-		sgnCursorX = nX;
+		sgnMouseY = nY;
+		sgnMouseX = nX;
 		return;
 	}
 	SetCursorPos(nX, nY);
-	sgnCursorY = nY;
-	sgnCursorX = nX;
+	sgnMouseY = nY;
+	sgnMouseX = nX;
 }
 
 int sgnCursorFrameMs = 1000 / sgn1011b1f4;

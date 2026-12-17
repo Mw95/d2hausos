@@ -10,10 +10,11 @@ EXPORTS
     ?strlen@Unicode@@SIHPBU1@@Z
     D2LangOrdinal10006@8 @10006 NONAME
     @D2LangOrdinal10001@0 @10001 NONAME
-    @D2LangOrdinal10000@4 @10000 NONAME
+    @D2LangOrdinal10000@12 @10000 NONAME
     ?toUnicode@Unicode@@SIPAU1@PAU1@PBDH@Z
     ?unicode2Win@Unicode@@SIPADPADPBU1@H@Z
     ?strcmp@Unicode@@SIHPBU1@0@Z
+    ?Personalize@Unicode@@SIXPAU1@PBU1@1HW4ELANGUAGE@@@Z DATA
     ??0Unicode@@QAE@G@Z DATA
     ??4Unicode@@QAEAAU0@ABU0@@Z DATA
     ??BUnicode@@QBEGXZ DATA

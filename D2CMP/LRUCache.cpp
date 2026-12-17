@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Cmp\\SRC\\LRUCache.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2CMP\\SRC\\LRUCache.cpp"
 #include "D2Cmp.h"
 #include "D2Macros.h"
 #line 10

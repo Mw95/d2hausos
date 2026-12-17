@@ -35,12 +35,15 @@ D2WINSCROLLBAR *__fastcall D2WinScrollbarCreate(int nX, int nY, int nWidth, int 
 DWORD __fastcall D2WinScrollbarDestroy(D2WINSCROLLBAR *ptScrollbarData);
 
 extern "C" int __fastcall D2WinScrollbarGetMaxValue(D2WINSCROLLBAR *ptScrollbarData);
-BOOL __fastcall D2WinScrollbarOnWheel(D2WINSCROLLBAR *ptScrollbarData, int nDelta);
+BOOL __fastcall D2WinScrollbarOnWheel(_PARAMS *ptMsg, D2WINSCROLLBAR *ptScrollbarData, int nDelta);
 BOOL __fastcall D2WinButtonOnWheel(D2WINBUTTON *ptBtnData, int nDelta);
 BOOL __fastcall D2WinScrollbarSetMaxValue(D2WINSCROLLBAR *ptScrollbarData, int nMaxValue);
 BOOL __fastcall D2WinScrollbarSetValue(D2WINSCROLLBAR *ptScrollbarData, int nValue);
 int __fastcall D2WinScrollbarGetValue(D2WINSCROLLBAR *ptScrollbarData);
 BOOL __fastcall D2WinScrollbarSetTextBox(D2WINSCROLLBAR *ptScrollbarData, D2WINCONTROL *ptTextBox);
+BOOL __fastcall D2WinScrollbarSetScrollProc(D2WINSCROLLBAR *ptScrollbarData, PFNWINMSG pfnScroll);
+void __fastcall D2WinScrollbarSetPageStep(D2WINSCROLLBAR *ptScrollbarData, int nPageStep);
+int __fastcall D2WinScrollbarGetPageStep(D2WINSCROLLBAR *ptScrollbarData);
 
 D2WINSMACK *__fastcall D2WinSmackCreate(int nX, int nY, int nWidth, int nHeight, PFNWINMSG pfnCallback);
 DWORD __fastcall D2WinSmackDestroy(D2WINSMACK *ptData);

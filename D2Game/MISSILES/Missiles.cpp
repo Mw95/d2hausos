@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\MISSILES\\Missiles.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\MISSILES\\Missiles.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/SCmd.h"
@@ -26,20 +26,20 @@
 
 struct MISSILESKILLTXT
 {
- 	BYTE		unobserved_000[380];
+ 	BYTE		unobserved_000[296];
  	BYTE		HitShift;
  	BYTE		SrcDam;
- 	BYTE		unobserved_17e[2];
+ 	BYTE		unobserved_12a[300 - 298];
  	int			MinDam;
  	int			MaxDam;
- 	int			LevDam;
+ 	int			LevDam[3];
  	BYTE		EType;
- 	BYTE		unobserved_18d[3];
+ 	BYTE		unobserved_141[324 - 321];
  	int			EMin;
  	int			EMax;
- 	int			ELev;
+ 	int			ELev[3];
  	int			ELen;
- 	int			ELevLen;
+ 	int			ELevLen[3];
 };
 
 #pragma pack(push, 1)
@@ -76,28 +76,56 @@ void __fastcall MissilesUnitFree(GAME *ptGame, UNIT *hUnit)
 	EventUnitFree(ptGame, hUnit);
 }
 
+struct MISSILEDAMAGE
+{
+	DWORD		dwFlags;
+	int			nMinDamage;
+	int			nMaxDamage;
+	int			nFireMin;
+	int			nFireMax;
+	int			nFireLength;
+	int			nLightMin;
+	int			nLightMax;
+	int			nMagicMin;
+	int			nMagicMax;
+	int			nColdMin;
+	int			nColdMax;
+	int			nColdLength;
+	int			nPoisonMin;
+	int			nPoisonMax;
+	int			nPoisonLength;
+	int			nLifeMin;
+	int			nLifeMax;
+	int			nManaMin;
+	int			nManaMax;
+	int			nStaminaMin;
+	int			nStaminaMax;
+	int			nStunLength;
+	int			nBurnMin;
+	int			nBurnMax;
+	int			nBurnLength;
+};
+typedef struct MISSILEDAMAGE MISSILEDAMAGE;
+
 UNIT *__fastcall MissilesCreate(GAME *ptGame, MISSILECREATE *ptCreate)
 {
 	MISSILESTXT *ptStats = NULL;
-	struct MISSILESKILLTXT *ptSkill;
 	GAMEROOM *hRoom;
-	UNIT *hMissile, *hSource, *hWeapon;
+	UNIT *hMissile, *hSource;
 	void *hPath;
 	void *ptStatList;
 	DWORD nXYVel;
 	int nX, nY, nTargetX, nTargetY, nTX, nTY, nDist, nVel, nVelPct, nRange, nLevel;
-	int nHitShift, nSrcDam, nMinDam, nMaxDam, nLevDam, nEMin, nEMax, nELev, nELen, nELevLen, nLevelUp;
-	int nPct, nMin, nMax, nDmgPct, nELenTot, nPierce, nChance, nPierceMax, i, nSpeed;
-
-	BYTE bEType;
+	int nPierce, nChance, nPierceMax, i;
+	MISSILEDAMAGE tDamage;
 
 	nVelPct = 100;
 	if (!ptCreate->hSource)
 	return NULL;
 	ptStats = (MISSILESTXT *)D2CommonMissileTblsGetMissile(ptCreate->eMissile);
-#line 339
+#line 356
 	D2ASSERT(ptStats);
-#line 340
+#line 357
 	D2WARN(UnitGetType (ptCreate->hSource) == UNIT_PLAYER || UnitGetType (ptCreate->hSource) == UNIT_MONSTER);
 	if (ptCreate->dwFlags & MISSFLAG_POSITION)
 	{
@@ -106,7 +134,7 @@ UNIT *__fastcall MissilesCreate(GAME *ptGame, MISSILECREATE *ptCreate)
 	}
 	else
 	{
-#line 357
+#line 374
 		D2ASSERT(ptCreate->hSpawnLocation);
 		nX = D2CommonUnitGetX(ptCreate->hSpawnLocation);
 		nY = D2CommonUnitGetY(ptCreate->hSpawnLocation);
@@ -131,15 +159,14 @@ UNIT *__fastcall MissilesCreate(GAME *ptGame, MISSILECREATE *ptCreate)
 	}
 	if (ptCreate->dwFlags & MISSFLAG_VELOCITY)
 	{
-		nSpeed = ptCreate->nVelocity;
 		if (ptCreate->dwFlags & MISSFLAG_VELOCITY256)
-			nVel = nSpeed;
+			nVel = ptCreate->nVelocity;
 		else
-			nVel = nSpeed << 8;
+			nVel = ptCreate->nVelocity << 8;
 	}
 	else
 		nVel = ptStats->Vel << 8;
-	if (!ptStats->Explosion && ptCreate->hSource && D2CommonStatsGetState(ptCreate->hSource, 87))
+	if (ptStats->NeverDup && ptCreate->hSource && D2CommonStatsGetState(ptCreate->hSource, 87))
 	{
 		ptStatList = (void *)D2CommonStatsFindListByState(ptCreate->hSource, 87);
 		if (ptStatList)
@@ -153,6 +180,25 @@ UNIT *__fastcall MissilesCreate(GAME *ptGame, MISSILECREATE *ptCreate)
 		nVel = nVel * 75 / 100;
 		if (nVel)
 		{
+			if (!ptCreate->hTarget && nTargetX == nX && nTargetY == nY)
+			{
+				nTargetX++;
+				nTargetY++;
+			}
+			else if (ptCreate->hTarget && ptCreate->hSource && ptCreate->hTarget != ptCreate->hSource)
+			{
+				nTX = D2CommonUnitGetX(ptCreate->hTarget);
+				if (nTX == (int)D2CommonUnitGetX(ptCreate->hSource))
+				{
+					nTY = D2CommonUnitGetY(ptCreate->hTarget);
+					if (nTY == (int)D2CommonUnitGetY(ptCreate->hSource))
+					{
+						nTargetX++;
+						nTargetY++;
+						ptCreate->hTarget = NULL;
+					}
+				}
+			}
 			nTX = nTargetX;
 			nTY = nTargetY;
 			if (ptCreate->hTarget)
@@ -170,17 +216,6 @@ UNIT *__fastcall MissilesCreate(GAME *ptGame, MISSILECREATE *ptCreate)
 				nDist = -nDist;
 			if (nDist >= 100)
 				return NULL;
-			if (!ptCreate->hTarget && nTargetX == nX && nTargetY == nY)
-			{
-				nTargetX++;
-				nTargetY++;
-			}
-			else if (ptCreate->hTarget && ptCreate->hSource && ptCreate->hTarget != ptCreate->hSource && nTX == (int)D2CommonUnitGetX(ptCreate->hSource) && nTY == (int)D2CommonUnitGetY(ptCreate->hSource))
-			{
-				nTargetX++;
-				nTargetY++;
-				ptCreate->hTarget = NULL;
-			}
 		}
 	}
 	hMissile = SUnitCreate(UNIT_MISSILE, ptCreate->eMissile, nX, nY, ptGame, hRoom, 1, ptStats->CollideType, 0);
@@ -209,7 +244,7 @@ UNIT *__fastcall MissilesCreate(GAME *ptGame, MISSILECREATE *ptCreate)
 	{ nRange -= ptStats->Activate; D2CommonMissileSetActivateAt(hMissile, nRange); }
 
 	hPath = hMissile->ptPath;
-#line 467
+#line 484
 	D2ASSERT(hPath);
 	D2CommonPathSetVelocity(hPath, 0);
 	if (ptCreate->hTarget)
@@ -223,7 +258,7 @@ UNIT *__fastcall MissilesCreate(GAME *ptGame, MISSILECREATE *ptCreate)
 	if (nVel)
 	{
 		D2CommonPathSetVelocity(hPath, nVel);
-		D2CommonPathCompute(hPath, hMissile);
+		D2CommonPathCompute(hPath, hMissile, 0);
 	}
 	D2CommonMissileSetLastCollideUnit(hMissile, ptCreate->hSource);
 	D2CommonPathSetAccel(hPath, ptStats->Accel);
@@ -234,7 +269,7 @@ UNIT *__fastcall MissilesCreate(GAME *ptGame, MISSILECREATE *ptCreate)
 		if (!nDist)
 			nDist = 1;
 		nXYVel = nVel << 4;
-#line 501
+#line 518
 		D2ASSERT(nXYVel);
 		D2CommonMissileSetRangeLeft(hMissile, (nDist << 16) / nXYVel);
 	}
@@ -242,168 +277,13 @@ UNIT *__fastcall MissilesCreate(GAME *ptGame, MISSILECREATE *ptCreate)
 	D2CommonStatsUnitAllocStats(hMissile, 0);
 	if (ptCreate->pfnModify)
 	{
-#line 512
+#line 529
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptCreate->pfnModify), "ptCreate->pfnModify");
 		ptCreate->pfnModify(hMissile, ptCreate->dwModifyArg);
 	}
 	nLevel = ptCreate->nLevel;
-	hSource = ptCreate->hSource;
-	if (ptStats->Skill)
-	{
-		ptSkill = (struct MISSILESKILLTXT *)D2CommonDataTblsGetSkill(ptStats->Skill);
-		nHitShift = ptSkill->HitShift;
-		nSrcDam = ptSkill->SrcDam;
-		if (ptStats->SrcDamage == -1)
-			nSrcDam = 0;
-		nMinDam = ptSkill->MinDam;
-		nMaxDam = ptSkill->MaxDam;
-		nLevDam = ptSkill->LevDam;
-		bEType = ptSkill->EType;
-		nEMin = ptSkill->EMin;
-		nEMax = ptSkill->EMax;
-		nELev = ptSkill->ELev;
-		nELen = ptSkill->ELen;
-		nELevLen = ptSkill->ELevLen;
-	}
-	else
-	{
-		nHitShift = ptStats->HitShift;
-		nSrcDam = ptStats->SrcDamage;
-		nMinDam = ptStats->nMinDamage;
-		nMaxDam = ptStats->nMaxDamage;
-		nLevDam = ptStats->LevDamage;
-		bEType = ptStats->EType;
-		nEMin = ptStats->EMin;
-		nEMax = ptStats->EMax;
-		nELev = ptStats->ELevel;
-		nELen = ptStats->ELen;
-		nELevLen = ptStats->ELevelLen;
-	}
-	D2CommonStatsUnitSetValue(hMissile, 12, nLevel);
-	nMin = 0;
-	nMax = 0;
-	nPct = 0;
-	hWeapon = NULL;
-	if (nSrcDam)
-	{
-		if (UnitGetType(hSource) == UNIT_PLAYER && (hWeapon = (UNIT *)D2CommonUnitGetActiveWeapon(hSource)) != NULL)
-		{
-			if (D2CommonITEMSGetTypeStrBonus(hWeapon))
-				nPct = D2CommonStatsUnitGetValue(hSource, 0);
-			if (D2CommonITEMSGetTypeDexBonus(hWeapon))
-				nPct += (DWORD)D2CommonStatsUnitGetValue(hSource, 2);
-			if (D2CommonITEMSGetTypeThrowable(hWeapon))
-			{
-				nMin = D2CommonStatsGetTotalValue(hWeapon, 159) << 8;
-				nMax = D2CommonStatsGetTotalValue(hWeapon, 160) << 8;
-			}
-			else
-			{
-				nMin = (DWORD)D2CommonStatsUnitCalcMinDamage(hWeapon) << 8;
-				nMax = D2CommonStatsUnitCalcMaxDamage(hWeapon) << 8;
-			}
-		}
-		else
-		{
-			nMin = (DWORD)D2CommonStatsUnitGetValue(hSource, 21) << 8;
-			nMax = D2CommonStatsUnitGetValue(hSource, 22) << 8;
-		}
-		nMin = nMin * nSrcDam / 2;
-		nMax = nMax * nSrcDam / 2;
-		nPct += D2CommonStatsUnitGetValue(hSource, 25);
-	}
-	nPct += D2CommonStatsUnitGetValue(hMissile, 25);
-	nMin = nPct * nMin / 100 + nMin;
-	nMax = nPct * nMax / 100 + nMax;
-	nLevelUp = nLevel - 1;
-	D2CommonStatsUnitSetValue(hMissile, 21, ((nLevelUp * nLevDam + nMinDam) << nHitShift) + nMin);
-	D2CommonStatsUnitSetValue(hMissile, 22, ((nLevelUp * nLevDam + nMaxDam) << nHitShift) + nMax);
-	if (bEType)
-	{
-		nMin = (nLevelUp * nELev + nEMin) << nHitShift;
-		nMax = (nLevelUp * nELev + nEMax) << nHitShift;
-		nELenTot = nLevelUp * nELevLen + nELen;
-		switch (bEType)
-		{
-		case 1:
-			D2CommonStatsUnitSetValue(hMissile, 48, nMin);
-			D2CommonStatsUnitSetValue(hMissile, 49, nMax);
-			break;
-		case 2:
-			switch (D2CommonMissileGetClassId(hMissile))
-			{
-			case 93:
-			case 98:
-			case 205:
-			case 231:
-			case 232:
-			case 234:
-				nMin = 256;
-				break;
-			}
-			D2CommonStatsUnitSetValue(hMissile, 50, nMin);
-			D2CommonStatsUnitSetValue(hMissile, 51, nMax);
-			break;
-		case 3:
-			D2CommonStatsUnitSetValue(hMissile, 52, nMin);
-			D2CommonStatsUnitSetValue(hMissile, 53, nMax);
-			break;
-		case 4:
-			D2CommonStatsUnitSetValue(hMissile, 54, nMin);
-			D2CommonStatsUnitSetValue(hMissile, 55, nMax);
-			D2CommonStatsUnitSetValue(hMissile, 56, nELenTot);
-			break;
-		case 5:
-			D2CommonStatsUnitSetValue(hMissile, 57, nMin);
-			D2CommonStatsUnitSetValue(hMissile, 58, nMax);
-			D2CommonStatsUnitSetValue(hMissile, 59, nELenTot);
-			break;
-		case 6:
-			D2CommonStatsUnitSetValue(hMissile, 60, nMin);
-			D2CommonStatsUnitSetValue(hMissile, 61, nMax);
-			break;
-		case 7:
-			D2CommonStatsUnitSetValue(hMissile, 62, nMin);
-			D2CommonStatsUnitSetValue(hMissile, 63, nMax);
-			break;
-		case 8:
-			D2CommonStatsUnitSetValue(hMissile, 64, nMin);
-			D2CommonStatsUnitSetValue(hMissile, 65, nMax);
-			break;
-		case 9:
-			D2CommonStatsUnitSetValue(hMissile, 66, nELenTot);
-			break;
-		}
-	}
-	if (nSrcDam)
-	{
-		D2CommonUnitApplyPrimaryWeaponSwap(hSource);
-		D2CommonStatsUnitSetValue(hMissile, 48, ((DWORD)D2CommonStatsUnitGetValue(hSource, 48) << 8) + (DWORD)D2CommonStatsUnitGetValue(hMissile, 48));
-		D2CommonStatsUnitSetValue(hMissile, 49, ((DWORD)D2CommonStatsUnitGetValue(hSource, 49) << 8) + (DWORD)D2CommonStatsUnitGetValue(hMissile, 49));
-		D2CommonStatsUnitSetValue(hMissile, 50, ((DWORD)D2CommonStatsUnitGetValue(hSource, 50) << 8) + (DWORD)D2CommonStatsUnitGetValue(hMissile, 50));
-		D2CommonStatsUnitSetValue(hMissile, 51, ((DWORD)D2CommonStatsUnitGetValue(hSource, 51) << 8) + (DWORD)D2CommonStatsUnitGetValue(hMissile, 51));
-		D2CommonStatsUnitSetValue(hMissile, 52, ((DWORD)D2CommonStatsUnitGetValue(hSource, 52) << 8) + (DWORD)D2CommonStatsUnitGetValue(hMissile, 52));
-		D2CommonStatsUnitSetValue(hMissile, 53, ((DWORD)D2CommonStatsUnitGetValue(hSource, 53) << 8) + (DWORD)D2CommonStatsUnitGetValue(hMissile, 53));
-		D2CommonStatsUnitSetValue(hMissile, 54, ((DWORD)D2CommonStatsUnitGetValue(hSource, 54) << 8) + (DWORD)D2CommonStatsUnitGetValue(hMissile, 54));
-		D2CommonStatsUnitSetValue(hMissile, 55, ((DWORD)D2CommonStatsUnitGetValue(hSource, 55) << 8) + (DWORD)D2CommonStatsUnitGetValue(hMissile, 55));
-		D2CommonStatsUnitSetValue(hMissile, 56, (DWORD)D2CommonStatsUnitGetValue(hSource, 56) + (DWORD)D2CommonStatsUnitGetValue(hMissile, 56));
-		D2CommonStatsUnitSetValue(hMissile, 57, (DWORD)D2CommonStatsUnitGetValue(hSource, 57) + (DWORD)D2CommonStatsUnitGetValue(hMissile, 57));
-		D2CommonStatsUnitSetValue(hMissile, 58, (DWORD)D2CommonStatsUnitGetValue(hSource, 58) + (DWORD)D2CommonStatsUnitGetValue(hMissile, 58));
-		D2CommonStatsUnitSetValue(hMissile, 59, (DWORD)D2CommonStatsUnitGetValue(hSource, 59) + (DWORD)D2CommonStatsUnitGetValue(hMissile, 59));
-		D2CommonStatsUnitSetValue(hMissile, 62, (DWORD)D2CommonStatsUnitGetValue(hSource, 62) + (DWORD)D2CommonStatsUnitGetValue(hMissile, 62));
-		D2CommonStatsUnitSetValue(hMissile, 60, (DWORD)D2CommonStatsUnitGetValue(hSource, 60) + (DWORD)D2CommonStatsUnitGetValue(hMissile, 60));
-		{
-			int nAddMin;
-			int nAddMax;
-
-			nAddMin = 0;
-			nAddMax = 0;
-			D2CommonSkillsAddListRange(hSource, &nAddMin, &nAddMax, 1);
-			D2CommonStatsUnitAddValue(hMissile, 48, nAddMin << 8);
-			D2CommonStatsUnitAddValue(hMissile, 49, nAddMax << 8);
-		}
-		D2CommonUnitApplyEquipStatSwap(hSource);
-	}
+	D2CommonMissileCalcDamage(&tDamage, ptCreate->hSource, NULL, hMissile, hMissile->dwClassId, nLevel);
+	D2CommonMissileSetDamage(hMissile, &tDamage, nLevel);
 	D2CommonMissileSetLevel(hMissile, ptCreate->nLevel);
 	D2CommonUnitSetLinkedUnit(hMissile, ptCreate->hSource);
 	hMissile->dwFlags0 &= ~8;
@@ -441,7 +321,7 @@ UNIT *__fastcall MissilesCreate(GAME *ptGame, MISSILECREATE *ptCreate)
 		}
 	}
 	if (D2CommonStatsGetState(ptCreate->hSource, 64))
-		D2CommonMissileSetIndexedByte(hMissile, 0, D2CommonSkillsCalcNodeLevel(ptCreate->hSource, D2CommonSkillsFindByKey(ptCreate->hSource, 9), 1));
+		D2CommonMissileSetIndexedByte(hMissile, 0, D2CommonSkillsCalcNodeLevel(ptCreate->hSource, D2CommonSkillsFindByKey(ptCreate->hSource, 9, -1), 1));
 	if (ptCreate->dwFlags & MISSFLAG_STAT13)
 		D2CommonStatsUnitSetValue(hMissile, 19, ptCreate->nToHit);
 	MonsterUniqueMissileMods(ptGame, ptCreate->hSource, hMissile);
@@ -458,7 +338,7 @@ void __fastcall MissilesSendToClient(CLIENT *ptClient, GAME *ptGame, UNIT *hMiss
 	hOwner = SUnitGetOwner(ptGame, hMissile);
 	if (!hOwner)
 		return;
-#line 553
+#line 570
 	D2ASSERT(UnitGetType (hMissile) == UNIT_MISSILE);
 	if (!((MISSILESTXT *)D2CommonMissileTblsGetMissile(hMissile->dwClassId))->ClientSend)
 		return;

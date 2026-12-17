@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\UNIT\\MonUnique.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\UNIT\\MonUnique.cpp"
 #include "D2Client.h"
 #include "DataTbls.h"
 #include "D2Macros.h"
@@ -21,41 +21,73 @@ static void __fastcall MonUniqueSpawnLightOnHit(UNIT *ptUnit, DWORD eMod, BOOL f
 static void __fastcall MonUniqueSpawnBugLightning(UNIT *ptUnit, DWORD eMod, BOOL fUnique);
 static void __fastcall MonUniqueSpawnSideMissiles(UNIT *ptMissile, DWORD eMod, BOOL fUnique);
 static void __fastcall MonUniqueRunModColumn(UNIT *ptUnit, UNIT *ptMissile, DWORD dwColumn);
+static void __fastcall MonUniqueAddResistances(UNIT *ptUnit, DWORD eMod, BOOL fUnique);
+static void __fastcall MonUniqueSlowDown(UNIT *ptUnit, DWORD eMod, BOOL fUnique);
+static void __fastcall MonUniqueSpawnMissileAtFrame4(UNIT *ptUnit, DWORD eMod, BOOL fUnique);
+static void __fastcall MonUniqueSpawnMissilesAtFrame4(UNIT *ptUnit, DWORD eMod, BOOL fUnique);
+static void __fastcall MonUniqueOnModTeleportFx(UNIT *ptUnit, DWORD eMod, BOOL fUnique);
+
+struct CHAMPIONNAME
+{
+	DWORD eMod;
+	WORD wName;
+};
+
+static const CHAMPIONNAME sgatChampionNames[5] =
+{
+	{ 16, 3220 },
+	{ 36, 22472 },
+	{ 37, 22473 },
+	{ 38, 22474 },
+	{ 39, 22475 },
+};
+extern const int scnChampionNames = arrsize(sgatChampionNames);
 
 static PFNUNIQUEMOD sgapfnUniqueMod[NUM_UNIQUEMODS] =
 {
-	NULL,
-	MonUniqueRollName,
-	NULL,
-	MonUniqueCreateLight,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	MonUniqueClearCounter,
-	MonUniqueRollName,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	MonUniqueAddTeleportSkill,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
+	{ NULL },
+	{ MonUniqueRollName },
+	{ NULL },
+	{ MonUniqueCreateLight },
+	{ NULL },
+	{ NULL },
+	{ NULL },
+	{ NULL },
+	{ MonUniqueAddResistances },
+	{ MonUniqueAddResistances },
+	{ NULL },
+	{ MonUniqueClearCounter },
+	{ MonUniqueRollName },
+	{ NULL },
+	{ NULL },
+	{ NULL },
+	{ MonUniqueRollName },
+	{ MonUniqueAddResistances },
+	{ MonUniqueAddResistances },
+	{ NULL },
+	{ NULL },
+	{ NULL },
+	{ NULL },
+	{ MonUniqueAddResistances },
+	{ NULL },
+	{ MonUniqueAddResistances },
+	{ MonUniqueAddTeleportSkill },
+	{ MonUniqueAddResistances },
+	{ MonUniqueAddResistances },
+	{ NULL },
+	{ NULL },
+	{ NULL },
+	{ NULL },
+	{ NULL },
+	{ NULL },
+	{ NULL },
+	{ MonUniqueRollName },
+	{ MonUniqueRollName },
+	{ MonUniqueRollName },
+	{ MonUniqueRollName },
+	{ NULL },
+	{ NULL },
+	{ NULL },
 };
 static PFNUNIQUEMOD spfnUniqueModMode[NUM_UNIQUEMODS][5] =
 {
@@ -91,6 +123,17 @@ static PFNUNIQUEMOD spfnUniqueModMode[NUM_UNIQUEMODS][5] =
 	{ NULL, NULL, NULL, NULL, MonUniqueSpawnSideMissiles },
 	{ NULL, NULL, NULL, NULL, NULL },
 	{ NULL, NULL, MonUniqueSpawnFireExplosion, NULL, NULL },
+	{ NULL, NULL, MonUniqueSpawnMissileAtFrame4, NULL, NULL },
+	{ NULL, NULL, MonUniqueSpawnMissilesAtFrame4, NULL, NULL },
+	{ NULL, NULL, NULL, NULL, NULL },
+	{ NULL, NULL, NULL, NULL, NULL },
+	{ NULL, MonUniqueSlowDown, NULL, NULL, NULL },
+	{ NULL, NULL, NULL, NULL, NULL },
+	{ NULL, NULL, NULL, NULL, NULL },
+	{ NULL, NULL, NULL, NULL, NULL },
+	{ NULL, NULL, MonUniqueOnModTeleportFx, NULL, NULL },
+	{ NULL, NULL, NULL, NULL, NULL },
+	{ NULL, NULL, MonUniqueSpawnDeathMissiles, NULL, NULL },
 };
 static WORD sgawUniqueModName[NUM_UNIQUEMODS] =
 {
@@ -110,6 +153,12 @@ static WORD sgawUniqueModName[NUM_UNIQUEMODS] =
 	3214, 3213,
 	3215, 3216,
 	3218, 0,
+	0, 0,
+	0, 0,
+	0, 0,
+	0, 0,
+	0, 0,
+	0,
 };
 
 CMONUNIQUE * __fastcall MonUniqueCreateRecord(void)
@@ -158,7 +207,7 @@ static void __fastcall MonUniqueRollName(UNIT *ptUnit, DWORD eMod, BOOL fUnique)
 	DWORD dwClass;
 	MONSTATS *ptMonStats;
 	D2SEED *ptSeed;
-	SUPERUNIQUESTXT *ptSuperUnique;
+	SUPERUNIQUESTXT *ptStats;
 	int i;
 
 	if (!fUnique)
@@ -167,23 +216,26 @@ static void __fastcall MonUniqueRollName(UNIT *ptUnit, DWORD eMod, BOOL fUnique)
 	strcpy(szSeparator, " ");
 	D2LangUnicodetoUnicode(sgwszSeparator, szSeparator, 2);
 	ptMonData = CMonsterData(ptUnit);
+	ptSeed = (D2SEED *)&ptUnit->tSeed;
 	pwNameNumber = MonUniqueGetNameNumber(MonsterGetUnique(ptMonData));
-	if (*pwNameNumber >= 65493)
+	if (*pwNameNumber >= 65469)
 	{
-		ptSuperUnique = (SUPERUNIQUESTXT *)D2CommonMonsterTblsGetSuperUnique(*pwNameNumber - 65493);
-		MonsterSetName(ptMonData, ptSuperUnique->wszName);
+		ptStats = (SUPERUNIQUESTXT *)D2CommonMonsterTblsGetSuperUnique(*pwNameNumber - 65469);
+#line 110
+		D2ASSERT(ptStats);
+		MonsterSetName(ptMonData, ptStats->wszName);
 		return;
 	}
 	dwClass = ptUnit->dwClassId;
-	ptSeed = (D2SEED *)&ptUnit->tSeed;
 	if (MonsterIsChampion(ptUnit))
 	{
+		for (i = 0; i < scnChampionNames - 1; i++)
+		{
+			if (sgatChampionNames[i].eMod == eMod)
+				break;
+		}
 		ptMonStats = (MONSTATS *)D2CommonMonsterTblsGetStats(dwClass);
-		Unicode wszCopy[10];
-		for (i = 0; i < 5; i++)
-			wszCopy[i].wChar = 0;
-		D2LangUnicodestrncpy(wszCopy, (const WORD *)D2LangStrGetStringByIndex(3220), 10);
-		UIInvFormatText((WORD *)wszText, (const WORD *)D2LangStrGetStringByIndex(1720), ptMonStats->awName, (const WORD *)D2LangStrGetStringByIndex(3220), 0);
+		UIInvFormatText((WORD *)wszText, (const WORD *)D2LangStrGetStringByIndex(21768), (const WORD *)D2LangStrGetStringByIndex(sgatChampionNames[i].wName), ptMonStats->awName, 0);
 		MonsterSetName(ptMonData, (const WORD *)wszText);
 	}
 	else
@@ -194,29 +246,25 @@ static void __fastcall MonUniqueRollName(UNIT *ptUnit, DWORD eMod, BOOL fUnique)
 			MonsterSetName(ptMonData, (const WORD *)D2LangStrGetStringByIndex(3111));
 			return;
 		}
-		if (dwClass == 156)
+		switch ((int)dwClass)
 		{
-			MonsterSetName(ptMonData, (const WORD *)D2LangStrGetStringByIndex(3021));
-			return;
-		}
-		if (dwClass == 211)
-		{
-			MonsterSetName(ptMonData, (const WORD *)D2LangStrGetStringByIndex(3054));
-			return;
-		}
-		if (dwClass == 242)
-		{
+		case 242:
 			MonsterSetName(ptMonData, (const WORD *)D2LangStrGetStringByIndex(3062));
 			return;
-		}
-		if (dwClass == 256)
-		{
-			MonsterSetName(ptMonData, (const WORD *)D2LangStrGetStringByIndex(1014));
+		case 211:
+			MonsterSetName(ptMonData, (const WORD *)D2LangStrGetStringByIndex(3054));
 			return;
-		}
-		if (dwClass == 243)
-		{
+		case 156:
+			MonsterSetName(ptMonData, (const WORD *)D2LangStrGetStringByIndex(3021));
+			return;
+		case 243:
 			MonsterSetName(ptMonData, (const WORD *)D2LangStrGetStringByIndex(3060));
+			return;
+		case 544:
+			MonsterSetName(ptMonData, (const WORD *)D2LangStrGetStringByIndex(3061));
+			return;
+		case 256:
+			MonsterSetName(ptMonData, (const WORD *)D2LangStrGetStringByIndex(1014));
 			return;
 		}
 		UIInvFormatText((WORD *)wszText, (const WORD *)D2LangStrGetStringByIndex(1721), D2CommonMonsterTblsGetRandomUniquePrefix(ptUnit), D2CommonMonsterTblsRollUniqueSuffix(ptUnit), 0);
@@ -262,6 +310,60 @@ static void __fastcall MonUniqueAddTeleportSkill(UNIT *ptUnit, DWORD eMod, BOOL 
 		return;
 	D2CommonSkillsSetSkillLevel(ptUnit, SKILL_MONTELEPORT, 1, 1);
 	D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 184), 4);
+}
+
+static void __fastcall MonUniqueAddResistances(UNIT *ptUnit, DWORD eMod, BOOL fUnique)
+{
+	int nHigh;
+
+	if (!fUnique)
+		return;
+	nHigh = 0;
+	if ((int)D2CommonStatsUnitGetValue(ptUnit, 39) > 75)
+		nHigh++;
+	if ((int)D2CommonStatsUnitGetValue(ptUnit, 41) > 75)
+		nHigh++;
+	if ((int)D2CommonStatsUnitGetValue(ptUnit, 43) > 75)
+		nHigh++;
+	if ((int)D2CommonStatsUnitGetValue(ptUnit, 45) > 75)
+		nHigh++;
+	if ((int)D2CommonStatsUnitGetValue(ptUnit, 36) > 75)
+		nHigh++;
+	if ((int)D2CommonStatsUnitGetValue(ptUnit, 37) > 75)
+		nHigh++;
+	if (nHigh >= 2)
+		return;
+	switch (eMod)
+	{
+	case 8:
+		D2CommonStatsUnitSetValue(ptUnit, 39, D2CommonStatsUnitGetValue(ptUnit, 39) + 75);
+		D2CommonStatsUnitSetValue(ptUnit, 41, D2CommonStatsUnitGetValue(ptUnit, 41) + 75);
+		D2CommonStatsUnitSetValue(ptUnit, 43, D2CommonStatsUnitGetValue(ptUnit, 43) + 75);
+		break;
+	case 9:
+		D2CommonStatsUnitSetValue(ptUnit, 39, D2CommonStatsUnitGetValue(ptUnit, 39) + 75);
+		break;
+	case 17:
+		D2CommonStatsUnitSetValue(ptUnit, 41, D2CommonStatsUnitGetValue(ptUnit, 41) + 75);
+		break;
+	case 18:
+		D2CommonStatsUnitSetValue(ptUnit, 43, D2CommonStatsUnitGetValue(ptUnit, 43) + 75);
+		break;
+	case 23:
+		D2CommonStatsUnitSetValue(ptUnit, 45, D2CommonStatsUnitGetValue(ptUnit, 45) + 75);
+		break;
+	case 25:
+		D2CommonStatsUnitSetValue(ptUnit, 45, D2CommonStatsUnitGetValue(ptUnit, 37) + 20);
+		break;
+	case 27:
+		D2CommonStatsUnitSetValue(ptUnit, 39, D2CommonStatsUnitGetValue(ptUnit, 39) + 20);
+		D2CommonStatsUnitSetValue(ptUnit, 41, D2CommonStatsUnitGetValue(ptUnit, 41) + 20);
+		D2CommonStatsUnitSetValue(ptUnit, 43, D2CommonStatsUnitGetValue(ptUnit, 43) + 20);
+		break;
+	case 28:
+		D2CommonStatsUnitSetValue(ptUnit, 36, D2CommonStatsUnitGetValue(ptUnit, 36) + 50);
+		break;
+	}
 }
 
 void __fastcall MonUniqueApplyMods(UNIT *ptUnit)
@@ -319,7 +421,7 @@ static void __fastcall MonUniqueSpawnFireExplosion(UNIT *ptUnit, DWORD eMod, BOO
 	MissileSpawnAtPosition(ptUnit, MISSILE_FIREEXPLOSION, nX + 1, nY - 1, 1);
 	MissileSpawnAtPosition(ptUnit, MISSILE_FIREEXPLOSION, nX - 1, nY + 1, 1);
 	MissileSpawnAtPosition(ptUnit, MISSILE_FIREEXPLOSION, nX - 1, nY - 1, 1);
-	SoundInstCreateOrReuse(1881, ptUnit, 0, 0, 0);
+	SoundInstCreateOrReuse(2458, ptUnit, 0, 0, 0);
 }
 
 static void __fastcall MonUniqueSpawnCorpseExplodeFire(UNIT *ptUnit, DWORD eMod, BOOL fUnique)
@@ -348,7 +450,7 @@ static void __fastcall MonUniqueSpawnCorpseExplodeFire(UNIT *ptUnit, DWORD eMod,
 	MissileSpawnAtPosition(ptUnit, MISSILE_FIREEXPLOSION, nX + 1, nY - 1, 1);
 	MissileSpawnAtPosition(ptUnit, MISSILE_FIREEXPLOSION, nX - 1, nY + 1, 1);
 	MissileSpawnAtPosition(ptUnit, MISSILE_FIREEXPLOSION, nX - 1, nY - 1, 1);
-	SoundInstCreateOrReuse(1881, ptUnit, 0, 0, 0);
+	SoundInstCreateOrReuse(2458, ptUnit, 0, 0, 0);
 }
 
 static void __fastcall MonUniqueStartQuestDeathFx(UNIT *ptUnit, DWORD eMod, BOOL fUnique)
@@ -395,6 +497,20 @@ static void __fastcall MonUniqueStartQuestDeathFx(UNIT *ptUnit, DWORD eMod, BOOL
 		if (ptUnit->dwMode == 0)
 			QuestsFXOnIzualDeath(ptUnit);
 		break;
+	case 479:
+		if (ptUnit->dwMode == 0)
+			QuestsFXOnMonster479Death(ptUnit);
+		break;
+	case 544:
+		if (ptUnit->dwMode == 0)
+			QuestsFXOnMonster544Death();
+		break;
+	case 540:
+	case 541:
+	case 542:
+		if (ptUnit->dwMode == 0)
+			QuestsFXOnMonster540To542Death(ptUnit);
+		break;
 	}
 }
 
@@ -405,6 +521,8 @@ static void __fastcall MonUniqueSpawnDeathMissiles(UNIT *ptUnit, DWORD eMod, BOO
 
 	if (!fUnique && eMod == 18)
 		return;
+	if (eMod == 42 && ptUnit->dwMode == 0)
+		SkillsSpawnMissileCircleAtUnit(ptUnit, ptUnit, 90, 65535, D2CommonStatsUnitGetValue(ptUnit, 12), D2CommonMissileTblsGetVel(90));
 	D2CommonUnitGetAnimFrameAndCount(ptUnit, &dwEvent, &dwFrameCount);
 	if (ptUnit->dwMode != 0)
 		return;
@@ -467,6 +585,19 @@ static void __fastcall MonUniqueCreateRatesForUnique(UNIT *ptUnit, DWORD eMod, B
 		D2CommonStatsListSetValueA(hList, 68, 100);
 		D2CommonStatsUnitLinkList(ptUnit, hList);
 	}
+	D2CommonUnitUpdateAnimRate(ptUnit);
+}
+
+static void __fastcall MonUniqueSlowDown(UNIT *ptUnit, DWORD eMod, BOOL fUnique)
+{
+	DWORD hList;
+
+	if (eMod != 36)
+		return;
+	D2CommonStatsUnitFreeStateLists(ptUnit);
+	hList = D2CommonStatsAllocList(0, 4, 0, 1, ptUnit->dwId);
+	D2CommonStatsListSetValueA(hList, 67, -50);
+	D2CommonStatsUnitLinkList(ptUnit, hList);
 	D2CommonUnitUpdateAnimRate(ptUnit);
 }
 
@@ -579,7 +710,6 @@ static void __fastcall MonUniqueSpawnSideMissiles(UNIT *ptMissile, DWORD eMod, B
 	int nY;
 	int nStepX;
 	int nStepY;
-	int nCount;
 	DWORD dwMissileLevel;
 	MISSILESTXT *ptStats;
 
@@ -627,18 +757,57 @@ static void __fastcall MonUniqueSpawnSideMissiles(UNIT *ptMissile, DWORD eMod, B
 		nStepY = 0;
 		nStepX = 0;
 	}
-	nCount = (int)D2CommonSeedRand(&tSeed, 2) + 1;
 	ptUnique->wFlags |= 1;
-	for (; nCount > 0; nCount--)
-	{
-		dwMissileLevel = D2CommonMissileGetLevel(ptMissile);
-		MissileSpawnTowardsPosition(ptOwner, dwClass, nX - nStepY, nY + nStepX, dwMissileLevel);
-		dwMissileLevel = D2CommonMissileGetLevel(ptMissile);
-		MissileSpawnTowardsPosition(ptOwner, dwClass, nX + nStepY, nY - nStepX, dwMissileLevel);
-		nStepX += nStepX;
-		nStepY += nStepY;
-	}
+	dwMissileLevel = D2CommonMissileGetLevel(ptMissile);
+	MissileSpawnTowardsPosition(ptOwner, dwClass, nX - nStepY, nY + nStepX, dwMissileLevel);
+	dwMissileLevel = D2CommonMissileGetLevel(ptMissile);
+	MissileSpawnTowardsPosition(ptOwner, dwClass, nX + nStepY, nY - nStepX, dwMissileLevel);
 	ptUnique->wFlags &= 65534;
+}
+
+static void __fastcall MonUniqueSpawnMissileAtFrame4(UNIT *ptUnit, DWORD eMod, BOOL fUnique)
+{
+	DWORD dwFrame;
+	DWORD dwCount;
+
+	D2CommonUnitGetAnimFrameAndCount(ptUnit, &dwFrame, &dwCount);
+	if (!ptUnit->dwMode && dwFrame == 4)
+		MissileSpawnTowardsPosition(ptUnit, 42, (int)D2CommonUnitGetX(ptUnit), (int)D2CommonUnitGetY(ptUnit), 1);
+}
+
+static void __fastcall MonUniqueSpawnMissilesAtFrame4(UNIT *ptUnit, DWORD eMod, BOOL fUnique)
+{
+	DWORD dwFrame;
+	DWORD dwCount;
+	int nKind;
+
+	nKind = ((MONSTATS *)D2CommonMonsterTblsGetStats(ptUnit->dwClassId))->AIParam[0];
+	D2CommonUnitGetAnimFrameAndCount(ptUnit, &dwFrame, &dwCount);
+	if (!ptUnit->dwMode && dwFrame == 4)
+	{
+		if (nKind == 1)
+			MissileSpawnTowardsPosition(ptUnit, 427, (int)D2CommonUnitGetX(ptUnit), (int)D2CommonUnitGetY(ptUnit), nKind);
+		else if (nKind >= 2)
+			MissileSpawnTowardsPosition(ptUnit, 428, (int)D2CommonUnitGetX(ptUnit), (int)D2CommonUnitGetY(ptUnit), 1);
+		MissileSpawnTowardsPosition(ptUnit, 426, (int)D2CommonUnitGetX(ptUnit), (int)D2CommonUnitGetY(ptUnit), 1);
+	}
+}
+
+void __fastcall MonUniqueSpawnTeleportFx(UNIT *ptUnit)
+{
+	int nX;
+	int nY;
+
+	nX = (int)D2CommonUnitGetX(ptUnit);
+	nY = (int)D2CommonUnitGetY(ptUnit);
+	MissileSpawnAtPosition(ptUnit, 117, nX, nY, 1);
+	MissileSpawnAtPosition(ptUnit, 545, nX, nY, 1);
+	SoundInstCreateOrReuse(2458, ptUnit, 0, 0, 0);
+}
+
+static void __fastcall MonUniqueOnModTeleportFx(UNIT *ptUnit, DWORD eMod, BOOL fUnique)
+{
+	MonUniqueSpawnTeleportFx(ptUnit);
 }
 
 void __fastcall MonUniqueRunModsAtModeStart(UNIT *ptUnit)
@@ -675,7 +844,7 @@ static void __fastcall MonUniqueRunModColumn(UNIT *ptUnit, UNIT *ptMissile, DWOR
 		pfnMod = spfnUniqueModMode[eMod][MODE_MISSILEFIRE];
 		if (pfnMod)
 		{
-#line 798
+#line 946
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnMod), "spfnUniqueModMode[eMod][MODE_MISSILEFIRE]");
 			spfnUniqueModMode[eMod][MODE_MISSILEFIRE](ptMissile, eMod, fUnique);
 		}
@@ -703,7 +872,7 @@ void __fastcall MonUniqueRunModsAtMissile(UNIT *ptUnit, UNIT *ptMissile)
 		MonUniqueRunModColumn(ptUnit, ptMissile, MODE_MISSILEFIRE);
 }
 
-void __fastcall MonUniqueWriteModsText(UNIT *ptUnit, WORD *pwszText, int nMax)
+void __fastcall MonUniqueWriteModsText(UNIT *ptUnit, WORD *pwszText, int nMax, WORD wKind)
 {
 	CMONSTERDATA *ptMonData;
 	CMONUNIQUE *ptUnique;
@@ -712,12 +881,20 @@ void __fastcall MonUniqueWriteModsText(UNIT *ptUnit, WORD *pwszText, int nMax)
 	const WORD *pwszName;
 	int nLength;
 	int nWidth;
+	int nWritten;
 	int i;
 
 	pwszText[0] = 0;
 	ptMonData = CMonsterData(ptUnit);
 	if (MonsterIsMinion(ptUnit))
 	{
+		if (wKind)
+		{
+			D2LangUnicodestrcpy(pwszText, (const WORD *)D2LangStrGetStringByIndex(wKind));
+			D2LangUnicodestrcat(pwszText, (const WORD *)D2LangStrGetStringByIndex(3995));
+			D2LangUnicodestrcat(pwszText, (const WORD *)D2LangStrGetStringByIndex(3221));
+			return;
+		}
 		D2LangUnicodestrcpy(pwszText, (const WORD *)D2LangStrGetStringByIndex(3221));
 		return;
 	}
@@ -726,12 +903,20 @@ void __fastcall MonUniqueWriteModsText(UNIT *ptUnit, WORD *pwszText, int nMax)
 	eFont = D2WinFontSet(6);
 	nLength = 0;
 	nWidth = 0;
+	nWritten = 0;
+	if (wKind)
+	{
+		nWritten = 1;
+		D2LangUnicodestrcat(pwszText, (const WORD *)D2LangStrGetStringByIndex(wKind));
+		nLength = D2LangUnicodestrlen((const WORD *)D2LangStrGetStringByIndex(wKind));
+		nWidth = D2WinFontGetTextWidth((const WORD *)D2LangStrGetStringByIndex(wKind));
+	}
 	for (i = 0; i < 9; i++)
 	{
 		eMod = ptUnique->adwMods[i];
 		if (sgawUniqueModName[eMod])
 		{
-			if (i && nLength + 1 < nMax - 1)
+			if (nWritten && nLength + 1 < nMax - 1)
 			{
 				D2LangUnicodestrcat(pwszText, sgwszSeparator);
 				nLength++;
@@ -745,6 +930,7 @@ void __fastcall MonUniqueWriteModsText(UNIT *ptUnit, WORD *pwszText, int nMax)
 					nLength += D2LangUnicodestrlen(pwszName);
 					nWidth += D2WinFontGetTextWidth(pwszName);
 					D2LangUnicodestrcat(pwszText, pwszName);
+					nWritten++;
 				}
 			}
 			if (nWidth > 480)

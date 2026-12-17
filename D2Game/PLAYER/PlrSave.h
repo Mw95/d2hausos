@@ -5,8 +5,9 @@
 
 int __fastcall PlrSaveWriteItems(UNIT *hUnit, BYTE *pbBuffer, int nSize, BOOL fTrade);
 BOOL __fastcall PlrSaveCharacter(GAME *ptGame, UNIT *hUnit, const char *pszName);
-int __fastcall PlrSaveReadItems(GAME *ptGame, CLIENT *ptClient, UNIT *hUnit, BYTE *pbData, DWORD dwVersion, int nSize, BOOL fCorpse, int *pnRead, struct ITEMSAVELIST *ptList, BYTE *pbStop, int *pnErrorPos);
-int __fastcall PlrSaveLoadCharacter(GAME *ptGame, CLIENT *ptClient, char *szName, DWORD dwArg, UNIT **phUnit);
+int __fastcall PlrSaveReadItems(GAME *ptGame, UNIT *hUnit, BYTE *pbData, DWORD dwVersion, int nSize, BOOL fCorpse, int *pnRead);
+int __fastcall PlrSaveReadHotkeys(GAME *ptGame, UNIT *hUnit, BYTE *pbData, DWORD dwVersion, int nSize, int *pnRead);
+int __fastcall PlrSaveLoadCharacter(GAME *ptGame, CLIENT *ptClient, char *szName, DWORD dwArg, UNIT **phUnit, DWORD, DWORD, DWORD);
 int __fastcall PlrSaveOperateStash(OBJOPERATE *pObjectParam);
 void __fastcall PlrSaveRequestTrade(GAME *ptGame, UNIT *hUnit, UNIT *hOther);
 extern DWORD gdwPlrSaveEnabled;

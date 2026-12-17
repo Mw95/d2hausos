@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DATATBLS\\AnimTbls.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DATATBLS\\AnimTbls.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
@@ -150,15 +150,35 @@ void __stdcall AnimTblsSetUnitAnimSpeed(PTUNIT hUnit, DWORD dwSpeed)
 	D2FATAL("DataTablesUnitAnimInfoDebugSet");
 }
 
-BOOL __stdcall AnimTblsGetAnimInfo(char *pszName, DWORD *pdwFrames, DWORD *pdwSpeed, DWORD *pdwFirstFrame)
+static PTANIMDATAREC __fastcall AnimTblsFindRecord(char *pszName)
 {
 	char *psz;
 	PTANIMDATATBL ptTbl;
 	DWORD bHash;
 	PTANIMDATABUCKET ptBucket;
 	PTANIMDATAREC ptRec;
-	PTANIMDATAREC ptInfo;
 	int nCount;
+
+	ptTbl = DataTblsGetAnimData();
+	bHash = 0;
+	for (psz = pszName; *psz; psz++)
+		bHash += (BYTE)*psz;
+	ptBucket = ptTbl->aptBuckets[(BYTE)bHash];
+	ptRec = ptBucket->atRecords;
+	for (nCount = (int)ptBucket->dwNumRecords; nCount > 0; nCount--)
+	{
+		if (AnimTblsCompareNames((DWORD *)pszName, (DWORD *)ptRec->szCofName))
+			return ptRec;
+		ptRec++;
+	}
+	return NULL;
+}
+
+BOOL __stdcall AnimTblsGetAnimInfo(char *pszName, DWORD *pdwFrames, DWORD *pdwSpeed, DWORD *pdwFirstFrame)
+{
+	char *psz;
+	PTANIMDATATBL ptTbl;
+	PTANIMDATAREC ptInfo;
 	DWORD i;
 
 	for (psz = pszName; *psz; psz++)
@@ -166,27 +186,12 @@ BOOL __stdcall AnimTblsGetAnimInfo(char *pszName, DWORD *pdwFrames, DWORD *pdwSp
 		if (*psz >= 'a' && *psz <= 'z')
 			*psz -= 32;
 	}
-	ptTbl = DataTblsGetAnimData();
-	bHash = 0;
-	for (psz = pszName; *psz; psz++)
-		bHash += (BYTE)*psz;
-	ptBucket = ptTbl->aptBuckets[(BYTE)bHash];
-	ptRec = ptBucket->atRecords;
-	ptInfo = NULL;
-	for (nCount = (int)ptBucket->dwNumRecords; nCount > 0; nCount--)
-	{
-		if (AnimTblsCompareNames((DWORD *)pszName, (DWORD *)ptRec->szCofName))
-		{
-			ptInfo = ptRec;
-			break;
-		}
-		ptRec++;
-	}
+	ptInfo = AnimTblsFindRecord(pszName);
 	if (ptInfo)
 	{
 		*pdwFrames = ptInfo->dwFrames;
 		*pdwSpeed = ptInfo->dwSpeed;
-		for (i = 0; i < ptInfo->dwFrames; i++)
+		for (i = 0; i < ptInfo->dwFrames && i < MAX_FRAMES; i++)
 		{
 			if (ptInfo->abFrameEvents[i])
 				break;

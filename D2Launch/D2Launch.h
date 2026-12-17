@@ -10,7 +10,7 @@
 #include "D2LaunchImports.h"
 
 #define MAX_CHILDREN 64
-#define NUM_CONTROLS 205
+#define NUM_CONTROLS 274
 
 enum
 {
@@ -152,18 +152,18 @@ struct D2CHARSELENTRY
 	BYTE unobserved_131[3];
 	int eType;
 	D2COMPOSITEUNIT *hUnit;
+	ULARGE_INTEGER uTime;
 	D2CHARSELENTRY *ptNext;
 };
 
 struct SAVEHEADER;
 typedef SAVEHEADER TPLAYERtSaveHeader;
 
-#define D2CompTitleOf(eClass, nNumber, fHigher)                                                      \
-	(((const char *(__stdcall *)(DWORD, DWORD, DWORD))D2WinD2CompGetTitleOfRaw)((eClass), (nNumber), \
-		(fHigher)))
+#define D2CompTitleOf(eClass, nNumber, fHigher, fExpansion) \
+	(((const char *(__stdcall *)(DWORD, DWORD, DWORD, DWORD))D2WinD2CompGetTitleOfRaw)((eClass), (nNumber), (fHigher), (fExpansion)))
 
-#define D2LangStrNewTableArchive(hArchive, pszLanguage) \
-	(((DWORD(__fastcall *)(DWORD, const char *))D2LangStrNewTableRaw)((DWORD)(hArchive), (pszLanguage)))
+#define D2LangStrNewTableArchive(hArchive, pszLanguage, fExpansion) \
+	((DWORD)D2LangStrNewTableRaw((DWORD)(hArchive), (DWORD)(pszLanguage), (DWORD)(fExpansion)))
 
 typedef void(__fastcall *PFNLAUNCHPENDING)(void);
 
@@ -174,7 +174,9 @@ enum
 	LAUNCHCLASS_SORCERESS = 1,
 	LAUNCHCLASS_NECROMANCER = 2,
 	LAUNCHCLASS_PALADIN = 3,
-	LAUNCHCLASS_BARBARIAN = 4
+	LAUNCHCLASS_BARBARIAN = 4,
+	LAUNCHCLASS_DRUID = 5,
+	LAUNCHCLASS_ASSASSIN = 6
 };
 
 extern const char *const gszPaletteCharDat;
@@ -219,7 +221,7 @@ BOOL __fastcall CharSelNameValid(const char *pszName);
 BOOL __fastcall CharSelScan(void);
 BOOL __fastcall CharSelShowSelected(void);
 BOOL __stdcall CharSelOnSlot(_PARAMS *ptMsg);
-D2WINCONTROL *__fastcall CharSelDifficultyBox(int nTitle);
+D2WINCONTROL *__fastcall CharSelDifficultyBox(int nTitle, BOOL fExpansion);
 BOOL __stdcall CharSelOnOk(_PARAMS *ptMsg);
 void __fastcall CharSelStart(DWORD dwUnused, BYTE bDifficulty);
 BOOL __stdcall CharSelOnDifficultyNormal(_PARAMS *ptMsg);
@@ -346,9 +348,7 @@ BOOL __stdcall MainMenusOnBoxButton(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnNewAccount(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnNothing(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnLogin(_PARAMS *ptMsg);
-BOOL __stdcall MainMenusOnLoginTerms(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnLoginExit(_PARAMS *ptMsg);
-BOOL __stdcall MainMenusOnTermsDecline(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnGateway(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnGatewayList(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusOnGatewayOk(_PARAMS *ptMsg);
@@ -384,6 +384,26 @@ void __fastcall SaveLoadDelete(const char *pszFileName, const char *pszRealm);
 void __fastcall SaveLoadRead(const char *pszFileName, BYTE *pbClass, WORD *pwLevel, BOOL *pfExtra, BYTE *pbExtra);
 void __fastcall SaveLoadWriteSummary(const char *pszName, const BYTE *pbSummary, const BYTE *pbExtra);
 BOOL __fastcall SaveLoadSummary(const char *pszFileName, BYTE *pbSummary);
+BOOL __fastcall SaveLoadConvert(const char *pszName);
 void __fastcall MainMenusBackground(void);
+
+BOOL __stdcall CharSelOnConvert(_PARAMS *ptMsg);
+BOOL __stdcall CharSelOnConvertNo(_PARAMS *ptMsg);
+BOOL __stdcall CharSelOnConvertYes(_PARAMS *ptMsg);
+BOOL __stdcall CharSelOnScroll(_PARAMS *ptMsg);
+BOOL __stdcall CharSelOnKeyExpansion(_PARAMS *ptMsg);
+BOOL __fastcall CharSelOpenRealms(void);
+void __fastcall CharSelOpenExpansion(void);
+BOOL __stdcall MainMenusMcpLoopUpgradeCharacter(DWORD dwArg);
+BOOL __stdcall MainMenusOnExpansionBox(_PARAMS *ptMsg);
+BOOL __stdcall MainMenusOnHoverAssassin(_PARAMS *ptMsg);
+BOOL __stdcall MainMenusOnHoverDruid(_PARAMS *ptMsg);
+BOOL __stdcall MainMenusOnFilmExpansionIntro(_PARAMS *ptMsg);
+BOOL __stdcall MainMenusOnFilmExpansionEnd(_PARAMS *ptMsg);
+BOOL __cdecl MainMenusAskExpansionDisc(void);
+BOOL __fastcall MainMenusUpgradeCharacter(const char *pszName, const char *pszRealm);
+void __fastcall MainMenusSetClass(BYTE bClass);
+void __fastcall MainMenusTextBox(const WORD *pwszText, PFNLAUNCHPENDING pfnAfter, BOOL fOk);
+void __fastcall MainMenusSwapText(Unicode *pwszText, DWORD dwCount);
 
 #endif

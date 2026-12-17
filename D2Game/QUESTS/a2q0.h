@@ -5,7 +5,7 @@
 
 void __fastcall A2Q0IntroMet(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall A2Q0IntroTalk(QUEST *pQuest, QUESTPARAM *pqParam);
-BYTE __fastcall A2Q0IntroActive(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord);
+BYTE __fastcall A2Q0IntroActive(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused);
 void __fastcall A2Q0Init(QUEST *pQuest);
 
 #endif

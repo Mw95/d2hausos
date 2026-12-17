@@ -1,6 +1,6 @@
-extern "C" unsigned long __stdcall D2CommonOrdinal10328(unsigned long); extern "C" unsigned long __stdcall D2CommonOrdinal10329(unsigned long); int __stdcall ParticleGetAcrossWhole_d4j(struct UNIT *ptUnit); int __stdcall ParticleGetDownWhole_8k(struct UNIT *ptUnit);
+extern "C" unsigned long __stdcall D2CommonOrdinal10333(unsigned long); extern "C" unsigned long __stdcall D2CommonOrdinal10334(unsigned long); int __stdcall ParticleGetAcrossWhole_d4j(struct UNIT *ptUnit); int __stdcall ParticleGetDownWhole_8k(struct UNIT *ptUnit);
 #line 1
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\ENGINE\\Gfx.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\ENGINE\\Gfx.cpp"
 #include "D2Client.h"
 #include "DataTbls.h"
 #include "D2Macros.h"
@@ -14,7 +14,7 @@ static struct
 	char *apsz1011b3a4[5];
 	DWORD adw1011b3b8[2];
 	DWORD dw1011b3c0;
-	DWORD adw1011b3c4[4];
+	DWORD adw1011b3c4[5];
 } sgtGfxModeBlock =
 {
 	{ 5, 6, 1, 2, 3, 7, 10, 4 },
@@ -22,13 +22,13 @@ static struct
 	{ 12, 0, 1, 2, 15, 4, 3, 5, 7, 6, 13, 8, 9, 10, 11 },
 	15,
 	{
-		"cmncof_a1.d2", "cmncof_a2.d2", "cmncof_a3.d2", "cmncof_a4.d2", "chars_cof.d2",
+		"cmncof_a1.d2", "cmncof_a2.d2", "cmncof_a3.d2", "cmncof_a4.d2", "cmncof_a6.d2",
 	},
 	{ 538994791, 13 },
 	1,
-	{ 2, 41, 76, 104 },
+	{ 2, 41, 76, 104, 110 },
 };
-BYTE sgabActFirstRegions[5] = { 1, 40, 75, 103, 109 };
+BYTE sgabActFirstRegions[6] = { 1, 40, 75, 103, 109, 133 };
 typedef DWORD T_sgadwPlayerSetModes[8];
 #define sgadwPlayerSetModes (*(T_sgadwPlayerSetModes *)((BYTE *)&sgtGfxModeBlock + 0))
 typedef DWORD T_sgdwNumPlayerSetModes;
@@ -43,16 +43,16 @@ typedef DWORD T_sgadwModeCodePairs[2];
 #define sgadwModeCodePairs (*(T_sgadwModeCodePairs *)((BYTE *)&sgtGfxModeBlock + 120))
 typedef DWORD T_sgdwNumModeCodePairs;
 #define sgdwNumModeCodePairs (*(T_sgdwNumModeCodePairs *)((BYTE *)&sgtGfxModeBlock + 128))
-typedef DWORD T_sgadwActRegions[4];
+typedef DWORD T_sgadwActRegions[5];
 #define sgadwActRegions (*(T_sgadwActRegions *)((BYTE *)&sgtGfxModeBlock + 132))
 static struct
 {
 	GFXCOFHASH t101681e0;
 	BYTE field_80c[4];
-	GFXCLASSSETS at101689f0[5];
+	GFXCLASSSETS at101689f0[7];
 	GFXCOFHASH t10168d10;
 	BYTE field_133c[4];
-	GFXCLASSSETS at10169520[410];
+	GFXCLASSSETS at10169520[NUM_MONSTERCLASS];
 	BYTE ab10179560[4];
 } sgtGfxSetBlock = { 0 };
 DWORD sgdwNearSetsTick = 0;
@@ -66,14 +66,14 @@ static struct
 } sgtGfxStateBlock = { 0 };
 typedef GFXCOFHASH T_sgtPlayerCofHash;
 #define sgtPlayerCofHash (*(T_sgtPlayerCofHash *)((BYTE *)&sgtGfxSetBlock + 0))
-typedef GFXCLASSSETS T_sgatPlayerClassSets[5];
+typedef GFXCLASSSETS T_sgatPlayerClassSets[7];
 #define sgatPlayerClassSets (*(T_sgatPlayerClassSets *)((BYTE *)&sgtGfxSetBlock + 2064))
 typedef GFXCOFHASH T_sgtActCofHash;
-#define sgtActCofHash (*(T_sgtActCofHash *)((BYTE *)&sgtGfxSetBlock + 2864))
-typedef GFXCLASSSETS T_sgatMonsterClassSets[410];
-#define sgatMonsterClassSets (*(T_sgatMonsterClassSets *)((BYTE *)&sgtGfxSetBlock + 4928))
+#define sgtActCofHash (*(T_sgtActCofHash *)((BYTE *)&sgtGfxSetBlock + 3184))
+typedef GFXCLASSSETS T_sgatMonsterClassSets[NUM_MONSTERCLASS];
+#define sgatMonsterClassSets (*(T_sgatMonsterClassSets *)((BYTE *)&sgtGfxSetBlock + 5248))
 typedef BYTE T_sgabLifeColors[4];
-#define sgabLifeColors (*(T_sgabLifeColors *)((BYTE *)&sgtGfxSetBlock + 70528))
+#define sgabLifeColors (*(T_sgabLifeColors *)((BYTE *)&sgtGfxSetBlock + 97248))
 typedef DWORD T_sgdwGfxMemory;
 #define sgdwGfxMemory (*(T_sgdwGfxMemory *)((BYTE *)&sgtGfxStateBlock + 0))
 typedef DWORD T_sgdwCofMemory;
@@ -157,7 +157,7 @@ void __fastcall GfxUnitUpdateOverlays(UNIT *ptUnit)
 	int nState;
 	int nRest;
 
-#line 655
+#line 662
 	D2ASSERT(ptGfxInfo);
 	dwTick = GetTickCount();
 	for (;;)
@@ -359,13 +359,13 @@ BYTE * __fastcall GfxUnitFindCofData(UNIT *ptUnit, DWORD dwMode)
 	GFXINFO *ptGfxInfo = (GFXINFO *)UnitGetGfx(ptUnit);
 	GFXCOFNODE *ptUnitCofNode;
 
-#line 801
+#line 808
 	D2ASSERT(ptGfxInfo);
 	for (ptUnitCofNode = ptGfxInfo->ptCofNode; ptUnitCofNode; ptUnitCofNode = ptUnitCofNode->ptNext)
 	{
 		if (ptUnitCofNode->dwMode == dwMode)
 		{
-#line 807
+#line 814
 			D2ASSERT(ptUnitCofNode->ptCofData->lpbData);
 			return ptUnitCofNode->ptCofData->lpbData;
 		}
@@ -378,7 +378,7 @@ GFXCOFNODE * __fastcall GfxUnitFindCofNode(UNIT *ptUnit, DWORD dwWClassToken, DW
 	GFXINFO *ptGfxInfo = (GFXINFO *)UnitGetGfx(ptUnit);
 	GFXCOFNODE *ptUnitCofNode;
 
-#line 824
+#line 831
 	D2ASSERT(ptGfxInfo);
 	if (dwMode == 0xFFFFFFFF)
 		dwMode = GFXUTILUnitGetMode(ptUnit);
@@ -467,7 +467,7 @@ static inline BOOL GfxCofNodeCurrent(UNIT *ptUnit, DWORD dwMode, DWORD dwWClassT
 	GFXINFO *ptGfxInfo = (GFXINFO *)UnitGetGfx(ptUnit);
 	GFXCOFNODE *ptUnitCofNode;
 
-#line 892
+#line 899
 	D2ASSERT(ptGfxInfo);
 	if (dwMode == 0xFFFFFFFF)
 		dwMode = GFXUTILUnitGetMode(ptUnit);
@@ -483,7 +483,7 @@ static inline BOOL GfxCofNodeCurrent(UNIT *ptUnit, DWORD dwMode, DWORD dwWClassT
 	*plpbData = GfxUnitFindCofData(ptUnit, dwMode);
 	if (!GfxUnitRemoveCofNode(ptUnit, ptUnitCofNode->ptCofData))
 	{
-#line 914
+#line 921
 		D2ASSERT(0);
 	}
 	return FALSE;
@@ -504,22 +504,22 @@ static BYTE * __fastcall GfxUnitLoadCof(UNIT *ptUnit, BYTE **plpbData, DWORD dwM
 	dwWClassToken = 0;
 	if (!GFXUTILUnitHasSets(ptUnit))
 	{
-#line 937
+#line 944
 		D2ASSERT(0);
 	}
 	{
 		D2CommonCOMPOSITGetCofNameForUnit(ptUnit, szPath, &dwWClassToken, 1, 1, GFXUTILUnitGetDrawInventory(ptUnit), dwMode);
 		szFileName = szPath;
-#line 943
+#line 950
 		D2ASSERT(szFileName != NULL);
 		ptGfxInfo = (GFXINFO *)UnitGetGfx(ptUnit);
-#line 946
+#line 953
 		D2ASSERT(ptGfxInfo);
 		if (!GfxCofNodeCurrent(ptUnit, dwMode, dwWClassToken, plpbData))
 		{
-#line 952
+#line 959
 			ptUnitCofNode = (GFXCOFNODE *)D2ALLOC2(sizeof(GFXCOFNODE));
-#line 953
+#line 960
 			D2ASSERT(ptUnitCofNode);
 			pdw = (DWORD *)ptUnitCofNode;
 			for (i = 0; i < 5; i++)
@@ -532,7 +532,7 @@ static BYTE * __fastcall GfxUnitLoadCof(UNIT *ptUnit, BYTE **plpbData, DWORD dwM
 				ptCofData = GfxLoadCofFile(ptHash, szPath);
 				if (!ptCofData)
 				{
-#line 974
+#line 981
 					D2FATAL((const char *)FogDataArraysSprintf(szName, "Could not add cof file: %s", szPath));
 				}
 			}
@@ -590,7 +590,7 @@ static BOOL __fastcall GfxUnitRemoveCofNode(UNIT *ptUnit, GFXCOFDATA *ptCofData)
 	GFXCOFNODE *ptPrev;
 	GFXCOFNODE *ptNext;
 
-#line 852
+#line 859
 	D2ASSERT(ptGfxInfo);
 	ptPrev = NULL;
 	for (ptUnitCofNode = ptGfxInfo->ptCofNode; ptUnitCofNode; ptUnitCofNode = ptUnitCofNode->ptNext)
@@ -598,7 +598,7 @@ static BOOL __fastcall GfxUnitRemoveCofNode(UNIT *ptUnit, GFXCOFDATA *ptCofData)
 		if (ptUnitCofNode->ptCofData == ptCofData)
 		{
 			ptNext = ptUnitCofNode->ptNext;
-#line 860
+#line 867
 			D2FREE2(ptUnitCofNode);
 			if (!ptPrev)
 				ptGfxInfo->ptCofNode = ptNext;
@@ -617,7 +617,7 @@ static void __fastcall GfxMonsterLoadModeSet(UNIT *ptUnit, DWORD dwMode, DWORD d
 
 	(void)dwUnused3;
 	(void)dwUnused4;
-#line 1040
+#line 1047
 	D2ASSERT(ptStats);
 	if (dwMode == 14)
 		dwMode = GFXUTILUnitGetMode(ptUnit);
@@ -643,11 +643,11 @@ static BOOL __fastcall GfxMonsterLoadSet(UNIT *hUnit, DWORD dwMode)
 	int nClass;
 	char szMessage[256];
 
-#line 994
+#line 1001
 	D2ASSERT(GFXUTILUnitGetType(hUnit) == UNIT_MONSTER);
 	nClass = GFXUTILUnitGetClass(hUnit);
 	ptStats = (MONSTATS *)D2CommonMonsterTblsGetStats(nClass);
-#line 999
+#line 1006
 	D2ASSERT(ptStats);
 	if ((&ptStats->ModeDH)[dwMode] == 1)
 	{
@@ -655,12 +655,12 @@ static BOOL __fastcall GfxMonsterLoadSet(UNIT *hUnit, DWORD dwMode)
 			return FALSE;
 		lpbPrev = NULL;
 		lpbCofData = GfxUnitLoadCof(hUnit, &lpbPrev, dwMode);
-#line 1017
+#line 1024
 		D2ASSERT(lpbCofData);
 		GFXUTILUnitSetModeLoaded(hUnit, (int)dwMode, 1);
 		return TRUE;
 	}
-#line 1025
+#line 1032
 	D2FATAL((const char *)FogDataArraysSprintf(szMessage, "[GFX.CPP] Mode (%i) is not used by monster (%i)", dwMode, nClass));
 	return FALSE;
 }
@@ -673,11 +673,11 @@ static BOOL __fastcall GfxObjectLoadSet(UNIT *hUnit, DWORD dwMode)
 	int nClass;
 	char szMessage[256];
 
-#line 1076
+#line 1083
 	D2ASSERT(GFXUTILUnitGetType(hUnit) == UNIT_OBJECT);
 	nClass = GFXUTILUnitGetClass(hUnit);
 	ptStats = (OBJECTSTXT *)D2CommonObjTblsGetObject(nClass);
-#line 1081
+#line 1088
 	D2ASSERT(ptStats);
 	if (ptStats->Mode[dwMode] == 1)
 	{
@@ -685,12 +685,12 @@ static BOOL __fastcall GfxObjectLoadSet(UNIT *hUnit, DWORD dwMode)
 			return FALSE;
 		lpbPrev = NULL;
 		lpbCofData = GfxUnitLoadCof(hUnit, &lpbPrev, dwMode);
-#line 1099
+#line 1106
 		D2ASSERT(lpbCofData);
 		GFXUTILUnitSetModeLoaded(hUnit, (int)dwMode, 1);
 		return TRUE;
 	}
-#line 1107
+#line 1114
 	D2FATAL((const char *)FogDataArraysSprintf(szMessage, "[GFX.CPP] Mode (%i) is not used by object (%i)", dwMode, nClass));
 	return FALSE;
 }
@@ -700,18 +700,17 @@ static inline void GfxPlayerSet(UNIT *hUnit, DWORD dwMode)
 	BYTE *lpbCurrCofData;
 	BYTE *lpbPrev;
 
-#line 1118
+#line 1125
 	D2ASSERT(GFXUTILUnitGetType(hUnit) == UNIT_PLAYER);
 	lpbPrev = NULL;
 	lpbCurrCofData = GfxUnitLoadCof(hUnit, &lpbPrev, dwMode);
-#line 1122
+#line 1129
 	D2ASSERT(lpbCurrCofData);
 	GFXUTILUnitSetModeLoaded(hUnit, (int)dwMode, 1);
 }
 
 void __fastcall GfxInit(DWORD dwBytes)
 {
-	char szPath[MAX_PATH];
 	int i;
 
 	sgdwNearSetsTick = 0;
@@ -726,8 +725,6 @@ void __fastcall GfxInit(DWORD dwBytes)
 		((DWORD *)sgatMonsterClassSets)[i] = 0;
 	sgdwNeedPlayDisc = D2WinArchiveNeedPlayDisc();
 	GFXUTILInitTokenCodes();
-	wsprintfA(szPath, "%s\\%s", "DATA\\GLOBAL", sgapszCofFileNames[4]);
-	GfxLoadCofTable(&sgtPlayerCofHash, szPath);
 }
 
 static void __fastcall GfxLoadCofTable(GFXCOFHASH *ptHash, const char *pszFile)
@@ -779,9 +776,9 @@ DWORD __fastcall GfxCreateUnitInfo(void)
 	DWORD *pdw;
 	int i;
 
-#line 1829
+#line 1849
 	ptGfxInfo = (GFXINFO *)D2ALLOC2(sizeof(GFXINFO));
-#line 1830
+#line 1850
 	D2ASSERT(ptGfxInfo);
 	pdw = (DWORD *)ptGfxInfo;
 	for (i = 0; i < 15; i++)
@@ -791,7 +788,7 @@ DWORD __fastcall GfxCreateUnitInfo(void)
 	return (DWORD)ptGfxInfo;
 }
 
-static __inline void GfxFreeOverlays(GFXINFO *ptGfxInfo)
+extern void GfxFreeOverlays(GFXINFO *ptGfxInfo);   __inline void GfxFreeOverlays(GFXINFO *ptGfxInfo)
 {
 	GFXOVERLAY *ptOverlay;
 	GFXOVERLAY *ptNext;
@@ -801,7 +798,7 @@ static __inline void GfxFreeOverlays(GFXINFO *ptGfxInfo)
 		ptNext = ptOverlay->ptNext;
 		if (ptOverlay->ptLight)
 			DLightMapDestroyLight(ptOverlay->ptLight);
-#line 1517
+#line 1525
 		D2FREE2(ptOverlay);
 	}
 }
@@ -812,16 +809,16 @@ void __fastcall GfxDestroyUnitInfo(UNIT *ptUnit)
 	GFXCOFNODE *ptUnitCofNode;
 	GFXCOFNODE *ptNext;
 
-#line 1845
+#line 1865
 	D2ASSERT(ptGfxInfo);
 	for (ptUnitCofNode = ptGfxInfo->ptCofNode; ptUnitCofNode; ptUnitCofNode = ptNext)
 	{
 		ptNext = ptUnitCofNode->ptNext;
-#line 1851
+#line 1871
 		D2FREE2(ptUnitCofNode);
 	}
 	GfxFreeOverlays(ptGfxInfo);
-#line 1857
+#line 1877
 	D2FREE2(ptGfxInfo);
 }
 
@@ -831,12 +828,12 @@ void __fastcall GfxUnitFreeCofNodes(UNIT *ptUnit)
 	GFXCOFNODE *ptUnitCofNode;
 	GFXCOFNODE *ptNext;
 
-#line 1867
+#line 1887
 	D2ASSERT(ptGfxInfo);
 	for (ptUnitCofNode = ptGfxInfo->ptCofNode; ptUnitCofNode; ptUnitCofNode = ptNext)
 	{
 		ptNext = ptUnitCofNode->ptNext;
-#line 1873
+#line 1893
 		D2FREE2(ptUnitCofNode);
 	}
 	ptGfxInfo->ptCofNode = NULL;
@@ -849,7 +846,7 @@ void __fastcall GfxUnitFreeCofNodesKeepDeath(UNIT *ptUnit)
 	GFXCOFNODE *ptNext;
 	GFXCOFNODE *ptPrev;
 
-#line 1886
+#line 1906
 	D2ASSERT(ptGfxInfo);
 	ptPrev = NULL;
 	for (ptUnitCofNode = ptGfxInfo->ptCofNode; ptUnitCofNode; ptUnitCofNode = ptNext)
@@ -860,7 +857,7 @@ void __fastcall GfxUnitFreeCofNodesKeepDeath(UNIT *ptUnit)
 			ptPrev = ptUnitCofNode;
 			continue;
 		}
-#line 1896
+#line 1916
 		D2FREE2(ptUnitCofNode);
 		if (!ptPrev)
 			ptGfxInfo->ptCofNode = ptNext;
@@ -875,21 +872,26 @@ BOOL __fastcall GfxUnitDrawShadowCel(UNIT *ptUnit)
 	DWORD dwOut;
 	DWORD dwCount;
 	DWORD dwFrame;
-	BOOL fPerspective = D2GfxGetPerspective();
-	DWORD dwMode = GFXUTILUnitGetMode(ptUnit);
-	int nXOffset = 0;
-	int nYOffset = 0;
+	BOOL fPerspective;
+	DWORD dwMode;
+	int nXOffset;
+	int nYOffset;
 	int nX;
 	int nY;
 	OBJECTSTXT *ptStats;
 	BYTE dwDirection;
-	int nScroll;
 	int i;
 
+	if (ptUnit->dwFlags0 & 32 || D2CommonStatsGetState(ptUnit, 146))
+		return FALSE;
+	fPerspective = D2GfxGetPerspective();
+	dwMode = GFXUTILUnitGetMode(ptUnit);
+	nXOffset = 0;
+	nYOffset = 0;
 	if (GfxUtil100d25b0(ptUnit) == UNIT_OBJECT)
 	{
 		ptStats = (OBJECTSTXT *)D2CommonObjTblsGetObject(GFXUTILUnitGetClass(ptUnit));
-#line 1938
+#line 1965
 		D2ASSERT(ptStats);
 		if (!ptStats->Draw || !ptStats->BlocksLight[dwMode])
 			return FALSE;
@@ -900,14 +902,18 @@ BOOL __fastcall GfxUnitDrawShadowCel(UNIT *ptUnit)
 	nY = nYOffset - ScrollGetOffsetY() + ParticleGetDownWhole(ptUnit) + (int)D2CommonUnitGetScreenY(ptUnit);
 	if (fPerspective)
 	{
-		nScroll = ScrollGetSplit();
-		if (nScroll == -160)
-			nX -= 160;
-		else if (nScroll == 160)
-			nX += 160;
+		switch (ScrollGetSplit())
+		{
+		case 1:
+			nX -= gnScreenWidth / 4;
+			break;
+		case 2:
+			nX += gnScreenWidth / 4;
+			break;
+		}
 		nY += 16;
 	}
-	if (!GfxUnitTestOnScreen(ptUnit, nX, nY, 0))
+	if (!GfxUnitTestOnScreen(ptUnit, nX, nY, 0, TRUE))
 		return FALSE;
 	dwDirection = D2CommonUnitGetPathFlagByte(ptUnit);
 	D2CommonUnitGetAnimFrameAndCount(ptUnit, &dwFrame, &dwCount);
@@ -940,7 +946,6 @@ BOOL __fastcall GfxUnitDrawShadow(UNIT *ptUnit)
 	int nHalf;
 	int nTileX;
 	int nTileY;
-	int nScroll;
 	DWORD dwMode;
 	DWORD dwWClassToken;
 	GFXCOFNODE *ptUnitCofNode;
@@ -950,8 +955,9 @@ BOOL __fastcall GfxUnitDrawShadow(UNIT *ptUnit)
 	int eComponent;
 	DWORD i;
 	int k;
+	OBJECTSTXT *ptStats;
 
-	if (ptUnit->dwFlags0 & 32)
+	if (ptUnit->dwFlags0 & 32 || D2CommonStatsGetState(ptUnit, 146))
 		return FALSE;
 	if (!GFXUTILUnitHasSets(ptUnit))
 	{
@@ -993,15 +999,25 @@ BOOL __fastcall GfxUnitDrawShadow(UNIT *ptUnit)
 	nY += ParticleGetScreenY(ptUnit);
 	nDrawX = nX - ScrollGetOffsetX() - 2;
 	nDrawY = nY - ScrollGetOffsetY();
+	if (ptUnit->eType == UNIT_OBJECT)
+	{
+		ptStats = (OBJECTSTXT *)D2CommonObjTblsGetObject(GFXUTILUnitGetClass(ptUnit));
+		nDrawX += ptStats->Xoffset;
+		nDrawY += ptStats->Yoffset;
+	}
 	if (fPerspective)
 	{
-		nScroll = ScrollGetSplit();
-		if (nScroll == -160)
-			nDrawX -= 160;
-		else if (nScroll == 160)
-			nDrawX += 160;
+		switch (ScrollGetSplit())
+		{
+		case 1:
+			nDrawX -= gnScreenWidth / 4;
+			break;
+		case 2:
+			nDrawX += gnScreenWidth / 4;
+			break;
+		}
 	}
-	if (!GfxUnitTestOnScreen(ptUnit, nDrawX, nDrawY, 0))
+	if (!GfxUnitTestOnScreen(ptUnit, nDrawX, nDrawY, 0, TRUE))
 	{
 		if (fSwitched)
 			D2GfxSetPerspectiveAllowed(fOption);
@@ -1014,17 +1030,17 @@ BOOL __fastcall GfxUnitDrawShadow(UNIT *ptUnit)
 	if (!ptUnitCofNode)
 	{
 		ptUnitCofNode = GfxUnitLoadCofNode(ptUnit, dwWClassToken, 0xFFFFFFFF);
-#line 2112
+#line 2147
 		D2ASSERT(ptUnitCofNode);
 	}
 	lpbCofData = GfxUnitFindCofData(ptUnit, dwMode);
-#line 2115
+#line 2150
 	D2ASSERT(lpbCofData);
 	ptCofHeader = GFXUTILCofGetHeader(lpbCofData);
 	dwDirection = D2CommonUnitGetPathFlagByte(ptUnit);
 	GFXUTILUnitUpdateDirection(ptUnit, dwMode, &dwDirection, &dwDirectionIndex, &dwBaseDirections, ptCofHeader->bNumDirections, 1);
 	lpbCompByte = GFXUTILCofGetFrameComponents(lpbCofData, dwDirectionIndex, dwFrame);
-#line 2126
+#line 2161
 	D2ASSERT(lpbCompByte);
 	nMax = 0;
 	if (GFXUTILUnitCountComponentCels(ptUnit, ptCofHeader, lpbCompByte, &nMax, dwDirection, dwFrame) <= 0)
@@ -1036,7 +1052,7 @@ BOOL __fastcall GfxUnitDrawShadow(UNIT *ptUnit)
 	for (i = 0; i < ptCofHeader->bNumLayers; i++)
 	{
 		eComponent = lpbCompByte[i];
-#line 2144
+#line 2179
 		D2ASSERT(eComponent < NUM_COMPONENTS);
 		if (!GFXUTILCofTestLayerShadow(lpbCofData, eComponent))
 			continue;
@@ -1065,13 +1081,12 @@ BOOL __fastcall GfxUnitDrawColorCel(UNIT *ptUnit)
 	int nY;
 	BYTE bDirection;
 	BYTE bColor;
-	int nScroll;
 	int i;
 
 	if (GfxUtil100d25b0(ptUnit) == UNIT_OBJECT)
 	{
 		ptStats = (OBJECTSTXT *)D2CommonObjTblsGetObject(GFXUTILUnitGetClass(ptUnit));
-#line 2226
+#line 2261
 		D2ASSERT(ptStats);
 		if (!ptStats->Draw || !ptStats->BlocksLight[dwMode])
 			return FALSE;
@@ -1082,13 +1097,17 @@ BOOL __fastcall GfxUnitDrawColorCel(UNIT *ptUnit)
 	nY = nYOffset - ScrollGetOffsetY() + (int)D2CommonUnitGetScreenY(ptUnit);
 	if (fPerspective)
 	{
-		nScroll = ScrollGetSplit();
-		if (nScroll == -160)
-			nX -= 160;
-		else if (nScroll == 160)
-			nX += 160;
+		switch (ScrollGetSplit())
+		{
+		case 1:
+			nX -= gnScreenWidth / 4;
+			break;
+		case 2:
+			nX += gnScreenWidth / 4;
+			break;
+		}
 	}
-	if (!GfxUnitTestOnScreen(ptUnit, nX, nY, 0))
+	if (!GfxUnitTestOnScreen(ptUnit, nX, nY, 0, FALSE))
 		return FALSE;
 	bColor = GfxUnitGetDrawColor(ptUnit);
 	bDirection = D2CommonUnitGetPathFlagByte(ptUnit);
@@ -1133,6 +1152,19 @@ static BYTE __fastcall GfxUnitGetDrawColor(UNIT *ptUnit)
 	return sgabLifeColors[0];
 }
 
+static inline void GfxSplitX(int *pnX)
+{
+	switch (ScrollGetSplit())
+	{
+	case 1:
+		*pnX -= gnScreenWidth / 4;
+		break;
+	case 2:
+		*pnX += gnScreenWidth / 4;
+		break;
+	}
+}
+
 BOOL __fastcall GfxUnitDrawColor(UNIT *ptUnit)
 {
 	D2CELCONTEXT tCelContext;
@@ -1150,7 +1182,6 @@ BOOL __fastcall GfxUnitDrawColor(UNIT *ptUnit)
 	DWORD eType = GFXUTILUnitGetType(ptUnit);
 	int nHeight;
 	DWORD dwTileY;
-	int nScroll;
 	BYTE bColor;
 	DWORD dwMode;
 	DWORD dwWClassToken;
@@ -1171,11 +1202,7 @@ BOOL __fastcall GfxUnitDrawColor(UNIT *ptUnit)
 	{
 		nHeight = ParticleGetScreenHeight(ptUnit);
 		D2gfxScaleProjectPoint(D2CommonUnitGetXFixed(ptUnit), D2CommonUnitGetYFixed(ptUnit), nHeight, &nX, &nY);
-		nScroll = ScrollGetSplit();
-		if (nScroll == -160)
-			nX -= 160;
-		else if (nScroll == 160)
-			nX += 160;
+		GfxSplitX(&nX);
 		nY += 16;
 		nX += ParticleGetScreenX(ptUnit);
 		nY += ParticleGetScreenY(ptUnit);
@@ -1186,27 +1213,28 @@ BOOL __fastcall GfxUnitDrawColor(UNIT *ptUnit)
 		nY = (int)D2CommonUnitGetScreenY(ptUnit) - ScrollGetOffsetY() + ParticleGetScreenY(ptUnit);
 		nY += ParticleGetScreenHeight(ptUnit);
 	}
-	if (!(!GfxUnitTestOnScreen(ptUnit, nX, nY, 0)))
+	if (!(!GfxUnitTestOnScreen(ptUnit, nX, nY, 0, FALSE)))
 	{
 		bColor = GfxUnitGetDrawColor(ptUnit);
 		dwMode = GFXUTILUnitGetMode(ptUnit);
 		dwDirection = D2CommonUnitGetPathFlagByte(ptUnit);
 		D2CommonUnitGetAnimFrameAndCount(ptUnit, &dwFrame, &dwCount);
+#line 2380
 		dwWClassToken = D2CommonCOMPOSITGetUnitWeaponClassRaw((DWORD)ptUnit, GFXUTILUnitGetDrawInventory(ptUnit), (DWORD)&dwIndex, dwMode, 0);
 		ptUnitCofNode = GfxUnitFindCofNode(ptUnit, dwWClassToken, 0xFFFFFFFF);
 		if (!ptUnitCofNode)
 		{
 			ptUnitCofNode = GfxUnitLoadCofNode(ptUnit, dwWClassToken, 0xFFFFFFFF);
-#line 2346
+#line 2380
 			D2ASSERT(ptUnitCofNode);
 		}
 		lpbCofData = GfxUnitFindCofData(ptUnit, dwMode);
-#line 2349
+#line 2383
 		D2ASSERT(lpbCofData);
 		ptCofHeader = GFXUTILCofGetHeader(lpbCofData);
 		GFXUTILUnitUpdateDirection(ptUnit, dwMode, &dwDirection, &dwDirectionIndex, &dwBaseDirections, ptCofHeader->bNumDirections, 1);
 		lpbCompByte = GFXUTILCofGetFrameComponents(lpbCofData, dwDirectionIndex, dwFrame);
-#line 2359
+#line 2393
 		D2ASSERT(lpbCompByte);
 		nMax = 0;
 		if (GFXUTILUnitCountComponentCels(ptUnit, ptCofHeader, lpbCompByte, &nMax, dwDirection, dwFrame) <= 0)
@@ -1231,15 +1259,16 @@ BOOL __fastcall GfxItemDrawInPanel(UNIT *hItem, int nX, int nY)
 	BYTE bTransform;
 	DWORD dwPile;
 	DWORD dwGold;
+	DWORD dwDrawMode;
 	BYTE *pbColors;
 	int i;
 
-#line 2406
+#line 2440
 	D2ASSERT(GFXUTILUnitGetType(hItem) == UNIT_ITEM);
 	dwPile = 0;
-#line 2411
+#line 2445
 	if (D2CommonITEMSGetType(hItem) == 4)
-#line 2409
+#line 2443
 	{
 		dwGold = D2CommonStatsUnitGetValue(hItem, 14);
 		if (dwGold >= 100)
@@ -1259,7 +1288,11 @@ BOOL __fastcall GfxItemDrawInPanel(UNIT *hItem, int nX, int nY)
 	if (!GFXUTILCelTestOnScreen(tCelContext.hCel, nX, (int)D2CMPCelGetHeight(tCelContext.hCel) + nY, 0))
 		return FALSE;
 	pbColors = D2CommonITEMSGetColorTransform(0, hItem, &bTransform, 1);
-	D2gfxScaleDrawCel(&tCelContext, nX, D2CMPCelGetHeight(tCelContext.hCel) + (DWORD)nY, 0xFFFFFFFF, 5, pbColors);
+	dwDrawMode = 5;
+#line 2498
+	if (D2CommonITEMSDataTestFlags(hItem, 4194304))
+		dwDrawMode = 1;
+	D2gfxScaleDrawCel(&tCelContext, nX, D2CMPCelGetHeight(tCelContext.hCel) + (DWORD)nY, 0xFFFFFFFF, dwDrawMode, pbColors);
 	GfxUnitDrawOverlays(hItem, 255, 0, (int)((D2CMPCelGetWidth(tCelContext.hCel) >> 1) + (DWORD)nX), (int)((D2CMPCelGetHeight(tCelContext.hCel) >> 1) + (DWORD)nY), 0);
 	return TRUE;
 }
@@ -1274,7 +1307,6 @@ static void __fastcall GfxUnitDrawOverlays(UNIT *ptUnit, DWORD dwLight, BOOL fPr
 	int nPlaceX;
 	int nPlaceY;
 	int nFrame;
-	int nScroll;
 	DWORD dwTileY;
 	DWORD dwDirection;
 	int i;
@@ -1288,11 +1320,15 @@ static void __fastcall GfxUnitDrawOverlays(UNIT *ptUnit, DWORD dwLight, BOOL fPr
 	{
 
 		D2gfxScaleProjectPoint(D2CommonUnitGetXFixed(ptUnit), D2CommonUnitGetYFixed(ptUnit), 0, &nX, &nY);
-		nScroll = ScrollGetSplit();
-		if (nScroll == -160)
-			nX -= 160;
-		else if (nScroll == 160)
-			nX += 160;
+		switch (ScrollGetSplit())
+		{
+		case 1:
+			nX -= gnScreenWidth / 4;
+			break;
+		case 2:
+			nX += gnScreenWidth / 4;
+			break;
+		}
 		nPlaceX = nX;
 		nPlaceY = nY + 16;
 	}
@@ -1328,7 +1364,7 @@ static void __fastcall GfxUnitDrawOverlays(UNIT *ptUnit, DWORD dwLight, BOOL fPr
 
 			nFrame = ptOverlay->nAnimPos >> 8;
 			ptStats = (OVERLAYTXT *)D2CommonOverlayTblsGetOverlay(ptOverlay->eClass);
-#line 610
+#line 617
 			D2ASSERT(ptStats);
 			for (i = 0; i < (int)(sizeof(tCelContext) / sizeof(DWORD)); i++)
 				((DWORD *)&tCelContext)[i] = 0;
@@ -1350,12 +1386,8 @@ static DWORD GfxUnitHighlightLight(DWORD dwLight)
 {
 	int nLow;
 
-	nLow = (int)(dwLight & 255) << 1;
-	if (nLow <= 64)
-		nLow = 64;
-	else if (nLow >= 255)
-		nLow = 255;
-	return (dwLight & 0xFFFFFF00) | (DWORD)nLow;
+	nLow = (dwLight & 255) << 1;
+	return dwLight & 0xFFFFFF00 | (nLow <= 64 ? 64 : nLow >= 255 ? 255 : nLow);
 }
 
 static inline BOOL GfxUnitDrawSets(UNIT *ptUnit, DWORD dwLight, int nX, int nY, DWORD dwArg5, DWORD dwWithOverlays)
@@ -1369,7 +1401,7 @@ static inline BOOL GfxUnitDrawSets(UNIT *ptUnit, DWORD dwLight, int nX, int nY, 
 	DWORD dwDirection;
 	DWORD dwOut;
 	DWORD eType3;
-	OBJECTSTXT *ptStats;
+	UNIT *ptRider;
 	int nDrawX;
 	int nDrawY;
 	int nScroll;
@@ -1392,7 +1424,7 @@ static inline BOOL GfxUnitDrawSets(UNIT *ptUnit, DWORD dwLight, int nX, int nY, 
 	BYTE *lpbCompByte;
 	int eComponent;
 	int i;
-	int k;
+	MONSTATS *ptMonStats;
 	eType3 = GFXUTILUnitGetType(ptUnit);
 	nDrawX = nX - ScrollGetOffsetX();
 	nDrawY = nY - ScrollGetOffsetY();
@@ -1400,10 +1432,15 @@ static inline BOOL GfxUnitDrawSets(UNIT *ptUnit, DWORD dwLight, int nX, int nY, 
 	nScroll = ScrollGetSplit();
 	if (fPersp)
 	{
-		if (nScroll == -160)
-			nDrawX -= 160;
-		else if (nScroll == 160)
-			nDrawX += 160;
+		switch (nScroll)
+		{
+		case 1:
+			nDrawX -= gnScreenWidth / 4;
+			break;
+		case 2:
+			nDrawX += gnScreenWidth / 4;
+			break;
+		}
 	}
 	fSwitched = FALSE;
 	fOption = D2GfxGetPerspectiveAllowed();
@@ -1413,7 +1450,7 @@ static inline BOOL GfxUnitDrawSets(UNIT *ptUnit, DWORD dwLight, int nX, int nY, 
 		fSwitched = TRUE;
 		fPersp = FALSE;
 	}
-	if (!GfxUnitTestOnScreen(ptUnit, nDrawX, nDrawY, 1))
+	if (!GfxUnitTestOnScreen(ptUnit, nDrawX, nDrawY, 1, FALSE))
 	{
 		if (fSwitched)
 			D2GfxSetPerspectiveAllowed(fOption);
@@ -1431,11 +1468,11 @@ static inline BOOL GfxUnitDrawSets(UNIT *ptUnit, DWORD dwLight, int nX, int nY, 
 	if (!ptUnitCofNode)
 	{
 		ptUnitCofNode = GfxUnitLoadCofNode(ptUnit, dwWClassToken, 0xFFFFFFFF);
-#line 1242
+#line 1250
 		D2ASSERT(ptUnitCofNode);
 	}
 	lpbCofData = GfxUnitFindCofData(ptUnit, dwMode);
-#line 1244
+#line 1252
 	D2ASSERT(lpbCofData);
 	ptCofHeader = GFXUTILCofGetHeader(lpbCofData);
 	if (!pbShift)
@@ -1444,15 +1481,11 @@ static inline BOOL GfxUnitDrawSets(UNIT *ptUnit, DWORD dwLight, int nX, int nY, 
 	dwDirection = D2CommonUnitGetPathFlagByte(ptUnit);
 	GFXUTILUnitUpdateDirection(ptUnit, dwMode, &dwDirection, &dwDirectionIndex, &dwBaseDirections, ptCofHeader->bNumDirections, 1);
 	lpbCompByte = GFXUTILCofGetFrameComponents(lpbCofData, dwDirectionIndex, dwFrame);
-#line 1262
+#line 1270
 	D2ASSERT(lpbCompByte);
 	fOrder = FALSE;
-	if (eType3 == UNIT_OBJECT)
-	{
-		ptStats = (OBJECTSTXT *)D2CommonObjTblsGetObject(GFXUTILUnitGetClass(ptUnit));
-		if (ptStats->OrderFlag[dwMode] == 1)
-			fOrder = TRUE;
-	}
+	if (eType3 == UNIT_OBJECT && ((OBJECTSTXT *)D2CommonObjTblsGetObject(GFXUTILUnitGetClass(ptUnit)))->OrderFlag[dwMode] == 1)
+		fOrder = TRUE;
 	fColors = TRUE;
 	if (D2CommonStatsUnitTestNoColors(ptUnit))
 	{
@@ -1466,17 +1499,27 @@ static inline BOOL GfxUnitDrawSets(UNIT *ptUnit, DWORD dwLight, int nX, int nY, 
 		int nDrawMode;
 
 		eComponent = lpbCompByte[i];
-#line 1295
+#line 1303
 		D2ASSERT(eComponent < NUM_COMPONENTS);
 		pbDraw = pbShift;
 		if (eComponent == 15)
 		{
 			pbDraw = NULL;
-			if (GFXUTILUnitGetType(ptUnit) == UNIT_MONSTER && ((MONSTATS *)D2CommonMonsterTblsGetStats(ptUnit->dwClassId))->BloodLocal == 1 && GameGetColor())
-				pbDraw = (BYTE *)PalShiftGetGreenBlood();
+			if (GFXUTILUnitGetType(ptUnit) == UNIT_MONSTER)
+			{
+				ptMonStats = (MONSTATS *)D2CommonMonsterTblsGetStats(ptUnit->dwClassId);
+				if (ptMonStats->BloodLocal == 1 && GameGetColor())
+					pbDraw = (BYTE *)PalShiftGetGreenBlood();
+			}
 		}
-		for (k = 0; k < (int)(sizeof(tCelContext) / sizeof(DWORD)); k++)
-			((DWORD *)&tCelContext)[k] = 0;
+		else if (eComponent == 14)
+		{
+			ptRider = UnitFindReferenced(ptUnit);
+			if (ptRider && (ptRider->eType == UNIT_MISSILE || D2CommonStatsGetState(ptRider, 143)))
+				UnitGfxDraw(ptRider, dwLight, TRUE);
+			continue;
+		}
+		memset(&tCelContext, 0, sizeof(tCelContext));
 		dwOut = 0xFFFFFFFF;
 		if (!GFXUTILUnitGetCelContext(&tCelContext, ptUnit, 0, dwDirection, dwFrame, &dwOut, (BYTE)eComponent, 0xFFFFFFFF))
 			continue;
@@ -1546,9 +1589,9 @@ BOOL __fastcall GfxUnitDraw(UNIT *ptUnit, DWORD dwLight, int nX, int nY, DWORD d
 	int nOffsetY;
 	int nDrawX;
 	int nDrawY;
-	int nScroll;
 	BOOL fSelected;
 	DWORD dwGold;
+	DWORD dwHue;
 	BYTE *pbShift;
 	BYTE *pbColors;
 	int nDrawMode;
@@ -1568,31 +1611,27 @@ BOOL __fastcall GfxUnitDraw(UNIT *ptUnit, DWORD dwLight, int nX, int nY, DWORD d
 	{
 		DWORD t07 = GFXUTILUnitGetClass(ptUnit);
 		ptStats = (OBJECTSTXT *)D2CommonObjTblsGetObject(t07);
-#line 2516
+#line 2550
 		D2ASSERT(ptStats);
 		if (!ptStats->Draw)
 			return FALSE;
 		nOffsetX = ptStats->Xoffset;
 		nOffsetY = ptStats->Yoffset;
-		nX += nOffsetX;
-		nY += nOffsetY;
+		nX += ptStats->Xoffset;
+		nY += ptStats->Yoffset;
 	}
 	if (GFXUTILUnitHasSets(ptUnit))
 		return GfxUnitDrawSets(ptUnit, dwLight, nX, nY, dwArg5, dwWithOverlays);
 	bDirection = D2CommonUnitGetPathFlagByte(ptUnit);
 	D2CommonUnitGetAnimFrameAndCount(ptUnit, &dwFrame, &dwCount);
-	if (ptUnit->field_8c)
-	{
-		pbShift = D2WinPaletteGetHueRamp(ptUnit->field_8c - 1);
-		if (ptUnit == UnitGetPlayer())
-			pbShift = NULL;
-	}
-	else
-		pbShift = NULL;
+	dwHue = ptUnit->field_8c;
+	pbShift = NULL;
+	if (dwHue && ptUnit != UnitGetPlayer())
+		pbShift = D2WinPaletteGetHueRamp(dwHue - 1);
 	dwDirection = bDirection;
-#line 2555
+#line 2589
 	if (eType == UNIT_ITEM && D2CommonITEMSGetType(ptUnit) == 4)
-#line 2538
+#line 2572
 	{
 		dwGold = D2CommonStatsUnitGetValue(ptUnit, 14);
 		if (dwGold < 100)
@@ -1612,11 +1651,15 @@ BOOL __fastcall GfxUnitDraw(UNIT *ptUnit, DWORD dwLight, int nX, int nY, DWORD d
 	nDrawY = nY + nOffsetY - ScrollGetOffsetY();
 	if (fPerspective)
 	{
-		nScroll = ScrollGetSplit();
-		if (nScroll == -160)
-			nDrawX -= 160;
-		else if (nScroll == 160)
-			nDrawX += 160;
+		switch (ScrollGetSplit())
+		{
+		case 1:
+			nDrawX -= gnScreenWidth / 4;
+			break;
+		case 2:
+			nDrawX += gnScreenWidth / 4;
+			break;
+		}
 	}
 	fSelected = SelectFindSelectedUnit() == ptUnit;
 	if (fSelected)
@@ -1666,17 +1709,17 @@ void __fastcall GfxUnitFreeSetsAndFlags(UNIT *ptUnit)
 
 	for (eComponent = 0; eComponent < NUM_COMPONENTS; eComponent++)
 	{
-#line 1468
+#line 1476
 		D2ASSERT(eComponent < NUM_COMPONENTS);
 		for (i = 0; i < NUM_COMPONENTS; i++)
 			GFXUTILUnitSetModeLoaded(ptUnit, i, 0);
 		ptGfxInfo = (GFXINFO *)UnitGetGfx(ptUnit);
-#line 1477
+#line 1485
 		D2ASSERT(ptGfxInfo);
 		for (ptUnitCofNode = ptGfxInfo->ptCofNode; ptUnitCofNode; ptUnitCofNode = ptNext)
 		{
 			ptNext = ptUnitCofNode->ptNext;
-#line 1482
+#line 1490
 			D2FREE2(ptUnitCofNode);
 		}
 		ptGfxInfo->ptCofNode = NULL;
@@ -1688,7 +1731,7 @@ void __fastcall GfxUnitSetAllModesLoaded(UNIT *ptUnit, BYTE bLoaded)
 	GFXINFO *ptGfxInfo = (GFXINFO *)UnitGetGfx(ptUnit);
 	int i;
 
-#line 2711
+#line 2740
 	D2ASSERT(ptGfxInfo);
 	for (i = 0; i < 20; i++)
 		ptGfxInfo->atComponent[i].bLoaded = bLoaded;
@@ -1702,10 +1745,18 @@ void __fastcall GfxUpdateNearSets(DWORD dwArg)
 	sgdwNearSetsTick = GetTickCount();
 }
 
+static inline void GfxLoadSetAheadFailed(DWORD dwLoadCels, UNIT *ptUnit, DWORD dwMode, DWORD dwWeaponClass, DWORD dwWClassToken)
+{
+	char szMessage[256];
+
+	sprintf(szMessage, "sAsyncLoadBlock failed on async:%d unittype:%d unitclass:%d unitmode:%d weaponclass:%d wclass:%d\n", dwLoadCels, ptUnit->eType, ptUnit->dwClassId, dwMode, dwWeaponClass, dwWClassToken);
+	FogErrorManagerLog(szMessage);
+	MsgSendEndGameAndLeave();
+}
+
 static DWORD __fastcall GfxUnitLoadSetAhead(UNIT *ptUnit, DWORD dwMode, DWORD dwLoadCels)
 {
 	D2CELCONTEXT tCelContext;
-	DWORD dwOut;
 	DWORD dwBaseDirections;
 	DWORD dwIndex;
 	DWORD dwDirection;
@@ -1726,26 +1777,31 @@ static DWORD __fastcall GfxUnitLoadSetAhead(UNIT *ptUnit, DWORD dwMode, DWORD dw
 	if (!ptUnitCofNode)
 	{
 		ptUnitCofNode = GfxUnitLoadCofNode(ptUnit, dwKey, dwMode);
-#line 1539
+		if (!ptUnitCofNode)
+			GfxLoadSetAheadFailed(dwLoadCels, ptUnit, dwMode, dwIndex, dwKey);
+#line 1558
 		D2ASSERT(ptUnitCofNode);
 	}
+#line 1561
 	lpbCofData = GfxUnitFindCofData(ptUnit, dwMode);
-#line 1541
+#line 1561
 	D2ASSERT(lpbCofData);
 	ptCofHeader = GFXUTILCofGetHeader(lpbCofData);
-#line 1543
+#line 1563
 	D2ASSERT(ptCofHeader);
 	nNumDirections = ptCofHeader->bNumDirections;
 	dwDirectionIndex = 0;
 	dwDirection = D2CommonUnitGetPathFlagByte(ptUnit);
 	GFXUTILUnitUpdateDirection(ptUnit, dwMode, &dwDirection, &dwDirectionIndex, &dwBaseDirections, nNumDirections, 0);
 	lpbCompByte = GFXUTILCofGetFrameComponents(lpbCofData, dwDirectionIndex, 0);
-#line 1552
+#line 1572
 	D2ASSERT(lpbCompByte);
 	for (i = 0; i < (int)ptCofHeader->bNumLayers; i++)
 	{
+		DWORD dwOut;
+
 		eComponent = lpbCompByte[i];
-#line 1559
+#line 1579
 		D2ASSERT(eComponent < NUM_COMPONENTS);
 		for (k = 0; k < (int)(sizeof(tCelContext) / sizeof(DWORD)); k++)
 			((DWORD *)&tCelContext)[k] = 0;
@@ -1802,6 +1858,35 @@ static __inline void GfxOverlaySetShown(GFXOVERLAY *ptOverlay, GFXOVERLAY *ptCur
 	ptOverlay->field_08 = 0;
 }
 
+static inline BOOL GfxOverlayIsKept(DWORD dwType)
+{
+	switch (dwType)
+	{
+	case 3:
+		return TRUE;
+	case 4:
+		return TRUE;
+	case 8:
+		return TRUE;
+	}
+	return FALSE;
+}
+
+static inline BOOL GfxUnitTestNoOverlay(UNIT *ptUnit, DWORD dwType)
+{
+	MONSTATS *ptMonStats;
+
+	if (ptUnit->dwFlags & 262144)
+		return TRUE;
+	if (GfxOverlayIsKept(dwType) && ptUnit->eType == UNIT_MONSTER)
+	{
+		ptMonStats = (MONSTATS *)D2CommonMonsterTblsGetStats(ptUnit->dwClassId);
+		if (ptMonStats && ptMonStats->NoOverlays)
+			return TRUE;
+	}
+	return FALSE;
+}
+
 void __fastcall GfxUnitAddOverlay(UNIT *ptUnit, DWORD dwOverlay, DWORD dwType, DWORD dwFrameRange, DWORD dwArg5, DWORD dwArg6, DWORD dwArg7, DWORD dwRateRange)
 {
 	int eClass = (int)dwOverlay;
@@ -1815,17 +1900,21 @@ void __fastcall GfxUnitAddOverlay(UNIT *ptUnit, DWORD dwOverlay, DWORD dwType, D
 	DWORD dwBound;
 	LIGHT *ptLight;
 	int i;
-#line 2767
+#line 2829
 	D2ASSERT(eClass < NUM_OVERLAY_CLASSES);
+	if (eClass > 190 && !FogIsExpansion())
+		return;
 	ptStats = (OVERLAYTXT *)D2CommonOverlayTblsGetOverlay(dwOverlay);
-#line 2769
+#line 2835
 	D2ASSERT(ptStats);
 	ptPlayer = UnitGetPlayer();
+	if (GfxUnitTestNoOverlay(ptUnit, dwType))
+		return;
 	if (eClass < 140 || (eClass > 142 && eClass != 158))
 		GfxUnitRemoveOverlayClass(ptUnit, ptStats->PreDraw, dwOverlay);
-#line 2796
+#line 2870
 	ptOverlay = (GFXOVERLAY *)D2ALLOC2(sizeof(GFXOVERLAY));
-#line 2797
+#line 2871
 	D2ASSERT(ptOverlay);
 	pdw = (DWORD *)ptOverlay;
 	for (i = 0; i < 42; i++)
@@ -1880,7 +1969,7 @@ void __fastcall GfxUnitAddOverlay(UNIT *ptUnit, DWORD dwOverlay, DWORD dwType, D
 			DLightMapSetRadius(ptLight, ptStats->Radius);
 	}
 	ptGfxInfo = (GFXINFO *)UnitGetGfx(ptUnit);
-#line 2846
+#line 2920
 	D2ASSERT(ptGfxInfo);
 	ptOverlay->dwPreDraw = ptStats->PreDraw;
 	ptOverlay->ptNext = ptGfxInfo->ptOverlay;
@@ -1917,10 +2006,10 @@ void __fastcall GfxUnitRemoveOverlayClass(UNIT *ptUnit, DWORD dwUnused2, DWORD d
 	GFXOVERLAY *hNext;
 
 	(void)dwUnused2;
-#line 2881
+#line 2955
 	D2ASSERT(ptGfxInfo);
 	ptStats = (OVERLAYTXT *)D2CommonOverlayTblsGetOverlay(dwOverlay);
-#line 2886
+#line 2960
 	D2ASSERT(ptStats);
 	for (ptOverlayCurr = ptGfxInfo->ptOverlay; ptOverlayCurr; ptOverlayCurr = hNext)
 	{
@@ -1939,7 +2028,7 @@ void __fastcall GfxUnitRemoveAllOverlays(UNIT *ptUnit)
 	GFXOVERLAY *ptOverlayCurr;
 	GFXOVERLAY *ptNext;
 
-#line 2924
+#line 2998
 	D2ASSERT(ptGfxInfo);
 	for (ptOverlayCurr = ptGfxInfo->ptOverlay; ptOverlayCurr; ptOverlayCurr = ptNext)
 	{
@@ -1952,7 +2041,7 @@ void __fastcall GfxInfoSetFirstShift(DWORD dwGfx, DWORD dwFirstShift)
 {
 	GFXINFO *ptInfo = (GFXINFO *)dwGfx;
 
-#line 2945
+#line 3019
 	D2ASSERT(ptInfo);
 	ptInfo->dwFirstShift = dwFirstShift;
 }
@@ -1961,7 +2050,7 @@ DWORD __fastcall GfxInfoGetFirstShift(DWORD dwGfx)
 {
 	GFXINFO *ptInfo = (GFXINFO *)dwGfx;
 
-#line 2958
+#line 3032
 	D2ASSERT(ptInfo);
 	return ptInfo->dwFirstShift;
 }
@@ -1970,7 +2059,7 @@ void __fastcall GfxInfoSetShift(DWORD dwGfx, DWORD dwShift)
 {
 	GFXINFO *ptInfo = (GFXINFO *)dwGfx;
 
-#line 2970
+#line 3044
 	D2ASSERT(ptInfo);
 	ptInfo->dwShift = dwShift;
 }
@@ -1979,7 +2068,7 @@ DWORD __fastcall GfxInfoGetShift(DWORD dwGfx)
 {
 	GFXINFO *ptInfo = (GFXINFO *)dwGfx;
 
-#line 2983
+#line 3057
 	D2ASSERT(ptInfo);
 	return ptInfo->dwShift;
 }
@@ -2000,7 +2089,7 @@ void __fastcall GfxUnitLoadSet(UNIT *ptUnit, DWORD dwArg2)
 		GfxMonsterLoadModeSet(ptUnit, dwMode, dwArg2, 0);
 		return;
 	default:
-#line 3011
+#line 3085
 		D2ASSERT(0);
 	case UNIT_OBJECT:
 		GfxObjectLoadSet(ptUnit, dwMode);
@@ -2012,17 +2101,17 @@ static inline void GfxPlayerSetsNone(UNIT *hUnit)
 {
 	DWORD i;
 
-#line 1436
+#line 1444
 	D2ASSERT(GFXUTILUnitGetType(hUnit) == UNIT_PLAYER);
 	for (i = 0; i < 20; i++)
 		GFXUTILUnitSetModeLoaded(hUnit, (int)i, 0);
 }
 
-static inline void GfxMonsterSetsNone(UNIT *hUnit)
+extern void GfxMonsterSetsNone(UNIT *hUnit);   __inline void GfxMonsterSetsNone(UNIT *hUnit)
 {
 	int i;
 
-#line 1452
+#line 1460
 	D2ASSERT(GFXUTILUnitGetType(hUnit) == UNIT_MONSTER);
 	for (i = 0; i < 16; i++)
 		GFXUTILUnitSetModeLoaded(hUnit, i, 0);
@@ -2032,7 +2121,7 @@ static inline void GfxObjectSetsNone(UNIT *hUnit)
 {
 	int i;
 
-#line 1494
+#line 1502
 	D2ASSERT(GFXUTILUnitGetType(hUnit) == UNIT_OBJECT);
 	for (i = 0; i < 8; i++)
 		GFXUTILUnitSetModeLoaded(hUnit, i, 0);
@@ -2051,7 +2140,7 @@ void __fastcall GfxUnitSetTypeModesNotLoaded(UNIT *ptUnit, int nArg2)
 		GfxMonsterSetsNone(ptUnit);
 		return;
 	default:
-#line 3035
+#line 3109
 		D2ASSERT(0);
 	case UNIT_OBJECT:
 		GfxObjectSetsNone(ptUnit);
@@ -2077,11 +2166,11 @@ void __fastcall GfxUnitLoadCelOffsets(UNIT *ptUnit, DWORD dwComponent, int *pnX,
 	if (!ptUnitCofNode)
 	{
 		ptUnitCofNode = GfxUnitLoadCofNode(ptUnit, dwWClassToken, 0xFFFFFFFF);
-#line 3056
+#line 3130
 		D2ASSERT(ptUnitCofNode);
 	}
 	lpbCofData = GfxUnitFindCofData(ptUnit, dwMode);
-#line 3058
+#line 3132
 	D2ASSERT(lpbCofData);
 	for (i = 0; i < (int)(sizeof(tCelContext) / sizeof(DWORD)); i++)
 		((DWORD *)&tCelContext)[i] = 0;
@@ -2089,7 +2178,7 @@ void __fastcall GfxUnitLoadCelOffsets(UNIT *ptUnit, DWORD dwComponent, int *pnX,
 		return;
 	if (!D2CMPSpriteCacheGetContextCel(&tCelContext, 0, 1))
 		return;
-#line 3079
+#line 3153
 	D2ASSERT(tCelContext.hCel);
 	*pnX = D2CMPCelGetOffsetX(tCelContext.hCel);
 	*pnY = D2CMPCelGetOffsetY(tCelContext.hCel);
@@ -2105,15 +2194,18 @@ BOOL __fastcall GfxUnitTestPointOnPicture(UNIT *ptUnit, int nUnitX, int nUnitY, 
 	if (!GfxUnitFindCofNode(ptUnit, dwWClassToken, 0xFFFFFFFF))
 		GfxUnitLoadCofNode(ptUnit, dwWClassToken, 0xFFFFFFFF);
 	ptCofHeader = GFXUTILCofGetHeader(GfxUnitFindCofData(ptUnit, GFXUTILUnitGetMode(ptUnit)));
-#line 3113
+#line 3187
 	D2ASSERT(ptCofHeader);
 	if (nX >= ptCofHeader->nLeft + nUnitX - 16 && nX < ptCofHeader->nRight + nUnitX + 16 && nY >= ptCofHeader->nTop + nUnitY - 16 && nY < ptCofHeader->nBottom + nUnitY + 16)
 		return TRUE;
 	return FALSE;
 }
 
-BOOL __fastcall GfxUnitTestOnScreen(UNIT *ptUnit, int nX, int nY, DWORD dwUnused4)
+BOOL __fastcall GfxUnitTestOnScreen(UNIT *ptUnit, int nX, int nY, DWORD dwUnused4, BOOL fShadow)
 {
+	int nLeft;
+	int nWidth;
+	int nHeight;
 	DWORD dwIndex;
 	DWORD dwWClassToken;
 	GFXCOFHEADER *ptCofHeader;
@@ -2123,15 +2215,20 @@ BOOL __fastcall GfxUnitTestOnScreen(UNIT *ptUnit, int nX, int nY, DWORD dwUnused
 	if (!GfxUnitFindCofNode(ptUnit, dwWClassToken, 0xFFFFFFFF))
 		GfxUnitLoadCofNode(ptUnit, dwWClassToken, 0xFFFFFFFF);
 	ptCofHeader = GFXUTILCofGetHeader(GfxUnitFindCofData(ptUnit, GFXUTILUnitGetMode(ptUnit)));
-#line 3155
+#line 3230
 	D2ASSERT(ptCofHeader);
-	if (ptCofHeader->nLeft + nX >= 639)
+	nWidth = gnScreenWidth;
+	nHeight = gnScreenHeight;
+	nLeft = ptCofHeader->nLeft + nX;
+	if (fShadow)
+		nLeft -= (ptCofHeader->nBottom - ptCofHeader->nTop) / 2;
+	if (nLeft >= nWidth - 1)
 		return FALSE;
 	if (ptCofHeader->nRight + nX < 0)
 		return FALSE;
 	if (ptCofHeader->nBottom + nY < 0)
 		return FALSE;
-	return ptCofHeader->nTop + nY < 479;
+	return ptCofHeader->nTop + nY < nHeight - 1;
 }
 
 void __fastcall GfxLoadActCofTable(BYTE bAct)
@@ -2144,10 +2241,6 @@ void __fastcall GfxLoadActCofTable(BYTE bAct)
 
 void __fastcall GfxLoadPlayerCofTable(void)
 {
-	char szPath[MAX_PATH];
-
-	wsprintfA(szPath, "%s\\%s", "DATA\\GLOBAL", sgapszCofFileNames[4]);
-	GfxLoadCofTable(&sgtPlayerCofHash, szPath);
 }
 
 static inline void GfxCofHashFreeSets(GFXCOFHASH *ptHash)
@@ -2164,9 +2257,9 @@ static inline void GfxCofHashFreeSets(GFXCOFHASH *ptHash)
 			if ((BYTE)ptCofData->dwFlags & 1)
 			{
 				sgdwCofMemory -= ptCofData->dwSize + 28;
-#line 3261
+#line 3335
 				D2FREE2(ptCofData->lpbData);
-#line 3262
+#line 3336
 				D2FREE2(ptCofData);
 			}
 		}
@@ -2181,7 +2274,7 @@ DWORD __fastcall GfxFreePlayerCofTable(void)
 	sgdwCofMemory -= sgtPlayerCofHash.dwFileSize;
 	if (sgtPlayerCofHash.lpbFileData)
 	{
-#line 3281
+#line 3355
 		D2FREE2(sgtPlayerCofHash.lpbFileData);
 		sgtPlayerCofHash.lpbFileData = NULL;
 	}
@@ -2198,7 +2291,7 @@ DWORD __fastcall GfxFreeActCofTable(void)
 	sgdwCofMemory -= sgtActCofHash.dwFileSize;
 	if (sgtActCofHash.lpbFileData)
 	{
-#line 3298
+#line 3372
 		D2FREE2(sgtActCofHash.lpbFileData);
 		sgtActCofHash.lpbFileData = NULL;
 	}
@@ -2217,12 +2310,12 @@ void __fastcall GfxLoadMonsterClassSets(int eClass, DWORD dwLoadCels)
 	DWORD i;
 
 	phRegionStats = MonRegionGet(&fInitialized);
-#line 3484
+#line 3558
 	D2ASSERT(phRegionStats);
-#line 3485
+#line 3559
 	D2ASSERT(fInitialized);
 	ptMonStats = (MONSTATS *)D2CommonMonsterTblsGetStats(eClass);
-#line 3488
+#line 3562
 	D2ASSERT(ptMonStats);
 	for (i = 0; i < sgdwNumMonsterSetModes; i++)
 	{
@@ -2295,14 +2388,14 @@ static void __fastcall GfxLoadMonsterClassSet(MONSTATS *ptMonStats, DWORD dwMode
 	int eComponent;
 	DWORD j, k;
 	int i;
-#line 3313
+#line 3387
 	D2ASSERT(ptMonStats);
 	ptToken = (TOKENTXT *)D2CommonTokTblsGetMonsterToken(nClass, 0);
-#line 3321
+#line 3395
 	D2ASSERT(ptToken);
 	dwToken = ptToken->token;
 	ptToken = (TOKENTXT *)D2CommonTokTblsGetMonsterToken(dwMode, 1);
-#line 3324
+#line 3398
 	D2ASSERT(ptToken);
 	dwModeCode = ptToken->token;
 	if (dwMode != 0 && dwMode != 12)
@@ -2324,23 +2417,23 @@ static void __fastcall GfxLoadMonsterClassSet(MONSTATS *ptMonStats, DWORD dwMode
 		ptCofData = GfxLoadCofFile(&sgtActCofHash, szPath);
 		if (!ptCofData)
 		{
-#line 3385
+#line 3459
 			D2FATAL((const char *)FogDataArraysSprintf(szName, "Could not add cof file: %s", szPath));
 		}
 	}
 	lpbCofData = ptCofData->lpbData;
-#line 3390
+#line 3464
 	D2ASSERT(lpbCofData);
 	ptCofHeader = GFXUTILCofGetHeader(lpbCofData);
-#line 3392
+#line 3466
 	D2ASSERT(ptCofHeader);
 	lpbCompByte = GFXUTILCofGetFrameComponents(lpbCofData, 0, 0);
-#line 3397
+#line 3471
 	D2ASSERT(lpbCompByte);
 	for (i = 0; i < (int)ptCofHeader->bNumLayers; i++)
 	{
 		eComponent = lpbCompByte[i];
-#line 3404
+#line 3478
 		D2ASSERT(eComponent < NUM_COMPONENTS);
 		if (ptSlot->bTotalVariations)
 		{
@@ -2361,14 +2454,14 @@ static inline void GfxRegionSets(DWORD *phRegionStats, BYTE bAct)
 	DWORD i, k;
 
 	ptRegion = (MONPOPRECORD *)D2CommonMonsterRegionArrayGetDword(phRegionStats, sgadwActRegions[bAct]);
-#line 3511
+#line 3585
 	D2ASSERT(ptRegion);
 	dwClasses = 0;
 	for (i = 0; i < ptRegion->bNumLevelSlots; i++)
 	{
 		tSlot = ptRegion->tSlots[i];
 		ptMonStats = (MONSTATS *)D2CommonMonsterTblsGetStats(tSlot.nClass);
-#line 3517
+#line 3591
 		D2ASSERT(ptMonStats);
 		for (k = 0; k < sgdwNumMonsterSetModes; k++)
 		{
@@ -2390,9 +2483,9 @@ void __fastcall GfxLoadLevelSets(BYTE bAct)
 		BOOL fInitialized;
 
 		phRegionStats = MonRegionGet(&fInitialized);
-#line 3554
+#line 3628
 		D2ASSERT(phRegionStats);
-#line 3555
+#line 3629
 		D2ASSERT(fInitialized);
 	}
 	GfxRegionSets(phRegionStats, bAct);
@@ -2450,7 +2543,7 @@ static inline void GfxUnitLoadMonsterModesAhead(UNIT *ptUnit, DWORD dwArg)
 
 	dwClass = GFXUTILUnitGetClass(ptUnit);
 	ptStats = (MONSTATS *)D2CommonMonsterTblsGetStats(dwClass);
-#line 1643
+#line 1663
 	D2ASSERT(ptStats);
 	for (k = 0; k < sgdwNumMonsterSetModes; k++)
 	{
@@ -2532,10 +2625,7 @@ DWORD __fastcall GfxGetCofMemoryMax(void)
 	return sgdwCofMemoryMax;
 }
 
-void __fastcall GfxNoOpFirst(void)
-{
-}
-
+#line 1748
 void __fastcall GfxNoOpSecond(void)
 {
 }
@@ -2545,12 +2635,18 @@ static inline int GfxClassBase(int eClass)
 	int nRunCount;
 	int nRunIndex;
 
-#line 3654
+#line 3728
 	D2ASSERT(eClass < NUM_MONSTERCLASS);
 	D2CommonMonsterTblsGetRun(eClass, &nRunCount, &nRunIndex);
 	return eClass - nRunIndex;
 }
 
+#line 1744
+void __fastcall GfxNoOpFirst(void)
+{
+}
+
+#line 3733
 void __fastcall GfxLoadActPaletteShifts(BYTE bAct)
 {
 	DWORD *phRegionTable;
@@ -2563,12 +2659,12 @@ void __fastcall GfxLoadActPaletteShifts(BYTE bAct)
 
 	PalShiftReload();
 	phRegionTable = MonRegionGet(&fInitialized);
-#line 3718
+#line 3807
 	D2ASSERT(phRegionTable);
 	for (bRegion = sgabActFirstRegions[bAct]; bRegion < sgabActFirstRegions[bAct + 1]; bRegion++)
 	{
 		ptRegionStats = (MONPOPRECORD *)D2CommonMonsterRegionArrayGetDword(phRegionTable, bRegion);
-#line 3723
+#line 3812
 		D2ASSERT(ptRegionStats);
 		for (i = 0; i < (int)ptRegionStats->bNumLevelSlots; i++)
 		{
@@ -2592,6 +2688,17 @@ void __fastcall GfxLoadActPaletteShifts(BYTE bAct)
 				PalShiftLoadClass(301);
 				PalShiftLoadClass(302);
 				PalShiftLoadClass(303);
+				break;
+			case 453:
+			case 454:
+			case 455:
+			case 456:
+			case 457:
+				PalShiftLoadClass(461);
+				PalShiftLoadClass(462);
+				PalShiftLoadClass(463);
+				PalShiftLoadClass(464);
+				PalShiftLoadClass(465);
 				break;
 			default:
 				break;
@@ -2620,6 +2727,17 @@ void __fastcall GfxLoadActPaletteShifts(BYTE bAct)
 					PalShiftLoadClass(301);
 					PalShiftLoadClass(302);
 					PalShiftLoadClass(303);
+					break;
+				case 453:
+				case 454:
+				case 455:
+				case 456:
+				case 457:
+					PalShiftLoadClass(461);
+					PalShiftLoadClass(462);
+					PalShiftLoadClass(463);
+					PalShiftLoadClass(464);
+					PalShiftLoadClass(465);
 					break;
 				default:
 					break;
@@ -2659,6 +2777,17 @@ void __fastcall GfxLoadActPaletteShifts(BYTE bAct)
 			PalShiftLoadClass(302);
 			PalShiftLoadClass(303);
 			break;
+		case 453:
+		case 454:
+		case 455:
+		case 456:
+		case 457:
+			PalShiftLoadClass(461);
+			PalShiftLoadClass(462);
+			PalShiftLoadClass(463);
+			PalShiftLoadClass(464);
+			PalShiftLoadClass(465);
+			break;
 		default:
 			break;
 		}
@@ -2691,7 +2820,7 @@ void __fastcall GfxUnitLoadAllMonsterSets(UNIT *ptUnit)
 	if (!D2CommonUnitGetPathRoom(ptUnit) || D2gfxWindowUpdateMinimized() || UIIsLoading())
 		dwArg = 0;
 	ptStats = (MONSTATS *)D2CommonMonsterTblsGetStats(GFXUTILUnitGetClass(ptUnit));
-#line 1643
+#line 1663
 	D2ASSERT(ptStats);
 	for (k = 0; k < sgdwNumMonsterSetModes; k++)
 	{
@@ -2700,4 +2829,4 @@ void __fastcall GfxUnitLoadAllMonsterSets(UNIT *ptUnit)
 			GfxUnitLoadMonsterSetAhead(ptUnit, dwMode, dwArg);
 	}
 }
-#line 1652
+#line 1672

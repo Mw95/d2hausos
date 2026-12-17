@@ -5,6 +5,8 @@
 #include "D2LangImports.h"
 #include "D2WinImports.h"
 
+enum ELANGUAGE {};
+
 struct Unicode
 {
 	WORD wChar;
@@ -56,6 +58,7 @@ struct Unicode
 	static const Unicode *strstr(const Unicode *pwszStr, const WORD *pwszSub)
 		{ return (const Unicode *)D2LangUnicodestrstr(pwszStr, pwszSub); }
 	__declspec(dllimport) static Unicode * __fastcall strstr(const Unicode *pwszStr, const Unicode *pwszSub);
+	__declspec(dllimport) static int __fastcall strcmp(const Unicode *pwszStr1, const Unicode *pwszStr2);
 	__declspec(dllimport) static Unicode * __fastcall strchr(const Unicode *pwszStr, Unicode wCh);
 	__declspec(dllimport) static Unicode * __fastcall toUnicode(Unicode *pwszDest, const char *pszSrc, int nCount);
 	__declspec(dllimport) static Unicode * __fastcall win2Unicode(Unicode *pwszDest, const char *pszSrc, int nCount);
@@ -63,6 +66,7 @@ struct Unicode
 	__declspec(dllimport) static char * __fastcall toUtf(char *pszDest, const Unicode *pwszSrc, int nCount);
 	__declspec(dllimport) static int __fastcall isLineBreak(const Unicode *pwszStr, unsigned int nIndex);
 	__declspec(dllimport) static void __cdecl sprintf(int nMax, Unicode *pwszDest, const Unicode *pwszFormat, ...);
+	__declspec(dllimport) static void __fastcall Personalize(Unicode *pszDst, const Unicode *pszName, const Unicode *pszItem, int nMax, enum ELANGUAGE eLanguage);
 	static WORD *toLowerTable(void)                 { return _toLowerTable; }
 	static WORD *toUpperTable(void)                 { return _toUpperTable; }
 private:
@@ -600,6 +604,13 @@ struct D2WINTIMER : D2WINCONTROL
 {
  	int			nInterval;
  	DWORD		dwStartTick;
+};
+
+struct Unicode;
+struct D2WINFONTLINE
+{
+ 	Unicode		*pwszText;
+ 	D2WINFONTLINE	*ptNext;
 };
 
 #endif

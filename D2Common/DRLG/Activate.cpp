@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DRLG\\Activate.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DRLG\\Activate.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
@@ -193,7 +193,7 @@ static void __fastcall sRoomHoldNear(void *pPool, ROOM *ptRoom, BYTE bDistance)
 		DrlgRoomBuildNear(pPool, ptRoom);
 	for (i = 0; i < ptRoom->nNumNear; i++)
 	{
-		ptNear = ptRoom->pptNear[i];
+		ptNear = ptRoom->pptVisibleRooms[i];
 		if (bDistance < 3)
 			sRoomHoldNear(pPool, ptNear, bDistance + 1);
 		if (ptNear->bRing >= bDistance && sRoomIsFree(ptNear, bDistance))
@@ -225,7 +225,7 @@ static void __fastcall sRoomReleaseNear(ROOM *ptRoom, BYTE bDistance)
 
 	for (i = 0; i < ptRoom->nNumNear; i++)
 	{
-		ptNear = ptRoom->pptNear[i];
+		ptNear = ptRoom->pptVisibleRooms[i];
 		if (ptNear)
 		{
 			ptNear->awHoldCounts[bDistance]--;
@@ -377,14 +377,16 @@ void __stdcall DrlgActUpdateRooms(DRLGACTCTX *ptAct)
 BOOL __fastcall DrlgRoomCanRelease(ROOM *ptRoom)
 {
 	ROOM *ptOther;
+	int nLevelId;
 
 	if (ptRoom->dwFlags & 4194304)
 		return FALSE;
-#line 677
+#line 691
 	D2ASSERT(!DrlgTestClient (DrlgRoomGetDrlg (ptRoom)));
 	if (ptRoom->bRing <= 1)
 		return FALSE;
-	if (DrlgLevelIsTown((int)ptRoom->ptLevel->nLevelId))
+	nLevelId = (int)ptRoom->ptLevel->nLevelId;
+	if (DrlgLevelIsTown(nLevelId) || nLevelId == 120)
 	{
 		for (ptOther = ptRoom->ptLevel->ptRoomFirst; ptOther; ptOther = ptOther->ptLevelNext)
 		{

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DRLG\\Outdoors.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DRLG\\Outdoors.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
@@ -618,6 +618,9 @@ void __fastcall OutdoorsLevelGenerate(DRLGLEVEL *ptLevel)
 	case 3:
 		OutJungGenerateMesa(ptLevel);
 		break;
+	case 4:
+		OutSiegeGenerate(ptLevel);
+		break;
 	}
 	ptOutdoor = ptLevel->field_38.pOutdoor;
 	dwRoomFlags = 0;
@@ -640,6 +643,12 @@ void __fastcall OutdoorsLevelGenerate(DRLGLEVEL *ptLevel)
 		break;
 	case 28:
 		dwRoomFlags = 1;
+		break;
+	case 30:
+		dwRoomFlags = 17;
+		break;
+	case 31:
+		dwRoomFlags = 17;
 		break;
 	}
 	nTileY = ptLevel->tCoords.nTileY;

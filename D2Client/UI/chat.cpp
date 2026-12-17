@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\UI\\chat.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\UI\\chat.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 #include <imm.h>
@@ -57,6 +57,8 @@ static CANDIDATELIST *sgpChatCandidates = NULL;
 static BYTE sgbChatIme = 0;
 static DWORD sgdwChatTick = 0;
 static BOOL __fastcall ChatRunWhisperCommand(char *pszText, const char *pszCommand, DWORD dwTryRoster);
+static BOOL __fastcall ChatRunPlainCommand(char *pszText, const char *pszCommand);
+void __fastcall ClientStatsToggle(void);
 
 static BOOL __fastcall ChatFindPrefix(char **ppszText, BYTE *pbType, char *pszName);
 static void __fastcall ChatDrawComposition(int nX, int nY);
@@ -166,14 +168,14 @@ static __inline void ChatLoadCandidates(HIMC hImc)
 	if (ImmGetCandidateListA(hImc, 0, NULL, 0) && dwSize)
 	{
 		if (sgpChatCandidates)
-#line 220
+#line 221
 			D2FREE2(sgpChatCandidates);
-#line 222
+#line 223
 		sgpChatCandidates = (CANDIDATELIST *)D2ALLOC2(dwSize);
 		ImmGetCandidateListA(hImc, 0, sgpChatCandidates, dwSize);
 		if (sgpChatCandidates->dwStyle == IME_CAND_CODE && sgpChatCandidates->dwCount == 1)
 		{
-#line 227
+#line 228
 			D2FREE2(sgpChatCandidates);
 			sgpChatCandidates = NULL;
 		}
@@ -251,7 +253,7 @@ void __stdcall ChatOnImeNotify(_PARAMS *ptMsg)
 			break;
 		if (sgpChatCandidates)
 		{
-#line 317
+#line 318
 			D2FREE2(sgpChatCandidates);
 			sgpChatCandidates = NULL;
 		}
@@ -387,7 +389,7 @@ void __fastcall ChatUnregister(void)
 	sgwszChatIme[0] = 0;
 	if (sgpChatCandidates)
 	{
-#line 599
+#line 600
 		D2FREE2(sgpChatCandidates);
 		sgpChatCandidates = NULL;
 	}
@@ -398,6 +400,10 @@ void __fastcall ChatOnOpen(void)
 }
 
 void __fastcall ChatOnClose(void)
+{
+}
+
+void __fastcall ChatOnResolutionChange(DWORD dwMode)
 {
 }
 
@@ -422,83 +428,6 @@ static __inline void ChatBlinkCursor(void)
 	}
 }
 
-static void ChatDrawImeMode(void)
-{
-	Unicode wszMode[20];
-	int i;
-
-	switch (sgnChatImeMode)
-	{
-	case 0:
-		if (sgnChatLanguage == 9)
-			break;
-		Unicode::win2Unicode(wszMode, "Alphanumeric", 20);
-		D2WinFontDrawText(wszMode, 20, 352, 0, 0);
-		break;
-	case 4:
-		if (sgpChatCandidates != NULL)
-		{
-			CANDIDATELIST *ptList;
-			int nFirst;
-			int nEnd;
-			int nHeight;
-			int nY;
-			int nNumber;
-
-			ptList = sgpChatCandidates;
-			if (ptList->dwPageSize != 0)
-			{
-				nFirst = ptList->dwPageStart;
-				nEnd = (int)ptList->dwCount < (int)(ptList->dwPageSize + nFirst) ? ptList->dwCount : ptList->dwPageSize + nFirst;
-			}
-			else
-			{
-				nFirst = 0;
-				nEnd = ptList->dwCount;
-				if (nEnd >= 20)
-					nEnd = 20;
-			}
-			nNumber = 0;
-			nHeight = D2WinFontGetHeight();
-			for (i = nFirst; i < nEnd; i++)
-			{
-				const char *pszCandidate = (const char *)ptList + ptList->dwOffset[i];
-				char szNumber[20];
-				Unicode wszNumber[20];
-
-				nNumber++;
-				nY = nNumber * nHeight + 112;
-				sprintf(szNumber, "%d: ", nNumber);
-				Unicode::win2Unicode(wszNumber, szNumber, 20);
-				D2WinFontDrawText(wszNumber, 20, nY, 0, 0);
-				{
-					Unicode wszCandidate[256];
-
-					if (MultiByteToWideChar(CP_ACP, MB_PRECOMPOSED, pszCandidate, -1, (WCHAR *)wszCandidate, 257))
-						D2WinFontDrawText(wszCandidate, 30, nY, 0, 0);
-				}
-				if (nY - 112 > 280)
-					break;
-			}
-		}
-		break;
-	case 1:
-		wszMode[0] = 54620;
-		wszMode[1] = 44544;
-		wszMode[2] = 0;
-		D2WinFontDrawText(wszMode, 20, 352, 0, 0);
-		break;
-	case 2:
-	case 3:
-		wszMode[0] = 26085;
-		wszMode[1] = 26412;
-		wszMode[2] = 35486;
-		wszMode[3] = 0;
-		D2WinFontDrawText(wszMode, 20, 352, 0, 0);
-		break;
-	}
-}
-
 void __fastcall ChatDrawLine(void)
 {
 	TEXTLINE *ptLines;
@@ -511,11 +440,86 @@ void __fastcall ChatDrawLine(void)
 
 	dwFont = D2WinFontSet(13);
 	if (sgbChatIme)
-		ChatDrawImeMode();
+	{
+		Unicode wszMode[20];
+		int nCandidate;
+
+		switch (sgnChatImeMode)
+		{
+		case 0:
+			Unicode::win2Unicode(wszMode, "Alphanumeric", 20);
+			D2WinFontDrawText(wszMode, 20, gnScreenHeight - 128, 0, 0);
+			break;
+		case 4:
+			wszMode[1] = 28450;
+			wszMode[2] = 0;
+			D2WinFontDrawText(wszMode, 20, gnScreenHeight - 128, 0, 0);
+			if (sgpChatCandidates != NULL)
+			{
+				CANDIDATELIST *ptList;
+				int nFirst;
+				int nEnd;
+				int nHeight;
+				int nY;
+				int nNumber;
+
+				ptList = sgpChatCandidates;
+				if (ptList->dwPageSize != 0)
+				{
+					nFirst = ptList->dwPageStart;
+					nEnd = (int)ptList->dwCount < (int)(ptList->dwPageSize + nFirst) ? ptList->dwCount : ptList->dwPageSize + nFirst;
+				}
+				else
+				{
+					nFirst = 0;
+					nEnd = ptList->dwCount;
+					if (nEnd >= 20)
+						nEnd = 20;
+				}
+				nNumber = 0;
+				nHeight = D2WinFontGetHeight();
+				for (nCandidate = nFirst; nCandidate < nEnd; nCandidate++)
+				{
+					const char *pszCandidate = (const char *)ptList + ptList->dwOffset[nCandidate];
+					char szNumber[20];
+					Unicode wszNumber[20];
+
+					nNumber++;
+					nY = nNumber * nHeight;
+					sprintf(szNumber, "%d: ", nNumber);
+					Unicode::win2Unicode(wszNumber, szNumber, 20);
+					D2WinFontDrawText(wszNumber, 20, gnScreenHeight + nY - 368, 0, 0);
+					{
+						Unicode wszCandidate[256];
+
+						if (MultiByteToWideChar(CP_ACP, MB_PRECOMPOSED, pszCandidate, -1, (WCHAR *)wszCandidate, 257))
+							D2WinFontDrawText(wszCandidate, 30, gnScreenHeight + nY - 368, 0, 0);
+					}
+					if (nY > 280)
+						break;
+				}
+			}
+			break;
+		case 1:
+			wszMode[0] = 54620;
+			wszMode[1] = 44544;
+			wszMode[2] = 0;
+			D2WinFontDrawText(wszMode, 20, gnScreenHeight - 128, 0, 0);
+			break;
+		case 2:
+		case 3:
+			wszMode[0] = 26085;
+			wszMode[1] = 26412;
+			wszMode[2] = 35486;
+			wszMode[3] = 0;
+			D2WinFontDrawText(wszMode, 20, gnScreenHeight - 128, 0, 0);
+			break;
+		}
+	}
 	sgnChat1013c488++;
-	GfxDrawRect(127, 377, 385, 47, 0, 1);
+	GfxDrawRect(127, gnScreenHeight - 103, gnScreenWidth - 255, 47, 0, 1);
 	nWidth = 0;
-	if (GameGetLeave() || UnitTestNoControlUnitOrDead())
+	if (GameGetLeave())
 		UIChangeState(5, 1, 0);
 	nLine = 0;
 	if (Unicode::strlen(sgwszChatLine) > 0)
@@ -524,31 +528,34 @@ void __fastcall ChatDrawLine(void)
 		DWORD dwLines;
 
 		Unicode::strncpy(wszLine, sgwszChatLine, 256);
-		ptLines = UITextCreateLines((const WCHAR *)wszLine, &dwLines, 375);
+		ptLines = (TEXTLINE *)D2WinFontBreakText((const WCHAR *)wszLine, &dwLines, gnScreenWidth - 265);
 		i = 0;
 		for (ptLine = ptLines; ptLine; ptLine = ptNext)
 		{
 			nLine = i;
 			if (i < 3)
 			{
-				D2WinFontDrawText(ptLine->pwszText, 131, i * 15 + 392, 0, 0);
+				D2WinFontDrawText(ptLine->pwszText, 131, i * 15 + gnScreenHeight - 88, 0, 0);
 				nWidth = D2WinFontGetTextWidth(ptLine->pwszText);
 			}
 			ptNext = ptLine->ptNext;
 			if (!ptNext && sgbChatIme && sgbChatComposing)
-				ChatDrawComposition(D2WinFontGetTextWidth(ptLine->pwszText) + 131, i * 15 + 392);
+				ChatDrawComposition(D2WinFontGetTextWidth(ptLine->pwszText) + 131, i * 15 + gnScreenHeight - 88);
 			i++;
 		}
-		UITextFreeLines(ptLines);
+		D2WinFontFreeLines(ptLines);
 		if (i > 0)
 			nLine = i - 1 > 2 ? 2 : i - 1;
 	}
 	else if (sgbChatIme && sgbChatComposing)
-		ChatDrawComposition(131, 392);
+		ChatDrawComposition(131, gnScreenHeight - 88);
 	if (!sgbChatIme || !sgbChatComposing)
 	{
+		int nY;
+
+		nY = nLine * 15 + gnScreenHeight - 88;
 		if (sgfChatCursor == 1)
-			D2WinFontDrawText(D2LangStrGetStringByIndex(3404), nWidth + 131, nLine * 15 + 392, 0, 0);
+			D2WinFontDrawText(D2LangStrGetStringByIndex(3404), nWidth + 131, nY, 0, 0);
 		ChatBlinkCursor();
 	}
 	D2WinFontSet(dwFont);
@@ -567,7 +574,7 @@ static void __fastcall ChatDrawComposition(int nX, int nY)
 	if (Unicode::strlen(sgwszChatResult))
 	{
 		nResultWidth = D2WinFontGetTextWidth(sgwszChatResult);
-		if (nResultWidth + nLineX - 131 > 375)
+		if (nResultWidth + nLineX - 131 > gnScreenWidth - 265)
 		{
 			nLineX = 131;
 			nLineY = nY + 15;
@@ -577,7 +584,7 @@ static void __fastcall ChatDrawComposition(int nX, int nY)
 	nImeWidth = D2WinFontGetTextWidth(sgwszChatIme);
 	if (Unicode::strlen(sgwszChatIme))
 	{
-		if (nLineX + nImeWidth + nResultWidth - 131 > 375)
+		if (nLineX + nImeWidth + nResultWidth - 131 > gnScreenWidth - 265)
 		{
 			nLineX = 131;
 			nLineY += 15;
@@ -591,7 +598,7 @@ static void __fastcall ChatDrawComposition(int nX, int nY)
 
 void __stdcall ChatOnLButtonDown(_PARAMS *ptMsg)
 {
-	if (HIWORD(ptMsg->dwLParam) > 431)
+	if (HIWORD(ptMsg->dwLParam) > gnScreenHeight - 49)
 		UIChangeState(5, 1, 0);
 }
 
@@ -640,7 +647,7 @@ static __inline void ChatMsgDone(_PARAMS *ptMsg)
 	StormSMsgBreakHandlerChain(ptMsg);
 }
 
-BYTE __fastcall ChatTestAnsi(const Unicode *pwszText)
+static __inline BYTE ChatTestAnsi(const Unicode *pwszText)
 {
 	int nLength;
 	int i;
@@ -723,6 +730,12 @@ void __stdcall ChatOnChar(_PARAMS *ptMsg)
 		pszText = &szLine[i];
 		if (_stricmp(pszText, "fps") == 0)
 			ClientStatsToggleBrief();
+		else if (stricmp(pszText, "framerate") == 0)
+		{
+			ClientStatsToggle();
+			UIChangeState(5, 1, 0);
+			break;
+		}
 		else if (_stricmp(pszText, "soundchaosdebug") == 0)
 		{
 			SoundInstToggleSpeech();
@@ -750,7 +763,7 @@ void __stdcall ChatOnChar(_PARAMS *ptMsg)
 				UIChangeState(5, 1, 0);
 				break;
 			}
-			if (!ChatRunWhisperCommand(pszText, "/msg", 1) && !ChatRunWhisperCommand(pszText, "/m", 1) && !ChatRunWhisperCommand(pszText, "/whisper", 1) && !ChatRunWhisperCommand(pszText, "/w", 1))
+			if (!ChatRunWhisperCommand(pszText, "/msg", 1) && !ChatRunWhisperCommand(pszText, "/m", 1) && !ChatRunWhisperCommand(pszText, "/whisper", 1) && !ChatRunWhisperCommand(pszText, "/w", 1) && !ChatRunPlainCommand(pszText, "/help") && !ChatRunPlainCommand(pszText, "/?"))
 			{
 				ptComInt = (CLIENTCOMINT *)ClientGetComInt();
 				if (ptComInt)
@@ -777,26 +790,26 @@ void __stdcall ChatOnChar(_PARAMS *ptMsg)
 		DWORD dwFont;
 
 		dwFont = D2WinFontSet(13);
-		ptLines = UITextCreateLines((const WCHAR *)sgwszChatLine, &dwLines, 375);
+		ptLines = (TEXTLINE *)D2WinFontBreakText((const WCHAR *)sgwszChatLine, &dwLines, gnScreenWidth - 265);
 		nWidth = 0;
 		for (ptLine = ptLines; ptLine; ptLine = ptNext)
 		{
 			ptNext = ptLine->ptNext;
 			nWidth = D2WinFontGetTextWidth(ptLine->pwszText);
 		}
-		UITextFreeLines(ptLines);
-		if (dwLines <= 3 && (dwLines != 3 || nWidth <= 365))
+		D2WinFontFreeLines(ptLines);
+		if (dwLines <= 3 && (dwLines != 3 || nWidth <= gnScreenWidth - 275))
 		{
 			sgwszChatLine[nLength] = (WORD)ptMsg->dwWParam;
-			ptLines = UITextCreateLines((const WCHAR *)sgwszChatLine, &dwLines, 375);
+			ptLines = (TEXTLINE *)D2WinFontBreakText((const WCHAR *)sgwszChatLine, &dwLines, gnScreenWidth - 265);
 			nWidth = 0;
 			for (ptLine = ptLines; ptLine; ptLine = ptNext)
 			{
 				ptNext = ptLine->ptNext;
 				nWidth = D2WinFontGetTextWidth(ptLine->pwszText);
 			}
-			UITextFreeLines(ptLines);
-			if (dwLines != 3 || nWidth < 365)
+			D2WinFontFreeLines(ptLines);
+			if (dwLines != 3 || nWidth < gnScreenWidth - 275)
 				sgdwChatLength++;
 		}
 		D2WinFontSet(dwFont);
@@ -872,11 +885,22 @@ void __fastcall ChatClearLine(void)
 	sgnChat1013c488 = 0;
 }
 
+static __inline const char *ChatGetAccount(const char *pszName)
+{
+	const char *pszAccount;
+
+	pszAccount = StormSStrChr(pszName, '*');
+	if (pszAccount && pszAccount[1])
+		return pszAccount + 1;
+	return pszName;
+}
+
 BOOL __fastcall ChatReceiveBattleNetEvent(void)
 {
 	BNCHATEVENT tEvent;
 	char szPrefix[20];
 	char szName[340];
+	char szLine[340];
 	CLIENTCOMINT *ptComInt;
 	const char *pszText;
 	DWORD dwFlag;
@@ -904,17 +928,24 @@ BOOL __fastcall ChatReceiveBattleNetEvent(void)
 		case 6:
 		case 10:
 		case 23:
-			pszAccount = StormSStrChrR(tEvent.szName, '*');
-			if (pszAccount)
-			{
-				StormSStrCopy(szName, tEvent.szName, pszAccount - tEvent.szName + 1);
-				StormSStrAppend(szName, " (*", 2147483647);
-				StormSStrAppend(szName, pszAccount + 1, 2147483647);
-				StormSStrAppend(szName, ")", 2147483647);
-			}
-			else
+			if (tEvent.szName[0] == '*')
 				StormSStrCopy(szName, tEvent.szName, 2147483647);
-			Unicode::win2Unicode(wszName, szName, 340);
+			else
+			{
+				pszAccount = StormSStrChr(tEvent.szName, '*');
+				if (pszAccount)
+				{
+					memcpy(szName, tEvent.szName, pszAccount - tEvent.szName);
+					szName[pszAccount - tEvent.szName] = 0;
+				}
+				else
+					StormSStrCopy(szName, tEvent.szName, 2147483647);
+			}
+			if (szName[0] && (szName[0] != '*' || strcmp(ChatGetAccount(szName), ChatGetAccount(tEvent.szName))))
+				sprintf(szLine, "%s (*%s)", szName, ChatGetAccount(tEvent.szName));
+			else
+				sprintf(szLine, "%s", szName);
+			Unicode::win2Unicode(wszName, szLine, 340);
 			Unicode::win2Unicode(wszText, pszText, 340);
 			wszName[339] = 0;
 			wszText[339] = 0;
@@ -972,6 +1003,43 @@ static __inline int ChatCommandDiffers(const char *pszText, const char *pszComma
 	return 0;
 }
 
+static BOOL __fastcall ChatRunPlainCommand(char *pszText, const char *pszCommand)
+{
+	CLIENTCOMINT *ptComInt;
+	char *pszWord;
+	int nWords;
+	size_t nCommand;
+
+	nCommand = strlen(pszCommand);
+	if (ChatCommandDiffers(pszText, pszCommand) || pszText[nCommand] != ' ' && pszText[nCommand] != 0)
+		return FALSE;
+
+	char szSpace[] = " ";
+	nWords = 0;
+	for (pszWord = strtok(pszText, szSpace); pszWord; pszWord = strtok(NULL, szSpace))
+	{
+		if (nWords >= 2)
+			break;
+		nWords++;
+	}
+	if (nWords != 1)
+	{
+		char szUsage[256];
+		SCMD_1F tCmd;
+
+		tCmd.bKind = 4;
+		tCmd.bColor = 3;
+		sprintf(szUsage, "<BattleNet>: Correct usage is: %s", pszCommand);
+		memcpy(tCmd.szText, szUsage, 256);
+		UITextShowPlayerChat(&tCmd);
+		return TRUE;
+	}
+	ptComInt = (CLIENTCOMINT *)ClientGetComInt();
+	if (ptComInt)
+		ptComInt->field_10(pszText);
+	return TRUE;
+}
+
 static BOOL __fastcall ChatRunWhisperCommand(char *pszText, const char *pszCommand, DWORD dwTryRoster)
 {
 	char szName[256];
@@ -1010,7 +1078,7 @@ static BOOL __fastcall ChatRunWhisperCommand(char *pszText, const char *pszComma
 
 			tCmd.bKind = 4;
 			tCmd.bColor = 3;
-			sprintf(szUsage, "<BattleNet>: Correct usage is: %s (name, or *account) (message)", pszCommand);
+			sprintf(szUsage, "<BattleNet>: Correct usage is: %s (name) (message)", pszCommand);
 			memcpy(tCmd.szText, szUsage, 256);
 			UITextShowPlayerChat(&tCmd);
 			return TRUE;

@@ -1,8 +1,8 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\Unit\\MonRegion.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\Unit\\MonRegion.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 
-DWORD sgadwMonRegion[109] = {0};
+DWORD sgadwMonRegion[133] = {0};
 DWORD sgdwMonRegionSeed = 0;
 BOOL sgfMonRegion = 0;
 
@@ -12,7 +12,7 @@ void __fastcall MonRegionInit(void)
 
 	sgdwMonRegionSeed = 0;
 	sgfMonRegion = 0;
-	for (i = 0; i < 109; i++)
+	for (i = 0; i < 133; i++)
 		sgadwMonRegion[i] = 0;
 }
 
@@ -29,7 +29,7 @@ void __fastcall MonRegionRegenerate(DWORD dwSeed)
 	sgdwMonRegionSeed = dwSeed;
 	if (fMade)
 		D2CommonMonsterRegionFreeLevelPopulation(0, sgadwMonRegion);
-	D2CommonMonsterRegionCreatePopulation(0, sgadwMonRegion, &tSeed, dwSeed);
+	D2CommonMonsterRegionCreatePopulation(0, sgadwMonRegion, &tSeed, dwSeed, GameGetDifficulty());
 	hCtrlUnit = UnitGetPlayer();
 #line 42
 	D2ASSERT(hCtrlUnit);

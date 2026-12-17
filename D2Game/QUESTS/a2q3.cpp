@@ -1,9 +1,11 @@
 #include "../D2game.h"
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\QUESTS\\a2q3.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\a2q3.cpp"
 #include "D2Macros.h"
 #include "../GAME/Clients.h"
 #include "../GAME/SCmd.h"
 #include "../ITEMS/Items.h"
+#include "../OBJECTS/ObjMode.h"
+#include "../SKILLS/Skills.h"
 #include "QUESTS.h"
 #include "a2q3.h"
 #include "../UNIT/Party.h"
@@ -14,6 +16,7 @@
 #define A2Q2_CODE_SCROLL	540111476
 #define A2Q2_CODE_AMULET	544237942
 #define A2Q2_CODE_SHAFT		543585133
+#define A2Q2_CODE_GOLD		543452263
 
 #pragma pack(push, 1)
 struct A2Q3CYCLECMD
@@ -48,7 +51,7 @@ static QUESTNPCTABLE sgtA2Q3Npcs[6] =
 		{ 201, 362, { 0, 0 }, 2 }, { 199, 364, { 0, 0 }, 2 }, { 177, 371, { 0, 0 }, 2 },
 		{ 202, 370, { 0, 0 }, 2 }, { 210, 367, { 0, 0 }, 2 }, { 200, 365, { 0, 0 }, 2 },
 		{ 178, 369, { 0, 0 }, 2 } }, 10 },
-	{ { { 410, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
 };
 
 static int sgnA2Q3NpcTable[6] = { -1, 0, 1, 2, 3, 0 };
@@ -57,7 +60,7 @@ BOOL __fastcall A2Q2CountScroll(GAME *ptGame, UNIT *hUnit, void *pArg);
 BOOL __fastcall A2Q2CountShaft(GAME *ptGame, UNIT *hUnit, void *pArg);
 BOOL __fastcall A2Q2CountBox(GAME *ptGame, UNIT *hUnit, void *pArg);
 void __fastcall A2Q3PartyCredit(GAME *ptGame, UNIT *hUnit, void *pArg);
-BYTE __fastcall A2Q3Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord);
+BYTE __fastcall A2Q3Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused);
 BOOL __fastcall A2Q3SendStatus(GAME *ptGame, UNIT *hUnit, void *pArg);
 BOOL __fastcall A2Q3SendAltCycle(GAME *ptGame, UNIT *hUnit, void *pArg);
 void __fastcall A2Q3NpcMessage(QUEST *pQuestInfo, QUESTPARAM *pqParam);
@@ -172,11 +175,15 @@ BOOL __fastcall A2Q3NoStaff(GAME *ptGame  , UNIT *hUnit )
 	return !ITEMSFindByType(hUnit, A2Q2_CODE_STAFF);
 }
 
+#line 238
+
+#line 178
 int __fastcall A2Q2OperateScroll(OBJOPERATE *pObjectParam  )
 {
 	QUEST *pQuest;
 	A2Q2RECORD *pRecord;
 	int nLevel;
+	int nGold;
 	int i;
 
 	if (QuestsOperateObject(pObjectParam))
@@ -189,8 +196,12 @@ int __fastcall A2Q2OperateScroll(OBJOPERATE *pObjectParam  )
 			pRecord->nDropCount = 0;
 			SUnitIterate(pObjectParam->ptGame, 0, pObjectParam->hPlayer, A2Q2CountScroll);
 			for (i = 0; i < pRecord->nDropCount; i++)
-				ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 7, &nLevel, NULL, 57, TRUE);
+				ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 7, &nLevel, NULL, 91, TRUE);
 		}
+		ObjectDropOne(pObjectParam, 4);
+		nGold = (int)D2CommonSeedRand(QuestsGetSeed(pObjectParam->ptGame), 5) + 5;
+		for (i = 0; i < nGold; i++)
+			SkillsDropItem(pObjectParam->ptGame, pObjectParam->hObject, A2Q2_CODE_GOLD, 2);
 	}
 	return 0;
 }
@@ -215,7 +226,9 @@ int __fastcall A2Q2OperateShaft(OBJOPERATE *pObjectParam  )
 {
 	QUEST *pQuest;
 	A2Q2RECORD *pRecord;
+	UNIT *hItem;
 	int nLevel;
+	int nGold;
 	int i;
 
 	if (!(!QuestsOperateObject(pObjectParam)))
@@ -229,13 +242,19 @@ int __fastcall A2Q2OperateShaft(OBJOPERATE *pObjectParam  )
 			SUnitIterate(pObjectParam->ptGame, 0, pObjectParam->hPlayer, A2Q2CountShaft);
 			for (i = 0; i < pRecord->nDropCount; i++)
 			{
-				if (ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 7, &nLevel, NULL, 57, TRUE))
+				hItem = ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 7, &nLevel, NULL, 91, TRUE);
+				if (hItem)
 				{
+					D2CommonITEMSDataSetFlags(hItem, 16, TRUE);
 					pRecord->bShaftDropped = 1;
 					pRecord->nShaftCount++;
 				}
 			}
 		}
+		ObjectDropOne(pObjectParam, 4);
+		nGold = (int)D2CommonSeedRand(QuestsGetSeed(pObjectParam->ptGame), 5) + 5;
+		for (i = 0; i < nGold; i++)
+			SkillsDropItem(pObjectParam->ptGame, pObjectParam->hObject, A2Q2_CODE_GOLD, 2);
 	}
 	return 0;
 }
@@ -263,6 +282,7 @@ int __fastcall A2Q2OperateBox(OBJOPERATE *pObjectParam  )
 	QUEST *pQuest;
 	A2Q2RECORD *pRecord;
 	int nLevel;
+	int nGold;
 	int i;
 
 	if (!(!QuestsOperateObject(pObjectParam)))
@@ -276,13 +296,17 @@ int __fastcall A2Q2OperateBox(OBJOPERATE *pObjectParam  )
 			SUnitIterate(pObjectParam->ptGame, 0, pObjectParam->hPlayer, A2Q2CountBox);
 			for (i = 0; i < pRecord->nDropCount; i++)
 			{
-				if (ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 2, &nLevel, NULL, 57, TRUE))
+				if (ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 2, &nLevel, NULL, 91, TRUE))
 				{
 					pRecord->bCubeDropped = 1;
 					pRecord->nCubeCount++;
 				}
 			}
 		}
+		ObjectDropOne(pObjectParam, 4);
+		nGold = (int)D2CommonSeedRand(QuestsGetSeed(pObjectParam->ptGame), 5) + 5;
+		for (i = 0; i < nGold; i++)
+			SkillsDropItem(pObjectParam->ptGame, pObjectParam->hObject, A2Q2_CODE_GOLD, 2);
 	}
 	return 0;
 }
@@ -297,6 +321,10 @@ BOOL __fastcall A2Q2CountBox(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	if (pQuest)
 		((A2Q2RECORD *)pQuest->pQuestRecord)->nDropCount++;
 	return FALSE;
+}
+
+void __fastcall A2Q3Nothing(GAME *ptGame  , UNIT *hUnit )
+{
 }
 
 void __fastcall A2Q3PartyCredit(GAME *ptGame  , UNIT *hUnit , void *pArg)
@@ -322,7 +350,7 @@ void __fastcall A2Q3PartyCredit(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	D2CommonQuestRecordSetBit(pRecord, 11, 1);
 }
 
-BYTE __fastcall A2Q3Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord)
+BYTE __fastcall A2Q3Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	if (D2CommonStepTestGridBit(pPlayerRecord, pQuest->eFilter, 0) == 1)
 		return FALSE;
@@ -358,6 +386,7 @@ extern BOOL A2Q3StartCycle(QUEST *pQuest); __inline BOOL A2Q3StartCycle(QUEST *p
 	return FALSE;
 }
 
+#line 541
 void __fastcall A2Q3ObjInit(QUEST *pQuest  , OBJINIT *ptInit )
 {
 	A2Q3RECORD *pRecord;
@@ -539,6 +568,12 @@ void __fastcall A2Q3Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 		return;
 	QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, nTable);
 }
+#line 238
+void __fastcall A2Q5UnitAttached(GAME *ptGame  , QUEST *pQuest , UNIT *hUnit  )
+{
+}
+
+#line 274
 void __fastcall A2Q3ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	DWORD dwLevelNew;
@@ -686,7 +721,9 @@ int __fastcall A2Q3OperateObject(OBJOPERATE *pObjectParam  )
 	UNIT *hPlayer;
 	void *pRecord;
 	QUEST *pQuest9;
+	UNIT *hItem;
 	int nLevel;
+	int nGold;
 	int nDropped;
 	int i;
 
@@ -708,9 +745,17 @@ int __fastcall A2Q3OperateObject(OBJOPERATE *pObjectParam  )
 		pObjectParam->hObject->dwDropItemCode = A2Q2_CODE_AMULET;
 		for (i = 0; i < pQuestRecord->nDropCount; i++)
 		{
-			if (ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 7, &nLevel, NULL, 57, FALSE))
+			hItem = ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 7, &nLevel, NULL, 91, FALSE);
+			if (hItem)
+			{
+				D2CommonITEMSDataSetFlags(hItem, 16, TRUE);
 				nDropped++;
+			}
 		}
+		ObjectDropOne(pObjectParam, 4);
+		nGold = (int)D2CommonSeedRand(QuestsGetSeed(pObjectParam->ptGame), 5) + 5;
+		for (i = 0; i < nGold; i++)
+			SkillsDropItem(pObjectParam->ptGame, pObjectParam->hObject, A2Q2_CODE_GOLD, 2);
 		pQuest9 = QuestsFind(pQuest->ptGame, 9);
 		if (pQuest9)
 			((A2Q2RECORD *)pQuest9->pQuestRecord)->nAmuletCount += nDropped;
@@ -732,7 +777,7 @@ int __fastcall A2Q3OperateObject(OBJOPERATE *pObjectParam  )
 			D2CommonEnvSetUsualCycle(ptGame->ptAct[1]);
 			SUnitIterate(ptGame, 0, NULL, A2Q3SendUsualCycle);
 		}
-#line 968
+#line 977
 		QuestsDebugMessage(pQuest->ptGame, "Finished quest", D2_THIS_FILE, __LINE__);
 		QuestsSetState(pQuest, 4, D2_THIS_FILE, __LINE__);
 		QuestsSetAll(pQuest->ptGame, 6);
@@ -762,12 +807,20 @@ int __fastcall A2Q3OperateObject(OBJOPERATE *pObjectParam  )
 		pObjectParam->hObject->dwDropItemCode = A2Q2_CODE_AMULET;
 		for (i = 0; i < pQuestRecord->nDropCount; i++)
 		{
-			if (ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 7, &nLevel, NULL, 57, FALSE))
+			hItem = ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 7, &nLevel, NULL, 91, FALSE);
+			if (hItem)
+			{
+				D2CommonITEMSDataSetFlags(hItem, 16, TRUE);
 				nDropped++;
+			}
 		}
 		pQuest9 = QuestsFind(pQuest->ptGame, 9);
 		if (pQuest9)
 			((A2Q2RECORD *)pQuest9->pQuestRecord)->nAmuletCount += nDropped;
+		ObjectDropOne(pObjectParam, 4);
+		nGold = (int)D2CommonSeedRand(QuestsGetSeed(pObjectParam->ptGame), 5) + 5;
+		for (i = 0; i < nGold; i++)
+			SkillsDropItem(pObjectParam->ptGame, pObjectParam->hObject, A2Q2_CODE_GOLD, 2);
 	}
 	SUnitIterate(pQuest->ptGame, 0, NULL, A2Q3FlagPlayer);
 	QuestsAddTimer(pQuest, A2Q3DoneTimer, 10);
@@ -844,6 +897,9 @@ BOOL __fastcall A2Q3CreditInLevel(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
+#line 238
+
+#line 1096
 BYTE __fastcall A2Q3DoneTimer(GAME *ptGame  , QUEST *pQuest )
 {
 	A2Q3RECORD *pRecord;
@@ -863,7 +919,7 @@ BOOL __fastcall A2Q3PlayerEvent(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	void *pRecordX;
 	pRecordX = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
 	if (D2CommonStepTestGridBit(pRecordX, 11, 13))
-		SUnitSetEvent(hUnit, 50, hUnit);
+		SUnitSetEvent(hUnit, 51, hUnit);
 	return FALSE;
 }
 

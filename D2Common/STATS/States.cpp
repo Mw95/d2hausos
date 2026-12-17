@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\Stats\\States.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\Stats\\States.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
@@ -12,7 +12,7 @@ void __stdcall StatsUnitSetActiveStateBit(HUNIT hUnit, int nShift, BOOL fSet)
 	if (ptStats == NULL)
 		return;
 
-#line 39
+#line 1099
 	D2ASSERT(nShift < UNIT_STATE_NUM_STATES);
 
 	(&ptStats->dwChangedStates0)[nShift >> 5] |= FoggdwBitMasks[nShift & 31];
@@ -36,10 +36,10 @@ DWORD __stdcall StatsGetState(HUNIT hUnit, DWORD dwShift)
 			return 0;
 
 		ptStats = hUnit->ptStats;
-#line 74
+#line 1134
 		D2ASSERT(ptStats);
 
-#line 75
+#line 1135
 		D2ASSERT(nShift < UNIT_STATE_NUM_STATES);
 
 		pdwPending = &ptStats->dwStates0 + (nShift >> 5);
@@ -52,11 +52,11 @@ void __stdcall StatsUnitSetActiveStateValue(HUNIT hUnit, int nShift, BOOL fSet)
 	STATS_STRUCT *ptStats;
 	DWORD *pdwActive;
 
-#line 95
+#line 1155
 	D2ASSERT((STATS_STRUCT *)UnitGetStats (hUnit));
 	ptStats = hUnit->ptStats;
 
-#line 96
+#line 1156
 	D2ASSERT(nShift < UNIT_STATE_NUM_STATES);
 
 	if (fSet)
@@ -72,11 +72,11 @@ DWORD __stdcall StatsUnitTestActiveStateBit(HUNIT hUnit, int nShift)
 	STATS_STRUCT *ptStats;
 	DWORD *pdwActive;
 
-#line 113
+#line 1173
 	D2ASSERT(UnitGetStats(hUnit));
 	ptStats = hUnit->ptStats;
 
-#line 114
+#line 1174
 	D2ASSERT(nShift < UNIT_STATE_NUM_STATES);
 
 	pdwActive = &ptStats->dwChangedStates0 + (nShift >> 5);
@@ -100,7 +100,7 @@ BOOL __stdcall StatsUnitTestAnyActiveState(HUNIT hUnit)
 	int i;
 
 	ptStats = hUnit->ptStats;
-#line 143
+#line 1203
 	D2ASSERT(ptStats);
 
 	i = 0;
@@ -117,10 +117,10 @@ DWORD *__stdcall StatsUnitGetChangedFlags(HUNIT hUnit)
 {
 	STATS_STRUCT *ptStats;
 
-#line 160
+#line 1220
 	D2ASSERT(hUnit);
 	ptStats = hUnit->ptStats;
-#line 162
+#line 1222
 	D2ASSERT(ptStats);
 	return &ptStats->dwChangedStates0;
 }
@@ -130,7 +130,7 @@ void __stdcall StatsUnitCommitPendingFlags(HUNIT hUnit, DWORD dwBoss)
 	STATS_STRUCT *ptStats;
 
 	ptStats = hUnit->ptStats;
-#line 178
+#line 1238
 	D2ASSERT(ptStats);
 
 	if (dwBoss != 0)
@@ -138,26 +138,26 @@ void __stdcall StatsUnitCommitPendingFlags(HUNIT hUnit, DWORD dwBoss)
 		ptStats->dwChangedStates0 |= ptStats->dwStates0;
 		ptStats->dwChangedStates1 |= ptStats->dwStates1 & 2147483647;
 		ptStats->dwChangedStates2 |= ptStats->dwStates2;
-		ptStats->dwChangedStates3 |= ptStats->dwStates3 & 0xFFFFFDF2;
-		ptStats->dwChangedStates4 |= ptStats->dwStates4;
+		ptStats->dwChangedStates3 |= ptStats->dwStates3 & 0xFFBFFCF2;
+		ptStats->dwChangedStates4 |= ptStats->dwStates4 & 0xFBFFFFFF;
 
 		ptStats->dwStates0 = 0;
 		ptStats->dwStates1 &= 0x80000000;
 		ptStats->dwStates2 = 0;
-		ptStats->dwStates3 &= 525;
-		ptStats->dwStates4 = 0;
+		ptStats->dwStates3 &= 4195085;
+		ptStats->dwStates4 &= 67108864;
 	}
 	else if (hUnit->eType == UNIT_PLAYER)
 	{
 		ptStats->dwChangedStates0 |= ptStats->dwStates0;
 		ptStats->dwChangedStates1 |= ptStats->dwStates1;
 		ptStats->dwChangedStates2 |= ptStats->dwStates2;
-		ptStats->dwChangedStates3 |= ptStats->dwStates3 & 0xFFFFEDFD;
+		ptStats->dwChangedStates3 |= ptStats->dwStates3 & 0xFFBFEDFD;
 		ptStats->dwChangedStates4 |= ptStats->dwStates4;
 		ptStats->dwStates0 = 0;
 		ptStats->dwStates1 = 0;
 		ptStats->dwStates2 = 0;
-		ptStats->dwStates3 &= 4610;
+		ptStats->dwStates3 &= 4198914;
 		ptStats->dwStates4 = 0;
 	}
 	else
@@ -165,14 +165,14 @@ void __stdcall StatsUnitCommitPendingFlags(HUNIT hUnit, DWORD dwBoss)
 		ptStats->dwChangedStates0 |= ptStats->dwStates0 & 0xFFFFFFFD;
 		ptStats->dwChangedStates1 |= ptStats->dwStates1 & 2147483647;
 		ptStats->dwChangedStates2 |= ptStats->dwStates2;
-		ptStats->dwChangedStates3 |= ptStats->dwStates3 & 0xFFFFF5F2;
-		ptStats->dwChangedStates4 |= ptStats->dwStates4;
+		ptStats->dwChangedStates3 |= ptStats->dwStates3 & 0xFFBFF4F2;
+		ptStats->dwChangedStates4 |= ptStats->dwStates4 & 0xFBFF7FFF;
 
 		ptStats->dwStates0 &= 2;
 		ptStats->dwStates1 &= 0x80000000;
 		ptStats->dwStates2 = 0;
-		ptStats->dwStates3 &= 2573;
-		ptStats->dwStates4 = 0;
+		ptStats->dwStates3 &= 4197133;
+		ptStats->dwStates4 &= 67141632;
 	}
 
 	D2CommonUnitRoomAddToChangedList(hUnit);
@@ -183,7 +183,7 @@ DWORD *__stdcall StatsUnitGetPendingFlags(HUNIT hUnit)
 	STATS_STRUCT *ptStats;
 
 	ptStats = hUnit->ptStats;
-#line 268
+#line 1328
 	D2ASSERT(ptStats);
 
 	return &ptStats->dwStates0;
@@ -196,7 +196,7 @@ DWORD __fastcall StatsGetFive(void)
 
 BOOL __stdcall StatsTestStateInOverlayGroup(int nShift)
 {
-	return StatsTestStateInSet(nShift, 872415544, 1048383, 0, 0, 0);
+	return StatsTestStateInSet(nShift, 872415544, 1048383, 0, 0, 540540928);
 }
 
 #pragma auto_inline(off)
@@ -208,13 +208,13 @@ static BOOL __fastcall StatsTestStateInSet(int nShift, DWORD dwFlagBlock0, DWORD
 
 	dwMask = 1;
 	dwFlags = 0;
-#line 295
+#line 1355
 	D2ASSERT(nShift < UNIT_STATE_NUM_STATES);
 
 	nFlagBlock = nShift / 32;
 	dwMask <<= nShift % 32;
 	D2_OPAQUE(nFlagBlock);
-#line 300
+#line 1360
 	D2ASSERT(nFlagBlock < UNIT_STATE_BLOCKS);
 
 	switch (nFlagBlock)
@@ -242,12 +242,12 @@ static BOOL __fastcall StatsTestStateInSet(int nShift, DWORD dwFlagBlock0, DWORD
 
 BOOL __stdcall StatsTestStateSharedList(int nShift)
 {
-	return StatsTestStateInSet(nShift, 143131136, 1065353216, 33554432, 0, 1023);
+	return StatsTestStateInSet(nShift, 143131136, 1065353216, 33554432, 393216, 268444671);
 }
 
 BOOL __stdcall StatsTestStateSharedListBase(int nShift)
 {
-	return StatsTestStateInSet(nShift, 143131136, 1065353216, 0, 0, 0);
+	return StatsTestStateInSet(nShift, 143131136, 1065353216, 0, 393216, 0);
 }
 
 BOOL __stdcall StatsUnitTestHasAction(HUNIT hUnit)
@@ -259,7 +259,9 @@ BOOL __stdcall StatsUnitTestHasAction(HUNIT hUnit)
 		return FALSE;
 	if (ptStats->dwStates1 & 1073774592)
 		return TRUE;
-	return (ptStats->dwStates2 & 17825792) != 0;
+	if (ptStats->dwStates2 & 17825792)
+		return TRUE;
+	return (ptStats->dwStates4 & 4423680) != 0;
 }
 
 BOOL __stdcall StatsUnitTestOverlayGroup(HUNIT hUnit)
@@ -271,7 +273,9 @@ BOOL __stdcall StatsUnitTestOverlayGroup(HUNIT hUnit)
 		return FALSE;
 	if (ptStats->dwStates0 & 872415544)
 		return TRUE;
-	return (ptStats->dwStates1 & 1048383) != 0;
+	if (ptStats->dwStates1 & 1048383)
+		return TRUE;
+	return (ptStats->dwStates4 & 540540928) != 0;
 }
 
 BOOL __stdcall StatsTestStatePassesOn(int nShift)
@@ -281,17 +285,44 @@ BOOL __stdcall StatsTestStatePassesOn(int nShift)
 
 BOOL __stdcall StatsTestStateStoresStat(int nShift)
 {
-	return StatsTestStateInSet(nShift, 0xE71B4F38, 1955796787, 0xC3840000, 674, 511);
+	return StatsTestStateInSet(nShift, 0xE71B4F38, 1955845939, 0xC3840000, 19006114, 0xB0B825FF);
+}
+
+BOOL __stdcall StatsTestStateLastSix(int nShift)
+{
+	return StatsTestStateInSet(nShift, 0, 0, 0, 0xFC000000, 0);
+}
+
+BOOL __stdcall StatsUnitTestLastSix(HUNIT hUnit)
+{
+	STATS_STRUCT *ptStats;
+
+	ptStats = hUnit->ptStats;
+	if (ptStats == NULL)
+		return FALSE;
+	return (ptStats->dwStates3 & 0xFC000000) != 0;
+}
+
+void __stdcall StatsUnitClearLastSix(HUNIT hUnit)
+{
+	STATS_STRUCT *ptStats;
+
+	ptStats = hUnit->ptStats;
+	if (ptStats == NULL)
+		return;
+	ptStats->dwChangedStates3 |= ptStats->dwStates3 & 0xFC000000;
+	ptStats->dwStates3 &= 67108863;
+	D2CommonUnitRoomAddToChangedList(hUnit);
 }
 
 BOOL __stdcall StatsTestStateSendsValue(int nShift)
 {
-	return StatsTestStateInSet(nShift, 625716536, 805344547, 1099169792, 674, 509);
+	return StatsTestStateInSet(nShift, 0xA54BAD38, 805328163, 1099169792, 131746, 0x922021FD);
 }
 
 BOOL __stdcall StatsTestStateSendsTwoValues(int nShift)
 {
-	return StatsTestStateInSet(nShift, 1064960, 131584, 0x82000000, 4, 2);
+	return StatsTestStateInSet(nShift, 1064960, 164352, 0x82000000, 0xFD200004, 546314242);
 }
 
 BOOL __stdcall StatsTestStateSetAll(int nShift)
@@ -314,15 +345,20 @@ DWORD __stdcall StatsUnitGetZero(HUNIT hUnit)
 	STATS_STRUCT *ptStats;
 
 	ptStats = hUnit->ptStats;
-#line 481
+#line 1610
 	D2ASSERT(ptStats);
 
 	return 0;
 }
 
-BOOL __fastcall StatsUnitTestFalse(HUNIT hUnit)
+BOOL __fastcall StatsUnitTestFormState(HUNIT hUnit)
 {
-	return FALSE;
+	STATS_STRUCT *ptStats;
+
+	ptStats = hUnit->ptStats;
+	if (ptStats == NULL)
+		return FALSE;
+	return (ptStats->dwStates4 & 6144) != 0;
 }
 
 BOOL __stdcall StatsUnitTestMatchState(HUNIT hUnit)
@@ -334,7 +370,11 @@ BOOL __stdcall StatsUnitTestMatchState(HUNIT hUnit)
 		return FALSE;
 	if (ptStats->dwStates1 & 0x80000000)
 		return TRUE;
-	return (ptStats->dwStates2 >> 29) & 1;
+	if (ptStats->dwStates2 & 536870912)
+		return TRUE;
+	if (ptStats->dwStates3 & 8388608)
+		return TRUE;
+	return (ptStats->dwStates4 & 6144) != 0;
 }
 
 BOOL __stdcall StatsUnitTestLightColor(HUNIT hUnit)
@@ -344,7 +384,7 @@ BOOL __stdcall StatsUnitTestLightColor(HUNIT hUnit)
 	ptStats = hUnit->ptStats;
 	if (ptStats == NULL)
 		return FALSE;
-	if (ptStats->dwStates0 & 0x80000802)
+	if (ptStats->dwStates0 & 2050)
 		return TRUE;
 	if (ptStats->dwStates1 & 4096)
 		return TRUE;
@@ -362,9 +402,7 @@ BOOL __stdcall StatsUnitTestToHitRaised(HUNIT hUnit)
 		return TRUE;
 	if (ptStats->dwStates1 & 131328)
 		return TRUE;
-	if (ptStats->dwStates4 & 2)
-		return TRUE;
-	return FALSE;
+	return (ptStats->dwStates4 & 1048578) != 0;
 }
 
 BOOL __stdcall StatsUnitTestDamageRaised(HUNIT hUnit)
@@ -374,15 +412,15 @@ BOOL __stdcall StatsUnitTestDamageRaised(HUNIT hUnit)
 	ptStats = hUnit->ptStats;
 	if (ptStats == NULL)
 		return FALSE;
-	if (ptStats->dwStates0 & 134807552)
+	if (ptStats->dwStates0 & 134217728)
 		return TRUE;
-	if (ptStats->dwStates1 & 1026)
+	if (ptStats->dwStates1 & 148482)
 		return TRUE;
 	if (ptStats->dwStates2 & 33554432)
 		return TRUE;
-	if (ptStats->dwStates4 & 2)
+	if (ptStats->dwStates3 & 2097152)
 		return TRUE;
-	return FALSE;
+	return (ptStats->dwStates4 & 1048578) != 0;
 }
 
 BOOL __stdcall StatsUnitTestArmorClassRaised(HUNIT hUnit)
@@ -398,9 +436,7 @@ BOOL __stdcall StatsUnitTestArmorClassRaised(HUNIT hUnit)
 		return TRUE;
 	if (ptStats->dwStates2 & 0x83000000)
 		return TRUE;
-	if (ptStats->dwStates4 & 1)
-		return TRUE;
-	return FALSE;
+	return (ptStats->dwStates4 & 4097) != 0;
 }
 
 BOOL __stdcall StatsUnitTestFireResistRaised(HUNIT hUnit)
@@ -412,9 +448,7 @@ BOOL __stdcall StatsUnitTestFireResistRaised(HUNIT hUnit)
 		return FALSE;
 	if (ptStats->dwStates0 & 264)
 		return TRUE;
-	if (ptStats->dwStates4 & 8)
-		return TRUE;
-	return FALSE;
+	return (ptStats->dwStates4 & 0x80000008) != 0;
 }
 
 BOOL __stdcall StatsUnitTestColdResistRaised(HUNIT hUnit)
@@ -426,9 +460,7 @@ BOOL __stdcall StatsUnitTestColdResistRaised(HUNIT hUnit)
 		return FALSE;
 	if (ptStats->dwStates0 & 272)
 		return TRUE;
-	if (ptStats->dwStates4 & 16)
-		return TRUE;
-	return FALSE;
+	return (ptStats->dwStates4 & 0x80000010) != 0;
 }
 
 BOOL __stdcall StatsUnitTestLightResistRaised(HUNIT hUnit)
@@ -440,9 +472,7 @@ BOOL __stdcall StatsUnitTestLightResistRaised(HUNIT hUnit)
 		return FALSE;
 	if (ptStats->dwStates0 & 288)
 		return TRUE;
-	if (ptStats->dwStates4 & 4)
-		return TRUE;
-	return FALSE;
+	return (ptStats->dwStates4 & 0x80000004) != 0;
 }
 
 BOOL __stdcall StatsUnitTestPoisonResistRaised(HUNIT hUnit)
@@ -452,19 +482,12 @@ BOOL __stdcall StatsUnitTestPoisonResistRaised(HUNIT hUnit)
 	ptStats = hUnit->ptStats;
 	if (ptStats == NULL)
 		return FALSE;
-	if (ptStats->dwStates4 & 32)
-		return TRUE;
-	return FALSE;
+	return (ptStats->dwStates4 & 0x80000020) != 0;
 }
 
 BOOL __stdcall StatsUnitTestToHitLowered(HUNIT hUnit)
 {
-	STATS_STRUCT *ptStats;
-
-	ptStats = hUnit->ptStats;
-	if (ptStats == NULL)
-		return FALSE;
-	return (ptStats->dwStates0 >> 19) & 1;
+	return FALSE;
 }
 
 BOOL __stdcall StatsUnitTestDamageLowered(HUNIT hUnit)
@@ -474,6 +497,8 @@ BOOL __stdcall StatsUnitTestDamageLowered(HUNIT hUnit)
 	ptStats = hUnit->ptStats;
 	if (ptStats == NULL)
 		return FALSE;
+	if (ptStats->dwStates0 & 589824)
+		return TRUE;
 	return (ptStats->dwStates2 >> 25) & 1;
 }
 
@@ -486,7 +511,9 @@ BOOL __stdcall StatsUnitTestArmorClassLowered(HUNIT hUnit)
 		return FALSE;
 	if (ptStats->dwStates0 & 537001984)
 		return TRUE;
-	return (ptStats->dwStates2 >> 25) & 1;
+	if (ptStats->dwStates2 & 33554432)
+		return TRUE;
+	return (ptStats->dwStates3 >> 17) & 1;
 }
 
 BOOL __stdcall StatsUnitTestFireResistLowered(HUNIT hUnit)
@@ -553,8 +580,8 @@ BOOL __stdcall StatsTestStateOwned(int nShift)
 BOOL __stdcall StatsUnitTestStateKept(HUNIT hUnit, int nShift)
 {
 	if (hUnit->eType == UNIT_MONSTER)
-		return StatsTestStateInSet(nShift, 2, 0x80000000, 0, 2573, 0);
-	return StatsTestStateInSet(nShift, 0, 0, 0, 4610, 0);
+		return StatsTestStateInSet(nShift, 2, 0x80000000, 0, 4197133, 67141632);
+	return StatsTestStateInSet(nShift, 0, 0, 0, 4198914, 0);
 }
 
 BOOL __stdcall StatsTestStateGroupA(int nShift)
@@ -576,7 +603,7 @@ BOOL __stdcall StatsUnitTestStateGroupA(HUNIT hUnit)
 
 BOOL __stdcall StatsTestStateGroupB(int nShift)
 {
-	return StatsTestStateInSet(nShift, 2, 0x80000000, 0, 2056, 0);
+	return StatsTestStateInSet(nShift, 2, 0x80000000, 0, 8390920, 67108864);
 }
 
 BOOL __stdcall StatsUnitTestStateGroupB(HUNIT hUnit)
@@ -590,7 +617,9 @@ BOOL __stdcall StatsUnitTestStateGroupB(HUNIT hUnit)
 		return TRUE;
 	if (ptStats->dwStates1 & 0x80000000)
 		return TRUE;
-	return (ptStats->dwStates3 & 2056) != 0;
+	if (ptStats->dwStates3 & 8390920)
+		return TRUE;
+	return (ptStats->dwStates4 & 67108864) != 0;
 }
 
 BOOL __stdcall StatsUnitTestRegenBaseOnly(HUNIT hUnit)
@@ -620,7 +649,9 @@ BOOL __stdcall StatsUnitTestStateGroupC(HUNIT hUnit)
 		return TRUE;
 	if (ptStats->dwStates1 & 0x80000000)
 		return TRUE;
-	return (ptStats->dwStates3 & 2312) != 0;
+	if (ptStats->dwStates3 & 12585225)
+		return TRUE;
+	return (ptStats->dwStates4 & 67141632) != 0;
 }
 
 BOOL __stdcall StatsUnitTestNoColors(HUNIT hUnit)

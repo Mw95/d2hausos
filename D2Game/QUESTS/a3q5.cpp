@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\QUESTS\\a3q5.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\a3q5.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../AI/AiTatics.h"
@@ -42,7 +42,7 @@ static QUESTNPCTABLE sgtA3Q5Npcs[8] =
 	{ { { 254, 621, { 0, 0 }, 2 }, { 255, 622, { 0, 0 }, 2 }, { 264, 623, { 0, 0 }, 2 },
 		{ 252, 624, { 0, 0 }, 2 }, { 253, 625, { 0, 0 }, 2 }, { 245, 626, { 0, 0 }, 2 },
 		{ 297, 627, { 0, 0 }, 2 } }, 7 },
-	{ { { 410, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
 };
 
 static int sgnA3Q5NpcTable[8] = { -1, 0, 1, 2, 3, 4, 5, 6 };
@@ -64,7 +64,7 @@ BOOL __fastcall A3Q5FlagSeen(GAME *ptGame, UNIT *hUnit, void *pArg);
 BOOL __fastcall A3Q5UnitEvent(GAME *ptGame, UNIT *hUnit, void *pArg);
 BOOL __fastcall A3Q5CountItems(GAME *ptGame, UNIT *hUnit, void *pArg);
 
-BYTE __fastcall A3Q5Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord)
+BYTE __fastcall A3Q5Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	if (D2CommonStepTestGridBit(pPlayerRecord, 21, 0))
 		return FALSE;
@@ -102,8 +102,6 @@ void __fastcall A3Q5AddMonster(GAME *ptGame  , UNIT *hMonster)
 	pQuestRecord->adwMonsterIds[pQuestRecord->nMonsterCount] = dwId;
 	pQuestRecord->nMonsterCount++;
 	pQuestRecord->nMonstersLeft = pQuestRecord->nMonsterCount;
-	if (!pQuest->bActive)
-		return;
 	if (pQuest->bState <= 1)
 	{
 		if (pQuest->bStatus != 1)
@@ -119,12 +117,12 @@ void __fastcall A3Q5AddMonster(GAME *ptGame  , UNIT *hMonster)
 	}
 	if (QuestsGetRecordBit(pQuest->ptGame, 17, 13) == 1)
 	{
-#line 670
+#line 668
 		QuestsSetState(pQuest, 4, D2_THIS_FILE, __LINE__);
 	}
 	else
 	{
-#line 674
+#line 672
 		QuestsSetState(pQuest, 5, D2_THIS_FILE, __LINE__);
 	}
 	SUnitIterate(pQuest->ptGame, 0, NULL, A3Q5FlagPlayer);
@@ -274,7 +272,7 @@ int __fastcall A3Q5OperateObject(OBJOPERATE *pObjectParam  )
 	{
 		pQuestRecord->bFlailPlaced = 1;
 		QuestsSetAll(pQuestInfo->ptGame, 10);
-#line 887
+#line 884
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)pQuestInfo->pSequence), "pQuestInfo->pSequence");
 		pQuestInfo->pSequence(pQuestInfo);
 	}
@@ -335,7 +333,7 @@ void __fastcall A3Q5Init(QUEST *pQuest  )
 	pQuest->eFilter = 21;
 	pQuest->pActiveFilter = A3Q5Active;
 	pQuest->bDoneStateMin = 6;
-#line 1099
+#line 1096
 	pQuestRecord = (A3Q5RECORD *)D2ALLOCPOOL(pQuest->ptGame->pMemPool, sizeof(A3Q5RECORD));
 	pQuest->pQuestRecord = pQuestRecord;
 	for (i = 0; i < (int)(sizeof(A3Q5RECORD) / sizeof(DWORD)); i++)
@@ -591,7 +589,7 @@ void __fastcall A3Q5UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 	int nLevel;
 	int i;
 
-#line 949
+#line 946
 	QuestsDebugMessage(pQuest->ptGame, "killed boss for quest", D2_THIS_FILE, __LINE__);
 	pQuestRecord = (A3Q5RECORD *)pQuest->pQuestRecord;
 	if (pqParam->hEventUnit->dwClassId == A3Q5_MONSTER)
@@ -611,7 +609,7 @@ void __fastcall A3Q5UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 		pqParam->hEventUnit->dwDropItemCode = A3Q5_CODE_FLAIL1;
 		for (i = 0; i < pQuestRecord->nFlail1DropCount; i++)
 		{
-			if (ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 7, &nLevel, NULL, 57, FALSE))
+			if (ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 7, &nLevel, NULL, 91, FALSE))
 				nDropped++;
 		}
 		if (nDropped)
@@ -631,7 +629,7 @@ void __fastcall A3Q5UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 		pQuestRecord->bCubeDropped = 1;
 		pqParam->hEventUnit->dwDropItemCode = A3Q5_CODE_BOX;
 		for (i = 0; i < pQuestRecord->nCubeDropCount; i++)
-			ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 57, FALSE);
+			ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 91, FALSE);
 	}
 	if (!pQuest->bActive)
 		return;
@@ -643,13 +641,13 @@ void __fastcall A3Q5UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 	pQuest->bStatusFlags = 0;
 	if (pQuestRecord->bFlailPlaced)
 	{
-#line 1010
+#line 1007
 		QuestsSetState(pQuest, 7, D2_THIS_FILE, __LINE__);
 		QuestsSetStatus(pQuest, 13, NULL, A3Q5SendStatus, TRUE);
 	}
 	else
 	{
-#line 1015
+#line 1012
 		QuestsSetState(pQuest, 6, D2_THIS_FILE, __LINE__);
 		QuestsSetStatus(pQuest, 4, NULL, A3Q5SendStatus, TRUE);
 	}
@@ -754,7 +752,7 @@ BOOL __fastcall A3Q5UnitEvent(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	void *pRecordX;
 	pRecordX = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
 	if (D2CommonStepTestGridBit(pRecordX, 21, 13))
-		SUnitSetEvent(hUnit, 62, hUnit);
+		SUnitSetEvent(hUnit, 63, hUnit);
 	return FALSE;
 }
 
@@ -792,7 +790,7 @@ BOOL __fastcall A3Q5TestLevel(GAME *ptGame  , UNIT *hUnit )
 	return FALSE;
 }
 
-BYTE __fastcall A3Q6Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord)
+BYTE __fastcall A3Q6Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	if (!D2CommonStepTestGridBit(pPlayerRecord, 22, 0) && nNpcClass == 255 && pQuest->bState == 1)
 		return TRUE;

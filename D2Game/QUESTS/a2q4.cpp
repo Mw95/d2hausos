@@ -1,6 +1,6 @@
 #include "../D2game.h"
 #include "../AI/AiThink.h"
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\QUESTS\\a2q4.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\a2q4.cpp"
 #include "D2Macros.h"
 #include "../AI/AiTatics.h"
 #include "../GAME/Event.h"
@@ -48,7 +48,7 @@ static QUESTNPCTABLE sgtA2Q4Npcs[12] =
 	{ { { 331, 187, { 0, 0 }, 1 } }, 1 },
 	{ { { 331, 188, { 0, 0 }, 1 } }, 1 },
 	{ { { 331, 189, { 0, 0 }, 1 } }, 1 },
-	{ { { 410, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
 };
 
 static int sgnA2Q4NpcTable[8] = { -1, 0, 1, 2, 3, 4, 0, 0 };
@@ -56,7 +56,7 @@ static int sgnA2Q4NpcTable[8] = { -1, 0, 1, 2, 3, 4, 0, 0 };
 BOOL __fastcall A2Q4SendStatus(GAME *ptGame, UNIT *hUnit, void *pArg);
 BOOL __fastcall A2Q4UpdatePlayer(GAME *ptGame, UNIT *hUnit, void *pArg);
 void __fastcall A2Q4PartyCredit(GAME *ptGame, UNIT *hUnit, void *pArg);
-BYTE __fastcall A2Q4Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord);
+BYTE __fastcall A2Q4Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused);
 void __fastcall A2Q4Activate(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall A2Q4NpcMessage(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall A2Q4Talk(QUEST *pQuest, QUESTPARAM *pqParam);
@@ -69,7 +69,7 @@ BOOL __fastcall A2Q4FlagSeen(GAME *ptGame, UNIT *hUnit, void *pArg);
 BOOL __fastcall A2Q4CreditInLevel(GAME *ptGame, UNIT *hUnit, void *pArg);
 BOOL __fastcall A2Q4ReturnFalse(GAME *ptGame, UNIT *hUnit, void *pArg);
 
-BYTE __fastcall A2Q4Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord)
+BYTE __fastcall A2Q4Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	A2Q4RECORD *pQuestRecord;
 
@@ -293,7 +293,7 @@ void __fastcall A2Q4NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
 		{
 			hRoom = NULL;
 			D2CommonUnitGetPosition(pqParam->hPlayer, &tCoord);
-			QuestsFindSpot(pQuestRecord->hTomeRoom, &tCoord, 2, 40465, &hRoom);
+			QuestsFindSpot(pQuestRecord->hTomeRoom, &tCoord, 2, 48657, &hRoom);
 			if (hRoom && SkillsOpenPortal(pQuest->ptGame, pqParam->hPlayer, hRoom, (int)tCoord.dwX, (int)tCoord.dwY, LEVEL_ACT_2_VALLEY_OF_THE_KINGS, 0, 60, 0))
 			{
 				pQuestRecord->bPortalToLevel46Opened = 1;
@@ -873,7 +873,7 @@ void __fastcall A2Q4MonsterThink(GAME *ptGame  , UNIT *hUnit , DWORD *pdwIdle, D
 			D2CommonUnitGetPosition(hObject, &tCoord);
 			tCoord.dwX += 4;
 			hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hObject);
-			if (!(D2CommonCollisnFindSpawnPointNear(hRoom, &tCoord, 1, 7169, 0) || D2CommonCollisnFindSpawnPointNear(hRoom, &tCoord, 2, 7169, 0) || D2CommonCollisnFindSpawnPointNear(hRoom, &tCoord, 3, 7169, 0)))
+			if (!(D2CommonCollisnFindSpawnPointNear(hRoom, &tCoord, 1, 15361, 0) || D2CommonCollisnFindSpawnPointNear(hRoom, &tCoord, 2, 15361, 0) || D2CommonCollisnFindSpawnPointNear(hRoom, &tCoord, 3, 15361, 0)))
 			{
 				*pdwIdle = 0;
 				*pdwBusy = 1;

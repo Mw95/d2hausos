@@ -13,7 +13,7 @@ BOOL __fastcall GlideSetup(GLDRAWCTX *ptDrawCtx, GLBLITTABLE *ptBlitTable);
 BOOL __fastcall GlideTeardown(void);
 BOOL __fastcall GlideInit(HWND hWnd, int nResolution);
 void __fastcall GlideSetSuspended(HWND hWnd, int nResolution, BOOL fSuspend);
-BOOL __fastcall GlideBeginFrame(void);
+BOOL __fastcall GlideBeginFrame(BOOL fClear, BYTE bRed, BYTE bGreen, BYTE bBlue);
 BOOL __cdecl GlideEndFrame(void);
 BOOL __cdecl GlidePresent(void);
 BOOL __fastcall GlideReinit(HWND hWnd, int nResolution);
@@ -54,6 +54,8 @@ BOOL __fastcall GlideDrawCelPalette(D2CELCONTEXT *ptCelContext, int nX, int nY, 
 void __fastcall GlideSpriteDrawRows(D2CELCONTEXT *ptCelContext, int nX, int nY, int nFromBottom, int nRows, int nMode);
 void __fastcall GlideSpriteDrawShadow(D2CELCONTEXT *ptCelContext, int nX, int nY);
 void __fastcall GlideSpriteDrawHighlight(D2CELCONTEXT *ptCelContext, int nX, int nY, BYTE bColor);
+struct D2CLIPRECT;
+void __fastcall GlideSpriteDrawClipped(D2CELCONTEXT *ptCelContext, int nX, int nY, const D2CLIPRECT *ptSourceRect, int nMode);
 void __fastcall GlideSpriteWarp(int nX, int nY);
 BOOL __fastcall GlideDrawWallOpaque(GLTILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary);
 BOOL __fastcall GlideDrawWallLit(GLTILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary, BYTE bAlpha);
@@ -61,7 +63,7 @@ BOOL __fastcall GlideDrawWallLight(GLTILE *pTile, int nX, int nY, BYTE bLight, i
 
 DWORD __fastcall GlideGetInterface(void)
 {
-	static void *sgapfnInterface[53] =
+	static void *sgapfnInterface[54] =
 		{
 			(void *)GlideDetectBoards,
 			(void *)GlideSetup,
@@ -101,6 +103,7 @@ DWORD __fastcall GlideGetInterface(void)
 			(void *)GlideSpriteDrawRows,
 			(void *)GlideSpriteDrawShadow,
 			(void *)GlideSpriteDrawHighlight,
+			(void *)GlideSpriteDrawClipped,
 			(void *)GlideDrawWallOpaque,
 			(void *)GlideDrawWallLit,
 			(void *)GlideDrawWallLight,

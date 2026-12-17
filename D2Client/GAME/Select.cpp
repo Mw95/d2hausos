@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\GAME\\Select.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\GAME\\Select.cpp"
 #include "../D2Client.h"
 #include "../DataTbls.h"
 #include "../D2Macros.h"
@@ -11,6 +11,8 @@ BOOL sgfSelectHeld = 0;
 BOOL sgfSelectNot = 0;
 BOOL sgf101348dc = 0;
 DWORD sgdwPlayerRoom = 0;
+int sgnSelectMonsterClass = 19;
+int sgnSelectLiveMonsterClass = 19;
 
 static void __fastcall SelectSetUnit(UNIT *hUnit);
 static BOOL __fastcall SelectOnSearchItem(UNIT *ptUnit);
@@ -77,6 +79,16 @@ UNIT * __fastcall SelectFindSelectedUnit(void)
 	return NULL;
 }
 
+int __fastcall SelectGetMonsterClass(void)
+{
+	return sgnSelectMonsterClass;
+}
+
+int __fastcall SelectGetLiveMonsterClass(void)
+{
+	return sgnSelectLiveMonsterClass;
+}
+
 void __fastcall SelectSetUnitHeld(UNIT *hUnit)
 {
 	if (hUnit)
@@ -103,6 +115,9 @@ static void __fastcall SelectSetUnit(UNIT *hUnit)
 	UNIT *ptTile;
 	BOOL fSame;
 	DWORD dwTick;
+	MONSTATS *ptStats;
+	int nClass;
+	char szMsg[512];
 
 	if (sgfSelectHeld)
 		return;
@@ -115,7 +130,7 @@ static void __fastcall SelectSetUnit(UNIT *hUnit)
 	fSame = FALSE;
 	if (hUnit)
 	{
-#line 60
+#line 78
 		D2WARN(UnitTestSelect (hUnit, 0, 0, FALSE));
 		if (sgfSelected && hUnit->eType == sgdwSelectType && hUnit->dwId == sgdwSelectId)
 			fSame = TRUE;
@@ -139,12 +154,25 @@ static void __fastcall SelectSetUnit(UNIT *hUnit)
 	sgfSelected = TRUE;
 	switch (sgdwSelectType)
 	{
+	case UNIT_MONSTER:
+		if (fSame)
+			return;
+		nClass = (int)hUnit->dwClassId;
+		ptStats = (MONSTATS *)D2CommonMonsterTblsGetStats(nClass);
+		if (ptStats->bIsNPC || !ptStats->bIsAtt)
+			return;
+		if (!ptStats->Inert)
+			sgnSelectLiveMonsterClass = nClass;
+		sgnSelectMonsterClass = nClass;
+		break;
 	case UNIT_OBJECT:
 		if (!D2CommonUnitIsDoorRaw((DWORD)hUnit) || hUnit->dwMode == 4)
 			return;
 		dwTick = GetTickCount();
 		if (dwTick - hUnit->field_f4 > 500)
 		{
+			sprintf(szMsg, "msg at %d\n", dwTick);
+			OutputDebugString(szMsg);
 			hUnit->field_f4 = dwTick;
 			MsgSendCommandDword(61, sgdwSelectId);
 		}
@@ -268,14 +296,14 @@ void __fastcall SelectUpdateUnderCursor(void)
 	if (sgfSelectHeld)
 		return;
 	nSplit = ScrollGetSplit();
-	if (nSplit == 1)
+	if (nSplit == 3)
 	{
 		SelectSetUnit(NULL);
 		return;
 	}
 	nX = (int)CursorGetX();
 	nY = (int)CursorGetY();
-	if (nY > 431)
+	if (nY > gnScreenHeight - 49)
 	{
 		SelectSetUnit(NULL);
 		return;
@@ -285,23 +313,27 @@ void __fastcall SelectUpdateUnderCursor(void)
 		SelectSetUnit(NULL);
 		return;
 	}
-	if (nSplit == 160)
+	switch (nSplit)
 	{
-		if (nX <= 320)
+	case 1:
+		if (nX >= gnScreenWidth / 2)
 		{
 			SelectSetUnit(NULL);
 			return;
 		}
-	}
-	else if (nSplit == -160 && nX > 320)
-	{
-		SelectSetUnit(NULL);
-		return;
+		break;
+	case 2:
+		if (nX < gnScreenWidth / 2)
+		{
+			SelectSetUnit(NULL);
+			return;
+		}
+		break;
 	}
 	if (D2GfxGetPerspective())
 	{
 		nY += nY / -40;
-		nX += (40 - nY / 4) * (nX - 320) / 320;
+		nX += (40 - nY / 4) * (nX - gnScreenWidth / 2) / (gnScreenWidth / 2);
 	}
 	nX += ScrollGetOffsetX();
 	nY += ScrollGetOffsetY();
@@ -339,7 +371,7 @@ void __fastcall SelectUpdateUnderCursor(void)
 			ptPrev = ptUnit;
 			if (nCount++ > 30000)
 			{
-#line 465
+#line 518
 				D2WARNMSG("Far too many units on screen");
 				break;
 			}
@@ -383,21 +415,17 @@ void __fastcall SelectUpdateUnderCursor(void)
 				nRankUnit = -8;
 			if (eBest == UNIT_MONSTER && D2CommonMonsterUnitTestFieldC(ptBest))
 				nRankBest = -8;
-			if (eType != UNIT_OBJECT)
+			if (eType != UNIT_OBJECT && eBest == UNIT_OBJECT)
 			{
-				if (eBest == UNIT_OBJECT)
+				if (D2CommonUnitIsDoorRaw((DWORD)ptBest))
 				{
-					if (D2CommonUnitIsDoorRaw((DWORD)ptBest))
-					{
-						if (SelectDoorLetsUnitBeforeIt(ptUnit, ptBest))
-							ptBest = ptUnit;
-					}
-					else if (nRankBest < nRankUnit)
+					if (SelectDoorLetsUnitBeforeIt(ptUnit, ptBest))
 						ptBest = ptUnit;
-					continue;
 				}
+				else if (nRankBest < nRankUnit)
+					ptBest = ptUnit;
 			}
-			else if (eBest != UNIT_OBJECT)
+			else if (eType == UNIT_OBJECT && eBest != UNIT_OBJECT)
 			{
 				if (D2CommonUnitIsDoorRaw((DWORD)ptUnit))
 				{
@@ -406,9 +434,8 @@ void __fastcall SelectUpdateUnderCursor(void)
 				}
 				else if (nRankBest < nRankUnit)
 					ptBest = ptUnit;
-				continue;
 			}
-			if (nRankUnit != nRankBest)
+			else if (nRankUnit != nRankBest)
 			{
 				if (nRankBest < nRankUnit)
 					ptBest = ptUnit;
@@ -418,11 +445,6 @@ void __fastcall SelectUpdateUnderCursor(void)
 		}
 	}
 	SelectSetUnit(ptBest);
-}
-
-BOOL __fastcall SelectTestSelected(void)
-{
-	return sgfSelected;
 }
 
 void __fastcall SelectSetPetInfoValue(UNIT *ptUnit, UNIT *ptOther, DWORD dwValue)
@@ -491,9 +513,9 @@ UNIT * __fastcall SelectFindSkillTarget(DWORD hSkill, UNIT *ptSelected, DWORD *p
 		if (ptSkill->SelectDead)
 			dwFlags = 12290;
 		pfnFind = NULL;
-#line 682
+#line 735
 		if (D2CommonSkillsGetNodeType(hSkill) == 90)
-#line 617
+#line 670
 		{
 			if (ptSelected && ptSelected->eType == UNIT_ITEM && D2CommonITEMSTestTypeBitfieldSecondBit(ptSelected->dwClassId))
 				return ptSelected;
@@ -581,4 +603,9 @@ static BOOL __fastcall SelectOnSearchItem(UNIT *ptUnit)
 static BOOL __fastcall SelectOnSearchMonster(UNIT *ptUnit)
 {
 	return ptUnit->eType == UNIT_MONSTER;
+}
+
+void __fastcall SelectResetMonsterClasses(void)
+{
+	sgnSelectLiveMonsterClass = sgnSelectMonsterClass = 19;
 }

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Glide\\Src\\glBlocks.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Glide\\Src\\glBlocks.cpp"
 #include "glCore.h"
 #include "glCaches.h"
 #include "StormImports.h"
@@ -59,7 +59,7 @@ BOOL __fastcall GlideBindTile(GLTILE *pTile)
 	fResult = FALSE;
 	if (D2CMPTileCacheLoadTile(pTile, 1, 0))
 	{
-#line 208
+#line 210
 	D2ASSERT(pTile->sCacheIndex >= INVALID_HARDWARE_ADDRESS);
 	if (pTile->sCacheIndex == INVALID_HARDWARE_ADDRESS)
 	{
@@ -101,6 +101,10 @@ BOOL __fastcall GlideBindTile(GLTILE *pTile)
 				nWidth = 4;
 				pbSrc = ptTileComp->ptData;
 				pbOut = pbTile + 14;
+#line 168
+				D2ASSERTMSG(pbSrc, "pbSrcRow");
+#line 169
+				D2ASSERTMSG(pdwClear, "pbDestBuffer");
 				for (nRows = 0; nRows < 15; nRows++)
 				{
 					memcpy(pbOut, pbSrc, nWidth);
@@ -119,9 +123,9 @@ BOOL __fastcall GlideBindTile(GLTILE *pTile)
 			}
 		}
 		pTile->sCacheIndex = (short)GlideFloorCacheAlloc(&gtFloorCache);
-#line 221
+#line 223
 		D2ASSERT(pTile->sCacheIndex-1 >= 0);
-#line 222
+#line 224
 		D2ASSERT(pTile->sCacheIndex-1 < gtFloorCache.nMaxNumItems);
 		((GLCACHEITEM *)gtFloorCache.tItems)[pTile->sCacheIndex - 1].pTile = pTile;
 		dwAddress = ((GLCACHEITEM *)gtFloorCache.tItems)[pTile->sCacheIndex - 1].dwAddress;
@@ -151,7 +155,7 @@ void __fastcall GlideBindTileComp(GLTILECOMP *ptTileComp)
 	int nRows;
 	int i;
 
-#line 253
+#line 255
 	D2ASSERT(ptTileComp->sCacheIndex >= INVALID_HARDWARE_ADDRESS);
 	if (ptTileComp->sCacheIndex == INVALID_HARDWARE_ADDRESS)
 	{
@@ -180,9 +184,9 @@ void __fastcall GlideBindTileComp(GLTILECOMP *ptTileComp)
 		}
 		while (nRows);
 		ptTileComp->sCacheIndex = (short)GlideSubtileCacheAlloc(&gtSubtileCache);
-#line 266
+#line 268
 		D2ASSERT(ptTileComp->sCacheIndex-1 >= 0);
-#line 267
+#line 269
 		D2ASSERT(ptTileComp->sCacheIndex-1 < gtSubtileCache.nMaxNumItems);
 		((GLCACHEITEM *)gtSubtileCache.tItems)[ptTileComp->sCacheIndex - 1].pTile = ptTileComp;
 		dwAddress = ((GLCACHEITEM *)gtSubtileCache.tItems)[ptTileComp->sCacheIndex - 1].dwAddress;

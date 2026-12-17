@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DRLG\\DrlgLogic.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DRLG\\DrlgLogic.cpp"
 #include "../D2Common.h"
 #include "D2Common.imports.h"
 #include "D2Macros.h"
@@ -168,7 +168,7 @@ void __fastcall DrlgLogicBuild(ROOM *ptRoom, DRLGGRID *ptOrient, DRLGGRID *ptFlo
 	}
 	for (i = 0; i < (DWORD)ptRoom->nNumNear; i++)
 	{
-		ptNear = ptRoom->pptNear[i];
+		ptNear = ptRoom->pptVisibleRooms[i];
 		if (ptNear == ptRoom || !ptNear->ptDrlgTiles)
 			continue;
 		for (ptGroup = ptNear->ptDrlgTiles->ptFirstGroup; ptGroup; ptGroup = ptGroup->ptNext)
@@ -267,7 +267,7 @@ static void __fastcall sLogicMergeNear(ROOM *ptRoom)
 
 	for (i = 0; i < ptRoom->nNumNear; i++)
 	{
-		ptNear = ptRoom->pptNear[i];
+		ptNear = ptRoom->pptVisibleRooms[i];
 		if (ptNear == ptRoom || !ptNear->ptLogic)
 			continue;
 		if (DrlgRectGapTest(&ptRoom->tCoords, &ptNear->tCoords, 1))
@@ -349,7 +349,7 @@ static void __fastcall sLogicRenumber(ROOM *ptRoom, int nOld, int nNew, BOOL fFl
 		return;
 	for (i = 0; i < ptRoom->nNumNear; i++)
 	{
-		ptNear = ptRoom->pptNear[i];
+		ptNear = ptRoom->pptVisibleRooms[i];
 		if (ptNear != ptRoom && ptNear->ptLevel->nLevelId == ptRoom->ptLevel->nLevelId)
 			sLogicRenumber(ptNear, nOld, nNew, fFlag);
 	}
@@ -357,11 +357,7 @@ static void __fastcall sLogicRenumber(ROOM *ptRoom, int nOld, int nNew, BOOL fFl
 
 static BOOL __fastcall sLogicIsWall(PTDRLGTILE ptTile)
 {
-	if ((ptTile->dwFlags & 114688) != 16384)
-		return FALSE;
-	if (ptTile->nOrientation == 15)
-		return FALSE;
-	return (~ptTile->dwFlags >> 11) & 1;
+	return sLogicWallMarks(ptTile);
 }
 
 static void __fastcall sLogicSetTileNodes(ROOM *ptRoom)

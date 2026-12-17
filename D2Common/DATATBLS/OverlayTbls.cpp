@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DATATBLS\\OverlayTbls.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DATATBLS\\OverlayTbls.cpp"
 #include "../D2Common.h"
 #include "D2Common.imports.h"
 #include "D2Macros.h"
@@ -39,8 +39,9 @@ void __fastcall OverlayTblsLoad(HD2ARCHIVE hArchive)
 	};
 
 	sgptOverlayStats = (PTOVERLAYTXT)DataTblsAllocAndTokenize(hArchive, "overlay", tDesc, (int *)&sgnNumOverlayStats, sizeof(OVERLAYTXT));
+	if (sgnNumOverlayStats != NUM_OVERLAY_CLASSES)
 #line 55
-	D2WARN(sgnNumOverlayStats == NUM_OVERLAY_CLASSES);
+		D2WARNMSG("Your code does not match your xls data");
 }
 
 void __fastcall OverlayTblsFree(void)

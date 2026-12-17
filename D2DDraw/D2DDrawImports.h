@@ -6,9 +6,9 @@
 extern "C" DWORD __stdcall StormOrdinal268(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal421(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal422(DWORD, DWORD, DWORD, DWORD, DWORD);
-extern "C" DWORD __fastcall FogOrdinal10150(void);
-extern "C" void __fastcall FogOrdinal10181(int nGamma, void *pTable, double dContrast, int nEntrySize, int nCount, int nMax);
-#define FogGammaBuildRamp FogOrdinal10181
+extern "C" DWORD __fastcall FogOrdinal10117(void);
+extern "C" void __fastcall FogOrdinal10198(int nGamma, void *pTable, double dContrast, int nEntrySize, int nCount, int nMax);
+#define FogGammaBuildRamp FogOrdinal10198
 extern "C" DWORD __fastcall D2soundOrdinal10027(DWORD);
 
 extern "C"
@@ -97,7 +97,7 @@ extern "C"
 		(DWORD)(dwBufferChars)))
 
 #define FogSafesockGetFileOption() \
-	FogOrdinal10150()
+	FogOrdinal10117()
 
 #define D2SoundSmpSetMasterVolume(nVolume) \
 	D2soundOrdinal10027((DWORD)(nVolume))

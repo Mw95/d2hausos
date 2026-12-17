@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Gfx\\SRC\\CmnSubtile.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Gfx\\SRC\\CmnSubtile.cpp"
 #include <string.h>
 #include "D2gfx.h"
 #include "D2Macros.h"
@@ -17,7 +17,7 @@ static int sgnPartInBottom = 0;
 static int sgnPartRight = 0;
 static int sgnClipRight = 0;
 static int sgnBlockInLeft = 0;
-static int sganRowOffsets[32 + 600] = { 0 };
+static int sganRowOffsets[32 + 700] = { 0 };
 static int sgnBlockRight = 0;
 static BYTE sgabGouraud[32][32][32] = { 0 };
 static int sgnClipLeft = 0;
@@ -436,32 +436,33 @@ void __fastcall CmnSubtileBuildGouraud(void)
 
 void __fastcall CmnSubtileSetClip(int nPitch, DWORD dwHeight)
 {
-	int nRight, nLeft;
+	int nRight, nLeft, nBottom;
 
-	nRight = 640;
+	nRight = nPitch;
 	nLeft = 0;
-	if (gdwBlitParam == (DWORD)-160)
-		nRight = 320;
-	else if (gdwBlitParam == 160)
-		nLeft = 320;
+	nBottom = dwHeight - 47;
+	if (gdwBlitParam == 1)
+		nRight = nPitch - nPitch / 2;
+	else if (gdwBlitParam == 2)
+		nLeft = nPitch / 2;
 	sgnPartTop = -16;
-	sgnPartBottom = 433;
+	sgnPartBottom = nBottom;
 	sgnPartLeft = nLeft - 32;
-	sgnPartInRight = nRight - 32;
-	sgnBlockInRight = nRight - 32;
 	sgnPartRight = nRight;
 	sgnPartInTop = 0;
-	sgnPartInBottom = 417;
+	sgnPartInBottom = nBottom - 16;
 	sgnPartInLeft = nLeft;
+	sgnPartInRight = nRight - 32;
 	sgnBlockTop = -32;
-	sgnBlockBottom = 433;
+	sgnBlockBottom = nBottom;
 	sgnBlockLeft = nLeft - 32;
 	sgnBlockRight = nRight;
 	sgnBlockInTop = 0;
-	sgnBlockInBottom = 401;
+	sgnBlockInBottom = nBottom - 32;
 	sgnBlockInLeft = nLeft;
+	sgnBlockInRight = nRight - 32;
 	sgnClipTop = 0;
-	sgnClipBottom = 433;
+	sgnClipBottom = nBottom;
 	sgnClipLeft = nLeft;
 	sgnClipRight = nRight;
 }
@@ -472,7 +473,7 @@ void __fastcall CmnSubtileBuildRowOffsets(void)
 
 	nPitch = gtCmnInfo.nPitch;
 	nOffset = -nPitch << 5;
-	for (i = 0; i < 32 + 600; i++)
+	for (i = 0; i < 32 + 700; i++)
 	{
 		sganRowOffsets[i] = nOffset;
 		nOffset += nPitch;
@@ -486,7 +487,7 @@ void __fastcall CmnSubtileBlitBlock(BYTE *pbData, int nX, int nY)
 
 	if (nY < sgnBlockTop || nY >= sgnBlockBottom || nX < sgnBlockLeft || nX >= sgnBlockRight)
 		return;
-#line 754
+#line 756
 	D2ASSERT(gtCmnInfo.pbBuffer);
 	pbRow = sganRowOffsets[nY + 32] + gtCmnInfo.pbBuffer + nX;
 	pbDst = pbRow;
@@ -560,7 +561,7 @@ void __fastcall CmnSubtileBlitBlockLit(BYTE *pbData, int nX, int nY, BYTE bLight
 		return;
 	pbTable = gaabCmnLightTables[bLight >> 3];
 	pbDst = sganRowOffsets[nY + 32] + gtCmnInfo.pbBuffer + nX;
-#line 881
+#line 883
 	D2ASSERT(gtCmnInfo.pbBuffer);
 	if (nY >= sgnBlockInTop && nY < sgnBlockInBottom && nX >= sgnBlockInLeft && nX < sgnBlockInRight)
 		CmnSubtileDrawFlatRle(pbData, pbDst, pbTable, BLOCK_ROWS);
@@ -605,7 +606,7 @@ void __fastcall CmnSubtileBlitBlockGouraud(BYTE *pbData, int nX, int nY, int *pn
 	}
 	if (nY < sgnBlockTop || nY >= sgnBlockBottom || nX < sgnBlockLeft || nX >= sgnBlockRight)
 		return;
-#line 956
+#line 958
 	D2ASSERT(gtCmnInfo.pbBuffer);
 	pbDst = sganRowOffsets[nY + 32] + gtCmnInfo.pbBuffer + nX;
 	if (nY >= sgnBlockInTop && nY < sgnBlockInBottom && nX >= sgnBlockInLeft && nX < sgnBlockInRight)
@@ -630,7 +631,7 @@ void __fastcall CmnSubtileBlitBlockAlpha(BYTE *pbData, int nX, int nY, BYTE bAlp
 		return;
 	if (nY < sgnBlockTop || nY >= sgnBlockBottom || nX < sgnBlockLeft || nX >= sgnBlockRight)
 		return;
-#line 1014
+#line 1016
 	D2ASSERT(gtCmnInfo.pbBuffer);
 	pbRow = sganRowOffsets[nY + 32] + gtCmnInfo.pbBuffer + nX;
 	pbDst = pbRow;
@@ -720,7 +721,7 @@ void __fastcall CmnSubtileBlitBlockGouraudAlpha(BYTE *pbData, int nX, int nY, in
 	nRightStep = pnLight[2] - pnLight[1];
 	if (nY < sgnBlockTop || nY >= sgnBlockBottom || nX < sgnBlockLeft || nX >= sgnBlockRight)
 		return;
-#line 1161
+#line 1163
 	D2ASSERT(gtCmnInfo.pbBuffer);
 	pbRow = sganRowOffsets[nY + 32] + gtCmnInfo.pbBuffer + nX;
 	pbDst = pbRow;
@@ -934,7 +935,6 @@ void __fastcall CmnSubtileDrawTile(D2GFXTILE *ptTile, int nX, int nY, D2GFXLIGHT
 	int nLight01, nLight02, nLight10, nLight11, nLight12, nLight13, nLight20, nLight21, nLight22, nLight23;
 	int nLight31, nLight32;
 	int nLeft, nLeftStep, nRight, nRightStep;
-	D2GFXLIGHT *pt;
 	int *pnLight;
 	BOOL fFlat;
 	BYTE bLight;
@@ -957,23 +957,19 @@ void __fastcall CmnSubtileDrawTile(D2GFXTILE *ptTile, int nX, int nY, D2GFXLIGHT
 				if (sgfFlatLight)
 				{
 					fFlat = TRUE;
-					bLight = (BYTE)ptLight[ptPart->bRow + 1][ptPart->bColumn + 1].nLight;
+					bLight = ptLight[ptPart->bRow + 1][ptPart->bColumn + 1].bLight;
 				}
 				else
 				{
 					ptCell = (D2GFXLIGHT (*)[8])&ptLight[ptPart->bRow][ptPart->bColumn];
-					nLight10 = ptCell[1][0].nLight;
-					pt = &ptCell[1][1];
-					nLight11 = pt->nLight;
-					pt++;
-					nLight12 = pt[0].nLight;
-					nLight13 = pt[1].nLight;
-					nLight20 = ptCell[2][0].nLight;
-					pt = &ptCell[2][1];
-					nLight21 = pt->nLight;
-					pt++;
-					nLight22 = pt[0].nLight;
-					nLight23 = pt[1].nLight;
+					nLight10 = ptCell[1][0].bLight;
+					nLight11 = ptCell[1][1].bLight;
+					nLight12 = ptCell[1][2].bLight;
+					nLight13 = ptCell[1][3].bLight;
+					nLight20 = ptCell[2][0].bLight;
+					nLight21 = ptCell[2][1].bLight;
+					nLight22 = ptCell[2][2].bLight;
+					nLight23 = ptCell[2][3].bLight;
 					nDiff1 = Abs(nLight12 - nLight11);
 					nDiff2 = Abs(nLight21 - nLight11);
 					nDiff3 = Abs(nLight22 - nLight12);
@@ -984,12 +980,10 @@ void __fastcall CmnSubtileDrawTile(D2GFXTILE *ptTile, int nX, int nY, D2GFXLIGHT
 					}
 					else
 					{
-						pt = &ptCell[0][1];
-						nLight01 = pt[0].nLight;
-						nLight02 = pt[1].nLight;
-						pt = &ptCell[3][1];
-						nLight31 = pt[0].nLight;
-						nLight32 = pt[1].nLight;
+						nLight01 = ptCell[0][1].bLight;
+						nLight02 = ptCell[0][2].bLight;
+						nLight31 = ptCell[3][1].bLight;
+						nLight32 = ptCell[3][2].bLight;
 						anCorner[0] = (nLight10 + nLight11 + nLight20 + nLight21) >> 2;
 						anCorner[1] = (nLight11 + nLight12 + nLight02 + nLight01) >> 2;
 						anCorner[2] = (nLight12 + nLight13 + nLight21 + nLight23) >> 2;

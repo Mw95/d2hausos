@@ -15,7 +15,7 @@
 #endif
 
 #define MAX_CHILDREN 32
-#define NUM_CONTROLS 157
+#define NUM_CONTROLS 156
 #define NUM_LOBBY_CONTROLS 17
 #define NUM_LOBBY_BUTTONS 11
 #define NUM_HISTORY 10
@@ -97,9 +97,11 @@ BOOL __fastcall ChatDlgOkBox(const WORD *pwszText, PFNCHATDONE pfnDone);
 BOOL __fastcall ChatDlgShowNames(BOOL fShow);
 BOOL __fastcall ChatDlgResetLobbyButtons(void);
 BOOL __fastcall ChatDlgCancelQueue(void);
-void __fastcall ChatDlgShowAccountLadder(const char *pszAccount, BOOL fHardcore);
+void __fastcall ChatDlgShowAccountLadder(const char *pszAccount, BOOL fHardcore, BOOL fExpansion);
 void __fastcall ChatDlgCreateHardcoreLadder(void);
 void __fastcall ChatDlgCreateStandardLadder(void);
+void __fastcall ChatDlgCreateExpansionLadder(void);
+void __fastcall ChatDlgCreateExpansionHardcoreLadder(void);
 const char *__fastcall ChatDlgGetAccountName(const char *pszName);
 void __fastcall ChatDlgGetCharName(const char *pszName, char *pszChar);
 extern BOOL gfOpenBattleNet;
@@ -112,7 +114,6 @@ BOOL __fastcall ChatDlgCreateGame(D2MCPGAMECREATE *ptGame, const char *pszServer
 BOOL __fastcall ChatDlgJoinGame(WORD wGameId, const char *pszName, const char *pszPassword, const char *pszServerIp);
 int __fastcall ChatDlgRun(INIT_PARAMS *ptParams);
 BOOL __fastcall ChatDlgAddLine(const WORD *pwszText, DWORD dwColor);
-BOOL __fastcall ChatDlgAddLineTwin(const WORD *pwszText, DWORD dwColor);
 BOOL __fastcall ChatDlgSetTitle(const WORD *pwszText);
 BOOL __stdcall ChatDlgOnLeave(DWORD dwArg);
 BOOL __stdcall ChatDlgChatEnter(const WORD *pwszText);
@@ -200,8 +201,8 @@ BOOL __stdcall GateOnColumn(_PARAMS *ptMsg);
 BOOL __stdcall GateOnNormal(_PARAMS *ptMsg);
 BOOL __stdcall GateOnNightmare(_PARAMS *ptMsg);
 BOOL __stdcall GateOnHell(_PARAMS *ptMsg);
-void __fastcall GateShowMyProfile(const char *pszCharName, BOOL fHardcore);
-void __fastcall GateShowProfile(const char *pszName, const char *pszCharName, BOOL fHardcore);
+void __fastcall GateShowMyProfile(const char *pszCharName, BOOL fHardcore, BOOL fExpansion);
+void __fastcall GateShowProfile(const char *pszName, const char *pszCharName, BOOL fHardcore, BOOL fExpansion);
 void __fastcall GateGetProfileCharName(char *pszDest);
 void __fastcall GateClosePanel(void);
 BOOL __stdcall GateOnPanelCancel(_PARAMS *ptMsg);

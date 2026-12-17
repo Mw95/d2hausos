@@ -1,5 +1,5 @@
 #define _WIN32_WINNT 1024
-#define D2_THIS_FILE "C:\\D2\\3rdParty\\STORM\\SOURCE\\SFILE.CPP"
+#define D2_THIS_FILE "D:\\D2\\3rdParty\\STORM\\SOURCE\\SFILE.CPP"
 #define CINTERFACE
 #define DIRECTSOUND_VERSION 768
 #include "Storm.h"
@@ -1363,9 +1363,7 @@ void __fastcall SFileAudioStreamPump(void)
 			ptStream->ptFile->dwPosition = ptStream->dwDataOffset + ptStream->dwStartOffset;
 			if (sgdwStormOption4)
 			{
-				dwDone = *(volatile DWORD *)&sgdwFileStreamBytes;
-				if (dwDone >= dwTotal)
-					dwDone = dwTotal;
+				dwDone = sgdwFileStreamBytes < dwTotal ? sgdwFileStreamBytes : dwTotal;
 				dwEnd = (ptStream->ptFile->dwPosition + dwDone)
 					& (ptStream->ptFile->ptArchive->dwSectorSize - 1);
 				if (dwEnd && dwEnd < dwDone)
@@ -2885,7 +2883,7 @@ BOOL __stdcall SFileUnloadFile(void *pBuffer)
 	VALIDATEBEGIN;
 	VALIDATE(pBuffer);
 	VALIDATEEND;
-#line 4520
+#line 4516
 	SMemFree(pBuffer, D2_THIS_FILE, __LINE__, 0);
 	return TRUE;
 }

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\Draw\\dWall.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\Draw\\dWall.cpp"
 #include "D2Client.h"
 #define D2UNITINFO		D2CMPUNITINFO_
 #define D2CELCONTEXT	D2CMPCELCONTEXT_
@@ -93,8 +93,7 @@ void __fastcall DWallDrawCover(void)
 {
 	DWORD dwTick;
 	DWORD dwLeft;
-	int nLeft, nRight;
-	int nSplit;
+	int nLeft, nRight, nBottom;
 
 	if (!sgdwCoverEndTick)
 		return;
@@ -106,13 +105,18 @@ void __fastcall DWallDrawCover(void)
 	}
 	dwLeft = sgdwCoverEndTick - dwTick;
 	nLeft = 0;
-	nRight = 640;
-	nSplit = ScrollGetSplit();
-	if (nSplit == -160)
-		nRight = 320;
-	else if (nSplit == 160)
-		nLeft = 320;
-	D2gfxScaleFillSpanSelect(nLeft, 0, nRight, 433, 0, (int)((dwLeft << 8) - dwLeft) / 500);
+	nRight = gnScreenWidth;
+	nBottom = gnScreenHeight - 47;
+	switch (ScrollGetSplit())
+	{
+	case 1:
+		nRight -= gnScreenWidth / 2;
+		break;
+	case 2:
+		nLeft = gnScreenWidth / 2;
+		break;
+	}
+	D2gfxScaleFillSpanSelect(nLeft, 0, nRight, nBottom, 0, (int)((dwLeft << 8) - dwLeft) / 500);
 }
 
 void __fastcall DWallStopCover(void)
@@ -196,12 +200,12 @@ static void __fastcall DWallDrawCellWalls(VIEWCELL *ptCell, BOOL fOnlyDrawShadow
 	nDisplay = ClientDisplayGetType();
 	dwTick = GetTickCount();
 	fFade = nDisplay >= 4;
-#line 244
+#line 243
 	D2ASSERT(fOnlyDrawShadowLayer == 0 || fOnlyDrawShadowLayer == 1);
 	for (ptNode = ptCell->ptWallNodes; ptNode; ptNode = ptNode->ptNext)
 	{
 		ptTile = (DRLGTILE *)ptNode->pTileOrUnit;
-#line 250
+#line 249
 		D2ASSERT(ptTile->eTileType!= BASE_ROOF);
 		if (ptTile->dwFadeFlags & 2)
 		{

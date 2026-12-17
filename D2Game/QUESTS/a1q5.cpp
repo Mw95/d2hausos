@@ -1,5 +1,5 @@
 #include "../D2game.h"
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\QUESTS\\a1q5.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\a1q5.cpp"
 #include "D2Macros.h"
 #include "../GAME/Clients.h"
 #include "../GAME/Event.h"
@@ -12,7 +12,7 @@
 #include "../UNIT/Party.h"
 #include "../UNIT/SUnit.h"
 #include "../SKILLS/Skills.h"
-typedef int A1Q5PAD01; typedef int A1Q5PAD02; typedef int A1Q5PAD03; typedef int A1Q5PAD04; typedef int A1Q5PAD05; typedef int A1Q5PAD06; typedef int A1Q5PAD07; typedef int A1Q5PAD08;
+
 #define A1Q5_CODE_GOLD		543452263
 
 static QUESTNPCTABLE sgtA1Q5Npcs[5] =
@@ -25,7 +25,7 @@ static QUESTNPCTABLE sgtA1Q5Npcs[5] =
 		{ 154, 144, { 0, 0 }, 0 }, { 148, 143, { 0, 0 }, 0 }, { 147, 142, { 0, 0 }, 0 } }, 6 },
 	{ { { 150, 140, { 0, 0 }, 2 }, { 155, 141, { 0, 0 }, 2 }, { 265, 145, { 0, 0 }, 2 },
 		{ 154, 144, { 0, 0 }, 2 }, { 148, 143, { 0, 0 }, 2 }, { 147, 142, { 0, 0 }, 2 } }, 6 },
-	{ { { 410, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
 };
 
 static int sgnA1Q5NpcTable[6] = { -1, -1, 0, 1, 2, 3 };
@@ -37,7 +37,7 @@ void __fastcall A1Q4SetCainArrived(GAME *ptGame, UNIT *hUnit);
 int __fastcall A1Q5OperateObject(OBJOPERATE *pObjectParam);
 BOOL __fastcall A1Q5SendStatus(GAME *ptGame, UNIT *hUnit, void *pArg);
 BOOL __fastcall A1Q5UpdatePlayer(GAME *ptGame, UNIT *hUnit, void *pArg);
-BYTE __fastcall A1Q5Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord);
+BYTE __fastcall A1Q5Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused);
 void __fastcall A1Q5PartyCredit(GAME *ptGame, UNIT *hUnit, void *pArg);
 void __fastcall A1Q5SpawnMonster(QUEST *pQuest, A1Q5RECORD *pQuestRecord);
 void __fastcall A1Q5NpcMessage(QUEST *pQuestInfo, QUESTPARAM *pqParam);
@@ -175,7 +175,7 @@ void __fastcall A1Q4OperateDrop(QUEST *pQuest  , UNIT *hObject )
 	if (!pQuestRecord->nWirtDropsLeft)
 		return;
 	nLevel = 0;
-	if (!ITEMSDropFromUnit(pQuest->ptGame, hObject, 2, &nLevel, NULL, 57, FALSE))
+	if (!ITEMSDropFromUnit(pQuest->ptGame, hObject, 2, &nLevel, NULL, 91, FALSE))
 		return;
 	if (--pQuestRecord->nWirtDropsLeft > 0)
 		EventAdd(pQuest->ptGame, hObject, 7, pQuest->ptGame->nFrame + 10);
@@ -255,7 +255,7 @@ BOOL __fastcall A1Q5UpdatePlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-BYTE __fastcall A1Q5Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer  , void *pPlayerRecord)
+BYTE __fastcall A1Q5Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer  , void *pPlayerRecord, DWORD dwUnused)
 {
 	A1Q5RECORD *pQuestRecord;
 	int i;
@@ -598,7 +598,7 @@ void __fastcall A1Q5ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 				SUnitIterate(pQuest->ptGame, 0, NULL, A1Q5UpdatePlayer);
 				return;
 			}
-			if (pQuest->bState == 3 && pQuest->bStatus == 1)
+			if (pQuest->bState <= 3 && pQuest->bStatus == 1)
 			{
 				pQuest->bStatusFlags = 0;
 				QuestsSetStatus(pQuest, 4, NULL, A1Q5SendStatus, TRUE);
@@ -677,7 +677,7 @@ static __inline void A1Q5CreditKeptI(GAME *ptGame, int eFilter, QUESTPLAYERS *pP
 			continue;
 		D2CommonQuestRecordSetBit(pRecord, eFilter, 13);
 		D2CommonQuestRecordSetBit(pRecord, eFilter, 0);
-		SUnitSetEvent(hPlayer, 35, hPlayer);
+		SUnitSetEvent(hPlayer, 36, hPlayer);
 	}
 }
 
@@ -763,7 +763,7 @@ BOOL __fastcall A1Q5CreditFinish(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	D2CommonQuestRecordSetBit(pRecord, 5, 13);
 	D2CommonQuestRecordSetBit(pRecord, 5, 0);
 	D2CommonQuestRecordClearBit(pRecord, 5, 1);
-	SUnitSetEvent(hUnit, 35, hUnit);
+	SUnitSetEvent(hUnit, 36, hUnit);
 	pQuest = QuestsFind(ptGame, 5);
 	if (!pQuest)
 		return FALSE;

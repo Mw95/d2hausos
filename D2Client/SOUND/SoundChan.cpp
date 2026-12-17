@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\Sound\\SoundChan.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\Sound\\SoundChan.cpp"
 #include "../D2Client.h"
 #include "D2Macros.h"
 
@@ -231,7 +231,7 @@ void __fastcall SoundChanUpdateSample(SOUNDCHANNEL *ptChannel)
 	if (sgnSoundInst1011ae60 != 100)
 	{
 		eSound = ptInst->nSound;
-		if (!(eSound >= 3554 && eSound <= 3586) && !(eSound >= 45 && eSound <= 64) && !(eSound >= 1 && eSound <= 13))
+		if (!(eSound >= 4656 && eSound <= 4697) && !(eSound >= 52 && eSound <= 71) && !(eSound >= 1 && eSound <= 15))
 			nVolume = sgnSoundInst1011ae60 * nVolume / 100;
 	}
 	if (sgnSoundInst1011ae64 != 100 && !ptHeader->Solo)
@@ -380,7 +380,7 @@ DWORD __fastcall SoundChanGetMixer(void)
 
 void __fastcall SoundChanInit(void)
 {
-	if (!SoundChanRecreateForMixer(D2SoundGetSoundMixer()))
+	if (!SoundChanRecreateForMixer(SoundChanGetMixer()))
 		SoundChanRecreateForMixer(0);
 }
 
@@ -427,7 +427,7 @@ BOOL __cdecl SoundChanTestMixer3D(void)
 
 	if (!sgfSoundChannelsActive)
 		return FALSE;
-	dwMixer = D2SoundGetSoundMixer();
+	dwMixer = SoundChanGetMixer();
 	if (dwMixer == 1 || dwMixer == 2)
 		return TRUE;
 	return FALSE;
@@ -437,7 +437,7 @@ BOOL __fastcall SoundChanTestMixerEax(void)
 {
 	if (!sgfSoundChannelsActive)
 		return FALSE;
-	return D2SoundGetSoundMixer() == 2;
+	return SoundChanGetMixer() == 2;
 }
 
 BOOL __fastcall SoundChanToggle3D(void)
@@ -449,7 +449,7 @@ BOOL __fastcall SoundChanToggle3D(void)
 	if (!sgfSoundChannelsActive || sglSoundChanLock)
 		return FALSE;
 	InterlockedIncrement(&sglSoundChanLock);
-	dwMixer = D2SoundGetSoundMixer();
+	dwMixer = SoundChanGetMixer();
 	nMixer = dwMixer == 0;
 	D2SoundSmpFadeOutMaster(180);
 	fDone = SoundChanRecreateForMixer(nMixer);
@@ -469,7 +469,7 @@ BOOL __fastcall SoundChanToggleEax(void)
 	if (!sgfSoundChannelsActive || sglSoundChanLock)
 		return FALSE;
 	InterlockedIncrement(&sglSoundChanLock);
-	dwMixer = D2SoundGetSoundMixer();
+	dwMixer = SoundChanGetMixer();
 	nMixer = (dwMixer != 2) + 1;
 	D2SoundSmpFadeOutMaster(180);
 	fDone = SoundChanRecreateForMixer(nMixer);

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\QUESTS\\a2q8.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\a2q8.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../PLAYER/PlrIntro.h"
@@ -9,14 +9,14 @@
 static QUESTNPCTABLE sgtA2Q8Npcs[2] =
 {
 	{ { { 378, 303, { 0, 0 }, 1 } }, 1 },
-	{ { { 410, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
 };
 
 void __fastcall A2Q8NpcMessage(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall A2Q8Talk(QUEST *pQuest, QUESTPARAM *pqParam);
-BYTE __fastcall A2Q8Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord);
+BYTE __fastcall A2Q8Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused);
 
-BYTE __fastcall A2Q7Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord)
+BYTE __fastcall A2Q7Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	void *pRecord;
 	GAME *ptGame;
@@ -97,7 +97,7 @@ void __fastcall A2Q8Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 	QuestsNpcTable(pQuest, (void *)pqParam->field_14, 378, 0);
 }
 
-BYTE __fastcall A2Q8Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord)
+BYTE __fastcall A2Q8Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	void *pRecord;
 	QUEST *pQuest13;

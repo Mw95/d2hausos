@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Direct3D\\Src\\d3dWall.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Direct3D\\Src\\d3dWall.cpp"
 #include "d3dCaches.h"
 #include "StormImports.h"
 #include "D2Direct3DImports.h"
@@ -6,10 +6,13 @@
 
 #define NUMBER_OF_SUPPORTED_TILE_TYPES	10
 
+extern int PLACEHOLDER_WallCounterPad00; extern int PLACEHOLDER_WallCounterPad01; extern int PLACEHOLDER_WallCounterPad02; extern int PLACEHOLDER_WallCounterPad03; extern int PLACEHOLDER_WallCounterPad04; extern int PLACEHOLDER_WallCounterPad05; extern int PLACEHOLDER_WallCounterPad06; extern int PLACEHOLDER_WallCounterPad07;
+extern int PLACEHOLDER_WallCounterPad08; extern int PLACEHOLDER_WallCounterPad09; extern int PLACEHOLDER_WallCounterPad10; extern int PLACEHOLDER_WallCounterPad11; extern int PLACEHOLDER_WallCounterPad12; extern int PLACEHOLDER_WallCounterPad13; extern int PLACEHOLDER_WallCounterPad14; extern int PLACEHOLDER_WallCounterPad15;
+extern int PLACEHOLDER_WallCounterPad16; extern int PLACEHOLDER_WallCounterPad17; extern int PLACEHOLDER_WallCounterPad18; extern int PLACEHOLDER_WallCounterPad19; extern int PLACEHOLDER_WallCounterPad20; extern int PLACEHOLDER_WallCounterPad21; extern int PLACEHOLDER_WallCounterPad22; extern int PLACEHOLDER_WallCounterPad23;
+extern int PLACEHOLDER_WallCounterPad24; extern int PLACEHOLDER_WallCounterPad25; extern int PLACEHOLDER_WallCounterPad26; extern int PLACEHOLDER_WallCounterPad27; extern int PLACEHOLDER_WallCounterPad28; extern int PLACEHOLDER_WallCounterPad29; extern int PLACEHOLDER_WallCounterPad30;
 static D3DTLVERTEX sgatWallGrid[15] = { 0 };
 static D3DTLVERTEX sgatWallQuad[4] = { 0 };
-static WORD sgawWallStrip0[10] = { 0, 1, 3, 4, 6, 7, 9, 10, 12, 13 };
-static WORD sgawWallStrip1[10] = { 1, 2, 4, 5, 7, 8, 10, 11, 13, 14 };
+static WORD sgawWallStrip[22] = { 0, 1, 3, 4, 6, 7, 9, 10, 12, 13, 13, 1, 1, 2, 4, 5, 7, 8, 10, 11, 13, 14 };
 struct D3DWALLCORNER
 {
  	int			nX;
@@ -27,7 +30,7 @@ static D3DWALLCORNER sgatWallCorner[NUMBER_OF_SUPPORTED_TILE_TYPES][6] =
 	{ { 5, 10, 40 }, { 5, 8, 24 }, { 5, 6, 8 }, { 5, 4, -8 }, { 5, 2, -24 }, { 5, 0, -40 } },
 	{ { 0, 5, -40 }, { 2, 5, -24 }, { 4, 5, -8 }, { 6, 5, 8 }, { 8, 5, 24 }, { 10, 5, 40 } },
 	{ { 0, 5, -40 }, { 2, 5, -24 }, { 4, 5, -8 }, { 5, 4, -8 }, { 5, 2, -24 }, { 5, 0, -40 } },
-	{ { 5, 10, 40 }, { 5, 8, 24 }, { 5, 6, 8 }, { 6, 5, 8 }, { 8, 5, 24 }, { 10, 5, 40 } },
+	{ { 0, 5, -40 }, { 2, 5, -24 }, { 4, 5, -8 }, { 5, 4, -8 }, { 5, 2, -24 }, { 5, 0, -40 } },
 };
 
 void WINAPI D3DWallStartup(void)
@@ -95,17 +98,19 @@ static inline void D3DWallPlaceQuad(int nLeft, int nTop, int nRight, int nBottom
 	sgatWallQuad[3].flY = (float)nTop;
 }
 
-static inline BOOL D3DWallOnScreen(const D3DTLVERTEX *ptVertex, float fLeft, int nRight)
+static inline BOOL D3DWallOnScreen(const D3DTLVERTEX *ptVertex, const RECT *prClip)
 {
-	return ptVertex->flX >= fLeft && nRight > ptVertex->flX && ptVertex->flY >= 0.0f
-		&& ptVertex->flY < 433.0f;
+	if (ptVertex->flX >= (float)prClip->left && ptVertex->flX < (float)prClip->right && ptVertex->flY >= (float)prClip->top && ptVertex->flY < (float)prClip->bottom)
+		return TRUE;
+	return FALSE;
 }
+
+static void __fastcall D3DWallGetClip(int nBoundary, BOOL fPerspective, RECT *prClip, int *pnXScrollOffset);
 
 BOOL __fastcall D3DWallDrawFlat(D3DTILE *pTile, int nX, int nY, BYTE bLight, BYTE bAlpha, int nBoundary)
 {
 	BOOL fDrawn;
-	int nLeft;
-	int nRight;
+	RECT tClip;
 	int nPartX;
 	int nPartY;
 	int nPartRight;
@@ -113,18 +118,13 @@ BOOL __fastcall D3DWallDrawFlat(D3DTILE *pTile, int nX, int nY, BYTE bLight, BYT
 	int i;
 
 	fDrawn = FALSE;
-	nLeft = -32;
-	nRight = 640;
-	if (nBoundary == -160)
-		nRight = 320;
-	else if (nBoundary == 160)
-		nLeft = 288;
+	D3DWallGetClip(nBoundary, FALSE, &tClip, NULL);
 	nY += 32;
 	for (i = 0; i < pTile->nCompCount; i++)
 	{
 		nPartX = pTile->ptCompArray[i].sOffsetX + nX;
 		nPartY = pTile->ptCompArray[i].sOffsetY + nY;
-		if (nPartX < nLeft || nPartX >= nRight || nPartY < 0 || nPartY >= 465)
+		if (nPartX < tClip.left || nPartX >= tClip.right || nPartY < tClip.top || nPartY >= tClip.bottom)
 			continue;
 		fDrawn = TRUE;
 		nPartRight = nPartX + 32;
@@ -140,13 +140,55 @@ BOOL __fastcall D3DWallDrawFlat(D3DTILE *pTile, int nX, int nY, BYTE bLight, BYT
 	return fDrawn;
 }
 
+static void __fastcall D3DWallGetClip(int nBoundary, BOOL fPerspective, RECT *prClip, int *pnXScrollOffset)
+{
+	int nOffset;
+
+#line 83
+	D2ASSERT(prClip);
+	prClip->left = 0;
+	prClip->right = gnScreenWidth;
+	prClip->top = 0;
+	prClip->bottom = gnScreenHeight - 47;
+	if (!fPerspective)
+	{
+		prClip->left = -32;
+		prClip->bottom += 32;
+		switch (nBoundary)
+		{
+		case 1:
+			prClip->right -= gnScreenWidth / 2;
+			break;
+		case 2:
+			prClip->left = gnScreenWidth / 2 - 32;
+			break;
+		}
+	}
+	else
+	{
+#line 105
+		D2ASSERT(pnXScrollOffset);
+		nOffset = gnScreenWidth / 4;
+		switch (nBoundary)
+		{
+		case 1:
+			*pnXScrollOffset = -nOffset;
+			prClip->right -= nOffset;
+			prClip->left += nOffset;
+			break;
+		case 2:
+			*pnXScrollOffset = nOffset;
+			prClip->right -= nOffset;
+			prClip->left += nOffset;
+			break;
+		}
+	}
+}
+
 BOOL __fastcall D3DWallDrawFlatPerspective(D3DTILE *pTile, int nX, int nY, BYTE bLight, BYTE bAlpha, int nBoundary)
 {
 	BOOL fDrawn;
-	float fLeft;
-	float fShift;
-	int nLeft;
-	int nRight;
+	RECT tClip;
 	int nShift;
 	int nColumn;
 	int nRow;
@@ -161,18 +203,8 @@ BOOL __fastcall D3DWallDrawFlatPerspective(D3DTILE *pTile, int nX, int nY, BYTE 
 	int j;
 
 	fDrawn = FALSE;
-	nLeft = 0;
-	nRight = 640;
 	nShift = 0;
-	if (nBoundary == -160)
-		nShift = -160;
-	else if (nBoundary == 160)
-		nShift = 160;
-	if (nBoundary == -160 || nBoundary == 160)
-	{
-		nRight = 480;
-		nLeft = 160;
-	}
+	D3DWallGetClip(nBoundary, TRUE, &tClip, &nShift);
 	nX <<= 13;
 	nY <<= 13;
 	for (i = 0; i < pTile->nCompCount; i++)
@@ -194,11 +226,9 @@ BOOL __fastcall D3DWallDrawFlatPerspective(D3DTILE *pTile, int nX, int nY, BYTE 
 		D3DPerspectiveProject(nWorldX + nX + 65536, nWorldY + nY - 65536, 0, &nScreenX, &nScreenY);
 		sgatWallGrid[2].flX = (float)nScreenX;
 		sgatWallGrid[2].flY = (float)nScreenY;
-		fLeft = (float)nLeft;
-		if (!D3DWallOnScreen(&sgatWallGrid[0], fLeft, nRight) && !D3DWallOnScreen(&sgatWallGrid[12], fLeft, nRight) && !D3DWallOnScreen(&sgatWallGrid[14], fLeft, nRight) && !D3DWallOnScreen(&sgatWallGrid[2], fLeft, nRight))
+		if (!D3DWallOnScreen(&sgatWallGrid[0], &tClip) && !D3DWallOnScreen(&sgatWallGrid[12], &tClip) && !D3DWallOnScreen(&sgatWallGrid[14], &tClip) && !D3DWallOnScreen(&sgatWallGrid[2], &tClip))
 			continue;
 		D3DBindTileComp(&pTile->ptCompArray[i]);
-		fShift = (float)nShift;
 		for (nLine = 0; nLine < 5; nLine++)
 		{
 			nPointX = nWorldX + nX + nLine * 32768;
@@ -207,15 +237,21 @@ BOOL __fastcall D3DWallDrawFlatPerspective(D3DTILE *pTile, int nX, int nY, BYTE 
 			{
 				D3DPerspectiveProject(nPointX, nPointY, 0, &nScreenX, &nScreenY);
 				sgatWallGrid[nLine * 3 + j].flY = (float)nScreenY;
-				sgatWallGrid[nLine * 3 + j].flX = (float)nScreenX + fShift;
+				sgatWallGrid[nLine * 3 + j].flX = (float)nScreenX + (float)nShift;
 				D3DSetVertexLightRGB(&sgatWallGrid[nLine * 3 + j], bLight, bAlpha);
 			}
 		}
-		glpDevice->lpVtbl->field_74(glpDevice, 5, 452, sgatWallGrid, 15, sgawWallStrip0, 10, 28);
-		glpDevice->lpVtbl->field_74(glpDevice, 5, 452, sgatWallGrid, 15, sgawWallStrip1, 10, 28);
+		glpDevice->lpVtbl->field_74(glpDevice, 5, 452, sgatWallGrid, 15, sgawWallStrip, 22, 28);
 		fDrawn = TRUE;
 	}
 	return fDrawn;
+}
+
+static inline BOOL D3DWallLoadTile(D3DTILE *pTile)
+{
+	if (D2CMPTileCacheLoadTile(pTile, 1, 0))
+		return TRUE;
+	return FALSE;
 }
 
 BOOL __fastcall D3DDrawWallLight(D3DTILE *pTile, int nX, int nY, BYTE bLight, int nBoundary)
@@ -247,8 +283,7 @@ static inline BOOL D3DWallDrawLit(D3DTILE *pTile, int nX, int nY, const DWORD *p
 	BOOL fDrawn;
 	DWORD dwLeft;
 	DWORD dwRight;
-	int nLeft;
-	int nRight;
+	RECT tClip;
 	int nPartX;
 	int nPartY;
 	int nPartRight;
@@ -256,18 +291,13 @@ static inline BOOL D3DWallDrawLit(D3DTILE *pTile, int nX, int nY, const DWORD *p
 	int i;
 
 	fDrawn = FALSE;
-	nLeft = -32;
-	nRight = 640;
-	if (nBoundary == -160)
-		nRight -= nRight / 2;
-	else if (nBoundary == 160)
-		nLeft += nRight / 2;
+	D3DWallGetClip(nBoundary, FALSE, &tClip, NULL);
 	nY += 32;
 	for (i = 0; i < pTile->nCompCount; i++)
 	{
 		nPartX = pTile->ptCompArray[i].sOffsetX + nX;
 		nPartY = pTile->ptCompArray[i].sOffsetY + nY;
-		if (nPartX < nLeft || nPartX >= nRight || nPartY < 0 || nPartY >= 465)
+		if (nPartX < tClip.left || nPartX >= tClip.right || nPartY < tClip.top || nPartY >= tClip.bottom)
 			continue;
 		dwLeft = pdwLight[pTile->ptCompArray[i].sOffsetX >> 5];
 		dwRight = pdwLight[(pTile->ptCompArray[i].sOffsetX >> 5) + 1];
@@ -292,7 +322,7 @@ BOOL __fastcall D3DDrawWallLit(D3DTILE *pTile, int nX, int nY, const DWORD *pdwL
 	BOOL fDrawn;
 
 	fDrawn = FALSE;
-	if (D2CMPTileCacheLoadTile(pTile, 1, 0))
+	if (D3DWallLoadTile(pTile))
 	{
 		D3DSetBlendMode(1);
 		if (bAlpha == 255) D3DSetAlphaMode(1); else D3DSetAlphaMode(4);
@@ -311,14 +341,14 @@ static BOOL __fastcall D3DWallDrawLitPerspective(D3DTILE *pTile, int nX, int nY,
 	DWORD dwLeft;
 	DWORD dwRight;
 	BOOL fDrawn;
-	float fLeft;
-	float fShift;
 	int nType;
 	int nOffsetX;
-	int nLeft;
-	int nRight;
+	RECT tClip;
 	int nShift;
+	D3DTILECOMP *ptComp;
 	int nPartY;
+	const D3DWALLCORNER *ptLeft;
+	const D3DWALLCORNER *ptRight;
 	int nLeftX;
 	int nLeftY;
 	int nLeftZ;
@@ -336,35 +366,28 @@ static BOOL __fastcall D3DWallDrawLitPerspective(D3DTILE *pTile, int nX, int nY,
 	int j;
 
 	fDrawn = FALSE;
-	nLeft = 0;
-	nRight = 640;
 	nShift = 0;
-	if (nBoundary == -160)
-		nShift = -160;
-	else if (nBoundary == 160)
-		nShift = 160;
-	if (nBoundary == -160 || nBoundary == 160)
-	{
-		nRight -= 160;
-		nLeft += 160;
-	}
+	D3DWallGetClip(nBoundary, TRUE, &tClip, &nShift);
 	nX <<= 13;
 	nY <<= 13;
 	nType = pTile->nType;
-#line 530
+#line 531
 	D2ASSERT(nType >= 0 && nType <NUMBER_OF_SUPPORTED_TILE_TYPES);
 	for (i = 0; i < pTile->nCompCount; i++)
 	{
 		nOffsetX = pTile->ptCompArray[i].sOffsetX >> 5;
-		nPartY = pTile->ptCompArray[i].sOffsetY;
-#line 538
+		ptComp = &pTile->ptCompArray[i];
+		nPartY = ptComp->sOffsetY;
+#line 539
 		D2ASSERT(nOffsetX >= 0 && nOffsetX < 5);
-		nLeftX = sgatWallCorner[nType][nOffsetX].nX + nX;
-		nLeftY = sgatWallCorner[nType][nOffsetX].nY + nY;
-		nLeftZ = sgatWallCorner[nType][nOffsetX].nHeight - nPartY;
-		nRightX = sgatWallCorner[nType][nOffsetX + 1].nX + nX;
-		nRightY = sgatWallCorner[nType][nOffsetX + 1].nY + nY;
-		nRightZ = sgatWallCorner[nType][nOffsetX + 1].nHeight - nPartY;
+		ptLeft = &sgatWallCorner[nType][nOffsetX];
+		ptRight = &sgatWallCorner[nType][nOffsetX + 1];
+		nLeftX = ptLeft->nX + nX;
+		nLeftY = ptLeft->nY + nY;
+		nLeftZ = ptLeft->nHeight - nPartY;
+		nRightX = ptRight->nX + nX;
+		nRightY = ptRight->nY + nY;
+		nRightZ = ptRight->nHeight - nPartY;
 		D3DPerspectiveProject(nLeftX, nLeftY, nLeftZ, &nScreenX, &nScreenY);
 		sgatWallGrid[0].flX = (float)nScreenX;
 		sgatWallGrid[0].flY = (float)nScreenY;
@@ -377,8 +400,7 @@ static BOOL __fastcall D3DWallDrawLitPerspective(D3DTILE *pTile, int nX, int nY,
 		D3DPerspectiveProject(nRightX, nRightY, nRightZ, &nScreenX, &nScreenY);
 		sgatWallGrid[2].flX = (float)nScreenX;
 		sgatWallGrid[2].flY = (float)nScreenY;
-		fLeft = (float)nLeft;
-		if (!D3DWallOnScreen(&sgatWallGrid[0], fLeft, nRight) && !D3DWallOnScreen(&sgatWallGrid[12], fLeft, nRight) && !D3DWallOnScreen(&sgatWallGrid[14], fLeft, nRight) && !D3DWallOnScreen(&sgatWallGrid[2], fLeft, nRight))
+		if (!D3DWallOnScreen(&sgatWallGrid[0], &tClip) && !D3DWallOnScreen(&sgatWallGrid[12], &tClip) && !D3DWallOnScreen(&sgatWallGrid[14], &tClip) && !D3DWallOnScreen(&sgatWallGrid[2], &tClip))
 			continue;
 		nMidY = (nRightY + nLeftY) >> 1;
 		nMidZ = (nLeftZ + nRightZ) >> 1;
@@ -392,7 +414,6 @@ static BOOL __fastcall D3DWallDrawLitPerspective(D3DTILE *pTile, int nX, int nY,
 		adwColor[1] = (adwColor[1] << 8) + (BYTE)(((BYTE)(dwRight >> 8) + (BYTE)(dwLeft >> 8)) >> 1);
 		adwColor[1] = (adwColor[1] << 8) + (BYTE)(((BYTE)dwRight + (BYTE)dwLeft) >> 1);
 		D3DBindTileComp(&pTile->ptCompArray[i]);
-		fShift = (float)nShift;
 		for (nStep = 0; nStep < 5; nStep++)
 		{
 			nDrop = nStep << 3;
@@ -410,12 +431,11 @@ static BOOL __fastcall D3DWallDrawLitPerspective(D3DTILE *pTile, int nX, int nY,
 			sgatWallGrid[nStep * 3 + 1].flY = (float)nScreenY;
 			for (j = 0; j < 3; j++)
 			{
-				sgatWallGrid[nStep * 3 + j].flX = fShift + sgatWallGrid[nStep * 3 + j].flX;
+				sgatWallGrid[nStep * 3 + j].flX = (float)nShift + sgatWallGrid[nStep * 3 + j].flX;
 				D3DSetVertexLight(&sgatWallGrid[nStep * 3 + j], adwColor[j], bAlpha);
 			}
 		}
-		glpDevice->lpVtbl->field_74(glpDevice, 5, 452, sgatWallGrid, 15, sgawWallStrip0, 10, 28);
-		glpDevice->lpVtbl->field_74(glpDevice, 5, 452, sgatWallGrid, 15, sgawWallStrip1, 10, 28);
+		glpDevice->lpVtbl->field_74(glpDevice, 5, 452, sgatWallGrid, 15, sgawWallStrip, 22, 28);
 		fDrawn = TRUE;
 	}
 	return fDrawn;
@@ -426,7 +446,7 @@ BOOL __fastcall D3DDrawWallOpaque(D3DTILE *pTile, int nX, int nY, const DWORD *p
 	BOOL fDrawn;
 
 	fDrawn = FALSE;
-	if (D2CMPTileCacheLoadTile(pTile, 1, 0))
+	if (D3DWallLoadTile(pTile))
 	{
 		D3DSetBlendMode(1);
 		D3DSetAlphaMode(1);

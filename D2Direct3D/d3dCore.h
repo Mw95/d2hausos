@@ -183,7 +183,8 @@ struct D3DDEVICEVTBL
  	void		*unobserved_05c[5];
  	HRESULT		(__stdcall *field_70)(D3DDEVICE *ptThis, DWORD dwType, DWORD dwFormat, D3DTLVERTEX *ptVertices, DWORD dwCount, DWORD dwFlags);
  	HRESULT		(__stdcall *field_74)(D3DDEVICE *ptThis, DWORD dwType, DWORD dwFormat, D3DTLVERTEX *ptVertices, DWORD dwCount, const WORD *pwIndices, DWORD dwIndexCount, DWORD dwFlags);
- 	void		*unobserved_078[5];
+ 	void		*unobserved_078[4];
+ 	HRESULT		(__stdcall *field_88)(D3DDEVICE *ptThis, DWORD dwType, D3DVERTEXBUFFER *ptBuffer, DWORD dwStart, DWORD dwCount, DWORD dwFlags);
  	HRESULT		(__stdcall *field_8c)(D3DDEVICE *ptThis, DWORD dwType, D3DVERTEXBUFFER *ptBuffer, const WORD *pwIndices, DWORD dwIndexCount, DWORD dwFlags);
  	void		*unobserved_090[2];
  	HRESULT		(__stdcall *field_98)(D3DDEVICE *ptThis, DWORD dwStage, D3DTEXTURE *ptTexture);

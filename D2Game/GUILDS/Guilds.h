@@ -10,7 +10,7 @@ int __fastcall MonsterGetLifePercent(UNIT *hUnit);
 BOOL __fastcall UnitLineClear(UNIT *hUnit, UNIT *hTarget);
 BOOL __fastcall MonsterTestPrevModeGetHit(UNIT *hUnit);
 void __fastcall AiSetUnitRef(UNIT *hUnit, UNIT *hRef);
-void __fastcall MonsterScare(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwUnused, int nLength);
+void __fastcall MonsterScare(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwUnused, DWORD dwUnused2, int nLength);
 BOOL __fastcall MonsterCanBeAffected(UNIT *hUnit, int nKind);
 void __fastcall GuildsInit(GAME *ptGame);
 void __fastcall GuildsFree(GAME *ptGame);

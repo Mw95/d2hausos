@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\Waypoint\\Waypoint.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\Waypoint\\Waypoint.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
@@ -135,7 +135,7 @@ BOOL __stdcall WaypointFindLevelByIndex(WORD wIndex, DWORD *pdwOutLevelId)
 	if (wIndex >= 255)
 		return FALSE;
 
-	for (nLevelId = 1; nLevelId < 109; nLevelId++)
+	for (nLevelId = 1; nLevelId < 133; nLevelId++)
 	{
 		ptLevel = (PTLEVELDATAREC)D2CommonLvlTblsGetLevelData(nLevelId);
 		if ((WORD)ptLevel->Waypoint == wIndex)
@@ -153,7 +153,7 @@ BOOL __stdcall WaypointGetLevelIndex(int nLevelId, WORD *pwOut)
 	WORD wVal;
 
 	*pwOut = 255;
-	if (!(nLevelId >= 109)) {
+	if (!(nLevelId >= 133)) {
 
 		ptLevel = (PTLEVELDATAREC)D2CommonLvlTblsGetLevelData(nLevelId);
 		if (ptLevel == NULL)

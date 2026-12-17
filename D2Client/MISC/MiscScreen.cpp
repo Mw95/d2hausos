@@ -21,7 +21,7 @@ static void __stdcall ScreenOnClickCloseWindow(_PARAMS *ptMsg)
 
 BOOL __stdcall ScreenDrawEmptyFrame(DWORD dwCount)
 {
-	if (D2GfxBeginFrame())
+	if (D2GfxBeginFrame(TRUE, 0, 0, 0))
 	{
 		D2gfxScaleClearBackBuffer(0);
 		CursorDraw();

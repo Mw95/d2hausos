@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\Core\\MemoryPartitions.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\Core\\MemoryPartitions.cpp"
 #include "D2Client.h"
 #include "ErrorManager.h"
 #include "D2Macros.h"
@@ -26,10 +26,10 @@ void __fastcall MemInitCaches(DWORD dwArg, BOOL fArg)
 	DWORD dwCache;
 
 	pSysInfo = (ERRORMANAGERSYSINFO *)FogErrorManagerGetSysInfo();
-#line 48
+#line 52
 	D2ASSERT(pSysInfo != NULL);
 	dwPhysical = pSysInfo->dwTotalPhysMemory;
-	if (dwPhysical < 21483520)
+	if (dwPhysical < 27774976)
 	{
 		FogErrorManagerLog("This machine doesn't have enough physical memory (> %.2f MB) for minimal performance!", dwPhysical * (1.0f / 1048576.0f));
 		exit(-1);
@@ -41,8 +41,8 @@ void __fastcall MemInitCaches(DWORD dwArg, BOOL fArg)
 	dwRest = dwFree - dwSound;
 	if (fArg)
 	{
-		dwRest -= 4194304;
-		D2CMPTileCacheInit(dwArg, 4194304);
+		dwRest -= 10485760;
+		D2CMPTileCacheInit(dwArg, 10485760);
 	}
 	dwRest -= 2097152;
 	dwCache = dwRest / 3;

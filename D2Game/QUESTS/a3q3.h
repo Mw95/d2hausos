@@ -17,6 +17,6 @@ int __fastcall A3Q3OperateObject(OBJOPERATE *pObjectParam);
 BOOL __fastcall A3Q3GetSpot(GAME *ptGame, GAMECOORD *ptCoord);
 void __fastcall A3Q3OpenGate(GAME *ptGame);
 void __fastcall A3Q3InitGidbinnAltar(OBJINIT *ptInit);
-BYTE __fastcall A3Q4Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord);
+BYTE __fastcall A3Q4Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused);
 
 #endif

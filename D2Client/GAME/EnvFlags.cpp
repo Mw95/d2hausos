@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\GAME\\EnvFlags.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\GAME\\EnvFlags.cpp"
 #include "D2Client.h"
 
 DWORD sgdwEnvFlags = 4;
@@ -35,16 +35,19 @@ DWORD __fastcall EnvGetUnwrittenDword(void)
 	return sgdw100f644c;
 }
 
-DWORD __fastcall EnvTestFlagsSeventhBit(void)
-{
-	return sgdwEnvFlags & 64;
-}
-
+#line 43
 DWORD __fastcall EnvTestFlagsEighthBit(void)
 {
 	return sgdwEnvFlags & 128;
 }
 
+#line 38
+DWORD __fastcall EnvTestFlagsSeventhBit(void)
+{
+	return sgdwEnvFlags & 64;
+}
+
+#line 48
 DWORD __fastcall EnvTestFlagsTenthBit(void)
 {
 	return sgdwEnvFlags & 512;

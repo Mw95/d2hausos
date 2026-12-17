@@ -1857,13 +1857,13 @@
 	D2CommonOrdinal10602((DWORD)(nIndex), (DWORD)(ptRect))
 
 #define D2CommonInvTblsGetGrid(nIndex, ptGrid) \
-	D2CommonOrdinal10603((DWORD)(nIndex), (DWORD)(ptGrid))
+	D2CommonOrdinal10603((DWORD)(nIndex), 0, (DWORD)(ptGrid))
 
 #define D2CommonInvTblsGetBodyLoc(nIndex, ptBodyLoc, nLoc) \
 	D2CommonOrdinal10604((DWORD)(nIndex), (DWORD)(ptBodyLoc), (DWORD)(nLoc))
 
 #define D2CommonBeltTblsGetBelt(nIndex, ptBelt) \
-	D2CommonOrdinal10605((DWORD)(nIndex), (DWORD)(ptBelt))
+	D2CommonOrdinal10605((DWORD)(nIndex), 0, (DWORD)(ptBelt))
 
 #define D2CommonBeltTblsGetBox(nIndex, ptBox, nBox) \
 	D2CommonOrdinal10606((DWORD)(nIndex), (DWORD)(ptBox), (DWORD)(nBox))
@@ -1983,8 +1983,8 @@
 #define D2CommonSequenceGetFrameCount(hUnit) \
 	D2CommonOrdinal10644((DWORD)(hUnit))
 
-#define D2CommonTokTblsGetFrameData(pBase, nFrame, ppDataPtr, pdwRate, pdwField08, pdwClass)    \
-	D2CommonOrdinal10645((DWORD)(pBase), (DWORD)(nFrame), (DWORD)(ppDataPtr), (DWORD)(pdwRate), \
+#define D2CommonTokTblsGetFrameData(pBase, nFrame, nOldFrame, ppDataPtr, pdwRate, pdwField08, pdwClass)             \
+	D2CommonOrdinal10645((DWORD)(pBase), (DWORD)(nFrame), (DWORD)(nOldFrame), (DWORD)(ppDataPtr), (DWORD)(pdwRate), \
 		(DWORD)(pdwField08), (DWORD)(pdwClass))
 
 #define D2CommonTokTblsGetFrameClass(pBase, nFrame, pdwClass) \
@@ -2177,7 +2177,7 @@
 	D2CommonOrdinal10708((DWORD)(hItem), (DWORD)(pbBodyLoc1), (DWORD)(pbBodyLoc2))
 
 #define D2CommonITEMSGetType(hItem) \
-	D2CommonOrdinal10709((DWORD)(hItem), (DWORD)D2_THIS_FILE, __LINE__)
+	D2CommonOrdinal10709((DWORD)(hItem))
 
 #define D2CommonITEMSGetTypeNoCheck(dwItemClassIndex) \
 	D2CommonOrdinal10710((DWORD)(dwItemClassIndex))
@@ -2608,8 +2608,8 @@
 #define D2CommonSkillsHeadGetFirst(ptInfo) \
 	D2CommonOrdinal10848((DWORD)(ptInfo))
 
-#define D2CommonSkillsFindByKey(hUnit, dwKey) \
-	D2CommonOrdinal10849((DWORD)(hUnit), (DWORD)(dwKey))
+#define D2CommonSkillsFindByKey(hUnit, dwKey, nItemId) \
+	D2CommonOrdinal10849((DWORD)(hUnit), (DWORD)(dwKey), (DWORD)(nItemId))
 
 #define D2CommonSkillsDecrementSkill(hUnit, nSkillId) \
 	D2CommonOrdinal10850((DWORD)(hUnit), (DWORD)(nSkillId))
@@ -2629,14 +2629,14 @@
 #define D2CommonSkillsFreeList(hUnit) \
 	D2CommonOrdinal10855((DWORD)(hUnit))
 
-#define D2CommonSkillsCacheLeftSkill(dwUnused, hUnit, nSkillId) \
-	D2CommonOrdinal10856((void *)(hUnit), (DWORD)(nSkillId))
+#define D2CommonSkillsCacheLeftSkill(hUnit, nSkillId, nItemId) \
+	D2CommonOrdinal10856((DWORD)(hUnit), (DWORD)(nSkillId), (DWORD)(nItemId))
 
-#define D2CommonSkillsCacheRightSkill(dwUnused, hUnit, nSkillId) \
-	D2CommonOrdinal10857((void *)(hUnit), (DWORD)(nSkillId))
+#define D2CommonSkillsCacheRightSkill(hUnit, nSkillId, nItemId) \
+	D2CommonOrdinal10857((DWORD)(hUnit), (DWORD)(nSkillId), (DWORD)(nItemId))
 
-#define D2CommonSkillsGetNodeType(hSkill, pszFile, nLine) \
-	D2CommonOrdinal10858((DWORD)(hSkill), (DWORD)(pszFile), (DWORD)(nLine))
+#define D2CommonSkillsGetNodeType(hSkill) \
+	D2CommonOrdinal10858((DWORD)(hSkill))
 
 #define D2CommonSkillsTestUsable(hUnit, ptSkill) \
 	((int)D2CommonOrdinal10859((DWORD)(hUnit), (DWORD)(ptSkill)))
@@ -4238,10 +4238,8 @@
 #define D2CommonSkillsExchangeSelectedRaw D2CommonOrdinal10853
 #define D2CommonSkillsGetSelectedUnsafeRaw D2CommonOrdinal10854
 #define D2CommonSkillsFreeListRaw D2CommonOrdinal10855
-#define D2CommonSkillsCacheLeftSkillRaw(ecx, a1, a2) \
-	(D2CommonOrdinal10856(a1, a2))
-#define D2CommonSkillsCacheRightSkillRaw(ecx, a1, a2) \
-	(D2CommonOrdinal10857(a1, a2))
+#define D2CommonSkillsCacheLeftSkillRaw D2CommonOrdinal10856
+#define D2CommonSkillsCacheRightSkillRaw D2CommonOrdinal10857
 #define D2CommonSkillsGetNodeTypeRaw D2CommonOrdinal10858
 #define D2CommonSkillsTestUsableRaw D2CommonOrdinal10859
 #define D2CommonSkillsGetNodeSlotRaw D2CommonOrdinal10860

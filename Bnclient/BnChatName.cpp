@@ -31,3 +31,13 @@ void *__cdecl operator new(unsigned int dwSize)
 {
 	return StormSMemAlloc(dwSize, "new", -1, 0);
 }
+
+struct INIT_PARAMS
+{
+	BOOL fExpansion;
+};
+
+BOOL __fastcall BnIsExpansion(void)
+{
+	return gptInitParams->fExpansion;
+}

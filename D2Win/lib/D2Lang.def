@@ -10,11 +10,14 @@ EXPORTS
     ?sprintf@Unicode@@SAXHPAU1@PBU1@ZZ
     @D2LangOrdinal10004@4 @10004 NONAME
     ?strncpy@Unicode@@SIPAU1@PAU1@PBU1@H@Z
+    @D2LangOrdinal10003@4 @10003 NONAME
     D2LangOrdinal10007 @10007 NONAME
     ?strnicmp@Unicode@@SIHPBU1@0I@Z
+    ?isLineBreak@Unicode@@SIHPBU1@I@Z
     ??0Unicode@@QAE@G@Z DATA
     ??4Unicode@@QAEAAU0@ABU0@@Z DATA
     ??BUnicode@@QBEGXZ DATA
+    ?Personalize@Unicode@@SIXPAU1@PBU1@1HW4ELANGUAGE@@@Z DATA
     ?_toLowerTable@Unicode@@0PAGA DATA
     ?_toUpperTable@Unicode@@0PAGA DATA
     ?compare@Unicode@@QBEHU1@@Z DATA
@@ -23,7 +26,6 @@ EXPORTS
     ?isASCII@Unicode@@QBEHXZ DATA
     ?isAlpha@Unicode@@QBEHXZ DATA
     ?isLeftToRight@Unicode@@QBEHXZ DATA
-    ?isLineBreak@Unicode@@SIHPBU1@I@Z DATA
     ?isNewline@Unicode@@QBEHXZ DATA
     ?isPipe@Unicode@@QBEHXZ DATA
     ?isWhitespace@Unicode@@QBEHXZ DATA
@@ -35,8 +37,8 @@ EXPORTS
     ?stricmp@Unicode@@SIHPBU1@0@Z DATA
     ?strncat@Unicode@@SIPAU1@PAU1@PBU1@H@Z DATA
     ?strncoll@Unicode@@SIHPBU1@0H@Z DATA
-    ?strstr@Unicode@@SIPBU1@PBU1@0@Z DATA
-    ?strstri@Unicode@@SIPBU1@PBU1@0@Z DATA
+    ?strstr@Unicode@@SIPAU1@PBU1@0@Z DATA
+    ?strstri@Unicode@@SIPAU1@PBU1@0@Z DATA
     ?sys2Unicode@Unicode@@SIPAU1@PAU1@PBDH@Z DATA
     ?sysWidth@Unicode@@SIKPBU1@H@Z DATA
     ?toLower@Unicode@@QBE?AU1@XZ DATA

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\Guilds\\Guilds.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\Guilds\\Guilds.cpp"
 #include <stdio.h>
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -126,10 +126,7 @@ void * __fastcall GuildsGetData(GAME *ptGame)
 	return ptGame->pGuildData;
 }
 
-void __fastcall GuildsSpawnRankObject(GAME *ptGame, int nLevelId, BYTE bRank)
-{
-}
-
+#line 135
 extern void __fastcall GuildsSaveToDatabase(const char *pszTag, BYTE *pbBuffer, int nLength);
 __inline void __fastcall GuildsSaveToDatabase(const char *pszTag, BYTE *pbBuffer, int nLength)
 {
@@ -198,25 +195,21 @@ void __fastcall GuildsLoadItems(GAME *ptGame, UNIT *hUnit, BYTE *pbData, WORD wL
 		{
 			memset(&tItemSave, 0, sizeof(ITEMSAVE));
 			nItemSaveSize = D2CommonItemSaveUnpack(&tItemSave, pbData);
-#line 335
-			D2ASSERT(nItemSaveSize > 0);
 			pbData += nItemSaveSize;
-#line 338
+#line 337
 			D2ASSERT(wLength >= nItemSaveSize);
 			wLength -= nItemSaveSize;
 			hParent = NULL;
-			PlrMsgLoadItem(ptGame, NULL, hUnit, &tItemSave, &hParent, &nAttached);
+			PlrMsgLoadItem(ptGame, hUnit, &tItemSave, &hParent, &nAttached);
 			for (j = 0; j < nAttached; j++)
 			{
 				memset(&tItemSave, 0, sizeof(ITEMSAVE));
 				nItemSaveSize = D2CommonItemSaveUnpack(&tItemSave, pbData);
-#line 351
-				D2ASSERT(nItemSaveSize > 0);
 				pbData += nItemSaveSize;
-#line 353
+#line 351
 				D2ASSERT(wLength >= nItemSaveSize);
 				wLength -= nItemSaveSize;
-				PlrMsgLoadItem(ptGame, NULL, hUnit, &tItemSave, &hParent, &nUnused); }
+				PlrMsgLoadItem(ptGame, hUnit, &tItemSave, &hParent, &nUnused); }
 		} }
 }
 
@@ -262,6 +255,12 @@ BOOL __stdcall GuildsReceiveSave(WORD wGameId, DWORD dwUnused, WORD wChunk, WORD
 	return TRUE;
 }
 
+#line 129
+void __fastcall GuildsSpawnRankObject(GAME *ptGame, int nLevelId, BYTE bRank)
+{
+}
+
+#line 399
 BOOL __stdcall GuildsReceiveRoster(WORD wGameId, DWORD dwUnused, WORD wChunk, WORD wOffset, WORD wTotal, const BYTE *pbChunk)
 {
 	DWORD dwGame;

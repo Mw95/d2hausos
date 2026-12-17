@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\UI\\showitems.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\UI\\showitems.cpp"
 #include "D2Client.h"
 #include "DataTbls.h"
 #include "D2Macros.h"
@@ -22,8 +22,8 @@ struct SHOWITEM
 
 #pragma pack(pop)
 
-static SHOWITEM sgatShowItems[32];
-static int sgnNumShowItems = 0;
+static SHOWITEM sgatShowItem[32];
+static int sgnNumShowItems;
 
 int __fastcall UIShowItemsPlaceBox(int *pnLeft, int *pnTop, int *pnRight, int *pnBottom, int nTry, int nMaxX, int nMinX);
 
@@ -33,7 +33,9 @@ int __fastcall UIShowItemsPlaceBox(int *pnLeft, int *pnTop, int *pnRight, int *p
 	int nMove;
 	BOOL fAcross, fDown;
 	int i;
+	int nMaxY;
 
+	nMaxY = gnScreenHeight - 48;
 	if (*pnLeft < nMinX)
 	{
 		*pnRight += nMinX - *pnLeft;
@@ -50,9 +52,9 @@ int __fastcall UIShowItemsPlaceBox(int *pnLeft, int *pnTop, int *pnRight, int *p
 		*pnRight -= nMove;
 		*pnLeft -= nMove;
 	}
-	if (*pnBottom >= 432)
+	if (*pnBottom >= nMaxY)
 	{
-		nMove = *pnBottom - 432;
+		nMove = *pnBottom - nMaxY;
 		*pnBottom -= nMove;
 		*pnTop -= nMove;
 	}
@@ -62,24 +64,24 @@ int __fastcall UIShowItemsPlaceBox(int *pnLeft, int *pnTop, int *pnRight, int *p
 	{
 		nLeft = *pnLeft;
 		nTop = *pnTop;
-		fAcross = nLeft <= sgatShowItems[i].nRight && *pnRight >= sgatShowItems[i].nLeft;
-		fDown = nTop <= sgatShowItems[i].nBottom && *pnBottom >= sgatShowItems[i].nTop;
+		fAcross = nLeft <= sgatShowItem[i].nRight && *pnRight >= sgatShowItem[i].nLeft;
+		fDown = nTop <= sgatShowItem[i].nBottom && *pnBottom >= sgatShowItem[i].nTop;
 		if (fAcross && fDown)
 		{
 			if (nTry > 6)
 			{
 				if ((*pnRight - nLeft) / 2 && nLeft >= nMaxX)
-					nMove = sgatShowItems[i].nLeft - *pnRight - 1;
+					nMove = sgatShowItem[i].nLeft - *pnRight - 1;
 				else
-					nMove = sgatShowItems[i].nRight - nLeft + 1;
+					nMove = sgatShowItem[i].nRight - nLeft + 1;
 				*pnLeft = nLeft + nMove;
 				*pnRight += nMove;
 				return 0;
 			}
-			if ((*pnBottom - nTop) / 2 && nTop <= 432)
-				nMove = sgatShowItems[i].nTop - *pnBottom - 3;
+			if ((*pnBottom - nTop) / 2 && nTop <= nMaxY)
+				nMove = sgatShowItem[i].nTop - *pnBottom - 3;
 			else
-				nMove = sgatShowItems[i].nBottom - nTop + 5;
+				nMove = sgatShowItem[i].nBottom - nTop + 5;
 			*pnTop = nTop + nMove;
 			*pnBottom += nMove;
 			return 0;
@@ -113,9 +115,9 @@ void __fastcall UIShowItemsDraw(void)
 	BOOL fPlaced;
 	DWORD hRoom;
 	UNIT *ptPlayer;
-	int nScroll;
 	int nTry;
 	int i;
+	int nSplit;
 
 	dwPerspective = D2GfxGetPerspective();
 	ptPlayer = UnitGetPlayer();
@@ -137,7 +139,7 @@ void __fastcall UIShowItemsDraw(void)
 		{
 			if (!(ptItem->dwFlags & 128) || ptItem->eType != UNIT_ITEM || sgnNumShowItems >= MAX_SHOW_ITEMS)
 				continue;
-			ptShow = &sgatShowItems[sgnNumShowItems];
+			ptShow = &sgatShowItem[sgnNumShowItems];
 			ptShow->ptItem = ptItem;
 			if (dwPerspective)
 			{
@@ -146,11 +148,17 @@ void __fastcall UIShowItemsDraw(void)
 				if (!D2gfxScaleTestPerspectiveRange(dwX, dwY))
 					continue;
 				D2gfxScaleProjectPoint(dwX, dwY, 0, &nScreenX, &nScreenY);
-				nScroll = ScrollGetSplit();
-				if (nScroll == -160)
-					nScreenX -= 160;
-				else if (nScroll == 160)
-					nScreenX += 160;
+				nSplit = ScrollGetSplit();
+				nMaxX = gnScreenWidth;
+				switch (nSplit)
+				{
+				case 1:
+					nScreenX -= nMaxX / 4;
+					break;
+				case 2:
+					nScreenX += nMaxX / 4;
+					break;
+				}
 				nLeft = nScreenX;
 				nBottom = nScreenY;
 			}
@@ -158,19 +166,19 @@ void __fastcall UIShowItemsDraw(void)
 			{
 				nLeft = (int)D2CommonUnitGetScreenX(ptItem) - ScrollGetOffsetX();
 				nBottom = -16 - ScrollGetOffsetY() + (int)D2CommonUnitGetScreenY(ptItem);
+				nMaxX = gnScreenWidth;
 			}
 			nMinX = 0;
-			nMaxX = 640;
 			switch (ScrollGetSplit())
 			{
-			case 160:
-				nMinX = 320;
+			case 2:
+				nMinX = gnScreenWidth / 2;
 				break;
-			case -160:
-				nMaxX = 288;
+			case 1:
+				nMaxX = gnScreenWidth / 2 - 32;
 				break;
 			}
-			if (nLeft < nMinX || nLeft > nMaxX || nBottom < -8 || nBottom > 464)
+			if (nLeft < nMinX || nLeft > nMaxX || nBottom < -8 || nBottom > gnScreenHeight - 16)
 				continue;
 			ptShow->wszName[0].wChar = 0;
 			UIDrawOrFormatItemName(ptItem, (WORD *)ptShow->wszName, 256);
@@ -203,52 +211,61 @@ void __fastcall UIShowItemsDraw(void)
 				ptShow->dwColor = 0;
 				SelectSetUnitHeld(ptItem);
 				fOver = TRUE;
-			}
-			else if (!fOver && ptItem == ptSelected)
-			{
-				ptShow->dwRectColor = bAnswer;
-				ptShow->dwRectMode = 5;
-				ptShow->dwColor = 0;
-				D2WinFontSetHoverText(0, 0, 0, 0, 0);
-				SelectClear();
-				fOver = TRUE;
+				sgnNumShowItems++;
 			}
 			else
 			{
-				dwColor = 0;
-				ptShow->dwRectColor = 0;
-				ptShow->dwRectMode = 1;
-				switch (D2CommonITEMSDataGetModType(ptItem))
+				if (!fOver && ptItem == ptSelected)
 				{
-				case 4:
-					dwColor = 3;
-					break;
-				case 6:
-					dwColor = 9;
-					break;
-				case 7:
-					dwColor = 4;
-					break;
-				case 5:
-					dwColor = 2;
-					break;
-				default:
-#line 248
-					if (D2CommonITEMSDataTestFlags(ptItem, 2048) && D2CommonITEMSGetTypeHasInv(ptItem) && D2CommonITEMSGetTypeGemSockets(ptItem) > 0)
-#line 248
-						dwColor = 5;
-					break;
+					ptShow->dwRectColor = bAnswer;
+					ptShow->dwRectMode = 5;
+					ptShow->dwColor = 0;
+					D2WinFontSetHoverText(0, 0, 0, 0, 0);
+					SelectClear();
+					fOver = TRUE;
 				}
-				ptItemStats = (const ITEMSTXT *)D2CommonItemTblsGetItemStats(ptItem->dwClassId);
-				if (ptItemStats->quest && ptItemStats->code != 543647084)
-					dwColor = 4;
-				ptShow->dwColor = dwColor;
+				else
+				{
+					dwColor = 0;
+					ptShow->dwRectColor = 0;
+					ptShow->dwRectMode = 1;
+					switch (D2CommonITEMSDataGetModType(ptItem))
+					{
+					case 4:
+						dwColor = 3;
+						break;
+					case 6:
+						dwColor = 9;
+						break;
+					case 8:
+						dwColor = 8;
+						break;
+					case 7:
+						dwColor = 4;
+						break;
+					case 5:
+						dwColor = 2;
+						break;
+					default:
+#line 261
+						if (D2CommonITEMSDataTestFlags(ptItem, 2048) && D2CommonITEMSGetTypeHasInv(ptItem) && D2CommonITEMSGetTypeGemSockets(ptItem) > 0)
+							dwColor = 5;
+#line 269
+						else if (D2CommonITEMSDataTestFlags(ptItem, 4194304))
+							dwColor = 5;
+						break;
+					}
+					ptItemStats = (const ITEMSTXT *)D2CommonItemTblsGetItemStats(ptItem->dwClassId);
+					if (ptItemStats->quest && ptItemStats->code != 543647084)
+						dwColor = 4;
+					ptShow->dwColor = dwColor;
+				}
+				sgnNumShowItems++;
 			}
-			sgnNumShowItems++;
 		}
 	}
 	for (i = 0; i < sgnNumShowItems; i++)
-		D2WinFontDrawBoxedText((WORD *)sgatShowItems[i].wszName, sgatShowItems[i].nLeft, sgatShowItems[i].nBottom, sgatShowItems[i].dwRectColor, sgatShowItems[i].dwRectMode, sgatShowItems[i].dwColor);
+		D2WinFontDrawBoxedText((WORD *)sgatShowItem[i].wszName, sgatShowItem[i].nLeft, sgatShowItem[i].nBottom, sgatShowItem[i].dwRectColor, sgatShowItem[i].dwRectMode, sgatShowItem[i].dwColor);
 	if (!fOver)
 	{
 		SelectClear();
@@ -256,11 +273,28 @@ void __fastcall UIShowItemsDraw(void)
 	}
 }
 
-WORD __fastcall UISkillDescGetNameStringIndex(int nSkill)
+static Unicode sgwszSkillLabel[256];
+static Unicode sgwszSkillDescSpace[8];
+
+WORD __fastcall UISkillDescGetNameStringIndex(int nSkill, int nKind)
 {
+	WORD nIndex;
+	WORD nString;
+
+	nString = 4373;
 	if (nSkill < 156)
-		return (WORD)(nSkill * 4 + 4373);
+	{
+		nIndex = (WORD)(nSkill * 4);
+		nString = (WORD)(nKind + nIndex + 10183);
+		D2LangUnicodetoUnicode(sgwszSkillDescSpace, " ", 8);
+		D2LangUnicodestrcpy(sgwszSkillLabel, (const WORD *)D2LangStrGetStringByIndex(nString));
+		if (!Unicode::strcmp((const Unicode *)sgwszSkillLabel, sgwszSkillDescSpace))
+			nString = (WORD)(nKind + nIndex + 4373);
+		return nString;
+	}
+	if (nSkill >= 221 && nSkill < 281)
+		return (WORD)(nSkill * 4 + nKind + 21154);
 	if (nSkill >= 217 && nSkill <= 220)
-		return (WORD)(nSkill * 4 + 4129);
-	return 4373;
+		return (WORD)(nSkill * 4 + nKind + 4129);
+	return nString;
 }

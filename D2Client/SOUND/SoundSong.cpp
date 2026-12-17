@@ -1,8 +1,8 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\Sound\\SoundSong.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\Sound\\SoundSong.cpp"
 #define D2CRT_INLINE_SQRT
 #include "D2Client.h"
 #include "D2Macros.h"
-DWORD sgadwSoundSongPlace[23] = {0};
+DWORD sgadwSoundSongPlace[28] = {0};
 DWORD sgdwSoundSongLevelTick = 0;
 DWORD sgdwSoundSongStartTick = 0;
 int sgeSoundSong = 0;
@@ -17,7 +17,7 @@ DWORD sgdwSoundSongVoiceStart = 0;
 BOOL sgfSoundSongVoiceWait = 0;
 DWORD sgdwSoundSongQuestEnd = 0;
 DWORD sgdwSoundSongLevelSounds = 0;
-
+static DWORD sgdwSoundSongUnused6fc040d4 = 0;
 #define SOUNDSONG_LEVELTICKS	75
 #define SOUNDSONG_LEVELSOUNDS	62
 #define SOUNDSONG_PLACETICKS	125
@@ -65,11 +65,8 @@ void __fastcall SoundSongUpdate(DWORD dwTick)
 	if (ptEnviron)
 	{
 		eSongSound = ptEnviron->nSong;
-		if (eSongSound)
-		{
-#line 101
-			D2ASSERT(eSongSound >= ESOUND_FIRST_SONG_SOUND && eSongSound <= ESOUND_LAST_SONG_SOUND);
-		}
+		if (eSongSound && (eSongSound < ESOUND_FIRST_SONG_SOUND || eSongSound > ESOUND_LAST_SONG_SOUND))
+			eSongSound = 0;
 	}
 	if ((int)D2SoundGetMasterVolume() && (int)D2SoundGetMusicVolume())
 		fMusic = TRUE;

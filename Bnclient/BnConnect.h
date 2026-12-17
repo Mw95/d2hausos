@@ -37,4 +37,27 @@ DWORD __fastcall BnConnectGetChangePasswordResult(void);
 BOOL __fastcall BnConnectReset(void);
 BOOL __fastcall BnConnectDispatch(BYTE bMessage, BYTE *pbData, DWORD dwLength);
 
+static __inline int BnConnectSendMessage(BYTE bMessage, const void *pData, DWORD dwLength)
+{
+	BNHEADER tHeader;
+	BYTE abBuffer[8192];
+	DWORD dwSize;
+
+	tHeader.bSignature = 255;
+	tHeader.bMessage = bMessage;
+	tHeader.wLength = (WORD)(dwLength + sizeof(tHeader));
+	if (!sgptConnection || sgfAbort)
+	{
+		BnConnectSetCancelled();
+		return 0;
+	}
+	if (!pData)
+		dwLength = 0;
+	dwSize = dwLength + sizeof(tHeader);
+	StormSMemCopy(abBuffer, &tHeader, sizeof(tHeader));
+	if (pData && dwSize < sizeof(abBuffer))
+		StormSMemCopy(abBuffer + sizeof(tHeader), pData, dwLength);
+	return FogSafesockSend(sgptConnection, abBuffer, dwSize);
+}
+
 #endif

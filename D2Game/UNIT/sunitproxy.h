@@ -14,9 +14,6 @@ void __fastcall SUnitProxyRenew(GAME *ptGame, UNIT *hUnit, BYTE bAct, BOOL bEmpt
 void __fastcall SUnitProxyCountInLevel(GAME *ptGame, UNIT *hUnit, void *pArg);
 void __fastcall SUnitProxyPlayerLeft(GAME *ptGame, UNIT *hUnit);
 void __fastcall SUnitProxyLevelUp(GAME *ptGame, UNIT *hUnit, int nLevel);
-BYTE __fastcall SUnitProxyGetItemKind(UNIT *hItem);
-void __fastcall SUnitProxySellItem(GAME *ptGame, UNIT *hNpc, UNIT *hItem, DWORD dwArg);
-void __fastcall SUnitProxyBuyItem(GAME *ptGame, UNIT *hNpc, UNIT *hItem);
 void *__fastcall SUnitProxyGetInventory(GAME *ptGame, DWORD dwClassId);
 D2SEED *__fastcall SUnitProxyGetSeed(GAME *ptGame);
 void __fastcall SUnitProxyRemovePlayer(GAME *ptGame, UNIT *hPlayer, UNIT *hNpc);
@@ -24,6 +21,7 @@ void __fastcall SUnitProxySendItems(GAME *ptGame, UNIT *hNpc, UNIT *hPlayer, CLI
 void *__fastcall SUnitProxyGetPlayerInventory(GAME *ptGame, UNIT *hPlayer, UNIT *hNpc);
 NPCVISIT *__fastcall SUnitProxyAddVisit(GAME *ptGame, NPCPROXY *pInv, UNIT *hPlayer);
 void __fastcall SUnitProxyResetNpc(GAME *ptGame, NPCPROXY *pInv, UNIT *hNpc);
+void __fastcall SUnitProxyRemovePlayerInv(GAME *ptGame, UNIT *hNpc, UNIT *hPlayer);
 void __fastcall SUnitProxyInit(void);
 void __fastcall SUnitProxyBuildVendor(int nVendor);
 void __fastcall SUnitProxyFreeVendors(void);

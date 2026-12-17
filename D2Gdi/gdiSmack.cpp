@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Gdi\\Src\\gdiSmack.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Gdi\\Src\\gdiSmack.cpp"
 #include "gdiCore.h"
 #include "D2GdiImports.h"
 #include "StormImports.h"
@@ -44,10 +44,15 @@ DWORD __fastcall GdiDrawTile(D2GDITILE *ptTile, DWORD dwVertices, int nX, DWORD 
 	if (dwResult)
 	{
 		nX -= 80;
-		if (nBoundaryMode == -160)
-			nX -= 160;
-		else if (nBoundaryMode == 160)
-			nX += nBoundaryMode;
+		switch (nBoundaryMode)
+		{
+		case 1:
+			nX -= gnBufferWidth / 4;
+			break;
+		case 2:
+			nX += gnBufferWidth / 4;
+			break;
+		}
 		dwResult = gptBlitTable->pfnDrawTile(ptTile, nX, dwY, dwVertices);
 	}
 	return dwResult;
@@ -119,8 +124,6 @@ static inline void GdiSmackBlit(GDISMACKVIDEO *ptVideo, DWORD dwWidth, DWORD dwH
 	DWORD x;
 	DWORD dwRows;
 
-	if (!sgpbSmackFrame)
-		return;
 	pbSrc = sgpbSmackFrame;
 	pbDest = gpbOffscreenBuffer + gnBufferWidth * (ptVideo->nY - (int)dwHeight) + ptVideo->nX;
 	dwRows = dwHeight;

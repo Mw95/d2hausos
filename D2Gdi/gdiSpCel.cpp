@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Gdi\\Src\\gdiSpCel.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Gdi\\Src\\gdiSpCel.cpp"
 #include "gdiCore.h"
 #include "D2GdiImports.h"
 #include "D2Macros.h"
@@ -30,17 +30,22 @@ BYTE *__fastcall GdiGetEnvValue(int nIndex, DWORD *pdwKind)
 	return NULL;
 }
 
-void __fastcall GdiSmackInit(BOOL fWide)
+void __fastcall GdiSmackInit(int nResolution)
 {
-	if (!fWide)
+	switch (nResolution)
 	{
+	case 0:
 		gnGdiClipLeft = 0;
 		gnGdiClipRight = 640;
-	}
-	else
-	{
+		break;
+	default:
 		gnGdiClipLeft = 0;
 		gnGdiClipRight = 800;
+		break;
+	case 3:
+		gnGdiClipLeft = 0;
+		gnGdiClipRight = 1344;
+		break;
 	}
 }
 

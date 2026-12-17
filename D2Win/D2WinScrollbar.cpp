@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Win\\Src\\D2WinScrollbar.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Win\\Src\\D2WinScrollbar.cpp"
 #include "D2Win.h"
 #include "D2Macros.h"
 
@@ -33,6 +33,8 @@ D2WINSCROLLBAR * __fastcall D2WinScrollbarCreate(int nX, int nY, int nWidth, int
 	ptScrollbarData->nMaxValue = 0;
 	ptScrollbarData->nValue = 0;
 	ptScrollbarData->ptTextBox = NULL;
+	ptScrollbarData->pfnScroll = NULL;
+	ptScrollbarData->nPageStep = 0;
 	D2WinMainAddChild(ptScrollbarData);
 	return ptScrollbarData;
 }
@@ -44,14 +46,14 @@ DWORD __fastcall D2WinScrollbarDestroy(D2WINSCROLLBAR *ptScrollbarData)
 
 extern "C" int __fastcall D2WinScrollbarGetMaxValue(D2WINSCROLLBAR *ptScrollbarData)
 {
-#line 73
+#line 75
 	D2ASSERT(ptScrollbarData->eType == D2WIN_SCROLLBAR);
 	return ptScrollbarData->nMaxValue;
 }
 
 BOOL __fastcall D2WinScrollbarSetMaxValue(D2WINSCROLLBAR *ptScrollbarData, int nMaxValue)
 {
-#line 84
+#line 86
 	D2ASSERT(ptScrollbarData->eType == D2WIN_SCROLLBAR);
 	if (nMaxValue > 0)
 	{
@@ -64,7 +66,7 @@ BOOL __fastcall D2WinScrollbarSetMaxValue(D2WINSCROLLBAR *ptScrollbarData, int n
 
 BOOL __fastcall D2WinScrollbarSetValue(D2WINSCROLLBAR *ptScrollbarData, int nValue)
 {
-#line 99
+#line 101
 	D2ASSERT(ptScrollbarData->eType == D2WIN_SCROLLBAR);
 	if (nValue > ptScrollbarData->nMaxValue)
 		nValue = ptScrollbarData->nMaxValue;
@@ -74,22 +76,30 @@ BOOL __fastcall D2WinScrollbarSetValue(D2WINSCROLLBAR *ptScrollbarData, int nVal
 
 int __fastcall D2WinScrollbarGetValue(D2WINSCROLLBAR *ptScrollbarData)
 {
-#line 114
+#line 116
 	D2ASSERT(ptScrollbarData->eType == D2WIN_SCROLLBAR);
 	return ptScrollbarData->nValue;
 }
 
 BOOL __fastcall D2WinScrollbarSetTextBox(D2WINSCROLLBAR *ptScrollbarData, D2WINCONTROL *ptTextBox)
 {
-#line 125
+#line 127
 	D2ASSERT(ptScrollbarData->eType == D2WIN_SCROLLBAR);
 	ptScrollbarData->ptTextBox = ptTextBox;
 	return TRUE;
 }
 
-BOOL __fastcall D2WinScrollbarOnWheel(D2WINSCROLLBAR *ptScrollbarData, int nDelta)
+BOOL __fastcall D2WinScrollbarSetScrollProc(D2WINSCROLLBAR *ptScrollbarData, PFNWINMSG pfnScroll)
 {
-#line 142
+#line 139
+	D2ASSERT(ptScrollbarData->eType == D2WIN_SCROLLBAR);
+	ptScrollbarData->pfnScroll = pfnScroll;
+	return TRUE;
+}
+
+BOOL __fastcall D2WinScrollbarOnWheel(_PARAMS *ptMsg, D2WINSCROLLBAR *ptScrollbarData, int nDelta)
+{
+#line 153
 	D2ASSERT(ptScrollbarData->eType == D2WIN_SCROLLBAR);
 	if (ptScrollbarData->fDragging)
 		return FALSE;
@@ -109,7 +119,23 @@ BOOL __fastcall D2WinScrollbarOnWheel(D2WINSCROLLBAR *ptScrollbarData, int nDelt
 		ptScrollbarData->nValue = ptScrollbarData->nMaxValue;
 	if (ptScrollbarData->ptTextBox)
 		D2WinTextBoxSetTop((D2WINTEXTBOX *)ptScrollbarData->ptTextBox, ptScrollbarData->nValue);
+	if (ptScrollbarData->pfnScroll)
+		ptScrollbarData->pfnScroll(ptMsg);
 	return FALSE;
+}
+
+void __fastcall D2WinScrollbarSetPageStep(D2WINSCROLLBAR *ptScrollbarData, int nPageStep)
+{
+#line 202
+	D2ASSERT(ptScrollbarData->eType == D2WIN_SCROLLBAR);
+	ptScrollbarData->nPageStep = nPageStep;
+}
+
+int __fastcall D2WinScrollbarGetPageStep(D2WINSCROLLBAR *ptScrollbarData)
+{
+#line 210
+	D2ASSERT(ptScrollbarData->eType == D2WIN_SCROLLBAR);
+	return ptScrollbarData->nPageStep;
 }
 
 BOOL __fastcall D2WinScrollbarDraw(D2WINSCROLLBAR *ptChild)
@@ -122,7 +148,7 @@ BOOL __fastcall D2WinScrollbarDraw(D2WINSCROLLBAR *ptChild)
 	int n;
 
 	ptScrollbarData = ptChild;
-#line 197
+#line 231
 	D2ASSERT(ptChild);
 	D2ASSERT(ptScrollbarData->eType == D2WIN_SCROLLBAR);
 	if (!(ptScrollbarData->dwFlags & gdwBitMasks[2]) || !(ptScrollbarData->dwFlags & gdwBitMasks[0]))
@@ -168,8 +194,10 @@ static BOOL __stdcall D2WinScrollbarMouseDown(_PARAMS *ptMsg)
 	int nThumb, nRange, nPage, nStep;
 
 	ptScrollbarData = (D2WINSCROLLBAR *)ptMsg->window;
-#line 269
+#line 303
 	D2ASSERT(ptScrollbarData->eType == D2WIN_SCROLLBAR);
+	if (ptMsg->dwMessage != WM_LBUTTONDOWN)
+		return TRUE;
 	if (!(ptScrollbarData->dwFlags & gdwBitMasks[2]) || !(ptScrollbarData->dwFlags & gdwBitMasks[0]))
 		return TRUE;
 	if (!ptScrollbarData->nMaxValue)
@@ -179,12 +207,9 @@ static BOOL __stdcall D2WinScrollbarMouseDown(_PARAMS *ptMsg)
 	if (nX < 0 || nX > ptScrollbarData->nWidth)
 		return FALSE;
 	nLimit = ptScrollbarData->nHeight - 10;
-	if (ptMsg->dwMessage == WM_LBUTTONDOWN)
-	{
-		nThumb = (ptScrollbarData->nHeight - 30) * ptScrollbarData->nValue / ptScrollbarData->nMaxValue + 10;
-		if (nY >= nThumb && nY <= nThumb + 10)
-			ptScrollbarData->fDragging = TRUE;
-	}
+	nThumb = (ptScrollbarData->nHeight - 30) * ptScrollbarData->nValue / ptScrollbarData->nMaxValue + 10;
+	if (nY >= nThumb && nY <= nThumb + 10)
+		ptScrollbarData->fDragging = TRUE;
 	if (nY < 11 && !ptScrollbarData->fDownHeld && !ptScrollbarData->fDragging)
 	{
 		ptScrollbarData->fUpHeld = TRUE;
@@ -202,12 +227,16 @@ static BOOL __stdcall D2WinScrollbarMouseDown(_PARAMS *ptMsg)
 			ptScrollbarData->nValue = (nY - 11) * ptScrollbarData->nMaxValue / nRange;
 		else
 		{
-			nPage = nRange / 10;
-			if (!nPage)
-				nPage = 1;
-			nStep = ptScrollbarData->nMaxValue / nPage;
+			nStep = ptScrollbarData->nPageStep;
 			if (!nStep)
-				nStep = 1;
+			{
+				nPage = nRange / 10;
+				if (!nPage)
+					nPage = 1;
+				nStep = ptScrollbarData->nMaxValue / nPage;
+				if (!nStep)
+					nStep = 1;
+			}
 			nThumb = ptScrollbarData->nValue * nRange / ptScrollbarData->nMaxValue + 10;
 			if (nY < nThumb)
 				ptScrollbarData->nValue -= nStep;
@@ -221,6 +250,8 @@ static BOOL __stdcall D2WinScrollbarMouseDown(_PARAMS *ptMsg)
 		ptScrollbarData->nValue = ptScrollbarData->nMaxValue;
 	if (ptScrollbarData->ptTextBox && ptMsg->dwMessage == WM_LBUTTONDOWN)
 		D2WinTextBoxSetTop((D2WINTEXTBOX *)ptScrollbarData->ptTextBox, ptScrollbarData->nValue);
+	if (ptScrollbarData->pfnScroll)
+		ptScrollbarData->pfnScroll(ptMsg);
 	if (ptScrollbarData->pfnCallback)
 		return ptScrollbarData->pfnCallback(ptMsg);
 	return FALSE;
@@ -231,7 +262,7 @@ static BOOL __stdcall D2WinScrollbarMouseUp(_PARAMS *ptMsg)
 	D2WINSCROLLBAR *ptScrollbarData;
 
 	ptScrollbarData = (D2WINSCROLLBAR *)ptMsg->window;
-#line 383
+#line 432
 	D2ASSERT(ptScrollbarData->eType == D2WIN_SCROLLBAR);
 	if (!ptScrollbarData->fUpHeld && !ptScrollbarData->fDownHeld && !ptScrollbarData->fDragging)
 		return FALSE;

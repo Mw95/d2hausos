@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\3rdParty\\STORM\\SOURCE\\SEVT.CPP"
+#define D2_THIS_FILE "D:\\D2\\3rdParty\\STORM\\SOURCE\\SEVT.CPP"
 #include "Storm.h"
 #include "StormTpl.h"
 

@@ -1,13 +1,13 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Gdi\\Src\\D2Gdi.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Gdi\\Src\\D2Gdi.cpp"
 #include "gdiCore.h"
 
 BOOL WINAPI GdiAlwaysTrue(void);
 BOOL __fastcall GdiSetup(GDIDRAWCTX *ptDrawCtx, GDIBLITTABLE *ptBlitTable);
 BOOL __fastcall GdiTeardown(void);
-BOOL __fastcall GdiInit(HWND hWnd, BOOL fWide);
+BOOL __fastcall GdiInit(HWND hWnd, int nResolution);
 BOOL __fastcall GdiDestroyBackBuffer(void);
 void WINAPI GdiSetSuspended(DWORD dwValue);
-BOOL WINAPI GdiEnterAndClear(void);
+BOOL __fastcall GdiEnterAndClear(BOOL fClear, BYTE bRed, BYTE bGreen, BYTE bBlue);
 BOOL WINAPI GdiLeavePause(void);
 BOOL __fastcall GdiPresent(void);
 BOOL __fastcall GdiExpandToRgb(BYTE *pbDest);
@@ -28,7 +28,7 @@ void WINAPI GdiNothingFlushCaches(void);
 
 DWORD __cdecl GdiGetInterface(void)
 {
-	static void *sgapfnInterface[53] =
+	static void *sgapfnInterface[54] =
 		{
 			(void *)GdiAlwaysTrue,
 			(void *)GdiSetup,
@@ -68,6 +68,7 @@ DWORD __cdecl GdiGetInterface(void)
 			(void *)GdiSpriteDrawRows,
 			(void *)GdiSpriteDrawShadow,
 			(void *)GdiSpriteStub,
+			(void *)GdiSpriteDrawClipped,
 			(void *)GdiSpriteDrawWallLow,
 			(void *)GdiSpriteDrawWallShaded,
 			(void *)GdiSpriteDrawUnitBlocks,

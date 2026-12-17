@@ -49,7 +49,7 @@ void __fastcall QuestsObjectOperate(GAME *ptGame, UNIT *hObject);
 void __fastcall QuestsInitLamTome(OBJINIT *ptInit);
 void __fastcall QuestsOfferFigurineMonster(GAME *ptGame, UNIT *hMonster);
 void __fastcall QuestsReleasePickedMonster(GAME *ptGame, UNIT *hUnit);
-UNIT *__fastcall QuestsCreateItem(GAME *ptGame, UNIT *hUnit, DWORD dwCode, int nLevel, DWORD dwQuality);
+UNIT *__fastcall QuestsCreateItem(GAME *ptGame, UNIT *hUnit, DWORD dwCode, int nLevel, DWORD dwQuality, BOOL fDrop);
 void __fastcall QuestsSendIntroduced(GAME *ptGame, UNIT *hUnit, BYTE bAct);
 void __fastcall QuestsChangedLevel(GAME *ptGame, UNIT *hUnit, QUESTLEVELMSG *ptMsg, DWORD dwLevelNew, DWORD dwLevelOld);
 void __fastcall QuestsObjectLevel(GAME *ptGame, UNIT *hPlayer, DWORD dwLevelId, UNIT *hObject);
@@ -75,7 +75,7 @@ void __fastcall QuestsDropItem(QUEST *pQuest, QUESTPARAM *pqParam, int nTreasure
 void __fastcall QuestsIntroInit(QUEST *pQuest);
 void __fastcall QuestsIntroMet(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall QuestsIntroTalk(QUEST *pQuest, QUESTPARAM *pqParam);
-BYTE __fastcall QuestsIntroActive(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord);
+BYTE __fastcall QuestsIntroActive(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused);
 void __fastcall QuestsInitWarriv(QUEST *pQuest);
 
 #endif

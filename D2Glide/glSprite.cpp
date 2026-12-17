@@ -1,15 +1,24 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Glide\\Src\\glSprite.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Glide\\Src\\glSprite.cpp"
 #include "glCore.h"
 #include "glCaches.h"
 #include "StormImports.h"
 #include "D2GlideImports.h"
 #include "D2Macros.h"
+#include "glMinMax.h"
 
 #define DECOMPRESSION_BUFFER_SIZE 65536
 
 struct D2CELCONTEXT
 {
 	void *hCel;
+};
+
+struct D2CLIPRECT
+{
+	int left;
+	int right;
+	int top;
+	int bottom;
 };
 
 struct GLSPRITEINFO
@@ -65,7 +74,7 @@ void __fastcall GlideSpriteOpen(void)
 	D2CMPCelSetHardwareFree(GlideSpriteCelFreed);
 	sgfSpriteTmuByCache = FALSE;
 	sgnSpriteTmu = gnTmuCount > 1;
-	if (gnTmuCount > 1 && gnScreenWidth == 800 && gnScreenHeight == 600)
+	if (gnTmuCount > 1 && !GlideIsInGame())
 		sgfSpriteTmuByCache = TRUE;
 }
 
@@ -153,9 +162,9 @@ static inline void GlideSpriteSetAlpha(int nMode)
 	}
 }
 
-static inline BOOL GlideSpriteOnScreen(const GLVERTEX *ptVertex)
+static inline BOOL GlideSpriteOnScreen(const GLVERTEX *ptVertex, int nRight, int nBottom)
 {
-	return ptVertex->flX >= 0.0f && ptVertex->flX < 640.0f && ptVertex->flY >= 0.0f && ptVertex->flY < 433.0f;
+	return ptVertex->flX >= 0.0f && ptVertex->flX < (float)nRight && ptVertex->flY >= 0.0f && ptVertex->flY < (float)nBottom;
 }
 
 static void __fastcall GlideSpriteSetTexSize(GLSPRITEINFO *ptInfo);
@@ -179,6 +188,9 @@ BOOL __fastcall GlideDrawCelPerspective(D2CELCONTEXT *ptCelContext, int nX, int 
 	int nUp;
 	int nScaleS;
 	int nScaleT;
+	int nShift;
+	int nRightBound;
+	int nBottomBound;
 
 	if (!GlideSpriteLoadInfo(&tInfo, ptCelContext))
 		return FALSE;
@@ -239,17 +251,20 @@ BOOL __fastcall GlideDrawCelPerspective(D2CELCONTEXT *ptCelContext, int nX, int 
 	sgatSpriteVertex[3].field_0c = 1.0f;
 	sgatSpriteVertex[3].flS = fRightS;
 	sgatSpriteVertex[3].flT = fTopT;
-	if (nBoundary == -160)
+	nShift = gnScreenWidth / 4;
+	if (nBoundary == 1)
 	{
 		for (i = 0; i < 4; i++)
-			sgatSpriteVertex[i].flX -= 160.0f;
+			sgatSpriteVertex[i].flX -= (float)nShift;
 	}
-	else if (nBoundary == 160)
+	else if (nBoundary == 2)
 	{
 		for (i = 0; i < 4; i++)
-			sgatSpriteVertex[i].flX += 160.0f;
+			sgatSpriteVertex[i].flX += (float)nShift;
 	}
-	if (!GlideSpriteOnScreen(&sgatSpriteVertex[0]) && !GlideSpriteOnScreen(&sgatSpriteVertex[1]) && !GlideSpriteOnScreen(&sgatSpriteVertex[2]) && !GlideSpriteOnScreen(&sgatSpriteVertex[3]))
+	nRightBound = gnScreenWidth;
+	nBottomBound = gnScreenHeight - 47;
+	if (!GlideSpriteOnScreen(&sgatSpriteVertex[0], nRightBound, nBottomBound) && !GlideSpriteOnScreen(&sgatSpriteVertex[1], nRightBound, nBottomBound) && !GlideSpriteOnScreen(&sgatSpriteVertex[2], nRightBound, nBottomBound) && !GlideSpriteOnScreen(&sgatSpriteVertex[3], nRightBound, nBottomBound))
 		return TRUE;
 	if (!GlideSpriteLoadTexture(&tInfo, pbPreMap, 0, 1))
 		return TRUE;
@@ -374,10 +389,7 @@ static BOOL __fastcall GlideSpriteLoadTexture(GLSPRITEINFO *ptInfo, const BYTE *
 		else if (ptInfo->nTexSize <= 65536)
 			ptLocations[nSlot].nWhichCache = 1;
 		else
-		{
-#line 339
-			D2FATAL("Sprite had bad cache location index!");
-		}
+			return FALSE;
 	}
 	ptCache = &gatTextureCache[ptLocations[nSlot].nWhichCache - 1];
 	if (sgfSpriteTmuByCache)
@@ -395,9 +407,9 @@ static BOOL __fastcall GlideSpriteLoadTexture(GLSPRITEINFO *ptInfo, const BYTE *
 		((GLTEXCACHEITEM *)ptCache->tItems)[ptLocations[nSlot].nIndex - 1].nSlot = nSlot;
 		((GLTEXCACHEITEM *)ptCache->tItems)[ptLocations[nSlot].nIndex - 1].pbPreMap = pbPreMap;
 		dwAddress = ((GLTEXCACHEITEM *)ptCache->tItems)[ptLocations[nSlot].nIndex - 1].dwAddress;
-#line 383
+#line 388
 		D2ASSERT(sgpbDecompressionBuffer);
-#line 384
+#line 389
 		D2ASSERT(ptInfo->nTexSize <= DECOMPRESSION_BUFFER_SIZE);
 		memset(sgpbDecompressionBuffer, 0, ptInfo->nTexSize);
 		switch (nSlot)
@@ -419,9 +431,9 @@ static BOOL __fastcall GlideSpriteLoadTexture(GLSPRITEINFO *ptInfo, const BYTE *
 			break;
 		case 3:
 			D2CMPCelContextDraw(ptInfo->ptCelContext, 1 - ptInfo->nXOffset, ptInfo->nTexHeight - ptInfo->nYOffset - 2, 0, 0, sgpbDecompressionBuffer, ptInfo->nTexHeight, ptInfo->nTexWidth, 0, 0, 0);
-#line 424
+#line 429
 			D2ASSERT(sgpbHighlightBuffer);
-#line 425
+#line 430
 			D2ASSERT(ptInfo->nTexSize <= DECOMPRESSION_BUFFER_SIZE);
 			memset(sgpbHighlightBuffer, 0, ptInfo->nTexSize);
 			pbFrom = sgpbDecompressionBuffer + ptInfo->nTexWidth;
@@ -631,6 +643,115 @@ void __fastcall GlideSpriteDrawRows(D2CELCONTEXT *ptCelContext, int nX, int nY, 
 		else
 			tInfo.flTopV = (float)(DWORD)(tInfo.nTexHeight - nRows) * fPerTexel;
 		tInfo.nTexHeight = nRows;
+	}
+	GlideSpriteDrawQuad(&tInfo, nX, nY, 0xFFFFFFFF, 0, FALSE, 0);
+}
+
+static BOOL __fastcall GlideSpriteClip(const GLSPRITEINFO *ptInfo, int nX, int nY, const D2CLIPRECT *ptSourceRect, D2CLIPRECT *ptClipRect)
+{
+	int nLeft;
+	int nRight;
+	int nTop;
+	int nBottom;
+
+	nX += ptInfo->nXOffset;
+	nY += ptInfo->nYOffset;
+	nLeft = GlideMax(0, ptSourceRect->left);
+	nRight = GlideMin(gnScreenWidth, ptSourceRect->right);
+	if (nLeft > nRight)
+		return FALSE;
+	if (nX >= nRight)
+		return FALSE;
+	if (nX + ptInfo->nWidth < nLeft)
+		return FALSE;
+	nTop = GlideMax(0, ptSourceRect->top + 2);
+	nBottom = GlideMin(gnScreenHeight, ptSourceRect->bottom);
+	if (nTop > nBottom)
+		return FALSE;
+	if (nY < nTop)
+		return FALSE;
+	if (nY - ptInfo->nHeight > nBottom)
+		return FALSE;
+	if (nX >= nLeft)
+		ptClipRect->left = 0;
+	else
+		ptClipRect->left = nLeft - nX;
+	if (nX + ptInfo->nWidth < nRight)
+		ptClipRect->right = ptInfo->nWidth - ptClipRect->left;
+	else
+		ptClipRect->right = nRight - nX - ptClipRect->left;
+	if (nY <= nBottom)
+		ptClipRect->top = 0;
+	else
+		ptClipRect->top = nY - nBottom - 1;
+	if (nY - ptInfo->nHeight >= nTop)
+		ptClipRect->bottom = ptInfo->nHeight - ptClipRect->top;
+	else
+		ptClipRect->bottom = nY - nTop - ptClipRect->top + 1;
+#line 1060
+	D2ASSERT(ptClipRect->bottom > 0);
+	return TRUE;
+}
+
+void __fastcall GlideSpriteDrawClipped(D2CELCONTEXT *ptCelContext, int nX, int nY, const D2CLIPRECT *ptSourceRect, int nMode)
+{
+	GLSPRITEINFO tInfo;
+	D2CLIPRECT tClip;
+	float fPerTexelU;
+	float fPerTexelV;
+
+	GlideSpriteSetAlpha(nMode);
+	if (!D2CMPSpriteCacheGetContextCel(ptCelContext, 0, 1))
+		return;
+	GlideSpriteGetInfo(&tInfo, ptCelContext);
+	GlideSpriteSetTexSize(&tInfo);
+	if (!GlideSpriteLoadTexture(&tInfo, NULL, 0, 1))
+		return;
+	if (!GlideSpriteClip(&tInfo, nX, nY, ptSourceRect, &tClip))
+		return;
+	fPerTexelV = 1.0f / tInfo.nTexHeight;
+	fPerTexelU = 1.0f / tInfo.nTexWidth;
+	if (!GlideGetPerspective())
+	{
+		if (tClip.top)
+		{
+			nY -= tClip.top;
+			tInfo.flTopV += (float)(tInfo.nHeight - tClip.bottom - tClip.top) * fPerTexelV;
+			tInfo.flBottomV -= (float)tClip.top * fPerTexelV;
+		}
+		else
+			tInfo.flTopV += (float)(tInfo.nHeight - tClip.bottom) * fPerTexelV;
+		tInfo.nHeight = tClip.bottom;
+		if (tClip.left)
+		{
+			nX += tClip.left;
+			tInfo.flLeftU = (float)tClip.left * fPerTexelU;
+			tInfo.flRightU = (float)(tClip.left + tClip.right) * fPerTexelU;
+		}
+		else
+			tInfo.flRightU = (float)tClip.right * fPerTexelU;
+		tInfo.nWidth = tClip.right;
+	}
+	else
+	{
+		if (tClip.top)
+		{
+			nY -= tClip.top;
+			tInfo.flTopV = (float)(tInfo.nTexHeight - tClip.bottom - tClip.top) * fPerTexelV;
+			tInfo.flBottomV = (float)(tInfo.nTexHeight - tClip.top) * fPerTexelV;
+		}
+		else
+			tInfo.flTopV = (float)(tInfo.nTexHeight - tClip.bottom) * fPerTexelV;
+		tInfo.nTexHeight = tClip.bottom;
+		if (tClip.left)
+		{
+			nX += tClip.left;
+			tInfo.flLeftU = (float)tClip.left * fPerTexelU;
+			tInfo.flRightU = (float)(tClip.left + tClip.right) * fPerTexelU;
+		}
+		else
+			tInfo.flRightU = (float)tClip.right * fPerTexelU;
+		tInfo.nTexWidth = tClip.right;
 	}
 	GlideSpriteDrawQuad(&tInfo, nX, nY, 0xFFFFFFFF, 0, FALSE, 0);
 }

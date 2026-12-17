@@ -1,20 +1,30 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Win\\Src\\D2WinArchive.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Win\\Src\\D2WinArchive.cpp"
 #include "D2Win.h"
 #include "D2Macros.h"
 #include "Archive.h"
 
 extern char *const gpszD2WinDll;
 
+struct D2WINCONFIG
+{
+	BYTE unobserved_00[524];
+	BOOL (*pfnIsExpansion)(void);
+};
+
 void __fastcall D2WinArchiveCloseDiscs(void);
 
 static HD2ARCHIVE sghArchiveMusic = {0};
 static HD2ARCHIVE sghArchiveSpeech = {0};
 static HD2ARCHIVE sghArchiveChar = {0};
+static HD2ARCHIVE sghArchiveExpansionMusic = {0};
 static HD2ARCHIVE sghArchiveData = {0};
 static HD2ARCHIVE sghArchiveVideo = {0};
 static HD2ARCHIVE sghArchiveDelta = {0};
 static HD2ARCHIVE sghArchivePatch = {0};
 static HD2ARCHIVE sghArchiveKoreanFixup = {0};
+static HD2ARCHIVE sghArchiveExpansionVideo = {0};
+static HD2ARCHIVE sghArchiveExpansionTalk = {0};
+static HD2ARCHIVE sghArchiveExpansion = {0};
 static HD2ARCHIVE sghArchiveSfx = {0};
 
 HCELFILE __fastcall D2WinArchiveLoadCel(const char *pszName, DWORD eType)
@@ -25,7 +35,7 @@ HCELFILE __fastcall D2WinArchiveLoadCel(const char *pszName, DWORD eType)
 
 	strcpy(szPath, pszName);
 	strcat(szPath, D2CMPSpriteCacheGetExtension(eType));
-#line 63
+#line 65
 	pFile = ArchiveAllocBufferAndRead(NULL, szPath, NULL, D2_THIS_FILE, __LINE__);
 	D2CMPCelFileLoadSerialized(pFile, &hCelFile, D2_THIS_FILE, __LINE__, -1, 0);
 	return hCelFile;
@@ -39,7 +49,7 @@ HCELFILE __fastcall D2WinArchiveLoadCelWithSize(const char *pszName, DWORD *pdwS
 
 	strcpy(szPath, pszName);
 	strcat(szPath, D2CMPSpriteCacheGetExtension(eType));
-#line 80
+#line 82
 	pFile = ArchiveAllocBufferAndRead(NULL, szPath, pdwSize, D2_THIS_FILE, __LINE__);
 	D2CMPCelFileLoadSerialized(pFile, &hCelFile, D2_THIS_FILE, __LINE__, -1, 0);
 	return hCelFile;
@@ -50,9 +60,14 @@ void __fastcall D2WinArchiveFreeCel(HCELFILE hCelFile)
 	D2CMPCelFileFreeHardware(hCelFile);
 	if (hCelFile)
 	{
-#line 90
+#line 92
 		D2FREE2(hCelFile);
 	}
+}
+
+BOOL __fastcall D2WinArchiveAskExpansionDisc(void)
+{
+	return MessageBoxA(D2gfxWindowGetHandle(), "Insert Expansion Disc", "Diablo II", MB_OKCANCEL | MB_ICONEXCLAMATION) == IDOK;
 }
 
 BOOL __fastcall D2WinArchiveAskPlayDisc(void)
@@ -67,14 +82,20 @@ BOOL __fastcall D2WinArchiveAskCinematicsDisc(void)
 
 BOOL __fastcall D2WinArchiveOpenInstalled(void)
 {
-	sghArchiveData = ArchiveOpen(gpszD2WinDll, "d2data.mpq", "D2DATA", NULL, FALSE, NULL);
-	sghArchiveSfx = ArchiveOpen(gpszD2WinDll, "d2sfx.mpq", "D2SFX", NULL, FALSE, NULL);
-	sghArchiveSpeech = ArchiveOpen(gpszD2WinDll, "d2speech.mpq", "D2SPEECH", NULL, FALSE, NULL);
-	sghArchiveDelta = ArchiveOpen(gpszD2WinDll, "d2delta.mpq", "D2DELTA", NULL, FALSE, NULL);
-	sghArchiveKoreanFixup = ArchiveOpen(gpszD2WinDll, "d2kfixup.mpq", "D2KOREANFIXUP", NULL, FALSE, NULL);
-	sghArchivePatch = ArchiveOpen(gpszD2WinDll, "patch_d2.mpq", "PATCH_D2", NULL, FALSE, NULL);
-	if (!FogSafesockGetFileOption() && (!sghArchiveData || !sghArchiveSfx || !sghArchiveSpeech))
-		return FALSE;
+	sghArchiveData = ArchiveOpen(gpszD2WinDll, "d2data.mpq", "D2DATA", NULL, FALSE, NULL, 1000);
+	sghArchiveSfx = ArchiveOpen(gpszD2WinDll, "d2sfx.mpq", "D2SFX", NULL, FALSE, NULL, 1000);
+	sghArchiveSpeech = ArchiveOpen(gpszD2WinDll, "d2speech.mpq", "D2SPEECH", NULL, FALSE, NULL, 1000);
+	sghArchiveDelta = ArchiveOpen(gpszD2WinDll, "d2delta.mpq", "D2DELTA", NULL, FALSE, NULL, 1000);
+	sghArchiveKoreanFixup = ArchiveOpen(gpszD2WinDll, "d2kfixup.mpq", "D2KOREANFIXUP", NULL, FALSE, NULL, 1000);
+	sghArchivePatch = ArchiveOpen(gpszD2WinDll, "patch_d2.mpq", "PATCH_D2", NULL, FALSE, NULL, 5000);
+	sghArchiveExpansion = ArchiveOpen(gpszD2WinDll, "d2exp.mpq", "D2EXPANSION", NULL, FALSE, NULL, 3000);
+	if (!FogSafesockGetFileOption())
+	{
+		if (!sghArchiveData || !sghArchiveSfx || !sghArchiveSpeech)
+			return FALSE;
+		if (FogIsExpansion() && !sghArchiveExpansion)
+			return FALSE;
+	}
 	return TRUE;
 }
 
@@ -105,26 +126,22 @@ void __fastcall D2WinArchiveCloseAll(void)
 		ArchiveClose(sghArchiveKoreanFixup);
 		sghArchiveKoreanFixup = NULL;
 	}
+	if (sghArchiveExpansion)
+	{
+		ArchiveClose(sghArchiveExpansion);
+		sghArchiveExpansion = NULL;
+	}
+	if (sghArchiveExpansionMusic)
+	{
+		ArchiveClose(sghArchiveExpansionMusic);
+		sghArchiveExpansionMusic = NULL;
+	}
 	if (sghArchivePatch)
 	{
 		ArchiveClose(sghArchivePatch);
 		sghArchivePatch = NULL;
 	}
-	if (sghArchiveMusic)
-	{
-		ArchiveClose(sghArchiveMusic);
-		sghArchiveMusic = NULL;
-	}
-	if (sghArchiveChar)
-	{
-		ArchiveClose(sghArchiveChar);
-		sghArchiveChar = NULL;
-	}
-	if (sghArchiveVideo)
-	{
-		ArchiveClose(sghArchiveVideo);
-		sghArchiveVideo = NULL;
-	}
+	D2WinArchiveCloseDiscs();
 }
 
 HD2ARCHIVE __fastcall D2WinArchiveGetArchive(void)
@@ -146,13 +163,34 @@ BOOL __fastcall D2WinArchiveNeedPlayDisc(void)
 	return !FogSafesockGetFileOption();
 }
 
-BOOL __fastcall D2WinArchiveOpenPlayDisc(BOOL (*pfnRetry)(void), BOOL fCdRom)
+BOOL __fastcall D2WinArchiveOpenPlayDisc(BOOL (*pfnRetry)(void), BOOL (*pfnExpansionRetry)(void), BOOL fCdRom, D2WINCONFIG *ptConfig)
 {
+	BOOL fOpen;
+
 	if (FogSafesockGetFileOption())
+	{
 		pfnRetry = NULL;
-	sghArchiveChar = ArchiveOpen(gpszD2WinDll, "d2char.mpq", "D2CHAR", NULL, fCdRom, pfnRetry);
-	sghArchiveMusic = ArchiveOpen(gpszD2WinDll, "d2music.mpq", "D2MUSIC", NULL, fCdRom, pfnRetry);
-	if (!sghArchiveChar || !sghArchiveMusic)
+		pfnExpansionRetry = NULL;
+	}
+	sghArchiveExpansionVideo = NULL;
+	if (FogIsExpansion() && (!ptConfig || ptConfig->pfnIsExpansion()))
+	{
+		sghArchiveChar = ArchiveOpen(gpszD2WinDll, "d2char.mpq", "D2CHAR", NULL, FALSE, pfnRetry, 1000);
+		sghArchiveMusic = ArchiveOpen(gpszD2WinDll, "d2music.mpq", "D2MUSIC", NULL, FALSE, pfnRetry, 1000);
+		sghArchiveExpansionMusic = ArchiveOpen(gpszD2WinDll, "d2Xmusic.mpq", "D2EXPANSION", NULL, fCdRom, pfnExpansionRetry, 3000);
+		sghArchiveExpansionTalk = ArchiveOpen(gpszD2WinDll, "d2Xtalk.mpq", "D2EXPANSION", NULL, fCdRom, pfnExpansionRetry, 3000);
+		sghArchiveExpansionVideo = ArchiveOpen(gpszD2WinDll, "d2Xvideo.mpq", "D2EXPANSION", NULL, fCdRom, pfnExpansionRetry, 3000);
+		fOpen = sghArchiveChar && sghArchiveMusic && sghArchiveExpansionMusic && sghArchiveExpansionTalk && sghArchiveExpansionVideo;
+	}
+	else
+	{
+		sghArchiveChar = ArchiveOpen(gpszD2WinDll, "d2char.mpq", "D2CHAR", NULL, fCdRom, pfnRetry, 1000);
+		sghArchiveMusic = ArchiveOpen(gpszD2WinDll, "d2music.mpq", "D2MUSIC", NULL, fCdRom, pfnRetry, 1000);
+		sghArchiveExpansionMusic = NULL;
+		sghArchiveExpansionTalk = NULL;
+		fOpen = sghArchiveChar && sghArchiveMusic;
+	}
+	if (!fOpen)
 	{
 		D2WinArchiveCloseDiscs();
 		return FALSE;
@@ -160,12 +198,23 @@ BOOL __fastcall D2WinArchiveOpenPlayDisc(BOOL (*pfnRetry)(void), BOOL fCdRom)
 	return TRUE;
 }
 
-BOOL __fastcall D2WinArchiveOpenCinematicsDisc(BOOL (*pfnRetry)(void), BOOL fCdRom)
+BOOL __fastcall D2WinArchiveOpenCinematicsDisc(BOOL (*pfnRetry)(void), BOOL fCdRom, BOOL fExpansion)
 {
 	if (FogSafesockGetFileOption())
 		pfnRetry = NULL;
-	sghArchiveVideo = ArchiveOpen(gpszD2WinDll, "d2video.mpq", "D2VIDEO", NULL, fCdRom, pfnRetry);
-	return sghArchiveVideo != NULL;
+	if (fExpansion)
+	{
+		sghArchiveExpansionVideo = ArchiveOpen(gpszD2WinDll, "d2Xvideo.mpq", "D2EXPANSION", NULL, fCdRom, pfnRetry, 1000);
+		if (!sghArchiveExpansionVideo)
+			return FALSE;
+	}
+	else
+	{
+		sghArchiveVideo = ArchiveOpen(gpszD2WinDll, "d2video.mpq", "D2VIDEO", NULL, fCdRom, pfnRetry, 1000);
+		if (!sghArchiveVideo)
+			return FALSE;
+	}
+	return TRUE;
 }
 
 void __fastcall D2WinArchiveCloseDiscs(void)
@@ -185,19 +234,19 @@ void __fastcall D2WinArchiveCloseDiscs(void)
 		ArchiveClose(sghArchiveVideo);
 		sghArchiveVideo = NULL;
 	}
-}
-
-BOOL __fastcall D2WinArchiveCheckExpansion(void)
-{
-	char szPath[MAX_PATH];
-
-	FogSafesockGetInstallPath(szPath, MAX_PATH);
-	StormSStrAppend(szPath, "d2exp.mpq", MAX_PATH);
-	if (GetFileAttributes(szPath) != (DWORD)-1)
+	if (sghArchiveExpansionMusic)
 	{
-		StormSStrCopy(szPath, "d2exp.mpq", MAX_PATH);
-		if (GetFileAttributes(szPath) == (DWORD)-1)
-			return TRUE;
+		ArchiveClose(sghArchiveExpansionMusic);
+		sghArchiveExpansionMusic = NULL;
 	}
-	return !FogSafesockGetFileOption();
+	if (sghArchiveExpansionTalk)
+	{
+		ArchiveClose(sghArchiveExpansionTalk);
+		sghArchiveExpansionTalk = NULL;
+	}
+	if (sghArchiveExpansionVideo)
+	{
+		ArchiveClose(sghArchiveExpansionVideo);
+		sghArchiveExpansionVideo = NULL;
+	}
 }

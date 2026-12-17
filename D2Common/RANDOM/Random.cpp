@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\RANDOM\\Random.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\RANDOM\\Random.cpp"
 #include <time.h>
 #include "../D2Common.h"
 #include "D2Macros.h"
@@ -68,7 +68,7 @@ int __fastcall SeedBetween(D2SEED *ptSeed, int nLowBound, int nHighBound)
 {
 	DWORD dwRange;
 
-#line 198
+#line 205
 	D2ASSERT(nHighBound > nLowBound);
 	dwRange = nHighBound - nLowBound;
 	if (dwRange & (dwRange - 1))
@@ -78,7 +78,7 @@ int __fastcall SeedBetween(D2SEED *ptSeed, int nLowBound, int nHighBound)
 
 DWORD __fastcall SeedRand(D2SEED *ptSeed, DWORD nMax)
 {
-#line 213
+#line 220
 	D2ASSERT((int)nMax > 0);
 	if (nMax & (nMax - 1))
 		return SeedAdvance(ptSeed) % nMax;

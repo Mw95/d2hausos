@@ -1,8 +1,8 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Win\\Src\\D2WinTimer.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Win\\Src\\D2WinTimer.cpp"
 #include "D2Win.h"
 #include "D2Macros.h"
 
-static int sgnNextTick;
+static DWORD sgdwNextTick;
 
 BOOL __fastcall TimerUpdate(D2WINTIMER *ptTimerData);
 BOOL __fastcall TimerUpdatePeriodic(D2WINTIMER *ptTimerData);
@@ -50,16 +50,16 @@ void __fastcall D2WinTimerSetPeriodic(D2WINTIMER *ptTimerData)
 BOOL __fastcall TimerUpdate(D2WINTIMER *ptTimerData)
 {
 	_PARAMS tMsg;
-	int nStart;
-	int nTick;
+	DWORD dwStart;
+	DWORD dwTick;
 
 #line 82
 	D2ASSERT(ptTimerData->eType == D2WIN_TIMER);
 	if (!(gdwBitMasks[2] & ptTimerData->dwFlags) || !(gdwBitMasks[0] & ptTimerData->dwFlags))
 		return FALSE;
-	nTick = (int)GetTickCount();
-	nStart = (int)ptTimerData->dwStartTick / 1000;
-	if (nTick / 1000 - nStart > ptTimerData->nInterval)
+	dwTick = GetTickCount();
+	dwStart = ptTimerData->dwStartTick / 1000;
+	if (dwTick / 1000 - dwStart > (DWORD)ptTimerData->nInterval)
 	{
 		tMsg.window = ptTimerData;
 		if (ptTimerData->pfnCallback)
@@ -71,19 +71,19 @@ BOOL __fastcall TimerUpdate(D2WINTIMER *ptTimerData)
 BOOL __fastcall TimerUpdatePeriodic(D2WINTIMER *ptTimerData)
 {
 	_PARAMS tMsg;
-	int nTick;
+	DWORD dwTick;
 
 #line 106
 	D2ASSERT(ptTimerData->eType == D2WIN_TIMER);
 	if (!(gdwBitMasks[2] & ptTimerData->dwFlags) || !(gdwBitMasks[0] & ptTimerData->dwFlags))
 		return FALSE;
-	nTick = (int)GetTickCount();
-	if (nTick >= sgnNextTick)
+	dwTick = GetTickCount();
+	if (dwTick >= sgdwNextTick)
 	{
 		tMsg.window = ptTimerData;
 		if (ptTimerData->pfnCallback)
 			ptTimerData->pfnCallback(&tMsg);
-		sgnNextTick = ptTimerData->nInterval + nTick;
+		sgdwNextTick = ptTimerData->nInterval + dwTick;
 	}
 	return TRUE;
 }

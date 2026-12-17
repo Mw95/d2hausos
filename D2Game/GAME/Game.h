@@ -6,14 +6,14 @@
 DWORD __fastcall GameFindById(WORD wGameId);
 BOOL __fastcall GameCheckCreatePacket(DWORD dwClientId, SRVPACKET *ptPacket);
 void __fastcall GameReceivePing(DWORD dwClientId, DWORD dwTick, DWORD dwDelay);
-void __fastcall GameCreateFromPacket(DWORD dwClientId, char *szGameName, BYTE bGameType, BYTE bClass, char *szPlrName, WORD wArena, DWORD dwFlags, BYTE bArenaType, BYTE bUnused1, BYTE bUnused2, BYTE bDifficulty);
+void __fastcall GameCreateFromPacket(DWORD dwClientId, char *szGameName, BYTE bGameType, BYTE bClass, char *szPlrName, WORD wArena, DWORD dwFlags, BYTE bArenaType, BYTE bUnused1, BYTE bUnused2, BYTE bDifficulty, BYTE bLocale);
 void __fastcall GameSendRosterRemoveToAll(GAME *ptGame, CLIENT *ptClient);
 BOOL __fastcall GameValidateJoinAct(DWORD dwClientId);
 void __stdcall GameDropClient(DWORD dwClientId, const char *pszFile, int nLine);
 void __fastcall GameRemoveClient(GAME *ptGame, DWORD dwClientId, const char *pszFile, int nLine);
 void __fastcall GameOnJoinAct(DWORD dwClientId);
-BOOL __fastcall GameJoin(DWORD dwClientId, WORD wGameId, BYTE bClass, BYTE *pbData, DWORD dwToken, char *szName, DWORD *pdwResult);
-void __fastcall GameJoinDone(DWORD dwClientId, WORD wGameId, BYTE bClass, BYTE *pbData, char *szName, DWORD dwResult);
+BOOL __fastcall GameJoin(DWORD dwClientId, WORD wGameId, BYTE bClass, BYTE *pbData, DWORD dwToken, char *szName, DWORD *pdwResult, BYTE bLocale);
+void __fastcall GameJoinDone(DWORD dwClientId, WORD wGameId, BYTE bClass, BYTE *pbData, char *szName, DWORD dwResult, BYTE bLocale);
 BOOL __fastcall GameValidateEndGame(DWORD dwClientId);
 void __fastcall GameOnDisconnect(DWORD dwClientId, DWORD bReason);
 void __fastcall GameOnEndGame(DWORD dwClientId, BOOL bNotify);

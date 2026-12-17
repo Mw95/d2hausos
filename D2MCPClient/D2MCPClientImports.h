@@ -3,43 +3,43 @@
 
 #include <windows.h>
 
-extern "C" DWORD __fastcall FogOrdinal10011(DWORD, DWORD, DWORD);
-extern "C" DWORD __fastcall FogOrdinal10013(DWORD);
-extern "C" DWORD __fastcall FogOrdinal10015(DWORD, DWORD, DWORD);
-extern "C" DWORD __stdcall FogOrdinal10047(DWORD, DWORD, DWORD);
-extern "C" DWORD __stdcall FogOrdinal10048(DWORD);
-extern "C" DWORD __stdcall FogOrdinal10049(DWORD, DWORD, DWORD);
-extern "C" DWORD __stdcall FogOrdinal10050(DWORD, DWORD, DWORD);
-extern "C" DWORD __stdcall FogOrdinal10051(DWORD, DWORD, DWORD);
-extern "C" DWORD __stdcall FogOrdinal10052(DWORD);
-extern "C" DWORD __stdcall FogOrdinal10054(DWORD);
-extern "C" DWORD __stdcall FogOrdinal10056(DWORD, DWORD, DWORD);
-extern "C" DWORD __stdcall FogOrdinal10058(DWORD);
+extern "C" DWORD __fastcall FogOrdinal10012(DWORD, DWORD, DWORD);
+extern "C" DWORD __fastcall FogOrdinal10014(DWORD);
+extern "C" DWORD __fastcall FogOrdinal10016(DWORD, DWORD, DWORD);
+extern "C" DWORD __stdcall FogOrdinal10068(DWORD, DWORD, DWORD);
+extern "C" DWORD __stdcall FogOrdinal10069(DWORD);
+extern "C" DWORD __stdcall FogOrdinal10070(DWORD, DWORD, DWORD);
+extern "C" DWORD __stdcall FogOrdinal10071(DWORD, DWORD, DWORD);
+extern "C" DWORD __stdcall FogOrdinal10072(DWORD, DWORD, DWORD);
+extern "C" DWORD __stdcall FogOrdinal10073(DWORD);
+extern "C" DWORD __stdcall FogOrdinal10075(DWORD);
+extern "C" DWORD __stdcall FogOrdinal10077(DWORD, DWORD, DWORD);
+extern "C" DWORD __stdcall FogOrdinal10079(DWORD);
 
 #define FogSafesockAddressToString(dwAddress) \
-	((const char *)FogOrdinal10013((DWORD)(dwAddress)))
+	((const char *)FogOrdinal10014((DWORD)(dwAddress)))
 #define FogSafesockGetPeerName(ptSock, ptAddress, pnLength) \
-	((BOOL)FogOrdinal10011((DWORD)(ptSock), (DWORD)(ptAddress), (DWORD)(pnLength)))
+	((BOOL)FogOrdinal10012((DWORD)(ptSock), (DWORD)(ptAddress), (DWORD)(pnLength)))
 #define FogSafesockGetError(ptSock, pdwStep, pdwError) \
-	((BOOL)FogOrdinal10015((DWORD)(ptSock), (DWORD)(pdwStep), (DWORD)(pdwError)))
+	((BOOL)FogOrdinal10016((DWORD)(ptSock), (DWORD)(pdwStep), (DWORD)(pdwError)))
 #define FogD2QSSocketCreate(szIpAddr, nPort, pszName) \
-	((void *)FogOrdinal10047((DWORD)(szIpAddr), (DWORD)(nPort), (DWORD)(pszName)))
+	((void *)FogOrdinal10068((DWORD)(szIpAddr), (DWORD)(nPort), (DWORD)(pszName)))
 #define FogD2QSSocketDestroy(pSocket) \
-	FogOrdinal10048((DWORD)(pSocket))
+	FogOrdinal10069((DWORD)(pSocket))
 #define FogD2QSSocketSend(pSocket, pbData, nBytes) \
-	((BOOL)FogOrdinal10049((DWORD)(pSocket), (DWORD)(pbData), (DWORD)(nBytes)))
+	((BOOL)FogOrdinal10070((DWORD)(pSocket), (DWORD)(pbData), (DWORD)(nBytes)))
 #define FogD2QSSocketSendRaw(pSocket, pbData, wBytes) \
-	((BOOL)FogOrdinal10050((DWORD)(pSocket), (DWORD)(pbData), (DWORD)(wBytes)))
+	((BOOL)FogOrdinal10071((DWORD)(pSocket), (DWORD)(pbData), (DWORD)(wBytes)))
 #define FogD2QSSocketReceive(pSocket, pbBuffer, wMax) \
-	FogOrdinal10051((DWORD)(pSocket), (DWORD)(pbBuffer), (DWORD)(wMax))
+	FogOrdinal10072((DWORD)(pSocket), (DWORD)(pbBuffer), (DWORD)(wMax))
 #define FogD2QSSocketStart(pSocket) \
-	FogOrdinal10052((DWORD)(pSocket))
+	FogOrdinal10073((DWORD)(pSocket))
 #define FogD2QSSocketStop(pSocket) \
-	FogOrdinal10054((DWORD)(pSocket))
+	FogOrdinal10075((DWORD)(pSocket))
 #define FogD2QSSocketSetDispatcher(pSocket, fpDispatcher, pContext) \
-	FogOrdinal10056((DWORD)(pSocket), (DWORD)(fpDispatcher), (DWORD)(pContext))
+	FogOrdinal10077((DWORD)(pSocket), (DWORD)(fpDispatcher), (DWORD)(pContext))
 #define FogD2QSSocketGetConnection(pSocket) \
-	((void *)FogOrdinal10058((DWORD)(pSocket)))
+	((void *)FogOrdinal10079((DWORD)(pSocket)))
 
 extern "C" DWORD __stdcall StormOrdinal506(DWORD);
 #define StormSStrLen(pszString) \

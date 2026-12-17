@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\SKILLS\\SkillMonst.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\SKILLS\\SkillMonst.cpp"
 
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -16,16 +16,22 @@
 #include "SkilPal.h"
 #include "SkillAma.h"
 #include "SkillBar.h"
+#include "SkillEMonst.h"
 #include "SkillMonst.h"
 #include "SkillNec.h"
 #include "Skills.h"
 #include "SkillCurse.h"
 #include "SkillSor.h"
 
+#define MONSTER_INFERNOSENTRY	415
+#define MONSTER_492				492
+#define MONSTER_506				506
+#define MONSTER_NEST528			528
+#define SKILL_311				311
 #define SKILL_MONSTER_START		156
 #define NUM_MONSTER_SKILLS		61
 #define MONSTER_PRISONFL		340
-#define NUM_MONSTER_CURSES		6
+#define NUM_MONSTER_CURSES		8
 
 typedef void (__fastcall *PFNSKILLMONSTCURSE)(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel);
 
@@ -51,6 +57,29 @@ BOOL __fastcall SkillsUnHolyBolt(GAME *ptGame, UNIT *hUnit, int nLevel)
 	return TRUE;
 }
 
+#line 2012
+void __fastcall SkillsMonstAmplifyDamage(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel)
+{
+	SKILLSTATE tState;
+	int i;
+
+	if (!SkillsMonstValidTarget(ptGame, hUnit, hTarget))
+		return;
+	for (i = 0; i < (int)(sizeof(SKILLSTATE) / sizeof(DWORD)); i++)
+		((DWORD *)&tState)[i] = 0;
+	tState.hSource = hUnit;
+	tState.hTarget = hTarget;
+	tState.nSkill = SKILL_NECROMANCER_START;
+	tState.nLevel = nLevel;
+	tState.nDuration = D2CommonSkillsCalcParamThreeByLevel(SKILL_NECROMANCER_START, nLevel);
+	tState.dwStatId = 36;
+	tState.nStatValue = -(int)D2CommonSkillsGetTypeParamFive(SKILL_NECROMANCER_START);
+	tState.dwState = 9;
+	tState.pfnRemove = 0;
+	SkillsSetState(&tState);
+}
+
+#line 61
 BOOL __fastcall SkillsFireHitStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 {
 	DAMAGE tDamage;
@@ -175,7 +204,7 @@ BOOL __fastcall SkillsMagottDownStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 
 	hUnit->dwFlags0 &= ~14;
 
-	D2CommonCollisnClearPattern(((GAMEROOM *)D2CommonUnitGetPathRoom(hUnit)), ((int)D2CommonUnitGetX(hUnit)), ((int)D2CommonUnitGetY(hUnit)), 3, 4096);
+	D2CommonCollisnClearPattern(((GAMEROOM *)D2CommonUnitGetPathRoom(hUnit)), ((int)D2CommonUnitGetX(hUnit)), ((int)D2CommonUnitGetY(hUnit)), 5, 4096);
 	return TRUE;
 }
 
@@ -197,6 +226,13 @@ BOOL __fastcall SkillsMagottDown(GAME *ptGame, UNIT *hUnit, int nLevel)
 	return TRUE;
 }
 
+#line 2612
+BOOL __fastcall ObjectThemeNone(GAME *ptGame, GAMEROOM *hRoom, GAMERECT *ptRect)
+{
+	return TRUE;
+}
+
+#line 232
 BOOL __fastcall SkillsMagottLay(GAME *ptGame, UNIT *hUnit, int nLevel)
 {
 	UNIT *hEgg;
@@ -328,6 +364,24 @@ BOOL __fastcall SkillsCursedBallTrapRight(GAME *ptGame, UNIT *hUnit, int nLevel)
 	return TRUE;
 }
 
+#line 2070
+void __fastcall SkillsMonstDecrepify(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel)
+{
+	DWORD hList;
+	DWORD dwValue;
+
+	if (!SkillsMonstValidTarget(ptGame, hUnit, hTarget))
+		return;
+	hList = (DWORD)SkillsSetCurseState(hUnit, hTarget, SKILL_DECREPIFY, nLevel, 170, nLevel, 60);
+	if (!hList)
+		return;
+	dwValue = D2CommonSkillsGetTypeParamFive(SKILL_DECREPIFY);
+	D2CommonStatsListSetValueB(hList, 67, dwValue);
+	D2CommonStatsListSetValueB(hList, 36, dwValue);
+	D2CommonStatsListSetValueB(hList, 25, dwValue);
+}
+
+#line 363
 BOOL __fastcall SkillsCursedBallTrapLeft(GAME *ptGame, UNIT *hUnit, int nLevel)
 {
 	hUnit->dwFlags0 |= 64;
@@ -346,12 +400,12 @@ BOOL __fastcall SkillsUseLevelAsMissile(GAME *ptGame, UNIT *hUnit, int nMissile)
 	case 208: case 209: case 210: case 211:
 		hOwner = AiGetOwner(hUnit);
 		if (hOwner)
-			nLevel = (int)D2CommonSkillsCalcNodeLevel(hOwner, D2CommonSkillsFindByKey(hOwner, SKILL_SKELETON_MASTERY), 1) + 1;
+			nLevel = (int)D2CommonSkillsCalcNodeLevel(hOwner, D2CommonSkillsFindByKey(hOwner, SKILL_SKELETON_MASTERY, -1), 1) + 1;
 		break;
 	case 247:
 		hOwner = AiGetOwner(hUnit);
 		if (hOwner)
-			nLevel = (int)D2CommonSkillsCalcNodeLevel(hOwner, D2CommonSkillsFindByKey(hOwner, SKILL_HYDRA), nLevel);
+			nLevel = (int)D2CommonSkillsCalcNodeLevel(hOwner, D2CommonSkillsFindByKey(hOwner, SKILL_HYDRA, -1), nLevel);
 		break;
 	default:
 		nLevel = D2CommonStatsUnitGetValue(hUnit, 12); }
@@ -419,7 +473,7 @@ BOOL __fastcall SkillsJump(GAME *ptGame, UNIT *hUnit, int nLevel)
 	int nY;
 	int nPathX;
 
-	hSkill = D2CommonSkillsFindByKey(hUnit, SKILL_JUMP);
+	hSkill = D2CommonSkillsFindByKey(hUnit, SKILL_JUMP, -1);
 	dwSkillFlags = D2CommonSkillsGetNodeFlags(hSkill);
 #line 484
 	D2ASSERT(hSkill);
@@ -451,7 +505,7 @@ BOOL __fastcall SkillsJump(GAME *ptGame, UNIT *hUnit, int nLevel)
 		ptPath = hUnit->ptPath;
 		D2CommonCollisnClearPattern(D2CommonUnitGetPathRoom(hUnit), nX, nY, D2CommonPathGetCollisionPatternByUnit(hUnit), 256);
 		D2CommonPathSetCollisionMask(ptPath, 256);
-		D2CommonPathSetCollisionTestMask(ptPath, 7169);
+		D2CommonPathSetCollisionTestMask(ptPath, 15361);
 		D2CommonPathSetType(ptPath, 101);
 		D2CommonSkillsSetNodeFlags(hSkill, 0);
 		if (nClass != MONSTER_SANDLEAPER)
@@ -472,7 +526,7 @@ BOOL __fastcall SkillsJump(GAME *ptGame, UNIT *hUnit, int nLevel)
 		D2CommonPathSetTargetCoord(ptPath, nPathX, nY);
 		D2CommonPathSetType(ptPath, 8);
 		D2CommonPathSetSquareCountdown(ptPath, 5);
-		D2CommonPathCompute(ptPath, hUnit);
+		D2CommonPathCompute(ptPath, hUnit, 0);
 		return TRUE;
 	}
 	if (dwSkillFlags & 128)
@@ -485,7 +539,7 @@ BOOL __fastcall SkillsJump(GAME *ptGame, UNIT *hUnit, int nLevel)
 		D2CommonPathSetType(ptPath, 9);
 		ptMonStats = (MONSTATSTXT *)D2CommonMonsterTblsGetStats(hUnit->dwClassId);
 		D2CommonPathSetVelocity(ptPath, ptMonStats->Run << 8);
-		D2CommonPathCompute(ptPath, hUnit);
+		D2CommonPathCompute(ptPath, hUnit, 0);
 		return TRUE;
 	}
 	D2CommonSkillsSetNodeFlags(hSkill, 0);
@@ -502,11 +556,11 @@ BOOL __fastcall SkillsSwarmMoveStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 	ptPath = hUnit->ptPath;
 	D2CommonPathSetDistMax(ptPath, 5);
 	D2CommonPathSetType(ptPath, 2);
-	D2CommonPathCompute(ptPath, hUnit);
+	D2CommonPathCompute(ptPath, hUnit, 0);
 	if (!D2CommonPathGetStepCount(ptPath))
 	{
 		D2CommonPathSetType(ptPath, 1);
-		D2CommonPathCompute(ptPath, hUnit);
+		D2CommonPathCompute(ptPath, hUnit, 0);
 		if (!D2CommonPathGetStepCount(ptPath))
 			return FALSE;
 	}
@@ -540,7 +594,7 @@ BOOL __fastcall SkillsNestStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 	void *pRoom;
 
 	hSkill = D2CommonUnitGetSkillThirdCached(hUnit);
-	D2CommonMonsterGetSpecialPosition(hUnit, &nClass, &nX, &nY, &nMode, 0);
+	D2CommonMonsterGetSpecialPosition(hUnit, &nClass, &nX, &nY, &nMode, 0, AiGetField3C);
 	D2CommonSkillsSetNodeScratchC(hSkill, nClass);
 	D2CommonSkillsSetNodeScratchD(hSkill, nX);
 	D2CommonSkillsSetNodeScratchE(hSkill, nY);
@@ -569,6 +623,8 @@ BOOL __fastcall SkillsNest(GAME *ptGame, UNIT *hUnit, int nLevel)
 	nX = (int)D2CommonSkillsGetNodeScratchD(hSkill);
 	nY = (int)D2CommonSkillsGetNodeScratchE(hSkill);
 	nMode = (int)D2CommonSkillsGetNodeScratchF(hSkill);
+	if (hUnit->dwClassId == MONSTER_NEST528)
+		nY += 3;
 	hRoom = (GAMEROOM *)D2CommonDungeonFindRoomGame(D2CommonUnitGetPathRoom(hUnit), nX, nY);
 	SUnitSetStateEndLinked(hUnit, FALSE);
 	if (hRoom)
@@ -577,7 +633,11 @@ BOOL __fastcall SkillsNest(GAME *ptGame, UNIT *hUnit, int nLevel)
 		D2CommonCollisnClearPattern(ptCollRoom, nX, nY, 1, 256);
 		hMonster = MonsterSpawn(ptGame, hRoom, nX, nY, nClass, (DWORD)nMode, -1, 0);
 		if (hMonster)
+		{
 			hMonster->dwFlags0 |= 67239936;
+			if (hUnit->dwClassId == MONSTER_NEST528)
+				D2CommonUnitAddAnimOverlay(hMonster, 221, 0);
+		}
 	}
 	return TRUE;
 }
@@ -818,7 +878,7 @@ BOOL __fastcall SkillsArcaneTower(GAME *ptGame, UNIT *hUnit, int nLevel)
 	tCreate.hSource = hUnit;
 	tCreate.nX = nUnitX - nDX / 8;
 	tCreate.nY = nUnitY - nDY / 8;
-	tCreate.eMissile = MISSILE_NOVA;
+	tCreate.eMissile = 643;
 	MissilesCreate(ptGame, &tCreate);
 	return TRUE;
 }
@@ -858,7 +918,7 @@ UNIT * __fastcall SkillsSpiderLayWalk(GAME *ptGame, UNIT *hUnit)
 		abSteps[7] = 12;
 		bStep = abSteps[D2CommonMonsterRegionLookupTableB(D2CommonPathGetTargetFacingRaw((DWORD)ptPath))];
 		D2CommonMonsterRegionGetOffsetPair(bStep, &nOffsetX, &nOffsetY);
-		nLevel = (int)D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKey(hUnit, SKILL_SPIDERLAY), 1);
+		nLevel = (int)D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKey(hUnit, SKILL_SPIDERLAY, -1), 1);
 		nX = (int)D2CommonUnitGetX(hUnit);
 		nY = (int)D2CommonUnitGetY(hUnit);
 		nX += nOffsetX;
@@ -973,7 +1033,7 @@ void __fastcall SkillsMonstRevive(GAME *ptGame, UNIT *hUnit)
 	int nLife;
 	DWORD *padwRegions;
 
-#line 1178
+#line 1186
 	D2ASSERT(UnitGetType (hUnit) == UNIT_MONSTER);
 	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
 	nLife = D2CommonStatsUnitGetBaseValue(hUnit, 7);
@@ -986,6 +1046,8 @@ void __fastcall SkillsMonstRevive(GAME *ptGame, UNIT *hUnit)
 	MonsterRegionRemoveAligned(padwRegions, hUnit);
 	QuestsAttachLevelQuest(ptGame, hUnit, hRoom, FALSE);
 	D2CommonCollisnSetPattern(hRoom, D2CommonUnitGetX(hUnit), D2CommonUnitGetY(hUnit), 1, 256);
+	D2CommonPathSetCollisionPatternByUnit(hUnit, 1);
+	D2CommonPathSetCollisionMask(hUnit->ptPath, 256);
 }
 
 BOOL __fastcall SkillsResurrectStart(GAME *ptGame, UNIT *hUnit, int nLevel)
@@ -1006,7 +1068,7 @@ BOOL __fastcall SkillsResurrectStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 	hUnit->dwFlags0 |= 64;
 	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hTarget);
 	nPattern = D2CommonPathGetCollisionPatternByUnit(hTarget);
-	if (D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, (DWORD)nX, (DWORD)nY, nPattern, 7169))
+	if (D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, (DWORD)nX, (DWORD)nY, nPattern, 15361))
 		return FALSE;
 	D2CommonUnitSetTarget(hUnit, hTarget);
 	D2CommonPathSetTarget(hUnit->ptPath, hTarget);
@@ -1033,8 +1095,8 @@ BOOL __fastcall SkillsBestowStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 	if (!hTarget)
 		return FALSE;
 	hUnit->dwFlags0 |= 64;
-	nMaxLife = D2CommonStatsUnitCalcMaxHp(hTarget);
-	nLife = D2CommonStatsUnitGetValue(hTarget, 6);
+	nMaxLife = D2CommonStatsUnitCalcMaxHp(hTarget) >> 8;
+	nLife = D2CommonStatsUnitGetValue(hTarget, 6) >> 8;
 	nBase = nLevel * 5;
 	nRange = nBase + 15;
 	if (nRange > 100)
@@ -1047,7 +1109,7 @@ BOOL __fastcall SkillsBestowStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 	nHeal = (nHeal + nBase) * nMaxLife / 100;
 	if (nHeal + nLife > nMaxLife)
 		nHeal = nMaxLife - nLife;
-	D2CommonStatsUnitAddValue(hTarget, 6, nHeal);
+	D2CommonStatsUnitAddValue(hTarget, 6, nHeal << 8);
 	D2CommonUnitAddAnimOverlay(hTarget, 27, 0);
 	return TRUE;
 }
@@ -1055,11 +1117,17 @@ BOOL __fastcall SkillsBestowStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 BOOL __fastcall SkillsPrimeBolt(GAME *ptGame, UNIT *hUnit, int nLevel)
 {
 	MISSILECREATE tCreateMissile;
+	int nMissile;
+	int nCount;
 	int i;
 	int j;
 
+	nCount = nLevel + 2;
 	hUnit->dwFlags0 |= 64;
-	for (i = 0; i < nLevel + 2; i++)
+	nMissile = MISSILE_CHARGEDSTRIKEBOLT;
+	if (hUnit->eType == UNIT_MONSTER && D2CommonMonsterUnitGetTypeLocalIndex(hUnit) == MONSTER_492)
+		nMissile = 450;
+	for (i = 0; i < nCount; i++)
 	{
 		for (j = 0; j < (int)(sizeof(MISSILECREATE) / sizeof(DWORD)); j++)
 			((DWORD *)&tCreateMissile)[j] = 0;
@@ -1068,12 +1136,12 @@ BOOL __fastcall SkillsPrimeBolt(GAME *ptGame, UNIT *hUnit, int nLevel)
 		tCreateMissile.nX = (int)D2CommonUnitGetX(hUnit);
 		tCreateMissile.nY = (int)D2CommonUnitGetY(hUnit);
 		tCreateMissile.nLevel = nLevel;
-		tCreateMissile.eMissile = MISSILE_CHARGEDSTRIKEBOLT;
+		tCreateMissile.eMissile = nMissile;
 		tCreateMissile.pfnModify = SkillsChargedBoltModify;
 		tCreateMissile.dwModifyArg = (DWORD)i;
 		if (SkillsGetTargetSpot(ptGame, hUnit, &tCreateMissile.nDX, &tCreateMissile.nDY))
 		{
-#line 1319
+#line 1333
 			D2ASSERT(tCreateMissile.nDX && tCreateMissile.nDY);
 			MissilesCreate(ptGame, &tCreateMissile);
 		}
@@ -1097,6 +1165,7 @@ BOOL __fastcall SkillsPrimeBlaze(GAME *ptGame, UNIT *hUnit, int nLevel)
 BOOL __fastcall SkillsMonTeleport(GAME *ptGame, UNIT *hUnit, int nLevel)
 {
 	GAMEROOM *hRoom;
+	UNIT *hOwner;
 	DWORD hPathRoom;
 	int nX;
 	int nY;
@@ -1105,6 +1174,12 @@ BOOL __fastcall SkillsMonTeleport(GAME *ptGame, UNIT *hUnit, int nLevel)
 	nY = (int)D2CommonPathGetTargetYRaw((DWORD)hUnit->ptPath);
 	hPathRoom = D2CommonUnitGetPathRoom(hUnit);
 	hRoom = (GAMEROOM *)D2CommonDungeonFindRoomGame(hPathRoom, nX, nY);
+	if (!hRoom)
+	{
+		hOwner = AiGetOwner(hUnit);
+		if (hOwner)
+			hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hOwner);
+	}
 	if (!SUnitMoveToRoom(ptGame, hUnit, hRoom, nX, nY, FALSE, FALSE))
 		return FALSE;
 	D2CommonUnitRoomAddToChangedList(hUnit);
@@ -1202,10 +1277,11 @@ static __inline int SkillsMonstInfernoDelay(int nBaseClass)
 	{
 	case MONSTER_DIABLO:
 		return 6;
-	case MONSTER_RATMANSHAMAN:
-		return 14;
 	case MONSTER_IRON_WOLF:
 		return 7;
+	case MONSTER_RATMANSHAMAN:
+	case MONSTER_INFERNOSENTRY:
+		return 14;
 	default:
 		return 1;
 	}
@@ -1236,18 +1312,20 @@ BOOL __fastcall SkillsFetishInferno(GAME *ptGame, UNIT *hUnit, int nLevel)
 	int nBaseClass;
 	int nMissile;
 	int nRange;
-	int i;
 	int nDelay;
-	BOOL fResult;
 
 	nBaseClass = (int)D2CommonMonsterUnitGetTypeLocalIndex(hUnit);
-	if (nBaseClass == MONSTER_DIABLO)
-		nMissile = MISSILE_DIABLIGHT;
+	if (nBaseClass != MONSTER_DIABLO)
+	{
+		if (nBaseClass == MONSTER_INFERNOSENTRY)
+			nMissile = 523;
+		else
+			nMissile = MISSILE_FETISHINFERNO1;
+	}
 	else
-		nMissile = MISSILE_FETISHINFERNO1;
+		nMissile = MISSILE_DIABLIGHT;
 	ptMissile = (MISSILESTXT *)D2CommonMissileTblsGetMissile(nMissile);
-	for (i = 0; i < (int)(sizeof(MISSILECREATE) / sizeof(DWORD)); i++)
-		((DWORD *)&tCreateMissile)[i] = 0;
+	memset(&tCreateMissile, 0, sizeof(tCreateMissile));
 	tCreateMissile.dwFlags = 37;
 	tCreateMissile.hSource = hUnit;
 	tCreateMissile.nX = (int)D2CommonUnitGetX(hUnit);
@@ -1260,45 +1338,52 @@ BOOL __fastcall SkillsFetishInferno(GAME *ptGame, UNIT *hUnit, int nLevel)
 		nDelay = SkillsMonstInfernoDelay(nBaseClass);
 		EventRemoveByType(ptGame, hUnit, 0);
 		EventAdd(ptGame, hUnit, 1, ptGame->nFrame + nDelay);
-		fResult = FALSE;
+		return FALSE;
+	}
+	hMissile = MissilesCreate(ptGame, &tCreateMissile);
+	if (!hMissile)
+	{
+		nDelay = SkillsMonstInfernoDelay(nBaseClass);
+		EventRemoveByType(ptGame, hUnit, 0);
+		EventAdd(ptGame, hUnit, 1, ptGame->nFrame + nDelay);
+		return FALSE;
+	}
+	hOwner = SUnitGetOwner(SUnitGetGame(hMissile), hMissile);
+	ptMissileB = (MISSILESTXT *)D2CommonMissileTblsGetMissile(hMissile->dwClassId);
+	nRange = ptMissileB->Param2 + nLevel - 1;
+	switch (hOwner->dwClassId)
+	{
+	case MONSTER_INFERNOSENTRY:
+		nRange = D2CommonSkillsCalcParamOneByLevel(SKILL_311, nLevel) >> 1;
+		break;
+	case MONSTER_IRON_WOLF:
+		nRange += 3;
+		break;
+	}
+	D2CommonPathSetDistMax(hMissile->ptPath, nRange);
+	D2CommonUnitSetMissileAnimRate(hMissile, ((int)ptMissileB->AnimLen << 8) / nRange);
+	D2CommonMissileSetRange(hMissile, nRange);
+	D2CommonMissileSetRangeLeft(hMissile, nRange);
+	if (nBaseClass != MONSTER_INFERNOSENTRY)
+		hUnit->nAnimPos = 2816;
+	else
+	{
+		D2CommonUnitSetAnimSequencePos(hUnit, 8);
+		hUnit->nAnimLength = 1280;
+	}
+	if (ptGame->nFrame < (int)D2CommonSkillsGetNodeScratchC(D2CommonUnitGetSkillThirdCached(hUnit)) && D2CommonStatsGetState(hUnit, 12))
+	{
+		EventRemoveByType(ptGame, hUnit, 1);
+		EventAdd(ptGame, hUnit, 0, ptGame->nFrame + 2);
 	}
 	else
 	{
-		hMissile = MissilesCreate(ptGame, &tCreateMissile);
-		if (!hMissile)
-		{
-			nDelay = SkillsMonstInfernoDelay(nBaseClass);
-			EventRemoveByType(ptGame, hUnit, 0);
-			EventAdd(ptGame, hUnit, 1, ptGame->nFrame + nDelay);
-			fResult = FALSE;
-		}
-		else
-		{
-			hOwner = SUnitGetOwner(SUnitGetGame(hMissile), hMissile);
-			ptMissileB = (MISSILESTXT *)D2CommonMissileTblsGetMissile(hMissile->dwClassId);
-			nRange = ptMissileB->Param2 + nLevel - 1;
-			if (hOwner->dwClassId == MONSTER_IRON_WOLF)
-				nRange += 3;
-			D2CommonPathSetDistMax(hMissile->ptPath, nRange);
-			D2CommonUnitSetMissileAnimRate(hMissile, ((int)ptMissileB->AnimLen << 8) / nRange);
-			D2CommonMissileSetRange(hMissile, nRange);
-			D2CommonMissileSetRangeLeft(hMissile, nRange);
-			hUnit->nAnimPos = 2816;
-			if (ptGame->nFrame < (int)D2CommonSkillsGetNodeScratchC(D2CommonUnitGetSkillThirdCached(hUnit)) && D2CommonStatsGetState(hUnit, 12))
-			{
-				EventRemoveByType(ptGame, hUnit, 1);
-				EventAdd(ptGame, hUnit, 0, ptGame->nFrame + 2);
-			}
-			else
-			{
-				nDelay = SkillsMonstInfernoDelay(nBaseClass);
-				EventRemoveByType(ptGame, hUnit, 0);
-				EventAdd(ptGame, hUnit, 1, ptGame->nFrame + nDelay);
-			}
-			fResult = TRUE;
-		}
+		nDelay = SkillsMonstInfernoDelay(nBaseClass);
+		EventRemoveByType(ptGame, hUnit, 0);
+		nDelay += ptGame->nFrame;
+		EventAdd(ptGame, hUnit, 1, nDelay);
 	}
-	return fResult;
+	return TRUE;
 }
 
 BOOL __fastcall SkillsDiabCold(GAME *ptGame, UNIT *hUnit, int nLevel)
@@ -1322,7 +1407,7 @@ BOOL __fastcall SkillsDiabCold(GAME *ptGame, UNIT *hUnit, int nLevel)
 	tDamage.nColdDamage = (nRange ? (int)D2CommonSeedRand(&hUnit->tSeed, nRange) : 0) + nMin;
 	tDamage.nColdDamage <<= ptSkill->HitShift;
 	tDamage.nMagicDamage = tDamage.nColdDamage * 2;
-	tDamage.nFreezeLength = ptSkill->Param[1];
+	tDamage.nFreezeLength = ptSkill->Param[1] * (ptGame->bDifficultyLevel + ptGame->fExpansion + 1);
 	tDamage.wFlags |= 1;
 	SUnitDmgApply(ptGame, hUnit, hTarget, TRUE, &tDamage);
 	if (!D2CommonStatsUnitGetValue(hTarget, 6))
@@ -1407,6 +1492,9 @@ BOOL __fastcall SkillsDiabWall(GAME *ptGame, UNIT *hUnit, int nLevel)
 	return TRUE;
 }
 
+#line 2012
+
+#line 1683
 void __fastcall SkillsDiabWallModify(UNIT *hMissile, DWORD dwIndex)
 {
 	void *ptPath;
@@ -1427,7 +1515,7 @@ void __fastcall SkillsDiabWallModify(UNIT *hMissile, DWORD dwIndex)
 		return;
 	D2CommonPathSetType(ptPath, 10);
 	D2CommonPathSetDistMax(ptPath, nRange);
-	D2CommonPathCompute(ptPath, hMissile);
+	D2CommonPathCompute(ptPath, hMissile, 0);
 }
 
 BOOL __fastcall SkillsDiabRunStart(GAME *ptGame, UNIT *hUnit, int nLevel)
@@ -1477,7 +1565,7 @@ BOOL __fastcall SkillsDiabRun(GAME *ptGame, UNIT *hUnit, int nLevel)
 		ptPath = hUnit->ptPath;
 		D2CommonPathSetVelocity(ptPath, (int)((DWORD)D2CommonStatsUnitGetValue(hUnit, 67) * 5 << 10) / 100);
 		D2CommonPathSetType(ptPath, 1);
-		D2CommonPathCompute(ptPath, hUnit);
+		D2CommonPathCompute(ptPath, hUnit, 0);
 		D2CommonSkillsSetNodeFlags(hSkill, 1);
 		return TRUE;
 	}
@@ -1504,6 +1592,7 @@ BOOL __fastcall SkillsDiabRun(GAME *ptGame, UNIT *hUnit, int nLevel)
 		nDamage = 0;
 	tDamage.nPhysicalDamage = (nDamage + nMin) << 8;
 	tDamage.wFlags = 5;
+	tDamage.dwFlags0 = 32;
 	SUnitDmgApply(ptGame, hUnit, hTarget, TRUE, &tDamage);
 	if (!D2CommonStatsUnitGetValue(hTarget, 6))
 		tDamage.wFlags |= 2;
@@ -1515,7 +1604,7 @@ BOOL __fastcall SkillsDiabPrisonStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 {
 	UNIT *hTarget;
 	void *ptPath;
-	DWORD dwId;
+	int eType;
 
 	hTarget = SUnitGetTarget(ptGame, hUnit);
 	if (!hTarget)
@@ -1523,8 +1612,9 @@ BOOL __fastcall SkillsDiabPrisonStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 		ptPath = hUnit->ptPath;
 		if (!ptPath)
 			return FALSE;
-		dwId = D2CommonPathGetTargetXRaw((DWORD)ptPath);
-		hTarget = SUnitFind(ptGame, D2CommonPathGetTargetYRaw((DWORD)ptPath), dwId);
+		eType = (int)D2CommonPathGetTargetYRaw((DWORD)ptPath);
+		if (eType == 2)
+			hTarget = SUnitFind(ptGame, eType, D2CommonPathGetTargetXRaw((DWORD)ptPath));
 		if (!hTarget)
 			return FALSE;
 	}
@@ -1688,6 +1778,9 @@ BOOL __fastcall SkillsMonBoneArmor(GAME *ptGame, UNIT *hUnit, int nLevel)
 	return TRUE;
 }
 
+#line 2070
+
+#line 1968
 BOOL __fastcall SkillsMonBoneSpirit(GAME *ptGame, UNIT *hUnit, int nLevel)
 {
 	MISSILECREATE tCreateMissile;
@@ -1732,27 +1825,7 @@ BOOL __fastcall SkillsMonBoneSpirit(GAME *ptGame, UNIT *hUnit, int nLevel)
 	return TRUE;
 }
 
-void __fastcall SkillsMonstAmplifyDamage(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel)
-{
-	SKILLSTATE tState;
-	int i;
-
-	if (!SkillsMonstValidTarget(ptGame, hUnit, hTarget))
-		return;
-	for (i = 0; i < (int)(sizeof(SKILLSTATE) / sizeof(DWORD)); i++)
-		((DWORD *)&tState)[i] = 0;
-	tState.hSource = hUnit;
-	tState.hTarget = hTarget;
-	tState.nSkill = SKILL_NECROMANCER_START;
-	tState.nLevel = nLevel;
-	tState.nDuration = D2CommonSkillsCalcParamThreeByLevel(SKILL_NECROMANCER_START, nLevel);
-	tState.dwStatId = 36;
-	tState.nStatValue = -(int)D2CommonSkillsGetTypeParamFive(SKILL_NECROMANCER_START);
-	tState.dwState = 9;
-	tState.pfnRemove = 0;
-	SkillsSetState(&tState);
-}
-
+#line 2033
 void __fastcall SkillsMonstWeaken(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel)
 {
 	SKILLSTATE tState;
@@ -1790,22 +1863,7 @@ void __fastcall SkillsMonstLifeTap(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int
 	SkillsSetCurseState(hUnit, hTarget, SKILL_LIFE_TAP, nLevel, 130, nLevel, 58);
 }
 
-void __fastcall SkillsMonstDecrepify(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel)
-{
-	DWORD hList;
-	DWORD dwValue;
-
-	if (!SkillsMonstValidTarget(ptGame, hUnit, hTarget))
-		return;
-	hList = (DWORD)SkillsSetCurseState(hUnit, hTarget, SKILL_DECREPIFY, nLevel, 170, nLevel, 60);
-	if (!hList)
-		return;
-	dwValue = D2CommonSkillsGetTypeParamFive(SKILL_DECREPIFY);
-	D2CommonStatsListSetValueB(hList, 67, dwValue);
-	D2CommonStatsListSetValueB(hList, 36, dwValue);
-	D2CommonStatsListSetValueB(hList, 25, dwValue);
-}
-
+#line 2086
 void __fastcall SkillsMonstLowerResist(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel)
 {
 	DWORD hList;
@@ -1838,6 +1896,8 @@ static MONSTERCURSE sgatMonsterCurses[NUM_MONSTER_CURSES] =
 	{ SKILL_LIFE_TAP, 3, SkillsMonstLifeTap },
 	{ SKILL_DECREPIFY, 3, SkillsMonstDecrepify },
 	{ SKILL_LOWER_RESIST, 3, SkillsMonstLowerResist },
+	{ 309, 3, SkillsDefenseCurse },
+	{ 310, 3, SkillsLifeForManaCurse },
 };
 
 BOOL __fastcall SkillsMonCurseCast(GAME *ptGame, UNIT *hUnit, int nLevel)
@@ -1851,12 +1911,15 @@ BOOL __fastcall SkillsMonCurseCast(GAME *ptGame, UNIT *hUnit, int nLevel)
 		return FALSE;
 	if (nCurseLevel <= 0)
 		nCurseLevel = 1;
-	if (nCurse > NUM_MONSTER_CURSES)
+	if (nCurse > 8)
 		return FALSE;
-	SkillsCurseArea(ptGame, sgatMonsterCurses[nCurse].nRange, hUnit, nCurseLevel, sgatMonsterCurses[nCurse].nSkill, sgatMonsterCurses[nCurse].pfnCurse);
+	SkillsCurseArea(ptGame, sgatMonsterCurses[nCurse].nRange, hUnit, nCurseLevel, D2CommonSkillsCalcParamOneByLevel(sgatMonsterCurses[nCurse].nSkill, nCurseLevel), sgatMonsterCurses[nCurse].pfnCurse);
 	return TRUE;
 }
 
+#line 2012
+
+#line 2139
 BOOL __fastcall SkillsHellMeteorStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 {
 	SkillsCreateMissileAt(ptGame, hUnit, (DWORD)nLevel, MISSILE_HELLMETEORDOWN, 0, 0);
@@ -1895,6 +1958,7 @@ BOOL __fastcall SkillsMonFrenzy(GAME *ptGame, UNIT *hUnit, int nLevel)
 	UNIT *hTarget;
 	DWORD hSkill;
 	DWORD hList;
+	BOOL fHit;
 	int nLength;
 	int nEndFrame;
 	int nCount;
@@ -1907,7 +1971,10 @@ BOOL __fastcall SkillsMonFrenzy(GAME *ptGame, UNIT *hUnit, int nLevel)
 		return FALSE;
 	SUnitDmgDeliver(ptGame, hUnit, hTarget);
 	hUnit->dwFlags0 |= 64;
-	if (hSkill && !D2CommonSkillsGetNodeScratchC(hSkill))
+	fHit = hSkill && !D2CommonSkillsGetNodeScratchC(hSkill);
+	if (D2CommonMonsterUnitGetTypeLocalIndex(hUnit) == MONSTER_506)
+		SkillsMonFrenzyStart(ptGame, hUnit, nLevel);
+	if (!fHit)
 		return FALSE;
 	hList = D2CommonStatsFindListByState(hUnit, 103);
 	nEndFrame = ptGame->nFrame + nLength;
@@ -1933,6 +2000,12 @@ BOOL __fastcall SkillsMonFrenzy(GAME *ptGame, UNIT *hUnit, int nLevel)
 	D2CommonStatsListSetValueB(hList, 69, nValue);
 	D2CommonUnitUpdateAnimRate(hUnit);
 	return TRUE;
+}
+
+void __fastcall SkillsFrenzyStateEnd(UNIT *hUnit, DWORD dwState)
+{
+	D2CommonStatsUnitSetActiveStateBit(hUnit, dwState, 0);
+	D2CommonUnitUpdateAnimRate(hUnit);
 }
 
 struct MONSTERSKILLCHART
@@ -2011,17 +2084,17 @@ static MONSTERSKILLCHART sgptSkillChart[NUM_MONSTER_SKILLS] =
 
 BOOL __fastcall SkillsMonstStart(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nLevel)
 {
-#line 2473
+#line 2537
 	D2ASSERT(nSkillId >= SKILL_MONSTER_START);
-#line 2474
+#line 2538
 	D2ASSERT(nSkillId - SKILL_MONSTER_START < NUM_MONSTER_SKILLS);
 	if (!SkillsHasMana(hUnit))
 		return FALSE;
 	if (sgptSkillChart[nSkillId - SKILL_MONSTER_START].pfnStart) {
-#line 2479
+#line 2543
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptSkillChart[nSkillId - SKILL_MONSTER_START].pfnStart), "sgptSkillChart [nSkillId - SKILL_MONSTER_START].pfnStart");
 		if (sgptSkillChart[nSkillId - SKILL_MONSTER_START].pfnStart(ptGame, hUnit, nLevel)) {
-			SkillsUseMana(hUnit);
+			SkillsUseMana(ptGame, hUnit);
 			return TRUE; }
 		return FALSE; }
 	return TRUE;
@@ -2029,16 +2102,16 @@ BOOL __fastcall SkillsMonstStart(GAME *ptGame, UNIT *hUnit, int nSkillId  , int 
 
 BOOL __fastcall SkillsMonstUse(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nLevel)
 {
-#line 2493
+#line 2557
 	D2ASSERT(nSkillId >= SKILL_MONSTER_START);
-#line 2494
+#line 2558
 	D2ASSERT(nSkillId - SKILL_MONSTER_START < NUM_MONSTER_SKILLS);
 	if (sgptSkillChart[nSkillId - SKILL_MONSTER_START].pfnUse) {
-#line 2497
+#line 2561
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptSkillChart[nSkillId - SKILL_MONSTER_START].pfnUse), "sgptSkillChart [nSkillId - SKILL_MONSTER_START].pfnUse");
 		if (sgptSkillChart[nSkillId - SKILL_MONSTER_START].pfnUse(ptGame, hUnit, nLevel)) {
 			if (!sgptSkillChart[nSkillId - SKILL_MONSTER_START].pfnStart)
-				SkillsUseMana(hUnit);
+				SkillsUseMana(ptGame, hUnit);
 			return TRUE; }
 		return FALSE; }
 	return TRUE;

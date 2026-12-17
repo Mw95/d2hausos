@@ -1,6 +1,6 @@
 #include "../D2game.h"
 #include "AiThink.h"
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\Ai\\AiGeneral.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\Ai\\AiGeneral.cpp"
 #include "D2Macros.h"
 #include "../GAME/Event.h"
 #include "../MONSTER/MonsterMode.h"
@@ -14,18 +14,9 @@
 #define MONDATA(hUnit)	((MONSTERDATA *)(hUnit)->uTypeData)
 #define EVENT_RUN_AI			2
 
-void __fastcall DebugRoll(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, int nChance, int nRoll, const char *pszName)
-{
-}
+#line 21
 
-void __fastcall DebugResist(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, int nOld, int nResist, int nReduce, int nNew, const char *pszName, DWORD dwArg)
-{
-}
-
-void __fastcall DebugUnitValue(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, int nValue, DWORD dwArg)
-{
-}
-
+#line 29
 AIGENERAL * __fastcall AiGeneralNew(GAME *ptGame)
 {
 	AIGENERAL *ptAi;
@@ -548,6 +539,11 @@ void __fastcall AiPassLeadership(UNIT *hUnit)
 		if (hMinion)
 			AiSetOwner(ptGame, hMinion, (DWORD)-1, UNIT_MONSTER, FALSE, FALSE);
 	}
+}
+
+int __fastcall AiGetField3C(UNIT *hMonster)
+{
+	return *(int *)MONDATA(hMonster)->ptAi->unobserved_3c;
 }
 
 static __inline int AiIdleDelayI(int nParam)

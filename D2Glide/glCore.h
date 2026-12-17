@@ -67,6 +67,7 @@ extern HWND ghWnd;
 extern BOOL gfSuspended;
 extern CRITICAL_SECTION *pcsPause;
 extern int gnTmuCount;
+BOOL __cdecl GlideIsInGame(void);
 extern GLENVINFO *gptEnvInfo;
 extern BOOL gfUnifiedMemory;
 BOOL __fastcall GlideCloseWindow(void);

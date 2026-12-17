@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\PLAYER\\PlrEval.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\PLAYER\\PlrEval.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Game.h"
@@ -29,15 +29,16 @@
 #define STATS_ATTACKRATE		68
 #define STATS_OTHER_ANIMRATE	69
 
-static const int sganActLevel[NUM_ACTS] = { 1, 15, 20, 26 };
+static const int sganActLevel[NUM_ACTS] = { 1, 15, 20, 26, 32 };
 
-extern const int PLACEHOLDER_UnreferencedData_100a652c[5][2] = { { 30, 6 }, { 30, 36 }, { 30, 66 }, { 30, 96 }, { 30, 126 } };
+extern const int PLACEHOLDER_UnreferencedData_100a652c[7][2] = { { 30, 6 }, { 30, 36 }, { 30, 66 }, { 30, 96 }, { 30, 126 }, { 30, 221 }, { 30, 251 } };
 
 typedef void (__fastcall *PFNEVENTLEVELUP)(DWORD wGameId, DWORD dwArg, WORD wClass, int nLevel);
 
 typedef void (__fastcall *PFNGAMEUNITCALLBACK)(GAME *ptGame, UNIT *hUnit, void *pArg);
 
 void __fastcall PlrEvalLevelUpEach(GAME *ptGame, UNIT *hUnit, void *pArg);
+void __fastcall ITEMSModeUpdateCharms(GAME *ptGame, UNIT *hUnit, BOOL fChanged);
 
 void __fastcall PlrEvalInit(GAME *ptGame, UNIT *hPlayer, BYTE bAct  )
 {
@@ -64,7 +65,7 @@ void __fastcall PlrEvalInit(GAME *ptGame, UNIT *hPlayer, BYTE bAct  )
 	nMana = ptCharStats->Int << 8;
 	D2CommonStatsUnitSetValue(hPlayer, STATS_MANA, nMana);
 	D2CommonStatsUnitSetValue(hPlayer, STATS_MAXMANA, nMana);
-	nStamina = (((ptCharStats->vit + ptCharStats->str) >> 1) << 8) + (64 << 8);
+	nStamina = ptCharStats->unobserved_034 << 8;
 	D2CommonStatsUnitSetValue(hPlayer, STATS_STAMINA, nStamina);
 	D2CommonStatsUnitSetValue(hPlayer, STATS_MAXSTAMINA, nStamina);
 	D2CommonStatsUnitSetValue(hPlayer, STATS_LEVEL, 1);
@@ -119,7 +120,7 @@ void __fastcall PlrEvalLevelUp(UNIT *hPlayer, GAME *ptGame)
 	D2CommonStatsUnitSetValue(hPlayer, STATS_LEVEL, nNewLevel);
 	D2CommonStatsUnitSetValue(hPlayer, STATS_NEXTEXP, D2CommonDataTblsGetExperience(dwClass, nNewLevel));
 	nLevelDiff = nNewLevel - nOldLevel;
-#line 195
+#line 196
 	D2ASSERT(nLevelDiff > 0);
 	ptCharStats = (CHARSTATSTXT *)D2CommonDataTblsGetCharStats(dwClass);
 	nLife = D2CommonStatsUnitGetBaseValue(hPlayer, STATS_MAXHP) + (ptCharStats->LifePerLevel << 6);
@@ -138,9 +139,9 @@ void __fastcall PlrEvalLevelUp(UNIT *hPlayer, GAME *ptGame)
 	D2CommonStatsUnitAddValue(hPlayer, STATS_STATPTS, nLevelDiff * 5);
 	D2CommonStatsUnitAddValue(hPlayer, STATS_NEWSKILLS, nLevelDiff);
 	SUnitProxyLevelUp(ptGame, hPlayer, nNewLevel);
-	MonsterAIPetLevelUp(ptGame, hPlayer);
 	SUnitSetEvent(hPlayer, 2, hPlayer);
 	SUnitForEachPlayer(ptGame, PlrEvalLevelUpEach, hPlayer);
+	ITEMSModeUpdateCharms(ptGame, hPlayer, TRUE);
 	if (ptEventCallbackTable && ptEventCallbackTable->pfnLevelUp)
 		((PFNEVENTLEVELUP)ptEventCallbackTable->pfnLevelUp)(ptGame->wGameId, (DWORD)D2CommonUnitGetPlayerName(hPlayer), (WORD)hPlayer->dwClassId, nNewLevel);
 }

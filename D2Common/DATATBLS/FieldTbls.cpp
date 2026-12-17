@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DATATBLS\\FieldTbls.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DATATBLS\\FieldTbls.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
@@ -22,7 +22,7 @@ static int sgnFieldWidth = 0;
 static int sgnFieldHeight = 0;
 static int sgnFieldSize = 0;
 static int sgnFieldCenterX = 0;
-static int sgnFieldCenterY = 0; static DWORD sgadwFieldUnused[2] = { 0 };
+static int sgnFieldCenterY = 0;
 
 static int sgcnFieldStepX[9] =
 {
@@ -149,12 +149,6 @@ int __stdcall FieldTblsGetAt(DWORD *tField, int nX, int nY)
 #line 175
 	D2ASSERT(tField);
 	nOffset = ((nY - (int)tField[1]) << 8) - (int)tField[0] + nX;
-	if (nOffset >= sgnFieldSize)
-	{
-#line 179
-		D2ASSERT(nOffset < 1024);
-		return 0;
-	}
 	return sgpbField[nOffset];
 }
 
@@ -163,25 +157,13 @@ BOOL __stdcall FieldTblsStep(DWORD *tField, int *pnX, int *pnY)
 	int nFieldOffset;
 	int nDir;
 
-#line 195
+#line 190
 	D2ASSERT(tField);
 	nFieldOffset = ((*pnY - (int)tField[1] + sgnFieldCenterY) << 8) - (int)tField[0] + *pnX + sgnFieldCenterX;
-	if (nFieldOffset >= sgnFieldSize)
-	{
-#line 200
-		D2ASSERT(nFieldOffset < 1024);
-		return FALSE;
-	}
 	nDir = sgpbField[nFieldOffset];
 	*pnX = sgcnFieldStepX[nDir] + *pnX;
 	*pnY = sgcnFieldStepY[nDir] + *pnY;
 	nFieldOffset = ((*pnY - (int)tField[1] + sgnFieldCenterY) << 8) - (int)tField[0] + *pnX + sgnFieldCenterX;
-	if (nFieldOffset >= sgnFieldSize)
-	{
-#line 214
-		D2ASSERT(nFieldOffset < 1024);
-		return FALSE;
-	}
 	return sgpbField[nFieldOffset] != 8;
 }
 

@@ -1,5 +1,5 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\UI\\ui.cpp"
-typedef int UiPad01; typedef int UiPad02; typedef int UiPad03; typedef int UiPad04; typedef int UiPad05; typedef int UiPad06; typedef int UiPad07; typedef int UiPad08; typedef int UiPad09; typedef int UiPad10; typedef int UiPad11; typedef int UiPad12; typedef int UiPad13; typedef int UiPad14; typedef int UiPad15; typedef int UiPad16; typedef int UiPad17; typedef int UiPad18; typedef int UiPad19; typedef int UiPad20;
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\UI\\ui.cpp"
+
 #include "D2Client.h"
 #define VK_OEM_3 192
 #define WM_MOUSEWHEEL 522
@@ -13,9 +13,9 @@ typedef int UiPad01; typedef int UiPad02; typedef int UiPad03; typedef int UiPad
 
 struct UIKEYREC
 {
- 	int			anIndex[6];
+ 	int			anIndex[8];
  	CLIENTMSGHANDLER	*ptTable;
- 	DWORD		field_1c;
+ 	DWORD		field_24;
 };
 
 #pragma pack(push, 1)
@@ -49,10 +49,11 @@ static struct UIHOVERBLOCK
 	Unicode awszUiHover[80];
 	int nUiHoverX;
 	int nUiHoverY;
+	DWORD dwUiHoverColor;
 } sgtUiHoverBlock;
 static struct UITITLEBLOCK
 {
-	Unicode awszUiTitle[60];
+	Unicode awszUiTitle[256];
 	DWORD dwUiTitleColor;
 	BYTE field_7c[4];
 	DIALOG *pUi101434d8;
@@ -64,28 +65,29 @@ static struct UITITLEBLOCK
 } sgtUiTitleBlock;
 static struct UIMONNAMEBLOCK
 {
-	DWORD dwUiHoverColor;
 	Unicode awszUiMonName[256];
+	DWORD dwUiMonNameColor;
 	int anUiState[NUM_UI];
 	DWORD dwUiTick;
 	int nUi101436cc;
 } sgtUiMonNameBlock;
-typedef WORD T_sgawszUiTitle[60];
+static Unicode sgawszUiMods[256];
+typedef WORD T_sgawszUiTitle[256];
 #define sgawszUiTitle (*(T_sgawszUiTitle *)((BYTE *)&sgtUiTitleBlock + 0))
 typedef DWORD T_sgdwUiTitleColor;
-#define sgdwUiTitleColor (*(T_sgdwUiTitleColor *)((BYTE *)&sgtUiTitleBlock + 120))
+#define sgdwUiTitleColor (*(T_sgdwUiTitleColor *)((BYTE *)&sgtUiTitleBlock + 512))
 typedef DIALOG *T_sgpUi101434d8;
-#define sgpUi101434d8 (*(T_sgpUi101434d8 *)((BYTE *)&sgtUiTitleBlock + 128))
+#define sgpUi101434d8 (*(T_sgpUi101434d8 *)((BYTE *)&sgtUiTitleBlock + 520))
 typedef EditBoxWrapper *T_sgpUi101434dc;
-#define sgpUi101434dc (*(T_sgpUi101434dc *)((BYTE *)&sgtUiTitleBlock + 132))
+#define sgpUi101434dc (*(T_sgpUi101434dc *)((BYTE *)&sgtUiTitleBlock + 524))
 typedef ButtonWrapper *T_sgpUi101434e0;
-#define sgpUi101434e0 (*(T_sgpUi101434e0 *)((BYTE *)&sgtUiTitleBlock + 136))
+#define sgpUi101434e0 (*(T_sgpUi101434e0 *)((BYTE *)&sgtUiTitleBlock + 528))
 typedef ButtonWrapper *T_sgpUi101434e4;
-#define sgpUi101434e4 (*(T_sgpUi101434e4 *)((BYTE *)&sgtUiTitleBlock + 140))
+#define sgpUi101434e4 (*(T_sgpUi101434e4 *)((BYTE *)&sgtUiTitleBlock + 532))
 typedef HCELFILE T_sghUiBoxPieces;
-#define sghUiBoxPieces (*(T_sghUiBoxPieces *)((BYTE *)&sgtUiTitleBlock + 144))
+#define sghUiBoxPieces (*(T_sghUiBoxPieces *)((BYTE *)&sgtUiTitleBlock + 536))
 typedef HCELFILE T_sghUiActPic;
-#define sghUiActPic (*(T_sghUiActPic *)((BYTE *)&sgtUiTitleBlock + 148))
+#define sghUiActPic (*(T_sghUiActPic *)((BYTE *)&sgtUiTitleBlock + 540))
 typedef WORD T_sgawszUiHover[80];
 #define sgawszUiHover (*(T_sgawszUiHover *)((BYTE *)&sgtUiHoverBlock + 0))
 typedef int T_sgnUiHoverX;
@@ -93,20 +95,22 @@ typedef int T_sgnUiHoverX;
 typedef int T_sgnUiHoverY;
 #define sgnUiHoverY (*(T_sgnUiHoverY *)((BYTE *)&sgtUiHoverBlock + 164))
 typedef DWORD T_sgdwUiHoverColor;
-#define sgdwUiHoverColor (*(T_sgdwUiHoverColor *)((BYTE *)&sgtUiMonNameBlock + 0))
+#define sgdwUiHoverColor (*(T_sgdwUiHoverColor *)((BYTE *)&sgtUiHoverBlock + 168))
 typedef WORD T_sgawszUiMonName[256];
-#define sgawszUiMonName (*(T_sgawszUiMonName *)((BYTE *)&sgtUiMonNameBlock + 4))
+#define sgawszUiMonName (*(T_sgawszUiMonName *)((BYTE *)&sgtUiMonNameBlock + 0))
+#define sgdwUiMonNameColor (sgtUiMonNameBlock.dwUiMonNameColor)
 typedef int T_sganUiState[NUM_UI];
 #define sganUiState (sgtUiMonNameBlock.anUiState)
 typedef DWORD T_sgdwUiTick;
-#define sgdwUiTick (*(T_sgdwUiTick *)((BYTE *)&sgtUiMonNameBlock + 656))
+#define sgdwUiTick (*(T_sgdwUiTick *)((BYTE *)&sgtUiMonNameBlock + 668))
 typedef int T_sgnUi101436cc;
-#define sgnUi101436cc (*(T_sgnUi101436cc *)((BYTE *)&sgtUiMonNameBlock + 660))
-static const BOOL sgafUiAutoClose[NUM_UI] = { 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0 };
+#define sgnUi101436cc (*(T_sgnUi101436cc *)((BYTE *)&sgtUiMonNameBlock + 672))
+int gnUiPanelX = 0;
+int gnUiPanelY = 0;
 static DWORD sgdwUiUnused101436dc = 0;
 static BOOL sgfUi101436e0 = 0;
 static BOOL sgfUiLoading = 0;
-static DWORD sgadwUiUnused101436e8[5] = { 0 };
+static DWORD sgadwUiUnused101436e8[3] = { 0 };
 static HCELFILE sghUiPentspin = { 0 };
 static HCELFILE sghUiBuySell = { 0 };
 static HCELFILE sghUiFocus16 = { 0 };
@@ -114,25 +118,25 @@ static DWORD sgdwUi10143708 = 0;
 static HCELFILE sghLoadScreenProgress = { 0 };
 static DWORD sgdwUi10143710 = 0;
 static BOOL sgfUi10143714 = 0;
-static DWORD sgdwUiActLevel = 0;
+static int sgnUiActLevel = 0;
 static int sgnUiActPicTime = 0;
-static int sganUiStatePool[2][35] = { 0 };
+static int sganUiStatePool[3][NUM_UI] = { 0 };
 static DWORD sgdwUi10143838 = 0;
 static int sgnUi1014383c = 0;
 static BYTE sgabUiLoadColor[2] = { 0 };
-static DWORD sgdwUi10143844 = 0; static DWORD sgdwUiUnused6fc54efc = 0;
+static DWORD sgdwUi10143844 = 0;
 typedef UIQUESTPIC T_sgatUiQuestPics[2];
 #define sgatUiQuestPics (*(T_sgatUiQuestPics *)((BYTE *)&sgtUiDataBlock + 0))
 typedef int T_sgnUiQuestPics;
 #define sgnUiQuestPics (*(T_sgnUiQuestPics *)((BYTE *)&sgtUiDataBlock + 28))
 typedef int *T_sgapnStateTbl[NUM_UI];
-#define sgapnStateTbl (*(T_sgapnStateTbl *)((BYTE *)&sgtUiDataBlock + 5072))
+#define sgapnStateTbl (sgtUiDataBlock.apnStateTbl)
 typedef int T_sgNumStateTbl;
-#define sgNumStateTbl (*(T_sgNumStateTbl *)((BYTE *)&sgtUiDataBlock + 5212))
+#define sgNumStateTbl (sgtUiDataBlock.NumStateTbl)
 typedef BOOL T_sgfUiOpenDelay;
-#define sgfUiOpenDelay (*(T_sgfUiOpenDelay *)((BYTE *)&sgtUiDataBlock + 5216))
+#define sgfUiOpenDelay (sgtUiDataBlock.fOpenDelay)
 typedef int T_sgnUi1010d758;
-#define sgnUi1010d758 (*(T_sgnUi1010d758 *)((BYTE *)&sgtUiDataBlock + 5220))
+#define sgnUi1010d758 (sgtUiDataBlock.nUi1010d758)
 
 void __stdcall UIPanelOnLButtonDown(_PARAMS *ptMsg);
 void __stdcall UIPanelOnLButtonUp(_PARAMS *ptMsg);
@@ -244,8 +248,10 @@ void __stdcall HelpOnKeyClose(_PARAMS *ptMsg);
 void __stdcall HelpOnChar(_PARAMS *ptMsg);
 void __stdcall HelpHintOnLButtonDown(_PARAMS *ptMsg);
 void __stdcall HelpHintOnLButtonUp(_PARAMS *ptMsg);
+void __stdcall UIInvOnWeaponSwapKey(_PARAMS *ptMsg);
+void __stdcall UITextOnRButtonUp(_PARAMS *ptMsg);
 
-static CLIENTMSGHANDLER sgatUiHandlers1010b9f8[4] =
+static const CLIENTMSGHANDLER sgatUiHandlers1010b9f8[4] =
 {
 	{ 0, WM_LBUTTONDOWN, UIPanelOnLButtonDown },
 	{ 0, WM_LBUTTONUP, UIPanelOnLButtonUp },
@@ -253,7 +259,7 @@ static CLIENTMSGHANDLER sgatUiHandlers1010b9f8[4] =
 	{ 0, WM_RBUTTONDOWN, UIPanelOnRButtonDown },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010ba28[4] =
+static const CLIENTMSGHANDLER sgatUiHandlers1010ba28[4] =
 {
 	{ 0, WM_LBUTTONDOWN, UIInvOnLButtonDown },
 	{ 0, WM_LBUTTONUP, UIInvOnLButtonUp },
@@ -261,7 +267,7 @@ static CLIENTMSGHANDLER sgatUiHandlers1010ba28[4] =
 	{ 0, WM_MOUSEMOVE, UIInvOnMouseMove },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010ba58[11] =
+static CLIENTMSGHANDLER sgatUiHandlers1010ba58[8] =
 {
 	{ 0, WM_RBUTTONDOWN, UIInvNPCTradeOnRButtonDown },
 	{ 0, WM_LBUTTONDOWN, UIInvNPCTradeOnLButtonDown },
@@ -269,48 +275,47 @@ static CLIENTMSGHANDLER sgatUiHandlers1010ba58[11] =
 	{ 0, WM_MOUSEMOVE, UIInvNPCTradeOnMouseMove },
 	{ 3, VK_ESCAPE, UIInvNPCTradeOnCloseKey },
 	{ 3, VK_SPACE, UIInvNPCTradeOnCloseKey },
-	{ 3, VK_OEM_3, UIInvNPCTradeOnBeltKey },
 	{ 3, VK_RETURN, UIInvOnEnterKey },
-	{ 3, VK_OEM_3, UIInvNPCTradeOnBeltKey },
-	{ 3, VK_SPACE, UIInvNPCTradeOnCloseKey },
-	{ 3, 'N', UIOnExpireMessagesKey },
+	{ 3, 'W', UIInvOnWeaponSwapKey },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010bae0[2] =
+static const UIKEYREC sgtUiKeys6fba94b8 = { { 4, -1, 5, -1, -1, -1, 7, -1 }, sgatUiHandlers1010ba58, 0 };
+
+static const CLIENTMSGHANDLER sgatUiHandlers1010bae0[2] =
 {
 	{ 0, WM_LBUTTONDOWN, UISkillstreeOnMouseDown },
 	{ 0, WM_LBUTTONUP, UISkillstreeOnMouseUp },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010baf8[1] =
+static const CLIENTMSGHANDLER sgatUiHandlers1010baf8[1] =
 {
 	{ 0, WM_LBUTTONDOWN, UISpellselOnLButtonDown },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010bb08[2] =
+static const CLIENTMSGHANDLER sgatUiHandlers1010bb08[2] =
 {
 	{ 0, WM_LBUTTONDOWN, UICharOnLButtonDown },
 	{ 0, WM_LBUTTONUP, UICharOnLButtonUp },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010bb50[2] =
+static const CLIENTMSGHANDLER sgatUiHandlers1010bb50[2] =
 {
 	{ 0, WM_LBUTTONDOWN, LevelUpOnStatsLButtonDown },
 	{ 0, WM_LBUTTONUP, LevelUpOnStatsLButtonUp },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010bb68[1] =
+static const CLIENTMSGHANDLER sgatUiHandlers1010bb68[1] =
 {
 	{ 3, VK_F11, PartyOnKeySelectUnit },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010bb78[2] =
+static const CLIENTMSGHANDLER sgatUiHandlers1010bb78[2] =
 {
 	{ 0, WM_LBUTTONDOWN, LevelUpOnSkillsLButtonDown },
 	{ 0, WM_LBUTTONUP, LevelUpOnSkillsLButtonUp },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010bb90[7] =
+static const CLIENTMSGHANDLER sgatUiHandlers1010bb90[7] =
 {
 	{ 0, WM_LBUTTONDOWN, UIRestartMenuOnLButtonDown },
 	{ 0, WM_LBUTTONUP, UIRestartMenuOnLButtonUp },
@@ -321,7 +326,7 @@ static CLIENTMSGHANDLER sgatUiHandlers1010bb90[7] =
 	{ 3, VK_RETURN, UIRestartMenuOnEnterKey },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010bbe8[13] =
+static const CLIENTMSGHANDLER sgatUiHandlers1010bbe8[13] =
 {
 	{ 0, WM_LBUTTONDOWN, CmdOnMouseDown },
 	{ 0, WM_LBUTTONUP, CmdOnMouseUp },
@@ -338,21 +343,21 @@ static CLIENTMSGHANDLER sgatUiHandlers1010bbe8[13] =
 	{ 3, VK_SPACE, CmdOnCancelKey },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010bca0[1] =
+static const CLIENTMSGHANDLER sgatUiHandlers1010bca0[1] =
 {
 	{ 0, WM_MOUSEWHEEL, CmdOnWheel },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010bcb0[5] =
+static const CLIENTMSGHANDLER sgatUiHandlers1010bcb0[5] =
 {
 	{ 3, VK_UP, UIAutomapOnUpKey },
 	{ 3, VK_DOWN, UIAutomapOnDownKey },
 	{ 3, VK_RIGHT, UIAutomapOnRightKey },
 	{ 3, VK_LEFT, UIAutomapOnLeftKey },
-	{ 3, VK_END, UIAutomapOnEndKey },
+	{ 3, VK_END, UIInvGuildVaultOnChar },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010bcf0[4] =
+static const CLIENTMSGHANDLER sgatUiHandlers1010bcf0[4] =
 {
 	{ 0, WM_RBUTTONDOWN, UIQuestLogOnOpenButtonDown },
 	{ 0, WM_RBUTTONUP, UIQuestLogOnOpenButtonUp },
@@ -371,38 +376,39 @@ static CLIENTMSGHANDLER sgatUiHandlers1010bd20[7] =
 	{ 3, VK_ESCAPE, UIQuestLogOnCloseKey },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010bd78[2] =
+static const UIKEYREC sgtUiKeys6fba96d8 = { { 5, -1, 6, -1, -1, -1, -1, -1 }, sgatUiHandlers1010bd20, 0 };
+
+static const CLIENTMSGHANDLER sgatUiHandlers1010bd78[2] =
 {
 	{ 0, WM_LBUTTONDOWN, UITextOnScrollButtonDown },
 	{ 0, WM_RBUTTONDOWN, UITextOnScrollButtonDown },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010bd90[5] =
+static const CLIENTMSGHANDLER sgatUiHandlers1010bd90[5] =
 {
 	{ 0, WM_LBUTTONDOWN, WpMouseDown },
 	{ 0, WM_LBUTTONUP, WpMouseUp },
 	{ 0, WM_RBUTTONDOWN, WpMouseDown },
 	{ 0, WM_RBUTTONUP, WpMouseUp },
 	{ 0, WM_CHAR, WpCancel },
-
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010be00[2] =
+static const CLIENTMSGHANDLER sgatUiHandlers1010be00[2] =
 {
 	{ 0, WM_LBUTTONDOWN, UIRestartMiniOnLButtonDown },
 	{ 0, WM_LBUTTONUP, UIRestartMiniOnLButtonUp },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010be18[2] =
+static const CLIENTMSGHANDLER sgatUiHandlers1010be18[2] =
 {
 	{ 0, WM_LBUTTONDOWN, UIPartyOnLButtonDown },
 	{ 0, WM_LBUTTONUP, UIPartyOnLButtonUp },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010be30[11] =
+static CLIENTMSGHANDLER sgatUiHandlers1010be30[13] =
 {
-	{ 0, WM_RBUTTONDOWN, UIInvTradeOnRButton },
-	{ 0, WM_RBUTTONUP, UIInvTradeOnRButton },
+	{ 0, WM_RBUTTONDOWN, UITextOnRButtonUp },
+	{ 0, WM_RBUTTONUP, UITextOnRButtonUp },
 	{ 0, WM_LBUTTONDOWN, UIInvTradeOnLButtonDown },
 	{ 0, WM_LBUTTONUP, UIInvTradeOnLButtonUp },
 	{ 0, WM_MOUSEMOVE, UIInvTradeOnMouseMove },
@@ -411,11 +417,14 @@ static CLIENTMSGHANDLER sgatUiHandlers1010be30[11] =
 	{ 3, VK_OEM_3, UIInvOnBeltKey },
 	{ 3, VK_RETURN, UIInvOnEnterKey },
 	{ 3, VK_SPACE, UIInvTradeOnCloseKey },
-
+	{ 3, VK_OEM_3, UIInvOnBeltKey },
 	{ 3, 'N', UIOnExpireMessagesKey },
+	{ 3, 'W', UIInvOnWeaponSwapKey },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010bec0[10] =
+static const UIKEYREC sgtUiKeys6fba9788 = { { 5, 7, 6, 10, 11, -1, 12, -1 }, sgatUiHandlers1010be30, 0 };
+
+static CLIENTMSGHANDLER sgatUiHandlers1010bec0[8] =
 {
 	{ 0, WM_RBUTTONDOWN, UIInvNPCTradeOnRButtonDown },
 	{ 0, WM_LBUTTONDOWN, UIInvBankOnLButtonDown },
@@ -423,14 +432,13 @@ static CLIENTMSGHANDLER sgatUiHandlers1010bec0[10] =
 	{ 0, WM_MOUSEMOVE, UIInvBankOnMouseMove },
 	{ 3, VK_ESCAPE, UIInvBankOnCloseKey },
 	{ 3, VK_SPACE, UIInvBankOnCloseKey },
-	{ 3, VK_OEM_3, UIInvOnBeltKey },
-	{ 3, VK_SPACE, UIInvBankOnCloseKey },
-
-	{ 3, 'N', UIOnExpireMessagesKey },
 	{ 3, VK_RETURN, UIInvOnEnterKey },
+	{ 3, 'W', UIInvOnWeaponSwapKey },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010bf48[10] =
+static const UIKEYREC sgtUiKeys6fba97b0 = { { 4, -1, 5, -1, -1, -1, 7, -1 }, sgatUiHandlers1010bec0, 0 };
+
+static CLIENTMSGHANDLER sgatUiHandlers1010bf48[7] =
 {
 	{ 0, WM_RBUTTONDOWN, UIInvNPCTradeOnRButtonDown },
 	{ 0, WM_LBUTTONDOWN, UIInvCubeOnLButtonDown },
@@ -438,14 +446,12 @@ static CLIENTMSGHANDLER sgatUiHandlers1010bf48[10] =
 	{ 0, WM_MOUSEMOVE, UIInvCubeOnMouseMove },
 	{ 3, VK_ESCAPE, UIInvCubeOnCloseKey },
 	{ 3, VK_SPACE, UIInvCubeOnCloseKey },
-	{ 3, VK_OEM_3, UIInvOnBeltKey },
-	{ 3, VK_SPACE, UIInvCubeOnCloseKey },
-
-	{ 3, 'N', UIOnExpireMessagesKey },
 	{ 3, VK_RETURN, UIInvOnEnterKey },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010bfd0[9] =
+static const UIKEYREC sgtUiKeys6fba97d8 = { { 4, -1, 5, -1, -1, -1, -1, -1 }, sgatUiHandlers1010bf48, 0 };
+
+static const CLIENTMSGHANDLER sgatUiHandlers1010bfd0[9] =
 {
 	{ 0, WM_LBUTTONDOWN, UIGuildStoneOnMouseDown },
 	{ 0, WM_RBUTTONDOWN, UIGuildStoneOnMouseDown },
@@ -458,7 +464,7 @@ static CLIENTMSGHANDLER sgatUiHandlers1010bfd0[9] =
 	{ 3, VK_RIGHT, UIGuildStoneOnRightKey },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010c040[10] =
+static CLIENTMSGHANDLER sgatUiHandlers1010c040[6] =
 {
 	{ 0, WM_LBUTTONDOWN, UIInvGuildVaultOnLButtonDown },
 	{ 0, WM_LBUTTONUP, UIInvGuildVaultOnLButtonUp },
@@ -466,37 +472,33 @@ static CLIENTMSGHANDLER sgatUiHandlers1010c040[10] =
 	{ 3, VK_ESCAPE, UIInvGuildVaultOnCloseKey },
 	{ 3, VK_SPACE, UIInvGuildVaultOnCloseKey },
 	{ 0, WM_CHAR, UIInvGuildVaultOnChar },
-	{ 3, VK_OEM_3, UIInvGuildVaultOnBeltKey },
-	{ 3, VK_SPACE, UIInvGuildVaultOnCloseKey },
-	{ 3, VK_OEM_3, UIInvGuildVaultOnBeltKey },
-	{ 3, 'N', UIOnExpireMessagesKey },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010c0b8[10] =
+static const UIKEYREC sgtUiKeys6fba9870 = { { 3, -1, 4, -1, -1, -1, -1, -1 }, sgatUiHandlers1010c040, 0 };
+
+static CLIENTMSGHANDLER sgatUiHandlers1010c0b8[6] =
 {
 	{ 0, WM_LBUTTONDOWN, UIInvTrophyCaseOnLButtonDown },
 	{ 0, WM_LBUTTONUP, UIInvTrophyCaseOnLButtonUp },
 	{ 0, WM_MOUSEMOVE, UIInvTrophyCaseOnMouseMove },
 	{ 3, VK_ESCAPE, UIInvTrophyCaseOnCloseKey },
 	{ 3, VK_SPACE, UIInvTrophyCaseOnCloseKey },
-	{ 0, WM_CHAR, UIInvTrophyCaseOnChar },
-	{ 3, VK_OEM_3, UIInvTrophyCaseOnBeltKey },
-	{ 3, VK_SPACE, UIInvTrophyCaseOnCloseKey },
-	{ 3, VK_OEM_3, UIInvTrophyCaseOnBeltKey },
-	{ 3, 'N', UIOnExpireMessagesKey },
+	{ 0, WM_CHAR, UIInvGuildVaultOnChar },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010c130[6] =
+static const UIKEYREC sgtUiKeys6fba9898 = { { 3, -1, 4, -1, -1, -1, -1, -1 }, sgatUiHandlers1010c0b8, 0 };
+
+static const CLIENTMSGHANDLER sgatUiHandlers1010c130[6] =
 {
 	{ 0, WM_LBUTTONDOWN, GuildEmblemOnLButtonDown },
 	{ 0, WM_LBUTTONUP, GuildEmblemOnLButtonUp },
-	{ 0, WM_MOUSEMOVE, GuildEmblemOnMouseMove },
+	{ 0, WM_MOUSEMOVE, UIInvGuildVaultOnChar },
 	{ 3, VK_ESCAPE, GuildEmblemOnKeyClose },
 	{ 3, VK_SPACE, GuildEmblemOnKeyClose },
-	{ 0, WM_CHAR, GuildEmblemOnChar },
+	{ 0, WM_CHAR, UIInvGuildVaultOnChar },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010c178[1] =
+static const CLIENTMSGHANDLER sgatUiHandlers1010c178[1] =
 {
 	{ 3, VK_ESCAPE, UIInvGuildPostsOnCloseKey },
 };
@@ -507,31 +509,50 @@ static CLIENTMSGHANDLER sgatUiHandlers1010c188[2] =
 	{ 3, VK_SPACE, UIPanelOnKeyClose },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010c1a0[5] =
+static const UIKEYREC sgtUiKeys6fba9918 = { { 0, -1, 1, -1, -1, -1, -1, -1 }, sgatUiHandlers1010c188, 0 };
+
+static const CLIENTMSGHANDLER sgatUiHandlers1010c1a0[5] =
 {
 	{ 0, WM_LBUTTONDOWN, HelpOnLButtonDown },
 	{ 0, WM_LBUTTONUP, HelpOnLButtonUp },
 	{ 3, VK_SPACE, HelpOnKeyClose },
 	{ 3, VK_ESCAPE, HelpOnKeyClose },
-	{ 0, WM_CHAR, HelpOnChar },
+	{ 0, WM_CHAR, UIInvGuildVaultOnChar },
 };
 
-static CLIENTMSGHANDLER sgatUiHandlers1010c1e0[2] =
+static const CLIENTMSGHANDLER sgatUiHandlers1010c1e0[2] =
 {
 	{ 0, WM_LBUTTONDOWN, HelpHintOnLButtonDown },
 	{ 0, WM_LBUTTONUP, HelpHintOnLButtonUp },
 };
 
-static UIKEYREC sgatUiKeys[8] =
+void __stdcall PartyOnHirelingButtonUp(_PARAMS *ptMsg);
+void __stdcall PartyOnHirelingMouseMove(_PARAMS *ptMsg);
+void __stdcall PartyOnHirelingButtonDown(_PARAMS *ptMsg);
+void __stdcall UIInvHirelingOnLButtonDown(_PARAMS *ptMsg);
+void __stdcall UIInvHirelingOnLButtonUp(_PARAMS *ptMsg);
+void __stdcall UIInvHirelingOnMouseMove(_PARAMS *ptMsg);
+void __stdcall UIInvRecipeScrollOnLButtonDown(_PARAMS *ptMsg);
+void __fastcall UIInvDrawRecipeScroll(void);
+
+static const CLIENTMSGHANDLER sgatUiHandlers6fba9998[3] =
 {
-	{ { 5, 6, 9, 8, 10, -1 }, sgatUiHandlers1010ba58, 0 },
-	{ { 4, 6, 7, 8, 9, -1 }, sgatUiHandlers1010c0b8, 0 },
-	{ { 5, 6, 7, 8, 9, -1 }, sgatUiHandlers1010bec0, 0 },
-	{ { 4, 6, 7, 8, 9, -1 }, sgatUiHandlers1010c040, 0 },
-	{ { 6, 7, 9, 10, 11, -1 }, sgatUiHandlers1010be30, 0 },
-	{ { 5, 6, 7, 8, 9, -1 }, sgatUiHandlers1010bf48, 0 },
-	{ { 5, -1, 6, -1, -1, -1 }, sgatUiHandlers1010bd20, 0 },
-	{ { 0, -1, 1, -1, -1, -1 }, sgatUiHandlers1010c188, 0 },
+	{ 0, WM_LBUTTONDOWN, PartyOnHirelingButtonUp },
+	{ 0, WM_MOUSEMOVE, PartyOnHirelingMouseMove },
+	{ 0, WM_RBUTTONDOWN, PartyOnHirelingButtonDown },
+};
+
+static const CLIENTMSGHANDLER sgatUiHandlers6fba99c0[3] =
+{
+	{ 0, WM_LBUTTONDOWN, UIInvHirelingOnLButtonDown },
+	{ 0, WM_LBUTTONUP, UIInvHirelingOnLButtonUp },
+	{ 0, WM_MOUSEMOVE, UIInvHirelingOnMouseMove },
+};
+
+static const CLIENTMSGHANDLER sgatUiHandlers6fba99e8[2] =
+{
+	{ 0, WM_LBUTTONDOWN, UIInvRecipeScrollOnLButtonDown },
+	{ 0, WM_MOUSEMOVE, UIInvGuildVaultOnChar },
 };
 
 static struct
@@ -539,7 +560,7 @@ static struct
 	UIQUESTPIC atUiQuestPics[2];
 	BYTE field_1a[2];
 	int nUiQuestPics;
-	BYTE field_20[5040];
+	int aanStates[NUM_UI][NUM_UI];
 	int *apnStateTbl[NUM_UI];
 	int NumStateTbl;
 	BOOL fOpenDelay;
@@ -550,428 +571,99 @@ static struct
 	{ 0 },
 	2,
 	{
-		0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1,
-		0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0,
-		0, 0, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0,
-		0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1,
-		0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
-		1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1,
-		0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-		0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0,
-		0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0,
-		0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
-		0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1,
-		0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0,
-		0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0,
-		0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
-		1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-		0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0,
-		0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
-		0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-		0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0,
-		0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1,
-		0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0,
-		0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0,
-		0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
-		1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0,
-		0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0,
-		0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0,
-		1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
-		1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1,
-		0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0,
-		0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0,
-		0, 0, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0,
-		2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0,
-		0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0,
-		0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0,
-		0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 0, 0,
-		0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0,
-		0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
-		1, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 1,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0,
-		1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0,
-		0, 1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0,
-		2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0,
-		0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0,
-		0, 0, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0,
-		2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 3,
-		0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 3, 0,
-		0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0,
-		0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0,
-		3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 0,
-		0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 3, 0, 0, 0, 1, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0,
-		0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
-		1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0,
-		0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0,
-		0, 2, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0,
-		2, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0, 2,
-		0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0,
-		0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0,
-		0, 2, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0,
-		1, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 1,
-		0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0,
-		0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0,
-		0, 2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 2, 0,
-		0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0,
-		0, 2, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0,
-		3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3,
-		0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 2, 0,
-		0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 2, 0,
-		0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0,
-		2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0,
-		2, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0, 3,
-		0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0,
-		0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0,
-		0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1,
-		0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 1, 0, 0,
-		0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
-		0, 0, 0, 0, 1, 0, 0, 0, 3, 0, 0, 0, 1,
-		0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0,
-		0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
-		1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1,
-		0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-		0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
-		0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0,
-		0, 1, 0, 0, 0, 1, 0, 0, 0, 3, 0, 0, 0,
-		0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1,
-		0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0,
-		0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0,
-		0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
-		1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1,
-		0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-		0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-		0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0,
-		0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 3,
-		0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0,
-		0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0,
-		3, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0,
-		0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0,
-		0, 2, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0,
-		1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1,
-		0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 3, 0,
-		0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0,
-		0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
-		1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0,
-		0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 3, 0, 0,
-		0, 0, 0, 0, 0, 3, 0, 0, 0, 1, 0, 0, 0,
-		1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0,
-		0, 0, 0, 3, 0, 0, 0, 1, 0, 0, 0, 1, 0,
-		0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0,
-		0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
-		1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1,
-		0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0,
-		0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0,
-		0, 2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 2,
-		0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0,
-		0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0,
-		0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
-		1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 1,
-		0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0,
-		0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0,
-		0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
-		1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1,
-		0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0,
-		0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
-		1, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 3,
-		0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0,
-		0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0,
-		0, 1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0,
-		2, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3,
-		0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0,
-		0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0,
-		0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0,
-		1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 2,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-		0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0,
-		0, 3, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0,
-		1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1,
-		0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0,
-		0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0,
-		0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
-		1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1,
-		0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0,
-		0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0,
-		0, 1, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1,
-		0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 3, 0,
-		0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 1, 0, 0,
-		0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0,
-		0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 2,
-		0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 1, 0,
-		0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0,
-		0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
-		1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-		0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0,
-		0, 1, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0,
-		3, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0,
-		0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0,
-		0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
-		1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1,
-		0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0,
-		0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2,
-		0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0,
-		0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0,
-		0, 2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0,
-		2, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0,
-		0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0, 2, 0,
-		0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0,
-		0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0,
-		0, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0, 2,
-		0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0,
-		0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0,
-		1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1,
-		0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0,
-		0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0,
-		0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
-		1, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 1,
-		0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0,
-		0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0,
-		0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
-		0, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2,
-		0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0,
-		0, 2, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0,
-		0, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0, 1,
-		0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0,
-		0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0,
-		0, 3, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0,
-		3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3,
-		0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 3, 0,
-		0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0,
-		0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0,
-		2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 3, 0, 0, 0, 1, 0, 0, 0, 2, 0,
-		0, 0, 2, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0,
-		0, 3, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0,
-		0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 2,
-		0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 3, 0,
-		0, 0, 2, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0,
-		0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0,
-		3, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2,
-		0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 2, 0,
-		0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0,
-		0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		3, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 2,
-		0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 3, 0,
-		0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0,
-		0, 1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0,
-		0, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0, 2,
-		0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0,
-		0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0,
-		0, 1, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0,
-		2, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 2,
-		0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0,
-		0, 1, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0,
-		3, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 2,
-		0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-		0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0,
-		0, 2, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0,
-		3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3,
-		0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 0, 0,
-		0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0,
-		0, 0, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0,
-		2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 1, 0,
-		0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0,
-		0, 0, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0,
-		2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0,
-		0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 2, 0,
-		0, 0, 3, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0,
-		0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0,
-		3, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 1,
-		0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 0, 0,
-		0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0,
-		0, 2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 3, 0, 0, 0, 1, 0, 0, 0, 2,
-		0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0, 0, 0,
-		0, 0, 3, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0,
-		0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
-		2, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 3,
-		0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0, 3, 0,
-		0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0,
-		0, 3, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
-		2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0,
-		0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
-		2, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0,
-		0, 0, 3, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0,
-		2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0,
-		0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0,
-		0, 3, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0,
-		2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1,
-		0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0,
-		0, 0, 2, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0,
-		0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0,
-		3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 1,
-		0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0,
-		0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0,
-		2, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 2,
-		0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 1, 0,
-		0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0,
-		0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0,
-		2, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 2,
-		0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 1, 0,
-		0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0,
-		0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
-		1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0,
-		0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1,
-		0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0,
-		0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0,
-		0, 1, 0, 0, 0, 1,
+		{ 0, 2, 0, 1, 1, 0, 0, 0, 1, 1, 0, 3, 3, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 0, 0, 0 },
+		{ 0, 0, 2, 1, 0, 0, 0, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0, 1, 1 },
+		{ 0, 1, 1, 2, 1, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1 },
+		{ 0, 1, 0, 1, 2, 0, 0, 0, 1, 1, 0, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 0, 1 },
+		{ 0, 1, 2, 2, 2, 2, 0, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 0, 1, 0, 1, 2, 0, 1, 0, 1, 1, 1, 1, 1, 1, 2, 1, 0, 0, 0, 0, 0 },
+		{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0 },
+		{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0 },
+		{ 0, 2, 2, 2, 2, 0, 0, 0, 3, 2, 0, 2, 0, 2, 3, 2, 2, 0, 3, 0, 3, 3, 3, 3, 2, 3, 3, 3, 3, 3, 3, 0, 2, 2, 2, 0, 2, 2 },
+		{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0 },
+		{ 0, 2, 2, 2, 2, 2, 2, 2, 3, 2, 2, 2, 3, 2, 3, 3, 3, 0, 1, 0, 2, 3, 3, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 0, 2, 1 },
+		{ 0, 0, 2, 2, 2, 0, 0, 0, 0, 2, 0, 0, 3, 0, 0, 2, 0, 0, 3, 0, 2, 0, 2, 3, 2, 3, 3, 3, 3, 3, 3, 0, 2, 2, 2, 0, 2, 1 },
+		{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0 },
+		{ 0, 2, 2, 2, 2, 2, 0, 0, 4, 2, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 2, 2, 2, 3, 2, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 0, 2, 0 },
+		{ 0, 0, 1, 1, 0, 1, 0, 0, 4, 1, 0, 1, 1, 0, 1, 3, 1, 2, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 1, 1 },
+		{ 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 3, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1 },
+		{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 3, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0 },
+		{ 0, 3, 3, 3, 3, 3, 0, 0, 4, 3, 3, 3, 3, 0, 3, 2, 0, 0, 3, 0, 2, 2, 2, 3, 2, 1, 1, 1, 1, 1, 1, 3, 2, 2, 2, 0, 3, 1 },
+		{ 0, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 1, 3, 0, 3, 1, 1, 0, 1, 0, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1 },
+		{ 0, 2, 2, 2, 2, 2, 0, 0, 1, 2, 2, 2, 2, 2, 1, 2, 2, 0, 1, 0, 1, 0, 2, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 0, 2, 1 },
+		{ 0, 1, 1, 1, 1, 2, 0, 0, 1, 1, 1, 1, 3, 0, 3, 1, 1, 0, 1, 0, 1, 1, 2, 3, 2, 3, 3, 3, 3, 3, 3, 1, 1, 1, 1, 0, 1, 1 },
+		{ 0, 1, 1, 1, 1, 2, 0, 0, 1, 1, 1, 1, 3, 0, 3, 1, 1, 0, 1, 0, 1, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1 },
+		{ 0, 1, 1, 1, 1, 2, 0, 0, 1, 1, 1, 1, 3, 0, 3, 1, 1, 0, 1, 0, 1, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1 },
+		{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0 },
+		{ 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 1, 3, 0, 3, 1, 1, 0, 1, 0, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 1, 1 },
+		{ 0, 2, 2, 2, 2, 0, 0, 0, 2, 2, 2, 2, 3, 0, 3, 2, 2, 0, 2, 0, 2, 0, 2, 3, 2, 3, 3, 3, 3, 3, 3, 0, 3, 2, 2, 0, 2, 2 },
+		{ 0, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1 },
+		{ 0, 2, 2, 2, 2, 0, 0, 0, 3, 2, 2, 2, 3, 0, 3, 2, 1, 0, 1, 0, 2, 0, 2, 3, 2, 3, 3, 3, 3, 3, 3, 0, 3, 2, 2, 0, 2, 1 },
+		{ 0, 2, 2, 2, 2, 0, 0, 0, 3, 1, 2, 2, 3, 0, 3, 2, 1, 0, 1, 0, 2, 0, 2, 3, 2, 3, 3, 3, 3, 3, 3, 0, 1, 2, 2, 0, 2, 1 },
+		{ 0, 2, 2, 2, 2, 2, 0, 0, 3, 1, 2, 2, 3, 0, 3, 2, 2, 0, 1, 0, 2, 0, 2, 3, 2, 3, 3, 3, 3, 3, 3, 1, 1, 2, 2, 0, 2, 1 },
+		{ 0, 2, 2, 2, 2, 2, 0, 0, 3, 1, 2, 2, 3, 0, 3, 2, 2, 0, 1, 0, 2, 0, 2, 3, 2, 3, 3, 3, 3, 3, 3, 0, 1, 2, 2, 0, 2, 1 },
+		{ 0, 2, 2, 2, 2, 2, 0, 0, 3, 1, 2, 2, 3, 0, 3, 2, 2, 0, 1, 0, 2, 0, 2, 3, 2, 3, 3, 3, 3, 3, 3, 0, 1, 2, 2, 0, 2, 1 },
+		{ 0, 2, 2, 2, 2, 2, 0, 0, 3, 1, 2, 2, 3, 0, 3, 2, 2, 0, 1, 0, 2, 0, 2, 3, 2, 3, 3, 3, 3, 3, 3, 1, 1, 2, 2, 0, 2, 1 },
+		{ 0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 0, 2, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 3, 3, 1, 0, 0, 0, 0, 0 },
+		{ 0, 2, 2, 2, 2, 2, 0, 0, 3, 1, 2, 2, 3, 0, 3, 2, 2, 0, 1, 0, 2, 0, 2, 3, 2, 3, 3, 3, 3, 3, 3, 1, 1, 0, 0, 0, 2, 1 },
+		{ 2, 2, 2, 2, 2, 2, 2, 2, 1, 2, 2, 2, 1, 2, 1, 2, 2, 2, 2, 2, 1, 0, 2, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 2, 1 },
+		{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 2, 0, 0, 0 },
+		{ 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0, 2, 1 },
+		{ 0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0, 1, 2 },
 	},
 	{
-		sganUiStatePool[0], (int *)((BYTE *)&sgtUiDataBlock + 32),
-		(int *)((BYTE *)&sgtUiDataBlock + 172), (int *)((BYTE *)&sgtUiDataBlock + 312),
-		(int *)((BYTE *)&sgtUiDataBlock + 452), (int *)((BYTE *)&sgtUiDataBlock + 592),
-		(int *)((BYTE *)&sgtUiDataBlock + 732), (int *)((BYTE *)&sgtUiDataBlock + 872),
-		(int *)((BYTE *)&sgtUiDataBlock + 1012), (int *)((BYTE *)&sgtUiDataBlock + 2552),
-		(int *)((BYTE *)&sgtUiDataBlock + 1152), (int *)((BYTE *)&sgtUiDataBlock + 1292),
-		(int *)((BYTE *)&sgtUiDataBlock + 1432), (int *)((BYTE *)&sgtUiDataBlock + 1572),
-		(int *)((BYTE *)&sgtUiDataBlock + 1712), (int *)((BYTE *)&sgtUiDataBlock + 1852),
-		(int *)((BYTE *)&sgtUiDataBlock + 1992), (int *)((BYTE *)&sgtUiDataBlock + 2132),
-		(int *)((BYTE *)&sgtUiDataBlock + 2272), sganUiStatePool[1],
-		(int *)((BYTE *)&sgtUiDataBlock + 2412), (int *)((BYTE *)&sgtUiDataBlock + 3112),
-		(int *)((BYTE *)&sgtUiDataBlock + 3252), (int *)((BYTE *)&sgtUiDataBlock + 3392),
-		(int *)((BYTE *)&sgtUiDataBlock + 3532), (int *)((BYTE *)&sgtUiDataBlock + 3672),
-		(int *)((BYTE *)&sgtUiDataBlock + 3812), (int *)((BYTE *)&sgtUiDataBlock + 3952),
-		(int *)((BYTE *)&sgtUiDataBlock + 4092), (int *)((BYTE *)&sgtUiDataBlock + 4232),
-		(int *)((BYTE *)&sgtUiDataBlock + 4372), (int *)((BYTE *)&sgtUiDataBlock + 4512),
-		(int *)((BYTE *)&sgtUiDataBlock + 4652), (int *)((BYTE *)&sgtUiDataBlock + 4792),
-		(int *)((BYTE *)&sgtUiDataBlock + 4932),
+		sganUiStatePool[0],
+		sgtUiDataBlock.aanStates[0],
+		sgtUiDataBlock.aanStates[1],
+		sgtUiDataBlock.aanStates[2],
+		sgtUiDataBlock.aanStates[3],
+		sgtUiDataBlock.aanStates[4],
+		sgtUiDataBlock.aanStates[5],
+		sgtUiDataBlock.aanStates[6],
+		sgtUiDataBlock.aanStates[7],
+		sgtUiDataBlock.aanStates[18],
+		sgtUiDataBlock.aanStates[8],
+		sgtUiDataBlock.aanStates[9],
+		sgtUiDataBlock.aanStates[10],
+		sgtUiDataBlock.aanStates[11],
+		sgtUiDataBlock.aanStates[12],
+		sgtUiDataBlock.aanStates[13],
+		sgtUiDataBlock.aanStates[14],
+		sgtUiDataBlock.aanStates[15],
+		sgtUiDataBlock.aanStates[16],
+		sganUiStatePool[1],
+		sgtUiDataBlock.aanStates[17],
+		sgtUiDataBlock.aanStates[22],
+		sgtUiDataBlock.aanStates[23],
+		sgtUiDataBlock.aanStates[24],
+		sgtUiDataBlock.aanStates[25],
+		sgtUiDataBlock.aanStates[26],
+		sgtUiDataBlock.aanStates[27],
+		sgtUiDataBlock.aanStates[28],
+		sgtUiDataBlock.aanStates[29],
+		sgtUiDataBlock.aanStates[30],
+		sgtUiDataBlock.aanStates[31],
+		sgtUiDataBlock.aanStates[32],
+		sgtUiDataBlock.aanStates[33],
+		sgtUiDataBlock.aanStates[34],
+		sgtUiDataBlock.aanStates[35],
+		sganUiStatePool[2],
+		sgtUiDataBlock.aanStates[36],
+		sgtUiDataBlock.aanStates[37],
 	},
-	35,
+	NUM_UI,
 	TRUE,
 	19,
 };
 
 DWORD __fastcall UIChangeState(DWORD nUIId, DWORD nUIState, BOOL fMoveCursor);
-static void __fastcall UISetPanelKeys(UIKEYREC *ptKeys);
+static void __fastcall UISetPanelKeys(const UIKEYREC *ptKeys);
 BOOL __fastcall UIGetFreeScreenRect(RECT *ptRect);
 void __fastcall UIEndLoadingScreen(void);
-static WORD * __fastcall UIGetPlayerHoverName(UNIT *ptUnit, DWORD *pnPercent, DWORD *pdwColor, WORD *pwszText);
+static void __fastcall UISetMonsterImmunities(UNIT *ptUnit);
+static __inline BOOL UISetHoverTextPos(UNIT *ptUnit);
+static void __fastcall UIGetPlayerHoverName(UNIT *ptUnit, DWORD *pnPercent, DWORD *pdwColor, WORD *pwszText, int nMax);
 static void __fastcall UIDrawCenteredText(const WORD *pwszText, DWORD dwFont, int nY, DWORD dwColor);
 static void __fastcall UIDrawDeathScreens(void);
-static void UIDrawPanels(void);
 static void __fastcall UIDestroyNumberBox(void);
 static void __fastcall UIDestroyGuildBox(void);
 static void __fastcall UIOnUnitHoverName(UNIT *ptUnit);
@@ -1016,7 +708,6 @@ void __fastcall UIInit(void)
 	UIPanelInit();
 	UIRestartInitMiniPanel();
 	UITextInit();
-	HelpLoadPictures();
 	LevelUpLoadPictures();
 	PartyLoadIcons();
 	UINPCMenuInit();
@@ -1083,12 +774,21 @@ void __fastcall UIShutdown(void)
 	UIInvUnloadTradePictures();
 	UIDialogShutdown();
 	UILISTBOXUnloadSlider();
-	ArchiveFreeCel(sghUiPentspin);
-	sghUiPentspin = NULL;
-	ArchiveFreeCel(sghUiFocus16);
-	sghUiFocus16 = NULL;
-	ArchiveFreeCel(sghUiBoxPieces);
-	sghUiBoxPieces = NULL;
+	if (sghUiPentspin)
+	{
+		ArchiveFreeCel(sghUiPentspin);
+		sghUiPentspin = NULL;
+	}
+	if (sghUiFocus16)
+	{
+		ArchiveFreeCel(sghUiFocus16);
+		sghUiFocus16 = NULL;
+	}
+	if (sghUiBoxPieces)
+	{
+		ArchiveFreeCel(sghUiBoxPieces);
+		sghUiBoxPieces = NULL;
+	}
 	if (sghUiBuySell)
 	{
 		ArchiveFreeCel(sghUiBuySell);
@@ -1116,10 +816,7 @@ void __fastcall UIResetActPanels(void)
 	UIPanelInitColorBlue();
 }
 
-void __fastcall UINothing(void)
-{
-}
-
+#line 823
 DWORD __fastcall UIIdentity(DWORD dwValue)
 {
 	return dwValue;
@@ -1154,13 +851,11 @@ WORD * __fastcall UIPrependColorCode(WORD *pszSrc, int nValue)
 
 	if (!*pszSrc)
 		return pszSrc;
-#line 782
-	D2ASSERT(Unicode::strlen(pszSrc) < 500);
 	Unicode wszText[512] = {0};
 	D2LangUnicodestrcpy(wszText, (const WORD *)D2LangStrGetStringByIndex(3994));
 	Unicode wszNumber[3];
 	wsprintfA(szNumber, "%d", nValue);
-	D2LangUnicodewin2Unicode(wszNumber, szNumber, 2);
+	Unicode::win2Unicode(wszNumber, szNumber, 2);
 	D2LangUnicodestrcat(wszText, wszNumber);
 	D2LangUnicodestrcat(wszText, pszSrc);
 	D2LangUnicodestrcpy(pszSrc, wszText);
@@ -1173,7 +868,7 @@ Unicode * __fastcall UIStripColorCodes(Unicode *pszSrc)
 	Unicode *pszFound;
 	int nLength;
 
-#line 823
+#line 889
 	D2ASSERT(Unicode::strlen(pszSrc) < 500);
 	pszCode = (const Unicode *)D2LangStrGetStringByIndex(3994);
 	nLength = Unicode::strlen(pszCode);
@@ -1192,7 +887,7 @@ WORD * __fastcall UIWrapTextColorCodes(WORD *pszSrc, int nValue, int nValue2)
 
 	if (!*pszSrc)
 		return pszSrc;
-#line 860
+#line 926
 	D2ASSERT(Unicode::strlen(pszSrc) < 500);
 	Unicode wszText[512] = {0};
 	Unicode wszNumber[3];
@@ -1230,19 +925,11 @@ void __fastcall UISetHoverText(const WORD *pwszText, int nX, int nY, DWORD dwCol
 	sgdwUiHoverColor = dwColor;
 }
 
-void __fastcall UISetHoverTextBar(DWORD dwText, DWORD dwX, DWORD dwY, DWORD dwColor, DWORD dwAlign, DWORD dwPercent)
-{
-	D2WinFontSetHoverTextBar(dwText, dwX, dwY, dwColor, dwAlign, dwPercent);
-}
-
 void __fastcall UISetTitleText(const WORD *pwszText, DWORD dwColor)
 {
-	int i;
-
 	if (!pwszText)
 	{
-		for (i = 0; i < 30; i++)
-			((DWORD *)sgawszUiTitle)[i] = 0;
+		sgawszUiTitle[0] = 0;
 		return;
 	}
 	D2LangUnicodestrcpy(sgawszUiTitle, pwszText);
@@ -1276,19 +963,21 @@ void __fastcall UIDrawTitleText(void)
 	D2WinFontSet(dwFont);
 }
 
-BOOL __fastcall UISetMonsterModsText(UNIT *ptUnit)
+void __fastcall MonUniqueWriteModsText(UNIT *ptUnit, WORD *pwszText, int nMax, WORD wKind);
+
+BOOL __fastcall UISetMonsterModsText(UNIT *ptUnit, WORD wKind)
 {
 	DWORD dwNpc;
 	int i;
 
-	if (ScrollGetSplit() == 1)
+	if (ScrollGetSplit() == 3)
 		return FALSE;
 	if (UINPCMenuGetActiveId(&dwNpc))
 		return FALSE;
-	sgawszUiMonName[0] = 0;
+	sgawszUiMods[0].wChar = 0;
 	if (!MonsterIsUnique(ptUnit) && !MonsterIsMinion(ptUnit))
 		return FALSE;
-	MonUniqueWriteModsText(ptUnit, sgawszUiMonName, 256);
+	MonUniqueWriteModsText(ptUnit, (WORD *)sgawszUiMods, 256, wKind);
 	return TRUE;
 }
 
@@ -1340,6 +1029,9 @@ void __fastcall UIDrawOrFormatItemName(UNIT *ptItem, WORD *pwszOut, int nSize)
 	case 6:
 		dwColor = 9;
 		break;
+	case 8:
+		dwColor = 8;
+		break;
 	case 4:
 		dwColor = 3;
 		break;
@@ -1350,9 +1042,10 @@ void __fastcall UIDrawOrFormatItemName(UNIT *ptItem, WORD *pwszOut, int nSize)
 		dwColor = 4;
 		break;
 	default:
-#line 1237
-		if (D2CommonITEMSDataTestFlags(ptItem, 2048))
-#line 1018
+#line 1428
+		if (D2CommonITEMSDataTestFlags(ptItem, 2048) ||
+#line 1433
+			D2CommonITEMSDataTestFlags(ptItem, 4194304))
 			dwColor = 5;
 		break;
 	}
@@ -1360,9 +1053,7 @@ void __fastcall UIDrawOrFormatItemName(UNIT *ptItem, WORD *pwszOut, int nSize)
 	if (ptItemStats->quest && ptItemStats->code != 543647084)
 		dwColor = 4;
 	Unicode szString[128] = {0};
-#line 1258
 	if (D2CommonITEMSGetType(ptItem) == 4)
-#line 1026
 	{
 		nAmount = D2CommonStatsUnitGetValue(ptItem, 14);
 		Unicode wszNumber[10];
@@ -1378,7 +1069,7 @@ void __fastcall UIDrawOrFormatItemName(UNIT *ptItem, WORD *pwszOut, int nSize)
 			return;
 		}
 		UIPrependColorCode((WORD *)szString, dwColor);
-#line 1275
+#line 1466
 		D2ASSERT(Unicode::strlen(szString) < nSize);
 		D2LangUnicodestrcpy(pwszOut, szString);
 		return;
@@ -1391,9 +1082,133 @@ void __fastcall UIDrawOrFormatItemName(UNIT *ptItem, WORD *pwszOut, int nSize)
 		return;
 	}
 	UIPrependColorCode((WORD *)szItemName, dwColor);
-#line 1286
+#line 1477
 	D2ASSERT(Unicode::strlen(szItemName) < nSize);
 	D2LangUnicodestrcpy(pwszOut, szItemName);
+}
+
+static __inline void UISetUnitLifeHover(UNIT *ptUnit)
+{
+	int nPercent;
+	int nX;
+	int nY;
+	const WORD *pwszName;
+
+	if (UITestNpcMenuOpen())
+		return;
+	nPercent = UICalcLifeBar(ptUnit);
+	nY = sgnUiTextY - 72;
+	nX = sgnUiTextX;
+	pwszName = UnitGetName(ptUnit);
+	D2WinFontSetHoverTextBar(pwszName, nX, nY, 0, 1, nPercent);
+}
+
+static __inline void UISetMonsterHoverText(UNIT *ptUnit)
+{
+	DWORD dwColor;
+	DWORD dwClass;
+	MONSTATS *ptMonStats;
+	int nPercent;
+	BOOL fDead;
+	RECT tFree;
+	int nWidth;
+	int nX;
+	int nY;
+	DWORD eFont;
+	WORD wKind;
+
+	eFont = D2WinFontSet(1);
+	dwClass = ptUnit->dwClassId;
+	ptMonStats = (MONSTATS *)D2CommonMonsterTblsGetStats(dwClass);
+	fDead = FALSE;
+	Unicode wszText[256];
+	if (!ptMonStats->bInteract && ptMonStats->bKillable && ptMonStats->Class[0])
+	{
+		sgnUiTextY = sgnUiTextY - ptMonStats->PixHeight;
+		Unicode::strcpy(wszText, (const WORD *)D2LangStrGetStringByIndex(3995));
+		Unicode::strcat(wszText, (const WORD *)D2LangStrGetStringByIndex(3995));
+		Unicode::strcat(wszText, UnitGetName(ptUnit));
+		Unicode::strcat(wszText, (const WORD *)D2LangStrGetStringByIndex(3995));
+		if (ptUnit->dwMode == 12)
+		{
+			if (D2CommonDungeonRoomIsTown(D2CommonUnitGetPathRoom(ptUnit)))
+				return;
+			fDead = TRUE;
+			if (!D2LangStrGetUseLanguage())
+				Unicode::strcat(wszText, (const WORD *)D2LangStrGetStringByIndex(2315));
+			else
+			{ char szParen[2];
+				Unicode wszParen[2];
+				strcpy(szParen, "(");
+				Unicode::win2Unicode(wszParen, szParen, 2);
+				Unicode::strcat(wszText, wszParen);
+				Unicode::strcat(wszText, (const WORD *)D2LangStrGetStringByIndex(2315));
+				strcpy(szParen, ")");
+				Unicode::win2Unicode(wszParen, szParen, 2);
+				Unicode::strcat(wszText, wszParen);
+			}
+			Unicode::strcat(wszText, (const WORD *)D2LangStrGetStringByIndex(3995));
+		}
+		Unicode::strcat(wszText, (const WORD *)D2LangStrGetStringByIndex(3995));
+		nPercent = UICalcLifeBar(ptUnit);
+		dwColor = 0;
+		if (MonsterIsUnique(ptUnit))
+			dwColor = 4;
+		if (MonsterIsChampion(ptUnit))
+			dwColor = 3;
+		if (fDead)
+			dwColor = 1;
+		if (dwClass == 243 || dwClass == 242 || dwClass == 211 || dwClass == 544 || dwClass == 570 || dwClass == 229)
+			dwColor = 4;
+		if (!UIGetFreeScreenRect(&tFree))
+		{
+			D2WinFontSet(eFont);
+			return;
+		}
+
+		nWidth = D2WinFontGetTextWidth(wszText);
+		D2WinFontSetHoverTextBar(wszText, ((tFree.left + tFree.right) >> 1) - (nWidth >> 1), 32, dwColor, 0, nPercent);
+		if (!fDead)
+		{
+			ptMonStats = (MONSTATS *)D2CommonMonsterTblsGetStats(ptUnit->dwClassId);
+			wKind = 0;
+			if (ptMonStats->eDemon)
+				wKind = 10077;
+			else if (ptMonStats->bLUndead || ptMonStats->bHUndead)
+				wKind = 10076;
+			if (!UISetMonsterModsText(ptUnit, wKind))
+			{
+				if (wKind)
+				{
+					Unicode wszTitle[512];
+
+					Unicode::strcpy(wszTitle, (const WORD *)D2LangStrGetStringByIndex(wKind));
+					Unicode::strcat(wszTitle, (const WORD *)D2LangStrGetStringByIndex(3995));
+					Unicode::strcat(wszTitle, ptMonStats->awDescriptor);
+					UISetTitleText((WORD *)wszTitle, dwColor);
+				}
+				else
+					UISetTitleText(ptMonStats->awDescriptor, dwColor);
+			}
+			UISetMonsterImmunities(ptUnit);
+		}
+		else
+			sgawszUiMods[0].wChar = 0;
+	}
+	else
+	{
+		sgawszUiMods[0].wChar = 0;
+		if (UITestNpcMenuOpen() || UITextIsScrollUp())
+		{
+			D2WinFontSet(eFont);
+			return;
+		}
+		sgnUiTextY = sgnUiTextY - ptMonStats->PixHeight;
+		nY = sgnUiTextY;
+		nX = sgnUiTextX;
+		D2WinFontSetHoverText(UnitGetName(ptUnit), nX, nY, 0, 1);
+	}
+	D2WinFontSet(eFont);
 }
 
 void __fastcall UIUpdateUnitHoverText(UNIT *ptUnit)
@@ -1404,12 +1219,8 @@ void __fastcall UIUpdateUnitHoverText(UNIT *ptUnit)
 	DWORD dwOwner;
 	DWORD dwClass;
 	const char *pszOwner;
-	MONSTATS *ptMonStats;
 	int nPercent;
 	int nMaxLife;
-	BOOL fDead;
-	RECT tFree;
-	int nWidth;
 	int nX;
 	int nY;
 
@@ -1424,36 +1235,15 @@ void __fastcall UIUpdateUnitHoverText(UNIT *ptUnit)
 	OBJECTSTXT *ptObject;
 	char szOwner[128];
 	int i;
-	DWORD eFont;
 
-	if (ScrollGetSplit() == 1)
+	if (ScrollGetSplit() == 3)
 		return;
 	if (!ptUnit)
 		return;
 	if (ptUnit->eType == UNIT_ROOMTILE && D2CommonUnitGetProximityMetric(ptUnit, UnitGetPlayer()) > 100)
 		return;
-	if (D2GfxGetPerspective())
-	{ int nScreenX;                         int nScreenY;
-		nX = (int)D2CommonUnitGetXFixed(ptUnit);
-		nY = (int)D2CommonUnitGetYFixed(ptUnit);
-		if (!D2gfxScaleTestPerspectiveRange(nX, nY))
-			return;
-		D2gfxScaleProjectPoint(nX, nY, 0, &nScreenX, &nScreenY);
-		nSplit = ScrollGetSplit();
-		if (nSplit == -160)
-			nScreenX = nScreenX - 160;
-		else if (nSplit == 160)
-			nScreenX = nScreenX + 160;
-		sgnUiTextX = nScreenX;
-		sgnUiTextY = nScreenY + 16;
-	}
-	else
-	{
-		nX = (int)D2CommonUnitGetScreenX(ptUnit);
-		sgnUiTextX = nX - ScrollGetOffsetX();
-		nY = (int)D2CommonUnitGetScreenY(ptUnit);
-		sgnUiTextY = nY - ScrollGetOffsetY();
-	}
+	if (!UISetHoverTextPos(ptUnit))
+		return;
 	switch (ptUnit->eType)
 	{
 	case UNIT_PLAYER:
@@ -1462,7 +1252,7 @@ void __fastcall UIUpdateUnitHoverText(UNIT *ptUnit)
 			DWORD dwPercent;
 			DWORD dwNameColor;
 
-			UIGetPlayerHoverName(ptUnit, &dwPercent, &dwNameColor, (WORD *)wszName);
+			UIGetPlayerHoverName(ptUnit, &dwPercent, &dwNameColor, (WORD *)wszName, 128);
 			D2WinFontSetHoverTextBar(wszName, sgnUiTextX, sgnUiTextY - 72, dwNameColor, 1, dwPercent);
 		}
 		return;
@@ -1474,15 +1264,21 @@ void __fastcall UIUpdateUnitHoverText(UNIT *ptUnit)
 		return;
 
 	case UNIT_MONSTER:
+		if (ptUnit->dwClassId == 417 || ptUnit->dwClassId == 418)
+		{
+			MonsterSetName((CMONSTERDATA *)ptUnit->uTypeData, ((MONSTATS *)D2CommonMonsterTblsGetStats(ptUnit->dwClassId))->awName);
+			UISetUnitLifeHover(ptUnit);
+			sgawszUiTitle[0] = 0;
+			sgawszUiMonName[0] = 0;
+			sgawszUiMods[0].wChar = 0;
+			return;
+		}
 		if (ptUnit->dwFlags0 & 512)
 		{
-			if (UITestNpcMenuOpen())
-				return;
-			nPercent = UICalcLifeBar(ptUnit);
-			nY = sgnUiTextY - 72;
-			nX = sgnUiTextX;
-			pwszName = UnitGetName(ptUnit);
-			D2WinFontSetHoverTextBar(pwszName, nX, nY, 0, 1, nPercent);
+			UISetUnitLifeHover(ptUnit);
+			sgawszUiTitle[0] = 0;
+			sgawszUiMonName[0] = 0;
+			sgawszUiMods[0].wChar = 0;
 			return;
 		}
 		if (ptUnit->dwClassId == 356)
@@ -1507,82 +1303,7 @@ void __fastcall UIUpdateUnitHoverText(UNIT *ptUnit)
 				}
 			}
 		}
-		{
-			eFont = D2WinFontSet(1);
-			dwClass = ptUnit->dwClassId;
-			ptMonStats = (MONSTATS *)D2CommonMonsterTblsGetStats(dwClass);
-			fDead = FALSE;
-			Unicode wszText[256];
-			if (!ptMonStats->bInteract && ptMonStats->bKillable && ptMonStats->Class[0])
-			{
-				sgnUiTextY = sgnUiTextY - ptMonStats->PixHeight;
-				Unicode::strcpy(wszText, (const WORD *)D2LangStrGetStringByIndex(3995));
-				Unicode::strcat(wszText, (const WORD *)D2LangStrGetStringByIndex(3995));
-				Unicode::strcat(wszText, UnitGetName(ptUnit));
-				Unicode::strcat(wszText, (const WORD *)D2LangStrGetStringByIndex(3995));
-				if (ptUnit->dwMode == 12)
-				{
-					fDead = TRUE;
-					if (!D2LangStrGetUseLanguage())
-					{
-						Unicode::strcat(wszText, (const WORD *)D2LangStrGetStringByIndex(2315));
-						Unicode::strcat(wszText, (const WORD *)D2LangStrGetStringByIndex(3995));
-					}
-					else
-					{ char szParen[2];
-						Unicode wszParen[2];
-						strcpy(szParen, "(");
-						Unicode::win2Unicode(wszParen, szParen, 2);
-						Unicode::strcat(wszText, wszParen);
-						Unicode::strcat(wszText, (const WORD *)D2LangStrGetStringByIndex(2315));
-						strcpy(szParen, ")");
-						Unicode::win2Unicode(wszParen, szParen, 2);
-						Unicode::strcat(wszText, wszParen);
-						Unicode::strcat(wszText, (const WORD *)D2LangStrGetStringByIndex(3995));
-					}
-				}
-				Unicode::strcat(wszText, (const WORD *)D2LangStrGetStringByIndex(3995));
-				nPercent = UICalcLifeBar(ptUnit);
-				dwColor = 0;
-				if (MonsterIsUnique(ptUnit))
-					dwColor = 4;
-				if (MonsterIsChampion(ptUnit))
-					dwColor = 3;
-				if (fDead)
-					dwColor = 1;
-				if (dwClass == 243 || dwClass == 242 || dwClass == 211 || dwClass == 229)
-					dwColor = 4;
-				if (!UIGetFreeScreenRect(&tFree))
-				{
-					D2WinFontSet(eFont);
-					return;
-				}
-
-				nWidth = D2WinFontGetTextWidth(wszText);
-				D2WinFontSetHoverTextBar(wszText, ((tFree.left + tFree.right) >> 1) - (nWidth >> 1), 32, dwColor, 0, nPercent);
-				if (!fDead)
-				{
-					if (!UISetMonsterModsText(ptUnit))
-						UISetTitleText(ptMonStats->awDescriptor, dwColor);
-				}
-				else
-					sgawszUiMonName[0] = 0;
-			}
-			else
-			{
-				sgawszUiMonName[0] = 0;
-				if (UITestNpcMenuOpen() || UITextIsScrollUp())
-				{
-					D2WinFontSet(eFont);
-					return;
-				}
-				sgnUiTextY = sgnUiTextY - ptMonStats->PixHeight;
-				nY = sgnUiTextY;
-				nX = sgnUiTextX;
-				D2WinFontSetHoverText(UnitGetName(ptUnit), nX, nY, 0, 1);
-			}
-			D2WinFontSet(eFont);
-		}
+		UISetMonsterHoverText(ptUnit);
 		break;
 
 	case UNIT_OBJECT:
@@ -1692,53 +1413,81 @@ void __fastcall UIUpdateUnitHoverText(UNIT *ptUnit)
 	}
 }
 
-static WORD * __fastcall UIGetPlayerHoverName(UNIT *ptUnit, DWORD *pnPercent, DWORD *pdwColor, WORD *pwszText)
+#pragma pack(push, 1)
+struct UIIMMUNITY
 {
-	char szName[128];
-	char szParen[2];
+	int nStat;
+	WORD wString;
+};
+#pragma pack(pop)
 
+static const UIIMMUNITY sgatUiImmunities[6] = { { 36, 10084 }, { 37, 10085 }, { 39, 10080 }, { 41, 10082 }, { 43, 10081 }, { 45, 10083 } };
+extern const int scnUiImmunities = 6;
+static const BOOL sgafUiAutoClose[NUM_UI] = { 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1 };
+extern void UISetMonNameText(const WORD *pwszText, DWORD dwColor);   __inline void UISetMonNameText(const WORD *pwszText, DWORD dwColor)
+{
+	if (!pwszText)
+	{
+		sgawszUiMonName[0] = 0;
+		return;
+	}
+	D2LangUnicodestrcpy(sgawszUiMonName, pwszText);
+	sgdwUiMonNameColor = dwColor;
+}
+
+static void __fastcall UISetMonsterImmunities(UNIT *ptUnit)
+{
+	const WORD *pwszSpace;
+	const WORD *pwszComma;
+	int i;
+
+	pwszSpace = (const WORD *)D2LangStrGetStringByIndex(3995);
+	pwszComma = (const WORD *)D2LangStrGetStringByIndex(3852);
+	Unicode wszText[256];
+	wszText[0].wChar = 0;
+	for (i = 0; i < 6; i++)
+	{
+		if (D2CommonStatsUnitGetValue(ptUnit, sgatUiImmunities[i].nStat) >= 100)
+		{
+			if (wszText[0].wChar)
+			{
+				Unicode::strcat(wszText, pwszComma);
+				Unicode::strcat(wszText, pwszSpace);
+			}
+			Unicode::strcat(wszText, (const WORD *)D2LangStrGetStringByIndex(sgatUiImmunities[i].wString));
+		}
+	}
+	UISetMonNameText((WORD *)wszText, 4);
+}
+
+#line 819
+void __fastcall UINothing(void)
+{
+}
+
+#line 1857
+static void __fastcall UIGetPlayerHoverName(UNIT *ptUnit, DWORD *pnPercent, DWORD *pdwColor, WORD *pwszText, int nMax)
+{
 	const char *pszName;
 	DWORD dwId;
-	WORD *pwszResult;
 
 	pszName = RosterGetPlayerName(ptUnit);
 	if (ptUnit->dwMode == 17)
 	{
 		*pnPercent = 0;
-		strcpy(szName, pszName);
-		if (!D2LangStrGetUseLanguage())
-		{
-			if (szName[(int)strlen(szName) - 1] == 's')
-				strcat(szName, "'");
-			else
-				strcat(szName, "'s");
-		}
-		D2LangUnicodewin2Unicode(pwszText, szName, 128);
-		if (!D2LangStrGetUseLanguage())
-		{
-			D2LangUnicodestrcat(pwszText, (const WORD *)D2LangStrGetStringByIndex(3995));
-			pwszResult = (WORD *)D2LangUnicodestrcat(pwszText, (const WORD *)D2LangStrGetStringByIndex(2315));
-			*pdwColor = 1;
-			return pwszResult;
-		}
-		D2LangUnicodestrcat(pwszText, (const WORD *)D2LangStrGetStringByIndex(3995));
-		Unicode wszParen[2];
-		strcpy(szParen, "(");
-		D2LangUnicodewin2Unicode(wszParen, szParen, 2);
-		D2LangUnicodestrcat(pwszText, wszParen);
-		D2LangUnicodestrcat(pwszText, (const WORD *)D2LangStrGetStringByIndex(2315));
-		strcpy(szParen, ")");
-		D2LangUnicodewin2Unicode(wszParen, szParen, 2);
-		pwszResult = (WORD *)D2LangUnicodestrcat(pwszText, wszParen);
+		Unicode wszName[128];
+
+		D2LangUnicodewin2Unicode(wszName, pszName, 128);
+		Unicode::Personalize((Unicode *)pwszText, wszName, (const Unicode *)D2LangStrGetStringByIndex(2315), nMax, (ELANGUAGE)D2LangStrGetUseLanguage());
 		*pdwColor = 1;
-		return pwszResult;
+		return;
 	}
 	*pnPercent = (DWORD)((RosterGetLifeNotOwn(ptUnit->dwId) << 7) / 100);
 	*pdwColor = 0;
 	dwId = ptUnit->dwId;
 	if (RosterTestHostileBetween(UnitGetPlayer()->dwId, dwId))
 		*pdwColor = 1;
-	return (WORD *)D2LangUnicodewin2Unicode(pwszText, pszName, 128);
+	D2LangUnicodewin2Unicode(pwszText, pszName, 128);
 }
 
 static __inline int UIDrawBoxSide(D2CELCONTEXT *ptCelContext, int nPiece, int nFirstFrame, int nX, int nY, int nEnd)
@@ -1818,12 +1567,12 @@ void __fastcall UIDrawHoverText(void)
 	nY = sgnUiHoverY + 2;
 	if (nX < 0)
 		nX = 0;
-	if (nX + nWidth > 640)
-		nX = 640 - nWidth;
+	if (nX + nWidth > gnScreenWidth)
+		nX = gnScreenWidth - nWidth;
 	if (nY - nHeight < 0)
 		nY = nHeight;
-	if (nY > 449)
-		nY = 449;
+	if (nY > gnScreenHeight - 31)
+		nY = gnScreenHeight - 31;
 	D2WinFontDrawText(sgawszUiHover, nX, nY - 2, 0, 1);
 	for (i = 0; i < 40; i++)
 		((DWORD *)sgawszUiHover)[i] = 0;
@@ -1864,11 +1613,15 @@ void __fastcall UIDrawMonsterModsText(void)
 	D2WinFontSet(dwFont);
 }
 
+void __fastcall LevelUpDrawStatsButtonOff(void);
+void __fastcall LevelUpDrawSkillsButtonOff(void);
+void __fastcall UIInvDrawHirelingPanel(void);
+void __fastcall UIDrawRosterSortKey(void);
+
 static __inline BOOL UISetHoverTextPos(UNIT *ptUnit)
 {
 	int nScreenX;
 	int nScreenY;
-	int nSplit;
 	int nX;
 	int nY;
 
@@ -1879,11 +1632,15 @@ static __inline BOOL UISetHoverTextPos(UNIT *ptUnit)
 		if (!D2gfxScaleTestPerspectiveRange(nX, nY))
 			return FALSE;
 		D2gfxScaleProjectPoint(nX, nY, 0, &nScreenX, &nScreenY);
-		nSplit = ScrollGetSplit();
-		if (nSplit == -160)
-			nScreenX = nScreenX - 160;
-		else if (nSplit == 160)
-			nScreenX = nScreenX + 160;
+		switch (ScrollGetSplit())
+		{
+		case 1:
+			nScreenX -= gnScreenWidth / 4;
+			break;
+		case 2:
+			nScreenX += gnScreenWidth / 4;
+			break;
+		}
 		sgnUiTextX = nScreenX;
 		sgnUiTextY = nScreenY + 16;
 	}
@@ -1895,12 +1652,12 @@ static __inline BOOL UISetHoverTextPos(UNIT *ptUnit)
 	return TRUE;
 }
 
+void __fastcall PartyInitColors(BOOL fForce);
 static __inline void __fastcall UIDrawLevelPicture(void)
 {
 	char szPath[MAX_PATH];
 	DWORD hRoom;
-	DWORD dwLevel;
-	DWORD dwOldLevel;
+	int nLevel;
 	LEVELDATAREC *ptLevel;
 	int i;
 
@@ -1911,22 +1668,21 @@ static __inline void __fastcall UIDrawLevelPicture(void)
 		{
 			ArchiveFreeCel(sghUiActPic);
 			sghUiActPic = NULL;
-			return;
 		}
 	}
 	else
 	{
-		dwLevel = D2CommonDungeonRoomGetLevelId(hRoom);
-		if (dwLevel != sgdwUiActLevel)
+		nLevel = D2CommonDungeonRoomGetLevelId(hRoom);
+		if (nLevel != sgnUiActLevel)
 		{
+			PartyInitColors(TRUE);
 			if (sghUiActPic)
 			{
 				ArchiveFreeCel(sghUiActPic);
 				sghUiActPic = NULL;
 			}
-			dwOldLevel = sgdwUiActLevel;
-			sgnUiActPicTime = dwOldLevel ? 0 : 120;
-			sgdwUiActLevel = dwLevel;
+			sgnUiActPicTime = sgnUiActLevel ? 0 : 120;
+			sgnUiActLevel = nLevel;
 		}
 		if (sgnUiActPicTime >= 120)
 		{
@@ -1934,20 +1690,22 @@ static __inline void __fastcall UIDrawLevelPicture(void)
 			{
 				ArchiveFreeCel(sghUiActPic);
 				sghUiActPic = NULL;
-				return;
 			}
+			return;
 		}
-		else
 		{ char szAct[32];
 			char szLanguage[4];
 			sgnUiActPicTime++;
-			ptLevel = (LEVELDATAREC *)D2CommonLvlTblsGetLevelData(dwLevel);
-			sprintf(szAct, "ACT%d", (int)D2CommonDrlgGetActNum(0, dwLevel) + 1);
+			ptLevel = (LEVELDATAREC *)D2CommonLvlTblsGetLevelData(nLevel);
+			if (nLevel >= 109)
+				strcpy(szAct, "EXPANSION");
+			else
+				sprintf(szAct, "ACT%d", (int)D2CommonDrlgGetActNum(0, nLevel) + 1);
 			D2LangStrGetLanguageName(szLanguage, 0);
 			sprintf(szPath, "%s\\UI\\%s\\%s\\%s", "DATA\\LOCAL", szLanguage, szAct, ptLevel->EntryFile);
 			for (i = 0; i < sgnUiQuestPics; i++)
 			{
-				if (dwLevel == (DWORD)sgatUiQuestPics[i].nLevel && QuestsGetState(0, sgatUiQuestPics[i].nQuest))
+				if (nLevel == sgatUiQuestPics[i].nLevel && QuestsGetState(0, sgatUiQuestPics[i].nQuest))
 				{
 					sprintf(szPath, "%s\\UI\\%s\\ACT1\\%s", "DATA\\LOCAL", szLanguage, sgatUiQuestPics[i].szName);
 					break;
@@ -1955,40 +1713,143 @@ static __inline void __fastcall UIDrawLevelPicture(void)
 			}
 			if (!sghUiActPic)
 				sghUiActPic = ArchiveLoadCel(szPath, 0);
-			D2WinFontDrawCelFile(sghUiActPic, 320, 100, 1, 5, 1);
+			D2WinFontDrawCelFile(sghUiActPic, gnScreenWidth / 2, gnScreenHeight / 2 - 140, 1, 5, 1);
 		}
 	}
+}
+
+static __inline void UIDrawPanels(DWORD dwView)
+{
+	int i;
+
+	if (sganUiState[36])
+		UIInvDrawHirelingPanel();
+	if (sganUiState[37])
+		UIInvDrawRecipeScroll();
+	if (sganUiState[15])
+		UIQuestLogDraw();
+	if (sganUiState[1] || sganUiState[12] || sganUiState[14] || sganUiState[25] || sganUiState[26] || sganUiState[28] || sganUiState[29])
+		UIInvDrawPanel();
+	if (sganUiState[23])
+	{
+		UITradeUpdateFrame();
+		UIInvDrawPanel();
+	}
+	if (sganUiState[27])
+		UIGuildStoneDrawPanel();
+	if (sganUiState[30])
+		UIInvDrawDialog();
+	if (sganUiState[4])
+		UISkillstreeDrawPanel();
+	if (sganUiState[2])
+		UICharDraw();
+	if (sganUiState[22])
+		UIPartyDraw();
+	if (sgpUi10143440)
+		UIDialogDraw(sgpUi10143440);
+	if (sganUiState[16])
+		UITextDrawScroll();
+	if (sganUiState[20])
+		WpDraw();
+	if (sganUiState[33])
+	{
+		HelpLoadPictures();
+		HelpDrawBackground();
+	}
+	UIPanelDraw();
+	if (sganUiState[3])
+		UISpellselDraw();
+	if (sganUiState[31])
+		UIPanelSetBeltRowsOpen();
+	LevelUpUpdateButtons();
+	if (sganUiState[34])
+		HelpDrawHint();
+	if (sganUiState[6])
+		LevelUpDrawStatsButton();
+	else
+		LevelUpDrawStatsButtonOff();
+	if (sganUiState[7])
+		LevelUpDrawSkillsButton();
+	else
+		LevelUpDrawSkillsButtonOff();
+	if (sganUiState[17])
+		UIQuestLogDrawOpenButton();
+	UIPanelDrawGlobeText();
+	if (sganUiState[21])
+		UIRestartDrawMiniPanel();
+	if (sganUiState[5])
+		ChatDrawLine();
+	if (sganUiState[33])
+	{
+		for (i = 0; i < NUM_UI; i++)
+		{
+			if (sganUiState[i] == 1 && sgafUiAutoClose[i] == 1)
+			{
+				UIChangeState(i, 1, 0);
+				if (i == 25 || i == 1)
+					UIInvClearDescAndSelection();
+			}
+		}
+		UIChangeState(33, UI_TOGGLE, 0);
+		HelpDrawScreen();
+	}
+	if (sganUiState[13] && ScrollGetSplit() != 3)
+	{
+		UIShowItemsDraw();
+		if (GameGetGameType())
+			UnitWalkPlayers(UIOnUnitHoverName);
+	}
+	if (sganUiState[8])
+		UINPCMenuUpdate();
+	if (sganUiState[14])
+		UIUseItemDrawPanel();
+	PartyUpdatePanel();
+	if (sganUiState[19])
+		PartyDrawIcons();
+	UIPanelDrawHostilePic();
+	UITextDraw(dwView);
+	D2WinFontDrawHoverText();
+}
+
+static __inline void UIClearMonsterTexts(void)
+{
+	sgawszUiTitle[0] = 0;
+	sgawszUiMonName[0] = 0;
 }
 
 void __fastcall UIDraw(DWORD dwView)
 {
 	char szNumber[12];
 
-	int nSplit;
 	DWORD dwId;
 	UNIT *ptUnit;
-	int nPercent;
-	int nX;
 	int nY;
-	const WORD *pwszName;
 	DWORD dwColor;
 	ROSTERINFO *ptRoster;
 	int nNumber;
-	int i;
 
 	if (sganUiState[18])
 		return;
+	if (D2GfxGetResolution() == 2)
+	{
+		gnUiPanelX = 80;
+		gnUiPanelY = -60;
+	}
+	else
+	{
+		gnUiPanelX = 0;
+		gnUiPanelY = 0;
+	}
 	D2WinFontSetHoverText(0, 0, 0, 0, 0);
-	for (i = 0; i < 30; i++)
-		((DWORD *)sgawszUiTitle)[i] = 0;
+	UIClearMonsterTexts();
 	if (sganUiState[9])
 		UIRestartDrawMenu();
 	if (sganUiState[11])
 		CmdDrawScreen();
 	UIUpdateUnitHoverText(SelectFindSelectedUnit());
-	if (ScrollGetSplit() != 1)
+	if (sganUiState[35] && ScrollGetSplit() != 3)
 	{
-		dwId = RosterPetsFindFirstOfKind(UnitGetPlayer(), 7);
+		dwId = RosterPetsFindFirstOfKind(UnitGetPlayer(), 7, FALSE);
 		if (dwId != 0xFFFFFFFF && RosterPetsFindInfo(dwId)->field_08 == 1)
 		{
 			ptUnit = UnitGetFromId(dwId, 1);
@@ -2009,20 +1870,21 @@ void __fastcall UIDraw(DWORD dwView)
 		UIPanelDrawDurability();
 		UIPanelDrawHandWarnings();
 	}
-	if (sganUiState[10] && ScrollGetSplit() != 1)
+	if (sganUiState[10] && ScrollGetSplit() != 3)
 		UIAutomapDraw();
 	UIDrawLevelPicture();
-	UIDrawPanels();
-	UITextDraw(dwView);
-	D2WinFontDrawHoverText();
+	UIDrawPanels(dwView);
 	ptUnit = SelectFindSelectedUnit();
 	if (ptUnit && ptUnit->eType == UNIT_MONSTER)
 	{
 		nY = (int)D2WinFontGetHeight() + 39;
 		UIDrawCenteredText(sgawszUiTitle, 6, nY, sgdwUiTitleColor);
+		if (sgawszUiTitle[0] || sgawszUiMods[0].wChar)
+			nY += (int)D2WinFontGetHeight();
+		UIDrawCenteredText(sgawszUiMonName, 6, nY, sgdwUiMonNameColor);
 	}
 	UIDrawHoverText();
-	if (D2LangUnicodestrlen(sgawszUiMonName))
+	if (D2LangUnicodestrlen(sgawszUiMods))
 	{
 		ptUnit = SelectFindSelectedUnit();
 		if (ptUnit && ptUnit->eType == UNIT_MONSTER)
@@ -2033,12 +1895,12 @@ void __fastcall UIDraw(DWORD dwView)
 			if (MonsterIsChampion(ptUnit))
 				dwColor = 3;
 			nY = (int)D2WinFontGetHeight() + 39;
-			UIDrawCenteredText(sgawszUiMonName, 6, nY, dwColor);
+			UIDrawCenteredText((WORD *)sgawszUiMods, 6, nY, dwColor);
 		}
 	}
 	if (EnvTestFlagsSecondBit())
 	{
-		ptUnit = UnitGetControlUnit();
+		ptUnit = UnitGetPlayer();
 		if (ptUnit)
 		{
 			ptRoster = RosterFindEntry(ptUnit->dwId);
@@ -2079,82 +1941,6 @@ static void __fastcall UIDrawCenteredText(const WORD *pwszText, DWORD dwFont, in
 }
 #pragma auto_inline(on)
 
-static void UIDrawPanels(void)
-{
-	int i;
-
-	if (sganUiState[2])
-		UICharDraw();
-	if (sganUiState[15])
-		UIQuestLogDraw();
-	if (sganUiState[1] || sganUiState[12] || sganUiState[14] || sganUiState[25] || sganUiState[26] || sganUiState[28] || sganUiState[29])
-		UIInvDrawPanel();
-	if (sganUiState[23])
-	{
-		UITradeUpdateFrame();
-		UIInvDrawPanel();
-	}
-	if (sganUiState[27])
-		UIGuildStoneDrawPanel();
-	if (sganUiState[30])
-		UIInvDrawDialog();
-	if (sganUiState[4])
-		UISkillstreeDrawPanel();
-	if (sganUiState[22])
-		UIPartyDraw();
-	UIPanelDrawHostilePic();
-	if (sgpUi10143440)
-		UIDialogDraw(sgpUi10143440);
-	if (sganUiState[16])
-		UITextDrawScroll();
-	if (sganUiState[20])
-		WpDraw();
-	if (sganUiState[33])
-		HelpDrawBackground();
-	UIPanelDraw();
-	if (sganUiState[3])
-		UISpellselDraw();
-	if (sganUiState[31])
-		UIPanelSetBeltRowsOpen();
-	LevelUpUpdateButtons();
-	if (sganUiState[34])
-		HelpDrawHint();
-	if (sganUiState[6])
-		LevelUpDrawStatsButton();
-	if (sganUiState[7])
-		LevelUpDrawSkillsButton();
-	if (sganUiState[17])
-		UIQuestLogDrawOpenButton();
-	UIPanelDrawGlobeText();
-	if (sganUiState[21])
-		UIRestartDrawMiniPanel();
-	if (sganUiState[5])
-		ChatDrawLine();
-	if (sganUiState[33])
-	{
-		for (i = 0; i < NUM_UI; i++)
-		{
-			if (sganUiState[i] == 1 && sgafUiAutoClose[i] == 1)
-				UIChangeState(i, 1, 0);
-		}
-		UIChangeState(33, UI_TOGGLE, 0);
-		HelpDrawScreen();
-	}
-	if (sganUiState[13] && ScrollGetSplit() != 1)
-	{
-		UIShowItemsDraw();
-		if (GameGetGameType())
-			UnitWalkPlayers(UIOnUnitHoverName);
-	}
-	if (sganUiState[8])
-		UINPCMenuUpdate();
-	if (sganUiState[14])
-		UIUseItemDrawPanel();
-	PartyUpdatePanel();
-	if (sganUiState[19])
-		PartyDrawIcons();
-}
-
 static void __fastcall UIDrawDeathScreens(void)
 {
 	char szLanguage[4];
@@ -2176,16 +1962,17 @@ static void __fastcall UIDrawDeathScreens(void)
 		return;
 	if (UnitIsDead(ptPlayer))
 	{
+		nY = gnScreenHeight / 2 - 94;
 		D2LangStrGetLanguageName(szLanguage, 0);
 		sprintf(szPath, "%s\\UI\\%s\\youdiedhardcore", "DATA\\LOCAL", szLanguage);
 		hCelFile = ArchiveLoadCel(szPath, 0);
-		D2WinFontDrawCelFile(hCelFile, 320, 146, 1, 5, 1);
+		D2WinFontDrawCelFile(hCelFile, gnScreenWidth / 2, nY, 1, 5, 1);
 		sgfUi10143714 = TRUE;
 		ArchiveFreeCel(hCelFile);
-		nY = 194;
+		nY += 48;
 		sprintf(szPath, "%s\\UI\\%s\\youdiedinst", "DATA\\LOCAL", szLanguage);
 		hCelFile = ArchiveLoadCel(szPath, 0);
-		D2WinFontDrawCelFile(hCelFile, 320, nY, 1, 5, 1);
+		D2WinFontDrawCelFile(hCelFile, gnScreenWidth / 2, nY, 1, 5, 1);
 		ArchiveFreeCel(hCelFile);
 		Unicode wszText[256];
 
@@ -2201,10 +1988,10 @@ static void __fastcall UIDrawDeathScreens(void)
 		}
 		if (fText)
 		{
-			nY = 242;
+			nY += 48;
 			D2WinFontSet(2);
 			nWidth = D2WinFontGetTextWidth(wszText);
-			nX = 320 - nWidth / 2;
+			nX = gnViewWidth / 2 - nWidth / 2;
 			D2WinFontDrawText(wszText, nX, nY, 1, 1);
 		}
 		if (GameGetDifficulty() <= 0)
@@ -2213,7 +2000,7 @@ static void __fastcall UIDrawDeathScreens(void)
 			return;
 		D2WinFontSet(2);
 		nWidth = D2WinFontGetTextWidth(D2LangStrGetStringByIndex(5095));
-		nX = 320 - nWidth / 2;
+		nX = gnViewWidth / 2 - nWidth / 2;
 		D2WinFontDrawText((const WORD *)D2LangStrGetStringByIndex(5095), nX, nY + 48, 1, 1);
 	}
 	else
@@ -2235,7 +2022,7 @@ static void __fastcall UIOnUnitHoverName(UNIT *ptUnit)
 	int i;
 
 	nSplit = ScrollGetSplit();
-	if (nSplit == 1)
+	if (nSplit == 3)
 		return;
 	if (ptUnit == UnitGetPlayer())
 		return;
@@ -2244,16 +2031,25 @@ static void __fastcall UIOnUnitHoverName(UNIT *ptUnit)
 	SetRect(&tView, nViewX, nViewY, nViewX + tRect.right - tRect.left, nViewY + tRect.bottom - tRect.top);
 	D2CommonUnitGetScreenPosition(ptUnit, &tSquare);
 	tSquare.y = tSquare.y + (-70 - tView.top);
-	tSquare.x = tSquare.x + (nSplit - tView.left);
-	if (tSquare.x < 320 && nSplit == 160)
-		return;
-	if (tSquare.x > 320 && nSplit == -160)
-		return;
-	if (tSquare.y <= 0 || tSquare.y >= 480 || tSquare.x <= -50 || tSquare.x >= 690)
+	tSquare.x -= tView.left;
+	switch (nSplit)
+	{
+	case 1:
+		tSquare.x += -(gnScreenWidth / 4);
+		if (tSquare.x > gnScreenWidth / 2)
+			return;
+		break;
+	case 2:
+		tSquare.x += gnScreenWidth / 4;
+		if (tSquare.x < gnScreenWidth / 2)
+			return;
+		break;
+	}
+	if (tSquare.y <= 0 || tSquare.y >= gnScreenWidth || tSquare.x <= -50 || tSquare.x >= gnScreenHeight + 50)
 		return;
 	Unicode wszText[128];
 
-	UIGetPlayerHoverName(ptUnit, &dwOut1, &dwOut2, (WORD *)wszText);
+	UIGetPlayerHoverName(ptUnit, &dwOut1, &dwOut2, (WORD *)wszText, 128);
 }
 
 void __fastcall UIInitPanel(DWORD nUIId)
@@ -2261,219 +2057,213 @@ void __fastcall UIInitPanel(DWORD nUIId)
 	switch (nUIId)
 	{
 	case 10:
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bcb0, 5);
+		WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bcb0, 5);
 		sgfUi101436e0 = TRUE;
 		break;
 	case 0:
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010b9f8, 4);
+		WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010b9f8, 4);
 		break;
 	case 3:
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010baf8, 1);
+		WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010baf8, 1);
 		break;
 	case 4:
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bae0, 2);
+		WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bae0, 2);
 		break;
 	case 2:
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bb08, 2);
+		WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bb08, 2);
 		break;
 	case 1:
 		UIInvCloseNPCTrade();
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010ba28, 4);
+		WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010ba28, 4);
 		break;
 	case 5:
 		ChatRegister();
 		UICmdTblRegisterKeyHandlers(0, 1);
 		if (sganUiState[10])
-			WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bcb0, 5);
+			WndProcUnregister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bcb0, 5);
 		ChatOnOpen();
 		break;
 	case 6:
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bb50, 2);
+		WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bb50, 2);
 		break;
 	case 19:
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bb68, 1);
+		WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bb68, 1);
 		break;
 	case 7:
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bb78, 2);
+		WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bb78, 2);
 		break;
 	case 9:
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bb90, 7);
+		WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bb90, 7);
 		SelectSetUnitHeld(NULL);
 		break;
 	case 11:
 		CmdOnPanelOpenClose(1);
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bbe8, 13);
+		WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bbe8, 13);
 		if (GameHasWheel() || GameHasMsWheel())
-			WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bca0, 1);
+			WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bca0, 1);
 		break;
 	case 12:
-		UICmdTblRegisterKeyHandlers(0, 1);
+		UICmdTblRegisterKeyHandlers(2, 1);
 		UIInvOpenNPCTrade();
-		UISetPanelKeys(&sgatUiKeys[0]);
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010ba58, 11);
+		UISetPanelKeys(&sgtUiKeys6fba94b8);
+		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010ba58, 8);
 		break;
 	case 15:
-		UISetPanelKeys(&sgatUiKeys[6]);
+		UISetPanelKeys(&sgtUiKeys6fba96d8);
 		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bd20, 7);
 		break;
 	case 17:
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bcf0, 4);
+		WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bcf0, 4);
 		break;
 	case 16:
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bd78, 2);
+		WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bd78, 2);
 		break;
 	case 20:
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bd90, 5);
+		WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bd90, 5);
 		break;
 	case 21:
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010be00, 2);
+		WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010be00, 2);
 		break;
 	case 22:
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010be18, 2);
+		WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010be18, 2);
 		UIPartyRebuildRows();
 		break;
 	case 23:
 		UICmdTblRegisterKeyHandlers(0, 1);
 		UITradeSetPanelOpened();
 		UIInvClearOpeningFlag();
-		UISetPanelKeys(&sgatUiKeys[4]);
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010be30, 11);
+		UISetPanelKeys(&sgtUiKeys6fba9788);
+		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010be30, 13);
 		break;
 	case 25:
-		UICmdTblRegisterKeyHandlers(0, 1);
+		UICmdTblRegisterKeyHandlers(2, 1);
 		UIInvLoadBankPicture();
-		UISetPanelKeys(&sgatUiKeys[2]);
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bec0, 10);
+		UISetPanelKeys(&sgtUiKeys6fba97b0);
+		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bec0, 8);
 		break;
 	case 26:
-		UICmdTblRegisterKeyHandlers(0, 1);
+		UICmdTblRegisterKeyHandlers(2, 1);
 		UIInvLoadCubePicture();
-		UISetPanelKeys(&sgatUiKeys[5]);
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bf48, 10);
+		UISetPanelKeys(&sgtUiKeys6fba97d8);
+		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bf48, 7);
 		break;
 	case 27:
 		UICmdTblRegisterKeyHandlers(0, 1);
 		UIGuildStoneInitPanel();
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bfd0, 9);
+		WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bfd0, 9);
 		break;
 	case 28:
-		UICmdTblRegisterKeyHandlers(0, 1);
+		UICmdTblRegisterKeyHandlers(2, 1);
 		UIInvLoadGuildVaultPicture();
-		UISetPanelKeys(&sgatUiKeys[3]);
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010c040, 10);
+		UISetPanelKeys(&sgtUiKeys6fba9870);
+		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010c040, 6);
 		break;
 	case 29:
-		UICmdTblRegisterKeyHandlers(0, 1);
+		UICmdTblRegisterKeyHandlers(2, 1);
 		UIInvLoadTrophyCasePicture();
-		UISetPanelKeys(&sgatUiKeys[1]);
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010c0b8, 10);
+		UISetPanelKeys(&sgtUiKeys6fba9898);
+		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010c0b8, 6);
 		break;
 	case 30:
 		UICmdTblRegisterKeyHandlers(0, 1);
 		UIInvCreateGuildPostsDialog();
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010c178, 1);
+		WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010c178, 1);
 		break;
 	case 24:
 		UITextCreateMessageLog();
 		break;
 	case 31:
-		UISetPanelKeys(&sgatUiKeys[7]);
+		UISetPanelKeys(&sgtUiKeys6fba9918);
 		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010c188, 2);
 		break;
 	case 32:
 		UICmdTblRegisterKeyHandlers(0, 1);
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010c130, 6);
+		WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010c130, 6);
 		break;
 	case 33:
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010c1a0, 5);
+		WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010c1a0, 5);
 		break;
 	case 34:
-		WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010c1e0, 2);
+		WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010c1e0, 2);
+		break;
+	case 35:
+		WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers6fba9998, 3);
+		break;
+	case 36:
+		WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers6fba99c0, 3);
+		break;
+	case 37:
+		WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers6fba99e8, 2);
 		break;
 	}
 }
 
-static void __fastcall UISetPanelKeys(UIKEYREC *ptKeys)
+static void __fastcall UISetPanelKey(int nIndex, int nCmd, BOOL fPrimary, const UIKEYREC *ptKeys, WORD wDefault)
 {
-	int nIndex;
 	WORD wKey;
 
-	nIndex = ptKeys->anIndex[1];
-	if (nIndex != -1)
+	if (nIndex == -1)
 	{
-		if (UICmdTblHasKey(22, 1) && (wKey = UICmdTblFindKey(22, 1)) != 65535 && wKey <= 223)
-			ptKeys->ptTable[nIndex].dwId = wKey;
-		else
-			ptKeys->ptTable[nIndex].dwId = 192;
+		return;
 	}
-	nIndex = ptKeys->anIndex[0];
-	if (nIndex != -1)
+	if (UICmdTblHasKey(nCmd, fPrimary) != FALSE)
 	{
-		if (UICmdTblHasKey(38, 1) && (wKey = UICmdTblFindKey(38, 1)) != 65535 && wKey <= 223)
-			ptKeys->ptTable[nIndex].dwId = wKey;
-		else
-			ptKeys->ptTable[nIndex].dwId = VK_ESCAPE;
+		wKey = UICmdTblFindKey(nCmd, fPrimary);
+		if (wKey != 65535)
+		{
+			if (wKey <= 223)
+			{
+				ptKeys->ptTable[nIndex].dwId = wKey;
+				return;
+			}
+		}
 	}
-	nIndex = ptKeys->anIndex[4];
-	if (nIndex != -1)
-	{
-		if (UICmdTblHasKey(41, 1) && (wKey = UICmdTblFindKey(41, 1)) != 65535 && wKey <= 223)
-			ptKeys->ptTable[nIndex].dwId = wKey;
-		else
-			ptKeys->ptTable[nIndex].dwId = 78;
-	}
-	nIndex = ptKeys->anIndex[3];
-	if (nIndex != -1)
-	{
-		if (UICmdTblHasKey(22, 0) && (wKey = UICmdTblFindKey(22, 0)) != 65535 && wKey <= 223)
-			ptKeys->ptTable[nIndex].dwId = wKey;
-		else
-			ptKeys->ptTable[nIndex].dwId = 192;
-	}
-	nIndex = ptKeys->anIndex[2];
-	if (nIndex != -1)
-	{
-		if (UICmdTblHasKey(38, 0) && (wKey = UICmdTblFindKey(38, 0)) != 65535 && wKey <= 223)
-			ptKeys->ptTable[nIndex].dwId = wKey;
-		else
-			ptKeys->ptTable[nIndex].dwId = VK_ESCAPE;
-	}
-	nIndex = ptKeys->anIndex[5];
-	if (nIndex != -1)
-	{
-		if (UICmdTblHasKey(41, 0) && (wKey = UICmdTblFindKey(41, 0)) != 65535 && wKey <= 223)
-			ptKeys->ptTable[nIndex].dwId = wKey;
-		else
-			ptKeys->ptTable[nIndex].dwId = 78;
-	}
+	ptKeys->ptTable[nIndex].dwId = wDefault;
 }
+
+static void __fastcall UISetPanelKeys(const UIKEYREC *ptKeys)
+{
+	UISetPanelKey(ptKeys->anIndex[1], 22, TRUE, ptKeys, 192);
+	UISetPanelKey(ptKeys->anIndex[0], 38, TRUE, ptKeys, VK_ESCAPE);
+	UISetPanelKey(ptKeys->anIndex[4], 41, TRUE, ptKeys, 78);
+	if (FogIsExpansion())
+		UISetPanelKey(ptKeys->anIndex[6], 44, TRUE, ptKeys, 87);
+	UISetPanelKey(ptKeys->anIndex[3], 22, FALSE, ptKeys, 192);
+	UISetPanelKey(ptKeys->anIndex[2], 38, FALSE, ptKeys, VK_ESCAPE);
+	UISetPanelKey(ptKeys->anIndex[5], 41, FALSE, ptKeys, 78);
+	if (FogIsExpansion() && ptKeys->anIndex[7] != -1)
+		UISetPanelKey(ptKeys->anIndex[7], 44, FALSE, ptKeys, 87);
+}
+
+void __fastcall UISkillstreeReleaseButtons(void);
 
 void __fastcall UIShutdownPanel(DWORD nUIId)
 {
 	switch (nUIId)
 	{
 	case 10:
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bcb0, 5);
+		WndProcUnregister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bcb0, 5);
 		sgfUi101436e0 = FALSE;
 		break;
 	case 0:
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010b9f8, 4);
+		WndProcUnregister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010b9f8, 4);
 		break;
 	case 3:
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010baf8, 1);
+		WndProcUnregister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010baf8, 1);
 		break;
 	case 4:
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bae0, 2);
+		WndProcUnregister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bae0, 2);
 		UISetOpenDelay();
+		UISkillstreeReleaseButtons();
 		break;
 	case 2:
 		UIDestroyNumberBox();
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bb08, 2);
+		WndProcUnregister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bb08, 2);
 		UISetOpenDelay();
 		break;
 	case 1:
 		UIDestroyNumberBox();
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010ba28, 4);
+		WndProcUnregister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010ba28, 4);
 		UISetOpenDelay();
 		break;
 	case 5:
@@ -2482,16 +2272,16 @@ void __fastcall UIShutdownPanel(DWORD nUIId)
 		if (!sganUiState[12] && !sganUiState[23] && !sganUiState[25] && !sganUiState[26] && !sganUiState[27] && !sganUiState[28] && !sganUiState[29] && !sganUiState[30] && !sganUiState[32])
 			UICmdTblRegisterKeyHandlers(1, 1);
 		if (sganUiState[10])
-			WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bcb0, 5);
+			WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bcb0, 5);
 		break;
 	case 6:
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bb50, 2);
+		WndProcUnregister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bb50, 2);
 		break;
 	case 19:
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bb68, 1);
+		WndProcUnregister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bb68, 1);
 		break;
 	case 7:
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bb78, 2);
+		WndProcUnregister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bb78, 2);
 		break;
 	case 8:
 	case 14:
@@ -2499,17 +2289,17 @@ void __fastcall UIShutdownPanel(DWORD nUIId)
 		UINPCMenuStopInteraction();
 		break;
 	case 9:
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bb90, 7);
+		WndProcUnregister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bb90, 7);
 		SelectClear();
 		break;
 	case 11:
 		if (GameHasWheel() || GameHasMsWheel())
-			WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bca0, 1);
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bbe8, 13);
+			WndProcUnregister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bca0, 1);
+		WndProcUnregister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bbe8, 13);
 		CmdOnPanelOpenClose(0);
 		break;
 	case 12:
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010ba58, 11);
+		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010ba58, 8);
 		UINPCMenuStopInteraction();
 		UICmdTblRegisterKeyHandlers(1, 1);
 		break;
@@ -2519,11 +2309,11 @@ void __fastcall UIShutdownPanel(DWORD nUIId)
 		UISetOpenDelay();
 		break;
 	case 17:
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bcf0, 4);
+		WndProcUnregister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bcf0, 4);
 		UIQuestLogOnButtonPanelClosed();
 		break;
 	case 16:
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bd78, 2);
+		WndProcUnregister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bd78, 2);
 		UITextOnScrollPanelClosed();
 		UISetOpenDelay();
 		break;
@@ -2531,15 +2321,15 @@ void __fastcall UIShutdownPanel(DWORD nUIId)
 		UISetOpenDelay();
 		break;
 	case 20:
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bd90, 5);
+		WndProcUnregister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bd90, 5);
 		WpSendClose();
 		UISetOpenDelay();
 		break;
 	case 21:
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010be00, 2);
+		WndProcUnregister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010be00, 2);
 		break;
 	case 22:
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010be18, 2);
+		WndProcUnregister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010be18, 2);
 		UIPartyFreeRows();
 		UISetOpenDelay();
 		break;
@@ -2548,7 +2338,7 @@ void __fastcall UIShutdownPanel(DWORD nUIId)
 			break;
 		ScrollSetSplit(0);
 		UIDestroyNumberBox();
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010be30, 11);
+		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010be30, 13);
 		UISetOpenDelay();
 		UITradeCancelPanelClosed(0);
 		UICmdTblRegisterKeyHandlers(1, 1);
@@ -2557,14 +2347,14 @@ void __fastcall UIShutdownPanel(DWORD nUIId)
 		UIDestroyNumberBox();
 		ScrollSetSplit(0);
 		UIInvCloseBank();
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bec0, 10);
+		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bec0, 8);
 		UISetOpenDelay();
 		UICmdTblRegisterKeyHandlers(1, 1);
 		break;
 	case 26:
 		ScrollSetSplit(0);
 		UIInvCloseCube();
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bf48, 10);
+		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bf48, 7);
 		UISetOpenDelay();
 		UICmdTblRegisterKeyHandlers(1, 1);
 		break;
@@ -2573,28 +2363,28 @@ void __fastcall UIShutdownPanel(DWORD nUIId)
 		UIDestroyGuildBox();
 		UIDestroyNumberBox();
 		UIGuildStoneShutdownPanel();
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bfd0, 9);
+		WndProcUnregister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bfd0, 9);
 		UISetOpenDelay();
 		UICmdTblRegisterKeyHandlers(1, 1);
 		break;
 	case 28:
 		ScrollSetSplit(0);
 		UIInvCloseGuildVault();
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010c040, 10);
+		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010c040, 6);
 		UISetOpenDelay();
 		UICmdTblRegisterKeyHandlers(1, 1);
 		break;
 	case 29:
 		ScrollSetSplit(0);
 		UIInvCloseTrophyCase();
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010c0b8, 10);
+		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010c0b8, 6);
 		UISetOpenDelay();
 		UICmdTblRegisterKeyHandlers(1, 1);
 		break;
 	case 30:
 		ScrollSetSplit(0);
 		UIInvCloseGuildPosts();
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010c178, 1);
+		WndProcUnregister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010c178, 1);
 		UISetOpenDelay();
 		UICmdTblRegisterKeyHandlers(1, 1);
 		break;
@@ -2605,22 +2395,32 @@ void __fastcall UIShutdownPanel(DWORD nUIId)
 		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010c188, 2);
 		break;
 	case 32:
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010c130, 6);
+		WndProcUnregister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010c130, 6);
 		UICmdTblRegisterKeyHandlers(1, 1);
 		break;
 	case 33:
 		HelpCloseMenu();
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010c1a0, 5);
+		WndProcUnregister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010c1a0, 5);
 		break;
 	case 34:
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010c1e0, 2);
+		WndProcUnregister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010c1e0, 2);
+		break;
+	case 35:
+		WndProcUnregister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers6fba9998, 3);
+		break;
+	case 36:
+		WndProcUnregister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers6fba99c0, 3);
+		UIInvClearDescAndSelection();
+		break;
+	case 37:
+		WndProcUnregister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers6fba99e8, 2);
 		break;
 	}
 }
 
 DWORD __fastcall UIGetState(DWORD nUIId)
 {
-#line 2693
+#line 2968
 	D2ASSERT(nUIId < NUM_UI);
 	return sganUiState[nUIId];
 }
@@ -2631,7 +2431,7 @@ static inline BOOL UIStateAllowed(DWORD nUIId, DWORD nUIState)
 	DWORD dwNpc;
 	int i;
 
-#line 4414
+#line 4859
 	D2ASSERT(sgNumStateTbl == NUM_UI);
 	if (nUIState != 0 && (nUIState != UI_TOGGLE || sganUiState[nUIId]))
 		return TRUE;
@@ -2682,7 +2482,7 @@ static inline BOOL UIStateAllowed(DWORD nUIId, DWORD nUIState)
 		case 2:
 			return FALSE;
 		default:
-#line 4493
+#line 4938
 			D2ASSERT(nUIId != UI_STATE_SHARE);
 			FogErrorManagerLog(" requested %d but %d says it's an error in ui.cpp\n", nUIId, i);
 			return FALSE;
@@ -2699,11 +2499,13 @@ DWORD __fastcall UIChangeState(DWORD nUIId, DWORD nUIState, BOOL fMoveCursor)
 	int nX;
 	int nY;
 
-#line 4512
+#line 4957
 	D2ASSERT(nUIId < NUM_UI);
-#line 4513
+#line 4958
 	D2ASSERT(nUIState <= UI_TOGGLE);
 	dwOld = sganUiState[nUIId];
+	if ((!FogIsExpansion() || !GameIsExpansion()) && (nUIId == 35 || nUIId == 36 || nUIId == 37))
+		return 0;
 	if (!UIStateAllowed(nUIId, nUIState))
 		return 0;
 	ptPlayer = UnitGetPlayer();
@@ -2714,6 +2516,8 @@ DWORD __fastcall UIChangeState(DWORD nUIId, DWORD nUIState, BOOL fMoveCursor)
 		{
 			if (ptPlayer->eType == UNIT_PLAYER && !UnitIsDead(ptPlayer))
 				sganUiState[nUIId] = !sganUiState[nUIId];
+			else if (nUIId == 5)
+				sganUiState[5] = !sganUiState[5];
 		}
 		else
 			sganUiState[nUIId] = !sganUiState[nUIId];
@@ -2749,7 +2553,7 @@ DWORD __fastcall UIChangeState(DWORD nUIId, DWORD nUIState, BOOL fMoveCursor)
 	{
 	case 14:
 		if (dwNew)
-			ScrollSetSplit(-160);
+			ScrollSetSplit(1);
 		else
 			ScrollSetSplit(0);
 		break;
@@ -2761,55 +2565,55 @@ DWORD __fastcall UIChangeState(DWORD nUIId, DWORD nUIState, BOOL fMoveCursor)
 	case 29:
 	case 32:
 		if (dwNew)
-			ScrollSetSplit(1);
+			ScrollSetSplit(3);
 		else
 			ScrollSetSplit(0);
 		break;
 	case 1:
 		UIInvClearDescAndSelection();
 	case 4:
-		if (!sganUiState[2] && !sganUiState[20] && !sganUiState[15] && !sganUiState[16] && !sganUiState[22])
+		if (!sganUiState[2] && !sganUiState[20] && !sganUiState[15] && !sganUiState[16] && !sganUiState[36] && !sganUiState[37] && !sganUiState[22])
 		{
 			if (dwNew)
 			{
-				ScrollSetSplit(-160);
+				ScrollSetSplit(1);
 				if (fMoveCursor)
 				{
-					if (nX > 160)
-						CursorSetGameAreaPos(nX - 160, nY);
+					if (nX > gnScreenWidth / 4)
+						CursorSetGameAreaPos(nX - gnScreenWidth / 4, nY);
 				}
-				return 1;
 			}
 			else
 			{
 				ScrollSetSplit(0);
 				if (fMoveCursor)
 				{
-					if (nX < 320)
-						CursorSetGameAreaPos(nX + 160, nY);
+					if (nX < gnScreenWidth / 2)
+						CursorSetGameAreaPos(nX + gnScreenWidth / 4, nY);
 				}
-				return 1;
 			}
 		}
 		else if (dwNew)
-			ScrollSetSplit(1);
+			ScrollSetSplit(3);
 		else
-			ScrollSetSplit(160);
+			ScrollSetSplit(2);
 		break;
 	case 2:
 	case 15:
 	case 16:
 	case 20:
 	case 22:
+	case 36:
+	case 37:
 		if (!sganUiState[1] && !sganUiState[4])
 		{
 			if (dwNew)
 			{
-				ScrollSetSplit(160);
+				ScrollSetSplit(2);
 				if (fMoveCursor)
 				{
-					if (nX < 480)
-						CursorSetGameAreaPos(nX + 160, nY);
+					if (nX < gnScreenWidth - gnScreenWidth / 4)
+						CursorSetGameAreaPos(nX + gnScreenWidth / 4, nY);
 				}
 			}
 			else
@@ -2817,15 +2621,15 @@ DWORD __fastcall UIChangeState(DWORD nUIId, DWORD nUIState, BOOL fMoveCursor)
 				ScrollSetSplit(0);
 				if (fMoveCursor)
 				{
-					if (nX > 320)
-						CursorSetGameAreaPos(nX - 160, nY);
+					if (nX > gnScreenWidth / 2)
+						CursorSetGameAreaPos(nX - gnScreenWidth / 4, nY);
 				}
 			}
 		}
 		else if (dwNew)
-			ScrollSetSplit(1);
+			ScrollSetSplit(3);
 		else
-			ScrollSetSplit(-160);
+			ScrollSetSplit(1);
 		break;
 	}
 	return 1;
@@ -2843,6 +2647,8 @@ BOOL __fastcall UICloseOpenPanels(DWORD dwArg, BOOL fMoveCursor)
 		{
 			UIChangeState(i, 1, fMoveCursor);
 			fResult = TRUE;
+			if (i == 25 || i == 1)
+				UIInvClearDescAndSelection();
 		}
 	}
 	return fResult;
@@ -2863,17 +2669,38 @@ HCELFILE __fastcall UIGetFocusFile(void)
 	return sghUiFocus16;
 }
 
+#line 6480
+DWORD __fastcall UIGetLoadingAct(void)
+{
+	return sgdwUi10143710;
+}
+
+#line 5125
 void __fastcall UIClearOpenDelay(void)
 {
 	sgfUiOpenDelay = FALSE;
 	sgdwUiTick = 0;
 }
 
+#line 6177
+void __fastcall UICloseGuildBox(void)
+{
+	UIDestroyGuildBox();
+}
+
+#line 5131
 void __fastcall UIEnableOpenDelay(void)
 {
 	sgfUiOpenDelay = TRUE;
 }
 
+#line 6239
+static BOOL __fastcall UIGuildBoxOnEdit(void)
+{
+	return FALSE;
+}
+
+#line 5136
 void __fastcall UISetOpenDelay(void)
 {
 	if (sgfUiOpenDelay)
@@ -2902,7 +2729,7 @@ void __fastcall UIDrawRosterSortKey(void)
 
 	if (!EnvTestFlagsSecondBit())
 		return;
-	ptUnit = UnitGetControlUnit();
+	ptUnit = UnitGetPlayer();
 	if (!ptUnit)
 		return;
 	ptRoster = RosterFindEntry(ptUnit->dwId);
@@ -2987,6 +2814,14 @@ void __fastcall UIInitPanelFiles(void)
 	UIRestartLoadAlwaysRun();
 }
 
+void __fastcall PartyResetColors(void);
+#line 6205
+BOOL __fastcall UIGuildBoxOnFilter(void)
+{
+	return TRUE;
+}
+
+#line 5250
 void __fastcall UIShutdownPanelFiles(void)
 {
 	UIPartyUnloadCels();
@@ -2997,6 +2832,7 @@ void __fastcall UIShutdownPanelFiles(void)
 	UINPCMenuResetState();
 	UITradeCancel();
 	UITextFreeMessages();
+	PartyResetColors();
 	if (sghUiActPic)
 	{
 		ArchiveFreeCel(sghUiActPic);
@@ -3033,6 +2869,15 @@ void __fastcall UISendCursorItemBack(void)
 		MsgSendCommandTwoDwords(39, ptItem->dwId, ptItem->dwId);
 }
 
+#line 6198
+void __stdcall UIAnswerMessage(_PARAMS *ptMsg)
+{
+	ptMsg->dwHandled = 1;
+	ptMsg->dwResult = 0;
+	StormSMsgBreakHandlerChain(ptMsg);
+}
+
+#line 5297
 static void __fastcall UIDestroyNumberBox(void)
 {
 	if (sgfUi10143454)
@@ -3085,7 +2930,7 @@ static void __fastcall UIDestroyNumberBox(void)
 		UIInvCloseGoldPrompt();
 		return;
 	}
-#line 5209
+#line 5689
 	FogErrorManagerLog("not implemented dummy %s %d ", D2_THIS_FILE, __LINE__);
 }
 
@@ -3198,14 +3043,14 @@ void __fastcall UICreateNumberBox(int nKind)
 	}
 	else
 		D2LangUnicodestrcpy(wszText, (const WORD *)D2LangStrGetStringByIndex(dwString));
-	ptLine = UITextCreateLines((const WCHAR *)wszText, &dwLines, 200);
+	ptLine = (TEXTLINE *)D2WinFontBreakText((const WCHAR *)wszText, &dwLines, 200);
 	while (ptLine)
 	{
 		UIDialogAddLine(sgpUi10143440, ptLine->pwszText, 24, 0, 4, 1, 0, 0);
 		ptNext = ptLine->ptNext;
-#line 5524
+#line 6004
 		D2FREE2(ptLine->pwszText);
-#line 5525
+#line 6005
 		D2FREE2(ptLine);
 		ptLine = ptNext;
 	}
@@ -3235,11 +3080,7 @@ static BOOL __fastcall UINumberBoxOnDialog(void)
 	return FALSE;
 }
 
-static BOOL __fastcall UINumberBoxOnEdit(void)
-{
-	return FALSE;
-}
-
+#line 6039
 static __inline DWORD UINumberBoxGuildMax(void)
 {
 	DWORD dwRecord;
@@ -3288,12 +3129,12 @@ static BOOL __fastcall UINumberBoxOnSpin(void)
 	{
 		dwValue += dwStep;
 		if (dwValue > dwMax)
-			dwValue = 0;
+			dwValue = dwMax;
 	}
 	else if (dwAnswer == 2)
 	{
 		if (dwStep > dwValue)
-			dwValue = dwMax;
+			dwValue = 0;
 		else if (dwValue)
 			dwValue -= dwStep;
 	}
@@ -3344,7 +3185,7 @@ static BOOL __fastcall UINumberBoxOnAccept(void)
 	default:
 		return TRUE;
 	}
-	SoundInstCreateOrReuse(213, NULL, 0, 0, 0);
+	SoundInstCreateOrReuse(221, NULL, 0, 0, 0);
 	return TRUE;
 }
 
@@ -3364,11 +3205,7 @@ void __fastcall UIClearNumberBoxSlots(void)
 	sgfUi10143454 = FALSE;
 }
 
-void __fastcall UICloseNumberBox(void)
-{
-	UIDestroyNumberBox();
-}
-
+#line 6168
 void __fastcall UIDrawNumberBox(void)
 {
 	if (sgpUi10143440)
@@ -3380,11 +3217,11 @@ void __fastcall UIRegisterAutoMapHandlers(BOOL fRegister)
 	if (fRegister)
 	{
 		if (sganUiState[10])
-			WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bcb0, 5);
+			WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bcb0, 5);
 		return;
 	}
 	if (sganUiState[10])
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bcb0, 5);
+		WndProcUnregister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bcb0, 5);
 }
 
 HCELFILE __fastcall UILoadBuySellFile(void)
@@ -3412,7 +3249,7 @@ void * __fastcall UIReadFileWhole(const char *pszName, DWORD *pdwSize)
 	if (hFile == INVALID_HANDLE_VALUE)
 		return NULL;
 	*pdwSize = GetFileSize(hFile, NULL);
-#line 5658
+#line 6138
 	pbData = (BYTE *)D2ALLOC2(*pdwSize);
 	memset(pbData, 0, *pdwSize);
 	ReadFile(hFile, pbData, *pdwSize, &dwRead, NULL);
@@ -3420,14 +3257,7 @@ void * __fastcall UIReadFileWhole(const char *pszName, DWORD *pdwSize)
 	return pbData;
 }
 
-void __fastcall UIClearGuildBoxSlots(void)
-{
-	sgpUi101434d8 = NULL;
-	sgpUi101434dc = NULL;
-	sgpUi101434e0 = NULL;
-	sgpUi101434e4 = NULL;
-}
-
+#line 6153
 static void __fastcall UIDestroyGuildBox(void)
 {
 	if (sgpUi101434d8)
@@ -3452,39 +3282,13 @@ static void __fastcall UIDestroyGuildBox(void)
 	}
 }
 
-void __fastcall UICloseGuildBox(void)
-{
-	UIDestroyGuildBox();
-}
+#line 6182
 
-void __stdcall UIAnswerDestroyGuildBox(_PARAMS *ptMsg)
-{
-	ptMsg->dwHandled = 1;
-	ptMsg->dwResult = 0;
-	StormSMsgBreakHandlerChain(ptMsg);
-	UIDestroyGuildBox();
-}
+#line 6198
 
-void __stdcall UIDestroyGuildBoxAnswer(_PARAMS *ptMsg)
-{
-	UIDestroyGuildBox();
-	ptMsg->dwHandled = 1;
-	ptMsg->dwResult = 0;
-	StormSMsgBreakHandlerChain(ptMsg);
-}
+#line 6205
 
-void __stdcall UIAnswerMessage(_PARAMS *ptMsg)
-{
-	ptMsg->dwHandled = 1;
-	ptMsg->dwResult = 0;
-	StormSMsgBreakHandlerChain(ptMsg);
-}
-
-BOOL __fastcall UIGuildBoxOnFilter(void)
-{
-	return TRUE;
-}
-
+#line 6210
 void __fastcall UICreateGuildBox(DWORD dwText, DWORD dwMaxLength)
 {
 
@@ -3510,35 +3314,44 @@ void __fastcall UICreateGuildBox(DWORD dwText, DWORD dwMaxLength)
 
 static BOOL __fastcall UIGuildBoxOnDialog(void)
 {
-	UIDestroyGuildBox();
+	UICloseGuildBox();
 	return FALSE;
 }
 
-static BOOL __fastcall UIGuildBoxOnEdit(void)
-{
-	return FALSE;
-}
-
+#line 6244
 static BOOL __fastcall UIGuildBoxOnButtonFirst(void)
 {
 	SoundInstCreateOrReuse(2, NULL, 0, 0, 0);
-	UIDestroyGuildBox();
+	UICloseGuildBox();
 	return TRUE;
 }
 
+#line 6182
+void __stdcall UIAnswerDestroyGuildBox(_PARAMS *ptMsg)
+{
+	ptMsg->dwHandled = 1;
+	ptMsg->dwResult = 0;
+	StormSMsgBreakHandlerChain(ptMsg);
+	UICloseGuildBox();
+}
+
+void __stdcall UIDestroyGuildBoxAnswer(_PARAMS *ptMsg)
+{
+	UICloseGuildBox();
+	ptMsg->dwHandled = 1;
+	ptMsg->dwResult = 0;
+	StormSMsgBreakHandlerChain(ptMsg);
+}
+
+#line 6251
 static BOOL __fastcall UIGuildBoxOnButtonSecond(void)
 {
 	SoundInstCreateOrReuse(2, NULL, 0, 0, 0);
-	UIDestroyGuildBox();
+	UICloseGuildBox();
 	return TRUE;
 }
 
-void __fastcall UIDrawGuildBox(void)
-{
-	if (sgpUi101434d8)
-		UIDialogDraw(sgpUi101434d8);
-}
-
+#line 6264
 void __fastcall UISetLoadingPalette(void)
 {
 	char szPl2[MAX_PATH];
@@ -3549,6 +3362,22 @@ void __fastcall UISetLoadingPalette(void)
 	D2WinPaletteLoad(szDat, szPl2);
 }
 
+#line 6034
+static BOOL __fastcall UINumberBoxOnEdit(void)
+{
+	return FALSE;
+}
+
+#line 6145
+void __fastcall UIClearGuildBoxSlots(void)
+{
+	sgpUi101434d8 = NULL;
+	sgpUi101434dc = NULL;
+	sgpUi101434e0 = NULL;
+	sgpUi101434e4 = NULL;
+}
+
+#line 6274
 void __fastcall UIBeginLoadingScreen(void)
 {
 	char szName[MAX_PATH];
@@ -3566,6 +3395,13 @@ void __fastcall UIBeginLoadingScreen(void)
 	sgfUi10143438 = sgfActLeft;
 }
 
+#line 6163
+void __fastcall UICloseNumberBox(void)
+{
+	UIDestroyNumberBox();
+}
+
+#line 6291
 void __fastcall UIDrawLoadingScreen(DWORD dwStep)
 {
 	D2CELCONTEXT tCelContext;
@@ -3573,12 +3409,14 @@ void __fastcall UIDrawLoadingScreen(DWORD dwStep)
 	int nFrames;
 	int nWidth;
 
+	if (!D2gfxWindowUpdateMinimized())
+		D2gfxScaleClearBackBuffer(0);
 	dwType = GameGetGameType();
 	GameUpdatePing();
 	if (!D2gfxWindowUpdateMinimized())
 	{
 		D2WinPaletteUpdate();
-		if (!D2GfxBeginFrame())
+		if (!D2GfxBeginFrame(TRUE, 0, 0, 0))
 		{
 			if (dwStep)
 				sgnUi1014383c++;
@@ -3587,7 +3425,7 @@ void __fastcall UIDrawLoadingScreen(DWORD dwStep)
 		{
 			if (!sghLoadScreenProgress)
 				UIBeginLoadingScreen();
-#line 5966
+#line 6442
 			D2ASSERT(sghLoadScreenProgress);
 			if (dwType == 6 || dwType == 8 || dwType == 7 || dwType == 9)
 			{
@@ -3598,11 +3436,11 @@ void __fastcall UIDrawLoadingScreen(DWORD dwStep)
 				}
 				if (!sgfUi10143438)
 				{
-					D2gfxScaleFillSpan(190, 398, 450, 418, sgabUiLoadColor[1], 1);
-					D2gfxScaleFillSpan(192, 400, 448, 416, 0, 5);
+					D2gfxScaleFillSpan(gnScreenWidth / 2 - 130, gnScreenHeight / 2 + 158, gnScreenWidth / 2 + 130, gnScreenHeight / 2 + 178, sgabUiLoadColor[1], 1);
+					D2gfxScaleFillSpan(gnScreenWidth / 2 - 128, gnScreenHeight / 2 + 160, gnScreenWidth / 2 + 128, gnScreenHeight / 2 + 176, 0, 5);
 					nWidth = MsgGetProgress();
 					if (nWidth)
-						GfxDrawRect(192, 400, nWidth, 16, sgabUiLoadColor[0], 5);
+						GfxDrawRect(gnScreenWidth / 2 - 128, gnScreenHeight / 2 + 160, nWidth, 16, sgabUiLoadColor[0], 5);
 				}
 			}
 			nFrames = (int)D2CMPCelFileGetNumFrames(sghLoadScreenProgress);
@@ -3611,7 +3449,7 @@ void __fastcall UIDrawLoadingScreen(DWORD dwStep)
 			tCelContext.hCelFile = sghLoadScreenProgress;
 			tCelContext.dwDirection = 0;
 			tCelContext.dwFrame = sgnUi1014383c;
-			D2gfxScaleDrawCel(&tCelContext, 192, 368, -1, 5, 0);
+			D2gfxScaleDrawCel(&tCelContext, gnScreenWidth / 2 - 128, gnScreenHeight / 2 + 128, -1, 5, 0);
 			D2GfxEndFrameAndPresent();
 			GameButtonsRelease();
 			GameButtonsClear();
@@ -3621,21 +3459,26 @@ void __fastcall UIDrawLoadingScreen(DWORD dwStep)
 		sgnUi1014383c++;
 }
 
+#line 6258
+void __fastcall UIDrawGuildBox(void)
+{
+	if (sgpUi101434d8)
+		UIDialogDraw(sgpUi101434d8);
+}
+
+#line 6475
 void __fastcall UISetLoadingAct(DWORD dwAct)
 {
 	sgdwUi10143710 = dwAct;
 }
 
-DWORD __fastcall UIGetLoadingAct(void)
-{
-	return sgdwUi10143710;
-}
-
+#line 6485
 void __fastcall UIEndLoadingScreen(void)
 {
 	if (sghLoadScreenProgress)
 	{
 		ArchiveFreeCel(sghLoadScreenProgress);
+		sghLoadScreenProgress = NULL;
 		D2WinPaletteSetAct(sgdwUi10143710);
 		D2CMPPalShiftSetLevel(sgdwUi10143710);
 		UIAutomapSetColors();
@@ -3676,19 +3519,40 @@ BOOL __fastcall UITestAnimTickDue(void)
 BOOL __fastcall UIGetFreeScreenRect(RECT *ptRect)
 {
 	ptRect->left = 0;
-	ptRect->right = 640;
+	ptRect->right = gnScreenWidth;
 	ptRect->top = 0;
-	ptRect->bottom = 480;
+	ptRect->bottom = gnScreenWidth;
 	if (sganUiState[23] || sganUiState[25] || sganUiState[26] || sganUiState[12] || sganUiState[28] || sganUiState[27])
 		return FALSE;
-	if (sganUiState[29] || sganUiState[22] || sganUiState[2] || sganUiState[15] || sganUiState[20])
-		ptRect->left = 320;
+	if (sganUiState[29] || sganUiState[22] || sganUiState[2] || sganUiState[15] || sganUiState[36] || sganUiState[37] || sganUiState[20])
+		ptRect->left = gnScreenWidth / 2;
 	if (sganUiState[1] || sganUiState[4])
-		ptRect->right = 320;
+		ptRect->right = gnScreenWidth / 2;
 	return ptRect->left != ptRect->right;
 }
 
 int __fastcall UIGetWorldClickLimitY(void)
 {
-	return 431;
+	return gnScreenHeight - 49;
+}
+
+void __fastcall UIRegisterCmdHandlers(void)
+{
+	WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bbe8, 13);
+	if (GameHasWheel() || GameHasMsWheel())
+		WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bca0, 1);
+}
+
+void __fastcall UITextReopenMessageLog(void);
+void __fastcall UINPCMenuReopenAfterHireList(void);
+
+void __fastcall UIOnResolutionChange(DWORD dwMode)
+{
+	UITextReopenMessageLog();
+	UINPCMenuReopenAfterHireList();
+}
+
+BOOL __fastcall UIIsNumberBoxOpen(void)
+{
+	return sgpUi10143440 != NULL;
 }

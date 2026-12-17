@@ -20,20 +20,40 @@ void __stdcall HelpHintOnLButtonUp(_PARAMS *ptMsg);
 
 void __fastcall HelpLoadPictures(void)
 {
-	sghHelpBorder = UILoadCel("Menu\\helpborder");
-	sghHelpWhiteBullet = UILoadCel("Menu\\helpwhitebullet");
-	sghHelpYellowBullet = UILoadCel("Menu\\helpyellowbullet");
+	if (D2GfxGetResolution() == 2)
+	{
+		if (!sghHelpBorder)
+			sghHelpBorder = UILoadCel("Menu\\800helpborder");
+		else
+		{
+			ArchiveFreeCel(sghHelpBorder);
+			sghHelpBorder = NULL;
+			sghHelpBorder = UILoadCel("Menu\\800helpborder");
+		}
+	}
+	else
+	{
+		if (sghHelpBorder)
+		{
+			ArchiveFreeCel(sghHelpBorder);
+			sghHelpBorder = NULL;
+		}
+		sghHelpBorder = UILoadCel("Menu\\helpborder");
+	}
+	if (!sghHelpWhiteBullet)
+		sghHelpWhiteBullet = UILoadCel("Menu\\helpwhitebullet");
+	if (!sghHelpYellowBullet)
+		sghHelpYellowBullet = UILoadCel("Menu\\helpyellowbullet");
 }
 
 int __fastcall HelpCalcCenteredX(DWORD dwString, int nX)
 {
 
 	Unicode wszText[100];
-	int nLeft;
 
-	Unicode::strcpy(wszText, (const WORD *)D2LangStrGetStringByIndex(dwString));
-	nLeft = nX - D2WinFontGetTextWidth(wszText) / 2;
-	return nLeft;
+	D2LangUnicodestrcpy(wszText, (const WORD *)D2LangStrGetStringByIndex(dwString));
+	nX -= D2WinFontGetTextWidth(wszText) / 2;
+	return nX;
 }
 
 void __fastcall HelpDrawBackground(void)
@@ -42,7 +62,7 @@ void __fastcall HelpDrawBackground(void)
 
 	dwColor = UIPartySetHintFrameColorBlack();
 	dwColor = (dwColor & 0xFFFFFF00) | sgbHelp1013d8f4;
-	GfxDrawRect(0, 0, 640, 431, dwColor, 1);
+	GfxDrawRect(0, 0, gnScreenWidth, gnScreenHeight - 49, dwColor, 1);
 }
 
 #define HELP_TEXT(dwString, nX, nY) \
@@ -54,21 +74,98 @@ void __fastcall HelpDrawBackground(void)
 		D2gfxScaleDrawLine((nX) + 1, nY1, (nX) + 1, nY2, 255, 255); \
 	}
 
-static void __fastcall HelpDrawTexts(void);
+void __fastcall HelpDrawBorder(void);
+void __fastcall HelpDrawYellowBullets(void);
+void __fastcall HelpDrawWhiteBullets(void);
+void __fastcall HelpDrawTexts800(void);
+void __fastcall HelpDrawTexts(void);
+void __fastcall HelpDrawCloseButton(void);
+
+static void __fastcall HelpDrawBorder800(void)
+{
+	D2CELCONTEXT tCelContext;
+
+	memset(&tCelContext, 0, sizeof(tCelContext));
+	tCelContext.hCelFile = sghHelpBorder;
+	tCelContext.dwDirection = 0;
+	tCelContext.dwFrame = 0;
+	D2gfxScaleDrawCel(&tCelContext, 0, 256, -1, 5, 0);
+	tCelContext.dwFrame = 1;
+	D2gfxScaleDrawCel(&tCelContext, 0, 512, -1, 5, 0);
+	tCelContext.dwFrame = 2;
+	D2gfxScaleDrawCel(&tCelContext, 66, 20, -1, 5, 0);
+	tCelContext.dwFrame = 3;
+	D2gfxScaleDrawCel(&tCelContext, 322, 20, -1, 5, 0);
+	tCelContext.dwFrame = 4;
+	D2gfxScaleDrawCel(&tCelContext, 535, 256, -1, 5, 0);
+	tCelContext.dwFrame = 5;
+	D2gfxScaleDrawCel(&tCelContext, 780, 256, -1, 5, 0);
+	tCelContext.dwFrame = 6;
+	D2gfxScaleDrawCel(&tCelContext, 780, 512, -1, 5, 0);
+}
+
+static void __fastcall HelpDrawWhiteBullets800(void)
+{
+	D2CELCONTEXT tCelContext;
+
+	memset(&tCelContext, 0, sizeof(tCelContext));
+	tCelContext.hCelFile = sghHelpWhiteBullet;
+	tCelContext.dwDirection = 0;
+	tCelContext.dwFrame = 0;
+	D2gfxScaleDrawCel(&tCelContext, 55, 535, -1, 5, 0);
+	HELP_LINE(58, 486, 532);
+	D2gfxScaleDrawCel(&tCelContext, 130, 564, -1, 5, 0);
+	HELP_LINE(133, 445, 561);
+	D2gfxScaleDrawCel(&tCelContext, 217, 575, -1, 5, 0);
+	HELP_LINE(220, 375, 572);
+	D2gfxScaleDrawCel(&tCelContext, 260, 585, -1, 5, 0);
+	HELP_LINE(263, 526, 582);
+	D2gfxScaleDrawCel(&tCelContext, 310, 585, -1, 5, 0);
+	HELP_LINE(313, 486, 582);
+	D2gfxScaleDrawCel(&tCelContext, 365, 565, -1, 5, 0);
+	HELP_LINE(368, 525, 562);
+	D2gfxScaleDrawCel(&tCelContext, 445, 540, -1, 5, 0);
+	HELP_LINE(448, 451, 537);
+	D2gfxScaleDrawCel(&tCelContext, 530, 569, -1, 5, 0);
+	HELP_LINE(533, 525, 566);
+	D2gfxScaleDrawCel(&tCelContext, 572, 575, -1, 5, 0);
+	HELP_LINE(575, 375, 572);
+	D2gfxScaleDrawCel(&tCelContext, 670, 564, -1, 5, 0);
+	HELP_LINE(673, 445, 561);
+	D2gfxScaleDrawCel(&tCelContext, 740, 535, -1, 5, 0);
+	HELP_LINE(743, 486, 532);
+}
 
 void __fastcall HelpDrawScreen(void)
 {
-	D2CELCONTEXT tCelContext;
-	int nY;
-	int i;
-
 	if (!UIGetState(21))
 	{
 		UIChangeState(21, 0, 0);
 		sgfHelpMenuWasOpen = TRUE;
 	}
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	if (D2GfxGetResolution() == 2)
+	{
+		HelpDrawBorder800();
+		HelpDrawCloseButton();
+		HelpDrawYellowBullets();
+		HelpDrawWhiteBullets800();
+		HelpDrawTexts800();
+	}
+	else
+	{
+		HelpDrawBorder();
+		HelpDrawCloseButton();
+		HelpDrawYellowBullets();
+		HelpDrawWhiteBullets();
+		HelpDrawTexts();
+	}
+}
+
+void __fastcall HelpDrawBorder(void)
+{
+	D2CELCONTEXT tCelContext;
+
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = sghHelpBorder;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = 0;
@@ -76,25 +173,26 @@ void __fastcall HelpDrawScreen(void)
 	tCelContext.dwFrame = 1;
 	D2gfxScaleDrawCel(&tCelContext, 256, 256, -1, 5, 0);
 	tCelContext.dwFrame = 2;
-	D2gfxScaleDrawCel(&tCelContext, 0, 432, -1, 5, 0);
+	D2gfxScaleDrawCel(&tCelContext, 0, gnScreenHeight - 48, -1, 5, 0);
 	tCelContext.dwFrame = 3;
-	D2gfxScaleDrawCel(&tCelContext, 256, 432, -1, 5, 0);
+	D2gfxScaleDrawCel(&tCelContext, 256, gnScreenHeight - 48, -1, 5, 0);
 	tCelContext.dwFrame = 4;
 	D2gfxScaleDrawCel(&tCelContext, 320, 256, -1, 5, 0);
 	tCelContext.dwFrame = 5;
 	D2gfxScaleDrawCel(&tCelContext, 576, 256, -1, 5, 0);
 	tCelContext.dwFrame = 6;
-	D2gfxScaleDrawCel(&tCelContext, 320, 432, -1, 5, 0);
+	D2gfxScaleDrawCel(&tCelContext, 320, gnScreenHeight - 48, -1, 5, 0);
 	tCelContext.dwFrame = 7;
-	D2gfxScaleDrawCel(&tCelContext, 576, 432, -1, 5, 0);
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
-	tCelContext.hCelFile = UILoadBuySellFile();
-	tCelContext.dwDirection = 0;
-	tCelContext.dwFrame = (sgfHelpClose != 0) + 10;
-	D2gfxScaleDrawCel(&tCelContext, 525, 56, -1, 5, 0);
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	D2gfxScaleDrawCel(&tCelContext, 576, gnScreenHeight - 48, -1, 5, 0);
+}
+
+void __fastcall HelpDrawYellowBullets(void)
+{
+	D2CELCONTEXT tCelContext;
+	int nY;
+	int i;
+
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = sghHelpYellowBullet;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = 0;
@@ -104,8 +202,13 @@ void __fastcall HelpDrawScreen(void)
 		D2gfxScaleDrawCel(&tCelContext, 104, nY, -1, 5, 0);
 		nY += 20;
 	}
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+}
+
+void __fastcall HelpDrawWhiteBullets(void)
+{
+	D2CELCONTEXT tCelContext;
+
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = sghHelpWhiteBullet;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = 0;
@@ -127,16 +230,68 @@ void __fastcall HelpDrawScreen(void)
 	HELP_LINE(506, 325, 441);
 	D2gfxScaleDrawCel(&tCelContext, 582, 415, -1, 5, 0);
 	HELP_LINE(585, 365, 411);
-	HelpDrawTexts();
 }
 
-static void __fastcall HelpDrawTexts(void)
+void __fastcall HelpDrawTexts800(void)
 {
+	DWORD dwFont;
+	int nX;
+
+	D2WinFontDrawText(D2LangStrGetStringByIndex(4198), HelpCalcCenteredX(4198, 380), 17, 0, 0);
+	D2WinFontDrawText(D2LangStrGetStringByIndex(4144), HelpCalcCenteredX(4144, 701), 73, 0, 0);
+	dwFont = D2WinFontSet(5);
+	Unicode wszKey1[100];
+	D2LangUnicodesprintf(100, wszKey1, D2LangStrGetStringByIndex(4199), UICmdTblFormatKeyName(34, 1));
+	D2WinFontDrawText(wszKey1, 117, 78, 0, 0);
+	Unicode wszKey2[100];
+	D2LangUnicodesprintf(100, wszKey2, D2LangStrGetStringByIndex(4200), UICmdTblFormatKeyName(37, 1));
+	D2WinFontDrawText(wszKey2, 117, 98, 0, 0);
+	Unicode wszKey3[100];
+	D2LangUnicodesprintf(100, wszKey3, D2LangStrGetStringByIndex(4201), UICmdTblFormatKeyName(36, 1));
+	D2WinFontDrawText(wszKey3, 117, 118, 0, 0);
+	Unicode wszKey4[100];
+	D2LangUnicodesprintf(100, wszKey4, D2LangStrGetStringByIndex(4202), UICmdTblFormatKeyName(7, 1));
+	D2WinFontDrawText(wszKey4, 117, 138, 0, 0);
+	HELP_TEXT(4203, 117, 158);
+	HELP_TEXT(4204, 117, 178);
+	HELP_TEXT(4205, 117, 198);
+	Unicode wszKey5[100];
+	D2LangUnicodesprintf(100, wszKey5, D2LangStrGetStringByIndex(4206), UICmdTblFormatKeyName(6, 1));
+	D2WinFontDrawText(wszKey5, 117, 218, 0, 0);
+	D2WinFontDrawText(D2LangStrGetStringByIndex(4207), HelpCalcCenteredX(4207, 59), 481, 0, 0);
+	D2WinFontDrawText(D2LangStrGetStringByIndex(4208), HelpCalcCenteredX(4208, 134), 410, 0, 0);
+	D2WinFontDrawText(D2LangStrGetStringByIndex(4209), HelpCalcCenteredX(4209, 134), 425, 0, 0);
+	D2WinFontDrawText(D2LangStrGetStringByIndex(4210), HelpCalcCenteredX(4210, 134), 440, 0, 0);
+	D2WinFontDrawText(D2LangStrGetStringByIndex(3986), HelpCalcCenteredX(3986, 222), 375, 0, 0);
+	D2WinFontDrawText(D2LangStrGetStringByIndex(4212), HelpCalcCenteredX(4212, 264), 506, 0, 0);
+	D2WinFontDrawText(D2LangStrGetStringByIndex(4213), HelpCalcCenteredX(4213, 264), 521, 0, 0);
+	D2WinFontDrawText(D2LangStrGetStringByIndex(4214), HelpCalcCenteredX(4214, 314), 481, 0, 0);
+	D2WinFontDrawText(D2LangStrGetStringByIndex(4215), HelpCalcCenteredX(4215, 369), 505, 0, 0);
+	D2WinFontDrawText(D2LangStrGetStringByIndex(4216), HelpCalcCenteredX(4216, 369), 520, 0, 0);
+	D2WinFontDrawText(D2LangStrGetStringByIndex(4217), HelpCalcCenteredX(4217, 449), 401, 0, 0);
+	D2WinFontDrawText(D2LangStrGetStringByIndex(4218), HelpCalcCenteredX(4218, 449), 416, 0, 0);
+	D2WinFontDrawText(D2LangStrGetStringByIndex(4219), HelpCalcCenteredX(4219, 449), 431, 0, 0);
+	D2WinFontDrawText(D2LangStrGetStringByIndex(4220), HelpCalcCenteredX(4220, 449), 446, 0, 0);
+	D2WinFontDrawText(D2LangStrGetStringByIndex(4221), HelpCalcCenteredX(4221, 534), 520, 0, 0);
+	D2WinFontDrawText(D2LangStrGetStringByIndex(3987), HelpCalcCenteredX(3987, 572), 375, 0, 0);
+	D2WinFontDrawText(D2LangStrGetStringByIndex(4211), HelpCalcCenteredX(4211, 674), 410, 0, 0);
+	nX = HelpCalcCenteredX(4209, 674);
+	D2WinFontDrawText(D2LangStrGetStringByIndex(4209), nX, 425, 0, 0);
+	nX = HelpCalcCenteredX(4210, 674);
+	D2WinFontDrawText(D2LangStrGetStringByIndex(4210), nX, 440, 0, 0);
+	nX = HelpCalcCenteredX(4222, 744);
+	D2WinFontDrawText(D2LangStrGetStringByIndex(4222), nX, 481, 0, 0);
+	D2WinFontSet(dwFont);
+}
+
+void __fastcall HelpDrawTexts(void)
+{
+	DWORD dwFont;
 	int nX;
 
 	D2WinFontDrawText(D2LangStrGetStringByIndex(4198), HelpCalcCenteredX(4198, 305), 17, 0, 0);
 	D2WinFontDrawText(D2LangStrGetStringByIndex(4144), HelpCalcCenteredX(4144, 541), 73, 0, 0);
-	D2WinFontSet(5);
+	dwFont = D2WinFontSet(5);
 	Unicode wszKey1[100];
 	D2LangUnicodesprintf(100, wszKey1, D2LangStrGetStringByIndex(4199), UICmdTblFormatKeyName(34, 1));
 	D2WinFontDrawText(wszKey1, 117, 78, 0, 0);
@@ -175,17 +330,40 @@ static void __fastcall HelpDrawTexts(void)
 	D2WinFontDrawText(D2LangStrGetStringByIndex(4210), nX, 320, 0, 0);
 	nX = HelpCalcCenteredX(4222, 586);
 	D2WinFontDrawText(D2LangStrGetStringByIndex(4222), nX, 360, 0, 0);
-	D2WinFontSet(0);
+	D2WinFontSet(dwFont);
+}
+
+void __fastcall HelpDrawCloseButton(void)
+{
+	D2CELCONTEXT tCelContext;
+
+	memset(&tCelContext, 0, sizeof(tCelContext));
+	tCelContext.hCelFile = UILoadBuySellFile();
+	tCelContext.dwDirection = 0;
+	tCelContext.dwFrame = (sgfHelpClose != 0) + 10;
+	if (D2GfxGetResolution() == 2)
+		D2gfxScaleDrawCel(&tCelContext, 685, 56, -1, 5, 0);
+	else
+		D2gfxScaleDrawCel(&tCelContext, 525, 56, -1, 5, 0);
 }
 
 void __fastcall HelpFreePictures(void)
 {
-	ArchiveFreeCel(sghHelpBorder);
-	ArchiveFreeCel(sghHelpWhiteBullet);
-	ArchiveFreeCel(sghHelpYellowBullet);
-	sghHelpBorder = NULL;
-	sghHelpWhiteBullet = NULL;
-	sghHelpYellowBullet = NULL;
+	if (sghHelpBorder)
+	{
+		ArchiveFreeCel(sghHelpBorder);
+		sghHelpBorder = NULL;
+	}
+	if (sghHelpWhiteBullet)
+	{
+		ArchiveFreeCel(sghHelpWhiteBullet);
+		sghHelpWhiteBullet = NULL;
+	}
+	if (sghHelpYellowBullet)
+	{
+		ArchiveFreeCel(sghHelpYellowBullet);
+		sghHelpYellowBullet = NULL;
+	}
 }
 
 void __stdcall HelpOnLButtonDown(_PARAMS *ptMsg)
@@ -193,7 +371,18 @@ void __stdcall HelpOnLButtonDown(_PARAMS *ptMsg)
 	int nX = HelpMsgX(ptMsg);
 	int nY = HelpMsgY(ptMsg);
 
-	if (nX >= 525 && nX <= 557 && nY >= 24 && nY <= 56)
+	if (D2GfxGetResolution() == 2)
+	{
+		if (nX >= 685 && nX <= 717 && nY >= 24 && nY <= 56)
+		{
+			sgfHelpClose = TRUE;
+			ptMsg->dwHandled = 1;
+			ptMsg->dwResult = 0;
+			StormSMsgBreakHandlerChain(ptMsg);
+			return;
+		}
+	}
+	else if (nX >= 525 && nX <= 557 && nY >= 24 && nY <= 56)
 	{
 		sgfHelpClose = TRUE;
 		ptMsg->dwHandled = 1;
@@ -212,14 +401,29 @@ void __stdcall HelpOnLButtonUp(_PARAMS *ptMsg)
 	int nX = HelpMsgX(ptMsg);
 	int nY = HelpMsgY(ptMsg);
 
-	if (sgfHelpClose && nX >= 525 && nX <= 557 && nY >= 24 && nY <= 56)
+	if (sgfHelpClose)
 	{
-		UIChangeState(33, 2, 0);
-		HelpCloseMenu();
-		ptMsg->dwHandled = 1;
-		ptMsg->dwResult = 0;
-		StormSMsgBreakHandlerChain(ptMsg);
-		return;
+		if (D2GfxGetResolution() == 2)
+		{
+			if (nX >= 685 && nX <= 717 && nY >= 24 && nY <= 56)
+			{
+				UIChangeState(33, 2, 0);
+				HelpCloseMenu();
+				ptMsg->dwHandled = 1;
+				ptMsg->dwResult = 0;
+				StormSMsgBreakHandlerChain(ptMsg);
+				return;
+			}
+		}
+		else if (nX >= 525 && nX <= 557 && nY >= 24 && nY <= 56)
+		{
+			UIChangeState(33, 2, 0);
+			HelpCloseMenu();
+			ptMsg->dwHandled = 1;
+			ptMsg->dwResult = 0;
+			StormSMsgBreakHandlerChain(ptMsg);
+			return;
+		}
 	}
 	sgfHelpClose = FALSE;
 	GameButtonsClear();
@@ -251,7 +455,7 @@ void __fastcall HelpDrawHint(void)
 {
 	DWORD dwHelp;
 	D2CELCONTEXT tCelContext;
-	int nX;
+	int nWidth;
 	int i;
 
 	if (UIGetState(4) || UIGetState(3) || UIGetState(1) || UIGetState(12) || UIGetState(23) || UIGetState(25))
@@ -284,32 +488,28 @@ void __fastcall HelpDrawHint(void)
 		D2LangUnicodesprintf(30, wszKey, (const WORD *)D2LangStrGetStringByIndex(4178), UICmdTblFormatKeyShortName(6, 0));
 		Unicode::strcat(wszText, wszKey);
 	}
-	nX = 582 - D2WinFontGetTextWidth(wszText) / 2;
-	D2WinFontDrawText(wszText, nX, 283, 0, 0);
+	nWidth = D2WinFontGetTextWidth(wszText);
+	D2WinFontDrawText(wszText, gnScreenWidth - 58 - nWidth / 2, gnScreenHeight - 197, 0, 0);
 	tCelContext.dwDirection = 0;
 	tCelContext.hCelFile = sghLevelSocket;
 	tCelContext.dwFrame = 0;
-	D2gfxScaleDrawCel(&tCelContext, 565, 320, -1, 5, 0);
+	D2gfxScaleDrawCel(&tCelContext, gnScreenWidth - 75, gnScreenHeight - 160, -1, 5, 0);
 	tCelContext.hCelFile = sghLevelButton;
 	tCelContext.dwFrame = sgfHelpHintHeld != 0;
-	D2gfxScaleDrawCel(&tCelContext, 568, 316, -1, 5, 0);
+	D2gfxScaleDrawCel(&tCelContext, gnScreenWidth - 72, gnScreenHeight - 164, -1, 5, 0);
+}
+
+static __inline BOOL HelpCursorOnHint(int nLeft, int nBottom)
+{
+	int nX = (int)CursorGetX();
+	int nY = (int)CursorGetY();
+
+	return nX >= nLeft && nX <= nLeft + 35 && nY >= nBottom - 36 && nY <= nBottom;
 }
 
 void __stdcall HelpHintOnLButtonDown(_PARAMS *ptMsg)
 {
-	int nX;
-	int nY;
-
-	if (sgfHelpHintOff)
-	{
-		ptMsg->dwHandled = 1;
-		ptMsg->dwResult = 0;
-		StormSMsgBreakHandlerChain(ptMsg);
-		return;
-	}
-	nX = (int)CursorGetX();
-	nY = (int)CursorGetY();
-	if (nX >= 565 && nX <= 600 && nY >= 284 && nY <= 320)
+	if (!sgfHelpHintOff && HelpCursorOnHint(gnScreenWidth - 75, gnScreenHeight - 160))
 	{
 		sgfHelpHintHeld = TRUE;
 		ptMsg->dwHandled = 1;
@@ -320,26 +520,14 @@ void __stdcall HelpHintOnLButtonDown(_PARAMS *ptMsg)
 
 void __stdcall HelpHintOnLButtonUp(_PARAMS *ptMsg)
 {
-	int nX;
-	int nY;
-
-	if (!sgfHelpHintOff)
+	if (!sgfHelpHintOff && HelpCursorOnHint(gnScreenWidth - 75, gnScreenHeight - 160))
 	{
-		nX = (int)CursorGetX();
-		nY = (int)CursorGetY();
-		if (nX < 565 || nX > 600 || nY < 284 || nY > 320)
-			return;
 		UIChangeState(34, 1, 0);
 		UIChangeState(33, 2, 0);
 		StormSRegSaveValue("Diablo II", "Help Menu", 1, 1);
 		sgfHelpHintHeld = FALSE;
+		ptMsg->dwHandled = 1;
+		ptMsg->dwResult = 0;
+		StormSMsgBreakHandlerChain(ptMsg);
 	}
-	ptMsg->dwHandled = 1;
-	ptMsg->dwResult = 0;
-	StormSMsgBreakHandlerChain(ptMsg);
-}
-
-static void __fastcall sDeadReferences(void)
-{
-	HelpDrawTexts();
 }

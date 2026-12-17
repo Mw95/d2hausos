@@ -9,12 +9,11 @@ DWORD __fastcall A2Q6GetClass(GAME *ptGame);
 void __fastcall A2Q6OperateTiles(OBJOPERATE *pObjectParam);
 void __fastcall A2Q6InitRecordedObject(OBJINIT *ptInit);
 void __fastcall A2Q6InitTyraelDoor(OBJINIT *ptInit);
-BOOL __fastcall A2Q6TestLevel(GAME *ptGame, UNIT *hUnit, DWORD dwLevelId);
+BOOL __fastcall A2Q6TestLevel(GAME *ptGame, UNIT *hUnit);
 void __fastcall A2Q6InitOrifice(OBJINIT *ptInit);
 int __fastcall A2Q6OperateObject(OBJOPERATE *pObjectParam);
 void __fastcall A2Q6ObjectUsed(GAME *ptGame, UNIT *hPlayer, UNIT *hObject);
 BOOL __fastcall A2Q6MonsterTest(GAME *ptGame, UNIT *hUnit);
 BOOL __fastcall A2Q6PortalSpot(GAME *ptGame, GAMECOORD *ptCoord, GAMEROOM **phRoom);
-void __fastcall A2Q6ObjectOperated(QUEST *pQuest, UNIT *hObject);
 
 #endif

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\QUESTS\\a3q2.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\a3q2.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Event.h"
@@ -45,7 +45,7 @@ static QUESTNPCTABLE sgtA3Q2Npcs[13] =
 	{ { { 245, 546, { 0, 0 }, 2 } }, 1 },
 	{ { { 245, 547, { 0, 0 }, 2 } }, 1 },
 	{ { { 245, 548, { 0, 0 }, 2 } }, 1 },
-	{ { { 410, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
 };
 
 void __fastcall A3Q2Talk(QUEST *pQuest, QUESTPARAM *pqParam);
@@ -81,7 +81,7 @@ void __fastcall A3Q2Init(QUEST *pQuest  )
 	pQuest->pCallback[QUESTCALLBACK_PLAYERSTARTEDGAME] = A3Q2PlayerStarted;
 	pQuest->pCallback[10] = A2Q2UnitKilled;
 	pQuest->pCallback[4] = A3Q2ItemAcquired;
-#line 915
+#line 922
 	pQuestRecord = (A3Q2RECORD *)D2ALLOCPOOL(pQuest->ptGame->pMemPool, sizeof(A3Q2RECORD));
 	pQuest->pQuestRecord = pQuestRecord;
 	for (i = 0; i < (int)(sizeof(A3Q2RECORD) / sizeof(DWORD)); i++)
@@ -198,6 +198,12 @@ void __fastcall A3Q2Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 6);
 }
 
+#line 1806
+extern void __fastcall A2Q2UnitKilled(QUEST *pQuest, QUESTPARAM *pqParam); __inline void __fastcall A2Q2UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
+{
+}
+
+#line 1038
 void __fastcall A3Q2ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	if (pqParam->field_18 != 77)
@@ -228,10 +234,10 @@ BYTE __fastcall A3Q2StatusFilter(QUEST *pQuest  , UNIT *hPlayer, void *pGameReco
 	nHeld = 0;
 	if (ITEMSFindByType(hPlayer, A3Q2_CODE_FLAIL2))
 	{
-		if (D2CommonStepTestGridBit(pPlayerRecord, 18, 7))
+		if (A3Q2FlailFree(QuestsFind(pQuest->ptGame, 19)))
 			*pbStatus = 6;
 		else
-			*pbStatus = 5;
+			*pbStatus = 12;
 		return TRUE;
 	}
 	fFlail1 = FALSE;
@@ -309,7 +315,7 @@ void __fastcall A3Q2NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
 	switch (wMessage)
 	{
 	case 543:
-#line 497
+#line 504
 		QuestsSetState(pQuest, 2, D2_THIS_FILE, __LINE__);
 		D2CommonQuestRecordSetBit(pRecord, 18, 2);
 		((A3Q2RECORD *)pQuest->pQuestRecord)->bStatus1Pending = 1;
@@ -367,7 +373,7 @@ BYTE __fastcall A3Q2Sequence(QUEST *pQuestInfo  )
 	pNextQuest = QuestsFind(pQuestInfo->ptGame, (int)pQuestInfo->dwNextQuestId);
 	if (pNextQuest)
 	{
-#line 532
+#line 539
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)pQuestInfo->pSequence), "pQuestInfo->pSequence");
 		return pNextQuest->pSequence(pNextQuest);
 	}

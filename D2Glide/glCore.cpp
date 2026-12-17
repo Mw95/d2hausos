@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Glide\\Src\\glCore.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Glide\\Src\\glCore.cpp"
 #include "glCore.h"
 #include "glCaches.h"
 #include "StormImports.h"
@@ -49,6 +49,7 @@ static int sgnFilterMode = 0;
 BOOL gfSuspended = 0;
 CRITICAL_SECTION *pcsPause = 0;
 static BOOL sgfInFrame = 0;
+static BOOL sgfInGame = 0;
 
 char gszRegistrationBlock2[128] = "REGISTRATION_BLOCK";
 static BOOL sgfFirstOpen = TRUE;
@@ -207,7 +208,6 @@ static BOOL __fastcall GlideOpenWindow(HWND hWnd, int nResolution)
 	int nFloorBudget;
 	int nSubtileBudget;
 	int nQuarter;
-	DWORD dwEnd;
 	int nTmu;
 	int i;
 
@@ -230,6 +230,16 @@ static BOOL __fastcall GlideOpenWindow(HWND hWnd, int nResolution)
 		gnScreenHeight = 600;
 	}
 	FogErrorManagerLog("Opening Glide window at %dx%d...", gnScreenWidth, gnScreenHeight);
+	switch (nResolution)
+	{
+	case 0:
+	case 2:
+		sgfInGame = TRUE;
+		break;
+	default:
+		sgfInGame = FALSE;
+		break;
+	}
 	ghWnd = hWnd;
 	sgdwGlideContext = grSstWinOpen((DWORD)hWnd, nMode, dwRefresh, 2, 0, 2, 0);
 	if (sgdwGlideContext)
@@ -290,7 +300,7 @@ static BOOL __fastcall GlideOpenWindow(HWND hWnd, int nResolution)
 		{
 			nTmu = 0;
 			dwAddress = gadwTexMinAddress[0];
-			if (gnScreenWidth == 640 && gnScreenHeight == 480)
+			if (sgfInGame)
 			{
 				dwMask = sgdwTexAlign - 1;
 				dwSubtileBytes = 1024;
@@ -340,23 +350,24 @@ static BOOL __fastcall GlideOpenWindow(HWND hWnd, int nResolution)
 			else if (gnScreenWidth == 800 && gnScreenHeight == 600)
 			{
 				dwAddress += GlideSmackCreateBuffer(dwAddress, sgdwTexAlign);
-				dwFree = sgadwTexMaxAddress[0] - dwAddress;
+				dwBase = dwAddress;
+				dwRest = sgadwTexMaxAddress[0] - dwAddress;
 				if (gnTmuCount > 1)
 				{
-					dwEnd = GlideTextureCacheInit(&gatTextureCache[1], dwAddress, dwFree * 50 / 100 + dwAddress, dwTex1Bytes);
+					dwAddress = GlideTextureCacheInit(&gatTextureCache[1], dwAddress, dwRest * 50 / 100 + dwBase, dwTex1Bytes);
 					sgtMemoryBudget.dwTexture1Bytes = gatTextureCache[1].nMaxNumItems * dwTex1Bytes;
-					GlideTextureCacheInit(&gatTextureCache[2], dwEnd, sgadwTexMaxAddress[0], dwTex2Bytes);
+					GlideTextureCacheInit(&gatTextureCache[2], dwAddress, sgadwTexMaxAddress[0], dwTex2Bytes);
 					sgtMemoryBudget.dwTexture2Bytes = gatTextureCache[2].nMaxNumItems * dwTex2Bytes;
 					GlideTextureCacheInit(&gatTextureCache[0], gadwTexMinAddress[1], sgadwTexMaxAddress[1], dwTex0Bytes);
 					sgtMemoryBudget.dwTexture0Bytes = gatTextureCache[0].nMaxNumItems * dwTex0Bytes;
 				}
 				else
 				{
-					dwEnd = GlideTextureCacheInit(&gatTextureCache[0], dwAddress, dwFree * 50 / 100 + dwAddress, dwTex0Bytes);
+					dwAddress = GlideTextureCacheInit(&gatTextureCache[0], dwAddress, dwRest * 50 / 100 + dwBase, dwTex0Bytes);
 					sgtMemoryBudget.dwTexture0Bytes = gatTextureCache[0].nMaxNumItems * dwTex0Bytes;
-					dwEnd = GlideTextureCacheInit(&gatTextureCache[1], dwEnd, dwFree * 75 / 100 + dwAddress, dwTex1Bytes);
+					dwAddress = GlideTextureCacheInit(&gatTextureCache[1], dwAddress, dwRest * 75 / 100 + dwBase, dwTex1Bytes);
 					sgtMemoryBudget.dwTexture1Bytes = gatTextureCache[1].nMaxNumItems * dwTex1Bytes;
-					GlideTextureCacheInit(&gatTextureCache[2], dwEnd, sgadwTexMaxAddress[0], dwTex2Bytes);
+					GlideTextureCacheInit(&gatTextureCache[2], dwAddress, sgadwTexMaxAddress[0], dwTex2Bytes);
 					sgtMemoryBudget.dwTexture2Bytes = gatTextureCache[2].nMaxNumItems * dwTex2Bytes;
 				}
 			}
@@ -380,15 +391,12 @@ BOOL __fastcall GlideCloseWindow(void)
 		sgfWindowOpen = FALSE;
 		FogErrorManagerLog("Closing Glide window....");
 		grFinish();
-		if (gnScreenWidth == 640)
+		if (sgfInGame)
 		{
-			if (gnScreenHeight == 480)
-			{
-				GlideFloorCacheFlush(&gtFloorCache, TRUE);
-				GlideSubtileCacheFlush(&gtSubtileCache, TRUE);
-			}
+			GlideFloorCacheFlush(&gtFloorCache, TRUE);
+			GlideSubtileCacheFlush(&gtSubtileCache, TRUE);
 		}
-		else if (gnScreenWidth == 800 && gnScreenHeight == 600)
+		else
 			GlideSmackFreeBuffer();
 		GlideTextureCacheFlush(&gatTextureCache[0], TRUE);
 		GlideTextureCacheFlush(&gatTextureCache[1], TRUE);
@@ -456,11 +464,11 @@ static __inline void GlideLoadGamma(int nGamma)
 			return;
 		if (!grGet(42, 4, &nBits))
 			return;
-#line 843
+#line 847
 		pdwTable = (DWORD *)StormSMemAlloc(nEntries * sizeof(DWORD), D2_THIS_FILE, __LINE__, 0);
 		FogGammaBuildRamp(nGamma, pdwTable, (double)sgnContrast, 4, nEntries, (1 << nBits) - 1);
 		grLoadGammaTable(nEntries, pdwTable, pdwTable, pdwTable);
-#line 854
+#line 858
 		StormSMemFree(pdwTable, D2_THIS_FILE, __LINE__, 0);
 	}
 	else
@@ -509,7 +517,7 @@ BOOL __cdecl GlideIsCutscene(void)
 	return sgfInCutscene;
 }
 
-BOOL __fastcall GlideBeginFrame(void)
+BOOL __fastcall GlideBeginFrame(BOOL fClear, BYTE bRed, BYTE bGreen, BYTE bBlue)
 {
 	if (gfSuspended)
 		return FALSE;
@@ -517,7 +525,8 @@ BOOL __fastcall GlideBeginFrame(void)
 #line 801
 	D2ASSERT(pcsPause);
 	EnterCriticalSection(pcsPause);
-	grBufferClear(0, 0, 0);
+	if (fClear)
+		grBufferClear((((bRed << 4) | bGreen) << 4 | bBlue) << 4, 0, 0);
 	sgnColorMode = 0;
 	sgnAlphaMode = 0;
 	sgnFilterMode = 0;
@@ -543,7 +552,7 @@ BOOL __cdecl GlideHasGamma(void)
 
 BOOL __cdecl GlideEndFrame(void)
 {
-#line 918
+#line 922
 	D2ASSERT(pcsPause);
 	LeaveCriticalSection(pcsPause);
 	sgfInFrame = FALSE;
@@ -748,4 +757,9 @@ void __fastcall GlideSetFilterMode(int nMode)
 DWORD *__cdecl GlideGetMemoryBudget(void)
 {
 	return (DWORD *)&sgtMemoryBudget;
+}
+
+BOOL __cdecl GlideIsInGame(void)
+{
+	return sgfInGame;
 }

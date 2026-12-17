@@ -31,6 +31,7 @@ struct INIT_PARAMS
 	BYTE bSorceress;
 	BYTE bNecromancer;
 	BYTE bBarbarian;
+	BYTE field_085[2];
 	BYTE bInvincible;
 	BYTE abAccountLogin[48];
 	char szName[16];
@@ -56,6 +57,8 @@ struct INIT_PARAMS
 	DWORD dwGameFlags;
 	BYTE field_1ea[3];
 	BYTE bDifficulty;
+	BOOL(__cdecl *pfnAlwaysTrue)(void);
+	BYTE bTxt;
 	BYTE bLog;
 	BYTE bMsgLog;
 	BYTE bSafeMode;
@@ -112,6 +115,7 @@ int __fastcall GameOptionFindAlias(const char *pszAlias);
 void __fastcall GameOptionTrimValue(char *pszValue);
 int __fastcall GameRunLoop(HINSTANCE hInstance, INIT_PARAMS *pOptions, int nMode);
 void __fastcall GameSvcCmdLineSync(const char **ppszCmdLine);
+BOOL __cdecl GameAlwaysTrue(void);
 int __fastcall GameMain(int nArgc, const char *const *ppszArgv);
 void WINAPI GameServiceMain(DWORD dwArgc, LPSTR *ppszArgv);
 void WINAPI GameServiceCtrlHandler(DWORD dwControl);

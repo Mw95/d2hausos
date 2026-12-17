@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\Skills\\SkillsMon.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\Skills\\SkillsMon.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 #include "DataTbls.h"
@@ -31,7 +31,7 @@ static void __fastcall SkillsMonOnDiabLightUse(UNIT *ptUnit, int nLevel);
 static BOOL __fastcall SkillsMonOnZakarumHealStart(UNIT *ptUnit, int nLevel);
 static BOOL __fastcall SkillsMonOnSubmergeStart(UNIT *ptUnit, int nLevel);
 static void __fastcall SkillsMonOnSubmergeUse(UNIT *ptUnit, int nLevel);
-static BOOL __fastcall SkillsMonOnEmergeStart(UNIT *ptUnit, int nLevel);
+BOOL __fastcall SkillsMonOnEmergeStart(UNIT *ptUnit, int nLevel);
 static BOOL __fastcall SkillsMonOnResurrectStart(UNIT *ptUnit, int nLevel);
 static void __fastcall SkillsMonOnPrimeBoltUse(UNIT *ptUnit, int nLevel);
 static void __fastcall SkillsMonOnNovaUse(UNIT *ptUnit, int nLevel);
@@ -45,83 +45,85 @@ static BOOL __fastcall SkillsMonOnDiabRunStart(UNIT *ptUnit, int nLevel);
 static void __fastcall SkillsMonOnDiabRunUse(UNIT *ptUnit, int nLevel);
 static void __fastcall SkillsMonSpawnMissileByLevel(UNIT *ptUnit, int nLevel);
 static BOOL __fastcall SkillsMonOnNestStart(UNIT *ptUnit, int nLevel);
+static DWORD __fastcall SkillsMonGetAiField10(UNIT *ptUnit);
 static void __fastcall SkillsMonOnNestUse(UNIT *ptUnit, int nLevel);
 static void __fastcall SkillsMonOnMonBlizzardUse(UNIT *ptUnit, int nLevel);
 static BOOL __fastcall SkillsMonOnMosquitoStart(UNIT *ptUnit, int nLevel);
 static void __fastcall SkillsMonOnMosquitoUse(UNIT *ptUnit, int nLevel);
 static BOOL __fastcall SkillsMonOnMonFrozenArmorStart(UNIT *ptUnit, int nLevel);
 static void __fastcall SkillsMonOnMonBoneSpiritUse(UNIT *ptUnit, int nLevel);
-static void __fastcall SkillsMonOnMonCurseCastUse(UNIT *ptUnit, int nLevel);
-static BOOL __fastcall SkillsMonOnMonCurseCastStart(UNIT *ptUnit, int nLevel);
+void __fastcall SkillsMonOnMonCurseCastUse(UNIT *ptUnit, int nLevel);
+BOOL __fastcall SkillsMonOnMonCurseCastStart(UNIT *ptUnit, int nLevel);
 static BOOL __fastcall SkillsMonOnHellMeteorStart(UNIT *ptUnit, int nLevel);
 static BOOL __fastcall SkillsMonOnMonFrenzyStart(UNIT *ptUnit, int nLevel);
+static void __fastcall SkillsMonOnMonFrenzyUse(UNIT *ptUnit, int nLevel);
 static void __fastcall SkillsMonOnQueenDeathUse(UNIT *ptUnit, int nLevel);
 void __fastcall SkillsMonOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel);
 void __fastcall SkillsMonOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel);
 
 static const SKILLCLASS sgatMonsterSkills[NUM_MONSTER_SKILLS] =
 {
-	{ 0, -1, NULL, 65535, 0, SkillsMonOnFireHitUse },
-	{ 0, -1, NULL, 77, 0, NULL },
-	{ 0, -1, NULL, 65535, 0, NULL },
-	{ 1218, -1, SkillsMonOnMaggotEggStart, 65535, 0, SkillsMonOnMaggotEggUse },
-	{ 0, -1, NULL, 22, 0, NULL },
-	{ 1184, -1, SkillsMonOnMagottUpStart, 65535, 0, NULL },
-	{ 1183, -1, SkillsMonOnMagottDownStart, 65535, 0, SkillsMonOnMagottDownUse },
-	{ 0, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, SkillsMonOnAndrialSprayStart, 65535, 0, SkillsMonOnAndrialSprayUse },
-	{ 0, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, SkillsMonOnSwarmMoveStart, 65535, 0, SkillsMonOnSwarmMoveUse },
-	{ 0, -1, SkillsMonOnNestStart, 65535, 0, SkillsMonOnNestUse },
-	{ 0, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, NULL, 129, 0, NULL },
-	{ 0, -1, NULL, 65535, 0, SkillsMonOnFirewallUse },
-	{ 0, 30, NULL, 65535, 0, SkillsMonOnVampireMeteorUse },
-	{ 0, -1, NULL, 65535, 0, SkillsMonOnGargoyleTrapUse },
-	{ 0, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, SkillsMonOnSubmergeStart, 65535, 0, SkillsMonOnSubmergeUse },
-	{ 1888, -1, NULL, 65535, 0, SkillsMonOnFetishAuraUse },
-	{ 0, -1, NULL, 65535, 0, SkillsMonOnFetishInfernoUse },
-	{ 0, 26, SkillsMonOnZakarumHealStart, 65535, 0, NULL },
-	{ 0, -1, SkillsMonOnEmergeStart, 65535, 0, NULL },
-	{ 0, 26, SkillsMonOnResurrectStart, 65535, 0, NULL },
-	{ 0, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, NULL, 65535, 0, SkillsMonSpawnMissileByLevel },
-	{ 1864, 45, NULL, 65535, 0, NULL },
-	{ 975, -1, NULL, 170, 0, NULL },
-	{ 974, -1, NULL, 65535, 0, SkillsMonOnPrimeBoltUse },
-	{ 409, -1, NULL, 67, 0, NULL },
-	{ 409, -1, NULL, 65535, 0, SkillsMonOnFirewallUse },
-	{ 407, -1, NULL, 271, 0, NULL },
-	{ 407, -1, NULL, 65535, 0, SkillsMonOnNovaUse },
-	{ 976, -1, NULL, 65535, 0, SkillsMonOnPrimePoisonballUse },
-	{ 0, -1, NULL, 65535, 0, SkillsMonOnPrimePoisonNovaUse },
-	{ 628, -1, SkillsMonOnDiabLightStart, 65535, 0, SkillsMonOnDiabLightUse },
-	{ 624, -1, NULL, 65535, 0, NULL },
-	{ 625, -1, NULL, 65535, 0, SkillsMonOnNovaUse },
-	{ 710, -1, NULL, 65535, 0, SkillsMonOnFingerMageSpiderUse },
-	{ 625, -1, NULL, 65535, 0, SkillsMonOnDiabWallUse },
-	{ 630, -1, SkillsMonOnDiabRunStart, 65535, 0, SkillsMonOnDiabRunUse },
-	{ 620, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, NULL, 246, 0, NULL },
-	{ 0, -1, NULL, 203, 0, NULL },
-	{ 0, -1, NULL, 65535, 0, SkillsMonSpawnMissileByLevel },
-	{ 0, -1, NULL, 65535, 0, SkillsMonOnDesertTurretUse },
-	{ 933, -1, NULL, 65535, 0, SkillsMonOnArcaneTowerUse },
-	{ 407, 32, NULL, 65535, 0, SkillsMonOnMonBlizzardUse },
-	{ 0, -1, SkillsMonOnMosquitoStart, 65535, 0, SkillsMonOnMosquitoUse },
-	{ 0, -1, NULL, 243, 0, NULL },
-	{ 0, -1, NULL, 244, 0, NULL },
-	{ 407, 33, SkillsMonOnMonFrozenArmorStart, 65535, 0, NULL },
-	{ 1871, -1, NULL, 65535, 0, NULL },
-	{ 409, -1, NULL, 65535, 0, SkillsMonOnMonBoneSpiritUse },
-	{ 0, -1, SkillsMonOnMonCurseCastStart, 65535, 0, SkillsMonOnMonCurseCastUse },
-	{ 0, -1, SkillsMonOnHellMeteorStart, 65535, 0, NULL },
-	{ 1148, -1, NULL, 65535, 0, SkillsMonOnRegurgitatorEatUse },
-	{ 0, -1, SkillsMonOnMonFrenzyStart, 65535, 0, NULL },
-	{ 0, -1, NULL, 65535, 0, SkillsMonOnQueenDeathUse },
+	{ 0, -1, NULL, 65535, SkillsMonOnFireHitUse },
+	{ 0, -1, NULL, 77, NULL },
+	{ 0, -1, NULL, 65535, NULL },
+	{ 1669, -1, SkillsMonOnMaggotEggStart, 65535, SkillsMonOnMaggotEggUse },
+	{ 0, -1, NULL, 22, NULL },
+	{ 1635, -1, SkillsMonOnMagottUpStart, 65535, NULL },
+	{ 1634, -1, SkillsMonOnMagottDownStart, 65535, SkillsMonOnMagottDownUse },
+	{ 0, -1, NULL, 65535, NULL },
+	{ 0, -1, SkillsMonOnAndrialSprayStart, 65535, SkillsMonOnAndrialSprayUse },
+	{ 0, -1, NULL, 65535, NULL },
+	{ 0, -1, SkillsMonOnSwarmMoveStart, 65535, SkillsMonOnSwarmMoveUse },
+	{ 0, -1, SkillsMonOnNestStart, 65535, SkillsMonOnNestUse },
+	{ 0, -1, NULL, 65535, NULL },
+	{ 0, -1, NULL, 129, NULL },
+	{ 0, -1, NULL, 65535, SkillsMonOnFirewallUse },
+	{ 0, 30, NULL, 65535, SkillsMonOnVampireMeteorUse },
+	{ 0, -1, NULL, 65535, SkillsMonOnGargoyleTrapUse },
+	{ 0, -1, NULL, 65535, NULL },
+	{ 0, -1, NULL, 65535, NULL },
+	{ 0, -1, NULL, 65535, NULL },
+	{ 0, -1, SkillsMonOnSubmergeStart, 65535, SkillsMonOnSubmergeUse },
+	{ 2465, -1, NULL, 65535, SkillsMonOnFetishAuraUse },
+	{ 0, -1, NULL, 65535, SkillsMonOnFetishInfernoUse },
+	{ 0, 26, SkillsMonOnZakarumHealStart, 65535, NULL },
+	{ 0, -1, SkillsMonOnEmergeStart, 65535, NULL },
+	{ 0, 26, SkillsMonOnResurrectStart, 65535, NULL },
+	{ 0, -1, NULL, 65535, NULL },
+	{ 0, -1, NULL, 65535, SkillsMonSpawnMissileByLevel },
+	{ 2441, 45, NULL, 65535, NULL },
+	{ 1295, -1, NULL, 170, NULL },
+	{ 1294, -1, NULL, 65535, SkillsMonOnPrimeBoltUse },
+	{ 422, -1, NULL, 67, NULL },
+	{ 422, -1, NULL, 65535, SkillsMonOnFirewallUse },
+	{ 420, -1, NULL, 271, NULL },
+	{ 420, -1, NULL, 65535, SkillsMonOnNovaUse },
+	{ 1296, -1, NULL, 65535, SkillsMonOnPrimePoisonballUse },
+	{ 0, -1, NULL, 65535, SkillsMonOnPrimePoisonNovaUse },
+	{ 763, -1, SkillsMonOnDiabLightStart, 65535, SkillsMonOnDiabLightUse },
+	{ 759, -1, NULL, 65535, NULL },
+	{ 760, -1, NULL, 65535, SkillsMonOnNovaUse },
+	{ 953, -1, NULL, 65535, SkillsMonOnFingerMageSpiderUse },
+	{ 760, -1, NULL, 65535, SkillsMonOnDiabWallUse },
+	{ 765, -1, SkillsMonOnDiabRunStart, 65535, SkillsMonOnDiabRunUse },
+	{ 755, -1, NULL, 65535, NULL },
+	{ 0, -1, NULL, 246, NULL },
+	{ 0, -1, NULL, 203, NULL },
+	{ 0, -1, NULL, 65535, SkillsMonSpawnMissileByLevel },
+	{ 0, -1, NULL, 65535, SkillsMonOnDesertTurretUse },
+	{ 1253, -1, NULL, 65535, SkillsMonOnArcaneTowerUse },
+	{ 420, 32, NULL, 65535, SkillsMonOnMonBlizzardUse },
+	{ 0, -1, SkillsMonOnMosquitoStart, 65535, SkillsMonOnMosquitoUse },
+	{ 0, -1, NULL, 243, NULL },
+	{ 0, -1, NULL, 244, NULL },
+	{ 420, 33, SkillsMonOnMonFrozenArmorStart, 65535, NULL },
+	{ 2448, -1, NULL, 65535, NULL },
+	{ 422, -1, NULL, 65535, SkillsMonOnMonBoneSpiritUse },
+	{ 0, -1, SkillsMonOnMonCurseCastStart, 65535, SkillsMonOnMonCurseCastUse },
+	{ 0, -1, SkillsMonOnHellMeteorStart, 65535, NULL },
+	{ 1599, -1, NULL, 65535, SkillsMonOnRegurgitatorEatUse },
+	{ 0, -1, SkillsMonOnMonFrenzyStart, 65535, SkillsMonOnMonFrenzyUse },
+	{ 0, -1, NULL, 65535, SkillsMonOnQueenDeathUse },
 };
 
 BYTE sgabMonTurnQuarters[64] =
@@ -155,6 +157,25 @@ int sganMonWiden[NUM_MON_WIDEN] =
 	1,
 	2,
 };
+
+BOOL __fastcall SkillsMonTestTrailMissile(UNIT *ptUnit)
+{
+	if (ptUnit->eType != UNIT_MISSILE)
+		return FALSE;
+	return ptUnit->dwClassId == 468;
+}
+
+void __fastcall SkillsMonOnTargetMissileHit(UNIT *ptUnit, UNIT *ptTarget, int nLevel, DWORD dwX, DWORD dwY, int nCharges)
+{
+	CMISSILEARGS tCreate;
+
+	memset(&tCreate, 0, sizeof(tCreate));
+	tCreate.dwMissile = 498;
+	tCreate.nLevel = nLevel;
+	tCreate.hSource = ptTarget;
+	tCreate.hSpawnLocation = ptTarget;
+	MissileSpawnFromArgs(&tCreate);
+}
 
 static BOOL __fastcall SkillsMonOnMaggotEggStart(UNIT *ptUnit, int nLevel)
 {
@@ -202,7 +223,7 @@ static BOOL __fastcall SkillsMonOnMagottUpStart(UNIT *ptUnit, int nLevel)
 static BOOL __fastcall SkillsMonOnMagottDownStart(UNIT *ptUnit, int nLevel)
 {
 	ptUnit->dwFlags0 &= 0xFFFFFFF1;
-	D2CommonCollisnClearPattern(D2CommonUnitGetPathRoom(ptUnit), D2CommonUnitGetX(ptUnit), D2CommonUnitGetY(ptUnit), 3, 4096);
+	D2CommonCollisnClearPattern(D2CommonUnitGetPathRoom(ptUnit), D2CommonUnitGetX(ptUnit), D2CommonUnitGetY(ptUnit), 5, 4096);
 	return TRUE;
 }
 
@@ -348,7 +369,7 @@ static void __fastcall SkillsMonOnFirewallUse(UNIT *ptUnit, int nLevel)
 	hRoom = D2CommonUnitGetPathRoom(ptUnit);
 	if (D2CommonDungeonRoomIsTown(D2CommonDungeonFindRoomGame(hRoom, nX, nY)))
 		return;
-	for (i = 0; i < 21; i++)
+	for (i = 0; i < 22; i++)
 		((DWORD *)&tCreate)[i] = 0;
 	tCreate.dwFlags = 33;
 	tCreate.hSource = ptUnit;
@@ -379,7 +400,7 @@ static void __fastcall SkillsMonOnVampireMeteorUse(UNIT *ptUnit, int nLevel)
 		return;
 	if (ptMissile->field_84)
 		DLightMapSetRadiusNow((LIGHT *)ptMissile->field_84, 4);
-	SoundInstCreateOrReuse(1860, ptMissile, 0, 0, 0);
+	SoundInstCreateOrReuse(2437, ptMissile, 0, 0, 0);
 }
 
 static __inline int SkillsMonAbs(int n)
@@ -483,7 +504,7 @@ static void __fastcall SkillsMonOnDesertTurretUse(UNIT *ptUnit, int nLevel)
 	else if (nDX < 0 && nDY == 0)
 		nDY = nDX;
 
-	for (i = 0; i < 21; i++)
+	for (i = 0; i < 22; i++)
 		((DWORD *)&tCreate)[i] = 0;
 	tCreate.dwFlags = 3;
 	for (i = 0; i < NUM_MON_WIDEN; i++)
@@ -530,7 +551,7 @@ static void __fastcall SkillsMonOnArcaneTowerUse(UNIT *ptUnit, int nLevel)
 	nUnitY = (int)D2CommonUnitGetY(ptUnit);
 	nDX = nTargetX - nUnitX;
 	nDY = nTargetY - nUnitY;
-	for (i = 0; i < 21; i++)
+	for (i = 0; i < 22; i++)
 		((DWORD *)&tCreate)[i] = 0;
 	tCreate.nDX = nDX;
 	tCreate.nDY = nDY;
@@ -539,12 +560,12 @@ static void __fastcall SkillsMonOnArcaneTowerUse(UNIT *ptUnit, int nLevel)
 	tCreate.hSource = ptUnit;
 	tCreate.nX = nUnitX - nDX / 8;
 	tCreate.nY = nUnitY - nDY / 8;
-	tCreate.dwMissile = 90;
+	tCreate.dwMissile = 643;
 	ptMissile = MissileSpawnFromArgs(&tCreate);
 	ParticleSetResumed(ptMissile);
 	ParticleSetEndFromBelow(ptMissile, 0);
 	ParticleSetSpeed(ptMissile, 0, 0, (DWORD)-6, 1);
-	ParticleSetEnd(ptMissile, 0, 0, 0);
+	ParticleSetEnd(ptMissile, 0, 0, 0, 0);
 	ParticleSetPlace(ptMissile, 0, 0, 120);
 }
 
@@ -577,7 +598,7 @@ UNIT * __fastcall SkillsMonUpdateSpiderLay(UNIT *ptUnit)
 		nY += nDY;
 		if (!D2CommonDungeonRoomIsTown(D2CommonDungeonFindRoomGame(hRoom, nX, nY)))
 		{
-			for (i = 0; i < 21; i++)
+			for (i = 0; i < 22; i++)
 				((DWORD *)&tCreate)[i] = 0;
 			tCreate.nDX = nX + nDX * 2;
 			tCreate.dwFlags = 37;
@@ -589,7 +610,7 @@ UNIT * __fastcall SkillsMonUpdateSpiderLay(UNIT *ptUnit)
 			tCreate.nLevel = nLevel;
 			tCreate.dwMissile = 143;
 			ptMissile = MissileSpawnFromArgs(&tCreate);
-			SoundInstCreateOrReuse(1354, ptUnit, 0, 0, 0);
+			SoundInstCreateOrReuse(1830, ptUnit, 0, 0, 0);
 		}
 	}
 	return ptMissile;
@@ -608,14 +629,16 @@ static void __fastcall SkillsMonOnFetishAuraUse(UNIT *ptUnit, int nLevel)
 static void __fastcall SkillsMonOnFetishInfernoUse(UNIT *ptUnit, int nLevel)
 {
 	int anSpread[5] = { -2, -1, 0, 1, 2 };
+	DWORD dwFirst;
 	DWORD dwMissile;
 	int i;
 
+	dwFirst = ptUnit->dwClassId == 415 ? 523 : 144;
 	for (i = 2; i; i--)
 	{
-		dwMissile = 144;
+		dwMissile = dwFirst;
 		if (D2CommonSeedRand(&ptUnit->tSeed, 2))
-			dwMissile = 145;
+			dwMissile = dwFirst + 1;
 		SkillsMonSpawnMissileSpeedSpread(ptUnit, dwMissile, anSpread, nLevel);
 	}
 }
@@ -631,7 +654,7 @@ static void __fastcall SkillsMonSpawnMissileSpeedSpread(UNIT *ptUnit, DWORD dwMi
 	int nSpeed;
 	int i;
 
-	for (i = 0; i < 21; i++)
+	for (i = 0; i < 22; i++)
 		((DWORD *)&tCreate)[i] = 0;
 	pdwSeed = &ptUnit->tSeed;
 	tCreate.dwFlags = 37;
@@ -716,18 +739,8 @@ static BOOL __fastcall SkillsMonOnSubmergeStart(UNIT *ptUnit, int nLevel)
 	return TRUE;
 }
 
-static void __fastcall SkillsMonOnSubmergeUse(UNIT *ptUnit, int nLevel)
-{
-	int nFrame;
-	int nCount;
-
-	D2CommonUnitGetAnimFrameAndCount(ptUnit, &nFrame, &nCount);
-	if (nFrame <= 0)
-		ptUnit->nSeqRate = 0;
-	ptUnit->bAnimEvent = 0;
-}
-
-static BOOL __fastcall SkillsMonOnEmergeStart(UNIT *ptUnit, int nLevel)
+#line 599
+BOOL __fastcall SkillsMonOnEmergeStart(UNIT *ptUnit, int nLevel)
 {
 	ptUnit->dwFlags0 |= 14;
 	return TRUE;
@@ -743,29 +756,35 @@ static BOOL __fastcall SkillsMonOnResurrectStart(UNIT *ptUnit, int nLevel)
 	if (!ptTarget)
 		return FALSE;
 	MonsterCreateLight(ptTarget);
+	if (D2CommonMonsterUnitGetTypeLocalIndex(ptUnit) == 58)
+		SoundInstCreateOrReuse(938, ptUnit, 0, 0, 0);
 	return TRUE;
 }
 
 static void __fastcall SkillsMonOnPrimeBoltUse(UNIT *ptUnit, int nLevel)
 {
 	CMISSILEARGS tCreateMissile;
+	DWORD dwMissile;
 	int nCount;
 	int i;
 
 	nCount = nLevel + 2;
+	dwMissile = 56;
 	ptUnit->dwFlags0 |= 64;
-	for (i = 0; i < 21; i++)
+	if (ptUnit->eType == UNIT_MONSTER && D2CommonMonsterUnitGetTypeLocalIndex(ptUnit) == 492)
+		dwMissile = 450;
+	for (i = 0; i < 22; i++)
 		((DWORD *)&tCreateMissile)[i] = 0;
 	tCreateMissile.dwFlags = 33;
 	tCreateMissile.hSource = ptUnit;
 	tCreateMissile.nX = (int)D2CommonUnitGetX(ptUnit);
 	tCreateMissile.nY = (int)D2CommonUnitGetY(ptUnit);
 	tCreateMissile.nLevel = nLevel;
-	tCreateMissile.dwMissile = 56;
+	tCreateMissile.dwMissile = dwMissile;
 	tCreateMissile.pfnModify = SkillsSorOnMissileMadeSetPath;
 	if (!SkillsGetAimPosition(ptUnit, (DWORD *)&tCreateMissile.nDX, (DWORD *)&tCreateMissile.nDY))
 		return;
-#line 917
+#line 942
 	D2ASSERT(tCreateMissile.nDX && tCreateMissile.nDY);
 	for (i = 0; i < nCount; i++)
 	{
@@ -834,7 +853,7 @@ static void __fastcall SkillsMonOnPrimePoisonNovaUse(UNIT *ptUnit, int nLevel)
 
 	ptUnit->dwFlags0 |= 64;
 	ptRow = (MISSILESTXT *)D2CommonMissileTblsGetMissile(MISSILE_PRIMEPOISONCLOUD);
-	for (i = 0; i < 21; i++)
+	for (i = 0; i < 22; i++)
 		((DWORD *)&tCreate)[i] = 0;
 	tCreate.dwFlags = 31;
 	tCreate.hSource = ptUnit;
@@ -874,7 +893,7 @@ static void __fastcall SkillsMonOnFingerMageSpiderUse(UNIT *ptUnit, int nLevel)
 
 	ptUnit->dwFlags0 |= 64;
 	D2CommonMissileTblsGetMissile(MISSILE_FINGERMAGESPIDER);
-	for (i = 0; i < 21; i++)
+	for (i = 0; i < 22; i++)
 		((DWORD *)&tCreate)[i] = 0;
 	tCreate.dwFlags = 3;
 	tCreate.hSource = ptUnit;
@@ -911,16 +930,15 @@ static void __fastcall SkillsMonOnRegurgitatorEatUse(UNIT *ptUnit, int nLevel)
 	int i;
 
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
-	for (i = 0; i < 21; i++)
+	for (i = 0; i < 22; i++)
 		((DWORD *)&tCreate)[i] = 0;
 	pdwSeed = &ptUnit->tSeed;
 	tCreate.dwFlags = 8225;
 	tCreate.hSource = ptUnit;
 	tCreate.hSpawnLocation = ptUnit;
 
-	tCreate.nDX = (int)D2CommonUnitGetX(ptUnit) + ((int)D2CommonSeedRand(pdwSeed, 5)) - 3;
-
-	tCreate.nDY = ((int)D2CommonSeedRand(pdwSeed, 5)) + (int)D2CommonUnitGetY(ptUnit) - 3;
+	tCreate.nDX = (int)D2CommonSeedRand(pdwSeed, 5) + (int)D2CommonUnitGetX(ptUnit) - 3;
+	tCreate.nDY = (int)D2CommonSeedRand(pdwSeed, 5) + (int)D2CommonUnitGetY(ptUnit) - 3;
 	tCreate.nX = (int)D2CommonUnitGetX(ptUnit);
 	tCreate.nY = (int)D2CommonUnitGetY(ptUnit);
 	tCreate.nLevel = nLevel;
@@ -938,7 +956,7 @@ static void __fastcall SkillsMonOnDiabWallUse(UNIT *ptUnit, int nLevel)
 	int i;
 
 	ptUnit->dwFlags0 |= 64;
-	for (i = 0; i < 21; i++)
+	for (i = 0; i < 22; i++)
 		((DWORD *)&tCreate)[i] = 0;
 	tCreate.dwFlags = 33;
 	tCreate.hSource = ptUnit;
@@ -1060,13 +1078,18 @@ static BOOL __fastcall SkillsMonOnNestStart(UNIT *ptUnit, int nLevel)
 	DWORD hSkill;
 	DWORD hRoom;
 
-	D2CommonMonsterGetSpecialPosition(ptUnit, &nClass, &nX, &nY, &nMode, 0);
+	D2CommonMonsterGetSpecialPosition(ptUnit, &nClass, &nX, &nY, &nMode, 0, SkillsMonGetAiField10);
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	D2CommonSkillsSetNodeScratchD(hSkill, nX);
 	D2CommonSkillsSetNodeScratchE(hSkill, nY);
 	hRoom = (DWORD)D2CommonDungeonFindRoomGame(D2CommonUnitGetPathRoom(ptUnit), nX, nY);
 	D2CommonCollisnSetPattern(hRoom, nX, nY, 1, 256);
 	return TRUE;
+}
+
+static DWORD __fastcall SkillsMonGetAiField10(UNIT *ptUnit)
+{
+	return MonsterAiGetField10(MonsterGetAi((CMONSTERDATA *)ptUnit->uTypeData));
 }
 
 static void __fastcall SkillsMonOnNestUse(UNIT *ptUnit, int nLevel)
@@ -1089,6 +1112,19 @@ static void __fastcall SkillsMonOnNestUse(UNIT *ptUnit, int nLevel)
 	D2CommonCollisnClearPattern(hRoom, dwX, dwY, 1, 256);
 }
 
+#line 588
+static void __fastcall SkillsMonOnSubmergeUse(UNIT *ptUnit, int nLevel)
+{
+	int nFrame;
+	int nCount;
+
+	D2CommonUnitGetAnimFrameAndCount(ptUnit, &nFrame, &nCount);
+	if (nFrame <= 0)
+		ptUnit->nSeqRate = 0;
+	ptUnit->bAnimEvent = 0;
+}
+
+#line 1271
 static void __fastcall SkillsMonOnMonBlizzardUse(UNIT *ptUnit, int nLevel)
 {
 	SkillsSpawnMissileAtAim(ptUnit, MISSILE_MONBLIZCENTER, (DWORD)nLevel);
@@ -1150,7 +1186,7 @@ static void __fastcall SkillsMonOnMosquitoUse(UNIT *ptUnit, int nLevel)
 
 static BOOL __fastcall SkillsMonOnMonFrozenArmorStart(UNIT *ptUnit, int nLevel)
 {
-	SoundInstCreateOrReuse(1846, ptUnit, 8, 0, 0);
+	SoundInstCreateOrReuse(2423, ptUnit, 8, 0, 0);
 	return TRUE;
 }
 
@@ -1169,7 +1205,7 @@ static void __fastcall SkillsMonOnMonBoneSpiritUse(UNIT *ptUnit, int nLevel)
 	ptTarget = UnitFindPathTarget(ptUnit);
 	if (!SkillsGetAimPosition(ptUnit, (DWORD *)&nX, (DWORD *)&nY))
 		return;
-	for (i = 0; i < 21; i++)
+	for (i = 0; i < 22; i++)
 		((DWORD *)&tCreate)[i] = 0;
 	tCreate.dwFlags = 32;
 	tCreate.hSource = ptUnit;
@@ -1195,7 +1231,7 @@ static void __fastcall SkillsMonOnMonBoneSpiritUse(UNIT *ptUnit, int nLevel)
 	D2CommonMissileSetScratchSecond(ptMissile, ((DWORD)(int)(short)nDY << 16) + (DWORD)(int)(short)nDX);
 }
 
-static void __fastcall SkillsMonOnMonCurseCastUse(UNIT *ptUnit, int nLevel)
+void __fastcall SkillsMonOnMonCurseCastUse(UNIT *ptUnit, int nLevel)
 {
 	CMISSILEARGS tCreate;
 	int nX;
@@ -1208,7 +1244,7 @@ static void __fastcall SkillsMonOnMonCurseCastUse(UNIT *ptUnit, int nLevel)
 		return;
 	nValue = (int)D2CommonSkillsGetTypeParamTwo(SKILL_MONCURSECAST) * (nLevel - 1) / 2;
 	nValue += (int)D2CommonSkillsGetTypeParamOne(SKILL_MONCURSECAST);
-	for (i = 0; i < 21; i++)
+	for (i = 0; i < 22; i++)
 		((DWORD *)&tCreate)[i] = 0;
 	tCreate.dwFlags = 1;
 	tCreate.hSource = ptUnit;
@@ -1222,7 +1258,7 @@ static void __fastcall SkillsMonOnMonCurseCastUse(UNIT *ptUnit, int nLevel)
 	D2CommonMissileSetSpawnClass(ptMissile, 142);
 	D2CommonMissileSetSpawnRadius(ptMissile, nValue);
 }
-static BOOL __fastcall SkillsMonOnMonCurseCastStart(UNIT *ptUnit, int nLevel)
+BOOL __fastcall SkillsMonOnMonCurseCastStart(UNIT *ptUnit, int nLevel)
 {
 	SkillsSpawnMissileTowardAim(ptUnit, MISSILE_CURSECAST, (DWORD)nLevel);
 	return TRUE;
@@ -1267,7 +1303,18 @@ static BOOL __fastcall SkillsMonOnHellMeteorStart(UNIT *ptUnit, int nLevel)
 }
 static BOOL __fastcall SkillsMonOnMonFrenzyStart(UNIT *ptUnit, int nLevel)
 {
+	if (D2CommonMonsterUnitGetTypeLocalIndex(ptUnit) == 506)
+		SoundInstCreateOrReuse(304, ptUnit, 0, 0, 0);
 	return TRUE;
+}
+
+static void __fastcall SkillsMonOnMonFrenzyUse(UNIT *ptUnit, int nLevel)
+{
+	if (D2CommonMonsterUnitGetTypeLocalIndex(ptUnit) == 506)
+	{
+		SoundInstCreateOrReuse(304, ptUnit, 0, 0, 0);
+		ptUnit->dwFlags0 |= 64;
+	}
 }
 
 static void __fastcall SkillsMonOnQueenDeathUse(UNIT *ptUnit, int nLevel)
@@ -1307,7 +1354,7 @@ void __fastcall SkillsMonOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
 
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	nSkillId -= SKILL_MONSTER_FIRST;
-#line 1627
+#line 1667
 	D2ASSERT(nSkillId >= 0 && nSkillId < NUM_MONSTER_SKILLS);
 	if (!hSkill)
 		return;
@@ -1315,8 +1362,6 @@ void __fastcall SkillsMonOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
 	{
 		SkillsSpawnMissileTowardAim(ptUnit, sgatMonsterSkills[nSkillId].dwMissile, (DWORD)nLevel);
 		ptUnit->dwFlags0 |= 64;
-		if (sgatMonsterSkills[nSkillId].dwUseSound)
-			SoundInstCreateOrReuse(sgatMonsterSkills[nSkillId].dwUseSound, ptUnit, 0, 0, 0);
 	}
 	if (sgatMonsterSkills[nSkillId].pfnDo)
 		sgatMonsterSkills[nSkillId].pfnDo(ptUnit, nLevel);
@@ -1334,7 +1379,7 @@ void __fastcall SkillsMonOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel)
 	DWORD dwOverlay;
 
 	nSkillId -= SKILL_MONSTER_FIRST;
-#line 1663
+#line 1700
 	D2ASSERT(nSkillId >= 0 && nSkillId < NUM_MONSTER_SKILLS);
 	nRow = nSkillId;
 	if (sgatMonsterSkills[nRow].pfnStart && !sgatMonsterSkills[nRow].pfnStart(ptUnit, nLevel))

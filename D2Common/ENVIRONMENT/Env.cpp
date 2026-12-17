@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\ENVIRONMENT\\Env.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\ENVIRONMENT\\Env.cpp"
 #include "../D2Common.h"
 #include "D2Common.imports.h"
 #include <math.h>
@@ -93,8 +93,8 @@ static struct ENVCYCLE sgtEnvCyclesAct4[NUM_CYCLES] =
 };
 static struct ENVCYCLE sgtEnvCyclesAlt[NUM_CYCLES] =
 {
-	{   0, 3,   0,  30, 243, 0 }, {  60, 0,  20, 230,  40, 0 }, { 120, 1,  20, 244, 244, 0 },
-	{ 180, 2, 244,  24, 255, 0 }, { 240, 2, 255, 255,  70, 0 }, { 300, 2, 235, 244, 244, 0 },
+	{   0, 3,   0,  30, 243, 0 }, {  60, 0,   0,  30, 244, 0 }, { 120, 1,   0,  30, 243, 0 },
+	{ 180, 2,   0,  30, 243, 0 }, { 240, 2,   0,  30, 244, 0 }, { 300, 2,   0,  30, 243, 0 },
 };
 static int sgnEnvCycleTimes[3] =
 {
@@ -109,7 +109,7 @@ PTENV __fastcall EnvNew(void *pPool)
 {
 	PTENV ptEnv;
 
-#line 228
+#line 247
 	ptEnv = (PTENV)D2ALLOCPOOL(pPool, sizeof(ENV));
 	memset(ptEnv, 0, sizeof(ENV));
 	ptEnv->nCycleIndex = 2;
@@ -126,6 +126,7 @@ PTENV __fastcall EnvNew(void *pPool)
 static void __fastcall EnvUpdateIntensity(PTENV ptEnv, int nLevelId, int nAct)
 {
 	int nTarget;
+	int nMax;
 	double dAngle;
 
 	if (nAct == 3)
@@ -156,6 +157,11 @@ static void __fastcall EnvUpdateIntensity(PTENV ptEnv, int nLevelId, int nAct)
 	}
 	if (!ptEnv->fAltCycle)
 	{
+		if (nLevelId == 120)
+		{
+			ptEnv->nIntensity = 200;
+			return;
+		}
 		dAngle = ((double)ptEnv->nAngle / ptEnv->nCycleTime * (1.0 / 180.0)) * (double)3.14159265f;
 		if (ptEnv->nAngle < 180 * ptEnv->nCycleTime)
 		{
@@ -169,10 +175,13 @@ static void __fastcall EnvUpdateIntensity(PTENV ptEnv, int nLevelId, int nAct)
 		}
 		ptEnv->flSunY = 0.0f;
 		ptEnv->nIntensity = (int)(((ptEnv->flSunZ * 128.0f) + 128.0f) + 0.5);
+		nMax = 255;
+		if (nAct == 4)
+			nMax = 170;
 		if (ptEnv->nIntensity < 0)
 			ptEnv->nIntensity = 0;
-		if (ptEnv->nIntensity > 255)
-			ptEnv->nIntensity = 255;
+		if (ptEnv->nIntensity > nMax)
+			ptEnv->nIntensity = nMax;
 		return;
 	}
 	if (ptEnv->nIntensity > 32)
@@ -214,13 +223,10 @@ static void __fastcall EnvUpdateColor(PTENV ptEnv, int nAct)
 		ptNext = &sgtEnvCyclesAlt[nNext];
 	}
 	nEnd = ptNext->field_00 * ptEnv->nCycleTime;
-	if (!nEnd)
-		nEnd = 360 * ptEnv->nCycleTime;
 	nStart = ptCur->field_00 * ptEnv->nCycleTime;
 	dNum = (double)(ptEnv->nAngle - nStart);
 	dSpan = (double)(nEnd - nStart);
-	dNum /= dSpan;
-	dFrac = dNum;
+	dFrac = dNum / dSpan;
 	nGreenDelta = (int)((ptNext->field_09 - ptCur->field_09) * dFrac + 0.5);
 	nBlueDelta = (int)((ptNext->field_0a - ptCur->field_0a) * dFrac + 0.5);
 	nRedDelta = (int)((ptNext->field_08 - ptCur->field_08) * dFrac + 0.5);
@@ -231,11 +237,11 @@ static void __fastcall EnvUpdateColor(PTENV ptEnv, int nAct)
 
 DWORD __fastcall EnvFree(void *pPool, PTENV ptEnv)
 {
-#line 249
+#line 268
 	return D2FREEPOOL(pPool, ptEnv);
 }
 
-static __inline void sEnvAdvanceAngle(PTENV ptEnv, int nAct)
+static void __fastcall sEnvAdvanceAngle(PTENV ptEnv, int nAct)
 {
 	const struct ENVCYCLE *ptCycle;
 	int nNext;
@@ -263,7 +269,7 @@ static __inline void sEnvAdvanceAngle(PTENV ptEnv, int nAct)
 		ptCycle = &sgtEnvCyclesAct4[nNext];
 	else
 		ptCycle = &sgtEnvCyclesAlt[nNext];
-	if (ptEnv->nAngle == ptCycle->field_00 * ptEnv->nCycleTime)
+	if (ptEnv->nAngle > ptCycle->field_00 * ptEnv->nCycleTime)
 	{
 		if (++ptEnv->nCycleIndex >= NUM_CYCLES)
 			ptEnv->nCycleIndex = 0;
@@ -293,6 +299,21 @@ BOOL __stdcall EnvTick(PTACT ptAct, struct DUNGEONROOM *ptRoom)
 	EnvUpdateIntensity(ptEnv, nLevelId, nAct);
 	EnvUpdateColor(ptEnv, nAct);
 	return nOld != ptEnv->nCycleValue;
+}
+
+BOOL __stdcall EnvTickCycle(PTACT ptAct, int nAct)
+{
+	PTENV ptEnv;
+	int nOldValue;
+	int nOldIndex;
+
+	ptEnv = DungeonActGetEnv(ptAct);
+	nOldValue = ptEnv->nCycleValue;
+	nOldIndex = ptEnv->nCycleIndex;
+	sEnvAdvanceAngle(ptEnv, nAct);
+	if (nOldValue != ptEnv->nCycleValue || nOldIndex != ptEnv->nCycleIndex)
+		return TRUE;
+	return FALSE;
 }
 
 void __stdcall EnvGetColor(PTACT ptAct, BYTE *pbRed, BYTE *pbGreen, BYTE *pbBlue)
@@ -361,14 +382,14 @@ void __stdcall EnvSetCycle(PTACT ptAct, struct DUNGEONROOM *ptRoom, int nIndex, 
 	int nAct;
 
 	ptEnv = DungeonActGetEnv(ptAct);
-#line 407
+#line 447
 	D2ASSERT(nIndex >= 0);
-#line 408
+#line 448
 	D2ASSERT(nIndex < NUM_CYCLES);
-#line 409
+#line 449
 	D2ASSERT(nAngle >= 0);
-#line 410
-	D2ASSERT(nAngle < ( 360 * ptEnv->nCycleTime ));
+	if (nAngle > 360 * ptEnv->nCycleTime)
+		nAngle = 0;
 	ptEnv->nCycleIndex = nIndex;
 	ptEnv->nAngle = nAngle;
 	ptCycle = !fAlt ? &sgtEnvCycles[nIndex] : &sgtEnvCyclesAlt[nIndex];

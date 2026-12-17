@@ -1,20 +1,20 @@
 LIBRARY Fog
 EXPORTS
-    @FogOrdinal10015@12 @10015 NONAME
-    FogOrdinal10021 @10021 NONAME
-    @FogOrdinal10033@16 @10033 NONAME
-    @FogOrdinal10034@16 @10034 NONAME
-    @FogOrdinal10013@4 @10013 NONAME
-    @FogOrdinal10011@12 @10011 NONAME
-    FogOrdinal10050@12 @10050 NONAME
-    FogOrdinal10054@4 @10054 NONAME
-    FogOrdinal10049@12 @10049 NONAME
-    FogOrdinal10058@4 @10058 NONAME
-    FogOrdinal10052@4 @10052 NONAME
-    FogOrdinal10056@12 @10056 NONAME
-    FogOrdinal10047@12 @10047 NONAME
-    FogOrdinal10048@4 @10048 NONAME
-    FogOrdinal10051@12 @10051 NONAME
+    @FogOrdinal10016@12 @10016 NONAME
+    FogOrdinal10023 @10023 NONAME
+    @FogOrdinal10042@16 @10042 NONAME
+    @FogOrdinal10043@16 @10043 NONAME
+    @FogOrdinal10014@4 @10014 NONAME
+    @FogOrdinal10012@12 @10012 NONAME
+    FogOrdinal10071@12 @10071 NONAME
+    FogOrdinal10075@4 @10075 NONAME
+    FogOrdinal10070@12 @10070 NONAME
+    FogOrdinal10079@4 @10079 NONAME
+    FogOrdinal10073@4 @10073 NONAME
+    FogOrdinal10077@12 @10077 NONAME
+    FogOrdinal10068@12 @10068 NONAME
+    FogOrdinal10069@4 @10069 NONAME
+    FogOrdinal10072@12 @10072 NONAME
     gcsCriticalSectionTimer DATA
     gfTimeCriticalSections DATA
     gqwCriticalSectionTimer DATA

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\Drlg\\DrlgAnim.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\Drlg\\DrlgAnim.cpp"
 #include "../D2Common.h"
 #include "D2Common.imports.h"
 #include "D2Macros.h"
@@ -13,7 +13,7 @@ void __fastcall DrlgRoomAnimateNear(ROOM *ptRoom)
 
 	for (i = 0; i < ptRoom->nNumNear; i++)
 	{
-		ptNear = ptRoom->pptNear[i];
+		ptNear = ptRoom->pptVisibleRooms[i];
 		if (!(ptNear->dwFlags & 134217728))
 			continue;
 		if (!ptNear->ptDrlgTiles)
@@ -145,7 +145,7 @@ void __fastcall DrlgRoomSyncAnimFrames(ROOM *ptFrom, ROOM *ptTo)
 {
 	PTDRLGTILEBLOCK ptTiles;
 	PTDRLGTILEANIM ptAnim;
-	ROOM **pptNear;
+	ROOM **pptVisibleRooms;
 	int nFrame;
 	int nCount;
 	int i;
@@ -156,20 +156,20 @@ void __fastcall DrlgRoomSyncAnimFrames(ROOM *ptFrom, ROOM *ptTo)
 	if (ptFrom)
 	{
 		nCount = ptFrom->nNumNear;
-		pptNear = ptFrom->pptNear;
+		pptVisibleRooms = ptFrom->pptVisibleRooms;
 		for (i = 0; i < nCount; i++)
 		{
-			ptTiles = ptFrom->pptNear[i]->ptDrlgTiles;
+			ptTiles = ptFrom->pptVisibleRooms[i]->ptDrlgTiles;
 			if (ptTiles && ptTiles->ptFirstAnim)
 			{
-				nFrame = ptFrom->pptNear[i]->ptDrlgTiles->ptFirstAnim->nAnimPos;
+				nFrame = ptFrom->pptVisibleRooms[i]->ptDrlgTiles->ptFirstAnim->nAnimPos;
 				break;
 			}
 		}
 	}
 	for (i = 0; i < ptTo->nNumNear; i++)
 	{
-		ptTiles = ptTo->pptNear[i]->ptDrlgTiles;
+		ptTiles = ptTo->pptVisibleRooms[i]->ptDrlgTiles;
 		if (!ptTiles)
 			continue;
 		for (ptAnim = ptTiles->ptFirstAnim; ptAnim; ptAnim = ptAnim->ptNext)

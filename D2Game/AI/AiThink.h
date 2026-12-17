@@ -21,7 +21,6 @@ void __fastcall AiThinkDuneBeast(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms);
 BOOL __fastcall AiThinkEmerge(GAME *ptGame, UNIT *hUnit);
 UNIT *__fastcall AiThinkFindHurtUnit(GAME *ptGame, UNIT *hUnit, UNIT *hCandidate, union AIFINDRECORD *ptFind);
 void __fastcall AiThinkFollowOwner(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms);
-BOOL __fastcall AiThinkMoveToOwner(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, UNIT *hOwner, DWORD dwInReach, AIPARMS *ptParms);
 void __fastcall AiThinkArach(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms);
 void __fastcall AiThinkSwampDwellerOut(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms);
 void __fastcall AiThinkSwampDweller(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms);

@@ -1,15 +1,12 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\Fog\\Src\\Mem\\MemStub.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\Fog\\Src\\Mem\\MemStub.cpp"
 #include "FogLocal.h"
 #include "Mem/mem.h"
 
 void __cdecl ErrorManagerReport(int nLevel, const char *pszFile, int nLine, const char *pszFormat, ...);
 #define FogErrorManagerReport ErrorManagerReport
 
-unsigned long gdwMemStubUnused1 = 0;
-unsigned long gdwTraceUnfreedMemory = 0;
-unsigned long gdwMemStubUnused2 = 0;
-
 static BOOL sgfPoolsEnabled = TRUE;
+unsigned long gdwTraceUnfreedMemory = 1;
 
 void __fastcall ErrorManagerSetPoolsEnabled(BOOL fEnabled)
 {

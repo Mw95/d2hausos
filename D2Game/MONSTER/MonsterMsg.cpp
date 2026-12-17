@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\MONSTER\\MonsterMsg.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\MONSTER\\MonsterMsg.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "D2CMPImports.h"
@@ -57,7 +57,6 @@ void __fastcall MonsterSendMode(GAME *ptGame, UNIT *hMonster, CLIENT *hClient)
 	DWORD dwInfo;
 	DWORD dwParam1;
 	DWORD dwParam2;
-	DWORD dwSkillFlags;
 	DWORD dwNodeType;
 	DWORD dwUnitId;
 	WORD wSkillArg;
@@ -75,9 +74,9 @@ void __fastcall MonsterSendMode(GAME *ptGame, UNIT *hMonster, CLIENT *hClient)
 	bField1 = 0;
 	bField2 = 0;
 	bField3 = 0;
-#line 189
+#line 194
 	D2ASSERT(hMonster);
-#line 190
+#line 195
 	D2ASSERT(hClient);
 	dwMode = hMonster->dwMode;
 	ptModeInfo = &sgatMonModeInfo[dwMode];
@@ -142,15 +141,15 @@ void __fastcall MonsterSendMode(GAME *ptGame, UNIT *hMonster, CLIENT *hClient)
 			break;
 		case 13:
 			bField0 = D2CommonPathGetSquareCountdown(ptPath);
-			nLife = D2CommonStatsUnitGetValue(hMonster, 6);
-			nMaxLife = D2CommonStatsUnitCalcMaxHp(hMonster);
+			nLife = D2CommonStatsUnitGetValue(hMonster, 6) >> 8;
+			nMaxLife = D2CommonStatsUnitCalcMaxHp(hMonster) >> 8;
 			if (nMaxLife)
 				bField1 = (BYTE)((nLife << 7) / nMaxLife);
 			bField2 = (BYTE)UNIT5(hMonster)->dwHitClass;
 			break;
 		case 3:
-			nLife = D2CommonStatsUnitGetValue(hMonster, 6);
-			nMaxLife = D2CommonStatsUnitCalcMaxHp(hMonster);
+			nLife = D2CommonStatsUnitGetValue(hMonster, 6) >> 8;
+			nMaxLife = D2CommonStatsUnitCalcMaxHp(hMonster) >> 8;
 			if (nMaxLife)
 			{
 				bField0 = (BYTE)((nLife << 7) / nMaxLife);
@@ -165,8 +164,8 @@ void __fastcall MonsterSendMode(GAME *ptGame, UNIT *hMonster, CLIENT *hClient)
 			bField3 = D2CommonPathGetStopDistance(ptPath);
 			if (dwMode == 1)
 			{
-				nLife = D2CommonStatsUnitGetValue(hMonster, 6);
-				nMaxLife = D2CommonStatsUnitCalcMaxHp(hMonster);
+				nLife = D2CommonStatsUnitGetValue(hMonster, 6) >> 8;
+				nMaxLife = D2CommonStatsUnitCalcMaxHp(hMonster) >> 8;
 				if (nMaxLife)
 					bField0 = (BYTE)((nLife << 7) / nMaxLife);
 				SCmdSendCmd6D(hClient, hMonster->dwId, (WORD)D2CommonUnitGetX(hMonster), (WORD)D2CommonUnitGetY(hMonster), bField0);
@@ -209,15 +208,8 @@ void __fastcall MonsterSendMode(GAME *ptGame, UNIT *hMonster, CLIENT *hClient)
 		return;
 	}
 	pSkill = (void *)D2CommonUnitGetSkillThirdCached(hMonster);
-	dwSkillFlags = D2CommonSkillsGetNodeFlags(pSkill);
-#line 142
 	dwNodeType = D2CommonSkillsGetNodeType(pSkill);
-#line 323
 	wSkillArg = 0;
-	if (dwSkillFlags & 8)
-		wSkillArg = SUnitDmgGetHeldFlags(hMonster, hTarget);
-	if (dwSkillFlags & 16)
-		wSkillArg = D2CommonSkillsGetNodeSlotRaw((DWORD)hMonster, (DWORD)pSkill);
 	bCombined = (BYTE)D2CommonSkillsCalcNodeLevel(hMonster, pSkill, 1);
 	dwUnitId = hMonster->dwId;
 	if (hTarget && ClientSeesUnit(hTarget, hClient))

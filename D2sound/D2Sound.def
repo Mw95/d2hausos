@@ -1,6 +1,6 @@
 LIBRARY D2Sound
 EXPORTS
-    ?D2SoundInit@@YIXXZ @10000 NONAME
+    ?D2SoundInit@@YIXH@Z @10000 NONAME
     ?D2SoundShutdown_exy@@YIXXZ @10001 NONAME
     ?D2SoundGetDirectSound_y4wv@@YIPAUIDirectSound@@XZ @10002 NONAME
     ?D2SoundIs3D_rqqy@@YIHXZ @10003 NONAME

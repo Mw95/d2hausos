@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\GAME\\Arena.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\GAME\\Arena.cpp"
 #include "../D2game.h"
 #include "../StormNew.h"
 #include "D2Macros.h"
@@ -28,7 +28,7 @@ void __fastcall ArenaNew(GAME *ptGame, WORD wUnused, DWORD dwFlags, BYTE bType)
 	for (i = 0; i < (int)(sizeof(ARENA) / sizeof(DWORD)); i++)
 		((DWORD *)ptArena)[i] = 0;
 	ptGame->ptArena = ptArena;
-	ptArena->dwFlags = dwFlags & 96711;
+	ptArena->dwFlags = dwFlags & 1145287;
 	ptArena->bType = bType;
 }
 
@@ -73,6 +73,111 @@ void __fastcall ArenaUnitFree(GAME *ptGame, UNIT *hUnit)
 	}
 }
 
+DWORD __fastcall ArenaGetField00(GAME *ptGame)
+{
+	ARENA *ptArena;
+
+	ptArena = ptGame->ptArena;
+#line 97
+	D2ASSERT(ptArena);
+	return ptArena->field_00;
+}
+
+static __inline DWORD ArenaGetScoreType(GAME *ptGame)
+{
+	ARENA *ptArena;
+
+	ptArena = ptGame->ptArena;
+#line 106
+	D2ASSERT(ptArena);
+	return ptArena->field_04;
+}
+
+#define NUM_ARENA_SCORES	7
+
+void __fastcall ArenaAddScore(GAME *ptGame, UNIT *hDestUnit, UNIT *hSrcUnit, int eScore);
+
+#line 152
+void __fastcall ArenaUnitKilled(GAME *ptGame, UNIT *hKiller, UNIT *hUnit)
+{
+	ARENAUNIT *ptArenaUnit;
+	PLRINFO *ptPlrInfo;
+
+	if (!ptGame->ptArena)
+		return;
+	switch (hKiller->eType)
+	{
+	case UNIT_PLAYER:
+		ptPlrInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hKiller);
+		ptArenaUnit = ptPlrInfo->ptArenaUnit;
+#line 170
+		D2ASSERT(ptArenaUnit);
+		if (hKiller == hUnit)
+		{
+			ArenaAddScore(ptGame, hKiller, hKiller, 0);
+			return;
+		}
+		if (hUnit->eType == UNIT_PLAYER)
+		{
+			ArenaAddScore(ptGame, hKiller, hUnit, 1);
+			ArenaAddScore(ptGame, hKiller, hUnit, 2);
+			ArenaAddScore(ptGame, hUnit, hKiller, 4);
+			ArenaAddScore(ptGame, hUnit, hKiller, 5);
+		}
+		else if (hUnit->eType == UNIT_MONSTER)
+			ArenaAddScore(ptGame, hKiller, hUnit, 3);
+		break;
+	case UNIT_MONSTER:
+		if (hUnit->eType == UNIT_PLAYER)
+			ArenaAddScore(ptGame, hUnit, hKiller, 6);
+		break;
+	}
+}
+
+#line 114
+void __fastcall ArenaAddScore(GAME *ptGame, UNIT *hDestUnit, UNIT *hSrcUnit, int eScore)
+{
+	ARENAUNIT *ptArenaUnit;
+	ARENAUNIT *ptSrcArenaUnit;
+	ARENA *ptArena;
+	int *pnScores;
+	PLRINFO *ptInfo;
+
+#line 113
+	D2ASSERT(UnitGetType ( hDestUnit ) == UNIT_PLAYER);
+	ptArenaUnit = ((PLRINFO *)D2CommonUnitGetPlrInfo(hDestUnit))->ptArenaUnit;
+#line 117
+	D2ASSERT(ptArenaUnit);
+	pnScores = (int *)D2CommonArenaGetArena(ArenaGetScoreType(ptGame));
+#line 123
+	D2ASSERT(eScore < NUM_ARENA_SCORES);
+	switch (eScore)
+	{
+	case 0:
+	case 1:
+	case 3:
+	case 4:
+	case 6:
+		ptArenaUnit->nScore += pnScores[eScore];
+		break;
+	case 2:
+	case 5:
+		ptInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hSrcUnit);
+		ptSrcArenaUnit = ptInfo->ptArenaUnit;
+#line 138
+		D2ASSERT(ptSrcArenaUnit);
+		ptArenaUnit->nScore += pnScores[eScore] * ptSrcArenaUnit->nScore / 100;
+		break;
+	}
+	ptArenaUnit->field_04 = 1;
+	ptArena = ptGame->ptArena;
+#line 146
+	D2ASSERT(ptArena);
+	ptArena->dwFlags |= 1024;
+	D2CommonUnitRoomAddToChangedList(hSrcUnit);
+}
+
+#line 193
 void __fastcall ArenaUnitClear(GAME *ptGame, UNIT *hUnit)
 {
 	ARENAUNIT *ptArenaUnit;
@@ -110,7 +215,7 @@ __inline WORD ArenaUnitGetTag(UNIT *hUnit)
 	ptArenaUnit = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->ptArenaUnit;
 #line 227
 	D2ASSERT(ptArenaUnit);
-	return ptArenaUnit->wSortKey;
+	return (WORD)ptArenaUnit->nScore;
 }
 
 void __fastcall ArenaSendTagsToClient(GAME *ptGame, CLIENT *ptClient)

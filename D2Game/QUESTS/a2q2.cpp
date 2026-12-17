@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\QUESTS\\a2q2.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\a2q2.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../ITEMS/Items.h"
@@ -27,7 +27,7 @@ static QUESTNPCTABLE sgtA2Q2Npcs[11] =
 	{ { { 244, 336, { 0, 0 }, 2 } }, 1 },
 	{ { { 244, 337, { 0, 0 }, 2 } }, 1 },
 	{ { { 244, 338, { 0, 0 }, 2 } }, 1 },
-	{ { { 410, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
 };
 
 BOOL __fastcall A2Q4SendStatus(GAME *ptGame, UNIT *hUnit, void *pArg);
@@ -41,7 +41,7 @@ void __fastcall A2Q2ItemDropped(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall A2Q2PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam);
 
 #undef D2_THIS_FILE
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\QUESTS\\a2q4.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\a2q4.cpp"
 void __fastcall A2Q4StaffMade(GAME *ptGame  , UNIT *hUnit )
 {
 	QUEST *pQuest;
@@ -175,7 +175,7 @@ BYTE __fastcall A2Q2StatusFilter(QUEST *pQuest  , UNIT *hPlayer, void *pGameReco
 }
 
 #undef D2_THIS_FILE
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\QUESTS\\a2q2.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\a2q2.cpp"
 
 void __fastcall A2Q2Init(QUEST *pQuest  )
 {
@@ -186,7 +186,7 @@ void __fastcall A2Q2Init(QUEST *pQuest  )
 		pQuest->pCallback[i] = NULL;
 	pQuest->ptNpcTables = sgtA2Q2Npcs;
 	pQuest->bCallbacksEnabled = 1;
-#line 1004
+#line 1005
 	pRecord = (A2Q2RECORD *)D2ALLOCPOOL(pQuest->ptGame->pMemPool, sizeof(A2Q2RECORD));
 	pQuest->pQuestRecord = pRecord;
 	pQuest->eFilter = 10;
@@ -333,6 +333,7 @@ static void A2Q2PieceAcquired(QUEST *pQuest, QUESTPARAM *pqParam, DWORD dwBit3)
 	}
 }
 
+#line 1156
 void __fastcall A2Q2ItemAcquired(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	ITEMSTXT *ptItemStats;

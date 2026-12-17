@@ -1,7 +1,8 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\Monsters\\MonsterKillsLog.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\Monsters\\MonsterKillsLog.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
+#include "../DATATBLS/DataTbls.h"
 
 struct MONKILLSROW4
 {
@@ -121,6 +122,72 @@ void __fastcall SeedInit(D2SEED *ptSeed);
 void __fastcall SeedSet(D2SEED *ptSeed, DWORD dwSeed);
 DWORD __fastcall SeedRand(D2SEED *ptSeed, DWORD nMax);
 
+PTHIRELINGTXT __stdcall MonsterTblsFindNextHireling(int nAct, int nDifficulty, PTHIRELINGTXT ptPrev);
+PTHIRELINGTXT __stdcall MonsterTblsFindHirelingByName(WORD wName, PTHIRELINGTXT ptPrev);
+PTHIRELINGTXT __stdcall MonsterTblsFindHirelingByClass(int nClass, PTHIRELINGTXT ptPrev);
+int __stdcall MonsterKillsLogCalcExperience(int nLevel, int nFactor);
+
+struct HIREOFFER
+{
+	int nId;
+	int nLevel;
+	int nLife;
+	int nStrength;
+	int nDexterity;
+	int nCost;
+	int nExperience;
+	int nDefense;
+	int nDamageMin;
+	int nDamageMax;
+	int nShare;
+	int nResist;
+	int nDescription;
+	BOOL fValid;
+	WORD wFlags;
+};
+typedef struct HIREOFFER HIREOFFER, *PTHIREOFFER;
+
+#define MAX_HIRE_ROWS 16
+
+BOOL __fastcall MonsterKillsLogRollHireling(DWORD dwSeed, int nAct, int nDifficulty, PTHIREOFFER ptOffer)
+{
+	PTHIRELINGTXT aptRows[MAX_HIRE_ROWS];
+	D2SEED tSeed;
+	PTHIRELINGTXT ptRow;
+	int nRows;
+	int nBonus;
+	int nLevel;
+
+	SeedInit(&tSeed);
+	SeedSet(&tSeed, dwSeed);
+	nRows = 0;
+	aptRows[0] = NULL;
+	for (ptRow = MonsterTblsFindNextHireling(nAct, nDifficulty, NULL); ptRow != NULL; ptRow = MonsterTblsFindNextHireling(nAct, nDifficulty, ptRow))
+		aptRows[nRows++] = ptRow;
+	if (nRows == 0)
+		return FALSE;
+	ptRow = aptRows[SeedRand(&tSeed, nRows)];
+	ptOffer->nId = ptRow->id;
+	nBonus = SeedRand(&tSeed, 5);
+	nLevel = ptRow->level + nBonus;
+	ptOffer->nLevel = nLevel;
+	ptOffer->nLife = ptRow->hp + ptRow->hp_lvl * nBonus;
+	ptOffer->nStrength = ptRow->str + (ptRow->str_lvl * nBonus >> 3);
+	ptOffer->nDexterity = ptRow->dex + (ptRow->dex_lvl * nBonus >> 3);
+	ptOffer->nCost = ptRow->gold * (nBonus * 15 + 100);
+	ptOffer->nCost /= 100;
+	ptOffer->nExperience = MonsterKillsLogCalcExperience(nLevel, ptRow->exp_lvl);
+	ptOffer->nDefense = ptRow->defense + ptRow->def_lvl * nBonus;
+	ptOffer->nDamageMin = ptRow->dmg_min + (ptRow->dmg_lvl * nBonus >> 3);
+	ptOffer->nDamageMax = ptRow->dmg_max + (ptRow->dmg_lvl * nBonus >> 3);
+	ptOffer->nShare = ptRow->share;
+	ptOffer->nResist = ptRow->resist;
+	ptOffer->nDescription = ptRow->hiredesc;
+	ptOffer->wFlags = 0;
+	ptOffer->fValid = TRUE;
+	return TRUE;
+}
+
 BOOL __fastcall MonsterKillsLogRollRecord(DWORD dwSeed, PTMONKILLSRECORD ptRecord, BYTE bDifficulty)
 {
 	D2SEED tSeed;
@@ -199,34 +266,42 @@ BOOL __fastcall MonsterKillsLogRollRecord(DWORD dwSeed, PTMONKILLSRECORD ptRecor
 	return TRUE;
 }
 
-WCHAR * __fastcall MonsterKillsLogGetString(DWORD nIndex)
-{
-	WORD wStringId;
+static const WORD scawHireStrings[9] = { 0, 3371, 3372, 21891, 21889, 21890, 3377, 3376, 3375 };
 
-	wStringId = (WORD)sgcatMonKillsRowsD[nIndex].dwStringId;
-	if (wStringId == 0)
-		return NULL;
-	return (WCHAR *)D2LangStrGetStringByIndex(wStringId);
+WCHAR * __fastcall MonsterKillsLogGetString(int nIndex)
+{
+	if (nIndex >= 0 && nIndex < arrsize(scawHireStrings) && scawHireStrings[nIndex] != 0)
+		return (WCHAR *)D2LangStrGetStringByIndex(scawHireStrings[nIndex]);
+	return NULL;
 }
 
 int __fastcall MonsterKillsLogClassify(DWORD dwClassId, WORD wNameString)
 {
-	switch (dwClassId)
-	{
-	case 271:
-		return 0;
-	case 338:
-		return 1;
-	case 359:
-		return 2;
-	}
-	if (wNameString >= 3411 && wNameString <= 3451)
-		return 0;
-	if (wNameString >= 1019 && wNameString <= 1039)
-		return 1;
-	if (wNameString >= 1040 && wNameString <= 1059)
-		return 2;
-	return -1;
+	PTHIRELINGTXT ptRow;
+
+	ptRow = MonsterTblsFindHirelingByClass(dwClassId, NULL);
+	if (ptRow != NULL)
+		return ptRow->act - 1;
+	ptRow = MonsterTblsFindHirelingByName(wNameString, NULL);
+	if (ptRow != NULL)
+		return ptRow->act - 1;
+	return 0;
+}
+
+int __stdcall MonsterKillsLogCalcExperience(int nLevel, int nFactor)
+{
+	return (nLevel + 1) * nLevel * nFactor * 3;
+}
+
+DWORD __stdcall MonsterKillsLogCalcReviveCost(HUNIT hUnit)
+{
+	DWORD dwCost;
+
+	dwCost = D2CommonStatsUnitGetValue(hUnit, 12);
+	dwCost = dwCost * dwCost * 20;
+	if (dwCost > 50000)
+		return 50000;
+	return dwCost;
 }
 
 void __stdcall MonsterKillsLogSetFlags(DWORD dwPlayer, int eType)
@@ -281,6 +356,6 @@ void __stdcall MonsterKillsLogClearRecord(DWORD dwPlayer)
 	int i;
 
 	pdw = (DWORD *)D2CommonUnitGetPlrInfo(dwPlayer);
-	for (i = 0; i < 410; i++)
+	for (i = 0; i < NUM_MONSTERCLASS; i++)
 		pdw[10 + i] = 0;
 }

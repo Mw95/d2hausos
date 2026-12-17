@@ -1,6 +1,7 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\QUESTS\\a3q1.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\a3q1.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
+#include "../AI/AiGeneral.h"
 #include "../ITEMS/Items.h"
 #include "../MONSTER/MonsterUnique.h"
 #include "QUESTS.h"
@@ -29,12 +30,12 @@ static QUESTNPCTABLE sgtA3Q1Npcs[6] =
 		{ 252, 567, { 0, 0 }, 2 }, { 253, 568, { 0, 0 }, 2 }, { 245, 569, { 0, 0 }, 2 },
 		{ 297, 570, { 0, 0 }, 2 } }, 7 },
 	{ { { 245, 569, { 0, 0 }, 2 }, { 297, 570, { 0, 0 }, 2 } }, 2 },
-	{ { { 410, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
 };
 
 static int sgnA3Q1NpcTable[6] = { -1, 0, 1, 2, 3, 4 };
 
-BYTE __fastcall A3Q1Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord);
+BYTE __fastcall A3Q1Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused);
 BOOL __fastcall A3Q1SendStatus(GAME *ptGame, UNIT *hUnit, void *pArg);
 void __fastcall A3Q1Talk(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall A3Q1NpcMessage(QUEST *pQuestInfo, QUESTPARAM *pqParam);
@@ -81,9 +82,14 @@ void __fastcall A3Q1ObjInit(OBJINIT *ptInit  )
 	pRecord->dwHratliId = hNpc->dwId;
 	pRecord->bSpotHratliSpawned = 1;
 	hNpc->dwFlags0 |= 50331648;
+	if (pRecord->pPathInfo && pRecord->pPathInfo[1] && !pRecord->bPathGiven)
+	{
+		D2CommonPresetInfoDetachFirstDword(&pRecord->pPathInfo, AiGetCell(hNpc));
+		pRecord->bPathGiven = 1;
+	}
 }
 
-BYTE __fastcall A3Q1Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord)
+BYTE __fastcall A3Q1Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	if (nNpcClass == 254)
 	{
@@ -105,6 +111,14 @@ void __fastcall A3Q1ObjectMode(QUEST *pQuest  , OBJINIT *ptInit )
 		D2CommonUnitSetMode(ptInit->hObject, ((A3Q1RECORD *)pQuest->pQuestRecord)->dwObjectMode);
 }
 
+static __inline DWORD A3Q1TestBitI(GAME *ptGame, UNIT *hPlayer, int eFilter, int nBit)
+{
+	void *pRecord;
+
+	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
+	return D2CommonStepTestGridBit(pRecord, eFilter, nBit);
+}
+
 int __fastcall A3Q1OperateObject(OBJOPERATE *pObjectParam  )
 {
 	QUEST *pQuest;
@@ -118,8 +132,13 @@ int __fastcall A3Q1OperateObject(OBJOPERATE *pObjectParam  )
 		return 0;
 	if (pObjectParam->hObject->dwMode)
 		return 0;
+	if (A3Q1TestBitI(pObjectParam->ptGame, pObjectParam->hPlayer, 17, 0) == 1)
+	{
+		SUnitSetEvent(pObjectParam->hPlayer, 18, pObjectParam->hPlayer);
+		return 0;
+	}
 	pObjectParam->hObject->dwDropItemCode = A3Q1_CODE_BOOK;
-	if (!ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 2, &nLevel, NULL, 57, FALSE))
+	if (!ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 2, &nLevel, NULL, 91, FALSE))
 		return 0;
 	D2CommonUnitSetMode(pObjectParam->hObject, 2);
 	pRecord = (A3Q1RECORD *)pQuest->pQuestRecord;
@@ -132,7 +151,7 @@ int __fastcall A3Q1OperateObject(OBJOPERATE *pObjectParam  )
 	pQuest->pCallback[11] = A3Q1NpcMessage;
 	if (pQuest->bState != 3)
 	{
-#line 688
+#line 693
 		QuestsSetState(pQuest, 3, D2_THIS_FILE, __LINE__);
 	}
 	if (pQuest->bStatus != 1)
@@ -345,7 +364,7 @@ void __fastcall A3Q1Activate(QUEST *pQuest  , QUESTPARAM *pqParam )
 		return;
 	if (pqParam->hPlayer->dwId != pQuestRecord->dwHandedInById)
 		return;
-	SUnitSetEvent(pqParam->hPlayer, 65, pqParam->hPlayer);
+	SUnitSetEvent(pqParam->hPlayer, 66, pqParam->hPlayer);
 	pQuestRecord->bBookHandedIn = 0;
 }
 
@@ -365,7 +384,7 @@ void __fastcall A3Q1Init(QUEST *pQuest  )
 	pQuest->pActiveFilter = A3Q1Active;
 	pQuest->pSequence = A3Q1Sequence;
 	pQuest->dwNextQuestId = 19;
-#line 919
+#line 924
 	pQuestRecord = (A3Q1RECORD *)D2ALLOCPOOL(pQuest->ptGame->pMemPool, sizeof(A3Q1RECORD));
 	pQuest->pQuestRecord = pQuestRecord;
 	pQuest->pCallback[4] = A3Q1ItemAcquired;
@@ -529,7 +548,7 @@ BYTE __fastcall A3Q1Sequence(QUEST *pQuestInfo  )
 	pNextQuest = QuestsFind(pQuestInfo->ptGame, (int)pQuestInfo->dwNextQuestId);
 	if (pNextQuest)
 	{
-#line 797
+#line 802
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)pQuestInfo->pSequence), "pQuestInfo->pSequence");
 		return pNextQuest->pSequence(pNextQuest);
 	}
@@ -607,7 +626,7 @@ static __inline BYTE A3Q1FlailFree(QUEST *pQuest19)
 	return !((A3Q5RECORD *)pQuest19->pQuestRecord)->bFlailPlaced;
 }
 
-BYTE __fastcall A3Q2Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord)
+BYTE __fastcall A3Q2Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	QUEST *pQuest19;
 	int nHeld;

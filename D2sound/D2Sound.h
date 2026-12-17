@@ -82,6 +82,7 @@ EXTERN_C const GUID gtGuidEax2;
 EXTERN_C const GUID gtGuidEax2Buffer;
 
 extern CRITICAL_SECTION sgtCriticalSection;
+BOOL __fastcall D2SoundIsExpansion(void);
 void __fastcall D2SoundShutdown(void);
 IDirectSound *__fastcall D2SoundGetDirectSound(void);
 BOOL __fastcall D2SoundIs3D(void);

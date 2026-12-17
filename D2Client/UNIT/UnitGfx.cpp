@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\UNIT\\UnitGfx.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\UNIT\\UnitGfx.cpp"
 #include "D2Client.h"
 #include "DataTbls.h"
 #include "D2Macros.h"
@@ -57,7 +57,7 @@ static inline BOOL UnitGfxTestInSight(UNIT *ptUnit)
 	switch (ptUnit->eType)
 	{
 	case UNIT_PLAYER:
-		hControlUnit = UnitGetControlUnit();
+		hControlUnit = UnitGetPlayer();
 		if (hControlUnit == ptUnit || ptUnit->dwMode == 0 || ptUnit->dwMode == 17)
 		{
 			ptUnit->dwFlags |= 128;
@@ -70,10 +70,10 @@ static inline BOOL UnitGfxTestInSight(UNIT *ptUnit)
 			ptUnit->dwFlags |= 128;
 			return TRUE;
 		}
-		hControlUnit = UnitGetControlUnit();
+		hControlUnit = UnitGetPlayer();
 		break;
 	case UNIT_ITEM:
-		hControlUnit = UnitGetControlUnit();
+		hControlUnit = UnitGetPlayer();
 		break;
 	default:
 		ptUnit->dwFlags |= 128;
@@ -99,6 +99,10 @@ static inline BOOL UnitGfxTestInSight(UNIT *ptUnit)
 	return TRUE;
 }
 
+BOOL __fastcall MonsterTestDataFlag4(UNIT *ptUnit);
+
+void __fastcall PlrSkillsOnDrawAfterMonster(UNIT *ptUnit, DWORD dwLight);
+
 void __fastcall UnitGfxDraw(UNIT *ptUnit, DWORD dwLight, DWORD fForce)
 {
 	BOOL fPerspective;
@@ -108,12 +112,27 @@ void __fastcall UnitGfxDraw(UNIT *ptUnit, DWORD dwLight, DWORD fForce)
 	int nScreenY;
 	DWORD eTOU;
 	BOOL fFlag;
+	BOOL fGhost;
 	OBJECTSTXT *ptObjectData;
+	DWORD dwMode;
 
 	if (!fForce && (ptUnit->dwFlags & 262144))
 		return;
 	if (ptUnit->eType == UNIT_PLAYER && ptUnit->dwMode == 17 && !D2CommonStatsGetState(ptUnit, 7))
 		return;
+	if (!fForce)
+	{
+		int eType = (int)ptUnit->eType;
+
+		switch (eType)
+		{
+		case UNIT_MONSTER:
+		case UNIT_OBJECT:
+			if (D2CommonStatsGetState(ptUnit, 143) || D2CommonStatsGetState(ptUnit, 146))
+				return;
+			break;
+		}
+	}
 	fPerspective = D2GfxGetPerspective();
 	nX = D2CommonUnitGetXFixed(ptUnit);
 	nY = D2CommonUnitGetYFixed(ptUnit);
@@ -128,7 +147,8 @@ void __fastcall UnitGfxDraw(UNIT *ptUnit, DWORD dwLight, DWORD fForce)
 		if (eTOU == UNIT_OBJECT)
 		{
 			ptObjectData = (OBJECTSTXT *)D2CommonObjTblsGetObject(ptUnit->dwClassId);
-			if (ptObjectData->OrderFlag[D2CommonUnitGetAnimMode(ptUnit)] == 2)
+			dwMode = D2CommonUnitGetAnimMode(ptUnit);
+			if (ptObjectData->OrderFlag[dwMode] == 2)
 				fFlag = TRUE;
 		}
 		D2gfxScaleProjectPointDepth(nX, nY, 96, &nScreenX, &nScreenY, fFlag);
@@ -140,6 +160,7 @@ void __fastcall UnitGfxDraw(UNIT *ptUnit, DWORD dwLight, DWORD fForce)
 		nScreenX = D2CommonUnitGetScreenX(ptUnit);
 		nScreenY = D2CommonUnitGetScreenY(ptUnit);
 	}
+	fGhost = FALSE;
 	switch (eTOU)
 	{
 	case UNIT_PLAYER:
@@ -149,12 +170,15 @@ void __fastcall UnitGfxDraw(UNIT *ptUnit, DWORD dwLight, DWORD fForce)
 		PlrSkillsOnDrawAfterPlayer(ptUnit, dwLight);
 		break;
 	case UNIT_MONSTER:
+		if (MonsterTestDataFlag4(ptUnit))
+			fGhost = TRUE;
 		PlrSkillsOnDrawBeforeMonster(ptUnit, dwLight);
-		if (GfxUnitDraw(ptUnit, dwLight, nScreenX, nScreenY, 0, 1))
+		if (GfxUnitDraw(ptUnit, dwLight, nScreenX, nScreenY, fGhost, 1))
 			ptUnit->dwFlags0 |= 268435456;
+		PlrSkillsOnDrawAfterMonster(ptUnit, dwLight);
 		break;
 	default:
-		if (GfxUnitDraw(ptUnit, dwLight, nScreenX, nScreenY, 0, 1))
+		if (GfxUnitDraw(ptUnit, dwLight, nScreenX, nScreenY, fGhost, 1))
 			ptUnit->dwFlags0 |= 268435456;
 		break;
 	}

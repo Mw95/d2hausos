@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\UI\\useitem.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\UI\\useitem.cpp"
 #include "../D2Client.h"
 #include "../DataTbls.h"
 #include "../D2Macros.h"
@@ -63,7 +63,10 @@ static CLIENTMSGHANDLER sgatUseItemHandlers[8] =
 static BOOL __fastcall UIUseItemReleaseButtons(int nX, int nY);
 static BOOL __fastcall UIUseItemOnDialogAnswer(void);
 void __fastcall UIUseItemPressButtons(int nX, int nY);
-static void __fastcall UIUseItemToggleItem(UNIT *hItem);
+extern void __fastcall UIUseItemToggleItem(UNIT *hItem);
+void __fastcall UIUseItemDrawContents(void);
+void __fastcall UIUseItemOpenPanel(void);
+DWORD __fastcall UINPCMenuGetNpcClass(void);
 
 void __fastcall UIUseItemInit(void)
 {
@@ -120,6 +123,7 @@ void __fastcall UIUseItemShutdown(void)
 			sghUseItemDialog = NULL;
 		}
 		UIChangeState(14, 1, 0);
+		SelectSetNoSelectRect(NULL);
 	}
 	if (sghUseItemUpgrade)
 	{
@@ -165,6 +169,7 @@ void __fastcall UIUseItemCancel(void)
 		sghUseItemDialog = NULL;
 	}
 	UIChangeState(14, 1, 0);
+	SelectSetNoSelectRect(NULL);
 }
 
 void __stdcall UIUseItemOnMouseUp(_PARAMS *ptMsg)
@@ -236,13 +241,7 @@ static BOOL __fastcall UIUseItemReleaseButtons(int nX, int nY)
 	return fActed;
 }
 
-void __stdcall UIUseItemOnChar(_PARAMS *ptMsg)
-{
-	ptMsg->dwHandled = 1;
-	ptMsg->dwResult = 0;
-	StormSMsgBreakHandlerChain(ptMsg);
-}
-
+#line 251
 static BOOL __fastcall UIUseItemOnDialogAnswer(void)
 {
 	return FALSE;
@@ -303,7 +302,7 @@ void __stdcall UIUseItemOnMouseDown(_PARAMS *ptMsg)
 	if (!hItem)
 		return;
 	ptItemTxt = (const ITEMSTXT *)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-	if (!(sgdwUseItemMode == 1 && D2CommonITEMSTestModifiable(hItem) == 1))
+	if (!(sgdwUseItemMode == 1 && D2CommonITEMSTestModifiable(hItem) == 1 && UINPCMenuGetNpcClass() == 154) && !(sgdwUseItemMode == 1 && D2CommonITEMSTestSocketable(hItem) == 1 && UINPCMenuGetNpcClass() == 511) && !(sgdwUseItemMode == 1 && D2CommonITEMSTestNameable(hItem) == 1 && UINPCMenuGetNpcClass() == 512))
 	{
 		if (sgdwUseItemMode != 0 || ptItemTxt->code != 544502632)
 		{
@@ -344,23 +343,16 @@ void __stdcall UIUseItemOnKeyClose(_PARAMS *ptMsg)
 		sghUseItemDialog = NULL;
 	}
 	UIChangeState(14, 1, 0);
+	SelectSetNoSelectRect(NULL);
 }
 
 void __fastcall UIUseItemDrawPanel(void)
 {
 	D2CELCONTEXT tCelContext;
 	DWORD dwInv;
-	USEITEMBUTTON *ptButton;
-	TEXTLINE *ptLine;
-	TEXTLINE *ptNext;
-	const WCHAR *pwszText;
 	UNIT *hItem;
-	WORD wString;
-	DWORD dwFont;
-	int nWidth, nLineY;
 	int nTop;
 	int i;
-	int nX, nY = 0;
 
 	if (sgdwUseItem1014391c)
 	{
@@ -376,71 +368,10 @@ void __fastcall UIUseItemDrawPanel(void)
 				sghUseItemDialog = NULL;
 			}
 			UIChangeState(14, 1, 0);
+			SelectSetNoSelectRect(NULL);
 			return;
 		}
-		dwFont = D2WinFontSet(1);
-		if (sgdwUseItemMode == 1 || sgdwUseItemMode == 0)
-		{
-			for (i = 0; i < (int)(sizeof tCelContext / sizeof(DWORD)); i++)
-				((DWORD *)&tCelContext)[i] = 0;
-			tCelContext.dwDirection = 0;
-			if (sgdwUseItemMode == 0)
-				tCelContext.hCelFile = sghUseItemHoradric;
-			else
-				tCelContext.hCelFile = sghUseItemUpgrade;
-			tCelContext.dwFrame = 0;
-			D2gfxScaleDrawCel(&tCelContext, 105, 270, -1, 5, 0);
-			tCelContext.hCelFile = UILoadBuySellFile();
-			for (i = 0; i < sgnUseItemRecords; i++)
-			{
-				ptButton = &sgatUseItemButtons[i];
-				tCelContext.dwFrame = (ptButton->fPressed != 0) + ptButton->dwFrame;
-				D2gfxScaleDrawCel(&tCelContext, ptButton->nX, ptButton->nY, -1, 5, 0);
-			}
-			nX = CursorGetX();
-			nY = CursorGetY();
-			if (nX < 320 && nY < 432)
-			{
-				for (i = 0; i < sgnUseItemRecords; i++)
-				{
-					ptButton = &sgatUseItemButtons[i];
-					if (nX < ptButton->nLeft || nX > ptButton->nRight || nY < ptButton->nTop || nY > ptButton->nBottom)
-						continue;
-					wString = ptButton->wString;
-					if (wString == 4017 && sgdwUseItemMode == 0)
-						wString = 3401;
-					pwszText = (const WCHAR *)D2LangStrGetStringByIndex(wString);
-					nWidth = D2WinFontGetTextWidth(pwszText);
-					GfxDrawRect(ptButton->nHintX - nWidth / 2 + 10, ptButton->nHintY - (int)D2WinFontGetHeight() - 42, nWidth + 12, (int)D2WinFontGetHeight() + 6, 0, 2);
-					D2WinFontDrawText(pwszText, ptButton->nHintX - nWidth / 2 + 16, ptButton->nHintY - 38, 0, 0);
-				}
-			}
-			if (sgdwUseItemMode == 1)
-			{
-				DWORD dwLines;
-				void *t07 = D2LangStrGetStringByIndex(4018);
-				ptLine = UITextCreateLines((const WCHAR *)t07, &dwLines, 300);
-				if (ptLine)
-				{
-					nLineY = 30;
-					do
-					{
-						nWidth = D2WinFontGetTextWidth(ptLine->pwszText);
-						D2WinFontDrawText(ptLine->pwszText, 160 - nWidth / 2, nLineY, 4, 0);
-						ptNext = ptLine->ptNext;
-#line 673
-						D2FREE2(ptLine->pwszText);
-#line 674
-						D2FREE2(ptLine);
-						nLineY += 20;
-						ptLine = ptNext;
-					} while (ptLine);
-				}
-			}
-		}
-		if (sghUseItemDialog)
-			UIDialogDraw(sghUseItemDialog);
-		D2WinFontSet(dwFont);
+		UIUseItemDrawContents();
 		if (sgdwUseItem1014391c != 2)
 			return;
 		{
@@ -455,7 +386,7 @@ void __fastcall UIUseItemDrawPanel(void)
 				return;
 			if (!D2CMPSpriteCacheGetContextCel(&tCelContext, 0, 1))
 				return;
-#line 731
+#line 763
 			D2ASSERT(tCelContext.hCel);
 			GFXUTILUnitGetCelSize(hItem, 0, 0, &dwWidth, &dwHeight);
 			D2CommonUnitSetMode(hItem, 0);
@@ -467,11 +398,103 @@ void __fastcall UIUseItemDrawPanel(void)
 			return;
 		}
 	}
-#line 760
+#line 792
 	D2ASSERT(0);
 }
 
-static void UIUseItemDropDialog(void)
+void __fastcall UIUseItemDrawContents(void)
+{
+	D2CELCONTEXT tCelContext;
+	USEITEMBUTTON *ptButton;
+	D2WINFONTLINE *ptLine;
+	D2WINFONTLINE *ptNext;
+	const WCHAR *pwszText;
+	WORD wString;
+	DWORD dwFont;
+	int nWidth, nLineY;
+	int i;
+	int nX, nY;
+
+	dwFont = D2WinFontSet(1);
+	if (sgdwUseItemMode == 1 || sgdwUseItemMode == 0)
+	{
+		for (i = 0; i < (int)(sizeof tCelContext / sizeof(DWORD)); i++)
+			((DWORD *)&tCelContext)[i] = 0;
+		tCelContext.dwDirection = 0;
+		if (sgdwUseItemMode == 0)
+			tCelContext.hCelFile = sghUseItemHoradric;
+		else
+			tCelContext.hCelFile = sghUseItemUpgrade;
+		tCelContext.dwFrame = 0;
+		D2gfxScaleDrawCel(&tCelContext, 105, 270, -1, 5, 0);
+		tCelContext.hCelFile = UILoadBuySellFile();
+		for (i = 0; i < sgnUseItemRecords; i++)
+		{
+			ptButton = &sgatUseItemButtons[i];
+			tCelContext.dwFrame = (ptButton->fPressed != 0) + ptButton->dwFrame;
+			D2gfxScaleDrawCel(&tCelContext, ptButton->nX, ptButton->nY, -1, 5, 0);
+		}
+		nX = CursorGetX();
+		nY = CursorGetY();
+		if (nX < 320 && nY < gnScreenHeight - 48)
+		{
+			for (i = 0; i < sgnUseItemRecords; i++)
+			{
+				ptButton = &sgatUseItemButtons[i];
+				if (nX < ptButton->nLeft || nX > ptButton->nRight || nY < ptButton->nTop || nY > ptButton->nBottom)
+					continue;
+				wString = ptButton->wString;
+				if (wString == 4017)
+				{
+					if (sgdwUseItemMode == 0)
+						wString = 3401;
+					if (UINPCMenuGetNpcClass() == 511)
+						wString = 22748;
+					else if (UINPCMenuGetNpcClass() == 512)
+						wString = 22749;
+				}
+				pwszText = (const WCHAR *)D2LangStrGetStringByIndex(wString);
+				nWidth = D2WinFontGetTextWidth(pwszText);
+				GfxDrawRect(ptButton->nHintX - nWidth / 2 + 10, ptButton->nHintY - (int)D2WinFontGetHeight() - 42, nWidth + 12, (int)D2WinFontGetHeight() + 6, 0, 2);
+				D2WinFontDrawText(pwszText, ptButton->nHintX - nWidth / 2 + 16, ptButton->nHintY - 38, 0, 0);
+			}
+		}
+		if (sgdwUseItemMode == 1)
+		{
+			DWORD dwLines;
+			WORD wText;
+
+			wText = 10075;
+			if (UINPCMenuGetNpcClass() == 511)
+				wText = 22750;
+			else if (UINPCMenuGetNpcClass() == 512)
+				wText = 22747;
+			pwszText = (const WCHAR *)D2LangStrGetStringByIndex(wText);
+			ptLine = D2WinFontBreakText(pwszText, &dwLines, 300);
+			if (ptLine)
+			{
+				nLineY = 30;
+				do
+				{
+					nWidth = D2WinFontGetTextWidth(ptLine->pwszText);
+					D2WinFontDrawText(ptLine->pwszText, 160 - nWidth / 2, nLineY, 4, 0);
+					ptNext = ptLine->ptNext;
+#line 705
+					D2FREE2(ptLine->pwszText);
+#line 706
+					D2FREE2(ptLine);
+					nLineY += 20;
+					ptLine = ptNext;
+				} while (ptLine);
+			}
+		}
+	}
+	if (sghUseItemDialog)
+		UIDialogDraw(sghUseItemDialog);
+	D2WinFontSet(dwFont);
+}
+
+extern void UIUseItemDropDialog(void);   __inline void UIUseItemDropDialog(void)
 {
 	if (sghUseItemDialog)
 	{
@@ -485,7 +508,7 @@ static void UIUseItemClosePanel(void)
 	DWORD dwInv;
 	UNIT *hItem;
 
-	dwInv = 0; sgdwUseItem1014391c = dwInv;
+	sgdwUseItem1014391c = 0;
 	hItem = UIUseItemGetCursorItem();
 	UIUseItemToggleItem(hItem);
 	WndProcUnregister(D2gfxWindowGetHandle(), sgatUseItemHandlers, 8);
@@ -495,25 +518,7 @@ static void UIUseItemClosePanel(void)
 		sghUseItemDialog = NULL;
 	}
 	UIChangeState(14, 1, 0);
-}
-
-static void UIUseItemOpenPanel(void)
-{
-	UICloseOpenPanels(0, 0);
-	sgdwUseItem1014391c = 1;
-	sgdwUseItem10143930 = GetTickCount();
-	WndProcRegister(D2gfxWindowGetHandle(), sgatUseItemHandlers, 8);
-	UIInvSetUseItemMode();
-	if (!UIChangeState(14, 0, 0))
-	{
-		if (sgdwUseItemMode == 0)
-			MsgSendCommandFourDwords(68, UnitGetPlayer()->dwId, sgdwUseItem10143924, 0, 2);
-		else
-			UINPCMenuEndInteractionCopy();
-		UIUseItemClosePanel();
-		return;
-	}
-	GameButtonsRelease();
+	SelectSetNoSelectRect(NULL);
 }
 
 void __fastcall UIUseItemOnServerState(SCMD_51 *ptCmd)
@@ -549,12 +554,12 @@ void __fastcall UIUseItemOnServerState(SCMD_51 *ptCmd)
 		UINPCMenuEndInteraction();
 		return;
 	default:
-#line 815
+#line 847
 		D2ASSERT(0);
 	}
 }
 
-static void __fastcall UIUseItemToggleItem(UNIT *hItem)
+__inline void __fastcall UIUseItemToggleItem(UNIT *hItem)
 {
 	if (sgdwUseItem1014391c == 1)
 	{
@@ -577,13 +582,20 @@ static void __fastcall UIUseItemToggleItem(UNIT *hItem)
 	}
 }
 
-void __fastcall UIUseItemOpenFromNpcMenu(DWORD dwArg)
+#line 244
+void __stdcall UIUseItemOnChar(_PARAMS *ptMsg)
 {
-	DWORD dwInv;
+	ptMsg->dwHandled = 1;
+	ptMsg->dwResult = 0;
+	StormSMsgBreakHandlerChain(ptMsg);
+}
+
+#line 874
+void __fastcall UIUseItemOpenPanel(void)
+{
+	RECT tRect;
 	UNIT *hItem;
 
-	sgdwUseItem10143920 = dwArg;
-	sgdwUseItemMode = 1;
 	UICloseOpenPanels(0, 0);
 	sgdwUseItem1014391c = 1;
 	sgdwUseItem10143930 = GetTickCount();
@@ -605,9 +617,22 @@ void __fastcall UIUseItemOpenFromNpcMenu(DWORD dwArg)
 			sghUseItemDialog = NULL;
 		}
 		UIChangeState(14, 1, 0);
+		SelectSetNoSelectRect(NULL);
 		return;
 	}
 	GameButtonsRelease();
+	tRect.top = 91;
+	tRect.left = 107;
+	tRect.bottom = 278;
+	tRect.right = 222;
+	SelectSetNoSelectRect(&tRect);
+}
+
+void __fastcall UIUseItemOpenFromNpcMenu(DWORD dwArg)
+{
+	sgdwUseItemMode = 1;
+	sgdwUseItem10143920 = dwArg;
+	UIUseItemOpenPanel();
 }
 
 void __fastcall UIUseItemNothing(void)

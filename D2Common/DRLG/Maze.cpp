@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DRLG\\Maze.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DRLG\\Maze.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
@@ -53,6 +53,11 @@ static void __fastcall sSetRoomMazeSize(ROOM *ptRoom);
 static void __fastcall sPlaceRiverOfFlame(DRLGLEVEL *ptLevel);
 static void __fastcall sPlaceThemeRooms(DRLGLEVEL *ptLevel);
 static void __fastcall sRoomsToPresets(DRLGLEVEL *ptLevel);
+static void __fastcall sFillAroundRooms(DRLGLEVEL *ptLevel, int nDef, ROOM *ptExclude);
+static void __fastcall sBuildLavaRooms(DRLGLEVEL *ptLevel);
+static void __fastcall sPlaceIceCaveWarps(DRLGLEVEL *ptLevel);
+static void __fastcall sPlaceHallsWarps(DRLGLEVEL *ptLevel);
+static void __fastcall sPlaceKeepWarps(DRLGLEVEL *ptLevel);
 
 static const int sgcanChamberDefs[16][3] =
 {
@@ -60,7 +65,27 @@ static const int sgcanChamberDefs[16][3] =
 	{ 356, 360, 659 }, { 355, 359, 660 }, { 0, 0, 0 }, { 0, 0, 0 }, { 357, 361, 661 },
 	{ 354, 358, 662 }, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 },
 };
-static const int sgcanTombEntryDefs[4] = { 447, 444, 446, 445 };
+static const int sgcanChamberDefsActFive[16][2] =
+{
+	{ 0, 0 }, { 0, 1056 }, { 0, 1055 }, { 0, 1057 }, { 0, 1054 }, { 1045, 0 }, { 1044, 0 }, { 0, 0 },
+	{ 0, 1053 }, { 1043, 0 }, { 1042, 0 }, { 0, 0 }, { 0, 1058 }, { 0, 0 }, { 0, 0 }, { 0, 0 },
+};
+
+struct LAVAROOM
+{
+	int nDef;
+	int nDirection;
+	int nFile;
+};
+typedef struct LAVAROOM LAVAROOM, *PTLAVAROOM;
+static const LAVAROOM sgcatLavaRooms[8] =
+{
+	{ 1054, 1, 0 }, { 1053, 3, 1 }, { 1054, 1, 1 }, { 1053, 3, 0 },
+	{ 1055, 0, 1 }, { 1056, 2, 0 }, { 1055, 0, 0 }, { 1056, 2, 1 },
+};
+extern const int scnLavaCombinations = sizeof(sgcatLavaRooms) / sizeof(sgcatLavaRooms[0]);
+
+static const int sgcanTombEntryDefs[4][2] = { { 447, 1075 }, { 444, 1077 }, { 446, 1076 }, { 445, 1074 } };
 
 static const MAZEWARPDEF sgcatMazeWarps[33][4] =
 {
@@ -113,10 +138,25 @@ static const MAZEWARPDEF sgcatMazeWarpsB[8][4] =
 	{ { 761, 791, -1, 3 }, { 755, 789, -1, 0 }, { 757, 790, -1, 1 }, { 754, 788, -1, 2 } },
 };
 
-typedef ROOM *(__fastcall *PFNMAZEEDGEROOM)(DRLGLEVEL *ptLevel);
-static const PFNMAZEEDGEROOM scpfnBarracksEdgeRoom[4] =
+static const MAZEWARPDEF sgcatHallsWarpsA[3] =
 {
-	sFindEastRoom, sFindSouthRoom, sFindWestRoom, NULL,
+	{ 1042, 1046, -1, 1 }, { 1043, 1047, -1, 0 }, { 1045, 1048, -1, 3 },
+};
+static const MAZEWARPDEF sgcatHallsWarpsB[4] =
+{
+	{ 1042, 1049, -1, 1 }, { 1043, 1050, -1, 0 }, { 1045, 1052, -1, 3 }, { 1044, 1051, -1, 2 },
+};
+static const MAZEWARPDEF sgcatKeepWarps[2][4] =
+{
+	{ { 1066, 1078, -1, 3 }, { 1060, 1080, -1, 0 }, { 1062, 1079, -1, 1 }, { 1059, 1081, -1, 2 } },
+	{ { 1066, 1082, -1, 3 }, { 1060, 1084, -1, 0 }, { 1062, 1083, -1, 1 }, { 1059, 1085, -1, 2 } },
+};
+extern const int scnKeepWarps = sizeof(sgcatKeepWarps) / sizeof(sgcatKeepWarps[0][0]);
+
+typedef ROOM *(__fastcall *PFNMAZEEDGEROOM)(DRLGLEVEL *ptLevel);
+static const PFNMAZEEDGEROOM scpfnBarracksEdgeRoom[3] =
+{
+	sFindEastRoom, sFindSouthRoom, sFindWestRoom,
 };
 
 static const MAZEWARPDEF sgcatBarracksWarps[2][4] =
@@ -129,6 +169,27 @@ static const MAZEWARPDEF sgcatRiverWarps[2] =
 {
 	{ 837, 853, -1, 2 }, { 838, 854, -1, 0 },
 };
+
+static const MAZEWARPDEF sgcatIceCaveWarps[5][4] =
+{
+	{ { 1010, 1021, -1, 3 }, { 1004, 1019, -1, 0 }, { 1006, 1020, -1, 1 }, { 1003, 1018, -1, 2 } },
+	{ { 1010, 1025, -1, 3 }, { 1004, 1023, -1, 0 }, { 1006, 1024, -1, 1 }, { 1003, 1022, -1, 2 } },
+	{ { 1010, 1029, -1, 3 }, { 1004, 1027, -1, 0 }, { 1006, 1028, -1, 1 }, { 1003, 1026, -1, 2 } },
+	{ { 1010, 1033, -1, 3 }, { 1004, 1031, -1, 0 }, { 1006, 1032, -1, 1 }, { 1003, 1030, -1, 2 } },
+	{ { 1010, 1034, -1, 3 }, { 1004, 1036, -1, 0 }, { 1006, 1035, -1, 1 }, { 1003, 1037, -1, 2 } },
+};
+
+static __inline BOOL sLevelHasOneRoom(DRLGLEVEL *ptDrlgLevel)
+{
+	PTLVLMAZETXT ptMazeDef;
+
+#line 27
+	D2ASSERT(ptDrlgLevel);
+	ptMazeDef = ptDrlgLevel->field_38.ptMazeDef;
+#line 29
+	D2ASSERT(ptMazeDef);
+	return ptMazeDef->Rooms == 1;
+}
 
 static BOOL __fastcall sRoomIsUnfixed(ROOM *ptRoom)
 {
@@ -148,10 +209,11 @@ static ROOM *__fastcall sFindWestRoom(DRLGLEVEL *ptLevel)
 	ptFound = NULL;
 	for (ptRoom = ptLevel->ptRoomFirst; ptRoom; ptRoom = ptRoom->ptLevelNext)
 	{
-		if (ptFound && ptRoom->tCoords.nTileX >= ptFound->tCoords.nTileX)
-			continue;
-		if (sTestAddRoomInDir(ptRoom, 0))
-			ptFound = ptRoom;
+		if (!ptFound || ptRoom->tCoords.nTileX < ptFound->tCoords.nTileX)
+		{
+			if (sTestAddRoomInDir(ptRoom, 0))
+				ptFound = ptRoom;
+		}
 	}
 	return ptFound;
 }
@@ -240,8 +302,21 @@ static ROOM *__fastcall sSetChamberPreset(ROOM *ptRoom, BOOL fUnfixed)
 	case 28:
 		nDef += 836;
 		break;
+	case 33:
+		if (!sLevelHasOneRoom(ptRoom->ptLevel))
+			nDef += 1002;
+		break;
+	case 32:
+		nDef = sgcanChamberDefsActFive[nDef][0];
+		break;
+	case 34:
+		nDef += 1058;
+		break;
+	case 35:
+		nDef = sgcanChamberDefsActFive[nDef][1];
+		break;
 	default:
-#line 320
+#line 351
 		D2FATAL("sSetChamberPreset() - Some really bad voodoo here!");
 	}
 	if (nDef)
@@ -257,10 +332,11 @@ static ROOM *__fastcall sFindEastRoom(DRLGLEVEL *ptLevel)
 	ptFound = NULL;
 	for (ptRoom = ptLevel->ptRoomFirst; ptRoom; ptRoom = ptRoom->ptLevelNext)
 	{
-		if (ptFound && ptRoom->tCoords.nTileX <= ptFound->tCoords.nTileX)
-			continue;
-		if (sTestAddRoomInDir(ptRoom, 2))
-			ptFound = ptRoom;
+		if (!ptFound || ptRoom->tCoords.nTileX > ptFound->tCoords.nTileX)
+		{
+			if (sTestAddRoomInDir(ptRoom, 2))
+				ptFound = ptRoom;
+		}
 	}
 	return ptFound;
 }
@@ -273,10 +349,11 @@ static ROOM *__fastcall sFindSouthRoom(DRLGLEVEL *ptLevel)
 	ptFound = NULL;
 	for (ptRoom = ptLevel->ptRoomFirst; ptRoom; ptRoom = ptRoom->ptLevelNext)
 	{
-		if (ptFound && ptRoom->tCoords.nTileY <= ptFound->tCoords.nTileY)
-			continue;
-		if (sTestAddRoomInDir(ptRoom, 3))
-			ptFound = ptRoom;
+		if (!ptFound || ptRoom->tCoords.nTileY > ptFound->tCoords.nTileY)
+		{
+			if (sTestAddRoomInDir(ptRoom, 3))
+				ptFound = ptRoom;
+		}
 	}
 	return ptFound;
 }
@@ -289,10 +366,11 @@ static ROOM *__fastcall sFindNorthRoom(DRLGLEVEL *ptLevel)
 	ptFound = NULL;
 	for (ptRoom = ptLevel->ptRoomFirst; ptRoom; ptRoom = ptRoom->ptLevelNext)
 	{
-		if (ptFound && ptRoom->tCoords.nTileY >= ptFound->tCoords.nTileY)
-			continue;
-		if (sTestAddRoomInDir(ptRoom, 1))
-			ptFound = ptRoom;
+		if (!ptFound || ptRoom->tCoords.nTileY < ptFound->tCoords.nTileY)
+		{
+			if (sTestAddRoomInDir(ptRoom, 1))
+				ptFound = ptRoom;
+		}
 	}
 	return ptFound;
 }
@@ -306,6 +384,7 @@ void __fastcall MazeLevelInit(DRLGLEVEL *ptLevel)
 void __fastcall MazeLevelGenerate(DRLGLEVEL *ptLevel)
 {
 	ROOM *ptRoom;
+	int nDef;
 
 	ptRoom = DrlgRoomNew(ptLevel, 2);
 	sSetRoomMazeSize(ptRoom);
@@ -382,16 +461,16 @@ void __fastcall MazeLevelGenerate(DRLGLEVEL *ptLevel)
 		{
 			sBuildRing(ptLevel, 5);
 			ptRoom = sReplaceRoomPreset(ptLevel, 709, 735, -1, FALSE);
-#line 1931
+#line 2119
 			D2WARN(ptRoom);
 			ptRoom = sReplaceRoomPreset(ptLevel, 710, 736, -1, FALSE);
-#line 1932
+#line 2120
 			D2WARN(ptRoom);
 			ptRoom = sReplaceRoomPreset(ptLevel, 713, 737, -1, FALSE);
-#line 1933
+#line 2121
 			D2WARN(ptRoom);
 			ptRoom = sReplaceRoomPreset(ptLevel, 714, 738, -1, FALSE);
-#line 1934
+#line 2122
 			D2WARN(ptRoom);
 		}
 		else
@@ -402,8 +481,42 @@ void __fastcall MazeLevelGenerate(DRLGLEVEL *ptLevel)
 	case 28:
 		sGrowRooms(ptLevel);
 		break;
+	case 33:
+		switch (ptLevel->nLevelId)
+		{
+		case 114:
+#line 2140
+			D2ASSERTMSG(ptLevel->ptRoomFirst, "ptDrlgLevel->ptRoomFirst");
+			nDef = SeedRand(&ptRoom->ptLevel->tSeed, 2) ? 1038 : 1039;
+			sSetRoomPreset(ptLevel->ptRoomFirst, nDef, -1, FALSE);
+			break;
+		case 116:
+			sSetRoomPreset(ptLevel->ptRoomFirst, 1040, -1, FALSE);
+			break;
+		case 119:
+			sSetRoomPreset(ptLevel->ptRoomFirst, 1041, -1, FALSE);
+			break;
+		default:
+			sBuildRing(ptLevel, 2);
+			sGrowRooms(ptLevel);
+			sPlaceIceCaveWarps(ptLevel);
+			break;
+		}
+		break;
+	case 32:
+		sBuildRing(ptLevel, 2);
+		sPlaceHallsWarps(ptLevel);
+		break;
+	case 34:
+		sStartTombs(ptLevel);
+		sGrowRooms(ptLevel);
+		sPlaceKeepWarps(ptLevel);
+		break;
+	case 35:
+		sBuildLavaRooms(ptLevel);
+		break;
 	default:
-#line 1961
+#line 2177
 		D2FATAL("MazeLevelGenerate() - Some really bad voodoo here!");
 	}
 	switch (ptLevel->nLevelId)
@@ -689,6 +802,53 @@ static void __fastcall sGrowRooms(DRLGLEVEL *ptLevel)
 	}
 }
 
+static void __fastcall sFillAroundRooms(DRLGLEVEL *ptLevel, int nDef, ROOM *ptExclude)
+{
+	void *pPool;
+	ROOM *ptRoom;
+	ROOM **pptRooms;
+	int nRooms;
+	int i;
+	int j;
+
+	pPool = ptLevel->ptAct->pMemPool;
+#line 624
+	pptRooms = (ROOM **)D2ALLOCPOOL(pPool, ptLevel->nNumRooms * sizeof(ROOM *));
+	ptRoom = ptLevel->ptRoomFirst;
+	nRooms = ptLevel->nNumRooms;
+	for (i = 0; i < nRooms; i++)
+	{
+		pptRooms[i] = ptRoom;
+		ptRoom = ptRoom->ptLevelNext;
+	}
+	for (i = 0; i < nRooms; i++)
+	{
+		if (pptRooms[i] == ptExclude)
+			continue;
+		for (j = 0; j < 8; j++)
+			sAddRoomWithPreset(pptRooms[i], j, nDef, -1, FALSE);
+	}
+#line 647
+	D2FREEPOOL(pPool, pptRooms);
+}
+
+static void __fastcall sBuildLavaRooms(DRLGLEVEL *ptLevel)
+{
+	ROOM *ptFirst;
+	const LAVAROOM *ptLava;
+	int nSet;
+
+	ptFirst = ptLevel->ptRoomFirst;
+	nSet = sSeedBits(&ptFirst->tSeed, 3) * 2;
+#line 682
+	D2ASSERT(nSet < scnLavaCombinations - 1);
+	ptLava = &sgcatLavaRooms[nSet];
+	sAddRoomWithPreset(ptFirst, ptLava->nDirection, ptLava->nDef, ptLava->nFile, TRUE);
+	ptLava++;
+	sAddRoomWithPreset(ptFirst, ptLava->nDirection, ptLava->nDef, ptLava->nFile, TRUE);
+	sFillAroundRooms(ptLevel, 836, NULL);
+}
+
 static void __fastcall sStartTombs(DRLGLEVEL *ptLevel)
 {
 	ROOM *ptFirst;
@@ -702,7 +862,15 @@ static void __fastcall sStartTombs(DRLGLEVEL *ptLevel)
 		sAddRoomInDir(ptFirst, nDirection, TRUE);
 		nDirection = (nDirection + 1) % 4;
 	}
-	sSetRoomPreset(ptFirst, sgcanTombEntryDefs[nDirection], -1, FALSE);
+	switch (ptLevel->dwLevelType)
+	{
+	case 34:
+		sSetRoomPreset(ptFirst, sgcanTombEntryDefs[nDirection][1], -1, FALSE);
+		break;
+	case 17:
+		sSetRoomPreset(ptFirst, sgcanTombEntryDefs[nDirection][0], -1, FALSE);
+		break;
+	}
 }
 
 static void __fastcall sSetRoomFile(ROOM *ptRoom, int nFile)
@@ -813,7 +981,7 @@ static void __fastcall sPlaceCatacombsWarps(DRLGLEVEL *ptLevel)
 	nDirection = sSeedBits(&ptLevel->tSeed, 3);
 	sPlaceWarpRoom(ptLevel, &sgcatMazeWarps[15][nDirection], &nDirection);
 	if (ptLevel->nLevelId == 35)
-		sPlaceWarpRoom(ptLevel, &sgcatMazeWarps[16][nDirection], NULL);
+		sPlaceWarpRoom(ptLevel, &sgcatMazeWarps[16][nDirection], &nDirection);
 }
 
 static void __fastcall sPlaceSewerWarpsActTwo(DRLGLEVEL *ptLevel)
@@ -922,7 +1090,7 @@ static void __fastcall sPlaceTombStuff(DRLGLEVEL *ptLevel)
 		nDirection = 3;
 		break;
 	default:
-#line 1179
+#line 1304
 		D2ASSERTMSG(FALSE, "sPlaceTombStuff() - Why isn't the first room the preset warp room?");
 	}
 	if ((int)ptLevel->nLevelId >= 55 && (int)ptLevel->nLevelId <= 58)
@@ -1000,6 +1168,33 @@ static void __fastcall sPlaceKurastWarps(DRLGLEVEL *ptLevel)
 	}
 	if (ptLevel->nLevelId == 100)
 		sPlaceWarpRoom(ptLevel, &sgcatMazeWarpsB[7][nDirection], NULL);
+}
+
+static void __fastcall sPlaceHallsWarps(DRLGLEVEL *ptLevel)
+{
+	int nDir;
+	int nStartDir;
+
+	nDir = (int)SeedRand(&ptLevel->tSeed, 3);
+	nStartDir = nDir;
+	if (ptLevel->nLevelId != 124)
+		sPlaceWarpRoom(ptLevel, &sgcatHallsWarpsA[nDir], &nDir);
+	if (ptLevel->nLevelId == 123)
+	{
+#line 1531
+		D2ASSERT(nDir != nStartDir);
+		sPlaceWarpRoom(ptLevel, &sgcatHallsWarpsB[nDir], NULL);
+	}
+}
+
+static void __fastcall sPlaceKeepWarps(DRLGLEVEL *ptLevel)
+{
+	int nDirection;
+
+	nDirection = (int)SeedRand(&ptLevel->tSeed, 4);
+	sPlaceWarpRoom(ptLevel, &sgcatKeepWarps[0][nDirection], &nDirection);
+	if (ptLevel->nLevelId == 129)
+		sPlaceWarpRoom(ptLevel, &sgcatKeepWarps[1][nDirection], NULL);
 }
 
 static void __fastcall sConnectBarracks(DRLGLEVEL *ptLevel)
@@ -1081,22 +1276,18 @@ static void __fastcall sSetRoomMazeSize(ROOM *ptRoom)
 static void __fastcall sPlaceRiverOfFlame(DRLGLEVEL *ptLevel)
 {
 	DRLGLEVEL *ptSanctum;
-	void *pPool;
 	ROOM *ptRoom;
 	ROOM *ptNew;
-	ROOM **pptRooms;
-	int nRooms;
 	int nX;
 	int nY;
-	int i;
-	int j;
 	int nMinX;
 	int nMinY;
 	int nMaxX;
 	int nMaxY;
 
+	if (ptLevel->ptAct->bAct == 4)
+		return;
 	ptSanctum = DrlgGetLevel(ptLevel->ptAct, LEVEL_ACT_4_DIABLO_1);
-	pPool = ptLevel->ptAct->pMemPool;
 	sAddRoomWithPreset(sFindSouthRoom(ptLevel), 3, 852, -1, TRUE);
 	ptNew = sAddRoomWithPreset(sFindNorthRoom(ptLevel), 1, 855, -1, TRUE);
 	ptNew = sAddRoomWithPreset(ptNew, 1, 856, -1, FALSE);
@@ -1105,24 +1296,7 @@ static void __fastcall sPlaceRiverOfFlame(DRLGLEVEL *ptLevel)
 	nX = ptNew->tCoords.nSizeTileX * 2 - ptNew->tCoords.nTileX + ptSanctum->tCoords.nTileX;
 	nY = ptSanctum->tCoords.nSizeTileY - ptNew->tCoords.nTileY + ptSanctum->tCoords.nTileY;
 	sPlaceWarpRoom(ptLevel, &sgcatRiverWarps[sSeedBits(&ptLevel->tSeed, 1)], NULL);
-#line 1518
-	pptRooms = (ROOM **)D2ALLOCPOOL(pPool, ptLevel->nNumRooms * sizeof(ROOM *));
-	nRooms = ptLevel->nNumRooms;
-	ptRoom = ptLevel->ptRoomFirst;
-	for (i = 0; i < nRooms; i++)
-	{
-		pptRooms[i] = ptRoom;
-		ptRoom = ptRoom->ptLevelNext;
-	}
-	for (i = 0; i < nRooms; i++)
-	{
-		if (pptRooms[i] == ptNew)
-			continue;
-		for (j = 0; j < 8; j++)
-			sAddRoomWithPreset(pptRooms[i], j, 836, -1, FALSE);
-	}
-#line 1541
-	D2FREEPOOL(pPool, pptRooms);
+	sFillAroundRooms(ptLevel, 836, ptNew);
 	for (ptRoom = ptLevel->ptRoomFirst; ptRoom; ptRoom = ptRoom->ptLevelNext)
 	{
 		ptRoom->tCoords.nTileX += nX;
@@ -1137,6 +1311,25 @@ static void __fastcall sPlaceRiverOfFlame(DRLGLEVEL *ptLevel)
 	ptLevel->tCoords.nTileY = nMinY;
 	ptLevel->tCoords.nSizeTileX = nMaxX - nMinX;
 	ptLevel->tCoords.nSizeTileY = nMaxY - nMinY;
+}
+
+static void __fastcall sPlaceIceCaveWarps(DRLGLEVEL *ptLevel)
+{
+	int nDirection;
+
+	nDirection = sSeedBits(&ptLevel->tSeed, 3);
+	sPlaceWarpRoom(ptLevel, &sgcatIceCaveWarps[0][nDirection], &nDirection);
+	sPlaceWarpRoom(ptLevel, &sgcatIceCaveWarps[1][nDirection], &nDirection);
+	sPlaceWarpRoom(ptLevel, &sgcatIceCaveWarps[2][nDirection], &nDirection);
+	switch (ptLevel->nLevelId)
+	{
+	case 115:
+		sPlaceWarpRoom(ptLevel, &sgcatIceCaveWarps[3][nDirection], &nDirection);
+	case 113:
+	case 118:
+		sPlaceWarpRoom(ptLevel, &sgcatIceCaveWarps[4][nDirection], NULL);
+		break;
+	}
 }
 
 static void __fastcall sPlaceThemeRooms(DRLGLEVEL *ptLevel)
@@ -1276,6 +1469,15 @@ static void __fastcall sRoomsToPresets(DRLGLEVEL *ptLevel)
 			case 28:
 				nBase = 836;
 				break;
+			case 33:
+				nBase = 1002;
+				break;
+			case 34:
+				nBase = 1058;
+				break;
+			case 35:
+				nBase = 1052;
+				break;
 			default:
 				goto rooms;
 			}
@@ -1288,7 +1490,7 @@ static void __fastcall sRoomsToPresets(DRLGLEVEL *ptLevel)
 				}
 				if (!ptCycle)
 				{
-#line 1731
+#line 1919
 					ptCycle = (PTDRLGFILECYCLE)D2ALLOCPOOL(pPool, sizeof(DRLGFILECYCLE));
 					memset(ptCycle, 0, sizeof(DRLGFILECYCLE));
 					ptCycle->nDef = nDef;

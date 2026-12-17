@@ -1,28 +1,18 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DATATBLS\\DataTbls.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DATATBLS\\DataTbls.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
 #include "DataTbls.h"
 #include <stddef.h>
+#include <stdio.h>
 
-struct DATATABLES
-{
- 	PTCHARSTATSTXT	ptCharStatsTxt;
- 	PTSKILLSTXT	ptSkillsTxt;
- 	int			nNumSkills;
- 	PTANIMDATATBL	ptAnimData;
- 	PTEXPERIENCETXT	ptExperienceTxt;
- 	PTDIFFICULTYLEVELSTXT	ptDifficultyLevelsTxt;
- 	int			nNumDifficultyLevels;
-	BOOL		bCompiledTables;
-};
-typedef struct DATATABLES DATATABLES;
 DATATABLES sgtDataTables;
+BOOL gbReadBinTables = TRUE;
 
-#define MAX_SKILL_RESTRICTED_STATES		2
+#define MAX_SKILL_RESTRICTED_STATES		3
 static const int sgcnRestrictedStates[MAX_SKILL_RESTRICTED_STATES] =
 {
-	0, 0,
+	0, 139, 140,
 };
 
 void __fastcall DataTblsResolveNames(void *pRecords, int nRows, int nStride, int nKeyOffset, int nNameOffset, int nNameLength)
@@ -112,26 +102,9 @@ PTANIMDATATBL __fastcall DataTblsGetAnimData(void)
 
 static __inline int DataTblsGetRestrictedState(int nLoadedValue)
 {
-#line 501
+#line 564
 	D2ASSERT(nLoadedValue < MAX_SKILL_RESTRICTED_STATES);
 	return sgcnRestrictedStates[nLoadedValue];
-}
-
-static PTSKILLSTXT DataTblsFindSkillRow(PTSKILLSTXT ptSkills, int nRows, char *szName)
-{
-	PTSKILLSTXT ptRow;
-	DWORD j;
-
-	if (szName[0])
-	{
-		ptRow = ptSkills;
-		for (j = 0; j < (DWORD)nRows; ptRow++, j++)
-		{
-			if (!strcmp(ptRow->skill, szName))
-				return ptRow;
-		}
-	}
-	return NULL;
 }
 
 static __inline int DataTblsGetMonAnimMode(char *szAnim)
@@ -166,67 +139,454 @@ static __inline int DataTblsGetMonAnimMode(char *szAnim)
 	return nMonMode;
 }
 
-static void __fastcall DataTblsLoadSkills(HD2ARCHIVE hArchive);
+PTDIFFICULTYLEVELSTXT __stdcall DataTblsGetDifficultyLevel(int nDifficultyLevel)
+{
+#line 812
+	D2ASSERT(nDifficultyLevel < sgtDataTables.nNumDifficultyLevels && nDifficultyLevel >= 0);
+	return &sgtDataTables.ptDifficultyLevelsTxt[nDifficultyLevel];
+}
 
-static void __fastcall DataTblsLoadCharStats(HD2ARCHIVE hArchive)
+void __stdcall DataTblsNothing(DWORD dwUnused1, DWORD dwUnused2, DWORD dwUnused3, DWORD dwUnused4)
+{
+}
+
+void __stdcall DataTblsWriteBinFile(const char *pszName, void *pRecords, int nSize, int nRows)
+{
+	char szPath[MAX_PATH];
+	FILE *ptFile;
+
+	wsprintfA(szPath, "%s\\%s", "DATA\\GLOBAL\\EXCEL", pszName);
+	ptFile = fopen(szPath, "wb");
+	if (ptFile)
+	{
+		fwrite(&nRows, sizeof(nRows), 1, ptFile);
+		fwrite(pRecords, nSize, 1, ptFile);
+		fclose(ptFile);
+	}
+}
+
+void * __stdcall DataTblsLoadExcelFile(HD2ARCHIVE hArchive, const char *pszName, const char *pszExt, int *pnSize)
+{
+	char szPath[MAX_PATH];
+
+	wsprintfA(szPath, "%s\\%s%s", "DATA\\GLOBAL\\EXCEL", pszName, pszExt);
+#line 838
+	return ArchiveAllocBufferAndRead(hArchive, szPath, (DWORD *)pnSize, D2_THIS_FILE, __LINE__);
+}
+
+void * __stdcall DataTblsAllocAndTokenize(HD2ARCHIVE hArchive, char *pszName, void *pDescriptors, int *pnRows, int nStride)
+{
+	int nSize = 0;
+	BYTE *pbData;
+	void *hExcel;
+	int nRows;
+	int nByteSize;
+	void *pRecords;
+	char szBinName[256];
+
+	if (sgtDataTables.bCompileTables)
+	{
+		if (_stricmp(pszName, "leveldefs") == 0)
+			pbData = (BYTE *)DataTblsLoadExcelFile(hArchive, "levels", ".txt", &nSize);
+		else
+			pbData = (BYTE *)DataTblsLoadExcelFile(hArchive, pszName, ".txt", &nSize);
+#line 973
+		D2ASSERT(pbData);
+		hExcel = FogExcelOpen(pbData, nSize);
+		nRows = (int)FogExcelGetRowCount(hExcel);
+		nByteSize = nRows * nStride;
+#line 980
+		pRecords = D2ALLOCPOOL(NULL, nByteSize);
+		memset(pRecords, 0, nByteSize);
+		FogExcelReadRecords(hExcel, pDescriptors, pRecords, nRows, nStride);
+		FogExcelClose(hExcel);
+		strcpy(szBinName, pszName);
+		strcat(szBinName, ".bin");
+		DataTblsWriteBinFile(szBinName, pRecords, nByteSize, nRows);
+#line 990
+		D2FREEPOOL(NULL, pRecords);
+	}
+	if (gbReadBinTables)
+		pbData = (BYTE *)DataTblsLoadExcelFile(hArchive, pszName, ".bin", &nSize);
+	else if (_stricmp(pszName, "leveldefs") == 0)
+		pbData = (BYTE *)DataTblsLoadExcelFile(hArchive, "levels", ".txt", &nSize);
+	else
+		pbData = (BYTE *)DataTblsLoadExcelFile(hArchive, pszName, ".txt", &nSize);
+#line 1006
+	D2ASSERT(pbData);
+	if (gbReadBinTables)
+	{
+		nRows = *(int *)pbData;
+		pRecords = pbData + 4;
+	}
+	else
+	{
+		hExcel = FogExcelOpen(pbData, nSize);
+		nRows = (int)FogExcelGetRowCount(hExcel);
+		nByteSize = nRows * nStride;
+#line 1030
+		pRecords = D2ALLOCPOOL(NULL, nByteSize);
+		memset(pRecords, 0, nByteSize);
+		FogExcelReadRecords(hExcel, pDescriptors, pRecords, nRows, nStride);
+		FogExcelClose(hExcel);
+	}
+	if (pnRows)
+		*pnRows = nRows;
+	return pRecords;
+}
+
+void __stdcall DataTblsSetReady(BOOL bReady)
+{
+	sgtDataTables.bCompileTables = !bReady;
+}
+
+void __stdcall DataTblsFreeBlock(void *pbBuffer)
+{
+	BYTE *pbData;
+
+	if (pbBuffer)
+	{
+		if (gbReadBinTables)
+		{
+			pbData = (BYTE *)pbBuffer - 4;
+#line 1065
+			D2FREEPOOL(NULL, pbData);
+		}
+		else
+#line 1067
+			D2FREEPOOL(NULL, pbBuffer);
+	}
+}
+
+void __fastcall DataTblsLoadCodeTables(HD2ARCHIVE hArchive);
+void __fastcall DataTblsLoadCharStats(HD2ARCHIVE hArchive);
+void __fastcall DataTblsLoadSkills(HD2ARCHIVE hArchive);
+
+static void __fastcall DataTblsFreeCodeTables(void)
+{
+	DataTblsFreeBlock(sgtDataTables.ptPlayerClassTxt);
+	FogExcelIndexFree(sgtDataTables.ptPlayerClassIndex);
+	DataTblsFreeBlock(sgtDataTables.ptBodyLocsTxt);
+	FogExcelIndexFree(sgtDataTables.ptBodyLocsIndex);
+	DataTblsFreeBlock(sgtDataTables.ptStorePageTxt);
+	FogExcelIndexFree(sgtDataTables.ptStorePageIndex);
+	DataTblsFreeBlock(sgtDataTables.ptElemTypesTxt);
+	FogExcelIndexFree(sgtDataTables.ptElemTypesIndex);
+	DataTblsFreeBlock(sgtDataTables.ptHitClassTxt);
+	FogExcelIndexFree(sgtDataTables.ptHitClassIndex);
+	DataTblsFreeBlock(sgtDataTables.ptPropertiesTxt);
+	FogExcelIndexFree(sgtDataTables.ptPropertiesIndex);
+	DataTblsFreeBlock(sgtDataTables.ptCubeModTxt);
+	FogExcelIndexFree(sgtDataTables.ptCubeModIndex);
+	DataTblsFreeBlock(sgtDataTables.ptColorsTxt);
+	FogExcelIndexFree(sgtDataTables.ptColorsIndex);
+	DataTblsFreeBlock(sgtDataTables.ptHireDescTxt);
+	FogExcelIndexFree(sgtDataTables.ptHireDescIndex);
+	DataTblsFreeBlock(sgtDataTables.ptStatesTxt);
+	FogExcelIndexFree(sgtDataTables.ptStatesIndex);
+}
+
+void __stdcall DataTblsFreeAll(void)
+{
+	DataTblsFreeCodeTables();
+	DataTblsFreeBlock(sgtDataTables.ptCharStatsTxt);
+	MissileTblsFree();
+	OverlayTblsFree();
+	DataTblsFreeBlock(sgtDataTables.ptSkillsTxt);
+	FogExcelIndexFree(sgtDataTables.ptSkillsIndex);
+	ItemTblsFreeItemStatCost();
+	ItemTblsFreeItems();
+	ItemTblsFreeMagicAffixes();
+	ItemTblsFreeRareAffixes();
+	ItemTblsFreeUniqueItems();
+	ItemTblsFreeSetItems();
+	ItemTblsFreeQualityItems();
+	ItemTblsFreeLowQualityItems();
+	ItemTblsFreeGems();
+	ItemTblsFreeBooks();
+	ItemTblsFreeItemRatio();
+	ItemTblsFreeGamble();
+	ItemTblsFreeItemTypes();
+	TokTblsFree();
+	DataTblsFreeBlock(sgtDataTables.ptExperienceTxt);
+	AnimTblsFree(sgtDataTables.ptAnimData);
+	MonsterTblsFreeMonStats();
+	LvlTblsFreeLevels();
+	LvlTblsFreeLevelDefs();
+	LvlTblsFreeLvlTypes();
+	LvlTblsFreeLvlPrest();
+	LvlTblsFreeLvlWarp();
+	LvlTblsFreeLvlMaze();
+	LvlTblsFreeLvlTypeFiles();
+	LvlTblsFreeLvlSub();
+	LvlTblsFreeAutomap();
+	ObjTblsFreeObjects();
+	ObjTblsFreeObjGroup();
+	ObjTblsFreeShrines();
+	InvTblsFree();
+	FieldTblsFree();
+	BeltTblsFree();
+	MonsterTblsFreeTreasureClass();
+	MonsterTblsFreeMonItemPercent();
+	ArenaFreeArena();
+	HoradricCubeFree();
+	ArenaFreeCharTemplate();
+	TokTblsFreeNothing();
+	DataTblsFreeBlock(sgtDataTables.ptDifficultyLevelsTxt);
+	MonsterTblsFreeHirelings();
+	MonsterTblsFreeNpcs();
+}
+
+void __stdcall DataTblsLoadAll(HD2ARCHIVE hArchive, DWORD dwLoadFiles, DWORD dwLoadSubFiles)
+{
+	DataTblsLoadCodeTables(hArchive);
+	ItemTblsLoadItemTypes(hArchive);
+	ItemTblsLoadItemStatCost(hArchive);
+	DataTblsLoadCharStats(hArchive);
+	DataTblsLoadSkills(hArchive);
+	MissileTblsLoad(hArchive);
+	OverlayTblsLoad(hArchive);
+	ArenaLoadArena(hArchive);
+	ArenaLoadCharTemplate(hArchive);
+	ItemTblsLoadItems(hArchive);
+	ItemTblsLoadMagicAffixes(hArchive);
+	ItemTblsLoadRareAffixes(hArchive);
+	ItemTblsLoadUniqueItems(hArchive);
+	ItemTblsLoadSetItems(hArchive);
+	ItemTblsLoadGems(hArchive);
+	ItemTblsLoadBooks(hArchive);
+	ItemTblsLoadQualityItems(hArchive);
+	ItemTblsLoadLowQualityItems(hArchive);
+	ItemTblsLoadRunes(hArchive);
+	ItemTblsLoadItemRatio(hArchive);
+	ItemTblsLoadGamble(hArchive);
+	TokTblsLoadPlrTypeModes(hArchive);
+	TokTblsLoadMonTypeModes(hArchive);
+	TokTblsLoadObjTypeModes(hArchive);
+	TokTblsLoadComposit(hArchive);
+	TokTblsLoadArmType(hArchive);
+	{
+		EXCELCOLDESC tDesc[] =
+		{
+			{ "Amazon", EXCEL_TYPE_DWORD, 0, offsetof(EXPERIENCETXT, Amazon), NULL },
+			{ "Sorceress", EXCEL_TYPE_DWORD, 0, offsetof(EXPERIENCETXT, Sorceress), NULL },
+			{ "Necromancer", EXCEL_TYPE_DWORD, 0, offsetof(EXPERIENCETXT, Necromancer), NULL },
+			{ "Paladin", EXCEL_TYPE_DWORD, 0, offsetof(EXPERIENCETXT, Paladin), NULL },
+			{ "Barbarian", EXCEL_TYPE_DWORD, 0, offsetof(EXPERIENCETXT, Barbarian), NULL },
+			{ "Druid", EXCEL_TYPE_DWORD, 0, offsetof(EXPERIENCETXT, Druid), NULL },
+			{ "Assassin", EXCEL_TYPE_DWORD, 0, offsetof(EXPERIENCETXT, Assassin), NULL },
+			{ "end", EXCEL_TYPE_END, 0, 0, NULL },
+		};
+
+		sgtDataTables.ptExperienceTxt = (PTEXPERIENCETXT)DataTblsAllocAndTokenize(hArchive, "experience", tDesc, NULL, sizeof(EXPERIENCETXT));
+	}
+	sgtDataTables.ptAnimData = AnimTblsLoad(hArchive);
+	LvlTblsLoadLevels(hArchive);
+	LvlTblsLoadLevelDefs(hArchive);
+	LvlTblsLoadLvlTypes(hArchive);
+	if (dwLoadFiles)
+		LvlTblsLoadLvlTypeFiles(hArchive);
+	LvlTblsLoadLvlPrest(hArchive, dwLoadFiles);
+	LvlTblsLoadLvlWarp(hArchive);
+	LvlTblsLoadLvlMaze(hArchive);
+	LvlTblsLoadLvlSub(hArchive, dwLoadFiles, dwLoadSubFiles);
+	LvlTblsLoadAutomap(hArchive);
+	ObjTblsLoadObjects(hArchive);
+	ObjTblsLoadObjGroup(hArchive);
+	ObjTblsLoadShrines(hArchive);
+	InvTblsLoad(hArchive);
+	FieldTblsLoadFile(hArchive);
+	BeltTblsLoad(hArchive);
+	MonsterTblsLoadUniqueNames(hArchive, "uniquetitle", 0);
+	MonsterTblsLoadUniqueNames(hArchive, "uniqueprefix", 1);
+	MonsterTblsLoadUniqueNames(hArchive, "uniquesuffix", 2);
+	MonsterTblsLoadUniqueNames(hArchive, "uniqueappellation", 3);
+	MonsterTblsLoadTreasureClass(hArchive);
+	MonsterTblsLoadMonStats(hArchive);
+	MonsterTblsLoadMonItemPercent(hArchive);
+	MonsterTblsLoadSuperUniques(hArchive);
+	TokTblsLoadNothing(hArchive);
+	HoradricCubeLoad(hArchive);
+	{
+		EXCELCOLDESC tDesc[] =
+		{
+			{ "ResistPenalty", EXCEL_TYPE_DWORD, 0, offsetof(DIFFICULTYLEVELSTXT, ResistPenalty), NULL },
+			{ "DeathExpPenalty", EXCEL_TYPE_DWORD, 0, offsetof(DIFFICULTYLEVELSTXT, DeathExpPenalty), NULL },
+			{ "UberCodeOddsNormal", EXCEL_TYPE_DWORD, 0, offsetof(DIFFICULTYLEVELSTXT, UberCodeOddsNormal), NULL },
+			{ "UberCodeOddsGood", EXCEL_TYPE_DWORD, 0, offsetof(DIFFICULTYLEVELSTXT, UberCodeOddsGood), NULL },
+			{ "UltraCodeOddsNormal", EXCEL_TYPE_DWORD, 0, offsetof(DIFFICULTYLEVELSTXT, UltraCodeOddsNormal), NULL },
+			{ "UltraCodeOddsGood", EXCEL_TYPE_DWORD, 0, offsetof(DIFFICULTYLEVELSTXT, UltraCodeOddsGood), NULL },
+			{ "LifeStealDivisor", EXCEL_TYPE_DWORD, 0, offsetof(DIFFICULTYLEVELSTXT, LifeStealDivisor), NULL },
+			{ "ManaStealDivisor", EXCEL_TYPE_DWORD, 0, offsetof(DIFFICULTYLEVELSTXT, ManaStealDivisor), NULL },
+			{ "MonsterSkillBonus", EXCEL_TYPE_DWORD, 0, offsetof(DIFFICULTYLEVELSTXT, MonsterSkillBonus), NULL },
+			{ "MonsterFreezeDivisor", EXCEL_TYPE_DWORD, 0, offsetof(DIFFICULTYLEVELSTXT, MonsterFreezeDivisor), NULL },
+			{ "MonsterColdDivisor", EXCEL_TYPE_DWORD, 0, offsetof(DIFFICULTYLEVELSTXT, MonsterColdDivisor), NULL },
+			{ "AiCurseDivisor", EXCEL_TYPE_DWORD, 0, offsetof(DIFFICULTYLEVELSTXT, AiCurseDivisor), NULL },
+			{ "ExtraUniqueMonsters", EXCEL_TYPE_DWORD, 0, offsetof(DIFFICULTYLEVELSTXT, ExtraUniqueMonsters), NULL },
+			{ "end", EXCEL_TYPE_END, 0, 0, NULL },
+		};
+
+		sgtDataTables.ptDifficultyLevelsTxt = (PTDIFFICULTYLEVELSTXT)DataTblsAllocAndTokenize(hArchive, "difficultylevels", tDesc, &sgtDataTables.nNumDifficultyLevels, sizeof(DIFFICULTYLEVELSTXT));
+#line 804
+		D2ASSERT(sgtDataTables.nNumDifficultyLevels == NUM_DIFFICULTY_LEVELS);
+	}
+	MonsterTblsLoadHirelings(hArchive);
+	MonsterTblsLoadNpcs(hArchive);
+}
+
+void __fastcall DataTblsLoadCodeTables(HD2ARCHIVE hArchive)
+{
+	int nRows;
+
+	EXCELCOLDESC tPlayerClassDesc[] =
+	{
+		{ "code", EXCEL_TYPE_ADDCODE, 0, offsetof(CODETXT, code), &sgtDataTables.ptPlayerClassIndex },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
+	};
+	sgtDataTables.ptPlayerClassIndex = FogExcelIndexCreate();
+	sgtDataTables.ptPlayerClassTxt = (PTCODETXT)DataTblsAllocAndTokenize(hArchive, "playerclass", tPlayerClassDesc, &nRows, sizeof(CODETXT));
+
+	EXCELCOLDESC tBodyLocsDesc[] =
+	{
+		{ "code", EXCEL_TYPE_ADDCODE, 0, offsetof(CODETXT, code), &sgtDataTables.ptBodyLocsIndex },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
+	};
+	sgtDataTables.ptBodyLocsIndex = FogExcelIndexCreate();
+	sgtDataTables.ptBodyLocsTxt = (PTCODETXT)DataTblsAllocAndTokenize(hArchive, "bodylocs", tBodyLocsDesc, &nRows, sizeof(CODETXT));
+
+	EXCELCOLDESC tStorePageDesc[] =
+	{
+		{ "code", EXCEL_TYPE_ADDCODE, 0, offsetof(CODETXT, code), &sgtDataTables.ptStorePageIndex },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
+	};
+	sgtDataTables.ptStorePageIndex = FogExcelIndexCreate();
+	sgtDataTables.ptStorePageTxt = (PTCODETXT)DataTblsAllocAndTokenize(hArchive, "storepage", tStorePageDesc, &nRows, sizeof(CODETXT));
+
+	EXCELCOLDESC tElemTypesDesc[] =
+	{
+		{ "code", EXCEL_TYPE_ADDCODE, 0, offsetof(CODETXT, code), &sgtDataTables.ptElemTypesIndex },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
+	};
+	sgtDataTables.ptElemTypesIndex = FogExcelIndexCreate();
+	sgtDataTables.ptElemTypesTxt = (PTCODETXT)DataTblsAllocAndTokenize(hArchive, "elemtypes", tElemTypesDesc, &nRows, sizeof(CODETXT));
+
+	EXCELCOLDESC tHitClassDesc[] =
+	{
+		{ "code", EXCEL_TYPE_ADDCODE, 0, offsetof(CODETXT, code), &sgtDataTables.ptHitClassIndex },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
+	};
+	sgtDataTables.ptHitClassIndex = FogExcelIndexCreate();
+	sgtDataTables.ptHitClassTxt = (PTCODETXT)DataTblsAllocAndTokenize(hArchive, "hitclass", tHitClassDesc, &nRows, sizeof(CODETXT));
+
+	EXCELCOLDESC tPropertiesDesc[] =
+	{
+		{ "code", EXCEL_TYPE_ADDNAME, 0, offsetof(NAMETXT, name), &sgtDataTables.ptPropertiesIndex },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
+	};
+	sgtDataTables.ptPropertiesIndex = FogExcelIndexCreate();
+	sgtDataTables.ptPropertiesTxt = (PTNAMETXT)DataTblsAllocAndTokenize(hArchive, "properties", tPropertiesDesc, &nRows, sizeof(NAMETXT));
+
+	EXCELCOLDESC tCubeTypeDesc[] =
+	{
+		{ "code", EXCEL_TYPE_ADDCODE, 0, offsetof(CODETXT, code), &sgtDataTables.ptCubeTypeIndex },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
+	};
+	sgtDataTables.ptCubeTypeIndex = FogExcelIndexCreate();
+	sgtDataTables.ptCubeTypeTxt = (PTCODETXT)DataTblsAllocAndTokenize(hArchive, "cubetype", tCubeTypeDesc, &nRows, sizeof(CODETXT));
+
+	EXCELCOLDESC tCubeModDesc[] =
+	{
+		{ "code", EXCEL_TYPE_ADDCODE, 0, offsetof(CODETXT, code), &sgtDataTables.ptCubeModIndex },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
+	};
+	sgtDataTables.ptCubeModIndex = FogExcelIndexCreate();
+	sgtDataTables.ptCubeModTxt = (PTCODETXT)DataTblsAllocAndTokenize(hArchive, "cubemod", tCubeModDesc, &nRows, sizeof(CODETXT));
+
+	EXCELCOLDESC tColorsDesc[] =
+	{
+		{ "code", EXCEL_TYPE_ADDCODE, 0, offsetof(CODETXT, code), &sgtDataTables.ptColorsIndex },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
+	};
+	sgtDataTables.ptColorsIndex = FogExcelIndexCreate();
+	sgtDataTables.ptColorsTxt = (PTCODETXT)DataTblsAllocAndTokenize(hArchive, "colors", tColorsDesc, &nRows, sizeof(CODETXT));
+
+	EXCELCOLDESC tHireDescDesc[] =
+	{
+		{ "code", EXCEL_TYPE_ADDCODE, 0, offsetof(CODETXT, code), &sgtDataTables.ptHireDescIndex },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
+	};
+	sgtDataTables.ptHireDescIndex = FogExcelIndexCreate();
+	sgtDataTables.ptHireDescTxt = (PTCODETXT)DataTblsAllocAndTokenize(hArchive, "hiredesc", tHireDescDesc, &nRows, sizeof(CODETXT));
+
+	EXCELCOLDESC tStatesDesc[] =
+	{
+		{ "state", EXCEL_TYPE_ADDNAME, 0, offsetof(NAMETXT, name), &sgtDataTables.ptStatesIndex },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
+	};
+	sgtDataTables.ptStatesIndex = FogExcelIndexCreate();
+	sgtDataTables.ptStatesTxt = (PTNAMETXT)DataTblsAllocAndTokenize(hArchive, "states", tStatesDesc, &nRows, sizeof(NAMETXT));
+}
+
+void __fastcall DataTblsLoadCharStats(HD2ARCHIVE hArchive)
 {
 	EXCELCOLDESC tCharStatsDesc[] =
 	{
-		{ "class", EXCEL_TYPE_STRING, 15, offsetof(CHARSTATSTXT, Class) },
-		{ "str", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, str) },
-		{ "dex", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, dex) },
-		{ "vit", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, vit) },
-		{ "int", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, Int) },
-		{ "hpadd", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, hpadd) },
-		{ "PercentStr", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, PercentStr) },
-		{ "PercentDex", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, PercentDex) },
-		{ "PercentVit", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, PercentVit) },
-		{ "PercentInt", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, PercentInt) },
-		{ "ManaRegen", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, ManaRegen) },
-		{ "ToHitFactor", EXCEL_TYPE_DWORD, 0, offsetof(CHARSTATSTXT, ToHitFactor) },
-		{ "WalkVelocity", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, WalkVelocity) },
-		{ "RunVelocity", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, RunVelocity) },
-		{ "RunDrain", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, RunDrain) },
-		{ "LifePerLevel", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, LifePerLevel) },
-		{ "StaminaPerLevel", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, StaminaPerLevel) },
-		{ "ManaPerLevel", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, ManaPerLevel) },
-		{ "LifePerVitality", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, LifePerVitality) },
-		{ "StaminaPerVitality", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, StaminaPerVitality) },
-		{ "ManaPerMagic", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, ManaPerMagic) },
-		{ "BlockFactor", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, BlockFactor) },
-		{ "StartSkill", EXCEL_TYPE_DWORD, 0, offsetof(CHARSTATSTXT, StartSkill) },
-		{ "basewclass", EXCEL_TYPE_CODE, 0, offsetof(CHARSTATSTXT, basewclass) },
-		{ "item1loc", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, item1loc) },
-		{ "item2loc", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, item2loc) },
-		{ "item3loc", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, item3loc) },
-		{ "item4loc", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, item4loc) },
-		{ "item5loc", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, item5loc) },
-		{ "item6loc", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, item6loc) },
-		{ "item7loc", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, item7loc) },
-		{ "item8loc", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, item8loc) },
-		{ "item9loc", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, item9loc) },
-		{ "item10loc", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, item10loc) },
-		{ "item1", EXCEL_TYPE_CODE, 0, offsetof(CHARSTATSTXT, item1) },
-		{ "item1count", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, item1count) },
-		{ "item2", EXCEL_TYPE_CODE, 0, offsetof(CHARSTATSTXT, item2) },
-		{ "item2count", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, item2count) },
-		{ "item3", EXCEL_TYPE_CODE, 0, offsetof(CHARSTATSTXT, item3) },
-		{ "item3count", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, item3count) },
-		{ "item4", EXCEL_TYPE_CODE, 0, offsetof(CHARSTATSTXT, item4) },
-		{ "item4count", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, item4count) },
-		{ "item5", EXCEL_TYPE_CODE, 0, offsetof(CHARSTATSTXT, item5) },
-		{ "item5count", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, item5count) },
-		{ "item6", EXCEL_TYPE_CODE, 0, offsetof(CHARSTATSTXT, item6) },
-		{ "item6count", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, item6count) },
-		{ "item7", EXCEL_TYPE_CODE, 0, offsetof(CHARSTATSTXT, item7) },
-		{ "item7count", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, item7count) },
-		{ "item8", EXCEL_TYPE_CODE, 0, offsetof(CHARSTATSTXT, item8) },
-		{ "item8count", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, item8count) },
-		{ "item9", EXCEL_TYPE_CODE, 0, offsetof(CHARSTATSTXT, item9) },
-		{ "item9count", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, item9count) },
-		{ "item10", EXCEL_TYPE_CODE, 0, offsetof(CHARSTATSTXT, item10) },
-		{ "item10count", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, item10count) },
-		{ "end", EXCEL_TYPE_END, 0, 0 },
+		{ "class", EXCEL_TYPE_STRING, 15, offsetof(CHARSTATSTXT, Class), NULL },
+		{ "str", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, str), NULL },
+		{ "dex", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, dex), NULL },
+		{ "vit", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, vit), NULL },
+		{ "int", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, Int), NULL },
+		{ "stamina", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, stamina), NULL },
+		{ "hpadd", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, hpadd), NULL },
+		{ "PercentStr", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, PercentStr), NULL },
+		{ "PercentDex", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, PercentDex), NULL },
+		{ "PercentVit", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, PercentVit), NULL },
+		{ "PercentInt", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, PercentInt), NULL },
+		{ "ManaRegen", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, ManaRegen), NULL },
+		{ "ToHitFactor", EXCEL_TYPE_DWORD, 0, offsetof(CHARSTATSTXT, ToHitFactor), NULL },
+		{ "WalkVelocity", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, WalkVelocity), NULL },
+		{ "RunVelocity", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, RunVelocity), NULL },
+		{ "RunDrain", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, RunDrain), NULL },
+		{ "LifePerLevel", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, LifePerLevel), NULL },
+		{ "StaminaPerLevel", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, StaminaPerLevel), NULL },
+		{ "ManaPerLevel", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, ManaPerLevel), NULL },
+		{ "LifePerVitality", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, LifePerVitality), NULL },
+		{ "StaminaPerVitality", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, StaminaPerVitality), NULL },
+		{ "ManaPerMagic", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, ManaPerMagic), NULL },
+		{ "BlockFactor", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, BlockFactor), NULL },
+		{ "StartSkill", EXCEL_TYPE_DWORD, 0, offsetof(CHARSTATSTXT, StartSkill), NULL },
+		{ "basewclass", EXCEL_TYPE_CODE, 0, offsetof(CHARSTATSTXT, basewclass), NULL },
+		{ "item1loc", EXCEL_TYPE_CODETOBYTE, 0, offsetof(CHARSTATSTXT, item1loc), &sgtDataTables.ptBodyLocsIndex },
+		{ "item2loc", EXCEL_TYPE_CODETOBYTE, 0, offsetof(CHARSTATSTXT, item2loc), &sgtDataTables.ptBodyLocsIndex },
+		{ "item3loc", EXCEL_TYPE_CODETOBYTE, 0, offsetof(CHARSTATSTXT, item3loc), &sgtDataTables.ptBodyLocsIndex },
+		{ "item4loc", EXCEL_TYPE_CODETOBYTE, 0, offsetof(CHARSTATSTXT, item4loc), &sgtDataTables.ptBodyLocsIndex },
+		{ "item5loc", EXCEL_TYPE_CODETOBYTE, 0, offsetof(CHARSTATSTXT, item5loc), &sgtDataTables.ptBodyLocsIndex },
+		{ "item6loc", EXCEL_TYPE_CODETOBYTE, 0, offsetof(CHARSTATSTXT, item6loc), &sgtDataTables.ptBodyLocsIndex },
+		{ "item7loc", EXCEL_TYPE_CODETOBYTE, 0, offsetof(CHARSTATSTXT, item7loc), &sgtDataTables.ptBodyLocsIndex },
+		{ "item8loc", EXCEL_TYPE_CODETOBYTE, 0, offsetof(CHARSTATSTXT, item8loc), &sgtDataTables.ptBodyLocsIndex },
+		{ "item9loc", EXCEL_TYPE_CODETOBYTE, 0, offsetof(CHARSTATSTXT, item9loc), &sgtDataTables.ptBodyLocsIndex },
+		{ "item10loc", EXCEL_TYPE_CODETOBYTE, 0, offsetof(CHARSTATSTXT, item10loc), &sgtDataTables.ptBodyLocsIndex },
+		{ "item1", EXCEL_TYPE_CODE, 0, offsetof(CHARSTATSTXT, item1), NULL },
+		{ "item1count", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, item1count), NULL },
+		{ "item2", EXCEL_TYPE_CODE, 0, offsetof(CHARSTATSTXT, item2), NULL },
+		{ "item2count", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, item2count), NULL },
+		{ "item3", EXCEL_TYPE_CODE, 0, offsetof(CHARSTATSTXT, item3), NULL },
+		{ "item3count", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, item3count), NULL },
+		{ "item4", EXCEL_TYPE_CODE, 0, offsetof(CHARSTATSTXT, item4), NULL },
+		{ "item4count", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, item4count), NULL },
+		{ "item5", EXCEL_TYPE_CODE, 0, offsetof(CHARSTATSTXT, item5), NULL },
+		{ "item5count", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, item5count), NULL },
+		{ "item6", EXCEL_TYPE_CODE, 0, offsetof(CHARSTATSTXT, item6), NULL },
+		{ "item6count", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, item6count), NULL },
+		{ "item7", EXCEL_TYPE_CODE, 0, offsetof(CHARSTATSTXT, item7), NULL },
+		{ "item7count", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, item7count), NULL },
+		{ "item8", EXCEL_TYPE_CODE, 0, offsetof(CHARSTATSTXT, item8), NULL },
+		{ "item8count", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, item8count), NULL },
+		{ "item9", EXCEL_TYPE_CODE, 0, offsetof(CHARSTATSTXT, item9), NULL },
+		{ "item9count", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, item9count), NULL },
+		{ "item10", EXCEL_TYPE_CODE, 0, offsetof(CHARSTATSTXT, item10), NULL },
+		{ "item10count", EXCEL_TYPE_BYTE, 0, offsetof(CHARSTATSTXT, item10count), NULL },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
 	int nRows;
 
@@ -234,16 +594,24 @@ static void __fastcall DataTblsLoadCharStats(HD2ARCHIVE hArchive)
 	DataTblsResolveNames(sgtDataTables.ptCharStatsTxt, nRows, sizeof(CHARSTATSTXT), offsetof(CHARSTATSTXT, Class), offsetof(CHARSTATSTXT, wszClassName), 16);
 }
 
-static void __fastcall DataTblsLoadSkills(HD2ARCHIVE hArchive)
+void __fastcall DataTblsLoadSkills(HD2ARCHIVE hArchive)
 {
 	EXCELCOLDESC tDesc[] =
 	{
-		{ "skill", EXCEL_TYPE_STRING, 30, offsetof(SKILLSTXT, skill), NULL },
-		{ "charclass", EXCEL_TYPE_STRING, 30, offsetof(SKILLSTXT, charclass), NULL },
-		{ "reqskill1", EXCEL_TYPE_STRING, 30, offsetof(SKILLSTXT, reqskill1), NULL },
-		{ "reqskill2", EXCEL_TYPE_STRING, 30, offsetof(SKILLSTXT, reqskill2), NULL },
-		{ "reqskill3", EXCEL_TYPE_STRING, 30, offsetof(SKILLSTXT, reqskill3), NULL },
-		{ "EType", EXCEL_TYPE_BYTE, 0, offsetof(SKILLSTXT, EType), NULL },
+		{ "skill", EXCEL_TYPE_ADDNAME, 0, offsetof(SKILLSTXT, skill), &sgtDataTables.ptSkillsIndex },
+		{ "charclass", EXCEL_TYPE_CODETOBYTE, 0, offsetof(SKILLSTXT, charclass), &sgtDataTables.ptPlayerClassIndex },
+		{ "monster", EXCEL_TYPE_DWORD, 0, offsetof(SKILLSTXT, monster), NULL },
+		{ "enhanceable", EXCEL_TYPE_DWORD, 0, offsetof(SKILLSTXT, enhanceable), NULL },
+		{ "itemeffect", EXCEL_TYPE_DWORD, 0, offsetof(SKILLSTXT, itemeffect), NULL },
+		{ "reqskill1", EXCEL_TYPE_NAMETODWORD, 0, offsetof(SKILLSTXT, reqskill1), &sgtDataTables.ptSkillsIndex },
+		{ "reqskill2", EXCEL_TYPE_NAMETODWORD, 0, offsetof(SKILLSTXT, reqskill2), &sgtDataTables.ptSkillsIndex },
+		{ "reqskill3", EXCEL_TYPE_NAMETODWORD, 0, offsetof(SKILLSTXT, reqskill3), &sgtDataTables.ptSkillsIndex },
+		{ "EType", EXCEL_TYPE_CODETOBYTE, 0, offsetof(SKILLSTXT, EType), &sgtDataTables.ptElemTypesIndex },
+		{ "isaura", EXCEL_TYPE_BYTE, 0, offsetof(SKILLSTXT, isaura), NULL },
+		{ "cost mult", EXCEL_TYPE_DWORD, 0, offsetof(SKILLSTXT, cost_mult), NULL },
+		{ "cost add", EXCEL_TYPE_DWORD, 0, offsetof(SKILLSTXT, cost_add), NULL },
+		{ "caster state", EXCEL_TYPE_NAMETODWORD, 0, offsetof(SKILLSTXT, caster_state), &sgtDataTables.ptStatesIndex },
+		{ "victim state", EXCEL_TYPE_NAMETODWORD, 0, offsetof(SKILLSTXT, victim_state), &sgtDataTables.ptStatesIndex },
 		{ "ClassReq", EXCEL_TYPE_DWORD, 0, offsetof(SKILLSTXT, ClassReq), NULL },
 		{ "AttackRank", EXCEL_TYPE_BYTE, 0, offsetof(SKILLSTXT, AttackRank), NULL },
 		{ "itemclass1", EXCEL_TYPE_CODE, 0, offsetof(SKILLSTXT, itemclass[0]), NULL },
@@ -276,6 +644,7 @@ static void __fastcall DataTblsLoadSkills(HD2ARCHIVE hArchive)
 		{ "state1", EXCEL_TYPE_DWORD, 0, offsetof(SKILLSTXT, state1), NULL },
 		{ "state2", EXCEL_TYPE_DWORD, 0, offsetof(SKILLSTXT, state2), NULL },
 		{ "state3", EXCEL_TYPE_DWORD, 0, offsetof(SKILLSTXT, state3), NULL },
+		{ "Delay", EXCEL_TYPE_DWORD, 0, offsetof(SKILLSTXT, Delay), NULL },
 		{ "skillpage", EXCEL_TYPE_BYTE, 0, offsetof(SKILLSTXT, skillpage), NULL },
 		{ "skillrow", EXCEL_TYPE_BYTE, 0, offsetof(SKILLSTXT, skillrow), NULL },
 		{ "skillcolumn", EXCEL_TYPE_BYTE, 0, offsetof(SKILLSTXT, skillcolumn), NULL },
@@ -287,6 +656,7 @@ static void __fastcall DataTblsLoadSkills(HD2ARCHIVE hArchive)
 		{ "Interrupt", EXCEL_TYPE_BYTE, 0, offsetof(SKILLSTXT, Interrupt), NULL },
 		{ "InTown", EXCEL_TYPE_BYTE, 0, offsetof(SKILLSTXT, InTown), NULL },
 		{ "Periodic", EXCEL_TYPE_BYTE, 0, offsetof(SKILLSTXT, Periodic), NULL },
+		{ "Finishing", EXCEL_TYPE_BYTE, 0, offsetof(SKILLSTXT, Finishing), NULL },
 		{ "Passive", EXCEL_TYPE_BYTE, 0, offsetof(SKILLSTXT, Passive), NULL },
 		{ "Param1", EXCEL_TYPE_DWORD, 0, offsetof(SKILLSTXT, Param[0]), NULL },
 		{ "Param2", EXCEL_TYPE_DWORD, 0, offsetof(SKILLSTXT, Param[1]), NULL },
@@ -303,37 +673,45 @@ static void __fastcall DataTblsLoadSkills(HD2ARCHIVE hArchive)
 		{ "SrcDam", EXCEL_TYPE_BYTE, 0, offsetof(SKILLSTXT, SrcDam), NULL },
 		{ "MinDam", EXCEL_TYPE_DWORD, 0, offsetof(SKILLSTXT, MinDam), NULL },
 		{ "MaxDam", EXCEL_TYPE_DWORD, 0, offsetof(SKILLSTXT, MaxDam), NULL },
-		{ "LevDam", EXCEL_TYPE_DWORD, 0, offsetof(SKILLSTXT, LevDam), NULL },
+		{ "LevDam1", EXCEL_TYPE_DWORD, 0, offsetof(SKILLSTXT, LevDam[0]), NULL },
+		{ "LevDam2", EXCEL_TYPE_DWORD, 0, offsetof(SKILLSTXT, LevDam[1]), NULL },
+		{ "LevDam3", EXCEL_TYPE_DWORD, 0, offsetof(SKILLSTXT, LevDam[2]), NULL },
 		{ "EMin", EXCEL_TYPE_DWORD, 0, offsetof(SKILLSTXT, EMin), NULL },
 		{ "EMax", EXCEL_TYPE_DWORD, 0, offsetof(SKILLSTXT, EMax), NULL },
-		{ "ELev", EXCEL_TYPE_DWORD, 0, offsetof(SKILLSTXT, ELev), NULL },
+		{ "ELev1", EXCEL_TYPE_DWORD, 0, offsetof(SKILLSTXT, ELev[0]), NULL },
+		{ "ELev2", EXCEL_TYPE_DWORD, 0, offsetof(SKILLSTXT, ELev[1]), NULL },
+		{ "ELev3", EXCEL_TYPE_DWORD, 0, offsetof(SKILLSTXT, ELev[2]), NULL },
 		{ "ELen", EXCEL_TYPE_DWORD, 0, offsetof(SKILLSTXT, ELen), NULL },
-		{ "ELevLen", EXCEL_TYPE_DWORD, 0, offsetof(SKILLSTXT, ELevLen), NULL },
+		{ "ELevLen1", EXCEL_TYPE_DWORD, 0, offsetof(SKILLSTXT, ELevLen[0]), NULL },
+		{ "ELevLen2", EXCEL_TYPE_DWORD, 0, offsetof(SKILLSTXT, ELevLen[1]), NULL },
+		{ "ELevLen3", EXCEL_TYPE_DWORD, 0, offsetof(SKILLSTXT, ELevLen[2]), NULL },
 		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
 	PTSKILLSTXT ptSkills;
 	PTSKILLSTXT ptSkill;
 	int nMode;
 	int nMonMode;
+	int fMonster;
 	int nRange;
 	int i;
-	DWORD j;
 	int k;
 
-	ptSkills = (PTSKILLSTXT)DataTblsAllocAndTokenize(hArchive, "skills", tDesc, &sgtDataTables.nNumSkills, sizeof(SKILLSTXT));
-	sgtDataTables.ptSkillsTxt = ptSkills;
+	sgtDataTables.ptSkillsIndex = FogExcelIndexCreate();
+	sgtDataTables.ptSkillsTxt = (PTSKILLSTXT)DataTblsAllocAndTokenize(hArchive, "skills", tDesc, &sgtDataTables.nNumSkills, sizeof(SKILLSTXT));
+	ptSkills = sgtDataTables.ptSkillsTxt;
 	ptSkill = ptSkills;
 	for (i = 0; i < sgtDataTables.nNumSkills; ptSkills++, ptSkill++, i++)
 	{
 		ptSkills->dwSkillId = i;
 
-		ptSkill->ptReqSkill1 = DataTblsFindSkillRow(sgtDataTables.ptSkillsTxt, sgtDataTables.nNumSkills, ptSkill->reqskill1);
-		ptSkill->ptReqSkill2 = DataTblsFindSkillRow(sgtDataTables.ptSkillsTxt, sgtDataTables.nNumSkills, ptSkill->reqskill2);
-		ptSkill->ptReqSkill3 = DataTblsFindSkillRow(sgtDataTables.ptSkillsTxt, sgtDataTables.nNumSkills, ptSkill->reqskill3);
+		ptSkill->ptReqSkill1 = ptSkill->reqskill1 >= 0 ? &sgtDataTables.ptSkillsTxt[ptSkill->reqskill1] : NULL;
+		ptSkill->ptReqSkill2 = ptSkill->reqskill2 >= 0 ? &sgtDataTables.ptSkillsTxt[ptSkill->reqskill2] : NULL;
+#line 804
+		ptSkill->ptReqSkill3 = ptSkill->reqskill3 >= 0 ? &sgtDataTables.ptSkillsTxt[ptSkill->reqskill3] : NULL;
 
+		fMonster = ptSkill->monster;
 		nMonMode = DataTblsGetMonAnimMode(ptSkill->monanim);
-
-		if (!strncmp(ptSkill->charclass, "monst", 5))
+		if (fMonster)
 			nMode = 18;
 		else
 		{
@@ -370,7 +748,7 @@ static void __fastcall DataTblsLoadSkills(HD2ARCHIVE hArchive)
 		ptSkill->dwAnimMode = nMode;
 		ptSkill->dwMonAnimMode = nMonMode;
 
-		switch (ptSkill->range[0])
+		switch (ptSkills->range[0])
 		{
 		case 'b':
 			nRange = 3;
@@ -408,202 +786,5 @@ static void __fastcall DataTblsLoadSkills(HD2ARCHIVE hArchive)
 		ptSkill->state1 = DataTblsGetRestrictedState(ptSkill->state1);
 		ptSkill->state2 = DataTblsGetRestrictedState(ptSkill->state2);
 		ptSkill->state3 = DataTblsGetRestrictedState(ptSkill->state3);
-	}
-}
-
-PTDIFFICULTYLEVELSTXT __stdcall DataTblsGetDifficultyLevel(int nDifficultyLevel)
-{
-#line 725
-	D2ASSERT(nDifficultyLevel < sgtDataTables.nNumDifficultyLevels && nDifficultyLevel >= 0);
-	return &sgtDataTables.ptDifficultyLevelsTxt[nDifficultyLevel];
-}
-
-void __stdcall DataTblsNothing(DWORD dwUnused1, DWORD dwUnused2, DWORD dwUnused3, DWORD dwUnused4)
-{
-}
-
-void * __stdcall DataTblsLoadExcelFile(HD2ARCHIVE hArchive, const char *pszName, const char *pszExt, int *pnSize)
-{
-	char szPath[MAX_PATH];
-
-	wsprintfA(szPath, "%s\\%s%s", "DATA\\GLOBAL\\EXCEL", pszName, pszExt);
-#line 753
-	return ArchiveAllocBufferAndRead(hArchive, szPath, (DWORD *)pnSize, D2_THIS_FILE, __LINE__);
-}
-
-void * __stdcall DataTblsAllocAndTokenize(HD2ARCHIVE hArchive, char *pszName, void *pDescriptors, int *pnRows, int nStride)
-{
-	int nSize = 0;
-	BYTE *pbData;
-	void *hExcel;
-	int nRows;
-	int nByteSize;
-	void *pRecords;
-
-	if (sgtDataTables.bCompiledTables)
-		pbData = (BYTE *)DataTblsLoadExcelFile(hArchive, pszName, ".bin", &nSize);
-	else if (_stricmp(pszName, "leveldefs") == 0)
-		pbData = (BYTE *)DataTblsLoadExcelFile(hArchive, "levels", ".txt", &nSize);
-	else
-		pbData = (BYTE *)DataTblsLoadExcelFile(hArchive, pszName, ".txt", &nSize);
-#line 917
-	D2ASSERT(pbData);
-	if (sgtDataTables.bCompiledTables)
-	{
-		nRows = *(int *)pbData;
-		pRecords = pbData + 4;
-	}
-	else
-	{
-		hExcel = FogExcelOpen(pbData, nSize);
-		nRows = (int)FogExcelGetRowCount(hExcel);
-		nByteSize = nRows * nStride;
-#line 935
-		pRecords = D2ALLOCPOOL(NULL, nByteSize);
-		memset(pRecords, 0, nByteSize);
-		FogExcelReadRecords(hExcel, pDescriptors, pRecords, nRows, nStride);
-		FogExcelClose(hExcel);
-	}
-	if (pnRows)
-		*pnRows = nRows;
-	return pRecords;
-}
-
-void __stdcall DataTblsFreeBlock(void *pbBuffer)
-{
-#line 952
-	D2ASSERT(pbBuffer);
-	if (sgtDataTables.bCompiledTables)
-#line 957
-		D2FREEPOOL(NULL, (BYTE *)pbBuffer - 4);
-	else
-#line 959
-		D2FREEPOOL(NULL, pbBuffer);
-}
-
-void __stdcall DataTblsFreeAll(void)
-{
-	DataTblsFreeBlock(sgtDataTables.ptCharStatsTxt);
-	MissileTblsFree();
-	OverlayTblsFree();
-	DataTblsFreeBlock(sgtDataTables.ptSkillsTxt);
-	ItemTblsFreeItems();
-	ItemTblsFreeMagicAffixes();
-	ItemTblsFreeRareAffixes();
-	ItemTblsFreeUniqueItems();
-	ItemTblsFreeSetItems();
-	ItemTblsFreeQualityItems();
-	ItemTblsFreeLowQualityItems();
-	ItemTblsFreeGems();
-	ItemTblsFreeBooks();
-	ItemTblsFreeItemRatio();
-	ItemTblsFreeItemStatCost();
-	ItemTblsFreeGamble();
-	TokTblsFree();
-	DataTblsFreeBlock(sgtDataTables.ptExperienceTxt);
-	AnimTblsFree(sgtDataTables.ptAnimData);
-	MonsterTblsFreeMonStats();
-	LvlTblsFreeLevels();
-	LvlTblsFreeLevelDefs();
-	LvlTblsFreeLvlTypes();
-	LvlTblsFreeLvlPrest();
-	LvlTblsFreeLvlWarp();
-	LvlTblsFreeLvlMaze();
-	LvlTblsFreeLvlTypeFiles();
-	LvlTblsFreeLvlSub();
-	LvlTblsFreeAutomap();
-	ObjTblsFreeObjects();
-	ObjTblsFreeObjGroup();
-	ObjTblsFreeShrines();
-	InvTblsFree();
-	FieldTblsFree();
-	BeltTblsFree();
-	MonsterTblsFreeTreasureClass();
-	MonsterTblsFreeMonItemPercent();
-	ArenaFreeCharTemplate();
-	TokTblsFreeNothing();
-	DataTblsFreeBlock(sgtDataTables.ptDifficultyLevelsTxt);
-}
-
-void __stdcall DataTblsLoadAll(HD2ARCHIVE hArchive, DWORD dwLoadFiles, DWORD dwLoadSubFiles)
-{
-	DataTblsLoadCharStats(hArchive);
-	DataTblsLoadSkills(hArchive);
-	MissileTblsLoad(hArchive);
-	OverlayTblsLoad(hArchive);
-	ArenaLoadCharTemplate(hArchive);
-	ItemTblsLoadItems(hArchive);
-	ItemTblsLoadMagicAffixes(hArchive);
-	ItemTblsLoadRareAffixes(hArchive);
-	ItemTblsLoadUniqueItems(hArchive);
-	ItemTblsLoadSetItems(hArchive);
-	ItemTblsLoadGems(hArchive);
-	ItemTblsLoadBooks(hArchive);
-	ItemTblsLoadQualityItems(hArchive);
-	ItemTblsLoadLowQualityItems(hArchive);
-	ItemTblsLoadItemRatio(hArchive);
-	ItemTblsLoadItemStatCost(hArchive);
-	ItemTblsLoadGamble(hArchive);
-	TokTblsLoadPlrTypeModes(hArchive);
-	TokTblsLoadMonTypeModes(hArchive);
-	TokTblsLoadObjTypeModes(hArchive);
-	TokTblsLoadComposit(hArchive);
-	TokTblsLoadArmType(hArchive);
-	{
-		EXCELCOLDESC tDesc[] =
-		{
-			{ "Amazon", EXCEL_TYPE_DWORD, 0, offsetof(EXPERIENCETXT, Amazon), NULL },
-			{ "Sorceress", EXCEL_TYPE_DWORD, 0, offsetof(EXPERIENCETXT, Sorceress), NULL },
-			{ "Necromancer", EXCEL_TYPE_DWORD, 0, offsetof(EXPERIENCETXT, Necromancer), NULL },
-			{ "Paladin", EXCEL_TYPE_DWORD, 0, offsetof(EXPERIENCETXT, Paladin), NULL },
-			{ "Barbarian", EXCEL_TYPE_DWORD, 0, offsetof(EXPERIENCETXT, Barbarian), NULL },
-			{ "end", EXCEL_TYPE_END, 0, 0, NULL },
-		};
-
-		sgtDataTables.ptExperienceTxt = (PTEXPERIENCETXT)DataTblsAllocAndTokenize(hArchive, "experience", tDesc, NULL, sizeof(EXPERIENCETXT));
-	}
-	sgtDataTables.ptAnimData = AnimTblsLoad(hArchive);
-	MonsterTblsLoadMonStats(hArchive);
-	LvlTblsLoadLevels(hArchive);
-	LvlTblsLoadLevelDefs(hArchive);
-	LvlTblsLoadLvlTypes(hArchive);
-	if (dwLoadFiles)
-		LvlTblsLoadLvlTypeFiles(hArchive);
-	LvlTblsLoadLvlPrest(hArchive, dwLoadFiles);
-	LvlTblsLoadLvlWarp(hArchive);
-	LvlTblsLoadLvlMaze(hArchive);
-	LvlTblsLoadLvlSub(hArchive, dwLoadFiles, dwLoadSubFiles);
-	LvlTblsLoadAutomap(hArchive);
-	ObjTblsLoadObjects(hArchive);
-	ObjTblsLoadObjGroup(hArchive);
-	ObjTblsLoadShrines(hArchive);
-	InvTblsLoad(hArchive);
-	FieldTblsLoadFile(hArchive);
-	BeltTblsLoad(hArchive);
-	MonsterTblsLoadUniqueNames(hArchive, "uniquetitle", 0);
-	MonsterTblsLoadUniqueNames(hArchive, "uniqueprefix", 1);
-	MonsterTblsLoadUniqueNames(hArchive, "uniquesuffix", 2);
-	MonsterTblsLoadUniqueNames(hArchive, "uniqueappellation", 3);
-	MonsterTblsLoadTreasureClass(hArchive);
-	MonsterTblsLoadMonItemPercent(hArchive);
-	MonsterTblsLoadSuperUniques(hArchive);
-	TokTblsLoadNothing(hArchive);
-	{
-		EXCELCOLDESC tDesc[] =
-		{
-			{ "ResistPenalty", EXCEL_TYPE_DWORD, 0, offsetof(DIFFICULTYLEVELSTXT, ResistPenalty), NULL },
-			{ "DeathExpPenalty", EXCEL_TYPE_DWORD, 0, offsetof(DIFFICULTYLEVELSTXT, DeathExpPenalty), NULL },
-			{ "UberCodeOddsNormal", EXCEL_TYPE_DWORD, 0, offsetof(DIFFICULTYLEVELSTXT, UberCodeOddsNormal), NULL },
-			{ "UberCodeOddsGood", EXCEL_TYPE_DWORD, 0, offsetof(DIFFICULTYLEVELSTXT, UberCodeOddsGood), NULL },
-			{ "MonsterSkillBonus", EXCEL_TYPE_DWORD, 0, offsetof(DIFFICULTYLEVELSTXT, MonsterSkillBonus), NULL },
-			{ "MonsterFreezeDivisor", EXCEL_TYPE_DWORD, 0, offsetof(DIFFICULTYLEVELSTXT, MonsterFreezeDivisor), NULL },
-			{ "MonsterColdDivisor", EXCEL_TYPE_DWORD, 0, offsetof(DIFFICULTYLEVELSTXT, MonsterColdDivisor), NULL },
-			{ "AiCurseDivisor", EXCEL_TYPE_DWORD, 0, offsetof(DIFFICULTYLEVELSTXT, AiCurseDivisor), NULL },
-			{ "end", EXCEL_TYPE_END, 0, 0, NULL },
-		};
-
-		sgtDataTables.ptDifficultyLevelsTxt = (PTDIFFICULTYLEVELSTXT)DataTblsAllocAndTokenize(hArchive, "difficultylevels", tDesc, &sgtDataTables.nNumDifficultyLevels, sizeof(DIFFICULTYLEVELSTXT));
-#line 717
-		D2ASSERT(sgtDataTables.nNumDifficultyLevels == NUM_DIFFICULTY_LEVELS);
 	}
 }

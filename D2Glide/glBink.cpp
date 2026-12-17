@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Glide\\Src\\glBink.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Glide\\Src\\glBink.cpp"
 #include "glCore.h"
 #include "StormImports.h"
 #include "D2GlideImports.h"
@@ -66,10 +66,10 @@ void __fastcall GlidePlayBinkFile(const char *pszFileName, int nMode, void(__std
 		}
 		else
 		{
-			sgnBinkX = (640 - sgptBink->dwWidth) >> 1;
+			sgnBinkX = (gnScreenWidth - sgptBink->dwWidth) >> 1;
 			if (sgnBinkX & 3)
 				sgnBinkX = (sgnBinkX | 3) + 1;
-			sgnBinkY = (480 - sgptBink->dwHeight) >> 1;
+			sgnBinkY = (gnScreenHeight - sgptBink->dwHeight) >> 1;
 			dwEndTick = GetTickCount() + 500;
 			for (;;)
 			{
@@ -106,7 +106,7 @@ void __fastcall GlidePlayBinkFile(const char *pszFileName, int nMode, void(__std
 					if (ghWnd)
 					{
 						BinkDoFrame((DWORD)sgptBink);
-#line 60
+#line 57
 						D2ASSERT(pcsPause);
 						EnterCriticalSection(pcsPause);
 						{

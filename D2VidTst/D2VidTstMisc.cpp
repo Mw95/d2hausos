@@ -771,7 +771,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 		LocaleLoadString(hInstance, IDS_ALREADYCAPTION, szCaption, sizeof szCaption);
 		return MessageBoxA(NULL, szText, szCaption, MB_SYSTEMMODAL);
 	}
-	FogErrorManagerInit("D2VideoTest", 0, 0);
+	FogErrorManagerInit("D2VideoTest", 0, 0, TRUE);
 	sgb4161a4 = 0;
 	sgb415180 = 0;
 	sgb415194 = 0;

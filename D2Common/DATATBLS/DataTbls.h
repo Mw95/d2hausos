@@ -20,7 +20,7 @@ struct EXCELCOLDESC
 	int nType;
 	int nLength;
 	int nOffset;
-	void *pReserved;
+	void *pIndex;
 };
 typedef struct EXCELCOLDESC EXCELCOLDESC, *PTEXCELCOLDESC;
 
@@ -33,6 +33,12 @@ typedef struct EXCELCOLDESC EXCELCOLDESC, *PTEXCELCOLDESC;
 #define EXCEL_TYPE_OPTBYTE 6
 #define EXCEL_TYPE_OPTSTRING 7
 #define EXCEL_TYPE_CODE 9
+#define EXCEL_TYPE_INT 8
+#define EXCEL_TYPE_ADDCODE 10
+#define EXCEL_TYPE_CODETODWORD 11
+#define EXCEL_TYPE_CODETOBYTE 13
+#define EXCEL_TYPE_ADDNAME 16
+#define EXCEL_TYPE_NAMETODWORD 17
 
 #define NUM_DIFFICULTY_LEVELS 3
 #define MAX_GEMITEM_PROPERTIES 3
@@ -47,13 +53,14 @@ struct CHARSTATSTXT
 	BYTE dex;
 	BYTE Int;
 	BYTE vit;
+	BYTE stamina;
 	BYTE hpadd;
 	BYTE PercentStr;
 	BYTE PercentInt;
 	BYTE PercentDex;
 	BYTE PercentVit;
 	BYTE ManaRegen;
-	BYTE unobserved_3a[2];
+	BYTE unobserved_3b[1];
 	int ToHitFactor;
 	BYTE WalkVelocity;
 	BYTE RunVelocity;
@@ -111,12 +118,11 @@ struct CHARSTATSTXT
 };
 typedef struct CHARSTATSTXT CHARSTATSTXT, *PTCHARSTATSTXT;
 
-#define NUM_PLAYERCLASS 5
+#define NUM_PLAYERCLASS 7
 
 struct CHARTEMPLATETXT
 {
 	char Name[30];
-	char Class[4];
 	BYTE nClassId;
 	BYTE level;
 	BYTE act;
@@ -130,7 +136,7 @@ struct CHARTEMPLATETXT
 	BYTE Velocity;
 	BYTE AttackRate;
 	BYTE OtherRate;
-	BYTE unobserved_2f[1];
+	BYTE unobserved_2b[1];
 	int RightSkill;
 	int Skill[9];
 	int SkillLevel[9];
@@ -200,12 +206,16 @@ typedef struct CHARTEMPLATETXT CHARTEMPLATETXT, *PTCHARTEMPLATETXT;
 struct SKILLSTXT
 {
 	DWORD dwSkillId;
-	char skill[31];
-	char charclass[31];
-	BYTE unobserved_42[2];
+	char skill[16];
+	BYTE charclass;
+	BYTE unobserved_15[3];
+	int monster;
+	int enhanceable;
+	int cost_mult;
+	int cost_add;
 	int ClassReq;
 	BYTE AttackRank;
-	BYTE unobserved_49[3];
+	BYTE unobserved_2d[3];
 	DWORD itemclass[6];
 	char anim[8];
 	char monanim[8];
@@ -214,10 +224,11 @@ struct SKILLSTXT
 	BYTE seqnum;
 	BYTE Durability;
 	BYTE Shiver;
-	BYTE unobserved_7f[1];
+	BYTE unobserved_63[1];
 	int UseAttackRate;
 	BYTE LineOfSight;
-	BYTE unobserved_85[3];
+	BYTE unobserved_69[3];
+	int itemeffect;
 	int TargetableOnly;
 	int SearchEnemyXY;
 	int SearchMonsterNear;
@@ -226,7 +237,7 @@ struct SKILLSTXT
 	BYTE TargetPet;
 	BYTE TargetAlly;
 	char range[8];
-	BYTE unobserved_a6[2];
+	BYTE unobserved_8e[2];
 	int dwRangeType;
 	int AttackNoMana;
 	BYTE reqlevel;
@@ -234,51 +245,58 @@ struct SKILLSTXT
 	BYTE reqdex;
 	BYTE reqint;
 	BYTE reqvit;
-	char reqskill1[31];
-	char reqskill2[31];
-	char reqskill3[31];
-	BYTE unobserved_112[2];
+	BYTE unobserved_9d[3];
+	int reqskill1;
+	int reqskill2;
+	int reqskill3;
+	int caster_state;
+	int victim_state;
+	BYTE isaura;
+	BYTE unobserved_b5[3];
 	struct SKILLSTXT *ptReqSkill1;
 	struct SKILLSTXT *ptReqSkill2;
 	struct SKILLSTXT *ptReqSkill3;
 	int state1;
 	int state2;
 	int state3;
+	int Delay;
 	BYTE skillpage;
 	BYTE skillrow;
 	BYTE skillcolumn;
 	BYTE iconcel;
 	BYTE leftskl;
-	BYTE unobserved_131[3];
+	BYTE unobserved_d9[3];
 	int manashift;
 	int mana;
 	int lvlmana;
 	BYTE Interrupt;
 	BYTE InTown;
 	BYTE Periodic;
+	BYTE Finishing;
 	BYTE Passive;
+	BYTE unobserved_ed[3];
 	int Param[6];
 	int InGame;
 	int Open;
 	int Beta;
 	int dwNeedsShield;
 	int dwNotBow;
-	BYTE unobserved_170[4];
+	BYTE unobserved_11c[4];
 	int ToHit;
 	int LevToHit;
 	BYTE HitShift;
 	BYTE SrcDam;
-	BYTE unobserved_17e[2];
+	BYTE unobserved_12a[2];
 	int MinDam;
 	int MaxDam;
-	int LevDam;
+	int LevDam[3];
 	BYTE EType;
-	BYTE unobserved_18d[3];
+	BYTE unobserved_141[3];
 	int EMin;
 	int EMax;
-	int ELev;
+	int ELev[3];
 	int ELen;
-	int ELevLen;
+	int ELevLen[3];
 };
 typedef struct SKILLSTXT SKILLSTXT, *PTSKILLSTXT;
 
@@ -289,6 +307,8 @@ struct EXPERIENCETXT
 	int Necromancer;
 	int Paladin;
 	int Barbarian;
+	int Druid;
+	int Assassin;
 };
 typedef struct EXPERIENCETXT EXPERIENCETXT, *PTEXPERIENCETXT;
 
@@ -302,6 +322,11 @@ struct DIFFICULTYLEVELSTXT
 	int MonsterFreezeDivisor;
 	int MonsterColdDivisor;
 	int AiCurseDivisor;
+	int UltraCodeOddsNormal;
+	int UltraCodeOddsGood;
+	int LifeStealDivisor;
+	int ManaStealDivisor;
+	int ExtraUniqueMonsters;
 };
 typedef struct DIFFICULTYLEVELSTXT DIFFICULTYLEVELSTXT, *PTDIFFICULTYLEVELSTXT;
 
@@ -362,6 +387,7 @@ typedef struct MONITEMPERCENTTXT MONITEMPERCENTTXT, *PTMONITEMPERCENTTXT;
 
 struct LVLWARPTXT
 {
+	int Id;
 	int SelectX;
 	int SelectY;
 	int SelectDX;
@@ -371,6 +397,9 @@ struct LVLWARPTXT
 	int OffsetX;
 	int OffsetY;
 	int LitVersion;
+	int Tiles;
+	char Direction[2];
+	BYTE unobserved_2e[2];
 };
 typedef struct LVLWARPTXT LVLWARPTXT, *PTLVLWARPTXT;
 
@@ -398,15 +427,31 @@ struct ITEMRATIOTXT
 	int HiQualityDivisor;
 	int Normal;
 	int NormalDivisor;
+	WORD Version;
+	BYTE Uber;
+	BYTE Class_Specific;
 };
 typedef struct ITEMRATIOTXT ITEMRATIOTXT, *PTITEMRATIOTXT;
 
 struct ITEMSTATCOSTTXT
 {
+	BYTE damagerelated;
+	BYTE itemspecific;
+	BYTE unobserved_2[2];
 	int divide;
 	int multiply;
 	int add;
-	int ItemSpecific;
+	BYTE valshift;
+	BYTE save_bits;
+	BYTE unobserved_12[2];
+	int save_add;
+	int target_stat;
+	BYTE percent;
+	BYTE perlevel;
+	BYTE perlevelshift;
+	BYTE bytime;
+	BYTE encode;
+	BYTE unobserved_21[3];
 };
 typedef struct ITEMSTATCOSTTXT ITEMSTATCOSTTXT, *PTITEMSTATCOSTTXT;
 
@@ -429,7 +474,6 @@ typedef struct SHRINESTXT SHRINESTXT, *PTSHRINESTXT;
 
 struct ITEMMODTXT
 {
-	char code[8];
 	int nModOffset;
 	int param;
 	int min;
@@ -439,10 +483,6 @@ typedef struct ITEMMODTXT ITEMMODTXT, *PTITEMMODTXT;
 
 struct ITEMSTXT
 {
-	BYTE completed;
-	BYTE bodyloc1;
-	BYTE bodyloc2;
-	BYTE throwable;
 	BYTE rarity;
 	BYTE level;
 	BYTE mindam;
@@ -454,7 +494,7 @@ struct ITEMSTXT
 	BYTE rangeadder;
 	BYTE strbonus;
 	BYTE dexbonus;
-	BYTE replenish;
+	BYTE unobserved_b[1];
 	int minac;
 	int maxac;
 	BYTE reqstr;
@@ -482,13 +522,13 @@ struct ITEMSTXT
 	BYTE quest;
 	BYTE transparent;
 	BYTE transtbl;
-	BYTE special;
+	BYTE unobserved_2d[1];
 	BYTE lightradius;
 	BYTE belt;
 	BYTE autobelt;
 	BYTE stackable;
 	BYTE spawnable;
-	BYTE quivered;
+	BYTE unobserved_33[1];
 	WORD missiletype;
 	BYTE spellicon;
 	BYTE durwarning;
@@ -500,18 +540,26 @@ struct ITEMSTXT
 	BYTE TMogMax;
 	BYTE bHitClass;
 	BYTE bOneOrTwoHanded;
+	BYTE gemapplytype;
+	BYTE levelreq;
+	BYTE unobserved_42[2];
+	DWORD normcode;
+	DWORD ultracode;
+	BYTE magic_lvl;
+	BYTE unobserved_4d[3];
+	int auto_prefix;
+	int gamble_cost;
 	WORD version;
 	BYTE Transform;
 	BYTE InvTrans;
 	BYTE compactsave;
-	BYTE weapongroupenum;
-	BYTE weaponspeedenum;
-	BYTE bWeaponGroup;
+	BYTE unobserved_5d[3];
 	int speed;
 	int bitfield1;
 	int cost;
 	int minstack;
 	int maxstack;
+	int spawnstack;
 	int spelloffset;
 	int gemoffset;
 	DWORD code;
@@ -526,18 +574,20 @@ struct ITEMSTXT
 	char flippyfile[32];
 	char invfile[32];
 	char uniqueinvfile[32];
+	char setinvfile[32];
 	DWORD BetterGem;
 	BYTE SkipName;
+	BYTE Nameable;
 	BYTE Min[17];
 	BYTE Max[17];
 	BYTE MagicMin[17];
 	BYTE MagicMax[17];
 	BYTE MagicLvl[17];
-	BYTE unobserved_20a[2];
+	BYTE unobserved_243[1];
 	DWORD NightmareUpgrade;
 	DWORD HellUpgrade;
 	BYTE PermStoreItem;
-	BYTE unobserved_215[3];
+	BYTE unobserved_24d[3];
 };
 typedef struct ITEMSTXT ITEMSTXT, *PTITEMSTXT;
 
@@ -566,7 +616,9 @@ typedef struct QUALITYITEMSTXT QUALITYITEMSTXT, *PTQUALITYITEMSTXT;
 struct GEMSTXT
 {
 	char name[32];
-	DWORD code;
+	char letter[6];
+	BYTE unobserved_26[2];
+	int code;
 	WORD wCodeString;
 	BYTE bNumProperties;
 	BYTE transform;
@@ -578,9 +630,8 @@ typedef struct GEMSTXT GEMSTXT, *PTGEMSTXT;
 
 struct BOOKSTXT
 {
-	BYTE completed;
 	BYTE spellicon;
-	BYTE unobserved_2[2];
+	BYTE unobserved_1[3];
 	int spelloffset;
 	int skillscrolloffset;
 	int skillbookoffset;
@@ -631,7 +682,7 @@ struct UNIQUENAMETXT
 	char Name[60];
 	WORD wszName[60];
 	BYTE MonType[36];
-	BYTE unobserved_d8[374];
+	BYTE unobserved_d8[540];
 };
 typedef struct UNIQUENAMETXT UNIQUENAMETXT, *PTUNIQUENAMETXT;
 
@@ -763,7 +814,7 @@ struct OVERLAYTXT
 };
 typedef struct OVERLAYTXT OVERLAYTXT, *PTOVERLAYTXT;
 
-#define NUM_OVERLAY_CLASSES 190
+#define NUM_OVERLAY_CLASSES 293
 
 struct LVLPRESTTXT
 {
@@ -788,7 +839,7 @@ struct LVLPRESTTXT
 };
 typedef struct LVLPRESTTXT LVLPRESTTXT, *PTLVLPRESTTXT;
 
-#define NUM_PRESET_DEFS 863
+#define NUM_PRESET_DEFS 1090
 
 struct LVLSUBTXT
 {
@@ -836,9 +887,16 @@ typedef struct AUTOMAPSUB AUTOMAPSUB, *PTAUTOMAPSUB;
 
 struct TREASURECLASSTXT
 {
-	BYTE NumCodes;
-	BYTE unobserved_1[3];
-	DWORD Code[30];
+	char treasure_class[32];
+	int picks;
+	WORD magic;
+	WORD rare;
+	WORD set;
+	WORD unique;
+	WORD unobserved_2c[2];
+	int nodrop;
+	char item[10][64];
+	int prob[10];
 };
 typedef struct TREASURECLASSTXT TREASURECLASSTXT, *PTTREASURECLASSTXT;
 
@@ -852,10 +910,13 @@ struct SUPERUNIQUESTXT
 	int Mod3;
 	int MinGrp;
 	int MaxGrp;
+	int AutoPos;
+	int EClass;
+	int Stacks;
 };
 typedef struct SUPERUNIQUESTXT SUPERUNIQUESTXT, *PTSUPERUNIQUESTXT;
 
-#define NUM_MISSILE_CLASSES 385
+#define NUM_MISSILE_CLASSES 644
 struct MISSILESTXT
 {
 	BYTE Vel;
@@ -881,6 +942,7 @@ struct MISSILESTXT
 	BYTE SubStop;
 	BYTE CollideType;
 	BYTE Collision;
+	BYTE ClientCol;
 	BYTE CollideKill;
 	BYTE CollideFriend;
 	BYTE LastCollide;
@@ -892,14 +954,13 @@ struct MISSILESTXT
 	BYTE ToHit;
 	BYTE AlwaysExplode;
 	BYTE Explosion;
-	BYTE NeverDup;
+	BYTE CanSlow;
 	BYTE ReturnFire;
 	BYTE GetHit;
 	BYTE KnockBack;
 	BYTE Trans;
 	BYTE Qty;
 	BYTE Pierce;
-	BYTE unobserved_77[1];
 	int Param1;
 	int Param2;
 	BYTE Open;
@@ -912,19 +973,19 @@ struct MISSILESTXT
 	int SrcDamage;
 	int nMinDamage;
 	int nMaxDamage;
-	int LevDamage;
-	BYTE EType;
-	BYTE unobserved_a1[3];
+	int LevDam[3];
+	int EType;
 	int EMin;
 	int EMax;
-	int ELevel;
+	int ELev[3];
 	int ELen;
-	int ELevelLen;
+	int ELevLen[3];
 	BYTE unobserved_b8[4];
 	int HitClass;
 	BYTE NumDirections;
+	BYTE AnimSpeed;
 	BYTE LocalBlood;
-	BYTE unobserved_c2[2];
+	BYTE unobserved_db[1];
 };
 typedef struct MISSILESTXT MISSILESTXT, *PTMISSILESTXT;
 
@@ -974,27 +1035,23 @@ struct MAGICAFFIXTXT
 	char name[32];
 	WORD wNameString;
 	WORD version;
-	BYTE nummods;
-	BYTE unobserved_25[3];
 	ITEMMODTXT mod[3];
 	BYTE spawnable;
-	BYTE transform;
+	BYTE unobserved_55[1];
 	BYTE transformcolor;
-	BYTE unobserved_73[1];
+	BYTE unobserved_57[1];
 	int level;
 	int group;
-	BYTE Armor;
-	BYTE Shield;
-	BYTE Weapon;
-	BYTE Scepter;
-	BYTE Wand;
-	BYTE Staff;
-	BYTE Bow;
-	BYTE Boots;
-	BYTE Gloves;
-	BYTE Belt;
-	BYTE Ring;
-	BYTE Amulet;
+	int maxlevel;
+	BYTE rare;
+	BYTE levelreq;
+	BYTE classspecific;
+	BYTE Class;
+	BYTE classlevelreq;
+	BYTE itype[7];
+	BYTE etype[5];
+	BYTE frequency;
+	BYTE unobserved_76[2];
 	int divide;
 	int multiply;
 	int add;
@@ -1003,28 +1060,13 @@ typedef struct MAGICAFFIXTXT MAGICAFFIXTXT, *PTMAGICAFFIXTXT;
 
 struct RAREAFFIXTXT
 {
-	BYTE Armor;
-	BYTE Helm;
-	BYTE Shield;
-	BYTE Sword;
-	BYTE Axe;
-	BYTE Mace;
-	BYTE Spear;
-	BYTE Scepter;
-	BYTE Wand;
-	BYTE Staff;
-	BYTE Bow;
-	BYTE Boots;
-	BYTE Gloves;
-	BYTE Belt;
-	BYTE Ring;
-	BYTE Amulet;
-	int add;
-	int multiply;
-	int divide;
-	char name[32];
+	BYTE unobserved_0[12];
 	WORD wNameString;
-	BYTE unobserved_3e[2];
+	WORD version;
+	BYTE itype[7];
+	BYTE etype[4];
+	char name[32];
+	BYTE unobserved_3b[1];
 };
 typedef struct RAREAFFIXTXT RAREAFFIXTXT, *PTRAREAFFIXTXT;
 
@@ -1038,9 +1080,14 @@ struct UNIQUEITEMSTXT
 	BYTE transform;
 	BYTE invtransform;
 	BYTE transformcolor;
-	BYTE nummods;
-	BYTE unobserved_2d[3];
 	int level;
+	BYTE levelreq;
+	BYTE unobserved_31[3];
+	int cost_mult;
+	int cost_add;
+	BYTE completed;
+	BYTE unobserved_3d[3];
+	int rarity;
 	ITEMMODTXT itemmod[10];
 };
 typedef struct UNIQUEITEMSTXT UNIQUEITEMSTXT, *PTUNIQUEITEMSTXT;
@@ -1049,8 +1096,15 @@ struct SETITEMINFO
 {
 	DWORD item;
 	WORD wItemSuffixString;
+	BYTE unobserved_6[2];
+	int rarity;
+	BYTE lvlreq;
+	BYTE unobserved_d[3];
+	int cost_mult;
+	int cost_add;
+	BYTE add;
 	char itemsuffix[32];
-	BYTE unobserved_26[2];
+	BYTE unobserved_39[3];
 };
 typedef struct SETITEMINFO SETITEMINFO, *PTSETITEMINFO;
 
@@ -1059,28 +1113,328 @@ struct SETITEMSTXT
 	char name[96];
 	WORD version;
 	WORD wNameString;
-	char prefix[32];
-	WORD wPrefixString;
 	BYTE numitems;
-	BYTE numproperties;
+	BYTE unobserved_65[32];
 	BYTE transform;
 	BYTE transformcolor;
-	BYTE unobserved_8a[2];
+	BYTE unobserved_87[1];
 	int level;
 	SETITEMINFO items[6];
-	ITEMMODTXT propertymod[25];
+	ITEMMODTXT itemmod[6][7];
+	ITEMMODTXT pmod[4];
+	ITEMMODTXT fmod[6];
 };
 typedef struct SETITEMSTXT SETITEMSTXT, *PTSETITEMSTXT;
 
-#define NUM_LEVEL_IDS 109
+struct ARENATXT
+{
+	int Suicide;
+	int PlayerKill;
+	int PlayerKillPercent;
+	int MonsterKill;
+	int PlayerDeath;
+	int PlayerDeathPercent;
+	int MonsterDeath;
+};
+typedef struct ARENATXT ARENATXT, *PTARENATXT;
+
+struct CUBEMAINTXT
+{
+	BYTE enabled;
+	BYTE min_difficulty;
+	BYTE start_day;
+	BYTE stop_day;
+	BYTE day_of_week;
+	BYTE playerclass;
+	BYTE numinputs;
+	BYTE expansion;
+	BYTE require[6];
+	BYTE unobserved_e[2];
+	DWORD code[6];
+	BYTE number_of[6];
+	BYTE modifier[6];
+	BYTE param1[6];
+	BYTE param2[6];
+	BYTE sockets[6];
+	BYTE gem[6][6];
+	BYTE function;
+	BYTE product[2];
+	BYTE unobserved_6d[3];
+	DWORD product_code[2];
+	BYTE uses[2];
+	BYTE mods[2];
+	BYTE unobserved_7c[8];
+	BYTE fixedlevel[2];
+	BYTE playerlevel_pct[2];
+	BYTE itemlevel_pct[2];
+	BYTE pmod1[2];
+	BYTE pmod2[2];
+	BYTE psockets[2];
+	BYTE unobserved_90[8];
+	int mod[2][5];
+	int modchance[2][5];
+	int modparam[2][5];
+	int modmin[2][5];
+	int modmax[2][5];
+};
+typedef struct CUBEMAINTXT CUBEMAINTXT, *PTCUBEMAINTXT;
+
+struct ITEMTYPESTXT
+{
+	DWORD code;
+	BYTE equiv1;
+	BYTE equiv2;
+	BYTE order;
+	BYTE repair;
+	BYTE identify;
+	BYTE mods;
+	BYTE body;
+	BYTE bodyloc1;
+	BYTE bodyloc2;
+	BYTE unobserved_d[3];
+	int shoots;
+	int quiver;
+	BYTE throwable;
+	BYTE reload;
+	BYTE reequip;
+	BYTE autostack;
+	BYTE magic;
+	BYTE rare;
+	BYTE normal;
+	BYTE charm;
+	BYTE gem;
+	BYTE beltable;
+	BYTE maxsock1;
+	BYTE maxsock25;
+	BYTE maxsock40;
+	BYTE treasureclass;
+	BYTE rarity;
+	BYTE staffmods;
+	BYTE costformula;
+	BYTE Class;
+	BYTE storepage;
+	BYTE bVarInvGfx;
+	char invgfx[6][32];
+};
+typedef struct ITEMTYPESTXT ITEMTYPESTXT, *PTITEMTYPESTXT;
+
+struct RUNESTXT
+{
+	char name[64];
+	char rune_name[64];
+	BYTE complete;
+	BYTE server;
+	BYTE unobserved_82[4];
+	BYTE itype[6];
+	BYTE etype[3];
+	BYTE unobserved_8f[1];
+	int rune[6];
+	ITEMMODTXT t1[6];
+};
+typedef struct RUNESTXT RUNESTXT, *PTRUNESTXT;
+
+struct HIRELINGTXT
+{
+	int id;
+	int Class;
+	int act;
+	int difficulty;
+	int seller;
+	int gold;
+	int level;
+	int exp_lvl;
+	int hp;
+	int hp_lvl;
+	int defense;
+	int def_lvl;
+	int str;
+	int str_lvl;
+	int dex;
+	int dex_lvl;
+	int ar;
+	int ar_lvl;
+	int share;
+	int dmg_min;
+	int dmg_max;
+	int dmg_lvl;
+	int resist;
+	int resist_lvl;
+	int defaultchance;
+	int head;
+	int torso;
+	int weapon;
+	int shield;
+	int skill[6];
+	int chance[6];
+	int chanceperlvl[6];
+	BYTE mode[6];
+	BYTE skilllevel[6];
+	BYTE lvlperlvl[6];
+	BYTE hiredesc;
+	char namefirst[60];
+	char namelast[60];
+	BYTE unobserved_147[1];
+	WORD wNameFirst;
+	WORD wNameLast;
+};
+typedef struct HIRELINGTXT HIRELINGTXT, *PTHIRELINGTXT;
+
+struct NPCTXT
+{
+	char npc[60];
+	int nClassId;
+	int sell_mult;
+	int buy_mult;
+	int rep_mult;
+	int questflag[3];
+	int questsellmult[3];
+	int questbuymult[3];
+	int questrepmult[3];
+	int max_buy[3];
+};
+typedef struct NPCTXT NPCTXT, *PTNPCTXT;
+
+const BYTE TCNODE_UNIQUE = 1;
+const BYTE TCNODE_SET = 2;
+const BYTE TCNODE_TREASURECLASS = 4;
+const BYTE TCNODE_EXPANSION = 16;
+
+struct TREASURECLASSNODE
+{
+	int nClassicProb;
+	int nProb;
+	int nIndex;
+	WORD wSpecial;
+	BYTE bFlags;
+	WORD awQuality[6];
+};
+typedef struct TREASURECLASSNODE TREASURECLASSNODE, *PTTREASURECLASSNODE;
+
+struct TREASURECLASSREC
+{
+	int nNumEntries;
+	int nClassicTotal;
+	int nTotal;
+	int nPicks;
+	int nNoDrop;
+	WORD unobserved_14;
+	WORD awQuality[6];
+	PTTREASURECLASSNODE ptEntries;
+};
+typedef struct TREASURECLASSREC TREASURECLASSREC, *PTTREASURECLASSREC;
+
+struct UNIQUEITEMMODSDATATBLDESC
+{
+	int nSize;
+	PTUNIQUEITEMSTXT ptItemMods;
+};
+typedef struct UNIQUEITEMMODSDATATBLDESC UNIQUEITEMMODSDATATBLDESC;
+
+struct SETITEMMODSDATATBLDESC
+{
+	int nSize;
+	PTSETITEMSTXT ptItemMods;
+};
+typedef struct SETITEMMODSDATATBLDESC SETITEMMODSDATATBLDESC;
+
+struct ITEMTYPESTATSTBLDESC
+{
+	int nSize;
+	PTITEMTYPESTXT ptItemTypeStats;
+};
+typedef struct ITEMTYPESTATSTBLDESC ITEMTYPESTATSTBLDESC;
+
+struct CODETXT
+{
+	DWORD code;
+};
+typedef struct CODETXT CODETXT, *PTCODETXT;
+
+struct NAMETXT
+{
+	char name[16];
+};
+typedef struct NAMETXT NAMETXT, *PTNAMETXT;
+
+struct DATATABLES
+{
+	PTCODETXT ptPlayerClassTxt;
+	void *ptPlayerClassIndex;
+	PTCODETXT ptBodyLocsTxt;
+	void *ptBodyLocsIndex;
+	PTCODETXT ptStorePageTxt;
+	void *ptStorePageIndex;
+	PTCODETXT ptElemTypesTxt;
+	void *ptElemTypesIndex;
+	PTCODETXT ptHitClassTxt;
+	void *ptHitClassIndex;
+	void *ptSkillsIndex;
+	void *ptItemsIndex;
+	void *ptItemTypesIndex;
+	PTNAMETXT ptPropertiesTxt;
+	void *ptPropertiesIndex;
+	void *ptRunesIndex;
+	PTCODETXT ptHireDescTxt;
+	void *ptHireDescIndex;
+	PTNAMETXT ptStatesTxt;
+	void *ptStatesIndex;
+	PTHIRELINGTXT ptHirelingStats;
+	int nNumHirelings;
+	PTNPCTXT ptNpcTxt;
+	int nNumNpcs;
+	PTCODETXT ptCubeTypeTxt;
+	void *ptCubeTypeIndex;
+	PTCODETXT ptCubeModTxt;
+	void *ptCubeModIndex;
+	PTCODETXT ptColorsTxt;
+	void *ptColorsIndex;
+	void *ptTreasureClassIndex;
+	PTTREASURECLASSREC ptTreasureClasses;
+	int nNumTreasureClasses;
+	PTTREASURECLASSREC aptChestTreasureClass[3][5][3];
+	PTCHARSTATSTXT ptCharStatsTxt;
+	PTSKILLSTXT ptSkillsTxt;
+	int nNumSkills;
+	PTANIMDATATBL ptAnimData;
+	PTEXPERIENCETXT ptExperienceTxt;
+	PTDIFFICULTYLEVELSTXT ptDifficultyLevelsTxt;
+	int nNumDifficultyLevels;
+	BOOL bCompileTables;
+};
+typedef struct DATATABLES DATATABLES;
+extern DATATABLES sgtDataTables;
+extern BOOL gbReadBinTables;
+
+UNIQUEITEMMODSDATATBLDESC *__fastcall ItemTblsGetUniqueItemDesc(void);
+SETITEMMODSDATATBLDESC *__fastcall ItemTblsGetSetItemDesc(void);
+ITEMTYPESTATSTBLDESC *__fastcall ItemTblsGetItemTypeDesc(void);
+struct ITEMSTATSDATATBLDESC *__fastcall ItemTblsGetItemStatsDesc(void);
+PTITEMTYPESTXT __stdcall ItemTblsGetItemType(int nIndex);
+PTITEMSTXT __stdcall ItemTblsGetItemStats(DWORD nIndex);
+PTITEMSTXT __stdcall ItemTblsFindItemByCode(DWORD dwCode, int *pnIndex);
+BOOL __stdcall ITEMSIsClassSpecificByIndex(DWORD dwItemClassIndex);
+BOOL __stdcall ITEMSTestUbercodeUnsetNoCheck(DWORD dwItemClassIndex);
+
+#define NUM_LEVEL_IDS 133
 
 PTANIMDATATBL __fastcall AnimTblsLoad(HD2ARCHIVE hArchive);
 PTANIMDATAREC __fastcall AnimTblsFindSequence(DWORD dwUnit, DWORD dwClass, DWORD dwMode, DWORD dwUnitType, DWORD dwInventory);
 PTANIMDATATBL __fastcall DataTblsGetAnimData(void);
 void __fastcall MonsterTblsLoadMonStats(HD2ARCHIVE hArchive);
+void __fastcall ArenaLoadArena(HD2ARCHIVE hArchive);
+void __fastcall ArenaFreeArena(void);
 void __fastcall ArenaLoadCharTemplate(HD2ARCHIVE hArchive);
-PTBELTSTXT __fastcall BeltTblsLoad(HD2ARCHIVE hArchive);
-PTINVENTORYTXT __fastcall InvTblsLoad(HD2ARCHIVE hArchive);
+void __fastcall HoradricCubeLoad(HD2ARCHIVE hArchive);
+void __fastcall HoradricCubeFree(void);
+void __fastcall ItemTblsLoadItemTypes(HD2ARCHIVE hArchive);
+void __fastcall ItemTblsFreeItemTypes(void);
+void __fastcall ItemTblsLoadRunes(HD2ARCHIVE hArchive);
+void __fastcall MonsterTblsLoadHirelings(HD2ARCHIVE hArchive);
+void __fastcall MonsterTblsFreeHirelings(void);
+void __fastcall MonsterTblsLoadNpcs(HD2ARCHIVE hArchive);
+void __fastcall MonsterTblsFreeNpcs(void);
+void __fastcall BeltTblsLoad(HD2ARCHIVE hArchive);
+void __fastcall InvTblsLoad(HD2ARCHIVE hArchive);
 void __fastcall ItemTblsLoadItems(HD2ARCHIVE hArchive);
 void __fastcall ItemTblsLoadMagicAffixes(HD2ARCHIVE hArchive);
 void __fastcall ItemTblsLoadRareAffixes(HD2ARCHIVE hArchive);
@@ -1090,7 +1444,7 @@ void __fastcall LvlTblsLoadLevels(HD2ARCHIVE hArchive);
 void __fastcall LvlTblsLoadLevelDefs(HD2ARCHIVE hArchive);
 void __fastcall LvlTblsLoadLvlTypes(HD2ARCHIVE hArchive);
 PTMISSILESTXT __fastcall MissileTblsLoad(HD2ARCHIVE hArchive);
-PTTREASURECLASSTXT __fastcall MonsterTblsLoadTreasureClass(HD2ARCHIVE hArchive);
+void __fastcall MonsterTblsLoadTreasureClass(HD2ARCHIVE hArchive);
 void __fastcall MonsterTblsLoadSuperUniques(HD2ARCHIVE hArchive);
 void __fastcall ItemTblsLoadQualityItems(HD2ARCHIVE hArchive);
 void __fastcall ItemTblsLoadGems(HD2ARCHIVE hArchive);
@@ -1122,7 +1476,7 @@ void __fastcall LvlTblsLoadLvlPrest(HD2ARCHIVE hArchive, BOOL fLoadFiles);
 void __fastcall LvlTblsLoadLvlSub(HD2ARCHIVE hArchive, BOOL fLoadFiles, BOOL fLoadFiles2);
 void __fastcall LvlTblsLoadLvlTypeFiles(HD2ARCHIVE hArchive);
 void __fastcall LvlTblsLoadAutomap(HD2ARCHIVE hArchive);
-PTLVLWARPTXT __fastcall LvlTblsLoadLvlWarp(HD2ARCHIVE hArchive);
+void __fastcall LvlTblsLoadLvlWarp(HD2ARCHIVE hArchive);
 PTLVLMAZETXT __fastcall LvlTblsLoadLvlMaze(HD2ARCHIVE hArchive);
 PTLVLPRESTTXT __fastcall LvlTblsGetPrestByLevel(int nLevelId);
 PTLVLMAZETXT __fastcall LvlTblsGetMazeDef(int nLevelId);

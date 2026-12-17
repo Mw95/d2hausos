@@ -69,6 +69,7 @@ struct A1Q4RECORD
 	GAMECOORD tCainPortalSpot;
 	DWORD dwTownCainPortalId;
 	GAMECOORD tCainWalkSpot;
+	BYTE unobserved_b0[4];
 	QUESTPLAYERS tPlayers1;
 	QUESTPLAYERS tPlayers2;
 };
@@ -96,6 +97,6 @@ BOOL __fastcall A1Q4CastAtSpot(GAME *ptGame, UNIT *hUnit);
 void __fastcall A1Q4EventObjInit(OBJINIT *ptInit);
 void __fastcall A1Q4OperateEvent(QUEST *pQuest, UNIT *hObject);
 BOOL __fastcall A1Q4GetCainWalkSpot(GAME *ptGame, UNIT *hUnit, GAMECOORD *ptCoord);
-void __fastcall A1Q4CreateObject(GAME *ptGame, UNIT *hUnit);
+BOOL __fastcall A1Q4CreateObject(GAME *ptGame, UNIT *hUnit);
 
 #endif

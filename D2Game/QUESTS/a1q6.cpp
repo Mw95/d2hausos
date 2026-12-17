@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\QUESTS\\a1q6.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\a1q6.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Clients.h"
@@ -27,7 +27,7 @@ static QUESTNPCTABLE sgtA1Q6Npcs[6] =
 		{ 147, 182, { 0, 0 }, 2 }, { 155, 183, { 0, 0 }, 0 }, { 148, 179, { 0, 0 }, 0 } }, 6 },
 	{ { { 150, 181, { 0, 0 }, 2 }, { 265, 184, { 0, 0 }, 2 }, { 154, 180, { 0, 0 }, 2 },
 		{ 147, 182, { 0, 0 }, 2 }, { 155, 183, { 0, 0 }, 2 }, { 148, 179, { 0, 0 }, 2 } }, 6 },
-	{ { { 410, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
 };
 
 static DWORD sgadwA1Q6Drops1[7] =
@@ -46,10 +46,10 @@ static QUESTNPCTABLE sgtA1Q6Npc10aNpcs[6] =
 	{ { { 266, 61, { 0, 0 }, 1 } }, 1 },
 	{ { { 266, 62, { 0, 0 }, 1 } }, 1 },
 	{ { { 266, 63, { 0, 0 }, 1 } }, 1 },
-	{ { { 410, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
 };
 
-BYTE __fastcall A1Q6Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord);
+BYTE __fastcall A1Q6Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused);
 void __fastcall A1Q6NpcActivated(QUEST *pQuest, QUESTPARAM *pqParam);
 BOOL __fastcall A1Q6SendStatus(GAME *ptGame, UNIT *hUnit, void *pArg);
 void __fastcall A1Q6NpcMessage(QUEST *pQuest, QUESTPARAM *pqParam);
@@ -68,9 +68,9 @@ BYTE __fastcall A1Q6Sequence(QUEST *pQuest);
 BYTE __fastcall A1Q6StartTimer(GAME *ptGame, QUEST *pQuest);
 void __fastcall A1Q6PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall A1Q6NaviTalk(QUEST *pQuest, QUESTPARAM *pqParam);
-BYTE __fastcall A1Q6NaviActive(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord);
+BYTE __fastcall A1Q6NaviActive(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused);
 
-BYTE __fastcall A1Q6Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord)
+BYTE __fastcall A1Q6Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	DWORD dwUnitId;
 	A1Q6RECORD *pQuestRecord;
@@ -125,7 +125,7 @@ void __fastcall A1Q6Init(QUEST *pQuest  )
 	pQuest->bDoneStateMin = 4;
 	pQuest->pQuestRecord = pQuestRecord;
 	pQuest->pStatusFilter = NULL;
-	pQuest->dwNextQuestId = 30;
+	pQuest->dwNextQuestId = 37;
 	pQuest->pActiveFilter = A1Q6Active;
 	pQuestRecord->dwBossId = 0;
 	pQuestRecord->field_190 = 0;
@@ -369,7 +369,7 @@ void __fastcall A1Q6ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 				fChanged = TRUE;
 			}
 		}
-		else if (pQuest->bStatus != 1)
+		else if (!pQuest->bStatus)
 		{
 			pQuest->bStatusFlags = 0;
 			QuestsSetStatus(pQuest, 1, NULL, A1Q6SendStatus, FALSE);
@@ -434,11 +434,11 @@ void __fastcall A1Q6UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 			{
 				dwDraw = D2CommonSeedRand(QuestsGetSeed(pQuest->ptGame), 7);
 				pqParam->hEventUnit->dwDropItemCode = sgadwA1Q6Drops1[dwDraw];
-				ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 57, FALSE);
+				ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 91, FALSE);
 			}
 			dwDraw = D2CommonSeedRand(QuestsGetSeed(pQuest->ptGame), 7);
 			pqParam->hEventUnit->dwDropItemCode = sgadwA1Q6Drops2[dwDraw];
-			ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 57, FALSE);
+			ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 91, FALSE);
 			pqParam->hEventUnit->dwDropItemCode = 0;
 		}
 		SUnitIterate(pqParam->ptGame, 0, pqParam->hEventUnit, A1Q6CreditInLevel);
@@ -465,7 +465,7 @@ BOOL __fastcall A1Q6SetEvent(GAME *ptGame  , UNIT *hUnit , void *pArg  )
 
 	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
 	if (D2CommonStepTestGridBit(pRecord, 6, 1) && D2CommonStepTestGridBit(pRecord, 6, 13))
-		SUnitSetEvent(hUnit, 31, hUnit);
+		SUnitSetEvent(hUnit, 32, hUnit);
 	return FALSE;
 }
 
@@ -672,7 +672,7 @@ void __fastcall A1Q6NaviTalk(QUEST *pQuest  , QUESTPARAM *pqParam )
 	QuestsNpcTable(pQuest, (void *)pqParam->field_14, dwClass, (int)D2CommonSeedRand(&pqParam->hPlayer->tSeed, 3) + 2);
 }
 
-BYTE __fastcall A1Q6NaviActive(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord  )
+BYTE __fastcall A1Q6NaviActive(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	void *pRecord;
 	GAME *ptGame;

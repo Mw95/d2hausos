@@ -1,9 +1,9 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\ENGINE\\Particle.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\ENGINE\\Particle.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 
 int __stdcall ParticleGetAcross(UNIT *ptUnit);
-int __stdcall ParticleGetDown(UNIT *ptUnit);
+int __stdcall ParticleGetBounces(UNIT *ptUnit);
 void __stdcall ParticleSetBounce(UNIT *ptUnit, int nBounces, int nKeeps);
 void __fastcall ParticleSetOnSourceUnit(UNIT *ptUnit);
 BOOL __stdcall ParticleIsEnded(UNIT *ptUnit);
@@ -89,13 +89,6 @@ int __stdcall ParticleGetAcross(UNIT *ptUnit)
 	return ptParticle ? ptParticle->nX : 0;
 }
 
-int __stdcall ParticleGetDown(UNIT *ptUnit)
-{
-	PARTICLE *ptParticle = GfxUnitGetParticle(ptUnit);
-
-	return ptParticle ? ptParticle->nY : 0;
-}
-
 int __stdcall ParticleGetUp(UNIT *ptUnit)
 {
 	PARTICLE *ptParticle = GfxUnitGetParticle(ptUnit);
@@ -154,11 +147,19 @@ void __stdcall ParticleSetAcceleration(UNIT *ptUnit, DWORD dwAccelX, DWORD dwAcc
 	}
 }
 
-void __stdcall ParticleSetEnd(UNIT *ptUnit, DWORD dwEndX, DWORD dwEndY, DWORD dwEndZ)
+void __stdcall ParticleSetEnd(UNIT *ptUnit, DWORD dwEndX, DWORD dwEndY, DWORD dwEndZ, DWORD dwWhole)
 {
 	PARTICLE *ptParticle = GfxUnitGetParticle(ptUnit);
 
-	if (ptParticle)
+	if (!ptParticle)
+		return;
+	if (dwWhole)
+	{
+		ptParticle->nEndX = (int)(dwEndX << 11);
+		ptParticle->nEndY = (int)(dwEndY << 11);
+		ptParticle->nEndZ = (int)(dwEndZ << 11);
+	}
+	else
 	{
 		ptParticle->nEndX = (int)dwEndX;
 		ptParticle->nEndY = (int)dwEndY;
@@ -178,6 +179,13 @@ void __stdcall ParticleSetBounce(UNIT *ptUnit, int nBounces, int nKeeps)
 		ptParticle->nBounces = nBounces;
 		ptParticle->nBounceKeepPercent = nKeeps;
 	}
+}
+
+int __stdcall ParticleGetBounces(UNIT *ptUnit)
+{
+	PARTICLE *ptParticle = GfxUnitGetParticle(ptUnit);
+
+	return ptParticle ? ptParticle->nBounces : 0;
 }
 
 DWORD __fastcall ParticleSetNoStepLimit(UNIT *ptUnit)
@@ -249,7 +257,7 @@ void __stdcall ParticleUpdate(UNIT *ptUnit)
 			dwWhat = 14;
 			break;
 		case 3:
-#line 405
+#line 424
 			D2WARN(UnitGetType (hSourceUnit) == UNIT_MONSTER);
 			if (hSourceUnit->dwMode == 0 || hSourceUnit->dwMode == 12)
 				return;
@@ -317,6 +325,18 @@ void __fastcall ParticleSetFall(UNIT *ptUnit, DWORD dwHeight, DWORD dwSteps)
 	}
 }
 
+void __fastcall ParticleSetFlag16(UNIT *ptUnit, BOOL fSet)
+{
+	PARTICLE *ptParticle = GfxUnitGetParticle(ptUnit);
+
+	if (!ptParticle)
+		return;
+	if (fSet)
+		ptParticle->dwFlags |= 16;
+	else
+		ptParticle->dwFlags &= ~16;
+}
+
 void __fastcall ParticleSetOnSourceUnit(UNIT *ptUnit)
 {
 	PARTICLE *ptParticle = GfxUnitGetParticle(ptUnit);
@@ -333,6 +353,8 @@ DWORD __stdcall ParticleSetEnded(UNIT *ptUnit)
 		ptParticle->dwFlags |= 1;
 	return (DWORD)ptParticle;
 }
+
+#line 520
 void __fastcall ParticleUnusedSortRow(int nA, int nB) { UnitSndChangeMode((UNIT *)(nA * nB + nA / 3 - nB * 5), nA ^ nB); }
 BOOL __stdcall ParticleIsEnded(UNIT *ptUnit)
 {

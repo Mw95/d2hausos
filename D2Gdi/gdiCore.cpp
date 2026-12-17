@@ -1,11 +1,11 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Gdi\\Src\\gdiCore.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Gdi\\Src\\gdiCore.cpp"
 #include "gdiCore.h"
 #include "StormImports.h"
 #include "D2GdiImports.h"
 #include "D2Macros.h"
 
 char gszRegistrationBlock2[128] = "REGISTRATION_BLOCK";
-int gnDisplaySizes[4] = { 640, 800, 480, 600 };
+int gnDisplaySizes[2][4] = { { 640, 800 }, { 480, 600 } };
 
 GDIENVINFO *gptEnvInfo = NULL;
 HWND ghWnd = NULL;
@@ -25,11 +25,11 @@ static CRITICAL_SECTION *pcsPause = NULL;
 BOOL WINAPI GdiAlwaysTrue(void);
 BOOL __fastcall GdiSetup(GDIDRAWCTX *ptDrawCtx, GDIBLITTABLE *ptBlitTable);
 BOOL __fastcall GdiTeardown(void);
-static void __fastcall GdiCreateBackBuffer(BOOL fWide);
-BOOL __fastcall GdiInit(HWND hWnd, BOOL fWide);
+static void __fastcall GdiCreateBackBuffer(int nResolution);
+BOOL __fastcall GdiInit(HWND hWnd, int nResolution);
 BOOL __fastcall GdiDestroyBackBuffer(void);
 void WINAPI GdiSetSuspended(DWORD dwValue);
-BOOL WINAPI GdiEnterAndClear(void);
+BOOL __fastcall GdiEnterAndClear(BOOL fClear, BYTE bRed, BYTE bGreen, BYTE bBlue);
 BOOL WINAPI GdiLeavePause(void);
 BOOL __fastcall GdiPresent(void);
 BOOL __fastcall GdiExpandToRgb(BYTE *pbDest);
@@ -79,40 +79,46 @@ void WINAPI GdiNothingFlushCaches(void)
 {
 }
 
-BOOL __fastcall GdiInit(HWND hWnd, BOOL fWide)
+BOOL __fastcall GdiInit(HWND hWnd, int nResolution)
 {
 	struct { WORD palVersion; WORD palNumEntries; PALETTEENTRY palPalEntry[256]; } tLogPal;
 
 	ghWnd = hWnd;
-	GdiCreateBackBuffer(fWide);
+	GdiCreateBackBuffer(nResolution);
 	memset(gatPaletteEntries, 0, sizeof(gatPaletteEntries));
 	tLogPal.palVersion = 768;
 	tLogPal.palNumEntries = 256;
 	memset(tLogPal.palPalEntry, 0, sizeof(tLogPal.palPalEntry));
 	sghPalette = CreatePalette((LOGPALETTE *)&tLogPal);
 	GdiCreateFont();
-	GdiSmackInit(fWide);
+	GdiSmackInit(nResolution);
 	return TRUE;
 }
 
-static void __fastcall GdiCreateBackBuffer(BOOL fWide)
+static void __fastcall GdiCreateBackBuffer(int nResolution)
 {
 	struct { BITMAPINFOHEADER bmiHeader; RGBQUAD bmiColors[256]; } tBmi;
 	HDC hDC;
 
 #line 121
 	D2ASSERT(gpbOffscreenBuffer == NULL);
-	if (fWide)
+	switch (nResolution)
 	{
-		gnBufferWidth = 800;
-		gnBufferHeight = 600;
-		FogErrorManagerLog("Opening GDI window at 800x600...");
-	}
-	else
-	{
+	case 0:
 		gnBufferWidth = 640;
 		gnBufferHeight = 480;
 		FogErrorManagerLog("Opening GDI window at 640x480...");
+		break;
+	default:
+		gnBufferWidth = 800;
+		gnBufferHeight = 600;
+		FogErrorManagerLog("Opening GDI window at 800x600...");
+		break;
+	case 3:
+		gnBufferWidth = 1344;
+		gnBufferHeight = 700;
+		FogErrorManagerLog("Opening GDI window at Preset's resolution...");
+		break;
 	}
 	memset(&tBmi, 0, sizeof(tBmi));
 	tBmi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
@@ -159,20 +165,21 @@ void WINAPI GdiSetSuspended(DWORD dwValue)
 	LeaveCriticalSection(pcsPause);
 }
 
-BOOL WINAPI GdiEnterAndClear(void)
+BOOL __fastcall GdiEnterAndClear(BOOL fClear, BYTE bRed, BYTE bGreen, BYTE bBlue)
 {
 	if (gfSuspended)
 		return FALSE;
 #line 273
 	D2ASSERT(pcsPause);
 	EnterCriticalSection(pcsPause);
-	GdiClearBackBuffer(TRUE);
+	if (fClear)
+		GdiClearBackBufferColor(TRUE, bRed, bGreen, bBlue);
 	return TRUE;
 }
 
 BOOL WINAPI GdiLeavePause(void)
 {
-#line 287
+#line 289
 	D2ASSERT(pcsPause);
 	LeaveCriticalSection(pcsPause);
 	return TRUE;
@@ -289,13 +296,13 @@ void WINAPI GdiNothingResetPerspDepth(void)
 {
 }
 
-BOOL __fastcall GdiReinit(DWORD dwUnused, BOOL fWide)
+BOOL __fastcall GdiReinit(DWORD dwUnused, int nResolution)
 {
 	DeleteObject(ghBitmap);
 	gpbOffscreenBuffer = NULL;
 	gptBlitTable->pfnSetSurface(NULL, 0, 0, 0);
-	GdiCreateBackBuffer(fWide);
-	GdiSmackInit(fWide);
+	GdiCreateBackBuffer(nResolution);
+	GdiSmackInit(nResolution);
 	return TRUE;
 }
 
@@ -311,7 +318,7 @@ BOOL WINAPI GdiGetFrameOpenQuery(void)
 
 void __fastcall GdiGetPalette(HPALETTE *phPal, RGBQUAD **pptPal)
 {
-#line 542
+#line 544
 	D2ASSERT(phPal);
 	D2ASSERT(pptPal);
 	*phPal = sghPalette;
@@ -320,7 +327,7 @@ void __fastcall GdiGetPalette(HPALETTE *phPal, RGBQUAD **pptPal)
 
 void __fastcall GdiGetBackBuffer(BYTE **ppbBuffer, int *pnHeight, int *pnWidth)
 {
-#line 556
+#line 558
 	D2ASSERT(ppbBuffer);
 	D2ASSERT(pnHeight);
 	D2ASSERT(pnWidth);

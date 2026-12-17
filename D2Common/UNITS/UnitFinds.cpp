@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\UNITS\\UnitFinds.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\UNITS\\UnitFinds.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
@@ -188,11 +188,11 @@ PTUNIT __stdcall UnitFindsFindNearestUnit(PTUNIT hUnit, int nX, int nY, int nMax
 
 void __stdcall UnitFindsInit(void *pPool, PTUNITFINDDATA ufData, DWORD dwRoom, DWORD dwX, DWORD dwY, DWORD dwRadius, DWORD dwUnitTest, DWORD dwData)
 {
-#line 225
+#line 226
 	D2ASSERT(ufData);
-#line 227
-	ufData->phUnitsArray = (PTUNIT *)D2ALLOCPOOL(pPool, UNIT_FIND_ARRAY_SIZE * sizeof(DWORD));
 #line 228
+	ufData->phUnitsArray = (PTUNIT *)D2ALLOCPOOL(pPool, UNIT_FIND_ARRAY_SIZE * sizeof(DWORD));
+#line 229
 	D2ASSERT(ufData->phUnitsArray);
 	memset(ufData->phUnitsArray, 0, UNIT_FIND_ARRAY_SIZE * sizeof(DWORD));
 	ufData->nNumUnits = 0;
@@ -213,7 +213,7 @@ void __stdcall UnitFindsFreeArray(PTUNITFINDSRECORD ptRec)
 		return;
 	if (ptRec->phUnitsArray == NULL)
 		return;
-#line 254
+#line 255
 	D2FREEPOOL(ptRec->pPool, ptRec->phUnitsArray);
 	ptRec->phUnitsArray = NULL;
 }
@@ -244,10 +244,11 @@ DWORD __stdcall UnitFindsFindUnits(PTUNITFINDDATA ufData)
 	int nY;
 	int nRadius;
 
-#line 265
+#line 266
 	D2ASSERT(ufData);
 	if (!ufData->hRoom)
 	{
+		FogErrorManagerLog(" ----- RJS NOTE: Would have crashed, see code at UnitFindCullRange.");
 		ufData->nNumUnits = 0;
 		return 0;
 	}
@@ -289,7 +290,7 @@ DWORD __stdcall UnitFindsFindUnits(PTUNITFINDDATA ufData)
 			ptNext = ptUnit->ptRoomNext;
 			if (ufData->pfnUnitTest != NULL)
 			{
-#line 314
+#line 313
 				D2ASSERTMSG(!IsBadCodePtr((FARPROC)ufData->pfnUnitTest), "ufData->pfnUnitTest");
 				fMatch = ufData->pfnUnitTest(ptUnit, ufData->dwData);
 			}
@@ -324,11 +325,11 @@ BOOL __stdcall UnitFindsTestUnit(PTUNIT hUnit, PTUNITFINDARGS ptData)
 	nY = (int)D2CommonUnitGetY(hUnit);
 	nDX = nX - ptData->nX;
 	nDY = nY - ptData->nY;
-#line 356
+#line 355
 	D2ASSERT(ptData);
 	if ((ptData->dwFlags & 64) && ptData->nMatches >= ptData->nMaxMatches)
 		return FALSE;
-	if (nDX * nDX + nDY * nDY > ptData->nDistance * ptData->nDistance * 3)
+	if (nDX * nDX + nDY * nDY > ptData->nDistance * ptData->nDistance)
 		return FALSE;
 
 	switch (eType)
@@ -405,7 +406,7 @@ BOOL __stdcall UnitFindsTestUnit(PTUNIT hUnit, PTUNITFINDARGS ptData)
 	}
 	if (ptData->dwFlags & 2048)
 	{
-#line 488
+#line 487
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptData->pfnFind), "ptData->pfnFind");
 		if (ptData->pfnFind(hUnit, ptData))
 			return FALSE;

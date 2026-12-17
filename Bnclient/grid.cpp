@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2BNClient\\grid.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2BNClient\\grid.cpp"
 #include "Bnclient.h"
 #include "D2Macros.h"
 #include "StormImports.h"
@@ -16,12 +16,13 @@ struct GRIDTRAILER
 
 static const char sgszFont[] = "font";
 static DWORD sgdwCDKeyLoadState = 1;
+static DWORD sgdwExpansionCDKeyBytes = 0;
 static DWORD sgdwOwnerBytes = 0;
+static char *sgpExpansionCDKey = 0;
 static char *sgpCDKey = 0;
 static DWORD sgdwCDKeyBytes = 0;
 static char *sgpOwner = 0;
 static DWORD sgdwGridUnused = 0;
-static BOOL sgfEpilogX = 0;
 
 static void __fastcall GridInitKeys(BOOL fEncrypt, const char *pszPassword);
 static char *__fastcall GridLoadText(const char *pszFile, DWORD *pdwBytes);
@@ -159,21 +160,17 @@ void __fastcall GridEncrypt(BYTE *pbSrcDst, DWORD dwSrcBytes, DWORD dwDstBytes, 
 	DWORD dwChunk;
 	DWORD nBlock;
 	int i;
-	int nValid;
 
 #line 260
 	D2ASSERT(pbSrcDst);
-	nValid = pszPassword ? -1 : 0;
+	VALIDATEBEGIN;
+	VALIDATE(pszPassword);
 #line 261
 	D2ASSERT(pszPassword);
 	calcDstBytes = GridCalcDstBytes(dwSrcBytes);
 #line 263
 	D2ASSERT(dwDstBytes == calcDstBytes);
-	if (!nValid)
-	{
-		StormSErrSetLastError(ERROR_INVALID_PARAMETER);
-		return;
-	}
+	VALIDATEENDVOID;
 	GridInitKeys(TRUE, pszPassword);
 	nBlock = 0;
 	do
@@ -247,7 +244,7 @@ void __fastcall GridLoadCDKey(void)
 	char szFile[MAX_PATH];
 	int i;
 
-#line 529
+#line 530
 	D2ASSERT(!sgpCDKey && !sgpOwner);
 	sprintf(szFile, "%s\\%s.gid", sgszFont, sgszFont);
 	sgpCDKey = GridLoadText(szFile, &sgdwCDKeyBytes);
@@ -275,14 +272,19 @@ void __fastcall GridLoadCDKey(void)
 		szFile[i] = 0;
 		sgpOwner = GridLoadText(szFile, &sgdwOwnerBytes);
 	}
+	if (BnIsExpansion())
+	{
+		char szAlphabet[] = "vwaxdnirosucflbgt\\.mpyeh8";
+		char acName[] = {4, 2, 16, 2, 17, 15, 13, 8, 14, 2, 13, 17, 11, 23, 2, 7, 9, 17, 2, 19, 17, 11, 8, 12, 17, 2, 19, 14, 13, 3, 14, 8, 1, 18, 11, 8, 12, 39};
+
+		for (i = 0; (BYTE)acName[i] < 26; i++)
+			szFile[i] = szAlphabet[(int)acName[i]];
+		szFile[i] = 0;
+		sgpExpansionCDKey = GridLoadText(szFile, &sgdwExpansionCDKeyBytes);
+	}
 	sgdwCDKeyLoadState = 0;
 	for (i = 0; szFile[i]; i++)
 		szFile[i] = 0;
-}
-
-void __fastcall GridCheckEpilogX(void)
-{
-	sgfEpilogX = !(GetFileAttributesA("rez\\epilogX.txt") & FILE_ATTRIBUTE_DIRECTORY);
 }
 
 void __fastcall GridFreeCDKey(void)
@@ -302,11 +304,6 @@ void __fastcall GridFreeCDKey(void)
 DWORD __fastcall GridGetCDKeyLoadState(void)
 {
 	return sgdwCDKeyLoadState;
-}
-
-BOOL __fastcall GridGetEpilogX(void)
-{
-	return sgfEpilogX;
 }
 
 static void __fastcall GridCopyCDKey(char **ppszKey, char **ppszOwner)
@@ -385,7 +382,7 @@ const char *__fastcall GridGetOwner(void)
 	return sgpOwner;
 }
 
-const char *__fastcall GridGetCDKey(void)
+const char *__fastcall GridGetCDKey(BYTE bExpansion)
 {
-	return sgpCDKey;
+	return bExpansion ? sgpExpansionCDKey : sgpCDKey;
 }

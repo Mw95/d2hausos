@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\Draw\\dLightMap.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\Draw\\dLightMap.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 
@@ -104,7 +104,7 @@ void __fastcall DLightMapSetRadius(LIGHT *ptLight, int nRadius)
 void __fastcall DLightMapSetRadiusNow(LIGHT *ptLight, int nRadius)
 {
 #line 214
-	D2ASSERTMSG(nRadius > 0, "Tried to set a light's radius to less than zero");
+	D2ASSERTMSG(nRadius >= 0, "Tried to set a light's radius to less than zero");
 	if (nRadius >= LIGHT_MAX_RADIUS)
 		nRadius = LIGHT_MAX_RADIUS;
 #line 218
@@ -186,12 +186,39 @@ void __fastcall DLightMapEndLight(LIGHT *ptLight)
 	D2ASSERT(ptLight->nType != LIGHT_TYPE_STATIC);
 }
 
+void __fastcall DLightMapGetRoomColor(DWORD hRoom, DWORD *pdwLight, BYTE *pbRed, BYTE *pbGreen, BYTE *pbBlue, BOOL fQuestFx)
+{
+	BYTE bRed, bGreen, bBlue;
+	BYTE bLight;
+	DWORD dwLight;
+
+	bRed = 0;
+	bGreen = 0;
+	bBlue = 0;
+	if (fQuestFx)
+		dwLight = (DWORD)QuestsFXGetRoomLight(hRoom, &bRed, &bGreen, &bBlue);
+	if (!bRed && !bGreen && !bBlue)
+	{
+		D2CommonDungeonRoomGetLight(hRoom, &bLight, &bRed, &bGreen, &bBlue);
+		dwLight = bLight;
+		if (!bRed && !bGreen && !bBlue)
+		{
+			D2CommonEnvGetColor(ghAct, &bRed, &bGreen, &bBlue);
+			dwLight = D2CommonEnvGetIntensity(ghAct);
+		}
+	}
+	*pdwLight = dwLight;
+	*pbRed = bRed;
+	*pbGreen = bGreen;
+	*pbBlue = bBlue;
+}
+
 void __fastcall DLightMapClear(void)
 {
 	DLightMapFillRoomLight(TRUE);
 }
 
-static inline DWORD DLightMapRoom(DWORD hRoom)
+extern DWORD DLightMapRoom(DWORD hRoom);   __inline DWORD DLightMapRoom(DWORD hRoom)
 {
 	BYTE bRed, bGreen, bBlue;
 	BYTE bLight;
@@ -650,7 +677,7 @@ static void __fastcall DLightMapFillStaticMap(LIGHT *ptLight)
 	if (!hSrcUnit)
 		return;
 	hRoom = D2CommonUnitGetPathRoom(hSrcUnit);
-#line 890
+#line 892
 	D2ASSERT(hRoom);
 	nUnitX = (int)D2CommonUnitGetX(hSrcUnit) - 32;
 	nUnitY = (int)D2CommonUnitGetY(hSrcUnit) - 32;
@@ -663,9 +690,9 @@ static void __fastcall DLightMapFillStaticMap(LIGHT *ptLight)
 				sgaanLightWays[j][i] = 0;
 		}
 	DLightMapRings(ptLight, nCX, nCY, nRadius);
-#line 954
+#line 956
 	D2ASSERT(!ptLight->fStaticValid);
-#line 955
+#line 957
 	D2ASSERT(ptLight->pnStaticMap);
 	nFirst = 32 - (ptLight->nRadius >> 3);
 	pnMap = ptLight->pnStaticMap;
@@ -699,9 +726,9 @@ static void __fastcall DLightMapSpreadStatic(LIGHT *ptLight)
 		return;
 	if ((nTop >> 3) > sgnLightMapEndY || (nTop >> 3) + nCount + 1 < sgnLightMapY)
 		return;
-#line 996
+#line 998
 	D2ASSERT(ptLight->pnStaticMap);
-#line 997
+#line 999
 	D2ASSERT(ptLight->fStaticValid);
 	nScale = ((int)ptLight->bIntensity << 16) / ptLight->nRadius;
 	pnMap = ptLight->pnStaticMap;
@@ -770,7 +797,7 @@ static inline void DLightMapUpdateLight(LIGHT *ptLight)
 			ptLight->fStaticValid = FALSE;
 			if (ptLight->pnStaticMap)
 			{
-#line 1070
+#line 1072
 				D2FREE2(ptLight->pnStaticMap);
 			}
 			ptLight->pnStaticMap = NULL;
@@ -793,7 +820,7 @@ static inline void DLightMapUpdateLight(LIGHT *ptLight)
 			if (!ptLight->pnStaticMap)
 			{
 				nSize = ((ptLight->nRadius >> 2) & ~1) + 1;
-#line 1095
+#line 1097
 				ptLight->pnStaticMap = (int *)D2ALLOC2(nSize * nSize * sizeof(int));
 			}
 			DLightMapFillStaticMap(ptLight);
@@ -814,10 +841,10 @@ void __fastcall DLightMapFreeLights(void)
 		ptNext = ptLight->ptNext;
 		if (ptLight->pnStaticMap)
 		{
-#line 1160
+#line 1162
 			D2FREE2(ptLight->pnStaticMap);
 		}
-#line 1162
+#line 1164
 		D2FREE2(ptLight);
 	}
 	sgptLights = NULL;
@@ -836,7 +863,7 @@ void __fastcall DLightMapInvalidateForRoom(DWORD hRoom)
 		if (ptLight->nType != LIGHT_TYPE_STATIC)
 			continue;
 		hSrcUnit = DLightMapUnit(ptLight);
-#line 1180
+#line 1182
 		D2ASSERT(hSrcUnit);
 		hUnitRoom = D2CommonUnitGetPathRoom(hSrcUnit);
 		if (hUnitRoom == hRoom)
@@ -857,26 +884,25 @@ void __fastcall DLightMapInvalidateForRoom(DWORD hRoom)
 
 void __fastcall DLightMapGetLightAt(int nX, int nY, BYTE *pbLight, BYTE *pbRed, BYTE *pbGreen, BYTE *pbBlue)
 {
-	int nCol, nRow;
+	LIGHTCELL *ptCell;
 
 	nX = (nX >> 3) - sgnLightMapX;
 	nY = (nY >> 3) - sgnLightMapY;
-	if (nX > 0)
-		nCol = nX;
-	else
-		nCol = 0;
-	nX = nCol < 47 ? nCol : 47;
-	if (nY > 0)
-		nRow = nY;
-	else
-		nRow = 0;
-	nY = nRow < 47 ? nRow : 47;
-	*pbLight = sgaatLightMap[nY][nX].bLight;
+	if (nX < 0)
+		nX = 0;
+	else if (nX > 47)
+		nX = 47;
+	if (nY < 0)
+		nY = 0;
+	else if (nY > 47)
+		nY = 47;
+	ptCell = &sgaatLightMap[nY][nX];
+	*pbLight = ptCell->bLight;
 	if (sgfLightMapColors)
 	{
-		*pbRed = sgaatLightMap[nY][nX].bRed;
-		*pbGreen = sgaatLightMap[nY][nX].bGreen;
-		*pbBlue = sgaatLightMap[nY][nX].bBlue;
+		*pbRed = ptCell->bRed;
+		*pbGreen = ptCell->bGreen;
+		*pbBlue = ptCell->bBlue;
 	}
 }
 

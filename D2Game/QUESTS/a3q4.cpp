@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\QUESTS\\a3q4.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\a3q4.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../ITEMS/Items.h"
@@ -27,7 +27,7 @@ static QUESTNPCTABLE sgtA3Q4Npcs[9] =
 	{ { { 254, 538, { 0, 0 }, 2 }, { 264, 539, { 0, 0 }, 2 }, { 245, 540, { 0, 0 }, 2 },
 		{ 255, 541, { 0, 0 }, 2 }, { 297, 542, { 0, 0 }, 2 } }, 5 },
 	{ { { 245, 527, { 0, 0 }, 2 }, { 252, 528, { 0, 0 }, 2 } }, 2 },
-	{ { { 410, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
 };
 
 BYTE __fastcall A3Q4StatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus);
@@ -144,7 +144,7 @@ void __fastcall A3Q4Init(QUEST *pQuest  )
 	pQuest->pCallback[QUESTCALLBACK_PLAYERJOINEDGAME] = A3Q4PlayerJoined;
 	pQuest->pCallback[QUESTCALLBACK_PLAYERDROPPEDWITHQUESTITEM] = A3Q4PlayerDropped;
 	QuestsPlayersClear(&pQuest->tPlayers);
-#line 831
+#line 832
 	pQuestRecord = (A3Q4RECORD *)D2ALLOCPOOL(pQuest->ptGame->pMemPool, sizeof(A3Q4RECORD));
 	pQuest->pQuestRecord = pQuestRecord;
 	for (i = 0; i < (int)(sizeof(A3Q4RECORD) / sizeof(DWORD)); i++)
@@ -184,6 +184,7 @@ void __fastcall A3Q4Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 			QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 3);
 			return;
 		}
+#line 879
 		if (nNpcClass == 254)
 		{
 			if (D2CommonStepTestGridBit(pRecord, 20, 1))
@@ -316,13 +317,14 @@ void __fastcall A3Q4NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam )
 #line 536
 				QuestsSetState(pQuestInfo, 5, D2_THIS_FILE, __LINE__);
 			}
-			QuestsCreateItem(pqParam->ptGame, pqParam->hPlayer, A3Q4_CODE_POTION, 0, 2);
+			QuestsCreateItem(pqParam->ptGame, pqParam->hPlayer, A3Q4_CODE_POTION, 0, 2, TRUE);
+			QuestsSendPlayerRecord(pqParam->ptGame, pqParam->hPlayer);
 			QuestsPlayersAdd(&pQuestInfo->tPlayers, pqParam->hPlayer->dwId);
 		}
 		if (!D2CommonStepTestGridBit(pRecord, 20, 13))
 			return;
 		QuestsSetRecordBit(pqParam->ptGame, 20, 13);
-#line 544
+#line 545
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)pQuestInfo->pSequence), "pQuestInfo->pSequence");
 		pQuestInfo->pSequence(pQuestInfo);
 		return;
@@ -336,10 +338,10 @@ void __fastcall A3Q4NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam )
 	pQuestInfo->pCallback[2] = A3Q4Activate;
 	QuestsRemoveItem(pqParam->ptGame, pqParam->hPlayer, A3Q4_CODE_FIGURINE);
 	pQuestRecord->nItemCount--;
-	if (!QuestsCreateItem(pqParam->ptGame, pqParam->hPlayer, A3Q4_CODE_BIRD, 0, 2))
+	if (!QuestsCreateItem(pqParam->ptGame, pqParam->hPlayer, A3Q4_CODE_BIRD, 0, 2, TRUE))
 		return;
 	pQuestRecord->nItemCount++;
-#line 565
+#line 566
 	QuestsSetState(pQuestInfo, 3, D2_THIS_FILE, __LINE__);
 	pQuestRecord->bStatus3Pending = 1;
 	pQuestInfo->pCallback[2] = A3Q4Activate;
@@ -409,12 +411,12 @@ void __fastcall A3Q4ItemAcquired(QUEST *pQuest  , QUESTPARAM *pqParam )
 		return;
 	if (D2CommonStepTestGridBit(pRecord, 20, 1))
 		return;
-#line 604
+#line 605
 	QuestsDebugMessage(pQuest->ptGame, "something acquired", D2_THIS_FILE, __LINE__);
 	dwCode = ((ITEMSTXT *)D2CommonItemTblsGetItemStats(pqParam->hEventUnit->dwClassId))->code;
 	if (dwCode == A3Q4_CODE_BIRD)
 	{
-#line 610
+#line 611
 		QuestsSetState(pQuest, 3, D2_THIS_FILE, __LINE__);
 		QuestsSetStatus(pQuest, 3, NULL, A3Q4SendStatus, TRUE);
 		return;
@@ -422,12 +424,12 @@ void __fastcall A3Q4ItemAcquired(QUEST *pQuest  , QUESTPARAM *pqParam )
 	if (dwCode != A3Q4_CODE_FIGURINE)
 		return;
 	QuestsSetStatus(pQuest, 1, NULL, A3Q4SendStatus, TRUE);
-#line 621
+#line 622
 	QuestsSetState(pQuest, 1, D2_THIS_FILE, __LINE__);
 	if (D2CommonStepTestGridBit(pRecord, 20, 6))
 		return;
 	D2CommonQuestRecordSetBit(pRecord, 20, 6);
-	SUnitSetEvent(pqParam->hPlayer, 70, pqParam->hPlayer);
+	SUnitSetEvent(pqParam->hPlayer, 71, pqParam->hPlayer);
 }
 
 BYTE __fastcall A3Q4Sequence(QUEST *pQuestInfo  )
@@ -441,13 +443,13 @@ BYTE __fastcall A3Q4Sequence(QUEST *pQuestInfo  )
 	bNext = FALSE;
 	if (pNextQuest)
 	{
-#line 643
+#line 644
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)pQuestInfo->pSequence), "pQuestInfo->pSequence");
 		bNext = pNextQuest->pSequence(pNextQuest);
 	}
 	pNextQuest = QuestsFind(pQuestInfo->ptGame, 17);
 	if (pNextQuest) {
-#line 649
+#line 650
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)pQuestInfo->pSequence), "pQuestInfo->pSequence");
 		return pNextQuest->pSequence(pNextQuest) || bNext; }
 	return bNext;
@@ -560,12 +562,13 @@ void __fastcall A3Q4PlayerJoined(QUEST *pQuest  , QUESTPARAM *pqParam )
 BOOL __fastcall A3Q4MonsterAct(QUEST *pQuest  , UNIT *hMonster)
 {
 	A3Q4RECORD *pQuestRecord;
-	int nClass = (int)hMonster->dwClassId;
+	QUEST *pQuestBoss;
 
 	pQuestRecord = (A3Q4RECORD *)pQuest->pQuestRecord;
 	if (!pQuest->bActive || !pQuestRecord->bFigurinePending || pQuestRecord->bPickAllowed != 1)
 		return FALSE;
-	if (nClass >= 141 && nClass <= 145)
+	pQuestBoss = QuestsFind(pQuest->ptGame, 17);
+	if (pQuestBoss && ((A3Q3RECORD *)pQuestBoss->pQuestRecord)->bSpawningBoss)
 		return FALSE;
 	QuestsAttachUnit(pQuest->ptGame, hMonster, 18);
 	pQuest->pCallback[8] = A3Q4UnitKilled;
@@ -579,14 +582,23 @@ void __fastcall A3Q4UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A3Q4RECORD *pQuestRecord;
 	int nLevel;
+	GAME *ptGame;
+	void *pRecord;
 
-#line 851
+#line 852
 	QuestsDebugMessage(pQuest->ptGame, "killed boss for quest", D2_THIS_FILE, __LINE__);
 	pQuestRecord = (A3Q4RECORD *)pQuest->pQuestRecord;
 	if (!pQuest->bActive || !pQuestRecord->bMonsterPicked || !pQuestRecord->bFigurinePending)
 		return;
+	if (pqParam->hPlayer)
+	{
+		ptGame = pQuest->ptGame;
+		pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(pqParam->hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
+		if (D2CommonStepTestGridBit(pRecord, pQuest->eFilter, 0))
+			return;
+	}
 	pqParam->hEventUnit->dwDropItemCode = A3Q4_CODE_FIGURINE;
-	if (ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 57, FALSE))
+	if (ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 91, FALSE))
 	{
 		pQuest->pCallback[8] = NULL;
 		pQuestRecord->bFigurinePending = 0;
@@ -594,7 +606,7 @@ void __fastcall A3Q4UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 		pQuestRecord->nItemCount++;
 		if (pQuest->bState < 1)
 		{
-#line 870
+#line 879
 			QuestsSetState(pQuest, 1, D2_THIS_FILE, __LINE__);
 		}
 		if (!pQuest->bStatus)

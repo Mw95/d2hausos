@@ -1,0 +1,14 @@
+#undef D2_THIS_FILE
+#include "a5q1.cpp"
+#undef D2_THIS_FILE
+#include "a5q2.cpp"
+#undef D2_THIS_FILE
+#include "a5q3.cpp"
+#undef D2_THIS_FILE
+#include "a5q4.cpp"
+#undef D2_THIS_FILE
+#include "a5q5.cpp"
+#undef D2_THIS_FILE
+#include "a5q6.cpp"
+#undef D2_THIS_FILE
+#include "QuestsFX.cpp"

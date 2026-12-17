@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\PLAYER\\Player.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\PLAYER\\Player.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Arena.h"
@@ -27,7 +27,7 @@
 #define UNIT_MISSILE			3
 #define UNIT_ITEM				4
 #define ITEMTYPE_GOLD			4
-#define ITEMSGetType(hItem)		D2CommonITEMSGetTypeRaw((DWORD)(hItem), (DWORD)(D2_THIS_FILE), __LINE__)
+#define ITEMSGetType(hItem)		D2CommonITEMSGetTypeRaw((DWORD)(hItem))
 
 #define STAT_LEVEL				12
 #define STAT_EXPERIENCE			13
@@ -40,6 +40,7 @@
 #define PLAYER_MAX_GOLD_DROP	2000000000
 #define ITEMCODE_WAND			543452791
 #define ITEMCODE_SHORTSTAFF		544502643
+#define ITEMCODE_KATAR			544371819
 #define ITEMCODE_BOX			544763746
 #define PLAYER_NUM_ACTS			4
 #define PLAYER_NUM_CLASSES		5
@@ -47,101 +48,16 @@
 
 void __fastcall ArenaUnitNew(GAME *ptGame, UNIT *hUnit);
 PLRINTRO * __fastcall PlrIntroNew(GAME *ptGame);
+void __fastcall A5Q5PlayerDied(GAME *ptGame, UNIT *hUnit);
+void __fastcall A5Q5PortalClosed(GAME *ptGame, UNIT *hPortal);
+void __fastcall ClientsSetExpLoss(CLIENT *ptClient, int nExpLoss);
+UNIT *__fastcall AiGetOwner(UNIT *hUnit);
 
 void __fastcall PlayerCountAliveEach(GAME *ptGame, UNIT *hPlayer, void *pArg);
-UNIT * __fastcall PlayerCreateStartItem(GAME *ptGame, UNIT *hPlayer, DWORD dwCode, DWORD dwClass);
-void __fastcall PlayerAddActItems(UNIT *hPlayer, GAME *ptGame, BYTE bAct);
 
 static DWORD sgdwWandSeed = 0xFFFFFFFF, sgdwWandItemSeed = 0xFFFFFFFF;
 static DWORD sgdwStaffSeed = 0xFFFFFFFF, sgdwStaffItemSeed = 0xFFFFFFFF;
-
-static INITITEM sgatPlayerActItems[PLAYER_NUM_ACTS][PLAYER_NUM_CLASSES][PLAYER_NUM_INITITEMS] =
-{
-	{
-		{
-			{ 544633185, 5, 1 }, { 544694883, 4, 1 }, { 544631911, 0, 1 }, { 543974259, 3, 1 },
-			{ 544042088, 1, 1 }, { 544498285, 9, 1 }, { 543973997, 8, 1 }, { 543975277, 10, 1 },
-			{ 543389026, 0, 1 }, { 544633185, 0, 1 },
-		},
-		{
-			{ 544106595, 3, 1 }, { 544238451, 1, 1 }, { 543973996, 8, 1 }, { 543975276, 10, 1 },
-			{ 544498284, 9, 1 }, { 544502643, 4, 1 }, { 0 }, { 0 },
-			{ 0 }, { 0 },
-		},
-		{
-			{ 544106595, 3, 1 }, { 544238451, 1, 1 }, { 543973996, 8, 1 }, { 543975276, 10, 1 },
-			{ 544498284, 9, 1 }, { 543454067, 4, 1 }, { 543389026, 5, 1 }, { 0 },
-			{ 0 }, { 0 },
-		},
-		{
-			{ 544367219, 5, 1 }, { 544500075, 4, 1 }, { 543649394, 3, 1 }, { 543973997, 8, 1 },
-			{ 544498285, 9, 1 }, { 543975276, 10, 1 }, { 543388532, 0, 2 }, { 543388521, 0, 2 },
-			{ 544042088, 1, 1 }, { 0 },
-		},
-		{
-			{ 543649394, 3, 1 }, { 544238451, 1, 1 }, { 543973996, 8, 1 }, { 543975276, 10, 1 },
-			{ 544498284, 9, 1 }, { 543520865, 4, 1 }, { 543520865, 5, 1 }, { 0 },
-			{ 0 }, { 0 },
-		},
-	},
-	{
-		{
-			{ 544633185, 5, 1 }, { 543318643, 4, 1 }, { 543781492, 0, 1 }, { 543977587, 3, 1 },
-			{ 543975526, 1, 1 }, { 544498285, 9, 1 }, { 543974004, 8, 1 }, { 543975284, 10, 1 },
-			{ 543650412, 0, 1 }, { 544633185, 0, 1 },
-		},
-		{
-			{ 543649394, 3, 1 }, { 544042088, 1, 1 }, { 543974004, 8, 1 }, { 543975277, 10, 1 },
-			{ 544498285, 9, 1 }, { 544502626, 4, 1 }, { 0 }, { 0 },
-			{ 0 }, { 0 },
-		},
-		{
-			{ 543649394, 3, 1 }, { 544042088, 1, 1 }, { 543974004, 8, 1 }, { 543975277, 10, 1 },
-			{ 544498285, 9, 1 }, { 543781483, 4, 1 }, { 543650412, 5, 1 }, { 543324269, 0, 1 },
-			{ 544633187, 0, 1 }, { 544633187, 0, 1 },
-		},
-		{
-			{ 543454050, 5, 1 }, { 544500075, 4, 1 }, { 543977587, 3, 1 }, { 543974004, 8, 1 },
-			{ 544498292, 9, 1 }, { 543975284, 10, 1 }, { 543388532, 0, 2 }, { 543388521, 0, 2 },
-			{ 544042088, 1, 1 }, { 0 },
-		},
-		{
-			{ 544500848, 3, 1 }, { 543975526, 1, 1 }, { 543974004, 8, 1 }, { 543975284, 10, 1 },
-			{ 544498292, 9, 1 }, { 543780973, 4, 1 }, { 544760114, 5, 1 }, { 0 },
-			{ 0 }, { 0 },
-		},
-	},
-	{
-		{
-			{ 544633185, 5, 1 }, { 544694883, 4, 1 }, { 544631911, 0, 1 }, { 543974259, 3, 1 },
-			{ 544042088, 1, 1 }, { 544498285, 9, 1 }, { 543973997, 8, 1 }, { 543975277, 10, 1 },
-			{ 543389026, 0, 1 }, { 544633185, 0, 1 },
-		},
-		{
-			{ 543649394, 3, 1 }, { 544238451, 1, 1 }, { 543973996, 8, 1 }, { 543975276, 10, 1 },
-			{ 544498284, 9, 1 }, { 544502643, 4, 1 }, { 0 }, { 0 },
-			{ 0 }, { 0 },
-		},
-		{
-			{ 543253868, 3, 1 }, { 544238451, 1, 1 }, { 543973996, 8, 1 }, { 543975276, 10, 1 },
-			{ 544498284, 9, 1 }, { 543454067, 4, 1 }, { 543389026, 5, 1 }, { 0 },
-			{ 0 }, { 0 },
-		},
-		{
-			{ 543454060, 5, 1 }, { 544500075, 4, 1 }, { 543649394, 3, 1 }, { 543973997, 8, 1 },
-			{ 544498285, 9, 1 }, { 543975276, 10, 1 }, { 543388532, 0, 2 }, { 543388521, 0, 2 },
-			{ 544042088, 1, 1 }, { 0 },
-		},
-		{
-			{ 544568435, 3, 1 }, { 544238451, 1, 1 }, { 543973996, 8, 1 }, { 543975276, 10, 1 },
-			{ 544498284, 9, 1 }, { 543454067, 4, 1 }, { 544760168, 5, 1 }, { 0 },
-			{ 0 }, { 0 },
-		},
-	},
-	{
-		{ { 0 } },
-	},
-};
+static DWORD sgdwKatarSeed = 0xFFFFFFFF, sgdwKatarItemSeed = 0xFFFFFFFF;
 
 void __fastcall PlayerInitUnit(GAME *ptGame, UNIT *hUnit  , DWORD dwUnitId)
 {
@@ -247,12 +163,6 @@ void __fastcall PlayerFreeAll(GAME *ptGame)
 	}
 }
 
-void __fastcall PlayerClearTarget(GAME *ptGame, UNIT *hUnit, UNIT *hTarget)
-{
-	if (hTarget == SUnitGetTarget(ptGame, hUnit))
-		D2CommonUnitSetTarget(hUnit, 0);
-}
-
 void __fastcall PlayerStartMode(GAME *ptGame, UNIT *hUnit, DWORD dwX, DWORD dwY)
 {
 	PlrModeStartXY(ptGame, hUnit, NULL, 1, (int)dwX, (int)dwY, TRUE);
@@ -260,18 +170,17 @@ void __fastcall PlayerStartMode(GAME *ptGame, UNIT *hUnit, DWORD dwX, DWORD dwY)
 	EventAdd(ptGame, hUnit, 11, ptGame->nFrame + 250);
 }
 
-extern BOOL PlayerItemToInventory(GAME *ptGame, UNIT *hPlayer  , UNIT *hItem  );
-__inline BOOL PlayerItemToInventory(GAME *ptGame, UNIT *hPlayer  , UNIT *hItem  )
+static __inline BOOL __fastcall PlayerItemToInventory(UNIT *hItem, UNIT *hPlayer, GAME *ptGame, BOOL fAnywhere)
 {
 #line 184
 	D2ASSERT(hItem);
 #line 185
 	D2ASSERT(hPlayer);
 	D2CommonITEMSDataSetPage(hItem, 0);
-	return ITEMSModePlaceCursorItem(ptGame, hPlayer, hItem->dwId, D2CommonUnitGetX(hItem), D2CommonUnitGetY(hItem), TRUE, TRUE, NULL);
+	return ITEMSModePlaceCursorItem(ptGame, hPlayer, hItem->dwId, D2CommonUnitGetX(hItem), D2CommonUnitGetY(hItem), fAnywhere, TRUE, NULL) != 0;
 }
 
-static inline BOOL PlayerEquipNewItem(GAME *ptGame, UNIT *hPlayer  , UNIT *hItem  )
+static __inline BOOL __fastcall PlayerEquipNewItem(UNIT *hItem, UNIT *hPlayer, GAME *ptGame)
 {
 	int nResult;
 
@@ -279,7 +188,34 @@ static inline BOOL PlayerEquipNewItem(GAME *ptGame, UNIT *hPlayer  , UNIT *hItem
 	D2ASSERT(hItem);
 #line 203
 	D2ASSERT(hPlayer);
-	return ITEMSModeEquipCursorItem(ptGame, hPlayer, hItem->dwId, D2CommonITEMSGetCategoryRaw((DWORD)hItem), TRUE, &nResult);
+	return ITEMSModeEquipCursorItem(ptGame, hPlayer, hItem->dwId, D2CommonITEMSGetCategoryRaw((DWORD)hItem), TRUE, &nResult) != 0;
+}
+
+static __inline BOOL __fastcall PlayerStartItemHasTab(UNIT *hItem, int nWantedTab)
+{
+	int nTab;
+	int nSkillLevel;
+	int nSkill;
+	int nStat108;
+	int nStat109;
+
+	nSkill = D2CommonStatsGetTotalValue(hItem, 107);
+	nStat108 = D2CommonStatsGetTotalValue(hItem, 108);
+	nStat109 = D2CommonStatsGetTotalValue(hItem, 109);
+	D2CommonLoggingUnpackDword(nSkill, &nTab, &nSkillLevel);
+	return nTab == nWantedTab && nSkillLevel == 1 && !nStat108 && !nStat109;
+}
+
+static __inline BOOL __fastcall PlayerStartItemHasSkills(UNIT *hItem)
+{
+	int nSkill;
+	int nStat108;
+	int nStat109;
+
+	nSkill = D2CommonStatsGetTotalValue(hItem, 107);
+	nStat108 = D2CommonStatsGetTotalValue(hItem, 108);
+	nStat109 = D2CommonStatsGetTotalValue(hItem, 109);
+	return nSkill || nStat108 || nStat109;
 }
 
 static inline BOOL PlayerItemToBelt(GAME *ptGame, UNIT *hPlayer  , UNIT *hItem  )
@@ -293,7 +229,125 @@ static inline BOOL PlayerItemToBelt(GAME *ptGame, UNIT *hPlayer  , UNIT *hItem  
 	return ITEMSModePutInBelt(ptGame, hPlayer, hItem->dwId, D2CommonUnitGetX(hItem), TRUE, &nResult);
 }
 
-#define PlayerItemFill(hItem) if (D2CommonITEMSGetType(hItem) == 5) D2CommonStatsUnitSetValue(hItem, STAT_QUANTITY, 250); else D2CommonStatsUnitSetValue(hItem, STAT_DURABILITY, D2CommonStatsUnitCalcMaxDurability(hItem))
+#define PlayerItemFill(hItem) if (D2CommonITEMSIsA(hItem, 5)) D2CommonStatsUnitSetValue(hItem, STAT_QUANTITY, 250); else D2CommonStatsUnitSetValue(hItem, STAT_DURABILITY, D2CommonStatsUnitCalcMaxDurability(hItem))
+
+static __inline UNIT *PlayerCreateStartItem(GAME *ptGame, UNIT *hPlayer, DWORD dwCode, DWORD dwClass)
+{
+	UNIT *hNewItem;
+	int nLevel;
+	BOOL fValid;
+	BOOL fNew;
+
+	nLevel = ITEMSGetUnitLevel(hPlayer, LEVEL_ID_NONE);
+	if (hPlayer->dwClassId == 2 && dwCode == ITEMCODE_WAND)
+	{
+		fValid = FALSE;
+		fNew = FALSE;
+		while (!fValid && (sgdwWandSeed != 0xFFFFFFFF || sgdwWandItemSeed != 0xFFFFFFFF))
+		{
+			hNewItem = ITEMSCreate(hPlayer, dwClass, ptGame, 4, 2, 1, 1, nLevel, TRUE, sgdwWandSeed, sgdwWandItemSeed);
+			if (PlayerStartItemHasTab(hNewItem, 70))
+				fValid = TRUE;
+			else
+			{
+				sgdwWandSeed = 0xFFFFFFFF;
+				sgdwWandItemSeed = 0xFFFFFFFF;
+			}
+		}
+		if (!fValid)
+		{
+			fNew = TRUE;
+			while (!fValid)
+			{
+				hNewItem = ITEMSCreate(hPlayer, dwClass, ptGame, 4, 2, 1, 1, nLevel, FALSE, 0, 0);
+				if (PlayerStartItemHasTab(hNewItem, 70))
+					fValid = TRUE;
+				else
+					ITEMSFree(ptGame, hNewItem);
+			}
+		}
+		if (fNew)
+		{
+			sgdwWandSeed = hNewItem->dwInitSeed;
+			sgdwWandItemSeed = D2CommonITEMSGetItemSeedValue(hNewItem);
+		}
+	}
+	else if (hPlayer->dwClassId == 1 && dwCode == ITEMCODE_SHORTSTAFF)
+	{
+		fValid = FALSE;
+		fNew = FALSE;
+		while (!fValid && (sgdwStaffSeed != 0xFFFFFFFF || sgdwStaffItemSeed != 0xFFFFFFFF))
+		{
+			hNewItem = ITEMSCreate(hPlayer, dwClass, ptGame, 4, 2, 1, 1, nLevel, TRUE, sgdwStaffSeed, sgdwStaffItemSeed);
+			if (PlayerStartItemHasTab(hNewItem, 36))
+				fValid = TRUE;
+			else
+			{
+				sgdwStaffSeed = 0xFFFFFFFF;
+				sgdwStaffItemSeed = 0xFFFFFFFF;
+			}
+		}
+		if (!fValid)
+		{
+			fNew = TRUE;
+			while (!fValid)
+			{
+				hNewItem = ITEMSCreate(hPlayer, dwClass, ptGame, 4, 2, 1, 1, nLevel, FALSE, 0, 0);
+				if (PlayerStartItemHasTab(hNewItem, 36))
+					fValid = TRUE;
+				else
+					ITEMSFree(ptGame, hNewItem);
+			}
+		}
+		if (fNew)
+		{
+			sgdwStaffSeed = hNewItem->dwInitSeed;
+			sgdwStaffItemSeed = D2CommonITEMSGetItemSeedValue(hNewItem);
+		}
+	}
+	else if (hPlayer->dwClassId == 6 && dwCode == ITEMCODE_KATAR)
+	{
+		fValid = FALSE;
+		fNew = FALSE;
+		while (!fValid && (sgdwKatarSeed != 0xFFFFFFFF || sgdwKatarItemSeed != 0xFFFFFFFF))
+		{
+			hNewItem = ITEMSCreate(hPlayer, dwClass, ptGame, 4, 2, 1, 1, nLevel, TRUE, sgdwKatarSeed, sgdwKatarItemSeed);
+			if (!PlayerStartItemHasSkills(hNewItem))
+				fValid = TRUE;
+			else
+			{
+				sgdwKatarSeed = 0xFFFFFFFF;
+				sgdwKatarItemSeed = 0xFFFFFFFF;
+			}
+		}
+		if (!fValid)
+		{
+			fNew = TRUE;
+			while (!fValid)
+			{
+				hNewItem = ITEMSCreate(hPlayer, dwClass, ptGame, 4, 2, 1, 1, nLevel, FALSE, 0, 0);
+				if (!PlayerStartItemHasSkills(hNewItem))
+					fValid = TRUE;
+				else
+					ITEMSFree(ptGame, hNewItem);
+			}
+		}
+		if (fNew)
+		{
+			sgdwKatarSeed = hNewItem->dwInitSeed;
+			sgdwKatarItemSeed = D2CommonITEMSGetItemSeedValue(hNewItem);
+		}
+	}
+	else
+	{
+		hNewItem = ITEMSCreate(hPlayer, dwClass, ptGame, 4, 2, 1, 1, nLevel, FALSE, 0, 0);
+		if (D2CommonITEMSGetTypeStackable(hNewItem))
+			D2CommonStatsUnitSetValue(hNewItem, STAT_QUANTITY, D2CommonITEMSGetTypeMaxStack(hNewItem));
+	}
+#line 374
+	D2ASSERT(hNewItem);
+	return hNewItem;
+}
 
 void __fastcall PlayerAddStartItem(GAME *ptGame, UNIT *hPlayer, INITITEM *ptInitItem  )
 {
@@ -301,7 +355,7 @@ void __fastcall PlayerAddStartItem(GAME *ptGame, UNIT *hPlayer, INITITEM *ptInit
 	DWORD dwClass;
 	int i;
 
-#line 597
+#line 648
 	D2ASSERT(ptInitItem);
 	if (!D2CommonItemTblsFindItemByCode(ptInitItem->dwCode, &dwClass))
 		return;
@@ -312,94 +366,29 @@ void __fastcall PlayerAddStartItem(GAME *ptGame, UNIT *hPlayer, INITITEM *ptInit
 		D2CommonITEMSSetCategory(hItem, ptInitItem->bLoc);
 		if (D2CommonITEMSGetTypeBelt(hItem))
 		{
-			if (!PlayerItemToBelt(ptGame, hPlayer, hItem) && !PlayerItemToInventory(ptGame, hPlayer, hItem))
+			if (!PlayerItemToBelt(ptGame, hPlayer, hItem) && !PlayerItemToInventory(hItem, hPlayer, ptGame, TRUE))
 			{
-#line 609
+#line 660
 				D2ASSERT(0);
 			}
 		}
 		else if (ptInitItem->bLoc)
 		{
-			if (!PlayerEquipNewItem(ptGame, hPlayer, hItem) && !PlayerItemToInventory(ptGame, hPlayer, hItem))
+			if (!PlayerEquipNewItem(hItem, hPlayer, ptGame) && !PlayerItemToInventory(hItem, hPlayer, ptGame, TRUE))
 			{
-#line 615
+#line 666
 				D2ASSERT(0);
 			}
-#line 618
 			PlayerItemFill(hItem);
 		}
 		else
 		{
-			PlayerItemToInventory(ptGame, hPlayer, hItem);
-#line 625
+			PlayerItemToInventory(hItem, hPlayer, ptGame, TRUE);
 			PlayerItemFill(hItem);
-#line 630
-			if (D2CommonITEMSGetType(hItem) == 5)
-#line 624
+			if (D2CommonITEMSIsA(hItem, 5))
 				D2CommonStatsUnitSetValue(hItem, STAT_QUANTITY, 100);
 		}
 	}
-}
-
-static __inline UNIT *PlayerSeededStartItem(GAME *ptGame, UNIT *hPlayer, DWORD dwClass, int nLevel, DWORD *pdwItemSeed, DWORD *pdwSeed, int nWantedTab)
-{
-	UNIT *hNewItem;
-
-	while (*pdwSeed != 0xFFFFFFFF || *pdwItemSeed != 0xFFFFFFFF)
-	{
-		int nTab;
-		int nSkillLevel;
-		int nSkill;
-		int nStat108;
-		int nStat109;
-
-		hNewItem = ITEMSCreate(hPlayer, dwClass, ptGame, 4, 2, 1, nLevel, TRUE, *pdwSeed, *pdwItemSeed);
-		nSkill = D2CommonStatsGetTotalValue(hNewItem, 107);
-		nStat108 = D2CommonStatsGetTotalValue(hNewItem, 108);
-		nStat109 = D2CommonStatsGetTotalValue(hNewItem, 109);
-		D2CommonLoggingUnpackDword(nSkill, &nTab, &nSkillLevel);
-		if (nTab == nWantedTab && nSkillLevel == 1 && !nStat108 && !nStat109)
-			return hNewItem;
-		*pdwSeed = 0xFFFFFFFF;
-		*pdwItemSeed = 0xFFFFFFFF;
-	}
-	for (;;)
-	{
-		int nTab;
-		int nSkillLevel;
-		int nSkill;
-		int nStat108;
-		int nStat109;
-
-		hNewItem = ITEMSCreate(hPlayer, dwClass, ptGame, 4, 2, 1, nLevel, FALSE, 0, 0);
-		nSkill = D2CommonStatsGetTotalValue(hNewItem, 107);
-		nStat108 = D2CommonStatsGetTotalValue(hNewItem, 108);
-		nStat109 = D2CommonStatsGetTotalValue(hNewItem, 109);
-		D2CommonLoggingUnpackDword(nSkill, &nTab, &nSkillLevel);
-		if (nTab == nWantedTab && nSkillLevel == 1 && !nStat108 && !nStat109)
-			break;
-		ITEMSFree(ptGame, hNewItem);
-	}
-	*pdwSeed = hNewItem->dwInitSeed;
-	*pdwItemSeed = D2CommonITEMSGetItemSeedValue(hNewItem);
-	return hNewItem;
-}
-
-UNIT * __fastcall PlayerCreateStartItem(GAME *ptGame, UNIT *hPlayer, DWORD dwCode, DWORD dwClass)
-{
-	UNIT *hNewItem;
-	int nLevel;
-
-	nLevel = ITEMSGetUnitLevel(hPlayer, LEVEL_ID_NONE);
-	if (hPlayer->dwClassId == 2 && dwCode == ITEMCODE_WAND)
-		hNewItem = PlayerSeededStartItem(ptGame, hPlayer, dwClass, nLevel, &sgdwWandItemSeed, &sgdwWandSeed, 70);
-	else if (hPlayer->dwClassId == 1 && dwCode == ITEMCODE_SHORTSTAFF)
-		hNewItem = PlayerSeededStartItem(ptGame, hPlayer, dwClass, nLevel, &sgdwStaffItemSeed, &sgdwStaffSeed, 36);
-	else
-		hNewItem = ITEMSCreate(hPlayer, dwClass, ptGame, 4, 2, 1, nLevel, FALSE, 0, 0);
-#line 323
-	D2ASSERT(hNewItem);
-	return hNewItem;
 }
 
 void __fastcall PlayerAddStartItems(UNIT *hPlayer, GAME *ptGame, BYTE bType)
@@ -407,80 +396,11 @@ void __fastcall PlayerAddStartItems(UNIT *hPlayer, GAME *ptGame, BYTE bType)
 	CHARSTATSTXT *ptPlrStats;
 	int i;
 
-	switch (bType)
-	{
-	case 0:
-		ptPlrStats = (CHARSTATSTXT *)D2CommonDataTblsGetCharStats(hPlayer->dwClassId);
-#line 652
-		D2ASSERT(ptPlrStats);
-		for (i = 0; i < PLAYER_NUM_INITITEMS; i++)
-			PlayerAddStartItem(ptGame, hPlayer, &ptPlrStats->atItems[i]);
-		break;
-	case 1:
-		PlayerAddActItems(hPlayer, ptGame, bType);
-		UnitStatSet(hPlayer, STAT_GOLD, 500);
-		break;
-	case 2:
-		PlayerAddActItems(hPlayer, ptGame, bType);
-		UnitStatSet(hPlayer, STAT_GOLD, 1000);
-		break;
-	case 3:
-		PlayerAddActItems(hPlayer, ptGame, bType);
-		UnitStatSet(hPlayer, STAT_GOLD, 5000);
-		break;
-	}
-}
-
-void __fastcall PlayerAddActItems(UNIT *hPlayer, GAME *ptGame, BYTE bAct)
-{
-	const INITITEM *ptInitItem;
-	UNIT *hItem;
-	DWORD dwClass;
-	int nClass;
-	int i, j;
-
-	nClass = hPlayer->dwClassId;
-#line 543
-	D2WARN(bAct > 0);
-	ptInitItem = sgatPlayerActItems[bAct - 1][nClass];
-	for (i = 0; i < PLAYER_NUM_INITITEMS; i++, ptInitItem++)
-	{
-		D2_OPAQUE(ptInitItem);
-#line 547
-		D2ASSERT(ptInitItem);
-		if (!D2CommonItemTblsFindItemByCode(ptInitItem->dwCode, &dwClass))
-			continue;
-		for (j = 0; j < ptInitItem->bCount; j++)
-		{
-			hItem = PlayerCreateStartItem(ptGame, hPlayer, ptInitItem->dwCode, dwClass);
-			D2CommonITEMSDataSetFlags(hItem, 131072, 1);
-			D2CommonITEMSSetCategory(hItem, ptInitItem->bLoc);
-			if (D2CommonITEMSGetTypeBelt(hItem) && ptInitItem->bLoc == 8)
-			{
-				if (!PlayerItemToBelt(ptGame, hPlayer, hItem) && !PlayerItemToInventory(ptGame, hPlayer, hItem))
-				{
-#line 561
-					D2ASSERT(0);
-				}
-			}
-			else if (ptInitItem->bLoc)
-			{
-				if (!PlayerEquipNewItem(ptGame, hPlayer, hItem) && !PlayerItemToInventory(ptGame, hPlayer, hItem))
-				{
-#line 567
-					D2ASSERT(0);
-				}
-#line 570
-				PlayerItemFill(hItem);
-			}
-			else
-			{
-				PlayerItemToInventory(ptGame, hPlayer, hItem);
-#line 578
-				PlayerItemFill(hItem);
-			}
-		}
-	}
+	ptPlrStats = (CHARSTATSTXT *)D2CommonDataTblsGetCharStats(hPlayer->dwClassId);
+#line 703
+	D2ASSERT(ptPlrStats);
+	for (i = 0; i < PLAYER_NUM_INITITEMS; i++)
+		PlayerAddStartItem(ptGame, hPlayer, &ptPlrStats->atItems[i]);
 }
 
 void __fastcall PlayerSendItems(UNIT *hPlayer, CLIENT *ptClient)
@@ -490,7 +410,7 @@ void __fastcall PlayerSendItems(UNIT *hPlayer, CLIENT *ptClient)
 	UNIT *hItem;
 
 	hInventory = hPlayer->ptInventory;
-#line 700
+#line 751
 	D2ASSERT(hInventory);
 	for (ptNode = D2CommonINVENTORYGetCategoryListHead(hInventory); ptNode; ptNode = (void *)D2CommonINVENTORYNodeGetNext(ptNode))
 	{
@@ -523,7 +443,7 @@ void __fastcall PlayerClearBusy(UNIT *hUnit)
 	PLRINFO *ptPlayerInfo;
 
 	ptPlayerInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hUnit);
-#line 751
+#line 802
 	D2ASSERT(ptPlayerInfo->bBusy != FALSE);
 	ptPlayerInfo->bBusy = FALSE;
 }
@@ -535,28 +455,31 @@ void __fastcall PlayerInteractEnd(GAME *ptGame, UNIT *hUnit)
 	DWORD dwType;
 	DWORD dwUnitId;
 
-	if (!SUnitGetInteract(hUnit, &dwType, &dwUnitId))
-		return;
-	hTarget = SUnitFind(ptGame, dwType, dwUnitId);
-	if (!hTarget)
-		return;
-	switch (dwType)
+	if (SUnitGetInteract(hUnit, &dwType, &dwUnitId))
 	{
-	case UNIT_MONSTER:
-		SUnitNpcLeave(ptGame, hUnit, hTarget);
-		break;
-	case UNIT_OBJECT:
-		ObjectModeReleasePlayer(ptGame, hUnit, hTarget);
-		break;
-	case UNIT_PLAYER:
-		PlrTradeInteractEnd(ptGame, hUnit);
-		break;
-	case UNIT_ITEM:
-		ptItemsTxt = (ITEMSTXT *)D2CommonItemTblsGetItemStats(hTarget->dwClassId);
-		if (ptItemsTxt->code == ITEMCODE_BOX)
-			PlrTradeEndInteract(ptGame, hUnit);
-		break;
+		hTarget = SUnitFind(ptGame, dwType, dwUnitId);
+		if (hTarget)
+		{
+			switch (dwType)
+			{
+			case UNIT_MONSTER:
+				SUnitNpcLeave(ptGame, hUnit, hTarget);
+				break;
+			case UNIT_OBJECT:
+				ObjectModeReleasePlayer(ptGame, hUnit, hTarget);
+				break;
+			case UNIT_PLAYER:
+				PlrTradeInteractEnd(ptGame, hUnit);
+				break;
+			case UNIT_ITEM:
+				ptItemsTxt = (ITEMSTXT *)D2CommonItemTblsGetItemStats(hTarget->dwClassId);
+				if (ptItemsTxt->code == ITEMCODE_BOX)
+					PlrTradeEndInteract(ptGame, hUnit);
+				break;
+			}
+		}
 	}
+	A5Q5PlayerDied(ptGame, hUnit);
 }
 
 void __fastcall PlayerInteractStart(GAME *ptGame, UNIT *hUnit)
@@ -603,13 +526,13 @@ void __fastcall PlayerPlaceDeadBody(GAME *ptGame, GAMEROOM *hRoom  , DWORD dwUni
 	void *ptPath;
 	int nItem;
 
-#line 835
+#line 890
 	D2ASSERT(hRoom);
 	(void)D2CommonCollisnFindSpawnPointStep(hRoom, ptCoord, 2, 39961, 4);
 	hDeadBody = SUnitFind(ptGame, UNIT_PLAYER, dwUnitId);
 	ptPath = hDeadBody->ptPath;
 	D2_OPAQUE(hDeadBody);
-#line 842
+#line 897
 	D2ASSERT(hDeadBody);
 	D2CommonStepPlaceUnit(ptPath, hDeadBody, hRoom, ptCoord->nX, ptCoord->nY);
 	hDeadBody->dwFlags0 |= 2;
@@ -628,10 +551,10 @@ void __fastcall PlayerSetPortalId(UNIT *hPlayer  , DWORD dwPortalId)
 {
 	PLRINFO *ptPlayerInfo;
 
-#line 864
+#line 919
 	D2ASSERT(hPlayer);
 	ptPlayerInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer);
-#line 867
+#line 922
 	D2ASSERT(ptPlayerInfo);
 	ptPlayerInfo->dwPortalId = dwPortalId;
 }
@@ -640,10 +563,10 @@ DWORD __fastcall PlayerGetPortalId(UNIT *hPlayer  )
 {
 	PLRINFO *ptPlayerInfo;
 
-#line 877
+#line 932
 	D2ASSERT(hPlayer);
 	ptPlayerInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer);
-#line 880
+#line 935
 	D2ASSERT(ptPlayerInfo);
 	return ptPlayerInfo->dwPortalId;
 }
@@ -655,14 +578,15 @@ void __fastcall PlayerRemovePortal(GAME *ptGame, UNIT *hPlayer  )
 	UNIT *hOther;
 	GAMEROOM *hRoom;
 
-#line 890
+#line 945
 	D2ASSERT(hPlayer);
 	ptPlayerInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer);
-#line 893
+#line 948
 	D2ASSERT(ptPlayerInfo);
 	hPortal = SUnitFind(ptGame, UNIT_OBJECT, ptPlayerInfo->dwPortalId);
 	if (!hPortal || hPortal->dwClassId != OBJECT_PORTAL)
 		return;
+	A5Q5PortalClosed(ptGame, hPortal);
 	hOther = SUnitGetPortalTarget(ptGame, hPortal);
 	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hPortal);
 	if (hRoom)
@@ -671,6 +595,7 @@ void __fastcall PlayerRemovePortal(GAME *ptGame, UNIT *hPlayer  )
 	D2CommonDungeonRoomSetHold(hRoom, 1);
 	if (!hOther)
 		return;
+	A5Q5PortalClosed(ptGame, hOther);
 	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hOther);
 	if (hRoom)
 		D2CommonDungeonRoomAddNode(hRoom, UNIT_OBJECT, hOther->dwId);
@@ -737,16 +662,18 @@ int __fastcall PlayerInteract(GAME *ptGame, UNIT *hPlayer, DWORD dwArg)
 	return PlrTradeCanAddItem(ptGame, hPlayer, (UNIT *)dwArg);
 }
 
-BOOL __fastcall PlayerSetClientPair(GAME *ptGame, UNIT *hPlayer, int nIndex, DWORD dwSkillId, DWORD dwHand)
+BOOL __fastcall PlayerSetClientPair(GAME *ptGame, UNIT *hPlayer, int nIndex, DWORD dwSkillId, DWORD dwHand, DWORD dwUnitId)
 {
 	CLIENT *ptClient;
 
 	ptClient = SUnitGetClient(hPlayer);
 	if (!ptClient)
 		return FALSE;
-	ClientSetPair(ptClient, nIndex, dwSkillId, dwHand);
+	ClientSetPair(ptClient, nIndex, dwSkillId, dwHand, dwUnitId);
 	return TRUE;
 }
+
+static int sgnPlayersOverride;
 
 int __fastcall PlayerCountAlive(GAME *ptGame)
 {
@@ -754,6 +681,8 @@ int __fastcall PlayerCountAlive(GAME *ptGame)
 
 	nCount = 0;
 	SUnitForEachPlayer(ptGame, PlayerCountAliveEach, &nCount);
+	if (sgnPlayersOverride && ptGame->bGameType == 3)
+		return sgnPlayersOverride;
 	return nCount;
 }
 
@@ -830,7 +759,7 @@ static void PlayerLoseExperience(GAME *ptGame, UNIT *hPlayer)
 	DWORD dwLevelExp;
 	DWORD dwSpan;
 	DWORD dwExp;
-	DWORD dwExpLoss;
+	int nExpLoss;
 
 	ptDifficulty = (MONDIFFICULTYTXT *)D2CommonDataTblsGetDifficultyLevel(ptGame->bDifficultyLevel);
 	dwClass = hPlayer->dwClassId;
@@ -840,17 +769,64 @@ static void PlayerLoseExperience(GAME *ptGame, UNIT *hPlayer)
 	dwLevelExp = D2CommonDataTblsGetExperience(dwClass, nLevel - 1);
 	dwSpan = D2CommonDataTblsGetExperience(dwClass, nLevel) - dwLevelExp;
 	dwExp = D2CommonStatsUnitGetValue(hPlayer, STAT_EXPERIENCE);
-	dwExpLoss = (DWORD)(ptDifficulty->DeathExpPenalty * dwSpan) / 100;
-	if (!dwExpLoss)
+	nExpLoss = (DWORD)(ptDifficulty->DeathExpPenalty * dwSpan) / 100;
+	if (!nExpLoss)
 		return;
-	dwExp -= dwExpLoss;
+	dwExp -= nExpLoss;
 	if (dwExp <= dwLevelExp)
+	{
+		nExpLoss += dwExp - dwLevelExp;
+		if (nExpLoss < 0)
+			nExpLoss = 0;
 		dwExp = dwLevelExp + 1;
+	}
+	ClientsSetExpLoss(SUnitGetClient(hPlayer), nExpLoss);
 	D2CommonStatsUnitSetValue(hPlayer, STAT_EXPERIENCE, dwExp);
 }
 
 void __fastcall PlayerDeathPenalty(GAME *ptGame, UNIT *hPlayer, UNIT *hKiller)
 {
+	UNIT *hOwner;
+
 	PlayerLoseGold(ptGame, hPlayer, hKiller);
+	if (hKiller)
+	{
+		if (hKiller->eType == UNIT_PLAYER)
+			return;
+		hOwner = AiGetOwner(hKiller);
+		if (hOwner && hOwner->eType == UNIT_PLAYER)
+			return;
+	}
 	PlayerLoseExperience(ptGame, hPlayer);
+}
+
+struct PETTESTARG
+{
+	BOOL bFound;
+	UNIT *hPlayer;
+};
+typedef struct PETTESTARG PETTESTARG;
+
+void __fastcall PlayerPetsTestAnyPlayerEach(GAME *ptGame, UNIT *hUnit, void *pArg);
+
+#line 122
+BOOL __fastcall PlayerPetsTestAnyPlayer(GAME *ptGame, UNIT *hPlayer)
+{
+	PETTESTARG tArg;
+
+	if (!ptGame || !hPlayer || hPlayer->eType != UNIT_PLAYER)
+		return FALSE;
+	memset(&tArg, 0, sizeof(tArg));
+	tArg.hPlayer = hPlayer;
+	tArg.bFound = FALSE;
+	SUnitForEachPlayer(ptGame, PlayerPetsTestAnyPlayerEach, &tArg);
+	return tArg.bFound;
+}
+
+void __fastcall PlayerPetsTestAnyPlayerEach(GAME *ptGame, UNIT *hUnit, void *pArg)
+{
+	PETTESTARG *ptArg = (PETTESTARG *)pArg;
+
+	if (PlayerListTestFlag(ptArg->hPlayer, hUnit, 8))
+		ptArg->bFound = TRUE;
 }

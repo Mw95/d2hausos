@@ -1,12 +1,12 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2DDraw\\Src\\ddCore.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2DDraw\\Src\\ddCore.cpp"
 #include "ddCore.h"
 #include "StormImports.h"
 #include "D2DDrawImports.h"
 #include "D2Macros.h"
 
 char gszRegistrationBlock2[128] = "REGISTRATION_BLOCK";
-static int sganScreenWidth[2] = { 640, 800 };
-static int sganScreenHeight[2] = { 480, 600 };
+static int sganScreenWidth[4] = { 640, 800, 800 };
+static int sganScreenHeight[4] = { 480, 600, 600 };
 static int sgnContrast = 100;
 static int sgnGamma = 100;
 
@@ -427,7 +427,7 @@ BOOL WINAPI DdCloseWindowAndPalette(void)
 	return TRUE;
 }
 
-BOOL WINAPI DdLockRender(void)
+BOOL __fastcall DdLockRender(BOOL fClear, BYTE bRed, BYTE bGreen, BYTE bBlue)
 {
 	DDSURFACEDESC tDesc;
 	HRESULT hResult;

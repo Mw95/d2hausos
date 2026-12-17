@@ -57,4 +57,6 @@ void __fastcall SUnitSetStateEndLinked(UNIT *hUnit, BOOL bSet);
 BOOL __fastcall SUnitMoveToRoom(GAME *ptGame, UNIT *hUnit, GAMEROOM *hRoom, int nX, int nY, BOOL bExact, BOOL bTeleported);
 WORD __fastcall SUnitGetParty(UNIT *hUnit);
 
+UNIT *__fastcall SUnitGetLastAttacker(GAME *ptGame, UNIT *hUnit);
+
 #endif

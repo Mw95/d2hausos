@@ -21,8 +21,6 @@ void __fastcall ClientGetGuildName(CLIENT *ptClient, char *pszOut);
 void __fastcall ClientsInitLists(void);
 void __fastcall ClientsTermLists(void);
 void __fastcall ClientPlacePlayer(CLIENT *ptClient, UNIT *hUnit, GAME *ptGame, GAMEROOM *hRoom, int nX, int nY);
-int __fastcall ClientLoadCharacter(CLIENT *ptClient, GAME *ptGame, DWORD dwArg);
-CLIENT *__fastcall ClientsNew(GAME *ptGame, DWORD dwClientId, BYTE bClass, const char *szName, const char *szAccount, DWORD dwTokenResult);
 void __fastcall ClientsInitGame(GAME *ptGame);
 void __fastcall ClientsRemove(GAME *ptGame, DWORD dwClientId, BOOL fReport);
 void __fastcall ClientsFreeAll(GAME *ptGame);
@@ -49,7 +47,7 @@ DWORD __fastcall ClientTestFlags(CLIENT *ptClient, WORD wMask);
 
 BOOL __fastcall ClientSeesUnit(UNIT *hUnit, CLIENT *ptClient);
 
-void __fastcall ClientSetPair(CLIENT *ptClient, int nIndex, DWORD dwSkillId, DWORD dwHand);
+void __fastcall ClientSetPair(CLIENT *ptClient, int nIndex, int nSkillId, DWORD dwHand, DWORD dwItemId);
 
 void __fastcall ClientSetStep(CLIENT *ptClient, int nLow, int nHigh);
 

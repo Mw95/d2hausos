@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\COMPOSIT\\Composit.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\COMPOSIT\\Composit.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
@@ -46,6 +46,8 @@ static COMPOSITWEAPONCLASS sgtWeaponClasses[] =
 	{ 544500273, 9 },
 	{ 544437041, 10 },
 	{ 544502577, 11 },
+	{ 540111976, 12 },
+	{ 540177512, 13 },
 };
 static DWORD sgnWeaponClasses = arrsize(sgtWeaponClasses);
 
@@ -275,8 +277,13 @@ DWORD __stdcall COMPOSITGetWeaponClass(HUNIT hUnit, DWORD eTOU, DWORD nClass, DW
 						*pdwIndex = COMPOSITGetWeaponClassIndex(544502577);
 						return 544502577;
 					}
-#line 478
+#line 473
 					D2FATAL("Unknown weapon class for Barbarian!");
+				}
+				else if (nClass == 6 && ITEMSIsA(hRight, 45) && ITEMSIsA(hLeft, 45))
+				{
+					*pdwIndex = COMPOSITGetWeaponClassIndex(540177512);
+					return 540177512;
 				}
 				if (D2CommonINVENTORYTestCanEquipSlot(hUnit, dwInventory) == 2)
 					dwCode = D2CommonITEMSGetTypeTwoHandedWClass(hWeapon);
@@ -292,7 +299,7 @@ DWORD __stdcall COMPOSITGetWeaponClass(HUNIT hUnit, DWORD eTOU, DWORD nClass, DW
 		return ptCharStats->basewclass;
 
 	default:
-#line 543
+#line 537
 		D2ASSERT(0);
 	case UNIT_OBJECT:
 		*pdwIndex = COMPOSITGetWeaponClassIndex(COMPOSIT_HTH);
@@ -314,7 +321,7 @@ DWORD __stdcall COMPOSITGetUnitWeaponClass(PTUNIT hUnit, DWORD dwInventory, DWOR
 {
 	DWORD dwFlag, dwOut, dwModeOrig;
 
-#line 556
+#line 550
 	D2ASSERT(hUnit);
 	dwFlag = hUnit->eType;
 	dwOut = hUnit->dwClassId;
@@ -340,7 +347,7 @@ BOOL __stdcall COMPOSITIsRangedAttack(PTUNIT hUnit)
 
 	dwIndex = (DWORD)-1;
 	dwInventory = hUnit->ptInventory;
-#line 556
+#line 550
 	D2ASSERT(hUnit);
 	dwFlag = hUnit->eType;
 	dwOut = hUnit->dwClassId;
@@ -352,7 +359,7 @@ BOOL __stdcall COMPOSITIsRangedAttack(PTUNIT hUnit)
 
 DWORD __stdcall COMPOSITGetComponentByte(int eComponent, BYTE *pbRecord)
 {
-#line 610
+#line 604
 	D2ASSERT(eComponent < NUM_COMPONENTS);
 	switch (eComponent)
 	{
@@ -369,6 +376,6 @@ DWORD __stdcall COMPOSITGetComponentByte(int eComponent, BYTE *pbRecord)
 	case 9:
 		return pbRecord[5];
 	}
-#line 625
+#line 619
 	D2FATAL(NULL);
 }

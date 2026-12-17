@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DRLG\\DrlgWarp.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DRLG\\DrlgWarp.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
@@ -31,7 +31,7 @@ void __fastcall DrlgRoomShowWarpTiles(ROOM *ptRoom, int nExit)
 
 	for (ptWarp = ptRoom->ptWarps; ptWarp; ptWarp = ptWarp->ptNext)
 	{
-		if (ptWarp->bExit == nExit)
+		if (ptWarp->ptDef->Id == nExit)
 			break;
 	}
 	if (!ptWarp)
@@ -53,7 +53,7 @@ void __fastcall DrlgRoomHideWarpTiles(ROOM *ptRoom, int nExit)
 
 	for (ptWarp = ptRoom->ptWarps; ptWarp; ptWarp = ptWarp->ptNext)
 	{
-		if (ptWarp->bExit == nExit)
+		if (ptWarp->ptDef->Id == nExit)
 			break;
 	}
 	if (!ptWarp)
@@ -80,7 +80,7 @@ static ROOM *__fastcall sFindTownStart(DRLGLEVEL *ptLevel, int *pnX, int *pnY)
 			DrlgRoomBuild(ptRoom);
 			for (ptPresetUnits = ptRoom->ptPresetUnits; ptPresetUnits; ptPresetUnits = ptPresetUnits->ptNext)
 			{
-				if (ptPresetUnits->nUnitType == 2 && (DWORD)ptPresetUnits->nClassId < 410 && (((PTOBJECTSTXT)D2CommonObjTblsGetObject(ptPresetUnits->nClassId))->SubClass & 64))
+				if (ptPresetUnits->nUnitType == 2 && (DWORD)ptPresetUnits->nClassId < 573 && (((PTOBJECTSTXT)D2CommonObjTblsGetObject(ptPresetUnits->nClassId))->SubClass & 64))
 				{
 					*pnX = ptPresetUnits->nX / 5 + ptRoom->tCoords.nTileX;
 					*pnY = ptPresetUnits->nY / 5 + ptRoom->tCoords.nTileY;
@@ -170,8 +170,8 @@ DUNGEONROOM *__fastcall DrlgWarpGetRoom(DRLGACTCTX *ptAct, int nLevelId, int nEn
 		ptRoom = sFindWarpRoom(ptDrlgLevel);
 	if (!ptRoom)
 	{
-		nX = ptDrlgLevel->tCoords.nTileX + ptDrlgLevel->tCoords.nSizeTileX / 2;
-		nY = ptDrlgLevel->tCoords.nTileY + ptDrlgLevel->tCoords.nSizeTileY / 2;
+		nX = ptDrlgLevel->tCoords.nTileX + ptDrlgLevel->tCoords.nSizeTileX / 2 - 2;
+		nY = ptDrlgLevel->tCoords.nTileY + ptDrlgLevel->tCoords.nSizeTileY / 2 - 2;
 		ptRoom = DrlgLevelFindRoom(ptDrlgLevel, nX, nY);
 	}
 	if (!ptRoom)
@@ -252,39 +252,33 @@ int __fastcall DrlgWarpGetWarp(DRLGLEVEL *ptLevel, BYTE bIndex)
 	return pnWarp[bIndex];
 }
 
-PTLVLWARPTXT __fastcall DrlgWarpGetDefByWarp(int nWarp)
+PTLVLWARPTXT __fastcall DrlgWarpGetWarpDef(DRLGLEVEL *ptLevel, BYTE bExit, char cDirection)
 {
-	if (nWarp == -1)
-		return NULL;
-	return LvlTblsGetWarpDef(nWarp);
-}
-
-PTLVLWARPTXT __fastcall DrlgWarpGetWarpDef(DRLGLEVEL *ptLevel, BYTE bExit)
-{
+	int *pnWarp;
 	int nWarp;
 
-	nWarp = DrlgWarpGetList(ptLevel->ptAct, (int)ptLevel->nLevelId)[bExit];
-	if (nWarp == -1)
-		return NULL;
-	return LvlTblsGetWarpDef(nWarp);
+	pnWarp = DrlgWarpGetList(ptLevel->ptAct, (int)ptLevel->nLevelId);
+	nWarp = pnWarp[bExit];
+	return LvlTblsGetWarpDef(nWarp, cDirection);
 }
 
 PTLVLWARPTXT __fastcall DrlgRoomGetUnitWarpDef(ROOM *ptRoom, UNIT *ptUnit)
 {
 	PTDRLGROOMWARP ptWarp;
-	BYTE bExit;
-	int nWarp;
+	BYTE bWarp;
 
-	bExit = (BYTE)ptUnit->dwClassId;
-	for (ptWarp = ptRoom->ptWarps; ptWarp; ptWarp = ptWarp->ptNext)
+	ptWarp = ptRoom->ptWarps;
+	bWarp = (BYTE)ptUnit->dwClassId;
+	for (; ptWarp; ptWarp = ptWarp->ptNext)
 	{
-		if (ptWarp->bExit == bExit && !ptWarp->nDefAllowed)
-			return NULL;
+		if (ptWarp->ptDef->Id == bWarp)
+		{
+			if (!ptWarp->nDefAllowed)
+				return NULL;
+			return ptWarp->ptDef;
+		}
 	}
-	nWarp = DrlgWarpGetList(ptRoom->ptLevel->ptAct, (int)ptRoom->ptLevel->nLevelId)[bExit];
-	if (nWarp == -1)
-		return NULL;
-	return LvlTblsGetWarpDef(nWarp);
+	return NULL;
 }
 
 static __inline int sVisExitIndex(int *pnVis, int nLevel, int n)

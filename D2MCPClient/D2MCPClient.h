@@ -5,9 +5,9 @@
 #include <string.h>
 #include "D2MCPClientImports.h"
 
-#define D2MCP_NUM_MESSAGES 24
+#define D2MCP_NUM_MESSAGES 25
 #define D2MCP_TEXT_MAX 1024
-#define D2MCP_LADDER_MAX 24576
+#define D2MCP_LADDER_MAX 32768
 #define D2MCP_STATUS_NOGAME 40
 #define D2MCP_STATUS_FAILED 2
 #define D2MCP_STATUS_SENDFAILED 11
@@ -17,7 +17,7 @@ struct D2QSSOCKET;
 
 typedef BOOL(__fastcall *D2MCPRECV)(BYTE *pbMsg, DWORD dwLength);
 typedef void(__fastcall *D2MCPWORDCALLBACK)(WORD wValue, BYTE *pbData);
-typedef void(__fastcall *D2MCPLADDERCALLBACK)(int nType, int nCount, int nSize, BYTE *pbEntries);
+typedef void(__fastcall *D2MCPLADDERCALLBACK)(int nType, int nCount, int nSize, BYTE bId, BYTE *pbEntries);
 typedef void(__fastcall *D2MCPLADDERDONECALLBACK)(void);
 typedef void(__fastcall *D2MCPNEWSCALLBACK)(DWORD dwType, DWORD dwLength, BYTE *pbData);
 
@@ -120,6 +120,7 @@ struct D2MCPGLOBALS
 	BOOL fReply07;
 	DWORD unobserved_2990;
 	HANDLE hReplyEvent;
+	BOOL fReply18;
 };
 extern D2MCPGLOBALS gtMCP;
 
@@ -144,6 +145,8 @@ BOOL __cdecl D2MCPGetSelectCharacterReply(void);
 void __stdcall D2MCPSetSelectCharacterReply(BOOL f);
 BOOL __cdecl D2MCPGetDeleteCharacterReply(void);
 void __stdcall D2MCPSetDeleteCharacterReply(BOOL f);
+BOOL __cdecl D2MCPGetUpgradeCharacterReply(void);
+void __stdcall D2MCPSetUpgradeCharacterReply(BOOL f);
 void __stdcall D2MCPSetStatusReplyFirst(BOOL f);
 BOOL __cdecl D2MCPGetStatusReplyFirst(void);
 BOOL __cdecl D2MCPGetStatusReplySecond(void);
@@ -187,6 +190,7 @@ BOOL __fastcall ToMCPSendLadder(BYTE bValue, WORD wValue);
 BOOL __cdecl ToMCPSendNewsRequest(void);
 BOOL __cdecl ToMCPSendQueueCancel(void);
 BOOL __cdecl ToMCPSendCharacterDataRequest(void);
-BOOL __fastcall ToMCPSendTextAndDword(const char *pszText, DWORD dwValue);
+BOOL __fastcall ToMCPSendTextAndDword(const char *pszText, DWORD dwValue, DWORD dwValue2);
+BOOL __fastcall ToMCPSendUpgradeCharacter(const char *pszName);
 
 #endif

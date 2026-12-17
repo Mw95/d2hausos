@@ -1,10 +1,13 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\Monsters\\MonsterRegion.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\Monsters\\MonsterRegion.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
+#include "../DATATBLS/DataTbls.h"
 #include "MonsterRegionLocal.h"
 
-void __fastcall MonsterRegionCreatePopulation(void *pPool, PTMONPOPRECORD *ppArray, void *pRandom, DWORD dwParam2)
+PTDIFFICULTYLEVELSTXT __stdcall DataTblsGetDifficultyLevel(int nDifficultyLevel);
+
+void __fastcall MonsterRegionCreatePopulation(void *pPool, PTMONPOPRECORD *ppArray, void *pRandom, DWORD dwParam2, BYTE bDifficulty)
 {
 	PTMONPOPRECORD *ppSlot;
 	int nLevelId;
@@ -14,25 +17,36 @@ void __fastcall MonsterRegionCreatePopulation(void *pPool, PTMONPOPRECORD *ppArr
 	int i;
 	PTMONPOPSLOT pSlot;
 	BYTE abSlotFlag[25];
+	PTDIFFICULTYLEVELSTXT pctDifficultyLevel;
+	BYTE bExtra;
 
 	D2CommonSeedSet(pRandom, dwParam2);
 
 	ppSlot = ppArray + 1;
-	for (nLevelId = 1; nLevelId < 109; nLevelId++)
+	pctDifficultyLevel = DataTblsGetDifficultyLevel(bDifficulty);
+#line 76
+	D2ASSERT(pctDifficultyLevel);
+	bExtra = (BYTE)pctDifficultyLevel->ExtraUniqueMonsters;
+	for (nLevelId = 1; nLevelId < 133; nLevelId++)
 	{
-#line 80
+#line 84
 		ptRec = (PTMONPOPRECORD)D2ALLOCPOOL(pPool, sizeof(MONPOPRECORD));
 		for (i = 0; i < (int)(sizeof(MONPOPRECORD) / sizeof(DWORD)); i++)
 			((DWORD *)ptRec)[i] = 0;
 
 		pLvlEntry = (BYTE *)D2CommonLvlTblsGetLevelData(nLevelId);
 
-		nRemaining = 3;
 		ptRec->bAct = pLvlEntry[2];
 		ptRec->dwLevelSlot = (DWORD)nLevelId;
 		ptRec->dwMonDen = *(DWORD *)(pLvlEntry + 16);
 		ptRec->bMonUMin = pLvlEntry[20];
 		ptRec->bMonUMax = pLvlEntry[21];
+		if (ptRec->bMonUMax)
+		{
+			ptRec->bMonUMin += bExtra;
+			ptRec->bMonUMax += bExtra;
+		}
+		nRemaining = 3;
 		ptRec->bMonWndr = pLvlEntry[22];
 		ptRec->bQuest = pLvlEntry[24];
 		ptRec->field_134 = 0xFFFFFFFF;
@@ -98,11 +112,11 @@ void __fastcall MonsterRegionFreeLevelPopulation(void *pPool, PTMONPOPRECORD *pp
 	int i;
 
 	ppArray++;
-	for (i = 0; i < 108; i++)
+	for (i = 0; i < 132; i++)
 	{
 		if (*ppArray != NULL)
 		{
-#line 133
+#line 141
 			D2FREEPOOL(pPool, *ppArray);
 		}
 		ppArray++;

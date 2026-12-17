@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\PATH\\PathMisc.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\PATH\\PathMisc.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
@@ -498,7 +498,7 @@ int __fastcall PathMiscFindStraightOrSearch(PTPATHINFO ptPathInfo)
 	if (nSteps != 0)
 	{
 		tLast = *(struct TARGETCOORD *)&ptPath->adwSteps[nSteps];
-		if (PathUtilGetDistance(tLast, ptPathInfo->tTargetCoord) <= (int)ptPathInfo->bTargetRange)
+		if (PathUtilGetDistance(tLast, ptPathInfo->tTargetCoord) <= (int)ptPathInfo->bTargetRange && (tLast.wX != ptPathInfo->tStartCoord.wX || tLast.wY != ptPathInfo->tStartCoord.wY))
 			return nSteps;
 	}
 	nT = (int)ptPathInfo->tStartCoord.wX - (int)ptPathInfo->tTargetCoord.wX;

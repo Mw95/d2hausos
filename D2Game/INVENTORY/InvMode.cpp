@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\INVENTORY\\InvMode.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\INVENTORY\\InvMode.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Clients.h"
@@ -10,21 +10,23 @@
 
 #define UNIT_ITEM			4
 
-static DWORD sgadwItemCmdFlags[20] =
+void __fastcall SCmdSendItemSwapWeapons(CLIENT *ptClient, UNIT *hOwner, UNIT *hItem, DWORD dwFlags);
+
+static DWORD sgadwItemCmdFlags[21] =
 {
 	2, 4, 8, 16, 32, 64, 128, 256, 262144, 1024,
-	2048, 4096, 8192, 512, 16384, 32768, 65536, 131072, 524288, 1048576,
+	2048, 4096, 8192, 512, 16384, 32768, 65536, 131072, 524288, 1048576, 2097152,
 };
-static DWORD sgnItemCmdFlags = 20;
+static DWORD sgnItemCmdFlags = 21;
 static DWORD sgadwItemFlags[8] =
 {
 	32, 2, 8, 128, 64, 1, 512, 262144,
 };
 static DWORD sgnItemFlags = 8;
-static DWORD PLACEHOLDER_UnreferencedData_100aa290[21] =
+static DWORD PLACEHOLDER_UnreferencedData_100aa290[22] =
 {
 	1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024,
-	2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576,
+	2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152,
 };
 static DWORD PLACEHOLDER_UnreferencedData_100aa2e4[6] =
 {
@@ -155,6 +157,11 @@ BOOL __fastcall INVENTORYModeSendItem(UNIT *hUnit, UNIT *hItem, UNIT *hUnused, C
 	if (ITEMSDataTestCmdFlags(hItem, ITEM_CMDFLAG_SETHANDITEM) && hUnit == hPlayer)
 	{
 		SCmdSendSetHandItem(ptClient, hUnit, hItem);
+		return TRUE;
+	}
+	if (ITEMSDataTestCmdFlags(hItem, 2097152))
+	{
+		SCmdSendItemSwapWeapons(ptClient, hUnit, hItem, 0);
 		return TRUE;
 	}
 	if (ITEMSDataTestCmdFlags(hItem, 16384))

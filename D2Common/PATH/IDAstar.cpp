@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\PATH\\IDAstar.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\PATH\\IDAstar.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
@@ -93,8 +93,16 @@ static PTIDASTARNODE IDAstarRunPasses(PTIDASTARCONTEXT ptContext, PTIDASTARNODE 
 	int nReach;
 
 	nReach = nThreshold;
-	if (ptPathInfo->ePathType == PATH_TYPE_IDASTAR)
+	switch (ptPathInfo->ePathType)
+	{
+	case 16:
+		nThreshold = (short)(nThreshold / 2 + ptRootInit->nDistance);
 		nReach = (short)(nThreshold > ptPathInfo->bSearchReach ? nThreshold : ptPathInfo->bSearchReach);
+		break;
+	case PATH_TYPE_IDASTAR:
+		nReach = (short)(nThreshold > ptPathInfo->bSearchReach ? nThreshold : ptPathInfo->bSearchReach);
+		break;
+	}
 
 	do
 	{
@@ -226,6 +234,11 @@ int __fastcall IDAstarFindPath(PTPATHINFO ptPathInfo)
 	tContext.nOffsetX = 3 - (WORD)tArea.nMinX;
 	tContext.nOffsetY = 3 - (WORD)tArea.nMinY;
 	tContext.fRandom = FALSE;
+	if (ptPathInfo->ePathType == 16)
+	{
+		tContext.fRandom = TRUE;
+		tContext.ptSeed = (D2SEED *)&ptPathInfo->ptPath->hUnit->tSeed;
+	}
 	tStart = ptPathInfo->tStartCoord;
 	tTarget = ptPathInfo->tTargetCoord;
 

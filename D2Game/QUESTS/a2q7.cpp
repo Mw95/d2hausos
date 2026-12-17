@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\QUESTS\\a2q7.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\a2q7.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "QUESTS.h"
@@ -13,7 +13,7 @@ static QUESTNPCTABLE sgtA2Q7Npcs[6] =
 	{ { { 377, 61, { 0, 0 }, 1 } }, 1 },
 	{ { { 377, 62, { 0, 0 }, 1 } }, 1 },
 	{ { { 377, 63, { 0, 0 }, 1 } }, 1 },
-	{ { { 410, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
 };
 
 void __fastcall A2Q7NpcMessage(QUEST *pQuest, QUESTPARAM *pqParam);
@@ -79,6 +79,7 @@ void __fastcall A2Q7NpcActivated(QUEST *pQuest  , QUESTPARAM *pqParam )
 	pQuest->pCallback[2] = NULL;
 }
 
+#line 245
 void __fastcall A2Q7Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	void *pRecord;

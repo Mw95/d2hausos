@@ -15,13 +15,13 @@ struct LINK
 };
 typedef struct LINK LINK;
 
-static inline void LinkListInit(LINK *ptList)
+inline void LinkListInit(LINK *ptList)
 {
 	ptList->ptPrev = ptList;
 	ptList->ptNext = ptList;
 }
 
-static inline LINK *LinkListGetHead(LINK *ptList)
+inline LINK *LinkListGetHead(LINK *ptList)
 {
 	if (ptList->ptNext != ptList)
 		return ptList->ptNext;
@@ -29,7 +29,7 @@ static inline LINK *LinkListGetHead(LINK *ptList)
 		return NULL;
 }
 
-static inline LINK *LinkListGetTail(LINK *ptList)
+inline LINK *LinkListGetTail(LINK *ptList)
 {
 	if (ptList->ptNext != ptList)
 		return ptList->ptPrev;
@@ -37,7 +37,7 @@ static inline LINK *LinkListGetTail(LINK *ptList)
 		return NULL;
 }
 
-static inline void LinkListInsertAfter(LINK *ptPrev, LINK *ptLink)
+inline void LinkListInsertAfter(LINK *ptPrev, LINK *ptLink)
 {
 	D2_OPAQUE(ptPrev);
 	D2_OPAQUE(ptLink);
@@ -51,7 +51,7 @@ static inline void LinkListInsertAfter(LINK *ptPrev, LINK *ptLink)
 	ptPrev->ptNext = ptLink;
 }
 
-static inline void LinkListInsertHead(LINK *ptList, LINK *ptLink)
+inline void LinkListInsertHead(LINK *ptList, LINK *ptLink)
 {
 	D2_OPAQUE(ptList);
 	D2_OPAQUE(ptLink);
@@ -65,7 +65,7 @@ static inline void LinkListInsertHead(LINK *ptList, LINK *ptLink)
 	ptList->ptNext = ptLink;
 }
 
-static inline void LinkListInsertTail(LINK *ptList, LINK *ptLink)
+inline void LinkListInsertTail(LINK *ptList, LINK *ptLink)
 {
 	D2_OPAQUE(ptList);
 #line 127
@@ -73,7 +73,7 @@ static inline void LinkListInsertTail(LINK *ptList, LINK *ptLink)
 	LinkListInsertAfter(ptList->ptPrev, ptLink);
 }
 
-static inline LINK *LinkListUnlink(LINK *ptLink)
+inline LINK *LinkListUnlink(LINK *ptLink)
 {
 	D2_OPAQUE(ptLink);
 #line 135

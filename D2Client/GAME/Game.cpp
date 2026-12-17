@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\GAME\\Game.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\GAME\\Game.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 #define WM_MOUSEWHEEL 522
@@ -67,6 +67,8 @@ static void __fastcall GameOptionComInt(INIT_PARAMS *ptParams);
 static void __fastcall GameOptionEmptyK(INIT_PARAMS *ptParams);
 static void __fastcall GameOptionEmptyL(INIT_PARAMS *ptParams);
 static void __fastcall GameOptionNoCompress(INIT_PARAMS *ptParams);
+static void __fastcall GameOptionTxt(INIT_PARAMS *ptParams);
+void __fastcall SelectResetMonsterClasses(void);
 PFNGAMEDRAW sgapfnDrawMode[3] =
 {
 	GameDrawGame,
@@ -129,11 +131,11 @@ CLIENTMSGHANDLER sgatMsWheelHandlers[1] =
 };
 int sgnViewX = -1;
 int sgnViewY = -1;
-WORD sgawLeaveText[26] =
+WORD sgawLeaveText[28] =
 {
 	5365, 5366, 5367, 5368, 5369, 5371, 5370, 5357, 5358, 5372, 5373, 5374,
 	5375, 5376, 5377, 5378, 5379, 5380, 5381, 5360, 5364, 5363, 5362, 5361,
-	5359,
+	5359, 10100, 10101,
 };
 int sgnPlayerThreshold = 4;
 CLIENTMSGHANDLER sgatGameHandlers6ca0[7] =
@@ -160,7 +162,7 @@ CLIENTMSGHANDLER sgatGameHandlers6cf8[9] =
 };
 BOOL sgfOptionsOk = 1;
 
-PFNGAMEOPTION sgapfnOptions[46] =
+PFNGAMEOPTION sgapfnOptions[47] =
 {
 	GameOptionWindow,
 	GameOption3dfx,
@@ -208,6 +210,7 @@ PFNGAMEOPTION sgapfnOptions[46] =
 	GameOptionServer,
 	NULL,
 	GameOptionNoCompress,
+	GameOptionTxt,
 };
 #define sgwGameId sgwGameId_iy1z
 #define sgdwThreadId sgdwThreadId_a9h
@@ -258,6 +261,8 @@ BOOL sgfServerSessionOpen = 0;
 BOOL sgfInGame = 0;
 BOOL sgfLeave = 0;
 BOOL sgfActLeft = 0;
+BOOL sgfVideoLeave107 = 0;
+BOOL sgfLeaveAfterVideo107 = 0;
 DWORD sgdwGameList = 0;
 DWORD ghAct = 0;
 GAME1012EE00 *sgptGameSeeds = 0;
@@ -367,11 +372,6 @@ DWORD __fastcall GameGetRightButtonState(void)
 	return sgdwRightButtonState;
 }
 
-BOOL __fastcall GameGetRightButtonDown(void)
-{
-	return sgfRightButtonDown;
-}
-
 BOOL __fastcall GameGetLeftButtonDown(void)
 {
 	return sgfLeftButtonDown;
@@ -383,6 +383,7 @@ static void __stdcall GameOnClose(_PARAMS *ptMsg)
 	if (sgfLeave)
 	{
 		UIShutdownPanelFiles();
+		SelectResetMonsterClasses();
 		ptMsg->dwHandled = 0;
 		return;
 	}
@@ -390,6 +391,17 @@ static void __stdcall GameOnClose(_PARAMS *ptMsg)
 	sgfLeaveSent = TRUE;
 	ptMsg->dwHandled = 1;
 	ptMsg->dwResult = 0;
+}
+
+static __inline void GameReleaseLeftButton(void)
+{
+	sgdwLeftButtonState = 16;
+	sgfLeftButtonDown = FALSE;
+	sgfLeftButtonRepeat = FALSE;
+	sgfClickUsed = FALSE;
+	SelectReleaseHold();
+	if (sgfInGame && UnitGetPlayer()->eType == UNIT_PLAYER)
+		PlayerOnMouseButton(2, CursorGetX(), CursorGetY(), (WORD)GameClickFlags());
 }
 
 static void __stdcall GameOnLButtonDown(_PARAMS *ptMsg)
@@ -423,11 +435,7 @@ BOOL __fastcall GameTestRightButtonRepeat(void)
 
 static void __stdcall GameOnLButtonUp(_PARAMS *ptMsg)
 {
-	sgdwLeftButtonState = 16;
-	sgfLeftButtonDown = FALSE;
-	sgfLeftButtonRepeat = FALSE;
-	sgfClickUsed = FALSE;
-	SelectReleaseHold();
+	GameReleaseLeftButton();
 }
 
 static void __stdcall GameOnRButtonDown(_PARAMS *ptMsg)
@@ -444,15 +452,15 @@ static void __stdcall GameOnRButtonDown(_PARAMS *ptMsg)
 	SelectReleaseHold();
 	if (!sgfInGame)
 		return;
+	if (ScrollGetSplit() == 3)
+		return;
 	nY = (int)(ptMsg->dwLParam >> 16);
 	nX = LOWORD(ptMsg->dwLParam);
-	if (ScrollGetSplit() == 1)
-		return;
 	fLeft = FALSE;
-	if (ScrollGetSplit() == 160 && nX > 0 && nX < 320 && nY > 0 && nY < 433)
+	if (ScrollGetSplit() == 2 && nX > 0 && nX < gnScreenWidth / 2 && nY > 0 && nY < gnScreenHeight - 47)
 		fLeft = TRUE;
 	fRight = FALSE;
-	if (ScrollGetSplit() == -160 && nX > 320 && nX < 640 && nY > 0 && nY < 433)
+	if (ScrollGetSplit() == 1 && nX > gnScreenWidth / 2 && nX < gnScreenWidth && nY > 0 && nY < gnVisibleHeight)
 		fRight = TRUE;
 	if (!fLeft && !fRight)
 	{
@@ -596,13 +604,7 @@ static void __stdcall GameOnActivateApp(_PARAMS *ptMsg)
 		if (UICmdTblHasKey(34, 1) && !(GetAsyncKeyState(UICmdTblFindKey(34, 1)) & 32768))
 			sgfRunKeyHeld = FALSE;
 		if (sgdwLeftButtonState != 16)
-		{
-			sgdwLeftButtonState = 16;
-			sgfLeftButtonDown = FALSE;
-			sgfLeftButtonRepeat = FALSE;
-			sgfClickUsed = FALSE;
-			SelectReleaseHold();
-		}
+			GameReleaseLeftButton();
 		if (sgdwRightButtonState != 16)
 		{
 			sgdwRightButtonState = 16;
@@ -617,10 +619,29 @@ static void __stdcall GameOnActivateApp(_PARAMS *ptMsg)
 	ptMsg->dwHandled = 0;
 }
 
+static __inline DWORD GameGetBlankScreen(DWORD hRoom)
+{
+	LEVELDATAREC *ptLevelData;
+
+	if (!hRoom)
+		return 0;
+	ptLevelData = (LEVELDATAREC *)D2CommonLvlTblsGetLevelData(D2CommonDungeonRoomGetLevelId(hRoom));
+#line 1514
+	D2ASSERT(ptLevelData);
+	return ptLevelData->BlankScreen;
+}
+
 void __fastcall GameEmptyUnused(void)
 {
 }
 
+#line 3648
+DWORD __fastcall GameGetMemPool(void)
+{
+	return sgtGame.dwMemPool;
+}
+
+#line 1522
 void __cdecl GameCloseAutomapOrPanels(void)
 {
 	if (!sgfInGame)
@@ -654,7 +675,7 @@ void __fastcall GameCreateAct(BYTE bAct, DWORD dwSeed, DWORD dwObjectSeed, DWORD
 
 	bNextAct = bAct + 1;
 
-	for (i = 0; i < 29; i++)
+	for (i = 0; i < 36; i++)
 	{
 		if (D2CommonLvlTblsTestLevelTypeAct(i, bNextAct))
 		{
@@ -668,6 +689,8 @@ void __fastcall GameCreateAct(BYTE bAct, DWORD dwSeed, DWORD dwObjectSeed, DWORD
 	}
 	D2CMPTileProjectsGet(&hTiles, "data\\global\\tiles\\act1\\barracks\\warp.dt1");
 	D2CMPTileProjectsGet(&hTiles, "data\\global\\tiles\\act1\\outdoors\\blank.dt1");
+	if (ghAct)
+		D2CommonDungeonFreeAct(ghAct);
 	ghAct = D2CommonDungeonNewAct(bAct, dwSeed, 1, 0, 0, dwInitLevel, UIAutomapOnRoomBuilt, AutoMapAddTown);
 	if (sgbEnvCyclePending && (BYTE)bAct == 1 && ghAct)
 		D2CommonEnvSetCycle(ghAct, UnitGetControlRoom(), 5, 0, 1);
@@ -713,20 +736,27 @@ BOOL __fastcall GameGetLeaveSent(void)
 void __fastcall GameColorLoad(void);
 static void __fastcall GameDrawGame(DWORD dwArg);
 
+void __fastcall UIRestartLoadResolution(void);
+
 void __fastcall GameInit(void)
 {
 	DWORD *pdw;
 	int i;
 
 	pdw = (DWORD *)&sgtGame;
-	for (i = 0; i < 30; i++)
+	for (i = 0; i < 31; i++)
 		pdw[i] = 0;
+	sgfLeaveAfterVideo107 = FALSE;
+	sgfVideoLeave107 = FALSE;
 	sgfEndGameDone = FALSE;
 	sgfActLeft = FALSE;
 	sgfStandStillKeyHeld = FALSE;
 	FogMemPoolSystemInit(&sgtGame.dwMemPool, "Client Pool System", 262144, 4096);
 	UnitChangeControlUnit(NULL);
 	GameColorLoad();
+	if (!sgdwView)
+		sgdwView = ViewCreate();
+	UIRestartLoadResolution();
 	UIBeginLoadingScreen();
 	UIDrawLoadingScreen(1);
 	if (gnGameType == 7 || gnGameType == 9 || gnGameType == 6 || gnGameType == 8)
@@ -742,16 +772,13 @@ void __fastcall GameInit(void)
 	sgtGame.pfnDraw = GameDrawGame;
 	sgtGame.dwFrame = 0;
 	sgtGame.dwDrawCount = 0;
-	sgdwView = ViewCreate();
-	ViewSetRect(sgdwView, 0, 0, 640, 440);
 	ViewSetPosition(sgdwView, 0, 0);
 	ScrollSetSplit(0);
-	UIInit();
 	MonRegionInit();
 	CritterClearPlayers();
 	EnvInitStub();
 	QuestsFXInit();
-#line 1348
+#line 1360
 	sgptGameSeeds = (GAME1012EE00 *)D2ALLOC2(sizeof(GAME1012EE00));
 	UnitInitTables();
 	DLightMapClear();
@@ -759,6 +786,11 @@ void __fastcall GameInit(void)
 	ChatInit();
 	sgfLeaveSent = FALSE;
 	sgfInGame = FALSE;
+}
+
+void __fastcall GameUnloadActEnv(void)
+{
+	EnvUnload();
 }
 
 void __fastcall GameFreeAct(void)
@@ -788,15 +820,16 @@ void __fastcall GameShutdown(void)
 	MemShutdownCaches(0);
 	D2CommonMonsterRegionFreeLevelPopulation(0, MonRegionGet((BOOL *)&dwArg));
 	ViewDestroy(sgdwView);
+	sgdwView = 0;
 	UIShutdown();
 	EnvShutdownStub();
 	DLightMapFreeLights();
 	EnvShutdown();
 	FogMemPoolSystemDestroy(sgtGame.dwMemPool);
 	pdw = (DWORD *)&sgtGame;
-	for (i = 0; i < 30; i++)
+	for (i = 0; i < 31; i++)
 		pdw[i] = 0;
-#line 1434
+#line 1446
 	D2FREE2(sgptGameSeeds);
 }
 
@@ -814,7 +847,7 @@ static inline void GameClearScreen(void)
 		if (--sgnClearScreenFrames < 0)
 		{
 			sgnClearScreenFrames = 0;
-#line 1690
+#line 1717
 			FogErrorManagerLog("global static overwrite error at line %d of file %s\n", __LINE__,
 				D2_THIS_FILE);
 		}
@@ -841,18 +874,18 @@ static void __fastcall GameDrawGame(DWORD dwArg)
 		sgnViewDX = nX - sgnViewX;
 		sgnViewDY = nY - sgnViewY;
 	}
-	sgnViewY = nY;
 	sgnViewX = nX;
+	sgnViewY = nY;
 	ViewSetPosition(sgdwView, nX, nY);
 	ViewUpdate(sgdwView, 0);
 	EnvUpdateWeather();
 	D2CommonEnvGetColor(ghAct, &dwRed, &dwGreen, &dwBlue);
 	D2gfxScaleSetVertexColor(dwRed & 255, dwGreen & 255, dwBlue & 255);
-	if (!D2GfxBeginFrame())
+	if (!D2GfxBeginFrame(GameGetBlankScreen(UnitGetControlRoom()), 0, 0, 0))
 		return;
 	D2WinPaletteUpdate();
 	ScrollUpdatePosition();
-	if (ScrollGetSplit() != 1)
+	if (ScrollGetSplit() != 3)
 		ViewDrawWorld(sgdwView);
 	UIDraw(sgdwView);
 	D2WinMainDraw();
@@ -866,10 +899,10 @@ static void __fastcall GameDrawGame(DWORD dwArg)
 
 void __fastcall GameLeaveWithReason(int nReason)
 {
-	if (sgdwLeaveFrames || sgfEndGameQueued)
+	if (sgdwLeaveFrames || sgfEndGameQueued || sgfLeaveAfterVideo107)
 		return;
 	sgnLeaveReason = nReason;
-	if (nReason >= 25)
+	if (nReason >= 27)
 		sgnLeaveReason = 9;
 	UICloseOpenPanels(1, 0);
 	sgdwLeaveFrames = 600;
@@ -882,8 +915,8 @@ void __fastcall GameLeaveWithReason(int nReason)
 BOOL __stdcall GameDrawLeaveReason(DWORD dwCount)
 {
 	const WCHAR *pwszText;
-	TEXTLINE *ptLines;
-	TEXTLINE *ptLine;
+	D2WINFONTLINE *ptLines;
+	D2WINFONTLINE *ptLine;
 	DWORD dwLines;
 	DWORD i;
 	int nWidth;
@@ -891,28 +924,35 @@ BOOL __stdcall GameDrawLeaveReason(DWORD dwCount)
 
 	if (sgdwLeaveFrames)
 	{
-		if (!D2gfxWindowUpdateMinimized() && D2GfxBeginFrame())
+		if (!D2gfxWindowUpdateMinimized() && D2GfxBeginFrame(TRUE, 0, 0, 0))
 		{
 			D2gfxScaleClearBackBuffer(0);
 			D2WinFontSet(3);
 			pwszText = (const WCHAR *)D2LangStrGetStringByIndex(sgawLeaveText[sgnLeaveReason]);
-			nWidth = D2WinFontGetTextWidth(pwszText);
-			if (nWidth < 600)
+			if (sgptParams->wCharFlags & 32)
 			{
-				D2WinFontDrawText(pwszText, (640 - nWidth) >> 1, 200, 0, 0);
+				if (sgnLeaveReason == 20)
+					pwszText = (const WCHAR *)D2LangStrGetStringByIndex(21794);
+				else if (sgnLeaveReason == 21)
+					pwszText = (const WCHAR *)D2LangStrGetStringByIndex(21793);
+			}
+			nWidth = D2WinFontGetTextWidth(pwszText);
+			if (nWidth < gnViewWidth - 40)
+			{
+				D2WinFontDrawText(pwszText, (gnViewWidth - nWidth) >> 1, 200, 0, 0);
 			}
 			else
 			{
 				D2WinFontSet(2);
-				ptLines = UITextCreateLines(pwszText, &dwLines, 600);
+				ptLines = D2WinFontBreakText(pwszText, &dwLines, 600);
 				ptLine = ptLines;
 				for (i = 0; i < dwLines; i++)
 				{
-					nX = (640 - D2WinFontGetTextWidth(ptLine->pwszText)) >> 1;
+					nX = (gnViewWidth - D2WinFontGetTextWidth(ptLine->pwszText)) >> 1;
 					D2WinFontDrawText(ptLine->pwszText, nX, (int)(D2WinFontGetHeight() * i * 2 + 200), 0, 0);
 					ptLine = ptLine->ptNext;
 				}
-				UITextFreeLines(ptLines);
+				D2WinFontFreeLines(ptLines);
 			}
 			D2WinMainDraw();
 			D2GfxEndFrameAndPresent();
@@ -935,7 +975,10 @@ void __fastcall GameUpdatePing(void)
 	{
 		MsgSendPing();
 		sgtGame.dwTickPingSent = dwTick;
-		sgtGame.dwTickPing = dwTick + 15000;
+		if (sgptParams->wCharFlags & 4)
+			sgtGame.dwTickPing = dwTick + 5000;
+		else
+			sgtGame.dwTickPing = dwTick + 15000;
 	}
 }
 
@@ -1026,30 +1069,21 @@ static __inline void GameCloseOnLeave(void)
 	}
 }
 
-static __inline void GameCheckConnection(DWORD dwTick)
+static __inline void GameCheckConnection(void)
 {
+	DWORD dwTick;
+
 	if (gnGameType != 0 && gnGameType != 1)
 	{
-		if (!D2NetGetRemoteConnection() && sgfInGame && !sgfLeave)
-		{
+		dwTick = GetTickCount();
+		if (!D2NetGetRemoteConnection() && !sgfLeave && sgfInGame)
 			GameLeaveWithReason(7);
-			FogErrorManagerLog("[CONN]  Lost connection to server");
-		}
-		if (sgfActLeft && sgfInGame && !sgfLeave && dwTick - sgdwActLeaveTick > 180000)
-		{
+		if (sgfActLeft && dwTick - sgdwActLeaveTick > 180000)
 			GameLeaveWithReason(7);
-			FogErrorManagerLog("[CONN]  Took too long to change acts");
-		}
-		if (!sgfActLeft && !sgfInGame && !sgfLeave && dwTick - sgdwGameLoadTick > 30000)
-		{
+		if (dwTick - sgdwGameLoadTick > 30000 && !sgfInGame && !sgfLeave && !sgfActLeft)
 			GameLeaveWithReason(6);
-			FogErrorManagerLog("[CONN]  Took too long to connect to the game");
-		}
 		if (!sgfServerSessionOpen && !sgfInGame && !sgfLeave && !sgfActLeft && (gnGameType == 9 || gnGameType == 7))
-		{
 			GameLeaveWithReason(6);
-			FogErrorManagerLog("[CONN]  Failed to connect to an open game");
-		}
 	}
 }
 
@@ -1108,13 +1142,7 @@ BOOL __stdcall GameFrame(DWORD dwCount)
 	}
 	if (!(WORD)GetKeyState(VK_SHIFT))
 		sgfStandStillKeyHeld = FALSE;
-	dwTick = GetTickCount();
-	if (sgtGame.dwTickPing < dwTick)
-	{
-		MsgSendPing();
-		sgtGame.dwTickPingSent = dwTick;
-		sgtGame.dwTickPing = dwTick + 15000;
-	}
+	GameUpdatePing();
 	sgtGame.dwTickNow = GetTickCount();
 	dwNow = sgtGame.dwTickNow;
 	if (sgtGame.dwTickFrame == 0)
@@ -1181,8 +1209,7 @@ BOOL __stdcall GameFrame(DWORD dwCount)
 	while (nSize != -1);
 	ChatReceiveBattleNetEvent();
 	D2MCPClientD2MCPPoll();
-	dwTick = GetTickCount();
-	GameCheckConnection(dwTick);
+	GameCheckConnection();
 	if (sgfInGame)
 	{
 		if (gnGameType != 0 && gnGameType != 1)
@@ -1390,7 +1417,7 @@ BOOL __stdcall GameDrawSlideShow(DWORD dwCount)
 
 	if (!D2gfxWindowUpdateMinimized())
 	{
-		if (!D2GfxBeginFrame())
+		if (!D2GfxBeginFrame(TRUE, 0, 0, 0))
 			return FALSE;
 		if ((int)sgbSlide < sgnSlides)
 		{
@@ -1442,12 +1469,16 @@ void __fastcall GameButtonsClear(void);
 
 static void __stdcall GameOnEndButtonDown(_PARAMS *ptMsg)
 {
+	int nBottom;
+	int nLeft;
 	int nX;
 	int nY;
 
+	nBottom = gnScreenHeight - 80;
+	nLeft = gnScreenWidth / 2 - 48;
 	nX = (int)CursorGetX();
 	nY = (int)CursorGetY();
-	if (nX >= 272 && nX <= 368 && nY >= 368 && nY <= 400)
+	if (nX >= nLeft && nX <= nLeft + 96 && nY >= nBottom - 32 && nY <= nBottom)
 	{
 		sgfEndButtonHeld = TRUE;
 		GameButtonsClear();
@@ -1464,13 +1495,17 @@ static void __stdcall GameOnEndButtonDown(_PARAMS *ptMsg)
 
 static void __stdcall GameOnEndButtonUp(_PARAMS *ptMsg)
 {
+	int nBottom;
+	int nLeft;
 	int nX;
 	int nY;
 
 	sgfEndButtonHeld = FALSE;
+	nBottom = gnScreenHeight - 80;
+	nLeft = gnScreenWidth / 2 - 48;
 	nX = (int)CursorGetX();
 	nY = (int)CursorGetY();
-	if (nX >= 272 && nX <= 368 && nY >= 368 && nY <= 400)
+	if (nX >= nLeft && nX <= nLeft + 96 && nY >= nBottom - 32 && nY <= nBottom)
 	{
 		sgfEndGameDone = TRUE;
 		ptMsg->dwHandled = 1;
@@ -1493,29 +1528,12 @@ static void __stdcall GameOnEndKey(_PARAMS *ptMsg)
 	StormSMsgBreakHandlerChain(ptMsg);
 }
 
-static void GameDrawEndText(DWORD dwString, int nY)
-{
-	Unicode wszText[100];
-	int nX;
-
-	Unicode::strcpy(wszText, (const Unicode *)D2LangStrGetStringByIndex(dwString));
-	nX = 320 - D2WinFontGetTextWidth(wszText) / 2;
-	D2WinFontDrawText(D2LangStrGetStringByIndex(dwString), nX, nY, 4, 0);
-}
-
 int __fastcall GameCalcCentredStringX(DWORD dwString, int nX)
 {
 	Unicode wszText[100];
 
 	D2LangUnicodestrcpy(wszText, (const WORD *)D2LangStrGetStringByIndex(dwString));
 	return nX - D2WinFontGetTextWidth(wszText) / 2;
-}
-
-extern void GameDrawEndTexts(void);   __inline void GameDrawEndTexts(void)
-{
-	GameDrawEndText(5098, 62);
-	GameDrawEndText(5099, 107);
-	GameDrawEndText(5100, 232);
 }
 
 BOOL __stdcall GameDrawEndGame(DWORD dwCount)
@@ -1527,23 +1545,33 @@ BOOL __stdcall GameDrawEndGame(DWORD dwCount)
 	INIT_PARAMS *ptParams;
 	const char *pszTitle;
 	DWORD dwFlag;
+	DWORD dwExpansion;
 	int nRank;
 	BYTE bClass;
 	int nX;
+	int nY;
+	int nShift;
+	int nTitle;
+	BOOL fHeld;
 
 	if (!D2gfxWindowUpdateMinimized())
 	{
-		if (!D2GfxBeginFrame())
+		if (!D2GfxBeginFrame(TRUE, 0, 0, 0))
 			return FALSE;
 		if (!sghEndGame)
 		{
+			char szBase[260];
 			char szPath[260];
 			char szPl2[260];
 
-			sprintf(szPath, "%s\\ui\\menu\\endgame", "DATA\\GLOBAL");
+			if (!sgtGame.fExpansion)
+				strcpy(szBase, "endgame");
+			else
+				strcpy(szBase, "endgame2");
+			sprintf(szPath, "%s\\ui\\menu\\%s", "DATA\\GLOBAL", szBase);
 			sghEndGame = ArchiveLoadCel(szPath, 0);
-			sprintf(szPalette, "%s\\Palette\\EndGame\\pal.dat", "DATA\\GLOBAL");
-			sprintf(szPl2, "%s\\Palette\\EndGame\\pal.pl2", "DATA\\GLOBAL");
+			sprintf(szPalette, "%s\\Palette\\%s\\pal.dat", "DATA\\GLOBAL", szBase);
+			sprintf(szPl2, "%s\\Palette\\%s\\pal.pl2", "DATA\\GLOBAL", szBase);
 			D2WinPaletteLoad(szPalette, szPl2);
 		}
 		if (!sghEndGameOk)
@@ -1555,55 +1583,103 @@ BOOL __stdcall GameDrawEndGame(DWORD dwCount)
 		tContext.dwDirection = 0;
 		tContext.hCelFile = sghEndGame;
 		D2WinPaletteUpdate();
-		tContext.dwFrame = 0;
-		D2gfxScaleDrawCel(&tContext, 0, 256, -1, 5, 0);
-		tContext.dwFrame = 1;
-		D2gfxScaleDrawCel(&tContext, 256, 256, -1, 5, 0);
-		tContext.dwFrame = 2;
-		D2gfxScaleDrawCel(&tContext, 0, 479, -1, 5, 0);
-		tContext.dwFrame = 3;
-		D2gfxScaleDrawCel(&tContext, 256, 479, -1, 5, 0);
-		tContext.dwFrame = 4;
-		D2gfxScaleDrawCel(&tContext, 320, 256, -1, 5, 0);
-		tContext.dwFrame = 5;
-		D2gfxScaleDrawCel(&tContext, 576, 256, -1, 5, 0);
-		tContext.dwFrame = 6;
-		D2gfxScaleDrawCel(&tContext, 320, 480, -1, 5, 0);
-		tContext.dwFrame = 7;
-		D2gfxScaleDrawCel(&tContext, 576, 480, -1, 5, 0);
+		if (!sgtGame.fExpansion)
+		{
+			tContext.dwFrame = 0;
+			D2gfxScaleDrawCel(&tContext, 0, 256, -1, 5, 0);
+			tContext.dwFrame = 1;
+			D2gfxScaleDrawCel(&tContext, 256, 256, -1, 5, 0);
+			tContext.dwFrame = 2;
+			D2gfxScaleDrawCel(&tContext, 0, gnScreenHeight - 1, -1, 5, 0);
+			tContext.dwFrame = 3;
+			D2gfxScaleDrawCel(&tContext, 256, gnScreenHeight - 1, -1, 5, 0);
+			tContext.dwFrame = 4;
+			D2gfxScaleDrawCel(&tContext, gnScreenWidth / 2, 256, -1, 5, 0);
+			tContext.dwFrame = 5;
+			D2gfxScaleDrawCel(&tContext, gnScreenWidth / 2 + 256, 256, -1, 5, 0);
+			tContext.dwFrame = 6;
+			D2gfxScaleDrawCel(&tContext, gnScreenWidth / 2, gnScreenHeight, -1, 5, 0);
+			tContext.dwFrame = 7;
+			D2gfxScaleDrawCel(&tContext, gnScreenWidth / 2 + 256, gnScreenHeight, -1, 5, 0);
+		}
+		else
+		{
+			tContext.dwFrame = 0;
+			D2gfxScaleDrawCel(&tContext, 0, 256, -1, 5, 0);
+			tContext.dwFrame = 1;
+			D2gfxScaleDrawCel(&tContext, 256, 256, -1, 5, 0);
+			tContext.dwFrame = 2;
+			D2gfxScaleDrawCel(&tContext, 512, 256, -1, 5, 0);
+			tContext.dwFrame = 3;
+			D2gfxScaleDrawCel(&tContext, 768, 256, -1, 5, 0);
+			tContext.dwFrame = 4;
+			D2gfxScaleDrawCel(&tContext, 0, 512, -1, 5, 0);
+			tContext.dwFrame = 5;
+			D2gfxScaleDrawCel(&tContext, 256, 512, -1, 5, 0);
+			tContext.dwFrame = 6;
+			D2gfxScaleDrawCel(&tContext, 512, 512, -1, 5, 0);
+			tContext.dwFrame = 7;
+			D2gfxScaleDrawCel(&tContext, 768, 512, -1, 5, 0);
+			tContext.dwFrame = 8;
+			D2gfxScaleDrawCel(&tContext, 0, 600, -1, 5, 0);
+			tContext.dwFrame = 9;
+			D2gfxScaleDrawCel(&tContext, 256, 600, -1, 5, 0);
+			tContext.dwFrame = 10;
+			D2gfxScaleDrawCel(&tContext, 512, 600, -1, 5, 0);
+			tContext.dwFrame = 11;
+			D2gfxScaleDrawCel(&tContext, 768, 600, -1, 5, 0);
+		}
 		D2WinFontSet(3);
-		GameDrawEndTexts();
+		nX = GameCalcCentredStringX(5098, gnScreenWidth / 2);
+		nY = 62;
+		if (sgtGame.fExpansion)
+			nY = 100;
+		D2WinFontDrawText(D2LangStrGetStringByIndex(5098), nX, nY, 4, 0);
+		if (!sgtGame.fExpansion)
+		{
+			nX = GameCalcCentredStringX(5099, gnScreenWidth / 2);
+			D2WinFontDrawText(D2LangStrGetStringByIndex(5099), nX, 107, 4, 0);
+		}
+		nY = 232;
+		if (sgtGame.fExpansion)
+			nY = 272;
+		nX = GameCalcCentredStringX(5100, gnScreenWidth / 2);
+		D2WinFontDrawText(D2LangStrGetStringByIndex(5100), nX, nY, 4, 0);
 		ptParams = ClientGetParams();
 		{
 			Unicode wszName[100];
 			strcpy(szName, ptParams->szName);
 			D2LangUnicodetoUnicode(wszName, szName, 64);
-			nX = 320 - D2WinFontGetTextWidth(wszName) / 2;
-			D2WinFontDrawText(wszName, nX, 187, 4, 0);
+			nX = D2WinFontGetTextWidth(wszName) / 2;
+			D2WinFontDrawText(wszName, gnScreenWidth / 2 - nX, 187, 4, 0);
 			nRank = sgbDifficulty;
 			bClass = gbPlayerType;
 			dwFlag = ptParams->wCharFlags & 4;
+			dwExpansion = ptParams->wCharFlags & 32;
 			Unicode wszText[100];
 			if (nRank == 0)
 			{
+				nTitle = dwExpansion ? 5 : 4;
 				if (dwFlag)
-					pszTitle = D2WinD2CompGetTitleOf(bClass, 4, dwFlag);
+					pszTitle = D2WinD2CompGetTitleOf(bClass, nTitle, dwFlag, dwExpansion);
 				else
-					pszTitle = D2WinD2CompGetTitleOf(bClass, 4, 0);
+					pszTitle = D2WinD2CompGetTitleOf(bClass, nTitle, 0, dwExpansion);
 			}
 			else if (nRank == 1)
 			{
+				nTitle = dwExpansion ? 10 : 8;
 				if (dwFlag)
-					pszTitle = D2WinD2CompGetTitleOf(bClass, 8, dwFlag);
+					pszTitle = D2WinD2CompGetTitleOf(bClass, nTitle, dwFlag, dwExpansion);
 				else
-					pszTitle = D2WinD2CompGetTitleOf(bClass, 8, 0);
+					pszTitle = D2WinD2CompGetTitleOf(bClass, nTitle, 0, dwExpansion);
 			}
 			else if (nRank == 2)
 			{
+				nTitle = dwExpansion ? 15 : 12;
 				if (dwFlag)
-					pszTitle = D2WinD2CompGetTitleOf(bClass, 12, dwFlag);
+					pszTitle = D2WinD2CompGetTitleOf(bClass, nTitle, dwFlag, dwExpansion);
 				else
-					pszTitle = D2WinD2CompGetTitleOf(bClass, 12, 0);
+					pszTitle = D2WinD2CompGetTitleOf(bClass, nTitle, 0, dwExpansion);
 			}
 			else
 				pszTitle = NULL;
@@ -1612,18 +1688,25 @@ BOOL __stdcall GameDrawEndGame(DWORD dwCount)
 				strcpy(szTitle, pszTitle);
 				strcat(szTitle, szName);
 				D2LangUnicodetoUnicode(wszText, szTitle, 64);
-				nX = 320 - D2WinFontGetTextWidth(wszText) / 2;
-				D2WinFontDrawText(wszText, nX, 277, 4, 0);
+				nX = gnScreenWidth / 2 - D2WinFontGetTextWidth(wszText) / 2;
+				nY = 277;
+				if (sgtGame.fExpansion)
+					nY = 357;
+				D2WinFontDrawText(wszText, nX, nY, 4, 0);
 			}
 		}
 		D2WinFontSet(1);
+		fHeld = sgfEndButtonHeld;
 		GameClearCelContext(&tContext);
 		tContext.hCelFile = sghEndGameOk;
-		tContext.dwFrame = sgfEndButtonHeld != 0;
+		tContext.dwFrame = fHeld != 0;
 		tContext.dwDirection = 0;
-		D2gfxScaleDrawCel(&tContext, 272, 400, -1, 5, 0);
-		nX = GameCalcCentredStringX(5102, 320);
-		D2WinFontDrawText(D2LangStrGetStringByIndex(5102), nX, 392, 0, 0);
+		D2gfxScaleDrawCel(&tContext, gnScreenWidth / 2 - 48, gnScreenHeight - 80, -1, 5, 0);
+		nX = GameCalcCentredStringX(5102, gnScreenWidth / 2);
+		nShift = 0;
+		if (sgfEndButtonHeld)
+			nShift = 2;
+		D2WinFontDrawText(D2LangStrGetStringByIndex(5102), nX - nShift, gnScreenHeight - 88 + nShift, 0, 0);
 		CursorDraw();
 		D2GfxEndFrameAndPresent();
 	}
@@ -1653,18 +1736,15 @@ void __fastcall GameLeaveToSlideShow(void)
 	sgfLeave = TRUE;
 }
 
-void __fastcall GameLeaveNotifyServer(void)
-{
-	ClientSetExitOnReturn(FALSE);
-	sgfLeaveSent = TRUE;
-	MsgSendEndGameAndLeave();
-	sgfLeave = TRUE;
-}
-
 void __fastcall GameQueueEndGame(void)
 {
 	sgfEndGameQueued = TRUE;
 	sgptParams->wCharFlags = (WORD)(((sgbDifficulty + 1) << 10) | (sgptParams->wCharFlags & 57599));
+}
+
+void __fastcall GameSetLeaveAfterVideo(void)
+{
+	sgfLeaveAfterVideo107 = TRUE;
 }
 
 void __fastcall GameSetLeave(void)
@@ -1720,12 +1800,30 @@ static void GameCreate(void)
 	}
 }
 
+static __inline int GameGetTitle(INIT_PARAMS *ptParams)
+{
+	return (ptParams->wCharFlags >> 8) & 31;
+}
+
+static __inline void GameSetTitle(INIT_PARAMS *ptParams, int nTitle)
+{
+	ptParams->wCharFlags = (WORD)((nTitle << 8) | (ptParams->wCharFlags & 57599));
+}
+
+void __fastcall GameSetVideoLeave(BOOL fValue)
+{
+	sgfVideoLeave107 = fValue;
+}
+
 int __cdecl ClientGameMode(void)
 {
 	MSG tMsg;
 	DWORD dwStart;
 	DWORD dwClose;
 	DWORD dwElapsed;
+	BYTE bNewTitle;
+	int nTitle;
+	int nDifficulty;
 
 	if (!sgdwLeaveFrames)
 		ClientSetExitOnReturn(TRUE);
@@ -1734,10 +1832,10 @@ int __cdecl ClientGameMode(void)
 	sgtOsVersion.dwOSVersionInfoSize = sizeof(OSVERSIONINFOA);
 	if (GetVersionExA(&sgtOsVersion))
 		sgfOsVersion = TRUE;
-	CursorInit(640, 480, 0);
 	ViewInitGouraudTables();
 	ClientResetVideoState();
 	CreateInit();
+	CursorInit(0);
 	WndProcRegister(D2gfxWindowGetHandle(), sgatGameHandlers, 10);
 	GameInputRegister();
 	if (gnGameType == 3 || gnGameType == 7 || gnGameType == 9)
@@ -1769,7 +1867,7 @@ int __cdecl ClientGameMode(void)
 	FogErrorManagerLog("[D2CLIENT]  Start closing at %d.\n", dwClose);
 	D2SoundSmpFadeOutMaster(180);
 	SoundHdrStopAll();
-	if (sgdwLeaveFrames && !sgfEndGameQueued)
+	if (sgdwLeaveFrames && !sgfEndGameQueued && !sgfLeaveAfterVideo107)
 		ClientPump(GameDrawLeaveReason);
 	if (RecordTestRecordOption())
 		RecordWriteFile();
@@ -1786,8 +1884,40 @@ int __cdecl ClientGameMode(void)
 		VideoPlay(5);
 		WndProcUnregister(D2gfxWindowGetHandle(), sgatGameHandlers, 10);
 		GameInputUnregister();
+		ClientSetResolution(0);
 		WndProcRegister(D2gfxWindowGetHandle(), sgatGameHandlers6cf8, 9);
 		ClientPump(GameDrawEndGame);
+	}
+	else if (sgfVideoLeave107)
+	{
+		VideoPlay(7);
+		sgfLeaveAfterVideo107 = TRUE;
+	}
+	bNewTitle = TRUE;
+	if (sgfLeaveAfterVideo107)
+	{
+		nDifficulty = GameGetDifficulty();
+		nTitle = GameGetTitle(sgptParams);
+		switch (nDifficulty)
+		{
+		case 0:
+			if (nTitle == 8 || nTitle == 12)
+				bNewTitle = FALSE;
+			break;
+		case 1:
+			if (nTitle == 12)
+				bNewTitle = FALSE;
+			break;
+		}
+		GameSetTitle(sgptParams, nDifficulty * 4 + 5);
+		if (bNewTitle)
+		{
+			WndProcUnregister(D2gfxWindowGetHandle(), sgatGameHandlers, 10);
+			GameInputUnregister();
+			ClientSetResolution(2);
+			WndProcRegister(D2gfxWindowGetHandle(), sgatGameHandlers6cf8, 9);
+			ClientPump(GameDrawEndGame);
+		}
 	}
 	FogErrorManagerLog("game close start %d\n", GetTickCount());
 	GameShutdown();
@@ -1805,6 +1935,11 @@ int __cdecl ClientGameMode(void)
 	{
 		WndProcUnregister(D2gfxWindowGetHandle(), sgatGameHandlers6cf8, 9);
 		sgfEndGameQueued = FALSE;
+	}
+	else if (bNewTitle && sgfLeaveAfterVideo107)
+	{
+		WndProcUnregister(D2gfxWindowGetHandle(), sgatGameHandlers6cf8, 9);
+		sgfLeaveAfterVideo107 = FALSE;
 	}
 	else
 	{
@@ -1837,9 +1972,9 @@ static void __fastcall GameOptionAct(INIT_PARAMS *ptParams)
 {
 	if (ptParams->nAct)
 	{
-#line 3142
+#line 3367
 		D2ASSERT(ptParams->nAct < NUM_ACTS + 1);
-#line 3143
+#line 3368
 		D2ASSERT(ptParams->nAct > 0);
 		D2gameGameSetStartAct(ptParams->nAct - 1);
 	}
@@ -1879,6 +2014,10 @@ static void __fastcall GameOptionClass(INIT_PARAMS *ptParams)
 		gbPlayerType = 2;
 	if (ptParams->bBarbarian)
 		gbPlayerType = 4;
+	if (ptParams->field_085[0])
+		gbPlayerType = 5;
+	if (ptParams->field_085[1])
+		gbPlayerType = 6;
 }
 
 static void __fastcall GameOptionEmptyC(INIT_PARAMS *ptParams)
@@ -1893,6 +2032,13 @@ static void __fastcall GameOptionEmptyB(INIT_PARAMS *ptParams)
 {
 }
 
+#line 3682
+void __fastcall GameColorToggle(void)
+{
+	sgfColor = sgfColor == FALSE;
+}
+
+#line 3425
 static void __fastcall GameOptionWindow(INIT_PARAMS *ptParams)
 {
 	if (ptParams->bWindow)
@@ -2025,10 +2171,7 @@ static void __fastcall GameOptionComInt(INIT_PARAMS *ptParams)
 		sgptComInt = (GAMEINT1012EDC4 *)ptParams->dwComInt;
 }
 
-static void __fastcall GameOptionEmptyK(INIT_PARAMS *ptParams)
-{
-}
-
+#line 3561
 static void __fastcall GameOptionEmptyL(INIT_PARAMS *ptParams)
 {
 }
@@ -2039,12 +2182,17 @@ static void __fastcall GameOptionNoCompress(INIT_PARAMS *ptParams)
 		D2CMPSpriteCacheLoadSettings(ptParams->bNoCompress);
 }
 
+static void __fastcall GameOptionTxt(INIT_PARAMS *ptParams)
+{
+	D2CommonDataTblsSetReady(ptParams->bTxt == 0);
+}
+
 BOOL __fastcall GameOptionsCopy(INIT_PARAMS *ptParams)
 {
 	DWORD i;
 
 	sgfOptionsOk = TRUE;
-	for (i = 0; i < 46; i++)
+	for (i = 0; i < 47; i++)
 	{
 		if (sgapfnOptions[i])
 			sgapfnOptions[i](ptParams);
@@ -2081,14 +2229,15 @@ DWORD __fastcall GameGetFrame(void)
 	return sgtGame.dwFrame;
 }
 
+#line 3557
+static void __fastcall GameOptionEmptyK(INIT_PARAMS *ptParams)
+{
+}
+
+#line 3618
 DWORD __fastcall GameGetTickNow(void)
 {
 	return sgtGame.dwTickNow;
-}
-
-DWORD __fastcall GameGetDrawCount(void)
-{
-	return sgtGame.dwDrawCount;
 }
 
 DWORD __fastcall GameGetTileClickWaitTick(void)
@@ -2099,11 +2248,6 @@ DWORD __fastcall GameGetTileClickWaitTick(void)
 void __fastcall GameSetTileClickWaitTick(DWORD dwValue)
 {
 	sgtGame.dwTickTileClickWait = dwValue;
-}
-
-int __fastcall GameGetFps(void)
-{
-	return sgtGame.nFps;
 }
 
 int __fastcall GameGetSkippedFps(void)
@@ -2121,11 +2265,7 @@ DWORD __fastcall GameGetWalkStepArg(void)
 	return sgtGame.field_44;
 }
 
-DWORD __fastcall GameGetMemPool(void)
-{
-	return sgtGame.dwMemPool;
-}
-
+#line 3653
 DWORD __fastcall GameGetGameType(void)
 {
 	return gnGameType;
@@ -2155,11 +2295,7 @@ void __fastcall GameColorLoad(void)
 	}
 }
 
-void __fastcall GameColorToggle(void)
-{
-	sgfColor = sgfColor == FALSE;
-}
-
+#line 3687
 BOOL __fastcall GameGetColor(void)
 {
 	return sgfColor;
@@ -2168,6 +2304,16 @@ BOOL __fastcall GameGetColor(void)
 void __fastcall GameSetDifficulty(BYTE bValue)
 {
 	sgbDifficulty = bValue;
+}
+
+void __fastcall GameSetExpansion(BYTE bValue)
+{
+	sgtGame.fExpansion = bValue;
+}
+
+BOOL __fastcall GameIsExpansion(void)
+{
+	return sgtGame.fExpansion;
 }
 
 BYTE __fastcall GameGetDifficulty(void)
@@ -2207,4 +2353,12 @@ void __fastcall GameInputRegister(void)
 			WndProcRegister(D2gfxWindowGetHandle(), sgatMsWheelHandlers, 1);
 		}
 	}
+}
+
+void __fastcall GameLeaveNotifyServer(void)
+{
+	ClientSetExitOnReturn(FALSE);
+	sgfLeaveSent = TRUE;
+	MsgSendEndGameAndLeave();
+	sgfLeave = TRUE;
 }

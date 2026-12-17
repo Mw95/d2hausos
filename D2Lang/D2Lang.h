@@ -10,6 +10,23 @@
 
 extern const char *const gpszD2LangModuleName;
 
+enum ELANGUAGE
+{
+	LANGUAGE_ENGLISH,
+	LANGUAGE_SPANISH,
+	LANGUAGE_GERMAN,
+	LANGUAGE_FRENCH,
+	LANGUAGE_PORTUGUESE,
+	LANGUAGE_ITALIAN,
+	LANGUAGE_JAPANESE,
+	LANGUAGE_KOREAN,
+	LANGUAGE_CHINESE_SIMPLIFIED,
+	LANGUAGE_CHINESE_TRADITIONAL,
+	LANGUAGE_POLISH,
+	LANGUAGE_RUSSIAN,
+	LANGUAGE_ENGLISH_KOREAN
+};
+
 struct __declspec(dllexport) Unicode
 {
  	unsigned short	wUnit;
@@ -97,6 +114,7 @@ struct __declspec(dllexport) Unicode
 		DIRECTION_F2 = 242
 	};
 	Direction directionality(void);
+	static void __fastcall Personalize(Unicode *pszDst, const Unicode *pszName, const Unicode *pszItem, int nMax, ELANGUAGE eLanguage);
 	static int __fastcall strncoll(const Unicode *pszStr1, const Unicode *pszStr2, int nCount);
 	static void __fastcall unloadSysMap(void);
 	static int __fastcall loadSysMap(HD2ARCHIVE hArchive, const char *pszFileName);
@@ -115,7 +133,7 @@ private:
 	static unsigned short _toUpperTable[256];
 };
 
-BOOL __fastcall StrNewTable(HD2ARCHIVE hArchive, const char *pszLanguage);
+BOOL __fastcall StrNewTable(HD2ARCHIVE hArchive, const char *pszLanguage, BOOL fExpansion);
 void __fastcall StrDeleteTable(void);
 DWORD __stdcall StrHashString(const char *pszKey, DWORD dwTableSize);
 Unicode * __fastcall StrGetStringByKey(const char *pszKey);

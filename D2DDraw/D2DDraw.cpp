@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2DDraw\\Src\\D2DDraw.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2DDraw\\Src\\D2DDraw.cpp"
 #include "ddCore.h"
 
 BOOL WINAPI DdDetectBoards(void);
@@ -11,7 +11,7 @@ BOOL WINAPI DdOpenCutscene(void);
 void __fastcall DdPlayCutscene(const char *pszFileName, int nMode, void(__stdcall *pfnTick)(void));
 DWORD WINAPI DdIsCutscene(void);
 BOOL WINAPI DdCloseWindowAndPalette(void);
-BOOL WINAPI DdLockRender(void);
+BOOL __fastcall DdLockRender(BOOL fClear, BYTE bRed, BYTE bGreen, BYTE bBlue);
 BOOL WINAPI DdUnlockRender(void);
 BOOL __fastcall DdPresent(void);
 BOOL __fastcall DdExpandToRgb(BYTE *pbDest);
@@ -33,7 +33,7 @@ BOOL __fastcall DdSetOption(int nOption, int nValue);
 
 DWORD __fastcall DdGetInterface(void)
 {
-	static void *sgapfnInterface[53] =
+	static void *sgapfnInterface[54] =
 		{
 			(void *)DdDetectBoards,
 			(void *)DdSetup,
@@ -73,6 +73,7 @@ DWORD __fastcall DdGetInterface(void)
 			(void *)DdSpriteDrawRows,
 			(void *)DdSpriteDrawShadow,
 			(void *)DdSpriteStub,
+			(void *)DdSpriteDrawClipped,
 			(void *)DdSpriteDrawWallLow,
 			(void *)DdSpriteDrawWallShaded,
 			(void *)DdSpriteDrawUnitBlocks,

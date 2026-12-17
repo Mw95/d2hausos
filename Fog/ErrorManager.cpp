@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\Fog\\Src\\ErrorManager.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\Fog\\Src\\ErrorManager.cpp"
 #include "FogLocal.h"
 #include <imagehlp.h>
 #include <tlhelp32.h>
@@ -27,15 +27,16 @@ void __fastcall MemPerformanceInit(void);
 void __fastcall CpuLogInfo(void);
 BOOL __fastcall FogStringIsWindowsNT(void);
 const char * __fastcall SafesockGetLocalAddress(void);
+BOOL __fastcall SafesockCleanup(void);
 
 void __cdecl ErrorManagerReport(int nLevel, const char *pszFile, int nLine, const char *pszFormat, ...);
 void __cdecl ErrorManagerLog(const char *pszFormat, ...);
-void __fastcall ErrorManagerRotateLogs(void);
-void __cdecl ErrorManagerLogHex(const char *pszLog, const char *pszPrefix, const void *pData, UINT nBytes, BOOL fRelative, BOOL fContinue);
+void __cdecl ErrorManagerLogHex(const char *pszLog, const char *pszPrefix, const void *pData, UINT nBytes, BOOL fRelative);
 void __cdecl ErrorManagerLogTo(const char *pszLog, const char *pszFormat, ...);
 void __cdecl ErrorManagerLogToPart(const char *pszLog, const char *pszFormat, ...);
 void __cdecl ErrorManagerLogTextTo(const char *pszLog, const char *pszFormat, ...);
 void __fastcall ErrorManagerCloseLogs(void);
+void __fastcall LogManagerCloseLogs(void);
 void __fastcall LogManagerStart(void);
 void __fastcall LogManagerStop(void);
 void __fastcall LogManagerSetLogName(const char *pszName);
@@ -82,12 +83,69 @@ void __fastcall CriticalSectionTimerDump(void)
 {
 }
 
+static void __fastcall FogValidateCriticalSection(CRITICAL_SECTION *ptLock, int nLine);
+
 void __fastcall FogEnterCriticalSection(CRITICAL_SECTION *ptLock, int nLine)
 {
+	FogValidateCriticalSection(ptLock, nLine);
+	EnterCriticalSection(ptLock);
 }
 
 void __fastcall FogLeaveCriticalSection(CRITICAL_SECTION *ptLock, int nLine)
 {
+	FogValidateCriticalSection(ptLock, nLine);
+	LeaveCriticalSection(ptLock);
+}
+
+static void __fastcall FogValidateCriticalSection(CRITICAL_SECTION *ptLock, int nLine)
+{
+	int nError;
+
+	if (!sgfIsWindowsNT)
+		return;
+	nError = 1;
+	if (!ptLock->DebugInfo)
+		goto bad;
+	nError = 2;
+	if ((DWORD)ptLock->DebugInfo & 3)
+		goto bad;
+	nError = 3;
+	if ((DWORD)ptLock->DebugInfo > 2147483647)
+		goto bad;
+	nError = 4;
+	if (ptLock->LockCount > 10 && ptLock->LockCount != -1)
+		goto bad;
+	nError = 5;
+	if (ptLock->RecursionCount > 10)
+		goto bad;
+	nError = 8;
+	if (ptLock->DebugInfo->CriticalSection != ptLock)
+		goto bad;
+	nError = 9;
+	if (!ptLock->DebugInfo->ProcessLocksList.Flink)
+		goto bad;
+	nError = 10;
+	if ((DWORD)ptLock->DebugInfo->ProcessLocksList.Flink & 3)
+		goto bad;
+	nError = 11;
+	if ((DWORD)ptLock->DebugInfo->ProcessLocksList.Flink > 2147483647)
+		goto bad;
+	nError = 14;
+	if (!ptLock->DebugInfo->ProcessLocksList.Blink)
+		goto bad;
+	nError = 15;
+	if ((DWORD)ptLock->DebugInfo->ProcessLocksList.Blink & 3)
+		goto bad;
+	nError = 16;
+	if ((DWORD)ptLock->DebugInfo->ProcessLocksList.Blink > 2147483647)
+		goto bad;
+	return;
+bad:
+	ErrorManagerLogTo("", "FogValidateCriticalSection(%d) - bad critical section err=%d", nLine, nError);
+	ErrorManagerLogHex("", "   ", ptLock, sizeof(*ptLock), 0);
+	ErrorManagerLogHex("", "   ", ptLock->DebugInfo, 32, 0);
+#line 338
+	D2ASSERT(!"FogValidateCriticalSection - bad critical section");
 }
 
 char *__cdecl DataArraysSprintf(char *pszBuffer, const char *pszFormat, ...)
@@ -348,9 +406,9 @@ void __fastcall ErrorManagerInit(const char *pszAppName, void (__cdecl *pfnCallb
 	MemPerformanceInit();
 	for (i = 0; i < 32; i++)
 	{
-#line 912
+#line 910
 		D2ASSERT(gdwBitMasks[i] == (DWORD)(1 << i));
-#line 913
+#line 911
 		D2ASSERT(gdwInvBitMasks[i] == ~(DWORD)(1 << i));
 	}
 	{
@@ -408,7 +466,7 @@ static void __cdecl ErrorManagerShutdown(void)
 		MemPoolSystemDestroy(NULL);
 		sgpfnErrorCallback = NULL;
 		ErrorManagerStopWatchdog();
-		ErrorManagerCloseLogs();
+		LogManagerCloseLogs();
 		AsyncDataTimeShutdown();
 		LogManagerStop();
 		sgfInitialized = FALSE;
@@ -420,9 +478,9 @@ static void __cdecl ErrorManagerShutdown(void)
 extern __inline void __fastcall ErrorManagerDumpBytes(const BYTE *pbStack, const BYTE *pbCode)
 {
 	ErrorManagerLogTo("", "Stack bytes:");
-	ErrorManagerLogHex("", "", pbStack, 4096, 0, 0);
+	ErrorManagerLogHex("", "", pbStack, 4096, 0);
 	ErrorManagerLogTo("", "Code bytes:");
-	ErrorManagerLogHex("", "", pbCode, 32, 0, 0);
+	ErrorManagerLogHex("", "", pbCode, 32, 0);
 	ErrorManagerCloseLogs();
 }
 
@@ -614,11 +672,7 @@ LONG WINAPI ErrorManagerExceptionFilter(EXCEPTION_POINTERS *ptException)
 	return EXCEPTION_EXECUTE_HANDLER;
 }
 
-void __fastcall D2QSSocketNop(void)
-{
-}
-
-void __fastcall QServerNoteThread(DWORD dwThreadId, HANDLE hThread, BOOL fUnused)
+void __fastcall QServerNoteThread(DWORD dwThreadId, HANDLE hThread)
 {
 }
 
@@ -626,37 +680,38 @@ void __fastcall QServerEndThread(DWORD dwThreadId)
 {
 }
 
-void __fastcall FogNothing10224(void)
-{
-}
-
 extern __inline void __cdecl ErrorManagerAssert(const char *pszExpression, const char *pszFile, int nLine)
 {
+	SafesockCleanup();
 	FogErrorManagerReport(5, pszFile, nLine, pszExpression);
 	ErrorManagerCloseLogs();
 }
 
 void __cdecl ErrorManagerHalt(const char *pszMessage, const char *pszFile, int nLine)
 {
+	SafesockCleanup();
 	FogErrorManagerReport(6, pszFile, nLine, pszMessage);
 	ErrorManagerCloseLogs();
 }
 
 void __cdecl ErrorManagerWarn(const char *pszMessage, const char *pszFile, int nLine)
 {
+	SafesockCleanup();
 	FogErrorManagerReport(7, pszFile, nLine, pszMessage);
 	ErrorManagerCloseLogs();
 }
 
 void __cdecl ErrorManagerReportDeadlock(HANDLE hThread, int nTicks)
 {
-#line 1715
+	SafesockCleanup();
+#line 1642
 	FogErrorManagerReport(10, (const char *)hThread, __LINE__, "Deadlocked in thread %X for %d ticks", hThread, nTicks);
 	ErrorManagerCloseLogs();
 }
 
 void __cdecl ErrorManagerError(int nLevel, const char *pszMessage, const char *pszFile, int nLine)
 {
+	SafesockCleanup();
 	FogErrorManagerReport(nLevel, pszFile, nLine, pszMessage);
 	ErrorManagerCloseLogs();
 }
@@ -684,7 +739,7 @@ void __fastcall ErrorManagerShowReport(int nLevel, const char *pszFile, int nLin
 		StormSStrPrintf(szText, sizeof(szText), "--------  FILE: %s    LINE: %d  --------\n\n", pszFile, nLine);
 		ErrorManagerLogToPart("", "%s", szText);
 	}
-#line 1800
+#line 1728
 	D2ASSERT(szFormat != NULL);
 	_vsnprintf(szText, sizeof(szText), szFormat, pArgs);
 	szText[sizeof(szText) - 1] = 0;

@@ -35,6 +35,14 @@ struct CHARSTATBUTTON
 	WORD wStat;
 };
 
+struct INVHIRELABEL
+{
+	int nLeft;
+	int nRight;
+	int nY;
+	WORD wString;
+};
+
 #pragma pack(pop)
 
 struct CHARBLOCK

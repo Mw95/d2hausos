@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DRLG\\OutPlace.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DRLG\\OutPlace.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
@@ -9,6 +9,11 @@ static const int sgcanOutlineDefs[48] =
 {
 	0, 4, 364, 799, 16, 5, 365, 800, 17, 6, 366, 801, 0, 7, 367, 802, 18, 8, 368, 803, 19, 9, 369, 804,
 	22, 10, 370, 805, 0, 11, 371, 806, 0, 12, 372, 807, 23, 13, 373, 808, 0, 14, 374, 809, 0, 15, 375, 810,
+};
+
+static const int sgcanOutlineDefsActFive[24] =
+{
+	881, 957, 882, 958, 883, 959, 884, 960, 885, 961, 886, 962, 887, 963, 888, 964, 889, 965, 890, 966, 891, 967, 892, 968,
 };
 
 static const int sgcanEdgeRows[9] = { -1, 1, -1, 0, -1, 2, -1, 3, -1 };
@@ -33,12 +38,19 @@ static const int sgcanDesertMiddleDefs[5][2] =
 
 int __fastcall OutdoorsGetEdgeDef(int nDX, int nDY, int nColumn)
 {
-	return sgcanOutlineDefs[sgcanEdgeRows[nDX + nDY * 3 + 4] * 4 + nColumn];
+	int nRow;
+
+	nRow = sgcanEdgeRows[nDX + nDY * 3 + 4];
+	if (nColumn >= 4)
+		return sgcanOutlineDefsActFive[nRow * 2 + nColumn - 4];
+	return sgcanOutlineDefs[nRow * 4 + nColumn];
 }
 
 int __fastcall OutdoorsGetCornerDef(int nDX, int nDY, int nNextDX, int nNextDY, int nColumn)
 {
 	int nRow;
+	int nFrom;
+	int nTo;
 
 	if (nDX < 0)
 		nDX -= 2;
@@ -48,9 +60,13 @@ int __fastcall OutdoorsGetCornerDef(int nDX, int nDY, int nNextDX, int nNextDY, 
 		nNextDX -= 2;
 	else if (nNextDX > 0)
 		nNextDX += 2;
-	nRow = sgcanCornerRows[nNextDX + nNextDY + 4][nDX + nDY + 4];
+	nFrom = nDX + nDY + 4;
+	nTo = nNextDX + nNextDY + 4;
+	nRow = sgcanCornerRows[nTo][nFrom];
 	if (nRow == -1)
 		return 0;
+	if (nColumn >= 4)
+		return sgcanOutlineDefsActFive[(nRow - 1) * 2 + nColumn - 4];
 	return sgcanOutlineDefs[(nRow - 1) * 4 + nColumn];
 }
 
@@ -108,7 +124,6 @@ void __fastcall OutdoorsMarkOutside(DRLGLEVEL *ptLevel)
 	}
 }
 
-#pragma auto_inline(off)
 void __fastcall OutdoorsMarkOutline(DRLGLEVEL *ptLevel)
 {
 	OUTDOORINFO *ptOutdoor;
@@ -134,7 +149,6 @@ void __fastcall OutdoorsMarkOutline(DRLGLEVEL *ptLevel)
 	}
 	while (ptVertex != ptOutdoor->ptOutline);
 }
-#pragma auto_inline(on)
 
 int __fastcall OutdoorsGetBorderColumn(DRLGLEVEL *ptLevel, BYTE bConcave)
 {
@@ -146,6 +160,8 @@ int __fastcall OutdoorsGetBorderColumn(DRLGLEVEL *ptLevel, BYTE bConcave)
 		return 2;
 	case 27:
 		return 3;
+	case 31:
+		return OutSiegeGetBorderColumn(ptLevel);
 	}
 	return -1;
 }
@@ -182,8 +198,8 @@ void __fastcall OutdoorsMarkInterior(DRLGLEVEL *ptLevel)
 	{
 		DrlgVerGetStep(ptVertex, &nDX, &nDY);
 		DrlgVerGetStep(ptNext, &nNextDX, &nNextDY);
-		nAbsX = nDX < 0 ? -nDX : nDX;
-		nAbsY = nDY < 0 ? -nDY : nDY;
+		nAbsX = nDX >= 0 ? nDX : -nDX;
+		nAbsY = nDY >= 0 ? nDY : -nDY;
 		x = ptVertex->nX;
 		y = ptVertex->nY;
 		nNextX = ptNext->nX;
@@ -217,6 +233,7 @@ void __fastcall OutdoorsMarkInterior(DRLGLEVEL *ptLevel)
 			switch (bAct)
 			{
 			case 0:
+			case 4:
 				x = (ptVertex->nX < ptNext->nX ? ptVertex->nX : ptNext->nX) +
 					nLength * nAbsX / 2;
 				y = (ptVertex->nY < ptNext->nY ? ptVertex->nY : ptNext->nY) +
@@ -232,6 +249,14 @@ void __fastcall OutdoorsMarkInterior(DRLGLEVEL *ptLevel)
 					DrlgGridApply(&ptOutdoor->tCellFlagGrid, x, y, 197632, 0);
 				}
 				break;
+			case 3:
+				x = (ptVertex->nX < ptNext->nX ? ptVertex->nX : ptNext->nX) +
+					nLength * nAbsX / 2;
+				y = (ptVertex->nY < ptNext->nY ? ptVertex->nY : ptNext->nY) +
+					nLength * nAbsY / 2;
+				DrlgGridApply(&ptOutdoor->tCellFlagGrid, x, y, 983040, 5);
+				DrlgGridApply(&ptOutdoor->tCellFlagGrid, x, y, 197632, 0);
+				break;
 			case 1:
 				x = (ptVertex->nX < ptNext->nX ? ptVertex->nX : ptNext->nX) +
 					nLength * nAbsX / 2;
@@ -240,14 +265,6 @@ void __fastcall OutdoorsMarkInterior(DRLGLEVEL *ptLevel)
 				nIndex = nDX + nDY * 2 + 2;
 				OutdoorsStampPreset(ptLevel, x, y, sgcanDesertMiddleDefs[nIndex][0], -1, FALSE);
 				OutdoorsStampPreset(ptLevel, x + nAbsX, y + nAbsY, sgcanDesertMiddleDefs[nIndex][1], -1, FALSE);
-				break;
-			case 3:
-				x = (ptVertex->nX < ptNext->nX ? ptVertex->nX : ptNext->nX) +
-					nLength * nAbsX / 2;
-				y = (ptVertex->nY < ptNext->nY ? ptVertex->nY : ptNext->nY) +
-					nLength * nAbsY / 2;
-				DrlgGridApply(&ptOutdoor->tCellFlagGrid, x, y, 983040, 5);
-				DrlgGridApply(&ptOutdoor->tCellFlagGrid, x, y, 197632, 0);
 				break;
 			}
 		}
@@ -289,34 +306,6 @@ nextCorner:
 	OutdoorsMarkOutside(ptLevel);
 }
 
-struct DRLGCHAINROW;
-struct DRLGCHAINSTATE
-{
- 	D2SEED		tSeed;
- 	DRLGCOORDS	atCoords[15];
- 	const struct DRLGCHAINROW	*ptTable;
- 	int			anSides[15];
- 	int			anFirstSides[15];
- 	int			anAligns[15];
- 	int			anFirstAligns[15];
- 	int			nRow;
- 	int			nLevelId;
-};
-typedef struct DRLGCHAINSTATE DRLGCHAINSTATE, *PTDRLGCHAINSTATE;
-
-typedef BOOL (__fastcall *PFNCHAINPLACE)(DRLGCHAINSTATE *ptState);
-typedef BOOL (__fastcall *PFNCHAINCHECK)(DRLGCHAINSTATE *ptState, int nIndex);
-typedef void (__fastcall *PFNCHAINDONE)(DRLGLEVEL *ptLevel, int nIndex, int *pnSides);
-
-struct DRLGCHAINROW
-{
- 	PFNCHAINPLACE	pfnPlace;
- 	int			nLevelId;
- 	int			nParentRow;
- 	int			nLinkRow;
-};
-typedef struct DRLGCHAINROW DRLGCHAINROW;
-
 static BOOL __fastcall sPlaceRoot(DRLGCHAINSTATE *ptState);
 static BOOL __fastcall sPlaceFourSides(DRLGCHAINSTATE *ptState);
 static void __fastcall sAttachA(DRLGCOORDS *ptParent, DRLGCOORDS *ptChild, int nSide, int nGap);
@@ -337,6 +326,7 @@ static BOOL __fastcall sCheckChainMesa(DRLGCHAINSTATE *ptState, int nIndex);
 static BOOL __fastcall sCheckChainDiablo(DRLGCHAINSTATE *ptState, int nIndex);
 static void __fastcall sSetOutdoorFlags(DRLGLEVEL *ptLevel, int nIndex, int *pnSides);
 static void __fastcall sChainLevels(DRLGACTCTX *ptAct, const DRLGCHAINROW *ptTable, PFNCHAINCHECK pfnCheck, PFNCHAINDONE pfnDone);
+static void __fastcall sJoinNeighbours(DRLGACTCTX *ptAct, int nFirst, int nLast);
 static void __fastcall sLinkOutdoorLevels(DRLGACTCTX *ptAct, int nFirst, int nLast);
 
 static DRLGLEVEL * __fastcall sCarveKurast(DRLGLEVEL *ptLevel);
@@ -703,6 +693,15 @@ static const DRLGCHAINROW sgctChainAct4B[15] =
 	{ sPlaceRoot, 108, -1, -1 }, { NULL, 0, -1, -1 },
 };
 
+static const DRLGCHAINROW sgctChainAct5A[15] =
+{
+	{ sPlaceRoot, 109, -1, -1 }, { sPlaceRoot, 110, 0, -1 }, { OutSiegePlaceBarricadeA, 111, 1, -1 }, { OutSiegePlaceBarricadeB, 112, 2, -1 }, { NULL, 0, -1, -1 },
+};
+static const DRLGCHAINROW sgctChainAct5B[15] =
+{
+	{ OutSiegePlaceTundra, 117, -1, -1 }, { NULL, 0, -1, -1 },
+};
+
 static const int sgcanTownAccept[64] =
 {
 	1, 1, 0, 0, 0, 0, 0, 0,  0, 1, 0, 0, 0, 0, 0, 0,  0, 0, 0, 1, 0, 1, 0, 0,  1, 0, 0, 0, 0, 0, 1, 1,
@@ -745,56 +744,73 @@ static __inline void sStackKurast(DRLGLEVEL *ptBase)
 	}
 }
 
-void __fastcall OutdoorsLayoutAct(DRLGACTCTX *ptAct, BYTE bAct)
+static __inline void sLayoutActOne(DRLGACTCTX *ptAct)
+{
+	sChainLevels(ptAct, sgctChainAct1A, sCheckChainTownGraveyard, sSetOutdoorFlags);
+	sChainLevels(ptAct, sgctChainAct1B, sCheckChainFarmMonastery, sSetOutdoorFlags);
+	sLinkOutdoorLevels(ptAct, 1, 17);
+}
+
+static __inline void sLayoutActTwo(DRLGACTCTX *ptAct)
+{
+	sChainLevels(ptAct, sgctChainAct2A, sCheckChainDesert, NULL);
+	sChainLevels(ptAct, sgctChainAct2B, sCheckChainValleyOfKings, NULL);
+	sLinkOutdoorLevels(ptAct, 40, 46);
+}
+
+static __inline void sLayoutActThree(DRLGACTCTX *ptAct)
 {
 	DRLGLEVEL *ptLevel;
-	DRLGLEVEL *ptOther;
 	PTLEVELSREC ptLevelDef;
-	PTVISINFO ptVisInfo;
-	int nLevelId;
-	int nOther;
 
+	ptLevel = DrlgGetLevel(ptAct, LEVEL_ACT_3_TOWN);
+	ptLevelDef = (PTLEVELSREC)D2CommonLvlTblsGetLevelDef(75);
+	ptLevel->tCoords.nTileX = ptLevelDef->OffsetX;
+	ptLevel->tCoords.nTileY = ptLevelDef->OffsetY;
+	ptLevel->tCoords.nSizeTileX = ptLevelDef->SizeX;
+	ptLevel->tCoords.nSizeTileY = ptLevelDef->SizeY;
+	ptLevel = sCarveKurast(ptLevel);
+	sStackKurast(ptLevel);
+	sJoinNeighbours(ptAct, 75, 83);
+	sLinkOutdoorLevels(ptAct, 75, 83);
+}
+
+static __inline void sLayoutActFour(DRLGACTCTX *ptAct)
+{
+	sChainLevels(ptAct, sgctChainAct4A, sCheckChainMesa, NULL);
+	sChainLevels(ptAct, sgctChainAct4B, sCheckChainDiablo, NULL);
+	DrlgGetLevel(ptAct, LEVEL_ACT_4_MESA_1)->field_38.pOutdoor->dwFlags |= sgdwOuterSteppesFlags;
+	sLinkOutdoorLevels(ptAct, 103, 106);
+}
+
+static __inline void sLayoutActFive(DRLGACTCTX *ptAct)
+{
+	sChainLevels(ptAct, sgctChainAct5A, NULL, NULL);
+	sChainLevels(ptAct, sgctChainAct5B, NULL, NULL);
+	sJoinNeighbours(ptAct, 111, 112);
+	sLinkOutdoorLevels(ptAct, 111, 112);
+	sJoinNeighbours(ptAct, 110, 111);
+	sJoinNeighbours(ptAct, 109, 110);
+}
+
+void __fastcall OutdoorsLayoutAct(DRLGACTCTX *ptAct, BYTE bAct)
+{
 	switch (bAct)
 	{
 	case 0:
-		sChainLevels(ptAct, sgctChainAct1A, sCheckChainTownGraveyard, sSetOutdoorFlags);
-		sChainLevels(ptAct, sgctChainAct1B, sCheckChainFarmMonastery, sSetOutdoorFlags);
-		sLinkOutdoorLevels(ptAct, 1, 17);
+		sLayoutActOne(ptAct);
 		break;
 	case 1:
-		sChainLevels(ptAct, sgctChainAct2A, sCheckChainDesert, NULL);
-		sChainLevels(ptAct, sgctChainAct2B, sCheckChainValleyOfKings, NULL);
-		sLinkOutdoorLevels(ptAct, 40, 46);
+		sLayoutActTwo(ptAct);
 		break;
 	case 2:
-		ptLevel = DrlgGetLevel(ptAct, LEVEL_ACT_3_TOWN);
-		ptLevelDef = (PTLEVELSREC)D2CommonLvlTblsGetLevelDef(75);
-		ptLevel->tCoords.nTileX = ptLevelDef->OffsetX;
-		ptLevel->tCoords.nTileY = ptLevelDef->OffsetY;
-		ptLevel->tCoords.nSizeTileX = ptLevelDef->SizeX;
-		ptLevel->tCoords.nSizeTileY = ptLevelDef->SizeY;
-		ptLevel = sCarveKurast(ptLevel);
-		sStackKurast(ptLevel);
-		for (nLevelId = 75; nLevelId <= 83; nLevelId++)
-		{
-			ptLevel = DrlgGetLevel(ptAct, nLevelId);
-			ptVisInfo = DrlgActGetVisInfo(ptAct, nLevelId);
-			for (nOther = 75; nOther <= 83; nOther++)
-			{
-				if (nLevelId == nOther)
-					continue;
-				ptOther = DrlgGetLevel(ptAct, nOther);
-				if (DrlgRectIsAdjacent(&ptLevel->tCoords, &ptOther->tCoords, -1))
-					DrlgVisInfoSetLevel(ptVisInfo, nOther, -1, -1);
-			}
-		}
-		sLinkOutdoorLevels(ptAct, 75, 83);
+		sLayoutActThree(ptAct);
 		break;
 	case 3:
-		sChainLevels(ptAct, sgctChainAct4A, sCheckChainMesa, NULL);
-		sChainLevels(ptAct, sgctChainAct4B, sCheckChainDiablo, NULL);
-		DrlgGetLevel(ptAct, LEVEL_ACT_4_MESA_1)->field_38.pOutdoor->dwFlags |= sgdwOuterSteppesFlags;
-		sLinkOutdoorLevels(ptAct, 103, 106);
+		sLayoutActFour(ptAct);
+		break;
+	case 4:
+		sLayoutActFive(ptAct);
 		break;
 	}
 }
@@ -1022,22 +1038,48 @@ static void __fastcall sChainLevels(DRLGACTCTX *ptAct, const DRLGCHAINROW *ptTab
 		}
 		if (pfnDone)
 			pfnDone(ptLevel, i, tState.anSides);
-		if (nParent)
+		if (ptAct->bAct != 4)
 		{
-			ptVisInfo = DrlgActGetVisInfo(ptAct, nLevelId);
-			ptOtherVis = DrlgActGetVisInfo(ptAct, nParent);
-			DrlgVisInfoSetLevel(ptVisInfo, nParent, -1, -1);
-			DrlgVisInfoSetLevel(ptOtherVis, nLevelId, -1, -1);
-		}
-		if (nSecond)
-		{
-			ptVisInfo = DrlgActGetVisInfo(ptAct, nLevelId);
-			ptOtherVis = DrlgActGetVisInfo(ptAct, nSecond);
-			DrlgVisInfoSetLevel(ptVisInfo, nSecond, -1, -1);
-			DrlgVisInfoSetLevel(ptOtherVis, nLevelId, -1, -1);
+			if (nParent)
+			{
+				ptVisInfo = DrlgActGetVisInfo(ptAct, nLevelId);
+				ptOtherVis = DrlgActGetVisInfo(ptAct, nParent);
+				DrlgVisInfoSetLevel(ptVisInfo, nParent, -1, -1);
+				DrlgVisInfoSetLevel(ptOtherVis, nLevelId, -1, -1);
+			}
+			if (nSecond)
+			{
+				ptVisInfo = DrlgActGetVisInfo(ptAct, nLevelId);
+				ptOtherVis = DrlgActGetVisInfo(ptAct, nSecond);
+				DrlgVisInfoSetLevel(ptVisInfo, nSecond, -1, -1);
+				DrlgVisInfoSetLevel(ptOtherVis, nLevelId, -1, -1);
+			}
 		}
 		i++;
 		ptRow = &ptTable[i];
+	}
+}
+
+static void __fastcall sJoinNeighbours(DRLGACTCTX *ptAct, int nFirst, int nLast)
+{
+	DRLGLEVEL *ptLevel;
+	DRLGLEVEL *ptOther;
+	PTVISINFO ptVisInfo;
+	int nLevelId;
+	int nOther;
+
+	for (nLevelId = nFirst; nLevelId <= nLast; nLevelId++)
+	{
+		ptLevel = DrlgGetLevel(ptAct, nLevelId);
+		ptVisInfo = DrlgActGetVisInfo(ptAct, nLevelId);
+		for (nOther = nFirst; nOther <= nLast; nOther++)
+		{
+			if (nLevelId == nOther)
+				continue;
+			ptOther = DrlgGetLevel(ptAct, nOther);
+			if (DrlgRectIsAdjacent(&ptLevel->tCoords, &ptOther->tCoords, -1))
+				DrlgVisInfoSetLevel(ptVisInfo, nOther, -1, -1);
+		}
 	}
 }
 
@@ -1097,9 +1139,9 @@ static const int sgcanJungleSideDefs[16][4] =
 	{ 0, 571, 0, 0 }, { 572, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 },
 };
 
-static const int sgcanJungleClearingDefs[14] =
+static const int sgcanJungleClearingDefs[16] =
 {
-	575, 576, 577, 578, 579, 580, 0, 581, 582, 583, 0, 584, 0, 0,
+	575, 576, 577, 578, 579, 580, 0, 581, 582, 583, 0, 584, 0, 0, 0, 0,
 };
 
 static void __fastcall sPlaceJungle(DRLGCOORDS *ptFrom, JUNGLEINFO *ptJungle, int nSide, int nWidth, int nHeight);

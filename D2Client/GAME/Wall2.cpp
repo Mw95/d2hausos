@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\GAME\\Wall2.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\GAME\\Wall2.cpp"
 #include "D2Client.h"
 #define D2UNITINFO		D2CMPUNITINFO_
 #define D2CELCONTEXT	D2CMPCELCONTEXT_
@@ -153,13 +153,16 @@ DWORD __fastcall Wall2BuildCells(CLIENTVIEW *hView, DWORD dwArg)
 	hView->nViewTilesDown = nDown;
 	hView->nViewTilesAcross = nAcross;
 	pWall->dwSquareSide = dwSide;
-	tContext.dwArg = dwArg;
 	tContext.pWall = hView;
-	SetRect(&tContext.tRect, hView->nX, hView->nY, hView->nX - hView->tRect.left + hView->tRect.right, hView->tRect.bottom - hView->tRect.top + hView->nY);
+	tContext.dwArg = dwArg;
+	if (D2GfxGetPerspective())
+		SetRect(&tContext.tRect, hView->nX - 48, hView->nY - 48, hView->nX - hView->tRect.left + hView->tRect.right + 48, hView->tRect.bottom - hView->tRect.top + hView->nY);
+	else
+		SetRect(&tContext.tRect, hView->nX, hView->nY, hView->nX - hView->tRect.left + hView->tRect.right, hView->tRect.bottom - hView->tRect.top + hView->nY);
 	sgtViewRect = tContext.tRect;
 	pWall->dwNumNodes = 0;
 	pWall->dwFlags = 0;
-#line 817
+#line 827
 	D2ASSERT(pWall->pSquares != NULL);
 	memset(pWall->pSquares, 0, pWall->dwNumSquares * sizeof (VIEWCELL));
 	D2CommonDungeonCalcScreenToTileFloor(hView->nX, hView->nY, &tTile.x, &tTile.y);
@@ -177,7 +180,7 @@ DWORD __fastcall Wall2BuildCells(CLIENTVIEW *hView, DWORD dwArg)
 		}
 	}
 	hUnit = UnitGetPlayer();
-#line 838
+#line 848
 	D2ASSERT(hUnit);
 	tContext.hRoom = UnitGetControlRoom();
 	sgnPlayerTileX = (int)(D2CommonUnitGetX(hUnit) / 5);
@@ -353,6 +356,7 @@ static BOOL __stdcall Wall2AddRoom(GAMEROOM *hRoom, WALL2CONTEXT *ptContext)
 		case 16:
 		case 17:
 		case 18:
+		case 19:
 			Wall2AddBeforeFloorNode(pWall, ptSquare, hRoom, ptTile);
 			break;
 		default:
@@ -404,9 +408,9 @@ static BOOL __stdcall Wall2AddRoom(GAMEROOM *hRoom, WALL2CONTEXT *ptContext)
 		dwSide = pWall->dwSquareSide;
 		lTileX = lX;
 		lTileY = lY;
-#line 766
-		D2ASSERT(lTileX >= 0 && lTileX < (LONG) ( pWall->dwSquareSide ));
 #line 767
+		D2ASSERT(lTileX >= 0 && lTileX < (LONG) ( pWall->dwSquareSide ));
+#line 768
 		D2ASSERT(lTileY >= 0 && lTileY < (LONG) ( pWall->dwSquareSide ));
 		ptSquare = &pWall->pSquares[dwSide * lTileY + lTileX];
 		if (UnitTestDrawnUnder(hUnit))
@@ -457,6 +461,7 @@ static BOOL __fastcall Wall2TestWallBeforePlayer(GAMEROOM *hRoom, DRLGTILE *ptTi
 		ptLogic = ptTile->ptLogicNode;
 		if (!ptLogic)
 			return FALSE;
+#line 827
 		if (ptLogic->nLogic == sgnPlayerLogic)
 			return FALSE;
 		if (sgnPlayerTileX < ptLogic->nLeft)

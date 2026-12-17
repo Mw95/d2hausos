@@ -183,6 +183,7 @@
 #define sgptSelClass sgptSelClass_m47
 #define sgptSelRealm sgptSelRealm_0
 #define sgptDown sgptDown_m2k
+#define sgptScroll sgptScroll_03r
 #define sgszPickedRealm sgszPickedRealm_6
 
 #endif

@@ -1,9 +1,9 @@
 LIBRARY Fog
 EXPORTS
-    FogOrdinal10026 @10026 NONAME
-    @FogOrdinal10033@16 @10033 NONAME
-    @FogOrdinal10034@16 @10034 NONAME
-    FogOrdinal10021 @10021 NONAME
+    FogOrdinal10029 @10029 NONAME
+    @FogOrdinal10042@16 @10042 NONAME
+    @FogOrdinal10043@16 @10043 NONAME
+    FogOrdinal10023 @10023 NONAME
     gcsCriticalSectionTimer DATA
     gfTimeCriticalSections DATA
     gqwCriticalSectionTimer DATA

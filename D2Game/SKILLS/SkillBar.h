@@ -48,4 +48,6 @@ BOOL __fastcall SkillsConcentrate(GAME *ptGame, UNIT *hUnit, int nLevel);
 BOOL __fastcall SkillsBarStart(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel);
 BOOL __fastcall SkillsBarUse(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel);
 
+void __fastcall SkillsTauntEnd(UNIT *hUnit, DWORD dwState);
+
 #endif

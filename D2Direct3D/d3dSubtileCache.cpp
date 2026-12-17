@@ -1,8 +1,9 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Direct3D\\Src\\d3dSubtileCache.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Direct3D\\Src\\d3dSubtileCache.cpp"
 #include "d3dCaches.h"
 #include "StormImports.h"
 #include "D2Direct3DImports.h"
 #include "D2Macros.h"
+#include "d3dMinMax.h"
 
 #define INVALID_HARDWARE_ADDRESS 0
 
@@ -43,25 +44,31 @@ static inline D3DCACHEITEM *D3DSubtileFreePopFront(D3DCACHE *tCache)
 static inline void D3DSubtileUsedPushBack(D3DCACHE *tCache, D3DCACHEITEM *ptItem)
 {
 	if (!tCache->pUsedHead)
+	{
 		tCache->pUsedHead = ptItem;
+		tCache->pUsedTail = ptItem;
+	}
 	else
 	{
 		((D3DCACHEITEM *)tCache->pUsedTail)->ptNext = ptItem;
 		ptItem->ptPrev = (D3DCACHEITEM *)tCache->pUsedTail;
+		tCache->pUsedTail = ptItem;
 	}
-	tCache->pUsedTail = ptItem;
 }
 
 static inline void D3DSubtileFreePushBack(D3DCACHE *tCache, D3DCACHEITEM *ptItem)
 {
 	if (!tCache->pFreeHead)
+	{
 		tCache->pFreeHead = ptItem;
+		tCache->pFreeTail = ptItem;
+	}
 	else
 	{
 		((D3DCACHEITEM *)tCache->pFreeTail)->ptNext = ptItem;
 		ptItem->ptPrev = (D3DCACHEITEM *)tCache->pFreeTail;
+		tCache->pFreeTail = ptItem;
 	}
-	tCache->pFreeTail = ptItem;
 }
 
 static inline D3DCACHEITEM *D3DSubtileListRemove(D3DCACHE *tCache, int nIndex)
@@ -95,10 +102,11 @@ DWORD __fastcall D3DSubtileCacheInit(D3DCACHE *tCache, DWORD dwBase, DWORD dwLim
 	int i;
 
 	tCache->nMaxNumItems = (dwLimit - dwBase) / dwItemBytes;
+	tCache->nMaxNumItems = D3DIntMin(2048, tCache->nMaxNumItems);
 	dwArrayBytes = tCache->nMaxNumItems * sizeof(D3DCACHEITEM);
-#line 41
+#line 45
 	tCache->tItems = D2ALLOC2(dwArrayBytes);
-#line 42
+#line 46
 	D2ASSERT(tCache->tItems);
 	memset(tCache->tItems, 0, dwArrayBytes);
 	for (i = 0; i <= tCache->nMaxNumItems - 1; i++)
@@ -114,7 +122,7 @@ DWORD __fastcall D3DSubtileCacheInit(D3DCACHE *tCache, DWORD dwBase, DWORD dwLim
 			if (ptItem->ptPrev)
 				ptItem->ptPrev->ptNext = NULL;
 			tCache->nMaxNumItems = i;
-#line 69
+#line 73
 			D2ASSERT(tCache->nMaxNumItems);
 			break;
 		}
@@ -163,26 +171,26 @@ void __fastcall D3DSubtileCacheFlush(D3DCACHE *tCache, BOOL fWhole)
 	D3DCACHEITEM *ptItem;
 	int i;
 
-#line 92
+#line 96
 	D2ASSERT(tCache);
 	if (!tCache->tItems)
 	{
-#line 95
+#line 99
 		D2ASSERT(tCache->nNumItems == 0);
 		return;
 	}
-	for (i = 1; i < tCache->nMaxNumItems - 1; i++)
+	for (i = 0; i <= tCache->nMaxNumItems - 1; i++)
 	{
 		ptItem = (D3DCACHEITEM *)tCache->tItems + i;
-		if (ptItem->lpddsDeviceSurface)
-		{
-			ptItem->lpddsDeviceSurface->lpVtbl->field_08(ptItem->lpddsDeviceSurface);
-			ptItem->lpddsDeviceSurface = NULL;
-		}
 		if (ptItem->lptexDevice)
 		{
 			ptItem->lptexDevice->lpVtbl->field_08(ptItem->lptexDevice);
 			ptItem->lptexDevice = NULL;
+		}
+		if (ptItem->lpddsDeviceSurface)
+		{
+			ptItem->lpddsDeviceSurface->lpVtbl->field_08(ptItem->lpddsDeviceSurface);
+			ptItem->lpddsDeviceSurface = NULL;
 		}
 	}
 	if (fWhole)
@@ -192,7 +200,7 @@ void __fastcall D3DSubtileCacheFlush(D3DCACHE *tCache, BOOL fWhole)
 	}
 	if (tCache->tItems)
 	{
-#line 127
+#line 130
 		D2FREE2(tCache->tItems);
 		tCache->tItems = NULL;
 	}
@@ -218,11 +226,11 @@ void __fastcall D3DSubtileCacheTouch(D3DCACHE *tCache, int nIndex)
 
 	if (tCache->nNumItems <= 1)
 		return;
-#line 196
+#line 199
 	D2ASSERT(nIndex!= INVALID_HARDWARE_ADDRESS);
-#line 197
+#line 200
 	D2ASSERT(nIndex <= tCache->nMaxNumItems);
-#line 198
+#line 201
 	D2ASSERT(nIndex >= 1);
 	ptItem = D3DSubtileListRemove(tCache, nIndex - 1);
 	D3DSubtileUsedPushBack(tCache, ptItem);

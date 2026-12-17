@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\Fog\\Src\\BitManip\\BitManip.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\Fog\\Src\\BitManip\\BitManip.cpp"
 #include "../FogLocal.h"
 #include "BitManip.h"
 #include "D2Macros.h"
@@ -159,7 +159,7 @@ void __stdcall BitManipWrite(BITBUFFER *ptBuffer, int nValue, int nBits)
 	int nChunk;
 	DWORD dwMask;
 
-#line 343
+#line 357
 	D2ASSERT(ptBuffer->nCurByte * 8 + ptBuffer->nCurBit + nBits <= ptBuffer->nLength);
 	if (!ptBuffer->nCurBit)
 		*ptBuffer->pbData = 0;
@@ -191,7 +191,7 @@ DWORD __stdcall BitManipReadUnsigned(BITBUFFER *ptBuffer, int nBits)
 	DWORD dwBits;
 	int nBit;
 
-#line 387
+#line 415
 	D2ASSERT(ptBuffer->nCurByte * 8 + ptBuffer->nCurBit + nBits <= ptBuffer->nLength);
 	dwResult = 0;
 	nShift = 0;
@@ -225,7 +225,7 @@ int __stdcall BitManipReadSigned(BITBUFFER *ptBuffer, int nBits)
 	DWORD dwBits;
 	int nBit;
 
-#line 429
+#line 471
 	D2ASSERT(ptBuffer->nCurByte * 8 + ptBuffer->nCurBit + nBits <= ptBuffer->nLength);
 	dwResult = 0;
 	nShift = 0;

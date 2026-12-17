@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Gdi\\Src\\gdiEngine.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Gdi\\Src\\gdiEngine.cpp"
 #include "gdiCore.h"
 #include <stdarg.h>
 #include "D2Macros.h"
@@ -450,6 +450,14 @@ void __fastcall GdiFillSquare(const POINT *ptCenter, BYTE bSize, BYTE bColor)
 }
 
 void __fastcall GdiClearBackBuffer(BOOL fAbovePanel)
+{
+	if (fAbovePanel)
+		memset(gpbOffscreenBuffer, 0, gnBufferWidth * (gnBufferHeight - 47));
+	else
+		memset(gpbOffscreenBuffer, 0, gnBufferWidth * gnBufferHeight);
+}
+
+void __fastcall GdiClearBackBufferColor(BOOL fAbovePanel, BYTE bRed, BYTE bGreen, BYTE bBlue)
 {
 	if (fAbovePanel)
 		memset(gpbOffscreenBuffer, 0, gnBufferWidth * (gnBufferHeight - 47));

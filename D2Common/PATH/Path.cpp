@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\PATH\\Path.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\PATH\\Path.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
@@ -47,12 +47,12 @@ int __fastcall PathWFFindLineDetour(PTPATHINFO ptPathInfo);
 void __fastcall PathMiscMissileA(PTPATH ptPath, D2SEED *ptSeed);
 void __fastcall PathMiscMissileE(PTPATH ptPath, D2SEED *ptSeed);
 
-static PFNPATHFUNCTION const scpfnPathFunction[16] =
+static PFNPATHFUNCTION const scpfnPathFunction[17] =
 {
 	IDAstarFindPath, PathFindAStar, PathMiscStraight, PathMiscFindStraightFromStart, NULL, PathMiscStraight,
 	PathMiscStraight, PathMiscFindStraightOrSearch, PathMiscOnKnockbackServer, PathMiscFindCutBackStep, NULL,
 	PathMiscOnKnockbackClient,
-	PathMiscFindWalkTurningRetry, PathMiscStraight, NULL, PathWFFindLineDetour,
+	PathMiscFindWalkTurningRetry, PathMiscStraight, NULL, PathWFFindLineDetour, IDAstarFindPath,
 };
 
 static const DWORD sgcadwPathTurnRate[64] =
@@ -64,16 +64,16 @@ static const DWORD sgcadwPathTurnRate[64] =
 	0xFFFFFFFC, 0xFFFFFFFC, 0xFFFFFFFC, 0xFFFFFFFC, 0xFFFFFFFC, 0xFFFFFFFC, 0xFFFFFFFC, 0xFFFFFFFC,
 	0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF,
 };
-static const DWORD sgcadwPathTypeFlags[16] =
+static const DWORD sgcadwPathTypeFlags[17] =
 {
 	137472, 6400, 0, 0, 393216, 0, 0, 137472,
-	124416, 124928, 393216, 124420, 0, 256, 393216, 2048,
+	124416, 124928, 393216, 124420, 0, 256, 393216, 2048, 0,
 };
 
-static const DWORD sgcadwPathTypeInit[16] =
+static const DWORD sgcadwPathTypeInit[17] =
 {
 	0, 0, 0, 0, 0, 2, 0xFFFFFFFE, 0,
-	0, 0, 0, 0, 0xFFFFFFFC, 0, 0, 0,
+	0, 0, 0, 0, 0xFFFFFFFC, 0, 0, 0, 0,
 };
 
 void __fastcall PathTestStepsInRoom(PTPATH ptPath)
@@ -375,7 +375,7 @@ static GAMEROOM *__fastcall PathGetTargetRoom(PTPATHINFO ptPathInfo)
 	return hRoom;
 }
 
-DWORD __stdcall PathCompute(PTPATH ptPath, HUNIT hUnit)
+DWORD __stdcall PathCompute(PTPATH ptPath, HUNIT hUnit, BOOL fMayEnterTown)
 {
 	PATHINFO tPathInfo;
 	struct TARGETCOORD tStart;
@@ -421,7 +421,7 @@ DWORD __stdcall PathCompute(PTPATH ptPath, HUNIT hUnit)
 					tPathInfo.hRoomTarget = DungeonFindRoomGame(tPathInfo.hRoomStart, tPathInfo.tTargetCoord.wX, tPathInfo.tTargetCoord.wY);
 #line 801
 					D2ASSERT(tPathInfo.hRoomStart);
-					if (hUnit->eType != UNIT_MONSTER || MonsterRegionMayEnterTown(hUnit) || !D2CommonDungeonRoomIsTown(PathGetTargetRoom(&tPathInfo)))
+					if (hUnit->eType != UNIT_MONSTER || MonsterRegionMayEnterTown(hUnit) || !D2CommonDungeonRoomIsTown(PathGetTargetRoom(&tPathInfo)) || fMayEnterTown)
 					{
 						tPathInfo.ePathType = ptPath->eType;
 						hTarget = ptPath->hTarget;
@@ -493,6 +493,7 @@ static DWORD __fastcall PathMissileToward(PTPATH ptPath, HUNIT hUnit)
 {
 	struct TARGETCOORD tStart;
 	GAMEROOM *hRoom;
+	char szError[256];
 
 	tStart.wX = (WORD)(ptPath->tGameCoord.dwX >> 16);
 	tStart.wY = (WORD)(ptPath->tGameCoord.dwY >> 16);
@@ -503,13 +504,13 @@ static DWORD __fastcall PathMissileToward(PTPATH ptPath, HUNIT hUnit)
 		ptPath->tTargetCoord.wY = (WORD)D2CommonUnitGetY(ptPath->hTarget);
 	}
 #line 93
-	D2ASSERT(ABS( tStart.wX - ptPath->tTargetCoord.wX ) < PATH_MAX_MISSILE_RANGE);
+	D2ASSERTMSG(ABS( tStart.wX - ptPath->tTargetCoord.wX ) < PATH_MAX_MISSILE_RANGE, (char *)FogDataArraysSprintfRaw(szError, "Missile Firing too far : %d", hUnit->dwClassId));
 #line 94
-	D2ASSERT(ABS( tStart.wY - ptPath->tTargetCoord.wY ) < PATH_MAX_MISSILE_RANGE);
+	D2ASSERTMSG(ABS( tStart.wY - ptPath->tTargetCoord.wY ) < PATH_MAX_MISSILE_RANGE, (char *)FogDataArraysSprintfRaw(szError, "Missile Firing too far : %d", hUnit->dwClassId));
 	if (ptPath->tTargetCoord.wX == 0 || ptPath->tTargetCoord.wY == 0)
 		return 0;
-	ptPath->adwSteps[1] = *(DWORD *)&ptPath->tTargetCoord;
 	ptPath->dwNumSteps = 1;
+	ptPath->adwSteps[1] = *(DWORD *)&ptPath->tTargetCoord;
 	ptPath->dwRecalcCounter = 0;
 	StepAimAtStep(ptPath, TRUE, TRUE);
 	hRoom = (GAMEROOM *)ptPath->dwRoom;
@@ -564,6 +565,26 @@ void __stdcall PathFreePool(void *pPool, void *p)
 	D2FREEPOOL(pPool, p);
 }
 
+static __inline DWORD PathGetCollisionPattern(HUNIT hUnit, DWORD dwUnitSize)
+{
+	DWORD dwCollisionPattern;
+
+	dwCollisionPattern = sgcadwPathField48[dwUnitSize];
+	if (hUnit->eType == UNIT_MONSTER && MonsterRegionMayEnterTown(hUnit) && !((PTMONSTATS)D2CommonMonsterTblsGetStats(hUnit->dwClassId))->bInteract)
+	{
+		switch (dwCollisionPattern)
+		{
+		case 1:
+			dwCollisionPattern = 3;
+			break;
+		case 2:
+			dwCollisionPattern = 4;
+			break;
+		}
+	}
+	return dwCollisionPattern;
+}
+
 void __stdcall PathResetCollisionPattern(HUNIT hUnit)
 {
 	PTPATH ptPath;
@@ -571,9 +592,14 @@ void __stdcall PathResetCollisionPattern(HUNIT hUnit)
 	ptPath = hUnit->ptPath;
 	if (ptPath == NULL)
 		return;
-	PathClearCollisionByType(hUnit, TRUE);
-	hUnit->ptPath->dwCollisionPattern = sgcadwPathField48[ptPath->dwUnitSize];
-	PathSetCollisionByType(hUnit);
+	if (D2CommonUnitGetPathRoom(hUnit))
+	{
+		PathClearCollisionByType(hUnit, TRUE);
+		hUnit->ptPath->dwCollisionPattern = PathGetCollisionPattern(hUnit, ptPath->dwUnitSize);
+		PathSetCollisionByType(hUnit);
+	}
+	else
+		hUnit->ptPath->dwCollisionPattern = PathGetCollisionPattern(hUnit, ptPath->dwUnitSize);
 }
 
 void __stdcall PathCreate(void *pPool, DWORD dwRoom, DWORD dwX, DWORD dwY, HUNIT hUnit, BOOL fFlag)
@@ -583,14 +609,14 @@ void __stdcall PathCreate(void *pPool, DWORD dwRoom, DWORD dwX, DWORD dwY, HUNIT
 	int nX, nY;
 	int i;
 
-#line 1009
+#line 1043
 	ptPath = (PTPATH)D2ALLOCPOOL(pPool, sizeof(PATH));
 	for (i = 0; i < (int)(sizeof(PATH) / sizeof(DWORD)); i++)
 		((DWORD *)ptPath)[i] = 0;
 	hUnit->ptPath = ptPath;
 	ptPath->hUnit = hUnit;
 	ptPath->dwUnitSize = D2CommonUnitGetSizeX(hUnit);
-	ptPath->dwCollisionPattern = sgcadwPathField48[ptPath->dwUnitSize];
+	ptPath->dwCollisionPattern = PathGetCollisionPattern(hUnit, ptPath->dwUnitSize);
 	ptPath->dwVelocity = 2048;
 	ptPath->tGameCoord.dwX = (dwX << 16) + 32768;
 	ptPath->dwRoom = dwRoom;
@@ -616,12 +642,12 @@ void __stdcall PathCreate(void *pPool, DWORD dwRoom, DWORD dwX, DWORD dwY, HUNIT
 		if (D2CommonMonsterUnitGetTypeLocalIndex(hUnit) != 38)
 		{
 			ptMonStats = (PTMONSTATS)D2CommonMonsterTblsGetStats(hUnit->dwClassId);
-			ptPath->dwCollisionTestMask = ptMonStats->bFlying ? 6148 : ptMonStats->bOpenDoors ? 5121 : 7169;
+			ptPath->dwCollisionTestMask = ptMonStats->bFlying ? 6148 : ptMonStats->bOpenDoors ? 13313 : 15361;
 			ptPath->bDistMax = 14;
 		}
 		else
 		{
-			hUnit->ptPath->dwCollisionPattern = 3;
+			hUnit->ptPath->dwCollisionPattern = 5;
 			ptPath->dwCollisionTestMask = 2052;
 			ptPath->bDistMax = 14;
 		}
@@ -718,15 +744,10 @@ void __stdcall PathReplaceCollisionMask(HUNIT hUnit, BOOL fForce)
 
 	if (!fForce && hUnit->eType == 1)
 	{
-		if (ptPath->dwCollisionMask != 32768)
-		{
-			if (ptPath != NULL)
-				PathClearCollisionByType(hUnit, TRUE);
-			hUnit->ptPath->dwCollisionPattern = 3;
-			PathSetCollisionMask(ptPath, 32768);
-			if (ptPath->dwUnitSize != 0)
-				D2CommonCollisnSetArea(ptPath->dwRoom, ptPath->tGameCoord.dwX >> 16, ptPath->tGameCoord.dwY >> 16, 3, 3, 32768);
-		}
+		PathClearCollisionByType(hUnit, TRUE);
+		hUnit->ptPath->dwCollisionPattern = 5;
+		PathSetCollisionMask(ptPath, 32768);
+		PathSetCollisionByType(hUnit);
 	}
 	else
 	{
@@ -745,23 +766,33 @@ void __stdcall PathRestoreCollisionMask(HUNIT hUnit, BOOL fSkip)
 
 	if (fSkip)
 		return;
-#line 1234
+#line 1278
 	D2ASSERT(UnitGetType (hUnit) == UNIT_MONSTER);
 	ptPath = hUnit->ptPath;
 	if (ptPath->dwCollisionMask != 32768)
 		return;
-	dwCollisionPattern = sgcadwPathField48[D2CommonUnitGetSizeX(hUnit)];
+	dwCollisionPattern = PathGetCollisionPattern(hUnit, D2CommonUnitGetSizeX(hUnit));
 	switch ((int)D2CommonMonsterUnitGetTypeLocalIndex(hUnit))
 	{
 	case 38:
 	case 157:
 	case 158:
 	case 319:
-		dwCollisionPattern = 3;
+		dwCollisionPattern = 5;
 		break;
 	}
-	hUnit->ptPath->dwCollisionPattern = dwCollisionPattern;
-	PathSetCollisionMask(ptPath, 256);
+	if (D2CommonUnitGetPathRoom(hUnit))
+	{
+		PathClearCollisionByType(hUnit, TRUE);
+		hUnit->ptPath->dwCollisionPattern = dwCollisionPattern;
+		PathSetCollisionMask(ptPath, 256);
+		PathSetCollisionByType(hUnit);
+	}
+	else
+	{
+		hUnit->ptPath->dwCollisionPattern = dwCollisionPattern;
+		PathSetCollisionMask(ptPath, 256);
+	}
 }
 
 void __stdcall PathSetVelocity(PTPATH ptPath, DWORD dwValue)
@@ -846,7 +877,7 @@ void __stdcall PathSetFacingSmoothed(PTPATH ptPath, BYTE bDir)
 {
 	BYTE bDelta;
 
-#line 1492
+#line 1546
 	D2ASSERT(bDir < 64);
 	bDir &= 63;
 	switch (UnitGetType(ptPath->hUnit))
@@ -872,7 +903,7 @@ void __stdcall PathSetFacingSmoothed(PTPATH ptPath, BYTE bDir)
 
 void __stdcall PathSetFacingImmediate(PTPATH ptPath, BYTE bDir)
 {
-#line 1504
+#line 1558
 	D2ASSERT(bDir < 64);
 
 	ptPath->bFacing = bDir;
@@ -1037,7 +1068,7 @@ void __stdcall PathSetTarget(PTPATH ptPath, HUNIT hTarget)
 
 void __stdcall PathGetTargetSnapshot(PTPATH ptPath, DWORD *pdwTargetType, DWORD *pdwTargetId)
 {
-#line 1806
+#line 1860
 	D2ASSERT(ptPath->hTarget);
 
 	*pdwTargetType = ptPath->dwTargetType;
@@ -1092,7 +1123,7 @@ void __stdcall PathSetType(PTPATH ptPath, DWORD eType)
 {
 	DWORD dwTypeFlags;
 
-#line 1962
+#line 2016
 	D2ASSERT(!(UnitGetType(ptPath->hUnit) == UNIT_PLAYER && eType == PATH_TYPE_TOWARD));
 
 	dwTypeFlags = sgcadwPathTypeFlags[eType];
@@ -1106,13 +1137,13 @@ void __stdcall PathSetType(PTPATH ptPath, DWORD eType)
 	ptPath->dwFlags = (ptPath->dwFlags & 0xFFF800FF) | dwTypeFlags;
 	ptPath->adwSteps[0] = sgcadwPathTypeInit[eType];
 
-#line 1978
+#line 2032
 	D2ASSERT(ptPath->ePrevType != PATH_TYPE_KNOCKBACK_CLIENT);
 
-#line 1979
+#line 2033
 	D2ASSERT(ptPath->ePrevType != PATH_TYPE_KNOCKBACK_SERVER);
 
-#line 1980
+#line 2034
 	D2ASSERT((ptPath->eType != PATH_TYPE_MISSILE) || ( ptPath->bDistMax < MAXPATHLEN ));
 }
 
@@ -1121,7 +1152,7 @@ void __stdcall PathRestoreType(PTPATH ptPath)
 	HUNIT hUnit;
 
 	hUnit = ptPath->hUnit;
-#line 1991
+#line 2045
 	D2ASSERT(hUnit);
 
 	if (ptPath->dwFlags & 32768)
@@ -1181,7 +1212,7 @@ WORD __stdcall PathGetCachedCollision(PTPATH ptPath)
 
 void __stdcall PathSetSearchReach(PTPATH ptPath, BYTE bValue)
 {
-#line 2091
+#line 2145
 	D2ASSERT(ptPath->eType == PATH_TYPE_IDASTAR);
 
 	ptPath->bSearchReach = bValue;
@@ -1189,7 +1220,7 @@ void __stdcall PathSetSearchReach(PTPATH ptPath, BYTE bValue)
 
 DWORD __stdcall PathGetSavedSteps(PTPATH ptPath, struct TARGETCOORD **ppSteps2)
 {
-#line 2103
+#line 2157
 	D2ASSERT(PATH_TEST_FLAG(ptPath, PATH_SAVE_STEPS_MASK ));
 
 	*ppSteps2 = &ptPath->atSavedSteps[0];
@@ -1200,7 +1231,7 @@ DWORD __stdcall PathGetSavedStepX(PTPATH ptPath)
 {
 	DWORD nCount;
 
-#line 2117
+#line 2171
 	D2ASSERT(PATH_TEST_FLAG(ptPath, PATH_SAVE_STEPS_MASK ));
 
 	nCount = ptPath->nSteps;
@@ -1213,7 +1244,7 @@ DWORD __stdcall PathGetSavedStepY(PTPATH ptPath)
 {
 	DWORD nCount;
 
-#line 2132
+#line 2186
 	D2ASSERT(PATH_TEST_FLAG(ptPath, PATH_SAVE_STEPS_MASK ));
 
 	nCount = ptPath->nSteps;
@@ -1257,7 +1288,7 @@ void __stdcall PathSetTargetOffset(PTPATH ptPath, BYTE bValue67, BYTE bValue68)
 
 void __stdcall PathSetRecalcBudget(PTPATH ptPath, int nDist)
 {
-#line 2202
+#line 2256
 	D2ASSERT(nDist >= 0 && nDist <= 255);
 
 	ptPath->bRecalcDist = (BYTE)nDist;
@@ -1295,7 +1326,7 @@ void __stdcall PathUnitSetPeriodicRecalc(HUNIT hUnit, BOOL fSet)
 	PTPATH ptPath;
 
 	ptPath = hUnit->ptPath;
-#line 2263
+#line 2317
 	D2ASSERT(ptPath);
 
 	if (fSet)
@@ -1317,7 +1348,7 @@ void __stdcall PathUnitPeriodicRecalc(HUNIT hUnit)
 		return;
 
 	ptPath = hUnit->ptPath;
-#line 2282
+#line 2336
 	D2ASSERT(ptPath);
 
 	ptPath->dwRecalcCounter++;

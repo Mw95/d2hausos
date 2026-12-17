@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Win\\Src\\D2WinPalette.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Win\\Src\\D2WinPalette.cpp"
 #include <stdio.h>
 #include "D2Win.h"
 #include "D2Macros.h"
@@ -71,7 +71,7 @@ BOOL __fastcall D2WinPaletteSetAct(BYTE bAct)
 	BOOL fResult;
 
 	nAct = bAct + 1;
-	if (nAct < 1 || nAct > 4)
+	if (nAct < 1 || nAct > 5)
 		nAct = 1;
 	sprintf(szDat, sgpszActFormat, "DATA\\GLOBAL", nAct, sgpszDatName);
 	sprintf(szPl2, sgpszActFormat, "DATA\\GLOBAL", nAct, sgpszPl2Name);

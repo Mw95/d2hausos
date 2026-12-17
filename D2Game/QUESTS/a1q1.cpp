@@ -1,10 +1,11 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\QUESTS\\a1q1.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\a1q1.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "QUESTS.h"
 #include "a1q1.h"
 #include "a2q8.h"
 #include "a3q0.h"
+#include "a5q1.h"
 #include "../PLAYER/PlrIntro.h"
 #include "../UNIT/Party.h"
 #include "../UNIT/SUnit.h"
@@ -26,14 +27,14 @@ static QUESTNPCTABLE sgtQuestIntroNpcs[3] =
 		{ 150, 24, { 0, 0 }, 0 } }, 4 },
 	{ { { 148, 12, { 0, 0 }, 0 }, { 147, 46, { 0, 0 }, 0 }, { 154, 37, { 0, 0 }, 0 },
 		{ 150, 25, { 0, 0 }, 0 } }, 4 },
-	{ { { 410, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
 };
 
 static QUESTNPCTABLE sgtQuest0Npcs[3] =
 {
 	{ { { 155, 0, { 0, 0 }, 0 } }, 1 },
 	{ { { 155, 1, { 0, 0 }, 0 } }, 1 },
-	{ { { 410, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
 };
 
 static QUESTNPCTABLE sgtA1Q1Npcs[8] =
@@ -46,15 +47,15 @@ static QUESTNPCTABLE sgtA1Q1Npcs[8] =
 	{ { { 150, 77, { 0, 0 }, 2 }, { 155, 80, { 0, 0 }, 2 }, { 154, 78, { 0, 0 }, 2 },
 		{ 148, 76, { 0, 0 }, 0 }, { 147, 79, { 0, 0 }, 2 } }, 5 },
 	{ { { 155, 80, { 0, 0 }, 2 }, { 154, 78, { 0, 0 }, 2 }, { 147, 79, { 0, 0 }, 2 } }, 3 },
-	{ { { 410, 0, { 0, 0 }, 2 } }, 0 },
-	{ { { 410, 0, { 0, 0 }, 2 } }, 0 },
-	{ { { 410, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
 };
 
 static int sgnA1Q1NpcTable[6] = { -1, 0, 1, 2, 3, 4 };
 
 void __fastcall A1Q1PartyCredit(GAME *ptGame, UNIT *hUnit, void *pArg);
-BYTE __fastcall A1Q1Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord);
+BYTE __fastcall A1Q1Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused);
 void __fastcall A1Q1Activate(QUEST *pQuest, QUESTPARAM *pqParam);
 BOOL __fastcall A1Q1SendStatus(GAME *ptGame, UNIT *hUnit, void *pArg);
 void __fastcall A1Q1NpcMessage(QUEST *pQuestInfo, QUESTPARAM *pqParam);
@@ -84,7 +85,7 @@ void __fastcall QuestsIntroInit(QUEST *pQuest  )
 	pQuest->bStatus = 0;
 	pQuest->pQuestRecord = NULL;
 	pQuest->eFilter = 41;
-	pQuest->pStatusFilter = A3Q0IntroStatusFilter;
+	pQuest->pStatusFilter = A5Q0StatusFilter;
 	pQuest->pActiveFilter = QuestsIntroActive;
 }
 
@@ -149,13 +150,7 @@ void __fastcall QuestsIntroTalk(QUEST *pQuest  , QUESTPARAM *pqParam )
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 0);
 }
 
-BYTE __fastcall A3Q0IntroStatusFilter(QUEST *pQuest  , UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
-{
-	*pbStatus = 0;
-	return FALSE;
-}
-
-BYTE __fastcall QuestsIntroActive(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer  , void *pPlayerRecord)
+BYTE __fastcall QuestsIntroActive(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer  , void *pPlayerRecord, DWORD dwUnused)
 {
 	void *pRecord;
 	GAME *ptGame;
@@ -224,7 +219,7 @@ void __fastcall A1Q1WarrivTalk(QUEST *pQuest  , QUESTPARAM *pqParam )
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, 155, 0);
 }
 
-BYTE __fastcall A1Q1WarrivActive(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer  , void *pPlayerRecord)
+BYTE __fastcall A1Q1WarrivActive(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer  , void *pPlayerRecord, DWORD dwUnused)
 {
 	if (nNpcClass == 155 && !D2CommonStepTestGridBit(pPlayerRecord, 0, 0))
 		return TRUE;
@@ -259,7 +254,7 @@ DWORD __fastcall A1Q1GetRemaining(QUEST *pQuest  )
 	return (DWORD)((A1Q1RECORD *)pQuest->pQuestRecord)->nMonstersLeft;
 }
 
-BYTE __fastcall A1Q1Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer  , void *pPlayerRecord)
+BYTE __fastcall A1Q1Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer  , void *pPlayerRecord, DWORD dwUnused)
 {
 	if (nNpcClass == 148 && D2CommonStepTestGridBit(pPlayerRecord, pQuest->eFilter, 0) != 1)
 	{
@@ -289,7 +284,7 @@ void __fastcall A1Q1Init(QUEST *pQuest  )
 	pQuest->ptNpcTables = sgtA1Q1Npcs;
 	pQuest->bCallbacksEnabled = 1;
 	pQuest->bState = 1;
-#line 690
+#line 713
 	pRecord = (A1Q1RECORD *)D2ALLOCPOOL(pQuest->ptGame->pMemPool, sizeof(A1Q1RECORD));
 	pQuest->pQuestRecord = pRecord;
 	pQuest->eFilter = 1;
@@ -348,7 +343,7 @@ void __fastcall A1Q1NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam )
 	if (wMessage == 64)
 	{
 		pQuestRecord->bStatus1Pending = 1;
-#line 197
+#line 221
 		QuestsSetState(pQuestInfo, 2, D2_THIS_FILE, __LINE__);
 		SUnitIterate(pQuestInfo->ptGame, 0, NULL, A1Q1UpdatePlayer);
 		QuestsTextMessage(pqParam->ptGame, pqParam->hPlayer, pqParam->hEventUnit);
@@ -362,9 +357,9 @@ void __fastcall A1Q1NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam )
 	{
 		if (pQuestInfo->bState != 5)
 		{
-#line 209
+#line 233
 			QuestsSetState(pQuestInfo, 5, D2_THIS_FILE, __LINE__);
-#line 210
+#line 234
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)pQuestInfo->pSequence), "pQuestInfo->pSequence");
 			pQuestInfo->pSequence(pQuestInfo);
 			pQuestInfo->bStatusFlags = 0;
@@ -460,7 +455,7 @@ void __fastcall A1Q1UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 		return;
 	pRecord = (A1Q1RECORD *)pQuest->pQuestRecord;
 	ptRegionStats = (MONREGION *)D2CommonMonsterRegionArrayGetDword(&pqParam->ptGame->pMonRegions, 8);
-#line 423
+#line 447
 	D2ASSERT(ptRegionStats != NULL);
 	pRecord->nMonstersLeft = ptRegionStats->nMonsters - ptRegionStats->field_130;
 	if (pqParam->hPlayer)
@@ -472,11 +467,11 @@ void __fastcall A1Q1UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 	nRooms = D2CommonDungeonActCountLevelRooms(pqParam->ptGame->ptAct[D2CommonGetActNum(LEVEL_VIS_MAX)], LEVEL_VIS_MAX);
 	if (nRooms <= (int)ptRegionStats->dwRoomsPopulated && ptRegionStats->field_130 == ptRegionStats->nMonsters)
 	{
-#line 442
+#line 466
 		QuestsDebugMessage(pQuest->ptGame, "Finished quest", D2_THIS_FILE, __LINE__);
 		pRecord->bFinished = 1;
 		pQuest->pCallback[2] = NULL;
-#line 445
+#line 469
 		QuestsSetState(pQuest, 4, D2_THIS_FILE, __LINE__);
 		pQuest->pCallback[8] = NULL;
 		QuestsSetRecordBit(pqParam->ptGame, pQuest->eFilter, 13);
@@ -526,7 +521,7 @@ BOOL __fastcall A1Q1KilledEvent(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	void *pRecordX;
 	pRecordX = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
 	if (D2CommonStepTestGridBit(pRecordX, 1, 13))
-		SUnitSetEvent(hUnit, 33, hUnit);
+		SUnitSetEvent(hUnit, 34, hUnit);
 	return FALSE;
 }
 
@@ -579,7 +574,7 @@ void __fastcall A1Q1ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 		bUpdate = FALSE;
 		if (pQuest->bState == 1 || pQuest->bState == 2)
 		{
-#line 540
+#line 564
 			QuestsSetState(pQuest, 3, D2_THIS_FILE, __LINE__);
 			bUpdate = TRUE;
 		}
@@ -607,7 +602,7 @@ void __fastcall A1Q1ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 		return;
 	if (D2CommonStepTestGridBit(pRecord, pQuest->eFilter, 1) == 1)
 		return;
-#line 568
+#line 592
 	QuestsSetState(pQuest, 3, D2_THIS_FILE, __LINE__);
 	SUnitIterate(pQuest->ptGame, 0, NULL, A1Q1UpdatePlayer);
 	if (pQuest->bStatus == 1)
@@ -626,7 +621,7 @@ BYTE __fastcall A1Q1Sequence(QUEST *pQuestInfo  )
 	pNextQuest = QuestsFind(pQuestInfo->ptGame, (int)pQuestInfo->dwNextQuestId);
 	if (pNextQuest)
 	{
-#line 618
+#line 642
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)pQuestInfo->pSequence), "pQuestInfo->pSequence");
 		return pNextQuest->pSequence(pNextQuest);
 	}

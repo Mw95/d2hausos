@@ -13,7 +13,7 @@ BOOL __fastcall D3DTeardown(void);
 BOOL __fastcall D3DInit(HWND hWnd, int nResolution);
 BOOL WINAPI D3DCloseWindowSlot(void);
 void __fastcall D3DSetSuspended(HWND hWnd, int nResolution, BOOL fSuspend);
-BOOL __fastcall D3DBeginFrame(void);
+BOOL __fastcall D3DBeginFrame(BOOL fClear, BYTE bRed, BYTE bGreen, BYTE bBlue);
 BOOL WINAPI D3DEndFrame(void);
 BOOL WINAPI D3DPresent(void);
 BOOL __fastcall D3DReinit(HWND hWnd, int nResolution);
@@ -53,6 +53,8 @@ BOOL __fastcall D3DDrawCelPalette(D2CELCONTEXT *ptCelContext, int nX, int nY, DW
 void __fastcall D3DSpriteDrawRows(D2CELCONTEXT *ptCelContext, int nX, int nY, int nFromBottom, int nRows, int nMode);
 void __fastcall D3DSpriteDrawShadow(D2CELCONTEXT *ptCelContext, int nX, int nY);
 void __fastcall D3DSpriteDrawHighlight(D2CELCONTEXT *ptCelContext, int nX, int nY, BYTE bColor);
+struct D2CLIPRECT;
+void __fastcall D3DSpriteDrawClipped(D2CELCONTEXT *ptCelContext, int nX, int nY, const D2CLIPRECT *ptSourceRect, int nMode);
 void __fastcall D3DSpriteWarp(int nX, int nY);
 BOOL __fastcall D3DDrawWallOpaque(D3DTILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary);
 BOOL __fastcall D3DDrawWallLit(D3DTILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary, BYTE bAlpha);
@@ -60,7 +62,7 @@ BOOL __fastcall D3DDrawWallLight(D3DTILE *pTile, int nX, int nY, BYTE bLight, in
 
 DWORD __fastcall D3DGetInterface(void)
 {
-	static void *sgapfnInterface[53] =
+	static void *sgapfnInterface[54] =
 		{
 			(void *)D3DDetectBoards,
 			(void *)D3DSetup,
@@ -100,6 +102,7 @@ DWORD __fastcall D3DGetInterface(void)
 			(void *)D3DSpriteDrawRows,
 			(void *)D3DSpriteDrawShadow,
 			(void *)D3DSpriteDrawHighlight,
+			(void *)D3DSpriteDrawClipped,
 			(void *)D3DDrawWallOpaque,
 			(void *)D3DDrawWallLit,
 			(void *)D3DDrawWallLight,

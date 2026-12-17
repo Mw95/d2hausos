@@ -3,11 +3,14 @@
 #   tools/msvc.sh cl|lib|link|rc|mc|cvtres|cl-sp3|cvtres-sp3|lib20|pdbdir <arguments>
 # cl-sp3: cl with VC6 SP3's back end (c2.dll 12.00.8447; toolchain/binsp3), cvtres-sp3: SP3's cvtres 5.00.1736.
 # lib20: Visual C++ 2.0's LIB.EXE (toolchain/vc20). pdbdir: prints (and creates) the Unix path of
-# C:\Projects\D2106\Release in the Wine prefix, where a /PDB:C:\Projects\D2106\Release\<name>.pdb goes (pdbdir D2:
-# C:\D2\Release, for Storm).
+# C:\Projects\Diablo2\Release in the Wine prefix, where a /PDB:C:\Projects\Diablo2\Release\<name>.pdb goes (with
+# D2_DDRIVE=1: D:\D2\Release, for Storm).
 # D2_TOOLSET: unset or rtm = VC6 RTM (toolchain/bin, linkbin); sp4 = VC6 SP4's cl / c1 / c1xx / c2, link and cvtres
 # (toolchain/binsp4, linkbinsp4); sp4c2 = RTM's cl / c1 / c1xx with SP4's c2, link and cvtres (binsp4c2, linkbinsp4c2);
-# both sp4 toolsets put SP4's C runtime libraries (toolchain/libsp4) ahead of the others.
+# both sp4 toolsets put SP4's C runtime libraries (toolchain/libsp4) ahead of the others. sp3c2 = RTM's cl / c1 / c1xx
+# with VC6 SP3's c2, link and cvtres (binsp3c2, linkbinsp3c2) and the RTM C runtime (Storm, D2VidTst, Diablo II.exe).
+# D2_VCLIB=1 puts Visual C++'s own import libraries (toolchain/lib) ahead of the Platform SDK's, for link.
+# D2_DDRIVE=1 gives the Wine prefix a D: drive (toolchain/wineprefix/d), for Storm's D:\D2\Release\Storm.pdb.
 # D2_DXSDK=1 puts the DirectX 8.0 SDK's ddraw, dsound and dxguid libraries (toolchain/dx8sdk) first, for link.
 # cl and lib run under wibo, rc and mc under Wine. link runs under Wine, because wibo cannot do an incremental link, and on Microsoft's
 # msvcrt.dll, because Wine's own qsort orders the import table differently.
@@ -19,8 +22,12 @@ tool=$1; shift
 case ${D2_TOOLSET:-rtm} in
 	rtm) BIN=bin; LIBX= ;;
 	sp4 | sp4c2) BIN=bin$D2_TOOLSET; LIBX=$TC/libsp4 ;;
-	*) echo "msvc.sh: unknown D2_TOOLSET $D2_TOOLSET (rtm | sp4 | sp4c2)" >&2; exit 2 ;;
+	sp3c2) BIN=binsp3c2; LIBX= ;;
+	*) echo "msvc.sh: unknown D2_TOOLSET $D2_TOOLSET (rtm | sp3c2 | sp4 | sp4c2)" >&2; exit 2 ;;
 esac
+if [ -n "$D2_DDRIVE" ] && [ ! -e "$TC/wineprefix/dosdevices/d:" ]; then
+	mkdir -p "$TC/wineprefix/d" "$TC/wineprefix/dosdevices"; ln -s ../d "$TC/wineprefix/dosdevices/d:"
+fi
 case $tool in
 	cl)   exe=CL.EXE ;;
 	lib)  exe=LIB.EXE ;;
@@ -31,7 +38,8 @@ case $tool in
 	cvtres-sp3) exe=CVTRES.EXE ;;
 	mc)    exe=MC.EXE ;;
 	lib20) exe=LIB.EXE ;;
-	pdbdir) d=$TC/wineprefix/drive_c/${1:-Projects/D2106}/Release; mkdir -p "$d"; echo "$d"; exit 0 ;;
+	pdbdir) d=$TC/wineprefix/drive_c/Projects/Diablo2/Release; [ -z "$D2_DDRIVE" ] || d=$TC/wineprefix/d/D2/Release
+		mkdir -p "$d"; echo "$d"; exit 0 ;;
 	*) echo "msvc.sh: unknown tool $tool" >&2; exit 2 ;;
 esac
 if [ "$tool" = lib20 ]; then exec "$TC/wibo" "$TC/vc20/$exe" "$@"; fi
@@ -50,6 +58,7 @@ export WINEPREFIX=$TC/wineprefix WINEDEBUG=-all
 export INCLUDE="$(winepath -w "$TC/sdkinclude");$(winepath -w "$TC/include")"
 export LIB="$(winepath -w "$TC/sdklib");$(winepath -w "$TC/lib")"
 [ -z "$LIBX" ] || LIB="$(winepath -w "$LIBX");$LIB"
+[ -z "$D2_VCLIB" ] || LIB="$(winepath -w "$TC/lib");$LIB"
 [ -z "$D2_DXSDK" ] || LIB="$(winepath -w "$TC/dx8sdk");$LIB"
 export WINEDLLOVERRIDES="msvcrt=n"
 if [ -n "$LINK_TIME" ]; then

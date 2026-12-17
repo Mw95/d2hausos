@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Launch\\Src\\MainMenus.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Launch\\Src\\MainMenus.cpp"
 #include "D2Launch.h"
 #include "D2Macros.h"
 
@@ -15,10 +15,11 @@ static void __fastcall MainMenusShowGateway(void);
 typedef D2WINCONTROL *D2LAUNCHCHILDREN[MAX_CHILDREN];
 typedef HCELFILE D2LAUNCHCELS5[5];
 typedef HCELFILE D2LAUNCHCELS3[3];
-typedef D2WINCONTROL *D2LAUNCHHEROES[5];
+typedef D2WINCONTROL *D2LAUNCHHEROES[7];
 typedef char D2LAUNCHREALM[128];
 
 static D2WINCONTROL * sgptTcpIpAddress = 0;
+static D2WINCONTROL * sgptExpansionLabel = 0;
 static D2LAUNCHHEROES sgaptHero = { 0 };
 static D2WINCONTROL * sgptNewCharOk = 0;
 static D2WINCONTROL * PLACEHOLDER_UnreferencedData_1002dac8 = 0;
@@ -27,13 +28,14 @@ static D2WINCONTROL * sgptShardText = 0;
 static D2WINCONTROL * sgptTcpIpTimer = 0;
 static D2WINCONTROL * sgptShardList = 0;
 static D2WINCONTROL * sgptNameLabel = 0;
+static D2WINCONTROL * sgptExpansionBox = 0;
 static BOOL sgfPatchCancelled = 0;
 static D2LAUNCHCHILDREN sgaptChildren = { 0 };
 static D2WINCONTROL * PLACEHOLDER_UnreferencedData_1002dbdc = 0;
-static BOOL sgfTermsForNewAccount = 0;
 static D2COMINTREALMS * sgptRealmList = 0;
 static D2WINCONTROL * sgptHardcoreBox = 0;
 static D2WINCONTROL * PLACEHOLDER_UnreferencedData_1002dbe8 = 0;
+static D2WINCONTROL * sgptExpansionBoxGrey = 0;
 static D2WINCONTROL * sgptLoginOk = 0;
 PFNLAUNCHPENDING gpfnPending = { 0 };
 static D2LAUNCHCHILDREN sgaptSubChildren = { 0 };
@@ -50,7 +52,6 @@ static D2WINCONTROL * sgptLoginAccount = 0;
 static D2WINCONTROL * sgptGatewayList = 0;
 static D2WINCONTROL * sgptTcpIpLabel = 0;
 static D2WINCONTROL * sgptTcpIpJoin = 0;
-static D2WINCONTROL * sgptLoginTerms = 0;
 static D2WINCONTROL * sgptClassNote = 0;
 INIT_PARAMS * gptParams = 0;
 static D2WINCONTROL * sgptClassName = 0;
@@ -75,6 +76,9 @@ static HCELFILE sghCelCursor = { 0 };
 static HCELFILE sghCelCreditsBckg = { 0 };
 static HCELFILE sghCel1002ddec = { 0 };
 static HCELFILE sghCel1002ddf0 = { 0 };
+static HCELFILE sghCelRealmSelectButton = { 0 };
+static HCELFILE sghCelTallButton = { 0 };
+static HCELFILE sghCelCharSelectBckgExp = { 0 };
 static HCELFILE sghCelWideButton = { 0 };
 static HCELFILE sghCelMediumButton = { 0 };
 static HCELFILE sghCelShortButton = { 0 };
@@ -89,6 +93,7 @@ static HCELFILE sghCelTermsOfUseBckg = { 0 };
 HCELFILE ghCelCharSelectBckg = { 0 };
 static HCELFILE sghCelDifficultyLevels = { 0 };
 static HCELFILE sghCelCinematicsSelection = { 0 };
+static HCELFILE sghCelCinematicsSelectionExp = { 0 };
 static HCELFILE sghCelCharSelectBox = { 0 };
 static HCELFILE sghCelCharSelectBoxGrey = { 0 };
 static HCELFILE sghCelPopUpOkCancel = { 0 };
@@ -107,12 +112,15 @@ static HCELFILE sghCelCancelButton = { 0 };
 static HCELFILE sghCelPassword = { 0 };
 static HCELFILE sghCel1002de54 = { 0 };
 static HCELFILE sghCel1002de58 = { 0 };
+static HCELFILE sghCelExpansionBox = { 0 };
 static HCELFILE sghCelRealmBckg = { 0 };
 static HCELFILE sghCelJoinGameScrollbars = { 0 };
 static HCELFILE sghCelTcpIpBckg = { 0 };
 static HCELFILE sghCelIpAddressBox = { 0 };
 static HCELFILE sghCelDownloadPatchBckg = { 0 };
 static HCELFILE sghCelDownloadPatchBall = { 0 };
+static D2LAUNCHCELS5 sgahCelAssassin = { 0 };
+static D2LAUNCHCELS5 sgahCelDruid = { 0 };
 static D2LAUNCHCELS5 sgahCel1002de74 = { 0 };
 static D2LAUNCHCELS5 sgahCel1002de88 = { 0 };
 static D2LAUNCHCELS5 sgahCel1002de9c = { 0 };
@@ -129,7 +137,9 @@ static HCELFILE sghCel1002df30 = { 0 };
 static HCELFILE PLACEHOLDER_UnreferencedData_1002df34[2] = { 0 };
 static BOOL sgfDiscCancel = 0;
 static BOOL sgfDiscOk = 0;
+static DWORD sgpfnCinematicsDiscOpen = 0;
 static DWORD sgpfnDiscOpen = 0;
+static BOOL sgfDiscCinematics = 0;
 static DWORD PLACEHOLDER_UnreferencedData_1002df48[24] = { 0 };
 static int sgnNumChildren = 0;
 static int sgnNumSubChildren = 0;
@@ -146,11 +156,11 @@ static BOOL sgfPaletteLoaded = 0;
 static BOOL sgfWaitCancelled = 0;
 static D2WINCONTROL * sgptPatchText = 0;
 static D2WINCONTROL * sgptPatchBall = 0;
+static BOOL sgfNewExpansionChar = 0;
 static D2LAUNCHSHARD ** sgptShardArray = 0;
 static int sgnShardListSize = 0;
 static DWORD sgdwLastClick = 0;
-static int sgnLastClickX = 0;
-static int sgnLastClickY = 0;
+static POINT sgtLastClick = { 0 };
 static BOOL sgfJoined = 0;
 static BOOL sgfRealmFailed = 0;
 extern char gchEmpty;
@@ -170,8 +180,18 @@ static D2WINFONTDESC sgatFontDesc[9] =
 	{ 3, 0 }, { 2, 0 }, { 7, 0 }, { 1, 0 }, { 0, 4 }, { 4, 1 }, { 5, 0 }, { 4, 0 }, { 8, 0 },
 };
 
-static D2WINANIMSTATE sgatAnimStates[35] =
+static D2WINANIMSTATE sgatAnimStates[45] =
 {
+	  { &sgahCelAssassin[0], NULL, 5, 3 },
+	  { &sgahCelAssassin[1], NULL, 5, 3 },
+	  { &sgahCelAssassin[2], NULL, 5, 1 },
+	  { &sgahCelAssassin[3], NULL, 5, 2 },
+	  { &sgahCelAssassin[4], NULL, 5, 1 },
+	  { &sgahCelDruid[0], NULL, 5, 2 },
+	  { &sgahCelDruid[1], NULL, 5, 2 },
+	  { &sgahCelDruid[2], NULL, 5, 1 },
+	  { &sgahCelDruid[3], NULL, 5, 2 },
+	  { &sgahCelDruid[4], NULL, 5, 1 },
 	  { &sgahCel1002de74[0], NULL, 5, 3 },
 	  { &sgahCel1002de74[1], NULL, 5, 3 },
 	  { &sgahCel1002de74[2], NULL, 5, 1 },
@@ -209,9 +229,9 @@ static D2WINANIMSTATE sgatAnimStates[35] =
 	  { &sghCelLogoBlackRight, &sghCelLogoFireRight, 3, 1 },
 };
 
-static D2LAUNCHBAR sgatBars[5] =
+static D2LAUNCHBAR sgatBars[6] =
 {
-	{ { 48, 501, 319 }, 0 }, { { 51, 456, 270 }, 0 }, { { 681, 467, 323 }, 0 }, { { 549, 491, 154 }, 0 }, { { 439, 391, 154 }, 0 },
+	{ { 48, 501, 319 }, 0 }, { { 51, 456, 270 }, 0 }, { { 681, 467, 323 }, 0 }, { { 549, 491, 154 }, 0 }, { { 439, 391, 154 }, 0 }, { { 585, 457, 363 }, 0 },
 };
 
 D2WIN_STRUCT sgatControls[NUM_CONTROLS] =
@@ -222,8 +242,8 @@ D2WIN_STRUCT sgatControls[NUM_CONTROLS] =
 	  { D2WIN_TIMER, 9, 0, 0, 0, 0, 0, NULL, (DWORD)MainMenusOnTitleEnd, 0, 0, 0 },
 	  { D2WIN_TEXTBOX, 100, 580, 600, 80, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[6], 2 },
 	  { D2WIN_IMAGE, 240, 120, 320, 151, 0, 0, &sghCelDiablo2, 0, 0, 0, 0 },
-	  { D2WIN_ANIMIMAGE, 400, 120, 181, 170, 0, 0, NULL, 0, (DWORD)&sgatAnimStates[25], 0, 0 },
-	  { D2WIN_ANIMIMAGE, 400, 120, 188, 177, 0, 0, NULL, 0, (DWORD)&sgatAnimStates[30], 0, 0 },
+	  { D2WIN_ANIMIMAGE, 400, 120, 181, 170, 0, 0, NULL, 0, (DWORD)&sgatAnimStates[35], 0, 0 },
+	  { D2WIN_ANIMIMAGE, 400, 120, 188, 177, 0, 0, NULL, 0, (DWORD)&sgatAnimStates[40], 0, 0 },
 	  { D2WIN_IMAGE, 0, 599, 800, 600, 0, 0, &sghCelTitleScreen, 0, 0, 0, 0 },
 	  { D2WIN_BUTTON, 264, 224, 272, 35, 0, 5106, &sghCelWideButton, (DWORD)MainMenusOnSinglePlayer, 0, 0, 0 },
 	  { D2WIN_BUTTON, 264, 266, 272, 35, 0, 5107, &sghCelWideButton02, (DWORD)MainMenusOnBattleNet, 0, 0, 0 },
@@ -232,32 +252,39 @@ D2WIN_STRUCT sgatControls[NUM_CONTROLS] =
 	  { D2WIN_BUTTON, 264, 528, 135, 25, 0, 5110, &sghCelShortButton, (DWORD)MainMenusOnCredits, 0, 0, 0 },
 	  { D2WIN_BUTTON, 402, 528, 135, 25, 0, 5111, &sghCelShortButton, (DWORD)MainMenusOnCinematics, 0, 0, 0 },
 	  { D2WIN_BUTTON, 264, 568, 272, 35, 27, 5109, &sghCelWideButton, (DWORD)MainMenusOnExit, 0, 0, 0 },
+	  { D2WIN_BUTTON, 264, 324, 272, 35, 0, 5106, &sghCelWideButton, (DWORD)MainMenusOnSinglePlayer, 0, 0, 0 },
+	  { D2WIN_BUTTON, 264, 366, 272, 35, 0, 5107, &sghCelWideButton02, (DWORD)MainMenusOnBattleNet, 0, 0, 0 },
+	  { D2WIN_BUTTON, 264, 391, 272, 25, 0, 0, &sghCelNarrowButton, (DWORD)MainMenusOnGateway, 0, 0, 0 },
+	  { D2WIN_BUTTON, 264, 433, 272, 35, 0, 5108, &sghCelWideButton, (DWORD)MainMenusOnOtherMultiplayer, 0, 0, 0 },
+	  { D2WIN_TEXTBOX, 150, 300, 500, 100, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[0], 34 },
 	  { D2WIN_IMAGE, 319, 347, 169, 26, 0, 0, &sghCelTextBox2, 0, 0, 0, 0 },
 	  { D2WIN_IMAGE, 319, 401, 169, 26, 0, 0, &sghCelTextBox2, 0, 0, 0, 0 },
 	  { D2WIN_IMAGE, 319, 455, 169, 26, 0, 0, &sghCelTextBox2, 0, 0, 0, 0 },
 	  { D2WIN_IMAGE, 319, 455, 169, 26, 0, 0, &sghCelTextBox2, 0, 0, 0, 0 },
 	  { D2WIN_IMAGE, 319, 509, 169, 26, 0, 0, &sghCelTextBox2, 0, 0, 0, 0 },
-	  { D2WIN_TEXTBOX, 321, 340, 200, 32, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[3], 0 },
-	  { D2WIN_TEXTBOX, 321, 394, 200, 32, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[3], 0 },
-	  { D2WIN_TEXTBOX, 321, 448, 200, 32, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[3], 0 },
-	  { D2WIN_TEXTBOX, 321, 448, 200, 32, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[3], 0 },
-	  { D2WIN_TEXTBOX, 321, 502, 200, 32, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[3], 0 },
+	  { D2WIN_TEXTBOX, 321, 340, 300, 32, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[3], 0 },
+	  { D2WIN_TEXTBOX, 321, 394, 300, 32, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[3], 0 },
+	  { D2WIN_TEXTBOX, 321, 448, 300, 32, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[3], 0 },
+	  { D2WIN_TEXTBOX, 321, 448, 300, 32, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[3], 0 },
+	  { D2WIN_TEXTBOX, 321, 502, 300, 32, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[3], 0 },
 	  { D2WIN_TEXTBOX, 0, 260, 800, 50, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[1], 2 },
 	  { D2WIN_TEXTBOX, 200, 350, 400, 100, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[3], 2 },
+	  { D2WIN_TEXTBOX, 0, 310, 800, 50, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[1], 2 },
 	  { D2WIN_EDITBOX, 322, 342, 162, 19, 8, 4, NULL, 0, (DWORD)MainMenusOnLogin, (DWORD)&sgatFontDesc[6], 0 },
 	  { D2WIN_EDITBOX, 322, 396, 162, 19, 8, 4, NULL, 0, (DWORD)MainMenusOnLogin, (DWORD)&sgatFontDesc[6], 33 },
 	  { D2WIN_BUTTON, 264, 572, 272, 35, 0, 5221, &sghCelWideButton, (DWORD)MainMenusOnNewAccount, 0, 0, 0 },
-	  { D2WIN_BUTTON, 264, 528, 272, 35, 0, 10039, &sghCelWideButton, (DWORD)MainMenusOnReturn, 0, 0, 0 },
-	  { D2WIN_TEXTBOX, 545, 528, 230, 100, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[3], 2 },
-	  { D2WIN_BUTTON, 264, 459, 272, 35, 13, 5288, &sghCelWideButton02, (DWORD)MainMenusOnLogin, 0, 0, 0 },
-	  { D2WIN_BUTTON, 264, 484, 272, 25, 0, 10059, &sghCelNarrowButton, (DWORD)MainMenusOnLoginTerms, 0, 0, 0 },
+	  { D2WIN_BUTTON, 264, 528, 272, 35, 0, 10847, &sghCelWideButton, (DWORD)MainMenusOnReturn, 0, 0, 0 },
+	  { D2WIN_BUTTON, 264, 484, 272, 35, 13, 5288, &sghCel3WideButton, (DWORD)MainMenusOnLogin, 0, 0, 32 },
 	  { D2WIN_BUTTON, 33, 572, 128, 35, 27, 5101, &sghCelMediumButton, (DWORD)MainMenusOnLoginExit, 0, 0, 0 },
 	  { D2WIN_IMAGE, 0, 599, 800, 600, 0, 0, &sghCelCreditsBckg, 0, 0, 0, 0 },
-	  { D2WIN_BUTTON, 33, 578, 128, 35, 27, 5103, &sghCelMediumButton, (DWORD)MainMenusOnTitleEnd, 0, 0, 0 },
+	  { D2WIN_BUTTON, 33, 578, 128, 35, 27, 5101, &sghCelMediumButton, (DWORD)MainMenusOnTitleEnd, 0, 0, 0 },
 	  { D2WIN_TEXTBOX, 560, 615, 250, 610, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[5], 144 },
 	  { D2WIN_TEXTBOX, 570, 615, 250, 610, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[5], 128 },
 	  { D2WIN_TEXTBOX, 440, 615, 250, 610, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[5], 130 },
 	  { D2WIN_TIMER, 50, 0, 0, 0, 0, 0, NULL, (DWORD)MainMenusOnCreditsTimer, 0, 0, 0 },
+	  { D2WIN_TEXTBOX, 400, 615, 250, 610, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[5], 144 },
+	  { D2WIN_TEXTBOX, 410, 615, 250, 610, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[5], 128 },
+	  { D2WIN_TEXTBOX, 280, 615, 250, 610, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[5], 130 },
 	  { D2WIN_IMAGE, 237, 555, 326, 341, 0, 0, &sghCelCinematicsSelection, 0, 0, 0, 0 },
 	  { D2WIN_TEXTBOX, 262, 283, 272, 35, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[2], 2 },
 	  { D2WIN_BUTTON, 262, 316, 272, 35, 0, 4137, &sghCelWideButton, (DWORD)MainMenusOnFilmIntro, 0, 0, 0 },
@@ -269,6 +296,16 @@ D2WIN_STRUCT sgatControls[NUM_CONTROLS] =
 	  { D2WIN_BUTTON, 281, 337, 96, 32, 27, 5103, &sghCelCancelButton, (DWORD)MainMenusOnDiscCancel, 0, 0, 2 },
 	  { D2WIN_BUTTON, 421, 337, 96, 32, 13, 5102, &sghCelCancelButton, (DWORD)MainMenusOnCinematicsDiscOk, 0, 0, 2 },
 	  { D2WIN_BUTTON, 351, 337, 96, 32, 13, 5102, &sghCelCancelButton, (DWORD)MainMenusOnPlayDiscOk, 0, 0, 2 },
+	  { D2WIN_IMAGE, 237, 505, 326, 427, 0, 0, &sghCelCinematicsSelectionExp, 0, 0, 0, 0 },
+	  { D2WIN_TEXTBOX, 262, 153, 272, 35, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[2], 2 },
+	  { D2WIN_BUTTON, 262, 181, 272, 35, 0, 21797, &sghCelWideButton, (DWORD)MainMenusOnFilmIntro, 0, 0, 0 },
+	  { D2WIN_BUTTON, 262, 224, 272, 35, 0, 21798, &sghCelWideButton, (DWORD)MainMenusOnFilmActTwoStart, 0, 0, 0 },
+	  { D2WIN_BUTTON, 262, 268, 272, 35, 0, 21799, &sghCelWideButton, (DWORD)MainMenusOnFilmActThreeStart, 0, 0, 0 },
+	  { D2WIN_BUTTON, 262, 310, 272, 35, 0, 21800, &sghCelWideButton, (DWORD)MainMenusOnFilmActFourStart, 0, 0, 0 },
+	  { D2WIN_BUTTON, 262, 353, 272, 35, 0, 21801, &sghCelWideButton, (DWORD)MainMenusOnFilmEnd, 0, 0, 0 },
+	  { D2WIN_BUTTON, 262, 396, 272, 35, 0, 21802, &sghCelWideButton, (DWORD)MainMenusOnFilmExpansionIntro, 0, 0, 0 },
+	  { D2WIN_BUTTON, 262, 439, 272, 35, 0, 21803, &sghCelWideButton, (DWORD)MainMenusOnFilmExpansionEnd, 0, 0, 0 },
+	  { D2WIN_BUTTON, 334, 488, 128, 35, 27, 5103, &sghCelMediumButton, (DWORD)MainMenusOnCinematicsCancel, 0, 0, 0 },
 	  { D2WIN_IMAGE, 237, 555, 340, 340, 0, 0, &sghCelGWListBox, 0, 0, 0, 0 },
 	  { D2WIN_TEXTBOX, 237, 270, 340, 35, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[2], 2 },
 	  { D2WIN_TEXTBOX, 247, 336, 320, 84, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[4], 0 },
@@ -278,7 +315,7 @@ D2WIN_STRUCT sgatControls[NUM_CONTROLS] =
 	  { D2WIN_IMAGE, 103, 526, 593, 451, 0, 0, &sghCelTermsOfUseBckg, 0, 0, 0, 0 },
 	  { D2WIN_TEXTBOX, 120, 467, 560, 318, 0, 0, &sghCelJoinGameScrollbars, 0, (DWORD)&sgatBars[2], (DWORD)&sgatFontDesc[7], 4 },
 	  { D2WIN_BUTTON, 525, 513, 128, 35, 0, 5181, &sghCelMediumButton, (DWORD)MainMenusOnTermsAgree, 0, 0, 0 },
-	  { D2WIN_BUTTON, 133, 513, 128, 35, 13, 5182, &sghCelMediumButton, (DWORD)MainMenusOnTermsDecline, 0, 0, 0 },
+	  { D2WIN_BUTTON, 133, 513, 128, 35, 13, 5182, &sghCelMediumButton, (DWORD)MainMenusOnToLoginScreen, 0, 0, 0 },
 	  { D2WIN_TEXTBOX, 103, 173, 570, 69, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[0], 2 },
 	  { D2WIN_BUTTON, 900, 900, 128, 35, 38, 0, NULL, (DWORD)MainMenusOnTermsUp, 0, 0, 6 },
 	  { D2WIN_BUTTON, 900, 900, 128, 35, 40, 0, NULL, (DWORD)MainMenusOnTermsDown, 0, 0, 6 },
@@ -286,7 +323,7 @@ D2WIN_STRUCT sgatControls[NUM_CONTROLS] =
 	  { D2WIN_EDITBOX, 322, 396, 162, 19, 8, 4, NULL, 0, (DWORD)MainMenusOnNewAccountOk, (DWORD)&sgatFontDesc[6], 33 },
 	  { D2WIN_EDITBOX, 322, 450, 162, 19, 8, 4, NULL, 0, (DWORD)MainMenusOnNewAccountOk, (DWORD)&sgatFontDesc[6], 33 },
 	  { D2WIN_BUTTON, 627, 572, 128, 35, 13, 5102, &sghCelMediumButton, (DWORD)MainMenusOnNewAccountOk, 0, 0, 0 },
-	  { D2WIN_BUTTON, 33, 572, 128, 35, 27, 5101, &sghCelMediumButton, (DWORD)MainMenusOnTermsDecline, 0, 0, 0 },
+	  { D2WIN_BUTTON, 33, 572, 128, 35, 27, 5101, &sghCelMediumButton, (DWORD)MainMenusOnToLoginScreen, 0, 0, 0 },
 	  { D2WIN_EDITBOX, 322, 342, 162, 19, 8, 4, NULL, 0, (DWORD)MainMenusOnChangePassword, (DWORD)&sgatFontDesc[6], 0 },
 	  { D2WIN_EDITBOX, 322, 396, 162, 19, 8, 4, NULL, 0, (DWORD)MainMenusOnChangePassword, (DWORD)&sgatFontDesc[6], 33 },
 	  { D2WIN_EDITBOX, 322, 450, 162, 19, 8, 4, NULL, 0, (DWORD)MainMenusOnChangePassword, (DWORD)&sgatFontDesc[6], 33 },
@@ -301,8 +338,18 @@ D2WIN_STRUCT sgatControls[NUM_CONTROLS] =
 	  { D2WIN_BUTTON, 133, 513, 128, 35, 27, 5103, &sghCelMediumButton, (DWORD)MainMenusOnAccountCancel, 0, 0, 0 },
 	  { D2WIN_IMAGE, 513, 80, 272, 73, 0, 0, &sghCelCurRealm, 0, 0, 0, 0 },
 	  { D2WIN_TEXTBOX, 559, 33, 183, 18, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[3], 2 },
-	  { D2WIN_BUTTON, 513, 105, 272, 25, 0, 10046, &sghCelNarrowButton02, (DWORD)CharSelOnGateway, 0, 0, 0 },
+	  { D2WIN_BUTTON, 513, 105, 272, 25, 0, 10854, &sghCelNarrowButton02, (DWORD)CharSelOnGateway, 0, 0, 0 },
 	  { D2WIN_TEXTBOX, 528, 96, 246, 47, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[0], 2 },
+	  { D2WIN_IMAGE, 609, 83, 182, 71, 0, 0, &sghCelCurRealm, 0, 0, 0, 0 },
+	  { D2WIN_TEXTBOX, 629, 44, 145, 21, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[3], 2 },
+	  { D2WIN_BUTTON, 609, 113, 182, 30, 0, 10854, &sghCelNarrowButton02, (DWORD)CharSelOnGateway, 0, 0, 0 },
+	  { D2WIN_TEXTBOX, 626, 100, 151, 44, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[2], 2 },
+	  { D2WIN_IMAGE, 451, 455, 340, 340, 0, 0, &sghCelGWListBox, 0, 0, 0, 0 },
+	  { D2WIN_TEXTBOX, 451, 173, 340, 35, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[2], 2 },
+	  { D2WIN_TEXTBOX, 461, 230, 320, 70, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[4], 0 },
+	  { D2WIN_TEXTBOX, 471, 400, 292, 160, 0, 0, &sghCelJoinGameScrollbars, (DWORD)CharSelOnGatewayList, (DWORD)&sgatBars[4], (DWORD)&sgatFontDesc[6], 13 },
+	  { D2WIN_BUTTON, 495, 438, 96, 32, 13, 5102, &sghCelCancelButton, (DWORD)CharSelOnGatewayOk, 0, 0, 0 },
+	  { D2WIN_BUTTON, 650, 438, 96, 32, 27, 5103, &sghCelCancelButton, (DWORD)CharSelOnGatewayCancel, 0, 0, 0 },
 	  { D2WIN_IMAGE, 127, 455, 340, 340, 0, 0, &sghCelGWListBox, 0, 0, 0, 0 },
 	  { D2WIN_TEXTBOX, 127, 173, 340, 35, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[2], 2 },
 	  { D2WIN_TEXTBOX, 137, 230, 320, 70, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[4], 0 },
@@ -320,19 +367,45 @@ D2WIN_STRUCT sgatControls[NUM_CONTROLS] =
 	  { D2WIN_TEXTBOX, 514, 339, 200, 90, 76, 15, NULL, (DWORD)CharSelOnSlot, 0, (DWORD)&sgatFontDesc[3], 32 },
 	  { D2WIN_TEXTBOX, 514, 432, 200, 90, 76, 15, NULL, (DWORD)CharSelOnSlot, 0, (DWORD)&sgatFontDesc[3], 32 },
 	  { D2WIN_TEXTBOX, 514, 525, 200, 90, 76, 15, NULL, (DWORD)CharSelOnSlot, 0, (DWORD)&sgatFontDesc[3], 32 },
+	  { D2WIN_TEXTBOX, 37, 178, 200, 90, 76, 15, NULL, (DWORD)CharSelOnSlot, 0, (DWORD)&sgatFontDesc[3], 32 },
+	  { D2WIN_TEXTBOX, 309, 178, 200, 90, 76, 15, NULL, (DWORD)CharSelOnSlot, 0, (DWORD)&sgatFontDesc[3], 32 },
+	  { D2WIN_TEXTBOX, 37, 271, 200, 90, 76, 15, NULL, (DWORD)CharSelOnSlot, 0, (DWORD)&sgatFontDesc[3], 32 },
+	  { D2WIN_TEXTBOX, 309, 271, 200, 90, 76, 15, NULL, (DWORD)CharSelOnSlot, 0, (DWORD)&sgatFontDesc[3], 32 },
+	  { D2WIN_TEXTBOX, 37, 364, 200, 90, 76, 15, NULL, (DWORD)CharSelOnSlot, 0, (DWORD)&sgatFontDesc[3], 32 },
+	  { D2WIN_TEXTBOX, 309, 364, 200, 90, 76, 15, NULL, (DWORD)CharSelOnSlot, 0, (DWORD)&sgatFontDesc[3], 32 },
+	  { D2WIN_TEXTBOX, 37, 457, 200, 90, 76, 15, NULL, (DWORD)CharSelOnSlot, 0, (DWORD)&sgatFontDesc[3], 32 },
+	  { D2WIN_TEXTBOX, 309, 457, 200, 90, 76, 15, NULL, (DWORD)CharSelOnSlot, 0, (DWORD)&sgatFontDesc[3], 32 },
+	  { D2WIN_TEXTBOX, 237, 178, 72, 90, 0, 0, NULL, (DWORD)CharSelOnSlot, 0, (DWORD)&sgatFontDesc[3], 32 },
+	  { D2WIN_TEXTBOX, 509, 178, 72, 90, 0, 0, NULL, (DWORD)CharSelOnSlot, 0, (DWORD)&sgatFontDesc[3], 32 },
+	  { D2WIN_TEXTBOX, 237, 271, 72, 90, 0, 0, NULL, (DWORD)CharSelOnSlot, 0, (DWORD)&sgatFontDesc[3], 32 },
+	  { D2WIN_TEXTBOX, 509, 271, 72, 90, 0, 0, NULL, (DWORD)CharSelOnSlot, 0, (DWORD)&sgatFontDesc[3], 32 },
+	  { D2WIN_TEXTBOX, 237, 364, 72, 90, 0, 0, NULL, (DWORD)CharSelOnSlot, 0, (DWORD)&sgatFontDesc[3], 32 },
+	  { D2WIN_TEXTBOX, 509, 364, 72, 90, 0, 0, NULL, (DWORD)CharSelOnSlot, 0, (DWORD)&sgatFontDesc[3], 32 },
+	  { D2WIN_TEXTBOX, 237, 457, 72, 90, 0, 0, NULL, (DWORD)CharSelOnSlot, 0, (DWORD)&sgatFontDesc[3], 32 },
+	  { D2WIN_TEXTBOX, 509, 457, 72, 90, 0, 0, NULL, (DWORD)CharSelOnSlot, 0, (DWORD)&sgatFontDesc[3], 32 },
+	  { D2WIN_TEXTBOX, 37, 178, 547, 35, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[2], 2 },
+	  { D2WIN_TEXTBOX, 37, 178, 547, 35, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[7], 2 },
 	  { D2WIN_IMAGE, 514, 1000, 272, 93, 0, 0, &sghCelCharSelectBox, 0, 0, (DWORD)CharSelOnKey, 0 },
 	  { D2WIN_IMAGE, 514, 1000, 272, 93, 0, 0, &sghCelCharSelectBoxGrey, 0, 0, (DWORD)CharSelOnKey, 0 },
 	  { D2WIN_TEXTBOX, 514, 385, 272, 93, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[2], 2 },
 	  { D2WIN_BUTTON, 634, 50, 29, 20, 105, 0, &sghCelSelectCharArrows, (DWORD)CharSelOnUp, 0, 0, 8 },
 	  { D2WIN_BUTTON, 634, 555, 29, 20, 99, 0, &sghCelSelectCharArrows, (DWORD)CharSelOnDown, 2, 0, 16 },
 	  { D2WIN_TEXTBOX, 70, 103, 450, 50, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[0], 34 },
+	  { D2WIN_TEXTBOX, 85, 78, 466, 42, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[0], 34 },
 	  { D2WIN_TEXTBOX, 86, 143, 400, 50, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[1], 2 },
 	  { D2WIN_TEXTBOX, 86, 178, 400, 50, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[1], 2 },
 	  { D2WIN_IMAGE, 512, 150, 84, 86, 0, 0, &sghCelCreateNewChar, 0, 0, (DWORD)CharSelOnKey, 0 },
 	  { D2WIN_TEXTBOX, 86, 300, 400, 200, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[8], 2 },
-	  { D2WIN_BUTTON, 264, 297, 272, 35, 0, 5156, &sghCelWideButton, (DWORD)CharSelOnDifficultyNormal, 0, 0, 0 },
-	  { D2WIN_BUTTON, 264, 340, 272, 35, 0, 5155, &sghCelWideButton, (DWORD)CharSelOnDifficultyNightmare, 0, 0, 0 },
-	  { D2WIN_BUTTON, 264, 383, 272, 35, 0, 5154, &sghCelWideButton, (DWORD)CharSelOnDifficultyHell, 0, 0, 0 },
+	  { D2WIN_IMAGE, 0, 599, 800, 600, 0, 0, &sghCelCharSelectBckgExp, 0, 0, 0, 0 },
+	  { D2WIN_BUTTON, 627, 572, 128, 35, 13, 5102, &sghCelMediumButton, (DWORD)CharSelOnOk, 0, 0, 0 },
+	  { D2WIN_BUTTON, 33, 572, 128, 35, 27, 5101, &sghCelMediumButton, (DWORD)MainMenusOnCharSelExit, 0, 0, 0 },
+	  { D2WIN_BUTTON, 33, 528, 168, 60, 0, 21795, &sghCelTallButton, (DWORD)MainMenusOnNewCharacter, 0, 0, 64 },
+	  { D2WIN_BUTTON, 233, 528, 168, 60, 0, 22732, &sghCelTallButton, (DWORD)CharSelOnConvert, 0, 0, 64 },
+	  { D2WIN_BUTTON, 433, 528, 168, 60, 0, 5272, &sghCelTallButton, (DWORD)CharSelOnDelete, 0, 0, 64 },
+	  { D2WIN_TEXTBOX, 564, 457, 34, 371, 0, 0, &sghCelJoinGameScrollbars, (DWORD)CharSelOnScroll, (DWORD)&sgatBars[5], (DWORD)&sgatFontDesc[6], 5 },
+	  { D2WIN_BUTTON, 264, 297, 272, 35, 0, 10017, &sghCelWideButton, (DWORD)CharSelOnDifficultyNormal, 0, 0, 0 },
+	  { D2WIN_BUTTON, 264, 340, 272, 35, 0, 10016, &sghCelWideButton, (DWORD)CharSelOnDifficultyNightmare, 0, 0, 0 },
+	  { D2WIN_BUTTON, 264, 383, 272, 35, 0, 10015, &sghCelWideButton, (DWORD)CharSelOnDifficultyHell, 0, 0, 0 },
 	  { D2WIN_TEXTBOX, 264, 260, 272, 35, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[2], 2 },
 	  { D2WIN_IMAGE, 237, 400, 326, 200, 0, 0, &sghCelDifficultyLevels, 0, 0, 0, 0 },
 	  { D2WIN_BUTTON, 900, 900, 10, 10, 27, 0, NULL, (DWORD)MainMenusOnDifficultyCancel, 0, 0, 0 },
@@ -340,12 +413,19 @@ D2WIN_STRUCT sgatControls[NUM_CONTROLS] =
 	  { D2WIN_BUTTON, 33, 572, 128, 35, 27, 5101, &sghCel1002de00, (DWORD)MainMenusOnToCharSel, 0, 0, 0 },
 	  { D2WIN_BUTTON, 627, 572, 128, 35, 13, 5102, &sghCel1002de00, (DWORD)MainMenusOnNewCharOk, 0, 0, 0 },
 	  { D2WIN_IMAGE, 0, 599, 800, 600, 0, 0, &sghCel1002ddec, 0, 0, 0, 0 },
+	  { D2WIN_ANIMIMAGE, 345, 470, 110, 127, 1, 3, &sghCel1002ddf0, 0, 0, 0, 0 },
 	  { D2WIN_ANIMIMAGE, 345, 454, 110, 127, 1, 3, &sghCel1002ddf0, 0, 0, 0, 0 },
-	  { D2WIN_ANIMIMAGE, 195, 341, 88, 184, 0, 0, NULL, (DWORD)MainMenusOnHero, (DWORD)&sgatAnimStates[0], (DWORD)MainMenusOnHoverAmazon, 0 },
-	  { D2WIN_ANIMIMAGE, 301, 333, 88, 184, 0, 0, NULL, (DWORD)MainMenusOnHero, (DWORD)&sgatAnimStates[5], (DWORD)MainMenusOnHoverNecromancer, 0 },
-	  { D2WIN_ANIMIMAGE, 400, 320, 88, 184, 0, 0, NULL, (DWORD)MainMenusOnHero, (DWORD)&sgatAnimStates[10], (DWORD)MainMenusOnHoverBarbarian, 0 },
-	  { D2WIN_ANIMIMAGE, 521, 344, 88, 184, 0, 0, NULL, (DWORD)MainMenusOnHero, (DWORD)&sgatAnimStates[15], (DWORD)MainMenusOnHoverSorceress, 0 },
-	  { D2WIN_ANIMIMAGE, 610, 359, 88, 184, 0, 0, NULL, (DWORD)MainMenusOnHero, (DWORD)&sgatAnimStates[20], (DWORD)MainMenusOnHoverPaladin, 0 },
+	  { D2WIN_ANIMIMAGE, 195, 341, 88, 184, 0, 0, NULL, (DWORD)MainMenusOnHero, (DWORD)&sgatAnimStates[10], (DWORD)MainMenusOnHoverAmazon, 0 },
+	  { D2WIN_ANIMIMAGE, 301, 333, 88, 184, 0, 0, NULL, (DWORD)MainMenusOnHero, (DWORD)&sgatAnimStates[15], (DWORD)MainMenusOnHoverNecromancer, 0 },
+	  { D2WIN_ANIMIMAGE, 400, 330, 88, 184, 0, 0, NULL, (DWORD)MainMenusOnHero, (DWORD)&sgatAnimStates[20], (DWORD)MainMenusOnHoverBarbarian, 0 },
+	  { D2WIN_ANIMIMAGE, 521, 344, 88, 184, 0, 0, NULL, (DWORD)MainMenusOnHero, (DWORD)&sgatAnimStates[25], (DWORD)MainMenusOnHoverSorceress, 0 },
+	  { D2WIN_ANIMIMAGE, 610, 359, 88, 184, 0, 0, NULL, (DWORD)MainMenusOnHero, (DWORD)&sgatAnimStates[30], (DWORD)MainMenusOnHoverPaladin, 0 },
+	  { D2WIN_ANIMIMAGE, 217, 360, 88, 184, 0, 0, NULL, (DWORD)MainMenusOnHero, (DWORD)&sgatAnimStates[15], (DWORD)MainMenusOnHoverNecromancer, 0 },
+	  { D2WIN_ANIMIMAGE, 626, 353, 88, 184, 0, 0, NULL, (DWORD)MainMenusOnHero, (DWORD)&sgatAnimStates[25], (DWORD)MainMenusOnHoverSorceress, 0 },
+	  { D2WIN_ANIMIMAGE, 521, 339, 88, 184, 0, 0, NULL, (DWORD)MainMenusOnHero, (DWORD)&sgatAnimStates[30], (DWORD)MainMenusOnHoverPaladin, 0 },
+	  { D2WIN_ANIMIMAGE, 100, 337, 88, 184, 0, 0, NULL, (DWORD)MainMenusOnHero, (DWORD)&sgatAnimStates[10], (DWORD)MainMenusOnHoverAmazon, 0 },
+	  { D2WIN_TEXTBOX, 339, 601, 100, 32, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[3], 0 },
+	  { D2WIN_BUTTON, 319, 580, 15, 16, 0, 0, &sghCel1002de58, (DWORD)MainMenusOnHardcoreBox, 0, 0, 2 },
 	  { D2WIN_TEXTBOX, 0, 180, 800, 100, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[1], 2 },
 	  { D2WIN_TEXTBOX, 250, 210, 300, 100, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[3], 2 },
 	  { D2WIN_TEXTBOX, 210, 610, 430, 120, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[4], 0 },
@@ -358,13 +438,22 @@ D2WIN_STRUCT sgatControls[NUM_CONTROLS] =
 	  { D2WIN_BUTTON, 281, 337, 96, 32, 0, 5103, &sghCelOkCancelButton, (DWORD)MainMenusOnHardcoreCancel, 0, 0, 2 },
 	  { D2WIN_BUTTON, 421, 337, 96, 32, 0, 5102, &sghCelOkCancelButton, (DWORD)MainMenusOnHardcoreOk, 0, 0, 2 },
 	  { D2WIN_TEXTBOX, 268, 320, 264, 120, 10, 8, NULL, 0, 0, (DWORD)&sgatFontDesc[3], 2 },
+	  { D2WIN_ANIMIMAGE, 232, 364, 88, 184, 0, 0, NULL, (DWORD)MainMenusOnHero, (DWORD)&sgatAnimStates[0], (DWORD)MainMenusOnHoverAssassin, 0 },
+	  { D2WIN_ANIMIMAGE, 720, 370, 88, 184, 0, 0, NULL, (DWORD)MainMenusOnHero, (DWORD)&sgatAnimStates[5], (DWORD)MainMenusOnHoverDruid, 0 },
+	  { D2WIN_TEXTBOX, 339, 581, 200, 32, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[3], 0 },
+	  { D2WIN_BUTTON, 319, 560, 15, 16, 0, 0, &sghCel1002de58, (DWORD)MainMenusOnExpansionBox, 0, 0, 2 },
+	  { D2WIN_IMAGE, 319, 560, 15, 16, 0, 0, &sghCelExpansionBox, 0, 0, 0, 0 },
 	  { D2WIN_IMAGE, 268, 350, 264, 176, 0, 0, &sghCelPopUpOkCancel2, 0, 0, 0, 0 },
 	  { D2WIN_BUTTON, 281, 337, 96, 32, 27, 5167, &sghCelCancelButton, (DWORD)CharSelOnDeleteNo, 0, 0, 2 },
 	  { D2WIN_BUTTON, 421, 337, 96, 32, 0, 5166, &sghCelCancelButton, (DWORD)CharSelOnDeleteYes, 0, 0, 2 },
 	  { D2WIN_TEXTBOX, 268, 320, 264, 120, 10, 8, NULL, 0, 0, (DWORD)&sgatFontDesc[3], 2 },
+	  { D2WIN_IMAGE, 268, 350, 264, 176, 0, 0, &sghCelPopUpOkCancel2, 0, 0, 0, 0 },
+	  { D2WIN_BUTTON, 281, 337, 96, 32, 27, 5167, &sghCelCancelButton, (DWORD)CharSelOnConvertNo, 0, 0, 2 },
+	  { D2WIN_BUTTON, 421, 337, 96, 32, 0, 5166, &sghCelCancelButton, (DWORD)CharSelOnConvertYes, 0, 0, 2 },
+	  { D2WIN_TEXTBOX, 268, 310, 264, 120, 9, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[4], 2 },
 	  { D2WIN_IMAGE, 268, 350, 264, 176, 0, 0, &sghCelPopUpOk, 0, 0, 0, 0 },
 	  { D2WIN_BUTTON, 351, 337, 96, 32, 27, 5103, &sghCelCancelButton, (DWORD)MainMenusOnBoxButton, 0, 0, 2 },
-	  { D2WIN_TEXTBOX, 268, 337, 264, 120, 10, 8, NULL, 0, 0, (DWORD)&sgatFontDesc[2], 2 },
+	  { D2WIN_TEXTBOX, 268, 300, 264, 100, 10, 8, NULL, 0, 0, (DWORD)&sgatFontDesc[2], 2 },
 	  { D2WIN_BUTTON, 351, 337, 96, 32, 13, 5102, &sghCelCancelButton, (DWORD)MainMenusOnBoxButton, 0, 0, 2 },
 	  { D2WIN_IMAGE, 222, 426, 340, 224, 0, 0, &sghCelPopUp340x224, 0, 0, 0, 0 },
 	  { D2WIN_BUTTON, 330, 416, 128, 35, 27, 5103, &sghCelMediumButton, (DWORD)MainMenusOnBoxButton, 0, 0, 0 },
@@ -395,9 +484,9 @@ D2WIN_STRUCT sgatControls[NUM_CONTROLS] =
 	  { D2WIN_BUTTON, 351, 337, 96, 32, 27, 5103, &sghCelCancelButton, (DWORD)MainMenusOnPatchCancel, 0, 0, 2 },
 	  { D2WIN_BUTTON, 351, 337, 96, 32, 13, 5102, &sghCelCancelButton, (DWORD)MainMenusOnPatchCancel, 0, 0, 2 },
 	  { D2WIN_TEXTBOX, 268, 337, 264, 120, 10, 8, NULL, 0, 0, (DWORD)&sgatFontDesc[2], 2 },
-	  { D2WIN_BUTTON, 264, 244, 272, 35, 0, 5115, &sghCelWideButton, (DWORD)MainMenusOnOpenBattleNet, 0, 0, 0 },
-	  { D2WIN_BUTTON, 264, 284, 272, 35, 0, 5116, &sghCelWideButton, (DWORD)MainMenusOnTcpIp, 0, 0, 0 },
-	  { D2WIN_BUTTON, 264, 568, 272, 35, 27, 5103, &sghCelWideButton, (DWORD)MainMenusOnBackToMain, 0, 0, 0 },
+	  { D2WIN_BUTTON, 264, 310, 272, 35, 0, 5115, &sghCelWideButton, (DWORD)MainMenusOnOpenBattleNet, 0, 0, 0 },
+	  { D2WIN_BUTTON, 264, 350, 272, 35, 0, 5116, &sghCelWideButton, (DWORD)MainMenusOnTcpIp, 0, 0, 0 },
+	  { D2WIN_BUTTON, 264, 568, 272, 35, 27, 5103, &sghCelWideButton, (DWORD)MainMenusOnTitleEnd, 0, 0, 0 },
 	  { D2WIN_IMAGE, 0, 599, 800, 600, 0, 0, &sghCelTcpIpBckg, 0, 0, 0, 0 },
 	  { D2WIN_TEXTBOX, 100, 76, 600, 40, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[0], 2 },
 	  { D2WIN_TEXTBOX, 270, 156, 272, 40, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[3], 2 },
@@ -449,7 +538,7 @@ BOOL __fastcall MainMenusGetWaitMark(void)
 BOOL __stdcall MainMenusMcpLoopCreateCharacter(DWORD dwArg)
 {
 	D2MCPClientD2MCPPoll();
-	if (D2MCPClientD2MCPGetCreateCharacterReply() || !D2MCPClientD2MCPIsConnected() || sgfWaitCancelled)
+	if (D2MCPClientD2MCPGetCreateCharacterReply() || !D2MCPClientD2MCPIsConnected() || MainMenusWaitCancelled())
 	{
 		D2MCPClientD2MCPSetCreateCharacterReply(0);
 		D2WinQuitLoop();
@@ -460,7 +549,7 @@ BOOL __stdcall MainMenusMcpLoopCreateCharacter(DWORD dwArg)
 BOOL __stdcall MainMenusMcpLoopSelectCharacter(DWORD dwArg)
 {
 	D2MCPClientD2MCPPoll();
-	if (D2MCPClientD2MCPGetSelectCharacterReply() || !D2MCPClientD2MCPIsConnected() || sgfWaitCancelled)
+	if (D2MCPClientD2MCPGetSelectCharacterReply() || !D2MCPClientD2MCPIsConnected() || MainMenusWaitCancelled())
 	{
 		D2MCPClientD2MCPSetSelectCharacterReply(0);
 		D2WinQuitLoop();
@@ -471,9 +560,20 @@ BOOL __stdcall MainMenusMcpLoopSelectCharacter(DWORD dwArg)
 BOOL __stdcall MainMenusMcpLoopDeleteCharacter(DWORD dwArg)
 {
 	D2MCPClientD2MCPPoll();
-	if (D2MCPClientD2MCPGetDeleteCharacterReply() || !D2MCPClientD2MCPIsConnected() || sgfWaitCancelled)
+	if (D2MCPClientD2MCPGetDeleteCharacterReply() || !D2MCPClientD2MCPIsConnected() || MainMenusWaitCancelled())
 	{
 		D2MCPClientD2MCPSetDeleteCharacterReply(0);
+		D2WinQuitLoop();
+	}
+	return TRUE;
+}
+
+BOOL __stdcall MainMenusMcpLoopUpgradeCharacter(DWORD dwArg)
+{
+	D2MCPClientD2MCPPoll();
+	if (D2MCPClientD2MCPGetUpgradeCharacterReply() || !D2MCPClientD2MCPIsConnected() || MainMenusWaitCancelled())
+	{
+		D2MCPClientD2MCPSetUpgradeCharacterReply(0);
 		D2WinQuitLoop();
 	}
 	return TRUE;
@@ -496,7 +596,7 @@ D2WINCONTROL * __fastcall MainMenusCreateBoxChild(int nControl)
 {
 	D2WINCONTROL *ptChild;
 
-#line 1386
+#line 1526
 	D2ASSERT(sgnNumSubChildren < MAX_CHILDREN);
 	ptChild = (D2WINCONTROL *)D2WinCreateChild(&sgatControls[nControl]);
 	sgaptSubChildren[sgnNumSubChildren] = ptChild;
@@ -517,7 +617,7 @@ D2WINCONTROL * __fastcall MainMenusCreateChild(int nControl)
 {
 	D2WINCONTROL *ptChild;
 
-#line 1409
+#line 1549
 	D2ASSERT(sgnNumChildren < MAX_CHILDREN);
 	sgaptChildren[sgnNumChildren] = ptChild = (D2WINCONTROL *)D2WinCreateChild((void *)&sgatControls[nControl]);
 	sgnNumChildren++;
@@ -560,15 +660,15 @@ void __fastcall MainMenusTitleBox(const WORD *pwszTitle, const WORD *pwszText, P
 	D2WINCONTROL *ptChild;
 
 	MainMenusDestroyBoxChildren();
-	ptChild = MainMenusCreateBoxChild(155);
-	D2WinSetInputChild(ptChild);
+	ptChild = MainMenusCreateBoxChild(224);
+	D2WinSetInputChild(ptChild, TRUE);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(156);
+	ptChild = MainMenusCreateBoxChild(225);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(157);
+	ptChild = MainMenusCreateBoxChild(226);
 	D2WinChildSetOnTop(ptChild, TRUE);
 	MainMenusSetBoxText(ptChild, pwszTitle, 0, 0);
-	ptChild = MainMenusCreateBoxChild(158);
+	ptChild = MainMenusCreateBoxChild(227);
 	D2WinChildSetOnTop(ptChild, TRUE);
 	MainMenusSetBoxText(ptChild, pwszText, 0, 0);
 	gpfnPending = pfnAfter;
@@ -579,26 +679,26 @@ void __fastcall MainMenusTitleBoxLarge(const WORD *pwszTitle, const WORD *pwszTe
 	D2WINCONTROL *ptChild;
 
 	MainMenusDestroyBoxChildren();
-	ptChild = MainMenusCreateBoxChild(159);
-	D2WinSetInputChild(ptChild);
+	ptChild = MainMenusCreateBoxChild(228);
+	D2WinSetInputChild(ptChild, TRUE);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(160);
+	ptChild = MainMenusCreateBoxChild(229);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(161);
+	ptChild = MainMenusCreateBoxChild(230);
 	D2WinChildSetOnTop(ptChild, TRUE);
 	MainMenusSetBoxText(ptChild, pwszTitle, 0, 0);
 	if (!pwszText2 || !*pwszText2)
 	{
-		ptChild = MainMenusCreateBoxChild(162);
+		ptChild = MainMenusCreateBoxChild(231);
 		D2WinChildSetOnTop(ptChild, TRUE);
 		MainMenusSetBoxText(ptChild, pwszText, 0, 0);
 	}
 	else
 	{
-		ptChild = MainMenusCreateBoxChild(163);
+		ptChild = MainMenusCreateBoxChild(232);
 		D2WinChildSetOnTop(ptChild, TRUE);
 		MainMenusSetBoxText(ptChild, pwszText, 0, 0);
-		ptChild = MainMenusCreateBoxChild(164);
+		ptChild = MainMenusCreateBoxChild(233);
 		D2WinChildSetOnTop(ptChild, TRUE);
 		MainMenusSetBoxText(ptChild, pwszText2, 4, 0);
 	}
@@ -608,23 +708,23 @@ void __fastcall MainMenusTitleBoxLarge(const WORD *pwszTitle, const WORD *pwszTe
 static BOOL __fastcall MainMenusSetBoxText(D2WINCONTROL *ptBox, const WORD *pwszText, DWORD dwColor, BYTE bBroken)
 {
 	Unicode awszText[1024];
-	WORD *pwszLine;
-	WORD *pwsz;
+	Unicode *pwszLine;
+	Unicode *pwsz;
 
 	Unicode::strncpy(awszText, pwszText, 1024);
-	pwszLine = pwsz = (WORD *)awszText;
-	if (*pwsz)
+	pwszLine = pwsz = awszText;
+	if (pwsz->wChar)
 	{
 		do
 		{
-			if (*pwsz == '\n')
+			if (pwsz->wChar == '\n')
 			{
 				*pwsz = 0;
 				D2WinTextBoxAddColorLineUnicode(ptBox, pwszLine, dwColor, bBroken);
 				pwszLine = pwsz + 1;
 			}
 			pwsz++;
-		} while (*pwsz);
+		} while (pwsz->wChar);
 		if (pwszLine < pwsz)
 			D2WinTextBoxAddColorLineUnicode(ptBox, pwszLine, dwColor, bBroken);
 	}
@@ -636,21 +736,21 @@ void __fastcall MainMenusParmBox(const WORD *pwszTitle, const WORD *pwszText, co
 	D2WINCONTROL *ptChild;
 
 	MainMenusDestroyBoxChildren();
-	ptChild = MainMenusCreateBoxChild(165);
-	D2WinSetInputChild(ptChild);
+	ptChild = MainMenusCreateBoxChild(234);
+	D2WinSetInputChild(ptChild, TRUE);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(166);
+	ptChild = MainMenusCreateBoxChild(235);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(167);
+	ptChild = MainMenusCreateBoxChild(236);
 	D2WinChildSetOnTop(ptChild, TRUE);
 	MainMenusSetBoxText(ptChild, pwszTitle, 0, 0);
-	ptChild = MainMenusCreateBoxChild(168);
+	ptChild = MainMenusCreateBoxChild(237);
 	D2WinChildSetOnTop(ptChild, TRUE);
 	MainMenusSetBoxText(ptChild, pwszText, 0, 0);
-	ptChild = MainMenusCreateBoxChild(169);
+	ptChild = MainMenusCreateBoxChild(238);
 	D2WinChildSetOnTop(ptChild, TRUE);
 	MainMenusSetBoxText(ptChild, pwszParm, 0, 0);
-	ptChild = MainMenusCreateBoxChild(170);
+	ptChild = MainMenusCreateBoxChild(239);
 	D2WinChildSetOnTop(ptChild, TRUE);
 	MainMenusSetBoxText(ptChild, pwszText2, 4, 0);
 	MainMenusSetPending(pfnAfter);
@@ -664,21 +764,21 @@ void __fastcall MainMenusCancelBox(const WORD *pwszText, PFNLAUNCHPENDING pfnAft
 	int nButton;
 
 	MainMenusDestroyBoxChildren();
-	if (sgfCharPalette != FALSE)
+	if (sgfCharPalette)
 	{
-		ptBox = MainMenusCreateBoxChild(171);
-		D2WinSetInputChild(ptBox);
-		nButton = fOk != FALSE ? 172 : 174;
+		ptBox = MainMenusCreateBoxChild(240);
+		D2WinSetInputChild(ptBox, TRUE);
+		nButton = fOk != FALSE ? 241 : 243;
 		ptButton = MainMenusCreateBoxChild(nButton);
-		ptText = MainMenusCreateBoxChild(173);
+		ptText = MainMenusCreateBoxChild(242);
 	}
 	else
 	{
-		ptBox = MainMenusCreateBoxChild(146);
-		D2WinSetInputChild(ptBox);
-		nButton = fOk != FALSE ? 149 : 147;
+		ptBox = MainMenusCreateBoxChild(215);
+		D2WinSetInputChild(ptBox, TRUE);
+		nButton = fOk != FALSE ? 218 : 216;
 		ptButton = MainMenusCreateBoxChild(nButton);
-		ptText = MainMenusCreateBoxChild(148);
+		ptText = MainMenusCreateBoxChild(217);
 	}
 	D2WinChildSetOnTop(ptBox, TRUE);
 	D2WinChildSetOnTop(ptButton, TRUE);
@@ -694,19 +794,19 @@ void __fastcall MainMenusOkBox(const WORD *pwszText, PFNLAUNCHPENDING pfnAfter)
 	D2WINCONTROL *ptText;
 
 	MainMenusDestroyBoxChildren();
-	if (sgfCharPalette != FALSE)
+	if (sgfCharPalette)
 	{
-		ptBox = MainMenusCreateBoxChild(171);
-		D2WinSetInputChild(ptBox);
-		ptButton = MainMenusCreateBoxChild(172);
-		ptText = MainMenusCreateBoxChild(173);
+		ptBox = MainMenusCreateBoxChild(240);
+		D2WinSetInputChild(ptBox, TRUE);
+		ptButton = MainMenusCreateBoxChild(241);
+		ptText = MainMenusCreateBoxChild(242);
 	}
 	else
 	{
-		ptBox = MainMenusCreateBoxChild(146);
-		D2WinSetInputChild(ptBox);
-		ptButton = MainMenusCreateBoxChild(149);
-		ptText = MainMenusCreateBoxChild(148);
+		ptBox = MainMenusCreateBoxChild(215);
+		D2WinSetInputChild(ptBox, TRUE);
+		ptButton = MainMenusCreateBoxChild(218);
+		ptText = MainMenusCreateBoxChild(217);
 	}
 	D2WinChildSetOnTop(ptBox, TRUE);
 	D2WinChildSetOnTop(ptButton, TRUE);
@@ -725,17 +825,22 @@ BOOL __fastcall MainMenusWaitCancelled(void)
 	return sgfWaitCancelled;
 }
 
+static void __fastcall MainMenusFailBox(const WORD *pwszText, PFNLAUNCHPENDING pfnAfter)
+{
+	MainMenusCancelBox(pwszText, pfnAfter, TRUE);
+}
+
 void __fastcall MainMenusMessageBox(const WORD *pwszText, PFNLAUNCHPENDING pfnAfter)
 {
 	D2WINCONTROL *ptChild;
 
 	MainMenusDestroyBoxChildren();
-	ptChild = MainMenusCreateBoxChild(171);
-	D2WinSetInputChild(ptChild);
+	ptChild = MainMenusCreateBoxChild(240);
+	D2WinSetInputChild(ptChild, TRUE);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(174);
+	ptChild = MainMenusCreateBoxChild(243);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(173);
+	ptChild = MainMenusCreateBoxChild(242);
 	D2WinChildSetOnTop(ptChild, TRUE);
 	MainMenusSetBoxText(ptChild, pwszText, 0, 0);
 	gpfnPending = pfnAfter;
@@ -752,17 +857,17 @@ void __fastcall MainMenusWaitBox(void)
 	sgfWaitCancelled = FALSE;
 	if (sgfCharPalette)
 	{
-		ptBox = MainMenusCreateBoxChild(171);
-		D2WinSetInputChild(ptBox);
-		ptButton = MainMenusCreateBoxChild(174);
-		ptText = MainMenusCreateBoxChild(173);
+		ptBox = MainMenusCreateBoxChild(240);
+		D2WinSetInputChild(ptBox, FALSE);
+		ptButton = MainMenusCreateBoxChild(243);
+		ptText = MainMenusCreateBoxChild(242);
 	}
 	else
 	{
-		ptBox = MainMenusCreateBoxChild(146);
-		D2WinSetInputChild(ptBox);
-		ptButton = MainMenusCreateBoxChild(147);
-		ptText = MainMenusCreateBoxChild(148);
+		ptBox = MainMenusCreateBoxChild(215);
+		D2WinSetInputChild(ptBox, FALSE);
+		ptButton = MainMenusCreateBoxChild(216);
+		ptText = MainMenusCreateBoxChild(217);
 	}
 	D2WinChildSetOnTop(ptBox, TRUE);
 	D2WinChildSetOnTop(ptButton, TRUE);
@@ -777,12 +882,12 @@ BOOL __stdcall MainMenusOnConnectTimer(_PARAMS *ptMsg)
 
 	gpfnPending = MainMenusCancelWait;
 	MainMenusDestroyBoxChildren();
-	ptChild = MainMenusCreateBoxChild(146);
-	D2WinSetInputChild(ptChild);
+	ptChild = MainMenusCreateBoxChild(215);
+	D2WinSetInputChild(ptChild, TRUE);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(177);
+	ptChild = MainMenusCreateBoxChild(246);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(178);
+	ptChild = MainMenusCreateBoxChild(247);
 	D2WinChildSetOnTop(ptChild, TRUE);
 	D2WinTextBoxAddLineUTF(ptChild, "Can't connect to Battle.Net. Try again later.");
 	return TRUE;
@@ -804,14 +909,14 @@ DWORD __fastcall MainMenusConnectBox(void)
 	MainMenusDestroyBoxChildren();
 	gf1002dfb8 = TRUE;
 	sgfWaitCancelled = FALSE;
-	ptChild = MainMenusCreateBoxChild(146);
-	D2WinSetInputChild(ptChild);
+	ptChild = MainMenusCreateBoxChild(215);
+	D2WinSetInputChild(ptChild, FALSE);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(176);
+	ptChild = MainMenusCreateBoxChild(245);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	ptText = MainMenusCreateBoxChild(148);
+	ptText = MainMenusCreateBoxChild(217);
 	D2WinChildSetOnTop(ptText, TRUE);
-	MainMenusCreateBoxChild(175);
+	MainMenusCreateBoxChild(244);
 	return D2WinTextBoxAddLineUnicode(ptText, 	(const WORD *)D2LangStrGetStringByIndex(5243));
 }
 
@@ -831,18 +936,18 @@ void __fastcall MainMenusPatchScreen(void)
 	int nPercent;
 
 	MainMenusBackground();
-	MainMenusCreateChild(202);
-	sgptPatchBall = MainMenusCreateChild(203);
+	MainMenusCreateChild(271);
+	sgptPatchBall = MainMenusCreateChild(272);
 	D2WinImageSetDrawMode(sgptPatchBall, 3);
-	sgptPatchText = MainMenusCreateChild(199);
+	sgptPatchText = MainMenusCreateChild(268);
 	nPercent = gptComInt->pfnGetProgress();
 	if (nPercent > 100)
 		nPercent = 100;
-	ptChild = MainMenusCreateChild(200);
+	ptChild = MainMenusCreateChild(269);
 	D2WinTextBoxAddColorLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5178), 0, 0);
-	ptChild = MainMenusCreateChild(198);
+	ptChild = MainMenusCreateChild(267);
 	D2WinTextBoxAddColorLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5179), 0, 0);
-	MainMenusCreateChild(204);
+	MainMenusCreateChild(273);
 	D2WinImageSetCel(sgptPatchBall, D2WinImageGetCels(sgptPatchBall) * nPercent / 100);
 	sprintf(szPercent, "%d%%", nPercent);
 	D2WinTextBoxAddColorLineUTF(sgptPatchText, szPercent, 0);
@@ -892,11 +997,22 @@ void __fastcall MainMenusOpen(void)
 	BNetLeave();
 	gptParams->szServerIp[0] = 0;
 	MainMenusBackground();
-	ptBattleNet = MainMenusCreateChild(10);
-	sgptGatewayButton = MainMenusCreateChild(11);
-	MainMenusShowGateway();
-	MainMenusCreateChild(9);
-	ptOther = MainMenusCreateChild(12);
+	if (FogIsExpansion())
+	{
+		sgptGatewayButton = MainMenusCreateChild(18);
+		MainMenusShowGateway();
+		ptBattleNet = MainMenusCreateChild(17);
+		ptOther = MainMenusCreateChild(19);
+		MainMenusCreateChild(16);
+	}
+	else
+	{
+		ptBattleNet = MainMenusCreateChild(10);
+		sgptGatewayButton = MainMenusCreateChild(11);
+		MainMenusShowGateway();
+		MainMenusCreateChild(9);
+		ptOther = MainMenusCreateChild(12);
+	}
 	if (D2WinArchiveNeedPlayDisc())
 	{
 		D2WinChildSetEnabled(ptBattleNet, FALSE);
@@ -906,8 +1022,8 @@ void __fastcall MainMenusOpen(void)
 	MainMenusCreateChild(13);
 	MainMenusCreateChild(14);
 	MainMenusCreateChild(15);
-	ptVersion = MainMenusCreateChild(201);
-#line 2165
+	ptVersion = MainMenusCreateChild(270);
+#line 2406
 	D2ASSERT(gptComInt != NULL);
 	nVersion = gptComInt->pfnGetVersion();
 	StormSStrPrintf(szVersion, sizeof(szVersion), "v %d.%02d", nVersion / 100 + 1, nVersion % 100);
@@ -952,23 +1068,25 @@ void __fastcall MainMenusOpenLogin(void)
 	sgptLoginPassword = NULL;
 	sgptLoginPasswordAgain = NULL;
 	sgptLoginOk = NULL;
-	sgptLoginTerms = NULL;
 	MainMenusBackground();
-	MainMenusCreateChild(16);
-	MainMenusCreateChild(17);
-	ptChild = MainMenusCreateChild(21);
-	D2WinTextBoxAddLineUnicode(ptChild, 	(const WORD *)D2LangStrGetStringByIndex(5224));
-	ptChild = MainMenusCreateChild(22);
-	D2WinTextBoxAddLineUnicode(ptChild, 	(const WORD *)D2LangStrGetStringByIndex(5225));
+	MainMenusCreateChild(21);
+	MainMenusCreateChild(22);
 	ptChild = MainMenusCreateChild(26);
-	D2WinTextBoxAddColorLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5204), 0, 0);
+	D2WinTextBoxAddLineUnicode(ptChild, 	(const WORD *)D2LangStrGetStringByIndex(5224));
 	ptChild = MainMenusCreateChild(27);
+	D2WinTextBoxAddLineUnicode(ptChild, 	(const WORD *)D2LangStrGetStringByIndex(5225));
+	if (!FogIsExpansion())
+	{
+		ptChild = MainMenusCreateChild(31);
+		D2WinTextBoxAddColorLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5204), 0, 0);
+	}
+	ptChild = MainMenusCreateChild(32);
 	D2WinTextBoxAddColorLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5205), 0, 0);
-	sgptLoginAccount = MainMenusCreateChild(28);
+	sgptLoginAccount = MainMenusCreateChild(34);
 	D2WinEditBoxSetMaxLength(sgptLoginAccount, 16);
 	D2WinEditBoxSetKeyPostProc(sgptLoginAccount, MainMenusOnLoginChange);
 	D2WinEditBoxSetKeyProc(sgptLoginAccount, MainMenusAccountFilter);
-	sgptLoginPassword = MainMenusCreateChild(29);
+	sgptLoginPassword = MainMenusCreateChild(35);
 	D2WinEditBoxSetMaxLength(sgptLoginPassword, 13);
 	D2WinEditBoxSetKeyPostProc(sgptLoginPassword, MainMenusOnLoginChange);
 	D2WinEditBoxSetKeyProc(sgptLoginPassword, MainMenusPasswordFilter);
@@ -981,13 +1099,10 @@ void __fastcall MainMenusOpenLogin(void)
 		D2WinSetKeyFocus(sgptLoginAccount);
 	D2WinEditBoxSetTabNext(sgptLoginAccount, sgptLoginPassword);
 	D2WinEditBoxSetTabNext(sgptLoginPassword, sgptLoginAccount);
-	MainMenusCreateChild(30);
-	MainMenusCreateChild(31);
-	ptChild = MainMenusCreateChild(32);
-	D2WinTextBoxAddColorLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(10060), 1, 0);
-	sgptLoginOk = MainMenusCreateChild(33);
-	sgptLoginTerms = MainMenusCreateChild(34);
-	MainMenusCreateChild(35);
+	MainMenusCreateChild(36);
+	MainMenusCreateChild(37);
+	sgptLoginOk = MainMenusCreateChild(38);
+	MainMenusCreateChild(39);
 	MainMenusLoginCheck();
 	if (D2SoundGetOptionsMusic())
 		D2SoundSmpMusicSetState(1);
@@ -1051,25 +1166,25 @@ void __fastcall MainMenusOpenTcpIp(void)
 	BNetLeave();
 	MainMenusClear();
 	MainMenusLoadPalette(gszPaletteSkyDat, gszPaletteSkyPl2);
-	MainMenusCreateChild(182);
-	ptChild = MainMenusCreateChild(183);
+	MainMenusCreateChild(251);
+	ptChild = MainMenusCreateChild(252);
 	D2WinTextBoxAddLineUnicode(ptChild, 	(const WORD *)D2LangStrGetStringByIndex(5117));
-	sgptTcpIpLabel = MainMenusCreateChild(184);
+	sgptTcpIpLabel = MainMenusCreateChild(253);
 	D2WinTextBoxAddLineUnicode(sgptTcpIpLabel, 	(const WORD *)D2LangStrGetStringByIndex(5121));
-	sgptTcpIpHost = MainMenusCreateChild(186);
-	sgptTcpIpJoin = MainMenusCreateChild(187);
-	sgptTcpIpHostHelp = MainMenusCreateChild(188);
+	sgptTcpIpHost = MainMenusCreateChild(255);
+	sgptTcpIpJoin = MainMenusCreateChild(256);
+	sgptTcpIpHostHelp = MainMenusCreateChild(257);
 	D2WinTextBoxAddLineUnicode(sgptTcpIpHostHelp, 	(const WORD *)D2LangStrGetStringByIndex(5122));
-	sgptTcpIpJoinHelp = MainMenusCreateChild(189);
+	sgptTcpIpJoinHelp = MainMenusCreateChild(258);
 	D2WinTextBoxAddLineUnicode(sgptTcpIpJoinHelp, 	(const WORD *)D2LangStrGetStringByIndex(5123));
 	D2WinChildSetVisible(sgptTcpIpHostHelp, FALSE);
 	D2WinChildSetVisible(sgptTcpIpJoinHelp, FALSE);
-	ptChild = MainMenusCreateChild(190);
+	ptChild = MainMenusCreateChild(259);
 	D2WinSetEscapeButton(ptChild);
-	sgptTcpIpTimer = MainMenusCreateChild(191);
+	sgptTcpIpTimer = MainMenusCreateChild(260);
 	D2WinTimerDisableKey(sgptTcpIpTimer);
 	D2WinTimerSetPeriodic(sgptTcpIpTimer);
-	sgptTcpIpAddress = MainMenusCreateChild(185);
+	sgptTcpIpAddress = MainMenusCreateChild(254);
 	MainMenusTcpIpShowAddress();
 }
 
@@ -1118,30 +1233,33 @@ void __fastcall MainMenusOpenNewAccount(void)
 	const char *pszPassword;
 
 	MainMenusBackground();
-	MainMenusCreateChild(16);
-	MainMenusCreateChild(17);
-	MainMenusCreateChild(18);
-	ptChild = MainMenusCreateChild(21);
-	D2WinTextBoxAddLineUnicode(ptChild, 	(const WORD *)D2LangStrGetStringByIndex(5224));
-	ptChild = MainMenusCreateChild(22);
-	D2WinTextBoxAddLineUnicode(ptChild, 	(const WORD *)D2LangStrGetStringByIndex(5225));
-	ptChild = MainMenusCreateChild(23);
-	D2WinTextBoxAddLineUnicode(ptChild, 	(const WORD *)D2LangStrGetStringByIndex(5226));
+	MainMenusCreateChild(21);
+	MainMenusCreateChild(22);
+	MainMenusCreateChild(23);
 	ptChild = MainMenusCreateChild(26);
-	D2WinTextBoxAddColorLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5222), 0, 0);
+	D2WinTextBoxAddLineUnicode(ptChild, 	(const WORD *)D2LangStrGetStringByIndex(5224));
 	ptChild = MainMenusCreateChild(27);
+	D2WinTextBoxAddLineUnicode(ptChild, 	(const WORD *)D2LangStrGetStringByIndex(5225));
+	ptChild = MainMenusCreateChild(28);
+	D2WinTextBoxAddLineUnicode(ptChild, 	(const WORD *)D2LangStrGetStringByIndex(5226));
+	if (!FogIsExpansion())
+	{
+		ptChild = MainMenusCreateChild(31);
+		D2WinTextBoxAddColorLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5222), 0, 0);
+	}
+	ptChild = MainMenusCreateChild(32);
 	D2WinTextBoxAddColorLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5223), 0, 0);
-	sgptLoginAccount = MainMenusCreateChild(66);
+	sgptLoginAccount = MainMenusCreateChild(83);
 	pszAccount = BNET_ACCOUNT(gptParams);
 	D2WinEditBoxSetKeyProc(sgptLoginAccount, MainMenusNewAccountFilter);
 	D2WinEditBoxSetMaxLength(sgptLoginAccount, 16);
 	D2WinEditBoxSetStringUTF(sgptLoginAccount, pszAccount);
 	pszPassword = BNET_PASSWORD(gptParams);
-	sgptLoginPassword = MainMenusCreateChild(67);
+	sgptLoginPassword = MainMenusCreateChild(84);
 	D2WinEditBoxSetKeyProc(sgptLoginPassword, MainMenusPasswordFilter);
 	D2WinEditBoxSetMaxLength(sgptLoginPassword, 13);
 	D2WinEditBoxSetStringUTF(sgptLoginPassword, pszPassword);
-	sgptLoginPasswordAgain = MainMenusCreateChild(68);
+	sgptLoginPasswordAgain = MainMenusCreateChild(85);
 	D2WinEditBoxSetMaxLength(sgptLoginPasswordAgain, 13);
 	if (*pszAccount)
 	{ if (*pszPassword)
@@ -1152,8 +1270,8 @@ void __fastcall MainMenusOpenNewAccount(void)
 	D2WinEditBoxSetTabNext(sgptLoginAccount, sgptLoginPassword);
 	D2WinEditBoxSetTabNext(sgptLoginPassword, sgptLoginPasswordAgain);
 	D2WinEditBoxSetTabNext(sgptLoginPasswordAgain, sgptLoginAccount);
-	MainMenusCreateChild(69);
-	MainMenusCreateChild(70);
+	MainMenusCreateChild(86);
+	MainMenusCreateChild(87);
 }
 
 static BOOL __stdcall MainMenusNewAccountFilter(D2WINEDITBOX *ptEdit, int nPos, char *pchKey)
@@ -1235,8 +1353,8 @@ BOOL __fastcall MainMenusOpenTerms(void)
 		goto failed;
 	MainMenusDestroyBoxChildren();
 	MainMenusSkyStill();
-	MainMenusCreateChild(59);
-	ptText = MainMenusCreateChild(60);
+	MainMenusCreateChild(76);
+	ptText = MainMenusCreateChild(77);
 	hFile = FogSafesockCreateFile(szPath, GENERIC_READ, 0, 0, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, 0);
 	if (hFile == INVALID_HANDLE_VALUE)
 	{
@@ -1246,7 +1364,7 @@ failed:
 		return FALSE;
 	}
 	dwSize = GetFileSize(hFile, NULL);
-#line 2709
+#line 2942
 	pbFile = (BYTE *)D2ALLOC2(dwSize);
 	pwszFree = (Unicode *)pbFile;
 	FogSafesockReadFile(hFile, pbFile, dwSize, &dwRead, 0);
@@ -1262,16 +1380,13 @@ failed:
 		}
 		else if (*(WORD *)pbFile == 65534)
 		{
-			DWORD dwSwap;
-
 			pwszText = (Unicode *)(pbFile + 2);
 			nCount = (dwSize - 2) / 2;
-			for (dwSwap = 0; dwSwap < nCount; dwSwap++)
-				pwszText[dwSwap] = MAKEWORD(HIBYTE(pwszText[dwSwap]), LOBYTE(pwszText[dwSwap]));
+			MainMenusSwapText(pwszText, nCount);
 		}
 		else
 		{
-#line 2739
+#line 2972
 			pwszText = (Unicode *)D2ALLOC2(dwSize * 2 + 1);
 			Unicode::win2Unicode(pwszText, (const char *)pbFile, dwSize);
 			D2FREE2(pbFile);
@@ -1315,7 +1430,7 @@ failed:
 				pwsz++;
 				wszLine[nChars++] = ' ';
 			}
-			if ((int)D2WinOrdinal10114((const WORD *)wszLine) > 540)
+			if ((int)D2WinOrdinal10121((const WORD *)wszLine) > 540)
 			{
 				nChars = Unicode::strlen(wszLine);
 				while (nChars > 1 && !Unicode::isLineBreak(&pwszText[nStart], nChars))
@@ -1340,15 +1455,15 @@ failed:
 		}
 		nStart = nPos;
 	}
-#line 2812
+#line 3045
 	D2FREE2(pwszFree);
 	D2WinTextBoxSetTop(ptText, 0);
-	MainMenusCreateChild(61);
-	MainMenusCreateChild(62);
-	ptChild = MainMenusCreateChild(63);
+	MainMenusCreateChild(78);
+	MainMenusCreateChild(79);
+	ptChild = MainMenusCreateChild(80);
 	D2WinTextBoxAddColorLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5180), 0, 0);
-	MainMenusCreateChild(64);
-	MainMenusCreateChild(65);
+	MainMenusCreateChild(81);
+	MainMenusCreateChild(82);
 	return TRUE;
 }
 
@@ -1361,11 +1476,7 @@ BOOL __stdcall MainMenusTermsLoop(DWORD dwArg)
 
 BOOL __stdcall MainMenusOnTermsAgree(_PARAMS *ptMsg)
 {
-	if (sgfTermsForNewAccount == FALSE)
-		MainMenusOpenLogin();
-	else
-		MainMenusOpenNewAccount();
-	sgfTermsForNewAccount = TRUE;
+	MainMenusOpenNewAccount();
 	return TRUE;
 }
 
@@ -1382,7 +1493,7 @@ BOOL __stdcall MainMenusOnTermsUp(_PARAMS *ptMsg)
 		if ((DWORD)D2WinDereference(hChild) == 4)
 			break;
 	}
-#line 2875
+#line 3097
 	D2ASSERT(hChild != NULL);
 	nTop = D2WinTextBoxGetTop(hChild);
 	if (nTop > 0)
@@ -1402,7 +1513,7 @@ BOOL __stdcall MainMenusOnTermsDown(_PARAMS *ptMsg)
 		if ((DWORD)D2WinDereference(hChild) == 4)
 			break;
 	}
-#line 2898
+#line 3120
 	D2ASSERT(hChild != NULL);
 	DWORD dwTop = D2WinTextBoxGetTop(hChild);
 	D2WinTextBoxSetTop(hChild, (DWORD)dwTop + 1);
@@ -1415,29 +1526,29 @@ void __fastcall MainMenusOpenClassSelectOld(void)
 
 	MainMenusClear();
 	MainMenusLoadPalette(gszPaletteCharDat, gszPaletteCharPl2);
-	MainMenusCreateBoxChild(123);
-	ptChild = MainMenusCreateBoxChild(120);
+	MainMenusCreateBoxChild(176);
+	ptChild = MainMenusCreateBoxChild(173);
 	D2WinTextBoxAddColorLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5127), 0, 0);
-	MainMenusCreateBoxChild(127);
-	MainMenusCreateBoxChild(126);
-	MainMenusCreateBoxChild(125);
-	MainMenusCreateBoxChild(128);
-	MainMenusCreateBoxChild(129);
-	MainMenusCreateBoxChild(124);
+	MainMenusCreateBoxChild(181);
+	MainMenusCreateBoxChild(180);
+	MainMenusCreateBoxChild(179);
+	MainMenusCreateBoxChild(182);
+	MainMenusCreateBoxChild(183);
+	MainMenusCreateBoxChild(178);
 }
 
 void __fastcall MainMenusOpenHardcore(void)
 {
 	D2WINCONTROL *ptChild;
 
-	ptChild = MainMenusCreateBoxChild(138);
-	D2WinSetInputChild(ptChild);
+	ptChild = MainMenusCreateBoxChild(198);
+	D2WinSetInputChild(ptChild, TRUE);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(139);
+	ptChild = MainMenusCreateBoxChild(199);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(140);
+	ptChild = MainMenusCreateBoxChild(200);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(141);
+	ptChild = MainMenusCreateBoxChild(201);
 	D2WinChildSetOnTop(ptChild, TRUE);
 	D2WinTextBoxAddColorLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5303), 0, 0);
 }
@@ -1467,6 +1578,8 @@ BOOL __stdcall MainMenusOnHardcoreOk(_PARAMS *ptMsg)
 		gptParams->dwGameFlags = 4;
 		if (gptParams->wCharFlags & 4)
 			gptParams->dwGameFlags = 2052;
+		if ((gptParams->wCharFlags & 32) != 0)
+			gptParams->dwGameFlags |= 1048576;
 		sgnResult = 1;
 		D2WinQuitLoop();
 		return TRUE;
@@ -1481,6 +1594,8 @@ BOOL __stdcall MainMenusOnHardcoreOk(_PARAMS *ptMsg)
 		gptParams->dwGameFlags = 4;
 		if (gptParams->wCharFlags & 4)
 			gptParams->dwGameFlags = 2052;
+		if ((gptParams->wCharFlags & 32) != 0)
+			gptParams->dwGameFlags |= 1048576;
 		D2WinQuitLoop();
 		return TRUE;
 	}
@@ -1542,31 +1657,46 @@ void __fastcall MainMenusOpenClassSelect(void)
 	sgnClass = LAUNCHCLASS_NONE;
 	gptParams->wCharFlags = 0;
 	MainMenusLoadPalette(gszPaletteCharDat, gszPaletteCharPl2);
-	MainMenusCreateChild(123);
-	sgptClassName = MainMenusCreateChild(130);
-	sgptClassText = MainMenusCreateChild(131);
-	ptChild = MainMenusCreateChild(120);
-	D2WinTextBoxAddColorLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5127), 0, 0);
+	MainMenusCreateChild(176);
+	sgptClassName = MainMenusCreateChild(190);
+	sgptClassText = MainMenusCreateChild(191);
+	ptChild = MainMenusCreateChild(173);
+	D2WinTextBoxAddColorLineUnicode(ptChild, D2LangStrGetStringByIndex(5127), 0, 0);
 	if (geMode == LAUNCHMODE_BATTLENET)
 	{
-		sgptClassNote = MainMenusCreateChild(132);
+		sgptClassNote = MainMenusCreateChild(192);
 		D2WinTextBoxSetLineSpacing(sgptClassNote, -6, 0);
-		D2WinTextBoxAddColorLineUnicode(sgptClassNote, (const WORD *)D2LangStrGetStringByIndex(5276), 1, 0);
-		D2WinTextBoxAddColorLineUnicode(sgptClassNote, (const WORD *)D2LangStrGetStringByIndex(5277), 1, 0);
+		D2WinTextBoxAddColorLineUnicode(sgptClassNote, D2LangStrGetStringByIndex(5276), 1, 0);
+		D2WinTextBoxAddColorLineUnicode(sgptClassNote, D2LangStrGetStringByIndex(5277), 1, 0);
 	}
-	ptChild = MainMenusCreateChild(121);
-	D2WinSetEscapeButton(ptChild);
-	sgptNameBox = MainMenusCreateChild(133);
-	sgptNameLabel = MainMenusCreateChild(134);
-	D2WinTextBoxAddColorLineUnicode(sgptNameLabel, (const WORD *)D2LangStrGetStringByIndex(5125), 4, 0);
-	sgptHardcoreLabel = MainMenusCreateChild(135);
-	D2WinTextBoxAddColorLineUnicode(sgptHardcoreLabel, (const WORD *)D2LangStrGetStringByIndex(5126), 4, 0);
-	sgptHardcoreBox = MainMenusCreateChild(136);
-	sgptNameEdit = MainMenusCreateChild(137);
+	D2WinSetEscapeButton(MainMenusCreateChild(174));
+	sgptNameBox = MainMenusCreateChild(193);
+	sgptNameLabel = MainMenusCreateChild(194);
+	D2WinTextBoxAddColorLineUnicode(sgptNameLabel, D2LangStrGetStringByIndex(5125), 4, 0);
+	sgptNameEdit = MainMenusCreateChild(197);
 	D2WinEditBoxSetMaxLength(sgptNameEdit, 16);
 	D2WinEditBoxSetKeyProc(sgptNameEdit, MainMenusNameFilter);
 	D2WinEditBoxSetKeyPostProc(sgptNameEdit, MainMenusOnNameChange);
-	sgptNewCharOk = MainMenusCreateChild(122);
+	if (FogIsExpansion())
+	{
+		sgptExpansionLabel = MainMenusCreateChild(204);
+		D2WinTextBoxAddColorLineUnicode(sgptExpansionLabel, D2LangStrGetStringByIndex(22731), 4, 0);
+		D2WinChildSetVisible(sgptExpansionLabel, FALSE);
+		sgptExpansionBox = MainMenusCreateChild(205);
+		D2WinChildSetVisible(sgptExpansionBox, FALSE);
+		sgptExpansionBoxGrey = MainMenusCreateChild(206);
+		D2WinChildSetVisible(sgptExpansionBoxGrey, FALSE);
+		sgptHardcoreLabel = MainMenusCreateChild(188);
+		D2WinTextBoxAddColorLineUnicode(sgptHardcoreLabel, D2LangStrGetStringByIndex(5126), 4, 0);
+		sgptHardcoreBox = MainMenusCreateChild(189);
+	}
+	else
+	{
+		sgptHardcoreLabel = MainMenusCreateChild(195);
+		D2WinTextBoxAddColorLineUnicode(sgptHardcoreLabel, D2LangStrGetStringByIndex(5126), 4, 0);
+		sgptHardcoreBox = MainMenusCreateChild(196);
+	}
+	sgptNewCharOk = MainMenusCreateChild(175);
 	if (!gfHardcoreAvailable)
 	{
 		D2WinChildSetEnabled(sgptHardcoreBox, FALSE);
@@ -1578,12 +1708,25 @@ void __fastcall MainMenusOpenClassSelect(void)
 	D2WinChildSetVisible(sgptHardcoreBox, FALSE);
 	D2WinChildSetVisible(sgptNameEdit, FALSE);
 	D2WinChildSetVisible(sgptNewCharOk, FALSE);
-	sgaptHero[0] = MainMenusCreateChild(127);
-	sgaptHero[1] = MainMenusCreateChild(126);
-	sgaptHero[2] = MainMenusCreateChild(125);
-	sgaptHero[3] = MainMenusCreateChild(128);
-	sgaptHero[4] = MainMenusCreateChild(129);
-	MainMenusCreateChild(124);
+	sgaptHero[0] = MainMenusCreateChild(181);
+	if (FogIsExpansion())
+	{
+		sgaptHero[3] = MainMenusCreateChild(185);
+		sgaptHero[4] = MainMenusCreateChild(186);
+		sgaptHero[1] = MainMenusCreateChild(180);
+		sgaptHero[6] = MainMenusCreateChild(202);
+		sgaptHero[2] = MainMenusCreateChild(187);
+		sgaptHero[5] = MainMenusCreateChild(203);
+		MainMenusCreateChild(177);
+	}
+	else
+	{
+		sgaptHero[1] = MainMenusCreateChild(180);
+		sgaptHero[3] = MainMenusCreateChild(182);
+		sgaptHero[2] = MainMenusCreateChild(179);
+		sgaptHero[4] = MainMenusCreateChild(183);
+		MainMenusCreateChild(178);
+	}
 	MainMenusNameCheck();
 }
 
@@ -1669,8 +1812,6 @@ static BOOL __stdcall MainMenusOnLoginChange(DWORD dwZero)
 	}
 	if (sgptLoginOk)
 		D2WinChildSetEnabled(sgptLoginOk, fUsable);
-	if (sgptLoginTerms)
-		D2WinChildSetEnabled(sgptLoginTerms, TRUE);
 	return TRUE;
 }
 
@@ -1694,8 +1835,6 @@ static void __fastcall MainMenusLoginCheck(void)
 	}
 	if (sgptLoginOk)
 		D2WinChildSetEnabled(sgptLoginOk, fUsable);
-	if (sgptLoginTerms)
-		D2WinChildSetEnabled(sgptLoginTerms, TRUE);
 }
 
 BOOL __stdcall MainMenusOnHardcoreBox(_PARAMS *ptMsg)
@@ -1704,19 +1843,37 @@ BOOL __stdcall MainMenusOnHardcoreBox(_PARAMS *ptMsg)
 	return TRUE;
 }
 
+BOOL __stdcall MainMenusOnExpansionBox(_PARAMS *ptMsg)
+{
+	if (!FogIsExpansion())
+		return FALSE;
+	gptParams->wCharFlags ^= 32;
+	return TRUE;
+}
+
 BOOL __stdcall MainMenusOnHero(_PARAMS *ptMsg)
 {
 	int eState;
 	int nPrevious;
 	int nClass;
-	BYTE bClass;
 	int i;
 
 	eState = D2WinAnimImageGetState(ptMsg->window);
-	for (i = 0; i < 5; i++)
+	if (FogIsExpansion())
 	{
-		if (!D2WinAnimImageDeselect(sgaptHero[i]))
-			return FALSE;
+		for (i = 0; i < 7; i++)
+		{
+			if (!D2WinAnimImageDeselect(sgaptHero[i]))
+				return FALSE;
+		}
+	}
+	else
+	{
+		for (i = 0; i < 5; i++)
+		{
+			if (!D2WinAnimImageDeselect(sgaptHero[i]))
+				return FALSE;
+		}
 	}
 	nPrevious = sgnClass;
 	nClass = LAUNCHCLASS_NONE;
@@ -1740,6 +1897,12 @@ BOOL __stdcall MainMenusOnHero(_PARAMS *ptMsg)
 			break;
 		case LAUNCHCLASS_SORCERESS:
 			D2SoundFastPlay("data\\global\\sfx\\cursor\\intro\\sorceress deselect.wav");
+			break;
+		case LAUNCHCLASS_DRUID:
+			D2SoundFastPlay("data\\global\\sfx\\cursor\\intro\\druid deselect.wav");
+			break;
+		case LAUNCHCLASS_ASSASSIN:
+			D2SoundFastPlay("data\\global\\sfx\\cursor\\intro\\assassin deselect.wav");
 			break;
 		}
 	}
@@ -1773,6 +1936,18 @@ BOOL __stdcall MainMenusOnHero(_PARAMS *ptMsg)
 		if (sgnClass == LAUNCHCLASS_NONE)
 			MainMenusClassDescribe(ptMsg->dwLParam, nClass, 4008, 5132);
 	}
+	else if (ptMsg->window == sgaptHero[5])
+	{
+		nClass = LAUNCHCLASS_DRUID;
+		if (FogIsExpansion() && sgnClass == LAUNCHCLASS_NONE)
+			MainMenusClassDescribe(ptMsg->dwLParam, nClass, 10096, 22518);
+	}
+	else if (ptMsg->window == sgaptHero[6])
+	{
+		nClass = LAUNCHCLASS_ASSASSIN;
+		if (FogIsExpansion() && sgnClass == LAUNCHCLASS_NONE)
+			MainMenusClassDescribe(ptMsg->dwLParam, nClass, 10097, 22519);
+	}
 	if (nClass != nPrevious && eState == ANIMSTATE_OVER)
 	{
 		switch (nClass)
@@ -1792,27 +1967,17 @@ BOOL __stdcall MainMenusOnHero(_PARAMS *ptMsg)
 		case LAUNCHCLASS_SORCERESS:
 			D2SoundFastPlay("data\\global\\sfx\\cursor\\intro\\sorceress select.wav");
 			break;
+		case LAUNCHCLASS_ASSASSIN:
+			D2SoundFastPlay("data\\global\\sfx\\cursor\\intro\\assassin select.wav");
+			break;
+		case LAUNCHCLASS_DRUID:
+			D2SoundFastPlay("data\\global\\sfx\\cursor\\intro\\druid select.wav");
+			break;
 		}
 	}
 	if (nClass != nPrevious && eState != ANIMSTATE_SELECTING && eState != ANIMSTATE_SELECTED && eState != ANIMSTATE_DESELECTING)
 		sgnClass = nClass;
-	bClass = (BYTE)sgnClass;
-	gptParams->bClass = bClass;
-	gptParams->bAmazon = 0;
-	gptParams->bBarbarian = 0;
-	gptParams->bNecromancer = 0;
-	gptParams->bPaladin = 0;
-	gptParams->bSorceress = 0;
-	if (bClass == LAUNCHCLASS_AMAZON)
-		gptParams->bAmazon = 1;
-	else if (bClass == LAUNCHCLASS_BARBARIAN)
-		gptParams->bBarbarian = 1;
-	else if (bClass == LAUNCHCLASS_NECROMANCER)
-		gptParams->bNecromancer = 1;
-	else if (bClass == LAUNCHCLASS_PALADIN)
-		gptParams->bPaladin = 1;
-	else if (bClass == LAUNCHCLASS_SORCERESS)
-		gptParams->bSorceress = bClass;
+	MainMenusSetClass((BYTE)sgnClass);
 	if (sgnClass == LAUNCHCLASS_NONE && eState != ANIMSTATE_OVER)
 	{
 		D2WinChildSetVisible(sgptNameBox, FALSE);
@@ -1821,6 +1986,12 @@ BOOL __stdcall MainMenusOnHero(_PARAMS *ptMsg)
 		D2WinChildSetVisible(sgptHardcoreBox, FALSE);
 		D2WinChildSetVisible(sgptNameEdit, FALSE);
 		D2WinChildSetVisible(sgptNewCharOk, FALSE);
+		if (FogIsExpansion())
+		{
+			D2WinChildSetVisible(sgptExpansionLabel, FALSE);
+			D2WinChildSetVisible(sgptExpansionBox, FALSE);
+			D2WinChildSetVisible(sgptExpansionBoxGrey, FALSE);
+		}
 		D2WinSetKeyFocus(0);
 		if (geMode == LAUNCHMODE_BATTLENET)
 			D2WinChildSetVisible(sgptClassNote, TRUE);
@@ -1837,6 +2008,23 @@ BOOL __stdcall MainMenusOnHero(_PARAMS *ptMsg)
 		D2WinChildSetVisible(sgptNameEdit, TRUE);
 		D2WinSetKeyFocus(sgptNameEdit);
 		D2WinChildSetVisible(sgptNewCharOk, TRUE);
+		if (FogIsExpansion())
+		{
+			if (sgnClass != LAUNCHCLASS_ASSASSIN && sgnClass != LAUNCHCLASS_DRUID)
+			{
+				D2WinChildSetVisible(sgptExpansionLabel, TRUE);
+				D2WinChildSetVisible(sgptExpansionBox, TRUE);
+				D2WinChildSetVisible(sgptExpansionBoxGrey, FALSE);
+				D2WinButtonSetPressed(sgptExpansionBox, TRUE);
+			}
+			else
+			{
+				D2WinChildSetVisible(sgptExpansionLabel, TRUE);
+				D2WinChildSetVisible(sgptExpansionBox, FALSE);
+				D2WinChildSetVisible(sgptExpansionBoxGrey, TRUE);
+			}
+			gptParams->wCharFlags |= 32;
+		}
 		if (geMode == LAUNCHMODE_BATTLENET)
 			D2WinChildSetVisible(sgptClassNote, FALSE);
 	}
@@ -1874,6 +2062,20 @@ BOOL __stdcall MainMenusOnHoverAmazon(_PARAMS *ptMsg)
 	return MainMenusClassDescribe(ptMsg->dwLParam, LAUNCHCLASS_AMAZON, 4011, 5128);
 }
 
+BOOL __stdcall MainMenusOnHoverAssassin(_PARAMS *ptMsg)
+{
+	if (!FogIsExpansion())
+		return FALSE;
+	return MainMenusClassDescribe(ptMsg->dwLParam, LAUNCHCLASS_ASSASSIN, 10097, 22519);
+}
+
+BOOL __stdcall MainMenusOnHoverDruid(_PARAMS *ptMsg)
+{
+	if (!FogIsExpansion())
+		return FALSE;
+	return MainMenusClassDescribe(ptMsg->dwLParam, LAUNCHCLASS_DRUID, 10096, 22518);
+}
+
 BOOL __stdcall MainMenusOnHoverNecromancer(_PARAMS *ptMsg)
 {
 	return MainMenusClassDescribe(ptMsg->dwLParam, LAUNCHCLASS_NECROMANCER, 4009, 5129);
@@ -1898,7 +2100,7 @@ static __inline void MainMenusAddShard(D2LAUNCHSHARD *ptShard)
 {
 	int i;
 
-#line 3871
+#line 4120
 	D2ASSERT(sgptShardArray);
 	for (i = 0; i < sgnShardListSize; i++)
 	{
@@ -1920,17 +2122,17 @@ BOOL __fastcall MainMenusFreeShards(void)
 		{
 			if (sgptShardArray[i])
 			{
-#line 3897
+#line 4146
 				D2ASSERT(sgptShardArray[i]->pszDescription);
 				D2FREE2(sgptShardArray[i]->pszDescription);
-#line 3899
+#line 4148
 				D2ASSERT(sgptShardArray[i]->pszName);
 				D2FREE2(sgptShardArray[i]->pszName);
-#line 3902
+#line 4151
 				D2FREE2(sgptShardArray[i]);
 			}
 		}
-#line 3905
+#line 4154
 		D2FREE2(sgptShardArray);
 		sgptShardArray = NULL;
 	}
@@ -1949,7 +2151,7 @@ int __fastcall MainMenusGetShardCount(void)
 
 const char * __fastcall MainMenusGetShardName(int index)
 {
-#line 3932
+#line 4181
 	D2ASSERT(sgptShardArray[index]);
 	return sgptShardArray[index]->pszName;
 }
@@ -1974,7 +2176,7 @@ void __fastcall MainMenusLoadShards(void)
 		return;
 	}
 	sgnShardListSize = sgptRealmList->nCount;
-#line 3969
+#line 4218
 	D2ASSERT(sgnShardListSize < 512);
 	pb = sgptRealmList->abEntries;
 	MainMenusFreeShards();
@@ -1982,12 +2184,12 @@ void __fastcall MainMenusLoadShards(void)
 	if (!nCount)
 		return;
 	nSize = nCount * sizeof(D2LAUNCHSHARD *);
-#line 3980
+#line 4229
 	sgptShardArray = (D2LAUNCHSHARD **)D2ALLOC2(nSize);
 	memset(sgptShardArray, 0, nSize);
 	for (i = 0; i < nCount; i++)
 	{
-#line 3986
+#line 4235
 		ptShard = (D2LAUNCHSHARD *)D2ALLOC2(sizeof(D2LAUNCHSHARD));
 		ptInfo = (const D2LAUNCHSHARDINFO *)pb;
 		pb += sizeof(D2LAUNCHSHARDINFO);
@@ -1999,12 +2201,12 @@ void __fastcall MainMenusLoadShards(void)
 		ptShard->tInfo.adwInfo[5] = ptInfo->adwInfo[5];
 		ptShard->tInfo.adwInfo[6] = ptInfo->adwInfo[6];
 		nSize = strlen(pb) + 1;
-#line 4000
+#line 4249
 		ptShard->pszName = (char *)D2ALLOC2(nSize);
 		StormSStrCopy(ptShard->pszName, pb, nSize);
 		pb += nSize;
 		nSize = strlen(pb) + 1;
-#line 4006
+#line 4255
 		ptShard->pszDescription = (char *)D2ALLOC2(nSize);
 		StormSStrCopy(ptShard->pszDescription, pb, nSize);
 		pb += nSize;
@@ -2024,7 +2226,10 @@ static void __fastcall MainMenusLoadCels(void)
 
 	wsprintfA(szPath, "%s\\UI\\FrontEnd\\blizno", "DATA\\GLOBAL");
 	sghCelBlizno = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
-	wsprintfA(szPath, "%s\\UI\\FrontEnd\\trademark", "DATA\\GLOBAL");
+	if (FogIsExpansion())
+		wsprintfA(szPath, "%s\\UI\\FrontEnd\\trademarkscreenEXP", "DATA\\GLOBAL");
+	else
+		wsprintfA(szPath, "%s\\UI\\FrontEnd\\trademark", "DATA\\GLOBAL");
 	sghCelTrademark = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
 	wsprintfA(szPath, "%s\\UI\\CURSOR\\ohand", "DATA\\GLOBAL");
 	sghCelCursor = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
@@ -2038,9 +2243,15 @@ static void __fastcall MainMenusLoadCels(void)
 	sghCelLogoBlackRight = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
 	wsprintfA(szPath, "%s\\ui\\FrontEnd\\D2logoFireRight", "DATA\\GLOBAL");
 	sghCelLogoFireRight = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
-	wsprintfA(szPath, "%s\\ui\\FrontEnd\\TitleScreen", "DATA\\GLOBAL");
+	if (FogIsExpansion())
+		wsprintfA(szPath, "%s\\ui\\FrontEnd\\gameselectscreenEXP", "DATA\\GLOBAL");
+	else
+		wsprintfA(szPath, "%s\\ui\\FrontEnd\\TitleScreen", "DATA\\GLOBAL");
 	sghCelTitleScreen = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
-	wsprintfA(szPath, "%s\\ui\\CharSelect\\creditsbckg", "DATA\\GLOBAL");
+	if (FogIsExpansion())
+		wsprintfA(szPath, "%s\\ui\\CharSelect\\creditsbckgexpand", "DATA\\GLOBAL");
+	else
+		wsprintfA(szPath, "%s\\ui\\CharSelect\\creditsbckg", "DATA\\GLOBAL");
 	sghCelCreditsBckg = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
 	wsprintfA(szPath, "%s\\ui\\FrontEnd\\WideButtonBlank", "DATA\\GLOBAL");
 	sghCelWideButton = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
@@ -2050,6 +2261,17 @@ static void __fastcall MainMenusLoadCels(void)
 	sghCelNarrowButton = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
 	wsprintfA(szPath, "%s\\ui\\FrontEnd\\GWListBox", "DATA\\GLOBAL");
 	sghCelGWListBox = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
+	if (FogIsExpansion())
+	{
+		wsprintfA(szPath, "%s\\ui\\CharSelect\\Realmselectbutton", "DATA\\GLOBAL");
+		sghCelRealmSelectButton = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
+		wsprintfA(szPath, "%s\\ui\\CharSelect\\TallButtonBlank", "DATA\\GLOBAL");
+		sghCelTallButton = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
+		wsprintfA(szPath, "%s\\ui\\CharSelect\\characterselectscreenEXP", "DATA\\GLOBAL");
+		sghCelCharSelectBckgExp = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
+		wsprintfA(szPath, "%s\\ui\\FrontEnd\\CinematicsSelectionEXP", "DATA\\GLOBAL");
+		sghCelCinematicsSelectionExp = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
+	}
 	wsprintfA(szPath, "%s\\ui\\FrontEnd\\MediumButtonBlank", "DATA\\GLOBAL");
 	sghCelMediumButton = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
 	wsprintfA(szPath, "%s\\ui\\CharSelect\\ShortButtonBlank", "DATA\\GLOBAL");
@@ -2092,9 +2314,15 @@ static void __fastcall MainMenusLoadCels(void)
 	sghCelCancelButton = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
 	wsprintfA(szPath, "%s\\ui\\CharSelect\\selectchararrows", "DATA\\GLOBAL");
 	sghCelSelectCharArrows = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
-	wsprintfA(szPath, "%s\\ui\\FrontEnd\\CurRealm", "DATA\\GLOBAL");
+	if (FogIsExpansion())
+		wsprintfA(szPath, "%s\\ui\\CharSelect\\Realmselect", "DATA\\GLOBAL");
+	else
+		wsprintfA(szPath, "%s\\ui\\FrontEnd\\CurRealm", "DATA\\GLOBAL");
 	sghCelCurRealm = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
-	wsprintfA(szPath, "%s\\ui\\FrontEnd\\NarrowButtonBlank02", "DATA\\GLOBAL");
+	if (FogIsExpansion())
+		wsprintfA(szPath, "%s\\ui\\CharSelect\\RealmSelectbuttonthin", "DATA\\GLOBAL");
+	else
+		wsprintfA(szPath, "%s\\ui\\FrontEnd\\NarrowButtonBlank02", "DATA\\GLOBAL");
 	sghCelNarrowButton02 = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
 	wsprintfA(szPath, "%s\\ui\\CharSelect\\password", "DATA\\GLOBAL");
 	sghCelPassword = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
@@ -2102,7 +2330,10 @@ static void __fastcall MainMenusLoadCels(void)
 	sghCelRealmBckg = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
 	sprintf(szPath, "%s\\UI\\FRONTEND\\joingamescrollbars", "DATA\\GLOBAL");
 	sghCelJoinGameScrollbars = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
-	wsprintfA(szPath, "%s\\UI\\FrontEnd\\tcpipbckg", "DATA\\GLOBAL");
+	if (FogIsExpansion())
+		wsprintfA(szPath, "%s\\UI\\FrontEnd\\tcpipscreen", "DATA\\GLOBAL");
+	else
+		wsprintfA(szPath, "%s\\UI\\FrontEnd\\tcpipbckg", "DATA\\GLOBAL");
 	sghCelTcpIpBckg = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
 	wsprintfA(szPath, "%s\\UI\\FrontEnd\\IPAddressBox", "DATA\\GLOBAL");
 	sghCelIpAddressBox = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
@@ -2110,7 +2341,6 @@ static void __fastcall MainMenusLoadCels(void)
 	sghCelDownloadPatchBckg = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
 	wsprintfA(szPath, "%s\\UI\\FrontEnd\\downloadpatchball2", "DATA\\GLOBAL");
 	sghCelDownloadPatchBall = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
-	D2WinSetCursor(sghCelCursor);
 }
 
 int __fastcall MainMenusMain(INIT_PARAMS *ptParams)
@@ -2120,12 +2350,13 @@ int __fastcall MainMenusMain(INIT_PARAMS *ptParams)
 
 	gptParams = ptParams;
 	D2WinCreateParent();
-	if (!D2LangStrNewTableArchive(D2WinArchiveGetArchive(), NULL))
+	if (!D2LangStrNewTableArchive(D2WinArchiveGetArchive(), NULL, FogIsExpansion()))
 	{
-#line 4043
+#line 4292
 		D2ASSERT(0);
 	}
 	MainMenusLoadCels();
+	D2WinSetCursor(sghCelCursor);
 	gptParams->abChannel[0] = 0;
 	gptParams->abFirstChannel[0] = 0;
 	gptParams->szGameName[0] = 0;
@@ -2144,6 +2375,13 @@ int __fastcall MainMenusMain(INIT_PARAMS *ptParams)
 	D2SoundFastLoad("data\\global\\sfx\\cursor\\intro\\necromancer deselect.wav");
 	D2SoundFastLoad("data\\global\\sfx\\cursor\\intro\\sorceress select.wav");
 	D2SoundFastLoad("data\\global\\sfx\\cursor\\intro\\sorceress deselect.wav");
+	if (FogIsExpansion())
+	{
+		D2SoundFastLoad("data\\global\\sfx\\cursor\\intro\\druid select.wav");
+		D2SoundFastLoad("data\\global\\sfx\\cursor\\intro\\druid deselect.wav");
+		D2SoundFastLoad("data\\global\\sfx\\cursor\\intro\\assassin select.wav");
+		D2SoundFastLoad("data\\global\\sfx\\cursor\\intro\\assassin deselect.wav");
+	}
 	gptComInt = (D2COMINT *)ptParams->dwComInt;
 	bFirst = gptParams->bConnectMode;
 	if (bFirst == 2)
@@ -2205,7 +2443,7 @@ int __fastcall MainMenusMain(INIT_PARAMS *ptParams)
 			if (!gptParams->bShownLogo)
 			{
 				geMode = LAUNCHMODE_SINGLE;
-				D2WinResizeWindow(0);
+				D2WinResizeWindow(1);
 				MainMenusLogo();
 				gptParams->bShownLogo = 1;
 			}
@@ -2249,6 +2487,13 @@ static void __fastcall MainMenusFreeCels(void)
 	D2WinArchiveFreeCel(sghCelWideButton02);
 	D2WinArchiveFreeCel(sghCelNarrowButton);
 	D2WinArchiveFreeCel(sghCelGWListBox);
+	if (FogIsExpansion())
+	{
+		D2WinArchiveFreeCel(sghCelRealmSelectButton);
+		D2WinArchiveFreeCel(sghCelTallButton);
+		D2WinArchiveFreeCel(sghCelCharSelectBckgExp);
+		D2WinArchiveFreeCel(sghCelCinematicsSelectionExp);
+	}
 	D2WinArchiveFreeCel(sghCelMediumButton);
 	D2WinArchiveFreeCel(sghCelShortButton);
 	D2WinArchiveFreeCel(sghCelTextBox2);
@@ -2297,6 +2542,14 @@ static void __fastcall MainMenusFreeCels(void)
 			D2WinArchiveFreeCel(sgahCel1002def4[i]);
 		D2WinArchiveFreeCel(sghCel1002df1c);
 		D2WinArchiveFreeCel(sghCel1002df30);
+		if (FogIsExpansion())
+		{
+			for (i = 0; i < 5; i++)
+				D2WinArchiveFreeCel(sgahCelAssassin[i]);
+			for (i = 0; i < 5; i++)
+				D2WinArchiveFreeCel(sgahCelDruid[i]);
+			D2WinArchiveFreeCel(sghCelExpansionBox);
+		}
 	}
 	D2WinArchiveFreeCel(sghCelRealmBckg);
 	D2WinArchiveFreeCel(sghCelJoinGameScrollbars);
@@ -2309,10 +2562,20 @@ static void __fastcall MainMenusFreeCels(void)
 extern void __fastcall MainMenusFlushInput(void);
 static void __fastcall MainMenusPlayIntro(void);
 
-static BOOL __fastcall MainMenusCinematicSeen(int nAct)
+static BOOL __fastcall MainMenusFirstStart(void)
 {
 	char szValue[100];
-	BYTE bProgress;
+
+	if (StormSRegLoadString("Diablo II", "Aux Battle.net", 0, szValue, sizeof(szValue)))
+		return FALSE;
+	sprintf(szValue, "%d.%d.%d.%d", 216, 148, 246, 34);
+	StormSRegSaveString("Diablo II", "Aux Battle.net", 0, szValue);
+	return TRUE;
+}
+
+static BOOL __fastcall MainMenusExpansionIntroDue(void)
+{
+	char szValue[100];
 
 	if (StormSRegLoadString("Diablo II", "Aux Battle.net", 0, szValue, sizeof(szValue)))
 	{
@@ -2323,24 +2586,16 @@ static BOOL __fastcall MainMenusCinematicSeen(int nAct)
 
 		nFourth = 34;
 		sscanf(szValue, "%d.%d.%d.%d", &nFirst, &nSecond, &nThird, &nFourth);
-		if ((BYTE)nFourth & 16)
-			bProgress = 5;
-		else if ((BYTE)nFourth & 8)
-			bProgress = 4;
-		else if ((BYTE)nFourth & 64)
-			bProgress = 3;
-		else
-			bProgress = ((BYTE)nFourth & 4) ? 2 : 1;
-		return nAct <= bProgress;
+		return ((BYTE)nFourth & 16) && !((BYTE)nFourth & 128);
 	}
-	sprintf(szValue, "%d.%d.%d.%d", 216, 148, 246, 34);
-	StormSRegSaveString("Diablo II", "Aux Battle.net", 0, szValue);
 	return FALSE;
 }
 
+static void __fastcall MainMenusPlayExpansionIntro(void);
+
 static void __fastcall MainMenusLogo(void)
 {
-#line 1942
+#line 2148
 	D2ASSERT(!gptParams->bShownLogo);
 	D2WinShowCursor(FALSE);
 	MainMenusClear();
@@ -2357,11 +2612,49 @@ static void __fastcall MainMenusLogo(void)
 			D2gfxWindowPlayCutscene("Data\\Local\\Video\\New_BLIZ640x240.bik", 2, 0);
 			D2gfxWindowPlayCutscene("Data\\Local\\Video\\BlizNorth640x240.bik", 2, 0);
 		}
-		if (!MainMenusCinematicSeen(1))
+		if (MainMenusFirstStart())
 			MainMenusPlayIntro();
+		else if (FogIsExpansion() && MainMenusExpansionIntroDue())
+			MainMenusPlayExpansionIntro();
 	}
 	D2WinCutsceneCloseWindow(TRUE);
 	MainMenusTitle();
+}
+
+static void __fastcall MainMenusPlayExpansionIntro(void)
+{
+	char szPath[260];
+	char szValue[100];
+	char szSize[8];
+	char szLanguage[4];
+	HANDLE hFile;
+	DWORD dwMode;
+	int nFirst;
+	int nSecond;
+	int nThird;
+	int nFourth;
+
+	MainMenusFlushInput();
+	dwMode = 0;
+	if (!FogCpuIsSlow())
+		strcpy(szSize, "640x292");
+	else
+	{
+		dwMode = 2;
+		strcpy(szSize, "640x146");
+	}
+	D2LangStrGetLanguageName(szLanguage, 0);
+	sprintf(szPath, "%s\\video\\%s\\D2x_Intro_%s.bik", "DATA\\LOCAL", szLanguage, szSize);
+	if (StormSFileOpenFileEx(NULL, szPath, 0, &hFile))
+		StormSFileCloseFile(hFile);
+	else
+		sprintf(szPath, "%s\\video\\%s\\D2x_Intro%s.bik", "DATA\\LOCAL", "ENG", szSize);
+	D2gfxWindowPlayCutscene(szPath, dwMode, 0);
+	if (StormSRegLoadString("Diablo II", "Aux Battle.net", 0, szValue, sizeof(szValue)))
+		sscanf(szValue, "%d.%d.%d.%d", &nFirst, &nSecond, &nThird, &nFourth);
+	nFourth |= 128;
+	sprintf(szValue, "%d.%d.%d.%d", 216, 148, 246, nFourth);
+	StormSRegSaveString("Diablo II", "Aux Battle.net", 0, szValue);
 }
 
 static void __fastcall MainMenusTitle(void)
@@ -2375,7 +2668,10 @@ static void __fastcall MainMenusTitle(void)
 	MainMenusCreateChild(7);
 	MainMenusLoadPalette(gszPaletteSkyDat, gszPaletteSkyPl2);
 	ptText = MainMenusCreateChild(4);
-	D2WinTextBoxAddColorLineUnicode(ptText, D2LangStrGetStringByIndex(5104), 4, 0);
+	if (FogIsExpansion())
+		D2WinTextBoxAddColorLineUnicode(ptText, D2LangStrGetStringByIndex(21882), 4, 0);
+	else
+		D2WinTextBoxAddColorLineUnicode(ptText, D2LangStrGetStringByIndex(5104), 4, 0);
 	D2WinTextBoxAddColorLineUnicode(ptText, D2LangStrGetStringByIndex(5105), 4, 0);
 	D2WinShowCursor(FALSE);
 	if (D2SoundGetOptionsMusic())
@@ -2469,9 +2765,9 @@ BOOL __stdcall MainMenusOnToCharSel(_PARAMS *ptMsg)
 BOOL __stdcall MainMenusOnOtherMultiplayer(_PARAMS *ptMsg)
 {
 	MainMenusBackground();
-	MainMenusCreateChild(179);
-	MainMenusCreateChild(180);
-	MainMenusCreateChild(181);
+	MainMenusCreateChild(248);
+	MainMenusCreateChild(249);
+	MainMenusCreateChild(250);
 	return TRUE;
 }
 
@@ -2492,52 +2788,53 @@ static Unicode * __fastcall MainMenusCreditsRead(int *pnCount)
 	HANDLE hFile;
 	char *ptFile;
 	Unicode *pwszText;
-	Unicode *pwszDst;
-	Unicode *pwszSrc;
 	int nSize;
 	int i;
 
 	D2LangStrGetLanguageName(szLanguage, 0);
 	char szName[12] = "Credits.txt";
-	StormSStrPrintf(szPath, sizeof(szPath), "%s\\UI\\%s\\%s", "DATA\\LOCAL", szLanguage, szName);
+	char szExpansionName[21] = "ExpansionCredits.txt";
+	if (!FogIsExpansion())
+		StormSStrPrintf(szPath, sizeof(szPath), "%s\\UI\\%s\\%s", "DATA\\LOCAL", szLanguage, szName);
+	else
+		StormSStrPrintf(szPath, sizeof(szPath), "%s\\UI\\%s\\%s", "DATA\\LOCAL", szLanguage, szExpansionName);
 	if (!FogSafesockOpenStormFile(szPath, &hFile))
 		return NULL;
 	nSize = (int)FogSafesockGetStormFileSize(hFile, 0);
-#line 4331
+#line 4592
 	ptFile = (char *)D2ALLOC2(nSize);
 	D2ASSERT(ptFile);
 	pwszText = NULL;
 	memset(ptFile, 0, nSize);
 	FogSafesockReadStormFile(hFile, ptFile, nSize, 0, 0, 0, 0);
 	FogSafesockCloseStormFile(hFile);
-	if (((BYTE)ptFile[0] == 255 && (BYTE)ptFile[1] == 254) || ((BYTE)ptFile[1] == 255 && (BYTE)ptFile[0] == 254))
+	if (nSize <= 2)
+		*pnCount = 0;
+	else if (*(WORD *)ptFile == 65279)
 	{
-		if (nSize > 2)
-		{
-			*pnCount = (nSize - 2) / 2;
-#line 4346
-			pwszText = (Unicode *)D2ALLOC2(*pnCount * 2);
-			pwszDst = pwszText;
-			pwszSrc = (Unicode *)(ptFile + 2);
-			for (i = 0; i < *pnCount; i++)
-			{
-				Unicode ch = *pwszSrc++;
-				*pwszDst++ = ch;
-			}
-		}
-		else
-		{
-			*pnCount = 0;
-		}
+		*pnCount = (nSize - 2) / 2;
+#line 4637
+		pwszText = (Unicode *)D2ALLOC2(*pnCount * 2);
+		memcpy(pwszText, ptFile + 2, *pnCount * 2);
+	}
+	else if (*(WORD *)ptFile == 65534)
+	{
+		*pnCount = (nSize - 2) / 2;
+#line 4644
+		pwszText = (Unicode *)D2ALLOC2(*pnCount * 2);
+		memcpy(pwszText, ptFile + 2, *pnCount * 2);
+		MainMenusSwapText(pwszText, *pnCount);
 	}
 	else
 	{
 		*pnCount = nSize;
-		pwszText = (Unicode *)D2ALLOC2(nSize * 2);
+#line 4653
+		pwszText = (Unicode *)D2ALLOC2(nSize * 2 + 1);
 		Unicode::win2Unicode(pwszText, ptFile, nSize);
 	}
+#line 4657
 	D2FREE2(ptFile);
-	for (i = 0; i < nSize; i++)
+	for (i = 0; i < *pnCount; i++)
 	{
 		if (pwszText[i].wChar == '\n' || pwszText[i].wChar == '\r')
 			pwszText[i] = 0;
@@ -2608,7 +2905,7 @@ BOOL __fastcall MainMenusCreditsLoad(DWORD dwUnused)
 	pwszFile = MainMenusCreditsRead(&nCount);
 	pwszText = pwszFile;
 	Unicode wszLine[1024];
-#line 4444
+#line 4736
 	D2ASSERTMSG(pwszFile, "Credits.txt not found");
 	for (i = 50; i != 0; i--)
 	{
@@ -2688,21 +2985,42 @@ BOOL __fastcall MainMenusCreditsLoad(DWORD dwUnused)
 		D2WinTextBoxAddLineUTF(sgptCreditsCentre, &gchEmpty);
 	D2WinTextBoxAddLineUTF(sgptCreditsCentre, "The End");
 	sgnCreditsEnd = D2WinTextBoxGetTop(sgptCreditsCentre);
-#line 4528
+#line 4820
 	D2FREE2(pwszFile);
 	return TRUE;
+}
+
+void __fastcall MainMenusSwapText(Unicode *pwszText, DWORD dwCount)
+{
+	DWORD i;
+	WORD wText;
+
+	for (i = 0; i < dwCount; i++)
+	{
+		wText = pwszText[i];
+		pwszText[i] = MAKEWORD(HIBYTE(wText), LOBYTE(wText));
+	}
 }
 
 BOOL __stdcall MainMenusOnCredits(_PARAMS *ptMsg)
 {
 	MainMenusClear();
 	MainMenusLoadPalette(gszPaletteSkyDat, gszPaletteSkyPl2);
-	MainMenusCreateChild(36);
-	MainMenusCreateChild(37);
-	sgptCreditsLeft = MainMenusCreateChild(38);
-	sgptCreditsRight = MainMenusCreateChild(39);
-	sgptCreditsCentre = MainMenusCreateChild(40);
-	sgptCreditsTimer = MainMenusCreateChild(41);
+	MainMenusCreateChild(40);
+	MainMenusCreateChild(41);
+	if (!FogIsExpansion())
+	{
+		sgptCreditsLeft = MainMenusCreateChild(42);
+		sgptCreditsRight = MainMenusCreateChild(43);
+		sgptCreditsCentre = MainMenusCreateChild(44);
+	}
+	else
+	{
+		sgptCreditsLeft = MainMenusCreateChild(46);
+		sgptCreditsRight = MainMenusCreateChild(47);
+		sgptCreditsCentre = MainMenusCreateChild(48);
+	}
+	sgptCreditsTimer = MainMenusCreateChild(45);
 	D2WinTimerDisableKey(sgptCreditsTimer);
 	D2WinTimerSetPeriodic(sgptCreditsTimer);
 	MainMenusCreditsLoad(0);
@@ -2722,6 +3040,126 @@ BOOL __stdcall MainMenusOnCreditsTimer(_PARAMS *ptMsg)
 	return TRUE;
 }
 
+BOOL __cdecl MainMenusAskPlayDisc(void)
+{
+	D2WINCONTROL *ptChild;
+
+	MainMenusDestroyBoxChildren();
+	ptChild = MainMenusCreateBoxChild(215);
+	D2WinSetInputChild(ptChild, TRUE);
+	D2WinChildSetOnTop(ptChild, TRUE);
+	ptChild = MainMenusCreateBoxChild(59);
+	D2WinChildSetOnTop(ptChild, TRUE);
+	ptChild = MainMenusCreateBoxChild(210);
+	D2WinChildSetOnTop(ptChild, TRUE);
+	D2WinTextBoxAddColorLineUnicode(ptChild, D2LangStrGetStringByIndex(5168), 0, 0);
+	D2WinTextBoxAddColorLineUnicode(ptChild, D2LangStrGetStringByIndex(5169), 0, 0);
+	sgfDiscCancel = FALSE;
+	sgfDiscOk = FALSE;
+	sgpfnDiscOpen = (DWORD)D2WinArchiveOpenPlayDiscRaw;
+	sgfDiscCinematics = FALSE;
+	D2WinLoop(MainMenusDiscLoop);
+	MainMenusDestroyBoxChildren();
+	return sgfDiscOk;
+}
+
+BOOL __cdecl MainMenusAskExpansionDisc(void)
+{
+	D2WINCONTROL *ptChild;
+
+	MainMenusDestroyBoxChildren();
+	ptChild = MainMenusCreateBoxChild(215);
+	D2WinSetInputChild(ptChild, TRUE);
+	D2WinChildSetOnTop(ptChild, TRUE);
+	ptChild = MainMenusCreateBoxChild(59);
+	D2WinChildSetOnTop(ptChild, TRUE);
+	ptChild = MainMenusCreateBoxChild(210);
+	D2WinChildSetOnTop(ptChild, TRUE);
+	D2WinTextBoxAddColorLineUnicode(ptChild, D2LangStrGetStringByIndex(5168), 0, 0);
+	D2WinTextBoxAddColorLineUnicode(ptChild, D2LangStrGetStringByIndex(21880), 0, 0);
+	sgfDiscCancel = FALSE;
+	sgfDiscOk = FALSE;
+	sgpfnDiscOpen = (DWORD)D2WinArchiveOpenPlayDiscRaw;
+	sgfDiscCinematics = FALSE;
+	D2WinLoop(MainMenusDiscLoop);
+	MainMenusDestroyBoxChildren();
+	return sgfDiscOk;
+}
+
+static void __fastcall MainMenusCinematicsExpansion(BYTE bProgress)
+{
+	D2WINCONTROL *ptTitle;
+	D2WINCONTROL *ptAct2;
+	D2WINCONTROL *ptAct3;
+	D2WINCONTROL *ptAct4;
+	D2WINCONTROL *ptEnd;
+	D2WINCONTROL *ptExpansionIntro;
+	D2WINCONTROL *ptExpansionEnd;
+
+	MainMenusClear();
+	MainMenusDestroyBoxChildren();
+	MainMenusLoadPalette(gszPaletteSkyDat, gszPaletteSkyPl2);
+	MainMenusCreateChild(8);
+	MainMenusCreateChild(60);
+	ptTitle = MainMenusCreateChild(61);
+	D2WinTextBoxAddLineUnicode(ptTitle, (DWORD)D2LangStrGetStringByIndex(5114));
+	MainMenusCreateChild(62);
+	ptAct2 = MainMenusCreateChild(63);
+	ptAct3 = MainMenusCreateChild(64);
+	ptAct4 = MainMenusCreateChild(65);
+	ptEnd = MainMenusCreateChild(66);
+	ptExpansionIntro = MainMenusCreateChild(67);
+	ptExpansionEnd = MainMenusCreateChild(68);
+	MainMenusCreateChild(69);
+	Unicode awszEmpty[1];
+	switch (bProgress)
+	{
+	default:
+		D2WinChildSetEnabled(ptAct2, FALSE);
+		D2WinButtonSetTextUnicode(ptAct2, 10, awszEmpty, 0);
+	case 2:
+		D2WinChildSetEnabled(ptAct3, FALSE);
+		D2WinButtonSetTextUnicode(ptAct3, 10, awszEmpty, 0);
+	case 3:
+		D2WinChildSetEnabled(ptAct4, FALSE);
+		D2WinButtonSetTextUnicode(ptAct4, 10, awszEmpty, 0);
+	case 4:
+		D2WinChildSetEnabled(ptEnd, FALSE);
+		D2WinButtonSetTextUnicode(ptEnd, 10, awszEmpty, 0);
+	case 5:
+		D2WinChildSetEnabled(ptExpansionIntro, FALSE);
+		D2WinButtonSetTextUnicode(ptExpansionIntro, 10, awszEmpty, 0);
+	case 6:
+		D2WinChildSetEnabled(ptExpansionEnd, FALSE);
+		D2WinButtonSetTextUnicode(ptExpansionEnd, 10, awszEmpty, 0);
+	case 7:
+		break;
+	}
+}
+
+static BYTE __fastcall MainMenusDecodeProgress(const char *pszValue)
+{
+	int nFirst;
+	int nSecond;
+	int nThird;
+	int nFourth;
+
+	nFourth = 34;
+	sscanf(pszValue, "%d.%d.%d.%d", &nFirst, &nSecond, &nThird, &nFourth);
+	if ((BYTE)nFourth & 1)
+		return 7;
+	else if ((BYTE)nFourth & 128)
+		return 6;
+	else if ((BYTE)nFourth & 16)
+		return 5;
+	else if ((BYTE)nFourth & 8)
+		return 4;
+	else if ((BYTE)nFourth & 64)
+		return 3;
+	else
+		return ((BYTE)nFourth & 4) ? 2 : 1;
+}
+
 BOOL __stdcall MainMenusOnCinematics(_PARAMS *ptMsg)
 {
 	char szValue[100];
@@ -2732,40 +3170,13 @@ BOOL __stdcall MainMenusOnCinematics(_PARAMS *ptMsg)
 	D2WINCONTROL *ptEnd;
 	BYTE bProgress;
 
-	MainMenusClear();
 	D2SoundSmpFadeOutMasterRaw(180);
 	D2SoundSmpMusicStop();
 	D2SoundSmpSetMasterVolume(255);
 	MainMenusBackground();
-	D2WinArchiveCloseDiscs();
-	if (!D2WinArchiveOpenCinematicsDisc(MainMenusAskCinematicsDisc, FALSE))
-	{
-		D2WinArchiveCloseDiscs();
-		D2WinArchiveOpenPlayDisc(MainMenusAskPlayDisc, FALSE);
-		if (D2SoundGetOptionsMusic())
-			D2SoundSmpMusicSetState(1);
-		return FALSE;
-	}
-	MainMenusCreateChild(42);
-	ptTitle = MainMenusCreateChild(43);
-	D2WinTextBoxAddLineUnicode(ptTitle, 	(DWORD)D2LangStrGetStringByIndex(5114));
 	if (StormSRegLoadString("Diablo II", "Aux Battle.net", 0, szValue, sizeof(szValue)))
 	{
-		int nFirst;
-		int nSecond;
-		int nThird;
-		int nFourth;
-
-		nFourth = 34;
-		sscanf(szValue, "%d.%d.%d.%d", &nFirst, &nSecond, &nThird, &nFourth);
-		if ((BYTE)nFourth & 16)
-			bProgress = 5;
-		else if ((BYTE)nFourth & 8)
-			bProgress = 4;
-		else if ((BYTE)nFourth & 64)
-			bProgress = 3;
-		else
-			bProgress = ((BYTE)nFourth & 4) ? 2 : 1;
+		bProgress = MainMenusDecodeProgress(szValue);
 	}
 	else
 	{
@@ -2773,11 +3184,19 @@ BOOL __stdcall MainMenusOnCinematics(_PARAMS *ptMsg)
 		sprintf(szValue, "%d.%d.%d.%d", 216, 148, 246, 34);
 		StormSRegSaveString("Diablo II", "Aux Battle.net", 0, szValue);
 	}
-	MainMenusCreateChild(44);
-	ptAct2 = MainMenusCreateChild(45);
-	ptAct3 = MainMenusCreateChild(46);
-	ptAct4 = MainMenusCreateChild(47);
-	ptEnd = MainMenusCreateChild(48);
+	if (FogIsExpansion())
+	{
+		MainMenusCinematicsExpansion(bProgress);
+		return TRUE;
+	}
+	MainMenusCreateChild(49);
+	ptTitle = MainMenusCreateChild(50);
+	D2WinTextBoxAddLineUnicode(ptTitle, (DWORD)D2LangStrGetStringByIndex(5114));
+	MainMenusCreateChild(51);
+	ptAct2 = MainMenusCreateChild(52);
+	ptAct3 = MainMenusCreateChild(53);
+	ptAct4 = MainMenusCreateChild(54);
+	ptEnd = MainMenusCreateChild(55);
 	switch (bProgress)
 	{
 	default:
@@ -2791,7 +3210,7 @@ BOOL __stdcall MainMenusOnCinematics(_PARAMS *ptMsg)
 	case 5:
 		break;
 	}
-	MainMenusCreateChild(49);
+	MainMenusCreateChild(56);
 	return TRUE;
 }
 
@@ -2854,38 +3273,91 @@ static void __fastcall MainMenusPlayFilm(_PARAMS *ptMsg, const char *pszFormat)
 
 BOOL __stdcall MainMenusOnFilmIntro(_PARAMS *ptMsg)
 {
+	D2WinArchiveCloseDiscs();
+	if (!D2WinArchiveOpenCinematicsDisc(MainMenusAskCinematicsDisc, FALSE, FALSE))
+	{
+		D2WinArchiveCloseDiscs();
+		D2WinArchiveOpenPlayDisc(MainMenusAskPlayDisc, MainMenusAskExpansionDisc, FALSE, gptParams);
+		return FALSE;
+	}
 	MainMenusPlayFilm(ptMsg, "%s\\video\\%s\\d2intro%s.bik");
 	return TRUE;
 }
 
 BOOL __stdcall MainMenusOnFilmActTwoStart(_PARAMS *ptMsg)
 {
+	D2WinArchiveCloseDiscs();
+	if (!D2WinArchiveOpenCinematicsDisc(MainMenusAskCinematicsDisc, FALSE, FALSE))
+	{
+		D2WinArchiveCloseDiscs();
+		D2WinArchiveOpenPlayDisc(MainMenusAskPlayDisc, MainMenusAskExpansionDisc, FALSE, gptParams);
+		return FALSE;
+	}
 	MainMenusPlayFilm(ptMsg, "%s\\video\\%s\\Act02start%s.bik");
 	return TRUE;
 }
 
 BOOL __stdcall MainMenusOnFilmActThreeStart(_PARAMS *ptMsg)
 {
+	D2WinArchiveCloseDiscs();
+	if (!D2WinArchiveOpenCinematicsDisc(MainMenusAskCinematicsDisc, FALSE, FALSE))
+	{
+		D2WinArchiveCloseDiscs();
+		D2WinArchiveOpenPlayDisc(MainMenusAskPlayDisc, MainMenusAskExpansionDisc, FALSE, gptParams);
+		return FALSE;
+	}
 	MainMenusPlayFilm(ptMsg, "%s\\video\\%s\\Act03start%s.bik");
 	return TRUE;
 }
 
 BOOL __stdcall MainMenusOnFilmActFourStart(_PARAMS *ptMsg)
 {
+	D2WinArchiveCloseDiscs();
+	if (!D2WinArchiveOpenCinematicsDisc(MainMenusAskCinematicsDisc, FALSE, FALSE))
+	{
+		D2WinArchiveCloseDiscs();
+		D2WinArchiveOpenPlayDisc(MainMenusAskPlayDisc, MainMenusAskExpansionDisc, FALSE, gptParams);
+		return FALSE;
+	}
 	MainMenusPlayFilm(ptMsg, "%s\\video\\%s\\Act04start%s.bik");
 	return TRUE;
 }
 
 BOOL __stdcall MainMenusOnFilmEnd(_PARAMS *ptMsg)
 {
+	D2WinArchiveCloseDiscs();
+	if (!D2WinArchiveOpenCinematicsDisc(MainMenusAskCinematicsDisc, FALSE, FALSE))
+	{
+		D2WinArchiveCloseDiscs();
+		D2WinArchiveOpenPlayDisc(MainMenusAskPlayDisc, MainMenusAskExpansionDisc, FALSE, gptParams);
+		return FALSE;
+	}
 	MainMenusPlayFilm(ptMsg, "%s\\video\\%s\\Act04end%s.bik");
+	return TRUE;
+}
+
+BOOL __stdcall MainMenusOnFilmExpansionIntro(_PARAMS *ptMsg)
+{
+	D2WinArchiveCloseDiscs();
+	if (!D2WinArchiveOpenPlayDisc(MainMenusAskPlayDisc, MainMenusAskExpansionDisc, FALSE, gptParams))
+		D2WinArchiveOpenPlayDisc(MainMenusAskPlayDisc, MainMenusAskExpansionDisc, FALSE, gptParams);
+	MainMenusPlayFilm(ptMsg, "%s\\video\\%s\\D2x_Intro_%s.bik");
+	return TRUE;
+}
+
+BOOL __stdcall MainMenusOnFilmExpansionEnd(_PARAMS *ptMsg)
+{
+	D2WinArchiveCloseDiscs();
+	if (!D2WinArchiveOpenPlayDisc(MainMenusAskPlayDisc, MainMenusAskExpansionDisc, FALSE, gptParams))
+		D2WinArchiveOpenPlayDisc(MainMenusAskPlayDisc, MainMenusAskExpansionDisc, FALSE, gptParams);
+	MainMenusPlayFilm(ptMsg, "%s\\video\\%s\\D2x_Out_%s.bik");
 	return TRUE;
 }
 
 BOOL __stdcall MainMenusOnCinematicsCancel(_PARAMS *ptMsg)
 {
 	D2WinArchiveCloseDiscs();
-	D2WinArchiveOpenPlayDisc(MainMenusAskPlayDisc, FALSE);
+	D2WinArchiveOpenPlayDisc(MainMenusAskPlayDisc, MainMenusAskExpansionDisc, FALSE, gptParams);
 	if (D2SoundGetOptionsMusic())
 		D2SoundSmpMusicSetState(1);
 	MainMenusOpen();
@@ -2906,7 +3378,7 @@ BOOL __stdcall MainMenusOnCinematicsDiscOk(_PARAMS *ptMsg)
 
 BOOL __stdcall MainMenusOnDiscCancel(_PARAMS *ptMsg)
 {
-	MainMenusOpen();
+	MainMenusOnCinematics(ptMsg);
 	sgfDiscCancel = TRUE;
 	return TRUE;
 }
@@ -2923,14 +3395,14 @@ void __fastcall MainMenusCinematicsDiscBox(void)
 	D2WINCONTROL *ptChild;
 
 	MainMenusDestroyBoxChildren();
-	ptChild = MainMenusCreateBoxChild(142);
-	D2WinSetInputChild(ptChild);
+	ptChild = MainMenusCreateBoxChild(207);
+	D2WinSetInputChild(ptChild, TRUE);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(50);
+	ptChild = MainMenusCreateBoxChild(57);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(51);
+	ptChild = MainMenusCreateBoxChild(58);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(145);
+	ptChild = MainMenusCreateBoxChild(210);
 	D2WinChildSetOnTop(ptChild, TRUE);
 	D2WinTextBoxAddColorLineUnicode(ptChild, D2LangStrGetStringByIndex(5168), 0, 0);
 	D2WinTextBoxAddColorLineUnicode(ptChild, D2LangStrGetStringByIndex(5170), 0, 0);
@@ -2941,37 +3413,15 @@ void __fastcall MainMenusPlayDiscBox(void)
 	D2WINCONTROL *ptChild;
 
 	MainMenusDestroyBoxChildren();
-	ptChild = MainMenusCreateBoxChild(146);
-	D2WinSetInputChild(ptChild);
+	ptChild = MainMenusCreateBoxChild(215);
+	D2WinSetInputChild(ptChild, TRUE);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(52);
+	ptChild = MainMenusCreateBoxChild(59);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(145);
-	D2WinChildSetOnTop(ptChild, TRUE);
-	D2WinTextBoxAddColorLineUnicode(ptChild, D2LangStrGetStringByIndex(5168), 0, 0);
-	D2WinTextBoxAddColorLineUnicode(ptChild, D2LangStrGetStringByIndex(5169), 0, 0);
-}
-
-BOOL __cdecl MainMenusAskPlayDisc(void)
-{
-	D2WINCONTROL *ptChild;
-
-	MainMenusDestroyBoxChildren();
-	ptChild = MainMenusCreateBoxChild(146);
-	D2WinSetInputChild(ptChild);
-	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(52);
-	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(145);
+	ptChild = MainMenusCreateBoxChild(210);
 	D2WinChildSetOnTop(ptChild, TRUE);
 	D2WinTextBoxAddColorLineUnicode(ptChild, D2LangStrGetStringByIndex(5168), 0, 0);
 	D2WinTextBoxAddColorLineUnicode(ptChild, D2LangStrGetStringByIndex(5169), 0, 0);
-	sgfDiscCancel = FALSE;
-	sgfDiscOk = FALSE;
-	sgpfnDiscOpen = (DWORD)D2WinArchiveOpenPlayDiscRaw;
-	D2WinLoop(MainMenusDiscLoop);
-	MainMenusDestroyBoxChildren();
-	return sgfDiscOk;
 }
 
 BOOL __cdecl MainMenusAskCinematicsDisc(void)
@@ -2979,20 +3429,21 @@ BOOL __cdecl MainMenusAskCinematicsDisc(void)
 	D2WINCONTROL *ptChild;
 
 	MainMenusDestroyBoxChildren();
-	ptChild = MainMenusCreateBoxChild(142);
-	D2WinSetInputChild(ptChild);
+	ptChild = MainMenusCreateBoxChild(207);
+	D2WinSetInputChild(ptChild, TRUE);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(50);
+	ptChild = MainMenusCreateBoxChild(57);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(51);
+	ptChild = MainMenusCreateBoxChild(58);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(145);
+	ptChild = MainMenusCreateBoxChild(210);
 	D2WinChildSetOnTop(ptChild, TRUE);
 	D2WinTextBoxAddColorLineUnicode(ptChild, D2LangStrGetStringByIndex(5168), 0, 0);
 	D2WinTextBoxAddColorLineUnicode(ptChild, D2LangStrGetStringByIndex(5170), 0, 0);
 	sgfDiscCancel = FALSE;
 	sgfDiscOk = FALSE;
-	sgpfnDiscOpen = (DWORD)D2WinArchiveOpenCinematicsDiscRaw;
+	sgpfnCinematicsDiscOpen = (DWORD)D2WinArchiveOpenCinematicsDiscRaw;
+	sgfDiscCinematics = TRUE;
 	D2WinLoop(MainMenusDiscLoop);
 	MainMenusDestroyBoxChildren();
 	return sgfDiscOk;
@@ -3022,12 +3473,12 @@ BOOL __stdcall MainMenusOnGateway(_PARAMS *ptMsg)
 	int i;
 
 	MainMenusBackground();
-	MainMenusCreateChild(53);
-	D2WinTextBoxAddLineUnicode(MainMenusCreateChild(54), D2LangStrGetStringByIndex(10044));
-	D2WinTextBoxAddLineUnicode(MainMenusCreateChild(55), D2LangStrGetStringByIndex(10045));
-	sgptGatewayList = MainMenusCreateChild(56);
-	MainMenusCreateChild(57);
-	MainMenusCreateChild(58);
+	MainMenusCreateChild(70);
+	D2WinTextBoxAddLineUnicode(MainMenusCreateChild(71), D2LangStrGetStringByIndex(10852));
+	D2WinTextBoxAddLineUnicode(MainMenusCreateChild(72), D2LangStrGetStringByIndex(10853));
+	sgptGatewayList = MainMenusCreateChild(73);
+	MainMenusCreateChild(74);
+	MainMenusCreateChild(75);
 	ptGateways = gptComInt->pfnGetGateways();
 	nCurrent = ptGateways->nCurrent;
 	for (i = 1; i <= ptGateways->nCount; i++)
@@ -3058,11 +3509,11 @@ BOOL __fastcall MainMenusIsDoubleClick(_PARAMS *ptMsg)
 	if ((int)(dwNow - sgdwLastClick) > 300)
 		fDouble = FALSE;
 	GetCursorPos(&tCursor);
-	if (abs(tCursor.y - sgnLastClickY) + abs(tCursor.x - sgnLastClickX) > 4)
+	if (abs(tCursor.y - sgtLastClick.y) + abs(tCursor.x - sgtLastClick.x) > 4)
 		fDouble = FALSE;
 	sgdwLastClick = dwNow;
-	sgnLastClickX = tCursor.x;
-	sgnLastClickY = tCursor.y;
+	sgtLastClick.x = tCursor.x;
+	sgtLastClick.y = tCursor.y;
 	return fDouble;
 }
 
@@ -3126,7 +3577,7 @@ static void __fastcall MainMenusShowGateway(void)
 	Unicode wszName[256];
 	Unicode::toUnicode(wszName, szName, 256);
 	Unicode wszFormat[256];
-	Unicode::strcpy(wszFormat, (const Unicode *)D2LangStrGetStringByIndex(10038));
+	Unicode::strcpy(wszFormat, (const Unicode *)D2LangStrGetStringByIndex(10846));
 	Unicode wszText[256];
 	memset(wszText, 0, 256);
 	Unicode::sprintf(256, wszText, wszFormat, wszName);
@@ -3145,10 +3596,15 @@ BOOL __stdcall MainMenusOnExit(_PARAMS *ptMsg)
 
 BOOL __stdcall MainMenusOnHostGame(_PARAMS *ptMsg)
 {
-	gptParams->dwGameType = 6;
+	gptParams->dwGameType = 8;
 	strcpy(gptParams->szServerIp, FogSafesockGetLocalAddress());
 	geMode = LAUNCHMODE_TCPIP;
 	gptParams->dwGameFlags = 4;
+	if (!MainMenusAnySave())
+	{
+		MainMenusOpenClassSelect();
+		return TRUE;
+	}
 	D2SoundFastFadeAll();
 	MainMenusClear();
 	CharSelOpen();
@@ -3161,10 +3617,10 @@ static void __fastcall MainMenusJoinAnswer(const BYTE *pbMessage, int nSize)
 		return;
 	switch (pbMessage[0])
 	{
-	case 151:
+	case 167:
 		sgfJoined = TRUE;
 		break;
-	case 152:
+	case 168:
 		sgfJoined = FALSE;
 		break;
 	}
@@ -3178,17 +3634,17 @@ BOOL __stdcall MainMenusJoinLoop(DWORD dwArg)
 	{
 		switch (abMessage[0])
 		{
-		case 151:
+		case 167:
 			sgfJoined = TRUE;
 			D2WinQuitLoop();
 			return TRUE;
-		case 152:
+		case 168:
 			sgfJoined = FALSE;
 			break;
 
 		}
 	}
-	if (sgfJoined || sgfWaitCancelled)
+	if (sgfJoined || MainMenusWaitCancelled())
 		D2WinQuitLoop();
 	return TRUE;
 }
@@ -3205,25 +3661,25 @@ BOOL __stdcall MainMenusOnJoinGame(_PARAMS *ptMsg)
 
 	MainMenusLoadPalette(gszPaletteSkyDat, gszPaletteSkyPl2);
 	D2WinDestroyChild(&sgptTcpIpTimer);
-	ptChild = MainMenusCreateBoxChild(195);
-	D2WinSetInputChild(ptChild);
-	MainMenusCreateBoxChild(194);
-	ptChild = MainMenusCreateBoxChild(192);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(10028));
-	sgptJoinEdit = MainMenusCreateBoxChild(193);
+	ptChild = MainMenusCreateBoxChild(264);
+	D2WinSetInputChild(ptChild, FALSE);
+	MainMenusCreateBoxChild(263);
+	ptChild = MainMenusCreateBoxChild(261);
+	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(10836));
+	sgptJoinEdit = MainMenusCreateBoxChild(262);
 	D2WinEditBoxSetStringUTF(sgptJoinEdit, sgszJoinAddress);
 	D2WinSetKeyFocus(sgptJoinEdit);
 	D2WinEditBoxSelectAll(sgptJoinEdit);
-	ptChild = MainMenusCreateBoxChild(196);
+	ptChild = MainMenusCreateBoxChild(265);
 	D2WinSetEscapeButton(ptChild);
-	MainMenusCreateBoxChild(197);
+	MainMenusCreateBoxChild(266);
 	return TRUE;
 }
 
 BOOL __stdcall MainMenusOnJoinCancel(_PARAMS *ptMsg)
 {
 	MainMenusDestroyBoxChildren();
-	sgptTcpIpTimer = MainMenusCreateChild(191);
+	sgptTcpIpTimer = MainMenusCreateChild(260);
 	D2WinTimerDisableKey(sgptTcpIpTimer);
 	D2WinTimerSetPeriodic(sgptTcpIpTimer);
 	return TRUE;
@@ -3305,7 +3761,7 @@ BOOL __stdcall MainMenusOnJoinOk(_PARAMS *ptMsg)
 	if (sgfWaitCancelled)
 		return TRUE;
 	geMode = LAUNCHMODE_TCPIP;
-	gptParams->dwGameType = 7;
+	gptParams->dwGameType = 9;
 	gptParams->wJoinId = 1;
 	MainMenusToCharSel();
 	return TRUE;
@@ -3336,33 +3792,42 @@ BOOL __fastcall MainMenusEnterRealm(const char *pszName, const char *pszRealm)
 	return TRUE;
 }
 
-static void __fastcall MainMenusSetClass(BYTE bClass)
+BOOL __fastcall MainMenusUpgradeCharacter(const char *pszName, const char *pszRealm)
 {
-	gptParams->bClass = bClass;
-	gptParams->bAmazon = 0;
-	gptParams->bBarbarian = 0;
-	gptParams->bNecromancer = 0;
-	gptParams->bPaladin = 0;
-	gptParams->bSorceress = 0;
-	if (bClass == LAUNCHCLASS_AMAZON)
-		gptParams->bAmazon = 1;
-	else if (bClass == LAUNCHCLASS_BARBARIAN)
-		gptParams->bBarbarian = 1;
-	else if (bClass == LAUNCHCLASS_NECROMANCER)
-		gptParams->bNecromancer = 1;
-	else if (bClass == LAUNCHCLASS_PALADIN)
-		gptParams->bPaladin = 1;
-	else if (bClass == LAUNCHCLASS_SORCERESS)
-		gptParams->bSorceress = 1;
+	int nState;
+
+	if (!D2MCPClientD2MCPIsConnected())
+	{
+		nState = MainMenusConnectRealm(pszRealm, FALSE);
+		if (nState > 0 && nState <= 2)
+		{
+			D2MCPClientD2MCPClose();
+			return FALSE;
+		}
+	}
+	MainMenusWaitBox();
+	D2MCPClientToMCPSendUpgradeCharacter(pszName);
+	D2WinLoop(MainMenusMcpLoopUpgradeCharacter);
+	return D2MCPClientD2MCPGetStatus() == 0;
 }
 
 static void __fastcall MainMenusErrorBox(int nString, PFNLAUNCHPENDING pfnAfter);
+
+static void __fastcall MainMenusOkBoxSmallFont(const WORD *pwszText, PFNLAUNCHPENDING pfnAfter)
+{
+	DWORD dwFont;
+
+	dwFont = sgatControls[217].field_28;
+	sgatControls[217].field_28 = (DWORD)&sgatFontDesc[3];
+	MainMenusOkBox(pwszText, pfnAfter);
+	sgatControls[217].field_28 = dwFont;
+}
 
 BOOL __fastcall MainMenusStart(const char *pszName, WORD wFlags, BYTE bClass, const char *pszRealm)
 {
 	int nString;
 	BOOL fRealm;
-	const WORD *pwszText;
+	DWORD dwStatus;
 
 	fRealm = (BOOL)(pszRealm[0] != '\0');
 	strcpy((char *)gptParams->szName, (const char *)pszName);
@@ -3388,6 +3853,8 @@ BOOL __fastcall MainMenusStart(const char *pszName, WORD wFlags, BYTE bClass, co
 		gptParams->dwGameFlags = 4;
 		if ((wFlags & 4) != 0)
 			gptParams->dwGameFlags = 2052;
+		if ((gptParams->wCharFlags & 32) != 0)
+			gptParams->dwGameFlags |= 1048576;
 		D2WinQuitLoop();
 		return TRUE;
 	}
@@ -3398,6 +3865,8 @@ BOOL __fastcall MainMenusStart(const char *pszName, WORD wFlags, BYTE bClass, co
 		gptParams->dwGameFlags = 4;
 		if ((wFlags & 4) != 0)
 			gptParams->dwGameFlags = 2052;
+		if ((gptParams->wCharFlags & 32) != 0)
+			gptParams->dwGameFlags |= 1048576;
 		D2WinQuitLoop();
 		return TRUE;
 	}
@@ -3408,7 +3877,7 @@ BOOL __fastcall MainMenusStart(const char *pszName, WORD wFlags, BYTE bClass, co
 		case 1:
 			return FALSE;
 		case 2:
-			MainMenusCancelBox(pwszText = (const WORD *)D2LangStrGetStringByIndex(5211), MainMenusToCharSel, TRUE);
+			MainMenusFailBox((const WORD *)D2LangStrGetStringByIndex(5211), MainMenusToCharSel);
 			return TRUE;
 		}
 		if (D2MCPClientD2MCPGetStatus())
@@ -3426,16 +3895,29 @@ BOOL __fastcall MainMenusStart(const char *pszName, WORD wFlags, BYTE bClass, co
 				nString = 5211;
 				break;
 			}
-			MainMenusCancelBox(pwszText = (const WORD *)D2LangStrGetStringByIndex(nString), MainMenusToCharSel, TRUE);
+			MainMenusFailBox((const WORD *)D2LangStrGetStringByIndex(nString), MainMenusToCharSel);
 			return TRUE;
 		}
 		D2MCPClientToMCPSelectCharacter((const char *)gptParams->szName);
 		MainMenusWaitBox();
 		D2WinLoop(MainMenusMcpLoopSelectCharacter);
-		if (D2MCPClientD2MCPGetStatus() == 70 || D2MCPClientD2MCPIsConnected() == FALSE)
+		dwStatus = D2MCPClientD2MCPGetStatus();
+		if (dwStatus == 70 || D2MCPClientD2MCPIsConnected() == FALSE)
 		{
 			MainMenusDestroyBoxChildren();
-			MainMenusErrorBox(5133, MainMenusToCharSel);
+			MainMenusFailBox((const WORD *)D2LangStrGetStringByIndex(5133), MainMenusToCharSel);
+			return FALSE;
+		}
+		if (dwStatus == 123)
+		{
+			FogErrorManagerLog("Character '%s' expired", gptParams->szName);
+			Unicode awszText[128];
+			Unicode awszName[128];
+			Unicode::win2Unicode(awszName, gptParams->szName, 128);
+			D2MCPClientD2MCPClose();
+			Unicode::sprintf(128, awszText, (const Unicode *)D2LangStrGetStringByIndex(10074), awszName);
+			MainMenusDestroyBoxChildren();
+			MainMenusOkBoxSmallFont((const WORD *)awszText, MainMenusToCharSel);
 			return FALSE;
 		}
 		if (MainMenusWaitCancelled() != FALSE)
@@ -3457,6 +3939,8 @@ BOOL __fastcall MainMenusStart(const char *pszName, WORD wFlags, BYTE bClass, co
 		gptParams->dwGameFlags = 4;
 		if ((wFlags & 4) != 0)
 			gptParams->dwGameFlags = 2052;
+		if ((gptParams->wCharFlags & 32) != 0)
+			gptParams->dwGameFlags |= 1048576;
 	}
 	sgnResult = 3;
 	MainMenusWaitBox();
@@ -3528,6 +4012,32 @@ static BOOL __fastcall MainMenusSaveExists(void)
 	return FALSE;
 }
 
+void __fastcall MainMenusSetClass(BYTE bClass)
+{
+	gptParams->bClass = bClass;
+	gptParams->bAmazon = 0;
+	gptParams->bBarbarian = 0;
+	gptParams->bNecromancer = 0;
+	gptParams->bPaladin = 0;
+	gptParams->bSorceress = 0;
+	gptParams->field_085[0] = 0;
+	gptParams->field_085[1] = 0;
+	if (bClass == LAUNCHCLASS_AMAZON)
+		gptParams->bAmazon = 1;
+	else if (bClass == LAUNCHCLASS_BARBARIAN)
+		gptParams->bBarbarian = 1;
+	else if (bClass == LAUNCHCLASS_NECROMANCER)
+		gptParams->bNecromancer = 1;
+	else if (bClass == LAUNCHCLASS_PALADIN)
+		gptParams->bPaladin = 1;
+	else if (bClass == LAUNCHCLASS_SORCERESS)
+		gptParams->bSorceress = 1;
+	else if (bClass == LAUNCHCLASS_DRUID)
+		gptParams->field_085[0] = 1;
+	else if (bClass == LAUNCHCLASS_ASSASSIN)
+		gptParams->field_085[1] = 1;
+}
+
 static void __fastcall MainMenusNewChar(void)
 {
 	char szName[256];
@@ -3542,6 +4052,8 @@ static void __fastcall MainMenusNewChar(void)
 	(void)D2LangUnicodetoUtf(szName, dwEdit, 256);
 	sprintf(gptParams->szName, "%s", szName);
 	gptParams->szCharRealm[0] = 0;
+	if ((gptParams->wCharFlags & 32) != 0)
+		sgfNewExpansionChar = TRUE;
 	if (gptParams->wCharFlags & 4)
 	{
 		MainMenusOpenHardcore();
@@ -3558,6 +4070,8 @@ static void __fastcall MainMenusNewChar(void)
 		gptParams->dwGameFlags = 4;
 		if (gptParams->wCharFlags & 4)
 			gptParams->dwGameFlags = 2052;
+		if ((gptParams->wCharFlags & 32) != 0)
+			gptParams->dwGameFlags |= 1048576;
 		D2WinQuitLoop();
 		return;
 	}
@@ -3572,6 +4086,8 @@ static void __fastcall MainMenusNewChar(void)
 		gptParams->dwGameFlags = 4;
 		if (gptParams->wCharFlags & 4)
 			gptParams->dwGameFlags = 2052;
+		if ((gptParams->wCharFlags & 32) != 0)
+			gptParams->dwGameFlags |= 1048576;
 		D2WinQuitLoop();
 		return;
 	}
@@ -3589,6 +4105,8 @@ static void __fastcall MainMenusNewChar(void)
 		gptParams->dwGameFlags = 4;
 		if (gptParams->wCharFlags & 4)
 			gptParams->dwGameFlags = 2052;
+		if ((gptParams->wCharFlags & 32) != 0)
+			gptParams->dwGameFlags |= 1048576;
 		D2WinQuitLoop();
 		return;
 	}
@@ -3630,7 +4148,6 @@ void __fastcall MainMenusCreateOnRealm(void)
 {
 	char szName[80];
 	int nState;
-	const WORD *pwszText;
 
 	nState = MainMenusConnectRealm(CharSelGetRealm(), FALSE);
 	if (nState > 0 && nState <= 2)
@@ -3644,18 +4161,18 @@ void __fastcall MainMenusCreateOnRealm(void)
 		switch (D2MCPClientD2MCPGetStatus())
 		{
 		case 2:
-			MainMenusCancelBox(pwszText = (const WORD *)D2LangOrdinal10004(5211), MainMenusToCharSel, TRUE);
+			MainMenusFailBox((const WORD *)D2LangStrGetStringByIndex(5211), MainMenusToCharSel);
 			break;
 		case 71:
-			MainMenusCancelBox(pwszText = (const WORD *)D2LangOrdinal10004(5212), MainMenusToCharSel, TRUE);
+			MainMenusFailBox((const WORD *)D2LangStrGetStringByIndex(5212), MainMenusToCharSel);
 			break;
 		case 10:
 		case 11:
 		case 12:
-			MainMenusCancelBox(pwszText = (const WORD *)D2LangOrdinal10004(5213), MainMenusOpenClassSelect, TRUE);
+			MainMenusFailBox((const WORD *)D2LangStrGetStringByIndex(5213), MainMenusOpenClassSelect);
 			break;
 		default:
-			MainMenusCancelBox(pwszText = (const WORD *)D2LangOrdinal10004(5212), MainMenusToCharSel, TRUE);
+			MainMenusFailBox((const WORD *)D2LangStrGetStringByIndex(5212), MainMenusToCharSel);
 			break;
 		}
 		return;
@@ -3667,7 +4184,7 @@ void __fastcall MainMenusCreateOnRealm(void)
 		D2MCPClientToMCPCreateCharacter(gptParams->szName, gptParams->bClass, gptParams->wCharFlags);
 		MainMenusWaitBox();
 		D2WinLoop(MainMenusMcpLoopCreateCharacter);
-		if (sgfWaitCancelled)
+		if (MainMenusWaitCancelled())
 		{
 			MainMenusDestroyBoxChildren();
 			return;
@@ -3689,7 +4206,7 @@ void __fastcall MainMenusCreateOnRealm(void)
 			Unicode awszText[128];
 			Unicode awszName[128];
 			Unicode::win2Unicode(awszName, gptParams->szName, 128);
-			Unicode::sprintf(128, awszText, (const Unicode *)D2LangOrdinal10004(10048), awszName);
+			Unicode::sprintf(128, awszText, (const Unicode *)D2LangStrGetStringByIndex(10856), awszName);
 			MainMenusCancelBox((const WORD *)awszText, MainMenusOpenClassSelect, TRUE);
 			return;
 			}
@@ -3698,9 +4215,9 @@ void __fastcall MainMenusCreateOnRealm(void)
 			FogErrorManagerLog("Error from MCP trying to create '%s' (err=%d)", gptParams->szName, D2MCPClientD2MCPGetStatus());
 			D2MCPClientD2MCPClose();
 			Unicode awszText[255];
-			Unicode::strcpy(awszText, (const Unicode *)D2LangOrdinal10004(5214));
+			Unicode::strcpy(awszText, (const Unicode *)D2LangStrGetStringByIndex(5214));
 			Unicode awszText2[255];
-			Unicode::strcpy(awszText2, (const Unicode *)D2LangOrdinal10004(5215));
+			Unicode::strcpy(awszText2, (const Unicode *)D2LangStrGetStringByIndex(5215));
 			sprintf(szName, "%s", gptParams->szName);
 			Unicode::toUnicode(awszName, szName, 100);
 			Unicode::strcat(awszText, awszName);
@@ -3751,7 +4268,6 @@ BOOL __stdcall MainMenusOnNewAccount(_PARAMS *ptMsg)
 	if (!(dwFree * dwBytes * dwSectors >= 5000)) {
 		MainMenusOkBox((const WORD *)D2LangStrGetStringByIndex(5149), MainMenusToCharSel);
 		return TRUE; }
-	sgfTermsForNewAccount = TRUE;
 	return MainMenusOpenTerms();
 }
 
@@ -3762,31 +4278,34 @@ void __fastcall MainMenusOpenChangePassword(void)
 
 	Unicode::unicode2Win(BNET_ACCOUNT(gptParams), D2WinEditBoxGetString(sgptLoginAccount), 256);
 	MainMenusBackground();
-	MainMenusCreateChild(16);
-	MainMenusCreateChild(17);
-	MainMenusCreateChild(19);
-	MainMenusCreateChild(20);
-	ptChild = MainMenusCreateChild(21);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5224));
-	ptChild = MainMenusCreateChild(22);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(10041));
-	ptChild = MainMenusCreateChild(24);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(10042));
-	ptChild = MainMenusCreateChild(25);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(10043));
+	MainMenusCreateChild(21);
+	MainMenusCreateChild(22);
+	MainMenusCreateChild(24);
+	MainMenusCreateChild(25);
 	ptChild = MainMenusCreateChild(26);
-	D2WinTextBoxAddColorLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(10040), 0, 0);
-	sgptLoginAccount = MainMenusCreateChild(71);
+	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5224));
+	ptChild = MainMenusCreateChild(27);
+	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(10849));
+	ptChild = MainMenusCreateChild(29);
+	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(10850));
+	ptChild = MainMenusCreateChild(30);
+	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(10851));
+	if (FogIsExpansion())
+		ptChild = MainMenusCreateChild(33);
+	else
+		ptChild = MainMenusCreateChild(31);
+	D2WinTextBoxAddColorLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(10848), 0, 0);
+	sgptLoginAccount = MainMenusCreateChild(88);
 	pszAccount = BNET_ACCOUNT(gptParams);
 	D2WinEditBoxSetKeyProc(sgptLoginAccount, MainMenusNewAccountFilter);
 	D2WinEditBoxSetMaxLength(sgptLoginAccount, 16);
 	D2WinEditBoxSetStringUTF(sgptLoginAccount, pszAccount);
-	sgptLoginPassword = MainMenusCreateChild(72);
+	sgptLoginPassword = MainMenusCreateChild(89);
 	D2WinEditBoxSetKeyProc(sgptLoginPassword, MainMenusPasswordFilter);
 	D2WinEditBoxSetMaxLength(sgptLoginPassword, 13);
-	sgptLoginNewPassword = MainMenusCreateChild(73);
+	sgptLoginNewPassword = MainMenusCreateChild(90);
 	D2WinEditBoxSetMaxLength(sgptLoginNewPassword, 13);
-	sgptLoginPasswordAgain = MainMenusCreateChild(74);
+	sgptLoginPasswordAgain = MainMenusCreateChild(91);
 	D2WinEditBoxSetMaxLength(sgptLoginPasswordAgain, 13);
 	if (*pszAccount)
 		D2WinSetKeyFocus(sgptLoginPassword);
@@ -3796,8 +4315,8 @@ void __fastcall MainMenusOpenChangePassword(void)
 	D2WinEditBoxSetTabNext(sgptLoginPassword, sgptLoginNewPassword);
 	D2WinEditBoxSetTabNext(sgptLoginNewPassword, sgptLoginPasswordAgain);
 	D2WinEditBoxSetTabNext(sgptLoginPasswordAgain, sgptLoginAccount);
-	MainMenusCreateChild(75);
-	MainMenusCreateChild(76);
+	MainMenusCreateChild(92);
+	MainMenusCreateChild(93);
 }
 
 static void __fastcall MainMenusErrorBox(int nString, PFNLAUNCHPENDING pfnAfter)
@@ -3863,14 +4382,6 @@ BOOL __stdcall MainMenusOnLogin(_PARAMS *ptMsg)
 	return TRUE;
 }
 
-BOOL __stdcall MainMenusOnLoginTerms(_PARAMS *ptMsg)
-{
-	if (!D2WinChildGetEnabled(sgptLoginTerms))
-		return FALSE;
-	sgfTermsForNewAccount = FALSE;
-	return MainMenusOpenTerms();
-}
-
 BOOL __stdcall MainMenusOnLoginExit(_PARAMS *ptMsg)
 {
 	MainMenusOpen();
@@ -3885,7 +4396,10 @@ BOOL __stdcall MainMenusOnNewAccountOk(_PARAMS *ptMsg)
 	int nLength;
 
 	if (!ptMsg)
-		return MainMenusOnTermsDecline(ptMsg);
+	{
+		MainMenusOpenLogin();
+		return TRUE;
+	}
 	pwszAccount = D2WinEditBoxGetString(sgptLoginAccount);
 	pwszPassword = D2WinEditBoxGetString(sgptLoginPassword);
 	pwszAgain = D2WinEditBoxGetString(sgptLoginPasswordAgain);
@@ -3901,16 +4415,6 @@ BOOL __stdcall MainMenusOnNewAccountOk(_PARAMS *ptMsg)
 	MainMenusAccountConfirm();
 	return TRUE;
 
-}
-
-BOOL __stdcall MainMenusOnTermsDecline(_PARAMS *ptMsg)
-{
-	if (sgfTermsForNewAccount == FALSE)
-		MainMenusOpen();
-	else
-		MainMenusOpenLogin();
-	sgfTermsForNewAccount = TRUE;
-	return TRUE;
 }
 
 BOOL __stdcall MainMenusOnChangePassword(_PARAMS *ptMsg)
@@ -4038,7 +4542,7 @@ int __fastcall MainMenusConnectRealm(const char *pszRealm, BOOL fAsync)
 
 BOOL __stdcall MainMenusRealmLoop(DWORD dwArg)
 {
-	if (sgfWaitCancelled)
+	if (MainMenusWaitCancelled())
 	{
 		sgfRealmFailed = TRUE;
 		D2WinQuitLoop();
@@ -4097,22 +4601,22 @@ static void __fastcall MainMenusAccountConfirm(void)
 	int nSpacing;
 
 	MainMenusSkyStill();
-	MainMenusCreateBoxChild(59);
-	MainMenusCreateBoxChild(81);
-	MainMenusCreateBoxChild(82);
-	ptChild = MainMenusCreateBoxChild(77);
+	MainMenusCreateBoxChild(76);
+	MainMenusCreateBoxChild(98);
+	MainMenusCreateBoxChild(99);
+	ptChild = MainMenusCreateBoxChild(94);
 	D2WinTextBoxAddColorLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5227), 0, 0);
-	ptChild = MainMenusCreateBoxChild(78);
+	ptChild = MainMenusCreateBoxChild(95);
 	eFont = D2WinFontSet(5);
 	nHeight = D2WinFontGetHeight();
 	D2WinFontSet(eFont);
 	D2WinTextBoxAddColorLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5228), 0, 0);
 	nSpacing = -nHeight / 10;
 	D2WinTextBoxSetLineSpacing(ptChild, nSpacing, 0);
-	ptChild = MainMenusCreateBoxChild(79);
+	ptChild = MainMenusCreateBoxChild(96);
 	D2WinTextBoxAddColorLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5229), 0, 0);
 	D2WinTextBoxSetLineSpacing(ptChild, nSpacing, 0);
-	ptChild = MainMenusCreateBoxChild(80);
+	ptChild = MainMenusCreateBoxChild(97);
 	D2WinTextBoxAddColorLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5230), 0, 0);
 }
 
@@ -4124,7 +4628,10 @@ void __fastcall MainMenusLoadClassCels(void)
 		return;
 	wsprintfA(szPath, "%s\\ui\\FrontEnd\\MediumSelButtonBlank", "DATA\\GLOBAL");
 	sghCel1002de00 = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
-	wsprintfA(szPath, "%s\\ui\\FrontEnd\\CharacterCreate", "DATA\\GLOBAL");
+	if (FogIsExpansion())
+		wsprintfA(szPath, "%s\\ui\\FrontEnd\\charactercreationscreenEXP", "DATA\\GLOBAL");
+	else
+		wsprintfA(szPath, "%s\\ui\\FrontEnd\\CharacterCreate", "DATA\\GLOBAL");
 	sghCel1002ddec = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
 	wsprintfA(szPath, "%s\\ui\\FrontEnd\\fire", "DATA\\GLOBAL");
 	sghCel1002ddf0 = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
@@ -4132,6 +4639,31 @@ void __fastcall MainMenusLoadClassCels(void)
 	sghCel1002de54 = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
 	wsprintfA(szPath, "%s\\ui\\FrontEnd\\clickbox", "DATA\\GLOBAL");
 	sghCel1002de58 = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
+	if (FogIsExpansion())
+	{
+		wsprintfA(szPath, "%s\\ui\\FrontEnd\\joingameclickboxgrey", "DATA\\GLOBAL");
+		sghCelExpansionBox = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
+		wsprintfA(szPath, "%s\\ui\\FrontEnd\\assassin\\asnu1", "DATA\\GLOBAL");
+		sgahCelAssassin[0] = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
+		wsprintfA(szPath, "%s\\ui\\FrontEnd\\assassin\\asnu2", "DATA\\GLOBAL");
+		sgahCelAssassin[1] = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
+		wsprintfA(szPath, "%s\\ui\\FrontEnd\\assassin\\asfw", "DATA\\GLOBAL");
+		sgahCelAssassin[2] = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
+		wsprintfA(szPath, "%s\\ui\\FrontEnd\\assassin\\asnu3", "DATA\\GLOBAL");
+		sgahCelAssassin[3] = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
+		wsprintfA(szPath, "%s\\ui\\FrontEnd\\assassin\\asbw", "DATA\\GLOBAL");
+		sgahCelAssassin[4] = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
+		wsprintfA(szPath, "%s\\ui\\FrontEnd\\druid\\dznu1", "DATA\\GLOBAL");
+		sgahCelDruid[0] = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
+		wsprintfA(szPath, "%s\\ui\\FrontEnd\\druid\\dznu2", "DATA\\GLOBAL");
+		sgahCelDruid[1] = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
+		wsprintfA(szPath, "%s\\ui\\FrontEnd\\druid\\dzfw", "DATA\\GLOBAL");
+		sgahCelDruid[2] = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
+		wsprintfA(szPath, "%s\\ui\\FrontEnd\\druid\\dznu3", "DATA\\GLOBAL");
+		sgahCelDruid[3] = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
+		wsprintfA(szPath, "%s\\ui\\FrontEnd\\druid\\dzbw", "DATA\\GLOBAL");
+		sgahCelDruid[4] = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
+	}
 	wsprintfA(szPath, "%s\\ui\\FrontEnd\\amazon\\amnu1", "DATA\\GLOBAL");
 	sgahCel1002de74[0] = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
 	wsprintfA(szPath, "%s\\ui\\FrontEnd\\amazon\\amnu2", "DATA\\GLOBAL");
@@ -4206,20 +4738,38 @@ BOOL __stdcall MainMenusOnDifficultyCancel(_PARAMS *ptMsg)
 	return TRUE;
 }
 
+void __fastcall MainMenusTextBox(const WORD *pwszText, PFNLAUNCHPENDING pfnAfter, BOOL fOk)
+{
+	D2WINCONTROL *ptBox;
+	D2WINCONTROL *ptButton;
+	D2WINCONTROL *ptText;
+
+	MainMenusDestroyBoxChildren();
+	ptBox = MainMenusCreateBoxChild(215);
+	D2WinSetInputChild(ptBox, TRUE);
+	ptButton = MainMenusCreateBoxChild(fOk != FALSE ? 218 : 216);
+	ptText = MainMenusCreateBoxChild(217);
+	D2WinChildSetOnTop(ptBox, TRUE);
+	D2WinChildSetOnTop(ptButton, TRUE);
+	D2WinChildSetOnTop(ptText, TRUE);
+	MainMenusSetBoxText(ptText, pwszText, 0, 0);
+	gpfnPending = pfnAfter;
+}
+
 void __fastcall MainMenusAdjustLayout(void)
 {
 	if (D2LangStrGetUseLanguage() == 9)
 	{
-		sgatControls[63].nY = 155;
-		sgatControls[21].nY = 334;
-		sgatControls[22].nY = 388;
-		sgatControls[23].nY = 442;
-		sgatControls[26].nY = 240;
-		sgatControls[27].nY = 326;
-		sgatControls[77].nY = 156;
-		sgatControls[134].nY = 526;
-		sgatControls[135].nY = 575;
-		sgatControls[183].nY = 70;
-		sgatControls[192].nY = 238;
+		sgatControls[80].nY = 155;
+		sgatControls[26].nY = 334;
+		sgatControls[27].nY = 388;
+		sgatControls[28].nY = 442;
+		sgatControls[31].nY = 240;
+		sgatControls[32].nY = 326;
+		sgatControls[94].nY = 156;
+		sgatControls[194].nY = 526;
+		sgatControls[195].nY = 575;
+		sgatControls[252].nY = 70;
+		sgatControls[261].nY = 238;
 	}
 }

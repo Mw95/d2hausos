@@ -51,10 +51,6 @@ DWORD __fastcall SafesockSetStormFilePointer(DWORD dwFile, DWORD dwDistance, DWO
 {
 	return StormSFileSetFilePointer(dwFile, dwDistance, dwDistanceHighOut, dwMethod);
 }
-void __stdcall FogNothing10179(void *pUnused)
-{
-}
-
 HANDLE __fastcall SafesockCreateFile(LPCSTR pszFileName, DWORD dwDesiredAccess, DWORD dwShareMode, LPSECURITY_ATTRIBUTES lpSecurityAttributes, DWORD dwCreationDisposition, DWORD dwFlagsAndAttributes, HANDLE hTemplateFile)
 {
 	return CreateFileA(pszFileName, dwDesiredAccess, dwShareMode, lpSecurityAttributes, dwCreationDisposition, dwFlagsAndAttributes, hTemplateFile);

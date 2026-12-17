@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\PATH\\AStar.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\PATH\\AStar.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
@@ -25,7 +25,7 @@ static const int sgcanAStarHashY[ASTAR_HASH_SIZE] =
 	53, 61, 103, 29, 52, 119, 46, 100, 3, 0, 126, 32, 81, 87, 9, 26, 14, 95, 113, 13, 54, 104, 82, 44, 72,
 	5, 78, 11, 39,
 };
-extern const int gnAStarUnused; const int gnAStarUnused = 0;
+
 #define ASTAR_HASH(tCoord)	\
 	((sgcanAStarHashX[(tCoord).wX & 127] + sgcanAStarHashY[(tCoord).wY & 127]) & 127)
 

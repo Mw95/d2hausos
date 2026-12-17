@@ -1,8 +1,10 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\PATH\\Step.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\PATH\\Step.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
 #include "FogImports.h"
+
+DWORD __stdcall PathCompute(PTPATH ptPath, HUNIT hUnit, BOOL fMayEnterTown);
 
 #define STEP_ARRAY_LENGTH	128
 #define PATH_MISSILE_MASK	262144
@@ -159,7 +161,7 @@ void __fastcall StepCalcVector(struct GAMECOORD tFrom, struct GAMECOORD tTo, int
 	if ((int)(dwYMax - dwYMin) != 0)
 	{
 		nIndex = (int)((dwXMax - dwXMin) * 127) / (int)(dwYMax - dwYMin);
-#line 341
+#line 344
 		D2ASSERT(nIndex < STEP_ARRAY_LENGTH);
 	}
 	else
@@ -326,12 +328,12 @@ DWORD __stdcall StepUnitRecalcPath(HUNIT ptUnit, DWORD dwHasTarget)
 			ptPath->tTargetCoord = ptPath->tEndCoord;
 		}
 
-		dwResult = D2CommonPathCompute(ptPath, ptUnit);
+		dwResult = PathCompute(ptPath, ptUnit, FALSE);
 		if (dwResult != 0)
 			return dwResult;
 		ptPath->eType = 15;
 	}
-	return D2CommonPathCompute(ptPath, ptUnit);
+	return PathCompute(ptPath, ptUnit, FALSE);
 }
 
 static __inline BOOL StepSetVelocity(PTPATH ptPath, int nSpeed)
@@ -514,7 +516,7 @@ static __inline BOOL StepWalkSquares(PTPATH ptPath, int nMoveX, int nMoveY, stru
 		{
 			if (ptPath->dwFlags & 4)
 			{
-#line 502
+#line 505
 				D2WARN((UnitGetType(ptPath->hUnit) == UNIT_PLAYER) || (UnitGetType(ptPath->hUnit) == UNIT_MONSTER));
 
 				D2CommonCollisnDualUpdate(ptPath->dwRoom, tCur.wX, tCur.wY, ptPath->dwRoom, tNext.wX, tNext.wY, ptPath->dwCollisionPattern, ptPath->dwCollisionMask);
@@ -523,8 +525,8 @@ static __inline BOOL StepWalkSquares(PTPATH ptPath, int nMoveX, int nMoveY, stru
 			{
 				dwMissile = ptPath->dwFlags & PATH_MISSILE_MASK;
 				dwTestPattern = ptPath->dwCollisionTestMask;
-				if (dwTestPattern == 5121)
-					dwTestPattern = 7169;
+				if (dwTestPattern == 13313)
+					dwTestPattern = 15361;
 				if (dwMissile)
 					ptPath->wLastCollision |= D2CommonCollisnMoveSize(ptPath->dwRoom, tCur.wX, tCur.wY, tNext.wX, tNext.wY, ptPath->dwUnitSize, ptPath->dwCollisionMask, dwTestPattern);
 				else
@@ -708,7 +710,7 @@ static BOOL __fastcall StepTeleport(PTPATH ptPath, GAMEROOM *hRoomDest, struct T
 	tCoord.dwX = StepSquareCentre(tDest.wX);
 	tCoord.dwY = StepSquareCentre(tDest.wY);
 	StepSetCoord(ptPath, tCoord, hRoomDest);
-#line 1124
+#line 1127
 	D2ASSERT(COORD_TEST_EQUAL(tDest, sgctZeroGameCoord) || DungeonFindRoomGame( hRoomDest, tDest.wX, tDest.wY ));
 	StepFinishMove(ptPath);
 	return TRUE;
@@ -762,7 +764,7 @@ BOOL __stdcall StepPlaceUnit(PTPATH ptPath, DWORD dwUnused, GAMEROOM *hRoomDest,
 	tCoord.dwX = StepSquareCentre(tDest.wX);
 	tCoord.dwY = StepSquareCentre(tDest.wY);
 	StepSetCoord(ptPath, tCoord, hRoomDest);
-#line 1191
+#line 1194
 	D2ASSERT(COORD_TEST_EQUAL(tDest, sgctZeroGameCoord) || DungeonFindRoomGame( hRoomDest, tDest.wX, tDest.wY ));
 	StepSnapToSquare(ptPath);
 	StepClearSteps(ptPath);
@@ -810,7 +812,7 @@ BOOL __stdcall StepMoveUnit(PTPATH ptPath, HUNIT hUnit, GAMEROOM *hRoomDest, DWO
 {
 	struct GAMECOORD tCoord;
 
-#line 1256
+#line 1259
 	D2WARN(UnitGetType(hUnit) == UNIT_PLAYER || UnitGetType(hUnit) == UNIT_MONSTER);
 	if (CollisnMovePatternRooms((GAMEROOM *)ptPath->dwRoom, ptPath->tGameCoord.dwX >> 16, ptPath->tGameCoord.dwY >> 16, hRoomDest, nX, nY, ptPath->dwCollisionPattern, ptPath->dwCollisionMask, ptPath->dwCollisionTestMask))
 		return FALSE;
@@ -820,12 +822,12 @@ BOOL __stdcall StepMoveUnit(PTPATH ptPath, HUNIT hUnit, GAMEROOM *hRoomDest, DWO
 	tCoord.dwX = StepSquareCentre(nX);
 	tCoord.dwY = StepSquareCentre(nY);
 	StepSetCoord(ptPath, tCoord, hRoomDest);
-#line 1279
+#line 1282
 	D2ASSERT(DungeonFindRoomGame( hRoomDest, nX, nY ));
 	StepFinishMove(ptPath);
 	return TRUE;
 }
-#line 1289
+#line 1292
 
 void __stdcall StepSnapToSquare(PTPATH ptPath)
 {
@@ -845,9 +847,9 @@ void __stdcall StepRideHorse(HUNIT hRiderUnit, HUNIT hHorseUnit)
 {
 	PTPATH ptRider, ptHorse;
 
-#line 1314
+#line 1317
 	D2ASSERT(hRiderUnit);
-#line 1315
+#line 1318
 	D2ASSERT(hHorseUnit);
 	ptRider = hRiderUnit->ptPath;
 	ptHorse = hHorseUnit->ptPath;
@@ -855,6 +857,8 @@ void __stdcall StepRideHorse(HUNIT hRiderUnit, HUNIT hHorseUnit)
 		ptRider->dwFlags &= ~8;
 	else
 		ptRider->dwFlags |= 8;
+	if (ptRider->dwRoom != ptHorse->dwRoom)
+		ptRider->dwFlags |= 1;
 	StepSetCoord(ptRider, ptHorse->tGameCoord, (GAMEROOM *)ptHorse->dwRoom);
 }
 

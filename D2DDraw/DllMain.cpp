@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2DDraw\\Src\\DllMain.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2DDraw\\Src\\DllMain.cpp"
 #include <windows.h>
 #include "StormImports.h"
 

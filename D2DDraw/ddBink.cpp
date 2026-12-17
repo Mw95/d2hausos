@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2DDraw\\Src\\ddBink.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2DDraw\\Src\\ddBink.cpp"
 #include "ddCore.h"
 #include "StormImports.h"
 #include "D2DDrawImports.h"
@@ -68,10 +68,10 @@ void __fastcall DDrawPlayBinkFile(const char *pszFileName, int nMode, void(__std
 		}
 		else
 		{
-			sgnBinkX = (640 - sgptBink->dwWidth) >> 1;
+			sgnBinkX = (gnBufferWidth - sgptBink->dwWidth) >> 1;
 			if (sgnBinkX & 3)
 				sgnBinkX = (sgnBinkX | 3) + 1;
-			sgnBinkY = (480 - sgptBink->dwHeight) >> 1;
+			sgnBinkY = (gnBufferHeight - sgptBink->dwHeight) >> 1;
 			dwEndTick = GetTickCount() + 500;
 			for (;;)
 			{
@@ -109,7 +109,7 @@ void __fastcall DDrawPlayBinkFile(const char *pszFileName, int nMode, void(__std
 					if (!ghWnd)
 						continue;
 					BinkDoFrame((DWORD)sgptBink);
-#line 69
+#line 66
 					D2ASSERT(pcsPause);
 					EnterCriticalSection(pcsPause);
 					tDesc.dwSize = sizeof(tDesc);

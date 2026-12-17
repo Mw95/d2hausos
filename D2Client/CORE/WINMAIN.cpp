@@ -1,6 +1,9 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\CORE\\WINMAIN.CPP"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\CORE\\WINMAIN.CPP"
 #include "D2Client.h"
 #include "D2Macros.h"
+
+extern BYTE sgbVideoBusy;
+extern BYTE sgbPlaySecondVideo;
 
 int gnAppMode = 3;
 static const char *const sgpszTitle = "Diablo II";
@@ -109,11 +112,23 @@ void __fastcall ClientResetVideoState(void)
 {
 	sgbLeaveAfterVideo = 0;
 	sgbFastCpu = FogCpuIsSlow() == 0;
+	sgbPlaySecondVideo = 0;
+	sgbVideoBusy = 0;
+}
+
+void __fastcall ClientSetPlaySecondVideo(void)
+{
+	sgbPlaySecondVideo = 1;
+}
+
+BYTE __fastcall ClientGetVideoBusy(void)
+{
+	return sgbVideoBusy;
 }
 
 void __fastcall ClientAppModePush(int nMode)
 {
-#line 165
+#line 166
 	D2ASSERT(sgnLastAppmode < APPMODE_STACK_SIZE);
 	sganAppModeStack[sgnLastAppmode] = nMode;
 	sgnLastAppmode++;
@@ -124,7 +139,7 @@ int __fastcall ClientAppModePop(void)
 	int nMode;
 	int i;
 
-#line 175
+#line 176
 	D2ASSERT(sgnLastAppmode);
 	nMode = sganAppModeStack[0];
 	for (i = 1; i < APPMODE_STACK_SIZE - 1; i++)
@@ -159,11 +174,11 @@ static BOOL __stdcall ClientCmdPrecache(CLIENTCMDARG *ptArg, DWORD dwArg)
 	BYTE *pbBlock;
 	BYTE *pb;
 
-#line 284
+#line 285
 	pbBlock = (BYTE *)D2ALLOC2(100663296);
 	for (pb = pbBlock; pb < pbBlock + 100663296; pb += 4096)
 		*pb = 0;
-#line 287
+#line 288
 	D2FREE2(pbBlock);
 	return TRUE;
 }
@@ -247,13 +262,6 @@ const char * __fastcall ClientGetGamePassword(void)
 	return NULL;
 }
 
-const char * __cdecl ClientGetGameDescription(void)
-{
-	if (sgptParams)
-		return (const char *)&sgptParams->field_21b[23];
-	return sgpszDefaultGameDescription;
-}
-
 const char * __fastcall ClientGetServerIp(void)
 {
 	const char *psz;
@@ -277,19 +285,9 @@ void __fastcall ClientSetCharacterDied(void)
 	sgptParams->wCharFlags |= 8;
 }
 
-void __cdecl ClientExit(void)
-{
-	gnAppMode = APPMODE_EXIT;
-}
-
 void __fastcall ClientSetExitOnReturn(BOOL fValue)
 {
 	sgfExitOnReturn = fValue;
-}
-
-BOOL __fastcall ClientGetExitOnReturn(void)
-{
-	return sgfExitOnReturn;
 }
 
 static BOOL __stdcall ClientCmdLineError(DWORD dwArg);
@@ -338,9 +336,8 @@ int __stdcall ClientMain(HINSTANCE hInstance, INIT_PARAMS *ptParams)
 		return 0;
 	D2WinCreateParent();
 	D2WinSetWindowProc(ClientWndProc);
-	D2WinResizeWindow(0);
 	sghAccel = LoadAcceleratorsA(sghInst, MAKEINTRESOURCEA(101));
-	if (!D2LangStrNewTableArchive(D2WinArchiveGetArchive(), NULL))
+	if (!D2LangStrNewTableRaw((DWORD)D2WinArchiveGetArchive(), 0, FogIsExpansion()))
 		return 0;
 	{
 		char szLocale[4];
@@ -354,7 +351,7 @@ int __stdcall ClientMain(HINSTANCE hInstance, INIT_PARAMS *ptParams)
 	while (gnAppMode != APPMODE_EXIT)
 	{
 		gnAppMode = gapfnAppMode[gnAppMode]();
-#line 657
+#line 662
 		D2ASSERT(gnAppMode < APPMODE_LAST);
 		D2ASSERT(gnAppMode > APPMODE_CONTINUE);
 	}
@@ -371,14 +368,14 @@ int __stdcall ClientMain(HINSTANCE hInstance, INIT_PARAMS *ptParams)
 		switch (ptParams->dwGameType)
 		{
 		case 0:
+		case 8:
+		case 9:
 			nResult = 4;
 			break;
 		case 2:
 		case 3:
 		case 6:
 		case 7:
-		case 8:
-		case 9:
 			nResult = 3;
 			break;
 		default:
@@ -399,4 +396,34 @@ static BOOL __stdcall ClientCmdLineError(DWORD dwArg)
 static void __stdcall ClientCmdLineUnknown(DWORD dwArg)
 {
 	ClientUsage();
+}
+
+void __fastcall ChatOnResolutionChange(DWORD dwMode);
+void __fastcall UIOnResolutionChange(DWORD dwMode);
+
+void __fastcall ClientSetResolution(DWORD dwMode)
+{
+	if (dwMode == D2GfxGetResolution())
+		return;
+	switch (dwMode)
+	{
+	case 0:
+		gnScreenWidth = 640;
+		gnScreenHeight = 480;
+		gnResolution = 0;
+		break;
+	case 2:
+		gnScreenWidth = 800;
+		gnScreenHeight = 600;
+		gnResolution = 1;
+		break;
+	}
+	gnViewWidth = gnScreenWidth;
+	gnVisibleHeight = gnScreenHeight - 40;
+	gnWindowWidth = gnScreenWidth;
+	D2WinResizeWindow(dwMode);
+	ScrollSetSplit(ScrollGetSplit());
+	UIAutomapResetOffset(1);
+	ChatOnResolutionChange(dwMode);
+	UIOnResolutionChange(dwMode);
 }

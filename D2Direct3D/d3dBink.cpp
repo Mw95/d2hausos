@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Direct3D\\Src\\d3dBink.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Direct3D\\Src\\d3dBink.cpp"
 #include "d3dCore.h"
 #include "StormImports.h"
 #include "D2Direct3DImports.h"
@@ -70,10 +70,10 @@ void __fastcall Direct3DPlayBinkFile(const char *pszFileName, int nMode, void (_
 		}
 		else
 		{
-			sgnBinkX = (640 - sgptBink->dwWidth) >> 1;
+			sgnBinkX = (gnScreenWidth - sgptBink->dwWidth) >> 1;
 			if (sgnBinkX & 3)
 				sgnBinkX = (sgnBinkX | 3) + 1;
-			sgnBinkY = (480 - sgptBink->dwHeight) >> 1;
+			sgnBinkY = (gnScreenHeight - sgptBink->dwHeight) >> 1;
 			dwEndTick = GetTickCount() + 500;
 			while (!(sgfBinkStop && GetTickCount() >= dwEndTick) && !gfSuspended && !fSkip)
 			{
@@ -107,7 +107,7 @@ void __fastcall Direct3DPlayBinkFile(const char *pszFileName, int nMode, void (_
 						tDesc.dwSize = sizeof(tDesc);
 						memset(&tDesc.dwFlags, 0, sizeof(tDesc) - sizeof(DWORD));
 						BinkDoFrame((DWORD)sgptBink);
-#line 64
+#line 61
 						D2ASSERT(pcsPause);
 						EnterCriticalSection(pcsPause);
 						if (!glpddsPrimary->lpVtbl->pfnLock(glpddsPrimary, NULL, &tDesc, 33, NULL))

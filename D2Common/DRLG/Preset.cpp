@@ -1,80 +1,72 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DRLG\\Preset.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DRLG\\Preset.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
 #include "../hell/Archive.h"
 #include "Drlg.h"
 
-static int scanTagTable[4][135] =
+static int scanTagTable[5][150] =
 {
-		{
-			12, 37, 39, 35, 36, 5, 17, 18, 19,
-			20, 21, 22, 30, 70, 70, 69, 69, 29,
-			31, 33, 34, 37, 61, 65, 66, 8, 26,
-			28, 82, 2, 81, 84, 83, 78, 61, 103,
-			108, 119, 417, 130, 159, 163, 169, 160, 161,
-			162, 104, 105, 106, 107, 179, 180, 119, 157,
-			247, 248, 155, 174, 175, 139, 140, 141, 144,
-			6, 240, 241, 242, 54, 55, 56, 57, 58,
-			171, 178, 239, 245, 250, 111, 138, 132, 164,
-			165, 77, 85, 86, 262, 263, 264, 265, 50,
-			51, 79, 53, 1, 3, 7, 46, 38, 256,
-			257, 258, 129, 267, 268, 269, 418, 351, 352,
-			353, 374, 385, 397, 321, 0, 0, 0, 0,
-			0, 0, 0, 0, 0, 0, 0, 0, 0,
-			0, 0, 0, 0, 0, 0, 0, 0, 0,
-		},
-		{
-			74, 37, 192, 304, 305, 306, 101, 102, 78,
-			103, 156, 417, 132, 129, 357, 153, 121, 122,
-			229, 230, 196, 267, 261, 149, 269, 4, 9,
-			52, 94, 95, 142, 143, 5, 6, 87, 88,
-			146, 146, 147, 148, 240, 241, 242, 243, 176,
-			177, 198, 246, 29, 160, 161, 162, 273, 283,
-			85, 86, 109, 116, 134, 135, 136, 150, 151,
-			172, 173, 279, 280, 281, 282, 166, 167, 113,
-			137, 89, 104, 105, 106, 107, 154, 171, 178,
-			270, 271, 272, 266, 274, 244, 284, 288, 298,
-			289, 296, 297, 287, 286, 285, 290, 291, 292,
-			293, 294, 295, 133, 303, 299, 300, 301, 302,
-			418, 354, 419, 314, 315, 316, 317, 323, 322,
-			110, 112, 114, 355, 356, 357, 351, 352, 353,
-			152, 374, 387, 389, 390, 391, 388, 397, 402,
-		},
-		{
-			117, 237, 417, 130, 102, 37, 160, 161, 162,
-			104, 105, 106, 107, 194, 195, 193, 207, 211,
-			210, 234, 214, 215, 213, 228, 216, 227, 217,
-			235, 218, 219, 220, 221, 223, 224, 267, 269,
-			418, 170, 325, 184, 190, 191, 197, 199, 200,
-			201, 202, 206, 278, 120, 130, 326, 158, 271,
-			272, 327, 328, 329, 330, 331, 332, 333, 334,
-			335, 336, 5, 6, 176, 240, 241, 181, 183,
-			246, 185, 186, 187, 188, 203, 204, 205, 208,
-			209, 169, 323, 324, 196, 212, 225, 244, 351,
-			352, 353, 360, 361, 362, 365, 251, 252, 208,
-			283, 367, 366, 368, 341, 342, 343, 344, 374,
-			370, 378, 379, 386, 397, 405, 407, 406, 0,
-			0, 0, 0, 0, 0, 0, 0, 0, 0,
-			0, 0, 0, 0, 0, 0, 0, 0, 0,
-		},
-		{
-			238, 417, 267, 269, 418, 410, 410, 410, 345,
-			346, 347, 348, 349, 350, 351, 352, 353, 358,
-			359, 363, 259, 373, 372, 374, 236, 249, 226,
-			231, 232, 93, 97, 123, 124, 96, 225, 233,
-			222, 125, 126, 127, 128, 375, 376, 254, 253,
-			342, 255, 392, 393, 394, 395, 396, 398, 397,
-			399, 401, 400, 380, 383, 384, 296, 297, 403,
-			102, 408, 409, 0, 0, 0, 0, 0, 0,
-			0, 0, 0, 0, 0, 0, 0, 0, 0,
-			0, 0, 0, 0, 0, 0, 0, 0, 0,
-			0, 0, 0, 0, 0, 0, 0, 0, 0,
-			0, 0, 0, 0, 0, 0, 0, 0, 0,
-			0, 0, 0, 0, 0, 0, 0, 0, 0,
-			0, 0, 0, 0, 0, 0, 0, 0, 0,
-			0, 0, 0, 0, 0, 0, 0, 0, 0,
-		},
+	{
+		12, 37, 39, 35, 36, 5, 17, 18, 19, 20, 21, 22, 30, 70, 70,
+		69, 69, 29, 31, 33, 34, 37, 61, 65, 66, 8, 26, 28, 82, 2,
+		81, 84, 83, 78, 61, 103, 108, 119, 580, 130, 159, 163, 169, 160, 161,
+		162, 104, 105, 106, 107, 179, 180, 119, 157, 247, 248, 155, 174, 175, 139,
+		140, 141, 144, 6, 240, 241, 242, 54, 55, 56, 57, 58, 171, 178, 239,
+		245, 250, 111, 138, 132, 164, 165, 77, 85, 86, 262, 263, 264, 265, 50,
+		51, 79, 53, 1, 3, 7, 46, 38, 256, 257, 258, 129, 267, 268, 269,
+		581, 351, 352, 353, 374, 385, 397, 321, 0, 0, 0, 0, 0, 0, 0,
+		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	},
+	{
+		74, 37, 192, 304, 305, 306, 101, 102, 78, 103, 156, 580, 132, 129, 357,
+		153, 121, 122, 229, 230, 196, 267, 261, 149, 269, 4, 9, 52, 94, 95,
+		142, 143, 5, 6, 87, 88, 146, 146, 147, 148, 240, 241, 242, 243, 176,
+		177, 198, 246, 29, 160, 161, 162, 273, 283, 85, 86, 109, 116, 134, 135,
+		136, 150, 151, 172, 173, 279, 280, 281, 282, 166, 167, 113, 137, 89, 104,
+		105, 106, 107, 154, 171, 178, 270, 271, 272, 266, 274, 244, 284, 288, 298,
+		289, 296, 297, 287, 286, 285, 290, 291, 292, 293, 294, 295, 133, 303, 299,
+		300, 301, 302, 581, 354, 582, 314, 315, 316, 317, 323, 322, 110, 112, 114,
+		355, 356, 357, 351, 352, 353, 152, 374, 387, 389, 390, 391, 388, 397, 402,
+		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	},
+	{
+		117, 237, 580, 130, 102, 37, 160, 161, 162, 104, 105, 106, 107, 194, 195,
+		193, 207, 211, 210, 234, 214, 215, 213, 228, 216, 227, 217, 235, 218, 219,
+		220, 221, 223, 224, 267, 269, 581, 170, 325, 184, 190, 191, 197, 199, 200,
+		201, 202, 206, 278, 120, 130, 326, 158, 271, 272, 327, 328, 329, 330, 331,
+		332, 333, 334, 335, 336, 5, 6, 176, 240, 241, 181, 183, 246, 185, 186,
+		187, 188, 203, 204, 205, 208, 209, 169, 323, 324, 196, 212, 225, 244, 351,
+		352, 353, 360, 361, 362, 365, 251, 252, 208, 283, 367, 366, 368, 341, 342,
+		343, 344, 374, 370, 378, 379, 386, 397, 405, 407, 406, 0, 0, 0, 0,
+		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	},
+	{
+		238, 580, 267, 269, 581, 573, 573, 573, 345, 346, 347, 348, 349, 350, 351,
+		352, 353, 358, 359, 363, 259, 373, 372, 374, 236, 249, 226, 231, 232, 93,
+		97, 123, 124, 96, 225, 233, 222, 125, 126, 127, 128, 375, 376, 254, 253,
+		342, 255, 392, 393, 394, 395, 396, 398, 397, 399, 401, 400, 380, 383, 384,
+		296, 297, 403, 102, 408, 409, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	},
+	{
+		452, 453, 338, 337, 267, 374, 482, 39, 35, 36, 33, 34, 38, 102, 411,
+		438, 412, 435, 436, 440, 441, 441, 442, 429, 420, 431, 430, 413, 432, 433,
+		418, 419, 424, 425, 416, 414, 415, 427, 428, 421, 422, 423, 426, 451, 267,
+		443, 444, 445, 446, 447, 448, 450, 451, 459, 460, 461, 462, 482, 473, 455,
+		456, 457, 458, 463, 464, 465, 466, 467, 468, 469, 470, 471, 472, 477, 479,
+		480, 481, 483, 484, 485, 486, 487, 454, 437, 508, 488, 493, 493, 495, 497,
+		499, 503, 509, 512, 489, 490, 514, 515, 493, 498, 513, 494, 496, 511, 500,
+		501, 502, 504, 505, 506, 507, 510, 160, 161, 162, 269, 523, 434, 496, 496,
+		496, 527, 528, 538, 539, 542, 543, 546, 547, 548, 549, 550, 551, 552, 555,
+		553, 554, 557, 541, 544, 559, 560, 564, 567, 568, 536, 537, 563, 570, 397,
+	},
 };
 
 int __stdcall PresetTagTableCountRow(BYTE bRow)
@@ -83,7 +75,7 @@ int __stdcall PresetTagTableCountRow(BYTE bRow)
 	int nCount;
 
 	nCount = 0;
-	for (i = 0; i < 135; i++)
+	for (i = 0; i < 150; i++)
 	{
 		if (scanTagTable[bRow][i] == 0)
 			break;
@@ -97,35 +89,42 @@ int __stdcall PresetTagTableGetCell(BYTE bRow, int nCol)
 	return scanTagTable[bRow][nCol];
 }
 
-static int sgcnPresetMonsterRemap[4][60] =
+static int sgcnPresetMonsterRemap[5][60] =
 {
 	{
-		147, 146, 148, 149, 152, 150, 179, 155, 154, 156, 427, 428,
-		415, 179, 185, 412, 411, 410, 410, 413, 266, 152, 272, 273,
-		422, 424, 427, 428, 327, 328, 434, 435, 436, 437, 438, 439,
-		440, 441, 442, 443, 444, 445, 446, 447, 458, 477, 478, 0,
+		147, 146, 148, 149, 152, 150, 179, 155, 154, 156, 592, 593,
+		580, 179, 185, 577, 576, 575, 575, 578, 266, 152, 272, 273,
+		587, 589, 592, 593, 327, 328, 608, 609, 610, 611, 612, 613,
+		614, 615, 616, 617, 618, 619, 620, 621, 632, 651, 652, 0,
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	},
 	{
-		175, 176, 177, 178, 410, 410, 410, 410, 198, 199, 202, 210,
-		200, 201, 412, 411, 410, 250, 448, 211, 244, 413, 195, 196,
-		203, 204, 205, 418, 320, 425, 426, 429, 430, 410, 273, 327,
-		328, 434, 435, 436, 437, 371, 372, 410, 410, 410, 449, 450,
-		451, 452, 453, 454, 455, 457, 377, 378, 228, 251, 4, 0,
+		175, 176, 177, 178, 575, 575, 575, 575, 198, 199, 202, 210,
+		200, 201, 577, 576, 575, 250, 622, 211, 244, 578, 195, 196,
+		203, 204, 205, 583, 320, 590, 591, 594, 595, 575, 273, 327,
+		328, 608, 609, 610, 611, 371, 372, 575, 575, 575, 623, 624,
+		625, 626, 627, 628, 629, 631, 377, 378, 228, 251, 4, 0,
 	},
 	{
-		245, 413, 294, 296, 252, 253, 254, 255, 264, 419, 420, 421,
-		423, 327, 328, 297, 431, 434, 435, 436, 437, 366, 242, 354,
-		401, 359, 432, 433, 459, 460, 461, 462, 463, 464, 465, 466,
-		467, 468, 469, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+		245, 578, 294, 296, 252, 253, 254, 255, 264, 584, 585, 586,
+		588, 327, 328, 297, 596, 608, 609, 610, 611, 366, 242, 354,
+		401, 359, 597, 598, 633, 634, 635, 636, 637, 638, 639, 640,
+		641, 642, 643, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	},
 	{
-		413, 327, 328, 434, 435, 436, 437, 367, 393, 392, 405, 257,
-		153, 256, 243, 470, 471, 472, 473, 474, 475, 476, 403, 404,
-		309, 246, 408, 479, 0, 0, 0, 0, 0, 0, 0, 0,
+		578, 327, 328, 608, 609, 610, 611, 367, 393, 392, 405, 257,
+		153, 256, 243, 644, 645, 646, 647, 648, 649, 650, 403, 404,
+		309, 246, 408, 653, 0, 0, 0, 0, 0, 0, 0, 0,
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	},
+	{
+		511, 512, 513, 514, 515, 599, 654, 521, 520, 600, 602, 601,
+		498, 497, 603, 517, 516, 522, 606, 604, 605, 520, 535, 607,
+		537, 538, 539, 660, 543, 545, 567, 568, 569, 544, 658, 659,
+		661, 662, 668, 664, 665, 666, 667, 663, 669, 670, 671, 574,
+		149, 578, 528, 575, 575, 575, 575, 575, 0, 0, 0, 0,
 	},
 };
 
@@ -164,18 +163,14 @@ void __fastcall PresetReadFile(PTPRESETDS1 ptFile, struct HD2ARCHIVE__ *hArchive
 	int nCells;
 	int nCount;
 	int *pnCells;
-	int nType;
-	int nId;
-	int nMode;
 	int nX;
 	int nY;
-	DWORD dwFlags;
 	PTPRESETUNIT ptUnit;
 	int nNodes;
 	int i;
 	int k;
 
-#line 926
+#line 1052
 	pdw = (int *)ArchiveAllocBufferAndRead(hArchive, pszFileName, NULL, D2_THIS_FILE, __LINE__);
 	ptFile->pnBuffer = pdw;
 	nAct = 0;
@@ -183,7 +178,11 @@ void __fastcall PresetReadFile(PTPRESETDS1 ptFile, struct HD2ARCHIVE__ *hArchive
 	ptFile->nSizeX = *pdw++;
 	ptFile->nSizeY = *pdw++;
 	if (nVersion >= 8)
+	{
 		nAct = *pdw++;
+		if (nAct > 4)
+			nAct = 4;
+	}
 	ptFile->field_00 = 0;
 	if (nVersion >= 10)
 		ptFile->field_00 = *pdw++;
@@ -252,6 +251,11 @@ void __fastcall PresetReadFile(PTPRESETDS1 ptFile, struct HD2ARCHIVE__ *hArchive
 		{
 			for (i = 0; i < nCount; i++)
 			{
+				int nType;
+				int nId;
+				int nMode;
+				DWORD dwFlags;
+
 				nType = *pdw++;
 				nId = *pdw++;
 				nMode = 0;
@@ -276,17 +280,32 @@ void __fastcall PresetReadFile(PTPRESETDS1 ptFile, struct HD2ARCHIVE__ *hArchive
 								break;
 							}
 						}
+						else if (nAct == 4)
+						{
+							if (nId >= 537 && nId <= 539)
+							{
+								nId = 1013 - nId;
+								nType = 2;
+								break;
+							}
+							if (nId == 514)
+							{
+								nId = 461;
+								nType = 2;
+								break;
+							}
+						}
 					}
 					nMode = 1;
-					if (nId == 410)
+					if (nId == 575)
 						nId = -1;
 					break;
 				case 2:
-					if (nId == 410)
+					if (nId == 573)
 						nId = -1;
 					else if (nVersion > 5)
 					{
-						if (nId < 135)
+						if (nId < 150)
 							nId = scanTagTable[nAct][nId];
 						else
 							nId = -1;
@@ -343,7 +362,7 @@ void __fastcall PresetReadFile(PTPRESETDS1 ptFile, struct HD2ARCHIVE__ *hArchive
 		if (nVersion >= 18)
 			pdw++;
 		ptFile->nClusters = *pdw++;
-#line 1266
+#line 1412
 		ptFile->ptClusters = (PTPRESETCLUSTER)D2ALLOCPOOL(NULL, ptFile->nClusters * sizeof(PRESETCLUSTER));
 		for (i = 0; i < ptFile->nClusters; i++)
 		{
@@ -371,19 +390,28 @@ void __fastcall PresetReadFile(PTPRESETDS1 ptFile, struct HD2ARCHIVE__ *hArchive
 					if (ptUnit->nX == nX && ptUnit->nY == nY)
 						break;
 				}
-#line 1317
-				ptUnit->ptPath = (PTPRESETFILELIST)D2ALLOCPOOL(NULL, sizeof(PRESETFILELIST));
-#line 1318
-				ptUnit->ptPath->pArray = (BYTE *)D2ALLOCPOOL(NULL, nNodes * sizeof(PRESETPATHNODE));
-				ptUnit->ptPath->nNodes = nNodes;
-				for (k = 0; k < nNodes; k++)
+				if (ptUnit)
 				{
-					((PTPRESETPATHNODE)ptUnit->ptPath->pArray)[k].nX = *pdw++;
-					((PTPRESETPATHNODE)ptUnit->ptPath->pArray)[k].nY = *pdw++;
+#line 1462
+					ptUnit->ptPath = (PTPRESETFILELIST)D2ALLOCPOOL(NULL, sizeof(PRESETFILELIST));
+#line 1463
+					ptUnit->ptPath->pArray = (BYTE *)D2ALLOCPOOL(NULL, nNodes * sizeof(PRESETPATHNODE));
+					ptUnit->ptPath->nNodes = nNodes;
+					for (k = 0; k < nNodes; k++)
+					{
+						((PTPRESETPATHNODE)ptUnit->ptPath->pArray)[k].nX = *pdw++;
+						((PTPRESETPATHNODE)ptUnit->ptPath->pArray)[k].nY = *pdw++;
+						if (nVersion >= 15)
+							((PTPRESETPATHNODE)ptUnit->ptPath->pArray)[k].nAction = *pdw++;
+						else
+							((PTPRESETPATHNODE)ptUnit->ptPath->pArray)[k].nAction = 1;
+					}
+				}
+				else
+				{
+					pdw += nNodes * 2;
 					if (nVersion >= 15)
-						((PTPRESETPATHNODE)ptUnit->ptPath->pArray)[k].nAction = *pdw++;
-					else
-						((PTPRESETPATHNODE)ptUnit->ptPath->pArray)[k].nAction = 1;
+						pdw += nNodes;
 				}
 			}
 		}
@@ -405,8 +433,8 @@ LPCRITICAL_SECTION gptSubsFilesCS;
 static void __fastcall sLockPresetCache(void)
 {
 	if (gptSubsFilesCS)
-#line 906
-		EnterCriticalSection(gptSubsFilesCS);
+#line 1032
+		FOG_ENTER_CRITICAL_SECTION(gptSubsFilesCS);
 }
 
 static void __fastcall sUnlockPresetCache(void)
@@ -430,9 +458,9 @@ void __fastcall PresetLoadFile(PTPRESETDS1 *pptFile, struct HD2ARCHIVE__ *hArchi
 			return;
 		}
 	}
-#line 1367
+#line 1518
 	ptNode = (PTPRESETCACHE)D2ALLOCPOOL(NULL, sizeof(PRESETCACHE));
-#line 1368
+#line 1519
 	*pptFile = (PTPRESETDS1)D2ALLOCPOOL(NULL, sizeof(PRESETDS1));
 	memset(*pptFile, 0, sizeof(PRESETDS1));
 	strcpy(ptNode->szFileName, pszFileName);
@@ -460,16 +488,16 @@ void __fastcall PresetFreeFileData(PTPRESETDS1 ptFile)
 {
 	if (ptFile->pnBuffer)
 	{
-#line 1391
+#line 1542
 		D2FREE2(ptFile->pnBuffer);
 	}
 	if (ptFile->ptClusters)
 	{
-#line 1392
+#line 1543
 		D2FREEPOOL(NULL, ptFile->ptClusters);
 	}
 	sFreeUnitList(NULL, ptFile->ptUnits);
-#line 1404
+#line 1555
 	D2FREEPOOL(NULL, ptFile);
 }
 
@@ -494,7 +522,7 @@ void __fastcall PresetFreeFile(PTPRESETDS1 *pptFile)
 			sgptPresetCache = ptNode->ptNext;
 		sUnlockPresetCache();
 		PresetFreeFileData(*pptFile);
-#line 1455
+#line 1606
 		D2FREEPOOL(NULL, ptNode);
 		*pptFile = NULL;
 		return;
@@ -507,7 +535,7 @@ PTPRESETUNIT __fastcall PresetUnitClone(void *pPool, PTPRESETUNIT ptSource, int 
 	PTPRESETUNIT ptUnit;
 	DWORD i;
 
-#line 1473
+#line 1624
 	ptUnit = (PTPRESETUNIT)D2ALLOCPOOL(pPool, sizeof(PRESETUNIT));
 	for (i = 0; i < sizeof(PRESETUNIT) / sizeof(DWORD); i++)
 		((DWORD *)ptUnit)[i] = 0;
@@ -533,7 +561,7 @@ void __fastcall PresetUnitFree(void *pPool, PTPRESETUNIT ptUnit)
 {
 	if (ptUnit->ptPath)
 		PresetFileListFree(pPool, ptUnit->ptPath);
-#line 1506
+#line 1657
 	D2FREEPOOL(pPool, ptUnit);
 }
 
@@ -541,11 +569,11 @@ PTPRESETFILELIST __fastcall PresetFileListClone(void *pPool, PTPRESETFILELIST pS
 {
 	PTPRESETFILELIST pNew;
 
-#line 1515
+#line 1666
 	pNew = (PTPRESETFILELIST)D2ALLOCPOOL(pPool, sizeof(PRESETFILELIST));
 	memset(pNew, 0, sizeof(PRESETFILELIST));
 	pNew->nNodes = pSource->nNodes;
-#line 1520
+#line 1671
 	pNew->pArray = (BYTE *)D2ALLOCPOOL(pPool, pNew->nNodes * sizeof(PRESETPATHNODE));
 	memcpy(pNew->pArray, pSource->pArray, pNew->nNodes * sizeof(PRESETPATHNODE));
 	return pNew;
@@ -560,9 +588,9 @@ DWORD __fastcall PresetInfoDetachFirstDword(PTPRESETINFO pInfo, DWORD *pdwOut)
 
 void __fastcall PresetFileListFree(void *pPool, PTPRESETFILELIST pList)
 {
-#line 1550
+#line 1701
 	D2FREEPOOL(pPool, pList->pArray);
-#line 1551
+#line 1702
 	D2FREEPOOL(pPool, pList);
 }
 
@@ -582,7 +610,7 @@ void __fastcall PresetRegionAttachUnits(void *pPool, PTPRESETSUBINFO ptRegion, D
 		switch (ptUnit->nUnitType)
 		{
 		case 1:
-			switch (ptUnit->nClassId)
+			switch ((DWORD)ptUnit->nClassId)
 			{
 			case 204:
 			case 205:
@@ -591,29 +619,29 @@ void __fastcall PresetRegionAttachUnits(void *pPool, PTPRESETSUBINFO ptRegion, D
 				if (SeedRand(ptSeed, 3))
 					continue;
 				break;
-			case 434:
+			case 608:
 				if (!(SeedNext(ptSeed) & 3))
 					continue;
 				break;
-			case 435:
+			case 609:
 				if (SeedNext(ptSeed) & 1)
 					continue;
 				break;
-			case 436:
+			case 610:
 				if (SeedNext(ptSeed) & 3)
 					continue;
 				break;
 			}
 			break;
 		case 2:
-			switch (ptUnit->nClassId)
+			switch ((DWORD)ptUnit->nClassId)
 			{
 			case 196:
 			case 261:
 				if (SeedNext(ptSeed) & 1)
 					continue;
 				break;
-			case 418:
+			case 581:
 				if (!(SeedNext(ptSeed) & 3))
 					continue;
 				break;
@@ -789,10 +817,10 @@ void __fastcall PresetRoomFreeInfo(ROOM *ptRoom)
 		sFreeInfoGrids(pPool, ptRoom);
 		if (ptInfo->ptPoints)
 		{
-#line 1862
+#line 2013
 			D2FREEPOOL(pPool, ptInfo->ptPoints);
 		}
-#line 1865
+#line 2016
 		D2FREEPOOL(pPool, ptInfo);
 		ptRoom->field_20.ptPreset = NULL;
 	}
@@ -837,7 +865,7 @@ void __fastcall PresetRoomNewInfo(ROOM *ptRoom)
 	PTPRESETINFO ptInfo;
 	DWORD i;
 
-#line 1886
+#line 2037
 	ptInfo = (PTPRESETINFO)D2ALLOCPOOL(ptRoom->ptLevel->ptAct->pMemPool, sizeof(PRESETINFO));
 	for (i = 0; i < sizeof(PRESETINFO) / sizeof(DWORD); i++)
 		((DWORD *)ptInfo)[i] = 0;
@@ -976,7 +1004,7 @@ static void __fastcall sPlaceBurialPoints(void *pPool, ROOM *ptRoom)
 	nPoints = 0;
 	if (ptInfo->ptPoints)
 		return;
-#line 2043
+#line 2194
 	ptInfo->ptPoints = (GAMECOORD *)D2ALLOCPOOL(pPool, 6 * sizeof(GAMECOORD));
 	for (nRow = 0; nRow < ptRoom->tCoords.nSizeTileY; nRow++)
 	{
@@ -1223,19 +1251,19 @@ static void __fastcall PresetRegionFill(DRLGLEVEL *ptLevel, DRLGGRID *ptGrid, DW
 		return;
 	PresetLoadFile(&ptRegion->ptFile, ptAct->hArchive, ptRegion->pRecord->File[ptRegion->nIndex]);
 	PresetRegionAttachUnits(pPool, ptRegion, &ptLevel->tSeed);
-#line 2312
+#line 2463
 	D2WARN(ptRegion->ptFile->nSizeX == ptRegion->tCoords.nSizeTileX);
-#line 2313
+#line 2464
 	D2WARN(ptRegion->ptFile->nSizeY == ptRegion->tCoords.nSizeTileY);
 	if (nPops)
 	{
-#line 2318
+#line 2469
 		ptRegion->pnPopIds = (int *)D2ALLOCPOOL(pPool, nPops * sizeof(int));
-#line 2319
+#line 2470
 		ptRegion->pnPopSubs = (int *)D2ALLOCPOOL(pPool, nPops * sizeof(int));
-#line 2320
+#line 2471
 		ptRegion->pnPopTicks = (int *)D2ALLOCPOOL(pPool, nPops * sizeof(int));
-#line 2321
+#line 2472
 		ptRegion->ptPopCoords = (DRLGCOORDS *)D2ALLOCPOOL(pPool, nPops * sizeof(DRLGCOORDS));
 	}
 	memset(ptRegion->pnPopIds, 0, nPops * sizeof(int));
@@ -1341,7 +1369,7 @@ static void __fastcall PresetRegionFill(DRLGLEVEL *ptLevel, DRLGGRID *ptGrid, DW
 	{
 		for (ptUnit = ptFile->ptUnits; ptUnit; ptUnit = ptUnit->ptNext)
 		{
-			if (ptUnit->nUnitType == 2 && (DWORD)ptUnit->nClassId < 410 && ((PTOBJECTSTXT)D2CommonObjTblsGetObject(ptUnit->nClassId))->SubClass & 64)
+			if (ptUnit->nUnitType == 2 && (DWORD)ptUnit->nClassId < 573 && ((PTOBJECTSTXT)D2CommonObjTblsGetObject(ptUnit->nClassId))->SubClass & 64)
 			{
 				nGridX = fWhole ? 0 : ptUnit->nX / 5 / 8;
 				nGridY = fWhole ? 0 : ptUnit->nY / 5 / 8;
@@ -1366,7 +1394,7 @@ PTPRESETSUBINFO __fastcall PresetRegionNew(DRLGLEVEL *ptLevel, int nDef, DRLGCOO
 	PTLVLPRESTTXT ptRecord;
 	DWORD i;
 
-#line 2555
+#line 2706
 	ptRegion = (PTPRESETSUBINFO)D2ALLOCPOOL(ptLevel->ptAct->pMemPool, sizeof(PRESETSUBINFO));
 	for (i = 0; i < sizeof(PRESETSUBINFO) / sizeof(DWORD); i++)
 		((DWORD *)ptRegion)[i] = 0;
@@ -1416,25 +1444,25 @@ void __fastcall PresetFreeRegions(void *pPool, PTPRESETSUBINFO ptFirst)
 		sFreeUnitList(pPool, ptRegion->ptUnits);
 		if (ptRegion->pnPopIds)
 		{
-#line 2630
+#line 2781
 			D2FREEPOOL(pPool, ptRegion->pnPopIds);
 		}
 		if (ptRegion->pnPopSubs)
 		{
-#line 2631
+#line 2782
 			D2FREEPOOL(pPool, ptRegion->pnPopSubs);
 		}
 		if (ptRegion->pnPopTicks)
 		{
-#line 2632
+#line 2783
 			D2FREEPOOL(pPool, ptRegion->pnPopTicks);
 		}
 		if (ptRegion->ptPopCoords)
 		{
-#line 2633
+#line 2784
 			D2FREEPOOL(pPool, ptRegion->ptPopCoords);
 		}
-#line 2635
+#line 2786
 		D2FREEPOOL(pPool, ptRegion);
 	}
 }
@@ -1495,7 +1523,7 @@ void __fastcall PresetRoomUpdateDoors(ROOM *ptRoom, int nX, int nY, BOOL fReopen
 	}
 	for (i = 0; i < ptRoom->nNumNear; i++)
 	{
-		ptNear = ptRoom->pptNear[i];
+		ptNear = ptRoom->pptVisibleRooms[i];
 		if (ptNear->dwKind != 2 || !ptNear->ptGameRoom)
 			continue;
 		ptNearRegion = ptNear->field_20.ptPreset->pSubInfo;
@@ -1526,7 +1554,7 @@ void __fastcall PresetRoomUpdateDoors(ROOM *ptRoom, int nX, int nY, BOOL fReopen
 		return;
 	for (i = 0; i < ptRoom->nNumNear; i++)
 	{
-		ptNear = ptRoom->pptNear[i];
+		ptNear = ptRoom->pptVisibleRooms[i];
 		if (ptNear->dwKind != 2)
 			continue;
 		ptNearRegion = ptNear->field_20.ptPreset->pSubInfo;
@@ -1546,7 +1574,7 @@ static void __fastcall PresetRoomFadeDoor(ROOM *ptRoom, int nSub, DRLGCOORDS *pt
 	int nX;
 	int nY;
 
-#line 2680
+#line 2846
 	D2ASSERT(ptRoom->ptDrlgTiles);
 	DRLGCOORDS tRect = { 0 };
 	tRect.nTileX = ptDoor->nTileX - 1;
@@ -1608,7 +1636,7 @@ static void __fastcall PresetRoomFadeDoor(ROOM *ptRoom, int nSub, DRLGCOORDS *pt
 	}
 }
 
-DRLGVERTEX *__fastcall PresetLevelGetRegionRing(DRLGLEVEL *ptLevel)
+static DRLGVERTEX *__fastcall PresetLevelGetRegionRing(DRLGLEVEL *ptLevel)
 {
 	return ptLevel->field_38.ptPreset->ptRegion->field_20;
 }
@@ -1618,10 +1646,10 @@ void __fastcall PresetLevelInit(DRLGLEVEL *ptLevel)
 	PTPRESETLEVEL ptPreset;
 	PTLVLPRESTTXT ptRecord;
 
-#line 2870
+#line 3036
 	ptPreset = (PTPRESETLEVEL)D2ALLOCPOOL(ptLevel->ptAct->pMemPool, sizeof(PRESETLEVEL));
 	ptRecord = LvlTblsGetPrestByLevel((int)ptLevel->nLevelId);
-#line 2872
+#line 3038
 	D2ASSERTMSG(ptRecord, "Level labeled as Preset, but no preset claims the level");
 	ptLevel->field_38.ptPreset = ptPreset;
 	memset(ptPreset, 0, sizeof(PRESETLEVEL));
@@ -1651,7 +1679,7 @@ void __fastcall PresetLevelGenerate(DRLGLEVEL *ptLevel)
 	else
 		ptRegion->nIndex = (DWORD)ptPreset->nFile;
 	PresetRegionToRooms(ptLevel, ptPreset->ptRegion, 0, FALSE);
-	if (ptLevel->nLevelId == 40 || ptLevel->nLevelId == 103)
+	if (ptLevel->nLevelId == 40 || ptLevel->nLevelId == 103 || ptLevel->nLevelId == 109)
 	{
 		if (ptLevel->ptAct->pfnTownPlaced && ptRegion->pRecord->AutoMap)
 			ptLevel->ptAct->pfnTownPlaced((int)ptLevel->nLevelId, (int)ptRegion->nIndex, ptLevel->tCoords.nTileX + ptLevel->tCoords.nSizeTileX / 2, ptLevel->tCoords.nTileY + ptLevel->tCoords.nSizeTileY / 2);
@@ -1682,7 +1710,7 @@ void __fastcall PresetLevelFree(DRLGLEVEL *ptLevel, BOOL fKeep)
 	ptLevel->field_38.ptPreset->ptRegion = NULL;
 	if (!fKeep)
 	{
-#line 2967
+#line 3133
 		D2FREEPOOL(ptLevel->ptAct->pMemPool, ptLevel->field_38.ptPreset);
 		ptLevel->field_38.ptPreset = NULL;
 	}

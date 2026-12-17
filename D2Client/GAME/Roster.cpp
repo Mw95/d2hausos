@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\GAME\\Roster.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\GAME\\Roster.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 
@@ -14,9 +14,7 @@ void __fastcall RosterFreeEntries(void);
 ROSTERINFO * __fastcall RosterGetNext(ROSTERINFO *ptRoster);
 const char * __fastcall RosterGetName(ROSTERINFO *ptRoster);
 static ROSTERINFO * __fastcall RosterSortListByName(ROSTERINFO *ptList);
-void __fastcall RosterSortByName(void);
 static ROSTERINFO * __fastcall RosterSortListByKey(ROSTERINFO *ptList);
-void __fastcall RosterSortByKey(void);
 static ROSTERGROUP * __fastcall RosterFindGroup(WORD wParty);
 static ROSTERGROUP * __fastcall RosterAddGroup(WORD wParty);
 static void __fastcall RosterFreeGroups(void);
@@ -26,11 +24,8 @@ static void __fastcall RosterMoveOwnPartyFirst(DWORD dwId, WORD wParty);
 static void __fastcall RosterSortGroupEntries(void);
 static void __fastcall RosterMergeGroups(void);
 static void __fastcall RosterMoveEntryToHead(DWORD dwId);
-void __fastcall RosterSort(void);
+static void RosterSort(void);
 void __fastcall RosterSetSortKey(DWORD dwId, WORD wSortKey);
-WORD __fastcall RosterGetTrailingWord(ROSTERINFO *ptRoster);
-char * __fastcall RosterGetFirstText(ROSTERINFO *ptRoster);
-char * __fastcall RosterGetSecondText(ROSTERINFO *ptRoster);
 int __fastcall RosterGetSortKey(ROSTERINFO *ptRoster);
 DWORD __fastcall RosterGetLevel(ROSTERINFO *ptRoster);
 DWORD __fastcall RosterGetClass(ROSTERINFO *ptRoster);
@@ -52,7 +47,6 @@ BOOL __fastcall RosterTestHostileBetween(DWORD dwId, DWORD dwId2);
 DWORD __fastcall RosterGetUnitId(ROSTERINFO *ptRoster);
 void __fastcall RosterSetLifeAndLevelId(DWORD dwId, DWORD dwLifePercent, WORD wLevelId);
 void __fastcall RosterSetPosition(DWORD dwId, DWORD dwX, DWORD dwY);
-BOOL __fastcall RosterTestOwnParty(ROSTERINFO *ptRoster);
 DWORD __fastcall RosterGetLife(DWORD dwId);
 BOOL __fastcall RosterTestNotSquelched(DWORD dwId);
 void __fastcall RosterGetPosition(ROSTERINFO *ptRoster, DWORD *pdwArg2, DWORD *pdwArg3);
@@ -99,7 +93,7 @@ static void RosterFillNewEntry(ROSTERINFO *ptRoster, DWORD dwUnitId, DWORD dwCla
 	ptRoster->ptPlayerList = PlayerListCreate();
 	strcpy(ptRoster->szName, pszName);
 	ptRoster->dwUnitId = dwUnitId;
-	ptRoster->dwClassId = dwClassId;
+	ptRoster->nClassId = (int)dwClassId;
 	ptRoster->wLevel = wLevel;
 	ptRoster->wParty = wParty;
 	ptRoster->eButton = dwButton;
@@ -121,7 +115,7 @@ void __fastcall RosterAddPlayer(DWORD dwUnitId, DWORD dwClassId, char *pszName, 
 	{
 		strcpy(ptRoster->szName, pszName);
 		ptRoster->dwUnitId = dwUnitId;
-		ptRoster->dwClassId = dwClassId;
+		ptRoster->nClassId = (int)dwClassId;
 		ptRoster->wLevel = wLevel;
 		ptRoster->wParty = wParty;
 		ptRoster->eButton = dwButton;
@@ -310,11 +304,6 @@ static ROSTERINFO * __fastcall RosterSortListByName(ROSTERINFO *ptList)
 	return ptSorted;
 }
 
-void __fastcall RosterSortByName(void)
-{
-	sgptRoster = RosterSortListByName(sgptRoster);
-}
-
 static ROSTERINFO * __fastcall RosterSortListByKey(ROSTERINFO *ptList)
 {
 	ROSTERINFO *ptSorted = NULL;
@@ -344,11 +333,6 @@ static ROSTERINFO * __fastcall RosterSortListByKey(ROSTERINFO *ptList)
 		}
 	}
 	return ptSorted;
-}
-
-void __fastcall RosterSortByKey(void)
-{
-	sgptRoster = RosterSortListByKey(sgptRoster);
 }
 
 static ROSTERGROUP * __fastcall RosterFindGroup(WORD wParty)
@@ -564,7 +548,7 @@ static void RosterGroupByParty(void)
 	}
 }
 
-void __fastcall RosterSort(void)
+static void RosterSort(void)
 {
 	UNIT *ptPlayer = UnitGetPlayer();
 	int nId = ptPlayer->dwId;
@@ -599,27 +583,6 @@ void __fastcall RosterSetSortKey(DWORD dwId, WORD wSortKey)
 	UIPartyRebuildRows();
 }
 
-WORD __fastcall RosterGetTrailingWord(ROSTERINFO *ptRoster)
-{
-	if (!ptRoster)
-		return 0;
-	return ptRoster->field_44;
-}
-
-char * __fastcall RosterGetFirstText(ROSTERINFO *ptRoster)
-{
-	if (!ptRoster)
-		return NULL;
-	return ptRoster->szBracedText;
-}
-
-char * __fastcall RosterGetSecondText(ROSTERINFO *ptRoster)
-{
-	if (!ptRoster)
-		return NULL;
-	return ptRoster->field_4a;
-}
-
 int __fastcall RosterGetSortKey(ROSTERINFO *ptRoster)
 {
 	if (!ptRoster)
@@ -637,7 +600,7 @@ DWORD __fastcall RosterGetLevel(ROSTERINFO *ptRoster)
 DWORD __fastcall RosterGetClass(ROSTERINFO *ptRoster)
 {
 	if (ptRoster)
-		return ptRoster->dwClassId;
+		return (DWORD)ptRoster->nClassId;
 	return 0;
 }
 
@@ -806,7 +769,7 @@ void __fastcall RosterLeaveParty(void)
 	MsgSendPartyCommand(9, ptRoster->dwUnitId);
 }
 
-static inline ROSTERINFO *RosterOwn(void)
+extern ROSTERINFO *RosterOwn(void);   __inline ROSTERINFO *RosterOwn(void)
 {
 	ROSTERINFO *ptRoster = RosterFindEntry(UnitGetPlayer()->dwId);
 
@@ -873,13 +836,6 @@ void __fastcall RosterSetPosition(DWORD dwId, DWORD dwX, DWORD dwY)
 		return;
 	ptRoster->dwX = dwX;
 	ptRoster->dwY = dwY;
-}
-
-BOOL __fastcall RosterTestOwnParty(ROSTERINFO *ptRoster)
-{
-	if (ptRoster && ptRoster->wParty != 65535 && FriendlyGetUnitParty(UnitGetPlayer()) == ptRoster->wParty)
-		return TRUE;
-	return FALSE;
 }
 
 DWORD __fastcall RosterGetLife(DWORD dwId)
@@ -1115,6 +1071,48 @@ BOOL __fastcall RosterTestEntryHostileToOwn(ROSTERINFO *ptRoster)
 	if (ptRoster && ptPlayer && PlayerListGetFlagsMasked(ptRoster->dwUnitId, ptPlayer->dwId, 8))
 		return TRUE;
 	return FALSE;
+}
+
+BOOL __fastcall RosterTestOwnHostileToEntry(ROSTERINFO *ptRoster)
+{
+	UNIT *ptPlayer = UnitGetPlayer();
+
+	if (ptRoster && ptPlayer && PlayerListGetFlagsMasked(ptPlayer->dwId, ptRoster->dwUnitId, 8))
+		return TRUE;
+	return FALSE;
+}
+
+BOOL __fastcall RosterTestEntryLootToOwn(ROSTERINFO *ptRoster)
+{
+	UNIT *ptPlayer = UnitGetPlayer();
+
+	if (ptRoster && ptPlayer && PlayerListGetFlagsMasked(ptRoster->dwUnitId, ptPlayer->dwId, 1))
+		return TRUE;
+	return FALSE;
+}
+
+BOOL __fastcall RosterTestOwnLootToEntry(ROSTERINFO *ptRoster)
+{
+	UNIT *ptPlayer = UnitGetPlayer();
+
+	if (ptRoster && ptPlayer && PlayerListGetFlagsMasked(ptPlayer->dwId, ptRoster->dwUnitId, 1))
+		return TRUE;
+	return FALSE;
+}
+
+BOOL __fastcall RosterTestEntryMale(ROSTERINFO *ptRoster)
+{
+	if (ptRoster)
+	{
+		switch (ptRoster->nClassId)
+		{
+		case 0:
+		case 1:
+		case 6:
+			return FALSE;
+		}
+	}
+	return TRUE;
 }
 
 void __fastcall RosterSetLife(DWORD dwId, BYTE bLife)

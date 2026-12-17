@@ -37,6 +37,14 @@ struct DDENVINFO
  	BYTE		unobserved_11c[288 - 284];
 };
 
+struct D2CLIPRECT
+{
+	int left;
+	int right;
+	int top;
+	int bottom;
+};
+
 typedef struct D2CEL D2CEL;
 
 struct D2CELCONTEXT
@@ -111,6 +119,7 @@ BOOL __fastcall DdDrawCel(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwCo
 BOOL __fastcall DdDrawCelPreMap(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, int nPreMap);
 
 void __fastcall DdSpriteDrawRows(D2CELCONTEXT *ptCelContext, int nX, int nY, int nFromBottom, int nRows, int nMode);
+void __fastcall DdSpriteDrawClipped(D2CELCONTEXT *ptCelContext, int nX, int nY, const D2CLIPRECT *ptSourceRect, int nMode);
 void __fastcall DdSpriteDrawShadow(D2CELCONTEXT *ptCelContext, int nX, int nY);
 void WINAPI DdSpriteStub(DWORD dwY, DWORD dwColor);
 void __fastcall DdSpriteWarp(int nX, int nY);

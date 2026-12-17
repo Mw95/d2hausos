@@ -1,10 +1,11 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\OBJECTS\\OBJEVAL.CPP"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\OBJECTS\\OBJEVAL.CPP"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Event.h"
 #include "Objects.h"
 #include "objrgn.h"
 #include "../UNIT/SUnitDmg.h"
+#include "../SKILLS/Skills.h"
 
 BYTE __fastcall ObjectRegenerateModes(void)
 {
@@ -165,4 +166,32 @@ void __fastcall ObjectEvalUpdate(GAME *ptGame, UNIT *hObject)
 		return;
 	}
 	EventAdd(ptGame, hObject, 8, ptGame->nFrame + 600);
+}
+
+void __fastcall ObjectEvalOpenRedPortal(GAME *ptGame, UNIT *hObject)
+{
+	int nLevelId;
+	int nDest;
+	UNIT *hPortal;
+	BYTE bFlags;
+
+	nLevelId = (int)D2CommonDungeonRoomGetLevelId(D2CommonUnitGetPathRoom(hObject));
+	nDest = 127;
+	switch (nLevelId)
+	{
+	case 111:
+		nDest = 125;
+		break;
+	case 112:
+		nDest = 126;
+		break;
+	}
+	hPortal = SkillsOpenPortalEnd(ptGame, hObject, nDest, nLevelId);
+	if (hPortal)
+	{
+		bFlags = (BYTE)(D2CommonUnitGetObjectFlagsRaw((DWORD)hPortal) | 3);
+		D2CommonUnitSetObjectFlags(hPortal, bFlags);
+	}
+	D2CommonDungeonRoomSetHold(D2CommonUnitGetPathRoom(hObject), 0);
+	D2CommonDungeonRoomSetHold(D2CommonUnitGetPathRoom(hPortal), 0);
 }

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\UI\\charbutton.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\UI\\charbutton.cpp"
 #include "D2Client.h"
 #include "DataTbls.h"
 #include "D2Macros.h"
@@ -42,6 +42,13 @@ struct ButtonImplementation : UIWIDGET
 
 static CHARBUTTONKIND sgatCharButtonKinds[2] = { { 16, 3401 }, { 10, 4142 } };
 
+#line 247
+int ButtonWrapper::OnArrowLeft(_PARAMS *ptMsg)
+{
+	return ptInner->OnArrowLeft(ptMsg);
+}
+
+#line 45
 ButtonImplementation::ButtonImplementation(int nX, int nY, DWORD dwKind, PFNUIWIDGET pfnAnswer)
 {
 	D2CELCONTEXT tCelContext;
@@ -66,6 +73,37 @@ ButtonImplementation::ButtonImplementation(int nX, int nY, DWORD dwKind, PFNUIWI
 	nCelWidth = (int)D2CMPCelGetWidth(hCel);
 }
 
+#line 212
+int ButtonWrapper::OnMouseUp(_PARAMS *ptMsg)
+{
+	return ptInner->OnMouseUp(ptMsg);
+}
+
+#line 176
+int ButtonImplementation::OnArrowRight(_PARAMS *ptMsg)
+{
+	return 0;
+}
+
+#line 222
+void ButtonWrapper::Draw(void)
+{
+	ptInner->Draw();
+}
+
+#line 237
+int ButtonWrapper::OnArrowUp(_PARAMS *ptMsg)
+{
+	return ptInner->OnArrowUp(ptMsg);
+}
+
+#line 202
+DWORD ButtonWrapper::OnMouseWheel(_PARAMS *ptMsg)
+{
+	return ptInner->OnMouseWheel(ptMsg);
+}
+
+#line 69
 ButtonImplementation::~ButtonImplementation()
 {
 }
@@ -114,6 +152,13 @@ BOOL ButtonImplementation::IsOver(_PARAMS *ptMsg)
 	return FALSE;
 }
 
+#line 186
+DWORD ButtonImplementation::OnMouseWheel(_PARAMS *ptMsg)
+{
+	return 0;
+}
+
+#line 117
 int ButtonImplementation::GetSelection(void)
 {
 	return 0;
@@ -163,98 +208,99 @@ DWORD ButtonImplementation::OnMouseMove(_PARAMS *ptMsg)
 	return 0;
 }
 
-int ButtonImplementation::OnArrowUp(_PARAMS *ptMsg)
-{
-	return 0;
-}
+#line 171
 
-int ButtonImplementation::OnArrowDown(_PARAMS *ptMsg)
-{
-	return 0;
-}
+#line 176
 
-int ButtonImplementation::OnArrowRight(_PARAMS *ptMsg)
-{
-	return 0;
-}
+#line 186
 
-int ButtonImplementation::OnArrowLeft(_PARAMS *ptMsg)
-{
-	return 0;
-}
-
-DWORD ButtonImplementation::OnMouseWheel(_PARAMS *ptMsg)
-{
-	return 0;
-}
-
+#line 191
 ButtonWrapper::~ButtonWrapper()
 {
 	if (ptInner)
 		delete ptInner;
 }
 
-ButtonWrapper::ButtonWrapper(int nX, int nY, DWORD dwKind, PFNUIWIDGET pfnAnswer)
-{
-	ptInner = new ButtonImplementation(nX, nY, dwKind, pfnAnswer);
-}
-
-DWORD ButtonWrapper::OnMouseWheel(_PARAMS *ptMsg)
-{
-	return ptInner->OnMouseWheel(ptMsg);
-}
-
-int ButtonWrapper::OnMouseDown(_PARAMS *ptMsg)
-{
-	return ptInner->OnMouseDown(ptMsg);
-}
-
-int ButtonWrapper::OnMouseUp(_PARAMS *ptMsg)
-{
-	return ptInner->OnMouseUp(ptMsg);
-}
-
-DWORD ButtonWrapper::OnMouseMove(_PARAMS *ptMsg)
-{
-	return ptInner->OnMouseMove(ptMsg);
-}
-
-void ButtonWrapper::Draw(void)
-{
-	ptInner->Draw();
-}
-
-DWORD ButtonWrapper::OnChar(_PARAMS *ptMsg)
-{
-	return ptInner->OnChar(ptMsg);
-}
-
+#line 232
 int ButtonWrapper::OnArrowDown(_PARAMS *ptMsg)
 {
 	return ptInner->OnArrowDown(ptMsg);
 }
 
-int ButtonWrapper::OnArrowUp(_PARAMS *ptMsg)
+#line 171
+int ButtonImplementation::OnArrowDown(_PARAMS *ptMsg)
 {
-	return ptInner->OnArrowUp(ptMsg);
+	return 0;
 }
 
-int ButtonWrapper::OnArrowRight(_PARAMS *ptMsg)
+#line 197
+ButtonWrapper::ButtonWrapper(int nX, int nY, DWORD dwKind, PFNUIWIDGET pfnAnswer)
 {
-	return ptInner->OnArrowRight(ptMsg);
+	ptInner = new ButtonImplementation(nX, nY, dwKind, pfnAnswer);
 }
 
-int ButtonWrapper::OnArrowLeft(_PARAMS *ptMsg)
+#line 237
+
+#line 232
+
+#line 212
+
+#line 222
+
+#line 232
+
+#line 237
+
+#line 242
+
+#line 202
+
+#line 217
+DWORD ButtonWrapper::OnMouseMove(_PARAMS *ptMsg)
 {
-	return ptInner->OnArrowLeft(ptMsg);
+	return ptInner->OnMouseMove(ptMsg);
 }
 
+#line 247
+
+#line 207
+int ButtonWrapper::OnMouseDown(_PARAMS *ptMsg)
+{
+	return ptInner->OnMouseDown(ptMsg);
+}
+
+#line 181
+int ButtonImplementation::OnArrowLeft(_PARAMS *ptMsg)
+{
+	return 0;
+}
+
+#line 227
+DWORD ButtonWrapper::OnChar(_PARAMS *ptMsg)
+{
+	return ptInner->OnChar(ptMsg);
+}
+
+#line 252
 int ButtonWrapper::GetSelection(void)
 {
 	return ptInner->GetSelection();
 }
 
+#line 166
+int ButtonImplementation::OnArrowUp(_PARAMS *ptMsg)
+{
+	return 0;
+}
+
+#line 257
 DWORD ButtonWrapper::SetEnterKey(DWORD dwArg)
 {
 	return ptInner->SetEnterKey(dwArg);
+}
+
+#line 242
+int ButtonWrapper::OnArrowRight(_PARAMS *ptMsg)
+{
+	return ptInner->OnArrowRight(ptMsg);
 }

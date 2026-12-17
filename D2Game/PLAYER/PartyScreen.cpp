@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\PLAYER\\PartyScreen.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\PLAYER\\PartyScreen.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/SCmd.h"
@@ -9,6 +9,7 @@
 #include "../UNIT/Friendly.h"
 #include "../UNIT/PlayerList.h"
 #include "../UNIT/SUnit.h"
+
 #define PARTY_MSG_CMD			90
 #define PARTY_MSG_EVENT			7
 #define PARTY_NONE				65535
@@ -21,6 +22,10 @@ typedef void (__fastcall *PFNGAMEUNITCALLBACK)(GAME *ptGame, UNIT *hUnit, void *
 void __fastcall PartyScreenTellLeft(GAME *ptGame, UNIT *hPlayer, void *pArg);
 void __fastcall PartyScreenInviteEach(GAME *ptGame, UNIT *hPlayer, void *pArg);
 void __fastcall PartyScreenResetEach(GAME *ptGame, UNIT *hPlayer, void *pArg);
+void __fastcall PartyScreenSendMsg(CLIENT *ptClient, DWORD dwUnitId, BYTE bKind);
+DWORD __fastcall PlayerListGetHostileTick(UNIT *hPlayer, UNIT *hUnit);
+void __fastcall PlayerListSetHostileTick(UNIT *hPlayer, UNIT *hUnit, DWORD dwTick);
+void __fastcall PlrSaveSendEventMsg(UNIT *hUnit, BYTE bEvent, char *szName);
 
 typedef void (__fastcall *PFNPARTYCOMMAND)(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg, int *pnResult);
 struct PARTYCOMMAND
@@ -31,68 +36,34 @@ typedef struct PARTYCOMMAND PARTYCOMMAND;
 
 void __fastcall PartyScreenOnCancel(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg, int *pnResult)
 {
-	GAMEPLAYERMSG tMsg;
-	CLIENT *ptClient;
-	DWORD dwUnitId;
-	int i;
-
 	PlayerListAdd(ptGame, hUnit, hTarget);
 	PlayerListAdd(ptGame, hTarget, hUnit);
-	if (PlayerListGetState(hUnit, hTarget) != 4)
+	if (PlayerListGetState(hUnit, hTarget) == 4)
 	{
-		PlayerListSendState(hUnit, hTarget);
-		PlayerListSendState(hTarget, hUnit);
-		return;
+		if (SUnitGetParty(hTarget) == PARTY_NONE)
+			PlayerListSetState(hUnit, hTarget, 0);
+		else
+			PlayerListSetState(hUnit, hTarget, 1);
+		if (SUnitGetParty(hUnit) == PARTY_NONE)
+			PlayerListSetState(hTarget, hUnit, 0);
+		else
+			PlayerListSetState(hTarget, hUnit, 1);
+		PartyScreenSendMsg(SUnitGetClient(hTarget), hUnit->dwId, 6);
 	}
-	if (SUnitGetParty(hTarget) == PARTY_NONE)
-		PlayerListSetState(hUnit, hTarget, 0);
-	else
-		PlayerListSetState(hUnit, hTarget, 1);
-	if (SUnitGetParty(hUnit) == PARTY_NONE)
-		PlayerListSetState(hTarget, hUnit, 0);
-	else
-		PlayerListSetState(hTarget, hUnit, 1);
-	dwUnitId = hUnit->dwId;
-	ptClient = SUnitGetClient(hTarget);
-	for (i = 0; i < (int)(sizeof(tMsg) / sizeof(DWORD)); i++)
-		((DWORD *)&tMsg)[i] = 0;
-	tMsg.bCmd = PARTY_MSG_CMD;
-	tMsg.bEvent = PARTY_MSG_EVENT;
-	tMsg.dwArg = dwUnitId;
-	tMsg.bSubKind = 6;
-	tMsg.bColor = 9;
-	SCmdSendSystemMsg(ptClient, (SCMDSYSTEMMSG *)&tMsg);
 	PlayerListSendState(hUnit, hTarget);
 	PlayerListSendState(hTarget, hUnit);
 }
 
 void __fastcall PartyScreenOnInvite(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg, int *pnResult)
 {
-	GAMEPLAYERMSG tMsg;
-	CLIENT *ptClient;
-	DWORD dwUnitId;
-	int i;
-
 	PlayerListAdd(ptGame, hUnit, hTarget);
 	PlayerListAdd(ptGame, hTarget, hUnit);
-	if (PlayerListGetState(hUnit, hTarget))
+	if (!PlayerListGetState(hUnit, hTarget))
 	{
-		PlayerListSendState(hUnit, hTarget);
-		PlayerListSendState(hTarget, hUnit);
-		return;
+		PlayerListSetState(hUnit, hTarget, 4);
+		PlayerListSetState(hTarget, hUnit, 2);
+		PartyScreenSendMsg(SUnitGetClient(hTarget), hUnit->dwId, 5);
 	}
-	PlayerListSetState(hUnit, hTarget, 4);
-	PlayerListSetState(hTarget, hUnit, 2);
-	dwUnitId = hUnit->dwId;
-	ptClient = SUnitGetClient(hTarget);
-	for (i = 0; i < (int)(sizeof(tMsg) / sizeof(DWORD)); i++)
-		((DWORD *)&tMsg)[i] = 0;
-	tMsg.bCmd = PARTY_MSG_CMD;
-	tMsg.bEvent = PARTY_MSG_EVENT;
-	tMsg.dwArg = dwUnitId;
-	tMsg.bSubKind = 5;
-	tMsg.bColor = 2;
-	SCmdSendSystemMsg(ptClient, (SCMDSYSTEMMSG *)&tMsg);
 	PlayerListSendState(hUnit, hTarget);
 	PlayerListSendState(hTarget, hUnit);
 }
@@ -107,35 +78,18 @@ void __fastcall PartyScreenOnLeave(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWO
 
 void __fastcall PartyScreenTellLeft(GAME *ptGame, UNIT *hPlayer, void *pArg)
 {
-	GAMEPLAYERMSG tMsg;
-	CLIENT *ptClient;
 	UNIT *hLeaver;
-	DWORD dwUnitId;
-	int i;
 
 	hLeaver = (UNIT *)pArg;
 	if (hPlayer == hLeaver)
 		return;
-	dwUnitId = hLeaver->dwId;
-	ptClient = SUnitGetClient(hPlayer);
-	for (i = 0; i < (int)(sizeof(tMsg) / sizeof(DWORD)); i++)
-		((DWORD *)&tMsg)[i] = 0;
-	tMsg.bCmd = PARTY_MSG_CMD;
-	tMsg.bEvent = PARTY_MSG_EVENT;
-	tMsg.dwArg = dwUnitId;
-	tMsg.bSubKind = 9;
-	tMsg.bColor = 9;
-	SCmdSendSystemMsg(ptClient, (SCMDSYSTEMMSG *)&tMsg);
+	PartyScreenSendMsg(SUnitGetClient(hPlayer), hLeaver->dwId, 9);
 }
 
 void __fastcall PartyScreenOnHostile(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg, int *pnResult)
 {
-	GAMEPLAYERMSG tMsg;
-	CLIENT *ptClient;
-	DWORD dwUnitId;
 	WORD wParty;
 	BOOL fDeclared;
-	int i;
 	DWORD dwRoom;
 
 	dwRoom = D2CommonUnitGetPathRoom(hUnit);
@@ -157,21 +111,21 @@ void __fastcall PartyScreenOnHostile(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, D
 	fDeclared = FALSE;
 	if (dwArg)
 	{
+		if (PlayerListGetHostileTick(hUnit, hTarget) > GetTickCount())
+		{
+			SUnitSetEvent(hUnit, 18, hUnit);
+			PlrSaveSendEventMsg(hUnit, 16, NULL);
+			PlayerListSendFlags(ptGame, hUnit, hTarget);
+			PlayerListSendFlags(ptGame, hTarget, hUnit);
+			return;
+		}
+		PlayerListSetHostileTick(hUnit, hTarget, GetTickCount() + 60000);
 		wParty = SUnitGetParty(hTarget);
 		if (wParty == PARTY_NONE)
 		{
 			FriendlySetHostile(ptGame, hUnit, hTarget);
 			FriendlySetHostile(ptGame, hTarget, hUnit);
-			dwUnitId = hUnit->dwId;
-			ptClient = SUnitGetClient(hTarget);
-			for (i = 0; i < (int)(sizeof(tMsg) / sizeof(DWORD)); i++)
-				((DWORD *)&tMsg)[i] = 0;
-			tMsg.dwArg = dwUnitId;
-			tMsg.bCmd = PARTY_MSG_CMD;
-			tMsg.bEvent = PARTY_MSG_EVENT;
-			tMsg.bSubKind = 3;
-			tMsg.bColor = 8;
-			SCmdSendSystemMsg(ptClient, (SCMDSYSTEMMSG *)&tMsg);
+			PartyScreenSendMsg(SUnitGetClient(hTarget), hUnit->dwId, 3);
 		}
 		else if (D2CommonStatsUnitGetBaseValue(hUnit, STAT_LEVEL) >= PARTY_MIN_LEVEL)
 		{
@@ -183,16 +137,7 @@ void __fastcall PartyScreenOnHostile(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, D
 	else
 	{
 		FriendlyClearHostile(ptGame, hUnit, hTarget);
-		dwUnitId = hUnit->dwId;
-		ptClient = SUnitGetClient(hTarget);
-		for (i = 0; i < (int)(sizeof(tMsg) / sizeof(DWORD)); i++)
-			((DWORD *)&tMsg)[i] = 0;
-		tMsg.bCmd = PARTY_MSG_CMD;
-		tMsg.bEvent = PARTY_MSG_EVENT;
-		tMsg.dwArg = dwUnitId;
-		tMsg.bSubKind = 4;
-		tMsg.bColor = 0;
-		SCmdSendSystemMsg(ptClient, (SCMDSYSTEMMSG *)&tMsg);
+		PartyScreenSendMsg(SUnitGetClient(hTarget), hUnit->dwId, 4);
 	}
 	if (fDeclared)
 	{
@@ -208,11 +153,7 @@ void __fastcall PartyScreenOnHostile(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, D
 
 void __fastcall PartyScreenInviteEach(GAME *ptGame, UNIT *hPlayer, void *pArg)
 {
-	GAMEPLAYERMSG tMsg;
-	CLIENT *ptClient;
 	UNIT *hUnit;
-	DWORD dwUnitId;
-	int i;
 
 	hUnit = (UNIT *)pArg;
 	if (hUnit == hPlayer)
@@ -221,16 +162,7 @@ void __fastcall PartyScreenInviteEach(GAME *ptGame, UNIT *hPlayer, void *pArg)
 		return;
 	FriendlySetHostile(ptGame, hUnit, hPlayer);
 	FriendlySetHostile(ptGame, hPlayer, hUnit);
-	dwUnitId = hUnit->dwId;
-	ptClient = SUnitGetClient(hPlayer);
-	for (i = 0; i < (int)(sizeof(tMsg) / sizeof(DWORD)); i++)
-		((DWORD *)&tMsg)[i] = 0;
-	tMsg.bCmd = PARTY_MSG_CMD;
-	tMsg.bEvent = PARTY_MSG_EVENT;
-	tMsg.dwArg = dwUnitId;
-	tMsg.bSubKind = 3;
-	tMsg.bColor = 8;
-	SCmdSendSystemMsg(ptClient, (SCMDSYSTEMMSG *)&tMsg);
+	PartyScreenSendMsg(SUnitGetClient(hPlayer), hUnit->dwId, 3);
 }
 
 void __fastcall PartyScreenReset(GAME *ptGame, UNIT *hUnit)
@@ -281,15 +213,12 @@ int __fastcall PartyScreenCommand(GAME *ptGame, UNIT *hUnit, int eCommand  , DWO
 	hTarget = SUnitFind(ptGame, UNIT_PLAYER, dwUnitId);
 	if (hTarget && sgcptPartyCommands[eCommand].pfnProcess)
 	{
-#line 569
+#line 562
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgcptPartyCommands[eCommand].pfnProcess),
 			"sgcptPartyCommands[eCommand].pfnProcess");
 		sgcptPartyCommands[eCommand].pfnProcess(ptGame, hUnit, hTarget, dwArg, &nResult);
 		if (nResult)
-		{
-			FogErrorManagerLogTo("", "[PlayerPartyMessage] Cheat error for command %d", eCommand);
 			return 3;
-		}
 	}
 	return 0;
 }

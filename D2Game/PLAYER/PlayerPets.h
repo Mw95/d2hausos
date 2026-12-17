@@ -22,7 +22,7 @@ void __fastcall PlayerPetsSendLife(GAME *ptGame, UNIT *hPlayer);
 void __fastcall PlayerPetsForEach(GAME *ptGame, UNIT *hPlayer, PFNPETCALLBACK pfnCallBack , void *pArg);
 void __fastcall PlayerPetsLock(UNIT *hPlayer);
 void __fastcall PlayerPetsUnlock(UNIT *hPlayer);
-UNIT * __fastcall PlayerPetsFind(GAME *ptGame, UNIT *hPlayer, int ePetType, int nUnused);
+UNIT * __fastcall PlayerPetsFind(GAME *ptGame, UNIT *hPlayer, int ePetType, BOOL bHeld);
 int __fastcall PlayerPetsCount(UNIT *hPlayer);
 void __fastcall PlayerPetsSendAll(CLIENT *ptClient, UNIT *hPlayer);
 

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\Logging\\Logging.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\Logging\\Logging.cpp"
 #include <stdio.h>
 #include <stdarg.h>
 #include "../D2Common.h"
@@ -21,12 +21,12 @@ void __fastcall LoggingToggle(DWORD fEnable)
 			return;
 		InitializeCriticalSection(&sgtLogLock);
 #line 236
-		EnterCriticalSection(&sgtLogLock);
+		FOG_ENTER_CRITICAL_SECTION(&sgtLogLock);
 		sghLogFile = fopen("d2log.txt", "wt");
 		LeaveCriticalSection(&sgtLogLock);
 		if (sghLogFile)
 		{
-			LoggingWrite(1, 8, 2, 524288, "C:\\Projects\\D2106\\Source\\D2Common\\Logging\\Logging.cpp", 245, "Log Started");
+			LoggingWrite(1, 8, 2, 524288, "C:\\Projects\\Diablo2\\Source\\D2Common\\Logging\\Logging.cpp", 245, "Log Started");
 			return;
 		}
 		DeleteCriticalSection(&sgtLogLock);
@@ -35,7 +35,7 @@ void __fastcall LoggingToggle(DWORD fEnable)
 	if (!hOld)
 		return;
 #line 266
-	EnterCriticalSection(&sgtLogLock);
+	FOG_ENTER_CRITICAL_SECTION(&sgtLogLock);
 	fclose(sghLogFile);
 	LeaveCriticalSection(&sgtLogLock);
 	DeleteCriticalSection(&sgtLogLock);
@@ -47,7 +47,7 @@ void __fastcall LoggingSetMode(DWORD dwMode)
 	sgdwLogMode = dwMode;
 }
 
-FILE *__fastcall LoggingGetFile(void)
+static FILE *__fastcall LoggingGetFile(void)
 {
 	return sghLogFile;
 }
@@ -95,7 +95,7 @@ void __cdecl LoggingWrite(int nArg1, int nArg2, int nArg3, DWORD dwFlags, const 
 	if (!sghLogFile)
 		return;
 #line 162
-	EnterCriticalSection(&sgtLogLock);
+	FOG_ENTER_CRITICAL_SECTION(&sgtLogLock);
 	pszFmt = pszFormat;
 	pFile = sghLogFile;
 	if (sgfLogEnabled)
@@ -124,7 +124,7 @@ void __cdecl LoggingWriteGameRecord(int nGame, int nFrame, int nClient, int nTyp
 	if (!sghLogFile || !sgfLogEnabled)
 		return;
 #line 188
-	EnterCriticalSection(&sgtLogLock);
+	FOG_ENTER_CRITICAL_SECTION(&sgtLogLock);
 	sprintf(szBuf, "Game:%02d\tFrame:%d\tClient:%02d\t", nGame, nFrame, nClient);
 	if (nType == 1)
 		strcat(szBuf, "Type:System\t");
@@ -148,12 +148,12 @@ DWORD __fastcall LoggingOpenNamed(const char *pszFileName)
 		return 1;
 	InitializeCriticalSection(&sgtLogLock);
 #line 236
-	EnterCriticalSection(&sgtLogLock);
+	FOG_ENTER_CRITICAL_SECTION(&sgtLogLock);
 	sghLogFile = fopen(pszFileName, "wt");
 	LeaveCriticalSection(&sgtLogLock);
 	if (sghLogFile)
 	{
-		LoggingWrite(1, 8, 2, 524288, "C:\\Projects\\D2106\\Source\\D2Common\\Logging\\Logging.cpp", 245, "Log Started");
+		LoggingWrite(1, 8, 2, 524288, "C:\\Projects\\Diablo2\\Source\\D2Common\\Logging\\Logging.cpp", 245, "Log Started");
 		return 1;
 	}
 	DeleteCriticalSection(&sgtLogLock);
@@ -165,7 +165,7 @@ DWORD __fastcall LoggingCloseNamed(void)
 	if (!sghLogFile)
 		return 1;
 #line 266
-	EnterCriticalSection(&sgtLogLock);
+	FOG_ENTER_CRITICAL_SECTION(&sgtLogLock);
 	fclose(sghLogFile);
 	LeaveCriticalSection(&sgtLogLock);
 	DeleteCriticalSection(&sgtLogLock);

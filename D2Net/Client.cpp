@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Net\\SRC\\Client.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Net\\SRC\\Client.cpp"
 #include <string.h>
 #include "D2Net.h"
 #include "FogImports.h"
@@ -194,7 +194,7 @@ static BOOL ClientQueueMessages(void)
 		ptMsg->dwQueuedTick = 0;
 		ptMsg->ptNext = NULL;
 		memcpy(ptMsg->abData, pbData, msgSize);
-		if (pbData[0] == 151 && pbData[1])
+		if (pbData[0] == 167 && pbData[1])
 		{
 			fCompressed = TRUE;
 			if (pbData[1] == 129)
@@ -211,7 +211,7 @@ static BOOL ClientQueueMessages(void)
 		}
 		else if (pbData[0] == 143)
 			*(DWORD *)&ptMsg->abData[13] = GetTickCount();
-		pptTail = pbData[0] < 151 ? &sgptQueue1 : &sgptQueue0;
+		pptTail = pbData[0] < 167 ? &sgptQueue1 : &sgptQueue0;
 		while (*pptTail)
 			pptTail = &(*pptTail)->ptNext;
 		*pptTail = ptMsg;
@@ -364,9 +364,9 @@ void __fastcall ClientLocalReceive(const BYTE *pbData, int nBytes)
 		ptMsg->nSize = nSize;
 		ptMsg->dwQueuedTick = GetTickCount();
 		ptMsg->ptNext = NULL;
-		if (pbData[0] < 151)
+		if (pbData[0] < 167)
 			ptTail = sgptQueue1;
-		else if (pbData[0] < 157)
+		else if (pbData[0] < 173)
 			ptTail = sgptQueue0;
 		else
 		{
@@ -375,9 +375,9 @@ void __fastcall ClientLocalReceive(const BYTE *pbData, int nBytes)
 		}
 		if (!ptTail)
 		{
-			if (pbData[0] < 151)
+			if (pbData[0] < 167)
 				sgptQueue1 = ptMsg;
-			else if (pbData[0] < 157)
+			else if (pbData[0] < 173)
 				sgptQueue0 = ptMsg;
 			else
 			{

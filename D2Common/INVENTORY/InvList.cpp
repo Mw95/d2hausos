@@ -1,7 +1,10 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\INVENTORY\\InvList.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\INVENTORY\\InvList.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
+
+void __stdcall StatsListSetValueB(PTSTATLIST ptStatsList, int eStat, int nValue);
+PTSTATLIST __stdcall StatsGetListWithStateOrFlag(HUNIT hUnit, DWORD dwState, DWORD dwFlag);
 
 struct INVLISTNODE
 {
@@ -118,13 +121,68 @@ DWORD __stdcall INVENTORYNodeGetTrackedFlag(PTINVLISTNODE ptNode)
 
 void __stdcall LoggingUnpackDword(int nPacked, DWORD *pdwLow, int *pnHigh)
 {
-	*pdwLow = (DWORD)nPacked & 65535;
-	*pnHigh = (nPacked & 16711680) >> 16;
+	*pdwLow = (DWORD)nPacked & 511;
+	*pnHigh = (nPacked >> 9) & 31;
 }
 
-void __stdcall ITEMSGetItemSkillAndLevelAndChance(int nPacked, int *pnSkill, int *pnLevel, int *pnChance)
+void __stdcall ITEMSUnpackCharges(int nPacked, int *pnSkill, int *pnLevel, int *pnCharges, int *pnMaxCharges)
 {
-	*pnSkill = nPacked & 65535;
-	*pnLevel = (nPacked & 16711680) >> 16;
-	*pnChance = nPacked >> 24;
+	*pnSkill = nPacked & 511;
+	*pnLevel = (nPacked >> 9) & 31;
+	*pnCharges = (nPacked >> 14) & 255;
+	*pnMaxCharges = (nPacked >> 22) & 255;
+}
+
+BOOL __stdcall ITEMSSetCharges(HUNIT hItem, int nStatId, int nPacked, int nCharges, DWORD dwState, DWORD dwFlags)
+{
+	PTSTATLIST ptStatList;
+
+	ptStatList = StatsGetListWithStateOrFlag(hItem, dwState, dwFlags);
+	if (ptStatList == NULL)
+		return FALSE;
+	StatsListSetValueB(ptStatList, nStatId, nPacked & ~(255 << 14) | nCharges << 14);
+	return TRUE;
+}
+
+static int ITEMSAbs(int nValue)
+{
+	if (nValue < 0)
+		return -nValue;
+	return nValue;
+}
+
+int __stdcall ITEMSUnpackByTime(int nPacked, int nPeriod, int *pnPeriod, int *pnMin, int *pnMax)
+{
+	int nStatPeriod, nMin, nMax, nDistance;
+
+	nStatPeriod = nPacked & 3;
+	nMin = ((nPacked >> 2) & 1023) - 256;
+	nMax = ((nPacked >> 12) & 1023) - 256;
+	nDistance = ITEMSAbs(nPeriod - nStatPeriod);
+	if (nDistance > 2)
+		nDistance = 1;
+	if (pnPeriod)
+		*pnPeriod = nStatPeriod;
+	if (pnMin)
+		*pnMin = nMin;
+	if (pnMax)
+		*pnMax = nMax;
+	return nMax - (nMax - nMin) * nDistance / 2;
+}
+
+int __stdcall ITEMSPackSkill(int nSkill, int nLevel)
+{
+	return (nLevel << 9) + nSkill;
+}
+
+void __stdcall ITEMSUnpackCastSkill(int nPacked, int *pnSkill, int *pnLevel, int *pnChance)
+{
+	*pnSkill = nPacked & 511;
+	*pnLevel = (nPacked >> 9) & 31;
+	*pnChance = (nPacked >> 14) & 127;
+}
+
+int __stdcall ITEMSPackCastSkill(int nSkill, int nLevel, int nChance)
+{
+	return (((nChance << 5) + nLevel) << 9) + nSkill;
 }

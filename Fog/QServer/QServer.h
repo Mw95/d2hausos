@@ -164,7 +164,7 @@ struct QSTHREADARG
 	int nConnection;
 };
 extern "C" DWORD gadwQServerMasks[33];
-void __fastcall QServerNoteThread(DWORD dwThreadId, HANDLE hThread, BOOL fUnused);
+void __fastcall QServerNoteThread(DWORD dwThreadId, HANDLE hThread);
 void __fastcall QServerEndThread(DWORD dwThreadId);
 void __fastcall CriticalSectionTimerDump(void);
 void __stdcall QServerNothing(QSERVER *ptServer);

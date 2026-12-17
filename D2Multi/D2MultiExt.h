@@ -5,6 +5,7 @@
 #pragma pack(push, 1)
 struct INIT_PARAMS
 {
+	BOOL fExpansion;
 	BYTE bWindow;
 	BYTE b3dfx;
 	BYTE bOpenGL;
@@ -15,7 +16,6 @@ struct INIT_PARAMS
 	DWORD dwGamma;
 	BYTE bVSync;
 	DWORD dwFrameRate;
-	DWORD field_010;
 	DWORD dwGameType;
 	WORD wJoinId;
 	char szGameName[24];
@@ -30,6 +30,7 @@ struct INIT_PARAMS
 	BYTE bSorceress;
 	BYTE bNecromancer;
 	BYTE bBarbarian;
+	BYTE field_085[2];
 	BYTE bInvincible;
 	BYTE abAccountLogin[48];
 	char szName[16];
@@ -55,6 +56,8 @@ struct INIT_PARAMS
 	DWORD dwGameFlags;
 	BYTE field_1ea[3];
 	BYTE bDifficulty;
+	BOOL(__cdecl *pfnAlwaysTrue)(void);
+	BYTE bTxt;
 	BYTE bLog;
 	BYTE bMsgLog;
 	BYTE bSafeMode;
@@ -105,8 +108,8 @@ struct BNCLIENTINTERFACE
 	BOOL(__fastcall *pfnDisconnect)(void);
 	BOOL(__fastcall *pfnSend0E)(const char *pszLine);
 	char *(__fastcall *pfnGetName)(void);
-	BOOL(__fastcall *pfnSend0C)(const char *pszChannel, BOOL fForce);
-	BYTE *(__fastcall *pfnRequest0B)(void);
+	BOOL(__fastcall *pfnSend0C)(const char *pszChannel, BOOL fForce, BOOL fClassic);
+	BYTE *(__fastcall *pfnRequest0B)(BOOL fClassic);
 	DWORD(__fastcall *pfnPop)(int *pnKind, BYTE *pbData);
 	BOOL(__fastcall *pfnGetError)(BNERRINFO *errInfo);
 	BOOL(__fastcall *pfnRequestFile)(const char *pszFile, DWORD dwKind);
@@ -119,7 +122,7 @@ struct BNCLIENTINTERFACE
 	BOOL(__fastcall *pfnApplyPatch)(int *pnStatus);
 	DWORD(__fastcall *pfnGetProgress)(void);
 	unsigned long(__fastcall *pfnDownloadPatch)(const char *pszList, DWORD dwLength);
-	BOOL(__fastcall *pfnEnterChat)(const char *pszFirst, const char *pszSecond, DWORD dwThird, const char *pszFourth);
+	BOOL(__fastcall *pfnEnterChat)(const char *pszFirst, const char *pszSecond, DWORD dwThird, const char *pszFourth, BOOL fClassic);
 	BOOL(__fastcall *pfnLeaveChannel)(void);
 	int(__fastcall *pfnZero)(void);
 	BOOL(__fastcall *pfnCreateAccount)(const char *pszFirst, const char *pszSecond);

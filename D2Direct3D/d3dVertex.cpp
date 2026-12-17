@@ -30,7 +30,6 @@ void __fastcall D3DSetVertexLightRGB(D3DTLVERTEX *ptVertex, BYTE bLight, BYTE bA
 	pbRow = gabLightTable[bLight];
 	ptVertex->dwColor = (((((DWORD)bAlpha << 8) | pbRow[gbVertexRed]) << 8) | pbRow[gbVertexGreen]) << 8
 		| pbRow[gbVertexBlue];
-	ptVertex->field_14 = 0;
 }
 
 void __fastcall D3DSetVertexLight(D3DTLVERTEX *ptVertex, DWORD dwColor, BYTE bAlpha)
@@ -39,5 +38,4 @@ void __fastcall D3DSetVertexLight(D3DTLVERTEX *ptVertex, DWORD dwColor, BYTE bAl
 
 	pbRow = gabLightTable[(BYTE)dwColor];
 	ptVertex->dwColor = (((((DWORD)bAlpha << 8) | pbRow[(BYTE)(dwColor >> 8)]) << 8) | pbRow[(BYTE)(dwColor >> 16)]) << 8 | pbRow[dwColor >> 24];
-	ptVertex->field_14 = 0;
 }

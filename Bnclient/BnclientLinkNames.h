@@ -141,7 +141,6 @@
 #define CacheStore CacheStore_Text30
 #define GetServersList GetServersList_Base10
 #define GridCalcDstBytes GridCalcDstBytes_PartOp
-#define GridCheckEpilogX GridCheckEpilogX_Buf15
 #define GridCipher GridCipher_Part19
 #define GridClearKeys GridClearKeys_Two32
 #define GridDecrypt GridDecrypt_Part

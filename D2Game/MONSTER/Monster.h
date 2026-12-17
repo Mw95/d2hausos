@@ -13,7 +13,8 @@ void __fastcall MonsterRemoveEvents(GAME *ptGame, UNIT *hUnit);
 void __fastcall MonsterGetScale(MONSTERSCALE *ptScale, GAME *ptGame, DWORD dwUnused1, DWORD dwUnused2);
 void __fastcall MonsterInitComponents(MONPOPSLOT *ptSlot, UNIT *hUnit);
 BOOL __fastcall MonsterHasComponents(UNIT *hUnit);
-BOOL __fastcall MonsterIsShieldEquipped(UNIT *hMonster);
 void __fastcall MonsterChangeClass(GAME *ptGame, UNIT *hUnit, DWORD dwClassId, DWORD dwMode);
+
+void __fastcall MonsterAddInitItem(GAME *ptGame, UNIT *hMonster, const void *ptInitItem, int nLevel, int nQuality);
 
 #endif

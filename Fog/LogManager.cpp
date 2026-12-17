@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\Fog\\Src\\LogManager.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\Fog\\Src\\LogManager.cpp"
 #include "FogLocal.h"
 #include <stdio.h>
 #include <string.h>
@@ -23,7 +23,6 @@ struct Message : TSLinkedNode<Message>
 	const BYTE *m_pbData;
 	UINT m_nBytes;
 	BOOL m_fRelative;
-	BOOL m_fContinue;
 	UINT m_nLength;
 	char m_szText[1];
 };
@@ -160,7 +159,7 @@ char *__fastcall LogManagerReadLog(const char *pszLog, long nStart, long nEnd)
 
 static void __fastcall LogManagerQueue(const char *pszLog, BOOL fTimestamp, BOOL fNewline, const char *pszFormat, va_list pArgs);
 
-#line 225
+#line 224
 void __cdecl ErrorManagerLog(const char *format, ...)
 {
 	va_list pArgs;
@@ -170,7 +169,7 @@ void __cdecl ErrorManagerLog(const char *format, ...)
 	LogManagerQueue("", TRUE, TRUE, format, pArgs);
 }
 
-#line 242
+#line 241
 void __cdecl ErrorManagerLogTo(const char *pszLog, const char *format, ...)
 {
 	va_list pArgs;
@@ -180,7 +179,7 @@ void __cdecl ErrorManagerLogTo(const char *pszLog, const char *format, ...)
 	LogManagerQueue(pszLog ? pszLog : "", TRUE, TRUE, format, pArgs);
 }
 
-#line 261
+#line 260
 void __cdecl ErrorManagerLogToPart(const char *pszLog, const char *format, ...)
 {
 	va_list pArgs;
@@ -190,7 +189,7 @@ void __cdecl ErrorManagerLogToPart(const char *pszLog, const char *format, ...)
 	LogManagerQueue(pszLog ? pszLog : "", TRUE, FALSE, format, pArgs);
 }
 
-#line 280
+#line 279
 void __cdecl ErrorManagerLogText(const char *format, ...)
 {
 	va_list pArgs;
@@ -200,7 +199,7 @@ void __cdecl ErrorManagerLogText(const char *format, ...)
 	LogManagerQueue("", FALSE, FALSE, format, pArgs);
 }
 
-#line 297
+#line 296
 void __cdecl ErrorManagerLogTextTo(const char *pszLog, const char *format, ...)
 {
 	va_list pArgs;
@@ -210,7 +209,7 @@ void __cdecl ErrorManagerLogTextTo(const char *pszLog, const char *format, ...)
 	LogManagerQueue(pszLog ? pszLog : "", FALSE, FALSE, format, pArgs);
 }
 
-void __cdecl ErrorManagerLogHex(const char *pszLog, const char *pszPrefix, const void *pData, UINT nBytes, BOOL fRelative, BOOL fContinue)
+void __cdecl ErrorManagerLogHex(const char *pszLog, const char *pszPrefix, const void *pData, UINT nBytes, BOOL fRelative)
 {
 	Message *ptMessage;
 	UINT nLength;
@@ -229,7 +228,6 @@ void __cdecl ErrorManagerLogHex(const char *pszLog, const char *pszPrefix, const
 	ptMessage->m_pbData = (const BYTE *)pData;
 	ptMessage->m_nBytes = nBytes;
 	ptMessage->m_fRelative = fRelative;
-	ptMessage->m_fContinue = fContinue;
 	sgtQueueLock.Enter(TRUE);
 	sgtMessages.LinkNode(ptMessage, LINK_BEFORE, NULL);
 	sgnMessages++;
@@ -237,8 +235,8 @@ void __cdecl ErrorManagerLogHex(const char *pszLog, const char *pszPrefix, const
 	sgtQueueLock.Leave(TRUE);
 }
 
-#line 354
-void __fastcall ErrorManagerCloseLogs(void)
+#line 351
+void __fastcall LogManagerCloseLogs(void)
 {
 	DWORD dwStart;
 	Message *ptHead;
@@ -273,11 +271,9 @@ void __fastcall LogManagerCleanLogs(void);
 static FILE *__fastcall ErrorManagerOpenLog(const char *pszLog, int *pnSlot);
 void __fastcall LogManagerWriteHex(Message *ptMessage);
 
-void __fastcall ErrorManagerRotateLogs(void)
+void __fastcall ErrorManagerCloseLogs(void)
 {
-	sgtFileLock.Enter(TRUE);
-	LogManagerRotateLogs();
-	sgtFileLock.Leave(TRUE);
+	LogManagerCloseLogs();
 }
 
 static DWORD WINAPI LogManagerThread(LPVOID pParam)
@@ -457,14 +453,7 @@ void __fastcall LogManagerWriteHex(Message *ptMessage)
 		nLine = (int)nBytes < 16 ? nBytes : 16;
 		szLine[0] = 0;
 		if (IsBadReadPtr(pbData, nLine))
-		{
 			StormSStrCopy(szLine, "<unreadable>", 2147483647);
-			if (!ptMessage->m_fContinue)
-			{
-				fprintf(pFile, "%s\n", szLine);
-				break;
-			}
-		}
 		else
 		{
 			for (i = 0; i < nLine; i++)
@@ -566,7 +555,7 @@ void __fastcall LogManagerCleanLogs(void)
 		return;
 	sgdwLogCleanTick = GetTickCount();
 	sgtFileLock.Leave(TRUE);
-	ErrorManagerCloseLogs();
+	LogManagerCloseLogs();
 	sgtFileLock.Enter(TRUE);
 	GetLocalTime(&tTime);
 	SystemTimeToFileTime(&tTime, &tNow);

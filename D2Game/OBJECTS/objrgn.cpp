@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\OBJECTS\\objrgn.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\OBJECTS\\objrgn.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Event.h"
@@ -11,7 +11,7 @@
 #define PARTY_MSG_CMD			90
 #define PARTY_MSG_EVENT			7
 #define PARTY_NONE				65535
-#define OBJRGN_MONCLASS_UNSET	410
+#define OBJRGN_MONCLASS_UNSET	575
 #define OBJRGN_MONCLASS_DEFAULT	234
 
 typedef void (__fastcall *PFNGAMEUNITCALLBACK)(GAME *ptGame, UNIT *hUnit, void *pArg);
@@ -356,38 +356,54 @@ int __fastcall ObjectRgnGetMonClass(OBJOPERATE *pObjectParam)
 	return ptLevel->nMonClass;
 }
 
+DWORD __fastcall ClientTestFlags(CLIENT *ptClient, WORD wMask);
+void __fastcall PartyScreenSendMsg(CLIENT *ptClient, DWORD dwUnitId, BYTE bKind);
+
 void __fastcall PartyScreenOnLoot(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg, int *pnResult)
 {
-	GAMEPLAYERMSG tMsg;
+	int nKind;
 	CLIENT *ptClient;
-	DWORD dwUnitId;
-	DWORD bType;
-	int i;
 
+	ptClient = SUnitGetClient(hUnit);
+	if (!ClientTestFlags(ptClient, 4))
+		return;
 	PlayerListAdd(ptGame, hUnit, hTarget);
 	PlayerListAdd(ptGame, hTarget, hUnit);
 	if (PlayerListTestFlag(hUnit, hTarget, 1) != dwArg)
 		PlayerListSetFlag(ptGame, hUnit, hTarget, 1, dwArg);
 	SCmdSendPlayerInfo(hUnit, hTarget);
 	SCmdSendPlayerInfo(hTarget, hUnit);
-	if (!dwArg)
-		return;
-	if (hUnit->dwClassId > 1)
-		bType = 1;
-	else
-		bType = 2;
-	dwUnitId = hUnit->dwId;
-	ptClient = SUnitGetClient(hTarget);
+	switch (hUnit->dwClassId)
+	{
+	case 0:
+	case 1:
+	case 6:
+		nKind = dwArg ? 2 : 11;
+		break;
+	default:
+		nKind = dwArg ? 1 : 10;
+		break;
+	}
+	PartyScreenSendMsg(SUnitGetClient(hTarget), hUnit->dwId, nKind);
+}
+
+void __fastcall PartyScreenSendMsg(CLIENT *ptClient, DWORD dwUnitId, BYTE bKind)
+{
+	GAMEPLAYERMSG tMsg;
+	int i;
+
 	for (i = 0; i < (int)(sizeof(tMsg) / sizeof(DWORD)); i++)
 		((DWORD *)&tMsg)[i] = 0;
-	tMsg.bSubKind = (BYTE)bType;
 	tMsg.bCmd = PARTY_MSG_CMD;
+	tMsg.bSubKind = bKind;
 	tMsg.bEvent = PARTY_MSG_EVENT;
 	tMsg.bColor = 3;
 	tMsg.dwArg = dwUnitId;
-	switch ((BYTE)bType)
+	switch (bKind)
 	{
 	case 1:
+		tMsg.bColor = 4;
+		break;
 	case 2:
 		tMsg.bColor = 4;
 		break;
@@ -398,12 +414,24 @@ void __fastcall PartyScreenOnLoot(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWOR
 		tMsg.bColor = 0;
 		break;
 	case 5:
-	case 7:
-	case 8:
 		tMsg.bColor = 2;
 		break;
 	case 6:
+		tMsg.bColor = 9;
+		break;
+	case 7:
+		tMsg.bColor = 2;
+		break;
+	case 8:
+		tMsg.bColor = 2;
+		break;
 	case 9:
+		tMsg.bColor = 9;
+		break;
+	case 10:
+		tMsg.bColor = 9;
+		break;
+	case 11:
 		tMsg.bColor = 9;
 		break;
 	}
@@ -431,10 +459,7 @@ void __fastcall PartyScreenOnSquelch(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, D
 }
 void __fastcall PartyScreenOnAccept(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg, int *pnResult)
 {
-	GAMEPLAYERMSG tMsg;
 	PARTYJOINARG tArg;
-	CLIENT *ptClient;
-	DWORD dwUnitId;
 	WORD wParty;
 	int i;
 
@@ -459,16 +484,7 @@ void __fastcall PartyScreenOnAccept(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DW
 		PartyAddPlayer(ptGame, wParty, hUnit);
 	}
 	PlayerListRefresh(ptGame, hUnit);
-	dwUnitId = hTarget->dwId;
-	ptClient = SUnitGetClient(hUnit);
-	for (i = 0; i < (int)(sizeof(tMsg) / sizeof(DWORD)); i++)
-		((DWORD *)&tMsg)[i] = 0;
-	tMsg.dwArg = dwUnitId;
-	tMsg.bCmd = PARTY_MSG_CMD;
-	tMsg.bEvent = PARTY_MSG_EVENT;
-	tMsg.bSubKind = 8;
-	tMsg.bColor = 2;
-	SCmdSendSystemMsg(ptClient, (SCMDSYSTEMMSG *)&tMsg);
+	PartyScreenSendMsg(SUnitGetClient(hUnit), hTarget->dwId, 8);
 	for (i = 0; i < (int)(sizeof(tArg) / sizeof(DWORD)); i++)
 		((DWORD *)&tArg)[i] = 0;
 	tArg.hTarget = hTarget;
@@ -480,12 +496,8 @@ void __fastcall PartyScreenOnAccept(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DW
 void __fastcall PartyScreenJoinEach(GAME *ptGame, UNIT *hPlayer, void *pArg)
 {
 	PARTYJOINARG *ptArg;
-	GAMEPLAYERMSG tMsg;
-	CLIENT *ptClient;
 	UNIT *hOther;
-	DWORD dwUnitId;
 	WORD wParty;
-	int i;
 
 	ptArg = (PARTYJOINARG *)pArg;
 	wParty = SUnitGetParty(hPlayer);
@@ -537,16 +549,7 @@ void __fastcall PartyScreenJoinEach(GAME *ptGame, UNIT *hPlayer, void *pArg)
 	}
 	if (wParty == ptArg->wParty && wParty != PARTY_NONE && hPlayer != ptArg->hUnit)
 	{
-		dwUnitId = ptArg->hUnit->dwId;
-		ptClient = SUnitGetClient(hPlayer);
-		for (i = 0; i < (int)(sizeof(tMsg) / sizeof(DWORD)); i++)
-			((DWORD *)&tMsg)[i] = 0;
-		tMsg.bCmd = PARTY_MSG_CMD;
-		tMsg.bEvent = PARTY_MSG_EVENT;
-		tMsg.dwArg = dwUnitId;
-		tMsg.bSubKind = 7;
-		tMsg.bColor = 2;
-		SCmdSendSystemMsg(ptClient, (SCMDSYSTEMMSG *)&tMsg);
+		PartyScreenSendMsg(SUnitGetClient(hPlayer), ptArg->hUnit->dwId, 7);
 	}
 	PlayerListSendState(hPlayer, ptArg->hTarget);
 	PlayerListSendState(hPlayer, ptArg->hUnit);

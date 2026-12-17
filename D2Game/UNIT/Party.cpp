@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\UNIT\\Party.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\UNIT\\Party.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/SCmd.h"
@@ -272,6 +272,17 @@ void __fastcall PartyAddLevel(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	*(int *)pArg += D2CommonStatsUnitGetValue(hUnit, STAT_LEVEL);
 }
 
+#line 387
+int PartyCountLivingInLevel(GAME *ptGame, UNIT *hUnit)
+{
+	int nLiving;
+
+	nLiving = 0;
+	PartyForEachInLevel(ptGame, hUnit, PartyCountLiving, &nLiving);
+	return nLiving;
+}
+
+#line 327
 void __fastcall PartyCountLiving(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	if (!hUnit)
@@ -332,15 +343,8 @@ void __fastcall PartyForEachInLevel(GAME *ptGame  , UNIT *hUnit , PFNPARTYCALLBA
 }
 
 extern int PartyCountLivingInLevel(GAME *ptGame, UNIT *hUnit);
-__inline int PartyCountLivingInLevel(GAME *ptGame, UNIT *hUnit)
-{
-	int nLiving;
 
-	nLiving = 0;
-	PartyForEachInLevel(ptGame, hUnit, PartyCountLiving, &nLiving);
-	return nLiving;
-}
-
+#line 396
 static __inline void PartyCalcGold(UNIT *hUnit, int *pnGive, int *pnLeft, int nGold)
 {
 	int nMax;

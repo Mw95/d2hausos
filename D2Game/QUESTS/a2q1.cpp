@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\QUESTS\\a2q1.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\a2q1.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../ITEMS/Items.h"
@@ -47,15 +47,15 @@ static QUESTNPCTABLE sgtA2Q1Npcs[9] =
 	{ { { 175, 331, { 0, 0 }, 2 }, { 176, 334, { 0, 0 }, 2 }, { 198, 325, { 0, 0 }, 2 },
 		{ 199, 330, { 0, 0 }, 2 }, { 177, 326, { 0, 0 }, 2 }, { 244, 333, { 0, 0 }, 2 },
 		{ 210, 328, { 0, 0 }, 2 }, { 200, 329, { 0, 0 }, 2 }, { 178, 332, { 0, 0 }, 2 } }, 9 },
-	{ { { 410, 0, { 0, 0 }, 2 } }, 0 },
-	{ { { 410, 0, { 0, 0 }, 2 } }, 0 },
-	{ { { 410, 0, { 0, 0 }, 2 } }, 0 },
-	{ { { 410, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
 };
 
 static int sgnA2Q1NpcTable[7] = { -1, 0, 1, 2, 3, 4, 0 };
 
-BYTE __fastcall A2Q1Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord);
+BYTE __fastcall A2Q1Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused);
 void __fastcall A2Q1PartyCredit(GAME *ptGame, UNIT *hUnit, void *pArg);
 void __fastcall A2Q1Activate(QUEST *pQuest, QUESTPARAM *pqParam);
 BOOL __fastcall A2Q1SendStatus(GAME *ptGame, UNIT *hUnit, void *pArg);
@@ -90,7 +90,7 @@ void __fastcall A2Q0PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
 		QuestsSetRecordBit(pQuest->ptGame, 8, 13);
 }
 
-BYTE __fastcall A2Q1Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer  , void *pPlayerRecord)
+BYTE __fastcall A2Q1Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer  , void *pPlayerRecord, DWORD dwUnused)
 {
 	if (nNpcClass == 176)
 	{
@@ -126,6 +126,7 @@ void __fastcall A2Q1PartyCredit(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	D2CommonQuestRecordSetBit(pRecord, 9, 13);
 	D2CommonQuestRecordSetBit(pRecord, 9, 1);
 	D2CommonQuestRecordSetBit(pRecord, 9, 5);
+	QuestsSendPlayerRecord(ptGame, hUnit);
 }
 
 void __fastcall A2Q1Init(QUEST *pQuest  )
@@ -147,7 +148,7 @@ void __fastcall A2Q1Init(QUEST *pQuest  )
 	pQuest->dwNextQuestId = 13;
 	pQuest->pSequence = A2Q1Sequence;
 	pQuest->ptNpcTables = sgtA2Q1Npcs;
-#line 668
+#line 670
 	pRecord = (A2Q1RECORD *)D2ALLOCPOOL(pQuest->ptGame->pMemPool, sizeof(A2Q1RECORD));
 	pQuest->pQuestRecord = pRecord;
 	pQuest->eFilter = 9;
@@ -160,6 +161,13 @@ void __fastcall A2Q1Init(QUEST *pQuest  )
 	pRecord->bBossKilled = 0;
 }
 
+#line 1151
+void __fastcall A2Q5PlayerDone(QUEST *pQuest, QUESTPARAM *pqParam)
+{
+	QuestsPlayerDone(pQuest, pqParam);
+}
+
+#line 682
 void __fastcall A2Q1Activate(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A2Q1RECORD *pRecord;
@@ -328,9 +336,9 @@ void __fastcall A2Q1UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 
 	if (!pQuest->bActive)
 		return;
-#line 493
+#line 495
 	QuestsDebugMessage(pQuest->ptGame, "killed radament for quest", D2_THIS_FILE, __LINE__);
-#line 494
+#line 496
 	QuestsSetState(pQuest, 4, D2_THIS_FILE, __LINE__);
 	QuestsSetRecordBit(pqParam->ptGame, pQuest->eFilter, 13);
 	pRecord = (A2Q1RECORD *)pQuest->pQuestRecord;
@@ -350,7 +358,7 @@ void __fastcall A2Q1UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 		return;
 	pqParam->hEventUnit->dwDropItemCode = A2Q1_CODE_BOOK;
 	for (i = 0; i < pRecord->nDropCount; i++)
-		ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 57, FALSE);
+		ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 91, FALSE);
 }
 
 BOOL __fastcall A2Q1KilledFlag(GAME *ptGame  , UNIT *hUnit , void *pArg)
@@ -384,7 +392,7 @@ BOOL __fastcall A2Q1KilledNear(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	if (!hRoom)
 		return FALSE;
 	pQuestInfo = QuestsFind(ptGame, 8);
-#line 389
+#line 390
 	D2ASSERT(pQuestInfo != NULL);
 	pQuestRecord = (A2Q1RECORD *)pQuestInfo->pQuestRecord;
 	fNear = FALSE;
@@ -393,7 +401,7 @@ BOOL __fastcall A2Q1KilledNear(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	else
 	{
 		hPlayerRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
-#line 404
+#line 405
 		D2ASSERT(hPlayerRoom);
 		D2CommonDungeonRoomGetNear(hPlayerRoom, &phNear, &dwNear);
 		for (i = 0; i < dwNear; i++)
@@ -415,6 +423,7 @@ BOOL __fastcall A2Q1KilledNear(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	D2CommonQuestRecordSetBit(pRecord, pQuestInfo->eFilter, 13);
 	D2CommonQuestRecordSetBit(pRecord, pQuestInfo->eFilter, 1);
 	D2CommonQuestRecordSetBit(pRecord, 9, 5);
+	QuestsSendPlayerRecord(pQuestInfo->ptGame, hUnit);
 	wParty = SUnitGetParty(hUnit);
 	if (wParty != 65535)
 		PartyForEach(ptGame, wParty, A2Q1PartyCredit, NULL);
@@ -449,7 +458,7 @@ BOOL __fastcall A2Q1CountBooks(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	}
 	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
 	if (D2CommonStepTestGridBit(pRecord, 9, 13))
-		SUnitSetEvent(hUnit, 48, hUnit);
+		SUnitSetEvent(hUnit, 49, hUnit);
 	return FALSE;
 }
 
@@ -472,7 +481,7 @@ void __fastcall A2Q1ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 		return;
 	if (D2CommonStepTestGridBit(pRecord, pQuest->eFilter, 1) == 1)
 		return;
-#line 549
+#line 551
 	QuestsSetState(pQuest, 3, D2_THIS_FILE, __LINE__);
 	SUnitIterate(pQuest->ptGame, 0, NULL, A2Q1UpdatePlayer);
 }
@@ -486,7 +495,7 @@ BYTE __fastcall A2Q1Sequence(QUEST *pQuestInfo  )
 	pNextQuest = QuestsFind(pQuestInfo->ptGame, (int)pQuestInfo->dwNextQuestId);
 	if (pNextQuest)
 	{
-#line 577
+#line 579
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)pQuestInfo->pSequence), "pQuestInfo->pSequence");
 		return pNextQuest->pSequence(pNextQuest);
 	}
@@ -560,7 +569,7 @@ void __fastcall A2Q1MonsterThink(GAME *ptGame  , UNIT *hUnit )
 	pQuest->pCallback[2] = NULL;
 	if (pQuest->bState < 3)
 	{
-#line 705
+#line 707
 		fState = TRUE;
 		QuestsSetState(pQuest, 3, D2_THIS_FILE, __LINE__);
 	}
@@ -581,7 +590,7 @@ void __fastcall A2Q1MonsterThink(GAME *ptGame  , UNIT *hUnit )
 	SUnitIterate(pQuest->ptGame, 0, NULL, A2Q1UpdatePlayer);
 }
 
-BYTE __fastcall A2Q2Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer  , void *pPlayerRecord)
+BYTE __fastcall A2Q2Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer  , void *pPlayerRecord, DWORD dwUnused)
 {
 	BYTE bItem;
 

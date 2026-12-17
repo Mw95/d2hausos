@@ -37,6 +37,14 @@ struct GDIENVINFO
 	BYTE unobserved_11c[288 - 284];
 };
 
+struct D2CLIPRECT
+{
+	int left;
+	int right;
+	int top;
+	int bottom;
+};
+
 typedef struct D2CEL D2CEL;
 
 struct D2CELCONTEXT
@@ -76,7 +84,7 @@ extern int gnGdiClipLeft;
 HBITMAP WINAPI GdiGetBitmapHandle(void);
 
 void WINAPI GdiNothingResetPerspDepth(void);
-BOOL __fastcall GdiReinit(DWORD dwUnused, BOOL fWide);
+BOOL __fastcall GdiReinit(DWORD dwUnused, int nResolution);
 BOOL WINAPI GdiAlwaysFalse(void);
 BOOL WINAPI GdiGetFrameOpenQuery(void);
 BYTE __fastcall GdiFindNearestPaletteIndex(int nRed, int nBlue, int nGreen);
@@ -94,6 +102,7 @@ void __fastcall GdiDrawFrame(const RECT *prc, BYTE bColor);
 void __fastcall GdiFillRect(RECT *prc, BYTE bColor);
 void __fastcall GdiFillSquare(const POINT *ptCenter, BYTE bSize, BYTE bColor);
 void __fastcall GdiClearBackBuffer(BOOL fAbovePanel);
+void __fastcall GdiClearBackBufferColor(BOOL fAbovePanel, BYTE bRed, BYTE bGreen, BYTE bBlue);
 
 struct GDISMACKVIDEO;
 DWORD __fastcall GdiDrawTile(D2GDITILE *ptTile, DWORD dwVertices, int nX, DWORD dwY, DWORD dwTileX, DWORD dwTileY, DWORD dwAlpha, int nBoundaryMode, DWORD dwFilter);
@@ -101,12 +110,13 @@ void __fastcall GdiSmackOpen(const char *pszFileName, GDISMACKVIDEO *ptVideo, BY
 void __fastcall GdiSmackUpdate(GDISMACKVIDEO *ptVideo);
 void __fastcall GdiSmackClose(GDISMACKVIDEO *ptVideo);
 BYTE *__fastcall GdiGetEnvValue(int nIndex, DWORD *pdwKind);
-void __fastcall GdiSmackInit(BOOL fWide);
+void __fastcall GdiSmackInit(int nResolution);
 BOOL __fastcall GdiDrawCelSkip(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, DWORD dwUnused, const BYTE *pbPreMap);
 BOOL __fastcall GdiDrawCel(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, const BYTE *pbPreMap);
 BOOL __fastcall GdiDrawCelPreMap(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, int nPreMap);
 
 void __fastcall GdiSpriteDrawRows(D2CELCONTEXT *ptCelContext, int nX, int nY, int nFromBottom, int nRows, int nMode);
+void __fastcall GdiSpriteDrawClipped(D2CELCONTEXT *ptCelContext, int nX, int nY, const D2CLIPRECT *ptSourceRect, int nMode);
 void __fastcall GdiSpriteDrawShadow(D2CELCONTEXT *ptCelContext, int nX, int nY);
 void WINAPI GdiSpriteStub(DWORD dwY, DWORD dwColor);
 void __fastcall GdiSpriteWarp(int nX, int nY);

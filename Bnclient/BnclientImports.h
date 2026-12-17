@@ -16,20 +16,20 @@ extern "C" DWORD __stdcall D2CMPOrdinal10023(DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall D2CMPOrdinal10027(DWORD);
 extern "C" DWORD __stdcall D2CMPOrdinal10028(DWORD);
 extern "C" DWORD __stdcall D2LangOrdinal10006(DWORD, DWORD);
-extern "C" DWORD __fastcall FogOrdinal10000(void);
-extern "C" DWORD __fastcall FogOrdinal10003(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
-extern "C" DWORD __fastcall FogOrdinal10004(DWORD, DWORD);
-extern "C" int __fastcall FogOrdinal10212(DWORD);
-#define FogSocketClose(hSocket) FogOrdinal10212((DWORD)(hSocket))
-extern "C" DWORD __fastcall FogOrdinal10005(DWORD, DWORD, DWORD);
+extern "C" DWORD __fastcall FogOrdinal10001(void);
+extern "C" DWORD __fastcall FogOrdinal10004(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
+extern "C" DWORD __fastcall FogOrdinal10005(DWORD, DWORD);
+extern "C" int __fastcall FogOrdinal10000(DWORD);
+#define FogSocketClose(hSocket) FogOrdinal10000((DWORD)(hSocket))
 extern "C" DWORD __fastcall FogOrdinal10006(DWORD, DWORD, DWORD);
-extern "C" DWORD __fastcall FogOrdinal10007(DWORD);
-extern "C" DWORD __fastcall FogOrdinal10011(DWORD, DWORD, DWORD);
-extern "C" DWORD __fastcall FogOrdinal10080(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
-extern "C" DWORD __fastcall FogOrdinal10082(DWORD);
-extern "C" DWORD __fastcall FogOrdinal10084(DWORD, DWORD, DWORD, DWORD, DWORD);
-extern "C" DWORD __fastcall FogOrdinal10085(DWORD, DWORD, DWORD, DWORD);
-extern "C" DWORD __fastcall FogOrdinal10146(DWORD, DWORD);
+extern "C" DWORD __fastcall FogOrdinal10007(DWORD, DWORD, DWORD);
+extern "C" DWORD __fastcall FogOrdinal10008(DWORD);
+extern "C" DWORD __fastcall FogOrdinal10012(DWORD, DWORD, DWORD);
+extern "C" DWORD __fastcall FogOrdinal10107(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
+extern "C" DWORD __fastcall FogOrdinal10109(DWORD);
+extern "C" DWORD __fastcall FogOrdinal10111(DWORD, DWORD, DWORD, DWORD, DWORD);
+extern "C" DWORD __fastcall FogOrdinal10112(DWORD, DWORD, DWORD, DWORD);
+extern "C" DWORD __fastcall FogOrdinal10017(DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal251(DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal253(DWORD);
 extern "C" DWORD __stdcall StormOrdinal265(DWORD, DWORD);
@@ -96,44 +96,44 @@ extern "C" DWORD __stdcall StormOrdinal571(DWORD, BYTE);
 	D2LangOrdinal10006((DWORD)(pszDst), (DWORD)(eField))
 
 #define FogSafesockCanRead(ptSock) \
-	((BOOL)FogOrdinal10007((DWORD)(ptSock)))
+	((BOOL)FogOrdinal10008((DWORD)(ptSock)))
 
 #define FogSafesockClose(ptSock) \
-	((DWORD(__fastcall *)(DWORD))FogOrdinal10004)((DWORD)(ptSock))
+	((DWORD(__fastcall *)(DWORD))FogOrdinal10005)((DWORD)(ptSock))
 
 #define FogSafesockCloseHandle(hObject) \
-	((BOOL)FogOrdinal10082((DWORD)(hObject)))
+	((BOOL)FogOrdinal10109((DWORD)(hObject)))
 
 #define FogSafesockConnectWithFlags(pszHost, nPort, pfnThread, pThreadArg, pszName, dwFlags)            \
-	((void *)FogOrdinal10003((DWORD)(pszHost), (DWORD)(nPort), (DWORD)(pfnThread), (DWORD)(pThreadArg), \
+	((void *)FogOrdinal10004((DWORD)(pszHost), (DWORD)(nPort), (DWORD)(pfnThread), (DWORD)(pThreadArg), \
 		(DWORD)(pszName), (DWORD)(dwFlags)))
 
 #define FogSafesockCreateFile(pszFileName, dwDesiredAccess, dwShareMode, lpSecurityAttributes,        \
 	dwCreationDisposition, dwFlagsAndAttributes, hTemplateFile)                                       \
-	((HANDLE)FogOrdinal10080((DWORD)(pszFileName), (DWORD)(dwDesiredAccess), (DWORD)(dwShareMode),    \
+	((HANDLE)FogOrdinal10107((DWORD)(pszFileName), (DWORD)(dwDesiredAccess), (DWORD)(dwShareMode),    \
 		(DWORD)(lpSecurityAttributes), (DWORD)(dwCreationDisposition), (DWORD)(dwFlagsAndAttributes), \
 		(DWORD)(hTemplateFile)))
 
 #define FogSafesockGetPeerName(ptSock, ptAddress, pnLength) \
-	((BOOL)FogOrdinal10011((DWORD)(ptSock), (DWORD)(ptAddress), (DWORD)(pnLength)))
+	((BOOL)FogOrdinal10012((DWORD)(ptSock), (DWORD)(ptAddress), (DWORD)(pnLength)))
 
 #define FogSafesockRecv(ptSock, pBuffer, nLength) \
-	((int)FogOrdinal10005((DWORD)(ptSock), (DWORD)(pBuffer), (DWORD)(nLength)))
-
-#define FogSafesockSend(ptSock, pBuffer, nLength) \
 	((int)FogOrdinal10006((DWORD)(ptSock), (DWORD)(pBuffer), (DWORD)(nLength)))
 
+#define FogSafesockSend(ptSock, pBuffer, nLength) \
+	((int)FogOrdinal10007((DWORD)(ptSock), (DWORD)(pBuffer), (DWORD)(nLength)))
+
 #define FogSafesockSetFilePointer(hFile, lDistance, plDistanceHigh, dwMoveMethod) \
-	FogOrdinal10085((DWORD)(hFile), (DWORD)(lDistance), (DWORD)(plDistanceHigh), (DWORD)(dwMoveMethod))
+	FogOrdinal10112((DWORD)(hFile), (DWORD)(lDistance), (DWORD)(plDistanceHigh), (DWORD)(dwMoveMethod))
 
 #define FogSafesockSetNonBlocking(ptSock, dwNonBlocking) \
-	((BOOL)FogOrdinal10146((DWORD)(ptSock), (DWORD)(dwNonBlocking)))
+	((BOOL)FogOrdinal10017((DWORD)(ptSock), (DWORD)(dwNonBlocking)))
 
 #define FogSafesockStartup() \
-	((BOOL)FogOrdinal10000())
+	((BOOL)FogOrdinal10001())
 
 #define FogSafesockWriteFile(hFile, lpBuffer, dwToWrite, lpdwWritten, lpOverlapped)                     \
-	((BOOL)FogOrdinal10084((DWORD)(hFile), (DWORD)(lpBuffer), (DWORD)(dwToWrite), (DWORD)(lpdwWritten), \
+	((BOOL)FogOrdinal10111((DWORD)(hFile), (DWORD)(lpBuffer), (DWORD)(dwToWrite), (DWORD)(lpdwWritten), \
 		(DWORD)(lpOverlapped)))
 
 #define StormSErrSetLastError(dwError) \

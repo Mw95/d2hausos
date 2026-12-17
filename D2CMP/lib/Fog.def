@@ -1,31 +1,26 @@
 LIBRARY Fog
 EXPORTS
-    FogOrdinal10021 @10021 NONAME
-    FogOrdinal10022 @10022 NONAME
-    @FogOrdinal10033@16 @10033 NONAME
-    @FogOrdinal10034@16 @10034 NONAME
-    @FogOrdinal10141@20 @10141 NONAME
-    @FogOrdinal10140@20 @10140 NONAME
-    FogOrdinal10026 @10026 NONAME
-    @FogOrdinal10078@8 @10078 NONAME
-    @FogOrdinal10076@4 @10076 NONAME
-    @FogOrdinal10077@28 @10077 NONAME
-    @FogOrdinal10075@8 @10075 NONAME
-    @FogOrdinal10072@8 @10072 NONAME
-    @FogOrdinal10069@8 @10069 NONAME
     FogOrdinal10023 @10023 NONAME
-    FogOrdinal10020 @10020 NONAME
-    @FogOrdinal10067@8 @10067 NONAME
-    FogOrdinal10016 @10016 NONAME
-    @FogOrdinal10070@8 @10070 NONAME
-    @FogOrdinal10066@40 @10066 NONAME
     FogOrdinal10024 @10024 NONAME
-    @FogOrdinal10079@16 @10079 NONAME
-    ExcelIndexAddCode
-    ExcelIndexCreate
-    ExcelIndexFree
-    ExcelIndexGetIndexFromCode
-    FogStringLower
+    @FogOrdinal10042@16 @10042 NONAME
+    @FogOrdinal10043@16 @10043 NONAME
+    @FogOrdinal10046@20 @10046 NONAME
+    @FogOrdinal10045@20 @10045 NONAME
+    FogOrdinal10029 @10029 NONAME
+    @FogOrdinal10105@8 @10105 NONAME
+    @FogOrdinal10103@4 @10103 NONAME
+    @FogOrdinal10104@28 @10104 NONAME
+    @FogOrdinal10102@8 @10102 NONAME
+    @FogOrdinal10097@8 @10097 NONAME
+    @FogOrdinal10094@8 @10094 NONAME
+    FogOrdinal10025 @10025 NONAME
+    FogOrdinal10022 @10022 NONAME
+    @FogOrdinal10092@8 @10092 NONAME
+    FogOrdinal10018 @10018 NONAME
+    @FogOrdinal10095@8 @10095 NONAME
+    @FogOrdinal10091@40 @10091 NONAME
+    FogOrdinal10026 @10026 NONAME
+    @FogOrdinal10106@16 @10106 NONAME
     PERFORMANCE_ACCUMULATOR DATA
     PERFORMANCE_ACCUMULATOR_INDEX DATA
     PERFORMANCE_FREQUENCY_TICKS_PER_MICROSEC DATA
@@ -35,8 +30,3 @@ EXPORTS
     gcsCriticalSectionTimer DATA
     gfTimeCriticalSections DATA
     gqwCriticalSectionTimer DATA
-    ; 1.06 (q106a): relinked against the 1.05b / 1.06 Fog import library, whose four newer named exports (names from the 1.05b Fog.dll export table) move the gdwBitMasks hint 10 -> 14
-    BitBufferByteAlign
-    ExcelIndexAddStr
-    ExcelIndexGetCodeFromIndex
-    ExcelIndexGetIndexFromStr

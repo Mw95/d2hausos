@@ -48,7 +48,7 @@ void __fastcall DrlgRoomSetGameRoom(ROOM *ptRoom, DUNGEONROOM *ptGameRoom);
 PTPRESETUNIT __fastcall DrlgRoomGetPresetUnits(ROOM *ptRoom);
 void __fastcall DrlgRoomGetLight(ROOM *ptRoom, BYTE *pbIntensity, BYTE *pbRed, BYTE *pbGreen, BYTE *pbBlue);
 DWORD __fastcall OutRoomGetCellFlagBit(ROOM *ptRoom);
-DUNGEONROOM *__fastcall DrlgRoomGetWarpDest(ROOM *ptRoom, BYTE bExit, BYTE *pbExit, PTLVLWARPTXT *pptWarpDef);
+DUNGEONROOM *__fastcall DrlgRoomGetWarpDest(ROOM *ptRoom, int nWarp, int *pnWarp, PTLVLWARPTXT *pptWarpDef);
 void __fastcall DrlgRoomSetWarpsDefAllowed(ROOM *ptRoom, int nValue);
 void __fastcall DrlgRoomShowWarpTiles(ROOM *ptRoom, int nExit);
 void __fastcall DrlgRoomHideWarpTiles(ROOM *ptRoom, int nExit);
@@ -120,6 +120,7 @@ void __fastcall OutDesrGenerate(DRLGLEVEL *ptLevel);
 
 void __fastcall OutdoorsCellClear(DRLGLEVEL *ptLevel, int nX, int nY);
 void __fastcall OutdoorsCellBlock(DRLGLEVEL *ptLevel, int nX, int nY);
+int __fastcall OutdoorsGetMarkedDef(DRLGLEVEL *ptLevel, int nX, int nY);
 BOOL __fastcall OutdoorsCellTestOpen(DRLGLEVEL *ptLevel, int nX, int nY);
 BOOL __fastcall OutdoorsCellIsFree(DRLGLEVEL *ptLevel, int nX, int nY);
 BOOL __fastcall OutdoorsTryPlacePreset(DRLGLEVEL *ptLevel, int nX, int nY, int nDef, int nGrow, int bSides);
@@ -158,6 +159,7 @@ void __fastcall OutJungGenerateMesa(DRLGLEVEL *ptLevel);
 int __fastcall PathUtilGetDirection(int nX1, int nY1, int nX2, int nY2);
 
 void __fastcall OutWildGenerate(DRLGLEVEL *ptLevel);
+void __fastcall OutSiegeGenerate(DRLGLEVEL *ptLevel);
 
 PTPRESETUNIT __fastcall PresetUnitClone(void *pPool, PTPRESETUNIT ptSource, int nX, int nY);
 PTPRESETFILELIST __fastcall PresetFileListClone(void *pPool, PTPRESETFILELIST pSource);
@@ -197,8 +199,10 @@ void __fastcall DrlgGridApplyThickLine(DRLGGRID *ptGrid, DRLGVERTEX *ptVertex, D
 void __fastcall OutdoorsMarkRoomPaths(DRLGLEVEL *ptLevel, ROOM *ptRoom);
 
 void __stdcall DungeonCalcTileToScreen(int *pnA, int *pnB);
-PTLVLWARPTXT __fastcall LvlTblsGetWarpDef(int nWarp);
-PTLVLWARPTXT __fastcall DrlgWarpGetWarpDef(DRLGLEVEL *ptLevel, BYTE bExit);
+PTLVLWARPTXT __fastcall LvlTblsGetWarpDef(int nWarp, char cDirection);
+PTLVLWARPTXT __fastcall DrlgWarpGetWarpDef(DRLGLEVEL *ptLevel, BYTE bExit, char cDirection);
+void __fastcall DrlgInitActTile(DRLGACTCTX *ptDrlg, struct DRLGTILE *ptTile);
+void __fastcall RoomTileInitTile(ROOM *ptRoom, struct DRLGTILE *ptTile, int nX, int nY, DWORD dwCell, void *hTile);
 void __fastcall DrlgCountAnimTiles(ROOM *ptRoom, DRLGGRID *ptGrid, DRLGGRID *ptOrient, int nOrient, BOOL fRight, BOOL fBottom);
 void __fastcall DrlgFreeAct(DRLGACTCTX *ptAct);
 void __fastcall DrlgRoomNewGameRoom(DRLGACTCTX *ptAct, ROOM *ptRoom);

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2BNClient\\CACHE.CPP"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2BNClient\\CACHE.CPP"
 #include "Bnclient.h"
 #include "D2Macros.h"
 #include "StormImports.h"
@@ -130,16 +130,11 @@ static __inline int __fastcall CacheFindEntry(const char *pszFile, DWORD dwLocal
 
 static DWORD CacheCrc(const void *buffer, DWORD len)
 {
-	int nValid = -1;
-
-	nValid &= (buffer || !len) ? -1 : 0;
+	VALIDATEBEGIN;
+	VALIDATE(buffer || !len);
 #line 139
 	D2ASSERT(buffer || !len);
-	if (!nValid)
-	{
-		StormSErrSetLastError(ERROR_INVALID_PARAMETER);
-		return 0;
-	}
+	VALIDATEEND;
 
 	const BYTE *pbData = (const BYTE *)buffer;
 	DWORD dwCrc = 0xFFFFFFFF;

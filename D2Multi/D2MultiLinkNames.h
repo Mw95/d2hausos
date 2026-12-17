@@ -87,7 +87,6 @@
 #define ComCallbackGetNames ComCallbackGetNames_drit
 #define ComCallbackEventText ComCallbackEventText_oz
 #define GateOpenCreate GateOpenCreate_sqi8
-#define ChatDlgAddLineTwin ChatDlgAddLineTwin_h
 #define ComCallbackEventEmote ComCallbackEventEmote_w
 #define GateRequestInfo GateRequestInfo_35uu
 #define ChatDlgFreeCels ChatDlgFreeCels_hc

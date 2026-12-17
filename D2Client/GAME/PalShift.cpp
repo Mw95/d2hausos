@@ -1,8 +1,8 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\GAME\\PalShift.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\GAME\\PalShift.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 
-PALSHIFTCLASS sgatShiftClass[410] = {0};
+PALSHIFTCLASS sgatShiftClass[575] = {0};
 PALSHIFT *sgptShifts = 0;
 DWORD sgdw1012fc14 = 0;
 BYTE sgaabRandTransform[30][256] = {0};
@@ -31,9 +31,9 @@ void __fastcall PalShiftInit(void)
 	int nCode;
 	int i;
 
-	for (i = 0; i < 820; i++)
+	for (i = 0; i < 1150; i++)
 		((DWORD *)sgatShiftClass)[i] = 0;
-	for (i = 0; i < 410; i++)
+	for (i = 0; i < 575; i++)
 	{
 		nCode = 0;
 		ptStats = (MONSTATS *)D2CommonMonsterTblsGetStats(i);
@@ -75,7 +75,7 @@ void __fastcall PalShiftShutdown(void)
 		D2FREE2(ptShift);
 	}
 	sgptShifts = NULL;
-	for (i = 0; i < 410; i++)
+	for (i = 0; i < 575; i++)
 		sgatShiftClass[i].ptShift = NULL;
 	if (sgptBlood)
 	{
@@ -140,7 +140,7 @@ void __fastcall PalShiftLoadClass(int nClass)
 	ptShift->nCode = PalShiftCode(nClass);
 	ptShift->ptNext = sgptShifts;
 	sgptShifts = ptShift;
-	for (i = 0; i < 410; i++)
+	for (i = 0; i < 575; i++)
 	{
 		if (ptShift->nCode == PalShiftCode(i))
 			sgatShiftClass[i].ptShift = ptShift;
@@ -161,10 +161,12 @@ void __fastcall PalShiftReload(void)
 		D2FREE2(ptShift);
 	}
 	sgptShifts = NULL;
-	for (i = 0; i < 410; i++)
+	for (i = 0; i < 575; i++)
 		sgatShiftClass[i].ptShift = NULL;
 	PalShiftLoadClass(363);
 	PalShiftLoadClass(364);
+	PalShiftLoadClass(420);
+	PalShiftLoadClass(421);
 }
 
 BYTE *__fastcall PalShiftFindTable(UNIT *ptUnit)
@@ -198,7 +200,7 @@ BYTE *__fastcall PalShiftFindTable(UNIT *ptUnit)
 		if (sgfRandTransform)
 		{
 			eTransform -= 8;
-#line 345
+#line 348
 			D2ASSERT(eTransform >= 0 && eTransform < NUM_RANDTABLES);
 			return sgaabRandTransform[eTransform];
 		}

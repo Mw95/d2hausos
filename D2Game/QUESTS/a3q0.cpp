@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\QUESTS\\a3q0.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\a3q0.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../MONSTER/MonsterUnique.h"
@@ -6,6 +6,7 @@
 #include "QUESTS.h"
 #include "a2q8.h"
 #include "a3q0.h"
+#include "a5q1.h"
 #include "../UNIT/SUnit.h"
 
 static QUESTNPCTABLE sgtA3IntroNpcs[3] =
@@ -14,20 +15,20 @@ static QUESTNPCTABLE sgtA3IntroNpcs[3] =
 		{ 252, 490, { 0, 0 }, 0 }, { 254, 501, { 0, 0 }, 0 }, { 255, 514, { 0, 0 }, 0 } }, 6 },
 	{ { { 297, 453, { 0, 0 }, 0 }, { 264, 479, { 0, 0 }, 0 }, { 252, 491, { 0, 0 }, 0 },
 		{ 254, 502, { 0, 0 }, 0 }, { 255, 515, { 0, 0 }, 0 } }, 5 },
-	{ { { 410, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
 };
 
 static QUESTNPCTABLE sgtA3Q0Npcs[3] =
 {
 	{ { { 253, 465, { 0, 0 }, 1 } }, 1 },
 	{ { { 253, 466, { 0, 0 }, 1 } }, 1 },
-	{ { { 410, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
 };
 
 void __fastcall A2Q8IntroMet(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall A3Q0NpcMessage(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall A3Q0Talk(QUEST *pQuest, QUESTPARAM *pqParam);
-BYTE __fastcall A3Q0Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord);
+BYTE __fastcall A3Q0Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused);
 void __fastcall A3Q0PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam);
 
 void __fastcall A2Q8IntroInit(QUEST *pQuest  )
@@ -44,7 +45,7 @@ void __fastcall A2Q8IntroInit(QUEST *pQuest  )
 	pQuest->bStatus = 0;
 	pQuest->pQuestRecord = NULL;
 	pQuest->eFilter = 41;
-	pQuest->pStatusFilter = A3Q0IntroStatusFilter;
+	pQuest->pStatusFilter = A5Q0StatusFilter;
 	pQuest->pActiveFilter = A3Q0IntroActive;
 }
 
@@ -92,7 +93,7 @@ void __fastcall A3Q0IntroTalk(QUEST *pQuest  , QUESTPARAM *pqParam )
 	int nFavoured;
 
 	hPlayer = pqParam->hPlayer;
-	nFavoured = 5;
+	nFavoured = 7;
 	nNpcClass = pqParam->hEventUnit->dwClassId;
 	nPlayerClass = hPlayer->dwClassId;
 	switch (nNpcClass)
@@ -123,7 +124,7 @@ void __fastcall A3Q0IntroTalk(QUEST *pQuest  , QUESTPARAM *pqParam )
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 0);
 }
 
-BYTE __fastcall A3Q0IntroActive(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord)
+BYTE __fastcall A3Q0IntroActive(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	if (nNpcClass == 245 && !PlrIntroTestMet(hPlayer, pQuest->ptGame, nNpcClass))
 		return TRUE;
@@ -144,7 +145,7 @@ void __fastcall A3Q0Init(QUEST *pQuest  )
 	pQuest->pCallback[QUESTCALLBACK_PLAYERSTARTEDGAME] = A3Q0PlayerStarted;
 	pQuest->ptNpcTables = sgtA3Q0Npcs;
 	pQuest->bCallbacksEnabled = 1;
-#line 145
+#line 148
 	pRecord = (A3Q0RECORD *)D2ALLOCPOOL(pQuest->ptGame->pMemPool, sizeof(A3Q0RECORD));
 	pQuest->pQuestRecord = pRecord;
 	for (i = 0; i < (int)(sizeof(A3Q0RECORD) / sizeof(DWORD)); i++)
@@ -191,7 +192,7 @@ void __fastcall A3Q0Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, 253, 0);
 }
 
-BYTE __fastcall A3Q0Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord)
+BYTE __fastcall A3Q0Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	if (nNpcClass == 253 && !D2CommonStepTestGridBit(pPlayerRecord, 16, 0))
 		return TRUE;

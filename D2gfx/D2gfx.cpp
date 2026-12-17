@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Gfx\\Src\\D2gfx.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Gfx\\Src\\D2gfx.cpp"
 #include <stdio.h>
 #include "D2gfx.h"
 #include "D2Macros.h"
@@ -45,7 +45,7 @@ DWORD __stdcall D2GfxInit(HINSTANCE hInstance, WNDPROC pfnWndProc, int nDisplayT
 	tWndClass.cbClsExtra = 0;
 	tWndClass.cbWndExtra = 0;
 	tWndClass.hInstance = hInstance;
-	tWndClass.hIcon = (HICON)LoadImageA(hInstance, MAKEINTRESOURCEA(102), IMAGE_ICON, 0, 0, 0);
+	tWndClass.hIcon = (HICON)LoadImageA(hInstance, MAKEINTRESOURCEA(103), IMAGE_ICON, 0, 0, 0);
 	tWndClass.hCursor = LoadCursorA(NULL, IDC_ARROW);
 	tWndClass.hbrBackground = (HBRUSH)GetStockObject(NULL_BRUSH);
 	tWndClass.lpszMenuName = NULL;

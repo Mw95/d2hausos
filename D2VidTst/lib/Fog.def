@@ -2,19 +2,14 @@ LIBRARY Fog
 EXPORTS
     gdwInvBitMasks DATA
     gdwBitMasks DATA
-    FogOrdinal10026 @10026 NONAME
-    @FogOrdinal10020@0 @10020 NONAME
-    @FogOrdinal10017@12 @10017 NONAME
+    FogOrdinal10029 @10029 NONAME
+    @FogOrdinal10022@0 @10022 NONAME
+    @FogOrdinal10019@16 @10019 NONAME
     PERFORMANCE_ACCUMULATOR DATA
     PERFORMANCE_ACCUMULATOR_INDEX DATA
     PERFORMANCE_FREQUENCY_TICKS_PER_MICROSEC DATA
     PERFORMANCE_FREQUENCY_TICKS_PER_MILLISEC DATA
-    FogOrdinal10021 @10021 NONAME
+    FogOrdinal10023 @10023 NONAME
     gcsCriticalSectionTimer DATA
     gfTimeCriticalSections DATA
     gqwCriticalSectionTimer DATA
-    FogStringLower
-    ExcelIndexAddCode
-    ExcelIndexCreate
-    ExcelIndexFree
-    ExcelIndexGetIndexFromCode

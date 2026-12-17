@@ -93,7 +93,7 @@ struct D2CELCONTEXT
  	BYTE		bUnitFlags;
  	BYTE		unobserved_1d[3];
  	DWORD		dwUnitType;
- 	DWORD		dwClassId;
+ 	int			nClassId;
  	DWORD		dwMode;
  	DWORD		dwOverlayClass;
  	D2UNITINFO	tUnitInfo;
@@ -162,7 +162,7 @@ struct D2GFXNODE
 {
  	DWORD		field_00;
  	DWORD		dwMode;
- 	DWORD		dwClassId;
+ 	int			nClassId;
  	DWORD		adwTokens[5];
  	D2GFXBLOCK	tGfxBlock;
 };

@@ -8,59 +8,113 @@ static const signed char sgacKeyDigits[256] =
 };
 #line 24
 
-struct BNMSG36
+struct BNKEYRECORD
 {
- 	DWORD		dwCDKeyLoadState;
  	DWORD		dwKeyLength;
  	DWORD		dwProduct;
  	DWORD		dwValue1;
- 	DWORD		dwNonce;
- 	DWORD		dwToken;
+ 	DWORD		dwZero;
  	BYTE		abHash[20];
- 	char		szName[128];
 };
 
-struct BNHASH36
+struct BNMSG42
+{
+ 	DWORD		dwToken;
+ 	DWORD		dwKeys;
+ 	DWORD		dwCDKeyLoadState;
+ 	union
+ 	{
+ 		struct
+ 		{
+ 			BNKEYRECORD	tKey;
+ 			char		szName[128];
+ 		} tClassic;
+ 		struct
+ 		{
+ 			BNKEYRECORD	atKeys[2];
+ 			char		szName[128];
+ 		} tExpansion;
+ 	};
+};
+
+struct BNHASH42
 {
  	DWORD		dwToken;
  	DWORD		dwNonce;
  	DWORD		dwProduct;
  	DWORD		dwValue1;
+ 	DWORD		dwZero;
  	DWORD		dwValue2;
 };
 
 static BOOL __fastcall BnCDKeyDecode(const char *pszKey, DWORD *pdwProduct, DWORD *pdwValue1, DWORD *pdwValue2);
 
+static BOOL __fastcall BnCDKeyFill(const char *pszKey, BNKEYRECORD *ptKey)
+{
+	BNHASH42 tHashed;
+	DWORD dwNonce;
+	DWORD dwValue1;
+
+	dwNonce = BnMessQueueGetNonce();
+	tHashed.dwToken = sgdwCdKeyToken;
+	tHashed.dwNonce = dwNonce;
+	if (!BnCDKeyDecode(pszKey, &tHashed.dwProduct, &dwValue1, &tHashed.dwValue2))
+		return FALSE;
+	tHashed.dwValue1 = dwValue1;
+	tHashed.dwZero = 0;
+	ptKey->dwKeyLength = StormSStrLen(pszKey);
+	ptKey->dwProduct = tHashed.dwProduct;
+	ptKey->dwValue1 = tHashed.dwValue1;
+	ptKey->dwZero = tHashed.dwZero;
+	GridHash(ptKey->abHash, &tHashed, sizeof(tHashed));
+	return TRUE;
+}
+
+static BOOL __fastcall BnCDKeySendKeys(const char *pszKey, const char *pszExpansionKey, const char *pszName, DWORD dwLoadState)
+{
+	BNMSG42 tMessage;
+
+	if (BnIsExpansion())
+	{
+		if (!BnCDKeyFill(pszKey, &tMessage.tExpansion.atKeys[0]))
+			return FALSE;
+		if (!BnCDKeyFill(pszExpansionKey, &tMessage.tExpansion.atKeys[1]))
+			return FALSE;
+		tMessage.dwToken = sgdwCdKeyToken;
+		tMessage.dwKeys = 2;
+		tMessage.dwCDKeyLoadState = dwLoadState;
+		if (!BnConnectSend(66, &tMessage, StormSStrCopy(tMessage.tExpansion.szName, pszName, sizeof(tMessage.tExpansion.szName)) + offsetof(BNMSG42, tExpansion.szName) + 1))
+			return FALSE;
+	}
+	else
+	{
+		tMessage.dwToken = sgdwCdKeyToken;
+		tMessage.dwKeys = 1;
+		tMessage.dwCDKeyLoadState = dwLoadState;
+		if (!BnCDKeyFill(pszKey, &tMessage.tClassic.tKey))
+			return FALSE;
+		if (!BnConnectSend(66, &tMessage, StormSStrCopy(tMessage.tClassic.szName, pszName, sizeof(tMessage.tClassic.szName)) + offsetof(BNMSG42, tClassic.szName) + 1))
+			return FALSE;
+	}
+	return TRUE;
+}
+
 BOOL __fastcall BnMessQueueSendCDKey(void)
 {
-	BNHASH36 tHashed;
-	BNMSG36 tMessage;
 	const char *pszName;
 	const char *pszKey;
+	const char *pszExpansionKey;
 	DWORD dwLoadState;
 	BOOL fSent;
 
 	GridLoadCDKey();
 	pszName = GridGetOwner();
-	pszKey = GridGetCDKey();
+	pszKey = GridGetCDKey(FALSE);
+	pszExpansionKey = GridGetCDKey(TRUE);
 	dwLoadState = GridGetCDKeyLoadState();
 	sgdwCdKeyToken += time(NULL);
 	sgdwCdKeyToken += GetTickCount();
-	tHashed.dwToken = sgdwCdKeyToken;
-	tHashed.dwNonce = BnMessQueueGetNonce();
-	if (!BnCDKeyDecode(pszKey, &tHashed.dwProduct, &tHashed.dwValue1, &tHashed.dwValue2))
-		fSent = FALSE;
-	else
-	{
-		tMessage.dwCDKeyLoadState = dwLoadState;
-		tMessage.dwKeyLength = StormSStrLen(pszKey);
-		tMessage.dwProduct = tHashed.dwProduct;
-		tMessage.dwValue1 = tHashed.dwValue1;
-		tMessage.dwNonce = tHashed.dwNonce;
-		tMessage.dwToken = tHashed.dwToken;
-		GridHash(tMessage.abHash, &tHashed, sizeof(tHashed));
-		fSent = BnConnectSend(54, &tMessage, StormSStrCopy(tMessage.szName, pszName, sizeof(tMessage.szName)) + offsetof(BNMSG36, szName) + 1) != 0;
-	}
+	fSent = BnCDKeySendKeys(pszKey, pszExpansionKey, pszName, dwLoadState);
 	GridFreeCDKey();
 	if (!fSent)
 		BnMessQueueForceReason(3);
@@ -154,8 +208,13 @@ BOOL __fastcall BnMessQueueCheckCDKey(void)
 	BOOL fValid;
 
 	GridLoadCDKey();
-	pszKey = GridGetCDKey();
+	pszKey = GridGetCDKey(FALSE);
 	fValid = BnCDKeyDecode(pszKey, &dwProduct, &dwValue1, &dwValue2);
+	if (fValid && BnIsExpansion())
+	{
+		pszKey = GridGetCDKey(TRUE);
+		fValid = BnCDKeyDecode(pszKey, &dwProduct, &dwValue1, &dwValue2);
+	}
 	GridFreeCDKey();
 	return fValid;
 }

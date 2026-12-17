@@ -1,12 +1,9 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\UNITS\\UnitUtil.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\UNITS\\UnitUtil.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
 
 DWORD __stdcall UnitCalcEdgeDistance(HUNIT hUnitA, HUNIT hUnitB);
-DWORD __stdcall UnitGetProximityMetric(HUNIT hUnitA, HUNIT hUnitB);
-int __stdcall UnitUtilGetDistance(void *hUnit, int nX, int nY);
-BOOL __stdcall UnitUtilIsWithinRange(void *hUnit, GAMECOORD *ptCoord, DWORD dwRange);
 
 static const int sgnUnitOverlapTable[8][8] =
 {
@@ -249,8 +246,8 @@ PTUNIT __stdcall UnitUtilFindUnitAtPoint(PTDUNGEONROOM hRoom, int nX, int nY, PF
 	if (nSize != 1)
 		return UnitUtilFindUnitInFootprint(NULL, hRoom, nX, nY, nSize, pfnTest);
 
-#line 271
-	D2ASSERT(hRoom);
+	if (hRoom == NULL)
+		return NULL;
 	D2CommonDungeonRoomGetNear(hRoom, &pppNear, &dwNumNear);
 	for (j = 0; j < dwNumNear; j++)
 	{
@@ -285,7 +282,7 @@ PTUNIT __stdcall UnitUtilFindUnitAtPoint(PTDUNGEONROOM hRoom, int nX, int nY, PF
 			nTestSize = (int)D2CommonUnitGetSizeX(ptUnit);
 			if (nTestSize == 0)
 				continue;
-#line 288
+#line 289
 			D2ASSERT(nTestSize < 4);
 			nTestCells = sgnFootprintCellCount[nTestSize];
 			pnTest = sgnFootprintCells[0];
@@ -303,7 +300,7 @@ PTUNIT __stdcall UnitUtilFindUnitAtPoint(PTDUNGEONROOM hRoom, int nX, int nY, PF
 
 void __fastcall UnitUtilSetTestCallback(UNIT *ptUnit, void *pfnTest, DWORD dwKeptTargetType, DWORD dwKeptTargetId)
 {
-#line 315
+#line 316
 	D2ASSERT(ptUnit);
 	ptUnit->nKeptCmd = (DWORD)pfnTest;
 	ptUnit->dwKeptCmdPending = 1;

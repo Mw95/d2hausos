@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\QUESTS\\a3q7.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\a3q7.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../MONSTER/MonsterUnique.h"
@@ -72,26 +72,26 @@ BOOL __fastcall A3Q7GetSpot(GAME *ptGame, UNIT *hUnit, GAMECOORD *ptCoord)
 		{
 			ptCoord->dwY -= 20;
 			pQuestRecord->bSpotMoved = 1;
-			bBlocked = D2CommonUnitTestLineBlockedToPoint(hUnit, ptCoord->dwX, ptCoord->dwY, 7169);
+			bBlocked = D2CommonUnitTestLineBlockedToPoint(hUnit, ptCoord->dwX, ptCoord->dwY, 15361);
 			if (!bBlocked)
 				*(GAMECOORD *)&pQuestRecord->dwSpotX = *ptCoord;
 			else
 			{
 				ptCoord->dwY += 9;
-				bBlocked = D2CommonUnitTestLineBlockedToPoint(hUnit, ptCoord->dwX, ptCoord->dwY, 7169);
+				bBlocked = D2CommonUnitTestLineBlockedToPoint(hUnit, ptCoord->dwX, ptCoord->dwY, 15361);
 				if (!bBlocked)
 					*(GAMECOORD *)&pQuestRecord->dwSpotX = *ptCoord;
 				else
 				{
 					ptCoord->dwX += 2;
-					bBlocked = D2CommonUnitTestLineBlockedToPoint(hUnit, ptCoord->dwX, ptCoord->dwY, 7169);
+					bBlocked = D2CommonUnitTestLineBlockedToPoint(hUnit, ptCoord->dwX, ptCoord->dwY, 15361);
 					if (!bBlocked)
 					{
 						*(GAMECOORD *)&pQuestRecord->dwSpotX = *ptCoord;
 						return TRUE;
 					}
 					ptCoord->dwX -= 4;
-					bBlocked = D2CommonUnitTestLineBlockedToPoint(hUnit, ptCoord->dwX, ptCoord->dwY, 7169);
+					bBlocked = D2CommonUnitTestLineBlockedToPoint(hUnit, ptCoord->dwX, ptCoord->dwY, 15361);
 					if (!bBlocked)
 					{
 						*(GAMECOORD *)&pQuestRecord->dwSpotX = *ptCoord;
@@ -99,7 +99,7 @@ BOOL __fastcall A3Q7GetSpot(GAME *ptGame, UNIT *hUnit, GAMECOORD *ptCoord)
 					}
 					*ptCoord = *(GAMECOORD *)&pQuestRecord->dwSpotX;
 					ptCoord->dwY -= 8;
-					bBlocked = D2CommonUnitTestLineBlockedToPoint(hUnit, ptCoord->dwX, ptCoord->dwY, 7169);
+					bBlocked = D2CommonUnitTestLineBlockedToPoint(hUnit, ptCoord->dwX, ptCoord->dwY, 15361);
 					if (!bBlocked)
 						*(GAMECOORD *)&pQuestRecord->dwSpotX = *ptCoord;
 				}
@@ -155,6 +155,11 @@ void __fastcall A3Q7Init(QUEST *pQuest)
 	pQuest->pStatusFilter = A2Q8StatusFilter;
 	pQuest->pActiveFilter = A2Q0IntroActive;
 	((A3Q7RECORD *)pQuest->pQuestRecord)->bDarkWandererPending = 1;
+}
+
+BYTE __fastcall A2Q0IntroActive(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
+{
+	return FALSE;
 }
 
 void __fastcall A3Q7PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam)
@@ -221,7 +226,7 @@ BYTE __fastcall A3Q7Timer(GAME *ptGame, QUEST *pQuest)
 				tSpot = tCoord;
 				tSpot.dwX += sgnA3Q7Spots[dwRow][0];
 				tSpot.dwY += sgnA3Q7Spots[dwRow][1];
-				QuestsFindSpot(hRoom, &tSpot, 3, 7953, &hSpotRoom);
+				QuestsFindSpot(hRoom, &tSpot, 3, 16145, &hSpotRoom);
 				if (hSpotRoom)
 					SUnitCreate(2, A3Q7_OBJECT, (int)tSpot.dwX, (int)tSpot.dwY, ptGame, hSpotRoom, 1, 0, 0);
 			}

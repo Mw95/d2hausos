@@ -1,13 +1,12 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DRLG\\RoomTile.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DRLG\\RoomTile.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
 #include "Drlg.h"
 #include "RoomTileLocal.h"
-extern int gnRoomTileSymPad0; extern int gnRoomTileSymPad1; extern int gnRoomTileSymPad2; extern int gnRoomTileSymPad3; extern int gnRoomTileSymPad4; extern int gnRoomTileSymPad5; extern int gnRoomTileSymPad6; extern int gnRoomTileSymPad7; extern int gnRoomTileSymPad8; extern int gnRoomTileSymPad9; extern int gnRoomTileSymPad10; extern int gnRoomTileSymPad11; extern int gnRoomTileSymPad12; extern int gnRoomTileSymPad13; extern int gnRoomTileSymPad14; extern int gnRoomTileSymPad15; extern int gnRoomTileSymPad16; extern int gnRoomTileSymPad17; extern int gnRoomTileSymPad18; extern int gnRoomTileSymPad19; extern int gnRoomTileSymPad20; extern int gnRoomTileSymPad21; extern int gnRoomTileSymPad22; extern int gnRoomTileSymPad23; extern int gnRoomTileSymPad24; extern int gnRoomTileSymPad25; extern int gnRoomTileSymPad26; extern int gnRoomTileSymPad27; extern int gnRoomTileSymPad28; extern int gnRoomTileSymPad29; extern int gnRoomTileSymPad30; extern int gnRoomTileSymPad31; extern int gnRoomTileSymPad32; extern int gnRoomTileSymPad33; extern int gnRoomTileSymPad34;
 static const int sgcnPresetOldCells[25] =
 {
-	0, 1, 2, 1, 2, 3, 3, 5, 5, 6, 6, 7, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+	0, 1, 2, 1, 2, 3, 3, 5, 5, 6, 6, 7, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20,
 };
 
 static const int sgcnPresetOldCellsB[16] =
@@ -15,7 +14,7 @@ static const int sgcnPresetOldCellsB[16] =
 	0, 1, 2, 5, 5, 7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 20,
 };
 
-int __fastcall PresetConvertOldCellB(int nValue)
+static int __fastcall PresetConvertOldCellB(int nValue)
 {
 	return sgcnPresetOldCellsB[nValue];
 }
@@ -25,14 +24,14 @@ int __fastcall PresetConvertOldCell(int nValue)
 	return sgcnPresetOldCells[nValue];
 }
 
-static const int sgctDoorLevels[33][3] =
+static const int sgctDoorLevels[37][3] =
 {
 	{ 28, 0, 3 }, { 29, 0, 3 }, { 30, 0, 3 }, { 31, 0, 3 }, { 26, 4, 6 }, { 27, 4, 6 }, { 32, 5, 9 },
 	{ 33, 5, 9 }, { 34, 10, 11 }, { 35, 10, 11 }, { 36, 10, 11 }, { 37, 10, 12 }, { 51, 13, 14 },
 	{ 52, 15, 18 }, { 53, 15, 18 }, { 54, 15, 18 }, { 55, 19, 20 }, { 56, 19, 20 }, { 57, 19, 20 },
 	{ 58, 19, 20 }, { 59, 19, 20 }, { 60, 19, 20 }, { 61, 19, 20 }, { 66, 19, 20 }, { 67, 19, 20 },
 	{ 68, 19, 20 }, { 69, 19, 20 }, { 70, 19, 20 }, { 71, 19, 20 }, { 72, 19, 20 }, { 62, 21, 22 },
-	{ 63, 21, 22 }, { 64, 21, 22 },
+	{ 63, 21, 22 }, { 64, 21, 22 }, { 109, 23, 24 }, { 111, 24, 33 }, { 112, 24, 33 }, { 117, 24, 33 },
 };
 struct ROOMTILEDOOR
 {
@@ -44,7 +43,7 @@ struct ROOMTILEDOOR
  	int			nOffsetX;
  	int			nOffsetY;
 };
-static const ROOMTILEDOOR sgctDoors[23] =
+static const ROOMTILEDOOR sgctDoors[34] =
 {
 	{ 7, 0, 1, 14, 2, 5, 0 }, { 7, 0, 0, 13, 2, 0, 5 }, { 5, 0, 1, 16, 2, 0, 0 }, { 5, 0, 0, 15, 2, 0, 0 },
 	{ 6, 0, 1, 27, 2, 5, -2 }, { 4, 0, 1, 24, 2, 1, 2 }, { 4, 0, 0, 23, 2, 0, 0 }, { 4, 3, 1, 25, 2, 1, 0 },
@@ -52,15 +51,18 @@ static const ROOMTILEDOOR sgctDoors[23] =
 	{ 2, 0, 1, 47, 2, 5, 0 }, { 0, 1, 1, 291, 2, 2, 0 }, { 0, 1, 0, 290, 2, 0, 2 }, { 5, 0, 1, 293, 2, 2, 0 },
 	{ 4, 0, 0, 292, 2, 0, 2 }, { 0, 0, 1, 295, 2, 2, 0 }, { 0, 0, 0, 294, 2, 0, 2 }, { 2, 4, 1, 92, 2, 1, 0 },
 	{ 2, 1, 0, 91, 2, 0, 2 }, { 0, 1, 1, 229, 2, 0, 0 }, { 0, 1, 0, 230, 2, 0, 0 },
+	{ 3, 3, 0, 449, 2, -2, 4 }, { 2, 1, 0, 435, 1, 1, 2 }, { 2, 1, 1, 435, 1, 2, 1 }, { 2, 6, 0, 435, 1, 1, 1 },
+	{ 2, 2, 0, 433, 1, 0, 1 }, { 2, 3, 1, 432, 1, 1, 0 }, { 26, 0, 0, 434, 1, 0, 1 }, { 2, 4, 1, 524, 1, 0, 0 },
+	{ 2, 4, 0, 525, 1, 0, 0 }, { 29, 0, 1, 60, 2, 2, 0 }, { 29, 0, 0, 60, 2, 0, 2 },
 };
 static const int sgcanWarpFloor[4][2] =
 {
 	{ 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 },
 };
 
-static const int sgcnTileReplaceRow[18] =
+static const int sgcnTileReplaceRow[19] =
 {
-	-1, 0, 1, 2, -1, 3, 4, 5, -2, -2, -1, -1, -1, -2, -1, -1, -1, -1,
+	-1, 0, 1, 2, -1, 3, 4, 5, -2, -2, -1, -1, -1, -2, -1, -1, -1, -1, -1,
 };
 
 static const int sgcnTileReplace[43] =
@@ -77,7 +79,8 @@ static const int sgcnTileReplace[43] =
 static void __fastcall sSetTileFlags(ROOM *ptRoom, PTDRLGTILE ptTile, DWORD dwCell, int nOrient, int nX, int nY);
 static void __fastcall sAddDoorUnit(ROOM *ptRoom, PTDRLGTILE ptTile, DWORD dwCell, int nX, int nY, int nOrient);
 static void __fastcall sAddWarpTiles(ROOM *ptRoom, PTDRLGTILE ptTile, DWORD dwCell, int nOrient);
-static void __fastcall sAddHiddenWarpTiles(ROOM *ptRoom, int nX, int nY, DWORD dwCell);
+static BOOL __fastcall sAddWarpUnit(ROOM *ptRoom, int nX, int nY, DWORD dwCell, int nOrient);
+static void __fastcall sAddHiddenWarpTiles(ROOM *ptRoom, int nX, int nY, DWORD dwCell, int nOrient);
 static PTDRLGTILE __fastcall sFindNearTile(ROOM *ptRoom, BOOL fFloor, DWORD dwCell, int nX, int nY, ROOM **pptOther);
 static PTDRLGTILE __fastcall sAddTileToGroup(void *pPool, ROOM *ptRoom, int nOrient, DWORD dwCell, int nX, int nY);
 static void __fastcall sReplaceTile(void *pPool, ROOM *ptRoom, ROOM *ptOther, PTDRLGTILE ptTile, int nOrient, DWORD dwCell, int nX, int nY);
@@ -191,7 +194,7 @@ static void __fastcall sSetTileFlags(ROOM *ptRoom, PTDRLGTILE ptTile, DWORD dwCe
 {
 	DWORD dwTileFlags;
 
-	if (nOrient == 9 || nOrient == 8)
+	if (ptRoom && (nOrient == 9 || nOrient == 8))
 		sAddDoorUnit(ptRoom, ptTile, dwCell, nX, nY, 0);
 	if (nOrient != 13)
 		ptTile->dwFlags |= (((dwCell >> 18) & 3) + 1) * 16384;
@@ -234,7 +237,7 @@ extern int __fastcall sFindDoorRow(int nLevelId, DWORD dwCell, BOOL fOrient9);  
 	int nCode;
 	int nSub;
 
-	for (nLevel = 0; nLevel < 33; nLevel++)
+	for (nLevel = 0; nLevel < 37; nLevel++)
 	{
 		if (sgctDoorLevels[nLevel][0] != nLevelId)
 			continue;
@@ -301,11 +304,36 @@ static void __fastcall sAddDoorUnit(ROOM *ptRoom, PTDRLGTILE ptTile, DWORD dwCel
 		ptTile->dwFlags |= 32;
 }
 
+void __fastcall RoomTileInitTile(ROOM *ptRoom, PTDRLGTILE ptTile, int nX, int nY, DWORD dwCell, void *hTile)
+{
+
+	ptTile->pTile = hTile;
+	ptTile->nOrientation = 0;
+	ptTile->dwFlags = 0;
+	ptTile->dwFadeFlags = 0;
+	ptTile->bFadeFromAlpha = 255;
+	ptTile->bFadeToAlpha = 255;
+	ptTile->bAlpha = 255;
+	if (ptRoom)
+	{
+		int nWorldX;
+		int nWorldY;
+
+		nWorldX = nX;
+		nWorldY = nY;
+		ptTile->nX = nX - ptRoom->tCoords.nTileX;
+		ptTile->nY = nY - ptRoom->tCoords.nTileY;
+		RoomTileToScreen(&nWorldX, &nWorldY);
+		ptTile->nScreenX = nWorldX;
+		ptTile->nScreenY = nWorldY;
+	}
+	sSetTileFlags(ptRoom, ptTile, dwCell, 0, nX, nY);
+}
+
 PTDRLGTILE __fastcall RoomTileAddFloor(ROOM *ptRoom, PTDRLGTILE *ppChain, int nX, int nY, DWORD dwCell, void *hTile)
 {
 	PTDRLGTILEBLOCK ptTiles;
 	PTDRLGTILE ptTile;
-	int nWorldX;
 
 	ptTiles = ptRoom->ptDrlgTiles;
 	ptTile = &ptTiles->tTileArrays.ptFloors[ptTiles->nFloorCount];
@@ -317,25 +345,7 @@ PTDRLGTILE __fastcall RoomTileAddFloor(ROOM *ptRoom, PTDRLGTILE *ppChain, int nX
 	else
 		ptTile->ptNext = NULL;
 	ptTiles->nFloorCount++;
-	ptTile->nX = nX - ptRoom->tCoords.nTileX;
-	ptTile->nY = nY - ptRoom->tCoords.nTileY;
-	nWorldX = nX;
-	{
-		int nWorldY;
-
-		nWorldY = nY;
-		RoomTileToScreen(&nWorldX, &nWorldY);
-		ptTile->nScreenX = nWorldX;
-		ptTile->nScreenY = nWorldY;
-	}
-	ptTile->nOrientation = 0;
-	ptTile->dwFlags = 0;
-	ptTile->dwFadeFlags = 0;
-	ptTile->pTile = hTile;
-	ptTile->bFadeFromAlpha = 255;
-	ptTile->bFadeToAlpha = 255;
-	ptTile->bAlpha = 255;
-	sSetTileFlags(ptRoom, ptTile, dwCell, 0, nX, nY);
+	RoomTileInitTile(ptRoom, ptTile, nX, nY, dwCell, hTile);
 	return ptTile;
 }
 
@@ -412,12 +422,14 @@ void __fastcall RoomTileTrimShadows(ROOM *ptRoom)
 	ptArrays->nNumShadows = (int)ptBlock->dwShadowCount;
 }
 
-void __fastcall RoomTileFill(ROOM *ptRoom, DRLGGRID *ptWalls, DRLGGRID *ptOrient, BOOL fFill, BOOL fRight, BOOL fBottom)
+static __inline BOOL sIsSiegeLevel(int nLevelId)
 {
-	PTLVLWARPTXT ptWarpDef;
+	return nLevelId >= 111 && (nLevelId <= 112 || nLevelId == 117);
+}
+
+static void __fastcall sFillTiles(ROOM *ptRoom, DRLGGRID *ptWalls, DRLGGRID *ptOrient, BOOL fFill, BOOL fRight, BOOL fBottom)
+{
 	PTDRLGTILE ptTile;
-	int nUnitX;
-	int nUnitY;
 	void *pTileDef;
 	void *pPool;
 	DWORD dwCell;
@@ -433,7 +445,6 @@ void __fastcall RoomTileFill(ROOM *ptRoom, DRLGGRID *ptWalls, DRLGGRID *ptOrient
 	int nTileY;
 	BYTE bCode;
 	BYTE bSub;
-	BYTE bExit;
 
 	pPool = ptRoom->ptLevel->ptAct->pMemPool;
 	nWidth = ptRoom->tCoords.nSizeTileX + (fRight == 0);
@@ -463,26 +474,13 @@ void __fastcall RoomTileFill(ROOM *ptRoom, DRLGGRID *ptWalls, DRLGGRID *ptOrient
 				case 11:
 					if (bCode >= 8)
 						continue;
-					bExit = (BYTE)((dwCell >> 20) & 63);
-					ptWarpDef = DrlgWarpGetWarpDef(ptRoom->ptLevel, bExit);
-					if (ptWarpDef)
-					{
-						nUnitX = nX - ptRoom->tCoords.nTileX;
-						nUnitY = nY - ptRoom->tCoords.nTileY;
-						if (nUnitX != ptRoom->tCoords.nSizeTileX && nUnitY != ptRoom->tCoords.nSizeTileY)
-						{
-							EnvTileToSubtile(&nUnitX, &nUnitY);
-							nUnitX += ptWarpDef->OffsetX;
-							nUnitY += ptWarpDef->OffsetY;
-							DrlgRoomNewPresetUnit(ptRoom, ptRoom->ptLevel->ptAct->pMemPool, 5, bExit, 0, nUnitX, nUnitY);
-						}
-					}
-					sAddHiddenWarpTiles(ptRoom, nX, nY, dwCell);
-					if (0)
-						sAddHiddenWarpTiles(ptRoom, nX, nY, dwCell);
+					sAddWarpUnit(ptRoom, nX, nY, dwCell, nOrient);
+					sAddHiddenWarpTiles(ptRoom, nX, nY, dwCell, nOrient);
 					continue;
 				case 8:
 				case 9:
+					if (sIsSiegeLevel((int)ptRoom->ptLevel->nLevelId))
+						break;
 					sAddDoorUnit(ptRoom, NULL, dwCell, nX, nY, nOrient);
 					continue;
 				}
@@ -540,7 +538,17 @@ void __fastcall RoomTileFill(ROOM *ptRoom, DRLGGRID *ptWalls, DRLGGRID *ptOrient
 	}
 }
 
-static BOOL sAddWarpUnit(ROOM *ptRoom, DWORD dwCell, int nX, int nY)
+void __fastcall RoomTileFill(ROOM *ptRoom, DRLGGRID *ptWalls, DRLGGRID *ptOrient, BOOL fFill, BOOL fRight, BOOL fBottom)
+{
+	sFillTiles(ptRoom, ptWalls, ptOrient, fFill, fRight, fBottom);
+}
+
+static __inline char sGetWarpDirection(int nOrient)
+{
+	return nOrient == 11 ? 'r' : 'l';
+}
+
+static BOOL __fastcall sAddWarpUnit(ROOM *ptRoom, int nX, int nY, DWORD dwCell, int nOrient)
 {
 	PTLVLWARPTXT pctWarpDef;
 	BYTE bCode;
@@ -548,7 +556,7 @@ static BOOL sAddWarpUnit(ROOM *ptRoom, DWORD dwCell, int nX, int nY)
 	int nUnitY;
 
 	bCode = (BYTE)((dwCell >> 20) & 63);
-	pctWarpDef = DrlgWarpGetWarpDef(ptRoom->ptLevel, bCode);
+	pctWarpDef = DrlgWarpGetWarpDef(ptRoom->ptLevel, bCode, sGetWarpDirection(nOrient));
 	if (!pctWarpDef)
 		return FALSE;
 	nUnitX = nX - ptRoom->tCoords.nTileX;
@@ -558,8 +566,31 @@ static BOOL sAddWarpUnit(ROOM *ptRoom, DWORD dwCell, int nX, int nY)
 	EnvTileToSubtile(&nUnitX, &nUnitY);
 	nUnitX += pctWarpDef->OffsetX;
 	nUnitY += pctWarpDef->OffsetY;
-	DrlgRoomNewPresetUnit(ptRoom, ptRoom->ptLevel->ptAct->pMemPool, 5, bCode, 0, nUnitX, nUnitY);
+	DrlgRoomNewPresetUnit(ptRoom, ptRoom->ptLevel->ptAct->pMemPool, 5, pctWarpDef->Id, 0, nUnitX, nUnitY);
 	return TRUE;
+}
+
+static __inline PTDRLGROOMWARP sFindRoomWarp(ROOM *ptRoom, BYTE bCode)
+{
+	PTDRLGROOMWARP ptWarp;
+	int nWarp;
+
+	ptWarp = ptRoom->ptWarps;
+	nWarp = DrlgWarpGetWarp(ptRoom->ptLevel, bCode);
+	for (; ptWarp; ptWarp = ptWarp->ptNext)
+	{
+		if (ptWarp->ptDef->Id == nWarp)
+			break;
+	}
+	return ptWarp;
+}
+
+static __inline void sSetWarpDirection(PTDRLGROOMWARP ptWarp, int nOrient)
+{
+#line 625
+	D2ASSERT(ptWarp->ptDef);
+	if (ptWarp->ptDef->Direction[0] != 'b' && ptWarp->ptDef->Direction[0] != sGetWarpDirection(nOrient))
+		ptWarp->ptDef = LvlTblsGetWarpDef(ptWarp->ptDef->Id, sGetWarpDirection(nOrient));
 }
 
 static void __fastcall sAddWarpTiles(ROOM *ptRoom, PTDRLGTILE ptTile, DWORD dwCell, int nOrient)
@@ -567,44 +598,41 @@ static void __fastcall sAddWarpTiles(ROOM *ptRoom, PTDRLGTILE ptTile, DWORD dwCe
 	PTDRLGROOMWARP ptWarp;
 	PTLVLWARPTXT pctWarpDef;
 	PTDRLGTILE ptCopy;
-	DRLGLEVEL *ptLevel;
 	DRLGCOORDS *ptCoords;
 	void *hTile;
+	DWORD dwLitCell;
 	BYTE bCode;
 	BYTE bSub;
 
 	bCode = (BYTE)((dwCell >> 20) & 63);
 	bSub = (BYTE)(dwCell >> 8);
-	for (ptWarp = ptRoom->ptWarps; ptWarp; ptWarp = ptWarp->ptNext)
-	{
-		if (ptWarp->bExit == bCode)
-			break;
-	}
+	ptWarp = sFindRoomWarp(ptRoom, bCode);
 	if (!ptWarp)
 	{
-#line 645
+#line 686
 		D2WARN(ptWarp);
 		return;
 	}
 	ptCoords = &ptRoom->tCoords;
-	if ((bSub == 0 || bSub == 4) && !sAddWarpUnit(ptRoom, dwCell, ptCoords->nTileX + ptTile->nX, ptCoords->nTileY + ptTile->nY))
+	if ((bSub == 0 || bSub == 4) && !sAddWarpUnit(ptRoom, ptCoords->nTileX + ptTile->nX, ptCoords->nTileY + ptTile->nY, dwCell, nOrient))
 		return;
+	sSetWarpDirection(ptWarp, nOrient);
 	ptTile->ptNext = ptWarp->ptRoomTiles;
 	ptWarp->ptRoomTiles = ptTile;
-	ptLevel = ptRoom->ptLevel;
-	pctWarpDef = DrlgWarpGetWarpDef(ptLevel, bCode);
-#line 668
+	pctWarpDef = ptWarp->ptDef;
+#line 712
 	D2WARN(pctWarpDef);
 	if (pctWarpDef->LitVersion)
 	{
-		dwCell |= 512;
-		hTile = RoomTilePick(ptRoom, nOrient, dwCell);
-		ptCopy = RoomTileAddWall(ptRoom, &ptWarp->ptLitTiles, ptCoords->nTileX + ptTile->nX, ptCoords->nTileY + ptTile->nY, dwCell, hTile, nOrient);
-		ptCopy->dwFlags |= 8;
+		dwLitCell = dwCell | (pctWarpDef->Tiles << 8);
+		hTile = RoomTilePick(ptRoom, nOrient, dwLitCell);
+		ptCopy = RoomTileAddWall(ptRoom, &ptWarp->ptLitTiles, ptCoords->nTileX + ptTile->nX, ptCoords->nTileY + ptTile->nY, dwLitCell, hTile, nOrient);
+		if (ptCopy)
+			ptCopy->dwFlags |= 8;
 	}
 }
 
-static void __fastcall sAddHiddenWarpTiles(ROOM *ptRoom, int nX, int nY, DWORD dwCell)
+static void __fastcall sAddHiddenWarpTiles(ROOM *ptRoom, int nX, int nY, DWORD dwCell, int nOrient)
 {
 	PTDRLGROOMWARP ptWarp;
 	PTDRLGTILE ptTile;
@@ -618,14 +646,11 @@ static void __fastcall sAddHiddenWarpTiles(ROOM *ptRoom, int nX, int nY, DWORD d
 	nY--;
 	ptRoom->dwFlags |= 8388608;
 	bCode = (BYTE)((dwCell >> 20) & 63);
-	for (ptWarp = ptRoom->ptWarps; ptWarp; ptWarp = ptWarp->ptNext)
-	{
-		if (ptWarp->bExit == bCode)
-			break;
-	}
+	ptWarp = sFindRoomWarp(ptRoom, bCode);
 	if (!ptWarp)
 		return;
-	if (!DrlgWarpGetWarpDef(ptRoom->ptLevel, bCode)->LitVersion)
+	sSetWarpDirection(ptWarp, nOrient);
+	if (!ptWarp->ptDef->LitVersion)
 		return;
 	bSub = (BYTE)(dwCell >> 8);
 	for (i = 0; i < 4; i++)
@@ -671,7 +696,6 @@ static __inline PTDRLGTILE __fastcall sFindTileInRoom(ROOM *ptNear, BOOL fFloor,
 	return NULL;
 }
 
-#pragma auto_inline(off)
 static PTDRLGTILE __fastcall sFindNearTile(ROOM *ptRoom, BOOL fFloor, DWORD dwCell, int nX, int nY, ROOM **pptOther)
 {
 	ROOM *ptNear;
@@ -680,26 +704,25 @@ static PTDRLGTILE __fastcall sFindNearTile(ROOM *ptRoom, BOOL fFloor, DWORD dwCe
 
 	for (i = 0; i < ptRoom->nNumNear; i++)
 	{
-		ptNear = ptRoom->pptNear[i];
+		ptNear = ptRoom->pptVisibleRooms[i];
 		if (ptNear == ptRoom || !ptNear->ptDrlgTiles || !DrlgRectContainsInclusive(&ptNear->tCoords, nX, nY))
 			continue;
 		ptTile = sFindTileInRoom(ptNear, fFloor, dwCell, nX, nY);
 		if (ptTile)
 		{
-			*pptOther = ptRoom->pptNear[i];
+			*pptOther = ptRoom->pptVisibleRooms[i];
 			return ptTile;
 		}
 	}
 	*pptOther = NULL;
 	return NULL;
 }
-#pragma auto_inline(on)
 
 static __inline PTDRLGTILEGROUP sNewTileGroup(void *pPool, ROOM *ptRoom, BOOL fFloor)
 {
 	PTDRLGTILEGROUP ptGroup;
 
-#line 838
+#line 887
 	ptGroup = (PTDRLGTILEGROUP)D2ALLOCPOOL(pPool, sizeof(DRLGTILEGROUP));
 	ptGroup->nFloorGroup = fFloor;
 	ptGroup->ptTiles = NULL;
@@ -813,27 +836,11 @@ pick:
 
 static void __fastcall sAddOrReplaceTile(void *pPool, ROOM *ptRoom, int nOrient, DWORD dwCell, int nX, int nY)
 {
-	ROOM *ptNear;
 	ROOM *ptOther;
 	PTDRLGTILE ptTile;
-	BOOL fFloor;
-	int i;
 
-	fFloor = nOrient == 0;
-	for (i = 0; i < ptRoom->nNumNear; i++)
-	{
-		ptNear = ptRoom->pptNear[i];
-		if (ptNear == ptRoom || !ptNear->ptDrlgTiles || !DrlgRectContainsInclusive(&ptNear->tCoords, nX, nY))
-			continue;
-		ptTile = sFindTileInRoom(ptNear, fFloor, dwCell, nX, nY);
-		if (ptTile)
-		{
-			ptOther = ptRoom->pptNear[i];
-			goto found;
-		}
-	}
-	ptTile = NULL;
-found:
+	ptOther = NULL;
+	ptTile = sFindNearTile(ptRoom, nOrient == 0, dwCell, nX, nY, &ptOther);
 	if (ptTile)
 		sReplaceTile(pPool, ptRoom, ptOther, ptTile, nOrient, dwCell, nX, nY);
 	else
@@ -936,7 +943,7 @@ void __fastcall RoomTileAllocBlock(ROOM *ptRoom)
 
 	if (ptRoom->ptDrlgTiles)
 		return;
-#line 1262
+#line 1326
 	ptTiles = (PTDRLGTILEBLOCK)D2ALLOCPOOL(ptRoom->ptLevel->ptAct->pMemPool, sizeof(DRLGTILEBLOCK));
 	ptRoom->ptDrlgTiles = ptTiles;
 	for (i = 0; i < sizeof(DRLGTILEBLOCK) / sizeof(DWORD); i++)
@@ -952,19 +959,19 @@ void __fastcall RoomTileAllocArrays(ROOM *ptRoom)
 	ptArrays = &ptRoom->ptDrlgTiles->tTileArrays;
 	if (ptArrays->nNumFloors)
 	{
-#line 1280
+#line 1344
 		ptArrays->ptFloors = (PTDRLGTILE)D2ALLOCPOOL(pPool, ptArrays->nNumFloors * sizeof(DRLGTILE));
 		memset(ptArrays->ptFloors, 0, ptArrays->nNumFloors * sizeof(DRLGTILE));
 	}
 	if (ptArrays->nNumWalls)
 	{
-#line 1286
+#line 1350
 		ptArrays->ptWalls = (PTDRLGTILE)D2ALLOCPOOL(pPool, ptArrays->nNumWalls * sizeof(DRLGTILE));
 		memset(ptArrays->ptWalls, 0, ptArrays->nNumWalls * sizeof(DRLGTILE));
 	}
 	if (ptArrays->nNumShadows && !ptArrays->ptShadows)
 	{
-#line 1292
+#line 1356
 		ptArrays->ptShadows = (PTDRLGTILE)D2ALLOCPOOL(pPool, ptArrays->nNumShadows * sizeof(DRLGTILE));
 		memset(ptArrays->ptShadows, 0, ptArrays->nNumShadows * sizeof(DRLGTILE));
 	}
@@ -978,7 +985,7 @@ void __fastcall RoomTileGrowShadows(void *pPool, PTDRLGTILEBLOCK ptBlock, int nE
 	if (!nExtra)
 		return;
 	ptArrays = &ptBlock->tTileArrays;
-#line 1306
+#line 1371
 	ptArrays->ptShadows = (PTDRLGTILE)D2REALLOCPOOL(pPool, ptArrays->ptShadows,
 		(ptArrays->nNumShadows + nExtra) * sizeof(DRLGTILE));
 	for (i = 0; i < (int)ptBlock->dwShadowCount - 1; i++)
@@ -1003,17 +1010,17 @@ static __inline void sFreeTileArrays(void *pPool, PTDRLGTILEARRAYS ptArrays)
 		return;
 	if (ptArrays->ptWalls)
 	{
-#line 1345
+#line 1421
 		D2FREEPOOL(pPool, ptArrays->ptWalls);
 	}
 	if (ptArrays->ptFloors)
 	{
-#line 1346
+#line 1422
 		D2FREEPOOL(pPool, ptArrays->ptFloors);
 	}
 	if (ptArrays->ptShadows)
 	{
-#line 1347
+#line 1423
 		D2FREEPOOL(pPool, ptArrays->ptShadows);
 	}
 }
@@ -1038,7 +1045,7 @@ void __fastcall RoomTileFree(ROOM *ptRoom)
 		{
 			ptGroup = ptNextGroup;
 			ptNextGroup = ptGroup->ptNext;
-#line 1372
+#line 1448
 			D2FREEPOOL(pPool, ptGroup);
 		}
 		ptTiles->ptFirstGroup = NULL;
@@ -1047,12 +1054,12 @@ void __fastcall RoomTileFree(ROOM *ptRoom)
 		{
 			ptAnim = ptNextAnim;
 			ptNextAnim = ptAnim->ptNext;
-#line 1384
+#line 1460
 			D2FREEPOOL(pPool, ptAnim->pptFrames);
-#line 1385
+#line 1461
 			D2FREEPOOL(pPool, ptAnim);
 		}
-#line 1388
+#line 1464
 		D2FREEPOOL(pPool, ptTiles);
 		ptRoom->ptDrlgTiles = NULL;
 	}

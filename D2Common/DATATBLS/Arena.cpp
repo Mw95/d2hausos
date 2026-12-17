@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DATATBLS\\Arena.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DATATBLS\\Arena.cpp"
 #include "../D2Common.h"
 #include "D2Common.imports.h"
 #include "D2Macros.h"
@@ -16,17 +16,46 @@ static CHARTEMPLATELEVELS sgnCharTemplateLevel = { 0 };
 static PTCHARTEMPLATETXT sgptCharTemplates = NULL;
 static int sgnCharTemplates = 0;
 
-static const char sgcszClassCodes[NUM_PLAYERCLASS][4] =
+static PTARENATXT sgptArenaTxt = NULL;
+
+#define NUM_ARENA_TYPES 1
+
+void __fastcall ArenaLoadArena(HD2ARCHIVE hArchive)
 {
-	"ama", "sor", "nec", "pal", "bar",
-};
+	EXCELCOLDESC tDesc[] =
+	{
+		{ "Suicide", EXCEL_TYPE_DWORD, 0, offsetof(ARENATXT, Suicide), NULL },
+		{ "PlayerKill", EXCEL_TYPE_DWORD, 0, offsetof(ARENATXT, PlayerKill), NULL },
+		{ "PlayerKillPercent", EXCEL_TYPE_DWORD, 0, offsetof(ARENATXT, PlayerKillPercent), NULL },
+		{ "MonsterKill", EXCEL_TYPE_DWORD, 0, offsetof(ARENATXT, MonsterKill), NULL },
+		{ "PlayerDeath", EXCEL_TYPE_DWORD, 0, offsetof(ARENATXT, PlayerDeath), NULL },
+		{ "PlayerDeathPercent", EXCEL_TYPE_DWORD, 0, offsetof(ARENATXT, PlayerDeathPercent), NULL },
+		{ "MonsterDeath", EXCEL_TYPE_DWORD, 0, offsetof(ARENATXT, MonsterDeath), NULL },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
+	};
+
+	sgptArenaTxt = (PTARENATXT)DataTblsAllocAndTokenize(hArchive, "arena", tDesc, NULL, sizeof(ARENATXT));
+}
+
+PTARENATXT __fastcall ArenaGetArena(int nArenaType)
+{
+#line 63
+	D2ASSERT(nArenaType < NUM_ARENA_TYPES);
+	return &sgptArenaTxt[nArenaType];
+}
+
+void __fastcall ArenaFreeArena(void)
+{
+	DataTblsFreeBlock(sgptArenaTxt);
+	sgptArenaTxt = NULL;
+}
 
 void __fastcall ArenaLoadCharTemplate(HD2ARCHIVE hArchive)
 {
 	EXCELCOLDESC tDesc[] =
 	{
 		{ "Name", EXCEL_TYPE_STRING, 29, offsetof(CHARTEMPLATETXT, Name), NULL },
-		{ "class", EXCEL_TYPE_STRING, 3, offsetof(CHARTEMPLATETXT, Class), NULL },
+		{ "class", EXCEL_TYPE_CODETOBYTE, 0, offsetof(CHARTEMPLATETXT, nClassId), &sgtDataTables.ptPlayerClassIndex },
 		{ "act", EXCEL_TYPE_BYTE, 0, offsetof(CHARTEMPLATETXT, act), NULL },
 		{ "level", EXCEL_TYPE_BYTE, 0, offsetof(CHARTEMPLATETXT, level), NULL },
 		{ "str", EXCEL_TYPE_BYTE, 0, offsetof(CHARTEMPLATETXT, str), NULL },
@@ -109,8 +138,6 @@ void __fastcall ArenaLoadCharTemplate(HD2ARCHIVE hArchive)
 	int nLevel;
 	int nMaxLevel;
 	int i;
-	int k;
-	PTCHARTEMPLATETXT ptTemplate;
 
 	sgptCharTemplates = (PTCHARTEMPLATETXT)DataTblsAllocAndTokenize(hArchive, "chartemplate", tDesc, &sgnCharTemplates, sizeof(CHARTEMPLATETXT));
 	memset(sgnCharTemplateLevel, 0, sizeof(sgnCharTemplateLevel));
@@ -124,15 +151,6 @@ void __fastcall ArenaLoadCharTemplate(HD2ARCHIVE hArchive)
 		{
 			sgnCharTemplateLevel[nLevel] = i;
 			nMaxLevel = nLevel;
-		}
-	}
-	ptTemplate = sgptCharTemplates;
-	for (i = sgnCharTemplates; i > 0; i--, ptTemplate++)
-	{
-		for (k = 0; k < NUM_PLAYERCLASS; k++)
-		{
-			if (!strcmp(sgcszClassCodes[k], ptTemplate->Class))
-				ptTemplate->nClassId = k;
 		}
 	}
 }

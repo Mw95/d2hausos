@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DRLG\\TileSub.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DRLG\\TileSub.cpp"
 #include "../D2Common.h"
 #include "D2Common.imports.h"
 #include "D2Macros.h"
@@ -199,10 +199,10 @@ static void __fastcall sLvlSubPlaceCluster(int nX, int nY, PTTILESUBCTX ptCtx, P
 				nSub = (nCell >> 8) & 255;
 				nIndex = nSub - 1;
 				if (ptCtx->pfnGetDef)
-					nDef = ptCtx->pfnGetDef((nCell >> 20) & 63, nSub);
+					nDef = ptCtx->pfnGetDef(ptLevel, (nCell >> 20) & 63, nSub);
 				else
 					nDef = ptCtx->nDefBase + nIndex;
-				if (nIndex != ptCtx->nWildcardIndex)
+				if (nDef != -5 && nIndex != ptCtx->nWildcardIndex)
 					ptCtx->pfnStampPreset(ptLevel, x, y, nDef, 0, TRUE);
 			}
 			else if (nMask & 2)
@@ -335,7 +335,7 @@ static void __fastcall sLvlSubPlaceClusterInRoom(void *pPool, int nX, int nY, PT
 		{
 			nCell = sLvlSubGetLayerCell(ptTileSub->ptFile->nFloorLayers, &ptTileSub->tFloor, nFileX + i, nFileY + j);
 			if (nCell & 2)
-				DrlgGridApply(ptCtx->ptFloorGrid, nX + i, nY + j, nCell, 3);
+				DrlgGridApply(ptCtx->ptFloorGrid, nX + i, nY + j, nCell | 128, 3);
 			for (k = 0; k < nPairs; k++)
 			{
 				nCell = DrlgGridGet(&ptTileSub->atWalls[k], nFileX + i, nFileY + j);
@@ -507,7 +507,7 @@ static void __fastcall sLvlSubPlaceRandomTrials(PTTILESUBROOM ptCtx, PTLVLSUBTXT
 				if (sLvlSubTestFitsOpen(nX, nY, ptCtx, ptCluster, ptTileSub))
 				{
 					sLvlSubPlaceClusterInRoom(pPool, nX, nY, ptCtx, ptCluster, ptTileSub, 0);
-					return;
+					break;
 				}
 			}
 		}
@@ -522,7 +522,7 @@ static void __fastcall sLvlSubPlaceRandomTrials(PTTILESUBROOM ptCtx, PTLVLSUBTXT
 				if (sLvlSubTestFitsOpen(nX, nY, ptCtx, ptCluster, ptTileSub))
 				{
 					sLvlSubPlaceClusterInRoom(pPool, nX, nY, ptCtx, ptCluster, ptTileSub, 0);
-					return;
+					break;
 				}
 			}
 		}
@@ -545,8 +545,9 @@ void __fastcall TileSubLoadFile(struct HD2ARCHIVE__ *hArchive, PTLVLSUBTXT ptTil
 	tCoords.nTileY = 0;
 	tCoords.nSizeTileX = nStride;
 	tCoords.nSizeTileY = nHeight;
-#line 689
-	D2WARN(ptTileSub->ptFile->nClusters);
+	if (!ptTileSub->ptFile->nClusters)
+#line 693
+		D2WARNMSG("Substitution File was not saved with substitution groups");
 	for (i = 0; i < ptTileSub->ptFile->nWallLayers; i++)
 	{
 		DrlgGridAllocView(NULL, &ptTileSub->atWalls[i], ptTileSub->ptFile->apnWalls[i], &tCoords, nStride);

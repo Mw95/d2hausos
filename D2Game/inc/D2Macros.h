@@ -3,15 +3,15 @@
 
 #include "D2CommonFog.h"
 #include "GameData.h"
-#define FogAsyncDataLoadRaw FogOrdinal10066
-#define FogErrorManagerAllocRaw FogOrdinal10033
-#define FogErrorManagerAssertRaw FogOrdinal10021
-#define FogErrorManagerFreeRaw FogOrdinal10034
-#define FogErrorManagerHaltRaw FogOrdinal10022
-#define FogErrorManagerPoolAllocRaw FogOrdinal10140
-#define FogErrorManagerPoolFreeRaw FogOrdinal10141
-#define FogErrorManagerPoolReallocRaw FogOrdinal10142
-#define FogErrorManagerWarnRaw FogOrdinal10023
+#define FogAsyncDataLoadRaw FogOrdinal10091
+#define FogErrorManagerAllocRaw FogOrdinal10042
+#define FogErrorManagerAssertRaw FogOrdinal10023
+#define FogErrorManagerFreeRaw FogOrdinal10043
+#define FogErrorManagerHaltRaw FogOrdinal10024
+#define FogErrorManagerPoolAllocRaw FogOrdinal10045
+#define FogErrorManagerPoolFreeRaw FogOrdinal10046
+#define FogErrorManagerPoolReallocRaw FogOrdinal10047
+#define FogErrorManagerWarnRaw FogOrdinal10025
 
 #include <stdlib.h>
 #include <string.h>

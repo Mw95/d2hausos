@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\Fog\\Src\\D2QSQueue.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\Fog\\Src\\D2QSQueue.cpp"
 #include "FogLocal.h"
 #include "D2QSQueue.h"
 #include "D2Macros.h"

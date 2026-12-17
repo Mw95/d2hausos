@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\QUESTS\\a2q5.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\a2q5.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Clients.h"
@@ -33,12 +33,12 @@ static QUESTNPCTABLE sgtA2Q5Npcs[4] =
 		{ 199, 423, { 0, 0 }, 2 }, { 177, 422, { 0, 0 }, 2 }, { 202, 426, { 0, 0 }, 2 },
 		{ 244, 429, { 0, 0 }, 2 }, { 210, 425, { 0, 0 }, 2 }, { 201, 421, { 0, 0 }, 2 },
 		{ 200, 420, { 0, 0 }, 2 }, { 178, 428, { 0, 0 }, 2 } }, 11 },
-	{ { { 410, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
 };
 
 static int sgnA2Q5NpcTable[4] = { -1, 0, 1, 2 };
 
-BYTE __fastcall A2Q5Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord);
+BYTE __fastcall A2Q5Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused);
 void __fastcall A2Q5PartyCredit(GAME *ptGame, UNIT *hUnit, void *pArg);
 void __fastcall A2Q5Talk(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall A2Q5NpcMessage(QUEST *pQuest, QUESTPARAM *pqParam);
@@ -81,7 +81,7 @@ void __fastcall A2Q4LevelObjects(GAME *ptGame  , DWORD dwLevelId)
 	}
 }
 
-BYTE __fastcall A2Q5Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord)
+BYTE __fastcall A2Q5Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	if ((nNpcClass == 176 || nNpcClass == 175 || nNpcClass == 199 || nNpcClass == 177 || nNpcClass == 202 || nNpcClass == 244 || nNpcClass == 210 || nNpcClass == 201 || nNpcClass == 200 || nNpcClass == 178) && D2CommonStepTestGridBit(pPlayerRecord, 13, 1) == 1)
 		return TRUE;
@@ -223,11 +223,6 @@ BOOL __fastcall A2Q5SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-void __fastcall A2Q5PlayerDone(QUEST *pQuest, QUESTPARAM *pqParam)
-{
-	QuestsPlayerDone(pQuest, pqParam);
-}
-
 void __fastcall A2Q5UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A2Q5RECORD *pQuestRecord;
@@ -333,7 +328,7 @@ BOOL __fastcall A2Q5KilledEvent(GAME *ptGame  , UNIT *hUnit , void *pArg)
 		return FALSE;
 	if (D2CommonDungeonRoomGetLevelId(hRoom) != 74)
 		return FALSE;
-	SUnitSetEvent(hUnit, 49, hUnit);
+	SUnitSetEvent(hUnit, 50, hUnit);
 	return FALSE;
 }
 
@@ -370,10 +365,6 @@ void __fastcall A2Q5ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	if (pQuest->bActive && (int)pqParam->field_18 >= 40 && pqParam->field_14 == 40)
 		QuestsPlayerLeft(pQuest, pqParam);
-}
-
-void __fastcall A2Q5UnitAttached(GAME *ptGame  , QUEST *pQuest , UNIT *hUnit  )
-{
 }
 
 void __fastcall A2Q5PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
@@ -445,7 +436,7 @@ BOOL __fastcall A2Q6Event(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	void *pRecordX;
 	pRecordX = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
 	if (D2CommonStepTestGridBit(pRecordX, 14, 13))
-		SUnitSetEvent(hUnit, 52, hUnit);
+		SUnitSetEvent(hUnit, 53, hUnit);
 	return FALSE;
 }
 

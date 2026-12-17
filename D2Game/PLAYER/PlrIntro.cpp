@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\Player\\PlrIntro.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\Player\\PlrIntro.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "FogImports.h"
@@ -8,15 +8,18 @@ struct PLRINTRONPC
 	int		nClass;
 	int		nBit;
 };
-static PLRINTRONPC sgatPlrIntroNpcs[29] =
+static PLRINTRONPC sgatPlrIntroNpcs[35] =
+#line 12
 {
-	{ 410, 0 }, { 147, 1 }, { 148, 2 }, { 150, 3 }, { 155, 4 }, { 154, 5 },
+	{ 575, 0 }, { 147, 1 }, { 148, 2 }, { 150, 3 }, { 155, 4 }, { 154, 5 },
 	{ 265, 6 }, { 175, 7 }, { 176, 8 }, { 177, 9 }, { 178, 10 }, { 202, 11 },
 	{ 200, 12 }, { 210, 13 }, { 201, 14 }, { 198, 15 }, { 199, 16 }, { 244, 17 },
 	{ 245, 18 }, { 246, 19 }, { 251, 20 }, { 252, 21 }, { 253, 22 }, { 254, 23 },
-	{ 255, 24 }, { 256, 25 }, { 257, 26 }, { 264, 27 }, { 297, 28 },
+	{ 255, 24 }, { 256, 25 }, { 257, 26 }, { 264, 27 }, { 297, 28 }, { 511, 29 },
+	{ 512, 30 }, { 513, 31 }, { 514, 32 }, { 515, 33 }, { 520, 34 },
+#line 18
 };
-static int sgnPlrIntroNpcs = 29;
+static int sgnPlrIntroNpcs = 35;
 
 extern int PlrIntroGetBit(int nClass);
 __inline int PlrIntroGetBit(int nClass)

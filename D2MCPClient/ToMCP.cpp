@@ -1,6 +1,6 @@
 #include <stddef.h>
 #include <limits.h>
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2MCPClient\\Src\\ToMCP.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2MCPClient\\Src\\ToMCP.cpp"
 #include "D2MCPClient.h"
 #include "D2Macros.h"
 #include "StormImports.h"
@@ -77,6 +77,7 @@ struct D2MCPMSG16
 {
 	BYTE bId;
 	DWORD dwValue;
+	DWORD dwValue2;
 	char szText[D2MCP_TEXT_MAX];
 };
 struct D2MCPMSG17
@@ -274,6 +275,16 @@ BOOL __fastcall ToMCPSendDeleteCharacter(const char *pszName, WORD wToken)
 	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, StormSStrLen(tMsg.szText) + 4);
 }
 
+BOOL __fastcall ToMCPSendUpgradeCharacter(const char *pszName)
+{
+	D2MCPMSGTEXT tMsg;
+
+	D2MCPSetStatus(0);
+	tMsg.bId = 24;
+	StormSStrCopy(tMsg.szText, pszName, D2MCP_TEXT_MAX);
+	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, StormSStrLen(tMsg.szText) + 2);
+}
+
 BOOL __fastcall ToMCPSendTwoTexts(const char *pszText1, const char *pszText2)
 {
 	D2MCPMSGTEXT tMsg;
@@ -286,7 +297,7 @@ BOOL __fastcall ToMCPSendTwoTexts(const char *pszText1, const char *pszText2)
 	pszTo = ToMCPAppendString(tMsg.szText, pszText1, &dwSize, D2MCP_TEXT_MAX);
 	ToMCPAppendString(pszTo, pszText2, &dwSize, D2MCP_TEXT_MAX);
 	dwSize += offsetof(D2MCPMSGTEXT, szText);
-#line 414
+#line 442
 	D2ASSERT(dwSize < USHRT_MAX);
 	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
 }
@@ -301,7 +312,7 @@ BOOL __fastcall ToMCPSendText(const char *pszText)
 	dwSize = 0;
 	ToMCPAppendString(tMsg.szText, pszText, &dwSize, D2MCP_TEXT_MAX);
 	dwSize += offsetof(D2MCPMSGTEXT, szText);
-#line 442
+#line 470
 	D2ASSERT(dwSize < USHRT_MAX);
 	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
 }
@@ -372,7 +383,7 @@ BOOL __cdecl ToMCPSendCharacterDataRequest(void)
 	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, sizeof(tMsg));
 }
 
-BOOL __fastcall ToMCPSendTextAndDword(const char *pszText, DWORD dwValue)
+BOOL __fastcall ToMCPSendTextAndDword(const char *pszText, DWORD dwValue, DWORD dwValue2)
 {
 	D2MCPMSG16 tMsg;
 	DWORD dwSize;
@@ -380,10 +391,11 @@ BOOL __fastcall ToMCPSendTextAndDword(const char *pszText, DWORD dwValue)
 	D2MCPSetStatus(0);
 	tMsg.bId = 22;
 	tMsg.dwValue = dwValue;
+	tMsg.dwValue2 = dwValue2;
 	dwSize = 0;
 	ToMCPAppendString(tMsg.szText, pszText, &dwSize, D2MCP_TEXT_MAX);
 	dwSize += offsetof(D2MCPMSG16, szText);
-#line 599
+#line 628
 	D2ASSERT(dwSize < USHRT_MAX);
 	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
 }

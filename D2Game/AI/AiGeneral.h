@@ -43,4 +43,6 @@ UNIT *__fastcall AiFindNearPlayer(GAME *ptGame, UNIT *hUnit, BOOL *pbClose);
 union AIFINDRECORD;
 UNIT *__fastcall AiFindNearPlayerFn(GAME *ptGame, UNIT *hUnit, UNIT *hCandidate, union AIFINDRECORD *ptFind);
 
+int __fastcall AiGetField3C(UNIT *hMonster);
+
 #endif

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\Ui\\trade.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\Ui\\trade.cpp"
 #include "../D2Client.h"
 #include "D2Macros.h"
 
@@ -17,6 +17,9 @@ void __fastcall UIInvSetTradeHold(void);
 static BOOL __fastcall UITradeOnAgreeOk(void);
 static BOOL __fastcall UITradeOnAgreeCancel(void);
 static BOOL __fastcall UITradeOnWaitingCancel(void);
+extern int gnUiPanelX;
+extern int gnUiPanelY;
+BOOL __fastcall UIIsNumberBoxOpen(void);
 void __fastcall UIInvClearTradeHold(void);
 void __fastcall UITradeSetStateNone(void)
 {
@@ -26,31 +29,7 @@ void __fastcall UITradeSetStateNone(void)
 
 void __fastcall UITradeCancel(void)
 {
-	sgbTrade10143428 = 0;
-	if (sghDialogWaitingForOther)
-	{
-		UIDialogDestroy(sghDialogWaitingForOther);
-		sghDialogWaitingForOther = NULL;
-	}
-	if (sgpTrade10143420)
-	{
-		UIDialogDestroy(sgpTrade10143420);
-		sgpTrade10143420 = NULL;
-	}
-	if (sgnTrade10143424 == 7)
-		return;
-	if (UIGetState(23))
-	{
-		UIChangeState(23, 1, 0);
-		UIInvClearTradeHold();
-		UIInvCloseNPCTrade();
-		UnitTestNoControlUnitOrDead();
-	}
-	if (sgnTrade10143424)
-	{
-		MsgSendCommandThreeWords(79, 2, 0, 0);
-		sgnTrade10143424 = 0;
-	}
+	UITradeCancelPanelClosed(0);
 }
 
 void __fastcall UITradeUpdateFrame(void)
@@ -61,14 +40,14 @@ void __fastcall UITradeUpdateFrame(void)
 
 	nX = (int)CursorGetX();
 	nY = (int)CursorGetY();
-	if (sgnTrade10143424 > 2)
+	if (sgnTrade10143424 > 2 && !UIIsNumberBoxOpen())
 	{
-		if (nX >= 273 && nX <= 307 && nY >= 168 && nY <= 202)
-			D2WinFontSetHoverText(D2LangStrGetStringByIndex(4131), 239, 167, 0, 0);
-		if (nX >= 221 && nX <= 255 && nY >= 383 && nY <= 417)
-			D2WinFontSetHoverText(D2LangStrGetStringByIndex(4131), 187, 382, 0, 0);
-		if (nX >= 273 && nX <= 307 && nY >= 383 && nY <= 417)
-			D2WinFontSetHoverText(D2LangStrGetStringByIndex(4130), 263, 382, 0, 0);
+		if (nX >= gnUiPanelX + 273 && nX <= gnUiPanelX + 307 && nY >= 168 - gnUiPanelY && nY <= 202 - gnUiPanelY)
+			D2WinFontSetHoverText(D2LangStrGetStringByIndex(4131), gnUiPanelX + 239, 167 - gnUiPanelY, 0, 0);
+		if (nX >= gnUiPanelX + 221 && nX <= gnUiPanelX + 255 && nY >= 383 - gnUiPanelY && nY <= 417 - gnUiPanelY)
+			D2WinFontSetHoverText(D2LangStrGetStringByIndex(4131), gnUiPanelX + 187, 382 - gnUiPanelY, 0, 0);
+		if (nX >= gnUiPanelX + 273 && nX <= gnUiPanelX + 307 && nY >= 383 - gnUiPanelY && nY <= 417 - gnUiPanelY)
+			D2WinFontSetHoverText(D2LangStrGetStringByIndex(4130), gnUiPanelX + 263, 382 - gnUiPanelY, 0, 0);
 	}
 	if (UnitGetPlayer())
 	{
@@ -121,20 +100,33 @@ void __fastcall UITradeCancelPanelClosed(DWORD dwArg1)
 		sgpTrade10143420 = NULL;
 	}
 	if (sgnTrade10143424 == 7)
+	{
 		return;
+	}
 	if (UIGetState(23))
 	{
 		UIChangeState(23, 1, 0);
 		UIInvClearTradeHold();
 		UIInvCloseNPCTrade();
 		if (!UnitTestNoControlUnitOrDead() && dwArg1)
+		{
 			UIChangeState(1, 2, 0);
+		}
+		if (UIGetState(5))
+		{
+			UIChangeState(5, 1, 0);
+		}
 	}
 	if (sgnTrade10143424)
 	{
 		MsgSendCommandThreeWords(79, 2, 0, 0);
 		sgnTrade10143424 = 0;
 	}
+}
+
+BOOL __fastcall UITradeTestWaiting(void)
+{
+	return sgnTrade10143424 == 1 || sgnTrade10143424 == 2;
 }
 
 BOOL __fastcall UITradeIsPanelClosed(void)
@@ -185,61 +177,12 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 		return;
 	case 12:
 		sgnTrade10143424 = 0;
-		sgbTrade10143428 = 0;
-		if (sghDialogWaitingForOther)
-		{
-			UIDialogDestroy(sghDialogWaitingForOther);
-			sghDialogWaitingForOther = NULL;
-		}
-		if (sgpTrade10143420)
-		{
-			UIDialogDestroy(sgpTrade10143420);
-			sgpTrade10143420 = NULL;
-		}
-		if (sgnTrade10143424 == 7)
-			return;
-		if (UIGetState(23))
-		{
-			UIChangeState(23, 1, 0);
-			UIInvClearTradeHold();
-			UIInvCloseNPCTrade();
-			UnitTestNoControlUnitOrDead();
-		}
-		if (sgnTrade10143424)
-		{
-			MsgSendCommandThreeWords(79, 2, 0, 0);
-			sgnTrade10143424 = 0;
-		}
+		UITradeCancel();
 		return;
 	case 13:
 		sgnTrade10143424 = 0;
-		sgbTrade10143428 = 0;
-		if (sghDialogWaitingForOther)
-		{
-			UIDialogDestroy(sghDialogWaitingForOther);
-			sghDialogWaitingForOther = NULL;
-		}
-		if (sgpTrade10143420)
-		{
-			UIDialogDestroy(sgpTrade10143420);
-			sgpTrade10143420 = NULL;
-		}
-		if (sgnTrade10143424 == 7)
-			return;
-		if (UIGetState(23))
-		{
-			UIChangeState(23, 1, 0);
-			UIInvClearTradeHold();
-			UIInvCloseNPCTrade();
-			if (!UnitTestNoControlUnitOrDead())
-				UIChangeState(1, 2, 0);
-		}
-		if (sgnTrade10143424)
-		{
-			MsgSendCommandThreeWords(79, 2, 0, 0);
-			sgnTrade10143424 = 0;
-		}
-		break;
+		UITradeCancelPanelClosed(1);
+		return;
 	case 0:
 		if (!sgnTrade10143424)
 		{
@@ -260,7 +203,7 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 				sgdwTrade1014340c = (DWORD)-1;
 			}
 			sgnTrade10143424 = 1;
-#line 302
+#line 317
 			D2ASSERT(sghDialogWaitingForOther == NULL);
 			sghDialogWaitingForOther = UIDialogCreateWithFrame(320, 100, UITradeOnWaitingCancel, UITradeOnWaitingCancel, 0, 1, 1, 0, 0, 0, 1);
 			UIDialogSetHighlightMode(sghDialogWaitingForOther, 1);
@@ -273,7 +216,7 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 		else
 		{
 			FogErrorManagerLog("waiting for query response mode:%d at line %d of file %s\n", sgnTrade10143424,
-#line 408
+#line 423
 				__LINE__, D2_THIS_FILE);
 		}
 		return;
@@ -336,37 +279,13 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 		}
 		else
 		{
-#line 463
+#line 478
 			FogErrorManagerLog(" mode:%d at line %d of file %s\n", sgnTrade10143424, __LINE__, D2_THIS_FILE);
 		}
 		return;
 	case 2:
 		UIInvSetTradeStates(0, 0);
-		sgbTrade10143428 = 0;
-		if (sghDialogWaitingForOther)
-		{
-			UIDialogDestroy(sghDialogWaitingForOther);
-			sghDialogWaitingForOther = NULL;
-		}
-		if (sgpTrade10143420)
-		{
-			UIDialogDestroy(sgpTrade10143420);
-			sgpTrade10143420 = NULL;
-		}
-		if (sgnTrade10143424 == 7)
-			return;
-		if (UIGetState(23))
-		{
-			UIChangeState(23, 1, 0);
-			UIInvClearTradeHold();
-			UIInvCloseNPCTrade();
-			UnitTestNoControlUnitOrDead();
-		}
-		if (sgnTrade10143424)
-		{
-			MsgSendCommandThreeWords(79, 2, 0, 0);
-			sgnTrade10143424 = 0;
-		}
+		UITradeCancel();
 		return;
 	case 5:
 		if (!UIGetStateUnchecked(23))
@@ -388,14 +307,14 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 			UIInvSetTradeStates(0, 1);
 			FogErrorManagerLog("other ready mode %d recvd%d at line %d of file %s\n", sgnTrade10143424,
 				pbCmd[1],
-#line 492
+#line 507
 				__LINE__, D2_THIS_FILE);
 			return;
 		case 7:
 			return;
 		default:
 			FogErrorManagerLog("other ready mode %d recvd %d at line %d of file %s\n", nState, pbCmd[1],
-#line 496
+#line 511
 				__LINE__, D2_THIS_FILE);
 			return;
 		}
@@ -434,7 +353,7 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 			return;
 		default:
 			FogErrorManagerLog("other not ready state %s recvd %d at line %d of file %s\n", nState, pbCmd[1],
-#line 541
+#line 556
 				__LINE__, D2_THIS_FILE);
 			return;
 		}
@@ -559,32 +478,7 @@ BOOL __fastcall UITradeUpdateGiveUpTimeout(void)
 		{
 			UIInvClearModeAndPoint();
 			sgnTrade10143424 = 0;
-			sgbTrade10143428 = 0;
-			if (sghDialogWaitingForOther)
-			{
-				UIDialogDestroy(sghDialogWaitingForOther);
-				sghDialogWaitingForOther = NULL;
-			}
-			if (sgpTrade10143420)
-			{
-				UIDialogDestroy(sgpTrade10143420);
-				sgpTrade10143420 = NULL;
-			}
-			if (sgnTrade10143424 != 7)
-			{
-				if (UIGetState(23))
-				{
-					UIChangeState(23, 1, 0);
-					UIInvClearTradeHold();
-					UIInvCloseNPCTrade();
-					UnitTestNoControlUnitOrDead();
-				}
-				if (sgnTrade10143424)
-				{
-					MsgSendCommandThreeWords(79, 2, 0, 0);
-					sgnTrade10143424 = 0;
-				}
-			}
+			UITradeCancel();
 			MsgSendEndGameAndLeave();
 			ClientSetExitOnReturn(0);
 			GameSetLeaveSent(1);

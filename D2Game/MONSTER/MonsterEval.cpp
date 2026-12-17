@@ -1,11 +1,11 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\MONSTER\\MonsterEval.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\MONSTER\\MonsterEval.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "MonsterEval.h"
 #include "../UNIT/SUnit.h"
 #include "../UNIT/SUnitDmg.h"
 #include "../SKILLS/Skills.h"
-typedef int MONSTEREVALUNUSED01; typedef int MONSTEREVALUNUSED02; typedef int MONSTEREVALUNUSED03; typedef int MONSTEREVALUNUSED04; typedef int MONSTEREVALUNUSED05; typedef int MONSTEREVALUNUSED06; typedef int MONSTEREVALUNUSED07; typedef int MONSTEREVALUNUSED08; typedef int MONSTEREVALUNUSED09; typedef int MONSTEREVALUNUSED10; typedef int MONSTEREVALUNUSED11; typedef int MONSTEREVALUNUSED12; typedef int MONSTEREVALUNUSED13; typedef int MONSTEREVALUNUSED14; typedef int MONSTEREVALUNUSED15; typedef int MONSTEREVALUNUSED16; typedef int MONSTEREVALUNUSED17;
+
 #define NUM_DIFFICULTY_LEVELS	3
 #define UNIT_MONSTER			1
 
@@ -28,6 +28,7 @@ FORMATIONPOINT * __fastcall MonsterPickFormation(GAMEROOM *hRoom)
 	return (FORMATIONPOINT *)sgaptFormations[D2CommonSeedRand(ptSeed, 1)];
 }
 
+#line 32
 int __fastcall MonsterRegionGetKind(MONREGION *ptRegion, GAMEROOM *hRoom)
 {
 	BYTE bCount;
@@ -53,16 +54,14 @@ int __fastcall MonsterRegionGetKind(MONREGION *ptRegion, GAMEROOM *hRoom)
 
 BOOL __fastcall MonsterEvalIsAlive(UNIT *hUnit)
 {
-	if (hUnit->eType != UNIT_MONSTER)
-		return FALSE;
-	return D2CommonStatsUnitGetValue(hUnit, 6) > 0;
+	return hUnit->eType == UNIT_MONSTER;
 }
 
 void __fastcall MonsterEvalKilled(UNIT *hKiller  , UNIT *hUnit, GAME *ptGame)
 {
 	int nStat13;
 
-#line 31
+#line 32
 	D2ASSERT(hKiller);
 	if ((hUnit->dwFlags0 & 67108864) == 67108864)
 		return;
@@ -70,6 +69,14 @@ void __fastcall MonsterEvalKilled(UNIT *hKiller  , UNIT *hUnit, GAME *ptGame)
 	DWORD nBase = D2CommonStatsUnitGetBaseValue(hUnit, 12);
 	SUnitDmgAwardExp(ptGame, hKiller, hUnit, nBase, nStat13);
 }
+
+struct MONSTATSEVAL7
+{
+ 	BYTE		unobserved_000[508];
+ 	int			nElMinD;
+ 	int			nElMaxD;
+ 	int			nElDur;
+};
 
 void __fastcall MonsterEvalSetDamage(UNIT *hUnit, int eMode)
 {
@@ -93,7 +100,7 @@ void __fastcall MonsterEvalSetDamage(UNIT *hUnit, int eMode)
 	D2CommonStatsListReset(dwStatList);
 	ptGame = SUnitGetGame(hUnit);
 	nDifficulty = ptGame->bDifficultyLevel;
-#line 81
+#line 82
 	D2ASSERT(ptGame->bDifficultyLevel < NUM_DIFFICULTY_LEVELS);
 	switch (eMode)
 	{
@@ -122,9 +129,9 @@ void __fastcall MonsterEvalSetDamage(UNIT *hUnit, int eMode)
 		return;
 	if (ptStats->ElPct < 100 && D2CommonSeedRand(&hUnit->tSeed, 100) >= ptStats->ElPct)
 		return;
-	nElMin = ptStats->ElMinD;
-	nElMax = ptStats->ElMaxD;
-	nElDur = ptStats->ElDur;
+	nElMin = ((struct MONSTATSEVAL7 *)ptStats)->nElMinD;
+	nElMax = ((struct MONSTATSEVAL7 *)ptStats)->nElMaxD;
+	nElDur = ((struct MONSTATSEVAL7 *)ptStats)->nElDur;
 	bElType = ptStats->ElType;
 	if (bElType == 10)
 		bElType = (BYTE)(D2CommonSeedRand(&hUnit->tSeed, 5) + 1);
@@ -166,6 +173,11 @@ void __fastcall MonsterEvalSetDamage(UNIT *hUnit, int eMode)
 		break;
 	case 9:
 		D2CommonStatsListSetValueB(dwStatList, 66, nElDur);
+		break;
+	case 11:
+		D2CommonStatsListSetValueB(dwStatList, 316, nElMin);
+		D2CommonStatsListSetValueB(dwStatList, 317, nElMax);
+		D2CommonStatsListSetValueB(dwStatList, 315, nElDur);
 		break;
 	}
 }

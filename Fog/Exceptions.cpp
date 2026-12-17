@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\Fog\\Src\\Exceptions.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\Fog\\Src\\Exceptions.cpp"
 #include "FogLocal.h"
 #include <imagehlp.h>
 #include <tlhelp32.h>
@@ -21,7 +21,7 @@ void __fastcall CriticalSectionTimerDump(void);
 void __fastcall sDumpStack(HANDLE hThread);
 void __cdecl ErrorManagerLogToPart(const char *pszLog, const char *format, ...);
 void __cdecl ErrorManagerLogTextTo(const char *pszLog, const char *format, ...);
-void __cdecl ErrorManagerLogHex(const char *pszLog, const char *pszPrefix, const void *pData, UINT nBytes, BOOL fRelative, BOOL fContinue);
+void __cdecl ErrorManagerLogHex(const char *pszLog, const char *pszPrefix, const void *pData, UINT nBytes, BOOL fRelative);
 void __cdecl ErrorManagerAssert(const char *pszExpression, const char *pszFile, int nLine);
 char * __fastcall ErrorManagerEscapeString(char *destbuf, const char *src, int destsize, char bCQuote);
 extern HMODULE sghImageHlp;
@@ -233,9 +233,9 @@ void __fastcall ErrorManagerDumpThread(HANDLE hThread)
 	tContext.ContextFlags = CONTEXT_FULL;
 	GetThreadContext(hThread, &tContext);
 	ErrorManagerLogTextTo("", "Stack bytes:\n");
-	ErrorManagerLogHex("ERR", "", (void *)tContext.Esp, 4096, FALSE, FALSE);
+	ErrorManagerLogHex("ERR", "", (void *)tContext.Esp, 4096, FALSE);
 	ErrorManagerLogTextTo("", "Code bytes:\n");
-	ErrorManagerLogHex("ERR", "", (void *)tContext.Eip, 32, FALSE, FALSE);
+	ErrorManagerLogHex("ERR", "", (void *)tContext.Eip, 32, FALSE);
 	sDumpStack(hThread);
 	ErrorManagerCloseLogs();
 }
@@ -281,7 +281,7 @@ BOOL __fastcall ErrorManagerGetModuleDir(char *pszPath, DWORD dwSize)
 	return TRUE;
 }
 
-static __inline void ErrorManagerFreeModules(ERRORMANAGERMODULE *ptModule)
+extern __inline void ErrorManagerFreeModules(ERRORMANAGERMODULE *ptModule)
 {
 	ERRORMANAGERMODULE *ptNext;
 
@@ -310,7 +310,7 @@ static __inline ERRORMANAGERMODULE *ErrorManagerListModules(DWORD dwProcessId, H
 	return ptModules;
 }
 
-static __inline BOOL ErrorManagerGetLogicalAddress(void *pAddress, char *pszModule, DWORD dwLength, DWORD &dwSection, DWORD &dwOffset)
+extern __inline BOOL ErrorManagerGetLogicalAddress(void *pAddress, char *pszModule, DWORD dwLength, DWORD &dwSection, DWORD &dwOffset)
 {
 	MEMORY_BASIC_INFORMATION tMemory;
 	HMODULE hModule;
@@ -534,7 +534,7 @@ static __inline ERRORMANAGERMODULE *ErrorManagerLoadSymbols(DWORD dwProcessId, H
 	return ptModules;
 }
 
-static __inline BOOL ErrorManagerGetLine(HANDLE hProcess, DWORD dwAddress, DWORD *pdwDisplacement, IMAGEHLP_LINE *ptLine)
+extern __inline BOOL ErrorManagerGetLine(HANDLE hProcess, DWORD dwAddress, DWORD *pdwDisplacement, IMAGEHLP_LINE *ptLine)
 {
 	DWORD dwBack;
 

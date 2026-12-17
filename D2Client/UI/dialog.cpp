@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\UI\\dialog.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\UI\\dialog.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 #ifndef WM_MOUSEWHEEL
@@ -441,6 +441,26 @@ static void __stdcall UIDialogOnDownKey(_PARAMS *ptMsg)
 	pDialog->nHighlightLine = nLine;
 }
 
+#line 1526
+DIALOGLINE *__fastcall UIDialogGetLine(DIALOG *pDialog, int nLine)
+{
+	if (pDialog && nLine >= 0 && nLine < pDialog->NumLines)
+		return &pDialog->Line[nLine];
+	return NULL;
+}
+
+void __fastcall UIDialogGetBox(DIALOG *pDialog, RECT *ptRect)
+{
+	if (pDialog && ptRect)
+	{
+		ptRect->top = pDialog->nTop;
+		ptRect->left = pDialog->nLeft;
+		ptRect->bottom = pDialog->nHeight + pDialog->nTop;
+		ptRect->right = pDialog->nWidth + pDialog->nLeft;
+	}
+}
+
+#line 668
 static void __stdcall UIDialogOnEnterKey(_PARAMS *ptMsg)
 {
 	DIALOG *pDialog;
@@ -907,6 +927,27 @@ void __fastcall UIDialogAddLine(DIALOG *pDialog, const WCHAR *pwszText, int nHei
 	}
 }
 
+static __inline BOOL UIDialogIsAutoSize(DIALOG *pDialog)
+{
+	if (pDialog->bAutoSize)
+		return TRUE;
+	return FALSE;
+}
+
+static __inline BOOL UIDialogLineIsSelectable(DIALOG *pDialog, int nLine)
+{
+	if (pDialog->Line[nLine].bSelectable)
+		return TRUE;
+	return FALSE;
+}
+
+static __inline BOOL UIDialogIsTopByUnselectable(DIALOG *pDialog)
+{
+	if (pDialog->dwTopByUnselectable)
+		return TRUE;
+	return FALSE;
+}
+
 void __fastcall UIDialogSetBoxFromLines(DIALOG *pDialog)
 {
 	DWORD dwOldFont;
@@ -917,7 +958,7 @@ void __fastcall UIDialogSetBoxFromLines(DIALOG *pDialog)
 	MaxWidth = 0;
 	MaxHeight = 0;
 #line 1448
-	D2ASSERTMSG(pDialog->bAutoSize, "pDialog->bAutoSize == TRUE");
+	D2ASSERTMSG(UIDialogIsAutoSize(pDialog), "pDialog->bAutoSize == TRUE");
 	dwOldFont = D2WinFontSet(1);
 	nUnselectable = 0;
 	for (i = 0; i < pDialog->NumLines; i++)
@@ -925,7 +966,7 @@ void __fastcall UIDialogSetBoxFromLines(DIALOG *pDialog)
 		nWidth = D2WinFontGetTextWidth(pDialog->Line[i].wszText);
 		if (nWidth > MaxWidth)
 			MaxWidth = nWidth;
-		if (!pDialog->Line[i].bSelectable)
+		if (!UIDialogLineIsSelectable(pDialog, i))
 			nUnselectable++;
 		MaxHeight += pDialog->Line[i].nHeight;
 	}
@@ -933,7 +974,7 @@ void __fastcall UIDialogSetBoxFromLines(DIALOG *pDialog)
 	MaxHeight += 15;
 	D2WinFontSet(dwOldFont);
 	pDialog->nLeft = pDialog->nAnchorX - MaxWidth / 2;
-	if (pDialog->dwTopByUnselectable)
+	if (UIDialogIsTopByUnselectable(pDialog))
 		pDialog->nTop = pDialog->nAnchorY - nUnselectable * 21;
 	else
 		pDialog->nTop = pDialog->nAnchorY - MaxHeight / 3;
@@ -941,10 +982,10 @@ void __fastcall UIDialogSetBoxFromLines(DIALOG *pDialog)
 	D2ASSERT(MaxWidth <= DIALOG_MAX_WIDTH);
 #line 1504
 	D2ASSERT(MaxHeight <= DIALOG_MAX_HEIGHT);
-	if (pDialog->nLeft + MaxWidth > 630)
-		pDialog->nLeft = 640 - MaxWidth;
-	if (pDialog->nTop + MaxHeight > 422)
-		pDialog->nTop = 432 - MaxHeight;
+	if (pDialog->nLeft + MaxWidth > gnScreenWidth - 10)
+		pDialog->nLeft = gnScreenWidth - MaxWidth;
+	if (pDialog->nTop + MaxHeight > gnScreenHeight - 58)
+		pDialog->nTop = gnScreenHeight - MaxHeight - 48;
 	if (pDialog->nLeft <= 10)
 		pDialog->nLeft = 10;
 	if (pDialog->nTop <= 10)
@@ -962,24 +1003,7 @@ int __fastcall UIDialogGetHighlightLine(DIALOG *pDialog)
 	return -1;
 }
 
-DIALOGLINE *__fastcall UIDialogGetLine(DIALOG *pDialog, int nLine)
-{
-	if (pDialog && nLine >= 0 && nLine < pDialog->NumLines)
-		return &pDialog->Line[nLine];
-	return NULL;
-}
-
-void __fastcall UIDialogGetBox(DIALOG *pDialog, RECT *ptRect)
-{
-	if (pDialog && ptRect)
-	{
-		ptRect->top = pDialog->nTop;
-		ptRect->left = pDialog->nLeft;
-		ptRect->bottom = pDialog->nHeight + pDialog->nTop;
-		ptRect->right = pDialog->nWidth + pDialog->nLeft;
-	}
-}
-
+#line 1544
 BOOL __fastcall UIDialogGetCount(void)
 {
 	return sgnDialogs;

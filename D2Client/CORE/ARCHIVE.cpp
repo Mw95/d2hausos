@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\CORE\\ARCHIVE.CPP"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\CORE\\ARCHIVE.CPP"
 #define D2RE_NO_PROGRAM_NEW
 #define D2RE_PLACEMENT_NEW
 inline void * __cdecl operator new(unsigned int nSize, void *pMemory) { return pMemory; }

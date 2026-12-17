@@ -3,11 +3,11 @@
 
 #define BNETLOG_FILE		"BnetLog.txt"
 
-static void *sgpParams = NULL;
+INIT_PARAMS *gptInitParams = NULL;
 
-void __fastcall BnclientSetParams(void *pParams)
+void __fastcall BnclientSetParams(INIT_PARAMS *ptParams)
 {
-	sgpParams = pParams;
+	gptInitParams = ptParams;
 }
 
 class BNLOG

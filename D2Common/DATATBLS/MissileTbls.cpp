@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DATATBLS\\MissileTbls.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DATATBLS\\MissileTbls.cpp"
 #include "../D2Common.h"
 #include "D2Common.imports.h"
 #include "D2Macros.h"
@@ -35,6 +35,7 @@ PTMISSILESTXT __fastcall MissileTblsLoad(HD2ARCHIVE hArchive)
 			{"CollideFriend", EXCEL_TYPE_BYTE, 0, offsetof(MISSILESTXT, CollideFriend), NULL},
 			{"LastCollide", EXCEL_TYPE_BYTE, 0, offsetof(MISSILESTXT, LastCollide), NULL},
 			{"Collision", EXCEL_TYPE_BYTE, 0, offsetof(MISSILESTXT, Collision), NULL},
+			{"ClientCol", EXCEL_TYPE_BYTE, 0, offsetof(MISSILESTXT, ClientCol), NULL},
 			{"ClientSend", EXCEL_TYPE_BYTE, 0, offsetof(MISSILESTXT, ClientSend), NULL},
 			{"NextHit", EXCEL_TYPE_BYTE, 0, offsetof(MISSILESTXT, NextHit), NULL},
 			{"NextDelay", EXCEL_TYPE_BYTE, 0, offsetof(MISSILESTXT, NextDelay), NULL},
@@ -43,7 +44,7 @@ PTMISSILESTXT __fastcall MissileTblsLoad(HD2ARCHIVE hArchive)
 			{"ToHit", EXCEL_TYPE_BYTE, 0, offsetof(MISSILESTXT, ToHit), NULL},
 			{"AlwaysExplode", EXCEL_TYPE_BYTE, 0, offsetof(MISSILESTXT, AlwaysExplode), NULL},
 			{"Explosion", EXCEL_TYPE_BYTE, 0, offsetof(MISSILESTXT, Explosion), NULL},
-			{"NeverDup", EXCEL_TYPE_BYTE, 0, offsetof(MISSILESTXT, NeverDup), NULL},
+			{"CanSlow", EXCEL_TYPE_BYTE, 0, offsetof(MISSILESTXT, CanSlow), NULL},
 			{"ReturnFire", EXCEL_TYPE_BYTE, 0, offsetof(MISSILESTXT, ReturnFire), NULL},
 			{"GetHit", EXCEL_TYPE_BYTE, 0, offsetof(MISSILESTXT, GetHit), NULL},
 			{"KnockBack", EXCEL_TYPE_BYTE, 0, offsetof(MISSILESTXT, KnockBack), NULL},
@@ -60,15 +61,22 @@ PTMISSILESTXT __fastcall MissileTblsLoad(HD2ARCHIVE hArchive)
 			{"SrcDamage", EXCEL_TYPE_DWORD, 0, offsetof(MISSILESTXT, SrcDamage), NULL},
 			{"MinDamage", EXCEL_TYPE_DWORD, 0, offsetof(MISSILESTXT, nMinDamage), NULL},
 			{"MaxDamage", EXCEL_TYPE_DWORD, 0, offsetof(MISSILESTXT, nMaxDamage), NULL},
-			{"LevDamage", EXCEL_TYPE_DWORD, 0, offsetof(MISSILESTXT, LevDamage), NULL},
-			{"EType", EXCEL_TYPE_BYTE, 0, offsetof(MISSILESTXT, EType), NULL},
+			{"LevDam1", EXCEL_TYPE_DWORD, 0, offsetof(MISSILESTXT, LevDam[0]), NULL},
+			{"LevDam2", EXCEL_TYPE_DWORD, 0, offsetof(MISSILESTXT, LevDam[1]), NULL},
+			{"LevDam3", EXCEL_TYPE_DWORD, 0, offsetof(MISSILESTXT, LevDam[2]), NULL},
+			{"EType", EXCEL_TYPE_CODETODWORD, 0, offsetof(MISSILESTXT, EType), &sgtDataTables.ptElemTypesIndex},
 			{"EMin", EXCEL_TYPE_DWORD, 0, offsetof(MISSILESTXT, EMin), NULL},
 			{"EMax", EXCEL_TYPE_DWORD, 0, offsetof(MISSILESTXT, EMax), NULL},
-			{"ELevel", EXCEL_TYPE_DWORD, 0, offsetof(MISSILESTXT, ELevel), NULL},
+			{"ELev1", EXCEL_TYPE_DWORD, 0, offsetof(MISSILESTXT, ELev[0]), NULL},
+			{"ELev2", EXCEL_TYPE_DWORD, 0, offsetof(MISSILESTXT, ELev[1]), NULL},
+			{"ELev3", EXCEL_TYPE_DWORD, 0, offsetof(MISSILESTXT, ELev[2]), NULL},
 			{"ELen", EXCEL_TYPE_DWORD, 0, offsetof(MISSILESTXT, ELen), NULL},
-			{"ELevelLen", EXCEL_TYPE_DWORD, 0, offsetof(MISSILESTXT, ELevelLen), NULL},
+			{"ELevLen1", EXCEL_TYPE_DWORD, 0, offsetof(MISSILESTXT, ELevLen[0]), NULL},
+			{"ELevLen2", EXCEL_TYPE_DWORD, 0, offsetof(MISSILESTXT, ELevLen[1]), NULL},
+			{"ELevLen3", EXCEL_TYPE_DWORD, 0, offsetof(MISSILESTXT, ELevLen[2]), NULL},
 			{"HitClass", EXCEL_TYPE_DWORD, 0, offsetof(MISSILESTXT, HitClass), NULL},
 			{"NumDirections", EXCEL_TYPE_BYTE, 0, offsetof(MISSILESTXT, NumDirections), NULL},
+			{"AnimSpeed", EXCEL_TYPE_BYTE, 0, offsetof(MISSILESTXT, AnimSpeed), NULL},
 			{"LocalBlood", EXCEL_TYPE_BYTE, 0, offsetof(MISSILESTXT, LocalBlood), NULL},
 			{"end", EXCEL_TYPE_END, 0, 0, NULL},
 	};
@@ -84,7 +92,7 @@ void __fastcall MissileTblsFree(void)
 
 PTMISSILESTXT __stdcall MissileTblsGetMissile(int eMissile)
 {
-#line 108
+#line 116
 	D2ASSERT(eMissile < NUM_MISSILE_CLASSES);
 	return &gptMissilesTxt[eMissile];
 }
@@ -94,7 +102,7 @@ int __stdcall MissileTblsGetVel(int eMissile)
 	PTMISSILESTXT ptMissile;
 
 	ptMissile = &gptMissilesTxt[eMissile];
-#line 119
+#line 127
 	D2ASSERT(eMissile < NUM_MISSILE_CLASSES);
 	return ptMissile->Vel;
 }

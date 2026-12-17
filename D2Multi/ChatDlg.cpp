@@ -1,7 +1,9 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Multi\\Src\\ChatDlg.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Multi\\Src\\ChatDlg.cpp"
 #include "D2Multi.h"
 
 #line 56
+
+#define NUM_LADDER_TABS 8
 
 struct D2CHATNAME
 {
@@ -39,6 +41,7 @@ static CHATSUBCHILDREN sgaptSubChildren = { 0 };
 
 DWORD gdwAdId = 0;
 static CHATHISTORY sgaszHistory = { 0 };
+static int sgnLadderMax = 0;
 static char sgszChatText[512] = { 0 };
 CHATLOBBY gahLobby = { 0 };
 static char sgszLadderAccount[16] = { 0 };
@@ -50,6 +53,7 @@ int gnRequest = 0;
 static int sgnNumSubChildren = 0;
 static DWORD sgdwGemActive = 0;
 static DWORD sgdwBoxTick = 0;
+static int sgnLadderAsked = 0;
 static DWORD PLACEHOLDER_UnreferencedData_10028224 = 0;
 static HCELFILE sghCelBnet = 0;
 static HCELFILE sghCelPopUpLargest2 = 0;
@@ -78,6 +82,15 @@ static HCELFILE sghCelRadio = 0;
 static HCELFILE sghCelRadioGrey = 0;
 static HCELFILE sghCelPopUpOk = 0;
 static HCELFILE sghCelCancel = 0;
+static HCELFILE sghCelOverallTab = 0;
+static HCELFILE sghCelAmazonTab = 0;
+static HCELFILE sghCelSorceressTab = 0;
+static HCELFILE sghCelNecromancerTab = 0;
+static HCELFILE sghCelPaladinTab = 0;
+static HCELFILE sghCelBarbarianTab = 0;
+static HCELFILE sghCelDruidTab = 0;
+static HCELFILE sghCelAssassinTab = 0;
+static D2WINCONTROL *sgahLadderTabs[NUM_LADDER_TABS] = { 0 };
 static HCELFILE sghCelSquelchAura = 0;
 static HCELFILE sghCelSelectAura = 0;
 static HCELFILE sghCelNumberArrows1 = 0;
@@ -98,9 +111,6 @@ static D2WINCONTROL *PLACEHOLDER_UnreferencedData_100282cc = 0;
 static D2WINCONTROL *sghSubList = 0;
 static D2WINCONTROL *sghLadderList = 0;
 static D2WINCONTROL *PLACEHOLDER_UnreferencedData_100282d8 = 0;
-static D2WINCONTROL *sghLadderClassRadio = 0;
-
-static D2WINCONTROL *sghLadderAllRadio = 0;
 static D2WINCONTROL *sghNamesFrame = 0;
 static HCELFILE sghCelCreateGameBckg = 0;
 static HCELFILE sghCelCreateGameButton = 0;
@@ -143,6 +153,8 @@ static CHATPROFILEKEYS sgapszProfileKeys =
 	"profile\\sex", "profile\\age", "profile\\location", "profile\\description",
 };
 WORD gwNextToken = 1;
+static BOOL sgfLadderAsk = TRUE;
+static BOOL sgfLadderExpansion = TRUE;
 static int sgnHistoryIndex = -1;
 static int PLACEHOLDER_UnreferencedData_10022a48 = -1;
 static BYTE sgbLadderType = 255;
@@ -166,7 +178,7 @@ BOOL __stdcall ChatDlgOnReconnectCancel(DWORD dwArg);
 static void __fastcall ChatDlgDestroyPanelControls(void);
 static D2WINCONTROL * __fastcall ChatDlgCreatePanelChild(int nControl);
 static void __fastcall ChatDlgKeepAlive(BOOL fLost);
-static __forceinline BOOL __fastcall ChatDlgKeepAliveTick(void);
+static BOOL __fastcall ChatDlgKeepAliveTick(void);
 static BOOL __stdcall ChatDlgChatKey(D2WINEDITBOX *ptEdit, int nPos, char *pchKey);
 static BOOL __stdcall ChatDlgChatPost(DWORD dwZero);
 static BOOL __stdcall ChatDlgChannelPost(DWORD dwZero);
@@ -179,21 +191,24 @@ static BOOL __stdcall ChatDlgOnConfirmOk(_PARAMS *ptMsg);
 static BOOL __stdcall ChatDlgOnConfirmCancel(_PARAMS *ptMsg);
 static BOOL __stdcall ChatDlgOnLadderPageUp(_PARAMS *ptMsg);
 static BOOL __stdcall ChatDlgOnLadderPageDown(_PARAMS *ptMsg);
-static void __fastcall ChatDlgCreateLadderPageButtons(void);
 static BOOL __stdcall ChatDlgOnLadderCancel(_PARAMS *ptMsg);
-static BOOL __stdcall ChatDlgOnHardcoreLadderByClass(_PARAMS *ptMsg);
-static BOOL __stdcall ChatDlgOnHardcoreLadderOverall(_PARAMS *ptMsg);
-static BOOL __stdcall ChatDlgOnStandardLadderByClass(_PARAMS *ptMsg);
-static BOOL __stdcall ChatDlgOnStandardLadderOverall(_PARAMS *ptMsg);
+static BOOL __stdcall ChatDlgOnHardcoreLadder(_PARAMS *ptMsg);
+static BOOL __stdcall ChatDlgOnStandardLadder(_PARAMS *ptMsg);
+static BOOL __stdcall ChatDlgOnExpansionLadder(_PARAMS *ptMsg);
+static BOOL __stdcall ChatDlgOnExpansionHardcoreLadder(_PARAMS *ptMsg);
+static BOOL __stdcall ChatDlgOnOverallTab(_PARAMS *ptMsg);
+static BOOL __stdcall ChatDlgOnAmazonTab(_PARAMS *ptMsg);
+static BOOL __stdcall ChatDlgOnSorceressTab(_PARAMS *ptMsg);
+static BOOL __stdcall ChatDlgOnNecromancerTab(_PARAMS *ptMsg);
+static BOOL __stdcall ChatDlgOnPaladinTab(_PARAMS *ptMsg);
+static BOOL __stdcall ChatDlgOnBarbarianTab(_PARAMS *ptMsg);
+static BOOL __stdcall ChatDlgOnDruidTab(_PARAMS *ptMsg);
+static BOOL __stdcall ChatDlgOnAssassinTab(_PARAMS *ptMsg);
 static BOOL __stdcall ChatDlgOnGem(_PARAMS *ptMsg);
 static BOOL __stdcall ChatDlgOnPopupClose(_PARAMS *ptMsg);
 static void __fastcall ChatDlgOnNews(DWORD dwKind, DWORD dwLength, const char *pszText);
-void __fastcall ChatDlgCreateHardcoreLadder(void);
-void __fastcall ChatDlgCreateStandardLadder(void);
-void __fastcall ChatDlgCreateHardcoreClassLadder(void);
-void __fastcall ChatDlgCreateStandardClassLadder(void);
-static void __fastcall ChatDlgLadderRows(int nStart, int nRows, int nNameSize, BYTE *pbRows);
-static void __fastcall ChatDlgLadderClassRows(int nStart, int nRows, int nNameSize, BYTE *pbRows);
+static void __fastcall ChatDlgLadderRows(int nStart, int nRows, int nNameSize, BYTE bType, BYTE *pbRows);
+static void __fastcall ChatDlgResetLadderList(void);
 static void __fastcall ChatDlgLadderDone(void);
 static BOOL __stdcall ChatDlgOnProfileCancel(DWORD dwArg);
 
@@ -320,38 +335,37 @@ D2WIN_STRUCT gatControls[NUM_CONTROLS] =
 	{ 6, 681, 311, 15, 26, 0, 0, &sghCelNumberGreyArrows, 0, 0, 0, 0 },
 	{ 2, 415, 446, 373, 373, 0, 0, &sghCelLadderChoice, 0, 0, 0, 0 },
 	{ 4, 496, 112, 200, 22, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[2], 2 },
-	{ 6, 463, 238, 272, 35, 0, 5318, &sghCelWideButton, (DWORD)ChatDlgOnHardcoreLadderOverall, 0, 0, 0 },
+	{ 6, 463, 238, 272, 32, 0, 5318, &sghCelWideButton, (DWORD)ChatDlgOnHardcoreLadder, 0, 0, 0 },
 	{ 6, 463, 238, 272, 35, 0, 1656, &sghCelWideButton, (DWORD)ChatDlgOnLadderCancel, 0, 0, 0 },
-	{ 6, 463, 188, 272, 35, 0, 5317, &sghCelWideButton, (DWORD)ChatDlgOnStandardLadderOverall, 0, 0, 0 },
+	{ 6, 463, 188, 272, 32, 0, 5317, &sghCelWideButton, (DWORD)ChatDlgOnStandardLadder, 0, 0, 0 },
+	{ 6, 463, 338, 272, 32, 0, 10090, &sghCelWideButton, (DWORD)ChatDlgOnExpansionHardcoreLadder, 0, 0, 0 },
+	{ 6, 463, 288, 272, 32, 0, 10089, &sghCelWideButton, (DWORD)ChatDlgOnExpansionLadder, 0, 0, 0 },
 	{ 6, 433, 433, 96, 32, 0, 5103, &sghCelCancelBlank, (DWORD)ChatDlgOnPanelCancel, 0, 0, 0 },
 	{ 2, 415, 446, 373, 373, 0, 0, &sghCelHardcoreLadder, 0, 0, 0, 0 },
-	{ 4, 421, 112, 350, 22, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[2], 2 },
-	{ 4, 436, 137, 150, 12, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[3], 0 },
-	{ 6, 540, 137, 15, 16, 0, 0, &sghCelRadio, (DWORD)ChatDlgOnHardcoreLadderOverall, 0, 0, 2 },
-	{ 4, 562, 137, 150, 12, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[3], 0 },
-	{ 6, 668, 137, 15, 16, 0, 0, &sghCelRadio, (DWORD)ChatDlgOnHardcoreLadderByClass, 0, 0, 2 },
-	{ 4, 691, 137, 150, 12, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[3], 0 },
+	{ 4, 421, 136, 350, 50, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[4], 2 },
 	{ 4, 434, 162, 217, 12, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[0], 0 },
 	{ 4, 468, 162, 217, 12, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[0], 0 },
 	{ 4, 596, 162, 217, 12, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[0], 0 },
 	{ 4, 640, 162, 217, 12, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[0], 0 },
 	{ 4, 703, 162, 217, 12, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[0], 0 },
-	{ 4, 434, 471, 313, 301, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[0], 0 },
+	{ 4, 434, 391, 313, 218, 0, 0, &sghCelJoinScrollbars, 0, (DWORD)&sgatBars[4], (DWORD)&sgatFontDesc[0], 4 },
 	{ 6, 433, 433, 96, 32, 0, 5103, &sghCelCancelBlank, (DWORD)ChatDlgOnLadderBack, 0, 0, 0 },
-	{ 2, 415, 446, 373, 373, 0, 0, &sghCelHardcoreLadder, 0, 0, 0, 0 },
-	{ 4, 421, 112, 350, 22, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[2], 2 },
-	{ 4, 436, 137, 150, 12, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[3], 0 },
-	{ 6, 540, 137, 15, 16, 0, 0, &sghCelRadio, (DWORD)ChatDlgOnStandardLadderOverall, 0, 0, 2 },
-	{ 4, 562, 137, 150, 12, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[3], 0 },
-	{ 6, 668, 137, 15, 16, 0, 0, &sghCelRadio, (DWORD)ChatDlgOnStandardLadderByClass, 0, 0, 2 },
-	{ 4, 691, 137, 150, 12, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[3], 0 },
-	{ 4, 434, 162, 217, 12, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[0], 0 },
-	{ 4, 468, 162, 217, 12, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[0], 0 },
-	{ 4, 596, 162, 217, 12, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[0], 0 },
-	{ 4, 640, 162, 217, 12, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[0], 0 },
-	{ 4, 703, 162, 217, 12, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[0], 0 },
-	{ 4, 434, 471, 313, 301, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[0], 0 },
-	{ 6, 433, 433, 96, 32, 0, 5103, &sghCelCancelBlank, (DWORD)ChatDlgOnLadderBack, 0, 0, 0 },
+	{ 6, 427, 149, 85, 29, 0, 0, &sghCelOverallTab, (DWORD)ChatDlgOnOverallTab, 0, 0, 2 },
+	{ 6, 513, 149, 36, 29, 0, 0, &sghCelAmazonTab, (DWORD)ChatDlgOnAmazonTab, 0, 0, 2 },
+	{ 6, 550, 149, 36, 29, 0, 0, &sghCelSorceressTab, (DWORD)ChatDlgOnSorceressTab, 0, 0, 2 },
+	{ 6, 587, 149, 36, 29, 0, 0, &sghCelNecromancerTab, (DWORD)ChatDlgOnNecromancerTab, 0, 0, 2 },
+	{ 6, 624, 149, 36, 29, 0, 0, &sghCelPaladinTab, (DWORD)ChatDlgOnPaladinTab, 0, 0, 2 },
+	{ 6, 661, 149, 36, 29, 0, 0, &sghCelBarbarianTab, (DWORD)ChatDlgOnBarbarianTab, 0, 0, 2 },
+	{ 6, 698, 149, 36, 29, 0, 0, &sghCelDruidTab, (DWORD)ChatDlgOnDruidTab, 0, 0, 2 },
+	{ 6, 735, 149, 36, 29, 0, 0, &sghCelAssassinTab, (DWORD)ChatDlgOnAssassinTab, 0, 0, 2 },
+	{ 4, 427, 157, 85, 29, 0, 0, NULL, 0, 0, (DWORD)&sgtFont10028358, 2 },
+	{ 4, 513, 157, 36, 29, 0, 0, NULL, 0, 0, (DWORD)&sgtFont10028358, 2 },
+	{ 4, 550, 157, 36, 29, 0, 0, NULL, 0, 0, (DWORD)&sgtFont10028358, 2 },
+	{ 4, 587, 157, 36, 29, 0, 0, NULL, 0, 0, (DWORD)&sgtFont10028358, 2 },
+	{ 4, 624, 157, 36, 29, 0, 0, NULL, 0, 0, (DWORD)&sgtFont10028358, 2 },
+	{ 4, 661, 157, 36, 29, 0, 0, NULL, 0, 0, (DWORD)&sgtFont10028358, 2 },
+	{ 4, 698, 157, 36, 29, 0, 0, NULL, 0, 0, (DWORD)&sgtFont10028358, 2 },
+	{ 4, 735, 157, 36, 29, 0, 0, NULL, 0, 0, (DWORD)&sgtFont10028358, 2 },
 	{ 6, 631, 433, 70, 32, 0, 0, &sghCelYesNoButtonBlank, (DWORD)ChatDlgOnLadderPageUp, 0, 0, 0 },
 	{ 6, 701, 433, 70, 32, 0, 0, &sghCelYesNoButtonBlank, (DWORD)ChatDlgOnLadderPageDown, 0, 0, 0 },
 	{ 8, 100, 0, 0, 0, 0, 0, NULL, (DWORD)ChatDlgOnLadderTimer, 0, 0, 0 },
@@ -391,6 +405,7 @@ static int sgnLastChannelLine = -2;
 static int PLACEHOLDER_UnreferencedData_1002460c = -1;
 
 #define CHAT_DATA			"DATA\\GLOBAL"
+#define LADDER_MARK			"-"
 
 void __fastcall ChatDlgClearPanels(void)
 {
@@ -480,7 +495,7 @@ void __fastcall ChatDlgLoadCels(void)
 	sghCelBlankBckg2 = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
 	sprintf(szPath, "%s\\UI\\BIGMENU\\gembutton", CHAT_DATA);
 	sghCelGemButton = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
-	sprintf(szPath, "%s\\UI\\BIGMENU\\LadderChoice", CHAT_DATA);
+	sprintf(szPath, "%s\\UI\\BIGMENU\\LadderChoiceEXP", CHAT_DATA);
 	sghCelLadderChoice = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
 	sprintf(szPath, "%s\\UI\\BIGMENU\\HardcoreLadderBckg", CHAT_DATA);
 	sghCelHardcoreLadder = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
@@ -498,6 +513,22 @@ void __fastcall ChatDlgLoadCels(void)
 	sghCelPopUpOk = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
 	wsprintfA(szPath, "%s\\ui\\BIGMENU\\CancelButtonBlank", CHAT_DATA);
 	sghCelCancel = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
+	wsprintfA(szPath, "%s\\ui\\BIGMENU\\overalltab", CHAT_DATA);
+	sghCelOverallTab = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
+	wsprintfA(szPath, "%s\\ui\\BIGMENU\\amazontab", CHAT_DATA);
+	sghCelAmazonTab = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
+	wsprintfA(szPath, "%s\\ui\\BIGMENU\\sorceresstab", CHAT_DATA);
+	sghCelSorceressTab = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
+	wsprintfA(szPath, "%s\\ui\\BIGMENU\\necromancertab", CHAT_DATA);
+	sghCelNecromancerTab = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
+	wsprintfA(szPath, "%s\\ui\\BIGMENU\\paladintab", CHAT_DATA);
+	sghCelPaladinTab = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
+	wsprintfA(szPath, "%s\\ui\\BIGMENU\\barbariantab", CHAT_DATA);
+	sghCelBarbarianTab = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
+	wsprintfA(szPath, "%s\\ui\\BIGMENU\\druidtab", CHAT_DATA);
+	sghCelDruidTab = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
+	wsprintfA(szPath, "%s\\ui\\BIGMENU\\assassintab", CHAT_DATA);
+	sghCelAssassinTab = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
 	wsprintfA(szPath, "%s\\UncompOverlays\\SquelchAura", CHAT_DATA);
 	sghCelSquelchAura = (HCELFILE)D2WinArchiveLoadCel(szPath, 0);
 	wsprintfA(szPath, "%s\\UncompOverlays\\SelectAura", CHAT_DATA);
@@ -728,6 +759,46 @@ void __fastcall ChatDlgFreeCels(void)
 		D2WinArchiveFreeCel(sghCelCancel);
 		sghCelCancel = NULL;
 	}
+	if (sghCelOverallTab)
+	{
+		D2WinArchiveFreeCel(sghCelOverallTab);
+		sghCelOverallTab = NULL;
+	}
+	if (sghCelAmazonTab)
+	{
+		D2WinArchiveFreeCel(sghCelAmazonTab);
+		sghCelAmazonTab = NULL;
+	}
+	if (sghCelSorceressTab)
+	{
+		D2WinArchiveFreeCel(sghCelSorceressTab);
+		sghCelSorceressTab = NULL;
+	}
+	if (sghCelNecromancerTab)
+	{
+		D2WinArchiveFreeCel(sghCelNecromancerTab);
+		sghCelNecromancerTab = NULL;
+	}
+	if (sghCelPaladinTab)
+	{
+		D2WinArchiveFreeCel(sghCelPaladinTab);
+		sghCelPaladinTab = NULL;
+	}
+	if (sghCelBarbarianTab)
+	{
+		D2WinArchiveFreeCel(sghCelBarbarianTab);
+		sghCelBarbarianTab = NULL;
+	}
+	if (sghCelDruidTab)
+	{
+		D2WinArchiveFreeCel(sghCelDruidTab);
+		sghCelDruidTab = NULL;
+	}
+	if (sghCelAssassinTab)
+	{
+		D2WinArchiveFreeCel(sghCelAssassinTab);
+		sghCelAssassinTab = NULL;
+	}
 	if (sghCelSquelchAura)
 	{
 		D2WinArchiveFreeCel(sghCelSquelchAura);
@@ -758,7 +829,7 @@ static BOOL __stdcall ChatDlgOnQuit(_PARAMS *ptMsg)
 	pwszText = (const WORD *)D2LangStrGetStringByIndex(5243);
 	ChatDlgDestroyPanelChildren();
 	ptChild = ChatDlgCreatePanelChild(30);
-	D2WinSetInputChild(ptChild);
+	D2WinSetInputChild(ptChild, FALSE);
 	D2WinChildSetOnTop(ptChild, TRUE);
 	ptChild = ChatDlgCreatePanelChild(32);
 	D2WinChildSetOnTop(ptChild, TRUE);
@@ -772,18 +843,28 @@ static BOOL __stdcall ChatDlgOnQuit(_PARAMS *ptMsg)
 	return TRUE;
 }
 
-BOOL __stdcall ChatDlgCallStored(DWORD dwArg)
+void __fastcall ChatDlgNextToken(void)
 {
 	do
 		gwNextToken++;
 	while (!gwNextToken);
+}
+
+BOOL __fastcall ChatDlgIsExpansionChar(void)
+{
+	return gptParams->wCharFlags & 32;
+}
+
+BOOL __stdcall ChatDlgCallStored(DWORD dwArg)
+{
+	ChatDlgNextToken();
 	sgpfnDone(dwArg);
 	return TRUE;
 }
 
 BOOL __stdcall ChatDlgSetCallback(DWORD dwUnused, PFNCHATDONE lpCallback)
 {
-#line 1171
+#line 1318
 	D2ASSERT(lpCallback);
 	ChatDlgClearPanels();
 	sgpfnDone = lpCallback;
@@ -907,14 +988,14 @@ static BOOL __stdcall ChatDlgOnChannels(_PARAMS *ptMsg)
 	sghSubListLabel = D2WinCreateChild(&gatControls[56]);
 	D2WinTextBoxAddLineUnicode(sghSubListLabel, (const WORD *)D2LangStrGetStringByIndex(5263));
 	sghSubOk = D2WinCreateChild(&gatControls[60]);
-	sghSubCancel = D2WinCreateChild(&gatControls[95]);
+	sghSubCancel = D2WinCreateChild(&gatControls[97]);
 	D2WinSetEscapeButton(sghSubCancel);
 	sghSubEdit = D2WinCreateChild(&gatControls[57]);
 	D2WinEditBoxSetMaxLength(sghSubEdit, 32);
 	D2WinEditBoxSetKeyProc(sghSubEdit, ChatDlgChannelKey);
 	D2WinEditBoxSetKeyPostProc(sghSubEdit, ChatDlgChannelPost);
 	sghSubList = D2WinCreateChild(&gatControls[59]);
-	pszChannel = (const char *)gptComInt->pfnRequest0B();
+	pszChannel = (const char *)gptComInt->pfnRequest0B(gptParams->wCharFlags & 32);
 	D2WinTextBoxAddLineUTF(sghSubList, gptParams->abFirstChannel);
 	if (gptParams->abChannel[0] && strcmp((const char *)gptParams->abFirstChannel, (const char *)gptParams->abChannel))
 		D2WinTextBoxAddLineUTF(sghSubList, gptParams->abChannel);
@@ -942,21 +1023,28 @@ static BOOL __stdcall ChatDlgOnChannels(_PARAMS *ptMsg)
 	return TRUE;
 }
 
-static BOOL __stdcall ChatDlgOnLadder(_PARAMS *ptMsg)
+static void __fastcall ChatDlgCreateLadderMenu(void)
 {
 	D2WINCONTROL *ptChild;
 
-	D2WinButtonSetPressed(gahLobby[7], FALSE);
-	D2WinButtonSetPressed(gahLobby[8], FALSE);
-	D2WinButtonSetPressed(gahLobby[6], FALSE);
-	ChatDlgClearPanels();
 	ChatDlgCreatePanelChild(90);
 	ptChild = ChatDlgCreatePanelChild(91);
 	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5317));
 	ChatDlgCreatePanelChild(92);
 	ChatDlgCreatePanelChild(94);
-	ptChild = ChatDlgCreatePanelChild(95);
+	ChatDlgCreatePanelChild(95);
+	ChatDlgCreatePanelChild(96);
+	ptChild = ChatDlgCreatePanelChild(97);
 	D2WinSetEscapeButton(ptChild);
+}
+
+static BOOL __stdcall ChatDlgOnLadder(_PARAMS *ptMsg)
+{
+	D2WinButtonSetPressed(gahLobby[7], FALSE);
+	D2WinButtonSetPressed(gahLobby[8], FALSE);
+	D2WinButtonSetPressed(gahLobby[6], FALSE);
+	ChatDlgClearPanels();
+	ChatDlgCreateLadderMenu();
 	return TRUE;
 }
 
@@ -971,7 +1059,7 @@ static BOOL __stdcall ChatDlgOnChannelOk(_PARAMS *ptMsg)
 	if (pwszChannel)
 	{
 		Unicode::unicode2Win(szChannel, pwszChannel, 256);
-		gptComInt->pfnSend0C(szChannel, FALSE);
+		gptComInt->pfnSend0C(szChannel, FALSE, FALSE);
 		ChatDlgClosePanels();
 	}
 	return TRUE;
@@ -1005,7 +1093,7 @@ static BOOL __stdcall ChatDlgOnChannelList(_PARAMS *ptMsg)
 		if (!pwszText)
 			return FALSE;
 		Unicode::unicode2Win(szChannel, pwszText, 256);
-		gptComInt->pfnSend0C(szChannel, FALSE);
+		gptComInt->pfnSend0C(szChannel, FALSE, FALSE);
 		ChatDlgClosePanels();
 		return FALSE;
 	}
@@ -1142,9 +1230,7 @@ BOOL __stdcall ChatDlgIdle(int nPass)
 			{
 			case 0:
 				gnRequest = REQUEST_JOIN;
-				do
-					gwNextToken++;
-				while (!gwNextToken);
+				ChatDlgNextToken();
 				D2MCPClientToMCPSendJoinGame(gptParams->szGameName, &gptParams->bGamePassword, gwNextToken);
 				gwRequestToken = gwNextToken;
 				gptComInt->pfnSend1C(gptParams->szGameName, (const char *)&gptParams->bGamePassword, &gchBlank);
@@ -1206,15 +1292,29 @@ BOOL __stdcall ChatDlgIdle(int nPass)
 					break;
 				case 115:
 					gnRequest = REQUEST_NONE;
-					ChatDlgOkBox((const WORD *)D2LangStrGetStringByIndex(5364), ChatDlgOnOkDone);
+					if (ChatDlgIsExpansionChar())
+						ChatDlgOkBox((const WORD *)D2LangStrGetStringByIndex(21794), ChatDlgOnOkDone);
+					else
+						ChatDlgOkBox((const WORD *)D2LangStrGetStringByIndex(5364), ChatDlgOnOkDone);
 					break;
 				case 116:
 					gnRequest = REQUEST_NONE;
-					ChatDlgOkBox((const WORD *)D2LangStrGetStringByIndex(5363), ChatDlgOnOkDone);
+					if (ChatDlgIsExpansionChar())
+						ChatDlgOkBox((const WORD *)D2LangStrGetStringByIndex(21793), ChatDlgOnOkDone);
+					else
+						ChatDlgOkBox((const WORD *)D2LangStrGetStringByIndex(5363), ChatDlgOnOkDone);
 					break;
 				case 113:
 					gnRequest = REQUEST_NONE;
 					ChatDlgOkBox((const WORD *)D2LangStrGetStringByIndex(5158), ChatDlgOnOkDone);
+					break;
+				case 120:
+					gnRequest = REQUEST_NONE;
+					ChatDlgOkBox((const WORD *)D2LangStrGetStringByIndex(10100), ChatDlgOnOkDone);
+					break;
+				case 121:
+					gnRequest = REQUEST_NONE;
+					ChatDlgOkBox((const WORD *)D2LangStrGetStringByIndex(10101), ChatDlgOnOkDone);
 					break;
 				default:
 					gnRequest = REQUEST_NONE;
@@ -1293,7 +1393,7 @@ static void __fastcall ChatDlgDestroyPanelControls(void)
 	D2WinSetKeyFocus(ghChatEdit);
 }
 
-static __forceinline BOOL __fastcall ChatDlgKeepAliveTick(void)
+static BOOL __fastcall ChatDlgKeepAliveTick(void)
 {
 	DWORD dwElapsed;
 	WORD wFlags;
@@ -1331,7 +1431,7 @@ static void __fastcall ChatDlgKeepAlive(BOOL fLost)
 			return;
 		}
 		gnRequest = REQUEST_NONE;
-		ChatDlgOkBox((const WORD *)D2LangStrGetStringByIndex(10009), ChatDlgOnOkDone);
+		ChatDlgOkBox((const WORD *)D2LangStrGetStringByIndex(10817), ChatDlgOnOkDone);
 		if (sghNamesBox)
 			D2WinChildSetVisible(sghNamesBox, FALSE);
 		return;
@@ -1427,12 +1527,12 @@ BOOL __fastcall ChatDlgMain(INIT_PARAMS *ptParams)
 
 	dwStart = GetTickCount();
 	FogErrorManagerLog("[D2MULTI]  Start entering at %d\n", dwStart);
-	if (!D2LangStrNewTable(D2WinArchiveGetArchive(), NULL))
+	if (!D2LangStrNewTable(D2WinArchiveGetArchive(), NULL, FogIsExpansion()))
 		return TRUE;
 	sgnNextMode = 0;
 	gnRequest = REQUEST_NONE;
 	gptComInt = (BNCLIENTINTERFACE *)ptParams->dwComInt;
-#line 2464
+#line 2627
 	D2ASSERT(gptComInt);
 	if (!gptComInt->pfnIsConnected())
 		sgnNextMode = MULTIMODE_FRONTEND;
@@ -1446,7 +1546,6 @@ BOOL __fastcall ChatDlgMain(INIT_PARAMS *ptParams)
 			gahLobby[i] = D2WinCreateChild(&gatControls[i]);
 		sghTitleBox = D2WinCreateChild(&gatControls[20]);
 		sghChatBox = D2WinCreateChild(&gatControls[18]);
-		D2WinTextBoxSetLineSpacing(sghChatBox, -3, -3);
 		ghChatEdit = D2WinCreateChild(&gatControls[19]);
 		D2WinEditBoxSetKeyProc(ghChatEdit, ChatDlgChatKey);
 		D2WinEditBoxSetKeyPostProc(ghChatEdit, ChatDlgChatPost);
@@ -1512,7 +1611,7 @@ BOOL __fastcall ChatDlgMain(INIT_PARAMS *ptParams)
 		if (ChatDlgReconnect())
 		{
 			sprintf(szChat, "%s,%s", ptParams->szRealm, ptParams->szName);
-			gptComInt->pfnEnterChat(ptParams->szName, szChat, 37, (const char *)ptParams->abChannel);
+			gptComInt->pfnEnterChat(ptParams->szName, szChat, 37, (const char *)ptParams->abChannel, ptParams->wCharFlags & 32);
 			dwElapsed = GetTickCount() - dwStart;
 			FogErrorManagerLog("[D2MULTI]  Finish entering at %d.  Elapsed: %d\n", GetTickCount(), dwElapsed);
 		}
@@ -1542,7 +1641,7 @@ BOOL __fastcall ChatDlgMain(INIT_PARAMS *ptParams)
 		for (ptName = sgptNames; ptName; ptName = ptNext)
 		{
 			ptNext = ptName->ptNext;
-#line 5540
+#line 6100
 			D2FREE2(ptName);
 		}
 		sgptNames = NULL;
@@ -1586,16 +1685,14 @@ BOOL __fastcall ChatDlgCreateGame(D2MCPGAMECREATE *ptGame, const char *pszServer
 		if (D2MCPClientD2MCPIsConnected())
 		{
 			gptParams->dwGameType = 2;
-			do
-				gwNextToken++;
-			while (!gwNextToken);
+			ChatDlgNextToken();
 			D2MCPClientD2MCPSetQueueReply(FALSE);
 			D2MCPClientToMCPSendCreateGame(ptGame, gwNextToken);
 			gwRequestToken = gwNextToken;
 			return TRUE;
 		}
 		gnRequest = REQUEST_NONE;
-		ChatDlgOkBox((const WORD *)D2LangStrGetStringByIndex(10009), ChatDlgOnOkDone);
+		ChatDlgOkBox((const WORD *)D2LangStrGetStringByIndex(10817), ChatDlgOnOkDone);
 		return FALSE;
 	}
 	gptParams->dwGameType = 6;
@@ -1618,12 +1715,10 @@ BOOL __fastcall ChatDlgJoinGame(WORD wGameId, const char *pszName, const char *p
 		if (D2MCPClientD2MCPIsConnected())
 		{
 			gptParams->dwGameType = 3;
-			do
-				gwNextToken++;
-			while (!gwNextToken);
+			ChatDlgNextToken();
 			D2MCPClientToMCPSendJoinGame(pszName, pszPassword, gwNextToken);
 			gwRequestToken = gwNextToken;
-			ChatDlgShowNames(TRUE);
+			D2WinChildSetVisible(sghNamesBox, TRUE);
 			return TRUE;
 		}
 		gnRequest = REQUEST_NONE;
@@ -1649,13 +1744,6 @@ int __fastcall ChatDlgRun(INIT_PARAMS *ptParams)
 }
 
 BOOL __fastcall ChatDlgAddLine(const WORD *pwszText, DWORD dwColor)
-{
-	if (sghChatBox)
-		D2WinTextBoxAddColorLineUnicode(sghChatBox, pwszText, dwColor, 0);
-	return TRUE;
-}
-
-BOOL __fastcall ChatDlgAddLineTwin(const WORD *pwszText, DWORD dwColor)
 {
 	if (sghChatBox)
 		D2WinTextBoxAddColorLineUnicode(sghChatBox, pwszText, dwColor, 0);
@@ -1715,7 +1803,7 @@ BOOL __stdcall ChatDlgChatEnter(const WORD *pwszText)
 	sgnHistoryIndex = -1;
 	if (!Unicode::strlen(pwszText))
 		return FALSE;
-#line 3744
+#line 3912
 	D2ASSERT(gptComInt);
 	Unicode::unicode2Win(szText, pwszText, 256);
 	if (!ChatDlgHasWord(szText))
@@ -1748,7 +1836,7 @@ static int __fastcall ChatDlgCommandCompare(const char *pszText, const char *psz
 	return 0;
 }
 
-static void __fastcall ChatDlgAddHistory(const char *pszText)
+void __fastcall ChatDlgAddHistory(const char *pszText)
 {
 	memmove(&sgaszHistory[1], &sgaszHistory[0], sizeof(sgaszHistory) - sizeof(sgaszHistory[0]));
 	strcpy(sgaszHistory[0], pszText);
@@ -1847,7 +1935,7 @@ static void __fastcall ChatDlgSendCommand(void)
 		sgnHistory = NUM_HISTORY;
 	if (ChatDlgReplyCommand(sgszChatText, "/r") == FALSE && ChatDlgReplyCommand(sgszChatText, "/reply") == FALSE && ChatDlgNotifyCommand(sgszChatText, "/d2notify") == FALSE)
 	{
-		if (gptComInt->pfnIsConnected() == FALSE)
+		if (!gptComInt->pfnIsConnected())
 			ChatDlgMessageBox((const WORD *)D2LangStrGetStringByIndex(5351), ChatDlgOnLeave);
 		else
 			gptComInt->pfnSend0E(sgszChatText);
@@ -1906,7 +1994,7 @@ static D2WINCONTROL * __fastcall ChatDlgCreatePanelChild(int nControl)
 {
 	D2WINCONTROL *ptChild;
 
-#line 4062
+#line 4230
 	D2ASSERT(sgnNumSubChildren < MAX_CHILDREN);
 	ptChild = D2WinCreateChild(&gatControls[nControl]);
 	sgaptSubChildren[sgnNumSubChildren] = ptChild;
@@ -1931,7 +2019,7 @@ void __fastcall ChatDlgMessageBox(const WORD *pwszText, PFNCHATDONE pfnDone)
 
 	ChatDlgDestroyPanelChildren();
 	ptChild = ChatDlgCreatePanelChild(30);
-	D2WinSetInputChild(ptChild);
+	D2WinSetInputChild(ptChild, FALSE);
 	D2WinChildSetOnTop(ptChild, TRUE);
 	ptChild = ChatDlgCreatePanelChild(31);
 	D2WinChildSetOnTop(ptChild, TRUE);
@@ -1947,7 +2035,7 @@ void __fastcall ChatDlgMessageBoxCancel(const WORD *pwszText, PFNCHATDONE pfnDon
 
 	ChatDlgDestroyPanelChildren();
 	ptChild = ChatDlgCreatePanelChild(30);
-	D2WinSetInputChild(ptChild);
+	D2WinSetInputChild(ptChild, FALSE);
 	D2WinChildSetOnTop(ptChild, TRUE);
 	ptChild = ChatDlgCreatePanelChild(32);
 	D2WinChildSetOnTop(ptChild, TRUE);
@@ -2014,76 +2102,81 @@ static BOOL __stdcall ChatDlgOnPanelCancel(_PARAMS *ptMsg)
 
 static BOOL __stdcall ChatDlgOnLadderBack(_PARAMS *ptMsg)
 {
-	D2WINCONTROL *ptChild;
-
 	D2WinButtonSetPressed(gahLobby[7], FALSE);
 	D2WinButtonSetPressed(gahLobby[6], FALSE);
 	D2WinButtonSetPressed(gahLobby[8], FALSE);
 	ChatDlgClearPanels();
-	ChatDlgCreatePanelChild(90);
-	ptChild = ChatDlgCreatePanelChild(91);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5317));
-	ChatDlgCreatePanelChild(92);
-	ChatDlgCreatePanelChild(94);
-	ptChild = ChatDlgCreatePanelChild(95);
-	D2WinSetEscapeButton(ptChild);
+	ChatDlgCreateLadderMenu();
 	return TRUE;
 }
 
 static BOOL __stdcall ChatDlgOnLadderTimer(_PARAMS *ptMsg)
 {
+	char szText[256];
+	int nTop;
+	int nLast;
+	int i;
+	BOOL fAsk;
+
 	if (GetTickCount() > sgdwLadderNextTick && sghLadderList)
 	{
-		if (sgbLadderType != sgbLadderShownType || sgnLadderStart != sgnLadderShownStart)
+		nTop = D2WinTextBoxGetTop(sghLadderList);
+		nLast = min(nTop + 16, sgnLadderMax);
+		fAsk = FALSE;
+		for (i = nTop; i < nLast; i++)
 		{
-			D2WinClearTextBox(sghLadderList);
+			Unicode::unicode2Win(szText, D2WinTextBoxGetColumnText(sghLadderList, i, 0), 256);
+			if (!strcmp(szText, LADDER_MARK))
+			{
+				sgnLadderStart = i / 16 * 16;
+				fAsk = TRUE;
+				break;
+			}
+		}
+		if ((fAsk || sgfLadderAsk) && sgnLadderAsked != sgnLadderStart)
+		{
 			sgbLadderShownType = sgbLadderType;
 			sgnLadderShownStart = sgnLadderStart;
 			D2MCPClientToMCPSendLadder(sgbLadderType, sgnLadderStart);
 			sgdwLadderNextTick = GetTickCount() + 1000;
+			sgnLadderAsked = sgnLadderShownStart;
 		}
 	}
 	return TRUE;
 }
 
-void __fastcall ChatDlgShowAccountLadder(const char *pszAccount, BOOL fHardcore)
+void __fastcall ChatDlgShowAccountLadder(const char *pszAccount, BOOL fHardcore, BOOL fExpansion)
 {
 	if (sghLadderList)
 	{
 		StormSStrCopy(sgszLadderAccount, pszAccount, 2147483647);
-		D2WinClearTextBox(sghLadderList);
-		sgnLadderStart = 0;
-		sgnLadderShownStart = 0;
-		sgbLadderShownType = sgbLadderType = fHardcore ? 0 : 9;
-		D2MCPClientToMCPSendTextAndDword(pszAccount, fHardcore);
+		if (fExpansion)
+			sgbLadderType = fHardcore ? 19 : 27;
+		else
+			sgbLadderType = fHardcore ? 0 : 9;
+		sgbLadderShownType = sgbLadderType;
+		sgnLadderStart = -1;
+		sgnLadderShownStart = -1;
+		D2MCPClientToMCPSendTextAndDword(pszAccount, fHardcore, fExpansion);
 		sgdwLadderNextTick = GetTickCount() + 1000;
 	}
 }
 
+static void __fastcall ChatDlgSelectLadder(BYTE bType, int nStart)
+{
+	sgbLadderType = bType;
+	sgnLadderStart = nStart;
+}
+
 static BOOL __stdcall ChatDlgOnLadderPageUp(_PARAMS *ptMsg)
 {
-	int nStart;
-
-	nStart = sgnLadderStart - sgnLadderPageRows;
-	nStart = nStart > 0 ? nStart : 0;
-	sgszLadderAccount[0] = 0;
-	sgbLadderType = sgbLadderShownType ? sgbLadderShownType : 0;
-	sgnLadderStart = nStart;
+	ChatDlgSelectLadder(sgbLadderShownType, max(sgnLadderStart - sgnLadderPageRows, 0));
 	return TRUE;
 }
 
 static BOOL __stdcall ChatDlgOnLadderPageDown(_PARAMS *ptMsg)
 {
-	int nStart;
-	int nLast;
-
-	nLast = sgnLadderTotal - sgnLadderPageRows;
-	nStart = sgnLadderStart + sgnLadderPageRows;
-	if (nStart < nLast)
-		nLast = nStart;
-	sgszLadderAccount[0] = 0;
-	sgbLadderType = sgbLadderShownType;
-	sgnLadderStart = nLast;
+	ChatDlgSelectLadder(sgbLadderShownType, min(sgnLadderStart + sgnLadderPageRows, sgnLadderTotal - sgnLadderPageRows));
 	return TRUE;
 }
 
@@ -2093,63 +2186,27 @@ static BOOL __stdcall ChatDlgOnLadderCancel(_PARAMS *ptMsg)
 	return TRUE;
 }
 
-void __fastcall ChatDlgCreateHardcoreLadder(void)
+static BOOL __stdcall ChatDlgOnHardcoreLadder(_PARAMS *ptMsg)
 {
-	D2WINCONTROL *ptChild;
-
-	sghLadderAllRadio = NULL;
-	sghLadderClassRadio = NULL;
-	sghLadderList = NULL;
-	if (gptParams->szRealm[0] && !D2MCPClientD2MCPIsConnected())
-	{
-		ChatDlgOkBox((const WORD *)D2LangStrGetStringByIndex(5139), NULL);
-		return;
-	}
-	ChatDlgCreatePanelChild(96);
-	ptChild = ChatDlgCreatePanelChild(97);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5318));
-	ptChild = ChatDlgCreatePanelChild(98);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5325));
-	sghLadderAllRadio = ChatDlgCreatePanelChild(99);
-	ptChild = ChatDlgCreatePanelChild(100);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5326));
-	sghLadderClassRadio = ChatDlgCreatePanelChild(101);
-	ptChild = ChatDlgCreatePanelChild(102);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5327));
-	ptChild = ChatDlgCreatePanelChild(104);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5321));
-	ptChild = ChatDlgCreatePanelChild(105);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5322));
-	ptChild = ChatDlgCreatePanelChild(107);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5324));
-	ptChild = ChatDlgCreatePanelChild(106);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(4057));
-	D2WinButtonSetPressed(sghLadderClassRadio, FALSE);
-	D2WinButtonSetPressed(sghLadderAllRadio, TRUE);
-	sghLadderList = ChatDlgCreatePanelChild(108);
-	ptChild = ChatDlgCreatePanelChild(109);
-	D2WinSetEscapeButton(ptChild);
-	ChatDlgCreateLadderPageButtons();
-	sgbLadderShownType = 19;
-	sgnLadderPageRows = 16;
-	sgnLadderTotal = 999;
-	D2MCPClientD2MCPSetLadderCallback(ChatDlgLadderRows, ChatDlgLadderDone);
+	ChatDlgClearPanels();
+	ChatDlgCreateHardcoreLadder();
+	ChatDlgSelectLadder(0, 0);
+	return TRUE;
 }
 
 static void __fastcall ChatDlgLadderDone(void)
 {
-	D2WinClearTextBox(sghLadderList);
 }
 
-static void __fastcall ChatDlgLadderRows(int nStart, int nRows, int nNameSize, BYTE *pbRows)
+static void __fastcall ChatDlgLadderRows(int nStart, int nRows, int nNameSize, BYTE bType, BYTE *pbRows)
 {
 	D2CHATLADDERROW *ptRow;
 	const char *pszTitle;
-	int nLine;
 	int nClass;
 	int nNumber;
 	DWORD dwPacked;
 	int nColor;
+	int nLast;
 	int i;
 
 	if (!sghLadderList)
@@ -2168,8 +2225,131 @@ static void __fastcall ChatDlgLadderRows(int nStart, int nRows, int nNameSize, B
 		ChatDlgOkBox((const WORD *)awszText, NULL);
 		return;
 	}
-	sgnLadderStart = nStart;
-	sgnLadderShownStart = nStart;
+	if (bType != sgbLadderType)
+		return;
+	if (sgnLadderStart == -1)
+		D2WinTextBoxSetTop(sghLadderList, nStart);
+	ptRow = (D2CHATLADDERROW *)pbRows;
+	const char *apszClass[7] = { "ama", "sor", "nec", "pal", "bar", "dru", "asn" };
+	nLast = nStart + nRows;
+	if (nLast > sgnLadderMax)
+		nLast = sgnLadderMax;
+	for (i = nStart; i < nLast; i++)
+	{
+		char szNumber[128];
+		char szName[128];
+
+		dwPacked = ptRow->dwPacked;
+		nNumber = dwPacked;
+		nClass = dwPacked & 15;
+		nNumber = (nNumber >> 16) & 255;
+		if (!strcmp(ptRow->szName, sgszLadderAccount))
+			nColor = 0;
+		else
+			nColor = (dwPacked & 16 | 64) >> 4;
+		D2WinTextBoxClearLine(sghLadderList, i);
+		D2WinTextBoxSetLineColor(sghLadderList, i, nColor);
+		_itoa(i + 1, szNumber, 10);
+		D2WinTextBoxAddColumnTextUTF(sghLadderList, szNumber, i, 0);
+		szName[0] = 0;
+		pszTitle = D2WinD2CompGetTitleOf(nClass, (dwPacked >> 8) & 31, dwPacked & 32, dwPacked & 64);
+		if (pszTitle)
+			strcat(szName, pszTitle);
+		strcat(szName, ptRow->szName);
+		D2WinTextBoxAddColumnTextUTF(sghLadderList, szName, i, 1);
+		D2WinTextBoxAddColumnTextUTF(sghLadderList, apszClass[nClass], i, 2);
+		_itoa(nNumber, szNumber, 10);
+		D2WinTextBoxAddColumnTextUTF(sghLadderList, szNumber, i, 3);
+		Unicode awszNumber[128];
+
+		D2LangStrFormatUInt64SuffixRaw((DWORD)awszNumber, ptRow->dwExperienceLo, ptRow->dwExperienceHi, 127);
+		D2WinTextBoxAddColumnTextUnicode(sghLadderList, awszNumber, i, 4);
+		ptRow = (D2CHATLADDERROW *)((BYTE *)ptRow + nNameSize + 12);
+	}
+}
+
+static void __fastcall ChatDlgCreateLadderTabs(void)
+{
+	D2WINCONTROL *ptChild;
+	Unicode awszAmazon[16];
+	Unicode awszSorceress[16];
+	Unicode awszNecromancer[16];
+	Unicode awszPaladin[16];
+	Unicode awszBarbarian[16];
+	Unicode awszDruid[16];
+	Unicode awszAssassin[16];
+
+	Unicode::win2Unicode(awszAmazon, "AMA", 16);
+	Unicode::win2Unicode(awszSorceress, "SOR", 16);
+	Unicode::win2Unicode(awszNecromancer, "NEC", 16);
+	Unicode::win2Unicode(awszPaladin, "PAL", 16);
+	Unicode::win2Unicode(awszBarbarian, "BAR", 16);
+	Unicode::win2Unicode(awszDruid, "DRU", 16);
+	Unicode::win2Unicode(awszAssassin, "ASN", 16);
+	ptChild = ChatDlgCreatePanelChild(107);
+	sgahLadderTabs[0] = ptChild;
+	D2WinButtonSetPressed(ptChild, TRUE);
+	ptChild = ChatDlgCreatePanelChild(115);
+	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5326));
+	ptChild = ChatDlgCreatePanelChild(108);
+	sgahLadderTabs[1] = ptChild;
+	D2WinButtonSetPressed(ptChild, FALSE);
+	ptChild = ChatDlgCreatePanelChild(116);
+	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)awszAmazon);
+	ptChild = ChatDlgCreatePanelChild(109);
+	sgahLadderTabs[2] = ptChild;
+	D2WinButtonSetPressed(ptChild, FALSE);
+	ptChild = ChatDlgCreatePanelChild(117);
+	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)awszSorceress);
+	ptChild = ChatDlgCreatePanelChild(110);
+	sgahLadderTabs[3] = ptChild;
+	D2WinButtonSetPressed(ptChild, FALSE);
+	ptChild = ChatDlgCreatePanelChild(118);
+	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)awszNecromancer);
+	ptChild = ChatDlgCreatePanelChild(111);
+	sgahLadderTabs[4] = ptChild;
+	D2WinButtonSetPressed(ptChild, FALSE);
+	ptChild = ChatDlgCreatePanelChild(119);
+	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)awszPaladin);
+	ptChild = ChatDlgCreatePanelChild(112);
+	sgahLadderTabs[5] = ptChild;
+	D2WinButtonSetPressed(ptChild, FALSE);
+	ptChild = ChatDlgCreatePanelChild(120);
+	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)awszBarbarian);
+	if (sgfLadderExpansion)
+	{
+		ptChild = ChatDlgCreatePanelChild(113);
+		sgahLadderTabs[6] = ptChild;
+		D2WinButtonSetPressed(ptChild, FALSE);
+		ptChild = ChatDlgCreatePanelChild(121);
+		D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)awszDruid);
+		ptChild = ChatDlgCreatePanelChild(114);
+		sgahLadderTabs[7] = ptChild;
+		D2WinButtonSetPressed(ptChild, FALSE);
+		ptChild = ChatDlgCreatePanelChild(122);
+		D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)awszAssassin);
+	}
+}
+
+static void __fastcall ChatDlgCreateLadderPanel(void)
+{
+	D2WINCONTROL *ptChild;
+
+	ChatDlgCreateLadderTabs();
+	ptChild = ChatDlgCreatePanelChild(106);
+	D2WinSetEscapeButton(ptChild);
+	ptChild = ChatDlgCreatePanelChild(100);
+	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5320));
+	ptChild = ChatDlgCreatePanelChild(101);
+	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5321));
+	ptChild = ChatDlgCreatePanelChild(102);
+	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5322));
+	ptChild = ChatDlgCreatePanelChild(104);
+	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5324));
+	ptChild = ChatDlgCreatePanelChild(103);
+	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(4057));
+	sghLadderList = ChatDlgCreatePanelChild(105);
+	D2WinTextBoxScrollbarSetPageStep(sghLadderList, 16);
 	D2WinTextBoxSetNumColumns(sghLadderList, 5);
 	D2WinTextBoxSetLineSpacing(sghLadderList, 0, -6);
 	D2WinTextBoxSetColumnX(sghLadderList, 0, 0);
@@ -2180,304 +2360,322 @@ static void __fastcall ChatDlgLadderRows(int nStart, int nRows, int nNameSize, B
 	D2WinTextBoxSetColumnAlign(sghLadderList, 3, 16);
 	D2WinTextBoxSetColumnX(sghLadderList, 4, 220);
 	D2WinTextBoxSetColumnAlign(sghLadderList, 4, 16);
-	ptRow = (D2CHATLADDERROW *)pbRows;
-	for (i = 1; i <= nRows; i++)
-	{
-		const char *apszClass[7] = { "ama", "sor", "nec", "pal", "bar", "dru", "ass" };
-		char szNumber[128];
-		char szName[128];
-
-		dwPacked = ptRow->dwPacked;
-		nNumber = dwPacked;
-		nClass = dwPacked & 15;
-		nNumber = (nNumber >> 16) & 255;
-		if (!strcmp(ptRow->szName, sgszLadderAccount))
-			nColor = 0;
-		else
-			nColor = (dwPacked & 16 | 64) >> 4;
-		_itoa(nStart + i, szNumber, 10);
-		D2WinTextBoxAddColorLineUTF(sghLadderList, szNumber, nColor);
-		nLine = D2WinTextBoxGetLastLineNum(sghLadderList);
-		szName[0] = 0;
-		pszTitle = D2WinD2CompGetTitleOf(nClass, (dwPacked >> 8) & 31, dwPacked & 32);
-		if (pszTitle)
-			strcat(szName, pszTitle);
-		strcat(szName, ptRow->szName);
-		D2WinTextBoxAddColumnTextUTF(sghLadderList, szName, nLine, 1);
-		D2WinTextBoxAddColumnTextUTF(sghLadderList, apszClass[nClass], nLine, 2);
-		_itoa(nNumber, szNumber, 10);
-		D2WinTextBoxAddColumnTextUTF(sghLadderList, szNumber, nLine, 3);
-		Unicode awszNumber[128];
-
-		D2LangStrFormatUInt64SuffixRaw((DWORD)awszNumber, ptRow->dwExperienceLo, ptRow->dwExperienceHi, 127);
-		D2WinTextBoxAddColumnTextUnicode(sghLadderList, 	awszNumber, nLine, 4);
-		ptRow = (D2CHATLADDERROW *)((BYTE *)ptRow + nNameSize + 12);
-	}
-	D2WinTextBoxSetTop(sghLadderList, 0);
-}
-
-static void __fastcall ChatDlgCreateLadderPageButtons(void)
-{
-	D2WINCONTROL *ptChild;
-	WORD awszPrev[3];
-	WORD awszNext[3];
-
-	awszPrev[0] = '<';
-	awszPrev[1] = '<';
-	awszPrev[2] = 0;
-	awszNext[0] = '>';
-	awszNext[1] = '>';
-	awszNext[2] = 0;
-	ptChild = ChatDlgCreatePanelChild(124);
-	D2WinButtonSetTextUnicode(ptChild, 9, awszPrev, 6);
+	ChatDlgResetLadderList();
 	ptChild = ChatDlgCreatePanelChild(125);
-	D2WinButtonSetTextUnicode(ptChild, 9, awszNext, 6);
-	ptChild = ChatDlgCreatePanelChild(126);
 	D2WinTimerDisableKey(ptChild);
 	D2WinTimerSetPeriodic(ptChild);
-}
-
-static BOOL __stdcall ChatDlgOnHardcoreLadderByClass(_PARAMS *ptMsg)
-{
-	ChatDlgClearPanels();
-	ChatDlgCreateHardcoreClassLadder();
 	sgszLadderAccount[0] = 0;
-	sgbLadderType = 17;
-	sgnLadderStart = 0;
-	return TRUE;
-}
-
-static BOOL __stdcall ChatDlgOnHardcoreLadderOverall(_PARAMS *ptMsg)
-{
-	ChatDlgClearPanels();
-	ChatDlgCreateHardcoreLadder();
-	sgszLadderAccount[0] = 0;
-	sgbLadderType = 0;
-	sgnLadderStart = 0;
-	return TRUE;
-}
-
-void __fastcall ChatDlgCreateHardcoreClassLadder(void)
-{
-	D2WINCONTROL *ptChild;
-
-	sghLadderAllRadio = NULL;
-	sghLadderClassRadio = NULL;
-	sghLadderList = NULL;
-	if (gptParams->szRealm[0] && !D2MCPClientD2MCPIsConnected())
-	{
-		ChatDlgOkBox((const WORD *)D2LangStrGetStringByIndex(5139), NULL);
-		return;
-	}
-	ChatDlgCreatePanelChild(96);
-	ptChild = ChatDlgCreatePanelChild(97);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5318));
-	ptChild = ChatDlgCreatePanelChild(98);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5325));
-	sghLadderAllRadio = ChatDlgCreatePanelChild(99);
-	ptChild = ChatDlgCreatePanelChild(100);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5326));
-	sghLadderClassRadio = ChatDlgCreatePanelChild(101);
-	ptChild = ChatDlgCreatePanelChild(102);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5327));
-	ptChild = ChatDlgCreatePanelChild(104);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5321));
-	ptChild = ChatDlgCreatePanelChild(105);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5322));
-	ptChild = ChatDlgCreatePanelChild(107);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5324));
-	ptChild = ChatDlgCreatePanelChild(106);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(4057));
-	D2WinButtonSetPressed(sghLadderAllRadio, FALSE);
-	D2WinButtonSetPressed(sghLadderClassRadio, TRUE);
-	sghLadderList = ChatDlgCreatePanelChild(108);
-	ptChild = ChatDlgCreatePanelChild(109);
-	D2WinSetEscapeButton(ptChild);
-	ChatDlgCreateLadderPageButtons();
-	sgbLadderShownType = 19;
-	sgnLadderPageRows = 3;
-	sgnLadderTotal = 198;
-	D2MCPClientD2MCPSetLadderCallback(ChatDlgLadderClassRows, ChatDlgLadderDone);
-}
-
-static void __fastcall ChatDlgLadderClassRows(int nStart, int nRows, int nNameSize, BYTE *pbRows)
-{
-	D2CHATLADDERROW *ptRow;
-	const char *pszTitle;
-	int nLine;
-	int nClass;
-	int nNumber;
-	DWORD dwPacked;
-	int nColor;
-	int i;
-
-	if (!sghLadderList)
-		return;
-	sgnLadderStart = nStart;
-	sgnLadderShownStart = nStart;
-	D2WinTextBoxSetNumColumns(sghLadderList, 5);
-	D2WinTextBoxSetLineSpacing(sghLadderList, -13, -7);
-	D2WinTextBoxSetColumnX(sghLadderList, 0, 0);
-	D2WinTextBoxSetColumnAlign(sghLadderList, 0, 16);
-	D2WinTextBoxSetColumnX(sghLadderList, 1, 35);
-	D2WinTextBoxSetColumnX(sghLadderList, 2, 165);
-	D2WinTextBoxSetColumnX(sghLadderList, 3, 195);
-	D2WinTextBoxSetColumnAlign(sghLadderList, 3, 16);
-	D2WinTextBoxSetColumnX(sghLadderList, 4, 220);
-	D2WinTextBoxSetColumnAlign(sghLadderList, 4, 16);
-	ptRow = (D2CHATLADDERROW *)pbRows;
-	for (i = 1; i <= nRows; i++)
-	{
-		const char *apszClass[7] = { "ama", "sor", "nec", "pal", "bar", "dru", "ass" };
-		char szNumber[128];
-		char szName[128];
-
-		dwPacked = ptRow->dwPacked;
-		nNumber = dwPacked;
-		nClass = dwPacked & 15;
-		nNumber = (nNumber >> 16) & 255;
-		if (!strcmp(ptRow->szName, sgszLadderAccount))
-			nColor = 0;
-		else
-			nColor = (dwPacked & 16 | 64) >> 4;
-		_itoa(nStart + i, szNumber, 10);
-		D2WinTextBoxAddColorLineUTF(sghLadderList, szNumber, nColor);
-		nLine = D2WinTextBoxGetLastLineNum(sghLadderList);
-		szName[0] = 0;
-		pszTitle = D2WinD2CompGetTitleOf(nClass, (dwPacked >> 8) & 31, dwPacked & 32);
-		if (pszTitle)
-			strcat(szName, pszTitle);
-		strcat(szName, ptRow->szName);
-		D2WinTextBoxAddColumnTextUTF(sghLadderList, szName, nLine, 1);
-		D2WinTextBoxAddColumnTextUTF(sghLadderList, apszClass[nClass], nLine, 2);
-		_itoa(nNumber, szNumber, 10);
-		D2WinTextBoxAddColumnTextUTF(sghLadderList, szNumber, nLine, 3);
-		Unicode awszNumber[128];
-
-		D2LangStrFormatUInt64SuffixRaw((DWORD)awszNumber, ptRow->dwExperienceLo, ptRow->dwExperienceHi, 127);
-		D2WinTextBoxAddColumnTextUnicode(sghLadderList, 	awszNumber, nLine, 4);
-		ptRow = (D2CHATLADDERROW *)((BYTE *)ptRow + nNameSize + 12);
-	}
-	for (; nRows <= 3; nRows++)
-	{
-		WORD awszSpace[3];
-
-		awszSpace[0] = ' ';
-		awszSpace[1] = 0;
-		D2WinTextBoxAddColorLineUnicode(sghLadderList, awszSpace, 4, 1);
-		nLine = D2WinTextBoxGetLastLineNum(sghLadderList);
-		D2WinTextBoxAddColumnTextUTF(sghLadderList, " ", nLine, 1);
-		D2WinTextBoxAddColumnTextUTF(sghLadderList, " ", nLine, 2);
-		D2WinTextBoxAddColumnTextUTF(sghLadderList, " ", nLine, 3);
-		D2WinTextBoxAddColumnTextUTF(sghLadderList, " ", nLine, 4);
-	}
-	D2WinTextBoxSetTop(sghLadderList, 0);
 }
 
 void __fastcall ChatDlgCreateStandardLadder(void)
 {
 	D2WINCONTROL *ptChild;
 
-	sghLadderAllRadio = NULL;
-	sghLadderClassRadio = NULL;
+	sgfLadderExpansion = FALSE;
+	sgahLadderTabs[0] = NULL;
+	sgahLadderTabs[1] = NULL;
+	sgahLadderTabs[2] = NULL;
+	sgahLadderTabs[3] = NULL;
+	sgahLadderTabs[4] = NULL;
+	sgahLadderTabs[5] = NULL;
+	sgahLadderTabs[6] = NULL;
+	sgahLadderTabs[7] = NULL;
 	sghLadderList = NULL;
+	sgnLadderMax = 1000;
 	if (gptParams->szRealm[0] && !D2MCPClientD2MCPIsConnected())
 	{
 		ChatDlgOkBox((const WORD *)D2LangStrGetStringByIndex(5139), NULL);
 		return;
 	}
-	ChatDlgCreatePanelChild(110);
-	ptChild = ChatDlgCreatePanelChild(111);
+	ChatDlgCreatePanelChild(98);
+	ptChild = ChatDlgCreatePanelChild(99);
 	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5317));
-	ptChild = ChatDlgCreatePanelChild(112);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5325));
-	sghLadderAllRadio = ChatDlgCreatePanelChild(113);
-	ptChild = ChatDlgCreatePanelChild(114);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5326));
-	sghLadderClassRadio = ChatDlgCreatePanelChild(115);
-	ptChild = ChatDlgCreatePanelChild(116);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5327));
-	ptChild = ChatDlgCreatePanelChild(118);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5321));
-	ptChild = ChatDlgCreatePanelChild(119);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5322));
-	ptChild = ChatDlgCreatePanelChild(121);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5324));
-	ptChild = ChatDlgCreatePanelChild(120);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(4057));
-	D2WinButtonSetPressed(sghLadderClassRadio, FALSE);
-	D2WinButtonSetPressed(sghLadderAllRadio, TRUE);
-	sghLadderList = ChatDlgCreatePanelChild(122);
-	ptChild = ChatDlgCreatePanelChild(123);
-	D2WinSetEscapeButton(ptChild);
-	ChatDlgCreateLadderPageButtons();
-	sgbLadderShownType = 19;
+	ChatDlgCreateLadderPanel();
+	sgnLadderAsked = -2;
+	sgbLadderShownType = 35;
 	sgnLadderPageRows = 16;
-	sgnLadderTotal = 999;
+	sgnLadderTotal = 1000;
 	D2MCPClientD2MCPSetLadderCallback(ChatDlgLadderRows, ChatDlgLadderDone);
 }
 
-static BOOL __stdcall ChatDlgOnStandardLadderByClass(_PARAMS *ptMsg)
-{
-	ChatDlgClearPanels();
-	ChatDlgCreateStandardClassLadder();
-	sgszLadderAccount[0] = 0;
-	sgbLadderType = 18;
-	sgnLadderStart = 0;
-	return TRUE;
-}
-
-static BOOL __stdcall ChatDlgOnStandardLadderOverall(_PARAMS *ptMsg)
-{
-	ChatDlgClearPanels();
-	ChatDlgCreateStandardLadder();
-	sgszLadderAccount[0] = 0;
-	sgbLadderType = 9;
-	sgnLadderStart = 0;
-	return TRUE;
-}
-
-void __fastcall ChatDlgCreateStandardClassLadder(void)
+void __fastcall ChatDlgCreateHardcoreLadder(void)
 {
 	D2WINCONTROL *ptChild;
 
-	sghLadderAllRadio = NULL;
-	sghLadderClassRadio = NULL;
+	sgfLadderExpansion = FALSE;
+	sgahLadderTabs[0] = NULL;
+	sgahLadderTabs[1] = NULL;
+	sgahLadderTabs[2] = NULL;
+	sgahLadderTabs[3] = NULL;
+	sgahLadderTabs[4] = NULL;
+	sgahLadderTabs[5] = NULL;
+	sgahLadderTabs[6] = NULL;
+	sgahLadderTabs[7] = NULL;
 	sghLadderList = NULL;
+	sgnLadderMax = 1000;
 	if (gptParams->szRealm[0] && !D2MCPClientD2MCPIsConnected())
 	{
 		ChatDlgOkBox((const WORD *)D2LangStrGetStringByIndex(5139), NULL);
 		return;
 	}
-	ChatDlgCreatePanelChild(110);
-	ptChild = ChatDlgCreatePanelChild(111);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5317));
-	ptChild = ChatDlgCreatePanelChild(112);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5325));
-	sghLadderAllRadio = ChatDlgCreatePanelChild(113);
-	ptChild = ChatDlgCreatePanelChild(114);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5326));
-	sghLadderClassRadio = ChatDlgCreatePanelChild(115);
-	ptChild = ChatDlgCreatePanelChild(116);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5327));
-	ptChild = ChatDlgCreatePanelChild(118);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5321));
-	ptChild = ChatDlgCreatePanelChild(119);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5322));
-	ptChild = ChatDlgCreatePanelChild(121);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5324));
-	ptChild = ChatDlgCreatePanelChild(120);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(4057));
-	D2WinButtonSetPressed(sghLadderAllRadio, FALSE);
-	D2WinButtonSetPressed(sghLadderClassRadio, TRUE);
-	sghLadderList = ChatDlgCreatePanelChild(122);
-	ptChild = ChatDlgCreatePanelChild(123);
-	D2WinSetEscapeButton(ptChild);
-	ChatDlgCreateLadderPageButtons();
-	sgbLadderShownType = 19;
-	sgnLadderPageRows = 3;
-	sgnLadderTotal = 198;
-	D2MCPClientD2MCPSetLadderCallback(ChatDlgLadderClassRows, ChatDlgLadderDone);
+	ChatDlgCreatePanelChild(98);
+	ptChild = ChatDlgCreatePanelChild(99);
+	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5318));
+	ChatDlgCreateLadderPanel();
+	sgnLadderAsked = -2;
+	sgbLadderShownType = 35;
+	sgnLadderPageRows = 16;
+	sgnLadderTotal = 1000;
+	D2MCPClientD2MCPSetLadderCallback(ChatDlgLadderRows, ChatDlgLadderDone);
+}
+
+void __fastcall ChatDlgCreateExpansionLadder(void)
+{
+	D2WINCONTROL *ptChild;
+
+	sgfLadderExpansion = TRUE;
+	sgahLadderTabs[0] = NULL;
+	sgahLadderTabs[1] = NULL;
+	sgahLadderTabs[2] = NULL;
+	sgahLadderTabs[3] = NULL;
+	sgahLadderTabs[4] = NULL;
+	sgahLadderTabs[5] = NULL;
+	sgahLadderTabs[6] = NULL;
+	sgahLadderTabs[7] = NULL;
+	sghLadderList = NULL;
+	sgnLadderMax = 1000;
+	if (gptParams->szRealm[0] && !D2MCPClientD2MCPIsConnected())
+	{
+		ChatDlgOkBox((const WORD *)D2LangStrGetStringByIndex(5139), NULL);
+		return;
+	}
+	ChatDlgCreatePanelChild(98);
+	ptChild = ChatDlgCreatePanelChild(99);
+	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(10089));
+	ChatDlgCreateLadderPanel();
+	sgnLadderAsked = -2;
+	sgbLadderShownType = 35;
+	sgnLadderPageRows = 16;
+	sgnLadderTotal = 1000;
+	D2MCPClientD2MCPSetLadderCallback(ChatDlgLadderRows, ChatDlgLadderDone);
+}
+
+void __fastcall ChatDlgCreateExpansionHardcoreLadder(void)
+{
+	D2WINCONTROL *ptChild;
+
+	sgfLadderExpansion = TRUE;
+	sgahLadderTabs[0] = NULL;
+	sgahLadderTabs[1] = NULL;
+	sgahLadderTabs[2] = NULL;
+	sgahLadderTabs[3] = NULL;
+	sgahLadderTabs[4] = NULL;
+	sgahLadderTabs[5] = NULL;
+	sgahLadderTabs[6] = NULL;
+	sgahLadderTabs[7] = NULL;
+	sghLadderList = NULL;
+	sgnLadderMax = 1000;
+	if (gptParams->szRealm[0] && !D2MCPClientD2MCPIsConnected())
+	{
+		ChatDlgOkBox((const WORD *)D2LangStrGetStringByIndex(5139), NULL);
+		return;
+	}
+	ChatDlgCreatePanelChild(98);
+	ptChild = ChatDlgCreatePanelChild(99);
+	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(10090));
+	ChatDlgCreateLadderPanel();
+	sgnLadderAsked = -2;
+	sgbLadderShownType = 35;
+	sgnLadderPageRows = 16;
+	sgnLadderTotal = 1000;
+	D2MCPClientD2MCPSetLadderCallback(ChatDlgLadderRows, ChatDlgLadderDone);
+}
+
+static BOOL __stdcall ChatDlgOnStandardLadder(_PARAMS *ptMsg)
+{
+	ChatDlgClearPanels();
+	ChatDlgCreateStandardLadder();
+	ChatDlgSelectLadder(9, 0);
+	return TRUE;
+}
+
+static BOOL __stdcall ChatDlgOnExpansionLadder(_PARAMS *ptMsg)
+{
+	ChatDlgClearPanels();
+	ChatDlgCreateExpansionLadder();
+	ChatDlgSelectLadder(27, 0);
+	return TRUE;
+}
+
+static BOOL __stdcall ChatDlgOnExpansionHardcoreLadder(_PARAMS *ptMsg)
+{
+	ChatDlgClearPanels();
+	ChatDlgCreateExpansionHardcoreLadder();
+	ChatDlgSelectLadder(19, 0);
+	return TRUE;
+}
+
+static void __fastcall ChatDlgResetLadderList(void)
+{
+	char szMark[2];
+
+	D2WinClearTextBox(sghLadderList);
+	Unicode awszMark[2];
+	sprintf(szMark, LADDER_MARK);
+	Unicode::win2Unicode(awszMark, szMark, 2);
+	D2WinTextBoxAddLines(sghLadderList, (const WORD *)awszMark, sgnLadderMax, 4, 0);
+	D2WinTextBoxSetTop(sghLadderList, 0);
+	sgnLadderAsked = -2;
+}
+
+static void __fastcall ChatDlgReleaseLadderTabs(void)
+{
+	D2WinButtonSetPressed(sgahLadderTabs[0], FALSE);
+	D2WinButtonSetPressed(sgahLadderTabs[1], FALSE);
+	D2WinButtonSetPressed(sgahLadderTabs[2], FALSE);
+	D2WinButtonSetPressed(sgahLadderTabs[3], FALSE);
+	D2WinButtonSetPressed(sgahLadderTabs[4], FALSE);
+	D2WinButtonSetPressed(sgahLadderTabs[5], FALSE);
+	if (sgfLadderExpansion)
+	{
+		D2WinButtonSetPressed(sgahLadderTabs[6], FALSE);
+		D2WinButtonSetPressed(sgahLadderTabs[7], FALSE);
+	}
+}
+
+static int __fastcall ChatDlgLadderFirstType(int nType)
+{
+	if (nType >= 9 && nType <= 16)
+		return 9;
+	if (nType >= 0 && nType <= 7)
+		return 0;
+	if (nType >= 19 && nType <= 26)
+		return 19;
+	if (nType >= 27 && nType <= 34)
+		return 27;
+#line 5623
+	D2ASSERT(0);
+	return 0;
+}
+
+static BOOL __stdcall ChatDlgOnOverallTab(_PARAMS *ptMsg)
+{
+	ChatDlgReleaseLadderTabs();
+	D2WinButtonSetPressed(sgahLadderTabs[0], TRUE);
+	if (sgbLadderType != 9 && sgbLadderType != 0)
+	{
+		sgnLadderMax = 1000;
+		ChatDlgResetLadderList();
+		sgfLadderAsk = TRUE;
+		sgbLadderType = ChatDlgLadderFirstType(sgbLadderType);
+		sgnLadderStart = 0;
+	}
+	return TRUE;
+}
+
+static BOOL __stdcall ChatDlgOnAmazonTab(_PARAMS *ptMsg)
+{
+	ChatDlgReleaseLadderTabs();
+	D2WinButtonSetPressed(sgahLadderTabs[1], TRUE);
+	if (sgbLadderType != 10 && sgbLadderType != 1)
+	{
+		sgnLadderMax = 200;
+		ChatDlgResetLadderList();
+		sgfLadderAsk = TRUE;
+		sgbLadderType = ChatDlgLadderFirstType(sgbLadderType) + 1;
+		sgnLadderStart = 0;
+	}
+	return TRUE;
+}
+
+static BOOL __stdcall ChatDlgOnSorceressTab(_PARAMS *ptMsg)
+{
+	ChatDlgReleaseLadderTabs();
+	D2WinButtonSetPressed(sgahLadderTabs[2], TRUE);
+	if (sgbLadderType != 11 && sgbLadderType != 2)
+	{
+		sgnLadderMax = 200;
+		ChatDlgResetLadderList();
+		sgfLadderAsk = TRUE;
+		sgbLadderType = ChatDlgLadderFirstType(sgbLadderType) + 2;
+		sgnLadderStart = 0;
+	}
+	return TRUE;
+}
+
+static BOOL __stdcall ChatDlgOnNecromancerTab(_PARAMS *ptMsg)
+{
+	ChatDlgReleaseLadderTabs();
+	D2WinButtonSetPressed(sgahLadderTabs[3], TRUE);
+	if (sgbLadderType != 12 && sgbLadderType != 3)
+	{
+		sgnLadderMax = 200;
+		ChatDlgResetLadderList();
+		sgfLadderAsk = TRUE;
+		sgbLadderType = ChatDlgLadderFirstType(sgbLadderType) + 3;
+		sgnLadderStart = 0;
+	}
+	return TRUE;
+}
+
+static BOOL __stdcall ChatDlgOnPaladinTab(_PARAMS *ptMsg)
+{
+	ChatDlgReleaseLadderTabs();
+	D2WinButtonSetPressed(sgahLadderTabs[4], TRUE);
+	if (sgbLadderType != 13 && sgbLadderType != 4)
+	{
+		sgnLadderMax = 200;
+		ChatDlgResetLadderList();
+		sgfLadderAsk = TRUE;
+		sgbLadderType = ChatDlgLadderFirstType(sgbLadderType) + 4;
+		sgnLadderStart = 0;
+	}
+	return TRUE;
+}
+
+static BOOL __stdcall ChatDlgOnBarbarianTab(_PARAMS *ptMsg)
+{
+	ChatDlgReleaseLadderTabs();
+	D2WinButtonSetPressed(sgahLadderTabs[5], TRUE);
+	if (sgbLadderType != 14 && sgbLadderType != 5)
+	{
+		sgnLadderMax = 200;
+		ChatDlgResetLadderList();
+		sgfLadderAsk = TRUE;
+		sgbLadderType = ChatDlgLadderFirstType(sgbLadderType) + 5;
+		sgnLadderStart = 0;
+	}
+	return TRUE;
+}
+
+static BOOL __stdcall ChatDlgOnDruidTab(_PARAMS *ptMsg)
+{
+	ChatDlgReleaseLadderTabs();
+	D2WinButtonSetPressed(sgahLadderTabs[6], TRUE);
+	if (sgbLadderType != 15 && sgbLadderType != 6)
+	{
+		sgnLadderMax = 200;
+		ChatDlgResetLadderList();
+		sgfLadderAsk = TRUE;
+		sgbLadderType = ChatDlgLadderFirstType(sgbLadderType) + 6;
+		sgnLadderStart = 0;
+	}
+	return TRUE;
+}
+
+static BOOL __stdcall ChatDlgOnAssassinTab(_PARAMS *ptMsg)
+{
+	ChatDlgReleaseLadderTabs();
+	D2WinButtonSetPressed(sgahLadderTabs[7], TRUE);
+	if (sgbLadderType != 16 && sgbLadderType != 7)
+	{
+		sgnLadderMax = 200;
+		ChatDlgResetLadderList();
+		sgfLadderAsk = TRUE;
+		sgbLadderType = ChatDlgLadderFirstType(sgbLadderType) + 7;
+		sgnLadderStart = 0;
+	}
+	return TRUE;
 }
 
 void __fastcall ChatDlgGreyRadio(D2WINCONTROL *ptControl)
@@ -2576,7 +2774,7 @@ static void __fastcall ChatDlgOnNews(DWORD dwKind, DWORD dwLength, const char *p
 			break;
 	if (!ptName)
 	{
-#line 5456
+#line 6016
 		ptNew = (D2CHATNAME *)D2ALLOC2(sizeof(D2CHATNAME));
 		ptNew->dwKind = dwKind;  ptNext = sgptNames;
 		if (!ptNext || (int)ptNext->dwKind > (int)dwKind)

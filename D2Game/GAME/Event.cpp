@@ -1,5 +1,5 @@
 #include "../D2game.h"
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\GAME\\Event.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\GAME\\Event.cpp"
 #include "D2Macros.h"
 #include <stdio.h>
 #define D2_EVENT_CPP
@@ -145,32 +145,51 @@ void __fastcall ClientGetTokenResult(CLIENT *ptClient, DWORD *pdwOut)
 CLIENTSENTSTATS * __fastcall ClientGetSentStats(CLIENT *hClient)
 {
 #undef D2_THIS_FILE
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\GAME\\Clients.cpp"
-#line 2305
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\GAME\\Clients.cpp"
+#line 2430
 	D2ASSERT(hClient);
 	return &hClient->tSent;
 }
 
-extern BOOL __fastcall ClientLongMovesFull(GAME *ptGame, UNIT *hUnit);
-__inline BOOL __fastcall ClientLongMovesFull(GAME *ptGame, UNIT *hUnit)
+void __fastcall ClientMarkLongMove(GAME *ptGame, UNIT *hUnit)
 {
 	CLIENT *ptClient;
 	int i;
 
-#line 2265
+#line 2441
 	D2ASSERT(UnitGetType (hUnit) == UNIT_PLAYER);
 	ptClient = SUnitGetClient(hUnit);
-#line 2268
+#line 2444
 	D2ASSERT(ptClient);
-	for (i = 0; i < 3; i++)
+	for (i = 0; i < 5; i++)
 	{
-		if (!ptClient->adwField380New[i] || ptGame->nFrame - ptClient->adwField380New[i] > 1500)
+		if (!ptClient->adwField380New[i] || ptGame->nFrame - ptClient->adwField380New[i] > 2250)
+		{
+			ptClient->adwField380New[i] = ptGame->nFrame;
+			return;
+		}
+	}
+}
+
+BOOL __fastcall ClientLongMovesFull(GAME *ptGame, UNIT *hUnit)
+{
+	CLIENT *ptClient;
+	int i;
+
+#line 2459
+	D2ASSERT(UnitGetType (hUnit) == UNIT_PLAYER);
+	ptClient = SUnitGetClient(hUnit);
+#line 2462
+	D2ASSERT(ptClient);
+	for (i = 0; i < 5; i++)
+	{
+		if (!ptClient->adwField380New[i] || ptGame->nFrame - ptClient->adwField380New[i] > 2250)
 			return FALSE;
 	}
 	return TRUE;
 }
 #undef D2_THIS_FILE
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\GAME\\Event.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\GAME\\Event.cpp"
 
 static inline void EventHeaderInit(EVENTHEADER *ptHeaderNew  )
 {

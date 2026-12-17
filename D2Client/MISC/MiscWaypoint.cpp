@@ -1,15 +1,19 @@
 #include "D2Client.h"
 
+extern int gnUiPanelX;
+extern int gnUiPanelY;
+
 static struct
 {
-	WPTAB atWpTab[4];
+	WPTAB atWpTab[5];
 	int nWpTabs;
+	int field_3c;
 	WPSLOT atWpSlot[9];
-	int anWpTabX[4];
 } sgtWpDataBlock =
 {
-	{ { 0, 1, 38, 255 }, { 0, 40, 74, 255 }, { 0, 75, 102, 255 }, { 0, 103, 107, 255 } },
-	4,
+	{ { 0, 1, 38, 255 }, { 0, 40, 74, 255 }, { 0, 75, 102, 255 }, { 0, 103, 107, 255 }, { 0, 109, 132, 255 } },
+	5,
+	0,
 	{
 		{ 17, 89, 80, 84, 17, 60 },
 		{ 17, 125, 80, 119, 17, 96 },
@@ -21,16 +25,10 @@ static struct
 		{ 17, 342, 80, 329, 17, 313 },
 		{ 17, 378, 80, 364, 17, 349 },
 	},
-	{ 3, 81, 159, 237 },
 };
-typedef WPTAB T_sgatWpTab[4];
-#define sgatWpTab (*(T_sgatWpTab *)((BYTE *)&sgtWpDataBlock + 0))
-typedef int T_sgnWpTabs;
-#define sgnWpTabs (*(T_sgnWpTabs *)((BYTE *)&sgtWpDataBlock + 44))
-typedef WPSLOT T_sgatWpSlot[9];
-#define sgatWpSlot (*(T_sgatWpSlot *)((BYTE *)&sgtWpDataBlock + 48))
-typedef int T_sganWpTabX[4];
-#define sganWpTabX (*(T_sganWpTabX *)((BYTE *)&sgtWpDataBlock + 264))
+#define sgatWpTab (sgtWpDataBlock.atWpTab)
+#define sgnWpTabs (sgtWpDataBlock.nWpTabs)
+#define sgatWpSlot (sgtWpDataBlock.atWpSlot)
 #pragma pack(push, 1)
 static struct WPBSS
 {
@@ -77,25 +75,8 @@ static void __cdecl WpFill(void);
 
 void __fastcall WpInit(void)
 {
-	char szPath[260];
-
 	sgdwWpHistory = (DWORD)D2CommonWaypointNewHistory(0);
 	sgfWpSent = 0;
-	if (!sghWpBackground)
-	{
-		wsprintfA(szPath, "%s\\ui\\menu\\waygatebackground", "DATA\\GLOBAL");
-		sghWpBackground = ArchiveLoadCel(szPath, 0);
-	}
-	if (!sghWpTabs)
-	{
-		wsprintfA(szPath, "%s\\ui\\menu\\waygatetabs", "DATA\\GLOBAL");
-		sghWpTabs = ArchiveLoadCel(szPath, 0);
-	}
-	if (!sghWpIcons)
-	{
-		wsprintfA(szPath, "%s\\ui\\menu\\waygateicons", "DATA\\GLOBAL");
-		sghWpIcons = ArchiveLoadCel(szPath, 0);
-	}
 }
 
 void __fastcall WpShutdown(void)
@@ -125,17 +106,42 @@ void __fastcall WpShutdown(void)
 	}
 }
 
+typedef int WpDrawPad01; typedef int WpDrawPad02; typedef int WpDrawPad03; typedef int WpDrawPad04; typedef int WpDrawPad05; typedef int WpDrawPad06; typedef int WpDrawPad07; typedef int WpDrawPad08; typedef int WpDrawPad09; typedef int WpDrawPad10; typedef int WpDrawPad11; typedef int WpDrawPad12; typedef int WpDrawPad13; typedef int WpDrawPad14; typedef int WpDrawPad15; typedef int WpDrawPad16; typedef int WpDrawPad17; typedef int WpDrawPad18; typedef int WpDrawPad19; typedef int WpDrawPad20; typedef int WpDrawPad21; typedef int WpDrawPad22; typedef int WpDrawPad23; typedef int WpDrawPad24; typedef int WpDrawPad25; typedef int WpDrawPad26;
 void __fastcall WpDraw(void)
 {
 	D2CELCONTEXT tCelContext;
-	int nCursorY, nCursorX;
+	char szPath[260];
+	int anTabX[5];
+	int nCursorX;
+	int nCursorY;
+	int nTabs;
+	int nTabY;
+	BYTE bOpen;
 	DWORD dwLevel;
 	const WORD *pwszText;
 	DWORD dwColor;
-	int nHalf;
+	int nTextWidth;
 	int nWidth;
 	int i;
 
+	if (!sghWpBackground)
+	{
+		sprintf(szPath, "%s\\ui\\menu\\waygatebackground", "DATA\\GLOBAL");
+		sghWpBackground = ArchiveLoadCel(szPath, 0);
+	}
+	if (!sghWpTabs)
+	{
+		if (FogIsExpansion() && GameIsExpansion())
+			sprintf(szPath, "%s\\ui\\menu\\expwaygatetabs", "DATA\\GLOBAL");
+		else
+			sprintf(szPath, "%s\\ui\\menu\\waygatetabs", "DATA\\GLOBAL");
+		sghWpTabs = ArchiveLoadCel(szPath, 0);
+	}
+	if (!sghWpIcons)
+	{
+		sprintf(szPath, "%s\\ui\\menu\\waygateicons", "DATA\\GLOBAL");
+		sghWpIcons = ArchiveLoadCel(szPath, 0);
+	}
 	if (UnitTestNoControlUnitOrDead())
 	{
 		UIChangeState(20, 1, 0);
@@ -146,52 +152,82 @@ void __fastcall WpDraw(void)
 		}
 	}
 	D2WinFontSet(1);
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = sghWpBackground;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = 0;
-	D2gfxScaleDrawCel(&tCelContext, 0, 256, -1, 5, 0);
+	D2gfxScaleDrawCel(&tCelContext, gnUiPanelX, gnScreenHeight + gnUiPanelY - 224, -1, 5, 0);
 	tCelContext.dwFrame = 1;
-	D2gfxScaleDrawCel(&tCelContext, 256, 256, -1, 5, 0);
+	D2gfxScaleDrawCel(&tCelContext, gnUiPanelX + 256, gnUiPanelY + gnScreenHeight - 224, -1, 5, 0);
 	tCelContext.dwFrame = 2;
-	D2gfxScaleDrawCel(&tCelContext, 0, 432, -1, 5, 0);
+	D2gfxScaleDrawCel(&tCelContext, gnUiPanelX, gnUiPanelY + gnScreenHeight - 48, -1, 5, 0);
 	tCelContext.dwFrame = 3;
-	D2gfxScaleDrawCel(&tCelContext, 256, 432, -1, 5, 0);
+	D2gfxScaleDrawCel(&tCelContext, gnUiPanelX + 256, gnUiPanelY + gnScreenHeight - 48, -1, 5, 0);
 	nCursorX = (int)CursorGetX();
 	nCursorY = (int)CursorGetY();
+	nCursorX -= gnUiPanelX;
+	nCursorY += gnUiPanelY;
 	tCelContext.hCelFile = sghWpTabs;
-	for (i = 0; i < sizeof(sganWpTabX) / sizeof(sganWpTabX[0]); i++)
+	nTabs = 5;
+	if (FogIsExpansion() && GameIsExpansion())
+	{
+		nTabY = 1;
+		anTabX[0] = 5;
+		anTabX[1] = 67;
+		anTabX[2] = 129;
+		anTabX[3] = 191;
+		anTabX[4] = 253;
+	}
+	else
+	{
+		nTabY = 0;
+		nTabs = 4;
+		anTabX[0] = 3;
+		anTabX[1] = 81;
+		anTabX[2] = 159;
+		anTabX[3] = 237;
+	}
+	for (i = 0; i < nTabs; i++)
 	{
 		if (i == sgnWpTab)
 		{
 			tCelContext.dwFrame = i + i;
-			D2gfxScaleDrawCel(&tCelContext, sganWpTabX[i], 33, -1, 5, 0);
+			D2gfxScaleDrawCel(&tCelContext, anTabX[i] + gnUiPanelX, nTabY - gnUiPanelY + 33, -1, 5, 0);
 		}
 		else
 		{
+			bOpen = TRUE;
 			switch (i)
 			{
-			case 3:
-				if (D2CommonStepTestGridBit(UINPCMenuGetFirstQuestRecord(), 23, 0))
-					break;
-				continue;
-			case 2:
-				if (D2CommonStepTestGridBit(UINPCMenuGetFirstQuestRecord(), 15, 0))
-					break;
-				continue;
 			case 1:
-				if (D2CommonStepTestGridBit(UINPCMenuGetFirstQuestRecord(), 7, 0))
-					break;
-				continue;
+				if (!D2CommonStepTestGridBit(UINPCMenuGetFirstQuestRecord(), 7, 0))
+					bOpen = FALSE;
+				break;
+			case 2:
+				if (!D2CommonStepTestGridBit(UINPCMenuGetFirstQuestRecord(), 15, 0))
+					bOpen = FALSE;
+				break;
+			case 3:
+				if (!D2CommonStepTestGridBit(UINPCMenuGetFirstQuestRecord(), 23, 0))
+					bOpen = FALSE;
+				break;
+			case 4:
+				if (!D2CommonStepTestGridBit(UINPCMenuGetFirstQuestRecord(), 26, 0))
+					bOpen = FALSE;
+				if (!FogIsExpansion() || !GameIsExpansion())
+					bOpen = FALSE;
+				break;
 			}
-			tCelContext.dwFrame = i + i + 1;
-			D2gfxScaleDrawCel(&tCelContext, sganWpTabX[i], 33, -1, 5, 0);
+			if (bOpen)
+			{
+				tCelContext.dwFrame = i + i + 1;
+				D2gfxScaleDrawCel(&tCelContext, anTabX[i] + gnUiPanelX, nTabY - gnUiPanelY + 33, -1, 5, 0);
+			}
 		}
 	}
 	tCelContext.hCelFile = UILoadBuySellFile();
 	tCelContext.dwFrame = (sgfWpClose != 0) + 10;
-	D2gfxScaleDrawCel(&tCelContext, 273, 417, -1, 5, 0);
+	D2gfxScaleDrawCel(&tCelContext, gnUiPanelX + 273, 417 - gnUiPanelY, -1, 5, 0);
 	dwLevel = D2CommonDungeonRoomGetLevelId(D2CommonUnitGetPathRoom(UnitGetPlayer()));
 	tCelContext.hCelFile = sghWpIcons;
 	for (i = 0; i < sgnWpEntries; i++)
@@ -202,7 +238,7 @@ void __fastcall WpDraw(void)
 				tCelContext.dwFrame = sgnWpPressed == i;
 			else
 				tCelContext.dwFrame = (sgnWpPressed == i) + 3;
-			D2gfxScaleDrawCel(&tCelContext, sgatWpSlot[i].nIconX, sgatWpSlot[i].nIconY, -1, 5, 0);
+			D2gfxScaleDrawCel(&tCelContext, sgatWpSlot[i].nIconX + gnUiPanelX, sgatWpSlot[i].nIconY - gnUiPanelY, -1, 5, 0);
 			dwColor = 0;
 		}
 		else
@@ -213,23 +249,29 @@ void __fastcall WpDraw(void)
 		{
 			dwColor = 3;
 			tCelContext.dwFrame = 0;
-			D2gfxScaleDrawCel(&tCelContext, sgatWpSlot[i].nIconX, sgatWpSlot[i].nIconY, -1, 5, 0);
+			D2gfxScaleDrawCel(&tCelContext, sgatWpSlot[i].nIconX + gnUiPanelX, sgatWpSlot[i].nIconY - gnUiPanelY, -1, 5, 0);
 		}
-		D2WinFontDrawText(UIGetLevelName(sgatWpEntry[i].dwLevel), sgatWpSlot[i].nTextX, sgatWpSlot[i].nTextY, dwColor, 0);
+		D2WinFontDrawText(UIGetLevelName(sgatWpEntry[i].dwLevel), sgatWpSlot[i].nTextX + gnUiPanelX, sgatWpSlot[i].nTextY - gnUiPanelY, dwColor, 0);
 	}
 	if (nCursorX >= 273 && nCursorX <= 308 && nCursorY >= 387 && nCursorY <= 420)
 	{
 		pwszText = (const WORD *)D2LangStrGetStringByIndex(4130);
-		nHalf = D2WinFontGetTextWidth(pwszText) / 2;
-		D2gfxScaleFillSpan(287 - nHalf, 370, nHalf + 294, 387, 0, 2);
-		D2WinFontDrawText(pwszText, 292 - nHalf, 385, 0, 0);
+		nTextWidth = D2WinFontGetTextWidth(pwszText);
+		D2gfxScaleFillSpan(gnUiPanelX - nTextWidth / 2 + 287, 370 - gnUiPanelY, nTextWidth / 2 + gnUiPanelX + 294, 387 - gnUiPanelY, 0, 2);
+		D2WinFontDrawText(pwszText, gnUiPanelX - nTextWidth / 2 + 292, 385 - gnUiPanelY, 0, 0);
 	}
 	if (!sgnWpActive)
+	{
 		pwszText = (const WORD *)D2LangStrGetStringByIndex(3991);
+		nWidth = D2WinFontGetTextWidth(pwszText);
+		D2WinFontDrawText(pwszText, gnUiPanelX - nWidth / 2 + 160, 48 - gnUiPanelY, 0, 0);
+	}
 	else
+	{
 		pwszText = (const WORD *)D2LangStrGetStringByIndex(3990);
-	nWidth = D2WinFontGetTextWidth(pwszText);
-	D2WinFontDrawText(pwszText, 160 - nWidth / 2, 48, 0, 0);
+		nWidth = D2WinFontGetTextWidth(pwszText);
+		D2WinFontDrawText(pwszText, gnUiPanelX - nWidth / 2 + 160, 48 - gnUiPanelY, 0, 0);
+	}
 }
 
 void __stdcall WpCancel(_PARAMS *ptMsg)
@@ -297,6 +339,16 @@ static void __fastcall WpSetTab(int nTab)
 		if (!D2CommonStepTestGridBit(UINPCMenuGetFirstQuestRecord(), 7, 0))
 			nTab = 0;
 		break;
+	case 4:
+		if (!D2CommonStepTestGridBit(UINPCMenuGetFirstQuestRecord(), 28, 0))
+			nTab = 3;
+		if (!D2CommonStepTestGridBit(UINPCMenuGetFirstQuestRecord(), 23, 0))
+			nTab = 2;
+		if (!D2CommonStepTestGridBit(UINPCMenuGetFirstQuestRecord(), 15, 0))
+			nTab = 1;
+		if (!D2CommonStepTestGridBit(UINPCMenuGetFirstQuestRecord(), 7, 0))
+			nTab = 0;
+		break;
 	}
 	sgnWpTab = nTab;
 }
@@ -321,7 +373,7 @@ static void __cdecl WpFill(void)
 		sgatWpEntry[i].dwLevel = 0;
 		sgatWpEntry[i].fActive = FALSE;
 	}
-	if ((DWORD)sgnWpTab > 4)
+	if ((DWORD)sgnWpTab > 5)
 	{
 		sgfWpSent = FALSE;
 		return;
@@ -384,17 +436,23 @@ static __inline int WpEntryAt(int nX, int nY)
 	return -1;
 }
 
+BOOL __fastcall UIRestartTestCursorOnMiniButtons(void);
+
 void __stdcall WpMouseUp(_PARAMS *ptMsg)
 {
 	int nX = (WORD)ptMsg->dwLParam;
 	int nY = ptMsg->dwLParam >> 16;
 
-	if (nX > 320 || nY > 432)
+	if (UIRestartTestCursorOnMiniButtons())
+		return;
+	if (nX > gnScreenWidth || nY > gnScreenHeight - 49)
 	{
 		sgfWpClose = FALSE;
 		sgnWpPressed = -1;
 		return;
 	}
+	nX -= gnUiPanelX;
+	nY += gnUiPanelY;
 	if (sgfWpClose)
 	{
 		if (nX >= 273 && nX <= 308 && nY >= 387 && nY <= 420)
@@ -413,7 +471,7 @@ void __stdcall WpMouseUp(_PARAMS *ptMsg)
 		sgfWpClose = FALSE;
 		sgnWpPressed = -1;
 		UIChangeState(20, 1, 0);
-		SoundInstCreateOrReuse(1730, NULL, 0, 0, 0);
+		SoundInstCreateOrReuse(2231, NULL, 0, 0, 0);
 		ptMsg->dwHandled = 1;
 		ptMsg->dwResult = 0;
 		StormSMsgBreakHandlerChain(ptMsg);
@@ -433,13 +491,32 @@ void __stdcall WpMouseDown(_PARAMS *ptMsg)
 	int nTab;
 	int nEntry;
 
-	if (nX > 320 || nY > 432)
+	if (UIRestartTestCursorOnMiniButtons())
+		return;
+	if (nX > gnScreenWidth / 2 || nY > gnScreenHeight - 49)
 	{
 		WpSendClose();
 		UIChangeState(20, 1, 1);
 		return;
 	}
-	if (nY <= 30)
+	nX -= gnUiPanelX;
+	nY += gnUiPanelY;
+	if (FogIsExpansion() && GameIsExpansion())
+	{
+		if (nY <= 30 && nX <= 320)
+		{
+			if (nX < 64)
+				nTab = 0;
+			else if (nX < 128)
+				nTab = 1;
+			else if (nX < 192)
+				nTab = 2;
+			else
+				nTab = (nX >= 256) + 3;
+			goto SetTab;
+		}
+	}
+	else if (nY <= 30 && nX <= 320)
 	{
 		if (nX < 80)
 			nTab = 0;
@@ -447,6 +524,7 @@ void __stdcall WpMouseDown(_PARAMS *ptMsg)
 			nTab = 1;
 		else
 			nTab = (nX >= 240) + 2;
+SetTab:
 		if (nTab != sgnWpTab)
 			SoundInstCreateOrReuse(6, NULL, 0, 0, 0);
 		WpSetTab(nTab);
@@ -468,6 +546,8 @@ void __stdcall WpMouseDown(_PARAMS *ptMsg)
 		if (nEntry != -1)
 			SoundInstCreateOrReuse(4, NULL, 0, 0, 0);
 	}
+	if ((int)(WORD)ptMsg->dwLParam > gnScreenWidth || (int)(ptMsg->dwLParam >> 16) > gnScreenHeight - 49)
+		return;
 	ptMsg->dwHandled = 1;
 	ptMsg->dwResult = 0;
 	StormSMsgBreakHandlerChain(ptMsg);

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\QUEST\\Quests.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\QUEST\\Quests.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 
@@ -10,10 +10,15 @@ void __fastcall QuestsClearInit(void)
 	sgbInit = 0;
 }
 
+void __fastcall UIQuestLogSetQuestUnitPending(DWORD dwArg);
+
 void __fastcall QuestsOnMessageByKind(SCMD_49 *ptCmd)
 {
 	switch (ptCmd->wKind)
 	{
+	case 36:
+		UIQuestLogSetQuestUnitPending(ptCmd->awArg[0]);
+		break;
 	case 2:
 		UINPCMenuOnQuestRowShowParty(ptCmd->awArg[0]);
 		break;
@@ -53,9 +58,9 @@ DWORD __stdcall QuestsIsInit(DWORD dwArg)
 
 DWORD __stdcall QuestsGetState(DWORD dwArg, int idx)
 {
-#line 97
+#line 101
 	D2ASSERT(sgbInit);
-#line 102
+#line 106
 	D2ASSERT(idx < QUEST_NUMCLASS);
 	return sgabQuestState[idx];
 }

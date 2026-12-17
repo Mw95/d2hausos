@@ -1,8 +1,9 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Direct3D\\Src\\d3dTextureCache.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Direct3D\\Src\\d3dTextureCache.cpp"
 #include "d3dCaches.h"
 #include "StormImports.h"
 #include "D2Direct3DImports.h"
 #include "D2Macros.h"
+#include "d3dMinMax.h"
 
 #define INVALID_HARDWARE_ADDRESS 0
 
@@ -43,25 +44,31 @@ static inline D3DTEXCACHEITEM *D3DTexFreePopFront(D3DCACHE *tCache)
 static inline void D3DTexUsedPushBack(D3DCACHE *tCache, D3DTEXCACHEITEM *ptItem)
 {
 	if (!tCache->pUsedHead)
+	{
 		tCache->pUsedHead = ptItem;
+		tCache->pUsedTail = ptItem;
+	}
 	else
 	{
 		((D3DTEXCACHEITEM *)tCache->pUsedTail)->ptNext = ptItem;
 		ptItem->ptPrev = (D3DTEXCACHEITEM *)tCache->pUsedTail;
+		tCache->pUsedTail = ptItem;
 	}
-	tCache->pUsedTail = ptItem;
 }
 
 static inline void D3DTexFreePushBack(D3DCACHE *tCache, D3DTEXCACHEITEM *ptItem)
 {
 	if (!tCache->pFreeHead)
+	{
 		tCache->pFreeHead = ptItem;
+		tCache->pFreeTail = ptItem;
+	}
 	else
 	{
 		((D3DTEXCACHEITEM *)tCache->pFreeTail)->ptNext = ptItem;
 		ptItem->ptPrev = (D3DTEXCACHEITEM *)tCache->pFreeTail;
+		tCache->pFreeTail = ptItem;
 	}
-	tCache->pFreeTail = ptItem;
 }
 
 static inline D3DTEXCACHEITEM *D3DTexListRemove(D3DCACHE *tCache, int nIndex)
@@ -122,8 +129,9 @@ DWORD __fastcall D3DTextureCacheInit(D3DCACHE *tCache, DWORD dwBase, DWORD dwLim
 
 	nItemBytes = gnTexelBytes * nWidth * nHeight;
 	tCache->nMaxNumItems = (int)(dwLimit - dwBase) / nItemBytes;
+	tCache->nMaxNumItems = D3DIntMin(1024, tCache->nMaxNumItems);
 	nArrayBytes = tCache->nMaxNumItems * sizeof(D3DTEXCACHEITEM);
-#line 47
+#line 55
 	tCache->tItems = D2ALLOC2(nArrayBytes);
 	memset(tCache->tItems, 0, nArrayBytes);
 	for (i = 0; i <= tCache->nMaxNumItems - 1; i++)
@@ -139,7 +147,7 @@ DWORD __fastcall D3DTextureCacheInit(D3DCACHE *tCache, DWORD dwBase, DWORD dwLim
 			if (ptItem->ptPrev)
 				ptItem->ptPrev->ptNext = NULL;
 			tCache->nMaxNumItems = i;
-#line 82
+#line 90
 			D2ASSERT(tCache->nMaxNumItems);
 			break;
 		}
@@ -157,26 +165,26 @@ void __fastcall D3DTextureCacheFlush(D3DCACHE *tCache, BOOL fWhole)
 	D3DTEXCACHEITEM *ptItem;
 	int i;
 
-#line 105
+#line 113
 	D2ASSERT(tCache);
 	if (!tCache->tItems)
 	{
-#line 108
+#line 116
 		D2ASSERT(tCache->nNumItems == 0);
 		return;
 	}
-	for (i = 1; i < tCache->nMaxNumItems - 1; i++)
+	for (i = 0; i <= tCache->nMaxNumItems - 1; i++)
 	{
 		ptItem = (D3DTEXCACHEITEM *)tCache->tItems + i;
-		if (ptItem->lpddsDeviceSurface)
-		{
-			ptItem->lpddsDeviceSurface->lpVtbl->field_08(ptItem->lpddsDeviceSurface);
-			ptItem->lpddsDeviceSurface = NULL;
-		}
 		if (ptItem->lptexDevice)
 		{
 			ptItem->lptexDevice->lpVtbl->field_08(ptItem->lptexDevice);
 			ptItem->lptexDevice = NULL;
+		}
+		if (ptItem->lpddsDeviceSurface)
+		{
+			ptItem->lpddsDeviceSurface->lpVtbl->field_08(ptItem->lpddsDeviceSurface);
+			ptItem->lpddsDeviceSurface = NULL;
 		}
 	}
 	if (fWhole)
@@ -186,7 +194,7 @@ void __fastcall D3DTextureCacheFlush(D3DCACHE *tCache, BOOL fWhole)
 	}
 	if (tCache->tItems)
 	{
-#line 141
+#line 148
 		D2FREE2(tCache->tItems);
 		tCache->tItems = NULL;
 	}
@@ -200,9 +208,9 @@ static inline int D3DTexCacheTake(D3DCACHE *tCache)
 	if (tCache->nNumItems == tCache->nMaxNumItems)
 		return 0;
 	tTempItem = D3DTexFreePopFront(tCache);
-#line 208
+#line 215
 	D2ASSERT(tTempItem);
-#line 209
+#line 216
 	D2ASSERT(tTempItem->nIndex < tCache->nMaxNumItems);
 	D3DTexUsedPushBack(tCache, tTempItem);
 	tCache->nNumItems++;
@@ -228,11 +236,11 @@ void __fastcall D3DTextureCacheTouch(D3DCACHE *tCache, int nIndex)
 
 	if (tCache->nNumItems <= 1)
 		return;
-#line 238
+#line 245
 	D2ASSERT(nIndex!= INVALID_HARDWARE_ADDRESS);
-#line 239
+#line 246
 	D2ASSERT(nIndex <= tCache->nMaxNumItems);
-#line 241
+#line 248
 	D2ASSERT(nIndex >= 1);
 	ptItem = D3DTexListRemove(tCache, nIndex - 1);
 	D3DTexUsedPushBack(tCache, ptItem);

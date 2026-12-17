@@ -46,13 +46,14 @@ struct CHARSTATSTXT
 	BYTE dex;
 	BYTE Int;
 	BYTE vit;
+	BYTE stamina;
 	BYTE hpadd;
 	BYTE PercentStr;
 	BYTE PercentInt;
 	BYTE PercentDex;
 	BYTE PercentVit;
 	BYTE ManaRegen;
-	BYTE unobserved_3a[2];
+	BYTE unobserved_3b[1];
 	int ToHitFactor;
 	BYTE WalkVelocity;
 	BYTE RunVelocity;
@@ -110,12 +111,11 @@ struct CHARSTATSTXT
 };
 typedef struct CHARSTATSTXT CHARSTATSTXT, *PTCHARSTATSTXT;
 
-#define NUM_PLAYERCLASS 5
+#define NUM_PLAYERCLASS 7
 
 struct CHARTEMPLATETXT
 {
 	char Name[30];
-	char Class[4];
 	BYTE nClassId;
 	BYTE level;
 	BYTE act;
@@ -129,7 +129,7 @@ struct CHARTEMPLATETXT
 	BYTE Velocity;
 	BYTE AttackRate;
 	BYTE OtherRate;
-	BYTE unobserved_2f[1];
+	BYTE unobserved_2b[1];
 	int RightSkill;
 	int Skill[9];
 	int SkillLevel[9];
@@ -199,12 +199,16 @@ typedef struct CHARTEMPLATETXT CHARTEMPLATETXT, *PTCHARTEMPLATETXT;
 struct SKILLSTXT
 {
 	DWORD dwSkillId;
-	char skill[31];
-	char charclass[31];
-	BYTE unobserved_42[2];
+	char skill[16];
+	BYTE charclass;
+	BYTE unobserved_15[3];
+	int monster;
+	int enhanceable;
+	int cost_mult;
+	int cost_add;
 	int ClassReq;
 	BYTE AttackRank;
-	BYTE unobserved_49[3];
+	BYTE unobserved_2d[3];
 	DWORD itemclass[6];
 	char anim[8];
 	char monanim[8];
@@ -213,10 +217,11 @@ struct SKILLSTXT
 	BYTE seqnum;
 	BYTE Durability;
 	BYTE Shiver;
-	BYTE unobserved_7f[1];
+	BYTE unobserved_63[1];
 	int UseAttackRate;
 	BYTE LineOfSight;
-	BYTE unobserved_85[3];
+	BYTE unobserved_69[3];
+	int itemeffect;
 	int TargetableOnly;
 	int SearchEnemyXY;
 	int SearchMonsterNear;
@@ -225,7 +230,7 @@ struct SKILLSTXT
 	BYTE TargetPet;
 	BYTE TargetAlly;
 	char range[8];
-	BYTE unobserved_a6[2];
+	BYTE unobserved_8e[2];
 	int dwRangeType;
 	int AttackNoMana;
 	BYTE reqlevel;
@@ -233,51 +238,58 @@ struct SKILLSTXT
 	BYTE reqdex;
 	BYTE reqint;
 	BYTE reqvit;
-	char reqskill1[31];
-	char reqskill2[31];
-	char reqskill3[31];
-	BYTE unobserved_112[2];
+	BYTE unobserved_9d[3];
+	int reqskill1;
+	int reqskill2;
+	int reqskill3;
+	int caster_state;
+	int victim_state;
+	BYTE isaura;
+	BYTE unobserved_b5[3];
 	struct SKILLSTXT *ptReqSkill1;
 	struct SKILLSTXT *ptReqSkill2;
 	struct SKILLSTXT *ptReqSkill3;
 	int state1;
 	int state2;
 	int state3;
+	int Delay;
 	BYTE skillpage;
 	BYTE skillrow;
 	BYTE skillcolumn;
 	BYTE iconcel;
 	BYTE leftskl;
-	BYTE unobserved_131[3];
+	BYTE unobserved_d9[3];
 	int manashift;
 	int mana;
 	int lvlmana;
 	BYTE Interrupt;
 	BYTE InTown;
 	BYTE Periodic;
+	BYTE Finishing;
 	BYTE Passive;
+	BYTE unobserved_ed[3];
 	int Param[6];
 	int InGame;
 	int Open;
 	int Beta;
 	int dwNeedsShield;
 	int dwNotBow;
-	BYTE unobserved_170[4];
+	BYTE unobserved_11c[4];
 	int ToHit;
 	int LevToHit;
 	BYTE HitShift;
 	BYTE SrcDam;
-	BYTE unobserved_17e[2];
+	BYTE unobserved_12a[2];
 	int MinDam;
 	int MaxDam;
-	int LevDam;
+	int LevDam[3];
 	BYTE EType;
-	BYTE unobserved_18d[3];
+	BYTE unobserved_141[3];
 	int EMin;
 	int EMax;
-	int ELev;
+	int ELev[3];
 	int ELen;
-	int ELevLen;
+	int ELevLen[3];
 };
 typedef struct SKILLSTXT SKILLSTXT, *PTSKILLSTXT;
 
@@ -288,6 +300,8 @@ struct EXPERIENCETXT
 	int Necromancer;
 	int Paladin;
 	int Barbarian;
+	int Druid;
+	int Assassin;
 };
 typedef struct EXPERIENCETXT EXPERIENCETXT, *PTEXPERIENCETXT;
 
@@ -301,6 +315,11 @@ struct DIFFICULTYLEVELSTXT
 	int MonsterFreezeDivisor;
 	int MonsterColdDivisor;
 	int AiCurseDivisor;
+	int UltraCodeOddsNormal;
+	int UltraCodeOddsGood;
+	int LifeStealDivisor;
+	int ManaStealDivisor;
+	int ExtraUniqueMonsters;
 };
 typedef struct DIFFICULTYLEVELSTXT DIFFICULTYLEVELSTXT, *PTDIFFICULTYLEVELSTXT;
 
@@ -361,6 +380,7 @@ typedef struct MONITEMPERCENTTXT MONITEMPERCENTTXT, *PTMONITEMPERCENTTXT;
 
 struct LVLWARPTXT
 {
+	int Id;
 	int SelectX;
 	int SelectY;
 	int SelectDX;
@@ -370,6 +390,9 @@ struct LVLWARPTXT
 	int OffsetX;
 	int OffsetY;
 	int LitVersion;
+	int Tiles;
+	char Direction[2];
+	BYTE unobserved_2e[2];
 };
 typedef struct LVLWARPTXT LVLWARPTXT, *PTLVLWARPTXT;
 
@@ -397,15 +420,31 @@ struct ITEMRATIOTXT
 	int HiQualityDivisor;
 	int Normal;
 	int NormalDivisor;
+	WORD Version;
+	BYTE Uber;
+	BYTE Class_Specific;
 };
 typedef struct ITEMRATIOTXT ITEMRATIOTXT, *PTITEMRATIOTXT;
 
 struct ITEMSTATCOSTTXT
 {
+	BYTE damagerelated;
+	BYTE itemspecific;
+	BYTE unobserved_2[2];
 	int divide;
 	int multiply;
 	int add;
-	int ItemSpecific;
+	BYTE valshift;
+	BYTE save_bits;
+	BYTE unobserved_12[2];
+	int save_add;
+	int target_stat;
+	BYTE percent;
+	BYTE perlevel;
+	BYTE perlevelshift;
+	BYTE bytime;
+	BYTE encode;
+	BYTE unobserved_21[3];
 };
 typedef struct ITEMSTATCOSTTXT ITEMSTATCOSTTXT, *PTITEMSTATCOSTTXT;
 
@@ -428,7 +467,6 @@ typedef struct SHRINESTXT SHRINESTXT, *PTSHRINESTXT;
 
 struct ITEMMODTXT
 {
-	char code[8];
 	int nModOffset;
 	int param;
 	int min;
@@ -438,10 +476,6 @@ typedef struct ITEMMODTXT ITEMMODTXT, *PTITEMMODTXT;
 
 struct ITEMSTXT
 {
-	BYTE completed;
-	BYTE bodyloc1;
-	BYTE bodyloc2;
-	BYTE throwable;
 	BYTE rarity;
 	BYTE level;
 	BYTE mindam;
@@ -453,7 +487,7 @@ struct ITEMSTXT
 	BYTE rangeadder;
 	BYTE strbonus;
 	BYTE dexbonus;
-	BYTE replenish;
+	BYTE unobserved_b[1];
 	int minac;
 	int maxac;
 	BYTE reqstr;
@@ -481,13 +515,13 @@ struct ITEMSTXT
 	BYTE quest;
 	BYTE transparent;
 	BYTE transtbl;
-	BYTE special;
+	BYTE unobserved_2d[1];
 	BYTE lightradius;
 	BYTE belt;
 	BYTE autobelt;
 	BYTE stackable;
 	BYTE spawnable;
-	BYTE quivered;
+	BYTE unobserved_33[1];
 	WORD missiletype;
 	BYTE spellicon;
 	BYTE durwarning;
@@ -499,18 +533,26 @@ struct ITEMSTXT
 	BYTE TMogMax;
 	BYTE bHitClass;
 	BYTE bOneOrTwoHanded;
+	BYTE gemapplytype;
+	BYTE levelreq;
+	BYTE unobserved_42[2];
+	DWORD normcode;
+	DWORD ultracode;
+	BYTE magic_lvl;
+	BYTE unobserved_4d[3];
+	int auto_prefix;
+	int gamble_cost;
 	WORD version;
 	BYTE Transform;
 	BYTE InvTrans;
 	BYTE compactsave;
-	BYTE weapongroupenum;
-	BYTE weaponspeedenum;
-	BYTE bWeaponGroup;
+	BYTE unobserved_5d[3];
 	int speed;
 	int bitfield1;
 	int cost;
 	int minstack;
 	int maxstack;
+	int spawnstack;
 	int spelloffset;
 	int gemoffset;
 	DWORD code;
@@ -525,18 +567,20 @@ struct ITEMSTXT
 	char flippyfile[32];
 	char invfile[32];
 	char uniqueinvfile[32];
+	char setinvfile[32];
 	DWORD BetterGem;
 	BYTE SkipName;
+	BYTE Nameable;
 	BYTE Min[17];
 	BYTE Max[17];
 	BYTE MagicMin[17];
 	BYTE MagicMax[17];
 	BYTE MagicLvl[17];
-	BYTE unobserved_20a[2];
+	BYTE unobserved_243[1];
 	DWORD NightmareUpgrade;
 	DWORD HellUpgrade;
 	BYTE PermStoreItem;
-	BYTE unobserved_215[3];
+	BYTE unobserved_24d[3];
 };
 typedef struct ITEMSTXT ITEMSTXT, *PTITEMSTXT;
 
@@ -565,7 +609,9 @@ typedef struct QUALITYITEMSTXT QUALITYITEMSTXT, *PTQUALITYITEMSTXT;
 struct GEMSTXT
 {
 	char name[32];
-	DWORD code;
+	char letter[6];
+	BYTE unobserved_26[2];
+	int code;
 	WORD wCodeString;
 	BYTE nummods;
 	BYTE transform;
@@ -577,9 +623,8 @@ typedef struct GEMSTXT GEMSTXT, *PTGEMSTXT;
 
 struct BOOKSTXT
 {
-	BYTE completed;
 	BYTE spellicon;
-	BYTE unobserved_2[2];
+	BYTE unobserved_1[3];
 	int spelloffset;
 	int skillscrolloffset;
 	int skillbookoffset;
@@ -628,7 +673,7 @@ struct UNIQUENAMETXT
 	char Name[60];
 	WORD wszName[60];
 	BYTE MonType[36];
-	BYTE unobserved_d8[374];
+	BYTE unobserved_d8[540];
 };
 typedef struct UNIQUENAMETXT UNIQUENAMETXT, *PTUNIQUENAMETXT;
 
@@ -760,7 +805,7 @@ struct OVERLAYTXT
 };
 typedef struct OVERLAYTXT OVERLAYTXT, *PTOVERLAYTXT;
 
-#define NUM_OVERLAY_CLASSES 190
+#define NUM_OVERLAY_CLASSES 293
 
 struct LVLPRESTTXT
 {
@@ -833,9 +878,16 @@ typedef struct AUTOMAPSUB AUTOMAPSUB, *PTAUTOMAPSUB;
 
 struct TREASURECLASSTXT
 {
-	BYTE NumCodes;
-	BYTE unobserved_1[3];
-	DWORD Code[30];
+	char treasure_class[32];
+	int picks;
+	WORD magic;
+	WORD rare;
+	WORD set;
+	WORD unique;
+	WORD unobserved_2c[2];
+	int nodrop;
+	char item[10][64];
+	int prob[10];
 };
 typedef struct TREASURECLASSTXT TREASURECLASSTXT, *PTTREASURECLASSTXT;
 
@@ -849,10 +901,13 @@ struct SUPERUNIQUESTXT
 	int Mod3;
 	int MinGrp;
 	int MaxGrp;
+	int AutoPos;
+	int EClass;
+	int Stacks;
 };
 typedef struct SUPERUNIQUESTXT SUPERUNIQUESTXT, *PTSUPERUNIQUESTXT;
 
-#define NUM_MISSILE_CLASSES 385
+#define NUM_MISSILE_CLASSES 644
 struct MISSILESTXT
 {
 	BYTE Vel;
@@ -878,6 +933,7 @@ struct MISSILESTXT
 	BYTE SubStop;
 	BYTE CollideType;
 	BYTE Collision;
+	BYTE ClientCol;
 	BYTE CollideKill;
 	BYTE CollideFriend;
 	BYTE LastCollide;
@@ -889,14 +945,13 @@ struct MISSILESTXT
 	BYTE ToHit;
 	BYTE AlwaysExplode;
 	BYTE Explosion;
-	BYTE NeverDup;
+	BYTE CanSlow;
 	BYTE ReturnFire;
 	BYTE GetHit;
 	BYTE KnockBack;
 	BYTE Trans;
 	BYTE Qty;
 	BYTE Pierce;
-	BYTE unobserved_77[1];
 	int Param1;
 	int Param2;
 	BYTE Open;
@@ -909,19 +964,19 @@ struct MISSILESTXT
 	int SrcDamage;
 	int nMinDamage;
 	int nMaxDamage;
-	int LevDamage;
-	BYTE EType;
-	BYTE unobserved_a1[3];
+	int LevDam[3];
+	int EType;
 	int EMin;
 	int EMax;
-	int ELevel;
+	int ELev[3];
 	int ELen;
-	int ELevelLen;
+	int ELevLen[3];
 	BYTE unobserved_b8[4];
 	int HitClass;
 	BYTE NumDirections;
+	BYTE AnimSpeed;
 	BYTE LocalBlood;
-	BYTE unobserved_c2[2];
+	BYTE unobserved_db[1];
 };
 typedef struct MISSILESTXT MISSILESTXT, *PTMISSILESTXT;
 
@@ -971,27 +1026,23 @@ struct MAGICAFFIXTXT
 	char name[32];
 	WORD wNameString;
 	WORD version;
-	BYTE nummods;
-	BYTE unobserved_25[3];
 	ITEMMODTXT mod[3];
 	BYTE spawnable;
-	BYTE transform;
+	BYTE unobserved_55[1];
 	BYTE transformcolor;
-	BYTE unobserved_73[1];
+	BYTE unobserved_57[1];
 	int level;
 	int group;
-	BYTE Armor;
-	BYTE Shield;
-	BYTE Weapon;
-	BYTE Scepter;
-	BYTE Wand;
-	BYTE Staff;
-	BYTE Bow;
-	BYTE Boots;
-	BYTE Gloves;
-	BYTE Belt;
-	BYTE Ring;
-	BYTE Amulet;
+	int maxlevel;
+	BYTE rare;
+	BYTE levelreq;
+	BYTE classspecific;
+	BYTE Class;
+	BYTE classlevelreq;
+	BYTE itype[7];
+	BYTE etype[5];
+	BYTE frequency;
+	BYTE unobserved_76[2];
 	int divide;
 	int multiply;
 	int add;
@@ -1000,28 +1051,13 @@ typedef struct MAGICAFFIXTXT MAGICAFFIXTXT, *PTMAGICAFFIXTXT;
 
 struct RAREAFFIXTXT
 {
-	BYTE Armor;
-	BYTE Helm;
-	BYTE Shield;
-	BYTE Sword;
-	BYTE Axe;
-	BYTE Mace;
-	BYTE Spear;
-	BYTE Scepter;
-	BYTE Wand;
-	BYTE Staff;
-	BYTE Bow;
-	BYTE Boots;
-	BYTE Gloves;
-	BYTE Belt;
-	BYTE Ring;
-	BYTE Amulet;
-	int add;
-	int multiply;
-	int divide;
-	char name[32];
+	BYTE unobserved_0[12];
 	WORD wNameString;
-	BYTE unobserved_3e[2];
+	WORD version;
+	BYTE itype[7];
+	BYTE etype[4];
+	char name[32];
+	BYTE unobserved_3b[1];
 };
 typedef struct RAREAFFIXTXT RAREAFFIXTXT, *PTRAREAFFIXTXT;
 
@@ -1035,61 +1071,51 @@ struct UNIQUEITEMSTXT
 	BYTE transform;
 	BYTE invtransform;
 	BYTE transformcolor;
-	BYTE nummods;
-	BYTE unobserved_2d[3];
 	int level;
+	BYTE levelreq;
+	BYTE unobserved_31[3];
+	int cost_mult;
+	int cost_add;
+	BYTE completed;
+	BYTE unobserved_3d[3];
+	int rarity;
 	ITEMMODTXT itemmod[10];
 };
 typedef struct UNIQUEITEMSTXT UNIQUEITEMSTXT, *PTUNIQUEITEMSTXT;
+
+struct SETITEMINFO
+{
+	DWORD item;
+	WORD wItemSuffixString;
+	BYTE unobserved_6[2];
+	int rarity;
+	BYTE lvlreq;
+	BYTE unobserved_d[3];
+	int cost_mult;
+	int cost_add;
+	BYTE add;
+	char itemsuffix[32];
+	BYTE unobserved_39[3];
+};
 
 struct SETITEMSTXT
 {
 	char name[96];
 	WORD version;
 	WORD wNameString;
-	char prefix[32];
-	WORD wPrefixString;
 	BYTE numitems;
-	BYTE numproperties;
+	BYTE unobserved_65[32];
 	BYTE transform;
 	BYTE transformcolor;
-	BYTE unobserved_8a[2];
+	BYTE unobserved_87[1];
 	int level;
-	DWORD item1;
-	WORD wItem1SuffixString;
-	char item1suffix[32];
-	BYTE unobserved_b2[2];
-	DWORD item2;
-	WORD wItem2SuffixString;
-	char item2suffix[32];
-	BYTE unobserved_da[2];
-	DWORD item3;
-	WORD wItem3SuffixString;
-	char item3suffix[32];
-	BYTE unobserved_102[2];
-	DWORD item4;
-	WORD wItem4SuffixString;
-	char item4suffix[32];
-	BYTE unobserved_12a[2];
-	DWORD item5;
-	WORD wItem5SuffixString;
-	char item5suffix[32];
-	BYTE unobserved_152[2];
-	DWORD item6;
-	WORD wItem6SuffixString;
-	char item6suffix[32];
-	BYTE unobserved_17a[2];
-	ITEMMODTXT propertymod[25];
+	SETITEMINFO items[6];
+	ITEMMODTXT itemmod[6][7];
+	ITEMMODTXT pmod[4];
+	ITEMMODTXT fmod[6];
 };
 typedef struct SETITEMSTXT SETITEMSTXT, *PTSETITEMSTXT;
 
-struct SETITEMINFO
-{
-	DWORD item;
-	WORD wItemSuffixString;
-	char itemsuffix[32];
-	BYTE unobserved_26[2];
-};
 typedef struct SETITEMINFO SETITEMINFO, *PTSETITEMINFO;
 
 #define NUM_LEVEL_IDS 109

@@ -410,11 +410,8 @@ DWORD __stdcall SStrLen(const char *pszString);
 DWORD __stdcall SStrHash(const char *pszString, DWORD dwFlags, DWORD dwSeed);
 DWORD __stdcall SStrAppend(char *pszDest, const char *pszSource, DWORD dwMaxLength);
 int __cdecl SStrPrintf(char *pszDest, DWORD dwMaxLength, const char *pszFormat, ...);
-int __cdecl SStrVPrintf(char *pszDest, DWORD dwMaxLength, const char *pszFormat, va_list pArgs);
-unsigned __int64 __stdcall SStrHash64(const char *pszString, DWORD dwFlags, unsigned __int64 qwSeed);
 void __stdcall SStrUpper(char *pszString);
 void __stdcall SStrLower(char *pszString);
-float __stdcall SStrToFloat(const char *pszString);
 
 #define SCODE_PREFIX		262144
 #define SCODE_ALTERNATE		67108864

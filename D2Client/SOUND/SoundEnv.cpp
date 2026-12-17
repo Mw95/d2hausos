@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\Sound\\SoundEnv.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\Sound\\SoundEnv.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 
@@ -33,19 +33,11 @@ void __fastcall SoundEnvReset(void)
 	sgdwSoundEnv10145ee0 = 0;
 }
 
-static inline BYTE SoundEnvIsRaining(void)
-{
-	UNIT *hUnit;
-
-	hUnit = UnitGetPlayer();
-#line 50
-	D2ASSERT(hUnit);
-	return D2CommonLvlTblsGetRain(D2CommonDungeonRoomGetLevelId(D2CommonUnitGetPathRoom(hUnit)));
-}
+BOOL __fastcall EnvTestLevelHasRain(void);
 
 static inline float SoundEnvGetRainStrength(void)
 {
-	if (!SoundEnvIsRaining())
+	if (!EnvTestLevelHasRain())
 		return 0.0f;
 	return EnvGetRainStrength();
 }
@@ -57,11 +49,11 @@ static inline void SoundEnvHoldMaterial(int nMaterial)
 
 	if (!nMaterial)
 		return;
-	nSound = nMaterial * 4 + 2125;
+	nSound = nMaterial * 4 + 2716;
 	for (i = 0; i < 3; i++)
 	{
-		SoundHdrChangeRefCount(nSound + i * 40, 1);
-		SoundHdrChangeRefCount(nSound + i * 40 + 20, 1);
+		SoundHdrChangeRefCount(nSound + i * 48, 1);
+		SoundHdrChangeRefCount(nSound + i * 48 + 24, 1);
 	}
 }
 
@@ -112,8 +104,8 @@ void __fastcall SoundEnvUpdate(DWORD dwTick)
 			dwSound = ptEnviron->dwDayAmbience;
 		}
 	}
-	dwRainSound = SoundEnvIsRaining() ? 57 : 0;
-	if (SoundEnvIsRaining() && EnvGetRainStrength() != 0.0f)
+	dwRainSound = EnvTestLevelHasRain() ? 64 : 0;
+	if (EnvTestLevelHasRain() && EnvGetRainStrength() != 0.0f)
 		nRain = (int)(__int64)(SoundEnvGetRainStrength() * 255.0f);
 
 	if (dwSound != sgdwSoundEnv10145edc)
@@ -212,7 +204,7 @@ void __fastcall SoundEnvUpdate(DWORD dwTick)
 	{
 		nGroup = ptEnviron->nMaterial1;
 		nGroup2 = ptEnviron->nMaterial2;
-		for (nSound = 2129; nSound < 2244; nSound += 4)
+		for (nSound = 2720; nSound < 2877; nSound += 4)
 			SoundHdrClearRefCount(nSound);
 		SoundEnvHoldMaterial(nGroup);
 		SoundEnvHoldMaterial(nGroup2);

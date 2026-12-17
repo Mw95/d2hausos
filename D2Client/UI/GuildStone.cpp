@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\UI\\GuildStone.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\UI\\GuildStone.cpp"
 #include "../D2Client.h"
 #include "../D2Macros.h"
 #include "D2Lang.imports.h"
@@ -243,7 +243,7 @@ void __fastcall UIGuildStoneDrawPanel(void)
 			{ DWORD dwLines;
 				D2LangUnicodetoUnicode(wszText, pszText, 512);
 				D2WinFontSet(sgdwGuildStoneFont4);
-				ptLine = UITextCreateLines((const WCHAR *)wszText, &dwLines, 260);
+				ptLine = (TEXTLINE *)D2WinFontBreakText((const WCHAR *)wszText, &dwLines, 260);
 				if (ptLine)
 				{
 					nY = 232;
@@ -703,7 +703,7 @@ void __stdcall UIGuildStoneOnMouseDown(_PARAMS *ptMsg)
 		fLeader = sgfGuildStoneLeader;
 		if (nX > 270 && nX < 310 && nY > 384 && nY < 424)
 			sgdwGuildStone1013d888 = 1;
-		else if (nX > 213 && nX < 290 && nY > 166 && nY < 183)
+		else if (nX > 213 && nX < 290 && nY > gnScreenHeight - 314 && nY < gnScreenHeight - 297)
 			sgdwGuildStone1013d870 = 1;
 		else if (nX > 26 && nX < 300 && nY > 347 && nY < 369)
 			sgdwGuildStone1013d890 = 1;
@@ -852,7 +852,7 @@ void __stdcall UIGuildStoneOnMouseUp(_PARAMS *ptMsg)
 		}
 		UIGuildStoneFree();
 	}
-	else if (sgdwGuildStone1013d870 && nX > 213 && nX < 290 && nY > 166 && nY < 183)
+	else if (sgdwGuildStone1013d870 && nX > 213 && nX < 290 && nY > gnScreenHeight - 314 && nY < gnScreenHeight - 297)
 		UICreateNumberBox(5);
 	else if (sgdwGuildStone1013d890 && nX > 26 && nX < 300 && nY > 347 && nY < 369)
 	{

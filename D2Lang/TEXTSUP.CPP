@@ -17,41 +17,28 @@ int __fastcall Unicode::isLineBreak(const Unicode *pszStr, unsigned int nIndex)
 	unsigned short wChar;
 	const Unicode *pChar;
 
-	if (!nIndex)
-		return 1;
-	switch (StrGetUseLanguage())
+	if (nIndex)
 	{
-	case 6:
-	case 8:
-	case 9:
-		wChar = pszStr[nIndex];
-		if (wChar == 8230 || wChar == 12289 || wChar == 12290 || wChar == 65281 || wChar == 65292 || wChar == 65294 || wChar == 65311 || wChar == 65377 || wChar == 65380 || wChar >= 'a' && wChar <= 'z' || wChar >= 65345 && wChar <= 65370 || wChar >= 'A' && wChar <= 'Z' || wChar >= 65313 && wChar <= 65338 || wChar >= '0' && wChar <= '9' || wChar >= 65296 && wChar <= 65305)
-			return 0;
-		return 1;
+		if (StrGetUseLanguage() == LANGUAGE_JAPANESE)
+		{
+			wChar = pszStr[nIndex];
+			if (wChar == 8230 || wChar == 12289 || wChar == 12290 || wChar == 65281 || wChar == 65292 || wChar == 65294 || wChar == 65311 || wChar == 65377 || wChar == 65380 || wChar >= 'a' && wChar <= 'z' || wChar >= 65345 && wChar <= 65370 || wChar >= 'A' && wChar <= 'Z' || wChar >= 65313 && wChar <= 65338 || wChar >= '0' && wChar <= '9' || wChar >= 65296 && wChar <= 65305)
+				return 0;
+		}
+		else
+		{
+			pChar = pszStr + nIndex;
+			return !pszStr[nIndex].isWhitespace() && pChar[-1].isWhitespace();
+		}
 	}
-	pChar = pszStr + nIndex;
-	if (!pszStr[nIndex].isWhitespace() && pChar[-1].isWhitespace())
-		return 1;
-	return 0;
+	return 1;
 }
 Unicode * __fastcall Unicode::win2Unicode(Unicode *pszDst, const char *pszSrc, int nCount)
 {
-	int i = 0;
-	unsigned char bChar;
+	int i;
 
-	if (nCount > 0)
-	{
-		while (1)
-		{
-			bChar = pszSrc[i];
-			if (!bChar)
-				break;
-			pszDst[i].wUnit = bChar;
-			i++;
-			if (i >= nCount)
-				break;
-		}
-	}
+	for (i = 0; i < nCount && pszSrc[i]; i++)
+		pszDst[i] = (unsigned char)pszSrc[i];
 	if (pszSrc[i])
 		pszDst[i - 1].wUnit = 0;
 	else
@@ -102,68 +89,137 @@ Unicode::Direction Unicode::directionality(void)
 	return DIRECTION_F2;
 }
 
-static unsigned short sgwCollateWeight[256] =
+static __inline BOOL UnicodeEndsWithAny(const Unicode *pszString, const char *pszSet)
 {
-	0, 1, 2, 3, 4, 5, 6, 7,
-	8, 9, 10, 11, 12, 13, 14, 15,
-	16, 17, 18, 19, 20, 21, 22, 23,
-	24, 25, 26, 27, 28, 29, 30, 31,
-	32, 33, 34, 35, 36, 37, 38, 39,
-	40, 41, 42, 43, 44, 45, 46, 47,
-	48, 49, 50, 51, 52, 53, 54, 55,
-	56, 57, 58, 59, 60, 61, 62, 63,
-	64, 256, 257, 258, 259, 260, 261, 262,
-	263, 264, 265, 266, 267, 268, 269, 271,
-	272, 273, 274, 275, 276, 277, 278, 279,
-	280, 281, 282, 91, 92, 93, 94, 95,
-	96, 256, 257, 258, 259, 260, 261, 262,
-	263, 264, 265, 266, 267, 268, 269, 271,
-	272, 273, 274, 275, 276, 277, 278, 279,
-	280, 281, 282, 123, 124, 125, 126, 127,
-	128, 129, 130, 131, 132, 133, 134, 135,
-	136, 137, 275, 139, 288, 141, 142, 143,
-	144, 145, 146, 147, 148, 149, 150, 151,
-	152, 153, 275, 155, 288, 157, 158, 281,
-	160, 161, 162, 163, 164, 165, 166, 167,
-	168, 169, 170, 171, 172, 173, 174, 175,
-	176, 177, 178, 179, 180, 181, 182, 183,
-	184, 185, 186, 187, 188, 189, 190, 191,
-	256, 256, 256, 256, 286, 285, 283, 258,
-	260, 260, 260, 260, 264, 264, 264, 264,
-	289, 270, 271, 271, 271, 271, 287, 215,
-	284, 277, 277, 277, 277, 281, 290, 275,
-	256, 256, 256, 256, 286, 285, 283, 258,
-	260, 260, 260, 260, 264, 264, 264, 264,
-	289, 270, 271, 271, 271, 271, 287, 247,
-	284, 277, 277, 277, 277, 281, 290, 281
-};
-int __fastcall Unicode::strncoll(const Unicode *pszStr1, const Unicode *pszStr2, int nCount)
-{
-	const Unicode *pszCur1 = pszStr1;
-	const Unicode *pszCur2 = pszStr2;
-	int nDiff;
-	unsigned short wUnit1;
+	Unicode tSet[20];
+	int nSet;
+	int nLength;
+	int i;
 
-	if (pszCur1->wUnit)
+	Unicode::win2Unicode(tSet, pszSet, 20);
+	nSet = Unicode::strlen(tSet);
+	nLength = Unicode::strlen(pszString);
+	for (i = 0; i < nSet; i++)
 	{
-		while (1)
-		{
-			if (!pszCur2->wUnit || pszCur1 - pszStr1 >= nCount)
-				break;
-			wUnit1 = pszCur1->wUnit;
-			if (wUnit1 < 256 && pszCur2->wUnit < 256)
-				nDiff = sgwCollateWeight[wUnit1] - sgwCollateWeight[pszCur2->wUnit];
-			else
-				nDiff = wUnit1 - pszCur2->wUnit;
-			if (nDiff)
-				return nDiff;
-			pszCur1++;
-			pszCur2++;
-			if (!pszCur1->wUnit)
-				break;
-		}
+		if (pszString[nLength - 1] == tSet[i])
+			return TRUE;
 	}
-	if (pszCur1 - pszStr1 < nCount && pszCur1->wUnit != pszCur2->wUnit)
-		return pszCur1->wUnit ? 1 : -1;
-	return strnicmp(pszStr1, pszStr2, nCount);
+	return FALSE;
+}
+
+static __inline BOOL UnicodeStartsWithAny(const Unicode *pszString, const char *pszSet)
+{
+	Unicode tSet[20];
+	int nSet;
+	int i;
+
+	Unicode::win2Unicode(tSet, pszSet, 20);
+	nSet = Unicode::strlen(tSet);
+	for (i = 0; i < nSet; i++)
+	{
+		if (pszString[0] == tSet[i])
+			return TRUE;
+	}
+	return FALSE;
+}
+
+void __fastcall Unicode::Personalize(Unicode *pszDst, const Unicode *pszName, const Unicode *pszItem, int nMax, ELANGUAGE eLanguage)
+{
+	int nNameLength = strlen(pszName);
+	int nItemLength = strlen(pszItem);
+
+	if (nNameLength + nItemLength + 5 > nMax)
+	{
+		if (nItemLength < nMax)
+			strcpy(pszDst, pszItem);
+		return;
+	}
+
+	Unicode tText[10];
+	char szText[10];
+
+	switch (eLanguage)
+	{
+	case LANGUAGE_ENGLISH:
+	case LANGUAGE_ENGLISH_KOREAN:
+		strcpy(pszDst, pszName);
+		if (UnicodeEndsWithAny(pszName, "s"))
+			::strcpy(szText, "' ");
+		else
+			::strcpy(szText, "'s ");
+		win2Unicode(tText, szText, ::strlen(szText));
+		strcat(pszDst, tText);
+		strcat(pszDst, pszItem);
+		break;
+	case LANGUAGE_SPANISH:
+		strcpy(pszDst, pszItem);
+		::strcpy(szText, " de ");
+		win2Unicode(tText, szText, ::strlen(szText));
+		strcat(pszDst, tText);
+		strcat(pszDst, pszName);
+		break;
+	case LANGUAGE_GERMAN:
+		strcpy(pszDst, pszName);
+		if (UnicodeEndsWithAny(pszName, "sz"))
+			::strcpy(szText, "' ");
+		else
+			::strcpy(szText, "s ");
+		win2Unicode(tText, szText, ::strlen(szText));
+		strcat(pszDst, tText);
+		strcat(pszDst, pszItem);
+		break;
+	case LANGUAGE_FRENCH:
+		strcpy(pszDst, pszItem);
+		if (UnicodeStartsWithAny(pszName, "aeiou"))
+			::strcpy(szText, " d'");
+		else
+			::strcpy(szText, " de ");
+		win2Unicode(tText, szText, ::strlen(szText));
+		strcat(pszDst, tText);
+		strcat(pszDst, pszName);
+		break;
+	case LANGUAGE_ITALIAN:
+		strcpy(pszDst, pszItem);
+		::strcpy(szText, " di ");
+		win2Unicode(tText, szText, ::strlen(szText));
+		strcat(pszDst, tText);
+		strcat(pszDst, pszName);
+		break;
+	case LANGUAGE_POLISH:
+	{
+		Unicode tMark[2];
+		char szMark[2];
+
+		strcpy(pszDst, pszItem);
+		::strcpy(szMark, "(");
+		win2Unicode(tMark, szMark, 2);
+		strcat(pszDst, tMark);
+		strcat(pszDst, pszName);
+		::strcpy(szMark, ")");
+		win2Unicode(tMark, szMark, 2);
+		strcat(pszDst, tMark);
+		::strcpy(szMark, " ");
+		win2Unicode(tMark, szMark, 2);
+		strcat(pszDst, tMark);
+		break;
+	}
+	default:
+	{
+		Unicode tMark[2];
+		char szMark[2];
+
+		::strcpy(szMark, "(");
+		win2Unicode(tMark, szMark, 2);
+		strcpy(pszDst, tMark);
+		strcat(pszDst, pszName);
+		::strcpy(szMark, ")");
+		win2Unicode(tMark, szMark, 2);
+		strcat(pszDst, tMark);
+		::strcpy(szMark, " ");
+		win2Unicode(tMark, szMark, 2);
+		strcat(pszDst, tMark);
+		strcat(pszDst, pszItem);
+		break;
+	}
+	}
 }

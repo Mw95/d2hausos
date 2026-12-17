@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\GAME\\RosterPets.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\GAME\\RosterPets.cpp"
 #include "../D2Client.h"
 #include "D2Macros.h"
 
@@ -10,16 +10,14 @@ void __fastcall RosterPetsAddOrUpdateInfo(DWORD dwId, DWORD dwOwner, DWORD dwKin
 void __fastcall RosterPetsRemove(DWORD dwId);
 int __fastcall RosterPetsGetOwnerRelation(DWORD dwId);
 ROSTERPETARGS * __fastcall RosterPetsFindInfo(DWORD dwId);
-BOOL __fastcall RosterPetsTestHostile(UNIT *ptUnit, UNIT *ptOther);
+BOOL RosterPetsTestHostile(UNIT *ptUnit, UNIT *ptOther);
 DWORD __fastcall RosterPetsCalcKindCount(UNIT *ptUnit, DWORD dwKind);
-DWORD __fastcall RosterPetsFindFirstOfKind(UNIT *ptUnit, DWORD dwKind);
+DWORD __fastcall RosterPetsFindFirstOfKind(UNIT *ptUnit, DWORD dwKind, BOOL fAny);
 static ROSTERPET *RosterPetsFindPet(DWORD dwUnitId);
 BOOL __fastcall RosterPetsTestHasPet(UNIT *ptUnit);
 void __fastcall RosterPetsUpdateAllFlags(void);
 void __fastcall RosterPetsSetLifeAndWord(DWORD dwId, DWORD dwLife, WORD wLevelId);
 DWORD __fastcall RosterPetsGetLife(DWORD dwId);
-void __fastcall RosterPetsGetUnsetDwords(DWORD dwId, DWORD *pdwArg2, DWORD *pdwArg3);
-DWORD __fastcall RosterPetsGetWord(DWORD dwId);
 DWORD __fastcall RosterPetsGetClass(DWORD dwId);
 DWORD __fastcall RosterPetsGetOwnerId(DWORD dwId);
 DWORD __fastcall RosterPetsGetKind(DWORD dwId);
@@ -36,7 +34,7 @@ void __fastcall RosterPetsFreeAll(void)
 		do
 		{
 			ptNext = ptPet->ptNext;
-#line 46
+#line 47
 			D2FREE2(ptPet);
 			ptPet = ptNext;
 		}
@@ -45,45 +43,77 @@ void __fastcall RosterPetsFreeAll(void)
 	sgptRosterPets = NULL;
 }
 
-void __fastcall RosterPetsAddOrUpdate(DWORD dwId, DWORD dwOwner, DWORD dwKind, DWORD dwClass)
+static __inline void RosterPetsFreeOtherHireling(DWORD dwId)
+{
+	ROSTERPET *ptPet = sgptRosterPets;
+	ROSTERPET *ptPrev = NULL;
+
+	for (; ptPet; ptPet = ptPet->ptNext)
+	{
+		if (ptPet->nClassId == 7 && ptPet->dwUnitId != dwId)
+		{
+			if (ptPrev)
+				ptPrev->ptNext = ptPet->ptNext;
+			else
+				sgptRosterPets = ptPet->ptNext;
+#line 89
+			D2FREE2(ptPet);
+			return;
+		}
+		ptPrev = ptPet;
+	}
+}
+
+static __inline void RosterPetsSetRecord(DWORD dwId, DWORD dwOwner, DWORD dwKind, DWORD dwClass)
 {
 	ROSTERPET *ptPet;
 
+	if (dwKind == 7)
+		RosterPetsFreeOtherHireling(dwId);
 	for (ptPet = sgptRosterPets; ptPet; ptPet = ptPet->ptNext)
 		if (ptPet->dwUnitId == dwId)
 			break;
 	if (ptPet)
 	{
 		ptPet->dwOwnerId = dwOwner;
-		ptPet->dwKind = dwKind;
+		ptPet->nKind = (int)dwKind;
 		ptPet->nClassId = (int)dwClass;
+		ptPet->fGone = 0;
 		return;
 	}
-#line 89
+#line 122
 	ptPet = (ROSTERPET *)D2ALLOC2(sizeof(ROSTERPET));
 	memset(ptPet, 0, sizeof(ROSTERPET));
 	ptPet->dwUnitId = dwId;
 	ptPet->dwOwnerId = dwOwner;
-	ptPet->dwKind = dwKind;
+	ptPet->nKind = (int)dwKind;
 	ptPet->nClassId = (int)dwClass;
 	ptPet->dwLifePercent = 100;
 	ptPet->ptNext = sgptRosterPets;
 	sgptRosterPets = ptPet;
 }
 
+void __fastcall RosterPetsAddOrUpdate(DWORD dwId, DWORD dwOwner, DWORD dwKind, DWORD dwClass)
+{
+	RosterPetsSetRecord(dwId, dwOwner, dwKind, dwClass);
+}
+
 void __fastcall RosterPetsAddOrUpdateInfo(DWORD dwId, DWORD dwOwner, DWORD dwKind, DWORD dwClass, ROSTERPETARGS *ptArgs)
 {
 	ROSTERPET *ptPet;
 	MONUNIQUE100B4080 tUnique;
+	UNIT *ptUnit;
 
+	if (dwKind == 7)
+		RosterPetsFreeOtherHireling(dwId);
 	ptPet = RosterPetsFindPet(dwId);
-	RosterPetsAddOrUpdate(dwId, dwOwner, dwKind, dwClass);
+	RosterPetsSetRecord(dwId, dwOwner, dwKind, dwClass);
 	ptPet = RosterPetsFindPet(dwId);
-#line 113
+#line 149
 	D2ASSERT(ptPet);
 	ptPet->dwUnitId = dwId;
 	ptPet->dwOwnerId = dwOwner;
-	ptPet->dwKind = dwKind;
+	ptPet->nKind = (int)dwKind;
 	ptPet->tInfo.field_00 = ptArgs->field_00;
 	ptPet->tInfo.field_04 = ptArgs->field_04;
 	ptPet->tInfo.field_08 = ptArgs->field_08;
@@ -91,7 +121,13 @@ void __fastcall RosterPetsAddOrUpdateInfo(DWORD dwId, DWORD dwOwner, DWORD dwKin
 	{
 		tUnique.dwSeed = ptArgs->field_00;
 		tUnique.wNameString = (WORD)ptArgs->field_04;
-		MonsterApplyPetRecord(UnitGetFromId(dwId, UNIT_MONSTER), &tUnique);
+		ptUnit = UnitGetFromId(dwId, UNIT_MONSTER);
+		if (ptUnit)
+		{
+			MonsterApplyPetRecord(ptUnit, &tUnique);
+			UnitSetAlive(ptUnit);
+			D2CommonUnitSetMode(ptUnit, 1);
+		}
 	}
 }
 
@@ -104,11 +140,16 @@ void __fastcall RosterPetsRemove(DWORD dwId)
 	{
 		if (ptPet->dwUnitId == dwId)
 		{
+			if (ptPet->nKind == 7 && ptPet->dwOwnerId == UnitGetPlayer()->dwId)
+			{
+				ptPet->fGone = 1;
+				return;
+			}
 			if (ptPrev)
 				ptPrev->ptNext = ptPet->ptNext;
 			else
 				sgptRosterPets = ptPet->ptNext;
-#line 154
+#line 208
 			D2FREE2(ptPet);
 			return;
 		}
@@ -126,6 +167,8 @@ int __fastcall RosterPetsGetOwnerRelation(DWORD dwId)
 		if (ptPet->dwUnitId == dwId)
 			break;
 	if (ptPet) {
+		if (ptPet->nKind >= 17 && ptPet->nKind <= 18)
+			return 3;
 		dwPlayerId = UnitGetPlayer()->dwId;
 		if (ptPet->dwOwnerId == dwPlayerId)
 			return 1;
@@ -157,7 +200,7 @@ static ROSTERPET *RosterPetsFindPet(DWORD dwUnitId)
 	return NULL;
 }
 
-BOOL __fastcall RosterPetsTestHostile(UNIT *ptUnit, UNIT *ptOther)
+BOOL RosterPetsTestHostile(UNIT *ptUnit, UNIT *ptOther)
 {
 	ROSTERPET *ptPet;
 	DWORD dwId;
@@ -186,7 +229,7 @@ DWORD __fastcall RosterPetsCalcKindCount(UNIT *ptUnit, DWORD dwKind)
 	int nLevel;
 
 	for (ptPet = sgptRosterPets; ptPet; ptPet = ptPet->ptNext)
-		if (ptPet->dwKind == dwKind && ptPet->dwOwnerId == dwOwner)
+		if (ptPet->nKind == (int)dwKind && ptPet->dwOwnerId == dwOwner)
 			nCount++;
 	switch (dwKind)
 	{
@@ -199,6 +242,18 @@ DWORD __fastcall RosterPetsCalcKindCount(UNIT *ptUnit, DWORD dwKind)
 	case 6:
 		dwSkill = 95;
 		break;
+	case 10:
+		dwSkill = 221;
+		break;
+	case 11:
+		dwSkill = 227;
+		break;
+	case 12:
+		dwSkill = 237;
+		break;
+	case 15:
+		dwSkill = 247;
+		break;
 	default:
 		return (DWORD)nCount;
 	}
@@ -208,13 +263,16 @@ DWORD __fastcall RosterPetsCalcKindCount(UNIT *ptUnit, DWORD dwKind)
 	return (DWORD)nCount;
 }
 
-DWORD __fastcall RosterPetsFindFirstOfKind(UNIT *ptUnit, DWORD dwKind)
+DWORD __fastcall RosterPetsFindFirstOfKind(UNIT *ptUnit, DWORD dwKind, BOOL fAny)
 {
 	ROSTERPET *ptPet;
-	DWORD dwOwner = ptUnit->dwId;
+	DWORD dwOwner;
 
+	if (!ptUnit)
+		return 0xFFFFFFFF;
+	dwOwner = ptUnit->dwId;
 	for (ptPet = sgptRosterPets; ptPet; ptPet = ptPet->ptNext)
-		if (ptPet->dwKind == dwKind && ptPet->dwOwnerId == dwOwner)
+		if (ptPet->nKind == (int)dwKind && ptPet->dwOwnerId == dwOwner && (fAny || !ptPet->fGone))
 			return ptPet->dwUnitId;
 	return 0xFFFFFFFF;
 }
@@ -239,7 +297,7 @@ void __fastcall RosterPetsUpdateAllFlags(void)
 
 	for (; ptPet; ptPet = ptPet->ptNext)
 	{
-		if (ptPet->dwKind != 4)
+		if (ptPet->nKind != 4)
 			continue;
 		ptUnit = UnitGetFromId(ptPet->dwUnitId, UNIT_MONSTER);
 		if (!ptUnit)
@@ -256,6 +314,7 @@ void __fastcall RosterPetsUpdateAllFlags(void)
 void __fastcall RosterPetsSetLifeAndWord(DWORD dwId, DWORD dwLife, WORD wLevelId)
 {
 	ROSTERPET *ptPet;
+	UNIT *ptUnit;
 
 	for (ptPet = sgptRosterPets; ptPet; ptPet = ptPet->ptNext)
 		if (ptPet->dwUnitId == dwId)
@@ -264,6 +323,12 @@ void __fastcall RosterPetsSetLifeAndWord(DWORD dwId, DWORD dwLife, WORD wLevelId
 		return;
 	ptPet->dwLifePercent = dwLife;
 	ptPet->dwLevelId = wLevelId;
+	if (ptPet->nKind == 7)
+	{
+		ptUnit = UnitGetFromId(dwId, UNIT_MONSTER);
+		if (ptUnit)
+			D2CommonStatsUnitSetValue(ptUnit, 6, (int)(D2CommonStatsUnitCalcMaxHp(ptUnit) * dwLife) / 100);
+	}
 }
 
 DWORD __fastcall RosterPetsGetLife(DWORD dwId)
@@ -274,33 +339,6 @@ DWORD __fastcall RosterPetsGetLife(DWORD dwId)
 		if (ptPet->dwUnitId == dwId)
 			return ptPet->dwLifePercent;
 	return 0;
-}
-
-void __fastcall RosterPetsGetUnsetDwords(DWORD dwId, DWORD *pdwArg2, DWORD *pdwArg3)
-{
-	ROSTERPET *ptPet;
-
-	for (ptPet = sgptRosterPets; ptPet; ptPet = ptPet->ptNext)
-		if (ptPet->dwUnitId == dwId)
-			break;
-	if (ptPet)
-	{
-		*pdwArg2 = ptPet->field_14;
-		*pdwArg3 = ptPet->field_18;
-		return;
-	}
-	*pdwArg2 = 0;
-	*pdwArg3 = 0;
-}
-
-DWORD __fastcall RosterPetsGetWord(DWORD dwId)
-{
-	ROSTERPET *ptPet;
-
-	for (ptPet = sgptRosterPets; ptPet; ptPet = ptPet->ptNext)
-		if (ptPet->dwUnitId == dwId)
-			break;
-	return ptPet ? ptPet->dwLevelId : 0;
 }
 
 DWORD __fastcall RosterPetsGetClass(DWORD dwId)
@@ -330,7 +368,7 @@ DWORD __fastcall RosterPetsGetKind(DWORD dwId)
 	for (ptPet = sgptRosterPets; ptPet; ptPet = ptPet->ptNext)
 		if (ptPet->dwUnitId == dwId)
 			break;
-	return ptPet ? ptPet->dwKind : 0;
+	return ptPet ? ptPet->nKind : 0;
 }
 
 DWORD __fastcall RosterPetsTestHostileToPlayer(UNIT *ptUnit)
@@ -344,7 +382,7 @@ DWORD __fastcall RosterPetsTestHostileToPlayer(UNIT *ptUnit)
 			break;
 	dwOwner = ptPet ? ptPet->dwOwnerId : 0xFFFFFFFF;
 	dwControlId = UnitGetPlayer()->dwId;
-#line 473
+#line 574
 	D2ASSERT(dwControlId != INVALID_PLAYER_ID);
 	if (!(dwOwner == 0xFFFFFFFF)) {
 		return PlayerListGetFlagsMasked(dwOwner, dwControlId, 8); }

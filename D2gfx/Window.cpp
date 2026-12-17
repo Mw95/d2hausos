@@ -1,4 +1,5 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Gfx\\SRC\\Window.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Gfx\\SRC\\Window.cpp"
+#define WINVER 1280
 #include <stdio.h>
 #include <stdlib.h>
 #include "D2gfx.h"
@@ -36,8 +37,13 @@ static inline void WindowGetResolutionRect(int nResolution, RECT *ptRect)
 		ptRect->bottom = 480;
 		break;
 	case 1:
+	case 2:
 		ptRect->right = 800;
 		ptRect->bottom = 600;
+		break;
+	case 3:
+		ptRect->right = 1344;
+		ptRect->bottom = 700;
 		break;
 	default:
 		ptRect->right = 0;
@@ -45,6 +51,11 @@ static inline void WindowGetResolutionRect(int nResolution, RECT *ptRect)
 #line 103
 		D2FATAL((const char *)(INT_PTR)FogDataArraysSprintf(sgszMessage, "Unknown resolution %d", nResolution));
 	}
+}
+
+static inline int WindowMax(int nA, int nB)
+{
+	return nA > nB ? nA : nB;
 }
 
 BOOL __stdcall WindowCreate(DWORD dwWindowed, int nResolution)
@@ -88,8 +99,7 @@ BOOL __stdcall WindowCreate(DWORD dwWindowed, int nResolution)
 	nWidth = tRect.right - tRect.left;
 	nHeight = tRect.bottom - tRect.top;
 	sgnFrameHeight = nHeight - sgnFrameHeight;
-	nX = 0;
-	nY = 0;
+	nX = nY = 0;
 	if (gtGfxSystem.dwWindowed == 1)
 	{
 		GetClientRect(GetDesktopWindow(), &tDesktop);
@@ -104,8 +114,20 @@ BOOL __stdcall WindowCreate(DWORD dwWindowed, int nResolution)
 	{
 		nX = 0;
 		nY = 0;
-		nWidth = GetSystemMetrics(SM_CXSCREEN);
-		nHeight = GetSystemMetrics(SM_CYSCREEN);
+		nWidth = WindowMax(GetSystemMetrics(SM_CXSCREEN), 800);
+		nHeight = WindowMax(GetSystemMetrics(SM_CYSCREEN), 600);
+	}
+	if (GetSystemMetrics(SM_CXSCREEN) < 800)
+	{
+		DEVMODEA tMode;
+
+		memset(&tMode, 0, sizeof(tMode));
+		tMode.dmSize = sizeof(tMode);
+		tMode.dmBitsPerPel = 8;
+		tMode.dmPelsWidth = 800;
+		tMode.dmPelsHeight = 600;
+		tMode.dmFields = DM_BITSPERPEL | DM_PELSWIDTH | DM_PELSHEIGHT;
+		ChangeDisplaySettingsA(&tMode, 0);
 	}
 	gtGfxSystem.hWnd = CreateWindowExA(WS_EX_APPWINDOW | WS_EX_TOPMOST, sgszWindowClass, sgszWindowTitle, dwStyle, nX, nY, nWidth, nHeight, NULL, NULL, gtGfxSystem.hInstance, NULL);
 	if (!gtGfxSystem.hWnd)
@@ -154,7 +176,7 @@ BOOL __fastcall WindowDestroy(void)
 	BOOL fResult;
 
 	fResult = TRUE;
-#line 270
+#line 289
 	D2ASSERT(gpfnGraphics);
 	if (!sgfCursorShown)
 	{
@@ -170,6 +192,7 @@ BOOL __fastcall WindowDestroy(void)
 			fResult = FALSE;
 		gtGfxSystem.hWnd = NULL;
 	}
+	ChangeDisplaySettingsA(NULL, 0);
 	return fResult;
 }
 
@@ -182,7 +205,7 @@ BOOL __cdecl WindowUpdateMinimized(void)
 {
 	if (sgfMinimized != sgfMinimizeRequested && gtGfxSystem.hWnd)
 	{
-#line 321
+#line 343
 		D2ASSERT(gpfnGraphics);
 		if (sgfMinimizeRequested || !IsIconic(gtGfxSystem.hWnd))
 		{
@@ -218,7 +241,7 @@ HWND __fastcall WindowGetHandle(void)
 
 DWORD __stdcall WindowGetScreenSize(DWORD dwWidth, DWORD dwHeight)
 {
-#line 383
+#line 405
 	D2ASSERT(gpfnGraphics);
 	return gpfnGraphics->field_50(dwWidth, dwHeight);
 }
@@ -255,7 +278,7 @@ BOOL __fastcall WindowTestFullScreen(void)
 
 DWORD __stdcall WindowSetFullScreen(BOOL fFullScreen)
 {
-#line 431
+#line 453
 	D2ASSERT(gpfnGraphics);
 	gtGfxSystem.dwWindowed = fFullScreen == FALSE;
 	return gpfnGraphics->field_2c(fFullScreen, gtGfxSystem.dwWindowed);
@@ -269,7 +292,7 @@ DWORD __stdcall WindowSetResolution(int nResolution, BOOL fForce)
 	int nHeight;
 	DWORD dwResult;
 
-#line 445
+#line 467
 	D2ASSERT(gpfnGraphics);
 	if (!fForce && nResolution == gtGfxSystem.nResolution)
 		return TRUE;
@@ -292,12 +315,12 @@ DWORD __stdcall WindowSetResolution(int nResolution, BOOL fForce)
 
 DWORD __fastcall D2GfxNukeCaches(void)
 {
-	return gpfnGraphics->field_d0();
+	return gpfnGraphics->field_d4();
 }
 
 DWORD __fastcall D2GfxCutsceneCreateWindow(void)
 {
-#line 568
+#line 590
 	D2ASSERT(gpfnGraphics);
 	return gpfnGraphics->field_34();
 }
@@ -335,7 +358,7 @@ static BOOL WindowApplyMinimized(void)
 
 DWORD __stdcall D2GfxCutsceneCloseWindow(int nResolution)
 {
-#line 580
+#line 602
 	D2ASSERT(gpfnGraphics);
 	if (WindowApplyMinimized())
 		gtGfxSystem.nResolution = nResolution;
@@ -349,35 +372,35 @@ DWORD __stdcall D2GfxCutsceneCloseWindow(int nResolution)
 
 DWORD __stdcall WindowPlayCutscene(DWORD dwFileName, DWORD dwMode, DWORD dwTickProc)
 {
-#line 609
+#line 631
 	D2ASSERT(gpfnGraphics);
 	return gpfnGraphics->field_38(dwFileName, dwMode, dwTickProc);
 }
 
 DWORD __fastcall WindowIsCutscenePlaying(void)
 {
-#line 635
+#line 657
 	D2ASSERT(gpfnGraphics);
 	return gpfnGraphics->field_3c();
 }
 
 DWORD __stdcall WindowOpenSmack(DWORD dwFileName, DWORD dwVideo, DWORD dwOption)
 {
-#line 647
+#line 669
 	D2ASSERT(gpfnGraphics);
 	return gpfnGraphics->field_40(dwFileName, dwVideo, dwOption);
 }
 
 DWORD __stdcall WindowDrawSmackFrame(DWORD dwArg)
 {
-#line 659
+#line 681
 	D2ASSERT(gpfnGraphics);
 	return gpfnGraphics->field_44(dwArg);
 }
 
 DWORD __stdcall WindowCloseSmack(DWORD dwArg)
 {
-#line 671
+#line 693
 	D2ASSERT(gpfnGraphics);
 	return gpfnGraphics->field_48(dwArg);
 }

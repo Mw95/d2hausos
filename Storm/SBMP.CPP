@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\D2\\3rdParty\\STORM\\SOURCE\\SBMP.CPP"
+#define D2_THIS_FILE "D:\\D2\\3rdParty\\STORM\\SOURCE\\SBMP.CPP"
 #include "Storm.h"
 extern "C" void *__cdecl memset(void *, int, size_t);
 #pragma intrinsic(memset)

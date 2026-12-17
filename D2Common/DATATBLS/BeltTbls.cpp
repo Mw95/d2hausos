@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DATATBLS\\BeltTbls.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DATATBLS\\BeltTbls.cpp"
 #include "../D2Common.h"
 #include "D2Common.imports.h"
 #include "D2Macros.h"
@@ -7,7 +7,10 @@
 
 static PTBELTSTXT sgptBeltInitStats;
 
-PTBELTSTXT __fastcall BeltTblsLoad(HD2ARCHIVE hArchive)
+#define NUM_BELT_STATS 7
+#define NUM_GAME_RESOLUTIONS 2
+
+void __fastcall BeltTblsLoad(HD2ARCHIVE hArchive)
 {
 	EXCELCOLDESC tDesc[] =
 		{
@@ -78,9 +81,11 @@ PTBELTSTXT __fastcall BeltTblsLoad(HD2ARCHIVE hArchive)
 			{"box16bottom", EXCEL_TYPE_DWORD, 0, offsetof(BELTSTXT, box[15].bottom), NULL},
 			{"end", EXCEL_TYPE_END, 0, 0, NULL},
 	};
+	int nSize;
 
-	sgptBeltInitStats = (PTBELTSTXT)DataTblsAllocAndTokenize(hArchive, "belts", tDesc, NULL, sizeof(BELTSTXT));
-	return sgptBeltInitStats;
+	sgptBeltInitStats = (PTBELTSTXT)DataTblsAllocAndTokenize(hArchive, "belts", tDesc, &nSize, sizeof(BELTSTXT));
+#line 105
+	D2ASSERT(nSize / NUM_GAME_RESOLUTIONS == NUM_BELT_STATS);
 }
 
 void __fastcall BeltTblsFree(void)
@@ -90,28 +95,31 @@ void __fastcall BeltTblsFree(void)
 
 static __inline PTBELTSTXT BeltTblsGetStats(int nIndex)
 {
-#line 116
+	PTBELTSTXT ptStats;
+
+#line 120
 	D2ASSERT(sgptBeltInitStats);
-#line 117
+	ptStats = sgptBeltInitStats + nIndex;
+#line 121
 	D2ASSERT(sgptBeltInitStats + nIndex);
-	return sgptBeltInitStats + nIndex;
+	return ptStats;
 }
 
-void __stdcall BeltTblsGetBelt(int nIndex, BELTSTXT *ptBelt)
+void __stdcall BeltTblsGetBelt(int nIndex, int nResolution, BELTSTXT *ptBelt)
 {
-#line 126
+#line 130
 	D2ASSERT(sgptBeltInitStats + nIndex);
-	*ptBelt = sgptBeltInitStats[nIndex];
+	*ptBelt = sgptBeltInitStats[nResolution * NUM_BELT_STATS + nIndex];
 }
 
-void __stdcall BeltTblsGetBox(int nIndex, BELTBOXTXT *ptBox, int nBox)
+void __stdcall BeltTblsGetBox(int nIndex, int nResolution, BELTBOXTXT *ptBox, int nBox)
 {
 	PTBELTSTXT ptStats;
 	BELTBOXTXT *ptBoxStats;
 
-	ptStats = BeltTblsGetStats(nIndex);
+	ptStats = BeltTblsGetStats(nResolution * NUM_BELT_STATS + nIndex);
 	ptBoxStats = &ptStats->box[nBox];
-#line 138
+#line 142
 	D2ASSERT(ptBoxStats);
-	*ptBox = ptStats->box[nBox];
+	*ptBox = *ptBoxStats;
 }

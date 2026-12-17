@@ -13,6 +13,7 @@ struct Unicode
 	__declspec(dllimport) static Unicode * __fastcall strcpy(Unicode *pwszDest, const Unicode *pwszSrc);
 	__declspec(dllimport) static Unicode * __fastcall strcat(Unicode *pwszDest, const Unicode *pwszSrc);
 	__declspec(dllimport) static Unicode * __fastcall strncpy(Unicode *pwszDest, const Unicode *pwszSrc, int nCount);
+	__declspec(dllimport) static Unicode * __fastcall strncat(Unicode *pwszDest, const Unicode *pwszSrc, int nCount);
 	__declspec(dllimport) static Unicode * __fastcall toUnicode(Unicode *pwszDest, const char *pszSrc, int nCount);
 	__declspec(dllimport) static char * __fastcall unicode2Win(char *pszDest, const Unicode *pwszSrc, int nCount);
 	__declspec(dllimport) static Unicode * __fastcall win2Unicode(Unicode *pwszDest, const char *pszSrc, int nCount);

@@ -260,13 +260,13 @@ struct VTD3DDEVICEINFO
 	int nModes;
 };
 
-extern "C" DWORD __fastcall FogOrdinal10017(DWORD, DWORD, DWORD);
-extern "C" void *__fastcall FogOrdinal10020(void);
-extern "C" DWORD __cdecl FogOrdinal10026(...);
-#define FogErrorManagerInit(pszAppName, pfnCallback, pszExtra) \
-	FogOrdinal10017((DWORD)(pszAppName), (DWORD)(pfnCallback), (DWORD)(pszExtra))
-#define FogErrorManagerGetSysInfo() FogOrdinal10020()
-#define FogErrorManagerLog FogOrdinal10026
+extern "C" DWORD __fastcall FogOrdinal10019(DWORD, DWORD, DWORD, DWORD);
+extern "C" void *__fastcall FogOrdinal10022(void);
+extern "C" DWORD __cdecl FogOrdinal10029(...);
+#define FogErrorManagerInit(pszAppName, pfnCallback, pszExtra, fLog) \
+	FogOrdinal10019((DWORD)(pszAppName), (DWORD)(pfnCallback), (DWORD)(pszExtra), (DWORD)(fLog))
+#define FogErrorManagerGetSysInfo() FogOrdinal10022()
+#define FogErrorManagerLog FogOrdinal10029
 
 extern "C" HRESULT __stdcall DirectDrawEnumerateA(BOOL(__stdcall *pfnCallback)(GUID *, LPSTR, LPSTR, LPVOID), LPVOID pContext);
 extern "C" HRESULT __stdcall DirectDrawCreate(GUID *ptGuid, VTDDRAW **pptDDraw, void *pUnused);

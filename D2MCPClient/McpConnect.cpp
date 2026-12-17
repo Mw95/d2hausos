@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2MCPClient\\Src\\McpConnect.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2MCPClient\\Src\\McpConnect.cpp"
 #include "D2MCPClient.h"
 #include "D2Macros.h"
 
@@ -68,6 +68,16 @@ BOOL __cdecl D2MCPGetDeleteCharacterReply(void)
 void __stdcall D2MCPSetDeleteCharacterReply(BOOL f)
 {
 	gtMCP.fReply0A = f;
+}
+
+BOOL __cdecl D2MCPGetUpgradeCharacterReply(void)
+{
+	return gtMCP.fReply18;
+}
+
+void __stdcall D2MCPSetUpgradeCharacterReply(BOOL f)
+{
+	gtMCP.fReply18 = f;
 }
 
 void __stdcall D2MCPSetStatusReplyFirst(BOOL f)
@@ -195,17 +205,17 @@ void __stdcall D2MCPSetLastCharacterData(BYTE *pbMsg, DWORD dwLength)
 
 	if (sgpLastCharacterData)
 	{
-#line 520
+#line 537
 		D2FREE2(sgpLastCharacterData);
 		sgpLastCharacterData = NULL;
 	}
 	if (dwLength)
 	{
-#line 529
+#line 546
 		sgpLastCharacterData = (BYTE *)D2ALLOC2(dwLength);
 		memcpy(sgpLastCharacterData, pbMsg, dwLength);
 		pMcp = (D2MCPCHARLIST *)sgpLastCharacterData;
-#line 540
+#line 557
 		D2ASSERT(pMcp->maxCharsAllowed < 256);
 		D2ASSERT(pMcp->totalChars < 256);
 		D2ASSERT(pMcp->firstChar < 256);

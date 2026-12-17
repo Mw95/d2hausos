@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\CORE\\Lng.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\CORE\\Lng.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 

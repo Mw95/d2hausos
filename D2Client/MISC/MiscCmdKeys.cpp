@@ -3,6 +3,40 @@
 #define HelpMsgX(ptMsg)	((int)(WORD)(ptMsg)->dwLParam)
 #define HelpMsgY(ptMsg)	((int)((ptMsg)->dwLParam >> 16))
 
+static void __fastcall CmdOnCancel(void);
+static void __fastcall CmdOnAccept(void);
+static void __fastcall CmdOnDefault(void);
+static void __stdcall CmdAssignOnMouseDown(_PARAMS *ptMsg);
+static void __stdcall CmdAssignOnKeyDown(_PARAMS *ptMsg);
+static void __stdcall CmdAssignOnKeyUp(_PARAMS *ptMsg);
+static void __stdcall CmdAssignOnMButtonDown(_PARAMS *ptMsg);
+static void __stdcall CmdAssignOnXButtonDown(_PARAMS *ptMsg);
+static void __stdcall CmdAssignOnWheel(_PARAMS *ptMsg);
+
+#define CmdPanelLeft() ((gnScreenWidth - 620) / 2)
+
+#define CmdPanelTop() ((gnVisibleHeight - 420) / 2)
+
+#define CmdPanelRight() (CmdPanelLeft() + (gnScreenWidth - CmdPanelLeft() * 2))
+
+#define CmdPanelHeight() (CmdPanelTop() + 369 - CmdPanelTop())
+
+#define CmdColumnWidth() ((gnScreenWidth - CmdPanelLeft() * 2 - 49) / 3)
+
+#define CmdListRows() ((CmdPanelTop() + 364 - (CmdPanelTop() + 40)) / 18)
+
+#define CmdVisibleRows() (CmdListRows() - 3)
+
+#define CmdDrawnRows() ((CmdPanelTop() + 310 - (CmdPanelTop() + 40)) / 18)
+
+#define CmdTrackCels() ((CmdPanelTop() + 305 - (CmdPanelTop() + 47)) / 12)
+
+#define CmdRowTrackCels() ((CmdListRows() * 18 - 78) / 12 + 1)
+
+static int sgnCmdThumb = (gnVisibleHeight - 420) / 2 + 47;
+static int sgnCmdRows = 0;
+static int sgnCmdThumbCels = 0;
+static int sgnCmdTopMax = 0;
 static BOOL sgfCmdDown = 0;
 static BOOL sgfCmdMissed = 0;
 static BOOL sgafCmdHeld[7] = { 0 };
@@ -20,92 +54,136 @@ static DWORD sgdwCmdFrames = 0;
 static int sgnCmdMouseX = 0;
 static int sgnCmdMouseY = 0;
 
-static void __fastcall CmdOnCancel(void);
-static void __fastcall CmdOnAccept(void);
-static void __fastcall CmdOnDefault(void);
-static void __stdcall CmdAssignOnMouseDown(_PARAMS *ptMsg);
-static void __stdcall CmdAssignOnKeyDown(_PARAMS *ptMsg);
-static void __stdcall CmdAssignOnKeyUp(_PARAMS *ptMsg);
-static void __stdcall CmdAssignOnMButtonDown(_PARAMS *ptMsg);
-static void __stdcall CmdAssignOnXButtonDown(_PARAMS *ptMsg);
-static void __stdcall CmdAssignOnWheel(_PARAMS *ptMsg);
-
-static struct
+static CMDROW sgatCmdRowsClassic[51] =
 {
-	CMDROW atCmdRows[50];
-	BYTE field_12c[4];
-	CMDBUTTON atCmdButtons[3];
-	BYTE field_17e[2];
-	int nCmdThumb;
-} sgtCmdKeysBlock =
-{
-	{
-		{ 0, 3924 },
-		{ 1, 3925 },
-		{ 2, 3926 },
-		{ 3, 3927 },
-		{ 4, 3928 },
-		{ 6, 3933 },
-		{ 45 },
-		{ 12, 3934 },
-		{ 13, 3935 },
-		{ 14, 3936 },
-		{ 15, 3937 },
-		{ 16, 3938 },
-		{ 17, 3939 },
-		{ 18, 3940 },
-		{ 19, 3941 },
-		{ 20, 3942 },
-		{ 21, 3943 },
-		{ 39, 3944 },
-		{ 40, 3945 },
-		{ 45 },
-		{ 22, 3946 },
-		{ 23, 3947 },
-		{ 24, 3948 },
-		{ 25, 3949 },
-		{ 26, 3950 },
-		{ 45 },
-		{ 5, 3929 },
-		{ 34, 3966 },
-		{ 35, 3967 },
-		{ 36, 3968 },
-		{ 37, 3969 },
-		{ 43, 3982 },
-		{ 45 },
-		{ 7, 3930 },
-		{ 8, 3931 },
-		{ 9, 3983 },
-		{ 10, 3985 },
-		{ 11, 3984 },
-		{ 45 },
-		{ 27, 3959 },
-		{ 28, 3960 },
-		{ 29, 3961 },
-		{ 30, 3962 },
-		{ 31, 3963 },
-		{ 32, 3964 },
-		{ 33, 3965 },
-		{ 45 },
-		{ 42, 3971 },
-		{ 38, 3970 },
-		{ 41, 3981 },
-	},
-	{ 0 },
-	{
-		{ 3974, CmdOnCancel, 1, 0, 0, 0, 0 },
-		{ 3972, CmdOnDefault, 3, 0, 0, 0, 0 },
-		{ 3973, CmdOnAccept, 2, 0, 0, 0, 0 },
-	},
-	{ 0 },
-	57,
+	{ 0, 3924 },
+	{ 1, 3925 },
+	{ 2, 3926 },
+	{ 3, 3927 },
+	{ 4, 3928 },
+	{ 6, 3933 },
+	{ 57 },
+	{ 12, 3934 },
+	{ 13, 3935 },
+	{ 14, 3936 },
+	{ 15, 3937 },
+	{ 16, 3938 },
+	{ 17, 3939 },
+	{ 18, 3940 },
+	{ 19, 3941 },
+	{ 20, 3942 },
+	{ 21, 3943 },
+	{ 39, 3944 },
+	{ 40, 3945 },
+	{ 57 },
+	{ 22, 3946 },
+	{ 23, 3947 },
+	{ 24, 3948 },
+	{ 25, 3949 },
+	{ 26, 3950 },
+	{ 57 },
+	{ 5, 3929 },
+	{ 34, 3966 },
+	{ 35, 3967 },
+	{ 36, 3968 },
+	{ 37, 3969 },
+	{ 43, 3982 },
+	{ 57 },
+	{ 7, 3930 },
+	{ 8, 3931 },
+	{ 9, 3983 },
+	{ 10, 3985 },
+	{ 11, 3984 },
+	{ 57 },
+	{ 27, 3959 },
+	{ 28, 3960 },
+	{ 29, 3961 },
+	{ 30, 3962 },
+	{ 31, 3963 },
+	{ 32, 3964 },
+	{ 33, 3965 },
+	{ 55, 21804 },
+	{ 57 },
+	{ 42, 3971 },
+	{ 38, 3970 },
+	{ 41, 3981 },
 };
-typedef CMDROW T_sgatCmdRows[50];
-#define sgatCmdRows (*(T_sgatCmdRows *)((BYTE *)&sgtCmdKeysBlock + 0))
-typedef CMDBUTTON T_sgatCmdButtons[3];
-#define sgatCmdButtons (*(T_sgatCmdButtons *)((BYTE *)&sgtCmdKeysBlock + 304))
-typedef int T_sgnCmdThumb;
-#define sgnCmdThumb (*(T_sgnCmdThumb *)((BYTE *)&sgtCmdKeysBlock + 384))
+
+static CMDROW sgatCmdRowsExpansion[62] =
+{
+	{ 0, 3924 },
+	{ 1, 3925 },
+	{ 2, 3926 },
+	{ 54, 22727 },
+	{ 3, 3927 },
+	{ 4, 3928 },
+	{ 6, 3933 },
+	{ 57 },
+	{ 12, 3934 },
+	{ 13, 3935 },
+	{ 14, 3936 },
+	{ 15, 3937 },
+	{ 16, 3938 },
+	{ 17, 3939 },
+	{ 18, 3940 },
+	{ 19, 3941 },
+	{ 20, 3942 },
+	{ 21, 3943 },
+	{ 46, 22717 },
+	{ 47, 22718 },
+	{ 48, 22719 },
+	{ 49, 22720 },
+	{ 50, 22721 },
+	{ 51, 22722 },
+	{ 52, 22723 },
+	{ 53, 22724 },
+	{ 39, 3944 },
+	{ 40, 3945 },
+	{ 57 },
+	{ 22, 3946 },
+	{ 23, 3947 },
+	{ 24, 3948 },
+	{ 25, 3949 },
+	{ 26, 3950 },
+	{ 44, 22726 },
+	{ 57 },
+	{ 5, 3929 },
+	{ 34, 3966 },
+	{ 35, 3967 },
+	{ 36, 3968 },
+	{ 37, 3969 },
+	{ 43, 3982 },
+	{ 57 },
+	{ 7, 3930 },
+	{ 8, 3931 },
+	{ 9, 3983 },
+	{ 10, 3985 },
+	{ 11, 3984 },
+	{ 45, 22725 },
+	{ 57 },
+	{ 27, 3959 },
+	{ 28, 3960 },
+	{ 29, 3961 },
+	{ 30, 3962 },
+	{ 31, 3963 },
+	{ 32, 3964 },
+	{ 33, 3965 },
+	{ 55, 21804 },
+	{ 57 },
+	{ 42, 3971 },
+	{ 38, 3970 },
+	{ 41, 3981 },
+};
+
+static CMDROW *sgptCmdRows = sgatCmdRowsClassic;
+
+static CMDBUTTON sgatCmdButtons[3] =
+{
+	{ 3974, CmdOnCancel, 1, 0, 0, 0, 0 },
+	{ 3972, CmdOnDefault, 3, 0, 0, 0, 0 },
+	{ 3973, CmdOnAccept, 2, 0, 0, 0, 0 },
+};
+
 static int sgnCmdBinding = 1;
 static BOOL sgfCmdKeyArmed = 1;
 
@@ -138,39 +216,6 @@ static void __fastcall CmdUpdatePointer(int nX, int nY);
 static void __fastcall CmdScrollRows(int nRows);
 static int __fastcall CmdFindButtonAt(int nX, int nY);
 
-static __inline void CmdTopSet(int nTop)
-{
-	sgnCmdTop = nTop;
-	if (sgnCmdTop < 0)
-		sgnCmdTop = 0;
-	else if (sgnCmdTop > 35)
-		sgnCmdTop = 35;
-	sgnCmdThumb = sgnCmdTop * 174 / 35 + 57;
-}
-
-static __inline void CmdRowSet(int nRow)
-{
-	int nOver;
-
-	sgnCmdRow = nRow;
-	if (sgnCmdRow < 0)
-		sgnCmdRow = 0;
-	else if (sgnCmdRow > 49)
-		sgnCmdRow = 49;
-	nOver = sgnCmdRow - sgnCmdTop;
-	if (nOver < 0)
-		CmdTopSet(sgnCmdTop + nOver);
-	if (nOver > 14)
-		CmdTopSet(sgnCmdTop + nOver - 14);
-}
-
-static __inline int CmdRowAt(int nY)
-{
-	int nRow = (nY - 50) / 18;
-
-	return nRow >= 0 && nRow > 14 ? 14 : nRow < 0 ? 0 : nRow;
-}
-
 static __inline BOOL CmdHeldOther(int nPart)
 {
 	int i;
@@ -197,6 +242,8 @@ static __inline void CmdAssignBegin(void)
 	SoundInstCreateOrReuse(2, NULL, 0, 0, 0);
 }
 
+void __fastcall UIRegisterCmdHandlers(void);
+
 static __inline void CmdAssignEnd(void)
 {
 	WndProcUnregister(D2gfxWindowGetHandle(), sgatCmdAssignHandlers, 6);
@@ -206,7 +253,7 @@ static __inline void CmdAssignEnd(void)
 		WndProcUnregister(D2gfxWindowGetHandle(), sgatCmdAssignXButton, 1);
 	if (GameHasMButton())
 		WndProcUnregister(D2gfxWindowGetHandle(), sgatCmdAssignMButton, 1);
-	UIInitPanel(11);
+	UIRegisterCmdHandlers();
 	sgfCmdAssign = FALSE;
 }
 
@@ -219,9 +266,11 @@ static __inline void CmdMessageSet(DWORD dwMessage)
 	}
 }
 
+void __fastcall UICmdTblLoadDefaultKeys(BOOL fSaved);
+
 static void __fastcall CmdOnDefault(void)
 {
-	UICmdTblOnDefaultButton();
+	UICmdTblLoadDefaultKeys(FALSE);
 }
 
 static void __fastcall CmdOnAccept(void)
@@ -238,62 +287,183 @@ static void __fastcall CmdOnCancel(void)
 	UIRestartOpenMenu(0, 1);
 }
 
+static void __fastcall CmdInitRows(void);
+static void __fastcall CmdLayoutButtons(void);
+
 DWORD __fastcall CmdInit(void)
 {
-	DWORD dwFont;
 	char szPath[MAX_PATH];
-	int nHalf = 0;
-	int i;
-	int nX;
 
+	CmdInitRows();
 	sprintf(szPath, "%s\\UI\\Menu\\TextSlid", "DATA\\GLOBAL");
 	sghCmdSlider = ArchiveLoadCel(szPath, 0);
-	dwFont = D2WinFontSet(13);
-	i = 0;
-	for (nX = 103; nX < 721; nX += 206)
+	CmdLayoutButtons();
+	sgnCmdTop = 0;
+	sgnCmdRow = 0;
+	return 0;
+}
+
+static void __fastcall CmdInitRows(void)
+{
+	if (GameIsExpansion())
 	{
-		nHalf = D2WinFontGetTextWidth(D2LangStrGetStringByIndex(sgatCmdButtons[i].wString)) / 2;
-		sgatCmdButtons[i].nLeft = nX - nHalf;
-		sgatCmdButtons[i].nRight = nX + nHalf + 20;
-		sgatCmdButtons[i].nTop = 339;
-		sgatCmdButtons[i].nBottom = 377;
-		i++;
+		sgptCmdRows = sgatCmdRowsExpansion;
+		sgnCmdRows = 62;
+		sgnCmdThumbCels = CmdRowTrackCels() * CmdVisibleRows() / sgnCmdRows;
+		sgnCmdTopMax = sgnCmdRows - CmdVisibleRows();
 	}
-	return D2WinFontSet(dwFont);
+	else
+	{
+		sgptCmdRows = sgatCmdRowsClassic;
+		sgnCmdRows = 51;
+		sgnCmdThumbCels = CmdRowTrackCels() * CmdVisibleRows() / sgnCmdRows;
+		sgnCmdTopMax = sgnCmdRows - CmdVisibleRows();
+	}
+}
+
+static __inline int CmdButtonCentre(DWORD i, int nThird)
+{
+	return nThird * i + CmdPanelLeft() + nThird / 2;
+}
+
+static void __fastcall CmdLayoutButtons(void)
+{
+	DWORD dwFont;
+	DWORD i;
+	int nWidth;
+	int nThird;
+
+	dwFont = D2WinFontSet(13);
+	for (i = 0; i < 3; i++)
+	{
+		nWidth = D2WinFontGetTextWidth(D2LangStrGetStringByIndex(sgatCmdButtons[i].wString));
+		nThird = (CmdPanelRight() - CmdPanelLeft()) / (sizeof(sgatCmdButtons) / sizeof(sgatCmdButtons[0]));
+		sgatCmdButtons[i].nLeft = CmdButtonCentre(i, nThird) - nWidth / 2 - 10;
+		sgatCmdButtons[i].nRight = CmdButtonCentre(i, nThird) + nWidth / 2 + 10;
+		sgatCmdButtons[i].nTop = CmdPanelTop() + 329;
+		sgatCmdButtons[i].nBottom = CmdPanelTop() + 367;
+	}
+	D2WinFontSet(dwFont);
+	CmdScrollRows(0);
+}
+
+static __inline int CmdTopLimit(void)
+{
+	int nLimit;
+	int i;
+
+	nLimit = sgnCmdRows;
+	for (i = 0; i < CmdVisibleRows(); i++)
+	{
+		if (--nLimit <= 0)
+			return 0;
+	}
+	return nLimit;
+}
+
+static __inline int CmdThumbSpan(void)
+{
+	return CmdListRows() * 18 - sgnCmdThumbCels * 12 - 78;
+}
+
+static void __fastcall CmdScrollRows(int nRows)
+{
+	int nLimit;
+	int nTop;
+	int i;
+
+	if (nRows < -1)
+	{
+		for (i = nRows; i < 0; i++)
+			CmdScrollRows(-1);
+		return;
+	}
+	if (nRows > 1)
+	{
+		for (i = 0; i < nRows; i++)
+			CmdScrollRows(1);
+		return;
+	}
+	nLimit = CmdTopLimit();
+	if (nRows < 0)
+	{
+		nTop = sgnCmdTop;
+		if (sgnCmdTop > 0)
+			nTop = sgnCmdTop - 1;
+		if (nTop >= 0)
+			sgnCmdTop = nTop;
+	}
+	else if (nRows > 0)
+	{
+		nTop = sgnCmdTop;
+		if (sgnCmdTop < nLimit)
+			nTop = sgnCmdTop + 1;
+		if (nTop <= nLimit)
+			sgnCmdTop = nTop;
+	}
+	sgnCmdThumb = CmdThumbSpan() * sgnCmdTop / nLimit + CmdPanelTop() + 47;
 }
 
 void __fastcall CmdShutdown(void)
 {
-	ArchiveFreeCel(sghCmdSlider);
-	sghCmdSlider = NULL;
+	if (sghCmdSlider)
+	{
+		ArchiveFreeCel(sghCmdSlider);
+		sghCmdSlider = NULL;
+	}
 }
 
 void __fastcall CmdOnPanelOpenClose(DWORD dwOpening)
 {
+	CmdInitRows();
 	if (dwOpening)
 	{
-		if (sgfCmdAssign)
-			return;
-		UICmdTblSetKeptKeys();
-		UICmdTblRegisterKeyHandlers(0, 1);
-		GameInputUnregister();
-		SelectSetUnitHeld(NULL);
-		return;
+		if (!sgfCmdAssign)
+		{
+			UICmdTblSetKeptKeys();
+			UICmdTblRegisterKeyHandlers(0, 0);
+			GameInputUnregister();
+			SelectSetUnitHeld(NULL);
+		}
+		sgnCmdTop = 0;
+		sgnCmdRow = 0;
 	}
-	if (sgfCmdAssign)
-		return;
-	UICmdTblRegisterKeyHandlers(1, 1);
-	GameInputRegister();
-	SelectClear();
+	else if (!sgfCmdAssign)
+	{
+		UICmdTblRegisterKeyHandlers(1, 0);
+		GameInputRegister();
+		SelectClear();
+	}
+	CmdLayoutButtons();
 }
 
 static __inline DWORD CmdKeyColour(int nRow, int nKey)
 {
 	if (nRow == sgnCmdRow && (sgfCmdAssign || nKey == sgnCmdBinding))
 		return 3;
-	if (!UICmdTblHasKey(sgatCmdRows[nRow].dwCommand, 1) && !UICmdTblHasKey(sgatCmdRows[nRow].dwCommand, 0))
+	if (!UICmdTblHasKey(sgptCmdRows[nRow].dwCommand, 1) && !UICmdTblHasKey(sgptCmdRows[nRow].dwCommand, 0))
 		return 1;
-	return UICmdTblHasKey(sgatCmdRows[nRow].dwCommand, nKey) ? 4 : 5;
+	return UICmdTblHasKey(sgptCmdRows[nRow].dwCommand, nKey) ? 4 : 5;
+}
+
+static __inline BOOL CmdOnUpArrow(int nX, int nY)
+{
+	if (nX >= CmdPanelRight() - 31 && nX <= CmdPanelRight() - 18)
+	{
+		if (nY >= CmdPanelTop() + 35 && nY <= CmdPanelTop() + 47)
+			return TRUE;
+	}
+	return FALSE;
+}
+
+static __inline BOOL CmdOnDownArrow(int nX, int nY)
+{
+	if (nX >= CmdPanelRight() - 31 && nX <= CmdPanelRight() - 18)
+	{
+		if (nY >= CmdPanelTop() + 293 && nY <= CmdPanelTop() + 305)
+			return TRUE;
+	}
+	return FALSE;
 }
 
 void __fastcall CmdDrawScreen(void)
@@ -308,9 +478,13 @@ void __fastcall CmdDrawScreen(void)
 	int nY;
 	DWORD dwColour;
 	BOOL fShown;
+	DWORD dwButton;
+	int nCentre;
+	int nWidth;
 
 	nMouseX = (int)CursorGetX();
 	nMouseY = (int)CursorGetY();
+	CmdInitRows();
 	if (sgnCmdMouseX != nMouseX || sgnCmdMouseY != nMouseY || sgfCmdDown)
 	{
 		sgnCmdMouseX = nMouseX;
@@ -318,74 +492,133 @@ void __fastcall CmdDrawScreen(void)
 		CmdUpdatePointer(nMouseX, nMouseY);
 	}
 	dwFont = D2WinFontSet(13);
-	GfxDrawRect(10, 10, 620, 369, 0, 1);
-	tFrame.left = 10;
-	tFrame.top = 13;
-	tFrame.right = 627;
-	tFrame.bottom = 378;
+	GfxDrawRect(CmdPanelLeft(), CmdPanelTop(), gnScreenWidth - CmdPanelLeft() * 2, CmdPanelHeight(), 0, 1);
+	tFrame.left = CmdPanelLeft();
+	tFrame.top = CmdPanelTop() + 3;
+	tFrame.right = gnScreenWidth - CmdPanelLeft() - 3;
+	tFrame.bottom = CmdPanelTop() + 368;
 	UIDrawBoxFrame(&tFrame);
-	tFrame.top = 333;
+	tFrame.top = CmdPanelTop() + 323;
 	UIDrawBoxFrame(&tFrame);
-	D2WinFontDrawText(D2LangStrGetStringByIndex(3921), 28, 40, 4, 0);
-	D2WinFontDrawText(D2LangStrGetStringByIndex(3922), 218, 40, 4, 0);
-	D2WinFontDrawText(D2LangStrGetStringByIndex(3923), 408, 40, 4, 0);
-	for (i = 0, nY = 62; nY < 332; i++, nY += 18)
+	D2WinFontDrawText(D2LangStrGetStringByIndex(3921), CmdPanelLeft() + 18, CmdPanelTop() + 30, 4, 0);
+	D2WinFontDrawText(D2LangStrGetStringByIndex(3922), CmdPanelLeft() + 18 + CmdColumnWidth(), CmdPanelTop() + 30, 4, 0);
+	D2WinFontDrawText(D2LangStrGetStringByIndex(3923), CmdPanelLeft() + 18 + CmdColumnWidth() * 2, CmdPanelTop() + 30, 4, 0);
+	i = 0;
+	while (i < CmdDrawnRows() && i < sgnCmdRows)
 	{
+		nY = i * 18 + CmdPanelTop() + 34;
 		nRow = sgnCmdTop + i;
 		if (sgfCmdAssign && nRow == sgnCmdRow && (sgdwCmdFrames & 15) <= 4)
 			fShown = FALSE;
 		else
 			fShown = TRUE;
-		if (sgatCmdRows[nRow].dwCommand == 45)
+		i++;
+		if (sgptCmdRows[nRow].dwCommand == 57)
 			continue;
 		if (nRow == sgnCmdRow)
 		{
-			GfxDrawRect(28, nY - 17, 570, 18, 0, 1);
-			D2WinFontDrawText(D2LangStrGetStringByIndex(sgatCmdRows[nRow].wString), 40, nY, sgfCmdAssign ? 3 : 0, 0);
+			GfxDrawRect(CmdPanelLeft() + 18, nY + 1, CmdColumnWidth() * 3, 18, 0, 1);
+			D2WinFontDrawText(D2LangStrGetStringByIndex(sgptCmdRows[nRow].wString), CmdPanelLeft() + 30, nY + 18, sgfCmdAssign ? 3 : 0, 0);
 		}
 		else
-			D2WinFontDrawText(D2LangStrGetStringByIndex(sgatCmdRows[nRow].wString), 40, nY, 0, 0);
+			D2WinFontDrawText(D2LangStrGetStringByIndex(sgptCmdRows[nRow].wString), CmdPanelLeft() + 30, nY + 18, 0, 0);
 		if (fShown || sgnCmdBinding == 0)
 		{
 			dwColour = CmdKeyColour(nRow, 1);
-			D2WinFontDrawText(UICmdTblFormatKeyName(sgatCmdRows[nRow].dwCommand, 1), 230, nY, dwColour, 0);
-			if (!fShown && sgnCmdBinding == 0)
-				continue;
+			D2WinFontDrawText(UICmdTblFormatKeyName(sgptCmdRows[nRow].dwCommand, 1), CmdPanelLeft() + 30 + CmdColumnWidth(), nY + 18, dwColour, 0);
 		}
-		dwColour = CmdKeyColour(nRow, 0);
-		D2WinFontDrawText(UICmdTblFormatKeyName(sgatCmdRows[nRow].dwCommand, 0), 420, nY, dwColour, 0);
+		if (fShown || sgnCmdBinding != 0)
+		{
+			dwColour = CmdKeyColour(nRow, 0);
+			D2WinFontDrawText(UICmdTblFormatKeyName(sgptCmdRows[nRow].dwCommand, 0), CmdPanelLeft() + 30 + CmdColumnWidth() * 2, nY + 18, dwColour, 0);
+		}
 	}
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
-	tCelContext.dwFrame = 13;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = sghCmdSlider;
-	for (nY = 69; nY < 321; nY += 12)
-		D2gfxScaleDrawCel(&tCelContext, 599, nY, -1, 5, 0);
+	tCelContext.dwFrame = 13;
+	for (i = 0; i < CmdTrackCels(); i++)
+		D2gfxScaleDrawCel(&tCelContext, CmdPanelRight() - 31, CmdPanelTop() + i * 12 + 59, -1, 5, 0);
 	tCelContext.dwFrame = 14;
-	for (i = 0; i < 6; i++)
-		D2gfxScaleDrawCel(&tCelContext, 598, sgnCmdThumb + 12 + i * 12, -1, 5, 0);
-	if (sgafCmdHeld[1] && nMouseX >= 599 && nMouseX <= 612 && nMouseY >= 45 && nMouseY <= 57)
+	for (i = 0; i < sgnCmdThumbCels; i++)
+		D2gfxScaleDrawCel(&tCelContext, CmdPanelRight() - 32, sgnCmdThumb + 12 + i * 12, -1, 5, 0);
+	if (sgafCmdHeld[1] && CmdOnUpArrow(nMouseX, nMouseY))
 		tCelContext.dwFrame = 9;
 	else
 		tCelContext.dwFrame = 11;
-	D2gfxScaleDrawCel(&tCelContext, 599, 57, -1, 5, 0);
-	if (sgafCmdHeld[2] && nMouseX >= 599 && nMouseX <= 612 && nMouseY >= 303 && nMouseY <= 315)
+	D2gfxScaleDrawCel(&tCelContext, CmdPanelRight() - 31, CmdPanelTop() + 47, -1, 5, 0);
+	if (sgafCmdHeld[2] && CmdOnDownArrow(nMouseX, nMouseY))
 		tCelContext.dwFrame = 8;
 	else
 		tCelContext.dwFrame = 10;
-	D2gfxScaleDrawCel(&tCelContext, 599, 315, -1, 5, 0);
-	for (i = 0; i < 3; i++)
+	D2gfxScaleDrawCel(&tCelContext, CmdPanelRight() - 31, CmdPanelTop() + CmdPanelHeight() - 64, -1, 5, 0);
+	for (dwButton = 0; dwButton < 3; dwButton++)
 	{
-		dwColour = i == sgnCmdButton ? sgatCmdButtons[i].dwColour : 4;
-		D2WinFontDrawText(D2LangStrGetStringByIndex(sgatCmdButtons[i].wString), sgatCmdButtons[i].nLeft + 10, 361, dwColour, 0);
+		dwColour = dwButton == sgnCmdButton ? sgatCmdButtons[dwButton].dwColour : 4;
+		D2WinFontDrawText(D2LangStrGetStringByIndex(sgatCmdButtons[dwButton].wString), sgatCmdButtons[dwButton].nLeft + 10, CmdPanelTop() + CmdPanelHeight() - 18, dwColour, 0);
 	}
 	if (GetTickCount() < sgdwCmdMessageTick + 2000)
 	{
-		nY = D2WinFontGetTextWidth(D2LangStrGetStringByIndex(sgdwCmdMessage));
-		D2WinFontDrawText(D2LangStrGetStringByIndex(sgdwCmdMessage), 320 - nY / 2, 409, 1, 1);
+		nCentre = gnScreenWidth / 2;
+		nY = CmdPanelTop() + CmdPanelHeight() + 30;
+		nWidth = D2WinFontGetTextWidth(D2LangStrGetStringByIndex(sgdwCmdMessage));
+		D2WinFontDrawText(D2LangStrGetStringByIndex(sgdwCmdMessage), nCentre - nWidth / 2, nY, 1, 1);
 	}
 	D2WinFontSet(dwFont);
 	sgdwCmdFrames++;
+}
+
+static __inline BOOL CmdInRows(int nX, int nY)
+{
+	if (nX >= CmdPanelLeft() + 18 && nX <= CmdPanelLeft() + CmdColumnWidth() * 3 + 18 && nY >= CmdPanelTop() + 40 && nY <= CmdPanelTop() + 310)
+		return TRUE;
+	return FALSE;
+}
+
+static __inline BOOL CmdAboveThumb(int nX, int nY)
+{
+	if (nX >= CmdPanelRight() - 31 && nX <= CmdPanelRight() - 18 && nY > CmdPanelTop() + 47 && nY < sgnCmdThumb)
+		return TRUE;
+	return FALSE;
+}
+
+static __inline BOOL CmdOnThumb(int nX, int nY)
+{
+	if (nX >= CmdPanelRight() - 31 && nX <= CmdPanelRight() - 18)
+	{
+		if (nY >= sgnCmdThumb && nY <= sgnCmdThumb + sgnCmdThumbCels * 12)
+			return TRUE;
+	}
+	return FALSE;
+}
+
+static __inline BOOL CmdBelowThumb(int nX, int nY)
+{
+	if (nX >= CmdPanelRight() - 31 && nX <= CmdPanelRight() - 18 && nY < CmdPanelTop() + 293 && nY > sgnCmdThumb + sgnCmdThumbCels * 12)
+		return TRUE;
+	return FALSE;
+}
+
+static __inline BOOL CmdBindingAt(int nX)
+{
+	return nX < CmdPanelLeft() + CmdColumnWidth() * 2 + 18;
+}
+
+static void __fastcall CmdMoveRow(int nRows);
+static int __fastcall CmdRowAt(int nY);
+
+static __inline BOOL CmdOnButton(int nX, int nY)
+{
+	return CmdFindButtonAt(nX, nY) != 3;
+}
+
+static __inline BOOL CmdOnRow(int nY)
+{
+	return CmdRowAt(nY) == sgnCmdRow;
+}
+
+static __inline BOOL CmdOnSelection(int nX, int nY)
+{
+	return CmdInRows(nX, nY) && CmdOnRow(nY) && CmdBindingAt(nX) == sgnCmdBinding;
 }
 
 static void __fastcall CmdUpdatePointer(int nX, int nY)
@@ -397,21 +630,19 @@ static void __fastcall CmdUpdatePointer(int nX, int nY)
 	BOOL fThumb;
 	BOOL fBelow;
 	BOOL fButton;
-	int nOver;
 	int nRowBefore;
 	int nBindingBefore;
-	int i;
 
 	sgnCmdButton = 3;
 	if (sgfCmdMissed)
 		return;
-	fRows = nX >= 28 && nX <= 598 && nY >= 50 && nY <= 320;
-	fUp = nX >= 599 && nX <= 612 && nY >= 45 && nY <= 57;
-	fDown = nX >= 599 && nX <= 612 && nY >= 303 && nY <= 315;
-	fAbove = nX >= 599 && nX <= 612 && nY > 57 && nY < sgnCmdThumb;
-	fThumb = nX >= 599 && nX <= 612 && nY >= sgnCmdThumb && nY <= sgnCmdThumb + 72;
-	fBelow = nX >= 599 && nX <= 612 && nY < 303 && nY > sgnCmdThumb + 72;
-	fButton = CmdFindButtonAt(nX, nY) != 3;
+	fRows = CmdInRows(nX, nY);
+	fUp = CmdOnUpArrow(nX, nY);
+	fDown = CmdOnDownArrow(nX, nY);
+	fAbove = CmdAboveThumb(nX, nY);
+	fThumb = CmdOnThumb(nX, nY);
+	fBelow = CmdBelowThumb(nX, nY);
+	fButton = CmdOnButton(nX, nY);
 	if (!CmdHeldOther(7) && !fRows && !fUp && !fDown && !fAbove && !fThumb && !fBelow && !fButton)
 	{
 		sgfCmdMissed = sgfCmdDown;
@@ -422,37 +653,15 @@ static void __fastcall CmdUpdatePointer(int nX, int nY)
 		sgafCmdHeld[0] = sgfCmdDown;
 		if (sgfCmdDown)
 		{
-			if (nY < 50)
-			{
-				sgnCmdRow--;
-				if (sgnCmdRow < 0)
-					sgnCmdRow = 0;
-				else if (sgnCmdRow > 49)
-					sgnCmdRow = 49;
-				nOver = sgnCmdRow - sgnCmdTop;
-				if (nOver < 0)
-					CmdTopSet(sgnCmdTop + nOver);
-				if (nOver > 14)
-					CmdScrollRows(nOver - 14);
-			}
-			if (nY > 320)
-			{
-				sgnCmdRow++;
-				if (sgnCmdRow < 0)
-					sgnCmdRow = 0;
-				else if (sgnCmdRow > 49)
-					sgnCmdRow = 49;
-				nOver = sgnCmdRow - sgnCmdTop;
-				if (nOver < 0)
-					CmdTopSet(sgnCmdTop + nOver);
-				if (nOver > 14)
-					CmdScrollRows(nOver - 14);
-			}
+			if (nY < CmdPanelTop() + 40)
+				CmdMoveRow(-1);
+			if (nY > CmdPanelTop() + 310)
+				CmdMoveRow(1);
 			nRowBefore = sgnCmdRow;
 			nBindingBefore = sgnCmdBinding;
-			sgnCmdRow = CmdRowAt(nY) + sgnCmdTop;
-			sgnCmdBinding = nX < 408;
-			if (sgatCmdRows[sgnCmdRow].dwCommand == 45)
+			sgnCmdRow = CmdRowAt(nY);
+			sgnCmdBinding = CmdBindingAt(nX);
+			if (sgptCmdRows[sgnCmdRow].dwCommand == 57)
 			{
 				sgnCmdRow = nRowBefore;
 				sgnCmdBinding = nBindingBefore;
@@ -465,7 +674,7 @@ static void __fastcall CmdUpdatePointer(int nX, int nY)
 		if (sgfCmdDown && GetTickCount() > sgdwCmdScrollTick + 50)
 		{
 			sgdwCmdScrollTick = GetTickCount();
-			CmdTopSet(sgnCmdTop - 1);
+			CmdScrollRows(-1);
 		}
 	}
 	if (!CmdHeldOther(2) && fDown)
@@ -474,7 +683,7 @@ static void __fastcall CmdUpdatePointer(int nX, int nY)
 		if (sgfCmdDown && GetTickCount() > sgdwCmdScrollTick + 50)
 		{
 			sgdwCmdScrollTick = GetTickCount();
-			CmdTopSet(sgnCmdTop + 1);
+			CmdScrollRows(1);
 		}
 	}
 	if (!CmdHeldOther(3) && fAbove)
@@ -483,7 +692,7 @@ static void __fastcall CmdUpdatePointer(int nX, int nY)
 		if (sgfCmdDown && GetTickCount() > sgdwCmdScrollTick + 50)
 		{
 			sgdwCmdScrollTick = GetTickCount();
-			CmdTopSet(sgnCmdTop - 14);
+			CmdScrollRows(1 - CmdVisibleRows());
 		}
 	}
 	if (!CmdHeldOther(4) && (fThumb || sgafCmdHeld[4]))
@@ -495,7 +704,7 @@ static void __fastcall CmdUpdatePointer(int nX, int nY)
 		}
 		sgafCmdHeld[4] = sgfCmdDown;
 		if (sgfCmdDown)
-			CmdTopSet((sgnCmdThumbAt - sgnCmdGrabY + nY - 57) * 36 / 174);
+			CmdScrollRows((sgnCmdThumbAt - CmdPanelTop() - sgnCmdGrabY + nY - 47) * (sgnCmdTopMax + 1) / CmdThumbSpan() - sgnCmdTop);
 	}
 	if (!CmdHeldOther(5) && fBelow)
 	{
@@ -503,29 +712,70 @@ static void __fastcall CmdUpdatePointer(int nX, int nY)
 		if (sgfCmdDown && GetTickCount() > sgdwCmdScrollTick + 50)
 		{
 			sgdwCmdScrollTick = GetTickCount();
-			CmdTopSet(sgnCmdTop + 14);
+			CmdScrollRows(CmdVisibleRows() - 1);
 		}
 	}
 	if (!CmdHeldOther(6) && fButton)
 	{
 		sgafCmdHeld[6] = sgfCmdDown;
-		for (i = 0; i < 3; i++)
-		{
-			if (nX >= sgatCmdButtons[i].nLeft && nX <= sgatCmdButtons[i].nRight && nY >= sgatCmdButtons[i].nTop && nY <= sgatCmdButtons[i].nBottom)
-				break;
-		}
-		sgnCmdButton = i;
+		sgnCmdButton = CmdFindButtonAt(nX, nY);
 	}
 }
 
-static void __fastcall CmdScrollRows(int nRows)
+static void __fastcall CmdMoveRow(int nRows)
 {
-	CmdTopSet(sgnCmdTop + nRows);
+	int nRow;
+	int nLast;
+	int i;
+
+	if (!nRows)
+		return;
+	if (nRows < -1)
+	{
+		for (i = nRows; i < 0; i++)
+			CmdMoveRow(-1);
+		return;
+	}
+	if (nRows > 1)
+	{
+		for (i = 0; i < nRows; i++)
+			CmdMoveRow(1);
+		return;
+	}
+	if (nRows < 0)
+	{
+		nRow = sgnCmdRow;
+		if (sgnCmdRow > 0)
+			nRow = sgnCmdRow - 1;
+		if (nRow >= 0)
+			sgnCmdRow = nRow;
+	}
+	else if (nRows > 0 && sgnCmdRow < sgnCmdRows)
+	{
+		nRow = sgnCmdRow + 1;
+		if (nRow < sgnCmdRows)
+			sgnCmdRow = nRow;
+	}
+	if (sgnCmdRow < sgnCmdTop)
+	{
+		sgnCmdTop = sgnCmdRow;
+		CmdScrollRows(0);
+		return;
+	}
+	while (1)
+	{
+		nLast = sgnCmdTop;
+		for (i = 0; nLast < sgnCmdRows && i < 15; i++)
+			nLast++;
+		if (sgnCmdRow < nLast)
+			return;
+		CmdScrollRows(1);
+	}
 }
 
 static int __fastcall CmdFindButtonAt(int nX, int nY)
 {
-	int i;
+	DWORD i;
 
 	for (i = 0; i < 3; i++)
 	{
@@ -558,7 +808,7 @@ void __stdcall CmdOnMouseUp(_PARAMS *ptMsg)
 {
 	int nX;
 	int nY;
-	int i;
+	DWORD i;
 
 	if (GameGetLeave())
 	{
@@ -567,16 +817,11 @@ void __stdcall CmdOnMouseUp(_PARAMS *ptMsg)
 	}
 	nX = HelpMsgX(ptMsg);
 	nY = HelpMsgY(ptMsg);
-	if (sgafCmdHeld[0] && nX >= 28 && nX <= 598 && nY >= 50 && nY <= 320 && CmdRowAt(nY) + sgnCmdTop == sgnCmdRow && (nX < 408) == sgnCmdBinding && sgatCmdRows[sgnCmdRow].dwCommand != 45)
+	if (sgafCmdHeld[0] && CmdOnSelection(nX, nY) && sgptCmdRows[sgnCmdRow].dwCommand != 57)
 		CmdAssignBegin();
 	if (sgafCmdHeld[6] && sgnCmdButton != 3)
 	{
-		for (i = 0; i < 3; i++)
-		{
-			if (nX >= sgatCmdButtons[i].nLeft && nX <= sgatCmdButtons[i].nRight && nY >= sgatCmdButtons[i].nTop && nY <= sgatCmdButtons[i].nBottom)
-				break;
-		}
-		if (i == sgnCmdButton)
+		if (CmdFindButtonAt(nX, nY) == sgnCmdButton)
 		{
 			sgatCmdButtons[sgnCmdButton].pfnPressed();
 			SoundInstCreateOrReuse(2, NULL, 0, 0, 0);
@@ -592,6 +837,37 @@ void __stdcall CmdOnMouseUp(_PARAMS *ptMsg)
 	StormSMsgBreakHandlerChain(ptMsg);
 }
 
+static int __fastcall CmdRowAt(int nY)
+{
+	int nRow;
+	int nRows;
+	int nLine;
+	int nLineY;
+
+	nRow = sgnCmdTop;
+	nRows = sgnCmdRows;
+	nLine = 0;
+	if (nRow < nRows)
+	{
+		nLineY = CmdPanelTop() + 58;
+		while (nRow < nRows)
+		{
+			if (nLine >= 15)
+				break;
+			if (nY <= nLineY)
+				return nRow;
+			nLine++;
+			nLineY += 18;
+			nRow++;
+			nRows = sgnCmdRows;
+		}
+		if (nRow < nRows)
+			return nRow;
+	}
+	nRow = nRows < 0 ? nRows : nRows - 1;
+	return nRow;
+}
+
 void __stdcall CmdOnWheel(_PARAMS *ptMsg)
 {
 	int nTurn;
@@ -604,7 +880,7 @@ void __stdcall CmdOnWheel(_PARAMS *ptMsg)
 	nTurn = (short)(ptMsg->dwWParam >> 16) / 120;
 	if (nTurn != 0)
 	{
-		CmdTopSet(sgnCmdTop + -nTurn * 2);
+		CmdScrollRows(-nTurn * 2);
 		SoundInstCreateOrReuse(1, NULL, 0, 0, 0);
 	}
 	ptMsg->dwHandled = 1;
@@ -623,8 +899,8 @@ void __stdcall CmdOnArrowUp(_PARAMS *ptMsg)
 	}
 	nRowBefore = sgnCmdRow;
 	do
-		CmdRowSet(sgnCmdRow - 1);
-	while (sgatCmdRows[sgnCmdRow].dwCommand == 45);
+		CmdMoveRow(-1);
+	while (sgptCmdRows[sgnCmdRow].dwCommand == 57);
 	if (nRowBefore != sgnCmdRow)
 		SoundInstCreateOrReuse(1, NULL, 0, 0, 0);
 	ptMsg->dwHandled = 1;
@@ -643,8 +919,8 @@ void __stdcall CmdOnArrowDown(_PARAMS *ptMsg)
 	}
 	nRowBefore = sgnCmdRow;
 	do
-		CmdRowSet(sgnCmdRow + 1);
-	while (sgatCmdRows[sgnCmdRow].dwCommand == 45);
+		CmdMoveRow(1);
+	while (sgptCmdRows[sgnCmdRow].dwCommand == 57);
 	if (nRowBefore != sgnCmdRow)
 		SoundInstCreateOrReuse(1, NULL, 0, 0, 0);
 	ptMsg->dwHandled = 1;
@@ -695,7 +971,7 @@ void __stdcall CmdOnEnter(_PARAMS *ptMsg)
 	}
 	if (sgfCmdKeyArmed)
 	{
-		if (!(ptMsg->dwLParam & 1073741824) && sgatCmdRows[sgnCmdRow].dwCommand != 45)
+		if (!(ptMsg->dwLParam & 1073741824) && sgptCmdRows[sgnCmdRow].dwCommand != 57)
 		{
 			CmdAssignBegin();
 			sgfCmdKeyArmed = FALSE;
@@ -719,7 +995,7 @@ void __stdcall CmdOnClearBinding(_PARAMS *ptMsg)
 	{
 		if (!(ptMsg->dwLParam & 1073741824))
 		{
-			UICmdTblRemoveKey(sgatCmdRows[sgnCmdRow].dwCommand, (DWORD)sgnCmdBinding);
+			UICmdTblRemoveKey(sgptCmdRows[sgnCmdRow].dwCommand, (DWORD)sgnCmdBinding);
 			SoundInstCreateOrReuse(2, NULL, 0, 0, 0);
 		}
 	}
@@ -794,7 +1070,7 @@ static void __stdcall CmdAssignOnKeyDown(_PARAMS *ptMsg)
 		}
 		else
 		{
-			if (UICmdTblSetKey(sgatCmdRows[sgnCmdRow].dwCommand, (DWORD)sgnCmdBinding, (WORD)ptMsg->dwWParam, (WORD *)&dwMessage))
+			if (UICmdTblSetKey(sgptCmdRows[sgnCmdRow].dwCommand, (DWORD)sgnCmdBinding, (WORD)ptMsg->dwWParam, (WORD *)&dwMessage))
 			{
 				CmdAssignEnd();
 				SoundInstCreateOrReuse(2, NULL, 0, 0, 0);
@@ -825,7 +1101,7 @@ static void __stdcall CmdAssignOnKeyUp(_PARAMS *ptMsg)
 	dwMessage = 0;
 	if (sgfCmdKeyArmed)
 	{
-		if (UICmdTblSetKey(sgatCmdRows[sgnCmdRow].dwCommand, (DWORD)sgnCmdBinding, (WORD)ptMsg->dwWParam, (WORD *)&dwMessage))
+		if (UICmdTblSetKey(sgptCmdRows[sgnCmdRow].dwCommand, (DWORD)sgnCmdBinding, (WORD)ptMsg->dwWParam, (WORD *)&dwMessage))
 		{
 			CmdAssignEnd();
 			SoundInstCreateOrReuse(2, NULL, 0, 0, 0);
@@ -849,7 +1125,7 @@ static void __stdcall CmdAssignOnMButtonDown(_PARAMS *ptMsg)
 		return;
 	}
 	dwMessage = 0;
-	if (UICmdTblSetKey(sgatCmdRows[sgnCmdRow].dwCommand, (DWORD)sgnCmdBinding, 256, (WORD *)&dwMessage))
+	if (UICmdTblSetKey(sgptCmdRows[sgnCmdRow].dwCommand, (DWORD)sgnCmdBinding, 256, (WORD *)&dwMessage))
 		CmdAssignEnd();
 	else
 		CmdMessageSet(dwMessage);
@@ -872,7 +1148,7 @@ static void __stdcall CmdAssignOnXButtonDown(_PARAMS *ptMsg)
 		DWORD dwMessage;
 
 		dwMessage = 0;
-		if (UICmdTblSetKey(sgatCmdRows[sgnCmdRow].dwCommand, (DWORD)sgnCmdBinding, 257, (WORD *)&dwMessage))
+		if (UICmdTblSetKey(sgptCmdRows[sgnCmdRow].dwCommand, (DWORD)sgnCmdBinding, 257, (WORD *)&dwMessage))
 			CmdAssignEnd();
 		else
 			CmdMessageSet(dwMessage);
@@ -883,7 +1159,7 @@ static void __stdcall CmdAssignOnXButtonDown(_PARAMS *ptMsg)
 		DWORD dwMessage;
 
 		dwMessage = 0;
-		if (UICmdTblSetKey(sgatCmdRows[sgnCmdRow].dwCommand, (DWORD)sgnCmdBinding, 258, (WORD *)&dwMessage))
+		if (UICmdTblSetKey(sgptCmdRows[sgnCmdRow].dwCommand, (DWORD)sgnCmdBinding, 258, (WORD *)&dwMessage))
 			CmdAssignEnd();
 		else
 			CmdMessageSet(dwMessage);
@@ -910,7 +1186,7 @@ static void __stdcall CmdAssignOnWheel(_PARAMS *ptMsg)
 		DWORD dwMessage;
 
 		dwMessage = 0;
-		if (UICmdTblSetKey(sgatCmdRows[sgnCmdRow].dwCommand, (DWORD)sgnCmdBinding, (WORD)((nTurn < 0) + 259), (WORD *)&dwMessage))
+		if (UICmdTblSetKey(sgptCmdRows[sgnCmdRow].dwCommand, (DWORD)sgnCmdBinding, (WORD)((nTurn < 0) + 259), (WORD *)&dwMessage))
 			CmdAssignEnd();
 		else
 			CmdMessageSet(dwMessage);

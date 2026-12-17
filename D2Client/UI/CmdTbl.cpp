@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\Ui\\CmdTbl.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\Ui\\CmdTbl.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 #include "D2Common.imports.h"
@@ -15,9 +15,9 @@
 #define VK_OEM_6 221
 #define VK_OEM_7 222
 
-#define CMD_KEYFILE_VERSION		36
+#define CMD_KEYFILE_VERSION		37
 #define CMD_DEFAULTS_MAGIC		21335
-#define CMD_DEFAULTS_SIZE		906
+#define CMD_DEFAULTS_SIZE		1146
 
 #pragma pack(push, 1)
 struct CMDKEYFILE
@@ -84,8 +84,6 @@ static struct
 		{ 19, 65535 },
 		{ 20, VK_F7, 1 },
 		{ 20, 65535 },
-		{ 21, VK_F8, 1 },
-		{ 21, 65535 },
 		{ 22, VK_OEM_3, 1 },
 		{ 22, 65535 },
 		{ 23, '1', 1 },
@@ -130,10 +128,36 @@ static struct
 		{ 42, 65535 },
 		{ 43, 'Z', 1 },
 		{ 43, 65535 },
-		{ 44, VK_ESCAPE, 1 },
+		{ 44, 'W', 1 },
 		{ 44, 65535 },
+		{ 45, 'V', 1 },
+		{ 45, 65535 },
+		{ 21, VK_F8, 1 },
+		{ 21, 65535 },
+		{ 46, 65535, 1 },
+		{ 46, 65535 },
+		{ 47, 65535, 1 },
+		{ 47, 65535 },
+		{ 48, 65535, 1 },
+		{ 48, 65535 },
+		{ 49, 65535, 1 },
+		{ 49, 65535 },
+		{ 50, 65535, 1 },
+		{ 50, 65535 },
+		{ 51, 65535, 1 },
+		{ 51, 65535 },
+		{ 52, 65535, 1 },
+		{ 52, 65535 },
+		{ 53, 65535, 1 },
+		{ 53, 65535 },
+		{ 54, 'O', 1 },
+		{ 54, 65535 },
+		{ 55, VK_NUMPAD7, 1 },
+		{ 55, 65535 },
+		{ 56, VK_ESCAPE, 1 },
+		{ 56, 65535 },
 	},
-	{ 90 },
+	{ 114 },
 };
 typedef CMDMAPPING T_sgatCmdDefaults[NUM_CMD_MAPPINGS];
 #define sgatCmdDefaults (*(T_sgatCmdDefaults *)((BYTE *)&sgtCmdDefaultsBlock + 0))
@@ -148,15 +172,13 @@ static CMDMAPPING sgatCmdMappingKept[NUM_CMD_MAPPINGS] = {0};
 static PFNCMDKEY sgpfnMouse3DownFn = NULL;
 static PFNCMDKEY sgpfnMouse3LiftFn = NULL;
 static PFNCMDKEY sgpfnMouseWheelUpFn = NULL;
-static BYTE sgbCmdDefaultsRead = 0;
+static DWORD sgdwCmdRegisterArg = 0;
 static BOOL sgfCmdRegistered = 0;
 static BOOL sgfCmdLiftRegistered = 0;
 
 static void __fastcall UICmdTblSetMouseFunctions(void);
 static HANDLE __fastcall UICmdTblOpenKeyFile(DWORD dwDesiredAccess, DWORD dwCreationDisposition);
-static void __fastcall UICmdTblWriteKeyFile(void);
-static void __fastcall UICmdTblLoadDefaultKeys(void);
-void __fastcall UICmdTblOnDefaultButton(void);
+void __fastcall UICmdTblLoadDefaultKeys(BOOL fSaved);
 
 static void __cdecl UICmdTblOnCharacter(void)
 {
@@ -187,7 +209,7 @@ static void __cdecl UICmdTblOnQuestLog(void)
 
 static void __cdecl UICmdTblOnChat(void)
 {
-	if (!GameGetLeave() && !UnitTestNoControlUnitOrDead())
+	if (!GameGetLeave())
 		UIChangeState(5, 2, 0);
 }
 
@@ -219,7 +241,7 @@ static void __cdecl UICmdTblOnAutoMapCenter(void)
 
 static void __cdecl UICmdTblOnAutoMapFade(void)
 {
-	UIAutomapSetFades((UIAutomapGetFades() + 1) % 3);
+	UIAutomapSetFades((UIAutomapGetFades() + 1) % 4);
 }
 
 static void __cdecl UICmdTblOnAutoMapParty(void)
@@ -230,6 +252,11 @@ static void __cdecl UICmdTblOnAutoMapParty(void)
 static void __cdecl UICmdTblOnAutoMapNames(void)
 {
 	UIAutomapSetPartyNames(!UIAutomapGetPartyNames());
+}
+
+static void __cdecl UICmdTblOnAutoMapLeft(void)
+{
+	UIAutomapSetLeft(!UIAutomapGetLeft());
 }
 
 static void __cdecl UICmdTblOnSkillTree(void)
@@ -323,6 +350,86 @@ static void __cdecl UICmdTblOnSkillEight(void)
 		UISpellselUseKey(7);
 }
 
+static void __cdecl UICmdTblOnSkillNine(void)
+{
+	if (GameGetLeave() || UnitTestNoControlUnitOrDead())
+		return;
+	if (UIGetState(3))
+		UISpellselBindKeyAtPointer(8);
+	else
+		UISpellselUseKey(8);
+}
+
+static void __cdecl UICmdTblOnSkillTen(void)
+{
+	if (GameGetLeave() || UnitTestNoControlUnitOrDead() || !GameIsExpansion())
+		return;
+	if (UIGetState(3))
+		UISpellselBindKeyAtPointer(9);
+	else
+		UISpellselUseKey(9);
+}
+
+static void __cdecl UICmdTblOnSkillEleven(void)
+{
+	if (GameGetLeave() || UnitTestNoControlUnitOrDead() || !GameIsExpansion())
+		return;
+	if (UIGetState(3))
+		UISpellselBindKeyAtPointer(10);
+	else
+		UISpellselUseKey(10);
+}
+
+static void __cdecl UICmdTblOnSkillTwelve(void)
+{
+	if (GameGetLeave() || UnitTestNoControlUnitOrDead() || !GameIsExpansion())
+		return;
+	if (UIGetState(3))
+		UISpellselBindKeyAtPointer(11);
+	else
+		UISpellselUseKey(11);
+}
+
+static void __cdecl UICmdTblOnSkillThirteen(void)
+{
+	if (GameGetLeave() || UnitTestNoControlUnitOrDead() || !GameIsExpansion())
+		return;
+	if (UIGetState(3))
+		UISpellselBindKeyAtPointer(12);
+	else
+		UISpellselUseKey(12);
+}
+
+static void __cdecl UICmdTblOnSkillFourteen(void)
+{
+	if (GameGetLeave() || UnitTestNoControlUnitOrDead() || !GameIsExpansion())
+		return;
+	if (UIGetState(3))
+		UISpellselBindKeyAtPointer(13);
+	else
+		UISpellselUseKey(13);
+}
+
+static void __cdecl UICmdTblOnSkillFifteen(void)
+{
+	if (GameGetLeave() || UnitTestNoControlUnitOrDead() || !GameIsExpansion())
+		return;
+	if (UIGetState(3))
+		UISpellselBindKeyAtPointer(14);
+	else
+		UISpellselUseKey(14);
+}
+
+static void __cdecl UICmdTblOnSkillSixteen(void)
+{
+	if (GameGetLeave() || UnitTestNoControlUnitOrDead() || !GameIsExpansion())
+		return;
+	if (UIGetState(3))
+		UISpellselBindKeyAtPointer(15);
+	else
+		UISpellselUseKey(15);
+}
+
 void __cdecl UICmdTblOnBeltShow(void)
 {
 	UNIT *ptPlayer;
@@ -333,7 +440,7 @@ void __cdecl UICmdTblOnBeltShow(void)
 		return;
 	hItem = D2CommonINVENTORYGetLocSlot(ptPlayer->ptInventory, 8);
 #line 306
-	if (hItem && D2CommonITEMSGetType(hItem) == 19)
+	if (hItem && D2CommonITEMSIsA(hItem, 19))
 #line 336
 		UIChangeState(31, 2, 0);
 }
@@ -393,6 +500,11 @@ static void __cdecl UICmdTblOnSayNowYouDie(void)
 	MsgSendCommandWord(63, 30);
 }
 
+static void __cdecl UICmdTblOnSayRetreat(void)
+{
+	MsgSendCommandWord(63, 31);
+}
+
 static void __cdecl UICmdTblOnRun(void)
 {
 	UNIT *ptPlayer;
@@ -450,6 +562,20 @@ static void __cdecl UICmdTblOnSkillDown(void)
 		UISpellselCycleKey(1);
 }
 
+void __fastcall UIInvSwapWeapons(void);
+
+static void __cdecl UICmdTblOnSwapWeapons(void)
+{
+	if (!UIGetState(12) && !UIGetState(23) && !UIGetState(25))
+		UIInvSwapWeapons();
+}
+
+static void __cdecl UICmdTblOnHirelingInventory(void)
+{
+	if (GameIsExpansion() && RosterPetsFindFirstOfKind(UnitGetPlayer(), 7, 0) != -1 && FogIsExpansion())
+		UIChangeState(36, 2, 1);
+}
+
 static void __cdecl UICmdTblOnClearMessages(void)
 {
 	UITextExpireGlobalMessages();
@@ -484,102 +610,72 @@ static void __cdecl UICmdTblOnShowItemsLift(void)
 static void __stdcall UICmdTblOnKeyDown(_PARAMS *ptMsg);
 static void __stdcall UICmdTblOnKeyLift(_PARAMS *ptMsg);
 
-static PFNCMDKEY sgKeyDownFunctions[NUM_CMDS] =
+struct CMDKEYFUNCTIONS
 {
-	UICmdTblOnCharacter,
-	UICmdTblOnInventory,
-	UICmdTblOnParty,
-	UICmdTblOnMessageLog,
-	UICmdTblOnQuestLog,
-	UICmdTblOnChat,
-	UICmdTblOnHelp,
-	UICmdTblOnAutoMap,
-	UICmdTblOnAutoMapCenter,
-	UICmdTblOnAutoMapFade,
-	UICmdTblOnAutoMapParty,
-	UICmdTblOnAutoMapNames,
-	UICmdTblOnSkillTree,
-	UICmdTblOnSkillPick,
-	UICmdTblOnSkillOne,
-	UICmdTblOnSkillTwo,
-	UICmdTblOnSkillThree,
-	UICmdTblOnSkillFour,
-	UICmdTblOnSkillFive,
-	UICmdTblOnSkillSix,
-	UICmdTblOnSkillSeven,
-	UICmdTblOnSkillEight,
-	UICmdTblOnBeltShow,
-	UICmdTblOnBeltBoxOne,
-	UICmdTblOnBeltBoxTwo,
-	UICmdTblOnBeltBoxThree,
-	UICmdTblOnBeltBoxFour,
-	UICmdTblOnSayHelp,
-	UICmdTblOnSayFollowMe,
-	UICmdTblOnSayThisIsForYou,
-	UICmdTblOnSayThanks,
-	UICmdTblOnSaySorry,
-	UICmdTblOnSayBye,
-	UICmdTblOnSayNowYouDie,
-	UICmdTblOnRun,
-	UICmdTblOnRunLock,
-	UICmdTblOnStandStill,
-	UICmdTblOnShowItems,
-	UICmdTblOnClearScreen,
-	UICmdTblOnSkillUp,
-	UICmdTblOnSkillDown,
-	UICmdTblOnClearMessages,
-	NULL,
-	PartyToggleIcons,
-	UICmdTblOnGameMenu,
+	PFNCMDKEY FKeyDown;
+	PFNCMDKEY FKeyLift;
+	BOOL fAnyMode;
 };
 
-static PFNCMDKEY sgKeyLiftFunctions[NUM_CMDS] =
+static CMDKEYFUNCTIONS sgtKeyFunctions[NUM_CMDS] =
 {
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	UICmdTblOnRunLift,
-	NULL,
-	UICmdTblOnStandStillLift,
-	UICmdTblOnShowItemsLift,
-	NULL,
-	NULL,
-	NULL,
-	NULL,
-	(PFNCMDKEY)D2WinScreenshotRaw,
-	NULL,
-	NULL,
+	{ UICmdTblOnCharacter, NULL, 0 },
+	{ UICmdTblOnInventory, NULL, 0 },
+	{ UICmdTblOnParty, NULL, 0 },
+	{ UICmdTblOnMessageLog, NULL, 0 },
+	{ UICmdTblOnQuestLog, NULL, 0 },
+	{ UICmdTblOnChat, NULL, 1 },
+	{ UICmdTblOnHelp, NULL, 0 },
+	{ UICmdTblOnAutoMap, NULL, 0 },
+	{ UICmdTblOnAutoMapCenter, NULL, 0 },
+	{ UICmdTblOnAutoMapFade, NULL, 0 },
+	{ UICmdTblOnAutoMapParty, NULL, 0 },
+	{ UICmdTblOnAutoMapNames, NULL, 0 },
+	{ UICmdTblOnSkillTree, NULL, 0 },
+	{ UICmdTblOnSkillPick, NULL, 0 },
+	{ UICmdTblOnSkillOne, NULL, 0 },
+	{ UICmdTblOnSkillTwo, NULL, 0 },
+	{ UICmdTblOnSkillThree, NULL, 0 },
+	{ UICmdTblOnSkillFour, NULL, 0 },
+	{ UICmdTblOnSkillFive, NULL, 0 },
+	{ UICmdTblOnSkillSix, NULL, 0 },
+	{ UICmdTblOnSkillSeven, NULL, 0 },
+	{ UICmdTblOnSkillEight, NULL, 0 },
+	{ UICmdTblOnBeltShow, NULL, 1 },
+	{ UICmdTblOnBeltBoxOne, NULL, 0 },
+	{ UICmdTblOnBeltBoxTwo, NULL, 0 },
+	{ UICmdTblOnBeltBoxThree, NULL, 0 },
+	{ UICmdTblOnBeltBoxFour, NULL, 0 },
+	{ UICmdTblOnSayHelp, NULL, 1 },
+	{ UICmdTblOnSayFollowMe, NULL, 1 },
+	{ UICmdTblOnSayThisIsForYou, NULL, 1 },
+	{ UICmdTblOnSayThanks, NULL, 1 },
+	{ UICmdTblOnSaySorry, NULL, 1 },
+	{ UICmdTblOnSayBye, NULL, 1 },
+	{ UICmdTblOnSayNowYouDie, NULL, 1 },
+	{ UICmdTblOnRun, UICmdTblOnRunLift, 0 },
+	{ UICmdTblOnRunLock, NULL, 0 },
+	{ UICmdTblOnStandStill, UICmdTblOnStandStillLift, 0 },
+	{ UICmdTblOnShowItems, UICmdTblOnShowItemsLift, 0 },
+	{ UICmdTblOnClearScreen, NULL, 0 },
+	{ UICmdTblOnSkillUp, NULL, 0 },
+	{ UICmdTblOnSkillDown, NULL, 0 },
+	{ UICmdTblOnClearMessages, NULL, 1 },
+	{ NULL, (PFNCMDKEY)D2WinScreenshotRaw, 1 },
+	{ PartyToggleIcons, NULL, 0 },
+	{ UICmdTblOnSwapWeapons, NULL, 1 },
+	{ UICmdTblOnAutoMapLeft, NULL, 1 },
+	{ UICmdTblOnSkillNine, NULL, 0 },
+	{ UICmdTblOnSkillTen, NULL, 0 },
+	{ UICmdTblOnSkillEleven, NULL, 0 },
+	{ UICmdTblOnSkillTwelve, NULL, 0 },
+	{ UICmdTblOnSkillThirteen, NULL, 0 },
+	{ UICmdTblOnSkillFourteen, NULL, 0 },
+	{ UICmdTblOnSkillFifteen, NULL, 0 },
+	{ UICmdTblOnSkillSixteen, NULL, 0 },
+	{ UICmdTblOnHirelingInventory, NULL, 0 },
+	{ UICmdTblOnSayRetreat, NULL, 1 },
+	{ UICmdTblOnGameMenu, NULL, 0 },
 };
 
 static CLIENTMSGHANDLER sgatCmdHandlers[4] =
@@ -600,7 +696,7 @@ void __fastcall UICmdTblOnMouseThirdDown(void)
 {
 	if (sgpfnMouse3DownFn)
 	{
-#line 804
+#line 822
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouse3DownFn), "sgpfnMouse3DownFn");
 		sgpfnMouse3DownFn();
 	}
@@ -610,7 +706,7 @@ void __fastcall UICmdTblOnMouseThirdLift(void)
 {
 	if (sgpfnMouse3LiftFn)
 	{
-#line 816
+#line 834
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouse3LiftFn), "sgpfnMouse3LiftFn");
 		sgpfnMouse3LiftFn();
 	}
@@ -620,7 +716,7 @@ void __fastcall UICmdTblOnMouseFourthDown(void)
 {
 	if (sgpfnMouse4DownFn)
 	{
-#line 827
+#line 845
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouse4DownFn), "sgpfnMouse4DownFn");
 		sgpfnMouse4DownFn();
 	}
@@ -630,7 +726,7 @@ void __fastcall UICmdTblOnMouseFourthLift(void)
 {
 	if (sgpfnMouse4LiftFn)
 	{
-#line 840
+#line 858
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouse4LiftFn), "sgpfnMouse4LiftFn");
 		sgpfnMouse4LiftFn();
 	}
@@ -640,7 +736,7 @@ void __fastcall UICmdTblOnMouseFifthDown(void)
 {
 	if (sgpfnMouse5DownFn)
 	{
-#line 852
+#line 870
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouse5DownFn), "sgpfnMouse5DownFn");
 		sgpfnMouse5DownFn();
 	}
@@ -650,7 +746,7 @@ void __fastcall UICmdTblOnMouseFifthLift(void)
 {
 	if (sgpfnMouse5LiftFn)
 	{
-#line 864
+#line 882
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouse5LiftFn), "sgpfnMouse5LiftFn");
 		sgpfnMouse5LiftFn();
 	}
@@ -662,7 +758,7 @@ void __fastcall UICmdTblOnMouseWheel(int nNotches)
 	{
 		if (sgpfnMouseWheelUpFn)
 		{
-#line 878
+#line 896
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouseWheelUpFn), "sgpfnMouseWheelUpFn");
 			sgpfnMouseWheelUpFn();
 		}
@@ -671,22 +767,81 @@ void __fastcall UICmdTblOnMouseWheel(int nNotches)
 	{
 		if (sgpfnMouseWheelDownFn)
 		{
-#line 886
+#line 904
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouseWheelDownFn), "sgpfnMouseWheelDownFn");
 			sgpfnMouseWheelDownFn();
 		}
 	}
 }
 
-static void __fastcall UICmdTblLoadPlayerKeys(void)
+static void __fastcall UICmdTblWriteKeyFile(void);
+
+static __inline void UICmdTblLoadDefaultKeysInline(BOOL fSaved)
+{
+	char szLanguage[4];
+	DWORD dwRead;
+	char szPath[MAX_PATH];
+	CMDDEFAULTSFILE tFile;
+	CMDDEFAULTSFILE *ptFile;
+	BOOL fRead;
+	int i;
+
+	D2LangStrGetLanguageName(szLanguage, 0);
+	fRead = FALSE;
+	if (fSaved)
+	{
+		DWORD hFile;
+
+		FogSafesockGetInstallPath(szPath, 220);
+		strcat(szPath, "default.key");
+		hFile = (DWORD)FogSafesockCreateFile(szPath, GENERIC_READ, 0, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+		if (hFile != (DWORD)-1)
+		{
+			FogSafesockReadFile(hFile, &tFile, sizeof(tFile), &dwRead, 0);
+			FogSafesockCloseHandle(hFile);
+			if (dwRead == sizeof(tFile))
+			{
+#line 1279
+				ptFile = (CMDDEFAULTSFILE *)D2ALLOCPOOL(NULL, sizeof(tFile));
+				memcpy(ptFile, &tFile, sizeof(tFile));
+				fRead = TRUE;
+			}
+		}
+	}
+	if (!fRead)
+	{
+		sprintf(szPath, "%s\\CMD\\%s\\default.key", "DATA\\LOCAL", szLanguage);
+		ptFile = (CMDDEFAULTSFILE *)ArchiveAllocBufferAndRead((HD2ARCHIVE)D2WinArchiveGetArchive(),
+#line 1294
+			szPath, NULL, D2_THIS_FILE, __LINE__);
+	}
+	if (ptFile)
+	{
+		if (ptFile->wMagic == CMD_DEFAULTS_MAGIC && ptFile->wVersion == CMD_KEYFILE_VERSION && ptFile->wSize == CMD_DEFAULTS_SIZE)
+		{
+			memcpy(sgatCmdDefaults, ptFile->atMappings, sizeof(sgatCmdDefaults));
+#line 1308
+			D2FREE2(ptFile);
+		}
+		else
+		{
+#line 1313
+			D2FREE2(ptFile);
+		}
+	}
+	for (i = 0; i < NUM_CMD_MAPPINGS; i++)
+		sgCurrCmdMapping[i].wKey = CMD_KEY_NONE;
+	memcpy(sgCurrCmdMapping, sgatCmdDefaults, sizeof(sgCurrCmdMapping));
+	UICmdTblSetMouseFunctions();
+}
+
+void __fastcall UICmdTblInit(void)
 {
 	DWORD hFile;
 	BOOL fFound;
-	BOOL fLoaded;
 	BOOL fBad;
 	int i, j;
 
-	fLoaded = FALSE;
 	hFile = (DWORD)UICmdTblOpenKeyFile(GENERIC_READ, OPEN_EXISTING);
 	if (hFile != (DWORD)-1)
 	{
@@ -694,8 +849,7 @@ static void __fastcall UICmdTblLoadPlayerKeys(void)
 		CMDKEYFILE tFile;
 
 		tFile.wVersion = 0;
-		for (i = 0; i < (int)(sizeof(tFile.atMappings) / 4); i++)
-			((DWORD *)tFile.atMappings)[i] = 0;
+		memset(tFile.atMappings, 0, sizeof(tFile.atMappings));
 		dwRead = 0;
 		FogSafesockReadFile(hFile, &tFile, sizeof(tFile), &dwRead, 0);
 		FogSafesockCloseHandle(hFile);
@@ -740,30 +894,14 @@ static void __fastcall UICmdTblLoadPlayerKeys(void)
 					sgCurrCmdMapping[i].wKey = CMD_KEY_NONE;
 				memcpy(sgCurrCmdMapping, tFile.atMappings, sizeof(sgCurrCmdMapping));
 				UICmdTblSetMouseFunctions();
-				fLoaded = TRUE;
+				UICmdTblRegisterKeyHandlers(1, 0);
+				return;
 			}
 		}
 	}
-	if (!fLoaded)
-	{
-		UICmdTblOnDefaultButton();
-		UICmdTblWriteKeyFile();
-	}
-}
-
-static void __fastcall UICmdTblAttachHandlers(void)
-{
-	if (!sgfCmdRegistered)
-	{
-		sgfCmdRegistered = TRUE;
-		WndProcRegister(D2gfxWindowGetHandle(), sgatCmdHandlers, 4);
-	}
-}
-
-void __fastcall UICmdTblInit(void)
-{
-	UICmdTblLoadPlayerKeys();
-	UICmdTblAttachHandlers();
+	UICmdTblLoadDefaultKeysInline(FALSE);
+	UICmdTblWriteKeyFile();
+	UICmdTblRegisterKeyHandlers(1, 0);
 }
 
 static __inline BOOL UICmdTblTestMouseKey(DWORD dwCommand, WORD wKey)
@@ -781,7 +919,7 @@ static __inline BOOL UICmdTblTestMouseKey(DWORD dwCommand, WORD wKey)
 		break;
 	case 259:
 	case 260:
-		if ((!GameHasMsWheel() && !GameHasWheel()) || sgKeyLiftFunctions[dwCommand])
+		if ((!GameHasMsWheel() && !GameHasWheel()) || sgtKeyFunctions[dwCommand].FKeyLift)
 			return FALSE;
 		break;
 	}
@@ -811,8 +949,8 @@ static void __fastcall UICmdTblSetMouseFunctions(void)
 		case 256:
 			if (UICmdTblTestMouseKey(ptMapping->eCmd, ptMapping->wKey))
 			{
-				sgpfnMouse3DownFn = sgKeyDownFunctions[ptMapping->eCmd];
-				sgpfnMouse3LiftFn = sgKeyLiftFunctions[ptMapping->eCmd];
+				sgpfnMouse3DownFn = sgtKeyFunctions[ptMapping->eCmd].FKeyDown;
+				sgpfnMouse3LiftFn = sgtKeyFunctions[ptMapping->eCmd].FKeyLift;
 			}
 			else
 				ptMapping->wKey = CMD_KEY_NONE;
@@ -820,8 +958,8 @@ static void __fastcall UICmdTblSetMouseFunctions(void)
 		case 257:
 			if (UICmdTblTestMouseKey(ptMapping->eCmd, ptMapping->wKey))
 			{
-				sgpfnMouse4DownFn = sgKeyDownFunctions[ptMapping->eCmd];
-				sgpfnMouse4LiftFn = sgKeyLiftFunctions[ptMapping->eCmd];
+				sgpfnMouse4DownFn = sgtKeyFunctions[ptMapping->eCmd].FKeyDown;
+				sgpfnMouse4LiftFn = sgtKeyFunctions[ptMapping->eCmd].FKeyLift;
 			}
 			else
 				ptMapping->wKey = CMD_KEY_NONE;
@@ -829,8 +967,8 @@ static void __fastcall UICmdTblSetMouseFunctions(void)
 		case 258:
 			if (UICmdTblTestMouseKey(ptMapping->eCmd, ptMapping->wKey))
 			{
-				sgpfnMouse5DownFn = sgKeyDownFunctions[ptMapping->eCmd];
-				sgpfnMouse5LiftFn = sgKeyLiftFunctions[ptMapping->eCmd];
+				sgpfnMouse5DownFn = sgtKeyFunctions[ptMapping->eCmd].FKeyDown;
+				sgpfnMouse5LiftFn = sgtKeyFunctions[ptMapping->eCmd].FKeyLift;
 			}
 			else
 				ptMapping->wKey = CMD_KEY_NONE;
@@ -838,7 +976,7 @@ static void __fastcall UICmdTblSetMouseFunctions(void)
 		case 259:
 			if (UICmdTblTestMouseKey(ptMapping->eCmd, ptMapping->wKey))
 			{
-				sgpfnMouseWheelUpFn = sgKeyDownFunctions[ptMapping->eCmd];
+				sgpfnMouseWheelUpFn = sgtKeyFunctions[ptMapping->eCmd].FKeyDown;
 			}
 			else
 				ptMapping->wKey = CMD_KEY_NONE;
@@ -846,7 +984,7 @@ static void __fastcall UICmdTblSetMouseFunctions(void)
 		case 260:
 			if (UICmdTblTestMouseKey(ptMapping->eCmd, ptMapping->wKey))
 			{
-				sgpfnMouseWheelDownFn = sgKeyDownFunctions[ptMapping->eCmd];
+				sgpfnMouseWheelDownFn = sgtKeyFunctions[ptMapping->eCmd].FKeyDown;
 			}
 			else
 				ptMapping->wKey = CMD_KEY_NONE;
@@ -886,8 +1024,7 @@ static void __fastcall UICmdTblWriteKeyFile(void)
 	hFile = (DWORD)UICmdTblOpenKeyFile(GENERIC_WRITE, CREATE_ALWAYS);
 	if (hFile == (DWORD)-1)
 		return;
-	for (i = 0; i < (int)(sizeof(tFile.atMappings) / 4); i++)
-		((DWORD *)tFile.atMappings)[i] = 0;
+	memset(tFile.atMappings, 0, sizeof(tFile.atMappings));
 	dwWritten = 0;
 	tFile.wVersion = CMD_KEYFILE_VERSION;
 	for (i = 0; i < NUM_CMD_MAPPINGS; i++)
@@ -895,49 +1032,84 @@ static void __fastcall UICmdTblWriteKeyFile(void)
 	memcpy(tFile.atMappings, sgCurrCmdMapping, sizeof(tFile.atMappings));
 	FogSafesockWriteFile(hFile, &tFile, sizeof(tFile), &dwWritten, 0);
 	FogSafesockCloseHandle(hFile);
+	{
+		char szPath[MAX_PATH];
+
+		FogSafesockGetInstallPath(szPath, 220);
+		strcat(szPath, "default.key");
+		hFile = (DWORD)FogSafesockCreateFile(szPath, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+	}
+	if (hFile == (DWORD)-1)
+		return;
+	{
+		WORD awHeader[3];
+
+		awHeader[0] = CMD_DEFAULTS_MAGIC;
+		awHeader[1] = CMD_KEYFILE_VERSION;
+		awHeader[2] = CMD_DEFAULTS_SIZE;
+		FogSafesockWriteFile(hFile, awHeader, sizeof(awHeader), &dwWritten, 0);
+	}
+	FogSafesockWriteFile(hFile, sgCurrCmdMapping, sizeof(sgCurrCmdMapping), &dwWritten, 0);
+	FogSafesockCloseHandle(hFile);
 }
 
 void __fastcall UICmdTblShutdown(void)
 {
-	if (sgfCmdRegistered == TRUE)
-	{
-		sgfCmdRegistered = FALSE;
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatCmdHandlers, 4);
-	}
+	UICmdTblRegisterKeyHandlers(0, 0);
 }
 
-static void __fastcall UICmdTblLoadDefaultKeys(void)
+void __fastcall UICmdTblLoadDefaultKeys(BOOL fSaved)
 {
-	char szPath[MAX_PATH];
 	char szLanguage[4];
+	DWORD dwRead;
+	char szPath[MAX_PATH];
+	CMDDEFAULTSFILE tFile;
 	CMDDEFAULTSFILE *ptFile;
-
-	D2LangStrGetLanguageName(szLanguage, 0);
-	sprintf(szPath, "%s\\CMD\\%s\\default.key", "DATA\\LOCAL", szLanguage);
-	ptFile = (CMDDEFAULTSFILE *)ArchiveAllocBufferAndRead((HD2ARCHIVE)D2WinArchiveGetArchive(),
-#line 1210
-		szPath, NULL, D2_THIS_FILE, __LINE__);
-	if (!ptFile)
-		return;
-	if (ptFile->wMagic == CMD_DEFAULTS_MAGIC && ptFile->wVersion == CMD_KEYFILE_VERSION && ptFile->wSize == CMD_DEFAULTS_SIZE)
-	{
-		memcpy(sgatCmdDefaults, ptFile->atMappings, sizeof(sgatCmdDefaults));
-#line 1222
-		D2FREE2(ptFile);
-		return;
-	}
-#line 1227
-	D2FREE2(ptFile);
-}
-
-void __fastcall UICmdTblOnDefaultButton(void)
-{
+	BOOL fRead;
 	int i;
 
-	if (!sgbCmdDefaultsRead)
+	D2LangStrGetLanguageName(szLanguage, 0);
+	fRead = FALSE;
+	if (fSaved)
 	{
-		sgbCmdDefaultsRead = 1;
-		UICmdTblLoadDefaultKeys();
+		DWORD hFile;
+
+		FogSafesockGetInstallPath(szPath, 220);
+		strcat(szPath, "default.key");
+		hFile = (DWORD)FogSafesockCreateFile(szPath, GENERIC_READ, 0, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+		if (hFile != (DWORD)-1)
+		{
+			FogSafesockReadFile(hFile, &tFile, sizeof(tFile), &dwRead, 0);
+			FogSafesockCloseHandle(hFile);
+			if (dwRead == sizeof(tFile))
+			{
+#line 1279
+				ptFile = (CMDDEFAULTSFILE *)D2ALLOCPOOL(NULL, sizeof(tFile));
+				memcpy(ptFile, &tFile, sizeof(tFile));
+				fRead = TRUE;
+			}
+		}
+	}
+	if (!fRead)
+	{
+		sprintf(szPath, "%s\\CMD\\%s\\default.key", "DATA\\LOCAL", szLanguage);
+		ptFile = (CMDDEFAULTSFILE *)ArchiveAllocBufferAndRead((HD2ARCHIVE)D2WinArchiveGetArchive(),
+#line 1294
+			szPath, NULL, D2_THIS_FILE, __LINE__);
+	}
+	if (ptFile)
+	{
+		if (ptFile->wMagic == CMD_DEFAULTS_MAGIC && ptFile->wVersion == CMD_KEYFILE_VERSION && ptFile->wSize == CMD_DEFAULTS_SIZE)
+		{
+			memcpy(sgatCmdDefaults, ptFile->atMappings, sizeof(sgatCmdDefaults));
+#line 1308
+			D2FREE2(ptFile);
+		}
+		else
+		{
+#line 1313
+			D2FREE2(ptFile);
+		}
 	}
 	for (i = 0; i < NUM_CMD_MAPPINGS; i++)
 		sgCurrCmdMapping[i].wKey = CMD_KEY_NONE;
@@ -990,7 +1162,7 @@ BOOL __fastcall UICmdTblSetKey(DWORD dwCommand, DWORD dwBinding, WORD wKey, WORD
 	int i;
 	if (pwMessage)
 		*pwMessage = 0;
-	if (!((int)dwCommand >= 44))
+	if ((int)dwCommand <= 56 && dwCommand != 56)
 	{
 		if (!UICmdTblTestKeyBindable(wKey))
 		{
@@ -1019,7 +1191,7 @@ BOOL __fastcall UICmdTblSetKey(DWORD dwCommand, DWORD dwBinding, WORD wKey, WORD
 			break;
 		case 259:
 		case 260:
-			if ((!GameHasMsWheel() && !GameHasWheel()) || sgKeyLiftFunctions[dwCommand])
+			if ((!GameHasMsWheel() && !GameHasWheel()) || sgtKeyFunctions[dwCommand].FKeyLift)
 			{
 				if (pwMessage)
 					*pwMessage = 3978;
@@ -1027,7 +1199,7 @@ BOOL __fastcall UICmdTblSetKey(DWORD dwCommand, DWORD dwBinding, WORD wKey, WORD
 			}
 			break;
 		}
-		if (wKey == VK_SNAPSHOT && sgKeyDownFunctions[dwCommand])
+		if (wKey == VK_SNAPSHOT && sgtKeyFunctions[dwCommand].FKeyDown)
 		{
 			if (pwMessage)
 				*pwMessage = 3979;
@@ -1063,24 +1235,7 @@ void __fastcall UICmdTblSetKeptKeys(void)
 }
 void __fastcall UICmdTblWriteKeyFileAndMouse(void)
 {
-	CMDKEYFILE tFile;
-	DWORD dwWritten;
-	DWORD hFile;
-	int i;
-
-	hFile = (DWORD)UICmdTblOpenKeyFile(GENERIC_WRITE, CREATE_ALWAYS);
-	if (hFile != (DWORD)-1)
-	{
-		for (i = 0; i < (int)(sizeof(tFile.atMappings) / 4); i++)
-			((DWORD *)tFile.atMappings)[i] = 0;
-		dwWritten = 0;
-		tFile.wVersion = CMD_KEYFILE_VERSION;
-		for (i = 0; i < NUM_CMD_MAPPINGS; i++)
-			tFile.atMappings[i].wKey = CMD_KEY_NONE;
-		memcpy(tFile.atMappings, sgCurrCmdMapping, sizeof(tFile.atMappings));
-		FogSafesockWriteFile(hFile, &tFile, sizeof(tFile), &dwWritten, 0);
-		FogSafesockCloseHandle(hFile);
-	}
+	UICmdTblWriteKeyFile();
 	UICmdTblSetMouseFunctions();
 }
 
@@ -1413,14 +1568,16 @@ static void __stdcall UICmdTblOnKeyDown(_PARAMS *ptMsg)
 			continue;
 		if (sgCurrCmdMapping[idx].eCmd == CMD_KEY_NONE || sgCurrCmdMapping[idx].eCmd >= NUM_CMDS || sgCurrCmdMapping[idx].eCmd > 223)
 			continue;
-		pfnFound = sgKeyDownFunctions[sgCurrCmdMapping[idx].eCmd];
+		pfnFound = sgtKeyFunctions[sgCurrCmdMapping[idx].eCmd].FKeyDown;
 		if (pfnFound)
 		{
 			if (sgCurrCmdMapping[idx].wKey == VK_F4 && (GetKeyState(VK_MENU) & 32768))
 				return;
-#line 1914
-			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgKeyDownFunctions[sgCurrCmdMapping[idx].eCmd]), "sgKeyDownFunctions[sgCurrCmdMapping[idx].eCmd]");
-			sgKeyDownFunctions[sgCurrCmdMapping[idx].eCmd]();
+			if (sgdwCmdRegisterArg == 2 && !sgtKeyFunctions[sgCurrCmdMapping[idx].eCmd].fAnyMode)
+				return;
+#line 2000
+			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgtKeyFunctions[sgCurrCmdMapping[idx].eCmd].FKeyDown), "sgtKeyFunctions[sgCurrCmdMapping[idx].eCmd].FKeyDown");
+			sgtKeyFunctions[sgCurrCmdMapping[idx].eCmd].FKeyDown();
 			ptMsg->dwHandled = 1;
 			ptMsg->dwResult = 0;
 			StormSMsgBreakHandlerChain(ptMsg);
@@ -1440,12 +1597,14 @@ static void __stdcall UICmdTblOnKeyLift(_PARAMS *ptMsg)
 			continue;
 		if (sgCurrCmdMapping[idx].eCmd == CMD_KEY_NONE || sgCurrCmdMapping[idx].eCmd >= NUM_CMDS || sgCurrCmdMapping[idx].eCmd > 223)
 			continue;
-		pfnFound = sgKeyLiftFunctions[sgCurrCmdMapping[idx].eCmd];
+		pfnFound = sgtKeyFunctions[sgCurrCmdMapping[idx].eCmd].FKeyLift;
 		if (pfnFound)
 		{
-#line 1949
-			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgKeyLiftFunctions[sgCurrCmdMapping[idx].eCmd]), "sgKeyLiftFunctions[sgCurrCmdMapping[idx].eCmd]");
-			sgKeyLiftFunctions[sgCurrCmdMapping[idx].eCmd]();
+			if (sgdwCmdRegisterArg == 2 && !sgtKeyFunctions[sgCurrCmdMapping[idx].eCmd].fAnyMode)
+				return;
+#line 2038
+			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgtKeyFunctions[sgCurrCmdMapping[idx].eCmd].FKeyLift), "sgtKeyFunctions[sgCurrCmdMapping[idx].eCmd].FKeyLift");
+			sgtKeyFunctions[sgCurrCmdMapping[idx].eCmd].FKeyLift();
 			ptMsg->dwHandled = 1;
 			ptMsg->dwResult = 0;
 			StormSMsgBreakHandlerChain(ptMsg);
@@ -1459,26 +1618,37 @@ void __fastcall UICmdTblRegisterKeyHandlers(DWORD dwRegister, DWORD dwLift)
 	BOOL fRegistered;
 
 	fRegistered = sgfCmdRegistered;
-	if (dwRegister)
+	sgdwCmdRegisterArg = dwRegister;
+	if (dwRegister != FALSE)
 	{
-		if (fRegistered)
-			return;
-		sgfCmdRegistered = TRUE;
-		if (dwLift && sgfCmdLiftRegistered)
+		if (fRegistered != FALSE)
 		{
-			WndProcUnregister(D2gfxWindowGetHandle(), sgatCmdLiftHandlers, 2);
-			sgfCmdLiftRegistered = FALSE;
+			return;
+		}
+		sgfCmdRegistered = TRUE;
+		if (dwLift != FALSE)
+		{
+			if (sgfCmdLiftRegistered != FALSE)
+			{
+				WndProcUnregister(D2gfxWindowGetHandle(), sgatCmdLiftHandlers, 2);
+				sgfCmdLiftRegistered = FALSE;
+			}
 		}
 		WndProcRegister(D2gfxWindowGetHandle(), sgatCmdHandlers, 4);
 		return;
 	}
 	if (fRegistered != TRUE)
+	{
 		return;
+	}
 	sgfCmdRegistered = FALSE;
 	WndProcUnregister(D2gfxWindowGetHandle(), sgatCmdHandlers, 4);
-	if (dwLift && !sgfCmdLiftRegistered)
+	if (dwLift != FALSE)
 	{
-		WndProcRegister(D2gfxWindowGetHandle(), sgatCmdLiftHandlers, 2);
-		sgfCmdLiftRegistered = TRUE;
+		if (sgfCmdLiftRegistered == FALSE)
+		{
+			WndProcRegister(D2gfxWindowGetHandle(), sgatCmdLiftHandlers, 2);
+			sgfCmdLiftRegistered = TRUE;
+		}
 	}
 }

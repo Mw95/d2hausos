@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Glide\\Src\\glWall.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Glide\\Src\\glWall.cpp"
 #include "glCore.h"
 #include "glCaches.h"
 #include "StormImports.h"
@@ -37,7 +37,7 @@ static GLWALLCORNER sgatWallCorner[NUMBER_OF_SUPPORTED_TILE_TYPES][6] =
 	{ { 5, 10, 40 }, { 5, 8, 24 }, { 5, 6, 8 }, { 5, 4, -8 }, { 5, 2, -24 }, { 5, 0, -40 } },
 	{ { 0, 5, -40 }, { 2, 5, -24 }, { 4, 5, -8 }, { 6, 5, 8 }, { 8, 5, 24 }, { 10, 5, 40 } },
 	{ { 0, 5, -40 }, { 2, 5, -24 }, { 4, 5, -8 }, { 5, 4, -8 }, { 5, 2, -24 }, { 5, 0, -40 } },
-	{ { 5, 10, 40 }, { 5, 8, 24 }, { 5, 6, 8 }, { 6, 5, 8 }, { 8, 5, 24 }, { 10, 5, 40 } },
+	{ { 0, 5, -40 }, { 2, 5, -24 }, { 4, 5, -8 }, { 5, 4, -8 }, { 5, 2, -24 }, { 5, 0, -40 } },
 };
 
 void __fastcall GlideWallStartup(void)
@@ -109,20 +109,17 @@ static inline void GlideWallPlaceQuad(int nX, int nY, int nRight, int nTop)
 	sgatWallQuad[3].flY = (float)nTop;
 }
 
-static inline BOOL GlideWallOnScreen(const GLVERTEX *ptVertex, float fLeft, int nRight)
+static inline BOOL GlideWallOnScreen(const GLVERTEX *ptVertex, const RECT *prClip)
 {
-	const float fTop = 0.0f;
-	const float fBottom = 433.0f;
-
-	return ptVertex->flX >= fLeft && ptVertex->flX < (float)nRight
-		&& ptVertex->flY >= fTop && ptVertex->flY < fBottom;
+	return ptVertex->flX >= (float)prClip->left && ptVertex->flX < (float)prClip->right && ptVertex->flY >= (float)prClip->top && ptVertex->flY < (float)prClip->bottom;
 }
+
+static void __fastcall GlideWallGetClip(int nBoundary, BOOL fPerspective, RECT *prClip, int *pnXScrollOffset);
 
 BOOL __fastcall GlideWallDrawFlat(GLTILE *pTile, int nX, int nY, BYTE bLight, int nBoundary)
 {
 	BOOL fDrawn;
-	int nLeft;
-	int nRight;
+	RECT tClip;
 	int nPartX;
 	int nPartY;
 	int nPartRight;
@@ -130,18 +127,13 @@ BOOL __fastcall GlideWallDrawFlat(GLTILE *pTile, int nX, int nY, BYTE bLight, in
 	int i;
 
 	fDrawn = FALSE;
-	nLeft = -32;
-	nRight = 640;
-	if (nBoundary == -160)
-		nRight = 320;
-	else if (nBoundary == 160)
-		nLeft = 288;
+	GlideWallGetClip(nBoundary, FALSE, &tClip, NULL);
 	nY += 32;
 	for (i = 0; i < pTile->nCompCount; i++)
 	{
 		nPartX = pTile->ptCompArray[i].sOffsetX + nX;
 		nPartY = pTile->ptCompArray[i].sOffsetY + nY;
-		if (nPartX < nLeft || nPartX >= nRight || nPartY < 0 || nPartY >= 465)
+		if (nPartX < tClip.left || nPartX >= tClip.right || nPartY < tClip.top || nPartY >= tClip.bottom)
 			continue;
 		fDrawn = TRUE;
 		nPartRight = nPartX + 32;
@@ -157,13 +149,49 @@ BOOL __fastcall GlideWallDrawFlat(GLTILE *pTile, int nX, int nY, BYTE bLight, in
 	return fDrawn;
 }
 
+static void __fastcall GlideWallGetClip(int nBoundary, BOOL fPerspective, RECT *prClip, int *pnXScrollOffset)
+{
+	int nOffset;
+
+#line 84
+	D2ASSERT(prClip);
+	prClip->left = 0;
+	prClip->right = gnScreenWidth;
+	prClip->top = 0;
+	prClip->bottom = gnScreenHeight - 47;
+	if (!fPerspective)
+	{
+		prClip->left = -32;
+		prClip->bottom += 32;
+		if (nBoundary == 1)
+			prClip->right -= gnScreenWidth / 2;
+		else if (nBoundary == 2)
+			prClip->left = gnScreenWidth / 2 - 32;
+	}
+	else
+	{
+#line 104
+		D2ASSERT(pnXScrollOffset);
+		nOffset = gnScreenWidth / 4;
+		if (nBoundary == 1)
+		{
+			*pnXScrollOffset = -nOffset;
+			prClip->right -= nOffset;
+			prClip->left += nOffset;
+		}
+		else if (nBoundary == 2)
+		{
+			*pnXScrollOffset = nOffset;
+			prClip->right -= nOffset;
+			prClip->left += nOffset;
+		}
+	}
+}
+
 BOOL __fastcall GlideWallDrawFlatPerspective(GLTILE *pTile, int nX, int nY, BYTE bLight, int nBoundary)
 {
 	BOOL fDrawn;
-	float fLeft;
-	float fShift;
-	int nLeft;
-	int nRight;
+	RECT tClip;
 	int nShift;
 	int nColumn;
 	int nRow;
@@ -178,18 +206,8 @@ BOOL __fastcall GlideWallDrawFlatPerspective(GLTILE *pTile, int nX, int nY, BYTE
 	int j;
 
 	fDrawn = FALSE;
-	nLeft = 0;
-	nRight = 640;
 	nShift = 0;
-	if (nBoundary == -160)
-		nShift = -160;
-	else if (nBoundary == 160)
-		nShift = 160;
-	if (nBoundary == -160 || nBoundary == 160)
-	{
-		nRight = 480;
-		nLeft = 160;
-	}
+	GlideWallGetClip(nBoundary, TRUE, &tClip, &nShift);
 	nX <<= 13;
 	nY <<= 13;
 	for (i = 0; i < pTile->nCompCount; i++)
@@ -211,11 +229,9 @@ BOOL __fastcall GlideWallDrawFlatPerspective(GLTILE *pTile, int nX, int nY, BYTE
 		GlidePerspectiveProject(nWorldX + nX + 65536, nWorldY + nY - 65536, 0, &nScreenX, &nScreenY);
 		sgatWallGrid[2].flX = (float)nScreenX;
 		sgatWallGrid[2].flY = (float)nScreenY;
-		fLeft = (float)nLeft;
-		if (!GlideWallOnScreen(&sgatWallGrid[0], fLeft, nRight) && !GlideWallOnScreen(&sgatWallGrid[12], fLeft, nRight) && !GlideWallOnScreen(&sgatWallGrid[14], fLeft, nRight) && !GlideWallOnScreen(&sgatWallGrid[2], fLeft, nRight))
+		if (!GlideWallOnScreen(&sgatWallGrid[0], &tClip) && !GlideWallOnScreen(&sgatWallGrid[12], &tClip) && !GlideWallOnScreen(&sgatWallGrid[14], &tClip) && !GlideWallOnScreen(&sgatWallGrid[2], &tClip))
 			continue;
 		GlideBindTileComp(&pTile->ptCompArray[i]);
-		fShift = (float)nShift;
 		for (nLine = 0; nLine < 5; nLine++)
 		{
 			nPointX = nWorldX + nX + nLine * 32768;
@@ -225,7 +241,7 @@ BOOL __fastcall GlideWallDrawFlatPerspective(GLTILE *pTile, int nX, int nY, BYTE
 				GlidePerspectiveProject(nPointX, nPointY, 0, &nScreenX, &nScreenY);
 				sgatWallGrid[nLine * 3 + j].flX = (float)nScreenX;
 				sgatWallGrid[nLine * 3 + j].flY = (float)nScreenY;
-				sgatWallGrid[nLine * 3 + j].flX = fShift + sgatWallGrid[nLine * 3 + j].flX;
+				sgatWallGrid[nLine * 3 + j].flX = (float)nShift + sgatWallGrid[nLine * 3 + j].flX;
 				GlideSetVertexLightRGB(&sgatWallGrid[nLine * 3 + j], bLight);
 			}
 		}
@@ -263,8 +279,7 @@ static inline BOOL GlideWallDrawLit(GLTILE *pTile, int nX, int nY, const DWORD *
 	BOOL fDrawn;
 	DWORD dwLeft;
 	DWORD dwRight;
-	int nLeft;
-	int nRight;
+	RECT tClip;
 	int nPartX;
 	int nPartY;
 	int nPartRight;
@@ -272,18 +287,13 @@ static inline BOOL GlideWallDrawLit(GLTILE *pTile, int nX, int nY, const DWORD *
 	int i;
 
 	fDrawn = FALSE;
-	nLeft = -32;
-	nRight = 640;
-	if (nBoundary == -160)
-		nRight -= nRight / 2;
-	else if (nBoundary == 160)
-		nLeft += nRight / 2;
+	GlideWallGetClip(nBoundary, FALSE, &tClip, NULL);
 	nY += 32;
 	for (i = 0; i < pTile->nCompCount; i++)
 	{
 		nPartX = pTile->ptCompArray[i].sOffsetX + nX;
 		nPartY = pTile->ptCompArray[i].sOffsetY + nY;
-		if (nPartX < nLeft || nPartX >= nRight || nPartY < 0 || nPartY >= 465)
+		if (nPartX < tClip.left || nPartX >= tClip.right || nPartY < tClip.top || nPartY >= tClip.bottom)
 			continue;
 		dwLeft = pdwLight[pTile->ptCompArray[i].sOffsetX >> 5];
 		dwRight = pdwLight[(pTile->ptCompArray[i].sOffsetX >> 5) + 1];
@@ -331,7 +341,8 @@ extern int PLACEHOLDER_SymbolCounterPad00; extern int PLACEHOLDER_SymbolCounterP
 extern int PLACEHOLDER_SymbolCounterPad08; extern int PLACEHOLDER_SymbolCounterPad09; extern int PLACEHOLDER_SymbolCounterPad10; extern int PLACEHOLDER_SymbolCounterPad11; extern int PLACEHOLDER_SymbolCounterPad12; extern int PLACEHOLDER_SymbolCounterPad13; extern int PLACEHOLDER_SymbolCounterPad14; extern int PLACEHOLDER_SymbolCounterPad15;
 extern int PLACEHOLDER_SymbolCounterPad16; extern int PLACEHOLDER_SymbolCounterPad17; extern int PLACEHOLDER_SymbolCounterPad18; extern int PLACEHOLDER_SymbolCounterPad19; extern int PLACEHOLDER_SymbolCounterPad20; extern int PLACEHOLDER_SymbolCounterPad21; extern int PLACEHOLDER_SymbolCounterPad22; extern int PLACEHOLDER_SymbolCounterPad23;
 extern int PLACEHOLDER_SymbolCounterPad24; extern int PLACEHOLDER_SymbolCounterPad25; extern int PLACEHOLDER_SymbolCounterPad26; extern int PLACEHOLDER_SymbolCounterPad27; extern int PLACEHOLDER_SymbolCounterPad28; extern int PLACEHOLDER_SymbolCounterPad29; extern int PLACEHOLDER_SymbolCounterPad30; extern int PLACEHOLDER_SymbolCounterPad31;
-extern int PLACEHOLDER_SymbolCounterPad32; extern int PLACEHOLDER_SymbolCounterPad33; extern int PLACEHOLDER_SymbolCounterPad34; extern int PLACEHOLDER_SymbolCounterPad35;
+extern int PLACEHOLDER_SymbolCounterPad32; extern int PLACEHOLDER_SymbolCounterPad33; extern int PLACEHOLDER_SymbolCounterPad34; extern int PLACEHOLDER_SymbolCounterPad35; extern int PLACEHOLDER_SymbolCounterPad36; extern int PLACEHOLDER_SymbolCounterPad37; extern int PLACEHOLDER_SymbolCounterPad38; extern int PLACEHOLDER_SymbolCounterPad39;
+extern int PLACEHOLDER_SymbolCounterPad40; extern int PLACEHOLDER_SymbolCounterPad41;
 
 static BOOL __fastcall GlideWallDrawLitPerspective(GLTILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary)
 {
@@ -339,14 +350,10 @@ static BOOL __fastcall GlideWallDrawLitPerspective(GLTILE *pTile, int nX, int nY
 	DWORD dwLeft;
 	DWORD dwRight;
 	BOOL fDrawn;
-	float fLeft;
-	float fShift;
 	int nType;
 	int nOffsetX;
-	int nLeft;
-	int nRight;
+	RECT tClip;
 	int nShift;
-	int nPartX;
 	int nPartY;
 	const GLWALLCORNER *ptLeft;
 	const GLWALLCORNER *ptRight;
@@ -365,36 +372,23 @@ static BOOL __fastcall GlideWallDrawLitPerspective(GLTILE *pTile, int nX, int nY
 	int nDrop;
 	int i;
 	int j;
-	int nNext;
 
 	fDrawn = FALSE;
-	nLeft = 0;
-	nRight = 640;
 	nShift = 0;
-	if (nBoundary == -160)
-		nShift = -160;
-	else if (nBoundary == 160)
-		nShift = 160;
-	if (nBoundary == -160 || nBoundary == 160)
-	{
-		nRight -= 160;
-		nLeft += 160;
-	}
+	GlideWallGetClip(nBoundary, TRUE, &tClip, &nShift);
 	nX <<= 13;
 	nY <<= 13;
 	nType = pTile->nType;
-#line 534
+#line 436
 	D2ASSERT(nType >= 0 && nType <NUMBER_OF_SUPPORTED_TILE_TYPES);
 	for (i = 0; i < pTile->nCompCount; i++)
 	{
-		nPartX = pTile->ptCompArray[i].sOffsetX;
-		nOffsetX = nPartX >> 5;
+		nOffsetX = pTile->ptCompArray[i].sOffsetX >> 5;
 		nPartY = pTile->ptCompArray[i].sOffsetY;
-#line 542
+#line 444
 		D2ASSERT(nOffsetX >= 0 && nOffsetX < 5);
-		nNext = nOffsetX + 1;
 		ptLeft = &sgatWallCorner[nType][nOffsetX];
-		ptRight = &sgatWallCorner[nType][nNext];
+		ptRight = &sgatWallCorner[nType][nOffsetX + 1];
 		nLeftX = ptLeft->nX + nX;
 		nLeftY = ptLeft->nY + nY;
 		nLeftZ = ptLeft->nHeight - nPartY;
@@ -413,8 +407,7 @@ static BOOL __fastcall GlideWallDrawLitPerspective(GLTILE *pTile, int nX, int nY
 		GlidePerspectiveProject(nRightX, nRightY, nRightZ, &nScreenX, &nScreenY);
 		sgatWallGrid[2].flX = (float)nScreenX;
 		sgatWallGrid[2].flY = (float)nScreenY;
-		fLeft = (float)nLeft;
-		if (!GlideWallOnScreen(&sgatWallGrid[0], fLeft, nRight) && !GlideWallOnScreen(&sgatWallGrid[12], fLeft, nRight) && !GlideWallOnScreen(&sgatWallGrid[14], fLeft, nRight) && !GlideWallOnScreen(&sgatWallGrid[2], fLeft, nRight))
+		if (!GlideWallOnScreen(&sgatWallGrid[0], &tClip) && !GlideWallOnScreen(&sgatWallGrid[12], &tClip) && !GlideWallOnScreen(&sgatWallGrid[14], &tClip) && !GlideWallOnScreen(&sgatWallGrid[2], &tClip))
 			continue;
 		nMidY = (nRightY + nLeftY) >> 1;
 		nMidZ = (nLeftZ + nRightZ) >> 1;
@@ -426,7 +419,6 @@ static BOOL __fastcall GlideWallDrawLitPerspective(GLTILE *pTile, int nX, int nY
 		adwColor[1] = (adwColor[1] << 8) + (BYTE)(((BYTE)(dwRight >> 8) + (BYTE)(dwLeft >> 8)) >> 1);
 		adwColor[1] = (adwColor[1] << 8) + (BYTE)(((BYTE)dwRight + (BYTE)dwLeft) >> 1);
 		GlideBindTileComp(&pTile->ptCompArray[i]);
-		fShift = (float)nShift;
 		for (nStep = 0; nStep < 5; nStep++)
 		{
 			nDrop = nStep << 3;
@@ -444,7 +436,7 @@ static BOOL __fastcall GlideWallDrawLitPerspective(GLTILE *pTile, int nX, int nY
 			sgatWallGrid[nStep * 3 + 1].flY = (float)nScreenY;
 			for (j = 0; j < 3; j++)
 			{
-				sgatWallGrid[nStep * 3 + j].flX = fShift + sgatWallGrid[nStep * 3 + j].flX;
+				sgatWallGrid[nStep * 3 + j].flX = (float)nShift + sgatWallGrid[nStep * 3 + j].flX;
 				GlideSetVertexLight(&sgatWallGrid[nStep * 3 + j], adwColor[j]);
 			}
 		}

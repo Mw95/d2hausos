@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\UNIT\\Friendly.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\UNIT\\Friendly.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 
@@ -18,10 +18,7 @@ WORD __fastcall FriendlyGetUnitParty(UNIT *ptUnit)
 	return 65535;
 }
 
-void __fastcall FriendlyNothing(void)
-{
-}
-
+#line 25
 void __fastcall FriendlyNothingSecond(void)
 {
 }
@@ -30,6 +27,12 @@ void __stdcall FriendlyNothingThird(DWORD dwUnused1)
 {
 }
 
+#line 21
+void __fastcall FriendlyNothing(void)
+{
+}
+
+#line 33
 void __fastcall FriendlyNothingFourth(DWORD dwUnit, DWORD dwTarget)
 {
 }

@@ -15,6 +15,11 @@
 #include <math.h>
 #include "FogImports.h"
 #include "D2CommonFog.h"
+extern "C" DWORD __fastcall FogOrdinal10227(void);
+#define FogSafesockGetInstallPath(pszPath, dwSize) \
+	FogOrdinal10116((DWORD)(pszPath), (DWORD)(dwSize))
+#define FogIsExpansion() \
+	((BOOL)FogOrdinal10227())
 #include "StormAllImports.h"
 #include "D2Common.h"
 #include "D2WinTypes.h"
@@ -618,7 +623,6 @@
 #define ParticleDestroyOnUnit ParticleDestroyOnUnit_lt
 #define ParticleGetAcross ParticleGetAcross_rlw
 #define ParticleGetAcrossWhole ParticleGetAcrossWhole_d4j
-#define ParticleGetDown ParticleGetDown_jh
 #define ParticleGetDownWhole ParticleGetDownWhole_8k
 #define ParticleGetScreenHeight ParticleGetScreenHeight_al
 #define ParticleGetScreenX ParticleGetScreenX_u6
@@ -1351,7 +1355,6 @@
 #define UISendCursorItemBack UISendCursorItemBack_mnch4
 #define UISendMouseMove UISendMouseMove_68f0
 #define UISetHoverText UISetHoverText_5xm
-#define UISetHoverTextBar UISetHoverTextBar_opi
 #define UISetLoadingAct UISetLoadingAct_zto
 #define UISetLoadingPalette UISetLoadingPalette_1wa4
 #define UISetMonsterModsText UISetMonsterModsText_8bz
@@ -1411,7 +1414,6 @@
 #define UITestAnimTickDue UITestAnimTickDue_9i1b
 #define UITextAddGlobalMessage UITextAddGlobalMessage_q1m
 #define UITextAddQuickMessage UITextAddQuickMessage_a1u
-#define UITextAnswerCloseScroll UITextAnswerCloseScroll_ie6
 #define UITextBeginNpcScroll UITextBeginNpcScroll_eh
 #define UITextBeginScroll UITextBeginScroll_0oe
 #define UITextCalcNodePos UITextCalcNodePos_bq2
@@ -1432,7 +1434,6 @@
 #define UITextEndScrollFreeList UITextEndScrollFreeList_x8d
 #define UITextExpireGlobalMessages UITextExpireGlobalMessages_0dx
 #define UITextFreeChatNode UITextFreeChatNode_1j8
-#define UITextFreeLines UITextFreeLines_lxh
 #define UITextFreeMessages UITextFreeMessages_6nt5o2
 #define UITextFreeNode UITextFreeNode_4db
 #define UITextGetDisplayBeta UITextGetDisplayBeta_b1qlw
@@ -1731,6 +1732,7 @@ struct CLIENTGAMEDATA
  	DWORD		dwPingMean;
  	DWORD		adwPingReply[8];
  	DWORD		dwGuildData;
+ 	BOOL		fExpansion;
 };
 
 struct GAME1012EE00
@@ -1778,8 +1780,8 @@ struct GUILDEMBLEMSWATCH
 };
 #pragma pack(pop)
 
-#define NUM_CMDS			45
-#define NUM_CMD_MAPPINGS	90
+#define NUM_CMDS			57
+#define NUM_CMD_MAPPINGS	114
 #define CMD_KEY_NONE		65535
 
 #pragma pack(push, 1)
@@ -1864,7 +1866,7 @@ struct RECORDFILEHEADER
  	int			nFrames;
  	DWORD		dwSeed;
 };
-#define NUM_SCMDS		151
+#define NUM_SCMDS		167
 
 typedef void (__fastcall *PFNSCMD)(BYTE *pbCmd);
 typedef void (__fastcall *PFNSCMDUNIT)(UNIT *ptUnit, BYTE *pbCmd);
@@ -1890,7 +1892,7 @@ struct UNITPACKETS
  	BYTE		*pbData;
 };
 
-#define NUM_OVERLAY_CLASSES	190
+#define NUM_OVERLAY_CLASSES	293
 
 struct UNITMODEARGS
 {
@@ -1957,6 +1959,7 @@ struct CMISSILEARGS
  	int			nActivate;
  	DWORD		field_44;
  	int			nRange;
+ 	DWORD		dwField4cNew;
  	PFNMISSILEMADE	pfnModify;
  	DWORD		dwModifyArg;
 };
@@ -2012,13 +2015,14 @@ struct ROSTERPETARGS
 struct ROSTERPET
 {
  	int			nClassId;
- 	DWORD		dwKind;
+ 	int			nKind;
  	DWORD		dwUnitId;
  	DWORD		dwOwnerId;
  	DWORD		dwLevelId;
  	DWORD		field_14;
  	DWORD		field_18;
  	DWORD		dwLifePercent;
+ 	DWORD		fGone;
  	ROSTERPETARGS	tInfo;
  	struct ROSTERPET	*ptNext;
 };
@@ -2109,7 +2113,6 @@ struct SKILLCLASS
  	int			nOverlay;
  	PFNSKILLSTART	pfnStart;
  	DWORD		dwMissile;
- 	DWORD		dwUseSound;
  	PFNSKILLDO	pfnDo;
 };
 
@@ -2371,6 +2374,7 @@ struct SCMD_1C
  	DWORD		dwId;
  	BYTE		bLeft;
  	WORD		wSkillId;
+ 	DWORD		dwItemId;
 };
 
 struct SCMD_1F
@@ -2869,6 +2873,7 @@ struct SCMD_6E
  	BYTE		bKey;
  	BYTE		bSkillId;
  	BYTE		bHand;
+ 	DWORD		dwOwner;
 };
 
 struct SCMD_6F
@@ -3088,6 +3093,7 @@ struct CMONAI
  	DWORD		field_04;
  	DWORD		field_08;
  	DWORD		dwPlayerId;
+ 	DWORD		field_10;
 };
 
 struct CMONSTERDATA
@@ -3118,7 +3124,7 @@ struct MONMODECMD
  	DWORD		dwMoveOffset;
 };
 typedef void (__fastcall *PFNUNIQUEMOD)(UNIT *ptUnit, DWORD eMod, BOOL fUnique);
-#define NUM_UNIQUEMODS		32
+#define NUM_UNIQUEMODS		43
 #define MODE_MISSILEFIRE	4
 struct MONVOICE
 {
@@ -3212,6 +3218,7 @@ struct CMDROW
 {
  	DWORD		dwCommand;
  	WORD		wString;
+ 	DWORD		dwReserved;
 };
 
 struct CMDBUTTON
@@ -3253,7 +3260,7 @@ struct ROSTERINFO
  	DWORD		dwUnitId;
  	DWORD		dwLifePercent;
  	int			nSortKey;
- 	DWORD		dwClassId;
+ 	int			nClassId;
  	WORD		wLevel;
  	WORD		wParty;
  	DWORD		dwLevelId;
@@ -3293,11 +3300,11 @@ struct PLRSTATE
  	DWORD		field_18;
  	DWORD		dwSound;
 };
-#define NUM_PLRSTATES		138
+#define NUM_PLRSTATES		160
 #define UNIT_STATE_BLOCKS	5
 
-#define QUEST_NUMCLASS		30
-#define NUM_UI				35
+#define QUEST_NUMCLASS		37
+#define NUM_UI				38
 
 #define D2_BREAKPOINT()		__asm int 3
 
@@ -3327,7 +3334,7 @@ struct COBJECTDATA
  	char		szName[16];
 };
 
-typedef void (__fastcall *ptClientObjectProcess)(UNIT *ptUnit);
+typedef BYTE (__fastcall *ptClientObjectProcess)(UNIT *ptUnit);
 typedef void (__fastcall *PFNSHRINEINIT)(UNIT *ptUnit, SHRINESTXT *ptShrineData);
 typedef void (__fastcall *PFNSHRINEUSE)(UNIT *ptUnit, UNIT *ptPlayer, SHRINESTXT *ptShrineData);
 
@@ -3389,12 +3396,14 @@ int __stdcall ParticleGetScreenY(UNIT *ptUnit);
 int __stdcall ParticleGetScreenHeight(UNIT *ptUnit);
 int __stdcall ParticleGetAcrossWhole(UNIT *ptUnit);
 int __stdcall ParticleGetDownWhole(UNIT *ptUnit);
+int __stdcall ParticleGetBounces(UNIT *ptUnit);
+void __stdcall ParticleSetBounce(UNIT *ptUnit, int nBounces, int nKeeps);
 int __stdcall ParticleGetUpWhole(UNIT *ptUnit);
 int __stdcall ParticleGetUp(UNIT *ptUnit);
 void __stdcall ParticleSetPlace(UNIT *ptUnit, int nX, int nY, int nZ);
 void __stdcall ParticleSetSpeed(UNIT *ptUnit, DWORD dwSpeedX, DWORD dwSpeedY, DWORD dwSpeedZ, DWORD dwWhole);
 void __stdcall ParticleSetAcceleration(UNIT *ptUnit, DWORD dwAccelX, DWORD dwAccelY, DWORD dwAccelZ, DWORD dwWhole);
-void __stdcall ParticleSetEnd(UNIT *ptUnit, DWORD dwEndX, DWORD dwEndY, DWORD dwEndZ);
+void __stdcall ParticleSetEnd(UNIT *ptUnit, DWORD dwEndX, DWORD dwEndY, DWORD dwEndZ, DWORD dwWhole);
 DWORD __fastcall ParticleSetNoStepLimit(UNIT *ptUnit);
 void __stdcall ParticleUpdate(UNIT *ptUnit);
 void __fastcall ParticleSetFall(UNIT *ptUnit, DWORD dwHeight, DWORD dwSteps);
@@ -3759,7 +3768,7 @@ struct ListBoxImplementation;
 
 struct ListBoxWrapper : UIWIDGET
 {
-	ListBoxWrapper(int nX, int nY, int nWidth, int nHeight, int nGap, DWORD dwColour, DWORD dwFont, PFNUIWIDGET pfnAnswer);
+	ListBoxWrapper(int nX, int nY, int nWidth, int nHeight, int nGap, DWORD dwColour, DWORD dwFont, PFNUIWIDGET pfnAnswer, BYTE bScaled = FALSE);
 	virtual ~ListBoxWrapper();
 	virtual void Draw(void);
 	virtual DWORD OnMouseWheel(_PARAMS *ptMsg);
@@ -3781,8 +3790,8 @@ struct ListBoxWrapper : UIWIDGET
 };
 
 #define MAX_DIALOG_LINES		10
-#define DIALOG_MAX_WIDTH		560
-#define DIALOG_MAX_HEIGHT		382
+#define DIALOG_MAX_WIDTH		(gnScreenWidth - 80)
+#define DIALOG_MAX_HEIGHT		(gnScreenHeight - 98)
 #define FONTCOLOR_BLUE			3
 #define DIALOG_HIGHLIGHT_COLOR	1
 
@@ -3858,7 +3867,7 @@ struct UNITSNDNODE
  	struct UNITSNDNODE	*ptNext;
 };
 
-#define NUM_PLAYERCLASS			5
+#define NUM_PLAYERCLASS			7
 struct UNITSNDPLAYER
 {
  	DWORD		dwGetHitSound;
@@ -3908,7 +3917,7 @@ struct UNITSNDMONSTER
  	DWORD		field_74;
 };
 
-#define NUM_OBJECTS				410
+#define NUM_OBJECTS				573
 struct UNITSNDOBJECT
 {
  	DWORD		adwSound[NUM_OBJECTMODES];
@@ -3972,10 +3981,10 @@ struct SOUNDENVIRONBLOCK
  	float		flAirAbsorb;
 };
 
-#define NUM_SOUNDS				3587
+#define NUM_SOUNDS				4698
 #define ESOUND_NONE				0
-#define ESOUND_FIRST_SONG_SOUND	3554
-#define ESOUND_LAST_SONG_SOUND	3576
+#define ESOUND_FIRST_SONG_SOUND	4656
+#define ESOUND_LAST_SONG_SOUND	4683
 #define ESOUNDDATASTATE_LOADED	2
 #define MAX_SOUND_PATH			80
 #define ESOUNDDATASTATE_ASYNCLOADING	1
@@ -4198,7 +4207,7 @@ void __fastcall EnvInit(void);
 void __fastcall EnvShutdown(void);
 void __fastcall EnvLoadLevel(DWORD dwLevel);
 void __fastcall EnvUnload(void);
-void __fastcall EnvResetSplashesAndBubbles(void);
+void __fastcall EnvResetSplashesAndBubbles(BOOL fWeather);
 void __fastcall EnvStartLightning(BOOL fThunder);
 void __fastcall EnvAddSplash(int nX, int nY, int nGameX, int nGameY);
 void __fastcall EnvAddBubble(int nX, int nY, int nGameX, int nGameY);
@@ -4219,6 +4228,12 @@ extern char gszPlrName[16];
 extern CLIENTGAMEDATATBL sgtGameDataTbl;
 extern BYTE gbPlayerType;
 extern int gnGameType;
+extern int gnScreenWidth;
+extern int gnScreenHeight;
+extern int gnWindowWidth;
+extern int gnViewWidth;
+extern int gnVisibleHeight;
+extern int gnResolution;
 extern BOOL sgfServerSessionOpen;
 extern BOOL sgfInGame;
 extern BOOL sgfLeave;
@@ -4254,7 +4269,6 @@ void __fastcall GameOnPingReply(BYTE *pbCmd);
 DWORD __fastcall GameGetPing(void);
 DWORD __fastcall GameGetPingMean(void);
 int __fastcall ClientStartMode(void);
-void __stdcall GameConstructArray(void *pArray, DWORD dwSize, int nCount, void *pfnConstruct);
 void __fastcall GameLeaveNotifyServer(void);
 void __fastcall GameQueueEndGame(void);
 void __fastcall GameSetLeave(void);
@@ -4280,6 +4294,8 @@ DWORD __fastcall GameGetGameType(void);
 void __fastcall GameExtendLatenessGrace(DWORD dwMs);
 BOOL __fastcall GameGetColor(void);
 void __fastcall GameSetDifficulty(BYTE bValue);
+void __fastcall GameSetExpansion(BYTE bValue);
+BOOL __fastcall GameIsExpansion(void);
 BYTE __fastcall GameGetDifficulty(void);
 void __fastcall GameInputUnregister(void);
 void __fastcall GameInputRegister(void);
@@ -4391,7 +4407,7 @@ void __fastcall RosterPetsRemove(DWORD dwId);
 int __fastcall RosterPetsGetOwnerRelation(DWORD dwId);
 ROSTERPETARGS *__fastcall RosterPetsFindInfo(DWORD dwId);
 DWORD __fastcall RosterPetsCalcKindCount(UNIT *ptUnit, DWORD dwKind);
-DWORD __fastcall RosterPetsFindFirstOfKind(UNIT *ptUnit, DWORD dwKind);
+DWORD __fastcall RosterPetsFindFirstOfKind(UNIT *ptUnit, DWORD dwKind, BOOL fAny);
 BOOL __fastcall RosterPetsTestHasPet(UNIT *ptUnit);
 void __fastcall RosterPetsUpdateAllFlags(void);
 void __fastcall RosterPetsSetLifeAndWord(DWORD dwId, DWORD dwLife, WORD wLevelId);
@@ -4438,6 +4454,7 @@ void __fastcall ViewUpdate(DWORD hView, DWORD dwArg);
 void __fastcall ViewDrawWorld(DWORD dwView);
 void __fastcall ViewApplyShake(int *pnX, int *pnY);
 void __fastcall ViewStartShake(int nShake, DWORD dwRise, DWORD dwLast, DWORD dwEnd);
+void __fastcall ViewEndShake(void);
 BOOL __fastcall ViewGetShake(int *pnX, int *pnY);
 
 void __fastcall Wall2InitCells(CLIENTVIEW *hView);
@@ -4530,6 +4547,10 @@ void __fastcall QuestsFXOnRadamentDeath(UNIT *ptUnit);
 void __fastcall QuestsFXOnMaggotQueenSequence(UNIT *ptUnit);
 void __fastcall QuestsFXOnDurielDeath(UNIT *ptUnit);
 void __fastcall QuestsFXOnIzualDeath(UNIT *ptUnit);
+void __fastcall QuestsFXOnMonster479Death(UNIT *ptUnit);
+void __fastcall QuestsFXOnMonster540To542Death(UNIT *ptUnit);
+void __fastcall QuestsFXOnMonster544Death(void);
+void __fastcall MonUniqueSpawnTeleportFx(UNIT *ptUnit);
 void __fastcall QuestsFXOnDiabloDeath(UNIT *ptUnit);
 int __fastcall QuestsFXGetRoomLight(DWORD hRoom, BYTE *pbRed, BYTE *pbGreen, BYTE *pbBlue);
 void __fastcall QuestsFXUpdateNewRoom(GAMEROOM *hRoom);
@@ -4587,13 +4608,26 @@ void __fastcall SkillsPalOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel);
 void __fastcall SkillsPalOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel);
 
 void __fastcall SkillsSorOnMissileMadeSetPath(UNIT *ptMissile, DWORD dwMissileIndex);
+void __fastcall SkillsSpawnMissileRings(int nMissiles, CMISSILEARGS *ptCreate);
 void __fastcall SkillsSorUpdateShiverArmor(UNIT *ptUnit);
 void __fastcall SkillsSorUpdateBlaze(UNIT *ptUnit);
 void __fastcall SkillsSorOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel);
 void __fastcall SkillsSorOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel);
+void __fastcall SkillsAssOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel);
+void __fastcall SkillsAssOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel);
+void __fastcall SkillsDruidOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel);
+void __fastcall SkillsDruidOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel);
+void __fastcall SkillsEMonOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel);
+void __fastcall SkillsEMonOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel);
 void __fastcall SkillsSorSpawnReturnFire(UNIT *ptMissile, UNIT *ptTarget);
 
 void __fastcall UIAutomapResetOffset(DWORD dwArg);
+void __fastcall ClientSetResolution(DWORD dwMode);
+BOOL __fastcall UIInvTestNotTradeScreen(void);
+int __fastcall UIAutomapGetMode(void);
+void __fastcall UIAutomapSetMode(int nMode);
+BOOL __fastcall UIAutomapGetLeft(void);
+BOOL __fastcall UIAutomapSetLeft(BOOL fValue);
 int __fastcall UIAutomapGetFades(void);
 int __fastcall UIAutomapSetFades(int nValue);
 BOOL __fastcall UIAutomapGetCenters(void);
@@ -4744,7 +4778,6 @@ void __fastcall UINPCMenuOnInteractionStart(BYTE bUnitType, DWORD dwUnitId, BYTE
 void __fastcall UINPCMenuSetTradePageRefresh(UNIT *hUnit);
 void __fastcall UINPCMenuClosePanelAndEnd(void);
 void __fastcall UINPCMenuStopInteraction(void);
-BOOL __fastcall UINPCMenuStartTransaction(UNIT *ptPlayer, UNIT *hItem, BOOL fOwn, int nX, int nY, DWORD dwFromGrid, DWORD dwUnused);
 void __fastcall UINPCMenuOnCursorItemFreed(DWORD dwItemId);
 void __fastcall UINPCMenuOnGridItemLeft(DWORD dwItemId);
 void __fastcall UINPCMenuOnBodyItemLeft(DWORD dwItemId);
@@ -4834,10 +4867,10 @@ BOOL __fastcall UIRestartTestPointOnMiniPanel(int nX, int nY);
 
 void __fastcall UIShowItemsDraw(void);
 
-WORD __fastcall UISkillDescGetNameStringIndex(int nSkill);
-void __fastcall UISkillDescDrawTreeHint(int nSkill, int nLevel, int nX, int nY);
-void __fastcall UISkillDescDrawButtonHint(int nSkill, DWORD dwColor, int nLevel, int nX, int nY);
-void __fastcall UISkillDescDrawRequiredHint(int nSkill, int nLevel, int nX, int nY);
+WORD __fastcall UISkillDescGetNameStringIndex(int nSkill, int nKind);
+void __fastcall UISkillDescDrawTreeHint(int nSkill, int nLevel, int nCharges, int nX, int nY);
+void __fastcall UISkillDescDrawButtonHint(int nSkill, DWORD dwColor, int nLevel, int nCharges, int nX, int nY);
+void __fastcall UISkillDescDrawRequiredHint(int nSkill, int nLevel, int nCharges, int nX, int nY);
 void __fastcall UISkillDescDrawSheetSkills(void);
 int __fastcall UISkillDescCalcSheetRating(BOOL fLeft);
 
@@ -4852,11 +4885,11 @@ extern struct SPELLSELBLOCK sgtSpellSelBlock;
 extern struct SPELLSELSCROLLBLOCK sgtSpellSelScrollBlock;
 void __fastcall UISpellselInit(void);
 void __fastcall UISpellselShutdown(void);
-HCELFILE __fastcall UISpellselGetClassIconCel(void);
+HCELFILE __fastcall UISpellselGetClassIconCel(const SKILLSTXT *ptSkillTxt);
 void __fastcall UISpellselSetLeftShown(DWORD dwValue);
 DWORD __fastcall UISpellselCalcIconMode(UNIT *ptUnit, DWORD dwSkill);
-void __fastcall UISpellselDrawSkillHint(SKILLSTXT *ptSkill, DWORD dwIconMode, DWORD dwLevel, int nX, int nY);
-void __fastcall UISpellselDrawSkillIcon(HCELFILE hCelFile, SKILLSTXT *ptSkill, DWORD dwIconMode, int nX, int nY, DWORD dwLeftSkill);
+void __fastcall UISpellselDrawSkillHint(SKILLSTXT *ptSkill, DWORD dwIconMode, DWORD dwLevel, int nCharges, int nX, int nY);
+void __fastcall UISpellselDrawSkillIcon(HCELFILE hCelFile, SKILLSTXT *ptSkill, int nOwner, int nCharges, DWORD dwIconMode, int nX, int nY, DWORD dwLeftSkill);
 void __fastcall UISpellselDraw(void);
 DWORD __fastcall UISpellselGetNumScrollIdentify(void);
 DWORD __fastcall UISpellselGetNumScrollTownportal(void);
@@ -4866,7 +4899,7 @@ void __fastcall UISpellselCycleKey(int nStep);
 void __fastcall UISpellselUnbindEmptyScrollKeys(void);
 void __fastcall UISpellselBindKeyAtPointer(int nKey);
 void __fastcall UISpellselUseKey(int nKey);
-void __fastcall UISpellselSetKeyBinding(DWORD dwKey, DWORD dwSkillId, DWORD dwHand);
+void __fastcall UISpellselSetKeyBinding(DWORD dwKey, int nSkill, DWORD dwHand, int nOwner);
 
 TEXTLINE *__fastcall UITextCreateLines(const WCHAR *pwszText, DWORD *pdwLines, int nWidth);
 void __fastcall UITextInit(void);
@@ -4899,7 +4932,6 @@ void __fastcall UITextFreeMessages(void);
 void __fastcall UITextCreateMessageLog(void);
 void __fastcall UITextDestroyMessageLog(void);
 void __cdecl UITextExpireGlobalMessages(void);
-void __fastcall UITextFreeLines(TEXTLINE *ptLines);
 void __fastcall UITextShowSpeechForSound(UNIT *ptUnit, int nSound);
 
 void __fastcall UITradeSetStateNone(void);
@@ -5041,7 +5073,7 @@ void __fastcall ItemOnDrop(SCMD_ITEM *ptCmd);
 void __fastcall ItemOnGround(SCMD_ITEM *ptCmd);
 void __fastcall ItemOnToGrid(SCMD_ITEM *ptCmd);
 void __fastcall ItemOnGridToCursor(SCMD_ITEM *ptCmd);
-void __fastcall ItemOnWornItemsRecount(SCMD_40 *ptCmd);
+void __fastcall ItemOnWornItemsRecount(SCMD_40 *ptCmd, BOOL fClampToMax);
 void __fastcall ItemOnWornItemsRetest(SCMD_40 *ptCmd);
 void __fastcall ItemOnToBodyLoc(SCMD_ITEM *ptCmd);
 void __fastcall ItemOnSwapHands(SCMD_ITEM *ptCmd);
@@ -5100,6 +5132,7 @@ BOOL __fastcall MonsterTestDataFlag(CMONSTERDATA *ptMonData, WORD wMask);
 void __fastcall MonsterSetDataFlag(CMONSTERDATA *ptMonData, DWORD dwMask, BOOL fSet);
 int *__fastcall MonsterGetAiWaitCounter(CMONAI *ptAi);
 DWORD *__fastcall MonsterGetAiIdSlot(CMONAI *ptAi);
+DWORD __fastcall MonsterAiGetField10(CMONAI *ptAi);
 DWORD *__fastcall MonsterGetAiDoneFlag(CMONAI *ptAi);
 void __fastcall MonsterCreateLight(UNIT *ptUnit);
 BOOL __fastcall MonsterIsChampion(UNIT *ptUnit);
@@ -5134,7 +5167,7 @@ void __fastcall ObjectDestroy(UNIT *ptUnit);
 void __fastcall ObjectUpdate(UNIT *ptUnit);
 void __fastcall ObjectCreateShrine(UNIT *ptUnit);
 void __fastcall ObjectOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptArgs);
-void __fastcall ObjectUpdateByClientFn(UNIT *ptUnit);
+BYTE __fastcall ObjectUpdateByClientFn(UNIT *ptUnit);
 void __fastcall ObjectSetPortalInfo(SCMD_59 *ptCmd);
 char *__fastcall ObjectGetOwnerName(UNIT *ptUnit);
 DWORD __fastcall ObjectSetOwnerName(UNIT *ptUnit, const char *pszName);
@@ -5170,7 +5203,7 @@ void __fastcall UnitModeRemoveStaleTarget(UNIT *hUnit);
 void __fastcall UnitModeSnapToSquare(UNIT *ptUnit);
 DWORD __fastcall UnitModeFindPathToPoint(UNIT *ptUnit, DWORD dwX, DWORD dwY);
 void __fastcall UnitModeApplyServerPosition(UNIT *ptUnit, DWORD dwServerX, DWORD dwServerY, DWORD dwToleranceKind, DWORD dwTargetX, DWORD dwTargetY);
-void __fastcall UnitModeWalkToPoint(UNIT *hUnit, int nX, int nY);
+void __fastcall UnitModeWalkToPoint(UNIT *hUnit, int nX, int nY, BOOL fServer);
 DWORD __fastcall UnitModeFindPathToUnit(UNIT *ptUnit, DWORD eTOU, DWORD dwId);
 BOOL __fastcall UnitModeUpdateWalkStep(UNIT *hUnit);
 void __fastcall UnitModeUpdate(UNIT *ptUnit);
@@ -5303,7 +5336,7 @@ void __fastcall CursorSetBuySellItem(UNIT *hItem, DWORD dwCursorFrame);
 void __fastcall CursorSetBuySell(DWORD dwCursorFrame, BOOL fArg2);
 void __fastcall CursorSetHeldItem(UNIT *hItem);
 UNIT *__fastcall CursorGetHeldItem(void);
-BOOL __fastcall CursorInit(int nWidth, int nHeight, int nLeft);
+BOOL __fastcall CursorInit(int nLeft);
 void __fastcall CursorShutdown(void);
 void __fastcall CursorDraw(void);
 DWORD __fastcall CursorGetX(void);
@@ -5344,7 +5377,7 @@ void __fastcall GfxUnitLoadSet(UNIT *ptUnit, DWORD dwArg2);
 void __fastcall GfxUnitSetTypeModesNotLoaded(UNIT *ptUnit, int nArg2);
 void __fastcall GfxUnitLoadCelOffsets(UNIT *ptUnit, DWORD dwComponent, int *pnX, int *pnY);
 BOOL __fastcall GfxUnitTestPointOnPicture(UNIT *ptUnit, int nUnitX, int nUnitY, int nX, int nY);
-BOOL __fastcall GfxUnitTestOnScreen(UNIT *ptUnit, int nX, int nY, DWORD dwUnused4);
+BOOL __fastcall GfxUnitTestOnScreen(UNIT *ptUnit, int nX, int nY, DWORD dwUnused4, BOOL fShadow);
 void __fastcall GfxLoadActCofTable(BYTE bAct);
 void __fastcall GfxLoadPlayerCofTable(void);
 DWORD __fastcall GfxFreeActCofTable(void);

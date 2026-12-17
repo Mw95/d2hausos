@@ -1,8 +1,9 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\QUESTS\\a3q6.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\a3q6.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Clients.h"
 #include "../GAME/Event.h"
+#include "../AI/AiGeneral.h"
 #include "../ITEMS/Items.h"
 #include "../MONSTER/MonsterUnique.h"
 #include "QUESTS.h"
@@ -37,7 +38,7 @@ static QUESTNPCTABLE sgtA3Q6Npcs[8] =
 	{ { { 254, 657, { 0, 0 }, 2 }, { 255, 658, { 0, 0 }, 2 }, { 264, 659, { 0, 0 }, 2 },
 		{ 252, 660, { 0, 0 }, 2 }, { 253, 661, { 0, 0 }, 2 }, { 245, 662, { 0, 0 }, 2 },
 		{ 297, 663, { 0, 0 }, 2 } }, 7 },
-	{ { { 410, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
 };
 
 static int sgnA3Q6NpcTable[8] = { -1, 0, 1, 2, 3, 4, 5, 6 };
@@ -171,7 +172,7 @@ void __fastcall A3Q6Init(QUEST *pQuest  )
 	pQuest->eFilter = 22;
 	pQuest->bDoneStateMin = 6;
 	pQuest->pActiveFilter = A3Q6Active;
-#line 894
+#line 896
 	pQuestRecord = (A3Q6RECORD *)D2ALLOCPOOL(pQuest->ptGame->pMemPool, sizeof(A3Q6RECORD));
 	pQuest->pQuestRecord = pQuestRecord;
 	for (i = 0; i < (int)(sizeof(A3Q6RECORD) / sizeof(DWORD)); i++)
@@ -247,12 +248,12 @@ void __fastcall A3Q6ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 			}
 			if (QuestsGetRecordBit(pqParam->ptGame, 17, 13) == 1)
 			{
-#line 362
+#line 364
 				QuestsSetState(pQuest, 4, D2_THIS_FILE, __LINE__);
 			}
 			else
 			{
-#line 366
+#line 368
 				QuestsSetState(pQuest, 5, D2_THIS_FILE, __LINE__);
 			}
 			SUnitIterate(pQuest->ptGame, 0, NULL, A3Q6FlagPlayer);
@@ -282,12 +283,12 @@ void __fastcall A3Q6ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 		{
 			if (QuestsGetRecordBit(pqParam->ptGame, 17, 13) == 1)
 			{
-#line 398
+#line 400
 				QuestsSetState(pQuest, 4, D2_THIS_FILE, __LINE__);
 			}
 			else
 			{
-#line 402
+#line 404
 				QuestsSetState(pQuest, 5, D2_THIS_FILE, __LINE__);
 			}
 		}
@@ -307,12 +308,12 @@ void __fastcall A3Q6ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 	{
 		if (QuestsGetRecordBit(pqParam->ptGame, 17, 13) == 1)
 		{
-#line 424
+#line 426
 			QuestsSetState(pQuest, 4, D2_THIS_FILE, __LINE__);
 		}
 		else
 		{
-#line 428
+#line 430
 			QuestsSetState(pQuest, 5, D2_THIS_FILE, __LINE__);
 		}
 	}
@@ -417,12 +418,12 @@ void __fastcall A3Q6NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
 	{
 		if (QuestsGetRecordBit(pqParam->ptGame, 17, 13) == 1)
 		{
-#line 461
+#line 463
 			QuestsSetState(pQuest, 2, D2_THIS_FILE, __LINE__);
 		}
 		else
 		{
-#line 465
+#line 467
 			QuestsSetState(pQuest, 3, D2_THIS_FILE, __LINE__);
 		}
 		((A3Q6RECORD *)pQuest->pQuestRecord)->bStatus2Pending = 1;
@@ -437,7 +438,7 @@ void __fastcall A3Q6NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
 		{
 			pQuest->bStatusFlags = 0;
 			QuestsSetStatus(pQuest, 13, NULL, A3Q6SendStatus, FALSE);
-#line 485
+#line 487
 			QuestsSetState(pQuest, 7, D2_THIS_FILE, __LINE__);
 		}
 		D2CommonQuestRecordClearBit(pRecord, 22, 11);
@@ -467,9 +468,9 @@ void __fastcall A3Q6UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 	int nLevel;
 	int i;
 
-#line 617
+#line 619
 	QuestsDebugMessage(pQuest->ptGame, "killed boss for quest", D2_THIS_FILE, __LINE__);
-#line 618
+#line 620
 	QuestsSetState(pQuest, 6, D2_THIS_FILE, __LINE__);
 	pQuestRecord = (A3Q6RECORD *)pQuest->pQuestRecord;
 	pQuest->pCallback[10] = A2Q5PlayerDone;
@@ -507,7 +508,7 @@ void __fastcall A3Q6UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 	pqParam->hEventUnit->dwDropItemCode = A3Q6_CODE_MSS;
 	for (i = 0; i < pQuestRecord->nCreditedPlayers; i++)
 	{
-		if (ITEMSDropFromUnit(pqParam->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 57, FALSE))
+		if (ITEMSDropFromUnit(pqParam->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 91, FALSE))
 		{
 			pQuestRecord->bMssDropped = 1;
 			pQuestRecord->nMssDropped++;
@@ -589,7 +590,7 @@ BOOL __fastcall A3Q6UnitEvent(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	void *pRecordX;
 	pRecordX = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
 	if (D2CommonStepTestGridBit(pRecordX, 22, 13))
-		SUnitSetEvent(hUnit, 64, hUnit);
+		SUnitSetEvent(hUnit, 65, hUnit);
 	return FALSE;
 }
 
@@ -692,4 +693,9 @@ void __fastcall A3Q6InitNatalyaStart(OBJINIT *ptInit  )
 	}
 	pQuestRecord->bNatalyaSpawned = 1;
 	pQuestRecord->dwNatalyaId = hMonster->dwId;
+	if (hMonster && pQuestRecord->pPathInfo && pQuestRecord->pPathInfo[1] && !pQuestRecord->bPathGiven)
+	{
+		D2CommonPresetInfoDetachFirstDword(&pQuestRecord->pPathInfo, AiGetCell(hMonster));
+		pQuestRecord->bPathGiven = 1;
+	}
 }

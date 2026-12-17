@@ -91,6 +91,10 @@ static float sgfSine[512] =
 	-0.0245410539f, -0.0122713642f,
 };
 
+void __fastcall D2QSSocketNop(void)
+{
+}
+
 float __stdcall D2QSSocketCosine(int nAngle)
 {
 	return sgfSine[(nAngle + 128) & 511];

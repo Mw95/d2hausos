@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Glide\\Src\\glSmack.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Glide\\Src\\glSmack.cpp"
 #include "glCore.h"
 #include "StormImports.h"
 #include "D2GlideImports.h"
@@ -170,8 +170,6 @@ void __fastcall GlideSmackOpen(const char *pszFileName, GLSMACKVIDEO *ptVideo, B
 				}
 				for (y = GL_PICTURE_HEIGHT - 1; y > 0; y--)
 					memmove(sgbSmack8BitBuffer + y * 512, sgbSmack8BitBuffer + y * dwWidth, dwWidth);
-				if (gfSuspended)
-					return;
 				GlideSmackConvert(abPalette);
 				grTexDownloadMipMap(sgdwSmackTmu, sgdwSmackAddressA, 3, &sgtSmackTexInfoA);
 				grTexDownloadMipMap(sgdwSmackTmu, sgdwSmackAddressB, 3, &sgtSmackTexInfoB);

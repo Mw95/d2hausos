@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\QUESTS\\a1q2.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\a1q2.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "QUESTS.h"
@@ -30,12 +30,12 @@ static QUESTNPCTABLE sgtA1Q2Npcs[6] =
 		{ 148, 93, { 0, 0 }, 2 }, { 147, 95, { 0, 0 }, 2 } }, 5 },
 	{ { { 155, 96, { 0, 0 }, 2 }, { 150, 92, { 0, 0 }, 2 }, { 148, 93, { 0, 0 }, 2 },
 		{ 147, 95, { 0, 0 }, 2 } }, 4 },
-	{ { { 410, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
 };
 
 static int sgnA1Q2NpcTable[6] = { -1, 0, 1, 2, 3, 4 };
 
-BYTE __fastcall A1Q2Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord);
+BYTE __fastcall A1Q2Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused);
 void __fastcall A1Q2Activate(QUEST *pQuest, QUESTPARAM *pqParam);
 BOOL __fastcall A1Q2SendStatus(GAME *ptGame, UNIT *hUnit, void *pArg);
 BOOL __fastcall A1Q2UpdatePlayer(GAME *ptGame, UNIT *hUnit, void *pArg);
@@ -52,7 +52,7 @@ void __fastcall A1Q2ChangedLevel(QUEST *pQuest, QUESTPARAM *pqParam);
 BYTE __fastcall A1Q2Sequence(QUEST *pQuest);
 void __fastcall A1Q2PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam);
 
-BYTE __fastcall A1Q2Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer  , void *pPlayerRecord)
+BYTE __fastcall A1Q2Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer  , void *pPlayerRecord, DWORD dwUnused)
 {
 	if (!(nNpcClass != 150)) {
 		if (D2CommonStepTestGridBit(pPlayerRecord, pQuest->eFilter, 0) == 1)
@@ -232,11 +232,7 @@ void __fastcall A1Q2Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 	}
 }
 
-void __fastcall A1Q2PlayerLeft(QUEST *pQuest  , QUESTPARAM *pqParam )
-{
-	QuestsPlayersRemove(&pQuest->tPlayers, pqParam->hPlayer->dwId);
-}
-
+#line 254
 void __fastcall A1Q2UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A1Q2RECORD *pRecord;
@@ -340,7 +336,7 @@ BOOL __fastcall A1Q2KilledEvent(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	void *pRecordX;
 	pRecordX = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
 	if (D2CommonStepTestGridBit(pRecordX, 2, 13) == 1)
-		SUnitSetEvent(hUnit, 32, hUnit);
+		SUnitSetEvent(hUnit, 33, hUnit);
 	return FALSE;
 }
 

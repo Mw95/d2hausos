@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\Fog\\Src\\D2QSSocket.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\Fog\\Src\\D2QSSocket.cpp"
 #include "FogLocal.h"
 #include <winsock.h>
 #include "FogLocalAsync.h"
@@ -315,6 +315,10 @@ void __stdcall D2QSSocketSignal(D2QSSOCKET *pSocket)
 		SetEvent(pSocket->hMsgEvent);
 }
 
+void __stdcall D2QSSocketNothing(DWORD dwUnused)
+{
+}
+
 int __stdcall D2QSSocketReadSevenBitPair(const BYTE *pbData)
 {
 	return ((pbData[1] & 127) << 7) + (pbData[0] & 127);
@@ -337,8 +341,4 @@ void __stdcall D2QSSocketWriteBase255(BYTE *pbData, DWORD dwValue)
 	pbData[1] = (BYTE)(dwValue / 255 % 255 + 1);
 	pbData[2] = (BYTE)(dwValue / 65025 % 255 + 1);
 	pbData[3] = (BYTE)(dwValue / 16581375 % 255 + 1);
-}
-
-void __stdcall D2QSSocketNothing(DWORD dwUnused)
-{
 }

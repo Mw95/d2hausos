@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\Skills\\SkillsAma.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\Skills\\SkillsAma.cpp"
 #include "../D2Client.h"
 #include "../D2Macros.h"
 
@@ -26,36 +26,36 @@ void __fastcall SkillsAmaOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel);
 
 static const SKILLCLASS sgatAmazonSkills[NUM_AMAZON_SKILLS] =
 {
-	{ 0, -1, NULL, 27, 0, NULL },
-	{ 0, -1, SkillsAmaTestWeaponUsable, 12, 0, NULL },
-	{ 1740, 47, NULL, 65535, 0, NULL },
-	{ 0, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, SkillsAmaOnJabStart, 65535, 0, SkillsAmaOnJabUse },
-	{ 0, -1, SkillsAmaTestWeaponUsable, 40, 0, NULL },
-	{ 0, -1, SkillsAmaOnMultipleShotStart, 65535, 0, SkillsAmaOnMultipleShotUse },
-	{ 1735, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, SkillsAmaOnPoisonJavelinStart, 38, 0, NULL },
-	{ 0, -1, SkillsAmaTestWeaponUsable, 41, 0, NULL },
-	{ 1745, 49, NULL, 65535, 0, NULL },
-	{ 1735, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, SkillsAmaOnImpaleStart, 65535, 0, NULL },
-	{ 0, -1, SkillsAmaTestWeaponUsable, 205, 0, NULL },
-	{ 0, -1, SkillsAmaTestWeaponUsable, 28, 0, NULL },
-	{ 0, -1, SkillsAmaOnGuidedArrowStart, 65535, 0, SkillsAmaOnGuidedArrowUse },
-	{ 0, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, NULL, 65535, 0, SkillsAmaOnChargedStrikeUse },
-	{ 0, -1, SkillsAmaOnPlagueJavelinStart, 43, 0, NULL },
-	{ 1735, -1, SkillsAmaOnStrafeStart, 65535, 0, SkillsAmaOnStrafeUse },
-	{ 0, -1, SkillsAmaTestWeaponUsable, 85, 0, NULL },
-	{ 1774, -1, NULL, 65535, 0, NULL },
-	{ 1735, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, SkillsAmaOnFendStart, 65535, 0, SkillsAmaOnFendUse },
-	{ 0, -1, SkillsAmaTestWeaponUsable, 87, 0, NULL },
-	{ 1774, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, NULL, 65535, 0, NULL },
-	{ 0, -1, NULL, 65535, 0, SkillsAmaOnLightningStrikeUse },
-	{ 0, -1, SkillsAmaTestWeaponUsable, 206, 0, NULL },
+	{ 0, -1, NULL, 27, NULL },
+	{ 0, -1, SkillsAmaTestWeaponUsable, 12, NULL },
+	{ 2241, 47, NULL, 65535, NULL },
+	{ 0, -1, NULL, 65535, NULL },
+	{ 0, -1, SkillsAmaOnJabStart, 65535, SkillsAmaOnJabUse },
+	{ 0, -1, SkillsAmaTestWeaponUsable, 40, NULL },
+	{ 0, -1, SkillsAmaOnMultipleShotStart, 65535, SkillsAmaOnMultipleShotUse },
+	{ 2236, -1, NULL, 65535, NULL },
+	{ 0, -1, NULL, 65535, NULL },
+	{ 0, -1, SkillsAmaOnPoisonJavelinStart, 38, NULL },
+	{ 0, -1, SkillsAmaTestWeaponUsable, 41, NULL },
+	{ 2246, 49, NULL, 65535, NULL },
+	{ 2236, -1, NULL, 65535, NULL },
+	{ 0, -1, SkillsAmaOnImpaleStart, 65535, NULL },
+	{ 0, -1, SkillsAmaTestWeaponUsable, 205, NULL },
+	{ 0, -1, SkillsAmaTestWeaponUsable, 28, NULL },
+	{ 0, -1, SkillsAmaOnGuidedArrowStart, 65535, SkillsAmaOnGuidedArrowUse },
+	{ 0, -1, NULL, 65535, NULL },
+	{ 0, -1, NULL, 65535, SkillsAmaOnChargedStrikeUse },
+	{ 0, -1, SkillsAmaOnPlagueJavelinStart, 43, NULL },
+	{ 2236, -1, SkillsAmaOnStrafeStart, 65535, SkillsAmaOnStrafeUse },
+	{ 0, -1, SkillsAmaTestWeaponUsable, 85, NULL },
+	{ 2275, -1, NULL, 65535, NULL },
+	{ 2236, -1, NULL, 65535, NULL },
+	{ 0, -1, SkillsAmaOnFendStart, 65535, SkillsAmaOnFendUse },
+	{ 0, -1, SkillsAmaTestWeaponUsable, 87, NULL },
+	{ 2275, -1, NULL, 65535, NULL },
+	{ 0, -1, NULL, 65535, NULL },
+	{ 0, -1, NULL, 65535, SkillsAmaOnLightningStrikeUse },
+	{ 0, -1, SkillsAmaTestWeaponUsable, 206, NULL },
 };
 
 static BOOL __fastcall SkillsAmaOnJabStart(UNIT *ptUnit, int nLevel)
@@ -63,7 +63,7 @@ static BOOL __fastcall SkillsAmaOnJabStart(UNIT *ptUnit, int nLevel)
 	DWORD ptSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	D2CommonSkillsSetNodeScratchC(ptSkill, 0);
 	if (ptUnit->eType == UNIT_PLAYER)
-		SoundInstCreateOrReuse(1750, ptUnit, 1, 0, 0);
+		SoundInstCreateOrReuse(2251, ptUnit, 1, 0, 0);
 	return TRUE;
 }
 
@@ -72,9 +72,9 @@ static void __fastcall SkillsAmaOnJabUse(UNIT *ptUnit, int nLevel)
 	if (ptUnit->bAnimEvent != 3)
 		return;
 	if (ptUnit->eType == UNIT_PLAYER)
-		SoundInstCreateOrReuse(273, ptUnit, 0, 0, 0);
+		SoundInstCreateOrReuse(286, ptUnit, 0, 0, 0);
 	if (ptUnit->eType == UNIT_MONSTER && ptUnit->dwClassId == 211)
-		SoundInstCreateOrReuse(279, ptUnit, 0, 0, 0);
+		SoundInstCreateOrReuse(292, ptUnit, 0, 0, 0);
 }
 
 static BOOL __fastcall SkillsAmaOnPoisonJavelinStart(UNIT *ptUnit, int nLevel)
@@ -84,7 +84,7 @@ static BOOL __fastcall SkillsAmaOnPoisonJavelinStart(UNIT *ptUnit, int nLevel)
 	if (!SkillsTestWeaponUsable(ptUnit))
 		return FALSE;
 	nDelay = UnitSndGetHitDelay(ptUnit, 3);
-	SoundInstCreateOrReuse(1731, ptUnit, (DWORD)nDelay, 0, 0);
+	SoundInstCreateOrReuse(2232, ptUnit, (DWORD)nDelay, 0, 0);
 	return TRUE;
 }
 
@@ -95,13 +95,13 @@ static BOOL __fastcall SkillsAmaOnPlagueJavelinStart(UNIT *ptUnit, int nLevel)
 	if (!SkillsTestWeaponUsable(ptUnit))
 		return FALSE;
 	nDelay = UnitSndGetHitDelay(ptUnit, 3);
-	SoundInstCreateOrReuse(1731, ptUnit, (DWORD)nDelay, 0, 0);
+	SoundInstCreateOrReuse(2232, ptUnit, (DWORD)nDelay, 0, 0);
 	return TRUE;
 }
 
 static BOOL __fastcall SkillsAmaOnImpaleStart(UNIT *ptUnit, int nLevel)
 {
-	SoundInstCreateOrReuse(1746, ptUnit, 3, 0, 0);
+	SoundInstCreateOrReuse(2247, ptUnit, 3, 0, 0);
 	SoundInstCreateOrReuse(UnitSndGetHitClassSound(ptUnit, 6), ptUnit, 8, 0, 0);
 	return TRUE;
 }
@@ -138,7 +138,7 @@ static void __fastcall SkillsAmaOnMultipleShotUse(UNIT *ptUnit, int nLevel)
 	nX -= nDX * nCount / 2;
 	nY -= nDY * nCount / 2;
 	dwMissile = D2CommonUnitGetItemFlagsWord(ptUnit) != 1 ? 214 : 213;
-	for (i = 0; i < 21; i++)
+	for (i = 0; i < 22; i++)
 		((DWORD *)&tCreate)[i] = 0;
 	tCreate.dwFlags = 2080;
 	tCreate.hSource = ptUnit;
@@ -186,7 +186,10 @@ static BOOL __fastcall SkillsAmaOnStrafeStart(UNIT *ptUnit, int nLevel)
 	if (!SkillsTestWeaponUsable(ptUnit))
 		return FALSE;
 	nCount = SkillsCountUnitsInRange(ptUnit, (int)D2CommonSkillsGetTypeParamFive(dwId));
-	nMax = D2CommonSkillsCalcParamThreeByLevel(dwId, nLevel);
+	nMax = (int)D2CommonSkillsGetTypeParamThree(dwId) + nLevel - 1;
+	if (nCount >= nMax)
+		nCount = nMax;
+	nMax = (int)D2CommonSkillsGetTypeParamFour(dwId);
 	if (nCount >= nMax)
 		nCount = nMax;
 	if (!nCount)
@@ -240,7 +243,7 @@ static void __fastcall SkillsAmaOnStrafeUse(UNIT *ptUnit, int nLevel)
 	nY = 0;
 	SkillsGetAimPosition(ptUnit, (DWORD *)&nX, (DWORD *)&nY);
 	dwMissile = D2CommonUnitGetItemFlagsWord(ptUnit) != 1 ? 214 : 213;
-	for (i = 0; i < 21; i++)
+	for (i = 0; i < 22; i++)
 		((DWORD *)&tCreate)[i] = 0;
 	tCreate.dwFlags = 33;
 	tCreate.hSource = ptUnit;
@@ -289,7 +292,7 @@ static void __fastcall SkillsAmaOnGuidedArrowUse(UNIT *ptUnit, int nLevel)
 	ptTarget = UnitFindPathTarget(ptUnit);
 	if (!SkillsGetAimPosition(ptUnit, (DWORD *)&nX, (DWORD *)&nY))
 		return;
-	for (i = 0; i < 21; i++)
+	for (i = 0; i < 22; i++)
 		((DWORD *)&tCreate)[i] = 0;
 	tCreate.dwFlags = 32;
 	tCreate.hSource = ptUnit;
@@ -333,7 +336,7 @@ static void __fastcall SkillsAmaOnChargedStrikeUse(UNIT *ptUnit, int nLevel)
 	nTargetY = (int)D2CommonUnitGetY(ptTarget);
 	nFromX = nTargetX + nTargetX - (int)D2CommonUnitGetX(ptUnit);
 	nFromY = nTargetY + nTargetY - (int)D2CommonUnitGetY(ptUnit);
-	for (i = 0; i < 21; i++)
+	for (i = 0; i < 22; i++)
 		((DWORD *)&tCreate)[i] = 0;
 	tCreate.nDX = nFromX;
 	tCreate.nX = nTargetX;
@@ -364,7 +367,7 @@ static BOOL __fastcall SkillsAmaOnFendStart(UNIT *ptUnit, int nLevel)
 	ptTarget = UnitFindPathTarget(ptUnit);
 	if (!hSkill)
 		return FALSE;
-	SoundInstCreateOrReuse(1750, ptUnit, 3, 0, 0);
+	SoundInstCreateOrReuse(2251, ptUnit, 3, 0, 0);
 	if (!ptTarget)
 	{
 		ptTarget = SkillsFindNextUnitInRange(ptUnit, 0xFFFFFFFF, 4, 4);
@@ -400,10 +403,10 @@ static void __fastcall SkillsAmaOnFendUse(UNIT *ptUnit, int nLevel)
 		if (!ptTarget)
 			return;
 	}
-	nLeft = (int)D2CommonSkillsGetNodeScratchC(hSkill);
+	nLeft = (int)D2CommonSkillsGetNodeScratchC(hSkill) - 1;
+	D2CommonSkillsSetNodeScratchC(hSkill, nLeft);
 	if (nLeft <= 0)
 		return;
-	D2CommonSkillsSetNodeScratchC(hSkill, nLeft - 1);
 	ptTarget = SkillsFindNextUnitInRange(ptUnit, ptTarget->dwId, 4, 4);
 	if (!ptTarget)
 		return;
@@ -443,7 +446,7 @@ static void __fastcall SkillsAmaOnLightningStrikeUse(UNIT *ptUnit, int nLevel)
 	if (!ptNext)
 		return;
 	dwValue = D2CommonSkillsCalcParamThreeByLevel(SKILL_LIGHTNING_STRIKE, nLevel);
-	for (i = 0; i < 21; i++)
+	for (i = 0; i < 22; i++)
 		((DWORD *)&tCreate)[i] = 0;
 	tCreate.dwFlags = 32;
 	tCreate.hSource = ptUnit;
@@ -470,7 +473,7 @@ void __fastcall SkillsAmaOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
 
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	nSkillId -= SKILL_AMAZON_FIRST;
-#line 657
+#line 659
 	D2ASSERT(nSkillId >= 0 && nSkillId < NUM_AMAZON_SKILLS);
 	if (!hSkill)
 		return;
@@ -478,8 +481,6 @@ void __fastcall SkillsAmaOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
 	{
 		SkillsSpawnMissileTowardAim(ptUnit, sgatAmazonSkills[nSkillId].dwMissile, (DWORD)nLevel);
 		ptUnit->dwFlags0 |= 64;
-		if (sgatAmazonSkills[nSkillId].dwUseSound)
-			SoundInstCreateOrReuse(sgatAmazonSkills[nSkillId].dwUseSound, ptUnit, 0, 0, 0);
 	}
 	if (sgatAmazonSkills[nSkillId].pfnDo)
 		sgatAmazonSkills[nSkillId].pfnDo(ptUnit, nLevel);

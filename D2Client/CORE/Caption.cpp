@@ -1,1 +1,8 @@
-extern const char *const gpszHellCaption = "D2Client.dll";
+int gnScreenWidth = 640;
+int gnScreenHeight = 480;
+int gnWindowWidth = 640;
+static char sgszHellCaption[] = "D2Client.dll";
+extern const char *const gpszHellCaption = sgszHellCaption;
+int gnViewWidth = gnScreenWidth;
+int gnVisibleHeight = gnScreenHeight - 40;
+int gnResolution = 0;

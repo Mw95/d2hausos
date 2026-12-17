@@ -1,8 +1,10 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Sound\\Src\\D2Sound.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Sound\\Src\\D2Sound.cpp"
 #include <string.h>
 #include "D2Sound.h"
 #include "D2Macros.h"
 #include "D2soundImports.h"
+
+#define MIN_3D_BUFFERS	16
 
 static BOOL sgfKeepSoundBuffers = TRUE;
 
@@ -23,11 +25,12 @@ static BOOL sgfDriverSeen = 0;
 static BOOL sgfBadDriver = 0;
 static BOOL sgfDriverEmu10k1 = 0;
 static BOOL sgfDriverCrystal = 0;
+static BOOL sgfExpansion = 0;
 
 static void __fastcall D2SoundCreateDevice(void);
 static void __fastcall D2SoundReleaseEax(void);
 BOOL __fastcall D2SoundEaxReset(int eVersion);
-const char * __fastcall D2SoundErrorString(HRESULT hResult);
+char * __fastcall D2SoundErrorString(HRESULT hResult);
 
 BOOL CALLBACK D2SoundEnumDriversCallback(LPGUID lpGuid, LPCSTR pszDescription, LPCSTR pszModule, LPVOID lpContext)
 {
@@ -49,13 +52,19 @@ BOOL CALLBACK D2SoundEnumDriversCallback(LPGUID lpGuid, LPCSTR pszDescription, L
 	return TRUE;
 }
 
-void __fastcall D2SoundInit(void)
+BOOL __fastcall D2SoundIsExpansion(void)
+{
+	return sgfExpansion;
+}
+
+void __fastcall D2SoundInit(BOOL fExpansion)
 {
 	char szPath[MAX_PATH];
 	DWORD dwMajor;
 	DWORD dwMinor;
 	DWORD dwBuild;
 
+	sgfExpansion = fExpansion;
 	FogErrorManagerLog("\n----------------------------------------------\n");
 	FogErrorManagerLog("Initializing sound engine...");
 	sgfDriverSeen = FALSE;
@@ -128,7 +137,7 @@ static void __fastcall D2SoundCreateDevice(void)
 
 	if (sgf3D && sgfBadDriver)
 		return;
-#line 76
+#line 78
 	D2ASSERT(!sgfCriticalSectionActive);
 	InitializeCriticalSection(&sgtCriticalSection);
 	sgfCriticalSectionActive = TRUE;
@@ -156,6 +165,7 @@ static void __fastcall D2SoundCreateDevice(void)
 	hResult = sglpDirectSound->CreateSoundBuffer((LPCDSBUFFERDESC)&tPrimaryDesc, &sglpPrimaryBuffer, NULL);
 	if (FAILED(hResult))
 	{
+		FogErrorManagerLog("........DirectSound progress: %s returned on failed CreateSoundBuffer", D2SoundErrorString(hResult));
 		D2SoundShutdown();
 		return;
 	}
@@ -163,11 +173,13 @@ static void __fastcall D2SoundCreateDevice(void)
 	hResult = sglpDirectSound->GetCaps(&sgtCaps);
 	if (FAILED(hResult))
 	{
+		FogErrorManagerLog("........DirectSound progress: %s returned on failed GetCaps", D2SoundErrorString(hResult));
 		D2SoundShutdown();
 		return;
 	}
-	if (sgf3D && sgtCaps.dwMaxHw3DAllBuffers < 16)
+	if (sgf3D && sgtCaps.dwMaxHw3DAllBuffers < MIN_3D_BUFFERS)
 	{
+		FogErrorManagerLog("........DirectSound progress: %d buffers available is less than min needed %d buffers for 3d sound", sgtCaps.dwMaxHw3DAllBuffers, MIN_3D_BUFFERS);
 		D2SoundShutdown();
 		return;
 	}
@@ -176,11 +188,12 @@ static void __fastcall D2SoundCreateDevice(void)
 	tFormat.nChannels = 2;
 	tFormat.nSamplesPerSec = 22050;
 	tFormat.wBitsPerSample = 16;
-	tFormat.nBlockAlign = 4;
-	tFormat.nAvgBytesPerSec = 88200;
+	tFormat.nBlockAlign = tFormat.nChannels * tFormat.wBitsPerSample / 8;
+	tFormat.nAvgBytesPerSec = tFormat.nSamplesPerSec * tFormat.nBlockAlign;
 	hResult = sglpPrimaryBuffer->SetFormat(&tFormat);
 	if (FAILED(hResult))
 	{
+		FogErrorManagerLog("........DirectSound progress: %s returned on failed SetFormat", D2SoundErrorString(hResult));
 		sglpPrimaryBuffer->Release();
 		D2SoundShutdown();
 		return;
@@ -210,6 +223,7 @@ static void __fastcall D2SoundCreateDevice(void)
 		}
 		if (sgeEax == SOUNDEAX_NONE)
 		{
+			FogErrorManagerLog("........DirectSound progress: Unsupported EAX or EAX emulation");
 			D2SoundShutdown();
 			return;
 		}
@@ -386,7 +400,7 @@ void __fastcall D2SoundSetEnvironment(D2SOUNDENVIRONMENT *ptEnvironment)
 	}
 }
 
-const char * __fastcall D2SoundErrorString(HRESULT hResult)
+char * __fastcall D2SoundErrorString(HRESULT hResult)
 {
 	switch (hResult)
 	{

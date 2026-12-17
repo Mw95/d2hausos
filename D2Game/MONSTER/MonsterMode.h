@@ -58,4 +58,6 @@ void __fastcall MonsterModeProcessEvent(GAME *ptGame, UNIT *hUnit, int eEvent);
 UNIT *__fastcall MonsterModeDropTreasureItem(GAME *ptGame, UNIT *hUnit, int nQuality);
 void __fastcall MonsterModeUpdateClient(GAME *ptGame, UNIT *hUnit, CLIENT *ptClient);
 
+void __fastcall MonsterModeFindItemDrop(GAME *ptGame, UNIT *hCorpse, UNIT *hUnit, int nQuality);
+
 #endif

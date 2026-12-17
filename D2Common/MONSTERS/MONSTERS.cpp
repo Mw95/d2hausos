@@ -1,29 +1,33 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\Monsters\\MONSTERS.CPP"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\Monsters\\MONSTERS.CPP"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
+#include "../DATATBLS/DataTbls.h"
 
 DWORD __stdcall MonsterUnitGetTypeLocalIndex(HUNIT ptUnit);
 int __stdcall MonsterResolvePopulationIndex(DWORD dwAreaRef, int nClass);
 
 #include "MonsterRegionLocal.h"
 
-DWORD __stdcall MonsterRegionGetMissileField(HUNIT ptUnit, DWORD dwPosition)
+void __stdcall SkillsSetSkillLevel(HUNIT hUnit, DWORD nSkillId, int nLevel, BOOL fRemove);
+
+DWORD __stdcall MonsterRegionGetMissileField(HUNIT ptUnit, int nPosition)
 {
 	DWORD dwArgCopy;
 	DWORD dwOffset;
+	DWORD dwMissile;
 	int nIndex, nIndex0;
 	PTMONSTATS ptMonStats;
 
-	if (dwPosition != 0)
+	if (nPosition != 0)
 	{
 		if (ptUnit->bAnimEvent == 0)
 			return 65535;
 
-		D2CommonUnitGetAnimPosAndLength(ptUnit, &dwPosition, &dwArgCopy);
-		nIndex0 = ((int)dwPosition - (int)ptUnit->nAnimRate) >> 8;
-		dwPosition = (DWORD)((int)dwPosition >> 8);
-		if (nIndex0 >= (int)dwPosition)
+		D2CommonUnitGetAnimPosAndLength(ptUnit, (DWORD *)&nPosition, &dwArgCopy);
+		nIndex0 = (nPosition - (int)ptUnit->nAnimRate) >> 8;
+		nPosition >>= 8;
+		if (nIndex0 >= nPosition)
 			return 65535;
 
 		nIndex = nIndex0;
@@ -31,11 +35,13 @@ DWORD __stdcall MonsterRegionGetMissileField(HUNIT ptUnit, DWORD dwPosition)
 		{
 			if (D2CommonUnitGetAnimFrameByte(ptUnit, nIndex) == 2)
 				break;
+			if (MonsterUnitGetTypeLocalIndex(ptUnit) == 469 && ptUnit->dwMode == 5 && D2CommonUnitGetAnimFrameByte(ptUnit, nIndex) == 1)
+				break;
 			nIndex++;
-			if (nIndex > (int)dwPosition)
+			if (nIndex > nPosition)
 				return 65535;
 		}
-		if (nIndex > (int)dwPosition)
+		if (nIndex > nPosition)
 			return 65535;
 		if (nIndex <= nIndex0)
 			return 65535;
@@ -43,8 +49,8 @@ DWORD __stdcall MonsterRegionGetMissileField(HUNIT ptUnit, DWORD dwPosition)
 
 	DWORD scadwFieldOffset[16] =
 	{
-		0, 0, 0, 0, 504, 508, 0, 528,
-		512, 516, 520, 524, 0, 0, 532, 0,
+		0, 0, 0, 0, 520, 524, 0, 544,
+		528, 532, 536, 540, 0, 0, 548, 0,
 	};
 
 	dwOffset = scadwFieldOffset[ptUnit->dwMode];
@@ -52,7 +58,10 @@ DWORD __stdcall MonsterRegionGetMissileField(HUNIT ptUnit, DWORD dwPosition)
 		return 65535;
 	ptMonStats = (PTMONSTATS)D2CommonMonsterTblsGetStats(ptUnit->dwClassId);
 	ptMonStats = (PTMONSTATS)((BYTE *)ptMonStats + dwOffset);
-	return *(DWORD *)ptMonStats;
+	dwMissile = *(DWORD *)ptMonStats;
+	if (ptUnit->dwClassId >= 436 && dwMissile != 65535)
+		dwMissile += 385;
+	return dwMissile;
 }
 
 BYTE __stdcall MonsterRegionLookupTableA(BYTE bIndex)
@@ -182,12 +191,17 @@ BOOL __stdcall MonsterUnitTestFieldC(HUNIT ptUnit)
 	return FALSE;
 }
 
-void __stdcall MonsterGetSpecialPosition(HUNIT hUnit, int *pnClass, int *pnX, int *pnY, int *pnMode, DWORD dwUnused)
+typedef int(__fastcall *PFNSPAWNCLASS)(HUNIT);
+
+void __stdcall MonsterGetSpecialPosition(HUNIT hUnit, int *pnClass, int *pnX, int *pnY, int *pnMode, int nClassOffset, PFNSPAWNCLASS pfnSpawnClass)
 {
 	DWORD dwFirst;
 	DWORD dwBase;
 	DWORD dwOffset;
 	PTPATH ptPath;
+	DWORD *ptSeed;
+	int nX, nY;
+	int nRoll;
 
 	dwOffset = MonsterUnitGetTypeLocalIndex(hUnit);
 	if (dwOffset == 206)
@@ -252,42 +266,130 @@ void __stdcall MonsterGetSpecialPosition(HUNIT hUnit, int *pnClass, int *pnX, in
 		*pnMode = 1;
 		return;
 	}
+	if (dwOffset == 484)
+	{
+		D2CommonMonsterTblsGetRun(hUnit->dwClassId, &dwFirst, &dwBase);
+		*pnClass = dwBase + 453;
+		*pnX = D2CommonUnitGetX(hUnit);
+		*pnY = D2CommonUnitGetY(hUnit) + 3;
+		*pnMode = 1;
+		return;
+	}
+	if (dwOffset == 528 || dwOffset == 526)
+	{
+		if (pfnSpawnClass)
+			*pnClass = pfnSpawnClass(hUnit);
+		else
+		{
+			*pnClass = 0;
+#line 361
+			D2ASSERT(pfnSpawnClass);
+		}
+		*pnX = D2CommonUnitGetX(hUnit) + 2;
+		*pnY = D2CommonUnitGetY(hUnit) + 2;
+		*pnMode = 1;
+		return;
+	}
+	if (dwOffset == 537)
+	{
+		*pnClass = hUnit->dwClassId + 3;
+		*pnX = D2CommonUnitGetX(hUnit);
+		*pnY = D2CommonUnitGetY(hUnit) + 2;
+		*pnMode = 1;
+		StatsUnitSetActiveStateBit(hUnit, 146, TRUE);
+		return;
+	}
+	if (dwOffset == 544)
+	{
+		ptSeed = &hUnit->tSeed;
+		if (*pnClass != 570)
+		{
+			nRoll = D2CommonSeedRand(ptSeed, 2);
+			*pnClass = nRoll + nClassOffset + 562;
+			nX = D2CommonUnitGetX(hUnit);
+			nRoll = D2CommonSeedRand(ptSeed, 24);
+			*pnX = nX;
+			*pnX += nRoll - 12;
+			nY = D2CommonUnitGetY(hUnit);
+			nRoll = D2CommonSeedRand(ptSeed, 24);
+			*pnY = nY;
+			*pnY += nRoll - 12;
+			*pnMode = 4;
+			return;
+		}
+		nX = D2CommonUnitGetX(hUnit);
+		nRoll = D2CommonSeedRand(ptSeed, 24);
+		*pnX = nX;
+		*pnX += nRoll - 12;
+		nY = D2CommonUnitGetY(hUnit);
+		nRoll = D2CommonSeedRand(ptSeed, 24);
+		*pnY = nY;
+		*pnY += nRoll - 12;
+		*pnMode = 1;
+		return;
+	}
 	*pnClass = 0;
 	*pnX = 0;
 	*pnY = 0;
 	*pnMode = 1;
 }
 
-void __stdcall MonsterUnitApplyChartEffects(HUNIT ptUnit)
+void __stdcall MonsterUnitApplyChartEffects(HUNIT ptUnit, int nLevel)
 {
-	DWORD dwRunFirst;
-	DWORD dwRaw;
+	int nType;
 
-	dwRunFirst = MonsterUnitGetTypeLocalIndex(ptUnit);
-	dwRaw = ptUnit->dwClassId;
-
-	if (dwRunFirst == 242)
+	nType = MonsterUnitGetTypeLocalIndex(ptUnit);
+	if (ptUnit->dwClassId == 45)
 	{
-		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 186), 5);
-		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 183), 5);
-		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 192), 5);
+		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 170, -1), 4);
 	}
-	else if (dwRunFirst == 243)
+	else if (ptUnit->dwClassId == 312)
 	{
-		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 188), 10);
+		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 183, -1), 9);
 	}
-	else if (dwRunFirst == 131)
+	else if (ptUnit->dwClassId == 526)
 	{
-		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 183), 7);
+		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 292, -1), 5);
+		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 74, -1), 4);
+		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 295, -1), 5);
 	}
-
-	if (dwRaw == 45)
+	switch (nType)
 	{
-		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 170), 4);
-	}
-	else if (dwRaw == 312)
-	{
-		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 183), 9);
+	case 242:
+		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 186, -1), 5);
+		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 183, -1), 5);
+		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 192, -1), 5);
+		break;
+	case 131:
+		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 183, -1), 7);
+		break;
+	case 243:
+		SkillsSetSkillLevel(ptUnit, 199, 1, TRUE);
+		SkillsSetSkillLevel(ptUnit, 188, nLevel + 8, TRUE);
+		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 188, -1), 10);
+		break;
+	case 417:
+	case 418:
+		SkillsSetSkillLevel(ptUnit, 0, 1, FALSE);
+		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 0, -1), 5);
+		break;
+	case 469:
+	case 474:
+		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 212, -1), 9);
+		break;
+	case 543:
+		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 87, -1), 10);
+		break;
+	case 544:
+	case 570:
+		SkillsSetSkillLevel(ptUnit, 212, 1, FALSE);
+		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 212, -1), 10);
+		SkillsSetSkillLevel(ptUnit, 292, 1, FALSE);
+		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 292, -1), 4);
+		break;
+	case 571:
+		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 97, -1), 5);
+		break;
 	}
 }
 
@@ -315,8 +417,8 @@ BYTE __stdcall MonsterUnitGetBestSlotRank(HUNIT ptUnit)
 		pRecord = (BYTE *)D2CommonItemTblsFindItemByCode(dwCode, &dwOut2);
 		if (pRecord == NULL)
 			continue;
-		if (pRecord[50] > bBest)
-			bBest = pRecord[50];
+		if (pRecord[46] > bBest)
+			bBest = pRecord[46];
 	}
 	return bBest;
 }
@@ -384,7 +486,7 @@ BOOL __stdcall MonsterUnitTestBoss(HUNIT ptUnit)
 	if (ptUnit->eType == UNIT_MONSTER)
 	{
 		ptStats = (PTMONSTATS)D2CommonMonsterTblsGetStats(ptUnit->dwClassId);
-#line 521
+#line 585
 		D2ASSERT(ptStats);
 		if (ptStats->eBoss)
 			return TRUE;
@@ -392,6 +494,46 @@ BOOL __stdcall MonsterUnitTestBoss(HUNIT ptUnit)
 	return FALSE;
 }
 
-void __stdcall MonsterNothing(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3)
+static const int sgtDirectionTable[4][2] =
 {
+	{ 0, 1 },
+	{ 1, 0 },
+	{ 1, 0 },
+	{ -1, 0 },
+};
+extern const int scnDirectionTableSize = arrsize(sgtDirectionTable);
+
+void __stdcall MonsterGetTypeDirection(HUNIT hMonster, int *pnX, int *pnY)
+{
+	int nIndex;
+
+#line 601
+	D2ASSERT(UnitGetType (hMonster) == UNIT_MONSTER);
+	nIndex = hMonster->dwClassId - MonsterUnitGetTypeLocalIndex(hMonster);
+#line 613
+	D2ASSERT(nIndex < scnDirectionTableSize);
+#line 614
+	D2ASSERT(nIndex >= 0);
+	*pnX = sgtDirectionTable[nIndex][0];
+	*pnY = sgtDirectionTable[nIndex][1];
+}
+
+int __stdcall MonsterGetDexDamageKind(HUNIT hUnit)
+{
+	if (UnitGetType(hUnit) == UNIT_MONSTER)
+	{
+		switch (hUnit->dwClassId)
+		{
+		case 271:
+			return 1;
+		case 338:
+			return 2;
+		case 359:
+			return 3;
+		case 560:
+		case 561:
+			return 4;
+		}
+	}
+	return 0;
 }

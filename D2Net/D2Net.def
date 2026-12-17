@@ -4,7 +4,7 @@ EXPORTS
     ?D2NetClientClose_ss0@@YGHXZ @10001 NONAME
     ?ServerWait_bne1@@YGKK@Z @10002 NONAME
     ?ServerInit_c3@@YGPAEHH@Z @10003 NONAME
-    ?ServerShutdown_a@@YAKXZ @10004 NONAME
+    ?ServerShutdown_a@@YAXXZ @10004 NONAME
     ?D2NetSendToServer_g@@YGHEPBEH@Z @10005 NONAME
     ?ServerSend_h8@@YGKEIPBEH@Z @10006 NONAME
     ?ClientReceiveGameMessage_4a@@YGHPAEK@Z @10007 NONAME
@@ -17,7 +17,7 @@ EXPORTS
     ?ServerHackList_8pz@@YGKIPBDH@Z @10015 NONAME
     ?ServerClose_a@@YGKK@Z @10016 NONAME
     ?D2NetGetRemoteConnection_f5g@@YGKXZ @10017 NONAME
-    ?ServerSetBlockCallback_j7@@YGKK@Z @10018 NONAME
+    ?ServerSetBlockCallback_j7@@YGXK@Z @10018 NONAME
     ?ServerSetUnusedHook_w53c@@YGKK@Z @10019 NONAME
     ?ServerSetValue_9t@@YGKIK@Z @10020 NONAME
     ?ServerGetValue_md2@@YGKI@Z @10021 NONAME

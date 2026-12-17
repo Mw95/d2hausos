@@ -31,7 +31,7 @@ typedef void(__fastcall *PFNTHREATCALLBACK)(UNIT *hUnit);
 MONSTERDATA *__fastcall MonsterAICreate(GAME *ptGame);
 void __fastcall MonsterAIDestroy(GAME *ptGame, MONSTERDATA *ptMonsterData);
 HPTRACK *__fastcall MonsterGetHpTrack(MONSTERDATA *ptMonsterData);
-void __fastcall MonsterAIPetInit(GAME *ptGame, UNIT *hPlayer, UNIT *hPet, struct MONPETDESC *ptDesc);
+void __fastcall MonsterAIPetInit(GAME *ptGame, UNIT *hPlayer, UNIT *hPet, struct MONPETDESC *ptDesc, BOOL bKeepTargets);
 void __fastcall MonsterAIPetLevelUp(GAME *ptGame, UNIT *hPlayer);
 int __fastcall MonsterAICountThreats(THREATNODE **pptThreats);
 BOOL __fastcall MonsterAIHasThreats(THREATNODE **pptThreats);

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\GAME\\Task.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\GAME\\Task.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "Linklist.h"
@@ -57,9 +57,7 @@ static inline DWORD TaskGetTime(void)
 
 static inline void TaskQueueUnlock(TASKQUEUE *ptTaskQ)
 {
-	if (!ptTaskQ)
-		return;
-#line 86
+#line 83
 	D2ASSERT(ptTaskQ->dwTaskQ < TASKQSLOTS);
 	sgatQueueCritSect[ptTaskQ->dwTaskQ].Leave();
 }
@@ -80,7 +78,7 @@ static inline void TaskQueueInsertTask(TASKQUEUE *ptQueue, TASK *ptTask, int nDe
 static inline void TaskQueueDropTask(DWORD nQueue)
 {
 	TASKQUEUE *ptQueue;
-	TASKQUEUE *ptTaskQTail;
+	TASKQUEUE *ptTailQueue;
 	LINK *ptTaskQTailLink;
 	LINK *ptTaskBalanceLink;
 
@@ -89,23 +87,21 @@ static inline void TaskQueueDropTask(DWORD nQueue)
 	if (ptQueue)
 	{
 		ptTaskQTailLink = LinkListGetTail(&sgtQueues);
-#line 375
+#line 365
 		D2ASSERT(ptTaskQTailLink);
-		ptTaskQTail = TASKQUEUEOF(ptTaskQTailLink);
-		if (ptTaskQTail->nTasks == ptQueue->nTasks + 1)
+		ptTailQueue = TASKQUEUEOF(ptTaskQTailLink);
+		if (ptTailQueue->nTasks == ptQueue->nTasks + 1)
 		{
-#line 382
-			D2ASSERT(ptTaskQTail->dwTaskQ < TASKQSLOTS);
-			sgatQueueCritSect[ptTaskQTail->dwTaskQ].Enter();
-			ptTaskBalanceLink = LinkListGetTail(&ptTaskQTail->tTasks);
-#line 386
+			sgatQueueCritSect[ptTailQueue->dwTaskQ].Enter();
+			ptTaskBalanceLink = LinkListGetTail(&ptTailQueue->tTasks);
+#line 374
 			D2ASSERT(ptTaskBalanceLink);
 			LinkListUnlink(ptTaskBalanceLink);
-			sgatQueueCritSect[ptTaskQTail->dwTaskQ].Leave();
+			sgatQueueCritSect[ptTailQueue->dwTaskQ].Leave();
 			sgatQueueCritSect[ptQueue->dwTaskQ].Enter();
 			TaskQueueInsertTask(ptQueue, TASKOF(ptTaskBalanceLink), 0);
 			sgatQueueCritSect[ptQueue->dwTaskQ].Leave();
-			ptTaskQTail->nTasks--;
+			ptTailQueue->nTasks--;
 			LinkListUnlink(ptTaskQTailLink);
 			LinkListInsertHead(&sgtQueues, ptTaskQTailLink);
 		}
@@ -136,7 +132,7 @@ void __cdecl TaskFreeQueues(void)
 		if (sgaptQueue[i])
 		{
 			LinkListUnlink(&sgaptQueue[i]->tLink);
-#line 446
+#line 428
 			D2FREEPOOL(NULL, sgaptQueue[i]);
 			sgaptQueue[i] = NULL;
 		}
@@ -150,7 +146,7 @@ void __cdecl TaskFreeQueues(void)
 extern void TaskQueueTakeShare(TASKQUEUE *ptNew);
 __inline void TaskQueueTakeShare(TASKQUEUE *ptNew)
 {
-	TASKQUEUE *ptTaskQBalance;
+	TASKQUEUE *ptQueue;
 	LINK *ptList;
 	LINK *ptQueueLink;
 	LINK *ptLast;
@@ -168,22 +164,18 @@ __inline void TaskQueueTakeShare(TASKQUEUE *ptNew)
 	ptList = &ptNew->tTasks;
 	for (ptQueueLink = sgtQueues.ptNext; ptQueueLink != &sgtQueues; ptQueueLink = ptQueueLink->ptNext)
 	{
-		ptTaskQBalance = TASKQUEUEOF(ptQueueLink);
-		nSkip = ptTaskQBalance->nTasks - !(nPerQueue + (--nExtra >= 0));
-#line 131
-		D2ASSERT(ptTaskQBalance->dwTaskQ < TASKQSLOTS);
-		sgatQueueCritSect[ptTaskQBalance->dwTaskQ].Enter();
-		ptLast = ptTaskQBalance->tTasks.ptPrev;
+		ptQueue = TASKQUEUEOF(ptQueueLink);
+		nSkip = ptQueue->nTasks - !(nPerQueue + (--nExtra >= 0));
+		sgatQueueCritSect[ptQueue->dwTaskQ].Enter();
+		ptLast = ptQueue->tTasks.ptPrev;
 		ptCut = ptLast;
-		while (nSkip-- && ptCut != &ptTaskQBalance->tTasks)
+		while (nSkip-- && ptCut != &ptQueue->tTasks)
 			ptCut = ptCut->ptNext;
 		ptMove = ptCut->ptNext;
-		ptCut->ptNext = &ptTaskQBalance->tTasks;
-		ptTaskQBalance->tTasks.ptPrev = ptCut;
-#line 148
-		D2ASSERT(ptTaskQBalance->dwTaskQ < TASKQSLOTS);
-		sgatQueueCritSect[ptTaskQBalance->dwTaskQ].Leave();
-		if (ptMove == &ptTaskQBalance->tTasks)
+		ptCut->ptNext = &ptQueue->tTasks;
+		ptQueue->tTasks.ptPrev = ptCut;
+		sgatQueueCritSect[ptQueue->dwTaskQ].Leave();
+		if (ptMove == &ptQueue->tTasks)
 			continue;
 		ptLast->ptNext = NULL;
 		for (ptPrev = ptList->ptPrev; ptPrev != ptList; ptPrev = ptPrev->ptPrev)
@@ -212,7 +204,36 @@ __inline void TaskQueueTakeShare(TASKQUEUE *ptNew)
 	LinkListInsertHead(&sgtQueues, &ptNew->tLink);
 }
 
-int __fastcall TaskCreateQueue(void)
+extern void TaskQueueRebalance(DWORD nQueue);
+__inline void TaskQueueRebalance(DWORD nQueue)
+{
+	DWORD i;
+	TASKQUEUE *ptQueue;
+
+	sgtTasksLock.Enter();
+	ptQueue = sgaptQueue[nQueue & (TASKQSLOTS - 1)];
+	if (ptQueue)
+	{
+		for (i = 0; i < arrsize(sgaptQueue); i++)
+			sgatQueueCritSect[i].Enter();
+		LinkListUnlink(&ptQueue->tLink);
+		TaskQueueTakeShare(ptQueue);
+		for (i = 0; i < arrsize(sgaptQueue); i++)
+			sgatQueueCritSect[i].Leave();
+		sgdwQueues++;
+		sgdwNumTasks++;
+		sgfPerfCounter = FALSE;
+		sgtQueues.ptNext = &sgtQueues;
+		sgtQueues.ptPrev = &sgtQueues;
+		sgaptQueue[0] = ptQueue;
+		sgaptQueue[1] = ptQueue;
+	}
+	sgtTasksLock.Leave();
+	sgtTasksLock.Leave();
+	sgtTasksLock.Leave();
+}
+
+int __cdecl TaskCreateQueue(void)
 {
 	DWORD nIndex;
 	TASKQUEUE *ptNew;
@@ -225,7 +246,7 @@ int __fastcall TaskCreateQueue(void)
 	sgatQueueCritSect[nIndex].Enter();
 	if (!sgaptQueue[nIndex])
 	{
-#line 479
+#line 457
 		ptNew = (TASKQUEUE *)D2ALLOCPOOL(NULL, sizeof(TASKQUEUE));
 		ptNew->dwTaskQ = nIndex;
 		ptNew->nTasks = 0;
@@ -361,7 +382,6 @@ __inline TASKQUEUE *TaskQueueLock(DWORD nQueue)
 	return ptQueue;
 }
 
-extern void TaskQueueRequeue(DWORD nQueue, TASK *ptTask, int nDelay);
 __inline void TaskQueueRequeue(DWORD nQueue, TASK *ptTask, int nDelay)
 {
 	TASKQUEUE *ptQueue;
@@ -373,7 +393,7 @@ __inline void TaskQueueRequeue(DWORD nQueue, TASK *ptTask, int nDelay)
 	TaskQueueUnlock(ptQueue);
 }
 
-static inline BOOL TaskGameCloseExpired(DWORD nQueue, TASK *ptTask, GAME *ptGame, DWORD dwGameId)
+static inline BOOL TaskGameCloseExpired(GAME *ptGame, DWORD dwGameId)
 {
 	if (TaskGameIsExpired(ptGame))
 	{
@@ -383,7 +403,6 @@ static inline BOOL TaskGameCloseExpired(DWORD nQueue, TASK *ptTask, GAME *ptGame
 		return TRUE;
 	}
 	GameUnlock(ptGame);
-	TaskQueueRequeue(nQueue, ptTask, TASK_INTERVAL);
 	return FALSE;
 }
 
@@ -415,14 +434,17 @@ static inline void TaskRunGameFrame(DWORD nQueue, TASK *ptTask)
 		GameUnlock(ptGame);
 		GameClose(dwGameId);
 	}
-	else if (!TaskGameCloseExpired(nQueue, ptTask, ptGame, dwGameId))
+	else if (!TaskGameCloseExpired(ptGame, dwGameId))
+	{
+		TaskQueueRequeue(nQueue, ptTask, TASK_INTERVAL);
 		return;
+	}
 	TaskQueueDropTask(nQueue);
 }
 
 void __fastcall TaskProcessGame(DWORD nQueue, TASK *ptTask)
 {
-#line 589
+#line 561
 	D2ASSERT(ptTask->eType == TASK_PROCESSGAME);
 	TaskRunGameFrame(nQueue, ptTask);
 }

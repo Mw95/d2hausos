@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Net\\SRC\\D2Net.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Net\\SRC\\D2Net.cpp"
 #include "D2Net.h"
 #include "FogImports.h"
 #include "D2Macros.h"
@@ -31,7 +31,7 @@ int __fastcall D2NetDequeue(CRITICAL_SECTION *ptLock, D2NETMSG **pptQueue, BYTE 
 	D2NETMSG *ptMsg;
 	int nSize;
 
-#line 51
+#line 52
 	FOG_ENTER_CRITICAL_SECTION(ptLock);
 	ptMsg = *pptQueue;
 	if (!ptMsg || (gnD2NetMode == 2 && GetTickCount() - ptMsg->dwQueuedTick < 500))
@@ -45,7 +45,7 @@ int __fastcall D2NetDequeue(CRITICAL_SECTION *ptLock, D2NETMSG **pptQueue, BYTE 
 		memcpy(pbBuffer, ptMsg, dwSize);
 		nSize = ptMsg->nSize;
 		*pptQueue = ptMsg->ptNext;
-#line 69
+#line 70
 		D2FREE2(ptMsg);
 	}
 	LeaveCriticalSection(ptLock);
@@ -56,12 +56,12 @@ BOOL __fastcall D2NetFlush(CRITICAL_SECTION *ptLock, D2NETMSG **pptQueue)
 {
 	D2NETMSG *ptMsg;
 
-#line 86
+#line 87
 	FOG_ENTER_CRITICAL_SECTION(ptLock);
 	while ((ptMsg = *pptQueue) != NULL)
 	{
 		*pptQueue = ptMsg->ptNext;
-#line 92
+#line 93
 		D2FREE2(ptMsg);
 	}
 	LeaveCriticalSection(ptLock);
@@ -70,16 +70,17 @@ BOOL __fastcall D2NetFlush(CRITICAL_SECTION *ptLock, D2NETMSG **pptQueue)
 
 static int sgnServerMessageSizes[] =
 {
-	1, 6, 1, 12, 1, 1, 1, 6, 6, 11, 6, 6, 9, 13, 12, 16,
-	16, 8, 26, 14, 18, 11, -1, 0, 15, 2, 2, 3, 5, 3, 4, 6,
-	10, 12, 12, 9, 90, 90, -1, 40, 103, 97, 15, 0, 8, 68, 68, 68,
+	1, 7, 1, 12, 1, 1, 1, 6, 6, 11, 6, 6, 9, 13, 12, 16,
+	16, 9, 26, 14, 18, 11, -1, 0, 15, 2, 2, 3, 5, 3, 4, 6,
+	10, 12, 12, 13, 90, 90, -1, 40, 103, 97, 15, 0, 8, 68, 68, 68,
 	68, 68, 68, 68, 68, 68, 68, 68, 45, 45, 68, 68, 68, 68, 11, 8,
 	13, 68, 6, 68, 68, 13, 68, 11, 11, 68, 68, 0, 16, 15, 7, 1,
-	15, 14, 37, 10, 3, 13, 46, 14, 7, 26, 40, -1, 5, 5, 31, 5,
+	15, 14, 42, 10, 3, 13, 46, 14, 7, 26, 40, -1, 5, 5, 38, 5,
 	7, 2, 7, 21, 0, 7, 7, 15, 20, 12, 12, 16, 16, 10, 1, 1,
-	1, 1, 1, 33, 10, 13, 6, 2, 21, 6, 13, 4, 6, 18, 5, 9,
+	1, 1, 1, 33, 10, 13, 6, 2, 21, 6, 13, 8, 6, 18, 5, 10,
 	0, 20, 29, 0, 0, 8, 0, 0, 0, 2, 6, 6, 11, 7, 10, 33,
-	13, 26, 6, 8, -1, 13, 9, -1, 1, 0, 53, -1, 5,
+	13, 26, 6, 8, -1, 13, 9, 1, 7, 16, 15, 7, -1, -1, 7, 8,
+	10, 7, 8, 24, 3, 8, -1, -1, 1, 0, 53, -1, 5,
 };
 
 static int sgnClientMessageSizes[] =
@@ -87,10 +88,10 @@ static int sgnClientMessageSizes[] =
 	0, 5, 9, 5, 9, 5, 9, 9, 5, 9, 9, 1, 5, 9, 9, 5,
 	9, 9, 1, 9, -1, -1, 13, 5, 17, 5, 9, 9, 3, 9, 9, 17,
 	13, 9, 5, 9, 5, 9, 13, 9, 9, 9, 9, 5, 0, 1, 3, 9,
-	9, 9, 17, 17, 5, 17, 9, 5, 13, 5, 3, 3, 5, 5, 5, 3,
+	9, 9, 17, 17, 5, 17, 9, 5, 13, 5, 3, 3, 9, 5, 5, 3,
 	1, 1, 1, 1, 17, 9, 13, 13, 1, 9, 0, 9, 5, 3, 0, 7,
-	9, 7, 5, 1, 1, 8, 12, 0, 3, 17, 260, 4, 0, 7, 6, 5,
-	45, 28, 1, 1, 1, -1, 9, 1, 0, 1,
+	9, 9, 5, 1, 1, 8, 12, 0, 3, 17, 260, 4, 0, 7, 6, 5,
+	1, 3, 5, 5, 46, 29, 1, 1, 1, -1, 9, 1, 0, 1,
 };
 
 int WINAPI D2NetGetLastError(void)
@@ -113,13 +114,13 @@ int __fastcall D2NetGetServerMessageSize(const BYTE *pbData, int nBytes, int *nM
 {
 	BYTE bCmd;
 	const char *pszText;
-	int nLength;
+	const char *pszNext;
 	int nLen;
 
 	if ((DWORD)nBytes < sizeof(BYTE))
 		return 0;
 	bCmd = pbData[0];
-	if (bCmd >= 157)
+	if (bCmd >= 173)
 		return 0;
 	*nMsgSize = sgnServerMessageSizes[bCmd];
 	if (!*nMsgSize)
@@ -140,9 +141,8 @@ int __fastcall D2NetGetServerMessageSize(const BYTE *pbData, int nBytes, int *nM
 			nLen = StormSStrLen(pszText) + 11;
 			if (nBytes < nLen)
 				return 0;
-			nLength = StormSStrLen(pszText);
-			pszText += nLength + 1;
-			nLen += StormSStrLen(pszText) + 1;
+			pszNext = pszText + StormSStrLen(pszText) + 1;
+			nLen += StormSStrLen(pszNext) + 1;
 			if (nBytes < nLen)
 				return 0;
 			*nMsgSize = nLen;
@@ -150,15 +150,29 @@ int __fastcall D2NetGetServerMessageSize(const BYTE *pbData, int nBytes, int *nM
 		case 91:
 			if ((DWORD)nBytes < 34)
 				return 0;
-			nLen = *(const WORD *)&pbData[1];
-			*nMsgSize = nLen;
-			return nLen;
+			*nMsgSize = *(const WORD *)&pbData[1];
+			break;
 		case 148:
 			if ((DWORD)nBytes < 9)
 				return 0;
 			*nMsgSize = (pbData[1] + 2) * 3;
 			break;
-		case 151:
+		case 156:
+			if ((DWORD)nBytes < 3)
+				return 0;
+			*nMsgSize = pbData[2];
+			break;
+		case 157:
+			if ((DWORD)nBytes < 3)
+				return 0;
+			*nMsgSize = pbData[2];
+			break;
+		case 166:
+			if ((DWORD)nBytes < 4)
+				return 0;
+			*nMsgSize = *(const WORD *)&pbData[2];
+			break;
+		case 167:
 			if ((DWORD)nBytes < 2)
 				return 0;
 			if (!pbData[1])
@@ -168,7 +182,7 @@ int __fastcall D2NetGetServerMessageSize(const BYTE *pbData, int nBytes, int *nM
 			}
 			*nMsgSize = pbData[1] + 1;
 			break;
-		case 155:
+		case 171:
 			if ((DWORD)nBytes < 8)
 				return 0;
 			*nMsgSize = pbData[1] + 7;
@@ -196,7 +210,7 @@ int __fastcall D2NetGetClientMessageSize(const BYTE *pbData, int nBytes, int *nM
 		*nMsgSize = 16;
 		return 1;
 	}
-	if (bCmd >= 106)
+	if (bCmd >= 110)
 		return 0;
 	*nMsgSize = sgnClientMessageSizes[bCmd];
 	if (!*nMsgSize)
@@ -223,7 +237,7 @@ int __fastcall D2NetGetClientMessageSize(const BYTE *pbData, int nBytes, int *nM
 				return 0;
 			*nMsgSize = nLen;
 			return nLen;
-		case 101:
+		case 105:
 			if ((DWORD)nBytes < 6)
 				return 0;
 			*nMsgSize = pbData[1] + 7;
@@ -253,7 +267,7 @@ int __fastcall D2NetServerParse(const BYTE *pbData, int nBytes, int *pnPacket, i
 		bCmd = pbData[0];
 		if (D2NetGetClientMessageSize(pbData, nBytes, &nMsgSize))
 		{
-			if (bCmd >= 106 && bCmd != 255)
+			if (bCmd >= 110 && bCmd != 255)
 				return 4;
 			wSize = (WORD)nMsgSize;
 			if (wSize > MAX_MSG_SIZE)
@@ -262,9 +276,9 @@ int __fastcall D2NetServerParse(const BYTE *pbData, int nBytes, int *pnPacket, i
 			{
 				*pnHeader = 0;
 				*pnPacket = wSize;
-				if (bCmd < 96)
+				if (bCmd < 100)
 					*pnType = 1;
-				else if (bCmd < 106)
+				else if (bCmd < 110)
 					*pnType = 0;
 				else
 					*pnType = 2;
@@ -286,7 +300,7 @@ BOOL __fastcall D2NetServerAccept(void *pServer, SOCKET hSocket, DWORD dwUnused1
 {
 	BYTE abCmd[2];
 
-	abCmd[0] = 151;
+	abCmd[0] = 167;
 	abCmd[1] = 1;
 	ServerSend(0, hSocket, abCmd, 2);
 	return TRUE;
@@ -296,7 +310,7 @@ BOOL __fastcall D2NetServerClose(void *pServer, SOCKET hSocket, const char *pszF
 {
 	BYTE bCmd;
 
-	bCmd = 105;
+	bCmd = 109;
 	FogQServerInject(gpD2NetServer, &bCmd, 1, hSocket);
 	return TRUE;
 }
@@ -305,7 +319,7 @@ void __cdecl D2NetLocalAck(void)
 {
 	BYTE abCmd[2];
 
-	abCmd[0] = 151;
+	abCmd[0] = 167;
 	abCmd[1] = 0;
 	ServerSend(0, 0, abCmd, 2);
 }

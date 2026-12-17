@@ -37,7 +37,7 @@ EXPORTS
     ?QuestsTestQuest@@YGHPAUGAME@@H@Z @10038 NONAME
     ?TaskInitTimer@@YAXXZ @10039 NONAME
     ?TaskFreeQueues@@YAXXZ @10040 NONAME
-    ?TaskCreateQueue@@YIHXZ @10041 NONAME
+    ?TaskCreateQueue@@YAHXZ @10041 NONAME
     ?TaskQueueGame@@YIHPAUTASK@@KK@Z @10042 NONAME
     ?TaskGetDue@@YIHKPAPAUTASK@@@Z @10043 NONAME
     ?TaskGetWait@@YIHK@Z @10044 NONAME
@@ -52,3 +52,4 @@ EXPORTS
     ?GameGetClientCounts@@YGXPAGH@Z @10053 NONAME
     ?GameGetAgeCounts@@YGXPAGH@Z @10054 NONAME
     ?GameDisconnectByName@@YGHPBDK@Z @10055 NONAME
+    ?GameSetExportValue@@YGXK@Z @10056 NONAME

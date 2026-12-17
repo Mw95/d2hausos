@@ -6,7 +6,7 @@ EXPORTS
     @D2LangOrdinal10001@0 @10001 NONAME
     @D2LangOrdinal10007@0 @10007 NONAME
     ?win2Unicode@Unicode@@SIPAU1@PAU1@PBDH@Z
-    @D2LangOrdinal10000@8 @10000 NONAME
+    @D2LangOrdinal10000@12 @10000 NONAME
     ?toUnicode@Unicode@@SIPAU1@PAU1@PBDH@Z
     ?strlen@Unicode@@SIHPBU1@@Z
     D2LangOrdinal10012@16 @10012 NONAME
@@ -34,7 +34,7 @@ EXPORTS
     ?strcmp@Unicode@@SIHPBU1@0@Z DATA
     ?strcoll@Unicode@@SIHPBU1@0@Z DATA
     ?stricmp@Unicode@@SIHPBU1@0@Z DATA
-    ?strncat@Unicode@@SIPAU1@PAU1@PBU1@H@Z DATA
+    ?strncat@Unicode@@SIPAU1@PAU1@PBU1@H@Z
     ?strncoll@Unicode@@SIHPBU1@0H@Z DATA
     ?strncpy@Unicode@@SIPAU1@PAU1@PBU1@H@Z DATA
     ?strnicmp@Unicode@@SIHPBU1@0I@Z DATA
@@ -51,3 +51,4 @@ EXPORTS
     ?unloadSysMap@Unicode@@SIXXZ DATA
     ?utfnwidth@Unicode@@SIIPBU1@H@Z DATA
     ?utfwidth@Unicode@@QBEHXZ DATA
+    ?Personalize@Unicode@@SIXPAU1@PBU1@1HW4ELANGUAGE@@@Z DATA

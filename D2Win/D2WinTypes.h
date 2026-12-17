@@ -15,6 +15,7 @@ struct Unicode
 	__declspec(dllimport) static Unicode * __fastcall strcat(Unicode *pwszDest, const Unicode *pwszSrc);
 	__declspec(dllimport) static Unicode * __fastcall strncpy(Unicode *pwszDest, const Unicode *pwszSrc, int nCount);
 	__declspec(dllimport) static int __fastcall strnicmp(const Unicode *pwszA, const Unicode *pwszB, unsigned int nCount);
+	__declspec(dllimport) static int __fastcall isLineBreak(const Unicode *pwszStr, unsigned int nCount);
 	__declspec(dllimport) static Unicode * __fastcall toUnicode(Unicode *pwszDest, const char *pszSrc, int nCount);
 	__declspec(dllimport) static char * __fastcall unicode2Win(char *pszDest, const Unicode *pwszSrc, int nCount);
 	__declspec(dllimport) static Unicode * __fastcall win2Unicode(Unicode *pwszDest, const char *pszSrc, int nCount);
@@ -195,6 +196,7 @@ struct D2WINBUTTON : D2WINCONTROL
  	DWORD		dwColor;
  	PFNWINMSG	pfnHover;
  	BOOL		fLastHover;
+ 	DWORD		dwSecondStringId;
 };
 
 struct D2WINFONTDESC
@@ -239,7 +241,9 @@ struct D2WINDOWDATA
  	BOOL		field_38;
  	BOOL		field_3c;
  	BOOL		field_40;
- 	PFNWINQUIT	field_44;
+ 	BOOL		fDarken;
+ 	DWORD		unobserved_48;
+ 	PFNWINQUIT	field_4c;
 };
 
 extern D2WINDOWDATA sgtWindowData;
@@ -426,6 +430,12 @@ struct D2FONT
  	DWORD		dwLastSelectTime;
 };
 
+struct D2WINFONTLINE
+{
+ 	Unicode		*pwszText;
+ 	D2WINFONTLINE	*ptNext;
+};
+
 #define FONT_DWORDS_MAX			8
 #define NUM_FONTS				14
 
@@ -514,8 +524,10 @@ struct D2WINSCROLLBAR : D2WINCONTROL
  	BOOL		fDownHeld;
  	int			nMaxValue;
  	int			nValue;
+ 	int			nPageStep;
  	D2WINCONTROL	*ptTextBox;
  	BOOL		fDragging;
+ 	PFNWINMSG	pfnScroll;
 };
 
 struct D2WINSMACKFILE

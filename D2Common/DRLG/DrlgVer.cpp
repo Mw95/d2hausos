@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DRLG\\DrlgVer.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DRLG\\DrlgVer.cpp"
 #include "../D2Common.h"
 #include "D2Common.imports.h"
 #include "D2Macros.h"
@@ -256,14 +256,14 @@ void __fastcall DrlgVerGetStep(DRLGVERTEX *ptVertex, int *pnDX, int *pnDY)
 		*pnDY = 1;
 }
 
-DUNGEONROOM *__fastcall DrlgRoomGetWarpDest(ROOM *ptRoom, BYTE bExit, BYTE *pbExit, PTLVLWARPTXT *pptWarpDef)
+DUNGEONROOM *__fastcall DrlgRoomGetWarpDest(ROOM *ptRoom, int nWarp, int *pnWarp, PTLVLWARPTXT *pptWarpDef)
 {
 	PTDRLGROOMWARP ptWarp;
 	ROOM *ptDest;
 
 	for (ptWarp = ptRoom->ptWarps; ptWarp; ptWarp = ptWarp->ptNext)
 	{
-		if (ptWarp->bExit == bExit)
+		if (ptWarp->ptDef->Id == nWarp)
 			break;
 	}
 	if (ptWarp)
@@ -276,8 +276,8 @@ DUNGEONROOM *__fastcall DrlgRoomGetWarpDest(ROOM *ptRoom, BYTE bExit, BYTE *pbEx
 		}
 		if (!ptWarp)
 			return NULL;
-		*pbExit = ptWarp->bExit;
-		*pptWarpDef = ptWarp->nWarpId == -1 ? NULL : LvlTblsGetWarpDef(ptWarp->nWarpId);
+		*pnWarp = ptWarp->ptDef->Id;
+		*pptWarpDef = ptWarp->ptDef;
 		if (!ptDest->ptGameRoom)
 			DrlgRoomBuild(ptDest);
 		return ptDest->ptGameRoom;

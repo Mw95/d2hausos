@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\GAME\\scroll.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\GAME\\scroll.cpp"
 #include "../D2Client.h"
 #include "../DataTbls.h"
 #include "../D2Macros.h"
@@ -7,8 +7,8 @@ DWORD sgdw100f836c = 64;
 DWORD sgdw100f8370 = 1;
 int sgnScrollY = 0;
 int sgnScrollX = 0;
-int sgn101348a4 = 0;
 int sgn101348a8 = 0;
+int sgnScrollMode = 0;
 int sgnScrollSplit = 0;
 
 struct SCROLLTILENODE
@@ -23,16 +23,6 @@ void __fastcall ScrollDrawSquare(int nX, int nY, DWORD dwArg);
 static void __fastcall ScrollDrawLogicValues(GAMEROOM *hRoom, int nLogic);
 static void __fastcall ScrollDrawWallsAndLogic(GAMEROOM *hRoom, int nLogic);
 
-void __fastcall SCmdSetUnusedDword(DWORD dwValue)
-{
-	sgdw100f836c = dwValue;
-}
-
-DWORD __fastcall SCmdGetUnusedDword(void)
-{
-	return sgdw100f836c;
-}
-
 void __fastcall ScrollSetUnusedValue(DWORD dwValue)
 {
 	sgdw100f8370 = dwValue;
@@ -45,28 +35,49 @@ DWORD __fastcall ScrollGetUnusedValue(void)
 
 int __fastcall ScrollGetSplit(void)
 {
-	return sgnScrollSplit;
+	return sgnScrollMode;
 }
 
-void __fastcall ScrollSetSplit(int nSplit)
+void __fastcall ScrollSetSplit(int nMode)
 {
-	if (nSplit != 0 && nSplit != -160 && nSplit != 160 && nSplit != 1)
+	int nSplit;
+	int nShift;
+
+	switch (nMode)
 	{
-#line 129
+	case 1:
+		nSplit = -(gnScreenWidth / 4);
+		break;
+	case 2:
+		nSplit = gnScreenWidth / 4;
+		break;
+	case 0:
+	case 3:
+		nSplit = 0;
+		break;
+	default:
+#line 93
 		D2FATAL("Setting scroll window mode");
 	}
 	sgnScrollSplit = nSplit;
+	sgnScrollMode = nMode;
 	D2GfxSetBlitParam(nSplit);
-	if (nSplit == 0)
-		ViewSetRect(sgdwView, 0, 0, 640, 440);
-	else if (nSplit == -160)
-		ViewSetRect(sgdwView, nSplit, 0, 480, 440);
-	else if (nSplit == 160)
-		ViewSetRect(sgdwView, nSplit, 0, 800, 440);
-	else if (nSplit == 1)
+	nShift = gnViewWidth / 4;
+	switch (nMode)
 	{
-		ViewSetRect(sgdwView, 0, 0, 640, 440);
+	case 0:
+		ViewSetRect(sgdwView, 0, 0, gnViewWidth, gnVisibleHeight);
+		break;
+	case 1:
+		ViewSetRect(sgdwView, -nShift, 0, gnViewWidth - nShift, gnVisibleHeight);
+		break;
+	case 2:
+		ViewSetRect(sgdwView, nShift, 0, gnViewWidth + nShift, gnVisibleHeight);
+		break;
+	case 3:
+		ViewSetRect(sgdwView, 0, 0, gnViewWidth, gnVisibleHeight);
 		GameButtonsClear();
+		break;
 	}
 }
 
@@ -105,7 +116,7 @@ void __fastcall ScrollCalcGamePosition(int *pnX, int *pnY)
 	if (D2GfxGetPerspective())
 	{
 		nY += nY / -40;
-		nX += (40 - nY / 4) * (nX - 320) / 320;
+		nX += (40 - nY / 4) * (nX - gnScreenWidth / 2) / (gnScreenWidth / 2);
 	}
 	nX += sgnScrollX - sgnScrollSplit;
 	nY += sgnScrollY;
@@ -222,25 +233,15 @@ void __fastcall ScrollUpdatePosition(void)
 	int nShakeX, nShakeY;
 
 	sgn101348a8 = -160;
-	sgn101348a4 = 640;
-	switch (sgnScrollSplit)
-	{
-	case -160:
-		sgn101348a4 = 320;
-		break;
-	case 1:
+	if (sgnScrollMode == 2)
+		sgn101348a8 = gnScreenWidth / 2 - 160;
+	else if (sgnScrollMode == 3)
 		sgn101348a8 = 0;
-		sgn101348a4 = 0;
-		break;
-	case 160:
-		sgn101348a8 = sgnScrollSplit;
-		break;
-	}
 	ptUnit = UnitGetPlayer();
 	nX = D2CommonUnitGetScreenX(ptUnit);
 	nY = D2CommonUnitGetScreenY(ptUnit);
-	sgnScrollX = nX - 320;
-	sgnScrollY = nY - 224;
+	sgnScrollX = nX - gnScreenWidth / 2;
+	sgnScrollY = nY - gnScreenHeight / 2 + 16;
 	if (ViewGetShake(&nShakeX, &nShakeY))
 	{
 		sgnScrollX += nShakeX;

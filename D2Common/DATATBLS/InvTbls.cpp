@@ -1,14 +1,17 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DATATBLS\\InvTbls.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DATATBLS\\InvTbls.cpp"
 #include "../D2Common.h"
 #include "D2Common.imports.h"
 #include "D2Macros.h"
 #include "DataTbls.h"
 #include <stddef.h>
 
-int gnInventoryInitStats = 0;
+int sgnInventoryInitStats = 0;
 static PTINVENTORYTXT sgptInventoryInitStats = NULL;
 
-PTINVENTORYTXT __fastcall InvTblsLoad(HD2ARCHIVE hArchive)
+#define NUM_INVENTORY_PAGE_STATS 16
+#define NUM_GAME_RESOLUTIONS 2
+
+void __fastcall InvTblsLoad(HD2ARCHIVE hArchive)
 {
 	EXCELCOLDESC tDesc[] =
 		{
@@ -87,8 +90,9 @@ PTINVENTORYTXT __fastcall InvTblsLoad(HD2ARCHIVE hArchive)
 			{"end", EXCEL_TYPE_END, 0, 0, NULL},
 	};
 
-	sgptInventoryInitStats = (PTINVENTORYTXT)DataTblsAllocAndTokenize(hArchive, "inventory", tDesc, &gnInventoryInitStats, sizeof(INVENTORYTXT));
-	return sgptInventoryInitStats;
+	sgptInventoryInitStats = (PTINVENTORYTXT)DataTblsAllocAndTokenize(hArchive, "inventory", tDesc, &sgnInventoryInitStats, sizeof(INVENTORYTXT));
+#line 111
+	D2ASSERT(sgnInventoryInitStats == NUM_INVENTORY_PAGE_STATS * NUM_GAME_RESOLUTIONS);
 }
 
 void __fastcall InvTblsFree(void)
@@ -98,43 +102,43 @@ void __fastcall InvTblsFree(void)
 
 static __inline PTINVENTORYTXT InvTblsGetStats(DWORD nIndex)
 {
-#line 124
+#line 126
 	D2ASSERT(sgptInventoryInitStats);
-	if (nIndex > (DWORD)gnInventoryInitStats)
+	if (nIndex > (DWORD)sgnInventoryInitStats)
 		return NULL;
 	return &sgptInventoryInitStats[nIndex];
 }
 
-void __stdcall InvTblsGetInvRect(DWORD nIndex, INVRECTTXT *ptRect)
+void __stdcall InvTblsGetInvRect(DWORD nIndex, int nResolution, INVRECTTXT *ptRect)
 {
 	PTINVENTORYTXT ptStats;
 
-	ptStats = InvTblsGetStats(nIndex);
-#line 137
+	ptStats = InvTblsGetStats(nResolution * NUM_INVENTORY_PAGE_STATS + nIndex);
+#line 139
 	D2ASSERT(ptStats);
 	*ptRect = ptStats->inv;
 }
 
-void __stdcall InvTblsGetGrid(DWORD nIndex, INVGRIDTXT *ptGrid)
+void __stdcall InvTblsGetGrid(DWORD nIndex, int nResolution, INVGRIDTXT *ptGrid)
 {
 	PTINVENTORYTXT ptStats;
 
-	ptStats = InvTblsGetStats(nIndex);
-#line 148
+	ptStats = InvTblsGetStats(nResolution * NUM_INVENTORY_PAGE_STATS + nIndex);
+#line 150
 	D2ASSERT(ptStats);
 	*ptGrid = ptStats->grid;
 }
 
-void __stdcall InvTblsGetBodyLoc(DWORD nIndex, INVBODYLOCTXT *ptBodyLoc, int nLoc)
+void __stdcall InvTblsGetBodyLoc(DWORD nIndex, int nResolution, INVBODYLOCTXT *ptBodyLoc, int nLoc)
 {
 	PTINVENTORYTXT ptStats;
 	INVBODYLOCTXT *ptBodyStats;
 
-	ptStats = InvTblsGetStats(nIndex);
-#line 160
+	ptStats = InvTblsGetStats(nResolution * NUM_INVENTORY_PAGE_STATS + nIndex);
+#line 162
 	D2ASSERT(ptStats);
 	ptBodyStats = &ptStats->atBodyLocs[nLoc];
-#line 162
+#line 164
 	D2ASSERT(ptBodyStats);
 	*ptBodyLoc = *ptBodyStats;
 }

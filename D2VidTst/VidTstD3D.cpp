@@ -177,6 +177,14 @@ BOOL __stdcall sEnumerateD3DDevices(GUID *ptGuid, LPSTR pszDescription, LPSTR ps
 					FogErrorManagerLog("\t\t%s is based on a 3Dfx chipset and has limited texturing capabilities " "under Direct3D.", ptInfoDev->szName);
 					break;
 				}
+				else if (tId.dwVendorId == 4098)
+				{
+					if (tId.dwDeviceId == 18261)
+					{
+						FogErrorManagerLog("\t\t%s is based on the Ati Rage II+ chipset and has graphic corruption problems " "running Diablo II under Direct3D.", ptInfoDev->szName);
+						break;
+					}
+				}
 				dwVendor = tId.dwVendorId;
 				dwDevice = tId.dwDeviceId;
 				ptInfoDev->dwVendorId = dwVendor;

@@ -21,6 +21,11 @@ void __stdcall ScaleDrawSpriteRows(DWORD dwCelContext, DWORD dwX, DWORD dwY, DWO
 		gpfnGraphics->field_8c(dwCelContext, dwX, dwY, dwFromBottom, dwRows, dwMode);
 }
 
+void __stdcall ScaleDrawSpriteClipped(DWORD dwCelContext, DWORD dwX, DWORD dwY, DWORD dwClipRect, DWORD dwMode)
+{
+	gpfnGraphics->field_98(dwCelContext, dwX, dwY, dwClipRect, dwMode);
+}
+
 void __stdcall ScaleDrawSpriteShadow(DWORD dwCelContext, int nX, DWORD dwY)
 {
 	gpfnGraphics->field_90(dwCelContext, nX + 2, dwY);
@@ -33,5 +38,5 @@ DWORD __stdcall WindowDrawCelOutline(DWORD dwCelContext, DWORD dwX, DWORD dwY, D
 
 DWORD __stdcall WindowWarpBlock(DWORD dwX, DWORD dwY)
 {
-	return gpfnGraphics->field_cc(dwX, dwY);
+	return gpfnGraphics->field_d0(dwX, dwY);
 }

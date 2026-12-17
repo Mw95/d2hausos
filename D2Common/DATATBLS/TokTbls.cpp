@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DATATBLS\\TokTbls.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DATATBLS\\TokTbls.cpp"
 #include "../D2Common.h"
 #include "D2Common.imports.h"
 #include "D2Macros.h"
@@ -20,15 +20,29 @@ static PTTOKENTXT sgptComponentTokenStats;
 static TOKENDATATBLDESC sgtObjectTokenDataTblDesc;
 static TOKENDATATBLDESC sgtPlayerTokenDataTblDesc;
 
-void __stdcall TokTblsGetFrameData(BYTE *pBase, int nFrame, void **ppDataPtr, DWORD *pdwRate, DWORD *pdwField08, DWORD *pdwClass)
+void __stdcall TokTblsGetFrameData(BYTE *pBase, int nFrame, int nOldFrame, void **ppDataPtr, DWORD *pdwRate, DWORD *pdwField08, DWORD *pdwClass)
 {
 	PTANIMFRAMEREC ptRec;
+	int nLast;
+	int i;
 
-	ptRec = (PTANIMFRAMEREC)(pBase + (nFrame >> 8) * sizeof(ANIMFRAMEREC));
+	nLast = nFrame >> 8;
+	ptRec = (PTANIMFRAMEREC)pBase + nLast;
 	*ppDataPtr = ptRec->pDataPtr;
 	*pdwRate = ptRec->dwRate;
 	*pdwField08 = ptRec->field_08;
-	*pdwClass = ptRec->dwClass;
+	if (nFrame == nOldFrame)
+	{
+		*pdwClass = ptRec->dwClass;
+		return;
+	}
+	*pdwClass = 0;
+	i = (nOldFrame >> 8) + 1;
+	for (ptRec = (PTANIMFRAMEREC)pBase + i; i <= nLast; i++, ptRec++)
+	{
+		if (ptRec->dwClass)
+			*pdwClass = ptRec->dwClass;
+	}
 }
 
 void __stdcall TokTblsGetFrameClass(BYTE *pBase, int nFrame, DWORD *pdwClass)

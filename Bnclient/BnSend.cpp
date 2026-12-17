@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2BNClient\\BnSend.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2BNClient\\BnSend.cpp"
 #include "Bnclient.h"
 #include "D2Macros.h"
 #include "FogImports.h"
@@ -250,7 +250,7 @@ int __fastcall BnSendVersionResult(DWORD dwFirst, DWORD dwSecond, const char *ps
 	tMessage.dwFirst = dwFirst;
 	tMessage.dwSecond = dwSecond;
 	StormSStrCopy(tMessage.szText, pszText, sizeof(tMessage.szText));
-	FogErrorManagerLog("%x %x, %d %d, %d %s\n", BN_PLATFORM, BN_PRODUCT, BN_VERSION, dwFirst, dwSecond, pszText);
+	FogErrorManagerLog("%x %x, %d %d, %d %s\n", tMessage.dwPlatform, tMessage.dwProduct, tMessage.field_08, tMessage.dwFirst, tMessage.dwSecond, tMessage.szText);
 	return BnConnectSend(7, &tMessage, strlen(tMessage.szText) + 1 + offsetof(BNMSG07, szText)) != 0;
 }
 
@@ -297,7 +297,7 @@ BOOL __fastcall BnSendVersion(void)
 void __fastcall BnSendStoreRealmList(const BYTE *pbData, DWORD dwLength)
 {
 	BnSendFreeRealmList();
-#line 346
+#line 354
 	sgpbRealmList = (BYTE *)D2ALLOC2(dwLength);
 	FogErrorManagerLog("Storing Realm List.\n");
 	memcpy(sgpbRealmList, pbData, dwLength);
@@ -306,9 +306,9 @@ void __fastcall BnSendStoreRealmList(const BYTE *pbData, DWORD dwLength)
 void __fastcall BnSendStoreAdUrl(const BYTE *pbData, DWORD dwLength)
 {
 	if (sgpbAdUrl)
-#line 379
+#line 387
 		StormSMemFree(sgpbAdUrl, D2_THIS_FILE, __LINE__, 0);
-#line 380
+#line 388
 	sgpbAdUrl = (BYTE *)StormSMemAlloc(dwLength, D2_THIS_FILE, __LINE__, 0);
 	memcpy(sgpbAdUrl, pbData, dwLength);
 }
@@ -332,7 +332,7 @@ void __fastcall BnSendFreeRealmList(void)
 	if (sgpbRealmList)
 	{
 		FogErrorManagerLog("Freeing Realm List.\n");
-#line 395
+#line 403
 		D2FREE2(sgpbRealmList);
 	}
 	sgpbRealmList = NULL;
@@ -364,7 +364,7 @@ BYTE *__fastcall BnSendRequestRealmList(const char *pszText)
 void __fastcall BnSendStoreChannelList(const BYTE *pbData, DWORD dwLength)
 {
 	BnSendFreeChannelList();
-#line 451
+#line 459
 	sgpb0B = (BYTE *)D2ALLOC2(dwLength);
 	memcpy(sgpb0B, pbData, dwLength);
 }
@@ -373,24 +373,26 @@ void __fastcall BnSendFreeChannelList(void)
 {
 	if (sgpb0B)
 	{
-#line 460
+#line 468
 		D2FREE2(sgpb0B);
 	}
 	sgpb0B = NULL;
 }
 
-BYTE *__fastcall BnSendRequestChannelList(void)
+BYTE *__fastcall BnSendRequestChannelList(BOOL fClassic)
 {
-	DWORD dwProduct;
+	DWORD dwFlags;
 
-	dwProduct = BN_PRODUCT;
+	dwFlags = 0;
+	if (BnIsExpansion() && !fClassic)
+		dwFlags |= 1;
 	BnConnectClearMessage(11);
-	BnConnectSend(11, &dwProduct, sizeof(dwProduct));
+	BnConnectSend(11, &dwFlags, sizeof(dwFlags));
 	BnConnectWaitMessage(11);
 	return sgpb0B;
 }
 
-BOOL __fastcall BnSendJoinChannel(const char *pszChannel, BOOL fForced)
+BOOL __fastcall BnSendJoinChannel(const char *pszChannel, BOOL fForced, BOOL fClassic)
 {
 	BNMSG0C tMessage;
 	int i;
@@ -405,6 +407,8 @@ BOOL __fastcall BnSendJoinChannel(const char *pszChannel, BOOL fForced)
 	else
 	{
 		tMessage.dwFlags = 1;
+		if (BnIsExpansion() && !fClassic)
+			tMessage.dwFlags |= 4;
 		StormSStrCopy(tMessage.szChannel, "Diablo II", sizeof(tMessage.szChannel));
 	}
 	BnConnectSend(12, &tMessage, strlen(tMessage.szChannel) + 1 + offsetof(BNMSG0C, szChannel));
@@ -479,9 +483,9 @@ BOOL __fastcall BnSendForAdvertisement(const char *pszFile, const char *pszText)
 {
 	BNMSG21 tMessage;
 
-	tMessage.dwLast = gdwLastAdId;
 	tMessage.dwPlatform = BN_PLATFORM;
 	tMessage.dwProduct = BN_PRODUCT;
+	tMessage.dwLast = gdwLastAdId;
 	tMessage.szTexts[0] = 0;
 	tMessage.szTexts[1] = 0;
 	BnConnectSend(33, &tMessage, offsetof(BNMSG21, szTexts) + 2);
@@ -529,7 +533,7 @@ BOOL __fastcall BnSendGetCreateGameResult(DWORD *pdwResult)
 void __fastcall BnSendStoreGameList(const BYTE *pbData, DWORD dwLength)
 {
 	BnSendFreeGameList();
-#line 730
+#line 750
 	sgpb09 = (BYTE *)D2ALLOC2(dwLength);
 	memcpy(sgpb09, pbData, dwLength);
 }
@@ -538,7 +542,7 @@ void __fastcall BnSendFreeGameList(void)
 {
 	if (sgpb09)
 	{
-#line 798
+#line 818
 		D2FREE2(sgpb09);
 	}
 	sgpb09 = NULL;
@@ -587,7 +591,7 @@ void __fastcall BnSendFreeRealmLogon(void)
 {
 	if (sgptReply35)
 	{
-#line 870
+#line 890
 		D2FREE2(sgptReply35);
 	}
 	sgptReply35 = NULL;
@@ -596,7 +600,7 @@ void __fastcall BnSendFreeRealmLogon(void)
 void __fastcall BnSendStoreRealmLogon(const BYTE *pbData, DWORD dwLength)
 {
 	BnSendFreeRealmLogon();
-#line 879
+#line 899
 	sgptReply35 = (BNREPLY35 *)D2ALLOC2(dwLength + sizeof(DWORD));
 	sgptReply35->dwLength = dwLength;
 	memcpy(sgptReply35->abData, pbData, dwLength);
@@ -633,7 +637,7 @@ void __fastcall BnSendFreeCharacterList(void)
 {
 	if (sgpb37)
 	{
-#line 962
+#line 982
 		D2FREE2(sgpb37);
 	}
 	sgpb37 = NULL;
@@ -642,7 +646,7 @@ void __fastcall BnSendFreeCharacterList(void)
 void __fastcall BnSendStoreCharacterList(const BYTE *pbData, DWORD dwLength)
 {
 	BnSendFreeCharacterList();
-#line 976
+#line 996
 	sgpb37 = (BYTE *)D2ALLOC2(dwLength);
 	memcpy(sgpb37, pbData, dwLength);
 }
@@ -746,7 +750,7 @@ int __fastcall BnSendWriteUserData(const char *pszSubject, DWORD dwCount, const 
 		dwSize += StormSStrLen(ppszKeys[i]) + 1;
 		dwSize += StormSStrLen(ppszValues[i]) + 1;
 	}
-#line 1139
+#line 1159
 	ptMessage = (BNMSG27 *)D2ALLOC2(dwSize + offsetof(BNMSG27, szTexts));
 	ptMessage->dwOne = 1;
 	ptMessage->dwCount = dwCount;
@@ -758,7 +762,7 @@ int __fastcall BnSendWriteUserData(const char *pszSubject, DWORD dwCount, const 
 		pszText += StormSStrCopy(pszText, ppszValues[i], 2147483647) + 1;
 	BnConnectClearMessage(39);
 	nSent = BnConnectSend(39, ptMessage, pszText - (char *)ptMessage);
-#line 1164
+#line 1184
 	D2FREE2(ptMessage);
 	return nSent;
 }
@@ -767,10 +771,10 @@ void __fastcall BnSendStoreUserData(const BYTE *pbData, DWORD dwLength)
 {
 	if (sgpb26)
 	{
-#line 1176
+#line 1196
 		D2FREE2(sgpb26);
 	}
-#line 1177
+#line 1197
 	sgpb26 = (BYTE *)D2ALLOC2(dwLength);
 	memcpy(sgpb26, pbData, dwLength);
 }
@@ -786,7 +790,7 @@ BOOL __fastcall BnSendReadUserData(const char *pszSubject, DWORD dwCount, DWORD 
 	dwSize = StormSStrLen(pszSubject) + 1;
 	for (i = 0; i < dwCount; i++)
 		dwSize += StormSStrLen(ppszKeys[i]) + 1;
-#line 1202
+#line 1222
 	ptMessage = (BNMSG26 *)D2ALLOC2(dwSize + offsetof(BNMSG26, szTexts));
 	ptMessage->dwOne = 1;
 	ptMessage->dwCount = dwCount;
@@ -797,7 +801,7 @@ BOOL __fastcall BnSendReadUserData(const char *pszSubject, DWORD dwCount, DWORD 
 		pszText += StormSStrCopy(pszText, ppszKeys[i], 2147483647) + 1;
 	BnConnectClearMessage(38);
 	nSent = BnConnectSend(38, ptMessage, pszText - (char *)ptMessage);
-#line 1225
+#line 1245
 	D2FREE2(ptMessage);
 	return nSent != 0;
 }

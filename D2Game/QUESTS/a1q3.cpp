@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\QUESTS\\a1q3.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\a1q3.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../ITEMS/Items.h"
@@ -44,14 +44,14 @@ static QUESTNPCTABLE sgtA1Q3Npcs[6] =
 		{ 265, 160, { 0, 0 }, 2 }, { 148, 161, { 0, 0 }, 2 }, { 147, 164, { 0, 0 }, 2 } }, 6 },
 	{ { { 150, 162, { 0, 0 }, 2 }, { 155, 165, { 0, 0 }, 2 }, { 265, 160, { 0, 0 }, 2 },
 		{ 148, 161, { 0, 0 }, 2 }, { 147, 164, { 0, 0 }, 2 } }, 5 },
-	{ { { 410, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
 };
 
 static int sgnA1Q3NpcTable[6] = { -1, 0, 1, 2, 3, 4 };
 
 BOOL __fastcall A1Q3SendStatus(GAME *ptGame, UNIT *hUnit, void *pArg);
 BOOL __fastcall A1Q3UpdatePlayer(GAME *ptGame, UNIT *hUnit, void *pArg);
-BYTE __fastcall A1Q3Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord);
+BYTE __fastcall A1Q3Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused);
 void __fastcall A1Q3PartyHasItem(GAME *ptGame, UNIT *hUnit, void *pArg);
 BYTE __fastcall A1Q3StatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus);
 void __fastcall A1Q3Activate(QUEST *pQuest, QUESTPARAM *pqParam);
@@ -136,7 +136,7 @@ int __fastcall A1Q3OperateObject(OBJOPERATE *pObjectParam  )
 		return 0;
 	}
 	pObjectParam->hObject->dwDropItemCode = A1Q3_CODE_ITEM;
-	if (!ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 2, &nLevel, NULL, 57, FALSE))
+	if (!ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 2, &nLevel, NULL, 91, FALSE))
 		return 0;
 	D2CommonUnitSetMode(pObjectParam->hObject, 2);
 	pQuestRecord = (A1Q3RECORD *)pQuest->pQuestRecord;
@@ -192,7 +192,7 @@ BOOL __fastcall A1Q3UpdatePlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-BYTE __fastcall A1Q3Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer  , void *pPlayerRecord)
+BYTE __fastcall A1Q3Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer  , void *pPlayerRecord, DWORD dwUnused)
 {
 	if (nNpcClass == 154)
 	{
@@ -505,7 +505,7 @@ void __fastcall A1Q3ItemAcquired(QUEST *pQuest  , QUESTPARAM *pqParam )
 	if (!D2CommonStepTestGridBit(pRecord, 3, 6))
 	{
 		D2CommonQuestRecordSetBit(pRecord, 3, 6);
-		SUnitSetEvent(pqParam->hPlayer, 34, pqParam->hPlayer);
+		SUnitSetEvent(pqParam->hPlayer, 35, pqParam->hPlayer);
 	}
 	pQuest->bStatusFlags = 0;
 	QuestsSetStatus(pQuest, 2, NULL, A1Q3SendStatus, TRUE);

@@ -1,5 +1,6 @@
 LIBRARY Storm
 EXPORTS
+    StormOrdinal571@8 @571 NONAME
     StormOrdinal403@16 @403 NONAME
     StormOrdinal401@16 @401 NONAME
     StormOrdinal481@16 @481 NONAME

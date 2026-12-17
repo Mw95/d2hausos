@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Game\\Ai\\AiTatics.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\Ai\\AiTatics.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Event.h"
@@ -60,7 +60,7 @@ BOOL __fastcall AiUseSkill(GAME *ptGame, UNIT *hUnit, int nSkill, UNIT *hTarget,
 	MONMODECHANGE tReq;
 
 	MonsterModeInit(hUnit, MONMODE_SEQUENCE, &tReq);
-	D2CommonUnitSetSkillThirdCached(hUnit, D2CommonSkillsFindByKey(hUnit, nSkill));
+	D2CommonUnitSetSkillThirdCached(hUnit, D2CommonSkillsFindByKey(hUnit, nSkill, -1));
 	D2CommonPathSetStopDistance(hUnit->ptPath, 1);
 	tReq.hTarget = hTarget;
 	tReq.nX = nX;
@@ -74,7 +74,7 @@ BOOL __fastcall AiUseSkillInMode(GAME *ptGame, UNIT *hUnit, int eMode, int nSkil
 	MONMODECHANGE tStand;
 
 	MonsterModeInit(hUnit, eMode, &tReq);
-	D2CommonUnitSetSkillThirdCached(hUnit, D2CommonSkillsFindByKey(hUnit, nSkill));
+	D2CommonUnitSetSkillThirdCached(hUnit, D2CommonSkillsFindByKey(hUnit, nSkill, -1));
 	hUnit->dwFlags0 |= 64;
 	D2CommonPathSetStopDistance(hUnit->ptPath, 1);
 	tReq.hTarget = hTarget;
@@ -133,7 +133,7 @@ DWORD __fastcall AiThinkWithin(GAME *ptGame, UNIT *hUnit, int nDelay)
 void __fastcall AiSetVelocity(UNIT *hUnit, int nMode, int nVel  , BYTE bArg)
 {
 #line 255
-	D2ASSERT((nVel >= -120) && (nVel <= 120));
+	D2ASSERT((nVel >= -126) && (nVel <= 126));
 	if (nMode == 1)
 		nMode = 7;
 	MonsterModeSetOverride((MONMODEDATA *)((MONSTERDATA *)hUnit->uTypeData)->ptModeData, nMode, nVel, bArg);
@@ -194,6 +194,16 @@ BOOL __fastcall AiMove(GAME *ptGame  , UNIT *hUnit, UNIT *hTarget, int eMode, in
 	return eMode;
 }
 
+BOOL __fastcall AiWalkToTargetPlain(GAME *ptGame, UNIT *hUnit, UNIT *hTarget)
+{
+	return AiMove(ptGame, hUnit, hTarget, MONMODE_WALK, 0, 0, 1, 0);
+}
+
+BOOL __fastcall AiRunToTargetFlags(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD fFlags)
+{
+	return AiMove(ptGame, hUnit, hTarget, MONMODE_RUN, 0, 0, 1, fFlags);
+}
+
 BOOL __fastcall AiRunToTarget(GAME *ptGame, UNIT *hUnit, UNIT *hTarget)
 {
 	return AiMove(ptGame, hUnit, hTarget, MONMODE_RUN, 0, 0, 1, 0);
@@ -213,6 +223,16 @@ BOOL __fastcall AiWalkToPoint(GAME *ptGame, UNIT *hUnit, int nX, int nY)
 BOOL __fastcall AiRunToPoint(GAME *ptGame, UNIT *hUnit, int nX, int nY)
 {
 	return AiMove(ptGame, hUnit, NULL, MONMODE_RUN, nX, nY, 1, 0);
+}
+
+BOOL __fastcall AiWalkToPointDelete(GAME *ptGame, UNIT *hUnit, int nX, int nY)
+{
+	return AiMove(ptGame, hUnit, NULL, MONMODE_WALK, nX, nY, 1, AIMOVE_EVENTDELETE);
+}
+
+BOOL __fastcall AiRunToPointDelete(GAME *ptGame, UNIT *hUnit, int nX, int nY)
+{
+	return AiMove(ptGame, hUnit, NULL, MONMODE_RUN, nX, nY, 1, AIMOVE_EVENTDELETE);
 }
 
 BOOL __fastcall AiWalkToPointZeroStop(GAME *ptGame, UNIT *hUnit, int nX, int nY)
@@ -300,6 +320,43 @@ BOOL __fastcall AiRunAway(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, BYTE dwDist,
 }
 
 BOOL __fastcall AiStepAside(GAME *ptGame, UNIT *hUnit, BYTE bRange)
+{
+	D2SEED *ptSeed;
+	int nX;
+	int nY;
+	int nDX;
+	int nDY;
+	int nRange;
+
+	nX = (int)D2CommonUnitGetX(hUnit);
+	nY = (int)D2CommonUnitGetY(hUnit);
+	ptSeed = &hUnit->tSeed;
+	if (D2CommonSeedNext(ptSeed) & 1)
+	{
+		nDX = bRange;
+		nRange = bRange;
+		if (nRange)
+			nDY = (int)D2CommonSeedRand(ptSeed, nRange);
+		else
+			nDY = 0;
+	}
+	else
+	{
+		nRange = bRange;
+		nDY = nRange;
+		if (nRange)
+			nDX = (int)D2CommonSeedRand(ptSeed, nRange);
+		else
+			nDX = 0;
+	}
+	if (D2CommonSeedNext(ptSeed) & 1)
+		nDX = -nDX;
+	if (D2CommonSeedNext(ptSeed) & 1)
+		nDY = -nDY;
+	return AiMove(ptGame, hUnit, NULL, MONMODE_WALK, nX + nDX, nY + nDY, 1, 0);
+}
+
+BOOL __fastcall AiStepAsideOther(GAME *ptGame, UNIT *hUnit, UNIT *hOther, BYTE bRange)
 {
 	D2SEED *ptSeed;
 	int nX;
@@ -432,12 +489,12 @@ void __fastcall AiUseMonCurseCast(GAME *ptGame, UNIT *hUnit, int eMode, UNIT *hT
 		return;
 	if (nCurseLevel <= 0)
 		nCurseLevel = 1;
-	if (nCurse > 6)
+	if (nCurse > 8)
 		return;
 	D2CommonUnitSetTarget(hUnit, hTarget);
 	SkillsSetLevel(hUnit, SKILL_MONCURSECAST, (DWORD)(WORD)nCurse << 16 | (WORD)nCurseLevel, 0);
 	MonsterModeInit(hUnit, eMode, &tReq);
-	D2CommonUnitSetSkillThirdCached(hUnit, D2CommonSkillsFindByKey(hUnit, 212));
+	D2CommonUnitSetSkillThirdCached(hUnit, D2CommonSkillsFindByKey(hUnit, 212, -1));
 	hUnit->dwFlags0 |= 64;
 	D2CommonPathSetStopDistance(hUnit->ptPath, 1);
 	tReq.hTarget = hTarget;
@@ -574,6 +631,83 @@ BOOL __fastcall AiMoveToDistance(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int e
 BOOL __fastcall AiWalkToDistance(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nMax, int nDist)
 {
 	return AiMoveToDistance(ptGame, hUnit, hTarget, 2, nMax, nDist);
+}
+
+BOOL __fastcall AiWalkToTargetPart(GAME *ptGame, UNIT *hUnit, void *hArg, UNIT *hTarget, int nDist)
+{
+	MONMODECHANGE tReq;
+	int nLength;
+	int nTargetX;
+	int nTargetY;
+	int nDX;
+	int nDY;
+
+	nLength = (int)D2CommonUnitGetProximityMetricRaw((DWORD)hUnit, (DWORD)hTarget);
+	nTargetX = (int)D2CommonUnitGetX(hTarget);
+	nTargetY = (int)D2CommonUnitGetY(hTarget);
+	if (nLength)
+	{
+		nDX = ((int)D2CommonUnitGetX(hUnit) - nTargetX) * nDist / nLength;
+		nDY = ((int)D2CommonUnitGetY(hUnit) - nTargetY) * nDist / nLength;
+		MonsterModeInit(hUnit, MONMODE_WALK, &tReq);
+		tReq.nX = nTargetX + nDX;
+		tReq.nY = nTargetY + nDY;
+		return MonsterModeSet(ptGame, &tReq, TRUE);
+	}
+	return FALSE;
+}
+
+UNIT *__fastcall AiGetHostileAttacker(GAME *ptGame, UNIT *hUnit)
+{
+	UNIT *hAttacker;
+
+	hAttacker = SUnitGetLastAttacker(ptGame, hUnit);
+	if (!hAttacker)
+		return NULL;
+	switch (hAttacker->eType)
+	{
+	case UNIT_PLAYER:
+		if (!hAttacker->dwMode || hAttacker->dwMode == 17)
+			return NULL;
+		return hAttacker;
+	case UNIT_MONSTER:
+		if (!hAttacker->dwMode || hAttacker->dwMode == MONMODE_DEAD)
+			return NULL;
+		return SUnitIsHostile(ptGame, hUnit, hAttacker) ? hAttacker : NULL;
+	}
+	return NULL;
+}
+
+void __fastcall AiUseSkillNearby(UNIT *hUnit, int nRange, int nSkill, int eMode)
+{
+	D2SEED *ptSeed;
+	int nX;
+	int nY;
+	GAME *ptGame;
+	MONMODECHANGE tReq;
+	MONMODECHANGE tStand;
+
+	ptSeed = &hUnit->tSeed;
+	nX = (int)D2CommonSeedRand(ptSeed, nRange * 2) - nRange + (int)D2CommonUnitGetX(hUnit);
+	nY = (int)D2CommonSeedRand(ptSeed, nRange * 2) - nRange + (int)D2CommonUnitGetY(hUnit);
+	ptGame = SUnitGetGame(hUnit);
+	MonsterModeInit(hUnit, eMode, &tReq);
+	D2CommonUnitSetSkillThirdCachedRaw((DWORD)hUnit, D2CommonSkillsFindByKey(hUnit, nSkill, -1));
+	hUnit->dwFlags0 |= 64;
+	D2CommonPathSetStopDistance(hUnit->ptPath, 1);
+	tReq.hTarget = NULL;
+	tReq.nX = nX;
+	tReq.nY = nY;
+	if (MonsterModeSet(ptGame, &tReq, FALSE))
+		return;
+	if (hUnit->dwMode != MONMODE_NEUTRAL)
+	{
+		MonsterModeInit(hUnit, MONMODE_NEUTRAL, &tStand);
+		tStand.hTarget = hUnit;
+		MonsterModeSet(ptGame, &tStand, TRUE);
+	}
+	EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI);
+	EventAdd(ptGame, hUnit, EVENT_RUN_AI, ptGame->nFrame + 10);
 }
 
 extern BYTE __fastcall AiGetTargetFacing(UNIT *hUnit);

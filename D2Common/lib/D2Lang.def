@@ -3,11 +3,13 @@ EXPORTS
     ?strncpy@Unicode@@SIPAU1@PAU1@PBU1@H@Z
     @D2LangOrdinal10003@4 @10003 NONAME
     D2LangOrdinal10013@8 @10013 NONAME
+    D2LangOrdinal10007 @10007 NONAME
     @D2LangOrdinal10004@4 @10004 NONAME
     ??0Unicode@@QAE@G@Z DATA
     ??4Unicode@@QAEAAU0@ABU0@@Z DATA
     ??BUnicode@@QBEGXZ DATA
     ??_FUnicode@@QAEXXZ DATA
+    ?Personalize@Unicode@@SIXPAU1@PBU1@1HW4ELANGUAGE@@@Z DATA
     ?_toLowerTable@Unicode@@0PAGA DATA
     ?_toUpperTable@Unicode@@0PAGA DATA
     ?compare@Unicode@@QBEHU1@@Z DATA
@@ -33,7 +35,7 @@ EXPORTS
     ?strncat@Unicode@@SIPAU1@PAU1@PBU1@H@Z DATA
     ?strncoll@Unicode@@SIHPBU1@0H@Z DATA
     ?strnicmp@Unicode@@SIHPBU1@0I@Z DATA
-    ?strstr@Unicode@@SIPBU1@PBU1@0@Z DATA
+    ?strstr@Unicode@@SIPAU1@PBU1@0@Z DATA
     ?strstri@Unicode@@SIPBU1@PBU1@0@Z DATA
     ?sys2Unicode@Unicode@@SIPAU1@PAU1@PBDH@Z DATA
     ?sysWidth@Unicode@@SIKPBU1@H@Z DATA

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DRLG\\OutRoom.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DRLG\\OutRoom.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
@@ -74,6 +74,9 @@ void __fastcall OutRoomBuildTilesA(ROOM *ptRoom)
 	case 16:
 		dwFloor = 256;
 		break;
+	case 21:
+		dwFloor = 1179648;
+		break;
 	case 22:
 		dwFloor = 1048576;
 		break;
@@ -83,12 +86,15 @@ void __fastcall OutRoomBuildTilesA(ROOM *ptRoom)
 	case 28:
 		dwFloor = 23068672;
 		break;
+	case 31:
+		dwFloor = ptLevel->nLevelId == 117 ? 6291456 : 0;
+		break;
 	}
 	for (nY = 0; nY < nSizeY; nY++)
 	{
 		for (nX = 0; nX < nSizeX; nX++)
 		{
-			if (!(DrlgGridGet(&ptInfo->tFloors, nX, nY) & 66125568))
+			if (!(DrlgGridGet(&ptInfo->tFloors, nX, nY) & 66125696))
 				DrlgGridApply(&ptInfo->tFloors, nX, nY, (int)dwFloor, 0);
 		}
 	}
@@ -134,7 +140,7 @@ void __fastcall OutRoomFreeInfo(ROOM *ptRoom)
 		DrlgGridFree(pPool, &ptInfo->tFloors);
 		DrlgGridFree(pPool, &ptInfo->tPaths);
 		DrlgVerFreeRing(pPool, &ptInfo->field_50);
-#line 171
+#line 173
 		D2FREEPOOL(pPool, ptInfo);
 		ptRoom->field_20.ptOutdoor = NULL;
 	}
@@ -162,7 +168,7 @@ void __fastcall OutRoomNewInfo(ROOM *ptRoom)
 	OUTROOMINFO *ptInfo;
 	DWORD i;
 
-#line 195
+#line 197
 	ptInfo = (OUTROOMINFO *)D2ALLOCPOOL(ptRoom->ptLevel->ptAct->pMemPool, sizeof(OUTROOMINFO));
 	for (i = 0; i < sizeof(OUTROOMINFO) / sizeof(DWORD); i++)
 		((DWORD *)ptInfo)[i] = 0;
@@ -194,37 +200,4 @@ void __fastcall OutRoomBuildTilesB(ROOM *ptRoom)
 DWORD __fastcall OutRoomGetCellFlagBit(ROOM *ptRoom)
 {
 	return ptRoom->field_20.ptOutdoor->nCellFlags & 128;
-}
-
-static __inline void sFindTownEdge(DRLGLEVEL *ptLevel, int nX, int *pnX, int *pnY)
-{
-	OUTDOORINFO *pOutdoor;
-	int nY;
-	int nDef;
-	DWORD nFile;
-
-	pOutdoor = ptLevel->field_38.pOutdoor;
-	for (nY = 1; nY < pOutdoor->tCellRect.nSizeTileX - 1; nY++)
-	{
-		nDef = DrlgGridGet(&pOutdoor->tDefGrid, nX, nY);
-		nFile = ((DWORD)DrlgGridGet(&pOutdoor->tCellFlagGrid, nX, nY) >> 16) & 15;
-		if (nDef == 28 && nFile == 1)
-		{
-			*pnX = nX;
-			*pnY = nY;
-			return;
-		}
-	}
-	*pnX = -1;
-	*pnY = -1;
-}
-
-void __fastcall OutRoomFindTownEdge(DRLGLEVEL *ptLevel, int *pnX, int *pnY)
-{
-	sFindTownEdge(ptLevel, ptLevel->field_38.pOutdoor->tCellRect.nSizeTileX / 2 - 1, pnX, pnY);
-}
-
-void __fastcall OutRoomFindTownEdgeRight(DRLGLEVEL *ptLevel, int *pnX, int *pnY)
-{
-	sFindTownEdge(ptLevel, ptLevel->field_38.pOutdoor->tCellRect.nSizeTileX - 2, pnX, pnY);
 }

@@ -281,6 +281,13 @@ BOOL __fastcall D2MCPOnDeleteCharacterReply(BYTE *pbMsg, DWORD dwLength)
 	return TRUE;
 }
 
+BOOL __fastcall D2MCPOnUpgradeCharacterReply(BYTE *pbMsg, DWORD dwLength)
+{
+	D2MCPSetStatus(((D2MCPREPLYSTATUS *)pbMsg)->dwStatus);
+	D2MCPSetUpgradeCharacterReply(TRUE);
+	return TRUE;
+}
+
 BOOL __fastcall D2MCPOnStatusReplyFirst(BYTE *pbMsg, DWORD dwLength)
 {
 	D2MCPSetStatus(((D2MCPREPLYSTATUS *)pbMsg)->dwStatus);
@@ -347,6 +354,7 @@ BOOL __fastcall D2MCPOnAddressReply(BYTE *pbMsg, DWORD dwLength)
 BOOL __fastcall D2MCPOnLadderChunk(BYTE *pbMsg, DWORD dwLength)
 {
 	D2MCPREPLY11 *ptReply = (D2MCPREPLY11 *)pbMsg;
+	BYTE bId;
 	WORD wTotal;
 	WORD wChunk;
 	WORD wOffset;
@@ -358,12 +366,13 @@ BOOL __fastcall D2MCPOnLadderChunk(BYTE *pbMsg, DWORD dwLength)
 
 	if (dwLength < 8)
 		return FALSE;
+	bId = ptReply->field_01;
 	wTotal = ptReply->wTotal;
 	wChunk = ptReply->wLength;
 	wOffset = ptReply->wOffset;
 	if (!wTotal && !wChunk && !wOffset)
 	{
-		sgtLadder.pfnLadder(0, 0, 0, NULL);
+		sgtLadder.pfnLadder(0, 0, 0, 0, NULL);
 		sgnLadderTotal = 0;
 		sgnLadderReceived = 0;
 		return TRUE;
@@ -397,7 +406,7 @@ BOOL __fastcall D2MCPOnLadderChunk(BYTE *pbMsg, DWORD dwLength)
 		if (nCount < 0 || nSize < 0 || nCount > 256 || nSize > 16 || nBlock > sgnLadderTotal || nType > 2000)
 			break;
 		if (sgtLadder.pfnLadder)
-			sgtLadder.pfnLadder(nType, nCount, nSize, pbData);
+			sgtLadder.pfnLadder(nType, nCount, nSize, bId, pbData);
 		pbData += nBlock;
 		sgnLadderTotal -= (WORD)nBlock;
 	} while (sgnLadderTotal > 0);
@@ -455,6 +464,7 @@ static D2MCPRECV sgapfnPollHandlers[D2MCP_NUM_MESSAGES] =
 	NULL,
 	NULL,
 	D2MCPOnCharacterData,
+	D2MCPOnUpgradeCharacterReply,
 };
 
 static D2MCPRECV sgapfnSocketHandlers[D2MCP_NUM_MESSAGES] =
@@ -463,7 +473,7 @@ static D2MCPRECV sgapfnSocketHandlers[D2MCP_NUM_MESSAGES] =
 	D2MCPOnHandshakeReply,
 	NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
 	NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
-	NULL, NULL, NULL, NULL, NULL,
+	NULL, NULL, NULL, NULL, NULL, NULL,
 };
 
 BOOL __fastcall D2MCPDispatchPoll(BYTE *pbMsg, DWORD dwLength)

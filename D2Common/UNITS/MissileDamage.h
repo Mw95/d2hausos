@@ -1,0 +1,30 @@
+struct MISSILEDAMAGE
+{
+	DWORD dwFlags;
+	int nMinDamage;
+	int nMaxDamage;
+	int nFireMin;
+	int nFireMax;
+	int nFireLength;
+	int nLightMin;
+	int nLightMax;
+	int nMagicMin;
+	int nMagicMax;
+	int nColdMin;
+	int nColdMax;
+	int nColdLength;
+	int nPoisonMin;
+	int nPoisonMax;
+	int nPoisonLength;
+	int nLifeMin;
+	int nLifeMax;
+	int nManaMin;
+	int nManaMax;
+	int nStaminaMin;
+	int nStaminaMax;
+	int nStunLength;
+	int nBurnMin;
+	int nBurnMax;
+	int nBurnLength;
+};
+typedef struct MISSILEDAMAGE MISSILEDAMAGE, *PTMISSILEDAMAGE;

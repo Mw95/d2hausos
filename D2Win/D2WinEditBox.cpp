@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Win\\Src\\D2WinEditBox.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Win\\Src\\D2WinEditBox.cpp"
 #include "D2Win.h"
 #include "D2Macros.h"
 
@@ -31,7 +31,7 @@ static BOOL __stdcall D2WinEditBoxMouseUp(_PARAMS *ptMsg);
 static BOOL __fastcall D2WinEditBoxSetCaretFromPoint(_PARAMS *ptMsg, int nX, int nY);
 static BOOL __stdcall D2WinEditBoxMouseDownMultiLine(_PARAMS *ptMsg);
 static void __fastcall D2WinEditBoxUpdateView(D2WINEDITBOX *ptEditData);
-typedef int D2WinEditBoxPadA00; typedef int D2WinEditBoxPadA01; typedef int D2WinEditBoxPadA02; typedef int D2WinEditBoxPadA03; typedef int D2WinEditBoxPadA04; typedef int D2WinEditBoxPadA05; typedef int D2WinEditBoxPadA06; typedef int D2WinEditBoxPadA07; typedef int D2WinEditBoxPadA08; typedef int D2WinEditBoxPadA09; typedef int D2WinEditBoxPadA10; typedef int D2WinEditBoxPadA11; typedef int D2WinEditBoxPadA12; typedef int D2WinEditBoxPadA13; typedef int D2WinEditBoxPadA14; typedef int D2WinEditBoxPadA15; typedef int D2WinEditBoxPadA16; typedef int D2WinEditBoxPadA17; typedef int D2WinEditBoxPadA18;
+typedef int D2WinEditBoxPadA00; typedef int D2WinEditBoxPadA01; typedef int D2WinEditBoxPadA02; typedef int D2WinEditBoxPadA03; typedef int D2WinEditBoxPadA04; typedef int D2WinEditBoxPadA05; typedef int D2WinEditBoxPadA06; typedef int D2WinEditBoxPadA07; typedef int D2WinEditBoxPadA08; typedef int D2WinEditBoxPadA09; typedef int D2WinEditBoxPadA10; typedef int D2WinEditBoxPadA11; typedef int D2WinEditBoxPadA12; typedef int D2WinEditBoxPadA13; typedef int D2WinEditBoxPadA14; typedef int D2WinEditBoxPadA15; typedef int D2WinEditBoxPadA16; typedef int D2WinEditBoxPadA17; typedef int D2WinEditBoxPadA18; typedef int D2WinEditBoxPadA19; typedef int D2WinEditBoxPadA20; typedef int D2WinEditBoxPadA21; typedef int D2WinEditBoxPadA22; typedef int D2WinEditBoxPadA23;
 extern "C" BOOL WINAPI DllMain(HINSTANCE hInstance, DWORD dwReason, LPVOID lpReserved);
 D2WINEDITBOX * __fastcall D2WinEditBoxCreate(int nX, int nY, int nWidth, int nHeight, int nMarginX, int nMarginY, HCELFILE hCelFile, PFNEDITRETURN pfnReturn, PFNWINMSG pfnCallback, DWORD dwEditFlags, D2WINFONTDESC *ptFont)
 {
@@ -752,7 +752,6 @@ BOOL __fastcall D2WinEditBoxSetStringUTF(D2WINEDITBOX *hChild, const char *pszTe
 	return D2WinEditBoxSetStringUnicode(hChild, (const WORD *)wszText);
 }
 
-#pragma auto_inline(off)
 BOOL __fastcall D2WinEditBoxSetStringUnicode(D2WINEDITBOX *hChild, const WORD *pwszText)
 {
 	D2WINEDITBOX *ptEditData;
@@ -763,18 +762,17 @@ BOOL __fastcall D2WinEditBoxSetStringUnicode(D2WINEDITBOX *hChild, const WORD *p
 	ptEditData = hChild;
 #line 1120
 	D2ASSERT(ptEditData->eType == D2WIN_EDITBOX);
-	nLength = Unicode::strlen(pwszText);
+	nLength = Unicode::strlen((const Unicode *)pwszText);
 	if (nLength)
-		Unicode::strcpy(ptEditData->wszText, pwszText);
+		Unicode::strcpy((Unicode *)ptEditData->wszText, (const Unicode *)pwszText);
 	else
-		ptEditData->wszText[0] = 0;
+		((Unicode *)ptEditData->wszText)[0] = 0;
 	ptEditData->nCaretPos = nLength;
 	D2WinEditBoxUpdateView(ptEditData);
 	if (ptEditData->pfnEditPost)
 		ptEditData->pfnEditPost(0);
 	return TRUE;
 }
-#pragma auto_inline(on)
 
 WORD * __fastcall D2WinEditBoxGetString(D2WINEDITBOX *hChild)
 {

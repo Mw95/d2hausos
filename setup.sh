@@ -24,6 +24,7 @@ SP3_URL=https://github.com/OmniBlade/decomp.me/releases/download/msvcwin9x/$SP3
 SP3_SHA=84f73e718b3671bfd5de3b7764622b07633b572ee826ca3b77602d224c128608
 C2SP3_SHA=a0cc45f83fd0ed009aa4f43df5598105a1049ad9675de0b1089be7cce7d3c153
 CVTRESSP3_SHA=83b602ed8e69e979fc9557f482a4a4c6c9a97b4ad67b879aedeacd2b09e5b20b
+LINKSP3_SHA=9672e578fdfaa43bdb8e9c16071682988665cb90bba2904bf02f6a5576d8ffbc
 IJL11=ijl11.lib
 IJL11_URL=https://raw.githubusercontent.com/seperaGG/d2hausos-tools/45a4e774fd915c280e489db1ea4bbbac18a0e602/intel-ijl-1.1/$IJL11
 IJL11_SHA=ba187eb00a12d0d90593cbcd994686a618ab7839f1599f7ab7d16ddc9c3d16b6
@@ -143,17 +144,25 @@ cp "$W"/sdk99/ddraw_Lib.* "$TC/sdklib1999/ddraw.lib"
 echo "$SHELL32_SHA  $TC/sdklib1999/shell32.lib" | sha256sum -c --quiet
 echo "$DDRAW99_SHA  $TC/sdklib1999/ddraw.lib" | sha256sum -c --quiet
 
-# Visual C++ 6.0 SP3's back end (c2.dll 12.00.8447) and cvtres (5.00.1736), for D2VidTst: binsp3 is a copy of
-# bin with SP3's C2.DLL (cl and c1xx stay RTM) and SP3's CVTRES.EXE.
-echo "unpacking the VC6 SP3 back end and cvtres"
+# Visual C++ 6.0 SP3's back end (c2.dll 12.00.8447), cvtres (5.00.1736) and link (6.00.8447), for Storm, D2VidTst and
+# Diablo II.exe: binsp3 is a copy of bin with SP3's C2.DLL (cl and c1xx stay RTM) and SP3's CVTRES.EXE; binsp3c2 (the
+# sp3c2 toolset) also has SP3's LINK.EXE; linkbinsp3c2 as linkbin.
+echo "unpacking the VC6 SP3 back end, cvtres and link"
 mkdir -p "$W/sp3"
-tar -xzf "$DL/$SP3" -C "$W/sp3" Bin/c2.dll Bin/CVTRES.EXE
+tar -xzf "$DL/$SP3" -C "$W/sp3" Bin/c2.dll Bin/CVTRES.EXE Bin/LINK.EXE
 echo "$C2SP3_SHA  $W/sp3/Bin/c2.dll" | sha256sum -c --quiet
 echo "$CVTRESSP3_SHA  $W/sp3/Bin/CVTRES.EXE" | sha256sum -c --quiet
+echo "$LINKSP3_SHA  $W/sp3/Bin/LINK.EXE" | sha256sum -c --quiet
 cp -r "$TC/bin" "$TC/binsp3"
 rm -f "$TC/binsp3/C2.DLL" "$TC/binsp3/CVTRES.EXE"
 cp "$W/sp3/Bin/c2.dll" "$TC/binsp3/C2.DLL"
 cp "$W/sp3/Bin/CVTRES.EXE" "$TC/binsp3/CVTRES.EXE"
+cp -r "$TC/binsp3" "$TC/binsp3c2"
+rm -f "$TC/binsp3c2/LINK.EXE"
+cp "$W/sp3/Bin/LINK.EXE" "$TC/binsp3c2/LINK.EXE"
+mkdir -p "$TC/linkbinsp3c2"
+for f in LINK.EXE CVTRES.EXE MSPDB60.DLL CL.EXE C1.DLL C1XX.DLL C2.DLL; do cp "$TC/binsp3c2/$f" "$TC/linkbinsp3c2/"; done
+cp "$TC/linkbin/msvcrt.dll" "$TC/linkbinsp3c2/msvcrt.dll"
 rm -rf "$W"
 
 # Intel's IJL 1.1 import library (1999), for D2Win: LINK 6.00-made long-format members, as the original linked.

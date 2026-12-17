@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Launch\\Src\\SaveLoad.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Launch\\Src\\SaveLoad.cpp"
 #include "D2Launch.h"
 #include "SaveHeader.h"
 #include "D2Macros.h"
@@ -21,16 +21,16 @@ void __fastcall SaveLoadNew(const char *pszName, BYTE bClass, BYTE *pbSummary, W
 
 	memset(&sgtSaveHeader, 0, sizeof(sgtSaveHeader));
 	sgtSaveHeader.dwMagic = 0xAA55AA55;
-	sgtSaveHeader.dwVersion = 71;
+	sgtSaveHeader.dwVersion = 87;
 	strcpy(sgtSaveHeader.szName, pszName);
-	sgtSaveHeader.wField1c = 221;
+	sgtSaveHeader.wField1c = 319;
 	sgtSaveHeader.wField1e = 16;
 	sgtSaveHeader.wClass = bClass;
 	sgtSaveHeader.wSize = 130;
 	sgtSaveHeader.wLevel = 1;
 	sgtSaveHeader.dwFlags = wFlags | 1;
 	pb = pbSummary;
-	FogD2QSSocketWriteSevenBitPair(pb, 6);
+	FogD2QSSocketWriteSevenBitPair(pb, 7);
 	pb += 2;
 	memcpy(sgtSaveHeader.abComponentGfx, sgabNewGfx, sizeof(sgtSaveHeader.abComponentGfx));
 	for (i = 0; i < 11; i++)
@@ -84,6 +84,7 @@ void __fastcall SaveLoadDelete(const char *pszFileName, const char *pszRealm)
 	WIN32_FIND_DATAA tFind;
 	char szRealmSave[MAX_PATH];
 	char szSave[MAX_PATH];
+	HANDLE hFind;
 
 #line 221
 	D2ASSERT(*pszFileName != '\0');
@@ -95,11 +96,19 @@ void __fastcall SaveLoadDelete(const char *pszFileName, const char *pszRealm)
 		StormSStrCopy(szSave, szRealmSave, MAX_PATH);
 	}
 	sprintf(szPattern, "%s%s.*", szSave, pszFileName);
-	while (FindFirstFileA(szPattern, &tFind) != INVALID_HANDLE_VALUE)
+	hFind = FindFirstFileA(szPattern, &tFind);
+	while (hFind != INVALID_HANDLE_VALUE)
 	{
 		sprintf(szFile, "%s%s", szSave, tFind.cFileName);
+		if (GetFileAttributesA(szFile) & FILE_ATTRIBUTE_DIRECTORY)
+		{
+			if (!FindNextFileA(hFind, &tFind))
+				break;
+			continue;
+		}
 		if (!DeleteFileA(szFile))
 			break;
+		hFind = FindFirstFileA(szPattern, &tFind);
 	}
 }
 
@@ -167,8 +176,8 @@ void __fastcall SaveLoadWriteSummary(const char *pszName, const BYTE *pbSummary,
 	sgtSaveHeader.wLevel = wLevel;
 	sgtSaveHeader.abGuildEmblem[0] = b7b;
 	sgtSaveHeader.dwMagic = 0xAA55AA55;
-	sgtSaveHeader.dwVersion = 71;
-	sgtSaveHeader.wField1c = 221;
+	sgtSaveHeader.dwVersion = 87;
+	sgtSaveHeader.wField1c = 319;
 	sgtSaveHeader.wField1e = 16;
 	sgtSaveHeader.wSize = 130;
 	sgtSaveHeader.dwFlags = dwFlags;
@@ -192,6 +201,27 @@ void __fastcall SaveLoadWriteSummary(const char *pszName, const BYTE *pbSummary,
 
 static DWORD sgdwHeaderHash = StormSStrHash("Header", 0, 0), sgdwGameTimeHash = { StormSStrHash("Game Time", 0, 0) };
 
+static __inline BOOL __fastcall SaveLoadVersionValid(DWORD dwVersion)
+{
+	switch (dwVersion)
+	{
+	case 71:
+	case 72:
+	case 73:
+	case 80:
+	case 81:
+	case 82:
+	case 83:
+	case 84:
+	case 85:
+	case 86:
+	case 87:
+		return TRUE;
+	default:
+		return FALSE;
+	}
+}
+
 BOOL __fastcall SaveLoadSummary(const char *pszFileName, BYTE *pbSummary)
 {
 	char szSave[1024];
@@ -208,7 +238,7 @@ BOOL __fastcall SaveLoadSummary(const char *pszFileName, BYTE *pbSummary)
 
 	fRead = FALSE;
 	pb = pbSummary;
-#line 433
+#line 443
 	D2ASSERT(*pszFileName != '\0');
 	FogSafesockGetSavePath(szSave, 1024);
 	sprintf(szPath, "%s%s.d2s", szSave, pszFileName);
@@ -216,9 +246,9 @@ BOOL __fastcall SaveLoadSummary(const char *pszFileName, BYTE *pbSummary)
 	if (!ptFile)
 		return FALSE;
 	ptHeader = (TPLAYERtSaveHeader *)abFile;
-	if (fread(abFile, 1, sizeof(abFile), ptFile) >= sizeof(TPLAYERtSaveHeader) && ptHeader->dwMagic == 0xAA55AA55 && ptHeader->dwVersion == 71)
+	if (fread(abFile, 1, sizeof(abFile), ptFile) >= sizeof(TPLAYERtSaveHeader) && ptHeader->dwMagic == 0xAA55AA55 && SaveLoadVersionValid(ptHeader->dwVersion))
 	{
-		FogD2QSSocketWriteSevenBitPair(pb, 6);
+		FogD2QSSocketWriteSevenBitPair(pb, 7);
 		pb += 2;
 		if (ptHeader->abComponentGfx[0] == 0)
 		{
@@ -255,6 +285,30 @@ BOOL __fastcall SaveLoadSummary(const char *pszFileName, BYTE *pbSummary)
 	}
 	fclose(ptFile);
 	return fRead;
+}
+
+BOOL __fastcall SaveLoadConvert(const char *pszName)
+{
+	char szSave[1024];
+	char szPath[500];
+	TPLAYERtSaveHeader tHeader;
+	DWORD dwRead;
+	DWORD dwWritten;
+	DWORD dwFlags;
+	DWORD hFile;
+	BOOL fWritten;
+
+	FogSafesockGetSavePath(szSave, 1024);
+	sprintf(szPath, "%s%s.d2s", szSave, pszName);
+	hFile = (DWORD)FogSafesockCreateFile(szPath, GENERIC_READ | GENERIC_WRITE, 0, 0, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, 0);
+	if (!hFile)
+		return FALSE;
+	FogSafesockReadFile(hFile, &tHeader, sizeof(TPLAYERtSaveHeader), &dwRead, 0);
+	dwFlags = tHeader.dwFlags | 32;
+	FogSafesockSetFilePointer(hFile, 24, 0, FILE_BEGIN);
+	fWritten = FogSafesockWriteFile(hFile, &dwFlags, sizeof(dwFlags), &dwWritten, 0);
+	FogSafesockCloseHandle(hFile);
+	return fWritten;
 }
 
 void __fastcall MainMenusBackground(void)

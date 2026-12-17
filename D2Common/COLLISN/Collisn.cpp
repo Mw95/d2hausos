@@ -1,11 +1,11 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\COLLISN\\Collisn.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\COLLISN\\Collisn.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "StormImports.h"
 #include "D2Macros.h"
 #include "../DRLG/Drlg.h"
-
-#define NUM_COLPAT		4
+extern int gnCollisnSymPad0; extern int gnCollisnSymPad1; extern int gnCollisnSymPad2;
+#define NUM_COLPAT		6
 #define NUM_COLLISION_SIZES	4
 #define COL_NUM_ROOM_RECTS	3
 
@@ -65,7 +65,7 @@ static void CollisnClearTile(COL *ptCol, void *hTile, int nX, int nY)
 void __fastcall CollisnReplaceTile(DUNGEONROOM *ptGameRoom, PTDRLGTILE ptTile, void *hNewTile)
 {
 	GAMEROOM *hRoom;
-	GAMEROOM **pptNear;
+	GAMEROOM **pptVisibleRooms;
 	DWORD dwNumNear;
 	COL *ptCol;
 	int nX;
@@ -81,12 +81,12 @@ void __fastcall CollisnReplaceTile(DUNGEONROOM *ptGameRoom, PTDRLGTILE ptTile, v
 	{
 #line 256
 		D2ASSERT(hRoom);
-		DungeonRoomGetNear(hRoom, &pptNear, &dwNumNear);
+		DungeonRoomGetNear(hRoom, &pptVisibleRooms, &dwNumNear);
 		for (i = 0; i < dwNumNear; i++)
 		{
-			if (DungeonTestRoomGame(pptNear[i], nX, nY))
+			if (DungeonTestRoomGame(pptVisibleRooms[i], nX, nY))
 			{
-				hRoom = pptNear[i];
+				hRoom = pptVisibleRooms[i];
 				break;
 			}
 		}
@@ -142,7 +142,7 @@ void __fastcall CollisnNew(void *pPool, GAMEROOM *hRoomCenter)
 {
 	GAMERECT atRects[2];
 	COL *ptCol;
-	GAMEROOM **pptNear;
+	GAMEROOM **pptVisibleRooms;
 	DWORD dwNumNear;
 	COL *ptNearCol;
 	PTDRLGTILE ptTiles;
@@ -165,15 +165,15 @@ void __fastcall CollisnNew(void *pPool, GAMEROOM *hRoomCenter)
 	ptCol->pdwRowOffset[0] = 0;
 	for (i = 1; i < atRects[0].nHeight; i++)
 		ptCol->pdwRowOffset[i] = ptCol->pdwRowOffset[i - 1] + atRects[0].nWidth;
-	DungeonRoomGetNear(hRoomCenter, &pptNear, &dwNumNear);
+	DungeonRoomGetNear(hRoomCenter, &pptVisibleRooms, &dwNumNear);
 	for (i = 0; i < (int)dwNumNear; i++)
 	{
-		ptNearCol = DungeonRoomGetCollision(pptNear[i]);
-		ptTiles = (PTDRLGTILE)DungeonRoomGetSecondTileArray(pptNear[i], &dwCount);
+		ptNearCol = DungeonRoomGetCollision(pptVisibleRooms[i]);
+		ptTiles = (PTDRLGTILE)DungeonRoomGetSecondTileArray(pptVisibleRooms[i], &dwCount);
 		CollisnStampTiles(ptCol, ptNearCol, ptTiles, (int)dwCount, FALSE);
-		ptTiles = (PTDRLGTILE)DungeonRoomGetFirstTileArray(pptNear[i], &dwCount);
+		ptTiles = (PTDRLGTILE)DungeonRoomGetFirstTileArray(pptVisibleRooms[i], &dwCount);
 		CollisnStampTiles(ptCol, ptNearCol, ptTiles, (int)dwCount, FALSE);
-		ptTiles = (PTDRLGTILE)DungeonRoomGetThirdTileArray(pptNear[i], &dwCount);
+		ptTiles = (PTDRLGTILE)DungeonRoomGetThirdTileArray(pptVisibleRooms[i], &dwCount);
 		CollisnStampTiles(ptCol, ptNearCol, ptTiles, (int)dwCount, FALSE);
 	}
 }
@@ -287,7 +287,7 @@ void __fastcall CollisnFree(void *pPool, GAMEROOM *ptRoom)
 
 static WORD __fastcall CollisnTestPointAnyRoom(GAMEROOM *hRoom, int nX, int nY, WORD dwPattern)
 {
-	GAMEROOM **pptNear;
+	GAMEROOM **pptVisibleRooms;
 	DWORD dwNumNear, i;
 	GAMEROOM *ptFound;
 	COL *ptCol;
@@ -298,17 +298,17 @@ static WORD __fastcall CollisnTestPointAnyRoom(GAMEROOM *hRoom, int nX, int nY, 
 	{
 #line 400
 		D2ASSERT(hRoom);
-		pptNear = NULL;
+		pptVisibleRooms = NULL;
 		dwNumNear = 0;
-		DungeonRoomGetNear(hRoom, &pptNear, &dwNumNear);
+		DungeonRoomGetNear(hRoom, &pptVisibleRooms, &dwNumNear);
 		for (i = 0; i < dwNumNear; i++)
 		{
-			if (pptNear[i] != NULL && nX >= pptNear[i]->tRect.nX && nX < pptNear[i]->tRect.nX + pptNear[i]->tRect.nWidth && nY >= pptNear[i]->tRect.nY && nY < pptNear[i]->tRect.nY + pptNear[i]->tRect.nHeight)
+			if (pptVisibleRooms[i] != NULL && nX >= pptVisibleRooms[i]->tRect.nX && nX < pptVisibleRooms[i]->tRect.nX + pptVisibleRooms[i]->tRect.nWidth && nY >= pptVisibleRooms[i]->tRect.nY && nY < pptVisibleRooms[i]->tRect.nY + pptVisibleRooms[i]->tRect.nHeight)
 				goto found;
 		}
 		return 39;
 found:
-		ptFound = pptNear[i];
+		ptFound = pptVisibleRooms[i];
 	}
 	ptCol = DungeonRoomGetCollision(ptFound);
 	pRow = ptCol->pwGrid + ptCol->pdwRowOffset[nY - ptCol->tCoords.nMinY];
@@ -502,15 +502,17 @@ extern __inline WORD __stdcall CollisnTestPattern(GAMEROOM *hRoom, int nX, int n
 	{
 	case 0:
 		return CollisnTestPointAnyRoom(hRoom, nX, nY, dwPattern);
-	case 2:
-		CollisnMakeRect(&tRect, nX, nY, 3, 3);
-		return CollisnTestRectAcrossRooms(hRoom, &tRect, dwPattern);
 	case 1:
+	case 3:
 		return CollisnTestPointAnyRoom(hRoom, nX, nY - 1, dwPattern) |
 			CollisnTestPointAnyRoom(hRoom, nX, nY + 1, dwPattern) |
 			CollisnTestPointAnyRoom(hRoom, nX - 1, nY, dwPattern) |
 			CollisnTestPointAnyRoom(hRoom, nX + 1, nY, dwPattern) |
 			CollisnTestPointAnyRoom(hRoom, nX, nY, dwPattern);
+	case 2:
+	case 4:
+		CollisnMakeRect(&tRect, nX, nY, 3, 3);
+		return CollisnTestRectAcrossRooms(hRoom, &tRect, dwPattern);
 	default:
 		return CollisnTestPointAnyRoom(hRoom, nX, nY - 1, dwPattern) |
 			CollisnTestPointAnyRoom(hRoom, nX, nY + 1, dwPattern) |
@@ -553,17 +555,19 @@ extern BOOL CollisnTestPatternAnyBlock(GAMEROOM *hRoom, int nX, int nY, DWORD dw
 
 BOOL __stdcall CollisnTestPatternAny(GAMEROOM *hRoom, int nX, int nY, int ePattern, DWORD dwPattern)
 {
-#line 1047
+#line 1049
 	D2ASSERT(ePattern < NUM_COLPAT);
 
 	switch (ePattern)
 	{
 	case 0:
 		return CollisnTestPointAnyRoom(hRoom, nX, nY, dwPattern);
-	case 2:
-		return CollisnTestPatternAnyBlock(hRoom, nX, nY, dwPattern);
 	case 1:
+	case 3:
 		return CollisnTestCrossFast(hRoom, nX, nY, dwPattern);
+	case 2:
+	case 4:
+		return CollisnTestPatternAnyBlock(hRoom, nX, nY, dwPattern);
 	default:
 		return CollisnTestCrossFast(hRoom, nX, nY, dwPattern);
 	}
@@ -577,6 +581,7 @@ static BOOL __fastcall CollisnTestCrossFast(GAMEROOM *hRoom, int nX, int nY, DWO
 	WORD *pCenter;
 	int nWidth;
 
+#line 1074
 	if (hRoom == NULL)
 		return 1;
 
@@ -617,7 +622,7 @@ extern __inline WORD __stdcall CollisnTestSize(GAMEROOM *hRoom, int nX, int nY, 
 {
 	WORD wResult;
 
-#line 1070
+#line 1074
 	D2ASSERT(nSize < NUM_COLLISION_SIZES);
 
 	switch (nSize)
@@ -639,7 +644,7 @@ extern __inline WORD __stdcall CollisnTestSize(GAMEROOM *hRoom, int nX, int nY, 
 
 extern __inline void __stdcall CollisnSetSize(GAMEROOM *hRoom, int nX, int nY, int nSize, DWORD dwPattern)
 {
-#line 1093
+#line 1097
 	D2ASSERT(nSize < NUM_COLLISION_SIZES);
 
 	switch (nSize)
@@ -727,11 +732,20 @@ void __stdcall CollisnSetPattern(GAMEROOM *hRoom, int nX, int nY, int ePattern, 
 {
 	GAMERECTLTRB tRect;
 
-#line 1121
+#line 1125
 	D2ASSERT(ePattern < NUM_COLPAT);
 
 	switch (ePattern)
 	{
+	case 1:
+		CollisnSetPointAnyRoom(hRoom, nX - 1, nY, dwPattern);
+		CollisnSetPointAnyRoom(hRoom, nX, nY, dwPattern);
+		CollisnSetPointAnyRoom(hRoom, nX + 1, nY, dwPattern);
+		CollisnSetPointAnyRoom(hRoom, nX, nY - 1, dwPattern);
+		CollisnSetPointAnyRoom(hRoom, nX, nY + 1, dwPattern);
+		if (dwPattern != 0)
+			CollisnSetPointAnyRoom(hRoom, nX, nY, 4096);
+		return;
 	case 2:
 		CollisnMakeRect(&tRect, nX, nY, 3, 3);
 		CollisnSetRectAcrossRooms(hRoom, &tRect, dwPattern);
@@ -744,16 +758,28 @@ void __stdcall CollisnSetPattern(GAMEROOM *hRoom, int nX, int nY, int ePattern, 
 			CollisnSetPointAnyRoom(hRoom, nX, nY + 1, 4096);
 		}
 		return;
-	case 1:
+	case 3:
 		CollisnSetPointAnyRoom(hRoom, nX - 1, nY, dwPattern);
 		CollisnSetPointAnyRoom(hRoom, nX, nY, dwPattern);
 		CollisnSetPointAnyRoom(hRoom, nX + 1, nY, dwPattern);
 		CollisnSetPointAnyRoom(hRoom, nX, nY - 1, dwPattern);
 		CollisnSetPointAnyRoom(hRoom, nX, nY + 1, dwPattern);
 		if (dwPattern != 0)
-			CollisnSetPointAnyRoom(hRoom, nX, nY, 4096);
+			CollisnSetPointAnyRoom(hRoom, nX, nY, 8192);
 		return;
-	case 3:
+	case 4:
+		CollisnMakeRect(&tRect, nX, nY, 3, 3);
+		CollisnSetRectAcrossRooms(hRoom, &tRect, dwPattern);
+		if (dwPattern != 0)
+		{
+			CollisnSetPointAnyRoom(hRoom, nX - 1, nY, 8192);
+			CollisnSetPointAnyRoom(hRoom, nX, nY, 8192);
+			CollisnSetPointAnyRoom(hRoom, nX + 1, nY, 8192);
+			CollisnSetPointAnyRoom(hRoom, nX, nY - 1, 8192);
+			CollisnSetPointAnyRoom(hRoom, nX, nY + 1, 8192);
+		}
+		return;
+	case 5:
 		CollisnSetPointAnyRoom(hRoom, nX - 1, nY, dwPattern);
 		CollisnSetPointAnyRoom(hRoom, nX, nY, dwPattern);
 		CollisnSetPointAnyRoom(hRoom, nX + 1, nY, dwPattern);
@@ -782,7 +808,7 @@ static void __fastcall CollisnClearBlock(GAMEROOM *hRoom, int nX, int nY, DWORD 
 
 extern __inline void __stdcall CollisnClearSize(GAMEROOM *hRoom, int nX, int nY, int nSize, DWORD dwPattern)
 {
-#line 1157
+#line 1177
 	D2ASSERT(nSize < NUM_COLLISION_SIZES);
 
 	if (hRoom == NULL)
@@ -873,7 +899,7 @@ void __stdcall CollisnClearPattern(GAMEROOM *hRoom, int nX, int nY, int ePattern
 {
 	GAMERECTLTRB tRect;
 
-#line 1188
+#line 1208
 	D2ASSERT(ePattern < NUM_COLPAT);
 
 	if (hRoom == NULL)
@@ -881,6 +907,15 @@ void __stdcall CollisnClearPattern(GAMEROOM *hRoom, int nX, int nY, int ePattern
 
 	switch (ePattern)
 	{
+	case 1:
+		CollisnClearPointAnyRoom(hRoom, nX - 1, nY, dwPattern);
+		CollisnClearPointAnyRoom(hRoom, nX, nY, dwPattern);
+		CollisnClearPointAnyRoom(hRoom, nX + 1, nY, dwPattern);
+		CollisnClearPointAnyRoom(hRoom, nX, nY - 1, dwPattern);
+		CollisnClearPointAnyRoom(hRoom, nX, nY + 1, dwPattern);
+		if (dwPattern != 0)
+			CollisnClearPointAnyRoom(hRoom, nX, nY, 4096);
+		return;
 	case 2:
 		CollisnMakeRect(&tRect, nX, nY, 3, 3);
 		CollisnClearRectAcrossRooms(hRoom, &tRect, dwPattern);
@@ -893,16 +928,28 @@ void __stdcall CollisnClearPattern(GAMEROOM *hRoom, int nX, int nY, int ePattern
 			CollisnClearPointAnyRoom(hRoom, nX, nY + 1, 4096);
 		}
 		return;
-	case 1:
+	case 3:
 		CollisnClearPointAnyRoom(hRoom, nX - 1, nY, dwPattern);
 		CollisnClearPointAnyRoom(hRoom, nX, nY, dwPattern);
 		CollisnClearPointAnyRoom(hRoom, nX + 1, nY, dwPattern);
 		CollisnClearPointAnyRoom(hRoom, nX, nY - 1, dwPattern);
 		CollisnClearPointAnyRoom(hRoom, nX, nY + 1, dwPattern);
 		if (dwPattern != 0)
-			CollisnClearPointAnyRoom(hRoom, nX, nY, 4096);
+			CollisnClearPointAnyRoom(hRoom, nX, nY, 8192);
 		return;
-	case 3:
+	case 4:
+		CollisnMakeRect(&tRect, nX, nY, 3, 3);
+		CollisnClearRectAcrossRooms(hRoom, &tRect, dwPattern);
+		if (dwPattern != 0)
+		{
+			CollisnClearPointAnyRoom(hRoom, nX - 1, nY, 8192);
+			CollisnClearPointAnyRoom(hRoom, nX, nY, 8192);
+			CollisnClearPointAnyRoom(hRoom, nX + 1, nY, 8192);
+			CollisnClearPointAnyRoom(hRoom, nX, nY - 1, 8192);
+			CollisnClearPointAnyRoom(hRoom, nX, nY + 1, 8192);
+		}
+		return;
+	case 5:
 		CollisnClearPointAnyRoom(hRoom, nX - 1, nY, dwPattern);
 		CollisnClearPointAnyRoom(hRoom, nX, nY, dwPattern);
 		CollisnClearPointAnyRoom(hRoom, nX + 1, nY, dwPattern);
@@ -1395,14 +1442,14 @@ static GAMEROOM * __fastcall CollisnFindSpawnPoint(GAMEROOM *hRoom, PTCOLPOINT p
 	int nBest;
 	int nRadius;
 
-#line 1481
+#line 1517
 	D2ASSERT(ptSpawnPoint);
 	tStart = *ptSpawnPoint;
 	hField = NULL;
 	if (ptField)
 	{
 		hField = FieldTblsAllocPair();
-#line 1491
+#line 1527
 		D2ASSERT(hField);
 		FieldTblsSetPair(hField, (DWORD)ptField->nX, (DWORD)ptField->nY);
 	}

@@ -1,52 +1,55 @@
 LIBRARY Fog
 EXPORTS
-    @FogOrdinal10034@16 @10034 NONAME
-    FogOrdinal10021 @10021 NONAME
-    FogOrdinal10026 @10026 NONAME
-    FogOrdinal10020 @10020 NONAME
-    @FogOrdinal10136@4 @10136 NONAME
-    @FogOrdinal10033@16 @10033 NONAME
-    FogOrdinal10112 @10112 NONAME
-    FogOrdinal10111 @10111 NONAME
-    @FogOrdinal10073@0 @10073 NONAME
-    ?FogOrdinal10041@D2THISCALL@@QAEKXZ @10041 NONAME
-    @FogOrdinal10138@12 @10138 NONAME
-    @FogOrdinal10040@4 @10040 NONAME
-    ?FogOrdinal10042@D2THISCALL@@QAEKXZ @10042 NONAME
-    @FogOrdinal10044@8 @10044 NONAME
-    @FogOrdinal10043@4 @10043 NONAME
-    FogOrdinal10062@4 @10062 NONAME
-    FogOrdinal10061@4 @10061 NONAME
-    @FogOrdinal10109@8 @10109 NONAME
-    FogOrdinal10110 @10110 NONAME
-    @FogOrdinal10086@8 @10086 NONAME
+    @FogOrdinal10116@8 @10116 NONAME
+    @FogOrdinal10227@0 @10227 NONAME
+    @FogOrdinal10045@20 @10045 NONAME
+    @FogOrdinal10043@16 @10043 NONAME
     FogOrdinal10023 @10023 NONAME
+    FogOrdinal10029 @10029 NONAME
     FogOrdinal10022 @10022 NONAME
-    FogOrdinal10099@8 @10099 NONAME
-    FogOrdinal10095@12 @10095 NONAME
-    gdwBitMasks DATA
-    @FogOrdinal10036@0 @10036 NONAME
-    FogOrdinal10016 @10016 NONAME
-    @FogOrdinal10082@4 @10082 NONAME
-    @FogOrdinal10084@20 @10084 NONAME
-    @FogOrdinal10085@16 @10085 NONAME
-    @FogOrdinal10083@20 @10083 NONAME
-    @FogOrdinal10081@4 @10081 NONAME
-    @FogOrdinal10080@28 @10080 NONAME
-    @FogOrdinal10145@4 @10145 NONAME
-    @FogOrdinal10012@0 @10012 NONAME
-    ?FogOrdinal10072@D2THISCALL@@QAEKXZ @10072 NONAME
-    @FogOrdinal10070@8 @10070 NONAME
-    @FogOrdinal10069@8 @10069 NONAME
-    @FogOrdinal10067@8 @10067 NONAME
-    @FogOrdinal10066@40 @10066 NONAME
-    @FogOrdinal10076@4 @10076 NONAME
-    @FogOrdinal10078@8 @10078 NONAME
-    @FogOrdinal10075@8 @10075 NONAME
-    @FogOrdinal10032@0 @10032 NONAME
+    @FogOrdinal10191@4 @10191 NONAME
+    @FogOrdinal10042@16 @10042 NONAME
+    FogOrdinal10145 @10145 NONAME
+    FogOrdinal10144 @10144 NONAME
+    @FogOrdinal10098@0 @10098 NONAME
+    ?FogOrdinal10062@D2THISCALL@@QAEKXZ @10062 NONAME
+    @FogOrdinal10060@12 @10060 NONAME
+    @FogOrdinal10061@4 @10061 NONAME
+    ?FogOrdinal10063@D2THISCALL@@QAEKXZ @10063 NONAME
+    @FogOrdinal10065@8 @10065 NONAME
+    @FogOrdinal10064@4 @10064 NONAME
+    FogOrdinal10084@4 @10084 NONAME
+    FogOrdinal10083@4 @10083 NONAME
+    @FogOrdinal10142@8 @10142 NONAME
+    FogOrdinal10143 @10143 NONAME
+    @FogOrdinal10115@8 @10115 NONAME
+    FogOrdinal10025 @10025 NONAME
     FogOrdinal10024 @10024 NONAME
-    @FogOrdinal10079@16 @10079 NONAME
-    @FogOrdinal10077@28 @10077 NONAME
+    FogOrdinal10130@8 @10130 NONAME
+    FogOrdinal10126@12 @10126 NONAME
+    gdwBitMasks DATA
+    @FogOrdinal10055@0 @10055 NONAME
+    FogOrdinal10018 @10018 NONAME
+    @FogOrdinal10109@4 @10109 NONAME
+    @FogOrdinal10111@20 @10111 NONAME
+    @FogOrdinal10112@16 @10112 NONAME
+    @FogOrdinal10110@20 @10110 NONAME
+    @FogOrdinal10108@4 @10108 NONAME
+    @FogOrdinal10107@28 @10107 NONAME
+    @FogOrdinal10114@4 @10114 NONAME
+    @FogOrdinal10013@0 @10013 NONAME
+    ?FogOrdinal10097@D2THISCALL@@QAEKXZ @10097 NONAME
+    @FogOrdinal10095@8 @10095 NONAME
+    @FogOrdinal10094@8 @10094 NONAME
+    @FogOrdinal10092@8 @10092 NONAME
+    @FogOrdinal10091@40 @10091 NONAME
+    @FogOrdinal10103@4 @10103 NONAME
+    @FogOrdinal10105@8 @10105 NONAME
+    @FogOrdinal10102@8 @10102 NONAME
+    @FogOrdinal10039@0 @10039 NONAME
+    FogOrdinal10026 @10026 NONAME
+    @FogOrdinal10106@16 @10106 NONAME
+    @FogOrdinal10104@28 @10104 NONAME
     PERFORMANCE_ACCUMULATOR DATA
     PERFORMANCE_ACCUMULATOR_INDEX DATA
     PERFORMANCE_FREQUENCY_TICKS_PER_MICROSEC DATA
@@ -55,17 +58,7 @@ EXPORTS
     gcsCriticalSectionTimer DATA
     gfTimeCriticalSections DATA
     gqwCriticalSectionTimer DATA
-    ExcelIndexAddCode
-    ExcelIndexCreate
-    ExcelIndexFree
-    ExcelIndexGetIndexFromCode
-    FogStringLower
-    FogOrdinal10200@20 @10200 NONAME
-    FogOrdinal10201@8 @10201 NONAME
-    FogOrdinal10202@4 @10202 NONAME
-    FogOrdinal10203@4 @10203 NONAME
-    ; 1.06 Fog named exports (not imported; they set the hints of the names behind them, q106i)
-    BitBufferByteAlign
-    ExcelIndexAddStr
-    ExcelIndexGetCodeFromIndex
-    ExcelIndexGetIndexFromStr
+    FogOrdinal10207@20 @10207 NONAME
+    FogOrdinal10208@8 @10208 NONAME
+    FogOrdinal10209@4 @10209 NONAME
+    FogOrdinal10210@4 @10210 NONAME

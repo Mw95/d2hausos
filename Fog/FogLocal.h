@@ -25,8 +25,12 @@ extern DWORD gcsCriticalSectionTimer;
 extern DWORD gqwCriticalSectionTimer;
 void __fastcall FogEnterCriticalSection(CRITICAL_SECTION *ptLock, int nLine);
 void __fastcall FogLeaveCriticalSection(CRITICAL_SECTION *ptLock, int nLine);
-#define FOG_ENTER_CRITICAL_SECTION(ptLock) EnterCriticalSection(ptLock)
-#define FOG_LEAVE_CRITICAL_SECTION(ptLock) LeaveCriticalSection(ptLock)
+#define FOG_ENTER_CRITICAL_SECTION(ptLock) FogEnterCriticalSection(ptLock, __LINE__)
+#define FOG_LEAVE_CRITICAL_SECTION(ptLock) FogLeaveCriticalSection(ptLock, __LINE__)
+extern "C" int __stdcall ExcelIndexGetIndexFromCode(struct EXCELINDEX *hIndex, DWORD dwCode, int nUnused);
+extern "C" int __stdcall ExcelIndexAddCode(struct EXCELINDEX *hIndex, DWORD dwCode);
+extern "C" int __stdcall ExcelIndexGetIndexFromStr(struct EXCELINDEX *hIndex, const char *pszStr, int nUnused);
+extern "C" int __stdcall ExcelIndexAddStr(struct EXCELINDEX *hIndex, const char *pszStr);
 void __stdcall QServerClose(struct QSERVER *ptServer, SOCKET hSocket, const char *pszFile, int nLine);
 
 #define FogErrorManagerHalt(pszMessage, pszFile, nLine) \

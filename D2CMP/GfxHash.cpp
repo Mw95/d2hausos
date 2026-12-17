@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Cmp\\Src\\GfxHash.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2CMP\\Src\\GfxHash.cpp"
 #include "D2Cmp.h"
 #include "D2Cmp.h"
 #include "StormImports.h"
@@ -53,7 +53,7 @@ D2GFXELEMENT * __fastcall GfxHashFind(D2GFXHASH *ptHashTable, D2CELCONTEXT *ptCe
 		}
 		else if (ptCelContext->dwUnitType == UNITGFX_ITEM || ptCelContext->dwUnitType == UNITGFX_MISSILE)
 		{
-			if (dwUnit == ptElement->adwTokens[0] && dwComponent == ptElement->adwTokens[1] && dwVariant == ptElement->adwTokens[2] && ptUnitInfo->dwModeToken == ptElement->adwTokens[3] && ptUnitInfo->dwWClassToken == ptElement->adwTokens[4] && ptCelContext->dwClassId == ptElement->dwClass && *pdwDirBlock == ptElement->dwDirBlock)
+			if (dwUnit == ptElement->adwTokens[0] && dwComponent == ptElement->adwTokens[1] && dwVariant == ptElement->adwTokens[2] && ptUnitInfo->dwModeToken == ptElement->adwTokens[3] && ptUnitInfo->dwWClassToken == ptElement->adwTokens[4] && ptCelContext->nClassId == ptElement->dwClass && *pdwDirBlock == ptElement->dwDirBlock)
 				return ptElement;
 		}
 		else
@@ -84,7 +84,7 @@ D2GFXELEMENT * __fastcall GfxHashAdd(void *pPool, D2GFXHASH *ptHashTable, D2GFXN
 	if (CELCONTEXT_ISOVERLAY(ptCelContext))
 		ptElement->dwClass = ptCelContext->dwOverlayClass;
 	else if (ptCelContext->dwUnitType == UNITGFX_ITEM || ptCelContext->dwUnitType == UNITGFX_MISSILE)
-		ptElement->dwClass = ptCelContext->dwClassId;
+		ptElement->dwClass = ptCelContext->nClassId;
 	ptElement->ptPrev = NULL;
 	ptElement->ptNext = ptHashTable->ptBuckets[dwKey];
 	if (ptElement->ptNext)

@@ -16,9 +16,14 @@
 
 extern "C" DWORD __cdecl StormOrdinal548(DWORD dwLog, const char *pszFormat, ...);
 
-#define NUM_BNMESSAGES		66
+#define NUM_BNMESSAGES		67
 #define MAX_SIMULTANEOUS_CONNECTS	32
 #define BNET_PORT			6112
+
+#define VALIDATEBEGIN		{ int nValid = -1
+#define VALIDATE(x)		nValid &= (x) ? -1 : 0
+#define VALIDATEEND		if (!nValid) { StormSErrSetLastError(ERROR_INVALID_PARAMETER); return 0; } }
+#define VALIDATEENDVOID		if (!nValid) { StormSErrSetLastError(ERROR_INVALID_PARAMETER); return; } }
 
 struct BNHEADER
 {
@@ -133,8 +138,10 @@ struct BNERRINFO
 };
 
 #define BN_PLATFORM			1230518326
-#define BN_PRODUCT			1144144982
-#define BN_VERSION		6
+#define BN_PRODUCT_CLASSIC		1144144982
+#define BN_PRODUCT_EXPANSION	1144150096
+#define BN_PRODUCT			(BnIsExpansion() ? BN_PRODUCT_EXPANSION : BN_PRODUCT_CLASSIC)
+#define BN_VERSION		7
 
 struct BNREPLY35
 {
@@ -143,17 +150,19 @@ struct BNREPLY35
  	DWORD		dwRealmPort;
 };
 
+struct INIT_PARAMS;
+
 struct BNCLIENTINTERFACE
 {
- 	void		(__fastcall *pfnSetParams)(void *pParams);
+ 	void		(__fastcall *pfnSetParams)(INIT_PARAMS *ptParams);
  	HANDLE		(__fastcall *pfnConnect)(void);
  	BOOL		(__fastcall *pfnLogin)(const char *pszFirst, const char *pszSecond);
  	BOOL		(__fastcall *pfnLoginResult)(void);
  	BOOL		(__fastcall *pfnDisconnect)(void);
  	BOOL		(__fastcall *pfnSend0E)(const char *pszLine);
  	char *		(__fastcall *pfnGetName)(void);
- 	BOOL		(__fastcall *pfnSend0C)(const char *pszChannel, BOOL fForced);
- 	BYTE *		(__fastcall *pfnRequest0B)(void);
+ 	BOOL		(__fastcall *pfnSend0C)(const char *pszChannel, BOOL fForced, BOOL fClassic);
+ 	BYTE *		(__fastcall *pfnRequest0B)(BOOL fClassic);
  	DWORD		(__fastcall *pfnPop)(int *pnKind, BYTE *pbData);
  	BOOL		(__fastcall *pfnGetError)(BNERRINFO *errInfo);
  	BOOL		(__fastcall *pfnRequestFile)(const char *pszFile, DWORD dwKind);
@@ -166,7 +175,7 @@ struct BNCLIENTINTERFACE
  	BOOL		(__fastcall *pfnApplyPatch)(int *pnStatus);
  	DWORD		(__fastcall *pfnGetProgress)(void);
  	unsigned long (__fastcall *pfnDownloadPatch)(const char *pszList, DWORD dwLength);
- 	BOOL		(__fastcall *pfnEnterChat)(const char *pszFirst, const char *pszSecond, DWORD dwThird, const char *pszFourth);
+ 	BOOL		(__fastcall *pfnEnterChat)(const char *pszFirst, const char *pszSecond, DWORD dwThird, const char *pszFourth, BOOL fClassic);
  	BOOL		(__fastcall *pfnLeaveChannel)(void);
  	int			(__fastcall *pfnZero)(void);
  	BOOL		(__fastcall *pfnCreateAccount)(const char *pszFirst, const char *pszSecond);
@@ -192,6 +201,7 @@ struct BNCLIENTINTERFACE
  	BYTE *		(__fastcall *pfnQueryAdUrl)(DWORD dwId);
 };
 
+extern INIT_PARAMS *gptInitParams;
 extern DWORD gdwLastAdId;
 extern DWORD gdwNonce;
 extern BNGatewayAccess gtGateways;
@@ -229,8 +239,8 @@ BOOL __fastcall BnSendChangePassword(const char *pszAccount, const char *pszOldP
 BYTE * __fastcall BnSendRequestRealmList(const char *pszText);
 void __fastcall BnSendStoreChannelList(const BYTE *pbData, DWORD dwLength);
 void __fastcall BnSendFreeChannelList(void);
-BYTE * __fastcall BnSendRequestChannelList(void);
-BOOL __fastcall BnSendJoinChannel(const char *pszChannel, BOOL fForced);
+BYTE * __fastcall BnSendRequestChannelList(BOOL fClassic);
+BOOL __fastcall BnSendJoinChannel(const char *pszChannel, BOOL fForced, BOOL fClassic);
 BOOL __fastcall BnSendEnterChat(const char *pszFirst, const char *pszSecond, DWORD dwUnused);
 BOOL __fastcall BnSendLeaveChannel(void);
 BOOL __fastcall BnSendChatLine(const char *pszLine);
@@ -262,13 +272,11 @@ DWORD __fastcall GridDecrypt(BYTE *pbSrcDst, DWORD dwBytes, const char *pszPassw
 DWORD __fastcall GridCalcDstBytes(DWORD dwSrcBytes);
 void __fastcall GridEncrypt(BYTE *pbSrcDst, DWORD dwSrcBytes, DWORD dwDstBytes, const char *pszPassword);
 void __fastcall GridLoadCDKey(void);
-void __fastcall GridCheckEpilogX(void);
 void __fastcall GridFreeCDKey(void);
 DWORD __fastcall GridGetCDKeyLoadState(void);
-BOOL __fastcall GridGetEpilogX(void);
 DWORD __fastcall GridHashCDKey(void);
 const char * __fastcall GridGetOwner(void);
-const char * __fastcall GridGetCDKey(void);
+const char * __fastcall GridGetCDKey(BYTE bExpansion);
 DWORD __fastcall IdeaMul(DWORD a, DWORD b);
 DWORD __fastcall IdeaMulInv(DWORD x);
 void __fastcall IdeaExpandKey(const WORD *pwUserKey, WORD *pwKey);
@@ -316,7 +324,8 @@ BOOL __fastcall CacheOpen(void);
 BOOL __fastcall CacheFind(const char *pszFile, FILETIME *ptTime, BYTE **ppbData, DWORD *pdwBytes);
 BOOL __fastcall CacheStore(const char *pszFile, const BYTE *pbData, DWORD dwBytes, const FILETIME *ptTime, DWORD dwKeepSeconds, DWORD dwExpireSeconds);
 
-void __fastcall BnclientSetParams(void *pParams);
+BOOL __fastcall BnIsExpansion(void);
+void __fastcall BnclientSetParams(INIT_PARAMS *ptParams);
 void __cdecl BnclientLogPrintf(const char *pszFormat, ...);
 BOOL __cdecl BnclientLogControl(int nWhat, ...);
 
@@ -332,7 +341,7 @@ BOOL __fastcall BnConnectLogin(const char *pszFirst, const char *pszSecond);
 BOOL __fastcall BnConnectLoginResult(void);
 BOOL __fastcall BnConnectDisconnect(void);
 char * __fastcall BnConnectGetName(void);
-BOOL __fastcall BnConnectEnterChat(const char *pszFirst, const char *pszSecond, DWORD dwThird, const char *pszFourth);
+BOOL __fastcall BnConnectEnterChat(const char *pszFirst, const char *pszSecond, DWORD dwThird, const char *pszFourth, BOOL fClassic);
 BOOL __fastcall BnConnectLeaveChannel(void);
 int __fastcall BnConnectZero(void);
 BOOL __fastcall BnConnectCreateAccount(const char *pszFirst, const char *pszSecond);

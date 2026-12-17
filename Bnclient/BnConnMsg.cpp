@@ -37,29 +37,6 @@ int __fastcall BnConnectDeframe(BYTE *pbBuffer, int nLength)
 	return nLeft;
 }
 
-static __inline int BnConnectSendInline(BYTE bMessage, const void *pData, DWORD dwLength)
-{
-	BNHEADER tHeader;
-	BYTE abBuffer[8192];
-	DWORD dwSize;
-
-	tHeader.bSignature = 255;
-	tHeader.bMessage = bMessage;
-	tHeader.wLength = (WORD)(dwLength + sizeof(tHeader));
-	if (!sgptConnection || sgfAbort)
-	{
-		BnConnectSetCancelled();
-		return 0;
-	}
-	if (!pData)
-		dwLength = 0;
-	dwSize = dwLength + sizeof(tHeader);
-	StormSMemCopy(abBuffer, &tHeader, sizeof(tHeader));
-	if (pData && dwSize < sizeof(abBuffer))
-		StormSMemCopy(abBuffer + sizeof(tHeader), pData, dwLength);
-	return FogSafesockSend(sgptConnection, abBuffer, dwSize);
-}
-
 DWORD WINAPI BnConnectPump(LPVOID pArg)
 {
 	BYTE abBuffer[8196];
@@ -99,7 +76,7 @@ DWORD WINAPI BnConnectPump(LPVOID pArg)
 		dwNow = GetTickCount();
 		if (dwNow - dwLast >= 180000)
 		{
-			BnConnectSendInline(0, NULL, 0);
+			BnConnectSendMessage(0, NULL, 0);
 			dwLast = dwNow;
 		}
 	}
@@ -387,22 +364,22 @@ BOOL __fastcall BnConnectOnCDKeyReply(BYTE *pbData, DWORD dwLength)
 
 	sgszCDKeyText[0] = 0;
 	sgdwCDKeyReplyCode = dwResult;
-	sgadwResult[54] = FALSE;
+	sgadwResult[66] = FALSE;
 	switch (dwResult)
 	{
-	case 1:
-		sgadwResult[54] = TRUE;
-		break;
-	case 2:
-		BnMessQueueForceReason(3);
+	case 0:
+		sgadwResult[66] = TRUE;
 		break;
 	case 3:
+		BnMessQueueForceReason(3);
+		break;
+	case 6:
 		BnMessQueueForceReason(5);
 		break;
-	case 4:
+	case 5:
 		BnMessQueueForceReason(4);
 		break;
-	case 5:
+	case 4:
 		BnMessQueueForceReason(6);
 		StormSStrCopy(sgszCDKeyText, pbData + sizeof(DWORD), sizeof(sgszCDKeyText));
 		BnMessQueueSetInfo(sgszCDKeyText);
@@ -513,11 +490,11 @@ static PFNBNRECV sgapfnRecv[NUM_BNMESSAGES] =
 	 	BnConnectOnKeepNonce, BnConnectOnKeepZeroFlag, BnConnectOnKeepResult, NULL,
 	 	NULL, NULL, NULL, NULL,
 	 	NULL, BnConnectOnChangePasswordReply, NULL, BnConnectOnFileReply,
-	 	BnConnectOnRealmList, BnConnectOnRealmLogonReply, BnConnectOnCDKeyReply,
+	 	BnConnectOnRealmList, BnConnectOnRealmLogonReply, NULL,
 			BnConnectOnCharacterList,
 	 	NULL, NULL, BnConnectOnLoginReply, NULL,
 	 	NULL, BnConnectOnCreateAccountReply, NULL, NULL,
-	 	NULL, BnConnectOnAdUrl
+	 	NULL, BnConnectOnAdUrl, BnConnectOnCDKeyReply
 };
 
 BOOL __fastcall BnConnectDispatch(BYTE bMessage, BYTE *pbData, DWORD dwLength)

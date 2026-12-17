@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\Ui\\editbox.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\Ui\\editbox.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 #include "D2Lang.imports.h"
@@ -178,7 +178,7 @@ void EditBoxImplementation::Draw(void)
 		}
 		return;
 	}
-	ptLine = UITextCreateLines((const WCHAR *)pwszText, &dwLines, nBoxWidth);
+	ptLine = (TEXTLINE *)D2WinFontBreakText((const WCHAR *)pwszText, &dwLines, nBoxWidth);
 	nChars = 0;
 	nDrawn = 0;
 	fCursor = FALSE;
@@ -239,6 +239,13 @@ DWORD EditBoxImplementation::SetText(DWORD dwArg)
 	return (DWORD)nTextLength;
 }
 
+#line 617
+int EditBoxWrapper::OnMouseUp(_PARAMS *ptMsg)
+{
+	return ptInner->OnMouseUp(ptMsg);
+}
+
+#line 288
 int EditBoxImplementation::GetSelection(void)
 {
 	char szText[100];
@@ -269,6 +276,13 @@ int EditBoxImplementation::OnMouseDown(_PARAMS *ptMsg)
 	return 0;
 }
 
+#line 642
+int EditBoxWrapper::OnArrowUp(_PARAMS *ptMsg)
+{
+	return ptInner->OnArrowUp(ptMsg);
+}
+
+#line 318
 DWORD EditBoxImplementation::OnMouseWheel(_PARAMS *ptMsg)
 {
 	return 0;
@@ -284,6 +298,24 @@ int EditBoxImplementation::OnMouseUp(_PARAMS *ptMsg)
 	return 0;
 }
 
+#line 677
+DWORD EditBoxWrapper::GetText(DWORD dwArg)
+{
+	return ptInner->GetText(dwArg);
+}
+
+#line 622
+DWORD EditBoxWrapper::OnMouseMove(_PARAMS *ptMsg)
+{
+	return ptInner->OnMouseMove(ptMsg);
+}
+
+void EditBoxWrapper::Draw(void)
+{
+	ptInner->Draw();
+}
+
+#line 333
 DWORD EditBoxImplementation::OnChar(_PARAMS *ptMsg)
 {
 	DWORD dwLines;
@@ -378,7 +410,7 @@ DWORD EditBoxImplementation::OnChar(_PARAMS *ptMsg)
 		if (nTextLength != 0)
 		{
 			D2WinFontSet(dwBoxFont);
-			ptLine = UITextCreateLines((const WCHAR *)pwszText, &dwLines, nBoxWidth);
+			ptLine = (TEXTLINE *)D2WinFontBreakText((const WCHAR *)pwszText, &dwLines, nBoxWidth);
 			while (ptLine)
 			{
 				ptNext = ptLine->ptNext;
@@ -441,6 +473,19 @@ void EditBoxImplementation::SetKeyFilter(PFNEDITBOXKEY pfnFilter)
 	pfnEditKey = pfnFilter;
 }
 
+#line 657
+int EditBoxWrapper::GetSelection(void)
+{
+	return ptInner->GetSelection();
+}
+
+#line 632
+DWORD EditBoxWrapper::OnChar(_PARAMS *ptMsg)
+{
+	return ptInner->OnChar(ptMsg);
+}
+
+#line 570
 DWORD EditBoxImplementation::SetWidth(DWORD dwArg)
 {
 	nBoxWidth = (int)dwArg;
@@ -478,61 +523,49 @@ EditBoxWrapper::EditBoxWrapper(int nX, int nY, int nWidth, int nLines, DWORD dwM
 	ptInner = new EditBoxImplementation(nX, nY, nWidth, nLines, dwMax, dwMaxLength, pfnAnswer, dwFont);
 }
 
-DWORD EditBoxWrapper::OnMouseWheel(_PARAMS *ptMsg)
-{
-	return ptInner->OnMouseWheel(ptMsg);
-}
-
-int EditBoxWrapper::OnMouseDown(_PARAMS *ptMsg)
-{
-	return ptInner->OnMouseDown(ptMsg);
-}
-
-int EditBoxWrapper::OnMouseUp(_PARAMS *ptMsg)
-{
-	return ptInner->OnMouseUp(ptMsg);
-}
-
-DWORD EditBoxWrapper::OnMouseMove(_PARAMS *ptMsg)
-{
-	return ptInner->OnMouseMove(ptMsg);
-}
-
-void EditBoxWrapper::Draw(void)
-{
-	ptInner->Draw();
-}
-
-DWORD EditBoxWrapper::OnChar(_PARAMS *ptMsg)
-{
-	return ptInner->OnChar(ptMsg);
-}
-
+#line 637
 int EditBoxWrapper::OnArrowDown(_PARAMS *ptMsg)
 {
 	return ptInner->OnArrowDown(ptMsg);
 }
 
-int EditBoxWrapper::OnArrowUp(_PARAMS *ptMsg)
+#line 607
+DWORD EditBoxWrapper::OnMouseWheel(_PARAMS *ptMsg)
 {
-	return ptInner->OnArrowUp(ptMsg);
+	return ptInner->OnMouseWheel(ptMsg);
 }
 
-int EditBoxWrapper::OnArrowRight(_PARAMS *ptMsg)
-{
-	return ptInner->OnArrowRight(ptMsg);
-}
+#line 617
 
+#line 652
 int EditBoxWrapper::OnArrowLeft(_PARAMS *ptMsg)
 {
 	return ptInner->OnArrowLeft(ptMsg);
 }
 
-int EditBoxWrapper::GetSelection(void)
+#line 642
+
+#line 622
+
+#line 637
+
+#line 612
+int EditBoxWrapper::OnMouseDown(_PARAMS *ptMsg)
 {
-	return ptInner->GetSelection();
+	return ptInner->OnMouseDown(ptMsg);
 }
 
+#line 647
+int EditBoxWrapper::OnArrowRight(_PARAMS *ptMsg)
+{
+	return ptInner->OnArrowRight(ptMsg);
+}
+
+#line 657
+
+#line 632
+
+#line 662
 DWORD EditBoxWrapper::Nothing(DWORD dwArg)
 {
 	return ptInner->Nothing();
@@ -548,11 +581,7 @@ DWORD EditBoxWrapper::SetText(DWORD dwArg)
 	return ptInner->SetText(dwArg);
 }
 
-DWORD EditBoxWrapper::GetText(DWORD dwArg)
-{
-	return ptInner->GetText(dwArg);
-}
-
+#line 682
 void EditBoxWrapper::SetKeyFilter(PFNEDITBOXKEY pfnFilter)
 {
 	ptInner->pfnEditKey = pfnFilter;

@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include "GameImports.h"
 
-#define D2_THIS_FILE	"C:\\Projects\\D2106\\Source\\Game\\Main.cpp"
+#define D2_THIS_FILE	"C:\\Projects\\Diablo2\\Source\\Game\\Main.cpp"
 #define NUM_MODES		6
 #define MODE_CLIENT		1
 
@@ -78,7 +78,7 @@ int __fastcall GameMain(int nArgc, const char * const *ppszArgv)
 		pszCmdLine = "";
 		if (nArgc > 1)
 			pszCmdLine = ppszArgv[nArgc - 1];
-		StormSStrPrintf(szVersion, sizeof(szVersion), "v%d.%02d", 1, 6);
+		StormSStrPrintf(szVersion, sizeof(szVersion), "v%d.%02d", 1, 7);
 		FogErrorManagerSetLogName("D2");
 		FogErrorManagerInit("Diablo II", 0, szVersion, TRUE);
 		hEvent = OpenEventA(EVENT_MODIFY_STATE, TRUE, "DIABLO_II_OK");
@@ -120,7 +120,7 @@ int __fastcall GameMain(int nArgc, const char * const *ppszArgv)
 		{
 			const char *pszSource = pszCmdLine;
 			nLength = strlen(pszSource);
-#line 324
+#line 338
 			pszCopy = (char *)FogErrorManagerAlloc(nLength + 1, D2_THIS_FILE, __LINE__, 0);
 			StormSStrCopy(pszCopy, pszSource, nLength + 1);
 		}
@@ -132,9 +132,10 @@ int __fastcall GameMain(int nArgc, const char * const *ppszArgv)
 					nMode = i;
 			}
 		}
-#line 362
+#line 376
 		FogErrorManagerFree(pszCopy, D2_THIS_FILE, __LINE__, 0);
 		GameOptionsParse(&tOptions, pszCmdLine);
+		tOptions.pfnAlwaysTrue = GameAlwaysTrue;
 	}
 	if (!tOptions.b3dfx && !tOptions.bWindow && !tOptions.bOpenGL && !tOptions.bD3D)
 	{
@@ -177,6 +178,11 @@ int __fastcall GameMain(int nArgc, const char * const *ppszArgv)
 		}
 	}
 	return GameRunLoop(sghInstance, &tOptions, nMode);
+}
+
+BOOL __cdecl GameAlwaysTrue(void)
+{
+	return TRUE;
 }
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow)

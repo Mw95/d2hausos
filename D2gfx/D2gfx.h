@@ -6,8 +6,8 @@
 #include <stdarg.h>
 #include "FogImports.h"
 
-extern "C" DWORD __cdecl FogOrdinal10025(...);
-#define FogErrorManagerReport FogOrdinal10025
+extern "C" DWORD __cdecl FogOrdinal10028(...);
+#define FogErrorManagerReport FogOrdinal10028
 
 enum EDISPLAYTYPE
 {
@@ -60,8 +60,8 @@ struct D2GFXTILE
 
 struct D2GFXLIGHT
 {
-	int nLight;
-	BYTE unobserved_04[12];
+	BYTE bLight;
+	BYTE unobserved_01[11];
 };
 
 struct D2GFXBLITTABLE
@@ -83,7 +83,7 @@ struct D2GFXRENDERER
 	BOOL(__fastcall *field_0c)(HWND hWnd, int nResolution);
 	BOOL(__stdcall *field_10)(void);
 	void(__fastcall *field_14)(HWND hWnd, int nResolution, BOOL fMinimized);
-	DWORD(__stdcall *field_18)(void);
+	DWORD(__fastcall *field_18)(BOOL fClear, BYTE bRed, BYTE bGreen, BYTE bBlue);
 	void(__stdcall *field_1c)(void);
 	void(__stdcall *field_20)(void);
 	DWORD(__fastcall *field_24)(HWND hWnd, int nResolution);
@@ -115,21 +115,22 @@ struct D2GFXRENDERER
 	void(__fastcall *field_8c)(DWORD dwCelContext, DWORD dwX, DWORD dwY, DWORD dwFromBottom, DWORD dwRows, DWORD dwMode);
 	void(__fastcall *field_90)(DWORD dwCelContext, DWORD dwX, DWORD dwY);
 	DWORD(__fastcall *field_94)(DWORD dwCelContext, DWORD dwX, DWORD dwY, DWORD dwColor);
-	DWORD(__fastcall *field_98)(DWORD dwTile, DWORD dwX, DWORD dwY, DWORD dwLight, DWORD dwBoundaryMode);
-	DWORD(__fastcall *field_9c)(DWORD dwTile, DWORD dwX, DWORD dwY, DWORD dwLight, DWORD dwBoundaryMode, DWORD dwAlpha);
-	DWORD(__fastcall *field_a0)(DWORD dwTile, DWORD dwX, DWORD dwY, DWORD dwLight, DWORD dwBoundaryMode);
-	void(__fastcall *field_a4)(DWORD dwRect, BYTE bColor);
+	void(__fastcall *field_98)(DWORD dwCelContext, DWORD dwX, DWORD dwY, DWORD dwClipRect, DWORD dwMode);
+	DWORD(__fastcall *field_9c)(DWORD dwTile, DWORD dwX, DWORD dwY, DWORD dwLight, DWORD dwBoundaryMode);
+	DWORD(__fastcall *field_a0)(DWORD dwTile, DWORD dwX, DWORD dwY, DWORD dwLight, DWORD dwBoundaryMode, DWORD dwAlpha);
+	DWORD(__fastcall *field_a4)(DWORD dwTile, DWORD dwX, DWORD dwY, DWORD dwLight, DWORD dwBoundaryMode);
 	void(__fastcall *field_a8)(DWORD dwRect, BYTE bColor);
 	void(__fastcall *field_ac)(DWORD dwRect, BYTE bColor);
-	void(__fastcall *field_b0)(DWORD dwCenter, BYTE bSize, DWORD dwColor);
-	void(__fastcall *field_b4)(DWORD dwX1, DWORD dwY1, DWORD dwX2, DWORD dwY2, DWORD dwColor, DWORD dwMode);
-	DWORD(__fastcall *field_b8)(DWORD dwX1, DWORD dwY1, DWORD dwX2, DWORD dwY2, DWORD dwColor, DWORD dwAlpha);
-	void(__fastcall *field_bc)(DWORD dwX1, DWORD dwY1, DWORD dwX2, DWORD dwY2, DWORD dwColor, DWORD dwAlpha);
-	void(__fastcall *field_c0)(DWORD dwArg);
-	void(__fastcall *field_c4)(DWORD dwX, DWORD dwY, const char *pszFormat, va_list pArgs);
-	DWORD(__fastcall *field_c8)(DWORD dwPalette, DWORD dwGrid, DWORD dwLightX, DWORD dwLightY);
-	DWORD(__fastcall *field_cc)(DWORD dwX, DWORD dwY);
-	DWORD(__stdcall *field_d0)(void);
+	void(__fastcall *field_b0)(DWORD dwRect, BYTE bColor);
+	void(__fastcall *field_b4)(DWORD dwCenter, BYTE bSize, DWORD dwColor);
+	void(__fastcall *field_b8)(DWORD dwX1, DWORD dwY1, DWORD dwX2, DWORD dwY2, DWORD dwColor, DWORD dwMode);
+	DWORD(__fastcall *field_bc)(DWORD dwX1, DWORD dwY1, DWORD dwX2, DWORD dwY2, DWORD dwColor, DWORD dwAlpha);
+	void(__fastcall *field_c0)(DWORD dwX1, DWORD dwY1, DWORD dwX2, DWORD dwY2, DWORD dwColor, DWORD dwAlpha);
+	void(__fastcall *field_c4)(DWORD dwArg);
+	void(__fastcall *field_c8)(DWORD dwX, DWORD dwY, const char *pszFormat, va_list pArgs);
+	DWORD(__fastcall *field_cc)(DWORD dwPalette, DWORD dwGrid, DWORD dwLightX, DWORD dwLightY);
+	DWORD(__fastcall *field_d0)(DWORD dwX, DWORD dwY);
+	DWORD(__stdcall *field_d4)(void);
 };
 
 struct D2GFXSYSTEM

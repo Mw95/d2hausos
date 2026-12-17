@@ -34,15 +34,15 @@ int __fastcall GameRunLoop(HINSTANCE hInstance, INIT_PARAMS *pOptions, int nMode
 	FogSafesockSetFileOptions(pOptions->bDirect, 0);
 	FogAsyncDataInit(1);
 	FogD2QSSocketNop();
-	FogOrdinal10213();
+	FogOrdinal10218();
 	if (sgnMode != MODE_SERVER)
 	{
-		if (!D2WinArchiveOpenInstalled() || !D2WinArchiveOpenPlayDisc(D2WinArchiveAskPlayDiscRaw, FALSE))
+		if (!D2WinArchiveOpenInstalled() || !D2WinArchiveOpenPlayDisc(D2WinArchiveAskPlayDiscRaw, D2WinArchiveAskExpansionDiscRaw, FALSE, pOptions))
 		{
 			D2WinArchiveCloseAll();
 			return 0;
 		}
-		pOptions->fExpansion = D2WinArchiveCheckExpansion();
+		pOptions->fExpansion = FogIsExpansion();
 	}
 	if (pOptions->b3dfx)
 		nRender = 4;
@@ -80,7 +80,7 @@ int __fastcall GameRunLoop(HINSTANCE hInstance, INIT_PARAMS *pOptions, int nMode
 		D2GfxEnableVSync();
 	if (!pOptions->bNoSound && sgnMode != MODE_SERVER)
 	{
-		D2SoundInit();
+		D2SoundInit(pOptions->fExpansion);
 		fSound = TRUE;
 	}
 	while (sgnMode)

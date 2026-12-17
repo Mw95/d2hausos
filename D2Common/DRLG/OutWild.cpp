@@ -1,9 +1,42 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DRLG\\OutWild.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DRLG\\OutWild.cpp"
 #include "../D2Common.h"
 #include "D2Common.imports.h"
 #include "D2Macros.h"
 #include "Drlg.h"
 #include "OutWildLocal.h"
+
+static __inline void sFindTownEdge(DRLGLEVEL *ptLevel, int nX, int *pnX, int *pnY)
+{
+	OUTDOORINFO *pOutdoor;
+	int nY;
+	int nDef;
+	DWORD nFile;
+
+	pOutdoor = ptLevel->field_38.pOutdoor;
+	for (nY = 1; nY < pOutdoor->tCellRect.nSizeTileX - 1; nY++)
+	{
+		nDef = DrlgGridGet(&pOutdoor->tDefGrid, nX, nY);
+		nFile = ((DWORD)DrlgGridGet(&pOutdoor->tCellFlagGrid, nX, nY) >> 16) & 15;
+		if (nDef == 28 && nFile == 1)
+		{
+			*pnX = nX;
+			*pnY = nY;
+			return;
+		}
+	}
+	*pnX = -1;
+	*pnY = -1;
+}
+
+void __fastcall OutRoomFindTownEdge(DRLGLEVEL *ptLevel, int *pnX, int *pnY)
+{
+	sFindTownEdge(ptLevel, ptLevel->field_38.pOutdoor->tCellRect.nSizeTileX / 2 - 1, pnX, pnY);
+}
+
+void __fastcall OutRoomFindTownEdgeRight(DRLGLEVEL *ptLevel, int *pnX, int *pnY)
+{
+	sFindTownEdge(ptLevel, ptLevel->field_38.pOutdoor->tCellRect.nSizeTileX - 2, pnX, pnY);
+}
 
 #pragma auto_inline(off)
 
@@ -161,9 +194,9 @@ static BOOL __fastcall sTestColumn(DRLGLEVEL *ptLevel, int nX)
 	return TRUE;
 }
 
-static const int sgcanColumnFiles[13][2] =
+static const int sgcanColumnFiles[12][2] =
 {
-	{ 0, 0 }, { 2, 2 }, { 0, 3 }, { 1, 1 }, { 3, 0 }, { 0, 2 }, { 0, 1 },
+	{ 2, 2 }, { 0, 3 }, { 1, 1 }, { 3, 0 }, { 0, 2 }, { 0, 1 },
 	{ 1, 0 }, { 2, 0 }, { 2, 3 }, { 1, 3 }, { 3, 1 }, { 3, 2 },
 };
 
@@ -190,7 +223,7 @@ static void __fastcall sPlaceColumn(DRLGLEVEL *ptLevel, int nX)
 			if (nDef == 7 && (nFlags & 983040) == 196608)
 				nFile = 3;
 			else
-				nFile = sgcanColumnFiles[nDef - 3][0];
+				nFile = sgcanColumnFiles[nDef - 4][0];
 		}
 		else
 			nFile = nFlags & 256 ? 0 : 3;
@@ -202,7 +235,7 @@ static void __fastcall sPlaceColumn(DRLGLEVEL *ptLevel, int nX)
 			if (nDef == 7 && (nFlags & 983040) == 196608)
 				nFile = 3;
 			else
-				nFile = sgcanColumnFiles[nDef - 3][1];
+				nFile = sgcanColumnFiles[nDef - 4][1];
 		}
 		else
 			nFile = nFlags & 256 ? 0 : 3;

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Client\\Sound\\SoundInst.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\Sound\\SoundInst.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 
@@ -18,17 +18,17 @@ void __fastcall SoundInstSetFade(SOUNDINST *ptInst, int nVolume, DWORD dwStart, 
 void __fastcall SoundInstSetPriority(DWORD hInst, BYTE bPriority);
 void __fastcall SoundInstCreateRandomSpeech(void);
 
-#define ESOUND_FIRST_LOCAL		2303
-#define ESOUND_LAST_LOCAL		3553
-#define ESOUND_FIRST_MUSIC		3554
-#define ESOUND_LAST_MUSIC		3586
+#define ESOUND_FIRST_LOCAL		2934
+#define ESOUND_LAST_LOCAL		4655
+#define ESOUND_FIRST_MUSIC		4656
+#define ESOUND_LAST_MUSIC		4697
 #define SOUNDINST_PLAYING		1
 #define SOUNDINST_RELEASED		2
 #define SOUNDINST_FADEIN		255
 #define SOUNDINST_MAXPOS		2000.0f
 #define SOUNDINST_HEARD			490000.0f
-#define SOUNDINST_SOUND7E6		2022
-#define SOUNDINST_SOUNDC3		195
+#define SOUNDINST_SOUND7E6		2599
+#define SOUNDINST_SOUNDC3		202
 #define SOUNDINST_RESUMETICKS	3
 
 typedef long double SOUNDINSTX87;
@@ -414,7 +414,7 @@ void __fastcall SoundInstFadeToVolume(DWORD hInst, int nVolume, DWORD dwFadeBegi
 		ptInst->dwStopped = 1;
 	if (!dwTicks)
 	{
-#line 603
+#line 604
 		D2ASSERT(!dwFadeBeginDelay);
 		SoundInstSetVolume(hInst, nVolume);
 		return;
@@ -484,7 +484,7 @@ void __fastcall SoundInstStopAmbienceExcept(int nKeep1, int nKeep2)
 		ptInst = ptNode->ptInst;
 		if (SoundHdrGetGroupFirst(ptInst->nSound) == nKeep1 || SoundHdrGetGroupFirst(ptInst->nSound) == nKeep2)
 			continue;
-		if (ptInst->nSound < 45 || ptInst->nSound > 64)
+		if (ptInst->nSound < 52 || ptInst->nSound > 71)
 			continue;
 		ptHeader = SoundHdrGet(ptInst->nSound);
 		ptInst->dwStopped = 1;
@@ -504,7 +504,7 @@ void __fastcall SoundInstStopEventExcept(int nKeep1, int nKeep2)
 		ptInst = ptNode->ptInst;
 		if (SoundHdrGetGroupFirst(ptInst->nSound) == nKeep1 || SoundHdrGetGroupFirst(ptInst->nSound) == nKeep2)
 			continue;
-		if (ptInst->nSound < 65 || ptInst->nSound > 194)
+		if (ptInst->nSound < 72 || ptInst->nSound > 201)
 			continue;
 		ptHeader = SoundHdrGet(ptInst->nSound);
 		ptInst->dwStopped = 1;
@@ -629,6 +629,19 @@ static __inline SOUNDINST *SoundInstFindOtherSpeech(SOUNDINST *ptInst, UNIT *ptO
 	return NULL;
 }
 
+#line 1174
+void __fastcall SoundInstCreateRandomSpeech(void)
+{
+	int nSound;
+
+	if (SoundHdrGetTick() % 3 == 0)
+	{
+		nSound = (int)SoundSongRollBetween(ESOUND_FIRST_LOCAL, ESOUND_LAST_LOCAL);
+		SoundInstCreateOrReuse(nSound, NULL, 0, 0, 0);
+	}
+}
+
+#line 818
 void __fastcall SoundInstUpdate(DWORD dwTick)
 {
 	SOUNDINSTNODE *ptStop;
@@ -695,7 +708,7 @@ void __fastcall SoundInstUpdate(DWORD dwTick)
 			fPlay = FALSE;
 		if (ptInst->dwPlayState == SOUNDINST_RELEASED)
 		{
-#line 838
+#line 839
 			D2ASSERT(!ptInst->hChannel);
 			if (ptHeader->Loop && !ptHeader->Duration && !ptInst->dwStopped)
 			{
@@ -722,7 +735,7 @@ void __fastcall SoundInstUpdate(DWORD dwTick)
 			for (ptUnitNode = ptInst->ptUnitList; ptUnitNode; ptUnitNode = ptUnitNode->ptNext)
 			{
 				hUnit = ptUnitNode->ptUnit;
-#line 873
+#line 874
 				D2ASSERT(hUnit);
 				SoundInstCalcUnitPlace(hUnit, ptInst->nSound, tUnitLoc.afPos);
 				flDistance = ClientCalcLengthSquared(tUnitLoc.afPos[0], tUnitLoc.afPos[1]);
@@ -767,7 +780,7 @@ void __fastcall SoundInstUpdate(DWORD dwTick)
 		{
 			if (fPlay && ptInst->flLengthSquared <= flFar)
 			{
-#line 926
+#line 927
 				D2ASSERT(!ptInst->hChannel);
 				ptOnly = NULL;
 				if (ptInst->ptUnitList && !ptInst->ptUnitList->ptNext)
@@ -834,7 +847,7 @@ void __fastcall SoundInstUpdate(DWORD dwTick)
 		}
 		if (ptInst->dwPlayState == SOUNDINST_PLAYING)
 		{
-#line 1008
+#line 1009
 			D2ASSERT(ptInst->hChannel);
 			if (ptHeader->Duration && dwTick - ptInst->dwStartTick > ptHeader->Duration)
 				SoundInstStopChannel(ptInst);
@@ -938,7 +951,7 @@ DWORD __fastcall SoundInstGetStreamPosition(DWORD hInst)
 	ptInst = SoundInstFindByHandle(hInst);
 	if (!ptInst)
 		return 0;
-#line 1111
+#line 1112
 	D2ASSERT(ptInst->hChannel);
 	return SoundChanGetStreamPosition(ptInst->hChannel);
 }
@@ -1001,17 +1014,7 @@ BOOL __fastcall SoundInstTestUnitSpeechPlaying(UNIT *ptUnit)
 	return SoundInstFindUnitSpeech(ptUnit) != NULL;
 }
 
-void __fastcall SoundInstCreateRandomSpeech(void)
-{
-	int nSound;
-
-	if (SoundHdrGetTick() % 3 == 0)
-	{
-		nSound = (int)SoundSongRollBetween(ESOUND_FIRST_LOCAL, ESOUND_LAST_LOCAL);
-		SoundInstCreateOrReuse(nSound, NULL, 0, 0, 0);
-	}
-}
-
+#line 1185
 void __fastcall SoundInstToggleSpeech(void)
 {
 	sgfSoundInst1014a4c0 = !sgfSoundInst1014a4c0;
