@@ -1820,4 +1820,3 @@ void __fastcall D3DLogDDError(const char *pszMessage, HRESULT hResult)
 	}
 	FogErrorManagerLog("***** DirectDraw error: %s - %s (0x%x)", pszMessage, pszName, hResult);
 }
-

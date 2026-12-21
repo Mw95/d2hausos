@@ -670,6 +670,12 @@ static void __fastcall SkillsEMonSkill317Use(UNIT *ptUnit, int nLevel)
 	}
 }
 
+#line 791
+static void __fastcall SkillsEMonSkill294Use(UNIT *ptUnit, int nLevel)
+{
+}
+
+#line 772
 static void __fastcall SkillsEMonSkill318Use(UNIT *ptUnit, int nLevel)
 {
 	UNIT *ptMissile;
@@ -689,10 +695,7 @@ static void __fastcall SkillsEMonSkill318Use(UNIT *ptUnit, int nLevel)
 	D2CommonMissileSetScratchSecond(ptMissile, (DWORD)nDX);
 }
 
-static void __fastcall SkillsEMonSkill294Use(UNIT *ptUnit, int nLevel)
-{
-}
-
+#line 795
 void __fastcall SkillsEMonOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
 {
 	DWORD hSkill;

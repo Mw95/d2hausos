@@ -12,7 +12,7 @@ void __stdcall StatsUnitSetActiveStateBit(HUNIT hUnit, int nShift, BOOL fSet)
 	if (ptStats == NULL)
 		return;
 
-#line 1099
+#line 1100
 	D2ASSERT(nShift < UNIT_STATE_NUM_STATES);
 
 	(&ptStats->dwChangedStates0)[nShift >> 5] |= FoggdwBitMasks[nShift & 31];
@@ -36,10 +36,10 @@ DWORD __stdcall StatsGetState(HUNIT hUnit, DWORD dwShift)
 			return 0;
 
 		ptStats = hUnit->ptStats;
-#line 1134
+#line 1135
 		D2ASSERT(ptStats);
 
-#line 1135
+#line 1136
 		D2ASSERT(nShift < UNIT_STATE_NUM_STATES);
 
 		pdwPending = &ptStats->dwStates0 + (nShift >> 5);
@@ -52,11 +52,11 @@ void __stdcall StatsUnitSetActiveStateValue(HUNIT hUnit, int nShift, BOOL fSet)
 	STATS_STRUCT *ptStats;
 	DWORD *pdwActive;
 
-#line 1155
+#line 1156
 	D2ASSERT((STATS_STRUCT *)UnitGetStats (hUnit));
 	ptStats = hUnit->ptStats;
 
-#line 1156
+#line 1157
 	D2ASSERT(nShift < UNIT_STATE_NUM_STATES);
 
 	if (fSet)
@@ -72,11 +72,11 @@ DWORD __stdcall StatsUnitTestActiveStateBit(HUNIT hUnit, int nShift)
 	STATS_STRUCT *ptStats;
 	DWORD *pdwActive;
 
-#line 1173
+#line 1174
 	D2ASSERT(UnitGetStats(hUnit));
 	ptStats = hUnit->ptStats;
 
-#line 1174
+#line 1175
 	D2ASSERT(nShift < UNIT_STATE_NUM_STATES);
 
 	pdwActive = &ptStats->dwChangedStates0 + (nShift >> 5);
@@ -100,7 +100,7 @@ BOOL __stdcall StatsUnitTestAnyActiveState(HUNIT hUnit)
 	int i;
 
 	ptStats = hUnit->ptStats;
-#line 1203
+#line 1204
 	D2ASSERT(ptStats);
 
 	i = 0;
@@ -117,10 +117,10 @@ DWORD *__stdcall StatsUnitGetChangedFlags(HUNIT hUnit)
 {
 	STATS_STRUCT *ptStats;
 
-#line 1220
+#line 1221
 	D2ASSERT(hUnit);
 	ptStats = hUnit->ptStats;
-#line 1222
+#line 1223
 	D2ASSERT(ptStats);
 	return &ptStats->dwChangedStates0;
 }
@@ -130,7 +130,7 @@ void __stdcall StatsUnitCommitPendingFlags(HUNIT hUnit, DWORD dwBoss)
 	STATS_STRUCT *ptStats;
 
 	ptStats = hUnit->ptStats;
-#line 1238
+#line 1239
 	D2ASSERT(ptStats);
 
 	if (dwBoss != 0)
@@ -183,7 +183,7 @@ DWORD *__stdcall StatsUnitGetPendingFlags(HUNIT hUnit)
 	STATS_STRUCT *ptStats;
 
 	ptStats = hUnit->ptStats;
-#line 1328
+#line 1329
 	D2ASSERT(ptStats);
 
 	return &ptStats->dwStates0;
@@ -208,13 +208,13 @@ static BOOL __fastcall StatsTestStateInSet(int nShift, DWORD dwFlagBlock0, DWORD
 
 	dwMask = 1;
 	dwFlags = 0;
-#line 1355
+#line 1356
 	D2ASSERT(nShift < UNIT_STATE_NUM_STATES);
 
 	nFlagBlock = nShift / 32;
 	dwMask <<= nShift % 32;
 	D2_OPAQUE(nFlagBlock);
-#line 1360
+#line 1361
 	D2ASSERT(nFlagBlock < UNIT_STATE_BLOCKS);
 
 	switch (nFlagBlock)
@@ -317,12 +317,12 @@ void __stdcall StatsUnitClearLastSix(HUNIT hUnit)
 
 BOOL __stdcall StatsTestStateSendsValue(int nShift)
 {
-	return StatsTestStateInSet(nShift, 0xA54BAD38, 805328163, 1099169792, 131746, 0x922021FD);
+	return StatsTestStateInSet(nShift, 0xA54BAD38, 805328163, 0xC1840000, 131746, 0x922021FD);
 }
 
 BOOL __stdcall StatsTestStateSendsTwoValues(int nShift)
 {
-	return StatsTestStateInSet(nShift, 1064960, 164352, 0x82000000, 0xFD200004, 546314242);
+	return StatsTestStateInSet(nShift, 1064960, 164352, 33554432, 0xFD200004, 546314242);
 }
 
 BOOL __stdcall StatsTestStateSetAll(int nShift)
@@ -345,7 +345,7 @@ DWORD __stdcall StatsUnitGetZero(HUNIT hUnit)
 	STATS_STRUCT *ptStats;
 
 	ptStats = hUnit->ptStats;
-#line 1610
+#line 1611
 	D2ASSERT(ptStats);
 
 	return 0;
@@ -513,7 +513,9 @@ BOOL __stdcall StatsUnitTestArmorClassLowered(HUNIT hUnit)
 		return TRUE;
 	if (ptStats->dwStates2 & 33554432)
 		return TRUE;
-	return (ptStats->dwStates3 >> 17) & 1;
+	if (ptStats->dwStates3 & 131072)
+		return TRUE;
+	return (ptStats->dwStates4 >> 28) & 1;
 }
 
 BOOL __stdcall StatsUnitTestFireResistLowered(HUNIT hUnit)

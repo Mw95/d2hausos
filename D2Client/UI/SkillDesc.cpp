@@ -9,8 +9,8 @@ extern int gnUiPanelY;
 #define UIPANELY(nY)	(gnScreenHeight + gnUiPanelY + (nY) - 480)
 typedef int (__fastcall *PFNSKILLDESCTEXT)(WORD *pwszText, int nSkill, const SKILLSTXT *ptSkillTxt, int nLevel, int nCharges);
 typedef void (__fastcall *PFNSKILLDESCDRAW)(DWORD dwSkill, DWORD dwSkillTxt, int nLevel, int nLeft, int nY, int nRight);
-typedef void (__fastcall *PFNSKILLDESCNUMBERS)(DWORD dwSkill, DWORD dwSkillTxt, int nLevel, int *pnFirst, DWORD *pdwFirstColor, int *pnSecond, DWORD *pdwSecondColor);
-
+typedef void (__fastcall *PFNSKILLDESCNUMBERS)(DWORD hSkill, const SKILLSTXT *ptSkillTxt, int nLevel, int *pnFirst, DWORD *pdwFirstColor, int *pnSecond, DWORD *pdwSecondColor);
+typedef int SkillDescPad01; typedef int SkillDescPad02; typedef int SkillDescPad03; typedef int SkillDescPad04; typedef int SkillDescPad05; typedef int SkillDescPad06;
 struct SKILLDESC
 {
  	PFNSKILLDESCTEXT	pfnWriteLevelText;
@@ -277,37 +277,37 @@ static int __fastcall UISkillDescWriteRoyalStrike(WORD *pwszText, int nSkill, co
 
 static SKILLDESC sgatSkillDesc[156] =
 {
-	{ NULL, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementDual, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingPair },
+	{ NULL, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementDual, UISkillDescCalcRatingPair },
 	{ NULL, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawKick, NULL },
-	{ NULL, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementThrown, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingThrown },
+	{ NULL, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementThrown, UISkillDescCalcRatingThrown },
 	{ NULL, NULL, NULL, NULL },
-	{ NULL, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawLeftHandThrow, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingLeftThrow },
+	{ NULL, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawLeftHandThrow, UISkillDescCalcRatingLeftThrow },
 	{ NULL, NULL, NULL, NULL },
-	{ UISkillDescWriteAttackSkill, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawPlainDamage, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingWeapon },
+	{ UISkillDescWriteAttackSkill, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawPlainDamage, UISkillDescCalcRatingWeapon },
 	{ UISkillDescWriteAttackSkill, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementDamage, NULL },
 	{ UISkillDescWriteInnerSight, NULL, NULL, NULL },
 	{ UISkillDescWritePercentChance, NULL, NULL, NULL },
-	{ UISkillDescWriteJab, UISkillDescWriteJabHits, (PFNSKILLDESCDRAW)UISkillDescDrawParamSecondPair, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingWeapon },
+	{ UISkillDescWriteJab, UISkillDescWriteJabHits, (PFNSKILLDESCDRAW)UISkillDescDrawParamSecondPair, UISkillDescCalcRatingWeapon },
 	{ UISkillDescWriteAttackSkill, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementDamage, NULL },
-	{ UISkillDescWriteMultipleShot, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementDamage, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingWeapon },
+	{ UISkillDescWriteMultipleShot, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementDamage, UISkillDescCalcRatingWeapon },
 	{ UISkillDescWritePercentChance, NULL, NULL, NULL },
-	{ UISkillDescWriteAttackSkill, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementDamage, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingWeapon },
+	{ UISkillDescWriteAttackSkill, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementDamage, UISkillDescCalcRatingWeapon },
 	{ UISkillDescWritePoisonJavelin, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementThrown, NULL },
 	{ UISkillDescWriteAttackSkill, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementDamage, NULL },
 	{ UISkillDescWriteSlowMissiles, NULL, NULL, NULL },
 	{ UISkillDescWritePercentChance, NULL, NULL, NULL },
-	{ UISkillDescWriteImpale, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawParamFirstPair, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingWeapon },
+	{ UISkillDescWriteImpale, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawParamFirstPair, UISkillDescCalcRatingWeapon },
 	{ UISkillDescWriteAttackSkill, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementThrown, NULL },
 	{ UISkillDescWriteIceArrow, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementDamage, NULL },
 	{ UISkillDescWriteGuidedArrow, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawParamSecondPair, NULL },
 	{ UISkillDescWritePenetrate, NULL, NULL, NULL },
 	{ UISkillDescWriteChargedStrike, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementDamage, NULL },
 	{ UISkillDescWritePlagueJavelin, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementThrown, NULL },
-	{ UISkillDescWriteStrafe, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawParamFirstPair, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingWeapon },
+	{ UISkillDescWriteStrafe, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawParamFirstPair, UISkillDescCalcRatingWeapon },
 	{ UISkillDescWriteImmolationArrow, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementDamage, NULL },
 	{ UISkillDescWriteDopplezon, NULL, NULL, NULL },
 	{ UISkillDescWritePercentChance, NULL, NULL, NULL },
-	{ UISkillDescWriteFend, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawParamSecondPair, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingWeapon },
+	{ UISkillDescWriteFend, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawParamSecondPair, UISkillDescCalcRatingWeapon },
 	{ UISkillDescWriteFreezingArrow, UISkillDescWriteFreezingRadius, (PFNSKILLDESCDRAW)UISkillDescDrawElementDamage, NULL },
 	{ UISkillDescWriteValkyrie, NULL, NULL, NULL },
 	{ UISkillDescWritePercentChance, NULL, NULL, NULL },
@@ -350,7 +350,7 @@ static SKILLDESC sgatSkillDesc[156] =
 	{ UISkillDescWriteRaiseSkeleton, UISkillDescWriteSkeletonStats, NULL, NULL },
 	{ UISkillDescWriteCurseDivided, NULL, NULL, NULL },
 	{ UISkillDescWriteCurse, UISkillDescWriteTargetDamage, NULL, NULL },
-	{ UISkillDescWritePoisonDagger, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementDamage, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingWeapon },
+	{ UISkillDescWritePoisonDagger, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementDamage, UISkillDescCalcRatingWeapon },
 	{ UISkillDescWriteCorpseExplosion, UISkillDescWriteCorpseDamage, NULL, NULL },
 	{ UISkillDescWriteClayGolem, NULL, NULL, NULL },
 	{ UISkillDescWriteIronMaiden, NULL, NULL, NULL },
@@ -373,7 +373,7 @@ static SKILLDESC sgatSkillDesc[156] =
 	{ UISkillDescWriteBoneSpirit, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementDamage, NULL },
 	{ UISkillDescWriteFireGolem, UISkillDescWriteFireGolemLife, NULL, NULL },
 	{ UISkillDescWriteRevive, UISkillDescWriteReviveDuration, NULL, NULL },
-	{ UISkillDescWriteSacrifice, UISkillDescWriteSacrificeSelf, (PFNSKILLDESCDRAW)UISkillDescDrawParamFirstPair, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingWeapon },
+	{ UISkillDescWriteSacrifice, UISkillDescWriteSacrificeSelf, (PFNSKILLDESCDRAW)UISkillDescDrawParamFirstPair, UISkillDescCalcRatingWeapon },
 	{ UISkillDescWriteSmite, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawSmite, NULL },
 	{ UISkillDescWriteMight, NULL, NULL, NULL },
 	{ UISkillDescWritePrayer, NULL, NULL, NULL },
@@ -383,17 +383,17 @@ static SKILLDESC sgatSkillDesc[156] =
 	{ UISkillDescWriteThorns, NULL, NULL, NULL },
 	{ UISkillDescWriteDefiance, NULL, NULL, NULL },
 	{ UISkillDescWriteResistAura, NULL, NULL, NULL },
-	{ UISkillDescWriteZeal, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawParamSecondPair, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingPair },
-	{ UISkillDescWriteCharge, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawParamSecondPair, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingPair },
+	{ UISkillDescWriteZeal, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawParamSecondPair, UISkillDescCalcRatingPair },
+	{ UISkillDescWriteCharge, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawParamSecondPair, UISkillDescCalcRatingPair },
 	{ UISkillDescWriteBlessedAim, NULL, NULL, NULL },
 	{ UISkillDescWriteCleansing, NULL, NULL, NULL },
 	{ UISkillDescWriteResistAura, NULL, NULL, NULL },
-	{ UISkillDescWriteVengeance, UISkillDescWriteVengeanceBonus, (PFNSKILLDESCDRAW)UISkillDescDrawVengeance, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingWeapon },
+	{ UISkillDescWriteVengeance, UISkillDescWriteVengeanceBonus, (PFNSKILLDESCDRAW)UISkillDescDrawVengeance, UISkillDescCalcRatingWeapon },
 	{ UISkillDescWriteBlessedHammer, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawBlessedHammer, NULL },
 	{ UISkillDescWriteConcentration, NULL, NULL, NULL },
 	{ UISkillDescWriteHolyFreeze, NULL, NULL, NULL },
 	{ UISkillDescWriteVigor, NULL, NULL, NULL },
-	{ UISkillDescWriteConversion, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawPlainDamage, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingWeapon },
+	{ UISkillDescWriteConversion, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawPlainDamage, UISkillDescCalcRatingWeapon },
 	{ UISkillDescWriteHolyShield, NULL, NULL, NULL },
 	{ UISkillDescWriteHolyShock, NULL, NULL, NULL },
 	{ UISkillDescWriteSanctuary, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementDamage, NULL },
@@ -403,33 +403,33 @@ static SKILLDESC sgatSkillDesc[156] =
 	{ UISkillDescWriteConviction, NULL, NULL, NULL },
 	{ UISkillDescWriteRedemption, NULL, NULL, NULL },
 	{ UISkillDescWriteResistAura, NULL, NULL, NULL },
-	{ UISkillDescWriteBash, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawBash, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingWeapon },
+	{ UISkillDescWriteBash, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawBash, UISkillDescCalcRatingWeapon },
 	{ UISkillDescWriteWeaponMastery, NULL, NULL, NULL },
 	{ UISkillDescWriteWeaponMastery, NULL, NULL, NULL },
 	{ UISkillDescWriteWeaponMastery, NULL, NULL, NULL },
 	{ UISkillDescWriteHowl, NULL, NULL, NULL },
 	{ UISkillDescWriteFindPotion, NULL, NULL, NULL },
 	{ UISkillDescWriteLeap, NULL, NULL, NULL },
-	{ UISkillDescWriteDoubleSwing, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementDual, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingPair },
+	{ UISkillDescWriteDoubleSwing, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementDual, UISkillDescCalcRatingPair },
 	{ UISkillDescWriteWeaponMastery, NULL, NULL, NULL },
 	{ UISkillDescWriteWeaponMastery, NULL, NULL, NULL },
 	{ UISkillDescWriteWeaponMastery, NULL, NULL, NULL },
 	{ UISkillDescWriteTaunt, NULL, NULL, NULL },
 	{ UISkillDescWriteShout, NULL, NULL, NULL },
-	{ UISkillDescWriteStun, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementDual, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingWeapon },
-	{ UISkillDescWriteDoubleThrow, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawDoubleThrow, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingPair },
+	{ UISkillDescWriteStun, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementDual, UISkillDescCalcRatingWeapon },
+	{ UISkillDescWriteDoubleThrow, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawDoubleThrow, UISkillDescCalcRatingPair },
 	{ UISkillDescWriteIncreasedStamina, NULL, NULL, NULL },
 	{ UISkillDescWriteFindItem, NULL, NULL, NULL },
-	{ UISkillDescWriteLeapAttack, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawParamSecondPair, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingPair },
-	{ UISkillDescWriteConcentrate, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawParamFirstPair, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingWeapon },
+	{ UISkillDescWriteLeapAttack, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawParamSecondPair, UISkillDescCalcRatingPair },
+	{ UISkillDescWriteConcentrate, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawParamFirstPair, UISkillDescCalcRatingWeapon },
 	{ UISkillDescWriteIronSkin, NULL, NULL, NULL },
 	{ UISkillDescWriteBattleCry, NULL, NULL, NULL },
-	{ UISkillDescWriteFrenzy, UISkillDescWriteFrenzyLength, (PFNSKILLDESCDRAW)UISkillDescDrawParamDual, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingPair },
+	{ UISkillDescWriteFrenzy, UISkillDescWriteFrenzyLength, (PFNSKILLDESCDRAW)UISkillDescDrawParamDual, UISkillDescCalcRatingPair },
 	{ UISkillDescWriteIncreasedSpeed, NULL, NULL, NULL },
 	{ UISkillDescWriteBattleOrders, NULL, NULL, NULL },
 	{ UISkillDescWriteGrimWard, NULL, NULL, NULL },
-	{ UISkillDescWriteWhirlwind, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawParamFirstPair, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingWeapon },
-	{ UISkillDescWriteBerserk, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawParamFirstPair, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingPair },
+	{ UISkillDescWriteWhirlwind, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawParamFirstPair, UISkillDescCalcRatingWeapon },
+	{ UISkillDescWriteBerserk, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawParamFirstPair, UISkillDescCalcRatingPair },
 	{ UISkillDescWriteNaturalResist, NULL, NULL, NULL },
 	{ UISkillDescWriteWarCry, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawPlainDamage, NULL },
 	{ UISkillDescWriteBattleCommand, NULL, NULL, NULL },
@@ -450,55 +450,55 @@ static SKILLDESC sgatSkillDescExpansion[60] =
 	{ UISkillDescWriteBlaze, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementPlain, NULL },
 	{ UISkillDescWriteInferno, UISkillDescWriteInfernoMinMana, (PFNSKILLDESCDRAW)UISkillDescDrawInferno, NULL },
 	{ UISkillDescWriteCarrionVine, NULL, NULL, NULL },
-	{ UISkillDescWriteFeralRage, UISkillDescWriteFeralRageExtra, (PFNSKILLDESCDRAW)UISkillDescDrawParamThirdPair, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingPair },
-	{ UISkillDescWriteMaul, UISkillDescWriteMaulExtra, (PFNSKILLDESCDRAW)UISkillDescDrawElementDual, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingPair },
+	{ UISkillDescWriteFeralRage, UISkillDescWriteFeralRageExtra, (PFNSKILLDESCDRAW)UISkillDescDrawParamThirdPair, UISkillDescCalcRatingPair },
+	{ UISkillDescWriteMaul, UISkillDescWriteMaulExtra, (PFNSKILLDESCDRAW)UISkillDescDrawElementDual, UISkillDescCalcRatingPair },
 	{ UISkillDescWriteFissure, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementDamage, NULL },
 	{ UISkillDescWriteCycloneArmor, NULL, NULL, NULL },
 	{ UISkillDescWriteHeartOfWolverine, NULL, NULL, NULL },
 	{ UISkillDescWriteDireWolf, UISkillDescWriteSummonLife, NULL, NULL },
-	{ UISkillDescWriteRabies, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementDamage, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingPair },
-	{ UISkillDescWriteFireClaws, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementDamage, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingWeapon },
+	{ UISkillDescWriteRabies, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementDamage, UISkillDescCalcRatingPair },
+	{ UISkillDescWriteFireClaws, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementDamage, UISkillDescCalcRatingWeapon },
 	{ UISkillDescWriteTwister, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawPlainDamage, NULL },
 	{ UISkillDescWriteSolarCreeper, NULL, NULL, NULL },
-	{ UISkillDescWriteHunger, UISkillDescWriteHungerExtra, (PFNSKILLDESCDRAW)UISkillDescDrawFlatPercent, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingWeapon },
+	{ UISkillDescWriteHunger, UISkillDescWriteHungerExtra, (PFNSKILLDESCDRAW)UISkillDescDrawFlatPercent, UISkillDescCalcRatingWeapon },
 	{ UISkillDescWriteShockWave, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawPlainDamage, NULL },
 	{ UISkillDescWriteAttackSkill, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementDamage, NULL },
 	{ UISkillDescWriteAttackSkill, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawPlainDamage, NULL },
 	{ UISkillDescWriteSpiritOfBarbs, NULL, NULL, NULL },
 	{ UISkillDescWriteGrizzly, UISkillDescWriteSummonLife, NULL, NULL },
-	{ UISkillDescWriteFury, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawParamSecondPair, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingPair },
+	{ UISkillDescWriteFury, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawParamSecondPair, UISkillDescCalcRatingPair },
 	{ UISkillDescWriteStormDamage, UISkillDescWriteStormExtra, (PFNSKILLDESCDRAW)UISkillDescDrawElementDamage, NULL },
 	{ UISkillDescWriteStormDamage, UISkillDescWriteStormExtra, (PFNSKILLDESCDRAW)UISkillDescDrawElementDamage, NULL },
 	{ UISkillDescWriteFireBlast, UISkillDescWriteFireBlastExtra, (PFNSKILLDESCDRAW)UISkillDescDrawElementDamage, NULL },
 	{ UISkillDescWriteClawMastery, NULL, NULL, NULL },
 	{ UISkillDescWriteAttackSkill, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawPlainDamage, NULL },
-	{ UISkillDescWriteTigerStrike, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawChargeSkill, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingPair },
-	{ UISkillDescWriteDragonTalon, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawKickSkill, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingWeapon },
+	{ UISkillDescWriteTigerStrike, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawChargeSkill, UISkillDescCalcRatingPair },
+	{ UISkillDescWriteDragonTalon, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawKickSkill, UISkillDescCalcRatingWeapon },
 	{ UISkillDescWriteShockWeb, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawElementDamage, NULL },
 	{ UISkillDescWriteBladeSentinel, UISkillDescWriteBladeSentinelExtra, (PFNSKILLDESCDRAW)UISkillDescDrawPlainDamage, NULL },
 	{ UISkillDescWriteBurstOfSpeed, NULL, NULL, NULL },
-	{ UISkillDescWriteFistsOfFire, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawChargeSkill, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingPair },
-	{ UISkillDescWriteDragonClaw, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawParamDual, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingPair },
+	{ UISkillDescWriteFistsOfFire, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawChargeSkill, UISkillDescCalcRatingPair },
+	{ UISkillDescWriteDragonClaw, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawParamDual, UISkillDescCalcRatingPair },
 	{ UISkillDescWriteChargedBoltSentry, UISkillDescWriteChargedBoltSentryExtra, NULL, NULL },
 	{ UISkillDescWriteWakeOfFire, UISkillDescWriteSentryExtra, NULL, NULL },
 	{ UISkillDescWritePercentChance, NULL, NULL, NULL },
 	{ UISkillDescWriteCloakOfShadows, UISkillDescWriteCloakOfShadowsExtra, NULL, NULL },
-	{ UISkillDescWriteCobraStrike, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawChargeSkill, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingPair },
+	{ UISkillDescWriteCobraStrike, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawChargeSkill, UISkillDescCalcRatingPair },
 	{ UISkillDescWriteBladeFury, UISkillDescWriteInfernoMinMana, (PFNSKILLDESCDRAW)UISkillDescDrawPlainDamage, NULL },
 	{ UISkillDescWriteFade, NULL, NULL, NULL },
 	{ UISkillDescWriteShadowWarrior, NULL, NULL, NULL },
-	{ UISkillDescWriteClawsOfThunder, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawChargeSkill, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingPair },
-	{ UISkillDescWriteDragonTail, UISkillDescWriteDragonTailExtra, (PFNSKILLDESCDRAW)UISkillDescDrawKickSkill, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingWeapon },
+	{ UISkillDescWriteClawsOfThunder, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawChargeSkill, UISkillDescCalcRatingPair },
+	{ UISkillDescWriteDragonTail, UISkillDescWriteDragonTailExtra, (PFNSKILLDESCDRAW)UISkillDescDrawKickSkill, UISkillDescCalcRatingWeapon },
 	{ UISkillDescWriteLightningSentry, UISkillDescWriteSentryExtra, NULL, NULL },
 	{ UISkillDescWriteWakeOfInferno, UISkillDescWriteSentryExtra, NULL, NULL },
 	{ UISkillDescWriteMindBlast, UISkillDescWriteMindBlastExtra, (PFNSKILLDESCDRAW)UISkillDescDrawPlainDamage, NULL },
-	{ UISkillDescWriteBladesOfIce, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawChargeSkill, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingPair },
-	{ UISkillDescWriteDragonFlight, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawKickSkill, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingWeapon },
+	{ UISkillDescWriteBladesOfIce, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawChargeSkill, UISkillDescCalcRatingPair },
+	{ UISkillDescWriteDragonFlight, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawKickSkill, UISkillDescCalcRatingWeapon },
 	{ UISkillDescWriteDeathSentry, UISkillDescWriteDeathSentryExtra, NULL, NULL },
 	{ UISkillDescWriteBladeShield, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawPlainDamage, NULL },
 	{ UISkillDescWriteVenom, NULL, NULL, NULL },
 	{ UISkillDescWriteShadowMaster, NULL, NULL, NULL },
-	{ UISkillDescWriteRoyalStrike, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawChargeSkill, (PFNSKILLDESCNUMBERS)UISkillDescCalcRatingPair },
+	{ UISkillDescWriteRoyalStrike, NULL, (PFNSKILLDESCDRAW)UISkillDescDrawChargeSkill, UISkillDescCalcRatingPair },
 };
 static int sgnSkillDescExpansionCount = 60;
 
@@ -2090,7 +2090,7 @@ static int __fastcall UISkillDescWritePoisonJavelin(WORD *pwszText, int nSkill, 
 	nBonus = D2CommonSkillsCalcELevDamage(ptSkillTxt->dwSkillId, nLevel);
 	nMin = (((ptSkillTxt->EMin + nBonus) << ptSkillTxt->HitShift) * nLength) >> 8;
 	nMax = (((ptSkillTxt->EMax + nBonus) << ptSkillTxt->HitShift) * nLength) >> 8;
-	UISkillDescWriteSeconds(pwszText, 10819, nLength, FALSE);
+	UISkillDescWriteSeconds(pwszText, 10820, nLength, FALSE);
 	UISkillDescWriteRangeLine(pwszText, nMin, nMax, 5, 0);
 	return nCount + 1;
 }
@@ -2107,7 +2107,7 @@ static int __fastcall UISkillDescWritePlagueJavelin(WORD *pwszText, int nSkill, 
 	nBonus = D2CommonSkillsCalcELevDamage(ptSkillTxt->dwSkillId, nLevel);
 	nMin = (((ptSkillTxt->EMin + nBonus) << ptSkillTxt->HitShift) * nLength) >> 8;
 	nMax = (((ptSkillTxt->EMax + nBonus) << ptSkillTxt->HitShift) * nLength) >> 8;
-	UISkillDescWriteSeconds(pwszText, 10819, nLength, FALSE);
+	UISkillDescWriteSeconds(pwszText, 10820, nLength, FALSE);
 	UISkillDescWriteRangeLine(pwszText, nMin, nMax, 5, 0);
 	return nCount + 1;
 }
@@ -2314,7 +2314,7 @@ static int __fastcall UISkillDescWriteJab(WORD *pwszText, int nSkill, const SKIL
 
 static int __fastcall UISkillDescWriteJabHits(WORD *pwszText, int nSkill, const SKILLSTXT *ptSkillTxt, int nLevel, int nCharges)
 {
-	D2LangUnicodestrcat(pwszText, (const WORD *)D2LangStrGetStringByIndex(10837));
+	D2LangUnicodestrcat(pwszText, (const WORD *)D2LangStrGetStringByIndex(10838));
 	D2LangUnicodestrcat(pwszText, (const WORD *)D2LangStrGetStringByIndex(3998));
 	return 1;
 }
@@ -2351,6 +2351,17 @@ static int __fastcall UISkillDescWriteFrozenArmor(WORD *pwszText, int nSkill, co
 	return 1;
 }
 
+#line 6190
+static int __fastcall UISkillDescWriteInfernoMinMana(WORD *pwszText, int nSkill, const SKILLSTXT *ptSkillTxt, int nLevel, int nCharges)
+{
+	int nValue;
+
+	nValue = ptSkillTxt->Param[2];
+	UISkillDescWriteLabelNumber(pwszText, 4368, nValue, FALSE);
+	return 1;
+}
+
+#line 2417
 static int __fastcall UISkillDescWriteInferno(WORD *pwszText, int nSkill, const SKILLSTXT *ptSkillTxt, int nLevel, int nCharges)
 {
 	char szRange[32];
@@ -2759,7 +2770,7 @@ static int __fastcall UISkillDescWriteBoneArmor(WORD *pwszText, int nSkill, cons
 
 	UISkillDescWriteManaCost(pwszText, nSkill, ptSkillTxt, nLevel, nCharges);
 	nValue = D2CommonSkillsCalcParamOneByLevel(nSkill, nLevel);
-	UISkillDescWriteLabelNumberUnit(pwszText, 4292, nValue, 10002, FALSE);
+	UISkillDescWriteLabelNumberUnit(pwszText, 4292, nValue, 10003, FALSE);
 	return 1;
 }
 
@@ -2842,7 +2853,7 @@ static int __fastcall UISkillDescWritePoisonDagger(WORD *pwszText, int nSkill, c
 	nBonus = D2CommonSkillsCalcELevDamage(ptSkillTxt->dwSkillId, nLevel);
 	nMin = (((ptSkillTxt->EMin + nBonus) << ptSkillTxt->HitShift) * nLength) >> 8;
 	nMax = (((ptSkillTxt->EMax + nBonus) << ptSkillTxt->HitShift) * nLength) >> 8;
-	UISkillDescWriteSeconds(pwszText, 10819, nLength, FALSE);
+	UISkillDescWriteSeconds(pwszText, 10820, nLength, FALSE);
 	UISkillDescWriteRangeLine(pwszText, nMin, nMax, 5, 0);
 	return 1;
 }
@@ -2999,7 +3010,7 @@ static int __fastcall UISkillDescWritePoisonDamage(WORD *pwszText, int nSkill, c
 	nBonus = D2CommonSkillsCalcELevDamage(ptSkillTxt->dwSkillId, nLevel);
 	nMin = (((ptSkillTxt->EMin + nBonus) << ptSkillTxt->HitShift) * nLength) >> 8;
 	nMax = (((ptSkillTxt->EMax + nBonus) << ptSkillTxt->HitShift) * nLength) >> 8;
-	UISkillDescWriteSeconds(pwszText, 10819, nLength, FALSE);
+	UISkillDescWriteSeconds(pwszText, 10820, nLength, FALSE);
 	UISkillDescWriteRangeLine(pwszText, nMin, nMax, 5, 0);
 	return 1;
 }
@@ -3550,7 +3561,7 @@ static int __fastcall UISkillDescWriteHolyShock(WORD *pwszText, int nSkill, cons
 	D2LangUnicodetoUnicode(wszNumber, szNumber, 32);
 	D2LangUnicodestrcat(pwszText, (const WORD *)D2LangStrGetStringByIndex(4259));
 	D2LangUnicodestrcat(pwszText, wszNumber);
-	D2LangUnicodestrcat(pwszText, (const WORD *)D2LangStrGetStringByIndex(10052));
+	D2LangUnicodestrcat(pwszText, (const WORD *)D2LangStrGetStringByIndex(10053));
 	D2LangUnicodestrcat(pwszText, (const WORD *)D2LangStrGetStringByIndex(3998));
 	UISkillDescWriteYards(pwszText, 4270, D2CommonSkillsCalcParamOneByLevel(nSkill, nLevel));
 	return 1;
@@ -3562,7 +3573,7 @@ static int __fastcall UISkillDescWriteSanctuary(WORD *pwszText, int nSkill, cons
 
 	UISkillDescWriteElementLine(pwszText, nSkill, ptSkillTxt, nLevel, 0);
 	nValue = D2CommonSkillsCalcParamThreeByLevel(nSkill, nLevel);
-	UISkillDescWriteLabelNumberUnit(pwszText, 4256, nValue, 22300, TRUE);
+	UISkillDescWriteLabelNumberUnit(pwszText, 4256, nValue, 10879, TRUE);
 	UISkillDescWriteYards(pwszText, 4270, D2CommonSkillsCalcParamOneByLevel(nSkill, nLevel));
 	return 1;
 }
@@ -3620,7 +3631,7 @@ static int __fastcall UISkillDescWriteConviction(WORD *pwszText, int nSkill, con
 	int nValue;
 
 	nValue = D2CommonSkillsCalcParamThreeByLevel(nSkill, nLevel);
-	UISkillDescWriteLabelNumberUnit(pwszText, 22299, nValue, 4275, FALSE);
+	UISkillDescWriteLabelNumberUnit(pwszText, 10877, nValue, 4275, FALSE);
 	nValue = -D2CommonSkillsCalcCurveValue(nLevel, ptSkillTxt->Param[4], ptSkillTxt->Param[5]);
 	UISkillDescWriteLabelNumberUnit(pwszText, 4273, nValue, 4275, FALSE);
 	UISkillDescWriteYards(pwszText, 4270, D2CommonSkillsCalcParamOneByLevel(nSkill, nLevel));
@@ -3644,7 +3655,7 @@ static int __fastcall UISkillDescWriteWeaponMastery(WORD *pwszText, int nSkill, 
 	int nValue;
 
 	Unicode wszText[128];
-	D2LangUnicodesprintf(128, wszText, (DWORD)D2LangStrGetStringByIndex(21776), D2CommonSkillsCalcCurveValue(nLevel, 0, 25));
+	D2LangUnicodesprintf(128, wszText, (DWORD)D2LangStrGetStringByIndex(10880), D2CommonSkillsCalcCurveValue(nLevel, 0, 25));
 	D2LangUnicodestrcat(wszText, (const WORD *)D2LangStrGetStringByIndex(3998));
 	D2LangUnicodestrcat(pwszText, wszText);
 	nValue = D2CommonSkillsGetDifficultyTableEntry(nLevel, nSkill, 1);
@@ -3995,7 +4006,7 @@ static int __fastcall UISkillDescWritePoisonCreeper(WORD *pwszText, int nSkill, 
 	nBonus = D2CommonSkillsCalcELevDamage(ptSkillTxt->dwSkillId, nLevel);
 	nMin = (((ptSkillTxt->EMin + nBonus) << ptSkillTxt->HitShift) * nLength) >> 8;
 	nMax = (((ptSkillTxt->EMax + nBonus) << ptSkillTxt->HitShift) * nLength) >> 8;
-	UISkillDescWriteSeconds(pwszText, 10819, nLength, FALSE);
+	UISkillDescWriteSeconds(pwszText, 10820, nLength, FALSE);
 	UISkillDescWriteRangeLine(pwszText, nMin, nMax, 5, 0);
 	UISkillDescWriteMonsterLife(pwszText, 425, 0, ptSkillTxt->Param[2] * (nLevel - 1));
 	return 1;
@@ -4147,7 +4158,7 @@ static int __fastcall UISkillDescWriteRabies(WORD *pwszText, int nSkill, const S
 	nBonus = D2CommonSkillsCalcELevDamage(ptSkillTxt->dwSkillId, nLevel);
 	nMin = (((ptSkillTxt->EMin + nBonus) << ptSkillTxt->HitShift) * nLength) >> 8;
 	nMax = (((ptSkillTxt->EMax + nBonus) << ptSkillTxt->HitShift) * nLength) >> 8;
-	UISkillDescWriteSeconds(pwszText, 10819, nLength, FALSE);
+	UISkillDescWriteSeconds(pwszText, 10820, nLength, FALSE);
 	UISkillDescWriteRangeLine(pwszText, nMin, nMax, 5, 0);
 	nValue = D2CommonSkillsCalcToHitByLevel(nSkill, nLevel);
 	UISkillDescWriteLabelNumberUnit(pwszText, 4274, nValue, 4275, TRUE);
@@ -4383,25 +4394,24 @@ static int __fastcall UISkillDescWriteSecondsRange(WORD *pwszText, DWORD dwStrin
 static int __fastcall UISkillDescWriteWerebearExtra(WORD *pwszText, int nSkill, const SKILLSTXT *ptSkillTxt, int nLevel, int nCharges)
 {
 	UNIT *ptPlayer;
+	int nValue;
 
 	ptPlayer = UnitGetPlayer();
+	nValue = D2CommonSkillsCalcParamFiveByLevel(nSkill, nLevel) + D2CommonSkillsGetFormLifePercent(ptPlayer);
+	UISkillDescWriteLabelNumberUnit(pwszText, 4294, nValue, 4275, TRUE);
 	UISkillDescWriteSeconds(pwszText, 4272, D2CommonSkillsGetFormLength(ptPlayer), FALSE);
 	return 1;
 }
 
 static int __fastcall UISkillDescWriteWerebear(WORD *pwszText, int nSkill, const SKILLSTXT *ptSkillTxt, int nLevel, int nCharges)
 {
-	UNIT *ptPlayer;
 	int nValue;
 
-	ptPlayer = UnitGetPlayer();
 	UISkillDescWriteManaCost(pwszText, nSkill, ptSkillTxt, nLevel, nCharges);
 	nValue = D2CommonSkillsCalcParamThreeByLevel(nSkill, nLevel);
 	UISkillDescWriteLabelNumberUnit(pwszText, 4273, nValue, 4275, TRUE);
 	nValue = D2CommonSkillsCalcParamOneByLevel(nSkill, nLevel);
 	UISkillDescWriteLabelNumberUnit(pwszText, 4256, nValue, 4275, TRUE);
-	nValue = D2CommonSkillsCalcParamFiveByLevel(nSkill, nLevel) + D2CommonSkillsGetFormLifePercent(ptPlayer);
-	UISkillDescWriteLabelNumberUnit(pwszText, 4294, nValue, 4275, TRUE);
 	return 1;
 }
 
@@ -4411,7 +4421,7 @@ static int __fastcall UISkillDescWriteFissure(WORD *pwszText, int nSkill, const 
 
 	UISkillDescWriteManaCost(pwszText, nSkill, ptSkillTxt, nLevel, nCharges);
 	ptStats = (const MISSILESTXT *)D2CommonMissileTblsGetMissile(461);
-#line 5728
+#line 5725
 	D2ASSERT(ptStats);
 	UISkillDescWriteSeconds(pwszText, 4272, ptStats->LevRange * nLevel + ptStats->Range, FALSE);
 	UISkillDescWriteElementLine(pwszText, nSkill, ptSkillTxt, nLevel, 0);
@@ -4424,7 +4434,7 @@ static int __fastcall UISkillDescWriteCycloneArmor(WORD *pwszText, int nSkill, c
 
 	UISkillDescWriteManaCost(pwszText, nSkill, ptSkillTxt, nLevel, nCharges);
 	nValue = D2CommonSkillsCalcParamOneByLevel(nSkill, nLevel);
-	UISkillDescWriteLabelNumberUnit(pwszText, 4292, nValue, 10002, FALSE);
+	UISkillDescWriteLabelNumberUnit(pwszText, 4292, nValue, 10003, FALSE);
 	return 1;
 }
 
@@ -4485,7 +4495,7 @@ static int __fastcall UISkillDescWriteShockWeb(WORD *pwszText, int nSkill, const
 	nMin = ptSkillTxt->EMin + nBonus;
 	nMax = ptSkillTxt->EMax + nBonus;
 	nLength = ptMissile->LevRange * (nLevel - 1) + ptMissile->Range;
-#line 5890
+#line 5887
 	D2ASSERTMSG(ptSkillTxt->Param[1], "ptSkill->nParam2");
 	nValue = (nLevel - 1) / ptSkillTxt->Param[1] + ptSkillTxt->Param[0];
 	nMin = (nMin << ptSkillTxt->HitShift) >> 8;
@@ -4768,6 +4778,8 @@ static int __fastcall UISkillDescWriteDragonTail(WORD *pwszText, int nSkill, con
 	int nValue;
 
 	UISkillDescWriteManaCost(pwszText, nSkill, ptSkillTxt, nLevel, nCharges);
+	nValue = D2CommonSkillsCalcToHitByLevel(nSkill, nLevel);
+	UISkillDescWriteLabelNumberUnit(pwszText, 4274, nValue, 4275, TRUE);
 	nValue = D2CommonSkillsCalcParamOneByLevel(nSkill, nLevel);
 	UISkillDescWriteLabelNumberUnit(pwszText, 22314, nValue, 4275, TRUE);
 	return 1;
@@ -4785,15 +4797,7 @@ static int __fastcall UISkillDescWriteDragonClaw(WORD *pwszText, int nSkill, con
 	return 1;
 }
 
-static int __fastcall UISkillDescWriteInfernoMinMana(WORD *pwszText, int nSkill, const SKILLSTXT *ptSkillTxt, int nLevel, int nCharges)
-{
-	int nValue;
-
-	nValue = ptSkillTxt->Param[2];
-	UISkillDescWriteLabelNumber(pwszText, 4368, nValue, FALSE);
-	return 1;
-}
-
+#line 6199
 static int __fastcall UISkillDescWriteBladeFury(WORD *pwszText, int nSkill, const SKILLSTXT *ptSkillTxt, int nLevel, int nCharges)
 {
 	int nValue;
@@ -4935,7 +4939,7 @@ static int __fastcall UISkillDescWriteVenom(WORD *pwszText, int nSkill, const SK
 	nBonus = D2CommonSkillsCalcELevDamage(ptSkillTxt->dwSkillId, nLevel);
 	nMin = (((ptSkillTxt->EMin + nBonus) << ptSkillTxt->HitShift) * nLength) >> 8;
 	nMax = (((ptSkillTxt->EMax + nBonus) << ptSkillTxt->HitShift) * nLength) >> 8;
-	UISkillDescWriteSeconds(pwszText, 10819, nLength, FALSE);
+	UISkillDescWriteSeconds(pwszText, 10820, nLength, FALSE);
 	UISkillDescWriteRangeLine(pwszText, nMin, nMax, 5, 0);
 	return 1;
 }
@@ -5008,14 +5012,6 @@ static int __fastcall UISkillDescWriteShadowMaster(WORD *pwszText, int nSkill, c
 	return 1;
 }
 
-static inline BOOL UISkillDescTestBonus(UNIT *ptPlayer, int nSkill)
-{
-	DWORD dwSkill;
-
-	dwSkill = D2CommonSkillsFindByKey(ptPlayer, nSkill);
-	return dwSkill && D2CommonSkillsCalcNodeLevel(ptPlayer, dwSkill, 1) && !D2CommonSkillsCalcNodeLevel(ptPlayer, dwSkill, 0);
-}
-
 void __fastcall UISkillDescDrawTreeHint(int nSkill, int nLevel, int nCharges, int nX, int nY)
 {
 	char szLevel[32];
@@ -5024,6 +5020,7 @@ void __fastcall UISkillDescDrawTreeHint(int nSkill, int nLevel, int nCharges, in
 	const SKILLDESC *ptDesc;
 	BOOL fBonus;
 	UNIT *ptPlayer;
+	DWORD dwSkill;
 
 	ptDesc = UISkillDescGetRecord(nSkill);
 	if (!ptDesc)
@@ -5033,8 +5030,12 @@ void __fastcall UISkillDescDrawTreeHint(int nSkill, int nLevel, int nCharges, in
 	Unicode wszLevel[32];
 	fBonus = FALSE;
 	ptPlayer = UnitGetPlayer();
-	if (ptPlayer && UISkillDescTestBonus(ptPlayer, nSkill))
-		fBonus = TRUE;
+	if (ptPlayer)
+	{
+		dwSkill = D2CommonSkillsFindByKey(ptPlayer, nSkill);
+		if (dwSkill && D2CommonSkillsCalcNodeLevel(ptPlayer, dwSkill, 1) && !D2CommonSkillsCalcNodeLevel(ptPlayer, dwSkill, 0))
+			fBonus = TRUE;
+	}
 	D2LangUnicodestrcpy(wszText, (const WORD *)D2LangStrGetStringByIndex(4252));
 	if (ptDesc->pfnWriteLevelText)
 	{
@@ -5116,7 +5117,7 @@ extern void UISkillDescWriteButtonText(WORD *pwszText, int nSkill, const SKILLST
 		D2LangUnicodestrcat(pwszText, (const WORD *)D2LangStrGetStringByIndex(22306));
 }
 
-#line 6634
+#line 6631
 static BOOL __fastcall UISkillDescHasClassSkill(void)
 {
 	UNIT *ptPlayer;
@@ -5150,7 +5151,7 @@ static BOOL __fastcall UISkillDescHasClassSkill(void)
 	return FALSE;
 }
 
-#line 6522
+#line 6519
 void __fastcall UISkillDescDrawButtonHint(int nSkill, DWORD dwColor, int nLevel, int nCharges, int nX, int nY)
 {
 	int nWidth, nHeight;
@@ -5164,7 +5165,8 @@ void __fastcall UISkillDescDrawButtonHint(int nSkill, DWORD dwColor, int nLevel,
 		ptSkillTxt = (const SKILLSTXT *)D2CommonDataTblsGetSkill(nSkill);
 		Unicode wszText[660];
 		UISkillDescWriteButtonText((WORD *)wszText, nSkill, ptSkillTxt, ptDesc, nLevel, nCharges);
-		D2LangUnicodestrcat(wszText, (const WORD *)D2LangStrGetStringByIndex(UISkillDescGetNameStringIndex(nSkill, 1)));
+		pwszName = (const WORD *)D2LangStrGetStringByIndex(UISkillDescGetNameStringIndex(nSkill, 1));
+		D2LangUnicodestrcat(wszText, pwszName);
 		D2LangUnicodestrcat(wszText, (const WORD *)D2LangStrGetStringByIndex(3998));
 		D2LangUnicodestrcat(wszText, (const WORD *)D2LangStrGetStringByIndex(UISkillDescGetNameStringIndex(nSkill, 0)));
 		D2WinFontGetTextSize(wszText, &nWidth, &nHeight);
@@ -5201,7 +5203,6 @@ static void UISkillDescDrawRequiredText(int nSkill, int nLevel, int nCharges, in
 	const SKILLSTXT *ptSkillTxt;
 	UNIT *ptPlayer;
 	DWORD dwSkill;
-	int nReq;
 
 	ptSkillTxt = (const SKILLSTXT *)D2CommonDataTblsGetSkill(nSkill);
 	Unicode wszText[660];
@@ -5237,8 +5238,7 @@ static void UISkillDescDrawRequiredText(int nSkill, int nLevel, int nCharges, in
 	}
 	else
 	{
-		nReq = ptSkillTxt->reqlevel + nLevel;
-		UISkillDescWriteLabelNumber((WORD *)wszText, 4187, nReq, FALSE);
+		UISkillDescWriteLabelNumber((WORD *)wszText, 4187, ptSkillTxt->reqlevel + nLevel, FALSE);
 	}
 	D2LangUnicodestrcat(wszText, (const WORD *)D2LangStrGetStringByIndex(UISkillDescGetNameStringIndex(nSkill, 1)));
 	D2LangUnicodestrcat(wszText, (const WORD *)D2LangStrGetStringByIndex(3998));
@@ -5263,7 +5263,7 @@ void __fastcall UISkillDescDrawRequiredHint(int nSkill, int nLevel, int nCharges
 	UISkillDescDrawRequiredText(nSkill, nLevel, nCharges, nX, nY, ptDesc);
 }
 
-#line 6667
+#line 6664
 static void UISkillDescDrawSheetNumber(int nValue, DWORD dwColor, int nLeft, int nY, int nRight)
 {
 	char szNumber[32];
@@ -5361,7 +5361,7 @@ void __fastcall UISkillDescDrawSheetSkills(void)
 			nSecond = 0;
 			dwFirstColor = 0;
 			dwSecondColor = 0;
-			ptDesc->pfnCalcSheetRating(dwSkill, dwSkillTxt, nLevel, &nFirst, &dwFirstColor, &nSecond, &dwSecondColor);
+			ptDesc->pfnCalcSheetRating(dwSkill, (const SKILLSTXT *)dwSkillTxt, nLevel, &nFirst, &dwFirstColor, &nSecond, &dwSecondColor);
 			if (nFirst || nSecond)
 			{
 				nPlace++;
@@ -5426,6 +5426,6 @@ int __fastcall UISkillDescCalcSheetRating(BOOL fLeft)
 	nFirst = 0;
 	nSecond = 0;
 	if (ptDesc && ptDesc->pfnCalcSheetRating)
-		ptDesc->pfnCalcSheetRating(dwSkill, dwSkillTxt, nLevel, &nFirst, &dwFirstColor, &nSecond, &dwSecondColor);
+		ptDesc->pfnCalcSheetRating(dwSkill, (const SKILLSTXT *)dwSkillTxt, nLevel, &nFirst, &dwFirstColor, &nSecond, &dwSecondColor);
 	return nFirst;
 }

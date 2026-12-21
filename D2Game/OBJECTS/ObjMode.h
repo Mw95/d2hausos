@@ -47,10 +47,6 @@ int __fastcall ObjectModeOperateTorch(OBJOPERATE *pObjectParam);
 int __fastcall ObjectModeOperateBrazier(OBJOPERATE *pObjectParam);
 int __fastcall ObjectModeOperateSanctuaryPortal(OBJOPERATE *pObjectParam);
 int __fastcall ObjectModeOperateHellgate(OBJOPERATE *pObjectParam);
-int __fastcall ObjectModeOperateGuildStone(OBJOPERATE *pObjectParam);
-int __fastcall ObjectModeOperateGuildVault(OBJOPERATE *pObjectParam);
-int __fastcall ObjectModeOperateTrophyCase(OBJOPERATE *pObjectParam);
-int __fastcall ObjectModeOperateMessageBoard(OBJOPERATE *pObjectParam);
 int __fastcall ObjectModeOperateTownPortal(OBJOPERATE *pObjectParam);
 int __fastcall ObjectModeOperateLevelPortal(OBJOPERATE *pObjectParam);
 int __fastcall ObjectModeOperateWaypoint(OBJOPERATE *pObjectParam);
@@ -91,7 +87,6 @@ void __fastcall ObjectModeShrineSkillEnd(UNIT *hUnit, DWORD dwState);
 int __fastcall ObjectModeOperate(GAME *ptGame, UNIT *hPlayer, WORD UnitType, DWORD dwUnitId);
 void __fastcall ObjectModeOperateInRange(GAME *ptGame, UNIT *hUnit, DWORD dwUnitType, DWORD dwUnitId);
 void __fastcall ObjectModeDoorUpdate(GAME *ptGame, UNIT *hUnit, DWORD dwObjectId);
-void __fastcall ObjectModeGuildStoneRelease(GAME *ptGame, UNIT *hUnit, UNIT *hObject);
 void __fastcall ObjectModeWaypointTravel(GAME *ptGame, UNIT *hPlayer, DWORD dwObjectId, WORD wLevelId);
 
 BOOL __fastcall ObjectModePowerupMaxMana(GAME *ptGame, UNIT *hUnit, int nValue);

@@ -141,7 +141,7 @@ struct BNERRINFO
 #define BN_PRODUCT_CLASSIC		1144144982
 #define BN_PRODUCT_EXPANSION	1144150096
 #define BN_PRODUCT			(BnIsExpansion() ? BN_PRODUCT_EXPANSION : BN_PRODUCT_CLASSIC)
-#define BN_VERSION		7
+#define BN_VERSION		8
 
 struct BNREPLY35
 {
@@ -201,7 +201,7 @@ struct BNCLIENTINTERFACE
  	BYTE *		(__fastcall *pfnQueryAdUrl)(DWORD dwId);
 };
 
-extern INIT_PARAMS *gptInitParams;
+extern INIT_PARAMS *gptParams;
 extern DWORD gdwLastAdId;
 extern DWORD gdwNonce;
 extern BNGatewayAccess gtGateways;

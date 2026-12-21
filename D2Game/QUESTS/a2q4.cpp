@@ -539,6 +539,13 @@ BYTE __fastcall A2Q4Sequence(QUEST *pQuestInfo  )
 	return TRUE;
 }
 
+#line 173
+BOOL __fastcall A2Q3NoStaff(GAME *ptGame  , UNIT *hUnit )
+{
+	return !ITEMSFindByType(hUnit, A2Q2_CODE_STAFF);
+}
+
+#line 880
 void __fastcall A2Q4PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	GAME *ptGame;
@@ -958,6 +965,7 @@ BOOL __fastcall A2Q4FlagSeen(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
+#line 1551
 BOOL __fastcall A2Q4CreditInLevel(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecord;

@@ -8,11 +8,7 @@
 
 void __fastcall QuestsFXAffectNear(GAME *ptGame, UNIT *hUnit, int nRange, int nDelayMin, int nDelayMax, BOOL fUndead);
 
-void __fastcall FriendlyAffectNear(GAME *ptGame, UNIT *hUnit)
-{
-	QuestsFXAffectNear(ptGame, hUnit, 35, 25, 125, FALSE);
-}
-
+#line 16
 BOOL __fastcall FriendlyClearHostile(GAME *ptGame  , UNIT *hPlayer , UNIT *hUnit)
 {
 #line 20

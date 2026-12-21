@@ -5,6 +5,7 @@
 #include "../AI/AiThink.h"
 #include "../GAME/Event.h"
 #include "../ITEMS/ItemMode.h"
+#include "../MISSILES/MissMode.h"
 #include "../MISSILES/Missiles.h"
 #include "../OBJECTS/ObjMode.h"
 #include "../PLAYER/Player.h"
@@ -297,13 +298,15 @@ BOOL __fastcall SkillsThunderStormStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 	return TRUE;
 }
 
+void __fastcall SUnitMsgSkillEvent(UNIT *hUnit, UNIT *hTarget, WORD wSkill, WORD wLevel, DWORD dwSeed, DWORD dwArg4, BYTE bCharges);
+
 BOOL __fastcall SkillsThunderStorm(GAME *ptGame, UNIT *hUnit, int nLevel)
 {
 	SKILLSTATE tData2;
-	SKILLSTATE tData;
 	SKILLSTXT *ptSkillsTxt;
 	DWORD ptSkill;
 	UNIT *hTarget;
+	UNIT *hMissile;
 	int nPercent;
 	int i;
 
@@ -317,19 +320,12 @@ BOOL __fastcall SkillsThunderStorm(GAME *ptGame, UNIT *hUnit, int nLevel)
 		{
 			if (!hUnit || (!D2CommonDungeonRoomIsTown(D2CommonUnitGetPathRoom(hUnit)) && !D2CommonDungeonRoomIsTown(D2CommonUnitGetPathRoom(hTarget))))
 			{
-				for (i = 0; i < (int)(sizeof(SKILLSTATE) / sizeof(DWORD)); i++)
-					((DWORD *)&tData)[i] = 0;
-				tData.hSource = hUnit;
-				tData.hTarget = hTarget;
-				tData.nSkill = SKILL_THUNDER_STORM;
-				tData.nLevel = nLevel;
-				tData.nDuration = 2;
-				tData.dwStatId = 31;
-				tData.nStatValue = 0;
-				tData.dwState = STATE_THUNDERSTRUCK;
-				SkillsSetState(&tData);
-				D2CommonUnitAddAnimOverlay(hTarget, 1, 0);
-				SkillsCreateMissileAt(ptGame, hUnit, nLevel, MISSILE_THUNDERSTORM1, (int)D2CommonUnitGetX(hTarget), (int)D2CommonUnitGetY(hTarget));
+				hMissile = SkillsCreateMissileAt(ptGame, hUnit, nLevel, MISSILE_THUNDERSTORM1, (int)D2CommonUnitGetX(hTarget), (int)D2CommonUnitGetY(hTarget));
+				if (hMissile)
+				{
+					MissModeCollide(ptGame, hMissile, hTarget, TRUE);
+					SUnitMsgSkillEvent(hUnit, hTarget, SKILL_THUNDER_STORM, nLevel, 0, 0, 0);
+				}
 			}
 			D2CommonSkillsSetNodeScratchC(ptSkill, hTarget->dwId);
 		}
@@ -558,7 +554,7 @@ BOOL __fastcall SkillsChargedBolt(GAME *ptGame, UNIT *hUnit, int nLevel)
 		tCreateMissile.dwModifyArg = (DWORD)i;
 		if (SkillsGetTargetSpot(ptGame, hUnit, &tCreateMissile.nDX, &tCreateMissile.nDY))
 		{
-#line 766
+#line 770
 			D2ASSERT(tCreateMissile.nDX && tCreateMissile.nDY);
 			MissilesCreate(ptGame, &tCreateMissile);
 		}
@@ -722,13 +718,16 @@ BOOL __fastcall SkillsStaticField(GAME *ptGame, UNIT *hUnit, int nLevel)
 	int nMin;
 	int nPercent;
 	int nDamage;
+	int nStaticMin;
+	int nLife;
+	int nResist;
 	int i;
 	int j;
 
 	nX = (int)D2CommonUnitGetX(hUnit);
 	nY = (int)D2CommonUnitGetY(hUnit);
 	ptSkill = (SKILLSTXT *)D2CommonDataTblsGetSkill(SKILL_STATIC_FIELD);
-#line 1006
+#line 1010
 	D2ASSERT(ptSkill);
 	nRange = D2CommonSkillsCalcParamOneByLevel(SKILL_STATIC_FIELD, nLevel);
 	nPercent = ptSkill->Param[3];
@@ -746,13 +745,20 @@ BOOL __fastcall SkillsStaticField(GAME *ptGame, UNIT *hUnit, int nLevel)
 	D2CommonUnitFindsInit(ptGame->pMemPool, &tFind, pRoom, nX, nY, nRange, 0, &tArgs);
 	D2CommonUnitFindsFindUnits(&tFind);
 	D2CommonFieldTblsFreePair(tArgs.pFieldPair);
+	nStaticMin = ((MONDIFFICULTYTXT *)D2CommonDataTblsGetDifficultyLevel(ptGame->bDifficultyLevel))->StaticFieldMin;
 	for (i = 0; i < tFind.nNumUnits; i++)
 	{
 		if (!SUnitIsHostile(ptGame, hUnit, tFind.phUnitsArray[i]))
 			continue;
-		nDamage = (((int)D2CommonStatsUnitGetValue(tFind.phUnitsArray[i], 6) >> 8) * nPercent / 100) << 8;
+		nLife = D2CommonStatsUnitGetValue(tFind.phUnitsArray[i], 6);
+		if (ptGame->fExpansion && nLife <= D2CommonStatsUnitCalcMaxHp(tFind.phUnitsArray[i]) * nStaticMin / 100)
+			continue;
+		nDamage = ((nLife >> 8) * nPercent / 100) << 8;
 		if (nDamage < nMin)
 			nDamage = nMin;
+		nResist = D2CommonStatsUnitGetValue(tFind.phUnitsArray[i], 41);
+		if (nResist < 0)
+			nDamage = nDamage * 100 / (100 - nResist);
 		for (j = 0; j < (int)(sizeof(DAMAGE) / sizeof(DWORD)); j++)
 			((DWORD *)&tDamage)[j] = 0;
 		tDamage.nLightningDamage = nDamage;
@@ -864,7 +870,7 @@ void __fastcall SkillsEnergyShieldAbsorb(UNIT *hAttacker, UNIT *hUnit, DAMAGE *p
 	nDamage = min(nDamage, nMana * 4 / nFactor);
 	ptDamage->nTotalDamage -= nDamage;
 	nMana += nFactor * nDamage / -4;
-#line 1219
+#line 1240
 	D2ASSERT(nMana >= 0);
 	D2CommonStatsUnitSetValue(hUnit, 8, nMana);
 	if (hAttacker && hUnit && nDamage)
@@ -949,14 +955,14 @@ static SKILLCHART sgptSkillChart[NUM_SORCERESS_SKILLS] =
 
 BOOL __fastcall SkillsSorStart(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nLevel)
 {
-#line 1376
+#line 1397
 	D2ASSERT(nSkillId >= SKILL_SORCERESS_START);
-#line 1377
+#line 1398
 	D2ASSERT(nSkillId - SKILL_SORCERESS_START < NUM_SORCERESS_SKILLS);
 	if (!SkillsHasMana(hUnit))
 		return FALSE;
 	if (sgptSkillChart[nSkillId - SKILL_SORCERESS_START].pfnStart) {
-#line 1384
+#line 1405
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptSkillChart[nSkillId - SKILL_SORCERESS_START].pfnStart), "sgptSkillChart[ nSkillId - SKILL_SORCERESS_START ].pfnStart");
 		if (sgptSkillChart[nSkillId - SKILL_SORCERESS_START].pfnStart(ptGame, hUnit, nLevel))
 			SkillsUseMana(ptGame, hUnit);
@@ -966,7 +972,7 @@ BOOL __fastcall SkillsSorStart(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nL
 	return TRUE;
 
 }
-#line 1391
+#line 1412
 
 BOOL __fastcall SkillsSorUse(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel)
 {
@@ -974,13 +980,13 @@ BOOL __fastcall SkillsSorUse(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel
 	int nSorSkillId;
 
 	nSorSkillId = nSkillId - SKILL_SORCERESS_START;
-#line 1404
+#line 1425
 	D2ASSERT(nSorSkillId >= 0);
-#line 1405
+#line 1426
 	D2ASSERT(nSorSkillId < NUM_SORCERESS_SKILLS);
 	if (sgptSkillChart[nSorSkillId].pfnUse)
 	{
-#line 1409
+#line 1430
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptSkillChart[nSorSkillId].pfnUse), "sgptSkillChart[nSorSkillId].pfnUse");
 		if (sgptSkillChart[nSorSkillId].pfnUse(ptGame, hUnit, nLevel))
 		{

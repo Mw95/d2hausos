@@ -25,6 +25,7 @@ typedef struct A5Q6RECORD A5Q6RECORD;
 
 void __fastcall A5Q6Init(QUEST *pQuest);
 void __fastcall A5Q6OpenChamber(GAME *ptGame);
+void __fastcall A5Q6SpawnMinion(GAME *ptGame, GAMEROOM *hRoom, UNIT *hMissile);
 BOOL __fastcall A5Q6ChamberClosed(GAME *ptGame, UNIT *hPlayer);
 void __fastcall A5Q6ObjInitPortal(OBJINIT *ptInit);
 BOOL __fastcall A5Q6OperatePortal(OBJOPERATE *pObjectParam);

@@ -24,13 +24,6 @@ struct RUNNINGTEXTFRAME
 	char szAdd[VIDTST_TEXTMAX];
 };
 
-struct WARNINGFRAME
-{
-	char szCaption[VIDTST_CAPTIONMAX];
-	char szText[VIDTST_TEXTMAX];
-	char szSkip[VIDTST_TEXTMAX];
-};
-
 struct RESULTFRAME
 {
 	char szCaption[VIDTST_CAPTIONMAX];

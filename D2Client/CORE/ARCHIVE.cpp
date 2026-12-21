@@ -24,6 +24,19 @@ HCELFILE __fastcall ArchiveLoadCel(const char *pszName, DWORD eType)
 	return hCelFile;
 }
 
+#line 267
+static BOOL __cdecl ArchiveFilePrintf(HANDLE hFile, const char *pszFormat, ...)
+{
+	char szText[256];
+	DWORD dwWritten;
+	va_list pArgs;
+
+	va_start(pArgs, pszFormat);
+	dwWritten = (DWORD)wvsprintfA(szText, pszFormat, pArgs);
+	return WriteFile(hFile, szText, dwWritten, &dwWritten, NULL);
+}
+
+#line 80
 HCELFILE __fastcall ArchiveLoadCelWithSize(const char *pszName, DWORD *pdwSize, DWORD eType)
 {
 	HCELFILE hCelFile;
@@ -207,15 +220,5 @@ void __cdecl ArchiveDumpMemory(void)
 	CloseHandle(hFile);
 }
 
-static BOOL __cdecl ArchiveFilePrintf(HANDLE hFile, const char *pszFormat, ...)
-{
-	char szText[256];
-	DWORD dwWritten;
-	va_list pArgs;
-
-	va_start(pArgs, pszFormat);
-	dwWritten = (DWORD)wvsprintfA(szText, pszFormat, pArgs);
-	return WriteFile(hFile, szText, dwWritten, &dwWritten, NULL);
-}
-
+#line 278
 void __cdecl operator delete(void *, void *) { }

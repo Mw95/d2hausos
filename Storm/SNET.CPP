@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "D:\\D2\\3rdParty\\STORM\\SOURCE\\SNET.CPP"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\3rdParty\\STORM\\SOURCE\\SNET.CPP"
 #include "Storm.h"
 #include "StormTpl.h"
 
@@ -512,7 +512,7 @@ static inline CONNREC *ConnLocal(void)
 	}
 }
 
-static inline CONNREC *ConnFind(DWORD dwId)
+extern CONNREC *ConnFind(DWORD dwId);   __inline CONNREC *ConnFind(DWORD dwId)
 {
 	int i;
 	CONNLIST *ptList;
@@ -553,7 +553,7 @@ static inline CONNREC *ConnFindDropped(DWORD dwId)
 	return NULL;
 }
 
-static inline BOOL ConnAddrEqual(const BYTE *pbAddr1, const BYTE *pbAddr2)
+extern BOOL ConnAddrEqual(const BYTE *pbAddr1, const BYTE *pbAddr2);   __inline BOOL ConnAddrEqual(const BYTE *pbAddr1, const BYTE *pbAddr2)
 {
 	return memcmp(pbAddr1, pbAddr2, 16) == 0;
 }

@@ -11,6 +11,7 @@ struct LVLTYPESTXT
 {
 	char File[32][60];
 	BYTE Act;
+	int Expansion;
 };
 typedef struct LVLTYPESTXT LVLTYPESTXT, *PTLVLTYPESTXT;
 
@@ -320,6 +321,10 @@ struct DIFFICULTYLEVELSTXT
 	int LifeStealDivisor;
 	int ManaStealDivisor;
 	int ExtraUniqueMonsters;
+	int UniqueDamageBonus;
+	int ChampionDamageBonus;
+	int HireableBossDamagePercent;
+	int StaticFieldMin;
 };
 typedef struct DIFFICULTYLEVELSTXT DIFFICULTYLEVELSTXT, *PTDIFFICULTYLEVELSTXT;
 
@@ -817,6 +822,7 @@ struct LVLPRESTTXT
 	int Animate;
 	int KillEdge;
 	int FillBlanks;
+	int Expansion;
 	int nAnimStep;
 	int SizeX;
 	int SizeY;
@@ -848,6 +854,7 @@ struct LVLSUBTXT
 	int Prob[5];
 	int Trials[5];
 	int Max[5];
+	int Expansion;
 };
 typedef struct LVLSUBTXT LVLSUBTXT, *PTLVLSUBTXT;
 

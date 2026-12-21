@@ -85,6 +85,10 @@ DWORD __fastcall SeedRand(D2SEED *ptSeed, DWORD nMax)
 	return SeedAdvance(ptSeed) & (nMax - 1);
 }
 
+void __stdcall GuildNothing(DWORD dwUnused1)
+{
+}
+
 DWORD __fastcall RandomNothingZero(void)
 {
 	return 0;

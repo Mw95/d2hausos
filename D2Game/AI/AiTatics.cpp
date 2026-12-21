@@ -402,6 +402,8 @@ BOOL __fastcall AiWalkAround(GAME *ptGame, UNIT *hUnit, UNIT *hOther, BYTE bRang
 	int nDY;
 	int nRange;
 
+	if (!hOther)
+		return AiStepAside(ptGame, hUnit, 2);
 	nX = (int)D2CommonUnitGetX(hOther);
 	nY = (int)D2CommonUnitGetY(hOther);
 	ptSeed = &hUnit->tSeed;

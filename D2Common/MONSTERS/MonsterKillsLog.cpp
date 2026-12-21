@@ -266,7 +266,7 @@ BOOL __fastcall MonsterKillsLogRollRecord(DWORD dwSeed, PTMONKILLSRECORD ptRecor
 	return TRUE;
 }
 
-static const WORD scawHireStrings[9] = { 0, 3371, 3372, 21891, 21889, 21890, 3377, 3376, 3375 };
+static const WORD scawHireStrings[9] = { 0, 3371, 3372, 10888, 10886, 10887, 3377, 3376, 3375 };
 
 WCHAR * __fastcall MonsterKillsLogGetString(int nIndex)
 {
@@ -298,7 +298,7 @@ DWORD __stdcall MonsterKillsLogCalcReviveCost(HUNIT hUnit)
 	DWORD dwCost;
 
 	dwCost = D2CommonStatsUnitGetValue(hUnit, 12);
-	dwCost = dwCost * dwCost * 20;
+	dwCost = dwCost * dwCost * 15;
 	if (dwCost > 50000)
 		return 50000;
 	return dwCost;

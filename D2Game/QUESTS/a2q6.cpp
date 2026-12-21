@@ -939,6 +939,12 @@ void __fastcall A2Q6InitOrifice(OBJINIT *ptInit)
 		D2CommonUnitSetMode(ptInit->hObject, 2);
 }
 
+#line 241
+void __fastcall A2Q5UnitAttached(GAME *ptGame  , QUEST *pQuest , UNIT *hUnit  )
+{
+}
+
+#line 1218
 BYTE __fastcall A2Q6ObjectTimer(GAME *ptGame  , QUEST *pQuest )
 {
 	int nCount;

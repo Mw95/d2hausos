@@ -102,7 +102,7 @@ PTANIMDATATBL __fastcall DataTblsGetAnimData(void)
 
 static __inline int DataTblsGetRestrictedState(int nLoadedValue)
 {
-#line 564
+#line 560
 	D2ASSERT(nLoadedValue < MAX_SKILL_RESTRICTED_STATES);
 	return sgcnRestrictedStates[nLoadedValue];
 }
@@ -141,7 +141,7 @@ static __inline int DataTblsGetMonAnimMode(char *szAnim)
 
 PTDIFFICULTYLEVELSTXT __stdcall DataTblsGetDifficultyLevel(int nDifficultyLevel)
 {
-#line 812
+#line 815
 	D2ASSERT(nDifficultyLevel < sgtDataTables.nNumDifficultyLevels && nDifficultyLevel >= 0);
 	return &sgtDataTables.ptDifficultyLevelsTxt[nDifficultyLevel];
 }
@@ -170,7 +170,7 @@ void * __stdcall DataTblsLoadExcelFile(HD2ARCHIVE hArchive, const char *pszName,
 	char szPath[MAX_PATH];
 
 	wsprintfA(szPath, "%s\\%s%s", "DATA\\GLOBAL\\EXCEL", pszName, pszExt);
-#line 838
+#line 841
 	return ArchiveAllocBufferAndRead(hArchive, szPath, (DWORD *)pnSize, D2_THIS_FILE, __LINE__);
 }
 
@@ -190,12 +190,12 @@ void * __stdcall DataTblsAllocAndTokenize(HD2ARCHIVE hArchive, char *pszName, vo
 			pbData = (BYTE *)DataTblsLoadExcelFile(hArchive, "levels", ".txt", &nSize);
 		else
 			pbData = (BYTE *)DataTblsLoadExcelFile(hArchive, pszName, ".txt", &nSize);
-#line 973
+#line 994
 		D2ASSERT(pbData);
 		hExcel = FogExcelOpen(pbData, nSize);
 		nRows = (int)FogExcelGetRowCount(hExcel);
 		nByteSize = nRows * nStride;
-#line 980
+#line 1001
 		pRecords = D2ALLOCPOOL(NULL, nByteSize);
 		memset(pRecords, 0, nByteSize);
 		FogExcelReadRecords(hExcel, pDescriptors, pRecords, nRows, nStride);
@@ -203,7 +203,7 @@ void * __stdcall DataTblsAllocAndTokenize(HD2ARCHIVE hArchive, char *pszName, vo
 		strcpy(szBinName, pszName);
 		strcat(szBinName, ".bin");
 		DataTblsWriteBinFile(szBinName, pRecords, nByteSize, nRows);
-#line 990
+#line 1014
 		D2FREEPOOL(NULL, pRecords);
 	}
 	if (gbReadBinTables)
@@ -212,7 +212,7 @@ void * __stdcall DataTblsAllocAndTokenize(HD2ARCHIVE hArchive, char *pszName, vo
 		pbData = (BYTE *)DataTblsLoadExcelFile(hArchive, "levels", ".txt", &nSize);
 	else
 		pbData = (BYTE *)DataTblsLoadExcelFile(hArchive, pszName, ".txt", &nSize);
-#line 1006
+#line 1031
 	D2ASSERT(pbData);
 	if (gbReadBinTables)
 	{
@@ -224,7 +224,7 @@ void * __stdcall DataTblsAllocAndTokenize(HD2ARCHIVE hArchive, char *pszName, vo
 		hExcel = FogExcelOpen(pbData, nSize);
 		nRows = (int)FogExcelGetRowCount(hExcel);
 		nByteSize = nRows * nStride;
-#line 1030
+#line 1060
 		pRecords = D2ALLOCPOOL(NULL, nByteSize);
 		memset(pRecords, 0, nByteSize);
 		FogExcelReadRecords(hExcel, pDescriptors, pRecords, nRows, nStride);
@@ -249,11 +249,11 @@ void __stdcall DataTblsFreeBlock(void *pbBuffer)
 		if (gbReadBinTables)
 		{
 			pbData = (BYTE *)pbBuffer - 4;
-#line 1065
+#line 1095
 			D2FREEPOOL(NULL, pbData);
 		}
 		else
-#line 1067
+#line 1097
 			D2FREEPOOL(NULL, pbBuffer);
 	}
 }
@@ -423,11 +423,15 @@ void __stdcall DataTblsLoadAll(HD2ARCHIVE hArchive, DWORD dwLoadFiles, DWORD dwL
 			{ "MonsterColdDivisor", EXCEL_TYPE_DWORD, 0, offsetof(DIFFICULTYLEVELSTXT, MonsterColdDivisor), NULL },
 			{ "AiCurseDivisor", EXCEL_TYPE_DWORD, 0, offsetof(DIFFICULTYLEVELSTXT, AiCurseDivisor), NULL },
 			{ "ExtraUniqueMonsters", EXCEL_TYPE_DWORD, 0, offsetof(DIFFICULTYLEVELSTXT, ExtraUniqueMonsters), NULL },
+			{ "UniqueDamageBonus", EXCEL_TYPE_DWORD, 0, offsetof(DIFFICULTYLEVELSTXT, UniqueDamageBonus), NULL },
+			{ "ChampionDamageBonus", EXCEL_TYPE_DWORD, 0, offsetof(DIFFICULTYLEVELSTXT, ChampionDamageBonus), NULL },
+			{ "HireableBossDamagePercent", EXCEL_TYPE_DWORD, 0, offsetof(DIFFICULTYLEVELSTXT, HireableBossDamagePercent), NULL },
+			{ "StaticFieldMin", EXCEL_TYPE_DWORD, 0, offsetof(DIFFICULTYLEVELSTXT, StaticFieldMin), NULL },
 			{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 		};
 
 		sgtDataTables.ptDifficultyLevelsTxt = (PTDIFFICULTYLEVELSTXT)DataTblsAllocAndTokenize(hArchive, "difficultylevels", tDesc, &sgtDataTables.nNumDifficultyLevels, sizeof(DIFFICULTYLEVELSTXT));
-#line 804
+#line 807
 		D2ASSERT(sgtDataTables.nNumDifficultyLevels == NUM_DIFFICULTY_LEVELS);
 	}
 	MonsterTblsLoadHirelings(hArchive);
@@ -706,7 +710,7 @@ void __fastcall DataTblsLoadSkills(HD2ARCHIVE hArchive)
 
 		ptSkill->ptReqSkill1 = ptSkill->reqskill1 >= 0 ? &sgtDataTables.ptSkillsTxt[ptSkill->reqskill1] : NULL;
 		ptSkill->ptReqSkill2 = ptSkill->reqskill2 >= 0 ? &sgtDataTables.ptSkillsTxt[ptSkill->reqskill2] : NULL;
-#line 804
+#line 807
 		ptSkill->ptReqSkill3 = ptSkill->reqskill3 >= 0 ? &sgtDataTables.ptSkillsTxt[ptSkill->reqskill3] : NULL;
 
 		fMonster = ptSkill->monster;

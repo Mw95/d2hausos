@@ -5,6 +5,7 @@
 #include "DataTbls.h"
 #include <stddef.h>
 #include "StormImports.h"
+extern "C" DWORD __fastcall FogOrdinal10227(void);
 
 extern "C" int __cdecl StormOrdinal578(char *, DWORD, const char *, ...);
 #define StormSStrPrintf StormOrdinal578
@@ -436,12 +437,14 @@ PTMONSTATS __stdcall MonsterTblsGetStats(int nClass)
 {
 #line 503
 	D2ASSERT(sgptMonsterInitStats);
+	if (nClass >= sgnMonsterInitStats)
+		return NULL;
 	return &sgptMonsterInitStats[nClass];
 }
 
 void __stdcall MonsterTblsSetVelocity(int nClass, int nVelocity)
 {
-#line 510
+#line 512
 	D2ASSERT(sgptMonsterInitStats);
 	sgptMonsterInitStats[nClass].nVelocity = nVelocity;
 }
@@ -572,7 +575,7 @@ PTTREASURECLASSREC __fastcall MonsterTblsAddTreasureClass(const char *pszName)
 	FogExcelIndexAddStr(sgtDataTables.ptTreasureClassIndex, pszName);
 	if (sgtDataTables.nNumTreasureClasses % 16 == 0)
 	{
-#line 644
+#line 646
 		sgtDataTables.ptTreasureClasses = (PTTREASURECLASSREC)FogErrorManagerPoolRealloc(NULL, sgtDataTables.ptTreasureClasses, (sgtDataTables.nNumTreasureClasses + 16) * sizeof(TREASURECLASSREC), D2_THIS_FILE, __LINE__, 0);
 	}
 	memset(&sgtDataTables.ptTreasureClasses[sgtDataTables.nNumTreasureClasses], 0, sizeof(TREASURECLASSREC));
@@ -581,9 +584,9 @@ PTTREASURECLASSREC __fastcall MonsterTblsAddTreasureClass(const char *pszName)
 
 void __fastcall MonsterTblsGrowTreasureClass(PTTREASURECLASSREC ptTC, int nNodes)
 {
-#line 664
+#line 666
 	D2ASSERT(ptTC->nNumEntries < nNodes);
-#line 667
+#line 669
 	ptTC->ptEntries = (PTTREASURECLASSNODE)FogErrorManagerPoolRealloc(NULL, ptTC->ptEntries, (ptTC->nNumEntries + 16) * sizeof(TREASURECLASSNODE), D2_THIS_FILE, __LINE__, 0);
 	memset(&ptTC->ptEntries[ptTC->nNumEntries], 0, (nNodes - ptTC->nNumEntries) * sizeof(TREASURECLASSNODE));
 	ptTC->nNumEntries = nNodes;
@@ -608,7 +611,7 @@ void __fastcall MonsterTblsSetTreasureClassProb(PTTREASURECLASSREC ptTC, PTTREAS
 	int i;
 
 	nNodeIdx = ptNode - ptTC->ptEntries;
-#line 699
+#line 701
 	D2ASSERT(nNodeIdx >= 0 && nNodeIdx < ptTC->nNumEntries);
 	if (nNodeIdx == ptTC->nNumEntries - 1)
 		nOldProb = ptTC->nTotal - ptNode->nProb;
@@ -663,11 +666,11 @@ int __stdcall MonsterTblsGetTreasureClassName(int nIndex, char *pszName)
 
 PTTREASURECLASSREC __stdcall MonsterTblsGetChestTreasureClass(int nDifficulty, int nAct, int nIndex)
 {
-#line 1364
-	D2ASSERT(nDifficulty >= 0 && nDifficulty < NUM_DIFFICULTY_LEVELS);
-#line 1365
-	D2ASSERT(nAct >= 0 && nAct < NUM_ACTS);
 #line 1366
+	D2ASSERT(nDifficulty >= 0 && nDifficulty < NUM_DIFFICULTY_LEVELS);
+#line 1367
+	D2ASSERT(nAct >= 0 && nAct < NUM_ACTS);
+#line 1368
 	D2ASSERT(nIndex >= 0 && nIndex < OBJECT_TREASURE_LEVEL_MAX);
 	return sgtDataTables.aptChestTreasureClass[nDifficulty][nAct][nIndex];
 }
@@ -702,7 +705,7 @@ static void __fastcall MonsterTblsAddItemTreasureClasses(void)
 			break;
 		if (ptType->treasureclass == 0)
 			continue;
-		for (nLevel = 3; nLevel <= 66; nLevel += 3)
+		for (nLevel = 3; nLevel <= 90; nLevel += 3)
 		{
 			if (FogExcelIndexGetCodeFromIndex(sgtDataTables.ptItemTypesIndex, nType, szCode) == FALSE)
 				continue;
@@ -1043,11 +1046,11 @@ void __fastcall MonsterTblsFreeTreasureClass(void)
 	{
 		if (sgtDataTables.ptTreasureClasses[i].ptEntries)
 		{
-#line 1316
+#line 1318
 			D2FREEPOOL(NULL, sgtDataTables.ptTreasureClasses[i].ptEntries);
 		}
 	}
-#line 1319
+#line 1321
 	D2FREEPOOL(NULL, sgtDataTables.ptTreasureClasses);
 	sgtDataTables.ptTreasureClasses = NULL;
 	sgtDataTables.nNumTreasureClasses = 0;
@@ -1055,14 +1058,14 @@ void __fastcall MonsterTblsFreeTreasureClass(void)
 
 void *__fastcall MonsterTblsGetTreasureClassDesc(void)
 {
-#line 1444
+#line 1446
 	FogErrorManagerWarn("should never call this function in expansion", D2_THIS_FILE, __LINE__);
 	return NULL;
 }
 
 void *__stdcall MonsterTblsGetTreasureClass(int nIndex)
 {
-#line 1456
+#line 1458
 	FogErrorManagerWarn("should never call this function in expansion", D2_THIS_FILE, __LINE__);
 	return NULL;
 }
@@ -1096,9 +1099,9 @@ PTMONITEMPERCENTTXT __stdcall MonsterTblsGetMonItemPercent(int nIndex)
 {
 	if (nIndex < sgtMonItemPercentDataTblDesc.nSize && nIndex != -1)
 	{
-#line 1515
+#line 1517
 		D2ASSERT(sgtMonItemPercentDataTblDesc.ptPercent);
-#line 1516
+#line 1518
 		D2ASSERT((sgtMonItemPercentDataTblDesc.ptPercent + nIndex));
 		return sgtMonItemPercentDataTblDesc.ptPercent + nIndex;
 	}
@@ -1147,14 +1150,14 @@ PTSUPERUNIQUESTXT __stdcall MonsterTblsGetSuperUnique(int nIndex)
 
 BOOL __stdcall MonsterTblsTestSecondIsSel(PTUNIT hMonster)
 {
-#line 1577
+#line 1579
 	D2ASSERT(UnitGetType (hMonster) == UNIT_MONSTER);
 	return MonsterTblsGetStats(hMonster->dwClassId)->IsSel2 != 0;
 }
 
 BOOL __stdcall MonsterTblsTestNeverSel(PTUNIT hMonster)
 {
-#line 1588
+#line 1590
 	D2ASSERT(UnitGetType (hMonster) == UNIT_MONSTER);
 	return MonsterTblsGetStats(hMonster->dwClassId)->NeverSel != 0;
 }
@@ -1235,17 +1238,22 @@ void __fastcall MonsterTblsLoadHirelings(HD2ARCHIVE hArchive)
 	};
 	void *pString;
 	int i;
+	BOOL fExpansion;
 
 	sgtDataTables.ptHirelingStats = (PTHIRELINGTXT)DataTblsAllocAndTokenize(hArchive, "hireling", tDesc, &sgtDataTables.nNumHirelings, sizeof(HIRELINGTXT));
+	fExpansion = FogIsExpansion();
 	for (i = 0; i < sgtDataTables.nNumHirelings; i++)
 	{
 		pString = NULL;
 		sgtDataTables.ptHirelingStats[i].wNameFirst = D2LangStrGetStringIndexByKey(sgtDataTables.ptHirelingStats[i].namefirst, &pString);
 		sgtDataTables.ptHirelingStats[i].wNameLast = D2LangStrGetStringIndexByKey(sgtDataTables.ptHirelingStats[i].namelast, &pString);
-#line 1686
-		D2ASSERT(sgtDataTables.ptHirelingStats[i].wNameFirst > 0);
-#line 1687
-		D2ASSERT(sgtDataTables.ptHirelingStats[i].wNameLast > sgtDataTables.ptHirelingStats[i].wNameFirst);
+		if (fExpansion)
+		{
+#line 1692
+			D2ASSERT(sgtDataTables.ptHirelingStats[i].wNameFirst > 0);
+#line 1693
+			D2ASSERT(sgtDataTables.ptHirelingStats[i].wNameLast > sgtDataTables.ptHirelingStats[i].wNameFirst);
+		}
 	}
 }
 

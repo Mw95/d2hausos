@@ -113,7 +113,7 @@ static inline LONG VidTstRegKeyClose(HKEY *phKey)
 	return lResult;
 }
 
-static inline LONG VidTstRegKeyCreate(HKEY *phKey, HKEY hParent, const char *pszName, REGSAM samDesired)
+static inline LONG VidTstRegKeyCreate(HKEY *phKey, HKEY hParent, const char *pszName, REGSAM samDesired, DWORD *pdwDisposition = NULL)
 {
 	HKEY hKey;
 	DWORD dwDisposition;
@@ -121,6 +121,8 @@ static inline LONG VidTstRegKeyCreate(HKEY *phKey, HKEY hParent, const char *psz
 
 	hKey = NULL;
 	lResult = RegCreateKeyExA(hParent, pszName, 0, NULL, REG_OPTION_NON_VOLATILE, samDesired, NULL, &hKey, &dwDisposition);
+	if (pdwDisposition != NULL)
+		*pdwDisposition = dwDisposition;
 	if (lResult == ERROR_SUCCESS)
 	{
 		lResult = VidTstRegKeyClose(phKey);
@@ -195,7 +197,7 @@ BOOL __fastcall VidTstOsDetect(HINSTANCE hInstance)
 	FogErrorManagerLog("Detecting Operating System and DirectX...");
 	sgnDirectXState = DXSTATE_UNKNOWN;
 	FogErrorManagerLog("\tosDetect()");
-	if (ptInfo->dwOsType == 3 && ptInfo->fVersion >= 4.0f && !(ptInfo->fVersion >= 5.0f))
+	if (ptInfo->dwOsType == 3 && ptInfo->fVersion >= 4.0f && ptInfo->fVersion < 5.0f)
 	{
 		FogErrorManagerLog("\tAutomatically passed NT 4 version %f.", (double)ptInfo->fVersion);
 		fResult = TRUE;
@@ -437,7 +439,9 @@ void __fastcall VidTstAppendRunningText(UINT uId)
 
 BOOL CALLBACK VidTstWarningDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-	WARNINGFRAME tFrame;
+	char szCaption[VIDTST_CAPTIONMAX];
+	char szText[VIDTST_TEXTMAX];
+	char szSkip[VIDTST_TEXTMAX];
 	HWND hText;
 	HWND hSkip;
 	BOOL bRet = FALSE;
@@ -446,18 +450,18 @@ BOOL CALLBACK VidTstWarningDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM l
 	{
 	case WM_INITDIALOG:
 		hText = GetDlgItem(hDlg, IDC_WARNINGTEXT);
-		LocaleLoadString(ghInstance, IDS_WARNING, tFrame.szText, sizeof tFrame.szText);
-		LocaleLoadString(ghInstance, IDS_SKIPHINT, tFrame.szSkip, sizeof tFrame.szSkip);
+		LocaleLoadString(ghInstance, IDS_WARNING, szText, sizeof szText);
+		LocaleLoadString(ghInstance, IDS_SKIPHINT, szSkip, sizeof szSkip);
 		if (VidTstReadConfig())
-			strcat(tFrame.szText, tFrame.szSkip);
+			strcat(szText, szSkip);
 		else
 		{
 			hSkip = GetDlgItem(hDlg, IDSKIP);
 			ShowWindow(hSkip, SW_HIDE);
 		}
-		SetWindowTextA(hText, tFrame.szText);
-		LocaleLoadString(ghInstance, IDS_WARNINGCAPTION, tFrame.szCaption, sizeof tFrame.szCaption);
-		SetWindowTextA(hDlg, tFrame.szCaption);
+		SetWindowTextA(hText, szText);
+		LocaleLoadString(ghInstance, IDS_WARNINGCAPTION, szCaption, sizeof szCaption);
+		SetWindowTextA(hDlg, szCaption);
 		bRet = TRUE;
 		ShowWindow(hDlg, SW_SHOWNORMAL);
 		ShowWindow(hDlg, SW_SHOW);

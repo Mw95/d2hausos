@@ -1516,6 +1516,14 @@ void __fastcall A1Q4CairnObjInit(QUEST *pQuest  , OBJINIT *ptInit )
 	pQuestRecord->dwGibbetId = ptInit->hObject->dwId;
 }
 
+#line 312
+void __fastcall A1Q1PlayerLeft(QUEST *pQuest  , QUESTPARAM *pqParam )
+{
+	QuestsPlayersRemove(&pQuest->tPlayers, pqParam->hPlayer->dwId);
+	QuestsPlayersRemove(&((A1Q1RECORD *)pQuest->pQuestRecord)->tPlayers, pqParam->hPlayer->dwId);
+}
+
+#line 2318
 void __fastcall A1Q4RemovePlayer(GAME *ptGame  , UNIT *hUnit )
 {
 	QUEST *pQuest;

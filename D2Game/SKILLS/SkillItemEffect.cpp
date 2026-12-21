@@ -134,7 +134,7 @@ BOOL __fastcall SkillsItemEffectAttacker(GAME *ptGame, UNIT *hUnit, int nLevel)
 
 void __fastcall SkillsItemEffectOn(UNIT *hUnit, int nSkillId, int nLevel, UNIT *hTarget)
 {
-	if (hTarget)
+	if (hTarget && (!hUnit || !D2CommonStatsGetState(hUnit, 54)))
 	{
 		SkillsItemEffectDo(hUnit, nSkillId, nLevel, hTarget, 0, 0);
 		SUnitMsgItemEffectOn(hUnit, nSkillId, nLevel, hTarget->eType, hTarget->dwId);
@@ -158,6 +158,8 @@ void __fastcall SkillsItemEffectDo(UNIT *hUnit, int nSkillId, int nLevel, UNIT *
 	D2ASSERT(ptSkillData);
 #line 168
 	D2ASSERTMSG(ptSkillData->itemeffect, "Item assigned a skill effect, but the skill should not do effects");
+	if (D2CommonStatsGetState(hUnit, 54))
+		return;
 	ptEffect = NULL;
 	for (i = 0; i < (int)(sizeof(sgtItemEffects) / sizeof(sgtItemEffects[0])); i++)
 	{
@@ -195,6 +197,8 @@ void __fastcall SkillsItemEffectDo(UNIT *hUnit, int nSkillId, int nLevel, UNIT *
 
 void __fastcall SkillsItemEffectAt(UNIT *hUnit, int nSkillId, int nLevel, int nX, int nY)
 {
+	if (hUnit && D2CommonStatsGetState(hUnit, 54))
+		return;
 	SkillsItemEffectDo(hUnit, nSkillId, nLevel, NULL, nX, nY);
 	SUnitMsgItemEffectAt(hUnit, nSkillId, nLevel, nX, nY);
 }

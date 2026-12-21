@@ -423,6 +423,12 @@ BOOL __fastcall SkillsGuidedArrow(GAME *ptGame, UNIT *hUnit, int nLevel)
 	return TRUE;
 }
 
+void __fastcall SkillsStrafeModify(UNIT *hMissile, DWORD dwPercent)
+{
+	D2CommonStatsUnitSetValue(hMissile, 25, D2CommonStatsUnitGetValue(hMissile, 25) + dwPercent);
+}
+
+#line 443
 BOOL __fastcall SkillsChargedStrikeStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 {
 	DAMAGE tDamage;
@@ -599,11 +605,7 @@ BOOL __fastcall SkillsStrafe(GAME *ptGame, UNIT *hUnit, int nLevel)
 	return FALSE;
 }
 
-void __fastcall SkillsStrafeModify(UNIT *hMissile, DWORD dwPercent)
-{
-	D2CommonStatsUnitSetValue(hMissile, 25, D2CommonStatsUnitGetValue(hMissile, 25) + dwPercent);
-}
-
+#line 614
 BOOL __fastcall SkillsFendStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 {
 	UNIT *hTarget;

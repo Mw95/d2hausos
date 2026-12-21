@@ -27,6 +27,7 @@ int __fastcall GlideDetect(HINSTANCE hInstance)
 	DWORD dwMin;
 	float fTotal;
 	int nTmus;
+	int nResult;
 	int i;
 	BOOL fFound;
 
@@ -124,14 +125,16 @@ int __fastcall GlideDetect(HINSTANCE hInstance)
 			if ((float)dwTotal > 5242880.0f)
 			{
 				FogErrorManagerLog(" Glide: Sufficient Texture memory, recommended. ");
-				gatVideoSlots[4].dwRecommend = 2;
-				gfGlideFound = 2;
-				return 2;
+				nResult = 2;
 			}
-			FogErrorManagerLog(" Glide: InSufficient Texture memory, enabled. ");
-			gatVideoSlots[4].dwRecommend = 1;
-			gfGlideFound = 1;
-			return 1;
+			else
+			{
+				FogErrorManagerLog(" Glide: InSufficient Texture memory, enabled. ");
+				nResult = 1;
+			}
+			gatVideoSlots[4].dwRecommend = nResult;
+			gfGlideFound = nResult;
+			return nResult;
 		}
 	}
 	catch (...)

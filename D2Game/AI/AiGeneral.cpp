@@ -181,7 +181,7 @@ void __fastcall AiCommandMinions(GAME *ptGame, UNIT *hUnit, AICOMMAND *ptCommand
 	if (hUnit->eType != UNIT_MONSTER)
 		return;
 	ptAi = MONDATA(hUnit)->ptAi;
-	if (!ptAi->ptGame)
+	if (!ptAi || !ptAi->ptGame)
 		return;
 	hOwner = SUnitFind(ptAi->ptGame, ptAi->dwOwnerType, ptAi->dwOwnerId);
 	if (!hOwner || hOwner->eType != UNIT_MONSTER)
@@ -303,6 +303,8 @@ UNIT * __fastcall AiGetOwner(UNIT *hUnit)
 	if (hUnit->eType != UNIT_MONSTER)
 		return NULL;
 	ptAi = MONDATA(hUnit)->ptAi;
+	if (!ptAi)
+		return NULL;
 	if (!ptAi->ptGame)
 		return NULL;
 	return SUnitFind(ptAi->ptGame, ptAi->dwOwnerType, ptAi->dwOwnerId);
@@ -316,7 +318,7 @@ void __fastcall AiAddMinion(GAME *ptGame, UNIT *hUnit, UNIT *hMinion)
 	if (hUnit->eType != UNIT_MONSTER)
 		return;
 	ptAi = MONDATA(hUnit)->ptAi;
-#line 392
+#line 393
 	ptNode = (AIMINION *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(AIMINION));
 	memset(ptNode, 0, sizeof(AIMINION));
 	ptNode->dwUnitId = hMinion->dwId;
@@ -339,7 +341,7 @@ void __fastcall AiRemoveFromOwner(UNIT *hUnit)
 	if (hUnit->eType != UNIT_MONSTER)
 		return;
 	ptAi = MONDATA(hUnit)->ptAi;
-	if (!ptAi->ptGame)
+	if (!ptAi || !ptAi->ptGame)
 		return;
 	hOwner = SUnitFind(ptAi->ptGame, ptAi->dwOwnerType, ptAi->dwOwnerId);
 	if (!hOwner || hOwner->eType != UNIT_MONSTER)
@@ -360,7 +362,7 @@ void __fastcall AiRemoveFromOwner(UNIT *hUnit)
 				ptPrev->ptNext = ptNode->ptNext;
 			else
 				ptOwnerAi->ptMinions = ptNode->ptNext;
-#line 428
+#line 429
 			D2FREEPOOL(ptGame->pMemPool, ptNode);
 			return;
 		}
@@ -380,7 +382,7 @@ void __fastcall AiFreeMinions(UNIT *hUnit)
 	if (hUnit->eType != UNIT_MONSTER)
 		return;
 	ptAi = MONDATA(hUnit)->ptAi;
-	if (!ptAi->ptGame)
+	if (!ptAi || !ptAi->ptGame)
 		return;
 	hOwner = SUnitFind(ptAi->ptGame, ptAi->dwOwnerType, ptAi->dwOwnerId);
 	if (!hOwner || hOwner != hUnit || hOwner->eType != UNIT_MONSTER)
@@ -394,7 +396,7 @@ void __fastcall AiFreeMinions(UNIT *hUnit)
 		hMinion = SUnitFind(ptGame, UNIT_MONSTER, ptNode->dwUnitId);
 		if (hMinion)
 			AiSetOwner(ptGame, hMinion, (DWORD)-1, UNIT_MONSTER, FALSE, FALSE);
-#line 460
+#line 461
 		D2FREEPOOL(ptGame->pMemPool, ptNode);
 		ptNode = ptNext;
 	}
@@ -408,7 +410,7 @@ void __fastcall AiFreeMinionList(GAME *ptGame, AIMINION *ptMinion)
 	while (ptMinion)
 	{
 		ptNext = ptMinion->ptNext;
-#line 475
+#line 476
 		D2FREEPOOL(ptGame->pMemPool, ptMinion);
 		ptMinion = ptNext;
 	}
@@ -423,12 +425,12 @@ void __fastcall AiForEachMinion(UNIT *hUnit, DWORD dwArg1, DWORD dwArg2, PFNAIMI
 	UNIT *hOwner;
 	UNIT *hMinion;
 
-#line 483
+#line 484
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnParty), "pfnParty");
 	if (hUnit->eType != UNIT_MONSTER)
 		return;
 	ptAi = MONDATA(hUnit)->ptAi;
-	if (!ptAi->ptGame)
+	if (!ptAi || !ptAi->ptGame)
 		return;
 	hOwner = SUnitFind(ptAi->ptGame, ptAi->dwOwnerType, ptAi->dwOwnerId);
 	if (!hOwner || hOwner->eType != UNIT_MONSTER)

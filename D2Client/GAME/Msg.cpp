@@ -297,15 +297,7 @@ void __fastcall MsgSendJoinGame(WORD wGameId, DWORD dwToken)
 	sgdwMsgCount++;
 }
 
-void __fastcall MsgSendGameList(void)
-{
-	BYTE bCmd = 99;
-
-	D2NetSendToServer(0, &bCmd, 1);
-	sgdwMsgBytes += 1;
-	sgdwMsgCount++;
-}
-
+#line 310
 int __fastcall MsgSetProgress(int nPart, int nWhole)
 {
 	if (!nWhole)
@@ -533,76 +525,6 @@ void __fastcall MsgSendPartyCommand(DWORD dwCommand, DWORD dwUnitId)
 	MsgSend(&tMsg, sizeof(CMSG_5E));
 }
 
-void __fastcall MsgSendGuildItemMove(BYTE bSubCmd, DWORD dwItemId, BYTE bX, BYTE bY)
-{
-	CMSG_55 tMsg;
-
-	tMsg.bSubCmd = bSubCmd;
-	tMsg.bCmd = 85;
-	tMsg.dwItemId = dwItemId;
-	tMsg.bX = bX;
-	tMsg.bY = bY;
-	MsgSend(&tMsg, sizeof(CMSG_55));
-}
-
-void __fastcall MsgSendGuildItemPair(BYTE bSubCmd, DWORD dwCursorId, DWORD dwItemId, BYTE bX, BYTE bY)
-{
-	CMSG_56 tMsg;
-
-	tMsg.bCmd = 86;
-	tMsg.bSubCmd = bSubCmd;
-	tMsg.dwCursorId = dwCursorId;
-	tMsg.dwItemId = dwItemId;
-	tMsg.bX = bX;
-	tMsg.bY = bY;
-	MsgSend(&tMsg, sizeof(CMSG_56));
-}
-
-void __fastcall MsgSendGuildText(const char *pszText)
-{
-	CMSG_57 tMsg;
-
-	tMsg.bCmd = 87;
-	tMsg.bLanguage = (BYTE)D2LangStrGetUseLanguage();
-	strncpy(tMsg.szText, pszText, 256);
-	tMsg.szText[255] = '\0';
-	MsgSend(&tMsg, strlen(tMsg.szText) + 3);
-}
-
-void __fastcall MsgSendGuildSetText(BYTE bSubCmd, const char *pszText)
-{
-	CMSG_5A tMsg;
-
-	tMsg.bSubCmd = bSubCmd;
-	tMsg.bCmd = 90;
-	strcpy(tMsg.szText, pszText);
-	tMsg.szText[257] = '\0';
-	MsgSend(&tMsg, sizeof(CMSG_5A));
-}
-
-void __fastcall MsgSendGuildEmblem(BYTE bIcon, BYTE bColor1, BYTE bColor2)
-{
-	CMSG_5B tMsg;
-
-	tMsg.bColor1 = bColor1;
-	tMsg.bCmd = 91;
-	tMsg.bIcon = bIcon;
-	tMsg.bColor2 = bColor2;
-	MsgSend(&tMsg, sizeof(CMSG_5B));
-}
-
-void __fastcall MsgSendGuildMember(BYTE bSubCmd, const char *pszName, DWORD dwRank)
-{
-	CMSG_5C tMsg;
-
-	tMsg.bSubCmd = bSubCmd;
-	tMsg.bCmd = 92;
-	tMsg.dwRank = dwRank;
-	strncpy(tMsg.szName, pszName, 16);
-	tMsg.szName[15] = '\0';
-	MsgSend(&tMsg, strlen(tMsg.szName) + 7);
-}
-
 void __fastcall MsgSendChat(const CMSG_NAMED *ptRecord)
 {
 	BYTE abMsg[516];
@@ -621,4 +543,14 @@ void __fastcall MsgSendChat(const CMSG_NAMED *ptRecord)
 	*pbPos = '\0';
 	nLen = pbPos - abMsg + 1;
 	MsgSend(abMsg, nLen);
+}
+
+#line 301
+void __fastcall MsgSendGameList(void)
+{
+	BYTE bCmd = 99;
+
+	D2NetSendToServer(0, &bCmd, 1);
+	sgdwMsgBytes += 1;
+	sgdwMsgCount++;
 }

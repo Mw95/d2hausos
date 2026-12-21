@@ -36,10 +36,10 @@ struct CHAMPIONNAME
 static const CHAMPIONNAME sgatChampionNames[5] =
 {
 	{ 16, 3220 },
-	{ 36, 22472 },
-	{ 37, 22473 },
-	{ 38, 22474 },
-	{ 39, 22475 },
+	{ 36, 10882 },
+	{ 37, 10883 },
+	{ 38, 10884 },
+	{ 39, 10885 },
 };
 extern const int scnChampionNames = arrsize(sgatChampionNames);
 
@@ -235,7 +235,7 @@ static void __fastcall MonUniqueRollName(UNIT *ptUnit, DWORD eMod, BOOL fUnique)
 				break;
 		}
 		ptMonStats = (MONSTATS *)D2CommonMonsterTblsGetStats(dwClass);
-		UIInvFormatText((WORD *)wszText, (const WORD *)D2LangStrGetStringByIndex(21768), (const WORD *)D2LangStrGetStringByIndex(sgatChampionNames[i].wName), ptMonStats->awName, 0);
+		UIInvFormatText((WORD *)wszText, (const WORD *)D2LangStrGetStringByIndex(10870), (const WORD *)D2LangStrGetStringByIndex(sgatChampionNames[i].wName), ptMonStats->awName, 0);
 		MonsterSetName(ptMonData, (const WORD *)wszText);
 	}
 	else
@@ -314,56 +314,113 @@ static void __fastcall MonUniqueAddTeleportSkill(UNIT *ptUnit, DWORD eMod, BOOL 
 
 static void __fastcall MonUniqueAddResistances(UNIT *ptUnit, DWORD eMod, BOOL fUnique)
 {
+	int nFire;
+	int nLight;
+	int nCold;
+	int nPoison;
+	int nDamage;
+	int nMagic;
 	int nHigh;
+	int nResist;
 
 	if (!fUnique)
 		return;
+	if (eMod == 28)
+		D2CommonStatsUnitSetValue(ptUnit, 31, D2CommonStatsUnitGetValue(ptUnit, 31) * 2);
 	nHigh = 0;
-	if ((int)D2CommonStatsUnitGetValue(ptUnit, 39) > 75)
+	nFire = D2CommonStatsUnitGetValue(ptUnit, 39);
+	nLight = D2CommonStatsUnitGetValue(ptUnit, 41);
+	nCold = D2CommonStatsUnitGetValue(ptUnit, 43);
+	nPoison = D2CommonStatsUnitGetValue(ptUnit, 45);
+	nDamage = D2CommonStatsUnitGetValue(ptUnit, 36);
+	nMagic = D2CommonStatsUnitGetValue(ptUnit, 37);
+	if (nFire >= 100)
 		nHigh++;
-	if ((int)D2CommonStatsUnitGetValue(ptUnit, 41) > 75)
+	if (nLight >= 100)
 		nHigh++;
-	if ((int)D2CommonStatsUnitGetValue(ptUnit, 43) > 75)
+	if (nCold >= 100)
 		nHigh++;
-	if ((int)D2CommonStatsUnitGetValue(ptUnit, 45) > 75)
+	if (nPoison >= 100)
 		nHigh++;
-	if ((int)D2CommonStatsUnitGetValue(ptUnit, 36) > 75)
+	if (nDamage >= 100)
 		nHigh++;
-	if ((int)D2CommonStatsUnitGetValue(ptUnit, 37) > 75)
+	if (nMagic >= 100)
 		nHigh++;
 	if (nHigh >= 2)
 		return;
-	switch (eMod)
+	if (eMod == 8)
 	{
-	case 8:
-		D2CommonStatsUnitSetValue(ptUnit, 39, D2CommonStatsUnitGetValue(ptUnit, 39) + 75);
-		D2CommonStatsUnitSetValue(ptUnit, 41, D2CommonStatsUnitGetValue(ptUnit, 41) + 75);
-		D2CommonStatsUnitSetValue(ptUnit, 43, D2CommonStatsUnitGetValue(ptUnit, 43) + 75);
-		break;
-	case 9:
-		D2CommonStatsUnitSetValue(ptUnit, 39, D2CommonStatsUnitGetValue(ptUnit, 39) + 75);
-		break;
-	case 17:
-		D2CommonStatsUnitSetValue(ptUnit, 41, D2CommonStatsUnitGetValue(ptUnit, 41) + 75);
-		break;
-	case 18:
-		D2CommonStatsUnitSetValue(ptUnit, 43, D2CommonStatsUnitGetValue(ptUnit, 43) + 75);
-		break;
-	case 23:
-		D2CommonStatsUnitSetValue(ptUnit, 45, D2CommonStatsUnitGetValue(ptUnit, 45) + 75);
-		break;
-	case 25:
-		D2CommonStatsUnitSetValue(ptUnit, 45, D2CommonStatsUnitGetValue(ptUnit, 37) + 20);
-		break;
-	case 27:
-		D2CommonStatsUnitSetValue(ptUnit, 39, D2CommonStatsUnitGetValue(ptUnit, 39) + 20);
-		D2CommonStatsUnitSetValue(ptUnit, 41, D2CommonStatsUnitGetValue(ptUnit, 41) + 20);
-		D2CommonStatsUnitSetValue(ptUnit, 43, D2CommonStatsUnitGetValue(ptUnit, 43) + 20);
-		break;
-	case 28:
-		D2CommonStatsUnitSetValue(ptUnit, 36, D2CommonStatsUnitGetValue(ptUnit, 36) + 50);
-		break;
+		if (nCold < 100)
+		{
+			nCold += 75;
+			D2CommonStatsUnitSetValue(ptUnit, 43, nCold);
+			if (nCold >= 100)
+				nHigh++;
+		}
+		if (nHigh >= 2)
+			return;
+		if (nFire < 100)
+		{
+			nFire += 75;
+			D2CommonStatsUnitSetValue(ptUnit, 39, nFire);
+			if (nFire >= 100)
+				nHigh++;
+		}
+		if (nHigh >= 2)
+			return;
+		if (nLight < 100)
+		{
+			nResist = nLight + 75;
+			D2CommonStatsUnitSetValue(ptUnit, 41, nResist);
+			if (nResist >= 100)
+				nHigh++;
+		}
+		if (nHigh >= 2)
+			return;
 	}
+	else if (eMod == 9)
+		D2CommonStatsUnitSetValue(ptUnit, 39, nFire + 75);
+	else if (eMod == 18)
+		D2CommonStatsUnitSetValue(ptUnit, 43, nCold + 75);
+	else if (eMod == 17)
+		D2CommonStatsUnitSetValue(ptUnit, 41, nLight + 75);
+	else if (eMod == 23)
+		D2CommonStatsUnitSetValue(ptUnit, 45, nPoison + 75);
+	else if (eMod == 25)
+		D2CommonStatsUnitSetValue(ptUnit, 37, nMagic + 20);
+	else if (eMod == 27)
+	{
+		if (nCold < 75)
+		{
+			nCold += 20;
+			D2CommonStatsUnitSetValue(ptUnit, 43, nCold);
+			if (nCold >= 100)
+				nHigh++;
+		}
+		if (nHigh >= 2)
+			return;
+		if (nFire < 75)
+		{
+			nFire += 20;
+			D2CommonStatsUnitSetValue(ptUnit, 39, nFire);
+			if (nFire >= 100)
+				nHigh++;
+		}
+		if (nHigh >= 2)
+			return;
+		if (nLight < 75)
+		{
+			nResist = nLight + 20;
+			D2CommonStatsUnitSetValue(ptUnit, 41, nResist);
+			if (nResist >= 100)
+				nHigh++;
+		}
+		if (nHigh >= 2)
+			return;
+		return;
+	}
+	else if (eMod == 28)
+		D2CommonStatsUnitSetValue(ptUnit, 36, nDamage + 50);
 }
 
 void __fastcall MonUniqueApplyMods(UNIT *ptUnit)
@@ -844,7 +901,7 @@ static void __fastcall MonUniqueRunModColumn(UNIT *ptUnit, UNIT *ptMissile, DWOR
 		pfnMod = spfnUniqueModMode[eMod][MODE_MISSILEFIRE];
 		if (pfnMod)
 		{
-#line 946
+#line 1019
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnMod), "spfnUniqueModMode[eMod][MODE_MISSILEFIRE]");
 			spfnUniqueModMode[eMod][MODE_MISSILEFIRE](ptMissile, eMod, fUnique);
 		}

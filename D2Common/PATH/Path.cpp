@@ -175,10 +175,6 @@ BOOL __stdcall PathClearCollisionByType(HUNIT hUnit, BOOL fFlag)
 	return FALSE;
 }
 
-void __fastcall PathNothingUncalled(void)
-{
-}
-
 void __fastcall PathNothingFirst(void)
 {
 }

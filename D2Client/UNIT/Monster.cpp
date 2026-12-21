@@ -244,6 +244,21 @@ void __fastcall MonsterDestroyData(CMONSTERDATA *ptMonData)
 	D2FREE2(ptMonData);
 }
 
+#line 2248
+UNIT * __fastcall MonsterFindAiPlayer(UNIT *ptUnit)
+{
+	DWORD *pdwId;
+
+	if (ptUnit->eType == UNIT_MONSTER)
+	{
+		pdwId = MonsterGetAiIdSlot(MonsterGetAi(CMonsterData(ptUnit)));
+		if (*pdwId != 0xFFFFFFFF)
+			return UnitGetFromId(*pdwId, UNIT_PLAYER);
+	}
+	return NULL;
+}
+
+#line 102
 const WORD * __fastcall MonsterGetName(CMONSTERDATA *ptMonData)
 {
 	return ptMonData->wszName;
@@ -287,22 +302,7 @@ void __fastcall MonsterSetDataFlag(CMONSTERDATA *ptMonData, DWORD dwMask, BOOL f
 		ptMonData->wFlags &= (WORD)~dwMask;
 }
 
-CMONAI * __fastcall MonsterCreateAi(void)
-{
-	CMONAI *ptAi;
-
-#line 173
-	ptAi = (CMONAI *)D2ALLOC2(sizeof(CMONAI));
-	memset(ptAi, 0, sizeof(CMONAI));
-	return ptAi;
-}
-
-void __fastcall MonsterDestroyAi(CMONAI *ptAi)
-{
-#line 181
-	D2FREE2(ptAi);
-}
-
+#line 184
 int * __fastcall MonsterGetAiWaitCounter(CMONAI *ptAi)
 {
 	return &ptAi->nWaitCounter;
@@ -317,6 +317,44 @@ DWORD * __fastcall MonsterGetAiIdSlot(CMONAI *ptAi)
 DWORD __fastcall MonsterAiGetField10(CMONAI *ptAi)
 {
 	return ptAi->field_10;
+}
+
+#line 145
+CMONAI * __fastcall MonsterCreateAi(void)
+{
+	CMONAI *ptAi;
+
+#line 173
+	ptAi = (CMONAI *)D2ALLOC2(sizeof(CMONAI));
+	memset(ptAi, 0, sizeof(CMONAI));
+	return ptAi;
+}
+
+#line 2261
+BOOL __fastcall MonsterGetAiPlayerId(UNIT *ptUnit, BYTE *pbNone, DWORD *pdwId)
+{
+	DWORD *pdwSrc;
+
+	*pbNone = 1;
+	*pdwId = 0xFFFFFFFF;
+	if (ptUnit->eType == UNIT_MONSTER)
+	{
+		pdwSrc = &CMonsterData(ptUnit)->ptAi->dwPlayerId;
+		if (*pdwSrc != 0xFFFFFFFF)
+		{
+			*pdwId = *pdwSrc;
+			*pbNone = 0;
+			return TRUE;
+		}
+	}
+	return FALSE;
+}
+
+#line 178
+void __fastcall MonsterDestroyAi(CMONAI *ptAi)
+{
+#line 181
+	D2FREE2(ptAi);
 }
 
 #line 210
@@ -1066,9 +1104,15 @@ void __fastcall MonsterSpawnCatapultMissile(UNIT *ptUnit)
 }
 
 #line 205
-DWORD * __fastcall MonsterGetAiDoneFlag(CMONAI *ptAi)
+
+#line 612
+extern int MonsterModeTestMove(MONSTATS *ptMonStats, DWORD dwMode);   __inline int MonsterModeTestMove(MONSTATS *ptMonStats, DWORD dwMode)
 {
-	return &ptAi->field_04;
+	DWORD dwOffset = sgatModeCmd[dwMode].dwMoveOffset;
+
+	if (!dwOffset)
+		return 0;
+	return ((BYTE *)ptMonStats)[dwOffset];
 }
 
 #line 426
@@ -1258,15 +1302,7 @@ void __fastcall MonsterSpawnBleedMissiles(UNIT *ptUnit, BOOL fChance)
 	}
 }
 
-extern int MonsterModeTestMove(MONSTATS *ptMonStats, DWORD dwMode);   __inline int MonsterModeTestMove(MONSTATS *ptMonStats, DWORD dwMode)
-{
-	DWORD dwOffset = sgatModeCmd[dwMode].dwMoveOffset;
-
-	if (!dwOffset)
-		return 0;
-	return ((BYTE *)ptMonStats)[dwOffset];
-}
-
+#line 621
 static __inline void MonsterSpawnIceBreak(UNIT *ptUnit, MONSTATS *ptMonStats)
 {
 	CMISSILEARGS tMissile;
@@ -1811,47 +1847,19 @@ void __fastcall MonsterOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptParams
 	}
 }
 
-UNIT * __fastcall MonsterGetLastKashya(void)
-{
-	return sghMonster96;
-}
+#line 2248
 
-UNIT * __fastcall MonsterFindAiPlayer(UNIT *ptUnit)
-{
-	DWORD *pdwId;
-
-	if (ptUnit->eType == UNIT_MONSTER)
-	{
-		pdwId = MonsterGetAiIdSlot(MonsterGetAi(CMonsterData(ptUnit)));
-		if (*pdwId != 0xFFFFFFFF)
-			return UnitGetFromId(*pdwId, UNIT_PLAYER);
-	}
-	return NULL;
-}
-
-BOOL __fastcall MonsterGetAiPlayerId(UNIT *ptUnit, BYTE *pbNone, DWORD *pdwId)
-{
-	DWORD *pdwSrc;
-
-	*pbNone = 1;
-	*pdwId = 0xFFFFFFFF;
-	if (ptUnit->eType == UNIT_MONSTER)
-	{
-		pdwSrc = &CMonsterData(ptUnit)->ptAi->dwPlayerId;
-		if (*pdwSrc != 0xFFFFFFFF)
-		{
-			*pdwId = *pdwSrc;
-			*pbNone = 0;
-			return TRUE;
-		}
-	}
-	return FALSE;
-}
-
+#line 2280
 #line 189
 DWORD __fastcall MonsterReturnArgument(DWORD dwArg1)
 {
 	return dwArg1;
+}
+
+#line 205
+DWORD * __fastcall MonsterGetAiDoneFlag(CMONAI *ptAi)
+{
+	return &ptAi->field_04;
 }
 
 #line 2281
@@ -1890,6 +1898,13 @@ static void __fastcall MonsterOnFlyMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS
 	}
 }
 
+#line 2243
+UNIT * __fastcall MonsterGetLastKashya(void)
+{
+	return sghMonster96;
+}
+
+#line 2316
 void __fastcall MonsterApplyPetRecord(UNIT *ptUnit, MONUNIQUE100B4080 *ptArg)
 {
 	HIREOFFER tOffer;
@@ -1907,6 +1922,7 @@ void __fastcall MonsterApplyPetRecord(UNIT *ptUnit, MONUNIQUE100B4080 *ptArg)
 	if (!ptUnit || !ptArg)
 		return;
 	ptUnit->dwFlags0 |= 514;
+	ptHireStats;
 	nAct = D2CommonMonsterKillsLogClassify(0, ptArg->wNameString);
 	nDifficulty = GameGetDifficulty();
 	if (!D2CommonMonsterKillsLogRollHireling(ptArg->dwSeed, nAct, nDifficulty, &tOffer))
@@ -1938,7 +1954,7 @@ void __fastcall MonsterApplyPetRecord(UNIT *ptUnit, MONUNIQUE100B4080 *ptArg)
 	if (ptArg->wNameString != 1057)
 		MonsterSetName(ptMonData, (const WORD *)D2LangStrGetStringByIndex(ptArg->wNameString));
 	else
-		MonsterSetName(ptMonData, (const WORD *)D2LangStrGetStringByIndex(10818));
+		MonsterSetName(ptMonData, (const WORD *)D2LangStrGetStringByIndex(10819));
 }
 
 BOOL __fastcall MonsterTestNotUniqueNorSuper(UNIT *ptUnit)
@@ -1975,10 +1991,4 @@ void __fastcall MonsterOnAiWord(SCMD107_MONAI *ptCmd)
 	ptUnit = UnitGetFromId(ptCmd->dwId, UNIT_MONSTER);
 	if (ptUnit)
 		CMonsterData(ptUnit)->ptAi->field_10 = ptCmd->wValue;
-}
-
-static void __fastcall sDeadReferences(void)
-{
-	MonsterSpawnExtraMissiles(0, 0, 0, 0);
-	MonsterUpdateModeEnd(0);
 }

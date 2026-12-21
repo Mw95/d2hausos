@@ -5,13 +5,13 @@ void __fastcall FogStubUnused(void)
 {
 }
 
+void __stdcall FogStubSetValue(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3)
+{
+}
+
 BOOL __fastcall FogStubIsActive(void)
 {
 	return FALSE;
-}
-
-void __stdcall FogStubSetValue(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3)
-{
 }
 
 void __fastcall FogStubFlush(void)

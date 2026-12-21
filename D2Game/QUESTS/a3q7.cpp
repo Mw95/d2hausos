@@ -54,6 +54,7 @@ void __fastcall A3Q7ObjectsDone(GAME *ptGame, UNIT *hObject)
 		D2CommonUnitSetMode(hFound, 2);
 }
 
+#line 57
 BOOL __fastcall A3Q7GetSpot(GAME *ptGame, UNIT *hUnit, GAMECOORD *ptCoord)
 {
 	QUEST *pQuest = NULL;
@@ -157,11 +158,7 @@ void __fastcall A3Q7Init(QUEST *pQuest)
 	((A3Q7RECORD *)pQuest->pQuestRecord)->bDarkWandererPending = 1;
 }
 
-BYTE __fastcall A2Q0IntroActive(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
-{
-	return FALSE;
-}
-
+#line 200
 void __fastcall A3Q7PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	void *pRecordX;

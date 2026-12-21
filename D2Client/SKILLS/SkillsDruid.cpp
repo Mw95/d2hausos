@@ -33,12 +33,12 @@ static const SKILLCLASS sgpctSkillChartDruid[NUM_DRUID_SKILLS] =
 	{
 		{2348, -1, NULL, 65535, NULL},
 		{2348, -1, NULL, 65535, NULL},
-		{2346, -1, SkillsDruidOnWerewolfStart, 65535, NULL},
+		{0, -1, SkillsDruidOnWerewolfStart, 65535, NULL},
 		{0, -1, NULL, 65535, NULL},
 		{2334, 194, NULL, 65535, SkillsDruidOnFirestormUse},
 		{2348, -1, NULL, 65535, NULL},
 		{2348, -1, NULL, 65535, NULL},
-		{2346, -1, SkillsDruidOnWerebearStart, 65535, NULL},
+		{0, -1, SkillsDruidOnWerebearStart, 65535, NULL},
 		{2334, 194, NULL, 453, NULL},
 		{0, -1, SkillsDruidOnArcticBlastStart, 65535, SkillsDruidOnArcticBlastUse},
 		{2348, -1, NULL, 65535, NULL},
@@ -153,6 +153,11 @@ static BOOL __fastcall SkillsDruidOnArcticBlastStart(UNIT *ptUnit, int nLevel)
 	return SkillsSorInfernoStartUnused(ptUnit, 230, nLevel);
 }
 
+#line 228
+void __fastcall SkillsDruidOnVolcanoItemUse(UNIT *ptUnit, int nLevel)
+{
+}
+
 #line 150
 static void __fastcall SkillsDruidOnHungerUse(UNIT *ptUnit, int nLevel)
 {
@@ -231,10 +236,7 @@ static void __fastcall SkillsDruidOnShockWaveUse(UNIT *ptUnit, int nLevel)
 	}
 }
 
-void __fastcall SkillsDruidOnVolcanoItemUse(UNIT *ptUnit, int nLevel)
-{
-}
-
+#line 232
 void __fastcall SkillsDruidOnTornadoUse(UNIT *ptUnit, int nLevel)
 {
 	SkillsDruidSpawnMissileFan(ptUnit, 478, 1, nLevel, FALSE, 512, FALSE);

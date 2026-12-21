@@ -338,8 +338,8 @@ D2WIN_STRUCT gatControls[NUM_CONTROLS] =
 	{ 6, 463, 238, 272, 32, 0, 5318, &sghCelWideButton, (DWORD)ChatDlgOnHardcoreLadder, 0, 0, 0 },
 	{ 6, 463, 238, 272, 35, 0, 1656, &sghCelWideButton, (DWORD)ChatDlgOnLadderCancel, 0, 0, 0 },
 	{ 6, 463, 188, 272, 32, 0, 5317, &sghCelWideButton, (DWORD)ChatDlgOnStandardLadder, 0, 0, 0 },
-	{ 6, 463, 338, 272, 32, 0, 10090, &sghCelWideButton, (DWORD)ChatDlgOnExpansionHardcoreLadder, 0, 0, 0 },
-	{ 6, 463, 288, 272, 32, 0, 10089, &sghCelWideButton, (DWORD)ChatDlgOnExpansionLadder, 0, 0, 0 },
+	{ 6, 463, 338, 272, 32, 0, 10091, &sghCelWideButton, (DWORD)ChatDlgOnExpansionHardcoreLadder, 0, 0, 0 },
+	{ 6, 463, 288, 272, 32, 0, 10090, &sghCelWideButton, (DWORD)ChatDlgOnExpansionLadder, 0, 0, 0 },
 	{ 6, 433, 433, 96, 32, 0, 5103, &sghCelCancelBlank, (DWORD)ChatDlgOnPanelCancel, 0, 0, 0 },
 	{ 2, 415, 446, 373, 373, 0, 0, &sghCelHardcoreLadder, 0, 0, 0, 0 },
 	{ 4, 421, 136, 350, 50, 0, 0, NULL, 0, 0, (DWORD)&sgatFontDesc[4], 2 },
@@ -1310,11 +1310,11 @@ BOOL __stdcall ChatDlgIdle(int nPass)
 					break;
 				case 120:
 					gnRequest = REQUEST_NONE;
-					ChatDlgOkBox((const WORD *)D2LangStrGetStringByIndex(10100), ChatDlgOnOkDone);
+					ChatDlgOkBox((const WORD *)D2LangStrGetStringByIndex(10101), ChatDlgOnOkDone);
 					break;
 				case 121:
 					gnRequest = REQUEST_NONE;
-					ChatDlgOkBox((const WORD *)D2LangStrGetStringByIndex(10101), ChatDlgOnOkDone);
+					ChatDlgOkBox((const WORD *)D2LangStrGetStringByIndex(10102), ChatDlgOnOkDone);
 					break;
 				default:
 					gnRequest = REQUEST_NONE;
@@ -1431,7 +1431,7 @@ static void __fastcall ChatDlgKeepAlive(BOOL fLost)
 			return;
 		}
 		gnRequest = REQUEST_NONE;
-		ChatDlgOkBox((const WORD *)D2LangStrGetStringByIndex(10817), ChatDlgOnOkDone);
+		ChatDlgOkBox((const WORD *)D2LangStrGetStringByIndex(10818), ChatDlgOnOkDone);
 		if (sghNamesBox)
 			D2WinChildSetVisible(sghNamesBox, FALSE);
 		return;
@@ -1511,7 +1511,7 @@ int __fastcall ChatDlgRealmLost(void)
 	}
 	return 0;
 }
-
+extern int gnChatDlgSymPad0; extern int gnChatDlgSymPad1; extern int gnChatDlgSymPad2; extern int gnChatDlgSymPad3; extern int gnChatDlgSymPad4;
 BOOL __fastcall ChatDlgMain(INIT_PARAMS *ptParams)
 {
 	char szChat[128];
@@ -1641,7 +1641,7 @@ BOOL __fastcall ChatDlgMain(INIT_PARAMS *ptParams)
 		for (ptName = sgptNames; ptName; ptName = ptNext)
 		{
 			ptNext = ptName->ptNext;
-#line 6100
+#line 6103
 			D2FREE2(ptName);
 		}
 		sgptNames = NULL;
@@ -1692,7 +1692,7 @@ BOOL __fastcall ChatDlgCreateGame(D2MCPGAMECREATE *ptGame, const char *pszServer
 			return TRUE;
 		}
 		gnRequest = REQUEST_NONE;
-		ChatDlgOkBox((const WORD *)D2LangStrGetStringByIndex(10817), ChatDlgOnOkDone);
+		ChatDlgOkBox((const WORD *)D2LangStrGetStringByIndex(10818), ChatDlgOnOkDone);
 		return FALSE;
 	}
 	gptParams->dwGameType = 6;
@@ -2339,7 +2339,10 @@ static void __fastcall ChatDlgCreateLadderPanel(void)
 	ptChild = ChatDlgCreatePanelChild(106);
 	D2WinSetEscapeButton(ptChild);
 	ptChild = ChatDlgCreatePanelChild(100);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5320));
+	if (D2LangStrGetUseLanguage() == 3)
+		D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(10890));
+	else
+		D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5320));
 	ptChild = ChatDlgCreatePanelChild(101);
 	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(5321));
 	ptChild = ChatDlgCreatePanelChild(102);
@@ -2451,7 +2454,7 @@ void __fastcall ChatDlgCreateExpansionLadder(void)
 	}
 	ChatDlgCreatePanelChild(98);
 	ptChild = ChatDlgCreatePanelChild(99);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(10089));
+	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(10090));
 	ChatDlgCreateLadderPanel();
 	sgnLadderAsked = -2;
 	sgbLadderShownType = 35;
@@ -2482,7 +2485,7 @@ void __fastcall ChatDlgCreateExpansionHardcoreLadder(void)
 	}
 	ChatDlgCreatePanelChild(98);
 	ptChild = ChatDlgCreatePanelChild(99);
-	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(10090));
+	D2WinTextBoxAddLineUnicode(ptChild, (const WORD *)D2LangStrGetStringByIndex(10091));
 	ChatDlgCreateLadderPanel();
 	sgnLadderAsked = -2;
 	sgbLadderShownType = 35;
@@ -2553,7 +2556,7 @@ static int __fastcall ChatDlgLadderFirstType(int nType)
 		return 19;
 	if (nType >= 27 && nType <= 34)
 		return 27;
-#line 5623
+#line 5626
 	D2ASSERT(0);
 	return 0;
 }
@@ -2774,7 +2777,7 @@ static void __fastcall ChatDlgOnNews(DWORD dwKind, DWORD dwLength, const char *p
 			break;
 	if (!ptName)
 	{
-#line 6016
+#line 6019
 		ptNew = (D2CHATNAME *)D2ALLOC2(sizeof(D2CHATNAME));
 		ptNew->dwKind = dwKind;  ptNext = sgptNames;
 		if (!ptNext || (int)ptNext->dwKind > (int)dwKind)

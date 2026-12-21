@@ -32,7 +32,8 @@ static const int sgcanIDAstarRandomTurn[32] =
 	-1, 1,
 };
 
-static const int sgcanIDAstarDirOffsets[8][2] =
+struct IDASTARSTEP { int nX; int nY; };
+static const IDASTARSTEP sgctIDAstarDirOffsets[8] =
 {
 	{ 1, 0 }, { 1, 1 }, { 0, 1 }, { -1, 1 }, { -1, 0 }, { -1, -1 }, { 0, -1 }, { 1, -1 },
 };
@@ -346,8 +347,8 @@ static PTIDASTARNODE __fastcall IDAstarSearch(PTIDASTARCONTEXT ptContext, int nT
 			return NULL;
 		if (IDAstarOutside(ptContext, ptNode->tCoord))
 			return ptNode;
-		tNext.wX = (WORD)(ptNode->tCoord.wX + sgcanIDAstarDirOffsets[ptNode->nDir][0]);
-		tNext.wY = (WORD)(ptNode->tCoord.wY + sgcanIDAstarDirOffsets[ptNode->nDir][1]);
+		tNext.wX = (WORD)(ptNode->tCoord.wX + sgctIDAstarDirOffsets[ptNode->nDir].nX);
+		tNext.wY = (WORD)(ptNode->tCoord.wY + sgctIDAstarDirOffsets[ptNode->nDir].nY);
 		pnCost = &ptContext->anCost[(tNext.wY + ptContext->nOffsetY) * ptContext->nStride +
 			ptContext->nOffsetX + tNext.wX];
 		if (*pnCost == 0 && D2CommonCollisnTestPatternAnyRaw((DWORD)ptPathInfo->hRoomStart, tNext.wX, tNext.wY, ptPathInfo->dwCollisionPattern, ptPathInfo->dwCollisionTestMask))

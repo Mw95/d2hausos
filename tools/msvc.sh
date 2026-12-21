@@ -8,7 +8,9 @@
 # D2_TOOLSET: unset or rtm = VC6 RTM (toolchain/bin, linkbin); sp4 = VC6 SP4's cl / c1 / c1xx / c2, link and cvtres
 # (toolchain/binsp4, linkbinsp4); sp4c2 = RTM's cl / c1 / c1xx with SP4's c2, link and cvtres (binsp4c2, linkbinsp4c2);
 # both sp4 toolsets put SP4's C runtime libraries (toolchain/libsp4) ahead of the others. sp3c2 = RTM's cl / c1 / c1xx
-# with VC6 SP3's c2, link and cvtres (binsp3c2, linkbinsp3c2) and the RTM C runtime (Storm, D2VidTst, Diablo II.exe).
+# with VC6 SP3's c2, link and cvtres (binsp3c2, linkbinsp3c2) and the RTM C runtime (D2VidTst's two library files).
+# sp5pp = VC6 SP5's cl / c1 / c1xx, link and cvtres with the Processor Pack's c2 13.00.9044 (binsp5pp,
+# linkbinsp5pp) and SP5's C runtime libraries (toolchain/libsp5) ahead of the others (D2VidTst).
 # D2_VCLIB=1 puts Visual C++'s own import libraries (toolchain/lib) ahead of the Platform SDK's, for link.
 # D2_DDRIVE=1 gives the Wine prefix a D: drive (toolchain/wineprefix/d), for Storm's D:\D2\Release\Storm.pdb.
 # D2_DXSDK=1 puts the DirectX 8.0 SDK's ddraw, dsound and dxguid libraries (toolchain/dx8sdk) first, for link.
@@ -23,7 +25,8 @@ case ${D2_TOOLSET:-rtm} in
 	rtm) BIN=bin; LIBX= ;;
 	sp4 | sp4c2) BIN=bin$D2_TOOLSET; LIBX=$TC/libsp4 ;;
 	sp3c2) BIN=binsp3c2; LIBX= ;;
-	*) echo "msvc.sh: unknown D2_TOOLSET $D2_TOOLSET (rtm | sp3c2 | sp4 | sp4c2)" >&2; exit 2 ;;
+	sp5pp) BIN=binsp5pp; LIBX=$TC/libsp5 ;;
+	*) echo "msvc.sh: unknown D2_TOOLSET $D2_TOOLSET (rtm | sp3c2 | sp4 | sp4c2 | sp5pp)" >&2; exit 2 ;;
 esac
 if [ -n "$D2_DDRIVE" ] && [ ! -e "$TC/wineprefix/dosdevices/d:" ]; then
 	mkdir -p "$TC/wineprefix/d" "$TC/wineprefix/dosdevices"; ln -s ../d "$TC/wineprefix/dosdevices/d:"

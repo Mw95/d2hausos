@@ -1015,6 +1015,13 @@ static BOOL __cdecl UIRestartCanEAX(void)
 	return SoundChanIsEaxWanted();
 }
 
+#line 976
+static BOOL __cdecl UIRestartCanMusic(void)
+{
+	return SoundChanIsActive();
+}
+
+#line 1032
 static void __fastcall UIRestartOnEAX(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	SoundChanToggleEax();
@@ -1038,17 +1045,10 @@ static BOOL __cdecl UIRestartCanSound(void)
 }
 
 #line 976
-static BOOL __cdecl UIRestartCanMusic(void)
-{
-	return SoundChanIsActive();
-}
 
 #line 1042
-static BOOL __cdecl UIRestartCanNPCSpeech(void)
-{
-	return SoundChanIsActive();
-}
 
+#line 1047
 static void __fastcall UIRestartOnNPCSpeech(RESTARTMENUITEM *ptItem)
 {
 	D2SoundSetNpcSpeech(ptItem->nValue);
@@ -1132,6 +1132,13 @@ static void __fastcall UIRestartLoadLightQuality(RESTARTMENUITEM *ptItem)
 	}
 }
 
+#line 1042
+static BOOL __cdecl UIRestartCanNPCSpeech(void)
+{
+	return SoundChanIsActive();
+}
+
+#line 1130
 static void __fastcall UIRestartOnBlendShadow(RESTARTMENUITEM *ptItem)
 {
 	StormSRegSaveValue("Diablo II", "Blended Shadows", 0, ptItem->nValue);

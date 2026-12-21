@@ -701,7 +701,7 @@ static __inline void __fastcall PlrModeStartDead(GAME *ptGame, UNIT *hPlayer, in
 	ptClient = SUnitGetClient(hPlayer);
 	ClientChangeFlags(ptClient, 8, TRUE);
 	if (!ptEventCallbackTable || ClientTestFlags(ptClient, 4))
-		PlrSaveCharacter(ptGame, hPlayer, ClientGetName(SUnitGetClient(hPlayer)));
+		PlrSaveCharacter(ptGame, hPlayer, ClientGetName(SUnitGetClient(hPlayer)), FALSE);
 	SUnitSetMode(ptGame, hPlayer, 17);
 	SUnitResetAnim(hPlayer);
 	D2CommonStatsUnitSetValue(hPlayer, 6, 0);
@@ -957,11 +957,6 @@ int __fastcall PlrModeUpdateSkill(GAME *ptGame, UNIT *hPlayer)
 		return 2;
 	}
 	return 1;
-}
-
-void __fastcall ITEMSModeEventExpire(GAME *ptGame, UNIT *hUnit)
-{
-	D2CommonStatsUnitExpireLists(hUnit, ptGame->nFrame);
 }
 
 void __fastcall PlrModeEventRegenerate(GAME *ptGame, UNIT *hPlayer)
@@ -1240,6 +1235,27 @@ void __fastcall PlrModeStartID(GAME *ptGame, UNIT *hPlayer, void *ptSkill, int n
 	cptStartChart->pfnStartID(ptGame, hPlayer, nMode, hTarget);
 }
 
+void __fastcall PlrModeEventChat(GAME *ptGame, UNIT *hPlayer)
+{
+	void *ptChatNode;
+	DWORD dwFrame;
+
+	ptChatNode = hPlayer->ptChatNode;
+	if (!ptChatNode)
+		return;
+	dwFrame = D2CommonChatNodeGetEndFrame(ptChatNode);
+	if (dwFrame <= (DWORD)ptGame->nFrame)
+	{
+		D2CommonChatNodeFree(ptGame->pMemPool, ptChatNode);
+		hPlayer->ptChatNode = NULL;
+		D2CommonUnitRoomAddToChangedList(hPlayer);
+		hPlayer->dwFlags0 |= 256;
+		return;
+	}
+	EventAdd(ptGame, hPlayer, 6, (int)dwFrame);
+}
+
+#line 1745
 void __fastcall PlrModeEventPeriodic(GAME *ptGame, UNIT *hPlayer)
 {
 #line 1782

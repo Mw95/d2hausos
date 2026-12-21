@@ -1,4 +1,7 @@
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2BNClient\\BnConnect.cpp"
 #include "Bnclient.h"
+#include "D2Macros.h"
+#include "FogImports.h"
 #include "StormImports.h"
 #include "BnConnect.h"
 
@@ -39,5 +42,7 @@ struct INIT_PARAMS
 
 BOOL __fastcall BnIsExpansion(void)
 {
-	return gptInitParams->fExpansion;
+#line 53
+	D2ASSERT(gptParams);
+	return gptParams->fExpansion;
 }

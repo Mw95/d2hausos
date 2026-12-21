@@ -341,12 +341,6 @@ void __fastcall A4Q1Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 	QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, nTable);
 }
 
-#line 249
-void __fastcall A1Q2PlayerLeft(QUEST *pQuest  , QUESTPARAM *pqParam )
-{
-	QuestsPlayersRemove(&pQuest->tPlayers, pqParam->hPlayer->dwId);
-}
-
 #line 336
 void __fastcall A4Q1UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 {

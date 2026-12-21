@@ -2,6 +2,7 @@
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
+#include "../hell/Archive.h"
 #include "DataTbls.h"
 #include <stddef.h>
 
@@ -171,7 +172,21 @@ void __fastcall HoradricCubeLoad(HD2ARCHIVE hArchive)
 			{"mod5bmax", EXCEL_TYPE_DWORD, 0, offsetof(CUBEMAINTXT, modmax[1][4]), NULL},
 			{"end", EXCEL_TYPE_END, 0, 0, NULL},
 	};
+	char szPath[MAX_PATH];
+	HANDLE hFile;
 
+	wsprintfA(szPath, "%s\\%s", "DATA\\GLOBAL\\EXCEL", "cubeserver.bin");
+	if (ArchiveOpenFile(hArchive, szPath, &hFile, TRUE))
+	{
+#line 269
+		D2ASSERT(0);
+	}
+	wsprintfA(szPath, "%s\\%s", "DATA\\GLOBAL\\EXCEL", "cubeserver.txt");
+	if (ArchiveOpenFile(hArchive, szPath, &hFile, TRUE))
+	{
+#line 278
+		D2ASSERT(0);
+	}
 	sgptCubeRecipes = (PTCUBEMAINTXT)DataTblsAllocAndTokenize(hArchive, "cubemain", tDesc, &sgnNumCubeRecipes, sizeof(CUBEMAINTXT));
 }
 
@@ -182,9 +197,9 @@ void __fastcall HoradricCubeFree(void)
 
 PTCUBEMAINTXT __stdcall HoradricCubeGetRecipe(int nIndex)
 {
-#line 274
+#line 299
 	D2ASSERT(sgptCubeRecipes);
-#line 275
+#line 300
 	D2ASSERT(nIndex < (int) sgnNumCubeRecipes);
 	return &sgptCubeRecipes[nIndex];
 }

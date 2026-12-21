@@ -1037,11 +1037,20 @@ UNIT * __fastcall AiFindTargetInSight(GAME *ptGame, UNIT *hUnit, int *pnDist, DW
 }
 
 #line 1327
-BOOL __fastcall AiRecordTestFlags(AIRECORDHEAD *ptRecord, WORD wMask)
+__inline BOOL __fastcall AiRecordTestFlags(AIRECORDHEAD *ptRecord, WORD wMask)
 {
 	if ((WORD)(ptRecord->wFlags & wMask))
 		return TRUE;
 	return FALSE;
+}
+
+#line 1319
+void __fastcall AiRecordSetFlags(AIRECORDHEAD *ptRecord, WORD wMask, BOOL bSet)
+{
+	if (bSet)
+		ptRecord->wFlags |= wMask;
+	else
+		ptRecord->wFlags &= ~wMask;
 }
 
 void __fastcall AiSetMonTeleportFlag(UNIT *hUnit, BOOL bSet)

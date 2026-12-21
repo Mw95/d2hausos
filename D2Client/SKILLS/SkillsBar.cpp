@@ -2,7 +2,6 @@
 #include "../D2Client.h"
 #include "D2Macros.h"
 #include "../DataTbls.h"
-typedef int SkillsBarPad01; typedef int SkillsBarPad02; typedef int SkillsBarPad03; typedef int SkillsBarPad04; typedef int SkillsBarPad05; typedef int SkillsBarPad06; typedef int SkillsBarPad07; typedef int SkillsBarPad08; typedef int SkillsBarPad09; typedef int SkillsBarPad10; typedef int SkillsBarPad11; typedef int SkillsBarPad12; typedef int SkillsBarPad13; typedef int SkillsBarPad14; typedef int SkillsBarPad15; typedef int SkillsBarPad16; typedef int SkillsBarPad17; typedef int SkillsBarPad18; typedef int SkillsBarPad19; typedef int SkillsBarPad20; typedef int SkillsBarPad21; typedef int SkillsBarPad22;
 #define NUM_BARBARIAN_SKILLS		30
 #define SKILL_BARBARIAN_FIRST		126
 #define NUM_LEAP_STEPS				2
@@ -86,6 +85,17 @@ static const SKILLCLASS sgatBarbarianSkills[NUM_BARBARIAN_SKILLS] =
 	{ 2493, -1, NULL, 65535, SkillsBarOnBattleCommandUse },
 };
 
+#line 138
+static BOOL __fastcall SkillsBarOnStunStart(UNIT *ptUnit, int nLevel)
+{
+	int nDelay;
+
+	nDelay = UnitSndGetHitDelay(ptUnit, 1);
+	SoundInstCreateOrReuse(2505, ptUnit, (DWORD)nDelay, 0, 0);
+	return TRUE;
+}
+
+#line 88
 static BOOL __fastcall SkillsBarOnBashStart(UNIT *ptUnit, int nLevel)
 {
 	int nDelay;
@@ -95,6 +105,17 @@ static BOOL __fastcall SkillsBarOnBashStart(UNIT *ptUnit, int nLevel)
 	return TRUE;
 }
 
+#line 147
+static BOOL __fastcall SkillsBarOnConcentrateStart(UNIT *ptUnit, int nLevel)
+{
+	int nDelay;
+
+	nDelay = UnitSndGetHitDelay(ptUnit, 1);
+	SoundInstCreateOrReuse(2505, ptUnit, (DWORD)nDelay, 0, 0);
+	return TRUE;
+}
+
+#line 97
 static void __fastcall SkillsBarOnHowlUse(UNIT *ptUnit, int nLevel)
 {
 	DWORD dwValue;
@@ -136,24 +157,7 @@ static void __fastcall SkillsBarOnShoutUse(UNIT *ptUnit, int nLevel)
 	SkillsSpawnMissileCircleAtUnit(ptUnit, ptUnit, MISSILE_SHOUT, 65535, (DWORD)nLevel, (DWORD)D2CommonMissileTblsGetVel(MISSILE_SHOUT) + (DWORD)(ptMissileTxt->Param1 * (nLevel - 1)));
 }
 
-static BOOL __fastcall SkillsBarOnStunStart(UNIT *ptUnit, int nLevel)
-{
-	int nDelay;
-
-	nDelay = UnitSndGetHitDelay(ptUnit, 1);
-	SoundInstCreateOrReuse(2505, ptUnit, (DWORD)nDelay, 0, 0);
-	return TRUE;
-}
-
-static BOOL __fastcall SkillsBarOnConcentrateStart(UNIT *ptUnit, int nLevel)
-{
-	int nDelay;
-
-	nDelay = UnitSndGetHitDelay(ptUnit, 1);
-	SoundInstCreateOrReuse(2505, ptUnit, (DWORD)nDelay, 0, 0);
-	return TRUE;
-}
-
+#line 156
 static BOOL __fastcall SkillsBarOnFrenzyStart(UNIT *ptUnit, int nLevel)
 {
 	SoundInstCreateOrReuse(UnitSndGetHitClassSound(ptUnit, D2CommonUnitGetStateByte(ptUnit)), ptUnit, 0, 0, 0);
@@ -984,11 +988,12 @@ void __fastcall SkillsBarOnWhirlwindEnd(UNIT *ptUnit)
 	DWORD dwFlags;
 
 	hSkill = D2CommonSkillsFindByKeyAnyItem(ptUnit, SKILL_WHIRLWIND);
-	if (!hSkill)
-		return;
-	dwFlags = D2CommonSkillsGetNodeFlags(hSkill);
-	if ((BYTE)dwFlags & 1)
-		D2CommonSkillsSetNodeFlags(hSkill, dwFlags | 2);
+	if (hSkill)
+	{
+		dwFlags = D2CommonSkillsGetNodeFlags(hSkill);
+		if ((BYTE)dwFlags & 1)
+			D2CommonSkillsSetNodeFlags(hSkill, dwFlags | 2);
+	}
 	SoundInstStopByHandle(UnitSndFindInstanceInGroup(ptUnit, 2531));
 	D2CommonStatsUnitSetActiveStateBit(ptUnit, 54, 0);
 }
@@ -1001,7 +1006,7 @@ void __fastcall SkillsBarOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
 
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	nSkillId -= SKILL_BARBARIAN_FIRST;
-#line 1507
+#line 1515
 	D2ASSERT(nSkillId >= 0 && nSkillId < NUM_BARBARIAN_SKILLS);
 	if (!hSkill)
 		return;
@@ -1024,7 +1029,7 @@ void __fastcall SkillsBarOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel)
 	const SKILLCLASS *ptSkill;
 
 	nSkillId -= SKILL_BARBARIAN_FIRST;
-#line 1535
+#line 1543
 	D2ASSERT(nSkillId >= 0 && nSkillId < NUM_BARBARIAN_SKILLS);
 	if (sgatBarbarianSkills[nSkillId].pfnStart && !sgatBarbarianSkills[nSkillId].pfnStart(ptUnit, nLevel))
 	{

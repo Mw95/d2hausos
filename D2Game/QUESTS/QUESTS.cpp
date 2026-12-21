@@ -212,6 +212,12 @@ static int sgnQuestNpcsAct4[7] = { 245, 252, 253, 254, 255, 264, 297 };
 static int sgnQuestNpcsAct5[7] = { 520, 521, 511, 512, 513, 514, 515 };
 static DWORD sgdwQuestDebug;
 
+#line 3048
+void __fastcall QuestsDropItem(QUEST *pQuest  , QUESTPARAM *pqParam , int nTreasureClass)
+{
+}
+
+#line 215
 void __fastcall QuestsFreeUnitLinks(GAME *ptGame  , QUESTLINK *pHead)
 {
 	QUESTLINK *pNext;
@@ -722,6 +728,7 @@ void __fastcall QuestsUpdateTimers(GAME *ptGame  )
 	pQuestHead->bExecuting = FALSE;
 }
 
+#line 1015
 void __fastcall QuestsAddTimer(QUEST *pQuest  , PFNQUESTTIMER pfnTimer, DWORD dwInterval)
 {
 	QUESTHEAD *pQuestHead;
@@ -1874,11 +1881,6 @@ void __fastcall QuestsFindSpot(GAMEROOM *hRoom, GAMECOORD *ptCoord, int nSize, D
 		}
 	}
 	*phRoom = NULL;
-}
-
-#line 3048
-void __fastcall QuestsDropItem(QUEST *pQuest  , QUESTPARAM *pqParam , int nTreasureClass)
-{
 }
 
 #line 2883

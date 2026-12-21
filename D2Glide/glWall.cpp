@@ -342,7 +342,6 @@ extern int PLACEHOLDER_SymbolCounterPad08; extern int PLACEHOLDER_SymbolCounterP
 extern int PLACEHOLDER_SymbolCounterPad16; extern int PLACEHOLDER_SymbolCounterPad17; extern int PLACEHOLDER_SymbolCounterPad18; extern int PLACEHOLDER_SymbolCounterPad19; extern int PLACEHOLDER_SymbolCounterPad20; extern int PLACEHOLDER_SymbolCounterPad21; extern int PLACEHOLDER_SymbolCounterPad22; extern int PLACEHOLDER_SymbolCounterPad23;
 extern int PLACEHOLDER_SymbolCounterPad24; extern int PLACEHOLDER_SymbolCounterPad25; extern int PLACEHOLDER_SymbolCounterPad26; extern int PLACEHOLDER_SymbolCounterPad27; extern int PLACEHOLDER_SymbolCounterPad28; extern int PLACEHOLDER_SymbolCounterPad29; extern int PLACEHOLDER_SymbolCounterPad30; extern int PLACEHOLDER_SymbolCounterPad31;
 extern int PLACEHOLDER_SymbolCounterPad32; extern int PLACEHOLDER_SymbolCounterPad33; extern int PLACEHOLDER_SymbolCounterPad34; extern int PLACEHOLDER_SymbolCounterPad35; extern int PLACEHOLDER_SymbolCounterPad36; extern int PLACEHOLDER_SymbolCounterPad37; extern int PLACEHOLDER_SymbolCounterPad38; extern int PLACEHOLDER_SymbolCounterPad39;
-extern int PLACEHOLDER_SymbolCounterPad40; extern int PLACEHOLDER_SymbolCounterPad41;
 
 static BOOL __fastcall GlideWallDrawLitPerspective(GLTILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary)
 {

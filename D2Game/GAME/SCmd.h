@@ -170,8 +170,6 @@ struct SCMDCOPY8;
 int __fastcall SCmdSendNpcResult(CLIENT *ptClient, BYTE bCmd, BYTE bResult, DWORD dwGold, DWORD dwUnitId, BYTE bField01);
 int __fastcall SCmdSendUnitSound(CLIENT *ptClient, const struct SCMDCOPY8 *ptPacket);
 int __fastcall SCmdSendHire(CLIENT *ptClient, const struct SCMDCOPY7 *ptPacket);
-int __fastcall SCmdSendGuildSaveChunk(CLIENT *ptClient, const char *pszCode, WORD wLength, WORD wOffset, WORD wTotalSize, const BYTE *pbData);
-void __fastcall SCmdSendGuildRosterChunk(CLIENT *ptClient, const char *pszCode, WORD wLength, WORD wOffset, WORD wTotalSize, const BYTE *pbData);
 void __fastcall SCmdSendBuffer(CLIENT *ptClient, WORD wTotal, const BYTE *pbData);
 void __fastcall SCmdSendSkill(UNIT *hUnit, WORD wSkill, BYTE bSkillLevel, BYTE bRemove);
 void __fastcall SCmdSendCurrentSkill(CLIENT *ptClient, BYTE bType, DWORD dwUnitId, BOOL bLeft, WORD wSkillId, int nItemId);

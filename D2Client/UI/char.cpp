@@ -165,7 +165,7 @@ static inline void UICharDrawHitHint(int nCursorX, int nCursorY, int nHitLeft, i
 		ptStats = (MONSTATS *)D2CommonMonsterTblsGetStats(nClass);
 #line 237
 		D2ASSERT(ptStats);
-		Unicode::sprintf(128, wszHint, (const Unicode *)D2LangStrGetStringByIndex(10102), ptStats->awName, nHit);
+		Unicode::sprintf(128, wszHint, (const Unicode *)D2LangStrGetStringByIndex(10103), ptStats->awName, nHit);
 		D2WinFontDrawText((WORD *)wszHint, CHAR_X(sgatCharHitHints[nHint].nTextX), CHAR_Y(sgatCharHitHints[nHint].nTextY), 0, 0);
 	}
 }
@@ -191,9 +191,9 @@ static inline void UICharDrawBeHitHint(int nCursorX, int nCursorY, int nBeHit)
 #line 272
 		D2ASSERT(ptStats);
 		if (nBlock)
-			Unicode::sprintf(128, wszHint, (const Unicode *)D2LangStrGetStringByIndex(10104), nBlock, nHit, ptStats->awName, nHit);
+			Unicode::sprintf(128, wszHint, (const Unicode *)D2LangStrGetStringByIndex(10105), nBlock, nHit, ptStats->awName, nHit);
 		else
-			Unicode::sprintf(128, wszHint, (const Unicode *)D2LangStrGetStringByIndex(10103), ptStats->awName, nHit);
+			Unicode::sprintf(128, wszHint, (const Unicode *)D2LangStrGetStringByIndex(10104), ptStats->awName, nHit);
 		D2WinFontDrawBoxedText((WORD *)wszHint, CHAR_X(139), CHAR_Y(165), sgbChar1013bb6c, 2, 0);
 	}
 }
@@ -241,6 +241,12 @@ static inline int UICharCalcChanceToBeHit(void)
 	return nBeHit;
 }
 
+#line 480
+void __fastcall UICharShutdown(void)
+{
+}
+
+#line 402
 void __fastcall UICharDraw(void)
 {
 	D2CELCONTEXT tCelContext;
@@ -552,9 +558,6 @@ static inline int UICharClassToHit(UNIT *ptPlayer, int nToHit)
 }
 
 #line 480
-void __fastcall UICharShutdown(void)
-{
-}
 
 #line 301
 static int __fastcall UICharCalcChanceToHit(int nToHit)

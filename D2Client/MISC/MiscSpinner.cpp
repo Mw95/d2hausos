@@ -41,10 +41,6 @@ struct SpinnerImplementation : UIWIDGET
 };
 
 #line 245
-DWORD SpinnerImplementation::OnChar(_PARAMS *ptMsg)
-{
-	return 0;
-}
 
 #line 43
 SpinnerImplementation::SpinnerImplementation(int nX, int nY, DWORD dwLayout, PFNUIWIDGET pfnAnswer)
@@ -91,15 +87,61 @@ SpinnerImplementation::SpinnerImplementation(int nX, int nY, DWORD dwLayout, PFN
 	}
 }
 
-SpinnerImplementation::~SpinnerImplementation()
+#line 112
+BOOL SpinnerImplementation::IsOnUp(_PARAMS *ptMsg)
 {
-	ArchiveFreeCel(hSpinner);
+	int nX;
+	int nY;
+
+	nX = (WORD)ptMsg->dwLParam;
+	nY = (int)(ptMsg->dwLParam >> 16);
+	if (nX > nUpX && nX < nArrowWidth + nUpX && nY > nUpY - nArrowHeight && nY <= nUpY)
+		return TRUE;
+	return FALSE;
+}
+
+BOOL SpinnerImplementation::IsOnDown(_PARAMS *ptMsg)
+{
+	int nX;
+	int nY;
+
+	nX = (WORD)ptMsg->dwLParam;
+	nY = (int)(ptMsg->dwLParam >> 16);
+	if (nX > nDownX && nX < nArrowWidth + nDownX && nY > nDownY - nArrowHeight && nY < nDownY)
+		return TRUE;
+	return FALSE;
+}
+
+#line 245
+DWORD SpinnerImplementation::OnChar(_PARAMS *ptMsg)
+{
+	return 0;
 }
 
 #line 336
 int SpinnerWrapper::GetSelection(void)
 {
 	return ptInner->GetSelection();
+}
+
+#line 87
+SpinnerImplementation::~SpinnerImplementation()
+{
+	ArchiveFreeCel(hSpinner);
+}
+
+#line 336
+
+#line 296
+int SpinnerWrapper::OnMouseUp(_PARAMS *ptMsg)
+{
+	return ptInner->OnMouseUp(ptMsg);
+}
+
+#line 260
+int SpinnerImplementation::OnArrowDown(_PARAMS *ptMsg)
+{
+	return 0;
 }
 
 #line 92
@@ -123,58 +165,15 @@ void SpinnerImplementation::Draw(void)
 	D2gfxScaleDrawCel(&tCelContext, nDownX, nDownY, -1, 5, 0);
 }
 
-BOOL SpinnerImplementation::IsOnUp(_PARAMS *ptMsg)
-{
-	int nX;
-	int nY;
-
-	nX = (WORD)ptMsg->dwLParam;
-	nY = (int)(ptMsg->dwLParam >> 16);
-	if (nX > nUpX && nX < nArrowWidth + nUpX && nY > nUpY - nArrowHeight && nY <= nUpY)
-		return TRUE;
-	return FALSE;
-}
-
 #line 306
-void SpinnerWrapper::Draw(void)
-{
-	ptInner->Draw();
-}
 
 #line 255
-int SpinnerImplementation::OnArrowUp(_PARAMS *ptMsg)
-{
-	return 0;
-}
 
-int SpinnerImplementation::OnArrowDown(_PARAMS *ptMsg)
-{
-	return 0;
-}
-
-int SpinnerImplementation::OnArrowRight(_PARAMS *ptMsg)
-{
-	return 0;
-}
+#line 260
 
 #line 124
-BOOL SpinnerImplementation::IsOnDown(_PARAMS *ptMsg)
-{
-	int nX;
-	int nY;
-
-	nX = (WORD)ptMsg->dwLParam;
-	nY = (int)(ptMsg->dwLParam >> 16);
-	if (nX > nDownX && nX < nArrowWidth + nDownX && nY > nDownY - nArrowHeight && nY < nDownY)
-		return TRUE;
-	return FALSE;
-}
 
 #line 291
-int SpinnerWrapper::OnMouseDown(_PARAMS *ptMsg)
-{
-	return ptInner->OnMouseDown(ptMsg);
-}
 
 #line 136
 int SpinnerImplementation::GetSelection(void)
@@ -220,15 +219,13 @@ DWORD SpinnerImplementation::GetStep(void)
 }
 
 #line 321
-int SpinnerWrapper::OnArrowUp(_PARAMS *ptMsg)
-{
-	return ptInner->OnArrowUp(ptMsg);
-}
 
 #line 331
-int SpinnerWrapper::OnArrowLeft(_PARAMS *ptMsg)
+
+#line 255
+int SpinnerImplementation::OnArrowUp(_PARAMS *ptMsg)
 {
-	return ptInner->OnArrowLeft(ptMsg);
+	return 0;
 }
 
 #line 178
@@ -256,16 +253,8 @@ DWORD SpinnerImplementation::OnMouseWheel(_PARAMS *ptMsg)
 }
 
 #line 301
-DWORD SpinnerWrapper::OnMouseMove(_PARAMS *ptMsg)
-{
-	return ptInner->OnMouseMove(ptMsg);
-}
 
 #line 296
-int SpinnerWrapper::OnMouseUp(_PARAMS *ptMsg)
-{
-	return ptInner->OnMouseUp(ptMsg);
-}
 
 #line 201
 int SpinnerImplementation::OnMouseDown(_PARAMS *ptMsg)
@@ -315,16 +304,8 @@ int SpinnerImplementation::OnMouseUp(_PARAMS *ptMsg)
 #line 255
 
 #line 270
-int SpinnerImplementation::OnArrowLeft(_PARAMS *ptMsg)
-{
-	return 0;
-}
 
 #line 250
-DWORD SpinnerImplementation::OnMouseMove(_PARAMS *ptMsg)
-{
-	return 0;
-}
 
 #line 275
 SpinnerWrapper::~SpinnerWrapper()
@@ -343,10 +324,6 @@ SpinnerWrapper::SpinnerWrapper(int nX, int nY, DWORD dwSideBySide, PFNUIWIDGET p
 #line 296
 
 #line 311
-DWORD SpinnerWrapper::OnChar(_PARAMS *ptMsg)
-{
-	return ptInner->OnChar(ptMsg);
-}
 
 #line 336
 
@@ -355,19 +332,75 @@ DWORD SpinnerWrapper::OnChar(_PARAMS *ptMsg)
 #line 331
 
 #line 286
-DWORD SpinnerWrapper::OnMouseWheel(_PARAMS *ptMsg)
-{
-	return ptInner->OnMouseWheel(ptMsg);
-}
 
 #line 301
 
 #line 306
 
 #line 316
+
+#line 326
+
+#line 336
+
+#line 286
+DWORD SpinnerWrapper::OnMouseWheel(_PARAMS *ptMsg)
+{
+	return ptInner->OnMouseWheel(ptMsg);
+}
+
+#line 291
+int SpinnerWrapper::OnMouseDown(_PARAMS *ptMsg)
+{
+	return ptInner->OnMouseDown(ptMsg);
+}
+
+#line 301
+DWORD SpinnerWrapper::OnMouseMove(_PARAMS *ptMsg)
+{
+	return ptInner->OnMouseMove(ptMsg);
+}
+
+#line 270
+int SpinnerImplementation::OnArrowLeft(_PARAMS *ptMsg)
+{
+	return 0;
+}
+
+#line 306
+void SpinnerWrapper::Draw(void)
+{
+	ptInner->Draw();
+}
+
+#line 311
+DWORD SpinnerWrapper::OnChar(_PARAMS *ptMsg)
+{
+	return ptInner->OnChar(ptMsg);
+}
+
+#line 316
 int SpinnerWrapper::OnArrowDown(_PARAMS *ptMsg)
 {
 	return ptInner->OnArrowDown(ptMsg);
+}
+
+#line 250
+DWORD SpinnerImplementation::OnMouseMove(_PARAMS *ptMsg)
+{
+	return 0;
+}
+
+#line 265
+int SpinnerImplementation::OnArrowRight(_PARAMS *ptMsg)
+{
+	return 0;
+}
+
+#line 321
+int SpinnerWrapper::OnArrowUp(_PARAMS *ptMsg)
+{
+	return ptInner->OnArrowUp(ptMsg);
 }
 
 #line 326
@@ -376,7 +409,11 @@ int SpinnerWrapper::OnArrowRight(_PARAMS *ptMsg)
 	return ptInner->OnArrowRight(ptMsg);
 }
 
-#line 336
+#line 331
+int SpinnerWrapper::OnArrowLeft(_PARAMS *ptMsg)
+{
+	return ptInner->OnArrowLeft(ptMsg);
+}
 
 #line 341
 DWORD SpinnerWrapper::GetStep(DWORD dwArg)

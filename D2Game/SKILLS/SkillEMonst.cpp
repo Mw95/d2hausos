@@ -718,25 +718,26 @@ void __fastcall SkillsEMonstImpMount(GAME *ptGame, UNIT *hImp, UNIT *hTower)
 	D2ASSERT(hTower);
 #line 912
 	D2ASSERT(MonsterGetClassBase (hImp) == MONSTERCLASS_IMP1);
-#line 914
-	D2ASSERT(MonsterGetClassBase (hTower) == MONSTERCLASS_BARRICADE_TOWER || MonsterGetClassBase (hTower) == MONSTERCLASS_SIEGE_BEAST);
-	D2CommonStatsUnitSetActiveStateBit(hImp, 143, 1);
-	D2CommonUnitSetLinkedUnit(hImp, hTower);
-	D2CommonUnitSetLinkedUnit(hTower, hImp);
-	EventAddPersistent(ptGame, hImp, 5);
-	hImp->dwFlags0 &= ~14;
-	AiThinkSet(ptGame, hImp, ((MONSTERDATA *)hImp->uTypeData)->ptAi, 16);
+	if (MonsterGetClassBase(hTower) == MONSTERCLASS_BARRICADE_TOWER || MonsterGetClassBase(hTower) == MONSTERCLASS_SIEGE_BEAST)
+	{
+		D2CommonStatsUnitSetActiveStateBit(hImp, 143, 1);
+		D2CommonUnitSetLinkedUnit(hImp, hTower);
+		D2CommonUnitSetLinkedUnit(hTower, hImp);
+		EventAddPersistent(ptGame, hImp, 5);
+		hImp->dwFlags0 &= ~14;
+		AiThinkSet(ptGame, hImp, ((MONSTERDATA *)hImp->uTypeData)->ptAi, 16);
+	}
 }
 
 void __fastcall SkillsEMonstImpDismount(GAME *ptGame, UNIT *hImp, UNIT *hTower)
 {
-#line 932
+#line 940
 	D2ASSERT(hImp);
-#line 933
+#line 941
 	D2ASSERT(hTower);
-#line 934
+#line 942
 	D2ASSERT(MonsterGetClassBase (hImp) == MONSTERCLASS_IMP1);
-#line 936
+#line 944
 	D2ASSERT(MonsterGetClassBase (hTower) == MONSTERCLASS_BARRICADE_TOWER || MonsterGetClassBase (hTower) == MONSTERCLASS_SIEGE_BEAST);
 	D2CommonStatsUnitSetActiveStateBit(hImp, 143, 0);
 	D2CommonUnitSetLinkedUnit(hImp, NULL);
@@ -771,7 +772,7 @@ BOOL __fastcall SkillsEMonst292Use(GAME *ptGame, UNIT *hUnit, int nLevel)
 	if (SUnitGetOwner(ptGame, hTarget) || SUnitIsDead(hTarget))
 		return FALSE;
 	fRet = SUnitMoveToRoom(ptGame, hUnit, (GAMEROOM *)D2CommonUnitGetPathRoom(hTarget), D2CommonUnitGetX(hTarget), D2CommonUnitGetY(hTarget), TRUE, FALSE);
-#line 984
+#line 992
 	D2ASSERT(fRet);
 	SkillsEMonstImpMount(ptGame, hUnit, hTarget);
 	return TRUE;
@@ -1080,9 +1081,9 @@ static SKILLCHART sgptSkillChart[NUM_EXPANSION_MONSTER_SKILLS] =
 
 BOOL __fastcall SkillsEMonstStart(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel)
 {
-#line 1364
+#line 1372
 	D2ASSERT(nSkillId >= SKILL_EXPANSION_MONSTER_START);
-#line 1365
+#line 1373
 	D2ASSERT(nSkillId - SKILL_EXPANSION_MONSTER_START < NUM_EXPANSION_MONSTER_SKILLS);
 	if (!SkillsHasMana(hUnit))
 		return FALSE;
@@ -1098,9 +1099,9 @@ BOOL __fastcall SkillsEMonstStart(GAME *ptGame, UNIT *hUnit, int nSkillId, int n
 
 BOOL __fastcall SkillsEMonstUse(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel)
 {
-#line 1383
+#line 1391
 	D2ASSERT(nSkillId >= SKILL_EXPANSION_MONSTER_START);
-#line 1384
+#line 1392
 	D2ASSERT(nSkillId - SKILL_EXPANSION_MONSTER_START < NUM_EXPANSION_MONSTER_SKILLS);
 	if (sgptSkillChart[nSkillId - SKILL_EXPANSION_MONSTER_START].pfnUse)
 	{

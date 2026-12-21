@@ -38,10 +38,6 @@ void __fastcall ClientLagDebugToggle(void)
 }
 
 #line 250
-DWORD __fastcall ClientGetUnwrittenDword(void)
-{
-	return sgdw1011edc4;
-}
 
 #line 32
 void __fastcall ClientDisplayToggleFlatLighting(void)
@@ -50,9 +46,6 @@ void __fastcall ClientDisplayToggleFlatLighting(void)
 }
 
 #line 90
-void __fastcall ClientNothing(void)
-{
-}
 
 #line 37
 void __fastcall ClientDisplaySetGamma(DWORD dwGamma)
@@ -60,12 +53,7 @@ void __fastcall ClientDisplaySetGamma(DWORD dwGamma)
 	D2GfxSetGamma(dwGamma);
 }
 
-void __fastcall ClientDisplaySetTypeAndExtra(int nDisplayType, DWORD dwArg2)
-{
-	sgnDisplayType = nDisplayType;
-	sgdw1011edc8 = dwArg2;
-}
-
+#line 48
 DWORD __fastcall ClientDisplaySetGdi(void)
 {
 	sgnDisplayType = 1;
@@ -78,6 +66,14 @@ void __fastcall ClientDisplaySetGlide(void)
 	sgnDisplayType = 4;
 }
 
+#line 42
+void __fastcall ClientDisplaySetTypeAndExtra(int nDisplayType, DWORD dwArg2)
+{
+	sgnDisplayType = nDisplayType;
+	sgdw1011edc8 = dwArg2;
+}
+
+#line 60
 void __fastcall ClientDisplaySetOpenGL(void)
 {
 	sgnDisplayType = 5;
@@ -254,6 +250,18 @@ void __fastcall ClientStatsToggle(void)
 	}
 }
 
+#line 90
+void __fastcall ClientNothing(void)
+{
+}
+
+#line 250
+DWORD __fastcall ClientGetUnwrittenDword(void)
+{
+	return sgdw1011edc4;
+}
+
+#line 243
 void __fastcall ClientStatsToggleBrief(void)
 {
 	if (sgfStatsBrief || !sgfStatsShown)

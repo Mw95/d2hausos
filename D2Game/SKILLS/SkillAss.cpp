@@ -1272,6 +1272,7 @@ BOOL __fastcall SkillsAssDragonClaw(GAME *ptGame, UNIT *hUnit, int nLevel)
 		SUnitDmgDeliver(ptGame, hUnit, hTarget);
 		SUnitDmgFreeHold(ptGame, hUnit, hTarget);
 		SkillsAssKickHit(ptGame, hUnit, hTarget, 260, nLevel);
+		hUnit->dwFlags0 &= ~64;
 	}
 	else
 	{
@@ -1305,22 +1306,22 @@ static __inline void SkillsAssKickPhysical(UNIT *hUnit, DAMAGE *ptDamage, int nS
 	ptDamage->dwFlags0 |= 2;
 }
 
-static __inline void SkillsAssTailKick(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel)
+static __inline BOOL SkillsAssTailKick(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel)
 {
 	DAMAGE tDamage;
 	int nToHit;
 	int i;
 
+	nToHit = D2CommonStatsUnitGetValue(hUnit, 325) + D2CommonSkillsCalcToHitByLevel(270, nLevel);
 	for (i = 0; i < (int)(sizeof(DAMAGE) / sizeof(DWORD)); i++)
 		((DWORD *)&tDamage)[i] = 0;
-	nToHit = D2CommonStatsUnitGetValue(hUnit, 325) + D2CommonSkillsCalcToHitByLevel(270, nLevel);
 	tDamage.wFlags = SUnitDmgHit(ptGame, hUnit, hTarget, nToHit);
-	if (tDamage.wFlags & 1)
-	{
-		SkillsAssChargeBonus(hUnit, &tDamage);
-		SkillsAssKickPhysical(hUnit, &tDamage, 270, nLevel);
-	}
+	if (!(tDamage.wFlags & 1))
+		return FALSE;
+	SkillsAssChargeBonus(hUnit, &tDamage);
+	SkillsAssKickPhysical(hUnit, &tDamage, 270, nLevel);
 	SUnitDmgHold(ptGame, hUnit, hTarget, &tDamage);
+	return TRUE;
 }
 
 BOOL __fastcall SkillsAssDragonTailStart(GAME *ptGame, UNIT *hUnit, int nLevel)
@@ -1329,17 +1330,16 @@ BOOL __fastcall SkillsAssDragonTailStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 	void *hList;
 
 	hList = (void *)D2CommonStatsAllocList(ptGame->pMemPool, 4, 0, hUnit->eType, hUnit->dwId);
+	hTarget = SUnitGetTarget(ptGame, hUnit);
 	if (hList)
 	{
 		D2CommonStatsUnitLinkList(hUnit, hList);
 		D2CommonStatsListSetValueB(hList, 68, D2CommonSkillsGetTypeParamFour(270));
 		D2CommonUnitUpdateAnimRate(hUnit);
 	}
-	hTarget = SUnitGetTarget(ptGame, hUnit);
 	if (!hTarget)
 		return FALSE;
-	SkillsAssTailKick(ptGame, hUnit, hTarget, nLevel);
-	return TRUE;
+	return SkillsAssTailKick(ptGame, hUnit, hTarget, nLevel);
 }
 
 BOOL __fastcall SkillsAssDragonTail(GAME *ptGame, UNIT *hUnit, int nLevel)
@@ -1584,7 +1584,7 @@ BOOL __fastcall SkillsAssVenom(GAME *ptGame, UNIT *hUnit, int nLevel)
 	SkillsAssRemoveState(hUnit, 159);
 	SkillsAssRemoveState(hUnit, 31);
 	ptSkill = (SKILLSTXT *)D2CommonDataTblsGetSkill(278);
-#line 2274
+#line 2282
 	D2ASSERT(ptSkill);
 	for (i = 0; i < (int)(sizeof(SKILLSTATE) / sizeof(DWORD)); i++)
 		((DWORD *)&tState)[i] = 0;
@@ -1725,7 +1725,7 @@ BOOL __fastcall SkillsAssShadowWarrior(GAME *ptGame, UNIT *hUnit, int nLevel)
 	for (i = 0; i < 2; i++)
 	{
 		ptInitItem = &sgatShadowWarriorItems[i];
-#line 2398
+#line 2406
 		D2ASSERT(ptInitItem);
 		MonsterAddInitItem(ptGame, hPet, ptInitItem, nItemLevel, 4);
 	}
@@ -1829,7 +1829,7 @@ BOOL __fastcall SkillsAssShadowMaster(GAME *ptGame, UNIT *hUnit, int nLevel)
 	for (i = 0; i < nItems; i++)
 	{
 		ptInitItem = &sgatShadowMasterItems[i][D2CommonSeedRand(&hPet->tSeed, 3)];
-#line 2563
+#line 2571
 		D2ASSERT(ptInitItem);
 		MonsterAddInitItem(ptGame, hPet, ptInitItem, nItemLevel, nQuality);
 	}
@@ -1977,9 +1977,9 @@ static SKILLCHART sgptSkillChart[NUM_ASSASSIN_SKILLS] =
 };
 BOOL __fastcall SkillsAssStart(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel)
 {
-#line 2895
+#line 2903
 	D2ASSERT(nSkillId >= SKILL_ASSASSIN_START);
-#line 2896
+#line 2904
 	D2ASSERT(nSkillId - SKILL_ASSASSIN_START < NUM_ASSASSIN_SKILLS);
 	if (hUnit->eType == UNIT_MONSTER)
 		MonsterEvalSetDamage(hUnit, 4);
@@ -2001,9 +2001,9 @@ BOOL __fastcall SkillsAssUse(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel
 	int nAssassinSkillId;
 
 	nAssassinSkillId = nSkillId - SKILL_ASSASSIN_START;
-#line 2928
+#line 2936
 	D2ASSERT(nAssassinSkillId >= 0);
-#line 2929
+#line 2937
 	D2ASSERT(nAssassinSkillId < NUM_ASSASSIN_SKILLS);
 	if (sgptSkillChart[nAssassinSkillId].pfnUse)
 	{
@@ -2019,7 +2019,7 @@ BOOL __fastcall SkillsAssUse(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel
 	if (sgptSkillChart[nAssassinSkillId].nMissile != SKILLCHART_NOMISSILE)
 	{
 		ptStats = (MISSILESTXT *)D2CommonMissileTblsGetMissile(sgptSkillChart[nAssassinSkillId].nMissile);
-#line 2947
+#line 2955
 		D2ASSERT(ptStats);
 		hUnit->dwFlags0 |= 64;
 		SkillsCreateMissile(ptGame, sgptSkillChart[nAssassinSkillId].nMissile, hUnit, nLevel, 0, 0, 0, 0, ptStats->Qty);

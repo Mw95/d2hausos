@@ -19,13 +19,8 @@ WORD __fastcall FriendlyGetUnitParty(UNIT *ptUnit)
 }
 
 #line 25
-void __fastcall FriendlyNothingSecond(void)
-{
-}
 
-void __stdcall FriendlyNothingThird(DWORD dwUnused1)
-{
-}
+#line 29
 
 #line 21
 void __fastcall FriendlyNothing(void)
@@ -37,6 +32,17 @@ void __fastcall FriendlyNothingFourth(DWORD dwUnit, DWORD dwTarget)
 {
 }
 
+#line 29
+void __stdcall FriendlyNothingThird(DWORD dwUnused1)
+{
+}
+
+#line 25
+void __fastcall FriendlyNothingSecond(void)
+{
+}
+
+#line 37
 BOOL __fastcall FriendlyAddNeutralPair(UNIT *hPlayer, UNIT *ptUnit)
 {
 	DWORD dwId;

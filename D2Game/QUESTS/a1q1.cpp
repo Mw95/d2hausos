@@ -150,6 +150,14 @@ void __fastcall QuestsIntroTalk(QUEST *pQuest  , QUESTPARAM *pqParam )
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 0);
 }
 
+#line 173
+BYTE __fastcall A5Q0StatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
+{
+	*pbStatus = 0;
+	return FALSE;
+}
+
+#line 153
 BYTE __fastcall QuestsIntroActive(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer  , void *pPlayerRecord, DWORD dwUnused)
 {
 	void *pRecord;
@@ -438,12 +446,7 @@ void __fastcall A1Q1Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 	}
 }
 
-void __fastcall A1Q1PlayerLeft(QUEST *pQuest  , QUESTPARAM *pqParam )
-{
-	QuestsPlayersRemove(&pQuest->tPlayers, pqParam->hPlayer->dwId);
-	QuestsPlayersRemove(&((A1Q1RECORD *)pQuest->pQuestRecord)->tPlayers, pqParam->hPlayer->dwId);
-}
-
+#line 318
 void __fastcall A1Q1UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A1Q1RECORD *pRecord;

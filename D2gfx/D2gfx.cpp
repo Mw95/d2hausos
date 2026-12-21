@@ -37,6 +37,7 @@ DWORD __stdcall D2GfxInit(HINSTANCE hInstance, WNDPROC pfnWndProc, int nDisplayT
 	char szMessage[64];
 	PFNGFXGETRENDERER pfnGetRenderer;
 	BOOL fPerspective;
+	int nIcon;
 
 	gtGfxSystem.hInstance = hInstance;
 	gtGfxSystem.pfnWndProc = pfnWndProc;
@@ -45,7 +46,8 @@ DWORD __stdcall D2GfxInit(HINSTANCE hInstance, WNDPROC pfnWndProc, int nDisplayT
 	tWndClass.cbClsExtra = 0;
 	tWndClass.cbWndExtra = 0;
 	tWndClass.hInstance = hInstance;
-	tWndClass.hIcon = (HICON)LoadImageA(hInstance, MAKEINTRESOURCEA(103), IMAGE_ICON, 0, 0, 0);
+	nIcon = FogIsExpansion() ? 103 : 102;
+	tWndClass.hIcon = (HICON)LoadImageA(gtGfxSystem.hInstance, MAKEINTRESOURCEA(nIcon), IMAGE_ICON, 0, 0, 0);
 	tWndClass.hCursor = LoadCursorA(NULL, IDC_ARROW);
 	tWndClass.hbrBackground = (HBRUSH)GetStockObject(NULL_BRUSH);
 	tWndClass.lpszMenuName = NULL;
@@ -62,8 +64,8 @@ DWORD __stdcall D2GfxInit(HINSTANCE hInstance, WNDPROC pfnWndProc, int nDisplayT
 	}
 	CmnSubtileInit();
 	atexit(D2GfxAtExit);
-	gtGfxSystem.dwWindowed = dwWindowed;
 	gtGfxSystem.eDispType = nDisplayType;
+	gtGfxSystem.dwWindowed = dwWindowed;
 	if (!sgcpszRendererDlls[nDisplayType])
 	{
 		FogErrorManagerLog("Unsupported video mode - %d", nDisplayType);

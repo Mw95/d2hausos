@@ -672,6 +672,13 @@ void __fastcall A1Q6NaviTalk(QUEST *pQuest  , QUESTPARAM *pqParam )
 	QuestsNpcTable(pQuest, (void *)pqParam->field_14, dwClass, (int)D2CommonSeedRand(&pqParam->hPlayer->tSeed, 3) + 2);
 }
 
+#line 777
+BYTE __fastcall A2Q8StatusFilter(QUEST *pQuest  , UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
+{
+	return FALSE;
+}
+
+#line 684
 BYTE __fastcall A1Q6NaviActive(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	void *pRecord;

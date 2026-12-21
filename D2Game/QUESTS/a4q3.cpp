@@ -620,6 +620,13 @@ BYTE __fastcall A4Q3Sequence(QUEST *pQuestThis  )
 	return FALSE;
 }
 
+#line 249
+void __fastcall A1Q2PlayerLeft(QUEST *pQuest  , QUESTPARAM *pqParam )
+{
+	QuestsPlayersRemove(&pQuest->tPlayers, pqParam->hPlayer->dwId);
+}
+
+#line 353
 void __fastcall A4Q3ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	void *pRecord;
@@ -1007,11 +1014,7 @@ void __fastcall QuestsFXTalk(QUEST *pQuest  , QUESTPARAM *pqParam )
 	QuestsNpcTable(pQuest, (void *)pqParam->field_14, QUESTSFX_NPC, 1);
 }
 
-BYTE __fastcall A2Q8StatusFilter(QUEST *pQuest  , UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
-{
-	return FALSE;
-}
-
+#line 782
 BYTE __fastcall QuestsFXActive(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	void *pRecord;

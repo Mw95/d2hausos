@@ -152,16 +152,7 @@ void __fastcall GFXUTILAddNode(GFXUTILNODE **pptHead, DWORD dwArg2, DWORD dwArg3
 	(*pdwCount)++;
 }
 
-GFXUTILNODE *__fastcall GFXUTILFindNode(GFXUTILNODE *ptHead, DWORD dwArg2, DWORD dwArg3)
-{
-	GFXUTILNODE *ptNode;
-
-	for (ptNode = ptHead; ptNode; ptNode = ptNode->ptNext)
-		if (ptNode->field_08 == dwArg3 && ptNode->field_04 == dwArg2)
-			return ptNode;
-	return NULL;
-}
-
+#line 201
 void __fastcall GFXUTILFreeNodes(GFXUTILNODE **pptHead, DWORD *pdwBytes)
 {
 	GFXUTILNODE *ptNode, *ptNext;
@@ -227,6 +218,18 @@ void __fastcall GFXUTILItemGetPictureMode(UNIT *ptUnit, DWORD *pdwMode)
 	}
 }
 
+#line 191
+GFXUTILNODE *__fastcall GFXUTILFindNode(GFXUTILNODE *ptHead, DWORD dwArg2, DWORD dwArg3)
+{
+	GFXUTILNODE *ptNode;
+
+	for (ptNode = ptHead; ptNode; ptNode = ptNode->ptNext)
+		if (ptNode->field_08 == dwArg3 && ptNode->field_04 == dwArg2)
+			return ptNode;
+	return NULL;
+}
+
+#line 278
 void __fastcall GFXUTILUnitGetTorsoArmor(UNIT *ptUnit, BOOL fNoArmor, BYTE *pbArmor)
 {
 	UNIT *ptItem;
@@ -764,27 +767,7 @@ DWORD __fastcall GFXUTILCofTestLayerShadow(BYTE *lpbCofData, int eComponent)
 	return dwRet;
 }
 
-DWORD __fastcall GFXUTILCofTestLayerSelect(BYTE *lpbCofData, int eComponent)
-{
-	GFXCOFHEADER *ptHeader;
-	DWORD i, dwRet;
-
-#line 1131
-	D2ASSERT(lpbCofData);
-#line 1132
-	D2ASSERT(eComponent < NUM_COMPONENTS);
-	dwRet = 0;
-	ptHeader = (GFXCOFHEADER *)lpbCofData;
-	lpbCofData = (BYTE *)ptHeader->atLayers;
-	for (i = 0; i < ptHeader->bNumLayers; lpbCofData += sizeof(GFXCOFLAYER), i++)
-		if ((int)((GFXCOFLAYER *)lpbCofData)->bComponent == eComponent)
-		{
-			dwRet = ((GFXCOFLAYER *)lpbCofData)->bSelectable;
-			break;
-		}
-	return dwRet;
-}
-
+#line 1145
 BYTE *__fastcall GFXUTILCofGetFrameComponents(BYTE *lpbCofData, DWORD dwDirection, DWORD dwFrame)
 {
 	BYTE *lpbFirstByte;
@@ -975,6 +958,29 @@ void __fastcall GFXUTILUnitUpdateDirection(UNIT *ptUnit, DWORD dwMode, DWORD *pn
 	*pdwArg4 = D2CMPCelGetDirectionIndex(*pnDirection, dwDirections);
 }
 
+#line 1121
+DWORD __fastcall GFXUTILCofTestLayerSelect(BYTE *lpbCofData, int eComponent)
+{
+	GFXCOFHEADER *ptHeader;
+	DWORD i, dwRet;
+
+#line 1131
+	D2ASSERT(lpbCofData);
+#line 1132
+	D2ASSERT(eComponent < NUM_COMPONENTS);
+	dwRet = 0;
+	ptHeader = (GFXCOFHEADER *)lpbCofData;
+	lpbCofData = (BYTE *)ptHeader->atLayers;
+	for (i = 0; i < ptHeader->bNumLayers; lpbCofData += sizeof(GFXCOFLAYER), i++)
+		if ((int)((GFXCOFLAYER *)lpbCofData)->bComponent == eComponent)
+		{
+			dwRet = ((GFXCOFLAYER *)lpbCofData)->bSelectable;
+			break;
+		}
+	return dwRet;
+}
+
+#line 1336
 static DWORD __fastcall GFXUTILOverlayGetDirections(DWORD eOverlay)
 {
 	OVERLAYTXT *ptStats = (OVERLAYTXT *)D2CommonOverlayTblsGetOverlay(eOverlay);

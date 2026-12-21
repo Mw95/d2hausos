@@ -552,7 +552,6 @@ struct GAME : TSHashObject<GAME, HASHKEY_NONE>
  	DWORD		dwRate;
  	DWORD		dwEmptyTick;
  	DWORD		dwMessageTick;
- 	void		*pGuildData;
  	TASK		tTask;
  	DWORD		dwAbendTest;
 };
@@ -794,8 +793,7 @@ struct MONSTATSTXT
  	BYTE		ElMaxD;
  	BYTE		unobserved_201[516 - 513];
  	BYTE		ElDur;
- 	BYTE		unobserved_205[528 - 517];
- 	DWORD		dwMissS1;
+ 	BYTE		unobserved_205[532 - 517];
  	BYTE		unobserved_214[552 - 532];
  	BYTE		A1Move;
  	BYTE		unobserved_229[556 - 553];
@@ -899,7 +897,9 @@ struct ITEMSTXT
  	BYTE		quest;
  	BYTE		unobserved_02b[50 - 43];
  	BYTE		spawnable;
- 	BYTE		unobserved_033[88 - 51];
+ 	BYTE		unobserved_033[76 - 51];
+ 	BYTE		magic_lvl;
+ 	BYTE		unobserved_04d[88 - 77];
  	WORD		wVersion;
  	BYTE		unobserved_05a[96 - 90];
  	int			speed;
@@ -938,12 +938,20 @@ struct ITEMSTATSDATATBLDESC
 
 struct MAGICAFFIXTXT
 {
- 	BYTE		unobserved_000[84];
+ 	BYTE		unobserved_000[34];
+ 	WORD		version;
+ 	BYTE		unobserved_024[84 - 36];
  	BYTE		spawnable;
  	BYTE		unobserved_055[88 - 85];
  	int			level;
  	int			group;
- 	BYTE		unobserved_060[132 - 96];
+ 	int			maxlevel;
+ 	BYTE		rare;
+ 	BYTE		levelreq;
+ 	BYTE		classspecific;
+ 	BYTE		unobserved_067[117 - 103];
+ 	BYTE		frequency;
+ 	BYTE		unobserved_076[132 - 118];
 };
 struct MAGICITEMMODSDATATBLDESC
 {
@@ -951,11 +959,12 @@ struct MAGICITEMMODSDATATBLDESC
  	MAGICAFFIXTXT	*ptItemMods;
  	MAGICAFFIXTXT	*ptSuffixes;
  	MAGICAFFIXTXT	*ptPrefixes;
+ 	MAGICAFFIXTXT	*ptAutoMagic;
 };
 
 struct RAREAFFIXTXT
 {
- 	BYTE		unobserved_00[64];
+ 	BYTE		unobserved_00[60];
 };
 struct RAREITEMMODSDATATBLDESC
 {
@@ -979,13 +988,17 @@ struct UNIQUEITEMMODSDATATBLDESC
 struct SETITEMINFO
 {
  	DWORD		code;
- 	BYTE		unobserved_04[40 - 4];
+ 	BYTE		unobserved_04[8 - 4];
+ 	int			rarity;
+ 	BYTE		unobserved_0c[60 - 12];
 };
 struct SETITEMSTXT
 {
- 	BYTE		unobserved_000[144];
+ 	BYTE		unobserved_000[96];
+ 	WORD		version;
+ 	BYTE		unobserved_062[136 - 98];
+ 	int			level;
  	SETITEMINFO	atItems[6];
- 	BYTE		unobserved_180[984 - 384];
 };
 struct SETITEMMODSDATATBLDESC
 {
@@ -1055,9 +1068,6 @@ struct ITEMCREATE
  	WORD		wCreateFlags;
  	WORD		wVersion;
  	DWORD		dwRecreate;
- 	DWORD		dwNoSockets;
- 	DWORD		dwNoEthereal;
- 	DWORD		dwHiQualityDefault;
  	DWORD		dwQuality;
  	int			nQuantity;
  	int			nDurability;
@@ -1069,7 +1079,7 @@ struct ITEMCREATE
  	BYTE		bEarLevel;
  	int			nForceQuantity;
  	char		szName[16];
- 	DWORD		dwSetArg;
+ 	DWORD		dwRollFlags;
 };
 typedef struct ITEMCREATE ITEMCREATE;
 
@@ -1347,6 +1357,11 @@ struct MONDIFFICULTYTXT
  	BYTE		unobserved_20[40 - 32];
  	int			LifeStealDivisor;
  	int			ManaStealDivisor;
+ 	int			ExtraUniqueMonsters;
+ 	int			UniqueDamageBonus;
+ 	int			ChampionDamageBonus;
+ 	int			HireableBossDamagePercent;
+ 	int			StaticFieldMin;
 };
 
 struct PATHPOINT
@@ -1803,7 +1818,6 @@ struct PLRTRADE
  	DWORD		dwGoldOffered;
  	DWORD		dwStartGold;
  	DWORD		dwChangeTick;
- 	BYTE		unobserved_018[22828 - 24];
 };
 typedef struct PLRTRADE PLRTRADE;
 
@@ -2400,7 +2414,6 @@ struct DAMAGEHOLD
  	DWORD		dwTargetId;
  	DAMAGE		tDamage;
  	struct DAMAGEHOLD	*ptNext;
- 	struct DAMAGEHOLD	*ptTargetNext;
 };
 typedef struct DAMAGEHOLD DAMAGEHOLD;
 

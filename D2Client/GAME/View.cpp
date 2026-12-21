@@ -546,11 +546,7 @@ void __fastcall ViewDrawSummit(UNIT *ptPlayer)
 	}
 }
 
-void __fastcall ViewToggleDrawSwitch(void)
-{
-	sgfDrawLightMap = !sgfDrawLightMap;
-}
-
+#line 735
 void __fastcall ViewApplyShake(int *pnX, int *pnY)
 {
 	DWORD dwSince, dwNow, dwStart;
@@ -639,6 +635,13 @@ static void __fastcall ViewUpdateShakeSound(int nShake)
 	sgdwScreenShakeSound = 0;
 }
 
+#line 730
+void __fastcall ViewToggleDrawSwitch(void)
+{
+	sgfDrawLightMap = !sgfDrawLightMap;
+}
+
+#line 823
 void __fastcall ViewStartShake(int nShake, DWORD dwRise, DWORD dwLast, DWORD dwEnd)
 {
 	if (!dwLast)

@@ -447,6 +447,13 @@ void __fastcall A3Q6NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
 	QuestsTextMessage(pqParam->ptGame, pqParam->hPlayer, pqParam->hEventUnit);
 }
 
+#line 1151
+void __fastcall A2Q5PlayerDone(QUEST *pQuest, QUESTPARAM *pqParam)
+{
+	QuestsPlayerDone(pQuest, pqParam);
+}
+
+#line 495
 static __inline void *A3Q6RecordI(UNIT *hPlayer, GAME *ptGame)
 {
 	return ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];

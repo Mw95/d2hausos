@@ -6,6 +6,7 @@
 #include <stddef.h>
 
 extern LPCRITICAL_SECTION gptSubsFilesCS;
+extern "C" DWORD __fastcall FogOrdinal10227(void);
 
 struct AUTOMAPRANGE
 {
@@ -388,6 +389,7 @@ void __fastcall LvlTblsLoadLvlTypes(HD2ARCHIVE hArchive)
 		{ "File 31", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[30]), NULL },
 		{ "File 32", EXCEL_TYPE_STRING, 59, offsetof(LVLTYPESTXT, File[31]), NULL },
 		{ "Act", EXCEL_TYPE_BYTE, 0, offsetof(LVLTYPESTXT, Act), NULL },
+		{ "Expansion", EXCEL_TYPE_DWORD, 0, offsetof(LVLTYPESTXT, Expansion), NULL },
 		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
 	char szPath[60];
@@ -430,7 +432,7 @@ void __fastcall LvlTblsFreeLvlTypes(void)
 
 PTLVLTYPESTXT __stdcall LvlTblsGetLevelTypeDef(int nType)
 {
-#line 484
+#line 485
 	D2ASSERT(sgptDrlgLevelTypeDefs);
 	return &sgptDrlgLevelTypeDefs[nType];
 }
@@ -481,6 +483,7 @@ void __fastcall LvlTblsLoadLvlPrest(HD2ARCHIVE hArchive, BOOL fLoadFiles)
 		{ "File5", EXCEL_TYPE_STRING, 59, offsetof(LVLPRESTTXT, File[4]), NULL },
 		{ "File6", EXCEL_TYPE_STRING, 59, offsetof(LVLPRESTTXT, File[5]), NULL },
 		{ "Dt1Mask", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, Dt1Mask), NULL },
+		{ "Expansion", EXCEL_TYPE_DWORD, 0, offsetof(LVLPRESTTXT, Expansion), NULL },
 		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
 	char szPath[60];
@@ -491,18 +494,23 @@ void __fastcall LvlTblsLoadLvlPrest(HD2ARCHIVE hArchive, BOOL fLoadFiles)
 	int k;
 	int i;
 	DWORD j;
+	BOOL fExpansion;
 
 	gptLvlPrestTxt = (PTLVLPRESTTXT)DataTblsAllocAndTokenize(hArchive, "lvlprest", tDesc, &nSize, sizeof(LVLPRESTTXT));
-#line 565
+#line 567
 	D2ASSERT(nSize == NUM_PRESET_DEFS);
 	if (fLoadFiles)
 	{
-#line 571
+#line 573
 		gpptPresetFiles = (PTPRESETDS1 *)D2ALLOC2(NUM_PRESET_DEFS * 6 * sizeof(PTPRESETDS1));
 		memset(gpptPresetFiles, 0, NUM_PRESET_DEFS * 6 * sizeof(PTPRESETDS1));
 	}
-	for (i = 0, ptRow = gptLvlPrestTxt; i < nSize; i++, ptRow++)
+	ptRow = gptLvlPrestTxt;
+	fExpansion = FogIsExpansion();
+	for (i = 0; i < nSize; i++, ptRow++)
 	{
+		if (!fExpansion && ptRow->Expansion)
+			continue;
 		for (j = 0; j < 6; j++)
 		{
 			pszFile = ptRow->File[j];
@@ -535,7 +543,7 @@ void __fastcall LvlTblsFreeLvlPrest(void)
 			if (gpptPresetFiles[i])
 				PresetFreeFile(&gpptPresetFiles[i]);
 		}
-#line 606
+#line 611
 		D2FREE2(gpptPresetFiles);
 		gpptPresetFiles = NULL;
 	}
@@ -593,7 +601,7 @@ PTLVLWARPTXT __fastcall LvlTblsGetWarpDef(int nWarp, char cDirection)
 	PTLVLWARPTXT ptWarp;
 	int i;
 
-#line 681
+#line 686
 	D2ASSERT(sgptWarpDefs);
 	ptWarp = sgptWarpDefs;
 	for (i = 0; i < sgnWarpDefs; ptWarp++, i++)
@@ -601,7 +609,7 @@ PTLVLWARPTXT __fastcall LvlTblsGetWarpDef(int nWarp, char cDirection)
 		if (ptWarp->Id == nWarp && (cDirection == 'b' || ptWarp->Direction[0] == 'b' || ptWarp->Direction[0] == cDirection))
 			return ptWarp;
 	}
-#line 696
+#line 701
 	FogErrorManagerAssert("Error in DRLG related to stairs that connect levels", D2_THIS_FILE, __LINE__);
 	exit(-1);
 	return NULL;
@@ -632,17 +640,17 @@ PTLVLMAZETXT __fastcall LvlTblsGetMazeDef(int nLevelId)
 {
 	int ii;
 
-#line 735
+#line 740
 	D2ASSERT(sgptMazeDefs);
 	for (ii = 0; ii < sgnMazeDefs; ii++)
 	{
 		if (sgptMazeDefs[ii].Level == nLevelId)
 			return &sgptMazeDefs[ii];
 	}
-#line 744
+#line 749
 	D2ASSERT(ii < sgnMazeDefs);
 }
-#line 736
+#line 741
 
 void __fastcall LvlTblsLoadLvlSub(HD2ARCHIVE hArchive, BOOL fLoadFiles, BOOL fLoadFiles2)
 {
@@ -669,6 +677,7 @@ void __fastcall LvlTblsLoadLvlSub(HD2ARCHIVE hArchive, BOOL fLoadFiles, BOOL fLo
 		{ "Prob4", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Prob[4]), NULL },
 		{ "Trials4", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Trials[4]), NULL },
 		{ "Max4", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Max[4]), NULL },
+		{ "Expansion", EXCEL_TYPE_DWORD, 0, offsetof(LVLSUBTXT, Expansion), NULL },
 		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
 	char szPath[60];
@@ -680,6 +689,7 @@ void __fastcall LvlTblsLoadLvlSub(HD2ARCHIVE hArchive, BOOL fLoadFiles, BOOL fLo
 	int i;
 	int ii;
 	PTLVLSUBTXT ptLvlSub;
+	BOOL fExpansion;
 
 	nMaxType = 0;
 	sgptTileSubs = (PTLVLSUBTXT)DataTblsAllocAndTokenize(hArchive, "lvlsub", tDesc, &gnLvlSub, sizeof(LVLSUBTXT));
@@ -690,7 +700,7 @@ void __fastcall LvlTblsLoadLvlSub(HD2ARCHIVE hArchive, BOOL fLoadFiles, BOOL fLo
 	}
 	if (nMaxType)
 	{
-#line 801
+#line 807
 		sgpnTileSubsTypeStart = (int *)D2ALLOCPOOL(NULL, (nMaxType + 1) * sizeof(int));
 		memset(sgpnTileSubsTypeStart, 0, (nMaxType + 1) * sizeof(int));
 		nType = 0;
@@ -705,19 +715,20 @@ void __fastcall LvlTblsLoadLvlSub(HD2ARCHIVE hArchive, BOOL fLoadFiles, BOOL fLo
 	}
 	if (!fLoadFiles)
 	{
-#line 817
+#line 823
 		D2ASSERT(gptSubsFilesCS == FALSE);
-#line 819
+#line 825
 		gptSubsFilesCS = (LPCRITICAL_SECTION)D2ALLOC2(sizeof(CRITICAL_SECTION));
 		InitializeCriticalSection(gptSubsFilesCS);
 	}
 	if (fLoadFiles || fLoadFiles2)
 	{
-#line 825
+#line 831
 		sgpptSubsFiles = (PTPRESETDS1 *)D2ALLOC2(gnLvlSub * sizeof(PTPRESETDS1));
 		memset(sgpptSubsFiles, 0, gnLvlSub * sizeof(PTPRESETDS1));
 	}
 	ptLvlSub = sgptTileSubs;
+	fExpansion = FogIsExpansion();
 	for (ii = 0; ii < gnLvlSub; ii++, ptLvlSub++)
 	{
 		pszFile = ptLvlSub->File;
@@ -733,10 +744,10 @@ void __fastcall LvlTblsLoadLvlSub(HD2ARCHIVE hArchive, BOOL fLoadFiles, BOOL fLo
 			wsprintfA(szPath, "%s\\%s", "DATA\\GLOBAL\\TILES", pszFile);
 			strcpy(pszFile, szPath);
 		}
-		if (fLoadFiles || fLoadFiles2)
+		if ((fExpansion || !ptLvlSub->Expansion) && (fLoadFiles || fLoadFiles2))
 		{
 			PresetLoadFile(&sgpptSubsFiles[ii], NULL, pszFile);
-#line 841
+#line 850
 			D2ASSERT(sgpptSubsFiles[ii]->nClusters);
 		}
 	}
@@ -753,7 +764,7 @@ void __fastcall LvlTblsFreeLvlSub(void)
 			if (sgpptSubsFiles[i])
 				PresetFreeFile(&sgpptSubsFiles[i]);
 		}
-#line 857
+#line 866
 		D2FREE2(sgpptSubsFiles);
 		sgpptSubsFiles = NULL;
 	}
@@ -766,14 +777,14 @@ void __fastcall LvlTblsFreeLvlSub(void)
 	}
 	if (sgpnTileSubsTypeStart)
 	{
-#line 873
+#line 882
 		D2FREEPOOL(NULL, sgpnTileSubsTypeStart);
 		sgpnTileSubsTypeStart = NULL;
 	}
 	if (gptSubsFilesCS)
 	{
 		DeleteCriticalSection(gptSubsFilesCS);
-#line 880
+#line 889
 		D2FREE2(gptSubsFilesCS);
 		gptSubsFilesCS = NULL;
 	}
@@ -781,11 +792,11 @@ void __fastcall LvlTblsFreeLvlSub(void)
 
 PTLVLSUBTXT __fastcall LvlTblsGetTileSubs(int nType)
 {
-#line 890
+#line 899
 	D2ASSERT(nType >= 0);
-#line 891
+#line 900
 	D2ASSERT(sgptTileSubs);
-#line 892
+#line 901
 	D2ASSERT(sgpnTileSubsTypeStart);
 	return &sgptTileSubs[sgpnTileSubsTypeStart[nType]];
 }
@@ -797,13 +808,15 @@ void __fastcall LvlTblsLoadLvlTypeFiles(HD2ARCHIVE hArchive)
 	int i;
 	int j;
 	int nSize;
+	BOOL fExpansion;
 
-#line 921
+#line 930
 	D2ASSERT(sgptDrlgLevelTypeDefs);
-#line 924
+#line 933
 	nSize = gnLvlTypes * 4096; gpbLvlTypeTiles = (BYTE *)D2ALLOCPOOL(NULL, nSize);
 	memset(gpbLvlTypeTiles, 0, nSize);
 	pbTiles = gpbLvlTypeTiles;
+	fExpansion = FogIsExpansion();
 	for (i = 0; i < gnLvlTypes; i++)
 	{
 		for (j = 0; j < 32; j++)
@@ -811,7 +824,8 @@ void __fastcall LvlTblsLoadLvlTypeFiles(HD2ARCHIVE hArchive)
 			pszFile = sgptDrlgLevelTypeDefs[i].File[j];
 			if (!strcmp(pszFile, "0"))
 				break;
-			D2CMPTileLibraryAddProject(pbTiles, pszFile);
+			if (fExpansion || !sgptDrlgLevelTypeDefs[i].Expansion)
+				D2CMPTileLibraryAddProject(pbTiles, pszFile);
 		}
 		pbTiles += 4096;
 	}
@@ -821,7 +835,7 @@ void __fastcall LvlTblsFreeLvlTypeFiles(void)
 {
 	if (gpbLvlTypeTiles)
 	{
-#line 960
+#line 972
 		D2FREEPOOL(NULL, gpbLvlTypeTiles);
 	}
 }
@@ -837,7 +851,7 @@ static __inline int LvlTblsGetLevelType(const char *pszName)
 		if (!strcmp(pszName, sgcszLevelTypeNames[ii]))
 			return ii;
 	}
-#line 1067
+#line 1079
 	D2ASSERT(ii < NUM_LEVEL_TYPES);
 	return ii;
 }
@@ -853,7 +867,7 @@ static __inline int LvlTblsGetBaseTile(const char *pszName)
 		if (!strcmp(pszName, sgcszBaseTileNames[ii]))
 			return ii;
 	}
-#line 1110
+#line 1122
 	D2ASSERT(ii < NUM_BASE_TILES);
 	return ii;
 }
@@ -883,7 +897,7 @@ void __fastcall LvlTblsLoadAutomap(HD2ARCHIVE hArchive)
 	int k;
 
 	ptAutomap = (PTAUTOMAPTXT)DataTblsAllocAndTokenize(hArchive, "automap", tDesc, &nSize, sizeof(AUTOMAPTXT));
-#line 1149
+#line 1161
 	ptSubs = (PTAUTOMAPSUB)D2ALLOCPOOL(NULL, nSize * sizeof(AUTOMAPSUB));
 	memset(ptSubs, 0, nSize * sizeof(AUTOMAPSUB));
 	for (ii = 0; ii < nSize; ii++)
@@ -904,7 +918,7 @@ void __fastcall LvlTblsLoadAutomap(HD2ARCHIVE hArchive)
 				break;
 			ptSubs[ii].nCelNum++;
 		}
-#line 1171
+#line 1183
 		D2ASSERT(ptSubs[ii].nCelNum);
 	}
 	DataTblsFreeBlock(ptAutomap);
@@ -924,7 +938,7 @@ void __fastcall LvlTblsLoadAutomap(HD2ARCHIVE hArchive)
 		ii++;
 		sgtAutomapRanges[nType].nEnd = ii;
 	}
-#line 1198
+#line 1210
 	D2ASSERT(ii <= nSize);
 }
 
@@ -936,13 +950,13 @@ int __fastcall LvlTblsGetAutomapCel(int eLevelType, int nTile, int nStyle, int n
 	PTAUTOMAPSUB ptSub;
 	int nCel;
 
-#line 1205
+#line 1217
 	D2ASSERT(eLevelType != LEVEL_TYPE_NONE);
 	nStart = sgtAutomapRanges[eLevelType].nStart;
 	nEnd = sgtAutomapRanges[eLevelType].nEnd;
 	if (nStart == -1)
 		return -1;
-#line 1215
+#line 1227
 	D2ASSERT(nEnd != -1);
 	for (i = nStart; i < nEnd; i++)
 	{
@@ -963,7 +977,7 @@ void __fastcall LvlTblsFreeAutomap(void)
 {
 	if (sgptAutomapSubs)
 	{
-#line 1237
+#line 1249
 		D2FREEPOOL(NULL, sgptAutomapSubs);
 	}
 	sgptAutomapSubs = NULL;

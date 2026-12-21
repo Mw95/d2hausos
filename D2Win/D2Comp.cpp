@@ -1637,7 +1637,7 @@ static void __cdecl D2CompLoadCodes(void)
 		ptItem = &sgtItemStats.ptItemStats[i];
 		dwCode = ptItem->alternategfx ? ptItem->alternategfx : ptItem->code;
 		fAdd = TRUE;
-		if (!D2CompTypeIsA(ptItem->type, 45) && !D2CompTypeIsA(ptItem->type, 3) && !D2CompTypeIsA(ptItem->type, 2) && !D2CompTypeIsA(ptItem->type, 37) || D2CompTypeIsA(ptItem->type, 75))
+		if (!D2CompTypeIsA(ptItem->type, 45) && !D2CompTypeIsA(ptItem->type, 3) && !D2CompTypeIsA(ptItem->type, 51) && !D2CompTypeIsA(ptItem->type, 37) || D2CompTypeIsA(ptItem->type, 75))
 			fAdd = FALSE;
 		for (nCode = 0; nCode < nNext; nCode++)
 		{
@@ -1755,7 +1755,7 @@ static void __fastcall D2CompFixCode(int nComponent, BYTE *pbCode)
 			if (!D2CompFindCode(pbCode))
 				*pbCode = (BYTE)(*pbCode % 3 + 1);
 		}
-		if (!D2CompTypeIsA(sgatCodes[*pbCode].field_08, 2) || !D2CompFindCode(pbCode))
+		if (!D2CompTypeIsA(sgatCodes[*pbCode].field_08, 51) || !D2CompFindCode(pbCode))
 			*pbCode = (BYTE)(*pbCode % 3 + 1);
 	}
 	if (nComponent == 0)

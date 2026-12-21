@@ -161,12 +161,6 @@ void __fastcall A2Q1Init(QUEST *pQuest  )
 	pRecord->bBossKilled = 0;
 }
 
-#line 1151
-void __fastcall A2Q5PlayerDone(QUEST *pQuest, QUESTPARAM *pqParam)
-{
-	QuestsPlayerDone(pQuest, pqParam);
-}
-
 #line 682
 void __fastcall A2Q1Activate(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
@@ -486,6 +480,7 @@ void __fastcall A2Q1ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 	SUnitIterate(pQuest->ptGame, 0, NULL, A2Q1UpdatePlayer);
 }
 
+#line 555
 BYTE __fastcall A2Q1Sequence(QUEST *pQuestInfo  )
 {
 	QUEST *pNextQuest;
@@ -551,6 +546,7 @@ void __fastcall A2Q1PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
 	}
 }
 
+#line 634
 void __fastcall A2Q1MonsterThink(GAME *ptGame  , UNIT *hUnit )
 {
 	QUEST *pQuest;

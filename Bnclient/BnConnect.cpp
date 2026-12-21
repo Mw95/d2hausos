@@ -264,7 +264,7 @@ DWORD WINAPI GetServersList(LPVOID pArg)
 	for (swapA = 0; swapA < nLast; swapA++)
 	{
 		swapB = rand() * (nLast - swapA) / 32768 + swapA;
-#line 443
+#line 444
 		D2ASSERT(swapA <= swapB);
 		BnConnectDebugPrint("%d <-> %d SWAP", swapA, swapB);
 		dwSwap = *(u_long *)ppszAddress[swapA];
@@ -403,7 +403,7 @@ HANDLE __fastcall BnConnectConnect(void)
 
 void __fastcall BnConnectGetStage(int *pState)
 {
-#line 648
+#line 649
 	D2ASSERT(pState != NULL);
 	*pState = sgnStage;
 }

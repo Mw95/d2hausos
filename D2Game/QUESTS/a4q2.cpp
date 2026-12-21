@@ -149,7 +149,7 @@ void __fastcall A4Q2Init(QUEST *pQuest  )
 	pQuest->eFilter = 26;
 	pQuest->bDoneStateMin = 4;
 	pQuest->pActiveFilter = A4Q2Active;
-#line 1042
+#line 1046
 	pQuestRecord = (A4Q2RECORD *)D2ALLOCPOOL(pQuest->ptGame->pMemPool, sizeof(A4Q2RECORD));
 	pQuest->pQuestRecord = pQuestRecord;
 	pQuest->pSequence = A4Q2Sequence;
@@ -458,9 +458,6 @@ void __fastcall A4Q2Activate(QUEST *pQuest  , QUESTPARAM *pqParam )
 void __fastcall A4Q2PlayerJoined(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	void *pRecord;
-	WORD *pwWaypoints;
-	DWORD dwIndex;
-	UNIT *hPlayer;
 	GAME *ptGame;
 
 	ptGame = pqParam->ptGame;
@@ -469,36 +466,20 @@ void __fastcall A4Q2PlayerJoined(QUEST *pQuest  , QUESTPARAM *pqParam )
 	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(pqParam->hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
 	if (!D2CommonStepTestGridBit(pRecord, 26, 9))
 		return;
-	D2CommonQuestRecordSetBit(pRecord, 28, 0);
-	hPlayer = pqParam->hPlayer;
-	ptGame = pqParam->ptGame;
-	if (!D2CommonWaypointGetLevelIndex(109, &dwIndex))
+	if (D2CommonStepTestGridBit(pRecord, 28, 0))
 		return;
-	pwWaypoints = ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->apwWaypoints[ptGame->bDifficultyLevel];
-	D2CommonWaypointSetField(pwWaypoints, dwIndex);
+	D2CommonQuestRecordClearBit(pRecord, 26, 9);
 }
 
 void __fastcall A4Q2PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	void *pRecord;
-	WORD *pwWaypoints;
-	DWORD dwIndex;
-	UNIT *hPlayer;
 	GAME *ptGame = pqParam->ptGame;
 
 	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(pqParam->hPlayer))
 		->apQuestRecords[ptGame->bDifficultyLevel];
-	if (pqParam->ptGame->fExpansion && D2CommonStepTestGridBit(pRecord, 26, 9))
-	{
-		D2CommonQuestRecordSetBit(pRecord, 28, 0);
-		hPlayer = pqParam->hPlayer;
-		ptGame = pqParam->ptGame;
-		if (D2CommonWaypointGetLevelIndex(109, &dwIndex))
-		{
-			pwWaypoints = ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->apwWaypoints[ptGame->bDifficultyLevel];
-			D2CommonWaypointSetField(pwWaypoints, dwIndex);
-		}
-	}
+	if (pqParam->ptGame->fExpansion && D2CommonStepTestGridBit(pRecord, 26, 9) && !D2CommonStepTestGridBit(pRecord, 28, 0))
+		D2CommonQuestRecordClearBit(pRecord, 26, 9);
 	if (D2CommonStepTestGridBit(pRecord, pQuest->eFilter, 0))
 		return;
 	if (D2CommonStepTestGridBit(pRecord, pQuest->eFilter, 15))

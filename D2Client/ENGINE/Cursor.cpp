@@ -78,9 +78,6 @@ void __fastcall CursorNoOpSecond(void)
 }
 
 #line 75
-void __fastcall CursorNoOpFirst(void)
-{
-}
 
 #line 83
 static void __stdcall CursorOnMouseMove(_PARAMS *ptMsg)
@@ -129,6 +126,11 @@ static void __stdcall CursorOnNcMouseMove(_PARAMS *ptMsg)
 	ptMsg->dwResult = 0;
 }
 
+#line 75
+void __fastcall CursorNoOpFirst(void)
+{
+}
+
 #line 132
 void __stdcall CursorOnButtonDown(_PARAMS *ptMsg)
 {
@@ -144,6 +146,13 @@ void __stdcall CursorOnButtonDown(_PARAMS *ptMsg)
 	ptMsg->dwHandled = 0;
 }
 
+#line 173
+int __fastcall CursorGetFrame(void)
+{
+	return sgnCursorFrame;
+}
+
+#line 146
 void __stdcall CursorOnButtonUp(_PARAMS *ptMsg)
 {
 	sgnMouseX = LOWORD(ptMsg->dwLParam);
@@ -171,11 +180,7 @@ void __fastcall CursorSetBuySellItem(UNIT *hItem, DWORD dwCursorFrame)
 	sgdwCursorState = 6;
 }
 
-int __fastcall CursorGetFrame(void)
-{
-	return sgnCursorFrame;
-}
-
+#line 178
 void __fastcall CursorSetBuySell(DWORD dwCursorFrame, BOOL fArg2)
 {
 	sgptCursorItem = NULL;
@@ -205,6 +210,14 @@ UNIT * __fastcall CursorGetHeldItem(void)
 	return sgptCursorItem;
 }
 
+#line 793
+void __fastcall GfxDrawFrameNoOp(int nUnused1, int nUnused2)
+{
+	(void)nUnused1;
+	(void)nUnused2;
+}
+
+#line 207
 BOOL __fastcall CursorInit(int nLeft)
 {
 	char szPath[80];
@@ -368,18 +381,7 @@ static void __fastcall CursorCheckIdle(void)
 	}
 }
 
-__inline void __fastcall CursorAdvancePicture(void)
-{
-	if (CursorTestAnimated(sgnCursorType))
-	{
-		if (sgdwCursorState != 3)
-			CursorStepForward();
-		else
-			CursorStepBackward();
-	}
-	CursorCheckIdle();
-}
-
+#line 532
 static void __cdecl CursorDrawBuySell(void)
 {
 	D2CELCONTEXT tCelContext;
@@ -419,6 +421,26 @@ void __fastcall CursorDraw(void)
 	sgatCursors[sgnCursorType].pfnDraw();
 }
 
+#line 699
+DWORD __fastcall CursorGetX(void)
+{
+	return (DWORD)sgnMouseX;
+}
+
+#line 520
+__inline void __fastcall CursorAdvancePicture(void)
+{
+	if (CursorTestAnimated(sgnCursorType))
+	{
+		if (sgdwCursorState != 3)
+			CursorStepForward();
+		else
+			CursorStepBackward();
+	}
+	CursorCheckIdle();
+}
+
+#line 636
 void __fastcall CursorDrawAllPictures(void)
 {
 
@@ -446,11 +468,7 @@ void __fastcall CursorDrawAllPictures(void)
 		CursorUpdateDrawPicture();
 }
 
-DWORD __fastcall CursorGetX(void)
-{
-	return (DWORD)sgnMouseX;
-}
-
+#line 704
 DWORD __fastcall CursorGetY(void)
 {
 	return (DWORD)sgnMouseY;
@@ -488,12 +506,7 @@ void __fastcall CursorSetGameAreaPos(int nX, int nY)
 
 int sgnCursorFrameMs = 1000 / sgn1011b1f4;
 
-void __fastcall GfxDrawFrameNoOp(int nUnused1, int nUnused2)
-{
-	(void)nUnused1;
-	(void)nUnused2;
-}
-
+#line 799
 DWORD __fastcall CursorGetState(void)
 {
 	return sgdwCursorState;

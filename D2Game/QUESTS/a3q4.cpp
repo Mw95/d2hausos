@@ -512,6 +512,7 @@ inactive:
 	pQuestRecord->bFigurinePending = 0;
 }
 
+#line 712
 void __fastcall A3Q4PlayerDropped(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A3Q4RECORD *pQuestRecord;

@@ -151,7 +151,7 @@ int __fastcall A3Q1OperateObject(OBJOPERATE *pObjectParam  )
 	pQuest->pCallback[11] = A3Q1NpcMessage;
 	if (pQuest->bState != 3)
 	{
-#line 693
+#line 699
 		QuestsSetState(pQuest, 3, D2_THIS_FILE, __LINE__);
 	}
 	if (pQuest->bStatus != 1)
@@ -233,7 +233,7 @@ void __fastcall A3Q1NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam )
 		return;
 	if (wMessage == 549)
 	{
-#line 411
+#line 417
 		QuestsSetState(pQuestInfo, 2, D2_THIS_FILE, __LINE__);
 		pQuestInfo->bStatusFlags = 0;
 		QuestsSetStatus(pQuestInfo, 1, NULL, A3Q1SendStatus, TRUE);
@@ -270,9 +270,9 @@ void __fastcall A3Q1NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam )
 	QuestsSetRecordBit(pqParam->ptGame, 17, 13);
 	if (pQuestInfo->bState == 5)
 		return;
-#line 451
+#line 457
 	QuestsSetState(pQuestInfo, 5, D2_THIS_FILE, __LINE__);
-#line 452
+#line 458
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)pQuestInfo->pSequence), "pQuestInfo->pSequence");
 	pQuestInfo->pSequence(pQuestInfo);
 }
@@ -364,7 +364,8 @@ void __fastcall A3Q1Activate(QUEST *pQuest  , QUESTPARAM *pqParam )
 		return;
 	if (pqParam->hPlayer->dwId != pQuestRecord->dwHandedInById)
 		return;
-	SUnitSetEvent(pqParam->hPlayer, 66, pqParam->hPlayer);
+	if (pqParam->hPlayer->dwClassId != 6 && pqParam->hPlayer->dwClassId != 5)
+		SUnitSetEvent(pqParam->hPlayer, 66, pqParam->hPlayer);
 	pQuestRecord->bBookHandedIn = 0;
 }
 
@@ -384,7 +385,7 @@ void __fastcall A3Q1Init(QUEST *pQuest  )
 	pQuest->pActiveFilter = A3Q1Active;
 	pQuest->pSequence = A3Q1Sequence;
 	pQuest->dwNextQuestId = 19;
-#line 924
+#line 930
 	pQuestRecord = (A3Q1RECORD *)D2ALLOCPOOL(pQuest->ptGame->pMemPool, sizeof(A3Q1RECORD));
 	pQuest->pQuestRecord = pQuestRecord;
 	pQuest->pCallback[4] = A3Q1ItemAcquired;
@@ -446,11 +447,11 @@ void __fastcall A3Q1ItemAcquired(QUEST *pQuest  , QUESTPARAM *pqParam )
 	pQuestRecord = (A3Q1RECORD *)pQuest->pQuestRecord;
 	if (!pQuest->bActive)
 		return;
-#line 603
+#line 609
 	QuestsDebugMessage(pQuest->ptGame, "tome acquired", D2_THIS_FILE, __LINE__);
 	pQuest->bStatusFlags = 0;
 	QuestsSetStatus(pQuest, 2, NULL, A3Q1SendStatus, TRUE);
-#line 614
+#line 620
 	QuestsSetState(pQuest, 4, D2_THIS_FILE, __LINE__);
 	QuestsPlayersAdd(&pQuestRecord->tPlayers, pqParam->hPlayer->dwId);
 }
@@ -460,7 +461,7 @@ void __fastcall A3Q1ItemDropped(QUEST *pQuest  , QUESTPARAM *pqParam )
 	QuestsPlayersRemove(&((A3Q1RECORD *)pQuest->pQuestRecord)->tPlayers, pqParam->hPlayer->dwId);
 	if (!pQuest->bActive)
 		return;
-#line 635
+#line 641
 	QuestsSetState(pQuest, 3, D2_THIS_FILE, __LINE__);
 	pQuest->bStatusFlags = 0;
 	QuestsSetStatus(pQuest, 1, NULL, A3Q1SendStatus, TRUE);
@@ -548,7 +549,7 @@ BYTE __fastcall A3Q1Sequence(QUEST *pQuestInfo  )
 	pNextQuest = QuestsFind(pQuestInfo->ptGame, (int)pQuestInfo->dwNextQuestId);
 	if (pNextQuest)
 	{
-#line 802
+#line 808
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)pQuestInfo->pSequence), "pQuestInfo->pSequence");
 		return pNextQuest->pSequence(pNextQuest);
 	}

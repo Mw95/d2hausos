@@ -177,6 +177,12 @@ void __fastcall SoundChanReleaseInst(SOUNDCHANNEL *ptChannel)
 	}
 }
 
+#line 266
+void __fastcall SoundChanNothingFirst(void)
+{
+}
+
+#line 240
 void __fastcall SoundChanStop(SOUNDCHANNEL *ptChannel)
 {
 	if (ptChannel->ptSample)
@@ -218,7 +224,7 @@ void __fastcall SoundChanUpdateSample(SOUNDCHANNEL *ptChannel)
 	float *pflPos;
 
 	ptInst = ptChannel->ptInst;
-#line 467
+#line 479
 	D2ASSERT(ptChannel->ptInst);
 	pflPos = ptInst->afPos;
 	ptHeader = SoundHdrGet(ptInst->nSound);
@@ -328,7 +334,7 @@ static __inline BOOL __fastcall SoundChanCreate(int nMixer)
 
 	if (!D2SoundGetDirectSound())
 		return FALSE;
-#line 192
+#line 196
 	D2ASSERT(!sgfSoundChannelsActive);
 	for (i = 0; i < NUM_SOUNDCHANNELS; i++)
 	{
@@ -399,10 +405,7 @@ void __fastcall SoundChanShutdownForHdr(void)
 	sgfSoundChannelsActive = FALSE;
 }
 
-void __fastcall SoundChanNothingFirst(void)
-{
-}
-
+#line 270
 void __fastcall SoundChanNothingSecond(void)
 {
 }

@@ -5,6 +5,19 @@ DWORD sgdwEnvFlags = 4;
 DWORD sgdwEnvClass = 1;
 DWORD sgdw100f644c = 3;
 
+#line 48
+DWORD __fastcall EnvTestFlagsTenthBit(void)
+{
+	return sgdwEnvFlags & 512;
+}
+
+#line 38
+DWORD __fastcall EnvTestFlagsSeventhBit(void)
+{
+	return sgdwEnvFlags & 64;
+}
+
+#line 8
 DWORD __fastcall EnvTestFlagsSecondBit(void)
 {
 	if (sgdwEnvFlags & 2)
@@ -30,11 +43,6 @@ void __fastcall EnvSetFlagsFirstBitInverted(DWORD dwArg)
 		sgdwEnvFlags |= 1;
 }
 
-DWORD __fastcall EnvGetUnwrittenDword(void)
-{
-	return sgdw100f644c;
-}
-
 #line 43
 DWORD __fastcall EnvTestFlagsEighthBit(void)
 {
@@ -42,17 +50,10 @@ DWORD __fastcall EnvTestFlagsEighthBit(void)
 }
 
 #line 38
-DWORD __fastcall EnvTestFlagsSeventhBit(void)
-{
-	return sgdwEnvFlags & 64;
-}
 
 #line 48
-DWORD __fastcall EnvTestFlagsTenthBit(void)
-{
-	return sgdwEnvFlags & 512;
-}
 
+#line 53
 void __fastcall EnvSetClass(DWORD dwArg)
 {
 	sgdwEnvClass = dwArg;
@@ -63,6 +64,13 @@ DWORD __fastcall EnvGetClass(void)
 	return sgdwEnvClass;
 }
 
+#line 33
+DWORD __fastcall EnvGetUnwrittenDword(void)
+{
+	return sgdw100f644c;
+}
+
+#line 63
 BOOL __fastcall EnvTestFlagsNinthBit(void)
 {
 	return (sgdwEnvFlags >> 8) & 1;

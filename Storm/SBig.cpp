@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "D:\\D2\\3rdParty\\STORM\\SOURCE\\SBig.cpp"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\3rdParty\\STORM\\SOURCE\\SBig.cpp"
 #include "Storm.h"
 #include "StormTpl.h"
 
@@ -151,7 +151,7 @@ static const BYTE sgabBigRandMult[8] =
 	80, 70, 0, 0, 105, 144, 0, 0
 };
 
-static inline void SBigSetCount(BIGBUFFER *ptArray, DWORD dwCount)
+extern void SBigSetCount(BIGBUFFER *ptArray, DWORD dwCount);   __inline void SBigSetCount(BIGBUFFER *ptArray, DWORD dwCount)
 {
 	ptArray->SetCount(dwCount);
 }
@@ -179,7 +179,7 @@ static inline void SBigArrayCopyInline(BIGBUFFER *ptArray, DWORD dwCount, const 
 	ptArray->m_count = dwCount;
 }
 
-static inline BOOL SBigIsEither(const BIGBUFFER *ptBig, const BIGBUFFER *ptA, const BIGBUFFER *ptB)
+extern BOOL SBigIsEither(const BIGBUFFER *ptBig, const BIGBUFFER *ptA, const BIGBUFFER *ptB);   __inline BOOL SBigIsEither(const BIGBUFFER *ptBig, const BIGBUFFER *ptA, const BIGBUFFER *ptB)
 {
 	return ptBig == ptA || ptBig == ptB;
 }
@@ -656,7 +656,7 @@ void __fastcall SBigBufferMulMod(BIGBUFFER *ptDest, BIGBUFFER *ptA, BIGBUFFER *p
 void __fastcall SBigBufferPowMod(BIGBUFFER *ptDest, BIGBUFFER *ptBase, BIGBUFFER *ptExponent, BIGBUFFER *ptMod, BIGSTACK *ptStack);
 void __fastcall SBigSetUnsigned(BIGBUFFER *ptBig, DWORD dwValue);
 
-static inline DWORD SBigCopyLowBit(BIGBUFFER *ptDest, const BIGBUFFER *ptSource)
+extern DWORD SBigCopyLowBit(BIGBUFFER *ptDest, const BIGBUFFER *ptSource);   __inline DWORD SBigCopyLowBit(BIGBUFFER *ptDest, const BIGBUFFER *ptSource)
 {
 	*ptDest = *ptSource;
 	return SBigLowBit(ptDest);

@@ -229,7 +229,7 @@ static void __fastcall sSetTileFlags(ROOM *ptRoom, PTDRLGTILE ptTile, DWORD dwCe
 		ptTile->dwFlags |= 2048;
 }
 
-extern int __fastcall sFindDoorRow(int nLevelId, DWORD dwCell, BOOL fOrient9);   __inline int __fastcall sFindDoorRow(int nLevelId, DWORD dwCell, BOOL fOrient9)
+static int __fastcall sFindDoorRow(int nLevelId, DWORD dwCell, BOOL fOrient9)
 {
 	int nLevel;
 	int nLast;

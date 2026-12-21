@@ -69,9 +69,6 @@ CFloorDraw::CFloorDraw(void)
 }
 
 #line 58
-void __fastcall DFloorResetEnvFrames(void)
-{
-}
 
 #line 72
 void __fastcall DFloorDrawRooms(DWORD dwView)
@@ -275,6 +272,12 @@ static __inline BOOL DFloorTestEdges(int nSplit)
 	return FALSE;
 }
 
+#line 58
+void __fastcall DFloorResetEnvFrames(void)
+{
+}
+
+#line 256
 void CFloorDraw::DrawRooms(CLIENTVIEW *hNewView)
 {
 	GAMERECT atCoords[2];

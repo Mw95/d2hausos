@@ -278,6 +278,12 @@ void __stdcall ChatOnImeNotify(_PARAMS *ptMsg)
 	ImmReleaseContext(D2gfxWindowGetHandle(), hImc);
 }
 
+#line 609
+void __fastcall ChatOnClose(void)
+{
+}
+
+#line 342
 void __stdcall ChatOnImeIgnore(_PARAMS *ptMsg)
 {
 	ptMsg->dwHandled = 1;
@@ -364,6 +370,12 @@ void __fastcall ChatRegister(void)
 	}
 }
 
+#line 605
+void __fastcall ChatOnOpen(void)
+{
+}
+
+#line 428
 void __fastcall ChatUnregister(void)
 {
 	DWORD dwConversion;
@@ -395,18 +407,9 @@ void __fastcall ChatUnregister(void)
 	}
 }
 
-void __fastcall ChatOnOpen(void)
-{
-}
+#line 609
 
-void __fastcall ChatOnClose(void)
-{
-}
-
-void __fastcall ChatOnResolutionChange(DWORD dwMode)
-{
-}
-
+#line 618
 static __inline void ChatBlinkCursor(void)
 {
 	DWORD dwTick;
@@ -730,7 +733,7 @@ void __stdcall ChatOnChar(_PARAMS *ptMsg)
 		pszText = &szLine[i];
 		if (_stricmp(pszText, "fps") == 0)
 			ClientStatsToggleBrief();
-		else if (stricmp(pszText, "framerate") == 0)
+		else if (_stricmp(pszText, "framerate") == 0)
 		{
 			ClientStatsToggle();
 			UIChangeState(5, 1, 0);

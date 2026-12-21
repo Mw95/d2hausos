@@ -383,12 +383,7 @@ lSend:
 	QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, nTable);
 }
 
-void __fastcall A5Q2PlayerLeft(QUEST *pQuest, QUESTPARAM *pqParam)
-{
-	QuestsPlayersRemove(&pQuest->tPlayers, pqParam->hPlayer->dwId);
-	QuestsPlayersRemove(&((A5Q2RECORD *)pQuest->pQuestRecord)->tPlayers, pqParam->hPlayer->dwId);
-}
-
+#line 408
 void __fastcall A5Q2UnitKilled(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A5Q2RECORD *pQuestRecord;

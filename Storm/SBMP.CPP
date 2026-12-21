@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "D:\\D2\\3rdParty\\STORM\\SOURCE\\SBMP.CPP"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\3rdParty\\STORM\\SOURCE\\SBMP.CPP"
 #include "Storm.h"
 extern "C" void *__cdecl memset(void *, int, size_t);
 #pragma intrinsic(memset)
@@ -887,16 +887,7 @@ BOOL __fastcall SBmpLoadBmp(HANDLE hFile, PALETTEENTRY *pPalette, BYTE *pbDest, 
 	return TRUE;
 }
 
-DWORD __fastcall SBmpPcxRunLength(const BYTE *pbData, DWORD dwCount)
-{
-	DWORD dwRun;
-
-	dwRun = 0;
-	while (dwRun < dwCount && pbData[dwRun] == pbData[0])
-		dwRun++;
-	return dwRun;
-}
-
+#line 515
 BOOL __fastcall SBmpLoadPcx(HANDLE hFile, PALETTEENTRY *pPalette, BYTE *pbDest, DWORD dwDestSize, DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth)
 {
 	PCXHEADER tHeader;
@@ -956,6 +947,18 @@ BOOL __stdcall SBmpSaveImage(const char *pszName, const PALETTEENTRY *pPalette, 
 	return SBmpSaveImageStride(pszName, pPalette, pbBuffer, nWidth, nHeight, dwBitDepth, 0);
 }
 
+#line 505
+DWORD __fastcall SBmpPcxRunLength(const BYTE *pbData, DWORD dwCount)
+{
+	DWORD dwRun;
+
+	dwRun = 0;
+	while (dwRun < dwCount && pbData[dwRun] == pbData[0])
+		dwRun++;
+	return dwRun;
+}
+
+#line 1112
 BOOL __stdcall SBmpSaveImageStride(const char *pszName, const PALETTEENTRY *pPalette, const BYTE *pbBuffer, int nWidth, int nHeight, DWORD dwBitDepth, DWORD dwStride)
 {
 	const char *pszExt;

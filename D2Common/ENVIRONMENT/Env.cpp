@@ -109,7 +109,7 @@ PTENV __fastcall EnvNew(void *pPool)
 {
 	PTENV ptEnv;
 
-#line 247
+#line 259
 	ptEnv = (PTENV)D2ALLOCPOOL(pPool, sizeof(ENV));
 	memset(ptEnv, 0, sizeof(ENV));
 	ptEnv->nCycleIndex = 2;
@@ -237,7 +237,7 @@ static void __fastcall EnvUpdateColor(PTENV ptEnv, int nAct)
 
 DWORD __fastcall EnvFree(void *pPool, PTENV ptEnv)
 {
-#line 268
+#line 280
 	return D2FREEPOOL(pPool, ptEnv);
 }
 
@@ -298,6 +298,12 @@ BOOL __stdcall EnvTick(PTACT ptAct, struct DUNGEONROOM *ptRoom)
 	sEnvAdvanceAngle(ptEnv, nAct);
 	EnvUpdateIntensity(ptEnv, nLevelId, nAct);
 	EnvUpdateColor(ptEnv, nAct);
+	if (nLevelId == 120)
+	{
+		ptEnv->bRed = 245;
+		ptEnv->bGreen = 240;
+		ptEnv->bBlue = 255;
+	}
 	return nOld != ptEnv->nCycleValue;
 }
 
@@ -367,6 +373,12 @@ void __stdcall EnvNextCycle(PTACT ptAct, struct DUNGEONROOM *ptRoom)
 	nAct = DrlgGetActNum(nLevelId);
 	EnvUpdateIntensity(ptEnv, nLevelId, nAct);
 	EnvUpdateColor(ptEnv, nAct);
+	if (nLevelId == 120)
+	{
+		ptEnv->bRed = 245;
+		ptEnv->bGreen = 240;
+		ptEnv->bBlue = 255;
+	}
 }
 
 int __stdcall EnvGetCycle(PTACT ptAct)
@@ -382,11 +394,11 @@ void __stdcall EnvSetCycle(PTACT ptAct, struct DUNGEONROOM *ptRoom, int nIndex, 
 	int nAct;
 
 	ptEnv = DungeonActGetEnv(ptAct);
-#line 447
+#line 460
 	D2ASSERT(nIndex >= 0);
-#line 448
+#line 461
 	D2ASSERT(nIndex < NUM_CYCLES);
-#line 449
+#line 462
 	D2ASSERT(nAngle >= 0);
 	if (nAngle > 360 * ptEnv->nCycleTime)
 		nAngle = 0;
@@ -405,6 +417,12 @@ void __stdcall EnvSetCycle(PTACT ptAct, struct DUNGEONROOM *ptRoom, int nIndex, 
 		EnvResetAngle(ptEnv);
 		EnvUpdateIntensity(ptEnv, nLevelId, nAct);
 		EnvUpdateColor(ptEnv, nAct);
+	}
+	if (nLevelId == 120)
+	{
+		ptEnv->bRed = 245;
+		ptEnv->bGreen = 240;
+		ptEnv->bBlue = 255;
 	}
 }
 
@@ -452,6 +470,12 @@ void __stdcall EnvNextCycleTime(PTACT ptAct, struct DUNGEONROOM *ptRoom)
 	nAct = DrlgGetActNum(nLevelId);
 	EnvUpdateIntensity(ptEnv, nLevelId, nAct);
 	EnvUpdateColor(ptEnv, nAct);
+	if (nLevelId == 120)
+	{
+		ptEnv->bRed = 245;
+		ptEnv->bGreen = 240;
+		ptEnv->bBlue = 255;
+	}
 }
 
 void __stdcall EnvSetAltCycle(PTACT ptAct)

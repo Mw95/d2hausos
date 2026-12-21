@@ -1068,7 +1068,28 @@ void __fastcall D2WinFontFreeLines(D2WINFONTLINE *ptLine)
 	}
 }
 
-static D2WINFONTLINE *__fastcall D2WinFontCreateLine(const Unicode *pwszText, int Len, BOOL fTrim);
+static __inline D2WINFONTLINE *__fastcall D2WinFontCreateLine(const Unicode *pwszText, int Len, BOOL fTrim)
+{
+	D2WINFONTLINE *ptLine;
+	const Unicode *pwszLine;
+	int nCount;
+
+#line 1409
+	ptLine = (D2WINFONTLINE *)D2ALLOC2(sizeof(D2WINFONTLINE));
+	nCount = Len;
+	pwszLine = pwszText;
+	if (fTrim && *pwszLine < 256 && isspace(*pwszLine))
+	{
+		nCount--;
+		pwszLine++;
+	}
+#line 1418
+	ptLine->pwszText = (Unicode *)D2ALLOC2(nCount * 2 + 2);
+	ptLine->ptNext = NULL;
+	Unicode::strncpy(ptLine->pwszText, pwszLine, nCount);
+	ptLine->pwszText[nCount] = 0;
+	return ptLine;
+}
 
 D2WINFONTLINE *__fastcall D2WinFontBreakText(const Unicode *pwszText, int *pnNumLines, int nWidth)
 {
@@ -1123,8 +1144,9 @@ D2WINFONTLINE *__fastcall D2WinFontBreakText(const Unicode *pwszText, int *pnNum
 			nEnd = nLength;
 			if (nStart > nLength)
 				return ptFirst;
+			continue;
 		}
-		else if (nTextWidth > nWidth)
+		if (nTextWidth > nWidth)
 		{
 			for (nEnd = nLength; nEnd > nStart; nEnd--)
 			{
@@ -1156,57 +1178,19 @@ D2WINFONTLINE *__fastcall D2WinFontBreakText(const Unicode *pwszText, int *pnNum
 			nEnd = nLength;
 			if (nStart > nLength)
 				return ptFirst;
+			continue;
 		}
-		else
-		{
-			ptLine = D2WinFontCreateLine(&pwszText[nStart], nEnd - nStart + 1, TRUE);
-			(*pnNumLines)++;
-			if (ptLast)
-				ptLast->ptNext = ptLine;
-			ptLast = ptLine;
-			if (!ptFirst)
-				ptFirst = ptLine;
-			nStart = nEnd + 1;
-			nEnd = nLength;
-			if (nStart > nLength)
-				return ptFirst;
-		}
+		ptLine = D2WinFontCreateLine(&pwszText[nStart], nEnd - nStart + 1, TRUE);
+		(*pnNumLines)++;
+		if (ptLast)
+			ptLast->ptNext = ptLine;
+		ptLast = ptLine;
+		if (!ptFirst)
+			ptFirst = ptLine;
+		nStart = nEnd + 1;
+		nEnd = nLength;
+		if (nStart > nLength)
+			return ptFirst;
 	}
 	return ptFirst;
-}
-
-struct D2WINFONTSPAN
-{
-	const Unicode *pwszText;
-	int nCount;
-};
-
-static inline void D2WinFontTrimSpan(D2WINFONTSPAN *ptSpan)
-{
-	if (*ptSpan->pwszText < 256 && isspace(*ptSpan->pwszText))
-	{
-		ptSpan->pwszText++;
-		ptSpan->nCount--;
-	}
-}
-
-static D2WINFONTLINE *__fastcall D2WinFontCreateLine(const Unicode *pwszText, int Len, BOOL fTrim)
-{
-	D2WINFONTLINE *ptLine;
-	D2WINFONTSPAN tSpan;
-
-#line 1407
-	D2ASSERT(Len < 200);
-#line 1409
-	ptLine = (D2WINFONTLINE *)D2ALLOC2(sizeof(D2WINFONTLINE));
-	tSpan.pwszText = pwszText;
-	tSpan.nCount = Len;
-	if (fTrim)
-		D2WinFontTrimSpan(&tSpan);
-#line 1418
-	ptLine->pwszText = (Unicode *)D2ALLOC2(tSpan.nCount * 2 + 2);
-	ptLine->ptNext = NULL;
-	Unicode::strncpy(ptLine->pwszText, tSpan.pwszText, tSpan.nCount);
-	ptLine->pwszText[tSpan.nCount] = 0;
-	return ptLine;
 }

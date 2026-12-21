@@ -66,8 +66,13 @@ DWORD __fastcall D3DSmackCreateBuffer(DWORD dwBase)
 	for (i = 0; i < 2; i++)
 	{
 		D3DCreateMemoryTexture(&sgalpddsSmackMemory[i], &sgalptexSmackMemory[i], 256, 64);
+#line 74
+		D2ASSERTMSG(sgalpddsSmackMemory[i], "Failed to create Direct3D memory surface");
+		D2ASSERTMSG(sgalptexSmackMemory[i], "Failed to create Direct3D memory texture");
 		fSuccess = D3DCreateDeviceTexture(&sgalpddsSmackDevice[i], &sgalptexSmackDevice[i], 256, 64);
-#line 75
+#line 78
+		D2ASSERTMSG(sgalpddsSmackDevice[i], "Failed to create Direct3D device surface");
+		D2ASSERTMSG(sgalptexSmackDevice[i], "Failed to create Direct3D device texture");
 		D2ASSERT(fSuccess);
 	}
 	return dwBase + 65536;
@@ -77,7 +82,7 @@ void WINAPI D3DSmackShutdown(void)
 {
 	if (sglpSmackBigBuffer)
 	{
-#line 89
+#line 94
 		D2FREE2(sglpSmackBigBuffer);
 		sglpSmackBigBuffer = NULL;
 	}
@@ -114,6 +119,8 @@ void WINAPI D3DSmackFreeBuffer(void)
 
 static inline void D3DSmackLoadTextures(void)
 {
+	if (!sgalpddsSmackMemory[0])
+		return;
 	if (gtVideoConfig.dwFlags & gdwBitMasks[10])
 	{
 		D3DCopySurface(sgalpddsSmackDevice[0], sgalpddsSmackMemory[0], 64);
@@ -142,7 +149,7 @@ void __fastcall D3DSmackOpen(const char *pszFileName, D3DSMACKVIDEO *ptVideo, BY
 
 	if (!gfSuspended)
 	{
-#line 143
+#line 148
 		D2ASSERT(sglpSmackBigBuffer);
 		memset(sglpSmackBigBuffer, 0, 65536);
 		D3DSmackUpload();
@@ -167,7 +174,7 @@ void __fastcall D3DSmackOpen(const char *pszFileName, D3DSMACKVIDEO *ptVideo, BY
 		if (StormSFileLoadFileFrom(NULL, pszFileName, &pData, &dwSize, 0, 3, NULL) && pData)
 		{
 			fDecoded = StormSBmpDecodeImage(2, pData, dwSize, atPalette, abPicture, D3D_PICTURE_WIDTH * D3D_PICTURE_HEIGHT, &dwWidth, &dwHeight, &dwBitDepth);
-#line 213
+#line 218
 			StormSMemFree(pData, D2_THIS_FILE, __LINE__, 0);
 			if (fDecoded && dwWidth == D3D_PICTURE_WIDTH && dwHeight == D3D_PICTURE_HEIGHT && dwBitDepth == 8)
 			{
@@ -179,8 +186,11 @@ void __fastcall D3DSmackOpen(const char *pszFileName, D3DSMACKVIDEO *ptVideo, BY
 						((WORD *)sglpSmackBigBuffer)[y * 512 + x] = (WORD)((((WORD)(atPalette[nColor].peRed & 248) << 5 | (WORD)(atPalette[nColor].peGreen & 248)) << 2) | (WORD)(atPalette[nColor].peBlue >> 3));
 					}
 				}
-				D3DSmackUpload();
-				D3DSmackLoadTextures();
+				if (!gfSuspended)
+				{
+					D3DSmackUpload();
+					D3DSmackLoadTextures();
+				}
 				return;
 			}
 		}
@@ -220,6 +230,8 @@ void __fastcall D3DSmackUpdate(D3DSMACKVIDEO *ptVideo)
 		D3DSmackDraw(ptVideo, ptSmack->dwWidth, ptSmack->dwHeight);
 		break;
 	case 'p':
+		if (gfSuspended)
+			return;
 		D3DSmackDraw(ptVideo, D3D_PICTURE_WIDTH, D3D_PICTURE_HEIGHT);
 		break;
 	}
@@ -320,6 +332,8 @@ static void __fastcall D3DSmackUpload(void)
 
 	tDesc.dwSize = sizeof(tDesc);
 	memset(&tDesc.dwFlags, 0, sizeof(tDesc) - 4);
+	if (!sgalpddsSmackMemory[0])
+		return;
 	hResult = sgalpddsSmackMemory[0]->lpVtbl->pfnLock(sgalpddsSmackMemory[0], NULL, &tDesc, 33, NULL);
 	if (hResult)
 		D3DLogDDError("Failed to lock memory surface", hResult);
@@ -338,6 +352,8 @@ static void __fastcall D3DSmackUpload(void)
 	hResult = sgalpddsSmackMemory[0]->lpVtbl->pfnUnlock(sgalpddsSmackMemory[0], NULL);
 	if (hResult)
 		D3DLogDDError("Failed to unlock memory surface", hResult);
+#line 475
+	D2ASSERTMSG(sgalpddsSmackMemory[1], "Direct3D surface does not exist");
 	hResult = sgalpddsSmackMemory[1]->lpVtbl->pfnLock(sgalpddsSmackMemory[1], NULL, &tDesc, 33, NULL);
 	if (hResult)
 		D3DLogDDError("Failed to lock memory surface", hResult);

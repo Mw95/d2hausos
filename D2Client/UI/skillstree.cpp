@@ -19,7 +19,7 @@ struct SKILLTREECHART
 extern int gnUiPanelX;
 extern int gnUiPanelY;
 
-BOOL __fastcall UISpellselTestPointerInBox(int nX, int nY, int nWidth, int nHeight);
+BOOL __fastcall UISkillstreeTestCursorInBox(int nX, int nY, int nWidth, int nHeight);
 
 static DWORD sgdwSkillstreePage = 1;
 static SKILLTREECHART sgptPlayerSkillTreeChart[7] =
@@ -68,21 +68,13 @@ static DWORD sgdwSkillstree10142e1c = 0;
 static void __fastcall UISkillstreeDrawSkill(int nSkill, const SKILLSTXT *ptSkillTxt, int nLevel, int nState, int nMode);
 static void __fastcall UISkillstreeDrawTabHover(DWORD dwPage);
 
-void __fastcall UISkillstreeSetRequestPending(void)
-{
-	sgdwSkillstree10142e04 = 1;
-}
-
+#line 78
 void __fastcall UISkillstreeSetRequestAnswered(void)
 {
 	sgdwSkillstree10142e04 = 0;
 }
 
-DWORD __fastcall UISkillstreeIsRequestPending(void)
-{
-	return sgdwSkillstree10142e04;
-}
-
+#line 88
 void __fastcall UISkillstreeLoadChart(void)
 {
 	const char *pszFileName;
@@ -113,6 +105,13 @@ static __inline BOOL UISkillstreeTestBusy(void)
 	return sgdwSkillstree10142e04;
 }
 
+#line 83
+DWORD __fastcall UISkillstreeIsRequestPending(void)
+{
+	return sgdwSkillstree10142e04;
+}
+
+#line 170
 void __fastcall UISkillstreeDrawWithPoints(void)
 {
 	char szPoints[12];
@@ -278,11 +277,31 @@ void __fastcall UISkillstreeDrawNoPoints(void)
 	}
 }
 
+#line 73
+void __fastcall UISkillstreeSetRequestPending(void)
+{
+	sgdwSkillstree10142e04 = 1;
+}
+
+#line 335
 void __fastcall UISkillstreeSetTabColor(void)
 {
 	sgbSkillstree10142e18 = (BYTE)D2WinPaletteGetColor(0, 0, 0);
 }
 
+#line 438
+extern BOOL __fastcall UISkillstreeIsCursorInBox(int nX, int nY, int nWidth, int nHeight);   __inline BOOL __fastcall UISkillstreeIsCursorInBox(int nX, int nY, int nWidth, int nHeight)
+{
+	int nCursorX, nCursorY;
+
+	nCursorX = (int)CursorGetX();
+	nCursorY = (int)CursorGetY();
+	if (nCursorX >= nX && nCursorX <= nX + nWidth && nCursorY >= nY - nHeight && nCursorY <= nY)
+		return TRUE;
+	return FALSE;
+}
+
+#line 340
 BOOL __fastcall UISkillstreeUpdateSecondTimer(void)
 {
 	DWORD dwTick;
@@ -379,17 +398,7 @@ static void __fastcall UISkillstreeDrawTabTexts(void)
 	}
 }
 
-extern BOOL __fastcall UISkillstreeIsCursorInBox(int nX, int nY, int nWidth, int nHeight);   __inline BOOL __fastcall UISkillstreeIsCursorInBox(int nX, int nY, int nWidth, int nHeight)
-{
-	int nCursorX, nCursorY;
-
-	nCursorX = (int)CursorGetX();
-	nCursorY = (int)CursorGetY();
-	if (nCursorX >= nX && nCursorX <= nX + nWidth && nCursorY >= nY - nHeight && nCursorY <= nY)
-		return TRUE;
-	return FALSE;
-}
-
+#line 449
 void __fastcall UISkillstreeDrawPanel(void)
 {
 	D2CELCONTEXT tCelContext;
@@ -459,12 +468,12 @@ void __fastcall UISkillstreeDrawPanel(void)
 	}
 	else if (sgdwSkillstree1010a164 == 2)
 	{
-		if (UISpellselTestPointerInBox(SKILLSTREE_RIGHT(220), SKILLSTREE_Y(417), 34, 34))
+		if (UISkillstreeTestCursorInBox(SKILLSTREE_RIGHT(220), SKILLSTREE_Y(417), 34, 34))
 			D2WinFontSetHoverText(D2LangStrGetStringByIndex(4144), SKILLSTREE_RIGHT(205), SKILLSTREE_Y(382), 0, 1);
 	}
 	else if (sgdwSkillstree1010a164 == 3)
 	{
-		if (UISpellselTestPointerInBox(SKILLSTREE_RIGHT(305), SKILLSTREE_Y(417), 34, 34))
+		if (UISkillstreeTestCursorInBox(SKILLSTREE_RIGHT(305), SKILLSTREE_Y(417), 34, 34))
 			D2WinFontSetHoverText(D2LangStrGetStringByIndex(4144), SKILLSTREE_RIGHT(290), SKILLSTREE_Y(382), 0, 1);
 	}
 	UISkillstreeDrawTabHover(sgdwSkillstreePage);
@@ -537,6 +546,17 @@ static void __fastcall UISkillstreeDrawTabHover(DWORD dwPage)
 		if (fUpper)
 			UICharDrawTextCentered(SKILLSTREE_RIGHT(89), nTabY + 20, 90, (const WORD *)D2LangStrGetStringByIndex(4224), 0);
 	}
+}
+
+BOOL __fastcall UISkillstreeTestCursorInBox(int nX, int nY, int nWidth, int nHeight)
+{
+	int nCursorX, nCursorY;
+
+	nCursorX = (int)CursorGetX();
+	nCursorY = (int)CursorGetY();
+	if (nCursorX >= nX && nCursorX <= nX + nWidth && nCursorY >= nY - nHeight && nCursorY <= nY)
+		return TRUE;
+	return FALSE;
 }
 
 void __stdcall UISkillstreeOnMouseDown(_PARAMS *ptMsg)

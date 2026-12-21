@@ -739,7 +739,18 @@ static BOOL __fastcall SkillsMonOnSubmergeStart(UNIT *ptUnit, int nLevel)
 	return TRUE;
 }
 
-#line 599
+#line 588
+static void __fastcall SkillsMonOnSubmergeUse(UNIT *ptUnit, int nLevel)
+{
+	int nFrame;
+	int nCount;
+
+	D2CommonUnitGetAnimFrameAndCount(ptUnit, &nFrame, &nCount);
+	if (nFrame <= 0)
+		ptUnit->nSeqRate = 0;
+	ptUnit->bAnimEvent = 0;
+}
+
 BOOL __fastcall SkillsMonOnEmergeStart(UNIT *ptUnit, int nLevel)
 {
 	ptUnit->dwFlags0 |= 14;
@@ -1113,16 +1124,6 @@ static void __fastcall SkillsMonOnNestUse(UNIT *ptUnit, int nLevel)
 }
 
 #line 588
-static void __fastcall SkillsMonOnSubmergeUse(UNIT *ptUnit, int nLevel)
-{
-	int nFrame;
-	int nCount;
-
-	D2CommonUnitGetAnimFrameAndCount(ptUnit, &nFrame, &nCount);
-	if (nFrame <= 0)
-		ptUnit->nSeqRate = 0;
-	ptUnit->bAnimEvent = 0;
-}
 
 #line 1271
 static void __fastcall SkillsMonOnMonBlizzardUse(UNIT *ptUnit, int nLevel)

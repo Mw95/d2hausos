@@ -120,6 +120,8 @@ static inline void DdSmackBlit(DDSMACKVIDEO *ptVideo, DWORD dwWidth, DWORD dwHei
 	DWORD x;
 	DWORD dwRows;
 
+	if (!sgpbSmackFrame)
+		return;
 	pbSrc = sgpbSmackFrame;
 	pbDest = gpbSurface + gnBufferWidth * (ptVideo->nY - (int)dwHeight) + ptVideo->nX;
 	dwRows = dwHeight;

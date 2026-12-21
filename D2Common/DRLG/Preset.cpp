@@ -670,7 +670,7 @@ static void __fastcall sPlaceNaviUnit(PTPRESETSUBINFO ptRegion, void *pPool)
 	ptRegion->ptUnits = ptUnit;
 }
 
-static void __fastcall sAddRiverUnit(PTPRESETSUBINFO ptRegion, void *pPool, int nClass, int nX, int nY)
+extern void __fastcall sAddRiverUnit(PTPRESETSUBINFO ptRegion, void *pPool, int nClass, int nX, int nY);   __inline void __fastcall sAddRiverUnit(PTPRESETSUBINFO ptRegion, void *pPool, int nClass, int nX, int nY)
 {
 	PTPRESETUNIT ptUnit;
 

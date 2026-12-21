@@ -1,5 +1,5 @@
 #!/bin/sh
-# One-time setup: download the ten files listed in README.md (or use copies already in downloads/) and unpack
+# One-time setup: download the twelve files listed in README.md (or use copies already in downloads/) and unpack
 # the toolchain into toolchain/. Needs: curl, 7z, cabextract, python3, wine (with 32-bit support).
 set -e
 cd "$(dirname "$0")"
@@ -37,6 +37,12 @@ IMPLODE_SHA=96f062c932474721b0390b4dd5abd4802e93f3393a60be8b14dd2cf9f7df7490
 SP4=2000-08_X05-86592_X05-78367_vs6sp4.7z
 SP4_URL=https://archive.org/download/X05-86592/$SP4
 SP4_SHA=09ea2026811f1d29a403aebd9f799528ddbd664c0aedd7b809c1b395f82ba831
+SP5=vs6sp5.exe
+SP5_URL=https://archive.org/download/vcpp5/$SP5
+SP5_SHA=10a834041223ad21181c0e87c0a90930d976498556af2e8f959a044101e6a604
+PP=vcpp5.exe
+PP_URL=https://archive.org/download/vcpp5/$PP
+PP_SHA=96817df1bb0cb58e5b1d0fbcc5b993a63548182add1fbff66365401203ecfb6c
 DX8=dx8sdk.exe
 DX8_URL=https://archive.org/download/dx8sdk/$DX8
 DX8_SHA=719f8fe4f02af5f435aac4a90bf9ef958210e6bd1d1e9715f26d13b10a73cb6c
@@ -63,6 +69,8 @@ fetch $IJL11 $IJL11_URL $IJL11_SHA
 fetch $VC20 "$VC20_URL" $VC20_SHA
 fetch $IMPLODE $IMPLODE_URL $IMPLODE_SHA
 fetch $SP4 $SP4_URL $SP4_SHA
+fetch $SP5 $SP5_URL $SP5_SHA
+fetch $PP $PP_URL $PP_SHA
 fetch $DX8 $DX8_URL $DX8_SHA
 
 rm -rf "$TC"; mkdir -p "$W"
@@ -222,6 +230,38 @@ for s in sp4 sp4c2; do
 	for f in LINK.EXE CVTRES.EXE MSPDB60.DLL CL.EXE C1.DLL C1XX.DLL C2.DLL; do cp "$TC/bin$s/$f" "$TC/linkbin$s/"; done
 	cp "$TC/linkbin/msvcrt.dll" "$TC/linkbin$s/msvcrt.dll"
 done
+
+# Visual C++ 6.0 SP5 with the Visual C++ 6.0 Processor Pack, for D2VidTst.exe (the sp5pp toolset): SP5's cl 12.00.8804,
+# c1 12.00.8867, c1xx 12.00.8964, link 6.00.8447, cvtres 5.00.1736 and C runtime libraries, and the Processor Pack's
+# back end c2.dll 13.00.9044. Both downloads are self-extracting archives; they are read with 7z and cabextract and
+# never run. binsp5pp = bin with these six files; linkbinsp5pp as linkbin; libsp5 = LIBC.LIB, LIBCMT.LIB, MSVCRT.LIB.
+echo "unpacking Visual C++ 6.0 SP5 and the Processor Pack"
+mkdir -p "$W/sp5cab" "$W/sp5" "$W/pp"
+7z e -y -bd -o"$W/sp5cab" "$DL/$SP5" 'VS6sp5*.cab' >/dev/null
+cabextract -q -d "$W/sp5" -F vc98/bin/cl.exe -F vc98/bin/c1.dll -F vc98/bin/c1xx.dll -F vc98/bin/link.exe \
+	-F vc98/bin/cvtres.exe -F vc98/lib/libc.lib -F vc98/lib/libcmt.lib -F vc98/lib/msvcrt.lib "$W/sp5cab/VS6sp51.cab"
+7z e -y -bd -o"$W/pp" "$DL/$PP" c2.dll >/dev/null
+(cd "$W" && sha256sum -c --quiet) <<EOF
+1bf99f206271ecdbd13da2829192ea2c02e2a44c740b8d72935d5d9cb753b156  sp5/vc98/bin/cl.exe
+0792033fc3d2fec262ff95478c6a9e70a06e836ed55f0a9710200fa06c204754  sp5/vc98/bin/c1.dll
+f014b3bee650224adf6cb44e51f0eeac5abbf5da666fa299d5250b2f3d1937c6  sp5/vc98/bin/c1xx.dll
+9672e578fdfaa43bdb8e9c16071682988665cb90bba2904bf02f6a5576d8ffbc  sp5/vc98/bin/link.exe
+83b602ed8e69e979fc9557f482a4a4c6c9a97b4ad67b879aedeacd2b09e5b20b  sp5/vc98/bin/cvtres.exe
+9bfe3af117de0d676f74448666b3b906cafaba15f21dbc04b88a359426a111e0  sp5/vc98/lib/libc.lib
+28b9f04962378ec4668072f37d7fd2835cd6cacc17b40cf22002c57bd8e76714  sp5/vc98/lib/libcmt.lib
+3efc3ddf045a459a2b6403f0b821be2cb7c316ffca67dddddb346cea7a9e4f63  sp5/vc98/lib/msvcrt.lib
+6c8e3988a5ccd69a9f9829b5c7512848d71c018b8d24be3928d7b00b5f79f231  pp/c2.dll
+EOF
+mkdir -p "$TC/libsp5"
+cp "$W/sp5/vc98/lib/libc.lib" "$TC/libsp5/LIBC.LIB"; cp "$W/sp5/vc98/lib/libcmt.lib" "$TC/libsp5/LIBCMT.LIB"
+cp "$W/sp5/vc98/lib/msvcrt.lib" "$TC/libsp5/MSVCRT.LIB"
+cp -r "$TC/bin" "$TC/binsp5pp"
+cp "$W/sp5/vc98/bin/cl.exe" "$TC/binsp5pp/CL.EXE"; cp "$W/sp5/vc98/bin/c1.dll" "$TC/binsp5pp/C1.DLL"
+cp "$W/sp5/vc98/bin/c1xx.dll" "$TC/binsp5pp/C1XX.DLL"; cp "$W/sp5/vc98/bin/link.exe" "$TC/binsp5pp/LINK.EXE"
+cp "$W/sp5/vc98/bin/cvtres.exe" "$TC/binsp5pp/CVTRES.EXE"; cp "$W/pp/c2.dll" "$TC/binsp5pp/C2.DLL"
+mkdir -p "$TC/linkbinsp5pp"
+for f in LINK.EXE CVTRES.EXE MSPDB60.DLL CL.EXE C1.DLL C1XX.DLL C2.DLL; do cp "$TC/binsp5pp/$f" "$TC/linkbinsp5pp/"; done
+cp "$TC/linkbin/msvcrt.dll" "$TC/linkbinsp5pp/msvcrt.dll"
 rm -rf "$W"
 
 # DirectX 8.0 SDK, for D2DDraw, D2Direct3D and D2sound: only its ddraw, dsound and dxguid libraries. dx8sdk.exe is a

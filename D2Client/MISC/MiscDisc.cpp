@@ -301,13 +301,7 @@ void __stdcall DiscPlayOnEscape(_PARAMS *ptMsg)
 	sgfPopupOk = FALSE;
 }
 
-BOOL __cdecl DiscIsOkOrCancel(void)
-{
-	if (sgfPopupYes || sgfPopupNo)
-		return TRUE;
-	return FALSE;
-}
-
+#line 314
 BOOL __stdcall DiscCinematicsOnIdle(DWORD dwCount)
 {
 	D2CELCONTEXT tCelContext;
@@ -461,6 +455,15 @@ void __stdcall DiscCinematicsOnLButtonDown(_PARAMS *ptMsg)
 	StormSMsgBreakHandlerChain(ptMsg);
 }
 
+#line 307
+BOOL __cdecl DiscIsOkOrCancel(void)
+{
+	if (sgfPopupYes || sgfPopupNo)
+		return TRUE;
+	return FALSE;
+}
+
+#line 467
 void __stdcall DiscCinematicsOnLButtonUp(_PARAMS *ptMsg)
 {
 	sgnPopupOkFrame = 0;

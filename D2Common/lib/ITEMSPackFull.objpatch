@@ -1,0 +1,11 @@
+object out/Items.obj
+function ?ITEMSPackFull@@YIXPAUUNIT@@PAUBITBUFFER@@HH@Z
+section 425
+in ccdc2a596c8d6acda74fd566e6a511b2d6bbc958619edcaff9a61835063897ad
+out 46333313e2daa3a33d0ac493eb81e7d5ab24f234490b87a9d224328e1783eaaa
+patch 01d428 ffbe f6bf  # code+0x107c
+patch 01d42f 7c24108b06 7424108b07  # code+0x1083
+patch 01d449 16 17  # code+0x109d
+patch 01d465 cf8d5f ce8d5e  # code+0x10b9
+patch 01d472 c6044781fe c7044681ff  # code+0x10c6
+patch 024db5 f2ead3ee 6ca56e55  # sym .text+0x1a

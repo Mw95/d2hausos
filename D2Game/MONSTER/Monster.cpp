@@ -42,19 +42,29 @@ void __fastcall MonsterRegionRefSetPrevMode(MONSTERREGIONREF *ptRef, DWORD dwVal
 	ptRef->dwPrevMode = dwValue;
 }
 
+#line 49
+int __fastcall AiGetKind(AIRECORDHEAD *ptRecord)
+{
+	return ptRecord->field_00;
+}
+
 #line 54
 void __fastcall MonsterRegionRefSetLevel(MONSTERREGIONREF *ptRef, DWORD dwLevelId)
 {
 	ptRef->dwLevelId = dwLevelId;
 }
 
-#line 1319
-void __fastcall AiRecordSetFlags(AIRECORDHEAD *ptRecord, WORD wMask, BOOL bSet)
+DWORD __fastcall MonsterRegionRefGetLevel(void *ptRef)
 {
-	if (bSet)
-		ptRecord->wFlags |= wMask;
-	else
-		ptRecord->wFlags &= ~wMask;
+	return ((MONSTERREGIONREF *)ptRef)->dwLevelId;
+}
+
+#line 1327
+BOOL __fastcall AiRecordTestFlags(AIRECORDHEAD *ptRecord, WORD wMask)
+{
+	if ((WORD)(ptRecord->wFlags & wMask))
+		return TRUE;
+	return FALSE;
 }
 
 #line 59

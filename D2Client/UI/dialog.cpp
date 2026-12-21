@@ -442,13 +442,8 @@ static void __stdcall UIDialogOnDownKey(_PARAMS *ptMsg)
 }
 
 #line 1526
-DIALOGLINE *__fastcall UIDialogGetLine(DIALOG *pDialog, int nLine)
-{
-	if (pDialog && nLine >= 0 && nLine < pDialog->NumLines)
-		return &pDialog->Line[nLine];
-	return NULL;
-}
 
+#line 1533
 void __fastcall UIDialogGetBox(DIALOG *pDialog, RECT *ptRect)
 {
 	if (pDialog && ptRect)
@@ -726,6 +721,15 @@ DIALOG *__fastcall UIDialogCreateWithFrame(int nX, int nY, PFNUIWIDGET pfnAnswer
 	return pDialog;
 }
 
+#line 1526
+DIALOGLINE *__fastcall UIDialogGetLine(DIALOG *pDialog, int nLine)
+{
+	if (pDialog && nLine >= 0 && nLine < pDialog->NumLines)
+		return &pDialog->Line[nLine];
+	return NULL;
+}
+
+#line 1043
 void __fastcall UIDialogDestroy(DIALOG *hDialog)
 {
 	DIALOG *pDialog, *pNext;

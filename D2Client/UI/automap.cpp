@@ -206,10 +206,7 @@ void __stdcall UIAutomapOnRightKey(_PARAMS *ptMsg)
 	sgnAutomapOffsetX += 16;
 }
 
-void __stdcall UIAutomapOnEndKey(_PARAMS *ptMsg)
-{
-}
-
+#line 213
 static void __fastcall UIAutomapCalcRect(void);
 BOOL __fastcall PartyTestIconsShown(void);
 static void __fastcall UIAutomapLoadCels(void);
@@ -238,6 +235,12 @@ void __fastcall UIAutomapResetOffset(DWORD dwArg)
 	}
 }
 
+#line 209
+void __stdcall UIAutomapOnEndKey(_PARAMS *ptMsg)
+{
+}
+
+#line 241
 static void __fastcall UIAutomapCalcRect(void)
 {
 	if (sgfAutomapTrade != PartyTestIconsShown())

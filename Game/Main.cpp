@@ -78,7 +78,7 @@ int __fastcall GameMain(int nArgc, const char * const *ppszArgv)
 		pszCmdLine = "";
 		if (nArgc > 1)
 			pszCmdLine = ppszArgv[nArgc - 1];
-		StormSStrPrintf(szVersion, sizeof(szVersion), "v%d.%02d", 1, 7);
+		StormSStrPrintf(szVersion, sizeof(szVersion), "v%d.%02d", 1, 8);
 		FogErrorManagerSetLogName("D2");
 		FogErrorManagerInit("Diablo II", 0, szVersion, TRUE);
 		hEvent = OpenEventA(EVENT_MODIFY_STATE, TRUE, "DIABLO_II_OK");

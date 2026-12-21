@@ -954,22 +954,7 @@ void __fastcall SkillsUpdateActiveStates(UNIT *ptUnit)
 	}
 }
 
-UNIT * __fastcall SkillsSpawnMissileTeleport(UNIT *ptUnit, int nLevel, int nX, int nY)
-{
-	CMISSILEARGS tCreate;
-	DWORD hPath;
-
-	hPath = (DWORD)ptUnit->ptPath;
-	memset(&tCreate, 0, sizeof(CMISSILEARGS));
-	tCreate.dwFlags = 1;
-	tCreate.hSource = ptUnit;
-	tCreate.nX = nX ? nX : (int)D2CommonPathGetTargetXRaw(hPath);
-	tCreate.nY = nY ? nY : (int)D2CommonPathGetTargetYRaw(hPath);
-	tCreate.nLevel = nLevel;
-	tCreate.dwMissile = 97;
-	return MissileSpawnFromArgs(&tCreate);
-}
-
+#line 1081
 void __fastcall SkillsSpawnMissileSpread(UNIT *ptUnit, CMISSILEARGS *ptCreate, int nSpread, int nCount)
 {
 	DWORD dwSeed;
@@ -1117,19 +1102,7 @@ static void __fastcall SkillsFindUnitsNearPoint(SKILLFINDTARGET *ptTarget, UNITF
 	D2CommonFieldTblsFreePair(tArgs.pFieldPair);
 }
 
-int __fastcall SkillsCountUnitsNearPoint(SKILLFINDTARGET *ptTarget)
-{
-	UNITFINDDATA tFind;
-	int nFound;
-
-#line 1262
-	D2ASSERT(ptTarget);
-	SkillsFindUnitsNearPoint(ptTarget, &tFind);
-	nFound = (int)tFind.nNumUnits;
-	D2CommonUnitFindsFreeArray(&tFind);
-	return nFound;
-}
-
+#line 1269
 BOOL __fastcall SkillsSetModeAtTarget(UNIT *ptUnit, UNIT *ptTarget)
 {
 	UNITMODEARGS tArgs;
@@ -1182,6 +1155,21 @@ DWORD __fastcall SkillsGetMaskForWeaponClass(UNIT *ptUnit)
 	return dwKind == 7 ? 31 : 0;
 }
 
+#line 1173
+int __fastcall SkillsCountUnitsNearPoint(SKILLFINDTARGET *ptTarget)
+{
+	UNITFINDDATA tFind;
+	int nFound;
+
+#line 1262
+	D2ASSERT(ptTarget);
+	SkillsFindUnitsNearPoint(ptTarget, &tFind);
+	nFound = (int)tFind.nNumUnits;
+	D2CommonUnitFindsFreeArray(&tFind);
+	return nFound;
+}
+
+#line 1321
 void __fastcall SkillsSetMissileSlowerByPercent(UNIT *ptMissile, int nPercent)
 {
 	ptMissile->nAnimPos = (DWORD)(((100 - nPercent) * ((int)ptMissile->nAnimPos >> 8) / 100) << 8);
@@ -1245,6 +1233,24 @@ void __fastcall SkillsSpawnMissilesAroundAim(UNIT *ptUnit, DWORD dwMissile, DWOR
 	}
 }
 
+#line 1065
+UNIT * __fastcall SkillsSpawnMissileTeleport(UNIT *ptUnit, int nLevel, int nX, int nY)
+{
+	CMISSILEARGS tCreate;
+	DWORD hPath;
+
+	hPath = (DWORD)ptUnit->ptPath;
+	memset(&tCreate, 0, sizeof(CMISSILEARGS));
+	tCreate.dwFlags = 1;
+	tCreate.hSource = ptUnit;
+	tCreate.nX = nX ? nX : (int)D2CommonPathGetTargetXRaw(hPath);
+	tCreate.nY = nY ? nY : (int)D2CommonPathGetTargetYRaw(hPath);
+	tCreate.nLevel = nLevel;
+	tCreate.dwMissile = 97;
+	return MissileSpawnFromArgs(&tCreate);
+}
+
+#line 1384
 void __fastcall SkillsCreateDelayEvent(UNIT *ptUnit)
 {
 	DWORD hList;

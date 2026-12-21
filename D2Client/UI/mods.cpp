@@ -43,13 +43,13 @@ struct MODSKILLTAB
 static MODSTAT sgatModStats[161] =
 {
 	{ -1, 2 },
-	{ 79, 1, 10829, 10829, 1 },
-	{ 80, 1, 10830, 10830, 1 },
+	{ 79, 1, 10830, 10830, 1 },
+	{ 80, 1, 10831, 10831, 1 },
 	{ 82, 2, 3504, 3504, 1 },
 	{ 81, 2, 3497, 3497 },
 	{ 78, 2, 3494, 3494, 2 },
 	{ 92, 2, 3560, 3560 },
-	{ 93, 2, 3561, 3561 },
+	{ 93, 1, 3561, 3561, 1 },
 	{ 94, 2, 3562, 3562 },
 	{ 0, 0, 3473, 3473, 1 },
 	{ 2, 0, 3474, 3474, 1 },
@@ -60,7 +60,7 @@ static MODSTAT sgatModStats[161] =
 	{ 24, 0, 3478, 3478, 1 },
 	{ 23, 0, 3479, 3479, 1 },
 	{ 7, 0, 3493, 3493, 1 },
-	{ 11, 0, 10000, 3578, 1 },
+	{ 11, 0, 10001, 3578, 1 },
 	{ 9, 0, 3477, 3477, 1 },
 	{ 19, 0, 3480, 3480, 1 },
 	{ 31, 0, 3481, 3481, 1 },
@@ -118,27 +118,27 @@ static MODSTAT sgatModStats[161] =
 	{ 20, 2, 3531, 3531 },
 	{ 91, 1, 3532, 3532, 2 },
 	{ 95, 2, 3566, 3566 },
-	{ 96, 2, 3567, 3567 },
+	{ 96, 1, 3567, 3567, 1 },
 	{ 97, 2, 3568, 3568 },
 	{ 98, 2, 3563, 3563 },
-	{ 99, 2, 3564, 3564 },
+	{ 99, 1, 3564, 3564, 1 },
 	{ 100, 2, 3565, 3565 },
 	{ 101, 2, 3572, 3572 },
-	{ 102, 2, 3573, 3573 },
+	{ 102, 1, 3573, 3573, 1 },
 	{ 103, 2, 3574, 3574 },
 	{ 104, 2, 3569, 3569 },
-	{ 105, 2, 3570, 3570 },
+	{ 105, 1, 3570, 3570, 1 },
 	{ 106, 2, 3571, 3571 },
 	{ 110, 1, 3542, 3542, 2 },
 	{ 111, 0, 3576, 3576, 2 },
 	{ 118, 2, 3550, 3550 },
-	{ 112, 4, 10831, 10831, 2 },
-	{ 113, 2, 10835, 10835 },
+	{ 112, 4, 10832, 10832, 2 },
+	{ 113, 2, 10836, 10836 },
 	{ 114, 1, 3545, 3545, 1 },
 	{ 115, 2, 3547, 3547 },
 	{ 116, 1, 3589, 3589, 1 },
 	{ 117, 2, 3549, 3549 },
-	{ 119, 1, 10832, 10832, 1 },
+	{ 119, 1, 10833, 10833, 1 },
 	{ 120, 0, 3552, 3552, 1 },
 	{ 121, 1, 3553, 3553, 1 },
 	{ 122, 1, 3554, 3554, 1 },
@@ -155,12 +155,12 @@ static MODSTAT sgatModStats[161] =
 	{ 138, 0, 3580, 3580, 1 },
 	{ 139, 0, 3603, 3603, 1 },
 	{ 141, 1, 3591, 3591, 1 },
-	{ 150, 1, 10833, 10833, 2 },
+	{ 150, 1, 10834, 10834, 2 },
 	{ 151, 2, 3593, 3593 },
 	{ 152, 2, 3594, 3594 },
 	{ 153, 2, 3600, 3600 },
-	{ 154, 1, 10019, 10019, 1 },
-	{ 155, 1, 10834, 10834, 1 },
+	{ 154, 1, 10020, 10020, 1 },
+	{ 155, 1, 10835, 10835, 1 },
 	{ 156, 2, 3607, 3607 },
 	{ 157, 2, 3608, 3608 },
 	{ 158, 2, 3609, 3609 },
@@ -175,7 +175,7 @@ static MODSTAT sgatModStats[161] =
 	{ 222, 5, 3476, 3476, 1 },
 	{ 223, 5, 3475, 3475, 1 },
 	{ 224, 5, 3480, 3480, 1 },
-	{ 225, 6, 10832, 10832, 1 },
+	{ 225, 6, 10833, 10833, 1 },
 	{ 226, 5, 3491, 3491, 1 },
 	{ 227, 5, 3487, 3487, 1 },
 	{ 228, 5, 3489, 3489, 1 },
@@ -186,12 +186,12 @@ static MODSTAT sgatModStats[161] =
 	{ 233, 6, 3486, 3486, 2 },
 	{ 234, 5, 3588, 3588, 1 },
 	{ 235, 5, 3582, 3582, 1 },
-	{ 236, 5, 10045, 10045, 1 },
+	{ 236, 5, 10046, 10046, 1 },
 	{ 238, 7, 3494, 3494, 2 },
-	{ 239, 6, 10829, 10829, 1 },
-	{ 240, 6, 10829, 10829, 1 },
+	{ 239, 6, 10830, 10830, 1 },
+	{ 240, 6, 10830, 10830, 1 },
 	{ 241, 6, 3544, 3544, 2 },
-	{ 242, 5, 10000, 3578, 1 },
+	{ 242, 5, 10001, 3578, 1 },
 	{ 243, 6, 3553, 3553, 1 },
 	{ 244, 6, 3554, 3554, 1 },
 	{ 245, 5, 3558, 3558, 1 },
@@ -219,13 +219,13 @@ static const int sganModSkillStats[10] = { 107, 108, 109, 181, 182, 183, 184, 18
 static const WORD sgawModSkillClassStrings[NUM_PLAYERCLASS] = { 20426, 4097, 4095, 4096, 20430, 22505, 22506 };
 static const WORD sgawModSkillTabStrings[NUM_PLAYERCLASS][3] =
 {
-	{ 10055, 10054, 10053 },
-	{ 10067, 10066, 10065 },
-	{ 10061, 10060, 10059 },
-	{ 10058, 10057, 10056 },
-	{ 10063, 10064, 10062 },
-	{ 10068, 10069, 10070 },
-	{ 10071, 10072, 10073 },
+	{ 10056, 10055, 10054 },
+	{ 10068, 10067, 10066 },
+	{ 10062, 10061, 10060 },
+	{ 10059, 10058, 10057 },
+	{ 10064, 10065, 10063 },
+	{ 10069, 10070, 10071 },
+	{ 10072, 10073, 10074 },
 };
 static const int sganModAttackSkillStats[3] = { 195, 196, 197 };
 extern const int gcModAttackSkillStats = 3;
@@ -535,22 +535,22 @@ void __fastcall UIModsWriteGemEffectText(UNIT *hItem, WORD *pwszText, int nMax)
 		D2ASSERT(ptGemMods);
 		Unicode::strcat((Unicode *)pwszText, (const Unicode *)D2LangStrGetStringByIndex(3998));
 		wszName[0] = 0;
-		Unicode::strcat(wszName, (const Unicode *)D2LangStrGetStringByIndex(21262));
+		Unicode::strcat(wszName, (const Unicode *)D2LangStrGetStringByIndex(10872));
 		Unicode::strcat(wszName, (const Unicode *)D2LangStrGetStringByIndex(3995));
 		UIModsWriteGemMods(hItem, ptGemMods, 2, pwszText, nMax, (WORD *)wszName);
 		Unicode::strcat((Unicode *)pwszText, (const Unicode *)D2LangStrGetStringByIndex(3998));
 		wszName[0] = 0;
-		Unicode::strcat(wszName, (const Unicode *)D2LangStrGetStringByIndex(21261));
+		Unicode::strcat(wszName, (const Unicode *)D2LangStrGetStringByIndex(10871));
 		Unicode::strcat(wszName, (const Unicode *)D2LangStrGetStringByIndex(3995));
 		UIModsWriteGemMods(hItem, ptGemMods, 1, pwszText, nMax, (WORD *)wszName);
 		Unicode::strcat((Unicode *)pwszText, (const Unicode *)D2LangStrGetStringByIndex(3998));
 		wszName[0] = 0;
-		Unicode::strcat(wszName, (const Unicode *)D2LangStrGetStringByIndex(21264));
+		Unicode::strcat(wszName, (const Unicode *)D2LangStrGetStringByIndex(10874));
 		Unicode::strcat(wszName, (const Unicode *)D2LangStrGetStringByIndex(3995));
 		UIModsWriteGemMods(hItem, ptGemMods, 1, pwszText, nMax, (WORD *)wszName);
 		Unicode::strcat((Unicode *)pwszText, (const Unicode *)D2LangStrGetStringByIndex(3998));
 		wszName[0] = 0;
-		Unicode::strcat(wszName, (const Unicode *)D2LangStrGetStringByIndex(21263));
+		Unicode::strcat(wszName, (const Unicode *)D2LangStrGetStringByIndex(10873));
 		Unicode::strcat(wszName, (const Unicode *)D2LangStrGetStringByIndex(3995));
 		UIModsWriteGemMods(hItem, ptGemMods, 0, pwszText, nMax, (WORD *)wszName);
 		Unicode::strcat((Unicode *)pwszText, (const Unicode *)D2LangStrGetStringByIndex(3998));
@@ -563,22 +563,22 @@ void __fastcall UIModsWriteGemEffectText(UNIT *hItem, WORD *pwszText, int nMax)
 		D2ASSERT(ptGemMods);
 		Unicode::strcat((Unicode *)pwszText, (const Unicode *)D2LangStrGetStringByIndex(3998));
 		wszName[0] = 0;
-		Unicode::strcat(wszName, (const Unicode *)D2LangStrGetStringByIndex(21262));
+		Unicode::strcat(wszName, (const Unicode *)D2LangStrGetStringByIndex(10872));
 		Unicode::strcat(wszName, (const Unicode *)D2LangStrGetStringByIndex(3995));
 		UIModsWriteRuneMods(hItem, ptGemMods, 2, pwszText, nMax, (WORD *)wszName);
 		Unicode::strcat((Unicode *)pwszText, (const Unicode *)D2LangStrGetStringByIndex(3998));
 		wszName[0] = 0;
-		Unicode::strcat(wszName, (const Unicode *)D2LangStrGetStringByIndex(21261));
+		Unicode::strcat(wszName, (const Unicode *)D2LangStrGetStringByIndex(10871));
 		Unicode::strcat(wszName, (const Unicode *)D2LangStrGetStringByIndex(3995));
 		UIModsWriteRuneMods(hItem, ptGemMods, 1, pwszText, nMax, (WORD *)wszName);
 		Unicode::strcat((Unicode *)pwszText, (const Unicode *)D2LangStrGetStringByIndex(3998));
 		wszName[0] = 0;
-		Unicode::strcat(wszName, (const Unicode *)D2LangStrGetStringByIndex(21264));
+		Unicode::strcat(wszName, (const Unicode *)D2LangStrGetStringByIndex(10874));
 		Unicode::strcat(wszName, (const Unicode *)D2LangStrGetStringByIndex(3995));
 		UIModsWriteRuneMods(hItem, ptGemMods, 1, pwszText, nMax, (WORD *)wszName);
 		Unicode::strcat((Unicode *)pwszText, (const Unicode *)D2LangStrGetStringByIndex(3998));
 		wszName[0] = 0;
-		Unicode::strcat(wszName, (const Unicode *)D2LangStrGetStringByIndex(21263));
+		Unicode::strcat(wszName, (const Unicode *)D2LangStrGetStringByIndex(10873));
 		Unicode::strcat(wszName, (const Unicode *)D2LangStrGetStringByIndex(3995));
 		UIModsWriteRuneMods(hItem, ptGemMods, 0, pwszText, nMax, (WORD *)wszName);
 		Unicode::strcat((Unicode *)pwszText, (const Unicode *)D2LangStrGetStringByIndex(3998));
@@ -595,6 +595,9 @@ void __fastcall UIModsWriteCastLines(DWORD hList, WORD *pwszText, int nMax, cons
 	int nSkill;
 	int nLevel, nChance;
 	int i;
+
+	if (!FogIsExpansion())
+		return;
 
 	pwszEnd = (const Unicode *)D2LangStrGetStringByIndex(3998);
 	pwszSpace = (const Unicode *)D2LangStrGetStringByIndex(3995);
@@ -630,6 +633,9 @@ void __fastcall UIModsWriteChargeLines(DWORD hList, WORD *pwszText, int nMax, BO
 	int nSkill;
 	int nLevel, nCharges, nMaxCharges;
 	int i;
+
+	if (!FogIsExpansion())
+		return;
 
 	pwszEnd = (const WORD *)D2LangStrGetStringByIndex(3998);
 	pwszSpace = (const WORD *)D2LangStrGetStringByIndex(3995);
@@ -685,6 +691,9 @@ void __fastcall UIModsWriteByTimeLines(DWORD hList, WORD *pwszText, int nMax, BO
 	int nPeriod, nValue, nMinValue, nMaxValue;
 	int nStat;
 	int i;
+
+	if (!FogIsExpansion())
+		return;
 
 	pwszEnd = (const Unicode *)D2LangStrGetStringByIndex(3998);
 	awPeriod[0] = 21235;
@@ -764,7 +773,7 @@ BOOL __fastcall UIModsWriteModLine(UNIT *hUnit, int nMod, int nValue, BOOL fResi
 	case 39:
 		if (fResistAll)
 		{
-			Unicode::sprintf(256, (Unicode *)pwszLine, (const Unicode *)D2LangStrGetStringByIndex(10023), nShown);
+			Unicode::sprintf(256, (Unicode *)pwszLine, (const Unicode *)D2LangStrGetStringByIndex(10024), nShown);
 			return TRUE;
 		}
 		break;
@@ -775,7 +784,7 @@ BOOL __fastcall UIModsWriteModLine(UNIT *hUnit, int nMod, int nValue, BOOL fResi
 	case 83:
 		if (fSkillsAll)
 		{
-			Unicode::sprintf(256, (Unicode *)pwszLine, (const Unicode *)D2LangStrGetStringByIndex(10024), nShown);
+			Unicode::sprintf(256, (Unicode *)pwszLine, (const Unicode *)D2LangStrGetStringByIndex(10025), nShown);
 			return TRUE;
 		}
 		break;
@@ -917,7 +926,7 @@ BOOL __fastcall UIModsWriteModLine(UNIT *hUnit, int nMod, int nValue, BOOL fResi
 	}
 	if (sgatModStats[nMod].nType >= 5 && sgatModStats[nMod].nType <= 8)
 	{
-		pwszText = (const Unicode *)D2LangStrGetStringByIndex(21233);
+		pwszText = (const Unicode *)D2LangStrGetStringByIndex(10889);
 		Unicode::strcat((Unicode *)pwszLine, pwszSpace);
 		Unicode::strcat((Unicode *)pwszLine, pwszText);
 	}
@@ -1017,12 +1026,15 @@ void __fastcall UIModsWriteStatLines(UNIT *hUnit, WORD *pwszOut, int nMax, BOOL 
 		Unicode::strcat((Unicode *)pwszOut, wszLine);
 	}
 	UIModsWriteChargeLines(hList, pwszOut, nMax, &fWritten, fNewLines);
-	pwszText = (const Unicode *)D2LangStrGetStringByIndex(21886);
-	UIModsWriteCastLines(hList, pwszOut, nMax, sganModAttackSkillStats, gcModAttackSkillStats, pwszText, &fWritten, fNewLines);
-	pwszText = (const Unicode *)D2LangStrGetStringByIndex(21885);
-	UIModsWriteCastLines(hList, pwszOut, nMax, sganModHitSkillStats, gcModHitSkillStats, pwszText, &fWritten, fNewLines);
-	pwszText = (const Unicode *)D2LangStrGetStringByIndex(21887);
-	UIModsWriteCastLines(hList, pwszOut, nMax, sganModStruckSkillStats, gcModStruckSkillStats, pwszText, &fWritten, fNewLines);
+	if (FogIsExpansion())
+	{
+		pwszText = (const Unicode *)D2LangStrGetStringByIndex(21886);
+		UIModsWriteCastLines(hList, pwszOut, nMax, sganModAttackSkillStats, gcModAttackSkillStats, pwszText, &fWritten, fNewLines);
+		pwszText = (const Unicode *)D2LangStrGetStringByIndex(21885);
+		UIModsWriteCastLines(hList, pwszOut, nMax, sganModHitSkillStats, gcModHitSkillStats, pwszText, &fWritten, fNewLines);
+		pwszText = (const Unicode *)D2LangStrGetStringByIndex(21887);
+		UIModsWriteCastLines(hList, pwszOut, nMax, sganModStruckSkillStats, gcModStruckSkillStats, pwszText, &fWritten, fNewLines);
+	}
 	UIModsWriteByTimeLines(hList, pwszOut, nMax, &fWritten, fNewLines);
 	if (hUnit->eType == UNIT_ITEM)
 	{
@@ -1146,7 +1158,7 @@ void __fastcall UIModsWriteSetItemLines(UNIT *ptUnit, UNIT *ptItem, WORD *pwszTe
 	if (D2CommonITEMSDataGetModType(ptItem) != 5)
 		return;
 	ptSetItemInfo = (SETITEMINFO *)D2CommonITEMSGetSetItemInfo((DWORD)ptItem);
-#line 1613
+#line 1625
 	D2ASSERT(ptSetItemInfo);
 	switch (ptSetItemInfo->add)
 	{
@@ -1314,7 +1326,7 @@ int __fastcall UIModsWriteRangeLine(MODRANGE *ptRange, int nStat, WORD *pwszText
 		Unicode::strcat(wszLine, wszNumber);
 		Unicode::strcat(wszLine, pwszPercent);
 		Unicode::strcat(wszLine, pwszSpace);
-		Unicode::strcat(wszLine, (const Unicode *)D2LangStrGetStringByIndex(10022));
+		Unicode::strcat(wszLine, (const Unicode *)D2LangStrGetStringByIndex(10023));
 		nResult = 1;
 		break;
 	}

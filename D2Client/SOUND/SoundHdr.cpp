@@ -2,7 +2,7 @@
 #include "../D2Client.h"
 #include "../DataTbls.h"
 #include "D2Macros.h"
-
+typedef int SoundHdrPad01; typedef int SoundHdrPad02; typedef int SoundHdrPad03; typedef int SoundHdrPad04; typedef int SoundHdrPad05; typedef int SoundHdrPad06; typedef int SoundHdrPad07; typedef int SoundHdrPad08; typedef int SoundHdrPad09; typedef int SoundHdrPad10; typedef int SoundHdrPad11; typedef int SoundHdrPad12; typedef int SoundHdrPad13; typedef int SoundHdrPad14; typedef int SoundHdrPad15; typedef int SoundHdrPad16; typedef int SoundHdrPad17; typedef int SoundHdrPad18; typedef int SoundHdrPad19; typedef int SoundHdrPad20; typedef int SoundHdrPad21; typedef int SoundHdrPad22; typedef int SoundHdrPad23; typedef int SoundHdrPad24; typedef int SoundHdrPad25; typedef int SoundHdrPad26; typedef int SoundHdrPad27; typedef int SoundHdrPad28; typedef int SoundHdrPad29; typedef int SoundHdrPad30; typedef int SoundHdrPad31; typedef int SoundHdrPad32; typedef int SoundHdrPad33; typedef int SoundHdrPad34; typedef int SoundHdrPad35; typedef int SoundHdrPad36; typedef int SoundHdrPad37; typedef int SoundHdrPad38; typedef int SoundHdrPad39; typedef int SoundHdrPad40;
 SOUNDHEADER *sgptSoundHeaderTable = 0;
 SOUNDENVIRON *sgptSoundEnvironTable = 0;
 static SOUNDHDRNODE *sgptSoundHdrLoaded = 0;
@@ -582,6 +582,12 @@ void __fastcall SoundHdrSetWaveBudget(DWORD dwBytes)
 	sgdwSoundHdrBudget = dwBytes;
 }
 
+#line 873
+void __fastcall SoundHdrNothing(void)
+{
+}
+
+#line 806
 void __fastcall SoundHdrWriteFilename(int eSound, char *szFilename)
 {
 	SOUNDHEADER *ptHeader;
@@ -605,8 +611,4 @@ void __fastcall SoundHdrMarkWaveUsed(int eSound)
 	SoundHdrGet(eSound)->dwLastUseTick = sgdwSoundHdrTick;
 	D2SoundUtilListRemove(&sgptSoundHdrLoaded, eSound);
 	(void)D2SoundUtilListAppend(&sgptSoundHdrLoaded, eSound);
-}
-
-void __fastcall SoundHdrNothing(void)
-{
 }

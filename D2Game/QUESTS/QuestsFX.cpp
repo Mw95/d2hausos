@@ -146,3 +146,14 @@ void __fastcall QuestsFXOnIzualDeath(GAME *ptGame  , UNIT *hUnit)
 {
 	QuestsFXAffectNear(ptGame, hUnit, 105, 1, 2, FALSE);
 }
+
+#line 11
+void __fastcall FriendlyAffectNear(GAME *ptGame, UNIT *hUnit)
+{
+	QuestsFXAffectNear(ptGame, hUnit, 35, 25, 125, FALSE);
+}
+
+#line 1037
+void __fastcall A5Q5MonsterSpawned(GAME *ptGame, UNIT *hUnit)
+{
+}

@@ -6,6 +6,7 @@
 #include "../GAME/Game.h"
 #include "../GAME/Level.h"
 #include "../GAME/SCmd.h"
+#include "../ITEMS/Items.h"
 #include "../PLAYER/Player.h"
 #include "../SKILLS/Skills.h"
 #include "../UNIT/Party.h"
@@ -178,7 +179,7 @@ void __fastcall A5Q6Init(QUEST *pQuest)
 	pQuest->ptNpcTables = sgtA5Q6Npcs;
 	pQuest->bCallbacksEnabled = 1;
 	pQuest->bState = 0;
-#line 804
+#line 808
 	pQuestRecord = (A5Q6RECORD *)D2ALLOCPOOL(pQuest->ptGame->pMemPool, sizeof(A5Q6RECORD));
 	pQuest->pQuestRecord = pQuestRecord;
 	pQuest->eFilter = 40;
@@ -339,6 +340,8 @@ void __fastcall A5Q6UnitKilled(QUEST *pQuest, QUESTPARAM *pqParam)
 	void *pRecord;
 	BYTE fCredit;
 	int i;
+	int nMin;
+	int nMax;
 
 	pQuestRecord = (A5Q6RECORD *)pQuest->pQuestRecord;
 	QuestsSetAll(pQuest->ptGame, 19);
@@ -365,8 +368,15 @@ void __fastcall A5Q6UnitKilled(QUEST *pQuest, QUESTPARAM *pqParam)
 			SUnitIterate(pqParam->ptGame, 0, pqParam->hEventUnit, A5Q6UnitEvent);
 			if (fCredit)
 			{
+				nMin = pQuest->ptGame->bDifficultyLevel * 6000 + 1500;
+				nMax = pQuest->ptGame->bDifficultyLevel * 6000 + 3000;
+				if (nMax >= 65535)
+					nMax = 65535;
 				for (i = 0; i < pQuestRecord->nCredited; i++)
+				{
 					QuestsDropItem(pQuest, pqParam, 95);
+					ITEMSDropGoldPiles(pQuest->ptGame, pqParam->hEventUnit, D2CommonSeedBetween(QuestsGetSeed(pQuest->ptGame), nMin, nMax));
+				}
 			}
 			GameFlushClients(pQuest->ptGame);
 		}
@@ -487,7 +497,7 @@ void __fastcall A5Q6ChangedLevel(QUEST *pQuest, QUESTPARAM *pqParam)
 				return;
 			if (D2CommonStepTestGridBit(pRecord, pQuest->eFilter, 1) == 1)
 				return;
-#line 621
+#line 625
 			QuestsSetState(pQuest, 3, D2_THIS_FILE, __LINE__);
 			if (pQuest->bStatus != 1)
 			{
@@ -728,4 +738,18 @@ BOOL __fastcall A5Q6SendZoo(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	A5Q6SendZooI(ptGame, hUnit);
 	return FALSE;
+}
+
+void __fastcall A5Q6SpawnMinion(GAME *ptGame, GAMEROOM *hRoom, UNIT *hMissile)
+{
+	GAMECOORD tCoord;
+	GAMEROOM *hSpotRoom;
+
+	hSpotRoom = NULL;
+	D2CommonUnitGetPosition(hMissile, &tCoord);
+	tCoord.dwX -= 5;
+	tCoord.dwY -= 5;
+	QuestsFindSpot(hRoom, &tCoord, 5, 1024, &hSpotRoom);
+	if (hSpotRoom)
+		MonsterSpawn(ptGame, hSpotRoom, (int)tCoord.dwX, (int)tCoord.dwY, 521, 1, 4, 66);
 }

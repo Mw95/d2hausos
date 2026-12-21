@@ -170,11 +170,6 @@ void __fastcall A2Q2PlayerDropped(QUEST *pQuest  , QUESTPARAM *pqParam )
 	pRecord->bMissingReported = 1;
 }
 
-BOOL __fastcall A2Q3NoStaff(GAME *ptGame  , UNIT *hUnit )
-{
-	return !ITEMSFindByType(hUnit, A2Q2_CODE_STAFF);
-}
-
 #line 238
 
 #line 178
@@ -323,10 +318,7 @@ BOOL __fastcall A2Q2CountBox(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-void __fastcall A2Q3Nothing(GAME *ptGame  , UNIT *hUnit )
-{
-}
-
+#line 328
 void __fastcall A2Q3PartyCredit(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecord;
@@ -534,6 +526,7 @@ void __fastcall A2Q3PlayerDone(QUEST *pQuest  , QUESTPARAM *pqParam )
 	QuestsPlayersRemove(&((A2Q3RECORD *)pQuest->pQuestRecord)->tPlayers, pqParam->hPlayer->dwId);
 }
 
+#line 240
 void __fastcall A2Q3Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	GAME *ptGame;
@@ -569,10 +562,6 @@ void __fastcall A2Q3Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 	QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, nTable);
 }
 #line 238
-void __fastcall A2Q5UnitAttached(GAME *ptGame  , QUEST *pQuest , UNIT *hUnit  )
-{
-}
-
 #line 274
 void __fastcall A2Q3ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
@@ -627,6 +616,7 @@ BYTE __fastcall A2Q3Timer(GAME *ptGame  , QUEST *pQuest )
 	return TRUE;
 }
 
+#line 646
 BYTE __fastcall A2Q3Sequence(QUEST *pQuestInfo  )
 {
 	QUEST *pNextQuest;

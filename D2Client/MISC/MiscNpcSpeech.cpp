@@ -1043,12 +1043,14 @@ DWORD __fastcall NpcFindSpeechSound(WORD wKey)
 	return 0;
 }
 
-DWORD __cdecl NpcIsSpeechAudioOn(void)
-{
-	return sgfNpcSpeechAudio;
-}
-
+#line 1051
 void __fastcall NpcSetSpeechAudio(DWORD dwValue)
 {
 	sgfNpcSpeechAudio = dwValue;
+}
+
+#line 1046
+DWORD __cdecl NpcIsSpeechAudioOn(void)
+{
+	return sgfNpcSpeechAudio;
 }

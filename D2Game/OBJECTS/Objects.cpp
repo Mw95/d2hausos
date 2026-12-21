@@ -83,9 +83,6 @@ void __fastcall ObjectInitOpened(OBJINIT *ptInit);
 void __fastcall ObjectInitOperating(OBJINIT *ptInit);
 void __fastcall ObjectInitOperatingRandom(OBJINIT *ptInit);
 void __fastcall ObjectInitTownLevel(OBJINIT *ptInit);
-void __fastcall ObjectInitGuildA(OBJINIT *ptInit);
-void __fastcall ObjectInitGuildB(OBJINIT *ptInit);
-void __fastcall ObjectInitGuildC(OBJINIT *ptInit);
 void __fastcall ObjectInitTrappedSoul(OBJINIT *ptInit);
 void __fastcall ObjectInitSpawnGroup(OBJINIT *ptInit);
 UNIT *__fastcall ObjectPopulateCluster(GAME *ptGame, GAMEROOM *hRoom, BYTE bDensity, int nClass, WORD wChance);
@@ -142,12 +139,12 @@ static PTOBJECTINIT sgInitTable[NUM_INIT_FUNCTIONS] =
 	(PTOBJECTINIT)A2Q3Nothing,
 	(PTOBJECTINIT)A2Q3Nothing,
 	ObjectInitOperatingRandom,
-	ObjectInitGuildA,
-	ObjectInitGuildB,
+	NULL,
+	NULL,
 	A2Q6InitRecordedObject,
 	A2Q6InitTyraelDoor,
 	A3Q3InitGidbinnAltar,
-	ObjectInitGuildC,
+	NULL,
 	A3Q2InitSewerStairs,
 	A3Q2InitSewerLever,
 	A3Q7InitDarkWandererStart,
@@ -793,47 +790,6 @@ void __fastcall ObjectInitTownLevel(OBJINIT *ptInit)
 	}
 }
 
-void __fastcall ObjectInitGuildA(OBJINIT *ptInit)
-{
-	void *ptGuild;
-	BOOL fNone;
-
-	ptGuild = GuildsGetData(ptInit->ptGame);
-	if (ptGuild)
-	{
-		fNone = (int)D2CommonGuildsGetVaultUnitId(ptGuild) == -1;
-		ptInit->hObject->ptInventory = (void *)D2CommonGuildsGetVaultInventory(ptGuild);
-		D2CommonGuildsSetVaultUnitId(ptGuild, ptInit->hObject->dwId);
-		if (fNone)
-			GuildsLoadVaultItems(ptInit->ptGame, ptInit->hObject);
-	}
-}
-
-void __fastcall ObjectInitGuildB(OBJINIT *ptInit)
-{
-	void *ptGuild;
-	BOOL fNone;
-
-	ptGuild = GuildsGetData(ptInit->ptGame);
-	if (ptGuild)
-	{
-		fNone = (int)D2CommonGuildsGetVaultUnitId(ptGuild) == -1;
-		ptInit->hObject->ptInventory = (void *)D2CommonGuildsGetTrophyCaseInventory(ptGuild);
-		D2CommonGuildsSetTrophyCaseUnitId(ptGuild, ptInit->hObject->dwId);
-		if (fNone)
-			GuildsLoadTrophyCaseItems(ptInit->ptGame, ptInit->hObject);
-	}
-}
-
-void __fastcall ObjectInitGuildC(OBJINIT *ptInit)
-{
-	void *ptGuild;
-
-	ptGuild = GuildsGetData(ptInit->ptGame);
-	if (ptGuild)
-		D2CommonGuildsSetMessageBoardUnitId(ptGuild, ptInit->hObject->dwId);
-}
-
 void __fastcall ObjectInitTrappedSoul(OBJINIT *ptInit)
 {
 	if (ptInit->hObject->dwMode == 2 || ptInit->hObject->dwMode == 1)
@@ -1024,7 +980,7 @@ UNIT *__fastcall ObjectPopulateCluster(GAME *ptGame, GAMEROOM *hRoom, BYTE bDens
 		tSpot.nY = OBJ_RAND(ptSeed, nSpan) + atRect[0].nY;
 		if (ObjectSpawnClearI(hRoom, ptTxt->SizeY, &tSpot, ptTxt->SizeX, atRect))
 		{
-#line 1821
+#line 1814
 			D2ASSERT(hRoom);
 			SUnitCreate(UNIT_OBJECT, nSpawn, tSpot.nX, tSpot.nY, ptGame, hRoom, 1, 0, 0);
 			nGroup = 1;
@@ -1090,7 +1046,7 @@ static void ObjectSpawnExtra(GAME *ptGame, UNIT *hObject)
 	if (D2CommonSeedRand(ObjectRgnGetSeed(ptGame, hRoom), 100) > 70)
 	{
 		D2CommonUnitGetPosition(hObject, &tPos);
-#line 1955
+#line 1948
 		D2ASSERT(hRoom);
 		SUnitCreate(UNIT_OBJECT, 103, tPos.nX, tPos.nY, ptGame, hRoom, 1, 0, 0);
 	}
@@ -1138,7 +1094,7 @@ UNIT *__fastcall ObjectPopulateCorpses(GAME *ptGame, GAMEROOM *hRoom, BYTE bDens
 		if (ObjectSpawnClearI(hRoom, nSizeY, &tPoint, nSizeX, atRect))
 		{
 			UnitIDType = D2CommonSeedRand(ptSeed, 2) + 57;
-#line 2022
+#line 2015
 			D2ASSERT(UnitIDType <= OBJECTCLASS_ROGUESTAKEDCORPSE2);
 			D2ASSERT(hRoom);
 			hResult = SUnitCreate(UNIT_OBJECT, UnitIDType, tPoint.nX, tPoint.nY, ptGame, hRoom, 1, 0, 0);
@@ -1160,7 +1116,7 @@ UNIT *__fastcall ObjectPopulateScatter(GAME *ptGame, GAMEROOM *hRoom, BYTE bDens
 	int nCount;
 	UNIT *hObject;
 
-#line 2157
+#line 2150
 	D2ASSERT(bDensity <= 128);
 	ptTxt = (MISSOBJECTSTXT *)D2CommonObjTblsGetObject(nClass);
 	nSizeX = ptTxt->SizeX;
@@ -1208,7 +1164,7 @@ UNIT *__fastcall ObjectPlaceInRoom(GAME *ptGame, int nClass, int nSizeX, int nSi
 	}
 	if (i >= 5)
 		return NULL;
-#line 1367
+#line 1360
 	D2ASSERT(hRoom);
 	return SUnitCreate(UNIT_OBJECT, nClass, nX, nY, ptGame, hRoom, 1, 0, 0);
 }
@@ -1222,7 +1178,7 @@ UNIT *__fastcall ObjectPopulateOne(GAME *ptGame, GAMEROOM *hRoom, BYTE bDensity,
 	int nCount;
 	UNIT *hObject;
 
-#line 2204
+#line 2197
 	D2ASSERT(bDensity <= 128);
 	ptTxt = (MISSOBJECTSTXT *)D2CommonObjTblsGetObject(nClass);
 	nSizeX = ptTxt->SizeX;
@@ -1279,7 +1235,7 @@ static BOOL ObjectFindSpot(GAME *ptGame, GAMEROOM *hRoom, int nLevelId, int nSiz
 		nY = OBJ_RAND(ptSeed, nRange) + atRect[0].nY;
 		if (!nX || !nY || (nX & 65535) < atRect[0].nX + 1 || (nY & 65535) < atRect[0].nY + 1 || (nX & 65535) >= atRect[0].nX + atRect[0].nWidth - 1 || (nY & 65535) >= atRect[0].nY + atRect[0].nHeight - 1)
 			continue;
-#line 1425
+#line 1418
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptFilter), "ptFilter");
 		if (!D2CommonCollisnTestArea(hRoom, nX, nY, nSizeX + 6, nSizeY + 6, 16145) && ptFilter(ptGame, nLevelId, nX, nY))
 			break;
@@ -1307,7 +1263,7 @@ UNIT *__fastcall ObjectPopulateFiltered(GAME *ptGame, GAMEROOM *hRoom, BYTE bDen
 	nLevelId = (int)D2CommonDungeonRoomGetLevelIdChecked(hRoom);
 	if (ObjectRgnSpotsFull(ptGame, nLevelId))
 		return NULL;
-#line 2265
+#line 2258
 	D2ASSERT(bDensity <= 128);
 	ptTxt = (MISSOBJECTSTXT *)D2CommonObjTblsGetObject(nClass);
 	nSizeX = ptTxt->SizeX;
@@ -1326,7 +1282,7 @@ UNIT *__fastcall ObjectPopulateFiltered(GAME *ptGame, GAMEROOM *hRoom, BYTE bDen
 			hObject = NULL;
 			continue;
 		}
-#line 1436
+#line 1429
 		D2ASSERT(hRoom);
 		hObject = SUnitCreate(UNIT_OBJECT, nClass, tSpot.nX, tSpot.nY, ptGame, hRoom, 1, 0, 0);
 		if (hObject)
@@ -1381,7 +1337,7 @@ __inline BOOL ObjectFindOrientedSpot(GAME *ptGame, GAMEROOM *hRoom, int nLevelId
 		}
 		if (!nX || !nY || (nX & 65535) < atRect[0].nX + 1 || (nY & 65535) < atRect[0].nY + 1 || (nX & 65535) >= atRect[0].nX + atRect[0].nWidth - 1 || (nY & 65535) >= atRect[0].nY + atRect[0].nHeight - 1)
 			continue;
-#line 1597
+#line 1590
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptFilter), "ptFilter");
 		if (!D2CommonCollisnTestArea(hRoom, nX, nY, nSizeX + 6, nSizeY + 6, 16145) && ptFilter(ptGame, nLevelId, nX, nY))
 			break;
@@ -1431,7 +1387,7 @@ UNIT *__fastcall ObjectPopulateOriented(GAME *ptGame, GAMEROOM *hRoom, BYTE bDen
 	{
 		if (!ObjectFindOrientedSpot(ptGame, hRoom, nLevelId, ptTxt->Orientation, nSizeX, nSizeY, ObjectRgnIsOrientedSpotFar, &tSpot))
 			continue;
-#line 1622
+#line 1615
 		D2ASSERT(hRoom);
 		hObject = SUnitCreate(UNIT_OBJECT, nClass, tSpot.nX, tSpot.nY, ptGame, hRoom, 1, 0, 0);
 		if (!hObject)
@@ -1483,7 +1439,7 @@ UNIT *__fastcall ObjectPopulateStacks(GAME *ptGame, GAMEROOM *hRoom, BYTE bDensi
 	int nDir;
 
 	ptTxt = (MISSOBJECTSTXT *)D2CommonObjTblsGetObject(7);
-#line 2398
+#line 2391
 	D2ASSERT(bDensity <= 128);
 	nCreated = 0;
 	ptSeed = ObjectRgnGetSeed(ptGame, hRoom);
@@ -1503,7 +1459,7 @@ UNIT *__fastcall ObjectPopulateStacks(GAME *ptGame, GAMEROOM *hRoom, BYTE bDensi
 		tSpot.nY = OBJ_RAND(ptSeed, atRect[0].nHeight) + atRect[0].nY;
 		if (ObjectSpawnClearSmallI(hRoom, ptTxt->SizeX, ptTxt->SizeY, &tSpot, atRect))
 		{
-#line 2454
+#line 2447
 			D2ASSERT(hRoom);
 			hNew = SUnitCreate(UNIT_OBJECT, nSpawn, tSpot.nX, tSpot.nY, ptGame, hRoom, 1, 0, 0);
 			nGroup = 1;
@@ -1562,7 +1518,7 @@ UNIT *__fastcall ObjectPopulateGrouped(GAME *ptGame, GAMEROOM *hRoom, BYTE bDens
 	int nDir;
 
 	ptTxt = (MISSOBJECTSTXT *)D2CommonObjTblsGetObject(nClass);
-#line 2528
+#line 2521
 	D2ASSERT(bDensity <= 128);
 	ptSeed = ObjectRgnGetSeed(ptGame, hRoom);
 	if (D2CommonSeedRand(ptSeed, 100) > wChance)
@@ -1585,7 +1541,7 @@ UNIT *__fastcall ObjectPopulateGrouped(GAME *ptGame, GAMEROOM *hRoom, BYTE bDens
 		{
 			if (nSpawn != 46)
 				nSpawn = sganCluster04[OBJ_RAND(ptSeed, sgnCluster04)];
-#line 2575
+#line 2568
 			D2ASSERT(hRoom);
 			SUnitCreate(UNIT_OBJECT, nSpawn, tSpot.nX, tSpot.nY, ptGame, hRoom, 1, 0, 0);
 			nGroup = 1;
@@ -1623,7 +1579,7 @@ UNIT *__fastcall ObjectPopulateGrouped(GAME *ptGame, GAMEROOM *hRoom, BYTE bDens
 	return hResult;
 }
 
-#line 2617
+#line 2610
 static OBJTHEME sgatThemes[7] =
 {
 	{ FALSE, NULL },
@@ -1672,7 +1628,7 @@ BOOL __fastcall ObjectThemeFill(GAME *ptGame, GAMEROOM *hRoom, GAMERECT *ptRect)
 				nSpawn = 11;
 			if (ObjectSpawnClearAtI(hRoom, ptTxt->SizeX, ptTxt->SizeY, dwX, dwY, ptRect))
 			{
-#line 2705
+#line 2698
 				D2ASSERT(hRoom);
 				SUnitCreate(UNIT_OBJECT, nSpawn, (int)dwX, (int)dwY, ptGame, hRoom, 1, 0, 0);
 				if (++nCreated >= 32)
@@ -1761,7 +1717,7 @@ void __fastcall ObjectThemeRow(GAME *ptGame, GAMEROOM *hRoom, GAMERECT *ptRect, 
 		{
 			if (ObjectSpawnClearXYI(hRoom, ptTxt->SizeY, nX, nY, ptTxt->SizeX, ptRect))
 			{
-#line 2843
+#line 2836
 				D2ASSERT(hRoom);
 				SUnitCreate(UNIT_OBJECT, sganRowClasses[nBase], nX, nY, ptGame, hRoom, 1, 0, 0);
 			}
@@ -1777,7 +1733,7 @@ void __fastcall ObjectThemeRow(GAME *ptGame, GAMEROOM *hRoom, GAMERECT *ptRect, 
 		{
 			if (ObjectSpawnClearXYI(hRoom, ptTxt->SizeY, nX, nY, ptTxt->SizeX, ptRect))
 			{
-#line 2862
+#line 2855
 				D2ASSERT(hRoom);
 				SUnitCreate(UNIT_OBJECT, sganRowClasses[nBase + nOdd], nX, nY, ptGame, hRoom, 1, 0, 0);
 			}
@@ -1804,7 +1760,7 @@ static BOOL ObjectCountRoom(GAME *ptGame, GAMEROOM *hRoom, OBJRGNLEVEL **pptRgn)
 		return FALSE;
 	if (D2CommonDungeonRoomGetOutdoorFlag(hRoom))
 		return FALSE;
-#line 2986
+#line 2979
 	D2ASSERT(eLevelId < NUM_LEVEL_IDS);
 	if (D2CommonDungeonRoomIsTown(hRoom))
 		return FALSE;
@@ -1838,7 +1794,7 @@ void __fastcall ObjectPopulateRoom(GAME *ptGame, GAMEROOM *hRoom)
 	MISSOBJECTSTXT *ptObjectType;
 
 	ptLevelData = (MISSLEVELDATA *)D2CommonLvlTblsGetLevelData(D2CommonDungeonRoomGetLevelId(hRoom));
-#line 3062
+#line 3055
 	D2ASSERT(ptLevelData != NULL);
 	if (!ObjectCountRoom(ptGame, hRoom, &ptRgn))
 		return;
@@ -1895,13 +1851,13 @@ void __fastcall ObjectPopulateRoom(GAME *ptGame, GAMEROOM *hRoom)
 			ptObjectType = (MISSOBJECTSTXT *)D2CommonObjTblsGetObject(nObjClass);
 			if (nRoll >= nSum || ptObjectType->Gore > sgbMaxGore)
 				continue;
-#line 3141
+#line 3134
 			D2ASSERT(ptObjectType->bPopulateFunction < sizeof(sgPopulateTable)/sizeof(PTOBJECTADDTOGAME));
 			if (sgPopulateTable[ptObjectType->bPopulateFunction])
 			{
-#line 3144
+#line 3137
 				D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgPopulateTable[ptObjectType->bPopulateFunction]), "sgPopulateTable[ptObjectType->bPopulateFunction]");
-#line 3145
+#line 3138
 				D2ASSERT(ptObjectGroup->bDensity[ObjIdx] < 128);
 				sgPopulateTable[ptObjectType->bPopulateFunction](ptGame, hRoom, ptObjectGroup->bDensity[ObjIdx], nObjClass, 100);
 			}

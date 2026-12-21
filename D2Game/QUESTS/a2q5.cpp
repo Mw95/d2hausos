@@ -315,6 +315,12 @@ BYTE __fastcall A2Q5Timer(GAME *ptGame  , QUEST *pQuest )
 	return TRUE;
 }
 
+#line 324
+void __fastcall A2Q3Nothing(GAME *ptGame  , UNIT *hUnit )
+{
+}
+
+#line 323
 BOOL __fastcall A2Q5KilledEvent(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecordX;

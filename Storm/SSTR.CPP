@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "D:\\D2\\3rdParty\\STORM\\SOURCE\\SSTR.CPP"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\3rdParty\\STORM\\SOURCE\\SSTR.CPP"
 #include "Storm.h"
 
 typedef double STRPOWERS[200];

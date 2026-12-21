@@ -366,6 +366,12 @@ void __fastcall HelpFreePictures(void)
 	}
 }
 
+#line 444
+void __stdcall HelpOnChar(_PARAMS *ptMsg)
+{
+}
+
+#line 372
 void __stdcall HelpOnLButtonDown(_PARAMS *ptMsg)
 {
 	int nX = HelpMsgX(ptMsg);
@@ -438,10 +444,7 @@ void __stdcall HelpOnKeyClose(_PARAMS *ptMsg)
 	HelpCloseMenu();
 }
 
-void __stdcall HelpOnChar(_PARAMS *ptMsg)
-{
-}
-
+#line 448
 void __fastcall HelpCloseMenu(void)
 {
 	if (sgfHelpMenuWasOpen)

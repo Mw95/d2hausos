@@ -20,7 +20,6 @@ static void __fastcall PlrSkillsOnStateStart(UNIT *ptUnit, DWORD dwValue, DWORD 
 static void __fastcall PlrSkillsOnStateStartCopy(UNIT *ptUnit, DWORD dwValue, DWORD dwValue2, DWORD nState);
 static void __fastcall PlrSkillsOnStateEndCopy(UNIT *ptUnit, DWORD nState);
 static void __fastcall PlrSkillsOnStateEndNest(UNIT *ptUnit, DWORD nState);
-static void __fastcall PlrSkillsOnStateStartThunder(UNIT *ptUnit, DWORD dwValue, DWORD dwValue2, DWORD nState);
 static void __fastcall PlrSkillsOnStateEndThirds(UNIT *ptUnit, DWORD nState);
 static void __fastcall PlrSkillsOnStateStartThirds(UNIT *ptUnit, DWORD dwValue, DWORD dwValue2, DWORD nState);
 static void __fastcall PlrSkillsRemoveOverlay(UNIT *ptUnit, int nOverlay);
@@ -121,7 +120,7 @@ static const PLRSTATE sgatPlrState[NUM_PLRSTATES] =
 		{ 19, 20, -1, -1, PlrSkillsOnStateStartNoIronGolem, PlrSkillsOnStateEnd, 0, 2372 },
 		{ 23, 24, -1, 171, PlrSkillsOnStateStart, PlrSkillsOnStateEnd, 0, 2356 },
 		{ -1, 97, 98, -1, PlrSkillsOnStateStart, PlrSkillsOnStateEnd, 0, 0 },
-		{ -1, -1, -1, -1, PlrSkillsOnStateStartThunder, NULL, 0, 0 },
+		{ -1, -1, -1, -1, NULL, NULL, 0, 0 },
 		{ 99, 100, -1, 119, PlrSkillsOnStateStart, PlrSkillsOnStateEnd, 0, 2353 },
 		{ 101, 102, -1, 11, PlrSkillsOnStateStart, PlrSkillsOnStateEnd, 0, 2371 },
 		{ 103, 104, -1, 25, PlrSkillsOnStateStart, PlrSkillsOnStateEnd, 0, 2355 },
@@ -177,7 +176,7 @@ static const PLRSTATE sgatPlrState[NUM_PLRSTATES] =
 		{ -1, -1, -1, -1, NULL, NULL, 0, 0 },
 		{ 166, -1, 165, -1, PlrSkillsOnStateStartLookA, PlrSkillsOnStateEndLookA, 0, 0 },
 		{ -1, 163, -1, 169, PlrSkillsOnStateStart, PlrSkillsOnStateEnd, 0, 0 },
-		{ 161, 162, -1, 31, PlrSkillsOnStateStart, PlrSkillsOnStateEnd, 0, 0 },
+		{ 161, 162, -1, -1, PlrSkillsOnStateStart, PlrSkillsOnStateEnd, 0, 0 },
 		{ -1, -1, -1, -1, PlrSkillsOnStateStartMonster, PlrSkillsOnStateEndWithLight, 73, 0 },
 		{ -1, -1, -1, -1, PlrSkillsOnStateStartItemBonus, PlrSkillsOnStateEndItemBonus, 0, 0 },
 		{ -1, -1, -1, -1, PlrSkillsOnStateStartTwoValues, PlrSkillsOnStateEndEmpty, 0, 0 },
@@ -296,44 +295,7 @@ void __fastcall PlrSkillsOnDrawBeforePlayer(UNIT *ptUnit, DWORD dwLight)
 	}
 }
 
-void __fastcall PlrSkillsOnDrawBeforeMonster(UNIT *ptUnit, DWORD dwLight)
-{
-	DWORD hSkill;
-
-	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
-	if (!hSkill || !PlrSkillsTestInSequence(ptUnit))
-		return;
-	switch (D2CommonSkillsGetNodeType(hSkill))
-	{
-	case 107:
-		if (D2CommonSkillsGetNodeFlags(hSkill) & 1)
-			SkillsPalDrawChargeTrail(ptUnit, dwLight, 1);
-		break;
-	case 151:
-		SkillsBarDrawWhirlingUnit(ptUnit, dwLight, 1);
-		break;
-	}
-}
-
-void __fastcall PlrSkillsOnDrawAfterPlayer(UNIT *ptUnit, DWORD dwLight)
-{
-	DWORD hSkill;
-
-	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
-	if (!hSkill || !PlrSkillsTestInSequence(ptUnit))
-		return;
-	switch (D2CommonSkillsGetNodeType(hSkill))
-	{
-	case 107:
-		if (D2CommonSkillsGetNodeFlags(hSkill) & 1)
-			SkillsPalDrawChargeTrail(ptUnit, dwLight, 0);
-		break;
-	case 151:
-		SkillsBarDrawWhirlingUnit(ptUnit, dwLight, 0);
-		break;
-	}
-}
-
+#line 339
 void __fastcall PlrSkillsOnDrawAfterMonster(UNIT *ptUnit, DWORD dwLight)
 {
 	DWORD hSkill;
@@ -353,6 +315,27 @@ void __fastcall PlrSkillsOnDrawAfterMonster(UNIT *ptUnit, DWORD dwLight)
 	}
 }
 
+#line 320
+void __fastcall PlrSkillsOnDrawAfterPlayer(UNIT *ptUnit, DWORD dwLight)
+{
+	DWORD hSkill;
+
+	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
+	if (!hSkill || !PlrSkillsTestInSequence(ptUnit))
+		return;
+	switch (D2CommonSkillsGetNodeType(hSkill))
+	{
+	case 107:
+		if (D2CommonSkillsGetNodeFlags(hSkill) & 1)
+			SkillsPalDrawChargeTrail(ptUnit, dwLight, 0);
+		break;
+	case 151:
+		SkillsBarDrawWhirlingUnit(ptUnit, dwLight, 0);
+		break;
+	}
+}
+
+#line 358
 static void __fastcall PlrSkillsOnStateStartNoVelocity(UNIT *ptUnit, DWORD dwValue, DWORD dwValue2, DWORD nState)
 {
 	DWORD hList;
@@ -454,7 +437,7 @@ static void __fastcall PlrSkillsOnStateStartWerewolf(UNIT *ptUnit, DWORD dwValue
 	BOOL fSequence;
 	int i;
 
-#line 276
+#line 278
 	D2ASSERT(nWolfLevel >= 0 && nWolfLevel <= MAX_SKILL_BASE_LEVEL);
 	D2ASSERT(nLycLevel >= 0 && nLycLevel <= MAX_SKILL_BASE_LEVEL);
 	D2ASSERT(nWolfBonus >= 0 && nWolfBonus <= MAX_SKILL_LEVEL - MAX_SKILL_BASE_LEVEL);
@@ -467,11 +450,12 @@ static void __fastcall PlrSkillsOnStateStartWerewolf(UNIT *ptUnit, DWORD dwValue
 		D2CommonSkillsSetSkillBonus(ptUnit, SKILL_LYCANTHROPY, nLycBonus);
 	}
 	hList = D2CommonStatsAllocList(0, 0, 0, ptUnit->eType, ptUnit->dwId);
-#line 293
+#line 295
 	D2ASSERT(hList);
 	D2CommonSkillsSetWolfForm(ptUnit, hList, D2CommonSkillsCalcNodeLevel(ptUnit, D2CommonSkillsFindByKey(ptUnit, SKILL_WEREWOLF), 1));
 	fSequence = ptUnit->dwMode == 10;
 	PlrSkillsNewLook(ptUnit);
+	SoundInstCreateOrReuse(2346, ptUnit, 0, 0, 0);
 	if (fSequence)
 	{
 		for (i = 0; i < 7; i++)
@@ -486,6 +470,7 @@ static void __fastcall PlrSkillsOnStateStartWerewolf(UNIT *ptUnit, DWORD dwValue
 static void __fastcall PlrSkillsOnStateEndWerewolf(UNIT *ptUnit, DWORD nState)
 {
 	D2CommonSkillsEndWolfForm(ptUnit);
+	SoundInstCreateOrReuse(2346, ptUnit, 0, 0, 0);
 	PlrSkillsNewLook(ptUnit);
 }
 
@@ -500,7 +485,7 @@ static void __fastcall PlrSkillsOnStateStartWerebear(UNIT *ptUnit, DWORD dwValue
 	BOOL fSequence;
 	int i;
 
-#line 329
+#line 333
 	D2ASSERT(nBearLevel >= 0 && nBearLevel <= MAX_SKILL_BASE_LEVEL);
 	D2ASSERT(nLycLevel >= 0 && nLycLevel <= MAX_SKILL_BASE_LEVEL);
 	D2ASSERT(nBearBonus >= 0 && nBearBonus <= MAX_SKILL_LEVEL - MAX_SKILL_BASE_LEVEL);
@@ -513,11 +498,12 @@ static void __fastcall PlrSkillsOnStateStartWerebear(UNIT *ptUnit, DWORD dwValue
 		D2CommonSkillsSetSkillBonus(ptUnit, SKILL_LYCANTHROPY, nLycBonus);
 	}
 	hList = D2CommonStatsAllocList(0, 0, 0, ptUnit->eType, ptUnit->dwId);
-#line 346
+#line 350
 	D2ASSERT(hList);
 	D2CommonSkillsSetBearForm(ptUnit, hList, D2CommonSkillsCalcNodeLevel(ptUnit, D2CommonSkillsFindByKey(ptUnit, SKILL_WEREBEAR), 1));
 	fSequence = ptUnit->dwMode == 10;
 	PlrSkillsNewLook(ptUnit);
+	SoundInstCreateOrReuse(2346, ptUnit, 0, 0, 0);
 	if (fSequence)
 	{
 		for (i = 0; i < 7; i++)
@@ -532,6 +518,7 @@ static void __fastcall PlrSkillsOnStateStartWerebear(UNIT *ptUnit, DWORD dwValue
 static void __fastcall PlrSkillsOnStateEndWerebear(UNIT *ptUnit, DWORD nState)
 {
 	D2CommonSkillsEndBearForm(ptUnit);
+	SoundInstCreateOrReuse(2346, ptUnit, 0, 0, 0);
 	PlrSkillsNewLook(ptUnit);
 }
 
@@ -575,7 +562,7 @@ static void __fastcall PlrSkillsOnStateStartChangeClass(UNIT *hUnit, DWORD dwVal
 	DWORD dwNewMode;
 	void *ptPath;
 
-#line 691
+#line 697
 	D2ASSERT(UnitGetType (hUnit) == UNIT_MONSTER);
 	switch (D2CommonMonsterUnitGetTypeLocalIndex(hUnit))
 	{
@@ -656,7 +643,7 @@ static int PlrSkillsFindChargeState(DWORD nState)
 		if (sgatPlrChargeStates[i].nState == nState)
 			return i;
 	}
-#line 835
+#line 841
 	D2WARN(0);
 	return 0;
 }
@@ -757,6 +744,12 @@ static void __fastcall PlrSkillsOnStateStartNotOwn(UNIT *ptUnit, DWORD dwValue, 
 		PlrSkillsOnStateStart(ptUnit, dwValue, dwValue2, nState);
 }
 
+#line 1595
+static void __fastcall PlrSkillsOnStateEndEmpty(UNIT *ptUnit, DWORD nState)
+{
+}
+
+#line 942
 static void __fastcall PlrSkillsOnStateEndNotOwn(UNIT *ptUnit, DWORD nState)
 {
 	if (ptUnit != UnitGetPlayer())
@@ -865,11 +858,16 @@ static void __fastcall PlrSkillsOnStateStart(UNIT *ptUnit, DWORD dwValue, DWORD 
 		D2CommonStatsListSetValueA(hList, 36, dwValue2);
 		break;
 	case 61:
-		D2CommonStatsListSetValueA(hList, 39, dwValue);
-		D2CommonStatsListSetValueA(hList, 43, dwValue);
-		D2CommonStatsListSetValueA(hList, 41, dwValue);
-		D2CommonStatsListSetValueA(hList, 45, dwValue);
-		D2CommonStatsListSetValueA(hList, 37, dwValue);
+		if (D2CommonStatsUnitGetValue(ptUnit, 39) < 100)
+			D2CommonStatsListSetValueA(hList, 39, dwValue);
+		if (D2CommonStatsUnitGetValue(ptUnit, 41) < 100)
+			D2CommonStatsListSetValueA(hList, 41, dwValue);
+		if (D2CommonStatsUnitGetValue(ptUnit, 43) < 100)
+			D2CommonStatsListSetValueA(hList, 43, dwValue);
+		if (D2CommonStatsUnitGetValue(ptUnit, 45) < 100)
+			D2CommonStatsListSetValueA(hList, 45, dwValue);
+		if (D2CommonStatsUnitGetValue(ptUnit, 37) < 100)
+			D2CommonStatsListSetValueA(hList, 37, dwValue);
 		break;
 	case 29:
 		if (ptUnit->eType != UNIT_PLAYER)
@@ -935,6 +933,11 @@ static void __fastcall PlrSkillsOnStateStart(UNIT *ptUnit, DWORD dwValue, DWORD 
 		break;
 	case 11:
 	case 44:
+		D2CommonStatsListSetValueA(hList, 67, dwValue);
+		D2CommonStatsListSetValueA(hList, 68, dwValue);
+		D2CommonStatsListSetValueA(hList, 69, dwValue);
+		D2CommonUnitUpdateAnimRate(ptUnit);
+		break;
 	case 141:
 		D2CommonStatsListSetValueA(hList, 67, dwValue);
 		D2CommonStatsListSetValueA(hList, 68, dwValue);
@@ -1010,35 +1013,6 @@ static void __fastcall PlrSkillsOnStateEndNest(UNIT *ptUnit, DWORD nState)
 		return;
 	hRoom = D2CommonDungeonFindRoomGame(D2CommonUnitGetPathRoom(ptUnit), nX, nY);
 	D2CommonCollisnClearPattern(hRoom, nX, nY, 1, 256);
-}
-
-static void __fastcall PlrSkillsOnStateStartThunder(UNIT *ptUnit, DWORD dwValue, DWORD dwValue2, DWORD nState)
-{
-	CMISSILEARGS tArgs;
-	UNIT *ptMissile;
-	int nX;
-	int nY;
-	DWORD dwRandom;
-	int i;
-
-	nX = D2CommonUnitGetX(ptUnit);
-	nY = D2CommonUnitGetY(ptUnit);
-	dwRandom = D2CommonSeedRand(&ptUnit->tSeed, 4) + 166;
-	for (i = 0; i < 22; i++)
-		((DWORD *)&tArgs)[i] = 0;
-	tArgs.dwFlags = 1;
-	tArgs.hSource = ptUnit;
-	tArgs.nX = nX;
-	tArgs.nY = nY;
-	tArgs.nLevel = 1;
-	tArgs.dwMissile = dwRandom;
-	ptMissile = MissileSpawnFromArgs(&tArgs);
-	if (ptMissile)
-	{
-		ParticleSetPlace(ptMissile, 0, 0, 280);
-		ParticleSetSpeed(ptMissile, 0, 0, (DWORD)-40, 1);
-	}
-	EnvStartLightning(0);
 }
 
 static void __fastcall PlrSkillsOnStateEndThirds(UNIT *ptUnit, DWORD nState)
@@ -1130,7 +1104,7 @@ static void __fastcall PlrSkillsCreateThirds(UNIT *ptUnit, int nValue, int nMax)
 	DWORD hList;
 
 	hList = D2CommonStatsAllocList(0, 8, 0, ptUnit->eType, ptUnit->dwId);
-#line 1456
+#line 1473
 	D2ASSERT(hList);
 	D2CommonStatsSetListState(hList, 14);
 	D2CommonStatsListSetValueB(hList, 132, nValue);
@@ -1206,12 +1180,33 @@ static void __fastcall PlrSkillsOnStateStartCyclone(UNIT *ptUnit, DWORD dwValue,
 	PlrSkillsCreateCyclone(ptUnit, nValue, nMax);
 }
 
+#line 301
+void __fastcall PlrSkillsOnDrawBeforeMonster(UNIT *ptUnit, DWORD dwLight)
+{
+	DWORD hSkill;
+
+	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
+	if (!hSkill || !PlrSkillsTestInSequence(ptUnit))
+		return;
+	switch (D2CommonSkillsGetNodeType(hSkill))
+	{
+	case 107:
+		if (D2CommonSkillsGetNodeFlags(hSkill) & 1)
+			SkillsPalDrawChargeTrail(ptUnit, dwLight, 1);
+		break;
+	case 151:
+		SkillsBarDrawWhirlingUnit(ptUnit, dwLight, 1);
+		break;
+	}
+}
+
+#line 1549
 static void __fastcall PlrSkillsCreateCyclone(UNIT *ptUnit, int nValue, int nMax)
 {
 	DWORD hList;
 
 	hList = D2CommonStatsAllocList(0, 8, 0, ptUnit->eType, ptUnit->dwId);
-#line 1536
+#line 1553
 	D2ASSERT(hList);
 	D2CommonStatsSetListState(hList, 151);
 	D2CommonStatsListSetValueB(hList, 132, nValue);
@@ -1254,10 +1249,7 @@ static void __fastcall PlrSkillsOnStateStartTwoValues(UNIT *ptUnit, DWORD dwValu
 		D2CommonUnitSetLinkedUnitIds(ptUnit, dwValue, dwValue2);
 }
 
-static void __fastcall PlrSkillsOnStateEndEmpty(UNIT *ptUnit, DWORD nState)
-{
-}
-
+#line 1599
 static void __fastcall PlrSkillsOnStateStartLookA(UNIT *ptUnit, DWORD dwValue, DWORD dwValue2, DWORD nState)
 {
 	PlrSkillsNewLook(ptUnit);
@@ -1283,11 +1275,11 @@ static void __fastcall PlrSkillsSetChargeOverlays(UNIT *ptUnit, int nCharges, in
 	int i;
 
 	nMaxCharges = D2CommonSkillsCalcMaulValue(nLevel);
-#line 1784
+#line 1801
 	D2ASSERT(SkillGetSkillParam1 (SKILL_MAUL));
 	D2ASSERT(nCharges <= nMaxCharges);
 	nOverlay = (nCharges - 1) * 5 / nMaxCharges;
-#line 1789
+#line 1806
 	D2ASSERT(nOverlay >= 0 && nOverlay <= 4);
 	for (i = 0; i < 5; i++)
 	{
@@ -1359,7 +1351,7 @@ static void __fastcall PlrSkillsOnStateStartLife(UNIT *ptUnit, DWORD dwValue, DW
 		return;
 	PlrSkillsOnStateEndFreeList(ptUnit, 149);
 	hList = D2CommonStatsAllocList(0, 0, 0, ptUnit->eType, ptUnit->dwId);
-#line 1920
+#line 1937
 	D2ASSERT(hList);
 	D2CommonSkillsSetLifeState(ptUnit, hList, dwValue);
 	PlrSkillsOnStateStart(ptUnit, 0, 0, 149);
@@ -1401,7 +1393,7 @@ static BOOL PlrSkillsTestState(const DWORD *pcdwStates, int nState)
 {
 	int nFlagBlock = nState / 32;
 
-#line 1997
+#line 2014
 	D2ASSERT(nFlagBlock < UNIT_STATE_BLOCKS);
 	return pcdwStates[nFlagBlock] & (1u << (nState % 32));
 }
@@ -1418,7 +1410,7 @@ static void __fastcall PlrSkillsOnStateStartMonster(UNIT *hUnit, DWORD dwValue, 
 {
 	DWORD hList;
 
-#line 2076
+#line 2093
 	D2ASSERT(UnitGetType (hUnit) == UNIT_MONSTER);
 	UnitSndChangeMode(hUnit, 1);
 	if (nState != 2 || hUnit->eType != UNIT_MONSTER || hUnit->dwClassId < 422 || hUnit->dwClassId > 424)
@@ -1444,13 +1436,13 @@ void __fastcall PlrSkillsUpdateStatesFromServer(UNIT *ptUnit, BYTE *pbData)
 	BOOL fEnded;
 
 	pcdwCurrentStates = D2CommonStatsUnitGetPendingFlags(ptUnit);
-#line 2094
+#line 2111
 	D2ASSERT(pcdwCurrentStates);
 	for (nState = 0; nState < NUM_PLRSTATES; nState++)
 	{
 		nFlagBlock = nState / 32;
 		dwMask = 1u << (nState % 32);
-#line 1997
+#line 2014
 		D2ASSERT(nFlagBlock < UNIT_STATE_BLOCKS);
 		fEnded = FALSE;
 		if (pcdwCurrentStates[nFlagBlock] & dwMask)
@@ -1503,7 +1495,7 @@ static void __fastcall PlrSkillsOnStateStartAlignment(UNIT *ptUnit, DWORD dwValu
 		hList = D2CommonStatsAllocList(0, 0, 0, ptUnit->eType, ptUnit->dwId);
 		if (!hList)
 		{
-#line 2170
+#line 2187
 			D2WARN(hList);
 		}
 		else

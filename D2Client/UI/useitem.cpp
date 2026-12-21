@@ -3,7 +3,7 @@
 #include "../DataTbls.h"
 #include "../D2Macros.h"
 #include "D2Lang.imports.h"
-
+typedef int UseItemPad01; typedef int UseItemPad02; typedef int UseItemPad03; typedef int UseItemPad04; typedef int UseItemPad05; typedef int UseItemPad06; typedef int UseItemPad07; typedef int UseItemPad08; typedef int UseItemPad09; typedef int UseItemPad10; typedef int UseItemPad11; typedef int UseItemPad12; typedef int UseItemPad13; typedef int UseItemPad14; typedef int UseItemPad15; typedef int UseItemPad16; typedef int UseItemPad17; typedef int UseItemPad18; typedef int UseItemPad19; typedef int UseItemPad20; typedef int UseItemPad21; typedef int UseItemPad22; typedef int UseItemPad23; typedef int UseItemPad24;
 #pragma pack(push, 1)
 
 struct USEITEMBUTTON
@@ -346,6 +346,15 @@ void __stdcall UIUseItemOnKeyClose(_PARAMS *ptMsg)
 	SelectSetNoSelectRect(NULL);
 }
 
+#line 244
+void __stdcall UIUseItemOnChar(_PARAMS *ptMsg)
+{
+	ptMsg->dwHandled = 1;
+	ptMsg->dwResult = 0;
+	StormSMsgBreakHandlerChain(ptMsg);
+}
+
+#line 355
 void __fastcall UIUseItemDrawPanel(void)
 {
 	D2CELCONTEXT tCelContext;
@@ -464,7 +473,7 @@ void __fastcall UIUseItemDrawContents(void)
 			DWORD dwLines;
 			WORD wText;
 
-			wText = 10075;
+			wText = 10076;
 			if (UINPCMenuGetNpcClass() == 511)
 				wText = 22750;
 			else if (UINPCMenuGetNpcClass() == 512)
@@ -583,12 +592,6 @@ __inline void __fastcall UIUseItemToggleItem(UNIT *hItem)
 }
 
 #line 244
-void __stdcall UIUseItemOnChar(_PARAMS *ptMsg)
-{
-	ptMsg->dwHandled = 1;
-	ptMsg->dwResult = 0;
-	StormSMsgBreakHandlerChain(ptMsg);
-}
 
 #line 874
 void __fastcall UIUseItemOpenPanel(void)
@@ -628,13 +631,15 @@ void __fastcall UIUseItemOpenPanel(void)
 	SelectSetNoSelectRect(&tRect);
 }
 
+#line 918
+void __fastcall UIUseItemNothing(void)
+{
+}
+
+#line 911
 void __fastcall UIUseItemOpenFromNpcMenu(DWORD dwArg)
 {
 	sgdwUseItemMode = 1;
 	sgdwUseItem10143920 = dwArg;
 	UIUseItemOpenPanel();
-}
-
-void __fastcall UIUseItemNothing(void)
-{
 }

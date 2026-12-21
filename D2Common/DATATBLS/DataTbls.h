@@ -11,6 +11,7 @@ struct LVLTYPESTXT
 {
 	char File[32][60];
 	BYTE Act;
+	int Expansion;
 };
 typedef struct LVLTYPESTXT LVLTYPESTXT, *PTLVLTYPESTXT;
 
@@ -327,6 +328,10 @@ struct DIFFICULTYLEVELSTXT
 	int LifeStealDivisor;
 	int ManaStealDivisor;
 	int ExtraUniqueMonsters;
+	int UniqueDamageBonus;
+	int ChampionDamageBonus;
+	int HireableBossDamagePercent;
+	int StaticFieldMin;
 };
 typedef struct DIFFICULTYLEVELSTXT DIFFICULTYLEVELSTXT, *PTDIFFICULTYLEVELSTXT;
 
@@ -826,6 +831,7 @@ struct LVLPRESTTXT
 	int Animate;
 	int KillEdge;
 	int FillBlanks;
+	int Expansion;
 	int nAnimStep;
 	int SizeX;
 	int SizeY;
@@ -857,6 +863,7 @@ struct LVLSUBTXT
 	int Prob[5];
 	int Trials[5];
 	int Max[5];
+	int Expansion;
 };
 typedef struct LVLSUBTXT LVLSUBTXT, *PTLVLSUBTXT;
 
@@ -1218,6 +1225,16 @@ struct ITEMTYPESTXT
 };
 typedef struct ITEMTYPESTXT ITEMTYPESTXT, *PTITEMTYPESTXT;
 
+struct MAGICITEMMODSDATATBLDESC
+{
+	int nSize;
+	PTMAGICAFFIXTXT ptItemMods;
+	PTMAGICAFFIXTXT ptSuffixes;
+	PTMAGICAFFIXTXT ptPrefixes;
+	PTMAGICAFFIXTXT ptAutoMagic;
+};
+typedef struct MAGICITEMMODSDATATBLDESC MAGICITEMMODSDATATBLDESC;
+
 struct RUNESTXT
 {
 	char name[64];
@@ -1229,7 +1246,7 @@ struct RUNESTXT
 	BYTE etype[3];
 	BYTE unobserved_8f[1];
 	int rune[6];
-	ITEMMODTXT t1[6];
+	ITEMMODTXT t1[7];
 };
 typedef struct RUNESTXT RUNESTXT, *PTRUNESTXT;
 

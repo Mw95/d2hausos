@@ -393,7 +393,7 @@ static struct
 			{
 				{ 960, 430 },
 				{ 962, 431 },
-				{ 10827, 431 },
+				{ 10828, 431 },
 				{ 964, 431 },
 				{ 965, 302 },
 				{ 966, 442 },
@@ -926,6 +926,15 @@ static __inline void UIQuestLogDrawClose(void)
 	UIChangeState(15, 1, 0);
 }
 
+#line 2293
+extern DWORD UIQuestLogMonstersLeft(const QUESTLOGDESC *pQuestLog);   __inline DWORD UIQuestLogMonstersLeft(const QUESTLOGDESC *pQuestLog)
+{
+	if (pQuestLog->wNameId == 3714)
+		return sgQuestLog.field_01c;
+	return 0;
+}
+
+#line 929
 void __fastcall UIQuestLogDraw(void)
 {
 	D2CELCONTEXT tCelContext;
@@ -1219,13 +1228,7 @@ void __fastcall UIQuestLogDraw(void)
 #define QUESTLOG_MAX_CHARS	300
 #define strQuestA1Q140		3739
 
-extern DWORD UIQuestLogMonstersLeft(const QUESTLOGDESC *pQuestLog);   __inline DWORD UIQuestLogMonstersLeft(const QUESTLOGDESC *pQuestLog)
-{
-	if (pQuestLog->wNameId == 3714)
-		return sgQuestLog.field_01c;
-	return 0;
-}
-
+#line 2300
 static void __fastcall UIQuestLogFillRecord(QUESTLOGREC *ptRec)
 {
 	const QUESTLOGDESC *pQuestLog;
@@ -1662,7 +1665,6 @@ static void __fastcall UIQuestLogBuildActRecords(int nAct, BOOL fReset)
 			sgQuestLog.anActSelectedSlots[j] = -1;
 }
 
-#line 1872
 #line 2212
 static void __fastcall UIQuestLogLoadCels(void)
 {
@@ -2082,7 +2084,7 @@ void __stdcall UIQuestLogOnOpenButtonUp(_PARAMS *ptMsg)
 	ptMsg->dwHandled = 0;
 }
 
-static BOOL __fastcall UIQuestLogTestPointerOverOpenButton(void)
+extern BOOL __fastcall UIQuestLogTestPointerOverOpenButton(void);   __inline BOOL __fastcall UIQuestLogTestPointerOverOpenButton(void)
 {
 	int nCursorX, nCursorY, nScroll, nRect;
 	int nLeft, nTop, nRight, nBottom;

@@ -2405,8 +2405,8 @@
 #define D2CommonITEMSRollElixirKind(hItem) \
 	D2CommonOrdinal10862((DWORD)(hItem))
 
-#define D2CommonITEMSAddRandomSkillStatsByType(hItem, nLevel) \
-	D2CommonOrdinal10863((DWORD)(hItem), (DWORD)(nLevel))
+#define D2CommonITEMSModsAddSkillStat(hOwner, hItem, a2, a3, nState, nFlag) \
+	D2CommonOrdinal10863((DWORD)(hOwner), (DWORD)(hItem), (DWORD)(a2), (DWORD)(a3), (DWORD)(nState), (DWORD)(nFlag))
 
 #define D2CommonCOMPOSITGetCofName(hUnit, nClass, nMode, eTOU, dwInventory, pszOut, pdwWeaponClass, fPath, \
 	fResolve)                                                                                              \
@@ -4160,7 +4160,7 @@
 #define D2CommonITEMSModsTestRareFitsRaw D2CommonOrdinal10860
 #define D2CommonITEMSModsTestQualityFitsRaw D2CommonOrdinal10861
 #define D2CommonITEMSRollElixirKindRaw D2CommonOrdinal10862
-#define D2CommonITEMSAddRandomSkillStatsByTypeRaw D2CommonOrdinal10863
+#define D2CommonITEMSModsAddSkillStatRaw D2CommonOrdinal10863
 #define D2CommonCOMPOSITGetCofNameRaw D2CommonOrdinal10884
 #define D2CommonCOMPOSITGetCofNameForUnitRaw D2CommonOrdinal10885
 #define D2CommonCOMPOSITGetWeaponClassIndexRaw D2CommonOrdinal10886
@@ -4481,18 +4481,6 @@
 
 #define D2CommonUnitCanDualWield(hUnit) \
 	((BOOL)D2CommonOrdinal10462((DWORD)(hUnit)))
-#define D2CommonITEMSChooseMagicAffix(hItem, fSpawnable, fForce, fApply, fPrefix, nAutoGroup) \
-	((int)D2CommonOrdinal10866((DWORD)(hItem), (DWORD)(fSpawnable), (DWORD)(fForce), (DWORD)(fApply), (DWORD)(fPrefix), (DWORD)(nAutoGroup)))
-#define D2CommonITEMSMakeRare(hItem, nLevel) \
-	((BOOL)D2CommonOrdinal10868((DWORD)(hItem), (DWORD)(nLevel)))
-#define D2CommonITEMSFindBook(hItem, fScroll) \
-	((int)D2CommonOrdinal10869((DWORD)(hItem), (DWORD)(fScroll)))
-#define D2CommonITEMSMakeSet(a0, a1) \
-	D2CommonOrdinal10870((DWORD)(a0), (DWORD)(a1))
-#define D2CommonITEMSMakeHiQuality(hItem, nLevel) \
-	((BOOL)D2CommonOrdinal10873((DWORD)(hItem), (DWORD)(nLevel)))
-#define D2CommonITEMSMakeLowQuality(hItem) \
-	((BOOL)D2CommonOrdinal10874((DWORD)(hItem)))
 #define D2CommonITEMSDataGetVersion(hItem) \
 	((WORD)D2CommonOrdinal10875((DWORD)(hItem)))
 #define D2CommonITEMSDataSetVersion(hItem, wVersion) \
@@ -4702,20 +4690,14 @@
 #define D2CommonITEMSDecodeBytePair(nValue, pnHigh, pnLow) \
 	D2CommonOrdinal10852((DWORD)(nValue), (DWORD)(pnHigh), (DWORD)(pnLow))
 
-#define D2CommonITEMSModsApplyAffixProperty(hItem, ptProperty) \
-	D2CommonOrdinal10857((DWORD)(hItem), (DWORD)(ptProperty))
+#define D2CommonITEMSModsApplyAffixProperty(hItem, ptProperty, fExpansion) \
+	D2CommonOrdinal10857((DWORD)(hItem), (DWORD)(ptProperty), (DWORD)(fExpansion))
 
 #define D2CommonITEMSModsCalcEtherealMods(hItem) \
-	D2CommonOrdinal10864((DWORD)(hItem))
-
-#define D2CommonITEMSChooseNormalMagicAffix(hItem, fSpawnable, fForce, fApply, fPrefix) \
-	D2CommonOrdinal10865((DWORD)(hItem), (DWORD)(fSpawnable), (DWORD)(fForce), (DWORD)(fApply), (DWORD)(fPrefix))
-
-#define D2CommonITEMSChooseRareAffix(hItem, fPrefix) \
-	D2CommonOrdinal10867((DWORD)(hItem), (DWORD)(fPrefix))
+	D2CommonOrdinal10865((DWORD)(hItem))
 
 #define D2CommonITEMSUpdateSet(hUnit, hItem, nMode) \
-	D2CommonOrdinal10871((DWORD)(hUnit), (DWORD)(hItem), (DWORD)(nMode))
+	D2CommonOrdinal10866((DWORD)(hUnit), (DWORD)(hItem), (DWORD)(nMode))
 
 #define D2CommonITEMSGetAllRepairCosts(a0, a1, a2, a3, a4, a5) \
 	D2CommonOrdinal10877((DWORD)(a0), (DWORD)(a1), (DWORD)(a2), (DWORD)(a3), (DWORD)(a4), (DWORD)(a5))
@@ -4886,7 +4868,7 @@
 	D2CommonOrdinal10784((DWORD)(a0))
 
 #define D2CommonITEMSCalculateRuneItemMods(a0, a1, a2) \
-	D2CommonOrdinal10872((DWORD)(a0), (DWORD)(a1), (DWORD)(a2))
+	D2CommonOrdinal10867((DWORD)(a0), (DWORD)(a1), (DWORD)(a2))
 
 #define D2CommonITEMSGemApplyTypeByIndex(a0) \
 	D2CommonOrdinal10819((DWORD)(a0))

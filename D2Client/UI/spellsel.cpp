@@ -206,6 +206,19 @@ extern void UISpellselDrawChargesText(Unicode *pwszText, int nX, int nY);   __in
 	D2WinFontDrawText(pwszText, nTextX, nTextY, 3, 0);
 }
 
+#line 828
+BOOL __fastcall UISpellselTestPointerInBox(int nX, int nY, int nWidth, int nHeight)
+{
+	int nCursorX, nCursorY;
+
+	nCursorX = (int)CursorGetX();
+	nCursorY = (int)CursorGetY();
+	if (nCursorX >= nX && nCursorX <= nX + nWidth && nCursorY >= nY - nHeight && nCursorY <= nY)
+		return TRUE;
+	return FALSE;
+}
+
+#line 214
 void __fastcall UISpellselDrawSkillIcon(HCELFILE hCelFile, SKILLSTXT *ptSkill, int nOwner, int nCharges, DWORD dwIconMode, int nX, int nY, DWORD dwLeftSkill)
 {
 	D2CELCONTEXT tCelContext;
@@ -265,7 +278,7 @@ void __fastcall UISpellselDrawSkillIcon(HCELFILE hCelFile, SKILLSTXT *ptSkill, i
 	Unicode wszCharges[100];
 	if (nCharges > 0)
 	{
-		D2LangUnicodetoUnicode(wszCharges, _itoa(nCharges, szCharges, 10), 100);
+		D2LangUnicodetoUnicode(wszCharges, itoa(nCharges, szCharges, 10), 100);
 		UISpellselDrawChargesText(wszCharges, nX, nY);
 	}
 }
@@ -441,7 +454,7 @@ void __fastcall UISpellselDrawListSkillIcon(const SKILLSTXT *ptSkillTxt, int nOw
 	Unicode wszCharges[100];
 	if (nCharges > 0)
 	{
-		D2LangUnicodetoUnicode(wszCharges, _itoa(nCharges, szCharges, 10), 100);
+		D2LangUnicodetoUnicode(wszCharges, itoa(nCharges, szCharges, 10), 100);
 		UISpellselDrawChargesText(wszCharges, nX, nY);
 	}
 }
@@ -816,17 +829,7 @@ void __fastcall UISpellselDrawLeftHints(void)
 	}
 }
 
-BOOL __fastcall UISpellselTestPointerInBox(int nX, int nY, int nWidth, int nHeight)
-{
-	int nCursorX, nCursorY;
-
-	nCursorX = (int)CursorGetX();
-	nCursorY = (int)CursorGetY();
-	if (nCursorX >= nX && nCursorX <= nX + nWidth && nCursorY >= nY - nHeight && nCursorY <= nY)
-		return TRUE;
-	return FALSE;
-}
-
+#line 839
 void __fastcall UISpellselDrawRightHints(void)
 {
 	UNIT *ptPlayer;

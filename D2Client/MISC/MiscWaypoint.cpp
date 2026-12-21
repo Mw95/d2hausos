@@ -106,7 +106,7 @@ void __fastcall WpShutdown(void)
 	}
 }
 
-typedef int WpDrawPad01; typedef int WpDrawPad02; typedef int WpDrawPad03; typedef int WpDrawPad04; typedef int WpDrawPad05; typedef int WpDrawPad06; typedef int WpDrawPad07; typedef int WpDrawPad08; typedef int WpDrawPad09; typedef int WpDrawPad10; typedef int WpDrawPad11; typedef int WpDrawPad12; typedef int WpDrawPad13; typedef int WpDrawPad14; typedef int WpDrawPad15; typedef int WpDrawPad16; typedef int WpDrawPad17; typedef int WpDrawPad18; typedef int WpDrawPad19; typedef int WpDrawPad20; typedef int WpDrawPad21; typedef int WpDrawPad22; typedef int WpDrawPad23; typedef int WpDrawPad24; typedef int WpDrawPad25; typedef int WpDrawPad26;
+typedef int WpDrawPad01; typedef int WpDrawPad02; typedef int WpDrawPad03; typedef int WpDrawPad04; typedef int WpDrawPad05; typedef int WpDrawPad06; typedef int WpDrawPad07; typedef int WpDrawPad08; typedef int WpDrawPad09; typedef int WpDrawPad10; typedef int WpDrawPad11; typedef int WpDrawPad12; typedef int WpDrawPad13; typedef int WpDrawPad14; typedef int WpDrawPad15; typedef int WpDrawPad16; typedef int WpDrawPad17; typedef int WpDrawPad18; typedef int WpDrawPad19;
 void __fastcall WpDraw(void)
 {
 	D2CELCONTEXT tCelContext;

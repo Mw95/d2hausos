@@ -91,11 +91,7 @@ BOOL __fastcall SkillsSorInfernoStartUnused(UNIT *ptUnit, int nSkillId, int nLev
 	return TRUE;
 }
 
-static void __fastcall SkillsSorOnStateListEnd(UNIT *ptUnit, DWORD dwState)
-{
-	D2CommonStatsUnitSetActiveStateBit(ptUnit, dwState, 0);
-}
-
+#line 100
 static BOOL __fastcall SkillsSorOnInfernoStart(UNIT *ptUnit, int nLevel)
 {
 	DWORD hList;
@@ -118,6 +114,13 @@ static BOOL __fastcall SkillsSorOnInfernoStart(UNIT *ptUnit, int nLevel)
 	return TRUE;
 }
 
+#line 95
+static void __fastcall SkillsSorOnStateListEnd(UNIT *ptUnit, DWORD dwState)
+{
+	D2CommonStatsUnitSetActiveStateBit(ptUnit, dwState, 0);
+}
+
+#line 123
 void __fastcall SkillsSorSetFlameAnimRate(UNIT *ptMissile, int nRange)
 {
 	MISSILESTXT *ptStats;
@@ -234,24 +237,14 @@ void __fastcall SkillsSorOnChargedBoltUse(UNIT *ptUnit, int nLevel)
 	}
 }
 
-static BOOL __fastcall SkillsSorOnFrozenArmorStart(UNIT *ptUnit, int nLevel)
-{
-	SoundInstCreateOrReuse(2423, ptUnit, 8, 0, 0);
-	return TRUE;
-}
-
+#line 243
 static BOOL __fastcall SkillsSorOnShiverArmorStart(UNIT *ptUnit, int nLevel)
 {
 	SoundInstCreateOrReuse(2440, ptUnit, 8, 0, 0);
 	return TRUE;
 }
 
-static BOOL __fastcall SkillsSorOnChillingArmorStart(UNIT *ptUnit, int nLevel)
-{
-	SoundInstCreateOrReuse(2440, ptUnit, 8, 0, 0);
-	return TRUE;
-}
-
+#line 255
 static BOOL __fastcall SkillsSorOnHydraStart(UNIT *ptUnit, int nLevel)
 {
 	int nY;
@@ -269,6 +262,14 @@ static BOOL __fastcall SkillsSorOnHydraStart(UNIT *ptUnit, int nLevel)
 	return !D2CommonDungeonRoomIsTown(hRoom);
 }
 
+#line 237
+static BOOL __fastcall SkillsSorOnFrozenArmorStart(UNIT *ptUnit, int nLevel)
+{
+	SoundInstCreateOrReuse(2423, ptUnit, 8, 0, 0);
+	return TRUE;
+}
+
+#line 272
 static BOOL __fastcall SkillsSorOnTelekinesisStart(UNIT *ptUnit, int nLevel)
 {
 	UNIT *ptTarget;
@@ -352,6 +353,14 @@ void __fastcall SkillsSorOnChainLightningUse(UNIT *ptUnit, int nLevel)
 		D2CommonMissileSetScratchFirst(ptMissile, dwValue);
 }
 
+#line 249
+static BOOL __fastcall SkillsSorOnChillingArmorStart(UNIT *ptUnit, int nLevel)
+{
+	SoundInstCreateOrReuse(2440, ptUnit, 8, 0, 0);
+	return TRUE;
+}
+
+#line 355
 void __fastcall SkillsSorOnMeteorUse(UNIT *ptUnit, int nLevel)
 {
 	UNIT *ptMissile;
@@ -462,6 +471,30 @@ void __fastcall SkillsSorUpdateBlaze(UNIT *ptUnit)
 	MissileSpawnFromArgs(&tCreate);
 }
 
+void __fastcall SkillsSorOnThunderStormHit(UNIT *ptUnit, UNIT *ptTarget, int nLevel, DWORD dwSeed, DWORD dwY, int nCharges)
+{
+	CMISSILEARGS tCreate;
+	UNIT *ptMissile;
+
+	if (!ptUnit || !ptTarget)
+		return;
+	memset(&tCreate, 0, sizeof(tCreate));
+	tCreate.dwFlags = 1;
+	tCreate.hSource = ptUnit;
+	tCreate.nX = D2CommonUnitGetX(ptTarget);
+	tCreate.nY = D2CommonUnitGetY(ptTarget);
+	tCreate.dwMissile = 166;
+	tCreate.nLevel = nLevel;
+	ptMissile = MissileSpawnFromArgs(&tCreate);
+	if (ptMissile)
+	{
+		ParticleSetPlace(ptMissile, 0, 0, 280);
+		ParticleSetSpeed(ptMissile, 0, 0, (DWORD)-40, 1);
+	}
+	EnvStartLightning(0);
+	GfxUnitAddOverlay(ptTarget, 1, 2, 0, 0, 0, 0, 0);
+}
+
 void __fastcall SkillsSorOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
 {
 	DWORD hSkill;
@@ -469,7 +502,7 @@ void __fastcall SkillsSorOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
 
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	nSkillId -= SKILL_SORCERESS_FIRST;
-#line 692
+#line 730
 	D2ASSERT(nSkillId >= 0 && nSkillId < NUM_SORCERESS_SKILLS);
 	if (!hSkill)
 		return;
@@ -490,7 +523,7 @@ void __fastcall SkillsSorOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
 void __fastcall SkillsSorOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel)
 {
 	nSkillId -= SKILL_SORCERESS_FIRST;
-#line 720
+#line 758
 	D2ASSERT(nSkillId >= 0 && nSkillId < NUM_SORCERESS_SKILLS);
 	if (sgatSorceressSkills[nSkillId].pfnStart && !sgatSorceressSkills[nSkillId].pfnStart(ptUnit, nLevel))
 	{

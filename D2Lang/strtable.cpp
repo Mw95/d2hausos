@@ -100,7 +100,7 @@ Unicode * __fastcall StrAddMissing(const char *pszKey);
 
 BOOL __cdecl StrOpenArchives(void)
 {
-#line 167
+#line 155
 	D2ASSERT(!sghD2ArchiveData);
 	sghD2ArchiveData = ArchiveOpen(gpszD2LangModuleName, sgpszD2DataArchive, "D2DATA", sgpszProbeFile, FALSE, NULL);
 	if (!sghD2ArchiveData)
@@ -152,23 +152,23 @@ Unicode * __fastcall StrGetString(STRTABLEHEADER *hStringTable, Unicode **pUnico
 	pNode = (STRTABLENODE *)(lpDefine + pHeader->usNumElements);
 	if (usStr >= pHeader->usNumElements)
 	{
-		FogErrorManagerLog("%d string id requested but larger than number of elements:%d\n", usStr, pHeader->usNumElements);
+		FogErrorManagerLog("%d string id requested but larger than number of elements:%d", usStr, pHeader->usNumElements);
 		usStr = 500;
 	}
-#line 270
+#line 258
 	D2ASSERT(lpDefine[usStr] < pHeader->iHashTableSize);
-#line 274
+#line 262
 	D2ASSERT((LPBYTE)(&pNode[lpDefine[usStr]]) < (LPBYTE)hStringTable + pHeader->dwFileLen);
-#line 275
+#line 263
 	D2ASSERT(pNode[lpDefine[usStr]].bUsed == TRUE);
-#line 277
+#line 265
 	D2ASSERT(pUnicode[lpDefine[usStr]] != NULL);
 	return pUnicode[lpDefine[usStr]];
 }
 
 static __inline void StrFreeTable(void *pTable)
 {
-#line 301
+#line 289
 	D2FREE2(pTable);
 }
 DWORD __stdcall StrHashString(const char *pszKey, DWORD dwTableSize)
@@ -197,7 +197,7 @@ static STRTABLEHEADER * __fastcall StrLoadTable(const char *pszPath)
 	int i;
 
 	pHeader = (STRTABLEHEADER *)
-#line 206
+#line 194
 		ArchiveAllocBufferAndRead(sghD2ArchiveData, pszPath, NULL, D2_THIS_FILE, __LINE__);
 	{
 		DWORD dwIndexEnd = pHeader->dwFileLen;
@@ -205,7 +205,7 @@ static STRTABLEHEADER * __fastcall StrLoadTable(const char *pszPath)
 		const BYTE *pbData = (const BYTE *)pHeader;
 		WORD *pusCRC = &usCRC;
 
-#line 1043
+#line 998
 		D2ASSERT(dwIndexStart < dwIndexEnd);
 		DWORD i = dwIndexStart;
 		*pusCRC = 65535;
@@ -215,14 +215,14 @@ static STRTABLEHEADER * __fastcall StrLoadTable(const char *pszPath)
 			i++;
 		} while (i < dwIndexEnd);
 	}
-#line 220
+#line 208
 	D2ASSERT(usCRC == pHeader->usCRC);
 	pNode = (STRTABLENODE *)((WORD *)((BYTE *)pHeader + sizeof(STRTABLEHEADER)) + pHeader->usNumElements);
 	for (i = 0; i < pHeader->iHashTableSize; i++, pNode++)
 	{
-#line 238
+#line 226
 		D2ASSERT(pNode->dwKeyOffset < pHeader->dwFileLen);
-#line 239
+#line 227
 		D2ASSERT(pNode->dwStringOffset < pHeader->dwFileLen);
 	}
 	return pHeader;
@@ -270,7 +270,7 @@ BOOL __fastcall StrNewTable(HD2ARCHIVE hArchive, const char *pszLanguage, BOOL f
 		return FALSE;
 	pHeader = sghStringTable;
 
-#line 411
+#line 399
 	sgpUnicode = (Unicode **)D2ALLOC2(pHeader->iHashTableSize * sizeof(Unicode *));
 	memset(sgpUnicode, 0, pHeader->iHashTableSize * sizeof(Unicode *));
 	sgnRefCount++;
@@ -281,7 +281,7 @@ BOOL __fastcall StrNewTable(HD2ARCHIVE hArchive, const char *pszLanguage, BOOL f
 		pszText = (char *)sghStringTable + pNode[i].dwStringOffset;
 		nTotal += Unicode::unicodeWidth(pszText, pNode[i].wStringLength) + 1;
 	}
-#line 437
+#line 425
 	sgpUnicodeText = (Unicode *)D2ALLOC2(nTotal * sizeof(Unicode));
 	pszCur = sgpUnicodeText;
 	for (i = 0; i < pHeader->iHashTableSize; i++)
@@ -295,10 +295,10 @@ BOOL __fastcall StrNewTable(HD2ARCHIVE hArchive, const char *pszLanguage, BOOL f
 	::strncpy(szFormat, sgpszPatchStringTableFormat, 259);
 	sprintf(szPath, szFormat, szLanguage);
 	sghPatchStringTable = StrLoadTable(szPath);
-#line 463
+#line 451
 	D2ASSERT(sghPatchStringTable != NULL);
 	pHeader = sghPatchStringTable;
-#line 465
+#line 453
 	sgpPatchUnicode = (Unicode **)D2ALLOC2(pHeader->iHashTableSize * sizeof(Unicode *));
 	memset(sgpPatchUnicode, 0, pHeader->iHashTableSize * sizeof(Unicode *));
 	nTotal = 0;
@@ -309,7 +309,7 @@ BOOL __fastcall StrNewTable(HD2ARCHIVE hArchive, const char *pszLanguage, BOOL f
 		pszText = (char *)sghPatchStringTable + pNode[i].dwStringOffset;
 		nTotal += Unicode::unicodeWidth(pszText, pNode[i].wStringLength) + 1;
 	}
-#line 488
+#line 476
 	sgpPatchUnicodeText = (Unicode *)D2ALLOC2(nTotal * sizeof(Unicode));
 	pszCur = sgpPatchUnicodeText;
 	for (i = 0; i < pHeader->iHashTableSize; i++)
@@ -325,10 +325,10 @@ BOOL __fastcall StrNewTable(HD2ARCHIVE hArchive, const char *pszLanguage, BOOL f
 		::strncpy(szFormat, sgpszExpansionStringTableFormat, 259);
 		sprintf(szPath, szFormat, szLanguage);
 		sghExpansionStringTable = StrLoadTable(szPath);
-#line 514
+#line 502
 		D2ASSERT(sghExpansionStringTable != NULL);
 		pHeader = sghExpansionStringTable;
-#line 516
+#line 504
 		sgpExpansionUnicode = (Unicode **)D2ALLOC2(pHeader->iHashTableSize * sizeof(Unicode *));
 		memset(sgpExpansionUnicode, 0, pHeader->iHashTableSize * sizeof(Unicode *));
 		nTotal = 0;
@@ -339,7 +339,7 @@ BOOL __fastcall StrNewTable(HD2ARCHIVE hArchive, const char *pszLanguage, BOOL f
 			pszText = (char *)sghExpansionStringTable + pNode[i].dwStringOffset;
 			nTotal += Unicode::unicodeWidth(pszText, pNode[i].wStringLength) + 1;
 		}
-#line 539
+#line 527
 		sgpExpansionUnicodeText = (Unicode *)D2ALLOC2(nTotal * sizeof(Unicode));
 		pszCur = sgpExpansionUnicodeText;
 		for (i = 0; i < pHeader->iHashTableSize; i++)
@@ -355,33 +355,25 @@ BOOL __fastcall StrNewTable(HD2ARCHIVE hArchive, const char *pszLanguage, BOOL f
 		char szChar[8];
 		Unicode *pszSuffix;
 
-#line 607
-		D2ASSERT(sghStringTable != NULL);
-		pszSuffix = StrGetString(sghStringTable, sgpUnicode, 5328);
+		pszSuffix = StrGetStringByIndex(5328);
 		Unicode::unicode2Win(szChar, pszSuffix, 5);
 		if (::strlen(szChar) > 1)
 			sgwSuffixThousands.wUnit = 'K';
 		else
 			sgwSuffixThousands.wUnit = (WORD)(signed char)szChar[0];
-#line 607
-		D2ASSERT(sghStringTable != NULL);
-		pszSuffix = StrGetString(sghStringTable, sgpUnicode, 5329);
+		pszSuffix = StrGetStringByIndex(5329);
 		Unicode::unicode2Win(szChar, pszSuffix, 5);
 		if (::strlen(szChar) > 1)
 			sgwSuffixMillions.wUnit = 'M';
 		else
 			sgwSuffixMillions.wUnit = (WORD)(signed char)szChar[0];
-#line 607
-		D2ASSERT(sghStringTable != NULL);
-		pszSuffix = StrGetString(sghStringTable, sgpUnicode, 5330);
+		pszSuffix = StrGetStringByIndex(5330);
 		Unicode::unicode2Win(szChar, pszSuffix, 5);
 		if (::strlen(szChar) > 1)
 			sgwSuffixBillions.wUnit = 'B';
 		else
 			sgwSuffixBillions.wUnit = (WORD)(signed char)szChar[0];
-#line 607
-		D2ASSERT(sghStringTable != NULL);
-		pszSuffix = StrGetString(sghStringTable, sgpUnicode, 5331);
+		pszSuffix = StrGetStringByIndex(5331);
 		Unicode::unicode2Win(szChar, pszSuffix, 5);
 		if (::strlen(szChar) > 1)
 			sgwSuffixTrillions.wUnit = 'T';
@@ -394,11 +386,19 @@ Unicode * __fastcall StrGetStringByIndex(WORD wStringId)
 {
 	Unicode *pszString;
 
-	if (sghExpansionStringTable && wStringId >= 20000)
+	if (wStringId >= 20000)
 	{
-		pszString = StrGetString(sghExpansionStringTable, sgpExpansionUnicode, wStringId - 20000);
-		if (pszString)
-			return pszString;
+		if (!sghExpansionStringTable)
+		{
+			FogErrorManagerLog("Requested string %d but expansion strings not loaded", wStringId);
+			wStringId = 10876;
+		}
+		else
+		{
+			pszString = StrGetString(sghExpansionStringTable, sgpExpansionUnicode, wStringId - 20000);
+			if (pszString)
+				return pszString;
+		}
 	}
 	if (sghPatchStringTable && wStringId >= 10000)
 	{
@@ -406,7 +406,7 @@ Unicode * __fastcall StrGetStringByIndex(WORD wStringId)
 		if (pszString)
 			return pszString;
 	}
-#line 607
+#line 580
 	D2ASSERT(sghStringTable != NULL);
 	return StrGetString(sghStringTable, sgpUnicode, wStringId);
 }
@@ -422,23 +422,23 @@ Unicode * __fastcall StrAddMissing(const char *pszKey)
 		if (!::strcmp(pszKey, ptMissing->pszKey))
 			return ptMissing->pszText;
 	}
-#line 626
+#line 599
 	ptMissing = (STRMISSING *)D2ALLOC2(sizeof(STRMISSING));
 	ptMissing->ptNext = sgptMissing;
 	sgptMissing = ptMissing;
-#line 637
+#line 610
 	ptMissing->pszKey = (char *)D2ALLOC2(::strlen(pszKey) + 1);
 	::strcpy(ptMissing->pszKey, pszKey);
 	nLength = ::strlen(sgszNotTranslated) + ::strlen(pszKey);
-#line 645
+#line 618
 	pszText = (char *)D2ALLOC2(nLength + 1);
 	::strcpy(pszText, pszKey);
 	::strcat(pszText, sgszNotTranslated);
 	nUnits = Unicode::unicodeWidth(pszText, nLength);
-#line 650
+#line 623
 	ptMissing->pszText = (Unicode *)D2ALLOC2(nUnits * sizeof(Unicode) + sizeof(Unicode));
 	Unicode::toUnicode(ptMissing->pszText, pszText, nUnits);
-#line 656
+#line 629
 	D2FREE2(pszText);
 	return ptMissing->pszText;
 }
@@ -473,7 +473,7 @@ static WORD __fastcall StrFindKey(STRTABLEHEADER *pTable, Unicode **psTable, con
 		nTries++;
 		if (pNodes[iHash].bUsed == 1 && !::strcmp((char *)pTable + pNodes[iHash].dwKeyOffset, pszKey))
 		{
-#line 687
+#line 660
 			D2ASSERT(psTable[iHash] != NULL);
 			*ppString = psTable[iHash];
 			return pNodes[iHash].wStringIndex;
@@ -487,13 +487,13 @@ WORD __stdcall StrGetStringIndexByKey(const char *pszKey, Unicode **ppString)
 {
 	WORD wIndex;
 
-#line 720
+#line 693
 	D2ASSERT(sghStringTable != NULL);
-#line 721
+#line 694
 	D2ASSERT(sghPatchStringTable != NULL);
 	if (!pszKey)
 	{
-#line 726
+#line 699
 		D2ASSERT(0);
 	}
 	if (!*pszKey)
@@ -538,10 +538,10 @@ void __fastcall StrDeleteTable(void)
 		return;
 	if (sgpUnicode)
 	{
-#line 832
+#line 805
 		D2FREE2(sgpUnicodeText);
 		sgpUnicodeText = NULL;
-#line 837
+#line 810
 		D2FREE2(sgpUnicode);
 		sgpUnicode = NULL;
 	}
@@ -549,13 +549,13 @@ void __fastcall StrDeleteTable(void)
 	sghStringTable = NULL;
 	if (sgpPatchUnicode)
 	{
-#line 851
+#line 824
 		D2FREE2(sgpPatchUnicode);
 		sgpPatchUnicode = NULL;
 	}
 	if (sgpPatchUnicodeText)
 	{
-#line 856
+#line 829
 		D2FREE2(sgpPatchUnicodeText);
 		sgpPatchUnicodeText = NULL;
 	}
@@ -563,13 +563,13 @@ void __fastcall StrDeleteTable(void)
 	sghPatchStringTable = NULL;
 	if (sgpExpansionUnicode)
 	{
-#line 865
+#line 838
 		D2FREE2(sgpExpansionUnicode);
 		sgpExpansionUnicode = NULL;
 	}
 	if (sgpExpansionUnicodeText)
 	{
-#line 870
+#line 843
 		D2FREE2(sgpExpansionUnicodeText);
 		sgpExpansionUnicodeText = NULL;
 	}
@@ -581,11 +581,11 @@ void __fastcall StrDeleteTable(void)
 	for (ptMissing = sgptMissing; ptMissing; ptMissing = ptNext)
 	{
 		ptNext = ptMissing->ptNext;
-#line 928
+#line 883
 		D2FREE2(ptMissing->pszText);
-#line 929
+#line 884
 		D2FREE2(ptMissing->pszKey);
-#line 930
+#line 885
 		D2FREE2(ptMissing);
 	}
 	sgptMissing = NULL;
@@ -608,7 +608,7 @@ WORD __fastcall StrCRCResult(WORD usCRC)
 }
 void __stdcall StrComputeCRC(WORD *pusCRC, const BYTE *pbData, DWORD dwIndexStart, DWORD dwIndexEnd)
 {
-#line 1043
+#line 998
 	D2ASSERT(dwIndexStart < dwIndexEnd);
 	DWORD i = dwIndexStart;
 	*pusCRC = 65535;
@@ -653,10 +653,10 @@ int __cdecl StrGetUseLanguage(void)
 	{
 		sgbUseLoaded = 1;
 		pbUse = (BYTE *)
-#line 1139
+#line 1094
 			ArchiveAllocBufferAndRead(sghD2ArchiveData, "data\\local\\use", NULL, D2_THIS_FILE, __LINE__);
 		sgnUseLanguage = *pbUse;
-#line 1141
+#line 1096
 		D2FREE2(pbUse);
 		if (sgnUseLanguage >= NUM_LANGUAGES)
 			sgnUseLanguage = 0;
@@ -714,16 +714,16 @@ void __stdcall StrGetLanguageName(char *pszDst, int eField)
 	{
 		sgbUseLoaded = 1;
 		pbUse = (BYTE *)
-#line 1139
+#line 1094
 			ArchiveAllocBufferAndRead(sghD2ArchiveData, "data\\local\\use", NULL, D2_THIS_FILE, __LINE__);
 		sgnUseLanguage = *pbUse;
-#line 1141
+#line 1096
 		D2FREE2(pbUse);
 		if (sgnUseLanguage >= NUM_LANGUAGES)
 			sgnUseLanguage = 0;
 	}
 	nLanguage = sgnUseLanguage;
-#line 1220
+#line 1175
 	D2ASSERT(sgLocaleTable[0].eLanguage == LANGUAGE_ENGLISH);
 	i = 0;
 	if (nLanguage < NUM_LANGUAGES)
@@ -759,7 +759,7 @@ void __stdcall StrFormatInt(Unicode *pszDst, int nValue, int nMaxLength)
 	int nLen;
 	int i;
 
-#line 1259
+#line 1214
 	D2ASSERT(nMaxLength > 2);
 	if (nValue < 0)
 	{
@@ -779,7 +779,7 @@ void __stdcall StrFormatInt(Unicode *pszDst, int nValue, int nMaxLength)
 			pszOut->wUnit = 0;
 			while (nLen)
 			{
-#line 1285
+#line 1240
 				D2ASSERT(i);
 				wChar = (signed char)szNumber[--nLen];
 				i--;
@@ -814,7 +814,7 @@ void __stdcall StrFormatUnsigned(Unicode *pszDst, unsigned int nValue, int nMaxL
 	int nLen;
 	int i;
 
-#line 1311
+#line 1266
 	D2ASSERT(nMaxLength > 2);
 	_ultoa(nValue, szNumber, 10);
 	nLen = ::strlen(szNumber);
@@ -827,7 +827,7 @@ void __stdcall StrFormatUnsigned(Unicode *pszDst, unsigned int nValue, int nMaxL
 			pszOut = pszDst + i;
 			while (nLen)
 			{
-#line 1330
+#line 1285
 				D2ASSERT(i);
 				wChar = (signed char)szNumber[--nLen];
 				i--;
@@ -862,7 +862,7 @@ void __stdcall StrFormatInt64(Unicode *pszDst, __int64 nValue, int nMaxLength)
 	int nLen;
 	int i;
 
-#line 1355
+#line 1310
 	D2ASSERT(nMaxLength > 2);
 	if (nValue < 0)
 	{
@@ -882,7 +882,7 @@ void __stdcall StrFormatInt64(Unicode *pszDst, __int64 nValue, int nMaxLength)
 			pszOut->wUnit = 0;
 			while (nLen)
 			{
-#line 1381
+#line 1336
 				D2ASSERT(i);
 				wChar = (signed char)szNumber[--nLen];
 				i--;
@@ -918,7 +918,7 @@ void __stdcall StrFormatUInt64Suffix(Unicode *pszDst, unsigned __int64 nValue, i
 	int nLen;
 	int i;
 
-#line 1405
+#line 1360
 	D2ASSERT(nMaxLength > 2);
 	_ui64toa(nValue, szNumber, 10);
 	nLen = ::strlen(szNumber);
@@ -958,7 +958,7 @@ void __stdcall StrFormatUInt64Suffix(Unicode *pszDst, unsigned __int64 nValue, i
 			pszOut = pszDst + i;
 			while (nLen)
 			{
-#line 1458
+#line 1413
 				D2ASSERT(i);
 				wChar = (signed char)szNumber[--nLen];
 				i--;

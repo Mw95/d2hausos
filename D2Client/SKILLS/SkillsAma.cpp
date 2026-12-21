@@ -88,17 +88,7 @@ static BOOL __fastcall SkillsAmaOnPoisonJavelinStart(UNIT *ptUnit, int nLevel)
 	return TRUE;
 }
 
-static BOOL __fastcall SkillsAmaOnPlagueJavelinStart(UNIT *ptUnit, int nLevel)
-{
-	int nDelay;
-
-	if (!SkillsTestWeaponUsable(ptUnit))
-		return FALSE;
-	nDelay = UnitSndGetHitDelay(ptUnit, 3);
-	SoundInstCreateOrReuse(2232, ptUnit, (DWORD)nDelay, 0, 0);
-	return TRUE;
-}
-
+#line 102
 static BOOL __fastcall SkillsAmaOnImpaleStart(UNIT *ptUnit, int nLevel)
 {
 	SoundInstCreateOrReuse(2247, ptUnit, 3, 0, 0);
@@ -159,11 +149,31 @@ static void __fastcall SkillsAmaOnMultipleShotUse(UNIT *ptUnit, int nLevel)
 	while (--nCount);
 }
 
+#line 91
+static BOOL __fastcall SkillsAmaOnPlagueJavelinStart(UNIT *ptUnit, int nLevel)
+{
+	int nDelay;
+
+	if (!SkillsTestWeaponUsable(ptUnit))
+		return FALSE;
+	nDelay = UnitSndGetHitDelay(ptUnit, 3);
+	SoundInstCreateOrReuse(2232, ptUnit, (DWORD)nDelay, 0, 0);
+	return TRUE;
+}
+
+#line 162
 extern BOOL __fastcall SkillsAmaTestMissileWeapon(UNIT *ptUnit);   __inline BOOL __fastcall SkillsAmaTestMissileWeapon(UNIT *ptUnit)
 {
 	return D2CommonCOMPOSITIsRangedAttack(ptUnit) && SkillsTestWeaponUsable(ptUnit);
 }
 
+#line 455
+static BOOL __fastcall SkillsAmaTestWeaponUsable(UNIT *ptUnit, int nLevel)
+{
+	return SkillsTestWeaponUsable(ptUnit) != 0;
+}
+
+#line 167
 static BOOL __fastcall SkillsAmaOnStrafeStart(UNIT *ptUnit, int nLevel)
 {
 	DWORD hSkill;
@@ -461,11 +471,7 @@ static void __fastcall SkillsAmaOnLightningStrikeUse(UNIT *ptUnit, int nLevel)
 	D2CommonMissileSetScratchFirst(ptMissile, dwValue);
 }
 
-static BOOL __fastcall SkillsAmaTestWeaponUsable(UNIT *ptUnit, int nLevel)
-{
-	return SkillsTestWeaponUsable(ptUnit) != 0;
-}
-
+#line 460
 void __fastcall SkillsAmaOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
 {
 	DWORD hSkill;

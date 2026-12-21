@@ -22,6 +22,11 @@ BYTE sgbPlaySecondVideo = 0;
 
 void __fastcall VideoRaiseAuxBattleNet(int nVideo);
 
+void __fastcall ChatOnResolutionChange(DWORD dwMode)
+{
+}
+
+#line 25
 void __fastcall VideoRaiseAuxBattleNet(int nVideo)
 {
 	char szValue[100];

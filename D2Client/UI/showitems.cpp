@@ -278,23 +278,20 @@ static Unicode sgwszSkillDescSpace[8];
 
 WORD __fastcall UISkillDescGetNameStringIndex(int nSkill, int nKind)
 {
-	WORD nIndex;
 	WORD nString;
 
-	nString = 4373;
 	if (nSkill < 156)
 	{
-		nIndex = (WORD)(nSkill * 4);
-		nString = (WORD)(nKind + nIndex + 10183);
+		nString = (WORD)(nKind + nSkill * 4 + 10184);
 		D2LangUnicodetoUnicode(sgwszSkillDescSpace, " ", 8);
 		D2LangUnicodestrcpy(sgwszSkillLabel, (const WORD *)D2LangStrGetStringByIndex(nString));
 		if (!Unicode::strcmp((const Unicode *)sgwszSkillLabel, sgwszSkillDescSpace))
-			nString = (WORD)(nKind + nIndex + 4373);
+			nString = (WORD)(nKind + nSkill * 4 + 4373);
 		return nString;
 	}
 	if (nSkill >= 221 && nSkill < 281)
 		return (WORD)(nSkill * 4 + nKind + 21154);
 	if (nSkill >= 217 && nSkill <= 220)
 		return (WORD)(nSkill * 4 + nKind + 4129);
-	return nString;
+	return 4373;
 }

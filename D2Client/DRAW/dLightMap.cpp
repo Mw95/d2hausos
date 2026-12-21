@@ -132,11 +132,7 @@ int __fastcall DLightMapGetRadius(LIGHT *ptLight)
 	return ptLight->nRadius >> 3;
 }
 
-int __fastcall DLightMapGetTableCenter(void)
-{
-	return 32;
-}
-
+#line 247
 void __fastcall DLightMapSetColor(LIGHT *ptLight, BYTE bRed, BYTE bGreen, BYTE bBlue)
 {
 #line 256
@@ -319,6 +315,13 @@ void __fastcall DLightMapInit(void)
 static inline void DLightMapUpdateLight(LIGHT *ptLight);
 static inline void DLightMapSetWindow(void);
 
+#line 242
+int __fastcall DLightMapGetTableCenter(void)
+{
+	return 32;
+}
+
+#line 434
 void __fastcall DLightMapUpdate(void)
 {
 	LIGHT *ptLight;

@@ -495,7 +495,7 @@ static struct
 			2816, 0, 2, 0, 100, 861, 150,
 		},
 		{
-			838, 274, 5, 4, 80, 120, 838, 274, 6, 4, 80, 120, 851, 0, 2, 1, 0, 0, 0, 0,
+			838, 274, 5, 4, 80, 120, 838, 274, 6, 4, 80, 120, 851, 0, 2, 1, 0, 0, 847, 0,
 			2816, 2868, 2, 0, 100, 842, 150,
 		},
 		{
@@ -2226,13 +2226,8 @@ static void __fastcall UnitSndRemoveMonsterSounds(UNIT *ptUnit)
 		ptNode = ptNext;
 	}
 }
-__inline void UnitSndSetLastSoundTick(UNIT *ptUnit, DWORD dwTick)
-{
-#line 5397
-	D2ASSERT(ptUnit);
-	ptUnit->field_9c = dwTick;
-}
 
+#line 5401
 static void __fastcall UnitSndPlayDeathHitSounds(UNIT *ptUnit, DWORD dwMode)
 {
 	DWORD dwHitClass;
@@ -2560,27 +2555,51 @@ void __fastcall UnitSndPlayEventById(DWORD dwId, BYTE bType, WORD wEvent)
 		return;
 	case 83:
 		if (UnitSndGetGfxClass(ptUnit) == 271)
+		{
 			SoundInstCreateOrReuse(4615, ptUnit, 0, 0, 0);
+			UITextShowSpeechForSound(ptUnit, 4615);
+		}
 		else
+		{
 			SoundInstCreateOrReuse(4625, ptUnit, 0, 0, 0);
+			UITextShowSpeechForSound(ptUnit, 4625);
+		}
 		break;
 	case 84:
 		if (UnitSndGetGfxClass(ptUnit) == 271)
+		{
 			SoundInstCreateOrReuse(4612, ptUnit, 0, 0, 0);
+			UITextShowSpeechForSound(ptUnit, 4612);
+		}
 		else
+		{
 			SoundInstCreateOrReuse(4616, ptUnit, 0, 0, 0);
+			UITextShowSpeechForSound(ptUnit, 4616);
+		}
 		break;
 	case 85:
 		if (UnitSndGetGfxClass(ptUnit) == 271)
+		{
 			SoundInstCreateOrReuse(4613, ptUnit, 0, 0, 0);
+			UITextShowSpeechForSound(ptUnit, 4613);
+		}
 		else
+		{
 			SoundInstCreateOrReuse(4619, ptUnit, 0, 0, 0);
+			UITextShowSpeechForSound(ptUnit, 4619);
+		}
 		break;
 	case 86:
 		if (UnitSndGetGfxClass(ptUnit) == 271)
+		{
 			SoundInstCreateOrReuse(4614, ptUnit, 0, 0, 0);
+			UITextShowSpeechForSound(ptUnit, 4614);
+		}
 		else
+		{
 			SoundInstCreateOrReuse(4622, ptUnit, 0, 0, 0);
+			UITextShowSpeechForSound(ptUnit, 4622);
+		}
 		break;
 	case 14:
 		if (UnitSndGetGfxClass(ptUnit) == 271)
@@ -2663,7 +2682,7 @@ void __fastcall UnitSndPause(UNIT *ptUnit, int nCount)
 	else if (eType == UNIT_OBJECT)
 	{
 		eUnitClass = UnitSndGetGfxClass(ptUnit);
-#line 6765
+#line 6777
 		D2ASSERT(eUnitClass < NUM_OBJECTS);
 		ptObject = sgaptUnitSndObjects[eUnitClass];
 		if (!ptObject)
@@ -2690,7 +2709,7 @@ void __fastcall UnitSndPlayLevelSong(void)
 	if (!hRoom)
 		return;
 	eLevelId = (int)D2CommonDungeonRoomGetLevelId(hRoom);
-#line 6802
+#line 6814
 	D2ASSERT(eLevelId < NUM_LEVEL_IDS);
 	if (eLevelId == (int)sgdwUnitSnd10145c00)
 		return;
@@ -2730,6 +2749,15 @@ void __fastcall UnitSndPlayLevelSong(void)
 	UnitSndPlayPlayerEvent(ptPlayer, ptSong->wEvent);
 }
 
+#line 5633
+__inline void UnitSndSetLastSoundTick(UNIT *ptUnit, DWORD dwTick)
+{
+#line 5397
+	D2ASSERT(ptUnit);
+	ptUnit->field_9c = dwTick;
+}
+
+#line 6853
 void __fastcall UnitSndPlayCreateSound(UNIT *ptUnit)
 {
 	DWORD dwTick;

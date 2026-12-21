@@ -179,7 +179,6 @@ void __fastcall ObjectCreate(UNIT *ptUnit, DWORD hRoom, int nX, int nY, DWORD dw
 {
 	COBJECTDATA *ptData;
 	OBJECTSTXT *ptObjectTxt;
-	DWORD dwRecord;
 	DWORD dwLevel;
 	int eLevelId;
 	int i;
@@ -235,27 +234,6 @@ void __fastcall ObjectCreate(UNIT *ptUnit, DWORD hRoom, int nX, int nY, DWORD dw
 		else if (dwLevel == 4)
 			OBJECT_DATA(ptUnit)->field_04 = 38;
 		break;
-	case 338:
-		dwRecord = GuildGetData();
-		if (dwRecord)
-		{
-			ptUnit->ptInventory = D2CommonGuildsGetVaultInventory(dwRecord);
-			D2CommonGuildsSetVaultUnitId(dwRecord, ptUnit->dwId);
-		}
-		break;
-	case 339:
-		dwRecord = GuildGetData();
-		if (dwRecord)
-		{
-			ptUnit->ptInventory = D2CommonGuildsGetTrophyCaseInventory(dwRecord);
-			D2CommonGuildsSetTrophyCaseUnitId(dwRecord, ptUnit->dwId);
-		}
-		break;
-	case 340:
-		dwRecord = GuildGetData();
-		if (dwRecord)
-			D2CommonGuildsSetMessageBoardUnitId(dwRecord, ptUnit->dwId);
-		break;
 	}
 	if (!ObjectUpdateEnvEffect(ptUnit, TRUE))
 		ObjectUpdateLight(ptUnit, ptObjectTxt->Lit[ptUnit->dwMode], ptObjectTxt->Red, ptObjectTxt->Green, ptObjectTxt->Blue);
@@ -297,7 +275,7 @@ void __fastcall ObjectDestroy(UNIT *ptUnit)
 		D2CommonUnitRoomRemoveUnit(ptUnit);
 		UnitDestroyLight(ptUnit);
 	}
-#line 250
+#line 252
 	D2FREE2((void *)ptUnit->uTypeData);
 }
 
@@ -433,7 +411,7 @@ static void __fastcall ObjectUpdateDoorFrame(UNIT *ptUnit)
 			ptUnit->nAnimPos = nFrame - (int)ptUnit->nAnimRate;
 		return;
 	}
-#line 337
+#line 339
 	D2WARN(0);
 }
 
@@ -456,7 +434,7 @@ static void __fastcall ObjectUpdateDoorEnd(UNIT *ptUnit)
 	}
 	else
 	{
-#line 283
+#line 285
 		D2WARN(0);
 	}
 	if (OBJECT_DATA(ptUnit)->ptObjectTxt->Selectable[ptUnit->dwMode])
@@ -555,7 +533,7 @@ void __fastcall ObjectShrineOnBooster(UNIT *ptUnit, SHRINESTXT *ptShrineData)
 {
 	const SHRINECHART *ptChart;
 
-#line 860
+#line 862
 	D2ASSERT(ptShrineData->bCode < sgnShrineChartSize);
 	ptChart = &sgatShrineChart[ptShrineData->bCode];
 	if (ptChart->dwOverlay != 0xFFFFFFFF)
@@ -577,9 +555,9 @@ static inline void ObjectShrineSound(UNIT *ptUnit, UNIT *ptPlayer)
 	SHRINESTXT *ptShrineData = (SHRINESTXT *)D2CommonUnitGetObjectShrine(ptUnit);
 	const SHRINECHART *ptChart;
 
-#line 882
+#line 884
 	D2ASSERT(ptShrineData);
-#line 883
+#line 885
 	D2ASSERT(ptShrineData->bCode < sgnShrineChartSize);
 	ptChart = &sgatShrineChart[ptShrineData->bCode];
 	if (ptChart->dwSound)
@@ -591,9 +569,9 @@ static inline void ObjectShrineInit(UNIT *ptUnit)
 	SHRINESTXT *ptShrineData = (SHRINESTXT *)D2CommonUnitGetObjectShrine(ptUnit);
 	const SHRINECHART *ptChart;
 
-#line 922
+#line 924
 	D2ASSERT(ptShrineData);
-#line 923
+#line 925
 	D2ASSERT(ptShrineData->bCode < sgnShrineChartSize);
 	ptChart = &sgatShrineChart[ptShrineData->bCode];
 	if (ptChart->pfnInit)
@@ -616,7 +594,7 @@ void __fastcall ObjectOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptArgs)
 	switch (dwMode)
 	{
 	default:
-#line 956
+#line 958
 		D2WARN(0);
 		return;
 	case 21:
@@ -676,7 +654,7 @@ static void __fastcall ObjectChangeDoorMode(UNIT *ptUnit, DWORD dwParam1, int nP
 	DWORD dwX, dwY, hRoom;
 	int nOpenFrames;
 
-#line 565
+#line 567
 	D2ASSERT(nParam2 < NUM_OBJECTMODES);
 	nOpenFrames = ptObjectTxt->FrameCnt[1];
 	if (nParam2 == 0 && ptUnit->dwMode == 2 && ptObjectTxt->FrameCnt[3] != 256)
@@ -865,11 +843,7 @@ static BYTE __fastcall ObjectClientOnSkeletonSpawn(UNIT *ptUnit)
 	return TRUE;
 }
 
-static BYTE __fastcall ObjectClientOnAmbientSound(UNIT *ptUnit)
-{
-	return TRUE;
-}
-
+#line 760
 static BYTE __fastcall ObjectClientOnTimedSpawn(UNIT *ptUnit)
 {
 	DWORD dwTick = GetTickCount();
@@ -894,6 +868,13 @@ static BYTE __fastcall ObjectClientOnTimedSpawn(UNIT *ptUnit)
 	return TRUE;
 }
 
+#line 755
+static BYTE __fastcall ObjectClientOnAmbientSound(UNIT *ptUnit)
+{
+	return TRUE;
+}
+
+#line 785
 static BYTE __fastcall ObjectClientOnDistantDestroy(UNIT *ptUnit)
 {
 	DWORD dwTick = GetTickCount();
@@ -1008,7 +989,7 @@ BYTE __fastcall ObjectUpdateByClientFn(UNIT *ptUnit)
 {
 	OBJECTSTXT *ptTypeData = (OBJECTSTXT *)D2CommonObjTblsGetObject(ptUnit->dwClassId);
 
-#line 1381
+#line 1383
 	D2ASSERT(ptTypeData->bClientProcessFunction < sizeof( sgpfnProcessFunctions ) / \
 		sizeof( ptClientObjectProcess ));
 	if (ptTypeData->bClientProcessFunction)
@@ -1022,16 +1003,16 @@ void __fastcall ObjectSetPortalInfo(SCMD_59 *ptCmd)
 	BYTE nLevelId;
 	BYTE bFlags;
 
-#line 1398
+#line 1400
 	D2ASSERT(ptCmd);
 	hSrcPortal = UnitGetFromId(ptCmd->dwPortalId, UNIT_OBJECT);
-#line 1401
+#line 1403
 	D2ASSERT(hSrcPortal);
-#line 1404
+#line 1406
 	D2ASSERT(UnitGetClass(hSrcPortal) == OBJECTCLASS_TOWNPORTAL || UnitGetClass(hSrcPortal) == OBJECTCLASS_PORTALPERMANENT);
 	nLevelId = ptCmd->bLevelId;
 	D2_OPAQUE(nLevelId);
-#line 1406
+#line 1408
 	D2ASSERTMSG(nLevelId <= 255, "ptCmd->bLevelId <= 255");
 	OBJECT_DATA(hSrcPortal)->field_04 = (BYTE)nLevelId;
 	bFlags = D2CommonUnitGetObjectFlags(hSrcPortal);

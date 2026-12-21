@@ -57,28 +57,6 @@ BOOL __fastcall SkillsUnHolyBolt(GAME *ptGame, UNIT *hUnit, int nLevel)
 	return TRUE;
 }
 
-#line 2012
-void __fastcall SkillsMonstAmplifyDamage(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel)
-{
-	SKILLSTATE tState;
-	int i;
-
-	if (!SkillsMonstValidTarget(ptGame, hUnit, hTarget))
-		return;
-	for (i = 0; i < (int)(sizeof(SKILLSTATE) / sizeof(DWORD)); i++)
-		((DWORD *)&tState)[i] = 0;
-	tState.hSource = hUnit;
-	tState.hTarget = hTarget;
-	tState.nSkill = SKILL_NECROMANCER_START;
-	tState.nLevel = nLevel;
-	tState.nDuration = D2CommonSkillsCalcParamThreeByLevel(SKILL_NECROMANCER_START, nLevel);
-	tState.dwStatId = 36;
-	tState.nStatValue = -(int)D2CommonSkillsGetTypeParamFive(SKILL_NECROMANCER_START);
-	tState.dwState = 9;
-	tState.pfnRemove = 0;
-	SkillsSetState(&tState);
-}
-
 #line 61
 BOOL __fastcall SkillsFireHitStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 {
@@ -226,12 +204,6 @@ BOOL __fastcall SkillsMagottDown(GAME *ptGame, UNIT *hUnit, int nLevel)
 	return TRUE;
 }
 
-#line 2612
-BOOL __fastcall ObjectThemeNone(GAME *ptGame, GAMEROOM *hRoom, GAMERECT *ptRect)
-{
-	return TRUE;
-}
-
 #line 232
 BOOL __fastcall SkillsMagottLay(GAME *ptGame, UNIT *hUnit, int nLevel)
 {
@@ -362,23 +334,6 @@ BOOL __fastcall SkillsCursedBallTrapRight(GAME *ptGame, UNIT *hUnit, int nLevel)
 	hUnit->dwFlags0 |= 64;
 	SkillsCreateMissile(ptGame, MISSILE_TRAP_CURSED_SKULL_RIGHT, hUnit, nLevel, 0, 0, 0, 0, 0);
 	return TRUE;
-}
-
-#line 2070
-void __fastcall SkillsMonstDecrepify(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel)
-{
-	DWORD hList;
-	DWORD dwValue;
-
-	if (!SkillsMonstValidTarget(ptGame, hUnit, hTarget))
-		return;
-	hList = (DWORD)SkillsSetCurseState(hUnit, hTarget, SKILL_DECREPIFY, nLevel, 170, nLevel, 60);
-	if (!hList)
-		return;
-	dwValue = D2CommonSkillsGetTypeParamFive(SKILL_DECREPIFY);
-	D2CommonStatsListSetValueB(hList, 67, dwValue);
-	D2CommonStatsListSetValueB(hList, 36, dwValue);
-	D2CommonStatsListSetValueB(hList, 25, dwValue);
 }
 
 #line 363
@@ -1825,6 +1780,28 @@ BOOL __fastcall SkillsMonBoneSpirit(GAME *ptGame, UNIT *hUnit, int nLevel)
 	return TRUE;
 }
 
+#line 2012
+void __fastcall SkillsMonstAmplifyDamage(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel)
+{
+	SKILLSTATE tState;
+	int i;
+
+	if (!SkillsMonstValidTarget(ptGame, hUnit, hTarget))
+		return;
+	for (i = 0; i < (int)(sizeof(SKILLSTATE) / sizeof(DWORD)); i++)
+		((DWORD *)&tState)[i] = 0;
+	tState.hSource = hUnit;
+	tState.hTarget = hTarget;
+	tState.nSkill = SKILL_NECROMANCER_START;
+	tState.nLevel = nLevel;
+	tState.nDuration = D2CommonSkillsCalcParamThreeByLevel(SKILL_NECROMANCER_START, nLevel);
+	tState.dwStatId = 36;
+	tState.nStatValue = -(int)D2CommonSkillsGetTypeParamFive(SKILL_NECROMANCER_START);
+	tState.dwState = 9;
+	tState.pfnRemove = 0;
+	SkillsSetState(&tState);
+}
+
 #line 2033
 void __fastcall SkillsMonstWeaken(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel)
 {
@@ -1847,20 +1824,21 @@ void __fastcall SkillsMonstWeaken(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int 
 	SkillsSetState(&tState);
 }
 
-void __fastcall SkillsMonstIronMaiden(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel)
+#line 2070
+void __fastcall SkillsMonstDecrepify(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel)
 {
+	DWORD hList;
+	DWORD dwValue;
 
 	if (!SkillsMonstValidTarget(ptGame, hUnit, hTarget))
 		return;
-	SkillsSetCurseState(hUnit, hTarget, SKILL_IRON_MAIDEN, nLevel, 129, nLevel, 55);
-}
-
-void __fastcall SkillsMonstLifeTap(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel)
-{
-
-	if (!SkillsMonstValidTarget(ptGame, hUnit, hTarget))
+	hList = (DWORD)SkillsSetCurseState(hUnit, hTarget, SKILL_DECREPIFY, nLevel, 170, nLevel, 60);
+	if (!hList)
 		return;
-	SkillsSetCurseState(hUnit, hTarget, SKILL_LIFE_TAP, nLevel, 130, nLevel, 58);
+	dwValue = D2CommonSkillsGetTypeParamFive(SKILL_DECREPIFY);
+	D2CommonStatsListSetValueB(hList, 67, dwValue);
+	D2CommonStatsListSetValueB(hList, 36, dwValue);
+	D2CommonStatsListSetValueB(hList, 25, dwValue);
 }
 
 #line 2086
@@ -2100,6 +2078,16 @@ BOOL __fastcall SkillsMonstStart(GAME *ptGame, UNIT *hUnit, int nSkillId  , int 
 	return TRUE;
 }
 
+#line 2054
+void __fastcall SkillsMonstIronMaiden(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel)
+{
+
+	if (!SkillsMonstValidTarget(ptGame, hUnit, hTarget))
+		return;
+	SkillsSetCurseState(hUnit, hTarget, SKILL_IRON_MAIDEN, nLevel, 129, nLevel, 55);
+}
+
+#line 2551
 BOOL __fastcall SkillsMonstUse(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nLevel)
 {
 #line 2557
@@ -2115,4 +2103,13 @@ BOOL __fastcall SkillsMonstUse(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nL
 			return TRUE; }
 		return FALSE; }
 	return TRUE;
+}
+
+#line 2062
+void __fastcall SkillsMonstLifeTap(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel)
+{
+
+	if (!SkillsMonstValidTarget(ptGame, hUnit, hTarget))
+		return;
+	SkillsSetCurseState(hUnit, hTarget, SKILL_LIFE_TAP, nLevel, 130, nLevel, 58);
 }

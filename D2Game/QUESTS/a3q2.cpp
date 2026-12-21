@@ -198,11 +198,6 @@ void __fastcall A3Q2Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 6);
 }
 
-#line 1806
-extern void __fastcall A2Q2UnitKilled(QUEST *pQuest, QUESTPARAM *pqParam); __inline void __fastcall A2Q2UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
-{
-}
-
 #line 1038
 void __fastcall A3Q2ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 {

@@ -260,6 +260,36 @@ DWORD __fastcall UnitModeFindPathToUnit(UNIT *ptUnit, DWORD eTOU, DWORD dwId)
 	return D2CommonPathCompute(hPath, ptUnit);
 }
 
+#line 505
+void __fastcall UnitModeSendCommandMessage(DWORD dwCmd, UNIT *ptUnit, DWORD dwArg3, DWORD dwArg4, DWORD dwUnused5)
+{
+	if (dwCmd == 19)
+		return;
+	switch (dwCmd)
+	{
+	case 1:
+	case 3:
+		MsgSendCommandTwoWords((BYTE)dwCmd, dwArg3, dwArg4);
+		break;
+	case 2:
+	case 4:
+	case 6:
+	case 7:
+	case 9:
+	case 10:
+	case 13:
+	case 14:
+	case 16:
+	case 17:
+		MsgSendCommandTwoDwords((BYTE)dwCmd, dwArg3, dwArg4);
+		break;
+	default:
+		MsgSendCommandTwoWords((BYTE)dwCmd, dwArg3, dwArg4);
+		break;
+	}
+}
+
+#line 368
 BOOL __fastcall UnitModeUpdateWalkStep(UNIT *hUnit)
 {
 	UnitModeRemoveStaleTarget(hUnit);
@@ -407,34 +437,7 @@ void __fastcall UnitModeSendActionOnUnit(WORD wTOU, DWORD dwId)
 	MsgSendCommandTwoDwords(19, wTOU, dwId);
 }
 
-void __fastcall UnitModeSendCommandMessage(DWORD dwCmd, UNIT *ptUnit, DWORD dwArg3, DWORD dwArg4, DWORD dwUnused5)
-{
-	if (dwCmd == 19)
-		return;
-	switch (dwCmd)
-	{
-	case 1:
-	case 3:
-		MsgSendCommandTwoWords((BYTE)dwCmd, dwArg3, dwArg4);
-		break;
-	case 2:
-	case 4:
-	case 6:
-	case 7:
-	case 9:
-	case 10:
-	case 13:
-	case 14:
-	case 16:
-	case 17:
-		MsgSendCommandTwoDwords((BYTE)dwCmd, dwArg3, dwArg4);
-		break;
-	default:
-		MsgSendCommandTwoWords((BYTE)dwCmd, dwArg3, dwArg4);
-		break;
-	}
-}
-
+#line 533
 void __fastcall UnitModeApplyCommand(DWORD dwCmd, UNIT *ptUnit, DWORD dwArg3, DWORD dwArg4, DWORD dwUnused5)
 {
 	UNITMODEARGS tArgs;

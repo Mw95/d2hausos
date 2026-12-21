@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "D:\\D2\\3rdParty\\STORM\\SOURCE\\SDRAW.CPP"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\3rdParty\\STORM\\SOURCE\\SDRAW.CPP"
 #include "Storm.h"
 #include <commdlg.h>
 

@@ -700,7 +700,7 @@ UNIT *__fastcall SUnitInactiveRestoreItem(GAME *ptGame, GAMEROOM *hRoom, INACTIV
 	nSize = ptRecord->wSize;
 	pbData = ptRecord->abData;
 	D2CommonITEMSUnpackBrief(pbData, nSize, TRUE, &tBrief);
-	hItem = ITEMSCreateFromBuffer(ptGame, hRoom, pbData, nSize, TRUE, &tBrief, &nUsed, 87);
+	hItem = ITEMSCreateFromBuffer(ptGame, hRoom, pbData, nSize, TRUE, &tBrief, &nUsed, 89);
 	pbData += nUsed;
 	nSize -= nUsed;
 	nSockets = tBrief.nSockets;
@@ -710,7 +710,7 @@ UNIT *__fastcall SUnitInactiveRestoreItem(GAME *ptGame, GAMEROOM *hRoom, INACTIV
 		for (; nSockets > 0; nSockets--)
 		{
 			D2CommonITEMSUnpackBrief(pbData, nSize, TRUE, &tBrief);
-			hSocket = ITEMSCreateFromBuffer(ptGame, NULL, pbData, nSize, TRUE, &tBrief, &nUsed, 87);
+			hSocket = ITEMSCreateFromBuffer(ptGame, NULL, pbData, nSize, TRUE, &tBrief, &nUsed, 89);
 			pbData += nUsed;
 			nSize -= nUsed;
 			D2CommonINVENTORYAddItem(ptInventory, hSocket, 1);

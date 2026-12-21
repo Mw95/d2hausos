@@ -410,15 +410,7 @@ static BOOL __fastcall SkillsPalOnVengeanceStart(UNIT *ptUnit, int nLevel)
 	return TRUE;
 }
 
-static BOOL __fastcall SkillsPalOnConversionStart(UNIT *ptUnit, int nLevel)
-{
-	int nDelay;
-
-	nDelay = UnitSndGetHitDelay(ptUnit, 3);
-	SoundInstCreateOrReuse(2391, ptUnit, (DWORD)nDelay, 0, 0);
-	return TRUE;
-}
-
+#line 378
 void __fastcall SkillsPalOnBlessedHammerUse(UNIT *ptUnit, int nLevel)
 {
 	CMISSILEARGS tCreate;
@@ -613,6 +605,17 @@ void __fastcall SkillsPalAssertPlayerOnCount(UNIT *hUnit)
 	D2ASSERT(UnitGetType(hUnit) == UNIT_PLAYER);
 }
 
+#line 369
+static BOOL __fastcall SkillsPalOnConversionStart(UNIT *ptUnit, int nLevel)
+{
+	int nDelay;
+
+	nDelay = UnitSndGetHitDelay(ptUnit, 3);
+	SoundInstCreateOrReuse(2391, ptUnit, (DWORD)nDelay, 0, 0);
+	return TRUE;
+}
+
+#line 728
 void __fastcall SkillsPalOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
 {
 	DWORD hSkill;

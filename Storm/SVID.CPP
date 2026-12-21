@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "D:\\D2\\3rdParty\\STORM\\SOURCE\\SVID.CPP"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\3rdParty\\STORM\\SOURCE\\SVID.CPP"
 #include "Storm.h"
 #include "StormTpl.h"
 
@@ -160,7 +160,7 @@ void __fastcall SVidReleaseDest(VIDEOREC *ptVideo);
 BOOL __stdcall SVidPlayEnd(VIDEOREC *ptVideo);
 BOOL __stdcall SVidPlayContinueSingle(VIDEOREC *ptVideo, BOOL fForce, BOOL *pfEnd);
 
-static inline VIDEOREC *SVidListNext(VIDEOREC *ptVideo)
+extern VIDEOREC *SVidListNext(VIDEOREC *ptVideo);   __inline VIDEOREC *SVidListNext(VIDEOREC *ptVideo)
 {
 	return ptVideo->m_link.Next();
 }

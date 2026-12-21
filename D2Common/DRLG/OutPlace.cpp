@@ -751,7 +751,7 @@ static __inline void sLayoutActOne(DRLGACTCTX *ptAct)
 	sLinkOutdoorLevels(ptAct, 1, 17);
 }
 
-static __inline void sLayoutActTwo(DRLGACTCTX *ptAct)
+extern void sLayoutActTwo(DRLGACTCTX *ptAct);   __inline void sLayoutActTwo(DRLGACTCTX *ptAct)
 {
 	sChainLevels(ptAct, sgctChainAct2A, sCheckChainDesert, NULL);
 	sChainLevels(ptAct, sgctChainAct2B, sCheckChainValleyOfKings, NULL);
@@ -1151,7 +1151,7 @@ static __inline int sJungleAbs(int nValue)
 	return nValue < 0 ? -nValue : nValue;
 }
 
-extern BOOL sJungleSortsBefore(JUNGLEINFO *ptA, JUNGLEINFO *ptB);   __inline BOOL sJungleSortsBefore(JUNGLEINFO *ptA, JUNGLEINFO *ptB)
+static BOOL sJungleSortsBefore(JUNGLEINFO *ptA, JUNGLEINFO *ptB)
 {
 	if (ptA->tCoords.nTileY > ptB->tCoords.nTileY)
 		return TRUE;

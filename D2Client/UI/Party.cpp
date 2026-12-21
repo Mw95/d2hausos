@@ -31,8 +31,8 @@ struct PARTYREC
 extern int gnUiPanelX;
 extern int gnUiPanelY;
 
-static WORD sgawPartyHostileHints[2][4] = { { 10114, 10110, 10112, 10109 }, { 10114, 10111, 10113, 10109 } };
-static WORD sgawPartyLootHints[2][4] = { { 10120, 10118, 10116, 10115 }, { 10120, 10119, 10117, 10115 } };
+static WORD sgawPartyHostileHints[2][4] = { { 10115, 10111, 10113, 10110 }, { 10115, 10112, 10114, 10110 } };
+static WORD sgawPartyLootHints[2][4] = { { 10121, 10119, 10117, 10116 }, { 10121, 10120, 10118, 10116 } };
 static DWORD sgadwRosterPartyIds[8] = {0};
 static PARTYREC *sgptPartyRows = 0;
 static HCELFILE sghParty = 0;
@@ -383,10 +383,10 @@ static void __fastcall UIPartyDrawRowClass(DWORD dwClass, int nY, DWORD dwColor)
 		wStr = 4156;
 		break;
 	case 5:
-		wStr = 10096;
+		wStr = 10097;
 		break;
 	case 6:
-		wStr = 10097;
+		wStr = 10098;
 		break;
 	default:
 		return;
@@ -1164,9 +1164,4 @@ void __fastcall UIPartyUnloadCels(void)
 		ArchiveFreeCel(sghPartyBar);
 		sghPartyBar = NULL;
 	}
-}
-
-HCELFILE __fastcall UIPartyGetGoldButtonCel(void)
-{
-	return sghGoldButton;
 }

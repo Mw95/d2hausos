@@ -109,7 +109,8 @@ UNIT * __fastcall UnitFindReferenced(UNIT *ptUnit)
 	return NULL;
 }
 
-extern UNIT *UnitListUnlink(UNIT **aptTable, DWORD dwId, DWORD eTOU);   __inline UNIT *UnitListUnlink(UNIT **aptTable, DWORD dwId, DWORD eTOU)
+#line 138
+static __inline UNIT *UnitListUnlink(UNIT **aptTable, DWORD dwId, DWORD eTOU)
 {
 	DWORD dwList = dwId & 127;
 	UNIT **pptRow = CUnitRow(aptTable, eTOU);
@@ -174,6 +175,13 @@ DWORD __fastcall UnitFindRoom(int nX, int nY)
 	return hFindRoom;
 }
 
+#line 1127
+UNIT * __fastcall UnitGetControlUnit(void)
+{
+	return sgptControlUnit;
+}
+
+#line 282
 void __fastcall UnitWarpToPoint(UNIT *hUnit, int nX, int nY, DWORD dwArg4)
 {
 
@@ -940,9 +948,6 @@ static void __fastcall UnitWalk(UNIT **pptRow, PFNCUNIT pfnUnitFunction)
 }
 
 #line 2477
-static void __fastcall UnitNothing(UNIT *ptUnit)
-{
-}
 
 #line 1103
 static void __fastcall UnitClearStatsBitmap(UNIT *ptUnit)
@@ -969,11 +974,7 @@ UNIT * __fastcall UnitGetPlayer(void)
 	return sgptControlUnit;
 }
 
-UNIT * __fastcall UnitGetControlUnit(void)
-{
-	return sgptControlUnit;
-}
-
+#line 1132
 BOOL __fastcall UnitTestNoControlUnitOrDead(void)
 {
 	if (!sgptControlUnit)
@@ -1497,14 +1498,6 @@ void __fastcall UnitSetDead(UNIT *ptUnit)
 }
 
 #line 1438
-BOOL __fastcall UnitIsPlayerOrMonster(UNIT *ptUnit)
-{
-#line 1815
-	D2ASSERT(ptUnit);
-	if (ptUnit->eType == UNIT_PLAYER || ptUnit->eType == UNIT_MONSTER)
-		return TRUE;
-	return FALSE;
-}
 
 #line 2111
 BOOL __fastcall UnitIsDead(UNIT *ptUnit)
@@ -1580,6 +1573,17 @@ void __fastcall UnitDestroyLight(UNIT *ptUnit)
 	}
 }
 
+#line 1438
+BOOL __fastcall UnitIsPlayerOrMonster(UNIT *ptUnit)
+{
+#line 1815
+	D2ASSERT(ptUnit);
+	if (ptUnit->eType == UNIT_PLAYER || ptUnit->eType == UNIT_MONSTER)
+		return TRUE;
+	return FALSE;
+}
+
+#line 2254
 void __fastcall UnitWalkPlayers(PFNCUNIT pfnUnitFunction)
 {
 #line 2268
@@ -1945,6 +1949,12 @@ BOOL __fastcall UnitTestSelectPet(UNIT *hControlUnit, UNIT *ptUnit)
 	return fResult;
 }
 
+#line 2477
+static void __fastcall UnitNothing(UNIT *ptUnit)
+{
+}
+
+#line 2676
 BOOL __fastcall UnitTestSelectAlly(UNIT *hControlUnit, UNIT *ptUnit)
 {
 	DWORD hSkill;

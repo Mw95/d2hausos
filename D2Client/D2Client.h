@@ -1731,7 +1731,6 @@ struct CLIENTGAMEDATA
  	DWORD		dwPingCount;
  	DWORD		dwPingMean;
  	DWORD		adwPingReply[8];
- 	DWORD		dwGuildData;
  	BOOL		fExpansion;
 };
 

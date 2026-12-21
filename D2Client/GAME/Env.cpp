@@ -123,6 +123,12 @@ void __fastcall EnvAddDrop(D2SEED *ptSeed);
 void __fastcall EnvUpdateWind(D2SEED *ptSeed);
 void __fastcall EnvDrawCelArray(DATAARRAY *ptArray, HCELFILE *phCelFiles);
 
+#line 1611
+void __fastcall EnvStubFirst(void)
+{
+}
+
+#line 129
 void __fastcall EnvInit(void)
 {
 	sgptEnvParticles = (DATAARRAY *)FogDataArraysCreate("Environment Particles", 256, sizeof(ENVPARTICLE));
@@ -230,6 +236,12 @@ void __fastcall EnvSetRainState(int eState)
 	}
 }
 
+#line 1615
+void __fastcall EnvStubSecond(void)
+{
+}
+
+#line 330
 extern void EnvStopSnow(void);   __inline void EnvStopSnow(void)
 {
 	if (sgfEnvBlizzard)
@@ -416,6 +428,12 @@ void __fastcall EnvResetSplashesAndBubbles(BOOL fWeather)
 		EnvStartActWeather(fWeather);
 }
 
+#line 1619
+void __fastcall EnvDrawCycleText(void)
+{
+}
+
+#line 558
 void __fastcall EnvStartLightning(BOOL fThunder)
 {
 	if (!sgfEnvStorm)
@@ -452,6 +470,12 @@ static __inline void EnvUpdateSplashes(void)
 	}
 }
 
+#line 1623
+void __fastcall EnvInitStub(void)
+{
+}
+
+#line 594
 void __fastcall EnvUpdateBubbles(D2SEED *ptSeed)
 {
 	BOOL fPerspective;
@@ -667,28 +691,12 @@ static __inline void EnvUpdatePhase(D2SEED *ptSeed)
 }
 
 #line 1623
-void __fastcall EnvInitStub(void)
-{
-}
-
-void __fastcall EnvShutdownStub(void)
-{
-}
 
 #line 1619
-void __fastcall EnvDrawCycleText(void)
-{
-}
 
 #line 1615
-void __fastcall EnvStubSecond(void)
-{
-}
 
 #line 1611
-void __fastcall EnvStubFirst(void)
-{
-}
 
 #line 1607
 void __fastcall EnvOnCommandIgnored(BYTE *pbCmd)
@@ -1018,6 +1026,12 @@ void __fastcall EnvDrawWeather(void)
 	}
 }
 
+#line 1627
+void __fastcall EnvShutdownStub(void)
+{
+}
+
+#line 1514
 void __fastcall EnvDrawCelArray(DATAARRAY *ptArray, HCELFILE *phCelFiles)
 {
 	D2CELCONTEXT tContext;

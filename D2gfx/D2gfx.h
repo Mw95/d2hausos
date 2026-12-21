@@ -8,6 +8,9 @@
 
 extern "C" DWORD __cdecl FogOrdinal10028(...);
 #define FogErrorManagerReport FogOrdinal10028
+extern "C" DWORD __fastcall FogOrdinal10227(void);
+#define FogIsExpansion() \
+	((BOOL)FogOrdinal10227())
 
 enum EDISPLAYTYPE
 {

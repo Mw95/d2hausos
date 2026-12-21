@@ -8,7 +8,7 @@ static D2WINEDITBOX *sgptLastClickBox = NULL;
 static DWORD sgdwLastClickTick = 0;
 static HGLOBAL sghClipboard = { 0 };
 
-static __inline int D2WinMinInt(int a, int b)
+extern int D2WinMinInt(int a, int b);   __inline int D2WinMinInt(int a, int b)
 {
 	return a < b ? a : b;
 }

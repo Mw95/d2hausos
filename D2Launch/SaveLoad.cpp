@@ -21,7 +21,7 @@ void __fastcall SaveLoadNew(const char *pszName, BYTE bClass, BYTE *pbSummary, W
 
 	memset(&sgtSaveHeader, 0, sizeof(sgtSaveHeader));
 	sgtSaveHeader.dwMagic = 0xAA55AA55;
-	sgtSaveHeader.dwVersion = 87;
+	sgtSaveHeader.dwVersion = 89;
 	strcpy(sgtSaveHeader.szName, pszName);
 	sgtSaveHeader.wField1c = 319;
 	sgtSaveHeader.wField1e = 16;
@@ -30,7 +30,7 @@ void __fastcall SaveLoadNew(const char *pszName, BYTE bClass, BYTE *pbSummary, W
 	sgtSaveHeader.wLevel = 1;
 	sgtSaveHeader.dwFlags = wFlags | 1;
 	pb = pbSummary;
-	FogD2QSSocketWriteSevenBitPair(pb, 7);
+	FogD2QSSocketWriteSevenBitPair(pb, 8);
 	pb += 2;
 	memcpy(sgtSaveHeader.abComponentGfx, sgabNewGfx, sizeof(sgtSaveHeader.abComponentGfx));
 	for (i = 0; i < 11; i++)
@@ -176,7 +176,7 @@ void __fastcall SaveLoadWriteSummary(const char *pszName, const BYTE *pbSummary,
 	sgtSaveHeader.wLevel = wLevel;
 	sgtSaveHeader.abGuildEmblem[0] = b7b;
 	sgtSaveHeader.dwMagic = 0xAA55AA55;
-	sgtSaveHeader.dwVersion = 87;
+	sgtSaveHeader.dwVersion = 89;
 	sgtSaveHeader.wField1c = 319;
 	sgtSaveHeader.wField1e = 16;
 	sgtSaveHeader.wSize = 130;
@@ -216,6 +216,8 @@ static __inline BOOL __fastcall SaveLoadVersionValid(DWORD dwVersion)
 	case 85:
 	case 86:
 	case 87:
+	case 88:
+	case 89:
 		return TRUE;
 	default:
 		return FALSE;
@@ -248,7 +250,7 @@ BOOL __fastcall SaveLoadSummary(const char *pszFileName, BYTE *pbSummary)
 	ptHeader = (TPLAYERtSaveHeader *)abFile;
 	if (fread(abFile, 1, sizeof(abFile), ptFile) >= sizeof(TPLAYERtSaveHeader) && ptHeader->dwMagic == 0xAA55AA55 && SaveLoadVersionValid(ptHeader->dwVersion))
 	{
-		FogD2QSSocketWriteSevenBitPair(pb, 7);
+		FogD2QSSocketWriteSevenBitPair(pb, 8);
 		pb += 2;
 		if (ptHeader->abComponentGfx[0] == 0)
 		{

@@ -1421,7 +1421,7 @@ BOOL __stdcall CollisnTestLine(GAMEROOM *hRoom, PTCOLPOINT ptFrom, PTCOLPOINT pt
 	return TRUE;
 }
 
-extern int CollisnAbs(int n);   __inline int CollisnAbs(int n)
+static int CollisnAbs(int n)
 {
 	return n < 0 ? -n : n;
 }

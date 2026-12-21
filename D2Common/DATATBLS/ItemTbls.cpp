@@ -2,6 +2,7 @@
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
+#include "../hell/Archive.h"
 #include "DataTbls.h"
 #include <stddef.h>
 #include <stdlib.h>
@@ -46,15 +47,6 @@ static BOOKSPELL sgtSpellFuncConversionTbl[] =
 };
 static int sgnSpellFuncConversionTblSize = arrsize(sgtSpellFuncConversionTbl);
 
-struct MAGICITEMMODSDATATBLDESC
-{
- 	int			nSize;
- 	PTMAGICAFFIXTXT	ptItemMods;
- 	PTMAGICAFFIXTXT	ptSuffixes;
- 	PTMAGICAFFIXTXT	ptPrefixes;
- 	PTMAGICAFFIXTXT	ptAutoMagic;
-};
-typedef struct MAGICITEMMODSDATATBLDESC MAGICITEMMODSDATATBLDESC;
 struct RAREITEMMODSDATATBLDESC
 {
  	int			nSize;
@@ -418,20 +410,20 @@ ITEMSTATSDATATBLDESC * __fastcall ItemTblsGetItemStatsDesc(void)
 
 DWORD __stdcall ItemTblsGetItemIndex(int nIndex)
 {
-#line 762
-	D2ASSERT(nIndex < (int) sgtItemStatsDataTblDesc.nSize);
-#line 763
-	D2ASSERT(nIndex >= 0);
-#line 764
+	if (nIndex >= sgtItemStatsDataTblDesc.nSize)
+		return -1;
+	if (nIndex < 0)
+		return -1;
+#line 766
 	D2ASSERT(sgtItemStatsDataTblDesc.pwIndexOldToCurrent);
 	return sgtItemStatsDataTblDesc.pwIndexOldToCurrent[nIndex];
 }
 
 PTITEMSTXT __stdcall ItemTblsGetItemStats(DWORD nIndex)
 {
-	if ((int)nIndex >= sgtItemStatsDataTblDesc.nSize)
+	if (nIndex >= sgtItemStatsDataTblDesc.nSize)
 		return NULL;
-#line 777
+#line 779
 	D2ASSERT(sgtItemStatsDataTblDesc.ptItemStats);
 	return &sgtItemStatsDataTblDesc.ptItemStats[nIndex];
 }
@@ -515,7 +507,7 @@ void __fastcall ItemTblsLoadMagicAffixes(HD2ARCHIVE hArchive)
 	ptPrefixes = (PTMAGICAFFIXTXT)DataTblsAllocAndTokenize(hArchive, "magicprefix", tDesc, &nPrefixes, sizeof(MAGICAFFIXTXT));
 	ptAutoMagic = (PTMAGICAFFIXTXT)DataTblsAllocAndTokenize(hArchive, "automagic", tDesc, &nAutoMagic, sizeof(MAGICAFFIXTXT));
 	sgtMagicItemModsDataTblDesc.nSize = nAutoMagic + nPrefixes + nSuffixes;
-#line 960
+#line 962
 	sgtMagicItemModsDataTblDesc.ptItemMods = (PTMAGICAFFIXTXT)D2ALLOCPOOL(NULL, sgtMagicItemModsDataTblDesc.nSize * sizeof(MAGICAFFIXTXT));
 	sgtMagicItemModsDataTblDesc.ptSuffixes = sgtMagicItemModsDataTblDesc.ptItemMods;
 	memcpy(sgtMagicItemModsDataTblDesc.ptSuffixes, ptSuffixes, nSuffixes * sizeof(MAGICAFFIXTXT));
@@ -535,7 +527,7 @@ void __fastcall ItemTblsFreeMagicAffixes(void)
 {
 	if (sgtMagicItemModsDataTblDesc.ptItemMods)
 	{
-#line 992
+#line 994
 		D2FREEPOOL(NULL, sgtMagicItemModsDataTblDesc.ptItemMods);
 	}
 	sgtMagicItemModsDataTblDesc.ptItemMods = NULL;
@@ -552,10 +544,10 @@ PTMAGICAFFIXTXT __stdcall ItemTblsGetMagicAffix(int nIndex)
 
 	if (nIndex < sgtMagicItemModsDataTblDesc.nSize && nIndex != -1)
 	{
-#line 1012
+#line 1014
 		D2ASSERT(sgtMagicItemModsDataTblDesc.ptItemMods);
 		ptRow = sgtMagicItemModsDataTblDesc.ptItemMods + nIndex;
-#line 1013
+#line 1015
 		D2ASSERT((sgtMagicItemModsDataTblDesc.ptItemMods + nIndex));
 		return ptRow;
 	}
@@ -592,7 +584,7 @@ void __fastcall ItemTblsLoadRareAffixes(HD2ARCHIVE hArchive)
 	ptSuffixes = (PTRAREAFFIXTXT)DataTblsAllocAndTokenize(hArchive, "raresuffix", tDesc, &nSuffixes, sizeof(RAREAFFIXTXT));
 	ptPrefixes = (PTRAREAFFIXTXT)DataTblsAllocAndTokenize(hArchive, "rareprefix", tDesc, &nPrefixes, sizeof(RAREAFFIXTXT));
 	sgtRareItemModsDataTblDesc.nSize = nSuffixes + nPrefixes;
-#line 1075
+#line 1077
 	sgtRareItemModsDataTblDesc.ptItemMods = (PTRAREAFFIXTXT)D2ALLOCPOOL(NULL, sgtRareItemModsDataTblDesc.nSize * sizeof(RAREAFFIXTXT));
 	sgtRareItemModsDataTblDesc.ptSuffixes = sgtRareItemModsDataTblDesc.ptItemMods;
 	memcpy(sgtRareItemModsDataTblDesc.ptSuffixes, ptSuffixes, nSuffixes * sizeof(RAREAFFIXTXT));
@@ -609,7 +601,7 @@ void __fastcall ItemTblsFreeRareAffixes(void)
 {
 	if (sgtRareItemModsDataTblDesc.ptItemMods)
 	{
-#line 1098
+#line 1100
 		D2FREEPOOL(NULL, sgtRareItemModsDataTblDesc.ptItemMods);
 	}
 	sgtRareItemModsDataTblDesc.ptItemMods = NULL;
@@ -626,10 +618,10 @@ PTRAREAFFIXTXT __stdcall ItemTblsGetRareAffix(int nIndex)
 
 	if (nIndex < sgtRareItemModsDataTblDesc.nSize && nIndex != -1)
 	{
-#line 1118
+#line 1120
 		D2ASSERT(sgtRareItemModsDataTblDesc.ptItemMods);
 		ptRow = sgtRareItemModsDataTblDesc.ptItemMods + nIndex;
-#line 1119
+#line 1121
 		D2ASSERT((sgtRareItemModsDataTblDesc.ptItemMods + nIndex));
 		return ptRow;
 	}
@@ -727,10 +719,10 @@ PTUNIQUEITEMSTXT __stdcall ItemTblsGetUniqueItem(int nIndex)
 
 	if (nIndex < sgtUniqueItemModsDataTblDesc.nSize && nIndex != -1)
 	{
-#line 1258
+#line 1260
 		D2ASSERT(sgtUniqueItemModsDataTblDesc.ptItemMods);
 		ptRow = sgtUniqueItemModsDataTblDesc.ptItemMods + nIndex;
-#line 1259
+#line 1261
 		D2ASSERT((sgtUniqueItemModsDataTblDesc.ptItemMods + nIndex));
 		return ptRow;
 	}
@@ -1030,10 +1022,10 @@ PTSETITEMSTXT __stdcall ItemTblsGetSetItem(int nIndex)
 
 	if (nIndex < sgtSetItemModsDataTblDesc.nSize && nIndex != -1)
 	{
-#line 1720
+#line 1722
 		D2ASSERT(sgtSetItemModsDataTblDesc.ptItemMods);
 		ptRow = sgtSetItemModsDataTblDesc.ptItemMods + nIndex;
-#line 1721
+#line 1723
 		D2ASSERT((sgtSetItemModsDataTblDesc.ptItemMods + nIndex));
 		return ptRow;
 	}
@@ -1098,10 +1090,10 @@ PTQUALITYITEMSTXT __stdcall ItemTblsGetQualityItem(int nIndex)
 
 	if (nIndex < sgtHiqualityItemModsDataTblDesc.nSize && nIndex != -1)
 	{
-#line 1821
+#line 1823
 		D2ASSERT(sgtHiqualityItemModsDataTblDesc.ptItemMods);
 		ptRow = sgtHiqualityItemModsDataTblDesc.ptItemMods + nIndex;
-#line 1822
+#line 1824
 		D2ASSERT((sgtHiqualityItemModsDataTblDesc.ptItemMods + nIndex));
 		return ptRow;
 	}
@@ -1196,10 +1188,10 @@ PTGEMSTXT __stdcall ItemTblsGetGem(int nIndex)
 
 	if (nIndex < sgtGemItemModsDataTblDesc.nSize && nIndex != -1)
 	{
-#line 1983
+#line 1985
 		D2ASSERT(sgtGemItemModsDataTblDesc.ptItemMods);
 		ptRow = sgtGemItemModsDataTblDesc.ptItemMods + nIndex;
-#line 1984
+#line 1986
 		D2ASSERT((sgtGemItemModsDataTblDesc.ptItemMods + nIndex));
 		return ptRow;
 	}
@@ -1233,7 +1225,7 @@ void __fastcall ItemTblsLoadBooks(HD2ARCHIVE hArchive)
 	{
 		sgtBookItemModsDataTblDesc.ptItemMods[i].wNameString = D2LangStrGetStringIndexByKey(sgtBookItemModsDataTblDesc.ptItemMods[i].name, &pString);
 		ptStats = &sgtBookItemModsDataTblDesc.ptItemMods[i];
-#line 1993
+#line 1995
 		D2ASSERT(ptStats);
 		ptStats->spelloffset = -1;
 		for (j = 0; j < (DWORD)sgnSpellFuncConversionTblSize; j++)
@@ -1264,10 +1256,10 @@ PTBOOKSTXT __stdcall ItemTblsGetBook(int nIndex)
 
 	if (nIndex < sgtBookItemModsDataTblDesc.nSize && nIndex != -1)
 	{
-#line 2068
+#line 2070
 		D2ASSERT(sgtBookItemModsDataTblDesc.ptItemMods);
 		ptRow = sgtBookItemModsDataTblDesc.ptItemMods + nIndex;
-#line 2069
+#line 2071
 		D2ASSERT((sgtBookItemModsDataTblDesc.ptItemMods + nIndex));
 		return ptRow;
 	}
@@ -1307,10 +1299,10 @@ PTLOWQUALITYITEMSTXT __stdcall ItemTblsGetLowQualityItem(int nIndex)
 
 	if (nIndex < sgtLowQualityItemModsDataTblDesc.nSize && nIndex != -1)
 	{
-#line 2120
+#line 2122
 		D2ASSERT(sgtLowQualityItemModsDataTblDesc.ptItemMods);
 		ptRow = sgtLowQualityItemModsDataTblDesc.ptItemMods + nIndex;
-#line 2121
+#line 2123
 		D2ASSERT((sgtLowQualityItemModsDataTblDesc.ptItemMods + nIndex));
 		return ptRow;
 	}
@@ -1410,7 +1402,7 @@ void __fastcall ItemTblsFreeItemStatCost(void)
 
 PTITEMSTATCOSTTXT __stdcall ItemTblsGetItemStatCost(int nStat)
 {
-#line 2270
+#line 2272
 	D2ASSERT(nStat >= 0 && nStat < sgtStatsDataTblDesc.nSize);
 	return &sgtStatsDataTblDesc.ptStats[nStat];
 }
@@ -1441,12 +1433,12 @@ void __fastcall ItemTblsLoadGamble(HD2ARCHIVE hArchive)
 	ptGamble = (PTGAMBLETXT)DataTblsAllocAndTokenize(hArchive, "gamble", tDesc, &sgtGambleDataTblDesc.nSize, sizeof(GAMBLETXT));
 	if (sgtGambleDataTblDesc.nSize)
 	{
-#line 2330
+#line 2332
 		sgtGambleDataTblDesc.pnItems = (int *)D2ALLOCPOOL(NULL, sgtGambleDataTblDesc.nSize * sizeof(int));
 		for (i = 0; i < sgtGambleDataTblDesc.nSize; i++)
 		{
 			ptItemStats = ItemTblsFindItemByCode(ptGamble[i].code, &nId);
-#line 2337
+#line 2339
 			D2ASSERT(ptItemStats != NULL);
 			ptGamble[i].dwLevel = ptItemStats->level;
 			ptGamble[i].nIndex = nId;
@@ -1477,7 +1469,7 @@ void __fastcall ItemTblsFreeGamble(void)
 {
 	if (sgtGambleDataTblDesc.pnItems)
 	{
-#line 2380
+#line 2382
 		D2FREEPOOL(NULL, sgtGambleDataTblDesc.pnItems);
 		sgtGambleDataTblDesc.pnItems = NULL;
 		sgtGambleDataTblDesc.nSize = 0;
@@ -1557,7 +1549,7 @@ ITEMTYPESTATSTBLDESC * __fastcall ItemTblsGetItemTypeDesc(void)
 
 PTITEMTYPESTXT __stdcall ItemTblsGetItemType(int nIndex)
 {
-#line 2493
+#line 2495
 	D2ASSERT(nIndex >= 0 && nIndex < (int)sgtItemTypeStatsTblDesc.nSize);
 	return &sgtItemTypeStatsTblDesc.ptItemTypeStats[nIndex];
 }
@@ -1570,15 +1562,15 @@ void __fastcall ItemTblsLoadRunes(HD2ARCHIVE hArchive)
 		{ "rune name", EXCEL_TYPE_STRING, 63, offsetof(RUNESTXT, rune_name), NULL },
 		{ "complete", EXCEL_TYPE_BYTE, 0, offsetof(RUNESTXT, complete), NULL },
 		{ "server", EXCEL_TYPE_BYTE, 0, offsetof(RUNESTXT, server), NULL },
-		{ "itype1", EXCEL_TYPE_CODETODWORD, 0, offsetof(RUNESTXT, itype[0]), &sgtDataTables.ptItemTypesIndex },
-		{ "itype2", EXCEL_TYPE_CODETODWORD, 0, offsetof(RUNESTXT, itype[1]), &sgtDataTables.ptItemTypesIndex },
-		{ "itype3", EXCEL_TYPE_CODETODWORD, 0, offsetof(RUNESTXT, itype[2]), &sgtDataTables.ptItemTypesIndex },
-		{ "itype4", EXCEL_TYPE_CODETODWORD, 0, offsetof(RUNESTXT, itype[3]), &sgtDataTables.ptItemTypesIndex },
-		{ "itype5", EXCEL_TYPE_CODETODWORD, 0, offsetof(RUNESTXT, itype[4]), &sgtDataTables.ptItemTypesIndex },
-		{ "itype6", EXCEL_TYPE_CODETODWORD, 0, offsetof(RUNESTXT, itype[5]), &sgtDataTables.ptItemTypesIndex },
-		{ "etype1", EXCEL_TYPE_CODETODWORD, 0, offsetof(RUNESTXT, etype[0]), &sgtDataTables.ptItemTypesIndex },
-		{ "etype2", EXCEL_TYPE_CODETODWORD, 0, offsetof(RUNESTXT, etype[1]), &sgtDataTables.ptItemTypesIndex },
-		{ "etype3", EXCEL_TYPE_CODETODWORD, 0, offsetof(RUNESTXT, etype[2]), &sgtDataTables.ptItemTypesIndex },
+		{ "itype1", EXCEL_TYPE_CODETOBYTE, 0, offsetof(RUNESTXT, itype[0]), &sgtDataTables.ptItemTypesIndex },
+		{ "itype2", EXCEL_TYPE_CODETOBYTE, 0, offsetof(RUNESTXT, itype[1]), &sgtDataTables.ptItemTypesIndex },
+		{ "itype3", EXCEL_TYPE_CODETOBYTE, 0, offsetof(RUNESTXT, itype[2]), &sgtDataTables.ptItemTypesIndex },
+		{ "itype4", EXCEL_TYPE_CODETOBYTE, 0, offsetof(RUNESTXT, itype[3]), &sgtDataTables.ptItemTypesIndex },
+		{ "itype5", EXCEL_TYPE_CODETOBYTE, 0, offsetof(RUNESTXT, itype[4]), &sgtDataTables.ptItemTypesIndex },
+		{ "itype6", EXCEL_TYPE_CODETOBYTE, 0, offsetof(RUNESTXT, itype[5]), &sgtDataTables.ptItemTypesIndex },
+		{ "etype1", EXCEL_TYPE_CODETOBYTE, 0, offsetof(RUNESTXT, etype[0]), &sgtDataTables.ptItemTypesIndex },
+		{ "etype2", EXCEL_TYPE_CODETOBYTE, 0, offsetof(RUNESTXT, etype[1]), &sgtDataTables.ptItemTypesIndex },
+		{ "etype3", EXCEL_TYPE_CODETOBYTE, 0, offsetof(RUNESTXT, etype[2]), &sgtDataTables.ptItemTypesIndex },
 		{ "rune1", EXCEL_TYPE_CODETODWORD, 0, offsetof(RUNESTXT, rune[0]), &sgtDataTables.ptItemsIndex },
 		{ "rune2", EXCEL_TYPE_CODETODWORD, 0, offsetof(RUNESTXT, rune[1]), &sgtDataTables.ptItemsIndex },
 		{ "rune3", EXCEL_TYPE_CODETODWORD, 0, offsetof(RUNESTXT, rune[2]), &sgtDataTables.ptItemsIndex },
@@ -1609,10 +1601,37 @@ void __fastcall ItemTblsLoadRunes(HD2ARCHIVE hArchive)
 		{ "t1param6", EXCEL_TYPE_DWORD, 0, offsetof(RUNESTXT, t1[5].param), NULL },
 		{ "t1min6", EXCEL_TYPE_DWORD, 0, offsetof(RUNESTXT, t1[5].min), NULL },
 		{ "t1max6", EXCEL_TYPE_DWORD, 0, offsetof(RUNESTXT, t1[5].max), NULL },
+		{ "t1code7", EXCEL_TYPE_NAMETODWORD, 0, offsetof(RUNESTXT, t1[6].nModOffset), &sgtDataTables.ptPropertiesIndex },
+		{ "t1param7", EXCEL_TYPE_DWORD, 0, offsetof(RUNESTXT, t1[6].param), NULL },
+		{ "t1min7", EXCEL_TYPE_DWORD, 0, offsetof(RUNESTXT, t1[6].min), NULL },
+		{ "t1max7", EXCEL_TYPE_DWORD, 0, offsetof(RUNESTXT, t1[6].max), NULL },
 		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
+	char szPath[MAX_PATH];
+	HANDLE hFile;
 
 	sgtDataTables.ptRunesIndex = FogExcelIndexCreate();
+	wsprintfA(szPath, "%s\\%s%s", "DATA\\GLOBAL\\EXCEL", "runessrv", ".txt");
+	if (ArchiveOpenFile(hArchive, szPath, &hFile, TRUE))
+	{
+		ArchiveCloseFile(hArchive, hFile);
+#line 2590
+		FogErrorManagerWarn("Found runessrv.txt in archive - This file should only be in server builds.", D2_THIS_FILE, __LINE__);
+	}
+	wsprintfA(szPath, "%s\\%s%s", "DATA\\GLOBAL\\EXCEL", "runessrv", ".bin");
+	if (ArchiveOpenFile(hArchive, szPath, &hFile, TRUE))
+	{
+		ArchiveCloseFile(hArchive, hFile);
+#line 2594
+		FogErrorManagerWarn("Found runessrv.bin in archive - This file should only be in server builds.", D2_THIS_FILE, __LINE__);
+	}
+	wsprintfA(szPath, "%s\\%s%s", "DATA\\GLOBAL\\EXCEL", "runessrv", ".xls");
+	if (ArchiveOpenFile(hArchive, szPath, &hFile, TRUE))
+	{
+		ArchiveCloseFile(hArchive, hFile);
+#line 2598
+		FogErrorManagerWarn("Found runessrv.bin in archive - This file should only be in server builds.", D2_THIS_FILE, __LINE__);
+	}
 	sgtRuneWordsTblDesc.ptRunes = (PTRUNESTXT)DataTblsAllocAndTokenize(hArchive, "runes", tDesc, &sgtRuneWordsTblDesc.nSize, sizeof(RUNESTXT));
 }
 
@@ -1635,7 +1654,7 @@ void __stdcall ItemTblsSetRuneWord(int nIndex, PTRUNESTXT ptRune)
 			pbTable -= 4;
 			nSize += 4;
 		}
-#line 2607
+#line 2653
 		pbTable = (BYTE *)FogErrorManagerPoolRealloc(NULL, pbTable, nSize, D2_THIS_FILE, __LINE__, 0);
 		if (gbReadBinTables)
 		{
@@ -1651,7 +1670,7 @@ void __stdcall ItemTblsSetRuneWord(int nIndex, PTRUNESTXT ptRune)
 
 PTRUNESTXT __stdcall ItemTblsGetRuneWord(int nIndex)
 {
-#line 2630
+#line 2676
 	D2ASSERT(nIndex > 0 && nIndex < (int)sgtRuneWordsTblDesc.nSize);
 	return &sgtRuneWordsTblDesc.ptRunes[nIndex];
 }

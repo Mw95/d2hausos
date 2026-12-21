@@ -2407,9 +2407,6 @@
 #define D2CommonITEMSRollElixirKind(hItem) \
 	D2CommonOrdinal10862((DWORD)(hItem))
 
-#define D2CommonITEMSAddRandomSkillStatsByType(hItem, nLevel) \
-	D2CommonOrdinal10863((DWORD)(hItem), (DWORD)(nLevel))
-
 #define D2CommonCOMPOSITGetCofName(hUnit, nClass, nMode, eTOU, dwInventory, pszOut, pdwWeaponClass, fPath, \
 	fResolve)                                                                                              \
 	((int)D2CommonOrdinal10884((DWORD)(hUnit), (DWORD)(nClass), (DWORD)(nMode), (DWORD)(eTOU),             \
@@ -3157,174 +3154,6 @@
 #define D2CommonGuildNothing(dwUnused1) \
 	D2CommonOrdinal10019((DWORD)(dwUnused1))
 
-#define D2CommonGuildsDataNew(pPool) \
-	D2CommonOrdinal11155((DWORD)(pPool))
-
-#define D2CommonGuildsDataFree(pData) \
-	D2CommonOrdinal11156((DWORD)(pData))
-
-#define D2CommonGuildsReceiveSave(hGuildData, dwUnused, wChunk, wOffset, wTotal, pbChunk)                \
-	((BOOL)D2CommonOrdinal11157((DWORD)(hGuildData), (DWORD)(dwUnused), (WORD)(wChunk), (WORD)(wOffset), \
-		(WORD)(wTotal), (DWORD)(pbChunk)))
-
-#define D2CommonGuildsReceiveRoster(hGuildData, dwUnused, wChunk, wOffset, wTotal, pbChunk)              \
-	((BOOL)D2CommonOrdinal11158((DWORD)(hGuildData), (DWORD)(dwUnused), (WORD)(wChunk), (WORD)(wOffset), \
-		(WORD)(wTotal), (DWORD)(pbChunk)))
-
-#define D2CommonGuildsWriteSave(hGuildData, pbBuffer, dwUnused, fItems) \
-	((int)D2CommonOrdinal11159((DWORD)(hGuildData), (DWORD)(pbBuffer), (DWORD)(dwUnused), (DWORD)(fItems)))
-
-#define D2CommonGuildsWriteRoster(hGuildData, pbBuffer, nSize) \
-	((int)D2CommonOrdinal11160((DWORD)(hGuildData), (DWORD)(pbBuffer), (DWORD)(nSize)))
-
-#define D2CommonGuildsGetActive(hGuildData) \
-	D2CommonOrdinal11161((DWORD)(hGuildData))
-
-#define D2CommonGuildGetTag(hGuildData) \
-	((BYTE *)D2CommonOrdinal11162((DWORD)(hGuildData)))
-
-#define D2CommonGuildGetName(hGuildData) \
-	((BYTE *)D2CommonOrdinal11163((DWORD)(hGuildData)))
-
-#define D2CommonGuildGetWebLink(hGuildData) \
-	((BYTE *)D2CommonOrdinal11164((DWORD)(hGuildData)))
-
-#define D2CommonGuildSetWebLink(hGuildData, pSrc) \
-	D2CommonOrdinal11165((DWORD)(hGuildData), (DWORD)(pSrc))
-
-#define D2CommonGuildGetCharter(hGuildData) \
-	((BYTE *)D2CommonOrdinal11166((DWORD)(hGuildData)))
-
-#define D2CommonGuildSetCharter(hGuildData, pSrc) \
-	D2CommonOrdinal11167((DWORD)(hGuildData), (DWORD)(pSrc))
-
-#define D2CommonGuildsGetMembers(hGuildData) \
-	D2CommonOrdinal11168((DWORD)(hGuildData))
-
-#define D2CommonGuildGetEmblem(hGuildData, pbOut1, pbOut2, pbOut3) \
-	D2CommonOrdinal11169((DWORD)(hGuildData), (DWORD)(pbOut1), (DWORD)(pbOut2), (DWORD)(pbOut3))
-
-#define D2CommonGuildSetEmblem(hGuildData, bVal1, bVal2, bVal3) \
-	((DWORD(__stdcall *)(DWORD, BYTE, BYTE, BYTE))D2CommonOrdinal11170)((DWORD)(hGuildData), (bVal1), (bVal2), (bVal3))
-
-#define D2CommonGuildsGetByteAfterEmblem(hGuildData) \
-	D2CommonOrdinal11171((DWORD)(hGuildData))
-
-#define D2CommonGuildGetFlags(hGuildData) \
-	D2CommonOrdinal11172((DWORD)(hGuildData))
-
-#define D2CommonGuildsGetCounterB(hGuildData) \
-	D2CommonOrdinal11173((DWORD)(hGuildData))
-
-#define D2CommonGuildsDonateGold(hGuildData, pszName, dwAmount) \
-	D2CommonOrdinal11175((DWORD)(hGuildData), (DWORD)(pszName), (DWORD)(dwAmount))
-
-#define D2CommonGuildsGetNextRankThreshold(hGuildData) \
-	D2CommonOrdinal11176((DWORD)(hGuildData))
-
-#define D2CommonGuildsGetCounterA(hGuildData) \
-	D2CommonOrdinal11177((DWORD)(hGuildData))
-
-#define D2CommonGuildsAddCounterA(hGuildData, dwAmount) \
-	D2CommonOrdinal11179((DWORD)(hGuildData), (DWORD)(dwAmount))
-
-#define D2CommonGuildsSubtractCounterA(hGuildData, dwAmount) \
-	D2CommonOrdinal11180((DWORD)(hGuildData), (DWORD)(dwAmount))
-
-#define D2CommonGuildsGetVaultInventory(hGuildData) \
-	D2CommonOrdinal11181((DWORD)(hGuildData))
-
-#define D2CommonGuildsSetVaultUnitId(hGuildData, dwVal) \
-	D2CommonOrdinal11182((DWORD)(hGuildData), (DWORD)(dwVal))
-
-#define D2CommonGuildsGetVaultUnitId(hGuildData) \
-	D2CommonOrdinal11183((DWORD)(hGuildData))
-
-#define D2CommonGuildsGetVaultItemData(hGuildData, ppOut, pwOut) \
-	D2CommonOrdinal11184((DWORD)(hGuildData), (DWORD)(ppOut), (DWORD)(pwOut))
-
-#define D2CommonGuildsGetTrophyCaseInventory(hGuildData) \
-	D2CommonOrdinal11185((DWORD)(hGuildData))
-
-#define D2CommonGuildsSetTrophyCaseUnitId(hGuildData, dwVal) \
-	D2CommonOrdinal11186((DWORD)(hGuildData), (DWORD)(dwVal))
-
-#define D2CommonGuildsGetTrophyCaseUnitId(hGuildData) \
-	D2CommonOrdinal11187((DWORD)(hGuildData))
-
-#define D2CommonGuildsGetTrophyCaseItemData(hGuildData, ppOut, pwOut) \
-	D2CommonOrdinal11188((DWORD)(hGuildData), (DWORD)(ppOut), (DWORD)(pwOut))
-
-#define D2CommonGuildsSetMessageBoardUnitId(hGuildData, dwVal) \
-	D2CommonOrdinal11189((DWORD)(hGuildData), (DWORD)(dwVal))
-
-#define D2CommonGuildsGetMessageBoardUnitId(hGuildData) \
-	D2CommonOrdinal11190((DWORD)(hGuildData))
-
-#define D2CommonGuildsPostAppend(hGuildData, pszName, pszText) \
-	((BOOL)D2CommonOrdinal11191((DWORD)(hGuildData), (DWORD)(pszName), (DWORD)(pszText)))
-
-#define D2CommonGuildsPostRead(hGuildData, nPos, pszNameOut, pszTextOut) \
-	D2CommonOrdinal11192((DWORD)(hGuildData), (DWORD)(nPos), (DWORD)(pszNameOut), (DWORD)(pszTextOut))
-
-#define D2CommonGuildsCopyPostBuffer(hGuildData, pDst) \
-	D2CommonOrdinal11193((DWORD)(hGuildData), (DWORD)(pDst))
-
-#define D2CommonGuildsPostReceive(hGuildData, wSize, wOffset, wTotalSize, pData)                     \
-	D2CommonOrdinal11194((DWORD)(hGuildData), (DWORD)(wSize), (DWORD)(wOffset), (DWORD)(wTotalSize), \
-		(DWORD)(pData))
-
-#define D2CommonGuildsListGetNext(hGuildData, ptCur) \
-	D2CommonOrdinal11195((DWORD)(hGuildData), (DWORD)(ptCur))
-
-#define D2CommonGuildsListFindByName(hGuildData, pszName) \
-	D2CommonOrdinal11196((DWORD)(hGuildData), (DWORD)(pszName))
-
-#define D2CommonGuildsMemberSnapshot(hMember, pDst) \
-	D2CommonOrdinal11197((DWORD)(hMember), (DWORD)(pDst))
-
-#define D2CommonGuildsListNodeSetFromRecord(hMember, pRecord) \
-	D2CommonOrdinal11198((DWORD)(hMember), (DWORD)(pRecord))
-
-#define D2CommonGuildsGetMemberClass(hMember) \
-	D2CommonOrdinal11199((DWORD)(hMember))
-
-#define D2CommonGuildsGetMemberRank(hMember) \
-	D2CommonOrdinal11200((DWORD)(hMember))
-
-#define D2CommonGuildsSetMemberRank(hMember, nRank) \
-	D2CommonOrdinal11201((DWORD)(hMember), (DWORD)(nRank))
-
-#define D2CommonGuildsListRemoveByName(hGuildData, pszName) \
-	D2CommonOrdinal11202((DWORD)(hGuildData), (DWORD)(pszName))
-
-#define D2CommonGuildsUnpackField(dwPacked) \
-	D2CommonOrdinal11203((DWORD)(dwPacked))
-
-#define D2CommonGuildsGetRank(hGuildData) \
-	D2CommonOrdinal11204((DWORD)(hGuildData))
-
-#define D2CommonGuildsGetRankLevelId(hGuildData) \
-	D2CommonOrdinal11205((DWORD)(hGuildData))
-
-#define D2CommonGuildSetChanged(hGuildData, fSet) \
-	D2CommonOrdinal11206((DWORD)(hGuildData), (DWORD)(fSet))
-
-#define D2CommonGuildGetChanged(hGuildData) \
-	D2CommonOrdinal11207((DWORD)(hGuildData))
-
-#define D2CommonGuildsSetAllChanged(hGuildData, fSet) \
-	D2CommonOrdinal11208((DWORD)(hGuildData), (DWORD)(fSet))
-
-#define D2CommonGuildsGetEmblemChanged(hGuildData) \
-	D2CommonOrdinal11209((DWORD)(hGuildData))
-
-#define D2CommonItemSavePackList(hInventory, pbBuffer, nSize, dwUnused) \
-	((int)D2CommonOrdinal11210((DWORD)(hInventory), (DWORD)(pbBuffer), (DWORD)(nSize), (DWORD)(dwUnused)))
-
-#define D2CommonItemSaveUnpack(ptItemSave, pbBuffer) \
-	((BOOL)D2CommonOrdinal11211((DWORD)(ptItemSave), (DWORD)(pbBuffer)))
-
 #define D2CommonMissileNothingFirst(dwUnused1) \
 	D2CommonOrdinal11088Old106((DWORD)(dwUnused1))
 
@@ -3373,32 +3202,11 @@
 #define D2CommonPathRestoreCollisionMask(hUnit, fSkip) \
 	D2CommonOrdinal10144((DWORD)(hUnit), (DWORD)(fSkip))
 
-#define D2CommonItemSaveGet(ptItemSave, hItem) \
-	D2CommonOrdinal11212((DWORD)(ptItemSave), (DWORD)(hItem))
-
 #define D2CommonINVENTORYSoftReset(ptInventory) \
 	D2CommonOrdinal10300((DWORD)(ptInventory))
 
 #define D2CommonUnitIsBarbarian(hUnit) \
 	((BOOL)D2CommonOrdinal10462((DWORD)(hUnit)))
-
-#define D2CommonITEMSChooseMagicAffix(hItem, fForce, fApply, fPrefix, a5, a6) \
-	((int)D2CommonOrdinal10866((DWORD)(hItem), (DWORD)(fForce), (DWORD)(fApply), (DWORD)(fPrefix), (DWORD)(a5), (DWORD)(a6)))
-
-#define D2CommonITEMSMakeRare(hItem, nLevel) \
-	((BOOL)D2CommonOrdinal10868((DWORD)(hItem), (DWORD)(nLevel)))
-
-#define D2CommonITEMSFindBook(hItem, fScroll) \
-	((int)D2CommonOrdinal10869((DWORD)(hItem), (DWORD)(fScroll)))
-
-#define D2CommonITEMSMakeSet(hItem, a2) \
-	((BOOL)D2CommonOrdinal10870((DWORD)(hItem), (DWORD)(a2)))
-
-#define D2CommonITEMSMakeHiQuality(hItem, nLevel) \
-	((BOOL)D2CommonOrdinal10873((DWORD)(hItem), (DWORD)(nLevel)))
-
-#define D2CommonITEMSMakeLowQuality(hItem) \
-	((BOOL)D2CommonOrdinal10874((DWORD)(hItem)))
 
 #define D2CommonITEMSDataGetVersion(hItem) \
 	((WORD)D2CommonOrdinal10875((DWORD)(hItem)))
@@ -4144,7 +3952,6 @@
 #define D2CommonITEMSIsArmorRaw D2CommonOrdinal10785
 #define D2CommonITEMSIsArmorNoCheckRaw D2CommonOrdinal10784
 #define D2CommonITEMSTestHasBodyLocRaw D2CommonOrdinal10736
-#define D2CommonITEMSIsMiscellaneousNoCheckRaw D2CommonOrdinal10872
 #define D2CommonITEMSIsMiscellaneousRaw D2CommonOrdinal10816
 #define D2CommonITEMSGetZeroARaw D2CommonOrdinal10820
 #define D2CommonITEMSGetZeroBRaw D2CommonOrdinal10699Old106
@@ -4232,7 +4039,6 @@
 #define D2CommonITEMSModsTestRareFitsRaw D2CommonOrdinal10860
 #define D2CommonITEMSModsTestQualityFitsRaw D2CommonOrdinal10861
 #define D2CommonITEMSRollElixirKindRaw D2CommonOrdinal10862
-#define D2CommonITEMSAddRandomSkillStatsByTypeRaw D2CommonOrdinal10863
 #define D2CommonCOMPOSITGetCofNameRaw D2CommonOrdinal10884
 #define D2CommonCOMPOSITGetCofNameForUnitRaw D2CommonOrdinal10885
 #define D2CommonCOMPOSITGetWeaponClassIndexRaw D2CommonOrdinal10886
@@ -4479,63 +4285,6 @@
 #define D2CommonWaypointGetLevelIndexRaw D2CommonOrdinal11152
 #define D2CommonWaypointFindLevelByIndexRaw D2CommonOrdinal11153
 #define D2CommonGuildNothingRaw D2CommonOrdinal10019
-#define D2CommonGuildsDataNewRaw D2CommonOrdinal11155
-#define D2CommonGuildsDataFreeRaw D2CommonOrdinal11156
-#define D2CommonGuildsReceiveSaveRaw D2CommonOrdinal11157
-#define D2CommonGuildsReceiveRosterRaw D2CommonOrdinal11158
-#define D2CommonGuildsWriteSaveRaw D2CommonOrdinal11159
-#define D2CommonGuildsWriteRosterRaw D2CommonOrdinal11160
-#define D2CommonGuildsGetActiveRaw D2CommonOrdinal11161
-#define D2CommonGuildGetTagRaw D2CommonOrdinal11162
-#define D2CommonGuildGetNameRaw D2CommonOrdinal11163
-#define D2CommonGuildGetWebLinkRaw D2CommonOrdinal11164
-#define D2CommonGuildSetWebLinkRaw D2CommonOrdinal11165
-#define D2CommonGuildGetCharterRaw D2CommonOrdinal11166
-#define D2CommonGuildSetCharterRaw D2CommonOrdinal11167
-#define D2CommonGuildsGetMembersRaw D2CommonOrdinal11168
-#define D2CommonGuildGetEmblemRaw D2CommonOrdinal11169
-#define D2CommonGuildSetEmblemRaw D2CommonOrdinal11170
-#define D2CommonGuildsGetByteAfterEmblemRaw D2CommonOrdinal11171
-#define D2CommonGuildGetFlagsRaw D2CommonOrdinal11172
-#define D2CommonGuildsGetCounterBRaw D2CommonOrdinal11173
-#define D2CommonGuildsSetCounterBRaw D2CommonOrdinal11174
-#define D2CommonGuildsDonateGoldRaw D2CommonOrdinal11175
-#define D2CommonGuildsGetNextRankThresholdRaw D2CommonOrdinal11176
-#define D2CommonGuildsGetCounterARaw D2CommonOrdinal11177
-#define D2CommonGuildsSetCounterARaw D2CommonOrdinal11178
-#define D2CommonGuildsAddCounterARaw D2CommonOrdinal11179
-#define D2CommonGuildsSubtractCounterARaw D2CommonOrdinal11180
-#define D2CommonGuildsGetVaultInventoryRaw D2CommonOrdinal11181
-#define D2CommonGuildsSetVaultUnitIdRaw D2CommonOrdinal11182
-#define D2CommonGuildsGetVaultUnitIdRaw D2CommonOrdinal11183
-#define D2CommonGuildsGetVaultItemDataRaw D2CommonOrdinal11184
-#define D2CommonGuildsGetTrophyCaseInventoryRaw D2CommonOrdinal11185
-#define D2CommonGuildsSetTrophyCaseUnitIdRaw D2CommonOrdinal11186
-#define D2CommonGuildsGetTrophyCaseUnitIdRaw D2CommonOrdinal11187
-#define D2CommonGuildsGetTrophyCaseItemDataRaw D2CommonOrdinal11188
-#define D2CommonGuildsSetMessageBoardUnitIdRaw D2CommonOrdinal11189
-#define D2CommonGuildsGetMessageBoardUnitIdRaw D2CommonOrdinal11190
-#define D2CommonGuildsPostAppendRaw D2CommonOrdinal11191
-#define D2CommonGuildsPostReadRaw D2CommonOrdinal11192
-#define D2CommonGuildsCopyPostBufferRaw D2CommonOrdinal11193
-#define D2CommonGuildsPostReceiveRaw D2CommonOrdinal11194
-#define D2CommonGuildsListGetNextRaw D2CommonOrdinal11195
-#define D2CommonGuildsListFindByNameRaw D2CommonOrdinal11196
-#define D2CommonGuildsMemberSnapshotRaw D2CommonOrdinal11197
-#define D2CommonGuildsListNodeSetFromRecordRaw D2CommonOrdinal11198
-#define D2CommonGuildsGetMemberClassRaw D2CommonOrdinal11199
-#define D2CommonGuildsGetMemberRankRaw D2CommonOrdinal11200
-#define D2CommonGuildsSetMemberRankRaw D2CommonOrdinal11201
-#define D2CommonGuildsListRemoveByNameRaw D2CommonOrdinal11202
-#define D2CommonGuildsUnpackFieldRaw D2CommonOrdinal11203
-#define D2CommonGuildsGetRankRaw D2CommonOrdinal11204
-#define D2CommonGuildsGetRankLevelIdRaw D2CommonOrdinal11205
-#define D2CommonGuildSetChangedRaw D2CommonOrdinal11206
-#define D2CommonGuildGetChangedRaw D2CommonOrdinal11207
-#define D2CommonGuildsSetAllChangedRaw D2CommonOrdinal11208
-#define D2CommonGuildsGetEmblemChangedRaw D2CommonOrdinal11209
-#define D2CommonItemSavePackListRaw D2CommonOrdinal11210
-#define D2CommonItemSaveUnpackRaw D2CommonOrdinal11211
 #define D2CommonMissileNothingFirstRaw D2CommonOrdinal11088Old106
 #define D2CommonMissileNothingSecondRaw D2CommonOrdinal11089Old106
 #define D2CommonUnitFindsNothingFirstRaw D2CommonOrdinal11090Old106
@@ -4552,7 +4301,6 @@
 #define D2CommonITEMSTestUbercodeUnsetRaw D2CommonOrdinal10742
 #define D2CommonINVENTORYTestHasDeltaKeyRaw D2CommonOrdinal10282
 #define D2CommonPathRestoreCollisionMaskRaw D2CommonOrdinal10144
-#define D2CommonItemSaveGetRaw D2CommonOrdinal11212
 #define D2CommonINVENTORYSoftResetRaw D2CommonOrdinal10300
 
 #define D2CommonDungeonActGetTile(ptAct) \
@@ -4729,20 +4477,14 @@
 #define D2CommonITEMSDecodeBytePair(nValue, pnHigh, pnLow) \
 	D2CommonOrdinal10852((DWORD)(nValue), (DWORD)(pnHigh), (DWORD)(pnLow))
 
-#define D2CommonITEMSModsApplyAffixProperty(hItem, ptProperty) \
-	D2CommonOrdinal10857((DWORD)(hItem), (DWORD)(ptProperty))
+#define D2CommonITEMSModsApplyAffixProperty(hItem, ptProperty, fExpansion) \
+	D2CommonOrdinal10857((DWORD)(hItem), (DWORD)(ptProperty), (DWORD)(fExpansion))
 
 #define D2CommonITEMSModsCalcEtherealMods(hItem) \
-	D2CommonOrdinal10864((DWORD)(hItem))
-
-#define D2CommonITEMSChooseNormalMagicAffix(hItem, fSpawnable, fForce, fApply, fPrefix) \
-	D2CommonOrdinal10865((DWORD)(hItem), (DWORD)(fSpawnable), (DWORD)(fForce), (DWORD)(fApply), (DWORD)(fPrefix))
-
-#define D2CommonITEMSChooseRareAffix(hItem, fPrefix) \
-	D2CommonOrdinal10867((DWORD)(hItem), (DWORD)(fPrefix))
+	D2CommonOrdinal10865((DWORD)(hItem))
 
 #define D2CommonITEMSUpdateSet(hUnit, hItem, nMode) \
-	D2CommonOrdinal10871((DWORD)(hUnit), (DWORD)(hItem), (DWORD)(nMode))
+	D2CommonOrdinal10866((DWORD)(hUnit), (DWORD)(hItem), (DWORD)(nMode))
 
 #define D2CommonITEMSGetAttackFrames(hControlUnit, hItem) \
 	D2CommonOrdinal10878((DWORD)(hControlUnit), (DWORD)(hItem))
@@ -4861,9 +4603,6 @@
 #define D2CommonSkillsEndWolfForm(hUnit) \
 	D2CommonOrdinal11230((DWORD)(hUnit))
 
-#define D2CommonITEMSMakeCrafted(hItem, nLevel) \
-	D2CommonOrdinal11231((DWORD)(hItem), (DWORD)(nLevel))
-
 #define D2CommonHoradricCubeGetRecipe(nIndex) \
 	D2CommonOrdinal11232((DWORD)(nIndex))
 
@@ -4910,7 +4649,7 @@
 	D2CommonOrdinal10784((DWORD)(a0))
 
 #define D2CommonITEMSCalculateRuneItemMods(a0, a1, a2) \
-	D2CommonOrdinal10872((DWORD)(a0), (DWORD)(a1), (DWORD)(a2))
+	D2CommonOrdinal10867((DWORD)(a0), (DWORD)(a1), (DWORD)(a2))
 
 #define D2CommonITEMSGemApplyTypeByIndex(a0) \
 	D2CommonOrdinal10819((DWORD)(a0))

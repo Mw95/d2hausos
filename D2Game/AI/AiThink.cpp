@@ -65,7 +65,6 @@ void __fastcall A5Q3UnitArrived(GAME *ptGame, UNIT *hUnit);
 BOOL __fastcall A5Q3TestWaiting(GAME *ptGame);
 void __fastcall A5Q3NpcSeen(GAME *ptGame);
 void __fastcall A5Q4OpenPortal(GAME *ptGame, UNIT *hUnit);
-BOOL __fastcall AiThinkMoveToOwner(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, UNIT *hOwner, DWORD dwInReach, AIPARMS *ptParms, BOOL fStay, int nRange);
 BOOL __fastcall AiRunToTargetFlags(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD fFlags);
 BOOL __fastcall AiStepAsideOther(GAME *ptGame, UNIT *hUnit, UNIT *hOther, BYTE bRange);
 BOOL __fastcall AiWalkToTargetPlain(GAME *ptGame, UNIT *hUnit, UNIT *hTarget);
@@ -73,13 +72,6 @@ BOOL __fastcall AiWalkToPointDelete(GAME *ptGame, UNIT *hUnit, int nX, int nY);
 BOOL __fastcall AiRunToPointDelete(GAME *ptGame, UNIT *hUnit, int nX, int nY);
 static BOOL gbAiThink91Toggle = 0;
 static int gnAiThinkNpcWalks = 0;
-
-#line 9398
-void __fastcall AiThinkWait(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
-{
-	if (D2CommonUnitGetPathRoom(hUnit))
-		AiStand(ptGame, hUnit, 200);
-}
 
 #line 84
 void __fastcall AiThinkCircleTarget(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
@@ -786,47 +778,69 @@ void __fastcall AiThinkDuneBeast(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 		AiSetModeOnTarget(ptGame, hUnit, MONMODE_ATTACK2, hTarget);
 }
 
+BOOL __fastcall AiThinkShadowMove(GAME *ptGame, UNIT *hOwner, UNIT *hUnit, int nAction, BOOL fRun, int nVel, BYTE bRange);
+BOOL __fastcall AiThinkShadowFollow(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, UNIT *hOwner, DWORD dwInReach, AIPARMS *ptParms, BOOL fStay, int nRange);
+void __fastcall AiThinkFollowOwnerMelee(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms);
+
 void __fastcall AiThinkFollowOwner(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 {
+	AIGENERAL *ptAi;
+	UNIT *hOwner;
+	UNIT *hFound;
+	UNIT *hNear;
+	int nOwnerDist;
+	DWORD dwOwnerDir;
+	int nNearDist;
+	DWORD dwNearDir;
+	D2SEED *ptSeed;
 
 	EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI);
-	if (ptParms->ptAi->adwParam[0])
+	ptAi = ptParms->ptAi;
+	if (ptAi->adwParam[0])
 	{
-		AIGENERAL *ptAi;
-		UNIT *hOwner;
-		UNIT *hFound;
-		UNIT *hNear;
-		int nOwnerDist;
-		DWORD dwOwnerDir;
-		int nNearDist;
-		DWORD dwNearDir;
-
 		hOwner = AiGetOwner(hUnit);
 		if (!hOwner)
-			AiStand(ptGame, hUnit, 10);
-		else
 		{
-			D2SEED *ptSeed;
-
-			ptSeed = &hUnit->tSeed;
-			AiThinkDistance(hUnit, hOwner);
-			ptAi = ptParms->ptAi;
-			hFound = AiFindTarget(ptGame, hOwner, ptAi, &nOwnerDist, &dwOwnerDir);
-			if (hFound && (hFound->dwFlags0 & 1073741824))
-				hFound = NULL;
-			hNear = AiFindTargetInSight(ptGame, hUnit, &nNearDist, &dwNearDir);
-			if (!hNear || nNearDist > 15)
+			if (ptAi->adwParam[2])
 			{
-				hNear = NULL;
-				if (hFound && !D2CommonUnitTestLineBlocked(hUnit, hFound, 4))
+				hOwner = SUnitFind(ptGame, UNIT_PLAYER, ptAi->adwParam[2]);
+				if (hOwner)
 				{
-					nNearDist = AiThinkDistance(hUnit, hFound);
-					if (nNearDist < 20)
-						hNear = hFound;
+					AiThinkShadowMove(ptGame, hOwner, hUnit, 3, FALSE, 0, 0);
+					return;
 				}
 			}
-			if (AiThinkMoveToOwner(ptGame, hUnit, hNear, hOwner, dwNearDir, ptParms, FALSE, 6))
+			AiStand(ptGame, hUnit, 10);
+			return;
+		}
+		ptSeed = &hUnit->tSeed;
+		ptAi->adwParam[2] = hOwner->dwId;
+		AiThinkDistance(hUnit, hOwner);
+		hFound = AiFindTarget(ptGame, hOwner, ptAi, &nOwnerDist, &dwOwnerDir);
+		if (hFound && (hFound->dwFlags0 & 1073741824))
+			hFound = NULL;
+		hNear = AiFindTargetInSight(ptGame, hUnit, &nNearDist, &dwNearDir);
+		if (!hNear || nNearDist > 15)
+		{
+			hNear = NULL;
+			if (hFound && !D2CommonUnitTestLineBlocked(hUnit, hFound, 4))
+			{
+				nNearDist = AiThinkDistance(hUnit, hFound);
+				if (nNearDist < 20)
+					hNear = hFound;
+			}
+		}
+		if (D2CommonSeedRand(ptSeed, 100) < 15)
+		{
+			if (AiThinkShadowFollow(ptGame, hUnit, hNear, hOwner, dwNearDir, ptParms, TRUE, 8))
 				return;
+		}
+		else if (AiThinkShadowFollow(ptGame, hUnit, hNear, hOwner, dwNearDir, ptParms, FALSE, 7))
+			return;
+		if ((!hNear && hOwner) || D2CommonDungeonRoomIsTown(D2CommonUnitGetPathRoom(hUnit)))
+			AiStepAsideOther(ptGame, hUnit, hOwner, 4);
+		else if (hNear && !D2CommonDungeonRoomIsTown(D2CommonUnitGetPathRoom(hUnit)))
+		{
 			if (D2CommonSeedRand(ptSeed, 100) < 80)
 			{
 				SkillsSetLevel(hUnit, SKILL_HIREABLEMISSILE, ptAi->adwParam[1], 0);
@@ -839,65 +853,266 @@ void __fastcall AiThinkFollowOwner(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 				return;
 			}
 			AiWalkToTargetFast(ptGame, hUnit, hNear, 3, FALSE);
+			return;
 		}
+		else
+			AiStand(ptGame, hUnit, 20);
 	}
 	else
-	{
-		AIGENERAL *ptAi;
-		UNIT *hOwner;
-		UNIT *hFound;
-		UNIT *hNear;
-		int nOwnerDist;
-		DWORD dwOwnerDir;
-		int nNearDist;
-		DWORD dwNearDir;
-		D2SEED *ptSeed;
-
-		hOwner = AiGetOwner(hUnit);
-		if (!hOwner)
-		{
-			AiStand(ptGame, hUnit, 10);
-			return;
-		}
-		ptSeed = &hUnit->tSeed;
-		AiThinkDistance(hUnit, hOwner);
-		ptAi = ptParms->ptAi;
-		hFound = AiFindTarget(ptGame, hOwner, ptAi, &nOwnerDist, &dwOwnerDir);
-		if (hFound && (hFound->dwFlags0 & 1073741824))
-			hFound = NULL;
-		hNear = AiTryWithin(ptGame, hUnit, ptAi, &nNearDist, &dwNearDir, 24);
-		if (!hNear || nNearDist > 6)
-		{
-			hNear = NULL;
-			if (hFound)
-			{
-				nNearDist = AiThinkDistance(hUnit, hFound);
-				if (nNearDist < 36)
-					hNear = hFound;
-			}
-		}
-		if (!AiThinkSees(hUnit, hNear))
-			hNear = NULL;
-		if (AiThinkMoveToOwner(ptGame, hUnit, hNear, hOwner, dwNearDir, ptParms, FALSE, 6))
-			return;
-		if (dwNearDir)
-		{
-			if (D2CommonSeedRand(ptSeed, 100) < 80)
-			{
-				AiSetModeOnTarget(ptGame, hUnit, MONMODE_ATTACK1, hNear);
-				return;
-			}
-			AiStand(ptGame, hUnit, 10);
-			return;
-		}
-		AiSetVelocity(hUnit, 0, 0, 12);
-		AiChargeTarget(ptGame, hUnit, hNear, AIMOVE_ALL);
-	}
+		AiThinkFollowOwnerMelee(ptGame, hUnit, ptParms);
 }
 
 BOOL __fastcall AiThinkOwnerMove(GAME *ptGame, UNIT *hOwner, UNIT *hUnit, int nAction, BOOL fRun, int nVel, BYTE bRange);
 
-BOOL __fastcall AiThinkMoveToOwner(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, UNIT *hOwner, DWORD dwInReach, AIPARMS *ptParms, BOOL fStay, int nRange)
+static const BYTE sgabAiOpposite[8] = { 4, 3, 2, 1, 0, 7, 6, 5 };
+
+struct AIOWNERNEAR
+{
+	UNIT *hUnit;
+	UNIT *hPet;
+	int nCount;
+};
+
+static void __fastcall AiThinkOwnerMoveCountNear(GAME *ptGame, UNIT *hOwner, UNIT *hPet, void *pArg);
+
+static const BYTE sgabAiShadowDir[8] = { 4, 3, 2, 1, 0, 7, 6, 5 };
+
+BOOL __fastcall AiThinkShadowMove(GAME *ptGame, UNIT *hOwner, UNIT *hUnit, int nAction, BOOL fRun, int nVel, BYTE bRange)
+{
+	void *ptPath;
+	int eOwnerMode;
+	PLRINFO *ptInfo;
+	int nTargetX;
+	int nTargetY;
+	int nUnitX;
+	int nUnitY;
+	int nOwnerX;
+	int nOwnerY;
+	int nStep;
+	void *hRoom;
+	void *hNewRoom;
+	MONMODEDATA *ptModeData;
+	BOOL fOverride;
+	BYTE bTrail;
+	int i;
+	int nSpeed;
+	D2SEED *ptSeed;
+
+	ptSeed = &hUnit->tSeed;
+	ptPath = hOwner->ptPath;
+	eOwnerMode = (int)hOwner->dwMode;
+	ptInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hOwner);
+	nTargetX = (int)D2CommonPathGetEndXRaw((DWORD)ptPath);
+	nTargetY = (int)D2CommonPathGetEndYRaw((DWORD)ptPath);
+	nUnitX = (int)D2CommonUnitGetX(hUnit);
+	nUnitY = (int)D2CommonUnitGetY(hUnit);
+	nOwnerX = (int)D2CommonUnitGetX(hOwner);
+	nOwnerY = (int)D2CommonUnitGetY(hOwner);
+	switch (nAction)
+	{
+	case 0:
+	{
+		DWORD nX;
+		DWORD nY;
+		int nDX;
+		int nDY;
+		BYTE bDir;
+		int nLogic;
+		int nTry;
+
+		bDir = (BYTE)D2CommonUnitSetPositionExtra(hOwner, nTargetX, nTargetY);
+		bDir = D2CommonMonsterRegionLookupTableB(bDir);
+		nLogic = D2CommonDungeonGetLogicValue(D2CommonUnitGetPathRoom(hOwner), D2CommonUnitGetX(hOwner), D2CommonUnitGetY(hOwner));
+		for (nTry = 0; nTry < 8; nTry++)
+		{
+			D2CommonMonsterRegionGetOffsetPair(sgabAiShadowDir[bDir], &nDX, &nDY);
+			nX = nTargetX + nDX * 8;
+			nY = nTargetY + nDY * 8;
+			if (D2CommonDungeonGetLogicValue(D2CommonUnitGetPathRoom(hOwner), nX, nY) == nLogic)
+			{
+				AiSetVelocity(hUnit, 0, nVel, 40);
+				if (fRun)
+				{
+					if (AiRunToPointDelete(ptGame, hUnit, nX, nY))
+						return TRUE;
+					if (AiRunToPointDelete(ptGame, hUnit, (nX + nUnitX) / 2, (nY + nUnitY) / 2))
+						return TRUE;
+				}
+				else
+				{
+					if (AiWalkToPointDelete(ptGame, hUnit, nX, nY))
+						return TRUE;
+					if (AiWalkToPointDelete(ptGame, hUnit, (nX + nUnitX) / 2, (nY + nUnitY) / 2))
+						return TRUE;
+				}
+			}
+			bDir = (BYTE)((bDir + 1) & 7);
+		}
+		EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI);
+		if (AiStepAsideOther(ptGame, hUnit, hOwner, 4))
+			return TRUE;
+		if (fRun && AiRunToPointDelete(ptGame, hUnit, (nOwnerX + nUnitX) / 2, (nOwnerY + nUnitY) / 2))
+			return TRUE;
+		if (AiWalkToPointDelete(ptGame, hUnit, (nOwnerX + nUnitX) / 2, (nOwnerY + nUnitY) / 2))
+			return TRUE;
+		return AiWalkToPoint(ptGame, hUnit, nOwnerX, nOwnerY);
+	}
+	case 1:
+	{
+		DWORD nX;
+		DWORD nY;
+
+		if (eOwnerMode == PLRMODE_WALK)
+		{
+			AiSetVelocity(hUnit, 0, 0, 100);
+			if (AiWalkToPointDelete(ptGame, hUnit, nTargetX, nTargetY))
+				return TRUE;
+			if (AiWalkToPointDelete(ptGame, hUnit, (nTargetX + nUnitX) / 2, (nTargetY + nUnitY) / 2))
+				return TRUE;
+		}
+		if (nVel)
+			nSpeed = nVel;
+		else
+			nSpeed = D2CommonSeedRand(ptSeed, 40) + 40;
+		fOverride = FALSE;
+		bTrail = ptInfo->bTrail;
+		ptModeData = (MONMODEDATA *)((MONSTERDATA *)hUnit->uTypeData)->ptModeData;
+		for (i = 0; i < PLR_TRAIL_POINTS; i++)
+		{
+			if (!bTrail)
+				bTrail = PLR_TRAIL_POINTS - 1;
+			else
+				bTrail--;
+			nX = ptInfo->atTrail[bTrail].nX;
+			nY = ptInfo->atTrail[bTrail].nY;
+			if ((DWORD)AiThinkPointDistance(hUnit, nX, nY) > 5)
+			{
+				AiSetVelocity(hUnit, 0, nSpeed, 100);
+				if (fRun)
+				{
+					if (AiRunToPoint(ptGame, hUnit, nX, nY))
+						return TRUE;
+				}
+				else
+				{
+					if (AiWalkToPoint(ptGame, hUnit, nX, nY))
+						return TRUE;
+				}
+				EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI);
+				AiSetVelocity(hUnit, 15, nSpeed, 100);
+				if (fRun)
+				{
+					if (AiRunToPointDelete(ptGame, hUnit, nX, nY))
+						return TRUE;
+				}
+				else
+				{
+					if (AiWalkToPointDelete(ptGame, hUnit, nX, nY))
+						return TRUE;
+				}
+				if (!fOverride)
+				{
+					fOverride = TRUE;
+					MonsterModeSetOverride(ptModeData, 1, nSpeed, 100);
+					if (fRun)
+					{
+						if (AiRunToPointDelete(ptGame, hUnit, nX, nY))
+							return TRUE;
+					}
+					else
+					{
+						if (AiWalkToPointDelete(ptGame, hUnit, nX, nY))
+							return TRUE;
+					}
+				}
+			}
+		}
+		nStep = (int)((DWORD)AiThinkDistance(hUnit, hOwner) >> 2);
+		if (nStep < 4)
+			nStep = 4;
+		AiSetVelocity(hUnit, 0, 15, 0);
+		if (AiStepAsideOther(ptGame, hUnit, hOwner, (BYTE)nStep))
+			return TRUE;
+		break;
+	}
+	case 2:
+		if (D2CommonSeedRand(ptSeed, 100) < 10)
+		{
+			if (AiStepAsideOther(ptGame, hUnit, hOwner, (BYTE)(D2CommonSeedRand(ptSeed, 3) + 3)))
+				return TRUE;
+			EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI);
+			AiSetVelocity(hUnit, 0, 0, 40);
+			if (AiWalkToPointDelete(ptGame, hUnit, nTargetX, nTargetY))
+				return TRUE;
+		}
+		AiStand(ptGame, hUnit, 15);
+		return TRUE;
+	case 3:
+	{
+		int nSpawnX;
+		int nSpawnY;
+		DRLGLOGICNODE *ptNode;
+
+		hRoom = (void *)D2CommonUnitGetPathRoom(hOwner);
+		ptNode = (DRLGLOGICNODE *)D2CommonDungeonRoomGetLogicNode(hRoom, D2CommonUnitGetX(hOwner), D2CommonUnitGetY(hOwner));
+		if (!MonsterFindSpawnPoint(ptGame, (GAMEROOM *)hRoom, ptNode, 363, &nSpawnX, &nSpawnY, FALSE))
+			return FALSE;
+		hNewRoom = D2CommonDungeonFindRoomGame(hRoom, nSpawnX, nSpawnY);
+		if (!hNewRoom || !SUnitMoveToRoom(ptGame, hUnit, (GAMEROOM *)hNewRoom, nSpawnX, nSpawnY, FALSE, FALSE))
+			return FALSE;
+		D2CommonUnitRoomAddToChangedList(hUnit);
+		hUnit->dwFlags |= 65536;
+		AiStand(ptGame, hUnit, 5);
+		return TRUE;
+	}
+	case 4:
+	{
+		AIOWNERNEAR tNear;
+
+		tNear.hUnit = hUnit;
+		tNear.nCount = 0;
+		PlayerPetsForEach(ptGame, hOwner, AiThinkOwnerMoveCountNear, &tNear);
+		if (tNear.nCount >= 1)
+		{
+			EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI);
+			if (AiWalkAway(ptGame, hUnit, hOwner, bRange, TRUE))
+				return TRUE;
+			EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI);
+			if (AiStepAsideOther(ptGame, hUnit, hOwner, bRange))
+				return TRUE;
+		}
+		AiStand(ptGame, hUnit, 15);
+		return TRUE;
+	}
+	case 5:
+		AiSetVelocity(hUnit, 7, 0, 0);
+		if (AiWalkAround(ptGame, hUnit, hOwner, bRange))
+			return TRUE;
+		EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI);
+		if (AiWalkAway(ptGame, hUnit, hOwner, bRange, TRUE))
+			return TRUE;
+		AiSetVelocity(hUnit, 0, 0, 40);
+		if (AiWalkToPointDelete(ptGame, hUnit, nTargetX, nTargetY))
+			return TRUE;
+		break;
+	}
+	return FALSE;
+}
+
+static void __fastcall AiThinkOwnerMoveCountNear(GAME *ptGame, UNIT *hOwner, UNIT *hPet, void *pArg)
+{
+	AIOWNERNEAR *ptNear;
+
+	ptNear = (AIOWNERNEAR *)pArg;
+	if (ptNear->hUnit == hPet)
+		return;
+	if (AiThinkDistance(ptNear->hUnit, hPet) > 1)
+		return;
+	ptNear->hPet = hPet;
+	ptNear->nCount++;
+}
+
+BOOL __fastcall AiThinkShadowFollow(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, UNIT *hOwner, DWORD dwInReach, AIPARMS *ptParms, BOOL fStay, int nRange)
 {
 	void *ptPath;
 	int nOwnerDist;
@@ -916,10 +1131,10 @@ BOOL __fastcall AiThinkMoveToOwner(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, UNI
 	eOwnerMode = (int)hOwner->dwMode;
 	ptInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hOwner);
 	nRange += PlayerPetsCount(hOwner) >> 1;
-	if (nRange > 25)
-		nRange = 25;
+	if (nRange > 36)
+		nRange = 36;
 	if (nOwnerDist <= 1 && eOwnerMode == PLRMODE_NEUTRAL && !dwInReach)
-		return AiThinkOwnerMove(ptGame, hOwner, hUnit, 5, FALSE, 0, (BYTE)nRange);
+		return AiThinkShadowMove(ptGame, hOwner, hUnit, 5, FALSE, 0, (BYTE)nRange);
 	if (hTarget && !D2CommonDungeonRoomIsTown(D2CommonUnitGetPathRoom(hUnit)))
 		return FALSE;
 	nOwnerLogic = D2CommonDungeonGetLogicValue(D2CommonUnitGetPathRoom(hOwner), D2CommonUnitGetX(hOwner), D2CommonUnitGetY(hOwner));
@@ -937,28 +1152,267 @@ BOOL __fastcall AiThinkMoveToOwner(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, UNI
 		nCase = 1;
 	if (nOwnerDist > nRange)
 		nCase = 1;
-	if (nOwnerDist > 100)
+	if (nOwnerDist > 50)
 		nCase = 3;
-	if ((DWORD)AiThinkPointDistance(hUnit, ptInfo->tWarp.nX, ptInfo->tWarp.nY) < 25)
+	if ((DWORD)AiThinkPointDistance(hUnit, ptInfo->tWarp.nX, ptInfo->tWarp.nY) < 28)
 	{
-		if ((nCase == 1 && nOwnerDist < 25) || nCase == 2)
+		if ((nCase == 1 && nOwnerDist < 30) || nCase == 2)
 			nCase = 4;
 	}
 	if (fStay && nCase == 2)
 		return FALSE;
-	return AiThinkOwnerMove(ptGame, hOwner, hUnit, nCase, FALSE, 0, (BYTE)nRange);
+	return AiThinkShadowMove(ptGame, hOwner, hUnit, nCase, FALSE, 0, (BYTE)nRange);
 }
 
-static const BYTE sgabAiOpposite[8] = { 4, 3, 2, 1, 0, 7, 6, 5 };
-
-struct AIOWNERNEAR
+void __fastcall AiThinkFollowOwnerMelee(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 {
-	UNIT *hUnit;
-	UNIT *hPet;
-	int nCount;
-};
+	AIGENERAL *ptAi;
+	MONSTATSTXT *ptMonStats;
+	UNIT *hOwner;
+	UNIT *hFound;
+	UNIT *hNear;
+	int nOwnerDist;
+	DWORD dwOwnerDir;
+	int nNearDist;
+	DWORD dwNearDir;
+	D2SEED *ptSeed;
+	int nDist;
+	int nVel;
 
-static void __fastcall AiThinkOwnerMoveCountNear(GAME *ptGame, UNIT *hOwner, UNIT *hPet, void *pArg);
+	ptSeed = &hUnit->tSeed;
+	ptAi = ptParms->ptAi;
+	hOwner = AiGetOwner(hUnit);
+	if (!hOwner)
+	{
+		if (ptAi->adwParam[2])
+		{
+			hOwner = SUnitFind(ptGame, UNIT_PLAYER, ptAi->adwParam[2]);
+			if (hOwner)
+			{
+				AiThinkShadowMove(ptGame, hOwner, hUnit, 3, FALSE, 0, 0);
+				return;
+			}
+		}
+		AiStand(ptGame, hUnit, 10);
+		return;
+	}
+	ptAi->adwParam[2] = hOwner->dwId;
+	ptMonStats = ptParms->ptMonStats;
+	nDist = AiThinkDistance(hUnit, hOwner);
+	if (nDist > 50)
+	{
+		AiThinkShadowMove(ptGame, hOwner, hUnit, 3, FALSE, 0, 0);
+		return;
+	}
+	if ((DWORD)ptMonStats->nVelocity > 0)
+	{
+		nVel = (int)(ptMonStats->Run * 100 / (DWORD)ptMonStats->nVelocity) - 100;
+		if (nVel >= 100)
+			nVel = 100;
+	}
+	else
+		nVel = 100;
+	if (nDist > 28)
+	{
+		AiThinkShadowMove(ptGame, hOwner, hUnit, 0, FALSE, nVel, 0);
+		return;
+	}
+	hFound = AiFindTarget(ptGame, hOwner, ptAi, &nOwnerDist, &dwOwnerDir);
+	if (hFound && (hFound->dwFlags0 & 1073741824))
+		hFound = NULL;
+	hNear = AiTryWithin(ptGame, hUnit, ptAi, &nNearDist, &dwNearDir, 24);
+	if (!hNear || nNearDist > 6)
+	{
+		hNear = NULL;
+		if (hFound)
+		{
+			nNearDist = AiThinkDistance(hUnit, hFound);
+			if (nNearDist < 36)
+				hNear = hFound;
+		}
+	}
+	if (!AiThinkSees(hUnit, hNear))
+		hNear = NULL;
+	if (D2CommonSeedRand(ptSeed, 100) < 15)
+	{
+		if (AiThinkShadowFollow(ptGame, hUnit, hNear, hOwner, dwNearDir, ptParms, TRUE, 8))
+			return;
+	}
+	else if (AiThinkShadowFollow(ptGame, hUnit, hNear, hOwner, dwNearDir, ptParms, FALSE, 7))
+		return;
+	if ((!hNear && hOwner) || D2CommonDungeonRoomIsTown(D2CommonUnitGetPathRoom(hUnit)))
+		AiStepAsideOther(ptGame, hUnit, hOwner, 4);
+	else if (hNear && !D2CommonDungeonRoomIsTown(D2CommonUnitGetPathRoom(hUnit)))
+	{
+		if (dwNearDir)
+		{
+			if (D2CommonSeedRand(ptSeed, 100) < 80)
+			{
+				AiSetModeOnTarget(ptGame, hUnit, MONMODE_ATTACK1, hNear);
+				return;
+			}
+			AiStand(ptGame, hUnit, 10);
+			return;
+		}
+		AiSetVelocity(hUnit, 0, 0, 12);
+		AiChargeTarget(ptGame, hUnit, hNear, AIMOVE_ALL);
+		return;
+	}
+	else
+		AiStand(ptGame, hUnit, 20);
+}
+
+static __inline void AiThinkHirelingFallback(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms, int nClass)
+{
+	if (nClass == 271)
+		AiThinkSet(ptGame, hUnit, ptParms->ptAi, 5);
+	else
+		AiThinkSet(ptGame, hUnit, ptParms->ptAi, 6);
+	AiStand(ptGame, hUnit, 10);
+}
+
+void __fastcall AiThinkHireling(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
+{
+	int nClass;
+	AIGENERAL *ptAi;
+	UNIT *hOwner;
+	int eMode;
+	int nParam;
+	int nStep;
+	DWORD dwFar;
+	DWORD dwNear;
+	DWORD dwDist;
+	int eOwnerMode;
+	D2SEED *ptSeed;
+	UNIT *hTarget;
+	DWORD dwSize;
+	BOOL bRanged;
+	BOOL bBlocked;
+	int nChance;
+	int nLogic;
+
+	nClass = (int)hUnit->dwClassId;
+	ptSeed = &hUnit->tSeed;
+	hOwner = AiGetOwner(hUnit);
+	if (!hOwner)
+	{
+		AiThinkHirelingFallback(ptGame, hUnit, ptParms, nClass);
+		return;
+	}
+	if (hOwner->eType != UNIT_PLAYER)
+	{
+		AiThinkHirelingFallback(ptGame, hUnit, ptParms, nClass);
+		return;
+	}
+	if (D2CommonStatsGetState(hUnit, 12))
+		D2CommonStatsUnitSetActiveStateBit(hUnit, 12, 0);
+	eMode = (int)hUnit->dwMode;
+	if (eMode == 2 || eMode == 15)
+		return;
+	ptAi = ptParms->ptAi;
+	AiGetCommand(hUnit);
+	nParam = (int)ptAi->adwParam[0];
+	if (nParam > 10 && nParam < 20)
+	{
+		dwFar = (DWORD)(nParam * 2);
+		dwNear = (DWORD)nParam;
+		nStep = nParam >> 1;
+	}
+	else
+	{
+		dwFar = 20;
+		dwNear = 10;
+		nStep = 5;
+	}
+	dwDist = (DWORD)AiThinkDistance(hUnit, hOwner);
+	eOwnerMode = (int)hOwner->dwMode;
+	if (dwDist > 100)
+	{
+		AiThinkOwnerMove(ptGame, hOwner, hUnit, 3, FALSE, 0, 0);
+		return;
+	}
+	if (dwDist > dwFar)
+	{
+		AiThinkOwnerMove(ptGame, hOwner, hUnit, 1, TRUE, 60, 0);
+		return;
+	}
+	if (dwDist > dwNear)
+	{
+		if (eOwnerMode == PLRMODE_WALK || eOwnerMode == PLRMODE_TOWN_WALK)
+		{
+			AiThinkOwnerMove(ptGame, hOwner, hUnit, 0, FALSE, 0, 0);
+			return;
+		}
+		if (eOwnerMode == PLRMODE_RUN)
+		{
+			AiThinkOwnerMove(ptGame, hOwner, hUnit, 0, TRUE, 60, 0);
+			return;
+		}
+	}
+	if (eMode != 1)
+	{
+		EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI);
+		AiStand(ptGame, hUnit, 5);
+		return;
+	}
+	switch (nClass)
+	{
+		case 338:
+		case 560:
+		case 561:
+			bRanged = FALSE;
+			break;
+		default:
+			bRanged = TRUE;
+			break;
+	}
+	bBlocked = FALSE;
+	dwSize = D2CommonPathGetCollisionPatternByUnit(hUnit);
+	if (D2CommonCollisnTestPatternAnyRaw((DWORD)D2CommonUnitGetPathRoom(hUnit), D2CommonUnitGetX(hUnit), D2CommonUnitGetY(hUnit), dwSize, 64))
+	{
+		bBlocked = TRUE;
+		nChance = 6;
+		if (bRanged)
+			nChance = 12;
+		if ((int)(D2CommonSeedNext(ptSeed) & 127) < nChance)
+		{
+			AiStepAside(ptGame, hUnit, 5);
+			return;
+		}
+	}
+	if (!D2CommonDungeonRoomIsTown(D2CommonUnitGetPathRoom(hUnit)))
+	{ DWORD dwDir;
+		hTarget = AiFindTargetInSight(ptGame, hUnit, (int *)&dwDist, &dwDir);
+		if (hTarget && dwDist < 25)
+		{
+			AiThinkHirelingFight(ptGame, hUnit, nClass, hOwner, hTarget, ptSeed, ptParms);
+			return;
+		}
+	}
+	if (bBlocked)
+	{
+		AiStepAside(ptGame, hUnit, 5);
+		return;
+	}
+	nLogic = D2CommonDungeonGetLogicValue(D2CommonUnitGetPathRoom(hOwner), D2CommonUnitGetX(hOwner), D2CommonUnitGetY(hOwner));
+	if (D2CommonDungeonGetLogicValue(D2CommonUnitGetPathRoom(hUnit), D2CommonUnitGetX(hUnit), D2CommonUnitGetY(hUnit)) != nLogic)
+	{
+		AiThinkOwnerMove(ptGame, hOwner, hUnit, 0, TRUE, 60, 0);
+		return;
+	}
+	dwDist = (DWORD)AiThinkDistance(hUnit, hOwner);
+	if (dwDist <= 1)
+	{
+		AiThinkOwnerMove(ptGame, hOwner, hUnit, 5, FALSE, 0, (BYTE)(nStep - 1));
+		return;
+	}
+	if (D2CommonSeedRand(ptSeed, 100) < 5)
+	{
+		AiWalkAround(ptGame, hUnit, hOwner, (BYTE)dwNear);
+		return;
+	}
+	AiStand(ptGame, hUnit, 5);
+}
 
 BOOL __fastcall AiThinkOwnerMove(GAME *ptGame, UNIT *hOwner, UNIT *hUnit, int nAction, BOOL fRun, int nVel, BYTE bRange)
 {
@@ -1158,171 +1612,6 @@ BOOL __fastcall AiThinkOwnerMove(GAME *ptGame, UNIT *hOwner, UNIT *hUnit, int nA
 	return FALSE;
 }
 
-static void __fastcall AiThinkOwnerMoveCountNear(GAME *ptGame, UNIT *hOwner, UNIT *hPet, void *pArg)
-{
-	AIOWNERNEAR *ptNear;
-
-	ptNear = (AIOWNERNEAR *)pArg;
-	if (ptNear->hUnit == hPet)
-		return;
-	if (AiThinkDistance(ptNear->hUnit, hPet) > 1)
-		return;
-	ptNear->hPet = hPet;
-	ptNear->nCount++;
-}
-
-static __inline void AiThinkHirelingFallback(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms, int nClass)
-{
-	if (nClass == 271)
-		AiThinkSet(ptGame, hUnit, ptParms->ptAi, 5);
-	else
-		AiThinkSet(ptGame, hUnit, ptParms->ptAi, 6);
-	AiStand(ptGame, hUnit, 10);
-}
-
-void __fastcall AiThinkHireling(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
-{
-	int nClass;
-	AIGENERAL *ptAi;
-	UNIT *hOwner;
-	int eMode;
-	int nParam;
-	int nStep;
-	DWORD dwFar;
-	DWORD dwNear;
-	DWORD dwDist;
-	int eOwnerMode;
-	D2SEED *ptSeed;
-	UNIT *hTarget;
-	DWORD dwSize;
-	BOOL bRanged;
-	BOOL bBlocked;
-	int nChance;
-	int nLogic;
-
-	nClass = (int)hUnit->dwClassId;
-	ptSeed = &hUnit->tSeed;
-	hOwner = AiGetOwner(hUnit);
-	if (!hOwner)
-	{
-		AiThinkHirelingFallback(ptGame, hUnit, ptParms, nClass);
-		return;
-	}
-	if (hOwner->eType != UNIT_PLAYER)
-	{
-		AiThinkHirelingFallback(ptGame, hUnit, ptParms, nClass);
-		return;
-	}
-	if (D2CommonStatsGetState(hUnit, 12))
-		D2CommonStatsUnitSetActiveStateBit(hUnit, 12, 0);
-	eMode = (int)hUnit->dwMode;
-	if (eMode == 2 || eMode == 15)
-		return;
-	ptAi = ptParms->ptAi;
-	AiGetCommand(hUnit);
-	nParam = (int)ptAi->adwParam[0];
-	if (nParam > 10 && nParam < 20)
-	{
-		dwFar = (DWORD)(nParam * 2);
-		dwNear = (DWORD)nParam;
-		nStep = nParam >> 1;
-	}
-	else
-	{
-		dwFar = 20;
-		dwNear = 10;
-		nStep = 5;
-	}
-	dwDist = (DWORD)AiThinkDistance(hUnit, hOwner);
-	eOwnerMode = (int)hOwner->dwMode;
-	if (dwDist > 100)
-	{
-		AiThinkOwnerMove(ptGame, hOwner, hUnit, 3, FALSE, 0, 0);
-		return;
-	}
-	if (dwDist > dwFar)
-	{
-		AiThinkOwnerMove(ptGame, hOwner, hUnit, 1, TRUE, 60, 0);
-		return;
-	}
-	if (dwDist > dwNear)
-	{
-		if (eOwnerMode == PLRMODE_WALK || eOwnerMode == PLRMODE_TOWN_WALK)
-		{
-			AiThinkOwnerMove(ptGame, hOwner, hUnit, 0, FALSE, 0, 0);
-			return;
-		}
-		if (eOwnerMode == PLRMODE_RUN)
-		{
-			AiThinkOwnerMove(ptGame, hOwner, hUnit, 0, TRUE, 60, 0);
-			return;
-		}
-	}
-	if (eMode != 1)
-	{
-		EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI);
-		AiStand(ptGame, hUnit, 5);
-		return;
-	}
-	switch (nClass)
-	{
-		case 338:
-		case 560:
-		case 561:
-			bRanged = FALSE;
-			break;
-		default:
-			bRanged = TRUE;
-			break;
-	}
-	bBlocked = FALSE;
-	dwSize = D2CommonPathGetCollisionPatternByUnit(hUnit);
-	if (D2CommonCollisnTestPatternAnyRaw((DWORD)D2CommonUnitGetPathRoom(hUnit), D2CommonUnitGetX(hUnit), D2CommonUnitGetY(hUnit), dwSize, 64))
-	{
-		bBlocked = TRUE;
-		nChance = 6;
-		if (bRanged)
-			nChance = 12;
-		if ((int)(D2CommonSeedNext(ptSeed) & 127) < nChance)
-		{
-			AiStepAside(ptGame, hUnit, 5);
-			return;
-		}
-	}
-	if (!D2CommonDungeonRoomIsTown(D2CommonUnitGetPathRoom(hUnit)))
-	{ DWORD dwDir;
-		hTarget = AiFindTargetInSight(ptGame, hUnit, (int *)&dwDist, &dwDir);
-		if (hTarget && dwDist < 25)
-		{
-			AiThinkHirelingFight(ptGame, hUnit, nClass, hOwner, hTarget, ptSeed, ptParms);
-			return;
-		}
-	}
-	if (bBlocked)
-	{
-		AiStepAside(ptGame, hUnit, 5);
-		return;
-	}
-	nLogic = D2CommonDungeonGetLogicValue(D2CommonUnitGetPathRoom(hOwner), D2CommonUnitGetX(hOwner), D2CommonUnitGetY(hOwner));
-	if (D2CommonDungeonGetLogicValue(D2CommonUnitGetPathRoom(hUnit), D2CommonUnitGetX(hUnit), D2CommonUnitGetY(hUnit)) != nLogic)
-	{
-		AiThinkOwnerMove(ptGame, hOwner, hUnit, 0, TRUE, 60, 0);
-		return;
-	}
-	dwDist = (DWORD)AiThinkDistance(hUnit, hOwner);
-	if (dwDist <= 1)
-	{
-		AiThinkOwnerMove(ptGame, hOwner, hUnit, 5, FALSE, 0, (BYTE)(nStep - 1));
-		return;
-	}
-	if (D2CommonSeedRand(ptSeed, 100) < 5)
-	{
-		AiWalkAround(ptGame, hUnit, hOwner, (BYTE)dwNear);
-		return;
-	}
-	AiStand(ptGame, hUnit, 5);
-}
-
 void __fastcall AiThinkHirelingFight(GAME *ptGame, UNIT *hUnit, int nClass, UNIT *hOwner, UNIT *hTarget, D2SEED *ptSeed, AIPARMS *ptParms)
 {
 	MONSTATSTXT *ptMonStats;
@@ -1449,7 +1738,7 @@ void __fastcall AiThinkHirelingSkill(GAME *ptGame, UNIT *hUnit, int nClass, DWOR
 		nSkill = ptHireStats->nSkill[i];
 		if (nSkill <= 0)
 			break;
-#line 2109
+#line 2204
 		D2ASSERT(ptHireStats->nSkill[i] < NUM_SKILLS);
 		ptSkill = (struct AISKILLTXT *)D2CommonDataTblsGetSkill(nSkill);
 		anChance[i] = 0;
@@ -2502,7 +2791,7 @@ void __fastcall AiThinkResetThinkOut(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms
 	AiStand(ptGame, hUnit, 1);
 }
 
-#line 2252
+#line 2347
 void __fastcall AiThinkRatManShaman(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 {
 	UNIT *hTarget;
@@ -2732,7 +3021,7 @@ void __fastcall AiThinkPatrolInit(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 	hOwner = AiGetOwner(hUnit);
 	if (!hOwner)
 	{
-#line 4598
+#line 4693
 		D2ASSERT(0);
 	}
 	nOwnerX = (int)D2CommonUnitGetX(hOwner);
@@ -4254,7 +4543,7 @@ void __fastcall AiThinkFallen(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 	nX = (int)D2CommonUnitGetX(hUnit);
 	nY = (int)D2CommonUnitGetY(hUnit);
 	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
-#line 6584
+#line 6679
 	D2ASSERT(hRoom);
 	D2CommonDungeonRoomGetNear(hRoom, &phNear, &nNear);
 	while (nNear)
@@ -5165,14 +5454,7 @@ void __fastcall AiThinkItchies(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 	AiStand(ptGame, hUnit, 20);
 }
 
-void __fastcall AiThinkFoulCrowNestInit(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
-{
-	AIGENERAL *ptAi = ptParms->ptAi;
-
-	ptAi->adwParam[0] = (DWORD)ptGame->nFrame;
-	ptAi->adwParam[1] = 0;
-}
-
+#line 7597
 void __fastcall AiThinkFoulCrowNest(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 {
 	UNIT *hTarget;
@@ -5506,6 +5788,15 @@ void __fastcall AiThinkMummyGenerator(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParm
 	AiStand(ptGame, hUnit, (int)D2CommonSeedRand(&hUnit->tSeed, 10) + 20);
 }
 
+void __fastcall AiThinkFoulCrowNestInit(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
+{
+	AIGENERAL *ptAi = ptParms->ptAi;
+
+	ptAi->adwParam[0] = (DWORD)ptGame->nFrame;
+	ptAi->adwParam[1] = 0;
+}
+
+#line 7930
 void __fastcall AiThinkSuckerNest(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 {
 	UNIT *hTarget;
@@ -5702,6 +5993,30 @@ void __fastcall AiThinkReturnedMage(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 	AiStand(ptGame, hUnit, 5);
 }
 
+#line 8165
+BYTE __fastcall AiThinkNpcOnWalkPoint(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms, PRESETPATHNODE *ptNode)
+{
+	AICOMMAND *ptCommand;
+	BYTE bWalked;
+
+	bWalked = FALSE;
+	if (hUnit && ptNode && ptNode->nX && ptNode->nY && (DWORD)AiThinkPointDistance(hUnit, ptNode->nX, ptNode->nY) > 0)
+	{
+		AiSetVelocity(hUnit, 7, 0, 0);
+		AiWalkToPointZeroStop(ptGame, hUnit, ptNode->nX, ptNode->nY);
+		ptCommand = AiFindOrAddCommand(ptGame, hUnit, 4, FALSE);
+		if (ptCommand)
+		{
+			ptCommand->dwArg1 = (DWORD)ptNode->nX;
+			ptCommand->dwArg2 = (DWORD)ptNode->nY;
+			ptCommand->dwArg3 = 12;
+			ptCommand->dwArg4 = 10;
+		}
+		bWalked = TRUE;
+	}
+	return bWalked;
+}
+
 BYTE __fastcall AiThinkNpcOnHoldPoint(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms, PRESETPATHNODE *ptNode)
 {
 	BYTE bWalked;
@@ -5741,29 +6056,7 @@ BYTE __fastcall AiThinkNpcOnHoldPoint(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParm
 	return bResult;
 }
 
-BYTE __fastcall AiThinkNpcOnWalkPoint(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms, PRESETPATHNODE *ptNode)
-{
-	AICOMMAND *ptCommand;
-	BYTE bWalked;
-
-	bWalked = FALSE;
-	if (hUnit && ptNode && ptNode->nX && ptNode->nY && (DWORD)AiThinkPointDistance(hUnit, ptNode->nX, ptNode->nY) > 0)
-	{
-		AiSetVelocity(hUnit, 7, 0, 0);
-		AiWalkToPointZeroStop(ptGame, hUnit, ptNode->nX, ptNode->nY);
-		ptCommand = AiFindOrAddCommand(ptGame, hUnit, 4, FALSE);
-		if (ptCommand)
-		{
-			ptCommand->dwArg1 = (DWORD)ptNode->nX;
-			ptCommand->dwArg2 = (DWORD)ptNode->nY;
-			ptCommand->dwArg3 = 12;
-			ptCommand->dwArg4 = 10;
-		}
-		bWalked = TRUE;
-	}
-	return bWalked;
-}
-
+#line 8188
 BYTE __fastcall AiThinkNpcOnFirstSkillPoint(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms, PRESETPATHNODE *ptNode)
 {
 	BYTE bWalked;
@@ -6198,7 +6491,7 @@ BYTE __fastcall AiThinkNpcPath(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 	{
 		if (D2CommonSeedRand(&hUnit->tSeed, 100) < 66)
 		{
-#line 9163
+#line 9258
 			D2ASSERT(ptPresetPath->nNodes);
 			ptNode = &ptPresetPath->pArray[AiThinkRandom(&hUnit->tSeed, ptPresetPath->nNodes)];
 			pfnNode = sgapfnAiThinkNpcNode[ptNode->nAction];
@@ -6526,7 +6819,7 @@ BOOL __fastcall AiThinkWalkToQuestSpotStart(GAME *ptGame, UNIT *hUnit, AIPARMS *
 	return bStarted;
 }
 
-#line 9246
+#line 9341
 void __fastcall AiThinkRogueScout(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 {
 	int nDist;
@@ -6679,7 +6972,14 @@ void __fastcall AiThinkNavi(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 	AiStand(ptGame, hUnit, 50);
 }
 
-#line 9404
+#line 9493
+void __fastcall AiThinkWait(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
+{
+	if (D2CommonUnitGetPathRoom(hUnit))
+		AiStand(ptGame, hUnit, 200);
+}
+
+#line 9499
 void __fastcall AiThinkGroupMember(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 {
 	int nDist;
@@ -7299,8 +7599,12 @@ void __fastcall AiThinkMephisto(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 	case 4:
 		eTurn = 0;
 		AiSetVelocity(hUnit, 0, 50, 0);
-		if (!AiWalkAround(ptGame, hUnit, hTarget, 6) && !AiWalkToDistance(ptGame, hUnit, hTarget, 12, 6))
-			AiStepAside(ptGame, hUnit, 12);
+		if (!AiWalkAround(ptGame, hUnit, hTarget, 6))
+		{
+			EventRemoveByType(ptGame, hUnit, 2);
+			if (!AiWalkToDistance(ptGame, hUnit, hTarget, 12, 6))
+				AiStepAside(ptGame, hUnit, 12);
+		}
 		break;
 	default:
 		eTurn = 0;
@@ -7512,7 +7816,7 @@ static __inline int AiThinkOffsetDistance(UNIT *hUnit, int nX, int nY)
 
 BOOL __fastcall AiThinkFoeInRange(UNIT *hUnit, UNIT *hTarget)
 {
-#line 11266
+#line 11362
 	D2ASSERT(hUnit);
 	D2ASSERT(hTarget);
 	if (hUnit->bAct != hTarget->bAct)
@@ -7537,7 +7841,7 @@ UNIT *__fastcall AiThinkFindFoe(GAME *ptGame, UNIT *hUnit, int *pnBest, int *pnC
 	BYTE bAct;
 	DWORD ptPath;
 
-#line 11280
+#line 11376
 	D2ASSERT(pfnCull);
 	D2CommonUnitGetPathRoom(hUnit);
 	hBest = NULL;
@@ -7553,7 +7857,7 @@ UNIT *__fastcall AiThinkFindFoe(GAME *ptGame, UNIT *hUnit, int *pnBest, int *pnC
 		if (!ptTargetNode)
 			continue;
 		hOther = ptTargetNode->hUnit;
-#line 11307
+#line 11403
 		D2ASSERT(UnitGetType (ptTargetNode->hUnit) == UNIT_PLAYER);
 		if (!pfnCull(hUnit, hOther))
 			continue;
@@ -7687,7 +7991,7 @@ int __fastcall AiThinkCalcFoeScore(UNIT *hUnit, UNIT *hOther, AICOMMAND *ptComma
 		nLevelL = (int)D2CommonSkillsCalcNodeLevel(hOther, hSkill, 1);
 #line 10880
 		bRankL = ((SKILLSTXT *)D2CommonDataTblsGetSkill(D2CommonSkillsGetNodeType(hSkill)))->AttackRank;
-#line 11490
+#line 11586
 	}
 	hSkill = (void *)D2CommonUnitGetRightSkill(hOther);
 	if (hSkill)
@@ -7695,7 +7999,7 @@ int __fastcall AiThinkCalcFoeScore(UNIT *hUnit, UNIT *hOther, AICOMMAND *ptComma
 		nLevelR = (int)D2CommonSkillsCalcNodeLevel(hOther, hSkill, 1);
 #line 10886
 		bRankR = ((SKILLSTXT *)D2CommonDataTblsGetSkill(D2CommonSkillsGetNodeType(hSkill)))->AttackRank;
-#line 11496
+#line 11592
 	}
 	nSkills = (bRankR * nLevelR + bRankL * nLevelL) / 4;
 	nLine = 0;
@@ -7762,9 +8066,9 @@ __inline int __fastcall AiThinkRollCommand(AIGENERAL *ptAi, UNIT *hUnit, UNIT *h
 	hSkill = (void *)D2CommonUnitGetLeftSkill(hBest);
 	if (hSkill)
 	{
-#line 10964
+#line 11060
 		dwNodeType = D2CommonSkillsGetNodeType(hSkill);
-#line 11567
+#line 11663
 		if (dwNodeType == 59 || dwNodeType == 56)
 			bSkill = TRUE;
 		if (dwNodeType == 51)
@@ -7778,9 +8082,9 @@ __inline int __fastcall AiThinkRollCommand(AIGENERAL *ptAi, UNIT *hUnit, UNIT *h
 	hSkill = (void *)D2CommonUnitGetRightSkill(hBest);
 	if (hSkill)
 	{
-#line 10971
+#line 11067
 		dwNodeType = D2CommonSkillsGetNodeType(hSkill);
-#line 11581
+#line 11677
 		if (dwNodeType == 59 || dwNodeType == 56)
 			bSkill = TRUE;
 		if (dwNodeType == 51)
@@ -8588,7 +8892,7 @@ void __fastcall AiThinkRow194Init(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 		break;
 	}
 	pctSkillData = (SKILLSTXT *)D2CommonDataTblsGetSkill(nSkill);
-#line 12547
+#line 12643
 	D2ASSERT(pctSkillData);
 	ptAi->adwParam[0] = ptGame->nFrame;
 	ptAi->adwParam[1] = pctSkillData->Param[0];
@@ -8596,7 +8900,7 @@ void __fastcall AiThinkRow194Init(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 
 static __inline BOOL AiThinkTrapSpent(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, BOOL fUse)
 {
-#line 12558
+#line 12654
 	D2ASSERTMSG((int)ptAi->adwParam[1] >= 0, "ptAi->nParam2 >= 0");
 	if (!ptAi->adwParam[1])
 	{
@@ -8636,13 +8940,13 @@ void __fastcall AiThinkRow194(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 		nSkill = 311;
 		break;
 	default:
-#line 12625
+#line 12721
 		D2ASSERTMSG(0, "Wrong monster class trying to use sentry AI");
 	}
 	if (AiThinkTrapSpent(ptGame, hUnit, ptParms->ptAi, FALSE))
 		return;
 	hSkill = (void *)D2CommonSkillsFindByKey(hUnit, nSkill, -1);
-#line 12635
+#line 12731
 	D2ASSERTMSG(hSkill, "sentry trying to use a skill that it does not have");
 	eMode = (int)D2CommonSkillsGetNodeMode(hSkill);
 	if (hUnit->dwClassId == 415 && D2CommonStatsGetState(hUnit, 12))
@@ -8963,282 +9267,6 @@ void __fastcall AiThinkRow201(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 	AiStand(ptGame, hUnit, 25);
 }
 
-BOOL __fastcall AiThinkShadowFollow(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, UNIT *hOwner, DWORD dwInReach, AIPARMS *ptParms, BOOL fStay, int nRange)
-{
-	void *ptPath;
-	int nOwnerDist;
-	int eOwnerMode;
-	PLRINFO *ptInfo;
-	int nOwnerLogic;
-	int nUnitLogic;
-	int nPathX;
-	int nPathY;
-	int nTargetX;
-	int nTargetY;
-	int nCase;
-
-	ptPath = hOwner->ptPath;
-	nOwnerDist = AiThinkDistance(hUnit, hOwner);
-	eOwnerMode = (int)hOwner->dwMode;
-	ptInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hOwner);
-	nRange += PlayerPetsCount(hOwner) >> 1;
-	if (nRange > 36)
-		nRange = 36;
-	if (nOwnerDist <= 1 && eOwnerMode == PLRMODE_NEUTRAL && !dwInReach)
-		return AiThinkShadowMove(ptGame, hOwner, hUnit, 5, FALSE, 0, (BYTE)nRange);
-	if (hTarget && !D2CommonDungeonRoomIsTown(D2CommonUnitGetPathRoom(hUnit)))
-		return FALSE;
-	nOwnerLogic = D2CommonDungeonGetLogicValue(D2CommonUnitGetPathRoom(hOwner), D2CommonUnitGetX(hOwner), D2CommonUnitGetY(hOwner));
-	nUnitLogic = D2CommonDungeonGetLogicValue(D2CommonUnitGetPathRoom(hUnit), D2CommonUnitGetX(hUnit), D2CommonUnitGetY(hUnit));
-	nPathX = (int)D2CommonPathGetTargetXRaw((DWORD)ptPath);
-	nPathY = (int)D2CommonPathGetTargetYRaw((DWORD)ptPath);
-	nTargetX = (int)D2CommonPathGetEndXRaw((DWORD)ptPath);
-	nTargetY = (int)D2CommonPathGetEndYRaw((DWORD)ptPath);
-	nCase = 2;
-	if (eOwnerMode == PLRMODE_WALK || eOwnerMode == PLRMODE_TOWN_WALK || eOwnerMode == PLRMODE_RUN)
-		nCase = 0;
-	if (nPathX != nTargetX && nPathY != nTargetY)
-		nCase = 0;
-	if (nOwnerLogic != nUnitLogic)
-		nCase = 1;
-	if (nOwnerDist > nRange)
-		nCase = 1;
-	if (nOwnerDist > 50)
-		nCase = 3;
-	if ((DWORD)AiThinkPointDistance(hUnit, ptInfo->tWarp.nX, ptInfo->tWarp.nY) < 28)
-	{
-		if ((nCase == 1 && nOwnerDist < 30) || nCase == 2)
-			nCase = 4;
-	}
-	if (fStay && nCase == 2)
-		return FALSE;
-	return AiThinkShadowMove(ptGame, hOwner, hUnit, nCase, FALSE, 0, (BYTE)nRange);
-}
-
-static const BYTE sgabAiShadowDir[8] = { 4, 3, 2, 1, 0, 7, 6, 5 };
-
-BOOL __fastcall AiThinkShadowMove(GAME *ptGame, UNIT *hOwner, UNIT *hUnit, int nAction, BOOL fRun, int nVel, BYTE bRange)
-{
-	void *ptPath;
-	int eOwnerMode;
-	PLRINFO *ptInfo;
-	int nTargetX;
-	int nTargetY;
-	int nUnitX;
-	int nUnitY;
-	int nOwnerX;
-	int nOwnerY;
-	int nStep;
-	void *hRoom;
-	void *hNewRoom;
-	MONMODEDATA *ptModeData;
-	BOOL fOverride;
-	BYTE bTrail;
-	int i;
-	int nSpeed;
-	D2SEED *ptSeed;
-
-	ptSeed = &hUnit->tSeed;
-	ptPath = hOwner->ptPath;
-	eOwnerMode = (int)hOwner->dwMode;
-	ptInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hOwner);
-	nTargetX = (int)D2CommonPathGetEndXRaw((DWORD)ptPath);
-	nTargetY = (int)D2CommonPathGetEndYRaw((DWORD)ptPath);
-	nUnitX = (int)D2CommonUnitGetX(hUnit);
-	nUnitY = (int)D2CommonUnitGetY(hUnit);
-	nOwnerX = (int)D2CommonUnitGetX(hOwner);
-	nOwnerY = (int)D2CommonUnitGetY(hOwner);
-	switch (nAction)
-	{
-	case 0:
-	{
-		DWORD nX;
-		DWORD nY;
-		int nDX;
-		int nDY;
-		BYTE bDir;
-		int nLogic;
-		int nTry;
-
-		bDir = (BYTE)D2CommonUnitSetPositionExtra(hOwner, nTargetX, nTargetY);
-		bDir = D2CommonMonsterRegionLookupTableB(bDir);
-		nLogic = D2CommonDungeonGetLogicValue(D2CommonUnitGetPathRoom(hOwner), D2CommonUnitGetX(hOwner), D2CommonUnitGetY(hOwner));
-		for (nTry = 0; nTry < 8; nTry++)
-		{
-			D2CommonMonsterRegionGetOffsetPair(sgabAiShadowDir[bDir], &nDX, &nDY);
-			nX = nTargetX + nDX * 8;
-			nY = nTargetY + nDY * 8;
-			if (D2CommonDungeonGetLogicValue(D2CommonUnitGetPathRoom(hOwner), nX, nY) == nLogic)
-			{
-				AiSetVelocity(hUnit, 0, nVel, 40);
-				if (fRun)
-				{
-					if (AiRunToPointDelete(ptGame, hUnit, nX, nY))
-						return TRUE;
-					if (AiRunToPointDelete(ptGame, hUnit, (nX + nUnitX) / 2, (nY + nUnitY) / 2))
-						return TRUE;
-				}
-				else
-				{
-					if (AiWalkToPointDelete(ptGame, hUnit, nX, nY))
-						return TRUE;
-					if (AiWalkToPointDelete(ptGame, hUnit, (nX + nUnitX) / 2, (nY + nUnitY) / 2))
-						return TRUE;
-				}
-			}
-			bDir = (BYTE)((bDir + 1) & 7);
-		}
-		EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI);
-		if (AiStepAsideOther(ptGame, hUnit, hOwner, 4))
-			return TRUE;
-		if (fRun && AiRunToPointDelete(ptGame, hUnit, (nOwnerX + nUnitX) / 2, (nOwnerY + nUnitY) / 2))
-			return TRUE;
-		if (AiWalkToPointDelete(ptGame, hUnit, (nOwnerX + nUnitX) / 2, (nOwnerY + nUnitY) / 2))
-			return TRUE;
-		return AiWalkToPoint(ptGame, hUnit, nOwnerX, nOwnerY);
-	}
-	case 1:
-	{
-		DWORD nX;
-		DWORD nY;
-
-		if (eOwnerMode == PLRMODE_WALK)
-		{
-			AiSetVelocity(hUnit, 0, 0, 100);
-			if (AiWalkToPointDelete(ptGame, hUnit, nTargetX, nTargetY))
-				return TRUE;
-			if (AiWalkToPointDelete(ptGame, hUnit, (nTargetX + nUnitX) / 2, (nTargetY + nUnitY) / 2))
-				return TRUE;
-		}
-		if (nVel)
-			nSpeed = nVel;
-		else
-			nSpeed = D2CommonSeedRand(ptSeed, 40) + 40;
-		fOverride = FALSE;
-		bTrail = ptInfo->bTrail;
-		ptModeData = (MONMODEDATA *)((MONSTERDATA *)hUnit->uTypeData)->ptModeData;
-		for (i = 0; i < PLR_TRAIL_POINTS; i++)
-		{
-			if (!bTrail)
-				bTrail = PLR_TRAIL_POINTS - 1;
-			else
-				bTrail--;
-			nX = ptInfo->atTrail[bTrail].nX;
-			nY = ptInfo->atTrail[bTrail].nY;
-			if ((DWORD)AiThinkPointDistance(hUnit, nX, nY) > 5)
-			{
-				AiSetVelocity(hUnit, 0, nSpeed, 100);
-				if (fRun)
-				{
-					if (AiRunToPoint(ptGame, hUnit, nX, nY))
-						return TRUE;
-				}
-				else
-				{
-					if (AiWalkToPoint(ptGame, hUnit, nX, nY))
-						return TRUE;
-				}
-				EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI);
-				AiSetVelocity(hUnit, 15, nSpeed, 100);
-				if (fRun)
-				{
-					if (AiRunToPointDelete(ptGame, hUnit, nX, nY))
-						return TRUE;
-				}
-				else
-				{
-					if (AiWalkToPointDelete(ptGame, hUnit, nX, nY))
-						return TRUE;
-				}
-				if (!fOverride)
-				{
-					fOverride = TRUE;
-					MonsterModeSetOverride(ptModeData, 1, nSpeed, 100);
-					if (fRun)
-					{
-						if (AiRunToPointDelete(ptGame, hUnit, nX, nY))
-							return TRUE;
-					}
-					else
-					{
-						if (AiWalkToPointDelete(ptGame, hUnit, nX, nY))
-							return TRUE;
-					}
-				}
-			}
-		}
-		nStep = (int)((DWORD)AiThinkDistance(hUnit, hOwner) >> 2);
-		if (nStep < 4)
-			nStep = 4;
-		AiSetVelocity(hUnit, 0, 15, 0);
-		if (AiStepAsideOther(ptGame, hUnit, hOwner, (BYTE)nStep))
-			return TRUE;
-		break;
-	}
-	case 2:
-		if (D2CommonSeedRand(ptSeed, 100) < 10)
-		{
-			if (AiStepAsideOther(ptGame, hUnit, hOwner, (BYTE)(D2CommonSeedRand(ptSeed, 3) + 3)))
-				return TRUE;
-			EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI);
-			AiSetVelocity(hUnit, 0, 0, 40);
-			if (AiWalkToPointDelete(ptGame, hUnit, nTargetX, nTargetY))
-				return TRUE;
-		}
-		AiStand(ptGame, hUnit, 15);
-		return TRUE;
-	case 3:
-	{
-		int nSpawnX;
-		int nSpawnY;
-		DRLGLOGICNODE *ptNode;
-
-		hRoom = (void *)D2CommonUnitGetPathRoom(hOwner);
-		ptNode = (DRLGLOGICNODE *)D2CommonDungeonRoomGetLogicNode(hRoom, D2CommonUnitGetX(hOwner), D2CommonUnitGetY(hOwner));
-		if (!MonsterFindSpawnPoint(ptGame, (GAMEROOM *)hRoom, ptNode, 363, &nSpawnX, &nSpawnY, FALSE))
-			return FALSE;
-		hNewRoom = D2CommonDungeonFindRoomGame(hRoom, nSpawnX, nSpawnY);
-		if (!hNewRoom || !SUnitMoveToRoom(ptGame, hUnit, (GAMEROOM *)hNewRoom, nSpawnX, nSpawnY, FALSE, FALSE))
-			return FALSE;
-		D2CommonUnitRoomAddToChangedList(hUnit);
-		hUnit->dwFlags |= 65536;
-		AiStand(ptGame, hUnit, 5);
-		return TRUE;
-	}
-	case 4:
-	{
-		AIOWNERNEAR tNear;
-
-		tNear.hUnit = hUnit;
-		tNear.nCount = 0;
-		PlayerPetsForEach(ptGame, hOwner, AiThinkOwnerMoveCountNear, &tNear);
-		if (tNear.nCount >= 1)
-		{
-			EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI);
-			if (AiWalkAway(ptGame, hUnit, hOwner, bRange, TRUE))
-				return TRUE;
-			EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI);
-			if (AiStepAsideOther(ptGame, hUnit, hOwner, bRange))
-				return TRUE;
-		}
-		AiStand(ptGame, hUnit, 15);
-		return TRUE;
-	}
-	case 5:
-		AiSetVelocity(hUnit, 7, 0, 0);
-		if (AiWalkAround(ptGame, hUnit, hOwner, bRange))
-			return TRUE;
-		EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI);
-		if (AiWalkAway(ptGame, hUnit, hOwner, bRange, TRUE))
-			return TRUE;
-		AiSetVelocity(hUnit, 0, 0, 40);
-		if (AiWalkToPointDelete(ptGame, hUnit, nTargetX, nTargetY))
-			return TRUE;
-		break;
-	}
-	return FALSE;
-}
-
 BOOL __fastcall AiThinkShadowCanCast(GAME *ptGame, UNIT *hUnit, UNIT *hOwner, void *hSkill, BOOL fReach, AIPARMS *ptParms)
 {
 	int nSkill;
@@ -9299,7 +9327,7 @@ done:
 }
 
 BOOL __fastcall AiThinkShadowCast(UNIT *hUnit, UNIT *hOwner, int nSkill, BOOL fReach, GAME *ptGame, UNIT *hTarget, int nX, int nY, AIPARMS *ptParms);
-BOOL __fastcall AiThinkIsLeader(UNIT *hUnit);
+BOOL __fastcall AiThinkIsLeader(UNIT *hUnit, UNIT *hLeader);
 UNIT *__fastcall AiFindCountFoes(GAME *ptGame, UNIT *hUnit, UNIT *hCandidate, AIFINDRECORD *ptFind);
 UNIT *__fastcall AiFindCountTraps(GAME *ptGame, UNIT *hUnit, UNIT *hCandidate, AIFINDRECORD *ptFind);
 UNIT *__fastcall AiFindLeader(GAME *ptGame, UNIT *hUnit, UNIT *hCandidate, AIFINDRECORD *ptFind);
@@ -9336,6 +9364,7 @@ void __fastcall AiThinkRow202(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 	int nY;
 	DWORD dwChance;
 	UNIT *hOther;
+	UNIT *hOwnerTarget;
 	int nRoll;
 	D2SEED *ptSeed;
 
@@ -9422,13 +9451,13 @@ void __fastcall AiThinkRow202(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 				if (AiThinkShadowCast(hUnit, hOwner, nSkill, fReach, ptGame, NULL, 0, 0, ptParms))
 					return;
 			}
-			hOther = (UNIT *)D2CommonPathGetTarget(hOwner->ptPath);
-			if (!hOther || hOther->eType != UNIT_MONSTER)
+			hOwnerTarget = (UNIT *)D2CommonPathGetTarget(hOwner->ptPath);
+			if (!hOwnerTarget || hOwnerTarget->eType != UNIT_MONSTER || SUnitIsDead(hOwnerTarget))
 			{
 				AiThinkShadowFollow(ptGame, hUnit, NULL, hOwner, fReach, ptParms, FALSE, 6);
 				return;
 			}
-			hTarget = hOther;
+			hTarget = hOwnerTarget;
 		}
 		if (AiThinkShadowFollow(ptGame, hUnit, hTarget, hOwner, fReach, ptParms, FALSE, 6))
 			return;
@@ -9444,7 +9473,7 @@ void __fastcall AiThinkRow202(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 		}
 		if (!D2CommonStatsUnitTestLastSix(hUnit))
 		{
-			if (AiThinkIsLeader(hTarget))
+			if (AiThinkIsLeader(hUnit, hTarget))
 				hOther = hTarget;
 			else
 				hOther = AiGetOwner(hTarget);
@@ -9522,7 +9551,7 @@ void __fastcall AiThinkRow202(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 		}
 		else
 		{
-			if (AiThinkIsLeader(hTarget))
+			if (AiThinkIsLeader(hUnit, hTarget))
 				hOther = hTarget;
 			else
 				hOther = AiGetOwner(hTarget);
@@ -9590,35 +9619,41 @@ lX:
 	AiStand(ptGame, hUnit, 20);
 }
 
-BOOL __fastcall AiThinkIsLeader(UNIT *hUnit)
+static __inline struct MONSTERUNIQUE *AiThinkGetUnique(MONSTERDATA *ptMonData)
+{
+	if (!ptMonData)
+		return NULL;
+	return ptMonData->ptUnique;
+}
+
+BOOL __fastcall AiThinkIsLeader(UNIT *hUnit, UNIT *hLeader)
 {
 	MONSTATSTXT *ptMonStats;
-	struct MONSTERUNIQUE *ptUnique;
+	MONSTERDATA *ptMonData;
 
-	if (hUnit->eType == UNIT_PLAYER)
-		return TRUE;
-	if (hUnit->eType != UNIT_MONSTER)
+	if (!hLeader)
 		return FALSE;
-	ptMonStats = (MONSTATSTXT *)D2CommonMonsterTblsGetStats(hUnit->dwClassId);
-	if (D2CommonMonsterRegionUnitIsBossRaw((DWORD)ptMonStats, (DWORD)hUnit))
+	if (hUnit == hLeader)
+		return FALSE;
+	if (hLeader->eType == UNIT_PLAYER)
 		return TRUE;
-	if (D2CommonMonsterUnitTestBoss(hUnit))
+	if (hLeader->eType != UNIT_MONSTER)
+		return FALSE;
+	if (SUnitIsDead(hLeader))
+		return FALSE;
+	if (D2CommonStatsUnitGetAlignment(hLeader) != 2)
+		return FALSE;
+	ptMonStats = (MONSTATSTXT *)D2CommonMonsterTblsGetStats(hLeader->dwClassId);
+	if (D2CommonMonsterRegionUnitIsBossRaw((DWORD)ptMonStats, (DWORD)hLeader))
 		return TRUE;
-	ptUnique = MONDATA(hUnit)->ptUnique;
-	if (ptUnique)
-	{
-		if (MonsterUniqueIsCounted(ptUnique))
-			return TRUE;
-		if (MonsterUniqueIsMinion(ptUnique))
-			return TRUE;
-		if (MonsterUniqueIsChampion(ptUnique))
-			return TRUE;
-		if (MonsterUniqueIsSuperUnique(ptUnique))
-			return TRUE;
-		if (MonsterUniqueIsUnique(ptUnique))
-			return TRUE;
-	}
-	return FALSE;
+	if (D2CommonMonsterUnitTestBoss(hLeader))
+		return TRUE;
+	if (ptMonStats->bIsNPC)
+		return FALSE;
+	ptMonData = MONDATA(hLeader);
+	if (!ptMonData)
+		return FALSE;
+	return AiThinkGetUnique(ptMonData) != NULL;
 }
 
 UNIT *__fastcall AiFindCountFoes(GAME *ptGame, UNIT *hUnit, UNIT *hCandidate, AIFINDRECORD *ptFind)
@@ -9643,7 +9678,7 @@ UNIT *__fastcall AiFindCountTraps(GAME *ptGame, UNIT *hUnit, UNIT *hCandidate, A
 
 UNIT *__fastcall AiFindLeader(GAME *ptGame, UNIT *hUnit, UNIT *hCandidate, AIFINDRECORD *ptFind)
 {
-	if (hUnit != hCandidate && hCandidate->eType == UNIT_MONSTER && hCandidate->dwMode != MONMODE_DEATH && hCandidate->dwMode != 12 && AiThinkIsLeader(hCandidate) && D2CommonStatsUnitGetAlignment(hCandidate) == 2 && (DWORD)AiThinkDistance(hUnit, hCandidate) <= 64)
+	if (hUnit != hCandidate && hCandidate->eType == UNIT_MONSTER && hCandidate->dwMode != MONMODE_DEATH && hCandidate->dwMode != 12 && AiThinkIsLeader(hUnit, hCandidate) && D2CommonStatsUnitGetAlignment(hCandidate) == 2 && (DWORD)AiThinkDistance(hUnit, hCandidate) <= 64)
 	{
 		ptFind->tDead.hUnit = hCandidate;
 		ptFind->tDead.nCount++;
@@ -9665,7 +9700,7 @@ BOOL __fastcall AiThinkShadowCast(UNIT *hUnit, UNIT *hOwner, int nSkill, BOOL fR
 	if (hTarget && (hTarget == hOwner || hTarget == hUnit))
 		return FALSE;
 	hSkill = (void *)D2CommonSkillsFindByKey(hUnit, nSkill, -1);
-#line 13296
+#line 13423
 	D2ASSERT(hSkill);
 	eMode = (int)D2CommonSkillsGetNodeMode(hSkill);
 	nType = (int)D2CommonSkillsGetNodeType(hSkill);
@@ -10396,7 +10431,7 @@ void __fastcall AiThinkRow217(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 		hFound = AiFind(ptGame, hUnit, &tFind, AiFindRider, 1);
 		if (hFound)
 		{
-#line 14923
+#line 15050
 			D2ASSERTMSG(hUnit->eType == UNIT_MONSTER, "UnitGetType (hUnit) == UNIT_MONSTER");
 			AiThinkCallRider(hFound, hUnit);
 		}
@@ -10432,7 +10467,7 @@ UNIT *__fastcall AiFindRider(GAME *ptGame, UNIT *hUnit, UNIT *hCandidate, AIFIND
 		return NULL;
 	if (MONDATA(hCandidate)->ptAi->adwParam[0] != (DWORD)-1)
 		return NULL;
-#line 14866
+#line 14993
 	D2ASSERTMSG(ptFind->tUnit.hUnit, "hTarget");
 	return (DWORD)AiThinkDistance(hUnit, hCandidate) > 25 ? NULL : hCandidate;
 }
@@ -10455,7 +10490,7 @@ void __fastcall AiThinkRow215(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 		hFound = AiFind(ptGame, hUnit, &tFind, AiFindRider, 1);
 		if (hFound && (DWORD)ptParms->nDist < 20)
 		{
-#line 14988
+#line 15115
 			D2ASSERTMSG(hUnit->eType == UNIT_MONSTER, "UnitGetType (hUnit) == UNIT_MONSTER");
 			AiThinkCallRider(hFound, hUnit);
 			AiStand(ptGame, hUnit, ptMonStats->AIParam[0]);
@@ -10534,7 +10569,7 @@ void __fastcall AiThinkKind16Init(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 		if (D2CommonSkillsFindByKey(hUnit, sgatImpSiegeSkills[nIndex].nSkill, -1))
 			break;
 	}
-#line 15121
+#line 15248
 	D2ASSERTMSG(i < 2, "Imp must have at least one Siege skill");
 	ptParms->ptAi->adwParam[1] = sgatImpSiegeSkills[nIndex].nSkill;
 	ptParms->ptAi->adwParam[2] = sgatImpSiegeSkills[nIndex].nArg;
@@ -10620,7 +10655,9 @@ void __fastcall AiThinkRow226(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 	int i;
 	BOOL fWeak;
 	UNIT *hMount;
+	D2SEED *ptSeed;
 
+	ptSeed = &hUnit->tSeed;
 	hTarget = AiFindTargetInSight(ptGame, hUnit, &nDist, &dwReach);
 	for (i = 0; i < 4; i++)
 		aptStats[i] = (MONSTATSTXT *)D2CommonMonsterTblsGetStats(i + 492);
@@ -10646,22 +10683,36 @@ void __fastcall AiThinkRow226(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 		ptParms->ptAi->adwParam[2] = 0;
 	if (hTarget)
 	{
-		if ((dwReach && fWeak) || (!dwReach && !fWeak && D2CommonSeedRand(&hUnit->tSeed, 100) < aptStats[0]->AIParam[2]))
+		if ((dwReach && fWeak) || (!dwReach && !fWeak && D2CommonSeedRand(ptSeed, 100) < aptStats[0]->AIParam[2]))
 		{
 			AiUseSkillNearby(hUnit, aptStats[0]->AIParam[1], 292, MONMODE_SKILL1);
 			return;
 		}
-		if (nDist < aptStats[2]->AIParam[0] && D2CommonSeedRand(&hUnit->tSeed, 100) < aptStats[2]->AIParam[1])
+		if (nDist < aptStats[2]->AIParam[0] && D2CommonSeedRand(ptSeed, 100) < aptStats[2]->AIParam[1])
 		{
 			AiWalkAway(ptGame, hUnit, hTarget, 5, FALSE);
 			return;
 		}
-		if ((nDist < aptStats[2]->AIParam[2] && D2CommonSeedRand(&hUnit->tSeed, 100) < aptStats[2]->AIParam[3]) || (nDist < aptStats[3]->AIParam[2] && D2CommonSeedRand(&hUnit->tSeed, 100) < aptStats[3]->AIParam[3]))
+		if ((nDist < aptStats[2]->AIParam[2] && D2CommonSeedRand(ptSeed, 100) < aptStats[2]->AIParam[3]) || (nDist < aptStats[3]->AIParam[2] && D2CommonSeedRand(ptSeed, 100) < aptStats[3]->AIParam[3]))
 		{
-			AiUseSkillInMode(ptGame, hUnit, MONMODE_ATTACK1, 299, hTarget, 0, 0);
+			UNIT *hNear;
+			DWORD dwNearReach;
+
+			hNear = AiFindTargetInSight(ptGame, hUnit, &nDist, &dwNearReach);
+			if (hNear && (DWORD)AiThinkDistance(hUnit, hNear) < aptStats[2]->AIParam[2])
+			{
+				AiUseSkillInMode(ptGame, hUnit, MONMODE_ATTACK1, 299, hNear, 0, 0);
+				return;
+			}
+			if (D2CommonSeedRand(ptSeed, 100) < 33)
+			{
+				AiWalkToTargetStep(ptGame, hUnit, hTarget, 4);
+				return;
+			}
+			AiStepAside(ptGame, hUnit, 12);
 			return;
 		}
-		if (D2CommonSeedRand(&hUnit->tSeed, 100) < aptStats[0]->AIParam[3])
+		if (D2CommonSeedRand(ptSeed, 100) < aptStats[0]->AIParam[3])
 		{
 			AiStepAside(ptGame, hUnit, 8);
 			return;
@@ -10762,12 +10813,7 @@ void __fastcall AiThinkRow220(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 	AiWalkToTarget(ptGame, hUnit, hTarget, 0);
 }
 
-#line 80
-void __fastcall AiThinkNone(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
-{
-}
-
-#line 15351
+#line 15478
 void __fastcall AiThinkRow221(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 {
 	AIGENERAL *ptAi;
@@ -10870,7 +10916,7 @@ void __fastcall AiThinkRow224(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 			return;
 		}
 	}
-	if (D2CommonSeedRand(ptSeed, 100) > ptMonStats->AIParam[2] && MonsterHasSkill(hUnit, 295))
+	if (D2CommonSeedRand(ptSeed, 100) > ptMonStats->AIParam[2] && D2CommonStatsUnitGetAlignment(hUnit) && MonsterHasSkill(hUnit, 295))
 	{
 		tFind.tUnit.hUnit = NULL;
 		tFind.tUnit.nDist = 20;
@@ -11202,7 +11248,7 @@ void __fastcall AiThinkRow235(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 		DWORD dwClassId;
 
 		hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
-#line 16160
+#line 16296
 		D2ASSERT(hRoom);
 		D2CommonDungeonRoomCopyRects(hRoom, atRect);
 		nX = atRect[0].nX;
@@ -11362,7 +11408,8 @@ void __fastcall AiThinkRow245(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 			if (A5Q2PrisonDoorDead(ptGame, hPlayer, hUnit))
 			{
 				A5Q2OpenPortal(ptGame, hPlayer, hUnit);
-				TargetsAddToFurtherList(ptGame, hUnit, 0, 8);
+				if (hUnit->nTargetListNo == 11)
+					TargetsAddToFurtherList(ptGame, hUnit, 0, 8);
 			}
 			else
 			{
@@ -11499,7 +11546,7 @@ void __fastcall AiThinkRow248(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 
 BOOL __fastcall AiThinkSameLevel(UNIT *hUnit, UNIT *hTarget)
 {
-#line 16555
+#line 16696
 	D2ASSERT(hUnit);
 	D2ASSERT(hTarget);
 	return D2CommonDungeonRoomGetLevelId(D2CommonUnitGetPathRoom(hUnit)) == D2CommonDungeonRoomGetLevelId(D2CommonUnitGetPathRoom(hTarget));
@@ -11523,7 +11570,7 @@ static __inline void __fastcall AiThinkKorlic(GAME *ptGame, UNIT *hUnit, AIPARMS
 
 	ptMonStats = ptParms->ptMonStats;
 	ptSeed = &hUnit->tSeed;
-	if (!A5Q5NotActivatable(ptGame))
+	if (!A5Q5NotActivatable(ptGame) && !D2CommonStatsGetState(hUnit, 54))
 	{
 		hTarget = ptParms->hTarget;
 		if (!hTarget)
@@ -11533,7 +11580,7 @@ static __inline void __fastcall AiThinkKorlic(GAME *ptGame, UNIT *hUnit, AIPARMS
 			fReach = D2CommonUnitTestPositionClear(hUnit, hTarget, 0);
 			if ((int)D2CommonUnitGetProximityMetricRaw((DWORD)hUnit, (DWORD)hTarget) < ptMonStats->AIParam[0] && D2CommonSeedRand(ptSeed, 100) < ptMonStats->AIParam[1])
 			{
-#line 16593
+#line 16735
 				D2ASSERTMSG(MonsterHasSkill(hUnit, 151), "AiHasSkill(hUnit, SKILL_WHIRLWIND)");
 				nX = (int)D2CommonUnitGetX(hTarget);
 				nY = (int)D2CommonUnitGetY(hTarget);
@@ -11632,7 +11679,7 @@ static void __fastcall AiThinkTalic(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 			fReach = D2CommonUnitTestPositionClear(hUnit, hTarget, 0);
 			if ((int)D2CommonUnitGetProximityMetricRaw((DWORD)hUnit, (DWORD)hTarget) < ptMonStats->AIParam[0] && D2CommonSeedRand(ptSeed, 100) < ptMonStats->AIParam[1])
 			{
-#line 16739
+#line 16881
 				D2ASSERTMSG(MonsterHasSkill(hUnit, 143), "AiHasSkill(hUnit, SKILL_LEAPATTACK)");
 				AiUseSkill(ptGame, hUnit, 143, hTarget, 0, 0);
 				return;
@@ -11675,7 +11722,7 @@ static __inline void AiThinkSpawnWave(UNIT *hUnit, AIPARMS *ptParms, int nUnique
 
 	D2CommonSkillsSetSkillLevel(hUnit, 286, 1, 0);
 	hSkill = (void *)D2CommonSkillsFindByKey(hUnit, 286, -1);
-#line 16814
+#line 16956
 	D2ASSERT(hSkill);
 	D2CommonSkillsSetNodeScratchC(hSkill, nUnique);
 	ptGame = SUnitGetGame(hUnit);
@@ -11966,13 +12013,7 @@ UNIT *__fastcall AiFindEMonstTarget(GAME *ptGame, UNIT *hUnit, UNIT *hCandidate,
 	return hCandidate;
 }
 
-#line 49
-int __fastcall AiGetKind(AIRECORDHEAD *ptRecord)
-{
-	return ptRecord->field_00;
-}
-
-#line 17105
+#line 17247
 void __fastcall AiSetParams(AIGENERAL *ptAi, int nParam0, int nParam1, int nParam2)
 {
 	if (!ptAi)
@@ -12354,7 +12395,7 @@ void __fastcall AiThinkSet(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, int nKind
 	PFNAITHINK pfnFunction;
 	int i;
 
-#line 17616
+#line 17758
 	D2WARN(! StatsGetState (hUnit, UNIT_STATE_UNINTERRUPTABLE));
 	if (!ptGame || !hUnit || !ptAi || nKind >= AITHINK_SPECIALS || hUnit->eType != UNIT_MONSTER)
 		return;
@@ -12391,7 +12432,7 @@ void __fastcall AiThinkSet(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, int nKind
 			((DWORD *)&tAiParms)[i] = 0;
 		tAiParms.ptAi = ptAi;
 		tAiParms.ptMonStats = (MONSTATSTXT *)D2CommonMonsterTblsGetStats(dwClass);
-#line 17671
+#line 17813
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptAiThink->pfnThinkInit), "ptAiThink->pfnThinkInit");
 		ptAiThink->pfnThinkInit(ptGame, hUnit, &tAiParms);
 	}
@@ -12405,7 +12446,7 @@ void __fastcall AiThinkSet(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, int nKind
 	}
 	ptAi->nThinkKind = nKind;
 	ptAi->pfnAi = pfnFunction;
-#line 17688
+#line 17830
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnFunction), "pfnFunction");
 }
 
@@ -12461,6 +12502,7 @@ static void __fastcall AiThinkReact(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 	UNIT *hTarget;
 	AIFINDRECORD tFind;
 	int nLife;
+	int nHeal;
 
 	if (!ptParms->hTarget)
 		return;
@@ -12479,7 +12521,7 @@ static void __fastcall AiThinkReact(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 	{
 		if (SUnitIsDead(hUnit))
 			return;
-#line 17904
+#line 18046
 		D2ASSERT(UnitIsDead (hUnit) == FALSE);
 		if (D2CommonSeedRand(&hUnit->tSeed, 100) < 40)
 		{
@@ -12497,7 +12539,10 @@ static void __fastcall AiThinkReact(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
 				if (nLife < 30)
 				{
 					if (D2CommonSeedRand(&hUnit->tSeed, 100) < 30 && !D2CommonStatsGetState(hUnit, 52))
-						D2CommonStatsUnitAddValue(hUnit, 6, D2CommonStatsUnitCalcMaxHp(hUnit) / 6);
+					{
+						nHeal = 3 * D2CommonStatsUnitGetValue(hUnit, 12);
+						D2CommonStatsUnitAddValue(hUnit, 6, nHeal);
+					}
 				}
 			hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
 			ptArea = (void *)D2CommonDungeonRoomGetLogicNode(hRoom, nX, nY);
@@ -12648,9 +12693,9 @@ void __fastcall AiThinkProcess(GAME *ptGame, UNIT *hUnit)
 	AIPARMS tAiParms;
 	int i;
 
-#line 18043
+#line 18188
 	D2ASSERT(ptGame);
-#line 18044
+#line 18189
 	D2ASSERT(hUnit);
 	for (i = 0; i < (int)(sizeof(tAiParms) / sizeof(DWORD)); i++)
 		((DWORD *)&tAiParms)[i] = 0;
@@ -12662,7 +12707,7 @@ void __fastcall AiThinkProcess(GAME *ptGame, UNIT *hUnit)
 		AiThinkReact(ptGame, hUnit, &tAiParms);
 	if (!(tAiParms.wFlags & 4))
 	{
-#line 18085
+#line 18230
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)tAiParms.ptAi->pfnAi), "tAiParms.ptAi->pfnAi");
 		tAiParms.ptAi->pfnAi(ptGame, hUnit, &tAiParms);
 	}

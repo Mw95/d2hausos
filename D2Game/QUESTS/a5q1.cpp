@@ -7,6 +7,7 @@
 #include "../GAME/Level.h"
 #include "../GAME/SCmd.h"
 #include "../MONSTER/MonsterSpawn.h"
+#include "../MONSTER/MonsterUnique.h"
 #include "../PLAYER/PlrIntro.h"
 #include "../UNIT/Party.h"
 #include "../UNIT/SUnit.h"
@@ -168,12 +169,7 @@ void __fastcall A5Q0Talk(QUEST *pQuest, QUESTPARAM *pqParam)
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 0);
 }
 
-BYTE __fastcall A5Q0StatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
-{
-	*pbStatus = 0;
-	return FALSE;
-}
-
+#line 179
 BYTE __fastcall A5Q0Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	if (nNpcClass == 513 && !PlrIntroTestMet(hPlayer, pQuest->ptGame, nNpcClass))
@@ -656,6 +652,7 @@ void __fastcall A5Q1ObjInitNpc(OBJINIT *ptInit)
 void __fastcall A5Q1MonsterSeen(GAME *ptGame, UNIT *hUnit)
 {
 	QUEST *pQuest;
+	struct MONSTERUNIQUE *ptUnique;
 
 	pQuest = QuestsFind(ptGame, 31);
 	if (!pQuest)
@@ -663,6 +660,11 @@ void __fastcall A5Q1MonsterSeen(GAME *ptGame, UNIT *hUnit)
 	if (!pQuest->bActive)
 		return;
 	if (pQuest->bStatus >= 2)
+		return;
+	ptUnique = ((MONSTERDATA *)hUnit->uTypeData)->ptUnique;
+	if (!MonsterUniqueIsSuperUnique(ptUnique))
+		return;
+	if ((int)MonsterUniqueGetId(ptUnique) - 65469 != 42)
 		return;
 	pQuest->bStatusFlags = 0;
 	QuestsSetStatus(pQuest, 2, NULL, A5Q1SendStatus, TRUE);

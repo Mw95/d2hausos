@@ -26,7 +26,7 @@ int __fastcall Direct3DDetect(HINSTANCE hInstance)
 	try
 	{
 		ptInfo = (VIDTSTSYSINFO *)FogErrorManagerGetSysInfo();
-		if (ptInfo->dwOsType == 3 && !(ptInfo->fVersion >= 5.0f))
+		if (ptInfo->dwOsType == 3 && ptInfo->fVersion < 5.0f)
 		{
 			FogErrorManagerLog("***** Windows NT versions less than 5.0 don't support Direct3D acceleration!");
 			return 0;
@@ -406,10 +406,10 @@ BOOL __stdcall sEnumerateD3DDevices(GUID *ptGuid, LPSTR pszDescription, LPSTR ps
 					gatVideoSlots[2].dwVendorId = ptInfoDev->dwVendorId;
 					gatVideoSlots[2].dwDeviceId = ptInfoDev->dwDeviceId;
 					strcpy(gatVideoSlots[2].szName, ptInfoDev->szName);
-					if ((float)ptInfoDev->dwLocalFree < 11534336.0f || (float)ptInfo->dwTotalPhysMemory < 66060288.0f)
-						nRecommend = 1;
-					else
+					if ((float)ptInfoDev->dwLocalFree >= 11534336.0f && (float)ptInfo->dwTotalPhysMemory >= 66060288.0f)
 						nRecommend = 2;
+					else
+						nRecommend = 1;
 					gatVideoSlots[2].dwRecommend = nRecommend;
 					gfD3D0Found = nRecommend;
 				}
@@ -420,10 +420,10 @@ BOOL __stdcall sEnumerateD3DDevices(GUID *ptGuid, LPSTR pszDescription, LPSTR ps
 					gatVideoSlots[3].dwVendorId = ptInfoDev->dwVendorId;
 					gatVideoSlots[3].dwDeviceId = ptInfoDev->dwDeviceId;
 					strcpy(gatVideoSlots[3].szName, ptInfoDev->szName);
-					if ((float)ptInfoDev->dwLocalFree < 11534336.0f || (float)ptInfo->dwTotalPhysMemory < 66060288.0f)
-						nRecommend = 1;
-					else
+					if ((float)ptInfoDev->dwLocalFree >= 11534336.0f && (float)ptInfo->dwTotalPhysMemory >= 66060288.0f)
 						nRecommend = 2;
+					else
+						nRecommend = 1;
 					gatVideoSlots[3].dwRecommend = nRecommend;
 					gfD3D1Found = nRecommend;
 				}

@@ -186,18 +186,22 @@ void __fastcall UIPanelInit(void)
 	char szPath[260];
 	HCELFILE hCelFile;
 	int nLanguage;
+	BOOL fExpansion;
 
 	sghPanelBtn = UILoadCel("Panel\\btn");
 	nLanguage = D2LangStrGetUseLanguage();
+	fExpansion = FALSE;
+	if (FogIsExpansion() && GameIsExpansion())
+		fExpansion = TRUE;
 	if (nLanguage >= 6 && nLanguage <= 9)
 	{
-		if (FogIsExpansion())
+		if (fExpansion)
 			sprintf(szPath, "%s\\UI\\InvChar6", "DATA\\LOCAL");
 		else
 			sprintf(szPath, "%s\\UI\\InvChar", "DATA\\LOCAL");
 		hCelFile = ArchiveLoadCel(szPath, 0);
 	}
-	else if (FogIsExpansion() && GameIsExpansion())
+	else if (fExpansion)
 		hCelFile = UILoadCel("Panel\\InvChar6");
 	else
 		hCelFile = UILoadCel("Panel\\InvChar");
@@ -453,7 +457,7 @@ void __fastcall UIPanelDrawHandWarnings(void)
 	ptLeft = (UNIT *)D2CommonINVENTORYGetLocSlot(dwInventory, 5);
 	if (ptRight)
 	{
-#line 1585
+#line 1594
 		if ((D2CommonITEMSGetShoots(ptRight) && (!ptLeft || !D2CommonITEMSIsA(ptLeft, D2CommonITEMSGetShoots(ptRight)))) || (D2CommonITEMSGetShoots(ptLeft) && !D2CommonITEMSIsA(ptRight, D2CommonITEMSGetShoots(ptLeft))))
 			UIPanelDrawWarnPicture(2);
 	}
@@ -1298,7 +1302,7 @@ static void __fastcall UIPanelDrawBelt(void)
 			continue;
 		}
 		dwPlace = D2CommonUnitGetX(ptItem);
-#line 1462
+#line 1471
 		fFlag = D2CommonITEMSDataTestFlags(ptItem, 4);
 		if (fFlag || !D2CommonITEMSGetTypeUseable(ptItem) || ItemTestStatListOrPlayerState(ptItem))
 			UIPanelDrawBeltBoxSquare(dwPlace, 0);
@@ -1356,7 +1360,7 @@ void __fastcall UIPanelDrawBeltItemText(void)
 	if (sgnPanelBeltBox > 3 && !sgfPanelBeltOpen && !sgfPanel1013eafc)
 		return;
 	ptItemStats = (ITEMSTXT *)D2CommonItemTblsGetItemStats(sgptPanelBeltItem->dwClassId);
-#line 1534
+#line 1543
 	D2ASSERT(ptItemStats);
 	UIInvWriteItemName(sgptPanelBeltItem, (WORD *)wszName, 256);
 	if (D2CommonITEMSDataGetModType(sgptPanelBeltItem) != 3)
@@ -1812,7 +1816,7 @@ static void __fastcall UIPanelUseBeltBox(UNIT *ptPlayer, DWORD dwInventory, int 
 	if (!ptItem)
 		return;
 	ptItemStats = (ITEMSTXT *)D2CommonItemTblsGetItemStats(ptItem->dwClassId);
-#line 2600
+#line 2609
 	D2ASSERT(ptItemStats);
 	fScroll = ptItemStats->unique == 1 || ptItemStats->quest == 1;
 	if (!fScroll && ptItemStats->useable != 1)
@@ -1906,7 +1910,7 @@ void __fastcall UIPanelResetBeltHover(void)
 
 inline void __fastcall UIPanelSetBeltRow(int nFrame)
 {
-#line 2728
+#line 2737
 	D2ASSERT(nFrame >= 0 && NUM_PANELBELTS);
 	sgnPanelBelt = nFrame;
 }

@@ -12,6 +12,7 @@ extern "C" DWORD __stdcall D2CMPOrdinal10024(DWORD, DWORD, DWORD, DWORD, DWORD, 
 	D2CMPOrdinal10024((DWORD)(pFile), (DWORD)(ppFile), (DWORD)(dwUnused3), (DWORD)(dwUnused4), (DWORD)(nSpecVersion), (DWORD)(dwUnused6))
 
 extern "C" DWORD __fastcall D2LangOrdinal10001(void);
+extern "C" DWORD __fastcall D2LangOrdinal10007(void);
 extern "C" DWORD __stdcall D2LangOrdinal10012(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __fastcall D2LangOrdinal10004(WORD);
 extern "C" DWORD __fastcall D2LangOrdinal10000(DWORD, DWORD, DWORD);
@@ -163,6 +164,8 @@ extern "C" DWORD __stdcall StormOrdinal426(DWORD, DWORD, DWORD, DWORD);
 #define D2LangStrGetUseLanguage() \
 	((int)D2LangOrdinal10007())
 #define D2LangStrFormatUInt64SuffixRaw D2LangOrdinal10012
+#define D2LangStrGetUseLanguage() \
+	((int)D2LangOrdinal10007())
 #define D2LangStrGetStringByIndex(wStringId) \
 	((void *)D2LangOrdinal10004((WORD)(wStringId)))
 #define D2LangStrNewTable(hArchive, pszLanguage, fExpansion) \

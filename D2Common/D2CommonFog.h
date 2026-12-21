@@ -1264,6 +1264,8 @@ template <class T> __inline void FogEnterCriticalSection(T *ptLock, int nLine)
 #define FogBitManipDecodeRaw FogOrdinal10133
 #endif
 #ifndef FogStringPackCreateRaw
+#define FogIsExpansion() \
+	((BOOL)FogOrdinal10227())
 #define FogStringPackCreateRaw FogOrdinal10134
 #endif
 #ifndef FogStringPackPackRaw

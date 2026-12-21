@@ -137,7 +137,7 @@ static void __fastcall D2SoundCreateDevice(void)
 
 	if (sgf3D && sgfBadDriver)
 		return;
-#line 78
+#line 80
 	D2ASSERT(!sgfCriticalSectionActive);
 	InitializeCriticalSection(&sgtCriticalSection);
 	sgfCriticalSectionActive = TRUE;

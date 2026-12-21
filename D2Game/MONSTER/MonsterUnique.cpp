@@ -178,12 +178,9 @@ DWORD __fastcall MonsterUniqueIsSuperUnique(struct MONSTERUNIQUE *ptUnique)
 
 DWORD __fastcall MonsterUniqueIsCounted(struct MONSTERUNIQUE *ptUnique)
 {
+	if (!ptUnique)
+		return 0;
 	return ptUnique->dwRegionCounted;
-}
-
-DWORD __fastcall MonsterRegionRefGetLevel(void *ptRef)
-{
-	return ((MONSTERREGIONREF *)ptRef)->dwLevelId;
 }
 
 DWORD __fastcall MonsterUniqueIsMinion(struct MONSTERUNIQUE *ptUnique)
@@ -322,57 +319,107 @@ void __fastcall MonsterUniqueModInitAlwaysRun(UNIT *hUnit, int eMod, BOOL fCount
 
 void __fastcall MonsterUniqueModInitResist(UNIT *hUnit, int eMod, BOOL fCount)
 {
-	int nFire, nLight, nCold, nCount;
+	int nFire, nLight, nCold, nPoison, nDamage, nMagic, nCount;
+	int nResist;
 
 	if (!fCount)
 		return;
 	if (eMod == 28)
 		D2CommonStatsUnitSetValue(hUnit, 31, D2CommonStatsUnitGetValue(hUnit, 31) * 2);
 	nCount = 0;
-	if (D2CommonStatsUnitGetValue(hUnit, 39) > 75)
+	nFire = D2CommonStatsUnitGetValue(hUnit, 39);
+	nLight = D2CommonStatsUnitGetValue(hUnit, 41);
+	nCold = D2CommonStatsUnitGetValue(hUnit, 43);
+	nPoison = D2CommonStatsUnitGetValue(hUnit, 45);
+	nDamage = D2CommonStatsUnitGetValue(hUnit, 36);
+	nMagic = D2CommonStatsUnitGetValue(hUnit, 37);
+	if (nFire >= 100)
 		nCount++;
-	if (D2CommonStatsUnitGetValue(hUnit, 41) > 75)
+	if (nLight >= 100)
 		nCount++;
-	if (D2CommonStatsUnitGetValue(hUnit, 43) > 75)
+	if (nCold >= 100)
 		nCount++;
-	if (D2CommonStatsUnitGetValue(hUnit, 45) > 75)
+	if (nPoison >= 100)
 		nCount++;
-	if (D2CommonStatsUnitGetValue(hUnit, 36) > 75)
+	if (nDamage >= 100)
 		nCount++;
-	if (D2CommonStatsUnitGetValue(hUnit, 37) > 75)
+	if (nMagic >= 100)
 		nCount++;
 	if (nCount >= 2)
 		return;
 	if (eMod == 8)
 	{
-		nFire = D2CommonStatsUnitGetValue(hUnit, 39) + 75;
-		nLight = D2CommonStatsUnitGetValue(hUnit, 41) + 75;
-		nCold = D2CommonStatsUnitGetValue(hUnit, 43) + 75;
-		D2CommonStatsUnitSetValue(hUnit, 39, nFire);
-		D2CommonStatsUnitSetValue(hUnit, 41, nCold);
-		D2CommonStatsUnitSetValue(hUnit, 43, nLight);
+		if (nCold < 100)
+		{
+			nCold += 75;
+			D2CommonStatsUnitSetValue(hUnit, 43, nCold);
+			if (nCold >= 100)
+				nCount++;
+		}
+		if (nCount >= 2)
+			return;
+		if (nFire < 100)
+		{
+			nFire += 75;
+			D2CommonStatsUnitSetValue(hUnit, 39, nFire);
+			if (nFire >= 100)
+				nCount++;
+		}
+		if (nCount >= 2)
+			return;
+		if (nLight < 100)
+		{
+			nResist = nLight + 75;
+			D2CommonStatsUnitSetValue(hUnit, 41, nResist);
+			if (nResist >= 100)
+				nCount++;
+		}
+		if (nCount >= 2)
+			return;
 	}
 	else if (eMod == 9)
-		D2CommonStatsUnitSetValue(hUnit, 39, D2CommonStatsUnitGetValue(hUnit, 39) + 75);
+		D2CommonStatsUnitSetValue(hUnit, 39, nFire + 75);
 	else if (eMod == 18)
-		D2CommonStatsUnitSetValue(hUnit, 43, D2CommonStatsUnitGetValue(hUnit, 43) + 75);
+		D2CommonStatsUnitSetValue(hUnit, 43, nCold + 75);
 	else if (eMod == 17)
-		D2CommonStatsUnitSetValue(hUnit, 41, D2CommonStatsUnitGetValue(hUnit, 41) + 75);
+		D2CommonStatsUnitSetValue(hUnit, 41, nLight + 75);
 	else if (eMod == 23)
-		D2CommonStatsUnitSetValue(hUnit, 45, D2CommonStatsUnitGetValue(hUnit, 45) + 75);
+		D2CommonStatsUnitSetValue(hUnit, 45, nPoison + 75);
 	else if (eMod == 25)
-		D2CommonStatsUnitSetValue(hUnit, 37, (DWORD)D2CommonStatsUnitGetValue(hUnit, 37) + 20);
+		D2CommonStatsUnitSetValue(hUnit, 37, nMagic + 20);
 	else if (eMod == 27)
 	{
-		nFire = D2CommonStatsUnitGetValue(hUnit, 39);
-		nLight = D2CommonStatsUnitGetValue(hUnit, 41);
-		nCold = D2CommonStatsUnitGetValue(hUnit, 43) + 20;
-		D2CommonStatsUnitSetValue(hUnit, 39, nFire + 20);
-		D2CommonStatsUnitSetValue(hUnit, 41, nLight + 20);
-		D2CommonStatsUnitSetValue(hUnit, 43, nCold);
+		if (nCold < 75)
+		{
+			nCold += 20;
+			D2CommonStatsUnitSetValue(hUnit, 43, nCold);
+			if (nCold >= 100)
+				nCount++;
+		}
+		if (nCount >= 2)
+			return;
+		if (nFire < 75)
+		{
+			nFire += 20;
+			D2CommonStatsUnitSetValue(hUnit, 39, nFire);
+			if (nFire >= 100)
+				nCount++;
+		}
+		if (nCount >= 2)
+			return;
+		if (nLight < 75)
+		{
+			nResist = nLight + 20;
+			D2CommonStatsUnitSetValue(hUnit, 41, nResist);
+			if (nResist >= 100)
+				nCount++;
+		}
+		if (nCount >= 2)
+			return;
+		return;
 	}
 	else if (eMod == 28)
-		D2CommonStatsUnitSetValue(hUnit, 36, (DWORD)D2CommonStatsUnitGetValue(hUnit, 36) + 50);
+		D2CommonStatsUnitSetValue(hUnit, 36, nDamage + 50);
 }
 
 void __fastcall MonsterUniqueModInitSkill(UNIT *hUnit, int eMod, BOOL fCount)
@@ -384,6 +431,12 @@ void __fastcall MonsterUniqueModInitSkill(UNIT *hUnit, int eMod, BOOL fCount)
 	AiSetMonTeleportFlag(hUnit, TRUE);
 }
 
+#line 80
+void __fastcall AiThinkNone(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
+{
+}
+
+#line 383
 void __fastcall MonsterUniqueModInitAura(UNIT *hUnit, int eMod, BOOL fCount)
 {
 	D2SEED tSeed;
@@ -518,6 +571,7 @@ void __fastcall MonsterUniqueStrongOnMode(GAME *ptGame, UNIT *hUnit, int eMod, D
 
 void __fastcall MonsterUniqueAddDamage(GAME *ptGame, UNIT *hUnit, int nMinStat, int nMaxStat, int nLengthStat, int nMultiply)
 {
+	MONDIFFICULTYTXT *ptDifficulty;
 	void *ptStatList;
 	int nMin, nMax, nToHit, nNewMin, nNewMax;
 
@@ -542,8 +596,15 @@ void __fastcall MonsterUniqueAddDamage(GAME *ptGame, UNIT *hUnit, int nMinStat, 
 		nMax *= nMultiply;
 		nNewMax += nMax;
 	}
-	ptStatList = NULL;
 	nToHit *= 2;
+	ptDifficulty = (MONDIFFICULTYTXT *)D2CommonDataTblsGetDifficultyLevel(ptGame->bDifficultyLevel);
+	if (ptDifficulty)
+	{
+		nNewMin = ptDifficulty->ChampionDamageBonus * nNewMin / 100;
+		nNewMax = ptDifficulty->ChampionDamageBonus * nNewMax / 100;
+		nToHit = ptDifficulty->ChampionDamageBonus * nToHit / 100;
+	}
+	ptStatList = NULL;
 	if (UnitGetType(hUnit) == UNIT_MONSTER)
 	{
 		ptStatList = (void *)D2CommonStatsFindListByMask(hUnit, 1);
@@ -723,8 +784,10 @@ void __fastcall MonsterUniqueNovaOnEvent(GAME *ptGame, UNIT *hUnit, int eMod, DW
 
 void __fastcall MonsterUniqueChampionOnMode(GAME *ptGame, UNIT *hUnit, int eMod, DWORD dwArg)
 {
+	MONDIFFICULTYTXT *ptDifficulty;
 	void *ptStatList;
 	int nMin, nMax, nToHit;
+	int nNewMin;
 
 	if (!dwArg)
 		return;
@@ -737,16 +800,24 @@ void __fastcall MonsterUniqueChampionOnMode(GAME *ptGame, UNIT *hUnit, int eMod,
 		nMax = 1;
 	nToHit *= 2;
 	nMax *= 2;
+	nNewMin = nMin;
+	ptDifficulty = (MONDIFFICULTYTXT *)D2CommonDataTblsGetDifficultyLevel(ptGame->bDifficultyLevel);
+	if (ptDifficulty)
+	{
+		nNewMin = ptDifficulty->UniqueDamageBonus * nMin / 100;
+		nMax = ptDifficulty->UniqueDamageBonus * nMax / 100;
+		nToHit = ptDifficulty->UniqueDamageBonus * nToHit / 100;
+	}
 	if (UnitGetType(hUnit) == UNIT_MONSTER)
 	{
 		ptStatList = (void *)D2CommonStatsFindListByMask(hUnit, 1);
-		D2CommonStatsListSetValueB(ptStatList, 21, nMin);
+		D2CommonStatsListSetValueB(ptStatList, 21, nNewMin);
 		D2CommonStatsListSetValueB(ptStatList, 22, nMax);
 		D2CommonStatsListSetValueB(ptStatList, 19, nToHit);
 	}
 	else
 	{
-		D2CommonStatsUnitSetValue(hUnit, 21, nMin);
+		D2CommonStatsUnitSetValue(hUnit, 21, nNewMin);
 		D2CommonStatsUnitSetValue(hUnit, 22, nMax);
 		D2CommonStatsUnitSetValue(hUnit, 19, nToHit);
 	}
@@ -805,6 +876,7 @@ void __fastcall MonsterUniqueFanaticOnStart(GAME *ptGame, UNIT *hUnit, int eMod,
 
 void __fastcall MonsterUniqueBerserkOnMode(GAME *ptGame, UNIT *hUnit, int eMod, DWORD dwArg)
 {
+	MONDIFFICULTYTXT *ptDifficulty;
 	void *ptStatList;
 	int nMin, nMax, nToHit;
 
@@ -820,6 +892,13 @@ void __fastcall MonsterUniqueBerserkOnMode(GAME *ptGame, UNIT *hUnit, int eMod, 
 	nMin *= 4;
 	nMax *= 4;
 	nToHit *= 4;
+	ptDifficulty = (MONDIFFICULTYTXT *)D2CommonDataTblsGetDifficultyLevel(ptGame->bDifficultyLevel);
+	if (ptDifficulty)
+	{
+		nMin = ptDifficulty->UniqueDamageBonus * nMin / 100;
+		nMax = ptDifficulty->UniqueDamageBonus * nMax / 100;
+		nToHit = ptDifficulty->UniqueDamageBonus * nToHit / 100;
+	}
 	if (UnitGetType(hUnit) == UNIT_MONSTER)
 	{
 		ptStatList = (void *)D2CommonStatsFindListByMask(hUnit, 1);
@@ -928,7 +1007,7 @@ void __fastcall MonsterUniqueColdOnEvent(GAME *ptGame, UNIT *hUnit, int eMod, DW
 
 void __fastcall MonsterUniqueColdOnMissile(GAME *ptGame, UNIT *hMissile, int eMod, DWORD dwArg)
 {
-#line 839
+#line 872
 	if (dwArg && UnitGetType(hMissile) == UNIT_MISSILE)
 		MonsterUniqueAddDamage(ptGame, hMissile, 54, 55, -1, 1);
 }
@@ -981,9 +1060,9 @@ void __fastcall MonsterUniqueHirelingOnMode(GAME *ptGame, UNIT *hUnit, int eMod,
 	if (nMax <= 0 || UnitGetClass(hUnit) == MONSTERCLASS_ROGUEHIREABLE)
 		return;
 	ptStats = MONSTERDATA7(hUnit)->ptMonStats;
-#line 1708
+#line 1769
 	D2ASSERT(ptStats->pnAttack1MinDamage[0] == 1);
-#line 1709
+#line 1770
 	D2ASSERT(ptStats->pnAttack1MaxDamage[0] == 1);
 	nMin = nMin + (DWORD)D2CommonStatsUnitGetValue(hUnit, 23) - 1;
 	nMax = nMax + (DWORD)D2CommonStatsUnitGetValue(hUnit, 24) - 1;
@@ -1015,9 +1094,9 @@ void __fastcall MonsterUniqueHirelingOnMissile(GAME *ptGame, UNIT *hMissile, int
 	if (UnitGetClass(hOwner) != MONSTERCLASS_ROGUEHIREABLE)
 		return;
 	ptMonStats = MONSTERDATA7(hOwner)->ptMonStats;
-#line 1744
+#line 1805
 	D2ASSERT(ptMonStats->pnAttack1MinDamage[0] == 0);
-#line 1745
+#line 1806
 	D2ASSERT(ptMonStats->pnAttack1MaxDamage[0] == 0);
 	ptMisStats = (MISSILESTXT *)D2CommonMissileTblsGetMissile(D2CommonMissileGetClassId(hMissile));
 	nMin = nMin + ((DWORD)D2CommonStatsUnitGetValue(hOwner, 23) << 8) - 256;
@@ -1140,7 +1219,7 @@ void __fastcall MonsterUniqueThiefOnHit(GAME *ptGame, UNIT *hUnit, int eMod, DWO
 	hRoom = ITEMSFindDropSpot((GAMEROOM *)D2CommonUnitGetPathRoom(hTarget), &tCoord, &tSpawn, 1);
 	if (!hRoom)
 	{
-#line 1922
+#line 1983
 		D2ASSERT(0);
 	}
 	D2CommonUnitInitPosition(0, hCopy, hRoom, tSpawn.nX, tSpawn.nY);
@@ -1408,7 +1487,7 @@ void __fastcall MonsterUniqueRotWalkerOnStart(GAME *ptGame, UNIT *hUnit, int eMo
 
 	if (hUnit->dwMode || D2CommonStatsUnitGetAlignment(hUnit) != 2)
 		return;
-#line 2148
+#line 2209
 	D2ASSERT(MonsterGetClassBase (hUnit) == MONSTERCLASS_ROTWALKER);
 	ptStats = (MONSTATSTXT *)D2CommonMonsterTblsGetStats(hUnit->dwClassId);
 	EventRemoveByType(ptGame, hUnit, 7);
@@ -1420,11 +1499,11 @@ void __fastcall MonsterUniqueRotWalkerOnEvent(GAME *ptGame, UNIT *hUnit, int eMo
 {
 	MONSTATSTXT *ptStats;
 
-#line 2157
+#line 2218
 	D2ASSERT(MonsterGetClassBase (hUnit) == MONSTERCLASS_ROTWALKER);
 	ptStats = (MONSTATSTXT *)D2CommonMonsterTblsGetStats(hUnit->dwClassId);
 	EventRemoveByType(ptGame, hUnit, 2);
-	if (!SUnitIsDead(hUnit) || D2CommonStatsUnitTestStateGroupC(hUnit) || MONSTERDATA7(hUnit)->ptUnique->dwRegionCounted || !D2CommonStatsUnitGetAlignment(hUnit))
+	if (!SUnitIsDead(hUnit) || D2CommonStatsUnitTestStateGroupC(hUnit) || (MONSTERDATA7(hUnit)->ptUnique && MONSTERDATA7(hUnit)->ptUnique->dwRegionCounted) || !D2CommonStatsUnitGetAlignment(hUnit))
 		return;
 	if (D2CommonCollisnTestPattern(D2CommonUnitGetPathRoom(hUnit), D2CommonUnitGetX(hUnit), D2CommonUnitGetY(hUnit), 1, 15361))
 	{
@@ -1489,7 +1568,7 @@ void __fastcall MonsterUniqueModInitStats(GAME *ptGame, UNIT *hUnit, int eMod, D
 		nValue = 90;
 	D2CommonStatsUnitSetValue(hUnit, 12, nLevel);
 	D2CommonStatsUnitSetValue(hUnit, 19, nValue);
-#line 2265
+#line 2326
 	D2ASSERT(UnitGetType (hUnit) == UNIT_MONSTER);
 	ptStatList = (void *)D2CommonStatsFindListByMask(hUnit, 1);
 	switch (hUnit->dwClassId)
@@ -1637,7 +1716,7 @@ void __fastcall MonsterUniqueCallMode(GAME *ptGame, UNIT *hUnit, UNIT *hMissile,
 			eMod = *peMod;
 			if (spfnUniqueModMode[eMod][eCall])
 			{
-#line 2495
+#line 2556
 				D2ASSERTMSG(!IsBadCodePtr((FARPROC)spfnUniqueModMode[eMod][eCall]), "spfnUniqueModMode[eMod][eCall]");
 				spfnUniqueModMode[eMod][eCall](ptGame, hUnit, eMod, ptUnique->dwRegionCounted);
 			}
@@ -1649,7 +1728,7 @@ void __fastcall MonsterUniqueCallMode(GAME *ptGame, UNIT *hUnit, UNIT *hMissile,
 		eMod = *peMod;
 		if (spfnUniqueModMode[eMod][MODE_MISSILEFIRE])
 		{
-#line 2508
+#line 2569
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)spfnUniqueModMode[eMod][MODE_MISSILEFIRE]), "spfnUniqueModMode[eMod][MODE_MISSILEFIRE]");
 			spfnUniqueModMode[eMod][MODE_MISSILEFIRE](ptGame, hMissile, eMod, ptUnique->dwRegionCounted);
 		}
@@ -1814,7 +1893,7 @@ void __fastcall MonsterUniqueSpawnMinions(GAME *ptGame, GAMEROOM *hRoom, struct 
 		if (sgpfnUniqueModInit[eMod])
 		{
 			sgpfnUniqueModInit[eMod](hBoss, eMod, TRUE);
-#line 828
+#line 861
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnUniqueModInit[eMod]), "sgpfnUniqueModInit[eMod]");
 		}
 		AiForEachMinion(hBoss, (DWORD)eMod, 0, (PFNAIMINIONFN)MonsterUniqueModInitCallback);
@@ -1825,7 +1904,7 @@ void __fastcall MonsterUniqueSpawnMinions(GAME *ptGame, GAMEROOM *hRoom, struct 
 		if (sgpfnUniqueModInit[eMod])
 		{
 			sgpfnUniqueModInit[eMod](hBoss, eMod, TRUE);
-#line 839
+#line 872
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnUniqueModInit[eMod]), "sgpfnUniqueModInit[eMod]");
 		}
 		AiForEachMinion(hBoss, (DWORD)eMod, 0, (PFNAIMINIONFN)MonsterUniqueModInitCallback);
@@ -1836,7 +1915,7 @@ void __fastcall MonsterUniqueModInitCallback(UNIT *hUnit, int eMod, BOOL fCount)
 {
 	if (sgpfnUniqueModInit[eMod])
 	{
-#line 803
+#line 836
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnUniqueModInit[eMod]), "sgpfnUniqueModInit[eMod]");
 		sgpfnUniqueModInit[eMod](hUnit, eMod, fCount);
 	}
@@ -1869,9 +1948,9 @@ void __fastcall MonsterUniqueAddRandomMods(UNIT *hMonster, BOOL fChampion)
 		if (i + nAdd >= UNIQUE_MAX_MODS)
 			nAdd = UNIQUE_MAX_MODS - i;
 		ptGame = SUnitGetGame(hMonster);
-#line 1089
+#line 1122
 		D2ASSERT(ptGame);
-#line 1090
+#line 1123
 		D2ASSERT(ptGame->bDifficultyLevel < NUM_DIFFICULTY_LEVELS);
 		nAdd += ptGame->bDifficultyLevel;
 		if (!nAdd)
@@ -1891,7 +1970,7 @@ void __fastcall MonsterUniqueAddRandomMods(UNIT *hMonster, BOOL fChampion)
 			abUsed[nMod] = 1;
 			if (!nMod)
 				return;
-#line 1101
+#line 1134
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)spfnUniqueModTypeSetup[nMod]), "spfnUniqueModTypeSetup[nMod]");
 			if (spfnUniqueModTypeSetup[nMod](hMonster, peSlot))
 			{
@@ -1933,7 +2012,7 @@ UNIT *__fastcall MonsterUniqueSpawnSuper(GAME *ptGame, GAMEROOM *hRoom, int nX, 
 	else
 		ptSeed = NULL;
 	ptStats = (struct SUPERUNIQUED2GAME7 *)D2CommonMonsterTblsGetSuperUnique(nSuper);
-#line 2646
+#line 2707
 	D2ASSERT(ptStats);
 	switch (nKind)
 	{
@@ -1988,7 +2067,7 @@ UNIT *__fastcall MonsterUniqueSpawnSuper(GAME *ptGame, GAMEROOM *hRoom, int nX, 
 	for (peSlot = ptUnique->aeMods, nK = 0; nK < UNIQUE_MAX_MODS; peSlot++, nK++)
 		if (!*peSlot)
 			break;
-#line 2718
+#line 2779
 	D2ASSERT(nK < (UNIQUE_MAX_MODS - 3));
 	peSlot = &ptUnique->aeMods[nK];
 	for (i = 0; i < 3; i++)
@@ -2003,9 +2082,9 @@ UNIT *__fastcall MonsterUniqueSpawnSuper(GAME *ptGame, GAMEROOM *hRoom, int nX, 
 		*peSlot++ = nMod;
 		abUsed[sganUniqueModUsedIndex[nMod]] = 1;
 	}
-#line 2740
+#line 2801
 	D2ASSERT(ptGame->bDifficultyLevel < NUM_DIFFICULTY_LEVELS);
-#line 2741
+#line 2802
 	D2ASSERT(nK < (UNIQUE_MAX_MODS - (3 + ptGame->bDifficultyLevel)));
 	nTries = 0;
 	i = 0;
@@ -2024,7 +2103,7 @@ UNIT *__fastcall MonsterUniqueSpawnSuper(GAME *ptGame, GAMEROOM *hRoom, int nX, 
 		abUsed[nMod] = 1;
 		if (!nMod)
 			break;
-#line 2750
+#line 2811
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)spfnUniqueModTypeSetup[nMod]), "spfnUniqueModTypeSetup[nMod]");
 		if (spfnUniqueModTypeSetup[nMod](hMonster, peSlot))
 			peSlot++;
@@ -2204,7 +2283,7 @@ UNIT *__fastcall MonsterUniqueSpawnWithMods(GAME *ptGame, GAMEROOM *hRoom, int n
 		eMod = aeBaseMods[i];
 		if (sgpfnUniqueModInit[eMod])
 		{
-#line 2979
+#line 3040
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnUniqueModInit[eMod]), "sgpfnUniqueModInit[eMod]");
 			sgpfnUniqueModInit[eMod](hMonster, eMod, FALSE);
 		}
@@ -2214,7 +2293,7 @@ UNIT *__fastcall MonsterUniqueSpawnWithMods(GAME *ptGame, GAMEROOM *hRoom, int n
 		eMod = *peDst;
 		if (sgpfnUniqueModInit[eMod])
 		{
-#line 2989
+#line 3050
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnUniqueModInit[eMod]), "sgpfnUniqueModInit[eMod]");
 			sgpfnUniqueModInit[eMod](hMonster, eMod, FALSE);
 		}
@@ -2244,7 +2323,7 @@ __inline void MonsterUniqueGiveMod(GAME *ptGame, UNIT *hMonster, int eMod, BOOL 
 	ptUnique->aeMods[i] = eMod;
 	if (sgpfnUniqueModInit[eMod])
 	{
-#line 3010
+#line 3071
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnUniqueModInit[eMod]), "sgpfnUniqueModInit[eMod]");
 		sgpfnUniqueModInit[eMod](hMonster, eMod, fCount);
 	}

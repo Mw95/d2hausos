@@ -243,12 +243,12 @@ void __fastcall LevelChangeAct(GAME *ptGame, CLIENT *ptClient, DWORD dwLevelId, 
 	if (ArenaTestNoActChange(ptGame))
 		return;
 	bNewAct = D2CommonDrlgGetActNum(0, dwLevelId);
-#line 415
+#line 416
 	D2ASSERT(bNewAct != ptClient->bAct);
 	LevelLoadAct(ptGame, bNewAct);
 	ClientSetState(ptClient, 5);
 	hUnit = ClientGetPlayerUnit(ptClient, FALSE);
-#line 431
+#line 432
 	D2ASSERT(hUnit);
 	if (!ptGame->fExpansion && hUnit->eType == UNIT_PLAYER)
 		PlayerPetsClearAll(ptGame, hUnit);
@@ -269,11 +269,11 @@ void __fastcall LevelChangeAct(GAME *ptGame, CLIENT *ptClient, DWORD dwLevelId, 
 	ptPath = hUnit->ptPath;
 	hOldRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
 	fRet = D2CommonStepTeleportUnit(ptPath, hUnit, 0, 0, 0);
-#line 472
+#line 473
 	D2ASSERT(fRet);
 	SUnitUpdateClients(ptGame, hUnit, hOldRoom);
 	fRet = D2CommonStepTeleportUnit(ptPath, hUnit, hRoom, nX, nY);
-#line 477
+#line 478
 	D2ASSERT(fRet);
 	ClientSetRoom(ptClient, NULL);
 	SCmdSendCmd(ptClient, S2C_ACT_LEAVE);
@@ -301,7 +301,7 @@ void __fastcall LevelWarpUnit(GAME *ptGame, UNIT *hUnit, DWORD dwLevelId, DWORD 
 
 	bAct = D2CommonDrlgGetActNum(0, dwLevelId);
 	hClient = SUnitGetClient(hUnit);
-#line 514
+#line 515
 	D2ASSERT(hClient);
 	dwOldLevelId = 0;
 	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
@@ -325,11 +325,9 @@ __inline void LevelInitActI(GAME *ptGame, char bAct)
 
 	if (ArenaTestNoActChange(ptGame))
 		eLevelId = ArenaGetField00(ptGame);
-	else if (ArenaHasGuild(ptGame))
-		eLevelId = D2CommonGuildsGetRankLevelId(ptGame->pGuildData);
 	else
 		eLevelId = D2CommonDungeonActGetTownLevelId(bAct);
-#line 393
+#line 394
 	D2ASSERT(eLevelId < NUM_LEVEL_IDS);
 	ptGame->ptAct[(BYTE)bAct] = (ACT *)((DWORD (__stdcall *)(BYTE, DWORD, DWORD, GAME *, void *, int, DWORD, DWORD))D2CommonOrdinal10038)(bAct, ptGame->dwSeed, 0, ptGame, ptGame->pMemPool, eLevelId, 0, 0);
 	A2Q3ActLoaded(ptGame, bAct);

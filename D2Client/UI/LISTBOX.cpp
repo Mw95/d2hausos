@@ -85,6 +85,13 @@ struct ListBoxImplementation : UIWIDGET
 
 static HCELFILE sghListboxSlider;
 
+#line 1174
+int ListBoxWrapper::GetSelection(void)
+{
+	return ptInner->GetSelection();
+}
+
+#line 88
 void __fastcall UILISTBOXLoadSlider(void)
 {
 	char szPath[260];
@@ -94,10 +101,6 @@ void __fastcall UILISTBOXLoadSlider(void)
 }
 
 #line 1174
-int ListBoxWrapper::GetSelection(void)
-{
-	return ptInner->GetSelection();
-}
 
 #line 96
 void __fastcall UILISTBOXUnloadSlider(void)
@@ -114,26 +117,10 @@ UIWIDGET::~UIWIDGET()
 }
 
 #line 546
-BOOL ListBoxImplementation::InBox(_PARAMS *ptMsg)
-{
-	int nX = (WORD)ptMsg->dwLParam;
-	int nY = (int)(ptMsg->dwLParam >> 16);
-
-	if (nX > nBoxX && nX < nBoxX + nBoxWidth && nY > nBoxY && nY < nBoxY + nBoxHeight)
-		return TRUE;
-	return FALSE;
-}
 
 #line 682
-int ListBoxImplementation::OnArrowLeft(_PARAMS *ptMsg)
-{
-	return 0;
-}
 
-int ListBoxImplementation::OnArrowRight(_PARAMS *ptMsg)
-{
-	return 0;
-}
+#line 687
 
 #line 109
 ListBoxImplementation::ListBoxImplementation(int nX, int nY, int nWidth, int nHeight, int nGap, DWORD dwColour, DWORD dwFont, PFNUIWIDGET pfnAnswer, BYTE bScaled)
@@ -187,6 +174,18 @@ ListBoxImplementation::ListBoxImplementation(int nX, int nY, int nWidth, int nHe
 ListBoxImplementation::~ListBoxImplementation()
 {
 }
+#line 1159
+int ListBoxWrapper::OnMouseUp(_PARAMS *ptMsg)
+{
+	return ptInner->OnMouseUp(ptMsg);
+}
+
+#line 1149
+int ListBoxWrapper::OnArrowLeft(_PARAMS *ptMsg)
+{
+	return ptInner->OnArrowLeft(ptMsg);
+}
+
 #line 161
 DWORD ListBoxImplementation::GetNumEntries(void)
 {
@@ -495,16 +494,8 @@ void ListBoxImplementation::AddEntry(const WORD *pwszText1, const WORD *pwszText
 #line 476
 
 #line 486
-BOOL ListBoxImplementation::OnTrack(_PARAMS *ptMsg)
-{
-	int nX = (WORD)ptMsg->dwLParam;
-	int nY = (int)(ptMsg->dwLParam >> 16);
 
-	if (nX > nSliderX && nX < nSliderX + 16 && nY < nSliderY + nTrackPieces * 12 - 12 && nY > nSliderY)
-		return TRUE;
-	return FALSE;
-}
-
+#line 496
 BOOL ListBoxImplementation::Page(_PARAMS *ptMsg)
 {
 	int nY;
@@ -654,16 +645,7 @@ int ListBoxImplementation::OnMouseUp(_PARAMS *ptMsg)
 	return 1;
 }
 
-void ListBoxImplementation::KeepInView(void)
-{
-	int nLine = nSelectedIndex;
-
-	if (nLine < nTopIndex)
-		nTopIndex = nLine;
-	if (nLine >= nLinesShown + nTopIndex)
-		nTopIndex++;
-}
-
+#line 660
 int ListBoxImplementation::OnArrowUp(_PARAMS *ptMsg)
 {
 	if (nSelectedIndex > 0)
@@ -675,6 +657,13 @@ int ListBoxImplementation::OnArrowUp(_PARAMS *ptMsg)
 	return 1;
 }
 
+#line 1204
+DWORD ListBoxWrapper::OnMouseWheel(_PARAMS *ptMsg)
+{
+	return ptInner->OnMouseWheel(ptMsg);
+}
+
+#line 671
 int ListBoxImplementation::OnArrowDown(_PARAMS *ptMsg)
 {
 	if (nSelectedIndex < (int)mNumEntries - 1)
@@ -687,6 +676,55 @@ int ListBoxImplementation::OnArrowDown(_PARAMS *ptMsg)
 }
 
 #line 687
+
+#line 486
+BOOL ListBoxImplementation::OnTrack(_PARAMS *ptMsg)
+{
+	int nX = (WORD)ptMsg->dwLParam;
+	int nY = (int)(ptMsg->dwLParam >> 16);
+
+	if (nX > nSliderX && nX < nSliderX + 16 && nY < nSliderY + nTrackPieces * 12 - 12 && nY > nSliderY)
+		return TRUE;
+	return FALSE;
+}
+
+#line 1169
+DWORD ListBoxWrapper::OnChar(_PARAMS *ptMsg)
+{
+	return ptInner->OnChar(ptMsg);
+}
+
+#line 160
+void __fastcall UILISTBOXNothing(void) { }
+
+#line 1144
+int ListBoxWrapper::OnArrowRight(_PARAMS *ptMsg)
+{
+	return ptInner->OnArrowRight(ptMsg);
+}
+
+#line 682
+int ListBoxImplementation::OnArrowLeft(_PARAMS *ptMsg)
+{
+	return 0;
+}
+
+#line 687
+int ListBoxImplementation::OnArrowRight(_PARAMS *ptMsg)
+{
+	return 0;
+}
+
+#line 650
+void ListBoxImplementation::KeepInView(void)
+{
+	int nLine = nSelectedIndex;
+
+	if (nLine < nTopIndex)
+		nTopIndex = nLine;
+	if (nLine >= nLinesShown + nTopIndex)
+		nTopIndex++;
+}
 
 #line 692
 int ListBoxImplementation::LineAt(_PARAMS *ptMsg)
@@ -760,6 +798,13 @@ int ListBoxImplementation::GetSelection(void)
 	return (DWORD)nSelectedIndex;
 }
 
+#line 1154
+int ListBoxWrapper::OnMouseDown(_PARAMS *ptMsg)
+{
+	return ptInner->OnMouseDown(ptMsg);
+}
+
+#line 763
 DWORD ListBoxImplementation::GetEntryValue(int Selection)
 {
 	if (Selection >= 0 && Selection < (int)mNumEntries && Selection < LISTBOX_MAX_ENTRIES)
@@ -773,6 +818,13 @@ DWORD ListBoxImplementation::GetEntryValue(int Selection)
 	return 0;
 }
 
+#line 1179
+void ListBoxWrapper::Draw(void)
+{
+	ptInner->Draw();
+}
+
+#line 1123
 ListBoxWrapper::~ListBoxWrapper()
 {
 	if (ptInner)
@@ -789,20 +841,9 @@ int ListBoxWrapper::OnArrowDown(_PARAMS *ptMsg)
 	return ptInner->OnArrowDown(ptMsg);
 }
 
-int ListBoxWrapper::OnArrowUp(_PARAMS *ptMsg)
-{
-	return ptInner->OnArrowUp(ptMsg);
-}
+#line 1144
 
-int ListBoxWrapper::OnArrowRight(_PARAMS *ptMsg)
-{
-	return ptInner->OnArrowRight(ptMsg);
-}
-
-int ListBoxWrapper::OnArrowLeft(_PARAMS *ptMsg)
-{
-	return ptInner->OnArrowLeft(ptMsg);
-}
+#line 1149
 
 #line 476
 BOOL ListBoxImplementation::OnDownArrow(_PARAMS *ptMsg)
@@ -816,36 +857,16 @@ BOOL ListBoxImplementation::OnDownArrow(_PARAMS *ptMsg)
 }
 
 #line 1154
-int ListBoxWrapper::OnMouseDown(_PARAMS *ptMsg)
-{
-	return ptInner->OnMouseDown(ptMsg);
-}
 
 #line 160
-void __fastcall UILISTBOXNothing(void) { }
 
 #line 1159
-int ListBoxWrapper::OnMouseUp(_PARAMS *ptMsg)
-{
-	return ptInner->OnMouseUp(ptMsg);
-}
 
-DWORD ListBoxWrapper::OnMouseMove(_PARAMS *ptMsg)
-{
-	return ptInner->OnMouseMove(ptMsg);
-}
-
-DWORD ListBoxWrapper::OnChar(_PARAMS *ptMsg)
-{
-	return ptInner->OnChar(ptMsg);
-}
+#line 1169
 
 #line 1179
-void ListBoxWrapper::Draw(void)
-{
-	ptInner->Draw();
-}
 
+#line 1184
 void ListBoxWrapper::AddEntry(const WORD *pwszText1, const WORD *pwszText2, const WORD *pwszText3, const WORD *pwszText4, const WORD *pwszText5, const WORD *pwszText6, DWORD dwValue, DWORD dwColour, BOOL fListColour, DWORD dwFont)
 {
 	ptInner->AddEntry(pwszText1, pwszText2, pwszText3, pwszText4, pwszText5, pwszText6, dwValue, dwColour, fListColour, dwFont);
@@ -867,18 +888,37 @@ BOOL ListBoxImplementation::OnUpArrow(_PARAMS *ptMsg)
 	return FALSE;
 }
 
+#line 546
+BOOL ListBoxImplementation::InBox(_PARAMS *ptMsg)
+{
+	int nX = (WORD)ptMsg->dwLParam;
+	int nY = (int)(ptMsg->dwLParam >> 16);
+
+	if (nX > nBoxX && nX < nBoxX + nBoxWidth && nY > nBoxY && nY < nBoxY + nBoxHeight)
+		return TRUE;
+	return FALSE;
+}
+
+#line 1139
+int ListBoxWrapper::OnArrowUp(_PARAMS *ptMsg)
+{
+	return ptInner->OnArrowUp(ptMsg);
+}
+
 #line 1194
 DWORD ListBoxWrapper::GetNumEntries(void)
 {
 	return ptInner->GetNumEntries();
 }
 
+#line 1164
+DWORD ListBoxWrapper::OnMouseMove(_PARAMS *ptMsg)
+{
+	return ptInner->OnMouseMove(ptMsg);
+}
+
+#line 1199
 void ListBoxWrapper::RemoveAllEntries(void)
 {
 	ptInner->RemoveAllEntries();
-}
-
-DWORD ListBoxWrapper::OnMouseWheel(_PARAMS *ptMsg)
-{
-	return ptInner->OnMouseWheel(ptMsg);
 }

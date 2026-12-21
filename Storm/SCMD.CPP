@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "D:\\D2\\3rdParty\\STORM\\SOURCE\\SCMD.CPP"
+#define D2_THIS_FILE "C:\\Projects\\Diablo2\\3rdParty\\STORM\\SOURCE\\SCMD.CPP"
 #include "Storm.h"
 #include "StormTpl.h"
 
@@ -114,7 +114,7 @@ static CMDLIST sgtCmdArgList;
 
 static CMDLIST sgtCmdOptions;
 
-static inline CMDLIST *SCmdList(int nList)
+extern CMDLIST *SCmdList(int nList);   __inline CMDLIST *SCmdList(int nList)
 {
 	return nList ? &sgtCmdOptions : &sgtCmdArgList;
 }

@@ -144,7 +144,7 @@ BOOL __stdcall ITEMSSetCharges(HUNIT hItem, int nStatId, int nPacked, int nCharg
 	return TRUE;
 }
 
-static int ITEMSAbs(int nValue)
+extern int ITEMSAbs(int nValue);   __inline int ITEMSAbs(int nValue)
 {
 	if (nValue < 0)
 		return -nValue;

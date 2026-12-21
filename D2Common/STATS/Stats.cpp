@@ -3,7 +3,7 @@
 #include "D2Common.imports.h"
 #include "D2Macros.h"
 #include "../DATATBLS/DataTbls.h"
-
+extern int gnStatsSymPad0; extern int gnStatsSymPad1; extern int gnStatsSymPad2; extern int gnStatsSymPad3; extern int gnStatsSymPad4; extern int gnStatsSymPad5; extern int gnStatsSymPad6; extern int gnStatsSymPad7; extern int gnStatsSymPad8; extern int gnStatsSymPad9; extern int gnStatsSymPad10; extern int gnStatsSymPad11; extern int gnStatsSymPad12; extern int gnStatsSymPad13; extern int gnStatsSymPad14; extern int gnStatsSymPad15; extern int gnStatsSymPad16; extern int gnStatsSymPad17; extern int gnStatsSymPad18; extern int gnStatsSymPad19; extern int gnStatsSymPad20; extern int gnStatsSymPad21; extern int gnStatsSymPad22; extern int gnStatsSymPad23; extern int gnStatsSymPad24; extern int gnStatsSymPad25; extern int gnStatsSymPad26; extern int gnStatsSymPad27; extern int gnStatsSymPad28; extern int gnStatsSymPad29; extern int gnStatsSymPad30; extern int gnStatsSymPad31; extern int gnStatsSymPad32; extern int gnStatsSymPad33; extern int gnStatsSymPad34; extern int gnStatsSymPad35; extern int gnStatsSymPad36; extern int gnStatsSymPad37; extern int gnStatsSymPad38;
 struct STATCONTAINER
 {
  	BYTE	unobserved_0[76];

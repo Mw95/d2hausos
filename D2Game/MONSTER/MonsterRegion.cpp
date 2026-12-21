@@ -51,7 +51,7 @@ struct CRITTERRUN
  	BYTE		bFirst;
  	BYTE		bCount;
 };
-static struct CRITTERRUN sgatCritterRun[8] =
+static struct CRITTERRUN sgatCritterRun[6] =
 {
 	{ 0, 1 }, { 0, 0 }, { 0, 0 }, { 0, 0 },
 };

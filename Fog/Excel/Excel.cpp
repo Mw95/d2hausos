@@ -541,7 +541,7 @@ extern "C" EXCELINDEX *__stdcall ExcelIndexCreate(void)
 {
 	EXCELINDEX *ptIndex;
 
-#line 643
+#line 646
 	ptIndex = (EXCELINDEX *)D2ALLOCPOOL(NULL, sizeof(EXCELINDEX));
 	memset(ptIndex, 0, sizeof(EXCELINDEX));
 	return ptIndex;
@@ -553,17 +553,17 @@ static void __fastcall ExcelIndexFreeNode(EXCELNODE *pNode)
 		ExcelIndexFreeNode(pNode->ptLess);
 	if (pNode->ptMore)
 		ExcelIndexFreeNode(pNode->ptMore);
-#line 660
+#line 663
 	D2FREEPOOL(NULL, pNode);
 }
 
 extern "C" void __stdcall ExcelIndexFree(EXCELINDEX *hIndex)
 {
-#line 671
+#line 674
 	D2ASSERT(hIndex);
 	if (hIndex->pStrTbl)
 		ExcelIndexFreeNode(hIndex->pStrTbl);
-#line 678
+#line 681
 	D2FREEPOOL(NULL, hIndex);
 }
 
@@ -575,13 +575,13 @@ extern "C" int __stdcall ExcelIndexGetIndexFromCode(EXCELINDEX *hIndex, DWORD dw
 	int max;
 	int mid;
 
-#line 690
+#line 693
 	D2ASSERT(hIndex);
 	ptIndex = hIndex;
 	min = 0;
 	max = ptIndex->nSize;
 	pTbl = ptIndex->pTbl;
-#line 698
+#line 701
 	D2ASSERT(!max || pTbl);
 	while (min < max)
 	{
@@ -602,13 +602,13 @@ extern "C" BOOL __stdcall ExcelIndexGetCodeFromIndex(EXCELINDEX *hIndex, int nIn
 	EXCELCODE *pTbl;
 	int i;
 
-#line 732
+#line 735
 	D2ASSERT(hIndex);
 	ptIndex = hIndex;
-#line 737
+#line 740
 	D2ASSERT(nIndex >= 0 && nIndex < ptIndex->nSize);
 	pTbl = ptIndex->pTbl;
-#line 738
+#line 741
 	D2ASSERT(pTbl);
 	for (i = 0; i < ptIndex->nSize; i++)
 	{
@@ -635,15 +635,15 @@ extern "C" int __stdcall ExcelIndexAddCode(EXCELINDEX *hIndex, DWORD dwCode)
 	int max;
 	int mid;
 
-#line 768
+#line 771
 	D2ASSERT(hIndex);
 	ptIndex = hIndex;
-#line 775
+#line 778
 	D2ASSERT(!ptIndex->pStrTbl);
 	if (ptIndex->nMax <= ptIndex->nSize)
 	{
 		nMax = ptIndex->nMax + 64;
-#line 782
+#line 785
 		ptIndex->pTbl = (EXCELCODE *)ErrorManagerPoolRealloc(NULL, ptIndex->pTbl, nMax * sizeof(EXCELCODE), D2_THIS_FILE, __LINE__, 0);
 		memset(&ptIndex->pTbl[ptIndex->nMax], 0, 64 * sizeof(EXCELCODE));
 		ptIndex->nMax = nMax;
@@ -681,13 +681,13 @@ extern "C" int __stdcall ExcelIndexGetIndexFromStr(EXCELINDEX *hIndex, const cha
 	char szName[32];
 	int n;
 
-#line 840
+#line 843
 	D2ASSERT(hIndex);
 	ptIndex = hIndex;
 	StormSStrCopy(szName, pszStr, sizeof(szName));
 	FogStringLower(szName, sizeof(szName));
 	pNode = ptIndex->pStrTbl;
-#line 849
+#line 852
 	D2ASSERT(!ptIndex->nSize || pNode);
 	while (pNode)
 	{
@@ -717,7 +717,7 @@ static void __fastcall ExcelIndexAddNode(EXCELNODE **ppNode, EXCELNODE *pNew)
 	else if (n > 0)
 		ExcelIndexAddNode(&(*ppNode)->ptMore, pNew);
 	else
-#line 891
+#line 894
 		D2FREEPOOL(NULL, pNew);
 }
 
@@ -726,12 +726,12 @@ extern "C" int __stdcall ExcelIndexAddStr(EXCELINDEX *hIndex, const char *pszStr
 	EXCELINDEX *ptIndex;
 	EXCELNODE *pNode;
 
-#line 903
+#line 906
 	D2ASSERT(hIndex);
 	ptIndex = hIndex;
-#line 907
-	D2ASSERT(!ptIndex->pTbl);
 #line 910
+	D2ASSERT(!ptIndex->pTbl);
+#line 913
 	pNode = (EXCELNODE *)D2ALLOCPOOL(NULL, sizeof(EXCELNODE));
 	memset(pNode, 0, sizeof(EXCELNODE));
 	StormSStrCopy(pNode->szName, pszStr, sizeof(pNode->szName));
