@@ -298,7 +298,6 @@ $T lib /nologo /out:$O/D2Hell.lib $O/Archive.obj $O/HellString.obj >/dev/null
 for m in Storm D2CMP D2Lang Fog; do
 	$T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null
 done
-python3 lib/objpatch.py lib/ITEMSPackFull.objpatch $O/Items.obj
 rm -rf $O/ren
 python3 lib/renobj.py lib/selfnames.txt $O/ren $OBJ
 REN=$(for o in $OBJ; do printf '%s/ren/%s ' $O ${o#$O/}; done)
@@ -602,7 +601,6 @@ for m in Storm D2CMP D2Common D2MCPClient D2Sound D2gfx D2Lang D2Win Fog D2Net D
 done
 cp "$PROP/D2Client/rsrc/102.ico" $O/D2Client102.ico
 $T rc /i $O /fo $O/D2Client.res D2Client.rc >/dev/null
-python3 lib/objpatch.py lib/UIInvClickGridBox.objpatch $O/inv.obj
 rm -rf $O/ren
 python3 lib/renobj.py lib/objnames.txt $O/ren $OBJ
 REN=$(for o in $OBJ; do printf '%s/ren/%s ' $O ${o#$O/}; done)

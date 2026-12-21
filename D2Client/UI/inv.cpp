@@ -4244,8 +4244,8 @@ static void __fastcall UIInvCalcItemBox(UNIT *hItem, DWORD dwX, DWORD dwY, INVGR
 	if (bWidth > 1)
 	{
 		bWidth >>= 1;
-		n = *pnX;
-		*pnX = n - bWidth < 0 ? 0 : n - bWidth;
+		n = *pnX - bWidth;
+		*pnX = n < 0 ? 0 : n;
 	}
 	if (bHeight > 1)
 	{

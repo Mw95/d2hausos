@@ -4952,7 +4952,10 @@ static void ITEMSPackFull(HUNIT hItem, BITBUFFER *ptBuffer, BOOL fSave, BOOL fBr
 			dwLists = 0;
 			for (i = 0; i < 5; i++)
 			{
-				if (StatsGetListWithStateAndFlag(hItem, sgcanSetBonusStates[i], 8256) || StatsGetListWithStateAndFlag(hItem, sgcanSetBonusStates[i], 64))
+				ptList = StatsGetListWithStateAndFlag(hItem, sgcanSetBonusStates[i], 8256);
+				if (!ptList)
+					ptList = StatsGetListWithStateAndFlag(hItem, sgcanSetBonusStates[i], 64);
+				if (ptList)
 				{
 					dwLists += 1 << i;
 					nLists = i + 1;
@@ -4967,10 +4970,10 @@ static void ITEMSPackFull(HUNIT hItem, BITBUFFER *ptBuffer, BOOL fSave, BOOL fBr
 			else
 			{
 				ptList = StatsGetListWithStateAndFlag(hItem, sgcanSetBonusStates[i], 8256);
-				if (ptList == NULL)
+				if (!ptList)
 					ptList = StatsGetListWithStateAndFlag(hItem, sgcanSetBonusStates[i], 64);
 			}
-			if (ptList != NULL)
+			if (ptList)
 			{
 				memset(anDone, 0, sizeof(anDone));
 				nStats = StatsListGetEntries(ptList, anStats, anValues, ITEMPACK_STATS);
@@ -4979,7 +4982,7 @@ static void ITEMSPackFull(HUNIT hItem, BITBUFFER *ptBuffer, BOOL fSave, BOOL fBr
 					nStat = anStats[j];
 					ptStatCost = ItemTblsGetItemStatCost(nStat);
 					nValue = anValues[j] >> ptStatCost->valshift;
-					if (nValue != 0 && nValue - anDone[nStat] != 0)
+					if (nValue && nValue - anDone[nStat])
 					{
 						anDone[nStat] = nValue;
 						ITEMSWriteBits(ptBuffer, nStat, 9);
@@ -5034,7 +5037,7 @@ static void ITEMSPackFull(HUNIT hItem, BITBUFFER *ptBuffer, BOOL fSave, BOOL fBr
 					}
 				}
 			}
-			if (i < 0 || ptList != NULL)
+			if (i < 0 || ptList)
 				ITEMSWriteBits(ptBuffer, 511, 9);
 		}
 	}
