@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\MISSILES\\MissMode.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\MISSILES\\MissMode.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Event.h"
@@ -858,13 +858,7 @@ int __fastcall MissModeHitBlaze(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
 	return nResult;
 }
 
-#line 4126
-void __fastcall MissModeDamageIceArrow(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, DAMAGE *ptDamage)
-{
-	ptDamage->nFreezeLength = D2CommonStatsUnitGetValue(hMissile, 56);
-	ptDamage->nColdLength = 0;
-}
-
+#line 4132
 #line 4133
 void __fastcall MissModeDamageFireArrow(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, DAMAGE *ptDamage)
 {
@@ -3619,6 +3613,13 @@ int __fastcall MissModeHit625(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
 		D2CommonDungeonRoomSetHold(hRoom, 1);
 	}
 	return 0;
+}
+
+#line 4126
+void __fastcall MissModeDamageIceArrow(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, DAMAGE *ptDamage)
+{
+	ptDamage->nFreezeLength = D2CommonStatsUnitGetValue(hMissile, 56);
+	ptDamage->nColdLength = 0;
 }
 
 #line 4126

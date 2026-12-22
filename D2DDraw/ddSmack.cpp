@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2DDraw\\Src\\ddSmack.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2DDraw\\Src\\ddSmack.cpp"
 #include "ddCore.h"
 #include "D2DDrawImports.h"
 #include "StormImports.h"

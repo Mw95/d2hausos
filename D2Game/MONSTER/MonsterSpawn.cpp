@@ -1,5 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\MONSTER\\MonsterSpawn.cpp"
-typedef int MonSpawnPad01; typedef int MonSpawnPad02; typedef int MonSpawnPad03; typedef int MonSpawnPad04; typedef int MonSpawnPad05; typedef int MonSpawnPad06; typedef int MonSpawnPad07; typedef int MonSpawnPad08; typedef int MonSpawnPad09;
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\MONSTER\\MonsterSpawn.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "D2CMPImports.h"

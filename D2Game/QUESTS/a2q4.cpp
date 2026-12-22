@@ -1,6 +1,6 @@
 #include "../D2game.h"
 #include "../AI/AiThink.h"
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\a2q4.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\QUESTS\\a2q4.cpp"
 #include "D2Macros.h"
 #include "../AI/AiTatics.h"
 #include "../GAME/Event.h"

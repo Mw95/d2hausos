@@ -1,5 +1,5 @@
 #include "../D2game.h"
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\OBJECTS\\Objects.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\OBJECTS\\Objects.cpp"
 #include "D2Macros.h"
 #include "../GAME/Event.h"
 #include "../ITEMS/Items.h"
@@ -34,7 +34,6 @@
 #define NUM_LEVEL_IDS		133
 #define OBJECTCLASS_ROGUESTAKEDCORPSE2	58
 #define NUM_OBJECT_BUCKETS	128
-  typedef int OBJECTSUNUSED01; typedef int OBJECTSUNUSED02; typedef int OBJECTSUNUSED03; typedef int OBJECTSUNUSED04; typedef int OBJECTSUNUSED05; typedef int OBJECTSUNUSED06; typedef int OBJECTSUNUSED07; typedef int OBJECTSUNUSED08; typedef int OBJECTSUNUSED09; typedef int OBJECTSUNUSED10; typedef int OBJECTSUNUSED11; typedef int OBJECTSUNUSED12; typedef int OBJECTSUNUSED13; typedef int OBJECTSUNUSED14; typedef int OBJECTSUNUSED15; typedef int OBJECTSUNUSED16;
 #define OBJ_RAND(ptSeed, n)	((n) ? (int)D2CommonSeedRand(ptSeed, n) : 0)
 
 typedef struct OBJPOINT OBJPOINT;

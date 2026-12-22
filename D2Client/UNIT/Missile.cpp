@@ -1,8 +1,8 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\UNIT\\Missile.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\UNIT\\Missile.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 #include "DataTbls.h"
-typedef int MissilePad01; typedef int MissilePad02; typedef int MissilePad03; typedef int MissilePad04; typedef int MissilePad05; typedef int MissilePad06; typedef int MissilePad07; typedef int MissilePad08; typedef int MissilePad09; typedef int MissilePad10; typedef int MissilePad11; typedef int MissilePad12; typedef int MissilePad13; typedef int MissilePad14; typedef int MissilePad15; typedef int MissilePad16; typedef int MissilePad17; typedef int MissilePad18; typedef int MissilePad19; typedef int MissilePad20; typedef int MissilePad21; typedef int MissilePad22; typedef int MissilePad23; typedef int MissilePad24; typedef int MissilePad25; typedef int MissilePad26; typedef int MissilePad27; typedef int MissilePad28; typedef int MissilePad29; typedef int MissilePad30; typedef int MissilePad31; typedef int MissilePad32; typedef int MissilePad33; typedef int MissilePad34; typedef int MissilePad35; typedef int MissilePad36; typedef int MissilePad37; typedef int MissilePad38; typedef int MissilePad39; typedef int MissilePad40; typedef int MissilePad41; typedef int MissilePad42; typedef int MissilePad43; typedef int MissilePad44; typedef int MissilePad45; typedef int MissilePad46; typedef int MissilePad47; typedef int MissilePad48;
+
 typedef DWORD T_sgadwMonRegion[109];
 #define sgadwMonRegion (*(T_sgadwMonRegion *)((BYTE *)&sgtMonRegionBlock + 0))
 typedef DWORD T_sgdwMonRegionSeed;

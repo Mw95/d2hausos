@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Launch\\Src\\SaveLoad.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Launch\\Src\\SaveLoad.cpp"
 #include "D2Launch.h"
 #include "SaveHeader.h"
 #include "D2Macros.h"

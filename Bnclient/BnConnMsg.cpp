@@ -420,9 +420,16 @@ BOOL __fastcall BnConnectOnEnterChatReply(BYTE *pbData, DWORD dwLength)
 
 BOOL __fastcall BnConnectOnFileReply(BYTE *pbData, DWORD dwLength)
 {
+	DWORD dwKind = *(DWORD *)pbData;
 	const FILETIME *ptTime = (const FILETIME *)(pbData + 8);
+	const char *pszFile = (const char *)(ptTime + 1);
+	DWORD dwFlags;
 
-	BnDownloadFile(*(DWORD *)pbData, 5, 0, 0, ptTime, (const char *)(ptTime + 1), NULL);
+	if (dwKind == BNDL_EXTRAWORK || dwKind == BNDL_EXTRAWORKALWAYS)
+		dwFlags = 2;
+	else
+		dwFlags = 4;
+	BnDownloadFile(dwKind, dwFlags | 1, 0, 0, ptTime, pszFile, NULL);
 	return TRUE;
 }
 
@@ -534,7 +541,7 @@ BOOL __fastcall BnConnectOnAuthInfo(BYTE *pbData, DWORD dwLength)
 BOOL __fastcall BnConnectOnAuthCheck(BYTE *pbData, DWORD dwLength)
 {
 	FILETIME tNone;
-	char szList[128];
+	char szList[256];
 	DWORD dwResult;
 	char *pszInfo;
 	DWORD dwList;
@@ -837,6 +844,20 @@ BOOL __fastcall BnConnectOnAuthAccountUpgradeProof(BYTE *pbData, DWORD dwLength)
 	}
 }
 
+BOOL __fastcall BnConnectOnExtraWork(BYTE *pbData, DWORD dwLength)
+{
+	if (pbData && *pbData && dwLength)
+		BnDownloadRequestFile((const char *)pbData, BNDL_EXTRAWORK);
+	return TRUE;
+}
+
+BOOL __fastcall BnConnectOnExtraWorkAlways(BYTE *pbData, DWORD dwLength)
+{
+	if (pbData && *pbData && dwLength)
+		BnDownloadRequestFile((const char *)pbData, BNDL_EXTRAWORKALWAYS);
+	return TRUE;
+}
+
 static PFNBNRECV sgapfnRecv[NUM_BNMESSAGES] =
 {
 	 	BnConnectOnKeepalive, NULL, NULL, NULL,
@@ -857,8 +878,8 @@ static PFNBNRECV sgapfnRecv[NUM_BNMESSAGES] =
 	 	NULL, BnConnectOnCreateAccountReply, BnConnectOnRealmLogonReply, NULL,
 	 	NULL, BnConnectOnAdUrl, BnConnectOnCDKeyReply, NULL,
 	 	NULL, NULL, NULL, NULL,
-	 	NULL, NULL, NULL, NULL,
-	 	NULL, NULL, NULL, NULL,
+	 	NULL, NULL, BnConnectOnExtraWork, NULL,
+	 	BnConnectOnExtraWorkAlways, NULL, NULL, NULL,
 	 	BnConnectOnAuthInfo, BnConnectOnAuthCheck, BnConnectOnAuthAccountCreate, BnConnectOnAuthAccountLogon,
 	 	BnConnectOnAuthAccountLogonProof, BnConnectOnAuthAccountChange, BnConnectOnAuthAccountChangeProof, BnConnectOnAuthAccountUpgrade,
 	 	BnConnectOnAuthAccountUpgradeProof

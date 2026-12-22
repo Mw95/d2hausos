@@ -20,7 +20,7 @@ struct BNMSG50
 	LCID	dwLcid;
 	DWORD	dwLangId;
 	char	szCountryAbbr[4];
-	char	szCountry[128];
+	char	szCountry[256];
 };
 
 struct BNMSG51
@@ -35,12 +35,12 @@ struct BNMSG51
 		struct
 		{
 			BNKEYRECORD	tKey;
-			char		szTexts[256];
+			char		szTexts[512];
 		} tClassic;
 		struct
 		{
 			BNKEYRECORD	atKeys[2];
-			char		szTexts[256];
+			char		szTexts[512];
 		} tExpansion;
 	};
 };
@@ -48,13 +48,13 @@ struct BNMSG51
 struct BNMSG52
 {
 	BNVERIFIER	tVerifier;
-	char		szAccount[128];
+	char		szAccount[256];
 };
 
 struct BNMSG53
 {
 	BYTE	abPublic[32];
-	char	szAccount[128];
+	char	szAccount[256];
 };
 
 struct BNMSG54
@@ -92,7 +92,7 @@ static BYTE sgabModulus[] =
 static DWORD sgdwModulusBytes = sizeof(sgabModulus);
 
 static SRP sgtSrp;
-static char sgszAccount[128] = {0};
+static char sgszAccount[256] = {0};
 static DWORD sgdwUpgrades = 0;
 static DWORD sgdwClientToken = 0;
 static SRPLOGON sgtLogon = {0};
@@ -113,7 +113,10 @@ BOOL __fastcall BnAuthSendInfo(void)
 {
 	BNMSG50 tMessage;
 	char szAbbr[64];
-	TIME_ZONE_INFORMATION tZone;
+	SYSTEMTIME tSystem;
+	SYSTEMTIME tLocal;
+	FILETIME tSystemTime;
+	FILETIME tLocalTime;
 	int i;
 
 	for (i = 0; i < (int)(sizeof(tMessage) / sizeof(DWORD)); i++)
@@ -122,12 +125,13 @@ BOOL __fastcall BnAuthSendInfo(void)
 	tMessage.dwPlatform = BN_PLATFORM;
 	tMessage.dwProduct = BN_PRODUCT;
 	tMessage.dwVersion = BN_VERSION;
-	for (i = 0; i < (int)(sizeof(tZone) / sizeof(DWORD)); i++)
-		((DWORD *)&tZone)[i] = 0;
 	tMessage.dwLanguage = 0;
 	tMessage.dwLocalIp = 0;
-	GetTimeZoneInformation(&tZone);
-	tMessage.lBias = tZone.Bias;
+	GetSystemTime(&tSystem);
+	GetLocalTime(&tLocal);
+	SystemTimeToFileTime(&tSystem, &tSystemTime);
+	SystemTimeToFileTime(&tLocal, &tLocalTime);
+	tMessage.lBias = (LONG)((*(__int64 *)&tSystemTime - *(__int64 *)&tLocalTime) / 600000000);
 	tMessage.dwLcid = GetUserDefaultLCID();
 	tMessage.dwLangId = GetUserDefaultLangID();
 	GetLocaleInfoA(LOCALE_USER_DEFAULT, LOCALE_SABBREVCTRYNAME, szAbbr, sizeof(szAbbr));
@@ -141,7 +145,7 @@ BOOL __fastcall BnAuthSendInfo(void)
 BOOL __fastcall BnAuthSendCheck(void)
 {
 	BNMSG51 tMessage;
-	char szExeInfo[128];
+	char szExeInfo[256];
 	char *pszText;
 
 	memset(&tMessage, 0, sizeof(tMessage));
@@ -182,8 +186,8 @@ BOOL __fastcall BnAuthSendCheck(void)
 
 BOOL __fastcall BnAuthLogon(const char *pszAccount, const char *pszPassword)
 {
-	char szAccount[128];
-	char szPassword[128];
+	char szAccount[256];
+	char szPassword[256];
 	BNMSG53 tMessage;
 
 	sgdwUpgrades = 0;
@@ -226,8 +230,8 @@ BOOL __fastcall BnAuthLogonProof(const BYTE *pbSalt, const BYTE *pbPublic)
 
 BOOL __fastcall BnAuthCreate(const char *pszAccount, const char *pszPassword)
 {
-	char szAccount[128];
-	char szPassword[128];
+	char szAccount[256];
+	char szPassword[256];
 	BNMSG52 tMessage;
 
 	StormSStrCopy(szAccount, pszAccount, sizeof(szAccount));
@@ -241,9 +245,9 @@ BOOL __fastcall BnAuthCreate(const char *pszAccount, const char *pszPassword)
 
 BOOL __fastcall BnAuthChange(const char *pszAccount, const char *pszOldPassword, const char *pszNewPassword)
 {
-	char szAccount[128];
-	char szNewPassword[128];
-	char szOldPassword[128];
+	char szAccount[256];
+	char szNewPassword[256];
+	char szOldPassword[256];
 	BNMSG53 tMessage;
 
 	sgdwUpgrades = 0;
@@ -292,7 +296,7 @@ BOOL __fastcall BnAuthUpgradeProof(DWORD dwToken)
 {
 	BNHASH58 tHashed;
 	BNMSG58 tMessage;
-	char szPassword[128];
+	char szPassword[256];
 
 	tHashed.dwTick = GetTickCount();
 	tHashed.dwToken = dwToken;

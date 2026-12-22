@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\OBJECTS\\ObjMode.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\OBJECTS\\ObjMode.cpp"
 
 #include <string.h>
 #include "../D2game.h"
@@ -289,6 +289,28 @@ void __fastcall ObjectModeEventRegenerate(GAME *ptGame, UNIT *hObject)
 	hObject->dwFlags0 |= 1;
 }
 
+#line 1798
+void __fastcall PlrModeEventChat(GAME *ptGame, UNIT *hPlayer)
+{
+	void *ptChatNode;
+	DWORD dwFrame;
+
+	ptChatNode = hPlayer->ptChatNode;
+	if (!ptChatNode)
+		return;
+	dwFrame = D2CommonChatNodeGetEndFrame(ptChatNode);
+	if (dwFrame <= (DWORD)ptGame->nFrame)
+	{
+		D2CommonChatNodeFree(ptGame->pMemPool, ptChatNode);
+		hPlayer->ptChatNode = NULL;
+		D2CommonUnitRoomAddToChangedList(hPlayer);
+		hPlayer->dwFlags0 |= 256;
+		return;
+	}
+	EventAdd(ptGame, hPlayer, 6, (int)dwFrame);
+}
+
+#line 220
 void __fastcall ObjectModeEventProximity(GAME *ptGame, UNIT *hObject)
 {
 	D2SEED *ptSeed;

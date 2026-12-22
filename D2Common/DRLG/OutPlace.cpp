@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DRLG\\OutPlace.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DRLG\\OutPlace.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
@@ -751,7 +751,7 @@ static __inline void sLayoutActOne(DRLGACTCTX *ptAct)
 	sLinkOutdoorLevels(ptAct, 1, 17);
 }
 
-extern void sLayoutActTwo(DRLGACTCTX *ptAct);   __inline void sLayoutActTwo(DRLGACTCTX *ptAct)
+static __inline void sLayoutActTwo(DRLGACTCTX *ptAct)
 {
 	sChainLevels(ptAct, sgctChainAct2A, sCheckChainDesert, NULL);
 	sChainLevels(ptAct, sgctChainAct2B, sCheckChainValleyOfKings, NULL);

@@ -1,5 +1,5 @@
 #include "../D2game.h"
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\a2q6.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\QUESTS\\a2q6.cpp"
 #include "D2Macros.h"
 #include "../GAME/Clients.h"
 #include "../GAME/Event.h"

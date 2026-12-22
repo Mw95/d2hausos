@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\PLAYER\\PlrMsg.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\PLAYER\\PlrMsg.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Arena.h"
@@ -67,7 +67,7 @@
 #define STATE_46				70
 
 #define PLRMSG_RANGE			50
-typedef int PlrMsgPad01; typedef int PlrMsgPad02; typedef int PlrMsgPad03; typedef int PlrMsgPad04; typedef int PlrMsgPad05; typedef int PlrMsgPad06; typedef int PlrMsgPad07; typedef int PlrMsgPad08; typedef int PlrMsgPad09; typedef int PlrMsgPad10; typedef int PlrMsgPad11; typedef int PlrMsgPad12; typedef int PlrMsgPad13; typedef int PlrMsgPad14; typedef int PlrMsgPad15; typedef int PlrMsgPad16; typedef int PlrMsgPad17; typedef int PlrMsgPad18; typedef int PlrMsgPad19; typedef int PlrMsgPad20; typedef int PlrMsgPad21; typedef int PlrMsgPad22; typedef int PlrMsgPad23; typedef int PlrMsgPad24; typedef int PlrMsgPad25; typedef int PlrMsgPad26; typedef int PlrMsgPad27; typedef int PlrMsgPad28; typedef int PlrMsgPad29; typedef int PlrMsgPad30; typedef int PlrMsgPad31; typedef int PlrMsgPad32; typedef int PlrMsgPad33; typedef int PlrMsgPad34; typedef int PlrMsgPad35; typedef int PlrMsgPad36; typedef int PlrMsgPad37; typedef int PlrMsgPad38;
+typedef int PlrMsgPad01; typedef int PlrMsgPad02;
 static inline int PlrMsgAbs(int nValue)
 {
 	if (nValue < 0)
@@ -93,6 +93,15 @@ struct PLRMSGUNIT
  	DWORD		dwUnitId;
 };
 typedef struct PLRMSGUNIT PLRMSGUNIT;
+
+struct PLRMSGPETTARGET
+{
+ 	BYTE		bCmd;
+ 	DWORD		dwPetId;
+ 	DWORD		dwUnitId;
+ 	DWORD		dwUnitType;
+};
+typedef struct PLRMSGPETTARGET PLRMSGPETTARGET;
 
 struct PLRMSGINTERACT
 {
@@ -296,15 +305,6 @@ struct PLRMSGWARP
 };
 typedef struct PLRMSGWARP PLRMSGWARP;
 
-struct PLRMSGPETTARGET
-{
- 	BYTE		bCmd;
- 	DWORD		dwPetId;
- 	DWORD		dwUnitId;
- 	DWORD		dwUnitType;
-};
-typedef struct PLRMSGPETTARGET PLRMSGPETTARGET;
-
 struct PLRMSGPETMOVE
 {
  	BYTE		bCmd;
@@ -505,12 +505,12 @@ int __fastcall PlrMsgOnRightSkillAtUnit(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg,
 
 #define STATS_SKILLCOUNTER	328
 
-#line 529
+#line 535
 static inline BOOL PlrMsgCheckSize(int nSize, int nExpected)
 {
 	if (nSize != nExpected)
 	{
-#line 797
+#line 803
 		PLRMSG_HACK("sent an invalid sized message", __LINE__);
 		return FALSE;
 	}
@@ -521,7 +521,7 @@ static inline BOOL PlrMsgHasLeftSkill(UNIT *hPlayer)
 {
 	if (!D2CommonUnitGetLeftSkill(hPlayer))
 	{
-#line 936
+#line 942
 		PLRMSG_HACK("tried to use invalid skill", __LINE__);
 		return FALSE;
 	}
@@ -532,7 +532,7 @@ static inline BOOL PlrMsgHasRightSkill(UNIT *hPlayer)
 {
 	if (!D2CommonUnitGetRightSkill(hPlayer))
 	{
-#line 953
+#line 959
 		PLRMSG_HACK("tried to use invalid skill", __LINE__);
 		return FALSE;
 	}
@@ -597,7 +597,7 @@ void __fastcall PlrModeSendSkill(GAME *ptGame, UNIT *hUnit, CLIENT *ptClient, in
 	hTarget = SUnitGetTarget(ptGame, hUnit);
 #line 159
 	dwSkillId = D2CommonSkillsGetNodeType(ptSkill);
-#line 1042
+#line 1048
 	bLevel = (BYTE)D2CommonSkillsCalcNodeLevel(hUnit, ptSkill, 1);
 	if (hTarget && ClientSeesUnit(hTarget, ptClient))
 	{
@@ -879,7 +879,7 @@ int __fastcall PlrMsgInteract(UNIT *hPlayer, DWORD dwUnitType, DWORD dwUnitId, B
 		if (!hUnit)
 			return 1;
 		ptObjectData = (MISSOBJECTSTXT *)D2CommonObjTblsGetObject(hUnit->dwClassId);
-#line 606
+#line 612
 		D2ASSERT(ptObjectData);
 		nDistance = (int)D2CommonUnitCalcEdgeDistance(hPlayer, hUnit);
 		if (nDistance > 50)
@@ -901,7 +901,7 @@ int __fastcall PlrMsgInteract(UNIT *hPlayer, DWORD dwUnitType, DWORD dwUnitId, B
 		hUnit = SUnitFind(ptGame, UNIT_ROOMTILE, dwUnitId);
 		if (!hUnit)
 		{
-#line 633
+#line 639
 			PLRMSG_HACK("operated an invalid warp", __LINE__);
 			return 1;
 		}
@@ -935,14 +935,14 @@ int __fastcall PlrMsgInteract(UNIT *hPlayer, DWORD dwUnitType, DWORD dwUnitId, B
 			{
 				ITEMSModePickupToCursor(ptGame, hPlayer, dwUnitId, &nResult);
 				if (nResult)
-#line 684
+#line 690
 					PLRMSG_HACK("itemspickupground", __LINE__);
 			}
 			else
 			{
 				ITEMSModePickupToInventory(ptGame, hPlayer, dwUnitId, &nResult);
 				if (nResult)
-#line 690
+#line 696
 					PLRMSG_HACK("itemsautopickupground", __LINE__);
 			}
 			if (nResult)
@@ -1128,7 +1128,7 @@ int __fastcall PlrMsgSkillAtXY(GAME *ptGame, UNIT *hPlayer, void *ptSkill, int n
 			tMsg.bColor = (BYTE)nCost;
 			tMsg.dwArg = 0;
 			tMsg.bEvent = 14;
-#line 1579
+#line 1585
 			SCmdSendSystemMsg(SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__), (SCMDSYSTEMMSG *)&tMsg);
 		}
 		return 2;
@@ -1144,27 +1144,27 @@ void * __fastcall PlrMsgSwapSkill(UNIT *hUnit, void *ptSkill)
 	UNIT *hRight, *hLeft;
 
 	hSwapSkill = ptSkill;
-#line 1510
+#line 1516
 	if (!D2CommonSkillsGetNodeType(ptSkill))
-#line 892
+#line 898
 	{
 		ptInventory = hUnit->ptInventory;
 		hRight = (UNIT *)D2CommonINVENTORYGetLocSlot(ptInventory, 4);
-#line 1515
+#line 1521
 		if (hRight && (!D2CommonITEMSTestEffectsActive(hRight) || D2CommonITEMSGetType(hRight) == 38))
-#line 3804
+#line 3810
 			hRight = NULL;
 		hLeft = (UNIT *)D2CommonINVENTORYGetLocSlot(ptInventory, 5);
-#line 1522
+#line 1528
 		if (hLeft && (!D2CommonITEMSTestEffectsActive(hLeft) || D2CommonITEMSGetType(hLeft) == 38))
-#line 3807
+#line 3813
 			hLeft = NULL;
 		if (hRight && hLeft && D2CommonITEMSIsWeapon(hRight) && D2CommonITEMSIsWeapon(hLeft))
 		{
 			if (!D2CommonSkillsGetNodeScratchF(ptSkill))
 			{
 				hSwapSkill = (void *)D2CommonSkillsFindByKey(hUnit, 5, -1);
-#line 1556
+#line 1562
 				D2ASSERT(hSwapSkill);
 				D2CommonSkillsSetNodeScratchF(ptSkill, 5);
 			}
@@ -1214,11 +1214,11 @@ int __fastcall PlrMsgSkillAtUnit(GAME *ptGame, UNIT *hPlayer, void *ptSkill, DWO
 	nMode = (int)D2CommonSkillsGetNodeModeIfAny(hPlayer, ptSkill);
 	if (!nMode)
 		return 2;
-#line 1657
+#line 1663
 	if (D2CommonSkillsGetNodeType(ptSkill) != 43)
 		if (D2CommonSkillsGetNodeType(ptSkill) != 90 && ((int)dwUnitType < UNIT_PLAYER || ((int)dwUnitType > UNIT_MONSTER && dwUnitType != UNIT_MISSILE)))
 			return 2;
-#line 1591
+#line 1597
 	bStarted = FALSE;
 	if (bFlag)
 	{
@@ -1231,9 +1231,9 @@ int __fastcall PlrMsgSkillAtUnit(GAME *ptGame, UNIT *hPlayer, void *ptSkill, DWO
 				if (D2CommonUnitTestPositionClear(hPlayer, hUnit, D2CommonUnitGetThreeIfInModeGroup(hUnit)))
 					break;
 			case 4:
-#line 1701
+#line 1707
 				nSkillId = (int)D2CommonSkillsGetNodeType(ptSkill);
-#line 1604
+#line 1610
 				nMode = 3;
 				hRoom = (void *)D2CommonUnitGetPathRoom(hPlayer);
 				if (hRoom && D2CommonDungeonRoomIsTown(hRoom))
@@ -1296,7 +1296,7 @@ int __fastcall PlrMsgOnLeftSkillAtXYAgain(GAME *ptGame, UNIT *hPlayer, BYTE *pMs
 	return 3;
 }
 
-#line 1668
+#line 1674
 BOOL __fastcall PlrMsgOutOfRange(UNIT *hUnit, WORD wX, WORD wY, int nRange)
 {
 	int nX, nY;
@@ -1308,7 +1308,7 @@ BOOL __fastcall PlrMsgOutOfRange(UNIT *hUnit, WORD wX, WORD wY, int nRange)
 	return FALSE;
 }
 
-#line 1651
+#line 1657
 int __fastcall PlrMsgOnLeftSkillAtUnitGoAgain(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSize)
 {
 	DWORD dwUnitType = 0, dwUnitId = 0;
@@ -1326,7 +1326,7 @@ int __fastcall PlrMsgOnLeftSkillAtUnitGoAgain(GAME *ptGame, UNIT *hPlayer, BYTE 
 	}
 }
 
-#line 1679
+#line 1685
 int __fastcall PlrMsgCheckAct(UNIT *hUnit, UNIT *hOther)
 {
 	DWORD hRoom;
@@ -1514,7 +1514,7 @@ int __fastcall PlrMsgOnUnitText(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSi
 	nLength = (int)StormSStrLen((char *)pMsg + 3);
 	if (nLength >= 256)
 	{
-#line 2025
+#line 2031
 		PLRMSG_HACK("tried to send invalid chat message", __LINE__);
 		return 2;
 	}
@@ -1638,14 +1638,14 @@ int __fastcall PlrMsgOnChat(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSize)
 	nLength = (int)StormSStrLen(pszText);
 	if (nLength >= 256 || nLength + 4 >= nSize)
 	{
-#line 2188
+#line 2194
 		PLRMSG_HACK("tried to send invalid chat message", __LINE__);
 		return 2;
 	}
 	pszText += nLength + 1;
 	StormSStrCopy(tMsg.szName, pszText, sizeof(tMsg.szName));
 	StormSStrLen(pszText);
-#line 2226
+#line 2232
 	pszName = ClientGetName(SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__));
 	if (StormSStrLen(pszName) > 0)
 		StormSStrCopy(tChatData.szName, pszName, 2147483647);
@@ -1660,7 +1660,7 @@ int __fastcall PlrMsgOnChat(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSize)
 	tMsg.szName[15] = 0;
 	if (tMsg.szText[255])
 	{
-#line 2245
+#line 2251
 		PLRMSG_HACK("tried to send an invalid chat message", __LINE__);
 		return 2;
 	}
@@ -1699,7 +1699,7 @@ int __fastcall PlrMsgOnChat(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSize)
 			StormSStrCopy(tSystemMsg.szName, tMsg.szName, 2147483647);
 			tSystemMsg.szName[15] = 0;
 			tSystemMsg.bEvent = 13;
-#line 2292
+#line 2298
 			SCmdSendSystemMsg(SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__), (SCMDSYSTEMMSG *)&tSystemMsg);
 		}
 		else if (!sgbWhisperSent)
@@ -1710,7 +1710,7 @@ int __fastcall PlrMsgOnChat(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSize)
 			StormSStrCopy(tSystemMsg.szName, tMsg.szName, 2147483647);
 			tSystemMsg.szName[15] = 0;
 			tSystemMsg.bEvent = 4;
-#line 2303
+#line 2309
 			SCmdSendSystemMsg(SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__), (SCMDSYSTEMMSG *)&tSystemMsg);
 		}
 		else
@@ -1724,7 +1724,7 @@ int __fastcall PlrMsgOnChat(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSize)
 			tEcho.szName[15] = 0;
 			tEcho.field_02 = 0;
 			memcpy(tEcho.bCustomText, tMsg.szText, sizeof(tEcho.bCustomText));
-#line 2317
+#line 2323
 			SCmdSendChat(SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__), &tEcho);
 		}
 	}
@@ -1810,7 +1810,7 @@ int __fastcall PlrMsgOnInteractWithFlag(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg,
 		return 2;
 	if (hPlayer->dwId == dwUnitId && dwUnitType == UNIT_PLAYER)
 	{
-#line 2429
+#line 2435
 		PLRMSG_HACK("operate on self", __LINE__);
 		return 3;
 	}
@@ -1821,7 +1821,7 @@ extern BOOL PlrMsgIsCursorItem(GAME *ptGame, UNIT *hPlayer, DWORD dwItemId); __i
 {
 	UNIT *hItem;
 
-#line 980
+#line 986
 	D2ASSERT(ptGame);
 	hItem = SUnitFind(ptGame, UNIT_ITEM, dwItemId);
 	if (!hItem || hItem->dwMode != IMODE_ONCURSOR || (UNIT *)D2CommonINVENTORYGetCursorItem(hPlayer->ptInventory) != hItem)
@@ -1867,14 +1867,14 @@ int __fastcall sInsertItemGrid(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSiz
 	nY = (int)ptMsg->dwY;
 	dwItemId = ptMsg->dwItemId;
 	dwPage = ptMsg->dwPage;
-#line 1049
+#line 1055
 	if (!PlrMsgIsCursorItem(ptGame, hPlayer, dwItemId))
 		return 1;
 	if (hPlayer->eType == UNIT_PLAYER)
 	{
 		if (!PlayerIsBusy(hPlayer) && dwPage)
 		{
-#line 2490
+#line 2496
 			FogErrorManagerLog(" tell jon and steve about error at line %d of file %s\n", __LINE__,
 				D2_THIS_FILE);
 			return 2;
@@ -1886,7 +1886,7 @@ int __fastcall sInsertItemGrid(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSiz
 			{
 
 				FogErrorManagerLog(" Player %s insert itemgrid error #1\n", ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->szName);
-#line 2499
+#line 2505
 				PLRMSG_HACK("insert item in bank from outside town", __LINE__);
 				return 3;
 			}
@@ -1899,13 +1899,13 @@ int __fastcall sInsertItemGrid(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSiz
 	hItem = SUnitFind(ptGame, UNIT_ITEM, dwItemId);
 	if (hItem) {
 		D2CommonITEMSDataSetPage(hItem, dwPage);
-#line 2528
+#line 2534
 		if (!ITEMSModePlaceCursorItem(D2_THIS_FILE, __LINE__, ptGame, hPlayer, dwItemId, nX, nY, FALSE, TRUE, NULL))
 		{
 			pszItemName = ((GAMEITEMSTXT *)D2CommonItemTblsGetItemStats(hItem->dwClassId))->szName;
 
 			FogErrorManagerLog("Player insert itemgrid error #2 for player %s and item %s\n", ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->szName, pszItemName);
-#line 2532
+#line 2538
 			PLRMSG_HACK("itemsinsertinventorygrid", __LINE__);
 			return 3;
 		}
@@ -1919,7 +1919,7 @@ static inline BOOL PlrMsgIsStoredItem(GAME *ptGame, UNIT *hPlayer, DWORD dwItemI
 {
 	UNIT *hItem;
 
-#line 1003
+#line 1009
 	D2ASSERT(ptGame);
 	hItem = SUnitFind(ptGame, UNIT_ITEM, dwItemId);
 	if (!hItem || hItem->dwMode != IMODE_STORED || !D2CommonINVENTORYTestHasItem(hPlayer->ptInventory, hItem))
@@ -1952,7 +1952,7 @@ int __fastcall sRemoveItemGrid(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSiz
 		tMsg.bColor = 1;
 		tMsg.dwArg = 0;
 		tMsg.bEvent = 14;
-#line 1579
+#line 1585
 		SCmdSendSystemMsg(SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__), (SCMDSYSTEMMSG *)&tMsg);
 		return 2;
 	}
@@ -1971,7 +1971,7 @@ int __fastcall sRemoveItemGrid(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSiz
 	{
 		ptInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer);
 		FogErrorManagerLog(" Player sremoveitemgrid error #2\n of item %s from player %s", ((GAMEITEMSTXT *)D2CommonItemTblsGetItemStats(hItem->dwClassId))->szName, ptInfo->szName);
-#line 2604
+#line 2610
 		PLRMSG_HACK("itemsremoveinventorygrid", __LINE__);
 		return 3;
 	}
@@ -1982,7 +1982,7 @@ static inline BOOL PlrMsgIsBodyLoc(int nBodyLoc)
 {
 	if (nBodyLoc <= 0 || nBodyLoc >= NUM_BODYLOCS)
 	{
-#line 1071
+#line 1077
 		PLRMSG_HACK("tried to do something with an invalid body location", __LINE__);
 		return FALSE;
 	}
@@ -2018,7 +2018,7 @@ int __fastcall sinsertitembody(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSiz
 		}
 		else
 			FogErrorManagerLog("sinsertitembody cheat detected for player %s\n", ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->szName);
-#line 2646
+#line 2652
 		PLRMSG_HACK("itemsinsertbody", __LINE__);
 		return 3;
 	}
@@ -2045,7 +2045,7 @@ int __fastcall sInsertItemBodyRmvOpp(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, in
 	if (!ITEMSModeSwapHands(ptGame, hPlayer, dwItemId, bBodyLoc, FALSE, &nResult) && nResult)
 	{
 		FogErrorManagerLog("Player sInsertItemBodyRmvOpp error #1 for player %s\n", ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->szName);
-#line 2679
+#line 2685
 		PLRMSG_HACK("itemsinsertbodyrmvopp", __LINE__);
 		return 3;
 	}
@@ -2069,7 +2069,7 @@ int __fastcall PlrMsgOnRemoveItemBodyLoc(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg
 	nResult = 0;
 	if (!ITEMSModeUnequipToCursor(ptGame, hPlayer, nBodyLoc, FALSE, &nResult) && nResult)
 	{
-#line 2754
+#line 2760
 		PLRMSG_HACK("removeitemsbody", __LINE__);
 		return 3;
 	}
@@ -2102,7 +2102,7 @@ int __fastcall sSwapItemBody(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSize)
 	if (!ITEMSModeSwapBodyItem(ptGame, hPlayer, dwItemId, bBodyLoc, FALSE, &nResult) && nResult)
 	{
 		FogErrorManagerLog("sSwapItemBody Cheat detected for player %s\n", ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->szName);
-#line 2801
+#line 2807
 		PLRMSG_HACK("itemsswapbody", __LINE__);
 		return 3;
 	}
@@ -2113,7 +2113,7 @@ static inline BOOL PlrMsgIsArm(int nBodyLoc)
 {
 	if (nBodyLoc != BODYLOC_RARM && nBodyLoc != BODYLOC_LARM)
 	{
-#line 1100
+#line 1106
 		PLRMSG_HACK("tried to do a double manipulation on a part that wasn't an arm", __LINE__);
 		return FALSE;
 	}
@@ -2153,7 +2153,7 @@ int __fastcall sDoubleSwapItemBody(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int 
 	if (!ITEMSModeEquipTwoHands(ptGame, hPlayer, dwItemId, bBodyLoc, &nResult) && nResult)
 	{
 		FogErrorManagerLog("sDoubleSwapItemBody Cheat detected for player %s\n", ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->szName);
-#line 2840
+#line 2846
 		PLRMSG_HACK("itemsdoubleswapbody", __LINE__);
 		return 3;
 	}
@@ -2201,7 +2201,7 @@ int __fastcall sSwapItemGrid(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSize)
 		hItem = SUnitFind(ptGame, UNIT_ITEM, dwItemId);
 		ptInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer);
 		FogErrorManagerLog("sSwapItemGrid Cheat detected of item in hand of %s and item inv %s for player %s\n", ((GAMEITEMSTXT *)D2CommonItemTblsGetItemStats(hItem->dwClassId))->szName, ((GAMEITEMSTXT *)D2CommonItemTblsGetItemStats(hGridItem->dwClassId))->szName, ptInfo->szName);
-#line 2902
+#line 2908
 		PLRMSG_HACK("swapitemgrid", __LINE__);
 		return 3;
 	}
@@ -2237,7 +2237,7 @@ int __fastcall sUseItemGridXY(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSize
 		}
 		else
 			FogErrorManagerLog("sUseItemGridXY Cheat detected for player %s\n", ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->szName);
-#line 2946
+#line 2952
 		PLRMSG_HACK("itemsinventorygriduse", __LINE__);
 		return 3;
 	}
@@ -2249,7 +2249,7 @@ __inline BOOL PlrMsgIsOwnItem(GAME *ptGame, UNIT *hPlayer, DWORD dwItemId)
 {
 	UNIT *hItem;
 
-#line 1049
+#line 1055
 	D2ASSERT(ptGame);
 	hItem = SUnitFind(ptGame, UNIT_ITEM, dwItemId);
 	if (!hItem)
@@ -2278,7 +2278,7 @@ int __fastcall sUseItemAction(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSize
 	if (!ITEMSModeUseItemOnItem(ptGame, hPlayer, dwItemId, dwTargetId, &nResult) && nResult)
 	{
 		FogErrorManagerLog("sUseItemAction Cheat detected for player %s\n", ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->szName);
-#line 2978
+#line 2984
 		PLRMSG_HACK("itemsinventoryuseaction", __LINE__);
 		return 3;
 	}
@@ -2302,13 +2302,13 @@ int __fastcall PlrMsgOnItemStack(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nS
 		return 1;
 	if (dwItemId == dwTargetId)
 	{
-#line 3005
+#line 3011
 		PLRMSG_HACK("tried to stack an item on itself", __LINE__);
 		return 3;
 	}
 	if (!ITEMSModeStackCursorItem(ptGame, hPlayer, dwItemId, dwTargetId, &nResult) && nResult)
 	{
-#line 3013
+#line 3019
 		PLRMSG_HACK("itemstack", __LINE__);
 		return 3;
 	}
@@ -2327,7 +2327,7 @@ int __fastcall sRemoveStackItem(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSi
 	if (!ITEMSModeNone(ptGame, hPlayer, dwItemId, (DWORD)&nSize) && nSize)
 	{
 		FogErrorManagerLog("sRemoveStackItem Cheat detected for player %s\n", ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->szName);
-#line 3043
+#line 3049
 		PLRMSG_HACK("itemsremovestackitem", __LINE__);
 		return 3;
 	}
@@ -2351,7 +2351,7 @@ int __fastcall sInsertItemBelt(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSiz
 	if (!ITEMSModePutInBelt(ptGame, hPlayer, dwItemId, dwSlot, FALSE, &nResult) && nResult)
 	{
 		FogErrorManagerLog("sInsertItemBelt cheat detected %s\n", ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->szName);
-#line 3074
+#line 3080
 		PLRMSG_HACK("itemsinsertinventorybelt", __LINE__);
 		return 3;
 	}
@@ -2363,7 +2363,7 @@ __inline BOOL PlrMsgIsBeltItem(GAME *ptGame, UNIT *hPlayer, DWORD dwItemId)
 {
 	UNIT *hItem;
 
-#line 1113
+#line 1119
 	D2ASSERT(ptGame);
 	hItem = SUnitFind(ptGame, UNIT_ITEM, dwItemId);
 	if (!hItem || hItem->dwMode != IMODE_INBELT || !D2CommonINVENTORYTestHasItem(hPlayer->ptInventory, hItem))
@@ -2389,7 +2389,7 @@ int __fastcall sRemoveItemBelt(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSiz
 	if (!ITEMSModeTakeFromBelt(ptGame, hPlayer, dwItemId, &nResult) && nResult)
 	{
 		FogErrorManagerLog("sRemoveItemBelt cheat detected%s\n", ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->szName);
-#line 3119
+#line 3125
 		PLRMSG_HACK("removeinventorybelt", __LINE__);
 		return 3;
 	}
@@ -2415,7 +2415,7 @@ int __fastcall sSwapItemBelt(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSize)
 	if (!ITEMSModeSwapBeltItem(ptGame, hPlayer, dwItemId, dwBeltItemId, &nResult) && nResult)
 	{
 		FogErrorManagerLog("sSwapItemBelt cheat detected for player %s\n", ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->szName);
-#line 3152
+#line 3158
 		PLRMSG_HACK("swapinventorybelt", __LINE__);
 		return 3;
 	}
@@ -2444,7 +2444,7 @@ int __fastcall sUseItemBeltXY(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSize
 	if (!ITEMSModeUseBeltItem(ptGame, hPlayer, dwItemId, dwX, dwY, &nResult, fToMerc) && nResult)
 	{
 		FogErrorManagerLog("sUseItemBeltXY cheat detected for player %s\n", ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->szName);
-#line 3185
+#line 3191
 		PLRMSG_HACK("inventorybeltuse", __LINE__);
 		return 3;
 	}
@@ -2487,7 +2487,7 @@ int __fastcall PlrMsgOnInsertItemItemInventory(GAME *ptGame, UNIT *hPlayer, BYTE
 	nResult = 0;
 	if (!ITEMSModeSocketGem(ptGame, hPlayer, dwItemId, dwTargetId, &nResult, TRUE, TRUE, TRUE) && nResult)
 	{
-#line 3226
+#line 3232
 		PLRMSG_HACK("insertitemiteminventory", __LINE__);
 		return 3;
 	}
@@ -2516,7 +2516,7 @@ static int __fastcall PlrMsgCheckItem(GAME *ptGame, UNIT *hPlayer, DWORD dwItemI
 	UNIT *hItem;
 	WORD wX, wY;
 
-#line 1140
+#line 1146
 	D2ASSERT(ptGame);
 	hItem = SUnitFind(ptGame, UNIT_ITEM, dwItemId);
 	if (!hItem)
@@ -2543,7 +2543,7 @@ static int __fastcall PlrMsgCheckItem(GAME *ptGame, UNIT *hPlayer, DWORD dwItemI
 	}
 	return 0;
 }
-#line 3342
+#line 3348
 
 int __fastcall PlrMsgOnAddScrollToBook(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSize)
 {
@@ -2565,7 +2565,7 @@ int __fastcall PlrMsgOnAddScrollToBook(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, 
 	nResult = 0;
 	if (!ITEMSModeScrollToTome(ptGame, hPlayer, dwItemId, dwBookId, &nResult) && nResult)
 	{
-#line 3256
+#line 3262
 		PLRMSG_HACK("addscrolltobook", __LINE__);
 		return 3;
 	}
@@ -2592,7 +2592,7 @@ int __fastcall PlrMsgOnAddTransmogrifyBox(GAME *ptGame, UNIT *hPlayer, BYTE *pMs
 	nResult = 0;
 	if (!ITEMSModePutInCube(ptGame, hPlayer, dwItemId, dwCubeId, &nResult) && nResult)
 	{
-#line 3285
+#line 3291
 		PLRMSG_HACK("addtransmogrifybox", __LINE__);
 		return 3;
 	}
@@ -2601,14 +2601,14 @@ int __fastcall PlrMsgOnAddTransmogrifyBox(GAME *ptGame, UNIT *hPlayer, BYTE *pMs
 
 int __fastcall PlrMsgOnInvalid(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSize)
 {
-#line 3296
+#line 3302
 	PLRMSG_HACK("invalid message", __LINE__);
 	return 3;
 }
 
 int __fastcall PlrMsgOnInvalidUnselectUnit(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSize)
 {
-#line 3330
+#line 3336
 	PLRMSG_HACK("invalid unselectunit", __LINE__);
 	return 3;
 }
@@ -2639,7 +2639,7 @@ void __fastcall PlrMsgWarpToLevel(GAME *ptGame, UNIT *hUnit, DWORD dwLevelId, DW
 	LevelWarpUnit(ptGame, hUnit, dwLevelId, dwArg);
 }
 
-#line 3365
+#line 3371
 static int __fastcall PlrMsgCheckMonster(GAME *ptGame, UNIT *hPlayer, DWORD dwMonsterId, UNIT **phMonster, BOOL bInRange)
 {
 	UNIT *hMonster;
@@ -2651,7 +2651,7 @@ static int __fastcall PlrMsgCheckMonster(GAME *ptGame, UNIT *hPlayer, DWORD dwMo
 		return 1;
 	if (!((MONSTERDATA *)hMonster->uTypeData)->pptThreats)
 	{
-#line 1190
+#line 1196
 		PLRMSG_HACK("tried to interact with monster that doesn't interact", __LINE__);
 		return 3;
 	}
@@ -2716,7 +2716,7 @@ int __fastcall PlrMsgOnNpcBuy(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSize
 	DWORD dwField;
 	DWORD fFill;
 
-#line 1234
+#line 1240
 	if (!PlrMsgCheckSize(nSize, sizeof(PLRMSGNPC)))
 		return 3;
 	ptMsg = (PLRMSGNPC *)pMsg;
@@ -2785,12 +2785,12 @@ int __fastcall PlrMsgOnIdentify(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSi
 	if (!PlrMsgCheckSize(nSize, sizeof(PLRMSGITEM)))
 		return 3;
 	dwItemId = ((PLRMSGITEM *)pMsg)->dwItemId;
-#line 1307
+#line 1313
 	if (!SUnitFind(ptGame, UNIT_ITEM, dwItemId))
 		return 2;
 	if (((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->dwBoughtItemId != dwItemId)
 	{
-#line 3632
+#line 3638
 		PLRMSG_HACK("tried to get free identify", __LINE__);
 		FogErrorManagerLog("identify cheat detected for player %s\n", ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->szName);
 		return 3;
@@ -2857,7 +2857,7 @@ int __fastcall PlrMsgOnAddStatPoint(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int
 		else
 			return 2;
 	}
-#line 3697
+#line 3703
 	PLRMSG_HACK("tried to set an invalid stat", __LINE__);
 	return 3;
 }
@@ -2869,26 +2869,26 @@ __inline int PlrMsgCheckSkillPoint(UNIT *hPlayer, int nSkill)
 
 	if (nSkill < 0 || nSkill >= NUM_SKILLS)
 	{
-#line 1216
+#line 1222
 		PLRMSG_HACK("client tried to set an invalid skill", __LINE__);
 		return 2;
 	}
 	if (!SkillsIsClassSkill(hPlayer, nSkill))
 	{
-#line 1221
+#line 1227
 		PLRMSG_HACK("client tried to set an invalid skill", __LINE__);
 		return 3;
 	}
 	ptSkillsTxt = (void *)D2CommonDataTblsGetSkill(nSkill);
 	if (!D2CommonSkillsTestPrerequisites(hPlayer, ptSkillsTxt, nSkill))
 	{
-#line 1229
+#line 1235
 		PLRMSG_HACK("client tried to set an invalid skill", __LINE__);
 		return 3;
 	}
 	if (!D2CommonSkillsTestStatRequirements(hPlayer, ptSkillsTxt, nSkill))
 	{
-#line 1234
+#line 1240
 		PLRMSG_HACK("client tried to set an invalid skill", __LINE__);
 		return 3;
 	}
@@ -2929,7 +2929,7 @@ __inline int PlrMsgCheckSelectSkill(UNIT *hPlayer, int nSkill, DWORD dwItemId)
 
 	if (nSkill < 0 || nSkill >= NUM_SKILLS)
 	{
-#line 1247
+#line 1253
 		PLRMSG_HACK("client tried to set an invalid skill", __LINE__);
 		return 3;
 	}
@@ -3011,7 +3011,7 @@ int __fastcall PlrMsgOnQuestUseItem(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int
 	DWORD dwItemId;
 	int nRet;
 
-#line 1320
+#line 1326
 	if (!PlrMsgCheckSize(nSize, sizeof(PLRMSGID)))
 		return 3;
 	dwItemId = ((PLRMSGID *)pMsg)->dwId;
@@ -3031,7 +3031,7 @@ int __fastcall PlrMsgOnChatSound(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nS
 	nSound = ((PLRMSGWORD *)pMsg)->wValue;
 	if (nSound < PLRMSG_FIRSTSOUND || nSound > PLRMSG_LASTSOUND)
 	{
-#line 3829
+#line 3835
 		PLRMSG_HACK("tried to play a non-player chat sound", __LINE__);
 		return 0;
 	}
@@ -3061,7 +3061,7 @@ int __fastcall PlrMsgOnRestartInTown(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, in
 		return 3;
 	if (hPlayer->dwMode != PMODE_DEAD)
 		return 0;
-#line 3869
+#line 3875
 	hClient = SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__);
 	if (ClientTestFlags(hClient, 4))
 	{
@@ -3095,7 +3095,7 @@ int __fastcall PlrMsgOnPartyCmdWithByte(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg,
 		return 3;
 	if (ArenaHasGuild(ptGame))
 	{
-#line 3921
+#line 3927
 		PLRMSG_HACK("weird party message", __LINE__);
 		return 3;
 	}
@@ -3114,7 +3114,7 @@ int __fastcall PlrMsgOnPartyCmd(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSi
 		return 3;
 	if (ArenaHasGuild(ptGame))
 	{
-#line 3952
+#line 3958
 		PLRMSG_HACK("weird party message", __LINE__);
 		return 3;
 	}
@@ -3125,13 +3125,13 @@ int __fastcall PlrMsgOnPartyCmd(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSi
 	return 0;
 }
 
-#line 3360
+#line 3366
 int __fastcall PlrMsgCmdNone(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSize)
 {
 	return 0;
 }
 
-#line 3962
+#line 3968
 extern int PlrMsgCheckObeliskUse(GAME *ptGame, UNIT *hPlayer, DWORD dwObjectId, DWORD dwItemId, WORD wCall);
 __inline int PlrMsgCheckObeliskUse(GAME *ptGame, UNIT *hPlayer, DWORD dwObjectId, DWORD dwItemId, WORD wCall)
 {
@@ -3185,13 +3185,13 @@ __inline int PlrMsgCheckPortal(GAME *ptGame, UNIT *hPlayer, DWORD dwObjectId, WO
 		return 1;
 	if (hObject->dwClassId != OBJECT_TOWNPORTAL)
 	{
-#line 1301
+#line 1307
 		PLRMSG_HACK("tried to set warp on a non-portal", __LINE__);
 		return 3;
 	}
 	if (wLevelId >= PLRMSG_NUMLEVELS || wLevelId <= 0)
 	{
-#line 1307
+#line 1313
 		PLRMSG_HACK("tried to set warp with an invalid level id", __LINE__);
 		return 3;
 	}
@@ -3200,7 +3200,7 @@ __inline int PlrMsgCheckPortal(GAME *ptGame, UNIT *hPlayer, DWORD dwObjectId, WO
 		return 2;
 	if (PlrMsgCheckActLevels(hPlayer, hObject))
 	{
-#line 1320
+#line 1326
 		PLRMSG_HACK("tried to operate warp gate from different act", __LINE__);
 		return 2;
 	}
@@ -3208,7 +3208,7 @@ __inline int PlrMsgCheckPortal(GAME *ptGame, UNIT *hPlayer, DWORD dwObjectId, WO
 	wY = (WORD)D2CommonUnitGetY(hObject);
 	if (PlrMsgOutOfRange(hPlayer, wX, wY, PLRMSG_OPERATERANGE))
 	{
-#line 1328
+#line 1334
 		PLRMSG_HACK("tried to operate warp gate from far away", __LINE__);
 		return 1;
 	}
@@ -3257,8 +3257,7 @@ int __fastcall PlrMsgOnHirelingAttack(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, i
 	DWORD dwPetId, dwUnitId, dwUnitType;
 	int nRet;
 
-	nRet = PlrMsgCheckSize(nSize, sizeof(PLRMSGPETTARGET));
-	if (!nRet)
+	if (!PlrMsgCheckSize(nSize, sizeof(PLRMSGPETTARGET)))
 		return 3;
 	ptMsg = (PLRMSGPETTARGET *)pMsg;
 	dwPetId = ptMsg->dwPetId;
@@ -3317,7 +3316,7 @@ __inline int PlrMsgCheckWaypoint(GAME *ptGame, UNIT *hPlayer, DWORD dwObjectId, 
 		return 1;
 	if (PlrMsgCheckAct(hPlayer, hObject))
 	{
-#line 1352
+#line 1358
 		PLRMSG_HACK("tried to operate waypoint from different act", __LINE__);
 		return 2;
 	}
@@ -3328,7 +3327,7 @@ __inline int PlrMsgCheckWaypoint(GAME *ptGame, UNIT *hPlayer, DWORD dwObjectId, 
 		nRange = 22;
 	if (PlrMsgOutOfRange(hPlayer, wX, wY, nRange))
 	{
-#line 1366
+#line 1372
 		PLRMSG_HACK("tried to operate waypoint from far away", __LINE__);
 		return 1;
 	}
@@ -3337,11 +3336,11 @@ __inline int PlrMsgCheckWaypoint(GAME *ptGame, UNIT *hPlayer, DWORD dwObjectId, 
 	if (wLevelId < PLRMSG_NUMLEVELS)
 	{
 		ptPlayerInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer);
-#line 1384
+#line 1390
 		D2ASSERT(ptPlayerInfo);
 		if (!D2CommonWaypointGetLevelIndex(wLevelId, &dwWaypoint))
 		{
-#line 1390
+#line 1396
 			PLRMSG_HACK("tried to set waypoint to invalid level", __LINE__);
 			return 3;
 		}
@@ -3350,7 +3349,7 @@ __inline int PlrMsgCheckWaypoint(GAME *ptGame, UNIT *hPlayer, DWORD dwObjectId, 
 			return 2;
 		return 0;
 	}
-#line 1376
+#line 1382
 	PLRMSG_HACK("tried to set waypoint with an invalid level id", __LINE__);
 	return 3;
 }
@@ -3463,7 +3462,7 @@ int __fastcall PlrMsgOnDropGold(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSi
 	}
 	if (!PlayerDropGold(ptGame, hPlayer, dwId, dwAmount))
 	{
-#line 4334
+#line 4340
 		PLRMSG_HACK("invalid gold drop", __LINE__);
 		return 3;
 	}
@@ -3485,7 +3484,7 @@ int __fastcall PlrMsgOnSetHotkey(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nS
 	nHotKey = dwKey >> 16;
 	if (nHotKey < 0 || nHotKey >= PLRMSG_NUMHOTKEYS)
 	{
-#line 4357
+#line 4363
 		PLRMSG_HACK("bad hotkey set", __LINE__);
 		return 3;
 	}
@@ -3496,13 +3495,13 @@ int __fastcall PlrMsgOnSetHotkey(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nS
 	{
 		if (nSkill < 0 || nSkill >= NUM_SKILLS)
 		{
-#line 4368
+#line 4374
 			PLRMSG_HACK("bad hotkey set", __LINE__);
 			return 3;
 		}
 		if (!D2CommonSkillsFindByKey(hPlayer, nSkill, dwItemId))
 		{
-#line 4374
+#line 4380
 			PLRMSG_HACK("bad hotkey set", __LINE__);
 			return 3;
 		}
@@ -3510,7 +3509,7 @@ int __fastcall PlrMsgOnSetHotkey(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nS
 	nLeft = (dwKey >> 15) & 1;
 	if (!PlayerSetClientPair(ptGame, hPlayer, nHotKey, (DWORD)nSkill, (DWORD)nLeft, dwItemId))
 	{
-#line 4383
+#line 4389
 		PLRMSG_HACK("bad hotkey set", __LINE__);
 		return 3;
 	}
@@ -3521,7 +3520,7 @@ int __fastcall PlrMsgOnConvert(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSiz
 {
 	if (!PlrMsgCheckSize(nSize, sizeof(PLRMSGID)))
 		return 3;
-#line 4401
+#line 4407
 	PLRMSG_HACK("someone tried to convert?  inconceivable", __LINE__);
 	return 3;
 }
@@ -3558,7 +3557,7 @@ int __fastcall PlrMsgOnSetQuestFlag(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int
 		D2CommonQuestRecordSetBit(ptRecord, nQuest, 12);
 		return 0;
 	}
-#line 4483
+#line 4489
 	PLRMSG_HACK("bad quest message", __LINE__);
 	return 2;
 }
@@ -3618,7 +3617,7 @@ int __fastcall PlrMsgOnLongMove(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSi
 	ptMsg = (PLRMSGXY *)pMsg;
 	nX = ptMsg->wX;
 	nY = ptMsg->wY;
-#line 5436
+#line 5442
 	hClient = SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__);
 	D2ASSERT(hClient);
 	if (D2CommonUnitGetSkillThirdCached(hPlayer) || SUnitIsDead(hPlayer))
@@ -3692,6 +3691,13 @@ int __fastcall PlrMsgOnLongMove(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSi
 	return 0;
 }
 
+#line 5819
+void __fastcall PlrMsgStateEnd(UNIT *hUnit, DWORD dwState)
+{
+	D2CommonStatsUnitSetActiveStateBit(hUnit, dwState, 0);
+}
+
+#line 5515
 int __fastcall PlrMsgOnSwitchWeapons(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSize)
 {
 	int nResult;
@@ -3706,7 +3712,7 @@ int __fastcall PlrMsgOnSwitchWeapons(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, in
 	if (!ITEMSModeSwitchWeapons(ptGame, hPlayer, &nResult) && nResult)
 	{
 		FogErrorManagerLog("sWeaponSwap Cheat detected for player %s\n", ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->szName);
-#line 5504
+#line 5510
 		PLRMSG_HACK("itemsweaponswap", __LINE__);
 		return 3;
 	}
@@ -3780,10 +3786,10 @@ int __fastcall PlrMsgOnHirelingItem(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int
 	pInventory = hPlayer->ptInventory;
 	if (ptGame->fExpansion)
 	{
-#line 5653
+#line 5659
 		if (!D2CommonITEMSDataTestFlags(hItem, 16))
 			return 0;
-#line 5656
+#line 5662
 		if (D2CommonITEMSDataTestFlags(hItem, 256))
 			return 0;
 		if (D2CommonITEMSIsA(hItem, 76) || D2CommonITEMSIsA(hItem, 81) || D2CommonITEMSIsA(hItem, 80))
@@ -3933,7 +3939,7 @@ int __fastcall sGridToBelt(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSize)
 		tMsg.bColor = 1;
 		tMsg.dwArg = 0;
 		tMsg.bEvent = 14;
-#line 1579
+#line 1585
 		SCmdSendSystemMsg(SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__), (SCMDSYSTEMMSG *)&tMsg);
 		return 2;
 	}
@@ -3953,27 +3959,27 @@ int __fastcall sGridToBelt(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSize)
 	if (!PlayerInteract(ptGame, hPlayer, (DWORD)hItem))
 		return 0;
 	hInventory = hPlayer->ptInventory;
-#line 5872
+#line 5878
 	D2ASSERT(hInventory);
 	if (D2CommonITEMSDataGetPage(hItem))
 		return 2;
 	if (hItem->dwMode)
 		return 2;
 	hRemove = (UNIT *)D2CommonINVENTORYRemoveItem(hInventory, hItem);
-#line 5881
+#line 5887
 	D2ASSERT(hRemove);
 	D2ASSERT(hItem == hRemove);
 	bPage = D2CommonITEMSDataGetPage(hItem);
 	nRecord = D2CommonUnitGetInvRecordIndex(hPlayer, bPage, ptGame->fExpansion);
-#line 5887
+#line 5893
 	D2CommonINVENTORYRemoveItemAt(hInventory, D2CommonUnitGetX(hItem), D2CommonUnitGetY(hItem), nRecord, 0, bPage);
 	D2CommonITEMSDataSetPreviousPage(hItem, bPage);
 	D2CommonITEMSDataSetPage(hItem, 255);
-#line 5891
+#line 5897
 	SCmdSendItemFromGrid(SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__), hPlayer, hItem, 0);
 	D2CommonUnitSetMode(hItem, 4);
 	hItem->dwFlags0 &= ~2;
-#line 5898
+#line 5904
 	D2CommonITEMSGetTypeInvWidthHeight(hItem, &bWidth, &bHeight, D2_THIS_FILE, __LINE__);
 	if (D2CommonINVENTORYPlaceBeltItem(hInventory, hItem, nSlot))
 	{
@@ -3988,7 +3994,7 @@ int __fastcall sGridToBelt(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSize)
 	return 0;
 }
 
-#line 5608
+#line 5614
 static const PLRMSGCHART sgcptIncomingMessageChart[PLRMSG_NUMCOMMANDS] =
 {
 	{ NULL },
@@ -4093,7 +4099,7 @@ static const PLRMSGCHART sgcptIncomingMessageChart[PLRMSG_NUMCOMMANDS] =
 	{ sGridToBelt },
 };
 
-#line 5706
+#line 5712
 int __fastcall PlrMsgHandleCommand(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSize)
 {
 	BYTE bCmd;
@@ -4103,13 +4109,13 @@ int __fastcall PlrMsgHandleCommand(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int 
 	bCmd = pMsg[0];
 	if (!bCmd || bCmd >= PLRMSG_NUMCOMMANDS)
 	{
-#line 6079
+#line 6085
 		PLRMSG_HACK("client sent an invalid client command", __LINE__);
 		return 3;
 	}
 	if (!sgcptIncomingMessageChart[bCmd].pfnProcess)
 	{
-#line 6084
+#line 6090
 		PLRMSG_HACK("client sent an invalid client command", __LINE__);
 		return 3;
 	}
@@ -4136,7 +4142,7 @@ int __fastcall PlrMsgHandleCommand(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int 
 	hPlayer->dwKeptCmdPending = 0;
 	if (!(bRefused)) {
 		ptGame->dwMessageTick = FogAsyncDataGetTime();
-#line 6155
+#line 6161
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgcptIncomingMessageChart[bCmd].pfnProcess), "sgcptIncomingMessageChart[bCmd].pfnProcess");
 		return sgcptIncomingMessageChart[bCmd].pfnProcess(ptGame, hPlayer, pMsg, nSize); }
 	return 0;
@@ -4150,7 +4156,7 @@ void __fastcall PlrMsgSendKilled(GAME *ptGame, UNIT *hKiller, UNIT *hDead)
 	char *szName;
 	WORD wUniqueId;
 
-#line 6172
+#line 6178
 	D2ASSERT(UnitGetType (hDead) == UNIT_PLAYER);
 	if (hKiller && hKiller->eType == UNIT_MONSTER)
 	{
@@ -4164,7 +4170,7 @@ void __fastcall PlrMsgSendKilled(GAME *ptGame, UNIT *hKiller, UNIT *hDead)
 	tMsg.dwArg = hKiller->dwClassId;
 	tMsg.bSubKind = (BYTE)hKiller->eType;
 	tMsg.szAccount[0] = 0;
-#line 6192
+#line 6198
 	szName = ClientGetName(SUnitGetClient(hDead, D2_THIS_FILE, __LINE__));
 	if (StormSStrLen(szName))
 		StormSStrCopy(tMsg.szName, szName, sizeof(tMsg.szName));
@@ -4173,7 +4179,7 @@ void __fastcall PlrMsgSendKilled(GAME *ptGame, UNIT *hKiller, UNIT *hDead)
 	switch (hKiller->eType)
 	{
 	case UNIT_PLAYER:
-#line 6209
+#line 6215
 		StormSStrCopy(szKiller, ClientGetName(SUnitGetClient(hKiller, D2_THIS_FILE, __LINE__)), sizeof(szKiller));
 		if (StormSStrLen(szKiller))
 			StormSStrCopy(tMsg.szAccount, szKiller, sizeof(tMsg.szAccount));
@@ -4187,7 +4193,7 @@ void __fastcall PlrMsgSendKilled(GAME *ptGame, UNIT *hKiller, UNIT *hDead)
 	PlrMsgSendSystemMsgAll(ptGame, &tMsg);
 }
 
-#line 6206
+#line 6212
 void __fastcall PlrMsgSetSaveEnabled(DWORD dwEnabled)
 {
 	gdwPlrSaveEnabled = dwEnabled;

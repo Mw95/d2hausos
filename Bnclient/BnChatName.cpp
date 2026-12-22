@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2109r-pin\\Diablo2\\Source\\D2BNClient\\BnConnect.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2BNClient\\BnConnect.cpp"
 #include "Bnclient.h"
 #include "D2Macros.h"
 #include "FogImports.h"
@@ -35,14 +35,7 @@ void *__cdecl operator new(unsigned int dwSize)
 	return StormSMemAlloc(dwSize, "new", -1, 0);
 }
 
-struct INIT_PARAMS
-{
-	BOOL fExpansion;
-};
-
 BOOL __fastcall BnIsExpansion(void)
 {
-#line 54
-	D2ASSERT(gptParams);
-	return gptParams->fExpansion;
+	return FogIsExpansion();
 }

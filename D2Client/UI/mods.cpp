@@ -1,8 +1,8 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\UI\\mods.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\UI\\mods.cpp"
 #include "D2Client.h"
 #include "DataTbls.h"
 #include "D2Macros.h"
-typedef int ModsPad01; typedef int ModsPad02; typedef int ModsPad03; typedef int ModsPad04; typedef int ModsPad05; typedef int ModsPad06; typedef int ModsPad07; typedef int ModsPad08; typedef int ModsPad09; typedef int ModsPad10; typedef int ModsPad11; typedef int ModsPad12; typedef int ModsPad13; typedef int ModsPad14; typedef int ModsPad15; typedef int ModsPad16; typedef int ModsPad17; typedef int ModsPad18; typedef int ModsPad19; typedef int ModsPad20; typedef int ModsPad21; typedef int ModsPad22; typedef int ModsPad23; typedef int ModsPad24; typedef int ModsPad25; typedef int ModsPad26; typedef int ModsPad27; typedef int ModsPad28; typedef int ModsPad29; typedef int ModsPad30; typedef int ModsPad31;
+
 #define ITEMSGetType(hItem)	D2CommonITEMSGetTypeRaw((DWORD)(hItem))
 #define ITEMTYPE_GEM		20
 #define ITEMTYPE_SOCKETFILLER_TYPE	53

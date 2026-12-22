@@ -6,9 +6,11 @@
 #include "StormImports.h"
 
 #define STORMLINE_TYPE		(-2)
+#define LINKOFFSET(T, m)	((int)((INT_PTR)&((T *)16)->m - 16))
 #define LINK_AFTER			1
 #define LINK_BEFORE			2
 #define SMEM_ZERO			8
+#define SMEM_INPLACE		16
 
 class type_info
 {
@@ -22,6 +24,7 @@ private:
 
 #define STORM_TYPENAME(T)	(((const char *)&typeid(T)) + 8)
 #define STORM_ALLOC(nSize, pszType, dwFlags)	StormSMemAlloc(nSize, pszType, STORMLINE_TYPE, dwFlags)
+#define STORM_REALLOC(p, nSize, pszType, dwFlags)	StormSMemReAlloc(p, nSize, pszType, STORMLINE_TYPE, dwFlags)
 #define STORM_FREE(p, pszType)	StormSMemFree(p, pszType, STORMLINE_TYPE, 0)
 
 inline void *__cdecl operator new(size_t nBytes, void *pMemory)
@@ -225,6 +228,429 @@ public:
 	~CCritSect() { DeleteCriticalSection(&m_critsect); }
 	void Enter(BOOL fForWriting) { EnterCriticalSection(&m_critsect); }
 	void Leave(BOOL fForWriting) { LeaveCriticalSection(&m_critsect); }
+};
+
+template <class T> class TSCD
+{
+public:
+	static void Construct(T *ptObject)
+	{
+		::new (ptObject) T;
+	}
+	static void CopyConstruct(T *ptObject, const T *ptSource)
+	{
+		::new (ptObject) T(*ptSource);
+	}
+	static void Destruct(T *ptObject) { ptObject->~T(); }
+};
+
+template <class T> class TSArrayBase
+{
+public:
+	DWORD		m_alloc;
+	DWORD		m_count;
+	T			*m_data;
+
+	void Constructor() { m_alloc = 0; m_count = 0; m_data = NULL; }
+	DWORD Count() const { return m_count; }
+	T *Ptr() { return m_data; }
+	const T *Ptr() const { return m_data; }
+	const T &operator[](DWORD i) const { return m_data[i]; }
+	T &operator[](DWORD i) { return m_data[i]; }
+	T *Top() { return m_count ? &m_data[m_count - 1] : NULL; }
+	static void FreeData(T *ptData, const char *pszType) { STORM_FREE(ptData, pszType); }
+};
+
+template <class T, class TCD> class TSFixedArray : public TSArrayBase<T>
+{
+public:
+	TSFixedArray()
+	{
+	}
+	TSFixedArray(const TSFixedArray<T, TCD> &tSource)
+	{
+		Constructor();
+		Set(tSource.m_count, tSource.m_data);
+	}
+	~TSFixedArray()
+	{
+		DWORD i;
+
+		for (i = 0; i < m_count; i++)
+			TCD::Destruct(&(*this)[i]);
+		if (m_data)
+			STORM_FREE(Ptr(), STORM_TYPENAME(T));
+	}
+	TSFixedArray<T, TCD> &operator=(const TSFixedArray<T, TCD> &tSource)
+	{
+		if (this != &tSource)
+			Set(tSource.Count(), tSource.Ptr());
+		return *this;
+	}
+	void Set(DWORD dwCount, const T *ptSource)
+	{
+		DWORD i;
+
+		SetAllocNoCopy(dwCount);
+		for (i = 0; i < dwCount; i++)
+			TCD::CopyConstruct(&m_data[i], ptSource++);
+		m_count = dwCount;
+	}
+	void SetAllocNoCopy(DWORD dwAlloc)
+	{
+		T *ptData = m_data;
+
+		m_alloc = dwAlloc;
+		if (ptData || dwAlloc)
+			m_data = (T *)STORM_REALLOC(ptData, dwAlloc * sizeof(T), STORM_TYPENAME(T), 0);
+	}
+	void SetAlloc(DWORD dwAlloc)
+	{
+		T *ptOldData;
+		DWORD dwMove;
+		DWORD i;
+
+		ptOldData = m_data;
+		for (i = dwAlloc; i < Count(); i++)
+			ptOldData[i].~T();
+		m_alloc = dwAlloc;
+		m_data = (T *)STORM_REALLOC(ptOldData, dwAlloc * sizeof(T), STORM_TYPENAME(T), SMEM_INPLACE);
+		if (m_data)
+			return;
+		m_data = (T *)STORM_ALLOC(dwAlloc * sizeof(T), STORM_TYPENAME(T), 0);
+		if (!ptOldData)
+			return;
+		dwMove = dwAlloc < Count() ? dwAlloc : Count();
+		for (i = 0; i < dwMove; i++)
+		{
+			TCD::CopyConstruct(&m_data[i], &ptOldData[i]);
+			ptOldData[i].~T();
+		}
+		FreeData(ptOldData, STORM_TYPENAME(T));
+	}
+	void Clear()
+	{
+		if (m_data)
+			STORM_FREE(m_data, STORM_TYPENAME(T));
+		Constructor();
+	}
+};
+
+template <class T, class TCD = TSCD<T> > class TSGrowableArray : public TSFixedArray<T, TCD>
+{
+public:
+	DWORD		m_chunk;
+
+	TSGrowableArray()
+	{
+		m_alloc = 0;
+		m_count = 0;
+		m_data = NULL;
+		m_chunk = 0;
+	}
+	void GrowTo(DWORD dwIndex, BOOL bZero)
+	{
+		DWORD i;
+
+		if (dwIndex < m_count)
+			return;
+		GrowBy(dwIndex - m_count + 1, TRUE);
+		if (bZero)
+			memset(&m_data[m_count], 0, (dwIndex - m_count + 1) * sizeof(T));
+		for (i = m_count; i <= dwIndex; i++)
+			TCD::Construct(&m_data[i]);
+		m_count = dwIndex + 1;
+	}
+	void SetCount(UINT dwCount)
+	{
+		DWORD i;
+
+		if (dwCount > m_count)
+		{
+			GrowBy(dwCount - m_count, TRUE);
+			for (i = m_count; i < dwCount; i++)
+				TCD::Construct(&m_data[i]);
+		}
+		else if (dwCount < m_count)
+		{
+			for (i = dwCount; i < m_count; i++)
+				TCD::Destruct(&m_data[i]);
+		}
+		m_count = dwCount;
+	}
+	void RemoveAll()
+	{
+		SetCount(0);
+	}
+	T *AddEmpty()
+	{
+		GrowBy(1, TRUE);
+		TCD::Construct(&m_data[m_count]);
+		return &m_data[m_count++];
+	}
+	DWORD Add(DWORD dwCount, const T *ptSource)
+	{
+		DWORD i;
+
+		GrowBy(dwCount, TRUE);
+		for (i = 0; i < dwCount; i++)
+			TCD::CopyConstruct(&m_data[m_count + i], ptSource++);
+		m_count += dwCount;
+		return m_count - dwCount;
+	}
+	DWORD ChunkFor(DWORD dwCount)
+	{
+		if (dwCount < max(8, 256 / sizeof(T)))
+		{
+			while (dwCount & (dwCount - 1))
+				dwCount &= dwCount - 1;
+			if (dwCount < 1)
+				return 1;
+		}
+		else
+		{
+			m_chunk = max(8, 256 / sizeof(T));
+			dwCount = max(8, 256 / sizeof(T));
+		}
+		return dwCount;
+	}
+	DWORD RoundUpTo(DWORD dwValue, DWORD dwChunk)
+	{
+		DWORD dwRest;
+
+		dwRest = dwValue % dwChunk;
+		if (dwRest)
+			dwValue += dwChunk - dwRest;
+		return dwValue;
+	}
+	void GrowBy(DWORD dwCount, BOOL bRound);
+};
+
+template <class T, class TCD> void TSGrowableArray<T, TCD>::GrowBy(DWORD dwCount, BOOL bRound)
+{
+	T *ptOldData;
+	DWORD dwMove;
+	DWORD i;
+	DWORD dwChunk;
+
+	dwCount += m_count;
+	if (dwCount <= m_alloc)
+		return;
+	if (bRound)
+	{
+		dwChunk = m_chunk;
+		if (!dwChunk)
+			dwChunk = ChunkFor(dwCount);
+		dwCount = RoundUpTo(dwCount, dwChunk);
+	}
+	ptOldData = m_data;
+	for (i = dwCount; i < Count(); i++)
+		ptOldData[i].~T();
+	m_alloc = dwCount;
+	m_data = (T *)STORM_REALLOC(ptOldData, dwCount * sizeof(T), STORM_TYPENAME(T), SMEM_INPLACE);
+	if (m_data)
+		return;
+	m_data = (T *)STORM_ALLOC(dwCount * sizeof(T), STORM_TYPENAME(T), 0);
+	if (!ptOldData)
+		return;
+	dwMove = dwCount < Count() ? dwCount : Count();
+	for (i = 0; i < dwMove; i++)
+	{
+		TCD::CopyConstruct(&m_data[i], &ptOldData[i]);
+		ptOldData[i].~T();
+	}
+	FreeData(ptOldData, STORM_TYPENAME(T));
+}
+
+template <class T> class TSPriorityQueueBase;
+
+template <class T> class TSPriorityBase
+{
+public:
+	TSPriorityQueueBase<T>	*m_queue;
+	DWORD		m_index;
+
+	TSPriorityBase()
+	{
+		m_queue = NULL;
+		m_index = 0;
+	}
+	~TSPriorityBase();
+	virtual BOOL Compare(const TSPriorityBase<T> *ptOther) const = 0;
+	void Relink();
+};
+
+template <class T> class TSPriorityQueueBase : public TSGrowableArray<void *>
+{
+public:
+	int			m_linkoffset;
+
+	TSPriorityBase<T> *Link(DWORD dwIndex);
+	void SetLink(DWORD dwIndex);
+	~TSPriorityQueueBase();
+	void Insert(void *ptElement);
+	void Remove(DWORD dwIndex);
+	void ClearLink(DWORD dwIndex)
+	{
+		TSPriorityBase<T> *ptLink = Link(dwIndex);
+
+		ptLink->m_queue = NULL;
+		ptLink->m_index = 0;
+	}
+	TSPriorityBase<T> *Link(void *ptElement) { return (TSPriorityBase<T> *)((BYTE *)ptElement + m_linkoffset); }
+	static BOOL Before(const TSPriorityBase<T> *ptFirst, const TSPriorityBase<T> *ptSecond) { return ptFirst->Compare(ptSecond); }
+};
+
+template <class T> inline TSPriorityBase<T> *TSPriorityQueueBase<T>::Link(DWORD dwIndex)
+{
+	return (TSPriorityBase<T> *)((BYTE *)(*this)[dwIndex] + m_linkoffset);
+}
+
+template <class T> inline void TSPriorityQueueBase<T>::SetLink(DWORD dwIndex)
+{
+	TSPriorityBase<T> *ptLink = Link(dwIndex);
+
+	ptLink->m_queue = this;
+	ptLink->m_index = dwIndex;
+}
+
+template <class T> inline TSPriorityQueueBase<T>::~TSPriorityQueueBase()
+{
+}
+
+template <class T> inline void TSPriorityQueueBase<T>::Insert(void *ptElement)
+{
+	DWORD dwIndex;
+	DWORD dwParent;
+
+	dwIndex = Count();
+	GrowTo(dwIndex, FALSE);
+	while (1)
+	{
+		dwParent = (dwIndex - 1) / 2;
+		if (dwIndex <= 0 || Before(Link(dwParent), Link(ptElement)))
+			break;
+		m_data[dwIndex] = m_data[dwParent];
+		SetLink(dwIndex);
+		dwIndex = dwParent;
+	}
+	m_data[dwIndex] = ptElement;
+	SetLink(dwIndex);
+}
+
+template <class T> inline void TSPriorityQueueBase<T>::Remove(DWORD dwIndex)
+{
+	void *ptLast;
+	DWORD dwLast;
+	DWORD dwLastParent;
+	DWORD dwChild;
+
+	ClearLink(dwIndex);
+	ptLast = *Top();
+	SetCount(Count() - 1);
+	if (Count() == dwIndex)
+		return;
+	dwLast = Count() - 1;
+	dwLastParent = (dwLast - 1) / 2;
+	if (dwIndex < dwLast)
+	{
+		while (dwIndex <= dwLastParent)
+		{
+			dwChild = 2 * dwIndex + 1;
+			if (dwChild < dwLast && Before(Link((*this)[dwChild + 1]), Link((*this)[dwChild])))
+				dwChild++;
+			if (Before(Link(ptLast), Link((*this)[dwChild])))
+				break;
+			m_data[dwIndex] = m_data[dwChild];
+			SetLink(dwIndex);
+			dwIndex = dwChild;
+		}
+	}
+	m_data[dwIndex] = ptLast;
+	SetLink(dwIndex);
+}
+
+template <class T> class TSPriorityQueue : public TSPriorityQueueBase<T>
+{
+public:
+	TSPriorityQueue()
+	{
+		int nLinkOffset;
+
+		nLinkOffset = LINKOFFSET(T, m_tTimer);
+		ChangeLinkOffset(nLinkOffset);
+	}
+	void ChangeLinkOffset(int nLinkOffset)
+	{
+		m_linkoffset = nLinkOffset;
+		SetCount(0);
+		for (DWORD i = 0; i < Count(); i++)
+			SetLink(i);
+	}
+	~TSPriorityQueue()
+	{
+		UnlinkAll();
+	}
+	void UnlinkAll()
+	{
+		DWORD i;
+
+		for (i = 0; i < Count(); i++)
+		{
+			ClearLink(i);
+		}
+	}
+	T *Head() { return Count() ? (T *)m_data[0] : NULL; }
+	void Enqueue(T *ptElement) { Insert(ptElement); }
+	T *Dequeue()
+	{
+		T *ptElement;
+
+		if (!Count())
+			return NULL;
+		ptElement = (T *)m_data[0];
+		Remove(0);
+		return ptElement;
+	}
+};
+
+template <class T> inline TSPriorityBase<T>::~TSPriorityBase()
+{
+	if (m_queue)
+		m_queue->Remove(m_index);
+}
+
+template <class T> inline void TSPriorityBase<T>::Relink()
+{
+	if (m_queue)
+	{
+		TSPriorityQueueBase<T> *ptQueue = m_queue;
+		DWORD dwIndex = m_index;
+		void *ptElement = ptQueue->m_data[dwIndex];
+
+		ptQueue->Remove(dwIndex);
+		ptQueue->Insert(ptElement);
+	}
+}
+
+template <class T> class TSTimerPriority : public TSPriorityBase<T>
+{
+public:
+	DWORD		m_val;
+
+	TSTimerPriority() { m_val = 0; }
+	BOOL Compare(const TSPriorityBase<T> *ptOther) const
+	{
+		return (int)(m_val - ((const TSTimerPriority<T> *)ptOther)->m_val) <= 0;
+	}
+	void Set(DWORD dwValue)
+	{
+		if (dwValue != m_val)
+		{
+			m_val = dwValue;
+			Relink();
+		}
+	}
 };
 
 #endif

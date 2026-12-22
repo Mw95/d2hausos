@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DRLG\\Drlg.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DRLG\\Drlg.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
@@ -10,7 +10,7 @@ static __inline void sLevelGenerate(DRLGLEVEL *ptLevel);
 DWORD __fastcall DrlgActGetLevelAt(DRLGACTCTX *ptAct, int nX, int nY);
 void __fastcall DrlgActInitRooms(DRLGACTCTX *ptAct);
 
-static __inline void sLoadActTiles(DRLGACTCTX *ptAct)
+extern void sLoadActTiles(DRLGACTCTX *ptAct);   __inline void sLoadActTiles(DRLGACTCTX *ptAct)
 {
 	char szTile[MAX_PATH] = "";
 

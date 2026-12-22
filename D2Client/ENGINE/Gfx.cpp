@@ -1,6 +1,6 @@
 extern "C" unsigned long __stdcall D2CommonOrdinal10333(unsigned long); extern "C" unsigned long __stdcall D2CommonOrdinal10334(unsigned long); int __stdcall ParticleGetAcrossWhole_d4j(struct UNIT *ptUnit); int __stdcall ParticleGetDownWhole_8k(struct UNIT *ptUnit);
 #line 1
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\ENGINE\\Gfx.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\ENGINE\\Gfx.cpp"
 #include "D2Client.h"
 #include "DataTbls.h"
 #include "D2Macros.h"

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\a2q2.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\QUESTS\\a2q2.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../ITEMS/Items.h"
@@ -41,7 +41,7 @@ void __fastcall A2Q2ItemDropped(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall A2Q2PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam);
 
 #undef D2_THIS_FILE
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\a2q4.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\QUESTS\\a2q4.cpp"
 void __fastcall A2Q4StaffMade(GAME *ptGame  , UNIT *hUnit )
 {
 	QUEST *pQuest;
@@ -175,7 +175,7 @@ BYTE __fastcall A2Q2StatusFilter(QUEST *pQuest  , UNIT *hPlayer, void *pGameReco
 }
 
 #undef D2_THIS_FILE
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\a2q2.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\QUESTS\\a2q2.cpp"
 
 void __fastcall A2Q2Init(QUEST *pQuest  )
 {
@@ -303,12 +303,6 @@ void __fastcall A2Q2ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	if (pqParam->field_14 == 40)
 		QuestsPlayerLeft(pQuest, pqParam);
-}
-
-#line 1151
-void __fastcall A2Q5PlayerDone(QUEST *pQuest, QUESTPARAM *pqParam)
-{
-	QuestsPlayerDone(pQuest, pqParam);
 }
 
 #line 1123

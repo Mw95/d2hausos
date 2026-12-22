@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Gfx\\SRC\\CmnSubtile.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Gfx\\SRC\\CmnSubtile.cpp"
 #include <string.h>
 #include "D2gfx.h"
 #include "D2Macros.h"

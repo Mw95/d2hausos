@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\ITEMS\\ItemsMagic.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\ITEMS\\ItemsMagic.cpp"
 #include <string.h>
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -132,17 +132,6 @@ static void __fastcall ITEMSAddRandomSkillStatsEx(UNIT *hItem, int nLevel, int n
 BOOL __fastcall GameReturnTrue(DWORD dwClientId)
 {
 	return TRUE;
-}
-
-#line 1872
-BOOL __fastcall PlrSave2TestPlayer(GAME *ptGame, UNIT *hPlayer)
-{
-	return TRUE;
-}
-
-#line 324
-void __fastcall A2Q3Nothing(GAME *ptGame  , UNIT *hUnit )
-{
 }
 
 #line 146

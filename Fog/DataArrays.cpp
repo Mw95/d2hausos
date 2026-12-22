@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\Fog\\Src\\DataArrays.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\Fog\\Src\\DataArrays.cpp"
 #include "FogLocal.h"
 #include <stdarg.h>
 #include <stdio.h>

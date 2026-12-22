@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\GAME\\Arena.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\GAME\\Arena.cpp"
 #include "../D2game.h"
 #include "../StormNew.h"
 #include "D2Macros.h"

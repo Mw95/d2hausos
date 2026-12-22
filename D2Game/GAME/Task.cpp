@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\GAME\\Task.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\GAME\\Task.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "Linklist.h"

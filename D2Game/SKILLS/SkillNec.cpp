@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\SKILLS\\SkillNec.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\SKILLS\\SkillNec.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../AI/AiGeneral.h"
@@ -116,6 +116,17 @@ BOOL __fastcall SkillsPoisonNova(GAME *ptGame, UNIT *hUnit, int nLevel)
 }
 
 #line 1411
+
+#line 1554
+BOOL __fastcall SkillsCorpseExplosionStart(GAME *ptGame, UNIT *hUnit, int nLevel)
+{
+	UNIT *hTarget;
+
+	hTarget = SUnitGetTarget(ptGame, hUnit);
+	if (hTarget && D2CommonSkillsUnitTestGuardB(hTarget))
+		return TRUE;
+	return FALSE;
+}
 
 #line 95
 BOOL __fastcall SkillsExplodeCorpse(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nSkillId, int nLevel)
@@ -1107,16 +1118,7 @@ BOOL __fastcall SkillsPoisonDaggerStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 	return tDamage.wFlags & 1;
 }
 
-BOOL __fastcall SkillsCorpseExplosionStart(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	UNIT *hTarget;
-
-	hTarget = SUnitGetTarget(ptGame, hUnit);
-	if (hTarget && D2CommonSkillsUnitTestGuardB(hTarget))
-		return TRUE;
-	return FALSE;
-}
-
+#line 1564
 BOOL __fastcall SkillsPoisonExplosion(GAME *ptGame, UNIT *hUnit, int nLevel)
 {
 	UNIT *hTarget;

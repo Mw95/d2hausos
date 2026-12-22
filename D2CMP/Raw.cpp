@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2CMP\\SRC\\Raw.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2CMP\\SRC\\Raw.cpp"
 #include "D2Cmp.h"
 #include "D2Cmp.h"
 #include "D2Macros.h"

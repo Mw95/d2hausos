@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\Fog\\Src\\ErrorManager.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\Fog\\Src\\ErrorManager.cpp"
 #include "FogLocal.h"
 #include <imagehlp.h>
 #include <tlhelp32.h>
@@ -64,6 +64,7 @@ static void (__cdecl *sgpfnErrorCallback)(void) = 0;
 static BOOL sgfInError = 0;
 static BOOL sgfIsWindowsNT = 0;
 static BOOL sgfInitialized = 0;
+static int sgnSourceRootLength = 0;
 HMODULE sghImageHlp = 0;
 static LONG sglExceptionDepth = -1;
 static char sgszPatchVersion[MAX_PATH];
@@ -77,6 +78,7 @@ BOOL __fastcall ErrorManagerGetModuleDir(char *pszPath, DWORD dwSize);
 LONG WINAPI ErrorManagerExceptionFilter(EXCEPTION_POINTERS *ptException);
 static void __cdecl ErrorManagerShutdown(void);
 BOOL __fastcall ErrorManagerStopWatchdog(void);
+const char *__fastcall ErrorManagerSkipSourceRoot(const char *pszFile);
 char * __cdecl DataArraysSprintf(char *pszBuffer, const char *pszFormat, ...);
 
 void __fastcall CriticalSectionTimerEnable(BOOL fEnable)
@@ -340,7 +342,7 @@ void __fastcall ErrorManagerLogHeader(void)
 
 	FogErrorManagerLog("------------------------------------------------------");
 	GetLocalTime(&tTime);
-	FogErrorManagerLog("%02d%s%04d  %02d:%02d:%02d", tTime.wDay, sgapszMonths[tTime.wMonth], tTime.wYear, tTime.wHour, tTime.wMinute, tTime.wSecond);
+	FogErrorManagerLog("%04d-%02d-%02d %02d:%02d:%02d", tTime.wYear, tTime.wMonth, tTime.wDay, tTime.wHour, tTime.wMinute, tTime.wSecond);
 	switch (gtErrorManagerSysInfo.dwOsType)
 	{
 	case 1:
@@ -530,7 +532,7 @@ void __fastcall ErrorManagerLogCrashHeader(void *pContext, void (__fastcall *pfn
 	pfnWrite(pContext, szLine);
 	StormSStrPrintf(szLine, sizeof(szLine), "USER NAME:     %s", szUser);
 	pfnWrite(pContext, szLine);
-	StormSStrPrintf(szLine, sizeof(szLine), "TIME:          %02u%s%04u %02u:%02u:%02u.%3d", tTime.wDay, sgapszMonths[tTime.wMonth], tTime.wYear, tTime.wHour, tTime.wMinute, tTime.wSecond, tTime.wMilliseconds);
+	StormSStrPrintf(szLine, sizeof(szLine), "TIME:          %04u-%02u-%02u %02u:%02u:%02u.%03u", tTime.wYear, tTime.wMonth, tTime.wDay, tTime.wHour, tTime.wMinute, tTime.wSecond, tTime.wMilliseconds);
 	pfnWrite(pContext, szLine);
 	StormSStrPrintf(szLine, sizeof(szLine), "");
 	pfnWrite(pContext, szLine);
@@ -726,7 +728,7 @@ void __cdecl ErrorManagerWarn(const char *pszMessage, const char *pszFile, int n
 void __cdecl ErrorManagerReportDeadlock(HANDLE hThread, int nTicks)
 {
 	SafesockCleanup();
-#line 1716
+#line 1724
 	FogErrorManagerReport(10, (const char *)hThread, __LINE__, "Deadlocked in thread %X for %d ticks", hThread, nTicks);
 	ErrorManagerCloseLogs();
 }
@@ -742,7 +744,7 @@ BOOL __fastcall ErrorManagerCheckInError(const char *pszFile, int nLine, const c
 {
 	if (sgfInError)
 	{
-		ErrorManagerLogTo("", "\n***** ENCOUNTERED ERROR DURING ERROR HANDLING!!!\n%s,%d\n%s\n*****", pszFile, nLine, pszFormat);
+		ErrorManagerLogTo("", "\n***** ENCOUNTERED ERROR DURING ERROR HANDLING!!!\n%s,%d\n%s\n*****", ErrorManagerSkipSourceRoot(pszFile), nLine, pszFormat);
 		return TRUE;
 	}
 	return FALSE;
@@ -761,15 +763,15 @@ void __fastcall ErrorManagerShowReport(int nLevel, const char *pszFile, int nLin
 	ErrorManagerLogCrashHeader(NULL, ErrorManagerWriteLine);
 	if (pszFile)
 	{
-		StormSStrPrintf(szText, sizeof(szText), "--------  FILE: %s    LINE: %d  --------\n\n", pszFile, nLine);
+		StormSStrPrintf(szText, sizeof(szText), "--------  FILE: %s    LINE: %d  --------\n\n", ErrorManagerSkipSourceRoot(pszFile), nLine);
 		ErrorManagerLogToPart("", "%s", szText);
 	}
-#line 1802
+#line 1812
 	D2ASSERT(szFormat != NULL);
 	_vsnprintf(szText, sizeof(szText), szFormat, pArgs);
 	szText[sizeof(szText) - 1] = 0;
 	if (pszFile)
-		StormSStrPrintf(szDisplay, sizeof(szDisplay), "%s\nLocation : %s, line #%d\nExpression : %s", sgpszErrorLevels[nLevel], pszFile, nLine, szText);
+		StormSStrPrintf(szDisplay, sizeof(szDisplay), "%s\nLocation : %s, line #%d\nExpression : %s", sgpszErrorLevels[nLevel], ErrorManagerSkipSourceRoot(pszFile), nLine, szText);
 	else
 		strcpy(szDisplay, szText);
 	StormSStrPrintf(szTitle, sizeof(szTitle), "%s Error", sgszAppName);
@@ -778,6 +780,10 @@ void __fastcall ErrorManagerShowReport(int nLevel, const char *pszFile, int nLin
 	ErrorManagerLogTextTo("", "%s", szDisplay);
 	ErrorManagerCloseLogs();
 	MessageBoxA(NULL, szBox, szTitle, MB_ICONEXCLAMATION);
+}
+
+void __stdcall FogNothing10237(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4, DWORD dwArg5, DWORD dwArg6)
+{
 }
 
 void __cdecl ErrorManagerReport(int nLevel, const char *pszFile, int nLine, const char *pszFormat, ...)
@@ -838,4 +844,17 @@ here:
 BOOL __fastcall ErrorManagerIsInError(void)
 {
 	return sgfInError;
+}
+
+extern __inline const char *__fastcall ErrorManagerSkipSourceRoot(const char *pszFile)
+{
+	if (!sgnSourceRootLength)
+	{
+		sgnSourceRootLength = -(int)StormSStrLen("Fog\\Src\\ErrorManager.cpp") + StormSStrLen(D2_THIS_FILE);
+		if (sgnSourceRootLength < 0)
+			sgnSourceRootLength = 0;
+	}
+	if (StormSStrLen(pszFile) > (DWORD)sgnSourceRootLength)
+		return pszFile + sgnSourceRootLength;
+	return pszFile;
 }

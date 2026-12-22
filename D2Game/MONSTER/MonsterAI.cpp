@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\MONSTER\\MonsterAI.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\MONSTER\\MonsterAI.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "MinMax.h"
@@ -125,7 +125,7 @@ extern THREATNODE **MonsterAIThreatListNew(GAME *ptGame); __inline THREATNODE **
 {
 	THREATNODE **pptThreats;
 
-#line 497
+#line 524
 	pptThreats = (THREATNODE **)D2ALLOCPOOL(ptGame->pMemPool, sizeof(THREATNODE *));
 	*pptThreats = NULL;
 	return pptThreats;
@@ -139,10 +139,10 @@ extern void MonsterAIThreatListFree(GAME *ptGame, THREATNODE **pptThreats); __in
 	for (ptNode = *pptThreats; ptNode; ptNode = ptNext)
 	{
 		ptNext = ptNode->ptNext;
-#line 510
+#line 537
 		D2FREEPOOL(ptGame->pMemPool, ptNode);
 	}
-#line 513
+#line 540
 	D2FREEPOOL(ptGame->pMemPool, pptThreats);
 }
 
@@ -150,7 +150,7 @@ static inline THREATNODE *MonsterAIThreatNodeNew(GAME *ptGame, UNIT *hUnit)
 {
 	THREATNODE *ptNode;
 
-#line 574
+#line 601
 	ptNode = (THREATNODE *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(THREATNODE));
 	ptNode->hUnit = hUnit;
 	return ptNode;
@@ -206,7 +206,7 @@ void __fastcall MonsterAIPetInit(GAME *ptGame, UNIT *hPlayer, UNIT *hPet, WORD w
 	hOld = PlayerPetsFind(ptGame, hPlayer, PETTYPE_HIRELING, 1);
 	if (hOld)
 	{
-#line 210
+#line 237
 		SCmdSendHirelingHeld(SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__), 65535, 0);
 		AiSetOwner(ptGame, hOld, (DWORD)-1, 1, 0, 0);
 		PlayerPetsRemove(ptGame, hPlayer, hOld->dwId, 0);
@@ -278,11 +278,11 @@ void __fastcall MonsterAIHirelingLevelUp(GAME *ptGame, UNIT *hPlayer, UNIT *hHir
 	int nSkill;
 	int i;
 
-#line 350
+#line 377
 	D2ASSERT(ptGame);
-#line 351
+#line 378
 	D2ASSERT(hPlayer);
-#line 352
+#line 379
 	D2ASSERT(UnitGetType(hPlayer) == UNIT_PLAYER);
 	if (!hHireling)
 	{
@@ -350,9 +350,9 @@ void __fastcall MonsterAIHirelingLevelUp(GAME *ptGame, UNIT *hPlayer, UNIT *hHir
 		nSkill = ptMercStats->nSkill[i];
 		if (nSkill <= 0)
 			break;
-#line 454
+#line 481
 		D2ASSERT(ptMercStats->nSkill[i] < NUM_SKILLS);
-#line 455
+#line 482
 		D2ASSERT(ptMercStats->bSkillMode[i] < NUM_MONSTERMODES);
 		if (nLevel >= ((SKILLSTXT *)D2CommonDataTblsGetSkill(nSkill))->bReqLevel)
 		{
@@ -417,7 +417,7 @@ void __fastcall MonsterAIRemoveThreat(GAME *ptGame, UNIT *hUnit, THREATNODE **pp
 				*pptThreats = ptNode->ptNext;
 			else
 				ptPrev->ptNext = ptNode->ptNext;
-#line 672
+#line 699
 			D2FREEPOOL(ptGame->pMemPool, ptNode);
 			return;
 		}
@@ -495,7 +495,7 @@ void __fastcall MonsterAIDropThreat(GAME *ptGame, UNIT *hUnit, UNIT *hMonster, T
 			else
 				ptPrev->ptNext = ptNode->ptNext;
 			MonsterAIResetMonsterInteract(hUnit);
-#line 770
+#line 797
 			D2FREEPOOL(ptGame->pMemPool, ptNode);
 			if (!*pptThreats)
 				SUnitProxyRemovePlayerInv(ptGame, hMonster, hUnit);
@@ -508,7 +508,7 @@ void __fastcall MonsterAIDropThreat(GAME *ptGame, UNIT *hUnit, UNIT *hMonster, T
 			else
 				ptPrev->ptNext = ptNode->ptNext;
 			MonsterAIResetMonsterInteract(hUnit);
-#line 805
+#line 832
 			D2FREEPOOL(ptGame->pMemPool, ptNode);
 			return;
 		}
@@ -541,7 +541,7 @@ void __fastcall MonsterAIAddThreat(GAME *ptGame, UNIT *hUnit, UNIT *hMonster, TH
 		if (ptNode->hUnit == hUnit)
 			return;
 	}
-#line 571
+#line 598
 	ptClient = SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__);
 	ptNode = MonsterAIThreatNodeNew(ptGame, hUnit);
 	ptHead = *pptThreats;
@@ -576,16 +576,16 @@ BOOL __fastcall MonsterAISetTargetCmd(UNIT *hMonster, int eTargetCmd, DWORD dwAr
 {
 	MONSTERDATA *ptMonster;
 
-#line 837
+#line 864
 	D2ASSERT(UnitGetType (hMonster) == UNIT_MONSTER);
 	if (!((MONSTATSTXT *)(D2CommonMonsterTblsGetStats(hMonster->dwClassId)))->bSwitch)
 		return FALSE;
-#line 845
+#line 872
 	D2ASSERT(hMonster);
 	ptMonster = ((MONSTERDATA *)(hMonster->uTypeData));
-#line 847
+#line 874
 	D2ASSERT(ptMonster);
-#line 848
+#line 875
 	D2ASSERT(eTargetCmd < NUM_MONSTERTARGETS);
 	ptMonster->eTargetCmd = eTargetCmd;
 	ptMonster->dwTargetCmdArg = dwArg;
@@ -596,10 +596,10 @@ int __fastcall MonsterAIGetTargetCmd(UNIT *hMonster)
 {
 	MONSTERDATA *ptMonster;
 
-#line 865
+#line 892
 	D2ASSERT(hMonster);
 	ptMonster = ((MONSTERDATA *)(hMonster->uTypeData));
-#line 867
+#line 894
 	D2ASSERT(ptMonster);
 	return ptMonster->eTargetCmd;
 }
@@ -608,10 +608,10 @@ DWORD __fastcall MonsterAIGetTargetCmdArg(UNIT *hMonster)
 {
 	MONSTERDATA *ptMonster;
 
-#line 880
+#line 907
 	D2ASSERT(hMonster);
 	ptMonster = ((MONSTERDATA *)(hMonster->uTypeData));
-#line 882
+#line 909
 	D2ASSERT(ptMonster);
 	return ptMonster->dwTargetCmdArg;
 }
@@ -620,12 +620,12 @@ void __fastcall MonsterAIClearTargetCmd(UNIT *hMonster)
 {
 	MONSTERDATA *ptMonster;
 
-#line 891
+#line 918
 	D2ASSERT(UnitGetType (hMonster) == UNIT_MONSTER);
-#line 897
+#line 924
 	D2ASSERT(hMonster);
 	ptMonster = ((MONSTERDATA *)(hMonster->uTypeData));
-#line 899
+#line 926
 	D2ASSERT(ptMonster);
 	ptMonster->eTargetCmd = 0;
 	ptMonster->dwTargetCmdArg = 0;
@@ -636,17 +636,17 @@ BOOL __fastcall MonsterAIThreatTold(UNIT *hMonster, UNIT *hUnit)
 	MONSTERDATA *ptMonster;
 	THREATNODE *ptNode;
 
-#line 916
+#line 943
 	D2ASSERT(hMonster);
 	ptMonster = ((MONSTERDATA *)(hMonster->uTypeData));
-#line 918
+#line 945
 	D2ASSERT(ptMonster);
 	for (ptNode = *ptMonster->pptThreats; ptNode; ptNode = ptNode->ptNext)
 	{
 		if (ptNode->hUnit == hUnit)
 			return ptNode->nState >= 1;
 	}
-#line 939
+#line 966
 	D2WARN("something really weird happened in MonsterRecivedClientAck");
 	return TRUE;
 }
@@ -659,18 +659,18 @@ void __fastcall MonsterAIClearThreats(GAME *ptGame, UNIT *hMonster, PFNTHREATCAL
 	THREATNODE *ptNext;
 
 	ptMonster = ((MONSTERDATA *)(hMonster->uTypeData));
-#line 948
+#line 975
 	D2ASSERT(ptMonster);
 	pptThreats = ptMonster->pptThreats;
 	for (ptNode = *pptThreats; ptNode; ptNode = ptNext)
 	{
 		ptNext = ptNode->ptNext;
-#line 956
+#line 983
 		SCmdSendInteractionStop(SUnitGetClient(ptNode->hUnit, D2_THIS_FILE, __LINE__), 98, 1, hMonster->dwId, 0);
 		SUnitResetInteract(ptNode->hUnit);
 		if (pfnCallback)
 			pfnCallback(ptNode->hUnit);
-#line 963
+#line 990
 		D2FREEPOOL(ptGame->pMemPool, ptNode);
 	}
 	*pptThreats = NULL;

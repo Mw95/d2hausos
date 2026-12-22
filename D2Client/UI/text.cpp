@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\UI\\text.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\UI\\text.cpp"
 #include "D2Client.h"
 #include "DataTbls.h"
 #include "D2Macros.h"

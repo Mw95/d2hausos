@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\Quests\\a5q6.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\Quests\\a5q6.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Clients.h"
@@ -334,6 +334,14 @@ void __fastcall A5Q6Talk(QUEST *pQuest, QUESTPARAM *pqParam)
 	QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, nTable);
 }
 
+#line 402
+void __fastcall A5Q2PlayerLeft(QUEST *pQuest, QUESTPARAM *pqParam)
+{
+	QuestsPlayersRemove(&pQuest->tPlayers, pqParam->hPlayer->dwId);
+	QuestsPlayersRemove(&((A5Q2RECORD *)pQuest->pQuestRecord)->tPlayers, pqParam->hPlayer->dwId);
+}
+
+#line 960
 void __fastcall A5Q6UnitKilled(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A5Q6RECORD *pQuestRecord;

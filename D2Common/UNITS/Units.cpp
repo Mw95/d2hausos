@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\UNITS\\Units.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\UNITS\\Units.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "StormImports.h"
@@ -1081,7 +1081,7 @@ static const UNITMODEANIMTABLES sgtModeAnimTables =
 
 #define sgtPlayerModeAnim	(sgtModeAnimTables.atPlayer)
 
-extern const UNITMODEANIMREC * UnitGetMonsterModeAnim(int nClass, DWORD nMode);   __inline const UNITMODEANIMREC * UnitGetMonsterModeAnim(int nClass, DWORD nMode)
+static __inline const UNITMODEANIMREC * UnitGetMonsterModeAnim(int nClass, DWORD nMode)
 {
 	return nClass < 410 ? &sgtModeAnimTables.atMonster[nMode] : &sgtModeAnimTables.atNewMonster[nMode];
 }

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\a2q1.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\QUESTS\\a2q1.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../ITEMS/Items.h"
@@ -129,6 +129,12 @@ void __fastcall A2Q1PartyCredit(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	QuestsSendPlayerRecord(ptGame, hUnit);
 }
 
+#line 241
+void __fastcall A2Q5UnitAttached(GAME *ptGame  , QUEST *pQuest , UNIT *hUnit  )
+{
+}
+
+#line 132
 void __fastcall A2Q1Init(QUEST *pQuest  )
 {
 	A2Q1RECORD *pRecord;

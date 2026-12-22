@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Multi\\Src\\ChatDlg.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Multi\\Src\\ChatDlg.cpp"
 #include "D2Multi.h"
 
 #line 63
@@ -1194,7 +1194,7 @@ BOOL __stdcall ChatDlgIdle(int nPass)
 	DWORD dwElapsed;
 	DWORD dwToken;
 
-	Unicode awszUnused[128];
+	Unicode awszUnused[256];
 	SetRect(&tRect, 145, 11, 655, 71);
 	if (D2WinMouseInRect(&tRect))
 		D2WinSetCursor(sghCelRotate);
@@ -1527,8 +1527,6 @@ int __fastcall ChatDlgRealmLost(void)
 extern int gnChatDlgSymPad0; extern int gnChatDlgSymPad1; extern int gnChatDlgSymPad2; extern int gnChatDlgSymPad3; extern int gnChatDlgSymPad4; extern int gnChatDlgSymPad5; extern int gnChatDlgSymPad6;
 BOOL __fastcall ChatDlgMain(INIT_PARAMS *ptParams)
 {
-	char szChat[128];
-	char szNames[512];
 	D2WINCONTROL *ptPicture;
 	D2WINCONTROL *ptBanner;
 	D2CHATNAME *ptName;
@@ -1584,6 +1582,7 @@ BOOL __fastcall ChatDlgMain(INIT_PARAMS *ptParams)
 		D2MCPClientD2MCPSetNewsCallback(ChatDlgOnNews);
 		((BOOL (__cdecl *)(void))D2MCPClientToMCPSendNewsRequestRaw)();
 		{
+			char szNames[512];
 			Unicode awszNames[512];
 
 			if (sghNamesBox)
@@ -1623,6 +1622,7 @@ BOOL __fastcall ChatDlgMain(INIT_PARAMS *ptParams)
 		D2WinChildSetEnabled(gahLobby[9], gfOpenBattleNet == FALSE);
 		if (ChatDlgReconnect())
 		{
+			char szChat[256];
 			sprintf(szChat, "%s,%s", ptParams->szRealm, ptParams->szName);
 			gptComInt->pfnEnterChat(ptParams->szName, szChat, 37, (const char *)ptParams->abChannel, ptParams->wCharFlags & 32);
 			dwElapsed = GetTickCount() - dwStart;
@@ -2224,6 +2224,8 @@ static void __fastcall ChatDlgLadderRows(int nStart, int nRows, int nNameSize, B
 	int nColor;
 	int nLast;
 	int i;
+	char szNumber[256];
+	char szName[256];
 
 	if (!sghLadderList)
 		return;
@@ -2232,11 +2234,11 @@ static void __fastcall ChatDlgLadderRows(int nStart, int nRows, int nNameSize, B
 		Unicode awszText[256];
 		Unicode awszFormat[256];
 		Unicode awszName[256];
-		char szName[256];
+		char szPlayer[256];
 
-		GateGetProfileCharName(szName);
+		GateGetProfileCharName(szPlayer);
 		Unicode::win2Unicode(awszFormat, "Player '%s' is not on the ladder.", 256);
-		Unicode::win2Unicode(awszName, szName, 256);
+		Unicode::win2Unicode(awszName, szPlayer, 256);
 		Unicode::sprintf(256, awszText, awszFormat, awszName);
 		ChatDlgOkBox((const WORD *)awszText, NULL);
 		return;
@@ -2255,9 +2257,6 @@ static void __fastcall ChatDlgLadderRows(int nStart, int nRows, int nNameSize, B
 		nLast = sgnLadderMax;
 	for (i = nStart; i < nLast; i++)
 	{
-		char szNumber[128];
-		char szName[128];
-
 		dwPacked = ptRow->dwPacked;
 		nNumber = dwPacked;
 		nClass = dwPacked & 15;
@@ -2279,9 +2278,9 @@ static void __fastcall ChatDlgLadderRows(int nStart, int nRows, int nNameSize, B
 		D2WinTextBoxAddColumnTextUTF(sghLadderList, apszClass[nClass], i, 2);
 		_itoa(nNumber, szNumber, 10);
 		D2WinTextBoxAddColumnTextUTF(sghLadderList, szNumber, i, 3);
-		Unicode awszNumber[128];
+		Unicode awszNumber[256];
 
-		D2LangStrFormatUInt64SuffixRaw((DWORD)awszNumber, ptRow->dwExperienceLo, ptRow->dwExperienceHi, 127);
+		D2LangStrFormatUInt64SuffixRaw((DWORD)awszNumber, ptRow->dwExperienceLo, ptRow->dwExperienceHi, 255);
 		D2WinTextBoxAddColumnTextUnicode(sghLadderList, awszNumber, i, 4);
 		ptRow = (D2CHATLADDERROW *)((BYTE *)ptRow + nNameSize + 12);
 	}

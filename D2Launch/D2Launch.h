@@ -135,8 +135,8 @@ enum D2CHARSELTYPE
 
 struct D2CHARSELENTRY
 {
-	char szName[128];
-	Unicode wszRealm[128];
+	char szName[256];
+	Unicode wszRealm[256];
 	BYTE abGfx[16];
 	BYTE abColors[16];
 	BYTE bClass;

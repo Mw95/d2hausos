@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include "GameImports.h"
 
-#define D2_THIS_FILE	"C:\\Projects\\D2109r-pin\\Diablo2\\Source\\Game\\Main.cpp"
+#define D2_THIS_FILE	"C:\\Src\\Diablo2\\Source\\Game\\Main.cpp"
 #define NUM_MODES		6
 #define MODE_CLIENT		1
 

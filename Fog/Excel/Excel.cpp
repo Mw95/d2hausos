@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\Fog\\Src\\Excel\\Excel.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\Fog\\Src\\Excel\\Excel.cpp"
 #include "../FogLocal.h"
 #include "../FogLocalAsync.h"
 #include "../FogLocalSafesock.h"

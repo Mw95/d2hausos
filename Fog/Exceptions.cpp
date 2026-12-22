@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\Fog\\Src\\Exceptions.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\Fog\\Src\\Exceptions.cpp"
 #include "FogLocal.h"
 #include <imagehlp.h>
 #include <tlhelp32.h>
@@ -65,6 +65,46 @@ static HANDLE sghStackDumpDoneEvent = 0;
 static HANDLE ghThreadToStackWalk = 0;
 static const char sgszUnknown[] = "unknown";
 
+static BOOL sgfNoDebugger = 0;
+static BOOL sgfDebuggerChecked = 0;
+static BOOL sgfDebuggerPresent = 0;
+
+void __fastcall ErrorManagerBreak(void)
+{
+	if (!sgfNoDebugger)
+	{
+		__try
+		{
+			__asm int 3
+		}
+		__except (EXCEPTION_EXECUTE_HANDLER)
+		{
+			sgfNoDebugger = TRUE;
+		}
+	}
+}
+
+BOOL __fastcall ErrorManagerIsDebuggerPresent(void)
+{
+	HMODULE hKernel;
+	BOOL (WINAPI *pfnIsDebuggerPresent)(void);
+
+	if (sgfNoDebugger)
+		return FALSE;
+	if (!sgfDebuggerChecked)
+	{
+		sgfDebuggerChecked = TRUE;
+		hKernel = LoadLibraryA("kernel32.dll");
+		if (hKernel)
+		{
+			pfnIsDebuggerPresent = (BOOL (WINAPI *)(void))GetProcAddress(hKernel, "IsDebuggerPresent");
+			if (pfnIsDebuggerPresent)
+				sgfDebuggerPresent = pfnIsDebuggerPresent();
+		}
+	}
+	return sgfDebuggerPresent;
+}
+
 void __cdecl ErrorManagerSeTranslator(unsigned int nCode, EXCEPTION_POINTERS *ptException)
 {
 	HANDLE hThread;
@@ -88,7 +128,7 @@ DWORD WINAPI ErrorManagerWatchdog(void *pParam)
 	{
 		if (WaitForSingleObject(sghStackDumpEvent, INFINITE) != WAIT_OBJECT_0)
 			break;
-#line 170
+#line 233
 		D2ASSERT(ghThreadToStackWalk != ghStackWalkThread);
 		if (SuspendThread(ghThreadToStackWalk) == (DWORD)-1)
 			ErrorManagerLogTo("", "[StackWalkThread]: SuspendThread() err = %lu", GetLastError());
@@ -244,9 +284,9 @@ void __fastcall ErrorManagerDeadlockDump(HANDLE hThread)
 {
 	ErrorManagerLogTo("", "Dumping stack for thread handle: %08x", hThread);
 	CriticalSectionTimerDump();
-#line 563
+#line 626
 	ErrorManagerReport(1, D2_THIS_FILE, __LINE__, "Deadlock Detected");
-#line 444
+#line 507
 	sDumpStack(hThread);
 	ErrorManagerCloseLogs();
 }
@@ -288,9 +328,9 @@ extern __inline void ErrorManagerFreeModules(ERRORMANAGERMODULE *ptModule)
 	while (ptModule)
 	{
 		ptNext = ptModule->ptNext;
-#line 798
+#line 861
 		ErrorManagerFree(ptModule, D2_THIS_FILE, __LINE__, 0);
-#line 682
+#line 745
 		ptModule = ptNext;
 	}
 }
@@ -438,7 +478,7 @@ static __inline void ErrorManagerAnnotateStack(HANDLE hProcess, CONTEXT *ptConte
 
 			dwAddress = *(DWORD *)&pbStack[nDumped - 4];
 			entry = ErrorManagerFindModule(dwAddress, ptModules);
-#line 1228
+#line 1291
 			D2ASSERT(entry);
 			pszName = sgpfnSymGetSymFromAddr(hProcess, dwAddress, &dwDisplacement, &tSymbol.tSymbol) ? tSymbol.tSymbol.Name : sgszUnknown;
 			if (!_stricmp(pszName, "`string'") && !dwDisplacement)
@@ -736,9 +776,9 @@ static ERRORMANAGERMODULE * __fastcall ErrorManagerListModulesToolhelp(DWORD dwP
 	{
 		do
 		{
-#line 890
+#line 953
 			ptModule = (ERRORMANAGERMODULE *)ErrorManagerAlloc(sizeof(ERRORMANAGERMODULE), D2_THIS_FILE, __LINE__, 0);
-#line 774
+#line 837
 			for (i = 0; i < (int)(sizeof(ERRORMANAGERMODULE) / 4); i++)
 				((DWORD *)ptModule)[i] = 0;
 			strcpy(ptModule->szImagePath, tEntry.szExePath);
@@ -831,9 +871,9 @@ static ERRORMANAGERMODULE * __fastcall ErrorManagerListModulesPsapi(DWORD dwProc
 			ErrorManagerLogTo("", "ERROR: PSAPI GetModuleBaseNameA (%d)", GetLastError());
 			goto Failed;
 		}
-#line 1018
+#line 1081
 		ptModule = (ERRORMANAGERMODULE *)ErrorManagerAlloc(sizeof(ERRORMANAGERMODULE), D2_THIS_FILE, __LINE__, 0);
-#line 902
+#line 965
 		for (k = 0; k < (int)(sizeof(ERRORMANAGERMODULE) / 4); k++)
 			((DWORD *)ptModule)[k] = 0;
 		strcpy(ptModule->szImagePath, szPath);

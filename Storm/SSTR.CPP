@@ -500,45 +500,46 @@ DWORD __stdcall SStrAppend(char *pszDest, const char *pszSource, DWORD dwMaxLeng
 	return dwEnd + nIndex - (DWORD)pszDest;
 }
 
+static int __fastcall SStrFormatV(char *pszDest, DWORD dwMaxLength, const char *pszFormat, va_list pArgs)
+{
+	DWORD dwResult;
+
+	if (dwMaxLength)
+	{
+		if (dwMaxLength != 2147483647)
+		{
+			dwResult = _vsnprintf(pszDest, dwMaxLength, pszFormat, pArgs);
+			if (dwResult >= dwMaxLength)
+			{
+				dwResult = dwMaxLength - 1;
+				pszDest[dwResult] = 0;
+			}
+			return dwResult;
+		}
+		return vsprintf(pszDest, pszFormat, pArgs);
+	}
+	return 0;
+}
+
 int __cdecl SStrPrintf(char *pszDest, DWORD dwMaxLength, const char *pszFormat, ...)
 {
 	va_list pArgs;
-	int nResult;
 
 	VALIDATEBEGIN;
 	VALIDATE(pszDest);
 	VALIDATE(pszFormat);
 	VALIDATEEND;
-	if (!dwMaxLength)
-		return 0;
 	va_start(pArgs, pszFormat);
-	nResult = _vsnprintf(pszDest, dwMaxLength, pszFormat, pArgs);
-	if (nResult < 0)
-	{
-		nResult = dwMaxLength - 1;
-		pszDest[nResult] = 0;
-	}
-	va_end(pArgs);
-	return nResult;
+	return SStrFormatV(pszDest, dwMaxLength, pszFormat, pArgs);
 }
 
 int __cdecl SStrVPrintf(char *pszDest, DWORD dwMaxLength, const char *pszFormat, va_list pArgs)
 {
-	int nResult;
-
 	VALIDATEBEGIN;
 	VALIDATE(pszDest);
 	VALIDATE(pszFormat);
 	VALIDATEEND;
-	if (!dwMaxLength)
-		return 0;
-	nResult = _vsnprintf(pszDest, dwMaxLength, pszFormat, pArgs);
-	if (nResult < 0)
-	{
-		nResult = dwMaxLength - 1;
-		pszDest[nResult] = 0;
-	}
-	return nResult;
+	return SStrFormatV(pszDest, dwMaxLength, pszFormat, pArgs);
 }
 
 DWORD __stdcall SStrToInt(const char *pszString);

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\UI\\SkillDesc.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\UI\\SkillDesc.cpp"
 #include "D2Client.h"
 #include "DataTbls.h"
 #include "D2Macros.h"
@@ -10,7 +10,7 @@ extern int gnUiPanelY;
 typedef int (__fastcall *PFNSKILLDESCTEXT)(WORD *pwszText, int nSkill, const SKILLSTXT *ptSkillTxt, int nLevel, int nCharges);
 typedef void (__fastcall *PFNSKILLDESCDRAW)(DWORD dwSkill, DWORD dwSkillTxt, int nLevel, int nLeft, int nY, int nRight);
 typedef void (__fastcall *PFNSKILLDESCNUMBERS)(DWORD hSkill, const SKILLSTXT *ptSkillTxt, int nLevel, int *pnFirst, DWORD *pdwFirstColor, int *pnSecond, DWORD *pdwSecondColor);
-typedef int SkillDescPad01; typedef int SkillDescPad02; typedef int SkillDescPad03; typedef int SkillDescPad04; typedef int SkillDescPad05; typedef int SkillDescPad06;
+
 struct SKILLDESC
 {
  	PFNSKILLDESCTEXT	pfnWriteLevelText;

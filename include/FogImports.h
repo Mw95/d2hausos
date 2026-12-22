@@ -134,7 +134,7 @@ extern "C" __declspec(dllimport) DWORD gdwBitMasks[];
 	FogOrdinal10102((DWORD)(dwFileName), (DWORD)(dwFileHandleOut))
 #define FogSafesockCloseStormFile(dwArg) FogOrdinal10103((DWORD)(dwArg))
 #define FogSafesockReadStormFile(dwFile, dwBuffer, dwBytes, dwBytesReadOut, dwOverlapped, dwCallback, dwUnused) \
-	FogOrdinal10104((DWORD)(dwFile), (DWORD)(dwBuffer), (DWORD)(dwBytes), (DWORD)(dwBytesReadOut),              \
+	FogOrdinal10104((DWORD)(dwFile), (DWORD)(dwBuffer), (DWORD)(dwBytes), (DWORD)(dwBytesReadOut),    \
 		(DWORD)(dwOverlapped), (DWORD)(dwCallback), (DWORD)(dwUnused))
 #define FogSafesockGetStormFileSize(dwFile, dwFileSizeHighOut) \
 	FogOrdinal10105((DWORD)(dwFile), (DWORD)(dwFileSizeHighOut))

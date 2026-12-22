@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\UNIT\\PlayerList.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\UNIT\\PlayerList.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/SCmd.h"
@@ -107,13 +107,12 @@ void __fastcall PlayerListSetFlag(GAME *ptGame  , UNIT *hPlayer , UNIT *hUnit, D
 	ptList = PlayerListGet(hPlayer, hUnit);
 	if (hPlayer == hUnit)
 		return;
-	if (ptList)
-	{
-		if (bSet)
-			ptList->dwFlags |= dwFlag;
-		else
-			ptList->dwFlags &= ~dwFlag;
-	}
+	if (!ptList)
+		return;
+	if (bSet)
+		ptList->dwFlags |= dwFlag;
+	else
+		ptList->dwFlags &= ~dwFlag;
 	SCmdSendAllRelation(ptGame, hPlayer->dwId, hUnit->dwId, (WORD)ptList->dwFlags);
 }
 
@@ -165,8 +164,9 @@ void __fastcall PlayerListSendState(UNIT *hPlayer  , UNIT *hUnit)
 	ptList = PlayerListGet(hPlayer, hUnit);
 	if (hPlayer->dwId == hUnit->dwId)
 		return;
-#line 265
-	D2ASSERT(ptList);
+	if (!ptList)
+		return;
+#line 267
 	SCmdSendRosterState(SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__), hUnit->dwId, (BYTE)ptList->dwState);
 }
 
@@ -181,7 +181,7 @@ void __fastcall PlayerListSendFlags(GAME *ptGame  , UNIT *hPlayer , UNIT *hUnit)
 
 void __fastcall PlayerListAddPlayer(GAME *ptGame  , UNIT *hPlayer )
 {
-#line 333
+#line 335
 	D2ASSERT(hPlayer);
 	SUnitForEachPlayer(ptGame, PlayerListJoin, hPlayer);
 }

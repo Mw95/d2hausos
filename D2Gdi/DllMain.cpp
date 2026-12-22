@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Gdi\\Src\\DllMain.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Gdi\\Src\\DllMain.cpp"
 #include <windows.h>
 
 extern const char *const gpszModuleName = "D2GDI.DLL";

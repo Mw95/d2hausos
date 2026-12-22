@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\QuestsFX.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\QUESTS\\QuestsFX.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Event.h"
@@ -151,9 +151,4 @@ void __fastcall QuestsFXOnIzualDeath(GAME *ptGame  , UNIT *hUnit)
 void __fastcall FriendlyAffectNear(GAME *ptGame, UNIT *hUnit)
 {
 	QuestsFXAffectNear(ptGame, hUnit, 35, 25, 125, FALSE);
-}
-
-#line 1037
-void __fastcall A5Q5MonsterSpawned(GAME *ptGame, UNIT *hUnit)
-{
 }

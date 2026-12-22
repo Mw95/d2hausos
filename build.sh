@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build the Diablo II 1.09b modules byte-identical to the originals into out/, and check each sha256.
+# Build the Diablo II 1.09d modules byte-identical to the originals into out/, and check each sha256.
 set -e
 cd "$(dirname "$0")"
 T="sh $(pwd)/tools/msvc.sh"
@@ -13,13 +13,13 @@ mkdir -p out/D2Net out/D2Lang out/D2MCPClient out/D2Gdi out/D2DDraw out/D2sound 
 # D2Net.dll
 cd D2Net
 O=../out/D2Net
-export D2_TOOLSET=sp4
+export D2_TOOLSET=sp3r5
 $T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /I../include /Fo$O/ Client.cpp D2Net.cpp Server.cpp STANDIN/Empty01.cpp STANDIN/Empty02.cpp STANDIN/Empty03.cpp STANDIN/Empty04.cpp
 for m in Fog Storm; do
 	$T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null
 done
-PDB="$($T pdbdir)/D2Net.pdb"; rm -f "$PDB" $O/D2Net.dll
-LINK_TIME="2001-08-16 22:53:07" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Projects\\Diablo2\\Release\\D2Net.pdb /BASE:0x6fc00000 /MACHINE:IX86 /DEF:D2Net.def \
+PDB="$($T pdbdir Src/Diablo2)/D2Net.pdb"; rm -f "$PDB" $O/D2Net.dll
+LINK_TIME="2001-11-30 03:32:52" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Src\\Diablo2\\Release\\D2Net.pdb /BASE:0x6fc00000 /MACHINE:IX86 /DEF:D2Net.def \
 	/OUT:$O/D2Net.dll $O/Client.obj $O/D2Net.obj $O/Server.obj $O/Empty01.obj $O/Empty02.obj $O/Empty03.obj $O/Empty04.obj $O/Fog.lib $O/Storm.lib kernel32.lib libcmt.lib wsock32.lib
 cp $O/D2Net.dll ../out/D2Net.dll
 cd ..
@@ -27,7 +27,7 @@ cd ..
 # D2Lang.dll
 cd D2Lang
 O=../out/D2Lang
-export D2_TOOLSET=sp4
+export D2_TOOLSET=sp3r5
 C="$T cl /nologo /c /Gr /Oy /Gy /Gf /MT /W3 /I../include /Fo$O/"
 $C /O2 /Ob2 D2Lang.cpp Memory.cpp STRSUP.CPP TEXTSUP.CPP strtable.cpp
 $C /O2 UNICASE.CPP UNISYS.CPP UNIUTF.CPP
@@ -37,8 +37,8 @@ for m in Fog Storm; do
 done
 rm -f $O/D2Hell.lib
 $T lib /nologo /out:$O/D2Hell.lib $O/Archive.obj >/dev/null
-PDB="$($T pdbdir)/D2Lang.pdb"; rm -f "$PDB" $O/D2Lang.dll
-LINK_TIME="2001-08-16 22:50:06" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Projects\\Diablo2\\Release\\D2Lang.pdb /BASE:0x6fc10000 /MACHINE:IX86 /DEF:D2Lang.def \
+PDB="$($T pdbdir Src/Diablo2)/D2Lang.pdb"; rm -f "$PDB" $O/D2Lang.dll
+LINK_TIME="2001-11-30 03:28:57" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Src\\Diablo2\\Release\\D2Lang.pdb /BASE:0x6fc10000 /MACHINE:IX86 /DEF:D2Lang.def \
 	/OUT:$O/D2Lang.dll $O/D2Lang.obj $O/Memory.obj $O/STRSUP.obj $O/TEXTSUP.obj $O/UNICASE.obj $O/UNISYS.obj \
 	$O/UNIUTF.obj $O/strtable.obj $O/Storm.lib $O/D2Hell.lib $O/Fog.lib advapi32.lib kernel32.lib libcmt.lib
 cp $O/D2Lang.dll ../out/D2Lang.dll
@@ -47,14 +47,14 @@ cd ..
 # D2MCPClient.dll
 cd D2MCPClient
 O=../out/D2MCPClient
-export D2_TOOLSET=sp4
+export D2_TOOLSET=sp3r5
 $T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /FI D2MCPClientLinkNames.h /I. /I../include /Fo$O/ \
 	D2MCPClientMain.cpp D2MCPClientRecv.cpp D2MCPClientConn.cpp McpConnect.cpp ToMCP.cpp
 for m in Fog Storm; do
 	$T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null
 done
-PDB="$($T pdbdir)/D2MCPClient.pdb"; rm -f "$PDB" $O/D2MCPClient.dll
-LINK_TIME="2001-08-16 22:55:49" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Projects\\Diablo2\\Release\\D2MCPClient.pdb /BASE:0x6f9f0000 /MACHINE:IX86 \
+PDB="$($T pdbdir Src/Diablo2)/D2MCPClient.pdb"; rm -f "$PDB" $O/D2MCPClient.dll
+LINK_TIME="2001-11-30 03:37:33" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Src\\Diablo2\\Release\\D2MCPClient.pdb /BASE:0x6f9f0000 /MACHINE:IX86 \
 	/DEF:D2MCPClient.def /MAP:$O/D2MCPClient.map /OUT:$O/D2MCPClient.dll $O/D2MCPClientMain.obj $O/D2MCPClientRecv.obj \
 	$O/D2MCPClientConn.obj $O/McpConnect.obj $O/ToMCP.obj $O/Fog.lib $O/Storm.lib kernel32.lib
 cp $O/D2MCPClient.dll ../out/D2MCPClient.dll
@@ -63,15 +63,15 @@ cd ..
 # D2Gdi.dll
 cd D2Gdi
 O=../out/D2Gdi
-export D2_TOOLSET=sp4
+export D2_TOOLSET=sp3r5
 $T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /FI D2GdiLinkNames.h /I. /I../include /Fo$O/ \
 	D2Gdi.cpp DllMain.cpp Memory.cpp gdiCore.cpp gdiEngine.cpp gdiSmack.cpp gdiSpCel.cpp gdiSprite.cpp
 for m in Storm D2CMP Fog; do
 	$T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null
 done
 python3 lib/mklonglib.py smackw32.dll $O/smackw32.lib $(awk '{print $1":"$2}' lib/smackw32.exports)
-PDB="$($T pdbdir)/D2Gdi.pdb"; rm -f "$PDB" $O/D2Gdi.dll
-LINK_TIME="2001-08-16 23:00:38" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Projects\\Diablo2\\Release\\D2Gdi.pdb /BASE:0x6f830000 /MACHINE:IX86 \
+PDB="$($T pdbdir Src/Diablo2)/D2Gdi.pdb"; rm -f "$PDB" $O/D2Gdi.dll
+LINK_TIME="2001-11-30 03:46:18" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Src\\Diablo2\\Release\\D2Gdi.pdb /BASE:0x6f830000 /MACHINE:IX86 \
 	/DEF:D2Gdi.def /OUT:$O/D2Gdi.dll $O/D2Gdi.obj $O/DllMain.obj $O/Memory.obj $O/gdiCore.obj \
 	$O/gdiEngine.obj $O/gdiSmack.obj $O/gdiSpCel.obj $O/gdiSprite.obj \
 	$O/D2CMP.lib $O/Fog.lib $O/Storm.lib gdi32.lib kernel32.lib libcmt.lib $O/smackw32.lib user32.lib
@@ -81,7 +81,7 @@ cd ..
 # D2DDraw.dll
 cd D2DDraw
 O=../out/D2DDraw
-export D2_TOOLSET=sp4
+export D2_TOOLSET=sp3r5
 $T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /Fo$O/ \
 	D2DDraw.cpp DllMain.cpp ddBink.cpp ddCore.cpp ddDebugFont.cpp ddEngine.cpp ddSmack.cpp ddSpCel.cpp ddSprite.cpp
 for m in Storm D2CMP Fog D2Sound; do
@@ -89,8 +89,8 @@ for m in Storm D2CMP Fog D2Sound; do
 done
 python3 lib/mklonglib.py smackw32.dll $O/smackw32.lib $(awk '{print $1":"$2}' lib/smackw32.exports)
 python3 lib/mklonglib.py --compid 0x420ff binkw32.dll $O/binkw32.lib $(awk '{print $1":"$2}' lib/binkw32.exports)
-PDB="$($T pdbdir)/D2DDraw.pdb"; rm -f "$PDB" $O/D2DDraw.dll
-D2_DXSDK=1 LINK_TIME="2001-08-16 23:00:25" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Projects\\Diablo2\\Release\\D2DDraw.pdb /BASE:0x6f880000 /MACHINE:IX86 \
+PDB="$($T pdbdir Src/Diablo2)/D2DDraw.pdb"; rm -f "$PDB" $O/D2DDraw.dll
+LINK_TIME="2001-11-30 03:45:43" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Src\\Diablo2\\Release\\D2DDraw.pdb /BASE:0x6f880000 /MACHINE:IX86 \
 	/DEF:D2DDraw.def /OUT:$O/D2DDraw.dll $O/D2DDraw.obj $O/DllMain.obj $O/ddBink.obj $O/ddCore.obj \
 	$O/ddDebugFont.obj $O/ddEngine.obj $O/ddSmack.obj $O/ddSpCel.obj $O/ddSprite.obj \
 	$O/D2CMP.lib $O/D2Sound.lib $O/Fog.lib $O/Storm.lib $O/binkw32.lib ddraw.lib gdi32.lib kernel32.lib \
@@ -101,7 +101,7 @@ cd ..
 # D2sound.dll
 cd D2sound
 O=../out/D2sound
-export D2_TOOLSET=sp4
+export D2_TOOLSET=sp3r5
 C="$T cl /nologo /c /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /Fo$O/"
 $C /O2 /Ob2 /FI D2SoundLinkNames.h D2DllName.cpp D2Sound.cpp D2SoundFast.cpp D2SoundSmp.cpp \
 	D2SoundStrm.cpp D2SoundUtil.cpp
@@ -113,8 +113,8 @@ done
 rm -f $O/D2Hell.lib $O/EaxGuid.lib
 $T lib /nologo /out:$O/D2Hell.lib $O/Archive.obj >/dev/null
 $T lib /nologo /out:$O/EaxGuid.lib $O/EaxGuid.obj >/dev/null
-PDB="$($T pdbdir)/D2Sound.pdb"; rm -f "$PDB" $O/D2sound.dll
-D2_DXSDK=1 LINK_TIME="2001-08-16 22:55:53" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Projects\\Diablo2\\Release\\D2Sound.pdb /BASE:0x6f980000 /MACHINE:IX86 \
+PDB="$($T pdbdir Src/Diablo2)/D2Sound.pdb"; rm -f "$PDB" $O/D2sound.dll
+LINK_TIME="2001-11-30 03:37:45" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Src\\Diablo2\\Release\\D2Sound.pdb /BASE:0x6f980000 /MACHINE:IX86 \
 	/DEF:D2Sound.def /OUT:$O/D2sound.dll $O/D2DllName.obj $O/D2Sound.obj $O/D2SoundFast.obj \
 	$O/D2SoundSmp.obj $O/D2SoundStrm.obj $O/D2SoundUtil.obj $O/D2gfx.lib $O/D2Hell.lib $O/Fog.lib \
 	$O/Storm.lib dsound.lib dxguid.lib $O/EaxGuid.lib kernel32.lib libcmt.lib version.lib user32.lib
@@ -124,7 +124,7 @@ cd ..
 # D2Launch.dll
 cd D2Launch
 O=../out/D2Launch
-export D2_TOOLSET=sp4
+export D2_TOOLSET=sp3r5
 C="$T cl /nologo /c /Gr /Oy /Gy /Gf /MT /W3 /FI D2LaunchLinkNames.h /I. /I../include /Fo$O/"
 $C /O2 /Ob2 BNet.cpp BNetBox.cpp CharSel.cpp DllMain.cpp MainMenus.cpp D2LaunchEmpty.cpp D2LaunchEmpty2.cpp SaveLoad.cpp
 for m in Bnclient Storm D2Sound D2gfx D2Lang Fog D2MCPClient D2Net; do
@@ -132,8 +132,8 @@ for m in Bnclient Storm D2Sound D2gfx D2Lang Fog D2MCPClient D2Net; do
 done
 $T cl /nologo /c /Fo$O/D2WinSyms.obj lib/D2WinSyms.c >/dev/null
 $T lib /nologo /def:lib/D2Win.def /machine:ix86 /out:$O/D2Win.lib $O/D2WinSyms.obj >/dev/null
-PDB="$($T pdbdir)/D2Launch.pdb"; rm -f "$PDB" $O/D2Launch.dll
-LINK_TIME="2001-08-16 23:00:59" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Projects\\Diablo2\\Release\\D2Launch.pdb /BASE:0x6fa10000 /MACHINE:IX86 \
+PDB="$($T pdbdir Src/Diablo2)/D2Launch.pdb"; rm -f "$PDB" $O/D2Launch.dll
+LINK_TIME="2001-11-30 03:47:12" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Src\\Diablo2\\Release\\D2Launch.pdb /BASE:0x6fa10000 /MACHINE:IX86 \
 	/DEF:D2Launch.def /MAP:$O/D2Launch.map /OUT:$O/D2Launch.dll $O/BNet.obj $O/BNetBox.obj $O/CharSel.obj $O/D2LaunchEmpty.obj $O/D2LaunchEmpty2.obj $O/DllMain.obj \
 	$O/MainMenus.obj $O/SaveLoad.obj $O/Bnclient.lib $O/D2gfx.lib $O/D2Lang.lib \
 	$O/D2MCPClient.lib $O/D2Net.lib $O/D2Sound.lib $O/D2Win.lib $O/Fog.lib $O/Storm.lib kernel32.lib libcmt.lib user32.lib
@@ -143,14 +143,14 @@ cd ..
 # D2Multi.dll
 cd D2Multi
 O=../out/D2Multi
-export D2_TOOLSET=sp4
+export D2_TOOLSET=sp3r5
 C="$T cl /nologo /c /Gr /Oy /Gy /Gf /MT /W3 /FI D2MultiLinkNames.h /I. /I../include /Fo$O/"
 $C /O2 /Ob2 ChatDlg.cpp ComCallback.cpp D2MultiMisc.cpp Gate.cpp
 for m in Storm D2CMP D2Win D2Lang Fog D2MCPClient D2Sound; do
 	$T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null
 done
-PDB="$($T pdbdir)/D2Multi.pdb"; rm -f "$PDB" $O/D2Multi.dll
-LINK_TIME="2001-08-16 23:01:10" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Projects\\Diablo2\\Release\\D2Multi.pdb /BASE:0x6f9a0000 /MACHINE:IX86 \
+PDB="$($T pdbdir Src/Diablo2)/D2Multi.pdb"; rm -f "$PDB" $O/D2Multi.dll
+LINK_TIME="2001-11-30 03:47:36" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Src\\Diablo2\\Release\\D2Multi.pdb /BASE:0x6f9a0000 /MACHINE:IX86 \
 	/DEF:D2Multi.def /MAP:$O/D2Multi.map /OUT:$O/D2Multi.dll $O/ChatDlg.obj $O/ComCallback.obj $O/D2MultiMisc.obj $O/Gate.obj \
 	$O/D2CMP.lib $O/D2Lang.lib $O/D2MCPClient.lib $O/D2Sound.lib $O/D2Win.lib $O/Fog.lib $O/Storm.lib advapi32.lib kernel32.lib \
 	user32.lib
@@ -160,7 +160,7 @@ cd ..
 # D2Glide.dll
 cd D2Glide
 O=../out/D2Glide
-export D2_TOOLSET=sp4
+export D2_TOOLSET=sp3r5
 $T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /FI D2GlideLinkNames.h /I. /I../include /Fo$O/ \
 	D2Glide.cpp glBink.cpp glBlocks.cpp glCore.cpp glDebugFont.cpp glEngine.cpp glFloor.cpp glFloorCache.cpp \
 	glPerspective.cpp glSmack.cpp glSprite.cpp glSubtileCache.cpp glTextureCache.cpp glVertex.cpp glWall.cpp
@@ -170,23 +170,23 @@ done
 python3 lib/mklonglib.py glide3x.dll $O/glide3x.lib $(awk '{print $1":"$2}' lib/glide3x.exports)
 python3 lib/mklonglib.py smackw32.dll $O/smackw32.lib $(awk '{print $1":"$2}' lib/smackw32.exports)
 python3 lib/mklonglib.py --compid 0x420ff binkw32.dll $O/binkw32.lib $(awk '{print $1":"$2}' lib/binkw32.exports)
-PDB="$($T pdbdir)/D2Glide.pdb"; rm -f "$PDB" $O/D2Glide.dll
-glink() { LINK_TIME="$1" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Projects\\Diablo2\\Release\\D2Glide.pdb /BASE:0x6f810000 /MACHINE:IX86 \
+PDB="$($T pdbdir Src/Diablo2)/D2Glide.pdb"; rm -f "$PDB" $O/D2Glide.dll
+glink() { LINK_TIME="$1" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Src\\Diablo2\\Release\\D2Glide.pdb /BASE:0x6f810000 /MACHINE:IX86 \
 	/DEF:D2Glide.def /OUT:$O/D2Glide.dll $O/D2Glide.obj $O/glBink.obj $O/glBlocks.obj $O/glCore.obj \
 	$O/glDebugFont.obj $O/glEngine.obj $O/glFloor.obj $O/glFloorCache.obj $O/glPerspective.obj $O/glSmack.obj \
 	$O/glSprite.obj $O/glSubtileCache.obj $O/glTextureCache.obj $O/glVertex.obj $O/glWall.obj \
 	$O/D2CMP.lib $O/D2Sound.lib $O/Fog.lib $O/Storm.lib $O/binkw32.lib gdi32.lib $O/glide3x.lib \
 	kernel32.lib libcmt.lib $O/smackw32.lib user32.lib
 }
-glink "2001-08-16 23:00:45"
+glink "2001-11-30 03:46:38"
 cp $O/D2Glide.dll ../out/D2Glide.dll
 cd ..
 
 # D2Direct3D.dll
 cd D2Direct3D
 O=../out/D2Direct3D
-export D2_TOOLSET=sp4
-D2_TOOLSET=sp4c2 $T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /FI D2Direct3DLinkNames.h /I. /I../include /Fo$O/ d3dBlocks.cpp
+export D2_TOOLSET=sp3r5
+$T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /FI D2Direct3DLinkNames.h /I. /I../include /Fo$O/ d3dBlocks.cpp
 $T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /FI D2Direct3DLinkNames.h /I. /I../include /Fo$O/ \
 	D2Direct3D.cpp d3dBink.cpp d3dCore.cpp d3dDebugFont.cpp d3dEngine.cpp d3dFloor.cpp \
 	d3dFloorCache.cpp d3dPerspective.cpp d3dSmack.cpp d3dSprite.cpp d3dSubtileCache.cpp d3dTextureCache.cpp \
@@ -196,8 +196,8 @@ for m in Storm D2CMP Fog D2Sound; do
 done
 python3 lib/mklonglib.py smackw32.dll $O/smackw32.lib $(awk '{print $1":"$2}' lib/smackw32.exports)
 python3 lib/mklonglib.py --compid 0x420ff binkw32.dll $O/binkw32.lib $(awk '{print $1":"$2}' lib/binkw32.exports)
-PDB="$($T pdbdir)/D2Direct3D.pdb"; rm -f "$PDB" $O/D2Direct3D.dll
-D2_DXSDK=1 LINK_TIME="2001-08-16 23:00:32" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Projects\\Diablo2\\Release\\D2Direct3D.pdb /BASE:0x6f840000 /MACHINE:IX86 \
+PDB="$($T pdbdir Src/Diablo2)/D2Direct3D.pdb"; rm -f "$PDB" $O/D2Direct3D.dll
+LINK_TIME="2001-11-30 03:46:01" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Src\\Diablo2\\Release\\D2Direct3D.pdb /BASE:0x6f840000 /MACHINE:IX86 \
 	/DEF:D2Direct3D.def /OUT:$O/D2Direct3D.dll $O/D2Direct3D.obj $O/d3dBink.obj $O/d3dBlocks.obj \
 	$O/d3dCore.obj $O/d3dDebugFont.obj $O/d3dEngine.obj $O/d3dFloor.obj $O/d3dFloorCache.obj \
 	$O/d3dPerspective.obj $O/d3dSmack.obj $O/d3dSprite.obj $O/d3dSubtileCache.obj $O/d3dTextureCache.obj \
@@ -210,7 +210,7 @@ cd ..
 # D2Game.dll
 cd D2Game
 O=../out/D2Game
-export D2_TOOLSET=sp4
+export D2_TOOLSET=sp3r5
 C="$T cl /nologo /c /Ox /Gr /Oy /Gf /MT /W3 /I. /Iinc /Fo$O/"
 $C /Ob2 AI/AiThink.cpp UNIT/SUNITNPC.cpp GAME/DllMain.cpp GAME/Arena.cpp GAME/CCmd.cpp GAME/Clients.cpp GAME/Event.cpp GAME/Level.cpp GAME/SCmd.cpp \
 	GAME/Targets.cpp INVENTORY/InvMode.cpp ITEMS/Items.cpp MISSILES/Missiles.cpp \
@@ -225,7 +225,7 @@ $C /Ob2 AI/AiThink.cpp UNIT/SUNITNPC.cpp GAME/DllMain.cpp GAME/Arena.cpp GAME/CC
 	SKILLS/SkillSor.cpp SKILLS/SkilPal.cpp STANDIN/Empty01.cpp STANDIN/Empty02.cpp \
 	STANDIN/Empty03.cpp STANDIN/Empty04.cpp STANDIN/Empty05.cpp STANDIN/Empty06.cpp STANDIN/Empty07.cpp \
 	STANDIN/Empty08.cpp STANDIN/Empty09.cpp
-D2_TOOLSET=sp4c2 $C /Ob2 SKILLS/Skills.cpp
+$C /Ob2 SKILLS/Skills.cpp
 $C /Ob2 /GX GAME/Game.cpp GAME/GameTable.cpp GAME/Task.cpp
 $C /Ob1 MONSTER/MonsterRegion.cpp MONSTER/MonsterSpawn.cpp
 $C /Ob1 MONSTER/MonsterUnique.cpp
@@ -240,8 +240,8 @@ for m in D2CMP D2Net D2Common D2Lang Fog Storm; do
 	$T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null
 done
 rm -f $O/D2Game.dll
-PDB="$($T pdbdir)/D2Game.pdb"; rm -f "$PDB"
-LINK_TIME="2001-08-16 22:55:31" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Projects\\Diablo2\\Release\\D2Game.pdb /BASE:0x6fc30000 /MACHINE:IX86 \
+PDB="$($T pdbdir Src/Diablo2)/D2Game.pdb"; rm -f "$PDB"
+LINK_TIME="2001-11-30 03:36:56" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Src\\Diablo2\\Release\\D2Game.pdb /BASE:0x6fc30000 /MACHINE:IX86 \
 	/DEF:D2Game.def /OUT:$O/D2Game.dll $O/DllMain.obj $O/Arena.obj $O/CCmd.obj $O/Clients.obj $O/Event.obj \
 	$O/Game.obj $O/GameTable.obj $O/Level.obj $O/SCmd.obj $O/Targets.obj $O/Task.obj $O/InvMode.obj \
 	$O/ItemMode.obj $O/Items.obj $O/ItemsMagic.obj $O/Missiles.obj $O/MissMode.obj $O/Monster.obj $O/MonsterAI.obj \
@@ -262,7 +262,7 @@ cd ..
 # D2Common.dll
 cd D2Common
 O=../out/D2Common
-export D2_TOOLSET=sp4c2
+export D2_TOOLSET=sp3r5
 C="$T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /Fo$O/"
 $C COLLISN/Collisn.cpp COMPOSIT/Composit.cpp DATATBLS/AnimTbls.cpp DATATBLS/Arena.cpp DATATBLS/BeltTbls.cpp \
 	DATATBLS/DataTbls.cpp DATATBLS/FieldTbls.cpp DATATBLS/HoradricCube.cpp DATATBLS/InvTbls.cpp DATATBLS/ItemTbls.cpp DATATBLS/LvlTbls.cpp \
@@ -279,7 +279,7 @@ $C COLLISN/Collisn.cpp COMPOSIT/Composit.cpp DATATBLS/AnimTbls.cpp DATATBLS/Aren
 	STATS/Stats.cpp UNITS/Missile.cpp UNITS/MisStream.cpp UNITS/UnitFinds.cpp UNITS/Units.cpp UNITS/UnitUtil.cpp \
 	TEXT/Text.cpp CHAT/Chat.cpp WAYPOINT/Waypoint.cpp GUILDS/Guilds.cpp SAVELOAD/saveload.cpp STANDIN/Empty01.cpp \
 	STANDIN/Empty02.cpp STANDIN/Empty03.cpp STANDIN/Empty04.cpp STANDIN/Empty05.cpp
-D2_TOOLSET=sp4 $C DRLG/RoomTile.cpp LOGGING/Logging.cpp UNITS/UnitRoom.cpp
+$C DRLG/RoomTile.cpp LOGGING/Logging.cpp UNITS/UnitRoom.cpp
 OBJ="$O/Collisn.obj $O/Composit.obj $O/AnimTbls.obj $O/Arena.obj $O/BeltTbls.obj $O/DataTbls.obj
 	$O/FieldTbls.obj $O/HoradricCube.obj $O/InvTbls.obj $O/ItemTbls.obj $O/LvlTbls.obj $O/MissileTbls.obj $O/MonsterTbls.obj
 	$O/ObjTbls.obj $O/OverlayTbls.obj $O/Sequence.obj $O/TokTbls.obj $O/TransformTbls.obj $O/Activate.obj
@@ -302,8 +302,8 @@ done
 rm -rf $O/ren
 python3 lib/renobj.py lib/selfnames.txt $O/ren $OBJ
 REN=$(for o in $OBJ; do printf '%s/ren/%s ' $O ${o#$O/}; done)
-PDB="$($T pdbdir)/D2Common.pdb"; rm -f "$PDB" $O/D2Common.dll
-LINK_TIME="2001-08-16 22:52:19" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Projects\\Diablo2\\Release\\D2Common.pdb /BASE:0x6fd40000 /MACHINE:IX86 \
+PDB="$($T pdbdir Src/Diablo2)/D2Common.pdb"; rm -f "$PDB" $O/D2Common.dll
+LINK_TIME="2001-11-30 03:32:28" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Src\\Diablo2\\Release\\D2Common.pdb /BASE:0x6fd40000 /MACHINE:IX86 \
 	/DEF:D2Common.def /OUT:$O/D2Common.dll $REN \
 	$O/D2CMP.lib $O/D2Hell.lib $O/D2Lang.lib $O/Fog.lib $O/Storm.lib kernel32.lib user32.lib
 cp $O/D2Common.dll ../out/D2Common.dll
@@ -312,7 +312,7 @@ cd ..
 # Bnclient.dll
 cd Bnclient
 O=../out/Bnclient
-export D2_TOOLSET=sp4
+export D2_TOOLSET=sp3r5
 [ -f "$PROP/Bnclient/rdata/0x1001c000.bin" ] || { echo "build.sh: no $PROP/Bnclient/rdata/0x1001c000.bin (PROP: a copy of d2hausos-assets)" >&2; exit 1; }
 python3 ../tools/bin2inc.py "$PROP/Bnclient/rdata/0x1001c000.bin" i8 $O/BnCDKeyDigits.inc
 C="$T cl /nologo /c /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /I$O /Fo$O/"
@@ -325,8 +325,8 @@ for m in Storm D2Lang Fog; do
 	$T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null
 done
 $T rc /fo $O/Bnclient.res Bnclient.rc >/dev/null
-PDB="$($T pdbdir Projects/D2109r-pin/Diablo2)/Bnclient.pdb"; rm -f "$PDB" $O/Bnclient.dll
-LINK_TIME="2001-08-31 22:24:11" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Projects\\D2109r-pin\\Diablo2\\Release\\Bnclient.pdb /BASE:0x6ff00000 /MACHINE:IX86 \
+PDB="$($T pdbdir Src/Diablo2)/Bnclient.pdb"; rm -f "$PDB" $O/Bnclient.dll
+LINK_TIME="2001-11-30 03:29:21" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Src\\Diablo2\\Release\\Bnclient.pdb /BASE:0x6ff00000 /MACHINE:IX86 \
 	/DEF:Bnclient.def /MAP:$O/Bnclient.map /OUT:$O/Bnclient.dll $O/BnChatName.obj $O/BnConnect.obj $O/BnConnMsg.obj \
 	$O/BnDownload.obj $O/BNetGW.obj $O/BnMessQueue.obj $O/BnCDKey.obj $O/BnRegister.obj $O/BnSend.obj $O/BnAuth.obj \
 	$O/CACHE.obj $O/BnName.obj $O/BnclientMisc.obj $O/grid.obj $O/GridCrypt.obj $O/GridSha.obj \
@@ -337,21 +337,21 @@ cd ..
 # Fog.dll
 cd Fog
 O=../out/Fog
-export D2_TOOLSET=sp4
+export D2_TOOLSET=sp3r5
 C="$T cl /nologo /c /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /Fo$O/"
 $C /O2 /Ob2 String/FogString.cpp BitManip/StringPack.cpp BitManip/StringHash.cpp FogMain.cpp D2QSQueue.cpp Gamma.cpp Excel/Excel.cpp \
 	DataArrays.cpp BitManip/BitManip.cpp FogTime.cpp FogSystem.cpp AsyncData.cpp FogCpu.cpp Expansion.cpp D2QSSocket.cpp \
 	FogTrig.cpp QServer/QServer98.cpp QServer/QServerNT.cpp Huffman.cpp Mem/MemStub.cpp Mem/Performance.cpp FogStubs.cpp SafesockFile.cpp IFF.cpp Safesock.cpp \
 	QServer/QServer.cpp STANDIN/Empty01.cpp
 $C /O2 /Ob1 Mem/mem.cpp ErrorManager.cpp Exceptions.cpp
-$C /O2 /Ob2 /GX LogManager.cpp
+$C /O2 /Ob2 /GX LogManager.cpp FogEvents.cpp
 $T lib /nologo /def:lib/Storm.def /machine:ix86 /out:$O/Storm.lib >/dev/null
-PDB="$($T pdbdir)/Fog.pdb"; rm -f "$PDB" $O/Fog.dll
-LINK_TIME="2001-08-16 22:49:51" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Projects\\Diablo2\\Release\\Fog.pdb /BASE:0x6ff50000 /MACHINE:IX86 \
+PDB="$($T pdbdir Src/Diablo2)/Fog.pdb"; rm -f "$PDB" $O/Fog.dll
+LINK_TIME="2001-11-30 03:28:19" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Src\\Diablo2\\Release\\Fog.pdb /BASE:0x6ff50000 /MACHINE:IX86 \
 	/DEF:Fog.def /OUT:$O/Fog.dll $O/FogMain.obj $O/D2QSQueue.obj $O/D2QSSocket.obj $O/Gamma.obj $O/FogTrig.obj \
 	$O/BitManip.obj $O/StringPack.obj $O/StringHash.obj $O/FogString.obj $O/QServer.obj $O/QServer98.obj \
 	$O/QServerNT.obj $O/MemStub.obj $O/mem.obj $O/Performance.obj $O/FogStubs.obj $O/FogTime.obj $O/FogSystem.obj \
-	$O/Excel.obj $O/AsyncData.obj $O/Huffman.obj $O/FogCpu.obj $O/Expansion.obj $O/DataArrays.obj $O/ErrorManager.obj $O/Exceptions.obj $O/SafesockFile.obj $O/IFF.obj $O/LogManager.obj $O/Safesock.obj $O/Empty01.obj \
+	$O/Excel.obj $O/AsyncData.obj $O/Huffman.obj $O/FogCpu.obj $O/Expansion.obj $O/DataArrays.obj $O/ErrorManager.obj $O/Exceptions.obj $O/SafesockFile.obj $O/FogEvents.obj $O/IFF.obj $O/LogManager.obj $O/Safesock.obj $O/Empty01.obj \
 	$O/Storm.lib advapi32.lib kernel32.lib user32.lib libcmt.lib wsock32.lib
 cp $O/Fog.dll ../out/Fog.dll
 cd ..
@@ -359,11 +359,11 @@ cd ..
 # D2gfx.dll
 cd D2gfx
 O=../out/D2gfx
-export D2_TOOLSET=sp4c2
+export D2_TOOLSET=sp3r5
 C="$T cl /nologo /c /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /Fo$O/"
 $C /O2 /Ob2 CmnInfo.cpp CmnSubtile.cpp D2gfxName.cpp D2gfx.cpp ScaleDraw.cpp ScalePalette.cpp ScaleText.cpp \
 	ScaleZoom.cpp Scale.cpp ScaleCel.cpp ScaleWall.cpp
-D2_TOOLSET=sp4 $C /O2 /Ob2 Window.cpp
+$C /O2 /Ob2 Window.cpp
 $C /O1 /Ob2 /GX D2gfxMisc.cpp
 $C /O1 /Ob2 HellDebug.cpp
 for m in Storm Fog; do
@@ -371,8 +371,8 @@ for m in Storm Fog; do
 done
 rm -f $O/D2Hell.lib
 $T lib /nologo /out:$O/D2Hell.lib $O/HellDebug.obj $O/D2gfxMisc.obj >/dev/null
-PDB="$($T pdbdir)/D2gfx.pdb"; rm -f "$PDB" $O/D2gfx.dll
-LINK_TIME="2001-08-16 22:55:45" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Projects\\Diablo2\\Release\\D2gfx.pdb /BASE:0x6fa70000 /MACHINE:IX86 \
+PDB="$($T pdbdir Src/Diablo2)/D2gfx.pdb"; rm -f "$PDB" $O/D2gfx.dll
+LINK_TIME="2001-11-30 03:37:24" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Src\\Diablo2\\Release\\D2gfx.pdb /BASE:0x6fa70000 /MACHINE:IX86 \
 	/DEF:D2gfx.def /OUT:$O/D2gfx.dll $O/CmnInfo.obj $O/CmnSubtile.obj $O/D2gfxName.obj $O/D2gfx.obj \
 	$O/ScaleDraw.obj $O/ScalePalette.obj $O/ScaleText.obj $O/ScaleZoom.obj $O/Scale.obj $O/ScaleCel.obj \
 	$O/ScaleWall.obj $O/Window.obj $O/D2Hell.lib $O/Fog.lib $O/Storm.lib gdi32.lib kernel32.lib shell32.lib user32.lib
@@ -382,12 +382,12 @@ cd ..
 # D2Win.dll
 cd D2Win
 O=../out/D2Win
-export D2_TOOLSET=sp4
+export D2_TOOLSET=sp3r5
 C="$T cl /nologo /c /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /Fo$O/"
 $C /O2 /Ob2 D2WinProgressBar.cpp D2WRegister.cpp D2WinTimer.cpp D2WinPopup.cpp D2WinSmack.cpp D2WinAccountList.cpp \
 	D2WinImage.cpp D2WinPalette.cpp D2WinScrollbar.cpp D2WinArchive.cpp D2WinButton.cpp D2WinDll.cpp D2WinList.cpp \
 	D2WinTextBox.cpp D2WinFont.cpp D2WinMain.cpp D2WinAnimImage.cpp
-D2_TOOLSET=sp4c2 $C /O2 /Ob2 D2WinEditBox.cpp
+$C /O2 /Ob2 D2WinEditBox.cpp
 $C /O2 /Ob2 D2Comp.cpp
 $C /O1 /Ob2 Archive.cpp HellBits.cpp
 $T cl /nologo /c /Fo$O/D2gfxSyms.obj lib/D2gfxSyms.c >/dev/null
@@ -398,8 +398,8 @@ done
 rm -f $O/ijl11.lib; cp ../toolchain/ijl11/ijl11.lib $O/ijl11.lib
 rm -f $O/D2Hell.lib
 $T lib /nologo /out:$O/D2Hell.lib $O/Archive.obj $O/HellBits.obj >/dev/null
-PDB="$($T pdbdir)/D2Win.pdb"; rm -f "$PDB" $O/D2Win.dll
-LINK_TIME="2001-08-16 22:56:13" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Projects\\Diablo2\\Release\\D2Win.pdb /BASE:0x6f8a0000 /MACHINE:IX86 \
+PDB="$($T pdbdir Src/Diablo2)/D2Win.pdb"; rm -f "$PDB" $O/D2Win.dll
+LINK_TIME="2001-11-30 03:38:26" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Src\\Diablo2\\Release\\D2Win.pdb /BASE:0x6f8a0000 /MACHINE:IX86 \
 	/DEF:D2Win.def /MAP:$O/D2Win.map /OUT:$O/D2Win.dll $O/D2Comp.obj $O/D2WinAccountList.obj $O/D2WinAnimImage.obj \
 	$O/D2WinArchive.obj $O/D2WinButton.obj $O/D2WinDll.obj $O/D2WinEditBox.obj $O/D2WinFont.obj \
 	$O/D2WinImage.obj $O/D2WinList.obj $O/D2WinMain.obj $O/D2WinPalette.obj $O/D2WinPopup.obj \
@@ -412,7 +412,7 @@ cd ..
 # D2CMP.dll
 cd D2CMP
 O=../out/D2CMP
-export D2_TOOLSET=sp4
+export D2_TOOLSET=sp3r5
 [ -f "$PROP/D2CMP/data/0x1002f97c.bin" ] || { echo "build.sh: no $PROP/D2CMP/data/0x1002f97c.bin (PROP: a copy of d2hausos-assets)" >&2; exit 1; }
 python3 ../tools/bin2inc.py "$PROP/D2CMP/data/0x1002f97c.bin" u32 $O/PaletteRamps.inc
 C="$T cl /nologo /c /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /I$O /FID2CMPLinkNames.h /Fo$O/"
@@ -427,8 +427,8 @@ for m in Fog Storm; do
 done
 rm -f $O/D2Hell.lib
 $T lib /nologo /out:$O/D2Hell.lib $O/D2CmpMisc.obj $O/Archive.obj >/dev/null
-PDB="$($T pdbdir)/D2CMP.pdb"; rm -f "$PDB" $O/D2CMP.dll
-LINK_TIME="2001-08-16 22:50:01" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Projects\\Diablo2\\Release\\D2CMP.pdb /BASE:0x6fdf0000 /MACHINE:IX86 \
+PDB="$($T pdbdir Src/Diablo2)/D2CMP.pdb"; rm -f "$PDB" $O/D2CMP.dll
+LINK_TIME="@2001-11-30 03:28:43.60 i0.0037" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Src\\Diablo2\\Release\\D2CMP.pdb /BASE:0x6fdf0000 /MACHINE:IX86 \
 	/DEF:D2CMP.def /OUT:$O/D2CMP.dll $O/CelCmp.obj $O/CelDataHash.obj $O/Codec.obj $O/Count.obj $O/D2CMP.obj \
 	$O/DrwCntxt.obj $O/FastCmp.obj $O/FindTiles.obj $O/GfxHash.obj $O/LRUCache.obj $O/Palette.obj \
 	$O/PalShift.obj $O/Raw.obj $O/SpriteCache.obj $O/SubTile.obj $O/TileCache.obj $O/Tilecmp.obj \
@@ -452,7 +452,7 @@ $C /Ox Crc32.cpp SBLT.CPP SSTR.CPP SEVT.CPP SGDI.CPP SVID.CPP SDRAW.CPP SCODE.CP
 	SMSG.CPP SREG.CPP SRGN.CPP SRTL.CPP STORM.CPP
 $C /Og /Ot /Ob1 /Gs SBMP.CPP SCMD.CPP SCOMP.CPP STRANS.CPP SDLG.CPP
 $C /O2 SBig.cpp
-CL_TIME="2001-07-10 10:56:34" $C /Ox SNET.CPP
+CL_TIME="2001-08-27 13:47:04" $C /Ox SNET.CPP
 python3 lib/arextract.py ../toolchain/vc20/MSVCRT.LIB __fltused $O/dllsupp.obj
 cp ../toolchain/vc20/CHKSTK.OBJ $O/CHKSTK.OBJ
 cp lib/CRTDLL.def $O/CRTDLL.def
@@ -464,7 +464,7 @@ cp Storm.mc $O/mc/Storm.mc
 (cd $O/mc && $T mc Storm.mc >/dev/null)
 $T rc /i $O /i $O/mc /fo $O/Storm.res Storm.rc >/dev/null
 PDB="$($T pdbdir)/Storm.pdb"; rm -f "$PDB" $O/Storm.dll
-LINK_TIME="2001-07-10 17:56:40" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF /OPT:ICF /DEBUG /PDB:C:\\Projects\\Diablo2\\Release\\Storm.pdb /BASE:0x6ffb0000 /MACHINE:IX86 \
+LINK_TIME="2001-08-27 20:47:10" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF /OPT:ICF /DEBUG /PDB:C:\\Projects\\Diablo2\\Release\\Storm.pdb /BASE:0x6ffb0000 /MACHINE:IX86 \
 	/ENTRY:StormDllEntry /NODEFAULTLIB /DEF:Storm.def /OUT:$O/Storm.dll /IMPLIB:$O/Storm.lib $O/Crc32.obj $O/Pch.obj \
 	$O/SBig.obj $O/SBLT.obj $O/SBMP.obj $O/SCMD.obj $O/SCODE.obj $O/SCOMP.obj $O/SDLG.obj $O/SDRAW.obj \
 	$O/SERR.obj $O/SEVT.obj $O/SFILE.obj $O/SGDI.obj $O/SLOG.obj $O/SMEM.obj $O/SMSG.obj $O/SNET.obj \
@@ -481,7 +481,7 @@ export D2_TOOLSET=sp5pp
 LOC=$PROP/D2VidTst/rsrc
 LANGS="1028 1031 1034 1036 1040 1041 1042 1045"
 for l in $LANGS; do
-	[ -f "$LOC/$l/STRING-3.bin" ] || { echo "build.sh: no $LOC/$l/STRING-3.bin (PROP: a copy of d2hausos-assets, branch v1.09b)" >&2; exit 1; }
+	[ -f "$LOC/$l/STRING-3.bin" ] || { echo "build.sh: no $LOC/$l/STRING-3.bin (PROP: a copy of d2hausos-assets, branch v1.09d)" >&2; exit 1; }
 done
 FLAGS="/nologo /c /Gr /Oy /Gy /Gf /MT /GX /W3 /I. /I../include /Fo$O/"
 $T cl $FLAGS /O1 /Ob2 D2Hell/SRC/HellDebug.cpp
@@ -512,20 +512,20 @@ cd ..
 # Game.exe (the program as its linker wrote it: the shipped file is that program wrapped by SecuROM 4.54.00, see README)
 cd Game
 O=../out/Game
-export D2_TOOLSET=sp4
+export D2_TOOLSET=sp3r5
 for i in 101 102; do
 	[ -f "$PROP/Game/rsrc/$i.ico" ] || { echo "build.sh: no $PROP/Game/rsrc/$i.ico (PROP: a copy of d2hausos-assets)" >&2; exit 1; }
 	cp "$PROP/Game/rsrc/$i.ico" $O/Game$i.ico
 done
-[ "$(sha256sum "$PROP/Game/rsrc/103.ico" 2>/dev/null | cut -d' ' -f1)" = 2ab6ef057937188ac210415c6ab467ab122c762310b1c458412abf3a7d0f6879 ] || { echo "build.sh: no 1.07 $PROP/Game/rsrc/103.ico (sha256 2ab6ef05...; PROP: a copy of d2hausos-assets, branch v1.09b)" >&2; exit 1; }
+[ "$(sha256sum "$PROP/Game/rsrc/103.ico" 2>/dev/null | cut -d' ' -f1)" = 2ab6ef057937188ac210415c6ab467ab122c762310b1c458412abf3a7d0f6879 ] || { echo "build.sh: no 1.07 $PROP/Game/rsrc/103.ico (sha256 2ab6ef05...; PROP: a copy of d2hausos-assets, branch v1.09d)" >&2; exit 1; }
 cp "$PROP/Game/rsrc/103.ico" $O/Game103.ico
 $T cl /nologo /c /O2 /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /Fo$O/ GameOptions.cpp GameRunLoop.cpp Main.cpp
 for m in Storm D2Sound D2Win D2gfx Fog D2MCPClient; do
 	$T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null
 done
 $T rc /i $O /fo $O/Game.res Game.rc >/dev/null
-PDB="$($T pdbdir Projects/D2109r-pin/Diablo2)/Game.pdb"; rm -f "$PDB" $O/Game.exe
-LINK_TIME="2001-08-31 22:35:00" $T link /nologo /INCREMENTAL:NO /FIXED:NO /DEBUG /PDB:C:\\Projects\\D2109r-pin\\Diablo2\\Release\\Game.pdb /SUBSYSTEM:WINDOWS /MACHINE:IX86 \
+PDB="$($T pdbdir Src/Diablo2)/Game.pdb"; rm -f "$PDB" $O/Game.exe
+LINK_TIME="2001-11-30 03:47:54" $T link /nologo /INCREMENTAL:NO /FIXED:NO /DEBUG /PDB:C:\\Src\\Diablo2\\Release\\Game.pdb /SUBSYSTEM:WINDOWS /MACHINE:IX86 \
 	/OUT:$O/Game.exe $O/GameOptions.obj $O/GameRunLoop.obj $O/Main.obj $O/Storm.lib $O/D2gfx.lib $O/D2MCPClient.lib \
 	$O/D2Sound.lib $O/D2Win.lib $O/Fog.lib advapi32.lib kernel32.lib libcmt.lib user32.lib $O/Game.res
 cp $O/Game.exe ../out/Game.exe
@@ -535,7 +535,7 @@ cd ..
 cd DiabloII
 O=../out/DiabloII
 export D2_TOOLSET=rtm
-[ "$(sha256sum "$PROP/DiabloII/rsrc/101.ico" 2>/dev/null | cut -d' ' -f1)" = f0fd4d770e00f5d6dc16ab98e2c5c318f91297453027a9e360bd9757884fd972 ] || { echo "build.sh: no 1.07 $PROP/DiabloII/rsrc/101.ico (sha256 f0fd4d77...; PROP: a copy of d2hausos-assets, branch v1.09b)" >&2; exit 1; }
+[ "$(sha256sum "$PROP/DiabloII/rsrc/101.ico" 2>/dev/null | cut -d' ' -f1)" = f0fd4d770e00f5d6dc16ab98e2c5c318f91297453027a9e360bd9757884fd972 ] || { echo "build.sh: no 1.07 $PROP/DiabloII/rsrc/101.ico (sha256 f0fd4d77...; PROP: a copy of d2hausos-assets, branch v1.09d)" >&2; exit 1; }
 cp "$PROP/DiabloII/rsrc/101.ico" $O/DiabloII101.ico
 D2_TOOLSET=sp3c2 $T cl /nologo /c /O2 /Gr /Oy /Gy /Gf /ML /W3 /I. /Fo$O/ DiabloIIMisc.cpp DiabloIIData.cpp
 $T rc /i $O /fo $O/DiabloII.res DiabloII.rc >/dev/null
@@ -549,7 +549,7 @@ cd ..
 # D2Client.dll
 cd D2Client
 O=../out/D2Client
-export D2_TOOLSET=sp4
+export D2_TOOLSET=sp3r5
 [ -f "$PROP/D2Client/rsrc/102.ico" ] || { echo "build.sh: no $PROP/D2Client/rsrc/102.ico (PROP: a copy of d2hausos-assets)" >&2; exit 1; }
 C="$T cl /nologo /c /Gr /Oy /Gy /Gf /MT /GX /W3 /I. /I../include /Fo$O/"
 $C /O2 /Ob2 CORE/ARCHIVE.cpp CORE/Caption.cpp CORE/Lng.cpp CORE/MemoryPartitions.cpp CORE/Video.cpp CORE/WINMAIN.cpp \
@@ -571,7 +571,7 @@ $C /O2 /Ob2 CORE/ARCHIVE.cpp CORE/Caption.cpp CORE/Lng.cpp CORE/MemoryPartitions
 	MISC/MiscSmallNumber.cpp STANDIN/Empty01.cpp STANDIN/Empty02.cpp STANDIN/Empty03.cpp STANDIN/Empty04.cpp \
 	STANDIN/Empty05.cpp STANDIN/Empty06.cpp STANDIN/Empty07.cpp STANDIN/Empty08.cpp STANDIN/Empty09.cpp \
 	STANDIN/Empty10.cpp STANDIN/Empty11.cpp
-D2_TOOLSET=sp4c2 $C /O2 /Ob2 UNIT/CUnit.cpp UNIT/Missile.cpp UI/inv.cpp
+$C /O2 /Ob2 UNIT/CUnit.cpp UNIT/Missile.cpp UI/inv.cpp
 $C /O2 /Ob1 UI/automap.cpp MISC/MiscGuildEmblem.cpp UI/Restart.cpp UI/skillstree.cpp \
 	MISC/MiscCritter.cpp UNIT/Player.cpp
 OBJ="$O/ARCHIVE.obj $O/Caption.obj $O/Lng.obj $O/MemoryPartitions.obj $O/Video.obj $O/WINMAIN.obj
@@ -606,8 +606,8 @@ $T rc /i $O /fo $O/D2Client.res D2Client.rc >/dev/null
 rm -rf $O/ren
 python3 lib/renobj.py lib/objnames.txt $O/ren $OBJ
 REN=$(for o in $OBJ; do printf '%s/ren/%s ' $O ${o#$O/}; done)
-PDB="$($T pdbdir)/D2Client.pdb"; rm -f "$PDB" $O/D2Client.dll
-LINK_TIME="2001-08-16 23:00:06" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Projects\\Diablo2\\Release\\D2Client.pdb /BASE:0x6faa0000 /MACHINE:IX86 \
+PDB="$($T pdbdir Src/Diablo2)/D2Client.pdb"; rm -f "$PDB" $O/D2Client.dll
+LINK_TIME="2001-11-30 03:44:48" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Src\\Diablo2\\Release\\D2Client.pdb /BASE:0x6faa0000 /MACHINE:IX86 \
 	/DEF:D2Client.def /OUT:$O/D2Client.dll $REN \
 	$O/D2CMP.lib $O/D2Common.lib $O/D2Game.lib $O/D2gfx.lib $O/D2Hell.lib $O/D2Lang.lib $O/D2MCPClient.lib \
 	$O/D2Net.lib $O/D2Sound.lib $O/D2Win.lib $O/Fog.lib $O/Storm.lib advapi32.lib imm32.lib \
@@ -616,26 +616,26 @@ cp $O/D2Client.dll ../out/D2Client.dll
 cd ..
 
 sha256sum -c <<EOF
-cec791f710c06182937489d8e143fc2b08c1f051486a2f791c46a1de8aa1f195  out/D2Net.dll
-b5b6ebad9b269d61c84ad941a5228f90f23a56cee743f87e335003b6e2265af0  out/D2Lang.dll
-06f5c67bfc9404f9ec70250ad1e07ab250744ae3ecc78ef60fccdc3741f7a4fe  out/D2MCPClient.dll
-6cb28f6356930ac8a777c4c66869c816a629e68212b8bfcac5032713dfacd448  out/D2Gdi.dll
-3f52f9fd6933e483ea914ffaef41c80bf44dd573b1275eb0adb49b7dd50d31fd  out/D2DDraw.dll
-e1035269090cb875ad0b1dd981a635f9b1c39edce2f08d0b792bebb13f15fa70  out/D2sound.dll
-72747623dffa1133dc15c4e96dd42d8bf7304e2e0997abb68636a35daa7294c7  out/D2Launch.dll
-bf9b2c8ba1e99669b7f15fe3254d08a4acd97ccece2d8034ce0b079f3c7548cc  out/D2Multi.dll
-11edcc24f5369f0c4708971d6208ed905c3ded991d2dca15e665c9b5df15750b  out/D2Glide.dll
-2f69a9e02f4a072c2fc1aad62aab375cffdfbc121d872c899116b71ac0951087  out/D2Direct3D.dll
-1bc4ea529b02fb18a6b165f8d668155865b4f49577a53dae3daceaf34f711eee  out/D2Game.dll
-517e5e64d9f641df2e9112a9ed0a01e868911ff597ce9c02b28808e62c0091e3  out/D2Common.dll
-792ba44c6f1e028ca1f12c6c778bc2103999184597b8fe149d056ebffd682395  out/Bnclient.dll
-6cd7108a415a02bf1f77486669dc3a8002900e5e80559793c187bd1c5c200799  out/Fog.dll
-cde80e558ba5ed7c4e80d424eb1fb7ff9e166a635bf95ce6e38b20ae26bd3d9a  out/D2gfx.dll
-1683753728c7ab5735fbcefdfd5c38705c4995f526d7f57836a1dc937e0f7b8e  out/D2Win.dll
-4c53dd7c7b0bb31fda834bc9a0709ad3446979c92e35cb0cb9c652caa2826cf6  out/D2CMP.dll
-83ec65e93a66ed8f31787d74939d8a38323166081bd3564204b7ab776879f2e2  out/Storm.dll
+aea0ce29c9a54a43c71f858d855828c74a1255268d75512bc7e86cf82ba0199c  out/D2Net.dll
+3d96cb0adcbbb9b2edda3b4dbf54c78e0c41e707081d0386b69a6cdc052c94a3  out/D2Lang.dll
+e2d5551e08077d23bc2962ecd75f3df864bf1c970c5a99d64fac1e04f5505e4e  out/D2MCPClient.dll
+f8a8ed9c10b0a818763786fdabcf6064dfba50a7b3715b6d1eaff955b8e22aeb  out/D2Gdi.dll
+b777ec23a4b93fea3e336bcbabb37e486bd8b346d35ae6135058233cfa0eb616  out/D2DDraw.dll
+ad87c985bb15b57dda8ad7dbb0f6b946ebb9cfcff35c5c136df209d36a8aaa0d  out/D2sound.dll
+645403742ba28a47c0d0e67fed3bcfdf88775fadb1caf76a9381010cfa2cf2fb  out/D2Launch.dll
+1494e99d6cfcc854750a913bd85b8dc94f03352f6bd748634500860676d6e0b6  out/D2Multi.dll
+3b0d7b872431d0d57db07b995148f240dce658e2ee7b39b40c5aba06627e9aca  out/D2Glide.dll
+72095046d2cb830f83810115b13b229e74d345231f6cd34dfc9fdf358977a3fe  out/D2Direct3D.dll
+477c14010cde02a186485b41f91229e5c9231cd49c7f2db92cd226d5f0c173f9  out/D2Game.dll
+cf1d735a2d6f6747f31158967466e4f049c7b00562b5dcede1565421f4940cd8  out/D2Common.dll
+ff7fad1bd69421091f0884b6156a4502c8ec30f3025e64b1403c37155882f705  out/Bnclient.dll
+51b516cb4b6b61df6231de4903b962e3939667c7c9c5abfb07028babcdd4b5fe  out/Fog.dll
+0cc72acdbb00a761d218af072c0cd99afa4ee1d97698238695a0ff02dad50a2d  out/D2gfx.dll
+b558c1b55325c0935e5e7c1203cb588532a938632ad940a939dffcfc51df2c1d  out/D2Win.dll
+e63fe9444866586607a1420c8ed30ab4d73f57743295699a13bb244b6b7853bc  out/D2CMP.dll
+d0bb72206211b0aeb8cef8655081fbcda78925d0e4b19d501e9fecb239233a2a  out/Storm.dll
 bb6b81c02a6438a3c5ecd89fbde5e0e4ab2ae79b2f4ac9a5af60a98e8ed88f5b  out/D2VidTst.exe
-2a0a3c4a01997cbbeab34685d45663947db08bdafbf1d714ec522a26af288461  out/Game.exe
+463f973395faa92a834c4422e8078c215c24771e4c124bc817db7ca73d53f759  out/Game.exe
 147e33cc5d2dd9520d143847b35c1c8410a432c605155e0d9678b5b9450a7938  out/Diablo II.exe
-78dcb842a17b09d798fc41f0d88c9ce335d69c92872fb91996105ade5cabee02  out/D2Client.dll
+c7de352d3857d03f8f8d6a6649254f63c16fd835e84816785af298e56e3f51bf  out/D2Client.dll
 EOF

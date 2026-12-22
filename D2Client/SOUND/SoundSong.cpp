@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\Sound\\SoundSong.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\Sound\\SoundSong.cpp"
 #define D2CRT_INLINE_SQRT
 #include "D2Client.h"
 #include "D2Macros.h"

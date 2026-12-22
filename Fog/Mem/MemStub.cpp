@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\Fog\\Src\\Mem\\MemStub.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\Fog\\Src\\Mem\\MemStub.cpp"
 #include "FogLocal.h"
 #include "Mem/mem.h"
 

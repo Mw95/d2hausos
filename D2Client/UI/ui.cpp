@@ -1,5 +1,5 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\UI\\ui.cpp"
-typedef int UiPad01; typedef int UiPad02; typedef int UiPad03; typedef int UiPad04; typedef int UiPad05; typedef int UiPad06; typedef int UiPad07; typedef int UiPad08; typedef int UiPad09; typedef int UiPad10; typedef int UiPad11; typedef int UiPad12; typedef int UiPad13; typedef int UiPad14; typedef int UiPad15; typedef int UiPad16; typedef int UiPad17; typedef int UiPad18; typedef int UiPad19; typedef int UiPad20; typedef int UiPad21; typedef int UiPad22; typedef int UiPad23; typedef int UiPad24; typedef int UiPad25; typedef int UiPad26; typedef int UiPad27; typedef int UiPad28; typedef int UiPad29; typedef int UiPad30; typedef int UiPad31; typedef int UiPad32; typedef int UiPad33; typedef int UiPad34; typedef int UiPad35; typedef int UiPad36; typedef int UiPad37; typedef int UiPad38; typedef int UiPad39; typedef int UiPad40; typedef int UiPad41; typedef int UiPad42; typedef int UiPad43; typedef int UiPad44; typedef int UiPad45; typedef int UiPad46; typedef int UiPad47; typedef int UiPad48; typedef int UiPad49; typedef int UiPad50; typedef int UiPad51;
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\UI\\ui.cpp"
+
 #include "D2Client.h"
 #define VK_OEM_3 192
 #define WM_MOUSEWHEEL 522

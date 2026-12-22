@@ -43,7 +43,7 @@ EXPORTS
     ?TaskGetWait@@YIHK@Z @10044 NONAME
     ?TaskProcessGame@@YIXKPAUTASK@@@Z @10045 NONAME
     ?GameServerInit@@YAHXZ @10046 NONAME
-    ?GameCreate@@YGHPAD0KKEEEPAG@Z @10047 NONAME
+    ?GameCreate@@YGHPAD00KEEEPAG@Z @10047 NONAME
     ?GuildsReceiveSave@@YGHGKGGGPBE@Z @10048 NONAME
     ?GuildsReceiveRoster@@YGHGKGGGPBE@Z @10049 NONAME
     ?GameListFree@@YAHXZ @10050 NONAME
@@ -56,3 +56,4 @@ EXPORTS
     ?GameGetExpansionCount@@YGHXZ @10057 NONAME
     ?GameGetExpansionClientCount@@YGHXZ @10058 NONAME
     ?PlayerSetPlayersOverride@@YIXH@Z @10059 NONAME
+    ?GameGetInfoByName@@YGHPBDPAUGAMEINFO@@@Z @10060 NONAME

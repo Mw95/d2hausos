@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\SKILLS\\SkillItemEffect.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\SKILLS\\SkillItemEffect.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../UNIT/SUnit.h"
@@ -9,6 +9,7 @@
 #include "SkillNec.h"
 #include "SkilPal.h"
 #include "Skills.h"
+#include "../GAME/Clients.h"
 #include "SkillSor.h"
 
 #define MISSILE_NONE 65535
@@ -100,8 +101,8 @@ BOOL __fastcall SkillsItemEffectRandomSpot(GAME *ptGame, UNIT *hUnit, int nLevel
 	dwMask = D2CommonPathGetCollisionMask(ptPath);
 	for (i = 0; i < TELEPORT_TRIES; i++)
 	{
-		nX = (int)D2CommonUnitGetX(hUnit) + (int)D2CommonSeedRand(&hUnit->tSeed, TELEPORT_RANGE * 2) - TELEPORT_RANGE;
-		nY = (int)D2CommonUnitGetY(hUnit) + (int)D2CommonSeedRand(&hUnit->tSeed, TELEPORT_RANGE * 2) - TELEPORT_RANGE;
+		nX = (int)D2CommonSeedRand(&hUnit->tSeed, TELEPORT_RANGE * 2) + (int)D2CommonUnitGetX(hUnit) - TELEPORT_RANGE;
+		nY = (int)D2CommonSeedRand(&hUnit->tSeed, TELEPORT_RANGE * 2) + (int)D2CommonUnitGetY(hUnit) - TELEPORT_RANGE;
 		if (!D2CommonCollisnTestPattern(hRoom, nX, nY, dwPattern, dwMask))
 			break;
 	}
@@ -157,10 +158,10 @@ void __fastcall SkillsItemEffectDo(UNIT *hUnit, int nSkillId, int nLevel, UNIT *
 	ptSkillData = (SKILLSTXT *)D2CommonDataTblsGetSkill(nSkillId);
 #line 168
 	D2ASSERT(ptSkillData);
-#line 169
-	D2ASSERTMSG(ptSkillData->itemeffect, "Item assigned a skill effect, but the skill should not do effects");
-	if (D2CommonStatsGetState(hUnit, 54))
-		return;
+	if (hUnit->eType == UNIT_PLAYER)
+#line 173
+		ClientGetName(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__));
+	return;
 	ptEffect = NULL;
 	for (i = 0; i < (int)(sizeof(sgtItemEffects) / sizeof(sgtItemEffects[0])); i++)
 	{

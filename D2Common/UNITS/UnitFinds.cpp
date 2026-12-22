@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\UNITS\\UnitFinds.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\UNITS\\UnitFinds.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"

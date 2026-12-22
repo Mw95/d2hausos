@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\Fog\\Src\\FogStubs.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\Fog\\Src\\FogStubs.cpp"
 #include "FogLocal.h"
 
 void __fastcall FogStubUnused(void)

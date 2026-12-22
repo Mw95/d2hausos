@@ -12,6 +12,8 @@ CLIENTNODE178 *__fastcall ClientGetQueueTail(CLIENT *ptClient);
 CLIENTNODE178 *__fastcall ClientGetQueueHead(CLIENT *ptClient);
 void __fastcall ClientGetAccount(CLIENT *ptClient, char *szOut);
 void __fastcall ClientGetTokenResult(CLIENT *ptClient, DWORD *pdwOut);
+void __fastcall ClientGetDatabase(CLIENT *ptClient, DWORD *pdwOut);
+void __fastcall ClientSetDatabase(CLIENT *ptClient, DWORD dwDatabase);
 void __fastcall EventRemoveByType(GAME *ptGame, UNIT *hUnit, int eEventType);
 #ifndef D2_EVENT_CPP
 void __fastcall EventRemove(GAME *ptGame, struct EVENT *ptEvent);

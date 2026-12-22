@@ -5,6 +5,7 @@
 #include "FogImports.h"
 #include "StormImports.h"
 
+extern int PLACEHOLDER_ImportsCounterPad00; extern int PLACEHOLDER_ImportsCounterPad01; extern int PLACEHOLDER_ImportsCounterPad02; extern int PLACEHOLDER_ImportsCounterPad03; extern int PLACEHOLDER_ImportsCounterPad04; extern int PLACEHOLDER_ImportsCounterPad05; extern int PLACEHOLDER_ImportsCounterPad06; extern int PLACEHOLDER_ImportsCounterPad07; extern int PLACEHOLDER_ImportsCounterPad08; extern int PLACEHOLDER_ImportsCounterPad09; extern int PLACEHOLDER_ImportsCounterPad10; extern int PLACEHOLDER_ImportsCounterPad11;
 extern "C" DWORD __fastcall FogOrdinal10116(DWORD, DWORD);
 extern "C" DWORD __cdecl FogOrdinal10117(...);
 extern "C" __declspec(dllimport) DWORD gdwInvBitMasks[];

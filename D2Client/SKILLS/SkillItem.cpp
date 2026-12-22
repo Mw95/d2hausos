@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\SKILLS\\SkillItem.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\SKILLS\\SkillItem.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 #include "DataTbls.h"

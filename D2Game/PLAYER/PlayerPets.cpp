@@ -1,5 +1,5 @@
 #include "../D2game.h"
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\PLAYER\\PlayerPets.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\PLAYER\\PlayerPets.cpp"
 #include "D2Macros.h"
 #include "../GAME/Event.h"
 #include "../GAME/SCmd.h"
@@ -883,7 +883,7 @@ void __fastcall PlayerPetsWarp(GAME *ptGame, UNIT *hPlayer, int nX, int nY)
 	}
 }
 
-extern void PlayerPetsRemoveDead(GAME *ptGame, UNIT *hPlayer, PLAYERPETS *ptPets); __inline void PlayerPetsRemoveDead(GAME *ptGame, UNIT *hPlayer, PLAYERPETS *ptPets)
+static __inline void PlayerPetsRemoveDead(GAME *ptGame, UNIT *hPlayer, PLAYERPETS *ptPets)
 {
 	PETSET *ptSet;
 	PETNODE *ptNode;

@@ -1,5 +1,5 @@
 #include "../D2game.h"
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\GAME\\Event.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\GAME\\Event.cpp"
 #include "D2Macros.h"
 #include <stdio.h>
 #define D2_EVENT_CPP
@@ -134,7 +134,7 @@ CLIENTNODE178 * __fastcall ClientGetQueueHead(CLIENT *ptClient)
 
 void __fastcall ClientGetAccount(CLIENT *ptClient, char *szOut)
 {
-	StormSStrCopy(szOut, ptClient->szAccount, 16);
+	StormSStrCopy(szOut, ptClient->szAccount, 50);
 }
 
 void __fastcall ClientGetTokenResult(CLIENT *ptClient, DWORD *pdwOut)
@@ -142,11 +142,21 @@ void __fastcall ClientGetTokenResult(CLIENT *ptClient, DWORD *pdwOut)
 	*pdwOut = ptClient->dwTokenResult;
 }
 
+void __fastcall ClientGetDatabase(CLIENT *ptClient, DWORD *pdwOut)
+{
+	*pdwOut = ptClient->dwDatabase;
+}
+
+void __fastcall ClientSetDatabase(CLIENT *ptClient, DWORD dwDatabase)
+{
+	ptClient->dwDatabase = dwDatabase;
+}
+
 CLIENTSENTSTATS * __fastcall ClientGetSentStats(CLIENT *hClient)
 {
 #undef D2_THIS_FILE
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\GAME\\Clients.cpp"
-#line 2538
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\GAME\\Clients.cpp"
+#line 2565
 	D2ASSERT(hClient);
 	return &hClient->tSent;
 }
@@ -156,11 +166,11 @@ void __fastcall ClientMarkLongMove(GAME *ptGame, UNIT *hUnit)
 	CLIENT *ptClient;
 	int i;
 
-#line 2549
+#line 2576
 	D2ASSERT(UnitGetType (hUnit) == UNIT_PLAYER);
-#line 2551
+#line 2578
 	ptClient = SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__);
-#line 2552
+#line 2579
 	D2ASSERT(ptClient);
 	for (i = 0; i < 5; i++)
 	{
@@ -177,11 +187,11 @@ BOOL __fastcall ClientLongMovesFull(GAME *ptGame, UNIT *hUnit)
 	CLIENT *ptClient;
 	int i;
 
-#line 2567
+#line 2594
 	D2ASSERT(UnitGetType (hUnit) == UNIT_PLAYER);
-#line 2569
+#line 2596
 	ptClient = SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__);
-#line 2570
+#line 2597
 	D2ASSERT(ptClient);
 	for (i = 0; i < 5; i++)
 	{
@@ -191,7 +201,7 @@ BOOL __fastcall ClientLongMovesFull(GAME *ptGame, UNIT *hUnit)
 	return TRUE;
 }
 #undef D2_THIS_FILE
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\GAME\\Event.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\GAME\\Event.cpp"
 
 static inline void EventHeaderInit(EVENTHEADER *ptHeaderNew  )
 {

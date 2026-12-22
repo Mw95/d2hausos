@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\ITEMS\\Items.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\ITEMS\\Items.cpp"
 #include <string.h>
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -1198,7 +1198,7 @@ static inline void ITEMSInitArmorClass(UNIT *hItem)
 	D2ASSERT(ptItemStats);
 	nMinAC = ptItemStats->minac;
 	nMaxAC = ptItemStats->maxac;
-	nACValue = ITEMSRandom(&hItem->tSeed, nMaxAC - nMinAC) + nMinAC;
+	nACValue = ITEMSRandom(&hItem->tSeed, nMaxAC - nMinAC + 1) + nMinAC;
 #line 393
 	D2ASSERT(nACValue <= nMaxAC);
 	D2CommonStatsUnitSetValue(hItem, 31, nACValue);
@@ -2443,7 +2443,7 @@ static inline DWORD ITEMSRollTreasureQuality(GAME *ptGame, UNIT *hUnit, UNIT *hK
 	D2ASSERT(ptRatio);
 	nLevel -= ptItemStats->level;
 	nFind = ITEMSGetFindStat(hKiller, 80);
-	if (nFind >= -100)
+	if (nFind > -100)
 	{
 		if (nFind)
 			fFind = TRUE;

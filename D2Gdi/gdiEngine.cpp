@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Gdi\\Src\\gdiEngine.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Gdi\\Src\\gdiEngine.cpp"
 #include "gdiCore.h"
 #include <stdarg.h>
 #include "D2Macros.h"

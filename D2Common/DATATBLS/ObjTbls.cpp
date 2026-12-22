@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DATATBLS\\ObjTbls.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DATATBLS\\ObjTbls.cpp"
 #include "../D2Common.h"
 #include "D2Common.imports.h"
 #include "D2Macros.h"

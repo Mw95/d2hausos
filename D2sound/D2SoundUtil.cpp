@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Sound\\Src\\D2SoundUtil.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Sound\\Src\\D2SoundUtil.cpp"
 #include <math.h>
 #include <stdlib.h>
 #include "D2Sound.h"

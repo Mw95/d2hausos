@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include "../D2game.h"
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\UNIT\\SUnit.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\UNIT\\SUnit.cpp"
 #include "D2Macros.h"
 #include "../GAME/Arena.h"
 #include "../GAME/Clients.h"
@@ -76,7 +76,7 @@ BOOL __fastcall QuestsWarpBlocked(GAME *ptGame, UNIT *hPlayer, DWORD dwFromLevel
 static DWORD sgdwSeedSalt = GetTickCount();
 
 static const int scpnTypeOffsetTable[NUM_UNITTYPE] =
-	{ 784, 1296, 1808, 2832, 2320, -1 };
+	{ 816, 1328, 1840, 2864, 2352, -1 };
 
 extern UNIT **SUnitGetListHead(GAME *ptGame, int eTOU, DWORD dwId);
 extern void SUnitListInsert(GAME *ptGame, UNIT *ptUnit);

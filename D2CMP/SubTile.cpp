@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2CMP\\SRC\\SubTile.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2CMP\\SRC\\SubTile.cpp"
 #include "D2Cmp.h"
 #include "D2Macros.h"
 #line 12

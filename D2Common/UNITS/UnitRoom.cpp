@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\UNITS\\UnitRoom.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\UNITS\\UnitRoom.cpp"
 #define D2_FOG_ASSERT_PROTOTYPE
 #include "../D2Common.h"
 #include "../D2CommonImports.h"

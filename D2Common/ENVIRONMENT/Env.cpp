@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\ENVIRONMENT\\Env.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\ENVIRONMENT\\Env.cpp"
 #include "../D2Common.h"
 #include "D2Common.imports.h"
 #include <math.h>

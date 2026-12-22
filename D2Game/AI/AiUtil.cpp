@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\Ai\\AiUtil.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\Ai\\AiUtil.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Clients.h"
@@ -125,14 +125,19 @@ int __fastcall AiThinkEdgeDistance(UNIT *hUnit, int nX, int nY)
 }
 int __fastcall AiThinkPointDistance(UNIT *hUnit, int nX, int nY)
 {
-	void *ptPath = hUnit->ptPath;
+	void *hPath;
 	int nDx;
 	int nDy;
 
-	nDx = (int)D2CommonPathGetGameX(ptPath) - nX;
+#line 73
+	D2ASSERT(hUnit);
+	hPath = hUnit->ptPath;
+#line 77
+	D2ASSERT(hPath);
+	nDx = (int)D2CommonPathGetGameX(hPath) - nX;
 	if (nDx < 0)
 		nDx = -nDx;
-	nDy = (int)D2CommonPathGetGameY(ptPath) - nY;
+	nDy = (int)D2CommonPathGetGameY(hPath) - nY;
 	if (nDy < 0)
 		nDy = -nDy;
 	return AiUtilHalfSpan(nDx, nDy);
@@ -533,7 +538,7 @@ __inline UNIT * AiFindInRooms(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg, PFN
 	UNIT *hFound;
 	GAMEROOM *hRoom;
 
-#line 731
+#line 734
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnFind), "pfnFind");
 	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
 	if (!hRoom)
@@ -563,10 +568,10 @@ __inline UNIT * AiFindPlayersInView(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pAr
 	UNIT *hFound;
 	GAMEROOM *hRoom;
 
-#line 761
+#line 764
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnFind), "pfnFind");
 	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
-#line 766
+#line 769
 	D2ASSERT(hRoom);
 	D2CommonDungeonRoomGetNear(hRoom, &pptRooms, &dwRooms);
 	for (i = 0; i < dwRooms; i++)
@@ -598,14 +603,14 @@ extern UNIT * AiFindInViewedRooms(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg,
 	UNIT *hFound;
 	GAMEROOM *hRoom;
 
-#line 801
+#line 804
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnFind), "pfnFind");
 	if (hUnit->eType != UNIT_MONSTER && hUnit->eType != UNIT_PLAYER)
 		return NULL;
 	if (SUnitIsDead(hUnit))
 		return NULL;
 	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
-#line 810
+#line 813
 	D2ASSERT(hRoom);
 	D2CommonDungeonRoomGetNear(hRoom, &pptRooms, &dwRooms);
 	for (i = 0; i < dwRooms; pptRooms++, i++)
@@ -628,7 +633,7 @@ extern UNIT * AiFindMinions(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg, PFNAI
 	UNIT *hOwner;
 	UNIT *hFound;
 
-#line 862
+#line 865
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnFind), "pfnFind");
 	hOwner = AiGetOwner(hUnit);
 	if (!hOwner || hOwner->eType != UNIT_MONSTER)
@@ -649,7 +654,7 @@ UNIT * __fastcall AiFind(GAME *ptGame, UNIT *hUnit, AIFINDRECORD *pArg, PFNAIFIN
 	if (nKind != 1 && nKind != 10 && nKind != 2)
 		pfnFind = sgatAiFindKinds[nKind].pfnFind;
 	nSearch = sgatAiFindKinds[nKind].nSearch;
-#line 946
+#line 949
 	D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnFind), "pfnFind");
 	if (nSearch == 1)
 		return AiFindPlayersInView(ptGame, hUnit, pArg, pfnFind);
@@ -747,7 +752,7 @@ UNIT * __fastcall AiFindTarget(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, int *
 				if (ptTargetNode)
 				{
 					hTarget = ptTargetNode->hUnit;
-#line 1032
+#line 1035
 					D2ASSERT(UnitGetType (ptTargetNode->hUnit) == UNIT_PLAYER);
 					if (bAct == hTarget->bAct && D2CommonUnitGetPathRoom(hTarget) && !D2CommonDungeonRoomIsTown(D2CommonUnitGetPathRoom(hTarget)))
 					{
@@ -1038,15 +1043,15 @@ UNIT * __fastcall AiFindTargetInSight(GAME *ptGame, UNIT *hUnit, int *pnDist, DW
 	return hBest;
 }
 
-#line 1330
-__inline BOOL __fastcall AiRecordTestFlags(AIRECORDHEAD *ptRecord, WORD wMask)
+#line 1333
+BOOL __fastcall AiRecordTestFlags(AIRECORDHEAD *ptRecord, WORD wMask)
 {
 	if ((WORD)(ptRecord->wFlags & wMask))
 		return TRUE;
 	return FALSE;
 }
 
-#line 1330
+#line 1333
 void __fastcall AiSetMonTeleportFlag(UNIT *hUnit, BOOL bSet)
 {
 	AIGENERAL *ptAi;

@@ -1,9 +1,9 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\ITEMS\\ItemMods.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\ITEMS\\ItemMods.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
 #include "../DATATBLS/DataTbls.h"
-
+typedef int ItemModsPad01; typedef int ItemModsPad02; typedef int ItemModsPad03; typedef int ItemModsPad04; typedef int ItemModsPad05; typedef int ItemModsPad06; typedef int ItemModsPad07; typedef int ItemModsPad08; typedef int ItemModsPad09; typedef int ItemModsPad10; typedef int ItemModsPad11; typedef int ItemModsPad12; typedef int ItemModsPad13; typedef int ItemModsPad14; typedef int ItemModsPad15; typedef int ItemModsPad16; typedef int ItemModsPad17; typedef int ItemModsPad18; typedef int ItemModsPad19; typedef int ItemModsPad20; typedef int ItemModsPad21;
 typedef int (__fastcall *PFNITEMMOD)(int eMods, HUNIT hOwner, HUNIT hItem, void *pMods, int nIndex, DWORD nType, int nStatId, BOOL fRemove, DWORD nState, DWORD nFlag, HUNIT hParent);
 
 struct ITEMMODCALL
@@ -929,7 +929,7 @@ static int __fastcall ITEMSModsApplyByTime(int eMods, HUNIT hOwner, HUNIT hItem,
 	return 1;
 }
 
-extern void ITEMSModsAddPoisonCount(PTSTATLIST hStatsList, int nStatId);   __inline void ITEMSModsAddPoisonCount(PTSTATLIST hStatsList, int nStatId)
+static __inline void ITEMSModsAddPoisonCount(PTSTATLIST hStatsList, int nStatId)
 {
 	if (nStatId == 57)
 		D2CommonStatsListAddValue(hStatsList, 326, 1);
@@ -1157,13 +1157,12 @@ static void __fastcall ITEMSModsApplyProperty(int eMods, HUNIT hOwner, HUNIT hIt
 {
 #line 1785
 	D2ASSERT(ptProperty);
-	if (ptProperty->nModOffset != -1)
+	if (ptProperty->nModOffset >= 0 && ptProperty->nModOffset < 244)
 	{
-#line 1787
-		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgtItemModCall[ptProperty->nModOffset].pfnFunction), "sgtItemModCall[ptProperty->nModOffset].pfnFunction");
 #line 1788
-		D2ASSERT(ptProperty->nModOffset < sgnNumItemMods && ptProperty->nModOffset >= 0);
-		sgtItemModCall[ptProperty->nModOffset].pfnFunction(eMods, hOwner, hItem, pMods, nIndex, nType, sgtItemModCall[ptProperty->nModOffset].nStatId, fRemove, nState, nFlag, hParent);
+		D2ASSERT(ptProperty->nModOffset < sgnNumItemMods);
+		if (sgtItemModCall[ptProperty->nModOffset].pfnFunction)
+			sgtItemModCall[ptProperty->nModOffset].pfnFunction(eMods, hOwner, hItem, pMods, nIndex, nType, sgtItemModCall[ptProperty->nModOffset].nStatId, fRemove, nState, nFlag, hParent);
 	}
 }
 
@@ -1178,7 +1177,7 @@ void __stdcall ITEMSModsApply(int eMods, HUNIT hParent, HUNIT hItem, void *pMods
 	PTITEMMODTXT ptProperty;
 	PTSETITEMINFO ptSetItemInfo;
 
-#line 1798
+#line 1799
 	D2ASSERT(pMods);
 	nMods = 0;
 	switch (eMods)
@@ -1201,7 +1200,7 @@ void __stdcall ITEMSModsApply(int eMods, HUNIT hParent, HUNIT hItem, void *pMods
 		else
 			nMods = nFirst + 7;
 		ptSetItemInfo = ITEMSGetSetItemInfo(hItem);
-#line 1861
+#line 1862
 		D2ASSERT(ptSetItemInfo);
 		for (i = nFirst; i < nMods; i++)
 		{
@@ -1221,7 +1220,7 @@ void __stdcall ITEMSModsApply(int eMods, HUNIT hParent, HUNIT hItem, void *pMods
 
 void __stdcall ITEMSModsCalcEtherealMods(HUNIT hItem)
 {
-#line 1905
+#line 1906
 	D2ASSERT(hItem);
 	D2CommonITEMSDataSetFlags(hItem, 4194304, TRUE);
 	if (ITEMSIsA(hItem, 45))
@@ -1276,7 +1275,7 @@ void __fastcall ITEMSModsApplySetBonuses(HUNIT hOwner, HUNIT hItem, DWORD nUnitS
 	int nBonuses;
 	int i;
 
-#line 2007
+#line 2008
 	D2ASSERT(nUnitState != UNIT_STATE_NONE);
 	ptSetMods = (PTSETITEMSTXT)D2CommonItemTblsGetSetItem(D2CommonITEMSDataGetUniqueOrSetRow(hItem));
 	if (ptSetMods == NULL)
@@ -1309,9 +1308,9 @@ void __stdcall ITEMSModsApplySetProperties(HUNIT hOwner, HUNIT hItem, PTSETITEMS
 
 int __stdcall ITEMSModsGetStatId(int nOffset)
 {
-#line 2070
-	D2ASSERT(nOffset < sgnNumItemMods);
 #line 2071
+	D2ASSERT(nOffset < sgnNumItemMods);
+#line 2072
 	D2ASSERT(nOffset != -1);
 	return sgtItemModCall[nOffset].nStatId;
 }
@@ -1401,9 +1400,9 @@ BOOL __stdcall ITEMSModsTestQualityFits(DWORD dwItem, PTITEMMODSREC3 ptRec)
 	atTable[7].bFlag = ptRec->ab[8]; atTable[7].dwId = 16;
 	atTable[8].bFlag = ptRec->ab[9]; atTable[8].dwId = 19;
 
-#line 2019
+#line 2020
 	dwId = D2CommonITEMSGetType(dwItem);
-#line 2065
+#line 2066
 	if (ptRec->ab[1] != 0 && ITEMSIsA((HUNIT)dwItem, 45) && dwId != 26 && dwId != 27 && dwId != 35 && dwId != 24 && dwId != 25)
 		return TRUE;
 	if (ptRec->ab[0] != 0 && ITEMSIsA((HUNIT)dwItem, 50) && dwId != 2 && dwId != 15 && dwId != 16 && dwId != 19)

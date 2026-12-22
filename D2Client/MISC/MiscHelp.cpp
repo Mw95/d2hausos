@@ -8,6 +8,7 @@ static BOOL sgfHelpClose = 0;
 static BOOL sgfHelpMenuWasOpen = 0;
 static BOOL sgfHelpHintHeld = 0;
 static BOOL sgfHelpHintOff = 0;
+static DWORD sgdwHelpMenuSeen = (DWORD)-1;
 void __stdcall HelpOnLButtonDown(_PARAMS *ptMsg);
 void __stdcall HelpOnLButtonUp(_PARAMS *ptMsg);
 void __stdcall HelpOnKeyClose(_PARAMS *ptMsg);
@@ -456,7 +457,6 @@ void __fastcall HelpCloseMenu(void)
 
 void __fastcall HelpDrawHint(void)
 {
-	DWORD dwHelp;
 	D2CELCONTEXT tCelContext;
 	int nWidth;
 	int i;
@@ -467,39 +467,44 @@ void __fastcall HelpDrawHint(void)
 		return;
 	}
 	sgfHelpHintOff = FALSE;
-	if (StormSRegLoadValue("Diablo II", "Help Menu", 1, &dwHelp) && dwHelp)
+	if (sgdwHelpMenuSeen == (DWORD)-1)
 	{
+		sgdwHelpMenuSeen = 0;
+		StormSRegLoadValue("Diablo II", "Help Menu", 1, &sgdwHelpMenuSeen);
+	}
+	if (!sgdwHelpMenuSeen)
+	{
+		for (i = 0; i < 18; i++)
+			((DWORD *)&tCelContext)[i] = 0;
+		Unicode wszText[200];
+		Unicode wszKey[30];
+		Unicode::strcpy(wszText, (const WORD *)D2LangStrGetStringByIndex(4177));
+		if (UICmdTblFindKey(6, 1) != 65535)
+		{
+			for (i = 0; i < 15; i++)
+				((DWORD *)wszKey)[i] = 0;
+			D2LangUnicodesprintf(30, wszKey, (const WORD *)D2LangStrGetStringByIndex(4178), UICmdTblFormatKeyShortName(6, 1));
+			Unicode::strcat(wszText, wszKey);
+		}
+		if (UICmdTblFindKey(6, 0) != 65535)
+		{
+			for (i = 0; i < 15; i++)
+				((DWORD *)wszKey)[i] = 0;
+			D2LangUnicodesprintf(30, wszKey, (const WORD *)D2LangStrGetStringByIndex(4178), UICmdTblFormatKeyShortName(6, 0));
+			Unicode::strcat(wszText, wszKey);
+		}
+		nWidth = D2WinFontGetTextWidth(wszText);
+		D2WinFontDrawText(wszText, gnScreenWidth - 58 - nWidth / 2, gnScreenHeight - 197, 0, 0);
+		tCelContext.dwDirection = 0;
+		tCelContext.hCelFile = sghLevelSocket;
+		tCelContext.dwFrame = 0;
+		D2gfxScaleDrawCel(&tCelContext, gnScreenWidth - 75, gnScreenHeight - 160, -1, 5, 0);
+		tCelContext.hCelFile = sghLevelButton;
+		tCelContext.dwFrame = sgfHelpHintHeld != 0;
+		D2gfxScaleDrawCel(&tCelContext, gnScreenWidth - 72, gnScreenHeight - 164, -1, 5, 0);
+	}
+	else
 		UIChangeState(34, 1, 0);
-		return;
-	}
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
-	Unicode wszText[200];
-	Unicode wszKey[30];
-	Unicode::strcpy(wszText, (const WORD *)D2LangStrGetStringByIndex(4177));
-	if (UICmdTblFindKey(6, 1) != 65535)
-	{
-		for (i = 0; i < 15; i++)
-			((DWORD *)wszKey)[i] = 0;
-		D2LangUnicodesprintf(30, wszKey, (const WORD *)D2LangStrGetStringByIndex(4178), UICmdTblFormatKeyShortName(6, 1));
-		Unicode::strcat(wszText, wszKey);
-	}
-	if (UICmdTblFindKey(6, 0) != 65535)
-	{
-		for (i = 0; i < 15; i++)
-			((DWORD *)wszKey)[i] = 0;
-		D2LangUnicodesprintf(30, wszKey, (const WORD *)D2LangStrGetStringByIndex(4178), UICmdTblFormatKeyShortName(6, 0));
-		Unicode::strcat(wszText, wszKey);
-	}
-	nWidth = D2WinFontGetTextWidth(wszText);
-	D2WinFontDrawText(wszText, gnScreenWidth - 58 - nWidth / 2, gnScreenHeight - 197, 0, 0);
-	tCelContext.dwDirection = 0;
-	tCelContext.hCelFile = sghLevelSocket;
-	tCelContext.dwFrame = 0;
-	D2gfxScaleDrawCel(&tCelContext, gnScreenWidth - 75, gnScreenHeight - 160, -1, 5, 0);
-	tCelContext.hCelFile = sghLevelButton;
-	tCelContext.dwFrame = sgfHelpHintHeld != 0;
-	D2gfxScaleDrawCel(&tCelContext, gnScreenWidth - 72, gnScreenHeight - 164, -1, 5, 0);
 }
 
 static __inline BOOL HelpCursorOnHint(int nLeft, int nBottom)
@@ -527,6 +532,7 @@ void __stdcall HelpHintOnLButtonUp(_PARAMS *ptMsg)
 	{
 		UIChangeState(34, 1, 0);
 		UIChangeState(33, 2, 0);
+		sgdwHelpMenuSeen = 1;
 		StormSRegSaveValue("Diablo II", "Help Menu", 1, 1);
 		sgfHelpHintHeld = FALSE;
 		ptMsg->dwHandled = 1;

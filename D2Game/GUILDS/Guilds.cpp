@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\Guilds\\Guilds.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\Guilds\\Guilds.cpp"
 #include "../D2game.h"
 #include "Guilds.h"
 

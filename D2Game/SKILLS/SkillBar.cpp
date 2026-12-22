@@ -1,5 +1,5 @@
 #include "../D2game.h"
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\SKILLS\\SkillBar.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\SKILLS\\SkillBar.cpp"
 #include "D2Macros.h"
 #include "../AI/AiGeneral.h"
 #include "../AI/AiThink.h"
@@ -34,7 +34,7 @@
 #define STATE_BATTLECOMMAND		51
 #define STATE_BERSERK			95
 #define STATE_CONCENTRATE		15
-typedef int SkillBarPad01; typedef int SkillBarPad02; typedef int SkillBarPad03; typedef int SkillBarPad04; typedef int SkillBarPad05; typedef int SkillBarPad06; typedef int SkillBarPad07; typedef int SkillBarPad08; typedef int SkillBarPad09; typedef int SkillBarPad10; typedef int SkillBarPad11; typedef int SkillBarPad12; typedef int SkillBarPad13; typedef int SkillBarPad14; typedef int SkillBarPad15; typedef int SkillBarPad16; typedef int SkillBarPad17; typedef int SkillBarPad18; typedef int SkillBarPad19; typedef int SkillBarPad20; typedef int SkillBarPad21; typedef int SkillBarPad22; typedef int SkillBarPad23; typedef int SkillBarPad24; typedef int SkillBarPad25;
+typedef int SkillBarPad01; typedef int SkillBarPad02; typedef int SkillBarPad03; typedef int SkillBarPad04; typedef int SkillBarPad05; typedef int SkillBarPad06; typedef int SkillBarPad07; typedef int SkillBarPad08; typedef int SkillBarPad09; typedef int SkillBarPad10; typedef int SkillBarPad11; typedef int SkillBarPad12;
 static DWORD sgadwPotionCodes[15][3] =
 {
 	{ 540176488, 540176493, 544437874 },
@@ -1554,12 +1554,6 @@ BOOL __fastcall SkillsConcentrateStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 		}
 	}
 	return TRUE;
-}
-
-#line 5819
-void __fastcall PlrMsgStateEnd(UNIT *hUnit, DWORD dwState)
-{
-	D2CommonStatsUnitSetActiveStateBit(hUnit, dwState, 0);
 }
 
 #line 5766

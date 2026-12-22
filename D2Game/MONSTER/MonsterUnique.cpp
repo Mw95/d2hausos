@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\MONSTER\\MonsterUnique.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\MONSTER\\MonsterUnique.cpp"
 
 #include <string.h>
 #include "../D2game.h"
@@ -182,12 +182,6 @@ DWORD __fastcall MonsterUniqueIsCounted(struct MONSTERUNIQUE *ptUnique)
 	if (!ptUnique)
 		return 0;
 	return ptUnique->dwRegionCounted;
-}
-
-#line 59
-DWORD __fastcall MonsterRegionRefGetLevel(void *ptRef)
-{
-	return ((MONSTERREGIONREF *)ptRef)->dwLevelId;
 }
 
 #line 140
@@ -437,11 +431,6 @@ void __fastcall MonsterUniqueModInitSkill(UNIT *hUnit, int eMod, BOOL fCount)
 	SkillsSetLevel(hUnit, SKILL_MONTELEPORT, 1, 1);
 	D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKeyAnyItem(hUnit, 184), 4);
 	AiSetMonTeleportFlag(hUnit, TRUE);
-}
-
-#line 81
-void __fastcall AiThinkNone(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms)
-{
 }
 
 #line 384

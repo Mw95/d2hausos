@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\a1q6.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\QUESTS\\a1q6.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Clients.h"
@@ -706,12 +706,6 @@ void __fastcall A1Q6NaviTalk(QUEST *pQuest  , QUESTPARAM *pqParam )
 		}
 	}
 	QuestsNpcTable(pQuest, (void *)pqParam->field_14, dwClass, (int)D2CommonSeedRand(&pqParam->hPlayer->tSeed, 3) + 2);
-}
-
-#line 777
-BYTE __fastcall A2Q8StatusFilter(QUEST *pQuest  , UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
-{
-	return FALSE;
 }
 
 #line 684

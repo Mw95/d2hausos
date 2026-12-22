@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Direct3D\\Src\\d3dBink.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Direct3D\\Src\\d3dBink.cpp"
 #include "d3dCore.h"
 #include "StormImports.h"
 #include "D2Direct3DImports.h"

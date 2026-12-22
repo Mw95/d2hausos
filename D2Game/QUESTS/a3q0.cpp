@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\a3q0.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\QUESTS\\a3q0.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../MONSTER/MonsterUnique.h"
@@ -124,6 +124,14 @@ void __fastcall A3Q0IntroTalk(QUEST *pQuest  , QUESTPARAM *pqParam )
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 0);
 }
 
+#line 173
+BYTE __fastcall A5Q0StatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
+{
+	*pbStatus = 0;
+	return FALSE;
+}
+
+#line 127
 BYTE __fastcall A3Q0IntroActive(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	if (nNpcClass == 245 && !PlrIntroTestMet(hPlayer, pQuest->ptGame, nNpcClass))

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\Fog\\Src\\AsyncData.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\Fog\\Src\\AsyncData.cpp"
 #include "FogLocal.h"
 #include <time.h>
 #include "FogLocalAsync.h"
@@ -273,7 +273,7 @@ void __fastcall AsyncDataSetPriority(ASYNCDATA *ptAsyncData, int nPriority)
 	}
 }
 
-static __inline void AsyncDataClearFlags(ASYNCDATA *ptAsyncData, DWORD dwFlags)
+extern __inline void AsyncDataClearFlags(ASYNCDATA *ptAsyncData, DWORD dwFlags)
 {
 	ptAsyncData->dwFlags &= ~dwFlags;
 }

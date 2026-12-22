@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\Quests\\a5q4.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\Quests\\a5q4.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Clients.h"
@@ -349,13 +349,6 @@ void __fastcall A5Q4Talk(QUEST *pQuest, QUESTPARAM *pqParam)
 	if ((DWORD)nTable >= 8)
 		return;
 	QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, nTable);
-}
-
-#line 402
-void __fastcall A5Q2PlayerLeft(QUEST *pQuest, QUESTPARAM *pqParam)
-{
-	QuestsPlayersRemove(&pQuest->tPlayers, pqParam->hPlayer->dwId);
-	QuestsPlayersRemove(&((A5Q2RECORD *)pQuest->pQuestRecord)->tPlayers, pqParam->hPlayer->dwId);
 }
 
 #line 380

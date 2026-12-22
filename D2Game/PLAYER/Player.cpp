@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\PLAYER\\Player.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\PLAYER\\Player.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Arena.h"
@@ -683,7 +683,7 @@ static int sgnPlayersOverride;
 
 void __fastcall PlayerSetPlayersOverride(int nPlayers)
 {
-	if (nPlayers >= 0 && nPlayers <= 64)
+	if (nPlayers >= 0 && nPlayers <= 8)
 		sgnPlayersOverride = nPlayers;
 }
 
@@ -801,7 +801,7 @@ static void PlayerLoseExperience(GAME *ptGame, UNIT *hPlayer)
 			nExpLoss = 0;
 		dwExp = dwLevelExp + 1;
 	}
-#line 1290
+#line 1292
 	ClientsSetExpLoss(SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__), nExpLoss);
 	D2CommonStatsUnitSetValue(hPlayer, STAT_EXPERIENCE, dwExp);
 }

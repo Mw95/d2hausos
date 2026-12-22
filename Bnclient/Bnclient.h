@@ -91,6 +91,8 @@ private:
 #define BNDL_PATCH			0x80000002
 #define BNDL_AD				0x80000003
 #define BNDL_SERVERINI		0x80000004
+#define BNDL_EXTRAWORK		0x80000005
+#define BNDL_EXTRAWORKALWAYS	0x80000006
 
 struct BNDOWNLOAD
 {
@@ -127,6 +129,13 @@ struct BNAD
  	char		*pszText;
  	BYTE		*pbData;
  	DWORD		dwBytes;
+};
+
+struct BNEXTRAWORK
+{
+ 	WORD		wType;
+ 	WORD		wLength;
+ 	BYTE		abData[4096];
 };
 
 typedef BOOL (__fastcall *PFNBNRECV)(BYTE *pbData, DWORD dwLength);

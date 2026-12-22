@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\UNIT\\SUnitInactive.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\UNIT\\SUnitInactive.cpp"
 #include "../D2game.h"
 #include "../AI/AiThink.h"
 #include "D2Macros.h"

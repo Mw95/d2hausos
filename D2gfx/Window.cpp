@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Gfx\\SRC\\Window.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Gfx\\SRC\\Window.cpp"
 #define WINVER 1280
 #include <stdio.h>
 #include <stdlib.h>

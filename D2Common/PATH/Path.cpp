@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\PATH\\Path.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\PATH\\Path.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
@@ -906,24 +906,32 @@ void __stdcall PathSetFacingImmediate(PTPATH ptPath, BYTE bDir)
 	ptPath->bTargetFacing = bDir;
 }
 
-DWORD __stdcall PathGetGameX(PTPATH ptPath)
+DWORD __stdcall PathGetGameX(PTPATH hPath)
 {
-	return ptPath->tGameCoord.dwX >> 16;
+#line 1570
+	D2ASSERT(hPath != NULL);
+	return hPath->tGameCoord.dwX >> 16;
 }
 
-DWORD __stdcall PathGetGameY(PTPATH ptPath)
+DWORD __stdcall PathGetGameY(PTPATH hPath)
 {
-	return ptPath->tGameCoord.dwY >> 16;
+#line 1581
+	D2ASSERT(hPath != NULL);
+	return hPath->tGameCoord.dwY >> 16;
 }
 
-DWORD __stdcall PathGetRawX(PTPATH ptPath)
+DWORD __stdcall PathGetRawX(PTPATH hPath)
 {
-	return ptPath->tGameCoord.dwX;
+#line 1592
+	D2ASSERT(hPath != NULL);
+	return hPath->tGameCoord.dwX;
 }
 
-DWORD __stdcall PathGetRawY(PTPATH ptPath)
+DWORD __stdcall PathGetRawY(PTPATH hPath)
 {
-	return ptPath->tGameCoord.dwY;
+#line 1603
+	D2ASSERT(hPath != NULL);
+	return hPath->tGameCoord.dwY;
 }
 
 void __stdcall PathSetRawX(PTPATH ptPath, DWORD dwValue)
@@ -1064,7 +1072,7 @@ void __stdcall PathSetTarget(PTPATH ptPath, HUNIT hTarget)
 
 void __stdcall PathGetTargetSnapshot(PTPATH ptPath, DWORD *pdwTargetType, DWORD *pdwTargetId)
 {
-#line 1860
+#line 1864
 	D2ASSERT(ptPath->hTarget);
 
 	*pdwTargetType = ptPath->dwTargetType;
@@ -1119,7 +1127,7 @@ void __stdcall PathSetType(PTPATH ptPath, DWORD eType)
 {
 	DWORD dwTypeFlags;
 
-#line 2016
+#line 2020
 	D2ASSERT(!(UnitGetType(ptPath->hUnit) == UNIT_PLAYER && eType == PATH_TYPE_TOWARD));
 
 	dwTypeFlags = sgcadwPathTypeFlags[eType];
@@ -1133,13 +1141,13 @@ void __stdcall PathSetType(PTPATH ptPath, DWORD eType)
 	ptPath->dwFlags = (ptPath->dwFlags & 0xFFF800FF) | dwTypeFlags;
 	ptPath->adwSteps[0] = sgcadwPathTypeInit[eType];
 
-#line 2032
+#line 2036
 	D2ASSERT(ptPath->ePrevType != PATH_TYPE_KNOCKBACK_CLIENT);
 
-#line 2033
+#line 2037
 	D2ASSERT(ptPath->ePrevType != PATH_TYPE_KNOCKBACK_SERVER);
 
-#line 2034
+#line 2038
 	D2ASSERT((ptPath->eType != PATH_TYPE_MISSILE) || ( ptPath->bDistMax < MAXPATHLEN ));
 }
 
@@ -1148,7 +1156,7 @@ void __stdcall PathRestoreType(PTPATH ptPath)
 	HUNIT hUnit;
 
 	hUnit = ptPath->hUnit;
-#line 2045
+#line 2049
 	D2ASSERT(hUnit);
 
 	if (ptPath->dwFlags & 32768)
@@ -1208,7 +1216,7 @@ WORD __stdcall PathGetCachedCollision(PTPATH ptPath)
 
 void __stdcall PathSetSearchReach(PTPATH ptPath, BYTE bValue)
 {
-#line 2145
+#line 2149
 	D2ASSERT(ptPath->eType == PATH_TYPE_IDASTAR);
 
 	ptPath->bSearchReach = bValue;
@@ -1216,7 +1224,7 @@ void __stdcall PathSetSearchReach(PTPATH ptPath, BYTE bValue)
 
 DWORD __stdcall PathGetSavedSteps(PTPATH ptPath, struct TARGETCOORD **ppSteps2)
 {
-#line 2157
+#line 2161
 	D2ASSERT(PATH_TEST_FLAG(ptPath, PATH_SAVE_STEPS_MASK ));
 
 	*ppSteps2 = &ptPath->atSavedSteps[0];
@@ -1227,7 +1235,7 @@ DWORD __stdcall PathGetSavedStepX(PTPATH ptPath)
 {
 	DWORD nCount;
 
-#line 2171
+#line 2175
 	D2ASSERT(PATH_TEST_FLAG(ptPath, PATH_SAVE_STEPS_MASK ));
 
 	nCount = ptPath->nSteps;
@@ -1240,7 +1248,7 @@ DWORD __stdcall PathGetSavedStepY(PTPATH ptPath)
 {
 	DWORD nCount;
 
-#line 2186
+#line 2190
 	D2ASSERT(PATH_TEST_FLAG(ptPath, PATH_SAVE_STEPS_MASK ));
 
 	nCount = ptPath->nSteps;
@@ -1284,7 +1292,7 @@ void __stdcall PathSetTargetOffset(PTPATH ptPath, BYTE bValue67, BYTE bValue68)
 
 void __stdcall PathSetRecalcBudget(PTPATH ptPath, int nDist)
 {
-#line 2256
+#line 2260
 	D2ASSERT(nDist >= 0 && nDist <= 255);
 
 	ptPath->bRecalcDist = (BYTE)nDist;
@@ -1322,7 +1330,7 @@ void __stdcall PathUnitSetPeriodicRecalc(HUNIT hUnit, BOOL fSet)
 	PTPATH ptPath;
 
 	ptPath = hUnit->ptPath;
-#line 2317
+#line 2321
 	D2ASSERT(ptPath);
 
 	if (fSet)
@@ -1344,7 +1352,7 @@ void __stdcall PathUnitPeriodicRecalc(HUNIT hUnit)
 		return;
 
 	ptPath = hUnit->ptPath;
-#line 2336
+#line 2340
 	D2ASSERT(ptPath);
 
 	ptPath->dwRecalcCounter++;

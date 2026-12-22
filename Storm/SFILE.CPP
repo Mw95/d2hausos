@@ -796,7 +796,7 @@ static inline void SFileArchiveAddRef(ARCHIVEREC *ptArchive)
 		ptArchive->nRefCount++;
 }
 
-extern AUDIOSTREAM *SFileAudioStreamFind(FILEREC *ptFile);   __inline AUDIOSTREAM *SFileAudioStreamFind(FILEREC *ptFile)
+static inline AUDIOSTREAM *SFileAudioStreamFind(FILEREC *ptFile)
 {
 	AUDIOSTREAM *ptStream;
 

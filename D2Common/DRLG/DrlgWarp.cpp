@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DRLG\\DrlgWarp.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DRLG\\DrlgWarp.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
@@ -299,7 +299,7 @@ static __inline int sVisExitIndex(int *pnVis, int nLevel, int n)
 	return -1;
 }
 
-extern ROOM *sFindExitRoom(DRLGLEVEL *ptLevel, int nExit);   __inline ROOM *sFindExitRoom(DRLGLEVEL *ptLevel, int nExit)
+static __inline ROOM *sFindExitRoom(DRLGLEVEL *ptLevel, int nExit)
 {
 	DWORD dwMask;
 	ROOM *ptRoom;

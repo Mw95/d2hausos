@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\QUESTS\\a3q5.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\QUESTS\\a3q5.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../AI/AiTatics.h"
@@ -506,6 +506,13 @@ void __fastcall A3Q5NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam )
 	QuestsTextMessage(pqParam->ptGame, pqParam->hPlayer, pqParam->hEventUnit);
 }
 
+#line 1151
+void __fastcall A2Q5PlayerDone(QUEST *pQuest, QUESTPARAM *pqParam)
+{
+	QuestsPlayerDone(pQuest, pqParam);
+}
+
+#line 511
 BYTE __fastcall A3Q5Sequence(QUEST *pQuestInfo  )
 {
 	QUEST *pNextQuest;

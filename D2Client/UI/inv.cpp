@@ -1,12 +1,12 @@
 #include <stdarg.h>
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\UI\\inv.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\UI\\inv.cpp"
 #include "D2Client.h"
 #include "DataTbls.h"
 #include "D2Macros.h"
 #include "D2Lang.imports.h"
 #include "CmnItems.h"
 #include "char.h"
-typedef int INV00; typedef int INV01;
+typedef int INV00; typedef int INV01; typedef int INV02; typedef int INV03; typedef int INV04; typedef int INV05; typedef int INV06; typedef int INV07; typedef int INV08; typedef int INV09; typedef int INV10; typedef int INV11; typedef int INV12; typedef int INV13; typedef int INV14; typedef int INV15; typedef int INV16; typedef int INV17; typedef int INV18; typedef int INV19; typedef int INV20; typedef int INV21; typedef int INV22; typedef int INV23; typedef int INV24; typedef int INV25; typedef int INV26; typedef int INV27; typedef int INV28; typedef int INV29; typedef int INV30;
 
 #line 160
 static DWORD sgdwInv100fabe0 = 1;
@@ -1583,10 +1583,6 @@ static void __fastcall UIInvDrawDesc(UNIT *ptUnit, BOOL fHireling)
 	int nStrBonus;
 	int nDexBonus;
 	int nClass;
-	int nLeft;
-	int nBottom;
-	int nX;
-	int nY;
 	int nWidth;
 	int nHeight;
 
@@ -1629,6 +1625,11 @@ static void __fastcall UIInvDrawDesc(UNIT *ptUnit, BOOL fHireling)
 	{
 		if (UIGetState(36))
 		{
+			int nLeft;
+			int nBottom;
+			int nX;
+			int nY;
+
 			nBottom = gnScreenHeight + gnUiPanelY - 63;
 			nLeft = gnUiPanelX + 272;
 			nX = (int)CursorGetX();
@@ -1638,34 +1639,46 @@ static void __fastcall UIInvDrawDesc(UNIT *ptUnit, BOOL fHireling)
 		}
 		if (UIGetState(1) || UIGetState(23) || UIGetState(25) || UIGetState(12) || UIGetState(14) || UIGetState(26))
 		{
+			int nLeft;
+			int nBottom;
+			int nX;
+			int nY;
+
 			nBottom = gnUiPanelY + gnScreenHeight - 64;
 			nLeft = gnScreenWidth - gnUiPanelX - 302;
 			nX = (int)CursorGetX();
 			nY = (int)CursorGetY();
 			if (nX >= nLeft && nX <= nLeft + 32 && nY >= nBottom - 32 && nY <= nBottom)
 				D2WinFontSetHoverText(D2LangStrGetStringByIndex(4144), gnScreenWidth - gnUiPanelX - 287, gnUiPanelY + gnScreenHeight - 99, 0, 1);
-			nBottom = gnScreenHeight + gnUiPanelY - 69;
-			nLeft = gnScreenWidth - gnUiPanelX - 237;
-			nX = (int)CursorGetX();
-			nY = (int)CursorGetY();
-			if (nX >= nLeft && nX <= nLeft + 20 && nY >= nBottom - 18 && nY <= nBottom && !UINPCMenuTestDialogUp())
 			{
-				dwString = 4125;
-				switch (sgInventoryMode)
+				int nLeft;
+				int nBottom;
+				int nX;
+				int nY;
+
+				nBottom = gnScreenHeight + gnUiPanelY - 69;
+				nLeft = gnScreenWidth - gnUiPanelX - 237;
+				nX = (int)CursorGetX();
+				nY = (int)CursorGetY();
+				if (nX >= nLeft && nX <= nLeft + 20 && nY >= nBottom - 18 && nY <= nBottom && !UINPCMenuTestDialogUp())
 				{
-				case 1:
-					dwString = 4099;
-					break;
-				case 12:
-				case 13:
-				case 15:
-					dwString = 4126;
-					break;
-				case 11:
-					dwString = 4129;
-					break;
+					dwString = 4125;
+					switch (sgInventoryMode)
+					{
+					case 1:
+						dwString = 4099;
+						break;
+					case 12:
+					case 13:
+					case 15:
+						dwString = 4126;
+						break;
+					case 11:
+						dwString = 4129;
+						break;
+					}
+					D2WinFontSetHoverText(D2LangStrGetStringByIndex(dwString), gnScreenWidth - gnUiPanelX - 222, gnScreenHeight + gnUiPanelY - 89, 0, 1);
 				}
-				D2WinFontSetHoverText(D2LangStrGetStringByIndex(dwString), gnScreenWidth - gnUiPanelX - 222, gnScreenHeight + gnUiPanelY - 89, 0, 1);
 			}
 			UIInvDrawWeaponTabHint();
 		}

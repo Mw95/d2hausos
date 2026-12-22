@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2CMP\\SRC\\FastCmp.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2CMP\\SRC\\FastCmp.cpp"
 #include <math.h>
 #include "D2Cmp.h"
 #include "D2Cmp.h"

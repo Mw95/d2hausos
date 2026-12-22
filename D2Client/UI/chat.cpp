@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\UI\\chat.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\UI\\chat.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 #include <imm.h>
@@ -873,7 +873,7 @@ static BOOL __fastcall ChatFindPrefix(char **ppszText, BYTE *pbType, char *pszNa
 				StormSStrTokenize(&pszCur, szWord, 256, " ", 0);
 				if (strlen(pszCur) == 0)
 					return FALSE;
-				if (strlen(szWord) >= 16)
+				if (strlen(szWord) >= 50)
 					return FALSE;
 				StormSStrCopy(pszName, szWord, 2147483647);
 				*ppszText += strlen(szWord) + nPrefix + 1;

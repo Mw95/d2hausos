@@ -1,5 +1,5 @@
 /* The statement logic of SRPSTATE::ServerSessionKey, SRP::GetParams, InitServerLogon, ServerPublic, CheckClientProof and ServerProof follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
-#define D2_THIS_FILE "C:\\Projects\\D2109r-pin\\Diablo2\\Source\\SRP\\SRP.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\SRP\\SRP.cpp"
 #include "SRP.h"
 #include <time.h>
 

@@ -1,8 +1,8 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\UNIT\\Monster.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\UNIT\\Monster.cpp"
 #include "../D2Client.h"
 #include "../DataTbls.h"
 #include "D2Macros.h"
-typedef int MonsterPad01; typedef int MonsterPad02; typedef int MonsterPad03; typedef int MonsterPad04; typedef int MonsterPad05; typedef int MonsterPad06; typedef int MonsterPad07; typedef int MonsterPad08; typedef int MonsterPad09; typedef int MonsterPad10; typedef int MonsterPad11; typedef int MonsterPad12; typedef int MonsterPad13; typedef int MonsterPad14; typedef int MonsterPad15; typedef int MonsterPad16; typedef int MonsterPad17;
+
 static UNIT *sghMonster96;
 
 CMONAI * __fastcall MonsterCreateAi(void);

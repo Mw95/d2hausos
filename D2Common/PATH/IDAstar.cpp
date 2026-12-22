@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\PATH\\IDAstar.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\PATH\\IDAstar.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
@@ -297,7 +297,7 @@ static __inline BOOL IDAstarOutside(PTIDASTARCONTEXT ptContext, struct TARGETCOO
 		tCoord.wY < ptContext->wMinY || tCoord.wY > ptContext->wMaxY;
 }
 
-static __inline int IDAstarStepCost(PTIDASTARNODE ptNode, struct TARGETCOORD tNext)
+extern int IDAstarStepCost(PTIDASTARNODE ptNode, struct TARGETCOORD tNext);   __inline int IDAstarStepCost(PTIDASTARNODE ptNode, struct TARGETCOORD tNext)
 {
 	if (ptNode->tCoord.wX == tNext.wX || ptNode->tCoord.wY == tNext.wY)
 		return 2;

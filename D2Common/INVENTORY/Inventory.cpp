@@ -1,9 +1,9 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\INVENTORY\\Inventory.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\INVENTORY\\Inventory.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
 #include "../DATATBLS/DataTbls.h"
-typedef int InventoryPad00; typedef int InventoryPad01; typedef int InventoryPad02; typedef int InventoryPad03; typedef int InventoryPad04; typedef int InventoryPad05; typedef int InventoryPad06;
+
 #define INV_NO_PAGE		255
 #define MAX_INV_PAGES		5
 #define MAX_INV_GRID_COLS	10

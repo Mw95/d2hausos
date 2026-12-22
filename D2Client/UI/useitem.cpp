@@ -1,9 +1,9 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\UI\\useitem.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\UI\\useitem.cpp"
 #include "../D2Client.h"
 #include "../DataTbls.h"
 #include "../D2Macros.h"
 #include "D2Lang.imports.h"
-typedef int UseItemPad01; typedef int UseItemPad02; typedef int UseItemPad03; typedef int UseItemPad04; typedef int UseItemPad05; typedef int UseItemPad06; typedef int UseItemPad07; typedef int UseItemPad08; typedef int UseItemPad09; typedef int UseItemPad10; typedef int UseItemPad11; typedef int UseItemPad12; typedef int UseItemPad13; typedef int UseItemPad14; typedef int UseItemPad15; typedef int UseItemPad16; typedef int UseItemPad17; typedef int UseItemPad18; typedef int UseItemPad19; typedef int UseItemPad20; typedef int UseItemPad21; typedef int UseItemPad22; typedef int UseItemPad23; typedef int UseItemPad24;
+typedef int UseItemPad01; typedef int UseItemPad02; typedef int UseItemPad03; typedef int UseItemPad04; typedef int UseItemPad05; typedef int UseItemPad06; typedef int UseItemPad07; typedef int UseItemPad08; typedef int UseItemPad09; typedef int UseItemPad10; typedef int UseItemPad11; typedef int UseItemPad12; typedef int UseItemPad13; typedef int UseItemPad14; typedef int UseItemPad15; typedef int UseItemPad16; typedef int UseItemPad17; typedef int UseItemPad18; typedef int UseItemPad19; typedef int UseItemPad20; typedef int UseItemPad21; typedef int UseItemPad22; typedef int UseItemPad23;
 #pragma pack(push, 1)
 
 struct USEITEMBUTTON

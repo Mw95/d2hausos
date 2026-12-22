@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\Quests\\a5q1.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\Quests\\a5q1.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../AI/AiGeneral.h"
@@ -167,13 +167,6 @@ void __fastcall A5Q0Talk(QUEST *pQuest, QUESTPARAM *pqParam)
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 2);
 	else
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 0);
-}
-
-#line 173
-BYTE __fastcall A5Q0StatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
-{
-	*pbStatus = 0;
-	return FALSE;
 }
 
 #line 179
@@ -415,12 +408,6 @@ void __fastcall A5Q1Talk(QUEST *pQuest, QUESTPARAM *pqParam)
 	if ((DWORD)nTable >= 8)
 		return;
 	QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, nTable);
-}
-
-#line 249
-void __fastcall A1Q2PlayerLeft(QUEST *pQuest, QUESTPARAM *pqParam)
-{
-	QuestsPlayersRemove(&pQuest->tPlayers, pqParam->hPlayer->dwId);
 }
 
 #line 336

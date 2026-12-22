@@ -1,8 +1,8 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Multi\\Src\\D2MultiMisc.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Multi\\Src\\D2MultiMisc.cpp"
 #include "D2Multi.h"
 
 static HINSTANCE sghInstance = 0;
-static DWORD PLACEHOLDER_UnreferencedData_10028934[3] = {0};
+static DWORD PLACEHOLDER_UnreferencedData_10028934[5] = {0};
 
 static _STDINT sgtInterface =
 	{

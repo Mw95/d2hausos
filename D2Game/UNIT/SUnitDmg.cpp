@@ -1,5 +1,5 @@
 #include "../D2game.h"
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\UNIT\\SUnitDmg.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\UNIT\\SUnitDmg.cpp"
 #include "D2Macros.h"
 #include "MinMax.h"
 #include "../DEBUG/Debug.h"
@@ -516,7 +516,7 @@ void __fastcall SUnitDmgResist(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, DAM
 			if (hTarget->eType != UNIT_MONSTER || D2CommonMonsterGetHirelingKind(hTarget))
 			{
 				if (nMaxResistStat == STATS_NONE)
-					nMaxResist = 75;
+					nMaxResist = 0;
 				else
 					nMaxResist = D2CommonStatsUnitGetValue(hTarget, nMaxResistStat);
 				nMaxResist = D2Min(nMaxResist + 75, 95);
@@ -1148,6 +1148,8 @@ void __fastcall SUnitDmgFreeHold(GAME *ptGame, UNIT *hUnit, UNIT *hTarget)
 	DAMAGEHOLD *ptNext;
 	DAMAGEHOLD *ptPrev;
 
+	if (!hUnit || !hTarget)
+		return;
 	ptHold = hUnit->ptDamageHold;
 	if (!ptHold)
 		return;
@@ -1161,7 +1163,7 @@ void __fastcall SUnitDmgFreeHold(GAME *ptGame, UNIT *hUnit, UNIT *hTarget)
 				hUnit->ptDamageHold = ptHold->ptNext;
 			else
 				ptPrev->ptNext = ptHold->ptNext;
-#line 1501
+#line 1502
 			D2FREEPOOL(ptGame->pMemPool, ptHold);
 		}
 		else
@@ -1388,7 +1390,7 @@ lPicked:
 		if (wFlags & DAMAGE_SKILLD)
 		{
 			hSkill = (void *)D2CommonSkillsFindByKeyAnyItem(hEnemy, SKILL_D);
-#line 1918
+#line 1919
 			D2WARN(hSkill);
 			D2CommonSkillsSetNodeFlags(hSkill, D2CommonSkillsGetNodeFlags(hSkill) | 4);
 			PlrModeStartID(ptGame, hEnemy, (void *)D2CommonSkillsFindByKeyAnyItem(hEnemy, SKILL_D), PLRMODE_SKILL1, hAttacker->eType, hAttacker->dwId, FALSE);
@@ -1397,7 +1399,7 @@ lPicked:
 		if (wFlags & DAMAGE_SKILL12)
 		{
 			hSkill = (void *)D2CommonSkillsFindByKeyAnyItem(hEnemy, SKILL_12);
-#line 1926
+#line 1927
 			D2WARN(hSkill);
 			D2CommonSkillsSetNodeFlags(hSkill, D2CommonSkillsGetNodeFlags(hSkill) | 4);
 			PlrModeStartID(ptGame, hEnemy, (void *)D2CommonSkillsFindByKeyAnyItem(hEnemy, SKILL_12), PLRMODE_SKILL1, hAttacker->eType, hAttacker->dwId, FALSE);
@@ -1406,7 +1408,7 @@ lPicked:
 		if (wFlags & DAMAGE_SKILL1D)
 		{
 			hSkill = (void *)D2CommonSkillsFindByKeyAnyItem(hEnemy, SKILL_1D);
-#line 1934
+#line 1935
 			D2WARN(hSkill);
 			D2CommonSkillsSetNodeFlags(hSkill, D2CommonSkillsGetNodeFlags(hSkill) | 4);
 			PlrModeStartID(ptGame, hEnemy, (void *)D2CommonSkillsFindByKeyAnyItem(hEnemy, SKILL_1D), PLRMODE_SKILL1, hAttacker->eType, hAttacker->dwId, FALSE);
@@ -1563,9 +1565,9 @@ void __fastcall SUnitDmgDeliver(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, in
 			hSkill = (void *)D2CommonUnitGetSkillThirdCached(hAttacker);
 			if (hSkill)
 			{
-#line 2029
+#line 2030
 				dwSkill = D2CommonSkillsGetNodeType(hSkill);
-#line 2038
+#line 2039
 				for (i = 0; i < sgnNoWearSkills; i++)
 				{
 					if (dwSkill == (DWORD)sganNoWearSkills[i])
@@ -1578,7 +1580,7 @@ void __fastcall SUnitDmgDeliver(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, in
 		}
 		if (hTarget->eType == UNIT_PLAYER && (ptInventory = hTarget->ptInventory) != NULL)
 		{
-#line 2074
+#line 2075
 			D2ASSERT(snDurBodyTblSize == 7);
 			for (i = 0; i < 7; i++)
 				ahItems[i] = NULL;
@@ -1860,7 +1862,7 @@ void __fastcall SUnitDmgHold(GAME *ptGame, UNIT *hUnit, UNIT *ptDestUnit  , DAMA
 		FogErrorManagerLog(" ----- JBS NOTE: Would have crashed, see code at sUnitAddFutureDamage. TOU: %d", ptDestUnit->eType);
 		return;
 	}
-#line 1530
+#line 1531
 	ptHold = (DAMAGEHOLD *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(DAMAGEHOLD));
 	ptHold->ptGame = ptGame;
 	ptHold->eType = hUnit->eType;
@@ -2244,7 +2246,7 @@ void __fastcall SUnitDmgAwardHirelingExp(GAME *ptGame, UNIT *hPlayer, UNIT *hHir
 	DWORD dwMax;
 	DWORD dwCap;
 
-#line 2682
+#line 2683
 	D2ASSERT(hPlayer);
 	nLevel = D2CommonStatsUnitGetValue(hHireling, STATS_LEVEL);
 	ptPet = PlayerPetsGetData(hPlayer, hHireling->dwId);
@@ -2271,7 +2273,7 @@ void __fastcall SUnitDmgAwardHirelingExp(GAME *ptGame, UNIT *hPlayer, UNIT *hHir
 	if (dwTotal > dwMax)
 		dwTotal = dwMax;
 	D2CommonStatsUnitSetValue(hHireling, STATS_EXPERIENCE, dwTotal);
-#line 2778
+#line 2779
 	SCmdSendUnitStatDelta(SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__), hHireling, STATS_EXPERIENCE, nOld, dwTotal);
 	if (dwTotal >= dwMax)
 	{
@@ -2303,7 +2305,7 @@ void __fastcall SUnitDmgShareExp(GAME *ptGame, UNIT *hPlayer, void *pArg)
 	SUnitDmgAddExp(ptGame, hPlayer, nLevel, nMonLevel, nExp);
 }
 
-#line 2787
+#line 2788
 DWORD __fastcall SUnitDmgBlock(UNIT *hAttacker, UNIT *hTarget, BOOL bMissile, BOOL bBlock)
 {
 	GAME *ptGame;
@@ -2325,7 +2327,7 @@ DWORD __fastcall SUnitDmgBlock(UNIT *hAttacker, UNIT *hTarget, BOOL bMissile, BO
 	return SUnitDmgEvade(hAttacker, hTarget, bMissile);
 }
 
-#line 2806
+#line 2807
 DWORD __fastcall SUnitDmgEvade(UNIT *hAttacker, UNIT *hTarget, BOOL bMissile)
 {
 	DWORD dwResult;
@@ -2383,7 +2385,7 @@ DWORD __fastcall SUnitDmgEvade(UNIT *hAttacker, UNIT *hTarget, BOOL bMissile)
 	return dwResult;
 }
 
-#line 2871
+#line 2872
 BOOL __fastcall SUnitDmgSplash(GAME *ptGame, UNIT *hSource, int nX, int nY, int nRadius, DAMAGE *ptDamage, BOOL bOwner, BOOL bOwnerOwner, PFNSPLASHTEST pfnCallBack  , DWORD dwFlags)
 {
 	UNITFINDDATA tFind;
@@ -2428,7 +2430,7 @@ BOOL __fastcall SUnitDmgSplash(GAME *ptGame, UNIT *hSource, int nX, int nY, int 
 		tDamage = *ptDamage;
 		if (pfnCallBack)
 		{
-#line 3204
+#line 3205
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnCallBack), "pfnCallBack");
 			if (pfnCallBack(ptGame, hSource, tFind.phUnitsArray[i]))
 			{

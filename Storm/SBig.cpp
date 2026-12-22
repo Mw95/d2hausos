@@ -189,7 +189,7 @@ static inline BOOL SBigUsed(const BIGBUFFER *ptBig, DWORD dwLimb)
 	return ptBig->dwFirstLimb + dwLimb < ptBig->Count();
 }
 
-static inline DWORD SBigGet(const BIGBUFFER *ptBig, DWORD dwLimb)
+extern DWORD SBigGet(const BIGBUFFER *ptBig, DWORD dwLimb);   __inline DWORD SBigGet(const BIGBUFFER *ptBig, DWORD dwLimb)
 {
 	return SBigUsed(ptBig, dwLimb) ? ptBig->m_data[ptBig->dwFirstLimb + dwLimb] : 0;
 }
@@ -345,13 +345,6 @@ void __fastcall SBigBufferSetZero(BIGBUFFER *ptBig);
 void __fastcall SBigBufferShl(BIGBUFFER *ptDest, const BIGBUFFER *ptSource, DWORD dwBits);
 void __fastcall SBigBufferShr(BIGBUFFER *ptDest, const BIGBUFFER *ptSource, DWORD dwBits);
 void __fastcall SBigBufferSubtract(BIGBUFFER *ptDest, const BIGBUFFER *ptA, const BIGBUFFER *ptB);
-
-DWORD __fastcall SBigTopWord(const DWORD *pdwData, DWORD dwCount)
-{
-	while (dwCount && !pdwData[dwCount - 1])
-		dwCount--;
-	return dwCount;
-}
 
 void __fastcall SBigBufferDiv(BIGBUFFER *ptQuot, BIGBUFFER *ptRem, BIGBUFFER *ptA, BIGBUFFER *ptB, BIGSTACK *ptStack)
 {
@@ -656,7 +649,7 @@ void __fastcall SBigBufferMulMod(BIGBUFFER *ptDest, BIGBUFFER *ptA, BIGBUFFER *p
 void __fastcall SBigBufferPowMod(BIGBUFFER *ptDest, BIGBUFFER *ptBase, BIGBUFFER *ptExponent, BIGBUFFER *ptMod, BIGSTACK *ptStack);
 void __fastcall SBigSetUnsigned(BIGBUFFER *ptBig, DWORD dwValue);
 
-extern DWORD SBigCopyLowBit(BIGBUFFER *ptDest, const BIGBUFFER *ptSource);   __inline DWORD SBigCopyLowBit(BIGBUFFER *ptDest, const BIGBUFFER *ptSource)
+static inline DWORD SBigCopyLowBit(BIGBUFFER *ptDest, const BIGBUFFER *ptSource)
 {
 	*ptDest = *ptSource;
 	return SBigLowBit(ptDest);
@@ -1383,7 +1376,7 @@ void __stdcall SBigToStrArray(BIGDATA *ptBig, TSGrowableArray<char> *ptOut, BOOL
 
 int __fastcall SBigCompareSmall(BIGBUFFER *ptBig, DWORD dwValue);
 
-static inline void SBigToStrDigit(BIGBYTES *ptBytes, BIGBUFFER *ptWork)
+extern void SBigToStrDigit(BIGBYTES *ptBytes, BIGBUFFER *ptWork);   __inline void SBigToStrDigit(BIGBYTES *ptBytes, BIGBUFFER *ptWork)
 {
 	UINT dwRem;
 	BYTE bDigit;

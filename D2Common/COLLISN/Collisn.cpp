@@ -1,10 +1,10 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\COLLISN\\Collisn.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\COLLISN\\Collisn.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "StormImports.h"
 #include "D2Macros.h"
 #include "../DRLG/Drlg.h"
-extern int gnCollisnSymPad0; extern int gnCollisnSymPad1; extern int gnCollisnSymPad2; extern int gnCollisnSymPad3; extern int gnCollisnSymPad4; extern int gnCollisnSymPad5; extern int gnCollisnSymPad6; extern int gnCollisnSymPad7; extern int gnCollisnSymPad8; extern int gnCollisnSymPad9; extern int gnCollisnSymPad10; extern int gnCollisnSymPad11; extern int gnCollisnSymPad12; extern int gnCollisnSymPad13; extern int gnCollisnSymPad14; extern int gnCollisnSymPad15; extern int gnCollisnSymPad16; extern int gnCollisnSymPad17; extern int gnCollisnSymPad18; extern int gnCollisnSymPad19; extern int gnCollisnSymPad20; extern int gnCollisnSymPad21;
+
 #define NUM_COLPAT		6
 #define NUM_COLLISION_SIZES	4
 #define COL_NUM_ROOM_RECTS	3
@@ -522,7 +522,7 @@ extern __inline WORD __stdcall CollisnTestPattern(GAMEROOM *hRoom, int nX, int n
 	}
 }
 
-extern BOOL CollisnTestPatternAnyBlock(GAMEROOM *hRoom, int nX, int nY, DWORD dwPattern);   __inline BOOL CollisnTestPatternAnyBlock(GAMEROOM *hRoom, int nX, int nY, DWORD dwPattern)
+static __inline BOOL CollisnTestPatternAnyBlock(GAMEROOM *hRoom, int nX, int nY, DWORD dwPattern)
 {
 	GAMERECTLTRB tRect;
 	GAMEROOM *ptFound;

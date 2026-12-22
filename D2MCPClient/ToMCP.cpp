@@ -1,6 +1,6 @@
 #include <stddef.h>
 #include <limits.h>
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2MCPClient\\Src\\ToMCP.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2MCPClient\\Src\\ToMCP.cpp"
 #include "D2MCPClient.h"
 #include "D2Macros.h"
 #include "StormImports.h"

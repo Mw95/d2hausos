@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2CMP\\Src\\SpriteCache.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2CMP\\Src\\SpriteCache.cpp"
 #include <stdio.h>
 #include "D2Cmp.h"
 #include "D2Cmp.h"

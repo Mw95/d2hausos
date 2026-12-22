@@ -1,10 +1,10 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DRLG\\Preset.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DRLG\\Preset.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
 #include "../hell/Archive.h"
 #include "Drlg.h"
-typedef int PresetPad00; typedef int PresetPad01; typedef int PresetPad02; typedef int PresetPad03; typedef int PresetPad04; typedef int PresetPad05; typedef int PresetPad06; typedef int PresetPad07; typedef int PresetPad08; typedef int PresetPad09; typedef int PresetPad10; typedef int PresetPad11; typedef int PresetPad12; typedef int PresetPad13; typedef int PresetPad14; typedef int PresetPad15; typedef int PresetPad16; typedef int PresetPad17; typedef int PresetPad18; typedef int PresetPad19; typedef int PresetPad20; typedef int PresetPad21; typedef int PresetPad22; typedef int PresetPad23; typedef int PresetPad24; typedef int PresetPad25; typedef int PresetPad26; typedef int PresetPad27; typedef int PresetPad28; typedef int PresetPad29; typedef int PresetPad30; typedef int PresetPad31; typedef int PresetPad32; typedef int PresetPad33; typedef int PresetPad34; typedef int PresetPad35; typedef int PresetPad36; typedef int PresetPad37;
+
 static int scanTagTable[5][150] =
 {
 	{
@@ -670,7 +670,7 @@ static void __fastcall sPlaceNaviUnit(PTPRESETSUBINFO ptRegion, void *pPool)
 	ptRegion->ptUnits = ptUnit;
 }
 
-extern void __fastcall sAddRiverUnit(PTPRESETSUBINFO ptRegion, void *pPool, int nClass, int nX, int nY);   __inline void __fastcall sAddRiverUnit(PTPRESETSUBINFO ptRegion, void *pPool, int nClass, int nX, int nY)
+static __inline void __fastcall sAddRiverUnit(PTPRESETSUBINFO ptRegion, void *pPool, int nClass, int nX, int nY)
 {
 	PTPRESETUNIT ptUnit;
 

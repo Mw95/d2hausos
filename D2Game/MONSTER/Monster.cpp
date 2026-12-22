@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\MONSTER\\Monster.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\MONSTER\\Monster.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Event.h"
@@ -54,12 +54,10 @@ void __fastcall MonsterRegionRefSetLevel(MONSTERREGIONREF *ptRef, DWORD dwLevelI
 	ptRef->dwLevelId = dwLevelId;
 }
 
-#line 1349
-BOOL __fastcall AiRecordTestFlags(AIRECORDHEAD *ptRecord, WORD wMask)
+#line 59
+DWORD __fastcall MonsterRegionRefGetLevel(void *ptRef)
 {
-	if ((WORD)(ptRecord->wFlags & wMask))
-		return TRUE;
-	return FALSE;
+	return ((MONSTERREGIONREF *)ptRef)->dwLevelId;
 }
 
 #line 1322

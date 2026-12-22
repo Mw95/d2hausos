@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Launch\\Src\\CharSel.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Launch\\Src\\CharSel.cpp"
 #include "D2Launch.h"
 #include "D2Macros.h"
 
@@ -9,7 +9,7 @@ void __fastcall CharSelFromList(const char *pszRealm, const BYTE *pbData, BOOL f
 BOOL __fastcall CharSelAddEntry(const Unicode *pwszName, const Unicode *pwszRealm, int eType, BYTE bClass);
 
 typedef D2WINCONTROL *D2LAUNCHSLOTS[8];
-typedef char D2LAUNCHNAME[128];
+typedef char D2LAUNCHNAME[256];
 
 static D2WINCONTROL * sgptFrameNew;
 static D2WINCONTROL * sgptUp;
@@ -25,8 +25,8 @@ static int sganSlotTop[8];
 static D2WINCONTROL * sgptGatewayOkButton;
 static D2WINCONTROL * sgptRealmLabel;
 static D2WINCONTROL * sgptScroll;
-static char sgszPickedRealm[128];
-static char sgszCurrentRealm[128] = { 0 };
+static char sgszPickedRealm[256];
+static char sgszCurrentRealm[256] = { 0 };
 static D2WINCONTROL * sgptDelete = 0;
 static D2WINCONTROL * sgptExit = 0;
 static D2WINCONTROL * sgptGatewayCancel = 0;
@@ -60,7 +60,7 @@ static struct D2CHARCACHE * sgptCharCache = 0;
 static DWORD sgdwLastClick = 0;
 
 #define NUM_REFUSED_REALMS	7
-Unicode gawszRefusedRealm[NUM_REFUSED_REALMS][128];
+Unicode gawszRefusedRealm[NUM_REFUSED_REALMS][256];
 static int sgnSelected = -1;
 static int sgnNewEntry = -999;
 static int sgnMoreEntry = -999;
@@ -251,7 +251,7 @@ BOOL __stdcall CharSelOnGatewayList(_PARAMS *ptMsg)
 	const WORD *pwszLine;
 
 	pwszLine = D2WinTextBoxGetSelectedLine(sgptGatewayList);
-	D2LangUnicodetoUtf(sgszPickedRealm, pwszLine, 128);
+	D2LangUnicodetoUtf(sgszPickedRealm, pwszLine, 256);
 	CharSelLoadRealm(sgszPickedRealm);
 	CharSelDisable();
 	if (MainMenusIsDoubleClick(ptMsg))
@@ -565,7 +565,7 @@ static __inline BOOL __cdecl CharSelClassTest(int nClass)
 
 static BOOL __fastcall CharSelAdd(const char *pszName, const char *pszRealm, const BYTE *pbSummary, FILETIME tTime)
 {
-	char szText[128];
+	char szText[256];
 	D2CHARSELENTRY *ptNode;
 	D2CHARSELENTRY *ptLast;
 	D2CHARSELENTRY *ptPrev;
@@ -580,7 +580,7 @@ static BOOL __fastcall CharSelAdd(const char *pszName, const char *pszRealm, con
 	memcpy(&ptNode->uTime, &tTime, sizeof(tTime));
 	StormSStrCopy(ptNode->szName, pszName, 2147483647);
 	if (pszRealm)
-		Unicode::win2Unicode(ptNode->wszRealm, pszRealm, 127);
+		Unicode::win2Unicode(ptNode->wszRealm, pszRealm, 255);
 	else
 		ptNode->wszRealm[0] = 0;
 	ptNode->wField126 = (WORD)FogD2QSSocketReadSevenBitPair(pbSummary);
@@ -589,26 +589,26 @@ static BOOL __fastcall CharSelAdd(const char *pszName, const char *pszRealm, con
 	{
 		sgfRefusedRealms = true;
 		strcpy(szText, "Testv104");
-		Unicode::win2Unicode(gawszRefusedRealm[0], szText, 127);
+		Unicode::win2Unicode(gawszRefusedRealm[0], szText, 255);
 		strcpy(szText, "FatRealm");
-		Unicode::win2Unicode(gawszRefusedRealm[1], szText, 127);
+		Unicode::win2Unicode(gawszRefusedRealm[1], szText, 255);
 		strcpy(szText, "BetaWest");
-		Unicode::win2Unicode(gawszRefusedRealm[2], szText, 127);
+		Unicode::win2Unicode(gawszRefusedRealm[2], szText, 255);
 		strcpy(szText, "BetaEurope");
-		Unicode::win2Unicode(gawszRefusedRealm[3], szText, 127);
+		Unicode::win2Unicode(gawszRefusedRealm[3], szText, 255);
 		strcpy(szText, "BetaUSWest");
-		Unicode::win2Unicode(gawszRefusedRealm[4], szText, 127);
+		Unicode::win2Unicode(gawszRefusedRealm[4], szText, 255);
 		strcpy(szText, "BetaUSEast");
-		Unicode::win2Unicode(gawszRefusedRealm[5], szText, 127);
+		Unicode::win2Unicode(gawszRefusedRealm[5], szText, 255);
 		strcpy(szText, "BetaAsia");
-		Unicode::win2Unicode(gawszRefusedRealm[6], szText, 127);
+		Unicode::win2Unicode(gawszRefusedRealm[6], szText, 255);
 	}
 	for (i = 0; i < NUM_REFUSED_REALMS; i++)
 	{
 		if (Unicode::strcmp(ptNode->wszRealm, gawszRefusedRealm[i]) == 0)
 		{
-			char szCharName[128];
-			Unicode::unicode2Win(szText, ptNode->wszRealm, 127);
+			char szCharName[256];
+			Unicode::unicode2Win(szText, ptNode->wszRealm, 255);
 			sprintf(szCharName, "%s,%s", szText, ptNode->szName);
 			gptComInt->pfnDeleteCharacter(szCharName);
 			SaveLoadDelete(ptNode->szName, szText);
@@ -1053,7 +1053,7 @@ D2WINCONTROL * __fastcall CharSelDifficultyBox(int nTitle, BOOL fExpansion)
 
 BOOL __stdcall CharSelOnOk(_PARAMS *ptMsg)
 {
-	char szRealm[128];
+	char szRealm[256];
 	D2CHARSELENTRY *ptNode;
 	int nTitle;
 	int i;
@@ -1104,7 +1104,7 @@ BOOL __stdcall CharSelOnOk(_PARAMS *ptMsg)
 				return TRUE;
 			}
 		}
-		Unicode::unicode2Win(szRealm, ptNode->wszRealm, 127);
+		Unicode::unicode2Win(szRealm, ptNode->wszRealm, 255);
 		MainMenusStart(ptNode->szName, ptNode->wFlags, ptNode->bClass, szRealm);
 	}
 	return TRUE;
@@ -1112,7 +1112,7 @@ BOOL __stdcall CharSelOnOk(_PARAMS *ptMsg)
 
 void __fastcall CharSelStart(DWORD dwUnused, BYTE bDifficulty)
 {
-	char szRealm[128];
+	char szRealm[256];
 	D2CHARSELENTRY *ptNode;
 	int i;
 
@@ -1131,7 +1131,7 @@ void __fastcall CharSelStart(DWORD dwUnused, BYTE bDifficulty)
 		return;
 	gptParams->bDifficulty = bDifficulty;
 	MainMenusDestroyBoxChildren();
-	Unicode::unicode2Win(szRealm, ptNode->wszRealm, 127);
+	Unicode::unicode2Win(szRealm, ptNode->wszRealm, 255);
 	MainMenusStart(ptNode->szName, ptNode->wFlags, ptNode->bClass, szRealm);
 }
 
@@ -1185,7 +1185,7 @@ BOOL __stdcall CharSelOnConvertNo(_PARAMS *ptMsg)
 
 BOOL __stdcall CharSelOnConvertYes(_PARAMS *ptMsg)
 {
-	char szRealm[128];
+	char szRealm[256];
 	D2CHARSELENTRY *ptNode;
 	const Unicode *pwszRealm;
 	int i;
@@ -1206,7 +1206,7 @@ BOOL __stdcall CharSelOnConvertYes(_PARAMS *ptMsg)
 		pwszRealm = ptNode->wszRealm;
 		if (pwszRealm && pwszRealm->wChar)
 		{
-			Unicode::unicode2Win(szRealm, pwszRealm, 127);
+			Unicode::unicode2Win(szRealm, pwszRealm, 255);
 			if (MainMenusUpgradeCharacter(ptNode->szName, szRealm))
 			{
 				ptNode->wFlags |= 32;
@@ -1221,10 +1221,10 @@ BOOL __stdcall CharSelOnConvertYes(_PARAMS *ptMsg)
 					sgfOkDisabled = FALSE;
 					return TRUE;
 				}
-				Unicode awszText[128];
-				Unicode awszName[128];
-				Unicode::win2Unicode(awszName, ptNode->szName, 128);
-				Unicode::sprintf(128, awszText, (const Unicode *)D2LangStrGetStringByIndex(10075), awszName);
+				Unicode awszText[256];
+				Unicode awszName[256];
+				Unicode::win2Unicode(awszName, ptNode->szName, 256);
+				Unicode::sprintf(256, awszText, (const Unicode *)D2LangStrGetStringByIndex(10075), awszName);
 				MainMenusOkBox((const WORD *)awszText, CharSelOpen);
 				sgfOkDisabled = FALSE;
 				return TRUE;
@@ -1271,7 +1271,7 @@ extern char gchEmpty;
 
 BOOL __stdcall CharSelOnDeleteYes(_PARAMS *ptMsg)
 {
-	char szText[128];
+	char szText[256];
 	D2CHARSELENTRY *ptNode;
 	const Unicode *pwszRealm;
 	int i;
@@ -1291,8 +1291,8 @@ BOOL __stdcall CharSelOnDeleteYes(_PARAMS *ptMsg)
 		pwszRealm = ptNode->wszRealm;
 		if (pwszRealm && pwszRealm[0].wChar != 0)
 		{
-			char szRealm[128];
-			Unicode::unicode2Win(szRealm, pwszRealm, 127);
+			char szRealm[256];
+			Unicode::unicode2Win(szRealm, pwszRealm, 255);
 			if (MainMenusEnterRealm(ptNode->szName, szRealm))
 			{
 				sprintf(szText, "%s,%s", szRealm, ptNode->szName);
@@ -1704,7 +1704,7 @@ BOOL __fastcall CharSelOpenRealms(void)
 		sgptRealmButton = MainMenusCreateChild(106);
 		sgptRealmLabel = MainMenusCreateChild(107);
 		D2WinTextBoxAddColorLineUnicode(MainMenusCreateChild(105), (const WORD *)D2LangStrGetStringByIndex(10971), 4, 0);
-		if (!StormSRegLoadString("Diablo II", "Preferred Realm", 0, sgszCurrentRealm, 128) || !CharSelIsShard(sgszCurrentRealm))
+		if (!StormSRegLoadString("Diablo II", "Preferred Realm", 0, sgszCurrentRealm, 256) || !CharSelIsShard(sgszCurrentRealm))
 		{
 			ptGateways = gptComInt->pfnGetGateways();
 			nGateway = ptGateways->nCurrent;
@@ -1846,7 +1846,7 @@ void __fastcall CharSelOpen(void)
 		sgptRealmButton = MainMenusCreateChild(102);
 		sgptRealmLabel = MainMenusCreateChild(103);
 		D2WinTextBoxAddColorLineUnicode(MainMenusCreateChild(101), (const WORD *)D2LangStrGetStringByIndex(10971), 4, 0);
-		if (!StormSRegLoadString("Diablo II", "Preferred Realm", 0, sgszCurrentRealm, 128) || !CharSelIsShard(sgszCurrentRealm))
+		if (!StormSRegLoadString("Diablo II", "Preferred Realm", 0, sgszCurrentRealm, 256) || !CharSelIsShard(sgszCurrentRealm))
 		{
 			ptGateways = gptComInt->pfnGetGateways();
 			nGateway = ptGateways->nCurrent;

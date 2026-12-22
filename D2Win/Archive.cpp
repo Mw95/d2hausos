@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Hell\\SRC\\Archive.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Hell\\SRC\\Archive.cpp"
 #include <windows.h>
 #include "Archive.h"
 #include "D2Macros.h"

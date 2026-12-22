@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Glide\\Src\\glSprite.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Glide\\Src\\glSprite.cpp"
 #include "glCore.h"
 #include "glCaches.h"
 #include "StormImports.h"

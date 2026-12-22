@@ -30,9 +30,12 @@ extern "C" DWORD __fastcall FogOrdinal10109(DWORD);
 extern "C" DWORD __fastcall FogOrdinal10111(DWORD, DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __fastcall FogOrdinal10112(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __fastcall FogOrdinal10017(DWORD, DWORD);
+extern "C" DWORD __fastcall FogOrdinal10227(void);
+#define FogIsExpansion() ((BOOL)FogOrdinal10227())
 extern "C" DWORD __stdcall StormOrdinal251(DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal253(DWORD);
 extern "C" DWORD __stdcall StormOrdinal265(DWORD, DWORD);
+extern "C" DWORD __stdcall StormOrdinal267(DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal268(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal269(DWORD, DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal279(DWORD, DWORD, DWORD, DWORD, DWORD);
@@ -153,6 +156,9 @@ extern "C" DWORD __stdcall StormOrdinal571(DWORD, BYTE);
 #define StormSFileLoadFile(pszName, ppBuffer, pdwSize, dwExtra, ptOverlapped)                       \
 	((BOOL)StormOrdinal279((DWORD)(pszName), (DWORD)(ppBuffer), (DWORD)(pdwSize), (DWORD)(dwExtra), \
 		(DWORD)(ptOverlapped)))
+
+#define StormSFileOpenFile(pszName, phFile) \
+	((BOOL)StormOrdinal267((DWORD)(pszName), (DWORD)(phFile)))
 
 #define StormSFileOpenFileEx(hArchive, pszName, dwFlags, phFile) \
 	((BOOL)StormOrdinal268((DWORD)(hArchive), (DWORD)(pszName), (DWORD)(dwFlags), (DWORD)(phFile)))

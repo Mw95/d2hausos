@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\D2109r-pin\\Diablo2\\Source\\SRP\\SHA.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\SRP\\SHA.cpp"
 #include "SRP.h"
 
 #define rol(value, bits) _rotl(value, bits)

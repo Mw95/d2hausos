@@ -281,6 +281,7 @@ struct EVENTCALLBACKTABLE
  	PFNGETWATCHERINFO	pfnGetWatcherInfo;
  	void		*fpNewDatabaseGame;
  	void		*fpRelockDatabaseCharacter;
+ 	void		*fpLoadComplete;
 };
 
 #pragma pack(push, 1)
@@ -427,8 +428,9 @@ struct CLIENT
  	WORD		wFlags;
  	BYTE		bCharTemplate;
  	char		szName[16];
- 	char		szAccount[19];
+ 	char		szAccount[51];
  	DWORD		dwTokenResult;
+ 	DWORD		dwDatabase;
  	union
 		{
 			BYTE		abSummary[256];
@@ -479,12 +481,11 @@ struct CLIENT
  	struct CLIENT	*ptSrvNext;
  	struct CLIENT	*ptSrvByNameNext;
  	DWORD		adwPing[16];
- 	BYTE		unobserved_434[4];
  	__int64		nPingAverage;
  	DWORD		nPings;
  	int		nExpLoss;
  	DWORD		dwLocale;
- 	BYTE		unobserved_4ac[4];
+ 	BOOL		fLoadComplete;
 };
 #pragma pack(pop)
 typedef struct CLIENT CLIENT, *PTCLIENT;
@@ -514,6 +515,7 @@ struct GAME : TSHashObject<GAME, HASHKEY_NONE>
  	WORD		wGameId;
  	char		szGameName[16];
  	char		szField36[16];
+ 	char		szField46New[32];
  	BYTE		bGameType;
  	BYTE		bField47;
  	BYTE		bField48;
@@ -589,10 +591,11 @@ struct HPTRACK
 
 typedef TSExportTableSync<GAME, HASHKEY_NONE> GAMEDATATBL;
 
-typedef void (__fastcall *PFNCLOSEGAME)(WORD wGameId);
+typedef void (__fastcall *PFNCLOSEGAME)(DWORD dwGameId, BOOL fExpansion);
+typedef void (__fastcall *PFNLOADCOMPLETE)(DWORD dwGameId, char *szName, BOOL fExpansion);
 typedef void (__fastcall *PFNGETDATABASECHARACTER)(DWORD *pdwDatabase, char *szName, DWORD dwClientId, char *szAccount);
 typedef void (__fastcall *PFNSAVEDATABASECHARACTER)(DWORD *pdwDatabase, const char *pszName, const char *pszAccount, BYTE *pbData, int nLength, DWORD dwTokenResult);
-typedef void (__fastcall *PFNENTERGAME)(DWORD dwGameId, char *szName, WORD wClass, DWORD dwLevel, DWORD dwArg);
+typedef void (__fastcall *PFNENTERGAME)(DWORD dwGameId, char *szName, WORD wClass, DWORD dwLevel, WORD wFlags);
 typedef BOOL (__fastcall *PFNFINDPLAYERTOKEN)(char *szName, DWORD dwToken, WORD wGameId, char *szAccount, DWORD *pdwResult);
 typedef void (__fastcall *PFNUNLOCKDATABASECHARACTER)(DWORD *pdwDatabase, char *szName, char *szAccount);
 typedef DWORD (__fastcall *PFNNEWDATABASEGAME)(void);
@@ -622,6 +625,17 @@ struct GAMEDATAPIECE
 };
 #pragma pack(pop)
 
+struct GAMEINFOCLIENT
+{
+ 	char		szName[16];
+ 	char		szAccount[16];
+ 	DWORD		dwTokenResult;
+ 	DWORD		dwDatabase;
+ 	DWORD		dwLevel;
+ 	DWORD		dwClassId;
+ 	DWORD		dwFlags;
+};
+
 struct GAMEINFO
 {
  	DWORD		dwGameId;
@@ -638,12 +652,15 @@ struct GAMEINFO
  	DWORD		dwFramesPerSecond;
  	char		szGameName[16];
  	char		szField36[16];
+ 	char		szField84New[32];
  	BYTE		bField47;
  	BYTE		bField48;
  	BYTE		bField4a;
  	BYTE		unobserved_87;
  	DWORD		dwArenaFlags;
  	void		*pMemPool;
+ 	DWORD		unobserved_b0;
+ 	GAMEINFOCLIENT	atClients[8];
 };
 
 struct GAMEUNITINFO

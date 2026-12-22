@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\Quests\\a5q2.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\Quests\\a5q2.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Clients.h"
@@ -212,6 +212,12 @@ void __fastcall A5Q2Init(QUEST *pQuest)
 	QuestsPlayersClear(&pQuestRecord->tPlayers);
 }
 
+#line 1037
+void __fastcall A5Q5MonsterSpawned(GAME *ptGame, UNIT *hUnit)
+{
+}
+
+#line 815
 void __fastcall A5Q2Activate(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A5Q2RECORD *pQuestRecord;

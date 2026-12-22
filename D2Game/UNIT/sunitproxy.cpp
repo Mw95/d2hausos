@@ -1,5 +1,5 @@
 #include "../D2game.h"
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\UNIT\\sunitproxy.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\UNIT\\sunitproxy.cpp"
 #include "D2Macros.h"
 #include "../INVENTORY/InvMode.h"
 #include "../ITEMS/Items.h"

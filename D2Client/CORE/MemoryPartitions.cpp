@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\Core\\MemoryPartitions.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\Core\\MemoryPartitions.cpp"
 #include "D2Client.h"
 #include "ErrorManager.h"
 #include "D2Macros.h"

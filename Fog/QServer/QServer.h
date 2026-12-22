@@ -88,7 +88,6 @@ struct QSSTATS
 {
 	DWORD adwAcceptTime[2];
 	DWORD adwStepTime[QSSTATS_STAMPS][2];
-	DWORD adwStamps[QSSTATS_STAMPS][2];
 	DWORD dwAccepts;
 	DWORD dwAcceptErrors;
 	DWORD dwRejects;
@@ -98,6 +97,12 @@ struct QSSTATS
 };
 #define QSERVER_CONNECTIONS 4
 #define QSERVER_FILTERS 256
+struct QSACCEPT
+{
+	SOCKET hSocket;
+	SOCKADDR_IN tAddress;
+	QSACCEPT *ptNext;
+};
 typedef int(__fastcall *QSPARSE)(BYTE *pbBuffer, int nBytes, int *pnPacketSize, int *pnHeaderSize, int *pnMsgType, int *pnFlood, int nClientId, DWORD dwOwner);
 typedef void(__fastcall *QSCLIENTHOOK)(QSERVER *ptServer, int nClientId, const char *pszFile, int nLine);
 typedef void(__fastcall *QSADDRESSHOOK)(DWORD dwAddress, const char *pszFile, int nLine);
@@ -157,6 +162,14 @@ struct QSERVER
 	HANDLE ahReadThreads[QSERVER_CONNECTIONS];
 	DWORD adwReadThreadIds[QSERVER_CONNECTIONS];
 	BOOL afStopReadThread[QSERVER_CONNECTIONS];
+	HANDLE ahAcceptWorkThreads[QSERVER_CONNECTIONS];
+	DWORD adwAcceptWorkThreadIds[QSERVER_CONNECTIONS];
+	BOOL afStopAcceptWorkThread[QSERVER_CONNECTIONS];
+	BOOL fAcceptLock;
+	CRITICAL_SECTION tAcceptLock;
+	QSACCEPT *aptAccepts[QSERVER_CONNECTIONS];
+	QSACCEPT *ptFreeAccepts;
+	LONG alConnectionUse[QSERVER_CONNECTIONS];
 };
 struct QSTHREADARG
 {
@@ -169,13 +182,9 @@ void __fastcall QServerEndThread(DWORD dwThreadId);
 void __fastcall CriticalSectionTimerDump(void);
 void __stdcall QServerNothing(QSERVER *ptServer);
 BOOL __fastcall FogStringIsWindowsNT(void);
-#ifdef QSERVER_TRACE_LATE
-void __cdecl QServerTrace(const char *pszTag, const char *pszFormat, ...);
-#else
 __inline void __cdecl QServerTrace(const char *pszTag, const char *pszFormat, ...)
 {
 }
-#endif
 void __cdecl ErrorManagerLogTo(const char *pszLog, const char *pszFormat, ...);
 void __cdecl ErrorManagerLog(const char *pszFormat, ...);
 DWORD __cdecl AsyncDataGetTime(void);
@@ -196,11 +205,12 @@ void __fastcall QServerParse(QSERVER *ptServer, QSCLIENT *ptClient);
 BOOL __fastcall QServerIsFiltered(QSERVER *ptServer, struct in_addr tAddress);
 BOOL __stdcall QServerIsLocal(QSERVER *ptServer);
 void __stdcall QServerValidate(QSERVER *ptServer, const char *pszFile, int nLine);
-BOOL __fastcall QServer98Start(QSERVER *ptServer, u_short nPort);
+BOOL __fastcall QServer98Start(QSERVER *ptServer, int nPort);
 void __fastcall QServer98Stop(QSERVER *ptServer);
 BOOL __fastcall QServer98Send(QSERVER *ptServer, QSCLIENT *ptClient, const BYTE *pbData, int nBytes);
-BOOL __fastcall QServerNTStart(QSERVER *ptServer, u_short nPort);
-SOCKET __fastcall QServerNTAddPort(QSERVER *ptServer, u_short nPort);
+BOOL __fastcall QServerNTStart(QSERVER *ptServer, int nPort);
+SOCKET __fastcall QServerNTAddPort(QSERVER *ptServer, int nPort);
+void __fastcall QSNTResetPort(QSERVER *ptServer, int nPort);
 void __fastcall QServerNTStop(QSERVER *ptServer);
 BOOL __fastcall QServerNTSend(QSERVER *ptServer, QSCLIENT *ptClient, const BYTE *pbData, DWORD dwBytes);
 BOOL __fastcall QServerNTPump(QSERVER *ptServer, DWORD dwMilliseconds);

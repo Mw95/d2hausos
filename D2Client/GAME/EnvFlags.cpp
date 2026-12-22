@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\GAME\\EnvFlags.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\GAME\\EnvFlags.cpp"
 #include "D2Client.h"
 
 DWORD sgdwEnvFlags = 4;

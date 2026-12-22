@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Net\\SRC\\Server.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Net\\SRC\\Server.cpp"
 #include "D2Net.h"
 #include "FogImports.h"
 #include "D2Macros.h"

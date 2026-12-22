@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\Fog\\Src\\BitManip\\BitManip.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\Fog\\Src\\BitManip\\BitManip.cpp"
 #include "../FogLocal.h"
 #include "BitManip.h"
 #include "D2Macros.h"

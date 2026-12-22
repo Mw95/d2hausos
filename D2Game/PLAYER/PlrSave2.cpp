@@ -3,10 +3,11 @@
 #include <time.h>
 #include <limits.h>
 #include "../D2game.h"
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\PLAYER\\PlrSave2.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\PLAYER\\PlrSave2.cpp"
 #include "D2Macros.h"
 #include "../GAME/Arena.h"
 #include "../GAME/Clients.h"
+#include "../GAME/Event.h"
 #include "../GAME/Game.h"
 #include "PlayerPets.h"
 #include "PlrSave.h"
@@ -743,6 +744,7 @@ int __fastcall PlrSave2ReadHeader(GAME *ptGame, CLIENT *hClient, BYTE **ppbCur, 
 	{
 		ptHeader->dwFlags &= ~1;
 		ClientSetFlags(hClient, (WORD)ptHeader->dwFlags);
+		*ppbCur = pbNext;
 		return 2;
 	}
 	ClientsSetWeaponSwitch(hClient, (BYTE)ptHeader->dwWeaponSwitch & 1);
@@ -858,7 +860,7 @@ int __fastcall PlrSave2ReadSkills(GAME *ptGame, UNIT *hPlayer, BYTE **ppbCur, BY
 		return 19;
 	if (*(WORD *)*ppbCur != SAVE2_TAG_SKILLS)
 		return 19;
-#line 1300
+#line 1304
 	hClient = SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__);
 	if (!hClient)
 		return 19;
@@ -901,7 +903,7 @@ int __fastcall PlrSave2ReadCorpses(GAME *ptGame, UNIT *hPlayer, BYTE **ppbCur, B
 	int i;
 
 	pbCur = *ppbCur;
-#line 1366
+#line 1370
 	hClient = SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__);
 	if (!hClient)
 		return 21;
@@ -1098,7 +1100,7 @@ int __fastcall PlrSave2ReadGolem(GAME *ptGame, UNIT *hPlayer, BYTE **ppbCur, BYT
 		if (!PlrSave2CreateGolemItem(ptGame, hPlayer, &hItem, &pbCur, pbEnd, dwVersion))
 			return 23;
 		D2CommonUnitSetMode(hItem, 3);
-#line 1626
+#line 1630
 		ClientSetField42c(SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__), hItem->dwId);
 	}
 	*ppbCur = pbCur;
@@ -1135,7 +1137,7 @@ void __fastcall PlrSave2FinishLoad(GAME *ptGame, UNIT *hPlayer, int nLife, int n
 	int nLevel;
 	int i;
 
-#line 1663
+#line 1667
 	hClient = SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__);
 	ptPlrInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer);
 	nValue = D2CommonStatsUnitGetValue(hPlayer, 14);
@@ -1219,7 +1221,8 @@ static __inline int PlrSave2NewCharacter(GAME *ptGame, CLIENT *hClient, UNIT **p
 	return 0;
 }
 
-static const int sganPlrSave2Errors[25] = { 0, 14, 0, 14, 9, 14, 14, 1, 24, 23, 21, 20, 19, 17, 18, 2, 3, 11, 4, 5, 7, 8, 10, 10, 14 };
+static const int sganPlrSave2Errors[25] = { 0, 14, 9, 14,
+ 9, 14, 14, 1, 24, 23, 21, 20, 19, 17, 18, 2, 3, 11, 4, 5, 7, 8, 10, 10, 14 };
 
 static __inline int PlrSave2ReadQuests(GAME *ptGame, UNIT *hPlayer, BYTE **ppbCur, BYTE *pbEnd)
 {
@@ -1273,7 +1276,7 @@ static __inline int PlrSave2ReadIntro(GAME *ptGame, UNIT *hPlayer, BYTE **ppbCur
 int __fastcall PlrSave2LoadCharacter(GAME *ptGame, CLIENT *hClient, BYTE *pbData, int nSize, UNIT **phPlayer, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4)
 {
 	SAVE2HEADER *ptHeader;
-	UNIT *hPlayer;
+	UNIT *hPlayer = NULL;
 	UNIT *hHireling;
 	BYTE *pbCur;
 	BYTE *pbEnd;
@@ -1293,8 +1296,11 @@ int __fastcall PlrSave2LoadCharacter(GAME *ptGame, CLIENT *hClient, BYTE *pbData
 	nResult = PlrSave2ReadHeader(ptGame, hClient, &pbCur, pbEnd, phPlayer);
 	if (nResult)
 	{
-		if (nResult == 2)
+		if (nResult == 2 && pbCur == pbEnd)
+		{
+			GameLog(5, "[CLIENT]  PlayerCreate: %s", ClientGetName(hClient));
 			return PlrSave2NewCharacter(ptGame, hClient, phPlayer);
+		}
 		goto lbFailed;
 	}
 	hPlayer = *phPlayer;
@@ -1337,6 +1343,12 @@ int __fastcall PlrSave2LoadCharacter(GAME *ptGame, CLIENT *hClient, BYTE *pbData
 lbFailed:
 	if (nResult < 0 || nResult >= 25)
 		nResult = 1;
+	if (hPlayer)
+	{
+		if (D2CommonUnitGetPathRoom(hPlayer))
+			D2CommonDungeonRoomAddNode((GAMEROOM *)D2CommonUnitGetPathRoom(hPlayer), hPlayer->eType, hPlayer->dwId);
+		SUnitFree(ptGame, hPlayer);
+	}
 	ClientSetPlayerUnit(hClient, NULL);
 	return sganPlrSave2Errors[nResult];
 }

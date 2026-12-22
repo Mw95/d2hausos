@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\MONSTER\\MonsterMsg.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\MONSTER\\MonsterMsg.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "D2CMPImports.h"
@@ -51,7 +51,7 @@ void __fastcall MonsterSendMode(GAME *ptGame, UNIT *hMonster, CLIENT *hClient)
 {
 	const MONMODEINFO *ptModeInfo;
 	UNIT *hTarget;
-	void *ptPath;
+	void *hPath;
 	void *pSkill;
 	DWORD dwMode;
 	DWORD dwInfo;
@@ -86,7 +86,9 @@ void __fastcall MonsterSendMode(GAME *ptGame, UNIT *hMonster, CLIENT *hClient)
 	if (dwMode != 14 && !D2CommonUnitGetSkillThirdCached(hMonster))
 	{
 
-		ptPath = hMonster->ptPath;
+		hPath = hMonster->ptPath;
+#line 212
+		D2ASSERT(hPath);
 		if (hTarget)
 		{
 			dwInfo = ptModeInfo->field_14;
@@ -97,13 +99,13 @@ void __fastcall MonsterSendMode(GAME *ptGame, UNIT *hMonster, CLIENT *hClient)
 			{
 			case 2:
 			case 15:
-				nPathType = (int)D2CommonPathGetType(ptPath);
+				nPathType = (int)D2CommonPathGetType(hPath);
 				if (nPathType >= 5 && nPathType <= 6)
 				{
 					dwCmd = 103;
 					dwInfo = ptModeInfo->field_10;
-					dwParam1 = D2CommonPathGetStepXRaw((DWORD)ptPath);
-					dwParam2 = D2CommonPathGetStepYRaw((DWORD)ptPath);
+					dwParam1 = D2CommonPathGetStepXRaw((DWORD)hPath);
+					dwParam2 = D2CommonPathGetStepYRaw((DWORD)hPath);
 				}
 				break;
 			}
@@ -114,13 +116,13 @@ void __fastcall MonsterSendMode(GAME *ptGame, UNIT *hMonster, CLIENT *hClient)
 			dwCmd = 103;
 			if (ptModeInfo->field_04)
 			{
-				dwParam1 = D2CommonPathGetStepXRaw((DWORD)ptPath);
-				dwParam2 = D2CommonPathGetStepYRaw((DWORD)ptPath);
+				dwParam1 = D2CommonPathGetStepXRaw((DWORD)hPath);
+				dwParam2 = D2CommonPathGetStepYRaw((DWORD)hPath);
 			}
 			else
 			{
-				dwParam1 = D2CommonPathGetGameX(ptPath);
-				dwParam2 = D2CommonPathGetGameY(ptPath);
+				dwParam1 = D2CommonPathGetGameX(hPath);
+				dwParam2 = D2CommonPathGetGameY(hPath);
 			}
 		}
 		switch (dwMode)
@@ -133,14 +135,14 @@ void __fastcall MonsterSendMode(GAME *ptGame, UNIT *hMonster, CLIENT *hClient)
 			}
 			break;
 		case 0:
-			bField0 = D2CommonPathGetFacing(ptPath);
+			bField0 = D2CommonPathGetFacing(hPath);
 			bField1 = (BYTE)UNIT5(hMonster)->dwHitClass;
 			break;
 		case 12:
-			bField0 = D2CommonPathGetFacing(ptPath);
+			bField0 = D2CommonPathGetFacing(hPath);
 			break;
 		case 13:
-			bField0 = D2CommonPathGetSquareCountdown(ptPath);
+			bField0 = D2CommonPathGetSquareCountdown(hPath);
 			nLife = D2CommonStatsUnitGetValue(hMonster, 6) >> 8;
 			nMaxLife = D2CommonStatsUnitCalcMaxHp(hMonster) >> 8;
 			if (nMaxLife)
@@ -161,7 +163,7 @@ void __fastcall MonsterSendMode(GAME *ptGame, UNIT *hMonster, CLIENT *hClient)
 			bField1 = (BYTE)UNIT5(hMonster)->dwHitClass;
 			break;
 		default:
-			bField3 = D2CommonPathGetStopDistance(ptPath);
+			bField3 = D2CommonPathGetStopDistance(hPath);
 			if (dwMode == 1)
 			{
 				nLife = D2CommonStatsUnitGetValue(hMonster, 6) >> 8;

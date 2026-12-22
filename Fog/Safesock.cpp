@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\Fog\\Src\\Safesock.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\Fog\\Src\\Safesock.cpp"
 #include "FogLocal.h"
 #include <winsock.h>
 #include <stdio.h>

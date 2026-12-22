@@ -41,7 +41,7 @@ static __inline int CpuGetVendor(void)
 		return strcmp(szVendorId, "CyrixInstead") ? 0 : 3;
 }
 
-extern __inline DWORD CpuGetCpuid1(void)
+static __inline DWORD CpuGetCpuid1(void)
 {
 	DWORD nCpuid1;
 
@@ -54,15 +54,81 @@ extern __inline DWORD CpuGetCpuid1(void)
 	return nCpuid1;
 }
 
-DWORD __fastcall CpuGetSpeed(void);
+extern __inline DWORD CpuGetSpeed(void);
+static void __fastcall CpuGetName(char *pszName, int nVendor, DWORD nType, DWORD nFamily, DWORD nModel, DWORD nBrand);
 
-static __inline void CpuGetName(char *pszName, int nVendor, DWORD nFamily, DWORD nModel, DWORD nType)
+static __inline DWORD CpuGetBrand(void)
+{
+	DWORD nBrand;
+	DWORD nCpuid1;
+	int nVendor;
+	DWORD nFamily;
+
+	nBrand = 0;
+	nCpuid1 = CpuGetCpuid1();
+	nVendor = CpuGetVendor();
+	nFamily = (nCpuid1 >> 8) & 15;
+	if (nVendor == 1 && (nFamily >= 7 || (nFamily == 6 && (nCpuid1 & 240) >= 128)))
+	{
+		__asm
+		{
+			mov eax, 1
+			cpuid
+			mov nBrand, ebx
+		}
+	}
+	return nBrand;
+}
+
+void __fastcall CpuLogInfo(void)
+{
+	char szName[256];
+	DWORD nCpuid1;
+	int nVendor;
+	DWORD nType, nFamily, nModel, nStepping, nBrand;
+
+	switch (gtErrorManagerSysInfo.tSystemInfo.wProcessorLevel)
+	{
+	case 3:
+		FogErrorManagerLog("Intel 386");
+		return;
+	case 4:
+		FogErrorManagerLog("Intel 486");
+		return;
+	}
+	nVendor = CpuGetVendor();
+	nCpuid1 = CpuGetCpuid1();
+	nBrand = CpuGetBrand();
+	nType = (nCpuid1 >> 12) & 3;
+	nFamily = (nCpuid1 >> 8) & 15;
+	nModel = (nCpuid1 >> 4) & 15;
+	nStepping = nCpuid1 & 15;
+	nBrand &= 255;
+	CpuGetName(szName, nVendor, nType, nFamily, nModel, nBrand);
+	FogErrorManagerLog("Vendor:  %s", sgpszCpuVendors[nVendor]);
+	FogErrorManagerLog("Version: %s (Type %X, Family %X, Model %X, Stepping %X, Brand %X)", szName, nType, nFamily, nModel, nStepping, nBrand);
+	FogErrorManagerLog("Speed: Approx. %d MHz", CpuGetSpeed());
+}
+
+static void __fastcall CpuGetName(char *pszName, int nVendor, DWORD nType, DWORD nFamily, DWORD nModel, DWORD nBrand)
 {
 	strcpy(pszName, "{Unknown}");
 	switch (nVendor)
 	{
 	case 1:
-		if (nType == 0 && nFamily == 5 && nModel < 4)
+		if (nBrand == 1)
+			strcpy(pszName, "Celeron");
+		else if (nBrand == 2)
+			strcpy(pszName, "Pentium III");
+		else if (nBrand == 3)
+			strcpy(pszName, "Pentium III Xeon");
+		else if (nBrand == 4)
+			strcpy(pszName, "Pentium III");
+		else if (nBrand == 8)
+			strcpy(pszName, "Pentium 4");
+		else if (nBrand == 14)
+			strcpy(pszName, "Xeon");
+		else if (nType == 0 && nFamily == 5 && nModel < 4)
 			strcpy(pszName, "Pentium");
 		else if (nType == 0 && nFamily == 5 && nModel >= 4)
 			strcpy(pszName, "Pentium MMX");
@@ -74,18 +140,20 @@ static __inline void CpuGetName(char *pszName, int nVendor, DWORD nFamily, DWORD
 			strcpy(pszName, "Pentium MMX OD586");
 		else if (nType == 0 && nFamily == 6 && nModel < 3)
 			strcpy(pszName, "Pentium Pro");
+		else if (nType == 1 && nFamily == 6)
+			strcpy(pszName, "Pentium II OD");
 		else if (nType == 0 && nFamily == 6 && nModel < 5)
 			strcpy(pszName, "Pentium II");
 		else if (nType == 0 && nFamily == 6 && nModel == 5)
 			strcpy(pszName, "Pentium II or Celeron");
 		else if (nType == 0 && nFamily == 6 && nModel == 6)
 			strcpy(pszName, "Celeron");
-		else if (nType == 0 && nFamily == 6 && nModel >= 7)
+		else if (nType == 0 && nFamily == 6 && nModel == 7)
 			strcpy(pszName, "Pentium III");
-		else if (nType == 1 && nFamily == 6)
-			strcpy(pszName, "Pentium II OD");
+		else if (nType == 0 && nFamily == 6 && nModel >= 8)
+			strcpy(pszName, "Pentium III (no brand)");
 		else if (nType == 0 && nFamily == 15)
-			strcpy(pszName, "Pentium 4");
+			strcpy(pszName, "Pentium 4 (no brand)");
 		break;
 	case 2:
 		if (nFamily == 4)
@@ -102,8 +170,12 @@ static __inline void CpuGetName(char *pszName, int nVendor, DWORD nFamily, DWORD
 			strcpy(pszName, "Athlon");
 		else if (nFamily == 6 && nModel == 3)
 			strcpy(pszName, "Duron");
-		else if (nFamily == 6 && nModel >= 4)
+		else if (nFamily == 6 && nModel < 6)
 			strcpy(pszName, "Athlon");
+		else if (nFamily == 6 && nModel == 6)
+			strcpy(pszName, "Athlon MP, XP, or Mobile");
+		else if (nFamily == 6 && nModel == 7)
+			strcpy(pszName, "Duron Mobile");
 		break;
 	case 3:
 		if (nType == 0 && nFamily == 4)
@@ -118,35 +190,7 @@ static __inline void CpuGetName(char *pszName, int nVendor, DWORD nFamily, DWORD
 	}
 }
 
-void __fastcall CpuLogInfo(void)
-{
-	char szName[256];
-	DWORD nCpuid1;
-	int nVendor;
-	DWORD nType, nFamily, nModel, nStepping;
-
-	switch (gtErrorManagerSysInfo.tSystemInfo.wProcessorLevel)
-	{
-	case 3:
-		FogErrorManagerLog("Intel 386");
-		return;
-	case 4:
-		FogErrorManagerLog("Intel 486");
-		return;
-	}
-	nVendor = CpuGetVendor();
-	nCpuid1 = CpuGetCpuid1();
-	nType = (nCpuid1 >> 12) & 3;
-	nFamily = (nCpuid1 >> 8) & 15;
-	nModel = (nCpuid1 >> 4) & 15;
-	nStepping = nCpuid1 & 15;
-	CpuGetName(szName, nVendor, nFamily, nModel, nType);
-	FogErrorManagerLog("Vendor:  %s", sgpszCpuVendors[nVendor]);
-	FogErrorManagerLog("Version: %s (Type %X, Family %X, Model %X, Stepping %X)", szName, nType, nFamily, nModel, nStepping);
-	FogErrorManagerLog("Speed: Approx. %d MHz", CpuGetSpeed());
-}
-
-DWORD __fastcall CpuGetSpeed(void)
+extern __inline DWORD CpuGetSpeed(void)
 {
 	LARGE_INTEGER qwPerfStart;
 	LARGE_INTEGER qwPerfEnd;

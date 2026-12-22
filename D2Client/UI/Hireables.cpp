@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\Ui\\Hireables.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\Ui\\Hireables.cpp"
 #include "D2Client.h"
 
 #define NUM_PETICONS_EXP 29

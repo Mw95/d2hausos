@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Launch\\Src\\MainMenus.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Launch\\Src\\MainMenus.cpp"
 #include "D2Launch.h"
 #include "D2Macros.h"
 
@@ -16,7 +16,7 @@ typedef D2WINCONTROL *D2LAUNCHCHILDREN[MAX_CHILDREN];
 typedef HCELFILE D2LAUNCHCELS5[5];
 typedef HCELFILE D2LAUNCHCELS3[3];
 typedef D2WINCONTROL *D2LAUNCHHEROES[7];
-typedef char D2LAUNCHREALM[128];
+typedef char D2LAUNCHREALM[256];
 
 static D2WINCONTROL * sgptTcpIpAddress = 0;
 static D2WINCONTROL * sgptExpansionLabel = 0;
@@ -1810,7 +1810,7 @@ static BOOL __stdcall MainMenusOnLoginChange(DWORD dwZero)
 	{
 		nAccount = Unicode::strlen(pwszAccount);
 		nPassword = Unicode::strlen(pwszPassword);
-		if (nAccount >= 1 && nAccount <= 16 && nPassword >= 1 && nPassword <= 13)
+		if (nAccount >= 1 && nAccount <= 50 && nPassword >= 1 && nPassword <= 13)
 			fUsable = TRUE;
 	}
 	if (sgptLoginOk)
@@ -1833,7 +1833,7 @@ static void __fastcall MainMenusLoginCheck(void)
 	{
 		nAccount = Unicode::strlen(pwszAccount);
 		nPassword = Unicode::strlen(pwszPassword);
-		if (nAccount >= 1 && nAccount <= 16 && nPassword >= 1 && nPassword <= 13)
+		if (nAccount >= 1 && nAccount <= 50 && nPassword >= 1 && nPassword <= 13)
 			fUsable = TRUE;
 	}
 	if (sgptLoginOk)
@@ -3940,11 +3940,11 @@ BOOL __fastcall MainMenusStart(const char *pszName, WORD wFlags, BYTE bClass, co
 		if (dwStatus == 123)
 		{
 			FogErrorManagerLog("Character '%s' expired", gptParams->szName);
-			Unicode awszText[128];
-			Unicode awszName[128];
-			Unicode::win2Unicode(awszName, gptParams->szName, 128);
+			Unicode awszText[256];
+			Unicode awszName[256];
+			Unicode::win2Unicode(awszName, gptParams->szName, 256);
 			D2MCPClientD2MCPClose();
-			Unicode::sprintf(128, awszText, (const Unicode *)D2LangStrGetStringByIndex(10075), awszName);
+			Unicode::sprintf(256, awszText, (const Unicode *)D2LangStrGetStringByIndex(10075), awszName);
 			MainMenusDestroyBoxChildren();
 			MainMenusOkBoxSmallFont((const WORD *)awszText, MainMenusToCharSel);
 			return FALSE;
@@ -4240,10 +4240,10 @@ void __fastcall MainMenusCreateOnRealm(void)
 			{
 			FogErrorManagerLog("Character '%s' already exists in Realm", gptParams->szName);
 			D2MCPClientD2MCPClose();
-			Unicode awszText[128];
-			Unicode awszName[128];
-			Unicode::win2Unicode(awszName, gptParams->szName, 128);
-			Unicode::sprintf(128, awszText, (const Unicode *)D2LangStrGetStringByIndex(10972), awszName);
+			Unicode awszText[256];
+			Unicode awszName[256];
+			Unicode::win2Unicode(awszName, gptParams->szName, 256);
+			Unicode::sprintf(256, awszText, (const Unicode *)D2LangStrGetStringByIndex(10972), awszName);
 			MainMenusCancelBox((const WORD *)awszText, MainMenusOpenClassSelect, TRUE);
 			return;
 			}
@@ -4558,8 +4558,8 @@ int __fastcall MainMenusConnectRealm(const char *pszRealm, BOOL fAsync)
 			MainMenusErrorBox(5210, MainMenusToCharSel);
 		return 2;
 	}
-	StormSStrCopy(gptParams->szRealm, pszRealm, 128);
-	StormSStrCopy(gptParams->szCharRealm, pszRealm, 128);
+	StormSStrCopy(gptParams->szRealm, pszRealm, 256);
+	StormSStrCopy(gptParams->szCharRealm, pszRealm, 256);
 	D2MCPClientD2MCPConnect(&ptReply->field_04);
 	nState = 3;
 	if (!fAsync)

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\MONSTER\\MonsterRegion.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\MONSTER\\MonsterRegion.cpp"
 
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -51,7 +51,7 @@ struct CRITTERRUN
  	BYTE		bFirst;
  	BYTE		bCount;
 };
-static struct CRITTERRUN sgatCritterRun[8] =
+static struct CRITTERRUN sgatCritterRun[5] =
 {
 	{ 0, 1 }, { 0, 0 }, { 0, 0 }, { 0, 0 },
 };

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\Logging\\Logging.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\Logging\\Logging.cpp"
 #include <stdio.h>
 #include <stdarg.h>
 #include "../D2Common.h"
@@ -26,7 +26,7 @@ void __fastcall LoggingToggle(DWORD fEnable)
 		LeaveCriticalSection(&sgtLogLock);
 		if (sghLogFile)
 		{
-			LoggingWrite(1, 8, 2, 524288, "C:\\Projects\\Diablo2\\Source\\D2Common\\Logging\\Logging.cpp", 245, "Log Started");
+			LoggingWrite(1, 8, 2, 524288, "C:\\Src\\Diablo2\\Source\\D2Common\\Logging\\Logging.cpp", 245, "Log Started");
 			return;
 		}
 		DeleteCriticalSection(&sgtLogLock);
@@ -153,7 +153,7 @@ DWORD __fastcall LoggingOpenNamed(const char *pszFileName)
 	LeaveCriticalSection(&sgtLogLock);
 	if (sghLogFile)
 	{
-		LoggingWrite(1, 8, 2, 524288, "C:\\Projects\\Diablo2\\Source\\D2Common\\Logging\\Logging.cpp", 245, "Log Started");
+		LoggingWrite(1, 8, 2, 524288, "C:\\Src\\Diablo2\\Source\\D2Common\\Logging\\Logging.cpp", 245, "Log Started");
 		return 1;
 	}
 	DeleteCriticalSection(&sgtLogLock);

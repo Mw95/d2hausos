@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2CMP\\SRC\\CelCmp.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2CMP\\SRC\\CelCmp.cpp"
 #include "D2Cmp.h"
 #include "D2Cmp.h"
 #include "StormImports.h"

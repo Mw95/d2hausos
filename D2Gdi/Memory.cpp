@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Gdi\\Src\\Memory.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Gdi\\Src\\Memory.cpp"
 #include <windows.h>
 #include "StormImports.h"
 

@@ -1,5 +1,5 @@
 #include "../D2game.h"
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\SKILLS\\SkillAma.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\SKILLS\\SkillAma.cpp"
 #include "D2Macros.h"
 #include "../GAME/Event.h"
 #include "../GAME/SCmd.h"
@@ -424,11 +424,6 @@ BOOL __fastcall SkillsGuidedArrow(GAME *ptGame, UNIT *hUnit, int nLevel)
 	return TRUE;
 }
 
-void __fastcall SkillsStrafeModify(UNIT *hMissile, DWORD dwPercent)
-{
-	D2CommonStatsUnitSetValue(hMissile, 25, D2CommonStatsUnitGetValue(hMissile, 25) + dwPercent);
-}
-
 #line 443
 BOOL __fastcall SkillsChargedStrikeStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 {
@@ -609,6 +604,13 @@ BOOL __fastcall SkillsStrafe(GAME *ptGame, UNIT *hUnit, int nLevel)
 #line 614
 int __fastcall SkillsGetWeaponReach(UNIT *hUnit);
 
+#line 443
+void __fastcall SkillsStrafeModify(UNIT *hMissile, DWORD dwPercent)
+{
+	D2CommonStatsUnitSetValue(hMissile, 25, D2CommonStatsUnitGetValue(hMissile, 25) + dwPercent);
+}
+
+#line 616
 BOOL __fastcall SkillsFendStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 {
 	UNIT *hTarget;

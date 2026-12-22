@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\Monsters\\MONSTERS.CPP"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\Monsters\\MONSTERS.CPP"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"

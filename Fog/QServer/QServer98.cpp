@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\Fog\\Src\\QServer\\QServer98.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\Fog\\Src\\QServer\\QServer98.cpp"
 #include "FogLocal.h"
 #include <winsock.h>
 #include <stdio.h>
@@ -7,7 +7,7 @@
 
 static DWORD __stdcall sServeThread(void *pContext);
 
-BOOL __fastcall QServer98Start(QSERVER *ptServer, u_short nPort)
+BOOL __fastcall QServer98Start(QSERVER *ptServer, int nPort)
 {
 	SOCKET hSocket;
 	SOCKADDR_IN tAddress;

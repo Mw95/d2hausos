@@ -1,7 +1,7 @@
 #ifndef BNCONNECT_H
 #define BNCONNECT_H
 
-typedef char BNNAME[128];
+typedef char BNNAME[256];
 typedef char BNHOSTNAME[256];
 typedef char BNSERVERLIST[512];
 typedef char *BNADDRLIST[2];
@@ -29,6 +29,8 @@ extern BOOL sgfCancelled;
 DWORD WINAPI BnConnectPump(LPVOID pArg);
 BOOL __fastcall BnConnectSetName(const char *pszName);
 BOOL __fastcall BnConnectOnLobbyNotification(BYTE *pbData, DWORD dwLength);
+BOOL __fastcall BnConnectOnExtraWork(BYTE *pbData, DWORD dwLength);
+BOOL __fastcall BnConnectOnExtraWorkAlways(BYTE *pbData, DWORD dwLength);
 void __fastcall BnConnectSetStage(int nStage);
 BOOL __fastcall BnConnectRequestServerIni(void);
 BOOL __fastcall BnConnectSetCancelled(void);

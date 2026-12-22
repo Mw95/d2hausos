@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DATATBLS\\ItemTbls.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DATATBLS\\ItemTbls.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
@@ -6,7 +6,7 @@
 #include "DataTbls.h"
 #include <stddef.h>
 #include <stdlib.h>
-typedef int ItemTblsPad00; typedef int ItemTblsPad01; typedef int ItemTblsPad02; typedef int ItemTblsPad03; typedef int ItemTblsPad04; typedef int ItemTblsPad05; typedef int ItemTblsPad06; typedef int ItemTblsPad07; typedef int ItemTblsPad08; typedef int ItemTblsPad09; typedef int ItemTblsPad10; typedef int ItemTblsPad11; typedef int ItemTblsPad12;
+
 struct BOOKSPELL
 {
  	DWORD		dwScrollSpellCode;

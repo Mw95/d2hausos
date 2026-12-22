@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\GAME\\CCmd.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\GAME\\CCmd.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../D2gameImports.h"
@@ -21,7 +21,7 @@ void __fastcall ProcessCltSysMessage(SRVMSG *ptMsg, DWORD dwLength)
 	DWORD dwError;
 	DWORD dwFull;
 	DWORD dwResult;
-	char szName[16];
+	char szName[51];
 
 	dwClientId = ptMsg->dwClientId;
 	ptMsg = (SRVMSG *)&ptMsg->uPacket;

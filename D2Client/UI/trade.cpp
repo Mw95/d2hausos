@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\Ui\\trade.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\Ui\\trade.cpp"
 #include "../D2Client.h"
 #include "D2Macros.h"
 
@@ -145,7 +145,6 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 	UNIT *ptOther;
 	DWORD dwInventory;
 	DWORD dwGold;
-	DWORD dwTick;
 	int nState;
 
 	switch (pbCmd[1])
@@ -174,13 +173,7 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 			{
 				if (!UIChangeState(23, 0, 0))
 				{
-					MsgSendCommandThreeWords(79, 2, 0, 0);
-					if (sgnTrade10143424 == 7)
-						return;
-					sgbTrade10143414 = 1;
-					dwTick = GetTickCount();
-					sgnTrade10143424 = 7;
-					sgdwTrade1014340c = dwTick;
+					UITradeGiveUp();
 					return;
 				}
 				UIInvClearTradeHold();
@@ -199,8 +192,9 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 		}
 		else
 		{
+			UITradeGiveUp();
 			FogErrorManagerLog("waiting for query response mode:%d at line %d of file %s\n", sgnTrade10143424,
-#line 423
+#line 424
 				__LINE__, D2_THIS_FILE);
 		}
 		return;
@@ -243,13 +237,7 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 				{
 					if (!UIChangeState(23, 0, 0))
 					{
-						MsgSendCommandThreeWords(79, 2, 0, 0);
-						if (sgnTrade10143424 == 7)
-							return;
-						sgbTrade10143414 = 1;
-						dwTick = GetTickCount();
-						sgnTrade10143424 = 7;
-						sgdwTrade1014340c = dwTick;
+						UITradeGiveUp();
 						return;
 					}
 					sgdwTrade1014340c = (DWORD)-1;
@@ -263,7 +251,8 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 		}
 		else
 		{
-#line 478
+			UITradeGiveUp();
+#line 480
 			FogErrorManagerLog(" mode:%d at line %d of file %s\n", sgnTrade10143424, __LINE__, D2_THIS_FILE);
 		}
 		return;
@@ -276,8 +265,7 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 			return;
 		sgdwTrade1014340c = (DWORD)-1;
 		UIInvOpenTrade(1);
-		nState = sgnTrade10143424;
-		switch (nState)
+		switch (sgnTrade10143424)
 		{
 		case 3:
 			sgnTrade10143424 = 5;
@@ -291,14 +279,20 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 			UIInvSetTradeStates(0, 1);
 			FogErrorManagerLog("other ready mode %d recvd%d at line %d of file %s\n", sgnTrade10143424,
 				pbCmd[1],
-#line 507
+#line 509
+				__LINE__, D2_THIS_FILE);
+			return;
+		case 6:
+			FogErrorManagerLog("other ready mode %d recvd %d at line %d of file %s\n", sgnTrade10143424, pbCmd[1],
+#line 512
 				__LINE__, D2_THIS_FILE);
 			return;
 		case 7:
 			return;
 		default:
-			FogErrorManagerLog("other ready mode %d recvd %d at line %d of file %s\n", nState, pbCmd[1],
-#line 511
+			UITradeGiveUp();
+			FogErrorManagerLog("other ready mode %d recvd %d at line %d of file %s\n", sgnTrade10143424, pbCmd[1],
+#line 516
 				__LINE__, D2_THIS_FILE);
 			return;
 		}
@@ -336,8 +330,9 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 			}
 			return;
 		default:
-			FogErrorManagerLog("other not ready state %s recvd %d at line %d of file %s\n", nState, pbCmd[1],
-#line 556
+			UITradeGiveUp();
+			FogErrorManagerLog("other not ready state %d recvd %d at line %d of file %s\n", sgnTrade10143424, pbCmd[1],
+#line 562
 				__LINE__, D2_THIS_FILE);
 			return;
 		}
@@ -439,7 +434,7 @@ BOOL __fastcall UITradeIsPanelClosed(void)
 	return !sgbTrade10143428;
 }
 
-#line 651
+#line 652
 void __fastcall UITradeChangeGoldOffer(DWORD dwOffer)
 {
 	DWORD dwGold;

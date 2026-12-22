@@ -1,36 +1,36 @@
 # Diablo II Hausos
 
-Decompiled source code of Diablo II 1.09b (Lord of Destruction), reconstructed from the original binaries, that builds to modules
+Decompiled source code of Diablo II 1.09d (Lord of Destruction), reconstructed from the original binaries, that builds to modules
 byte-for-byte identical to the originals. A module is added
-here once its build matches the original; the modules so far (patch 1.09b rebuilds Bnclient.dll and Game.exe; the other
-files are 1.09's, unchanged, and Diablo II.exe is still 1.07's):
+here once its build matches the original; the modules so far (patch 1.09d rebuilds every DLL and Game.exe with another compiler;
+D2VidTst.exe is 1.09's, unchanged, and Diablo II.exe is still 1.07's):
 
 | file | size | sha256 |
 |---|---|---|
-| `D2Net.dll` | 53,302 | `cec791f710c06182937489d8e143fc2b08c1f051486a2f791c46a1de8aa1f195` |
-| `D2Lang.dll` | 77,879 | `b5b6ebad9b269d61c84ad941a5228f90f23a56cee743f87e335003b6e2265af0` |
-| `D2MCPClient.dll` | 49,212 | `06f5c67bfc9404f9ec70250ad1e07ab250744ae3ecc78ef60fccdc3741f7a4fe` |
-| `D2Gdi.dll` | 53,302 | `6cb28f6356930ac8a777c4c66869c816a629e68212b8bfcac5032713dfacd448` |
-| `D2DDraw.dll` | 81,976 | `3f52f9fd6933e483ea914ffaef41c80bf44dd573b1275eb0adb49b7dd50d31fd` |
-| `D2sound.dll` | 90,168 | `e1035269090cb875ad0b1dd981a635f9b1c39edce2f08d0b792bebb13f15fa70` |
-| `D2Launch.dll` | 188,473 | `72747623dffa1133dc15c4e96dd42d8bf7304e2e0997abb68636a35daa7294c7` |
-| `D2Multi.dll` | 151,608 | `bf9b2c8ba1e99669b7f15fe3254d08a4acd97ccece2d8034ce0b079f3c7548cc` |
-| `D2Glide.dll` | 94,264 | `11edcc24f5369f0c4708971d6208ed905c3ded991d2dca15e665c9b5df15750b` |
-| `D2Direct3D.dll` | 114,747 | `2f69a9e02f4a072c2fc1aad62aab375cffdfbc121d872c899116b71ac0951087` |
-| `D2Game.dll` | 1,028,151 | `1bc4ea529b02fb18a6b165f8d668155865b4f49577a53dae3daceaf34f711eee` |
-| `D2Common.dll` | 692,281 | `517e5e64d9f641df2e9112a9ed0a01e868911ff597ce9c02b28808e62c0091e3` |
-| `Bnclient.dll` | 131,140 | `792ba44c6f1e028ca1f12c6c778bc2103999184597b8fe149d056ebffd682395` |
-| `Fog.dll` | 180,276 | `6cd7108a415a02bf1f77486669dc3a8002900e5e80559793c187bd1c5c200799` |
-| `D2gfx.dll` | 81,974 | `cde80e558ba5ed7c4e80d424eb1fb7ff9e166a635bf95ce6e38b20ae26bd3d9a` |
-| `D2Win.dll` | 163,894 | `1683753728c7ab5735fbcefdfd5c38705c4995f526d7f57836a1dc937e0f7b8e` |
-| `D2CMP.dll` | 159,798 | `4c53dd7c7b0bb31fda834bc9a0709ad3446979c92e35cb0cb9c652caa2826cf6` |
-| `Storm.dll` | 266,294 | `83ec65e93a66ed8f31787d74939d8a38323166081bd3564204b7ab776879f2e2` |
+| `D2Net.dll` | 53,297 | `aea0ce29c9a54a43c71f858d855828c74a1255268d75512bc7e86cf82ba0199c` |
+| `D2Lang.dll` | 77,874 | `3d96cb0adcbbb9b2edda3b4dbf54c78e0c41e707081d0386b69a6cdc052c94a3` |
+| `D2MCPClient.dll` | 49,207 | `e2d5551e08077d23bc2962ecd75f3df864bf1c970c5a99d64fac1e04f5505e4e` |
+| `D2Gdi.dll` | 53,297 | `f8a8ed9c10b0a818763786fdabcf6064dfba50a7b3715b6d1eaff955b8e22aeb` |
+| `D2DDraw.dll` | 81,971 | `b777ec23a4b93fea3e336bcbabb37e486bd8b346d35ae6135058233cfa0eb616` |
+| `D2sound.dll` | 90,163 | `ad87c985bb15b57dda8ad7dbb0f6b946ebb9cfcff35c5c136df209d36a8aaa0d` |
+| `D2Launch.dll` | 188,468 | `645403742ba28a47c0d0e67fed3bcfdf88775fadb1caf76a9381010cfa2cf2fb` |
+| `D2Multi.dll` | 151,603 | `1494e99d6cfcc854750a913bd85b8dc94f03352f6bd748634500860676d6e0b6` |
+| `D2Glide.dll` | 94,259 | `3b0d7b872431d0d57db07b995148f240dce658e2ee7b39b40c5aba06627e9aca` |
+| `D2Direct3D.dll` | 114,742 | `72095046d2cb830f83810115b13b229e74d345231f6cd34dfc9fdf358977a3fe` |
+| `D2Game.dll` | 1,028,146 | `477c14010cde02a186485b41f91229e5c9231cd49c7f2db92cd226d5f0c173f9` |
+| `D2Common.dll` | 692,276 | `cf1d735a2d6f6747f31158967466e4f049c7b00562b5dcede1565421f4940cd8` |
+| `Bnclient.dll` | 131,124 | `ff7fad1bd69421091f0884b6156a4502c8ec30f3025e64b1403c37155882f705` |
+| `Fog.dll` | 188,463 | `51b516cb4b6b61df6231de4903b962e3939667c7c9c5abfb07028babcdd4b5fe` |
+| `D2gfx.dll` | 81,969 | `0cc72acdbb00a761d218af072c0cd99afa4ee1d97698238695a0ff02dad50a2d` |
+| `D2Win.dll` | 163,889 | `b558c1b55325c0935e5e7c1203cb588532a938632ad940a939dffcfc51df2c1d` |
+| `D2CMP.dll` | 159,793 | `e63fe9444866586607a1420c8ed30ab4d73f57743295699a13bb244b6b7853bc` |
+| `Storm.dll` | 266,294 | `d0bb72206211b0aeb8cef8655081fbcda78925d0e4b19d501e9fecb239233a2a` |
 | `D2VidTst.exe` | 176,128 | `bb6b81c02a6438a3c5ecd89fbde5e0e4ab2ae79b2f4ac9a5af60a98e8ed88f5b` |
-| `Game.exe` | 94,261 | `2a0a3c4a01997cbbeab34685d45663947db08bdafbf1d714ec522a26af288461` (see below) |
+| `Game.exe` | 94,261 | `463f973395faa92a834c4422e8078c215c24771e4c124bc817db7ca73d53f759` (see below) |
 | `Diablo II.exe` | 36,864 | `147e33cc5d2dd9520d143847b35c1c8410a432c605155e0d9678b5b9450a7938` |
-| `D2Client.dll` | 1,138,745 | `78dcb842a17b09d798fc41f0d88c9ce335d69c92872fb91996105ade5cabee02` |
+| `D2Client.dll` | 1,134,644 | `c7de352d3857d03f8f8d6a6649254f63c16fd835e84816785af298e56e3f51bf` |
 
-**Game.exe** is the one module without the original's sha256: the shipped Game.exe (428,163 bytes, sha256 `add36ecb630a3b7cd73700bc22298f340ce9999ba97bf172e9a034459fb44a88`) is this program (version 1.0.9.20) wrapped by the SecuROM 4.54.00 copy protection, which encrypted its code and added its own sections. The build here is the program as Blizzard's linker wrote it, before the wrapper; every byte of it that survives in the shipped file is identical: the headers, `.rdata`, `.data`, `.rsrc`, the head of `.reloc`, and the code, compared after decrypting it from the file on disk (the wrapper encrypts the code with `C[i] = (P[i] ^ P[i+1]) + K[i % 14]`, the same cipher and key as in 1.01 - 1.09). The 188 API call operands, which the wrapper rewrote, and a 512-byte start-up block, encrypted a second time, cannot be compared on disk.
+**Game.exe** is the one module without the original's sha256: the shipped Game.exe (448,675 bytes, sha256 `b211b8ad79e9f2bbb29f6e7b0d861cadbd1fe63438a12d740f01404fd2ce8df6`) is this program (version 1.0.9.22) wrapped by the SecuROM 4.62.00 copy protection, which encrypted its code and added its own sections. The build here is the program as Blizzard's linker wrote it, before the wrapper; every byte of it that survives in the shipped file is identical: the headers, `.rdata`, `.data`, `.rsrc`, the head of `.reloc`, and the code, compared after decrypting it from the file on disk (the wrapper encrypts the code with `C[i] = (P[i] ^ P[i+1]) + K[i % 14]`, the same cipher and key as in 1.01 - 1.09). The 188 API call operands, which the wrapper rewrote, and a 512-byte start-up block, encrypted a second time, cannot be compared on disk.
 
 ## Requirements
 
@@ -51,8 +51,8 @@ sh build.sh     # builds every module into out/ and checks each sha256
 Bnclient.dll, D2CMP.dll, Storm.dll, D2Client.dll, D2VidTst.exe, Game.exe and Diablo II.exe also need data that is not in this repository (Blizzard's data: three tables, Storm's public key and palette, six icons, D2VidTst's eight translations). The build
 downloads them on every run from https://github.com/seperaGG/d2hausos-assets (`tools/fetch-assets.sh`, into
 out/assets; needs git and network). `PROP=<dir> sh build.sh` uses a local copy of that repository instead.
-This copy (branch v1.09b) downloads the assets branch `v1.09b`: the assets repository has one branch per game version, and each branch of this repository builds against its own: main (1.00) uses `v1.00`, every other branch the assets branch of the same name (a version whose assets equal an older version's starts as a copy of that branch). `D2_ASSETS_BRANCH=<branch> sh build.sh` takes another
-assets branch (`v1.08` and `v1.09` have the same files); the line `assets: branch ..., commit ...` in the build output shows which one was used.
+This copy (branch v1.09d) downloads the assets branch `v1.09d`: the assets repository has one branch per game version, and each branch of this repository builds against its own: main (1.00) uses `v1.00`, every other branch the assets branch of the same name (a version whose assets equal an older version's starts as a copy of that branch). `D2_ASSETS_BRANCH=<branch> sh build.sh` takes another
+assets branch (`v1.08`, `v1.09` and `v1.09b` have the same files); the line `assets: branch ..., commit ...` in the build output shows which one was used.
 
 ## Downloads
 
@@ -65,18 +65,17 @@ assets branch (`v1.08` and `v1.09` have the same files); the line `assets: branc
 | Platform SDK, April 2000 (headers, system import libraries, msvcrt.dll) | <https://archive.org/download/x05-74598_0600_Platform_SDK_April2000_Edition.iso.7z/x05-74598_0600_Platform_SDK_April2000_Edition.iso.7z> | `d997b70fac386e46cfde7f509747869f5887cb87b88d09fb3495ee7096b6778f` |
 | Platform SDK, September 1999 (MSDN October 1999 disc 6; only its ddraw.lib, for D2VidTst) | <https://archive.org/download/msdn-disc6-october-1999-x05-05207/1_PLATSDK.iso> | `6ebf3a588079468faded09f1877296887e1d18d26a4298caabfb26a0fce1221b` |
 | wibo 1.2.0 (runs cl and lib on Linux) | <https://github.com/decompals/wibo/releases/download/1.2.0/wibo-i686> | `2575d3b0a2f408b2c2b0850db56f1af5d005a138394a6774eba77b6708ecc304` |
-| Visual C++ 6.0 SP3 back end, cvtres and link (c2.dll 12.00.8447, cvtres 5.00.1736, link 6.00.8447; decomp.me's msvc6.3 package, for Diablo II.exe) | <https://github.com/OmniBlade/decomp.me/releases/download/msvcwin9x/msvc6.3.tar.gz> | `84f73e718b3671bfd5de3b7764622b07633b572ee826ca3b77602d224c128608` |
+| Visual C++ 6.0 SP3 compiler, cvtres and link (c1 / c1xx 12.00.8472, c2.dll 12.00.8447, cvtres 5.00.1736, link 6.00.8447; decomp.me's msvc6.3 package, for the DLLs, Game.exe and Diablo II.exe) | <https://github.com/OmniBlade/decomp.me/releases/download/msvcwin9x/msvc6.3.tar.gz> | `84f73e718b3671bfd5de3b7764622b07633b572ee826ca3b77602d224c128608` |
 | Visual C++ 2.0 (2.00.4244; its LIB.EXE and LINK.EXE, CHKSTK.OBJ and MSVCRT.LIB, for Storm) | <https://dl.winworldpc.com/Abandonware%20Applications/PC/Microsoft%20Visual%20C++%202.0%20(2.00.4244).7z> (item page <https://winworldpc.com/download/47c39fe2-809a-6218-c39a-11c3a4e284a2>) | `adc2260534258ee84fdbccf46609ba587d4126113f4ddbc30e9b56eff80ca761` |
-| Visual Studio 6.0 Service Pack 4 (cl 12.00.8804, c1 / c1xx 12.00.8867, c2 12.00.8799, link 6.00.8447, cvtres 5.00.1736 and the SP4 C runtime libraries; for the DLLs and Game.exe) | <https://archive.org/download/X05-86592/2000-08_X05-86592_X05-78367_vs6sp4.7z> | `09ea2026811f1d29a403aebd9f799528ddbd664c0aedd7b809c1b395f82ba831` |
-| Visual Studio 6.0 Service Pack 5 (cl 12.00.8804, c1 12.00.8867, c1xx 12.00.8964, link 6.00.8447, cvtres 5.00.1736 and the SP5 C runtime libraries, for D2VidTst; a self-extracting archive that `setup.sh` reads with 7z and cabextract and never runs) | <https://archive.org/download/vcpp5/vs6sp5.exe> | `10a834041223ad21181c0e87c0a90930d976498556af2e8f959a044101e6a604` |
+| Visual Studio 6.0 Service Pack 4 (only its back end c2 12.00.8799, link 6.00.8447, cvtres 5.00.1736 and C runtime libraries, for Storm) | <https://archive.org/download/X05-86592/2000-08_X05-86592_X05-78367_vs6sp4.7z> | `09ea2026811f1d29a403aebd9f799528ddbd664c0aedd7b809c1b395f82ba831` |
+| Visual Studio 6.0 Service Pack 5 (cl 12.00.8804, c1 12.00.8867, c1xx 12.00.8964, link 6.00.8447, cvtres 5.00.1736, for D2VidTst, and the SP5 C runtime libraries, for the DLLs, Game.exe and D2VidTst; a self-extracting archive that `setup.sh` reads with 7z and cabextract and never runs) | <https://archive.org/download/vcpp5/vs6sp5.exe> | `10a834041223ad21181c0e87c0a90930d976498556af2e8f959a044101e6a604` |
 | Visual C++ 6.0 Processor Pack (only its back end c2.dll 13.00.9044, for D2VidTst; a self-extracting archive that `setup.sh` reads with 7z and never runs) | <https://archive.org/download/vcpp5/vcpp5.exe> | `96817df1bb0cb58e5b1d0fbcc5b993a63548182add1fbff66365401203ecfb6c` |
-| DirectX 8.0 SDK (only its ddraw.lib, dsound.lib and dxguid.lib, for D2DDraw, D2Direct3D and D2sound; a self-extracting zip that `setup.sh` reads as a zip and never runs) | <https://archive.org/download/dx8sdk/dx8sdk.exe> | `719f8fe4f02af5f435aac4a90bf9ef958210e6bd1d1e9715f26d13b10a73cb6c` |
 | PKWARE Data Compression Library for Win32 1.11, `IMPLODE.LIB` (Storm's codec) | <https://raw.githubusercontent.com/seperaGG/d2hausos-tools/45a4e774fd915c280e489db1ea4bbbac18a0e602/pkware-dcl-1.11/IMPLODE.LIB> | `96f062c932474721b0390b4dd5abd4802e93f3393a60be8b14dd2cf9f7df7490` |
 | Intel JPEG Library 1.1 import library `ijl11.lib` (1999-08-05, Intel's redistributable; for D2Win) | <https://raw.githubusercontent.com/seperaGG/d2hausos-tools/45a4e774fd915c280e489db1ea4bbbac18a0e602/intel-ijl-1.1/ijl11.lib> | `ba187eb00a12d0d90593cbcd994686a618ab7839f1599f7ab7d16ddc9c3d16b6` |
 
 Item pages: <https://archive.org/details/X04-62912>,
 <https://archive.org/details/x05-74598_0600_Platform_SDK_April2000_Edition.iso.7z> (a torrent is offered there too),
-<https://archive.org/details/msdn-disc6-october-1999-x05-05207>, <https://archive.org/details/X05-86592>, <https://archive.org/details/vcpp5>, <https://archive.org/details/dx8sdk>.
+<https://archive.org/details/msdn-disc6-october-1999-x05-05207>, <https://archive.org/details/X05-86592>, <https://archive.org/details/vcpp5>.
 
 ## Contents
 
@@ -88,7 +87,7 @@ Item pages: <https://archive.org/details/X04-62912>,
 | `build.sh` | compiles and links every module |
 | `LICENSE` | MIT License |
 | `Bnclient/SRP/LICENSE-redivivus` | the MIT License of redivivus, whose statement logic 16 functions of `Bnclient/SRP/` follow |
-| `tools/msvc.sh` | runs `cl`/`lib`/`cvtres` (and `cl-sp3`/`cvtres-sp3`, VC6 SP3's back end and cvtres; `lib20`, VC 2.0's lib) under wibo and `link`/`rc`/`mc` under Wine, with the linker on a fixed clock so it writes the original timestamps; `D2_TOOLSET=sp4` / `sp4c2` selects VC6 SP4's compiler (or RTM's front end with SP4's back end), linker and C runtime; `D2_TOOLSET=sp3c2` VC6 SP3's back end, linker and cvtres with the RTM C runtime; `D2_TOOLSET=sp5pp` VC6 SP5's compiler front end, linker and C runtime with the Processor Pack's back end (D2VidTst); `D2_DXSDK=1` / `D2_VCLIB=1` link with the DirectX 8.0 SDK's / Visual C++'s own import libraries first; `D2_DDRIVE=1` gives Wine a D: drive (1.07's Storm PDB path; not used by 1.09b); `pdbdir <root>` prints the PDB directory under another source root (Bnclient, Game) |
+| `tools/msvc.sh` | runs `cl`/`lib`/`cvtres` (and `cl-sp3`/`cvtres-sp3`, VC6 SP3's back end and cvtres; `lib20`, VC 2.0's lib) under wibo and `link`/`rc`/`mc` under Wine, with the linker on a fixed clock so it writes the original timestamps; `D2_TOOLSET=sp3r5` selects VC6 SP3's compiler, linker and cvtres with SP5's C runtime (the DLLs and Game.exe); `D2_TOOLSET=sp4c2` RTM's front end with VC6 SP4's back end, linker and C runtime (Storm); `D2_TOOLSET=sp3c2` VC6 SP3's back end, linker and cvtres with the RTM C runtime; `D2_TOOLSET=sp5pp` VC6 SP5's compiler front end, linker and C runtime with the Processor Pack's back end (D2VidTst); `D2_VCLIB=1` links with Visual C++'s own import libraries first; `D2_DDRIVE=1` gives Wine a D: drive (1.07's Storm PDB path; not used by 1.09d); `pdbdir <root>` prints the PDB directory under another source root |
 | `tools/bin2inc.py`, `tools/fetch-assets.sh`, `tools/restype.py` | write a downloaded table as a C initializer list; download the assets; join D2VidTst's resource files and give its compiled dialogs their resource type |
 | `tools/sdk-include.py` | rebuilds the SDK's header directory from its cabinet files |
 

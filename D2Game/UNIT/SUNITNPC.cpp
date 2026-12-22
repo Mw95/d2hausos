@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\UNIT\\SUNITNPC.CPP"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\UNIT\\SUNITNPC.CPP"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "MinMax.h"
@@ -77,13 +77,6 @@
 #define ITEMTYPE_16				22
 
 #pragma pack(push, 1)
-struct NPCEVENTPACKET
-{
- 	BYTE		bCmd;
- 	BYTE		bType;
- 	DWORD		dwUnitId;
- 	WORD		wEvent;
-};
 struct NPCHIREPACKET
 {
  	BYTE		bCmd;
@@ -287,7 +280,6 @@ void __fastcall SUnitNpcInitHires(GAME *ptGame, DWORD dwClassId, NPCPROXY *pInv 
 	if (pInv->ItemList.bHiresDrawn)
 		return;
 	pInv->ItemList.bHiresDrawn = 1;
-	ptSeed;
 	if (pInv->ptHires)
 		return;
 #line 76

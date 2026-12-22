@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Direct3D\\Src\\d3dCore.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Direct3D\\Src\\d3dCore.cpp"
 #include "d3dCore.h"
 #include "d3dCaches.h"
 #include "StormImports.h"
@@ -112,7 +112,7 @@ BOOL WINAPI D3DDetectBoards(void)
 BOOL __fastcall D3DSetup(D3DDRAWCTX *ptDrawCtx, D3DBLITTABLE *ptBlitTable)
 {
 	D3DDDOBJECT *lpDD;
-	BYTE abIdentifier[1064];
+	BYTE abIdentifier[2128];
 	WORD wProduct;
 	WORD wVersion;
 	WORD wSubVersion;
@@ -191,7 +191,7 @@ BOOL __fastcall D3DSetup(D3DDRAWCTX *ptDrawCtx, D3DBLITTABLE *ptBlitTable)
 	D3DWallStartup();
 	D3DSmackStartup();
 	FogErrorManagerLog("\n----------------------------------------------\n");
-#line 837
+#line 844
 	pcsPause = (CRITICAL_SECTION *)D2ALLOC2(sizeof(CRITICAL_SECTION));
 	InitializeCriticalSection(pcsPause);
 	return TRUE;
@@ -219,7 +219,7 @@ static void __cdecl D3DShutdown(void)
 	if (pcsPause)
 	{
 		DeleteCriticalSection(pcsPause);
-#line 884
+#line 891
 		D2FREE2(pcsPause);
 		pcsPause = NULL;
 	}
@@ -607,7 +607,7 @@ void WINAPI D3DFlushCaches(void)
 
 void __fastcall D3DSetSuspended(HWND hWnd, int nResolution, BOOL fSuspend)
 {
-#line 1027
+#line 1034
 	D2ASSERT(pcsPause);
 	EnterCriticalSection(pcsPause);
 	if (fSuspend)
@@ -673,7 +673,7 @@ BOOL WINAPI D3DOpenCutscene(void)
 	if (!(gdwBitMasks[7] & gtVideoConfig.dwFlags) && !(gdwBitMasks[8] & gtVideoConfig.dwFlags))
 		return TRUE;
 	D3DCloseWindow();
-#line 1054
+#line 1061
 	D2ASSERT(!sgfWindowOpen);
 	return D3DOpenCutsceneWindow();
 }
@@ -701,7 +701,7 @@ BOOL __fastcall D3DBeginFrame(BOOL fClear, BYTE bRed, BYTE bGreen, BYTE bBlue)
 
 	if (gfSuspended)
 		return FALSE;
-#line 1167
+#line 1174
 	D2ASSERT(pcsPause);
 	EnterCriticalSection(pcsPause);
 	if (fClear)
@@ -751,7 +751,7 @@ BOOL WINAPI D3DEndFrame(void)
 	hResult = glpDevice->lpVtbl->pfnEndScene(glpDevice);
 	if (hResult)
 		D3DLogError("EndScene failed!", hResult);
-#line 1280
+#line 1287
 	D2ASSERT(pcsPause);
 	LeaveCriticalSection(pcsPause);
 	return TRUE;

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Multi\\Src\\ComCallback.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Multi\\Src\\ComCallback.cpp"
 #include "D2Multi.h"
 
 #define PRODUCT_D2DV		1144144982
@@ -31,8 +31,8 @@ struct D2CHATEVENT
  	char		szName[1];
 };
 
-typedef char COMMYNAME[16];
-typedef char COMCHANNEL[128];
+typedef char COMMYNAME[50];
+typedef char COMCHANNEL[256];
 typedef char COMTEMPFILE[260];
 
 char gchBlank = 0;
@@ -839,7 +839,7 @@ static BYTE __fastcall ComCallbackParseUser(D2CHATUSER *ptNode, const char *pszN
 
 static void __fastcall ComCallbackSetUserData(D2CHATUSER *ptNode)
 {
-	char szChar[50];
+	char szChar[16];
 	const char *pszName;
 	WORD wArg;
 
@@ -1283,10 +1283,7 @@ BOOL __fastcall ComCallbackEventInfo(DWORD dwFlags, DWORD dwArg, const char *psz
 
 BOOL __fastcall ComCallbackEventError(DWORD dwFlags, DWORD dwArg, const char *pszName, const char *pszText)
 {
-	char szLine[500];
-
-	sprintf(szLine, "%s %s", pszText, "If you are having problems using Battle.net commands, please click the Help button.");
-	ComCallbackAddLine(szLine, 1);
+	ComCallbackAddLine(pszText, 1);
 	return TRUE;
 }
 
@@ -1461,7 +1458,7 @@ void __fastcall ComCallbackAppendColor(WORD *pszSrc, int nColor)
 		Unicode::strcpy(pszSrc, awszCode);
 	else
 	{
-#line 2860
+#line 2857
 		D2ASSERT(Unicode::strlen(pszSrc) < 500);
 		Unicode::strcat(pszSrc, awszCode);
 	}
@@ -1481,7 +1478,7 @@ void __fastcall ComCallbackPrependColor(WORD *pszSrc, int nColor)
 		Unicode::strcpy(pszSrc, awszCode);
 	else
 	{
-#line 2890
+#line 2887
 		D2ASSERT(Unicode::strlen(pszSrc) < 500);
 		Unicode::strcat(awszCode, pszSrc);
 		Unicode::strcpy(pszSrc, awszCode);

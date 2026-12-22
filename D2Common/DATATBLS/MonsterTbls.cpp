@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DATATBLS\\MonsterTbls.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DATATBLS\\MonsterTbls.cpp"
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
@@ -6,7 +6,7 @@
 #include <stddef.h>
 #include "StormImports.h"
 extern "C" DWORD __fastcall FogOrdinal10227(void);
-typedef int MonTblPad00;
+
 extern "C" int __cdecl StormOrdinal578(char *, DWORD, const char *, ...);
 #define StormSStrPrintf StormOrdinal578
 

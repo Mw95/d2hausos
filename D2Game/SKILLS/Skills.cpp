@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\SKILLS\\Skills.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\SKILLS\\Skills.cpp"
 
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -1329,7 +1329,7 @@ BOOL __fastcall SkillsAdd(UNIT *hUnit, int nSkill)
 	return FALSE;
 }
 
-static __inline void SkillsRemoveStates(UNIT *hUnit, int nSkill)
+extern void SkillsRemoveStates(UNIT *hUnit, int nSkill); __inline void SkillsRemoveStates(UNIT *hUnit, int nSkill)
 {
 	DWORD hState;
 	int i;

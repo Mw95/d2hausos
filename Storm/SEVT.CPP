@@ -53,7 +53,7 @@ static inline EVTTYPE *SEvtFindType(DWORD dwType, DWORD dwSubtype)
 	return ptType;
 }
 
-static inline DWORD SEvtGrowSize(DWORD dwUsed)
+extern DWORD SEvtGrowSize(DWORD dwUsed);   __inline DWORD SEvtGrowSize(DWORD dwUsed)
 {
 	DWORD dwSize = 1;
 

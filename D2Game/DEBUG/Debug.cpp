@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\DEBUG\\Debug.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\DEBUG\\Debug.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Game.h"
@@ -70,16 +70,16 @@ void __cdecl DebugQuestsClearGate(void)
 	QuestsClearGate();
 }
 
-#line 25
-void __fastcall DebugUnitValue(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, int nValue, DWORD dwArg)
-{
-}
-
 #line 17
 void __fastcall DebugRoll(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, int nChance, int nRoll, const char *pszName)
 {
 }
 
 void __fastcall DebugResist(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, int nOld, int nResist, int nReduce, int nNew, const char *pszName, DWORD dwArg)
+{
+}
+
+#line 25
+void __fastcall DebugUnitValue(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, int nValue, DWORD dwArg)
 {
 }

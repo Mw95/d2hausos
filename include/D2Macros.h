@@ -31,6 +31,8 @@
 	if (!(expr)) { FogAssert(pszMessage, D2_THIS_FILE, __LINE__); exit(-1); }
 #define D2WARN(expr) \
 	if (!(expr)) FogErrorManagerWarnRaw(#expr, D2_THIS_FILE, __LINE__)
+#define D2WARNRETURN(expr, result) \
+	if (!(expr)) { D2WARN(expr); return result; }
 #define D2WARNMSG(pszMessage)	FogErrorManagerWarnRaw((pszMessage), D2_THIS_FILE, __LINE__)
 #define D2ALLOCPOOL(pPool, nSize)	((void *)FogErrorManagerPoolAllocRaw((DWORD)(pPool), (DWORD)(nSize), (DWORD)D2_THIS_FILE, \
 	__LINE__, 0))

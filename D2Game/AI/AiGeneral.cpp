@@ -1,6 +1,6 @@
 #include "../D2game.h"
 #include "AiThink.h"
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\Ai\\AiGeneral.cpp"
+#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\Ai\\AiGeneral.cpp"
 #include "D2Macros.h"
 #include "../GAME/Event.h"
 #include "../MONSTER/MonsterMode.h"
