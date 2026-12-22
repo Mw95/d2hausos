@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build the Diablo II 1.09 modules byte-identical to the originals into out/, and check each sha256.
+# Build the Diablo II 1.09b modules byte-identical to the originals into out/, and check each sha256.
 set -e
 cd "$(dirname "$0")"
 T="sh $(pwd)/tools/msvc.sh"
@@ -325,8 +325,8 @@ for m in Storm D2Lang Fog; do
 	$T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null
 done
 $T rc /fo $O/Bnclient.res Bnclient.rc >/dev/null
-PDB="$($T pdbdir)/Bnclient.pdb"; rm -f "$PDB" $O/Bnclient.dll
-LINK_TIME="@2001-08-16 22:50:18.60 i0.0037" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Projects\\Diablo2\\Release\\Bnclient.pdb /BASE:0x6ff00000 /MACHINE:IX86 \
+PDB="$($T pdbdir Projects/D2109r-pin/Diablo2)/Bnclient.pdb"; rm -f "$PDB" $O/Bnclient.dll
+LINK_TIME="2001-08-31 22:24:11" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Projects\\D2109r-pin\\Diablo2\\Release\\Bnclient.pdb /BASE:0x6ff00000 /MACHINE:IX86 \
 	/DEF:Bnclient.def /MAP:$O/Bnclient.map /OUT:$O/Bnclient.dll $O/BnChatName.obj $O/BnConnect.obj $O/BnConnMsg.obj \
 	$O/BnDownload.obj $O/BNetGW.obj $O/BnMessQueue.obj $O/BnCDKey.obj $O/BnRegister.obj $O/BnSend.obj $O/BnAuth.obj \
 	$O/CACHE.obj $O/BnName.obj $O/BnclientMisc.obj $O/grid.obj $O/GridCrypt.obj $O/GridSha.obj \
@@ -481,7 +481,7 @@ export D2_TOOLSET=sp5pp
 LOC=$PROP/D2VidTst/rsrc
 LANGS="1028 1031 1034 1036 1040 1041 1042 1045"
 for l in $LANGS; do
-	[ -f "$LOC/$l/STRING-3.bin" ] || { echo "build.sh: no $LOC/$l/STRING-3.bin (PROP: a copy of d2hausos-assets, branch v1.09)" >&2; exit 1; }
+	[ -f "$LOC/$l/STRING-3.bin" ] || { echo "build.sh: no $LOC/$l/STRING-3.bin (PROP: a copy of d2hausos-assets, branch v1.09b)" >&2; exit 1; }
 done
 FLAGS="/nologo /c /Gr /Oy /Gy /Gf /MT /GX /W3 /I. /I../include /Fo$O/"
 $T cl $FLAGS /O1 /Ob2 D2Hell/SRC/HellDebug.cpp
@@ -517,15 +517,15 @@ for i in 101 102; do
 	[ -f "$PROP/Game/rsrc/$i.ico" ] || { echo "build.sh: no $PROP/Game/rsrc/$i.ico (PROP: a copy of d2hausos-assets)" >&2; exit 1; }
 	cp "$PROP/Game/rsrc/$i.ico" $O/Game$i.ico
 done
-[ "$(sha256sum "$PROP/Game/rsrc/103.ico" 2>/dev/null | cut -d' ' -f1)" = 2ab6ef057937188ac210415c6ab467ab122c762310b1c458412abf3a7d0f6879 ] || { echo "build.sh: no 1.07 $PROP/Game/rsrc/103.ico (sha256 2ab6ef05...; PROP: a copy of d2hausos-assets, branch v1.09)" >&2; exit 1; }
+[ "$(sha256sum "$PROP/Game/rsrc/103.ico" 2>/dev/null | cut -d' ' -f1)" = 2ab6ef057937188ac210415c6ab467ab122c762310b1c458412abf3a7d0f6879 ] || { echo "build.sh: no 1.07 $PROP/Game/rsrc/103.ico (sha256 2ab6ef05...; PROP: a copy of d2hausos-assets, branch v1.09b)" >&2; exit 1; }
 cp "$PROP/Game/rsrc/103.ico" $O/Game103.ico
 $T cl /nologo /c /O2 /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /Fo$O/ GameOptions.cpp GameRunLoop.cpp Main.cpp
 for m in Storm D2Sound D2Win D2gfx Fog D2MCPClient; do
 	$T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null
 done
 $T rc /i $O /fo $O/Game.res Game.rc >/dev/null
-PDB="$($T pdbdir)/Game.pdb"; rm -f "$PDB" $O/Game.exe
-LINK_TIME="2001-08-16 23:01:19" $T link /nologo /INCREMENTAL:NO /FIXED:NO /DEBUG /PDB:C:\\Projects\\Diablo2\\Release\\Game.pdb /SUBSYSTEM:WINDOWS /MACHINE:IX86 \
+PDB="$($T pdbdir Projects/D2109r-pin/Diablo2)/Game.pdb"; rm -f "$PDB" $O/Game.exe
+LINK_TIME="2001-08-31 22:35:00" $T link /nologo /INCREMENTAL:NO /FIXED:NO /DEBUG /PDB:C:\\Projects\\D2109r-pin\\Diablo2\\Release\\Game.pdb /SUBSYSTEM:WINDOWS /MACHINE:IX86 \
 	/OUT:$O/Game.exe $O/GameOptions.obj $O/GameRunLoop.obj $O/Main.obj $O/Storm.lib $O/D2gfx.lib $O/D2MCPClient.lib \
 	$O/D2Sound.lib $O/D2Win.lib $O/Fog.lib advapi32.lib kernel32.lib libcmt.lib user32.lib $O/Game.res
 cp $O/Game.exe ../out/Game.exe
@@ -535,7 +535,7 @@ cd ..
 cd DiabloII
 O=../out/DiabloII
 export D2_TOOLSET=rtm
-[ "$(sha256sum "$PROP/DiabloII/rsrc/101.ico" 2>/dev/null | cut -d' ' -f1)" = f0fd4d770e00f5d6dc16ab98e2c5c318f91297453027a9e360bd9757884fd972 ] || { echo "build.sh: no 1.07 $PROP/DiabloII/rsrc/101.ico (sha256 f0fd4d77...; PROP: a copy of d2hausos-assets, branch v1.09)" >&2; exit 1; }
+[ "$(sha256sum "$PROP/DiabloII/rsrc/101.ico" 2>/dev/null | cut -d' ' -f1)" = f0fd4d770e00f5d6dc16ab98e2c5c318f91297453027a9e360bd9757884fd972 ] || { echo "build.sh: no 1.07 $PROP/DiabloII/rsrc/101.ico (sha256 f0fd4d77...; PROP: a copy of d2hausos-assets, branch v1.09b)" >&2; exit 1; }
 cp "$PROP/DiabloII/rsrc/101.ico" $O/DiabloII101.ico
 D2_TOOLSET=sp3c2 $T cl /nologo /c /O2 /Gr /Oy /Gy /Gf /ML /W3 /I. /Fo$O/ DiabloIIMisc.cpp DiabloIIData.cpp
 $T rc /i $O /fo $O/DiabloII.res DiabloII.rc >/dev/null
@@ -628,14 +628,14 @@ bf9b2c8ba1e99669b7f15fe3254d08a4acd97ccece2d8034ce0b079f3c7548cc  out/D2Multi.dl
 2f69a9e02f4a072c2fc1aad62aab375cffdfbc121d872c899116b71ac0951087  out/D2Direct3D.dll
 1bc4ea529b02fb18a6b165f8d668155865b4f49577a53dae3daceaf34f711eee  out/D2Game.dll
 517e5e64d9f641df2e9112a9ed0a01e868911ff597ce9c02b28808e62c0091e3  out/D2Common.dll
-75c1b4315f5a1acfa8acfc4367b1f9549be026bf9343e793231667fa07e14485  out/Bnclient.dll
+792ba44c6f1e028ca1f12c6c778bc2103999184597b8fe149d056ebffd682395  out/Bnclient.dll
 6cd7108a415a02bf1f77486669dc3a8002900e5e80559793c187bd1c5c200799  out/Fog.dll
 cde80e558ba5ed7c4e80d424eb1fb7ff9e166a635bf95ce6e38b20ae26bd3d9a  out/D2gfx.dll
 1683753728c7ab5735fbcefdfd5c38705c4995f526d7f57836a1dc937e0f7b8e  out/D2Win.dll
 4c53dd7c7b0bb31fda834bc9a0709ad3446979c92e35cb0cb9c652caa2826cf6  out/D2CMP.dll
 83ec65e93a66ed8f31787d74939d8a38323166081bd3564204b7ab776879f2e2  out/Storm.dll
 bb6b81c02a6438a3c5ecd89fbde5e0e4ab2ae79b2f4ac9a5af60a98e8ed88f5b  out/D2VidTst.exe
-6a38220f9558adda16406def7b7f7c0c1fbca6f8444a17e289254a032e2ed23f  out/Game.exe
+2a0a3c4a01997cbbeab34685d45663947db08bdafbf1d714ec522a26af288461  out/Game.exe
 147e33cc5d2dd9520d143847b35c1c8410a432c605155e0d9678b5b9450a7938  out/Diablo II.exe
 78dcb842a17b09d798fc41f0d88c9ce335d69c92872fb91996105ade5cabee02  out/D2Client.dll
 EOF

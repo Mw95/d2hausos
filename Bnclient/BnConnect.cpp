@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2BNClient\\BnConnect.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2109r-pin\\Diablo2\\Source\\D2BNClient\\BnConnect.cpp"
 #include "Bnclient.h"
 #include "D2Macros.h"
 #include "FogImports.h"
@@ -48,6 +48,7 @@ BOOL __stdcall sFastestConnect(char *pszServers)
 
 	BnConnectDebugPrint("sFastestConnect()");
 	memset(atServers, 0, sizeof(atServers));
+	BnDownloadClearPatchList(102);
 	if (pszServers)
 	{
 		sgfConnected = FALSE;
@@ -259,7 +260,7 @@ DWORD WINAPI GetServersList(LPVOID pArg)
 	for (swapA = 0; swapA < nLast; swapA++)
 	{
 		swapB = rand() * (nLast - swapA) / 32768 + swapA;
-#line 442
+#line 445
 		D2ASSERT(swapA <= swapB);
 		BnConnectDebugPrint("%d <-> %d SWAP", swapA, swapB);
 		dwSwap = *(u_long *)ppszAddress[swapA];
@@ -400,7 +401,7 @@ HANDLE __fastcall BnConnectConnect(void)
 
 void __fastcall BnConnectGetStage(int *pState)
 {
-#line 648
+#line 651
 	D2ASSERT(pState != NULL);
 	*pState = sgnStage;
 }

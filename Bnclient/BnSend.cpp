@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2BNClient\\BnSend.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2109r-pin\\Diablo2\\Source\\D2BNClient\\BnSend.cpp"
 #include "Bnclient.h"
 #include "D2Macros.h"
 #include "FogImports.h"

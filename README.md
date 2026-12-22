@@ -1,9 +1,9 @@
 # Diablo II Hausos
 
-Decompiled source code of Diablo II 1.09 (Lord of Destruction), reconstructed from the original binaries, that builds to modules
+Decompiled source code of Diablo II 1.09b (Lord of Destruction), reconstructed from the original binaries, that builds to modules
 byte-for-byte identical to the originals. A module is added
-here once its build matches the original; the modules so far (patch 1.09 rebuilds every DLL, Game.exe and D2VidTst.exe and
-keeps 1.07's Diablo II.exe):
+here once its build matches the original; the modules so far (patch 1.09b rebuilds Bnclient.dll and Game.exe; the other
+files are 1.09's, unchanged, and Diablo II.exe is still 1.07's):
 
 | file | size | sha256 |
 |---|---|---|
@@ -19,18 +19,18 @@ keeps 1.07's Diablo II.exe):
 | `D2Direct3D.dll` | 114,747 | `2f69a9e02f4a072c2fc1aad62aab375cffdfbc121d872c899116b71ac0951087` |
 | `D2Game.dll` | 1,028,151 | `1bc4ea529b02fb18a6b165f8d668155865b4f49577a53dae3daceaf34f711eee` |
 | `D2Common.dll` | 692,281 | `517e5e64d9f641df2e9112a9ed0a01e868911ff597ce9c02b28808e62c0091e3` |
-| `Bnclient.dll` | 131,129 | `75c1b4315f5a1acfa8acfc4367b1f9549be026bf9343e793231667fa07e14485` |
+| `Bnclient.dll` | 131,140 | `792ba44c6f1e028ca1f12c6c778bc2103999184597b8fe149d056ebffd682395` |
 | `Fog.dll` | 180,276 | `6cd7108a415a02bf1f77486669dc3a8002900e5e80559793c187bd1c5c200799` |
 | `D2gfx.dll` | 81,974 | `cde80e558ba5ed7c4e80d424eb1fb7ff9e166a635bf95ce6e38b20ae26bd3d9a` |
 | `D2Win.dll` | 163,894 | `1683753728c7ab5735fbcefdfd5c38705c4995f526d7f57836a1dc937e0f7b8e` |
 | `D2CMP.dll` | 159,798 | `4c53dd7c7b0bb31fda834bc9a0709ad3446979c92e35cb0cb9c652caa2826cf6` |
 | `Storm.dll` | 266,294 | `83ec65e93a66ed8f31787d74939d8a38323166081bd3564204b7ab776879f2e2` |
 | `D2VidTst.exe` | 176,128 | `bb6b81c02a6438a3c5ecd89fbde5e0e4ab2ae79b2f4ac9a5af60a98e8ed88f5b` |
-| `Game.exe` | 94,261 | `6a38220f9558adda16406def7b7f7c0c1fbca6f8444a17e289254a032e2ed23f` (see below) |
+| `Game.exe` | 94,261 | `2a0a3c4a01997cbbeab34685d45663947db08bdafbf1d714ec522a26af288461` (see below) |
 | `Diablo II.exe` | 36,864 | `147e33cc5d2dd9520d143847b35c1c8410a432c605155e0d9678b5b9450a7938` |
 | `D2Client.dll` | 1,138,745 | `78dcb842a17b09d798fc41f0d88c9ce335d69c92872fb91996105ade5cabee02` |
 
-**Game.exe** is the one module without the original's sha256: the shipped Game.exe (428,163 bytes, sha256 `4daeec8a5659eba41caf90837a4c62ee996289e7291fd82fe2f993c07c18b942`) is this program (version 1.0.9.19) wrapped by the SecuROM 4.54.00 copy protection, which encrypted its code and added its own sections. The build here is the program as Blizzard's linker wrote it, before the wrapper; every byte of it that survives in the shipped file is identical: the headers, `.rdata`, `.data`, `.rsrc`, the head of `.reloc`, and the code, compared after decrypting it from the file on disk (the wrapper encrypts the code with `C[i] = (P[i] ^ P[i+1]) + K[i % 14]`, the same cipher and key as in 1.01 - 1.08). The 188 API call operands, which the wrapper rewrote, and a 512-byte start-up block, encrypted a second time, cannot be compared on disk.
+**Game.exe** is the one module without the original's sha256: the shipped Game.exe (428,163 bytes, sha256 `add36ecb630a3b7cd73700bc22298f340ce9999ba97bf172e9a034459fb44a88`) is this program (version 1.0.9.20) wrapped by the SecuROM 4.54.00 copy protection, which encrypted its code and added its own sections. The build here is the program as Blizzard's linker wrote it, before the wrapper; every byte of it that survives in the shipped file is identical: the headers, `.rdata`, `.data`, `.rsrc`, the head of `.reloc`, and the code, compared after decrypting it from the file on disk (the wrapper encrypts the code with `C[i] = (P[i] ^ P[i+1]) + K[i % 14]`, the same cipher and key as in 1.01 - 1.09). The 188 API call operands, which the wrapper rewrote, and a 512-byte start-up block, encrypted a second time, cannot be compared on disk.
 
 ## Requirements
 
@@ -51,8 +51,8 @@ sh build.sh     # builds every module into out/ and checks each sha256
 Bnclient.dll, D2CMP.dll, Storm.dll, D2Client.dll, D2VidTst.exe, Game.exe and Diablo II.exe also need data that is not in this repository (Blizzard's data: three tables, Storm's public key and palette, six icons, D2VidTst's eight translations). The build
 downloads them on every run from https://github.com/seperaGG/d2hausos-assets (`tools/fetch-assets.sh`, into
 out/assets; needs git and network). `PROP=<dir> sh build.sh` uses a local copy of that repository instead.
-This copy (branch v1.09) downloads the assets branch `v1.09`: the assets repository has one branch per game version, and each branch of this repository builds against its own: main (1.00) uses `v1.00`, every other branch the assets branch of the same name (a version whose assets equal an older version's starts as a copy of that branch). `D2_ASSETS_BRANCH=<branch> sh build.sh` takes another
-assets branch (`v1.08` has the same files); the line `assets: branch ..., commit ...` in the build output shows which one was used.
+This copy (branch v1.09b) downloads the assets branch `v1.09b`: the assets repository has one branch per game version, and each branch of this repository builds against its own: main (1.00) uses `v1.00`, every other branch the assets branch of the same name (a version whose assets equal an older version's starts as a copy of that branch). `D2_ASSETS_BRANCH=<branch> sh build.sh` takes another
+assets branch (`v1.08` and `v1.09` have the same files); the line `assets: branch ..., commit ...` in the build output shows which one was used.
 
 ## Downloads
 
@@ -88,7 +88,7 @@ Item pages: <https://archive.org/details/X04-62912>,
 | `build.sh` | compiles and links every module |
 | `LICENSE` | MIT License |
 | `Bnclient/SRP/LICENSE-redivivus` | the MIT License of redivivus, whose statement logic 16 functions of `Bnclient/SRP/` follow |
-| `tools/msvc.sh` | runs `cl`/`lib`/`cvtres` (and `cl-sp3`/`cvtres-sp3`, VC6 SP3's back end and cvtres; `lib20`, VC 2.0's lib) under wibo and `link`/`rc`/`mc` under Wine, with the linker on a fixed clock so it writes the original timestamps; `D2_TOOLSET=sp4` / `sp4c2` selects VC6 SP4's compiler (or RTM's front end with SP4's back end), linker and C runtime; `D2_TOOLSET=sp3c2` VC6 SP3's back end, linker and cvtres with the RTM C runtime; `D2_TOOLSET=sp5pp` VC6 SP5's compiler front end, linker and C runtime with the Processor Pack's back end (D2VidTst); `D2_DXSDK=1` / `D2_VCLIB=1` link with the DirectX 8.0 SDK's / Visual C++'s own import libraries first; `D2_DDRIVE=1` gives Wine a D: drive (1.07's Storm PDB path; not used by 1.09) |
+| `tools/msvc.sh` | runs `cl`/`lib`/`cvtres` (and `cl-sp3`/`cvtres-sp3`, VC6 SP3's back end and cvtres; `lib20`, VC 2.0's lib) under wibo and `link`/`rc`/`mc` under Wine, with the linker on a fixed clock so it writes the original timestamps; `D2_TOOLSET=sp4` / `sp4c2` selects VC6 SP4's compiler (or RTM's front end with SP4's back end), linker and C runtime; `D2_TOOLSET=sp3c2` VC6 SP3's back end, linker and cvtres with the RTM C runtime; `D2_TOOLSET=sp5pp` VC6 SP5's compiler front end, linker and C runtime with the Processor Pack's back end (D2VidTst); `D2_DXSDK=1` / `D2_VCLIB=1` link with the DirectX 8.0 SDK's / Visual C++'s own import libraries first; `D2_DDRIVE=1` gives Wine a D: drive (1.07's Storm PDB path; not used by 1.09b); `pdbdir <root>` prints the PDB directory under another source root (Bnclient, Game) |
 | `tools/bin2inc.py`, `tools/fetch-assets.sh`, `tools/restype.py` | write a downloaded table as a C initializer list; download the assets; join D2VidTst's resource files and give its compiled dialogs their resource type |
 | `tools/sdk-include.py` | rebuilds the SDK's header directory from its cabinet files |
 

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2BNClient\\grid.cpp"
+#define D2_THIS_FILE "C:\\Projects\\D2109r-pin\\Diablo2\\Source\\D2BNClient\\grid.cpp"
 #include "Bnclient.h"
 #include "D2Macros.h"
 #include "StormImports.h"

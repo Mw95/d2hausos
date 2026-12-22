@@ -4,7 +4,8 @@
 # cl-sp3: cl with VC6 SP3's back end (c2.dll 12.00.8447; toolchain/binsp3), cvtres-sp3: SP3's cvtres 5.00.1736.
 # lib20: Visual C++ 2.0's LIB.EXE (toolchain/vc20). pdbdir: prints (and creates) the Unix path of
 # C:\Projects\Diablo2\Release in the Wine prefix, where a /PDB:C:\Projects\Diablo2\Release\<name>.pdb goes (with
-# D2_DDRIVE=1: D:\D2\Release; no 1.09 module uses it).
+# D2_DDRIVE=1: D:\D2\Release; no 1.09b module uses it). pdbdir Projects/D2109r-pin/Diablo2: the same directory under another root
+# on C: (Bnclient and Game).
 # D2_TOOLSET: unset or rtm = VC6 RTM (toolchain/bin, linkbin); sp4 = VC6 SP4's cl / c1 / c1xx / c2, link and cvtres
 # (toolchain/binsp4, linkbinsp4); sp4c2 = RTM's cl / c1 / c1xx with SP4's c2, link and cvtres (binsp4c2, linkbinsp4c2);
 # both sp4 toolsets put SP4's C runtime libraries (toolchain/libsp4) ahead of the others. sp3c2 = RTM's cl / c1 / c1xx
@@ -41,7 +42,7 @@ case $tool in
 	cvtres-sp3) exe=CVTRES.EXE ;;
 	mc)    exe=MC.EXE ;;
 	lib20) exe=LIB.EXE ;;
-	pdbdir) d=$TC/wineprefix/drive_c/Projects/Diablo2/Release; [ -z "$D2_DDRIVE" ] || d=$TC/wineprefix/d/D2/Release
+	pdbdir) d=$TC/wineprefix/drive_c/${1:-Projects/Diablo2}/Release; [ -z "$D2_DDRIVE" ] || d=$TC/wineprefix/d/D2/Release
 		mkdir -p "$d"; echo "$d"; exit 0 ;;
 	*) echo "msvc.sh: unknown tool $tool" >&2; exit 2 ;;
 esac
