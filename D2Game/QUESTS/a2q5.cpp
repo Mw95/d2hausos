@@ -315,11 +315,6 @@ BYTE __fastcall A2Q5Timer(GAME *ptGame  , QUEST *pQuest )
 	return TRUE;
 }
 
-#line 324
-void __fastcall A2Q3Nothing(GAME *ptGame  , UNIT *hUnit )
-{
-}
-
 #line 323
 BOOL __fastcall A2Q5KilledEvent(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
@@ -432,84 +427,7 @@ BOOL __fastcall A2Q5UpdatePlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-UNIT * __fastcall A2Q6EventAll(GAME *ptGame  )
+#line 241
+void __fastcall A2Q5UnitAttached(GAME *ptGame  , QUEST *pQuest , UNIT *hUnit  )
 {
-	return SUnitIterate(ptGame, 0, NULL, A2Q6Event);
-}
-
-BOOL __fastcall A2Q6Event(GAME *ptGame  , UNIT *hUnit , void *pArg)
-{
-	void *pRecordX;
-	pRecordX = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
-	if (D2CommonStepTestGridBit(pRecordX, 14, 13))
-		SUnitSetEvent(hUnit, 53, hUnit);
-	return FALSE;
-}
-
-void __fastcall A2Q6PartyCredit(GAME *ptGame  , UNIT *hUnit , void *pArg)
-{
-	void *pRecord;
-	GAMEROOM *hRoom;
-
-	if (!QuestsFind(ptGame, 13))
-		return;
-	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
-	if (D2CommonStepTestGridBit(pRecord, 14, 0) == 1)
-		return;
-	if (D2CommonStepTestGridBit(pRecord, 14, 3) == 1)
-		return;
-	if (D2CommonStepTestGridBit(pRecord, 14, 4) == 1)
-		return;
-	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
-	if (!hRoom)
-		return;
-	if (D2CommonGetActNum(D2CommonDungeonRoomGetLevelId(hRoom)) != 1)
-		return;
-	D2CommonQuestRecordSetBit(pRecord, 14, 13);
-	D2CommonQuestRecordSetBit(pRecord, 14, 3);
-	ClientSetStep(SUnitGetClient(hUnit), 2, ptGame->bDifficultyLevel);
-}
-
-BYTE __fastcall A2Q6StatusFilter(QUEST *pQuest  , UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
-{
-	A2Q6RECORD *pQuestRecord;
-
-	if (!D2CommonStepTestGridBit(pPlayerRecord, 7, 0))
-	{
-		*pbStatus = 0;
-		return TRUE;
-	}
-	pQuestRecord = (A2Q6RECORD *)pQuest->pQuestRecord;
-	if (pQuestRecord->bForcedStatus)
-	{
-		*pbStatus = (BYTE)pQuestRecord->nForcedStatus;
-		return TRUE;
-	}
-	*pbStatus = 0;
-	if (D2CommonStepTestGridBit(pPlayerRecord, 14, 0))
-		return TRUE;
-	if (D2CommonStepTestGridBit(pPlayerRecord, 14, 3) == 1)
-	{
-		*pbStatus = 5;
-		return TRUE;
-	}
-	if (D2CommonStepTestGridBit(pPlayerRecord, 14, 4) == 1)
-	{
-		*pbStatus = 6;
-		return TRUE;
-	}
-	if (!pQuest->bActive)
-		return TRUE;
-	if (D2CommonStepTestGridBit(pPlayerRecord, 14, 5) == 1)
-	{
-		*pbStatus = pQuest->bStatus;
-		return TRUE;
-	}
-	if (pQuest->bState < 3)
-	{
-		*pbStatus = pQuest->bStatus;
-		return TRUE;
-	}
-	*pbStatus = 12;
-	return TRUE;
 }

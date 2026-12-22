@@ -11,7 +11,7 @@ DWORD sgdwScreenShakeSound;
 DWORD sgdwScaleMode;
 int sganCloudX[10];
 BYTE sgaabDrawLight[49][256];
-DWORD sgdwScreenShakeStart;
+DWORD sgdwScreenShakeBegin;
 D2SEED sgtViewCloudSeed = {0};
 int sganViewCloudY[10] = {0};
 DWORD sgdwStarMoveTick = 0;
@@ -242,8 +242,8 @@ void __fastcall ViewSetRect(DWORD hView, int nLeft, int nTop, int nRight, int nB
 {
 	BOOL fPerspective;
 
-#line 350
-	D2ASSERT(hView);
+	if (!hView)
+		return;
 	SetRect(&((CLIENTVIEW *)hView)->tRect, nLeft, nTop, nRight, nBottom);
 	fPerspective = D2GfxGetPerspective();
 	SetRect(&((CLIENTVIEW *)hView)->tRect2New, -80, -80, gnScreenWidth + 80, gnScreenHeight - 47);
@@ -281,18 +281,18 @@ void __fastcall ViewGetPosition(DWORD hView, int *pnX, int *pnY)
 
 void __fastcall ViewCalcGamePosition(DWORD hView, int nX, int nY, int *plGameX, int *plGameY)
 {
-#line 466
+#line 470
 	D2ASSERT(hView);
-#line 467
+#line 471
 	D2ASSERT(plGameX);
-#line 468
+#line 472
 	D2ASSERT(plGameY);
 	D2CommonEnvComputeTileBoundsPair(((CLIENTVIEW *)hView)->nX + nX, ((CLIENTVIEW *)hView)->nY + nY, plGameX, plGameY);
 }
 
 void __fastcall ViewUpdate(DWORD hView, DWORD dwArg)
 {
-#line 473
+#line 477
 	D2ASSERT(hView);
 	if (!((CLIENTVIEW *)hView)->tRect.right && !((CLIENTVIEW *)hView)->tRect.bottom)
 		return;
@@ -329,7 +329,7 @@ static void ViewDrawStars(void)
 	if (!sgfStarsMade)
 	{
 		D2CommonSeedInit(sgptViewSeed);
-		D2CommonSeedSet(sgptViewSeed, D2CommonSeedInvent(sgdwScreenShakeStart));
+		D2CommonSeedSet(sgptViewSeed, D2CommonSeedInvent(sgdwScreenShakeBegin));
 		for (i = 0; i < 8; i++)
 		{
 			nGrey = i * 128 / 7 + 128;
@@ -435,18 +435,20 @@ void __fastcall ViewMakeStar(int nStar, BOOL fRight)
 
 void __fastcall ViewDrawSummit(UNIT *ptPlayer)
 {
-	static int nStartX = (int)D2CommonUnitGetScreenX(ptPlayer);
 	D2CELCONTEXT tCel;
 	char szFile[260];
 	int nPixel, nTile, nX;
 	int i;
 
+	if (sgfLeave)
+		return;
+	static int nScrollStart = (int)D2CommonUnitGetScreenX(ptPlayer);
 	if (!sgbSummitStartSet)
 	{
 		sgbSummitStartSet = TRUE;
-		nStartX = 10063;
+		nScrollStart = 10063;
 	}
-	sgnViewSummitScroll = (int)D2CommonUnitGetScreenX(ptPlayer) - nStartX;
+	sgnViewSummitScroll = (int)D2CommonUnitGetScreenX(ptPlayer) - nScrollStart;
 	nPixel = sgnViewSummitScroll / 8;
 	nX = nPixel % 256;
 	nTile = nPixel / 256 % 4;
@@ -546,7 +548,7 @@ void __fastcall ViewDrawSummit(UNIT *ptPlayer)
 	}
 }
 
-#line 735
+#line 739
 void __fastcall ViewApplyShake(int *pnX, int *pnY)
 {
 	DWORD dwSince, dwNow, dwStart;
@@ -555,7 +557,7 @@ void __fastcall ViewApplyShake(int *pnX, int *pnY)
 	D2SEED *ptSeed;
 
 	dwNow = GetTickCount();
-	dwStart = sgdwScreenShakeStart;
+	dwStart = sgdwScreenShakeBegin;
 	dwRise = sgdwShakeRiseTime;
 	dwLast = sgdwShakeLast;
 	dwEnd = sgdwTremorEndTick;
@@ -635,18 +637,18 @@ static void __fastcall ViewUpdateShakeSound(int nShake)
 	sgdwScreenShakeSound = 0;
 }
 
-#line 730
+#line 734
 void __fastcall ViewToggleDrawSwitch(void)
 {
 	sgfDrawLightMap = !sgfDrawLightMap;
 }
 
-#line 823
+#line 827
 void __fastcall ViewStartShake(int nShake, DWORD dwRise, DWORD dwLast, DWORD dwEnd)
 {
 	if (!dwLast)
 		return;
-	sgdwScreenShakeStart = GetTickCount();
+	sgdwScreenShakeBegin = GetTickCount();
 	sgdwShakeRiseTime = dwRise;
 	sgdwShakeLast = dwLast;
 	sgdwTremorEndTick = dwEnd;

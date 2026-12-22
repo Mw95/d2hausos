@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "StormImports.h"
+#define QSERVER_TRACE_LATE
 #include "QServer.h"
 #include "D2Macros.h"
 
@@ -387,6 +388,10 @@ void __fastcall QServerCloseClient(QSERVER *ptServer, int nClientId, const char 
 	QServerClientRelease(ptServer, ptClient);
 	if (nResult == SOCKET_ERROR)
 		WSAGetLastError();
+}
+
+__inline void __cdecl QServerTrace(const char *pszTag, const char *pszFormat, ...)
+{
 }
 
 QSCLIENT *__fastcall QServerFindClient(QSERVER *ptServer, int nClientId)
@@ -926,7 +931,7 @@ int __stdcall QServerGetMessage(QSERVER *ptServer, int nMsgType, BYTE *pbBuffer,
 	}
 	return nBytes;
 }
-
+extern int sgnQServerPad01; extern int sgnQServerPad02; extern int sgnQServerPad03; extern int sgnQServerPad04; extern int sgnQServerPad05; extern int sgnQServerPad06; extern int sgnQServerPad07; extern int sgnQServerPad08; extern int sgnQServerPad09;
 BOOL QServerSpamCheck(QSERVER *ptServer, QSCLIENT *ptClient, int nFlood)
 {
 	DWORD dwTick;
@@ -1185,7 +1190,7 @@ SOCKET __stdcall QServerGetSocket(QSERVER *ptServer, int nClientId)
 	return 0;
 }
 
-static __inline BOOL QServerBlocksAddresses(QSERVER *ptServer)
+extern __inline BOOL QServerBlocksAddresses(QSERVER *ptServer)
 {
 	if (!ptServer->fBlockAddresses)
 		return FALSE;

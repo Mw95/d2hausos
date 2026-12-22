@@ -24,7 +24,7 @@ BOOL __fastcall BnConnectOnLobbyNotification(BYTE *pbData, DWORD dwLength)
 	return TRUE;
 }
 
-void __cdecl operator delete(void *pv)
+inline void __cdecl operator delete(void *pv)
 {
 	if (pv)
 		StormSMemFree(pv, "delete", -1, 0);
@@ -42,7 +42,7 @@ struct INIT_PARAMS
 
 BOOL __fastcall BnIsExpansion(void)
 {
-#line 53
+#line 54
 	D2ASSERT(gptParams);
 	return gptParams->fExpansion;
 }

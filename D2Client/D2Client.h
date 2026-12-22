@@ -1831,7 +1831,7 @@ struct GAMEINT1012EDC4
 {
  	void		(__fastcall *pfnSetParams)(void *pParams);
  	DWORD		unobserved_00[12];
- 	void		(__fastcall *field_30)(const char *pszGameName, BYTE *pbArg1, BYTE *pbArg2);
+ 	void		(__fastcall *field_30)(const char *pszGameName, BYTE *pbArg1, BYTE *pbArg2, DWORD dwFlags);
  	DWORD		unobserved_34[9];
  	DWORD		(__cdecl *field_58)(void);
 };
@@ -4578,6 +4578,8 @@ void __fastcall SkillsSpawnMissileSpread(UNIT *ptUnit, CMISSILEARGS *ptCreate, i
 UNIT *__fastcall SkillsFindNextTarget(SKILLFINDTARGET *ptTarget);
 BOOL __fastcall SkillsSetModeAtTarget(UNIT *ptUnit, UNIT *ptTarget);
 UNIT *__fastcall SkillsFindNextUnitInRange(UNIT *ptUnit, DWORD dwUnitId, int nRange, DWORD dwFlags);
+int __fastcall SkillsGetWeaponReach(UNIT *ptUnit);
+void __fastcall SkillsLinkAttackRateList(UNIT *ptUnit, int nValue);
 int __fastcall SkillsCountUnitsInRange(UNIT *ptUnit, int nRange);
 void __fastcall SkillsSetMissileSlowerByPercent(UNIT *ptMissile, int nPercent);
 void __fastcall SkillsSpawnMissilesAroundAim(UNIT *ptUnit, DWORD dwMissile, DWORD dwCount, DWORD dwSpread, DWORD dwLevel);

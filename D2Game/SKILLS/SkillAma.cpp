@@ -168,7 +168,7 @@ BOOL __fastcall SkillsJabHit(GAME *ptGame, UNIT *hUnit, int nLevel)
 	hTarget = SUnitGetTarget(ptGame, hUnit);
 	if (!hTarget)
 		return FALSE;
-	SUnitDmgDeliver(ptGame, hUnit, hTarget);
+	SUnitDmgDeliver(ptGame, hUnit, hTarget, 0);
 	for (i = 0; i < (int)(sizeof(DAMAGE) / sizeof(DWORD)); i++)
 		((DWORD *)&tDamage)[i] = 0;
 	if (hUnit->eType == UNIT_PLAYER)
@@ -352,7 +352,8 @@ BOOL __fastcall SkillsImpaleStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 						else
 						{
 							D2CommonStatsUnitSetValue(hWeapon, STAT_DURABILITY, nLeft);
-							SCmdSendItemStat(SUnitGetClient(hUnit), hWeapon, 1, STAT_DURABILITY, nLeft);
+#line 369
+							SCmdSendItemStat(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), hWeapon, 1, STAT_DURABILITY, nLeft);
 						}
 					}
 				}
@@ -465,7 +466,7 @@ BOOL __fastcall SkillsChargedStrike(GAME *ptGame, UNIT *hUnit, int nLevel)
 	hUnit->dwFlags0 |= 64;
 	if (!hTarget)
 		return FALSE;
-	SUnitDmgDeliver(ptGame, hUnit, hTarget);
+	SUnitDmgDeliver(ptGame, hUnit, hTarget, 0);
 	nCount = D2CommonSkillsCalcParamOneByLevel(SKILL_CHARGED_STRIKE, nLevel);
 	nX = (int)D2CommonUnitGetX(hTarget);
 	nY = (int)D2CommonUnitGetY(hTarget);
@@ -606,6 +607,8 @@ BOOL __fastcall SkillsStrafe(GAME *ptGame, UNIT *hUnit, int nLevel)
 }
 
 #line 614
+int __fastcall SkillsGetWeaponReach(UNIT *hUnit);
+
 BOOL __fastcall SkillsFendStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 {
 	UNIT *hTarget;
@@ -617,14 +620,14 @@ BOOL __fastcall SkillsFendStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 		return FALSE;
 	if (!hTarget)
 	{
-		hTarget = SkillsFindNext(ptGame, hUnit, (DWORD)-1, 4, 4);
+		hTarget = SkillsFindNext(ptGame, hUnit, (DWORD)-1, SkillsGetWeaponReach(hUnit), 4);
 		if (!hTarget)
 		{
 			D2CommonSkillsSetNodeScratchC(dwSkill, 0);
 			return FALSE;
 		}
 	}
-	DWORD nTargets = SkillsCountTargets(ptGame, hUnit, 4);
+	DWORD nTargets = SkillsCountTargets(ptGame, hUnit, SkillsGetWeaponReach(hUnit));
 	D2CommonSkillsSetNodeScratchC(dwSkill, nTargets);
 	D2CommonSkillsSetNodeScratchD(dwSkill, hTarget->eType);
 	D2CommonSkillsSetNodeScratchE(dwSkill, hTarget->dwId);
@@ -646,7 +649,7 @@ BOOL __fastcall SkillsFend(GAME *ptGame, UNIT *hUnit, int nLevel)
 	hTarget = SUnitFind(ptGame, D2CommonSkillsGetNodeScratchD(dwSkill), dwId);
 	if (!hTarget || !D2CommonUnitTestPositionClear(hUnit, hTarget, 0))
 	{
-		hTarget = SkillsFindNext(ptGame, hUnit, D2CommonSkillsGetNodeScratchE(dwSkill), 4, 4);
+		hTarget = SkillsFindNext(ptGame, hUnit, D2CommonSkillsGetNodeScratchE(dwSkill), SkillsGetWeaponReach(hUnit), 4);
 		if (!hTarget)
 			return FALSE;
 	}
@@ -655,17 +658,17 @@ BOOL __fastcall SkillsFend(GAME *ptGame, UNIT *hUnit, int nLevel)
 	tDamage.wFlags = SUnitDmgHit(ptGame, hUnit, hTarget, D2CommonSkillsCalcToHitByLevel(SKILL_FEND, nLevel));
 	tDamage.dwDamagePercent = D2CommonSkillsCalcParamThreeByLevel(SKILL_FEND, nLevel);
 	SUnitDmgHold(ptGame, hUnit, hTarget, &tDamage);
-	SUnitDmgDeliver(ptGame, hUnit, hTarget);
+	SUnitDmgDeliver(ptGame, hUnit, hTarget, 4);
 	nLeft = (int)D2CommonSkillsGetNodeScratchC(dwSkill) - 1;
 	D2CommonSkillsSetNodeScratchC(dwSkill, nLeft);
 	if (nLeft > 0)
 	{
-		hNext = SkillsFindNext(ptGame, hUnit, hTarget->dwId, 4, 4);
+		hNext = SkillsFindNext(ptGame, hUnit, hTarget->dwId, SkillsGetWeaponReach(hUnit), 4);
 		if (hNext)
 		{
 			D2CommonSkillsSetNodeScratchD(dwSkill, hNext->eType);
 			D2CommonSkillsSetNodeScratchE(dwSkill, hNext->dwId);
-#line 869
+#line 865
 			SkillsSlowAnim(hUnit, (int)D2CommonSkillsGetTypeParamTwo(D2CommonSkillsGetNodeType(dwSkill)));
 #line 674
 		}
@@ -715,7 +718,7 @@ BOOL __fastcall SkillsLightningStrike(GAME *ptGame, UNIT *hUnit, int nLevel)
 	hTarget = SUnitGetTarget(ptGame, hUnit);
 	if (!hTarget)
 		return FALSE;
-	SUnitDmgDeliver(ptGame, hUnit, hTarget);
+	SUnitDmgDeliver(ptGame, hUnit, hTarget, 0);
 	for (i = 0; i < (int)(sizeof(SKILLFINDTARGET) / sizeof(DWORD)); i++)
 		((DWORD *)&tFind)[i] = 0;
 	tFind.dwFlags = 3;
@@ -816,7 +819,7 @@ BOOL __fastcall SkillsValkyrie(GAME *ptGame, UNIT *hUnit, int nLevel)
 	for (i = 0; i < 2; i++)
 	{
 		ptInitItem = &sgatValkyrieItems[i];
-#line 1036
+#line 1032
 		D2ASSERT(ptInitItem);
 		MonsterAddInitItem(ptGame, hPet, ptInitItem, D2CommonSkillsCalcParamFiveByLevel(SKILL_VALKYRIE, nLevel), 4);
 	}
@@ -838,18 +841,18 @@ BOOL __fastcall SkillsAmaMissileStart(GAME *ptGame, UNIT *hUnit, int nLevel)
 		return FALSE; }
 	return TRUE;
 }
-#line 1075
+#line 1071
 
 BOOL __fastcall SkillsAmaStart(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nLevel)
 {
-#line 1235
+#line 1231
 	D2ASSERT(nSkillId >= SKILL_AMAZON_START);
-#line 1236
+#line 1232
 	D2ASSERT(nSkillId - SKILL_AMAZON_START < NUM_AMAZON_SKILLS);
 	if (!SkillsHasMana(hUnit))
 		return FALSE;
 	if (sgptSkillChart[nSkillId - SKILL_AMAZON_START].pfnStart) {
-#line 1242
+#line 1238
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptSkillChart[nSkillId - SKILL_AMAZON_START].pfnStart),
 			"sgptSkillChart[nSkillId - SKILL_AMAZON_START].pfnStart");
 		if (sgptSkillChart[nSkillId - SKILL_AMAZON_START].pfnStart(ptGame, hUnit, nLevel))
@@ -859,7 +862,7 @@ BOOL __fastcall SkillsAmaStart(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nL
 	}
 	return TRUE;
 }
-#line 1250
+#line 1246
 
 BOOL __fastcall SkillsAmaUse(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel)
 {
@@ -867,13 +870,13 @@ BOOL __fastcall SkillsAmaUse(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel
 	int nAmaSkillId;
 
 	nAmaSkillId = nSkillId - SKILL_AMAZON_START;
-#line 1264
+#line 1260
 	D2ASSERT(nAmaSkillId >= 0);
-#line 1265
+#line 1261
 	D2ASSERT(nAmaSkillId < NUM_AMAZON_SKILLS);
 	if (sgptSkillChart[nAmaSkillId].pfnUse)
 	{
-#line 1268
+#line 1264
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptSkillChart[nAmaSkillId].pfnUse),
 			"sgptSkillChart[nAmaSkillId].pfnUse");
 		if (sgptSkillChart[nAmaSkillId].pfnUse(ptGame, hUnit, nLevel)) {

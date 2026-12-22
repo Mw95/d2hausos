@@ -4,15 +4,15 @@
 # cl-sp3: cl with VC6 SP3's back end (c2.dll 12.00.8447; toolchain/binsp3), cvtres-sp3: SP3's cvtres 5.00.1736.
 # lib20: Visual C++ 2.0's LIB.EXE (toolchain/vc20). pdbdir: prints (and creates) the Unix path of
 # C:\Projects\Diablo2\Release in the Wine prefix, where a /PDB:C:\Projects\Diablo2\Release\<name>.pdb goes (with
-# D2_DDRIVE=1: D:\D2\Release, for Storm).
+# D2_DDRIVE=1: D:\D2\Release; no 1.09 module uses it).
 # D2_TOOLSET: unset or rtm = VC6 RTM (toolchain/bin, linkbin); sp4 = VC6 SP4's cl / c1 / c1xx / c2, link and cvtres
 # (toolchain/binsp4, linkbinsp4); sp4c2 = RTM's cl / c1 / c1xx with SP4's c2, link and cvtres (binsp4c2, linkbinsp4c2);
 # both sp4 toolsets put SP4's C runtime libraries (toolchain/libsp4) ahead of the others. sp3c2 = RTM's cl / c1 / c1xx
-# with VC6 SP3's c2, link and cvtres (binsp3c2, linkbinsp3c2) and the RTM C runtime (D2VidTst's two library files).
+# with VC6 SP3's c2, link and cvtres (binsp3c2, linkbinsp3c2) and the RTM C runtime (Diablo II.exe).
 # sp5pp = VC6 SP5's cl / c1 / c1xx, link and cvtres with the Processor Pack's c2 13.00.9044 (binsp5pp,
 # linkbinsp5pp) and SP5's C runtime libraries (toolchain/libsp5) ahead of the others (D2VidTst).
 # D2_VCLIB=1 puts Visual C++'s own import libraries (toolchain/lib) ahead of the Platform SDK's, for link.
-# D2_DDRIVE=1 gives the Wine prefix a D: drive (toolchain/wineprefix/d), for Storm's D:\D2\Release\Storm.pdb.
+# D2_DDRIVE=1 gives the Wine prefix a D: drive (toolchain/wineprefix/d), for 1.07's D:\D2\Release\Storm.pdb.
 # D2_DXSDK=1 puts the DirectX 8.0 SDK's ddraw, dsound and dxguid libraries (toolchain/dx8sdk) first, for link.
 # cl and lib run under wibo, rc and mc under Wine. link runs under Wine, because wibo cannot do an incremental link, and on Microsoft's
 # msvcrt.dll, because Wine's own qsort orders the import table differently.

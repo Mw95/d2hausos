@@ -16,6 +16,7 @@ struct MISSILEDAMAGE
 	int nPoisonMin;
 	int nPoisonMax;
 	int nPoisonLength;
+	int unobserved_40;
 	int nLifeMin;
 	int nLifeMax;
 	int nManaMin;
@@ -26,5 +27,9 @@ struct MISSILEDAMAGE
 	int nBurnMin;
 	int nBurnMax;
 	int nBurnLength;
+	int nStat121;
+	int nStat122;
+	int nStat120;
+	int nStat25;
 };
 typedef struct MISSILEDAMAGE MISSILEDAMAGE, *PTMISSILEDAMAGE;

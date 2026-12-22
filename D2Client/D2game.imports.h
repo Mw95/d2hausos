@@ -50,6 +50,7 @@ extern "C"
 	DWORD __stdcall D2gameOrdinal10049(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
 	DWORD __cdecl D2gameOrdinal10050(...);
 	DWORD __cdecl D2gameOrdinal10051(...);
+	void __fastcall D2gameOrdinal10059(DWORD);
 }
 
 #endif

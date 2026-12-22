@@ -494,7 +494,7 @@ BOOL __fastcall SkillsPalOnZealStart(UNIT *ptUnit, int nLevel)
 		return FALSE;
 	if (!ptTarget)
 	{
-		ptTarget = SkillsFindNextUnitInRange(ptUnit, 0xFFFFFFFF, 4, 4);
+		ptTarget = SkillsFindNextUnitInRange(ptUnit, 0xFFFFFFFF, SkillsGetWeaponReach(ptUnit), 4);
 		if (!ptTarget)
 		{
 			D2CommonSkillsSetNodeScratchC(hSkill, 0);
@@ -532,7 +532,7 @@ void __fastcall SkillsPalOnZealUse(UNIT *ptUnit, int nLevel)
 	ptTarget = UnitGetFromId(D2CommonSkillsGetNodeScratchE(hSkill), dwType);
 	if (!ptTarget)
 	{
-		ptTarget = SkillsFindNextUnitInRange(ptUnit, 0xFFFFFFFF, 4, 4);
+		ptTarget = SkillsFindNextUnitInRange(ptUnit, 0xFFFFFFFF, SkillsGetWeaponReach(ptUnit), 4);
 		if (!ptTarget)
 			return;
 	}
@@ -540,7 +540,7 @@ void __fastcall SkillsPalOnZealUse(UNIT *ptUnit, int nLevel)
 	D2CommonSkillsSetNodeScratchC(hSkill, nCount);
 	if (nCount <= 0)
 		return;
-	ptTarget = SkillsFindNextUnitInRange(ptUnit, ptTarget->dwId, 4, 4);
+	ptTarget = SkillsFindNextUnitInRange(ptUnit, ptTarget->dwId, SkillsGetWeaponReach(ptUnit), 4);
 	if (!ptTarget)
 		return;
 

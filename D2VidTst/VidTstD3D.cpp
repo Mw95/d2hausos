@@ -26,7 +26,7 @@ int __fastcall Direct3DDetect(HINSTANCE hInstance)
 	try
 	{
 		ptInfo = (VIDTSTSYSINFO *)FogErrorManagerGetSysInfo();
-		if (ptInfo->dwOsType == 3 && ptInfo->fVersion < 5.0f)
+		if (ptInfo->dwOsType == 4 && ptInfo->fVersion < 5.0f)
 		{
 			FogErrorManagerLog("***** Windows NT versions less than 5.0 don't support Direct3D acceleration!");
 			return 0;

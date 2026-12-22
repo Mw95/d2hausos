@@ -277,8 +277,8 @@ DWORD __stdcall COMPOSITGetWeaponClass(HUNIT hUnit, DWORD eTOU, DWORD nClass, DW
 						*pdwIndex = COMPOSITGetWeaponClassIndex(544502577);
 						return 544502577;
 					}
-#line 473
-					D2FATAL("Unknown weapon class for Barbarian!");
+					*pdwIndex = COMPOSITGetWeaponClassIndex(544437041);
+					return 544437041;
 				}
 				else if (nClass == 6 && ITEMSIsA(hRight, 45) && ITEMSIsA(hLeft, 45))
 				{
@@ -298,13 +298,6 @@ DWORD __stdcall COMPOSITGetWeaponClass(HUNIT hUnit, DWORD eTOU, DWORD nClass, DW
 		*pdwIndex = COMPOSITGetWeaponClassIndex(ptCharStats->basewclass);
 		return ptCharStats->basewclass;
 
-	default:
-#line 537
-		D2ASSERT(0);
-	case UNIT_OBJECT:
-		*pdwIndex = COMPOSITGetWeaponClassIndex(COMPOSIT_HTH);
-		return COMPOSIT_HTH;
-
 	case UNIT_MONSTER:
 		ptMonStats = (PTMONSTATS)D2CommonMonsterTblsGetStats(nClass);
 		if ((nMode == 0 || nMode == 12) && !ptMonStats->CompositeDeath)
@@ -314,14 +307,22 @@ DWORD __stdcall COMPOSITGetWeaponClass(HUNIT hUnit, DWORD eTOU, DWORD nClass, DW
 		}
 		*pdwIndex = COMPOSITGetWeaponClassIndex(ptMonStats->BaseW);
 		return ptMonStats->BaseW;
+
+	default:
+#line 553
+		D2ASSERT(0);
+	case UNIT_OBJECT:
+		*pdwIndex = COMPOSITGetWeaponClassIndex(COMPOSIT_HTH);
+		return COMPOSIT_HTH;
 	}
+	return 0;
 }
 
 DWORD __stdcall COMPOSITGetUnitWeaponClass(PTUNIT hUnit, DWORD dwInventory, DWORD dwIndexOut, DWORD dwMode, DWORD dwTranslateMode)
 {
 	DWORD dwFlag, dwOut, dwModeOrig;
 
-#line 550
+#line 566
 	D2ASSERT(hUnit);
 	dwFlag = hUnit->eType;
 	dwOut = hUnit->dwClassId;
@@ -347,7 +348,7 @@ BOOL __stdcall COMPOSITIsRangedAttack(PTUNIT hUnit)
 
 	dwIndex = (DWORD)-1;
 	dwInventory = hUnit->ptInventory;
-#line 550
+#line 566
 	D2ASSERT(hUnit);
 	dwFlag = hUnit->eType;
 	dwOut = hUnit->dwClassId;
@@ -359,7 +360,7 @@ BOOL __stdcall COMPOSITIsRangedAttack(PTUNIT hUnit)
 
 DWORD __stdcall COMPOSITGetComponentByte(int eComponent, BYTE *pbRecord)
 {
-#line 604
+#line 620
 	D2ASSERT(eComponent < NUM_COMPONENTS);
 	switch (eComponent)
 	{
@@ -376,6 +377,6 @@ DWORD __stdcall COMPOSITGetComponentByte(int eComponent, BYTE *pbRecord)
 	case 9:
 		return pbRecord[5];
 	}
-#line 619
+#line 635
 	D2FATAL(NULL);
 }

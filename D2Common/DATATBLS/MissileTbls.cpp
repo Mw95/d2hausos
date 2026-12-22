@@ -78,6 +78,7 @@ PTMISSILESTXT __fastcall MissileTblsLoad(HD2ARCHIVE hArchive)
 			{"NumDirections", EXCEL_TYPE_BYTE, 0, offsetof(MISSILESTXT, NumDirections), NULL},
 			{"AnimSpeed", EXCEL_TYPE_BYTE, 0, offsetof(MISSILESTXT, AnimSpeed), NULL},
 			{"LocalBlood", EXCEL_TYPE_BYTE, 0, offsetof(MISSILESTXT, LocalBlood), NULL},
+			{"DamageRate", EXCEL_TYPE_DWORD, 0, offsetof(MISSILESTXT, DamageRate), NULL},
 			{"end", EXCEL_TYPE_END, 0, 0, NULL},
 	};
 
@@ -92,7 +93,7 @@ void __fastcall MissileTblsFree(void)
 
 PTMISSILESTXT __stdcall MissileTblsGetMissile(int eMissile)
 {
-#line 116
+#line 117
 	D2ASSERT(eMissile < NUM_MISSILE_CLASSES);
 	return &gptMissilesTxt[eMissile];
 }
@@ -102,7 +103,7 @@ int __stdcall MissileTblsGetVel(int eMissile)
 	PTMISSILESTXT ptMissile;
 
 	ptMissile = &gptMissilesTxt[eMissile];
-#line 127
+#line 128
 	D2ASSERT(eMissile < NUM_MISSILE_CLASSES);
 	return ptMissile->Vel;
 }

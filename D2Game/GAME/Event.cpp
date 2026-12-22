@@ -146,7 +146,7 @@ CLIENTSENTSTATS * __fastcall ClientGetSentStats(CLIENT *hClient)
 {
 #undef D2_THIS_FILE
 #define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\GAME\\Clients.cpp"
-#line 2432
+#line 2538
 	D2ASSERT(hClient);
 	return &hClient->tSent;
 }
@@ -156,10 +156,11 @@ void __fastcall ClientMarkLongMove(GAME *ptGame, UNIT *hUnit)
 	CLIENT *ptClient;
 	int i;
 
-#line 2443
+#line 2549
 	D2ASSERT(UnitGetType (hUnit) == UNIT_PLAYER);
-	ptClient = SUnitGetClient(hUnit);
-#line 2446
+#line 2551
+	ptClient = SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__);
+#line 2552
 	D2ASSERT(ptClient);
 	for (i = 0; i < 5; i++)
 	{
@@ -176,10 +177,11 @@ BOOL __fastcall ClientLongMovesFull(GAME *ptGame, UNIT *hUnit)
 	CLIENT *ptClient;
 	int i;
 
-#line 2461
+#line 2567
 	D2ASSERT(UnitGetType (hUnit) == UNIT_PLAYER);
-	ptClient = SUnitGetClient(hUnit);
-#line 2464
+#line 2569
+	ptClient = SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__);
+#line 2570
 	D2ASSERT(ptClient);
 	for (i = 0; i < 5; i++)
 	{

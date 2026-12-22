@@ -89,7 +89,7 @@ WORD __fastcall PartyCreate(GAME *ptGame  )
 	return ptParty->wId;
 }
 
-static inline void PartyDelete(GAME *ptGame, PARTY *ptParty  )
+extern void PartyDelete(GAME *ptGame, PARTY *ptParty  ); __inline void PartyDelete(GAME *ptGame, PARTY *ptParty  )
 {
 	PARTYMEMBER *ptMember;
 	PARTYMEMBER *ptNextMember;
@@ -418,7 +418,8 @@ void __fastcall PartySendLives(GAME *ptGame  , UNIT *hUnit )
 	CLIENT *ptClient;
 	WORD wParty;
 
-	ptClient = SUnitGetClient(hUnit);
+#line 545
+	ptClient = SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__);
 	wParty = SUnitGetParty(hUnit);
 	if (wParty == PARTY_NONE)
 		return;

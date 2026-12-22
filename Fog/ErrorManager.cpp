@@ -46,6 +46,10 @@ static const char *sgpszErrorLevels[11] =
 	"No Error", "Unknown Error", "Out of Memory Error", "File Read Error", "File Write Error",
 	"Assertion Failure", "Halt", "Warning", "Missing Dll", "Registry Error", "Deadlock",
 };
+static const char *sgapszMonths[13] =
+{
+	"???", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+};
 static char sgszAppName[MAX_PATH] = "Diablo II";
 static char sgszLogFile[MAX_PATH] = "D2";
 static const char sgszNoReason[] = "<no reason given>";
@@ -144,7 +148,7 @@ bad:
 	ErrorManagerLogTo("", "FogValidateCriticalSection(%d) - bad critical section err=%d", nLine, nError);
 	ErrorManagerLogHex("", "   ", ptLock, sizeof(*ptLock), 0);
 	ErrorManagerLogHex("", "   ", ptLock->DebugInfo, 32, 0);
-#line 338
+#line 354
 	D2ASSERT(!"FogValidateCriticalSection - bad critical section");
 }
 
@@ -336,7 +340,7 @@ void __fastcall ErrorManagerLogHeader(void)
 
 	FogErrorManagerLog("------------------------------------------------------");
 	GetLocalTime(&tTime);
-	FogErrorManagerLog("%02d/%02d/%04d  %02d:%02d:%02d", tTime.wDay, tTime.wMonth, tTime.wYear, tTime.wHour, tTime.wMinute, tTime.wSecond);
+	FogErrorManagerLog("%02d%s%04d  %02d:%02d:%02d", tTime.wDay, sgapszMonths[tTime.wMonth], tTime.wYear, tTime.wHour, tTime.wMinute, tTime.wSecond);
 	switch (gtErrorManagerSysInfo.dwOsType)
 	{
 	case 1:
@@ -346,13 +350,22 @@ void __fastcall ErrorManagerLogHeader(void)
 		strcpy(szSystem, "Windows 98");
 		break;
 	case 3:
-		strcpy(szSystem, "Windows NT");
+		strcpy(szSystem, "Windows ME");
 		break;
 	case 4:
-		strcpy(szSystem, "Windows 2000");
+		strcpy(szSystem, "Windows NT");
 		break;
 	case 5:
+		strcpy(szSystem, "Windows 2000");
+		break;
+	case 6:
+		strcpy(szSystem, "Windows XP");
+		break;
+	case 7:
 		strcpy(szSystem, "MacOS");
+		break;
+	case 8:
+		strcpy(szSystem, "MacOS X");
 		break;
 	}
 	FogErrorManagerLog("%s running under %s (Version %.3f)", sgszAppName, szSystem, (double)gtErrorManagerSysInfo.flVersion);
@@ -406,9 +419,9 @@ void __fastcall ErrorManagerInit(const char *pszAppName, void (__cdecl *pfnCallb
 	MemPerformanceInit();
 	for (i = 0; i < 32; i++)
 	{
-#line 910
+#line 938
 		D2ASSERT(gdwBitMasks[i] == (DWORD)(1 << i));
-#line 911
+#line 939
 		D2ASSERT(gdwInvBitMasks[i] == ~(DWORD)(1 << i));
 	}
 	{
@@ -427,13 +440,15 @@ void __fastcall ErrorManagerInit(const char *pszAppName, void (__cdecl *pfnCallb
 			switch (tVersion.dwPlatformId)
 			{
 			case VER_PLATFORM_WIN32_NT:
-				gtErrorManagerSysInfo.dwOsType = 3;
+				gtErrorManagerSysInfo.dwOsType = 4;
 				if (tVersion.dwMajorVersion == 5)
-					gtErrorManagerSysInfo.dwOsType = 4;
+					gtErrorManagerSysInfo.dwOsType = tVersion.dwMinorVersion >= 1 ? 6 : 5;
 				break;
 			case VER_PLATFORM_WIN32_WINDOWS:
 				gtErrorManagerSysInfo.dwOsType = 1;
-				if (tVersion.dwMinorVersion > 0)
+				if (tVersion.dwMinorVersion >= 90)
+					gtErrorManagerSysInfo.dwOsType = 3;
+				else if (tVersion.dwMinorVersion >= 10)
 					gtErrorManagerSysInfo.dwOsType = 2;
 				break;
 			default:
@@ -484,6 +499,8 @@ extern __inline void __fastcall ErrorManagerDumpBytes(const BYTE *pbStack, const
 	ErrorManagerCloseLogs();
 }
 
+static void __fastcall ErrorManagerAppendLine(void *pContext, const char *pszLine);
+
 void __fastcall ErrorManagerLogCrashHeader(void *pContext, void (__fastcall *pfnWrite)(void *pContext, const char *pszLine))
 {
 	SYSTEMTIME tTime;
@@ -494,6 +511,8 @@ void __fastcall ErrorManagerLogCrashHeader(void *pContext, void (__fastcall *pfn
 	char szLine[512];
 	char szProgram[MAX_PATH];
 
+	if (!pfnWrite)
+		pfnWrite = ErrorManagerAppendLine;
 	GetLocalTime(&tTime);
 	dwUserSize = sizeof(szUser);
 	if (!GetUserNameA(szUser, &dwUserSize))
@@ -505,22 +524,22 @@ void __fastcall ErrorManagerLogCrashHeader(void *pContext, void (__fastcall *pfn
 		StormSStrPrintf(szProgram, MAX_PATH, "%s %s", sgszAppName, sgszPatchVersion);
 	else
 		StormSStrCopy(szProgram, sgszAppName, MAX_PATH);
-	StormSStrPrintf(szLine, sizeof(szLine), "");
-	pfnWrite(pContext, szLine);
-	StormSStrPrintf(szLine, sizeof(szLine), "");
-	pfnWrite(pContext, szLine);
-	StormSStrPrintf(szLine, sizeof(szLine), "------------------------------------------------------");
-	pfnWrite(pContext, szLine);
 	StormSStrPrintf(szLine, sizeof(szLine), "PROGRAM:       %s", szProgram);
 	pfnWrite(pContext, szLine);
 	StormSStrPrintf(szLine, sizeof(szLine), "COMPUTER NAME: %s", szComputer);
 	pfnWrite(pContext, szLine);
 	StormSStrPrintf(szLine, sizeof(szLine), "USER NAME:     %s", szUser);
 	pfnWrite(pContext, szLine);
-	StormSStrPrintf(szLine, sizeof(szLine), "TIME:          %02u/%02u/%02u %02u:%02u:%02u.%3d", tTime.wMonth, tTime.wDay, tTime.wYear % 100, tTime.wHour, tTime.wMinute, tTime.wSecond, tTime.wMilliseconds);
+	StormSStrPrintf(szLine, sizeof(szLine), "TIME:          %02u%s%04u %02u:%02u:%02u.%3d", tTime.wDay, sgapszMonths[tTime.wMonth], tTime.wYear, tTime.wHour, tTime.wMinute, tTime.wSecond, tTime.wMilliseconds);
 	pfnWrite(pContext, szLine);
 	StormSStrPrintf(szLine, sizeof(szLine), "");
 	pfnWrite(pContext, szLine);
+}
+
+static void __fastcall ErrorManagerAppendLine(void *pContext, const char *pszLine)
+{
+	StormSStrAppend((char *)pContext, pszLine, 2147483647);
+	StormSStrAppend((char *)pContext, "\r\n", 2147483647);
 }
 
 void __fastcall ErrorManagerWriteLine(void *pContext, const char *pszLine)
@@ -584,7 +603,7 @@ static __inline void ErrorManagerLogFaultAddress(EXCEPTION_RECORD *ptRecord)
 	ErrorManagerLogTo("", "Fault address:  %08X %02X:%08X %s", ptRecord->ExceptionAddress, dwSection, dwOffset, szModule);
 }
 
-static __inline void ErrorManagerDumpThread(EXCEPTION_POINTERS *ptException)
+extern __inline void ErrorManagerDumpThread(EXCEPTION_POINTERS *ptException)
 {
 	HANDLE hThread;
 
@@ -649,6 +668,9 @@ LONG WINAPI ErrorManagerExceptionFilter(EXCEPTION_POINTERS *ptException)
 	if (!InterlockedIncrement(&sglExceptionDepth))
 	{
 		sgfInError = TRUE;
+		ErrorManagerLogTo("", "");
+		ErrorManagerLogTo("", "");
+		ErrorManagerLogTo("", "------------------------------------------------------");
 		ErrorManagerLogCrashHeader(NULL, ErrorManagerWriteLine);
 		ptRecord = ptException->ExceptionRecord;
 		dwCode = ptRecord->ExceptionCode;
@@ -704,7 +726,7 @@ void __cdecl ErrorManagerWarn(const char *pszMessage, const char *pszFile, int n
 void __cdecl ErrorManagerReportDeadlock(HANDLE hThread, int nTicks)
 {
 	SafesockCleanup();
-#line 1642
+#line 1716
 	FogErrorManagerReport(10, (const char *)hThread, __LINE__, "Deadlocked in thread %X for %d ticks", hThread, nTicks);
 	ErrorManagerCloseLogs();
 }
@@ -733,13 +755,16 @@ void __fastcall ErrorManagerShowReport(int nLevel, const char *pszFile, int nLin
 	char szDisplay[4096];
 	char szBox[4096];
 
+	ErrorManagerLogTo("", "");
+	ErrorManagerLogTo("", "");
+	ErrorManagerLogTo("", "------------------------------------------------------");
 	ErrorManagerLogCrashHeader(NULL, ErrorManagerWriteLine);
 	if (pszFile)
 	{
 		StormSStrPrintf(szText, sizeof(szText), "--------  FILE: %s    LINE: %d  --------\n\n", pszFile, nLine);
 		ErrorManagerLogToPart("", "%s", szText);
 	}
-#line 1728
+#line 1802
 	D2ASSERT(szFormat != NULL);
 	_vsnprintf(szText, sizeof(szText), szFormat, pArgs);
 	szText[sizeof(szText) - 1] = 0;

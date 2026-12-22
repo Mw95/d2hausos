@@ -11,7 +11,7 @@ int __fastcall ITEMSChooseOtherItem(GAME *ptGame, D2SEED *ptSeed, int nLevelId, 
 void __fastcall ITEMSRollMagicQuality(UNIT *hUnit, int nLevel, int nDivisor, DWORD dwClassId, DWORD *pdwQuality);
 BOOL __fastcall ITEMSApplyQuality(GAME *ptGame, UNIT **phItem, ITEMCREATE *ptCreate);
 BOOL __fastcall ITEMSIsUniqueInGame(GAME *ptGame, int nClass);
-BOOL __fastcall ITEMSAddUniqueToGame(GAME *ptGame, UNIT *hItem, BOOL fRecreate);
+BOOL __fastcall ITEMSAddUniqueToGame(GAME *ptGame, UNIT *hItem);
 BOOL __fastcall ITEMSMakeMagic(UNIT **phItem, ITEMCREATE *ptCreate);
 void __fastcall ITEMSMakeNormal(GAME *ptGame, UNIT *hItem, ITEMCREATE *ptCreate);
 int __fastcall ITEMSRollQuality(UNIT *hItem, ITEMCREATE *ptCreate);
@@ -32,7 +32,6 @@ BOOL __fastcall ITEMSIsInInventory(UNIT *hUnit, UNIT *hItem, void *hOtherInvento
 UNIT *__fastcall ITEMSFindByType(UNIT *hUnit, DWORD dwType);
 int __fastcall ITEMSGetUnitLevel(UNIT *hUnit, int eLevelId);
 void __fastcall ITEMSFree(GAME *ptGame, UNIT *hItem);
-void __fastcall ITEMSFreeUniqueLists(GAME *ptGame);
 void __fastcall ITEMSWear(GAME *ptGame, UNIT *hUnit, UNIT *hItem);
 void __fastcall ITEMSFillCreate(GAME *ptGame, ITEMCREATE *ptCreate, UNIT *hItem, DWORD dwRecreate);
 void __fastcall ITEMSDropGoldPiles(GAME *ptGame, UNIT *hUnit, DWORD dwGold);

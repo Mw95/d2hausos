@@ -72,21 +72,6 @@ static void SoundInstStopChannel(SOUNDINST *ptInst)
 }
 
 #line 38
-SOUNDINST * __fastcall SoundInstFindByHandle(DWORD hInst)
-{
-	SOUNDINSTNODE *ptNode;
-	SOUNDINST *ptInst;
-
-	if (!hInst)
-		return NULL;
-	for (ptNode = sgptSoundInstList; ptNode; ptNode = ptNode->ptNext)
-	{
-		ptInst = ptNode->ptInst;
-		if (ptInst->hInst == hInst)
-			return ptInst;
-	}
-	return NULL;
-}
 
 #line 150
 void __fastcall SoundInstRemoveUnitMaybeStop(DWORD hInst, UNIT *hUnit, BOOL fForce)
@@ -427,6 +412,23 @@ int __fastcall SoundInstCountPlayingInGroup(int nFirst)
 			nCount++;
 	}
 	return nCount;
+}
+
+#line 38
+SOUNDINST * __fastcall SoundInstFindByHandle(DWORD hInst)
+{
+	SOUNDINSTNODE *ptNode;
+	SOUNDINST *ptInst;
+
+	if (!hInst)
+		return NULL;
+	for (ptNode = sgptSoundInstList; ptNode; ptNode = ptNode->ptNext)
+	{
+		ptInst = ptNode->ptInst;
+		if (ptInst->hInst == hInst)
+			return ptInst;
+	}
+	return NULL;
 }
 
 #line 606

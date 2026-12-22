@@ -36,8 +36,8 @@ BOOL ITEMSUpdateSetLists(HUNIT hItem, DWORD dwItems)
 	if (D2CommonITEMSDataGetModType(hItem) != 5)
 		return FALSE;
 	ptSetItemInfo = ITEMSGetSetItemInfo(hItem);
-#line 76
-	D2ASSERT(ptSetItemInfo);
+	if (!ptSetItemInfo)
+		return FALSE;
 	switch (ptSetItemInfo->add)
 	{
 	case 0:
@@ -68,6 +68,8 @@ BOOL ITEMSUpdateSetLists(HUNIT hItem, DWORD dwItems)
 	return TRUE;
 }
 
+BOOL __stdcall ITEMSTestModTypeMagicOrAbove(HUNIT hItem);
+
 BOOL ITEMSUpdateSetBonuses(HUNIT hUnit, HUNIT hItem, int nMode)
 {
 	PTSTATLIST ptList;
@@ -78,6 +80,12 @@ BOOL ITEMSUpdateSetBonuses(HUNIT hUnit, HUNIT hItem, int nMode)
 
 	if (nMode > 1)
 		return FALSE;
+	if (hItem->eType != UNIT_ITEM)
+		return FALSE;
+	if (D2CommonITEMSDataGetModType(hItem) != 5)
+		return FALSE;
+	if (hUnit->eType == UNIT_ITEM && ITEMSTestModTypeMagicOrAbove(hUnit))
+		return FALSE;
 	dwSetId = D2CommonITEMSDataGetUniqueOrSetRow(hItem);
 	if (!D2CommonItemTblsGetSetItem(dwSetId))
 		return FALSE;
@@ -85,7 +93,7 @@ BOOL ITEMSUpdateSetBonuses(HUNIT hUnit, HUNIT hItem, int nMode)
 	for (i = 0; i < 6; i++)
 	{
 		nUnitState = sgcanSetUnitStates[i];
-#line 147
+#line 167
 		D2ASSERT(nUnitState);
 		ptList = (PTSTATLIST)D2CommonStatsFindListByState(hUnit, nUnitState);
 		if (ptList)
@@ -136,13 +144,20 @@ static DWORD ITEMSGetWornSetItems(HUNIT hUnit, HUNIT hItem)
 	return ITEMSGetSetCompletionRecord(hUnit, hItem, TRUE);
 }
 
-BOOL __stdcall ITEMSUpdateSet(HUNIT hUnit, HUNIT hItem, int nMode)
+BOOL __stdcall ITEMSUpdateSet(HUNIT hUnit, HUNIT hItem, int nMode, BOOL fForceLists)
 {
-#line 209
+	DWORD dwWorn;
+
+#line 228
 	D2ASSERT(hUnit);
-#line 210
+#line 229
 	D2ASSERT(hItem);
-	if (ITEMSUpdateSetLists(hItem, ITEMSGetWornSetItems(hUnit, hItem)))
-		StatsUnitRebuildExport(hUnit, hItem);
-	return ITEMSUpdateSetBonuses(hUnit, hItem, nMode) != 0;
+	dwWorn = ITEMSGetWornSetItems(hUnit, hItem);
+	if (fForceLists || !nMode)
+	{
+		if (ITEMSUpdateSetLists(hItem, dwWorn))
+			StatsUnitRebuildExport(hUnit, hItem);
+	}
+	ITEMSUpdateSetBonuses(hUnit, hItem, nMode);
+	return TRUE;
 }

@@ -29,7 +29,7 @@ BOOL __fastcall FogIsExpansion(void)
 			StormSStrCopy(szPath, "d2exp.mpq", sizeof(szPath));
 			fFound = ExpansionFileExists(szPath);
 		}
-		if (fFound || SafesockGetFileOption())
+		if (fFound)
 			sgfExpansion = TRUE;
 	}
 	return sgfExpansion;

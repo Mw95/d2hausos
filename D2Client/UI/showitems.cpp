@@ -282,11 +282,13 @@ WORD __fastcall UISkillDescGetNameStringIndex(int nSkill, int nKind)
 
 	if (nSkill < 156)
 	{
-		nString = (WORD)(nKind + nSkill * 4 + 10184);
+		int nOffset = nSkill * 4;
+
+		nString = (WORD)(nOffset + nKind + 10184);
 		D2LangUnicodetoUnicode(sgwszSkillDescSpace, " ", 8);
 		D2LangUnicodestrcpy(sgwszSkillLabel, (const WORD *)D2LangStrGetStringByIndex(nString));
 		if (!Unicode::strcmp((const Unicode *)sgwszSkillLabel, sgwszSkillDescSpace))
-			nString = (WORD)(nKind + nSkill * 4 + 4373);
+			nString = (WORD)(nOffset + nKind + 4373);
 		return nString;
 	}
 	if (nSkill >= 221 && nSkill < 281)

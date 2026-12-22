@@ -8,15 +8,6 @@ static const signed char sgacKeyDigits[256] =
 };
 #line 24
 
-struct BNKEYRECORD
-{
- 	DWORD		dwKeyLength;
- 	DWORD		dwProduct;
- 	DWORD		dwValue1;
- 	DWORD		dwZero;
- 	BYTE		abHash[20];
-};
-
 struct BNMSG42
 {
  	DWORD		dwToken;
@@ -217,4 +208,26 @@ BOOL __fastcall BnMessQueueCheckCDKey(void)
 	}
 	GridFreeCDKey();
 	return fValid;
+}
+
+BOOL __fastcall BnCDKeyFill(BNKEYRECORD *ptKey, DWORD dwToken, DWORD dwIndex)
+{
+	BNHASH42 tHashed;
+	DWORD dwNonce;
+	const char *pszKey;
+
+	dwNonce = BnMessQueueGetNonce();
+	pszKey = GridGetCDKey(dwIndex);
+	tHashed.dwToken = dwToken;
+	tHashed.dwNonce = dwNonce;
+	if (!BnCDKeyDecode(pszKey, &tHashed.dwProduct, &dwIndex, &tHashed.dwValue2))
+		return FALSE;
+	tHashed.dwValue1 = dwIndex;
+	tHashed.dwZero = 0;
+	ptKey->dwKeyLength = StormSStrLen(pszKey);
+	ptKey->dwProduct = tHashed.dwProduct;
+	ptKey->dwValue1 = tHashed.dwValue1;
+	ptKey->dwZero = tHashed.dwZero;
+	GridHash(ptKey->abHash, &tHashed, sizeof(tHashed));
+	return TRUE;
 }

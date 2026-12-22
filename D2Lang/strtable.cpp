@@ -391,7 +391,7 @@ Unicode * __fastcall StrGetStringByIndex(WORD wStringId)
 		if (!sghExpansionStringTable)
 		{
 			FogErrorManagerLog("Requested string %d but expansion strings not loaded", wStringId);
-			wStringId = 10876;
+			wStringId = 10991;
 		}
 		else
 		{

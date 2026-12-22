@@ -7,6 +7,7 @@ void __fastcall A5Q3AddResistBonus(GAME *ptGame, UNIT *hUnit);
 void __fastcall A5Q3Init(QUEST *pQuest);
 void __fastcall A5Q3ObjInitTownSpot(OBJINIT *ptInit);
 void __fastcall A5Q3MakeEntrance(GAME *ptGame, UNIT *hObject);
+void __fastcall A5Q3KillNpcB(GAME *ptGame, UNIT *hObject);
 void __fastcall A5Q3ObjInitEntrance(OBJINIT *ptInit);
 void __fastcall A5Q3ObjInitNpc(OBJINIT *ptInit);
 void __fastcall A5Q3ObjInitMonster(OBJINIT *ptInit);

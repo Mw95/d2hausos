@@ -56,7 +56,7 @@ struct MISSILEPACKET66
  	BYTE		bOwnerType;
  	DWORD		dwOwnerId;
  	BYTE		bLevel;
- 	BYTE		abField1f[2];
+ 	BYTE		bPierce;
 };
 #pragma pack(pop)
 
@@ -94,6 +94,7 @@ struct MISSILEDAMAGE
 	int			nPoisonMin;
 	int			nPoisonMax;
 	int			nPoisonLength;
+	int			unobserved_40;
 	int			nLifeMin;
 	int			nLifeMax;
 	int			nManaMin;
@@ -104,13 +105,16 @@ struct MISSILEDAMAGE
 	int			nBurnMin;
 	int			nBurnMax;
 	int			nBurnLength;
+	int			nStat121;
+	int			nStat122;
+	int			nStat120;
+	int			nStat25;
 };
 typedef struct MISSILEDAMAGE MISSILEDAMAGE;
 
 UNIT *__fastcall MissilesCreate(GAME *ptGame, MISSILECREATE *ptCreate)
 {
 	MISSILESTXT *ptStats = NULL;
-	MISSILESTXT *ptMissileTxt;
 	GAMEROOM *hRoom;
 	UNIT *hMissile, *hSource;
 	void *hPath;
@@ -124,9 +128,9 @@ UNIT *__fastcall MissilesCreate(GAME *ptGame, MISSILECREATE *ptCreate)
 	if (!ptCreate->hSource)
 	return NULL;
 	ptStats = (MISSILESTXT *)D2CommonMissileTblsGetMissile(ptCreate->eMissile);
-#line 358
+#line 351
 	D2ASSERT(ptStats);
-#line 359
+#line 352
 	D2WARN(UnitGetType (ptCreate->hSource) == UNIT_PLAYER || UnitGetType (ptCreate->hSource) == UNIT_MONSTER);
 	if (ptCreate->dwFlags & MISSFLAG_POSITION)
 	{
@@ -135,7 +139,7 @@ UNIT *__fastcall MissilesCreate(GAME *ptGame, MISSILECREATE *ptCreate)
 	}
 	else
 	{
-#line 376
+#line 369
 		D2ASSERT(ptCreate->hSpawnLocation);
 		nX = D2CommonUnitGetX(ptCreate->hSpawnLocation);
 		nY = D2CommonUnitGetY(ptCreate->hSpawnLocation);
@@ -245,7 +249,7 @@ UNIT *__fastcall MissilesCreate(GAME *ptGame, MISSILECREATE *ptCreate)
 	{ nRange -= ptStats->Activate; D2CommonMissileSetActivateAt(hMissile, nRange); }
 
 	hPath = hMissile->ptPath;
-#line 486
+#line 479
 	D2ASSERT(hPath);
 	D2CommonPathSetVelocity(hPath, 0);
 	if (ptCreate->hTarget)
@@ -270,7 +274,7 @@ UNIT *__fastcall MissilesCreate(GAME *ptGame, MISSILECREATE *ptCreate)
 		if (!nDist)
 			nDist = 1;
 		nXYVel = nVel << 4;
-#line 520
+#line 513
 		D2ASSERT(nXYVel);
 		D2CommonMissileSetRangeLeft(hMissile, (nDist << 16) / nXYVel);
 	}
@@ -278,7 +282,7 @@ UNIT *__fastcall MissilesCreate(GAME *ptGame, MISSILECREATE *ptCreate)
 	D2CommonStatsUnitAllocStats(hMissile, 0);
 	if (ptCreate->pfnModify)
 	{
-#line 531
+#line 524
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptCreate->pfnModify), "ptCreate->pfnModify");
 		ptCreate->pfnModify(hMissile, ptCreate->dwModifyArg);
 	}
@@ -291,44 +295,36 @@ UNIT *__fastcall MissilesCreate(GAME *ptGame, MISSILECREATE *ptCreate)
 	nPierce = 0;
 	i = 0;
 	hSource = ptCreate->hSource;
-	if ((!hSource || UnitGetType(hSource) == UNIT_PLAYER || UnitGetType(hSource) == UNIT_MONSTER) && (ptMissileTxt = (MISSILESTXT *)D2CommonMissileTblsGetMissile(D2CommonMissileGetClassId(hMissile)))->Pierce)
+	if (hSource && (UnitGetType(hSource) == UNIT_PLAYER || UnitGetType(hSource) == UNIT_MONSTER) && ((MISSILESTXT *)D2CommonMissileTblsGetMissile(D2CommonMissileGetClassId(hMissile)))->Pierce)
 	{
-		DWORD dwSeedA, dwSeedB;
+		D2SEED tSeed;
+
 		ptStatList = (void *)D2CommonStatsFindListByState(hSource, 69);
 		if (ptStatList)
 			nPierce = D2CommonStatsListGetValueA(ptStatList, 166);
 		nChance = 0;
 		if (nPierce)
 			nChance = D2CommonSkillsCalcCurveParamOne(nPierce, SKILL_PIERCE);
-		if (ptMissileTxt->SrcDamage)
-			nChance += D2CommonStatsGetTotalValue(hSource, 156);
+		nChance += D2CommonStatsGetTotalValue(hSource, 156);
 		if (nChance)
 		{
-			D2SEED *ptSeed;
-
-			ptSeed = &hMissile->tSeed;
-			SUnitGetTarget(ptGame, hSource);
-			if (SkillsGetTargetSpot(ptGame, hSource, (int *)&dwSeedA, (int *)&dwSeedB))
+			D2CommonSeedSet(&tSeed, D2CommonStatsUnitGetBaseValue(hSource, 328));
+			nPierceMax = D2CommonSkillsGetTypeParamThree(SKILL_PIERCE);
+			while (1)
 			{
-				D2CommonSeedSet(ptSeed, dwSeedB + dwSeedA);
-				nPierceMax = D2CommonSkillsGetTypeParamThree(SKILL_PIERCE);
-				while (1)
-				{
-					if (i >= nPierceMax)
-						break;
-					if ((int)D2CommonSeedRand(ptSeed, 100) >= nChance)
-						break;
-					i++;
-				}
-				D2CommonMissileSetIndexedByte(hMissile, 1, i);
+				if (i >= nPierceMax)
+					break;
+				if ((int)D2CommonSeedRand(&tSeed, 100) >= nChance)
+					break;
+				i++;
 			}
+			D2CommonMissileSetIndexedByte(hMissile, 0, i);
 		}
 	}
-	if (D2CommonStatsGetState(ptCreate->hSource, 64))
-		D2CommonMissileSetIndexedByte(hMissile, 0, D2CommonSkillsCalcNodeLevel(ptCreate->hSource, D2CommonSkillsFindByKey(ptCreate->hSource, 9, -1), 1));
 	if (ptCreate->dwFlags & MISSFLAG_STAT13)
 		D2CommonStatsUnitSetValue(hMissile, 19, ptCreate->nToHit);
 	MonsterUniqueMissileMods(ptGame, ptCreate->hSource, hMissile);
+	D2CommonStatsUnitSetValue(hMissile, 327, ptStats->DamageRate);
 	return hMissile;
 }
 
@@ -342,7 +338,7 @@ void __fastcall MissilesSendToClient(CLIENT *ptClient, GAME *ptGame, UNIT *hMiss
 	hOwner = SUnitGetOwner(ptGame, hMissile);
 	if (!hOwner)
 		return;
-#line 572
+#line 569
 	D2ASSERT(UnitGetType (hMissile) == UNIT_MISSILE);
 	if (!((MISSILESTXT *)D2CommonMissileTblsGetMissile(hMissile->dwClassId))->ClientSend)
 		return;
@@ -360,9 +356,8 @@ void __fastcall MissilesSendToClient(CLIENT *ptClient, GAME *ptGame, UNIT *hMiss
 	tPacket.bOwnerType = (BYTE)hOwner->eType;
 	tPacket.dwOwnerId = hOwner->dwId;
 	tPacket.bLevel = (BYTE)D2CommonMissileGetLevel(hMissile);
-	for (j = 0; j < 2; j++)
-		tPacket.abField1f[j] = D2CommonMissileGetIndexedByte(hMissile, j);
-	SCmdSendMissile(ptClient, (const struct SCMDCOPY33 *)&tPacket);
+	tPacket.bPierce = D2CommonMissileGetIndexedByte(hMissile, 0);
+	SCmdSendMissile(ptClient, (const struct SCMDCOPY32 *)&tPacket);
 }
 
 BOOL __fastcall MissilesCollideMonster(UNIT *hUnit)

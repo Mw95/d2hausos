@@ -50,15 +50,15 @@ static void __fastcall ITEMSModsScaleValue(int nStatId, int *pnValue)
 	case 9:
 	case 10:
 	case 11:
-		*pnValue <<= 8;
+		*pnValue = *pnValue << 8;
 	case 57:
 	case 58:
 		return;
 	case 216:
-		*pnValue <<= 8;
+		*pnValue = *pnValue << 8;
 		break;
 	case 217:
-		*pnValue <<= 8;
+		*pnValue = *pnValue << 8;
 		break;
 	}
 }
@@ -262,11 +262,6 @@ void __stdcall ITEMSDecodeBytePair(int nValue, int *pnHigh, int *pnLow)
 		*pnLow = nValue & 255;
 }
 
-static int __fastcall ITEMSEncodeBytePair(int nHigh, int nLow)
-{
-	return (nHigh << 8) + nLow;
-}
-
 static PTSTATLIST __fastcall ITEMSModsGetStatList(HUNIT hOwner, HUNIT hItem, DWORD nState, DWORD nFlag)
 {
 	PTSTATLIST hStatsList;
@@ -291,7 +286,7 @@ static PTSTATLIST __fastcall ITEMSModsGetStatList(HUNIT hOwner, HUNIT hItem, DWO
 			D2CommonStatsSetListState(hStatsList, nState);
 		}
 	}
-#line 406
+#line 422
 	D2ASSERT(hStatsList);
 	return hStatsList;
 }
@@ -303,9 +298,9 @@ int __stdcall ITEMSModsAddSkillStat(HUNIT hOwner, HUNIT hItem, int eSkill, int n
 	int eSkillPrev;
 	PTSTATLIST hStatsList;
 
-#line 414
+#line 430
 	D2ASSERT(hItem);
-#line 415
+#line 431
 	D2ASSERT(nSkillLevel < (1 << ITEM_SKILL_LEVEL_SHIFT));
 	if (hOwner && hOwner->eType == UNIT_ITEM)
 		hItem = hOwner;
@@ -316,7 +311,7 @@ int __stdcall ITEMSModsAddSkillStat(HUNIT hOwner, HUNIT hItem, int eSkill, int n
 	if (nValue != 0)
 	{
 		eSkillPrev = nValue & 511;
-#line 433
+#line 449
 		D2ASSERT(eSkillPrev == eSkill);
 		nSkillLevel += (nValue >> ITEM_SKILL_LEVEL_SHIFT) & 31;
 	}
@@ -341,9 +336,9 @@ int __stdcall ITEMSModsAddSkillTabStat(HUNIT hOwner, HUNIT hItem, int nTab, int 
 	PTSTATLIST hStatsList;
 	int nStat;
 
-#line 467
+#line 483
 	D2ASSERT(hItem);
-#line 468
+#line 484
 	D2ASSERT(nSkillLevel < (1 << ITEM_SKILL_LEVEL_SHIFT));
 	hStatsList = ITEMSModsGetStatList(hOwner, hItem, nState, nFlag);
 	nStat = -1;
@@ -360,7 +355,7 @@ static int __fastcall ITEMSModsAddAttackSkillStat(HUNIT hOwner, HUNIT hItem, int
 	int nStat;
 	int nLevel;
 
-#line 491
+#line 507
 	D2ASSERT(hItem);
 	hStatsList = ITEMSModsGetStatList(hOwner, hItem, nState, nFlag);
 	ITEMSGetLastAttackSkillStat(hItem, &nStat);
@@ -381,7 +376,7 @@ static int __fastcall ITEMSModsAddHitSkillStat(HUNIT hOwner, HUNIT hItem, int nS
 	int nStat;
 	int nLevel;
 
-#line 520
+#line 536
 	D2ASSERT(hItem);
 	hStatsList = ITEMSModsGetStatList(hOwner, hItem, nState, nFlag);
 	ITEMSGetLastHitSkillStat(hItem, &nStat);
@@ -402,7 +397,7 @@ static int __fastcall ITEMSModsAddGetHitSkillStat(HUNIT hOwner, HUNIT hItem, int
 	int nStat;
 	int nLevel;
 
-#line 549
+#line 565
 	D2ASSERT(hItem);
 	hStatsList = ITEMSModsGetStatList(hOwner, hItem, nState, nFlag);
 	ITEMSGetLastGetHitSkillStat(hItem, &nStat);
@@ -421,23 +416,31 @@ static void __fastcall ITEMSModsSetBaseStats(HUNIT hItem, int nStatId)
 {
 	PTITEMSTXT ptItemStats;
 	int nItemIndex;
+	int nValue;
 
 	ptItemStats = (PTITEMSTXT)D2CommonItemTblsFindItemByCode(D2CommonITEMSGetTypeCode(hItem), &nItemIndex);
 	switch (nStatId)
 	{
 	case 16:
 	case 31:
-		if (ITEMSIsA(hItem, 50))
-			D2CommonStatsUnitSetValue(hItem, 31, ptItemStats->maxac + 1);
+		if (ITEMSIsA(hItem, 50) && ptItemStats->maxac != 0)
+		{
+			nValue = D2CommonStatsUnitGetBaseValue(hItem, 31) + 1;
+			if (nValue <= ptItemStats->maxac)
+				nValue = ptItemStats->maxac + 1;
+			D2CommonStatsUnitSetValue(hItem, 31, nValue);
+		}
 		break;
 	case 17:
 	case 22:
 		if (ITEMSIsA(hItem, 45))
 		{
 			if (ptItemStats->maxdam != 0)
-				D2CommonStatsUnitSetValue(hItem, 22, ptItemStats->maxdam + 1);
+				D2CommonStatsUnitSetValue(hItem, 22, D2CommonStatsUnitGetBaseValue(hItem, 22) + 1);
 			if (ptItemStats->bTwoHandMaxDam != 0)
-				D2CommonStatsUnitSetValue(hItem, 24, ptItemStats->bTwoHandMaxDam + 1);
+				D2CommonStatsUnitSetValue(hItem, 24, D2CommonStatsUnitGetBaseValue(hItem, 24) + 1);
+			if (D2CommonITEMSGetTypeThrowable(hItem))
+				D2CommonStatsUnitSetValue(hItem, 160, D2CommonStatsUnitGetBaseValue(hItem, 160) + 1);
 		}
 		break;
 	case 18:
@@ -445,9 +448,11 @@ static void __fastcall ITEMSModsSetBaseStats(HUNIT hItem, int nStatId)
 		if (ITEMSIsA(hItem, 45))
 		{
 			if (ptItemStats->mindam != 0)
-				D2CommonStatsUnitSetValue(hItem, 21, ptItemStats->mindam + 1);
+				D2CommonStatsUnitSetValue(hItem, 21, D2CommonStatsUnitGetBaseValue(hItem, 21) + 1);
 			if (ptItemStats->bTwoHandMinDam != 0)
-				D2CommonStatsUnitSetValue(hItem, 23, ptItemStats->bTwoHandMinDam + 1);
+				D2CommonStatsUnitSetValue(hItem, 23, D2CommonStatsUnitGetBaseValue(hItem, 23) + 1);
+			if (D2CommonITEMSGetTypeThrowable(hItem))
+				D2CommonStatsUnitSetValue(hItem, 159, D2CommonStatsUnitGetBaseValue(hItem, 159) + 1);
 		}
 		break;
 	}
@@ -465,7 +470,7 @@ static int __fastcall ITEMSModsApplyStat(int eMods, HUNIT hOwner, HUNIT hItem, v
 	PTSTATLIST hStatsList;
 
 	ptProperty = ITEMSModsGetProperty(eMods, pMods, nIndex, nType);
-#line 662
+#line 713
 	D2ASSERT(ptProperty);
 	if (fAbs)
 		nValue = ITEMSModsRollAbs(hItem, ptProperty->min, ptProperty->max);
@@ -477,7 +482,7 @@ static int __fastcall ITEMSModsApplyStat(int eMods, HUNIT hOwner, HUNIT hItem, v
 		return 0;
 	ITEMSModsScaleValue(nStatId, &nValue);
 	hStatsList = ITEMSModsGetStatList(hOwner, hItem, nState, nFlag);
-#line 680
+#line 731
 	D2ASSERT(hStatsList);
 	if (fRemove)
 	{
@@ -485,6 +490,8 @@ static int __fastcall ITEMSModsApplyStat(int eMods, HUNIT hOwner, HUNIT hItem, v
 		nValue = -nValue;
 	}
 	D2CommonStatsListAddValue(hStatsList, nStatId, nValue);
+	if (nStatId == 58)
+		D2CommonStatsListAddValue(hStatsList, 326, 1);
 	return 1;
 }
 
@@ -498,7 +505,7 @@ static int __fastcall ITEMSModsApplyValue(int eMods, HUNIT hOwner, HUNIT hItem, 
 		return 0;
 	ITEMSModsScaleValue(nStatId, &nValue);
 	hStatsList = ITEMSModsGetStatList(hOwner, hItem, nState, nFlag);
-#line 722
+#line 775
 	D2ASSERT(hStatsList);
 	if (fRemove)
 	{
@@ -526,7 +533,7 @@ static int __fastcall ITEMSModsApplyParam(int eMods, HUNIT hOwner, HUNIT hItem, 
 	PTSTATLIST hStatsList;
 
 	ptProperty = ITEMSModsGetProperty(eMods, pMods, nIndex, nType);
-#line 758
+#line 811
 	D2ASSERT(ptProperty);
 	nValue = ptProperty->param;
 	if (nValue == 0)
@@ -535,7 +542,7 @@ static int __fastcall ITEMSModsApplyParam(int eMods, HUNIT hOwner, HUNIT hItem, 
 		ITEMSModsSetBaseStats(hItem, nStatId);
 	ITEMSModsScaleValue(nStatId, &nValue);
 	hStatsList = ITEMSModsGetStatList(hOwner, hItem, nState, nFlag);
-#line 772
+#line 825
 	D2ASSERT(hStatsList);
 	if (fRemove)
 	{
@@ -556,7 +563,7 @@ static int __fastcall ITEMSModsApplySockets(int eMods, HUNIT hOwner, HUNIT hItem
 	PTITEMMODTXT ptProperty;
 
 	ptProperty = ITEMSModsGetProperty(eMods, pMods, nIndex, nType);
-#line 821
+#line 874
 	D2ASSERT(ptProperty);
 	D2CommonITEMSDataSetFlags(hItem, 2048, TRUE);
 	ITEMSSetGemSockets(hItem, ptProperty->param);
@@ -591,7 +598,7 @@ static int __fastcall ITEMSModsApplyResists(int eMods, HUNIT hOwner, HUNIT hItem
 	if (ITEMSDataGetVersion(hItem) >= 1)
 	{
 		ptProperty = ITEMSModsGetProperty(eMods, pMods, nIndex, nType);
-#line 877
+#line 930
 		D2ASSERT(ptProperty);
 		nValue = ITEMSModsRollSigned(hItem, ptProperty->min, ptProperty->max);
 		ITEMSModsApplyValueSigned(eMods, hOwner, hItem, nValue, nType, 39, fRemove, nState, nFlag, hParent);
@@ -617,7 +624,7 @@ static int __fastcall ITEMSModsApplyMaxResists(int eMods, HUNIT hOwner, HUNIT hI
 	if (ITEMSDataGetVersion(hItem) >= 1)
 	{
 		ptProperty = ITEMSModsGetProperty(eMods, pMods, nIndex, nType);
-#line 905
+#line 958
 		D2ASSERT(ptProperty);
 		nValue = ITEMSModsRollSigned(hItem, ptProperty->min, ptProperty->max);
 		ITEMSModsApplyValueSigned(eMods, hOwner, hItem, nValue, nType, 40, fRemove, nState, nFlag, hParent);
@@ -642,7 +649,7 @@ static int __fastcall ITEMSModsApplyMinDamage(int eMods, HUNIT hOwner, HUNIT hIt
 	PTITEMSTXT ptItemStats;
 
 	ptProperty = ITEMSModsGetProperty(eMods, pMods, nIndex, nType);
-#line 929
+#line 982
 	D2ASSERT(ptProperty);
 	nValue = ITEMSModsRollSigned(hItem, ptProperty->min, ptProperty->max);
 	ptItemStats = (PTITEMSTXT)(hOwner != NULL && UnitGetType(hOwner) == UNIT_ITEM ? D2CommonItemTblsGetItemStats(hOwner->dwClassId) : D2CommonItemTblsGetItemStats(hItem->dwClassId));
@@ -650,7 +657,7 @@ static int __fastcall ITEMSModsApplyMinDamage(int eMods, HUNIT hOwner, HUNIT hIt
 		ITEMSModsApplyValue(eMods, hOwner, hItem, nValue, nType, 21, fRemove, FALSE, nState, nFlag, hParent);
 	if (!ITEMSIsA(hItem, 45) || ptItemStats->bTwoHandMinDam != 0 || ptItemStats->mindam == 0)
 		ITEMSModsApplyValue(eMods, hOwner, hItem, nValue, nType, 23, fRemove, FALSE, nState, nFlag, hParent);
-	if (D2CommonITEMSGetTypeThrowable(hItem))
+	if (!ITEMSIsA(hItem, 45) || D2CommonITEMSGetTypeThrowable(hItem))
 		ITEMSModsApplyValue(eMods, hOwner, hItem, nValue, nType, 159, fRemove, FALSE, nState, nFlag, hParent);
 	return 1;
 }
@@ -662,7 +669,7 @@ static int __fastcall ITEMSModsApplyMaxDamage(int eMods, HUNIT hOwner, HUNIT hIt
 	PTITEMSTXT ptItemStats;
 
 	ptProperty = ITEMSModsGetProperty(eMods, pMods, nIndex, nType);
-#line 958
+#line 1011
 	D2ASSERT(ptProperty);
 	nValue = ITEMSModsRollSigned(hItem, ptProperty->min, ptProperty->max);
 	ptItemStats = (PTITEMSTXT)(hOwner != NULL && UnitGetType(hOwner) == UNIT_ITEM ? D2CommonItemTblsGetItemStats(hOwner->dwClassId) : D2CommonItemTblsGetItemStats(hItem->dwClassId));
@@ -670,7 +677,7 @@ static int __fastcall ITEMSModsApplyMaxDamage(int eMods, HUNIT hOwner, HUNIT hIt
 		ITEMSModsApplyValue(eMods, hOwner, hItem, nValue, nType, 22, fRemove, FALSE, nState, nFlag, hParent);
 	if (!ITEMSIsA(hItem, 45) || ptItemStats->bTwoHandMaxDam != 0 || ptItemStats->mindam == 0)
 		ITEMSModsApplyValue(eMods, hOwner, hItem, nValue, nType, 24, fRemove, FALSE, nState, nFlag, hParent);
-	if (D2CommonITEMSGetTypeThrowable(hItem))
+	if (!ITEMSIsA(hItem, 45) || D2CommonITEMSGetTypeThrowable(hItem))
 		ITEMSModsApplyValue(eMods, hOwner, hItem, nValue, nType, 160, fRemove, FALSE, nState, nFlag, hParent);
 	return 1;
 }
@@ -685,11 +692,11 @@ static int __fastcall ITEMSModsApplyDamagePercents(int eMods, HUNIT hOwner, HUNI
 	if (ITEMSDataGetVersion(hItem) >= 1)
 	{
 		ptProperty = ITEMSModsGetProperty(eMods, pMods, nIndex, nType);
-#line 989
+#line 1042
 		D2ASSERT(ptProperty);
 		nValue = ITEMSModsRollSigned(hItem, ptProperty->min, ptProperty->max);
 		ptItemStats = (PTITEMSTXT)(hOwner != NULL && UnitGetType(hOwner) == UNIT_ITEM ? D2CommonItemTblsGetItemStats(hOwner->dwClassId) : D2CommonItemTblsGetItemStats(hItem->dwClassId));
-#line 1000
+#line 1053
 		D2ASSERT(ptItemStats);
 		nMaxDamage = ITEMSModsMax(ptItemStats->bTwoHandMaxDam, ptItemStats->maxdam);
 		if (ITEMSIsA(hItem, 45) && nMaxDamage * nValue / 100 + nMaxDamage <= nMaxDamage)
@@ -734,11 +741,11 @@ static int __fastcall ITEMSModsApplySkill(int eMods, HUNIT hOwner, HUNIT hItem, 
 	int nSkill;
 
 	ptProperty = ITEMSModsGetProperty(eMods, pMods, nIndex, nType);
-#line 1053
+#line 1106
 	D2ASSERT(ptProperty);
 	nSkillLevel = ITEMSModsRollSigned(hItem, ptProperty->min, ptProperty->max);
 	nSkill = ptProperty->param;
-#line 1057
+#line 1110
 	D2ASSERTMSG(nSkill < NUM_SKILLS && nSkill > 6, "Invalid param for plus to skill item ability sk09");
 	return ITEMSModsAddSkillStat(hOwner, hItem, nSkill, nSkillLevel, nState, nFlag);
 }
@@ -750,11 +757,11 @@ static int __fastcall ITEMSModsApplySkillTab(int eMods, HUNIT hOwner, HUNIT hIte
 	int nTab;
 
 	ptProperty = ITEMSModsGetProperty(eMods, pMods, nIndex, nType);
-#line 1069
+#line 1122
 	D2ASSERT(ptProperty);
 	nSkillLevel = ITEMSModsRollSigned(hItem, ptProperty->min, ptProperty->max);
 	nTab = ptProperty->param;
-#line 1073
+#line 1126
 	D2ASSERTMSG(nTab >= 0 && nTab < 21, "Invalid param for plus to tab of skills item ability sk10");
 	return ITEMSModsAddSkillTabStat(hOwner, hItem, nTab, nSkillLevel, nState, nFlag);
 }
@@ -768,17 +775,17 @@ static int __fastcall ITEMSModsApplyAttackSkill(int eMods, HUNIT hOwner, HUNIT h
 	PTSKILLSTXT pSkillInfo;
 
 	ptProperty = ITEMSModsGetProperty(eMods, pMods, nIndex, nType);
-#line 1089
+#line 1142
 	D2ASSERT(ptProperty);
 	nSkill = ptProperty->param;
-#line 1092
+#line 1145
 	D2ASSERT(nSkill >= 0 && nSkill < NUM_SKILLS);
 	nChance = ptProperty->min;
 	if (nChance == 0)
 		nChance = 5;
 	nSkillLevel = ptProperty->max;
 	pSkillInfo = (PTSKILLSTXT)D2CommonDataTblsGetSkill(nSkill);
-#line 1101
+#line 1154
 	D2ASSERTMSG(pSkillInfo && pSkillInfo->itemeffect, "pSkillInfo && pSkillInfo->fCanBeItemEffect");
 	return ITEMSModsAddAttackSkillStat(hOwner, hItem, nSkill, nSkillLevel, nChance, nState, nFlag);
 }
@@ -792,17 +799,17 @@ static int __fastcall ITEMSModsApplyHitSkill(int eMods, HUNIT hOwner, HUNIT hIte
 	PTSKILLSTXT pSkillInfo;
 
 	ptProperty = ITEMSModsGetProperty(eMods, pMods, nIndex, nType);
-#line 1117
+#line 1170
 	D2ASSERT(ptProperty);
 	nSkill = ptProperty->param;
-#line 1120
+#line 1173
 	D2ASSERT(nSkill >= 0 && nSkill < NUM_SKILLS);
 	nChance = ptProperty->min;
 	if (nChance == 0)
 		nChance = 5;
 	nSkillLevel = ptProperty->max;
 	pSkillInfo = (PTSKILLSTXT)D2CommonDataTblsGetSkill(nSkill);
-#line 1129
+#line 1182
 	D2ASSERTMSG(pSkillInfo && pSkillInfo->itemeffect, "pSkillInfo && pSkillInfo->fCanBeItemEffect");
 	return ITEMSModsAddHitSkillStat(hOwner, hItem, nSkill, nSkillLevel, nChance, nState, nFlag);
 }
@@ -816,17 +823,17 @@ static int __fastcall ITEMSModsApplyGetHitSkill(int eMods, HUNIT hOwner, HUNIT h
 	PTSKILLSTXT pSkillInfo;
 
 	ptProperty = ITEMSModsGetProperty(eMods, pMods, nIndex, nType);
-#line 1145
+#line 1198
 	D2ASSERT(ptProperty);
 	nSkill = ptProperty->param;
-#line 1148
+#line 1201
 	D2ASSERT(nSkill >= 0 && nSkill < NUM_SKILLS);
 	nChance = ptProperty->min;
 	if (nChance == 0)
 		nChance = 5;
 	nSkillLevel = ptProperty->max;
 	pSkillInfo = (PTSKILLSTXT)D2CommonDataTblsGetSkill(nSkill);
-#line 1157
+#line 1210
 	D2ASSERTMSG(pSkillInfo && pSkillInfo->itemeffect, "pSkillInfo && pSkillInfo->fCanBeItemEffect");
 	return ITEMSModsAddGetHitSkillStat(hOwner, hItem, nSkill, nSkillLevel, nChance, nState, nFlag);
 }
@@ -846,10 +853,10 @@ static int __fastcall ITEMSModsApplyChargedSkill(int eMods, HUNIT hOwner, HUNIT 
 	HUNIT hUnit;
 
 	ptProperty = ITEMSModsGetProperty(eMods, pMods, nIndex, nType);
-#line 1174
+#line 1227
 	D2ASSERT(ptProperty);
 	nSkill = ptProperty->param;
-#line 1177
+#line 1230
 	D2ASSERT(nSkill >= 0 && nSkill < NUM_SKILLS);
 	nSkillLevel = ptProperty->max;
 	if (nSkillLevel == 0)
@@ -882,7 +889,7 @@ static int __fastcall ITEMSModsApplyChargedSkill(int eMods, HUNIT hOwner, HUNIT 
 	nMaxCharges = ITEMSModsMin(ITEMSModsMax(nCharges, 1), 255);
 	nCharges = ITEMSModsRand((D2SEED *)D2CommonITEMSGetItemSeed(hItem), nMaxCharges - nMaxCharges / 8) + nMaxCharges / 8 + 1;
 	pSkillInfo = (PTSKILLSTXT)D2CommonDataTblsGetSkill(nSkill);
-#line 1219
+#line 1272
 	D2ASSERT(pSkillInfo);
 	hStatsList = ITEMSModsGetStatList(hOwner, hItem, nState, nFlag);
 	hUnit = hItem;
@@ -904,47 +911,28 @@ static int __fastcall ITEMSModsApplyByTime(int eMods, HUNIT hOwner, HUNIT hItem,
 	PTSTATLIST hStatsList;
 
 	ptProperty = ITEMSModsGetProperty(eMods, pMods, nIndex, nType);
-#line 1252
+#line 1305
 	D2ASSERTMSG(ptProperty->min <= ptProperty->max, "ptProperty->nModMin <= ptProperty->nModMax");
 	nPeriod = ptProperty->param;
 	nMin = ptProperty->min + 256;
 	nMax = ptProperty->max + 256;
 	hStatsList = ITEMSModsGetStatList(hOwner, hItem, nState, nFlag);
-#line 1258
+#line 1311
 	D2ASSERT(hStatsList);
-#line 1260
+#line 1313
 	D2ASSERT(nPeriod >= 0 && nPeriod <= 3);
-#line 1261
+#line 1314
 	D2ASSERT(nMin >= 0 && nMin < (1 << ITEM_BYTIME_VAL_BITS));
-#line 1262
+#line 1315
 	D2ASSERT(nMax >= 0 && nMax < (1 << ITEM_BYTIME_VAL_BITS));
 	D2CommonStatsListSetValueB(hStatsList, nStatId, (((nMax << ITEM_BYTIME_VAL_BITS) + nMin) << 2) + nPeriod);
 	return 1;
 }
 
-static int __fastcall ITEMSModsApplyFreeze(int eMods, HUNIT hOwner, HUNIT hItem, void *pMods, int nIndex, DWORD nType, int nStatId, BOOL fRemove, DWORD nState, DWORD nFlag, HUNIT hParent)
+extern void ITEMSModsAddPoisonCount(PTSTATLIST hStatsList, int nStatId);   __inline void ITEMSModsAddPoisonCount(PTSTATLIST hStatsList, int nStatId)
 {
-	PTITEMMODTXT ptProperty;
-	int nParam;
-	int nValue;
-	PTSTATLIST hStatsList;
-
-	ptProperty = ITEMSModsGetProperty(eMods, pMods, nIndex, nType);
-	nParam = ptProperty->param;
-	nValue = ptProperty->min;
-	if (nValue <= 0)
-		nValue = 25;
-	else if (nValue >= 256)
-		nValue = 255;
-	if (nParam <= 0)
-		nParam = 10;
-	else if (nParam >= 256)
-		nParam = 255;
-	hStatsList = ITEMSModsGetStatList(hOwner, hItem, nState, nFlag);
-#line 1286
-	D2ASSERT(hStatsList);
-	D2CommonStatsListSetValueB(hStatsList, nStatId, ITEMSEncodeBytePair(nParam, nValue));
-	return 1;
+	if (nStatId == 57)
+		D2CommonStatsListAddValue(hStatsList, 326, 1);
 }
 
 static int __fastcall ITEMSModsApplyMinMax(int eMods, HUNIT hOwner, HUNIT hItem, void *pMods, int nIndex, DWORD nType, int nStatId, BOOL fRemove, DWORD nState, DWORD nFlag, HUNIT hParent)
@@ -954,6 +942,7 @@ static int __fastcall ITEMSModsApplyMinMax(int eMods, HUNIT hOwner, HUNIT hItem,
 	int nMax;
 	int nMaxStatId;
 	PTSTATLIST hStatsList;
+	PTITEMSTXT ptItemStats;
 
 	ptProperty = ITEMSModsGetProperty(eMods, pMods, nIndex, nType);
 	nMin = ptProperty->min;
@@ -961,8 +950,28 @@ static int __fastcall ITEMSModsApplyMinMax(int eMods, HUNIT hOwner, HUNIT hItem,
 	nMaxStatId = nStatId + 1;
 	ITEMSModsScaleValue(nStatId, &nMin);
 	ITEMSModsScaleValue(nMaxStatId, &nMax);
+	if (nStatId == 21)
+	{
+		ptItemStats = (PTITEMSTXT)(hOwner != NULL && UnitGetType(hOwner) == UNIT_ITEM ? D2CommonItemTblsGetItemStats(hOwner->dwClassId) : D2CommonItemTblsGetItemStats(hItem->dwClassId));
+		if (!ITEMSIsA(hItem, 45) || ptItemStats->maxdam != 0 || ptItemStats->bTwoHandMaxDam == 0)
+		{
+			ITEMSModsApplyValue(eMods, hOwner, hItem, nMin, nType, 21, fRemove, FALSE, nState, nFlag, hParent);
+			ITEMSModsApplyValue(eMods, hOwner, hItem, nMax, nType, 22, fRemove, FALSE, nState, nFlag, hParent);
+		}
+		if (!ITEMSIsA(hItem, 45) || ptItemStats->bTwoHandMaxDam != 0 || ptItemStats->mindam == 0)
+		{
+			ITEMSModsApplyValue(eMods, hOwner, hItem, nMin, nType, 23, fRemove, FALSE, nState, nFlag, hParent);
+			ITEMSModsApplyValue(eMods, hOwner, hItem, nMax, nType, 24, fRemove, FALSE, nState, nFlag, hParent);
+		}
+		if (D2CommonITEMSGetTypeThrowable(hItem))
+		{
+			ITEMSModsApplyValue(eMods, hOwner, hItem, nMin, nType, 159, fRemove, FALSE, nState, nFlag, hParent);
+			ITEMSModsApplyValue(eMods, hOwner, hItem, nMax, nType, 160, fRemove, FALSE, nState, nFlag, hParent);
+		}
+		return 1;
+	}
 	hStatsList = ITEMSModsGetStatList(hOwner, hItem, nState, nFlag);
-#line 1315
+#line 1396
 	D2ASSERT(hStatsList);
 	if (fRemove)
 	{
@@ -971,6 +980,7 @@ static int __fastcall ITEMSModsApplyMinMax(int eMods, HUNIT hOwner, HUNIT hItem,
 	}
 	D2CommonStatsListAddValue(hStatsList, nStatId, nMin);
 	D2CommonStatsListAddValue(hStatsList, nMaxStatId, nMax);
+	ITEMSModsAddPoisonCount(hStatsList, nStatId);
 	return 1;
 }
 
@@ -980,31 +990,28 @@ static int __fastcall ITEMSModsApplyMinMaxLength(int eMods, HUNIT hOwner, HUNIT 
 	int nMin;
 	int nMax;
 	int nLength;
-	int nMaxStatId;
-	int nLengthStatId;
 	PTSTATLIST hStatsList;
 
 	ptProperty = ITEMSModsGetProperty(eMods, pMods, nIndex, nType);
 	nMin = ptProperty->min;
 	nMax = ptProperty->max;
-	nMaxStatId = nStatId + 1;
 	nLength = ptProperty->param;
-	nLengthStatId = nStatId + 2;
 	ITEMSModsScaleValue(nStatId, &nMin);
-	ITEMSModsScaleValue(nMaxStatId, &nMax);
-	ITEMSModsScaleValue(nLengthStatId, &nLength);
+	ITEMSModsScaleValue(nStatId + 1, &nMax);
+	ITEMSModsScaleValue(nStatId + 2, &nLength);
 	hStatsList = ITEMSModsGetStatList(hOwner, hItem, nState, nFlag);
-#line 1354
+#line 1438
 	D2ASSERT(hStatsList);
 	if (fRemove)
 	{
 		nMin = -(int)D2CommonStatsListGetValueB(hStatsList, nStatId);
-		nMax = -(int)D2CommonStatsListGetValueB(hStatsList, nMaxStatId);
-		nLength = -(int)D2CommonStatsListGetValueB(hStatsList, nLengthStatId);
+		nMax = -(int)D2CommonStatsListGetValueB(hStatsList, nStatId + 1);
+		nLength = -(int)D2CommonStatsListGetValueB(hStatsList, nStatId + 2);
 	}
 	D2CommonStatsListAddValue(hStatsList, nStatId, nMin);
-	D2CommonStatsListAddValue(hStatsList, nMaxStatId, nMax);
-	D2CommonStatsListAddValue(hStatsList, nLengthStatId, nLength);
+	D2CommonStatsListAddValue(hStatsList, nStatId + 1, nMax);
+	D2CommonStatsListAddValue(hStatsList, nStatId + 2, nLength);
+	ITEMSModsAddPoisonCount(hStatsList, nStatId);
 	return 1;
 }
 
@@ -1039,7 +1046,7 @@ static int __fastcall ITEMSModsApplyStatGroup(int eMods, HUNIT hOwner, HUNIT hIt
 	int i;
 
 	ptProperty = ITEMSModsGetProperty(eMods, pMods, nIndex, nType);
-#line 1412
+#line 1499
 	D2ASSERT(ptProperty);
 	nValue = ITEMSModsRollSigned(hItem, ptProperty->min, ptProperty->max);
 	for (i = 0; i < scnItemStatGroups; i++)
@@ -1096,7 +1103,7 @@ static ITEMMODCALL sgtItemModCall[] =
 	{ ITEMSModsApplyStatAbs, 119 }, { ITEMSModsApplyStatSigned, 120 }, { ITEMSModsApplyStatAbs, 121 },
 	{ ITEMSModsApplyStatAbs, 122 }, { ITEMSModsApplyStatSigned, 123 }, { ITEMSModsApplyStatSigned, 124 },
 	{ ITEMSModsApplyStatSigned, 125 }, { ITEMSModsApplyStatSigned, 126 }, { ITEMSModsApplyClassSkillPoints, 127 },
-	{ ITEMSModsApplyStatSigned, 128 }, { ITEMSModsApplyFreeze, 134 }, { ITEMSModsApplyStatSigned, 135 },
+	{ ITEMSModsApplyStatSigned, 128 }, { ITEMSModsApplyStatSigned, 134 }, { ITEMSModsApplyStatSigned, 135 },
 	{ ITEMSModsApplyStatSigned, 136 }, { ITEMSModsApplyStatSigned, 137 }, { ITEMSModsApplyStatSigned, 138 },
 	{ ITEMSModsApplyStatSigned, 139 }, { ITEMSModsApplyStatSigned, 140 }, { ITEMSModsApplyStatSigned, 141 },
 	{ ITEMSModsApplyStatSigned, 150 }, { ITEMSModsApplyStatSigned, 153 }, { ITEMSModsApplyStatSigned, 154 },
@@ -1148,13 +1155,13 @@ static int sgnNumItemMods = arrsize(sgtItemModCall);
 
 static void __fastcall ITEMSModsApplyProperty(int eMods, HUNIT hOwner, HUNIT hItem, void *pMods, int nIndex, DWORD nType, BOOL fRemove, PTITEMMODTXT ptProperty, DWORD nState, DWORD nFlag, HUNIT hParent)
 {
-#line 1698
+#line 1785
 	D2ASSERT(ptProperty);
 	if (ptProperty->nModOffset != -1)
 	{
-#line 1700
+#line 1787
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgtItemModCall[ptProperty->nModOffset].pfnFunction), "sgtItemModCall[ptProperty->nModOffset].pfnFunction");
-#line 1701
+#line 1788
 		D2ASSERT(ptProperty->nModOffset < sgnNumItemMods && ptProperty->nModOffset >= 0);
 		sgtItemModCall[ptProperty->nModOffset].pfnFunction(eMods, hOwner, hItem, pMods, nIndex, nType, sgtItemModCall[ptProperty->nModOffset].nStatId, fRemove, nState, nFlag, hParent);
 	}
@@ -1171,7 +1178,7 @@ void __stdcall ITEMSModsApply(int eMods, HUNIT hParent, HUNIT hItem, void *pMods
 	PTITEMMODTXT ptProperty;
 	PTSETITEMINFO ptSetItemInfo;
 
-#line 1711
+#line 1798
 	D2ASSERT(pMods);
 	nMods = 0;
 	switch (eMods)
@@ -1194,7 +1201,7 @@ void __stdcall ITEMSModsApply(int eMods, HUNIT hParent, HUNIT hItem, void *pMods
 		else
 			nMods = nFirst + 7;
 		ptSetItemInfo = ITEMSGetSetItemInfo(hItem);
-#line 1774
+#line 1861
 		D2ASSERT(ptSetItemInfo);
 		for (i = nFirst; i < nMods; i++)
 		{
@@ -1214,27 +1221,20 @@ void __stdcall ITEMSModsApply(int eMods, HUNIT hParent, HUNIT hItem, void *pMods
 
 void __stdcall ITEMSModsCalcEtherealMods(HUNIT hItem)
 {
-	PTSTATLIST hStatsList;
-
-#line 1820
+#line 1905
 	D2ASSERT(hItem);
 	D2CommonITEMSDataSetFlags(hItem, 4194304, TRUE);
-	hStatsList = (PTSTATLIST)D2CommonStatsFindListByMask(hItem, 64);
-	if (hStatsList == NULL)
-	{
-		hStatsList = (PTSTATLIST)D2CommonStatsAllocList(hItem->dwMemPool, 64, 0, 4, hItem->dwId);
-		D2CommonStatsUnitLinkList(hItem, hStatsList);
-	}
 	if (ITEMSIsA(hItem, 45))
 	{
-		ITEMSModsSetBaseStats(hItem, 22);
-		D2CommonStatsListAddValue(hStatsList, 17, 50);
+		D2CommonStatsUnitSetValue(hItem, 21, D2CommonStatsUnitGetBaseValue(hItem, 21) * 3 / 2);
+		D2CommonStatsUnitSetValue(hItem, 22, D2CommonStatsUnitGetBaseValue(hItem, 22) * 3 / 2);
+		D2CommonStatsUnitSetValue(hItem, 23, D2CommonStatsUnitGetBaseValue(hItem, 23) * 3 / 2);
+		D2CommonStatsUnitSetValue(hItem, 24, D2CommonStatsUnitGetBaseValue(hItem, 24) * 3 / 2);
+		D2CommonStatsUnitSetValue(hItem, 159, D2CommonStatsUnitGetBaseValue(hItem, 159) * 3 / 2);
+		D2CommonStatsUnitSetValue(hItem, 160, D2CommonStatsUnitGetBaseValue(hItem, 160) * 3 / 2);
 	}
 	else
-	{
-		ITEMSModsSetBaseStats(hItem, 31);
-		D2CommonStatsListAddValue(hStatsList, 16, 50);
-	}
+		D2CommonStatsUnitSetValue(hItem, 31, D2CommonStatsUnitGetBaseValue(hItem, 31) * 3 / 2);
 }
 
 BOOL __stdcall ITEMSCalculateRuneItemMods(HUNIT hOwner, HUNIT hItem, DWORD dwArg3)
@@ -1249,7 +1249,8 @@ BOOL __stdcall ITEMSCalculateRuneItemMods(HUNIT hOwner, HUNIT hItem, DWORD dwArg
 		return FALSE;
 	hStatsList = StatsGetListWithStateOrFlag(hOwner, 167, 64);
 	if (hStatsList != NULL)
-		D2CommonStatsUnitUnlinkList(hOwner, hStatsList);
+		return FALSE;
+	D2CommonITEMSDataSetFlags(hOwner, 67108864, TRUE);
 	for (i = 0; i < 7; i++)
 	{
 		ptProperty = &ptRuneWord->t1[i];
@@ -1275,7 +1276,7 @@ void __fastcall ITEMSModsApplySetBonuses(HUNIT hOwner, HUNIT hItem, DWORD nUnitS
 	int nBonuses;
 	int i;
 
-#line 1905
+#line 2007
 	D2ASSERT(nUnitState != UNIT_STATE_NONE);
 	ptSetMods = (PTSETITEMSTXT)D2CommonItemTblsGetSetItem(D2CommonITEMSDataGetUniqueOrSetRow(hItem));
 	if (ptSetMods == NULL)
@@ -1308,9 +1309,9 @@ void __stdcall ITEMSModsApplySetProperties(HUNIT hOwner, HUNIT hItem, PTSETITEMS
 
 int __stdcall ITEMSModsGetStatId(int nOffset)
 {
-#line 1968
+#line 2070
 	D2ASSERT(nOffset < sgnNumItemMods);
-#line 1969
+#line 2071
 	D2ASSERT(nOffset != -1);
 	return sgtItemModCall[nOffset].nStatId;
 }
@@ -1402,7 +1403,7 @@ BOOL __stdcall ITEMSModsTestQualityFits(DWORD dwItem, PTITEMMODSREC3 ptRec)
 
 #line 2019
 	dwId = D2CommonITEMSGetType(dwItem);
-#line 1963
+#line 2065
 	if (ptRec->ab[1] != 0 && ITEMSIsA((HUNIT)dwItem, 45) && dwId != 26 && dwId != 27 && dwId != 35 && dwId != 24 && dwId != 25)
 		return TRUE;
 	if (ptRec->ab[0] != 0 && ITEMSIsA((HUNIT)dwItem, 50) && dwId != 2 && dwId != 15 && dwId != 16 && dwId != 19)
@@ -1437,107 +1438,6 @@ void __stdcall ITEMSRollElixirKind(HUNIT hItem)
 
 void __stdcall ITEMSModsApplyAffixProperty(HUNIT hItem, PTITEMMODTXT ptProperty, BOOL fExpansion)
 {
-	PTMAGICAFFIXTXT ptAffix;
-	PTMAGICAFFIXTXT ptFound;
-	PTMAGICAFFIXTXT ptMod;
-	PTITEMMODTXT ptAffixProperty;
-	int nPrefix;
-	int nSuffix;
-	MAGICITEMMODSDATATBLDESC *ptAffixTbl;
-	int nAffixes;
-	int nGroup;
-	int i;
-	int j;
-	int k;
-
-#line 2225
-	D2ASSERT(hItem);
-	ptAffixTbl = (MAGICITEMMODSDATATBLDESC *)D2CommonItemTblsGetMagicAffixDesc();
-	nAffixes = ptAffixTbl->nSize;
-	ptFound = NULL;
-	nGroup = -1;
-	j = 0;
-	while (j < nAffixes && ptFound == NULL)
-	{
-		ptMod = (PTMAGICAFFIXTXT)D2CommonItemTblsGetMagicAffix(j);
-		if (fExpansion)
-		{
-			if (ptMod->version < 100)
-			{
-				j++;
-				continue;
-			}
-		}
-		else if (ptMod->version >= 100)
-		{
-			j++;
-			continue;
-		}
-		for (k = 0; k < MAX_MAGICITEM_PROPERTIES; k++)
-		{
-			if (ITEMSModsGetMagicProperty(ptMod, k)->nModOffset == ptProperty->nModOffset)
-			{
-				ptFound = ptMod;
-				nGroup = ptMod->group;
-				break;
-			}
-		}
-		j++;
-	}
-	for (i = 0; i < MAX_MAGICITEM_PROPERTIES; i++)
-	{
-		nSuffix = (int)D2CommonITEMSDataGetMagicSuffixAt(hItem, i);
-		nPrefix = (int)D2CommonITEMSDataGetMagicPrefixAt(hItem, i);
-		if (nSuffix != -1)
-		{
-			ptAffix = (PTMAGICAFFIXTXT)D2CommonItemTblsGetMagicAffix(nSuffix);
-			if (ptFound != NULL && ptAffix != NULL)
-			{
-				for (k = 0; k < MAX_MAGICITEM_PROPERTIES; k++)
-				{
-					ptAffixProperty = ITEMSModsGetMagicProperty(ptAffix, k);
-					if (nGroup != -1 && nGroup == ptAffix->group)
-					{
-						ptProperty->nModOffset = ptAffixProperty->nModOffset;
-						ptProperty->param = ptAffixProperty->param;
-					}
-				}
-			}
-			if (ptFound == NULL && ptAffix != NULL && ptProperty->nModOffset == 104 && ptAffix->group == 125)
-			{
-				ptAffixProperty = ITEMSModsGetMagicProperty(ptAffix, 0);
-				if (ptAffixProperty != NULL)
-				{
-					ptProperty->nModOffset = ptAffixProperty->nModOffset;
-					ptProperty->param = ptAffixProperty->param;
-				}
-			}
-		}
-		if (nPrefix != -1)
-		{
-			ptAffix = (PTMAGICAFFIXTXT)D2CommonItemTblsGetMagicAffix(nPrefix);
-			if (ptFound != NULL && ptAffix != NULL)
-			{
-				for (k = 0; k < MAX_MAGICITEM_PROPERTIES; k++)
-				{
-					ptAffixProperty = ITEMSModsGetMagicProperty(ptAffix, k);
-					if (nGroup != -1 && nGroup == ptAffix->group)
-					{
-						ptProperty->nModOffset = ptAffixProperty->nModOffset;
-						ptProperty->param = ptAffixProperty->param;
-					}
-				}
-			}
-			if (ptFound == NULL && ptAffix != NULL && ptProperty->nModOffset == 104 && ptAffix->group == 125)
-			{
-				ptAffixProperty = ITEMSModsGetMagicProperty(ptAffix, 0);
-				if (ptAffixProperty != NULL)
-				{
-					ptProperty->nModOffset = ptAffixProperty->nModOffset;
-					ptProperty->param = ptAffixProperty->param;
-				}
-			}
-		}
-	}
-	ITEMSModsApplyProperty(7, NULL, hItem, ptProperty, 0, 0, FALSE, ptProperty, 0, 64, NULL);
+	if (hItem)
+		ITEMSModsApplyProperty(7, NULL, hItem, ptProperty, 0, 0, FALSE, ptProperty, 0, 64, NULL);
 }

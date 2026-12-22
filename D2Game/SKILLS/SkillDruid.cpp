@@ -15,19 +15,19 @@
 #include "SkillAma.h"
 #include "SkilPal.h"
 
-#define SKILL_DRUID_START 221
-#define NUM_DRUID_SKILLS 30
-#define UNIT_STATE_WOLF 139
-#define UNIT_STATE_BEAR 140
+#define SKILL_DRUID_START		221
+#define NUM_DRUID_SKILLS		30
+#define UNIT_STATE_WOLF			139
+#define UNIT_STATE_BEAR			140
 #define StatsGetState(hUnit, nState) \
 	D2CommonStatsGetStateRaw((DWORD)(hUnit), (DWORD)(nState))
-#define UnitGetType(hUnit) ((hUnit)->eType)
-#define UnitGetClass(hUnit) ((hUnit)->dwClassId)
-#define MONSTERCLASS_DRUID_SPIRITWOLF 420
-#define MONSTERCLASS_DRUID_FENRIS 421
-#define MONSTERCLASS_DRUID_BEAR 428
-typedef void(__fastcall *PFNDRUIDCHARGE)(void *hList, int nLevel, int nCount);
-#define D2ASSERTEXPR(expr) ((expr) ? (void)0 : (FogAssert(#expr, D2_THIS_FILE, __LINE__), exit(-1)))
+#define UnitGetType(hUnit)		((hUnit)->eType)
+#define UnitGetClass(hUnit)		((hUnit)->dwClassId)
+#define MONSTERCLASS_DRUID_SPIRITWOLF	420
+#define MONSTERCLASS_DRUID_FENRIS		421
+#define MONSTERCLASS_DRUID_BEAR			428
+typedef void (__fastcall *PFNDRUIDCHARGE)(void *hList, int nLevel, int nCount);
+#define D2ASSERTEXPR(expr)	((expr) ? (void)0 : (FogAssert(#expr, D2_THIS_FILE, __LINE__), exit(-1)))
 
 static __inline BOOL SkillsDruidEndShape(UNIT *hUnit)
 {
@@ -255,9 +255,9 @@ void __fastcall SkillsDruidPetBonus(UNIT *hUnit, UNIT *hPet)
 	int nValue;
 	int nBonus;
 
-	hWolf = (void *)D2CommonSkillsFindByKey(hUnit, 227, -1);
-	hDire = (void *)D2CommonSkillsFindByKey(hUnit, 237, -1);
-	hBear = (void *)D2CommonSkillsFindByKey(hUnit, 247, -1);
+	hWolf = (void *)D2CommonSkillsFindByKeyAnyItem(hUnit, 227);
+	hDire = (void *)D2CommonSkillsFindByKeyAnyItem(hUnit, 237);
+	hBear = (void *)D2CommonSkillsFindByKeyAnyItem(hUnit, 247);
 	nWolfLevel = D2CommonSkillsCalcNodeLevel(hUnit, hWolf, 1);
 	nDireLevel = D2CommonSkillsCalcNodeLevel(hUnit, hDire, 1);
 	nBearLevel = D2CommonSkillsCalcNodeLevel(hUnit, hBear, 1);
@@ -289,7 +289,8 @@ void __fastcall SkillsDruidPetBonus(UNIT *hUnit, UNIT *hPet)
 		nValue = D2CommonStatsUnitGetBaseValue(hPet, 25) + nBonus;
 		D2CommonStatsUnitSetValue(hPet, 25, nValue);
 	}
-	D2CommonStatsUnitSetValue(hPet, 12, D2CommonStatsUnitGetValue(hUnit, 12));
+	nValue = D2CommonStatsUnitGetValue(hUnit, 12);
+	D2CommonStatsUnitSetValue(hPet, 12, nValue);
 }
 
 BOOL __fastcall SkillsDruidDireWolf(GAME *ptGame, UNIT *hUnit, int nLevel)
@@ -601,7 +602,7 @@ BOOL __fastcall SkillsDruidRabies(GAME *ptGame, UNIT *hUnit, int nLevel)
 		tDamage.wFlags = 1;
 		tDamage.nPoisonLength = nPoisonLength;
 		SUnitDmgHold(ptGame, hUnit, hTarget, &tDamage);
-		SUnitDmgDeliver(ptGame, hUnit, hTarget);
+		SUnitDmgDeliver(ptGame, hUnit, hTarget, 0);
 		return TRUE;
 	}
 }
@@ -730,7 +731,7 @@ BOOL __fastcall SkillsDruidHunger(GAME *ptGame, UNIT *hUnit, int nLevel)
 		tDamage.nLifeDrain += nLifeDrain;
 		tDamage.nManaDrain += nManaDrain;
 		SUnitDmgHold(ptGame, hUnit, hTarget, &tDamage);
-		SUnitDmgDeliver(ptGame, hUnit, hTarget);
+		SUnitDmgDeliver(ptGame, hUnit, hTarget, 0);
 	}
 	return TRUE;
 }
@@ -771,7 +772,7 @@ BOOL __fastcall SkillsDruidShockWave(GAME *ptGame, UNIT *hUnit, int nLevel)
 	return TRUE;
 }
 
-static __inline int SkillsDruidArcticMissile(UNIT *hUnit)
+extern int SkillsDruidArcticMissile(UNIT *hUnit); __inline int SkillsDruidArcticMissile(UNIT *hUnit)
 {
 	if (hUnit->eType == UNIT_PLAYER)
 		return 459;
@@ -957,7 +958,7 @@ BOOL __fastcall SkillsDruidFeralRage(GAME *ptGame, UNIT *hUnit, int nLevel)
 	nDuration = D2CommonSkillsGetTypeParamOne(232);
 	hUnit->dwFlags0 |= 64;
 	if (hTarget)
-		SUnitDmgDeliver(ptGame, hUnit, hTarget);
+		SUnitDmgDeliver(ptGame, hUnit, hTarget, 0);
 	SkillsDruidCharge(ptGame, hUnit, 232, 120, nDuration, nLevel, SkillsDruidFeralRageApply);
 	return TRUE;
 }
@@ -1045,7 +1046,7 @@ BOOL __fastcall SkillsDruidMaul(GAME *ptGame, UNIT *hUnit, int nLevel)
 	hUnit->dwFlags0 |= 64;
 	hTarget = SUnitGetTarget(ptGame, hUnit);
 	if (hTarget)
-		SUnitDmgDeliver(ptGame, hUnit, hTarget);
+		SUnitDmgDeliver(ptGame, hUnit, hTarget, 0);
 	nDuration = D2CommonSkillsGetTypeParamFour(233);
 #line 1719
 	D2ASSERT(nDuration);
@@ -1099,7 +1100,7 @@ BOOL __fastcall SkillsDruidArmageddon(GAME *ptGame, UNIT *hUnit, int nLevel)
 	int nEnd;
 
 	hList = (void *)D2CommonStatsFindListByState(hUnit, 145);
-	hSkill = (void *)D2CommonSkillsFindByKey(hUnit, 249, -1);
+	hSkill = (void *)D2CommonSkillsFindByKeyAnyItem(hUnit, 249);
 	dwSeed = D2CommonSeedRand(&hUnit->tSeed, 1000000);
 	nEnd = ptGame->nFrame;
 #line 1789
@@ -1166,7 +1167,7 @@ void __fastcall SkillsHurricaneStep(GAME *ptGame, UNIT *hUnit)
 	nRadius = D2CommonSkillsGetTypeParamThree(250);
 	if (ptGame->nFrame % (int)D2CommonSkillsGetTypeParamFour(250))
 		return;
-	nLevel = D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKey(hUnit, 250, -1), 1);
+	nLevel = D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKeyAnyItem(hUnit, 250), 1);
 	nX = D2CommonUnitGetX(hUnit);
 	nY = D2CommonUnitGetY(hUnit);
 	hRoom = (void *)D2CommonUnitGetPathRoom(hUnit);
@@ -1210,7 +1211,7 @@ void __fastcall SkillsArmageddonStep(GAME *ptGame, UNIT *hUnit)
 	int nY;
 
 	ptSeed = &hUnit->tSeed;
-	hSkill = (void *)D2CommonSkillsFindByKey(hUnit, 249, -1);
+	hSkill = (void *)D2CommonSkillsFindByKeyAnyItem(hUnit, 249);
 	hRoom = (void *)D2CommonUnitGetPathRoom(hUnit);
 	nRadius = D2CommonSkillsGetTypeParamThree(249);
 	nLevel = D2CommonSkillsCalcNodeLevel(hUnit, hSkill, 1);
@@ -1231,37 +1232,37 @@ void __fastcall SkillsArmageddonStep(GAME *ptGame, UNIT *hUnit)
 }
 
 static SKILLCHART sgptSkillChart[NUM_DRUID_SKILLS] =
-	{
-		{NULL, SkillsDruidRaven, SKILLCHART_NOMISSILE},
-		{NULL, SkillsDruidPoppy, SKILLCHART_NOMISSILE},
-		{NULL, SkillsDruidWerewolf, SKILLCHART_NOMISSILE},
-		{NULL, NULL, SKILLCHART_NOMISSILE},
-		{NULL, SkillsFirestorm, SKILLCHART_NOMISSILE},
-		{NULL, SkillsDruidOakSage, SKILLCHART_NOMISSILE},
-		{NULL, SkillsDruidSpiritWolf, SKILLCHART_NOMISSILE},
-		{NULL, SkillsDruidWerebear, SKILLCHART_NOMISSILE},
-		{NULL, NULL, 453},
-		{SkillsDruidArcticBlastStart, SkillsDruidArcticBlast, SKILLCHART_NOMISSILE},
-		{NULL, SkillsDruidCarrionVine, SKILLCHART_NOMISSILE},
-		{SkillsDruidFeralRageStart, SkillsDruidFeralRage, SKILLCHART_NOMISSILE},
-		{SkillsDruidMaulStart, SkillsDruidMaul, SKILLCHART_NOMISSILE},
-		{NULL, SkillsEruption, SKILLCHART_NOMISSILE},
-		{NULL, SkillsDruidCycloneArmor, SKILLCHART_NOMISSILE},
-		{NULL, SkillsDruidWolverine, SKILLCHART_NOMISSILE},
-		{NULL, SkillsDruidDireWolf, SKILLCHART_NOMISSILE},
-		{SkillsDruidRabiesStart, SkillsDruidRabies, SKILLCHART_NOMISSILE},
-		{SkillsDruidFireClawsStart, SkillsUseHit, SKILLCHART_NOMISSILE},
-		{NULL, SkillsTwister, SKILLCHART_NOMISSILE},
-		{NULL, SkillsDruidSolarCreeper, SKILLCHART_NOMISSILE},
-		{NULL, SkillsDruidHunger, SKILLCHART_NOMISSILE},
-		{NULL, SkillsDruidShockWave, SKILLCHART_NOMISSILE},
-		{NULL, SkillsVolcano, SKILLCHART_NOMISSILE},
-		{NULL, SkillsTornado, SKILLCHART_NOMISSILE},
-		{NULL, SkillsDruidSpiritOfBarbs, SKILLCHART_NOMISSILE},
-		{NULL, SkillsDruidGrizzly, SKILLCHART_NOMISSILE},
-		{SkillsZealStart, SkillsZeal, SKILLCHART_NOMISSILE},
-		{NULL, SkillsDruidArmageddon, SKILLCHART_NOMISSILE},
-		{NULL, SkillsDruidHurricane, SKILLCHART_NOMISSILE},
+{
+	{ NULL, SkillsDruidRaven, SKILLCHART_NOMISSILE },
+	{ NULL, SkillsDruidPoppy, SKILLCHART_NOMISSILE },
+	{ NULL, SkillsDruidWerewolf, SKILLCHART_NOMISSILE },
+	{ NULL, NULL, SKILLCHART_NOMISSILE },
+	{ NULL, SkillsFirestorm, SKILLCHART_NOMISSILE },
+	{ NULL, SkillsDruidOakSage, SKILLCHART_NOMISSILE },
+	{ NULL, SkillsDruidSpiritWolf, SKILLCHART_NOMISSILE },
+	{ NULL, SkillsDruidWerebear, SKILLCHART_NOMISSILE },
+	{ NULL, NULL, 453 },
+	{ SkillsDruidArcticBlastStart, SkillsDruidArcticBlast, SKILLCHART_NOMISSILE },
+	{ NULL, SkillsDruidCarrionVine, SKILLCHART_NOMISSILE },
+	{ SkillsDruidFeralRageStart, SkillsDruidFeralRage, SKILLCHART_NOMISSILE },
+	{ SkillsDruidMaulStart, SkillsDruidMaul, SKILLCHART_NOMISSILE },
+	{ NULL, SkillsEruption, SKILLCHART_NOMISSILE },
+	{ NULL, SkillsDruidCycloneArmor, SKILLCHART_NOMISSILE },
+	{ NULL, SkillsDruidWolverine, SKILLCHART_NOMISSILE },
+	{ NULL, SkillsDruidDireWolf, SKILLCHART_NOMISSILE },
+	{ SkillsDruidRabiesStart, SkillsDruidRabies, SKILLCHART_NOMISSILE },
+	{ SkillsDruidFireClawsStart, SkillsUseHit, SKILLCHART_NOMISSILE },
+	{ NULL, SkillsTwister, SKILLCHART_NOMISSILE },
+	{ NULL, SkillsDruidSolarCreeper, SKILLCHART_NOMISSILE },
+	{ NULL, SkillsDruidHunger, SKILLCHART_NOMISSILE },
+	{ NULL, SkillsDruidShockWave, SKILLCHART_NOMISSILE },
+	{ NULL, SkillsVolcano, SKILLCHART_NOMISSILE },
+	{ NULL, SkillsTornado, SKILLCHART_NOMISSILE },
+	{ NULL, SkillsDruidSpiritOfBarbs, SKILLCHART_NOMISSILE },
+	{ NULL, SkillsDruidGrizzly, SKILLCHART_NOMISSILE },
+	{ SkillsZealStart, SkillsZeal, SKILLCHART_NOMISSILE },
+	{ NULL, SkillsDruidArmageddon, SKILLCHART_NOMISSILE },
+	{ NULL, SkillsDruidHurricane, SKILLCHART_NOMISSILE },
 };
 BOOL __fastcall SkillsDruidStart(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel)
 {

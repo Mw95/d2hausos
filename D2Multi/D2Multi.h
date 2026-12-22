@@ -15,13 +15,13 @@
 #endif
 
 #define MAX_CHILDREN 32
-#define NUM_CONTROLS 156
+#define NUM_CONTROLS 153
 #define NUM_LOBBY_CONTROLS 17
 #define NUM_LOBBY_BUTTONS 11
 #define NUM_HISTORY 10
 #define KEEPALIVE_TICKS 15000
 #define DOUBLECLICK_TICKS 500
-#define NUM_PROFILE_KEYS 4
+#define NUM_PROFILE_KEYS 3
 
 enum
 {
@@ -64,6 +64,9 @@ struct D2CHATUSER
 	BYTE abEmblem[3];
 	char szBracedText[5];
 	D2COMPOSITEUNIT *hUnit;
+	BOOL fHardcore;
+	BOOL fDead;
+	BOOL fExpansion;
 	D2CHATUSER *ptNext;
 };
 
@@ -123,8 +126,8 @@ void __fastcall ChatDlgMessageBox(const WORD *pwszText, PFNCHATDONE pfnDone);
 void __fastcall ChatDlgMessageBoxCancel(const WORD *pwszText, PFNCHATDONE pfnDone);
 void __fastcall ChatDlgGreyRadio(D2WINCONTROL *ptControl);
 BOOL __stdcall ChatDlgProfileIdle(int nPass);
-BOOL __fastcall ChatDlgGetProfile(const char *pszAccount, char *pszSex, char *pszAge, char *pszLocation, char *pszDescription);
-int __fastcall ChatDlgSetProfile(const char *pszAccount, const char *pszSex, const char *pszAge, const char *pszLocation, const char *pszDescription);
+BOOL __fastcall ChatDlgGetProfile(const char *pszAccount, char *pszSex, char *pszLocation, char *pszDescription);
+int __fastcall ChatDlgSetProfile(const char *pszAccount, const char *pszSex, const char *pszLocation, const char *pszDescription);
 
 typedef BOOL(__fastcall *PFNCOMEVENT)(DWORD dwFlags, DWORD dwArg, const char *pszName, const char *pszText);
 

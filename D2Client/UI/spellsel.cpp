@@ -198,27 +198,13 @@ extern void UISpellselDrawChargesText(Unicode *pwszText, int nX, int nY);   __in
 			pwszText[nLength--].wChar = 0;
 		while (D2WinFontGetTextWidth(pwszText) > 40);
 	}
-	nTextX = nX + 6;
+	nTextX = nX + 4;
 	nTextY = nY - 1;
 	nWidth = D2WinFontGetTextWidth(pwszText);
-	if (nWidth > 13)
-		nTextX += 13 - nWidth;
 	D2WinFontDrawText(pwszText, nTextX, nTextY, 3, 0);
 }
 
-#line 828
-BOOL __fastcall UISpellselTestPointerInBox(int nX, int nY, int nWidth, int nHeight)
-{
-	int nCursorX, nCursorY;
-
-	nCursorX = (int)CursorGetX();
-	nCursorY = (int)CursorGetY();
-	if (nCursorX >= nX && nCursorX <= nX + nWidth && nCursorY >= nY - nHeight && nCursorY <= nY)
-		return TRUE;
-	return FALSE;
-}
-
-#line 214
+#line 211
 void __fastcall UISpellselDrawSkillIcon(HCELFILE hCelFile, SKILLSTXT *ptSkill, int nOwner, int nCharges, DWORD dwIconMode, int nX, int nY, DWORD dwLeftSkill)
 {
 	D2CELCONTEXT tCelContext;
@@ -829,7 +815,19 @@ void __fastcall UISpellselDrawLeftHints(void)
 	}
 }
 
-#line 839
+#line 825
+BOOL __fastcall UISpellselTestPointerInBox(int nX, int nY, int nWidth, int nHeight)
+{
+	int nCursorX, nCursorY;
+
+	nCursorX = (int)CursorGetX();
+	nCursorY = (int)CursorGetY();
+	if (nCursorX >= nX && nCursorX <= nX + nWidth && nCursorY >= nY - nHeight && nCursorY <= nY)
+		return TRUE;
+	return FALSE;
+}
+
+#line 836
 void __fastcall UISpellselDrawRightHints(void)
 {
 	UNIT *ptPlayer;
@@ -1003,7 +1001,7 @@ DWORD __fastcall UISpellselGetNumScrollIdentify(void)
 	int nCount;
 
 	hSkill = D2CommonUnitGetFirstSkill(UnitGetPlayer());
-#line 1029
+#line 1026
 	D2ASSERT(hSkill);
 	do
 	{
@@ -1024,7 +1022,7 @@ DWORD __fastcall UISpellselGetNumScrollTownportal(void)
 	int nCount;
 
 	hSkill = D2CommonUnitGetFirstSkill(UnitGetPlayer());
-#line 1055
+#line 1052
 	D2ASSERT(hSkill);
 	do
 	{
@@ -1045,7 +1043,7 @@ DWORD __fastcall UISpellselGetNumBookIdentify(void)
 	int nCount;
 
 	hSkill = D2CommonUnitGetFirstSkill(UnitGetPlayer());
-#line 1081
+#line 1078
 	D2ASSERT(hSkill);
 	do
 	{
@@ -1066,7 +1064,7 @@ DWORD __fastcall UISpellselGetNumBookTownportal(void)
 	int nCount;
 
 	hSkill = D2CommonUnitGetFirstSkill(UnitGetPlayer());
-#line 1107
+#line 1104
 	D2ASSERT(hSkill);
 	do
 	{
@@ -1090,7 +1088,7 @@ void __stdcall UISpellselOnLButtonDown(_PARAMS *ptMsg)
 	int i;
 
 	hUnit = UnitGetPlayer();
-#line 1134
+#line 1131
 	D2ASSERT(hUnit);
 	nY = (int)CursorGetY();
 	fChosen = FALSE;
@@ -1164,7 +1162,7 @@ void __fastcall UISpellselUnbindEmptyScrollKeys(void)
 	int nCount;
 
 	hSkill = D2CommonUnitGetFirstSkill(UnitGetPlayer());
-#line 1318
+#line 1315
 	D2ASSERT(hSkill);
 	do
 	{

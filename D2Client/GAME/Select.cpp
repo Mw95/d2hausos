@@ -159,7 +159,7 @@ static void __fastcall SelectSetUnit(UNIT *hUnit)
 			return;
 		nClass = (int)hUnit->dwClassId;
 		ptStats = (MONSTATS *)D2CommonMonsterTblsGetStats(nClass);
-		if (ptStats->bIsNPC || !ptStats->bIsAtt)
+		if (ptStats->bIsNPC || !ptStats->bIsAtt || ptStats->bAlign == 1)
 			return;
 		if (!ptStats->Inert)
 			sgnSelectLiveMonsterClass = nClass;

@@ -27,6 +27,25 @@ static const BYTE sgcbHighMasks[8] =
 {
 	255, 254, 252, 248, 240, 224, 192, 128,
 };
+static const DWORD sgcdwBitCounts[256] =
+{
+	0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4,
+	1, 2, 2, 3, 2, 3, 3, 4, 2, 3, 3, 4, 3, 4, 4, 5,
+	1, 2, 2, 3, 2, 3, 3, 4, 2, 3, 3, 4, 3, 4, 4, 5,
+	2, 3, 3, 4, 3, 4, 4, 5, 3, 4, 4, 5, 4, 5, 5, 6,
+	1, 2, 2, 3, 2, 3, 3, 4, 2, 3, 3, 4, 3, 4, 4, 5,
+	2, 3, 3, 4, 3, 4, 4, 5, 3, 4, 4, 5, 4, 5, 5, 6,
+	2, 3, 3, 4, 3, 4, 4, 5, 3, 4, 4, 5, 4, 5, 5, 6,
+	3, 4, 4, 5, 4, 5, 5, 6, 4, 5, 5, 6, 5, 6, 6, 7,
+	1, 2, 2, 3, 2, 3, 3, 4, 2, 3, 3, 4, 3, 4, 4, 5,
+	2, 3, 3, 4, 3, 4, 4, 5, 3, 4, 4, 5, 4, 5, 5, 6,
+	2, 3, 3, 4, 3, 4, 4, 5, 3, 4, 4, 5, 4, 5, 5, 6,
+	3, 4, 4, 5, 4, 5, 5, 6, 4, 5, 5, 6, 5, 6, 6, 7,
+	2, 3, 3, 4, 3, 4, 4, 5, 3, 4, 4, 5, 4, 5, 5, 6,
+	3, 4, 4, 5, 4, 5, 5, 6, 4, 5, 5, 6, 5, 6, 6, 7,
+	3, 4, 4, 5, 4, 5, 5, 6, 4, 5, 5, 6, 5, 6, 6, 7,
+	4, 5, 5, 6, 5, 6, 6, 7, 5, 6, 6, 7, 6, 7, 7, 8,
+};
 
 static DWORD BitManipMaskMemory(int nIndex)
 {
@@ -290,4 +309,30 @@ int __stdcall BitManipDecode(BITBUFFER *ptBuffer, const int *pnTree)
 			return pnTree[dwBit + nNode];
 		nNode = nIndex * 2 + 2;
 	}
+}
+
+int __stdcall BitManipChecksum(const BYTE *pbData, int nSize)
+{
+	int nSum;
+	int i;
+
+	nSum = 0;
+	for (i = 0; i < nSize; i++)
+		nSum = nSum * 2 + (nSum < 0) + pbData[i];
+	return nSum;
+}
+
+int __stdcall BitManipCountBits(const BYTE *pbData, int nSize)
+{
+	const BYTE *pbEnd;
+	int nCount;
+
+	nCount = 0;
+	for (pbEnd = pbData + nSize; pbData < pbEnd; pbData++)
+		nCount += sgcdwBitCounts[*pbData];
+	return nCount;
+}
+
+void __stdcall FogNothing10228(void *pUnused)
+{
 }

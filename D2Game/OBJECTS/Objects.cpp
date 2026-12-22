@@ -34,7 +34,7 @@
 #define NUM_LEVEL_IDS		133
 #define OBJECTCLASS_ROGUESTAKEDCORPSE2	58
 #define NUM_OBJECT_BUCKETS	128
-
+  typedef int OBJECTSUNUSED01; typedef int OBJECTSUNUSED02; typedef int OBJECTSUNUSED03; typedef int OBJECTSUNUSED04; typedef int OBJECTSUNUSED05; typedef int OBJECTSUNUSED06; typedef int OBJECTSUNUSED07; typedef int OBJECTSUNUSED08; typedef int OBJECTSUNUSED09; typedef int OBJECTSUNUSED10; typedef int OBJECTSUNUSED11; typedef int OBJECTSUNUSED12; typedef int OBJECTSUNUSED13; typedef int OBJECTSUNUSED14; typedef int OBJECTSUNUSED15; typedef int OBJECTSUNUSED16;
 #define OBJ_RAND(ptSeed, n)	((n) ? (int)D2CommonSeedRand(ptSeed, n) : 0)
 
 typedef struct OBJPOINT OBJPOINT;
@@ -874,6 +874,55 @@ void __fastcall ObjectInitSpawnGroup(OBJINIT *ptInit)
 	}
 }
 
+static UNIT *ObjectSpawnOriented(GAME *ptGame, GAMEROOM *hRoom, int nClass, int nLevelId, int nOrient, int nSizeX, int nSizeY, PFNOBJFILTER ptFilter)
+{
+	int nRange;
+	GAMERECT atRect[2];
+	D2SEED *ptSeed;
+	int i;
+	int nX;
+	int nY;
+
+	D2CommonDungeonRoomCopyRects(hRoom, atRect);
+	if (atRect[0].nWidth < nSizeX + 2 || atRect[0].nHeight < nSizeY + 2)
+		return NULL;
+	if (hRoom)
+		ptSeed = &ROOM5(hRoom)->tSeed;
+	else
+		ptSeed = NULL;
+	for (i = 0; i < 5; i++)
+	{
+		switch (nOrient)
+		{
+		case 1:
+			nX = atRect[0].nWidth / 4 + OBJ_RAND(ptSeed, atRect[0].nWidth / 2) + atRect[0].nX;
+			nY = D2CommonSeedBetween(ptSeed, 1, 2) + atRect[0].nY;
+			break;
+		case 2:
+			nX = D2CommonSeedBetween(ptSeed, 1, 2) + atRect[0].nX;
+			nY = atRect[0].nHeight / 4 + OBJ_RAND(ptSeed, atRect[0].nHeight / 2) + atRect[0].nY;
+			break;
+		default:
+			nRange = atRect[0].nWidth - nSizeX - 1;
+			nX = OBJ_RAND(ptSeed, nRange) + atRect[0].nX;
+			nRange = atRect[0].nHeight - nSizeY - 1;
+			nY = OBJ_RAND(ptSeed, nRange) + atRect[0].nY;
+			break;
+		}
+		if (!nX || !nY || (nX & 65535) < atRect[0].nX + 1 || (nY & 65535) < atRect[0].nY + 1 || (nX & 65535) >= atRect[0].nX + atRect[0].nWidth - 1 || (nY & 65535) >= atRect[0].nY + atRect[0].nHeight - 1)
+			continue;
+#line 1590
+		D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptFilter), "ptFilter");
+		if (!D2CommonCollisnTestArea(hRoom, nX, nY, nSizeX + 6, nSizeY + 6, 16145) && ptFilter(ptGame, nLevelId, nX, nY))
+			break;
+	}
+	if (i >= 5)
+		return NULL;
+#line 1615
+	D2ASSERT(hRoom);
+	return SUnitCreate(UNIT_OBJECT, nClass, nX, nY, ptGame, hRoom, 1, 0, 0);
+}
+
 static __inline BOOL ObjectSpawnClearSmallI(GAMEROOM *hRoom, int nSizeX, int nSizeY, COLPOINT *ptPos, GAMERECT *ptRect)
 {
 	if (ptRect->nWidth >= 2 && ptRect->nHeight >= 2)
@@ -1211,7 +1260,8 @@ UNIT *__fastcall ObjectPopulateScatterExtra(GAME *ptGame, GAMEROOM *hRoom, BYTE 
 	return hObject;
 }
 
-static BOOL ObjectFindSpot(GAME *ptGame, GAMEROOM *hRoom, int nLevelId, int nSizeX, int nSizeY, PFNOBJFILTER ptFilter  , COLPOINT *ptSpot)
+extern BOOL ObjectFindSpot(GAME *ptGame, GAMEROOM *hRoom, int nLevelId, int nSizeX, int nSizeY, PFNOBJFILTER ptFilter, COLPOINT *ptSpot);
+__inline BOOL ObjectFindSpot(GAME *ptGame, GAMEROOM *hRoom, int nLevelId, int nSizeX, int nSizeY, PFNOBJFILTER ptFilter, COLPOINT *ptSpot)
 {
 	int nRange;
 	GAMERECT atRect[2];
@@ -1299,56 +1349,6 @@ UNIT *__fastcall ObjectPopulateFiltered(GAME *ptGame, GAMEROOM *hRoom, BYTE bDen
 	return hObject;
 }
 
-extern BOOL ObjectFindOrientedSpot(GAME *ptGame, GAMEROOM *hRoom, int nLevelId, int nOrient, int nSizeX, int nSizeY, PFNOBJFILTER ptFilter  , COLPOINT *ptSpot);
-__inline BOOL ObjectFindOrientedSpot(GAME *ptGame, GAMEROOM *hRoom, int nLevelId, int nOrient, int nSizeX, int nSizeY, PFNOBJFILTER ptFilter  , COLPOINT *ptSpot)
-{
-	int nRange;
-	GAMERECT atRect[2];
-	D2SEED *ptSeed;
-	int i;
-	int nX;
-	int nY;
-
-	D2CommonDungeonRoomCopyRects(hRoom, atRect);
-	if (atRect[0].nWidth < nSizeX + 2 || atRect[0].nHeight < nSizeY + 2)
-		return FALSE;
-	if (hRoom)
-		ptSeed = &ROOM5(hRoom)->tSeed;
-	else
-		ptSeed = NULL;
-	for (i = 0; i < 5; i++)
-	{
-		switch (nOrient)
-		{
-		case 1:
-			nX = atRect[0].nWidth / 4 + OBJ_RAND(ptSeed, atRect[0].nWidth / 2) + atRect[0].nX;
-			nY = D2CommonSeedBetween(ptSeed, 1, 2) + atRect[0].nY;
-			break;
-		case 2:
-			nX = D2CommonSeedBetween(ptSeed, 1, 2) + atRect[0].nX;
-			nY = atRect[0].nHeight / 4 + OBJ_RAND(ptSeed, atRect[0].nHeight / 2) + atRect[0].nY;
-			break;
-		default:
-			nRange = atRect[0].nWidth - nSizeX - 1;
-			nX = OBJ_RAND(ptSeed, nRange) + atRect[0].nX;
-			nRange = atRect[0].nHeight - nSizeY - 1;
-			nY = OBJ_RAND(ptSeed, nRange) + atRect[0].nY;
-			break;
-		}
-		if (!nX || !nY || (nX & 65535) < atRect[0].nX + 1 || (nY & 65535) < atRect[0].nY + 1 || (nX & 65535) >= atRect[0].nX + atRect[0].nWidth - 1 || (nY & 65535) >= atRect[0].nY + atRect[0].nHeight - 1)
-			continue;
-#line 1590
-		D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptFilter), "ptFilter");
-		if (!D2CommonCollisnTestArea(hRoom, nX, nY, nSizeX + 6, nSizeY + 6, 16145) && ptFilter(ptGame, nLevelId, nX, nY))
-			break;
-	}
-	if (i >= 5)
-		return FALSE;
-	ptSpot->nX = nX;
-	ptSpot->nY = nY;
-	return TRUE;
-}
-
 UNIT *__fastcall ObjectPopulateOriented(GAME *ptGame, GAMEROOM *hRoom, BYTE bDensity, int nClass, WORD wChance)
 {
 	MISSOBJECTSTXT *ptTxt;
@@ -1359,7 +1359,6 @@ UNIT *__fastcall ObjectPopulateOriented(GAME *ptGame, GAMEROOM *hRoom, BYTE bDen
 	int nRoll;
 	int nTries;
 	BYTE fForced;
-	COLPOINT tSpot;
 	UNIT *hObject;
 	int nParm;
 	int nNew;
@@ -1385,20 +1384,13 @@ UNIT *__fastcall ObjectPopulateOriented(GAME *ptGame, GAMEROOM *hRoom, BYTE bDen
 		return NULL;
 	for (; nTries > 0; nTries--)
 	{
-		if (!ObjectFindOrientedSpot(ptGame, hRoom, nLevelId, ptTxt->Orientation, nSizeX, nSizeY, ObjectRgnIsOrientedSpotFar, &tSpot))
-			continue;
-#line 1615
-		D2ASSERT(hRoom);
-		hObject = SUnitCreate(UNIT_OBJECT, nClass, tSpot.nX, tSpot.nY, ptGame, hRoom, 1, 0, 0);
+		hObject = ObjectSpawnOriented(ptGame, hRoom, nClass, nLevelId, ptTxt->Orientation, nSizeX, nSizeY, ObjectRgnIsOrientedSpotFar);
 		if (!hObject)
 			continue;
-		{
-		DWORD *pdwFlags = &hObject->dwFlags0;
 		if (ptTxt->Selectable[hObject->dwMode])
-			*pdwFlags |= 2;
+			hObject->dwFlags0 |= 2;
 		else
-			*pdwFlags &= ~2u;
-		}
+			hObject->dwFlags0 &= ~2u;
 		if (OBJDATA(hObject)->field_04 == 2)
 			ObjectRgnCount(ptGame, nLevelId);
 		else if (fForced)

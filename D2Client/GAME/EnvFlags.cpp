@@ -25,6 +25,13 @@ DWORD __fastcall EnvTestFlagsSecondBit(void)
 	return FALSE;
 }
 
+#line 33
+DWORD __fastcall EnvGetUnwrittenDword(void)
+{
+	return sgdw100f644c;
+}
+
+#line 15
 DWORD __fastcall EnvGetFlags(void)
 {
 	return sgdwEnvFlags;
@@ -65,10 +72,6 @@ DWORD __fastcall EnvGetClass(void)
 }
 
 #line 33
-DWORD __fastcall EnvGetUnwrittenDword(void)
-{
-	return sgdw100f644c;
-}
 
 #line 63
 BOOL __fastcall EnvTestFlagsNinthBit(void)

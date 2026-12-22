@@ -88,7 +88,7 @@ static BOOL __fastcall SkillsAmaOnPoisonJavelinStart(UNIT *ptUnit, int nLevel)
 	return TRUE;
 }
 
-#line 102
+#line 98
 static BOOL __fastcall SkillsAmaOnImpaleStart(UNIT *ptUnit, int nLevel)
 {
 	SoundInstCreateOrReuse(2247, ptUnit, 3, 0, 0);
@@ -149,31 +149,21 @@ static void __fastcall SkillsAmaOnMultipleShotUse(UNIT *ptUnit, int nLevel)
 	while (--nCount);
 }
 
-#line 91
-static BOOL __fastcall SkillsAmaOnPlagueJavelinStart(UNIT *ptUnit, int nLevel)
-{
-	int nDelay;
+#line 87
 
-	if (!SkillsTestWeaponUsable(ptUnit))
-		return FALSE;
-	nDelay = UnitSndGetHitDelay(ptUnit, 3);
-	SoundInstCreateOrReuse(2232, ptUnit, (DWORD)nDelay, 0, 0);
-	return TRUE;
-}
-
-#line 162
+#line 158
 extern BOOL __fastcall SkillsAmaTestMissileWeapon(UNIT *ptUnit);   __inline BOOL __fastcall SkillsAmaTestMissileWeapon(UNIT *ptUnit)
 {
 	return D2CommonCOMPOSITIsRangedAttack(ptUnit) && SkillsTestWeaponUsable(ptUnit);
 }
 
-#line 455
+#line 451
 static BOOL __fastcall SkillsAmaTestWeaponUsable(UNIT *ptUnit, int nLevel)
 {
 	return SkillsTestWeaponUsable(ptUnit) != 0;
 }
 
-#line 167
+#line 163
 static BOOL __fastcall SkillsAmaOnStrafeStart(UNIT *ptUnit, int nLevel)
 {
 	DWORD hSkill;
@@ -380,7 +370,7 @@ static BOOL __fastcall SkillsAmaOnFendStart(UNIT *ptUnit, int nLevel)
 	SoundInstCreateOrReuse(2251, ptUnit, 3, 0, 0);
 	if (!ptTarget)
 	{
-		ptTarget = SkillsFindNextUnitInRange(ptUnit, 0xFFFFFFFF, 4, 4);
+		ptTarget = SkillsFindNextUnitInRange(ptUnit, 0xFFFFFFFF, SkillsGetWeaponReach(ptUnit), 4);
 		if (!ptTarget)
 		{
 			D2CommonSkillsSetNodeScratchC(hSkill, 0);
@@ -389,7 +379,7 @@ static BOOL __fastcall SkillsAmaOnFendStart(UNIT *ptUnit, int nLevel)
 	}
 
 	D2CommonPathTurnToSquare(ptUnit->ptPath, D2CommonUnitGetX(ptTarget), ((int)D2CommonUnitGetY(ptTarget)), 0);
-	D2CommonSkillsSetNodeScratchC(hSkill, SkillsCountUnitsInRange(ptUnit, 4));
+	D2CommonSkillsSetNodeScratchC(hSkill, SkillsCountUnitsInRange(ptUnit, SkillsGetWeaponReach(ptUnit)));
 	D2CommonSkillsSetNodeScratchD(hSkill, ptTarget->eType);
 	D2CommonSkillsSetNodeScratchE(hSkill, ptTarget->dwId);
 	return TRUE;
@@ -409,7 +399,7 @@ static void __fastcall SkillsAmaOnFendUse(UNIT *ptUnit, int nLevel)
 	ptTarget = UnitGetFromId(D2CommonSkillsGetNodeScratchE(hSkill), dwType);
 	if (!ptTarget)
 	{
-		ptTarget = SkillsFindNextUnitInRange(ptUnit, D2CommonSkillsGetNodeScratchE(hSkill), 4, 4);
+		ptTarget = SkillsFindNextUnitInRange(ptUnit, D2CommonSkillsGetNodeScratchE(hSkill), SkillsGetWeaponReach(ptUnit), 4);
 		if (!ptTarget)
 			return;
 	}
@@ -417,20 +407,33 @@ static void __fastcall SkillsAmaOnFendUse(UNIT *ptUnit, int nLevel)
 	D2CommonSkillsSetNodeScratchC(hSkill, nLeft);
 	if (nLeft <= 0)
 		return;
-	ptTarget = SkillsFindNextUnitInRange(ptUnit, ptTarget->dwId, 4, 4);
+	ptTarget = SkillsFindNextUnitInRange(ptUnit, ptTarget->dwId, SkillsGetWeaponReach(ptUnit), 4);
 	if (!ptTarget)
 		return;
 	D2CommonPathTurnToSquare(ptUnit->ptPath, D2CommonUnitGetX(ptTarget), D2CommonUnitGetY(ptTarget), 0);
 	D2CommonSkillsSetNodeScratchD(hSkill, ptTarget->eType);
 	D2CommonSkillsSetNodeScratchE(hSkill, ptTarget->dwId);
-#line 512
+#line 508
 	nPercent = (int)D2CommonSkillsGetTypeParamTwo(D2CommonSkillsGetNodeType(hSkill));
-#line 410
+#line 406
 	SkillsSetMissileSlowerByPercent(ptUnit, nPercent);
 	nMode = D2CommonUnitGetStateByte(ptUnit);
 	SoundInstCreateOrReuse(UnitSndGetHitClassSound(ptUnit, nMode), ptUnit, 0, 0, 0);
 }
 
+#line 87
+static BOOL __fastcall SkillsAmaOnPlagueJavelinStart(UNIT *ptUnit, int nLevel)
+{
+	int nDelay;
+
+	if (!SkillsTestWeaponUsable(ptUnit))
+		return FALSE;
+	nDelay = UnitSndGetHitDelay(ptUnit, 3);
+	SoundInstCreateOrReuse(2232, ptUnit, (DWORD)nDelay, 0, 0);
+	return TRUE;
+}
+
+#line 411
 static void __fastcall SkillsAmaOnLightningStrikeUse(UNIT *ptUnit, int nLevel)
 {
 	SKILLFINDTARGET tFind;
@@ -471,7 +474,7 @@ static void __fastcall SkillsAmaOnLightningStrikeUse(UNIT *ptUnit, int nLevel)
 	D2CommonMissileSetScratchFirst(ptMissile, dwValue);
 }
 
-#line 460
+#line 456
 void __fastcall SkillsAmaOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
 {
 	DWORD hSkill;
@@ -479,7 +482,7 @@ void __fastcall SkillsAmaOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
 
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	nSkillId -= SKILL_AMAZON_FIRST;
-#line 659
+#line 655
 	D2ASSERT(nSkillId >= 0 && nSkillId < NUM_AMAZON_SKILLS);
 	if (!hSkill)
 		return;
@@ -501,7 +504,7 @@ void __fastcall SkillsAmaOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel)
 {
 
 	nSkillId -= SKILL_AMAZON_FIRST;
-#line 687
+#line 683
 	D2ASSERT(nSkillId >= 0 && nSkillId < NUM_AMAZON_SKILLS);
 	if (sgatAmazonSkills[nSkillId].pfnStart && !sgatAmazonSkills[nSkillId].pfnStart(ptUnit, nLevel))
 	{

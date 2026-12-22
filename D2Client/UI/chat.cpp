@@ -739,41 +739,57 @@ void __stdcall ChatOnChar(_PARAMS *ptMsg)
 			UIChangeState(5, 1, 0);
 			break;
 		}
-		else if (_stricmp(pszText, "soundchaosdebug") == 0)
-		{
-			SoundInstToggleSpeech();
-			UIChangeState(5, 1, 0);
-			break;
-		}
 		else
 		{
-			tMsg.bKind = 1;
-			tMsg.field_02 = (BYTE)sgnChatLanguage;
-			tMsg.bCmd = 21;
-			if ((!sgbChatIme || ChatTestAnsi(sgwszChatLine)) && ChatFindPrefix(&pszText, &tMsg.bKind, tMsg.szName) && tMsg.bKind == 0)
-				tMsg.bCmd = 20;
-			if (tMsg.bKind != 3 || (sgbChatIme && !ChatTestAnsi(sgwszChatLine)))
+			if (_strnicmp(pszText, "players", 7) == 0)
 			{
-				if (Unicode::strlen(sgwszChatLine) > 0)
+				int nPlayers = atoi(pszText + 7);
+				int nCount;
+
+				if (nPlayers > 1)
+					nCount = nPlayers;
+				else
+					nCount = 1;
+				if (nCount >= 64)
+					nCount = 64;
+				D2gamePlayerSetPlayersOverride(nCount);
+			}
+			if (_stricmp(pszText, "soundchaosdebug") == 0)
+			{
+				SoundInstToggleSpeech();
+				UIChangeState(5, 1, 0);
+				break;
+			}
+			else
+			{
+				tMsg.bKind = 1;
+				tMsg.bCmd = 21;
+				tMsg.field_02 = (BYTE)sgnChatLanguage;
+				if ((!sgbChatIme || ChatTestAnsi(sgwszChatLine)) && ChatFindPrefix(&pszText, &tMsg.bKind, tMsg.szName) && tMsg.bKind == 0)
+					tMsg.bCmd = 20;
+				if (tMsg.bKind != 3 || (sgbChatIme && !ChatTestAnsi(sgwszChatLine)))
 				{
-					memcpy(tMsg.abText, pszText, 255);
-					tMsg.abText[255] = 0;
-					if (tMsg.bKind == 2)
-						MsgSendChat(&tMsg);
-					else
-						MsgSendChat(&tMsg);
+					if (Unicode::strlen(sgwszChatLine) > 0)
+					{
+						memcpy(tMsg.abText, pszText, 255);
+						tMsg.abText[255] = 0;
+						if (tMsg.bKind == 2)
+							MsgSendChat(&tMsg);
+						else
+							MsgSendChat(&tMsg);
+					}
+					UIChangeState(5, 1, 0);
+					break;
+				}
+				if (!ChatRunWhisperCommand(pszText, "/msg", 1) && !ChatRunWhisperCommand(pszText, "/m", 1) && !ChatRunWhisperCommand(pszText, "/whisper", 1) && !ChatRunWhisperCommand(pszText, "/w", 1) && !ChatRunPlainCommand(pszText, "/help") && !ChatRunPlainCommand(pszText, "/?"))
+				{
+					ptComInt = (CLIENTCOMINT *)ClientGetComInt();
+					if (ptComInt)
+						ptComInt->field_10(pszText);
 				}
 				UIChangeState(5, 1, 0);
 				break;
 			}
-			if (!ChatRunWhisperCommand(pszText, "/msg", 1) && !ChatRunWhisperCommand(pszText, "/m", 1) && !ChatRunWhisperCommand(pszText, "/whisper", 1) && !ChatRunWhisperCommand(pszText, "/w", 1) && !ChatRunPlainCommand(pszText, "/help") && !ChatRunPlainCommand(pszText, "/?"))
-			{
-				ptComInt = (CLIENTCOMINT *)ClientGetComInt();
-				if (ptComInt)
-					ptComInt->field_10(pszText);
-			}
-			UIChangeState(5, 1, 0);
-			break;
 		}
 		UIChangeState(5, 1, 0);
 		break;
@@ -926,11 +942,19 @@ BOOL __fastcall ChatReceiveBattleNetEvent(void)
 		pszText = tEvent.szName + strlen(tEvent.szName) + 1;
 		switch (nKind)
 		{
-		case 4:
+		case 1:
+		case 2:
+		case 3:
 		case 5:
+		case 7:
+		case 9:
+		case 21:
+		case 22:
+		case 23:
+			break;
+		case 4:
 		case 6:
 		case 10:
-		case 23:
 			if (tEvent.szName[0] == '*')
 				StormSStrCopy(szName, tEvent.szName, 2147483647);
 			else

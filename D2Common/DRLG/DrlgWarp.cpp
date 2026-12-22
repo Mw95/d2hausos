@@ -299,7 +299,7 @@ static __inline int sVisExitIndex(int *pnVis, int nLevel, int n)
 	return -1;
 }
 
-static __inline ROOM *sFindExitRoom(DRLGLEVEL *ptLevel, int nExit)
+extern ROOM *sFindExitRoom(DRLGLEVEL *ptLevel, int nExit);   __inline ROOM *sFindExitRoom(DRLGLEVEL *ptLevel, int nExit)
 {
 	DWORD dwMask;
 	ROOM *ptRoom;

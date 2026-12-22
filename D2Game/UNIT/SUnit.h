@@ -17,7 +17,7 @@ UNIT *__fastcall SUnitGetOwner(GAME *ptGame, UNIT *ptUnit);
 void __fastcall SUnitPlace(UNIT *ptUnit, int nX, int nY, GAME *ptGame, GAMEROOM *hRoom, BOOL bNoFlag);
 void __fastcall SUnitReplace(GAME *ptGame, UNIT *hUnit, GAMEROOM *hRoom, int nX, int nY);
 void __fastcall SUnitSetClient(UNIT *ptUnit, CLIENT *ptClient);
-CLIENT *__fastcall SUnitGetClient(UNIT *ptUnit);
+CLIENT *__fastcall SUnitGetClient(UNIT *ptUnit, const char *szFile, int nLine);
 void __fastcall SUnitReset(GAME *ptGame, UNIT *ptUnit);
 void __fastcall SUnitSetEvent(UNIT *ptUnit, WORD wEvent, UNIT *hOther);
 void __fastcall SUnitResetAnim(UNIT *ptUnit);

@@ -277,7 +277,7 @@ BOOL __fastcall BnSendVersion(void)
 				return FALSE;
 			Sleep(10);
 		}
-		BnDownloadClearPatchList();
+		BnDownloadClearPatchList(101);
 		if (!BnConnectIsHandled(7))
 		{
 			char szText[256] = "";
@@ -297,7 +297,7 @@ BOOL __fastcall BnSendVersion(void)
 void __fastcall BnSendStoreRealmList(const BYTE *pbData, DWORD dwLength)
 {
 	BnSendFreeRealmList();
-#line 354
+#line 378
 	sgpbRealmList = (BYTE *)D2ALLOC2(dwLength);
 	FogErrorManagerLog("Storing Realm List.\n");
 	memcpy(sgpbRealmList, pbData, dwLength);
@@ -306,9 +306,9 @@ void __fastcall BnSendStoreRealmList(const BYTE *pbData, DWORD dwLength)
 void __fastcall BnSendStoreAdUrl(const BYTE *pbData, DWORD dwLength)
 {
 	if (sgpbAdUrl)
-#line 387
+#line 411
 		StormSMemFree(sgpbAdUrl, D2_THIS_FILE, __LINE__, 0);
-#line 388
+#line 412
 	sgpbAdUrl = (BYTE *)StormSMemAlloc(dwLength, D2_THIS_FILE, __LINE__, 0);
 	memcpy(sgpbAdUrl, pbData, dwLength);
 }
@@ -332,7 +332,7 @@ void __fastcall BnSendFreeRealmList(void)
 	if (sgpbRealmList)
 	{
 		FogErrorManagerLog("Freeing Realm List.\n");
-#line 403
+#line 427
 		D2FREE2(sgpbRealmList);
 	}
 	sgpbRealmList = NULL;
@@ -364,7 +364,7 @@ BYTE *__fastcall BnSendRequestRealmList(const char *pszText)
 void __fastcall BnSendStoreChannelList(const BYTE *pbData, DWORD dwLength)
 {
 	BnSendFreeChannelList();
-#line 459
+#line 483
 	sgpb0B = (BYTE *)D2ALLOC2(dwLength);
 	memcpy(sgpb0B, pbData, dwLength);
 }
@@ -373,7 +373,7 @@ void __fastcall BnSendFreeChannelList(void)
 {
 	if (sgpb0B)
 	{
-#line 468
+#line 492
 		D2FREE2(sgpb0B);
 	}
 	sgpb0B = NULL;
@@ -492,7 +492,7 @@ BOOL __fastcall BnSendForAdvertisement(const char *pszFile, const char *pszText)
 	return TRUE;
 }
 
-BOOL __fastcall BnSendCreateGame(const char *pszFirst, const char *pszSecond, const char *pszThird)
+BOOL __fastcall BnSendCreateGame(const char *pszFirst, const char *pszSecond, const char *pszThird, DWORD dwFourth)
 {
 	BNMSG1C tMessage;
 	char *pszText;
@@ -500,7 +500,7 @@ BOOL __fastcall BnSendCreateGame(const char *pszFirst, const char *pszSecond, co
 
 	tMessage.dwSecondGiven = 0;
 	tMessage.field_04 = 0;
-	tMessage.field_08 = 0;
+	tMessage.field_08 = dwFourth;
 	tMessage.field_0c = 0;
 	tMessage.field_10 = 0;
 	if (!pszFirst)
@@ -533,7 +533,7 @@ BOOL __fastcall BnSendGetCreateGameResult(DWORD *pdwResult)
 void __fastcall BnSendStoreGameList(const BYTE *pbData, DWORD dwLength)
 {
 	BnSendFreeGameList();
-#line 750
+#line 775
 	sgpb09 = (BYTE *)D2ALLOC2(dwLength);
 	memcpy(sgpb09, pbData, dwLength);
 }
@@ -542,13 +542,13 @@ void __fastcall BnSendFreeGameList(void)
 {
 	if (sgpb09)
 	{
-#line 818
+#line 843
 		D2FREE2(sgpb09);
 	}
 	sgpb09 = NULL;
 }
 
-BYTE *__fastcall BnSendRequestGameList(const char *pszFirst, const char *pszSecond)
+BYTE *__fastcall BnSendRequestGameList(const char *pszFirst, const char *pszSecond, DWORD dwUnused1, DWORD dwUnused2)
 {
 	BNMSG09 tMessage;
 	char *pszText;
@@ -591,7 +591,7 @@ void __fastcall BnSendFreeRealmLogon(void)
 {
 	if (sgptReply35)
 	{
-#line 890
+#line 915
 		D2FREE2(sgptReply35);
 	}
 	sgptReply35 = NULL;
@@ -600,11 +600,11 @@ void __fastcall BnSendFreeRealmLogon(void)
 void __fastcall BnSendStoreRealmLogon(const BYTE *pbData, DWORD dwLength)
 {
 	BnSendFreeRealmLogon();
-#line 899
+#line 924
 	sgptReply35 = (BNREPLY35 *)D2ALLOC2(dwLength + sizeof(DWORD));
 	sgptReply35->dwLength = dwLength;
 	memcpy(sgptReply35->abData, pbData, dwLength);
-	if (dwLength != 8 && dwLength >= 56)
+	if (dwLength != 8 && dwLength >= 72)
 	{
 		BNREPLY35 *ptReply = sgptReply35;
 		ptReply->dwRealmPort = ntohs((u_short)ptReply->dwRealmPort);
@@ -625,11 +625,11 @@ BNREPLY35 *__fastcall BnSendRequestRealmLogon(const char *pszRealm, const char *
 	tMessage.dwCount = sgdwRealmLogons;
 	GridHash(tMessage.abHash, &tHashed, sizeof(tHashed));
 	dwLength = StormSStrCopy(tMessage.szRealm, pszRealm, sizeof(tMessage.szRealm)) + 1;
-	BnConnectClearMessage(53);
+	BnConnectClearMessage(62);
 	dwLength += offsetof(BNMSG35, szRealm);
-	if (!BnConnectSend(53, &tMessage, dwLength))
+	if (!BnConnectSend(62, &tMessage, dwLength))
 		return NULL;
-	BnConnectWaitMessage(53);
+	BnConnectWaitMessage(62);
 	return sgptReply35;
 }
 
@@ -637,7 +637,7 @@ void __fastcall BnSendFreeCharacterList(void)
 {
 	if (sgpb37)
 	{
-#line 982
+#line 1011
 		D2FREE2(sgpb37);
 	}
 	sgpb37 = NULL;
@@ -646,7 +646,7 @@ void __fastcall BnSendFreeCharacterList(void)
 void __fastcall BnSendStoreCharacterList(const BYTE *pbData, DWORD dwLength)
 {
 	BnSendFreeCharacterList();
-#line 996
+#line 1025
 	sgpb37 = (BYTE *)D2ALLOC2(dwLength);
 	memcpy(sgpb37, pbData, dwLength);
 }
@@ -750,7 +750,7 @@ int __fastcall BnSendWriteUserData(const char *pszSubject, DWORD dwCount, const 
 		dwSize += StormSStrLen(ppszKeys[i]) + 1;
 		dwSize += StormSStrLen(ppszValues[i]) + 1;
 	}
-#line 1159
+#line 1188
 	ptMessage = (BNMSG27 *)D2ALLOC2(dwSize + offsetof(BNMSG27, szTexts));
 	ptMessage->dwOne = 1;
 	ptMessage->dwCount = dwCount;
@@ -762,7 +762,7 @@ int __fastcall BnSendWriteUserData(const char *pszSubject, DWORD dwCount, const 
 		pszText += StormSStrCopy(pszText, ppszValues[i], 2147483647) + 1;
 	BnConnectClearMessage(39);
 	nSent = BnConnectSend(39, ptMessage, pszText - (char *)ptMessage);
-#line 1184
+#line 1213
 	D2FREE2(ptMessage);
 	return nSent;
 }
@@ -771,10 +771,10 @@ void __fastcall BnSendStoreUserData(const BYTE *pbData, DWORD dwLength)
 {
 	if (sgpb26)
 	{
-#line 1196
+#line 1225
 		D2FREE2(sgpb26);
 	}
-#line 1197
+#line 1226
 	sgpb26 = (BYTE *)D2ALLOC2(dwLength);
 	memcpy(sgpb26, pbData, dwLength);
 }
@@ -790,7 +790,7 @@ BOOL __fastcall BnSendReadUserData(const char *pszSubject, DWORD dwCount, DWORD 
 	dwSize = StormSStrLen(pszSubject) + 1;
 	for (i = 0; i < dwCount; i++)
 		dwSize += StormSStrLen(ppszKeys[i]) + 1;
-#line 1222
+#line 1251
 	ptMessage = (BNMSG26 *)D2ALLOC2(dwSize + offsetof(BNMSG26, szTexts));
 	ptMessage->dwOne = 1;
 	ptMessage->dwCount = dwCount;
@@ -801,7 +801,7 @@ BOOL __fastcall BnSendReadUserData(const char *pszSubject, DWORD dwCount, DWORD 
 		pszText += StormSStrCopy(pszText, ppszKeys[i], 2147483647) + 1;
 	BnConnectClearMessage(38);
 	nSent = BnConnectSend(38, ptMessage, pszText - (char *)ptMessage);
-#line 1245
+#line 1274
 	D2FREE2(ptMessage);
 	return nSent != 0;
 }

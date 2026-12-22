@@ -2,7 +2,7 @@
 #include "../D2Client.h"
 #include "../DataTbls.h"
 #include "D2Macros.h"
-
+typedef int MonsterPad01; typedef int MonsterPad02; typedef int MonsterPad03; typedef int MonsterPad04; typedef int MonsterPad05; typedef int MonsterPad06; typedef int MonsterPad07; typedef int MonsterPad08; typedef int MonsterPad09; typedef int MonsterPad10; typedef int MonsterPad11; typedef int MonsterPad12; typedef int MonsterPad13; typedef int MonsterPad14; typedef int MonsterPad15; typedef int MonsterPad16; typedef int MonsterPad17;
 static UNIT *sghMonster96;
 
 CMONAI * __fastcall MonsterCreateAi(void);
@@ -201,6 +201,13 @@ MONMODEINFO sgatModeInfo[32] =
 		UnitSndChangeMode((ptUnit), 1); \
 	}
 
+#line 205
+DWORD * __fastcall MonsterGetAiDoneFlag(CMONAI *ptAi)
+{
+	return &ptAi->field_04;
+}
+
+#line 207
 DWORD __fastcall MonsterGetSkillStartSound(UNIT *ptUnit, DWORD dwClass, DWORD dwDefault, DWORD dwLevel)
 {
 	D2CommonMonsterUnitGetTypeLocalIndex(ptUnit);
@@ -244,7 +251,7 @@ void __fastcall MonsterDestroyData(CMONSTERDATA *ptMonData)
 	D2FREE2(ptMonData);
 }
 
-#line 2248
+#line 2251
 UNIT * __fastcall MonsterFindAiPlayer(UNIT *ptUnit)
 {
 	DWORD *pdwId;
@@ -330,7 +337,7 @@ CMONAI * __fastcall MonsterCreateAi(void)
 	return ptAi;
 }
 
-#line 2261
+#line 2264
 BOOL __fastcall MonsterGetAiPlayerId(UNIT *ptUnit, BYTE *pbNone, DWORD *pdwId)
 {
 	DWORD *pdwSrc;
@@ -351,11 +358,6 @@ BOOL __fastcall MonsterGetAiPlayerId(UNIT *ptUnit, BYTE *pbNone, DWORD *pdwId)
 }
 
 #line 178
-void __fastcall MonsterDestroyAi(CMONAI *ptAi)
-{
-#line 181
-	D2FREE2(ptAi);
-}
 
 #line 210
 void __fastcall MonsterCreateLight(UNIT *ptUnit)
@@ -466,6 +468,7 @@ void __fastcall MonsterCreate(UNIT *ptUnit, DWORD hRoom, int nX, int nY, DWORD d
 	D2CommonStatsUnitSetValue(ptUnit, 41, ptMonStats->LightResist[nDifficultyLevel]);
 	D2CommonStatsUnitSetValue(ptUnit, 43, ptMonStats->ColdResist[nDifficultyLevel]);
 	D2CommonStatsUnitSetValue(ptUnit, 45, ptMonStats->PoisonResist[nDifficultyLevel]);
+	D2CommonMonsterApplyDifficulty(ptUnit, GameIsExpansion(), GameGetDifficulty());
 	D2CommonStatsUnitSetValue(ptUnit, 7, 25600);
 	D2CommonStatsUnitSetValue(ptUnit, 6, 25600);
 	D2CommonPathCreate(0, hRoom, nX, nY, ptUnit, 1);
@@ -598,6 +601,14 @@ static void __fastcall MonsterCreateByClass(UNIT *ptUnit, DWORD dwClass)
 	}
 }
 
+#line 178
+void __fastcall MonsterDestroyAi(CMONAI *ptAi)
+{
+#line 181
+	D2FREE2(ptAi);
+}
+
+#line 452
 static DWORD __fastcall MonsterFindNeighbourFacing(UNIT *ptUnit, UNIT *ptOther, DWORD dwUnused3, DWORD dwUnused4)
 {
 	BYTE abTurn[8];
@@ -755,7 +766,7 @@ DWORD __fastcall MonsterUpdateFrameCounter(UNIT *hUnit, const MONMODEINFO *ptInf
 	UNITMODEARGS tArgs;
 	DWORD dwResult;
 
-#line 1111
+#line 1114
 	D2ASSERT(hUnit);
 	if (D2CommonMonsterUnitGetTypeLocalIndex(hUnit) == 278 && hUnit->dwMode == 0 && D2CommonUnitTestAnimComplete(hUnit))
 	{
@@ -946,9 +957,9 @@ static void MonsterUpdateSkill(UNIT *ptUnit)
 				SkillsOnSelectedSkillUse(ptUnit);
 			else
 			{
-#line 966
+#line 969
 				dwSkill = D2CommonSkillsGetNodeType(hSkill);
-#line 1272
+#line 1275
 				if (dwSkill == 178)
 				{
 					SkillsOnSelectedSkillUse(ptUnit);
@@ -1322,7 +1333,7 @@ static __inline void MonsterSpawnIceBreak(UNIT *ptUnit, MONSTATS *ptMonStats)
 	{ \
 		dwSkill = (ptParams)->field_00; \
 		D2CommonSkillsSetSkillLevel(ptUnit, dwSkill, (ptParams)->field_10, 0); \
-		hSkill = D2CommonSkillsFindByKey(ptUnit, dwSkill); \
+		hSkill = D2CommonSkillsFindByKeyAnyItem(ptUnit, dwSkill); \
 		D2CommonUnitSetSkillThirdCached(ptUnit, hSkill); \
 		dwSkillMode = D2CommonSkillsGetNodeModeIfAny(ptUnit, hSkill); \
 		if (dwSkillMode == 14) \
@@ -1401,7 +1412,7 @@ void __fastcall MonsterOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptParams
 	{
 	case 1:
 	case 23:
-#line 1653
+#line 1656
 		D2ASSERT(ptParams);
 		D2CommonPathUnitSetPeriodicRecalc(ptUnit, 1);
 		if (((BYTE)ptMonData->wFlags & 8) || !UnitModeFindPathToPoint(ptUnit, ptParams->field_00, ptParams->field_04))
@@ -1414,7 +1425,7 @@ void __fastcall MonsterOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptParams
 		break;
 	case 0:
 	case 24:
-#line 1673
+#line 1676
 		D2ASSERT(ptParams);
 		D2CommonPathUnitSetPeriodicRecalc(ptUnit, 1);
 		dwTarget = ptParams->field_00;
@@ -1434,7 +1445,7 @@ void __fastcall MonsterOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptParams
 	case 16:
 	case 27:
 	case 29:
-#line 1696
+#line 1699
 		D2ASSERT(ptParams);
 		D2CommonPathUnitSetPeriodicRecalc(ptUnit, 0);
 		dwTarget = ptParams->field_00;
@@ -1476,7 +1487,7 @@ void __fastcall MonsterOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptParams
 	case 17:
 	case 26:
 	case 28:
-#line 1749
+#line 1752
 		D2ASSERT(ptParams);
 		D2CommonPathUnitSetPeriodicRecalc(ptUnit, 0);
 		D2CommonUnitSetTarget(ptUnit, 0);
@@ -1493,7 +1504,7 @@ void __fastcall MonsterOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptParams
 			MonsterOnFlyMode(dwMode, ptUnit, ptParams);
 		break;
 	case 6:
-#line 1769
+#line 1772
 		D2ASSERT(ptParams);
 		MonUniqueSetHitFlag(ptMonData->ptUnique, ptParams->field_08 & 128);
 		ptParams->field_08 &= 127;
@@ -1512,7 +1523,7 @@ void __fastcall MonsterOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptParams
 		MonUniqueRunModsAtHit(ptUnit);
 		break;
 	case 19:
-#line 1801
+#line 1804
 		D2ASSERT(ptParams);
 		MonUniqueSetHitFlag(ptMonData->ptUnique, ptParams->field_04 & 128);
 		ptParams->field_04 &= 127;
@@ -1530,7 +1541,7 @@ void __fastcall MonsterOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptParams
 		MonUniqueRunModsAtHit(ptUnit);
 		break;
 	case 20:
-#line 1832
+#line 1835
 		D2ASSERT(ptParams);
 		if (ptParams->field_14)
 			D2CommonStatsUnitSetValue(ptUnit, 6, ptParams->field_14 << 8);
@@ -1546,7 +1557,7 @@ void __fastcall MonsterOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptParams
 		UnitSndChangeMode(ptUnit, 13);
 		break;
 	case 18:
-#line 1860
+#line 1863
 		D2ASSERT(ptParams);
 		D2CommonPathUnitSetPeriodicRecalc(ptUnit, 0);
 		D2CommonStepSnapToSquare(hPath);
@@ -1555,7 +1566,7 @@ void __fastcall MonsterOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptParams
 		UnitSndChangeMode(ptUnit, 6);
 		break;
 	case 8:
-#line 1869
+#line 1872
 		D2ASSERT(ptParams);
 		D2CommonPathUnitSetPeriodicRecalc(ptUnit, 0);
 		ptUnit->dwHitClass = ptParams->field_10;
@@ -1736,7 +1747,7 @@ void __fastcall MonsterOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptParams
 			D2CommonUnitSetTarget(ptPlayer, 0);
 		if (nBase == 284 && ptUnit->dwMode == 14)
 		{
-			hSkill = D2CommonSkillsFindByKey(ptUnit, 216);
+			hSkill = D2CommonSkillsFindByKeyAnyItem(ptUnit, 216);
 			D2CommonUnitSetSkillThirdCached(ptUnit, hSkill);
 		}
 		else
@@ -1809,14 +1820,14 @@ void __fastcall MonsterOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptParams
 			MONSTER_STAND(ptUnit);
 		break;
 	case 22:
-#line 2191
+#line 2194
 		D2ASSERT(ptParams);
 		D2CommonPathUnitSetPeriodicRecalc(ptUnit, 0);
 		MONSTER_SKILL(ptUnit, ptParams);
 		SkillsOnModeStartAtUnit(ptUnit, ptParams);
 		break;
 	case 21:
-#line 2213
+#line 2216
 		D2ASSERT(ptParams);
 		D2CommonPathUnitSetPeriodicRecalc(ptUnit, 0);
 		D2CommonUnitSetTarget(ptUnit, 0);
@@ -1847,9 +1858,9 @@ void __fastcall MonsterOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptParams
 	}
 }
 
-#line 2248
+#line 2251
 
-#line 2280
+#line 2283
 #line 189
 DWORD __fastcall MonsterReturnArgument(DWORD dwArg1)
 {
@@ -1857,12 +1868,8 @@ DWORD __fastcall MonsterReturnArgument(DWORD dwArg1)
 }
 
 #line 205
-DWORD * __fastcall MonsterGetAiDoneFlag(CMONAI *ptAi)
-{
-	return &ptAi->field_04;
-}
 
-#line 2281
+#line 2284
 static void __fastcall MonsterOnFlyMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptParams)
 {
 	if (dwMode == 12)
@@ -1898,13 +1905,13 @@ static void __fastcall MonsterOnFlyMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS
 	}
 }
 
-#line 2243
+#line 2246
 UNIT * __fastcall MonsterGetLastKashya(void)
 {
 	return sghMonster96;
 }
 
-#line 2316
+#line 2319
 void __fastcall MonsterApplyPetRecord(UNIT *ptUnit, MONUNIQUE100B4080 *ptArg)
 {
 	HIREOFFER tOffer;
@@ -1925,7 +1932,7 @@ void __fastcall MonsterApplyPetRecord(UNIT *ptUnit, MONUNIQUE100B4080 *ptArg)
 	ptHireStats;
 	nAct = D2CommonMonsterKillsLogClassify(0, ptArg->wNameString);
 	nDifficulty = GameGetDifficulty();
-	if (!D2CommonMonsterKillsLogRollHireling(ptArg->dwSeed, nAct, nDifficulty, &tOffer))
+	if (!D2CommonMonsterKillsLogRollHireling(UnitGetPlayer(), ptArg->dwSeed, nAct, nDifficulty, &tOffer))
 		return;
 	nLevel = tOffer.nLevel;
 	ptHireStats = (HIRELINGTXT *)D2CommonMonsterTblsGetHireling(tOffer.nId, nLevel);
@@ -1939,22 +1946,22 @@ void __fastcall MonsterApplyPetRecord(UNIT *ptUnit, MONUNIQUE100B4080 *ptArg)
 		nSkill = ptHireStats->nSkill[i];
 		if (nSkill <= 0)
 			break;
-#line 2351
+#line 2354
 		D2ASSERT(ptHireStats->nSkill[i] < NUM_SKILLS);
-#line 2352
+#line 2355
 		D2ASSERT(ptHireStats->bSkillMode[i] < NUM_MONSTERMODES);
 		nSkillLevel = ptHireStats->skilllevel[i] + (ptHireStats->lvlperlvl[i] * nLevels >> 5);
 		if (nSkillLevel >= 32)
 			nSkillLevel = 32;
 		dwMode = ptHireStats->bSkillMode[i];
 		D2CommonSkillsSetSkillLevel(ptUnit, nSkill, nSkillLevel, 0);
-		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, nSkill), dwMode);
+		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKeyAnyItem(ptUnit, nSkill), dwMode);
 	}
 	ptMonData = CMonsterData(ptUnit);
 	if (ptArg->wNameString != 1057)
 		MonsterSetName(ptMonData, (const WORD *)D2LangStrGetStringByIndex(ptArg->wNameString));
 	else
-		MonsterSetName(ptMonData, (const WORD *)D2LangStrGetStringByIndex(10819));
+		MonsterSetName(ptMonData, (const WORD *)D2LangStrGetStringByIndex(10934));
 }
 
 BOOL __fastcall MonsterTestNotUniqueNorSuper(UNIT *ptUnit)

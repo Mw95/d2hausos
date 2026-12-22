@@ -120,6 +120,7 @@ static BOOL __fastcall BNetError(D2LAUNCHERRINFO *errInfo);
 BOOL __fastcall BNetConnect(void)
 {
 	D2LAUNCHERRINFO tPending;
+	BOOL fResult;
 
 	if (!gptComInt)
 		return FALSE;
@@ -147,9 +148,10 @@ BOOL __fastcall BNetConnect(void)
 		MainMenusCloseBox();
 		gptComInt->pfnDisconnect();
 		sgfConnecting = FALSE;
-		return FALSE;
+		fResult = FALSE;
+		goto Exit;
 	}
-	if (gptComInt->pfnGetProgress() != 101)
+	if (gptComInt->pfnGetProgress() != 102)
 	{
 		DWORD dwRestart;
 		BOOL fApplied;
@@ -161,7 +163,8 @@ BOOL __fastcall BNetConnect(void)
 			gptComInt->pfnDisconnect();
 			sgfConnecting = FALSE;
 			MainMenusOpen();
-			return FALSE;
+			fResult = FALSE;
+			goto Exit;
 		}
 		dwRestart = 0;
 		fApplied = gptComInt->pfnApplyPatch(&dwRestart);
@@ -178,13 +181,14 @@ BOOL __fastcall BNetConnect(void)
 			gptComInt->pfnDisconnect();
 			sgfConnecting = FALSE;
 			TerminateProcess(GetCurrentProcess(), 0);
-			return FALSE;
+			fResult = FALSE;
+			goto Exit;
 		}
 		if (!fApplied)
 		{
 			D2LAUNCHERRINFO tError;
 			sgfConnecting = FALSE;
-			tError.dwReason = 14;
+			tError.dwReason = 18;
 			tError.parm = NULL;
 			return BNetError(&tError);
 		}
@@ -194,7 +198,10 @@ BOOL __fastcall BNetConnect(void)
 	sgfConnecting = FALSE;
 	if (tPending.dwReason)
 		return BNetError(&tPending);
-	return gptComInt->pfnIsConnected() != 0;
+	fResult = gptComInt->pfnIsConnected() != 0;
+
+Exit:
+	return fResult;
 }
 
 BOOL __fastcall BNetLogin(INIT_PARAMS *ptParams, BOOL fNewAccount, BOOL fChangePassword)
@@ -231,28 +238,28 @@ BOOL __fastcall BNetLogin(INIT_PARAMS *ptParams, BOOL fNewAccount, BOOL fChangeP
 			switch (dwResult)
 			{
 			case 2:
-				dwReason = 16;
-				break;
-			case 3:
-				dwReason = 17;
-				break;
-			case 4:
-				dwReason = 18;
-				break;
-			case 5:
-				dwReason = 19;
-				break;
-			case 6:
 				dwReason = 20;
 				break;
-			case 7:
+			case 3:
 				dwReason = 21;
 				break;
-			case 8:
+			case 4:
 				dwReason = 22;
 				break;
+			case 5:
+				dwReason = 23;
+				break;
+			case 6:
+				dwReason = 24;
+				break;
+			case 7:
+				dwReason = 25;
+				break;
+			case 8:
+				dwReason = 26;
+				break;
 			default:
-				dwReason = 15;
+				dwReason = 19;
 				break;
 			}
 			{
@@ -279,7 +286,7 @@ BOOL __fastcall BNetLogin(INIT_PARAMS *ptParams, BOOL fNewAccount, BOOL fChangeP
 		if (dwResult != 1 && gptComInt->pfnIsConnected())
 		{
 			D2LAUNCHERRINFO tError;
-			tError.dwReason = 10;
+			tError.dwReason = 14;
 			tError.parm = NULL;
 			BNetError(&tError);
 			return FALSE;
@@ -288,6 +295,7 @@ BOOL __fastcall BNetLogin(INIT_PARAMS *ptParams, BOOL fNewAccount, BOOL fChangeP
 	if (gptComInt->pfnIsConnected() && !tPending.dwReason)
 	{
 		gptComInt->pfnLogin(BNET_ACCOUNT(ptParams), BNET_PASSWORD(ptParams));
+		memset(BNET_PASSWORD(ptParams), 0, 24);
 		D2WinLoop(BNetLoginLoop);
 		if (sgfConnectCancel || MainMenusWaitCancelled())
 		{
@@ -306,7 +314,7 @@ BOOL __fastcall BNetLogin(INIT_PARAMS *ptParams, BOOL fNewAccount, BOOL fChangeP
 		return TRUE;
 	{
 		D2LAUNCHERRINFO tError;
-		tError.dwReason = 14;
+		tError.dwReason = 18;
 		tError.parm = NULL;
 		BNetError(&tError);
 	}
@@ -356,133 +364,137 @@ static BOOL __fastcall BNetError(D2LAUNCHERRINFO *errInfo)
 		nKind = 1;
 		break;
 	case 3:
+	case 7:
 		nTitle = 5247;
-		nText = 5186;
+		nText = errInfo->dwReason == 3 ? 5186 : 10912;
 		nText2 = 5194;
 		nKind = 2;
 		break;
 	case 4:
+	case 8:
 		nTitle = 5247;
-		nText = 5199;
+		nText = errInfo->dwReason == 4 ? 5199 : 10913;
 		nKind = 1;
 		break;
 	case 5:
+	case 9:
 		nTitle = 5247;
 		nText = 5202;
 		nKind = 1;
 		break;
 	case 6:
+	case 10:
 	{
 
 		Unicode awszParm[512];
-#line 626
+#line 631
 		D2ASSERT(errInfo->parm != NULL);
 		Unicode::win2Unicode(awszParm, errInfo->parm, 512);
 		D2LangUnicodestrncpy(awszTitle, (const WORD *)D2LangStrGetStringByIndex(5247), 512);
-		D2LangUnicodestrncpy(awszText, (const WORD *)D2LangStrGetStringByIndex(5200), 512);
+		D2LangUnicodestrncpy(awszText, (const WORD *)D2LangStrGetStringByIndex(errInfo->dwReason == 6 ? 5200 : 10914), 512);
 		D2LangUnicodestrncpy(awszText2, (const WORD *)D2LangStrGetStringByIndex(5201), 512);
 		MainMenusParmBox((const WORD *)awszTitle, (const WORD *)awszText, (const WORD *)awszParm, (const WORD *)awszText2, MainMenusOpen);
 		return FALSE;
 	}
-	case 7:
+	case 11:
 		nTitle = 5247;
 		nText = 5356;
 		nKind = 1;
 		break;
-	case 8:
+	case 12:
 		nTitle = 5247;
 		nText = 5189;
 		nText2 = 5190;
 		nKind = 2;
 		break;
-	case 15:
+	case 19:
 		nTitle = 5249;
 		nText = 5231;
 		nKind = 1;
 		pfnAfter = MainMenusOpenNewAccount;
 		fLeave = FALSE;
 		break;
-	case 16:
+	case 20:
 		nTitle = 5249;
 		nText = 5232;
 		nKind = 1;
 		pfnAfter = MainMenusOpenNewAccount;
 		fLeave = FALSE;
 		break;
-	case 17:
+	case 21:
 		nTitle = 5249;
 		nText = 5233;
 		nKind = 1;
 		pfnAfter = MainMenusOpenNewAccount;
 		fLeave = FALSE;
 		break;
-	case 18:
+	case 22:
 		nTitle = 5249;
 		nText = 5239;
 		nKind = 1;
 		pfnAfter = MainMenusOpenNewAccount;
 		fLeave = FALSE;
 		break;
-	case 19:
+	case 23:
 		nTitle = 5249;
 		nText = 5234;
 		nKind = 1;
 		pfnAfter = MainMenusOpenNewAccount;
 		fLeave = FALSE;
 		break;
-	case 20:
+	case 24:
 		nTitle = 5249;
 		nText = 5235;
 		nKind = 1;
 		pfnAfter = MainMenusOpenNewAccount;
 		fLeave = FALSE;
 		break;
-	case 21:
+	case 25:
 		nTitle = 5249;
 		nText = 5236;
 		nKind = 1;
 		pfnAfter = MainMenusOpenNewAccount;
 		fLeave = FALSE;
 		break;
-	case 22:
+	case 26:
 		nTitle = 5249;
 		nText = 5237;
 		nKind = 1;
 		pfnAfter = MainMenusOpenNewAccount;
 		fLeave = FALSE;
 		break;
-	case 9:
+	case 13:
 		nTitle = 5244;
 		nText = 5208;
 		nKind = 1;
 		fLeave = FALSE;
 		pfnAfter = MainMenusOpenLogin;
 		break;
-	case 10:
+	case 14:
 		nTitle = 5244;
 		nText = 5207;
 		nKind = 1;
 		fLeave = FALSE;
 		pfnAfter = MainMenusOpenLogin;
 		break;
-	case 11:
+	case 15:
 		nTitle = 5244;
 		nText = 5209;
 		nKind = 1;
 		fLeave = FALSE;
 		pfnAfter = MainMenusOpenLogin;
 		break;
-	case 12:
+	case 16:
 		nTitle = 5248;
 		nText = 5349;
 		nKind = 1;
 		break;
-	case 13:
+	case 17:
 		nTitle = 5248;
 		nText = 5354;
 		nKind = 1;
 		break;
-	case 14:
+	case 18:
 		nTitle = 5248;
 		nText = 5347;
 		nKind = 1;

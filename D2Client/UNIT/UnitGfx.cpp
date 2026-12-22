@@ -8,7 +8,7 @@ void __fastcall UnitGfxDrawServerPosition(UNIT *ptUnit);
 void __fastcall UnitInitGFX(UNIT *ptUnit)
 {
 	ptUnit->uGfx.hGFX = GfxCreateUnitInfo();
-#line 21
+#line 22
 	D2ASSERT(ptUnit->uGfx.hGFX);
 	switch (ptUnit->eType)
 	{
@@ -23,7 +23,7 @@ void __fastcall UnitInitGFX(UNIT *ptUnit)
 	case UNIT_ITEM:
 		break;
 	default:
-#line 39
+#line 40
 		D2FATAL("[UnitInitGFX] Invalid unit type!\n");
 	}
 }
@@ -35,7 +35,7 @@ void __fastcall UnitGfxDrawServerPosition(UNIT *ptUnit)
 	int nX1;
 	int nY1;
 
-#line 82
+#line 83
 	D2ASSERT(ptUnit);
 	nX = ptUnit->dwServerX;
 	nY = ptUnit->dwServerY;

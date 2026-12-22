@@ -314,12 +314,12 @@ BOOL __stdcall EnvTickCycle(PTACT ptAct, int nAct)
 	int nOldIndex;
 
 	ptEnv = DungeonActGetEnv(ptAct);
+	if (!ptEnv)
+		return FALSE;
 	nOldValue = ptEnv->nCycleValue;
 	nOldIndex = ptEnv->nCycleIndex;
 	sEnvAdvanceAngle(ptEnv, nAct);
-	if (nOldValue != ptEnv->nCycleValue || nOldIndex != ptEnv->nCycleIndex)
-		return TRUE;
-	return FALSE;
+	return nOldValue != ptEnv->nCycleValue || nOldIndex != ptEnv->nCycleIndex;
 }
 
 void __stdcall EnvGetColor(PTACT ptAct, BYTE *pbRed, BYTE *pbGreen, BYTE *pbBlue)
@@ -327,24 +327,42 @@ void __stdcall EnvGetColor(PTACT ptAct, BYTE *pbRed, BYTE *pbGreen, BYTE *pbBlue
 	PTENV ptEnv;
 
 	ptEnv = DungeonActGetEnv(ptAct);
-	*pbRed = ptEnv->bRed;
-	*pbGreen = ptEnv->bGreen;
-	*pbBlue = ptEnv->bBlue;
+	if (ptEnv)
+	{
+		*pbRed = ptEnv->bRed;
+		*pbGreen = ptEnv->bGreen;
+		*pbBlue = ptEnv->bBlue;
+	}
 }
 
 int __stdcall EnvGetIntensity(PTACT ptAct)
 {
-	return DungeonActGetEnv(ptAct)->nIntensity;
+	PTENV ptEnv;
+
+	ptEnv = DungeonActGetEnv(ptAct);
+	if (!ptEnv)
+		return 0;
+	return ptEnv->nIntensity;
 }
 
 int __stdcall EnvGetCycleValue(PTACT ptAct)
 {
-	return DungeonActGetEnv(ptAct)->nCycleValue;
+	PTENV ptEnv;
+
+	ptEnv = DungeonActGetEnv(ptAct);
+	if (!ptEnv)
+		return 0;
+	return ptEnv->nCycleValue;
 }
 
 DWORD __stdcall EnvGetZeroField(PTACT ptAct)
 {
-	return DungeonActGetEnv(ptAct)->field_14;
+	PTENV ptEnv;
+
+	ptEnv = DungeonActGetEnv(ptAct);
+	if (!ptEnv)
+		return 0;
+	return ptEnv->field_14;
 }
 
 static void __fastcall EnvResetAngle(PTENV ptEnv)
@@ -394,11 +412,11 @@ void __stdcall EnvSetCycle(PTACT ptAct, struct DUNGEONROOM *ptRoom, int nIndex, 
 	int nAct;
 
 	ptEnv = DungeonActGetEnv(ptAct);
-#line 460
+#line 464
 	D2ASSERT(nIndex >= 0);
-#line 461
+#line 465
 	D2ASSERT(nIndex < NUM_CYCLES);
-#line 462
+#line 466
 	D2ASSERT(nAngle >= 0);
 	if (nAngle > 360 * ptEnv->nCycleTime)
 		nAngle = 0;

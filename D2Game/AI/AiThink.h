@@ -33,7 +33,6 @@ UNIT *__fastcall AiThinkFindWeakestFellow(GAME *ptGame, UNIT *hUnit, UNIT *hCand
 void __fastcall AiThinkRatManHitAndBackOff(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms);
 void __fastcall AiThinkRatManBackOffInSight(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms);
 void __fastcall AiThinkRatManShaman(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms);
-UNIT *__fastcall AiThinkCountFellows(GAME *ptGame, UNIT *hUnit, UNIT *hCandidate, union AIFINDRECORD *ptFind);
 void __fastcall AiThinkWaterWatcherLimb(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms);
 void __fastcall AiThinkWaterWatcherHead(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms);
 void __fastcall AiThinkPatrolInit(GAME *ptGame, UNIT *hUnit, AIPARMS *ptParms);

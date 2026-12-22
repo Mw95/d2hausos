@@ -175,7 +175,7 @@ int __fastcall A3Q2OperateHeartChest(OBJOPERATE *pObjectParam  )
 			SUnitIterate(pObjectParam->ptGame, 0, pObjectParam->hPlayer, A3Q2CountHeart);
 			for (i = 0; i < pQuestRecord->nDropCount; i++)
 			{
-				if (ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 2, &nLevel, NULL, 91, TRUE))
+				if (ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 2, &nLevel, NULL, 103, TRUE))
 				{
 					pQuestRecord->bHeartDropped = 1;
 					pQuestRecord->nHeartCount++;
@@ -216,7 +216,7 @@ int __fastcall A3Q2OperateEyeChest(OBJOPERATE *pObjectParam  )
 			SUnitIterate(pObjectParam->ptGame, 0, pObjectParam->hPlayer, A3Q2CountEye);
 			for (i = 0; i < pQuestRecord->nDropCount; i++)
 			{
-				if (ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 2, &nLevel, NULL, 91, TRUE))
+				if (ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 2, &nLevel, NULL, 103, TRUE))
 				{
 					pQuestRecord->bEyeDropped = 1;
 					pQuestRecord->nEyeCount++;
@@ -257,7 +257,7 @@ int __fastcall A3Q2OperateBrainChest(OBJOPERATE *pObjectParam  )
 			SUnitIterate(pObjectParam->ptGame, 0, pObjectParam->hPlayer, A3Q2CountBrain);
 			for (i = 0; i < pQuestRecord->nDropCount; i++)
 			{
-				if (ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 2, &nLevel, NULL, 91, TRUE))
+				if (ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 2, &nLevel, NULL, 103, TRUE))
 				{
 					pQuestRecord->bBrainDropped = 1;
 					pQuestRecord->nBrainCount++;
@@ -976,7 +976,7 @@ void __fastcall A3Q3UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 	if (!MonsterUniqueIsSuperUnique(ptUnique) && !D2CommonMonsterRegionUnitIsBossRaw(0, (DWORD)pqParam->hEventUnit) && !MonsterUniqueIsChampion(ptUnique) && !MonsterUniqueIsCounted(ptUnique))
 		return;
 	pqParam->hEventUnit->dwDropItemCode = A3Q3_CODE_ITEM;
-	if (ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 91, FALSE))
+	if (ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 103, FALSE))
 	{
 		pQuestRecord->bItemDropped = 1;
 		SUnitIterate(pQuest->ptGame, 0, NULL, A3Q3FlagPlayer);

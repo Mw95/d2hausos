@@ -663,13 +663,13 @@ extern "C"
 	DWORD __stdcall D2CommonOrdinal10654(DWORD, DWORD);
 	DWORD __stdcall D2CommonOrdinal10655(DWORD);
 	DWORD __stdcall D2CommonOrdinal10656(DWORD, DWORD);
-	DWORD __stdcall D2CommonOrdinal10657(DWORD, DWORD);
+	WORD __stdcall D2CommonOrdinal10657(DWORD, DWORD);
 	DWORD __stdcall D2CommonOrdinal10658(DWORD, DWORD, DWORD);
-	DWORD __stdcall D2CommonOrdinal10659(DWORD, DWORD);
+	WORD __stdcall D2CommonOrdinal10659(DWORD, DWORD);
 	DWORD __stdcall D2CommonOrdinal10660(DWORD, DWORD, DWORD);
-	DWORD __stdcall D2CommonOrdinal10661(DWORD);
+	WORD __stdcall D2CommonOrdinal10661(DWORD);
 	DWORD __stdcall D2CommonOrdinal10662(DWORD, DWORD);
-	DWORD __stdcall D2CommonOrdinal10663(DWORD);
+	WORD __stdcall D2CommonOrdinal10663(DWORD);
 	DWORD __stdcall D2CommonOrdinal10664(DWORD, DWORD);
 	DWORD __stdcall D2CommonOrdinal10665(DWORD, DWORD, DWORD, DWORD);
 	DWORD __stdcall D2CommonOrdinal10666(DWORD, DWORD, DWORD);

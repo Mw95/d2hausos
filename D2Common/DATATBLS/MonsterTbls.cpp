@@ -6,7 +6,7 @@
 #include <stddef.h>
 #include "StormImports.h"
 extern "C" DWORD __fastcall FogOrdinal10227(void);
-
+typedef int MonTblPad00;
 extern "C" int __cdecl StormOrdinal578(char *, DWORD, const char *, ...);
 #define StormSStrPrintf StormOrdinal578
 
@@ -592,12 +592,12 @@ void __fastcall MonsterTblsGrowTreasureClass(PTTREASURECLASSREC ptTC, int nNodes
 	ptTC->nNumEntries = nNodes;
 }
 
-PTTREASURECLASSNODE __fastcall MonsterTblsAddTreasureClassNode(PTTREASURECLASSREC ptTC)
+static PTTREASURECLASSNODE __fastcall MonsterTblsAddTreasureClassNode(PTTREASURECLASSREC ptTC)
 {
 	int nNode;
 
 	nNode = ptTC->nNumEntries;
-	MonsterTblsGrowTreasureClass(ptTC, ptTC->nNumEntries + 1);
+	MonsterTblsGrowTreasureClass(ptTC, nNode + 1);
 	ptTC->ptEntries[nNode].nClassicProb = ptTC->nClassicTotal;
 	ptTC->ptEntries[nNode].nProb = ptTC->nTotal;
 	return &ptTC->ptEntries[nNode];
@@ -666,11 +666,11 @@ int __stdcall MonsterTblsGetTreasureClassName(int nIndex, char *pszName)
 
 PTTREASURECLASSREC __stdcall MonsterTblsGetChestTreasureClass(int nDifficulty, int nAct, int nIndex)
 {
-#line 1366
+#line 1357
 	D2ASSERT(nDifficulty >= 0 && nDifficulty < NUM_DIFFICULTY_LEVELS);
-#line 1367
+#line 1358
 	D2ASSERT(nAct >= 0 && nAct < NUM_ACTS);
-#line 1368
+#line 1359
 	D2ASSERT(nIndex >= 0 && nIndex < OBJECT_TREASURE_LEVEL_MAX);
 	return sgtDataTables.aptChestTreasureClass[nDifficulty][nAct][nIndex];
 }
@@ -698,79 +698,48 @@ static void __fastcall MonsterTblsAddItemTreasureClasses(void)
 
 	pnItems = (int *)ItemTblsGetItemStatsDesc();
 	MonsterTblsAddTreasureClass("");
-	for (nType = 0; nType < 91; nType++)
+	for (nType = 0; nType < 103; nType++)
 	{
 		ptType = ItemTblsGetItemType(nType);
-		if (ptType == NULL)
+		if (!ptType)
 			break;
-		if (ptType->treasureclass == 0)
+		if (!ptType->treasureclass)
 			continue;
 		for (nLevel = 3; nLevel <= 90; nLevel += 3)
 		{
-			if (FogExcelIndexGetCodeFromIndex(sgtDataTables.ptItemTypesIndex, nType, szCode) == FALSE)
+			if (!FogExcelIndexGetCodeFromIndex(sgtDataTables.ptItemTypesIndex, nType, szCode))
 				continue;
 			StormSStrPrintf(szName, sizeof(szName), "%s%d", szCode, nLevel);
 			ptTC = MonsterTblsAddTreasureClass(szName);
-			if (ptTC == NULL)
+			if (!ptTC)
 				continue;
 			ptTC->nPicks = 1;
 			for (i = 0; i < *pnItems; i++)
 			{
 				ptItem = ItemTblsGetItemStats(i);
-				if (ptItem == NULL)
+				if (!ptItem)
 					continue;
-				if (ptItem->quest != 0)
+				if (ptItem->quest)
 					continue;
-				if (ptItem->spawnable == 0)
+				if (!ptItem->spawnable)
 					continue;
-				if (ITEMSIsAByIndex(i, nType) == FALSE)
+				if (!ITEMSIsAByIndex(i, nType))
 					continue;
-				if (nType != 38 && ITEMSIsAByIndex(i, 38) != FALSE)
+				if (nType != 38 && ITEMSIsAByIndex(i, 38))
 					continue;
 				if (ptItem->level <= nLevel - 3)
 					continue;
 				if (ptItem->level > nLevel)
 					continue;
 				ptItemType = ItemTblsGetItemType(ptItem->type);
-				if (ptItemType == NULL)
+				if (!ptItemType)
 					continue;
 				nRarity = ptItemType->rarity;
 				nProb = max(nRarity, 1);
 				ptNode = MonsterTblsAddTreasureClassNode(ptTC);
 				ptNode->nIndex = i;
 				if (ptItem->version >= 100)
-					ptNode->bFlags = ptNode->bFlags | TCNODE_EXPANSION;
-				MonsterTblsSetTreasureClassProb(ptTC, ptNode, nProb, ptItem->version >= 100);
-			}
-			StormSStrPrintf(szName, sizeof(szName), "%s-%d", szCode, nLevel);
-			ptTC = MonsterTblsAddTreasureClass(szName);
-			if (ptTC == NULL)
-				continue;
-			ptTC->nPicks = 1;
-			for (i = 0; i < *pnItems; i++)
-			{
-				ptItem = ItemTblsGetItemStats(i);
-				if (ptItem == NULL)
-					continue;
-				if (ptItem->quest != 0)
-					continue;
-				if (ptItem->spawnable == 0)
-					continue;
-				if (ITEMSIsAByIndex(i, nType) == FALSE)
-					continue;
-				if (nType != 38 && ITEMSIsAByIndex(i, 38) != FALSE)
-					continue;
-				if (ptItem->level > nLevel)
-					continue;
-				ptItemType = ItemTblsGetItemType(ptItem->type);
-				if (ptItemType == NULL)
-					continue;
-				nRarity = ptItemType->rarity;
-				nProb = max(nRarity, 1);
-				ptNode = MonsterTblsAddTreasureClassNode(ptTC);
-				ptNode->nIndex = i;
-				if (ptItem->version >= 100)
-					ptNode->bFlags = ptNode->bFlags | TCNODE_EXPANSION;
+					ptNode->bFlags |= TCNODE_EXPANSION;
 				MonsterTblsSetTreasureClassProb(ptTC, ptNode, nProb, ptItem->version >= 100);
 			}
 		}
@@ -807,25 +776,29 @@ void __fastcall MonsterTblsLoadTreasureClass(HD2ARCHIVE hArchive)
 
 static WORD __fastcall MonsterTblsReadNumber(const char *psz)
 {
-	return (WORD)atoi(psz);
+	int nValue;
+
+	nValue = atoi(psz);
+	return (WORD)nValue;
 }
 
 static WORD __fastcall MonsterTblsNextNumber(char **ppszArgs)
 {
 	char *pszValue;
+	WORD nValue;
 
 	pszValue = *ppszArgs;
 	*ppszArgs = strchr(pszValue, ',');
 	if (*ppszArgs)
 		*(*ppszArgs)++ = 0;
-	return MonsterTblsReadNumber(pszValue);
+	nValue = MonsterTblsReadNumber(pszValue);
+	return nValue;
 }
 
-static void __fastcall MonsterTblsLoadTreasureClassRow(PTTREASURECLASSTXT ptTxt, int i)
+static void __fastcall MonsterTblsLoadTreasureClassItem(PTTREASURECLASSREC ptTC, PTTREASURECLASSTXT ptRow, PTTREASURECLASSTXT ptTxt, int i, int j)
 {
 	char szName[64];
 	char szCode[4];
-	PTTREASURECLASSREC ptTC;
 	PTTREASURECLASSNODE ptNode;
 	UNIQUEITEMMODSDATATBLDESC *ptUniques;
 	SETITEMMODSDATATBLDESC *ptSets;
@@ -836,156 +809,129 @@ static void __fastcall MonsterTblsLoadTreasureClassRow(PTTREASURECLASSTXT ptTxt,
 	char *psz;
 	BOOL bFound;
 	int nIndex;
-	int nProb;
 	int nItem;
-	int j;
 	int k;
 	int n;
+	int nProb;
 
-	ptTC = MonsterTblsAddTreasureClass(ptTxt[i].treasure_class);
-	if (ptTC == NULL)
-		return;
-	ptTC->nPicks = ptTxt[i].picks;
-	if (ptTC->nPicks == 0)
-		ptTC->nPicks = 1;
-	ptTC->nNoDrop = ptTxt[i].nodrop;
-	j = 0;
-	do
+	bFound = FALSE;
+	ptNode = NULL;
+	nProb = ptTxt[i].prob[j];
+	if (nProb > 0)
 	{
-		ptTC->awQuality[j] = (&ptTxt[i].magic)[j];
-		j++;
-	} while (j < 6);
-	for (j = 0; j < 10; j++)
-	{
-		if (!ptTxt[i].item[j][0])
-			break;
-		bFound = FALSE;
-		ptNode = NULL;
-		if (ptTxt[i].prob[j] > 0)
+		pszItem = ptRow->item[j];
+		if (*pszItem == '"')
+			pszItem++;
+		for (psz = pszItem; *psz; psz++)
 		{
-			nProb = ptTxt[i].prob[j];
-			pszItem = ptTxt[i].item[j];
-			if (*pszItem == '"')
-				pszItem++;
-			for (psz = pszItem; *psz; psz++)
-			{
-				if (*psz == '"')
-					*psz = 0;
-			}
-			pszArgs = strchr(pszItem, ',');
-			if (pszArgs)
-				*pszArgs++ = 0;
-			ptItem = NULL;
-			if (strlen(pszItem) <= 4)
-			{
-				szCode[0] = pszItem[0] ? pszItem[0] : ' ';
-				szCode[1] = pszItem[1] ? pszItem[1] : ' ';
-				szCode[2] = pszItem[2] ? pszItem[2] : ' ';
-				szCode[3] = pszItem[3] ? pszItem[3] : ' ';
-				ptItem = ItemTblsFindItemByCode(*(DWORD *)szCode, &nItem);
-			}
-			if (ptItem)
+			if (*psz == '"')
+				*psz = 0;
+		}
+		pszArgs = strchr(pszItem, ',');
+		if (pszArgs)
+			*pszArgs++ = 0;
+		ptItem = NULL;
+		if (strlen(pszItem) <= 4)
+		{
+			szCode[0] = pszItem[0] ? pszItem[0] : ' ';
+			szCode[1] = pszItem[1] ? pszItem[1] : ' ';
+			szCode[2] = pszItem[2] ? pszItem[2] : ' ';
+			szCode[3] = pszItem[3] ? pszItem[3] : ' ';
+			ptItem = ItemTblsFindItemByCode(*(DWORD *)szCode, &nItem);
+		}
+		if (ptItem)
+		{
+			ptNode = MonsterTblsAddTreasureClassNode(ptTC);
+			ptNode->nIndex = nItem;
+			if (ptItem->version >= 100)
+				ptNode->bFlags |= TCNODE_EXPANSION;
+			MonsterTblsSetTreasureClassProb(ptTC, ptNode, nProb, ptItem->version >= 100);
+		}
+		else
+		{
+			nIndex = FogExcelIndexGetIndexFromStr(sgtDataTables.ptTreasureClassIndex, pszItem, 0);
+			if (nIndex > 0)
 			{
 				ptNode = MonsterTblsAddTreasureClassNode(ptTC);
-				ptNode->nIndex = nItem;
-				if (ptItem->version >= 100)
-					ptNode->bFlags = ptNode->bFlags | TCNODE_EXPANSION;
-				MonsterTblsSetTreasureClassProb(ptTC, ptNode, nProb, ptItem->version >= 100);
+				ptNode->nIndex = nIndex;
+				ptNode->bFlags |= TCNODE_TREASURECLASS;
+				if (sgtDataTables.ptTreasureClasses[nIndex].nClassicTotal == 0)
+					ptNode->bFlags |= TCNODE_EXPANSION;
+				MonsterTblsSetTreasureClassProb(ptTC, ptNode, nProb, sgtDataTables.ptTreasureClasses[nIndex].nClassicTotal == 0);
 			}
 			else
 			{
-				nIndex = FogExcelIndexGetIndexFromStr(sgtDataTables.ptTreasureClassIndex, pszItem, 0);
-				if (nIndex > 0)
+				ptUniques = ItemTblsGetUniqueItemDesc();
+				for (k = 0; k < ptUniques->nSize; k++)
 				{
-					ptNode = MonsterTblsAddTreasureClassNode(ptTC);
-					ptNode->nIndex = nIndex;
-					ptNode->bFlags = ptNode->bFlags | TCNODE_TREASURECLASS;
-					if (sgtDataTables.ptTreasureClasses[nIndex].nClassicTotal == 0)
-						ptNode->bFlags = ptNode->bFlags | TCNODE_EXPANSION;
-					MonsterTblsSetTreasureClassProb(ptTC, ptNode, nProb, sgtDataTables.ptTreasureClasses[nIndex].nClassicTotal == 0);
-				}
-				else
-				{
-					ptUniques = ItemTblsGetUniqueItemDesc();
-					for (k = 0; k < ptUniques->nSize; k++)
+					if (!_strnicmp(ptUniques->ptItemMods[k].name, pszItem, 32))
 					{
-						if (!_strnicmp(ptUniques->ptItemMods[k].name, pszItem, 32))
+						ptNode = MonsterTblsAddTreasureClassNode(ptTC);
+						ItemTblsFindItemByCode(ptUniques->ptItemMods[k].code, &nItem);
+						ptNode->nIndex = nItem;
+						ptNode->wSpecial = (WORD)k;
+						ptNode->bFlags |= TCNODE_UNIQUE;
+						ptNode->bFlags |= TCNODE_EXPANSION;
+						MonsterTblsSetTreasureClassProb(ptTC, ptNode, nProb, TRUE);
+						bFound = TRUE;
+					}
+				}
+				if (!bFound)
+				{
+					ptSets = ItemTblsGetSetItemDesc();
+					for (k = 0; k < ptSets->nSize; k++)
+					{
+						for (n = 0; n < 6; n++)
 						{
-							ptNode = MonsterTblsAddTreasureClassNode(ptTC);
-							ItemTblsFindItemByCode(ptUniques->ptItemMods[k].code, &nItem);
-							ptNode->nIndex = nItem;
-							ptNode->wSpecial = (WORD)k;
-							ptNode->bFlags = ptNode->bFlags | TCNODE_UNIQUE | TCNODE_EXPANSION;
-							MonsterTblsSetTreasureClassProb(ptTC, ptNode, nProb, TRUE);
-							bFound = TRUE;
+							StormSStrCopy(szName, ptSets->ptItemMods[k].items[n].itemsuffix, sizeof(szName));
+							if (!_strnicmp(szName, pszItem, 32))
+							{
+								ptNode = MonsterTblsAddTreasureClassNode(ptTC);
+								ItemTblsFindItemByCode(ptSets->ptItemMods[k].items[n].item, &nItem);
+								ptNode->nIndex = nItem;
+								ptNode->wSpecial = (WORD)k;
+								ptNode->bFlags |= TCNODE_SET;
+								ptNode->bFlags |= TCNODE_EXPANSION;
+								MonsterTblsSetTreasureClassProb(ptTC, ptNode, nProb, TRUE);
+								bFound = TRUE;
+							}
 						}
 					}
 					if (!bFound)
-					{
-						ptSets = ItemTblsGetSetItemDesc();
-						for (k = 0; k < ptSets->nSize; k++)
-						{
-							for (n = 0; n < 6; n++)
-							{
-								StormSStrCopy(szName, ptSets->ptItemMods[k].items[n].itemsuffix, sizeof(szName));
-								if (!_strnicmp(szName, pszItem, 32))
-								{
-									ptNode = MonsterTblsAddTreasureClassNode(ptTC);
-									ItemTblsFindItemByCode(ptSets->ptItemMods[k].items[n].item, &nItem);
-									ptNode->nIndex = nItem;
-									ptNode->wSpecial = (WORD)k;
-									ptNode->bFlags = ptNode->bFlags | TCNODE_SET | TCNODE_EXPANSION;
-									MonsterTblsSetTreasureClassProb(ptTC, ptNode, nProb, TRUE);
-									bFound = TRUE;
-								}
-							}
-						}
-						if (!bFound)
-							continue;
-					}
+						return;
 				}
 			}
-			if (ptNode == NULL)
-				continue;
-			while (pszArgs)
-			{
-				pszArg = pszArgs;
-				pszArgs = strchr(pszArg, '=');
-				if (pszArgs)
-					*pszArgs++ = 0;
-				if (pszArgs == NULL)
-					break;
-				if (!strcmp(pszArg, "mul"))
-				{
-					ptNode->wSpecial = MonsterTblsNextNumber(&pszArgs);
-				}
-				else if (!strcmp(pszArg, "cu"))
-				{
-					ptNode->awQuality[3] = MonsterTblsNextNumber(&pszArgs);
-				}
-				else if (!strcmp(pszArg, "cs"))
-				{
-					ptNode->awQuality[2] = MonsterTblsNextNumber(&pszArgs);
-				}
-				else if (!strcmp(pszArg, "cr"))
-				{
-					ptNode->awQuality[1] = MonsterTblsNextNumber(&pszArgs);
-				}
-				else if (!strcmp(pszArg, "cm"))
-				{
-					ptNode->awQuality[0] = MonsterTblsNextNumber(&pszArgs);
-				}
-				else if (!strcmp(pszArg, "ce"))
-				{
-					ptNode->awQuality[4] = MonsterTblsNextNumber(&pszArgs);
-				}
-				else if (!strcmp(pszArg, "cg"))
-				{
-					ptNode->awQuality[5] = MonsterTblsNextNumber(&pszArgs);
-				}
-				else
-					break;
-			}
+		}
+		if (!ptNode)
+			return;
+		while (pszArgs)
+		{
+			pszArg = pszArgs;
+			pszArgs = strchr(pszArg, '=');
+			if (pszArgs)
+				*pszArgs++ = 0;
+			if (!pszArgs)
+				break;
+			if (!strcmp(pszArg, "mul"))
+				ptNode->wSpecial = MonsterTblsNextNumber(&pszArgs);
+			else if (!strcmp(pszArg, "cu"))
+				ptNode->awQuality[3] = MonsterTblsNextNumber(&pszArgs);
+			else if (!strcmp(pszArg, "cs"))
+				ptNode->awQuality[2] = MonsterTblsNextNumber(&pszArgs);
+			else if (!strcmp(pszArg, "cr"))
+				ptNode->awQuality[1] = MonsterTblsNextNumber(&pszArgs);
+			else if (!strcmp(pszArg, "cm"))
+				ptNode->awQuality[0] = MonsterTblsNextNumber(&pszArgs);
+			else if (!strcmp(pszArg, "ce"))
+				ptNode->awQuality[4] = MonsterTblsNextNumber(&pszArgs);
+			else if (!strcmp(pszArg, "cg"))
+				ptNode->awQuality[5] = MonsterTblsNextNumber(&pszArgs);
+			else if (!strcmp(pszArg, "ma"))
+				ptNode->wSpecial = MonsterTblsNextNumber(&pszArgs);
+			else if (!strcmp(pszArg, "mg"))
+				ptNode->wSpecial = MonsterTblsNextNumber(&pszArgs);
+			else
+				break;
 		}
 	}
 }
@@ -1026,13 +972,35 @@ static void __fastcall MonsterTblsLoadTreasureClassEx(HD2ARCHIVE hArchive)
 	PTTREASURECLASSTXT ptTxt;
 	int nRows;
 	int i;
+	PTTREASURECLASSTXT ptRow;
+	PTTREASURECLASSREC ptTC;
+	int j;
 
 	ptTxt = (PTTREASURECLASSTXT)DataTblsAllocAndTokenize(hArchive, "treasureclassex", tDesc, &nRows, sizeof(TREASURECLASSTXT));
 	for (i = 0; i < nRows; i++)
 	{
-		if (!ptTxt[i].treasure_class[0])
+		ptRow = &ptTxt[i];
+		if (!ptRow->treasure_class[0])
 			break;
-		MonsterTblsLoadTreasureClassRow(ptTxt, i);
+		ptTC = MonsterTblsAddTreasureClass(ptRow->treasure_class);
+		if (!ptTC)
+			continue;
+		ptTC->nPicks = ptRow->picks;
+		if (!ptTC->nPicks)
+			ptTC->nPicks = 1;
+		ptTC->nNoDrop = ptRow->nodrop;
+		j = 0;
+		do
+		{
+			ptTC->awQuality[j] = (&ptRow->magic)[j];
+			j++;
+		} while (j < 6);
+		for (j = 0; j < 10; j++)
+		{
+			if (!ptRow->item[j][0])
+				break;
+			MonsterTblsLoadTreasureClassItem(ptTC, ptRow, ptTxt, i, j);
+		}
 	}
 	DataTblsFreeBlock(ptTxt);
 }
@@ -1046,11 +1014,11 @@ void __fastcall MonsterTblsFreeTreasureClass(void)
 	{
 		if (sgtDataTables.ptTreasureClasses[i].ptEntries)
 		{
-#line 1318
+#line 1309
 			D2FREEPOOL(NULL, sgtDataTables.ptTreasureClasses[i].ptEntries);
 		}
 	}
-#line 1321
+#line 1312
 	D2FREEPOOL(NULL, sgtDataTables.ptTreasureClasses);
 	sgtDataTables.ptTreasureClasses = NULL;
 	sgtDataTables.nNumTreasureClasses = 0;
@@ -1058,14 +1026,14 @@ void __fastcall MonsterTblsFreeTreasureClass(void)
 
 void *__fastcall MonsterTblsGetTreasureClassDesc(void)
 {
-#line 1446
+#line 1437
 	FogErrorManagerWarn("should never call this function in expansion", D2_THIS_FILE, __LINE__);
 	return NULL;
 }
 
 void *__stdcall MonsterTblsGetTreasureClass(int nIndex)
 {
-#line 1458
+#line 1449
 	FogErrorManagerWarn("should never call this function in expansion", D2_THIS_FILE, __LINE__);
 	return NULL;
 }
@@ -1099,9 +1067,9 @@ PTMONITEMPERCENTTXT __stdcall MonsterTblsGetMonItemPercent(int nIndex)
 {
 	if (nIndex < sgtMonItemPercentDataTblDesc.nSize && nIndex != -1)
 	{
-#line 1517
+#line 1508
 		D2ASSERT(sgtMonItemPercentDataTblDesc.ptPercent);
-#line 1518
+#line 1509
 		D2ASSERT((sgtMonItemPercentDataTblDesc.ptPercent + nIndex));
 		return sgtMonItemPercentDataTblDesc.ptPercent + nIndex;
 	}
@@ -1122,6 +1090,9 @@ void __fastcall MonsterTblsLoadSuperUniques(HD2ARCHIVE hArchive)
 			{ "AutoPos", EXCEL_TYPE_DWORD, 0, offsetof(SUPERUNIQUESTXT, AutoPos), NULL },
 			{ "EClass", EXCEL_TYPE_DWORD, 0, offsetof(SUPERUNIQUESTXT, EClass), NULL },
 			{ "Stacks", EXCEL_TYPE_DWORD, 0, offsetof(SUPERUNIQUESTXT, Stacks), NULL },
+			{ "TC", EXCEL_TYPE_NAMETODWORD, 0, offsetof(SUPERUNIQUESTXT, TC[0]), &sgtDataTables.ptTreasureClassIndex },
+			{ "TC(N)", EXCEL_TYPE_NAMETODWORD, 0, offsetof(SUPERUNIQUESTXT, TC[1]), &sgtDataTables.ptTreasureClassIndex },
+			{ "TC(H)", EXCEL_TYPE_NAMETODWORD, 0, offsetof(SUPERUNIQUESTXT, TC[2]), &sgtDataTables.ptTreasureClassIndex },
 			{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
 	int nRows;
@@ -1150,14 +1121,14 @@ PTSUPERUNIQUESTXT __stdcall MonsterTblsGetSuperUnique(int nIndex)
 
 BOOL __stdcall MonsterTblsTestSecondIsSel(PTUNIT hMonster)
 {
-#line 1579
+#line 1573
 	D2ASSERT(UnitGetType (hMonster) == UNIT_MONSTER);
 	return MonsterTblsGetStats(hMonster->dwClassId)->IsSel2 != 0;
 }
 
 BOOL __stdcall MonsterTblsTestNeverSel(PTUNIT hMonster)
 {
-#line 1590
+#line 1584
 	D2ASSERT(UnitGetType (hMonster) == UNIT_MONSTER);
 	return MonsterTblsGetStats(hMonster->dwClassId)->NeverSel != 0;
 }
@@ -1249,9 +1220,9 @@ void __fastcall MonsterTblsLoadHirelings(HD2ARCHIVE hArchive)
 		sgtDataTables.ptHirelingStats[i].wNameLast = D2LangStrGetStringIndexByKey(sgtDataTables.ptHirelingStats[i].namelast, &pString);
 		if (fExpansion)
 		{
-#line 1692
+#line 1686
 			D2ASSERT(sgtDataTables.ptHirelingStats[i].wNameFirst > 0);
-#line 1693
+#line 1687
 			D2ASSERT(sgtDataTables.ptHirelingStats[i].wNameLast > sgtDataTables.ptHirelingStats[i].wNameFirst);
 		}
 	}

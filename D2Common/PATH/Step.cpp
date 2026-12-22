@@ -65,7 +65,7 @@ static __inline void StepClearSteps(PTPATH ptPath)
 	ptPath->dwFlags &= ~32;
 }
 
-extern void StepClearVelocity(PTPATH ptPath);   __inline void StepClearVelocity(PTPATH ptPath)
+static __inline void StepClearVelocity(PTPATH ptPath)
 {
 	ptPath->dwVelocityX = sgctZeroStepVector.dwX;
 	ptPath->dwVelocityY = sgctZeroStepVector.dwY;

@@ -72,7 +72,7 @@ void __fastcall LogManagerStop(void)
 	sgtQueueLock.Leave(TRUE);
 }
 
-static __inline void LogManagerCreateLogDir(char *pszDir)
+extern __inline void LogManagerCreateLogDir(char *pszDir)
 {
 	pszDir[0] = 0;
 	if (ErrorManagerGetModuleDir(pszDir, MAX_PATH))
@@ -594,7 +594,7 @@ void __fastcall CleanBackupFile(const FILETIME *ptNow, const char *pszPath)
 	tTime.wMonth = nMonth;
 	tTime.wDay = nDay;
 	SystemTimeToFileTime(&tTime, &tFile);
-	if (ptNow->dwHighDateTime >= tFile.dwHighDateTime && ptNow->dwHighDateTime - tFile.dwHighDateTime >= 1006)
+	if (ptNow->dwHighDateTime >= tFile.dwHighDateTime && ptNow->dwHighDateTime - tFile.dwHighDateTime >= 1207)
 	{
 		ErrorManagerLogTo("", "CleanBackupFile: deleting %s", pszPath);
 		DeleteFileA(pszPath);

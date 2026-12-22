@@ -32,10 +32,6 @@ void __fastcall ClientDisplayTogglePerspective(void)
 }
 
 #line 214
-void __fastcall ClientLagDebugToggle(void)
-{
-	sgf1011ede4 = !sgf1011ede4;
-}
 
 #line 250
 
@@ -102,6 +98,12 @@ DWORD __fastcall ClientDisplayGetExtra(void)
 BOOL __fastcall ClientDisplayIs3D(void)
 {
 	return sgnDisplayType >= 4;
+}
+
+#line 214
+void __fastcall ClientLagDebugToggle(void)
+{
+	sgf1011ede4 = !sgf1011ede4;
 }
 
 #line 94
@@ -193,7 +195,7 @@ void __fastcall ClientStatsUpdateAndDraw(void)
 	if (nUses > 0)
 	{
 		sprintf(szText, "Tile Cache: (%.2fK) %3.2f%%, Misses: %d, %d percent utilized\n", (double)(dwSize * 0.0009765625f), (double)(nAllocs * 100.0f / nUses), nAllocs, dwPercent);
-		D2gfxScaleDrawText(10, 30, szText);
+		D2gfxScaleDrawText(10, 48, szText);
 	}
 	ptCounters = (GFXCOUNTERS *)D2GfxGetMemoryBudget();
 	if (!ptCounters)

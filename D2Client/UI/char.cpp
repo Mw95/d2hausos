@@ -186,7 +186,7 @@ static inline void UICharDrawBeHitHint(int nCursorX, int nCursorY, int nBeHit)
 	if (nCursorX >= CHAR_X(173) && nCursorX <= CHAR_X(311) && nCursorY >= CHAR_Y(194) && nCursorY <= CHAR_Y(213))
 	{
 		ptPlayer = UnitGetPlayer();
-		nBlock = D2CommonUnitCalcBlockChance(ptPlayer);
+		nBlock = D2CommonUnitCalcBlockChance(ptPlayer, GameIsExpansion());
 		ptStats = (MONSTATS *)D2CommonMonsterTblsGetStats(SelectGetLiveMonsterClass());
 #line 272
 		D2ASSERT(ptStats);
@@ -207,16 +207,18 @@ static inline int UICharCalcChanceToBeHit(void)
 	int nToHit;
 	int nDifficultyLevel;
 	int nMonsterLevel;
+	int nClass;
 
 	ptUnit = UnitGetPlayer();
 	nBeHit = 100;
 	nDefence = D2CommonUnitCalcArmorClassWithBonus(ptUnit);
 	nDefence += D2CommonStatsUnitGetValue(ptUnit, 33);
 	nDifficultyLevel = GameGetDifficulty();
-#line 373
+#line 390
 	D2ASSERT(nDifficultyLevel < NUM_DIFFICULTY_LEVELS);
-	ptStats = (MONSTATS *)D2CommonMonsterTblsGetStats(SelectGetLiveMonsterClass());
-#line 378
+	nClass = SelectGetLiveMonsterClass();
+	ptStats = (MONSTATS *)D2CommonMonsterTblsGetStats(nClass);
+#line 395
 	D2ASSERT(ptStats);
 	nToHit = ptStats->A1ToHit[nDifficultyLevel];
 	if (!nToHit)
@@ -224,6 +226,8 @@ static inline int UICharCalcChanceToBeHit(void)
 	if (!nToHit)
 		nToHit = ptStats->S1ToHit[nDifficultyLevel];
 	nToHit *= 4;
+	if (ptStats->bAlign != 1 && !GameIsExpansion() && GameGetDifficulty())
+		nToHit = nToHit * 10 / 15;
 	if (nDefence < 0)
 	{
 		nToHit -= nDefence;
@@ -241,12 +245,12 @@ static inline int UICharCalcChanceToBeHit(void)
 	return nBeHit;
 }
 
-#line 480
+#line 497
 void __fastcall UICharShutdown(void)
 {
 }
 
-#line 402
+#line 407
 void __fastcall UICharDraw(void)
 {
 	D2CELCONTEXT tCelContext;
@@ -281,7 +285,7 @@ void __fastcall UICharDraw(void)
 	DWORD dwFont;
 	int i;
 
-#line 318
+#line 323
 	ptPlayer = UnitGetPlayer();
 	for (i = 0; i < 18; i++)
 		((DWORD *)&tCelContext)[i] = 0;
@@ -557,9 +561,9 @@ static inline int UICharClassToHit(UNIT *ptPlayer, int nToHit)
 	return nToHit;
 }
 
-#line 480
+#line 485
 
-#line 301
+#line 306
 static int __fastcall UICharCalcChanceToHit(int nToHit)
 {
 	UNIT *ptPlayer;
@@ -575,13 +579,15 @@ static int __fastcall UICharCalcChanceToHit(int nToHit)
 	ptPlayer = UnitGetPlayer();
 	nChance = 100;
 	nDifficultyLevel = GameGetDifficulty();
-#line 318
+#line 323
 	D2ASSERT(nDifficultyLevel < NUM_DIFFICULTY_LEVELS);
 	nClass = SelectGetMonsterClass();
 	ptStats = (MONSTATS *)D2CommonMonsterTblsGetStats(nClass);
-#line 323
+#line 328
 	D2ASSERT(ptStats);
 	nDefence = ptStats->AC[nDifficultyLevel];
+	if (ptStats->bAlign != 1 && !GameIsExpansion() && GameGetDifficulty())
+		nDefence = nDefence * 10 / 12;
 	nToHit = UICharClassToHit(ptPlayer, nToHit);
 	if (nDefence < 0)
 	{
@@ -668,9 +674,9 @@ void __stdcall UICharOnLButtonDown(_PARAMS *ptMsg)
 	StormSMsgBreakHandlerChain(ptMsg);
 }
 
-#line 480
+#line 497
 
-#line 412
+#line 429
 void __stdcall UICharOnLButtonUp(_PARAMS *ptMsg)
 {
 	UNIT *ptPlayer;

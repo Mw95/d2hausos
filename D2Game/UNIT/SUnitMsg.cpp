@@ -144,6 +144,7 @@ void __fastcall SUnitMsgSendUnit(GAME *ptGame  , UNIT *hUnit , CLIENT *ptClient 
 			else
 				bLife = 128;
 			SCmdSendMonsterShort(ptClient, hUnit->dwId, (WORD)hUnit->dwClassId, (WORD)tPos.dwX, (WORD)tPos.dwY, bLife, (BYTE)eMode);
+			D2CommonStatsUnitSetValue(hUnit, 328, (WORD)(tPos.dwX + tPos.dwY));
 			if (hUnit->dwClassId == MONSTER_210)
 				SCmdSendUnitWord98(ptClient, hUnit->dwId, AiGetField3C(hUnit));
 		}
@@ -165,7 +166,7 @@ void __fastcall SUnitMsgSendUnit(GAME *ptGame  , UNIT *hUnit , CLIENT *ptClient 
 		{
 			pInventory = hUnit->ptInventory;
 			hPlayer = SUnitFind(ptGame, UNIT_PLAYER, D2CommonINVENTORYGetOwnerId(pInventory));
-#line 155
+#line 157
 			D2ASSERT(hPlayer);
 			SCmdSendCorpseOwner(ptClient, hPlayer, hUnit, (hUnit->dwFlags >> 12) & 1);
 		}
@@ -223,13 +224,13 @@ void __fastcall SUnitMsgSendStates(UNIT *hUnit  , CLIENT *ptClient , BOOL bAll)
 			{
 			case STATE_13:
 				if (hUnit->eType == UNIT_MONSTER)
-					dwValue = D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKey(hUnit, SKILL_BB, -1), 1);
+					dwValue = D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKeyAnyItem(hUnit, SKILL_BB), 1);
 				else
-					dwValue = D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKey(hUnit, SKILL_2E, -1), 1);
+					dwValue = D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKeyAnyItem(hUnit, SKILL_2E), 1);
 				bSent = TRUE;
 				break;
 			case STATE_22:
-				dwValue = D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKey(hUnit, SKILL_AD, -1), 1);
+				dwValue = D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKeyAnyItem(hUnit, SKILL_AD), 1);
 				bSent = TRUE;
 				break;
 			case STATE_99:
@@ -238,7 +239,7 @@ void __fastcall SUnitMsgSendStates(UNIT *hUnit  , CLIENT *ptClient , BOOL bAll)
 				break;
 			case STATE_1F:
 				bSent = TRUE;
-				dwValue = D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKey(hUnit, SKILL_116, -1), 1);
+				dwValue = D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKeyAnyItem(hUnit, SKILL_116), 1);
 				break;
 			default:
 				if (hList)
@@ -272,7 +273,7 @@ void __fastcall SUnitMsgSendStates(UNIT *hUnit  , CLIENT *ptClient , BOOL bAll)
 				}
 				break;
 			case STATE_47:
-				dwValue = D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKey(hUnit, SKILL_77, -1), 1);
+				dwValue = D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKeyAnyItem(hUnit, SKILL_77), 1);
 				if (hList)
 					dwValue2 = D2CommonStatsListGetValueA(hList, 122);
 				bSent = TRUE;
@@ -293,33 +294,33 @@ void __fastcall SUnitMsgSendStates(UNIT *hUnit  , CLIENT *ptClient , BOOL bAll)
 			}
 			case STATE_8B:
 				bSent = TRUE;
-				dwValue = D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKey(hUnit, SKILL_DF, -1), 0) + (D2CommonSkillsGetBonusByKey(hUnit, SKILL_DF) << 16);
+				dwValue = D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKeyAnyItem(hUnit, SKILL_DF), 0) + (D2CommonSkillsGetBonusByKey(hUnit, SKILL_DF) << 16);
 				dwValue2 = 0;
-				if (D2CommonSkillsFindByKey(hUnit, SKILL_E0, -1))
+				if (D2CommonSkillsFindByKeyAnyItem(hUnit, SKILL_E0))
 				{
-					dwValue2 = D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKey(hUnit, SKILL_E0, -1), 0);
+					dwValue2 = D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKeyAnyItem(hUnit, SKILL_E0), 0);
 					dwValue2 += D2CommonSkillsGetBonusByKey(hUnit, SKILL_E0) << 16;
 				}
 				break;
 			case STATE_8C:
 				bSent = TRUE;
-				dwValue = D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKey(hUnit, SKILL_E4, -1), 0) + (D2CommonSkillsGetBonusByKey(hUnit, SKILL_E4) << 16);
+				dwValue = D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKeyAnyItem(hUnit, SKILL_E4), 0) + (D2CommonSkillsGetBonusByKey(hUnit, SKILL_E4) << 16);
 				dwValue2 = 0;
-				if (D2CommonSkillsFindByKey(hUnit, SKILL_E0, -1))
+				if (D2CommonSkillsFindByKeyAnyItem(hUnit, SKILL_E0))
 				{
-					dwValue2 = D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKey(hUnit, SKILL_E0, -1), 0);
+					dwValue2 = D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKeyAnyItem(hUnit, SKILL_E0), 0);
 					dwValue2 += D2CommonSkillsGetBonusByKey(hUnit, SKILL_E0) << 16;
 				}
 				break;
 			case STATE_78:
 				bSent = TRUE;
 				dwValue = D2CommonStatsListGetValueA(hList, 169);
-				dwValue2 = D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKey(hUnit, SKILL_E8, -1), 1);
+				dwValue2 = D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKeyAnyItem(hUnit, SKILL_E8), 1);
 				break;
 			case STATE_75:
 				bSent = TRUE;
 				dwValue = D2CommonStatsListGetValueA(hList, 169);
-				dwValue2 = D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKey(hUnit, SKILL_E9, -1), 1);
+				dwValue2 = D2CommonSkillsCalcNodeLevel(hUnit, D2CommonSkillsFindByKeyAnyItem(hUnit, SKILL_E9), 1);
 				break;
 			case STATE_7A:
 				dwValue = D2CommonStatsUnitGetValue(hUnit, 318);
@@ -372,7 +373,7 @@ void __fastcall SUnitMsgSendStates(UNIT *hUnit  , CLIENT *ptClient , BOOL bAll)
 			adwSent[nState / 32] |= 1 << (nState % 32);
 	}
 	pcdwStatesChanged = D2CommonStatsUnitGetChangedFlags(hUnit);
-#line 394
+#line 396
 	D2ASSERT(pcdwStatesChanged);
 	for (i = 0; i < (NUM_STATES + 31) / 32; i++)
 	{
@@ -394,7 +395,7 @@ void __fastcall SUnitMsgSendOverlay(UNIT *hUnit  , CLIENT *ptClient )
 	if (!hList)
 		return;
 	nOverlay = D2CommonStatsListGetValueB(hList, 178);
-#line 444
+#line 446
 	D2ASSERT(nOverlay >= 0 && nOverlay < NUM_OVERLAY_CLASSES);
 	SCmdSendOverlay(ptClient, (BYTE)hUnit->eType, hUnit->dwId, (WORD)nOverlay, 0);
 }
@@ -566,13 +567,14 @@ static void SUnitMsgQueue(UNIT *hUnit, struct UNITMSG *ptMsg)
 	if (hUnit->ptMsgLast)
 		hUnit->ptMsgLast->ptNext = ptMsg;
 	hUnit->ptMsgLast = ptMsg;
+	D2CommonUnitRoomAddToChangedList(hUnit);
 }
 
 void __fastcall SUnitMsgItemEffectOn(UNIT *hUnit, int nSkillId, int nLevel, DWORD dwTargetType, DWORD dwTargetId)
 {
 	struct UNITMSGTARGET *ptMsg;
 
-#line 551
+#line 555
 	ptMsg = (struct UNITMSGTARGET *)D2ALLOCPOOL(hUnit->dwMemPool, sizeof(struct UNITMSGTARGET));
 	ptMsg->tHead.bCmd = 153;
 	ptMsg->tHead.ptNext = NULL;
@@ -587,7 +589,7 @@ void __fastcall SUnitMsgItemEffectAt(UNIT *hUnit, int nSkillId, int nLevel, int 
 {
 	struct UNITMSGPOINT *ptMsg;
 
-#line 569
+#line 573
 	ptMsg = (struct UNITMSGPOINT *)D2ALLOCPOOL(hUnit->dwMemPool, sizeof(struct UNITMSGPOINT));
 	ptMsg->tHead.bCmd = 154;
 	ptMsg->tHead.ptNext = NULL;
@@ -602,9 +604,9 @@ void __fastcall SUnitMsgUnitStat(UNIT *hUnit, WORD wStat, DWORD dwValue)
 {
 	struct UNITMSGSTAT *ptMsg;
 
-#line 587
+#line 591
 	D2ASSERT(wStat < ((BYTE) - 1));
-#line 589
+#line 593
 	ptMsg = (struct UNITMSGSTAT *)D2ALLOCPOOL(hUnit->dwMemPool, sizeof(struct UNITMSGSTAT));
 	ptMsg->tHead.bCmd = 158;
 	ptMsg->tHead.ptNext = NULL;
@@ -618,7 +620,7 @@ void __fastcall SUnitMsgSkillEvent(UNIT *hUnit, UNIT *hTarget, WORD wArg1, WORD 
 {
 	struct UNITMSGEVENT *ptMsg;
 
-#line 629
+#line 633
 	ptMsg = (struct UNITMSGEVENT *)D2ALLOCPOOL(hUnit->dwMemPool, sizeof(struct UNITMSGEVENT));
 	memset(ptMsg, 0, sizeof(struct UNITMSGEVENT));
 	ptMsg->tHead.ptNext = NULL;
@@ -645,7 +647,7 @@ void __fastcall SUnitMsgSkillDone(UNIT *hUnit, int nSkillId)
 	struct UNITMSGSKILLDONE *ptMsg;
 
 	D2CommonStatsUnitSetActiveStateBit(hUnit, STATE_12, 0);
-#line 662
+#line 666
 	ptMsg = (struct UNITMSGSKILLDONE *)D2ALLOCPOOL(hUnit->dwMemPool, sizeof(struct UNITMSGSKILLDONE));
 	memset(ptMsg, 0, sizeof(struct UNITMSGSKILLDONE));
 	ptMsg->tHead.bCmd = 165;
@@ -660,7 +662,7 @@ void __fastcall SUnitMsgCmdA4(UNIT *hUnit, int nValue)
 {
 	struct UNITMSGWORD *ptMsg;
 
-#line 681
+#line 685
 	ptMsg = (struct UNITMSGWORD *)D2ALLOCPOOL(hUnit->dwMemPool, sizeof(struct UNITMSGWORD));
 	ptMsg->tHead.bCmd = 164;
 	ptMsg->tHead.ptNext = NULL;
@@ -672,7 +674,7 @@ void __fastcall SUnitMsgCurrentSkill(UNIT *hUnit, BOOL bLeft, WORD wSkillId, DWO
 {
 	struct UNITMSGSKILL *ptMsg;
 
-#line 697
+#line 701
 	ptMsg = (struct UNITMSGSKILL *)D2ALLOCPOOL(hUnit->dwMemPool, sizeof(struct UNITMSGSKILL));
 	ptMsg->tHead.bCmd = S2C_SKILL_TOGGLE;
 	ptMsg->tHead.ptNext = NULL;
@@ -730,7 +732,7 @@ void __fastcall SUnitMsgFreeQueue(UNIT *hUnit)
 		{
 			ptFree = ptMsg;
 			ptMsg = ptMsg->ptNext;
-#line 816
+#line 820
 			D2FREEPOOL(hUnit->dwMemPool, ptFree);
 		} while (ptMsg);
 		hUnit->ptMsgLast = ptMsg;

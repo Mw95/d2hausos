@@ -128,6 +128,12 @@ DWORD EditBoxImplementation::OnMouseMove(_PARAMS *ptMsg)
 	return 0;
 }
 
+#line 560
+int EditBoxImplementation::OnArrowDown(_PARAMS *ptMsg)
+{
+	return 0;
+}
+
 #line 151
 DWORD EditBoxImplementation::SetDigitsOnly(DWORD dwArg)
 {
@@ -268,6 +274,13 @@ int EditBoxImplementation::GetSelection(void)
 	return (DWORD)(nValue > (int)dwMaxValue ? 0 : nValue);
 }
 
+#line 555
+int EditBoxImplementation::OnArrowUp(_PARAMS *ptMsg)
+{
+	return 0;
+}
+
+#line 300
 DWORD EditBoxImplementation::GetText(DWORD dwArg)
 {
 	const WORD *pwszSrc = pwszText;
@@ -302,6 +315,12 @@ int EditBoxImplementation::OnMouseUp(_PARAMS *ptMsg)
 #line 622
 
 #line 627
+
+#line 637
+int EditBoxWrapper::OnArrowDown(_PARAMS *ptMsg)
+{
+	return ptInner->OnArrowDown(ptMsg);
+}
 
 #line 333
 DWORD EditBoxImplementation::OnChar(_PARAMS *ptMsg)
@@ -441,6 +460,12 @@ DWORD EditBoxImplementation::OnChar(_PARAMS *ptMsg)
 	return 1;
 }
 
+#line 647
+int EditBoxWrapper::OnArrowRight(_PARAMS *ptMsg)
+{
+	return ptInner->OnArrowRight(ptMsg);
+}
+
 #line 627
 void EditBoxWrapper::Draw(void)
 {
@@ -448,10 +473,6 @@ void EditBoxWrapper::Draw(void)
 }
 
 #line 565
-void EditBoxImplementation::SetKeyFilter(PFNEDITBOXKEY pfnFilter)
-{
-	pfnEditKey = pfnFilter;
-}
 
 #line 657
 
@@ -565,6 +586,12 @@ DWORD EditBoxWrapper::OnMouseWheel(_PARAMS *ptMsg)
 
 #line 647
 
+#line 565
+void EditBoxImplementation::SetKeyFilter(PFNEDITBOXKEY pfnFilter)
+{
+	pfnEditKey = pfnFilter;
+}
+
 #line 662
 DWORD EditBoxWrapper::Nothing(DWORD dwArg)
 {
@@ -572,10 +599,6 @@ DWORD EditBoxWrapper::Nothing(DWORD dwArg)
 }
 
 #line 647
-int EditBoxWrapper::OnArrowRight(_PARAMS *ptMsg)
-{
-	return ptInner->OnArrowRight(ptMsg);
-}
 
 #line 612
 int EditBoxWrapper::OnMouseDown(_PARAMS *ptMsg)
@@ -596,11 +619,8 @@ void EditBoxWrapper::SetKeyFilter(PFNEDITBOXKEY pfnFilter)
 }
 
 #line 637
-int EditBoxWrapper::OnArrowDown(_PARAMS *ptMsg)
-{
-	return ptInner->OnArrowDown(ptMsg);
-}
 
+#line 642
 int EditBoxWrapper::OnArrowUp(_PARAMS *ptMsg)
 {
 	return ptInner->OnArrowUp(ptMsg);
@@ -613,10 +633,6 @@ DWORD EditBoxWrapper::OnChar(_PARAMS *ptMsg)
 }
 
 #line 555
-int EditBoxImplementation::OnArrowUp(_PARAMS *ptMsg)
-{
-	return 0;
-}
 
 #line 667
 DWORD EditBoxWrapper::SetValue(DWORD dwArg)
@@ -630,10 +646,6 @@ DWORD EditBoxWrapper::SetText(DWORD dwArg)
 }
 
 #line 560
-int EditBoxImplementation::OnArrowDown(_PARAMS *ptMsg)
-{
-	return 0;
-}
 
 #line 677
 DWORD EditBoxWrapper::GetText(DWORD dwArg)

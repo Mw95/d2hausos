@@ -7,7 +7,7 @@
 #define SKILL_SORCERESS_FIRST		36
 
 BOOL __fastcall SkillsSorInfernoStartUnused(UNIT *ptUnit, int nSkillId, int nLevel);
-static void __fastcall SkillsSorOnStateListEnd(UNIT *ptUnit, DWORD dwState);
+void __fastcall ItemOnStatListCallback(UNIT *ptUnit, DWORD dwState);
 static BOOL __fastcall SkillsSorOnInfernoStart(UNIT *ptUnit, int nLevel);
 UNIT * __fastcall SkillsSorSpawnInfernoFlame(UNIT *ptUnit, int nSkillId, int nLevel, DWORD dwMissile, DWORD dwMissile2);
 void __fastcall SkillsSorSetFlameAnimRate(UNIT *ptMissile, int nRange);
@@ -80,7 +80,7 @@ BOOL __fastcall SkillsSorInfernoStartUnused(UNIT *ptUnit, int nSkillId, int nLev
 		if (!hList)
 			return FALSE;
 		D2CommonStatsUnitLinkList(ptUnit, hList);
-		D2CommonStatsSetListRemoveCallback(hList, SkillsSorOnStateListEnd);
+		D2CommonStatsSetListRemoveCallback(hList, ItemOnStatListCallback);
 		D2CommonStatsSetListState(hList, 12);
 		D2CommonStatsUnitSetActiveStateBit(ptUnit, 12, 1);
 		return TRUE;
@@ -103,7 +103,7 @@ static BOOL __fastcall SkillsSorOnInfernoStart(UNIT *ptUnit, int nLevel)
 		if (!hList)
 			return FALSE;
 		D2CommonStatsUnitLinkList(ptUnit, hList);
-		D2CommonStatsSetListRemoveCallback(hList, SkillsSorOnStateListEnd);
+		D2CommonStatsSetListRemoveCallback(hList, ItemOnStatListCallback);
 		D2CommonStatsSetListState(hList, 12);
 		D2CommonStatsUnitSetActiveStateBit(ptUnit, 12, 1);
 		return TRUE;
@@ -115,10 +115,6 @@ static BOOL __fastcall SkillsSorOnInfernoStart(UNIT *ptUnit, int nLevel)
 }
 
 #line 95
-static void __fastcall SkillsSorOnStateListEnd(UNIT *ptUnit, DWORD dwState)
-{
-	D2CommonStatsUnitSetActiveStateBit(ptUnit, dwState, 0);
-}
 
 #line 123
 void __fastcall SkillsSorSetFlameAnimRate(UNIT *ptMissile, int nRange)
@@ -238,7 +234,20 @@ void __fastcall SkillsSorOnChargedBoltUse(UNIT *ptUnit, int nLevel)
 }
 
 #line 243
+#line 237
+static BOOL __fastcall SkillsSorOnFrozenArmorStart(UNIT *ptUnit, int nLevel)
+{
+	SoundInstCreateOrReuse(2423, ptUnit, 8, 0, 0);
+	return TRUE;
+}
+
 static BOOL __fastcall SkillsSorOnShiverArmorStart(UNIT *ptUnit, int nLevel)
+{
+	SoundInstCreateOrReuse(2440, ptUnit, 8, 0, 0);
+	return TRUE;
+}
+
+static BOOL __fastcall SkillsSorOnChillingArmorStart(UNIT *ptUnit, int nLevel)
 {
 	SoundInstCreateOrReuse(2440, ptUnit, 8, 0, 0);
 	return TRUE;
@@ -263,11 +272,6 @@ static BOOL __fastcall SkillsSorOnHydraStart(UNIT *ptUnit, int nLevel)
 }
 
 #line 237
-static BOOL __fastcall SkillsSorOnFrozenArmorStart(UNIT *ptUnit, int nLevel)
-{
-	SoundInstCreateOrReuse(2423, ptUnit, 8, 0, 0);
-	return TRUE;
-}
 
 #line 272
 static BOOL __fastcall SkillsSorOnTelekinesisStart(UNIT *ptUnit, int nLevel)
@@ -354,11 +358,6 @@ void __fastcall SkillsSorOnChainLightningUse(UNIT *ptUnit, int nLevel)
 }
 
 #line 249
-static BOOL __fastcall SkillsSorOnChillingArmorStart(UNIT *ptUnit, int nLevel)
-{
-	SoundInstCreateOrReuse(2440, ptUnit, 8, 0, 0);
-	return TRUE;
-}
 
 #line 355
 void __fastcall SkillsSorOnMeteorUse(UNIT *ptUnit, int nLevel)

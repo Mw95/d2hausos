@@ -899,7 +899,7 @@ void __fastcall UICmdTblInit(void)
 			}
 		}
 	}
-	UICmdTblLoadDefaultKeysInline(FALSE);
+	UICmdTblLoadDefaultKeysInline(TRUE);
 	UICmdTblWriteKeyFile();
 	UICmdTblRegisterKeyHandlers(1, 0);
 }

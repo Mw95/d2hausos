@@ -149,7 +149,7 @@ typedef struct HIREOFFER HIREOFFER, *PTHIREOFFER;
 
 #define MAX_HIRE_ROWS 16
 
-BOOL __fastcall MonsterKillsLogRollHireling(DWORD dwSeed, int nAct, int nDifficulty, PTHIREOFFER ptOffer)
+BOOL __fastcall MonsterKillsLogRollHireling(HUNIT hPlayer, DWORD dwSeed, int nAct, int nDifficulty, PTHIREOFFER ptOffer)
 {
 	PTHIRELINGTXT aptRows[MAX_HIRE_ROWS];
 	D2SEED tSeed;
@@ -157,6 +157,7 @@ BOOL __fastcall MonsterKillsLogRollHireling(DWORD dwSeed, int nAct, int nDifficu
 	int nRows;
 	int nBonus;
 	int nLevel;
+	int nPlayerLevel;
 
 	SeedInit(&tSeed);
 	SeedSet(&tSeed, dwSeed);
@@ -168,23 +169,36 @@ BOOL __fastcall MonsterKillsLogRollHireling(DWORD dwSeed, int nAct, int nDifficu
 		return FALSE;
 	ptRow = aptRows[SeedRand(&tSeed, nRows)];
 	ptOffer->nId = ptRow->id;
+	nPlayerLevel = D2CommonStatsUnitGetValue(hPlayer, 12);
 	nBonus = SeedRand(&tSeed, 5);
+	nLevel = ptRow->level + nBonus;
+	if (nLevel >= nPlayerLevel)
+		nBonus += nPlayerLevel - nLevel;
 	nLevel = ptRow->level + nBonus;
 	ptOffer->nLevel = nLevel;
 	ptOffer->nLife = ptRow->hp + ptRow->hp_lvl * nBonus;
+	ptOffer->nLife = max(ptOffer->nLife, 40);
 	ptOffer->nStrength = ptRow->str + (ptRow->str_lvl * nBonus >> 3);
+	ptOffer->nStrength = max(ptOffer->nStrength, 10);
 	ptOffer->nDexterity = ptRow->dex + (ptRow->dex_lvl * nBonus >> 3);
-	ptOffer->nCost = ptRow->gold * (nBonus * 15 + 100);
-	ptOffer->nCost /= 100;
+	ptOffer->nDexterity = max(ptOffer->nDexterity, 10);
+	ptOffer->nCost = ptRow->gold * (nBonus * 15 + 100) / 100;
+	ptOffer->nCost = max(ptRow->gold, ptOffer->nCost);
 	ptOffer->nExperience = MonsterKillsLogCalcExperience(nLevel, ptRow->exp_lvl);
+	ptOffer->nExperience = max(ptOffer->nExperience, 0);
 	ptOffer->nDefense = ptRow->defense + ptRow->def_lvl * nBonus;
+	ptOffer->nDefense = max(ptOffer->nDefense, 0);
 	ptOffer->nDamageMin = ptRow->dmg_min + (ptRow->dmg_lvl * nBonus >> 3);
+	ptOffer->nDamageMin = max(ptOffer->nDamageMin, 0);
 	ptOffer->nDamageMax = ptRow->dmg_max + (ptRow->dmg_lvl * nBonus >> 3);
+	ptOffer->nDamageMax = max(ptOffer->nDamageMax, 1);
 	ptOffer->nShare = ptRow->share;
+	ptOffer->nShare = max(ptOffer->nShare, 0);
 	ptOffer->nResist = ptRow->resist;
+	ptOffer->nResist = max(ptOffer->nResist, 0);
 	ptOffer->nDescription = ptRow->hiredesc;
-	ptOffer->wFlags = 0;
 	ptOffer->fValid = TRUE;
+	ptOffer->wFlags = 0;
 	return TRUE;
 }
 
@@ -266,7 +280,7 @@ BOOL __fastcall MonsterKillsLogRollRecord(DWORD dwSeed, PTMONKILLSRECORD ptRecor
 	return TRUE;
 }
 
-static const WORD scawHireStrings[9] = { 0, 3371, 3372, 10888, 10886, 10887, 3377, 3376, 3375 };
+static const WORD scawHireStrings[9] = { 0, 3371, 3372, 11003, 11001, 11002, 3377, 3376, 3375 };
 
 WCHAR * __fastcall MonsterKillsLogGetString(int nIndex)
 {
@@ -290,7 +304,7 @@ int __fastcall MonsterKillsLogClassify(DWORD dwClassId, WORD wNameString)
 
 int __stdcall MonsterKillsLogCalcExperience(int nLevel, int nFactor)
 {
-	return (nLevel + 1) * nLevel * nFactor * 3;
+	return (nLevel + 1) * nLevel * nLevel * nFactor;
 }
 
 DWORD __stdcall MonsterKillsLogCalcReviveCost(HUNIT hUnit)

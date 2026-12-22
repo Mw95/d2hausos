@@ -2,7 +2,7 @@
 #include "../D2Common.h"
 #include "../D2CommonImports.h"
 #include "D2Macros.h"
-extern int gnPathWFSymPad0; extern int gnPathWFSymPad1; extern int gnPathWFSymPad2; extern int gnPathWFSymPad3; extern int gnPathWFSymPad4; extern int gnPathWFSymPad5; extern int gnPathWFSymPad6; extern int gnPathWFSymPad7; extern int gnPathWFSymPad8; extern int gnPathWFSymPad9; extern int gnPathWFSymPad10; extern int gnPathWFSymPad11; extern int gnPathWFSymPad12; extern int gnPathWFSymPad13; extern int gnPathWFSymPad14; extern int gnPathWFSymPad15; extern int gnPathWFSymPad16; extern int gnPathWFSymPad17; extern int gnPathWFSymPad18; extern int gnPathWFSymPad19; extern int gnPathWFSymPad20; extern int gnPathWFSymPad21; extern int gnPathWFSymPad22; extern int gnPathWFSymPad23;
+extern int gnPathWFSymPad0; extern int gnPathWFSymPad1; extern int gnPathWFSymPad2; extern int gnPathWFSymPad3; extern int gnPathWFSymPad4; extern int gnPathWFSymPad5; extern int gnPathWFSymPad6; extern int gnPathWFSymPad7; extern int gnPathWFSymPad8; extern int gnPathWFSymPad9; extern int gnPathWFSymPad10; extern int gnPathWFSymPad11; extern int gnPathWFSymPad12; extern int gnPathWFSymPad13; extern int gnPathWFSymPad14; extern int gnPathWFSymPad15; extern int gnPathWFSymPad16; extern int gnPathWFSymPad17; extern int gnPathWFSymPad18; extern int gnPathWFSymPad19; extern int gnPathWFSymPad20; extern int gnPathWFSymPad21; extern int gnPathWFSymPad22; extern int gnPathWFSymPad23; extern int gnPathWFSymPad24; extern int gnPathWFSymPad25; extern int gnPathWFSymPad26; extern int gnPathWFSymPad27;
 #define WF_MAX_STEPS	201
 
 struct PATHDIROFFSET
@@ -51,7 +51,7 @@ static __inline BOOL PathWFTestNext(PTWFPATH ptPath, struct TARGETCOORD tCur, GA
 	return D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, ptPath->tNext.wX, ptPath->tNext.wY, dwPattern, dwMask);
 }
 
-extern const int *PathWFBlockedTurns(PTWFPATH ptPath, int nHit);   __inline const int *PathWFBlockedTurns(PTWFPATH ptPath, int nHit)
+static __inline const int *PathWFBlockedTurns(PTWFPATH ptPath, int nHit)
 {
 	if (nHit > 0)
 		return ptPath->pnTurnBlocked;

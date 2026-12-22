@@ -78,6 +78,7 @@ struct A5Q3RECORD
 	BYTE bTownPathGiven;
 	BYTE bNpcBPathGiven;
 	BYTE unobserved_10e[2];
+	DWORD dwNpcBObjectId;
 };
 typedef struct A5Q3RECORD A5Q3RECORD;
 
@@ -115,9 +116,9 @@ static QUESTNPCTABLE sgtA5Q3Npcs[10] =
 
 static int sgnA5Q3NpcTable[7] = {-1, 0, 1, 2, 3, 4, 5};
 
-static DWORD sgdwA5Q3Amazon[5] = {540306785, 540372321, 540437857, 540568929, 543255905};
+static DWORD sgdwA5Q3Amazon[5] = {540110177, 540175713, 540241249, 540306785, 540372321};
 static DWORD sgdwA5Q3AmazonNightmare[5] = {540437857, 540503393, 540568929, 540634465, 543255905};
-static DWORD sgdwA5Q3AmazonHell[18] = {543318838, 543322934, 543320118, 543321142, 543318838, 540504886, 540503094, 544699190, 544697398, 544762934, 544763190, 544761910, 544764470, 543321441, 543386977, 543452513, 543518049, 543583585};
+static DWORD sgdwA5Q3AmazonHell[5] = {543321441, 543386977, 543452513, 543518049, 543583585};
 static DWORD sgdwA5Q3Barbarian[5] = {540107106, 540172642, 540238178, 540303714, 540369250};
 static DWORD sgdwA5Q3BarbarianNightmare[5] = {540434786, 540500322, 540565858, 540631394, 543252834};
 static DWORD sgdwA5Q3BarbarianHell[5] = {543318370, 543383906, 543449442, 543514978, 543580514};
@@ -127,9 +128,9 @@ static DWORD sgdwA5Q3NecromancerHell[5] = {543319406, 543384942, 543450478, 5435
 static DWORD sgdwA5Q3Paladin[5] = {540107120, 540172656, 540238192, 540303728, 540369264};
 static DWORD sgdwA5Q3PaladinNightmare[5] = {540434800, 540500336, 540565872, 540631408, 543252848};
 static DWORD sgdwA5Q3PaladinHell[5] = {543318384, 543383920, 543449456, 543514992, 543580528};
-static DWORD sgdwA5Q3Sorceress[7] = {540107375, 540172911, 540238447, 540303983, 540369519, 540435055, 540500591};
+static DWORD sgdwA5Q3Sorceress[5] = {540107375, 540172911, 540238447, 540303983, 540369519};
 static DWORD sgdwA5Q3SorceressNightmare[5] = {540435055, 540500591, 540566127, 540631663, 543253103};
-static DWORD sgdwA5Q3SorceressHell[6] = {543253103, 543318639, 543384175, 543449711, 543515247, 543580783};
+static DWORD sgdwA5Q3SorceressHell[5] = {543318639, 543384175, 543449711, 543515247, 543580783};
 static DWORD sgdwA5Q3Druid[5] = {540111460, 540176996, 540242532, 540308068, 540373604};
 static DWORD sgdwA5Q3DruidNightmare[5] = {540439140, 540504676, 540570212, 540635748, 543257188};
 static DWORD sgdwA5Q3DruidHell[5] = {543322724, 543388260, 543453796, 543519332, 543584868};
@@ -140,7 +141,7 @@ static DWORD sgdwA5Q3AssassinHell[7] = {544366903, 543323959, 543586359, 5444329
 static A5Q3REWARDS sgtA5Q3Rewards[7] =
 	{
 		{sgdwA5Q3Amazon, 5},
-		{sgdwA5Q3Sorceress, 7},
+		{sgdwA5Q3Sorceress, 5},
 		{sgdwA5Q3Necromancer, 5},
 		{sgdwA5Q3Paladin, 5},
 		{sgdwA5Q3Barbarian, 5},
@@ -161,8 +162,8 @@ static A5Q3REWARDS sgtA5Q3RewardsNightmare[7] =
 
 static A5Q3REWARDS sgtA5Q3RewardsHell[7] =
 	{
-		{sgdwA5Q3AmazonHell, 18},
-		{sgdwA5Q3SorceressHell, 6},
+		{sgdwA5Q3AmazonHell, 5},
+		{sgdwA5Q3SorceressHell, 5},
 		{sgdwA5Q3NecromancerHell, 5},
 		{sgdwA5Q3PaladinHell, 5},
 		{sgdwA5Q3BarbarianHell, 5},
@@ -230,6 +231,38 @@ void __fastcall A5Q3CreditPartyMember(GAME *ptGame, UNIT *hUnit, void *pArg)
 		return;
 	D2CommonQuestRecordSetBit(pRecord, 37, 13);
 	D2CommonQuestRecordSetBit(pRecord, 37, 1);
+}
+
+static __inline void A5Q3StopNpcB(QUEST *pQuest, UNIT *hNpc)
+{
+	MONMODECHANGE tModeChange;
+
+	if (MonsterAIHasThreats(((MONSTERDATA *)hNpc->uTypeData)->pptThreats))
+		MonsterAIClearThreats(pQuest->ptGame, hNpc, NULL);
+	D2CommonPathClearSteps(hNpc->ptPath);
+	EventRemoveByType(pQuest->ptGame, hNpc, 2);
+	D2CommonStatsUnitSetValue(hNpc, 6, 0);
+	MonsterModeInit(hNpc, 12, &tModeChange);
+	tModeChange.nX = 0;
+	tModeChange.nY = 0;
+	MonsterModeSet(pQuest->ptGame, &tModeChange, TRUE);
+	D2CommonUnitRoomAddToChangedList(hNpc);
+	hNpc->dwFlags0 |= 1;
+}
+
+void __fastcall A5Q3KillNpcB(GAME *ptGame, UNIT *hObject)
+{
+	QUEST *pQuest;
+	A5Q3RECORD *pQuestRecord;
+	UNIT *hNpc;
+
+	pQuest = QuestsFind(ptGame, 33);
+	if (!pQuest)
+		return;
+	pQuestRecord = (A5Q3RECORD *)pQuest->pQuestRecord;
+	hNpc = SUnitFind(pQuest->ptGame, 1, pQuestRecord->dwNpcBId);
+	if (hNpc)
+		A5Q3StopNpcB(pQuest, hNpc);
 }
 
 BYTE __fastcall A5Q3Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
@@ -318,7 +351,7 @@ void __fastcall A5Q3Init(QUEST *pQuest)
 	pQuest->ptNpcTables = sgtA5Q3Npcs;
 	pQuest->bCallbacksEnabled = 1;
 	pQuest->bState = 0;
-#line 1440
+#line 1463
 	pQuestRecord = (A5Q3RECORD *)D2ALLOCPOOL(pQuest->ptGame->pMemPool, sizeof(A5Q3RECORD));
 	pQuest->pQuestRecord = pQuestRecord;
 	pQuest->eFilter = 37;
@@ -379,7 +412,7 @@ BYTE __fastcall A5Q3Sequence(QUEST *pQuestInfo)
 	pNextQuest = QuestsFind(pQuestInfo->ptGame, (int)pQuestInfo->dwNextQuestId);
 	if (pNextQuest)
 	{
-#line 328
+#line 329
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)pQuestInfo->pSequence), "pQuestInfo->pSequence");
 		return pNextQuest->pSequence(pNextQuest);
 	}
@@ -406,7 +439,7 @@ void __fastcall A5Q3NpcMessage(QUEST *pQuest, QUESTPARAM *pqParam)
 		if (wMessage == 20116)
 		{
 			pQuestRecord->bNpcMessageDone = 1;
-#line 478
+#line 518
 			QuestsSetState(pQuest, 2, D2_THIS_FILE, __LINE__);
 			SUnitIterate(pQuest->ptGame, 0, NULL, A5Q3FlagPlayer);
 			QuestsTextMessage(pqParam->ptGame, pqParam->hPlayer, pqParam->hEventUnit);
@@ -420,7 +453,8 @@ void __fastcall A5Q3NpcMessage(QUEST *pQuest, QUESTPARAM *pqParam)
 				A5Q3CMD tCmd;
 
 				pQuestRecord->nIceItems++;
-				ptClient = SUnitGetClient(pqParam->hPlayer);
+#line 530
+				ptClient = SUnitGetClient(pqParam->hPlayer, D2_THIS_FILE, __LINE__);
 				tCmd.bCmd = 93;
 				tCmd.bQuest = 33;
 				tCmd.bStatusFlags = 1;
@@ -439,7 +473,8 @@ void __fastcall A5Q3NpcMessage(QUEST *pQuest, QUESTPARAM *pqParam)
 					A5Q3CMD tCmd;
 
 					D2CommonQuestRecordSetBit(pRecord, 37, 8);
-					ptClient = SUnitGetClient(pqParam->hPlayer);
+#line 552
+					ptClient = SUnitGetClient(pqParam->hPlayer, D2_THIS_FILE, __LINE__);
 					tCmd.bCmd = 93;
 					tCmd.bQuest = 33;
 					tCmd.bStatusFlags = 2;
@@ -509,8 +544,9 @@ void __fastcall A5Q3NpcMessage(QUEST *pQuest, QUESTPARAM *pqParam)
 				tCmd.bCmd = 93;
 				tCmd.bStatusFlags = 16;
 				tCmd.bQuest = 33;
-				tCmd.bSound = ((ITEMSTXT *)D2CommonItemTblsGetItemStats(hItem->dwClassId))->unobserved_028[0];
-				SCmdSendQuestStatus(SUnitGetClient(pqParam->hPlayer), &tCmd);
+				tCmd.bSound = ((ITEMSTXT *)D2CommonItemTblsGetItemStats(hItem->dwClassId))->sound;
+#line 870
+				SCmdSendQuestStatus(SUnitGetClient(pqParam->hPlayer, D2_THIS_FILE, __LINE__), &tCmd);
 				D2CommonQuestRecordSetBit(pRecord, 37, 9);
 				if (D2CommonStepTestGridBit(pRecord, 37, 8))
 				{
@@ -525,7 +561,7 @@ void __fastcall A5Q3NpcMessage(QUEST *pQuest, QUESTPARAM *pqParam)
 	{
 		if (pQuest->bState <= 3)
 		{
-#line 863
+#line 886
 			QuestsSetState(pQuest, 4, D2_THIS_FILE, __LINE__);
 			A5Q3RemoveNpcs(pQuest);
 		}
@@ -589,7 +625,8 @@ void __fastcall A5Q3ThreatDropped(UNIT *hUnit)
 	tCmd.bCmd = 93;
 	tCmd.bStatusFlags = 32;
 	tCmd.bQuest = 33;
-	SCmdSendQuestStatus(SUnitGetClient(hUnit), &tCmd);
+#line 284
+	SCmdSendQuestStatus(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), &tCmd);
 }
 
 void __fastcall A5Q3SpawnTownNpc(QUEST *pQuest, A5Q3RECORD *pQuestRecord)
@@ -641,6 +678,7 @@ void __fastcall A5Q3RemoveNpcs(QUEST *pQuest)
 {
 	A5Q3RECORD *pQuestRecord;
 	UNIT *hNpc;
+	UNIT *hObject;
 	MONMODECHANGE tModeChange;
 
 	pQuestRecord = (A5Q3RECORD *)pQuest->pQuestRecord;
@@ -670,8 +708,16 @@ void __fastcall A5Q3RemoveNpcs(QUEST *pQuest)
 				MonsterAIClearThreats(pQuest->ptGame, hNpc, NULL);
 			D2CommonPathClearSteps(hNpc->ptPath);
 			EventRemoveByType(pQuest->ptGame, hNpc, 2);
+			D2CommonStatsUnitSetValue(hNpc, 6, 0);
 			MonsterModeInit(hNpc, 12, &tModeChange);
+			tModeChange.nX = 0;
+			tModeChange.nY = 0;
 			MonsterModeSet(pQuest->ptGame, &tModeChange, TRUE);
+			D2CommonUnitRoomAddToChangedList(hNpc);
+			hNpc->dwFlags0 |= 1;
+			hObject = SUnitFind(pQuest->ptGame, 2, pQuestRecord->dwNpcBObjectId);
+			if (hObject)
+				EventAdd(pQuest->ptGame, hObject, 7, pQuest->ptGame->nFrame + 1);
 		}
 		else
 			SUnitInactiveRemoveClass(pQuest->ptGame, 1, A5Q3_NPCB, 4);
@@ -787,7 +833,7 @@ void __fastcall A5Q3ChangedLevel(QUEST *pQuest, QUESTPARAM *pqParam)
 			fChanged = FALSE;
 			if (pQuest->bState <= 2)
 			{
-#line 1063
+#line 1086
 				QuestsSetState(pQuest, 3, D2_THIS_FILE, __LINE__);
 				fChanged = TRUE;
 			}
@@ -814,7 +860,7 @@ void __fastcall A5Q3ChangedLevel(QUEST *pQuest, QUESTPARAM *pqParam)
 				return;
 			if (D2CommonStepTestGridBit(pRecord, pQuest->eFilter, 1) == 1)
 				return;
-#line 1092
+#line 1115
 			QuestsSetState(pQuest, 3, D2_THIS_FILE, __LINE__);
 			if (!pQuest->bStatus)
 			{
@@ -1051,6 +1097,7 @@ void __fastcall A5Q3ObjInitNpc(OBJINIT *ptInit)
 	if (!pQuest)
 		return;
 	pQuestRecord = (A5Q3RECORD *)pQuest->pQuestRecord;
+	pQuestRecord->dwNpcBObjectId = ptInit->hObject->dwId;
 	if (pQuestRecord->nNpcBState)
 		return;
 	if (pQuestRecord->bNpcBSpawned)
@@ -1266,7 +1313,7 @@ BOOL __fastcall A5Q3OperateFrozenNpc(OBJOPERATE *pObjectParam)
 		{
 			pQuestRecord->nIceItems--;
 			QuestsRemoveItem(pObjectParam->ptGame, pObjectParam->hPlayer, A5Q3_CODE_ICE);
-#line 1955
+#line 1980
 			QuestsSetState(pQuest, 5, D2_THIS_FILE, __LINE__);
 			pQuestRecord->nNpcState = 1;
 			D2CommonQuestRecordSetBit(pRecord, 37, 13);

@@ -79,7 +79,7 @@ static void __fastcall IDAstarTurn(PTIDASTARNODE ptNode, PTIDASTARCONTEXT ptCont
 
 static __inline int ABS(int nValue)	{ return nValue < 0 ? -nValue : nValue; }
 
-extern int IDAstarEstimate(struct TARGETCOORD tFrom, struct TARGETCOORD tTo);   __inline int IDAstarEstimate(struct TARGETCOORD tFrom, struct TARGETCOORD tTo)
+static __inline int IDAstarEstimate(struct TARGETCOORD tFrom, struct TARGETCOORD tTo)
 {
 	int nDX, nDY;
 

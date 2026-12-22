@@ -701,7 +701,7 @@ static struct
 			{ 2961, 1175 }, { 2985, 1180 }, { 2978, 1185 }, { 2977, 1190 }, { 2984, 1195 }, { 2980, 1200 }, { 2983, 1205 }, { 2986, 1210 },
 			{ 2979, 1215 }, { 2987, 1220 }, { 2988, 1225 }, { 2982, 1230 }, { 3001, 1236 }, { 2995, 1241 }, { 2996, 1246 }, { 2998, 1251 },
 			{ 2991, 1256 }, { 2993, 1261 }, { 3000, 1266 }, { 2997, 1271 }, { 2992, 1276 }, { 2999, 1281 }, { 2994, 1286 }, { 3002, 1291 },
-			{ 2951, 21893 }, { 2952, 21894 }, { 3004, 21986 }, { 3005, 22007 }, { 3006, 22021 }, { 3007, 22028 }, { 3008, 21993 }, { 3009, 22000 },
+			{ 2951, 10916 }, { 2952, 21894 }, { 3004, 21986 }, { 3005, 22007 }, { 3006, 22021 }, { 3007, 22028 }, { 3008, 21993 }, { 3009, 22000 },
 			{ 3010, 22014 }, { 3011, 22035 },
 		},
 		{
@@ -713,7 +713,7 @@ static struct
 			{ 3273, 1178 }, { 3297, 1183 }, { 3290, 1188 }, { 3289, 1193 }, { 3296, 1198 }, { 3292, 1203 }, { 3295, 1208 }, { 3298, 1213 },
 			{ 3291, 1218 }, { 3299, 1223 }, { 3300, 1228 }, { 3294, 1233 }, { 3313, 1239 }, { 3307, 1244 }, { 3308, 1249 }, { 3310, 1254 },
 			{ 3303, 1259 }, { 3305, 1264 }, { 3312, 1269 }, { 3309, 1274 }, { 3304, 1279 }, { 3311, 1284 }, { 3306, 1289 }, { 3314, 1294 },
-			{ 3263, 21893 }, { 3264, 21894 }, { 3316, 21982 }, { 3317, 22003 }, { 3318, 22017 }, { 3319, 22024 }, { 3320, 21989 }, { 3321, 21996 },
+			{ 3263, 10916 }, { 3264, 21894 }, { 3316, 21982 }, { 3317, 22003 }, { 3318, 22017 }, { 3319, 22024 }, { 3320, 21989 }, { 3321, 21996 },
 			{ 3322, 22010 }, { 3323, 22031 },
 		},
 		{
@@ -725,7 +725,7 @@ static struct
 			{ 3117, 1179 }, { 3141, 1184 }, { 3134, 1189 }, { 3133, 1194 }, { 3140, 1199 }, { 3136, 1204 }, { 3139, 1209 }, { 3142, 1214 },
 			{ 3135, 1219 }, { 3143, 1224 }, { 3144, 1229 }, { 3138, 1234 }, { 3157, 1240 }, { 3151, 1245 }, { 3152, 1250 }, { 3154, 1255 },
 			{ 3147, 1260 }, { 3149, 1265 }, { 3156, 1270 }, { 3153, 1275 }, { 3148, 1280 }, { 3155, 1285 }, { 3150, 1290 }, { 3158, 1295 },
-			{ 3107, 21893 }, { 3108, 21894 }, { 3160, 21984 }, { 3161, 22005 }, { 3162, 22019 }, { 3163, 22026 }, { 3164, 21991 }, { 3165, 21998 },
+			{ 3107, 10916 }, { 3108, 21894 }, { 3160, 21984 }, { 3161, 22005 }, { 3162, 22019 }, { 3163, 22026 }, { 3164, 21991 }, { 3165, 21998 },
 			{ 3166, 22012 }, { 3167, 22033 },
 		},
 		{
@@ -737,7 +737,7 @@ static struct
 			{ 3195, 1177 }, { 3219, 1182 }, { 3212, 1187 }, { 3211, 1192 }, { 3218, 1197 }, { 3214, 1202 }, { 3217, 1207 }, { 3220, 1212 },
 			{ 3213, 1217 }, { 3221, 1222 }, { 3222, 1227 }, { 3216, 1232 }, { 3235, 1238 }, { 3229, 1243 }, { 3230, 1248 }, { 3232, 1253 },
 			{ 3225, 1258 }, { 3227, 1263 }, { 3234, 1268 }, { 3231, 1273 }, { 3226, 1278 }, { 3233, 1283 }, { 3228, 1288 }, { 3236, 1293 },
-			{ 3185, 21893 }, { 3186, 21894 }, { 3238, 21985 }, { 3239, 22006 }, { 3240, 22020 }, { 3241, 22027 }, { 3242, 21992 }, { 3243, 21999 },
+			{ 3185, 10916 }, { 3186, 21894 }, { 3238, 21985 }, { 3239, 22006 }, { 3240, 22020 }, { 3241, 22027 }, { 3242, 21992 }, { 3243, 21999 },
 			{ 3244, 22013 }, { 3245, 22034 },
 		},
 		{
@@ -749,7 +749,7 @@ static struct
 			{ 3039, 1176 }, { 3063, 1181 }, { 3056, 1186 }, { 3055, 1191 }, { 3062, 1196 }, { 3058, 1201 }, { 3061, 1206 }, { 3064, 1211 },
 			{ 3057, 1216 }, { 3065, 1221 }, { 3066, 1226 }, { 3060, 1231 }, { 3079, 1237 }, { 3073, 1242 }, { 3074, 1247 }, { 3076, 1252 },
 			{ 3069, 1257 }, { 3071, 1262 }, { 3078, 1267 }, { 3075, 1272 }, { 3070, 1277 }, { 3077, 1282 }, { 3072, 1287 }, { 3080, 1292 },
-			{ 3029, 21893 }, { 3030, 21894 }, { 3082, 21983 }, { 3083, 22004 }, { 3084, 22018 }, { 3085, 22025 }, { 3086, 21990 }, { 3087, 21997 },
+			{ 3029, 10916 }, { 3030, 21894 }, { 3082, 21983 }, { 3083, 22004 }, { 3084, 22018 }, { 3085, 22025 }, { 3086, 21990 }, { 3087, 21997 },
 			{ 3088, 22011 }, { 3089, 22032 },
 		},
 		{
@@ -761,7 +761,7 @@ static struct
 			{ 3429, 21926 }, { 3453, 21928 }, { 3446, 21930 }, { 3445, 21932 }, { 3452, 21934 }, { 3448, 21936 }, { 3451, 21938 }, { 3454, 21940 },
 			{ 3447, 21942 }, { 3455, 21944 }, { 3456, 21946 }, { 3450, 21948 }, { 3469, 21950 }, { 3463, 21953 }, { 3464, 21955 }, { 3466, 21957 },
 			{ 3459, 21959 }, { 3461, 21961 }, { 3468, 21963 }, { 3465, 21965 }, { 3460, 21967 }, { 3467, 21969 }, { 3462, 21971 }, { 3470, 21974 },
-			{ 3419, 21893 }, { 3420, 21894 }, { 3472, 21988 }, { 3473, 22009 }, { 3474, 22023 }, { 3475, 22030 }, { 3476, 21995 }, { 3477, 22002 },
+			{ 3419, 10916 }, { 3420, 21894 }, { 3472, 21988 }, { 3473, 22009 }, { 3474, 22023 }, { 3475, 22030 }, { 3476, 21995 }, { 3477, 22002 },
 			{ 3478, 22016 }, { 3479, 22037 },
 		},
 		{
@@ -773,7 +773,7 @@ static struct
 			{ 3351, 21925 }, { 3375, 21927 }, { 3368, 21929 }, { 3367, 21931 }, { 3374, 21933 }, { 3370, 21935 }, { 3373, 21937 }, { 3376, 21939 },
 			{ 3369, 21941 }, { 3377, 21943 }, { 3378, 21945 }, { 3372, 21947 }, { 3391, 21949 }, { 3385, 21951 }, { 3386, 21954 }, { 3388, 21956 },
 			{ 3381, 21958 }, { 3383, 21960 }, { 3390, 21962 }, { 3387, 21964 }, { 3382, 21966 }, { 3389, 21968 }, { 3384, 21970 }, { 3392, 21972 },
-			{ 3341, 21893 }, { 3342, 21894 }, { 3394, 21987 }, { 3395, 22008 }, { 3396, 22022 }, { 3397, 22029 }, { 3398, 21994 }, { 3399, 22001 },
+			{ 3341, 10916 }, { 3342, 21894 }, { 3394, 21987 }, { 3395, 22008 }, { 3396, 22022 }, { 3397, 22029 }, { 3398, 21994 }, { 3399, 22001 },
 			{ 3400, 22015 }, { 3401, 22036 },
 		},
 	},
@@ -983,6 +983,18 @@ static TEXTLINE * __fastcall UITextCreateLine(const WCHAR *pwszText, int Len, BO
 	return ptLine;
 }
 
+#line 4883
+void __fastcall UITextOnScrollPanelClosed(void)
+{
+}
+
+#line 4184
+DWORD __fastcall UITextGetDisplayBeta(void)
+{
+	return sgTextState.dwDisplayBeta;
+}
+
+#line 1516
 TEXTBOX * __fastcall UITextCreateNode(const WORD *pwszText, int eKind)
 {
 	TEXTBOX *ptNode;
@@ -1224,9 +1236,9 @@ static void UITextEndScrolling(void)
 	UITextRegisterHandlers(FALSE);
 }
 
-#line 4853
+#line 4883
 
-#line 4561
+#line 4591
 extern DWORD UITextGetUnitClass(UNIT *ptUnit);   __inline DWORD UITextGetUnitClass(UNIT *ptUnit)
 {
 	return ptUnit->dwClassId;
@@ -1389,15 +1401,28 @@ TEXTMSG * __fastcall UITextCreateMessageCopy(TEXTMSG *ptFrom)
 	return ptMsg;
 }
 
+static __inline BOOL UITextTestLanguageReadable(int nUse, int nLanguage)
+{
+	if (nUse == nLanguage)
+		return TRUE;
+	if (nUse == 7 && nLanguage == 12)
+		return TRUE;
+	if (nUse == 12 && nLanguage == 7)
+		return TRUE;
+	return FALSE;
+}
+
 static BOOL __fastcall UITextWin2Unicode(Unicode *pwszDest, const char *pszSrc, int nLanguage)
 {
 	Unicode *pwsz;
+	int nUse;
 
 	pwsz = pwszDest;
 	if (nLanguage == 7 || nLanguage == 12 || nLanguage == 6 || nLanguage == 9)
 	{
 		MultiByteToWideChar(CP_ACP, MB_PRECOMPOSED, pszSrc, 256, (WCHAR *)pwszDest, 256);
-		if (nLanguage != D2LangStrGetUseLanguage())
+		nUse = D2LangStrGetUseLanguage();
+		if (!UITextTestLanguageReadable(nUse, nLanguage))
 		{
 			for (; pwsz->wChar; pwsz++)
 			{
@@ -1445,7 +1470,7 @@ void __fastcall UITextDrawUnitText(UNIT *ptUnit)
 	if (szText[0] == -1 && szText[1] == -1)
 	{
 		nString = atoi(&szText[2]);
-		if ((nString >= 1069 && nString <= 1295) || (nString >= 21895 && nString <= 22037) || (nString >= 21893 && nString <= 21894))
+		if ((nString >= 1069 && nString <= 1295) || (nString >= 21895 && nString <= 22037) || nString == 10916 || nString == 21894)
 		{
 			pwszString = (const WORD *)D2LangStrGetStringByIndex(nString);
 			if (pwszString)
@@ -1751,7 +1776,7 @@ void __fastcall UITextDraw(DWORD hView)
 	}
 	if (!sgTextState.fPopup)
 		goto popup_done;
-#line 3257
+#line 3287
 	sgTextState.bDisplayingStaticInfo ? (void)0 : (FogAssert("sgTextState.bDisplayingStaticInfo", D2_THIS_FILE, __LINE__), exit(-1));
 	if (sgPopup.dwEndTick < GetTickCount())
 		nPopup = 0;
@@ -2049,7 +2074,7 @@ static void __fastcall UITextDrawGlobalMessages(void)
 	D2WinFontSet(dwFont);
 }
 
-#line 4154
+#line 4184
 
 #line 2040
 static void __fastcall UITextDrawQuickMessages(void)
@@ -2130,7 +2155,7 @@ void __fastcall UITextAddGlobalMessage(const WCHAR *pwszText, BYTE bColor)
 	unsigned int i;
 	int n;
 
-#line 3325
+#line 3355
 	ptMsg = (TEXTMSG *)D2ALLOC2(sizeof(TEXTMSG));
 	for (i = 0; i < sizeof(TEXTMSG); i++)
 		((BYTE *)ptMsg)[i] = 0;
@@ -2147,11 +2172,11 @@ void __fastcall UITextAddGlobalMessage(const WCHAR *pwszText, BYTE bColor)
 				ptMsg->apwszTexts[n] = (WORD *)ptLine->pwszText;
 			else
 			{
-#line 3345
+#line 3375
 				D2FREE2(ptLine->pwszText);
 			}
 			ptNext = ptLine->ptNext;
-#line 3348
+#line 3378
 			D2FREE2(ptLine);
 			ptLine = ptNext;
 		}
@@ -2166,7 +2191,7 @@ void __fastcall UITextAddGlobalMessage(const WCHAR *pwszText, BYTE bColor)
 			ptLast = ptLast->ptNext;
 			wCount++;
 		}
-#line 3363
+#line 3393
 		D2ASSERT(wCount == sgTextState.GlobalMessageDisplayList.wCount - 1);
 		ptLast->ptNext = ptMsg;
 	}
@@ -2244,7 +2269,7 @@ void __fastcall UITextAddQuickMessage(const WORD *pwszText, BYTE bColor)
 	unsigned int i;
 
 	dwFont = D2WinFontSet(13);
-#line 3414
+#line 3444
 	ptMsg = (TEXTMSG *)D2ALLOC2(sizeof(TEXTMSG));
 	for (i = 0; i < sizeof(TEXTMSG); i++)
 		((BYTE *)ptMsg)[i] = 0;
@@ -2277,7 +2302,7 @@ void __fastcall UITextAddQuickMessage(const WORD *pwszText, BYTE bColor)
 		if (ptMsg->wTexts >= 6)
 			break;
 		nSize = nPart + nPart + 2;
-#line 3456
+#line 3486
 		ptMsg->apwszTexts[ptMsg->wTexts] = (WORD *)D2ALLOC2(nSize);
 		memset(ptMsg->apwszTexts[ptMsg->wTexts], 0, nSize);
 		D2LangUnicodestrncpy(ptMsg->apwszTexts[ptMsg->wTexts], &pwszText[nStart], nPart);
@@ -2295,7 +2320,7 @@ void __fastcall UITextAddQuickMessage(const WORD *pwszText, BYTE bColor)
 			ptLast = ptLast->ptNext;
 			wCount++;
 		}
-#line 3482
+#line 3512
 		D2ASSERT(wCount == sgTextState.QuickMessageDisplayList.wCount - 1);
 		ptLast->ptNext = ptMsg;
 	}
@@ -2326,14 +2351,14 @@ void __fastcall UITextSetDoneCallback(PFNTEXTDONE pfnDone, DWORD dwContext)
 	sgdwTextDoneContext = dwContext;
 }
 
-#line 3516
+#line 3546
 void __fastcall UITextNothingSecond(void)
 {
 }
 
-#line 3512
+#line 3542
 
-#line 3520
+#line 3550
 static void __fastcall UITextStopSound(void)
 {
 	DWORD hSound;
@@ -2404,7 +2429,7 @@ void __fastcall UITextBeginNpcScroll(UNIT *ptUnit, WORD wString, DWORD dwUnused3
 	sgTextState.fScrollEnded = 0;
 	dwFont = D2WinFontSet(8);
 	sgpTextNodeScrolling = UITextCreateNode((const WORD *)D2LangStrGetStringByIndex(wString), 0);
-#line 4045
+#line 4075
 	D2ASSERT(sgpTextNodeScrolling != NULL);
 	D2WinFontSet(dwFont);
 	SoundInstStopSpeech();
@@ -2533,7 +2558,7 @@ void __fastcall UITextBeginScroll(WORD wString, BOOL fBottom, BOOL fQuestEvent)
 	sgTextState.fScrollEnded = 0;
 	dwFont = D2WinFontSet(8);
 	sgpTextNodeScrolling = UITextCreateNode((const WORD *)D2LangStrGetStringByIndex(wString), 0);
-#line 4108
+#line 4138
 	D2ASSERT(sgpTextNodeScrolling != NULL);
 	D2WinFontSet(dwFont);
 	sgpTextNodeScrolling->dwState = 0;
@@ -2559,12 +2584,12 @@ static void UITextFreePopupNode(void)
 	}
 }
 
-#line 3512
+#line 3542
 void __fastcall UITextNothing(void)
 {
 }
 
-#line 4133
+#line 4163
 void __fastcall UITextCreatePopup(WORD wString)
 {
 	TEXTBOX *ptNode;
@@ -2586,7 +2611,7 @@ void __fastcall UITextCreatePopup(WORD wString)
 	sgTextState.nPopupX = 320 - ((DWORD)sgPopup.pParsedText->wWidth >> 1);
 }
 
-#line 4159
+#line 4189
 UNIT * __fastcall UITextGetScrollUnit(void)
 {
 	if (sgTextState.fHasUnit)
@@ -2648,21 +2673,21 @@ void __fastcall UITextShowEventMessage(SCMD_53 *ptCmd)
 			D2LangUnicodestrcat(wszText, (const WORD *)D2LangStrGetStringByIndex(4044));
 			break;
 		case 0:
-#line 4341
+#line 4371
 			D2ASSERT(Unicode::strlen( StrGetStringByIndex(strPlayerDropped1) ) < MAX_GLOBAL_MESSAGE_LEN-MAX_PLR_NAME_LEN-30);
 			Unicode::win2Unicode(wszName, ptCmd->szName, 16);
 			D2LangUnicodestrcpy(wszText, wszName);
 			D2LangUnicodestrcat(wszText, (const WORD *)D2LangStrGetStringByIndex(3639));
 			break;
 		case 1:
-#line 4347
+#line 4377
 			D2ASSERT(Unicode::strlen( StrGetStringByIndex(strPlayerDropped2) ) < MAX_GLOBAL_MESSAGE_LEN-MAX_PLR_NAME_LEN-30);
 			Unicode::win2Unicode(wszName, ptCmd->szName, 16);
 			D2LangUnicodestrcpy(wszText, wszName);
 			D2LangUnicodestrcat(wszText, (const WORD *)D2LangStrGetStringByIndex(3640));
 			break;
 		case 2:
-#line 4353
+#line 4383
 			D2ASSERT(Unicode::strlen( StrGetStringByIndex(strPlayerJoined) ) < MAX_GLOBAL_MESSAGE_LEN-MAX_PLR_NAME_LEN-30);
 			Unicode::win2Unicode(wszName, ptCmd->szName, 16);
 			if (strlen(ptCmd->u18.szName2))
@@ -2676,7 +2701,7 @@ void __fastcall UITextShowEventMessage(SCMD_53 *ptCmd)
 				D2LangUnicodesprintf(306, wszText, (DWORD)D2LangStrGetStringByIndex(3641), wszName);
 			break;
 		case 3:
-#line 4367
+#line 4397
 			D2ASSERT(Unicode::strlen( StrGetStringByIndex(strPlayerQuit) ) < MAX_GLOBAL_MESSAGE_LEN-MAX_PLR_NAME_LEN-30);
 			Unicode::win2Unicode(wszName, ptCmd->szName, 16);
 			if (strlen(ptCmd->u18.szName2))
@@ -2690,21 +2715,21 @@ void __fastcall UITextShowEventMessage(SCMD_53 *ptCmd)
 				D2LangUnicodesprintf(306, wszText, (DWORD)D2LangStrGetStringByIndex(3642), wszName);
 			break;
 		case 4:
-#line 4381
+#line 4411
 			D2ASSERT(Unicode::strlen( StrGetStringByIndex(strPlayerNotInGame) ) < MAX_GLOBAL_MESSAGE_LEN-MAX_PLR_NAME_LEN-30);
 			Unicode::win2Unicode(wszName, ptCmd->szName, 16);
 			D2LangUnicodestrcpy(wszText, wszName);
 			D2LangUnicodestrcat(wszText, (const WORD *)D2LangStrGetStringByIndex(3645));
 			break;
 		case 13:
-#line 4387
+#line 4417
 			D2ASSERT(Unicode::strlen( StrGetStringByIndex(strPlayerNotListening) ) < MAX_GLOBAL_MESSAGE_LEN-MAX_PLR_NAME_LEN-30);
 			Unicode::win2Unicode(wszName, ptCmd->szName, 16);
 			D2LangUnicodestrcpy(wszText, wszName);
 			D2LangUnicodestrcat(wszText, (const WORD *)D2LangStrGetStringByIndex(3652));
 			break;
 		case 5:
-#line 4393
+#line 4423
 			D2ASSERT(Unicode::strlen( StrGetStringByIndex(strPlayerNotInBattlenet) ) < MAX_GLOBAL_MESSAGE_LEN-MAX_PLR_NAME_LEN-30);
 			Unicode::win2Unicode(wszName, ptCmd->szName, 16);
 			D2LangUnicodestrcpy(wszText, wszName);
@@ -2744,7 +2769,7 @@ void __fastcall UITextShowEventMessage(SCMD_53 *ptCmd)
 
 						dwString = 3648;
 						ptStats = D2CommonMonsterTblsGetSuperUnique((DWORD)wClass - 65469);
-#line 4438
+#line 4468
 						D2ASSERT(ptStats);
 						pwszWhat = (const Unicode *)(ptStats + 60);
 					}
@@ -2868,7 +2893,7 @@ static void UITextSetTextList(BYTE *pbData)
 	D2CommonTextListSort(sgdwHintList);
 }
 
-#line 4566
+#line 4596
 void __fastcall UITextShowOverheadMessage(SCMD_20 *ptCmd)
 {
 	char szText[20];
@@ -2994,7 +3019,7 @@ void __fastcall UITextShowPlayerChat(SCMD_1F *ptCmd)
 		}
 		if (nText > 305)
 		{
-#line 4683
+#line 4713
 			FogErrorManagerLog("invalid msg len at %d of %s\n", __LINE__, D2_THIS_FILE);
 			return;
 		}
@@ -3027,7 +3052,7 @@ void __fastcall UITextShowPlayerChat(SCMD_1F *ptCmd)
 		{
 			if (nText > 305)
 			{
-#line 4728
+#line 4758
 				FogErrorManagerLog("invalid msg len at %d of %s\n", __LINE__, D2_THIS_FILE);
 				return;
 			}
@@ -3079,23 +3104,15 @@ void __fastcall UITextShowPlayerChat(SCMD_1F *ptCmd)
 	}
 	else
 	{
-#line 4769
+#line 4799
 		FogErrorManagerLog("invalid msg param at %d of %s\n", __LINE__, D2_THIS_FILE);
 		return;
 	}
 }
 
 #line 1615
-BOOL __fastcall UITextTestNodeNewOrShown(TEXTBOX *ptNode)
-{
-	if (!ptNode)
-		return FALSE;
-	if (ptNode->dwState == 1 || ptNode->dwState == 0)
-		return TRUE;
-	return FALSE;
-}
 
-#line 4774
+#line 4804
 void __fastcall UITextClearUnitChat(SCMD_69 *ptCmd)
 {
 	UNIT *ptUnit;
@@ -3163,18 +3180,11 @@ static void __fastcall UITextEndScroll(void)
 	}
 }
 
-#line 4853
-void __fastcall UITextOnScrollPanelClosed(void)
-{
-}
+#line 4883
 
-#line 4154
-DWORD __fastcall UITextGetDisplayBeta(void)
-{
-	return sgTextState.dwDisplayBeta;
-}
+#line 4184
 
-#line 4841
+#line 4871
 void __stdcall UITextOnScrollButtonDown(_PARAMS *ptMsg)
 {
 	if ((WORD)(ptMsg->dwLParam >> 16) >= gnScreenHeight - 48 || (WORD)ptMsg->dwLParam >= gnScreenWidth / 2)
@@ -3187,7 +3197,7 @@ void __stdcall UITextOnScrollButtonDown(_PARAMS *ptMsg)
 	GameButtonsRelease();
 }
 
-#line 4857
+#line 4887
 void __fastcall UITextDrawScroll(void)
 {
 	DWORD dwCode;
@@ -3310,7 +3320,7 @@ static void __fastcall UITextDrawScrollRunes(BOOL fDraw)
 		w = sgawRunes[i];
 		if (w >= 6)
 			continue;
-#line 5600
+#line 5630
 		D2ASSERT(w < arrsize(sgRunePos));
 		D2gfxScaleDrawCel(&tCelRune, sgRunePos[w].x + gnUiPanelX, sgRunePos[w].y - gnUiPanelY, -1, nMode, 0);
 		for (k = 0; k < 18; k++)
@@ -3355,7 +3365,7 @@ DWORD __fastcall UITextGetMessageEndTick(void)
 	return GetTickCount() + 10000;
 }
 
-#line 5635
+#line 5665
 BOOL __fastcall UITextIsScrollUp(void)
 {
 	return sgpTextNodeScrolling != NULL;
@@ -3498,4 +3508,14 @@ void __fastcall UITextReopenMessageLog(void)
 		UIChangeState(24, 1, 0);
 		UIChangeState(24, 0, 0);
 	}
+}
+
+#line 1615
+BOOL __fastcall UITextTestNodeNewOrShown(TEXTBOX *ptNode)
+{
+	if (!ptNode)
+		return FALSE;
+	if (ptNode->dwState == 1 || ptNode->dwState == 0)
+		return TRUE;
+	return FALSE;
 }

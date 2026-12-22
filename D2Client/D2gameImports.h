@@ -164,6 +164,8 @@
 #ifndef D2gamePlrMsgSetSaveEnabled
 #define D2gamePlrMsgSetSaveEnabled(dwEnabled) \
 	D2gameOrdinal10036((DWORD)(dwEnabled))
+#define D2gamePlayerSetPlayersOverride(nPlayers) \
+	D2gameOrdinal10059((DWORD)(nPlayers))
 #endif
 
 #ifndef D2gameQuestsGetPickedSet

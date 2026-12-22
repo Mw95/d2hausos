@@ -161,9 +161,7 @@ static inline LONG VidTstRegKeySetString(HKEY hKey, const char *pszText, const c
 
 static inline BOOL VidTstIsWin9xHelp(const VIDTSTSYSINFO *ptInfo)
 {
-	if (ptInfo->dwOsType == 1 || ptInfo->dwOsType == 2 || ptInfo->dwOsType == 4)
-		return TRUE;
-	return ptInfo->dwOsType == 3 && ptInfo->fVersion >= 5.0f;
+	return ptInfo->dwOsType == 1 || ptInfo->dwOsType == 2 || ptInfo->dwOsType == 3 || (ptInfo->dwOsType == 4 && ptInfo->fVersion >= 5.0f) || ptInfo->dwOsType == 5 || ptInfo->dwOsType == 6;
 }
 
 struct VIDTSTREGKEY
@@ -197,13 +195,13 @@ BOOL __fastcall VidTstOsDetect(HINSTANCE hInstance)
 	FogErrorManagerLog("Detecting Operating System and DirectX...");
 	sgnDirectXState = DXSTATE_UNKNOWN;
 	FogErrorManagerLog("\tosDetect()");
-	if (ptInfo->dwOsType == 3 && ptInfo->fVersion >= 4.0f && ptInfo->fVersion < 5.0f)
+	if (ptInfo->dwOsType == 4 && ptInfo->fVersion >= 4.0f && ptInfo->fVersion < 5.0f)
 	{
 		FogErrorManagerLog("\tAutomatically passed NT 4 version %f.", (double)ptInfo->fVersion);
 		fResult = TRUE;
 		sgnDirectXState = DXSTATE_OK;
 	}
-	else if (ptInfo->dwOsType == 1 || ptInfo->dwOsType == 2 || ptInfo->dwOsType == 4 || (ptInfo->dwOsType == 3 && ptInfo->fVersion >= 5.0f))
+	else if (ptInfo->dwOsType == 1 || ptInfo->dwOsType == 2 || ptInfo->dwOsType == 3 || (ptInfo->dwOsType == 4 && ptInfo->fVersion >= 5.0f) || ptInfo->dwOsType == 5 || ptInfo->dwOsType == 6)
 	{
 		if (VidTstRegKeyCreate(&tKey.hKey, HKEY_LOCAL_MACHINE, "SOFTWARE\\Microsoft\\DirectX", KEY_QUERY_VALUE) == ERROR_SUCCESS)
 		{

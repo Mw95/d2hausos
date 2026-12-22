@@ -110,8 +110,8 @@ extern "C"
 	DWORD __stdcall FogOrdinal10135(DWORD, DWORD, DWORD, DWORD, DWORD);
 	DWORD __stdcall FogOrdinal10136(DWORD, DWORD, DWORD, DWORD, DWORD);
 	WORD __stdcall FogOrdinal10137(DWORD);
-	extern __declspec(dllimport) DWORD FogOrdinal10229[];
-	extern __declspec(dllimport) DWORD FogOrdinal10230[];
+	DWORD __stdcall FogOrdinal10229(DWORD, DWORD);
+	DWORD __stdcall FogOrdinal10230(DWORD, DWORD);
 	DWORD __stdcall FogOrdinal10138(DWORD);
 	DWORD __fastcall FogOrdinal10142(DWORD, DWORD);
 	DWORD __cdecl FogOrdinal10143(...);
@@ -644,6 +644,16 @@ extern "C"
 #ifndef FogBitManipGetBytesUsed
 #define FogBitManipGetBytesUsed(ptBuffer) \
 	((int)FogOrdinal10127((DWORD)(ptBuffer)))
+#endif
+
+#ifndef FogComputeChecksum
+#define FogComputeChecksum(pbData, nSize) \
+	FogOrdinal10229((DWORD)(pbData), (DWORD)(nSize))
+#endif
+
+#ifndef FogCountBits
+#define FogCountBits(pbBits, nBytes) \
+	((int)FogOrdinal10230((DWORD)(pbBits), (DWORD)(nBytes)))
 #endif
 
 #ifndef FogBitManipWrite
@@ -1250,10 +1260,8 @@ extern "C"
 #define FogStringPackHashRaw FogOrdinal10137
 #endif
 #ifndef FogPERFORMANCE_ACCUMULATOR_INDEX
-#define FogPERFORMANCE_ACCUMULATOR_INDEX FogOrdinal10229
 #endif
 #ifndef FogPERFORMANCE_FREQUENCY_TICKS_PER_MICROSEC
-#define FogPERFORMANCE_FREQUENCY_TICKS_PER_MICROSEC FogOrdinal10230
 #endif
 #ifndef FogStringCapitalizeRaw
 #define FogStringCapitalizeRaw FogOrdinal10138

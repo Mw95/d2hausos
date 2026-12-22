@@ -169,6 +169,7 @@ void __fastcall MonsterSendMode(GAME *ptGame, UNIT *hMonster, CLIENT *hClient)
 				if (nMaxLife)
 					bField0 = (BYTE)((nLife << 7) / nMaxLife);
 				SCmdSendCmd6D(hClient, hMonster->dwId, (WORD)D2CommonUnitGetX(hMonster), (WORD)D2CommonUnitGetY(hMonster), bField0);
+				D2CommonStatsUnitSetValue(hMonster, 328, D2CommonStatsUnitGetBaseValue(hMonster, 328) + 1);
 				return;
 			}
 			break;

@@ -23,7 +23,7 @@ BOOL __fastcall DDrawDetect(HINSTANCE hInstance)
 	try
 	{
 		ptInfo = (VIDTSTSYSINFO *)FogErrorManagerGetSysInfo();
-		if (ptInfo->dwOsType == 3 && ptInfo->fVersion < 5.0f)
+		if (ptInfo->dwOsType == 4 && ptInfo->fVersion < 5.0f)
 			sgfDirectX3Only = TRUE;
 		if (sgfDirectX3Only)
 			FogErrorManagerLog("Restricted to DirectX 3 support.");

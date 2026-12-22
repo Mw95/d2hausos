@@ -36,10 +36,10 @@ struct CHAMPIONNAME
 static const CHAMPIONNAME sgatChampionNames[5] =
 {
 	{ 16, 3220 },
-	{ 36, 10882 },
-	{ 37, 10883 },
-	{ 38, 10884 },
-	{ 39, 10885 },
+	{ 36, 10997 },
+	{ 37, 10998 },
+	{ 38, 10999 },
+	{ 39, 11000 },
 };
 extern const int scnChampionNames = arrsize(sgatChampionNames);
 
@@ -235,7 +235,7 @@ static void __fastcall MonUniqueRollName(UNIT *ptUnit, DWORD eMod, BOOL fUnique)
 				break;
 		}
 		ptMonStats = (MONSTATS *)D2CommonMonsterTblsGetStats(dwClass);
-		UIInvFormatText((WORD *)wszText, (const WORD *)D2LangStrGetStringByIndex(10870), (const WORD *)D2LangStrGetStringByIndex(sgatChampionNames[i].wName), ptMonStats->awName, 0);
+		UIInvFormatText((WORD *)wszText, (const WORD *)D2LangStrGetStringByIndex(10985), (const WORD *)D2LangStrGetStringByIndex(sgatChampionNames[i].wName), ptMonStats->awName, 0);
 		MonsterSetName(ptMonData, (const WORD *)wszText);
 	}
 	else
@@ -309,7 +309,7 @@ static void __fastcall MonUniqueAddTeleportSkill(UNIT *ptUnit, DWORD eMod, BOOL 
 	if (!fUnique)
 		return;
 	D2CommonSkillsSetSkillLevel(ptUnit, SKILL_MONTELEPORT, 1, 1);
-	D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 184), 4);
+	D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKeyAnyItem(ptUnit, 184), 4);
 }
 
 static void __fastcall MonUniqueAddResistances(UNIT *ptUnit, DWORD eMod, BOOL fUnique)
@@ -352,7 +352,7 @@ static void __fastcall MonUniqueAddResistances(UNIT *ptUnit, DWORD eMod, BOOL fU
 	{
 		if (nCold < 100)
 		{
-			nCold += 75;
+			nCold += 40;
 			D2CommonStatsUnitSetValue(ptUnit, 43, nCold);
 			if (nCold >= 100)
 				nHigh++;
@@ -361,7 +361,7 @@ static void __fastcall MonUniqueAddResistances(UNIT *ptUnit, DWORD eMod, BOOL fU
 			return;
 		if (nFire < 100)
 		{
-			nFire += 75;
+			nFire += 40;
 			D2CommonStatsUnitSetValue(ptUnit, 39, nFire);
 			if (nFire >= 100)
 				nHigh++;
@@ -370,7 +370,7 @@ static void __fastcall MonUniqueAddResistances(UNIT *ptUnit, DWORD eMod, BOOL fU
 			return;
 		if (nLight < 100)
 		{
-			nResist = nLight + 75;
+			nResist = nLight + 40;
 			D2CommonStatsUnitSetValue(ptUnit, 41, nResist);
 			if (nResist >= 100)
 				nHigh++;
@@ -901,7 +901,7 @@ static void __fastcall MonUniqueRunModColumn(UNIT *ptUnit, UNIT *ptMissile, DWOR
 		pfnMod = spfnUniqueModMode[eMod][MODE_MISSILEFIRE];
 		if (pfnMod)
 		{
-#line 1019
+#line 1020
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnMod), "spfnUniqueModMode[eMod][MODE_MISSILEFIRE]");
 			spfnUniqueModMode[eMod][MODE_MISSILEFIRE](ptMissile, eMod, fUnique);
 		}

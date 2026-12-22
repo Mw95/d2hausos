@@ -609,7 +609,7 @@ void __fastcall A3Q5UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 		pqParam->hEventUnit->dwDropItemCode = A3Q5_CODE_FLAIL1;
 		for (i = 0; i < pQuestRecord->nFlail1DropCount; i++)
 		{
-			if (ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 7, &nLevel, NULL, 91, FALSE))
+			if (ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 7, &nLevel, NULL, 103, FALSE))
 				nDropped++;
 		}
 		if (nDropped)
@@ -629,7 +629,7 @@ void __fastcall A3Q5UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 		pQuestRecord->bCubeDropped = 1;
 		pqParam->hEventUnit->dwDropItemCode = A3Q5_CODE_BOX;
 		for (i = 0; i < pQuestRecord->nCubeDropCount; i++)
-			ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 91, FALSE);
+			ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 103, FALSE);
 	}
 	if (!pQuest->bActive)
 		return;
@@ -753,12 +753,6 @@ BOOL __fastcall A3Q5UnitEvent(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	pRecordX = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
 	if (D2CommonStepTestGridBit(pRecordX, 21, 13))
 		SUnitSetEvent(hUnit, 63, hUnit);
-	return FALSE;
-}
-
-#line 195
-BYTE __fastcall A2Q0IntroActive(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer  , void *pPlayerRecord, DWORD dwUnused)
-{
 	return FALSE;
 }
 

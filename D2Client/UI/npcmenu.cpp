@@ -1475,15 +1475,15 @@ static BOOL __fastcall UINPCMenuOnHire(void)
 		return FALSE;
 	}
 	UIDialogAddWidget(sgUIState.hDialogHireList, sgUIState.ptList, 35, 30);
-	nLines = 0;
 	ptRow = sgUIState.atItems;
-	for (i = 0; i < 10; i++, ptRow++)
+	nLines = 0;
+	for (i = 0; i < 10; ptRow++, i++)
 	{
 		if (!ptRow->fUsed)
 			continue;
 		nHireling = D2CommonMonsterKillsLogClassify(0, ptRow->wNameString);
 		nDifficulty = GameGetDifficulty();
-		if (!D2CommonMonsterKillsLogRollHireling(ptRow->dwSeed, nHireling, nDifficulty, &tOffer))
+		if (!D2CommonMonsterKillsLogRollHireling(UnitGetPlayer(), ptRow->dwSeed, nHireling, nDifficulty, &tOffer))
 			return FALSE;
 		nLevel = tOffer.nLevel;
 		nLife = tOffer.nLife;
@@ -1494,7 +1494,7 @@ static BOOL __fastcall UINPCMenuOnHire(void)
 		Unicode wszInfo[150];
 		wNameString = ptRow->wNameString;
 		if (wNameString == 1057)
-			wNameString = 10819;
+			wNameString = 10934;
 		D2LangUnicodestrcpy(wszName, (const WORD *)D2LangStrGetStringByIndex(wNameString));
 		D2LangUnicodestrcat(wszName, (const WORD *)D2LangStrGetStringByIndex(3995));
 		D2LangUnicodestrcat(wszName, (const WORD *)D2LangStrGetStringByIndex(3996));
@@ -1580,7 +1580,7 @@ static BOOL __fastcall UINPCMenuOnHireListSelect(void)
 		return FALSE;
 	if (sgUIState.ptList->GetEntryValue((DWORD)nRow) >= 10)
 		return FALSE;
-	if (RosterPetsFindFirstOfKind(UnitGetPlayer(), 7, FALSE) == (DWORD)-1 && (!GameIsExpansion() || !RosterPetsCalcKindCount(UnitGetPlayer(), 7)))
+	if (RosterPetsFindFirstOfKind(UnitGetPlayer(), 7, FALSE) == (DWORD)-1 && (!GameIsExpansion() || !RosterPetsCalcKindCount(UnitGetPlayer(), 7) && sgwNpcMenuHireName == 65535))
 	{
 		UINPCMenuSendHireRequest();
 		return FALSE;
@@ -1598,9 +1598,9 @@ static BOOL __fastcall UINPCMenuOnHireListSelect(void)
 	return FALSE;
 }
 
-#line 5342
+#line 5330
 
-#line 1969
+#line 1957
 static void __fastcall UINPCMenuSendHireRequest(void)
 {
 	GAMECOORD tPos;
@@ -1716,7 +1716,7 @@ void __fastcall UINPCMenuOnTransactionResult(SCMD_23 *ptCmd)
 		{
 			sgUIState.CurrentState = 6;
 			UIInvSetBuySellDisplaying();
-#line 4855
+#line 4843
 			D2ASSERT(sgUIState.hDialogResults == NULL);
 			if (sgUIState.Transaction == 2)
 			{
@@ -1731,7 +1731,7 @@ void __fastcall UINPCMenuOnTransactionResult(SCMD_23 *ptCmd)
 		}
 		else
 		{
-#line 4875
+#line 4863
 			D2ASSERT(0);
 		}
 	}
@@ -1760,7 +1760,7 @@ static BOOL __fastcall UINPCMenuOnTrade(void)
 	UINPCMenuSetTradeKind(0);
 	if (!UIChangeState(12, 0, 0))
 	{
-#line 2445
+#line 2432
 		D2WARN("could not activate buy sell interface");
 	}
 	UINPCMenuSendTradeRequest(1);
@@ -1788,7 +1788,7 @@ static BOOL __fastcall UINPCMenuOnGamble(void)
 	UINPCMenuSetTradeKind(1);
 	if (!UIChangeState(12, 0, 0))
 	{
-#line 2470
+#line 2457
 		D2WARN("could not activate buy sell interface");
 	}
 	UINPCMenuSendTradeRequest(2);
@@ -1808,7 +1808,7 @@ static BOOL __fastcall UINPCMenuOnIdentify(void)
 		UIDialogDestroy(sgUIState.hDialogMainMenu);
 		sgUIState.hDialogMainMenu = NULL;
 	}
-#line 2517
+#line 2504
 	D2ASSERT(sgUIState.hDialogWaiting == NULL);
 	tPos.dwX = 0;
 	tPos.dwY = 0;
@@ -1978,7 +1978,7 @@ static BOOL __fastcall UINPCMenuAddImbueLine(void)
 	return TRUE;
 }
 
-#line 2721
+#line 2708
 static BOOL __fastcall UINPCMenuOnImbue(void)
 {
 	DWORD dwNpc;
@@ -1998,7 +1998,7 @@ static BOOL __fastcall UINPCMenuOnImbue(void)
 	return TRUE;
 }
 
-#line 2686
+#line 2673
 static BOOL __fastcall UINPCMenuAddSocketLine(void)
 {
 	sgatNpcMenus[39].nItems = 4;
@@ -2034,7 +2034,7 @@ static BOOL __fastcall UINPCMenuAddGoToAct5Line(void)
 	return TRUE;
 }
 
-#line 2740
+#line 2727
 static int UINPCMenuNameLength(const Unicode *wszName)
 {
 	return Unicode::strlen(wszName);
@@ -2044,7 +2044,7 @@ static const WORD *UINPCMenuGetHireName(void)
 {
 	const WORD *pwszName;
 
-	pwszName = (const WORD *)D2LangStrGetStringByIndex(10819);
+	pwszName = (const WORD *)D2LangStrGetStringByIndex(10934);
 	if (sgwNpcMenuHireName != 1057)
 		pwszName = (const WORD *)D2LangStrGetStringByIndex(sgwNpcMenuHireName);
 	return pwszName;
@@ -2065,7 +2065,7 @@ static void __fastcall UINPCMenuCreateMainMenu(void)
 	int nStat;
 	int i;
 
-#line 3083
+#line 3070
 	D2ASSERT(sgUIState.hDialogMainMenu == NULL);
 	if (!UINPCMenuGetActive())
 	{
@@ -2215,9 +2215,9 @@ static BOOL __fastcall UINPCMenuOnResultsContinue(void)
 		UINPCMenuCreateMainMenu();
 		return TRUE;
 	}
-#line 3282
+#line 3269
 	D2ASSERT(sgUIState.Transaction != HealPlayer);
-#line 3283
+#line 3270
 	D2ASSERT(sgUIState.CurrentState != UIStateHealPlayer);
 	sgUIState.CurrentState = 3;
 	UIInvEndBuySellDisplaying();
@@ -2344,7 +2344,7 @@ void __fastcall UINPCMenuRemoveNpcOverlay(UNIT *ptUnit)
 		GfxUnitRemoveOverlayClass(ptUnit, 0, 72);
 }
 
-#line 3588
+#line 3575
 void __fastcall UINPCMenuCancelTalk(void)
 {
 	DWORD dwNpcId;
@@ -2356,7 +2356,7 @@ void __fastcall UINPCMenuCancelTalk(void)
 	UIChangeState(8, 1, 0);
 }
 
-#line 3409
+#line 3396
 void __fastcall UINPCMenuInit(void)
 {
 	char szPath[MAX_PATH];
@@ -2455,7 +2455,7 @@ void __fastcall UINPCMenuOnLeaveTown(UNIT *ptUnit)
 		{
 			ptRecord->bEntrySaid = 0;
 			hCtrlUnit = UnitGetPlayer();
-#line 3872
+#line 3859
 			D2ASSERT(hCtrlUnit != NULL);
 			if (hCtrlUnit)
 				UINPCMenuRollEntry(ptRecord);
@@ -2474,7 +2474,7 @@ void __fastcall UINPCMenuOnLeaveTown(UNIT *ptUnit)
 
 void __fastcall UINPCMenuOnQuestMessage(SCMD_49 *ptCmd)
 {
-#line 3899
+#line 3886
 	D2ASSERT(ptCmd);
 	if (ptCmd->wKind == 3)
 	{
@@ -2482,14 +2482,14 @@ void __fastcall UINPCMenuOnQuestMessage(SCMD_49 *ptCmd)
 			return;
 		if (sgUIState.dwQuestMessagePending == 1)
 		{
-#line 3911
+#line 3898
 			FogErrorManagerLog("%d %s\n", __LINE__, D2_THIS_FILE);
 		}
 		sgUIState.dwQuestMessagePending = 1;
 		sgUIState.wQuestMessageKind = ptCmd->wKind;
 		return;
 	}
-#line 3920
+#line 3907
 	FogErrorManagerLog("%d %s\n", __LINE__, D2_THIS_FILE);
 }
 
@@ -2580,13 +2580,13 @@ static void UINPCMenuStartTalk(UNIT *ptUnit)
 	sgUIState.dwPlayerGold = D2CommonStatsUnitGetValue(UnitGetPlayer(), 14);
 	UICloseOpenPanels(0, 0);
 	GameButtonsRelease();
-#line 3398
+#line 3385
 	D2ASSERT(UINPCMenuGetActive() == NULL);
 	UINPCMenuSetActive(ptUnit);
 	UINPCMenuGetActive()->dwFlags0 &= ~CUNITFLAG_02;
 	if (!UIChangeState(8, 2, 0))
 	{
-#line 3404
+#line 3391
 		D2WARN("could not bring up npcmenu");
 		UINPCMenuCancelTalk();
 		return;
@@ -2642,7 +2642,7 @@ void __fastcall UINPCMenuOnInteractionStart(BYTE bUnitType, DWORD dwUnitId, BYTE
 		return;
 	}
 	hTextList = UITextGetTextList();
-#line 4043
+#line 4030
 	D2ASSERT(hTextList != NULL);
 	wText = D2CommonTextListFindOpeningTextId(hTextList, 0);
 	ptMonStats = (MONSTATS *)D2CommonMonsterTblsGetStats(ptUnit->dwClassId);
@@ -2887,7 +2887,7 @@ static void __fastcall UINPCMenuCreateInterrupt(void)
 		UINPCMenuEndInteraction();
 		return;
 	}
-#line 3302
+#line 3289
 	D2ASSERT(sgUIState.hDialogInterrupt == NULL);
 	tPos.dwX = 0;
 	tPos.dwY = 0;
@@ -2926,12 +2926,12 @@ static BOOL __fastcall UINPCMenuOnInterruptCancel(void)
 	return TRUE;
 }
 
-#line 5342
+#line 5330
 void __fastcall UINPCMenuNothing(void)
 {
 }
 
-#line 3340
+#line 3327
 static BOOL __fastcall UINPCMenuOnInterruptOutside(void)
 {
 	if (sgUIState.hDialogInterrupt)
@@ -3001,7 +3001,7 @@ static void __fastcall UINPCMenuOpenForUnit(UNIT *ptUnit, DWORD dwAfterText)
 	}
 	else if (ptUnit != UINPCMenuGetActive())
 	{
-#line 3459
+#line 3446
 		FogErrorManagerLog("log at %d %s\n", __LINE__, D2_THIS_FILE);
 	}
 	UINPCMenuSetActive(ptUnit);
@@ -3131,7 +3131,7 @@ BOOL __fastcall UINPCMenuSetResurrectLine(int nMenu, BOOL fAdd)
 	return TRUE;
 }
 
-#line 3599
+#line 3586
 static BOOL __fastcall UINPCMenuAddClassLines(DWORD dwClass, DWORD dwRecord, const NPCMENULINE *ptLines, int nLines)
 {
 	BOOL fResult = TRUE;
@@ -3214,16 +3214,8 @@ static BOOL UINPCMenuTestRepairable(UNIT *hItem)
 
 static BOOL UINPCMenuTestNotIdentifiable(UNIT *hItem)
 {
-#line 2354
-	if (D2CommonITEMSGetType(hItem) == 4)
-		return TRUE;
-#line 2358
-	if (D2CommonITEMSDataTestFlags(hItem, 16) == 1)
-		return TRUE;
-	if (D2CommonITEMSGetTypeQuest(hItem))
-		return TRUE;
-#line 2368
-	return !D2CommonITEMSTestTypeIdentifiable(D2CommonITEMSGetType(hItem));
+#line 2356
+	return D2CommonITEMSDataTestFlags(hItem, 16) == 1;
 }
 
 BOOL __fastcall UINPCMenuStartTransaction(UNIT *ptPlayer, UNIT *hItem, BOOL fOwn, int nX, int nY, DWORD dwKeyFlags, DWORD dwFromGrid, DWORD dwRepairAll)
@@ -3361,7 +3353,7 @@ static void __fastcall UINPCMenuSendTransaction(BOOL fArg, DWORD dwKeyFlags)
 
 	if (!sgNpcMenuTrade.bHasItem)
 	{
-#line 4215
+#line 4202
 		FogErrorManagerLog("Error at line %d of file %s\n", __LINE__, D2_THIS_FILE);
 		UIInvEndBuySellVerify();
 		return;
@@ -3416,7 +3408,7 @@ static void __fastcall UINPCMenuSendTransaction(BOOL fArg, DWORD dwKeyFlags)
 				dwWord = ((DWORD)wWord << 16) | 2;
 			else
 				dwWord = (DWORD)wWord << 16;
-			if ((D2CommonITEMSIsA(hItem, 22) || D2CommonITEMSIsA(hItem, 76)) && (dwKeyFlags & 4))
+			if ((D2CommonITEMSIsA(hItem, 22) || D2CommonITEMSIsA(hItem, 76) || D2CommonITEMSIsA(hItem, 41)) && (dwKeyFlags & 4))
 				dwWord |= 0x80000000;
 			MsgSendCommandFourDwords(50, sgUIState.dwNpcId, sgNpcMenuTrade.dwItemId, dwWord, sgUIState.dwPrice);
 			sgUIState.dwBoughtItemSound = ItemGetSound(hItem);
@@ -3435,7 +3427,7 @@ static void __fastcall UINPCMenuSendTransaction(BOOL fArg, DWORD dwKeyFlags)
 		}
 		else
 			MsgSendCommandFourDwords(bCmd, sgUIState.dwNpcId, sgNpcMenuTrade.dwItemId, wWord, sgUIState.dwPrice);
-#line 4375
+#line 4363
 		D2ASSERT(sgUIState.hDialogWaiting == NULL);
 		tPos.dwX = 0;
 		tPos.dwY = 0;
@@ -3479,7 +3471,7 @@ static inline void UINPCMenuItemAnswered(DWORD dwItemId, BYTE bKind)
 	sgUIState.dwItemAnswerPending = 0;
 	if (!sgNpcMenuTrade.bHasItem)
 	{
-#line 4612
+#line 4600
 		FogErrorManagerLog("got overlapping item msgs at line %d of file %s\n", __LINE__, D2_THIS_FILE);
 	}
 	sgNpcMenuTrade.bHasItem = 0;
@@ -3600,7 +3592,7 @@ static void __fastcall UINPCMenuOnHireResult(void)
 		break;
 	}
 	sgUIState.CurrentState = 12;
-#line 4977
+#line 4965
 	D2ASSERT(sgUIState.hDialogResults == NULL);
 	sgUIState.hDialogResults = UIDialogCreateWithFrame(CursorGetX(), CursorGetY(), UINPCMenuOnResultsContinue, 0, 0, 1, 1, 0, 0, 0, 1);
 	UIDialogSetHighlightMode(sgUIState.hDialogResults, 1);
@@ -3630,9 +3622,9 @@ BOOL __fastcall UINPCMenuFormatItemPrice(UNIT *ptItem, DWORD dwOwn, DWORD *pdwVa
 	*pdwValue = 0;
 	if (!ptItem)
 		return FALSE;
-#line 5012
+#line 5000
 	if (D2CommonITEMSGetType(ptItem) == 4)
-#line 4999
+#line 4987
 		return FALSE;
 	if (dwOwn)
 	{
@@ -3679,9 +3671,9 @@ BOOL __fastcall UINPCMenuFormatItemPrice(UNIT *ptItem, DWORD dwOwn, DWORD *pdwVa
 		case 511:
 			if (UIInvTestRepairMode())
 			{
-#line 5083
+#line 5071
 				if (!D2CommonITEMSDataTestFlags(ptItem, 16))
-#line 5042
+#line 5030
 				{
 					D2LangUnicodestrcat(pwszOut, (const WORD *)D2LangStrGetStringByIndex(4022));
 					UIPrependColorCode(pwszOut, 1);
@@ -3734,7 +3726,7 @@ static void __fastcall UINPCMenuCreateConfirm(void)
 	int nLength;
 	int i;
 
-#line 5246
+#line 5234
 	D2ASSERT(sgUIState.hDialogConfirm == NULL);
 	sgUIState.CurrentState = UIStateGraphicVerifyingAction;
 	sgUIState.hDialogConfirm = UIDialogCreateWithFrame(CursorGetX(), CursorGetY(), UINPCMenuOnConfirmNo, 0, 0, 1, 1, 0, 0, 0, 1);
@@ -3763,7 +3755,7 @@ static void __fastcall UINPCMenuCreateConfirm(void)
 		fTrade = FALSE;
 		break;
 	default:
-#line 5299
+#line 5287
 		D2ASSERT(0);
 		return;
 	}
@@ -3771,7 +3763,7 @@ static void __fastcall UINPCMenuCreateConfirm(void)
 	{
 	if (!sgNpcMenuTrade.bHasItem)
 	{
-#line 5307
+#line 5295
 		FogErrorManagerLog("Error at line %d of file %s\n", __LINE__, D2_THIS_FILE);
 	}
 	hItem = UnitGetFromId(sgNpcMenuTrade.dwItemId, UNIT_ITEM);
@@ -3831,7 +3823,7 @@ static BOOL __fastcall UINPCMenuOnConfirmYes(void)
 		return TRUE;
 	}
 	SelectClear();
-#line 5212
+#line 5200
 	D2ASSERT(sgUIState.CurrentState != UIStateGraphicVerifyingAction);
 	return TRUE;
 }
@@ -3957,7 +3949,7 @@ void __fastcall UINPCMenuResetState(void)
 	}
 }
 
-#line 5346
+#line 5334
 void __fastcall UINPCMenuOnQuestRowShowParty(WORD wRow)
 {
 	int i;
@@ -4011,16 +4003,16 @@ void __fastcall UINPCMenuOnNpcHail(SCMD_7D *ptCmd)
 	SoundInstCreateOrReuse(3983, ptUnit, 0, 0, 0);
 }
 
-#line 5342
+#line 5330
 
-#line 5399
+#line 5387
 void __fastcall UINPCMenuOnScrollTextEnd(DWORD dwUnitId)
 {
 	UNIT *ptNpc;
 
 	if (dwUnitId != sgUIState.dwNpcId)
 	{
-#line 5586
+#line 5574
 		FogErrorManagerLog(" different ids at line %d file %s\n", __LINE__, D2_THIS_FILE);
 	}
 	UINPCMenuEndInteractionForId(dwUnitId);

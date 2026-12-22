@@ -179,7 +179,7 @@ _D2CommonOrdinal10649@4	?ITEMSGetCategory_c9@@YGEPAUUNIT@@@Z
 _D2CommonOrdinal10651@4	?ITEMSGetItemSeed_bd3@@YGPAUD2SEED@@PAUUNIT@@@Z
 _D2CommonOrdinal10653@4	?ITEMSGetItemSeedValue_g0t@@YGKPAUUNIT@@@Z
 _D2CommonOrdinal10655@4	?ITEMSDataGetModType_wcb@@YGKPAUUNIT@@@Z
-_D2CommonOrdinal10659@8	?ITEMSDataGetMagicSuffixAt_v0k@@YGKPAUUNIT@@H@Z
+_D2CommonOrdinal10659@8	?ITEMSDataGetMagicSuffixAt_v0k@@YGGPAUUNIT@@H@Z
 _D2CommonOrdinal10665@16	?ITEMSDataTestFlagsDebug_z4@@YGKPAUUNIT@@KHPBD@Z
 _D2CommonOrdinal10667@4	?ITEMSDataGetFlags_py4@@YGKPAUUNIT@@@Z
 _D2CommonOrdinal10675@4	?ITEMSGetLevelId_dr@@YGKPAUUNIT@@@Z
@@ -258,11 +258,11 @@ _D2CommonOrdinal10582@4	?ItemTblsGetQualityItem_znw@@YGPAUQUALITYITEMSTXT@@H@Z
 _D2CommonOrdinal10583	?ItemTblsGetLowQualityItemDesc_vc9@@YIPAULOWQUALITYITEMMODSDATATBLDESC@@XZ
 _D2CommonOrdinal10587	?ItemTblsGetBookDesc_5d@@YIPAUBOOKITEMMODSDATATBLDESC@@XZ
 _D2CommonOrdinal10608@16	?AnimTblsGetAnimInfo_3su@@YGHPADPAK11@Z
-_D2CommonOrdinal10657@8	?ITEMSDataGetMagicPrefixAt_jz@@YGKPAUUNIT@@H@Z
-_D2CommonOrdinal10658@12	?ITEMSDataSetMagicPrefixAt_8wt@@YGXPAUUNIT@@KH@Z
-_D2CommonOrdinal10660@12	?ITEMSDataSetMagicSuffixAt_oc@@YGXPAUUNIT@@KH@Z
-_D2CommonOrdinal10662@8	?ITEMSDataSetRarePrefix_21v@@YGXPAUUNIT@@K@Z
-_D2CommonOrdinal10664@8	?ITEMSDataSetRareSuffix_16s@@YGXPAUUNIT@@K@Z
+_D2CommonOrdinal10657@8	?ITEMSDataGetMagicPrefixAt_jz@@YGGPAUUNIT@@H@Z
+_D2CommonOrdinal10658@12	?ITEMSDataSetMagicPrefixAt_8wt@@YGXPAUUNIT@@GH@Z
+_D2CommonOrdinal10660@12	?ITEMSDataSetMagicSuffixAt_oc@@YGXPAUUNIT@@GH@Z
+_D2CommonOrdinal10662@8	?ITEMSDataSetRarePrefix_21v@@YGXPAUUNIT@@G@Z
+_D2CommonOrdinal10664@8	?ITEMSDataSetRareSuffix_16s@@YGXPAUUNIT@@G@Z
 _D2CommonOrdinal10666@12	?ITEMSDataSetFlags_grk@@YGXPAUUNIT@@KK@Z
 _D2CommonOrdinal10671@8	?ITEMSDataSetMagicPrefix_13z@@YGXPAUUNIT@@K@Z
 _D2CommonOrdinal10672@4	?ITEMSDataGetMagicPrefix_h43@@YGKPAUUNIT@@@Z

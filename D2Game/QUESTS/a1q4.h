@@ -28,13 +28,13 @@ struct A1Q4RECORD
 	BYTE bOrderDrawn;
 	BYTE bScrollItemIdSet;
 	BYTE field_4c;
+	BYTE bStonesOpenOnStart;
 	BYTE bScrollDeciphered;
 	BYTE bStonesDone;
 	BYTE bQuestDone;
 	BYTE bTownCainMade;
 	BYTE bTownCainWanted;
 	BYTE bStatus1Pending;
-	BYTE unobserved_53;
 	DWORD dwGibbetMode;
 	DWORD dwTreeMode;
 	BYTE abStones[5];

@@ -300,7 +300,8 @@ void __fastcall LevelWarpUnit(GAME *ptGame, UNIT *hUnit, DWORD dwLevelId, DWORD 
 	int nY;
 
 	bAct = D2CommonDrlgGetActNum(0, dwLevelId);
-	hClient = SUnitGetClient(hUnit);
+#line 514
+	hClient = SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__);
 #line 515
 	D2ASSERT(hClient);
 	dwOldLevelId = 0;

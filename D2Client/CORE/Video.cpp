@@ -26,7 +26,7 @@ void __fastcall ChatOnResolutionChange(DWORD dwMode)
 {
 }
 
-#line 25
+#line 65
 void __fastcall VideoRaiseAuxBattleNet(int nVideo)
 {
 	char szValue[100];
@@ -118,6 +118,16 @@ void __fastcall DiscSetExpansion(BOOL fExpansion);
 void __fastcall GameSetVideoLeave(BOOL fValue);
 void __fastcall GameSetLeaveAfterVideo(void);
 
+static BOOL VideoFileExists(char *szPath)
+{
+	HANDLE hFile;
+
+	if (!StormSFileOpenFileEx(0, szPath, 0, &hFile))
+		return FALSE;
+	StormSFileCloseFile(hFile);
+	return TRUE;
+}
+
 void __fastcall VideoPlay(int VideoId)
 {
 	char szPath[260];
@@ -127,7 +137,7 @@ void __fastcall VideoPlay(int VideoId)
 	BOOL fOpened;
 	BOOL fWindow;
 
-#line 197
+#line 237
 	D2ASSERT(VideoId < NumVideos);
 	sgbVideoBusy = TRUE;
 	VideoRaiseAuxBattleNet(VideoId);
@@ -155,17 +165,6 @@ void __fastcall VideoPlay(int VideoId)
 	else
 	{
 		strcpy(szName, gatVideos[VideoId].pszFile);
-	}
-	if (gatVideos[VideoId].fLocal)
-	{
-		char szLocale[4];
-
-		D2LangStrGetLanguageName(szLocale, 0);
-		sprintf(szPath, "%s\\video\\%s\\%s", "DATA\\LOCAL", szLocale, szName);
-	}
-	else
-	{
-		sprintf(szPath, "%s\\video\\%s", "DATA\\GLOBAL", szName);
 	}
 	FogErrorManagerLog("video sound prep start %d\n", GetTickCount());
 	SoundHdrStopAll();
@@ -201,13 +200,26 @@ void __fastcall VideoPlay(int VideoId)
 		fOpened = TRUE;
 		if (gatVideos[VideoId].fLocal)
 		{
-			HANDLE hFile;
+			char szLocale[4];
 
-			if (StormSFileOpenFileEx(0, szPath, 0, &hFile))
-				StormSFileCloseFile(hFile);
-			else
-				sprintf(szPath, "%s\\video\\%s\\%s", "DATA\\LOCAL", "ENG", szName);
+			D2LangStrGetLanguageName(szLocale, 0);
+			sprintf(szPath, "%s\\video\\%s\\%s", "DATA\\LOCAL", szLocale, szName);
+			if (!VideoFileExists(szPath))
+			{
+				if (D2LangStrGetUseLanguage())
+				{
+					sprintf(szPath, "%s\\video\\%s\\%s", "DATA\\LOCAL", "ENG", szName);
+					VideoFileExists(szPath);
+				}
+				else
+				{
+					sprintf(szPath, "%s\\video\\%s\\%s", "DATA\\LOCAL", "CHI", szName);
+					VideoFileExists(szPath);
+				}
+			}
 		}
+		else
+			sprintf(szPath, "%s\\video\\%s", "DATA\\GLOBAL", szName);
 		sgbVideoPlaying = TRUE;
 		DWallStopCover();
 		UIChangeState(18, 0, 0);
@@ -235,8 +247,6 @@ void __fastcall VideoPlay(int VideoId)
 		DiscSetExpansion(TRUE);
 		if (D2WinArchiveOpenCinematicsDisc(DiscAskPlay, FALSE, TRUE))
 		{
-			HANDLE hFile;
-
 			VideoId = 6;
 			if (sgbFastCpu)
 			{
@@ -253,15 +263,22 @@ void __fastcall VideoPlay(int VideoId)
 
 				D2LangStrGetLanguageName(szLocale, 0);
 				sprintf(szPath, "%s\\video\\%s\\%s", "DATA\\LOCAL", szLocale, szName);
+				if (!VideoFileExists(szPath))
+				{
+					if (D2LangStrGetUseLanguage())
+					{
+						sprintf(szPath, "%s\\video\\%s\\%s", "DATA\\LOCAL", "ENG", szName);
+						VideoFileExists(szPath);
+					}
+					else
+					{
+						sprintf(szPath, "%s\\video\\%s\\%s", "DATA\\LOCAL", "CHI", szName);
+						VideoFileExists(szPath);
+					}
+				}
 			}
 			else
-			{
 				sprintf(szPath, "%s\\video\\%s", "DATA\\GLOBAL", szName);
-			}
-			if (StormSFileOpenFileEx(0, szPath, 0, &hFile))
-				StormSFileCloseFile(hFile);
-			else
-				sprintf(szPath, "%s\\video\\%s\\%s", "DATA\\LOCAL", "ENG", szName);
 			if (D2WinCutsceneCreateWindow())
 			{
 				D2gfxWindowPlayCutscene(szPath, dwMode, MsgSendPing);

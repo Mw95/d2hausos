@@ -334,6 +334,8 @@ void __stdcall MonsterGetSpecialPosition(HUNIT hUnit, int *pnClass, int *pnX, in
 	*pnMode = 1;
 }
 
+PTSKILL __fastcall SkillsFindByKeyAnyItem(HUNIT hUnit, DWORD dwKey);
+
 void __stdcall MonsterUnitApplyChartEffects(HUNIT ptUnit, int nLevel)
 {
 	int nType;
@@ -341,54 +343,54 @@ void __stdcall MonsterUnitApplyChartEffects(HUNIT ptUnit, int nLevel)
 	nType = MonsterUnitGetTypeLocalIndex(ptUnit);
 	if (ptUnit->dwClassId == 45)
 	{
-		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 170, -1), 4);
+		D2CommonSkillsSetNodeMode(SkillsFindByKeyAnyItem(ptUnit, 170), 4);
 	}
 	else if (ptUnit->dwClassId == 312)
 	{
-		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 183, -1), 9);
+		D2CommonSkillsSetNodeMode(SkillsFindByKeyAnyItem(ptUnit, 183), 9);
 	}
 	else if (ptUnit->dwClassId == 526)
 	{
-		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 292, -1), 5);
-		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 74, -1), 4);
-		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 295, -1), 5);
+		D2CommonSkillsSetNodeMode(SkillsFindByKeyAnyItem(ptUnit, 292), 5);
+		D2CommonSkillsSetNodeMode(SkillsFindByKeyAnyItem(ptUnit, 74), 4);
+		D2CommonSkillsSetNodeMode(SkillsFindByKeyAnyItem(ptUnit, 295), 5);
 	}
 	switch (nType)
 	{
 	case 242:
-		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 186, -1), 5);
-		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 183, -1), 5);
-		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 192, -1), 5);
+		D2CommonSkillsSetNodeMode(SkillsFindByKeyAnyItem(ptUnit, 186), 5);
+		D2CommonSkillsSetNodeMode(SkillsFindByKeyAnyItem(ptUnit, 183), 5);
+		D2CommonSkillsSetNodeMode(SkillsFindByKeyAnyItem(ptUnit, 192), 5);
 		break;
 	case 131:
-		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 183, -1), 7);
+		D2CommonSkillsSetNodeMode(SkillsFindByKeyAnyItem(ptUnit, 183), 7);
 		break;
 	case 243:
 		SkillsSetSkillLevel(ptUnit, 199, 1, TRUE);
 		SkillsSetSkillLevel(ptUnit, 188, nLevel + 8, TRUE);
-		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 188, -1), 10);
+		D2CommonSkillsSetNodeMode(SkillsFindByKeyAnyItem(ptUnit, 188), 10);
 		break;
 	case 417:
 	case 418:
 		SkillsSetSkillLevel(ptUnit, 0, 1, FALSE);
-		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 0, -1), 5);
+		D2CommonSkillsSetNodeMode(SkillsFindByKeyAnyItem(ptUnit, 0), 5);
 		break;
 	case 469:
 	case 474:
-		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 212, -1), 9);
+		D2CommonSkillsSetNodeMode(SkillsFindByKeyAnyItem(ptUnit, 212), 9);
 		break;
 	case 543:
-		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 87, -1), 10);
+		D2CommonSkillsSetNodeMode(SkillsFindByKeyAnyItem(ptUnit, 87), 10);
 		break;
 	case 544:
 	case 570:
 		SkillsSetSkillLevel(ptUnit, 212, 1, FALSE);
-		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 212, -1), 10);
+		D2CommonSkillsSetNodeMode(SkillsFindByKeyAnyItem(ptUnit, 212), 10);
 		SkillsSetSkillLevel(ptUnit, 292, 1, FALSE);
-		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 292, -1), 4);
+		D2CommonSkillsSetNodeMode(SkillsFindByKeyAnyItem(ptUnit, 292), 4);
 		break;
 	case 571:
-		D2CommonSkillsSetNodeMode(D2CommonSkillsFindByKey(ptUnit, 97, -1), 5);
+		D2CommonSkillsSetNodeMode(SkillsFindByKeyAnyItem(ptUnit, 97), 5);
 		break;
 	}
 }
@@ -400,7 +402,7 @@ BYTE __stdcall MonsterUnitGetBestSlotRank(HUNIT ptUnit)
 	BYTE bSlot;
 	DWORD dwCode;
 	DWORD dwOut2;
-	BYTE *pRecord;
+	PTITEMSTXT pRecord;
 
 	if (ptUnit->eType != UNIT_MONSTER)
 		return 0;
@@ -414,11 +416,11 @@ BYTE __stdcall MonsterUnitGetBestSlotRank(HUNIT ptUnit)
 			continue;
 		if (dwCode == 544500076 || dwCode == 543450477 || dwCode == 544831080)
 			continue;
-		pRecord = (BYTE *)D2CommonItemTblsFindItemByCode(dwCode, &dwOut2);
+		pRecord = (PTITEMSTXT)D2CommonItemTblsFindItemByCode(dwCode, &dwOut2);
 		if (pRecord == NULL)
 			continue;
-		if (pRecord[46] > bBest)
-			bBest = pRecord[46];
+		if (pRecord->lightradius > bBest)
+			bBest = pRecord->lightradius;
 	}
 	return bBest;
 }
@@ -466,7 +468,7 @@ int __stdcall MonsterResolvePopulationIndex(DWORD dwAreaRef, int nClass)
 		nMember = nFirst;
 		for (i = 0; i < nRunLength; i++)
 		{
-			if (ptMonStats->Level[0] > ptLvlEntry->MonLvl1 + 1)
+			if (ptMonStats->Level[0] > ptLvlEntry->MonLvlEx[0] + 1)
 				break;
 			nMember++;
 			ptMonStats++;
@@ -486,7 +488,7 @@ BOOL __stdcall MonsterUnitTestBoss(HUNIT ptUnit)
 	if (ptUnit->eType == UNIT_MONSTER)
 	{
 		ptStats = (PTMONSTATS)D2CommonMonsterTblsGetStats(ptUnit->dwClassId);
-#line 585
+#line 586
 		D2ASSERT(ptStats);
 		if (ptStats->eBoss)
 			return TRUE;
@@ -507,18 +509,18 @@ void __stdcall MonsterGetTypeDirection(HUNIT hMonster, int *pnX, int *pnY)
 {
 	int nIndex;
 
-#line 601
+#line 602
 	D2ASSERT(UnitGetType (hMonster) == UNIT_MONSTER);
 	nIndex = hMonster->dwClassId - MonsterUnitGetTypeLocalIndex(hMonster);
-#line 613
-	D2ASSERT(nIndex < scnDirectionTableSize);
 #line 614
+	D2ASSERT(nIndex < scnDirectionTableSize);
+#line 615
 	D2ASSERT(nIndex >= 0);
 	*pnX = sgtDirectionTable[nIndex][0];
 	*pnY = sgtDirectionTable[nIndex][1];
 }
 
-int __stdcall MonsterGetDexDamageKind(HUNIT hUnit)
+int __stdcall MonsterGetHirelingKind(HUNIT hUnit)
 {
 	if (UnitGetType(hUnit) == UNIT_MONSTER)
 	{
@@ -536,4 +538,72 @@ int __stdcall MonsterGetDexDamageKind(HUNIT hUnit)
 		}
 	}
 	return 0;
+}
+
+struct MONSTERSCALE
+{
+	int nStat;
+	int nSetStat;
+	int nSetStat2;
+	int nNightmareMul;
+	int nNightmareDiv;
+	int nHellMul;
+	int nHellDiv;
+};
+static const MONSTERSCALE sgtMonsterScale[3] =
+{
+	{ 6, 6, 7, 1, 2, 1, 2 },
+	{ 31, 31, 31, 10, 12, 10, 12 },
+	{ 13, 13, 13, 10, 17, 10, 26 },
+};
+extern const int scnMonsterScaleSize = arrsize(sgtMonsterScale);
+
+void __stdcall StatsUnitAddValue(HUNIT hUnit, int eStat, int nValue);
+
+void __stdcall MonsterApplyDifficulty(HUNIT hMonster, BOOL fExpansion, BYTE bDifficulty)
+{
+	PTMONSTATS ptMonStats;
+	const MONSTERSCALE *ptScale;
+	int i;
+	int nValue;
+	int nMul;
+	int nDiv;
+
+#line 649
+	D2ASSERT(hMonster);
+#line 650
+	D2ASSERT(UnitGetType (hMonster) == UNIT_MONSTER);
+	ptMonStats = (PTMONSTATS)D2CommonMonsterTblsGetStats(hMonster->dwClassId);
+	if (ptMonStats->bAlign == 1 || bDifficulty == 0)
+		return;
+	if (!fExpansion)
+	{
+		ptScale = sgtMonsterScale;
+		for (i = 0; i < scnMonsterScaleSize; i++)
+		{
+			nValue = D2CommonStatsUnitGetValue(hMonster, ptScale->nStat);
+			if (bDifficulty == 1)
+			{
+				nMul = ptScale->nNightmareMul;
+				nDiv = ptScale->nNightmareDiv;
+			}
+			else
+			{
+				nMul = ptScale->nHellMul;
+				nDiv = ptScale->nHellDiv;
+			}
+#line 697
+			D2ASSERT(nDiv != 0);
+			nValue = nMul * nValue / nDiv;
+			D2CommonStatsUnitSetValue(hMonster, ptScale->nSetStat, nValue);
+			if (ptScale->nSetStat != ptScale->nSetStat2)
+				D2CommonStatsUnitSetValue(hMonster, ptScale->nSetStat2, nValue);
+			ptScale++;
+		}
+		D2CommonStatsUnitSetValue(hMonster, 12, ptMonStats->Level[0] + bDifficulty * 25);
+	}
+	else if (bDifficulty == 2)
+	{
+		StatsUnitAddValue(hMonster, 36, 50);
+	}
 }

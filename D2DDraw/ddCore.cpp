@@ -56,7 +56,7 @@ BOOL WINAPI DdDetectBoards(void)
 	tSystemInfo = (ERRORMANAGERSYSINFO *)FogErrorManagerGetSysInfo();
 #line 108
 	D2ASSERT(tSystemInfo);
-	if (tSystemInfo->dwOsType == 3 && !(tSystemInfo->flVersion >= 5.0f))
+	if (tSystemInfo->dwOsType == 4 && !(tSystemInfo->flVersion >= 5.0f))
 		sgfDirectX3 = TRUE;
 	if (sgfDirectX3)
 		FogErrorManagerLog("Restricted to DirectX 3 support.");

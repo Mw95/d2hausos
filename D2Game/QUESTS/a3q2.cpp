@@ -198,6 +198,11 @@ void __fastcall A3Q2Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 6);
 }
 
+#line 1727
+void __fastcall A2Q2UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
+{
+}
+
 #line 1038
 void __fastcall A3Q2ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
@@ -386,7 +391,8 @@ static __inline void A3Q2SendPart(QUEST *pQuest, QUESTPARAM *pqParam, BYTE bStat
 	tCmd.bStatusFlags = bFlags;
 	tCmd.bQuest = 16;
 	tCmd.bStatus = bStatus;
-	SCmdSendQuestStatus(SUnitGetClient(pqParam->hPlayer), &tCmd);
+#line 567
+	SCmdSendQuestStatus(SUnitGetClient(pqParam->hPlayer, D2_THIS_FILE, __LINE__), &tCmd);
 }
 
 void __fastcall A3Q2ItemAcquired(QUEST *pQuest  , QUESTPARAM *pqParam )

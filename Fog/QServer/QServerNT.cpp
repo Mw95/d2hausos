@@ -9,7 +9,7 @@ static DWORD __stdcall QServerNTReadThread(void *pContext);
 static BOOL __fastcall QServerNTProcess(QSERVER *ptServer, int nConnection, DWORD dwMilliseconds);
 static BOOL __fastcall QServerNTRead(QSERVER *ptServer, QSCLIENT *ptClient, BOOL fLog);
 static BOOL __fastcall QServerNTWrite(QSERVER *ptServer, QSCLIENT *ptClient);
-static __inline void QServerNTQueue(QSCLIENT *ptClient, const BYTE *pbData, DWORD dwBytes);
+extern __inline void QServerNTQueue(QSCLIENT *ptClient, const BYTE *pbData, DWORD dwBytes);
 static __inline SOCKET QServerNTAccept(QSERVER *ptServer, int nConnection);
 void QServerNTRemoveFromQueue(QSCLIENT *ptClient);
 
@@ -510,7 +510,7 @@ static BOOL __fastcall QServerNTRead(QSERVER *ptServer, QSCLIENT *ptClient, BOOL
 	return FALSE;
 }
 
-static __inline void QServerNTQueue(QSCLIENT *ptClient, const BYTE *pbData, DWORD dwBytes)
+extern __inline void QServerNTQueue(QSCLIENT *ptClient, const BYTE *pbData, DWORD dwBytes)
 {
 	QSSENDBUF *ptBuffer;
 	QSSENDBUF *ptTail;

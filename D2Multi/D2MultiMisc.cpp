@@ -15,7 +15,7 @@ extern "C" BOOL WINAPI DllMain(HINSTANCE hInstance, DWORD dwReason, LPVOID lpRes
 {
 	if (D2LangStrGetUseLanguage() == 9)
 	{
-		gatControls[148].nY = 101;
+		gatControls[145].nY = 101;
 		gatControls[91].nY = 98;
 		gatControls[99].nY = 98;
 		gatControls[54].nY = 101;

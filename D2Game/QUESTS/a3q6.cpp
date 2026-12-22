@@ -75,7 +75,8 @@ void __fastcall A3Q6CreditPartyMember(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	D2CommonQuestRecordSetBit(pRecord, 22, 13);
 	D2CommonQuestRecordSetBit(pRecord, 22, 0);
 	D2CommonQuestRecordSetBit(pRecord, 22, 11);
-	ClientSetStep(SUnitGetClient(hUnit), 3, ptGame->bDifficultyLevel);
+#line 204
+	ClientSetStep(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 3, ptGame->bDifficultyLevel);
 	pQuest = QuestsFind(ptGame, 20);
 	if (pQuest)
 		((A3Q6RECORD *)pQuest->pQuestRecord)->nCreditedPlayers++;
@@ -447,12 +448,6 @@ void __fastcall A3Q6NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
 	QuestsTextMessage(pqParam->ptGame, pqParam->hPlayer, pqParam->hEventUnit);
 }
 
-#line 1151
-void __fastcall A2Q5PlayerDone(QUEST *pQuest, QUESTPARAM *pqParam)
-{
-	QuestsPlayerDone(pQuest, pqParam);
-}
-
 #line 495
 static __inline void *A3Q6RecordI(UNIT *hPlayer, GAME *ptGame)
 {
@@ -464,7 +459,8 @@ static __inline void A3Q6CreditKillerI(GAME *ptGame, UNIT *hUnit, void *pRecord)
 	D2CommonQuestRecordSetBit(pRecord, 22, 13);
 	D2CommonQuestRecordSetBit(pRecord, 22, 0);
 	D2CommonQuestRecordSetBit(pRecord, 22, 11);
-	ClientSetStep(SUnitGetClient(hUnit), 3, ptGame->bDifficultyLevel);
+#line 204
+	ClientSetStep(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 3, ptGame->bDifficultyLevel);
 }
 
 void __fastcall A3Q6UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
@@ -515,7 +511,7 @@ void __fastcall A3Q6UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 	pqParam->hEventUnit->dwDropItemCode = A3Q6_CODE_MSS;
 	for (i = 0; i < pQuestRecord->nCreditedPlayers; i++)
 	{
-		if (ITEMSDropFromUnit(pqParam->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 91, FALSE))
+		if (ITEMSDropFromUnit(pqParam->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 103, FALSE))
 		{
 			pQuestRecord->bMssDropped = 1;
 			pQuestRecord->nMssDropped++;
@@ -545,7 +541,8 @@ BOOL __fastcall A3Q6CreditInAct(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	D2CommonQuestRecordSetBit(pRecord, 22, 13);
 	D2CommonQuestRecordSetBit(pRecord, 22, 0);
 	D2CommonQuestRecordSetBit(pRecord, 22, 11);
-	ClientSetStep(SUnitGetClient(hUnit), 3, ptGame->bDifficultyLevel);
+#line 204
+	ClientSetStep(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 3, ptGame->bDifficultyLevel);
 	((A3Q6RECORD *)pQuest->pQuestRecord)->nCreditedPlayers++;
 	return FALSE;
 }

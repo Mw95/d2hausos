@@ -147,7 +147,7 @@ void __fastcall SUnitProxyAlloc(GAME *ptGame  )
 	ptProxy->nNpcs = 0;
 	ptProxy->field_10 = 0;
 	D2CommonSeedInit(&ptProxy->tSeed);
-	D2CommonSeedSet(&ptProxy->tSeed, D2CommonSeedInvent(0));
+	D2CommonSeedSet(&ptProxy->tSeed, D2CommonSeedNext(&ptGame->ptAct[NUM_ACTS]));
 	if (!gdwItemCqv)
 		D2CommonItemTblsFindItemByCode(544633187, &gdwItemCqv);
 	if (!gdwItemAqv)

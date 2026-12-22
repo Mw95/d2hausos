@@ -174,7 +174,7 @@ static int __fastcall UIPanelGetSmoothedStat(int nStat);
 BOOL __fastcall UIPanelTestPointOnRunButton(int nX, int nY);
 static void __fastcall UIPanelPlaceOrTakeBeltItem(UNIT *ptPlayer, DWORD dwInventory, int nX, int nY);
 static void __fastcall UIPanelSetBeltHoverAt(UNIT *ptPlayer, DWORD dwInventory, int nX, int nY);
-static void __fastcall UIPanelUseBeltBox(UNIT *ptPlayer, DWORD dwInventory, int nBox);
+static void __fastcall UIPanelUseBeltBox(UNIT *ptPlayer, DWORD dwInventory, int nBox, BOOL fShift);
 void __fastcall UIPanelSetBeltRow(int nFrame);
 BOOL __fastcall UIPanelTestPointOnBelt(_PARAMS *ptMsg);
 
@@ -475,15 +475,18 @@ void __fastcall UIPanelDrawHandWarnings(void)
 				continue;
 			ptItemTxt = (ITEMSTXT *)D2CommonItemTblsGetItemStats(ptItem->dwClassId);
 			dwCount = D2CommonStatsUnitGetValue(ptItem, 70);
-			for (dwNode = (DWORD)D2CommonINVENTORYGetCategoryListHead(dwInventory); dwNode; dwNode = D2CommonINVENTORYNodeGetNext(dwNode))
+			if (!D2CommonITEMSTestModTypeMagicOrAbove(ptItem))
 			{
-				ptOther = (UNIT *)D2CommonINVENTORYNodeGetKeyA(dwNode);
-				if (ptOther == ptItem || D2CommonITEMSDataGetPage(ptOther))
-					continue;
-				ptOtherTxt = (ITEMSTXT *)D2CommonItemTblsGetItemStats(ptOther->dwClassId);
-				if (ptOtherTxt->code != ptItemTxt->code)
-					continue;
-				dwCount += (DWORD)D2CommonStatsUnitGetValue(ptOther, 70);
+				for (dwNode = (DWORD)D2CommonINVENTORYGetCategoryListHead(dwInventory); dwNode; dwNode = D2CommonINVENTORYNodeGetNext(dwNode))
+				{
+					ptOther = (UNIT *)D2CommonINVENTORYNodeGetKeyA(dwNode);
+					if (ptOther == ptItem || D2CommonITEMSDataGetPage(ptOther))
+						continue;
+					ptOtherTxt = (ITEMSTXT *)D2CommonItemTblsGetItemStats(ptOther->dwClassId);
+					if (ptOtherTxt->code != ptItemTxt->code)
+						continue;
+					dwCount += (DWORD)D2CommonStatsUnitGetValue(ptOther, 70);
+				}
 			}
 			if (dwCount <= sgatPanelStackWarns[k].dwLow1)
 			{
@@ -1790,7 +1793,7 @@ void __stdcall UIPanelOnRButtonDown(_PARAMS *ptMsg)
 				break;
 			}
 		}
-		UIPanelUseBeltBox(ptPlayer, ptPlayer->ptInventory, nBox);
+		UIPanelUseBeltBox(ptPlayer, ptPlayer->ptInventory, nBox, (ptMsg->dwWParam & MK_SHIFT) != 0);
 		StormSMsgBreakHandlerChain(ptMsg);
 		return;
 	}
@@ -1798,16 +1801,17 @@ void __stdcall UIPanelOnRButtonDown(_PARAMS *ptMsg)
 	sgfPanelBeltHover = FALSE;
 }
 
-static void __fastcall UIPanelUseBeltBox(UNIT *ptPlayer, DWORD dwInventory, int nBox)
+static void __fastcall UIPanelUseBeltBox(UNIT *ptPlayer, DWORD dwInventory, int nBox, BOOL fShift)
 {
 	INVGRIDTXT tGrid;
 	UNIT *ptItem;
 	ITEMSTXT *ptItemStats;
 	DWORD dwRecord;
-	DWORD dwX;
-	DWORD dwY;
+	DWORD dwPet;
 	BOOL fScroll;
 
+	if (!GameIsExpansion())
+		fShift = FALSE;
 	if (D2CommonINVENTORYGetCursorItem(dwInventory) || UIGetState(9))
 		return;
 	dwRecord = D2CommonUnitGetInvRecordIndex(ptPlayer, 0);
@@ -1816,7 +1820,7 @@ static void __fastcall UIPanelUseBeltBox(UNIT *ptPlayer, DWORD dwInventory, int 
 	if (!ptItem)
 		return;
 	ptItemStats = (ITEMSTXT *)D2CommonItemTblsGetItemStats(ptItem->dwClassId);
-#line 2609
+#line 2616
 	D2ASSERT(ptItemStats);
 	fScroll = ptItemStats->unique == 1 || ptItemStats->quest == 1;
 	if (!fScroll && ptItemStats->useable != 1)
@@ -1831,11 +1835,19 @@ static void __fastcall UIPanelUseBeltBox(UNIT *ptPlayer, DWORD dwInventory, int 
 	}
 	if (ItemTestStatListOrPlayerState(ptItem))
 		return;
-	dwY = D2CommonUnitGetY(ptPlayer);
-
-	MsgSendCommandThreeDwords(38, ptItem->dwId, D2CommonUnitGetX(ptPlayer), dwY);
+	MsgSendCommandThreeDwords(38, ptItem->dwId, fShift, 0);
 	ItemCreateStatList(ptItem);
-	SoundInstCreateOrReuse(ItemGetSoundRemapped(ptItem), NULL, 0, 0, 0);
+	if (!fShift)
+	{
+		SoundInstCreateOrReuse(ItemGetSoundRemapped(ptItem), NULL, 0, 0, 0);
+		sgfPanelBeltHover = FALSE;
+		return;
+	}
+	dwPet = RosterPetsFindFirstOfKind(ptPlayer, 7, FALSE);
+	if (dwPet != (DWORD)-1)
+		UnitSndPlayEventById(dwPet, UNIT_MONSTER, 83);
+	else
+		SoundInstCreateOrReuse(ItemGetSoundRemapped(ptItem), NULL, 0, 0, 0);
 	sgfPanelBeltHover = FALSE;
 }
 
@@ -1853,7 +1865,7 @@ void __cdecl UIPanelOnUseBeltBoxOne(void)
 	if (sgabPanel1013eb10[0] != 1)
 		return;
 	ptPlayer = UnitGetPlayer();
-	UIPanelUseBeltBox(ptPlayer, ptPlayer->ptInventory, 0);
+	UIPanelUseBeltBox(ptPlayer, ptPlayer->ptInventory, 0, GetKeyState(VK_SHIFT) & 32768);
 }
 
 void __cdecl UIPanelOnUseBeltBoxTwo(void)
@@ -1865,7 +1877,7 @@ void __cdecl UIPanelOnUseBeltBoxTwo(void)
 	if (sgabPanel1013eb10[1] != 1)
 		return;
 	ptPlayer = UnitGetPlayer();
-	UIPanelUseBeltBox(ptPlayer, ptPlayer->ptInventory, 1);
+	UIPanelUseBeltBox(ptPlayer, ptPlayer->ptInventory, 1, GetKeyState(VK_SHIFT) & 32768);
 }
 
 void __cdecl UIPanelOnUseBeltBoxThree(void)
@@ -1877,7 +1889,7 @@ void __cdecl UIPanelOnUseBeltBoxThree(void)
 	if (sgabPanel1013eb10[2] != 1)
 		return;
 	ptPlayer = UnitGetPlayer();
-	UIPanelUseBeltBox(ptPlayer, ptPlayer->ptInventory, 2);
+	UIPanelUseBeltBox(ptPlayer, ptPlayer->ptInventory, 2, GetKeyState(VK_SHIFT) & 32768);
 }
 
 void __cdecl UIPanelOnUseBeltBoxFour(void)
@@ -1889,7 +1901,7 @@ void __cdecl UIPanelOnUseBeltBoxFour(void)
 	if (sgabPanel1013eb10[3] != 1)
 		return;
 	ptPlayer = UnitGetPlayer();
-	UIPanelUseBeltBox(ptPlayer, ptPlayer->ptInventory, 3);
+	UIPanelUseBeltBox(ptPlayer, ptPlayer->ptInventory, 3, GetKeyState(VK_SHIFT) & 32768);
 }
 
 void __fastcall UIPanelSetBeltBoxHasItem(DWORD dwColumn, DWORD bValue)
@@ -1910,7 +1922,7 @@ void __fastcall UIPanelResetBeltHover(void)
 
 inline void __fastcall UIPanelSetBeltRow(int nFrame)
 {
-#line 2737
+#line 2762
 	D2ASSERT(nFrame >= 0 && NUM_PANELBELTS);
 	sgnPanelBelt = nFrame;
 }

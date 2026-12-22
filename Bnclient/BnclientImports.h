@@ -47,6 +47,7 @@ extern "C" DWORD __stdcall StormOrdinal465(DWORD);
 extern "C" DWORD __stdcall StormOrdinal491(DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal494(DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal506(DWORD);
+extern "C" DWORD __stdcall StormOrdinal510(DWORD);
 extern "C" DWORD __stdcall StormOrdinal509(DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal541(DWORD);
 extern "C" DWORD __stdcall StormOrdinal542(DWORD, DWORD, DWORD);
@@ -209,5 +210,8 @@ extern "C" DWORD __stdcall StormOrdinal571(DWORD, BYTE);
 
 #define StormSStrLen(pszString) \
 	StormOrdinal506((DWORD)(pszString))
+
+#define StormSStrUpper(pszString) \
+	((char *)StormOrdinal510((DWORD)(pszString)))
 
 #endif

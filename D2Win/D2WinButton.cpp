@@ -157,13 +157,6 @@ BOOL __fastcall D2WinButtonOnWheel(D2WINBUTTON *ptBtnData, int nDelta)
 	return FALSE;
 }
 
-static inline BOOL D2WinButtonTestFlag(D2WINBUTTON *ptBtnData, int nBit)
-{
-	if (ptBtnData->dwFlags & gdwBitMasks[nBit])
-		return TRUE;
-	return FALSE;
-}
-
 static inline BOOL D2WinButtonHitTest(D2WINBUTTON *ptBtnData, int nX, int nY)
 {
 	int nBottom = ptBtnData->nY;
@@ -199,7 +192,7 @@ BOOL __fastcall D2WinButtonDraw(D2WINBUTTON *ptBtnData)
 #line 333
 	D2ASSERT(ptBtnData->eType == D2WIN_BUTTON);
 	nCel = ptBtnData->nFirstCel;
-	if (D2WinButtonTestFlag(ptBtnData, 2) && D2WinButtonTestFlag(ptBtnData, 0))
+	if ((ptBtnData->dwFlags & gdwBitMasks[2]) && (ptBtnData->dwFlags & gdwBitMasks[0]))
 	{
 		if (ptBtnData->fPressed)
 		{
@@ -217,9 +210,9 @@ BOOL __fastcall D2WinButtonDraw(D2WINBUTTON *ptBtnData)
 	}
 	else
 		nCel += ptBtnData->nDisabledCel;
-	if (ptBtnData->hCelFile && D2WinButtonTestFlag(ptBtnData, 2))
+	if (ptBtnData->hCelFile && (ptBtnData->dwFlags & gdwBitMasks[2]))
 	{
-		dwDrawMode = (D2WinButtonTestFlag(ptBtnData, 0) || (ptBtnData->dwButtonFlags & 32)) ? 5 : 1;
+		dwDrawMode = ((ptBtnData->dwFlags & gdwBitMasks[0]) || (ptBtnData->dwButtonFlags & 32)) ? 5 : 1;
 		nY = ptBtnData->nY - ptBtnData->nHeight + 1;
 		nLeft = ptBtnData->nX;
 		nCols = (ptBtnData->nWidth + 255) >> 8;
@@ -243,26 +236,18 @@ BOOL __fastcall D2WinButtonDraw(D2WINBUTTON *ptBtnData)
 				D2gfxScaleDrawCel(&tCelContext, nLeft + nCol * 256, ptBtnData->nY, -1, dwDrawMode, 0);
 			}
 		}
+		ptBtnData->dwFont = 10;
 		if (ptBtnData->nHeight >= 35)
 		{
 			ptBtnData->dwFont = 9;
 			nTextOffset = 4;
 		}
-		else if (ptBtnData->nHeight == 25)
-		{
-			ptBtnData->dwFont = 10;
-			nTextOffset = 2;
-		}
+		else if (ptBtnData->nHeight == 32)
+			nTextOffset = 3;
 		else if (ptBtnData->nHeight > 20)
-		{
-			ptBtnData->dwFont = 10;
 			nTextOffset = 2;
-		}
 		else
-		{
-			ptBtnData->dwFont = 10;
 			nTextOffset = 1;
-		}
 		ptBtnData->dwColor = 0;
 		if (ptBtnData->wszText[0])
 		{
@@ -338,9 +323,9 @@ static BOOL __stdcall D2WinButtonMouseDown(_PARAMS *ptMsg)
 	BOOL fPress = TRUE;
 
 	ptBtnData = (D2WINBUTTON *)ptMsg->window;
-#line 508
+#line 509
 	D2ASSERT(ptBtnData->eType == D2WIN_BUTTON);
-	if (!D2WinButtonTestFlag(ptBtnData, 2) || !D2WinButtonTestFlag(ptBtnData, 0))
+	if (!(ptBtnData->dwFlags & gdwBitMasks[2]) || !(ptBtnData->dwFlags & gdwBitMasks[0]))
 		return FALSE;
 	dwButtonFlags = ptBtnData->dwButtonFlags;
 	if (dwButtonFlags & 2)
@@ -361,7 +346,7 @@ static BOOL __stdcall D2WinButtonMouseDown(_PARAMS *ptMsg)
 			D2SoundFastPlay("data\\global\\sfx\\cursor\\button.wav");
 		if ((ptBtnData->dwButtonFlags & 3) && ptBtnData->pfnCallback)
 		{
-#line 544
+#line 545
 			D2ASSERT(sgtWindowData.deadChildrenLocked > 0);
 			ptBtnData->pfnCallback(ptMsg);
 		}
@@ -375,11 +360,11 @@ static BOOL __stdcall D2WinButtonMouseUp(_PARAMS *ptMsg)
 	BOOL fResult;
 
 	ptBtnData = (D2WINBUTTON *)ptMsg->window;
-#line 561
+#line 562
 	D2ASSERT(ptBtnData->eType == D2WIN_BUTTON);
 	fResult = FALSE;
 	ptBtnData->dwFlags |= gdwBitMasks[1];
-	if (!D2WinButtonTestFlag(ptBtnData, 2) || !D2WinButtonTestFlag(ptBtnData, 0))
+	if (!(ptBtnData->dwFlags & gdwBitMasks[2]) || !(ptBtnData->dwFlags & gdwBitMasks[0]))
 	{
 		ptBtnData->dwFlags &= gdwInvBitMasks[1];
 		return FALSE;
@@ -389,7 +374,7 @@ static BOOL __stdcall D2WinButtonMouseUp(_PARAMS *ptMsg)
 		ptBtnData->fPressed = FALSE;
 		if (ptBtnData->fMouseInside && ptBtnData->pfnCallback)
 		{
-#line 578
+#line 579
 			D2ASSERT(sgtWindowData.deadChildrenLocked > 0);
 			fResult = ptBtnData->pfnCallback(ptMsg);
 		}
@@ -406,14 +391,14 @@ static BOOL __stdcall D2WinButtonKey(_PARAMS *ptMsg)
 	_PARAMS tMsg;
 
 	ptBtnData = (D2WINBUTTON *)ptMsg->window;
-#line 600
+#line 601
 	D2ASSERT(ptBtnData->eType == D2WIN_BUTTON);
 	fResult = FALSE;
 	if (ptMsg->dwMessage != WM_CHAR) {
 		if (ptBtnData->dwKey == ptMsg->dwWParam && ptBtnData->pfnMouseDown)
 		{
 			ptBtnData->nClickFrames = 1;
-#line 610
+#line 611
 			D2ASSERT(sgtWindowData.deadChildrenLocked > 0);
 			fResult = ptBtnData->pfnMouseDown(ptMsg);
 			if (ptBtnData->pfnMouseUp)

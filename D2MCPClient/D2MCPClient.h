@@ -32,8 +32,12 @@ struct D2MCPCONNECT
 	DWORD field_18;
 	DWORD field_1c;
 	DWORD field_20;
-	BYTE field_24[20];
-	char field_38[128];
+	DWORD field_24;
+	DWORD field_28;
+	DWORD field_2c;
+	DWORD field_30;
+	BYTE field_34[20];
+	char field_48[128];
 };
 
 struct D2MCPGAMECREATE

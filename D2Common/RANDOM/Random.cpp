@@ -78,8 +78,8 @@ int __fastcall SeedBetween(D2SEED *ptSeed, int nLowBound, int nHighBound)
 
 DWORD __fastcall SeedRand(D2SEED *ptSeed, DWORD nMax)
 {
-#line 220
-	D2ASSERT((int)nMax > 0);
+	if ((int)nMax <= 0)
+		return 0;
 	if (nMax & (nMax - 1))
 		return SeedAdvance(ptSeed) % nMax;
 	return SeedAdvance(ptSeed) & (nMax - 1);

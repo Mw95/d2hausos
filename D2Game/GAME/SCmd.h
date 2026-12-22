@@ -77,8 +77,8 @@ void __fastcall SCmdSendPing(CLIENT *ptClient, DWORD dwTick);
 void __fastcall SCmdSendCorpse(CLIENT *ptClient, DWORD dwUnitId, DWORD dwBodyId, BYTE bAdd);
 void __fastcall SCmdSendNearList(CLIENT *ptClient);
 int __fastcall SCmdSendItemStat(CLIENT *ptClient, UNIT *hUnit, BYTE bGate, int nStat, DWORD dwValue);
-struct SCMDCOPY33;
-int __fastcall SCmdSendMissile(CLIENT *ptClient, const struct SCMDCOPY33 *ptPacket);
+struct SCMDCOPY32;
+int __fastcall SCmdSendMissile(CLIENT *ptClient, const struct SCMDCOPY32 *ptPacket);
 
 void __fastcall SCmdSendSkillState(CLIENT *ptClient, BYTE bType, DWORD dwUnitId, WORD wSkill, BYTE bCount);
 void __fastcall SCmdSendItemToCursor(CLIENT *ptClient, UNIT *hOwner, UNIT *hItem, DWORD dwFlags);

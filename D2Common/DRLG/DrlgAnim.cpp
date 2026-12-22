@@ -20,9 +20,11 @@ void __fastcall DrlgRoomAnimateNear(ROOM *ptRoom)
 			continue;
 		for (ptAnim = ptNear->ptDrlgTiles->ptFirstAnim; ptAnim; ptAnim = ptAnim->ptNext)
 		{
-			ptAnim->pptFrames[ptAnim->nAnimPos >> 8]->dwFlags |= 8;
+			if (ptAnim->pptFrames[ptAnim->nAnimPos >> 8])
+				ptAnim->pptFrames[ptAnim->nAnimPos >> 8]->dwFlags |= 8;
 			ptAnim->nAnimPos = (ptAnim->nAnimRate + ptAnim->nAnimPos) % (ptAnim->nNumFrames << 8);
-			ptAnim->pptFrames[ptAnim->nAnimPos >> 8]->dwFlags &= ~8;
+			if (ptAnim->pptFrames[ptAnim->nAnimPos >> 8])
+				ptAnim->pptFrames[ptAnim->nAnimPos >> 8]->dwFlags &= ~8;
 		}
 	}
 }
@@ -82,12 +84,12 @@ static void __fastcall sAnimateTiles(ROOM *ptRoom, int nStep, PTDRLGTILE ptTiles
 			bSub = 0;
 		}
 		dwFound = D2CMPTileLibraryFindTiles(ptRoom->apTileProjects, ptTile->nOrientation, bCode, bSub, ahTiles, 40);
-#line 153
+#line 155
 		ptAnim = (PTDRLGTILEANIM)D2ALLOCPOOL(pPool, sizeof(DRLGTILEANIM));
 		memset(ptAnim, 0, sizeof(DRLGTILEANIM));
 		ptAnim->nAnimPos = 0;
 		ptAnim->nNumFrames = (int)dwFound;
-#line 159
+#line 161
 		ptAnim->pptFrames = (PTDRLGTILE *)D2ALLOCPOOL(pPool, dwFound * sizeof(PTDRLGTILE));
 		memset(ptAnim->pptFrames, 0, dwFound * sizeof(PTDRLGTILE));
 		ptAnim->nAnimRate = nStep;
@@ -103,7 +105,7 @@ static void __fastcall sAnimateTiles(ROOM *ptRoom, int nStep, PTDRLGTILE ptTiles
 
 			if (i >= dwFound)
 			{
-#line 179
+#line 181
 				D2WARNMSG((const char *)FogDataArraysSprintf(szMessage, "Animating tiles missing Rarity 0 Tile - Style %d Seq %d", bCode, bSub));
 				i = 0;
 			}
@@ -120,7 +122,7 @@ static void __fastcall sAnimateTiles(ROOM *ptRoom, int nStep, PTDRLGTILE ptTiles
 				}
 				if (i >= dwFound)
 				{
-#line 200
+#line 202
 					D2WARNMSG((const char *)FogDataArraysSprintf(szMessage, "Animating tiles missing Rarity %d Tile - Style %d Seq %d", dwFrame, bCode, bSub));
 				}
 				if (i >= dwFound)

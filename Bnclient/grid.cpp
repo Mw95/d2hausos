@@ -382,7 +382,7 @@ const char *__fastcall GridGetOwner(void)
 	return sgpOwner;
 }
 
-const char *__fastcall GridGetCDKey(BYTE bExpansion)
+const char *__fastcall GridGetCDKey(BOOL fExpansion)
 {
-	return bExpansion ? sgpExpansionCDKey : sgpCDKey;
+	return fExpansion ? sgpExpansionCDKey : sgpCDKey;
 }

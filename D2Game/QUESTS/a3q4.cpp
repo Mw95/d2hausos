@@ -599,7 +599,7 @@ void __fastcall A3Q4UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 			return;
 	}
 	pqParam->hEventUnit->dwDropItemCode = A3Q4_CODE_FIGURINE;
-	if (ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 91, FALSE))
+	if (ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 103, FALSE))
 	{
 		pQuest->pCallback[8] = NULL;
 		pQuestRecord->bFigurinePending = 0;

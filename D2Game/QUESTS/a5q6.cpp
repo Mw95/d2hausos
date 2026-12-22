@@ -80,12 +80,13 @@ static __inline void A5Q6SendZooI(GAME *ptGame, UNIT *hUnit)
 	CLIENT *ptClient;
 	QUEST *pQuest;
 
-	ptClient = SUnitGetClient(hUnit);
+#line 578
+	ptClient = SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__);
 	tMsg.abData[0] = 80;
 	*(WORD *)&tMsg.abData[1] = 36;
 	pQuest = QuestsFind(ptGame, 36);
 	*(WORD *)&tMsg.abData[3] = (WORD)((A5Q6RECORD *)pQuest->pQuestRecord)->dwZooClass;
-	SCmdSendQuestCommand(SUnitGetClient(hUnit), (const struct SCMDCOPY15 *)&tMsg);
+	SCmdSendQuestCommand(ptClient, (const struct SCMDCOPY15 *)&tMsg);
 }
 
 void __fastcall A5Q6CreditPartyMember(GAME *ptGame, UNIT *hUnit, void *pArg)
@@ -109,7 +110,8 @@ void __fastcall A5Q6CreditPartyMember(GAME *ptGame, UNIT *hUnit, void *pArg)
 		return;
 	D2CommonQuestRecordSetBit(pRecord, 40, 0);
 	D2CommonQuestRecordSetBit(pRecord, 40, 13);
-	ClientSetStep(SUnitGetClient(hUnit), 5, ptGame->bDifficultyLevel);
+#line 384
+	ClientSetStep(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 5, ptGame->bDifficultyLevel);
 }
 
 BYTE __fastcall A5Q6Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
@@ -437,7 +439,8 @@ BOOL __fastcall A5Q6UnitEvent(GAME *ptGame, UNIT *hUnit, void *pArg)
 	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
 	if (D2CommonStepTestGridBit(pRecord, 40, 13))
 	{
-		ptClient = SUnitGetClient(hUnit);
+#line 472
+		ptClient = SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__);
 		tCmd.bCmd = 93;
 		tCmd.bQuest = 36;
 		tCmd.bStatusFlags = 2;
@@ -464,7 +467,8 @@ BOOL __fastcall A5Q6CreditNear(GAME *ptGame, UNIT *hUnit, void *pArg)
 		{
 			D2CommonQuestRecordSetBit(pRecord, 40, 13);
 			D2CommonQuestRecordSetBit(pRecord, 40, 0);
-			ClientSetStep(SUnitGetClient(hUnit), 5, ptGame->bDifficultyLevel);
+#line 418
+			ClientSetStep(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 5, ptGame->bDifficultyLevel);
 			pQuest = QuestsFind(ptGame, 36);
 			if (pQuest)
 				((A5Q6RECORD *)pQuest->pQuestRecord)->nCredited++;
@@ -592,7 +596,8 @@ void __fastcall A5Q6PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam)
 	if (D2CommonStepTestGridBit(pRecord, pQuest->eFilter, 0) || D2CommonStepTestGridBit(pRecord, pQuest->eFilter, 15))
 	{
 		D2CommonQuestRecordSetBit(pRecord, pQuest->eFilter, 10);
-		ClientSetStep(SUnitGetClient(pqParam->hPlayer), 5, pQuest->ptGame->bDifficultyLevel);
+#line 765
+		ClientSetStep(SUnitGetClient(pqParam->hPlayer, D2_THIS_FILE, __LINE__), 5, pQuest->ptGame->bDifficultyLevel);
 		return;
 	}
 	if (D2CommonStepTestGridBit(pRecord, pQuest->eFilter, 1) == 1)
@@ -691,7 +696,8 @@ BOOL __fastcall A5Q6OperateLastPortal(OBJOPERATE *pObjectParam)
 	if (D2CommonStepTestGridBit(pRecord, 40, 13))
 	{
 		LevelWarpUnit(pObjectParam->ptGame, pObjectParam->hPlayer, 109, 0);
-		ptClient = SUnitGetClient(pObjectParam->hPlayer);
+#line 922
+		ptClient = SUnitGetClient(pObjectParam->hPlayer, D2_THIS_FILE, __LINE__);
 		ptInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(pObjectParam->hPlayer);
 		GameFlushClients(pQuest->ptGame);
 		if (ptClient && !PlayerIsBusy(pObjectParam->hPlayer))

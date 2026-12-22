@@ -5,6 +5,7 @@
 #include "../GAME/SCmd.h"
 #include "InvMode.h"
 #include "../ITEMS/Items.h"
+#include "../ITEMS/ItemMode.h"
 #include "../UNIT/SUnit.h"
 #include "../UNIT/SUNITNPC.h"
 
@@ -47,7 +48,10 @@ void __fastcall INVENTORYModeSendItems(GAME *ptGame, UNIT *hUnit, CLIENT *ptClie
 	D2ASSERT(hInventory);
 	if (hOtherInventory)
 		hInventory = hOtherInventory;
-	for (ptNode = D2CommonINVENTORYGetDeltaListHead(hInventory); ptNode; ptNode = (void *)D2CommonINVENTORYNodeGetKeyB(ptNode))
+	ptNode = D2CommonINVENTORYGetDeltaListHead(hInventory);
+	if (!ptNode)
+		return;
+	for (; ptNode; ptNode = (void *)D2CommonINVENTORYNodeGetKeyB(ptNode))
 	{
 		hItem = SUnitFind(ptGame, UNIT_ITEM, D2CommonINVENTORYNodeGetDeltaItemId(ptNode));
 		if (!hItem)
@@ -56,7 +60,7 @@ void __fastcall INVENTORYModeSendItems(GAME *ptGame, UNIT *hUnit, CLIENT *ptClie
 		if (!(hItem->dwFlags & 1))
 			continue;
 		hItemInventory = hItem->ptInventory;
-#line 262
+#line 264
 		D2ASSERT(hItemInventory);
 		for (ptItemNode = D2CommonINVENTORYGetDeltaListHead(hItemInventory); ptItemNode; ptItemNode = (void *)D2CommonINVENTORYNodeGetKeyB(ptItemNode))
 		{
@@ -64,6 +68,11 @@ void __fastcall INVENTORYModeSendItems(GAME *ptGame, UNIT *hUnit, CLIENT *ptClie
 			if (hSubItem)
 				INVENTORYModeSendItem(hUnit, hItem, hSubItem, ptClient);
 		}
+	}
+	if (D2CommonMonsterGetHirelingKind(hUnit))
+	{
+		ITEMSModeCheckEquipment(ptGame, hUnit, FALSE, TRUE);
+		ITEMSModeRefreshItems(ptGame, hUnit, TRUE);
 	}
 }
 
@@ -266,16 +275,16 @@ void __fastcall INVENTORYModeResetItems(GAME *ptGame, UNIT *hUnit)
 			continue;
 		if (ITEMSDataTestCmdFlags(hItem, 16) || ITEMSDataTestCmdFlags(hItem, 16384))
 			D2CommonITEMSSetCategory(hItem, 0);
-#line 430
+#line 439
 		if (ITEMSDataTestCmdFlags(hItem, 32) && D2CommonITEMSDataTestFlags(hItem, 128))
-#line 455
+#line 464
 			D2CommonITEMSSetCategory(hItem, 0);
 		INVENTORYModeClearItemFlags(ptGame, hItem);
 		if (hItem->dwFlags & 1)
 		{
 			D2CommonUnitSetChanged(hItem, 0);
 			hItemInventory = hItem->ptInventory;
-#line 466
+#line 475
 			D2ASSERT(hItemInventory);
 			for (ptItemNode = D2CommonINVENTORYGetDeltaListHead(hItemInventory); ptItemNode; ptItemNode = (void *)D2CommonINVENTORYNodeGetKeyB(ptItemNode))
 			{

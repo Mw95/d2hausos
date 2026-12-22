@@ -90,7 +90,7 @@ BOOL WINAPI D3DDetectBoards(void)
 	tSystemInfo = (ERRORMANAGERSYSINFO *)FogErrorManagerGetSysInfo();
 #line 169
 	D2ASSERT(tSystemInfo);
-	if (tSystemInfo->dwOsType == 3 && !(tSystemInfo->flVersion >= 5.0f))
+	if (tSystemInfo->dwOsType == 4 && !(tSystemInfo->flVersion >= 5.0f))
 	{
 		FogErrorManagerLog("***** Windows NT versions less than 5.0 don't support Direct3D acceleration!");
 		return FALSE;

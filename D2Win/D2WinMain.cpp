@@ -148,7 +148,7 @@ BOOL __stdcall D2WinInitGraphics(DWORD dwWindowed, int nResolution)
 	sgtWindowData.field_30 = NULL;
 	sgtWindowData.fDarken = FALSE;
 	sgdwCursorCel = 0;
-	sgtWindowData.field_4c = NULL;
+	sgtWindowData.field_48 = NULL;
 	sgtWindowData.field_14 = nResolution;
 	sgtWindowData.field_08 = hWnd;
 	sgtWindowData.field_10 = dwWindowed;
@@ -170,7 +170,7 @@ BOOL __cdecl D2WinCreateParent(void)
 	sgtWindowData.field_34 = NULL;
 	D2WinRegisterMessages(D2gfxWindowGetHandle(), sgatMessages, NUM_WINDOW_MESSAGES);
 	D2WinPaletteSetAct(0);
-	sgtWindowData.field_4c = NULL;
+	sgtWindowData.field_48 = NULL;
 	return TRUE;
 }
 
@@ -242,7 +242,7 @@ BOOL __stdcall D2WinSetCursor(HCELFILE hCelFile)
 
 extern "C" void __stdcall D2WinSetQuitCallback(PFNWINQUIT pfnQuit)
 {
-	sgtWindowData.field_4c = pfnQuit;
+	sgtWindowData.field_48 = pfnQuit;
 }
 
 BOOL __fastcall D2WinQuitLoop(void)
@@ -265,8 +265,8 @@ DWORD __stdcall D2WinLoop(PFNWINLOOP pfnPass)
 		if (PeekMessageA(&tMsg, NULL, 0, 0, PM_NOREMOVE))
 		{
 			sgfLoop = GetMessageA(&tMsg, NULL, 0, 0);
-			if (!sgfLoop && sgtWindowData.field_4c)
-				sgtWindowData.field_4c();
+			if (!sgfLoop && sgtWindowData.field_48)
+				sgtWindowData.field_48();
 			TranslateMessage(&tMsg);
 			DispatchMessageA(&tMsg);
 		}

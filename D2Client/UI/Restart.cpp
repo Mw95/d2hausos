@@ -249,7 +249,9 @@ static struct
 	RESTARTMENUINFO atMenuInfoVideoEx[1];
 	RESTARTMENUITEM atMenuItemVideoEx[8];
 	RESTARTMENUINFO atMenuInfo10105620[1];
-	RESTARTMENUITEM atMenuItem10105638[7];
+	RESTARTMENUITEM atMenuItem10105638[6];
+	RESTARTMENUINFO atMenuInfoAutoMapEx[1];
+	RESTARTMENUITEM atMenuItemAutoMapEx[7];
 } sgtRestartMenus =
 {
 	{
@@ -774,6 +776,107 @@ static struct
 		},
 	},
 	{
+		{ 6, 45, 34, 49, 36, 0 },
+	},
+	{
+		{
+			-1,
+			0,
+			0,
+			"AutoMapOptions",
+			NULL,
+			NULL,
+			NULL,
+			NULL,
+			0,
+			0,
+			0,
+			{ "", "", "", "" },
+			NULL,
+			{ NULL, NULL, NULL, NULL },
+		},
+		{
+			1,
+			0,
+			0,
+			"AutoMapFade",
+			NULL,
+			(PFNRESTARTITEM)UIRestartOnAutoMapFade,
+			(PFNRESTARTITEM)UIRestartSetAutoMapFade,
+			(PFNRESTARTITEM)UIRestartSetAutoMapFade,
+			4,
+			0,
+			0,
+			{ "SmallNo", "Center", "Everything", "Auto" },
+			NULL,
+			{ NULL, NULL, NULL, NULL },
+		},
+		{
+			1,
+			0,
+			0,
+			"AutoMapCenter",
+			NULL,
+			(PFNRESTARTITEM)UIRestartOnAutoMapCenter,
+			(PFNRESTARTITEM)UIRestartSetAutoMapCenter,
+			(PFNRESTARTITEM)UIRestartSetAutoMapCenter,
+			2,
+			1,
+			0,
+			{ "SmallNo", "SmallYes", "", "" },
+			NULL,
+			{ NULL, NULL, NULL, NULL },
+		},
+		{
+			1,
+			0,
+			0,
+			"AutoMapParty",
+			NULL,
+			(PFNRESTARTITEM)UIRestartOnAutoMapParty,
+			(PFNRESTARTITEM)UIRestartSetAutoMapParty,
+			(PFNRESTARTITEM)UIRestartSetAutoMapParty,
+			2,
+			1,
+			0,
+			{ "SmallNo", "SmallYes", "", "" },
+			NULL,
+			{ NULL, NULL, NULL, NULL },
+		},
+		{
+			1,
+			0,
+			0,
+			"AutoMapPartyNames",
+			UIRestartCanAutoMapPartyNames,
+			(PFNRESTARTITEM)UIRestartOnAutoMapPartyNames,
+			(PFNRESTARTITEM)UIRestartSetAutoMapPartyNames,
+			(PFNRESTARTITEM)UIRestartSetAutoMapPartyNames,
+			2,
+			1,
+			0,
+			{ "SmallNo", "SmallYes", "", "" },
+			NULL,
+			{ NULL, NULL, NULL, NULL },
+		},
+		{
+			0,
+			0,
+			0,
+			"SPrevious",
+			NULL,
+			(PFNRESTARTITEM)UIRestartOnSPrevious,
+			NULL,
+			NULL,
+			0,
+			0,
+			0,
+			{ "", "", "", "" },
+			NULL,
+			{ NULL, NULL, NULL, NULL },
+		},
+	},
+	{
 		{ 7, 45, 34, 49, 36, 0 },
 	},
 	{
@@ -926,7 +1029,7 @@ static void __fastcall UIRestartOnReturnToGame(void)
 	}
 }
 
-#line 936
+#line 949
 static void __fastcall UIRestartOnSoundOptions(void)
 {
 	UIRestartOpenMenu(0, 2);
@@ -949,7 +1052,7 @@ static void __fastcall UIRestartOnCfgOptions(void)
 	UIChangeState(11, 0, 0);
 }
 
-#line 963
+#line 976
 static void __fastcall UIRestartOnSound(RESTARTMENUITEM *ptItem)
 {
 	D2SoundSetMasterVolume((int)(__int64)(100.0f / (float)(__int64)(DWORD)(ptItem->dwCount - 1) * (DWORD)ptItem->nValue));
@@ -963,7 +1066,7 @@ static void __fastcall UIRestartSetSoundStep(RESTARTMENUITEM *ptItem)
 	ptItem->nValue = (int)(__int64)((float)(__int64)(DWORD)(ptItem->dwCount - 1) * (nVolume + 1) * 0.01f);
 }
 
-#line 981
+#line 994
 static void __fastcall UIRestartOnMusic(RESTARTMENUITEM *ptItem)
 {
 	D2SoundSetMusicVolume((int)(__int64)(100.0f / (float)(__int64)(DWORD)(ptItem->dwCount - 1) * (DWORD)ptItem->nValue));
@@ -1015,13 +1118,9 @@ static BOOL __cdecl UIRestartCanEAX(void)
 	return SoundChanIsEaxWanted();
 }
 
-#line 976
-static BOOL __cdecl UIRestartCanMusic(void)
-{
-	return SoundChanIsActive();
-}
+#line 989
 
-#line 1032
+#line 1045
 static void __fastcall UIRestartOnEAX(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	SoundChanToggleEax();
@@ -1032,23 +1131,29 @@ static void __fastcall UIRestartSetEAX(RESTARTMENUITEM *ptItem)
 	ptItem->nValue = SoundChanTestMixerEax();
 }
 
-#line 931
+#line 989
+static BOOL __cdecl UIRestartCanMusic(void)
+{
+	return SoundChanIsActive();
+}
+
+#line 944
 static BOOL __cdecl UIRestartCanSoundOptions(void)
 {
 	return SoundChanIsActive();
 }
 
-#line 958
+#line 971
 static BOOL __cdecl UIRestartCanSound(void)
 {
 	return SoundChanIsActive();
 }
 
-#line 976
+#line 989
 
-#line 1042
+#line 1055
 
-#line 1047
+#line 1060
 static void __fastcall UIRestartOnNPCSpeech(RESTARTMENUITEM *ptItem)
 {
 	D2SoundSetNpcSpeech(ptItem->nValue);
@@ -1132,13 +1237,13 @@ static void __fastcall UIRestartLoadLightQuality(RESTARTMENUITEM *ptItem)
 	}
 }
 
-#line 1042
+#line 1055
 static BOOL __cdecl UIRestartCanNPCSpeech(void)
 {
 	return SoundChanIsActive();
 }
 
-#line 1130
+#line 1143
 static void __fastcall UIRestartOnBlendShadow(RESTARTMENUITEM *ptItem)
 {
 	StormSRegSaveValue("Diablo II", "Blended Shadows", 0, ptItem->nValue);
@@ -1151,7 +1256,7 @@ static void __fastcall UIRestartLoadBlendShadow(RESTARTMENUITEM *ptItem)
 	D2GfxSetBlendShadow(ptItem->nValue);
 }
 
-#line 2061
+#line 2102
 BOOL __fastcall UIRestartTestFlagNoTrade(BOOL fArg)
 {
 	if (fArg && !UIGetState(23))
@@ -1159,7 +1264,7 @@ BOOL __fastcall UIRestartTestFlagNoTrade(BOOL fArg)
 	return FALSE;
 }
 
-#line 1142
+#line 1155
 static void __fastcall UIRestartOnResolution(RESTARTMENUITEM *ptItem)
 {
 	DWORD dwMode;
@@ -1461,7 +1566,7 @@ void __stdcall UIRestartMenuOnLButtonUp(_PARAMS *ptMsg)
 	sgdwSliderHeld = 0;
 	ptMsg->dwHandled = 1;
 	ptMsg->dwResult = 0;
-#line 1303
+#line 1316
 	StormSMsgBreakHandlerChain(ptMsg);
 }
 
@@ -1599,7 +1704,7 @@ void __stdcall UIRestartMenuOnEnterKey(_PARAMS *ptMsg)
 	UIRestartChooseSelected(ptMsg);
 	ptMsg->dwHandled = 1;
 	ptMsg->dwResult = 0;
-#line 1446
+#line 1467
 	StormSMsgBreakHandlerChain(ptMsg);
 }
 
@@ -1608,9 +1713,9 @@ void __fastcall UIRestartLoadMenu(RESTARTMENUINFO *ptMenuInfo, RESTARTMENUITEM *
 	int ii;
 	DWORD jj;
 
-#line 1303
+#line 1316
 	D2ASSERT(ptMenuInfo);
-#line 1304
+#line 1317
 	D2ASSERT(ptMenuItem);
 	char szPath[MAX_PATH] = "";
 	char szLanguage[4] = "";
@@ -1625,11 +1730,11 @@ void __fastcall UIRestartLoadMenu(RESTARTMENUINFO *ptMenuInfo, RESTARTMENUITEM *
 			ptMenuItem[ii].hButtonCelFile = ArchiveLoadCel(szPath, 0);
 			if (ptMenuItem[ii].nType == 1)
 			{
-#line 1364
+#line 1377
 				D2ASSERT(ptMenuItem[ii].dwCount > 0 && ptMenuItem[ii].dwCount <= MAX_CHOICE);
 				for (jj = 0; jj < ptMenuItem[ii].dwCount; jj++)
 				{
-#line 1367
+#line 1380
 					D2ASSERT(ptMenuItem[ii].pcChoiceFile[jj][0] != 0);
 					sprintf(szPath, "%s\\UI\\%s\\%s", "DATA\\LOCAL", szLanguage, ptMenuItem[ii].pcChoiceFile[jj]);
 					ptMenuItem[ii].ahChoiceCelFiles[jj] = ArchiveLoadCel(szPath, 0);
@@ -1652,9 +1757,16 @@ void __fastcall UIRestartInitMenus(void)
 	UIRestartLoadMenu(sgtRestartMenus.atMenuInfo100ff840, sgtRestartMenus.atMenuItem100ff858);
 	UIRestartLoadMenu(sgtRestartMenus.atMenuInfo10100518, sgtRestartMenus.atMenuItem10100530);
 	UIRestartLoadMenu(sgtRestartMenus.atMenuInfo10101a70, sgtRestartMenus.atMenuItem10101a88);
-	UIRestartLoadMenu(sgtRestartMenus.atMenuInfoVideoEx, sgtRestartMenus.atMenuItemVideoEx);
-	UIRestartLoadMenu(sgtRestartMenus.atMenuInfo10103c88, sgtRestartMenus.atMenuItem10103ca0);
-	UIRestartLoadMenu(sgtRestartMenus.atMenuInfo10105620, sgtRestartMenus.atMenuItem10105638);
+	if (FogIsExpansion())
+	{
+		UIRestartLoadMenu(sgtRestartMenus.atMenuInfoVideoEx, sgtRestartMenus.atMenuItemVideoEx);
+		UIRestartLoadMenu(sgtRestartMenus.atMenuInfoAutoMapEx, sgtRestartMenus.atMenuItemAutoMapEx);
+	}
+	else
+	{
+		UIRestartLoadMenu(sgtRestartMenus.atMenuInfo10103c88, sgtRestartMenus.atMenuItem10103ca0);
+		UIRestartLoadMenu(sgtRestartMenus.atMenuInfo10105620, sgtRestartMenus.atMenuItem10105638);
+	}
 	sgptMenuInfo = sgtRestartMenus.atMenuInfo100ff840;
 	sgptMenuItem = sgtRestartMenus.atMenuItem100ff858;
 	char szPath[MAX_PATH] = "";
@@ -1683,9 +1795,9 @@ void __fastcall UIRestartUnloadMenu(RESTARTMENUINFO *ptMenuInfo, RESTARTMENUITEM
 	int ii;
 	DWORD jj;
 
-#line 1445
+#line 1466
 	D2ASSERT(ptMenuInfo);
-#line 1446
+#line 1467
 	D2ASSERT(ptMenuItem);
 	for (ii = 0; ii < ptMenuInfo->nNumItems; ii++)
 	{
@@ -1696,7 +1808,7 @@ void __fastcall UIRestartUnloadMenu(RESTARTMENUINFO *ptMenuInfo, RESTARTMENUITEM
 		}
 		if (ptMenuItem[ii].nType == 1)
 		{
-#line 1475
+#line 1496
 			D2ASSERT(ptMenuItem[ii].dwCount > 0 && ptMenuItem[ii].dwCount <= MAX_CHOICE);
 			for (jj = 0; jj < ptMenuItem[ii].dwCount; jj++)
 			{
@@ -1714,12 +1826,19 @@ void __fastcall UIRestartShutdownMenus(void)
 {
 	sgptMenuInfo = NULL;
 	sgptMenuItem = NULL;
-	UIRestartUnloadMenu(sgtRestartMenus.atMenuInfo10105620, sgtRestartMenus.atMenuItem10105638);
-	UIRestartUnloadMenu(sgtRestartMenus.atMenuInfoVideoEx, sgtRestartMenus.atMenuItemVideoEx);
-	UIRestartUnloadMenu(sgtRestartMenus.atMenuInfo10103c88, sgtRestartMenus.atMenuItem10103ca0);
 	UIRestartUnloadMenu(sgtRestartMenus.atMenuInfo10101a70, sgtRestartMenus.atMenuItem10101a88);
 	UIRestartUnloadMenu(sgtRestartMenus.atMenuInfo10100518, sgtRestartMenus.atMenuItem10100530);
 	UIRestartUnloadMenu(sgtRestartMenus.atMenuInfo100ff840, sgtRestartMenus.atMenuItem100ff858);
+	if (FogIsExpansion())
+	{
+		UIRestartUnloadMenu(sgtRestartMenus.atMenuInfoVideoEx, sgtRestartMenus.atMenuItemVideoEx);
+		UIRestartUnloadMenu(sgtRestartMenus.atMenuInfoAutoMapEx, sgtRestartMenus.atMenuItemAutoMapEx);
+	}
+	else
+	{
+		UIRestartUnloadMenu(sgtRestartMenus.atMenuInfo10103c88, sgtRestartMenus.atMenuItem10103ca0);
+		UIRestartUnloadMenu(sgtRestartMenus.atMenuInfo10105620, sgtRestartMenus.atMenuItem10105638);
+	}
 	if (sghOptBar)
 	{
 		ArchiveFreeCel(sghOptBar);
@@ -1783,8 +1902,16 @@ void __fastcall UIRestartOpenMenu(BOOL fClose, DWORD dwMenu)
 		}
 		break;
 	case 4:
-		sgptMenuInfo = sgtRestartMenus.atMenuInfo10105620;
-		sgptMenuItem = sgtRestartMenus.atMenuItem10105638;
+		if (FogIsExpansion())
+		{
+			sgptMenuInfo = sgtRestartMenus.atMenuInfoAutoMapEx;
+			sgptMenuItem = sgtRestartMenus.atMenuItemAutoMapEx;
+		}
+		else
+		{
+			sgptMenuInfo = sgtRestartMenus.atMenuInfo10105620;
+			sgptMenuItem = sgtRestartMenus.atMenuItem10105638;
+		}
 		break;
 	}
 	sgnMenuSel10140140 = sgptMenuInfo->nNumItems - 1;
@@ -1864,9 +1991,9 @@ void __fastcall UIRestartDrawMenu(void)
 	int nShown;
 	int i, k;
 
-#line 1685
+#line 1726
 	D2ASSERT(sgptMenuInfo);
-#line 1686
+#line 1727
 	D2ASSERT(sgptMenuItem);
 	nCursorX = (int)CursorGetX();
 	nCursorY = (int)CursorGetY();
@@ -1932,7 +2059,7 @@ void __fastcall UIRestartDrawMenu(void)
 		sgnPentagramFrame = (sgnPentagramFrame + 1) % 8;
 }
 
-#line 1762
+#line 1803
 
 void __fastcall UIRestartLoadAlwaysRun(void)
 {
@@ -2232,7 +2359,7 @@ static void __fastcall UIRestartDrawMiniHint(DWORD dwState)
 	}
 }
 
-#line 2068
+#line 2109
 
 void __stdcall UIRestartMiniOnLButtonUp(_PARAMS *ptMsg)
 {

@@ -6,7 +6,8 @@ void __cdecl ErrorManagerReport(int nLevel, const char *pszFile, int nLine, cons
 #define FogErrorManagerReport ErrorManagerReport
 
 static BOOL sgfPoolsEnabled = TRUE;
-unsigned long gdwTraceUnfreedMemory = 1;
+unsigned long gdwMemStubUnused1;
+unsigned long gdwTraceUnfreedMemory;
 
 void __fastcall ErrorManagerSetPoolsEnabled(BOOL fEnabled)
 {

@@ -11,10 +11,10 @@ static int sgnPartyHirelingY = 0;
 static BOOL sgfPartyHirelingDropOk = 0;
 static BOOL sgfPartyHirelingHover = 0;
 static BYTE sgbPartyPopupHireling = 0;
+static DWORD sgdwPartyHirelingHoverTick = 0;
 static void __fastcall PartyDrawLifeBar(DWORD dwId, int nX, DWORD dwPetType);
 static void __fastcall PartyDrawLabel(WORD *pwszText, int nX, int nY, DWORD dwArg);
 static void __fastcall PartyDrawCount(int nCount, int nX);
-extern void __fastcall PartyDrawUnitName(UNIT *ptUnit, int nX, int nY);
 static void __fastcall PartyDrawPetLabel(int nKind, int nX, int nY);
 void __fastcall PartyDrawRosterName(const char *pszName, int nX, int nY);
 static void __fastcall PartyStepY(int *pnY, int *pnStep);
@@ -152,6 +152,21 @@ static __inline BOOL PartyDrawMembers(D2CELCONTEXT *ptCelContext, WORD wParty, D
 	return FALSE;
 }
 
+static __inline void __fastcall PartyDrawUnitName(UNIT *ptUnit, int nX, int nY)
+{
+	int i;
+
+	if (ptUnit)
+	{
+		Unicode wszText[60];
+		for (i = 0; i < 30; i++)
+			((DWORD *)wszText)[i] = 0;
+		D2LangUnicodestrncpy(wszText, UnitGetName(ptUnit), 60);
+		wszText[59] = 0;
+		PartyDrawLabel((WORD *)wszText, nX, nY, 0);
+	}
+}
+
 static __inline BOOL PartyDrawHireling(D2CELCONTEXT *ptCelContext, UNIT *ptPlayer, int *pnX, int *pnY, int *pnStep)
 {
 	DWORD dwPet;
@@ -189,6 +204,8 @@ static __inline BOOL PartyDrawHireling(D2CELCONTEXT *ptCelContext, UNIT *ptPlaye
 	sgnPartyHirelingY = *pnY;
 	memset(ptCelContext, 0, sizeof(D2CELCONTEXT));
 	ptCelContext->hCelFile = sgahPetIcons[nIcon];
+	if (sgfPartyHirelingHover && sgdwPartyHirelingHoverTick && GetTickCount() - sgdwPartyHirelingHoverTick >= 700)
+		sgfPartyHirelingDropOk = TRUE;
 	if (sgfPartyHirelingDropOk)
 		D2gfxScaleDrawCel(ptCelContext, *pnX, 60, -1, 7, 0);
 	else
@@ -232,14 +249,14 @@ void __fastcall PartyDrawIcons(void)
 	nStep = 0;
 	nX = 15;
 	nSplit = ScrollGetSplit();
-	if (nSplit == 3 || nSplit == 2)
+	if (nSplit == 3 || nSplit == 2 || UIGetState(9) || UIGetState(11) || sgnPetIconMode == 2)
+	{
+		sgfPartyHirelingDropOk = FALSE;
+		sgfPartyHirelingHover = FALSE;
 		return;
-	if (UIGetState(9))
-		return;
-	if (UIGetState(11))
-		return;
-	if (sgnPetIconMode == 2)
-		return;
+	}
+	if (GameIsExpansion() && !UIGetState(35) && sgnPetIconMode != 2 && RosterPetsFindFirstOfKind(ptPlayer, 7, FALSE) != (DWORD)-1)
+		UIChangeState(35, 0, 0);
 	wParty = FriendlyGetUnitParty(ptPlayer);
 	dwPlayerId = ptPlayer->dwId;
 	fDrawn = FALSE;
@@ -264,7 +281,7 @@ void __fastcall PartyDrawIcons(void)
 		StormSRegSaveValue("Diablo II", "PopupHireling", 0, 1);
 		sgbPartyPopupHireling = 0;
 	}
-	if (sgfPartyHirelingHover)
+	if (sgfPartyHirelingHover && sgfPartyHirelingDropOk)
 	{
 		const WORD *pwszClick;
 		const WORD *pwszFormat;
@@ -344,21 +361,6 @@ static __inline void __fastcall PartyDrawCount(int nCount, int nX)
 	dwFont = D2WinFontSet(6);
 	D2WinFontDrawText(wszText, nX + 8, 55, 0, 0);
 	D2WinFontSet(dwFont);
-}
-
-__inline void __fastcall PartyDrawUnitName(UNIT *ptUnit, int nX, int nY)
-{
-	int i;
-
-	if (ptUnit)
-	{
-		Unicode wszText[60];
-		for (i = 0; i < 30; i++)
-			((DWORD *)wszText)[i] = 0;
-		D2LangUnicodestrncpy(wszText, UnitGetName(ptUnit), 60);
-		wszText[59] = 0;
-		PartyDrawLabel((WORD *)wszText, nX, nY, 0);
-	}
 }
 
 static __inline void __fastcall PartyDrawPetLabel(int nKind, int nX, int nY)
@@ -607,9 +609,16 @@ void __fastcall PartyUpdatePanel(void)
 	UNIT *ptPlayer;
 	BOOL fPet;
 	BOOL fShow;
+	DWORD dwPet;
+	UNIT *hPet;
 
 	if (sgnPetIconMode == 2)
+	{
+		sgdwPartyHirelingHoverTick = 0;
+		sgfPartyHirelingHover = FALSE;
+		sgfPartyHirelingDropOk = FALSE;
 		return;
+	}
 	ptPlayer = UnitGetPlayer();
 	fPet = FALSE;
 	if (RosterPetsTestHasPet(ptPlayer))
@@ -617,11 +626,24 @@ void __fastcall PartyUpdatePanel(void)
 	fShow = RosterTestPartyMate(ptPlayer) && sgnPetIconMode != 1 || fPet;
 	if (fShow)
 	{
+		dwPet = RosterPetsFindFirstOfKind(ptPlayer, 7, FALSE);
+		if (dwPet == (DWORD)-1 || (hPet = UnitGetFromId(dwPet, UNIT_MONSTER)) != NULL && UnitIsDead(hPet))
+		{
+			sgdwPartyHirelingHoverTick = 0;
+			sgfPartyHirelingHover = FALSE;
+			sgfPartyHirelingDropOk = FALSE;
+		}
 		if (!UIGetState(19))
 			UIChangeState(19, 0, 0);
 	}
-	else if (UIGetState(19))
-		UIChangeState(19, 1, 0);
+	else
+	{
+		sgdwPartyHirelingHoverTick = 0;
+		sgfPartyHirelingHover = FALSE;
+		sgfPartyHirelingDropOk = FALSE;
+		if (UIGetState(19))
+			UIChangeState(19, 1, 0);
+	}
 }
 
 void __stdcall PartyOnKeySelectUnit(_PARAMS *ptMsg)
@@ -653,6 +675,11 @@ void __stdcall PartyOnKeySelectUnit(_PARAMS *ptMsg)
 	StormSMsgBreakHandlerChain(ptMsg);
 }
 
+static __inline BOOL PartyTestOnHirelingIcon(int nX, int nY)
+{
+	return sgnPetIconMode != 2 && nX >= sgnPartyHirelingX && nX <= sgnPartyHirelingX + 46 && nY >= 24 && nY <= 60;
+}
+
 void __stdcall PartyOnHirelingButtonUp(_PARAMS *ptMsg)
 {
 	int nX, nY;
@@ -662,10 +689,11 @@ void __stdcall PartyOnHirelingButtonUp(_PARAMS *ptMsg)
 	nY = (int)(ptMsg->dwLParam >> 16);
 	nX = (WORD)ptMsg->dwLParam;
 	ptMsg->dwHandled = 0;
-	if (sgnPetIconMode == 2)
+	if (!PartyTestOnHirelingIcon(nX, nY))
+	{
+		sgdwPartyHirelingHoverTick = 0;
 		return;
-	if (nX < sgnPartyHirelingX || nX > sgnPartyHirelingX + 46 || nY < 24 || nY > 60)
-		return;
+	}
 	if (!PartyTestHirelingItem(TRUE))
 		return;
 	MsgSendCommandWord(97, 0);
@@ -694,8 +722,8 @@ BOOL __fastcall PartyTestHirelingItem(BOOL fSound)
 	dwId = RosterPetsFindFirstOfKind(ptPlayer, 7, FALSE);
 	if (dwId == (DWORD)-1)
 		return FALSE;
-#line 1005
-	if (!D2CommonITEMSDataTestFlags(hItem, 16) || D2CommonITEMSDataTestFlags(hItem, 256) || D2CommonITEMSTestEthereal(hItem))
+#line 1054
+	if (!D2CommonITEMSDataTestFlags(hItem, 16) || D2CommonITEMSDataTestFlags(hItem, 256))
 	{
 		if (fSound)
 			UnitSndPlayEventById(dwId, 1, 85);
@@ -749,25 +777,30 @@ BOOL __fastcall PartyTestHirelingItem(BOOL fSound)
 
 void __stdcall PartyOnHirelingMouseMove(_PARAMS *ptMsg)
 {
-	UNIT *ptPlayer;
 	int nX, nY;
 
 	if (!GameIsExpansion())
 		return;
 	ptMsg->dwHandled = 0;
-	sgfPartyHirelingDropOk = FALSE;
 	sgfPartyHirelingHover = FALSE;
 	nX = (WORD)ptMsg->dwLParam;
 	nY = (int)(ptMsg->dwLParam >> 16);
-	if (sgnPetIconMode == 2)
+	if (!PartyTestOnHirelingIcon(nX, nY))
+	{
+		sgfPartyHirelingDropOk = FALSE;
+		sgdwPartyHirelingHoverTick = 0;
 		return;
-	if (nX < sgnPartyHirelingX || nX > sgnPartyHirelingX + 46 || nY < 24 || nY > 60)
-		return;
-	ptPlayer = UnitGetPlayer();
-	if (!ptPlayer || !D2CommonINVENTORYGetCursorItem(ptPlayer->ptInventory))
+	}
+	if (!sgdwPartyHirelingHoverTick)
+		sgdwPartyHirelingHoverTick = GetTickCount();
+	if (!PartyGetCursorItem())
 	{
 		if (RosterPetsFindFirstOfKind(UnitGetPlayer(), 7, FALSE) != (DWORD)-1)
+		{
 			sgfPartyHirelingHover = TRUE;
+			if (GetTickCount() - sgdwPartyHirelingHoverTick >= 700)
+				sgfPartyHirelingDropOk = TRUE;
+		}
 	}
 	if (PartyTestHirelingItem(FALSE))
 		sgfPartyHirelingDropOk = TRUE;
@@ -781,6 +814,7 @@ void __cdecl PartyToggleIcons(void)
 		if (!GameGetGameType())
 		{
 			sgnPetIconMode = 2;
+			sgdwPartyHirelingHoverTick = 0;
 			UIChangeState(35, 1, 0);
 		}
 		else
@@ -798,6 +832,7 @@ void __cdecl PartyToggleIcons(void)
 		else
 		{
 			sgnPetIconMode = 2;
+			sgdwPartyHirelingHoverTick = 0;
 			UIChangeState(35, 1, 0);
 		}
 		break;
@@ -817,20 +852,27 @@ void __stdcall PartyOnHirelingButtonDown(_PARAMS *ptMsg)
 	nY = (int)(ptMsg->dwLParam >> 16);
 	nX = (WORD)ptMsg->dwLParam;
 	ptMsg->dwHandled = 0;
-	if (sgnPetIconMode == 2)
+	if (!PartyTestOnHirelingIcon(nX, nY))
+	{
+		sgdwPartyHirelingHoverTick = 0;
 		return;
-	if (nX < sgnPartyHirelingX || nX > sgnPartyHirelingX + 46 || nY < 24 || nY > 60)
-		return;
-	ptMsg->dwHandled = 1;
-	ptMsg->dwResult = 0;
-	StormSMsgBreakHandlerChain(ptMsg);
-	if (!UIGetState(35))
-		return;
-	if (UIGetState(36))
-		return;
-	if (RosterPetsFindFirstOfKind(UnitGetPlayer(), 7, FALSE) == (DWORD)-1)
-		return;
-	UIChangeState(36, 0, 0);
+	}
+	if (!sgdwPartyHirelingHoverTick)
+		sgdwPartyHirelingHoverTick = GetTickCount();
+	if (GetTickCount() - sgdwPartyHirelingHoverTick >= 700)
+	{
+		ptMsg->dwHandled = 1;
+		ptMsg->dwResult = 0;
+		StormSMsgBreakHandlerChain(ptMsg);
+		if (!UIGetState(35))
+			return;
+		if (UIGetState(36))
+			return;
+		if (RosterPetsFindFirstOfKind(UnitGetPlayer(), 7, FALSE) == (DWORD)-1)
+			return;
+		UIChangeState(36, 0, 0);
+	}
+	sgdwPartyHirelingHoverTick = 0;
 }
 
 void __fastcall PartySetIconsShown(void)

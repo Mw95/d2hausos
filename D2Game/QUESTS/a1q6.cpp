@@ -70,6 +70,40 @@ void __fastcall A1Q6PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall A1Q6NaviTalk(QUEST *pQuest, QUESTPARAM *pqParam);
 BYTE __fastcall A1Q6NaviActive(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused);
 
+#line 1089
+void __fastcall A1Q6PartyJoined(GAME *ptGame  , UNIT *hUnit , void *pArg)
+{
+	void *pRecord;
+	GAMEROOM *hRoom;
+	DWORD dwLevelId;
+	A1Q6RECORD *pQuestRecord;
+	DWORD dwUnitId;
+
+	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
+	if (D2CommonStepTestGridBit(pRecord, 6, 0) == 1)
+		return;
+	if (D2CommonStepTestGridBit(pRecord, 6, 1) == 1)
+		return;
+	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
+	if (!hRoom)
+		return;
+	dwLevelId = D2CommonDungeonRoomGetLevelId(hRoom);
+	if (!dwLevelId)
+		return;
+	if (D2CommonGetActNum(dwLevelId))
+		return;
+	pQuestRecord = (A1Q6RECORD *)QuestsFind(ptGame, 6)->pQuestRecord;
+	dwUnitId = hUnit->dwId;
+	QuestsPlayersAdd(&pQuestRecord->tPlayers1, dwUnitId);
+	QuestsPlayersAdd(&pQuestRecord->tPlayers2, dwUnitId);
+	QuestsPlayersAdd(&pQuestRecord->tPlayers3, dwUnitId);
+	D2CommonQuestRecordSetBit(pRecord, 6, 13);
+	D2CommonQuestRecordSetBit(pRecord, 6, 1);
+#line 451
+	ClientSetStep(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 1, ptGame->bDifficultyLevel);
+}
+
+#line 73
 BYTE __fastcall A1Q6Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	DWORD dwUnitId;
@@ -413,7 +447,8 @@ static __inline void A1Q6CreditKillerI(GAME *ptGame, UNIT *hUnit, void *pRecord)
 {
 	D2CommonQuestRecordSetBit(pRecord, 6, 13);
 	D2CommonQuestRecordSetBit(pRecord, 6, 1);
-	ClientSetStep(SUnitGetClient(hUnit), 1, ptGame->bDifficultyLevel);
+#line 451
+	ClientSetStep(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 1, ptGame->bDifficultyLevel);
 }
 
 void __fastcall A1Q6UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
@@ -434,11 +469,11 @@ void __fastcall A1Q6UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 			{
 				dwDraw = D2CommonSeedRand(QuestsGetSeed(pQuest->ptGame), 7);
 				pqParam->hEventUnit->dwDropItemCode = sgadwA1Q6Drops1[dwDraw];
-				ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 91, FALSE);
+				ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 103, FALSE);
 			}
 			dwDraw = D2CommonSeedRand(QuestsGetSeed(pQuest->ptGame), 7);
 			pqParam->hEventUnit->dwDropItemCode = sgadwA1Q6Drops2[dwDraw];
-			ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 91, FALSE);
+			ITEMSDropFromUnit(pQuest->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 103, FALSE);
 			pqParam->hEventUnit->dwDropItemCode = 0;
 		}
 		SUnitIterate(pqParam->ptGame, 0, pqParam->hEventUnit, A1Q6CreditInLevel);
@@ -508,7 +543,8 @@ BOOL __fastcall A1Q6CreditInLevel(GAME *ptGame  , UNIT *hUnit , void *pArg  )
 	QuestsPlayersAdd(&pQuestRecord->tPlayers3, dwUnitId);
 	D2CommonQuestRecordSetBit(pRecord, 6, 13);
 	D2CommonQuestRecordSetBit(pRecord, 6, 1);
-	ClientSetStep(SUnitGetClient(hUnit), 1, ptGame->bDifficultyLevel);
+#line 451
+	ClientSetStep(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 1, ptGame->bDifficultyLevel);
 	return FALSE;
 }
 

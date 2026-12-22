@@ -71,7 +71,7 @@ void __fastcall PlrEvalInit(GAME *ptGame, UNIT *hPlayer, BYTE bAct  )
 	D2CommonStatsUnitSetValue(hPlayer, STATS_LEVEL, 1);
 	D2CommonStatsUnitSetValue(hPlayer, STATS_NEXTEXP, D2CommonDataTblsGetExperience(dwClass, 1));
 	D2CommonStatsUnitSetValue(hPlayer, STATS_ATTACKRATE, 100);
-	D2CommonStatsUnitSetValue(hPlayer, STATS_VELOCITYPERCENT, 75);
+	D2CommonStatsUnitSetValue(hPlayer, STATS_VELOCITYPERCENT, 100);
 	D2CommonStatsUnitSetValue(hPlayer, STATS_OTHER_ANIMRATE, 100);
 	if (bAct <= 0)
 		return;
@@ -120,7 +120,7 @@ void __fastcall PlrEvalLevelUp(UNIT *hPlayer, GAME *ptGame)
 	D2CommonStatsUnitSetValue(hPlayer, STATS_LEVEL, nNewLevel);
 	D2CommonStatsUnitSetValue(hPlayer, STATS_NEXTEXP, D2CommonDataTblsGetExperience(dwClass, nNewLevel));
 	nLevelDiff = nNewLevel - nOldLevel;
-#line 196
+#line 195
 	D2ASSERT(nLevelDiff > 0);
 	ptCharStats = (CHARSTATSTXT *)D2CommonDataTblsGetCharStats(dwClass);
 	nLife = D2CommonStatsUnitGetBaseValue(hPlayer, STATS_MAXHP) + (ptCharStats->LifePerLevel << 6);

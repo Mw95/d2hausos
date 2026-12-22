@@ -7,6 +7,7 @@ typedef BOOL(__fastcall *PFNSKILLUNITTEST)(GAME *ptGame, UNIT *hUnit);
 typedef void(__fastcall *PFNSTATEREMOVE)(UNIT *hUnit, DWORD dwState);
 typedef void(__fastcall *PFNSKILLCURSE)(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel);
 
+void __fastcall SkillsSetTempAttackRate(UNIT *hUnit, int nRate);
 UNIT *__fastcall SkillsFindNearest(GAME *ptGame, UNIT *hUnit, int nRange, PFNSKILLUNITTEST pfnTest);
 void __fastcall SkillsRefreshUnit(UNIT *hUnit);
 BOOL __fastcall SkillsUseMana(GAME *ptGame, UNIT *hUnit);

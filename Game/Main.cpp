@@ -78,7 +78,7 @@ int __fastcall GameMain(int nArgc, const char * const *ppszArgv)
 		pszCmdLine = "";
 		if (nArgc > 1)
 			pszCmdLine = ppszArgv[nArgc - 1];
-		StormSStrPrintf(szVersion, sizeof(szVersion), "v%d.%02d", 1, 8);
+		StormSStrPrintf(szVersion, sizeof(szVersion), "v%d.%02d", 1, 9);
 		FogErrorManagerSetLogName("D2");
 		FogErrorManagerInit("Diablo II", 0, szVersion, TRUE);
 		hEvent = OpenEventA(EVENT_MODIFY_STATE, TRUE, "DIABLO_II_OK");
@@ -120,7 +120,7 @@ int __fastcall GameMain(int nArgc, const char * const *ppszArgv)
 		{
 			const char *pszSource = pszCmdLine;
 			nLength = strlen(pszSource);
-#line 338
+#line 339
 			pszCopy = (char *)FogErrorManagerAlloc(nLength + 1, D2_THIS_FILE, __LINE__, 0);
 			StormSStrCopy(pszCopy, pszSource, nLength + 1);
 		}
@@ -132,7 +132,7 @@ int __fastcall GameMain(int nArgc, const char * const *ppszArgv)
 					nMode = i;
 			}
 		}
-#line 376
+#line 377
 		FogErrorManagerFree(pszCopy, D2_THIS_FILE, __LINE__, 0);
 		GameOptionsParse(&tOptions, pszCmdLine);
 		tOptions.pfnAlwaysTrue = GameAlwaysTrue;

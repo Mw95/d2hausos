@@ -12,7 +12,7 @@ void __fastcall MonsterRegionCreatePopulation(void *pPool, PTMONPOPRECORD *ppArr
 	PTMONPOPRECORD *ppSlot;
 	int nLevelId;
 	PTMONPOPRECORD ptRec;
-	BYTE *pLvlEntry;
+	PTLEVELDATAREC pLvlEntry;
 	int nRemaining;
 	int i;
 	PTMONPOPSLOT pSlot;
@@ -24,36 +24,36 @@ void __fastcall MonsterRegionCreatePopulation(void *pPool, PTMONPOPRECORD *ppArr
 
 	ppSlot = ppArray + 1;
 	pctDifficultyLevel = DataTblsGetDifficultyLevel(bDifficulty);
-#line 76
+#line 77
 	D2ASSERT(pctDifficultyLevel);
 	bExtra = (BYTE)pctDifficultyLevel->ExtraUniqueMonsters;
 	for (nLevelId = 1; nLevelId < 133; nLevelId++)
 	{
-#line 84
+#line 85
 		ptRec = (PTMONPOPRECORD)D2ALLOCPOOL(pPool, sizeof(MONPOPRECORD));
 		for (i = 0; i < (int)(sizeof(MONPOPRECORD) / sizeof(DWORD)); i++)
 			((DWORD *)ptRec)[i] = 0;
 
-		pLvlEntry = (BYTE *)D2CommonLvlTblsGetLevelData(nLevelId);
+		pLvlEntry = (PTLEVELDATAREC)D2CommonLvlTblsGetLevelData(nLevelId);
 
-		ptRec->bAct = pLvlEntry[2];
+		ptRec->bAct = pLvlEntry->Act;
 		ptRec->dwLevelSlot = (DWORD)nLevelId;
-		ptRec->dwMonDen = *(DWORD *)(pLvlEntry + 16);
-		ptRec->bMonUMin = pLvlEntry[20];
-		ptRec->bMonUMax = pLvlEntry[21];
+		ptRec->dwMonDen = pLvlEntry->MonDen;
+		ptRec->bMonUMin = pLvlEntry->MonUMin;
+		ptRec->bMonUMax = pLvlEntry->MonUMax;
 		if (ptRec->bMonUMax)
 		{
 			ptRec->bMonUMin += bExtra;
 			ptRec->bMonUMax += bExtra;
 		}
 		nRemaining = 3;
-		ptRec->bMonWndr = pLvlEntry[22];
-		ptRec->bQuest = pLvlEntry[24];
+		ptRec->bMonWndr = pLvlEntry->MonWndr;
+		ptRec->bQuest = pLvlEntry->Quest;
 		ptRec->field_134 = 0xFFFFFFFF;
 		ptRec->dwRooms = 0xFFFFFFFF;
 
-		if (pLvlEntry[25] < 3)
-			nRemaining = pLvlEntry[25];
+		if (pLvlEntry->Mtot < 3)
+			nRemaining = pLvlEntry->Mtot;
 
 		pSlot = ptRec->tSlots;
 		for (i = 0; i < (int)sizeof(abSlotFlag); i++)
@@ -63,17 +63,19 @@ void __fastcall MonsterRegionCreatePopulation(void *pPool, PTMONPOPRECORD *ppArr
 		{
 			int nSlotIndex;
 			DWORD dwCols;
-			PTMONSTATS ptMonStats;
+			PTMONSTATS ptMonster;
 
-			dwCols = pLvlEntry[25];
+			dwCols = pLvlEntry->Mtot;
 			if (dwCols != 0)
 				nSlotIndex = (int)D2CommonSeedRand(pRandom, dwCols);
 			else
 				nSlotIndex = 0;
 
-			ptMonStats = (PTMONSTATS)D2CommonMonsterTblsGetStats(*(DWORD *)(pLvlEntry + 28 + nSlotIndex * 4));
+			ptMonster = (PTMONSTATS)D2CommonMonsterTblsGetStats(pLvlEntry->M[nSlotIndex]);
+#line 38
+			D2ASSERT(ptMonster);
 
-			if (!ptMonStats->Spawned)
+			if (!ptMonster->Spawned)
 			{
 				abSlotFlag[nSlotIndex] = 2;
 				nRemaining--;
@@ -81,10 +83,10 @@ void __fastcall MonsterRegionCreatePopulation(void *pPool, PTMONPOPRECORD *ppArr
 			if (abSlotFlag[nSlotIndex] == 0)
 			{
 				abSlotFlag[nSlotIndex] = 1;
-				pSlot->dwWeight = *(DWORD *)(pLvlEntry + 128 + nSlotIndex * 4);
-				pSlot->nClass = *(DWORD *)(pLvlEntry + 28 + nSlotIndex * 4);
-				pSlot->bRarity = ptMonStats->Rarity;
-				ptRec->bRarity = (BYTE)(ptRec->bRarity + ptMonStats->Rarity);
+				pSlot->dwWeight = pLvlEntry->S[nSlotIndex];
+				pSlot->nClass = pLvlEntry->M[nSlotIndex];
+				pSlot->bRarity = ptMonster->Rarity;
+				ptRec->bRarity = (BYTE)(ptRec->bRarity + ptMonster->Rarity);
 				ptRec->bNumSlots++;
 				ptRec->bNumLevelSlots++;
 				pSlot++;
@@ -116,7 +118,7 @@ void __fastcall MonsterRegionFreeLevelPopulation(void *pPool, PTMONPOPRECORD *pp
 	{
 		if (*ppArray != NULL)
 		{
-#line 141
+#line 142
 			D2FREEPOOL(pPool, *ppArray);
 		}
 		ppArray++;

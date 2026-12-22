@@ -16,7 +16,7 @@
 
 extern "C" DWORD __cdecl StormOrdinal548(DWORD dwLog, const char *pszFormat, ...);
 
-#define NUM_BNMESSAGES		67
+#define NUM_BNMESSAGES		89
 #define MAX_SIMULTANEOUS_CONNECTS	32
 #define BNET_PORT			6112
 
@@ -141,7 +141,7 @@ struct BNERRINFO
 #define BN_PRODUCT_CLASSIC		1144144982
 #define BN_PRODUCT_EXPANSION	1144150096
 #define BN_PRODUCT			(BnIsExpansion() ? BN_PRODUCT_EXPANSION : BN_PRODUCT_CLASSIC)
-#define BN_VERSION		8
+#define BN_VERSION		9
 
 struct BNREPLY35
 {
@@ -167,8 +167,8 @@ struct BNCLIENTINTERFACE
  	BOOL		(__fastcall *pfnGetError)(BNERRINFO *errInfo);
  	BOOL		(__fastcall *pfnRequestFile)(const char *pszFile, DWORD dwKind);
  	BOOL		(__fastcall *pfnSend15)(void);
- 	BOOL		(__fastcall *pfnSend1C)(const char *pszFirst, const char *pszSecond, const char *pszThird);
- 	BYTE *		(__fastcall *pfnRequest09)(const char *pszFirst, const char *pszSecond);
+ 	BOOL		(__fastcall *pfnSend1C)(const char *pszFirst, const char *pszSecond, const char *pszThird, DWORD dwFourth);
+ 	BYTE *		(__fastcall *pfnRequest09)(const char *pszFirst, const char *pszSecond, DWORD dwUnused1, DWORD dwUnused2);
  	BOOL		(__fastcall *pfnSend22)(const char *pszFirst, const char *pszSecond);
  	BYTE *		(__fastcall *pfnRequestRealmList)(const char *pszText);
  	BNREPLY35 *	(__fastcall *pfnRequest35)(const char *pszRealm, const char *pszSecond);
@@ -223,15 +223,41 @@ BOOL __fastcall BnMessQueueForceReason(DWORD dwReason);
 BOOL __fastcall BnMessQueueSetInfo(const char *pszInfo);
 BOOL __fastcall BnMessQueueGetError(BNERRINFO *errInfo);
 BOOL __fastcall BnMessQueuePeekReason(BNERRINFO *errInfo);
-BOOL __fastcall BnMessQueueSendCDKey(void);
 BOOL __fastcall BnMessQueueCheckCDKey(void);
-BOOL __fastcall BnMessQueueSendRegistration(void);
 void __fastcall BnMessQueueSetNonce(DWORD dwNonce);
 DWORD __fastcall BnMessQueueGetNonce(void);
+void __fastcall BnMessQueueSetLogonType(DWORD dwType);
+DWORD __fastcall BnMessQueueGetLogonType(void);
+
+struct BNKEYRECORD
+{
+ 	DWORD		dwKeyLength;
+ 	DWORD		dwProduct;
+ 	DWORD		dwValue1;
+ 	DWORD		dwZero;
+ 	BYTE		abHash[20];
+};
+
+BOOL __fastcall BnCDKeyFill(BNKEYRECORD *ptKey, DWORD dwToken, DWORD dwIndex);
+
+void __fastcall BnAuthInit(void);
+void __fastcall BnAuthRelease(void);
+BOOL __fastcall BnAuthSendInfo(void);
+BOOL __fastcall BnAuthSendCheck(void);
+BOOL __fastcall BnAuthLogon(const char *pszAccount, const char *pszPassword);
+BOOL __fastcall BnAuthLogonResend(void);
+BOOL __fastcall BnAuthLogonProof(const BYTE *pbSalt, const BYTE *pbPublic);
+BOOL __fastcall BnAuthCreate(const char *pszAccount, const char *pszPassword);
+BOOL __fastcall BnAuthChange(const char *pszAccount, const char *pszOldPassword, const char *pszNewPassword);
+BOOL __fastcall BnAuthChangeProof(const BYTE *pbSalt, const BYTE *pbPublic);
+BOOL __fastcall BnAuthUpgrade(BOOL fCount);
+BOOL __fastcall BnAuthUpgradeProof(DWORD dwToken);
+BOOL __fastcall BnAuthCheckServerProof(const BYTE *pbProof);
+DWORD __fastcall BnAuthGetUpgradeCount(void);
+void __fastcall BnAuthClearPassword(void);
 
 BOOL __fastcall BnSendLogin(const char *pszAccount, const char *pszPassword);
 BOOL __fastcall BnSendCreateAccount(const char *pszAccount, const char *pszPassword);
-BOOL __fastcall BnSendVersion(void);
 void __fastcall BnSendStoreRealmList(const BYTE *pbData, DWORD dwLength);
 void __fastcall BnSendStoreAdUrl(const BYTE *pbData, DWORD dwLength);
 BYTE * __fastcall BnSendQueryAdUrl(DWORD dwId);
@@ -246,12 +272,12 @@ BOOL __fastcall BnSendLeaveChannel(void);
 BOOL __fastcall BnSendChatLine(const char *pszLine);
 BOOL __fastcall BnSendAdvertisementRequest(void);
 BOOL __fastcall BnSendForAdvertisement(const char *pszFile, const char *pszText);
-BOOL __fastcall BnSendCreateGame(const char *pszFirst, const char *pszSecond, const char *pszThird);
+BOOL __fastcall BnSendCreateGame(const char *pszFirst, const char *pszSecond, const char *pszThird, DWORD dwFourth);
 BOOL __fastcall BnSendBareMessage(void);
 BOOL __fastcall BnSendGetCreateGameResult(DWORD *pdwResult);
 void __fastcall BnSendStoreGameList(const BYTE *pbData, DWORD dwLength);
 void __fastcall BnSendFreeGameList(void);
-BYTE * __fastcall BnSendRequestGameList(const char *pszFirst, const char *pszSecond);
+BYTE * __fastcall BnSendRequestGameList(const char *pszFirst, const char *pszSecond, DWORD dwUnused1, DWORD dwUnused2);
 BOOL __fastcall BnSendProductAndTwoTexts(const char *pszFirst, const char *pszSecond);
 void __fastcall BnSendStoreRealmLogon(const BYTE *pbData, DWORD dwLength);
 BNREPLY35 * __fastcall BnSendRequestRealmLogon(const char *pszRealm, const char *pszSecond);
@@ -259,7 +285,6 @@ void __fastcall BnSendStoreCharacterList(const BYTE *pbData, DWORD dwLength);
 BYTE * __fastcall BnSendRequestCharacterList(DWORD dwFirst);
 void __fastcall BnSendCreateCharacter(const char *pszFirst, const char *pszSecond);
 void __fastcall BnSendSelectCharacter(const char *pszText);
-int __fastcall BnSendLocaleAndTime(void);
 BOOL __fastcall BnSendDwordAndFlag(DWORD dwFirst, BOOL fSecond);
 int __fastcall BnSendWriteUserData(const char *pszSubject, DWORD dwCount, const char **ppszKeys, const char **ppszValues);
 void __fastcall BnSendStoreUserData(const BYTE *pbData, DWORD dwLength);
@@ -276,7 +301,7 @@ void __fastcall GridFreeCDKey(void);
 DWORD __fastcall GridGetCDKeyLoadState(void);
 DWORD __fastcall GridHashCDKey(void);
 const char * __fastcall GridGetOwner(void);
-const char * __fastcall GridGetCDKey(BYTE bExpansion);
+const char * __fastcall GridGetCDKey(BOOL fExpansion);
 DWORD __fastcall IdeaMul(DWORD a, DWORD b);
 DWORD __fastcall IdeaMulInv(DWORD x);
 void __fastcall IdeaExpandKey(const WORD *pwUserKey, WORD *pwKey);
@@ -302,7 +327,7 @@ BOOL __fastcall BnDownloadIsActive(void);
 BOOL __fastcall BnDownloadCheckRevision(DWORD *pdwFirst, DWORD *pdwSecond, char *pszText);
 BOOL __fastcall BnDownloadApplyPatch(int *pnStatus);
 void __fastcall BnDownloadSetProgress(DWORD dwUnused, DWORD dwDone, DWORD dwTotal);
-void __fastcall BnDownloadClearPatchList(void);
+void __fastcall BnDownloadClearPatchList(DWORD dwPercent);
 DWORD __fastcall BnDownloadGetProgress(void);
 unsigned long __fastcall BnDownloadPatch(const char *pszList, DWORD dwLength);
 BOOL __fastcall BnDownloadSetVersionFile(const char *pszFile);

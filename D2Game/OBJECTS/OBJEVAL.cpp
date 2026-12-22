@@ -120,7 +120,7 @@ void __fastcall ObjectEvalDamageEnemy(GAME *ptGame, UNIT *hObject, UNIT *hEnemy,
 	tDamage.wFlags = 1;
 	if (!D2CommonStatsGetState(hEnemy, 54))
 		tDamage.wFlags |= 4;
-	SUnitDmgResist(hObject, hEnemy, &tDamage);
+	SUnitDmgResist(ptGame, hObject, hEnemy, &tDamage);
 	SUnitDmgApply(ptGame, hObject, hEnemy, 0, &tDamage);
 	SUnitDmgReact(ptGame, hObject, hEnemy, &tDamage);
 }

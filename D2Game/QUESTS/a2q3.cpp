@@ -191,7 +191,7 @@ int __fastcall A2Q2OperateScroll(OBJOPERATE *pObjectParam  )
 			pRecord->nDropCount = 0;
 			SUnitIterate(pObjectParam->ptGame, 0, pObjectParam->hPlayer, A2Q2CountScroll);
 			for (i = 0; i < pRecord->nDropCount; i++)
-				ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 7, &nLevel, NULL, 91, TRUE);
+				ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 7, &nLevel, NULL, 103, TRUE);
 		}
 		ObjectDropOne(pObjectParam, 4);
 		nGold = (int)D2CommonSeedRand(QuestsGetSeed(pObjectParam->ptGame), 5) + 5;
@@ -237,7 +237,7 @@ int __fastcall A2Q2OperateShaft(OBJOPERATE *pObjectParam  )
 			SUnitIterate(pObjectParam->ptGame, 0, pObjectParam->hPlayer, A2Q2CountShaft);
 			for (i = 0; i < pRecord->nDropCount; i++)
 			{
-				hItem = ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 7, &nLevel, NULL, 91, TRUE);
+				hItem = ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 7, &nLevel, NULL, 103, TRUE);
 				if (hItem)
 				{
 					D2CommonITEMSDataSetFlags(hItem, 16, TRUE);
@@ -291,7 +291,7 @@ int __fastcall A2Q2OperateBox(OBJOPERATE *pObjectParam  )
 			SUnitIterate(pObjectParam->ptGame, 0, pObjectParam->hPlayer, A2Q2CountBox);
 			for (i = 0; i < pRecord->nDropCount; i++)
 			{
-				if (ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 2, &nLevel, NULL, 91, TRUE))
+				if (ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 2, &nLevel, NULL, 103, TRUE))
 				{
 					pRecord->bCubeDropped = 1;
 					pRecord->nCubeCount++;
@@ -424,7 +424,8 @@ BOOL __fastcall A2Q3SendAltCycle(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	A2Q3CYCLECMD tCmd;
 	SCMDENVPACKET tEnv;
 
-	ptClient = SUnitGetClient(hUnit);
+#line 322
+	ptClient = SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__);
 	bAct = ClientGetAct(ptClient);
 	if (bAct == 1)
 	{
@@ -680,11 +681,12 @@ void __fastcall A2Q3PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
 	pQuestRecord = (A2Q3RECORD *)pQuest->pQuestRecord;
 	if (!A2Q3StartCycle(pQuest))
 	{ A2Q3CYCLECMD tCmd;
+		pQuestRecord->bAltCyclePending = 1;
 		tCmd.bCmd = 93;
 		tCmd.bQuest = 10;
-		pQuestRecord->bAltCyclePending = 1;
 		tCmd.bStatusFlags = 1;
-		SCmdSendQuestStatus(SUnitGetClient(hPlayer), &tCmd);
+#line 734
+		SCmdSendQuestStatus(SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__), &tCmd);
 	}
 	else
 		pQuestRecord->bAltCycleOn = 1;
@@ -713,6 +715,7 @@ int __fastcall A2Q3OperateObject(OBJOPERATE *pObjectParam  )
 	QUEST *pQuest9;
 	UNIT *hItem;
 	int nLevel;
+	int nObjectLevel;
 	int nGold;
 	int nDropped;
 	int i;
@@ -720,6 +723,17 @@ int __fastcall A2Q3OperateObject(OBJOPERATE *pObjectParam  )
 	pQuest = QuestsFind(pObjectParam->ptGame, 10);
 	if (!pQuest)
 		return 0;
+	hPlayer = pObjectParam->hPlayer;
+	ptGame = pObjectParam->ptGame;
+	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
+	if (D2CommonStepTestGridBit(pRecord, 11, 1) == 1 || D2CommonStepTestGridBit(pRecord, 11, 0) == 1)
+	{
+		if (D2CommonStepTestGridBit(pRecord, 10, 0) == 1 || ITEMSFindByType(pObjectParam->hPlayer, A2Q2_CODE_AMULET) || ITEMSFindByType(pObjectParam->hPlayer, A2Q2_CODE_STAFF))
+		{
+			SUnitSetEvent(pObjectParam->hPlayer, 18, pObjectParam->hPlayer);
+			return 0;
+		}
+	}
 	if (pObjectParam->hObject->dwMode)
 		return 0;
 	pQuestRecord = (A2Q3RECORD *)pQuest->pQuestRecord;
@@ -730,12 +744,12 @@ int __fastcall A2Q3OperateObject(OBJOPERATE *pObjectParam  )
 		pQuestRecord->nDropCount = 0;
 		pQuestRecord->bObjectOperated = 1;
 		SUnitIterate(pObjectParam->ptGame, 0, pObjectParam->hPlayer, A2Q3CountAmulet);
-		nLevel = (int)D2CommonDungeonRoomGetLevelId(D2CommonUnitGetPathRoom(pObjectParam->hObject));
+		nObjectLevel = (int)D2CommonDungeonRoomGetLevelId(D2CommonUnitGetPathRoom(pObjectParam->hObject));
 		nDropped = 0;
 		pObjectParam->hObject->dwDropItemCode = A2Q2_CODE_AMULET;
 		for (i = 0; i < pQuestRecord->nDropCount; i++)
 		{
-			hItem = ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 7, &nLevel, NULL, 91, FALSE);
+			hItem = ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 7, &nObjectLevel, NULL, 103, FALSE);
 			if (hItem)
 			{
 				D2CommonITEMSDataSetFlags(hItem, 16, TRUE);
@@ -767,51 +781,45 @@ int __fastcall A2Q3OperateObject(OBJOPERATE *pObjectParam  )
 			D2CommonEnvSetUsualCycle(ptGame->ptAct[1]);
 			SUnitIterate(ptGame, 0, NULL, A2Q3SendUsualCycle);
 		}
-#line 977
+#line 989
 		QuestsDebugMessage(pQuest->ptGame, "Finished quest", D2_THIS_FILE, __LINE__);
 		QuestsSetState(pQuest, 4, D2_THIS_FILE, __LINE__);
 		QuestsSetAll(pQuest->ptGame, 6);
 	}
-	hPlayer = pObjectParam->hPlayer;
-	ptGame = pObjectParam->ptGame;
-	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
-	if (!D2CommonStepTestGridBit(pRecord, 11, 0) || !ITEMSFindByType(pObjectParam->hPlayer, A2Q2_CODE_AMULET))
+	pQuestRecord->nDropCount = 0;
+	SUnitIterate(pObjectParam->ptGame, 0, pObjectParam->hPlayer, A2Q3CountAmulet);
+	if (pQuest->bActive)
 	{
-		pQuestRecord->nDropCount = 0;
-		SUnitIterate(pObjectParam->ptGame, 0, pObjectParam->hPlayer, A2Q3CountAmulet);
-		if (pQuest->bActive)
+		if (!D2CommonStepTestGridBit(pRecord, 11, 0))
 		{
-			if (!D2CommonStepTestGridBit(pRecord, 11, 0))
-			{
-				D2CommonQuestRecordSetBit(pRecord, 11, 1);
-				D2CommonQuestRecordSetBit(pRecord, 11, 13);
-				D2CommonQuestRecordClearBit(pRecord, 11, 14);
-			}
-			SUnitIterate(pObjectParam->ptGame, 0, pObjectParam->hObject, A2Q3CreditInLevel);
-			SUnitIterate(pObjectParam->ptGame, 0, pObjectParam->hObject, A2Q3CreditParty);
-			SUnitIterate(pObjectParam->ptGame, 0, pObjectParam->hObject, A2Q3PlayerEvent);
-			QuestsSetRecordBit(pObjectParam->ptGame, pQuest->eFilter, 13);
+			D2CommonQuestRecordSetBit(pRecord, 11, 1);
+			D2CommonQuestRecordSetBit(pRecord, 11, 13);
+			D2CommonQuestRecordClearBit(pRecord, 11, 14);
 		}
-		nLevel = (int)D2CommonDungeonRoomGetLevelId(pQuestRecord->hObjectRoom);
-		nDropped = 0;
-		pObjectParam->hObject->dwDropItemCode = A2Q2_CODE_AMULET;
-		for (i = 0; i < pQuestRecord->nDropCount; i++)
-		{
-			hItem = ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 7, &nLevel, NULL, 91, FALSE);
-			if (hItem)
-			{
-				D2CommonITEMSDataSetFlags(hItem, 16, TRUE);
-				nDropped++;
-			}
-		}
-		pQuest9 = QuestsFind(pQuest->ptGame, 9);
-		if (pQuest9)
-			((A2Q2RECORD *)pQuest9->pQuestRecord)->nAmuletCount += nDropped;
-		ObjectDropOne(pObjectParam, 4);
-		nGold = (int)D2CommonSeedRand(QuestsGetSeed(pObjectParam->ptGame), 5) + 5;
-		for (i = 0; i < nGold; i++)
-			SkillsDropItem(pObjectParam->ptGame, pObjectParam->hObject, A2Q2_CODE_GOLD, 2);
+		SUnitIterate(pObjectParam->ptGame, 0, pObjectParam->hObject, A2Q3CreditInLevel);
+		SUnitIterate(pObjectParam->ptGame, 0, pObjectParam->hObject, A2Q3CreditParty);
+		SUnitIterate(pObjectParam->ptGame, 0, pObjectParam->hObject, A2Q3PlayerEvent);
+		QuestsSetRecordBit(pObjectParam->ptGame, pQuest->eFilter, 13);
 	}
+	nLevel = (int)D2CommonDungeonRoomGetLevelId(pQuestRecord->hObjectRoom);
+	nDropped = 0;
+	pObjectParam->hObject->dwDropItemCode = A2Q2_CODE_AMULET;
+	for (i = 0; i < pQuestRecord->nDropCount; i++)
+	{
+		hItem = ITEMSDropFromUnit(pObjectParam->ptGame, pObjectParam->hObject, 7, &nLevel, NULL, 103, FALSE);
+		if (hItem)
+		{
+			D2CommonITEMSDataSetFlags(hItem, 16, TRUE);
+			nDropped++;
+		}
+	}
+	pQuest9 = QuestsFind(pQuest->ptGame, 9);
+	if (pQuest9)
+		((A2Q2RECORD *)pQuest9->pQuestRecord)->nAmuletCount += nDropped;
+	ObjectDropOne(pObjectParam, 4);
+	nGold = (int)D2CommonSeedRand(QuestsGetSeed(pObjectParam->ptGame), 5) + 5;
+	for (i = 0; i < nGold; i++)
+		SkillsDropItem(pObjectParam->ptGame, pObjectParam->hObject, A2Q2_CODE_GOLD, 2);
 	SUnitIterate(pQuest->ptGame, 0, NULL, A2Q3FlagPlayer);
 	QuestsAddTimer(pQuest, A2Q3DoneTimer, 10);
 	return 0;
@@ -851,7 +859,8 @@ BOOL __fastcall A2Q3SendUsualCycle(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	CLIENT *ptClient;
 	SCMDENVPACKET tEnv;
 
-	ptClient = SUnitGetClient(hUnit);
+#line 356
+	ptClient = SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__);
 	if (ClientGetAct(ptClient) == 1)
 	{
 		tEnv.bCmd = S2C_ROOM_OP;
@@ -889,7 +898,7 @@ BOOL __fastcall A2Q3CreditInLevel(GAME *ptGame  , UNIT *hUnit , void *pArg)
 
 #line 238
 
-#line 1096
+#line 1108
 BYTE __fastcall A2Q3DoneTimer(GAME *ptGame  , QUEST *pQuest )
 {
 	A2Q3RECORD *pRecord;

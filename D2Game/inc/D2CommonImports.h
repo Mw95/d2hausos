@@ -764,9 +764,9 @@
 	((BOOL)((DWORD(__stdcall *)(DWORD, DWORD, DWORD, DWORD, DWORD, BYTE))D2CommonOrdinal10245)((DWORD)(ptInventory), (DWORD)(hItem), (DWORD)(nRecord), (DWORD)(pnX), \
 		(DWORD)(pnY), (bPage)))
 
-#define D2CommonINVENTORYPlaceItem(ptInventory, hItem, nRecord, dwClient, bPage)                                                                                   \
-	((BOOL)((DWORD(__stdcall *)(DWORD, DWORD, DWORD, DWORD, BYTE))D2CommonOrdinal10246)((DWORD)(ptInventory), (DWORD)(hItem), (DWORD)(nRecord), (DWORD)(dwClient), \
-		(bPage)))
+#define D2CommonINVENTORYPlaceItem(ptInventory, hItem, nRecord, dwClient, bPage, szFile, nLine)                                                                                       \
+	((BOOL)((DWORD(__stdcall *)(DWORD, DWORD, DWORD, DWORD, BYTE, const char *, int))D2CommonOrdinal10246)((DWORD)(ptInventory), (DWORD)(hItem), (DWORD)(nRecord), (DWORD)(dwClient), \
+		(bPage), (szFile), (nLine)))
 
 #define D2CommonINVENTORYTestPlaceAt(ptInventory, hItem, nX, nY, nRecord, phItemFound, pnCount, bPage)                                                                       \
 	((BOOL)((DWORD(__stdcall *)(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, BYTE))D2CommonOrdinal10247)((DWORD)(ptInventory), (DWORD)(hItem), (DWORD)(nX), (DWORD)(nY), \
@@ -780,8 +780,8 @@
 	((BOOL)((DWORD(__stdcall *)(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, BYTE))D2CommonOrdinal10249)((DWORD)(ptInventory), (DWORD)(hItem), (DWORD)(nX), (DWORD)(nY), \
 		(DWORD)(nRecord), (DWORD)(dwClient), (bPage)))
 
-#define D2CommonINVENTORYRemoveItemAt(ptInventory, nX, nY, nRecord, dwClient, bPage)                                                                      \
-	((DWORD(__stdcall *)(DWORD, DWORD, DWORD, DWORD, DWORD, BYTE))D2CommonOrdinal10250)((DWORD)(ptInventory), (DWORD)(nX), (DWORD)(nY), (DWORD)(nRecord), \
+#define D2CommonINVENTORYRemoveItemAt(ptInventory, nX, nY, nRecord, dwClient, bPage)                                                                                                                 \
+	((DWORD(__stdcall *)(const char *, int, DWORD, DWORD, DWORD, DWORD, DWORD, BYTE))D2CommonOrdinal10250)(D2_THIS_FILE, __LINE__, (DWORD)(ptInventory), (DWORD)(nX), (DWORD)(nY), (DWORD)(nRecord), \
 		(DWORD)(dwClient), (bPage))
 
 #define D2CommonINVENTORYClearGrid(ptInventory) \
@@ -821,11 +821,11 @@
 #define D2CommonINVENTORYGetCursorItem(ptInventory) \
 	D2CommonOrdinal10262((DWORD)(ptInventory))
 
-#define D2CommonINVENTORYFindGridStack(ptInventory, dwWantedKind, hExclude) \
-	D2CommonOrdinal10263((DWORD)(ptInventory), (DWORD)(dwWantedKind), (DWORD)(hExclude))
+#define D2CommonINVENTORYFindGridStack(ptInventory, hItem, hExclude) \
+	D2CommonOrdinal10263((DWORD)(ptInventory), (DWORD)(hItem), (DWORD)(hExclude))
 
-#define D2CommonINVENTORYFindEquippedStack(ptInventory, dwWantedKind, hExclude) \
-	D2CommonOrdinal10264((DWORD)(ptInventory), (DWORD)(dwWantedKind), (DWORD)(hExclude))
+#define D2CommonINVENTORYFindEquippedStack(ptInventory, hItem, hExclude) \
+	D2CommonOrdinal10264((DWORD)(ptInventory), (DWORD)(hItem), (DWORD)(hExclude))
 
 #define D2CommonINVENTORYFindGridBook(ptInventory, hItem2, hExclude) \
 	D2CommonOrdinal10265((DWORD)(ptInventory), (DWORD)(hItem2), (DWORD)(hExclude))
@@ -925,8 +925,8 @@
 #define D2CommonINVENTORYGetTrackedListCount(ptInventory) \
 	D2CommonOrdinal10297((DWORD)(ptInventory))
 
-#define D2CommonINVENTORYWriteSaveHeaderItems(hUnit, ptSaveHeader) \
-	D2CommonOrdinal10298((DWORD)(hUnit), (DWORD)(ptSaveHeader))
+#define D2CommonINVENTORYWriteSaveHeaderItems(hUnit, pbGfx, pbColors) \
+	D2CommonOrdinal10298((DWORD)(hUnit), (DWORD)(pbGfx), (DWORD)(pbColors))
 
 #define D2CommonINVENTORYTestBodyLocPlace(hUnit, nLoc, hItem, fNoFitTest) \
 	((int)D2CommonOrdinal10299((DWORD)(hUnit), (DWORD)(nLoc), (DWORD)(hItem), (DWORD)(fNoFitTest)))
@@ -2027,25 +2027,25 @@
 	D2CommonOrdinal10699((DWORD)(hItem), (DWORD)(nIndex))
 
 #define D2CommonITEMSDataSetMagicPrefixAt(hItem, dwValue, nIndex) \
-	D2CommonOrdinal10700((DWORD)(hItem), (DWORD)(dwValue), (DWORD)(nIndex))
+	D2CommonOrdinal10700((DWORD)(hItem), (WORD)(dwValue), (DWORD)(nIndex))
 
 #define D2CommonITEMSDataGetMagicSuffixAt(hItem, nIndex) \
 	D2CommonOrdinal10701((DWORD)(hItem), (DWORD)(nIndex))
 
 #define D2CommonITEMSDataSetMagicSuffixAt(hItem, dwValue, nIndex) \
-	D2CommonOrdinal10702((DWORD)(hItem), (DWORD)(dwValue), (DWORD)(nIndex))
+	D2CommonOrdinal10702((DWORD)(hItem), (WORD)(dwValue), (DWORD)(nIndex))
 
 #define D2CommonITEMSDataGetRarePrefix(hItem) \
 	D2CommonOrdinal10703((DWORD)(hItem))
 
 #define D2CommonITEMSDataSetRarePrefix(hItem, dwValue) \
-	D2CommonOrdinal10704((DWORD)(hItem), (DWORD)(dwValue))
+	D2CommonOrdinal10704((DWORD)(hItem), (WORD)(dwValue))
 
 #define D2CommonITEMSDataGetRareSuffix(hItem) \
 	D2CommonOrdinal10705((DWORD)(hItem))
 
 #define D2CommonITEMSDataSetRareSuffix(hItem, dwValue) \
-	D2CommonOrdinal10706((DWORD)(hItem), (DWORD)(dwValue))
+	D2CommonOrdinal10706((DWORD)(hItem), (WORD)(dwValue))
 
 #define D2CommonITEMSDataTestFlags(hItem, dwMask) \
 	D2CommonOrdinal10707((DWORD)(hItem), (DWORD)(dwMask), __LINE__, (DWORD)(D2_THIS_FILE))
@@ -2809,8 +2809,8 @@
 	((int)D2CommonOrdinal11023((DWORD)(hUnit), (DWORD)(nBonus), (DWORD)(hItem), (DWORD)(pnOut), \
 		(DWORD)(hSkill), (DWORD)(dwToHitColumn)))
 
-#define D2CommonSkillsGetItemSkillValue(hUnit, nBonus, hItem, hSkill, dwToHitColumn)             \
-	((int)D2CommonOrdinal11024((DWORD)(hUnit), (DWORD)(nBonus), (DWORD)(hItem), (DWORD)(hSkill), \
+#define D2CommonSkillsGetItemSkillValue(hUnit, nBonus, hItem, pnLevel, hSkill, dwToHitColumn)                      \
+	((int)D2CommonOrdinal11024((DWORD)(hUnit), (DWORD)(nBonus), (DWORD)(hItem), (DWORD)(pnLevel), (DWORD)(hSkill), \
 		(DWORD)(dwToHitColumn)))
 
 #define D2CommonSkillsAddFieldA(dwUnitX, dwUnitY, dwTargetX, dwTargetY, dwRoom, dwPattern)                  \
@@ -4312,8 +4312,8 @@
 #define D2CommonUnitFindsTestUnit(a0, a1) \
 	D2CommonOrdinal10404((DWORD)(a0), (DWORD)(a1))
 
-#define D2CommonUnitCalcBlockChance(hUnit) \
-	D2CommonOrdinal10433((DWORD)(hUnit))
+#define D2CommonUnitCalcBlockChance(hUnit, fExpansion) \
+	D2CommonOrdinal10433((DWORD)(hUnit), (DWORD)(fExpansion))
 
 #define D2CommonUnitSyncPlayerSwapRightSkill(ptUnit) \
 	D2CommonOrdinal10445((DWORD)(ptUnit))
@@ -4412,7 +4412,7 @@
 	D2CommonOrdinal10697((DWORD)(hItem))
 
 #define D2CommonITEMSDataSetAutoAffix(hItem, dwValue) \
-	D2CommonOrdinal10698((DWORD)(hItem), (DWORD)(dwValue))
+	D2CommonOrdinal10698((DWORD)(hItem), (WORD)(dwValue))
 
 #define D2CommonITEMSTypeIsA(eType, nType) \
 	D2CommonOrdinal10730((DWORD)(eType), (DWORD)(nType))
@@ -4478,13 +4478,16 @@
 	D2CommonOrdinal10852((DWORD)(nValue), (DWORD)(pnHigh), (DWORD)(pnLow))
 
 #define D2CommonITEMSModsApplyAffixProperty(hItem, ptProperty, fExpansion) \
-	D2CommonOrdinal10857((DWORD)(hItem), (DWORD)(ptProperty), (DWORD)(fExpansion))
+	D2CommonOrdinal10868((DWORD)(hItem), (DWORD)(ptProperty), (DWORD)(fExpansion))
+
+#define D2CommonITEMSIsAByIndex(dwItemClassIndex, nType) \
+	((BOOL)D2CommonOrdinal10729((DWORD)(dwItemClassIndex), (DWORD)(nType)))
 
 #define D2CommonITEMSModsCalcEtherealMods(hItem) \
 	D2CommonOrdinal10865((DWORD)(hItem))
 
-#define D2CommonITEMSUpdateSet(hUnit, hItem, nMode) \
-	D2CommonOrdinal10866((DWORD)(hUnit), (DWORD)(hItem), (DWORD)(nMode))
+#define D2CommonITEMSUpdateSet(hUnit, hItem, nMode, fRebuild) \
+	D2CommonOrdinal10866((DWORD)(hUnit), (DWORD)(hItem), (DWORD)(nMode), (DWORD)(fRebuild))
 
 #define D2CommonITEMSGetAttackFrames(hControlUnit, hItem) \
 	D2CommonOrdinal10878((DWORD)(hControlUnit), (DWORD)(hItem))
@@ -4549,11 +4552,11 @@
 #define D2CommonMonsterGetTypeDirection(hMonster, pnX, pnY) \
 	D2CommonOrdinal11066((DWORD)(hMonster), (DWORD)(pnX), (DWORD)(pnY))
 
-#define D2CommonMonsterGetDexDamageKind(hUnit) \
+#define D2CommonMonsterGetHirelingKind(hUnit) \
 	D2CommonOrdinal11067((DWORD)(hUnit))
 
-#define D2CommonMonsterKillsLogRollHireling(dwSeed, nAct, nDifficulty, ptOffer) \
-	D2CommonOrdinal11082((DWORD)(dwSeed), (DWORD)(nAct), (DWORD)(nDifficulty), (DWORD)(ptOffer))
+#define D2CommonMonsterKillsLogRollHireling(hPlayer, dwSeed, nAct, nDifficulty, ptOffer) \
+	D2CommonOrdinal11082((DWORD)(hPlayer), (DWORD)(dwSeed), (DWORD)(nAct), (DWORD)(nDifficulty), (DWORD)(ptOffer))
 
 #define D2CommonMonsterKillsLogCalcReviveCost(hUnit) \
 	D2CommonOrdinal11083((DWORD)(hUnit))

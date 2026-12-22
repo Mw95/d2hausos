@@ -35,9 +35,9 @@ struct LEVELSTXT
  	BYTE		bAct;
  	BYTE		unobserved_03[8 - 3];
  	int			nWarpDist;
- 	BYTE		unobserved_0c[16 - 12];
+ 	BYTE		unobserved_0c[20 - 12];
  	int			nMonDen;
- 	BYTE		unobserved_14[22 - 20];
+ 	BYTE		unobserved_18[26 - 24];
  	BYTE		bMonWndr;
 };
 typedef struct LEVELSTXT LEVELSTXT;
@@ -51,7 +51,7 @@ struct CRITTERRUN
  	BYTE		bFirst;
  	BYTE		bCount;
 };
-static struct CRITTERRUN sgatCritterRun[6] =
+static struct CRITTERRUN sgatCritterRun[8] =
 {
 	{ 0, 1 }, { 0, 0 }, { 0, 0 }, { 0, 0 },
 };
@@ -515,7 +515,6 @@ __inline void MonsterPopulateAreas(GAME *ptGame, GAMEROOM *hRoom)
 	MONSTATSTXT *ptStats;
 	DRLGLOGICNODE *ptArea;
 	FORMATIONPOINT *ptFormation;
-	D2SEED *ptSeed;
 	UNIT *hLeader;
 	UNIT *hMinion;
 	RECT tRect;
@@ -542,13 +541,9 @@ __inline void MonsterPopulateAreas(GAME *ptGame, GAMEROOM *hRoom)
 		D2CommonEnvTileToSubtile(&tRect.left, &tRect.top);
 		D2CommonEnvTileToSubtile(&tRect.right, &tRect.bottom);
 		nTries = (tRect.bottom - tRect.top) / 3 * ((tRect.right - tRect.left) / 3);
-		if (hRoom)
-			ptSeed = &ROOM5(hRoom)->tSeed;
-		else
-			ptSeed = NULL;
 		while (nTries > 0)
 		{
-			if (D2CommonSeedRand(ptSeed, 100000) > ptRegion->dwMonDen)
+			if (D2CommonSeedRand((D2SEED *)&ptGame->ptAct[NUM_ACTS], 100000) > ptRegion->dwMonDen)
 			{
 				nTries--;
 				continue;
@@ -605,7 +600,7 @@ __inline void MonsterPopulateAreas(GAME *ptGame, GAMEROOM *hRoom)
 					bMaxGrp = ptStats->bMaxGrp;
 				}
 				hLeader = NULL;
-				if (!((struct MONSTATSSPAWN7 *)ptStats)->bSparsePopulate || D2CommonSeedRand(ptSeed, 100) <= ((struct MONSTATSSPAWN7 *)ptStats)->bSparsePopulate)
+				if (!((struct MONSTATSSPAWN7 *)ptStats)->bSparsePopulate || D2CommonSeedRand((D2SEED *)&ptGame->ptAct[NUM_ACTS], 100) <= ((struct MONSTATSSPAWN7 *)ptStats)->bSparsePopulate)
 					hLeader = MonsterPopulateGroup(ptGame, hRoom, ptArea, nPicked, bMinGrp, bMaxGrp);
 				break;
 			}
@@ -760,7 +755,7 @@ void __fastcall MonsterRegionsInit(GAME *ptGame)
 	DWORD dwSeed;
 
 	D2CommonSeedInit(&tSeed);
-	dwSeed = D2CommonSeedInvent(0);
+	dwSeed = D2CommonSeedNext(&ptGame->ptAct[NUM_ACTS]);
 	D2CommonSeedSet(&tSeed, dwSeed);
 	ptGame->dwMonRegionSeed = dwSeed;
 	((DWORD (__fastcall *)(DWORD, DWORD, DWORD, DWORD, BYTE))D2CommonOrdinal11072)((DWORD)ptGame->pMemPool, (DWORD)&ptGame->pMonRegions, (DWORD)&tSeed, dwSeed, ptGame->bDifficultyLevel);

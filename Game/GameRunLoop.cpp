@@ -78,6 +78,8 @@ int __fastcall GameRunLoop(HINSTANCE hInstance, INIT_PARAMS *pOptions, int nMode
 		D2GfxSetGamma(pOptions->dwGamma);
 	if (pOptions->bVSync)
 		D2GfxEnableVSync();
+	if (!pOptions->fExpansion)
+		StormSRegSaveValue("Diablo II", "Resolution", 0, 0);
 	if (!pOptions->bNoSound && sgnMode != MODE_SERVER)
 	{
 		D2SoundInit(pOptions->fExpansion);

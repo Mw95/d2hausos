@@ -92,6 +92,7 @@ void __fastcall MonsterEvalSetDamage(UNIT *hUnit, int eMode)
 	int nElMax;
 	int nElDur;
 	BYTE bElType;
+	BOOL fSet;
 
 	ptStats = ((MONSTERDATA *)(hUnit->uTypeData))->ptMonStats;
 	memset(anBonus, 0, sizeof(anBonus));
@@ -100,29 +101,44 @@ void __fastcall MonsterEvalSetDamage(UNIT *hUnit, int eMode)
 	D2CommonStatsListReset(dwStatList);
 	ptGame = SUnitGetGame(hUnit);
 	nDifficulty = ptGame->bDifficultyLevel;
-#line 82
+#line 90
 	D2ASSERT(ptGame->bDifficultyLevel < NUM_DIFFICULTY_LEVELS);
+	fSet = TRUE;
 	switch (eMode)
 	{
 	case 4:
 		nMinDamage = ptStats->pnAttack1MinDamage[nDifficulty] + anBonus[0];
 		nMaxDamage = ptStats->pnAttack1MaxDamage[nDifficulty] + anBonus[1];
 		nToHit = ptStats->A1ToHit[nDifficulty] + anBonus[2];
-		goto setdamage;
+		break;
 	case 5:
 		nMinDamage = ptStats->A2MinD[nDifficulty] + anBonus[0];
 		nMaxDamage = ptStats->A2MaxD[nDifficulty] + anBonus[1];
 		nToHit = ptStats->A2ToHit[nDifficulty] + anBonus[2];
-		goto setdamage;
+		break;
 	case 8:
 		nMinDamage = ptStats->S1MinD[nDifficulty] + anBonus[0];
 		nMaxDamage = ptStats->S1MaxD[nDifficulty] + anBonus[1];
 		nToHit = ptStats->S1ToHit[nDifficulty] + anBonus[2];
-	setdamage:
+		break;
+	default:
+		nToHit = 0;
+		nMaxDamage = 0;
+		nMinDamage = 0;
+		fSet = FALSE;
+		break;
+	}
+	if (!ptGame->fExpansion && ptGame->bDifficultyLevel && ptStats->bAlign != 1)
+	{
+		nMinDamage = nMinDamage * 10 / 12;
+		nMaxDamage = nMaxDamage * 10 / 12;
+		nToHit = nToHit * 10 / 15;
+	}
+	if (fSet)
+	{
 		D2CommonStatsListSetValueB(dwStatList, 21, nMinDamage);
 		D2CommonStatsListSetValueB(dwStatList, 22, nMaxDamage);
 		D2CommonStatsListSetValueB(dwStatList, 19, nToHit);
-		break;
 	}
 	D2CommonStatsListSetValueB(dwStatList, 20, anBonus[3]);
 	if (ptStats->ElMode <= 0 || eMode != ptStats->ElMode)

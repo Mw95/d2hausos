@@ -435,6 +435,14 @@ static void __fastcall SkillsEMonSpawnMissileAtSelf(UNIT *hUnit, DWORD dwMissile
 	SoundInstCreateOrReuse(eSound, hUnit, dwDelay, 0, 0);
 }
 
+#line 608
+BOOL __fastcall SkillsMonOnEmergeStart(UNIT *ptUnit, int nLevel)
+{
+	ptUnit->dwFlags0 |= 14;
+	return TRUE;
+}
+
+#line 513
 static BOOL __fastcall SkillsEMonSkill307Start(UNIT *ptUnit, int nLevel)
 {
 	SkillsEMonSpawnMissileAtSelf(ptUnit, 469, 192);
@@ -776,11 +784,11 @@ void __fastcall SkillsEMonUpdateTrail(UNIT *hUnit)
 
 #line 966
 	D2ASSERTMSG(hUnit->eType == UNIT_MONSTER, "UnitGetType (hUnit) == UNIT_MONSTER");
-	hSkill = D2CommonSkillsFindByKey(hUnit, 294);
+	hSkill = D2CommonSkillsFindByKeyAnyItem(hUnit, 294);
 	if (!hSkill)
 	{
 		D2CommonSkillsSetSkillLevel(hUnit, 294, 1, 0);
-		hSkill = D2CommonSkillsFindByKey(hUnit, 294);
+		hSkill = D2CommonSkillsFindByKeyAnyItem(hUnit, 294);
 #line 973
 		D2ASSERT(hSkill);
 	}

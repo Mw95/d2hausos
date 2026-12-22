@@ -2,6 +2,7 @@
 #include <windows.h>
 #include "../D2game.h"
 #include "D2Macros.h"
+#include "MinMax.h"
 #include "../GAME/Clients.h"
 #include "../GAME/Event.h"
 #include "../GAME/Game.h"
@@ -48,46 +49,87 @@ void __fastcall SCmdSendTradeGold(CLIENT *ptClient, DWORD dwGold, BYTE bOwnOffer
 int __fastcall PlrSaveReadItems(GAME *ptGame, UNIT *hUnit, BYTE *pbData, DWORD dwVersion, int nSize, BOOL fCorpse, int *pnRead);
 void __fastcall ITEMSModeResetScrollSkill(UNIT *hUnit, UNIT *hItem);
 
+#define CUBE_NUM_INPUTS		7
+#define CUBE_NUM_OUTPUTS	1
+#define CUBE_NUM_MODS		5
+#define CUBE_MAX_ITEMS		48
+
+struct CUBEITEM
+{
+ 	WORD		wFlags;
+ 	WORD		wClass;
+ 	WORD		wUnique;
+ 	BYTE		bQuality;
+ 	BYTE		bQuantity;
+};
+typedef struct CUBEITEM CUBEITEM;
+
+struct CUBEINPUTTXT
+{
+ 	char		szText[24];
+ 	CUBEITEM	tItem;
+};
+typedef struct CUBEINPUTTXT CUBEINPUTTXT;
+
+struct CUBEMODTXT
+{
+ 	int			mod;
+ 	short		param;
+ 	short		min;
+ 	short		max;
+ 	BYTE		chance;
+ 	BYTE		unobserved_b[1];
+};
+typedef struct CUBEMODTXT CUBEMODTXT;
+
+struct CUBEOUTPUTTXT
+{
+ 	char		szText[24];
+ 	CUBEITEM	tItem;
+ 	BYTE		bType;
+ 	BYTE		lvl;
+ 	BYTE		plvl;
+ 	BYTE		ilvl;
+ 	WORD		wPrefix[3];
+ 	WORD		wSuffix[3];
+ 	CUBEMODTXT	tMod[CUBE_NUM_MODS];
+};
+typedef struct CUBEOUTPUTTXT CUBEOUTPUTTXT;
+
 struct CUBEMAINTXT
 {
  	BYTE		enabled;
- 	BYTE		min_difficulty;
+ 	BYTE		min_diff;
  	BYTE		start_day;
  	BYTE		stop_day;
- 	BYTE		day_of_week;
+ 	BYTE		weekday;
  	BYTE		playerclass;
  	BYTE		numinputs;
- 	BYTE		expansion;
- 	BYTE		require[6];
- 	BYTE		unobserved_0e[2];
- 	DWORD		code[6];
- 	BYTE		number_of[6];
- 	BYTE		modifier[6];
- 	BYTE		param1[6];
- 	BYTE		param2[6];
- 	BYTE		sockets[6];
- 	BYTE		gem[6][6];
- 	BYTE		function;
- 	BYTE		product[2];
- 	BYTE		unobserved_6d[3];
- 	DWORD		product_code[2];
- 	BYTE		uses[2];
- 	BYTE		mods[2];
- 	UNIT		*ahItem[2];
- 	BYTE		fixedlevel[2];
- 	BYTE		playerlevel_pct[2];
- 	BYTE		itemlevel_pct[2];
- 	BYTE		pmod1[2];
- 	BYTE		pmod2[2];
- 	BYTE		psockets[2];
- 	int			anItemLevel[2];
- 	int			mod[2][5];
- 	int			modchance[2][5];
- 	int			modparam[2][5];
- 	int			modmin[2][5];
- 	int			modmax[2][5];
+ 	BYTE		unobserved_7[1];
+ 	WORD		version;
+ 	CUBEINPUTTXT	tInput[CUBE_NUM_INPUTS];
+ 	BYTE		unobserved_ea[2];
+ 	CUBEOUTPUTTXT	tOutput[CUBE_NUM_OUTPUTS];
 };
 typedef struct CUBEMAINTXT CUBEMAINTXT;
+
+struct ITEMSTXTTIERS
+{
+ 	BYTE		unobserved_000[324];
+ 	DWORD		code;
+ 	DWORD		normcode;
+ 	DWORD		ubercode;
+ 	DWORD		ultracode;
+};
+#define ITEMSTXTTIER(ptItemsTxt)	((struct ITEMSTXTTIERS *)(ptItemsTxt))
+
+struct CUBESETUP
+{
+ 	UNIT		*hItem;
+ 	DWORD		dwClassId;
+ 	int			nLevel;
+};
+typedef struct CUBESETUP CUBESETUP;
 
 struct CUBEPROPERTY
 {
@@ -111,9 +153,8 @@ typedef BOOL (__fastcall *PFNCUBEFUNCTION)(GAME *ptGame, UNIT *hUnit);
 
 BOOL __fastcall PlrTradeCubeCowPortal(GAME *ptGame, UNIT *hUnit);
 
-static PFNCUBEFUNCTION sgapfnCubeFunctions[2] = { NULL, PlrTradeCubeCowPortal };
-static int sganCubeMonthDays[12] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
-static int sganCubeTimes[4] = { 365, 60, 3600, 86400 };
+static const PFNCUBEFUNCTION sgapfnCubeFunctions[2] = { NULL, PlrTradeCubeCowPortal };
+
 static BOOL sgfCubeAllRecipes = FALSE;
 
 int __fastcall PlrSaveOperateStash(OBJOPERATE *pObjectParam)
@@ -131,12 +172,171 @@ int __fastcall PlrSaveOperateStash(OBJOPERATE *pObjectParam)
 					if (D2CommonDungeonRoomIsTown(hRoom))
 					{
 						SUnitSetInteract(pObjectParam->hPlayer, 2, pObjectParam->hObject->dwId);
-						SCmdSendTradeEvent(SUnitGetClient(pObjectParam->hPlayer), 16);
+#line 54
+						SCmdSendTradeEvent(SUnitGetClient(pObjectParam->hPlayer, D2_THIS_FILE, __LINE__), 16);
 						ITEMSModeResetBookSkills(pObjectParam->ptGame, pObjectParam->hPlayer);
 					}
 			}
 	}
 	return 0;
+}
+
+BOOL __fastcall PlrTradeCubeCheckInput(void *hInventory, CUBEMAINTXT *ptRecipe, int nInput, CUBESETUP *ptSetup, int *anUsed)
+{
+	CUBEINPUTTXT *ptInput;
+	ITEMSTXT *ptInputStats;
+	ITEMSTXT *ptItemStats;
+	void *ptNode;
+	UNIT *hItem;
+	DWORD dwCode;
+	BOOL fSingle;
+	int nCount, nNumber, nItems, nQuantity;
+
+	if (!hInventory)
+		return FALSE;
+	ptInput = &ptRecipe->tInput[nInput];
+	if (!(ptInput->tItem.wFlags & 3))
+		return TRUE;
+	fSingle = TRUE;
+	nCount = 0;
+	nNumber = ptInput->tItem.bQuantity;
+	if (nNumber <= 0)
+		nNumber = 1;
+	ptInputStats = NULL;
+	if ((ptInput->tItem.wFlags & 1) && ptInput->tItem.wClass != 65535)
+		ptInputStats = (ITEMSTXT *)D2CommonItemTblsGetItemStats(ptInput->tItem.wClass);
+	nItems = 0;
+	for (ptNode = D2CommonINVENTORYGetCategoryListHead(hInventory); ptNode; )
+	{
+		hItem = (UNIT *)D2CommonINVENTORYNodeGetKeyA(ptNode);
+		ptNode = (void *)D2CommonINVENTORYNodeGetNext(ptNode);
+		if (!hItem || D2CommonITEMSDataGetPage(hItem) != INVPAGE_CUBE)
+			continue;
+		nItems++;
+		ptItemStats = (ITEMSTXT *)D2CommonItemTblsGetItemStats(hItem->dwClassId);
+		if (!ptItemStats)
+		{
+#line 291
+			D2ASSERT(ptItemStats);
+			return nCount == nNumber;
+		}
+		if (ptInput->tItem.wFlags & 1)
+		{
+			if (ptInput->tItem.wClass != 65535)
+			{
+				if (ptInput->tItem.wFlags & 128)
+				{
+					dwCode = D2CommonITEMSGetTypeCode(hItem);
+					if (dwCode == ITEMSTXTTIER(ptItemStats)->normcode)
+					{
+						if (ptInputStats->code != ITEMSTXTTIER(ptItemStats)->normcode)
+							continue;
+					}
+					else if (dwCode == ITEMSTXTTIER(ptItemStats)->ubercode)
+					{
+						if (ptInputStats->code != ITEMSTXTTIER(ptItemStats)->normcode && ptInputStats->code != ITEMSTXTTIER(ptItemStats)->ubercode)
+							continue;
+					}
+					else if (dwCode == ITEMSTXTTIER(ptItemStats)->ultracode)
+					{
+						if (ptInputStats->code != ITEMSTXTTIER(ptItemStats)->normcode && ptInputStats->code != ITEMSTXTTIER(ptItemStats)->ubercode && ptInputStats->code != ITEMSTXTTIER(ptItemStats)->ultracode)
+							continue;
+					}
+					else
+						continue;
+				}
+				else if (ptInput->tItem.wClass != hItem->dwClassId)
+					continue;
+			}
+		}
+		else if (ptInput->tItem.wFlags & 2)
+		{
+			if (!D2CommonITEMSIsA(hItem, ptInput->tItem.wClass))
+				continue;
+		}
+		if (ptInput->tItem.bQuality && D2CommonITEMSDataGetModType(hItem) != ptInput->tItem.bQuality)
+			continue;
+		if ((ptInput->tItem.wFlags & 64) && D2CommonITEMSDataGetUniqueOrSetRow(hItem) != ptInput->tItem.wUnique - 1)
+			continue;
+		if (ptInput->tItem.wFlags & 4)
+		{
+			if (D2CommonITEMSCurGemSockets(hItem) > 0)
+				continue;
+		}
+		else if (ptInput->tItem.wFlags & 8)
+		{
+			if (D2CommonITEMSCurGemSockets(hItem) <= 0)
+				continue;
+		}
+		if (ptInput->tItem.wFlags & 32)
+		{
+			if (D2CommonITEMSTestEthereal(hItem))
+				continue;
+		}
+		else if (ptInput->tItem.wFlags & 16)
+		{
+			if (!D2CommonITEMSTestEthereal(hItem))
+				continue;
+		}
+		if (!nInput && (ptRecipe->tOutput[0].tItem.wFlags & 48) && (ptRecipe->tOutput[0].tItem.wFlags & 4) && !D2CommonITEMSGetTypeGemSockets(hItem))
+			continue;
+		if (nItems < CUBE_MAX_ITEMS && anUsed[nItems - 1])
+			continue;
+		if (!nInput)
+		{
+			ptSetup->nLevel = D2CommonITEMSGetLevelId(hItem);
+			if (ptRecipe->tOutput[0].tItem.wFlags & 16)
+				ptSetup->dwClassId = hItem->dwClassId;
+			else if (ptRecipe->tOutput[0].tItem.wFlags & 32)
+				ptSetup->hItem = hItem;
+		}
+		if (nItems < CUBE_MAX_ITEMS)
+			anUsed[nItems - 1] = TRUE;
+		nQuantity = D2CommonStatsUnitGetValue(hItem, STAT_QUANTITY);
+		if (nQuantity)
+			nCount += nQuantity;
+		else
+			nCount++;
+		if (D2CommonITEMSGetTypeStackable(hItem))
+			fSingle = FALSE;
+	}
+	if (!fSingle)
+		return nCount >= nNumber;
+	return nCount == nNumber;
+}
+
+WORD __fastcall PlrTradeCubeGetRandomClass(GAME *ptGame, int nLevel, int nType)
+{
+	WORD awClasses[256];
+	ITEMSTATSDATATBLDESC *ptItemStats;
+	ITEMSTXT *ptRecord;
+	int nClasses, nStart, nEnd, i;
+
+	ptItemStats = (ITEMSTATSDATATBLDESC *)D2CommonItemTblsGetItemStatsDesc();
+	nClasses = 0;
+#line 453
+	D2ASSERT(ptItemStats);
+	nStart = ptItemStats->nSize ? D2CommonSeedRand((D2SEED *)&ptGame->ptAct[NUM_ACTS], ptItemStats->nSize) : 0;
+	nEnd = nStart - 1;
+	if (nEnd < 0)
+		nEnd = ptItemStats->nSize - 1;
+	for (i = nStart; i != nEnd; )
+	{
+		if (nClasses >= 256)
+			break;
+		if (D2CommonITEMSIsAByIndex(i, nType))
+		{
+			ptRecord = &ptItemStats->ptItemStats[i];
+			if (ptRecord->spawnable && ptGame->wField50New >= ptRecord->wVersion && ptRecord->level <= nLevel)
+				awClasses[nClasses++] = (WORD)i;
+		}
+		i++;
+		if (i >= ptItemStats->nSize)
+			i = 0;
+	}
+	if (!nClasses)
+		return 0;
+	return awClasses[D2CommonSeedRand((D2SEED *)&ptGame->ptAct[NUM_ACTS], nClasses)];
 }
 
 BOOL __fastcall PlrTradeCubeCowPortal(GAME *ptGame, UNIT *hUnit)
@@ -154,11 +354,13 @@ static __inline int PlrTradeRemoveCubeItems(GAME *ptGame, UNIT *hUnit, CLIENT *p
 
 	nRemoved = 0;
 	ptInventory = hUnit->ptInventory;
+	if (!ptInventory)
+		return 0;
 	for (ptNode = D2CommonINVENTORYGetCategoryListHead(ptInventory); ptNode; ptNode = ptNext)
 	{
 		hItem = (UNIT *)D2CommonINVENTORYNodeGetKeyA(ptNode);
 		ptNext = (void *)D2CommonINVENTORYNodeGetNext(ptNode);
-		if (D2CommonITEMSDataGetPage(hItem) == INVPAGE_CUBE)
+		if (hItem && D2CommonITEMSDataGetPage(hItem) == INVPAGE_CUBE)
 		{
 			dwFlags = 0;
 			D2CommonITEMSSetOrClearFlags(&dwFlags, 32, TRUE);
@@ -171,99 +373,152 @@ static __inline int PlrTradeRemoveCubeItems(GAME *ptGame, UNIT *hUnit, CLIENT *p
 	return nRemoved;
 }
 
-UNIT *__stdcall PlrTradeCubeCreate(GAME *ptGame, UNIT *hUnit, CUBEMAINTXT *ptRecipe)
+UNIT *__fastcall PlrTradeCubeCreate(GAME *ptGame, UNIT *hUnit, CUBEMAINTXT *ptRecipe, CUBESETUP *ptSetup)
 {
+	UNIT *ahItem[CUBE_NUM_OUTPUTS];
+	BOOL fDone;
 	CUBEPROPERTY tProperty;
-	UNIT *ahItem[2];
+	ITEMCREATE tCreate;
+	CUBEOUTPUTTXT *ptOutput;
+	CUBEMODTXT *ptMod;
 	CLIENT *ptClient;
-	ITEMSTXT *ptItem;
 	ITEMSTXT *ptItemStats;
-	UNIT *hItem;
-	BOOL fDone, bAdded;
-	int nClassId, nQuality, nLevel;
-	int nSockets;
+	UNIT *hItem, *hInput;
+	BOOL bAdded;
+	int nItemLevel, nLevel, nClassId, nSockets, nQuantity;
 	int i, j;
 
 	fDone = FALSE;
-	if (ptRecipe->function && sgapfnCubeFunctions[ptRecipe->function])
-		fDone = sgapfnCubeFunctions[ptRecipe->function](ptGame, hUnit);
-	for (i = 0; i < 2; i++)
+	for (i = 0; i < CUBE_NUM_OUTPUTS; i++)
 	{
+		ptOutput = &ptRecipe->tOutput[i];
 		ahItem[i] = NULL;
-		nClassId = -1;
-		if (ptRecipe->product[i] && ptRecipe->product_code[i] && ptRecipe->product_code[i] != 544108398 && ptRecipe->product_code[i] != 538976288)
+		nItemLevel = 0;
+		if (ptOutput->lvl)
+			nItemLevel = ptOutput->lvl;
+		else
 		{
-			ptItem = (ITEMSTXT *)D2CommonItemTblsFindItemByCode(ptRecipe->product_code[i], &nClassId);
-#line 2134
-			D2ASSERT(ptItem != NULL);
-			nQuality = 0;
-			switch (ptRecipe->pmod1[i])
-			{
-			case 8:
-				nQuality = 4;
-				break;
-			case 9:
-				nQuality = 6;
-				break;
-			case 10:
-				nQuality = 7;
-				break;
-			case 11:
-				nQuality = 8;
-				break;
-			}
-			nLevel = 0;
-			if (ptRecipe->playerlevel_pct[i])
-				nLevel = D2CommonStatsUnitGetValue(hUnit, 12) * ptRecipe->playerlevel_pct[i] / 100;
-			if (ptRecipe->itemlevel_pct[i])
-				nLevel += ptRecipe->anItemLevel[i] * ptRecipe->itemlevel_pct[i] / 100;
-			if (nLevel > 133)
-				nLevel = 133;
-			else if (nLevel < 1)
-				nLevel = 1;
-			if (ptRecipe->fixedlevel[i])
-				nLevel = ptRecipe->fixedlevel[i];
-			ahItem[i] = ITEMSCreate(hUnit, nClassId, ptGame, 4, nQuality, 1, 1, nLevel, FALSE, 0, 0);
+			if (ptOutput->plvl)
+				nItemLevel = D2CommonStatsUnitGetValue(hUnit, 12) * ptOutput->plvl / 100;
+			if (ptOutput->ilvl)
+				nItemLevel += ptSetup->nLevel * ptOutput->ilvl / 100;
 		}
-		else if (ptRecipe->ahItem[i])
+		nLevel = D2Min(D2Max(nItemLevel, 1), 99);
+		if (ptOutput->bType && ptOutput->bType < 2 && sgapfnCubeFunctions[ptOutput->bType])
+			fDone = sgapfnCubeFunctions[ptOutput->bType](ptGame, hUnit);
+		if (ptOutput->tItem.wFlags & 32)
 		{
-			D2CommonITEMSDataSetPage(ptRecipe->ahItem[i], 255);
-			D2CommonUnitSetMode(ptRecipe->ahItem[i], 4);
-			ahItem[i] = ITEMSDuplicate(ptGame, ptRecipe->ahItem[i], NULL, TRUE);
+			hInput = ptSetup->hItem;
+			D2CommonITEMSDataSetPage(hInput, 255);
+			D2CommonUnitSetMode(hInput, 4);
+			ahItem[i] = ITEMSDuplicate(ptGame, hInput, NULL, TRUE);
 			D2CommonUnitSetMode(ahItem[i], 4);
-			D2CommonITEMSDataSetPage(ptRecipe->ahItem[i], INVPAGE_CUBE);
-			ptRecipe->ahItem[i] = NULL;
+			D2CommonITEMSDataSetPage(hInput, INVPAGE_CUBE);
+			ptSetup->hItem = NULL;
 		}
+		else
+		{
+			if (ptOutput->tItem.wFlags & 16)
+				nClassId = ptSetup->dwClassId;
+			else if (ptOutput->tItem.wFlags & 1)
+				nClassId = ptOutput->tItem.wClass;
+			else if (ptOutput->tItem.wFlags & 2)
+				nClassId = PlrTradeCubeGetRandomClass(ptGame, nLevel, ptOutput->tItem.wClass);
+			else
+				goto lbMods;
+			memset(&tCreate, 0, sizeof(tCreate));
+			tCreate.wVersion = ptGame->wField50New;
+			tCreate.dwClassId = nClassId;
+			tCreate.hSpawner = hUnit;
+			tCreate.nX = 0;
+			tCreate.nY = 0;
+			tCreate.hRoom = NULL;
+			tCreate.dwQuality = ptOutput->tItem.bQuality;
+			tCreate.dwFileIndex = ptOutput->tItem.wUnique;
+			tCreate.ptGame = ptGame;
+			tCreate.dwMode = 4;
+			tCreate.wCreateFlags = 1;
+			tCreate.nLevel = nLevel;
+			for (j = 0; j < 3; j++)
+				tCreate.anPrefix[j] = ptOutput->wPrefix[j];
+			for (j = 0; j < 3; j++)
+				tCreate.anSuffix[j] = ptOutput->wSuffix[j];
+			if ((ptOutput->tItem.wFlags & 4) && !ptOutput->tItem.bQuantity)
+				tCreate.dwRollFlags |= 16;
+			else
+				tCreate.dwRollFlags |= 8;
+			if (ptOutput->tItem.wFlags & 8)
+				tCreate.dwRollFlags |= 4;
+			else
+				tCreate.dwRollFlags |= 2;
+			ahItem[i] = ITEMSCreateFromRecord(ptGame, &tCreate, FALSE);
+		}
+lbMods:
 		if (ahItem[i])
 		{
-			for (j = 0; j < 5; j++)
+			fDone = TRUE;
+			for (j = 0; j < CUBE_NUM_MODS; j++)
 			{
-				if (ptRecipe->mod[i][j] < 0)
+				ptMod = &ptOutput->tMod[j];
+				if (ptMod->mod < 0)
 					continue;
-				if (ptRecipe->modchance[i][j] > 0 && ptRecipe->modchance[i][j] < 100 && (int)D2CommonSeedRand(&ahItem[i]->tSeed, 100) > ptRecipe->modchance[i][j])
+				if (ptMod->chance > 0 && ptMod->chance < 100 && (int)D2CommonSeedRand(&ahItem[i]->tSeed, 100) > ptMod->chance)
 					continue;
-				tProperty.nMod = ptRecipe->mod[i][j];
-				tProperty.nMin = ptRecipe->modmin[i][j];
-				tProperty.nMax = ptRecipe->modmax[i][j];
-				tProperty.nParam = ptRecipe->modparam[i][j];
+				tProperty.nMod = ptMod->mod;
+				tProperty.nParam = ptMod->param;
+				tProperty.nMin = ptMod->min;
+				tProperty.nMax = ptMod->max;
 				D2CommonITEMSModsApplyAffixProperty(ahItem[i], &tProperty, ptGame->fExpansion);
 			}
-			fDone = TRUE;
+			if (ptOutput->tItem.wFlags & 4)
+			{
+				if (ptOutput->tItem.bQuantity && !D2CommonStatsUnitGetValue(ahItem[i], 194) && !(D2CommonITEMSDataGetFlags(ahItem[i]) & 2048))
+				{
+					nSockets = D2CommonITEMSGetTypeGemSockets(ahItem[i]);
+					nSockets = min(nSockets, ptOutput->tItem.bQuantity);
+					switch ((int)D2CommonITEMSDataGetModType(ahItem[i]))
+					{
+					case 4:
+						if (nSockets > 3)
+							nSockets = 3;
+						break;
+					case 5:
+					case 6:
+					case 7:
+					case 8:
+						if (nSockets > 1)
+							nSockets = 1;
+						break;
+					}
+					if (nSockets > 0)
+					{
+						D2CommonITEMSDataSetFlags(ahItem[i], 2048, TRUE);
+						D2CommonITEMSAddGemSockets(ahItem[i], nSockets);
+					}
+				}
+			}
+			else if (ptOutput->tItem.bQuantity && D2CommonITEMSGetTypeStackable(ahItem[i]))
+			{
+				nQuantity = D2CommonITEMSGetTypeMaxStack(ahItem[i]);
+				nQuantity = min(nQuantity, ptOutput->tItem.bQuantity);
+				D2CommonStatsUnitSetValue(ahItem[i], STAT_QUANTITY, nQuantity);
+			}
 		}
 	}
-	if (fDone == TRUE)
+	if (fDone)
 	{
-		ptClient = SUnitGetClient(hUnit);
+#line 683
+		ptClient = SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__);
 		PlrTradeRemoveCubeItems(ptGame, hUnit, ptClient);
 		SUnitSetEvent(hUnit, 4, hUnit);
-		for (i = 0; i < 2; i++)
+		for (i = 0; i < CUBE_NUM_OUTPUTS; i++)
 		{
 			hItem = ahItem[i];
 			if (!hItem)
 				continue;
 			D2CommonITEMSDataSetPage(hItem, INVPAGE_CUBE);
-			bAdded = ITEMSModePlaceCursorItem(ptGame, hUnit, hItem->dwId, 0, 0, TRUE, TRUE, NULL);
-#line 2263
+#line 694
+			bAdded = ITEMSModePlaceCursorItem(D2_THIS_FILE, __LINE__, ptGame, hUnit, hItem->dwId, 0, 0, TRUE, TRUE, NULL);
 			D2ASSERT(bAdded);
 			D2CommonITEMSDataSetFlags(hItem, 16, TRUE);
 			ptItemStats = (ITEMSTXT *)D2CommonItemTblsGetItemStats(hItem->dwClassId);
@@ -274,45 +529,9 @@ UNIT *__stdcall PlrTradeCubeCreate(GAME *ptGame, UNIT *hUnit, CUBEMAINTXT *ptRec
 				else if (ptItemStats->code == 540173937)
 					A3Q2FlailMade(ptGame, hUnit);
 			}
-			nSockets = 0;
-			if (ptRecipe->psockets[i] && !D2CommonStatsUnitGetValue(hItem, 194) && !(D2CommonITEMSDataGetFlags(hItem) & 2048))
-			{
-				nSockets = D2CommonITEMSGetTypeGemSockets(hItem);
-				nSockets = min(nSockets, ptRecipe->psockets[i]);
-				switch ((int)D2CommonITEMSDataGetModType(hItem))
-				{
-				case 4:
-					if (nSockets > 3)
-						nSockets = 3;
-					break;
-				case 5:
-				case 6:
-				case 7:
-				case 8:
-					if (nSockets > 1)
-						nSockets = 1;
-					break;
-				}
-			}
-			if (nSockets > 0)
-			{
-				D2CommonITEMSDataSetFlags(hItem, 2048, TRUE);
-				D2CommonITEMSAddGemSockets(hItem, nSockets);
-			}
-			else
-			{
-				D2CommonStatsUnitSetValue(hItem, 194, 0);
-				D2CommonITEMSDataSetFlags(hItem, 2048, FALSE);
-			}
-			if ((int)D2CommonStatsUnitGetValue(hItem, 194) <= 0)
-			{
-				D2CommonStatsUnitSetValue(hItem, 194, 0);
-				D2CommonITEMSDataSetFlags(hItem, 2048, FALSE);
-			}
 		}
-	}
-	if (fDone)
 		return ahItem[0];
+	}
 	return NULL;
 }
 
@@ -342,8 +561,11 @@ void __fastcall PlrSaveSendEventMsg(UNIT *hUnit, BYTE bEvent, char *szName)
 	}
 	else
 		tMsg.bPlayerName[0] = 0;
-	SCmdSendSystemMsg(SUnitGetClient(hUnit), &tMsg);
+#line 1248
+	SCmdSendSystemMsg(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), &tMsg);
 }
+
+#define PlrTradeIsInTown(hUnit)	D2CommonDungeonLevelIsTown(D2CommonDungeonRoomGetLevelId(D2CommonUnitGetPathRoom(hUnit)))
 
 void __fastcall PlrSaveRequestTrade(GAME *ptGame, UNIT *hUnit, UNIT *hOther)
 {
@@ -389,13 +611,19 @@ void __fastcall PlrSaveRequestTrade(GAME *ptGame, UNIT *hUnit, UNIT *hOther)
 			}
 			else
 			{
-				SUnitSetInteract(hUnit, 0, hOther->dwId);
-				SUnitSetInteract(hOther, 0, hUnit->dwId);
-				SCmdSendTradeEvent(SUnitGetClient(hUnit), 0);
-				SCmdSendTradeEvent(SUnitGetClient(hOther), 1);
-				ptPlrInfo->dwTradeState = 1;
-				ptOtherInfo->dwTradeState = 2;
-				return;
+				if (PlrTradeIsInTown(hUnit) && PlrTradeIsInTown(hOther))
+				{
+					SUnitSetInteract(hUnit, 0, hOther->dwId);
+					SUnitSetInteract(hOther, 0, hUnit->dwId);
+#line 1369
+					SCmdSendTradeEvent(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 0);
+					SCmdSendTradeEvent(SUnitGetClient(hOther, D2_THIS_FILE, __LINE__), 1);
+					ptPlrInfo->dwTradeState = 1;
+					ptOtherInfo->dwTradeState = 2;
+					return;
+				}
+				SUnitResetInteract(hUnit);
+				SUnitResetInteract(hOther);
 			}
 		}
 }
@@ -408,9 +636,9 @@ static BOOL __fastcall PlrTradeCreate(GAME *ptGame, UNIT *hUnit)
 	ptPlayerInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hUnit);
 	if (ptPlayerInfo->hTrade)
 		return FALSE;
-#line 2834
+#line 1079
 	hTrade = (PLRTRADE *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(PLRTRADE));
-#line 2835
+#line 1080
 	hTrade->pbData = (BYTE *)D2ALLOCPOOL(ptGame->pMemPool, TRADE_DATA_SIZE);
 	hTrade->nSize = PlrSaveWriteItems(ptGame, hUnit, hTrade->pbData, TRADE_DATA_SIZE, FALSE, FALSE);
 	hTrade->ptItems = NULL;
@@ -451,14 +679,19 @@ static __inline void PlrTradeBankI(GAME *ptGame, UNIT *hUnit, WORD wCmd, DWORD d
 	case 19:
 		if ((int)dwArg <= 0 || (int)dwArg > D2CommonStatsUnitGetValue(hUnit, STAT_GOLDBANK))
 			return;
-		ITEMSAddGold(ptGame, hUnit, dwArg);
-		UnitStatAdd(hUnit, STAT_GOLDBANK, -dwArg);
+		if (D2CommonStatsUnitGetValue(hUnit, STAT_GOLD) + (int)dwArg <= (int)D2CommonUnitCalcGoldLimit(hUnit))
+		{
+			ITEMSAddGold(ptGame, hUnit, dwArg);
+			UnitStatAdd(hUnit, STAT_GOLDBANK, -dwArg);
+		}
+		else
+			SUnitSetEvent(hUnit, 18, hUnit);
 		return;
 	case 20:
 		if ((int)dwArg <= 0 || (int)dwArg > D2CommonStatsUnitGetValue(hUnit, STAT_GOLD))
 			return;
-		dwBank = D2CommonStatsUnitGetValue(hUnit, STAT_GOLDBANK);
 		dwMax = D2CommonUnitCalcGoldBankLimit(hUnit);
+		dwBank = D2CommonStatsUnitGetValue(hUnit, STAT_GOLDBANK);
 		if (dwBank + dwArg > dwMax)
 		{
 			if (dwBank >= dwMax)
@@ -476,13 +709,11 @@ static __inline void PlrTradeBankI(GAME *ptGame, UNIT *hUnit, WORD wCmd, DWORD d
 
 static __inline void PlrTradeSendName(UNIT *hTo, UNIT *hFrom, PLRTRADEOPENPACKET *pPacket)
 {
-	memcpy(pPacket->szName, ClientGetName(SUnitGetClient(hFrom)), sizeof(pPacket->szName));
+	memcpy(pPacket->szName, ClientGetName(SUnitGetClient(hFrom, D2_THIS_FILE, __LINE__)), sizeof(pPacket->szName));
 	pPacket->szName[15] = '\0';
 	pPacket->dwUnitId = hFrom->dwId;
-	SCmdSendTradeName(SUnitGetClient(hTo), pPacket);
+	SCmdSendTradeName(SUnitGetClient(hTo, D2_THIS_FILE, __LINE__), pPacket);
 }
-
-#define PlrTradeIsInTown(hUnit)	D2CommonDungeonLevelIsTown(D2CommonDungeonRoomGetLevelId(D2CommonUnitGetPathRoom(hUnit)))
 
 static __inline BOOL PlrTradeCanTakeItems(GAME *ptGame, UNIT *hFrom, UNIT *hTo)
 {
@@ -518,8 +749,9 @@ static void __fastcall PlrTradeCommit(GAME *ptGame, UNIT *hUnit, UNIT *hOther, P
 		if (((DWORD)D2CommonStatsUnitGetValue(hOther, STAT_GOLD) + hTrade->dwGoldOffered) > D2CommonUnitCalcGoldLimit(hOther))
 		{
 			PlrTradeReset(ptGame, hUnit, hOther, ptPlayerInfo1, ptPlayerInfo2);
-			SCmdSendTradeEvent(SUnitGetClient(hUnit), 10);
-			SCmdSendTradeEvent(SUnitGetClient(hOther), 9);
+#line 1591
+			SCmdSendTradeEvent(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 10);
+			SCmdSendTradeEvent(SUnitGetClient(hOther, D2_THIS_FILE, __LINE__), 9);
 			return;
 		}
 	}
@@ -535,8 +767,9 @@ static void __fastcall PlrTradeCommit(GAME *ptGame, UNIT *hUnit, UNIT *hOther, P
 		if (((DWORD)D2CommonStatsUnitGetValue(hUnit, STAT_GOLD) + hTrade->dwGoldOffered) > D2CommonUnitCalcGoldLimit(hUnit))
 		{
 			PlrTradeReset(ptGame, hUnit, hOther, ptPlayerInfo1, ptPlayerInfo2);
-			SCmdSendTradeEvent(SUnitGetClient(hUnit), 9);
-			SCmdSendTradeEvent(SUnitGetClient(hOther), 10);
+#line 1611
+			SCmdSendTradeEvent(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 9);
+			SCmdSendTradeEvent(SUnitGetClient(hOther, D2_THIS_FILE, __LINE__), 10);
 			return;
 		}
 	}
@@ -547,13 +780,14 @@ static void __fastcall PlrTradeCommit(GAME *ptGame, UNIT *hUnit, UNIT *hOther, P
 		ptPlayerInfo2->hTrade->dwGoldOffered = 0;
 		if (fFirstFits)
 		{
-			SCmdSendTradeEvent(SUnitGetClient(hUnit), 9);
-			SCmdSendTradeEvent(SUnitGetClient(hOther), 10);
+#line 1627
+			SCmdSendTradeEvent(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 9);
+			SCmdSendTradeEvent(SUnitGetClient(hOther, D2_THIS_FILE, __LINE__), 10);
 		}
 		else
 		{
-			SCmdSendTradeEvent(SUnitGetClient(hUnit), 10);
-			SCmdSendTradeEvent(SUnitGetClient(hOther), 9);
+			SCmdSendTradeEvent(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 10);
+			SCmdSendTradeEvent(SUnitGetClient(hOther, D2_THIS_FILE, __LINE__), 9);
 		}
 		PlrTradeReset(ptGame, hUnit, hOther, ptPlayerInfo1, ptPlayerInfo2);
 		return;
@@ -598,8 +832,9 @@ static void __fastcall PlrTradeCommit(GAME *ptGame, UNIT *hUnit, UNIT *hOther, P
 			PlrTradeFree(ptGame, hOther);
 			ITEMSModeResetBookSkills(ptGame, hUnit);
 			ITEMSModeResetBookSkills(ptGame, hOther);
-			SCmdSendTradeEvent(SUnitGetClient(hUnit), 13);
-			SCmdSendTradeEvent(SUnitGetClient(hOther), 13);
+#line 1699
+			SCmdSendTradeEvent(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 13);
+			SCmdSendTradeEvent(SUnitGetClient(hOther, D2_THIS_FILE, __LINE__), 13);
 			return;
 		}
 	}
@@ -607,8 +842,7 @@ static void __fastcall PlrTradeCommit(GAME *ptGame, UNIT *hUnit, UNIT *hOther, P
 }
 
 int __fastcall PlrTradeCubeCountItems(void *hInventory);
-BOOL __fastcall PlrTradeCubeCheckInputs(void *hInventory, CUBEMAINTXT *ptRecipe);
-UNIT *__stdcall PlrTradeCubeCreate(GAME *ptGame, UNIT *hUnit, CUBEMAINTXT *ptRecipe);
+BOOL __fastcall PlrTradeCubeCheckInputs(void *hInventory, CUBEMAINTXT *ptRecipe, CUBESETUP *ptSetup);
 
 static __inline void PlrTradeCubeI(GAME *ptGame, UNIT *hUnit, WORD wCmd)
 {
@@ -616,6 +850,7 @@ static __inline void PlrTradeCubeI(GAME *ptGame, UNIT *hUnit, WORD wCmd)
 	CUBEMAINTXT *ptRecipe;
 	int nItems, i;
 	CUBEDATE tDate;
+	CUBESETUP tSetup;
 
 	switch (wCmd)
 	{
@@ -631,41 +866,65 @@ static __inline void PlrTradeCubeI(GAME *ptGame, UNIT *hUnit, WORD wCmd)
 		nItems = PlrTradeCubeCountItems(hUnit->ptInventory);
 		if (!nItems)
 			return;
+		PlrTradeCubeGetDate(&tDate);
 		for (i = 0; i < snNumRecipes; i++)
 		{
 			ptRecipe = (CUBEMAINTXT *)D2CommonHoradricCubeGetRecipe(i);
+			if (!ptRecipe)
+				return;
 			if (!ptRecipe->enabled)
 				if (!sgfCubeAllRecipes)
 					continue;
-			if (ptRecipe->expansion)
-				if (!ptGame->fExpansion)
+			if (!ptGame->fExpansion)
+				if (ptRecipe->version >= 100)
 					continue;
-			if (ptRecipe->numinputs != nItems)
-				continue;
-			if (ptRecipe->min_difficulty > ptGame->bDifficultyLevel)
+			if (ptRecipe->min_diff > ptGame->bDifficultyLevel)
 				continue;
 			if (ptRecipe->playerclass != 255)
 				if (ptRecipe->playerclass != hUnit->dwClassId)
 					continue;
-			if (ptRecipe->start_day || ptRecipe->day_of_week)
+			if (ptRecipe->numinputs != nItems)
+				continue;
+			if (ptRecipe->start_day)
+				if ((ptRecipe->start_day > tDate.nDay || ptRecipe->stop_day < tDate.nDay))
+					continue;
+			if (ptRecipe->weekday)
+				if (ptRecipe->weekday != tDate.nDayOfWeek)
+					continue;
+			memset(&tSetup, 0, sizeof(tSetup));
+			if (PlrTradeCubeCheckInputs(hUnit->ptInventory, ptRecipe, &tSetup))
 			{
-				PlrTradeCubeGetDate(&tDate);
-				if (ptRecipe->start_day)
-					if ((ptRecipe->start_day > tDate.nDay || ptRecipe->stop_day < tDate.nDay))
-						continue;
-				if (ptRecipe->day_of_week)
-					if (ptRecipe->day_of_week != tDate.nDayOfWeek)
-						continue;
-			}
-			if (PlrTradeCubeCheckInputs(hUnit->ptInventory, ptRecipe))
-			{
-				PlrTradeCubeCreate(ptGame, hUnit, ptRecipe);
+				PlrTradeCubeCreate(ptGame, hUnit, ptRecipe, &tSetup);
 				return;
 			}
 		}
 		return;
 	}
 	}
+}
+
+static __inline BOOL PlrTradeIsBusy(GAME *ptGame, UNIT *hUnit, UNIT *hOther)
+{
+	return INVENTORYModeHasItems(ptGame, hUnit) || INVENTORYModeHasItems(ptGame, hOther);
+}
+
+static __inline BOOL PlrTradeQuestCancel(GAME *ptGame, UNIT *hUnit, UNIT *hOther, PLRINFO *ptPlayerInfo1, PLRINFO *ptPlayerInfo2)
+{
+	if (A4Q3MonsterKilled(ptGame))
+	{
+		PlrTradeCancel(ptGame, hUnit, hOther, ptPlayerInfo1, ptPlayerInfo2);
+		return TRUE;
+	}
+	return FALSE;
+}
+
+static __inline void PlrTradeSetAccepted(UNIT *hUnit, UNIT *hOther, PLRINFO *ptPlayerInfo1, PLRINFO *ptPlayerInfo2)
+{
+#line 1406
+	SCmdSendTradeEvent(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 6);
+	SCmdSendTradeEvent(SUnitGetClient(hOther, D2_THIS_FILE, __LINE__), 6);
+	ptPlayerInfo1->dwTradeState = 3;
+	ptPlayerInfo2->dwTradeState = 3;
 }
 
 int __fastcall PlrTradeCommand(GAME *ptGame, UNIT *hUnit, WORD wCmd, DWORD dwArg)
@@ -676,25 +935,24 @@ int __fastcall PlrTradeCommand(GAME *ptGame, UNIT *hUnit, WORD wCmd, DWORD dwArg
 	CLIENT *ptClient;
 	DWORD dwGold, dwMax, dwAmount, dwTick;
 
-	if (!SUnitGetInteract(hUnit, &dwType, &dwId))
+	if (!hUnit)
+		return 1;
+	if (SUnitGetInteract(hUnit, &dwType, &dwId))
 	{
-		SCmdSendTradeEvent(SUnitGetClient(hUnit), 12);
-		return 0;
-	}
-	(void)dwArg;
-	if (wCmd >= 18)
-		if (wCmd <= 20)
+		if (wCmd >= 18)
+			if (wCmd <= 20)
+			{
+				if (dwType != UNIT_OBJECT)
+					return 1;
+				PlrTradeBankI(ptGame, hUnit, wCmd, dwId, dwArg);
+				return 0;
+			}
+		if (wCmd < 23 || wCmd > 24)
 		{
-			if (dwType != UNIT_OBJECT)
-				return 1;
-			PlrTradeBankI(ptGame, hUnit, wCmd, dwId, dwArg);
-			return 0;
-		}
-	if (wCmd < 23 || wCmd > 24)
-	{
 		if (dwType != UNIT_PLAYER)
 		{
-			SCmdSendTradeEvent(SUnitGetClient(hUnit), 13);
+#line 1810
+			SCmdSendTradeEvent(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 13);
 			return 3;
 		}
 		hOther = SUnitFind(ptGame, UNIT_PLAYER, dwId);
@@ -702,10 +960,6 @@ int __fastcall PlrTradeCommand(GAME *ptGame, UNIT *hUnit, WORD wCmd, DWORD dwArg
 		{
 			ptPlayerInfo1 = (PLRINFO *)D2CommonUnitGetPlrInfo(hUnit);
 			ptPlayerInfo2 = (PLRINFO *)D2CommonUnitGetPlrInfo(hOther);
-			if (!PlrTradeIsInTown(hUnit))
-				return 3;
-			if (!PlrTradeIsInTown(hOther))
-				return 3;
 			switch (wCmd)
 			{
 			case 2:
@@ -713,11 +967,12 @@ int __fastcall PlrTradeCommand(GAME *ptGame, UNIT *hUnit, WORD wCmd, DWORD dwArg
 					if ((ptPlayerInfo2->dwTradeState == 2 || ptPlayerInfo2->dwTradeState == 1))
 					{
 						PlrTradeCancel(ptGame, hUnit, hOther, ptPlayerInfo1, ptPlayerInfo2);
-						break;
+						dwTick = GetTickCount();
+						ptPlayerInfo2->dwTradeEndTick = dwTick;
+						ptPlayerInfo1->dwTradeEndTick = dwTick;
+						return 0;
 					}
-				if (INVENTORYModeHasItems(ptGame, hUnit))
-					return 0;
-				if (INVENTORYModeHasItems(ptGame, hOther))
+				if (PlrTradeIsBusy(ptGame, hUnit, hOther))
 					return 0;
 				PlrTradeCancel(ptGame, hUnit, hOther, ptPlayerInfo1, ptPlayerInfo2);
 				dwTick = GetTickCount();
@@ -730,36 +985,38 @@ int __fastcall PlrTradeCommand(GAME *ptGame, UNIT *hUnit, WORD wCmd, DWORD dwArg
 					{
 						PLRTRADEOPENPACKET tPacket;
 
-						if (A4Q3MonsterKilled(ptGame))
-						{
-							PlrTradeCancel(ptGame, hUnit, hOther, ptPlayerInfo1, ptPlayerInfo2);
+						if (PlrTradeQuestCancel(ptGame, hUnit, hOther, ptPlayerInfo1, ptPlayerInfo2))
 							return 0;
-						}
 						if (ptPlayerInfo1->dwTradeState != 2 || ptPlayerInfo2->dwTradeState != 1)
 						{
 							PlrTradeCancel(ptGame, hUnit, hOther, ptPlayerInfo1, ptPlayerInfo2);
 							return 0;
 						}
-						SCmdSendTradeEvent(SUnitGetClient(hUnit), 6);
-						SCmdSendTradeEvent(SUnitGetClient(hOther), 6);
-						ptPlayerInfo1->dwTradeState = 3;
-						ptPlayerInfo2->dwTradeState = 3;
+						PlrTradeSetAccepted(hUnit, hOther, ptPlayerInfo1, ptPlayerInfo2);
 						if (!PlrTradeCreate(ptGame, hUnit))
 						{
-							SCmdSendTradeEvent(SUnitGetClient(hUnit), 12);
-							SCmdSendTradeEvent(SUnitGetClient(hOther), 12);
+#line 1871
+							SCmdSendTradeEvent(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 12);
+							SCmdSendTradeEvent(SUnitGetClient(hOther, D2_THIS_FILE, __LINE__), 12);
 							return 0;
 						}
 						if (!PlrTradeCreate(ptGame, hOther))
 						{
 							PlrTradeFree(ptGame, hUnit);
-							SCmdSendTradeEvent(SUnitGetClient(hUnit), 12);
-							SCmdSendTradeEvent(SUnitGetClient(hOther), 12);
+							SCmdSendTradeEvent(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 12);
+							SCmdSendTradeEvent(SUnitGetClient(hOther, D2_THIS_FILE, __LINE__), 12);
 							return 0;
 						}
 						tPacket.bCmd = 120;
-						PlrTradeSendName(hUnit, hOther, &tPacket);
-						PlrTradeSendName(hOther, hUnit, &tPacket);
+#line 1886
+						memcpy(tPacket.szName, ClientGetName(SUnitGetClient(hOther, D2_THIS_FILE, __LINE__)), sizeof(tPacket.szName));
+						tPacket.szName[15] = '\0';
+						tPacket.dwUnitId = hOther->dwId;
+						SCmdSendTradeName(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), &tPacket);
+						memcpy(tPacket.szName, ClientGetName(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__)), sizeof(tPacket.szName));
+						tPacket.szName[15] = '\0';
+						tPacket.dwUnitId = hUnit->dwId;
+						SCmdSendTradeName(SUnitGetClient(hOther, D2_THIS_FILE, __LINE__), &tPacket);
 						return 0;
 					}
 				PlrTradeCancel(ptGame, hUnit, hOther, ptPlayerInfo1, ptPlayerInfo2);
@@ -767,9 +1024,7 @@ int __fastcall PlrTradeCommand(GAME *ptGame, UNIT *hUnit, WORD wCmd, DWORD dwArg
 			case 8:
 				if (dwArg > (DWORD)D2CommonStatsUnitGetValue(hUnit, STAT_GOLD))
 				{
-					if (INVENTORYModeHasItems(ptGame, hUnit))
-						return 0;
-					if (INVENTORYModeHasItems(ptGame, hOther))
+					if (PlrTradeIsBusy(ptGame, hUnit, hOther))
 						return 0;
 					PlrTradeCancel(ptGame, hUnit, hOther, ptPlayerInfo1, ptPlayerInfo2);
 					return 0;
@@ -782,708 +1037,101 @@ int __fastcall PlrTradeCommand(GAME *ptGame, UNIT *hUnit, WORD wCmd, DWORD dwArg
 				if (!ptPlayerInfo1->hTrade)
 					return 0;
 				ptPlayerInfo1->hTrade->dwGoldOffered = dwAmount;
-				SCmdSendTradeGold(SUnitGetClient(hOther), dwAmount, 0);
-				SCmdSendTradeGold(SUnitGetClient(hUnit), dwAmount, 1);
+#line 1933
+				SCmdSendTradeGold(SUnitGetClient(hOther, D2_THIS_FILE, __LINE__), dwAmount, 0);
+				SCmdSendTradeGold(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), dwAmount, 1);
 				return 0;
 			case 4:
-				if (INVENTORYModeHasItems(ptGame, hUnit) || INVENTORYModeHasItems(ptGame, hOther))
-				{
-					SCmdSendTradeEvent(SUnitGetClient(hUnit), 6);
-					return 0;
-				}
-				if (A4Q3MonsterKilled(ptGame))
-				{
-					PlrTradeCancel(ptGame, hUnit, hOther, ptPlayerInfo1, ptPlayerInfo2);
-					return 0;
-				}
-				if (ptPlayerInfo1->dwTradeState != 3)
-				{
-					SCmdSendTradeEvent(SUnitGetClient(hUnit), 6);
-					return 0;
-				}
-				if (D2CommonINVENTORYGetCursorItem(hUnit->ptInventory))
-					SCmdSendTradeEvent(SUnitGetClient(hUnit), 6);
-				else
-				{
-					SCmdSendTradeEvent(SUnitGetClient(hOther), 5);
-					if (ptPlayerInfo1->dwTradeState != 3)
+				if (!INVENTORYModeHasItems(ptGame, hUnit))
+					if (!INVENTORYModeHasItems(ptGame, hOther))
+					{
+						if (PlrTradeQuestCancel(ptGame, hUnit, hOther, ptPlayerInfo1, ptPlayerInfo2))
+							return 0;
+						if (ptPlayerInfo1->dwTradeState != 3)
+#line 1949
+							SCmdSendTradeEvent(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 6);
+						else if (D2CommonINVENTORYGetCursorItem(hUnit->ptInventory))
+#line 1954
+							SCmdSendTradeEvent(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 6);
+						else
+						{
+#line 1961
+							SCmdSendTradeEvent(SUnitGetClient(hOther, D2_THIS_FILE, __LINE__), 5);
+							if (ptPlayerInfo1->dwTradeState != 3)
+								return 0;
+							ptPlayerInfo1->dwTradeState = 4;
+							if (ptPlayerInfo2->dwTradeState != 4)
+								return 0;
+							PlrTradeCommit(ptGame, hUnit, hOther, ptPlayerInfo1, ptPlayerInfo2);
+							dwTick = GetTickCount();
+							ptPlayerInfo2->dwTradeEndTick = dwTick;
+							ptPlayerInfo1->dwTradeEndTick = dwTick;
+						}
 						return 0;
-					ptPlayerInfo1->dwTradeState = 4;
-					if (ptPlayerInfo2->dwTradeState != 4)
-						return 0;
-					PlrTradeCommit(ptGame, hUnit, hOther, ptPlayerInfo1, ptPlayerInfo2);
-					dwTick = GetTickCount();
-					ptPlayerInfo2->dwTradeEndTick = dwTick;
-					ptPlayerInfo1->dwTradeEndTick = dwTick;
-				}
+					}
+#line 1978
+				SCmdSendTradeEvent(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 6);
 				return 0;
 			case 7:
 				if (ptPlayerInfo1->dwTradeState == 4)
 					ptPlayerInfo1->dwTradeState = 3;
 				if (ptPlayerInfo2->dwTradeState == 4)
 					ptPlayerInfo2->dwTradeState = 3;
-				SCmdSendTradeEvent(SUnitGetClient(hUnit), 6);
-				SCmdSendTradeEvent(SUnitGetClient(hOther), 6);
-				return 0;
-			default:
-				return 0;
+#line 1991
+				SCmdSendTradeEvent(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 6);
+				SCmdSendTradeEvent(SUnitGetClient(hOther, D2_THIS_FILE, __LINE__), 6);
+				break;
 			}
-			dwTick = GetTickCount();
-			ptPlayerInfo2->dwTradeEndTick = dwTick;
-			ptPlayerInfo1->dwTradeEndTick = dwTick;
+		}
+		else if (!INVENTORYModeHasItems(ptGame, hUnit))
+#line 2000
+			SCmdSendTradeEvent(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 12);
+		}
+		else
+		{
+			if (dwType != UNIT_ITEM)
+				return 3;
+			PlrTradeCubeI(ptGame, hUnit, wCmd);
 			return 0;
 		}
-		if (!INVENTORYModeHasItems(ptGame, hUnit))
-			SCmdSendTradeEvent(SUnitGetClient(hUnit), 12);
+		return 0;
 	}
-	else
-	{
-		if (dwType != UNIT_ITEM)
-			return 3;
-		PlrTradeCubeI(ptGame, hUnit, wCmd);
-	}
+#line 2006
+	SCmdSendTradeEvent(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 12);
 	return 0;
 }
 
 int __fastcall PlrTradeCubeCountItems(void *hInventory)
 {
 	void *ptNode;
+	UNIT *hItem;
 	int nCount;
 
 	nCount = 0;
-	for (ptNode = D2CommonINVENTORYGetCategoryListHead(hInventory); ptNode; ptNode = (void *)D2CommonINVENTORYNodeGetNext(ptNode))
+	for (ptNode = D2CommonINVENTORYGetCategoryListHead(hInventory); ptNode; )
 	{
-		if (D2CommonITEMSDataGetPage(D2CommonINVENTORYNodeGetKeyA(ptNode)) == INVPAGE_CUBE)
+		hItem = (UNIT *)D2CommonINVENTORYNodeGetKeyA(ptNode);
+		ptNode = (void *)D2CommonINVENTORYNodeGetNext(ptNode);
+		if (D2CommonITEMSDataGetPage(hItem) == INVPAGE_CUBE)
 			nCount++;
 	}
 	return nCount;
 }
 
-static __inline BOOL PlrTradeCubeCheckItem(void *hInventory, CUBEMAINTXT *ptRecipe, int nInput)
+BOOL __fastcall PlrTradeCubeCheckInputs(void *hInventory, CUBEMAINTXT *ptRecipe, CUBESETUP *ptSetup)
 {
-	void *ptNode;
-	UNIT *hItem;
-	ITEMSTXT *ptItemStats;
-	BOOL fFits;
-	int nNumber, nCount, nQuantity, i;
-
-	nNumber = ptRecipe->number_of[nInput];
-	nCount = 0;
-	for (ptNode = D2CommonINVENTORYGetCategoryListHead(hInventory); ptNode; ptNode = (void *)D2CommonINVENTORYNodeGetNext(ptNode))
-	{
-		hItem = (UNIT *)D2CommonINVENTORYNodeGetKeyA(ptNode);
-		if (D2CommonITEMSDataGetPage(hItem) != INVPAGE_CUBE)
-			continue;
-		ptItemStats = (ITEMSTXT *)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 1353
-		D2ASSERT(ptItemStats);
-		fFits = FALSE;
-		if (ptRecipe->code[nInput] == ptItemStats->code || ptRecipe->code[nInput] == 538976288)
-		{
-			switch (ptRecipe->modifier[nInput])
-			{
-			case 8:
-				if (D2CommonITEMSDataGetModType(hItem) == 4)
-					fFits = TRUE;
-				break;
-			case 9:
-				if (D2CommonITEMSDataGetModType(hItem) == 6)
-					fFits = TRUE;
-				break;
-			case 10:
-				if (D2CommonITEMSDataGetModType(hItem) == 7)
-				{
-					if (!ptRecipe->param2[nInput])
-						fFits = TRUE;
-					else if (ptRecipe->param2[nInput] == (int)D2CommonITEMSDataGetUniqueOrSetRow(hItem))
-						fFits = TRUE;
-				}
-				break;
-			case 11:
-				if (D2CommonITEMSDataGetModType(hItem) == 8)
-					fFits = TRUE;
-				break;
-			default:
-				fFits = TRUE;
-				break;
-			}
-		}
-		if (ptRecipe->sockets[nInput] <= (int)D2CommonStatsUnitGetBaseValue(hItem, 194))
-			if (fFits == TRUE)
-			{
-				for (i = 0; i < 2; i++)
-				{
-					ptRecipe->anItemLevel[i] = 0;
-					if (ptRecipe->uses[i] == nInput + 1)
-					{
-						ptRecipe->product_code[i] = ptItemStats->code;
-						ptRecipe->anItemLevel[i] = D2CommonITEMSGetLevelId(hItem);
-					}
-					else
-						ptRecipe->anItemLevel[i] += D2CommonITEMSGetLevelId(hItem);
-					if (ptRecipe->mods[i] == nInput + 1)
-						ptRecipe->ahItem[i] = hItem;
-				}
-				nQuantity = D2CommonStatsUnitGetValue(hItem, STAT_QUANTITY);
-				if (nQuantity && ptItemStats->code != 543908468 && ptItemStats->code != 544633185 && ptItemStats->code != 544633187)
-					nCount += min(nQuantity, nNumber);
-				else
-					nCount++;
-			}
-	}
-	if (nCount == nNumber)
-		return TRUE;
-	return FALSE;
-}
-
-BOOL __fastcall PlrTradeCubeCheckGems(void *hInventory, CUBEMAINTXT *ptRecipe, int nInput);
-BOOL __fastcall PlrTradeCubeCheckType(void *hInventory, CUBEMAINTXT *ptRecipe, int nInput, int nType);
-
-BOOL __fastcall PlrTradeCubeCheckInputs(void *hInventory, CUBEMAINTXT *ptRecipe)
-{
+	int anUsed[CUBE_MAX_ITEMS];
 	int i;
 
-	for (i = 0; i < 6; i++)
+	if (!hInventory || !ptRecipe)
+		return FALSE;
+	memset(anUsed, 0, sizeof(anUsed));
+	for (i = 0; i < CUBE_NUM_INPUTS; i++)
 	{
-		switch (ptRecipe->require[i])
-		{
-		case 1:
-			if (!PlrTradeCubeCheckType(hInventory, ptRecipe, i, 76))
-				return FALSE;
-			break;
-		case 2:
-			if (!PlrTradeCubeCheckType(hInventory, ptRecipe, i, 77))
-				return FALSE;
-			break;
-		case 3:
-			if (!PlrTradeCubeCheckItem(hInventory, ptRecipe, i))
-				return FALSE;
-			break;
-		case 4:
-			if (!PlrTradeCubeCheckType(hInventory, ptRecipe, i, 28))
-				return FALSE;
-			break;
-		case 5:
-			if (!PlrTradeCubeCheckType(hInventory, ptRecipe, i, 30))
-				return FALSE;
-			break;
-		case 6:
-			if (!PlrTradeCubeCheckType(hInventory, ptRecipe, i, 33))
-				return FALSE;
-			break;
-		case 8:
-			if (!PlrTradeCubeCheckType(hInventory, ptRecipe, i, 26))
-				return FALSE;
-			break;
-		case 10:
-			if (!PlrTradeCubeCheckType(hInventory, ptRecipe, i, 32))
-				return FALSE;
-			break;
-		case 9:
-			if (!PlrTradeCubeCheckType(hInventory, ptRecipe, i, 19))
-				return FALSE;
-			break;
-		case 11:
-			if (!PlrTradeCubeCheckType(hInventory, ptRecipe, i, 45))
-				return FALSE;
-			break;
-		case 12:
-			if (!PlrTradeCubeCheckType(hInventory, ptRecipe, i, 50))
-				return FALSE;
-			break;
-		case 13:
-			if (!PlrTradeCubeCheckType(hInventory, ptRecipe, i, 10))
-				return FALSE;
-			break;
-		case 14:
-			if (!PlrTradeCubeCheckType(hInventory, ptRecipe, i, 12))
-				return FALSE;
-			break;
-		case 7:
-			if (!PlrTradeCubeCheckGems(hInventory, ptRecipe, i))
-				return FALSE;
-			break;
-		}
+		if (!PlrTradeCubeCheckInput(hInventory, ptRecipe, i, ptSetup, anUsed))
+			return FALSE;
 	}
 	return TRUE;
-}
-
-BOOL __fastcall PlrTradeCubeCheckType(void *hInventory, CUBEMAINTXT *ptRecipe, int nInput, int nType)
-{
-	void *ptNode;
-	UNIT *hItem;
-	ITEMSTXT *ptItemStats;
-	int nNumber, nCount, i;
-
-	nNumber = ptRecipe->number_of[nInput];
-	nCount = 0;
-	for (ptNode = D2CommonINVENTORYGetCategoryListHead(hInventory); ptNode; ptNode = (void *)D2CommonINVENTORYNodeGetNext(ptNode))
-	{
-		hItem = (UNIT *)D2CommonINVENTORYNodeGetKeyA(ptNode);
-		if (D2CommonITEMSDataGetPage(hItem) == INVPAGE_CUBE)
-			if (D2CommonITEMSIsA(hItem, nType))
-			{
-				ptItemStats = (ITEMSTXT *)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-				for (i = 0; i < 2; i++)
-				{
-					ptRecipe->anItemLevel[i] = 0;
-					if (ptRecipe->uses[i] == nInput + 1)
-					{
-						ptRecipe->product_code[i] = ptItemStats->code;
-						ptRecipe->anItemLevel[i] = D2CommonITEMSGetLevelId(hItem);
-					}
-					else
-						ptRecipe->anItemLevel[i] += D2CommonITEMSGetLevelId(hItem);
-					if (ptRecipe->mods[i] == nInput + 1)
-						ptRecipe->ahItem[i] = hItem;
-				}
-				nCount++;
-			}
-	}
-	return nCount == nNumber;
-}
-
-BOOL __fastcall PlrTradeCubeCheckGems(void *hInventory, CUBEMAINTXT *ptRecipe, int nInput)
-{
-	void *ptNode;
-	UNIT *hItem;
-	ITEMSTXT *ptItemStats;
-	int nAmethyst, nGcv, nGfv, nGsv, nGzv, nGpv;
-	int nRuby, nGcr, nGfr, nGsr, nGlr, nGpr;
-	int nSapphire, nGcb, nGfb, nGsb, nGlb, nGpb;
-	int nTopaz, nGcy, nGfy, nGsy, nGly, nGpy;
-	int nEmerald, nGcg, nGfg, nGsg, nGlg, nGpg;
-	int nDiamond, nGcw, nGfw, nGsw, nGlw, nGpw;
-	int nSkull, nSkc, nSkf, nSku, nSkl, nSkz;
-	int nChipped, nFlawed, nStandard, nFlawless, nPerfect, nGems;
-	int nNumber, nGrade, nCount;
-
-	nNumber = ptRecipe->number_of[nInput];
-	nAmethyst = 0;
-	nGcv = 0;
-	nGfv = 0;
-	nGsv = 0;
-	nGzv = 0;
-	nGpv = 0;
-	nRuby = 0;
-	nGcr = 0;
-	nGfr = 0;
-	nGsr = 0;
-	nGlr = 0;
-	nGpr = 0;
-	nSapphire = 0;
-	nGcb = 0;
-	nGfb = 0;
-	nGsb = 0;
-	nGlb = 0;
-	nGpb = 0;
-	nTopaz = 0;
-	nGcy = 0;
-	nGfy = 0;
-	nGsy = 0;
-	nGly = 0;
-	nGpy = 0;
-	nEmerald = 0;
-	nGcg = 0;
-	nGfg = 0;
-	nGsg = 0;
-	nGlg = 0;
-	nGpg = 0;
-	nDiamond = 0;
-	nGcw = 0;
-	nGfw = 0;
-	nGsw = 0;
-	nGlw = 0;
-	nGpw = 0;
-	nSkull = 0;
-	nSkc = 0;
-	nSkf = 0;
-	nSku = 0;
-	nSkl = 0;
-	nSkz = 0;
-	nChipped = 0;
-	nFlawed = 0;
-	nStandard = 0;
-	nFlawless = 0;
-	nPerfect = 0;
-	nGems = 0;
-	nGrade = ptRecipe->param1[nInput];
-	for (ptNode = D2CommonINVENTORYGetCategoryListHead(hInventory); ptNode; ptNode = (void *)D2CommonINVENTORYNodeGetNext(ptNode))
-	{
-		hItem = (UNIT *)D2CommonINVENTORYNodeGetKeyA(ptNode);
-		if (D2CommonITEMSDataGetPage(hItem) != INVPAGE_CUBE || !D2CommonITEMSIsA(hItem, 20))
-			continue;
-		nGems++;
-		ptItemStats = (ITEMSTXT *)D2CommonItemTblsGetItemStats(hItem->dwClassId);
-#line 1575
-		D2ASSERT(ptItemStats);
-		switch (ptItemStats->code)
-		{
-		case 544629607:
-			nAmethyst++;
-			nGcv++;
-			nChipped++;
-			break;
-		case 544630375:
-			nAmethyst++;
-			nGfv++;
-			nFlawed++;
-			break;
-		case 544633703:
-			nAmethyst++;
-			nGsv++;
-			nStandard++;
-			break;
-		case 544635495:
-			nAmethyst++;
-			nGzv++;
-			nFlawless++;
-			break;
-		case 544632935:
-			nAmethyst++;
-			nGpv++;
-			nPerfect++;
-			break;
-		case 544367463:
-			nRuby++;
-			nGcr++;
-			nChipped++;
-			break;
-		case 544368231:
-			nRuby++;
-			nGfr++;
-			nFlawed++;
-			break;
-		case 544371559:
-			nRuby++;
-			nGsr++;
-			nStandard++;
-			break;
-		case 544369767:
-			nRuby++;
-			nGlr++;
-			nFlawless++;
-			break;
-		case 544370791:
-			nRuby++;
-			nGpr++;
-			nPerfect++;
-			break;
-		case 543318887:
-			nSapphire++;
-			nGcb++;
-			nChipped++;
-			break;
-		case 543319655:
-			nSapphire++;
-			nGfb++;
-			nFlawed++;
-			break;
-		case 543322983:
-			nSapphire++;
-			nGsb++;
-			nStandard++;
-			break;
-		case 543321191:
-			nSapphire++;
-			nGlb++;
-			nFlawless++;
-			break;
-		case 543322215:
-			nSapphire++;
-			nGpb++;
-			nPerfect++;
-			break;
-		case 544826215:
-			nTopaz++;
-			nGcy++;
-			nChipped++;
-			break;
-		case 544826983:
-			nTopaz++;
-			nGfy++;
-			nFlawed++;
-			break;
-		case 544830311:
-			nTopaz++;
-			nGsy++;
-			nStandard++;
-			break;
-		case 544828519:
-			nTopaz++;
-			nGly++;
-			nFlawless++;
-			break;
-		case 544829543:
-			nTopaz++;
-			nGpy++;
-			nPerfect++;
-			break;
-		case 543646567:
-			nEmerald++;
-			nGcg++;
-			nChipped++;
-			break;
-		case 543647335:
-			nEmerald++;
-			nGfg++;
-			nFlawed++;
-			break;
-		case 543650663:
-			nEmerald++;
-			nGsg++;
-			nStandard++;
-			break;
-		case 543648871:
-			nEmerald++;
-			nGlg++;
-			nFlawless++;
-			break;
-		case 543649895:
-			nEmerald++;
-			nGpg++;
-			nPerfect++;
-			break;
-		case 544695143:
-			nDiamond++;
-			nGcw++;
-			nChipped++;
-			break;
-		case 544695911:
-			nDiamond++;
-			nGfw++;
-			nFlawed++;
-			break;
-		case 544699239:
-			nDiamond++;
-			nGsw++;
-			nStandard++;
-			break;
-		case 544697447:
-			nDiamond++;
-			nGlw++;
-			nFlawless++;
-			break;
-		case 544698471:
-			nDiamond++;
-			nGpw++;
-			nPerfect++;
-			break;
-		case 543386483:
-			nSkull++;
-			nSkc++;
-			nChipped++;
-			break;
-		case 543583091:
-			nSkull++;
-			nSkf++;
-			nFlawed++;
-			break;
-		case 544566131:
-			nSkull++;
-			nSku++;
-			nStandard++;
-			break;
-		case 543976307:
-			nSkull++;
-			nSkl++;
-			nFlawless++;
-			break;
-		case 544893811:
-			nSkull++;
-			nSkz++;
-			nPerfect++;
-			break;
-		}
-	}
-	switch (ptRecipe->modifier[nInput])
-	{
-	case 1:
-		switch (nGrade)
-		{
-		case 5:
-			nCount = nGpv;
-			break;
-		case 4:
-			nCount = nGzv;
-			break;
-		case 3:
-			nCount = nGsv;
-			break;
-		case 2:
-			nCount = nGfv;
-			break;
-		case 1:
-			nCount = nGcv;
-			break;
-		default:
-			nCount = nAmethyst;
-			break;
-		}
-		break;
-	case 2:
-		switch (nGrade)
-		{
-		case 5:
-			nCount = nGpr;
-			break;
-		case 4:
-			nCount = nGlr;
-			break;
-		case 3:
-			nCount = nGsr;
-			break;
-		case 2:
-			nCount = nGfr;
-			break;
-		case 1:
-			nCount = nGcr;
-			break;
-		default:
-			nCount = nRuby;
-			break;
-		}
-		break;
-	case 3:
-		switch (nGrade)
-		{
-		case 5:
-			nCount = nGpb;
-			break;
-		case 4:
-			nCount = nGlb;
-			break;
-		case 3:
-			nCount = nGsb;
-			break;
-		case 2:
-			nCount = nGfb;
-			break;
-		case 1:
-			nCount = nGcb;
-			break;
-		default:
-			nCount = nSapphire;
-			break;
-		}
-		break;
-	case 4:
-		switch (nGrade)
-		{
-		case 5:
-			nCount = nGpy;
-			break;
-		case 4:
-			nCount = nGly;
-			break;
-		case 3:
-			nCount = nGsy;
-			break;
-		case 2:
-			nCount = nGfy;
-			break;
-		case 1:
-			nCount = nGcy;
-			break;
-		default:
-			nCount = nTopaz;
-			break;
-		}
-		break;
-	case 5:
-		switch (nGrade)
-		{
-		case 5:
-			nCount = nGpg;
-			break;
-		case 4:
-			nCount = nGlg;
-			break;
-		case 3:
-			nCount = nGsg;
-			break;
-		case 2:
-			nCount = nGfg;
-			break;
-		case 1:
-			nCount = nGcg;
-			break;
-		default:
-			nCount = nEmerald;
-			break;
-		}
-		break;
-	case 6:
-		switch (nGrade)
-		{
-		case 5:
-			nCount = nGpw;
-			break;
-		case 4:
-			nCount = nGlw;
-			break;
-		case 3:
-			nCount = nGsw;
-			break;
-		case 2:
-			nCount = nGfw;
-			break;
-		case 1:
-			nCount = nGcw;
-			break;
-		default:
-			nCount = nDiamond;
-			break;
-		}
-		break;
-	case 7:
-		switch (nGrade)
-		{
-		case 5:
-			nCount = nSkz;
-			break;
-		case 4:
-			nCount = nSkl;
-			break;
-		case 3:
-			nCount = nSku;
-			break;
-		case 2:
-			nCount = nSkf;
-			break;
-		case 1:
-			nCount = nSkc;
-			break;
-		default:
-			nCount = nSkull;
-			break;
-		}
-		break;
-	default:
-		switch (nGrade)
-		{
-		case 5:
-			nCount = nPerfect;
-			break;
-		case 4:
-			nCount = nFlawless;
-			break;
-		case 3:
-			nCount = nStandard;
-			break;
-		case 2:
-			nCount = nFlawed;
-			break;
-		case 1:
-			nCount = nChipped;
-			break;
-		default:
-			nCount = nGems;
-			break;
-		}
-		break;
-	}
-	return nCount == nNumber;
 }
 
 static void __fastcall PlrTradeFree(GAME *ptGame, UNIT *hUnit)
@@ -1496,7 +1144,7 @@ static void __fastcall PlrTradeFree(GAME *ptGame, UNIT *hUnit)
 	hTrade = ptPlayerInfo->hTrade;
 	if (!hTrade)
 		return;
-#line 2863
+#line 1108
 	D2FREEPOOL(ptGame->pMemPool, hTrade->pbData);
 	ptEntry = hTrade->ptItems;
 	while (ptEntry)
@@ -1529,8 +1177,10 @@ void __fastcall PlrTradeCancel(GAME *ptGame, UNIT *hUnit, UNIT *hOther, PLRINFO 
 	ptPlayerInfo2->dwTradeState = dwState;
 	ITEMSModeResetBookSkills(ptGame, hUnit);
 	ITEMSModeResetBookSkills(ptGame, hOther);
-	SCmdSendTradeEvent(SUnitGetClient(hUnit), 12);
-	SCmdSendTradeEvent(SUnitGetClient(hOther), 12);
+#line 1395
+	SCmdSendTradeEvent(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 12);
+#line 1396
+	SCmdSendTradeEvent(SUnitGetClient(hOther, D2_THIS_FILE, __LINE__), 12);
 	EventAdd(ptGame, hUnit, 13, ptGame->nFrame + 1);
 	EventAdd(ptGame, hOther, 13, ptGame->nFrame + 1);
 }
@@ -1550,7 +1200,8 @@ void __fastcall PlrTradeRestoreItems(GAME *ptGame, UNIT *hUnit, BOOL fUnused)
 	ptPlayerInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hUnit);
 	if (!ptPlayerInfo->hTrade)
 		return;
-	SCmdSendUnitTypeId(SUnitGetClient(hUnit), 146, 0, hUnit->dwId);
+#line 1152
+	SCmdSendUnitTypeId(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 146, 0, hUnit->dwId);
 	SUnitForEachPlayer(ptGame, PlrTradeSendUnitGone, hUnit);
 	for (ptNode = (void *)D2CommonINVENTORYGetCategoryListHead(hUnit->ptInventory); ptNode; ptNode = ptNext)
 	{
@@ -1565,7 +1216,7 @@ void __fastcall PlrTradeRestoreItems(GAME *ptGame, UNIT *hUnit, BOOL fUnused)
 	for (i = 1; i < 13; i++)
 		D2CommonINVENTORYClearLocSlot(hUnit->ptInventory, i);
 	hTrade = ptPlayerInfo->hTrade;
-	PlrSaveReadItems(ptGame, hUnit, hTrade->pbData, 89, TRADE_DATA_SIZE, FALSE, &nRead);
+	PlrSaveReadItems(ptGame, hUnit, hTrade->pbData, 92, TRADE_DATA_SIZE, FALSE, &nRead);
 	nGold = D2CommonStatsUnitGetValue(hUnit, STAT_GOLD);
 	dwMode = hUnit->dwMode;
 	if (nGold <= 0 || !dwMode || dwMode == 17)
@@ -1578,7 +1229,8 @@ void __fastcall PlrTradeSendUnitGone(GAME *ptGame, UNIT *hPlayer, void *pArg)
 {
 	if (hPlayer == (UNIT *)pArg)
 		return;
-	SCmdSendUnitTypeId(SUnitGetClient(hPlayer), 146, 0, ((UNIT *)pArg)->dwId);
+#line 1133
+	SCmdSendUnitTypeId(SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__), 146, 0, ((UNIT *)pArg)->dwId);
 }
 
 void __fastcall PlrTradeReset(GAME *ptGame, UNIT *hUnit, UNIT *hOther, PLRINFO *ptPlayerInfo1, PLRINFO *ptPlayerInfo2)
@@ -1593,12 +1245,18 @@ void __fastcall PlrTradeReset(GAME *ptGame, UNIT *hUnit, UNIT *hOther, PLRINFO *
 	ptPlayerInfo2->hTrade->dwGoldOffered = 0;
 	PlrTradeRestoreItems(ptGame, hUnit, TRUE);
 	PlrTradeRestoreItems(ptGame, hOther, TRUE);
-	SCmdSendTradeGold(SUnitGetClient(hUnit), 0, 0);
-	SCmdSendTradeGold(SUnitGetClient(hUnit), 0, 1);
-	SCmdSendTradeGold(SUnitGetClient(hOther), 0, 0);
-	SCmdSendTradeGold(SUnitGetClient(hOther), 0, 1);
-	SCmdSendTradeEvent(SUnitGetClient(hUnit), 6);
-	SCmdSendTradeEvent(SUnitGetClient(hOther), 6);
+#line 1430
+	SCmdSendTradeGold(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 0, 0);
+#line 1431
+	SCmdSendTradeGold(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 0, 1);
+#line 1432
+	SCmdSendTradeGold(SUnitGetClient(hOther, D2_THIS_FILE, __LINE__), 0, 0);
+#line 1433
+	SCmdSendTradeGold(SUnitGetClient(hOther, D2_THIS_FILE, __LINE__), 0, 1);
+#line 1434
+	SCmdSendTradeEvent(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 6);
+#line 1435
+	SCmdSendTradeEvent(SUnitGetClient(hOther, D2_THIS_FILE, __LINE__), 6);
 	ptPlayerInfo1->dwTradeState = 5;
 	ptPlayerInfo2->dwTradeState = 5;
 	ITEMSModeResetBookSkills(ptGame, hUnit);
@@ -1614,7 +1272,8 @@ BYTE __fastcall PlrTradeMoveItems(GAME *ptGame, UNIT *hFrom, UNIT *hTo)
 	UNIT *hItem, *hNewItem;
 	DWORD dwClientFlag;
 
-	dwClientFlag = ClientTestFlags(SUnitGetClient(hFrom), 4);
+#line 1470
+	dwClientFlag = ClientTestFlags(SUnitGetClient(hFrom, D2_THIS_FILE, __LINE__), 4);
 	for (ptNode = D2CommonINVENTORYGetCategoryListHead(hFrom->ptInventory); ptNode; ptNode = ptNext)
 	{
 		hItem = (UNIT *)D2CommonINVENTORYNodeGetKeyA(ptNode);
@@ -1632,25 +1291,29 @@ BYTE __fastcall PlrTradeMoveItems(GAME *ptGame, UNIT *hFrom, UNIT *hTo)
 			D2CommonITEMSDataSetEarLevel(hNewItem, D2CommonITEMSDataGetEarLevelRaw((DWORD)hItem));
 			D2CommonITEMSDataSetFlags(hNewItem, 32768, dwClientFlag);
 		}
-#line 3204
+#line 1456
 		else if (D2CommonITEMSDataTestFlags(hNewItem, 16777216))
 			D2CommonITEMSSetNameBuffer(hNewItem, D2CommonITEMSGetNameBuffer(hItem));
 		D2CommonUnitSetMode(hNewItem, 4);
 		D2CommonITEMSDataSetPage(hNewItem, 0);
-		if (!ITEMSModePlaceCursorItem(ptGame, hTo, hNewItem->dwId, 0, 0, TRUE, TRUE, NULL))
+#line 1496
+		if (!ITEMSModePlaceCursorItem(D2_THIS_FILE, __LINE__, ptGame, hTo, hNewItem->dwId, 0, 0, TRUE, TRUE, NULL))
 		{
-			SCmdSendTradeEvent(SUnitGetClient(hFrom), 10);
-			SCmdSendTradeEvent(SUnitGetClient(hTo), 9);
+#line 1498
+			SCmdSendTradeEvent(SUnitGetClient(hFrom, D2_THIS_FILE, __LINE__), 10);
+			SCmdSendTradeEvent(SUnitGetClient(hTo, D2_THIS_FILE, __LINE__), 9);
 			return FALSE;
 		}
-		if (ITEMSModeHasContents(hItem) && !ITEMSModeCopySockets(ptGame, hTo, hItem, hNewItem, TRUE))
+		if (ITEMSModeHasContents(hItem, D2_THIS_FILE, __LINE__) && !ITEMSModeCopySockets(ptGame, hTo, hItem, hNewItem, TRUE))
 		{
-			SCmdSendTradeEvent(SUnitGetClient(hFrom), 10);
-			SCmdSendTradeEvent(SUnitGetClient(hTo), 9);
+#line 1506
+			SCmdSendTradeEvent(SUnitGetClient(hFrom, D2_THIS_FILE, __LINE__), 10);
+			SCmdSendTradeEvent(SUnitGetClient(hTo, D2_THIS_FILE, __LINE__), 9);
 			return FALSE;
 		}
 	}
-	ptClient = SUnitGetClient(hFrom);
+#line 1518
+	ptClient = SUnitGetClient(hFrom, D2_THIS_FILE, __LINE__);
 	for (ptNode = D2CommonINVENTORYGetCategoryListHead(hFrom->ptInventory); ptNode; ptNode = ptNext)
 	{
 		ptNext = (void *)D2CommonINVENTORYNodeGetNext(ptNode);
@@ -1692,7 +1355,8 @@ void __fastcall PlrTradeLeave(GAME *ptGame, UNIT *hUnit)
 	PlrTradeRestoreItems(ptGame, hOther, TRUE);
 	PlrTradeFree(ptGame, hUnit);
 	PlrTradeFree(ptGame, hOther);
-	SCmdSendTradeEvent(SUnitGetClient(hOther), 12);
+#line 2040
+	SCmdSendTradeEvent(SUnitGetClient(hOther, D2_THIS_FILE, __LINE__), 12);
 	SUnitResetInteract(hOther);
 	((PLRINFO *)D2CommonUnitGetPlrInfo(hOther))->dwTradeState = 9;
 	EventAdd(ptGame, hOther, 13, ptGame->nFrame + 1);
@@ -1721,13 +1385,15 @@ void __fastcall PlrTradeAddItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 
 	if (SUnitGetInteract(hUnit, &dwType, &dwId) && dwType != UNIT_PLAYER)
 	{
-		SCmdSendTradeEvent(SUnitGetClient(hUnit), 12);
+#line 2145
+		SCmdSendTradeEvent(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 12);
 		return;
 	}
 	hOther = SUnitFind(ptGame, UNIT_PLAYER, dwId);
 	if (!hOther)
 	{
-		SCmdSendTradeEvent(SUnitGetClient(hUnit), 12);
+#line 2153
+		SCmdSendTradeEvent(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 12);
 		return;
 	}
 	hNewItem = ITEMSDuplicate(ptGame, hItem, NULL, FALSE);
@@ -1735,7 +1401,8 @@ void __fastcall PlrTradeAddItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 	nY = D2CommonUnitGetY(hItem);
 	D2CommonUnitSetMode(hNewItem, 4);
 	D2CommonITEMSDataSetPage(hNewItem, 1);
-	if (!ITEMSModePlaceCursorItem(ptGame, hOther, hNewItem->dwId, nX, nY, FALSE, TRUE, NULL))
+#line 2177
+	if (!ITEMSModePlaceCursorItem(D2_THIS_FILE, __LINE__, ptGame, hOther, hNewItem->dwId, nX, nY, FALSE, TRUE, NULL))
 	{
 		ITEMSFree(ptGame, hNewItem);
 		ptPlayerInfo1 = (PLRINFO *)D2CommonUnitGetPlrInfo(hUnit);
@@ -1743,7 +1410,8 @@ void __fastcall PlrTradeAddItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 		PlrTradeCancel(ptGame, hUnit, hOther, ptPlayerInfo1, ptPlayerInfo2);
 		return;
 	}
-	if (ITEMSModeHasContents(hItem))
+#line 2189
+	if (ITEMSModeHasContents(hItem, D2_THIS_FILE, __LINE__))
 		ITEMSModeCopySockets(ptGame, hOther, hItem, hNewItem, TRUE);
 	dwNewItemId = hNewItem->dwId;
 	dwItemId = hItem->dwId;
@@ -1751,7 +1419,7 @@ void __fastcall PlrTradeAddItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 	if (ptPlayerInfo1 && ptPlayerInfo1->hTrade)
 	{
 		hTrade = ptPlayerInfo1->hTrade;
-#line 3833
+#line 2083
 		ptEntry = (PLRTRADEITEM *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(PLRTRADEITEM));
 		ptEntry->dwItemId = dwItemId;
 		ptEntry->dwCopyId = dwNewItemId;
@@ -1762,14 +1430,12 @@ void __fastcall PlrTradeAddItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 	ptPlayerInfo2 = (PLRINFO *)D2CommonUnitGetPlrInfo(hOther);
 	if (ptPlayerInfo1->dwTradeState == 4 || ptPlayerInfo2->dwTradeState == 4)
 	{
-		SCmdSendTradeGold(SUnitGetClient(hUnit), 0, 0);
-		SCmdSendTradeGold(SUnitGetClient(hUnit), 0, 1);
-		SCmdSendTradeGold(SUnitGetClient(hOther), 0, 0);
-		SCmdSendTradeGold(SUnitGetClient(hOther), 0, 1);
-		SCmdSendTradeEvent(SUnitGetClient(hUnit), 6);
-		SCmdSendTradeEvent(SUnitGetClient(hOther), 6);
-		ptPlayerInfo1->dwTradeState = 3;
-		ptPlayerInfo2->dwTradeState = 3;
+#line 2203
+		SCmdSendTradeGold(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 0, 0);
+		SCmdSendTradeGold(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 0, 1);
+		SCmdSendTradeGold(SUnitGetClient(hOther, D2_THIS_FILE, __LINE__), 0, 0);
+		SCmdSendTradeGold(SUnitGetClient(hOther, D2_THIS_FILE, __LINE__), 0, 1);
+		PlrTradeSetAccepted(hUnit, hOther, ptPlayerInfo1, ptPlayerInfo2);
 	}
 }
 
@@ -1795,13 +1461,15 @@ void __fastcall PlrTradeRemoveItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 
 	if (SUnitGetInteract(hUnit, &dwType, &dwId) && dwType != UNIT_PLAYER)
 	{
-		SCmdSendTradeEvent(SUnitGetClient(hUnit), 12);
+#line 2224
+		SCmdSendTradeEvent(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 12);
 		return;
 	}
 	hOther = SUnitFind(ptGame, UNIT_PLAYER, dwId);
 	if (!hOther)
 	{
-		SCmdSendTradeEvent(SUnitGetClient(hUnit), 12);
+#line 2233
+		SCmdSendTradeEvent(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 12);
 		return;
 	}
 	dwItemId = hItem->dwId;
@@ -1827,16 +1495,24 @@ void __fastcall PlrTradeRemoveItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 	dwTick = GetTickCount() + 10000;
 	hTrade1->dwChangeTick = dwTick;
 	hTrade2->dwChangeTick = dwTick;
-	SCmdSendTradeEvent(SUnitGetClient(hUnit), 14);
-	SCmdSendTradeEvent(SUnitGetClient(hOther), 14);
+#line 2257
+	SCmdSendTradeEvent(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 14);
+#line 2258
+	SCmdSendTradeEvent(SUnitGetClient(hOther, D2_THIS_FILE, __LINE__), 14);
 	if (ptPlayerInfo1->dwTradeState == 4 || ptPlayerInfo2->dwTradeState == 4)
 	{
-		SCmdSendTradeGold(SUnitGetClient(hUnit), 0, 0);
-		SCmdSendTradeGold(SUnitGetClient(hUnit), 0, 1);
-		SCmdSendTradeGold(SUnitGetClient(hOther), 0, 0);
-		SCmdSendTradeGold(SUnitGetClient(hOther), 0, 1);
-		SCmdSendTradeEvent(SUnitGetClient(hUnit), 6);
-		SCmdSendTradeEvent(SUnitGetClient(hOther), 6);
+#line 2263
+		SCmdSendTradeGold(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 0, 0);
+#line 2264
+		SCmdSendTradeGold(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 0, 1);
+#line 2265
+		SCmdSendTradeGold(SUnitGetClient(hOther, D2_THIS_FILE, __LINE__), 0, 0);
+#line 2266
+		SCmdSendTradeGold(SUnitGetClient(hOther, D2_THIS_FILE, __LINE__), 0, 1);
+#line 1406
+		SCmdSendTradeEvent(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 6);
+#line 1407
+		SCmdSendTradeEvent(SUnitGetClient(hOther, D2_THIS_FILE, __LINE__), 6);
 		ptPlayerInfo1->dwTradeState = 3;
 		ptPlayerInfo2->dwTradeState = 3;
 	}
@@ -1862,7 +1538,6 @@ int __fastcall PlrTradeCanAddItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 	UNIT *hOther;
 	ITEMSTXT *ptItemStats;
 	void *ptNode, *ptNext;
-	SCMDSYSTEMMSG tSystemMsg;
 	int nResult;
 	UNIT *hNodeItem;
 
@@ -1881,7 +1556,7 @@ int __fastcall PlrTradeCanAddItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 				return 0;
 			if ((hUnit->dwFlags & 8388608) || (hOther->dwFlags & 8388608))
 				return 0;
-		#line 4076
+		#line 2326
 			D2ASSERT(ptPlayerInfo1->hTrade != NULL);
 			nResult = 1;
 			if (ptPlayerInfo1->dwTradeState == 4)
@@ -1900,12 +1575,7 @@ int __fastcall PlrTradeCanAddItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 							if (D2CommonITEMSDataGetPage(hNodeItem) == INVPAGE_CUBE)
 							{
 								nResult = 0;
-								tSystemMsg.bCmd = S2C_ROSTER_EVENT;
-								tSystemMsg.bEvent = 10;
-								tSystemMsg.bColor = 0;
-								tSystemMsg.dwArg = 0;
-								tSystemMsg.bPlayerName[0] = 0;
-								SCmdSendSystemMsg(SUnitGetClient(hUnit), &tSystemMsg);
+								PlrSaveSendEventMsg(hUnit, 10, NULL);
 								break;
 							}
 						}
@@ -1913,7 +1583,7 @@ int __fastcall PlrTradeCanAddItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 					if (ITEMSFindByType(hOther, ptItemStats->code))
 						nResult = 0;
 				}
-#line 4104
+#line 2354
 				else if (D2CommonITEMSDataTestFlags(hItem, 4096))
 #line 2999
 					nResult = 0; }
@@ -1922,8 +1592,10 @@ int __fastcall PlrTradeCanAddItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 			ptPlayerInfo2->dwTradeState = 7;
 			EventAdd(ptGame, hUnit, 13, ptGame->nFrame + 1);
 			EventAdd(ptGame, hOther, 13, ptGame->nFrame + 1);
-			SCmdSendTradeEvent(SUnitGetClient(hUnit), 6);
-			SCmdSendTradeEvent(SUnitGetClient(hOther), 6);
+#line 2366
+			SCmdSendTradeEvent(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 6);
+#line 2367
+			SCmdSendTradeEvent(SUnitGetClient(hOther, D2_THIS_FILE, __LINE__), 6);
 			return nResult;
 		}
 	}
@@ -1992,7 +1664,8 @@ void __fastcall PlrTradeUpdate(GAME *ptGame, UNIT *hUnit)
 			ptPlayerInfo->dwTradeState = 3;
 			hUnit->dwFlags &= ~12582912;
 			hTrade->dwChangeTick = 0;
-			SCmdSendTradeEvent(SUnitGetClient(hUnit), 15);
+#line 2509
+			SCmdSendTradeEvent(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 15);
 			return;
 		}
 		EventAdd(ptGame, hUnit, 13, ptGame->nFrame + 25);

@@ -376,7 +376,7 @@ void __fastcall UnitModeSendActionOnUnit(WORD wTOU, DWORD dwId)
 		for (i = 0; i < 7; i++)
 			((DWORD *)&tArgs)[i] = 0;
 #line 524
-		tArgs.field_00 = D2CommonSkillsGetNodeType(D2CommonSkillsFindByKey(hControlUnit, 1));
+		tArgs.field_00 = D2CommonSkillsGetNodeType(D2CommonSkillsFindByKeyAnyItem(hControlUnit, 1));
 #line 450
 		if (ptUnit->dwClassId == 404)
 		{
@@ -529,7 +529,26 @@ void __fastcall UnitModeApplyCommand(DWORD dwCmd, UNIT *ptUnit, DWORD dwArg3, DW
 	if ((dwMode == 1 || dwMode == 23) && ptUnit->nKeptCmd == 19)
 		return;
 	if (UnitModeDispatchByType(dwMode, ptUnit, &tArgs, 0))
+	{
+		switch (dwCmd)
+		{
+		case 5:
+		case 6:
+		case 7:
+		case 8:
+		case 9:
+		case 10:
+		case 12:
+		case 13:
+		case 14:
+		case 15:
+		case 16:
+		case 17:
+			D2CommonStatsUnitSetValue(ptUnit, 328, D2CommonStatsUnitGetBaseValue(ptUnit, 328) + 1);
+			break;
+		}
 		UnitModeSendCommandMessage(dwCmd, ptUnit, dwArg3, dwArg4, dwUnused5);
+	}
 	ptUnit->dwKeptCmdPending = 0;
 	ptUnit->nKeptCmd = 0;
 	ptUnit->dwKeptTargetType = 0;

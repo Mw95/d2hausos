@@ -5,7 +5,7 @@
 
 BOOL __fastcall SUnitDmgSetFlag(DAMAGE *ptDamage, DWORD dwFlag);
 int __fastcall SUnitDmgRollDamage(UNIT *hUnit, BOOL fOwnDamage, int nMin, int nMax, int nPercent, int nAdd);
-void __fastcall SUnitDmgResist(UNIT *hAttacker, UNIT *hTarget, DAMAGE *ptDamage);
+void __fastcall SUnitDmgResist(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, DAMAGE *ptDamage);
 void __fastcall SUnitDmgApply(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, BOOL bResist, DAMAGE *ptDamage);
 void __fastcall SUnitDmgPoison(UNIT *hAttacker, UNIT *hTarget, int nDamage, int nLength);
 void __fastcall SUnitDmgChill(UNIT *hAttacker, UNIT *hTarget, int nLength);
@@ -14,7 +14,7 @@ void __fastcall SUnitDmgFreeHeld(GAME *ptGame, UNIT *hUnit);
 void __fastcall SUnitDmgFreeHold(GAME *ptGame, UNIT *hUnit, UNIT *hTarget);
 void __fastcall SUnitDmgKill(GAME *ptGame, UNIT *hUnit, UNIT *hKiller, BOOL bRemovePet);
 void __fastcall SUnitDmgReact(GAME *ptGame, UNIT *hAttacker, UNIT *hEnemy, DAMAGE *ptDamage);
-void __fastcall SUnitDmgDeliver(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget);
+void __fastcall SUnitDmgDeliver(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, int nReach);
 DAMAGE *__fastcall SUnitDmgFindHeld(UNIT *hUnit, UNIT *hTarget);
 WORD __fastcall SUnitDmgGetHeldFlags(UNIT *hUnit, UNIT *hTarget);
 BOOL __stdcall SUnitDmgRollRange(UNIT *hUnit, int *pnFirst, int *pnSecond);

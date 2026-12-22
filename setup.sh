@@ -17,7 +17,6 @@ SDK_SHA=d997b70fac386e46cfde7f509747869f5887cb87b88d09fb3495ee7096b6778f
 SDK99=1_PLATSDK.iso
 SDK99_URL=https://archive.org/download/msdn-disc6-october-1999-x05-05207/$SDK99
 SDK99_SHA=6ebf3a588079468faded09f1877296887e1d18d26a4298caabfb26a0fce1221b
-SHELL32_SHA=b7f179e3d64e7a04098bd1b0f28ce45d59eb253d6d358b038583afdbf56d9b1e
 DDRAW99_SHA=d6eace55370ea0ba59acf6b5abe000a8b5c6d2f0935baa2650bb57949fea9801
 SP3=msvc6.3.tar.gz
 SP3_URL=https://github.com/OmniBlade/decomp.me/releases/download/msvcwin9x/$SP3
@@ -51,6 +50,16 @@ WIBO_URL=https://github.com/decompals/wibo/releases/download/1.2.0/$WIBO
 WIBO_SHA=2575d3b0a2f408b2c2b0850db56f1af5d005a138394a6774eba77b6708ecc304
 MSVCRT_SHA=2d5670881a6d13a100e37da297f6eeb876f68b63073a28eb5d650625c60f9bf7
 
+# The two Visual Studio archives hold a raw MDF image (2,448-byte sectors): keep the 2,048 data bytes of each sector to get
+# an ISO, straight from the archive (no second image on the disk).
+mdfiso() { # archive iso
+	7z e -so -bd "$1" '*.mdf' -r | python3 -I -c '
+import sys
+i = sys.stdin.buffer
+with open(sys.argv[1], "wb") as o:
+    while s := i.read(2448):
+        o.write(s[16:2064])' "$2"
+}
 fetch() { # file url sha256
 	mkdir -p "$DL"
 	if [ ! -f "$DL/$1" ]; then
@@ -78,16 +87,9 @@ rm -rf "$TC"; mkdir -p "$W"
 # wibo: runs cl and lib on Linux.
 cp "$DL/$WIBO" "$TC/wibo"; chmod +x "$TC/wibo"
 
-# Visual C++ 6.0 RTM: the archive holds a raw MDF image (2,448-byte sectors); keep the 2,048 data bytes of each
-# sector to get an ISO, then take the compiler, linker, CRT headers and CRT libraries from it.
+# Visual C++ 6.0 RTM: the compiler, linker, CRT headers and CRT libraries.
 echo "unpacking Visual C++ 6.0"
-7z e -y -bd -o"$W" "$DL/$VS6" '*.mdf' -r >/dev/null
-python3 -I -c '
-import sys
-with open(sys.argv[1], "rb") as i, open(sys.argv[2], "wb") as o:
-    while s := i.read(2448):
-        o.write(s[16:2064])' "$W"/*.mdf "$W/vs6.iso"
-rm -f "$W"/*.mdf
+mdfiso "$DL/$VS6" "$W/vs6.iso"
 7z x -y -bd -o"$W/vs6" "$W/vs6.iso" VC98/BIN/CL.EXE VC98/BIN/C1.DLL VC98/BIN/C1XX.DLL VC98/BIN/C2.DLL VC98/BIN/LIB.EXE \
 	VC98/BIN/LINK.EXE VC98/BIN/CVTRES.EXE VC98/BIN/MC.EXE COMMON/MSDEV98/BIN/MSPDB60.DLL COMMON/MSDEV98/BIN/RC.EXE \
 	COMMON/MSDEV98/BIN/RCDLL.DLL 'VC98/INCLUDE/*' 'VC98/LIB/*' >/dev/null
@@ -103,6 +105,7 @@ echo "unpacking Platform SDK"
 7z e -y -bd -o"$W/cab" "$W"/*.iso 'Setup/psdk-common.*.cab' 'Setup/psdk-x86.*.cab' >/dev/null
 rm -f "$W"/*.iso
 cabextract -q -d "$W/sdk" "$W"/cab/*.cab
+rm -rf "$W/cab"
 python3 -I tools/sdk-include.py "$W/sdk" "$W/sdkinc"
 # Its headers, minus the CRT-named ones (Visual C++'s win). The SDK's winbase.h is the one the original saw.
 CRT="assert.h conio.h ctype.h direct.h dos.h eh.h errno.h excpt.h fcntl.h float.h fstream.h io.h iomanip.h ios.h
@@ -140,19 +143,15 @@ cp "$TC"/bin/LINK.EXE "$TC"/bin/CVTRES.EXE "$TC"/bin/MSPDB60.DLL "$TC"/bin/CL.EX
 cp "$W"/sdk/Msvcrt_Dll.* "$TC/linkbin/msvcrt.dll"
 echo "$MSVCRT_SHA  $TC/linkbin/msvcrt.dll" | sha256sum -c --quiet
 
-# Platform SDK, September 1999: only its shell32 import library (D2gfx; SHAppBarMessage's hint as the original's)
-# and its ddraw import library (D2VidTst; the hints as the original's).
-echo "unpacking shell32.lib and ddraw.lib of the September 1999 Platform SDK"
-7z e -y -bd -o"$W/cab99" "$DL/$SDK99" Setup/psdk-x86.13.cab Setup/psdk-x86.10.cab >/dev/null
-cabextract -q -d "$W/sdk99" -F 'Shell32_Lib.*' "$W/cab99/psdk-x86.13.cab"
+# Platform SDK, September 1999: only its ddraw import library (D2VidTst; its long-form members, as the original linked).
+echo "unpacking ddraw.lib of the September 1999 Platform SDK"
+7z e -y -bd -o"$W/cab99" "$DL/$SDK99" Setup/psdk-x86.10.cab >/dev/null
 cabextract -q -d "$W/sdk99" -F 'ddraw_Lib.*' "$W/cab99/psdk-x86.10.cab"
 mkdir -p "$TC/sdklib1999"
-cp "$W"/sdk99/Shell32_Lib.* "$TC/sdklib1999/shell32.lib"
 cp "$W"/sdk99/ddraw_Lib.* "$TC/sdklib1999/ddraw.lib"
-echo "$SHELL32_SHA  $TC/sdklib1999/shell32.lib" | sha256sum -c --quiet
 echo "$DDRAW99_SHA  $TC/sdklib1999/ddraw.lib" | sha256sum -c --quiet
 
-# Visual C++ 6.0 SP3's back end (c2.dll 12.00.8447), cvtres (5.00.1736) and link (6.00.8447), for Storm, D2VidTst and
+# Visual C++ 6.0 SP3's back end (c2.dll 12.00.8447), cvtres (5.00.1736) and link (6.00.8447), for
 # Diablo II.exe: binsp3 is a copy of bin with SP3's C2.DLL (cl and c1xx stay RTM) and SP3's CVTRES.EXE; binsp3c2 (the
 # sp3c2 toolset) also has SP3's LINK.EXE; linkbinsp3c2 as linkbin.
 echo "unpacking the VC6 SP3 back end, cvtres and link"
@@ -189,19 +188,13 @@ mkdir -p "$TC/pkware"
 cp "$DL/$IMPLODE" "$TC/pkware/IMPLODE.LIB"
 rm -rf "$W"
 
-# Visual C++ 6.0 SP4 (the Visual Studio 6.0 Service Pack 4 disc, a raw MDF image like the VC6 one), for the 1.04
-# modules: cl 12.00.8804, c1 / c1xx 12.00.8867, c2 12.00.8799 (os/system/msvcep.dll), link 6.00.8447, cvtres 5.00.1736
+# Visual C++ 6.0 SP4 (the Visual Studio 6.0 Service Pack 4 disc, a raw MDF image like the VC6 one), for the DLLs
+# and Game.exe: cl 12.00.8804, c1 / c1xx 12.00.8867, c2 12.00.8799 (os/system/msvcep.dll), link 6.00.8447, cvtres 5.00.1736
 # and the SP4 C runtime libraries. binsp4 = bin with all six, binsp4c2 = bin with SP4's c2, link and cvtres only
 # (RTM's cl / c1 / c1xx); linkbinsp4 / linkbinsp4c2 as linkbin; libsp4 = LIBC.LIB, LIBCMT.LIB, MSVCRT.LIB.
 echo "unpacking Visual C++ 6.0 SP4"
 mkdir -p "$W"
-7z e -y -bd -o"$W" "$DL/$SP4" '*.mdf' -r >/dev/null
-python3 -I -c '
-import sys
-with open(sys.argv[1], "rb") as i, open(sys.argv[2], "wb") as o:
-    while s := i.read(2448):
-        o.write(s[16:2064])' "$W"/*.mdf "$W/sp4.iso"
-rm -f "$W"/*.mdf
+mdfiso "$DL/$SP4" "$W/sp4.iso"
 7z e -y -bd -o"$W/sp4" "$W/sp4.iso" enu/vc98/bin/cl.exe enu/vc98/bin/c1.dll enu/vc98/bin/c1xx.dll \
 	enu/os/system/msvcep.dll enu/vc98/bin/link.exe enu/vc98/bin/cvtres.exe enu/vc98/lib/libc.lib \
 	enu/vc98/lib/libcmt.lib enu/vc98/lib/msvcrt.lib >/dev/null

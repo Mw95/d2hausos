@@ -48,6 +48,7 @@ static const ITEMEFFECT sgtItemEffects[] =
 		{SKILL_CHILLING_ARMOR, NULL, MISSILE_NONE, SkillsChillingArmor},
 		{SKILL_HYDRA, SkillsHydraStart, MISSILE_NONE, SkillsHydra},
 		{SKILL_FROZEN_ORB, NULL, MISSILE_NONE, SkillsFrozenOrb},
+		{SKILL_BLAZE, NULL, MISSILE_NONE, SkillsBlaze},
 		{SKILL_NECROMANCER_START, NULL, MISSILE_NONE, SkillsAmplifyDamage},
 		{SKILL_TEETH, NULL, MISSILE_NONE, SkillsTeeth},
 		{SKILL_BONE_ARMOR, NULL, MISSILE_NONE, SkillsBoneArmor},
@@ -99,8 +100,8 @@ BOOL __fastcall SkillsItemEffectRandomSpot(GAME *ptGame, UNIT *hUnit, int nLevel
 	dwMask = D2CommonPathGetCollisionMask(ptPath);
 	for (i = 0; i < TELEPORT_TRIES; i++)
 	{
-		nX = (int)D2CommonSeedRand(&hUnit->tSeed, TELEPORT_RANGE * 2) + (int)D2CommonUnitGetX(hUnit) - TELEPORT_RANGE;
-		nY = (int)D2CommonSeedRand(&hUnit->tSeed, TELEPORT_RANGE * 2) + (int)D2CommonUnitGetY(hUnit) - TELEPORT_RANGE;
+		nX = (int)D2CommonUnitGetX(hUnit) + (int)D2CommonSeedRand(&hUnit->tSeed, TELEPORT_RANGE * 2) - TELEPORT_RANGE;
+		nY = (int)D2CommonUnitGetY(hUnit) + (int)D2CommonSeedRand(&hUnit->tSeed, TELEPORT_RANGE * 2) - TELEPORT_RANGE;
 		if (!D2CommonCollisnTestPattern(hRoom, nX, nY, dwPattern, dwMask))
 			break;
 	}
@@ -154,9 +155,9 @@ void __fastcall SkillsItemEffectDo(UNIT *hUnit, int nSkillId, int nLevel, UNIT *
 	if (!hUnit)
 		return;
 	ptSkillData = (SKILLSTXT *)D2CommonDataTblsGetSkill(nSkillId);
-#line 167
-	D2ASSERT(ptSkillData);
 #line 168
+	D2ASSERT(ptSkillData);
+#line 169
 	D2ASSERTMSG(ptSkillData->itemeffect, "Item assigned a skill effect, but the skill should not do effects");
 	if (D2CommonStatsGetState(hUnit, 54))
 		return;

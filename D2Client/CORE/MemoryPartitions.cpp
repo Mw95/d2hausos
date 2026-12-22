@@ -22,14 +22,12 @@ void __fastcall MemInitCaches(DWORD dwArg, BOOL fArg)
 	DWORD dwPhysical;
 	DWORD dwFree;
 	DWORD dwSound;
-	DWORD dwRest;
-	DWORD dwCache;
 
 	pSysInfo = (ERRORMANAGERSYSINFO *)FogErrorManagerGetSysInfo();
 #line 52
 	D2ASSERT(pSysInfo != NULL);
 	dwPhysical = pSysInfo->dwTotalPhysMemory;
-	if (dwPhysical < 27774976)
+	if (dwPhysical < 23580672)
 	{
 		FogErrorManagerLog("This machine doesn't have enough physical memory (> %.2f MB) for minimal performance!", dwPhysical * (1.0f / 1048576.0f));
 		exit(-1);
@@ -38,16 +36,9 @@ void __fastcall MemInitCaches(DWORD dwArg, BOOL fArg)
 	dwSound = dwFree * 10 / 100;
 	dwSound = MemClamp((int)dwSound, 3145728, 5242880);
 	SoundHdrSetWaveBudget(dwSound);
-	dwRest = dwFree - dwSound;
 	if (fArg)
-	{
-		dwRest -= 10485760;
-		D2CMPTileCacheInit(dwArg, 10485760);
-	}
-	dwRest -= 2097152;
-	dwCache = dwRest / 3;
-	dwCache = MemClamp((int)dwCache, 25165824, 67108864);
-	D2CMPSpriteCacheInitAll(dwArg, dwCache, 512000, dwFree);
+		D2CMPTileCacheInit(dwArg, 6291456);
+	D2CMPSpriteCacheInitAll(dwArg, 25165824, 512000, dwFree);
 	GfxInit(2097152);
 }
 

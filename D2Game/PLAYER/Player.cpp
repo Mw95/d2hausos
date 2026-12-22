@@ -177,7 +177,8 @@ static __inline BOOL __fastcall PlayerItemToInventory(UNIT *hItem, UNIT *hPlayer
 #line 185
 	D2ASSERT(hPlayer);
 	D2CommonITEMSDataSetPage(hItem, 0);
-	return ITEMSModePlaceCursorItem(ptGame, hPlayer, hItem->dwId, D2CommonUnitGetX(hItem), D2CommonUnitGetY(hItem), fAnywhere, TRUE, NULL) != 0;
+#line 190
+	return ITEMSModePlaceCursorItem(D2_THIS_FILE, __LINE__, ptGame, hPlayer, hItem->dwId, D2CommonUnitGetX(hItem), D2CommonUnitGetY(hItem), fAnywhere, TRUE, NULL) != 0;
 }
 
 static __inline BOOL __fastcall PlayerEquipNewItem(UNIT *hItem, UNIT *hPlayer, GAME *ptGame)
@@ -498,11 +499,13 @@ void __fastcall PlayerInteractStart(GAME *ptGame, UNIT *hUnit)
 			{
 			case UNIT_MONSTER:
 				SUnitNpcLeave(ptGame, hUnit, hTarget);
-				SCmdSendInteractionStop(SUnitGetClient(hUnit), 98, 1, hTarget->dwId, 0);
+#line 861
+				SCmdSendInteractionStop(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 98, 1, hTarget->dwId, 0);
 				return;
 			case UNIT_OBJECT:
 				ObjectModeReleasePlayer(ptGame, hUnit, hTarget);
-				SCmdSendInteractionStop(SUnitGetClient(hUnit), 98, 2, hTarget->dwId, 0);
+#line 865
+				SCmdSendInteractionStop(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 98, 2, hTarget->dwId, 0);
 				return;
 			case UNIT_PLAYER:
 				PlrTradeCommand(ptGame, hUnit, 6, 0);
@@ -512,12 +515,14 @@ void __fastcall PlayerInteractStart(GAME *ptGame, UNIT *hUnit)
 				if (ptItemsTxt->code != ITEMCODE_BOX)
 					return;
 				PlrTradeEndInteract(ptGame, hUnit);
-				SCmdSendInteractionStop(SUnitGetClient(hUnit), 98, 4, hTarget->dwId, 0);
+#line 876
+				SCmdSendInteractionStop(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 98, 4, hTarget->dwId, 0);
 				return;
 			}
 		}
 	}
-	SCmdSendInteractionStop(SUnitGetClient(hUnit), 98, 6, 0, 0);
+#line 882
+	SCmdSendInteractionStop(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 98, 6, 0, 0);
 }
 
 void __fastcall PlayerPlaceDeadBody(GAME *ptGame, GAMEROOM *hRoom  , DWORD dwUnitId, COLPOINT *ptCoord)
@@ -666,7 +671,8 @@ BOOL __fastcall PlayerSetClientPair(GAME *ptGame, UNIT *hPlayer, int nIndex, DWO
 {
 	CLIENT *ptClient;
 
-	ptClient = SUnitGetClient(hPlayer);
+#line 1083
+	ptClient = SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__);
 	if (!ptClient)
 		return FALSE;
 	ClientSetPair(ptClient, nIndex, dwSkillId, dwHand, dwUnitId);
@@ -675,13 +681,19 @@ BOOL __fastcall PlayerSetClientPair(GAME *ptGame, UNIT *hPlayer, int nIndex, DWO
 
 static int sgnPlayersOverride;
 
+void __fastcall PlayerSetPlayersOverride(int nPlayers)
+{
+	if (nPlayers >= 0 && nPlayers <= 64)
+		sgnPlayersOverride = nPlayers;
+}
+
 int __fastcall PlayerCountAlive(GAME *ptGame)
 {
 	int nCount;
 
 	nCount = 0;
 	SUnitForEachPlayer(ptGame, PlayerCountAliveEach, &nCount);
-	if (sgnPlayersOverride && ptGame->bGameType == 3)
+	if (ptGame->bGameType > 0 && ptGame->bGameType <= 3 && sgnPlayersOverride > nCount)
 		return sgnPlayersOverride;
 	return nCount;
 }
@@ -703,6 +715,7 @@ static void PlayerLoseGold(GAME *ptGame, UNIT *hPlayer, UNIT *hKiller)
 	int nKept;
 	int nRemain;
 	BOOL fKilledByPlayer;
+	UNIT *hOwner;
 
 	nLevel = D2CommonStatsUnitGetValue(hPlayer, STAT_LEVEL);
 	nGold = D2CommonStatsUnitGetValue(hPlayer, STAT_GOLD);
@@ -715,10 +728,18 @@ static void PlayerLoseGold(GAME *ptGame, UNIT *hPlayer, UNIT *hKiller)
 	nKept = nLevel * 500;
 	nLoss = nPercent * nTotal / 100;
 	nRemain = nTotal - nLoss;
-	if (hKiller && hKiller->eType == UNIT_PLAYER && hKiller != hPlayer)
-		fKilledByPlayer = TRUE;
-	else
-		fKilledByPlayer = FALSE;
+	fKilledByPlayer = FALSE;
+	if (hKiller && hKiller != hPlayer)
+	{
+		if (hKiller->eType == UNIT_PLAYER)
+			fKilledByPlayer = TRUE;
+		else if (hKiller->eType == UNIT_MONSTER)
+		{
+			hOwner = AiGetOwner(hKiller);
+			if (hOwner && hOwner->eType == UNIT_PLAYER)
+				fKilledByPlayer = TRUE;
+		}
+	}
 	if (ptGame->bGameType == 3)
 	{
 		if (nRemain < nKept)
@@ -780,7 +801,8 @@ static void PlayerLoseExperience(GAME *ptGame, UNIT *hPlayer)
 			nExpLoss = 0;
 		dwExp = dwLevelExp + 1;
 	}
-	ClientsSetExpLoss(SUnitGetClient(hPlayer), nExpLoss);
+#line 1290
+	ClientsSetExpLoss(SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__), nExpLoss);
 	D2CommonStatsUnitSetValue(hPlayer, STAT_EXPERIENCE, dwExp);
 }
 

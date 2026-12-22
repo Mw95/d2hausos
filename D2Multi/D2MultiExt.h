@@ -114,8 +114,8 @@ struct BNCLIENTINTERFACE
 	BOOL(__fastcall *pfnGetError)(BNERRINFO *errInfo);
 	BOOL(__fastcall *pfnRequestFile)(const char *pszFile, DWORD dwKind);
 	BOOL(__fastcall *pfnSend15)(void);
-	BOOL(__fastcall *pfnSend1C)(const char *pszFirst, const char *pszSecond, const char *pszThird);
-	BYTE *(__fastcall *pfnRequest09)(const char *pszFirst, const char *pszSecond);
+	BOOL(__fastcall *pfnSend1C)(const char *pszFirst, const char *pszSecond, const char *pszThird, DWORD dwGameFlags);
+	BYTE *(__fastcall *pfnRequest09)(const char *pszFirst, const char *pszSecond, DWORD dwFlagsMask, DWORD dwFlags);
 	BOOL(__fastcall *pfnSend22)(const char *pszFirst, const char *pszSecond);
 	BYTE *(__fastcall *pfnRequestRealmList)(const char *pszText);
 	BNREPLY35 *(__fastcall *pfnRequest35)(const char *pszRealm, const char *pszSecond);

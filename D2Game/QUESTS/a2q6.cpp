@@ -85,6 +85,91 @@ BYTE __fastcall A2Q6ObjectTimer(GAME *ptGame, QUEST *pQuest);
 void __fastcall A2Q6PartyDone(GAME *ptGame, UNIT *hUnit, void *pArg);
 void __fastcall A2Q6NearPlayer(GAME *ptGame, UNIT *hUnit, void *pArg);
 
+#line 593
+UNIT * __fastcall A2Q6EventAll(GAME *ptGame  )
+{
+	return SUnitIterate(ptGame, 0, NULL, A2Q6Event);
+}
+
+BOOL __fastcall A2Q6Event(GAME *ptGame  , UNIT *hUnit , void *pArg)
+{
+	void *pRecordX;
+	pRecordX = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
+	if (D2CommonStepTestGridBit(pRecordX, 14, 13))
+		SUnitSetEvent(hUnit, 53, hUnit);
+	return FALSE;
+}
+
+void __fastcall A2Q6PartyCredit(GAME *ptGame  , UNIT *hUnit , void *pArg)
+{
+	void *pRecord;
+	GAMEROOM *hRoom;
+
+	if (!QuestsFind(ptGame, 13))
+		return;
+	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
+	if (D2CommonStepTestGridBit(pRecord, 14, 0) == 1)
+		return;
+	if (D2CommonStepTestGridBit(pRecord, 14, 3) == 1)
+		return;
+	if (D2CommonStepTestGridBit(pRecord, 14, 4) == 1)
+		return;
+	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
+	if (!hRoom)
+		return;
+	if (D2CommonGetActNum(D2CommonDungeonRoomGetLevelId(hRoom)) != 1)
+		return;
+	D2CommonQuestRecordSetBit(pRecord, 14, 13);
+	D2CommonQuestRecordSetBit(pRecord, 14, 3);
+#line 386
+	ClientSetStep(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 2, ptGame->bDifficultyLevel);
+}
+
+BYTE __fastcall A2Q6StatusFilter(QUEST *pQuest  , UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
+{
+	A2Q6RECORD *pQuestRecord;
+
+	if (!D2CommonStepTestGridBit(pPlayerRecord, 7, 0))
+	{
+		*pbStatus = 0;
+		return TRUE;
+	}
+	pQuestRecord = (A2Q6RECORD *)pQuest->pQuestRecord;
+	if (pQuestRecord->bForcedStatus)
+	{
+		*pbStatus = (BYTE)pQuestRecord->nForcedStatus;
+		return TRUE;
+	}
+	*pbStatus = 0;
+	if (D2CommonStepTestGridBit(pPlayerRecord, 14, 0))
+		return TRUE;
+	if (D2CommonStepTestGridBit(pPlayerRecord, 14, 3) == 1)
+	{
+		*pbStatus = 5;
+		return TRUE;
+	}
+	if (D2CommonStepTestGridBit(pPlayerRecord, 14, 4) == 1)
+	{
+		*pbStatus = 6;
+		return TRUE;
+	}
+	if (!pQuest->bActive)
+		return TRUE;
+	if (D2CommonStepTestGridBit(pPlayerRecord, 14, 5) == 1)
+	{
+		*pbStatus = pQuest->bStatus;
+		return TRUE;
+	}
+	if (pQuest->bState < 3)
+	{
+		*pbStatus = pQuest->bStatus;
+		return TRUE;
+	}
+	*pbStatus = 12;
+	return TRUE;
+}
+
+#line 88
 void __fastcall A2Q6PartyFlag(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	void *pRecord;
@@ -528,7 +613,8 @@ BOOL __fastcall A2Q6CreditInLevel(GAME *ptGame  , UNIT *hUnit , void *pArg)
 		return FALSE;
 	D2CommonQuestRecordSetBit(pRecord, 14, 13);
 	D2CommonQuestRecordSetBit(pRecord, 14, 3);
-	ClientSetStep(SUnitGetClient(hUnit), 2, ptGame->bDifficultyLevel);
+#line 386
+	ClientSetStep(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 2, ptGame->bDifficultyLevel);
 	return FALSE;
 }
 #line 418
@@ -793,7 +879,8 @@ void __fastcall A2Q6SendLevel(GAME *ptGame  , UNIT *hUnit )
 	pQuest = QuestsFind(ptGame, 13);
 	Cmd.bCmd = 80;
 	Cmd.wQuest = 13;
-	ptClient = SUnitGetClient(hUnit);
+#line 1119
+	ptClient = SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__);
 	dwLevel = D2CommonDungeonActGetDrawnLevel(ptGame->ptAct[1]);
 	if (!dwLevel)
 		Cmd.wOrder = 0;
@@ -939,11 +1026,6 @@ void __fastcall A2Q6InitOrifice(OBJINIT *ptInit)
 		D2CommonUnitSetMode(ptInit->hObject, 2);
 }
 
-#line 241
-void __fastcall A2Q5UnitAttached(GAME *ptGame  , QUEST *pQuest , UNIT *hUnit  )
-{
-}
-
 #line 1218
 BYTE __fastcall A2Q6ObjectTimer(GAME *ptGame  , QUEST *pQuest )
 {
@@ -1047,7 +1129,8 @@ int __fastcall A2Q6OperateObject(OBJOPERATE *pObjectParam  )
 	if (!QuestsFind(pObjectParam->ptGame, 13))
 		return 0;
 	hTrade = SUnitGetInteractUnit(pObjectParam->ptGame, pObjectParam->hPlayer);
-	ptClient = SUnitGetClient(pObjectParam->hPlayer);
+#line 1589
+	ptClient = SUnitGetClient(pObjectParam->hPlayer, D2_THIS_FILE, __LINE__);
 	switch (pObjectParam->hObject->dwMode)
 	{
 	case 0:

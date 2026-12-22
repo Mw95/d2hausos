@@ -10,7 +10,7 @@ int __stdcall SkillsCalcLevDamage(DWORD nSkillId, int nLevel);
 int __stdcall SkillsCalcELevDamage(DWORD nSkillId, int nLevel);
 int __stdcall SkillsGetELevLen(DWORD nSkillId, int nLevel);
 int __fastcall SkillsCalcLevelBonus(int nLevel, int nLev1, int nLev2, int nLev3);
-int __stdcall MonsterGetDexDamageKind(HUNIT hUnit);
+int __stdcall MonsterGetHirelingKind(HUNIT hUnit);
 HUNIT __stdcall UnitGetMonsterAttackingWeapon(HUNIT hUnit);
 BOOL __stdcall SkillsAddListRange(HUNIT hUnit, int *pnMin, int *pnMax, BOOL fThird);
 BYTE __stdcall ITEMSGetTypeStrBonus(HUNIT hItem);
@@ -22,6 +22,11 @@ int __stdcall StatsUnitCalcMaxDamage(HUNIT hItem, BOOL fTwoHand);
 int __stdcall StatsUnitCalcMinDamage(HUNIT hItem, BOOL fTwoHand);
 
 int __stdcall MissileCalcLevDamage(DWORD nMissile, int nLevel);
+PTSKILL __fastcall SkillsFindByKeyAnyItem(HUNIT hUnit, DWORD dwKey);
+DWORD __stdcall SkillsCalcNodeLevel(HUNIT hUnit, HSKILL hSkill, DWORD fCombine);
+int __stdcall SkillsCalcCurveParamOne(int nLevel, DWORD nSkillId);
+int __stdcall SkillsGetItemSkillValueAny(HUNIT hUnit, int nBonus, HUNIT hItem, int *pnOut, HSKILL hSkill, DWORD dwToHitColumn);
+int __stdcall SkillsCalcCurveValue(int nLevel, int nMin, int nMax);
 int __stdcall MissileCalcELevDamage(DWORD nMissile, int nLevel);
 int __stdcall MissileGetELevLen(DWORD nMissile, int nLevel);
 
@@ -549,15 +554,19 @@ void __stdcall MissileCalcDamage(PTMISSILEDAMAGE ptDamage, HUNIT hUnit, HUNIT hI
 	int nMinPercent;
 	int nMaxPercent;
 	int nItemBonus;
+	int nStrBonus;
+	int nChance;
 
+#line 587
+	D2ASSERT(hUnit);
 	memset(ptDamage, 0, sizeof(MISSILEDAMAGE));
 	ptMissStats = (PTMISSILESTXT)D2CommonMissileTblsGetMissile(nMissile);
-#line 590
+#line 592
 	D2ASSERT(ptMissStats);
 	if (ptMissStats->Skill != 0)
 	{
 		ptSkill = (PTSKILLSTXT)D2CommonDataTblsGetSkill(ptMissStats->Skill);
-#line 598
+#line 600
 		D2ASSERT(ptSkill);
 		nHitShift = ptSkill->HitShift;
 		nSrcDamage = ptSkill->SrcDam;
@@ -602,42 +611,77 @@ void __stdcall MissileCalcDamage(PTMISSILEDAMAGE ptDamage, HUNIT hUnit, HUNIT hI
 			else if (UnitGetType(hUnit) == UNIT_MONSTER && hUnit->ptInventory)
 				hItem = UnitGetMonsterAttackingWeapon(hUnit);
 		}
+		if (D2CommonStatsGetState(hUnit, 64) && (int)D2CommonSeedRand(&hUnit->tSeed, 100) < SkillsCalcCurveParamOne(SkillsCalcNodeLevel(hUnit, (HSKILL)SkillsFindByKeyAnyItem(hUnit, 9), TRUE), 9))
+			goto deadly;
+		nChance = D2CommonStatsGetTotalValue(hUnit, 141);
+		if (nChance && (int)D2CommonSeedRand(&hUnit->tSeed, 100) < nChance)
+			goto deadly;
 		if (hItem != NULL)
 		{
-			nItemBonus = ITEMSGetTypeStrBonus(hItem);
-			if (nItemBonus != 0)
-				nBonus = D2CommonStatsUnitGetValue(hUnit, 0) * nItemBonus / 100;
-			nItemBonus = ITEMSGetTypeDexBonus(hItem);
-			if (nItemBonus != 0)
-				nBonus += D2CommonStatsUnitGetValue(hUnit, 2) * nItemBonus / 100;
+			int nValue;
+
+			nValue = 0;
+			if (SkillsGetItemSkillValueAny(hUnit, 0, hItem, &nValue, NULL, 0))
+			{
+				SkillsCalcCurveValue(nValue, 0, 25);
+				if ((int)D2CommonSeedRand(&hUnit->tSeed, 100) < 100)
+				{
+				deadly:
+					ptDamage->dwFlags |= 2;
+				}
+			}
+		}
+		nItemBonus = 0;
+		if (hItem != NULL)
+		{
+			nStrBonus = ITEMSGetTypeStrBonus(hItem);
+			if (nStrBonus != 0)
+				nItemBonus = D2CommonStatsUnitGetValue(hUnit, 0) * nStrBonus / 100;
+			nStrBonus = ITEMSGetTypeDexBonus(hItem);
+			if (nStrBonus != 0)
+				nItemBonus += D2CommonStatsUnitGetValue(hUnit, 2) * nStrBonus / 100;
 			if (D2CommonITEMSGetTypeThrowable(hItem))
 			{
-				nMin = (int)D2CommonStatsGetTotalValue(hItem, 159) << 8;
-				nMax = (int)D2CommonStatsGetTotalValue(hItem, 160) << 8;
+				nMin = D2CommonStatsUnitGetValue(hUnit, 159) << 8;
+				nMax = D2CommonStatsUnitGetValue(hUnit, 160) << 8;
+			}
+			else if (hUnit->ptInventory && D2CommonINVENTORYTestCanEquipSlot(hUnit, hUnit->ptInventory) == 2)
+			{
+				nMin = D2CommonStatsUnitGetValue(hUnit, 23) << 8;
+				nMax = D2CommonStatsUnitGetValue(hUnit, 24) << 8;
 			}
 			else
 			{
-				nMin = StatsUnitCalcMinDamage(hItem, TRUE) << 8;
-				nMax = StatsUnitCalcMaxDamage(hItem, TRUE) << 8;
+				nMin = D2CommonStatsUnitGetValue(hUnit, 21) << 8;
+				nMax = D2CommonStatsUnitGetValue(hUnit, 22) << 8;
 			}
+			if (ITEMSIsA(hItem, 57))
+				ptDamage->nStat122 += 50;
 		}
 		else
 		{
-			if (UnitGetType(hUnit) == UNIT_MONSTER && MonsterGetDexDamageKind(hUnit))
+			if (UnitGetType(hUnit) == UNIT_MONSTER && MonsterGetHirelingKind(hUnit))
 				nBonus = D2CommonStatsUnitGetValue(hUnit, 2);
 			nMin = D2CommonStatsUnitGetValue(hUnit, 21) << 8;
 			nMax = D2CommonStatsUnitGetValue(hUnit, 22) << 8;
 		}
 		nMin = nMin * nSrcDamage / 8;
 		nMax = nMax * nSrcDamage / 8;
-		nBonus += D2CommonStatsUnitGetValue(hUnit, 25);
+		nBonus += D2CommonStatsUnitGetValue(hUnit, 25) + nItemBonus;
 		nMinPercent = D2CommonStatsUnitGetValue(hUnit, 18);
 		nMaxPercent = D2CommonStatsUnitGetValue(hUnit, 17);
+		ptDamage->nStat121 += D2CommonStatsUnitGetValue(hUnit, 121);
+		ptDamage->nStat122 += D2CommonStatsUnitGetValue(hUnit, 122);
+		ptDamage->nStat120 += D2CommonStatsUnitGetValue(hUnit, 120);
 	}
 	if (hBonus != NULL)
 		nBonus += D2CommonStatsUnitGetValue(hBonus, 25);
-	ptDamage->nMinDamage = nMin + nMin * (nMinPercent + nBonus) / 100 + ((nMinDamage + nLevDamage) << nHitShift);
-	ptDamage->nMaxDamage = nMax + nMax * (nMaxPercent + nBonus) / 100 + ((nMaxDamage + nLevDamage) << nHitShift);
+	if (nMinPercent > nMaxPercent)
+		ptDamage->nStat25 = nMinPercent + nBonus;
+	else
+		ptDamage->nStat25 = nMaxPercent + nBonus;
+	ptDamage->nMinDamage = ((nMinDamage + nLevDamage) << nHitShift) + nMin;
+	ptDamage->nMaxDamage = ((nMaxDamage + nLevDamage) << nHitShift) + nMax;
 	if (nEType != 0)
 	{
 		int nElemMin;
@@ -725,6 +769,7 @@ void __stdcall MissileCalcDamage(PTMISSILEDAMAGE ptDamage, HUNIT hUnit, HUNIT hI
 		ptDamage->nPoisonMin += D2CommonStatsUnitGetValue(hUnit, 57);
 		ptDamage->nPoisonMax += D2CommonStatsUnitGetValue(hUnit, 58);
 		ptDamage->nPoisonLength += D2CommonStatsUnitGetValue(hUnit, 59);
+		ptDamage->unobserved_40 += D2CommonStatsUnitGetValue(hUnit, 326);
 		ptDamage->nLifeMin += D2CommonStatsUnitGetValue(hUnit, 60);
 		ptDamage->nManaMin += D2CommonStatsUnitGetValue(hUnit, 62);
 		ptDamage->nBurnMin += D2CommonStatsUnitGetValue(hUnit, 316);
@@ -770,6 +815,12 @@ void __stdcall MissileSetDamage(HUNIT hMissile, PTMISSILEDAMAGE ptDamage, int nL
 	D2CommonStatsUnitSetValue(hMissile, 316, ptDamage->nBurnMin);
 	D2CommonStatsUnitSetValue(hMissile, 317, ptDamage->nBurnMax);
 	D2CommonStatsUnitSetValue(hMissile, 315, ptDamage->nBurnLength);
+	D2CommonStatsUnitSetValue(hMissile, 121, ptDamage->nStat121);
+	D2CommonStatsUnitSetValue(hMissile, 122, ptDamage->nStat122);
+	D2CommonStatsUnitSetValue(hMissile, 120, ptDamage->nStat120);
+	D2CommonStatsUnitSetValue(hMissile, 25, ptDamage->nStat25);
+	if (ptDamage->dwFlags & 2)
+		D2CommonStatsUnitSetValue(hMissile, 141, 1);
 }
 
 int __stdcall MissileCalcLevDamage(DWORD nMissile, int nLevel)

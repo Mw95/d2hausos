@@ -242,8 +242,7 @@ struct D2WINDOWDATA
  	BOOL		field_3c;
  	BOOL		field_40;
  	BOOL		fDarken;
- 	DWORD		unobserved_48;
- 	PFNWINQUIT	field_4c;
+ 	PFNWINQUIT	field_48;
 };
 
 extern D2WINDOWDATA sgtWindowData;

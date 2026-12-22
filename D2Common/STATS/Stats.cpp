@@ -3,7 +3,6 @@
 #include "D2Common.imports.h"
 #include "D2Macros.h"
 #include "../DATATBLS/DataTbls.h"
-extern int gnStatsSymPad0; extern int gnStatsSymPad1; extern int gnStatsSymPad2; extern int gnStatsSymPad3; extern int gnStatsSymPad4; extern int gnStatsSymPad5; extern int gnStatsSymPad6; extern int gnStatsSymPad7; extern int gnStatsSymPad8; extern int gnStatsSymPad9; extern int gnStatsSymPad10; extern int gnStatsSymPad11; extern int gnStatsSymPad12; extern int gnStatsSymPad13; extern int gnStatsSymPad14; extern int gnStatsSymPad15; extern int gnStatsSymPad16; extern int gnStatsSymPad17; extern int gnStatsSymPad18; extern int gnStatsSymPad19; extern int gnStatsSymPad20; extern int gnStatsSymPad21; extern int gnStatsSymPad22; extern int gnStatsSymPad23; extern int gnStatsSymPad24; extern int gnStatsSymPad25; extern int gnStatsSymPad26; extern int gnStatsSymPad27; extern int gnStatsSymPad28; extern int gnStatsSymPad29; extern int gnStatsSymPad30; extern int gnStatsSymPad31; extern int gnStatsSymPad32; extern int gnStatsSymPad33; extern int gnStatsSymPad34; extern int gnStatsSymPad35; extern int gnStatsSymPad36; extern int gnStatsSymPad37; extern int gnStatsSymPad38;
 struct STATCONTAINER
 {
  	BYTE	unobserved_0[76];
@@ -23,13 +22,9 @@ PTITEMSTATCOSTTXT __stdcall ItemTblsGetItemStatCost(int nStat);
 PTCHARSTATSTXT __stdcall DataTblsGetCharStats(int nClass);
 int __stdcall EnvGetCycleValue(struct ACT *ptAct);
 int __stdcall ITEMSUnpackByTime(int nPacked, int nPeriod, int *pnPeriod, int *pnMin, int *pnMax);
+int __stdcall StatsUnitGetValue(HUNIT hUnit, int eStat);
 
 BOOL __stdcall StatsUnitTestStateKept(HUNIT hUnit, int nShift);
-
-void __stdcall StatsListAddValue(PTSTATLIST ptStatsList, int eStat, int nValue)
-{
-	StatsListSetValue(ptStatsList, eStat, nValue, TRUE, FALSE);
-}
 
 static STATENTRY * __fastcall StatsListFindEntry(PTSTATLIST ptList, int eStat, int nIndex, DWORD dwMask)
 {
@@ -69,12 +64,12 @@ static STATENTRY *StatsListAppendEntry(PTSTATLIST ptStatsList, int eStat, int nV
 		if (ptContainer->ptNext != NULL)
 		{
 			ptContainer = ptContainer->ptNext;
-#line 120
+#line 274
 			D2WARN(! ptContainer->nNum);
 		}
 		else
 		{
-#line 122
+#line 276
 			ptContainer->ptNext = (STATBLOCK *)D2ALLOCPOOL(ptStatsList->dwMemPool, sizeof(STATBLOCK));
 			ptContainer = ptContainer->ptNext;
 			for (i = 0; i < sizeof(STATBLOCK) / sizeof(DWORD); i++)
@@ -88,15 +83,142 @@ static STATENTRY *StatsListAppendEntry(PTSTATLIST ptStatsList, int eStat, int nV
 	return ptEntry;
 }
 
+#define NUM_EXPORT_STATS 329
+
+struct STATEXPORT
+{
+	int eStat;
+	int eTarget;
+	int nValue;
+};
+
+int __stdcall StatsUnitGetExportValue(HUNIT hOwner, HUNIT hUnit, int nStat)
+{
+	struct STATEXPORT atExports[NUM_EXPORT_STATS];
+	STATS_STRUCT *ptStats;
+	PTSTATLIST ptList;
+	STATBLOCK *ptBlock;
+	PTITEMSTATCOSTTXT ptCost;
+	unsigned nExports;
+	int nTotal;
+	int i;
+	int eStat, eTarget, nValue, nPeriod;
+
+	if (hUnit == NULL)
+		return 0;
+	ptStats = hUnit->ptStats;
+#line 100
+	D2WARN(ptStats);
+	nTotal = 0;
+	nExports = 0;
+	for (ptList = ptStats->ptList; ptList != NULL; ptList = ptList->ptNext)
+	{
+		for (ptBlock = &ptList->tBlock0; ptBlock != NULL; ptBlock = ptBlock->ptNext)
+		{
+			for (i = 0; i < ptBlock->nNum; i++)
+			{
+				eStat = (int)ptBlock->atEntries[i].dwStatId;
+				ptCost = ItemTblsGetItemStatCost(eStat);
+				nValue = (int)ptBlock->atEntries[i].dwValue;
+				if (nValue > 0 && (eTarget = ptCost->target_stat) >= 0)
+				{
+					atExports[nExports].eStat = eStat;
+					atExports[nExports].nValue = nValue;
+					atExports[nExports].eTarget = eTarget;
+					nExports++;
+					switch (eStat)
+					{
+					case 21:
+						atExports[nExports].eStat = 23;
+						atExports[nExports].eTarget = 23;
+						atExports[nExports].nValue = nValue;
+						nExports++;
+						atExports[nExports].eStat = 159;
+						atExports[nExports].eTarget = 159;
+						atExports[nExports].nValue = nValue;
+						nExports++;
+						break;
+					case 22:
+						atExports[nExports].eStat = 24;
+						atExports[nExports].eTarget = 24;
+						atExports[nExports].nValue = nValue;
+						nExports++;
+						atExports[nExports].eStat = 24;
+						atExports[nExports].eTarget = 160;
+						atExports[nExports].nValue = nValue;
+						nExports++;
+						break;
+					}
+					switch (eTarget)
+					{
+					case 21:
+						atExports[nExports].eStat = eStat;
+						atExports[nExports].eTarget = 23;
+						atExports[nExports].nValue = nValue;
+						nExports++;
+						atExports[nExports].eStat = eStat;
+						atExports[nExports].eTarget = 159;
+						atExports[nExports].nValue = nValue;
+						nExports++;
+						break;
+					case 22:
+						atExports[nExports].eStat = eStat;
+						atExports[nExports].eTarget = 24;
+						atExports[nExports].nValue = nValue;
+						nExports++;
+						atExports[nExports].eStat = eStat;
+						atExports[nExports].eTarget = 160;
+						atExports[nExports].nValue = nValue;
+						nExports++;
+						break;
+					}
+				}
+				else if (eStat == nStat)
+					nTotal += nValue;
+			}
+		}
+	}
+	while (nExports--)
+	{
+		nValue = atExports[nExports].nValue;
+		if (atExports[nExports].eTarget != nStat)
+			continue;
+		ptCost = ItemTblsGetItemStatCost(atExports[nExports].eStat);
+		if (ptCost->perlevel)
+		{
+			if (hOwner == NULL)
+				continue;
+			nValue = StatsUnitGetValue(hOwner, 12) * nValue >> ptCost->perlevelshift;
+		}
+		else if (ptCost->bytime)
+		{
+			if (hOwner == NULL || !hOwner->hAct)
+				continue;
+			nPeriod = EnvGetCycleValue((struct ACT *)hOwner->hAct);
+			nValue = ITEMSUnpackByTime(nValue, nPeriod, NULL, NULL, NULL);
+		}
+		if (ptCost->percent)
+			nTotal += StatsListGetValueIndexed(&ptStats->tGlobalList, atExports[nExports].eTarget, 0, 0) * nValue / 100;
+		else
+			nTotal += nValue;
+	}
+	return nTotal;
+}
+
+void __stdcall StatsListAddValue(PTSTATLIST ptStatsList, int eStat, int nValue)
+{
+	StatsListSetValue(ptStatsList, eStat, nValue, TRUE, FALSE);
+}
+
 static void __fastcall StatsListSetValue(PTSTATLIST ptStatsList, int eStat, int nValue, BOOL fAdd, BOOL fGlobal)
 {
 	int nIndex;
 	DWORD dwMask;
 	STATENTRY *ptEntry;
 
-#line 141
+#line 295
 	D2WARN(ptStatsList);
-#line 142
+#line 296
 	D2WARN(eStat != STATS_NONE);
 	if (fAdd && !nValue)
 		return;
@@ -122,7 +244,7 @@ static void __fastcall StatsListSetValue(PTSTATLIST ptStatsList, int eStat, int 
 		ptStatsList->ptStats->adwChangedStats[nIndex] |= dwMask;
 		ptStatsList->ptStats->dwChangedStatsFlag = 1;
 	}
-#line 169
+#line 323
 	D2WARN(fGlobal || !ptStatsList->ptStats || (&(ptStatsList->ptStats->tGlobalList) != ptStatsList));
 }
 
@@ -141,7 +263,7 @@ void __stdcall StatsUnitSetValue(HUNIT hUnit, int eStat, int nValue)
 	STATS_STRUCT *ptStats;
 
 	ptStats = hUnit->ptStats;
-#line 198
+#line 352
 	D2WARN(ptStats);
 	StatsListSetValue(&ptStats->tGlobalList, eStat, nValue, FALSE, TRUE);
 }
@@ -151,7 +273,7 @@ void __stdcall StatsUnitAddValue(HUNIT hUnit, int eStat, int nValue)
 	STATS_STRUCT *ptStats;
 
 	ptStats = hUnit->ptStats;
-#line 207
+#line 361
 	D2WARN(ptStats);
 	StatsListSetValue(&ptStats->tGlobalList, eStat, nValue, TRUE, TRUE);
 }
@@ -161,7 +283,7 @@ int __stdcall StatsUnitGetBaseValue(HUNIT hUnit, int eStat)
 	STATS_STRUCT *ptStats;
 
 	ptStats = hUnit->ptStats;
-#line 217
+#line 371
 	D2WARN(ptStats);
 	return StatsListGetValueIndexed(&ptStats->tGlobalList, eStat, 0, 0);
 }
@@ -169,33 +291,18 @@ int __stdcall StatsUnitGetBaseValue(HUNIT hUnit, int eStat)
 int __stdcall StatsUnitGetValue(HUNIT hUnit, int eStat)
 {
 	STATS_STRUCT *ptStats;
-	PTSTATLIST ptList;
-	int nIndex;
-	DWORD dwMask;
-	int nSum;
 
 	ptStats = hUnit->ptStats;
 	if (ptStats == NULL)
 		return 0;
-#line 256
-	D2WARN(eStat != STATS_NONE);
-	D2WARN(eStat != STATS_MAXHP);
-	D2WARN(eStat != STATS_MAXMANA);
-	D2WARN(eStat != STATS_MAXSTAMINA);
-	D2WARN(eStat != STATS_MAXDURABILITY);
-	nIndex = eStat / 32;
-	dwMask = 1 << (eStat - nIndex * 32);
-	nSum = 0;
-	for (ptList = ptStats->ptList; ptList != NULL; ptList = ptList->ptNext)
-		nSum += StatsListGetValueIndexed(ptList, eStat, nIndex, dwMask);
-	return nSum;
+	return StatsGetChainValue(ptStats, eStat, NULL);
 }
 
 DWORD __stdcall StatsContainerGetEntry(STATCONTAINER *ptContainer, int nIndex)
 {
-#line 273
+#line 429
 	D2WARN(ptContainer->nNum);
-#line 274
+#line 430
 	D2WARN(nIndex < ptContainer->nNum);
 	return *(DWORD *)((BYTE *)ptContainer + 84 + nIndex * 8);
 }
@@ -205,7 +312,7 @@ int __stdcall StatsGetTotalValue(HUNIT hUnit, int nStat)
 	STATS_STRUCT *ptStats;
 
 	ptStats = hUnit->ptStats;
-#line 283
+#line 439
 	D2WARN(ptStats);
 	return StatsGetChainValue(ptStats, nStat, NULL);
 }
@@ -215,7 +322,7 @@ int __stdcall StatsUnitGetBonusValue(HUNIT hUnit, int eStat)
 	STATS_STRUCT *ptStats;
 
 	ptStats = hUnit->ptStats;
-#line 292
+#line 448
 	D2WARN(ptStats);
 	if (!(ptStats->tGlobalList.ptNext == NULL)) {
 		return StatsGetChainValue(ptStats, eStat, ptStats->tGlobalList.ptNext); }
@@ -230,7 +337,7 @@ DWORD __stdcall StatsListGetValueA(PTSTATLIST ptStatsList, int nStat)
 	int i;
 	struct STATENTRY *ptEntry;
 
-#line 304
+#line 460
 	D2WARN(ptStatsList);
 	nWord = nStat / 32;
 	dwBit = 1u << (nStat - nWord * 32);
@@ -254,19 +361,19 @@ DWORD __stdcall StatsListGetValueA(PTSTATLIST ptStatsList, int nStat)
 
 void __stdcall StatsSetListEndFrame(PTSTATLIST ptStatsList, DWORD dwValue)
 {
-#line 313
+#line 469
 	D2WARN(ptStatsList);
 	ptStatsList->dwExpiry = dwValue;
 }
 
 void __stdcall StatsSetListRemoveCallback(PTSTATLIST ptStatsList, PFNSTATLISTREMOVED pfnRemove)
 {
-#line 323
+#line 479
 	D2WARN(ptStatsList);
 	ptStatsList->pfnRemoveCallback = pfnRemove;
 	if (pfnRemove != NULL)
 	{
-#line 328
+#line 484
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnRemove), "pfnRemove");
 	}
 }
@@ -277,7 +384,7 @@ void __stdcall StatsListReset(PTSTATLIST ptList)
 
 	if (!ptList)
 		return;
-#line 341
+#line 497
 	D2WARN(!ptList->ptStats || &(ptList->ptStats->tGlobalList) != ptList);
 	for (ptBlock = &ptList->tBlock0; ptBlock != NULL; ptBlock = ptBlock->ptNext)
 		ptBlock->nNum = 0;
@@ -289,7 +396,7 @@ PTSTATLIST __stdcall StatsAllocList(DWORD dwPool, DWORD dwFlags, DWORD dwExpiry,
 	PTSTATLIST ptList;
 	unsigned i;
 
-#line 672
+#line 935
 	ptList = (PTSTATLIST)D2ALLOCPOOL(dwPool, sizeof(STATLIST));
 	for (i = 0; i < sizeof(STATLIST) / sizeof(DWORD); i++)
 		((DWORD *)ptList)[i] = 0;
@@ -303,35 +410,35 @@ PTSTATLIST __stdcall StatsAllocList(DWORD dwPool, DWORD dwFlags, DWORD dwExpiry,
 
 DWORD __stdcall StatsGetListSourceType(PTSTATLIST ptList)
 {
-#line 687
+#line 955
 	D2WARN(ptList);
 	return ptList->dwSourceType;
 }
 
 DWORD __stdcall StatsGetListSourceId(PTSTATLIST ptList)
 {
-#line 696
+#line 964
 	D2WARN(ptList);
 	return ptList->dwSourceId;
 }
 
 DWORD __stdcall StatsGetListEndFrame(PTSTATLIST ptList)
 {
-#line 705
+#line 973
 	D2WARN(ptList);
 	return ptList->dwExpiry;
 }
 
 void __stdcall StatsSetListState(PTSTATLIST ptList, DWORD dwValue)
 {
-#line 714
+#line 982
 	D2WARN(ptList);
 	ptList->dwState = dwValue;
 }
 
 DWORD __stdcall StatsGetListState(PTSTATLIST ptList)
 {
-#line 723
+#line 991
 	D2WARN(ptList);
 	return ptList->dwState;
 }
@@ -342,7 +449,7 @@ PTSTATLIST __stdcall StatsFindListByState(HUNIT hUnit, DWORD dwKey)
 	PTSTATLIST ptList;
 
 	ptStats = hUnit->ptStats;
-#line 732
+#line 1000
 	D2WARN(ptStats);
 	for (ptList = ptStats->ptList; ptList != NULL; ptList = ptList->ptNext)
 	{
@@ -386,7 +493,7 @@ PTSTATLIST __stdcall StatsGetListWithStateOrFlag(HUNIT hUnit, DWORD dwState, DWO
 	STATS_STRUCT *ptStats;
 
 	ptStats = hUnit->ptStats;
-#line 785
+#line 1053
 	D2WARN(ptStats);
 	if (dwState)
 		return StatsFindListByState(hUnit, dwState);
@@ -399,7 +506,7 @@ PTSTATLIST __stdcall StatsGetListWithStateAndFlag(HUNIT hUnit, DWORD dwState, DW
 	PTSTATLIST ptList;
 
 	ptStats = hUnit->ptStats;
-#line 798
+#line 1066
 	D2WARN(ptStats);
 	if (dwFlag & 8192)
 	{
@@ -419,10 +526,10 @@ PTSTATLIST __stdcall StatsGetListWithStateAndFlag(HUNIT hUnit, DWORD dwState, DW
 
 void __stdcall StatsListFree(PTSTATLIST ptList)
 {
-#line 837
+#line 1105
 	D2WARN(ptList);
 	StatsListFreeBlocks(ptList);
-#line 841
+#line 1113
 	D2FREEPOOL(ptList->dwMemPool, ptList);
 }
 
@@ -432,12 +539,12 @@ void __stdcall StatsUnitUnlinkList(HUNIT hUnit, PTSTATLIST ptListVictim)
 	PTSTATLIST ptListCurr;
 	PTSTATLIST *pptHead;
 
-#line 873
+#line 1145
 	D2WARN(ptListVictim);
 	ptStats = hUnit->ptStats;
-#line 876
+#line 1148
 	D2WARN(ptStats);
-#line 878
+#line 1150
 	D2WARN(&(ptListVictim->ptStats->tGlobalList) != ptListVictim);
 	if (ptListVictim->dwFlags & 8192)
 		pptHead = &ptStats->ptListsEx;
@@ -450,7 +557,7 @@ void __stdcall StatsUnitUnlinkList(HUNIT hUnit, PTSTATLIST ptListVictim)
 		{
 			while (ptListCurr->ptNext != ptListVictim)
 				ptListCurr = ptListCurr->ptNext;
-#line 896
+#line 1168
 			D2WARN(ptListCurr);
 			ptListCurr->ptNext = ptListVictim->ptNext;
 		}
@@ -461,7 +568,7 @@ void __stdcall StatsUnitUnlinkList(HUNIT hUnit, PTSTATLIST ptListVictim)
 	ptListVictim->ptNext = NULL;
 	if (ptListVictim->pfnRemoveCallback != NULL)
 	{
-#line 908
+#line 1180
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptListVictim->pfnRemoveCallback), "ptListVictim->pfnRemove");
 		ptListVictim->pfnRemoveCallback(hUnit, ptListVictim->dwState);
 	}
@@ -472,14 +579,14 @@ void __stdcall StatsUnitLinkList(HUNIT hUnit, PTSTATLIST ptList)
 	STATS_STRUCT *ptStats;
 	PTSTATLIST *pptHead;
 
-#line 918
+#line 1190
 	D2WARN(ptList);
 	ptStats = hUnit->ptStats;
-#line 921
+#line 1193
 	D2WARN(ptStats);
-#line 923
+#line 1195
 	D2WARN(ptList);
-#line 924
+#line 1196
 	D2WARN(ptList->ptNext == NULL);
 	ptList->ptStats = ptStats;
 	if ((BYTE)ptList->dwFlags & 4)
@@ -537,9 +644,9 @@ void __stdcall StatsUnitFreeLists(HUNIT hUnit)
 	PTSTATLIST ptList, ptNext;
 
 	ptStats = hUnit->ptStats;
-#line 989
+#line 1261
 	D2WARN(ptStats);
-#line 990
+#line 1262
 	D2WARN(! (ptStats->dwFlags & STATS_MODIFYING_MASK));
 	for (ptList = ptStats->ptList; ptList != NULL; ptList = ptNext)
 	{
@@ -569,7 +676,7 @@ typedef void (__fastcall *PFNSTATCHANGE)(HUNIT hUnit, int eStat, int nValue, DWO
 
 static void StatsCallChangeFunction(HUNIT hUnit, int eStat, int nValue, DWORD dwArg, PFNSTATCHANGE pfnChangeFunction)
 {
-#line 1035
+#line 1307
 	D2WARN(pfnChangeFunction);
 	pfnChangeFunction(hUnit, eStat, nValue, dwArg);
 }
@@ -581,7 +688,7 @@ void __stdcall StatsUnitCallChanged(HUNIT hUnit, DWORD dwArg, int eStat, PFNSTAT
 	DWORD dwMask;
 
 	ptStats = hUnit->ptStats;
-#line 1044
+#line 1316
 	D2WARN(ptStats);
 	if (!ptStats->dwChangedStatsFlag)
 		return;
@@ -731,12 +838,12 @@ void __stdcall StatsUnitApplyDye(HUNIT hCloth, HUNIT hDye, int nMode)
 	BYTE bCategory;
 
 	ptDyeStats = hDye->ptStats;
-#line 1169
+#line 1441
 	D2WARN(ptDyeStats);
-#line 1171
+#line 1443
 	D2WARN(hCloth);
-#line 1173
-	D2WARN(! (ptDyeStats->dwFlags & STATS_MODIFYING_MASK));
+	if (ptDyeStats->dwFlags & STATS_MODIFYING_MASK)
+		return;
 	if (hDye->eType == UNIT_ITEM)
 	{
 		bCategory = ITEMSGetCategory(hDye);
@@ -767,7 +874,7 @@ static int __fastcall StatsGetCombinedValue(STATS_STRUCT *ptStats, int eStat, in
 	int nExport;
 	int nBonus;
 
-#line 357
+#line 513
 	D2ASSERT(ptStats);
 	nPercent = StatsGetChainValue(ptStats, ePercentStat, NULL);
 	nBase = StatsListGetValueIndexed(&ptStats->tGlobalList, eStat, 0, 0);
@@ -781,15 +888,6 @@ static int __fastcall StatsGetCombinedValue(STATS_STRUCT *ptStats, int eStat, in
 	nBonus = nPercent * nBase / 100 + nBonus + nExport + nBase;
 	return nBonus;
 }
-
-#define NUM_EXPORT_STATS 326
-
-struct STATEXPORT
-{
-	int eStat;
-	int eTarget;
-	int nValue;
-};
 
 static __inline void StatsExportAttribute(HUNIT hOwner, STATS_STRUCT *ptStats, int eStat, int nValue)
 {
@@ -831,11 +929,11 @@ static void __fastcall StatsBuildExportList(HUNIT hOwner, HUNIT hItem, STATS_STR
 	int i;
 	int eStat, eTarget, nValue, nPeriod;
 
-#line 396
+#line 552
 	D2WARN(ptStats);
-#line 397
+#line 553
 	D2WARN(ptStats->dwFlags & STATS_EXPORT_MASK);
-#line 398
+#line 554
 	D2WARN(ptStats->ptExportList);
 	StatsListReset(ptStats->ptExportList);
 	nExports = 0;
@@ -887,10 +985,18 @@ static void __fastcall StatsBuildExportList(HUNIT hOwner, HUNIT hItem, STATS_STR
 						atExports[nExports].eTarget = 23;
 						atExports[nExports].nValue = nValue;
 						nExports++;
+						atExports[nExports].eStat = 159;
+						atExports[nExports].eTarget = 159;
+						atExports[nExports].nValue = nValue;
+						nExports++;
 						break;
 					case 22:
 						atExports[nExports].eStat = 24;
 						atExports[nExports].eTarget = 24;
+						atExports[nExports].nValue = nValue;
+						nExports++;
+						atExports[nExports].eStat = 24;
+						atExports[nExports].eTarget = 160;
 						atExports[nExports].nValue = nValue;
 						nExports++;
 						break;
@@ -902,10 +1008,18 @@ static void __fastcall StatsBuildExportList(HUNIT hOwner, HUNIT hItem, STATS_STR
 						atExports[nExports].eTarget = 23;
 						atExports[nExports].nValue = nValue;
 						nExports++;
+						atExports[nExports].eStat = eStat;
+						atExports[nExports].eTarget = 159;
+						atExports[nExports].nValue = nValue;
+						nExports++;
 						break;
 					case 22:
 						atExports[nExports].eStat = eStat;
 						atExports[nExports].eTarget = 24;
+						atExports[nExports].nValue = nValue;
+						nExports++;
+						atExports[nExports].eStat = eStat;
+						atExports[nExports].eTarget = 160;
 						atExports[nExports].nValue = nValue;
 						nExports++;
 						break;
@@ -921,7 +1035,7 @@ static void __fastcall StatsBuildExportList(HUNIT hOwner, HUNIT hItem, STATS_STR
 	{
 		eStat = atExports[nExports].eStat;
 		nValue = atExports[nExports].nValue;
-		eTarget = atExports[nExports].eTarget;
+		int eTarget = atExports[nExports].eTarget;
 		ptCost = ItemTblsGetItemStatCost(eStat);
 		if (ptCost->perlevel)
 		{
@@ -941,7 +1055,7 @@ static void __fastcall StatsBuildExportList(HUNIT hOwner, HUNIT hItem, STATS_STR
 			ptEntry = StatsListFindEntry(ptStats->ptExportList, eTarget, 0, 0);
 			if (ptEntry == NULL)
 				continue;
-			ptEntry->dwValue = StatsGetCombinedValue(ptStats, eTarget, eStat, FALSE);
+			ptEntry->dwValue += StatsListGetValueIndexed(&ptStats->tGlobalList, eTarget, 0, 0) * nValue / 100;
 			ptStats->dwChangedStatsFlag = 1;
 		}
 		else
@@ -957,13 +1071,13 @@ void __stdcall StatsUnitRemoveDye(HUNIT hCloth, HUNIT hDye)
 	STATS_STRUCT *ptDyeStats;
 
 	ptDyeStats = hDye->ptStats;
-#line 1215
-	D2WARN(ptDyeStats);
-	if (ptDyeStats->dwFlags & STATS_MODIFYING_MASK)
+	if (!ptDyeStats)
 	{
-		if (!(ptDyeStats->ptExportList->dwFlags & 512))
-			StatsUnitUnlinkList(hCloth, ptDyeStats->ptExportList);
+#line 1501
+		D2ASSERT(!"[StatsUnitUnModifyUnit] unit has no stats");
 	}
+	if (ptDyeStats->dwFlags & STATS_MODIFYING_MASK && !(ptDyeStats->ptExportList->dwFlags & 512))
+		StatsUnitUnlinkList(hCloth, ptDyeStats->ptExportList);
 	ptDyeStats->dwFlags &= ~(STATS_MODIFYING_MASK | 512);
 }
 
@@ -981,9 +1095,9 @@ void __stdcall StatsUnitAllocStats(HUNIT hUnit, DWORD dwFlags)
 	STATS_STRUCT *ptStats;
 	unsigned i;
 
-#line 1238
+#line 1525
 	D2ASSERT(! UnitGetStats (hUnit));
-#line 1239
+#line 1526
 	ptStats = (STATS_STRUCT *)D2ALLOCPOOL(hUnit->dwMemPool, sizeof(STATS_STRUCT));
 	for (i = 0; i < sizeof(STATS_STRUCT) / sizeof(DWORD); i++)
 		((DWORD *)ptStats)[i] = 0;
@@ -1023,26 +1137,30 @@ static void StatsUnitFreeExportLists(HUNIT hUnit, STATS_STRUCT *ptStats)
 {
 	PTSTATLIST ptList, ptNext;
 
-	if (ptStats->ptExportList != NULL)
+	if (ptStats->ptExportList)
 	{
 		if (ptStats->dwFlags & STATS_MODIFYING_MASK)
 			StatsUnitRemoveDye(ptStats->hCloth, hUnit);
-		for (ptList = ptStats->ptExportList; ptList != NULL; ptList = ptNext)
+		ptList = ptStats->ptExportList;
+		while (ptList)
 		{
 			ptNext = ptList->ptNext;
 			StatsListFree(ptList);
+			ptList = ptNext;
 		}
 	}
-	for (ptList = ptStats->ptListsEx; ptList != NULL; ptList = ptNext)
+	ptList = ptStats->ptListsEx;
+	while (ptList)
 	{
 		ptNext = ptList->ptNext;
 		StatsListFree(ptList);
+		ptList = ptNext;
 	}
 }
 
-extern void StatsUnitFreeBlock(HUNIT hUnit, STATS_STRUCT *ptStats);   __inline void StatsUnitFreeBlock(HUNIT hUnit, STATS_STRUCT *ptStats)
+static __inline void StatsUnitFreeBlock(HUNIT hUnit, STATS_STRUCT *ptStats)
 {
-#line 1279
+#line 1566
 	D2FREEPOOL(hUnit->dwMemPool, ptStats);
 	hUnit->ptStats = NULL;
 }
@@ -1054,7 +1172,7 @@ void __stdcall StatsUnitFreeStats(HUNIT hUnit)
 	ptStats = hUnit->ptStats;
 	if (!ptStats)
 		return;
-#line 1263
+#line 1550
 	D2ASSERT(ptStats->ptList == &(ptStats->tGlobalList));
 	StatsUnitFreeChainLists(ptStats);
 	StatsUnitFreeExportLists(hUnit, ptStats);
@@ -1069,7 +1187,7 @@ static void __fastcall StatsListFreeBlocks(PTSTATLIST ptList)
 	while (ptBlock != NULL)
 	{
 		ptNext = ptBlock->ptNext;
-#line 827
+#line 1095
 		D2FREEPOOL(ptList->dwMemPool, ptBlock);
 		ptBlock = ptNext;
 	}
@@ -1077,21 +1195,21 @@ static void __fastcall StatsListFreeBlocks(PTSTATLIST ptList)
 
 void __stdcall StatsSetListEndFrameSecond(PTSTATLIST ptStatsList, DWORD dwValue)
 {
-#line 1288
+#line 1575
 	D2WARN(ptStatsList);
 	ptStatsList->dwExpiry = dwValue;
 }
 
 DWORD __stdcall StatsGetGlobalListEndFrame(PTSTATS ptStatsList)
 {
-#line 1297
+#line 1584
 	D2WARN(ptStatsList);
 	return ptStatsList->tGlobalList.dwSourceType;
 }
 
 void __stdcall StatsListSetValuePacked(PTSTATLIST ptStatsList, int eStat, int nVal1, int nVal2)
 {
-#line 1309
+#line 1596
 	D2ASSERT(! nVal2);
 	StatsListSetValue(ptStatsList, eStat, nVal1, FALSE, FALSE);
 }
@@ -1103,7 +1221,7 @@ void __stdcall StatsUnitSetHasOverlay(HUNIT hUnit)
 	ptStats = hUnit->ptStats;
 	if (!ptStats)
 	{
-#line 1322
+#line 1609
 		D2WARN(ptStats);
 		return;
 	}
@@ -1128,7 +1246,7 @@ DWORD __stdcall StatsListGetValueB(PTSTATLIST ptStatsList, int nStat)
 	int i;
 	struct STATENTRY *ptEntry;
 
-#line 304
+#line 460
 	D2WARN(ptStatsList);
 	nWord = nStat / 32;
 	dwBit = 1u << (nStat - nWord * 32);
@@ -1158,7 +1276,7 @@ void __stdcall StatsUnitClearHasOverlay(HUNIT hUnit)
 	ptStats = hUnit->ptStats;
 	if (!ptStats)
 	{
-#line 1360
+#line 1647
 		D2WARN(ptStats);
 		return;
 	}
@@ -1176,7 +1294,7 @@ BOOL __stdcall StatsTestModifying(HUNIT hUnit)
 	STATS_STRUCT *ptStats;
 
 	ptStats = hUnit->ptStats;
-#line 1379
+#line 1666
 	D2WARN(ptStats);
 	if (ptStats->dwFlags & 64)
 		return TRUE;
@@ -1233,7 +1351,7 @@ static __inline DWORD StatsUnitGetAlignmentInline(HUNIT hUnit)
 	if ((int)hUnit->eType < 0 || (int)hUnit->eType > 1)
 		return 2;
 	ptStats = hUnit->ptStats;
-#line 732
+#line 1000
 	D2WARN(ptStats);
 	ptList = StatsListsFindState(ptStats, 105);
 	if (!ptList)
@@ -1277,18 +1395,20 @@ BOOL __stdcall StatsUnitsTestSameAlignment(HUNIT hUnitA, HUNIT hUnitB)
 static int StatsUnitCalcRaisedMax(HUNIT hUnit, int eStat, int ePercentStat)
 {
 	STATS_STRUCT *ptStats;
-	int nBase, nPercent, nBonus, nMax;
+	int nBase, nPercent, nMax;
 
 	ptStats = hUnit->ptStats;
-#line 1456
+#line 1744
 	D2WARN(ptStats);
 	D2WARN(eStat != STATS_NONE);
 	nBase = StatsGetChainValue(ptStats, eStat, NULL);
 	nPercent = StatsGetTotalValue(hUnit, ePercentStat);
-	nMax = nBase;
-	nBonus = nPercent * nBase;
-	nBonus = nBonus / 100;
-	nMax += nBonus;
+	if (nBase > 100000)
+		nMax = nBase / 100 * nPercent + nBase;
+	else
+		nMax = nPercent * nBase / 100 + nBase;
+	if (nPercent > 0 && nMax < nBase)
+		nMax = 2147483647;
 	return nMax;
 }
 
@@ -1305,18 +1425,14 @@ int __stdcall StatsUnitCalcMaxMana(HUNIT hUnit)
 int __stdcall StatsUnitCalcMaxStamina(HUNIT hUnit)
 {
 	STATS_STRUCT *ptStats;
-	int nBase, nPercent, nBonus, nMax;
+	int nBase, nPercent;
 
 	ptStats = hUnit->ptStats;
-#line 1479
+#line 1778
 	D2WARN(ptStats);
 	nBase = StatsGetChainValue(ptStats, STATS_MAXSTAMINA, NULL);
 	nPercent = StatsGetTotalValue(hUnit, 162) + StatsGetTotalValue(hUnit, 163);
-	nMax = nBase;
-	nBonus = nPercent * nBase;
-	nBonus = nBonus / 100;
-	nMax += nBonus;
-	return nMax;
+	return nPercent * nBase / 100 + nBase;
 }
 
 int __stdcall StatsUnitCalcMaxDurability(HUNIT hUnit)
@@ -1366,7 +1482,7 @@ void __stdcall StatsListAddToList(PTSTATLIST ptList, PTSTATLIST ptAddList)
 	STATBLOCK *ptBlock;
 	int i;
 
-#line 1539
+#line 1838
 	D2WARN(ptAddList);
 	for (ptBlock = &ptAddList->tBlock0; ptBlock != NULL; ptBlock = ptBlock->ptNext)
 	{

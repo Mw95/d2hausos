@@ -2,7 +2,7 @@
 #include "D2Cmp.h"
 
 #include "D2Macros.h"
-#line 96
+#line 98
 
 #define TILECACHE_BLOCKS 4096
 
@@ -42,7 +42,7 @@ void __fastcall TileCacheFreeBlock(D2LRUBLOCK *ptBlock)
 	ptTile = (D2TILE *)ptBlock->pOwner;
 	if (sgpfnHardwareFreeCallback)
 	{
-#line 178
+#line 180
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnHardwareFreeCallback), "sgpfnHardwareFreeCallback");
 		sgpfnHardwareFreeCallback(ptTile);
 	}

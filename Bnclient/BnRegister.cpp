@@ -2,6 +2,7 @@
 #include "StormImports.h"
 
 DWORD gdwNonce = 0;
+DWORD gdwLogonType = 0;
 
 struct BNMSG1E
 {
@@ -50,6 +51,16 @@ void __fastcall BnMessQueueSetNonce(DWORD dwNonce)
 DWORD __fastcall BnMessQueueGetNonce(void)
 {
 	return gdwNonce;
+}
+
+void __fastcall BnMessQueueSetLogonType(DWORD dwType)
+{
+	gdwLogonType = dwType;
+}
+
+DWORD __fastcall BnMessQueueGetLogonType(void)
+{
+	return gdwLogonType;
 }
 
 BOOL __fastcall BnMessQueueSendSecondLogin(const char *pszAccount, const char *pszPassword)

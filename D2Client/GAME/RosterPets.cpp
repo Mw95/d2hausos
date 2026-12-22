@@ -257,7 +257,7 @@ DWORD __fastcall RosterPetsCalcKindCount(UNIT *ptUnit, DWORD dwKind)
 	default:
 		return (DWORD)nCount;
 	}
-	nLevel = (int)D2CommonSkillsCalcNodeLevel(ptUnit, D2CommonSkillsFindByKey(ptUnit, dwSkill), 1);
+	nLevel = (int)D2CommonSkillsCalcNodeLevel(ptUnit, D2CommonSkillsFindByKeyAnyItem(ptUnit, dwSkill), 1);
 	if (nLevel && nCount > nLevel)
 		nCount = nLevel;
 	return (DWORD)nCount;

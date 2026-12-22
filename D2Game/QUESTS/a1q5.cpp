@@ -175,7 +175,7 @@ void __fastcall A1Q4OperateDrop(QUEST *pQuest  , UNIT *hObject )
 	if (!pQuestRecord->nWirtDropsLeft)
 		return;
 	nLevel = 0;
-	if (!ITEMSDropFromUnit(pQuest->ptGame, hObject, 2, &nLevel, NULL, 91, FALSE))
+	if (!ITEMSDropFromUnit(pQuest->ptGame, hObject, 2, &nLevel, NULL, 103, FALSE))
 		return;
 	if (--pQuestRecord->nWirtDropsLeft > 0)
 		EventAdd(pQuest->ptGame, hObject, 7, pQuest->ptGame->nFrame + 10);
@@ -900,35 +900,4 @@ void __fastcall A1Q5AddObject(OBJINIT *ptInit  )
 	A1Q5SpawnMonster(pQuest, pQuestRecord);
 	if (pQuestRecord->bFinished && !pQuestRecord->bMonsterSpawned)
 		EventAdd(pQuest->ptGame, ptInit->hObject, 7, pQuest->ptGame->nFrame + 10);
-}
-
-void __fastcall A1Q6PartyJoined(GAME *ptGame  , UNIT *hUnit , void *pArg)
-{
-	void *pRecord;
-	GAMEROOM *hRoom;
-	DWORD dwLevelId;
-	A1Q6RECORD *pQuestRecord;
-	DWORD dwUnitId;
-
-	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
-	if (D2CommonStepTestGridBit(pRecord, 6, 0) == 1)
-		return;
-	if (D2CommonStepTestGridBit(pRecord, 6, 1) == 1)
-		return;
-	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
-	if (!hRoom)
-		return;
-	dwLevelId = D2CommonDungeonRoomGetLevelId(hRoom);
-	if (!dwLevelId)
-		return;
-	if (D2CommonGetActNum(dwLevelId))
-		return;
-	pQuestRecord = (A1Q6RECORD *)QuestsFind(ptGame, 6)->pQuestRecord;
-	dwUnitId = hUnit->dwId;
-	QuestsPlayersAdd(&pQuestRecord->tPlayers1, dwUnitId);
-	QuestsPlayersAdd(&pQuestRecord->tPlayers2, dwUnitId);
-	QuestsPlayersAdd(&pQuestRecord->tPlayers3, dwUnitId);
-	D2CommonQuestRecordSetBit(pRecord, 6, 13);
-	D2CommonQuestRecordSetBit(pRecord, 6, 1);
-	ClientSetStep(SUnitGetClient(hUnit), 1, ptGame->bDifficultyLevel);
 }

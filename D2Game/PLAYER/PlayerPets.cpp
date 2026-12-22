@@ -78,13 +78,13 @@ static inline PETSET *PlayerPetsGetSet(PLAYERPETS *ptPets, int eType)
 }
 
 #line 143
-#define PlayerPetsSkillLevel(hPlayer, nSkill) ((int)D2CommonSkillsCalcNodeLevel(hPlayer, D2CommonSkillsFindByKey(hPlayer, nSkill, -1), 1))
+#define PlayerPetsSkillLevel(hPlayer, nSkill) ((int)D2CommonSkillsCalcNodeLevel(hPlayer, D2CommonSkillsFindByKeyAnyItem(hPlayer, nSkill), 1))
 
 static __inline BOOL PlayerPetsHasSkill(UNIT *hPlayer, int nSkill)
 {
 	DWORD hSkill;
 
-	hSkill = D2CommonSkillsFindByKey(hPlayer, nSkill, -1);
+	hSkill = D2CommonSkillsFindByKeyAnyItem(hPlayer, nSkill);
 	return D2CommonSkillsCalcNodeLevel(hPlayer, hSkill, 1) != 0;
 }
 
@@ -93,7 +93,7 @@ static __inline int PlayerPetsTestSkillLevel(UNIT *hPlayer, int nSkill)
 	DWORD hSkill;
 	int nLevel;
 
-	hSkill = D2CommonSkillsFindByKey(hPlayer, nSkill, -1);
+	hSkill = D2CommonSkillsFindByKeyAnyItem(hPlayer, nSkill);
 	nLevel = 0;
 	if (hSkill)
 		nLevel = D2CommonSkillsCalcNodeLevel(hPlayer, hSkill, 1);
@@ -124,44 +124,33 @@ void __fastcall PlayerPetsSetClassMax(GAME *ptGame, UNIT *hPlayer)
 
 	PlayerPetsSetMax(ptGame, hPlayer, 1, 1);
 	PlayerPetsSetMax(ptGame, hPlayer, EPETTYPE_HIRELING, 1);
-	switch (hPlayer->dwClassId)
-	{
-	case 0:
-		PlayerPetsSetMax(ptGame, hPlayer, 2, PlayerPetsHasSkill(hPlayer, SKILL_VALKYRIE));
-		PlayerPetsSetMax(ptGame, hPlayer, 8, PlayerPetsHasSkill(hPlayer, SKILL_DOPPLEZON));
-		break;
-	case 2:
-		nLevel = PlayerPetsSkillLevel(hPlayer, SKILL_CLAY_GOLEM);
-		nLevel += PlayerPetsSkillLevel(hPlayer, SKILL_BLOODGOLEM);
-		nLevel += PlayerPetsSkillLevel(hPlayer, SKILL_IRONGOLEM);
-		PlayerPetsSetMax(ptGame, hPlayer, EPETTYPE_GOLEM, (nLevel + PlayerPetsSkillLevel(hPlayer, SKILL_FIREGOLEM)) != 0);
-		break;
-	case 5:
-		nLevel = PlayerPetsSkillLevel(hPlayer, 226);
-		nLevel += PlayerPetsSkillLevel(hPlayer, 236);
-		PlayerPetsSetMax(ptGame, hPlayer, 13, (nLevel + PlayerPetsSkillLevel(hPlayer, 246)) != 0);
-		nLevel = PlayerPetsSkillLevel(hPlayer, 222);
-		nLevel += PlayerPetsSkillLevel(hPlayer, 231);
-		PlayerPetsSetMax(ptGame, hPlayer, 14, (nLevel + PlayerPetsSkillLevel(hPlayer, 241)) != 0);
-		nLevel = PlayerPetsTestSkillLevel(hPlayer, 221);
-		nMax = D2CommonSkillsGetTypeParamTwo(221);
-		PlayerPetsSetMax(ptGame, hPlayer, 10, nLevel < nMax ? nLevel : nMax);
-		PlayerPetsSetMax(ptGame, hPlayer, 15, PlayerPetsHasSkill(hPlayer, 247));
-		nLevel = PlayerPetsTestSkillLevel(hPlayer, 227);
-		nMax = D2CommonSkillsGetTypeParamThree(227);
-		PlayerPetsSetMax(ptGame, hPlayer, 11, nLevel < nMax ? nLevel : nMax);
-		nLevel = PlayerPetsTestSkillLevel(hPlayer, 237);
-		nMax = D2CommonSkillsGetTypeParamThree(237);
-		PlayerPetsSetMax(ptGame, hPlayer, 12, nLevel < nMax ? nLevel : nMax);
-		break;
-	case 6:
-		PlayerPetsSetMax(ptGame, hPlayer, 9, 3);
-		nLevel = PlayerPetsSkillLevel(hPlayer, SKILL_SHADOW_WARRIOR);
-		PlayerPetsSetMax(ptGame, hPlayer, 16, (nLevel + PlayerPetsSkillLevel(hPlayer, SKILL_SHADOW_MASTER)) != 0);
-		PlayerPetsSetMax(ptGame, hPlayer, 17, D2CommonSkillsGetTypeParamThree(257));
-		PlayerPetsSetMax(ptGame, hPlayer, 18, D2CommonSkillsGetTypeParamFour(257));
-		break;
-	}
+	PlayerPetsSetMax(ptGame, hPlayer, 2, PlayerPetsHasSkill(hPlayer, SKILL_VALKYRIE));
+	PlayerPetsSetMax(ptGame, hPlayer, 8, PlayerPetsHasSkill(hPlayer, SKILL_DOPPLEZON));
+	nLevel = PlayerPetsSkillLevel(hPlayer, SKILL_CLAY_GOLEM);
+	nLevel += PlayerPetsSkillLevel(hPlayer, SKILL_BLOODGOLEM);
+	nLevel += PlayerPetsSkillLevel(hPlayer, SKILL_IRONGOLEM);
+	PlayerPetsSetMax(ptGame, hPlayer, EPETTYPE_GOLEM, (nLevel + PlayerPetsSkillLevel(hPlayer, SKILL_FIREGOLEM)) != 0);
+	nLevel = PlayerPetsSkillLevel(hPlayer, 226);
+	nLevel += PlayerPetsSkillLevel(hPlayer, 236);
+	PlayerPetsSetMax(ptGame, hPlayer, 13, (nLevel + PlayerPetsSkillLevel(hPlayer, 246)) != 0);
+	nLevel = PlayerPetsSkillLevel(hPlayer, 222);
+	nLevel += PlayerPetsSkillLevel(hPlayer, 231);
+	PlayerPetsSetMax(ptGame, hPlayer, 14, (nLevel + PlayerPetsSkillLevel(hPlayer, 241)) != 0);
+	nLevel = PlayerPetsTestSkillLevel(hPlayer, 221);
+	nMax = D2CommonSkillsGetTypeParamTwo(221);
+	PlayerPetsSetMax(ptGame, hPlayer, 10, nLevel < nMax ? nLevel : nMax);
+	PlayerPetsSetMax(ptGame, hPlayer, 15, PlayerPetsHasSkill(hPlayer, 247));
+	nLevel = PlayerPetsTestSkillLevel(hPlayer, 227);
+	nMax = D2CommonSkillsGetTypeParamThree(227);
+	PlayerPetsSetMax(ptGame, hPlayer, 11, nLevel < nMax ? nLevel : nMax);
+	nLevel = PlayerPetsTestSkillLevel(hPlayer, 237);
+	nMax = D2CommonSkillsGetTypeParamThree(237);
+	PlayerPetsSetMax(ptGame, hPlayer, 12, nLevel < nMax ? nLevel : nMax);
+	PlayerPetsSetMax(ptGame, hPlayer, 9, 3);
+	nLevel = PlayerPetsSkillLevel(hPlayer, SKILL_SHADOW_WARRIOR);
+	PlayerPetsSetMax(ptGame, hPlayer, 16, (nLevel + PlayerPetsSkillLevel(hPlayer, SKILL_SHADOW_MASTER)) != 0);
+	PlayerPetsSetMax(ptGame, hPlayer, 17, D2CommonSkillsGetTypeParamThree(257));
+	PlayerPetsSetMax(ptGame, hPlayer, 18, D2CommonSkillsGetTypeParamFour(257));
 }
 
 void __fastcall PlayerPetsClearSet(GAME *ptGame, UNIT *hPlayer, PETSET *ptSet, BOOL bRemove, BOOL bKeep)
@@ -196,7 +185,8 @@ void __fastcall PlayerPetsClearSet(GAME *ptGame, UNIT *hPlayer, PETSET *ptSet, B
 						tChange.hTarget = SUnitGetOwner(ptGame, hPet);
 						MonsterModeSet(ptGame, &tChange, TRUE);
 					}
-					SCmdSendHirelingHeld(SUnitGetClient(hPlayer), (WORD)ptNode->tData.dwHireId, D2CommonMonsterKillsLogCalcReviveCost(hPet));
+#line 336
+					SCmdSendHirelingHeld(SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__), (WORD)ptNode->tData.dwHireId, D2CommonMonsterKillsLogCalcReviveCost(hPet));
 				}
 			}
 		}
@@ -218,7 +208,8 @@ void __fastcall PlayerPetsSendRemoveEach(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	PETMSG *ptMsg = (PETMSG *)pArg;
 
-	SCmdSendPet(SUnitGetClient(hUnit), 0, ptMsg->eType, ptMsg->dwPetId, ptMsg->dwOwnerId, ptMsg->wClass);
+#line 68
+	SCmdSendPet(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 0, ptMsg->eType, ptMsg->dwPetId, ptMsg->dwOwnerId, ptMsg->wClass);
 }
 
 void __fastcall PlayerPetsKillUnit(GAME *ptGame, DWORD dwUnitId)
@@ -510,7 +501,8 @@ void __fastcall PlayerPetsRemoveUnit(GAME *ptGame, UNIT *hPlayer, UNIT *hPet)
 		if (ptNode->dwUnitId == dwUnitId)
 		{
 			ptNode->dwField00New |= PETNODE_HELD;
-			SCmdSendHirelingHeld(SUnitGetClient(hPlayer), (WORD)ptNode->tData.dwHireId, D2CommonMonsterKillsLogCalcReviveCost(hPet));
+#line 757
+			SCmdSendHirelingHeld(SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__), (WORD)ptNode->tData.dwHireId, D2CommonMonsterKillsLogCalcReviveCost(hPet));
 			break;
 		}
 	}
@@ -555,9 +547,11 @@ void __fastcall PlayerPetsSendAddEach(GAME *ptGame, UNIT *hUnit, void *pArg)
 	PETMSG *ptMsg = (PETMSG *)pArg;
 
 	if (!ptMsg->tData.dwSeed && !ptMsg->tData.dwHireId)
-		SCmdSendPet(SUnitGetClient(hUnit), 1, ptMsg->eType, ptMsg->dwPetId, ptMsg->dwOwnerId, ptMsg->wClass);
+#line 889
+		SCmdSendPet(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 1, ptMsg->eType, ptMsg->dwPetId, ptMsg->dwOwnerId, ptMsg->wClass);
 	else
-		SCmdSendHireling(SUnitGetClient(hUnit), 1, ptMsg->eType, ptMsg->dwPetId, ptMsg->dwOwnerId, ptMsg->wClass, ptMsg->tData.dwSeed, ptMsg->tData.dwHireId);
+#line 896
+		SCmdSendHireling(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 1, ptMsg->eType, ptMsg->dwPetId, ptMsg->dwOwnerId, ptMsg->wClass, ptMsg->tData.dwSeed, ptMsg->tData.dwHireId);
 }
 
 #line 801
@@ -889,7 +883,7 @@ void __fastcall PlayerPetsWarp(GAME *ptGame, UNIT *hPlayer, int nX, int nY)
 	}
 }
 
-static __inline void PlayerPetsRemoveDead(GAME *ptGame, UNIT *hPlayer, PLAYERPETS *ptPets)
+extern void PlayerPetsRemoveDead(GAME *ptGame, UNIT *hPlayer, PLAYERPETS *ptPets); __inline void PlayerPetsRemoveDead(GAME *ptGame, UNIT *hPlayer, PLAYERPETS *ptPets)
 {
 	PETSET *ptSet;
 	PETNODE *ptNode;
@@ -925,7 +919,8 @@ void __fastcall PlayerPetsSendLife(GAME *ptGame, UNIT *hPlayer)
 	if (!ptPets)
 		return;
 	PlayerPetsRemoveDead(ptGame, hPlayer, ptPets);
-	ptClient = SUnitGetClient(hPlayer);
+#line 1425
+	ptClient = SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__);
 	for (eType = 1; eType < NUM_PET_TYPES; eType++)
 	{
 		ptSet = PlayerPetsGetSet(ptPets, eType);

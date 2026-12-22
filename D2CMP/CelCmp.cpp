@@ -349,6 +349,11 @@ void __cdecl operator delete(void *pMemory)
 		StormSMemFree(pMemory, "delete", -1, 0);
 }
 
+void * __cdecl operator new(unsigned int nSize)
+{
+	return StormSMemAlloc(nSize, "new", -1, 0);
+}
+
 int WINAPI CelGetDirectionConversion(int nFrom, int nTo)
 {
 	if (nFrom == 4)
@@ -360,11 +365,6 @@ int WINAPI CelGetDirectionConversion(int nFrom, int nTo)
 		return 1;
 #line 446
 	D2FATAL("Could not convert direction!");
-}
-
-void * __cdecl operator new(unsigned int nSize)
-{
-	return StormSMemAlloc(nSize, "new", -1, 0);
 }
 
 DWORD WINAPI CelGetRoundedGameDirection(DWORD nGameDirection, DWORD nLevelOfRotation)
@@ -460,7 +460,7 @@ void WINAPI CelListFree(DWORD dwHandle)
 
 	ptList = sgtCelLists.Lock(dwHandle, &nLocked, FALSE);
 	D2_OPAQUE(ptList);
-	for (TCELENTRY *ptEntry = ptList->tEntries.Head(), *ptDelete = NULL; (INT_PTR)ptEntry > 0; ptDelete ? (ptEntry = ptList->tEntries.FreeElement(ptEntry), ptEntry = (INT_PTR)ptDelete > 0 ? ptEntry : NULL, ptDelete = NULL, ptEntry) : ptEntry = ptList->tEntries.LinkNext(ptEntry))
+	for (TCELENTRY *ptEntry = ptList->tEntries.Head(), *ptDelete = NULL; (INT_PTR)ptEntry > 0;     ptDelete ? (ptEntry = ptList->tEntries.FreeElement(ptEntry), ptEntry = (INT_PTR)ptDelete > 0 ? ptEntry : NULL, ptDelete = NULL, ptEntry) : ptEntry = ptList->tEntries.LinkNext(ptEntry))
 	{
 #line 570
 		D2FREE2(ptEntry->field_20);

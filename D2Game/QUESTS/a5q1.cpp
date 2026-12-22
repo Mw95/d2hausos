@@ -169,6 +169,13 @@ void __fastcall A5Q0Talk(QUEST *pQuest, QUESTPARAM *pqParam)
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 0);
 }
 
+#line 173
+BYTE __fastcall A5Q0StatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
+{
+	*pbStatus = 0;
+	return FALSE;
+}
+
 #line 179
 BYTE __fastcall A5Q0Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
@@ -231,7 +238,7 @@ void __fastcall A5Q1Init(QUEST *pQuest)
 	pQuest->ptNpcTables = sgtA5Q1Npcs;
 	pQuest->bCallbacksEnabled = 1;
 	pQuest->bState = 0;
-#line 716
+#line 723
 	pQuestRecord = (A5Q1RECORD *)D2ALLOCPOOL(pQuest->ptGame->pMemPool, sizeof(A5Q1RECORD));
 	pQuest->pQuestRecord = pQuestRecord;
 	pQuest->eFilter = 35;
@@ -410,6 +417,13 @@ void __fastcall A5Q1Talk(QUEST *pQuest, QUESTPARAM *pqParam)
 	QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, nTable);
 }
 
+#line 249
+void __fastcall A1Q2PlayerLeft(QUEST *pQuest, QUESTPARAM *pqParam)
+{
+	QuestsPlayersRemove(&pQuest->tPlayers, pqParam->hPlayer->dwId);
+}
+
+#line 336
 void __fastcall A5Q1UnitKilled(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	GAMEROOM *hRoom;
@@ -599,7 +613,10 @@ void __fastcall A5Q1PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam)
 	{
 		pQuest->bStatus = 1;
 		pQuest->bState = 2;
+		return;
 	}
+	if (PlrIntroTestMet(pqParam->hPlayer, pqParam->ptGame, 513) && !pQuest->bState && pQuest->bActive)
+		pQuest->bState = 1;
 }
 
 void __fastcall A5Q1SetDone(GAME *ptGame, UNIT *hUnit)
@@ -613,7 +630,7 @@ void __fastcall A5Q1SetDone(GAME *ptGame, UNIT *hUnit)
 	if (D2CommonStepTestGridBit(pRecord, 35, 15))
 		return;
 	pQuestInfo = QuestsFind(ptGame, 31);
-#line 743
+#line 750
 	D2ASSERT(pQuestInfo != NULL);
 }
 

@@ -282,6 +282,7 @@ BOOL __fastcall SkillsMeteor(GAME *ptGame, UNIT *hUnit, int nLevel)
 	if (!SkillsTargetSpotIsFree(ptGame, hUnit, MISSILE_METEORCENTER))
 		return FALSE;
 	SkillsCreateMissileAt(ptGame, hUnit, nLevel, MISSILE_METEORCENTER, 0, 0);
+	hUnit->dwFlags0 |= 64;
 	return TRUE;
 }
 
@@ -430,6 +431,7 @@ BOOL __fastcall SkillsHydra(GAME *ptGame, UNIT *hUnit, int nLevel)
 	int anOffsetX[3];
 	int anOffsetY[3];
 	UNIT *hPet;
+	UNIT *hOwner;
 	DWORD hRoom;
 	DWORD hSkill;
 	int nMastery;
@@ -459,6 +461,12 @@ BOOL __fastcall SkillsHydra(GAME *ptGame, UNIT *hUnit, int nLevel)
 	if (D2CommonDungeonRoomIsTown(hRoom))
 		return FALSE;
 	nEnd = D2CommonSkillsCalcParamOneByLevel(SKILL_HYDRA, nLevel) + ptGame->nFrame;
+	if (hUnit->eType == UNIT_MONSTER && D2CommonMonsterGetHirelingKind(hUnit))
+	{
+		hOwner = AiGetOwner(hUnit);
+		if (hOwner)
+			hUnit = hOwner;
+	}
 	for (i = 0; i < (int)(sizeof(SKILLSUMMON) / sizeof(DWORD)); i++)
 		((DWORD *)&tSummon)[i] = 0;
 	tSummon.dwFlags |= 1;
@@ -475,9 +483,11 @@ BOOL __fastcall SkillsHydra(GAME *ptGame, UNIT *hUnit, int nLevel)
 		hPet = SkillsSummon(ptGame, &tSummon);
 		if (hPet)
 		{
-			if (D2CommonStatsGetState(hUnit, STATE_FIREMASTERY))
+			SkillsSetLevel(hPet, SKILL_HYDRA, nLevel, 1);
+			hSkill = D2CommonUnitGetSkillThirdCached(hUnit);
+			if (hSkill && D2CommonSkillsGetNodeType(hSkill) == SKILL_HYDRA && D2CommonStatsGetState(hUnit, STATE_FIREMASTERY))
 			{
-				hSkill = D2CommonSkillsFindByKey(hUnit, SKILL_FIRE_MASTERY, -1);
+				hSkill = D2CommonSkillsFindByKeyAnyItem(hUnit, SKILL_FIRE_MASTERY);
 				if (hSkill)
 				{
 					nMastery = (int)D2CommonSkillsCalcNodeLevel(hUnit, hSkill, 1);
@@ -507,6 +517,7 @@ BOOL __fastcall SkillsFrozenOrb(GAME *ptGame, UNIT *hUnit, int nLevel)
 BOOL __fastcall SkillsSorNova(GAME *ptGame, UNIT *hUnit, int nLevel)
 {
 	SkillsNova(ptGame, hUnit, hUnit, MISSILE_NOVA, nLevel, D2CommonMissileTblsGetVel(MISSILE_NOVA));
+	hUnit->dwFlags0 |= 64;
 	return TRUE;
 }
 
@@ -554,7 +565,7 @@ BOOL __fastcall SkillsChargedBolt(GAME *ptGame, UNIT *hUnit, int nLevel)
 		tCreateMissile.dwModifyArg = (DWORD)i;
 		if (SkillsGetTargetSpot(ptGame, hUnit, &tCreateMissile.nDX, &tCreateMissile.nDY))
 		{
-#line 770
+#line 789
 			D2ASSERT(tCreateMissile.nDX && tCreateMissile.nDY);
 			MissilesCreate(ptGame, &tCreateMissile);
 		}
@@ -727,7 +738,7 @@ BOOL __fastcall SkillsStaticField(GAME *ptGame, UNIT *hUnit, int nLevel)
 	nX = (int)D2CommonUnitGetX(hUnit);
 	nY = (int)D2CommonUnitGetY(hUnit);
 	ptSkill = (SKILLSTXT *)D2CommonDataTblsGetSkill(SKILL_STATIC_FIELD);
-#line 1010
+#line 1029
 	D2ASSERT(ptSkill);
 	nRange = D2CommonSkillsCalcParamOneByLevel(SKILL_STATIC_FIELD, nLevel);
 	nPercent = ptSkill->Param[3];
@@ -834,7 +845,16 @@ BOOL __fastcall SkillsTelekinesis(GAME *ptGame, UNIT *hUnit, int nLevel)
 		}
 		break;
 	case UNIT_ITEM:
-		ITEMSModePickupToInventory(ptGame, hUnit, hTarget->dwId, &nResult);
+		if (D2CommonITEMSIsA(hTarget, 22) || D2CommonITEMSIsA(hTarget, 4) || D2CommonITEMSIsA(hTarget, 38) || D2CommonITEMSIsA(hTarget, 56) || D2CommonITEMSIsA(hTarget, 9) || D2CommonITEMSIsA(hTarget, 41))
+		{
+			ITEMSModePickupToInventory(ptGame, hUnit, hTarget->dwId, &nResult);
+			return TRUE;
+		}
+		D2CommonDungeonRoomAddNode(D2CommonUnitGetPathRoom(hTarget), hTarget->eType, hTarget->dwId);
+		D2CommonITEMSDataSetPage(hTarget, 255);
+		hTarget->dwFlags0 |= 4096;
+		D2CommonUnitSetMode(hTarget, 3);
+		SUnitSetEvent(hUnit, 18, hUnit);
 		return TRUE;
 	case UNIT_OBJECT:
 		ObjectModeOperate(ptGame, hUnit, (WORD)hTarget->eType, hTarget->dwId);
@@ -868,9 +888,11 @@ void __fastcall SkillsEnergyShieldAbsorb(UNIT *hAttacker, UNIT *hUnit, DAMAGE *p
 	if (!nFactor)
 		nFactor = 4;
 	nDamage = min(nDamage, nMana * 4 / nFactor);
+	if (nDamage > 0 && ptDamage->nTotalDamage && ptDamage->nAbsorbLife)
+		ptDamage->nAbsorbLife = (ptDamage->nTotalDamage - nDamage) * 100 / ptDamage->nTotalDamage * ptDamage->nAbsorbLife / 100;
 	ptDamage->nTotalDamage -= nDamage;
 	nMana += nFactor * nDamage / -4;
-#line 1240
+#line 1286
 	D2ASSERT(nMana >= 0);
 	D2CommonStatsUnitSetValue(hUnit, 8, nMana);
 	if (hAttacker && hUnit && nDamage)
@@ -955,14 +977,14 @@ static SKILLCHART sgptSkillChart[NUM_SORCERESS_SKILLS] =
 
 BOOL __fastcall SkillsSorStart(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nLevel)
 {
-#line 1397
+#line 1443
 	D2ASSERT(nSkillId >= SKILL_SORCERESS_START);
-#line 1398
+#line 1444
 	D2ASSERT(nSkillId - SKILL_SORCERESS_START < NUM_SORCERESS_SKILLS);
 	if (!SkillsHasMana(hUnit))
 		return FALSE;
 	if (sgptSkillChart[nSkillId - SKILL_SORCERESS_START].pfnStart) {
-#line 1405
+#line 1451
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptSkillChart[nSkillId - SKILL_SORCERESS_START].pfnStart), "sgptSkillChart[ nSkillId - SKILL_SORCERESS_START ].pfnStart");
 		if (sgptSkillChart[nSkillId - SKILL_SORCERESS_START].pfnStart(ptGame, hUnit, nLevel))
 			SkillsUseMana(ptGame, hUnit);
@@ -972,7 +994,7 @@ BOOL __fastcall SkillsSorStart(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nL
 	return TRUE;
 
 }
-#line 1412
+#line 1458
 
 BOOL __fastcall SkillsSorUse(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel)
 {
@@ -980,13 +1002,13 @@ BOOL __fastcall SkillsSorUse(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel
 	int nSorSkillId;
 
 	nSorSkillId = nSkillId - SKILL_SORCERESS_START;
-#line 1425
+#line 1471
 	D2ASSERT(nSorSkillId >= 0);
-#line 1426
+#line 1472
 	D2ASSERT(nSorSkillId < NUM_SORCERESS_SKILLS);
 	if (sgptSkillChart[nSorSkillId].pfnUse)
 	{
-#line 1430
+#line 1476
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptSkillChart[nSorSkillId].pfnUse), "sgptSkillChart[nSorSkillId].pfnUse");
 		if (sgptSkillChart[nSorSkillId].pfnUse(ptGame, hUnit, nLevel))
 		{

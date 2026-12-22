@@ -106,7 +106,7 @@ void __fastcall WpShutdown(void)
 	}
 }
 
-typedef int WpDrawPad01; typedef int WpDrawPad02; typedef int WpDrawPad03; typedef int WpDrawPad04; typedef int WpDrawPad05; typedef int WpDrawPad06; typedef int WpDrawPad07; typedef int WpDrawPad08; typedef int WpDrawPad09; typedef int WpDrawPad10; typedef int WpDrawPad11; typedef int WpDrawPad12; typedef int WpDrawPad13; typedef int WpDrawPad14; typedef int WpDrawPad15; typedef int WpDrawPad16; typedef int WpDrawPad17; typedef int WpDrawPad18; typedef int WpDrawPad19;
+typedef int WpDrawPad00; typedef int WpDrawPad01; typedef int WpDrawPad02; typedef int WpDrawPad03; typedef int WpDrawPad04; typedef int WpDrawPad05; typedef int WpDrawPad06; typedef int WpDrawPad07; typedef int WpDrawPad08; typedef int WpDrawPad09; typedef int WpDrawPad10; typedef int WpDrawPad11; typedef int WpDrawPad12; typedef int WpDrawPad13; typedef int WpDrawPad14; typedef int WpDrawPad15; typedef int WpDrawPad16; typedef int WpDrawPad17; typedef int WpDrawPad18; typedef int WpDrawPad19; typedef int WpDrawPad20; typedef int WpDrawPad21; typedef int WpDrawPad22; typedef int WpDrawPad23; typedef int WpDrawPad24; typedef int WpDrawPad25; typedef int WpDrawPad26; typedef int WpDrawPad27; typedef int WpDrawPad28; typedef int WpDrawPad29; typedef int WpDrawPad30; typedef int WpDrawPad31; typedef int WpDrawPad32; typedef int WpDrawPad33; typedef int WpDrawPad34; typedef int WpDrawPad35; typedef int WpDrawPad36; typedef int WpDrawPad37; typedef int WpDrawPad38;
 void __fastcall WpDraw(void)
 {
 	D2CELCONTEXT tCelContext;
@@ -158,11 +158,11 @@ void __fastcall WpDraw(void)
 	tCelContext.dwFrame = 0;
 	D2gfxScaleDrawCel(&tCelContext, gnUiPanelX, gnScreenHeight + gnUiPanelY - 224, -1, 5, 0);
 	tCelContext.dwFrame = 1;
-	D2gfxScaleDrawCel(&tCelContext, gnUiPanelX + 256, gnUiPanelY + gnScreenHeight - 224, -1, 5, 0);
+	D2gfxScaleDrawCel(&tCelContext, gnUiPanelX + 256, gnScreenHeight + gnUiPanelY - 224, -1, 5, 0);
 	tCelContext.dwFrame = 2;
-	D2gfxScaleDrawCel(&tCelContext, gnUiPanelX, gnUiPanelY + gnScreenHeight - 48, -1, 5, 0);
+	D2gfxScaleDrawCel(&tCelContext, gnUiPanelX, gnScreenHeight + gnUiPanelY - 48, -1, 5, 0);
 	tCelContext.dwFrame = 3;
-	D2gfxScaleDrawCel(&tCelContext, gnUiPanelX + 256, gnUiPanelY + gnScreenHeight - 48, -1, 5, 0);
+	D2gfxScaleDrawCel(&tCelContext, gnUiPanelX + 256, gnScreenHeight + gnUiPanelY - 48, -1, 5, 0);
 	nCursorX = (int)CursorGetX();
 	nCursorY = (int)CursorGetY();
 	nCursorX -= gnUiPanelX;

@@ -167,7 +167,7 @@ void __fastcall PlayerListSendState(UNIT *hPlayer  , UNIT *hUnit)
 		return;
 #line 265
 	D2ASSERT(ptList);
-	SCmdSendRosterState(SUnitGetClient(hPlayer), hUnit->dwId, (BYTE)ptList->dwState);
+	SCmdSendRosterState(SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__), hUnit->dwId, (BYTE)ptList->dwState);
 }
 
 void __fastcall PlayerListSendFlags(GAME *ptGame  , UNIT *hPlayer , UNIT *hUnit)
@@ -212,8 +212,10 @@ void __fastcall PlayerListRefresh(GAME *ptGame  , UNIT *hPlayer )
 {
 	PLAYERLIST *ptList;
 	UNIT *hUnit;
+	PLRINFO *ptInfo;
 
-	for (ptList = ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->ptPlayerList; ptList; ptList = ptList->pNext)
+	ptInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer);
+	for (ptList = ptInfo->ptPlayerList; ptList; ptList = ptList->pNext)
 	{
 		if (ptList->dwState != 2)
 			continue;

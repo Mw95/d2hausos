@@ -165,9 +165,9 @@ BOOL __stdcall sFastestConnect(char *pszServers)
 			BnConnectDebugPrint("  Failed send.");
 			return FALSE;
 		}
-		BnConnectClearMessage(29);
-		BnMessQueueSendRegistration();
-		if (!BnConnectWaitMessage(29))
+		BnConnectClearMessage(80);
+		BnAuthSendInfo();
+		if (!BnConnectWaitMessage(80))
 		{
 			if (BnConnectIsLost())
 			{
@@ -178,27 +178,22 @@ BOOL __stdcall sFastestConnect(char *pszServers)
 		}
 		if (BnConnectIsCancelled())
 		{
-			BnMessQueueForceReason(7);
+			BnMessQueueForceReason(11);
 			return TRUE; }
-		BnSendLocaleAndTime();
 		BnConnectSetStage(4);
 		BnclientLogPrintf("Checking for the latest version");
-		BnSendVersion();
+		BnDownloadClearPatchList(102);
+		BnConnectClearMessage(81);
+		if (!BnAuthSendCheck())
+			return FALSE;
+		if (!BnConnectWaitMessage(81))
+			return FALSE;
 		BnMessQueuePeekReason(&tVersionReason);
-		if (tVersionReason.dwReason)
-			return TRUE;
-		if (!BnConnectGetResult(7))
-			return TRUE;
-		BnConnectSetStage(5);
-		BnclientLogPrintf("Verifying CD key");
-		if (!BnMessQueueSendCDKey())
-			return FALSE;
-		if (!BnConnectWaitMessage(66))
-			return FALSE;
-		if (!BnConnectGetResult(66))
-			return FALSE;
-		BnConnectRequestServerIni();
-		BnclientLogPrintf("Connected to Battle.net");
+		if (!tVersionReason.dwReason && BnConnectGetResult(81))
+		{
+			BnConnectRequestServerIni();
+			BnclientLogPrintf("Connected to Battle.net");
+		}
 		return TRUE; }
 	return TRUE;
 }
@@ -264,7 +259,7 @@ DWORD WINAPI GetServersList(LPVOID pArg)
 	for (swapA = 0; swapA < nLast; swapA++)
 	{
 		swapB = rand() * (nLast - swapA) / 32768 + swapA;
-#line 444
+#line 442
 		D2ASSERT(swapA <= swapB);
 		BnConnectDebugPrint("%d <-> %d SWAP", swapA, swapB);
 		dwSwap = *(u_long *)ppszAddress[swapA];
@@ -340,7 +335,7 @@ DWORD __cdecl BattleConnectFastest(void)
 	if (!sgszServers[0])
 	{
 		InterlockedDecrement(&sglConnectThreads);
-		BnMessQueueForceReason(8);
+		BnMessQueueForceReason(12);
 		BnConnectDebugPrint("   failed to get server list");
 		BnclientLogControl(2, -4);
 		return 0;
@@ -349,7 +344,7 @@ DWORD __cdecl BattleConnectFastest(void)
 	sFastestConnect(sgszServers);
 	BnclientLogControl(2, -4);
 	if (!sgptConnection && !sgfAbort)
-		BnMessQueueForceReason(8);
+		BnMessQueueForceReason(12);
 	InterlockedDecrement(&sglConnectThreads);
 	return 1;
 }
@@ -369,6 +364,7 @@ HANDLE __fastcall BnConnectConnect(void)
 	BnSendFreeGameList();
 	CacheClose();
 	BnMessQueueDrain();
+	BnAuthRelease();
 	sgfAbort = TRUE;
 	while (sglPumps)
 		Sleep(10);
@@ -398,57 +394,103 @@ HANDLE __fastcall BnConnectConnect(void)
 	BnConnectSetStage(0);
 	CacheOpen();
 	BnConnectReset();
+	BnAuthInit();
 	return CreateThread(NULL, 0, (LPTHREAD_START_ROUTINE)BattleConnectFastest, NULL, 0, &dwThreadId);
 }
 
 void __fastcall BnConnectGetStage(int *pState)
 {
-#line 649
+#line 648
 	D2ASSERT(pState != NULL);
 	*pState = sgnStage;
 }
 
 BOOL __fastcall BnConnectLogin(const char *pszFirst, const char *pszSecond)
 {
-	BnConnectClearMessage(58);
-	BnSendLogin(pszFirst, pszSecond);
-	return TRUE;
+	switch (BnMessQueueGetLogonType())
+	{
+	case 0:
+		BnConnectClearMessage(58);
+		BnSendLogin(pszFirst, pszSecond);
+		return TRUE;
+	case 1:
+		BnConnectClearMessage(84);
+		return BnAuthLogon(pszFirst, pszSecond);
+	}
+	return FALSE;
 }
 
 BOOL __fastcall BnConnectLoginResult(void)
 {
 	if (BnConnectIsCancelled())
 	{
-		BnMessQueueSetReason(14);
+		BnMessQueueSetReason(18);
 		return FALSE;
 	}
-	return BnConnectIsHandled(58);
+	switch (BnMessQueueGetLogonType())
+	{
+	case 0:
+		return BnConnectIsHandled(58);
+	case 1:
+		return BnConnectIsHandled(84);
+	}
+	return FALSE;
 }
 
 BOOL __fastcall BnConnectCreateAccount(const char *pszFirst, const char *pszSecond)
 {
-	BnConnectClearMessage(61);
-	BnSendCreateAccount(pszFirst, pszSecond);
-	return TRUE;
+	switch (BnMessQueueGetLogonType())
+	{
+	case 0:
+		BnConnectClearMessage(61);
+		BnSendCreateAccount(pszFirst, pszSecond);
+		return TRUE;
+	case 1:
+		BnConnectClearMessage(82);
+		return BnAuthCreate(pszFirst, pszSecond);
+	}
+	return FALSE;
 }
 
 BOOL __fastcall BnConnectCreateAccountResult(DWORD *pdwResult)
 {
 	*pdwResult = BnConnectGetCreateAccountResult();
-	return BnConnectIsHandled(61);
+	switch (BnMessQueueGetLogonType())
+	{
+	case 0:
+		return BnConnectIsHandled(61);
+	case 1:
+		return BnConnectIsHandled(82);
+	}
+	return FALSE;
 }
 
 BOOL __fastcall BnConnectChangePassword(const char *pszAccount, const char *pszOldPassword, const char *pszNewPassword)
 {
-	BnConnectClearMessage(49);
-	BnSendChangePassword(pszAccount, pszOldPassword, pszNewPassword);
-	return TRUE;
+	switch (BnMessQueueGetLogonType())
+	{
+	case 0:
+		BnConnectClearMessage(49);
+		BnSendChangePassword(pszAccount, pszOldPassword, pszNewPassword);
+		return TRUE;
+	case 1:
+		BnConnectClearMessage(86);
+		return BnAuthChange(pszAccount, pszOldPassword, pszNewPassword);
+	}
+	return FALSE;
 }
 
 BOOL __fastcall BnConnectChangePasswordResult(DWORD *pdwResult)
 {
 	*pdwResult = BnConnectGetChangePasswordResult();
-	return BnConnectIsHandled(49);
+	switch (BnMessQueueGetLogonType())
+	{
+	case 0:
+		return BnConnectIsHandled(49);
+	case 1:
+		return BnConnectIsHandled(86);
+	}
+	return FALSE;
 }
 
 BOOL __fastcall BnConnectEnterChat(const char *pszFirst, const char *pszSecond, DWORD dwThird, const char *pszFourth, BOOL fClassic)
@@ -459,7 +501,7 @@ BOOL __fastcall BnConnectEnterChat(const char *pszFirst, const char *pszSecond, 
 	BnConnectWaitMessage(10);
 	if (BnConnectIsCancelled())
 	{
-		BnMessQueueSetReason(10);
+		BnMessQueueSetReason(14);
 		return TRUE;
 	}
 	BnMessQueueForceReason(0);
@@ -480,6 +522,7 @@ BOOL __fastcall BnConnectDisconnect(void)
 	BnSendFreeGameList();
 	CacheClose();
 	BnMessQueueDrain();
+	BnAuthRelease();
 	sgfAbort = TRUE;
 	while (sglPumps)
 		Sleep(10);

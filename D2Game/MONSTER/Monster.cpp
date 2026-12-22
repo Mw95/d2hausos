@@ -54,18 +54,26 @@ void __fastcall MonsterRegionRefSetLevel(MONSTERREGIONREF *ptRef, DWORD dwLevelI
 	ptRef->dwLevelId = dwLevelId;
 }
 
-DWORD __fastcall MonsterRegionRefGetLevel(void *ptRef)
-{
-	return ((MONSTERREGIONREF *)ptRef)->dwLevelId;
-}
-
-#line 1327
+#line 1349
 BOOL __fastcall AiRecordTestFlags(AIRECORDHEAD *ptRecord, WORD wMask)
 {
 	if ((WORD)(ptRecord->wFlags & wMask))
 		return TRUE;
 	return FALSE;
 }
+
+#line 1322
+void __fastcall AiRecordSetFlags(AIRECORDHEAD *ptRecord, WORD wMask, BOOL bSet)
+{
+	if (bSet)
+		ptRecord->wFlags |= wMask;
+	else
+		ptRecord->wFlags &= ~wMask;
+}
+
+#line 1356
+extern "C" void __stdcall D2CommonOrdinal11246(DWORD, DWORD, BYTE);
+#define D2CommonMonsterApplyDifficulty(hUnit, fExpansion, bDifficulty) D2CommonOrdinal11246((DWORD)(hUnit), (DWORD)(fExpansion), (BYTE)(bDifficulty))
 
 #line 59
 static void MonsterSetupStats(GAME *ptGame, GAMEROOM *hRoom, MONPOPSLOT *ptSlot, UNIT *hUnit)
@@ -99,6 +107,8 @@ static void MonsterSetupStats(GAME *ptGame, GAMEROOM *hRoom, MONPOPSLOT *ptSlot,
 	nDifficulty = ptGame->bDifficultyLevel;
 #line 142
 	D2ASSERT(ptGame->bDifficultyLevel < NUM_DIFFICULTY_LEVELS);
+	if (D2CommonMonsterGetHirelingKind(hUnit))
+		nDifficulty = 0;
 	D2CommonStatsUnitAllocStats(hUnit, 0);
 	D2CommonStatsUnitSetValue(hUnit, 12, ptStats->Level[nDifficulty]);
 	D2CommonStatsUnitSetValue(hUnit, 31, ptStats->AC[nDifficulty]);
@@ -121,7 +131,12 @@ static void MonsterSetupStats(GAME *ptGame, GAMEROOM *hRoom, MONPOPSLOT *ptSlot,
 	else
 		nRoll = 0;
 	nLife = nMin + nRoll;
-	nLife += tScale.nLifePlayers * nLife / 100;
+	if (nLife > 100000)
+		nLife += nLife / 100 * tScale.nLifePlayers;
+	else
+		nLife += tScale.nLifePlayers * nLife / 100;
+	if (nLife < 0)
+		nLife = 2147483647;
 	D2CommonStatsUnitSetValue(hUnit, 7, nLife);
 	D2CommonStatsUnitSetValue(hUnit, 6, nLife);
 	nRegen = ptStats->nDamageRegen * nLife >> 12;
@@ -130,6 +145,7 @@ static void MonsterSetupStats(GAME *ptGame, GAMEROOM *hRoom, MONPOPSLOT *ptSlot,
 	D2CommonStatsUnitSetValue(hUnit, 74, nRegen);
 	hList = (void *)D2CommonStatsAllocList(ptGame->pMemPool, 1, 0, 1, hUnit->dwId);
 	D2CommonStatsUnitLinkList(hUnit, hList);
+	D2CommonMonsterApplyDifficulty(hUnit, ptGame->fExpansion, ptGame->bDifficultyLevel);
 	if (ptStats->bInteract)
 		hUnit->ptInventory = SUnitProxyGetInventory(ptGame, eClass);
 	switch (eClass) { case 291: case 357: case 417: case 418:
@@ -272,9 +288,9 @@ struct MONSTERTWEAK
 	int			nLife;
 	int			nExp;
 };
-static const struct MONSTERTWEAK sgatMonsterTweaks[8] =
+static const struct MONSTERTWEAK sgatMonsterTweaks[9] =
 {
-	{ 0, 0 }, { 100, 75 }, { 200, 150 }, { 275, 225 }, { 350, 275 }, { 425, 300 }, { 475, 325 }, { 525, 350 },
+	{ 0, 0 }, { 0, 0 }, { 100, 75 }, { 200, 150 }, { 275, 225 }, { 350, 275 }, { 425, 300 }, { 475, 325 }, { 525, 350 },
 };
 extern const int snDifficultyTweaks = sizeof(sgatMonsterTweaks) / sizeof(sgatMonsterTweaks[0]);
 
@@ -287,13 +303,21 @@ void __fastcall MonsterGetScale(MONSTERSCALE *ptScale, GAME *ptGame, DWORD dwUnu
 	nPlayersInGame = PlayerCountAlive(ptGame);
 	if (!nPlayersInGame)
 		nPlayersInGame = 1;
-#line 440
-	D2ASSERT(nPlayersInGame > 0 && nPlayersInGame <= snDifficultyTweaks);
-	ptScale->nLifePlayers = sgatMonsterTweaks[nPlayersInGame - 1].nLife;
-	ptScale->nExpPlayers = sgatMonsterTweaks[nPlayersInGame - 1].nExp;
+	if (nPlayersInGame < 1)
+		nPlayersInGame = 1;
+	if (nPlayersInGame < snDifficultyTweaks)
+	{
+		ptScale->nLifePlayers = sgatMonsterTweaks[nPlayersInGame].nLife;
+		ptScale->nExpPlayers = sgatMonsterTweaks[nPlayersInGame].nExp;
+	}
+	else
+	{
+		ptScale->nLifePlayers = sgatMonsterTweaks[snDifficultyTweaks - 1].nLife + (nPlayersInGame - snDifficultyTweaks) * 50;
+		ptScale->nExpPlayers = sgatMonsterTweaks[snDifficultyTweaks - 1].nExp + (nPlayersInGame - snDifficultyTweaks) * 5;
+	}
 	ptScale->nSkillBonus =
 		((MONDIFFICULTYTXT *)D2CommonDataTblsGetDifficultyLevel(ptGame->bDifficultyLevel))->MonsterSkillBonus;
-#line 447
+#line 469
 	D2ASSERT(ptGame->bDifficultyLevel < NUM_DIFFICULTY_LEVELS);
 	ptScale->nDifficulty = ptGame->bDifficultyLevel;
 }
@@ -311,9 +335,9 @@ void __fastcall MonsterInitComponents(MONPOPSLOT *ptSlot, UNIT *hUnit)
 	DWORD dwK;
 	int i;
 
-#line 463
+#line 485
 	D2ASSERT(hUnit);
-#line 464
+#line 486
 	D2ASSERT(UnitGetType (hUnit) == UNIT_MONSTER);
 	pbVariation = ptSlot->abVariations;
 	ptSeed = &hUnit->tSeed;
@@ -369,7 +393,7 @@ void __fastcall MonsterChangeClass(GAME *ptGame, UNIT *hUnit, DWORD dwClassId, D
 	GAMEROOM *hRoom;
 	DWORD dwUnitId;
 
-#line 531
+#line 553
 	D2ASSERT(hUnit);
 	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(hUnit);
 	dwUnitId = hUnit->dwId;
@@ -397,7 +421,7 @@ void __fastcall MonsterAddInitItem(GAME *ptGame, UNIT *hMonster, const void *ptI
 		int nResult;
 
 		fRet = ITEMSModeEquipCursorItem(ptGame, hMonster, hItem->dwId, D2CommonITEMSGetCategory(hItem), TRUE, &nResult);
-#line 599
+#line 621
 		D2ASSERT(fRet);
 		D2CommonStatsUnitSetValue(hItem, 72, D2CommonStatsUnitCalcMaxDurability(hItem));
 	}

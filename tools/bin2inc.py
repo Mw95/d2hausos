@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""bin2inc.py IN.bin TYPE OUT.inc : write a table extracted by tools/prop/extract.py as a C initializer list
+"""bin2inc.py IN.bin TYPE OUT.inc : write a data table from the assets as a C initializer list
 (the values only, comma-separated, 16 per line) for `#include` inside the array's braces.
 TYPE: i8 (signed char), u8 (BYTE), u32 (DWORD)."""
 import struct, sys

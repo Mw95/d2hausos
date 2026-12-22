@@ -1,5 +1,5 @@
 #define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Client\\UI\\ui.cpp"
-
+typedef int UiPad01; typedef int UiPad02; typedef int UiPad03; typedef int UiPad04; typedef int UiPad05; typedef int UiPad06; typedef int UiPad07; typedef int UiPad08; typedef int UiPad09; typedef int UiPad10; typedef int UiPad11; typedef int UiPad12; typedef int UiPad13; typedef int UiPad14; typedef int UiPad15; typedef int UiPad16; typedef int UiPad17; typedef int UiPad18; typedef int UiPad19; typedef int UiPad20; typedef int UiPad21; typedef int UiPad22; typedef int UiPad23; typedef int UiPad24; typedef int UiPad25; typedef int UiPad26; typedef int UiPad27; typedef int UiPad28; typedef int UiPad29; typedef int UiPad30; typedef int UiPad31; typedef int UiPad32; typedef int UiPad33; typedef int UiPad34; typedef int UiPad35; typedef int UiPad36; typedef int UiPad37; typedef int UiPad38; typedef int UiPad39; typedef int UiPad40; typedef int UiPad41; typedef int UiPad42; typedef int UiPad43; typedef int UiPad44; typedef int UiPad45; typedef int UiPad46; typedef int UiPad47; typedef int UiPad48; typedef int UiPad49; typedef int UiPad50; typedef int UiPad51;
 #include "D2Client.h"
 #define VK_OEM_3 192
 #define WM_MOUSEWHEEL 522
@@ -372,8 +372,8 @@ static const CLIENTMSGHANDLER sgatUiHandlers1010be18[2] =
 
 static CLIENTMSGHANDLER sgatUiHandlers1010be30[13] =
 {
-	{ 0, WM_RBUTTONDOWN, UITextOnRButtonUp },
-	{ 0, WM_RBUTTONUP, UITextOnRButtonUp },
+	{ 0, WM_RBUTTONDOWN, UIInvTradeOnRButton },
+	{ 0, WM_RBUTTONUP, UIInvTradeOnRButton },
 	{ 0, WM_LBUTTONDOWN, UIInvTradeOnLButtonDown },
 	{ 0, WM_LBUTTONUP, UIInvTradeOnLButtonUp },
 	{ 0, WM_MOUSEMOVE, UIInvTradeOnMouseMove },
@@ -758,7 +758,7 @@ WORD * __fastcall UIPrependColorCode(WORD *pszSrc, int nValue)
 
 	if (!*pszSrc)
 		return pszSrc;
-	Unicode wszText[512] = {0};
+	Unicode wszText[1024] = {0};
 	D2LangUnicodestrcpy(wszText, (const WORD *)D2LangStrGetStringByIndex(3994));
 	Unicode wszNumber[3];
 	wsprintfA(szNumber, "%d", nValue);
@@ -922,7 +922,7 @@ void __fastcall UINothing(void)
 {
 }
 
-#line 1050
+#line 1054
 void __fastcall UIDrawOrFormatItemName(UNIT *ptItem, WORD *pwszOut, int nSize)
 {
 	char szNumber[12];
@@ -955,9 +955,9 @@ void __fastcall UIDrawOrFormatItemName(UNIT *ptItem, WORD *pwszOut, int nSize)
 		dwColor = 4;
 		break;
 	default:
-#line 1430
+#line 1434
 		if (D2CommonITEMSDataTestFlags(ptItem, 2048) ||
-#line 1435
+#line 1439
 			D2CommonITEMSDataTestFlags(ptItem, 4194304))
 			dwColor = 5;
 		break;
@@ -982,7 +982,7 @@ void __fastcall UIDrawOrFormatItemName(UNIT *ptItem, WORD *pwszOut, int nSize)
 			return;
 		}
 		UIPrependColorCode((WORD *)szString, dwColor);
-#line 1468
+#line 1472
 		D2ASSERT(Unicode::strlen(szString) < nSize);
 		D2LangUnicodestrcpy(pwszOut, szString);
 		return;
@@ -995,7 +995,7 @@ void __fastcall UIDrawOrFormatItemName(UNIT *ptItem, WORD *pwszOut, int nSize)
 		return;
 	}
 	UIPrependColorCode((WORD *)szItemName, dwColor);
-#line 1479
+#line 1483
 	D2ASSERT(Unicode::strlen(szItemName) < nSize);
 	D2LangUnicodestrcpy(pwszOut, szItemName);
 }
@@ -1331,10 +1331,11 @@ struct UIIMMUNITY
 {
 	int nStat;
 	WORD wString;
+	int nColor;
 };
 #pragma pack(pop)
 
-static const UIIMMUNITY sgatUiImmunities[6] = { { 36, 10085 }, { 37, 10086 }, { 39, 10081 }, { 41, 10083 }, { 43, 10082 }, { 45, 10084 } };
+static const UIIMMUNITY sgatUiImmunities[6] = { { 36, 10085, 4 }, { 37, 10086, 8 }, { 39, 10081, 1 }, { 41, 10083, 9 }, { 43, 10082, 3 }, { 45, 10084, 2 } };
 extern const int scnUiImmunities = 6;
 static const BOOL sgafUiAutoClose[NUM_UI] = { 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1 };
 extern void UISetMonNameText(const WORD *pwszText, DWORD dwColor);   __inline void UISetMonNameText(const WORD *pwszText, DWORD dwColor)
@@ -1362,20 +1363,24 @@ static void __fastcall UISetMonsterImmunities(UNIT *ptUnit)
 	{
 		if (D2CommonStatsUnitGetValue(ptUnit, sgatUiImmunities[i].nStat) >= 100)
 		{
+			Unicode wszName[256];
+
 			if (wszText[0].wChar)
 			{
 				Unicode::strcat(wszText, pwszComma);
 				Unicode::strcat(wszText, pwszSpace);
 			}
-			Unicode::strcat(wszText, (const WORD *)D2LangStrGetStringByIndex(sgatUiImmunities[i].wString));
+			Unicode::strcpy(wszName, (const WORD *)D2LangStrGetStringByIndex(sgatUiImmunities[i].wString));
+			UIPrependColorCode((WORD *)wszName, sgatUiImmunities[i].nColor);
+			Unicode::strcat(wszText, wszName);
 		}
 	}
 	UISetMonNameText((WORD *)wszText, 4);
 }
 
-#line 821
+#line 825
 
-#line 1859
+#line 1863
 static void __fastcall UIGetPlayerHoverName(UNIT *ptUnit, DWORD *pnPercent, DWORD *pdwColor, WORD *pwszText, int nMax)
 {
 	const char *pszName;
@@ -2316,7 +2321,7 @@ void __fastcall UIShutdownPanel(DWORD nUIId)
 
 DWORD __fastcall UIGetState(DWORD nUIId)
 {
-#line 2978
+#line 2982
 	D2ASSERT(nUIId < NUM_UI);
 	return sganUiState[nUIId];
 }
@@ -2327,7 +2332,7 @@ static inline BOOL UIStateAllowed(DWORD nUIId, DWORD nUIState)
 	DWORD dwNpc;
 	int i;
 
-#line 4869
+#line 4873
 	D2ASSERT(sgNumStateTbl == NUM_UI);
 	if (nUIState != 0 && (nUIState != UI_TOGGLE || sganUiState[nUIId]))
 		return TRUE;
@@ -2378,7 +2383,7 @@ static inline BOOL UIStateAllowed(DWORD nUIId, DWORD nUIState)
 		case 2:
 			return FALSE;
 		default:
-#line 4948
+#line 4952
 			D2ASSERT(nUIId != UI_STATE_SHARE);
 			FogErrorManagerLog(" requested %d but %d says it's an error in ui.cpp\n", nUIId, i);
 			return FALSE;
@@ -2395,9 +2400,9 @@ DWORD __fastcall UIChangeState(DWORD nUIId, DWORD nUIState, BOOL fMoveCursor)
 	int nX;
 	int nY;
 
-#line 4967
+#line 4971
 	D2ASSERT(nUIId < NUM_UI);
-#line 4968
+#line 4972
 	D2ASSERT(nUIState <= UI_TOGGLE);
 	dwOld = sganUiState[nUIId];
 	if ((!FogIsExpansion() || !GameIsExpansion()) && (nUIId == 35 || nUIId == 36 || nUIId == 37))
@@ -2565,35 +2570,35 @@ HCELFILE __fastcall UIGetFocusFile(void)
 	return sghUiFocus16;
 }
 
-#line 6468
+#line 6472
 
-#line 5135
+#line 5139
 void __fastcall UIClearOpenDelay(void)
 {
 	sgfUiOpenDelay = FALSE;
 	sgdwUiTick = 0;
 }
 
-#line 5141
+#line 5145
 void __fastcall UIEnableOpenDelay(void)
 {
 	sgfUiOpenDelay = TRUE;
 }
 
-#line 5146
+#line 5150
 void __fastcall UISetOpenDelay(void)
 {
 	if (sgfUiOpenDelay)
 		sgdwUiTick = GetTickCount() + 100;
 }
 
-#line 6468
+#line 6472
 DWORD __fastcall UIGetLoadingAct(void)
 {
 	return sgdwUi10143710;
 }
 
-#line 5152
+#line 5156
 DWORD __fastcall UISendMouseMove(void)
 {
 	DWORD dwPlace;
@@ -2605,7 +2610,7 @@ DWORD __fastcall UISendMouseMove(void)
 	return (DWORD)SendMessageA(D2gfxWindowGetHandle(), WM_MOUSEMOVE, 0, dwPlace);
 }
 
-#line 5243
+#line 5247
 void __fastcall UIInitPanelFiles(void)
 {
 	UIPartyLoadCels();
@@ -2623,7 +2628,7 @@ void __fastcall UIInitPanelFiles(void)
 }
 
 void __fastcall PartyResetColors(void);
-#line 6213
+#line 6217
 void __stdcall UIAnswerMessage(_PARAMS *ptMsg)
 {
 	ptMsg->dwHandled = 1;
@@ -2631,7 +2636,7 @@ void __stdcall UIAnswerMessage(_PARAMS *ptMsg)
 	StormSMsgBreakHandlerChain(ptMsg);
 }
 
-#line 5260
+#line 5264
 void __fastcall UIShutdownPanelFiles(void)
 {
 	UIPartyUnloadCels();
@@ -2652,7 +2657,7 @@ void __fastcall UIShutdownPanelFiles(void)
 	CursorSetHeldItem(NULL);
 }
 
-#line 5163
+#line 5167
 void __fastcall UIDrawRosterSortKey(void)
 {
 	char szNumber[12];
@@ -2678,7 +2683,7 @@ void __fastcall UIDrawRosterSortKey(void)
 	D2WinFontDrawText(wszNumber, 600, 25, 4, 0);
 }
 
-#line 5280
+#line 5284
 const WORD * __fastcall UIGetLevelName(DWORD dwLevel)
 {
 	LEVELDATAREC *ptLevel;
@@ -2706,9 +2711,9 @@ void __fastcall UISendCursorItemBack(void)
 		MsgSendCommandTwoDwords(39, ptItem->dwId, ptItem->dwId);
 }
 
-#line 6213
+#line 6217
 
-#line 5307
+#line 5311
 static void __fastcall UIDestroyNumberBox(void)
 {
 	if (sgfUi10143454)
@@ -2755,7 +2760,7 @@ static void __fastcall UIDestroyNumberBox(void)
 		UIInvCloseGoldPrompt();
 		return;
 	}
-#line 5701
+#line 5705
 	FogErrorManagerLog("not implemented dummy %s %d ", D2_THIS_FILE, __LINE__);
 }
 
@@ -2843,9 +2848,9 @@ void __fastcall UICreateNumberBox(int nKind)
 	{
 		UIDialogAddLine(sgpUi10143440, ptLine->pwszText, 24, 0, 4, 1, 0, 0);
 		ptNext = ptLine->ptNext;
-#line 6019
+#line 6023
 		D2FREE2(ptLine->pwszText);
-#line 6020
+#line 6024
 		D2FREE2(ptLine);
 		ptLine = ptNext;
 	}
@@ -2875,7 +2880,7 @@ static BOOL __fastcall UINumberBoxOnDialog(void)
 	return FALSE;
 }
 
-#line 6054
+#line 6058
 static BOOL __fastcall UINumberBoxOnSpin(void)
 {
 	DWORD dwAnswer;
@@ -2947,7 +2952,7 @@ static BOOL __fastcall UINumberBoxOnAccept(void)
 	return TRUE;
 }
 
-#line 5188
+#line 5192
 void __fastcall UIDrawRosterList(void)
 {
 	char szNumber[12];
@@ -3003,14 +3008,14 @@ void __fastcall UIDrawRosterList(void)
 	} while (ptRoster);
 }
 
-#line 6125
+#line 6129
 static BOOL __fastcall UINumberBoxOnCancel(void)
 {
 	UIDestroyNumberBox();
 	return TRUE;
 }
 
-#line 6183
+#line 6187
 void __fastcall UIDrawNumberBox(void)
 {
 	if (sgpUi10143440)
@@ -3054,7 +3059,7 @@ void * __fastcall UIReadFileWhole(const char *pszName, DWORD *pdwSize)
 	if (hFile == INVALID_HANDLE_VALUE)
 		return NULL;
 	*pdwSize = GetFileSize(hFile, NULL);
-#line 6153
+#line 6157
 	pbData = (BYTE *)D2ALLOC2(*pdwSize);
 	memset(pbData, 0, *pdwSize);
 	ReadFile(hFile, pbData, *pdwSize, &dwRead, NULL);
@@ -3062,13 +3067,13 @@ void * __fastcall UIReadFileWhole(const char *pszName, DWORD *pdwSize)
 	return pbData;
 }
 
-#line 6197
+#line 6201
 
-#line 6213
+#line 6217
 
-#line 6220
+#line 6224
 
-#line 6252
+#line 6256
 void __fastcall UISetLoadingPalette(void)
 {
 	char szPl2[MAX_PATH];
@@ -3079,9 +3084,9 @@ void __fastcall UISetLoadingPalette(void)
 	D2WinPaletteLoad(szDat, szPl2);
 }
 
-#line 6049
+#line 6053
 
-#line 6262
+#line 6266
 void __fastcall UIBeginLoadingScreen(void)
 {
 	char szName[MAX_PATH];
@@ -3099,15 +3104,15 @@ void __fastcall UIBeginLoadingScreen(void)
 	sgfUi10143438 = sgfActLeft;
 }
 
-#line 6178
+#line 6182
 
-#line 6049
+#line 6053
 static BOOL __fastcall UINumberBoxOnEdit(void)
 {
 	return FALSE;
 }
 
-#line 6279
+#line 6283
 void __fastcall UIDrawLoadingScreen(DWORD dwStep)
 {
 	D2CELCONTEXT tCelContext;
@@ -3131,7 +3136,7 @@ void __fastcall UIDrawLoadingScreen(DWORD dwStep)
 		{
 			if (!sghLoadScreenProgress)
 				UIBeginLoadingScreen();
-#line 6430
+#line 6434
 			D2ASSERT(sghLoadScreenProgress);
 			if (dwType == 6 || dwType == 8 || dwType == 7 || dwType == 9)
 			{
@@ -3165,13 +3170,13 @@ void __fastcall UIDrawLoadingScreen(DWORD dwStep)
 		sgnUi1014383c++;
 }
 
-#line 6463
+#line 6467
 void __fastcall UISetLoadingAct(DWORD dwAct)
 {
 	sgdwUi10143710 = dwAct;
 }
 
-#line 6473
+#line 6477
 void __fastcall UIEndLoadingScreen(void)
 {
 	if (sghLoadScreenProgress)
@@ -3215,13 +3220,13 @@ BOOL __fastcall UITestAnimTickDue(void)
 	return FALSE;
 }
 
-#line 6178
+#line 6182
 void __fastcall UICloseNumberBox(void)
 {
 	UIDestroyNumberBox();
 }
 
-#line 6516
+#line 6520
 BOOL __fastcall UIGetFreeScreenRect(RECT *ptRect)
 {
 	ptRect->left = 0;
@@ -3252,7 +3257,7 @@ void __fastcall UIRegisterCmdHandlers(void)
 void __fastcall UITextReopenMessageLog(void);
 void __fastcall UINPCMenuReopenAfterHireList(void);
 
-#line 6131
+#line 6135
 void __fastcall UIClearNumberBoxSlots(void)
 {
 	sgpUi10143440 = NULL;
@@ -3263,7 +3268,7 @@ void __fastcall UIClearNumberBoxSlots(void)
 	sgfUi10143454 = FALSE;
 }
 
-#line 6548
+#line 6552
 void __fastcall UIOnResolutionChange(DWORD dwMode)
 {
 	UITextReopenMessageLog();

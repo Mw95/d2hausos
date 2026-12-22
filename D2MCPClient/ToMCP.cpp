@@ -16,7 +16,11 @@ struct D2MCPMSG01
 	DWORD field_11;
 	DWORD field_15;
 	DWORD field_19;
-	BYTE field_1d[20];
+	DWORD field_1d;
+	DWORD field_21;
+	DWORD field_25;
+	DWORD field_29;
+	BYTE field_2d[20];
 	char szText[D2MCP_TEXT_MAX];
 };
 
@@ -112,11 +116,15 @@ BOOL __fastcall ToMCPSendHandshake(D2MCPCONNECT *ptConnect)
 	tMsg.field_11 = ptConnect->field_18;
 	tMsg.field_15 = ptConnect->field_1c;
 	tMsg.field_19 = ptConnect->field_20;
-	memcpy(tMsg.field_1d, ptConnect->field_24, sizeof(tMsg.field_1d));
+	tMsg.field_1d = ptConnect->field_24;
+	tMsg.field_21 = ptConnect->field_28;
+	tMsg.field_25 = ptConnect->field_2c;
+	tMsg.field_29 = ptConnect->field_30;
+	memcpy(tMsg.field_2d, ptConnect->field_34, sizeof(tMsg.field_2d));
 	dwSize = 0;
-	ToMCPAppendString(tMsg.szText, ptConnect->field_38, &dwSize, D2MCP_TEXT_MAX);
+	ToMCPAppendString(tMsg.szText, ptConnect->field_48, &dwSize, D2MCP_TEXT_MAX);
 	dwSize += offsetof(D2MCPMSG01, szText);
-#line 84
+#line 92
 	D2ASSERT(dwSize < USHRT_MAX);
 	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
 }
@@ -134,7 +142,7 @@ BOOL __fastcall ToMCPSendCreateCharacter(const char *pszName, DWORD dwClass, WOR
 	dwSize = 0;
 	ToMCPAppendString(tMsg.szText, pszName, &dwSize, D2MCP_TEXT_MAX);
 	dwSize += offsetof(D2MCPMSG02, szText);
-#line 118
+#line 126
 	D2ASSERT(dwSize < USHRT_MAX);
 	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
 }
@@ -149,7 +157,7 @@ BOOL __fastcall ToMCPSendSelectCharacter(const char *pszName)
 	dwSize = 0;
 	ToMCPAppendString(tMsg.szText, pszName, &dwSize, D2MCP_TEXT_MAX);
 	dwSize += offsetof(D2MCPMSGTEXT, szText);
-#line 146
+#line 154
 	D2ASSERT(dwSize < USHRT_MAX);
 	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
 }
@@ -173,7 +181,7 @@ BOOL __fastcall ToMCPSendCreateGame(D2MCPGAMECREATE *ptGame, WORD wToken)
 	pszTo = ToMCPAppendString(pszTo, ptGame->szPassword, &dwSize, D2MCP_TEXT_MAX);
 	ToMCPAppendString(pszTo, ptGame->szDescription, &dwSize, D2MCP_TEXT_MAX);
 	dwSize += offsetof(D2MCPMSG03, szText);
-#line 185
+#line 193
 	D2ASSERT(dwSize < USHRT_MAX);
 	gtMCP.dwGameId = 0;
 	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
@@ -193,7 +201,7 @@ BOOL __fastcall ToMCPSendJoinGame(const char *pszText1, const char *pszText2, WO
 	pszTo = ToMCPAppendString(tMsg.szText, pszText1, &dwSize, D2MCP_TEXT_MAX);
 	ToMCPAppendString(pszTo, pszText2, &dwSize, D2MCP_TEXT_MAX);
 	dwSize += offsetof(D2MCPMSGTOKEN, szText);
-#line 225
+#line 233
 	D2ASSERT(dwSize < USHRT_MAX);
 	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
 }
@@ -240,7 +248,7 @@ BOOL __fastcall ToMCPSendTextAndWordFirst(const char *pszText, WORD wToken)
 	dwSize = 0;
 	ToMCPAppendString(tMsg.szText, pszText, &dwSize, D2MCP_TEXT_MAX);
 	dwSize += offsetof(D2MCPMSGTOKEN, szText);
-#line 320
+#line 328
 	D2ASSERT(dwSize < USHRT_MAX);
 	gtMCP.wToken = wToken;
 	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
@@ -257,7 +265,7 @@ BOOL __fastcall ToMCPSendTextAndWordSecond(const char *pszText, WORD wToken)
 	dwSize = 0;
 	ToMCPAppendString(tMsg.szText, pszText, &dwSize, D2MCP_TEXT_MAX);
 	dwSize += offsetof(D2MCPMSGTOKEN, szText);
-#line 353
+#line 361
 	D2ASSERT(dwSize < USHRT_MAX);
 	gtMCP.wToken = wToken;
 	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
@@ -297,7 +305,7 @@ BOOL __fastcall ToMCPSendTwoTexts(const char *pszText1, const char *pszText2)
 	pszTo = ToMCPAppendString(tMsg.szText, pszText1, &dwSize, D2MCP_TEXT_MAX);
 	ToMCPAppendString(pszTo, pszText2, &dwSize, D2MCP_TEXT_MAX);
 	dwSize += offsetof(D2MCPMSGTEXT, szText);
-#line 442
+#line 450
 	D2ASSERT(dwSize < USHRT_MAX);
 	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
 }
@@ -312,7 +320,7 @@ BOOL __fastcall ToMCPSendText(const char *pszText)
 	dwSize = 0;
 	ToMCPAppendString(tMsg.szText, pszText, &dwSize, D2MCP_TEXT_MAX);
 	dwSize += offsetof(D2MCPMSGTEXT, szText);
-#line 470
+#line 478
 	D2ASSERT(dwSize < USHRT_MAX);
 	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
 }
@@ -395,7 +403,7 @@ BOOL __fastcall ToMCPSendTextAndDword(const char *pszText, DWORD dwValue, DWORD 
 	dwSize = 0;
 	ToMCPAppendString(tMsg.szText, pszText, &dwSize, D2MCP_TEXT_MAX);
 	dwSize += offsetof(D2MCPMSG16, szText);
-#line 628
+#line 636
 	D2ASSERT(dwSize < USHRT_MAX);
 	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
 }

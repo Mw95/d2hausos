@@ -129,6 +129,7 @@ extern "C" DWORD __fastcall D2WinOrdinal10055(DWORD);
 extern "C" DWORD __fastcall D2WinOrdinal10048(DWORD);
 extern "C" DWORD __fastcall D2WinOrdinal10049(DWORD);
 extern "C" DWORD __fastcall D2WinOrdinal10054(DWORD);
+extern "C" DWORD __fastcall D2WinOrdinal10055(DWORD);
 extern "C" DWORD __fastcall D2WinOrdinal10060(DWORD, DWORD, DWORD);
 extern "C" DWORD __fastcall D2WinOrdinal10059(DWORD, DWORD, DWORD);
 extern "C" DWORD __fastcall D2WinOrdinal10062(DWORD, DWORD, DWORD);
@@ -406,6 +407,8 @@ extern "C" void __cdecl D2WinEditBoxSelectAll(void);
 	((int)D2WinOrdinal10049((DWORD)(hChild)))
 #define D2WinTextBoxGetTop(hChild) \
 	((int)D2WinOrdinal10054((DWORD)(hChild)))
+#define D2WinTextBoxGetVisibleLines(hChild) \
+	((int)D2WinOrdinal10055((DWORD)(hChild)))
 #define D2WinTextBoxSetColumnAlign(hChild, nColumn, dwAlign) \
 	D2WinOrdinal10060((DWORD)(hChild), (DWORD)(nColumn), (DWORD)(dwAlign))
 #define D2WinTextBoxSetColumnX(hChild, nColumn, nX) \

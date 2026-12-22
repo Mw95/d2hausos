@@ -277,7 +277,7 @@ void __fastcall SkillsDruidUpdateHurricane(UNIT *ptUnit)
 	int nLevel;
 	DWORD hSound;
 
-	hSkill = D2CommonSkillsFindByKey(ptUnit, 250);
+	hSkill = D2CommonSkillsFindByKeyAnyItem(ptUnit, 250);
 	hRoom = D2CommonUnitGetPathRoom(ptUnit);
 	nLevel = (int)D2CommonSkillsCalcNodeLevel(ptUnit, hSkill, 1);
 	if (!ptUnit || !hSkill || !nLevel)
@@ -355,7 +355,7 @@ void __fastcall SkillsDruidOnArmageddonHit(UNIT *ptUnit, UNIT *ptTarget, int nLe
 {
 	DWORD hSkill;
 
-	hSkill = D2CommonSkillsFindByKey(ptUnit, 249);
+	hSkill = D2CommonSkillsFindByKeyAnyItem(ptUnit, 249);
 	if (hSkill)
 		D2CommonSkillsSetNodeScratchC(hSkill, dwSeed);
 }
@@ -373,7 +373,7 @@ void __fastcall SkillsDruidUpdateArmageddon(UNIT *ptUnit)
 	UNIT *ptMissile;
 
 	ptSeed = &ptUnit->tSeed;
-	hSkill = D2CommonSkillsFindByKey(ptUnit, 249);
+	hSkill = D2CommonSkillsFindByKeyAnyItem(ptUnit, 249);
 	hRoom = D2CommonUnitGetPathRoom(ptUnit);
 	nRadius = (int)D2CommonSkillsGetTypeParamThree(249);
 	nLevel = (int)D2CommonSkillsCalcNodeLevel(ptUnit, hSkill, 1);

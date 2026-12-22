@@ -97,7 +97,7 @@ static BOOL __fastcall SkillsAssOnBladeFuryStart(UNIT *ptUnit, int nLevel)
 {
 	DWORD hSkill;
 
-	hSkill = D2CommonSkillsFindByKey(ptUnit, 266);
+	hSkill = D2CommonSkillsFindByKeyAnyItem(ptUnit, 266);
 #line 63
 	D2ASSERT(hSkill);
 	D2CommonSkillsSetNodeScratchC(hSkill, 0);
@@ -113,7 +113,7 @@ static void __fastcall SkillsAssOnBladeFuryUse(UNIT *ptUnit, int nLevel)
 	UNIT *ptMissile;
 	int nCount;
 
-	hSkill = D2CommonSkillsFindByKey(ptUnit, 266);
+	hSkill = D2CommonSkillsFindByKeyAnyItem(ptUnit, 266);
 	ptUnit->dwFlags0 &= ~64u;
 	if (!SkillsGetAimPosition(ptUnit, &dwX, &dwY))
 		return;
@@ -172,15 +172,7 @@ static void __fastcall SkillsAssOnPsychicHammerUse(UNIT *ptUnit, int nLevel)
 
 static BOOL __fastcall SkillsAssOnDragonTailStart(UNIT *ptUnit, int nLevel)
 {
-	DWORD hList;
-
-	hList = D2CommonStatsAllocList(0, 4, 0, ptUnit->eType, ptUnit->dwId);
-	if (hList)
-	{
-		D2CommonStatsUnitLinkList(ptUnit, hList);
-		D2CommonStatsListSetValueB(hList, 68, D2CommonSkillsGetTypeParamFour(270));
-		D2CommonUnitUpdateAnimRate(ptUnit);
-	}
+	SkillsLinkAttackRateList(ptUnit, D2CommonSkillsGetTypeParamFour(270));
 	return TRUE;
 }
 
@@ -548,7 +540,7 @@ void __fastcall SkillsAssOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
 
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	nSkillId -= SKILL_ASSASSIN_FIRST;
-#line 829
+#line 822
 	D2ASSERTEXPR(nSkillId >= 0 && nSkillId < NUM_ASSASSIN_SKILLS);
 	if (!hSkill)
 		return;
@@ -559,7 +551,7 @@ void __fastcall SkillsAssOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
 	}
 	if (sgpctSkillChartAssassin[nSkillId].pfnDo)
 	{
-#line 840
+#line 833
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpctSkillChartAssassin[nSkillId].pfnDo), "sgpctSkillChartAssassin[nSkillId].pfnDoSkill");
 		sgpctSkillChartAssassin[nSkillId].pfnDo(ptUnit, nLevel);
 	}
@@ -573,11 +565,11 @@ void __fastcall SkillsAssOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
 void __fastcall SkillsAssOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel)
 {
 	nSkillId -= SKILL_ASSASSIN_FIRST;
-#line 858
+#line 851
 	D2ASSERTEXPR(nSkillId >= 0 && nSkillId < NUM_ASSASSIN_SKILLS);
 	if (sgpctSkillChartAssassin[nSkillId].pfnStart)
 	{
-#line 863
+#line 856
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpctSkillChartAssassin[nSkillId].pfnStart), "sgpctSkillChartAssassin[nSkillId].pfnStartSkill");
 		if (!sgpctSkillChartAssassin[nSkillId].pfnStart(ptUnit, nLevel))
 		{

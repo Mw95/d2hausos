@@ -422,12 +422,16 @@ struct ITEMRATIOTXT
 {
 	int Unique;
 	int UniqueDivisor;
+	int UniqueMin;
 	int Rare;
 	int RareDivisor;
+	int RareMin;
 	int Set;
 	int SetDivisor;
+	int SetMin;
 	int Magic;
 	int MagicDivisor;
+	int MagicMin;
 	int HiQuality;
 	int HiQualityDivisor;
 	int Normal;
@@ -488,6 +492,35 @@ typedef struct ITEMMODTXT ITEMMODTXT, *PTITEMMODTXT;
 
 struct ITEMSTXT
 {
+	char name[64];
+	WORD wszName[64];
+	char flippyfile[32];
+	char invfile[32];
+	char uniqueinvfile[32];
+	char setinvfile[32];
+	DWORD BetterGem;
+	DWORD code;
+	DWORD normcode;
+	DWORD ubercode;
+	DWORD ultracode;
+	DWORD alternategfx;
+	DWORD wclass;
+	DWORD dwTwoHandedWClass;
+	DWORD TMogType;
+	int minac;
+	int maxac;
+	int gamble_cost;
+	int speed;
+	int bitfield1;
+	int cost;
+	int minstack;
+	int maxstack;
+	int spawnstack;
+	int spelloffset;
+	int gemoffset;
+	WORD version;
+	WORD auto_prefix;
+	WORD missiletype;
 	BYTE rarity;
 	BYTE level;
 	BYTE mindam;
@@ -499,9 +532,6 @@ struct ITEMSTXT
 	BYTE rangeadder;
 	BYTE strbonus;
 	BYTE dexbonus;
-	BYTE unobserved_b[1];
-	int minac;
-	int maxac;
 	BYTE reqstr;
 	BYTE reqdex;
 	BYTE absorbs;
@@ -521,20 +551,19 @@ struct ITEMSTXT
 	BYTE bTwoHanded;
 	BYTE useable;
 	BYTE type;
+	BYTE type2;
 	BYTE subtype;
 	BYTE sound;
 	BYTE unique;
 	BYTE quest;
 	BYTE transparent;
 	BYTE transtbl;
-	BYTE unobserved_2d[1];
+	BYTE unobserved_1bb[1];
 	BYTE lightradius;
 	BYTE belt;
 	BYTE autobelt;
 	BYTE stackable;
 	BYTE spawnable;
-	BYTE unobserved_33[1];
-	WORD missiletype;
 	BYTE spellicon;
 	BYTE durwarning;
 	BYTE qntwarning;
@@ -547,40 +576,10 @@ struct ITEMSTXT
 	BYTE bOneOrTwoHanded;
 	BYTE gemapplytype;
 	BYTE levelreq;
-	BYTE unobserved_42[2];
-	DWORD normcode;
-	DWORD ultracode;
 	BYTE magic_lvl;
-	BYTE unobserved_4d[3];
-	int auto_prefix;
-	int gamble_cost;
-	WORD version;
 	BYTE Transform;
 	BYTE InvTrans;
 	BYTE compactsave;
-	BYTE unobserved_5d[3];
-	int speed;
-	int bitfield1;
-	int cost;
-	int minstack;
-	int maxstack;
-	int spawnstack;
-	int spelloffset;
-	int gemoffset;
-	DWORD code;
-	DWORD alternategfx;
-	DWORD ubercode;
-	DWORD wclass;
-	DWORD dwTwoHandedWClass;
-	char group[16];
-	DWORD TMogType;
-	char name[64];
-	WORD wszName[64];
-	char flippyfile[32];
-	char invfile[32];
-	char uniqueinvfile[32];
-	char setinvfile[32];
-	DWORD BetterGem;
 	BYTE SkipName;
 	BYTE Nameable;
 	BYTE Min[17];
@@ -588,11 +587,10 @@ struct ITEMSTXT
 	BYTE MagicMin[17];
 	BYTE MagicMax[17];
 	BYTE MagicLvl[17];
-	BYTE unobserved_243[1];
 	DWORD NightmareUpgrade;
 	DWORD HellUpgrade;
 	BYTE PermStoreItem;
-	BYTE unobserved_24d[3];
+	BYTE unobserved_231[3];
 };
 typedef struct ITEMSTXT ITEMSTXT, *PTITEMSTXT;
 
@@ -920,6 +918,7 @@ struct SUPERUNIQUESTXT
 	int AutoPos;
 	int EClass;
 	int Stacks;
+	int TC[3];
 };
 typedef struct SUPERUNIQUESTXT SUPERUNIQUESTXT, *PTSUPERUNIQUESTXT;
 
@@ -989,6 +988,7 @@ struct MISSILESTXT
 	int ELevLen[3];
 	BYTE unobserved_b8[4];
 	int HitClass;
+	int DamageRate;
 	BYTE NumDirections;
 	BYTE AnimSpeed;
 	BYTE LocalBlood;
@@ -1145,44 +1145,66 @@ struct ARENATXT
 };
 typedef struct ARENATXT ARENATXT, *PTARENATXT;
 
+#define CUBE_NUM_INPUTS 7
+#define CUBE_NUM_OUTPUTS 1
+#define CUBE_NUM_MODS 5
+
+struct CUBEITEM
+{
+	WORD wFlags;
+	WORD wClass;
+	WORD wUnique;
+	BYTE bQuality;
+	BYTE bQuantity;
+};
+typedef struct CUBEITEM CUBEITEM, *PTCUBEITEM;
+
+struct CUBEINPUTTXT
+{
+	char szText[24];
+	CUBEITEM tItem;
+};
+typedef struct CUBEINPUTTXT CUBEINPUTTXT, *PTCUBEINPUTTXT;
+
+struct CUBEMODTXT
+{
+	int mod;
+	WORD param;
+	WORD min;
+	WORD max;
+	BYTE chance;
+	BYTE unobserved_b[1];
+};
+typedef struct CUBEMODTXT CUBEMODTXT, *PTCUBEMODTXT;
+
+struct CUBEOUTPUTTXT
+{
+	char szText[24];
+	CUBEITEM tItem;
+	BYTE bType;
+	BYTE lvl;
+	BYTE plvl;
+	BYTE ilvl;
+	WORD wPrefix[3];
+	WORD wSuffix[3];
+	CUBEMODTXT tMod[CUBE_NUM_MODS];
+};
+typedef struct CUBEOUTPUTTXT CUBEOUTPUTTXT, *PTCUBEOUTPUTTXT;
+
 struct CUBEMAINTXT
 {
 	BYTE enabled;
-	BYTE min_difficulty;
+	BYTE min_diff;
 	BYTE start_day;
 	BYTE stop_day;
-	BYTE day_of_week;
+	BYTE weekday;
 	BYTE playerclass;
 	BYTE numinputs;
-	BYTE expansion;
-	BYTE require[6];
-	BYTE unobserved_e[2];
-	DWORD code[6];
-	BYTE number_of[6];
-	BYTE modifier[6];
-	BYTE param1[6];
-	BYTE param2[6];
-	BYTE sockets[6];
-	BYTE gem[6][6];
-	BYTE function;
-	BYTE product[2];
-	BYTE unobserved_6d[3];
-	DWORD product_code[2];
-	BYTE uses[2];
-	BYTE mods[2];
-	BYTE unobserved_7c[8];
-	BYTE fixedlevel[2];
-	BYTE playerlevel_pct[2];
-	BYTE itemlevel_pct[2];
-	BYTE pmod1[2];
-	BYTE pmod2[2];
-	BYTE psockets[2];
-	BYTE unobserved_90[8];
-	int mod[2][5];
-	int modchance[2][5];
-	int modparam[2][5];
-	int modmin[2][5];
-	int modmax[2][5];
+	BYTE unobserved_7[1];
+	WORD version;
+	CUBEINPUTTXT tInput[CUBE_NUM_INPUTS];
+	BYTE unobserved_ea[2];
+	CUBEOUTPUTTXT tOutput[CUBE_NUM_OUTPUTS];
 };
 typedef struct CUBEMAINTXT CUBEMAINTXT, *PTCUBEMAINTXT;
 
@@ -1191,14 +1213,11 @@ struct ITEMTYPESTXT
 	DWORD code;
 	BYTE equiv1;
 	BYTE equiv2;
-	BYTE order;
 	BYTE repair;
-	BYTE identify;
-	BYTE mods;
 	BYTE body;
 	BYTE bodyloc1;
 	BYTE bodyloc2;
-	BYTE unobserved_d[3];
+	BYTE unobserved_a[2];
 	int shoots;
 	int quiver;
 	BYTE throwable;
@@ -1241,7 +1260,8 @@ struct RUNESTXT
 	char rune_name[64];
 	BYTE complete;
 	BYTE server;
-	BYTE unobserved_82[4];
+	WORD wNameString;
+	BYTE unobserved_84[2];
 	BYTE itype[6];
 	BYTE etype[3];
 	BYTE unobserved_8f[1];
@@ -1358,6 +1378,8 @@ struct ITEMTYPESTATSTBLDESC
 {
 	int nSize;
 	PTITEMTYPESTXT ptItemTypeStats;
+	int nEquivWords;
+	DWORD *pdwEquivBits;
 };
 typedef struct ITEMTYPESTATSTBLDESC ITEMTYPESTATSTBLDESC;
 

@@ -525,7 +525,8 @@ void __fastcall AiThinkSay(GAME *ptGame, UNIT *hUnit, UNIT *hPlayer, WORD wStrin
 		return;
 	if (bToClient)
 	{
-		ptClient = SUnitGetClient(hPlayer);
+#line 657
+		ptClient = SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__);
 		tMsg.bCmd = AIMSG_SAY;
 		tMsg.dwUnitId = hUnit->dwId;
 		tMsg.bUnitType = UNIT_MONSTER;

@@ -165,12 +165,12 @@ BOOL __fastcall BnConnectWaitMessage(BYTE bMessage)
 	{
 		if (sgfCancelled)
 		{
-			BnMessQueueSetReason(14);
+			BnMessQueueSetReason(18);
 			return FALSE;
 		}
 		if (GetTickCount() - dwStart > 45000)
 		{
-			BnMessQueueSetReason(13);
+			BnMessQueueSetReason(17);
 			return FALSE;
 		}
 		Sleep(10);
@@ -222,7 +222,7 @@ BOOL __fastcall BnConnectOnChangePasswordReply(BYTE *pbData, DWORD dwLength)
 	sgdwChangePasswordResult = *(DWORD *)pbData;
 	sgadwResult[49] = TRUE;
 	if (!sgdwChangePasswordResult)
-		BnMessQueueSetReason(10);
+		BnMessQueueSetReason(14);
 	return TRUE;
 }
 
@@ -287,16 +287,16 @@ BOOL __fastcall BnConnectOnLoginReply(BYTE *pbData, DWORD dwLength)
 	case 0:
 		break;
 	case 1:
-		BnMessQueueSetReason(9);
+		BnMessQueueSetReason(13);
 		break;
 	case 2:
-		BnMessQueueSetReason(10);
+		BnMessQueueSetReason(14);
 		break;
 	case 3:
-		BnMessQueueSetReason(11);
+		BnMessQueueSetReason(15);
 		break;
 	default:
-		BnMessQueueSetReason(14);
+		BnMessQueueSetReason(18);
 		break;
 	}
 	return TRUE;
@@ -475,6 +475,368 @@ BOOL __fastcall BnConnectOnUserData(BYTE *pbData, DWORD dwLength)
 	return TRUE;
 }
 
+struct BNAUTHINFO
+{
+	DWORD		dwLogonType;
+	DWORD		dwServerToken;
+	DWORD		dwUdpValue;
+	FILETIME	tTime;
+	char		szFile[1];
+};
+
+static inline BOOL BnConnectHasStrings(const BYTE *pbData, DWORD dwLength, DWORD dwOffset, int nStrings)
+{
+	int nNulls;
+	DWORD i;
+
+	if (dwLength < dwOffset + nStrings)
+		return FALSE;
+	if (pbData[dwLength - 1])
+		return FALSE;
+	nNulls = 0;
+	for (i = dwOffset; i < dwLength - 1; i++)
+	{
+		if (!pbData[i])
+			nNulls++;
+	}
+	if (nNulls != nStrings - 1)
+		return FALSE;
+	return TRUE;
+}
+
+BOOL __fastcall BnConnectOnAuthInfo(BYTE *pbData, DWORD dwLength)
+{
+	BNAUTHINFO *ptInfo = (BNAUTHINFO *)pbData;
+	FILETIME tTime;
+	DWORD dwLogonType;
+	DWORD dwServerToken;
+	char *pszFile;
+	char *pszFormula;
+
+	if (!BnConnectHasStrings(pbData, dwLength, offsetof(BNAUTHINFO, szFile), 2))
+	{
+		BnConnectDebugPrint("INVALID: AuthInfo");
+		return FALSE;
+	}
+	dwLogonType = ptInfo->dwLogonType;
+	dwServerToken = ptInfo->dwServerToken;
+	tTime = ptInfo->tTime;
+	pszFile = ptInfo->szFile;
+	pszFormula = pszFile + StormSStrLen(pszFile) + 1;
+	BnMessQueueSetNonce(dwServerToken);
+	BnMessQueueSetLogonType(dwLogonType);
+	BnDownloadSetVersionText(pszFormula);
+	BnDownloadSetVersionFile("");
+	BnDownloadFile(BNDL_VERSION, 3, 0, 0, &tTime, pszFile, NULL);
+	return TRUE;
+}
+
+BOOL __fastcall BnConnectOnAuthCheck(BYTE *pbData, DWORD dwLength)
+{
+	FILETIME tNone;
+	char szList[128];
+	DWORD dwResult;
+	char *pszInfo;
+	DWORD dwList;
+
+	if (!BnConnectHasStrings(pbData, dwLength, sizeof(DWORD), 1))
+	{
+		BnConnectDebugPrint("INVALID: AuthCheck");
+		return FALSE;
+	}
+	dwResult = *(DWORD *)pbData;
+	pszInfo = (char *)pbData + sizeof(DWORD);
+	sgszCDKeyText[0] = 0;
+	sgadwResult[66] = FALSE;
+	StormSRegSaveData("Patch", "Patches", 130, "", 1);
+	switch (dwResult & 65295)
+	{
+	case 0:
+		sgadwResult[66] = TRUE;
+		sgadwResult[81] = TRUE;
+		BnConnectDebugPrint("User has latest version and a valid cdkey");
+		break;
+	case 256:
+		dwList = StormSStrCopy(szList, pszInfo, sizeof(szList) - 2) + 1;
+		szList[dwList++] = 0;
+		BnDownloadSetPatchList((const BYTE *)szList, dwList);
+		StormSRegSaveData("Patch", "Patches", 130, szList, dwList);
+		tNone.dwLowDateTime = 0;
+		tNone.dwHighDateTime = 0;
+		BnDownloadFile(BNDL_PATCH, 2, 0, 0, &tNone, szList, NULL);
+		sgadwResult[81] = FALSE;
+		BnConnectDebugPrint("Downloading Upgrade");
+		break;
+	case 257:
+		BnMessQueueSetReason(1);
+		sgadwResult[81] = FALSE;
+		BnConnectDebugPrint("User has unknown version");
+		break;
+	case 258:
+		BnMessQueueSetReason(1);
+		sgadwResult[81] = FALSE;
+		BnConnectDebugPrint("User must revert to an older version");
+		break;
+	case 512:
+		BnMessQueueForceReason((dwResult & 240) ? 7 : 3);
+		BnConnectDebugPrint("User has an invalid cdkey (%d)", dwResult >> 4 & 15);
+		break;
+	case 513:
+		BnMessQueueForceReason((dwResult & 240) ? 10 : 6);
+		StormSStrCopy(sgszCDKeyText, pszInfo, sizeof(sgszCDKeyText));
+		BnMessQueueSetInfo(sgszCDKeyText);
+		BnConnectDebugPrint("CD Key is in use by %s (%d)", sgszCDKeyText, dwResult >> 4 & 15);
+		break;
+	case 514:
+		BnMessQueueForceReason((dwResult & 240) ? 8 : 4);
+		BnConnectDebugPrint("CD Key is disabled (%d)", dwResult >> 4 & 15);
+		break;
+	case 515:
+		BnMessQueueForceReason((dwResult & 240) ? 9 : 5);
+		BnConnectDebugPrint("CD Key is for another product (%d)", dwResult >> 4 & 15);
+		break;
+	}
+	return TRUE;
+}
+
+BOOL __fastcall BnConnectOnAuthAccountCreate(BYTE *pbData, DWORD dwLength)
+{
+	if (dwLength < sizeof(DWORD))
+	{
+		BnConnectDebugPrint("INVALID: AuthAccountCreate");
+		return FALSE;
+	}
+	switch (*(DWORD *)pbData)
+	{
+	case 0:
+		sgdwCreateAccountResult = 0;
+		BnConnectDebugPrint("Account created");
+		break;
+	case 4:
+		sgdwCreateAccountResult = 4;
+		BnConnectDebugPrint("Create failed: Name is in use");
+		break;
+	case 7:
+		sgdwCreateAccountResult = 1;
+		BnConnectDebugPrint("Create failed: Name blank");
+		break;
+	case 8:
+		sgdwCreateAccountResult = 2;
+		BnConnectDebugPrint("Create failed: Name contains bad characters");
+		break;
+	case 9:
+		sgdwCreateAccountResult = 3;
+		BnConnectDebugPrint("Create failed: Name contains bad words");
+		break;
+	case 10:
+		sgdwCreateAccountResult = 6;
+		BnConnectDebugPrint("Create failed: Name doesn't have alpha characters");
+		break;
+	case 11:
+		sgdwCreateAccountResult = 7;
+		BnConnectDebugPrint("Create failed: Name contains adjacent punctuation");
+		break;
+	case 12:
+		sgdwCreateAccountResult = 8;
+		BnConnectDebugPrint("Create failed: Name contains too much punctuation");
+		break;
+	default:
+		sgdwCreateAccountResult = 4;
+		BnConnectDebugPrint("Create failed: unknown result");
+		break;
+	}
+	sgadwResult[82] = TRUE;
+	return TRUE;
+}
+
+BOOL __fastcall BnConnectOnAuthAccountLogon(BYTE *pbData, DWORD dwLength)
+{
+	if (dwLength < 68)
+	{
+		BnConnectDebugPrint("INVALID: AuthAccountLogon");
+		return FALSE;
+	}
+	switch (*(DWORD *)pbData)
+	{
+	case 0:
+		BnConnectDebugPrint("Logon requires proof");
+		return BnAuthLogonProof(pbData + 4, pbData + 36);
+	case 1:
+		BnConnectDebugPrint("Logon failed: Account unknown");
+		BnMessQueueSetReason(13);
+		sgdwLoginResult = 1;
+		break;
+	case 5:
+		BnConnectDebugPrint("Logon requires upgrade");
+		if (!BnAuthUpgrade(TRUE))
+		{
+			BnMessQueueSetReason(18);
+			return FALSE;
+		}
+		break;
+	default:
+		BnConnectDebugPrint("Logon failed: Unknown result");
+		BnMessQueueSetReason(18);
+		return FALSE;
+	}
+	return TRUE;
+}
+
+BOOL __fastcall BnConnectOnAuthAccountLogonProof(BYTE *pbData, DWORD dwLength)
+{
+	if (dwLength < 24)
+	{
+		BnConnectDebugPrint("INVALID: AuthAccountLogonProof");
+		return FALSE;
+	}
+	switch (*(DWORD *)pbData)
+	{
+	case 0:
+		if (BnAuthCheckServerProof(pbData + 4))
+		{
+			BnConnectDebugPrint("Logon Proof success");
+			sgdwLoginResult = 0;
+			return TRUE;
+		}
+		BnConnectDebugPrint("Logon Proof failed: Server didn't know our password but told us it did!");
+		BnMessQueueSetReason(18);
+		return FALSE;
+	case 2:
+		BnConnectDebugPrint("Logon Proof failed: Invalid password");
+		BnMessQueueSetReason(14);
+		sgdwLoginResult = 2;
+		return TRUE;
+	default:
+		BnConnectDebugPrint("Logon Proof failed: Unknown result");
+		BnMessQueueSetReason(18);
+		return FALSE;
+	}
+}
+
+BOOL __fastcall BnConnectOnAuthAccountChange(BYTE *pbData, DWORD dwLength)
+{
+	if (dwLength < 68)
+	{
+		BnConnectDebugPrint("INVALID: AuthAccountChange");
+		return FALSE;
+	}
+	switch (*(DWORD *)pbData)
+	{
+	case 0:
+		BnConnectDebugPrint("Change requires proof");
+		return BnAuthChangeProof(pbData + 4, pbData + 36);
+	case 1:
+		BnConnectDebugPrint("Change failed: Account unknown");
+		BnMessQueueSetReason(13);
+		return TRUE;
+	case 5:
+		BnConnectDebugPrint("Change requires upgrade");
+		return BnAuthUpgrade(FALSE);
+	default:
+		BnConnectDebugPrint("Change failed: Unknown result");
+		BnMessQueueSetReason(18);
+		return FALSE;
+	}
+}
+
+BOOL __fastcall BnConnectOnAuthAccountChangeProof(BYTE *pbData, DWORD dwLength)
+{
+	DWORD dwResult;
+
+	if (dwLength < 24)
+	{
+		BnConnectDebugPrint("INVALID: AuthAccountChangeProof");
+		return FALSE;
+	}
+	dwResult = *(DWORD *)pbData;
+	BnAuthClearPassword();
+	switch (dwResult)
+	{
+	case 0:
+		if (BnAuthCheckServerProof(pbData + 4))
+		{
+			BnConnectDebugPrint("Change Proof success");
+			sgadwResult[85] = TRUE;
+			return TRUE;
+		}
+		BnConnectDebugPrint("Change Proof failed: Server didn't know our password but told us it did!");
+		BnMessQueueSetReason(18);
+		return FALSE;
+	case 2:
+		BnConnectDebugPrint("Change Proof failed: Invalid password");
+		sgadwResult[85] = TRUE;
+		BnMessQueueSetReason(14);
+		return TRUE;
+	default:
+		BnConnectDebugPrint("Change Proof failed: Unknown result");
+		BnMessQueueSetReason(18);
+		return FALSE;
+	}
+}
+
+BOOL __fastcall BnConnectOnAuthAccountUpgrade(BYTE *pbData, DWORD dwLength)
+{
+	DWORD dwToken;
+
+	if (dwLength < 8)
+	{
+		BnConnectDebugPrint("INVALID: AuthAccountUpgrade");
+		return FALSE;
+	}
+	dwToken = ((DWORD *)pbData)[1];
+	if (*(DWORD *)pbData)
+	{
+		BnConnectDebugPrint("Upgrade Failed: Unknown result");
+		BnMessQueueSetReason(18);
+		return FALSE;
+	}
+	BnConnectDebugPrint("Upgrade requires proof");
+	BnAuthUpgradeProof(dwToken);
+	return TRUE;
+}
+
+BOOL __fastcall BnConnectOnAuthAccountUpgradeProof(BYTE *pbData, DWORD dwLength)
+{
+	if (dwLength < 4)
+	{
+		BnConnectDebugPrint("INVALID: AuthAccountUpgradeProof");
+		return FALSE;
+	}
+	switch (*(DWORD *)pbData)
+	{
+	case 0:
+		if (BnAuthGetUpgradeCount())
+		{
+			BnConnectDebugPrint("Upgrade Proof success, logging in");
+			return BnAuthLogonResend();
+		}
+		BnConnectDebugPrint("Upgrade Proof success, password changed");
+		BnAuthClearPassword();
+		sgdwChangePasswordResult = 0;
+		sgadwResult[85] = TRUE;
+		return TRUE;
+	case 2:
+		if (BnAuthGetUpgradeCount())
+		{
+			BnConnectDebugPrint("Upgrade Proof Failed: Invalid password during logon");
+			BnAuthClearPassword();
+			sgdwLoginResult = 2;
+			BnMessQueueSetReason(14);
+			return TRUE;
+		}
+		BnConnectDebugPrint("Upgrade Proof Failed: Invalid password during change");
+		BnAuthClearPassword();
+		sgdwChangePasswordResult = 2;
+		sgadwResult[85] = TRUE;
+		BnMessQueueSetReason(14);
+		return TRUE;
+	default:
+		BnConnectDebugPrint("Upgrade Proof failed: Unknown Result");
+		BnMessQueueSetReason(18);
+		return FALSE;
+	}
+}
+
 static PFNBNRECV sgapfnRecv[NUM_BNMESSAGES] =
 {
 	 	BnConnectOnKeepalive, NULL, NULL, NULL,
@@ -490,11 +852,16 @@ static PFNBNRECV sgapfnRecv[NUM_BNMESSAGES] =
 	 	BnConnectOnKeepNonce, BnConnectOnKeepZeroFlag, BnConnectOnKeepResult, NULL,
 	 	NULL, NULL, NULL, NULL,
 	 	NULL, BnConnectOnChangePasswordReply, NULL, BnConnectOnFileReply,
-	 	BnConnectOnRealmList, BnConnectOnRealmLogonReply, NULL,
-			BnConnectOnCharacterList,
+	 	BnConnectOnRealmList, NULL, NULL, BnConnectOnCharacterList,
 	 	NULL, NULL, BnConnectOnLoginReply, NULL,
-	 	NULL, BnConnectOnCreateAccountReply, NULL, NULL,
-	 	NULL, BnConnectOnAdUrl, BnConnectOnCDKeyReply
+	 	NULL, BnConnectOnCreateAccountReply, BnConnectOnRealmLogonReply, NULL,
+	 	NULL, BnConnectOnAdUrl, BnConnectOnCDKeyReply, NULL,
+	 	NULL, NULL, NULL, NULL,
+	 	NULL, NULL, NULL, NULL,
+	 	NULL, NULL, NULL, NULL,
+	 	BnConnectOnAuthInfo, BnConnectOnAuthCheck, BnConnectOnAuthAccountCreate, BnConnectOnAuthAccountLogon,
+	 	BnConnectOnAuthAccountLogonProof, BnConnectOnAuthAccountChange, BnConnectOnAuthAccountChangeProof, BnConnectOnAuthAccountUpgrade,
+	 	BnConnectOnAuthAccountUpgradeProof
 };
 
 BOOL __fastcall BnConnectDispatch(BYTE bMessage, BYTE *pbData, DWORD dwLength)

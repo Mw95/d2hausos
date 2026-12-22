@@ -169,9 +169,13 @@ void __fastcall QServerEndThread(DWORD dwThreadId);
 void __fastcall CriticalSectionTimerDump(void);
 void __stdcall QServerNothing(QSERVER *ptServer);
 BOOL __fastcall FogStringIsWindowsNT(void);
+#ifdef QSERVER_TRACE_LATE
+void __cdecl QServerTrace(const char *pszTag, const char *pszFormat, ...);
+#else
 __inline void __cdecl QServerTrace(const char *pszTag, const char *pszFormat, ...)
 {
 }
+#endif
 void __cdecl ErrorManagerLogTo(const char *pszLog, const char *pszFormat, ...);
 void __cdecl ErrorManagerLog(const char *pszFormat, ...);
 DWORD __cdecl AsyncDataGetTime(void);

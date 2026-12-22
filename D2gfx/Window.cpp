@@ -176,7 +176,7 @@ BOOL __fastcall WindowDestroy(void)
 	BOOL fResult;
 
 	fResult = TRUE;
-#line 289
+#line 290
 	D2ASSERT(gpfnGraphics);
 	if (!sgfCursorShown)
 	{
@@ -205,7 +205,7 @@ BOOL __cdecl WindowUpdateMinimized(void)
 {
 	if (sgfMinimized != sgfMinimizeRequested && gtGfxSystem.hWnd)
 	{
-#line 343
+#line 344
 		D2ASSERT(gpfnGraphics);
 		if (sgfMinimizeRequested || !IsIconic(gtGfxSystem.hWnd))
 		{
@@ -241,7 +241,7 @@ HWND __fastcall WindowGetHandle(void)
 
 DWORD __stdcall WindowGetScreenSize(DWORD dwWidth, DWORD dwHeight)
 {
-#line 405
+#line 406
 	D2ASSERT(gpfnGraphics);
 	return gpfnGraphics->field_50(dwWidth, dwHeight);
 }
@@ -278,7 +278,7 @@ BOOL __fastcall WindowTestFullScreen(void)
 
 DWORD __stdcall WindowSetFullScreen(BOOL fFullScreen)
 {
-#line 453
+#line 454
 	D2ASSERT(gpfnGraphics);
 	gtGfxSystem.dwWindowed = fFullScreen == FALSE;
 	return gpfnGraphics->field_2c(fFullScreen, gtGfxSystem.dwWindowed);
@@ -292,7 +292,7 @@ DWORD __stdcall WindowSetResolution(int nResolution, BOOL fForce)
 	int nHeight;
 	DWORD dwResult;
 
-#line 467
+#line 468
 	D2ASSERT(gpfnGraphics);
 	if (!fForce && nResolution == gtGfxSystem.nResolution)
 		return TRUE;
@@ -320,7 +320,7 @@ DWORD __fastcall D2GfxNukeCaches(void)
 
 DWORD __fastcall D2GfxCutsceneCreateWindow(void)
 {
-#line 590
+#line 591
 	D2ASSERT(gpfnGraphics);
 	return gpfnGraphics->field_34();
 }
@@ -358,7 +358,7 @@ static BOOL WindowApplyMinimized(void)
 
 DWORD __stdcall D2GfxCutsceneCloseWindow(int nResolution)
 {
-#line 602
+#line 603
 	D2ASSERT(gpfnGraphics);
 	if (WindowApplyMinimized())
 		gtGfxSystem.nResolution = nResolution;
@@ -372,35 +372,35 @@ DWORD __stdcall D2GfxCutsceneCloseWindow(int nResolution)
 
 DWORD __stdcall WindowPlayCutscene(DWORD dwFileName, DWORD dwMode, DWORD dwTickProc)
 {
-#line 631
+#line 632
 	D2ASSERT(gpfnGraphics);
 	return gpfnGraphics->field_38(dwFileName, dwMode, dwTickProc);
 }
 
 DWORD __fastcall WindowIsCutscenePlaying(void)
 {
-#line 657
+#line 658
 	D2ASSERT(gpfnGraphics);
 	return gpfnGraphics->field_3c();
 }
 
 DWORD __stdcall WindowOpenSmack(DWORD dwFileName, DWORD dwVideo, DWORD dwOption)
 {
-#line 669
+#line 670
 	D2ASSERT(gpfnGraphics);
 	return gpfnGraphics->field_40(dwFileName, dwVideo, dwOption);
 }
 
 DWORD __stdcall WindowDrawSmackFrame(DWORD dwArg)
 {
-#line 681
+#line 682
 	D2ASSERT(gpfnGraphics);
 	return gpfnGraphics->field_44(dwArg);
 }
 
 DWORD __stdcall WindowCloseSmack(DWORD dwArg)
 {
-#line 693
+#line 694
 	D2ASSERT(gpfnGraphics);
 	return gpfnGraphics->field_48(dwArg);
 }

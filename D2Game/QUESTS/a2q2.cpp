@@ -305,6 +305,13 @@ void __fastcall A2Q2ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 		QuestsPlayerLeft(pQuest, pqParam);
 }
 
+#line 1151
+void __fastcall A2Q5PlayerDone(QUEST *pQuest, QUESTPARAM *pqParam)
+{
+	QuestsPlayerDone(pQuest, pqParam);
+}
+
+#line 1123
 static __inline void *A2Q2RecordI(UNIT *hPlayer, GAME *ptGame)
 {
 	return ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];

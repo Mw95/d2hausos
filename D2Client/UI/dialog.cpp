@@ -444,16 +444,6 @@ static void __stdcall UIDialogOnDownKey(_PARAMS *ptMsg)
 #line 1526
 
 #line 1533
-void __fastcall UIDialogGetBox(DIALOG *pDialog, RECT *ptRect)
-{
-	if (pDialog && ptRect)
-	{
-		ptRect->top = pDialog->nTop;
-		ptRect->left = pDialog->nLeft;
-		ptRect->bottom = pDialog->nHeight + pDialog->nTop;
-		ptRect->right = pDialog->nWidth + pDialog->nLeft;
-	}
-}
 
 #line 668
 static void __stdcall UIDialogOnEnterKey(_PARAMS *ptMsg)
@@ -888,6 +878,19 @@ static void UIDialogCentreLine(DIALOG *pDialog, int nLine)
 	D2WinFontSet(dwFont);
 }
 
+#line 1533
+void __fastcall UIDialogGetBox(DIALOG *pDialog, RECT *ptRect)
+{
+	if (pDialog && ptRect)
+	{
+		ptRect->top = pDialog->nTop;
+		ptRect->left = pDialog->nLeft;
+		ptRect->bottom = pDialog->nHeight + pDialog->nTop;
+		ptRect->right = pDialog->nWidth + pDialog->nLeft;
+	}
+}
+
+#line 1339
 void __fastcall UIDialogAddLine(DIALOG *pDialog, const WCHAR *pwszText, int nHeight, DWORD dwArg4, DWORD BaseColor, DWORD dwFont, PFNUIWIDGET pfnAnswer, BOOL bSelectable)
 {
 	RECT tRect;

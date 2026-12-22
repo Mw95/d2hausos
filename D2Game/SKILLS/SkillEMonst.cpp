@@ -331,7 +331,7 @@ BOOL __fastcall SkillsEMonst289Use(GAME *ptGame, UNIT *hUnit, int nLevel)
 		else
 			D2CommonStatsUnitAddValue(hOwner, 6, nHeal);
 	}
-	SUnitDmgDeliver(ptGame, hUnit, hTarget);
+	SUnitDmgDeliver(ptGame, hUnit, hTarget, 0);
 	return TRUE;
 }
 
@@ -742,6 +742,11 @@ void __fastcall SkillsEMonstImpDismount(GAME *ptGame, UNIT *hImp, UNIT *hTower)
 	D2CommonStatsUnitSetActiveStateBit(hImp, 143, 0);
 	D2CommonUnitSetLinkedUnit(hImp, NULL);
 	D2CommonUnitSetLinkedUnit(hTower, NULL);
+	if (D2CommonUnitCalcLifePercent(hImp) < 10)
+	{
+		SUnitDmgKill(ptGame, hImp, NULL, TRUE);
+		return;
+	}
 	hImp->dwFlags0 |= 14;
 	EventRemoveByType(ptGame, hImp, 5);
 	AiThinkSet(ptGame, hImp, ((MONSTERDATA *)hImp->uTypeData)->ptAi, 0);
@@ -772,7 +777,7 @@ BOOL __fastcall SkillsEMonst292Use(GAME *ptGame, UNIT *hUnit, int nLevel)
 	if (SUnitGetOwner(ptGame, hTarget) || SUnitIsDead(hTarget))
 		return FALSE;
 	fRet = SUnitMoveToRoom(ptGame, hUnit, (GAMEROOM *)D2CommonUnitGetPathRoom(hTarget), D2CommonUnitGetX(hTarget), D2CommonUnitGetY(hTarget), TRUE, FALSE);
-#line 992
+#line 999
 	D2ASSERT(fRet);
 	SkillsEMonstImpMount(ptGame, hUnit, hTarget);
 	return TRUE;
@@ -1081,9 +1086,9 @@ static SKILLCHART sgptSkillChart[NUM_EXPANSION_MONSTER_SKILLS] =
 
 BOOL __fastcall SkillsEMonstStart(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel)
 {
-#line 1372
+#line 1379
 	D2ASSERT(nSkillId >= SKILL_EXPANSION_MONSTER_START);
-#line 1373
+#line 1380
 	D2ASSERT(nSkillId - SKILL_EXPANSION_MONSTER_START < NUM_EXPANSION_MONSTER_SKILLS);
 	if (!SkillsHasMana(hUnit))
 		return FALSE;
@@ -1099,9 +1104,9 @@ BOOL __fastcall SkillsEMonstStart(GAME *ptGame, UNIT *hUnit, int nSkillId, int n
 
 BOOL __fastcall SkillsEMonstUse(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel)
 {
-#line 1391
+#line 1398
 	D2ASSERT(nSkillId >= SKILL_EXPANSION_MONSTER_START);
-#line 1392
+#line 1399
 	D2ASSERT(nSkillId - SKILL_EXPANSION_MONSTER_START < NUM_EXPANSION_MONSTER_SKILLS);
 	if (sgptSkillChart[nSkillId - SKILL_EXPANSION_MONSTER_START].pfnUse)
 	{

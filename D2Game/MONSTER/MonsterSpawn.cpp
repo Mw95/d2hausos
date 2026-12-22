@@ -1,5 +1,5 @@
 #define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Game\\MONSTER\\MonsterSpawn.cpp"
-
+typedef int MonSpawnPad01; typedef int MonSpawnPad02; typedef int MonSpawnPad03; typedef int MonSpawnPad04; typedef int MonSpawnPad05; typedef int MonSpawnPad06; typedef int MonSpawnPad07; typedef int MonSpawnPad08; typedef int MonSpawnPad09;
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "D2CMPImports.h"
@@ -43,6 +43,9 @@ struct ITEMSTXT7
  	DWORD		dwUltraCode;
  	BYTE		unobserved_4c[136 - 76];
  	DWORD		dwUberCode;
+	BYTE		unobserved_8c[332 - 140];
+	DWORD		NightmareUpgrade;
+	DWORD		HellUpgrade;
 };
 static const INITITEM sgatAct5BossItems[4][3] =
 {
@@ -242,7 +245,7 @@ int __fastcall MonsterGetSpawnMode(UNIT *hUnit, int nSkill, DWORD dwUnused)
 			return 8;
 		if (dwClass == 0 || dwClass == 274 || dwClass == 379 || dwClass == 383 || dwClass == 387)
 		{
-			pSkill = (void *)D2CommonSkillsFindByKey(hUnit, 158, -1);
+			pSkill = (void *)D2CommonSkillsFindByKeyAnyItem(hUnit, 158);
 			D2CommonUnitSetSkillThirdCached(hUnit, pSkill);
 			return 14;
 		}
@@ -250,7 +253,7 @@ int __fastcall MonsterGetSpawnMode(UNIT *hUnit, int nSkill, DWORD dwUnused)
 			return 8;
 		if (dwClass != 141 && dwClass != 396)
 			return 1;
-		pSkill = (void *)D2CommonSkillsFindByKey(hUnit, 158, -1);
+		pSkill = (void *)D2CommonSkillsFindByKeyAnyItem(hUnit, 158);
 		D2CommonUnitSetSkillThirdCached(hUnit, pSkill);
 		return 14;
 	}
@@ -790,10 +793,10 @@ lFound:
 					switch (ptItemGame->bDifficultyLevel)
 					{
 					case 1:
-						tItem.dwCode = ptItemTxt->dwUberCode;
+						tItem.dwCode = ptItemTxt->NightmareUpgrade;
 						break;
 					case 2:
-						tItem.dwCode = ptItemTxt->dwUltraCode;
+						tItem.dwCode = ptItemTxt->HellUpgrade;
 						break;
 					}
 					MonsterAddInitItem(ptItemGame, hMonster, &tItem, nLevel, 4);
@@ -1106,9 +1109,9 @@ BOOL __fastcall MonsterUniqueSpawnGroup(GAME *ptGame, UNIT *hLeader, int nClass,
 
 struct LEVELMOND2GAME7
 {
- 	BYTE		unobserved_00[25];
+ 	BYTE		unobserved_00[29];
  	BYTE		bMonTot;
- 	BYTE		unobserved_1a[2];
+ 	BYTE		unobserved_1e[2];
  	int			anMon[25];
 };
 

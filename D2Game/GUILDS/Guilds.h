@@ -13,6 +13,7 @@ void __fastcall AiSetUnitRef(UNIT *hUnit, UNIT *hRef);
 void __fastcall MonsterScare(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwUnused, DWORD dwUnused2, int nLength);
 BOOL __fastcall MonsterCanBeAffected(UNIT *hUnit, int nKind);
 void __fastcall GuildsSpawnRankObject(GAME *ptGame, int nLevelId, BYTE bRank);
+void __fastcall GuildsClientCreated(CLIENT *ptClient, int nRank, BOOL fNew);
 BOOL __stdcall GuildsReceiveSave(WORD wGameId, DWORD dwUnused, WORD wChunk, WORD wOffset, WORD wTotal, const BYTE *pbChunk);
 BOOL __stdcall GuildsReceiveRoster(WORD wGameId, DWORD dwUnused, WORD wChunk, WORD wOffset, WORD wTotal, const BYTE *pbChunk);
 

@@ -113,10 +113,6 @@ BOOL SpinnerImplementation::IsOnDown(_PARAMS *ptMsg)
 }
 
 #line 245
-DWORD SpinnerImplementation::OnChar(_PARAMS *ptMsg)
-{
-	return 0;
-}
 
 #line 336
 int SpinnerWrapper::GetSelection(void)
@@ -314,6 +310,13 @@ SpinnerWrapper::~SpinnerWrapper()
 		delete ptInner;
 }
 
+#line 245
+DWORD SpinnerImplementation::OnChar(_PARAMS *ptMsg)
+{
+	return 0;
+}
+
+#line 281
 SpinnerWrapper::SpinnerWrapper(int nX, int nY, DWORD dwSideBySide, PFNUIWIDGET pfnAnswer)
 {
 	ptInner = new SpinnerImplementation(nX, nY, dwSideBySide, pfnAnswer);

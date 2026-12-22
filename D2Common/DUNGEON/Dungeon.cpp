@@ -884,21 +884,21 @@ void __stdcall DungeonActFreeIdleLevels(PTACT ptAct)
 
 DWORD __stdcall DungeonRoomGetKindFlag(PTDUNGEONROOM ptRoom)
 {
-#line 1331
-	D2ASSERT(ptRoom);
+	if (!ptRoom)
+		return 0;
 	return DrlgRoomGetKindFlag(ptRoom->ptDrlgRoom);
 }
 
 PTENV __fastcall DungeonActGetEnv(PTACT ptAct)
 {
-#line 1340
+#line 1341
 	D2ASSERT(ptAct);
 	return ptAct->ptEnv;
 }
 
 DWORD __stdcall DungeonActGetDrlgAct(PTACT ptAct)
 {
-#line 1349
+#line 1350
 	D2ASSERT(ptAct);
 	return (DWORD)ptAct->ptDrlgAct;
 }
@@ -948,14 +948,14 @@ static const DWORD sgcadwActTownLevelId[NUM_ACTS] =
 
 DWORD __stdcall DungeonActGetTownLevelId(BYTE bAct)
 {
-#line 1418
+#line 1419
 	D2ASSERT(bAct < NUM_ACTS);
 	return sgcadwActTownLevelId[bAct];
 }
 
 DWORD __stdcall DungeonRoomGetOutdoorFlag(PTDUNGEONROOM ptRoom)
 {
-#line 1429
+#line 1430
 	D2ASSERT(ptRoom);
 	return DrlgRoomGetOutdoorFlag(ptRoom->ptDrlgRoom);
 }
@@ -967,28 +967,28 @@ int __stdcall DungeonActCountLevelRooms(PTACT ptAct, int nLevelId)
 
 int *__stdcall DungeonRoomGetLevelWarpX(PTDUNGEONROOM ptRoom)
 {
-#line 1449
+#line 1450
 	D2ASSERT(ptRoom);
 	return DrlgRoomGetLevelWarpX(ptRoom->ptDrlgRoom);
 }
 
 void __stdcall DungeonRoomShowWarpTiles(PTDUNGEONROOM ptRoom, int nExit)
 {
-#line 1460
+#line 1461
 	D2ASSERT(ptRoom);
 	DrlgRoomShowWarpTiles(ptRoom->ptDrlgRoom, nExit);
 }
 
 void __stdcall DungeonRoomHideWarpTiles(PTDUNGEONROOM ptRoom, int nExit)
 {
-#line 1471
+#line 1472
 	D2ASSERT(ptRoom);
 	DrlgRoomHideWarpTiles(ptRoom->ptDrlgRoom, nExit);
 }
 
 void __stdcall DungeonRoomUpdateDoors(PTDUNGEONROOM ptRoom, int nX, int nY, BOOL fReopen)
 {
-#line 1482
+#line 1483
 	D2ASSERT(ptRoom);
 	PresetRoomUpdateDoors(ptRoom->ptDrlgRoom, nX, nY, fReopen);
 }
@@ -1031,7 +1031,7 @@ void __stdcall DungeonGetPortalLevels(void *pPool, DWORD dwMask, int **ppnLevels
 	dwBit = 1;
 	nCount = 0;
 	pnPortals = LvlTblsGetPortalLevels(&nMax);
-#line 1530
+#line 1531
 	D2ASSERT(nMax <= 32);
 	if (nMax > 0)
 	{
@@ -1045,7 +1045,7 @@ void __stdcall DungeonGetPortalLevels(void *pPool, DWORD dwMask, int **ppnLevels
 	}
 	if (nCount)
 	{
-#line 1540
+#line 1541
 		pnOut = (int *)D2ALLOCPOOL(pPool, nCount * sizeof(int));
 		*ppnLevels = pnOut;
 		memcpy(pnOut, anLevels, nCount * sizeof(int));
@@ -1072,7 +1072,7 @@ DWORD __stdcall DungeonGetPortalLevelBit(int nLevelId)
 
 DWORD __stdcall DungeonActGetInitialLevelId(PTACT ptAct)
 {
-#line 1572
+#line 1573
 	D2ASSERT(ptAct);
 	return ptAct->dwInitLevelId;
 }
@@ -1122,7 +1122,7 @@ void __stdcall DungeonActSyncAnimFrames(PTACT ptAct, PTGAMEROOM ptFrom, PTGAMERO
 
 void __stdcall DungeonActSetRoomMadeCallback(PTACT ptAct, DWORD dwValue)
 {
-#line 1647
+#line 1648
 	D2WARN(ptAct);
 	ptAct->dwRoomMadeCallback = dwValue;
 }

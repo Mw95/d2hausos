@@ -105,6 +105,7 @@ void __fastcall D2WinFontInit(void)
 	{
 		sgpfnGetGlyph = D2WinFontGetGlyphLatin;
 		strcpy(sgszFontDir, "Latin\\");
+		sgnFontLineStep = 16;
 	}
 	else
 	{
@@ -229,7 +230,7 @@ void __fastcall D2WinFontDestroy(void)
 		}
 		if (sgatFonts[i].pTableFile)
 		{
-#line 308
+#line 309
 			D2FREE2(sgatFonts[i].pTableFile);
 			sgatFonts[i].pTableFile = NULL;
 		}
@@ -544,7 +545,7 @@ void __fastcall D2WinFontDrawHoverText(void)
 			nX -= nWidth >> 1;
 		nY = sgnHoverY + 2;
 		D2gfxWindowGetScreenSize(&nScreenWidth, &nScreenHeight);
-		if (nTextHeight <= nScreenHeight - 5)
+		if (nTextHeight <= nScreenHeight - 10)
 			break;
 		if (eFont == 1)
 		{
@@ -561,7 +562,7 @@ void __fastcall D2WinFontDrawHoverText(void)
 		nWidth = D2WinFontGetTextWidthLines((const WORD *)sgwszHoverText) + 8;
 	}
 	nLeft = D2WinFontClamp(nX, 0, nScreenWidth - nWidth);
-	nBottom = D2WinFontClamp(nY, nTextHeight - 5, nScreenHeight - 31);
+	nBottom = D2WinFontClamp(nY, nTextHeight - 5, nScreenHeight - 5);
 	if (sgnHoverPercent)
 	{
 		if (!sgbHoverBarColor)
@@ -590,7 +591,7 @@ static int __fastcall D2WinFontGetTextWidthLines(const WORD *pStr)
 	int nLength;
 	int i;
 
-#line 518
+#line 519
 	D2ASSERT(pStr);
 	nWidth = 0;
 	nWidest = 0;
@@ -696,7 +697,7 @@ static int __fastcall D2WinFontGetLineWidth(const WORD *pStr)
 	int nLength;
 	int i;
 
-#line 565
+#line 566
 	D2ASSERT(pStr);
 	nWidth = 0;
 	nLength = Unicode::strlen(pStr);
@@ -728,7 +729,7 @@ static inline int D2WinFontCountLines(const WORD *pStr)
 	int nLength;
 	int i;
 
-#line 599
+#line 600
 	D2ASSERT(pStr);
 	nLines = 1;
 	nLength = Unicode::strlen(pStr);
@@ -948,7 +949,7 @@ BOOL __fastcall D2WinFontIsValidChar(char chChar)
 	if (FONT_IS_CODE((BYTE)chChar))
 		return FALSE;
 	dwOffset = (DWORD)chChar / 32 % FONT_DWORDS_MAX;
-#line 1233
+#line 1234
 	D2ASSERT(dwOffset < FONT_DWORDS_MAX);
 	if ((sgadwValidChars[dwOffset] >> ((BYTE)chChar % 32)) & 1)
 		return TRUE;
@@ -1061,7 +1062,7 @@ void __fastcall D2WinFontFreeLines(D2WINFONTLINE *ptLine)
 	while (ptLine)
 	{
 		ptNext = ptLine->ptNext;
-#line 1394
+#line 1395
 		D2FREE2(ptLine->pwszText);
 		D2FREE2(ptLine);
 		ptLine = ptNext;
@@ -1074,7 +1075,7 @@ static __inline D2WINFONTLINE *__fastcall D2WinFontCreateLine(const Unicode *pws
 	const Unicode *pwszLine;
 	int nCount;
 
-#line 1409
+#line 1410
 	ptLine = (D2WINFONTLINE *)D2ALLOC2(sizeof(D2WINFONTLINE));
 	nCount = Len;
 	pwszLine = pwszText;
@@ -1083,7 +1084,7 @@ static __inline D2WINFONTLINE *__fastcall D2WinFontCreateLine(const Unicode *pws
 		nCount--;
 		pwszLine++;
 	}
-#line 1418
+#line 1419
 	ptLine->pwszText = (Unicode *)D2ALLOC2(nCount * 2 + 2);
 	ptLine->ptNext = NULL;
 	Unicode::strncpy(ptLine->pwszText, pwszLine, nCount);

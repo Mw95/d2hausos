@@ -73,7 +73,7 @@ static int __fastcall IDAstarBuildPath(PTASTARNODE ptNode, PTPATHINFO ptPathInfo
 	else if ((ptNode)->aptChild[6] == NULL) (ptNode)->aptChild[6] = (ptChild); \
 	else if ((ptNode)->aptChild[7] == NULL) (ptNode)->aptChild[7] = (ptChild)
 
-extern PTASTARNODE IDAstarTakeFirst(PTASTARCONTEXT ptContext);   __inline PTASTARNODE IDAstarTakeFirst(PTASTARCONTEXT ptContext)
+static __inline PTASTARNODE IDAstarTakeFirst(PTASTARCONTEXT ptContext)
 {
 	PTASTARNODE ptNode;
 	PTASTARNODE ptPrev;

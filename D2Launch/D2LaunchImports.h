@@ -746,10 +746,14 @@ extern "C" void __cdecl D2WinEditBoxSelectAll(void);
 	D2MCPClientOrdinal10062((DWORD)(pszName))
 
 extern "C" DWORD __fastcall FogOrdinal10227(void);
+extern "C" DWORD __stdcall FogOrdinal10229(DWORD, DWORD);
 extern "C" DWORD __fastcall FogOrdinal10112(DWORD, DWORD, DWORD, DWORD);
 
 #define FogIsExpansion() \
 	((BOOL)FogOrdinal10227())
+
+#define FogSaveChecksum(pbData, nSize) \
+	FogOrdinal10229((DWORD)(pbData), (DWORD)(nSize))
 
 #define FogSafesockSetFilePointer(hFile, lDistance, plHigh, dwMethod) \
 	FogOrdinal10112((DWORD)(hFile), (DWORD)(lDistance), (DWORD)(plHigh), (DWORD)(dwMethod))

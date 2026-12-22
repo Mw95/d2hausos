@@ -355,10 +355,6 @@ void __fastcall GameSetClickUsed(void)
 }
 
 #line 341
-BOOL __fastcall GameGetStandStillKeyHeld(void)
-{
-	return sgfStandStillKeyHeld;
-}
 
 #line 365
 DWORD __fastcall GameGetLeftButtonState(void)
@@ -371,16 +367,23 @@ DWORD __fastcall GameGetRightButtonState(void)
 	return sgdwRightButtonState;
 }
 
+#line 3550
+static void __fastcall GameOptionEmptyM(INIT_PARAMS *ptParams)
+{
+}
+
+#line 1520
+void __fastcall GameEmptyUnused(void)
+{
+}
+
+#line 375
 BOOL __fastcall GameGetLeftButtonDown(void)
 {
 	return sgfLeftButtonDown;
 }
 
 #line 432
-BOOL __fastcall GameTestRightButtonRepeat(void)
-{
-	return sgfRightButtonRepeat != FALSE;
-}
 
 #line 380
 static void __stdcall GameOnClose(_PARAMS *ptMsg)
@@ -440,6 +443,21 @@ static void __stdcall GameOnLButtonUp(_PARAMS *ptMsg)
 	GameReleaseLeftButton();
 }
 
+#line 3488
+static void __fastcall GameOptionEmptyJ(INIT_PARAMS *ptParams)
+{
+}
+
+#line 2610
+void __fastcall GameLeaveToSlideShow(void)
+{
+	sgfSlideShow = TRUE;
+	sgbSlide = 0;
+	MsgSendEndGameAndLeave();
+	sgfLeave = TRUE;
+}
+
+#line 442
 static void __stdcall GameOnRButtonDown(_PARAMS *ptMsg)
 {
 	UNIT *ptPlayer;
@@ -481,6 +499,13 @@ static void __stdcall GameOnRButtonDown(_PARAMS *ptMsg)
 	StormSMsgBreakHandlerChain(ptMsg);
 }
 
+#line 1887
+DWORD * __fastcall GameGetPingReply(void)
+{
+	return sgtGame.adwPingReply;
+}
+
+#line 483
 static void __stdcall GameOnRButtonUp(_PARAMS *ptMsg)
 {
 	UNIT *ptPlayer;
@@ -572,6 +597,12 @@ static void __stdcall GameOnXButtonUp(_PARAMS *ptMsg)
 	StormSMsgBreakHandlerChain(ptMsg);
 }
 
+#line 3496
+static void __fastcall GameOptionEmptyF(INIT_PARAMS *ptParams)
+{
+}
+
+#line 574
 static void __stdcall GameOnSysCommand(_PARAMS *ptMsg)
 {
 	WORD wCommand;
@@ -590,6 +621,12 @@ static void __stdcall GameOnKeyIgnore(_PARAMS *ptMsg)
 	ptMsg->dwHandled = 1;
 	ptMsg->dwResult = 0;
 	StormSMsgBreakHandlerChain(ptMsg);
+}
+
+#line 341
+BOOL __fastcall GameGetStandStillKeyHeld(void)
+{
+	return sgfStandStillKeyHeld;
 }
 
 #line 321
@@ -653,10 +690,7 @@ void __cdecl GameCloseAutomapOrPanels(void)
 	UICloseOpenPanels(1, 0);
 }
 
-#line 3539
-static void __fastcall GameOptionEmptyM(INIT_PARAMS *ptParams)
-{
-}
+#line 3550
 
 #line 1534
 void __fastcall GameSetActEnvCycle(void)
@@ -671,6 +705,13 @@ void __fastcall GameSetActEnvCycle(void)
 
 void __fastcall GameExtendLatenessGrace(DWORD dwMs);
 
+#line 432
+BOOL __fastcall GameTestRightButtonRepeat(void)
+{
+	return sgfRightButtonRepeat != FALSE;
+}
+
+#line 1546
 void __fastcall GameCreateAct(BYTE bAct, DWORD dwSeed, DWORD dwObjectSeed, DWORD dwInitLevel)
 {
 	char szFile[60];
@@ -735,10 +776,7 @@ void __fastcall GameSetLeaveSent(BOOL fValue)
 	sgfLeaveSent = fValue;
 }
 
-#line 3485
-static void __fastcall GameOptionEmptyF(INIT_PARAMS *ptParams)
-{
-}
+#line 3496
 
 #line 1610
 BOOL __fastcall GameGetLeaveSent(void)
@@ -802,10 +840,6 @@ void __fastcall GameInit(void)
 }
 
 #line 1887
-DWORD * __fastcall GameGetPingReply(void)
-{
-	return sgtGame.adwPingReply;
-}
 
 #line 1370
 void __fastcall GameUnloadActEnv(void)
@@ -997,7 +1031,7 @@ void __fastcall GameUpdatePing(void)
 	}
 }
 
-#line 3423
+#line 3434
 static void __fastcall GameOptionEmptyB(INIT_PARAMS *ptParams)
 {
 }
@@ -1104,7 +1138,7 @@ static __inline void GameCheckConnection(void)
 	}
 }
 
-#line 3650
+#line 3661
 DWORD __fastcall GameGetMemPool(void)
 {
 	return sgtGame.dwMemPool;
@@ -1350,7 +1384,7 @@ DWORD __stdcall GameOpenServerThread(LPVOID pArg)
 	int nPlayers;
 	int nLast;
 	CLIENTCOMINT *ptComInt;
-	INIT_PARAMS *ptParams;
+	DWORD dwFlags;
 
 	nLast = 0;
 	fStarted = FALSE;
@@ -1385,8 +1419,16 @@ DWORD __stdcall GameOpenServerThread(LPVOID pArg)
 					}
 					else if (nPlayers < sgnPlayerThreshold)
 					{
-						ptParams = sgptParams;
-						((GAMEINT1012EDC4 *)ptComInt)->field_30(ptParams->szGameName, &ptParams->bGamePassword, &ptParams->field_21b[23]);
+						dwFlags = 0;
+						if (sgptParams->bDifficulty == 1)
+							dwFlags = 1;
+						if (sgptParams->bDifficulty == 2)
+							dwFlags |= 2;
+						if (sgptParams->wCharFlags & 4)
+							dwFlags |= 4;
+						if (sgptParams->wCharFlags & 32)
+							dwFlags |= 8;
+						((GAMEINT1012EDC4 *)ptComInt)->field_30(sgptParams->szGameName, &sgptParams->bGamePassword, &sgptParams->field_21b[23], dwFlags);
 					}
 					nLast = nPlayers;
 				}
@@ -1433,7 +1475,12 @@ static inline void GameClearCelContext(D2CELCONTEXT *ptContext)
 		((DWORD *)ptContext)[i] = 0;
 }
 
-#line 3481
+#line 3546
+static void __fastcall GameOptionEmptyI(INIT_PARAMS *ptParams)
+{
+}
+
+#line 3492
 static void __fastcall GameOptionFrameRate(INIT_PARAMS *ptParams)
 {
 }
@@ -1497,14 +1544,7 @@ BOOL __stdcall GameDrawSlideShow(DWORD dwCount)
 
 void __fastcall GameButtonsClear(void);
 
-#line 2599
-void __fastcall GameLeaveToSlideShow(void)
-{
-	sgfSlideShow = TRUE;
-	sgbSlide = 0;
-	MsgSendEndGameAndLeave();
-	sgfLeave = TRUE;
-}
+#line 2610
 
 #line 2338
 static void __stdcall GameOnEndButtonDown(_PARAMS *ptMsg)
@@ -1533,6 +1573,13 @@ static void __stdcall GameOnEndButtonDown(_PARAMS *ptMsg)
 	StormSMsgBreakHandlerChain(ptMsg);
 }
 
+#line 3695
+void __fastcall GameColorToggle(void)
+{
+	sgfColor = sgfColor == FALSE;
+}
+
+#line 2364
 static void __stdcall GameOnEndButtonUp(_PARAMS *ptMsg)
 {
 	int nBottom;
@@ -1768,12 +1815,12 @@ BOOL __stdcall GameDrawEndGame(DWORD dwCount)
 	return FALSE;
 }
 
-#line 3473
+#line 3484
 static void __fastcall GameOptionEmptyE(INIT_PARAMS *ptParams)
 {
 }
 
-#line 2607
+#line 2618
 void __fastcall GameQueueEndGame(void)
 {
 	sgfEndGameQueued = TRUE;
@@ -1961,6 +2008,7 @@ int __cdecl ClientGameMode(void)
 	GameShutdown();
 	FogErrorManagerLog("game close end %d\n", GetTickCount());
 	SoundHdrShutdown();
+	ViewFreeGouraudTables();
 	CursorShutdown();
 	D2WinNukeCaches();
 	ClientAppModePush(APPMODE_CLOSE);
@@ -1989,12 +2037,12 @@ int __cdecl ClientGameMode(void)
 	return APPMODE_LEAVE;
 }
 
-#line 3419
+#line 3430
 static void __fastcall GameOptionEmptyD(INIT_PARAMS *ptParams)
 {
 }
 
-#line 2826
+#line 2837
 int __fastcall ClientCloseMode(void)
 {
 	ViewFreeGouraudTables();
@@ -2016,9 +2064,9 @@ static void __fastcall GameOptionAct(INIT_PARAMS *ptParams)
 {
 	if (ptParams->nAct)
 	{
-#line 3369
+#line 3380
 		D2ASSERT(ptParams->nAct < NUM_ACTS + 1);
-#line 3370
+#line 3381
 		D2ASSERT(ptParams->nAct > 0);
 		D2gameGameSetStartAct(ptParams->nAct - 1);
 	}
@@ -2040,13 +2088,9 @@ static void __fastcall GameOptionBattleNetIp(INIT_PARAMS *ptParams)
 		lstrcpyA(sgszServerType4, ptParams->szServerIp);
 }
 
-#line 3684
-void __fastcall GameColorToggle(void)
-{
-	sgfColor = sgfColor == FALSE;
-}
+#line 3695
 
-#line 3391
+#line 3402
 static void __fastcall GameOptionMcpIp(INIT_PARAMS *ptParams)
 {
 	if (strcmp(ptParams->szMcpIp, "0") != 0)
@@ -2071,25 +2115,25 @@ static void __fastcall GameOptionClass(INIT_PARAMS *ptParams)
 		gbPlayerType = 6;
 }
 
-#line 3419
+#line 3430
 
-#line 3423
+#line 3434
 
-#line 3684
+#line 3695
 
-#line 3427
+#line 3438
 static void __fastcall GameOptionWindow(INIT_PARAMS *ptParams)
 {
 	if (ptParams->bWindow)
 		ClientDisplaySetGdi();
 }
 
-#line 3457
+#line 3468
 static void __fastcall GameOptionEmptyA(INIT_PARAMS *ptParams)
 {
 }
 
-#line 3433
+#line 3444
 static void __fastcall GameOption3dfx(INIT_PARAMS *ptParams)
 {
 	if (ptParams->b3dfx)
@@ -2102,17 +2146,17 @@ static void __fastcall GameOptionOpenGL(INIT_PARAMS *ptParams)
 		ClientDisplaySetOpenGL();
 }
 
-#line 3489
+#line 3500
 static void __fastcall GameOptionEmptyG(INIT_PARAMS *ptParams)
 {
 }
 
-#line 3559
+#line 3570
 static void __fastcall GameOptionEmptyK(INIT_PARAMS *ptParams)
 {
 }
 
-#line 3445
+#line 3456
 static void __fastcall GameOptionD3D(INIT_PARAMS *ptParams)
 {
 	if (ptParams->bD3D)
@@ -2125,17 +2169,17 @@ static void __fastcall GameOptionRave(INIT_PARAMS *ptParams)
 		ClientDisplaySetRave();
 }
 
-#line 3415
+#line 3426
 static void __fastcall GameOptionEmptyC(INIT_PARAMS *ptParams)
 {
 }
 
-#line 3563
+#line 3574
 static void __fastcall GameOptionEmptyL(INIT_PARAMS *ptParams)
 {
 }
 
-#line 3461
+#line 3472
 static void __fastcall GameOptionGamma(INIT_PARAMS *ptParams)
 {
 	if (ptParams->dwGamma)
@@ -2153,11 +2197,8 @@ static void __fastcall GameOptionVSync(INIT_PARAMS *ptParams)
 #line 3485
 
 #line 1520
-void __fastcall GameEmptyUnused(void)
-{
-}
 
-#line 3493
+#line 3504
 static void __fastcall GameOptionLog(INIT_PARAMS *ptParams)
 {
 	if (ptParams->bLog)
@@ -2170,7 +2211,7 @@ static void __fastcall GameOptionSeed(INIT_PARAMS *ptParams)
 		D2gameGameSetSeed(ptParams->dwSeed);
 }
 
-#line 3509
+#line 3520
 static void __fastcall GameOptionName(INIT_PARAMS *ptParams)
 {
 	int nSize;
@@ -2187,12 +2228,12 @@ static void __fastcall GameOptionName(INIT_PARAMS *ptParams)
 	}
 }
 
-#line 3505
+#line 3516
 static void __fastcall GameOptionEmptyH(INIT_PARAMS *ptParams)
 {
 }
 
-#line 3525
+#line 3536
 static void __fastcall GameOptionRealm(INIT_PARAMS *ptParams)
 {
 	StormSStrCopy(gszPlrRealm, ptParams->szCharRealm, 32);
@@ -2203,9 +2244,9 @@ static void __fastcall GameOptionSetEnvFlag(INIT_PARAMS *ptParams)
 	EnvSetFlagsFirstBitInverted(0);
 }
 
-#line 3539
+#line 3550
 
-#line 3543
+#line 3554
 static void __fastcall GameOptionCTemp(INIT_PARAMS *ptParams)
 {
 	EnvSetClass(ptParams->bCTemp);
@@ -2222,21 +2263,18 @@ static void __fastcall GameOptionComInt(INIT_PARAMS *ptParams)
 		sgptComInt = (GAMEINT1012EDC4 *)ptParams->dwComInt;
 }
 
-#line 3563
+#line 3574
 
-#line 3567
+#line 3578
 static void __fastcall GameOptionNoCompress(INIT_PARAMS *ptParams)
 {
 	if (ptParams->bNoCompress)
 		D2CMPSpriteCacheLoadSettings(ptParams->bNoCompress);
 }
 
-#line 3477
-static void __fastcall GameOptionEmptyJ(INIT_PARAMS *ptParams)
-{
-}
+#line 3488
 
-#line 3573
+#line 3584
 static void __fastcall GameOptionTxt(INIT_PARAMS *ptParams)
 {
 	D2CommonDataTblsSetReady(ptParams->bTxt == 0);
@@ -2284,9 +2322,9 @@ DWORD __fastcall GameGetFrame(void)
 	return sgtGame.dwFrame;
 }
 
-#line 3559
+#line 3570
 
-#line 3620
+#line 3631
 DWORD __fastcall GameGetTickNow(void)
 {
 	return sgtGame.dwTickNow;
@@ -2307,13 +2345,13 @@ int __fastcall GameGetSkippedFps(void)
 	return sgtGame.nSkippedFps;
 }
 
-#line 3645
+#line 3656
 DWORD __fastcall GameGetWalkStepArg(void)
 {
 	return sgtGame.field_44;
 }
 
-#line 3655
+#line 3666
 DWORD __fastcall GameGetGameType(void)
 {
 	return gnGameType;
@@ -2328,7 +2366,7 @@ void __fastcall GameExtendLatenessGrace(DWORD dwMs)
 		sgtGame.dwTickLatenessGrace = dwTick;
 }
 
-#line 3689
+#line 3700
 BOOL __fastcall GameGetColor(void)
 {
 	return sgfColor;
@@ -2339,19 +2377,19 @@ void __fastcall GameSetDifficulty(BYTE bValue)
 	sgbDifficulty = bValue;
 }
 
-#line 3640
+#line 3651
 DWORD __fastcall GameGetFrameNumber(void)
 {
 	return sgtGame.dwFrame;
 }
 
-#line 3699
+#line 3710
 void __fastcall GameSetExpansion(BYTE bValue)
 {
 	sgtGame.fExpansion = bValue;
 }
 
-#line 3669
+#line 3680
 void __fastcall GameColorLoad(void)
 {
 	HANDLE hFile;
@@ -2367,18 +2405,15 @@ void __fastcall GameColorLoad(void)
 	}
 }
 
-#line 3704
+#line 3715
 BOOL __fastcall GameIsExpansion(void)
 {
 	return sgtGame.fExpansion;
 }
 
-#line 3535
-static void __fastcall GameOptionEmptyI(INIT_PARAMS *ptParams)
-{
-}
+#line 3546
 
-#line 3709
+#line 3720
 BYTE __fastcall GameGetDifficulty(void)
 {
 	return sgbDifficulty;
