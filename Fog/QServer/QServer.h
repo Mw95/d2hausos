@@ -3,6 +3,7 @@
 
 #include <windows.h>
 #include <winsock.h>
+int __fastcall SafesockCloseSocket(SOCKET hSocket);
 
 #define READ_BUFFER_SIZE 1460
 #define MAX_MSG_SIZE 1460

@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <eh.h>
 #include <string.h>
-#include "StormImports.h"
+#include "Storm.h"
 #include "FogLocalSafesock.h"
 #include "D2Macros.h"
 
@@ -128,7 +128,7 @@ void __fastcall sDumpStack(void)
 	DWORD dwNoStackDump;
 
 	dwNoStackDump = 0;
-	StormSRegLoadValue("Diablo II", "NoStackDump", 0, &dwNoStackDump);
+	SRegLoadValue("Diablo II", "NoStackDump", 0, &dwNoStackDump);
 	if (dwNoStackDump)
 	{
 		FogErrorManagerLog("sDumpStack: Stack dump turned off in registry");

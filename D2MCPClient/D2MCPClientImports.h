@@ -21,7 +21,7 @@ void __stdcall D2QSSocketSetDispatcher(D2QSSOCKET *pSocket, D2QSDISPATCH fpDispa
 SAFESOCK *__stdcall D2QSSocketGetConnection(D2QSSOCKET *pSocket);
 
 extern "C" DWORD __stdcall StormOrdinal506(DWORD);
-#define StormSStrLen(pszString) \
+#define SStrLen(pszString) \
 	StormOrdinal506((DWORD)(pszString))
 
 #endif

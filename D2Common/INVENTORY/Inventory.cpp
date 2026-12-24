@@ -1845,6 +1845,7 @@ void __stdcall INVENTORYWriteSaveHeaderItems(HUNIT hUnit, PTSAVEHEADER ptSaveHea
 	BYTE bCategory;
 	BYTE abArmTypes[6];
 	DWORD i;
+	int nArmType;
 	PTTOKENTXT ptArmType;
 	DWORD dwIndex;
 	BYTE *pbByte;
@@ -1870,7 +1871,8 @@ void __stdcall INVENTORYWriteSaveHeaderItems(HUNIT hUnit, PTSAVEHEADER ptSaveHea
 		{
 			if (!COMPOSITTestSlotMember((int)i))
 				continue;
-			ptArmType = TokTblsGetArmor(COMPOSITGetComponentByte(i, abArmTypes));
+			nArmType = COMPOSITGetComponentByte(i, abArmTypes);
+			ptArmType = TokTblsGetArmor(nArmType);
 			for (dwIndex = 1; ; dwIndex++)
 			{
 				if (dwIndex >= sgdwItemGfxCodeCount)
