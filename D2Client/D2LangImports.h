@@ -3,8 +3,8 @@
 
 #include "D2Lang.imports.h"
 
-#ifndef D2LangStrNewTable
-#define D2LangStrNewTable(hArchive, pszLanguage, fExpansion) \
+#ifndef StrNewTable
+#define StrNewTable(hArchive, pszLanguage, fExpansion) \
 	((BOOL)D2LangOrdinal10000((DWORD)(hArchive), (DWORD)(pszLanguage), (DWORD)(fExpansion)))
 #endif
 
@@ -13,13 +13,13 @@
 	((void *)D2LangOrdinal10004((WORD)(wStringId)))
 #endif
 
-#ifndef D2LangStrGetUseLanguage
-#define D2LangStrGetUseLanguage() \
+#ifndef StrGetUseLanguage
+#define StrGetUseLanguage() \
 	((int)D2LangOrdinal10007())
 #endif
 
-#ifndef D2LangStrFormatInt
-#define D2LangStrFormatInt(pszDst, nValue, nMaxLength) \
+#ifndef StrFormatInt
+#define StrFormatInt(pszDst, nValue, nMaxLength) \
 	D2LangOrdinal10009((DWORD)(pszDst), (DWORD)(nValue), (DWORD)(nMaxLength))
 #endif
 
@@ -240,17 +240,17 @@
 	((void *)Unicode::win2Unicode((Unicode *)(DWORD)(pszDst), (const char *)(DWORD)(pszSrc), (int)(nCount)))
 #endif
 
-#ifndef D2LangStrNewTableRaw
-#define D2LangStrNewTableRaw D2LangOrdinal10000
+#ifndef StrNewTableRaw
+#define StrNewTableRaw D2LangOrdinal10000
 #endif
-#ifndef D2LangStrGetStringByIndexRaw
-#define D2LangStrGetStringByIndexRaw D2LangOrdinal10004
+#ifndef StrGetStringByIndexRaw
+#define StrGetStringByIndexRaw D2LangOrdinal10004
 #endif
-#ifndef D2LangStrGetUseLanguageRaw
-#define D2LangStrGetUseLanguageRaw D2LangOrdinal10007
+#ifndef StrGetUseLanguageRaw
+#define StrGetUseLanguageRaw D2LangOrdinal10007
 #endif
-#ifndef D2LangStrFormatIntRaw
-#define D2LangStrFormatIntRaw D2LangOrdinal10009
+#ifndef StrFormatIntRaw
+#define StrFormatIntRaw D2LangOrdinal10009
 #endif
 #ifndef D2LangUnicodeConstructRaw
 #define D2LangUnicodeConstructRaw D2LangOrdinal10014_ThisCall

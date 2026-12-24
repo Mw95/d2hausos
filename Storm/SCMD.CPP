@@ -114,7 +114,7 @@ static CMDLIST sgtCmdArgList;
 
 static CMDLIST sgtCmdOptions;
 
-extern CMDLIST *SCmdList(int nList);   __inline CMDLIST *SCmdList(int nList)
+static inline CMDLIST *SCmdList(int nList)
 {
 	return nList ? &sgtCmdOptions : &sgtCmdArgList;
 }

@@ -44,8 +44,8 @@
 	D2CMPOrdinal10046((DWORD)(pFile))
 #endif
 
-#ifndef D2CMPSpriteCacheInitAll
-#define D2CMPSpriteCacheInitAll(pPool, dwGfxMax, dwCelDataMax, dwMemory) \
+#ifndef D2CMPSpriteCacheInit
+#define D2CMPSpriteCacheInit(pPool, dwGfxMax, dwCelDataMax, dwMemory) \
 	D2CMPOrdinal10052((DWORD)(pPool), (DWORD)(dwGfxMax), (DWORD)(dwCelDataMax), (DWORD)(dwMemory))
 #endif
 
@@ -144,8 +144,8 @@
 #ifndef D2CMPCelFileGetNumFramesRaw
 #define D2CMPCelFileGetNumFramesRaw D2CMPOrdinal10046
 #endif
-#ifndef D2CMPSpriteCacheInitAllRaw
-#define D2CMPSpriteCacheInitAllRaw D2CMPOrdinal10052
+#ifndef D2CMPSpriteCacheInitRaw
+#define D2CMPSpriteCacheInitRaw D2CMPOrdinal10052
 #endif
 #ifndef D2CMPSpriteCacheGetContextCelRaw
 #define D2CMPSpriteCacheGetContextCelRaw D2CMPOrdinal10055

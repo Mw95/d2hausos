@@ -1,4 +1,5 @@
 #define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\GAME\\Task.cpp"
+#define LINKLIST_BODIES_AT_END
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "Linklist.h"
@@ -204,35 +205,6 @@ __inline void TaskQueueTakeShare(TASKQUEUE *ptNew)
 	LinkListInsertHead(&sgtQueues, &ptNew->tLink);
 }
 
-extern void TaskQueueRebalance(DWORD nQueue);
-__inline void TaskQueueRebalance(DWORD nQueue)
-{
-	DWORD i;
-	TASKQUEUE *ptQueue;
-
-	sgtTasksLock.Enter();
-	ptQueue = sgaptQueue[nQueue & (TASKQSLOTS - 1)];
-	if (ptQueue)
-	{
-		for (i = 0; i < arrsize(sgaptQueue); i++)
-			sgatQueueCritSect[i].Enter();
-		LinkListUnlink(&ptQueue->tLink);
-		TaskQueueTakeShare(ptQueue);
-		for (i = 0; i < arrsize(sgaptQueue); i++)
-			sgatQueueCritSect[i].Leave();
-		sgdwQueues++;
-		sgdwNumTasks++;
-		sgfPerfCounter = FALSE;
-		sgtQueues.ptNext = &sgtQueues;
-		sgtQueues.ptPrev = &sgtQueues;
-		sgaptQueue[0] = ptQueue;
-		sgaptQueue[1] = ptQueue;
-	}
-	sgtTasksLock.Leave();
-	sgtTasksLock.Leave();
-	sgtTasksLock.Leave();
-}
-
 int __cdecl TaskCreateQueue(void)
 {
 	DWORD nIndex;
@@ -420,7 +392,7 @@ static inline void TaskRunGameFrame(DWORD nQueue, TASK *ptTask)
 		return;
 	GameUpdate(ptGame);
 	GameSendAllClientUpdates(ptGame, 0);
-	dwNow = FogAsyncDataGetTime();
+	dwNow = AsyncDataGetTime();
 	if (dwNow - ptGame->dwMessageTick > TASK_MESSAGETIMEOUT)
 	{
 		for (ptClient = ptGame->ptClientList; ptClient; ptClient = ptNext)
@@ -458,3 +430,6 @@ TASKLOCK::~TASKLOCK()
 {
 	DeleteCriticalSection(this);
 }
+
+#undef LINKLIST_BODIES_AT_END
+#include "Linklist.h"

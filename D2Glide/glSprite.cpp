@@ -1,16 +1,16 @@
 #define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Glide\\Src\\glSprite.cpp"
 #include "glCore.h"
 #include "glCaches.h"
-#include "StormImports.h"
+#include "Storm.h"
 #include "D2GlideImports.h"
-#include "D2Macros.h"
+#include "Macros.h"
 #include "glMinMax.h"
 
 #define DECOMPRESSION_BUFFER_SIZE 65536
 
 struct D2CELCONTEXT
 {
-	void *hCel;
+	D2CEL *hCel;
 };
 
 struct D2CLIPRECT
@@ -71,7 +71,7 @@ void __fastcall GlideSpriteOpen(void)
 	sgpbDecompressionBuffer = (BYTE *)D2ALLOC2(65536);
 #line 77
 	sgpbHighlightBuffer = (BYTE *)D2ALLOC2(65536);
-	D2CMPCelSetHardwareFree(GlideSpriteCelFreed);
+	D2CMPCelSetHardwareFree((PFNFREEHARDWARE)GlideSpriteCelFreed);
 	sgfSpriteTmuByCache = FALSE;
 	sgnSpriteTmu = gnTmuCount > 1;
 	if (gnTmuCount > 1 && !GlideIsInGame())
@@ -100,12 +100,12 @@ static void __fastcall GlideSpriteCelFreed(GLTEXLOCATION *ptLocations)
 	int nItem;
 	int i;
 
-	for (i = 5; i; i--, ptLocations++)
+	for (i = 0; i < 5; i++)
 	{
-		nCache = ptLocations->nWhichCache - 1;
+		nCache = ptLocations[i].nWhichCache - 1;
 		if (nCache < 0)
 			continue;
-		nItem = ptLocations->nIndex - 1;
+		nItem = ptLocations[i].nIndex - 1;
 		if (nItem < 0)
 			continue;
 		((GLTEXCACHEITEM *)gatTextureCache[nCache].tItems)[nItem].ptLocations = NULL;

@@ -68,7 +68,7 @@ static __inline DWORD CpuGetBrand(void)
 	nCpuid1 = CpuGetCpuid1();
 	nVendor = CpuGetVendor();
 	nFamily = (nCpuid1 >> 8) & 15;
-	if (nVendor == 1 && (nFamily >= 7 || (nFamily == 6 && (nCpuid1 & 240) >= 128)))
+	if (nVendor == 1 && (nFamily >= 7 || (nFamily == 6 && (nCpuid1 & 0xf0) >= 0x80)))
 	{
 		__asm
 		{

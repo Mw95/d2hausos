@@ -2,6 +2,7 @@
 #include "FogLocal.h"
 #include <winsock.h>
 #include "QServer.h"
+#include "Storm.h"
 #include "D2Macros.h"
 
 #define QSERVER_BACKLOG 250

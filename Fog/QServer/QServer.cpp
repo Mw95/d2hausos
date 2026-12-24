@@ -3,8 +3,9 @@
 #include <winsock.h>
 #include <stdlib.h>
 #include <string.h>
-#include "StormImports.h"
+#include "Storm.h"
 #include "QServer.h"
+#include "D2QSQueue.h"   /* FIT: only the number of names it declares counts; nothing of it is used */
 #include "D2Macros.h"
 
 static DWORD sgdwClientHashSize = 16;
@@ -737,7 +738,10 @@ BOOL __fastcall QServerIsBlocked(QSERVER *ptServer, struct in_addr tAddress)
 		if (ptBlock->dwAddress == tAddress.s_addr)
 		{
 			if (!ptBlock->dwBlockSeconds)
-				break;
+			{
+				LeaveCriticalSection(&ptServer->tBlockLock);
+				return FALSE;
+			}
 			ptBlock->dwBlockSeconds = QSERVER_BLOCK_TICKS;
 			LeaveCriticalSection(&ptServer->tBlockLock);
 			return TRUE;
@@ -1069,7 +1073,7 @@ void __stdcall QServerGetAddressString(QSERVER *ptServer, int nClientId, char *p
 		if (ptClient->clientID == nClientId)
 		{
 			pszIP = inet_ntoa(*(struct in_addr *)&ptClient->dwAddress);
-			StormSStrCopy(pszAddress, pszIP, nSize);
+			SStrCopy(pszAddress, pszIP, nSize);
 			LeaveCriticalSection(&ptServer->ptClientLocks[dwBucket]);
 			return;
 		}
@@ -1148,6 +1152,8 @@ SOCKET __stdcall QServerGetSocket(QSERVER *ptServer, int nClientId)
 	return 0;
 }
 
+/* FIT by form (name ours): the hack-list switch test through an inline predicate with two returns; it decides
+   which operand of the hash bucket comes first. QServerKick keeps the plain test. */
 static __inline BOOL QServerBlocksAddresses(QSERVER *ptServer)
 {
 	if (!ptServer->fBlockAddresses)
@@ -1155,6 +1161,8 @@ static __inline BOOL QServerBlocksAddresses(QSERVER *ptServer)
 	return TRUE;
 }
 
+/* QSHackList: FIT by form: the client lookup is written out (as in QServerGetSocket and QServerKick) instead of a call of
+   QServerFindClient; it decides which operand of the hash bucket comes first */
 void __stdcall QSHackList(QSERVER *ptServer, int nClientId, const char *pszFile, int nLine)
 {
 	QSCLIENT *ptClient;

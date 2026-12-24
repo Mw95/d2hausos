@@ -1,9 +1,8 @@
 #define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Direct3D\\Src\\d3dWall.cpp"
 #include "d3dCaches.h"
-#include "StormImports.h"
+#include "Storm.h"
 #include "D2Direct3DImports.h"
-#include "D2Macros.h"
-  extern int PLACEHOLDER_WallTopCounterPad00; extern int PLACEHOLDER_WallTopCounterPad01; extern int PLACEHOLDER_WallTopCounterPad02; extern int PLACEHOLDER_WallTopCounterPad03; extern int PLACEHOLDER_WallTopCounterPad04; extern int PLACEHOLDER_WallTopCounterPad05; extern int PLACEHOLDER_WallTopCounterPad06; extern int PLACEHOLDER_WallTopCounterPad07; extern int PLACEHOLDER_WallTopCounterPad08; extern int PLACEHOLDER_WallTopCounterPad09; extern int PLACEHOLDER_WallTopCounterPad10; extern int PLACEHOLDER_WallTopCounterPad11; extern int PLACEHOLDER_WallTopCounterPad12; extern int PLACEHOLDER_WallTopCounterPad13; extern int PLACEHOLDER_WallTopCounterPad14; extern int PLACEHOLDER_WallTopCounterPad15; extern int PLACEHOLDER_WallTopCounterPad16; extern int PLACEHOLDER_WallTopCounterPad17; extern int PLACEHOLDER_WallTopCounterPad18; extern int PLACEHOLDER_WallTopCounterPad19; extern int PLACEHOLDER_WallTopCounterPad20; extern int PLACEHOLDER_WallTopCounterPad21; extern int PLACEHOLDER_WallTopCounterPad22; extern int PLACEHOLDER_WallTopCounterPad23; extern int PLACEHOLDER_WallTopCounterPad24; extern int PLACEHOLDER_WallTopCounterPad25; extern int PLACEHOLDER_WallTopCounterPad26; extern int PLACEHOLDER_WallTopCounterPad27; extern int PLACEHOLDER_WallTopCounterPad28; extern int PLACEHOLDER_WallTopCounterPad29; extern int PLACEHOLDER_WallTopCounterPad30; extern int PLACEHOLDER_WallTopCounterPad31; extern int PLACEHOLDER_WallTopCounterPad32; extern int PLACEHOLDER_WallTopCounterPad33; extern int PLACEHOLDER_WallTopCounterPad34; extern int PLACEHOLDER_WallTopCounterPad35; extern int PLACEHOLDER_WallTopCounterPad36; extern int PLACEHOLDER_WallTopCounterPad37; extern int PLACEHOLDER_WallTopCounterPad38; extern int PLACEHOLDER_WallTopCounterPad39;
+#include "Macros.h"
 #define NUMBER_OF_SUPPORTED_TILE_TYPES	10
 
 static D3DTLVERTEX sgatWallGrid[15] = { 0 };
@@ -103,7 +102,7 @@ static inline BOOL D3DWallOnScreen(const D3DTLVERTEX *ptVertex, const RECT *prCl
 
 static void __fastcall D3DWallGetClip(int nBoundary, BOOL fPerspective, RECT *prClip, int *pnXScrollOffset);
 
-BOOL __fastcall D3DWallDrawFlat(D3DTILE *pTile, int nX, int nY, BYTE bLight, BYTE bAlpha, int nBoundary)
+BOOL __fastcall D3DWallDrawFlat(D2TILE *pTile, int nX, int nY, BYTE bLight, BYTE bAlpha, int nBoundary)
 {
 	BOOL fDrawn;
 	RECT tClip;
@@ -181,7 +180,7 @@ static void __fastcall D3DWallGetClip(int nBoundary, BOOL fPerspective, RECT *pr
 	}
 }
 
-BOOL __fastcall D3DWallDrawFlatPerspective(D3DTILE *pTile, int nX, int nY, BYTE bLight, BYTE bAlpha, int nBoundary)
+BOOL __fastcall D3DWallDrawFlatPerspective(D2TILE *pTile, int nX, int nY, BYTE bLight, BYTE bAlpha, int nBoundary)
 {
 	BOOL fDrawn;
 	RECT tClip;
@@ -243,14 +242,14 @@ BOOL __fastcall D3DWallDrawFlatPerspective(D3DTILE *pTile, int nX, int nY, BYTE 
 	return fDrawn;
 }
 
-static inline BOOL D3DWallLoadTile(D3DTILE *pTile)
+static inline BOOL D3DWallLoadTile(D2TILE *pTile)
 {
 	if (D2CMPTileCacheLoadTile(pTile, 1, 0))
 		return TRUE;
 	return FALSE;
 }
 
-BOOL __fastcall D3DDrawWallLight(D3DTILE *pTile, int nX, int nY, BYTE bLight, int nBoundary)
+BOOL __fastcall D3DDrawWallLight(D2TILE *pTile, int nX, int nY, BYTE bLight, int nBoundary)
 {
 	BYTE bAlpha;
 	BOOL fDrawn;
@@ -274,7 +273,7 @@ BOOL __fastcall D3DDrawWallLight(D3DTILE *pTile, int nX, int nY, BYTE bLight, in
 	return fDrawn;
 }
 
-static inline BOOL D3DWallDrawLit(D3DTILE *pTile, int nX, int nY, const DWORD *pdwLight, BYTE bAlpha, int nBoundary)
+static inline BOOL D3DWallDrawLit(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, BYTE bAlpha, int nBoundary)
 {
 	BOOL fDrawn;
 	DWORD dwLeft;
@@ -311,9 +310,9 @@ static inline BOOL D3DWallDrawLit(D3DTILE *pTile, int nX, int nY, const DWORD *p
 	return fDrawn;
 }
 
-static BOOL __fastcall D3DWallDrawLitPerspective(D3DTILE *pTile, int nX, int nY, const DWORD *pdwLight, BYTE bAlpha, int nBoundary);
+static BOOL __fastcall D3DWallDrawLitPerspective(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, BYTE bAlpha, int nBoundary);
 
-BOOL __fastcall D3DDrawWallLit(D3DTILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary, BYTE bAlpha)
+BOOL __fastcall D3DDrawWallLit(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary, BYTE bAlpha)
 {
 	BOOL fDrawn;
 
@@ -331,10 +330,9 @@ BOOL __fastcall D3DDrawWallLit(D3DTILE *pTile, int nX, int nY, const DWORD *pdwL
 	return fDrawn;
 }
 
-extern int PLACEHOLDER_WallCounterPad00; extern int PLACEHOLDER_WallCounterPad01; extern int PLACEHOLDER_WallCounterPad02; extern int PLACEHOLDER_WallCounterPad03; extern int PLACEHOLDER_WallCounterPad04; extern int PLACEHOLDER_WallCounterPad05; extern int PLACEHOLDER_WallCounterPad06; extern int PLACEHOLDER_WallCounterPad07; extern int PLACEHOLDER_WallCounterPad08; extern int PLACEHOLDER_WallCounterPad09; extern int PLACEHOLDER_WallCounterPad10; extern int PLACEHOLDER_WallCounterPad11; extern int PLACEHOLDER_WallCounterPad12; extern int PLACEHOLDER_WallCounterPad13; extern int PLACEHOLDER_WallCounterPad14; extern int PLACEHOLDER_WallCounterPad15; extern int PLACEHOLDER_WallCounterPad16; extern int PLACEHOLDER_WallCounterPad17; extern int PLACEHOLDER_WallCounterPad18; extern int PLACEHOLDER_WallCounterPad19; extern int PLACEHOLDER_WallCounterPad20; extern int PLACEHOLDER_WallCounterPad21;
-extern int PLACEHOLDER_WallCounterPad08; extern int PLACEHOLDER_WallCounterPad09; extern int PLACEHOLDER_WallCounterPad10; extern int PLACEHOLDER_WallCounterPad11; extern int PLACEHOLDER_WallCounterPad12; extern int PLACEHOLDER_WallCounterPad13; extern int PLACEHOLDER_WallCounterPad14; extern int PLACEHOLDER_WallCounterPad15;
+extern int PLACEHOLDER_WallCounterPad00; extern int PLACEHOLDER_WallCounterPad01; extern int PLACEHOLDER_WallCounterPad02; extern int PLACEHOLDER_WallCounterPad03; extern int PLACEHOLDER_WallCounterPad04; extern int PLACEHOLDER_WallCounterPad05; extern int PLACEHOLDER_WallCounterPad06; extern int PLACEHOLDER_WallCounterPad07; extern int PLACEHOLDER_WallCounterPad08; extern int PLACEHOLDER_WallCounterPad09; extern int PLACEHOLDER_WallCounterPad10; extern int PLACEHOLDER_WallCounterPad11; extern int PLACEHOLDER_WallCounterPad12; extern int PLACEHOLDER_WallCounterPad13; extern int PLACEHOLDER_WallCounterPad14; extern int PLACEHOLDER_WallCounterPad15; extern int PLACEHOLDER_WallCounterPad16; extern int PLACEHOLDER_WallCounterPad17; extern int PLACEHOLDER_WallCounterPad18; extern int PLACEHOLDER_WallCounterPad19; extern int PLACEHOLDER_WallCounterPad20; extern int PLACEHOLDER_WallCounterPad21; extern int PLACEHOLDER_WallCounterPad22; extern int PLACEHOLDER_WallCounterPad23; extern int PLACEHOLDER_WallCounterPad24; extern int PLACEHOLDER_WallCounterPad25; extern int PLACEHOLDER_WallCounterPad26; extern int PLACEHOLDER_WallCounterPad27; extern int PLACEHOLDER_WallCounterPad28; extern int PLACEHOLDER_WallCounterPad29; extern int PLACEHOLDER_WallCounterPad30; extern int PLACEHOLDER_WallCounterPad31; extern int PLACEHOLDER_WallCounterPad32;
 
-static BOOL __fastcall D3DWallDrawLitPerspective(D3DTILE *pTile, int nX, int nY, const DWORD *pdwLight, BYTE bAlpha, int nBoundary)
+static BOOL __fastcall D3DWallDrawLitPerspective(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, BYTE bAlpha, int nBoundary)
 {
 	DWORD adwColor[3];
 	DWORD dwLeft;
@@ -344,7 +342,7 @@ static BOOL __fastcall D3DWallDrawLitPerspective(D3DTILE *pTile, int nX, int nY,
 	int nOffsetX;
 	RECT tClip;
 	int nShift;
-	D3DTILECOMP *ptComp;
+	D2TILECOMP *ptComp;
 	int nPartY;
 	const D3DWALLCORNER *ptLeft;
 	const D3DWALLCORNER *ptRight;
@@ -440,7 +438,7 @@ static BOOL __fastcall D3DWallDrawLitPerspective(D3DTILE *pTile, int nX, int nY,
 	return fDrawn;
 }
 
-BOOL __fastcall D3DDrawWallOpaque(D3DTILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary)
+BOOL __fastcall D3DDrawWallOpaque(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary)
 {
 	BOOL fDrawn;
 

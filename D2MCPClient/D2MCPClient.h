@@ -173,7 +173,7 @@ void __stdcall D2MCPSetQueueReply(BOOL f);
 BYTE *__cdecl D2MCPGetLastCharacterData(void);
 void __stdcall D2MCPSetLastCharacterData(BYTE *pbMsg, DWORD dwLength);
 
-BOOL __stdcall ToMCPCreateCharacter(const char *pszName, DWORD dwClass, DWORD dwFlags);
+BOOL __stdcall ToMCPCreateCharacter(const char *pszName, DWORD dwClass, WORD wFlags);
 BOOL __stdcall ToMCPSelectCharacter(const char *pszName);
 BOOL __fastcall ToMCPSendHandshake(D2MCPCONNECT *ptConnect);
 BOOL __fastcall ToMCPSendCreateCharacter(const char *pszName, DWORD dwClass, WORD wFlags);

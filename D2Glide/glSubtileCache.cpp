@@ -1,8 +1,8 @@
 #define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Glide\\Src\\glSubtileCache.cpp"
 #include "glCaches.h"
-#include "StormImports.h"
+#include "Storm.h"
 #include "D2GlideImports.h"
-#include "D2Macros.h"
+#include "Macros.h"
 
 #define INVALID_HARDWARE_ADDRESS	0
 
@@ -192,7 +192,7 @@ static inline void GlideSubtileCacheEvict(GLCACHE *tCache)
 	{
 		if (tTempItem->pTile)
 		{
-			((GLTILECOMP *)tTempItem->pTile)->sCacheIndex = 0;
+			((D2TILECOMP *)tTempItem->pTile)->sCacheIndex = 0;
 			tTempItem->pTile = NULL;
 		}
 		GlideSubtileFreePushBack(tCache, tTempItem);
@@ -211,7 +211,7 @@ void __fastcall GlideSubtileCacheFree(GLCACHE *tCache, int nIndex)
 	{
 		if (tTempItem->pTile)
 		{
-			((GLTILECOMP *)tTempItem->pTile)->sCacheIndex = 0;
+			((D2TILECOMP *)tTempItem->pTile)->sCacheIndex = 0;
 			tTempItem->pTile = NULL;
 		}
 		GlideSubtileFreePushBack(tCache, tTempItem);

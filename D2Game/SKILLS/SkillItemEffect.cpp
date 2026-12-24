@@ -81,34 +81,34 @@ static const ITEMEFFECT sgtItemEffects[] =
 
 BOOL __fastcall SkillsItemEffectSelf(GAME *ptGame, UNIT *hUnit, int nLevel)
 {
-	D2CommonUnitSetTarget(hUnit, hUnit);
+	UnitSetTarget(hUnit, hUnit);
 	return TRUE;
 }
 
 BOOL __fastcall SkillsItemEffectRandomSpot(GAME *ptGame, UNIT *hUnit, int nLevel)
 {
-	DWORD hRoom;
-	void *ptPath;
+	GAMEROOM *hRoom;
+	PATH *ptPath;
 	DWORD dwPattern;
 	DWORD dwMask;
 	int nX;
 	int nY;
 	int i;
 
-	hRoom = D2CommonUnitGetPathRoom(hUnit);
+	hRoom = (GAMEROOM *)UnitGetPathRoom(hUnit);
 	ptPath = hUnit->ptPath;
-	dwPattern = D2CommonPathGetCollisionPatternByUnit(hUnit);
-	dwMask = D2CommonPathGetCollisionMask(ptPath);
+	dwPattern = PathGetCollisionPatternByUnit(hUnit);
+	dwMask = PathGetCollisionMask(ptPath);
 	for (i = 0; i < TELEPORT_TRIES; i++)
 	{
-		nX = (int)D2CommonSeedRand(&hUnit->tSeed, TELEPORT_RANGE * 2) + (int)D2CommonUnitGetX(hUnit) - TELEPORT_RANGE;
-		nY = (int)D2CommonSeedRand(&hUnit->tSeed, TELEPORT_RANGE * 2) + (int)D2CommonUnitGetY(hUnit) - TELEPORT_RANGE;
-		if (!D2CommonCollisnTestPattern(hRoom, nX, nY, dwPattern, dwMask))
+		nX = (int)SeedRand(&hUnit->tSeed, TELEPORT_RANGE * 2) + (int)UnitGetX(hUnit) - TELEPORT_RANGE;
+		nY = (int)SeedRand(&hUnit->tSeed, TELEPORT_RANGE * 2) + (int)UnitGetY(hUnit) - TELEPORT_RANGE;
+		if (!CollisnTestPattern(hRoom, nX, nY, dwPattern, dwMask))
 			break;
 	}
 	if (i >= TELEPORT_TRIES)
 		return FALSE;
-	D2CommonPathSetTargetCoord(hUnit->ptPath, nX, nY);
+	PathSetTargetCoord(hUnit->ptPath, nX, nY);
 	return TRUE;
 }
 
@@ -121,7 +121,7 @@ BOOL __fastcall SkillsItemEffectCorpse(GAME *ptGame, UNIT *hUnit, int nLevel)
 	hCorpse = SkillsFindCorpseNear(hUnit, hTarget, SKILL_CORPSE_EXPLOSION, nLevel);
 	if (hCorpse)
 	{
-		D2CommonUnitSetTarget(hUnit, hCorpse);
+		UnitSetTarget(hUnit, hCorpse);
 		return TRUE;
 	}
 	return FALSE;
@@ -130,13 +130,13 @@ BOOL __fastcall SkillsItemEffectCorpse(GAME *ptGame, UNIT *hUnit, int nLevel)
 BOOL __fastcall SkillsItemEffectAttacker(GAME *ptGame, UNIT *hUnit, int nLevel)
 {
 	if (!SUnitGetTarget(ptGame, hUnit))
-		D2CommonUnitSetTarget(hUnit, SUnitGetLastAttacker(ptGame, hUnit));
+		UnitSetTarget(hUnit, SUnitGetLastAttacker(ptGame, hUnit));
 	return TRUE;
 }
 
 void __fastcall SkillsItemEffectOn(UNIT *hUnit, int nSkillId, int nLevel, UNIT *hTarget)
 {
-	if (hTarget && (!hUnit || !D2CommonStatsGetState(hUnit, 54)))
+	if (hTarget && (!hUnit || !StatsGetState(hUnit, 54)))
 	{
 		SkillsItemEffectDo(hUnit, nSkillId, nLevel, hTarget, 0, 0);
 		SUnitMsgItemEffectOn(hUnit, nSkillId, nLevel, hTarget->eType, hTarget->dwId);
@@ -155,7 +155,7 @@ void __fastcall SkillsItemEffectDo(UNIT *hUnit, int nSkillId, int nLevel, UNIT *
 
 	if (!hUnit)
 		return;
-	ptSkillData = (SKILLSTXT *)D2CommonDataTblsGetSkill(nSkillId);
+	ptSkillData = (SKILLSTXT *)DataTblsGetSkill(nSkillId);
 #line 168
 	D2ASSERT(ptSkillData);
 	if (hUnit->eType == UNIT_PLAYER)
@@ -175,12 +175,12 @@ void __fastcall SkillsItemEffectDo(UNIT *hUnit, int nSkillId, int nLevel, UNIT *
 		return;
 	ptGame = SUnitGetGame(hUnit);
 	hOldTarget = SUnitGetTarget(ptGame, hUnit);
-	nOldX = (int)D2CommonPathGetTargetXRaw((DWORD)hUnit->ptPath);
-	nOldY = (int)D2CommonPathGetTargetYRaw((DWORD)hUnit->ptPath);
+	nOldX = (int)PathGetTargetX(hUnit->ptPath);
+	nOldY = (int)PathGetTargetY(hUnit->ptPath);
 	if (hTarget)
-		D2CommonUnitSetTarget(hUnit, hTarget);
+		UnitSetTarget(hUnit, hTarget);
 	else
-		D2CommonPathSetTargetCoord(hUnit->ptPath, nX, nY);
+		PathSetTargetCoord(hUnit->ptPath, nX, nY);
 	if (!ptEffect->pfnStart || ptEffect->pfnStart(ptGame, hUnit, nLevel))
 	{
 		if (ptEffect->pfnDo)
@@ -188,18 +188,18 @@ void __fastcall SkillsItemEffectDo(UNIT *hUnit, int nSkillId, int nLevel, UNIT *
 		if (ptEffect->nMissile != MISSILE_NONE)
 			SkillsCreateMissile(ptGame, ptEffect->nMissile, hUnit, nLevel, 0, 0, 0, 0, FALSE);
 	}
-	D2CommonPathGetTargetXRaw((DWORD)hUnit->ptPath);
-	D2CommonPathGetTargetYRaw((DWORD)hUnit->ptPath);
+	PathGetTargetX(hUnit->ptPath);
+	PathGetTargetY(hUnit->ptPath);
 	SUnitGetTarget(ptGame, hUnit);
 	if (hOldTarget)
-		D2CommonUnitSetTarget(hUnit, hOldTarget);
+		UnitSetTarget(hUnit, hOldTarget);
 	else
-		D2CommonPathSetTargetCoord(hUnit->ptPath, nOldX, nOldY);
+		PathSetTargetCoord(hUnit->ptPath, nOldX, nOldY);
 }
 
 void __fastcall SkillsItemEffectAt(UNIT *hUnit, int nSkillId, int nLevel, int nX, int nY)
 {
-	if (hUnit && D2CommonStatsGetState(hUnit, 54))
+	if (hUnit && StatsGetState(hUnit, 54))
 		return;
 	SkillsItemEffectDo(hUnit, nSkillId, nLevel, NULL, nX, nY);
 	SUnitMsgItemEffectAt(hUnit, nSkillId, nLevel, nX, nY);

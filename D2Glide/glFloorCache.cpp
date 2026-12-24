@@ -1,8 +1,8 @@
 #define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Glide\\Src\\glFloorCache.cpp"
 #include "glCaches.h"
-#include "StormImports.h"
+#include "Storm.h"
 #include "D2GlideImports.h"
-#include "D2Macros.h"
+#include "Macros.h"
 
 #define INVALID_HARDWARE_ADDRESS	0
 
@@ -217,7 +217,7 @@ static inline void GlideFloorCacheEvict(GLCACHE *tCache)
 	{
 #line 211
 		D2ASSERT(tTempItem->pTile);
-		((GLTILE *)tTempItem->pTile)->sCacheIndex = 0;
+		((D2TILE *)tTempItem->pTile)->sCacheIndex = 0;
 		tTempItem->pTile = NULL;
 		GlideFloorFreePushBack(tCache, tTempItem);
 	}
@@ -235,7 +235,7 @@ void __fastcall GlideFloorCacheFree(GLCACHE *tCache, int nIndex)
 	{
 #line 241
 		D2ASSERT(tTempItem->pTile);
-		((GLTILE *)tTempItem->pTile)->sCacheIndex = 0;
+		((D2TILE *)tTempItem->pTile)->sCacheIndex = 0;
 		tTempItem->pTile = NULL;
 		GlideFloorFreePushBack(tCache, tTempItem);
 	}

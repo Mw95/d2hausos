@@ -151,7 +151,7 @@ static const BYTE sgabBigRandMult[8] =
 	80, 70, 0, 0, 105, 144, 0, 0
 };
 
-extern void SBigSetCount(BIGBUFFER *ptArray, DWORD dwCount);   __inline void SBigSetCount(BIGBUFFER *ptArray, DWORD dwCount)
+static inline void SBigSetCount(BIGBUFFER *ptArray, DWORD dwCount)
 {
 	ptArray->SetCount(dwCount);
 }
@@ -179,7 +179,7 @@ static inline void SBigArrayCopyInline(BIGBUFFER *ptArray, DWORD dwCount, const 
 	ptArray->m_count = dwCount;
 }
 
-extern BOOL SBigIsEither(const BIGBUFFER *ptBig, const BIGBUFFER *ptA, const BIGBUFFER *ptB);   __inline BOOL SBigIsEither(const BIGBUFFER *ptBig, const BIGBUFFER *ptA, const BIGBUFFER *ptB)
+static inline BOOL SBigIsEither(const BIGBUFFER *ptBig, const BIGBUFFER *ptA, const BIGBUFFER *ptB)
 {
 	return ptBig == ptA || ptBig == ptB;
 }
@@ -189,7 +189,7 @@ static inline BOOL SBigUsed(const BIGBUFFER *ptBig, DWORD dwLimb)
 	return ptBig->dwFirstLimb + dwLimb < ptBig->Count();
 }
 
-extern DWORD SBigGet(const BIGBUFFER *ptBig, DWORD dwLimb);   __inline DWORD SBigGet(const BIGBUFFER *ptBig, DWORD dwLimb)
+static inline DWORD SBigGet(const BIGBUFFER *ptBig, DWORD dwLimb)
 {
 	return SBigUsed(ptBig, dwLimb) ? ptBig->m_data[ptBig->dwFirstLimb + dwLimb] : 0;
 }
@@ -1376,7 +1376,7 @@ void __stdcall SBigToStrArray(BIGDATA *ptBig, TSGrowableArray<char> *ptOut, BOOL
 
 int __fastcall SBigCompareSmall(BIGBUFFER *ptBig, DWORD dwValue);
 
-extern void SBigToStrDigit(BIGBYTES *ptBytes, BIGBUFFER *ptWork);   __inline void SBigToStrDigit(BIGBYTES *ptBytes, BIGBUFFER *ptWork)
+static inline void SBigToStrDigit(BIGBYTES *ptBytes, BIGBUFFER *ptWork)
 {
 	UINT dwRem;
 	BYTE bDigit;

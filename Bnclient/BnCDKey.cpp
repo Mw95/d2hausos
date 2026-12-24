@@ -1,5 +1,6 @@
+#include <time.h>
 #include "Bnclient.h"
-#include "StormImports.h"
+#include "Storm.h"
 
 static DWORD sgdwCdKeyToken;
 static const signed char sgacKeyDigits[256] =
@@ -53,7 +54,7 @@ static BOOL __fastcall BnCDKeyFill(const char *pszKey, BNKEYRECORD *ptKey)
 		return FALSE;
 	tHashed.dwValue1 = dwValue1;
 	tHashed.dwZero = 0;
-	ptKey->dwKeyLength = StormSStrLen(pszKey);
+	ptKey->dwKeyLength = SStrLen(pszKey);
 	ptKey->dwProduct = tHashed.dwProduct;
 	ptKey->dwValue1 = tHashed.dwValue1;
 	ptKey->dwZero = tHashed.dwZero;
@@ -74,7 +75,7 @@ static BOOL __fastcall BnCDKeySendKeys(const char *pszKey, const char *pszExpans
 		tMessage.dwToken = sgdwCdKeyToken;
 		tMessage.dwKeys = 2;
 		tMessage.dwCDKeyLoadState = dwLoadState;
-		if (!BnConnectSend(66, &tMessage, StormSStrCopy(tMessage.tExpansion.szName, pszName, sizeof(tMessage.tExpansion.szName)) + offsetof(BNMSG42, tExpansion.szName) + 1))
+		if (!BnConnectSend(66, &tMessage, SStrCopy(tMessage.tExpansion.szName, pszName, sizeof(tMessage.tExpansion.szName)) + offsetof(BNMSG42, tExpansion.szName) + 1))
 			return FALSE;
 	}
 	else
@@ -84,7 +85,7 @@ static BOOL __fastcall BnCDKeySendKeys(const char *pszKey, const char *pszExpans
 		tMessage.dwCDKeyLoadState = dwLoadState;
 		if (!BnCDKeyFill(pszKey, &tMessage.tClassic.tKey))
 			return FALSE;
-		if (!BnConnectSend(66, &tMessage, StormSStrCopy(tMessage.tClassic.szName, pszName, sizeof(tMessage.tClassic.szName)) + offsetof(BNMSG42, tClassic.szName) + 1))
+		if (!BnConnectSend(66, &tMessage, SStrCopy(tMessage.tClassic.szName, pszName, sizeof(tMessage.tClassic.szName)) + offsetof(BNMSG42, tClassic.szName) + 1))
 			return FALSE;
 	}
 	return TRUE;
@@ -131,7 +132,7 @@ static BOOL __fastcall BnCDKeyDecode(const char *pszKey, DWORD *pdwProduct, DWOR
 	*pdwValue2 = 0;
 	if (!pszKey)
 		return FALSE;
-	StormSStrCopy(szKey, pszKey, sizeof(szKey));
+	SStrCopy(szKey, pszKey, sizeof(szKey));
 	dwChecksum = 0;
 	dwBit = 1;
 	for (i = 0; i < 16; i += 2)
@@ -180,9 +181,9 @@ static BOOL __fastcall BnCDKeyDecode(const char *pszKey, DWORD *pdwProduct, DWOR
 		char szValue1[7];
 		char szValue2[9];
 
-		StormSStrCopy(szProduct, szKey, sizeof(szProduct));
-		StormSStrCopy(szValue1, szKey + 2, sizeof(szValue1));
-		StormSStrCopy(szValue2, szKey + 8, sizeof(szValue2));
+		SStrCopy(szProduct, szKey, sizeof(szProduct));
+		SStrCopy(szValue1, szKey + 2, sizeof(szValue1));
+		SStrCopy(szValue2, szKey + 8, sizeof(szValue2));
 		*pdwProduct = strtoul(szProduct, NULL, 16);
 		*pdwValue1 = strtoul(szValue1, NULL, 16);
 		*pdwValue2 = strtoul(szValue2, NULL, 16);
@@ -220,11 +221,12 @@ BOOL __fastcall BnCDKeyFill(BNKEYRECORD *ptKey, DWORD dwToken, DWORD dwIndex)
 	pszKey = GridGetCDKey(dwIndex);
 	tHashed.dwToken = dwToken;
 	tHashed.dwNonce = dwNonce;
+	/* the key index parameter, dead after GridGetCDKey, takes the decoded first value (1.09: its stack slot) */
 	if (!BnCDKeyDecode(pszKey, &tHashed.dwProduct, &dwIndex, &tHashed.dwValue2))
 		return FALSE;
 	tHashed.dwValue1 = dwIndex;
 	tHashed.dwZero = 0;
-	ptKey->dwKeyLength = StormSStrLen(pszKey);
+	ptKey->dwKeyLength = SStrLen(pszKey);
 	ptKey->dwProduct = tHashed.dwProduct;
 	ptKey->dwValue1 = tHashed.dwValue1;
 	ptKey->dwZero = tHashed.dwZero;

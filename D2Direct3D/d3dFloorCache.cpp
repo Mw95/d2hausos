@@ -1,8 +1,8 @@
 #define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Direct3D\\Src\\d3dFloorCache.cpp"
 #include "d3dCaches.h"
-#include "StormImports.h"
+#include "Storm.h"
 #include "D2Direct3DImports.h"
-#include "D2Macros.h"
+#include "Macros.h"
 #include "d3dMinMax.h"
 
 #define INVALID_HARDWARE_ADDRESS 0
@@ -158,7 +158,7 @@ static inline void D3DFloorCacheEvict(D3DCACHE *tCache)
 	{
 		if (ptItem->pOwner)
 		{
-			((D3DTILE *)ptItem->pOwner)->sCacheIndex = 0;
+			((D2TILE *)ptItem->pOwner)->sCacheIndex = 0;
 			ptItem->pOwner = NULL;
 		}
 		D3DFloorFreePushBack(tCache, ptItem);
@@ -245,7 +245,7 @@ void __fastcall D3DFloorCacheFree(D3DCACHE *tCache, int nIndex)
 	{
 		if (ptItem->pOwner)
 		{
-			((D3DTILE *)ptItem->pOwner)->sCacheIndex = 0;
+			((D2TILE *)ptItem->pOwner)->sCacheIndex = 0;
 			ptItem->pOwner = NULL;
 		}
 		D3DFloorFreePushBack(tCache, ptItem);

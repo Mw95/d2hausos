@@ -8,11 +8,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
-#include <time.h>
 #include <process.h>
 #include "Safesock.h"
 #include "BnclientImports.h"
-#include "BnclientLinkNames.h"
 
 extern "C" DWORD __cdecl StormOrdinal548(DWORD dwLog, const char *pszFormat, ...);
 
@@ -22,8 +20,8 @@ extern "C" DWORD __cdecl StormOrdinal548(DWORD dwLog, const char *pszFormat, ...
 
 #define VALIDATEBEGIN		{ int nValid = -1
 #define VALIDATE(x)		nValid &= (x) ? -1 : 0
-#define VALIDATEEND		if (!nValid) { StormSErrSetLastError(ERROR_INVALID_PARAMETER); return 0; } }
-#define VALIDATEENDVOID		if (!nValid) { StormSErrSetLastError(ERROR_INVALID_PARAMETER); return; } }
+#define VALIDATEEND		if (!nValid) { SErrSetLastError(ERROR_INVALID_PARAMETER); return 0; } }
+#define VALIDATEENDVOID		if (!nValid) { SErrSetLastError(ERROR_INVALID_PARAMETER); return; } }
 
 struct BNHEADER
 {

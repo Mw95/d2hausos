@@ -48,7 +48,7 @@ cd ..
 cd D2MCPClient
 O=../out/D2MCPClient
 export D2_TOOLSET=sp3r5
-$T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /FI D2MCPClientLinkNames.h /I. /I../include /Fo$O/ \
+$T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /Fo$O/ \
 	D2MCPClientMain.cpp D2MCPClientRecv.cpp D2MCPClientConn.cpp McpConnect.cpp ToMCP.cpp
 for m in Fog Storm; do
 	$T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null
@@ -64,7 +64,7 @@ cd ..
 cd D2Gdi
 O=../out/D2Gdi
 export D2_TOOLSET=sp3r5
-$T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /FI D2GdiLinkNames.h /I. /I../include /Fo$O/ \
+$T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /Fo$O/ \
 	D2Gdi.cpp DllMain.cpp Memory.cpp gdiCore.cpp gdiEngine.cpp gdiSmack.cpp gdiSpCel.cpp gdiSprite.cpp
 for m in Storm D2CMP Fog; do
 	$T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null
@@ -103,7 +103,7 @@ cd D2sound
 O=../out/D2sound
 export D2_TOOLSET=sp3r5
 C="$T cl /nologo /c /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /Fo$O/"
-$C /O2 /Ob2 /FI D2SoundLinkNames.h D2DllName.cpp D2Sound.cpp D2SoundFast.cpp D2SoundSmp.cpp \
+$C /O2 /Ob2 D2DllName.cpp D2Sound.cpp D2SoundFast.cpp D2SoundSmp.cpp \
 	D2SoundStrm.cpp D2SoundUtil.cpp
 D2_TOOLSET=rtm $C /O2 /Ob2 EaxGuid.cpp
 $C /O1 /Ob2 Archive.cpp
@@ -126,7 +126,7 @@ cd D2Launch
 O=../out/D2Launch
 export D2_TOOLSET=sp3r5
 C="$T cl /nologo /c /Gr /Oy /Gy /Gf /MT /W3 /FI D2LaunchLinkNames.h /I. /I../include /Fo$O/"
-$C /O2 /Ob2 BNet.cpp BNetBox.cpp CharSel.cpp DllMain.cpp MainMenus.cpp D2LaunchEmpty.cpp D2LaunchEmpty2.cpp SaveLoad.cpp
+$C /O2 /Ob2 BNet.cpp BNetBox.cpp CharSel.cpp DllMain.cpp MainMenus.cpp D2LaunchEmpty2.cpp SaveLoad.cpp Title.cpp
 for m in Bnclient Storm D2Sound D2gfx D2Lang Fog D2MCPClient D2Net; do
 	$T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null
 done
@@ -134,8 +134,8 @@ $T cl /nologo /c /Fo$O/D2WinSyms.obj lib/D2WinSyms.c >/dev/null
 $T lib /nologo /def:lib/D2Win.def /machine:ix86 /out:$O/D2Win.lib $O/D2WinSyms.obj >/dev/null
 PDB="$($T pdbdir Src/Diablo2)/D2Launch.pdb"; rm -f "$PDB" $O/D2Launch.dll
 LINK_TIME="2001-11-30 03:47:12" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Src\\Diablo2\\Release\\D2Launch.pdb /BASE:0x6fa10000 /MACHINE:IX86 \
-	/DEF:D2Launch.def /MAP:$O/D2Launch.map /OUT:$O/D2Launch.dll $O/BNet.obj $O/BNetBox.obj $O/CharSel.obj $O/D2LaunchEmpty.obj $O/D2LaunchEmpty2.obj $O/DllMain.obj \
-	$O/MainMenus.obj $O/SaveLoad.obj $O/Bnclient.lib $O/D2gfx.lib $O/D2Lang.lib \
+	/DEF:D2Launch.def /OUT:$O/D2Launch.dll $O/BNet.obj $O/BNetBox.obj $O/CharSel.obj $O/D2LaunchEmpty2.obj $O/DllMain.obj \
+	$O/MainMenus.obj $O/SaveLoad.obj $O/Title.obj $O/Bnclient.lib $O/D2gfx.lib $O/D2Lang.lib \
 	$O/D2MCPClient.lib $O/D2Net.lib $O/D2Sound.lib $O/D2Win.lib $O/Fog.lib $O/Storm.lib kernel32.lib libcmt.lib user32.lib
 cp $O/D2Launch.dll ../out/D2Launch.dll
 cd ..
@@ -144,7 +144,7 @@ cd ..
 cd D2Multi
 O=../out/D2Multi
 export D2_TOOLSET=sp3r5
-C="$T cl /nologo /c /Gr /Oy /Gy /Gf /MT /W3 /FI D2MultiLinkNames.h /I. /I../include /Fo$O/"
+C="$T cl /nologo /c /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /Fo$O/"
 $C /O2 /Ob2 ChatDlg.cpp ComCallback.cpp D2MultiMisc.cpp Gate.cpp
 for m in Storm D2CMP D2Win D2Lang Fog D2MCPClient D2Sound; do
 	$T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null
@@ -161,7 +161,7 @@ cd ..
 cd D2Glide
 O=../out/D2Glide
 export D2_TOOLSET=sp3r5
-$T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /FI D2GlideLinkNames.h /I. /I../include /Fo$O/ \
+$T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /Fo$O/ \
 	D2Glide.cpp glBink.cpp glBlocks.cpp glCore.cpp glDebugFont.cpp glEngine.cpp glFloor.cpp glFloorCache.cpp \
 	glPerspective.cpp glSmack.cpp glSprite.cpp glSubtileCache.cpp glTextureCache.cpp glVertex.cpp glWall.cpp
 for m in Storm D2CMP Fog D2Sound; do
@@ -186,8 +186,8 @@ cd ..
 cd D2Direct3D
 O=../out/D2Direct3D
 export D2_TOOLSET=sp3r5
-$T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /FI D2Direct3DLinkNames.h /I. /I../include /Fo$O/ d3dBlocks.cpp
-$T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /FI D2Direct3DLinkNames.h /I. /I../include /Fo$O/ \
+$T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /Fo$O/ d3dBlocks.cpp
+$T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /Fo$O/ \
 	D2Direct3D.cpp d3dBink.cpp d3dCore.cpp d3dDebugFont.cpp d3dEngine.cpp d3dFloor.cpp \
 	d3dFloorCache.cpp d3dPerspective.cpp d3dSmack.cpp d3dSprite.cpp d3dSubtileCache.cpp d3dTextureCache.cpp \
 	d3dVertex.cpp d3dWall.cpp
@@ -211,28 +211,20 @@ cd ..
 cd D2Game
 O=../out/D2Game
 export D2_TOOLSET=sp3r5
-C="$T cl /nologo /c /Ox /Gr /Oy /Gf /MT /W3 /I. /Iinc /Fo$O/"
-$C /Ob2 AI/AiThink.cpp UNIT/SUNITNPC.cpp GAME/DllMain.cpp GAME/Arena.cpp GAME/CCmd.cpp GAME/Clients.cpp GAME/Event.cpp GAME/Level.cpp GAME/SCmd.cpp \
-	GAME/Targets.cpp INVENTORY/InvMode.cpp ITEMS/Items.cpp MISSILES/Missiles.cpp \
-	MISSILES/MissMode.cpp MONSTER/Monster.cpp MONSTER/MonsterAI.cpp MONSTER/MonsterEval.cpp \
-	MONSTER/MonsterMsg.cpp OBJECTS/Objects.cpp OBJECTS/OBJEVAL.cpp OBJECTS/ObjMode.cpp OBJECTS/objrgn.cpp \
-	PLAYER/PartyScreen.cpp PLAYER/Player.cpp PLAYER/PlayerPets.cpp PLAYER/PlrEval.cpp PLAYER/PlrIntro.cpp \
-	PLAYER/PlrModes.cpp PLAYER/PlrSave.cpp \
-	UNIT/Friendly.cpp UNIT/Party.cpp UNIT/PlayerList.cpp \
-	UNIT/SUnit.cpp UNIT/SUnitDmg.cpp UNIT/SUnitInactive.cpp UNIT/SUnitMsg.cpp UNIT/sunitproxy.cpp \
-	DEBUG/Debug.cpp AI/AiBaal.cpp AI/AiGeneral.cpp AI/AiTatics.cpp AI/AiUtil.cpp \
-	SKILLS/SkillAma.cpp SKILLS/SkillAss.cpp SKILLS/SkillDruid.cpp SKILLS/SkillEMonst.cpp SKILLS/SkillItem.cpp SKILLS/SkillItemEffect.cpp \
-	SKILLS/SkillSor.cpp SKILLS/SkilPal.cpp STANDIN/Empty01.cpp STANDIN/Empty02.cpp \
-	STANDIN/Empty03.cpp STANDIN/Empty04.cpp STANDIN/Empty05.cpp STANDIN/Empty06.cpp STANDIN/Empty07.cpp \
-	STANDIN/Empty08.cpp STANDIN/Empty09.cpp
-$C /Ob2 SKILLS/Skills.cpp
+C="$T cl /nologo /c /Ox /Gy /Gr /Oy /Gf /MT /W3 /I. /Iinc /Fo$O/"
+CP="$T cl /nologo /c /Ox /Gr /Oy /Gf /MT /W3 /I. /Iinc /Fo$O/"
+$C /Ob2 AI/AiThink.cpp UNIT/SUNITNPC.cpp GAME/DllMain.cpp GAME/Arena.cpp GAME/CCmd.cpp GAME/Clients.cpp GAME/Event.cpp GAME/Level.cpp GAME/Targets.cpp INVENTORY/InvMode.cpp \
+	ITEMS/Items.cpp MISSILES/Missiles.cpp MISSILES/MissMode.cpp MONSTER/Monster.cpp MONSTER/MonsterAI.cpp MONSTER/MonsterEval.cpp MONSTER/MonsterMsg.cpp OBJECTS/Objects.cpp \
+	OBJECTS/OBJEVAL.cpp OBJECTS/ObjMode.cpp OBJECTS/objrgn.cpp PLAYER/PartyScreen.cpp PLAYER/Player.cpp PLAYER/PlayerPets.cpp PLAYER/PlrEval.cpp PLAYER/PlrIntro.cpp \
+	PLAYER/PlrModes.cpp PLAYER/PlrSave.cpp UNIT/Friendly.cpp UNIT/Party.cpp UNIT/PlayerList.cpp UNIT/SUnit.cpp UNIT/SUnitDmg.cpp UNIT/SUnitInactive.cpp UNIT/SUnitMsg.cpp \
+	UNIT/sunitproxy.cpp DEBUG/Debug.cpp AI/AiBaal.cpp AI/AiGeneral.cpp AI/AiTatics.cpp AI/AiUtil.cpp SKILLS/SkillAma.cpp SKILLS/SkillAss.cpp SKILLS/SkillDruid.cpp \
+	SKILLS/SkillEMonst.cpp SKILLS/SkillItem.cpp SKILLS/SkillItemEffect.cpp SKILLS/SkillSor.cpp SKILLS/SkilPal.cpp STANDIN/Empty01.cpp STANDIN/Empty02.cpp STANDIN/Empty03.cpp \
+	STANDIN/Empty04.cpp STANDIN/Empty05.cpp STANDIN/Empty06.cpp STANDIN/Empty07.cpp STANDIN/Empty08.cpp STANDIN/Empty09.cpp SKILLS/Skills.cpp PLAYER/PlrTrade.cpp \
+	SKILLS/SkillBar.cpp QUESTS/act3.cpp PLAYER/PlrMsg.cpp MONSTER/MonsterMode.cpp QUESTS/act2.cpp GUILDS/Guilds.cpp SKILLS/SkillMonst.cpp SKILLS/SkillNec.cpp \
+	ITEMS/ItemMode.cpp QUESTS/QUESTS.cpp QUESTS/act4.cpp QUESTS/act1.cpp QUESTS/act5.cpp ITEMS/ItemsMagic.cpp
+$CP /Ob2 GAME/SCmd.cpp
 $C /Ob2 /GX GAME/Game.cpp GAME/GameTable.cpp GAME/Task.cpp
-$C /Ob1 MONSTER/MonsterRegion.cpp MONSTER/MonsterSpawn.cpp
-$C /Ob1 MONSTER/MonsterUnique.cpp
-$C /Ob1 PLAYER/PlrSave2.cpp
-$C /Ob2 PLAYER/PlrTrade.cpp SKILLS/SkillBar.cpp QUESTS/act3.cpp PLAYER/PlrMsg.cpp MONSTER/MonsterMode.cpp
-$C /Ob2 /Gy QUESTS/act2.cpp GUILDS/Guilds.cpp SKILLS/SkillMonst.cpp SKILLS/SkillNec.cpp ITEMS/ItemMode.cpp QUESTS/QUESTS.cpp QUESTS/act4.cpp QUESTS/act1.cpp QUESTS/act5.cpp
-$C /Ob2 /Gy ITEMS/ItemsMagic.cpp
+$C /Ob1 MONSTER/MonsterRegion.cpp MONSTER/MonsterSpawn.cpp MONSTER/MonsterUnique.cpp PLAYER/PlrSave2.cpp
 $C /O1 /Ob2 /ID2HELL D2HELL/CRC.cpp
 rm -f $O/D2Hell.lib
 $T lib /nologo /out:$O/D2Hell.lib $O/CRC.obj >/dev/null
@@ -273,12 +265,12 @@ $C COLLISN/Collisn.cpp COMPOSIT/Composit.cpp DATATBLS/AnimTbls.cpp DATATBLS/Aren
 	DRLG/OutEntry.cpp DRLG/OutPlace.cpp DRLG/OutRoom.cpp DRLG/OutSiege.cpp DRLG/OutWild.cpp DRLG/Preset.cpp \
 	DRLG/TileSub.cpp DUNGEON/Dungeon.cpp DUNGEON/Coords.cpp ENVIRONMENT/Env.cpp EXCEL/Excel.cpp INVENTORY/Inventory.cpp \
 	INVENTORY/InvList.cpp ITEMS/ItemMods.cpp ITEMS/Items.cpp ITEMS/ItemsMagic.cpp LOGGING/ProfCore.cpp \
-	MONSTERS/MonsterKillsLog.cpp MONSTERS/MonsterRand.cpp MONSTERS/MonsterRegion.cpp MONSTERS/MONSTERS.cpp \
+	MONSTERS/Hireling.cpp MONSTERS/MonsterKillsLog.cpp MONSTERS/MonsterRand.cpp MONSTERS/MonsterRegion.cpp MONSTERS/MONSTERS.cpp \
 	PATH/AStar.cpp PATH/IDAstar.cpp PATH/Path.cpp PATH/PathMisc.cpp PATH/PathUtil.cpp PATH/PathWF.cpp \
 	PATH/Step.cpp QUESTRECORD/QuestRecord.cpp RANDOM/Random.cpp SKILLS/Skills.cpp STATS/States.cpp \
 	STATS/Stats.cpp UNITS/Missile.cpp UNITS/MisStream.cpp UNITS/UnitFinds.cpp UNITS/Units.cpp UNITS/UnitUtil.cpp \
 	TEXT/Text.cpp CHAT/Chat.cpp WAYPOINT/Waypoint.cpp GUILDS/Guilds.cpp SAVELOAD/saveload.cpp STANDIN/Empty01.cpp \
-	STANDIN/Empty02.cpp STANDIN/Empty03.cpp STANDIN/Empty04.cpp
+	STANDIN/Empty02.cpp STANDIN/Empty03.cpp
 $C /Ob1 DRLG/DrlgLogic.cpp
 $C DRLG/RoomTile.cpp LOGGING/Logging.cpp UNITS/UnitRoom.cpp
 OBJ="$O/Collisn.obj $O/Composit.obj $O/AnimTbls.obj $O/Arena.obj $O/BeltTbls.obj $O/DataTbls.obj
@@ -288,12 +280,11 @@ OBJ="$O/Collisn.obj $O/Composit.obj $O/AnimTbls.obj $O/Arena.obj $O/BeltTbls.obj
 	$O/DrlgWarp.obj $O/Maze.obj $O/OutDesr.obj $O/Outdoors.obj $O/OutRoads.obj $O/OutMesa.obj
 	$O/OutJung.obj $O/OutEntry.obj $O/OutPlace.obj $O/OutRoom.obj $O/OutSiege.obj $O/OutWild.obj $O/Preset.obj
 	$O/RoomTile.obj $O/TileSub.obj $O/Dungeon.obj $O/Coords.obj $O/Env.obj $O/Excel.obj $O/Inventory.obj $O/InvList.obj
-	$O/ItemMods.obj $O/Items.obj $O/ItemsMagic.obj $O/Logging.obj $O/ProfCore.obj $O/MonsterKillsLog.obj $O/MonsterRand.obj
+	$O/ItemMods.obj $O/Items.obj $O/ItemsMagic.obj $O/Logging.obj $O/ProfCore.obj $O/Hireling.obj $O/MonsterKillsLog.obj $O/MonsterRand.obj
 	$O/MonsterRegion.obj $O/MONSTERS.obj $O/AStar.obj $O/IDAstar.obj $O/Path.obj $O/PathMisc.obj
 	$O/PathUtil.obj $O/PathWF.obj $O/Step.obj $O/QuestRecord.obj $O/Random.obj $O/Skills.obj $O/States.obj
 	$O/Stats.obj $O/Missile.obj $O/MisStream.obj $O/UnitFinds.obj $O/UnitRoom.obj $O/Units.obj $O/UnitUtil.obj $O/Text.obj
-	$O/Chat.obj $O/Waypoint.obj $O/Guilds.obj $O/saveload.obj $O/Empty01.obj $O/Empty02.obj $O/Empty03.obj
-	$O/Empty04.obj"
+	$O/Chat.obj $O/Waypoint.obj $O/Guilds.obj $O/saveload.obj $O/Empty01.obj $O/Empty02.obj $O/Empty03.obj"
 $T cl /nologo /c /O1 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /Ihell /I. /I../include /Fo$O/ hell/Archive.cpp hell/HellString.cpp
 rm -f $O/D2Hell.lib
 $T lib /nologo /out:$O/D2Hell.lib $O/Archive.obj $O/HellString.obj >/dev/null
@@ -344,7 +335,8 @@ $C /O2 /Ob2 String/FogString.cpp BitManip/StringPack.cpp BitManip/StringHash.cpp
 	DataArrays.cpp BitManip/BitManip.cpp FogTime.cpp FogSystem.cpp AsyncData.cpp FogCpu.cpp Expansion.cpp D2QSSocket.cpp \
 	FogTrig.cpp QServer/QServer98.cpp QServer/QServerNT.cpp Huffman.cpp Mem/MemStub.cpp Mem/Performance.cpp FogStubs.cpp SafesockFile.cpp IFF.cpp Safesock.cpp \
 	QServer/QServer.cpp STANDIN/Empty01.cpp
-$C /O2 /Ob1 Mem/mem.cpp ErrorManager.cpp Exceptions.cpp
+$C /O2 /Ob2 Mem/mem.cpp
+$C /O2 /Ob1 ErrorManager.cpp Exceptions.cpp
 $C /O2 /Ob2 /GX LogManager.cpp FogEvents.cpp
 $T lib /nologo /def:lib/Storm.def /machine:ix86 /out:$O/Storm.lib >/dev/null
 PDB="$($T pdbdir Src/Diablo2)/Fog.pdb"; rm -f "$PDB" $O/Fog.dll
@@ -416,7 +408,7 @@ O=../out/D2CMP
 export D2_TOOLSET=sp3r5
 [ -f "$PROP/D2CMP/data/0x1002f97c.bin" ] || { echo "build.sh: no $PROP/D2CMP/data/0x1002f97c.bin (PROP: a copy of d2hausos-assets)" >&2; exit 1; }
 python3 ../tools/bin2inc.py "$PROP/D2CMP/data/0x1002f97c.bin" u32 $O/PaletteRamps.inc
-C="$T cl /nologo /c /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /I$O /FID2CMPLinkNames.h /Fo$O/"
+C="$T cl /nologo /c /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /I$O /Fo$O/"
 $C /O2 /Ob2 /GX CelCmp.cpp
 $C /O2 /Ob2 CelDataHash.cpp Codec.cpp Count.cpp D2CMP.cpp DrwCntxt.cpp FastCmp.cpp FindTiles.cpp GfxHash.cpp \
 	LRUCache.cpp Palette.cpp PalShift.cpp Raw.cpp SpriteCache.cpp SubTile.cpp TileCache.cpp Tilecmp.cpp TileLib.cpp \

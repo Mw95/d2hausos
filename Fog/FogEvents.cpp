@@ -1,7 +1,7 @@
 #define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\Fog\\Src\\FogEvents.cpp"
 #include "FogLocal.h"
 #include <string.h>
-#include "StormImports.h"
+#include "Storm.h"
 #include "FogStormTpl.h"
 #include "D2Macros.h"
 
@@ -15,9 +15,9 @@ struct FOGEVENT
 	FOGEVENTPROC m_pfnEvent;
 	void *m_pParam;
 
-	void *__cdecl operator new(size_t nBytes, const char *pszFile, int nLine) { return StormSMemAlloc(nBytes, pszFile, nLine, 0); }
-	void __cdecl operator delete(void *pMemory) { StormSMemFree(pMemory, "delete", -1, 0); }
-	void __cdecl operator delete(void *pMemory, const char *pszFile, int nLine) { StormSMemFree(pMemory, pszFile, nLine, 0); }
+	void *__cdecl operator new(size_t nBytes, const char *pszFile, int nLine) { return SMemAlloc(nBytes, pszFile, nLine, 0); }
+	void __cdecl operator delete(void *pMemory) { SMemFree(pMemory, "delete", -1, 0); }
+	void __cdecl operator delete(void *pMemory, const char *pszFile, int nLine) { SMemFree(pMemory, pszFile, nLine, 0); }
 };
 
 struct FOGEVENTS
@@ -129,7 +129,7 @@ DWORD FOGEVENTS::Run(void *pParam)
 			m_tLock.Leave(TRUE);
 			ptEvent->m_pfnEvent(ptEvent->m_pParam);
 #line 168
-			StormSMemFree(ptEvent->m_pParam, D2_THIS_FILE, __LINE__, 0);
+			SMemFree(ptEvent->m_pParam, D2_THIS_FILE, __LINE__, 0);
 			delete ptEvent;
 		}
 	}

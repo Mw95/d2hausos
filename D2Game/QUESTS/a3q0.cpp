@@ -45,7 +45,7 @@ void __fastcall A2Q8IntroInit(QUEST *pQuest  )
 	pQuest->bStatus = 0;
 	pQuest->pQuestRecord = NULL;
 	pQuest->eFilter = 41;
-	pQuest->pStatusFilter = A5Q0StatusFilter;
+	pQuest->pStatusFilter = A3Q0IntroStatusFilter;
 	pQuest->pActiveFilter = A3Q0IntroActive;
 }
 
@@ -124,14 +124,12 @@ void __fastcall A3Q0IntroTalk(QUEST *pQuest  , QUESTPARAM *pqParam )
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 0);
 }
 
-#line 173
-BYTE __fastcall A5Q0StatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
+BYTE __fastcall A3Q0IntroStatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
 {
 	*pbStatus = 0;
 	return FALSE;
 }
 
-#line 127
 BYTE __fastcall A3Q0IntroActive(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	if (nNpcClass == 245 && !PlrIntroTestMet(hPlayer, pQuest->ptGame, nNpcClass))
@@ -155,18 +153,18 @@ void __fastcall A3Q0Init(QUEST *pQuest  )
 	pQuest->bCallbacksEnabled = 1;
 #line 148
 	pRecord = (A3Q0RECORD *)D2ALLOCPOOL(pQuest->ptGame->pMemPool, sizeof(A3Q0RECORD));
-	pQuest->pQuestRecord = pRecord;
+	pQuest->pQuestRecord = (QUESTBITARRAY *)pRecord;
 	for (i = 0; i < (int)(sizeof(A3Q0RECORD) / sizeof(DWORD)); i++)
 		((DWORD *)pRecord)[i] = 0;
 	pQuest->eFilter = 16;
-	pQuest->pStatusFilter = A2Q8StatusFilter;
+	pQuest->pStatusFilter = A2Q8StatusFilter;   /* FIT: names A2Q8StatusFilter, the right function is A3Q0StatusFilter */
 	pQuest->pActiveFilter = A3Q0Active;
 }
 
 void __fastcall A3Q0NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	WORD wMessage;
-	void *pRecord;
+	QUESTBITARRAY *pRecord;
 	UNIT *hPlayer;
 	GAME *ptGame;
 	wMessage = (WORD)pqParam->field_18;
@@ -174,11 +172,11 @@ void __fastcall A3Q0NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
 		return;
 	hPlayer = pqParam->hPlayer;
 	ptGame = pQuest->ptGame;
-	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))
+	pRecord = ((PLRINFO *)UnitGetPlrInfo(hPlayer))
 		->apQuestRecords[ptGame->bDifficultyLevel];
 	if (wMessage != 465 && wMessage != 466)
 		return;
-	D2CommonQuestRecordSetBit(pRecord, 16, 0);
+	QuestRecordSetBit(pRecord, 16, 0);
 	QuestsSetRecordBit(pQuest->ptGame, 16, 13);
 }
 
@@ -186,13 +184,13 @@ void __fastcall A3Q0Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	GAME *ptGame;
 	UNIT *hPlayer;
-	void *pRecord;
+	QUESTBITARRAY *pRecord;
 	if (pqParam->hEventUnit->dwClassId != 253)
 		return;
 	ptGame = pqParam->ptGame;
 	hPlayer = pqParam->hPlayer;
-	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
-	if (D2CommonStepTestGridBit(pRecord, 16, 0))
+	pRecord = ((PLRINFO *)UnitGetPlrInfo(hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
+	if (StepTestGridBit(pRecord, 16, 0))
 		return;
 	if (pqParam->hPlayer->dwClassId == 1)
 		QuestsNpcTable(pQuest, (void *)pqParam->field_14, 253, 1);
@@ -202,7 +200,7 @@ void __fastcall A3Q0Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 
 BYTE __fastcall A3Q0Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
-	if (nNpcClass == 253 && !D2CommonStepTestGridBit(pPlayerRecord, 16, 0))
+	if (nNpcClass == 253 && !StepTestGridBit((QUESTBITARRAY *)pPlayerRecord, 16, 0))
 		return TRUE;
 	return FALSE;
 }
@@ -210,9 +208,9 @@ BYTE __fastcall A3Q0Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *
 void __fastcall A3Q0PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	GAME *ptGame = pqParam->ptGame;
-	void *pRecord;
-	pRecord = ((PLRINFO *)D2CommonUnitGetPlrInfo(pqParam->hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
-	if (D2CommonStepTestGridBit(pRecord, 16, 0) == 1)
+	QUESTBITARRAY *pRecord;
+	pRecord = ((PLRINFO *)UnitGetPlrInfo(pqParam->hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
+	if (StepTestGridBit(pRecord, 16, 0) == 1)
 		QuestsSetRecordBit(pQuest->ptGame, 16, 13);
 }
 

@@ -1,19 +1,11 @@
 #define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Glide\\Src\\glSmack.cpp"
 #include "glCore.h"
-#include "StormImports.h"
+#include "Storm.h"
 #include "D2GlideImports.h"
-#include "D2Macros.h"
+#include "Macros.h"
 
-extern "C"
-{
-	DWORD __stdcall StormOrdinal281(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
-	DWORD __stdcall StormOrdinal321(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
-}
-
-#define StormSFileLoadFileFrom(hArchive, pszName, ppBuffer, pdwSize, dwExtra, dwFlags, ptOverlapped) \
-	((BOOL)StormOrdinal281((DWORD)(hArchive), (DWORD)(pszName), (DWORD)(ppBuffer), (DWORD)(pdwSize), (DWORD)(dwExtra), (DWORD)(dwFlags), (DWORD)(ptOverlapped)))
-#define StormSBmpDecodeImage(dwType, pbData, dwSize, pPalette, pbDest, dwDestSize, pdwWidth, pdwHeight, pdwBitDepth) \
-	((BOOL)StormOrdinal321((DWORD)(dwType), (DWORD)(pbData), (DWORD)(dwSize), (DWORD)(pPalette), (DWORD)(pbDest), (DWORD)(dwDestSize), (DWORD)(pdwWidth), (DWORD)(pdwHeight), (DWORD)(pdwBitDepth)))
+BOOL __stdcall SFileLoadFileFrom(HANDLE hArchive, const char *pszName, void **ppBuffer, DWORD *pdwSize, DWORD dwExtra, DWORD dwFlags, LPOVERLAPPED ptOverlapped);
+BOOL __stdcall SBmpDecodeImage(DWORD dwType, const BYTE *pbData, DWORD dwSize, PALETTEENTRY *pPalette, BYTE *pbDest, DWORD dwDestSize, DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth);
 
 #define GL_PICTURE_WIDTH 468
 #define GL_PICTURE_HEIGHT 60
@@ -111,7 +103,7 @@ void __fastcall GlideSmackClose(GLSMACKVIDEO *ptVideo);
 
 void __fastcall GlideSmackOpen(const char *pszFileName, GLSMACKVIDEO *ptVideo, BYTE bType)
 {
-	void *pData;
+	BYTE *pbData;
 	DWORD dwSize;
 	DWORD dwWidth;
 	DWORD dwHeight;
@@ -153,13 +145,13 @@ void __fastcall GlideSmackOpen(const char *pszFileName, GLSMACKVIDEO *ptVideo, B
 		}
 		break;
 	case 'p':
-		pData = NULL;
+		pbData = NULL;
 		dwSize = 0;
-		if (StormSFileLoadFileFrom(NULL, pszFileName, &pData, &dwSize, 0, 3, NULL) && pData)
+		if (SFileLoadFileFrom(NULL, pszFileName, (void **)&pbData, &dwSize, 0, 3, NULL) && pbData)
 		{
-			fDecoded = StormSBmpDecodeImage(2, pData, dwSize, atPalette, sgbSmack8BitBuffer, GL_PICTURE_WIDTH * GL_PICTURE_HEIGHT, &dwWidth, &dwHeight, &dwBitDepth);
+			fDecoded = SBmpDecodeImage(2, pbData, dwSize, atPalette, sgbSmack8BitBuffer, GL_PICTURE_WIDTH * GL_PICTURE_HEIGHT, &dwWidth, &dwHeight, &dwBitDepth);
 #line 219
-			StormSMemFree(pData, D2_THIS_FILE, __LINE__, 0);
+			SMemFree(pbData, D2_THIS_FILE, __LINE__, 0);
 			if (fDecoded && dwWidth == GL_PICTURE_WIDTH && dwHeight == GL_PICTURE_HEIGHT && dwBitDepth == 8)
 			{
 				for (i = 0; i < 256; i++)

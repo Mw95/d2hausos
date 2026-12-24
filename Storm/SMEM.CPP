@@ -101,7 +101,7 @@ static inline DWORD SMemListOf(DWORD dwSize)
 	return 8;
 }
 
-extern MEMBLOCK *SMemPtrBlock(void *pMemory);   __inline MEMBLOCK *SMemPtrBlock(void *pMemory)
+static inline MEMBLOCK *SMemPtrBlock(void *pMemory)
 {
 	MEMBLOCK *ptBlock;
 

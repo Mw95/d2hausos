@@ -9,7 +9,7 @@ BOOL __fastcall A2Q3NoStaff(GAME *ptGame, UNIT *hUnit);
 int __fastcall A2Q2OperateScroll(OBJOPERATE *pObjectParam);
 int __fastcall A2Q2OperateShaft(OBJOPERATE *pObjectParam);
 int __fastcall A2Q2OperateBox(OBJOPERATE *pObjectParam);
-void __fastcall A2Q3Nothing(GAME *ptGame, UNIT *hUnit);
+void __fastcall A2Q2InitCube(GAME *ptGame, UNIT *hUnit);
 void __fastcall A2Q3ObjInit(QUEST *pQuest, OBJINIT *ptInit);
 void __fastcall A2Q3Init(QUEST *pQuest);
 int __fastcall A2Q3OperateObject(OBJOPERATE *pObjectParam);

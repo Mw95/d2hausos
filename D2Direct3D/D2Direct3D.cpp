@@ -1,5 +1,5 @@
 #include "d3dCaches.h"
-#include "StormImports.h"
+#include "Storm.h"
 #include "D2Direct3DImports.h"
 extern const char *const gpszModuleName = "D2DIRECT3D.DLL";
 
@@ -33,7 +33,7 @@ void __fastcall D3DSetEnvInfo(const D3DENVINFO *ptEnvInfo);
 void WINAPI D3DFlushCaches(void);
 void __fastcall D3DDrawDebugText(int nX, int nY, const char *pszFormat, va_list vaArgs);
 void WINAPI D3DNothingDebugLightGrid(DWORD dwValue1, DWORD dwValue2);
-void __fastcall D3DDrawTile(D3DTILE *pTile, const D3DTILEPOINT *ptPoints, DWORD dwX, DWORD dwY, DWORD dwTileX, DWORD dwTileY, BYTE bAlpha, DWORD dwBoundaryMode, int nFilter);
+void __fastcall D3DDrawTile(D2TILE *pTile, const D3DTILEPOINT *ptPoints, DWORD dwX, DWORD dwY, DWORD dwTileX, DWORD dwTileY, BYTE bAlpha, DWORD dwBoundaryMode, int nFilter);
 void __fastcall D3DDrawDiamond(const RECT *prc, BYTE bColor);
 void __fastcall D3DDrawFrame(const RECT *prc, BYTE bColor);
 void __fastcall D3DFillRect(const RECT *prc, BYTE bColor);
@@ -56,9 +56,9 @@ void __fastcall D3DSpriteDrawHighlight(D2CELCONTEXT *ptCelContext, int nX, int n
 struct D2CLIPRECT;
 void __fastcall D3DSpriteDrawClipped(D2CELCONTEXT *ptCelContext, int nX, int nY, const D2CLIPRECT *ptSourceRect, int nMode);
 void __fastcall D3DSpriteWarp(int nX, int nY);
-BOOL __fastcall D3DDrawWallOpaque(D3DTILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary);
-BOOL __fastcall D3DDrawWallLit(D3DTILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary, BYTE bAlpha);
-BOOL __fastcall D3DDrawWallLight(D3DTILE *pTile, int nX, int nY, BYTE bLight, int nBoundary);
+BOOL __fastcall D3DDrawWallOpaque(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary);
+BOOL __fastcall D3DDrawWallLit(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary, BYTE bAlpha);
+BOOL __fastcall D3DDrawWallLight(D2TILE *pTile, int nX, int nY, BYTE bLight, int nBoundary);
 
 DWORD __fastcall D3DGetInterface(void)
 {
@@ -136,10 +136,10 @@ extern "C" BOOL WINAPI DllMain(HINSTANCE hInstance, DWORD dwReason, LPVOID lpRes
 void __cdecl operator delete(void *pMemory)
 {
 	if (pMemory)
-		StormSMemFree(pMemory, "delete", -1, 0);
+		SMemFree(pMemory, "delete", -1, 0);
 }
 
 void *__cdecl operator new(unsigned int nSize)
 {
-	return StormSMemAlloc(nSize, "new", -1, 0);
+	return SMemAlloc(nSize, "new", -1, 0);
 }

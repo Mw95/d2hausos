@@ -1,8 +1,8 @@
 #define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Direct3D\\Src\\d3dSprite.cpp"
 #include "d3dCaches.h"
-#include "StormImports.h"
+#include "Storm.h"
 #include "D2Direct3DImports.h"
-#include "D2Macros.h"
+#include "Macros.h"
 #include "d3dMinMax.h"
 
 #define SPRITE_VERTICES 48
@@ -11,7 +11,7 @@
 
 struct D2CELCONTEXT
 {
- 	void		*hCel;
+ 	D2CEL		*hCel;
 };
 
 struct D3DSPRITEINFO
@@ -101,7 +101,7 @@ void __fastcall D3DSpriteOpen(void)
 	D2ASSERT(success);
 	if (!D3DSpriteCreateVertices())
 		return;
-	D2CMPCelSetHardwareFree(D3DSpriteCelFreed);
+	D2CMPCelSetHardwareFree((PFNFREEHARDWARE)D3DSpriteCelFreed);
 }
 
 void WINAPI D3DSpriteClose(void)
@@ -146,12 +146,12 @@ static void __fastcall D3DSpriteCelFreed(D3DTEXLOCATION *ptLocations)
 	int nItem;
 	int i;
 
-	for (i = 5; i; i--, ptLocations++)
+	for (i = 0; i < 5; i++)
 	{
-		nCache = ptLocations->nWhichCache - 1;
+		nCache = ptLocations[i].nWhichCache - 1;
 		if (nCache < 0)
 			continue;
-		nItem = ptLocations->nIndex - 1;
+		nItem = ptLocations[i].nIndex - 1;
 		if (nItem < 0)
 			continue;
 		((D3DTEXCACHEITEM *)gatTextureCache[nCache].tItems)[nItem].ptLocations = NULL;

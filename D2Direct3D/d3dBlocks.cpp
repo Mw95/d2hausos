@@ -1,14 +1,8 @@
 #define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Direct3D\\Src\\d3dBlocks.cpp"
 #include "d3dCaches.h"
-#include "StormImports.h"
+#include "Storm.h"
 #include "D2Direct3DImports.h"
-#include "D2Macros.h"
-
-extern int PLACEHOLDER_BlocksCounterPad00; extern int PLACEHOLDER_BlocksCounterPad01; extern int PLACEHOLDER_BlocksCounterPad02; extern int PLACEHOLDER_BlocksCounterPad03; extern int PLACEHOLDER_BlocksCounterPad04; extern int PLACEHOLDER_BlocksCounterPad05; extern int PLACEHOLDER_BlocksCounterPad06; extern int PLACEHOLDER_BlocksCounterPad07;
-extern int PLACEHOLDER_BlocksCounterPad08; extern int PLACEHOLDER_BlocksCounterPad09; extern int PLACEHOLDER_BlocksCounterPad10; extern int PLACEHOLDER_BlocksCounterPad11; extern int PLACEHOLDER_BlocksCounterPad12; extern int PLACEHOLDER_BlocksCounterPad13; extern int PLACEHOLDER_BlocksCounterPad14; extern int PLACEHOLDER_BlocksCounterPad15;
-extern int PLACEHOLDER_BlocksCounterPad16; extern int PLACEHOLDER_BlocksCounterPad17; extern int PLACEHOLDER_BlocksCounterPad18; extern int PLACEHOLDER_BlocksCounterPad19; extern int PLACEHOLDER_BlocksCounterPad20; extern int PLACEHOLDER_BlocksCounterPad21; extern int PLACEHOLDER_BlocksCounterPad22; extern int PLACEHOLDER_BlocksCounterPad23;
-extern int PLACEHOLDER_BlocksCounterPad24; extern int PLACEHOLDER_BlocksCounterPad25; extern int PLACEHOLDER_BlocksCounterPad26; extern int PLACEHOLDER_BlocksCounterPad27; extern int PLACEHOLDER_BlocksCounterPad28; extern int PLACEHOLDER_BlocksCounterPad29; extern int PLACEHOLDER_BlocksCounterPad30; extern int PLACEHOLDER_BlocksCounterPad31;
-extern int PLACEHOLDER_BlocksCounterPad32; extern int PLACEHOLDER_BlocksCounterPad33; extern int PLACEHOLDER_BlocksCounterPad34; extern int PLACEHOLDER_BlocksCounterPad35; extern int PLACEHOLDER_BlocksCounterPad36;
+#include "Macros.h"
 
 #define INVALID_HARDWARE_ADDRESS	0
 #define DDSD_PITCH					8
@@ -55,11 +49,11 @@ void WINAPI D3DBlocksClose(void)
 	}
 }
 
-BOOL __fastcall D3DBindTile(D3DTILE *pTile)
+BOOL __fastcall D3DBindTile(D2TILE *pTile)
 {
 	D3DSURFDESC ddsd;
 	D3DCACHEITEM *ptItem;
-	D3DTILECOMP *ptTileComp;
+	D2TILECOMP *ptTileComp;
 	HRESULT hResult;
 	const BYTE *pbData;
 	const BYTE *pbSrc;
@@ -72,6 +66,7 @@ BOOL __fastcall D3DBindTile(D3DTILE *pTile)
 	int nWidth;
 	int i;
 	int x;
+	int y;
 	BYTE bSkip;
 	BYTE bRun;
 	BOOL fResult;
@@ -134,16 +129,16 @@ BOOL __fastcall D3DBindTile(D3DTILE *pTile)
 				else
 				{
 					nWidth = 4;
-					pbData = ptTileComp->ptData;
 					pwPixel = pwTile + 14;
-					for (nRows = 0; nRows < 15; nRows++)
+					pbData = ptTileComp->ptData;
+					for (y = 0; y < 15; y++)
 					{
 						pwRow = pwPixel;
 						pbSrc = pbData;
 						for (x = nWidth; x > 0; x--)
 							*pwRow++ = gawPalette[*pbSrc++];
 						pbData += nWidth;
-						if (nRows < 7)
+						if (y < 7)
 						{
 							pwPixel += nPitch - 2;
 							nWidth += 4;
@@ -173,7 +168,7 @@ BOOL __fastcall D3DBindTile(D3DTILE *pTile)
 	return fResult;
 }
 
-void __fastcall D3DBindTileComp(D3DTILECOMP *ptTileComp)
+void __fastcall D3DBindTileComp(D2TILECOMP *ptTileComp)
 {
 	D3DCACHEITEM *ptItem;
 	HRESULT hResult;
@@ -241,7 +236,7 @@ void __fastcall D3DBindTileComp(D3DTILECOMP *ptTileComp)
 
 }
 
-void __fastcall D3DTileFreed(D3DTILE *pTile)
+void __fastcall D3DTileFreed(D2TILE *pTile)
 {
 	int i;
 

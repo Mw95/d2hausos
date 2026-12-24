@@ -51,8 +51,8 @@ void __fastcall UITradeUpdateFrame(void)
 	}
 	if (UnitGetPlayer())
 	{
-		hRoom = D2CommonUnitGetPathRoom(UnitGetPlayer());
-		if (UnitTestNoControlUnitOrDead() || (hRoom && !D2CommonDungeonLevelIsTown(D2CommonDungeonRoomGetLevelId(hRoom))))
+		hRoom = UnitGetPathRoom(UnitGetPlayer());
+		if (UnitTestNoControlUnitOrDead() || (hRoom && !DungeonLevelIsTown(D2CommonDungeonRoomGetLevelId(hRoom))))
 		{
 			if (UIGetState(23))
 			{
@@ -197,7 +197,7 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 		else
 		{
 			UITradeGiveUp();
-			FogErrorManagerLog("waiting for query response mode:%d at line %d of file %s\n", sgnTrade10143424,
+			ErrorManagerLog("waiting for query response mode:%d at line %d of file %s\n", sgnTrade10143424,
 #line 424
 				__LINE__, D2_THIS_FILE);
 		}
@@ -214,7 +214,7 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 		if (!sgnTrade10143424)
 		{
 			dwInventory = UnitGetPlayer()->ptInventory;
-			if (D2CommonINVENTORYGetCursorItem(dwInventory))
+			if (INVENTORYGetCursorItem(dwInventory))
 			{
 				MsgSendCommandThreeWords(79, 2, 0, 0);
 				return;
@@ -257,7 +257,7 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 		{
 			UITradeGiveUp();
 #line 480
-			FogErrorManagerLog(" mode:%d at line %d of file %s\n", sgnTrade10143424, __LINE__, D2_THIS_FILE);
+			ErrorManagerLog(" mode:%d at line %d of file %s\n", sgnTrade10143424, __LINE__, D2_THIS_FILE);
 		}
 		return;
 	case 2:
@@ -281,13 +281,13 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 			return;
 		case 5:
 			UIInvSetTradeStates(0, 1);
-			FogErrorManagerLog("other ready mode %d recvd%d at line %d of file %s\n", sgnTrade10143424,
+			ErrorManagerLog("other ready mode %d recvd%d at line %d of file %s\n", sgnTrade10143424,
 				pbCmd[1],
 #line 509
 				__LINE__, D2_THIS_FILE);
 			return;
 		case 6:
-			FogErrorManagerLog("other ready mode %d recvd %d at line %d of file %s\n", sgnTrade10143424, pbCmd[1],
+			ErrorManagerLog("other ready mode %d recvd %d at line %d of file %s\n", sgnTrade10143424, pbCmd[1],
 #line 512
 				__LINE__, D2_THIS_FILE);
 			return;
@@ -295,7 +295,7 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 			return;
 		default:
 			UITradeGiveUp();
-			FogErrorManagerLog("other ready mode %d recvd %d at line %d of file %s\n", sgnTrade10143424, pbCmd[1],
+			ErrorManagerLog("other ready mode %d recvd %d at line %d of file %s\n", sgnTrade10143424, pbCmd[1],
 #line 516
 				__LINE__, D2_THIS_FILE);
 			return;
@@ -335,7 +335,7 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 			return;
 		default:
 			UITradeGiveUp();
-			FogErrorManagerLog("other not ready state %d recvd %d at line %d of file %s\n", sgnTrade10143424, pbCmd[1],
+			ErrorManagerLog("other not ready state %d recvd %d at line %d of file %s\n", sgnTrade10143424, pbCmd[1],
 #line 562
 				__LINE__, D2_THIS_FILE);
 			return;
@@ -442,7 +442,7 @@ void __fastcall UITradeChangeGoldOffer(DWORD dwOffer)
 		sgnTrade10143424 = 3;
 		return;
 	}
-	dwGold = D2CommonStatsUnitGetValue(UnitGetPlayer(), 14);
+	dwGold = StatsUnitGetValue(UnitGetPlayer(), 14);
 	if (dwOffer >= dwGold)
 	{
 		sgdwTrade10143418 = dwGold;

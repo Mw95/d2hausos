@@ -5,7 +5,7 @@
 
 #define GLIDE_TEXMEM_BOUNDARY 2097152
 
-struct GLTILECOMP
+struct D2TILECOMP
 {
 	short sOffsetX;
 	short sOffsetY;
@@ -16,14 +16,14 @@ struct GLTILECOMP
 	BYTE *ptData;
 };
 
-struct GLTILE
+struct D2TILE
 {
 	int nType;
 	BYTE unobserved_04[66 - 4];
 	short sCacheIndex;
 	BYTE unobserved_44[80 - 68];
 	int nCompCount;
-	GLTILECOMP *ptCompArray;
+	D2TILECOMP *ptCompArray;
 };
 
 struct GLCACHEITEM

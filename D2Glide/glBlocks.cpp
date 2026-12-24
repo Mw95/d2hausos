@@ -1,9 +1,9 @@
 #define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Glide\\Src\\glBlocks.cpp"
 #include "glCore.h"
 #include "glCaches.h"
-#include "StormImports.h"
+#include "Storm.h"
 #include "D2GlideImports.h"
-#include "D2Macros.h"
+#include "Macros.h"
 
 #define INVALID_HARDWARE_ADDRESS	0
 
@@ -40,14 +40,15 @@ void __fastcall GlideBlocksClose(void)
 	}
 }
 
-BOOL __fastcall GlideBindTile(GLTILE *pTile)
+BOOL __fastcall GlideBindTile(D2TILE *pTile)
 {
-	GLTILECOMP *ptTileComp;
+	D2TILECOMP *ptTileComp;
 	const BYTE *pbSrc;
+	const BYTE *pbSrcRow;
 	BYTE *pbRow;
 	BYTE *pbOut;
 	BYTE *pbTile;
-	DWORD *pdwClear;
+	BYTE *pbDestBuffer;
 	DWORD dwAddress;
 	BYTE bSkip;
 	BYTE bRun;
@@ -63,12 +64,12 @@ BOOL __fastcall GlideBindTile(GLTILE *pTile)
 	D2ASSERT(pTile->sCacheIndex >= INVALID_HARDWARE_ADDRESS);
 	if (pTile->sCacheIndex == INVALID_HARDWARE_ADDRESS)
 	{
-		pdwClear = (DWORD *)sgpbFloorBuffer;
-		memset(pdwClear, 0, 32768);
+		pbDestBuffer = sgpbFloorBuffer;
+		memset(pbDestBuffer, 0, 32768);
 		for (i = 0; i < pTile->nCompCount; i++)
 		{
 			ptTileComp = &pTile->ptCompArray[i];
-			pbTile = (BYTE *)pdwClear + (ptTileComp->sOffsetY << 8) + ptTileComp->sOffsetX;
+			pbTile = pbDestBuffer + (ptTileComp->sOffsetY << 8) + ptTileComp->sOffsetX;
 			if (!(ptTileComp->wFlags & 1))
 				continue;
 			if (ptTileComp->wFlags & 4)
@@ -99,16 +100,16 @@ BOOL __fastcall GlideBindTile(GLTILE *pTile)
 			else
 			{
 				nWidth = 4;
-				pbSrc = ptTileComp->ptData;
+				pbSrcRow = ptTileComp->ptData;
 				pbOut = pbTile + 14;
 #line 168
-				D2ASSERTMSG(pbSrc, "pbSrcRow");
+				D2ASSERT(pbSrcRow);
 #line 169
-				D2ASSERTMSG(pdwClear, "pbDestBuffer");
+				D2ASSERT(pbDestBuffer);
 				for (nRows = 0; nRows < 15; nRows++)
 				{
-					memcpy(pbOut, pbSrc, nWidth);
-					pbSrc += nWidth;
+					memcpy(pbOut, pbSrcRow, nWidth);
+					pbSrcRow += nWidth;
 					if (nRows < 7)
 					{
 						pbOut += 254;
@@ -143,7 +144,7 @@ BOOL __fastcall GlideBindTile(GLTILE *pTile)
 	return fResult;
 }
 
-void __fastcall GlideBindTileComp(GLTILECOMP *ptTileComp)
+void __fastcall GlideBindTileComp(D2TILECOMP *ptTileComp)
 {
 	const BYTE *pbSrc;
 	BYTE *pbRow;
@@ -201,7 +202,7 @@ void __fastcall GlideBindTileComp(GLTILECOMP *ptTileComp)
 	GlideSetTexCombine(sgdwTmu);
 }
 
-void __fastcall GlideTileFreed(GLTILE *pTile)
+void __fastcall GlideTileFreed(D2TILE *pTile)
 {
 	int i;
 

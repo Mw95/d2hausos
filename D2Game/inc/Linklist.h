@@ -1,5 +1,4 @@
-#ifndef D2RE_LINKLIST_H
-#define D2RE_LINKLIST_H
+#ifndef LINKLIST_BODIES
 
 #include <windows.h>
 
@@ -7,6 +6,9 @@
 #undef D2_THIS_FILE
 #define D2_THIS_FILE "..\\d2headers\\Linklist.h"
 #include "D2Macros.h"
+
+#ifndef D2RE_LINKLIST_H
+#define D2RE_LINKLIST_H
 
 struct LINK
 {
@@ -19,6 +21,17 @@ inline void LinkListInit(LINK *ptList)
 {
 	ptList->ptPrev = ptList;
 	ptList->ptNext = ptList;
+}
+
+
+inline BOOL LinkListIsEmpty(LINK *ptList)
+{
+	return ptList->ptNext == ptList;
+}
+
+inline LINK *LinkListGetEnd(LINK *ptList)
+{
+	return ptList;
 }
 
 inline LINK *LinkListGetHead(LINK *ptList)
@@ -37,10 +50,20 @@ inline LINK *LinkListGetTail(LINK *ptList)
 		return NULL;
 }
 
+#ifdef LINKLIST_BODIES_AT_END
+inline void LinkListInsertAfter(LINK *ptPrev, LINK *ptLink);
+inline void LinkListInsertHead(LINK *ptList, LINK *ptLink);
+inline void LinkListInsertTail(LINK *ptList, LINK *ptLink);
+inline LINK *LinkListUnlink(LINK *ptLink);
+#endif
+
+#endif
+
+#ifndef LINKLIST_BODIES_AT_END
+#define LINKLIST_BODIES
+
 inline void LinkListInsertAfter(LINK *ptPrev, LINK *ptLink)
 {
-	D2_OPAQUE(ptPrev);
-	D2_OPAQUE(ptLink);
 #line 108
 	D2ASSERT(ptPrev);
 #line 109
@@ -53,8 +76,6 @@ inline void LinkListInsertAfter(LINK *ptPrev, LINK *ptLink)
 
 inline void LinkListInsertHead(LINK *ptList, LINK *ptLink)
 {
-	D2_OPAQUE(ptList);
-	D2_OPAQUE(ptLink);
 #line 119
 	D2ASSERT(ptList);
 #line 120
@@ -67,7 +88,6 @@ inline void LinkListInsertHead(LINK *ptList, LINK *ptLink)
 
 inline void LinkListInsertTail(LINK *ptList, LINK *ptLink)
 {
-	D2_OPAQUE(ptList);
 #line 127
 	D2ASSERT(ptList);
 	LinkListInsertAfter(ptList->ptPrev, ptLink);
@@ -75,13 +95,14 @@ inline void LinkListInsertTail(LINK *ptList, LINK *ptLink)
 
 inline LINK *LinkListUnlink(LINK *ptLink)
 {
-	D2_OPAQUE(ptLink);
 #line 135
 	D2ASSERT(ptLink);
 	ptLink->ptPrev->ptNext = ptLink->ptNext;
 	ptLink->ptNext->ptPrev = ptLink->ptPrev;
 	return ptLink;
 }
+
+#endif
 
 #pragma pop_macro("D2_THIS_FILE")
 

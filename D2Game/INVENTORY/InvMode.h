@@ -3,7 +3,7 @@
 
 #include "../D2game.h"
 
-void __fastcall INVENTORYModeSendItems(GAME *ptGame, UNIT *hUnit, CLIENT *ptClient, void *hOtherInventory);
+void __fastcall INVENTORYModeSendItems(GAME *ptGame, UNIT *hUnit, CLIENT *ptClient, INVENTORY *hOtherInventory);
 BOOL __fastcall INVENTORYModeSendItem(UNIT *hUnit, UNIT *hItem, UNIT *hUnused, CLIENT *ptClient);
 void __fastcall INVENTORYModeClearItemFlags(GAME *ptGame, UNIT *hItem);
 BOOL __fastcall INVENTORYModeHasItems(GAME *ptGame, UNIT *hUnit);

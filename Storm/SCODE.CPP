@@ -203,7 +203,7 @@ void CODEGEN::SCodeGenClear()
 	tInstList.DeleteAll();
 }
 
-extern BOOL SCodeFieldRead(const char *pch, BYTE bField, BOOL fStep);   __inline BOOL SCodeFieldRead(const char *pch, BYTE bField, BOOL fStep)
+static inline BOOL SCodeFieldRead(const char *pch, BYTE bField, BOOL fStep)
 {
 	char chField = sgcszCodeFields[bField];
 

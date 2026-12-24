@@ -64,9 +64,9 @@ void SRPSTATE::PrivateKey(const BYTE *pbSalt, const char *pszName, const char *p
 	BYTE abDigest[20];
 
 	ShaInit(&tContext);
-	ShaUpdate(&tContext, (const BYTE *)pszName, StormSStrLen(pszName));
-	ShaUpdate(&tContext, (const BYTE *)sgpszSeparator, StormSStrLen(sgpszSeparator));
-	ShaUpdate(&tContext, (const BYTE *)pszPassword, StormSStrLen(pszPassword));
+	ShaUpdate(&tContext, (const BYTE *)pszName, SStrLen(pszName));
+	ShaUpdate(&tContext, (const BYTE *)sgpszSeparator, SStrLen(sgpszSeparator));
+	ShaUpdate(&tContext, (const BYTE *)pszPassword, SStrLen(pszPassword));
 	ShaFinal(abDigest, &tContext);
 	ShaInit(&tContext);
 	ShaUpdate(&tContext, pbSalt, 32);
@@ -182,7 +182,7 @@ void SRPSTATE::Proof(const char *pszName, const BYTE *pbSalt, const BYTE *pbPubl
 	for (i = 0; i < 20; i++)
 		abBuffer[i] = abHashGenerator[i] ^ abHash[i];
 	ShaInit(&tContext);
-	ShaUpdate(&tContext, (const BYTE *)pszName, StormSStrLen(pszName));
+	ShaUpdate(&tContext, (const BYTE *)pszName, SStrLen(pszName));
 	ShaFinal(abHash, &tContext);
 	ShaInit(&tContext);
 	ShaUpdate(&tContext, abBuffer, 20);
@@ -283,8 +283,8 @@ void SRP::InitLogon(SRPLOGON *ptLogon, const char *pszName, const char *pszPassw
 	BIGDATA *ptPrivate;
 	BIGDATA *ptPublic;
 
-	StormSStrCopy(ptLogon->szName, pszName, 2147483647);
-	StormSStrCopy(ptLogon->szPassword, pszPassword, 2147483647);
+	SStrCopy(ptLogon->szName, pszName, 0x7FFFFFFF);
+	SStrCopy(ptLogon->szPassword, pszPassword, 0x7FFFFFFF);
 	RandomBytes(ptLogon->abPrivate, 32);
 	ptPrivate = SrpBigFromBinary(ptLogon->abPrivate, 32);
 	ptPublic = SrpBigFromUnsigned(0);
@@ -342,7 +342,7 @@ BOOL __stdcall SRP::InitServerLogon(SRPSERVERLOGON *ptLogon, const char *pszName
 	BIGDATA *ptClientPublic;
 	int nResult;
 
-	StormSStrCopy(ptLogon->szName, pszName, 2147483647);
+	SStrCopy(ptLogon->szName, pszName, 0x7FFFFFFF);
 	memcpy(ptLogon->abSalt, pbSalt, sizeof(ptLogon->abSalt));
 	memcpy(ptLogon->abVerifier, pbVerifier, sizeof(ptLogon->abVerifier));
 	memcpy(ptLogon->abClientPublic, pbClientPublic, sizeof(ptLogon->abClientPublic));

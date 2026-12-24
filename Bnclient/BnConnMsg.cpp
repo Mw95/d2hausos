@@ -1,6 +1,6 @@
 #include "Bnclient.h"
-#include "FogImports.h"
-#include "StormImports.h"
+#include "Fog.h"
+#include "Storm.h"
 #include "BnConnect.h"
 
 static DWORD sgdwLoginResult = 255;
@@ -59,12 +59,12 @@ DWORD WINAPI BnConnectPump(LPVOID pArg)
 	{
 		if (!sgptConnection || sgfAbort || sgptConnection->fClosing)
 			break;
-		fReadable = FogSafesockCanRead(sgptConnection);
+		fReadable = SafesockCanRead(sgptConnection);
 		if (!sgptConnection || sgfAbort || sgptConnection->fClosing)
 			break;
 		if (fReadable)
 		{
-			nRead = FogSafesockRecv(sgptConnection, (char *)abBuffer + nFill, 8192 - nFill);
+			nRead = SafesockRecv(sgptConnection, (char *)abBuffer + nFill, 8192 - nFill);
 			if (nRead <= 0)
 			{
 				BnConnectSetCancelled();
@@ -87,7 +87,7 @@ DWORD WINAPI BnConnectPump(LPVOID pArg)
 BOOL __fastcall BnConnectGetPeerName(SOCKADDR *ptAddress, int *pnLength)
 {
 	if (sgptConnection)
-		return FogSafesockGetPeerName(sgptConnection, ptAddress, pnLength);
+		return SafesockGetPeerName(sgptConnection, ptAddress, pnLength);
 	return FALSE;
 }
 
@@ -239,10 +239,10 @@ BOOL __fastcall BDClientId(BYTE *pbData, DWORD dwLength)
 	dwAuthority = pdwData[1];
 	dwId = pdwData[2];
 	dwToken = pdwData[3];
-	StormSRegSaveValue("Configuration", "Registration Version", 2, pdwData[0]);
-	StormSRegSaveValue("Configuration", "Registration Authority", 2, dwAuthority);
-	StormSRegSaveValue("Configuration", "Client ID", 2, dwId);
-	StormSRegSaveValue("Configuration", "Client Token", 2, dwToken);
+	SRegSaveValue("Configuration", "Registration Version", 2, pdwData[0]);
+	SRegSaveValue("Configuration", "Registration Authority", 2, dwAuthority);
+	SRegSaveValue("Configuration", "Client ID", 2, dwId);
+	SRegSaveValue("Configuration", "Client Token", 2, dwToken);
 	BnclientLogControl(2, 4);
 	BnclientLogPrintf("client acknowledged");
 	BnclientLogControl(2, -4);
@@ -309,13 +309,13 @@ BOOL __fastcall BnConnectOnVersionVerdict(BYTE *pbData, DWORD dwLength)
 	BYTE *pbList;
 	DWORD dwList;
 
-	StormSRegSaveData("Patch", "Patches", 130, "", 1);
+	SRegSaveData("Patch", "Patches", 130, "", 1);
 	if (dwResult == 1)
 	{
 		pbList = pbData + sizeof(DWORD);
 		dwList = dwLength - sizeof(DWORD);
 		BnDownloadSetPatchList(pbList, dwList);
-		StormSRegSaveData("Patch", "Patches", 130, pbList, dwList);
+		SRegSaveData("Patch", "Patches", 130, pbList, dwList);
 		tNone.dwLowDateTime = 0;
 		tNone.dwHighDateTime = 0;
 		BnDownloadFile(BNDL_PATCH, 2, 0, 0, &tNone, (const char *)pbList, NULL);
@@ -381,7 +381,7 @@ BOOL __fastcall BnConnectOnCDKeyReply(BYTE *pbData, DWORD dwLength)
 		break;
 	case 4:
 		BnMessQueueForceReason(6);
-		StormSStrCopy(sgszCDKeyText, pbData + sizeof(DWORD), sizeof(sgszCDKeyText));
+		SStrCopy(sgszCDKeyText, (const char *)pbData + sizeof(DWORD), sizeof(sgszCDKeyText));
 		BnMessQueueSetInfo(sgszCDKeyText);
 		break;
 	}
@@ -390,7 +390,7 @@ BOOL __fastcall BnConnectOnCDKeyReply(BYTE *pbData, DWORD dwLength)
 
 BOOL __fastcall BnConnectOnServerList(BYTE *pbData, DWORD dwLength)
 {
-	StormSRegSaveString("Configuration", "Server List", 2, (const char *)pbData + sizeof(DWORD));
+	SRegSaveString("Configuration", "Server List", 2, (const char *)pbData + sizeof(DWORD));
 	return TRUE;
 }
 
@@ -529,7 +529,7 @@ BOOL __fastcall BnConnectOnAuthInfo(BYTE *pbData, DWORD dwLength)
 	dwServerToken = ptInfo->dwServerToken;
 	tTime = ptInfo->tTime;
 	pszFile = ptInfo->szFile;
-	pszFormula = pszFile + StormSStrLen(pszFile) + 1;
+	pszFormula = pszFile + SStrLen(pszFile) + 1;
 	BnMessQueueSetNonce(dwServerToken);
 	BnMessQueueSetLogonType(dwLogonType);
 	BnDownloadSetVersionText(pszFormula);
@@ -555,7 +555,7 @@ BOOL __fastcall BnConnectOnAuthCheck(BYTE *pbData, DWORD dwLength)
 	pszInfo = (char *)pbData + sizeof(DWORD);
 	sgszCDKeyText[0] = 0;
 	sgadwResult[66] = FALSE;
-	StormSRegSaveData("Patch", "Patches", 130, "", 1);
+	SRegSaveData("Patch", "Patches", 130, "", 1);
 	switch (dwResult & 65295)
 	{
 	case 0:
@@ -563,11 +563,11 @@ BOOL __fastcall BnConnectOnAuthCheck(BYTE *pbData, DWORD dwLength)
 		sgadwResult[81] = TRUE;
 		BnConnectDebugPrint("User has latest version and a valid cdkey");
 		break;
-	case 256:
-		dwList = StormSStrCopy(szList, pszInfo, sizeof(szList) - 2) + 1;
+	case 0x100:
+		dwList = SStrCopy(szList, pszInfo, sizeof(szList) - 2) + 1;
 		szList[dwList++] = 0;
 		BnDownloadSetPatchList((const BYTE *)szList, dwList);
-		StormSRegSaveData("Patch", "Patches", 130, szList, dwList);
+		SRegSaveData("Patch", "Patches", 130, szList, dwList);
 		tNone.dwLowDateTime = 0;
 		tNone.dwHighDateTime = 0;
 		BnDownloadFile(BNDL_PATCH, 2, 0, 0, &tNone, szList, NULL);
@@ -588,9 +588,9 @@ BOOL __fastcall BnConnectOnAuthCheck(BYTE *pbData, DWORD dwLength)
 		BnMessQueueForceReason((dwResult & 240) ? 7 : 3);
 		BnConnectDebugPrint("User has an invalid cdkey (%d)", dwResult >> 4 & 15);
 		break;
-	case 513:
-		BnMessQueueForceReason((dwResult & 240) ? 10 : 6);
-		StormSStrCopy(sgszCDKeyText, pszInfo, sizeof(sgszCDKeyText));
+	case 0x201:
+		BnMessQueueForceReason((dwResult >> 4 & 0xF) ? 10 : 6);
+		SStrCopy(sgszCDKeyText, pszInfo, sizeof(sgszCDKeyText));
 		BnMessQueueSetInfo(sgszCDKeyText);
 		BnConnectDebugPrint("CD Key is in use by %s (%d)", sgszCDKeyText, dwResult >> 4 & 15);
 		break;
