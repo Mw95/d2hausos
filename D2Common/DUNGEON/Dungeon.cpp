@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DUNGEON\\Dungeon.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "DungeonLocal.h"
 #include "../DRLG/Drlg.h"
@@ -9,7 +10,6 @@ int * __fastcall LvlTblsGetPortalLevels(int *pnCount);
 
 void __fastcall DungeonRoomFree(void *pPool, GAMEROOM *ptRoom);
 
-void __stdcall DungeonCalcTileToScreenOffset(int nA, int nB, int *pnOut1, int *pnOut2);
 
 PTACT __stdcall DungeonNewAct(BYTE bAct, DWORD dwMapSeed, DWORD dwClient, DWORD dwGame, void *pPool, int nInitLevel, PFNDRLGROOMBUILT pfnRoomBuilt, PFNDRLGTOWNPLACED pfnTownPlaced)
 {
@@ -283,7 +283,6 @@ GAMEROOM * __stdcall DungeonRoomFindNearByPoint(GAMEROOM *ptRoom, int nX, int nY
 	return NULL;
 }
 
-typedef DWORD (__stdcall *PFNROOMCALLBACK)(GAMEROOM *ptNear, void *pContext);
 
 void __stdcall DungeonRoomForEachNear(GAMEROOM *ptRoom, PFNROOMCALLBACK pfnRoomCallback, void *pContext)
 {
@@ -408,7 +407,7 @@ GAMEROOM *__stdcall DungeonGetActStartRoom(PTACT ptAct, int nLevelId, DWORD dwAr
 		nSpot[0] = nX + 3;
 		nSpot[1] = nY + 3;
 #line 553
-		D2ASSERTMSG((DWORD)D2CommonCollisnFindSpawnPointNear(ptRoom, nSpot, dwArg6, 7177, 0), "Unable to find spawn location for act start");
+		D2ASSERTMSG((DWORD)CollisnFindSpawnPointNear(ptRoom, (struct COLPOINT *)nSpot, dwArg6, 7177, 0), "Unable to find spawn location for act start");
 		*pnX = nSpot[0];
 		*pnY = nSpot[1];
 		return DungeonFindRoomGame(ptRoom, *pnX, nSpot[1]); }
@@ -419,7 +418,7 @@ DWORD __stdcall DungeonRoomGetUnitList(PTDUNGEONROOM ptRoom)
 {
 #line 570
 	D2ASSERT(ptRoom);
-	D2CommonUnitRoomSortByTileY(ptRoom);
+	UnitRoomSortByTileY(ptRoom);
 	return (DWORD)ptRoom->ptUnitFirst;
 }
 
@@ -798,7 +797,7 @@ void __fastcall DungeonRoomFree(void *pPool, GAMEROOM *ptRoom)
 		if (!(ptUnit->dwFlags0 & 4194304))
 			ptUnit->dwFlags |= 32;
 		ptUnit->dwFlags0 |= 8388608;
-		D2CommonUnitRoomLeave(ptUnit);
+		UnitRoomLeave(ptUnit);
 	}
 	CollisnFree(pPool, ptRoom);
 	DungeonRoomFreeNodes(ptRoom);
@@ -1127,65 +1126,3 @@ void __stdcall DungeonRoomRingBufferPush(PTGAMEROOM hRoom, DWORD dwValue)
 	hRoom->adwRing[hRoom->bRingIndex] = dwValue;
 	hRoom->bRingIndex = (hRoom->bRingIndex + 1) & 3;
 }
-
-void __stdcall DungeonCalcSubtileToScreen(int *pnA, int *pnB)
-{
-	int nA, nB;
-
-	nA = *pnA;
-	nB = *pnB;
-	*pnA = (nA - nB) * 16;
-	*pnB = (nA + nB) * 8;
-}
-
-void __stdcall DungeonCalcScaledSubtileToScreen(int *pnA, int *pnB)
-{
-	int nA, nB;
-
-	nA = *pnA;
-	nB = *pnB;
-	*pnA = (nA - nB) >> 1;
-	*pnB = (nA + nB) >> 2;
-}
-
-void __stdcall DungeonCalcScreenToTile(int *pnA, int *pnB)
-{
-	int nA, nB;
-
-	nA = *pnA;
-	nB = *pnB;
-	*pnA = (2 * nB + nA) / 160;
-	*pnB = (2 * nB - nA) / 160;
-}
-
-void __stdcall DungeonCalcTileToScreen(int *pnA, int *pnB)
-{
-	int nA, nB;
-
-	nA = *pnA;
-	nB = *pnB;
-	*pnA = (nA - nB) * 80;
-	*pnB = ((nA + nB) * 80) >> 1;
-}
-
-void __stdcall DungeonCalcScreenToTileFloor(int nA, int nB, int *pnOut1, int *pnOut2)
-{
-	*pnOut1 = 2 * nB + nA;
-	*pnOut2 = 2 * nB - nA;
-
-	if (*pnOut1 < 0) *pnOut1 = *pnOut1 / 160 - 1;
-	else *pnOut1 = *pnOut1 / 160;
-
-	if (*pnOut2 < 0) *pnOut2 = *pnOut2 / 160 - 1;
-	else *pnOut2 = *pnOut2 / 160;
-}
-
-#pragma auto_inline(off)
-void __stdcall DungeonCalcTileToScreenOffset(int nA, int nB, int *pnOut1, int *pnOut2)
-{
-	*pnOut1 = (nA - nB) * 80;
-	*pnOut2 = (nA + nB) * 40;
-	*pnOut1 -= 80;
-	*pnOut2 += 80;
-}
-#pragma auto_inline(on)

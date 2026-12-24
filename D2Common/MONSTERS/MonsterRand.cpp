@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\Monsters\\MonsterRand.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "../DRLG/Drlg.h"
 
@@ -969,9 +970,9 @@ DWORD __stdcall MonsterRandGetComponentCode(PTUNIT hUnit, DWORD nComponent, DWOR
 		if (pdwBlock[nComponent] == 0)
 			return 0;
 		pdwRun = (const DWORD *)pdwBlock[nComponent];
-		if (D2CommonUnitGetPathRoom(hUnit) != 0 && DrlgGetActNum((int)D2CommonDungeonRoomGetLevelId(D2CommonUnitGetPathRoom(hUnit))) == 1)
+		if (UnitGetPathRoom(hUnit) != 0 && DrlgGetActNum((int)DungeonRoomGetLevelId((PTDUNGEONROOM)UnitGetPathRoom(hUnit))) == 1)
 		{
-			dwIndex = D2CommonMonsterUnitGetTypeLocalIndex(hUnit);
+			dwIndex = MonsterUnitGetTypeLocalIndex(hUnit);
 			if (dwIndex == 0)
 				pdwRun = (const DWORD *)sgcadwMonComponentPool[136 + nComponent];
 			else if (dwIndex == 170)
@@ -1003,7 +1004,7 @@ DWORD __stdcall MonsterRandGetClassComponentCode(DWORD nClass, DWORD nComponent,
 
 static __inline int sRollBelow(struct D2SEED *hRand, int nRange)
 {
-	return nRange ? (int)D2CommonSeedRand(hRand, nRange) : 0;
+	return nRange ? (int)SeedRand(hRand, nRange) : 0;
 }
 
 void __stdcall MonsterRandRollVariations(struct D2SEED *hRand, PTMONPOPSLOT ptMonsterNode, DWORD nMax)
@@ -1036,7 +1037,7 @@ void __stdcall MonsterRandRollVariations(struct D2SEED *hRand, PTMONPOPSLOT ptMo
 	for (nCount = 0; nCount < nMax; nCount++)
 	{
 retry:
-		bSlot = (BYTE)D2CommonSeedRand(hRand, 16);
+		bSlot = (BYTE)SeedRand(hRand, 16);
 		if (pbRow[bSlot] == 0)
 			goto retry;
 		bValue = (BYTE)sRollBelow(hRand, pbRow[bSlot]);

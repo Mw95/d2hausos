@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\PATH\\AStar.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 
 #define ASTAR_MAX_NODES		200
@@ -156,7 +157,7 @@ int __fastcall PathFindAStar(PTPATHINFO ptPathInfo)
 		dwPattern = ptPathInfo->dwCollisionPattern;
 		dwMask = ptPathInfo->dwCollisionTestMask;
 		nX = ptPathInfo->tTargetCoord.wX;
-		if (D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, nX - 2, nY - 2, dwPattern, dwMask) && D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, nX - 2, nY + 2, dwPattern, dwMask) && D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, nX + 2, nY - 2, dwPattern, dwMask) && D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, nX + 2, nY + 2, dwPattern, dwMask) && D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, nX - 2, nY, dwPattern, dwMask) && D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, nX, nY - 2, dwPattern, dwMask) && D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, nX + 2, nY, dwPattern, dwMask) && D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, nX, nY + 2, dwPattern, dwMask))
+		if (CollisnTestPatternAny(hRoom, nX - 2, nY - 2, dwPattern, dwMask) && CollisnTestPatternAny(hRoom, nX - 2, nY + 2, dwPattern, dwMask) && CollisnTestPatternAny(hRoom, nX + 2, nY - 2, dwPattern, dwMask) && CollisnTestPatternAny(hRoom, nX + 2, nY + 2, dwPattern, dwMask) && CollisnTestPatternAny(hRoom, nX - 2, nY, dwPattern, dwMask) && CollisnTestPatternAny(hRoom, nX, nY - 2, dwPattern, dwMask) && CollisnTestPatternAny(hRoom, nX + 2, nY, dwPattern, dwMask) && CollisnTestPatternAny(hRoom, nX, nY + 2, dwPattern, dwMask))
 			return 0;
 	}
 	return IDAstarRunSearch(ptPathInfo);
@@ -183,35 +184,35 @@ static BOOL __fastcall IDAstarExpand(PTPATHINFO ptPathInfo, PTASTARCONTEXT ptCon
 	dwMask = ptPathInfo->dwCollisionTestMask;
 	tNext.wX = (WORD)(ptNode->tCoord.wX - 1);
 	tNext.wY = (WORD)(ptNode->tCoord.wY - 1);
-	if (!D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) && !IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
+	if (!CollisnTestPatternAny(hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) && !IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
 		return FALSE;
 	tNext.wX = (WORD)(ptNode->tCoord.wX - 1);
 	tNext.wY = (WORD)(ptNode->tCoord.wY + 1);
-	if (!D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) && !IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
+	if (!CollisnTestPatternAny(hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) && !IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
 		return FALSE;
 	tNext.wX = (WORD)(ptNode->tCoord.wX + 1);
 	tNext.wY = (WORD)(ptNode->tCoord.wY - 1);
-	if (!D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) && !IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
+	if (!CollisnTestPatternAny(hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) && !IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
 		return FALSE;
 	tNext.wX = (WORD)(ptNode->tCoord.wX + 1);
 	tNext.wY = (WORD)(ptNode->tCoord.wY + 1);
-	if (!D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) && !IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
+	if (!CollisnTestPatternAny(hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) && !IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
 		return FALSE;
 	tNext.wX = (WORD)(ptNode->tCoord.wX - 1);
 	tNext.wY = ptNode->tCoord.wY;
-	if (!D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) && !IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
+	if (!CollisnTestPatternAny(hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) && !IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
 		return FALSE;
 	tNext.wX = ptNode->tCoord.wX;
 	tNext.wY = (WORD)(ptNode->tCoord.wY - 1);
-	if (!D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) && !IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
+	if (!CollisnTestPatternAny(hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) && !IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
 		return FALSE;
 	tNext.wX = (WORD)(ptNode->tCoord.wX + 1);
 	tNext.wY = ptNode->tCoord.wY;
-	if (!D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) && !IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
+	if (!CollisnTestPatternAny(hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) && !IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
 		return FALSE;
 	tNext.wX = ptNode->tCoord.wX;
 	tNext.wY = (WORD)(ptNode->tCoord.wY + 1);
-	if (!D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) && !IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
+	if (!CollisnTestPatternAny(hRoom, tNext.wX, tNext.wY, dwPattern, dwMask) && !IDAstarVisit(ptPathInfo, ptContext, ptNode, tNext, tTarget))
 		return FALSE;
 	return TRUE;
 }

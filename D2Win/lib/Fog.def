@@ -32,7 +32,6 @@ EXPORTS
     ExcelIndexFree
     ExcelIndexGetIndexFromCode
     FogStringLower
-    ; 1.05b Fog's four new named exports (names from the 1.05b Fog.dll export table): gdwBitMasks / gdwInvBitMasks hints 10 / 11 -> 14 / 15
     BitBufferByteAlign
     ExcelIndexAddStr
     ExcelIndexGetCodeFromIndex

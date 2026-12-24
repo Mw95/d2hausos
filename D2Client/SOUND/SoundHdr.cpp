@@ -199,7 +199,7 @@ static void __fastcall SoundHdrLoadTables(void)
 	D2ASSERT(sgptSoundEnvironTable == NULL);
 
 	wsprintfA(szPath, "%s\\sounds.txt", "DATA\\GLOBAL\\EXCEL");
-	pBuffer = ArchiveAllocBufferAndRead((HD2ARCHIVE)D2WinArchiveGetArchive(),
+	pBuffer = ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(),
 #line 236
 		szPath, &dwSize, D2_THIS_FILE, __LINE__);
 	hFile = D2CommonExcelOpen(pBuffer, dwSize);
@@ -213,7 +213,7 @@ static void __fastcall SoundHdrLoadTables(void)
 	D2CommonExcelFileFree(hFile);
 
 	wsprintfA(szPath, "%s\\soundenviron.txt", "DATA\\GLOBAL\\EXCEL");
-	pBuffer = ArchiveAllocBufferAndRead((HD2ARCHIVE)D2WinArchiveGetArchive(),
+	pBuffer = ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(),
 #line 249
 		szPath, &dwSize, D2_THIS_FILE, __LINE__);
 	hFile = D2CommonExcelOpen(pBuffer, dwSize);
@@ -477,7 +477,7 @@ void __fastcall SoundHdrLoadWave(int eSound, BOOL fWait, BOOL fRecent)
 	{
 
 		pdwSize = &ptHeader->dwWaveSize;
-		ptHeader->pbWaveData = ArchiveAllocBufferAndRead((HD2ARCHIVE)D2WinArchiveGetArchive(),
+		ptHeader->pbWaveData = ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(),
 #line 673
 			szFilename, pdwSize, D2_THIS_FILE, __LINE__);
 #line 674

@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\UNITS\\Missile.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 
 void __stdcall MissileCreateMissileData(HUNIT hMissile)
@@ -198,7 +199,7 @@ void __stdcall MissileSetLastCollideUnit(HUNIT hMissile, HUNIT hUnit)
 	D2ASSERT(ptMissile);
 #line 218
 	D2ASSERT(UnitGetType (hMissile) == UNIT_MISSILE);
-	ptStats = (PTMISSILETBLREC)D2CommonMissileTblsGetMissile(ptMissile->dwClassId);
+	ptStats = (PTMISSILETBLREC)MissileTblsGetMissile(ptMissile->dwClassId);
 #line 220
 	D2ASSERT(ptStats);
 	if (ptStats->LastCollide)
@@ -222,7 +223,7 @@ BOOL __stdcall MissileTestLastCollideUnit(HUNIT hMissile, HUNIT hUnit)
 	D2ASSERT(ptMissile);
 #line 245
 	D2ASSERT(UnitGetType (hMissile) == UNIT_MISSILE);
-	ptStats = (PTMISSILETBLREC)D2CommonMissileTblsGetMissile(ptMissile->dwClassId);
+	ptStats = (PTMISSILETBLREC)MissileTblsGetMissile(ptMissile->dwClassId);
 #line 247
 	D2ASSERT(ptStats);
 	if (ptStats->LastCollide)
@@ -308,7 +309,7 @@ DWORD __stdcall MissileGetHitClass(HUNIT hMissile)
 	dwClassId = hMissile->dwClassId;
 	if (UnitGetType(hMissile) != UNIT_MISSILE)
 		return 0;
-	ptStats = (PTMISSILETBLREC)D2CommonMissileTblsGetMissile(dwClassId);
+	ptStats = (PTMISSILETBLREC)MissileTblsGetMissile(dwClassId);
 #line 342
 	D2ASSERT(ptStats);
 	return ptStats->HitClass;

@@ -88,10 +88,10 @@ static void __stdcall CursorOnMouseMove(_PARAMS *ptMsg)
 
 	sgnCursorX = LOWORD(ptMsg->dwLParam);
 	sgnCursorY = ptMsg->dwLParam >> 16;
-	D2gfxWindowGetScreenSize(&nWidth, &nHeight);
+	WindowGetScreenSize(&nWidth, &nHeight);
 	nWidth--;
 	nHeight--;
-	if (D2GfxTestDisplayTypeGlideOrUp() && !FogErrorManagerIsInError())
+	if (D2GfxTestDisplayTypeGlideOrUp() && !ErrorManagerIsInError())
 	{
 		fMove = FALSE;
 		if (sgnCursorX > nWidth)
@@ -110,7 +110,7 @@ static void __stdcall CursorOnMouseMove(_PARAMS *ptMsg)
 			return;
 		}
 	}
-	D2gfxWindowHideCursor(1);
+	WindowHideCursor(1);
 	sgdwCursorTick = GetTickCount();
 	if (sgdwCursorState == 4 || sgdwCursorState == 2)
 	{
@@ -126,7 +126,7 @@ static void __stdcall CursorOnMouseMove(_PARAMS *ptMsg)
 static void __stdcall CursorOnNcMouseMove(_PARAMS *ptMsg)
 {
 	if (ptMsg->dwWParam == HTCAPTION)
-		D2gfxWindowHideCursor(0);
+		WindowHideCursor(0);
 	ptMsg->dwHandled = 0;
 	ptMsg->dwResult = 0;
 }
@@ -388,14 +388,12 @@ void __fastcall CursorDraw(void)
 	D2CELCONTEXT tCelContext;
 	DWORD dwOut;
 	DWORD dwHeight;
-	int i;
 
 	if (!sgfCursorShown)
 		return;
 	if (sgptCursorItem && sgptCursorItem->eType == UNIT_ITEM && (int)sgdwCursorState < 6 && (int)sgdwCursorState < 8)
 	{
-		for (i = 0; i < (int)(sizeof tCelContext / sizeof(DWORD)); i++)
-			((DWORD *)&tCelContext)[i] = 0;
+		memset(&tCelContext, 0, sizeof(tCelContext));
 		if (!GFXUTILUnitGetCelContext(&tCelContext, sgptCursorItem, 0, 0, 0, &dwOut, 1, (DWORD)-1))
 			return;
 		if (!D2CMPSpriteCacheGetContextCel(&tCelContext, 0, 1))
@@ -414,14 +412,12 @@ void __fastcall CursorDrawAllPictures(void)
 
 	DWORD dwOut;
 	DWORD dwHeight;
-	int i;
 
 	if (!sgfCursorShown)
 		return;
 	if (sgptCursorItem && sgptCursorItem->eType == UNIT_ITEM)
 	{ D2CELCONTEXT tCelContext;
-		for (i = 0; i < (int)(sizeof tCelContext / sizeof(DWORD)); i++)
-			((DWORD *)&tCelContext)[i] = 0;
+		memset(&tCelContext, 0, sizeof(tCelContext));
 		if (!GFXUTILUnitGetCelContext(&tCelContext, sgptCursorItem, 0, 0, 0, &dwOut, 1, (DWORD)-1))
 			return;
 		if (!D2CMPSpriteCacheGetContextCel(&tCelContext, 0, 1))
@@ -461,7 +457,7 @@ void __fastcall CursorSetGameAreaPos(int nX, int nY)
 	D2ASSERT(nX >= 0);
 #line 781
 	D2ASSERT(nY >= 0);
-	if (!D2gfxWindowTestFullScreen())
+	if (!WindowTestFullScreen())
 	{
 		GetWindowRect(D2gfxWindowGetHandle(), &tRect);
 		int nScreenY = GetSystemMetrics(SM_CYCAPTION) + tRect.top + nY;

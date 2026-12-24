@@ -1,7 +1,6 @@
 #define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Multi\\Src\\ChatDlg.cpp"
 #include "D2Multi.h"
 
-#line 56
 
 struct D2CHATNAME
 {

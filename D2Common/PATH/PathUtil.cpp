@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\PATH\\PathUtil.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "PathLocal.h"
 #include "../DRLG/Drlg.h"
@@ -315,7 +316,7 @@ BOOL __fastcall PathUtilLineIsClear(PTPATHINFO ptPathInfo, struct PATHLINE *ptLi
 		nNextY = nCurrY + nYV;
 		if ((WORD)(nCurrX >> 16) != (WORD)(nNextX >> 16) || (WORD)(nCurrY >> 16) != (WORD)(nNextY >> 16))
 		{
-			if (D2CommonCollisnTestSize(hRoom, (WORD)(nNextX >> 16), (WORD)(nNextY >> 16), dwSize, dwPattern))
+			if (CollisnTestSize(hRoom, (WORD)(nNextX >> 16), (WORD)(nNextY >> 16), dwSize, dwPattern))
 				return FALSE;
 		}
 		nCurrX = nNextX;
@@ -341,7 +342,7 @@ void __fastcall PathUtilOffsetTarget(PTPATH ptPath)
 	D2ASSERT(ptPath);
 #line 491
 	D2ASSERT(ptPath->hTarget);
-	nAngle = (int)D2CommonPathGetFacing(ptPath->hTarget->ptPath) << 3;
+	nAngle = (int)PathGetFacing(ptPath->hTarget->ptPath) << 3;
 	fDistance = (float)(int)ptPath->bTargetOffset;
 	nAngle = (nAngle - ((int)ptPath->bTargetOffset << 8)) & 511;
 	ptPath->tTargetCoord.wX += (WORD)(int)((double)FogCosine(nAngle) * fDistance);
@@ -357,11 +358,11 @@ void __fastcall PathUtilGetTargetCoord(struct TARGETCOORD *ptCoord, PTPATH ptPat
 	D2ASSERT(ptPath);
 #line 514
 	D2ASSERT(ptPath->hTarget);
-	ptCoord->wX = (WORD)D2CommonUnitGetX(ptPath->hTarget);
-	ptCoord->wY = (WORD)D2CommonUnitGetY(ptPath->hTarget);
+	ptCoord->wX = (WORD)UnitGetX(ptPath->hTarget);
+	ptCoord->wY = (WORD)UnitGetY(ptPath->hTarget);
 	if (ptPath->bTargetOffset != 0)
 	{
-		nAngle = (int)D2CommonPathGetFacing(ptPath->hTarget->ptPath) << 3;
+		nAngle = (int)PathGetFacing(ptPath->hTarget->ptPath) << 3;
 		fDistance = (float)(int)ptPath->bTargetOffset;
 		nAngle = (nAngle - ((int)ptPath->bTargetOffset << 8)) & 511;
 		ptCoord->wX += (WORD)(int)((double)FogCosine(nAngle) * fDistance);

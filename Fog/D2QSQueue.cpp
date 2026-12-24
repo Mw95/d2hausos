@@ -16,9 +16,7 @@ void __fastcall D2QSQueueDestroy(D2QSQUEUE *ptQueue)
 {
 	D2QSMESSAGE *ptNext;
 
-#line 34
 	FOG_ENTER_CRITICAL_SECTION(&ptQueue->tLock);
-#line 21
 	ptNext = ptQueue->ptHead;
 	while (ptQueue->ptHead)
 	{
@@ -36,9 +34,7 @@ BOOL __fastcall D2QSQueueTestOverflow(D2QSQUEUE *ptQueue)
 {
 	BOOL fOverflowed;
 
-#line 58
 	FOG_ENTER_CRITICAL_SECTION(&ptQueue->tLock);
-#line 54
 	fOverflowed = ptQueue->fOverflow;
 	LeaveCriticalSection(&ptQueue->tLock);
 	return fOverflowed;
@@ -50,9 +46,7 @@ void __fastcall D2QSQueuePush(D2QSQUEUE *ptQueue, const BYTE *pbData, WORD wByte
 
 #line 76
 	D2ASSERTMSG(wBytes > 0, "Zero sized Message");
-#line 78
 	FOG_ENTER_CRITICAL_SECTION(&ptQueue->tLock);
-#line 78
 #line 80
 	ptMessage = (D2QSMESSAGE *)D2ALLOC2(wBytes + 8);
 	ptMessage->wDataSize = wBytes;
@@ -77,9 +71,7 @@ DWORD __fastcall D2QSQueuePop(D2QSQUEUE *ptQueue, BYTE *pbBuffer, WORD wMax)
 	DWORD dwBytes;
 	D2QSMESSAGE *ptNext;
 
-#line 104
 	FOG_ENTER_CRITICAL_SECTION(&ptQueue->tLock);
-#line 104
 	ptMessage = ptQueue->ptHead;
 	if (ptMessage)
 	{

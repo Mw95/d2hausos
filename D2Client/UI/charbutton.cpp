@@ -46,19 +46,17 @@ ButtonImplementation::ButtonImplementation(int nX, int nY, DWORD dwKind, PFNUIWI
 {
 	D2CELCONTEXT tCelContext;
 	D2CEL *hCel;
-	int i;
 
 	wFrame = sgatCharButtonKinds[dwKind].wFrame;
 	dwButtonKind = dwKind;
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	pfnCallback = pfnAnswer;
 	dwPressed = 0;
 	field_2c = 0;
 	tCelContext.hCelFile = UILoadBuySellFile();
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = wFrame;
-	hCel = (D2CEL *)D2CMPCelContextGetCel(&tCelContext);
+	hCel = CelContextGetCel(&tCelContext);
 	nButtonX = nX;
 	nButtonY = nY;
 	dwEnterKey = 0;
@@ -80,10 +78,8 @@ void ButtonImplementation::Draw(void)
 	DWORD dwFont;
 	const WORD *pwszText;
 	int nWidth;
-	int i;
 
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = UILoadBuySellFile();
 	tCelContext.dwFrame = (DWORD)wFrame + dwPressed;
 	tCelContext.dwDirection = 0;

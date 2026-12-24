@@ -7,8 +7,7 @@
 
 #define MAX_MSG_SIZE 516U
 
-extern "C" DWORD __stdcall StormOrdinal506(DWORD);
-#define StormSStrLen(pszString) ((int)StormOrdinal506((DWORD)(pszString)))
+DWORD __stdcall SStrLen(const char *pszString);
 
 struct D2NETMSG
 {

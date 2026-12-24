@@ -47,7 +47,6 @@ void __fastcall AsyncDataTimeInit(void)
 
 void __fastcall AsyncDataTimeShutdown(void)
 {
-#line 78
 	FOG_ENTER_CRITICAL_SECTION(&sgtTimeLock);
 	DeleteCriticalSection(&sgtTimeLock);
 }

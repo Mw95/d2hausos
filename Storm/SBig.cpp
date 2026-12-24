@@ -982,14 +982,14 @@ void __fastcall SBigBufferFromBinary(BIGBUFFER *ptBig, const BYTE *pbData, DWORD
 	}
 }
 
-void __fastcall SBigBufferFromStr(BIGBUFFER *ptBig, const char *pszString);
+static void __fastcall SBigBufferFromStr(BIGBUFFER *ptBig, const char *pszString);
 
 void __stdcall SBigFromStr(BIGDATA *ptBig, const char *pszString)
 {
 	SBigBufferFromStr(&ptBig->Number(), pszString);
 }
 
-void __fastcall SBigBufferFromStr(BIGBUFFER *ptBig, const char *pszString)
+static void __fastcall SBigBufferFromStr(BIGBUFFER *ptBig, const char *pszString)
 {
 	SBigBufferSetZero(ptBig);
 	while (*pszString)
@@ -999,7 +999,7 @@ void __fastcall SBigBufferFromStr(BIGBUFFER *ptBig, const char *pszString)
 	}
 }
 
-void __fastcall SBigBufferFromStuffed(BIGBUFFER *ptBig, const BYTE *pbData, DWORD dwBytes, DWORD *pdwUsed);
+static void __fastcall SBigBufferFromStuffed(BIGBUFFER *ptBig, const BYTE *pbData, DWORD dwBytes, DWORD *pdwUsed);
 void __fastcall SBigStuffedLength(const BYTE *pbData, DWORD dwBytes, DWORD *pdwStart, DWORD *pdwLength);
 
 void __stdcall SBigFromStuffed(BIGDATA *ptBig, const BYTE *pbData, DWORD dwBytes, DWORD *pdwUsed)
@@ -1007,7 +1007,7 @@ void __stdcall SBigFromStuffed(BIGDATA *ptBig, const BYTE *pbData, DWORD dwBytes
 	SBigBufferFromStuffed(&ptBig->Number(), pbData, dwBytes, pdwUsed);
 }
 
-void __fastcall SBigBufferFromStuffed(BIGBUFFER *ptBig, const BYTE *pbData, DWORD dwBytes, DWORD *pdwUsed)
+static void __fastcall SBigBufferFromStuffed(BIGBUFFER *ptBig, const BYTE *pbData, DWORD dwBytes, DWORD *pdwUsed)
 {
 	DWORD dwStart;
 	DWORD dwLength;
@@ -1193,14 +1193,14 @@ void __fastcall SBigBufferOr(BIGBUFFER *ptDest, const BIGBUFFER *ptA, const BIGB
 	SBigSetCount(ptDest, ptDest->dwFirstLimb + dwLimb);
 }
 
-void __fastcall SBigBufferPow(BIGBUFFER *ptDest, BIGBUFFER *ptBase, DWORD dwExponent, BIGSTACK *ptStack);
+static void __fastcall SBigBufferPow(BIGBUFFER *ptDest, BIGBUFFER *ptBase, DWORD dwExponent, BIGSTACK *ptStack);
 
 void __stdcall SBigPow(BIGDATA *ptDest, BIGDATA *ptBase, DWORD dwExponent)
 {
 	SBigBufferPow(&ptDest->Number(), &ptBase->Number(), dwExponent, &ptDest->Stack());
 }
 
-void __fastcall SBigBufferPow(BIGBUFFER *ptDest, BIGBUFFER *ptBase, DWORD dwExponent, BIGSTACK *ptStack)
+static void __fastcall SBigBufferPow(BIGBUFFER *ptDest, BIGBUFFER *ptBase, DWORD dwExponent, BIGSTACK *ptStack)
 {
 	DWORD dwBit;
 	BIGBUFFER *ptWork;
@@ -1448,7 +1448,7 @@ void __stdcall SBigToStrPtr(BIGDATA *ptBig, char **ppszOut)
 	*ppszOut = (char *)ptBig->Bytes().m_data;
 }
 
-void __fastcall SBigToStuffed(BIGBYTES *ptBytes, const BIGBUFFER *ptBig);
+static void __fastcall SBigToStuffed(BIGBYTES *ptBytes, const BIGBUFFER *ptBig);
 
 void __stdcall SBigToStuffedArray(BIGDATA *ptBig, BIGBYTES *ptOut, BOOL fAppend)
 {
@@ -1461,7 +1461,7 @@ void __stdcall SBigToStuffedArray(BIGDATA *ptBig, BIGBYTES *ptOut, BOOL fAppend)
 
 void __fastcall SBigAppendLength(BIGBYTES *ptBytes, DWORD dwLength);
 
-void __fastcall SBigToStuffed(BIGBYTES *ptBytes, const BIGBUFFER *ptBig)
+static void __fastcall SBigToStuffed(BIGBYTES *ptBytes, const BIGBUFFER *ptBig)
 {
 	SBigToBinary(ptBytes, ptBig);
 	SBigAppendLength(ptBytes, ptBytes->m_count);

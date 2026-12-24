@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DRLG\\TileSub.cpp"
 #include "../D2Common.h"
-#include "D2Common.imports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "Drlg.h"
 
@@ -69,7 +70,7 @@ void __fastcall TileSubRun(PTTILESUBCTX ptCtx)
 			ptLevel = ptCtx->ptLevel;
 			fBorder = ptCtx->nType == 1;
 			dwFlags = ptLevel->field_38.pOutdoor->dwFlags & 12;
-			fWild = (int)ptLevel->nLevelId >= 2 && (int)ptLevel->nLevelId <= 7;
+			fWild = (int)ptLevel->eLevelId >= 2 && (int)ptLevel->eLevelId <= 7;
 			if (fBorder && dwFlags)
 				nAdjust = -1;
 			else

@@ -6,21 +6,21 @@ static BOOL __fastcall DdCelIsVisible(D2CEL *ptCel, int nX, int nY, BOOL fShadow
 	int nWidth;
 	int nHeight;
 
-	nWidth = D2CMPCelGetWidth(ptCel);
-	nHeight = D2CMPCelGetHeight(ptCel);
+	nWidth = CelGetWidth(ptCel);
+	nHeight = CelGetHeight(ptCel);
 	if (fShadow)
 	{
 		nX -= nHeight;
 		nWidth += nHeight;
 		nHeight >>= 1;
 	}
-	nX += D2CMPCelGetOffsetX(ptCel);
+	nX += CelGetOffsetX(ptCel);
 	if (nX >= gnBufferWidth)
 		return FALSE;
 	nWidth += nX;
 	if (nWidth < 0)
 		return FALSE;
-	nY += D2CMPCelGetOffsetY(ptCel);
+	nY += CelGetOffsetY(ptCel);
 	if (nY < 0)
 		return FALSE;
 	if (nY - nHeight >= gnBufferHeight)

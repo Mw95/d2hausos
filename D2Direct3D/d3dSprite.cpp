@@ -9,7 +9,7 @@
 
 struct D2CELCONTEXT
 {
- 	void		*hCel;
+ 	D2CEL		*hCel;
 };
 
 struct D3DSPRITEINFO
@@ -59,7 +59,7 @@ void __fastcall D3DSpriteOpen(void)
 	success = D3DCreateMemoryTexture(&sgalpddsSpriteMemory[2], &sgalptexSpriteMemory[2], 32, 32);
 #line 91
 	D2ASSERT(success);
-	D2CMPCelSetHardwareFree(D3DSpriteCelFreed);
+	CelSetHardwareFree((PFNFREEHARDWARE)D3DSpriteCelFreed);
 }
 
 void WINAPI D3DSpriteClose(void)
@@ -116,15 +116,15 @@ static inline void D3DSpriteGetInfo(D3DSPRITEINFO *ptInfo, D2CELCONTEXT *ptCelCo
 #line 182
 	D2ASSERT(ptCelContext->hCel);
 	ptInfo->ptCelContext = ptCelContext;
-	ptInfo->nWidth = D2CMPCelGetWidth(ptCelContext->hCel);
-	ptInfo->nXOffset = D2CMPCelGetOffsetX(ptCelContext->hCel);
-	ptInfo->nHeight = D2CMPCelGetHeight(ptCelContext->hCel);
-	ptInfo->nYOffset = D2CMPCelGetOffsetY(ptCelContext->hCel);
+	ptInfo->nWidth = CelGetWidth(ptCelContext->hCel);
+	ptInfo->nXOffset = CelGetOffsetX(ptCelContext->hCel);
+	ptInfo->nHeight = CelGetHeight(ptCelContext->hCel);
+	ptInfo->nYOffset = CelGetOffsetY(ptCelContext->hCel);
 }
 
 static inline BOOL D3DSpriteLoadInfo(D3DSPRITEINFO *ptInfo, D2CELCONTEXT *ptCelContext)
 {
-	if (!D2CMPSpriteCacheGetContextCel(ptCelContext, 0, 1))
+	if (!SpriteCacheGetContextCel(ptCelContext, 0, 1))
 		return FALSE;
 	D3DSpriteGetInfo(ptInfo, ptCelContext);
 	return TRUE;
@@ -284,7 +284,6 @@ static void __fastcall D3DSpriteSetTexSize(D3DSPRITEINFO *ptInfo)
 	ptInfo->flBottomV = 1.0f;
 	ptInfo->nTexSize = ptInfo->nTexHeight * ptInfo->nTexWidth;
 }
-extern int PLACEHOLDER_SpriteCounterPad00; extern int PLACEHOLDER_SpriteCounterPad01; extern int PLACEHOLDER_SpriteCounterPad02; extern int PLACEHOLDER_SpriteCounterPad03; extern int PLACEHOLDER_SpriteCounterPad04; extern int PLACEHOLDER_SpriteCounterPad05; extern int PLACEHOLDER_SpriteCounterPad06; extern int PLACEHOLDER_SpriteCounterPad07; extern int PLACEHOLDER_SpriteCounterPad08; extern int PLACEHOLDER_SpriteCounterPad09; extern int PLACEHOLDER_SpriteCounterPad10; extern int PLACEHOLDER_SpriteCounterPad11; extern int PLACEHOLDER_SpriteCounterPad12; extern int PLACEHOLDER_SpriteCounterPad13; extern int PLACEHOLDER_SpriteCounterPad14; extern int PLACEHOLDER_SpriteCounterPad15; extern int PLACEHOLDER_SpriteCounterPad16; extern int PLACEHOLDER_SpriteCounterPad17; extern int PLACEHOLDER_SpriteCounterPad18; extern int PLACEHOLDER_SpriteCounterPad19; extern int PLACEHOLDER_SpriteCounterPad20; extern int PLACEHOLDER_SpriteCounterPad21; extern int PLACEHOLDER_SpriteCounterPad22; extern int PLACEHOLDER_SpriteCounterPad23; extern int PLACEHOLDER_SpriteCounterPad24; extern int PLACEHOLDER_SpriteCounterPad25; extern int PLACEHOLDER_SpriteCounterPad26; extern int PLACEHOLDER_SpriteCounterPad27;
 static BOOL __fastcall D3DSpriteLoadTexture(D3DSPRITEINFO *ptInfo, const BYTE *pbPreMap, BYTE bColor, int nSlot)
 {
 	D3DTEXLOCATION *ptLocations;
@@ -303,7 +302,7 @@ static BOOL __fastcall D3DSpriteLoadTexture(D3DSPRITEINFO *ptInfo, const BYTE *p
 
 #line 248
 	D2ASSERT(ptInfo->ptCelContext->hCel);
-	ptLocations = (D3DTEXLOCATION *)D2CMPCelGetSlot(ptInfo->ptCelContext->hCel);
+	ptLocations = (D3DTEXLOCATION *)CelGetSlot(ptInfo->ptCelContext->hCel);
 	nAsked = nSlot;
 	if (nSlot == 4)
 		nSlot = 1;
@@ -362,10 +361,10 @@ static BOOL __fastcall D3DSpriteLoadTexture(D3DSPRITEINFO *ptInfo, const BYTE *p
 	{
 	case 1:
 	case 4:
-		D2CMPCelContextDraw(ptInfo->ptCelContext, -ptInfo->nXOffset, ptInfo->nTexHeight - ptInfo->nYOffset - 1, 0, 0, sgpbDecompressionBuffer, ptInfo->nTexHeight, ptInfo->nTexWidth, 0, 0, pbPreMap);
+		CelContextDraw(ptInfo->ptCelContext, -ptInfo->nXOffset, ptInfo->nTexHeight - ptInfo->nYOffset - 1, 0, 0, sgpbDecompressionBuffer, ptInfo->nTexHeight, ptInfo->nTexWidth, 0, 0, pbPreMap);
 		break;
 	case 2:
-		D2CMPCelContextDraw(ptInfo->ptCelContext, -ptInfo->nXOffset, ptInfo->nTexHeight - ptInfo->nYOffset - 1, 0, 0, sgpbDecompressionBuffer, ptInfo->nTexHeight, ptInfo->nTexWidth, 0, 0, pbPreMap);
+		CelContextDraw(ptInfo->ptCelContext, -ptInfo->nXOffset, ptInfo->nTexHeight - ptInfo->nYOffset - 1, 0, 0, sgpbDecompressionBuffer, ptInfo->nTexHeight, ptInfo->nTexWidth, 0, 0, pbPreMap);
 		pbTo = sgpbDecompressionBuffer;
 		pbMap = gptEnvInfo->pbColorMap;
 		for (n = 0; n < ptInfo->nTexSize; pbTo++, n++)
@@ -375,7 +374,7 @@ static BOOL __fastcall D3DSpriteLoadTexture(D3DSPRITEINFO *ptInfo, const BYTE *p
 		}
 		break;
 	case 3:
-		D2CMPCelContextDraw(ptInfo->ptCelContext, 1 - ptInfo->nXOffset, ptInfo->nTexHeight - ptInfo->nYOffset - 2, 0, 0, sgpbDecompressionBuffer, ptInfo->nTexHeight, ptInfo->nTexWidth, 0, 0, 0);
+		CelContextDraw(ptInfo->ptCelContext, 1 - ptInfo->nXOffset, ptInfo->nTexHeight - ptInfo->nYOffset - 2, 0, 0, sgpbDecompressionBuffer, ptInfo->nTexHeight, ptInfo->nTexWidth, 0, 0, 0);
 #line 367
 		D2ASSERT(sgpbHighlightBuffer);
 #line 368
@@ -568,7 +567,7 @@ void __fastcall D3DSpriteDrawRows(D2CELCONTEXT *ptCelContext, int nX, int nY, in
 	BYTE bAlpha;
 
 	bAlpha = D3DSpriteSetAlpha(nMode);
-	if (!D2CMPSpriteCacheGetContextCel(ptCelContext, 0, 1))
+	if (!SpriteCacheGetContextCel(ptCelContext, 0, 1))
 		return;
 	D3DSpriteGetInfo(&tInfo, ptCelContext);
 	D3DSpriteSetTexSize(&tInfo);
@@ -683,7 +682,7 @@ void __fastcall D3DSpriteDrawHighlight(D2CELCONTEXT *ptCelContext, int nX, int n
 	D3DSPRITEINFO tInfo;
 
 	D3DSetAlphaMode(4);
-	if (!D2CMPSpriteCacheGetContextCel(ptCelContext, 0, 1))
+	if (!SpriteCacheGetContextCel(ptCelContext, 0, 1))
 		return;
 	D3DSpriteGetInfo(&tInfo, ptCelContext);
 	tInfo.nWidth += 2;

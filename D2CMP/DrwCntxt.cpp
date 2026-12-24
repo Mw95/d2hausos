@@ -1,7 +1,6 @@
 #define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Cmp\\Src\\DrwCntxt.cpp"
 #include "D2Cmp.h"
 #include "D2Macros.h"
-#line 8
 
 DWORD WINAPI DrawContextIdentity(DWORD dwValue)
 {

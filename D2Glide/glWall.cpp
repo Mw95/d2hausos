@@ -118,7 +118,7 @@ static inline BOOL GlideWallOnScreen(const GLVERTEX *ptVertex, float fLeft, int 
 		&& ptVertex->flY >= fTop && ptVertex->flY < fBottom;
 }
 
-BOOL __fastcall GlideWallDrawFlat(GLTILE *pTile, int nX, int nY, BYTE bLight, int nBoundary)
+BOOL __fastcall GlideWallDrawFlat(D2TILE *pTile, int nX, int nY, BYTE bLight, int nBoundary)
 {
 	BOOL fDrawn;
 	int nLeft;
@@ -157,7 +157,7 @@ BOOL __fastcall GlideWallDrawFlat(GLTILE *pTile, int nX, int nY, BYTE bLight, in
 	return fDrawn;
 }
 
-BOOL __fastcall GlideWallDrawFlatPerspective(GLTILE *pTile, int nX, int nY, BYTE bLight, int nBoundary)
+BOOL __fastcall GlideWallDrawFlatPerspective(D2TILE *pTile, int nX, int nY, BYTE bLight, int nBoundary)
 {
 	BOOL fDrawn;
 	float fLeft;
@@ -236,7 +236,7 @@ BOOL __fastcall GlideWallDrawFlatPerspective(GLTILE *pTile, int nX, int nY, BYTE
 	return fDrawn;
 }
 
-BOOL __fastcall GlideDrawWallLight(GLTILE *pTile, int nX, int nY, BYTE bLight, int nBoundary)
+BOOL __fastcall GlideDrawWallLight(D2TILE *pTile, int nX, int nY, BYTE bLight, int nBoundary)
 {
 	BOOL fDrawn;
 
@@ -258,7 +258,7 @@ BOOL __fastcall GlideDrawWallLight(GLTILE *pTile, int nX, int nY, BYTE bLight, i
 	return fDrawn;
 }
 
-static inline BOOL GlideWallDrawLit(GLTILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary)
+static inline BOOL GlideWallDrawLit(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary)
 {
 	BOOL fDrawn;
 	DWORD dwLeft;
@@ -301,9 +301,9 @@ static inline BOOL GlideWallDrawLit(GLTILE *pTile, int nX, int nY, const DWORD *
 	return fDrawn;
 }
 
-static BOOL __fastcall GlideWallDrawLitPerspective(GLTILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary);
+static BOOL __fastcall GlideWallDrawLitPerspective(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary);
 
-BOOL __fastcall GlideDrawWallLit(GLTILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary, BYTE bAlpha)
+BOOL __fastcall GlideDrawWallLit(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary, BYTE bAlpha)
 {
 	BOOL fDrawn;
 
@@ -333,7 +333,7 @@ extern int PLACEHOLDER_SymbolCounterPad16; extern int PLACEHOLDER_SymbolCounterP
 extern int PLACEHOLDER_SymbolCounterPad24; extern int PLACEHOLDER_SymbolCounterPad25; extern int PLACEHOLDER_SymbolCounterPad26; extern int PLACEHOLDER_SymbolCounterPad27; extern int PLACEHOLDER_SymbolCounterPad28; extern int PLACEHOLDER_SymbolCounterPad29; extern int PLACEHOLDER_SymbolCounterPad30; extern int PLACEHOLDER_SymbolCounterPad31;
 extern int PLACEHOLDER_SymbolCounterPad32; extern int PLACEHOLDER_SymbolCounterPad33; extern int PLACEHOLDER_SymbolCounterPad34; extern int PLACEHOLDER_SymbolCounterPad35;
 
-static BOOL __fastcall GlideWallDrawLitPerspective(GLTILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary)
+static BOOL __fastcall GlideWallDrawLitPerspective(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary)
 {
 	DWORD adwColor[3];
 	DWORD dwLeft;
@@ -455,7 +455,7 @@ static BOOL __fastcall GlideWallDrawLitPerspective(GLTILE *pTile, int nX, int nY
 	return fDrawn;
 }
 
-BOOL __fastcall GlideDrawWallOpaque(GLTILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary)
+BOOL __fastcall GlideDrawWallOpaque(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary)
 {
 	BOOL fDrawn;
 

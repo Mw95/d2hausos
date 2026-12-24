@@ -246,7 +246,6 @@ void __fastcall ErrorManagerDeadlockDump(HANDLE hThread)
 	CriticalSectionTimerDump();
 #line 563
 	ErrorManagerReport(1, D2_THIS_FILE, __LINE__, "Deadlock Detected");
-#line 444
 	sDumpStack(hThread);
 	ErrorManagerCloseLogs();
 }
@@ -290,7 +289,6 @@ static __inline void ErrorManagerFreeModules(ERRORMANAGERMODULE *ptModule)
 		ptNext = ptModule->ptNext;
 #line 798
 		ErrorManagerFree(ptModule, D2_THIS_FILE, __LINE__, 0);
-#line 682
 		ptModule = ptNext;
 	}
 }
@@ -412,7 +410,7 @@ static __inline void ErrorManagerAnnotateStack(HANDLE hProcess, CONTEXT *ptConte
 		for (i = 0; i < nLine; i += 4)
 		{
 			nLength = strlen(szLine);
-			StormSStrPrintf(szLine + nLength, sizeof(szLine) - nLength, " %02X%02X%02X%02X", pbStack[i], pbStack[i + 1], pbStack[i + 2], pbStack[i + 3]);
+			SStrPrintf(szLine + nLength, sizeof(szLine) - nLength, " %02X%02X%02X%02X", pbStack[i], pbStack[i + 1], pbStack[i + 2], pbStack[i + 3]);
 			if (ErrorManagerFindModule(*(DWORD *)&pbStack[i], ptModules))
 			{
 				fFound = TRUE;
@@ -674,7 +672,7 @@ BOOL __fastcall ErrorManagerCrashReport(HANDLE hThread, CONTEXT *ptContext)
 		{
 			pszFile = strrchr(tLine.FileName, '\\');
 			pszFile = pszFile ? pszFile + 1 : tLine.FileName;
-			nWidth = 24 - StormSStrLen(pszName);
+			nWidth = 24 - SStrLen(pszName);
 			if (nWidth < 1)
 				nWidth = 1;
 			ErrorManagerLogTextTo("", "%*s %s, %d", nWidth, " ", pszFile, tLine.LineNumber);
@@ -738,7 +736,6 @@ static ERRORMANAGERMODULE * __fastcall ErrorManagerListModulesToolhelp(DWORD dwP
 		{
 #line 890
 			ptModule = (ERRORMANAGERMODULE *)ErrorManagerAlloc(sizeof(ERRORMANAGERMODULE), D2_THIS_FILE, __LINE__, 0);
-#line 774
 			for (i = 0; i < (int)(sizeof(ERRORMANAGERMODULE) / 4); i++)
 				((DWORD *)ptModule)[i] = 0;
 			strcpy(ptModule->szImagePath, tEntry.szExePath);
@@ -833,7 +830,6 @@ static ERRORMANAGERMODULE * __fastcall ErrorManagerListModulesPsapi(DWORD dwProc
 		}
 #line 1018
 		ptModule = (ERRORMANAGERMODULE *)ErrorManagerAlloc(sizeof(ERRORMANAGERMODULE), D2_THIS_FILE, __LINE__, 0);
-#line 902
 		for (k = 0; k < (int)(sizeof(ERRORMANAGERMODULE) / 4); k++)
 			((DWORD *)ptModule)[k] = 0;
 		strcpy(ptModule->szImagePath, szPath);

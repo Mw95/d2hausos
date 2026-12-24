@@ -985,7 +985,6 @@ static void __fastcall UISkillDescCalcAttackRating(int *pnFirst, DWORD *pdwFirst
 	}
 #line 741
 	if (hWeap && D2CommonITEMSGetType(hWeap) == 38)
-#line 741
 	{
 		*pnFirst = 0;
 		*pdwFirstColor = 0;
@@ -1023,7 +1022,6 @@ static void __fastcall UISkillDescCalcThrownAttackRating(int *pnFirst, DWORD *pd
 	}
 #line 780
 	if (hWeap && D2CommonITEMSGetType(hWeap) == 38)
-#line 780
 	{
 		*pnFirst = 0;
 		*pdwFirstColor = 0;
@@ -1444,7 +1442,6 @@ static void __fastcall UISkillDescDrawParamFirstPair(DWORD hSkill, const SKILLST
 	dwColor = 0;
 #line 1369
 	nPercent = D2CommonSkillsCalcParamOneByLevel(D2CommonSkillsGetNodeType(hSkill), nLevel);
-#line 1340
 	UISkillDescCalcWeaponDamage(&nMin, &nMax, &dwColor, nPercent, 0, hSkill, NULL);
 	UISkillDescCalcAddedDamage(&nMin, &nMax, &dwColor, NULL);
 	UISkillDescDrawMinMax(nMin, nMax, dwColor, nLeft, nY, nRight);
@@ -1460,7 +1457,6 @@ static void __fastcall UISkillDescDrawParamSecondPair(DWORD hSkill, const SKILLS
 	dwColor = 0;
 #line 1380
 	nPercent = D2CommonSkillsCalcParamThreeByLevel(D2CommonSkillsGetNodeType(hSkill), nLevel);
-#line 1354
 	UISkillDescCalcWeaponDamage(&nMin, &nMax, &dwColor, nPercent, 0, hSkill, NULL);
 	UISkillDescCalcAddedDamage(&nMin, &nMax, &dwColor, NULL);
 	UISkillDescDrawMinMax(nMin, nMax, dwColor, nLeft, nY, nRight);
@@ -1477,10 +1473,8 @@ static void __fastcall UISkillDescDrawBash(DWORD hSkill, const SKILLSTXT *ptSkil
 	dwColor = 0;
 #line 1393
 	nBonus = D2CommonSkillsCalcParamThreeByLevel(D2CommonSkillsGetNodeType(hSkill), nLevel);
-#line 1369
 #line 1392
 	nPercent = D2CommonSkillsCalcParamOneByLevel(D2CommonSkillsGetNodeType(hSkill), nLevel);
-#line 1370
 	UISkillDescCalcWeaponDamage(&nMin, &nMax, &dwColor, nPercent, nBonus, hSkill, NULL);
 	UISkillDescCalcAddedDamage(&nMin, &nMax, &dwColor, NULL);
 	UISkillDescDrawMinMax(nMin, nMax, dwColor, nLeft, nY, nRight);
@@ -4035,12 +4029,10 @@ void __fastcall UISkillDescDrawSheetSkills(void)
 		nLevel = (int)D2CommonSkillsCalcNodeLevel(ptUnit, dwSkill, 1);
 #line 6274
 		nKind = (int)D2CommonSkillsGetNodeType(dwSkill);
-#line 4289
 		D2WinFontSet(6);
 		Unicode wszName[31];
 #line 6278
 		nString = (int)D2CommonSkillsGetNodeType(dwSkill);
-#line 4292
 		D2LangUnicodestrcpy((WORD *)wszName, (const WORD *)D2LangStrGetStringByIndex(SKILLDESC_STRING(nString) + 3));
 		UIUpperCaseText((WORD *)wszName);
 		UICharDrawTextCentered(sgatSkillDescSheet[nPlace].nLeft, sgatSkillDescSheet[nPlace].nY, sgatSkillDescSheet[nPlace].nRight, (WORD *)wszName, 0);
@@ -4140,7 +4132,6 @@ int __fastcall UISkillDescCalcSheetRating(BOOL fLeft)
 	nLevel = (int)D2CommonSkillsCalcNodeLevel(ptUnit, dwSkill, 1);
 #line 6426
 	nKind = (int)D2CommonSkillsGetNodeType(dwSkill);
-#line 4390
 	ptDesc = nKind < sgnSkillDescCount ? &sgatSkillDesc[nKind] : NULL;
 	nFirst = 0;
 	nSecond = 0;

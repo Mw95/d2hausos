@@ -1,10 +1,13 @@
 #define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DATATBLS\\ItemTbls.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "DataTbls.h"
 #include <stddef.h>
 #include <stdlib.h>
+#include "../hell/Archive.h"
+#include "../DRLG/Drlg.h"
 
 struct ITEMMODCODE
 {
@@ -1433,7 +1436,7 @@ PTITEMRATIOTXT __stdcall ItemTblsGetItemRatio(DWORD dwItemClassIndex, DWORD dwUn
 	PTITEMRATIOTXT ptRow;
 
 	nRatioIndex = 0;
-	if (D2CommonITEMSTestUbercodeUnsetNoCheck(dwItemClassIndex))
+	if (ITEMSTestUbercodeUnsetNoCheck(dwItemClassIndex))
 		nRatioIndex = 1;
 	D2_OPAQUE(nRatioIndex);
 	if (nRatioIndex < sgtItemRatioDataTblDesc.nSize && nRatioIndex >= 0)

@@ -51,14 +51,16 @@ BOOL __fastcall DdDrawCelSkip(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD 
 
 BOOL __fastcall DdDrawCel(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, const BYTE *pbPreMap)
 {
+	D2CEL *ptCel;
 	DWORD dwKind;
 	int nColor;
 	const BYTE *pbColorMap;
 	const BYTE *pbBlend;
 
-	if (!D2CMPSpriteCacheGetContextCel(ptCelContext, 0, 1))
+	if (!SpriteCacheGetContextCel(ptCelContext, 0, 1))
 		return FALSE;
-	if (!DdCelIsVisible(ptCelContext->hCel, nX, nY, FALSE))
+	ptCel = ptCelContext->hCel;
+	if (!DdCelIsVisible(ptCel, nX, nY, FALSE))
 		return FALSE;
 	nColor = dwColor & 255;
 	pbColorMap = NULL;
@@ -67,21 +69,23 @@ BOOL __fastcall DdDrawCel(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwCo
 		pbColorMap = gptEnvInfo->apbColorMaps[nColor >> 3];
 	if (nMode == 7)
 		pbColorMap = gptEnvInfo->pbBrightColorMap;
-	D2CMPCelContextDraw(ptCelContext, nX, nY, gnDdClipLeft, gnDdClipRight, gpbSurface, gnBufferHeight, gnBufferWidth, pbColorMap, pbBlend, pbPreMap);
+	CelContextDraw(ptCelContext, nX, nY, gnDdClipLeft, gnDdClipRight, gpbSurface, gnBufferHeight, gnBufferWidth, pbColorMap, pbBlend, pbPreMap);
 	return TRUE;
 }
 
 BOOL __fastcall DdDrawCelPreMap(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, int nPreMap)
 {
+	D2CEL *ptCel;
 	DWORD dwKind;
 	int nColor;
 	const BYTE *pbColorMap;
 	const BYTE *pbPreMap;
 	const BYTE *pbBlend;
 
-	if (!D2CMPSpriteCacheGetContextCel(ptCelContext, 0, 1))
+	if (!SpriteCacheGetContextCel(ptCelContext, 0, 1))
 		return FALSE;
-	if (!DdCelIsVisible(ptCelContext->hCel, nX, nY, FALSE))
+	ptCel = ptCelContext->hCel;
+	if (!DdCelIsVisible(ptCel, nX, nY, FALSE))
 		return FALSE;
 	pbColorMap = NULL;
 	pbPreMap = NULL;
@@ -93,6 +97,6 @@ BOOL __fastcall DdDrawCelPreMap(D2CELCONTEXT *ptCelContext, int nX, int nY, DWOR
 		pbColorMap = gptEnvInfo->pbBrightColorMap;
 	if (nPreMap)
 		pbPreMap = gptEnvInfo->apbPreMaps[nPreMap];
-	D2CMPCelContextDraw(ptCelContext, nX, nY, gnDdClipLeft, gnDdClipRight, gpbSurface, gnBufferHeight, gnBufferWidth, pbColorMap, pbBlend, pbPreMap);
+	CelContextDraw(ptCelContext, nX, nY, gnDdClipLeft, gnDdClipRight, gpbSurface, gnBufferHeight, gnBufferWidth, pbColorMap, pbBlend, pbPreMap);
 	return TRUE;
 }

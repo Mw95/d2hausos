@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DRLG\\Outdoors.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "Drlg.h"
 
@@ -46,10 +47,10 @@ int __fastcall OutdoorsGetEdgeExits(DRLGLEVEL *ptLevel, DRLGVERTEX *ptVertex)
 	if (!ptLink || ptLink->field_0c)
 		return 0;
 	ptLinkLevel = ptLink->ptLevel;
-	pnVis = DrlgRoomGetVis(ptLevel->ptAct, (int)ptLevel->nLevelId);
+	pnVis = DrlgRoomGetVis(ptLevel->ptAct, (int)ptLevel->eLevelId);
 	for (i = 0; i < 8; i++)
 	{
-		if (pnVis[i] == (int)ptLinkLevel->nLevelId)
+		if (pnVis[i] == (int)ptLinkLevel->eLevelId)
 			break;
 	}
 	if (i == 8)
@@ -114,7 +115,7 @@ BOOL __fastcall OutdoorsTryPlacePreset(DRLGLEVEL *ptLevel, int nX, int nY, int n
 	}
 	else
 	{
-		ptRecord = (PTLVLPRESTTXT)D2CommonLvlTblsGetPrest(nDef);
+		ptRecord = LvlTblsGetPrest(nDef);
 		nSizeX = ptRecord->SizeX / 8;
 		nSizeY = ptRecord->SizeY / 8;
 	}
@@ -172,7 +173,7 @@ void __fastcall OutdoorsStampPreset(DRLGLEVEL *ptLevel, int nX, int nY, int nDef
 		}
 		if (!ptCycle)
 		{
-			ptRecord = (PTLVLPRESTTXT)D2CommonLvlTblsGetPrest(nDef);
+			ptRecord = LvlTblsGetPrest(nDef);
 #line 248
 			ptCycle = (PTDRLGFILECYCLE)D2ALLOCPOOL(pPool, sizeof(DRLGFILECYCLE));
 			memset(ptCycle, 0, sizeof(DRLGFILECYCLE));
@@ -327,7 +328,7 @@ BOOL __fastcall OutdoorsPlacePresetNear(DRLGLEVEL *ptLevel, int nDef, int nFile)
 	int nX;
 	int nY;
 
-	D2CommonLvlTblsGetPrest(nDef);
+	LvlTblsGetPrest(nDef);
 	ptOutdoor = ptLevel->field_38.pOutdoor;
 	nWidth = ptOutdoor->tCellRect.nSizeTileX - 2;
 	nCells = (ptOutdoor->tCellRect.nSizeTileY - 2) * nWidth;
@@ -388,7 +389,7 @@ void __fastcall OutdoorsPlaceWaypoint(DRLGLEVEL *ptLevel)
 	int x;
 	int y;
 
-	nLevelId = (int)ptLevel->nLevelId;
+	nLevelId = (int)ptLevel->eLevelId;
 	ptOutdoor = ptLevel->field_38.pOutdoor;
 	if (nLevelId == 3)
 	{
@@ -578,7 +579,7 @@ void __fastcall OutdoorsLevelGenerate(DRLGLEVEL *ptLevel)
 	DrlgGridAlloc(pPool, &ptOutdoor->tExitGrid, nSizeX, nSizeY);
 	DrlgGridAlloc(pPool, &ptOutdoor->tCellFlagGrid, nSizeX, nSizeY);
 	DrlgGridAlloc(pPool, &ptOutdoor->field_40, nSizeX, nSizeY);
-	bAct = DrlgGetActNum((int)ptLevel->nLevelId);
+	bAct = DrlgGetActNum((int)ptLevel->eLevelId);
 	DrlgVerBuildOutline(pPool, &ptOutdoor->ptOutline, &ptLevel->tCoords, 0, ptOutdoor->ptLevelLinks);
 	ptVertex = ptOutdoor->ptOutline;
 	do

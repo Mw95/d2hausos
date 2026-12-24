@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DRLG\\DrlgRoom.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "Drlg.h"
 int *__fastcall DrlgLevelGetVis(DRLGLEVEL *ptLevel);
@@ -456,12 +457,12 @@ DWORD __fastcall DrlgRoomGetExitFlags(ROOM *ptRoom)
 
 DWORD __fastcall DrlgRoomGetLevelId(ROOM *ptRoom)
 {
-	return ptRoom->ptLevel->nLevelId;
+	return ptRoom->ptLevel->eLevelId;
 }
 
 int __fastcall DrlgRoomGetVisLevel(ROOM *ptRoom, int nIndex)
 {
-	return ((PTLEVELSREC)D2CommonLvlTblsGetLevelDef(ptRoom->ptLevel->nLevelId))->Vis[nIndex];
+	return (LvlTblsGetLevelDef(ptRoom->ptLevel->eLevelId))->Vis[nIndex];
 }
 
 DWORD __fastcall DrlgRoomGetLevelIdChecked(ROOM *ptRoom)
@@ -470,7 +471,7 @@ DWORD __fastcall DrlgRoomGetLevelIdChecked(ROOM *ptRoom)
 	D2WARN(ptRoom);
 	if (ptRoom->dwFlags & 8388608)
 		return 0;
-	return ptRoom->ptLevel->nLevelId;
+	return ptRoom->ptLevel->eLevelId;
 }
 
 BOOL __fastcall DrlgRoomHasExitFlags(ROOM *ptRoom)
@@ -543,11 +544,11 @@ static void __fastcall sFlagNearTown(ROOM *ptRoom)
 {
 	int i;
 
-	if (!DrlgLevelIsTown((int)ptRoom->ptLevel->nLevelId))
+	if (!DrlgLevelIsTown((int)ptRoom->ptLevel->eLevelId))
 	{
 		for (i = 0; i < ptRoom->nNumNear; i++)
 		{
-			if (DrlgLevelIsTown((int)ptRoom->pptNear[i]->ptLevel->nLevelId))
+			if (DrlgLevelIsTown((int)ptRoom->pptNear[i]->ptLevel->eLevelId))
 			{
 				ptRoom->dwFlags |= 8388608;
 				return;
@@ -667,7 +668,7 @@ static void __fastcall sLinkExitRooms(void *pPool, ROOM *ptRoom1, BYTE bExit1)
 #line 832
 	D2WARN(ptRoom1 && bExit1 < LEVEL_VIS_MAX);
 	ptLevel1 = ptRoom1->ptLevel;
-	nLevelId = (int)ptLevel1->nLevelId;
+	nLevelId = (int)ptLevel1->eLevelId;
 	pnVis1 = DrlgRoomGetVis(ptLevel1->ptAct, nLevelId);
 	nVisLevelId = pnVis1[bExit1];
 	ptVisLevel = DrlgGetLevel(ptLevel1->ptAct, (DWORD)nVisLevelId);
@@ -749,7 +750,7 @@ void __fastcall DrlgRoomGetLight(ROOM *ptRoom, BYTE *pbIntensity, BYTE *pbRed, B
 {
 	PTLEVELSREC ptRecord;
 
-	ptRecord = (PTLEVELSREC)D2CommonLvlTblsGetLevelDef(ptRoom->ptLevel->nLevelId);
+	ptRecord = LvlTblsGetLevelDef(ptRoom->ptLevel->eLevelId);
 	*pbIntensity = ptRecord->Intensity;
 	*pbRed = ptRecord->Red;
 	*pbGreen = ptRecord->Green;
@@ -758,7 +759,7 @@ void __fastcall DrlgRoomGetLight(ROOM *ptRoom, BYTE *pbIntensity, BYTE *pbRed, B
 
 int __fastcall DrlgRoomGetDrlgType(ROOM *ptRoom)
 {
-	return ((PTLEVELSREC)D2CommonLvlTblsGetLevelDef(ptRoom->ptLevel->nLevelId))->DrlgType;
+	return (LvlTblsGetLevelDef(ptRoom->ptLevel->eLevelId))->DrlgType;
 }
 
 int *__fastcall DrlgRoomGetVis(DRLGACTCTX *ptAct, int nLevelId)
@@ -772,12 +773,12 @@ int *__fastcall DrlgRoomGetVis(DRLGACTCTX *ptAct, int nLevelId)
 		if (nLevelId == ptVisInfo->eLevelId)
 			return ptVisInfo->anVis;
 	}
-	return ((PTLEVELSREC)D2CommonLvlTblsGetLevelDef(nLevelId))->Vis;
+	return (LvlTblsGetLevelDef(nLevelId))->Vis;
 }
 
 int *__fastcall DrlgLevelGetVis(DRLGLEVEL *ptLevel)
 {
-	return DrlgRoomGetVis(ptLevel->ptAct, (int)ptLevel->nLevelId);
+	return DrlgRoomGetVis(ptLevel->ptAct, (int)ptLevel->eLevelId);
 }
 
 DRLGACTCTX *__fastcall DrlgRoomGetDrlg(ROOM *ptRoom)

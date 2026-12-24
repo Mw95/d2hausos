@@ -4,16 +4,11 @@
 #include "../D2Common.h"
 #include "../DATATBLS/DataTbls.h"
 
-void __fastcall SeedSet(D2SEED *ptSeed, DWORD dwSeed);
-DWORD __fastcall SeedNext(D2SEED *ptSeed);
-DWORD __fastcall SeedRand(D2SEED *ptSeed, DWORD nMax);
 
 void *__fastcall DungeonActGetPool(struct ACT *ptAct);
 DUNGEONROOM *__fastcall DungeonNewRoom(ACT *ptAct, ROOM *ptDrlgRoom, GAMERECT *ptRects, PTDRLGTILEARRAYS ptTiles, DWORD dwSeed, DWORD dwFlags);
 
-void __stdcall EnvTileToSubtile(int *pnA, int *pnB);
 
-BYTE __stdcall DrlgGetActNum(int nLevelId);
 
 DUNGEONROOM *__fastcall DrlgActGetFirstActiveRoom(DRLGACTCTX *ptAct);
 DUNGEONROOM *__fastcall DrlgActGetNextActiveRoom(DRLGACTCTX *ptAct, ROOM *ptRoom);
@@ -53,7 +48,6 @@ void __fastcall DrlgRoomSetWarpsDefAllowed(ROOM *ptRoom, int nValue);
 void __fastcall DrlgRoomShowWarpTiles(ROOM *ptRoom, int nExit);
 void __fastcall DrlgRoomHideWarpTiles(ROOM *ptRoom, int nExit);
 PTLVLWARPTXT __fastcall DrlgRoomGetUnitWarpDef(ROOM *ptRoom, struct UNIT *ptUnit);
-BYTE *__fastcall PresetRoomGetFile(PTPRESETROOM pRoom);
 void __fastcall PresetRoomUpdateDoors(ROOM *ptRoom, int nX, int nY, BOOL fReopen);
 void __fastcall PresetRoomGetPoints(ROOM *ptRoom, struct GAMECOORD **pptPoints, int *pnCount);
 
@@ -65,10 +59,6 @@ DUNGEONROOM *__fastcall DrlgLevelGetRoom(DRLGACTCTX *ptAct, int nX, int nY);
 ROOM *__fastcall DrlgLevelFindRoom(DRLGLEVEL *ptDrlgLevel, int nX, int nY);
 ROOM *__fastcall DrlgActFindRoom(int nX, int nY, DRLGACTCTX *ptAct, ROOM *ptHint, DRLGLEVEL *ptDrlgLevel);
 BOOL __fastcall DrlgLevelIsTown(int nLevelId);
-DRLGACTCTX *__fastcall DrlgNewAct(struct ACT *ptOwner, BYTE bAct, struct HD2ARCHIVE__ *hArchive, DWORD dwMapSeed, int nInitLevel, DWORD dwFlags, DWORD dwGame, PFNDRLGROOMBUILT pfnRoomBuilt, PFNDRLGTOWNPLACED pfnTownPlaced);
-DRLGLEVEL *__fastcall DrlgNewLevel(DRLGACTCTX *ptAct, int nLevelId);
-PTDRLGLEVEL __stdcall DrlgGetLevel(struct DRLGACTCTX *pDrlgAct, DWORD nLevelId);
-void __stdcall DrlgGenerateLevel(DRLGLEVEL *ptLevel);
 int __fastcall DrlgRectEdgeDir(DRLGCOORDS *ptA, DRLGCOORDS *ptB);
 void __fastcall DrlgLevelGetRoomBounds(DRLGLEVEL *ptLevel, int *pnMinX, int *pnMinY, int *pnMaxX, int *pnMaxY);
 void __fastcall DrlgLevelFitRooms(DRLGLEVEL *ptDrlgLevel);
@@ -160,7 +150,6 @@ int __fastcall PathUtilGetDirection(int nX1, int nY1, int nX2, int nY2);
 void __fastcall OutWildGenerate(DRLGLEVEL *ptLevel);
 
 PTPRESETUNIT __fastcall PresetUnitClone(void *pPool, PTPRESETUNIT ptSource, int nX, int nY);
-PTPRESETFILELIST __fastcall PresetFileListClone(void *pPool, PTPRESETFILELIST pSource);
 void __fastcall PresetRegionAttachUnits(void *pPool, PTPRESETSUBINFO ptRegion, D2SEED *ptSeed);
 void __fastcall PresetRoomNewInfo(ROOM *ptRoom);
 ROOM *__fastcall PresetRoomNew(DRLGLEVEL *ptLevel, PTPRESETSUBINFO ptRegion, DRLGCOORDS *ptCoords, DWORD dwDt1Mask, DWORD dwFlags, DWORD dwInfoFlags, PTPRESETLINK ptLink);
@@ -196,11 +185,9 @@ void __fastcall RoomTileGrowShadows(void *pPool, PTDRLGTILEBLOCK ptBlock, int nE
 void __fastcall DrlgGridApplyThickLine(DRLGGRID *ptGrid, DRLGVERTEX *ptVertex, DRLGCOORDS *ptRect, int nValue, int nOp, int nWidth);
 void __fastcall OutdoorsMarkRoomPaths(DRLGLEVEL *ptLevel, ROOM *ptRoom);
 
-void __stdcall DungeonCalcTileToScreen(int *pnA, int *pnB);
 PTLVLWARPTXT __fastcall LvlTblsGetWarpDef(int nWarp);
 PTLVLWARPTXT __fastcall DrlgWarpGetWarpDef(DRLGLEVEL *ptLevel, BYTE bExit);
 void __fastcall DrlgCountAnimTiles(ROOM *ptRoom, DRLGGRID *ptGrid, DRLGGRID *ptOrient, int nOrient, BOOL fRight, BOOL fBottom);
-void __fastcall DrlgFreeAct(DRLGACTCTX *ptAct);
 void __fastcall DrlgRoomNewGameRoom(DRLGACTCTX *ptAct, ROOM *ptRoom);
 BOOL __fastcall DrlgGridIsSet(DRLGGRID *ptGrid);
 int *__fastcall DrlgGridGetCell(DRLGGRID *ptGrid, int nX, int nY);
@@ -219,7 +206,6 @@ void __fastcall PresetUnitFree(void *pPool, PTPRESETUNIT ptUnit);
 void __fastcall PresetRoomLoadUnits(ROOM *ptRoom);
 void __fastcall PresetRoomBuildTilesA(ROOM *ptRoom);
 void __fastcall PresetRoomBuildTilesB(ROOM *ptRoom);
-void __fastcall PresetFileListFree(void *pPool, PTPRESETFILELIST pList);
 void __fastcall PresetRoomFreeInfo(ROOM *ptRoom);
 void __fastcall PresetRoomFreeGrids(ROOM *ptRoom);
 void __fastcall PresetLevelFree(DRLGLEVEL *ptLevel, BOOL fKeep);

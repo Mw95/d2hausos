@@ -3,7 +3,7 @@
 #include "D2GlideImports.h"
 extern const char *const gpszModuleName = "D2GLIDE.DLL";
 
-struct GLTILE;
+struct D2TILE;
 struct GLTILEPOINT;
 struct GLSMACKVIDEO;
 struct D2CELCONTEXT;
@@ -33,7 +33,7 @@ void __fastcall GlideSetEnvInfo(const GLENVINFO *ptEnvInfo);
 void __cdecl GlideFlushCaches(void);
 void __fastcall GlideDrawDebugText(int nX, int nY, const char *pszFormat, va_list vaArgs);
 void __fastcall GlideSetAndDrawDebugLightGrid(const DWORD *pdwPalette, const DWORD *pdwGrid, DWORD dwLightX, DWORD dwLightY);
-void __fastcall GlideDrawTile(GLTILE *pTile, const GLTILEPOINT *ptPoints, DWORD dwX, DWORD dwY, DWORD dwTileX, DWORD dwTileY, BYTE bAlpha, DWORD dwBoundaryMode, int nFilter);
+void __fastcall GlideDrawTile(D2TILE *pTile, const GLTILEPOINT *ptPoints, DWORD dwX, DWORD dwY, DWORD dwTileX, DWORD dwTileY, BYTE bAlpha, DWORD dwBoundaryMode, int nFilter);
 void __fastcall GlideDrawDiamond(const RECT *prc, BYTE bColor);
 void __fastcall GlideDrawFrame(const RECT *prc, BYTE bColor);
 void __fastcall GlideFillRect(const RECT *prc, BYTE bColor);
@@ -55,9 +55,9 @@ void __fastcall GlideSpriteDrawRows(D2CELCONTEXT *ptCelContext, int nX, int nY, 
 void __fastcall GlideSpriteDrawShadow(D2CELCONTEXT *ptCelContext, int nX, int nY);
 void __fastcall GlideSpriteDrawHighlight(D2CELCONTEXT *ptCelContext, int nX, int nY, BYTE bColor);
 void __fastcall GlideSpriteWarp(int nX, int nY);
-BOOL __fastcall GlideDrawWallOpaque(GLTILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary);
-BOOL __fastcall GlideDrawWallLit(GLTILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary, BYTE bAlpha);
-BOOL __fastcall GlideDrawWallLight(GLTILE *pTile, int nX, int nY, BYTE bLight, int nBoundary);
+BOOL __fastcall GlideDrawWallOpaque(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary);
+BOOL __fastcall GlideDrawWallLit(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary, BYTE bAlpha);
+BOOL __fastcall GlideDrawWallLight(D2TILE *pTile, int nX, int nY, BYTE bLight, int nBoundary);
 
 DWORD __fastcall GlideGetInterface(void)
 {

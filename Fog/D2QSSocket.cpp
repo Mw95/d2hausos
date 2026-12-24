@@ -56,9 +56,9 @@ BOOL __stdcall D2QSSocketSend(D2QSSOCKET *pSocket, const BYTE *pbData, WORD wByt
 	if (!pbData)
 		wBytes = 0;
 	nTotal = wBytes + sizeof(tMsg.wBytes);
-	StormSMemCopy(abBuffer, &tMsg.wBytes, sizeof(tMsg.wBytes));
+	SMemCopy(abBuffer, &tMsg.wBytes, sizeof(tMsg.wBytes));
 	if (pbData && nTotal < MAXBUFFERSIZE)
-		StormSMemCopy(abBuffer + sizeof(tMsg.wBytes), pbData, wBytes);
+		SMemCopy(abBuffer + sizeof(tMsg.wBytes), pbData, wBytes);
 	return nTotal == SafesockSend(pSocket->ptConnection, (const char *)abBuffer, nTotal);
 }
 
@@ -156,9 +156,7 @@ static void D2QSSocketCloseConnection(D2QSSOCKET *pSocket)
 {
 	if (pSocket && pSocket->ptConnection && pSocket->ptConnection->fConnected && pSocket->ptConnection->hSocket)
 	{
-#line 254
 		FOG_ENTER_CRITICAL_SECTION(&pSocket->ptConnection->tLock);
-#line 214
 		SafesockCloseSocket(pSocket->ptConnection->hSocket);
 		pSocket->ptConnection->hSocket = 0;
 		pSocket->ptConnection->fConnected = FALSE;
@@ -244,9 +242,7 @@ void __stdcall D2QSSocketStop(D2QSSOCKET *pSocket)
 	if (pSocket && pSocket->ptConnection && pSocket->ptConnection->hThread)
 	{
 		pSocket->fStop = TRUE;
-#line 236
 		FOG_ENTER_CRITICAL_SECTION(&pSocket->ptConnection->tLock);
-#line 300
 		pSocket->ptConnection->fClosing = TRUE;
 		LeaveCriticalSection(&pSocket->ptConnection->tLock);
 	}

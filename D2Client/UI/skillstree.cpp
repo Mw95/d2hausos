@@ -177,7 +177,6 @@ static void __fastcall UISkillstreeDrawSkill(int nSkill, const SKILLSTXT *ptSkil
 	DWORD dwLevel;
 	DWORD dwOther;
 	DWORD dwColor;
-	int i;
 
 	Unicode wszUnused[1024];
 	nY = SKILLSTREE_ROW_Y(ptSkillTxt->skillrow);
@@ -197,8 +196,7 @@ static void __fastcall UISkillstreeDrawSkill(int nSkill, const SKILLSTXT *ptSkil
 	dwOther = D2CommonSkillsGetBonusByKey(ptPlayer, nSkill);
 	if (dwLevel && dwLevel == dwOther)
 		nMode = 3;
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = hCel;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = dwFrame;
@@ -274,7 +272,7 @@ void __fastcall UISkillstreeDrawNoPoints(void)
 
 void __fastcall UISkillstreeSetTabColor(void)
 {
-	sgbSkillstree10142e18 = (BYTE)D2WinPaletteGetColor(0, 0, 0);
+	sgbSkillstree10142e18 = D2WinPaletteGetColor(0, 0, 0);
 }
 
 BOOL __fastcall UISkillstreeUpdateSecondTimer(void)
@@ -296,12 +294,10 @@ void __fastcall UISkillstreeDrawPanel(void)
 	UNIT *ptPlayer;
 	DWORD dwFrame;
 	const WORD *pwszText;
-	int i;
 
 	ptPlayer = UnitGetPlayer();
 	D2WinFontSet(1);
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	dwFrame = sgdwSkillstreePage;
 	sgdwSkillstree10142e14 = 1;
 	tCelContext.dwDirection = 0;
@@ -463,52 +459,40 @@ static void __fastcall UISkillstreeDrawTabHover(DWORD dwPage)
 		if (dwPage == 1)
 		{
 			if (nCursorY <= 324 && nCursorY >= 216)
-			{
 				fMiddle = TRUE;
-				nTabY = 216;
-			}
 			else if (nCursorY <= 216 && nCursorY >= 108)
-			{
 				fUpper = TRUE;
-				nTabY = 108;
-			}
 		}
 		else if (dwPage == 2)
 		{
 			if (nCursorY <= 216 && nCursorY >= 108)
-			{
-Upper:
 				fUpper = TRUE;
-				nTabY = 108;
-			}
 			else if (nCursorY <= 432 && nCursorY >= 324)
-			{
 				fLower = TRUE;
-				goto Lower;
-			}
 		}
 		else if (dwPage == 3)
 		{
 			if (nCursorY <= 324 && nCursorY >= 216)
-			{
-Middle:
 				fMiddle = TRUE;
-				nTabY = 216;
-			}
 			else if (nCursorY <= 432 && nCursorY >= 324)
-			{
 				fLower = TRUE;
-Lower:
-				nTabY = 324;
-			}
 		}
-		else if (dwPage == 3)
-			goto Middle;
-		else if (dwPage == 2)
-			goto Upper;
+		if (fLower)
+		{
+			nTabY = 324;
+			fOver = TRUE;
+		}
+		else if (fMiddle)
+		{
+			nTabY = 216;
+			fOver = TRUE;
+		}
+		else if (fUpper)
+		{
+			nTabY = 108;
+			fOver = TRUE;
+		}
 	}
-	if (nTabY)
-		fOver = TRUE;
 	D2WinFontSet(1);
 	if (fOver)
 	{
@@ -526,7 +510,6 @@ static void __fastcall UISkillstreeDrawCloseButton(void)
 {
 	D2CELCONTEXT tCelContext;
 	int nX;
-	int i;
 
 	nX = 491;
 	if (gbPlayerType == 0)
@@ -560,8 +543,7 @@ static void __fastcall UISkillstreeDrawCloseButton(void)
 		if (sgdwSkillstreePage == 1 || sgdwSkillstreePage == 2)
 			nX = 335;
 	}
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = UILoadBuySellFile();
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = (sgdwSkillstree10142df8 != 0) + 10;

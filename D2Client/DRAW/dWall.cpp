@@ -112,7 +112,7 @@ void __fastcall DWallDrawCover(void)
 		nRight = 320;
 	else if (nSplit == 160)
 		nLeft = 320;
-	D2gfxScaleFillSpanSelect(nLeft, 0, nRight, 433, 0, (int)((dwLeft << 8) - dwLeft) / 500);
+	ScaleFillSpanSelect(nLeft, 0, nRight, 433, 0, (int)((dwLeft << 8) - dwLeft) / 500);
 }
 
 void __fastcall DWallStopCover(void)

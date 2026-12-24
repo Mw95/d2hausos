@@ -47,7 +47,6 @@ EXPORTS
     gcsCriticalSectionTimer DATA
     gfTimeCriticalSections DATA
     gqwCriticalSectionTimer DATA
-    ; 1.06 Fog named exports (not imported; they set the hints of the names behind them, q106i)
     BitBufferByteAlign
     ExcelIndexAddStr
     ExcelIndexGetCodeFromIndex

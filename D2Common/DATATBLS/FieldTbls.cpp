@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DATATBLS\\FieldTbls.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "DataTbls.h"
 
@@ -45,7 +46,6 @@ void __fastcall FieldTblsLoadFile(HD2ARCHIVE hArchive)
 	FieldTblsLoad(pBuffer, nSize);
 }
 
-#line 36
 BOOL __stdcall FieldTblsLoad(void *pBuffer, int nBufferSize)
 {
 	void *pFile;
@@ -189,11 +189,11 @@ BOOL __stdcall FieldTblsFindCandidate(DWORD dwField, DWORD dwCount, DWORD dwA, D
 {
 	if (dwCount == 0)
 		return FALSE;
-	if (D2CommonCollisnTestPoint(dwCount, dwA, dwB, dwPattern) != 0)
+	if (CollisnTestPoint((PTGAMEROOM)dwCount, dwA, dwB, dwPattern) != 0)
 		return TRUE;
-	while (D2CommonFieldTblsStep(dwField, &dwA, &dwB))
+	while (FieldTblsStep((DWORD *)dwField, (int *)&dwA, (int *)&dwB))
 	{
-		if (D2CommonCollisnTestPoint(dwCount, dwA, dwB, dwPattern) != 0)
+		if (CollisnTestPoint((PTGAMEROOM)dwCount, dwA, dwB, dwPattern) != 0)
 			return TRUE;
 	}
 	return FALSE;

@@ -1,7 +1,6 @@
 #define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Cmp\\SRC\\Tilecmp.cpp"
 #include "D2Cmp.h"
 #include "D2Macros.h"
-#line 12
 extern int gnTileCmpUnused01; extern int gnTileCmpUnused02; extern int gnTileCmpUnused03; extern int gnTileCmpUnused04; extern int gnTileCmpUnused05; extern int gnTileCmpUnused06; extern int gnTileCmpUnused07; extern int gnTileCmpUnused08; extern int gnTileCmpUnused09; extern int gnTileCmpUnused10; extern int gnTileCmpUnused11; extern int gnTileCmpUnused12; extern int gnTileCmpUnused13; extern int gnTileCmpUnused14; extern int gnTileCmpUnused15; extern int gnTileCmpUnused16; extern int gnTileCmpUnused17; extern int gnTileCmpUnused18; extern int gnTileCmpUnused19; extern int gnTileCmpUnused20; extern int gnTileCmpUnused21; extern int gnTileCmpUnused22; extern int gnTileCmpUnused23; extern int gnTileCmpUnused24; extern int gnTileCmpUnused25; extern int gnTileCmpUnused26; extern int gnTileCmpUnused27; extern int gnTileCmpUnused28; extern int gnTileCmpUnused29; extern int gnTileCmpUnused30; extern int gnTileCmpUnused31; extern int gnTileCmpUnused32; extern int gnTileCmpUnused33; extern int gnTileCmpUnused34; extern int gnTileCmpUnused35; extern int gnTileCmpUnused36; extern int gnTileCmpUnused37; extern int gnTileCmpUnused38; extern int gnTileCmpUnused39; extern int gnTileCmpUnused40;
 typedef struct D2TILELISTTILE D2TILELISTTILE;
 typedef struct D2TILELISTCOMP D2TILELISTCOMP;

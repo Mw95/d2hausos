@@ -13,12 +13,7 @@
 static const char *const sgpszCapVideoFile = "CAP%4.4x.AVI";
 static const char *const sgpszCapAudioFile = "AUD%4.4x.WAV";
 
-#define sgtCapRiffChunk sgtCapRiffChunk_c4fw
-#define sgabCapWaveBuffers sgabCapWaveBuffers_vijz
-#define sgtCapMmioInfo sgtCapMmioInfo_o760
-#define sgatCapWaveHdr sgatCapWaveHdr_qngw
-#define sgtCapChunk sgtCapChunk_j91j
-MMCKINFO sgtCapRiffChunk;
+MMCKINFO sgtCapMainChunk;
 BYTE sgabCapWaveBuffers[3][32768];
 MMIOINFO sgtCapMmioInfo;
 WAVEHDR sgatCapWaveHdr[3];
@@ -52,7 +47,7 @@ static void __fastcall CapAviStop(void)
 		sgtCapMmioInfo.dwFlags |= MMIO_DIRTY;
 		mmioSetInfo(sghCapMmio, &sgtCapMmioInfo, 0);
 		mmioAscend(sghCapMmio, &sgtCapChunk, 0);
-		mmioAscend(sghCapMmio, &sgtCapRiffChunk, 0);
+		mmioAscend(sghCapMmio, &sgtCapMainChunk, 0);
 		mmioClose(sghCapMmio, 0);
 		sghCapMmio = NULL;
 	}
@@ -175,10 +170,10 @@ static BOOL __fastcall CapAviStart(void)
 		sghCapMmio = mmioOpenA(szAudioFile, &sgtCapMmioInfo, MMIO_ALLOCBUF | MMIO_CREATE | MMIO_READWRITE);
 		if (!sghCapMmio)
 			break;
-		memset(&sgtCapRiffChunk, 0, sizeof(sgtCapRiffChunk));
-		sgtCapRiffChunk.fccType = mmioFOURCC('W', 'A', 'V', 'E');
-		sgtCapRiffChunk.cksize = 0;
-		if (mmioCreateChunk(sghCapMmio, &sgtCapRiffChunk, MMIO_CREATERIFF))
+		memset(&sgtCapMainChunk, 0, sizeof(sgtCapMainChunk));
+		sgtCapMainChunk.fccType = mmioFOURCC('W', 'A', 'V', 'E');
+		sgtCapMainChunk.cksize = 0;
+		if (mmioCreateChunk(sghCapMmio, &sgtCapMainChunk, MMIO_CREATERIFF))
 			break;
 		memset(&sgtCapChunk, 0, sizeof(sgtCapChunk));
 		sgtCapChunk.ckid = mmioFOURCC('f', 'm', 't', ' ');

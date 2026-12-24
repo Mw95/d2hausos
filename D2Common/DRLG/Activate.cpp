@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DRLG\\Activate.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "Drlg.h"
 #include "FogImports.h"
@@ -173,7 +174,7 @@ void __fastcall DrlgRoomEnterClient(DRLGACTCTX *ptAct, DWORD nLevelId, int nX, i
 	ROOM *ptRoom;
 
 	ptLevel = DrlgGetLevel(ptAct, nLevelId);
-	if (ptHint && ptHint->ptLevel->nLevelId != nLevelId)
+	if (ptHint && ptHint->ptLevel->eLevelId != nLevelId)
 		ptHint = NULL;
 	ptRoom = DrlgActFindRoom(nX, nY, ptAct, ptHint, ptLevel);
 	if (ptRoom->awHoldCounts[1])
@@ -208,7 +209,7 @@ void __fastcall DrlgRoomLeaveClient(DRLGACTCTX *ptAct, DWORD nLevelId, int nX, i
 	ROOM *ptRoom;
 
 	ptLevel = DrlgGetLevel(ptAct, nLevelId);
-	if (ptHint && ptHint->ptLevel->nLevelId != nLevelId)
+	if (ptHint && ptHint->ptLevel->eLevelId != nLevelId)
 		ptHint = NULL;
 	ptRoom = DrlgActFindRoom(nX, nY, ptAct, ptHint, ptLevel);
 	if (!ptRoom || !ptRoom->awHoldCounts[1])
@@ -384,7 +385,7 @@ BOOL __fastcall DrlgRoomCanRelease(ROOM *ptRoom)
 	D2ASSERT(!DrlgTestClient (DrlgRoomGetDrlg (ptRoom)));
 	if (ptRoom->bRing <= 1)
 		return FALSE;
-	if (DrlgLevelIsTown((int)ptRoom->ptLevel->nLevelId))
+	if (DrlgLevelIsTown((int)ptRoom->ptLevel->eLevelId))
 	{
 		for (ptOther = ptRoom->ptLevel->ptRoomFirst; ptOther; ptOther = ptOther->ptLevelNext)
 		{

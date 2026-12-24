@@ -125,7 +125,6 @@ static void __fastcall SkillsAmaOnMultipleShotUse(UNIT *ptUnit, int nLevel)
 	int nDY;
 	int nCount;
 	DWORD dwMissile;
-	int i;
 
 	ptUnit->dwFlags0 |= 64;
 	nCount = D2CommonSkillsCalcParamOneByLevel(SKILL_MULTIPLE_SHOT, nLevel);
@@ -138,8 +137,7 @@ static void __fastcall SkillsAmaOnMultipleShotUse(UNIT *ptUnit, int nLevel)
 	nX -= nDX * nCount / 2;
 	nY -= nDY * nCount / 2;
 	dwMissile = D2CommonUnitGetItemFlagsWord(ptUnit) != 1 ? 214 : 213;
-	for (i = 0; i < 21; i++)
-		((DWORD *)&tCreate)[i] = 0;
+	memset(&tCreate, 0, sizeof(tCreate));
 	tCreate.dwFlags = 2080;
 	tCreate.hSource = ptUnit;
 	tCreate.hSpawnLocation = ptUnit;
@@ -159,7 +157,7 @@ static void __fastcall SkillsAmaOnMultipleShotUse(UNIT *ptUnit, int nLevel)
 	while (--nCount);
 }
 
-extern BOOL __fastcall SkillsAmaTestMissileWeapon(UNIT *ptUnit);   __inline BOOL __fastcall SkillsAmaTestMissileWeapon(UNIT *ptUnit)
+BOOL __fastcall SkillsAmaTestMissileWeapon(UNIT *ptUnit)
 {
 	return D2CommonCOMPOSITIsRangedAttack(ptUnit) && SkillsTestWeaponUsable(ptUnit);
 }
@@ -180,7 +178,6 @@ static BOOL __fastcall SkillsAmaOnStrafeStart(UNIT *ptUnit, int nLevel)
 		return FALSE;
 #line 186
 	dwId = D2CommonSkillsGetNodeType(hSkill);
-#line 182
 	if (!ptTarget)
 		ptTarget = SkillsFindNextUnitInRange(ptUnit, 0xFFFFFFFF, (int)D2CommonSkillsGetTypeParamFive(dwId), 0);
 	if (!SkillsTestWeaponUsable(ptUnit))
@@ -219,14 +216,12 @@ static void __fastcall SkillsAmaOnStrafeUse(UNIT *ptUnit, int nLevel)
 	DWORD dwMissile;
 	DWORD dwUnitX;
 	UNIT *ptNext;
-	int i;
 
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	if (!hSkill)
 		return;
 #line 237
 	dwId = D2CommonSkillsGetNodeType(hSkill);
-#line 226
 	nLeft = (int)D2CommonSkillsGetNodeScratchC(hSkill);
 	if (!nLeft)
 		return;
@@ -240,8 +235,7 @@ static void __fastcall SkillsAmaOnStrafeUse(UNIT *ptUnit, int nLevel)
 	nY = 0;
 	SkillsGetAimPosition(ptUnit, (DWORD *)&nX, (DWORD *)&nY);
 	dwMissile = D2CommonUnitGetItemFlagsWord(ptUnit) != 1 ? 214 : 213;
-	for (i = 0; i < 21; i++)
-		((DWORD *)&tCreate)[i] = 0;
+	memset(&tCreate, 0, sizeof(tCreate));
 	tCreate.dwFlags = 33;
 	tCreate.hSource = ptUnit;
 	dwUnitX = D2CommonUnitGetX(ptUnit);
@@ -283,14 +277,12 @@ static void __fastcall SkillsAmaOnGuidedArrowUse(UNIT *ptUnit, int nLevel)
 	UNIT *ptMissile;
 	int nDX;
 	int nDY;
-	int i;
 
 	ptUnit->dwFlags0 |= 64;
 	ptTarget = UnitFindPathTarget(ptUnit);
 	if (!SkillsGetAimPosition(ptUnit, (DWORD *)&nX, (DWORD *)&nY))
 		return;
-	for (i = 0; i < 21; i++)
-		((DWORD *)&tCreate)[i] = 0;
+	memset(&tCreate, 0, sizeof(tCreate));
 	tCreate.dwFlags = 32;
 	tCreate.hSource = ptUnit;
 	tCreate.hSpawnLocation = ptUnit;
@@ -333,8 +325,7 @@ static void __fastcall SkillsAmaOnChargedStrikeUse(UNIT *ptUnit, int nLevel)
 	nTargetY = (int)D2CommonUnitGetY(ptTarget);
 	nFromX = nTargetX + nTargetX - (int)D2CommonUnitGetX(ptUnit);
 	nFromY = nTargetY + nTargetY - (int)D2CommonUnitGetY(ptUnit);
-	for (i = 0; i < 21; i++)
-		((DWORD *)&tCreate)[i] = 0;
+	memset(&tCreate, 0, sizeof(tCreate));
 	tCreate.nDX = nFromX;
 	tCreate.nX = nTargetX;
 	tCreate.dwFlags = 33;
@@ -412,7 +403,6 @@ static void __fastcall SkillsAmaOnFendUse(UNIT *ptUnit, int nLevel)
 	D2CommonSkillsSetNodeScratchE(hSkill, ptTarget->dwId);
 #line 512
 	nPercent = (int)D2CommonSkillsGetTypeParamTwo(D2CommonSkillsGetNodeType(hSkill));
-#line 410
 	SkillsSetMissileSlowerByPercent(ptUnit, nPercent);
 	nMode = D2CommonUnitGetStateByte(ptUnit);
 	SoundInstCreateOrReuse(UnitSndGetHitClassSound(ptUnit, nMode), ptUnit, 0, 0, 0);
@@ -426,13 +416,11 @@ static void __fastcall SkillsAmaOnLightningStrikeUse(UNIT *ptUnit, int nLevel)
 	UNIT *ptTarget;
 	UNIT *ptNext;
 	UNIT *ptMissile;
-	int i;
 
 	ptTarget = UnitFindPathTarget(ptUnit);
 	if (!ptTarget)
 		return;
-	for (i = 0; i < 8; i++)
-		((DWORD *)&tFind)[i] = 0;
+	memset(&tFind, 0, sizeof(tFind));
 	tFind.dwFlags = 3;
 	tFind.hUnit = ptUnit;
 	tFind.dwUnitId = ptTarget->dwId;
@@ -443,8 +431,7 @@ static void __fastcall SkillsAmaOnLightningStrikeUse(UNIT *ptUnit, int nLevel)
 	if (!ptNext)
 		return;
 	dwValue = D2CommonSkillsCalcParamThreeByLevel(SKILL_LIGHTNING_STRIKE, nLevel);
-	for (i = 0; i < 21; i++)
-		((DWORD *)&tCreate)[i] = 0;
+	memset(&tCreate, 0, sizeof(tCreate));
 	tCreate.dwFlags = 32;
 	tCreate.hSource = ptUnit;
 	tCreate.hSpawnLocation = ptTarget;

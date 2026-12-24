@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\Monsters\\MonsterRegion.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "MonsterRegionLocal.h"
 
@@ -15,7 +16,7 @@ void __fastcall MonsterRegionCreatePopulation(void *pPool, PTMONPOPRECORD *ppArr
 	PTMONPOPSLOT pSlot;
 	BYTE abSlotFlag[25];
 
-	D2CommonSeedSet(pRandom, dwParam2);
+	SeedSet((struct D2SEED *)pRandom, dwParam2);
 
 	ppSlot = ppArray + 1;
 	for (nLevelId = 1; nLevelId < 109; nLevelId++)
@@ -25,7 +26,7 @@ void __fastcall MonsterRegionCreatePopulation(void *pPool, PTMONPOPRECORD *ppArr
 		for (i = 0; i < (int)(sizeof(MONPOPRECORD) / sizeof(DWORD)); i++)
 			((DWORD *)ptRec)[i] = 0;
 
-		pLvlEntry = (BYTE *)D2CommonLvlTblsGetLevelData(nLevelId);
+		pLvlEntry = (BYTE *)LvlTblsGetLevelData(nLevelId);
 
 		nRemaining = 3;
 		ptRec->bAct = pLvlEntry[2];
@@ -53,11 +54,11 @@ void __fastcall MonsterRegionCreatePopulation(void *pPool, PTMONPOPRECORD *ppArr
 
 			dwCols = pLvlEntry[25];
 			if (dwCols != 0)
-				nSlotIndex = (int)D2CommonSeedRand(pRandom, dwCols);
+				nSlotIndex = (int)SeedRand((struct D2SEED *)pRandom, dwCols);
 			else
 				nSlotIndex = 0;
 
-			ptMonStats = (PTMONSTATS)D2CommonMonsterTblsGetStats(*(DWORD *)(pLvlEntry + 28 + nSlotIndex * 4));
+			ptMonStats = MonsterTblsGetStats(*(DWORD *)(pLvlEntry + 28 + nSlotIndex * 4));
 
 			if (!ptMonStats->Spawned)
 			{
@@ -84,7 +85,7 @@ void __fastcall MonsterRegionCreatePopulation(void *pPool, PTMONPOPRECORD *ppArr
 			pSlot = ptRec->tSlots;
 			for (nSlot = 0; nSlot < ptRec->bNumLevelSlots; pSlot++, nSlot++)
 			{
-				D2CommonMonsterRandRollVariations(pRandom, pSlot, 3);
+				MonsterRandRollVariations((struct D2SEED *)pRandom, pSlot, 3);
 			}
 		}
 
@@ -128,7 +129,7 @@ PTMONPOPSLOT __fastcall MonsterRegionFindOrAddSlot(PTMONPOPRECORD *ppArray, DWOR
 	if (dwId == 195 || dwId == 196 || dwId == 294 || dwId == 296)
 		return NULL;
 
-	i = (int)D2CommonDungeonRoomGetLevelId(dwEdxParam);
+	i = (int)DungeonRoomGetLevelId((PTDUNGEONROOM)dwEdxParam);
 	ptRec = ppArray[i];
 	if (ptRec == NULL)
 		return NULL;
@@ -143,13 +144,13 @@ PTMONPOPSLOT __fastcall MonsterRegionFindOrAddSlot(PTMONPOPRECORD *ppArray, DWOR
 	if (i >= 13)
 		return NULL;
 
-	ptMonStats = (PTMONSTATS)D2CommonMonsterTblsGetStats(dwId);
+	ptMonStats = MonsterTblsGetStats(dwId);
 	if (!(ptMonStats->TotalPieces <= 2)) {
 
 		ptSlot->nClass = dwId;
 		ptRec->bNumSlots++;
 		phRand = (struct D2SEED *)&((PTUNIT)pRecord)->tSeed;
-		D2CommonMonsterRandRollVariations(phRand, ptSlot, 3);
+		MonsterRandRollVariations(phRand, ptSlot, 3);
 		return ptSlot; }
 	return ptSlot;
 }

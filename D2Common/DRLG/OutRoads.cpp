@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Projects\\D2106\\Source\\D2Common\\DRLG\\OutRoads.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "Drlg.h"
 
@@ -106,24 +107,16 @@ static void __fastcall sEntryToEdge(DRLGLEVEL *ptLevel, OUTDOORENTRY *ptFrom, OU
 static void __fastcall sPlaceMeetingPoints(DRLGLEVEL *ptLevel);
 static void __fastcall sBuildEntryPath(DRLGLEVEL *ptLevel, int nEntry);
 
-void __fastcall OutdoorsBuildEntries(DRLGLEVEL *ptLevel)
+static __inline void sAddLevelEntries(OUTDOORINFO *ptOutdoor)
 {
-	OUTDOORINFO *ptOutdoor;
 	DRLGLEVELLINK *ptLink;
 	DRLGLEVEL *ptOther;
 	OUTDOORENTRY *ptEntry;
-	int nDef;
-	int nFile;
-	int x;
-	int y;
-	int i;
 
-	ptOutdoor = ptLevel->field_38.pOutdoor;
-	ptOutdoor->nEntries = 0;
 	for (ptLink = ptOutdoor->ptLevelLinks; ptLink; ptLink = ptLink->ptNext)
 	{
 		ptOther = ptLink->ptLevel;
-		switch (ptOther->nLevelId)
+		switch (ptOther->eLevelId)
 		{
 		case 1:
 			ptEntry = &ptOutdoor->atEntries[ptOutdoor->nEntries];
@@ -158,6 +151,16 @@ void __fastcall OutdoorsBuildEntries(DRLGLEVEL *ptLevel)
 			break;
 		}
 	}
+}
+
+static __inline void sAddEdgeEntries(DRLGLEVEL *ptLevel, OUTDOORINFO *ptOutdoor)
+{
+	OUTDOORENTRY *ptEntry;
+	int nDef;
+	int nFile;
+	int x;
+	int y;
+
 	for (x = 0; x < ptOutdoor->tCellRect.nSizeTileX; x++)
 	{
 		for (y = 0; y < ptOutdoor->tCellRect.nSizeTileY; y++)
@@ -207,19 +210,26 @@ void __fastcall OutdoorsBuildEntries(DRLGLEVEL *ptLevel)
 				ptOutdoor->nEntries++;
 		}
 	}
+}
+
+void __fastcall OutdoorsBuildEntries(DRLGLEVEL *ptLevel)
+{
+	OUTDOORINFO *ptOutdoor;
+	int i;
+
+	ptOutdoor = ptLevel->field_38.pOutdoor;
+	ptOutdoor->nEntries = 0;
+	sAddLevelEntries(ptOutdoor);
+	sAddEdgeEntries(ptLevel, ptOutdoor);
 	for (i = 0; i < ptOutdoor->nEntries; i++)
 		sEntryToEdge(ptLevel, &ptOutdoor->atEntries[i], &ptOutdoor->atEntryEdges[i]);
 	sPlaceMeetingPoints(ptLevel);
-	if (0)
-		sPlaceMeetingPoints(ptLevel);
 	for (i = 0; i < ptOutdoor->nEntries; i++)
 	{
 		if (OutdoorsFindEntryPath(ptLevel, i))
 		{
 			DrlgGridOrPoints(&ptOutdoor->tCellFlagGrid, ptOutdoor->aptEntryPaths[i], 128);
 			sBuildEntryPath(ptLevel, i);
-			if (0)
-				sBuildEntryPath(ptLevel, i);
 		}
 	}
 }

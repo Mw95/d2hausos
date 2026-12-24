@@ -238,8 +238,7 @@ void ListBoxImplementation::DrawThumb(void)
 	}
 	nY = nSliderY + 13;
 	nX = nSliderX - 1;
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = sghListboxSlider;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = 16;

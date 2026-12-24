@@ -533,19 +533,19 @@ static DWORD __fastcall UIAutomapOpenSlotFile(void)
 
 	FogSafesockGetSavePath(szDirectory, MAX_PATH);
 	hFile = (DWORD)-1;
-	if (gszPlrRealm[0])
+	if (gszRealm[0])
 	{
-		StormSStrPrintf(szRealmDirectory, MAX_PATH, "%s%s\\", szDirectory, gszPlrRealm);
-		FogSafesockCreateDirectories(szRealmDirectory);
+		StormSStrPrintf(szRealmDirectory, MAX_PATH, "%s%s\\", szDirectory, gszRealm);
+		SafesockCreateDirectories(szRealmDirectory);
 		StormSStrPrintf(szPath, MAX_PATH, "%s%s.map", szRealmDirectory, gszPlrName);
-		hFile = (DWORD)FogSafesockCreateFile(szPath, GENERIC_READ | GENERIC_WRITE, 0, 0, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+		hFile = (DWORD)SafesockCreateFile(szPath, GENERIC_READ | GENERIC_WRITE, 0, 0, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
 		if (hFile != (DWORD)-1)
 			StormSStrCopy(szDirectory, szRealmDirectory, MAX_PATH);
 	}
 	if (hFile == (DWORD)-1)
 	{
 		sprintf(szPath, "%s%s.map", szDirectory, gszPlrName);
-		hFile = (DWORD)FogSafesockCreateFile(szPath, GENERIC_READ | GENERIC_WRITE, 0, 0, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+		hFile = (DWORD)SafesockCreateFile(szPath, GENERIC_READ | GENERIC_WRITE, 0, 0, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
 		if (hFile == (DWORD)-1)
 			return (DWORD)-1;
 	}
@@ -564,7 +564,7 @@ static DWORD __fastcall UIAutomapOpenSlotFile(void)
 		for (nSlot = 0; nSlot < 4; nSlot++)
 		{
 			sprintf(szPath, "%s%s.ma%d", szDirectory, gszPlrName, nSlot);
-			FogSafesockDeleteFile(szPath);
+			SafesockDeleteFile(szPath);
 		}
 		nSlot = 0;
 		fWrite = TRUE;
@@ -582,7 +582,7 @@ static DWORD __fastcall UIAutomapOpenSlotFile(void)
 			tHead.nNextSlot = (nSlot + 1) % 4;
 			tHead.adwSlotSeeds[nSlot] = sgptGameSeeds->dwSeed;
 			sprintf(szPath, "%s%s.ma%d", szDirectory, gszPlrName, nSlot);
-			FogSafesockDeleteFile(szPath);
+			SafesockDeleteFile(szPath);
 			fWrite = TRUE;
 		}
 	}
@@ -593,7 +593,7 @@ static DWORD __fastcall UIAutomapOpenSlotFile(void)
 	}
 	FogSafesockCloseHandle(hFile);
 	sprintf(szPath, "%s%s.ma%d", szDirectory, gszPlrName, nSlot);
-	return (DWORD)FogSafesockCreateFile(szPath, GENERIC_READ | GENERIC_WRITE, 0, 0, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+	return (DWORD)SafesockCreateFile(szPath, GENERIC_READ | GENERIC_WRITE, 0, 0, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
 }
 
 static inline void __fastcall UIAutomapCalcTreeSaveSize(AUTOMAPCELL *ptCell, DWORD *pdwSize)
@@ -1363,7 +1363,7 @@ void __fastcall UIAutomapDraw(void)
 	{
 		Unicode wszText[AUTOMAP_LOCAL_BUFFER_MAX];
 
-		D2LangUnicodetoUnicode(wszText, FogSafesockGetLocalAddress(), AUTOMAP_LOCAL_BUFFER_MAX);
+		D2LangUnicodetoUnicode(wszText, SafesockGetLocalAddress(), AUTOMAP_LOCAL_BUFFER_MAX);
 		D2WinFontDrawText(wszText, 624 - (DWORD)D2WinFontGetTextWidth(wszText), sgnAutomapTextY, 4, 0);
 		sgnAutomapTextY += 16;
 	}
@@ -1384,7 +1384,6 @@ static void __fastcall UIAutomapDrawTree(AUTOMAPCELL *ptCell, AUTOMAPDRAW *ptDra
 	int nDY;
 	int nT;
 	int nDist;
-	int i;
 
 	while (ptCell)
 	{
@@ -1394,8 +1393,7 @@ static void __fastcall UIAutomapDrawTree(AUTOMAPCELL *ptCell, AUTOMAPDRAW *ptDra
 			UIAutomapDrawTree(ptCell->ptLess, ptDraw);
 		if (nY >= ptDraw->nTop && nY <= ptDraw->nBottom && nX >= ptDraw->nLeft && nX <= ptDraw->nRight)
 		{
-		for (i = 0; i < (int)(sizeof(D2CELCONTEXT) / sizeof(DWORD)); i++)
-			((DWORD *)&tContext)[i] = 0;
+		memset(&tContext, 0, sizeof(tContext));
 		tContext.dwFrame = (DWORD)(int)ptCell->sCelNum;
 		dwMode = 5;
 		tContext.hCelFile = ptDraw->hCelFile;
@@ -1755,15 +1753,15 @@ void __fastcall UIAutomapShutdown(void)
 
 void __fastcall UIAutomapSetColors(void)
 {
-	sgabAutomapColors[0] = (BYTE)D2WinPaletteGetColor(0, 0, 255);
-	sgabAutomapColors[1] = (BYTE)D2WinPaletteGetColor(255, 0, 0);
-	sgabAutomapColors[2] = (BYTE)D2WinPaletteGetColor(255, 0, 255);
-	sgabAutomapColors[3] = (BYTE)D2WinPaletteGetColor(0, 255, 0);
-	sgabAutomapColors[4] = (BYTE)D2WinPaletteGetColor(68, 112, 116);
-	sgabAutomapColors[5] = (BYTE)D2WinPaletteGetColor(72, 160, 52);
-	sgabAutomapColors[6] = (BYTE)D2WinPaletteGetColor(244, 244, 244);
-	sgabAutomapColors[7] = (BYTE)D2WinPaletteGetColor(128, 128, 128);
-	sgabAutomapColors[8] = (BYTE)D2WinPaletteGetColor(244, 244, 0);
-	sgabAutomapColors[9] = (BYTE)D2WinPaletteGetColor(0, 0, 255);
-	sgabAutomapColors[10] = (BYTE)D2WinPaletteGetColor(0, 255, 0);
+	sgabAutomapColors[0] = D2WinPaletteGetColor(0, 0, 255);
+	sgabAutomapColors[1] = D2WinPaletteGetColor(255, 0, 0);
+	sgabAutomapColors[2] = D2WinPaletteGetColor(255, 0, 255);
+	sgabAutomapColors[3] = D2WinPaletteGetColor(0, 255, 0);
+	sgabAutomapColors[4] = D2WinPaletteGetColor(68, 112, 116);
+	sgabAutomapColors[5] = D2WinPaletteGetColor(72, 160, 52);
+	sgabAutomapColors[6] = D2WinPaletteGetColor(244, 244, 244);
+	sgabAutomapColors[7] = D2WinPaletteGetColor(128, 128, 128);
+	sgabAutomapColors[8] = D2WinPaletteGetColor(244, 244, 0);
+	sgabAutomapColors[9] = D2WinPaletteGetColor(0, 0, 255);
+	sgabAutomapColors[10] = D2WinPaletteGetColor(0, 255, 0);
 }

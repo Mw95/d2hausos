@@ -782,8 +782,7 @@ void __fastcall UIQuestLogDraw(void)
 	BYTE fShown;
 	BYTE fDone;
 
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.dwDirection = 0;
 	if (UnitTestNoControlUnitOrDead())
 	{
@@ -1076,7 +1075,6 @@ lFail:
 		{
 			ptRec->wNameId = pQuestLog->wNameId;
 			bStatus = 7;
-#line 1066
 			D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId), QUESTLOG_MAX_CHARS);
 			ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
 			sgQuestLog.abStatusShown[nIndex] = bStatus;
@@ -1090,7 +1088,6 @@ lFail:
 		{
 			ptRec->wNameId = pQuestLog->wNameId;
 			bStatus = 5;
-#line 1081
 			D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId), QUESTLOG_MAX_CHARS);
 			ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
 			sgQuestLog.abStatusShown[nIndex] = bStatus;
@@ -1104,7 +1101,6 @@ lFail:
 		{
 			ptRec->wNameId = pQuestLog->wNameId;
 			bStatus = 6;
-#line 1095
 			D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId), QUESTLOG_MAX_CHARS);
 			ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
 			sgQuestLog.abStatusShown[nIndex] = bStatus;
@@ -1121,7 +1117,6 @@ lFail:
 		{
 			bStatus = (BYTE)(pQuestLog->field_04 + 1);
 			ptRec->wNameId = pQuestLog->wNameId;
-#line 1114
 			D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId), QUESTLOG_MAX_CHARS);
 			ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
 			ptRec->bStatusChanged = bStatus != sgQuestLog.abStatusShown[nIndex];
@@ -1155,7 +1150,6 @@ lFail:
 			return;
 		}
 		ptRec->wNameId = pQuestLog->wNameId;
-#line 1152
 		D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(wStringId), QUESTLOG_MAX_CHARS);
 		ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
 		ptRec->wSpeechId = pQuestLog->wSpeechId;
@@ -1177,7 +1171,6 @@ lFail:
 			return;
 		}
 		ptRec->wNameId = pQuestLog->wNameId;
-#line 1178
 		D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId), QUESTLOG_MAX_CHARS);
 		ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
 		ptRec->wSpeechId = pQuestLog->QuestStatus[bStatus - 1].wSpeechId;
@@ -1225,7 +1218,6 @@ lFail:
 			}
 			else
 			{
-#line 1235
 				D2LangUnicodestrncpy(ptRec->wszText, pszTemplate, QUESTLOG_MAX_CHARS);
 				ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
 			}
@@ -1255,7 +1247,6 @@ lFail:
 			if (wStringId == 3727 && !gnGameType)
 				wStringId = 3729;
 		}
-#line 1303
 		D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(wStringId), QUESTLOG_MAX_CHARS);
 		ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
 		{
@@ -1278,7 +1269,6 @@ lFail:
 		if (ptRec->dwQuestRecordIndex == 21 && !D2CommonStepTestGridBit(hQuest, 21, 0) && D2CommonStepTestGridBit(hQuest, 21, 4) == 1)
 		{
 			wStringId = 989;
-#line 1346
 			D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(wStringId), QUESTLOG_MAX_CHARS);
 			ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
 			ptRec->wSpeechId = 3725;
@@ -1796,7 +1786,6 @@ void __fastcall UIQuestLogDrawOpenButton(void)
 	int nScroll;
 	int nRect;
 	int nWidth, nTextWidth, nX, nY;
-	int i;
 
 	if (UnitTestNoControlUnitOrDead())
 	{
@@ -1811,8 +1800,7 @@ void __fastcall UIQuestLogDrawOpenButton(void)
 	nScroll = ScrollGetSplit();
 	if (nScroll == 1 || UIGetState(15))
 		return;
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.dwDirection = 0;
 	tCelContext.hCelFile = sghLevelSocket;
 	tCelContext.dwFrame = 0;
@@ -1820,7 +1808,7 @@ void __fastcall UIQuestLogDrawOpenButton(void)
 		nRect = (nScroll == 160) + 2;
 	else
 		nRect = nScroll == 160;
-	nWidth = (int)D2CMPCelGetWidth(D2CMPCelContextGetCel(&tCelContext));
+	nWidth = (int)D2CMPCelGetWidth(CelContextGetCel(&tCelContext));
 	nTextWidth = D2WinFontGetTextWidth(D2LangStrGetStringByIndex(3928));
 	nX = nWidth / 2 - nTextWidth / 2 + sgatCloseButtonRects[nRect].nLeft + 1;
 	nY = sgatCloseButtonRects[nRect].nTextY;

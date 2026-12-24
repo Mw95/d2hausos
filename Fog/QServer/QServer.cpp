@@ -22,7 +22,7 @@ static BOOL sgfReadInThread; static DWORD sgdwHackSizeTick; static DWORD sgadwQS
 
 static __inline void QServerRemoveClient(QSERVER *ptServer, int nClientId);
 static __inline void QServerFreeClient(QSCLIENT *ptClient);
-extern __inline void QServerFreeBlocks(QSERVER *ptServer);
+void QServerFreeBlocks(QSERVER *ptServer);
 static __inline void QServerAddAddress(QSERVER *ptServer, DWORD *pdwAddress);
 static BOOL __fastcall QServerReleaseAddress(QSERVER *ptServer, DWORD *pdwAddress);
 extern __inline void QServerExpireRates(QSERVER *ptServer, DWORD dwNow);
@@ -137,7 +137,7 @@ DWORD __stdcall QServerSetConnectionValue(QSERVER *ptServer, int nConnection, DW
 	return dwOld;
 }
 
-static __inline BOOL QServerTestValid(QSERVER *ptServer)
+BOOL QServerTestValid(QSERVER *ptServer)
 {
 	if (ptServer == NULL)
 		return FALSE;
@@ -175,17 +175,11 @@ BOOL __stdcall QServerDestroy(QSERVER *ptServer, const BYTE *pbData, int nBytes)
 		}
 	}
 	WSACleanup();
-#line 358
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 345
 	DeleteCriticalSection(&ptServer->tLock);
-#line 364
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tBlockLock);
-#line 347
 	DeleteCriticalSection(&ptServer->tBlockLock);
-#line 367
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tStatsLock);
-#line 349
 	DeleteCriticalSection(&ptServer->tStatsLock);
 	while (ptServer->ptFreeMsgs)
 	{
@@ -216,9 +210,7 @@ BOOL __stdcall QServerDestroy(QSERVER *ptServer, const BYTE *pbData, int nBytes)
 	D2FREE2(ptServer->pptClients);
 	for (i = 0; i < (int)sgdwClientHashSize; i++)
 	{
-#line 403
 		FOG_ENTER_CRITICAL_SECTION(&ptServer->ptClientLocks[i]);
-#line 403
 		DeleteCriticalSection(&ptServer->ptClientLocks[i]);
 	}
 #line 406
@@ -236,9 +228,7 @@ BOOL __stdcall QServerFlushMessages(QSERVER *ptServer)
 
 	for (i = 0; i < ptServer->nNumMsgLists; i++)
 	{
-#line 422
 		FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 429
 		ptMsg = ptServer->pptMsgHeads[i];
 		ptServer->pptMsgHeads[i] = NULL;
 		ptServer->pptMsgTails[i] = NULL;
@@ -274,9 +264,7 @@ void __stdcall QServerSetAddressLimit(QSERVER *ptServer, DWORD dwLimit)
 		return;
 	if (dwLimit <= 0)
 		dwLimit = 1;
-#line 493
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 462
 	ptServer->nAddressLimit = dwLimit;
 	LeaveCriticalSection(&ptServer->tLock);
 }
@@ -288,9 +276,7 @@ BOOL __stdcall QServerBroadcast(QSERVER *ptServer, const BYTE *pbData, int nByte
 
 	for (i = 0; i < ptServer->dwClientHashSize; i++)
 	{
-#line 523
 		FOG_ENTER_CRITICAL_SECTION(&ptServer->ptClientLocks[i]);
-#line 474
 		ptClient = ptServer->pptClients[i];
 		while (ptClient)
 		{
@@ -325,9 +311,7 @@ QSCLIENT *__fastcall QSrvAddClient(QSERVER *ptServer, SOCKET hSocket, DWORD dwAd
 #line 565
 	ptClient = (QSCLIENT *)D2ALLOC2(sizeof(QSCLIENT));
 	memset(ptClient, 0, sizeof(QSCLIENT));
-#line 576
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 568
 	nClientId = ++ptServer->nLastClientId;
 	LeaveCriticalSection(&ptServer->tLock);
 	ptClient->clientID = nClientId;
@@ -345,22 +329,16 @@ QSCLIENT *__fastcall QSrvAddClient(QSERVER *ptServer, SOCKET hSocket, DWORD dwAd
 	ptClient->dwSpareTime = dwTime;
 	InitializeCriticalSection(&ptClient->tLock);
 	dwBucket = ptServer->dwClientHashMask & nClientId;
-#line 624
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->ptClientLocks[dwBucket]);
-#line 586
 	ptClient->ptNextClient = ptServer->pptClients[dwBucket];
 	ptServer->pptClients[dwBucket] = ptClient;
 	LeaveCriticalSection(&ptServer->ptClientLocks[dwBucket]);
-#line 630
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tAddressClientLock);
-#line 590
 	dwBucket = ptServer->dwClientHashMask & dwAddress;
 	ptClient->ptNextAddress = ptServer->pptAddressClients[dwBucket];
 	ptServer->pptAddressClients[dwBucket] = ptClient;
 	LeaveCriticalSection(&ptServer->tAddressClientLock);
-#line 637
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 595
 	QServerAddAddress(ptServer, &dwAddress);
 	InterlockedIncrement(&ptClient->lRefCount);
 	ptServer->nNumClients++;
@@ -395,9 +373,7 @@ QSCLIENT *__fastcall QServerFindClient(QSERVER *ptServer, int nClientId)
 	DWORD dwBucket;
 
 	dwBucket = ptServer->dwClientHashMask & nClientId;
-#line 785
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->ptClientLocks[dwBucket]);
-#line 632
 	for (ptClient = ptServer->pptClients[dwBucket]; ptClient; ptClient = ptClient->ptNextClient)
 	{
 		if (ptClient->clientID == nClientId)
@@ -415,9 +391,7 @@ QSCLIENT *__fastcall QServerFindSocket(QSERVER *ptServer, SOCKET hSocket)
 	ptClient = NULL;
 	for (i = 0; i < ptServer->dwClientHashSize; i++)
 	{
-#line 815
 		FOG_ENTER_CRITICAL_SECTION(&ptServer->ptClientLocks[i]);
-#line 650
 		for (ptClient = ptServer->pptClients[i]; ptClient; ptClient = ptClient->ptNextClient)
 		{
 			if (ptClient->hSocket == hSocket)
@@ -465,9 +439,7 @@ static __inline void QServerRemoveClient(QSERVER *ptServer, int nClientId)
 	DWORD dwBucket;
 
 	dwBucket = ptServer->dwClientHashMask & nClientId;
-#line 929
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->ptClientLocks[dwBucket]);
-#line 884
 	ptList = ptServer->pptClients[dwBucket];
 	ptPrev = NULL;
 	for (; ptList != NULL; ptList = ptList->ptNextClient)
@@ -480,33 +452,24 @@ static __inline void QServerRemoveClient(QSERVER *ptServer, int nClientId)
 	{
 		QServerTrace("", "[sRemoveClient]  Couldn't remove TCLIENT id = %d", nClientId);
 		QServerTrace("QSRV", "[sRemoveClient]  Couldn't remove TCLIENT id = %d", nClientId);
-#line 947
 		FOG_LEAVE_CRITICAL_SECTION(&ptServer->ptClientLocks[dwBucket]);
-#line 898
 		return;
 	}
-#line 953
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 902
 	ptServer->nNumClients--;
-#line 955
 	FOG_LEAVE_CRITICAL_SECTION(&ptServer->tLock);
-#line 904
 	if (ptList != ptServer->pptClients[dwBucket])
 		ptPrev->ptNextClient = ptList->ptNextClient;
 	else
 		ptServer->pptClients[dwBucket] = ptList->ptNextClient;
 	ptList->ptNextClient = NULL;
-#line 966
 	FOG_LEAVE_CRITICAL_SECTION(&ptServer->ptClientLocks[dwBucket]);
 #line 968
 	D2ASSERT(nClientId == ptList->clientID);
+	QServerTrace("QSRV", "[sRemoveClient]  Remove client %d %s refcount=%d life=%d", nClientId, inet_ntoa(*(struct in_addr *)&ptList->dwAddress), ptList->lRefCount, AsyncDataGetTime() - ptList->dwCreateTime);
 	pdwAddress = &ptList->dwAddress;
-	QServerTrace("QSRV", "[sRemoveClient]  Remove client %d %s refcount=%d life=%d", nClientId, inet_ntoa(*(struct in_addr *)pdwAddress), ptList->lRefCount, AsyncDataGetTime() - ptList->dwCreateTime);
-#line 979
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tAddressClientLock);
-#line 972
-	dwBucket = *pdwAddress & ptServer->dwClientHashMask;
+	dwBucket = ptServer->dwClientHashMask & ptList->dwAddress;
 	pptHead = &ptServer->pptAddressClients[dwBucket];
 	ptHead = ptServer->pptAddressClients[dwBucket];
 	ptEntry = ptServer->pptAddressClients[dwBucket];
@@ -523,15 +486,10 @@ static __inline void QServerRemoveClient(QSERVER *ptServer, int nClientId)
 		ptPrev->ptNextAddress = ptEntry->ptNextAddress;
 	else
 		*pptHead = ptEntry->ptNextAddress;
-#line 999
 	FOG_LEAVE_CRITICAL_SECTION(&ptServer->tAddressClientLock);
-#line 1002
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 991
 	QServerReleaseAddress(ptServer, pdwAddress);
-#line 1010
 	FOG_LEAVE_CRITICAL_SECTION(&ptServer->tLock);
-#line 993
 }
 
 static __inline void QServerFreeClient(QSCLIENT *ptClient)
@@ -539,9 +497,7 @@ static __inline void QServerFreeClient(QSCLIENT *ptClient)
 	QSSENDBUF *ptBuffer;
 	QSSENDBUF *ptNext;
 
-#line 881
 	FOG_ENTER_CRITICAL_SECTION(&ptClient->tLock);
-#line 1001
 	if (ptClient->lRefCount)
 		QServerTrace("REF", "DC1 client %d refcount= %d", ptClient->clientID, ptClient->lRefCount);
 	if (ptClient->ptNextClient)
@@ -563,7 +519,7 @@ static __inline void QServerFreeClient(QSCLIENT *ptClient)
 	D2FREE2(ptClient);
 }
 
-extern __inline void QServerTraceHackSize(int nSize)
+void QServerTraceHackSize(int nSize)
 {
 	DWORD dwNow;
 
@@ -594,9 +550,7 @@ void __fastcall QServerAgeBlocks(QSERVER *ptServer)
 		return;
 	dwSeconds = dwElapsed / 1000;
 	fChanged = FALSE;
-#line 1061
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tBlockLock);
-#line 957
 	ptServer->dwLastAgeTick = dwNow;
 	for (i = 0; i < ptServer->dwBlockLists; i++)
 	{
@@ -661,9 +615,7 @@ void __fastcall QServerBlockAddress(QSERVER *ptServer, struct in_addr tAddress, 
 		return;
 	if (ptServer->pfnBlockHook)
 		ptServer->pfnBlockHook(tAddress.s_addr, pszFile, nLine);
-#line 1150
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tBlockLock);
-#line 1022
 	dwBucket = tAddress.s_addr % ptServer->dwBlockLists;
 	for (ptBlock = ptServer->pptBlocks[dwBucket]; ptBlock; ptBlock = ptBlock->ptNext)
 	{
@@ -683,7 +635,6 @@ void __fastcall QServerBlockAddress(QSERVER *ptServer, struct in_addr tAddress, 
 	{
 #line 1170
 		ptBlock = (QSBLOCK *)D2ALLOC2(sizeof(QSBLOCK));
-#line 1183
 	}
 	ptBlock->dwAddress = tAddress.s_addr;
 	ptBlock->dwLifeSeconds = QSERVER_BLOCK_TICKS;
@@ -704,9 +655,7 @@ void __fastcall QServerUnblockAddress(QSERVER *ptServer, struct in_addr tAddress
 
 	if (!ptServer->fBlockAddresses)
 		return;
-#line 1195
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tBlockLock);
-#line 1204
 	ptPrev = NULL;
 	dwBucket = tAddress.s_addr % ptServer->dwBlockLists;
 	for (ptBlock = ptServer->pptBlocks[dwBucket]; ptBlock; ptBlock = ptNext)
@@ -719,7 +668,6 @@ void __fastcall QServerUnblockAddress(QSERVER *ptServer, struct in_addr tAddress
 				ptPrev->ptNext = ptNext;
 #line 1208
 				D2FREE2(ptBlock);
-#line 1219
 				ptBlock = ptPrev;
 			}
 			else
@@ -727,7 +675,6 @@ void __fastcall QServerUnblockAddress(QSERVER *ptServer, struct in_addr tAddress
 				ptServer->pptBlocks[dwBucket] = ptServer->pptBlocks[dwBucket]->ptNext;
 #line 1215
 				D2FREE2(ptBlock);
-#line 1226
 				ptBlock = NULL;
 			}
 			ptServer->nNumBlocks--;
@@ -742,9 +689,7 @@ BOOL __fastcall QServerIsBlocked(QSERVER *ptServer, struct in_addr tAddress)
 {
 	QSBLOCK *ptBlock;
 
-#line 1239
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tBlockLock);
-#line 1241
 	for (ptBlock = ptServer->pptBlocks[tAddress.s_addr % ptServer->dwBlockLists]; ptBlock; ptBlock = ptBlock->ptNext)
 	{
 		if (ptBlock->dwAddress == tAddress.s_addr)
@@ -771,9 +716,7 @@ BOOL __fastcall QServerAddressFull(QSERVER *ptServer, DWORD *pdwAddress)
 		return FALSE;
 	dwAddress = *pdwAddress;
 	dwBucket = dwAddress % ptServer->dwAddressHashSize;
-#line 1271
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 1268
 	for (ptAddress = ptServer->pptAddresses[dwBucket]; ptAddress; ptAddress = ptAddress->ptNext)
 	{
 		if (ptAddress->dwAddress == dwAddress)
@@ -800,9 +743,7 @@ BOOL __fastcall QServerAllowConnect(QSERVER *ptServer, DWORD *pdwAddress)
 	dwTick = GetTickCount();
 	dwLimit = ptServer->nAddressLimit * 2 + 3;
 	QServerExpireRates(ptServer, GetTickCount());
-#line 1312
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 1295
 	for (ptRate = ptServer->ptRateHead; ptRate; ptRate = ptRate->ptNext)
 	{
 		if (ptRate->dwAddress != dwAddress)
@@ -849,9 +790,7 @@ BOOL __fastcall QSBanByAddr(QSERVER *ptServer, DWORD *pdwAddress, const char *ps
 
 	dwAddress = *pdwAddress;
 	dwBucket = ptServer->dwClientHashMask & dwAddress;
-#line 1369
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tAddressClientLock);
-#line 1368
 	for (ptClient = ptServer->pptAddressClients[dwBucket]; ptClient; ptClient = ptClient->ptNextAddress)
 	{
 		if (ptClient->dwAddress == dwAddress)
@@ -865,7 +804,6 @@ BOOL __fastcall QSBanByAddr(QSERVER *ptServer, DWORD *pdwAddress, const char *ps
 	QServerTrace("HACK", "[HACKLIST]  Client %d at %s banned via QSBanByAddr()", ptClient->clientID, inet_ntoa(*(struct in_addr *)pdwAddress));
 #line 1388
 	QServerKick(ptServer, ptClient->clientID, D2_THIS_FILE, __LINE__);
-#line 1388
 	return TRUE;
 }
 
@@ -877,9 +815,7 @@ int __stdcall QServerCountMessages(QSERVER *ptServer, int nMsgType)
 	if (nMsgType >= ptServer->nNumMsgLists)
 		return -1;
 	nCount = 0;
-#line 1406
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 1401
 	for (ptMsg = ptServer->pptMsgHeads[nMsgType]; ptMsg; ptMsg = ptMsg->ptNext)
 		nCount++;
 	LeaveCriticalSection(&ptServer->tLock);
@@ -896,9 +832,7 @@ int __stdcall QServerGetMessage(QSERVER *ptServer, int nMsgType, BYTE *pbBuffer,
 		return -1;
 	if (dwBuffSize > MAX_MSG_SIZE)
 		dwBuffSize = MAX_MSG_SIZE;
-#line 1435
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 1418
 	ptMsg = ptServer->pptMsgHeads[nMsgType];
 	if (!ptMsg)
 	{
@@ -917,9 +851,7 @@ int __stdcall QServerGetMessage(QSERVER *ptServer, int nMsgType, BYTE *pbBuffer,
 		memcpy(pbBuffer, ptMsg, nCopy);
 		nBytes = ptMsg->nDataSize;
 		memset(ptMsg, 0, sizeof(QSMSG));
-#line 1510
 		FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 1437
 		ptMsg->ptNext = ptServer->ptFreeMsgs;
 		ptServer->ptFreeMsgs = ptMsg;
 		LeaveCriticalSection(&ptServer->tLock);
@@ -927,33 +859,25 @@ int __stdcall QServerGetMessage(QSERVER *ptServer, int nMsgType, BYTE *pbBuffer,
 	return nBytes;
 }
 
-extern __inline BOOL QServerSpamCheck(QSERVER *ptServer, QSCLIENT *ptClient, int nFlood)
+BOOL QServerSpamCheck(QSERVER *ptServer, QSCLIENT *ptClient, int nFlood)
 {
 	DWORD dwTick;
 
 	dwTick = GetTickCount();
-#line 2409
 	FOG_ENTER_CRITICAL_SECTION(&ptClient->tLock);
-#line 1451
 	ptClient->dwFloodCount += nFlood;
-#line 2412
 	FOG_LEAVE_CRITICAL_SECTION(&ptClient->tLock);
-#line 1453
 	if (ptClient->dwFloodCount > 1000)
 		return QServerIsFiltered(ptServer, *(struct in_addr *)&ptClient->dwAddress);
 	if (dwTick - ptClient->dwFloodTick > 1000)
 	{
-#line 2430
 		FOG_ENTER_CRITICAL_SECTION(&ptClient->tLock);
-#line 1458
 		ptClient->dwFloodTick = dwTick;
 		if (ptClient->dwFloodCount >= 200)
 			ptClient->dwFloodCount -= 200;
 		else
 			ptClient->dwFloodCount = 0;
-#line 2437
 		FOG_LEAVE_CRITICAL_SECTION(&ptClient->tLock);
-#line 1464
 	}
 	return TRUE;
 }
@@ -975,13 +899,9 @@ void __fastcall QServerParse(QSERVER *ptServer, QSCLIENT *ptClient)
 		nFlood = 0;
 		if (!ptServer->pfnParse)
 			return;
-#line 1537
 		FOG_ENTER_CRITICAL_SECTION(&ptClient->tLock);
-#line 1488
 		nBytes = ptClient->nMsgBuffSize;
-#line 1541
 		FOG_LEAVE_CRITICAL_SECTION(&ptClient->tLock);
-#line 1490
 		nResult = ptServer->pfnParse(ptClient->abMsgBuff, nBytes, &nPacketSize, &nHeaderSize, &nMsgType, &nFlood, ptClient->clientID, ptClient->dwOwner);
 		switch (nResult)
 		{
@@ -991,7 +911,6 @@ void __fastcall QServerParse(QSERVER *ptServer, QSCLIENT *ptClient)
 			QServerTrace("HACK", "[HACKLIST]  User at %s banned due to PACKET_INVALID in QSrvProcessMsg", inet_ntoa(*(struct in_addr *)&ptClient->dwAddress));
 #line 1559
 			QServerKick(ptServer, ptClient->clientID, D2_THIS_FILE, __LINE__);
-#line 1559
 			return;
 		case 2:
 			if (!QServerSpamCheck(ptServer, ptClient, nFlood))
@@ -999,7 +918,6 @@ void __fastcall QServerParse(QSERVER *ptServer, QSCLIENT *ptClient)
 				QServerTrace("HACK", "[HACKLIST]  User at %s banned due to sQSSpamCheck in QSrvProcessMsg", inet_ntoa(*(struct in_addr *)&ptClient->dwAddress));
 #line 1568
 				QServerKick(ptServer, ptClient->clientID, D2_THIS_FILE, __LINE__);
-#line 1568
 				return;
 			}
 			break;
@@ -1008,9 +926,7 @@ void __fastcall QServerParse(QSERVER *ptServer, QSCLIENT *ptClient)
 		{
 			if (ptServer->ptFreeMsgs)
 			{
-#line 1589
 				FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 1577
 				ptMsg = ptServer->ptFreeMsgs;
 				if (ptMsg)
 					ptServer->ptFreeMsgs = ptMsg->ptNext;
@@ -1018,7 +934,6 @@ void __fastcall QServerParse(QSERVER *ptServer, QSCLIENT *ptClient)
 				{
 #line 1595
 					ptMsg = (QSMSG *)D2ALLOC2(sizeof(QSMSG));
-#line 1595
 				}
 				LeaveCriticalSection(&ptServer->tLock);
 			}
@@ -1026,18 +941,13 @@ void __fastcall QServerParse(QSERVER *ptServer, QSCLIENT *ptClient)
 			{
 #line 1604
 				ptMsg = (QSMSG *)D2ALLOC2(sizeof(QSMSG));
-#line 1604
 			}
 			nBytes = nPacketSize - nHeaderSize;
 			if (nBytes > 0)
 			{
-#line 1617
 				FOG_ENTER_CRITICAL_SECTION(&ptClient->tLock);
-#line 1609
 				memcpy(ptMsg->abData, ptClient->abMsgBuff + nHeaderSize, nBytes);
-#line 1620
 				FOG_LEAVE_CRITICAL_SECTION(&ptClient->tLock);
-#line 1611
 			}
 			else
 				*(BYTE *)&ptMsg->nClientId = 0;
@@ -1047,9 +957,7 @@ void __fastcall QServerParse(QSERVER *ptServer, QSCLIENT *ptClient)
 			ptMsg->nClientId = ptClient->clientID;
 #line 1656
 			D2ASSERT(nMsgType < ptServer->nNumMsgLists);
-#line 1639
 			FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 1657
 			if (!ptServer->pptMsgTails[nMsgType])
 				ptServer->pptMsgHeads[nMsgType] = ptMsg;
 			else
@@ -1057,17 +965,12 @@ void __fastcall QServerParse(QSERVER *ptServer, QSCLIENT *ptClient)
 			ptServer->pptMsgTails[nMsgType] = ptMsg;
 			LeaveCriticalSection(&ptServer->tLock);
 		}
-#line 1666
 		FOG_ENTER_CRITICAL_SECTION(&ptClient->tLock);
-#line 1665
 		ptClient->nMsgBuffSize -= nPacketSize;
 #line 1668
 		D2ASSERT(nPacketSize + ptClient->nMsgBuffSize <= READ_BUFFER_SIZE);
-#line 1668
 		memmove(ptClient->abMsgBuff, ptClient->abMsgBuff + nPacketSize, ptClient->nMsgBuffSize);
-#line 1671
 		FOG_LEAVE_CRITICAL_SECTION(&ptClient->tLock);
-#line 1670
 	}
 }
 
@@ -1095,9 +998,7 @@ void __stdcall QServerGetAddressString(QSERVER *ptServer, int nClientId, char *p
 	char *pszIP;
 
 	dwBucket = ptServer->dwClientHashMask & nClientId;
-#line 1730
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->ptClientLocks[dwBucket]);
-#line 1698
 	for (ptClient = ptServer->pptClients[dwBucket]; ptClient; ptClient = ptClient->ptNextClient)
 	{
 		if (ptClient->clientID == nClientId)
@@ -1119,9 +1020,7 @@ DWORD __stdcall QServerGetAddress(QSERVER *ptServer, int nClientId)
 	DWORD dwAddress;
 
 	dwBucket = ptServer->dwClientHashMask & nClientId;
-#line 1755
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->ptClientLocks[dwBucket]);
-#line 1720
 	for (ptClient = ptServer->pptClients[dwBucket]; ptClient; ptClient = ptClient->ptNextClient)
 	{
 		if (ptClient->clientID == nClientId)
@@ -1144,9 +1043,7 @@ DWORD __stdcall QServerGetPeerAddress(QSERVER *ptServer, int nClientId)
 	int nLength;
 
 	dwBucket = ptServer->dwClientHashMask & nClientId;
-#line 1778
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->ptClientLocks[dwBucket]);
-#line 1744
 	for (ptClient = ptServer->pptClients[dwBucket]; ptClient; ptClient = ptClient->ptNextClient)
 	{
 		if (ptClient->clientID == nClientId)
@@ -1169,9 +1066,7 @@ SOCKET __stdcall QServerGetSocket(QSERVER *ptServer, int nClientId)
 	SOCKET hSocket;
 
 	dwBucket = ptServer->dwClientHashMask & nClientId;
-#line 1809
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->ptClientLocks[dwBucket]);
-#line 1768
 	for (ptClient = ptServer->pptClients[dwBucket]; ptClient; ptClient = ptClient->ptNextClient)
 	{
 		if (ptClient->clientID == nClientId)
@@ -1185,25 +1080,18 @@ SOCKET __stdcall QServerGetSocket(QSERVER *ptServer, int nClientId)
 	return 0;
 }
 
-static __inline BOOL QServerBlocksAddresses(QSERVER *ptServer)
-{
-	if (!ptServer->fBlockAddresses)
-		return FALSE;
-	return TRUE;
-}
-
-void __stdcall QSHackList(QSERVER *ptServer, int nClientId, const char *pszFile, int nLine)
+void __stdcall QSHackList(HANDLE hServer, int nClientId, const char *pszFile, int nLine)
 {
 	QSCLIENT *ptClient;
 	struct in_addr tAddress;
 	DWORD dwBucket;
+	QSERVER *ptServer;
 
-	if (!QServerBlocksAddresses(ptServer))
+	ptServer = (QSERVER *)hServer;
+	if (!ptServer->fBlockAddresses)
 		return;
 	dwBucket = ptServer->dwClientHashMask & nClientId;
-#line 1839
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->ptClientLocks[dwBucket]);
-#line 1805
 	for (ptClient = ptServer->pptClients[dwBucket]; ptClient; ptClient = ptClient->ptNextClient)
 	{
 		if (ptClient->clientID == nClientId)
@@ -1221,30 +1109,26 @@ void __stdcall QSHackList(QSERVER *ptServer, int nClientId, const char *pszFile,
 	QServerBlockAddress(ptServer, tAddress, pszFile, nLine);
 }
 
-void __stdcall QSHackListIP(QSERVER *ptServer, struct in_addr tAddress, const char *pszFile, int nLine)
+void __stdcall QSHackListIP(HANDLE hServer, struct in_addr tAddress, const char *pszFile, int nLine)
 {
 	QSCLIENT *ptClient;
 	DWORD dwBucket;
-	DWORD dwAddress;
-	int nClientId;
+	QSERVER *ptServer;
 
-	if (!QServerBlocksAddresses(ptServer))
+	ptServer = (QSERVER *)hServer;
+	if (!ptServer->fBlockAddresses)
 		return;
-	dwAddress = tAddress.s_addr;
-	dwBucket = ptServer->dwClientHashMask & dwAddress;
-#line 1883
+	dwBucket = ptServer->dwClientHashMask & tAddress.s_addr;
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tAddressClientLock);
-#line 1836
 	for (ptClient = ptServer->pptAddressClients[dwBucket]; ptClient; ptClient = ptClient->ptNextAddress)
 	{
-		if (ptClient->dwAddress == dwAddress)
+		if (ptClient->dwAddress == tAddress.s_addr)
 			break;
 	}
 	LeaveCriticalSection(&ptServer->tAddressClientLock);
 	if (ptClient)
 	{
-		nClientId = ptClient->clientID;
-		QServerCloseClient(ptServer, nClientId, pszFile, nLine);
+		QServerCloseClient(ptServer, ptClient->clientID, pszFile, nLine);
 	}
 	else
 		QServerTrace("HACK", "[HACKLIST]  Client %s is already closed", inet_ntoa(tAddress));
@@ -1267,12 +1151,12 @@ void __stdcall QSHackListSize(QSERVER *ptServer, const char *pszFile, int nLine)
 	QServerTrace("HACK", "[HACKLIST]  Size:%s  QSHackListSize() from FILE:%s  LINE:%d", ptServer->nNumBlocks, pszFile, nLine);
 }
 
-void __stdcall QServerClose(QSERVER *ptServer, int nClientId, const char *pszFile, int nLine)
+void __stdcall QServerClose(HANDLE hServer, int nClientId, const char *pszFile, int nLine)
 {
-	QSERVER *ptSrv;
+	QSERVER *ptServer;
 
-	ptSrv = ptServer;
-	QServerCloseClient(ptSrv, nClientId, pszFile, nLine);
+	ptServer = (QSERVER *)hServer;
+	QServerCloseClient(ptServer, nClientId, pszFile, nLine);
 }
 
 void __stdcall QSDisconnectIP(QSERVER *ptServer, struct in_addr tAddress, const char *pszFile, int nLine)
@@ -1280,25 +1164,19 @@ void __stdcall QSDisconnectIP(QSERVER *ptServer, struct in_addr tAddress, const 
 	QSCLIENT *ptClient;
 	DWORD dwBucket;
 	CRITICAL_SECTION *ptLock;
-	DWORD dwAddress;
-	int nClientId;
 
-	dwAddress = tAddress.s_addr;
 	ptLock = &ptServer->tAddressClientLock;
-	dwBucket = ptServer->dwClientHashMask & dwAddress;
-#line 1966
+	dwBucket = ptServer->dwClientHashMask & tAddress.s_addr;
 	FOG_ENTER_CRITICAL_SECTION(ptLock);
-#line 1896
 	for (ptClient = ptServer->pptAddressClients[dwBucket]; ptClient; ptClient = ptClient->ptNextAddress)
 	{
-		if (ptClient->dwAddress == dwAddress)
+		if (ptClient->dwAddress == tAddress.s_addr)
 			break;
 	}
 	LeaveCriticalSection(ptLock);
 	if (ptClient)
 	{
-		nClientId = ptClient->clientID;
-		QServerCloseClient(ptServer, nClientId, pszFile, nLine);
+		QServerCloseClient(ptServer, ptClient->clientID, pszFile, nLine);
 	}
 	else
 		QServerTrace("HACK", "[HACKLIST]  Client %s is already closed", inet_ntoa(tAddress));
@@ -1352,9 +1230,7 @@ static void __fastcall QServerKick(QSERVER *ptServer, int nClientId, const char 
 	if (ptServer->fBlockAddresses == FALSE)
 		return;
 	dwBucket = ptServer->dwClientHashMask & nClientId;
-#line 2183
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->ptClientLocks[dwBucket]);
-#line 1962
 	ptClient = ptServer->pptClients[dwBucket];
 	dwAddress = 0;
 	while (ptClient != NULL)
@@ -1374,15 +1250,13 @@ static void __fastcall QServerKick(QSERVER *ptServer, int nClientId, const char 
 		QServerBlockAddress(ptServer, *(struct in_addr *)&dwAddress, pszFile, nLine);
 }
 
-extern __inline void QServerFreeBlocks(QSERVER *ptServer)
+void QServerFreeBlocks(QSERVER *ptServer)
 {
 	QSBLOCK *ptBlock;
 	QSBLOCK *ptNext;
 	DWORD i;
 
-#line 2139
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tBlockLock);
-#line 1988
 	for (i = 0; i < ptServer->dwBlockLists; i++)
 	{
 		ptBlock = ptServer->pptBlocks[i];
@@ -1392,7 +1266,6 @@ extern __inline void QServerFreeBlocks(QSERVER *ptServer)
 			ptBlock = ptBlock->ptNext;
 #line 2148
 			D2FREE2(ptNext);
-#line 2150
 		}
 		ptServer->pptBlocks[i] = NULL;
 	}
@@ -1416,7 +1289,6 @@ static __inline void QServerAddAddress(QSERVER *ptServer, DWORD *pdwAddress)
 	}
 #line 2239
 	ptAddress = (QSADDRESS *)D2ALLOC2(sizeof(QSADDRESS));
-#line 2241
 	ptAddress->dwAddress = *pdwAddress;
 	ptAddress->nNumConnections = 1;
 	ptAddress->ptNext = ptServer->pptAddresses[dwBucket];
@@ -1445,7 +1317,6 @@ static BOOL __fastcall QServerReleaseAddress(QSERVER *ptServer, DWORD *pdwAddres
 					ptServer->pptAddresses[dwBucket] = ptAddress->ptNext;
 #line 2278
 				D2FREE2(ptAddress);
-#line 2280
 			}
 			return TRUE;
 		}
@@ -1459,9 +1330,7 @@ static __inline void QServerExpireRates(QSERVER *ptServer, DWORD dwNow)
 	QSRATE *ptRate;
 	QSRATE *ptPrev;
 
-#line 2336
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 2294
 	while (ptServer->ptRateHead && dwNow - ptServer->ptRateHead->dwWindowTick > 15000)
 	{
 		ptRate = ptServer->ptRateHead;
@@ -1499,9 +1368,7 @@ static __inline void QServerFreeRates(QSERVER *ptServer)
 	QSRATE *ptRate;
 	QSRATE *ptFree;
 
-#line 2384
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 2379
 	ptRate = ptServer->ptRateHead;
 	while (ptRate)
 	{
@@ -1509,7 +1376,6 @@ static __inline void QServerFreeRates(QSERVER *ptServer)
 		ptRate = ptRate->ptNext;
 #line 2390
 		D2FREE2(ptFree);
-#line 2390
 	}
 	ptServer->ptRateHead = NULL;
 	LeaveCriticalSection(&ptServer->tLock);
@@ -1537,9 +1403,7 @@ BOOL __stdcall QServerInject(QSERVER *ptServer, BYTE *pbData, int nBytes, int nC
 		return FALSE;
 	if (ptServer->ptFreeMsgs)
 	{
-#line 2472
 		FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 2418
 		ptMsg = ptServer->ptFreeMsgs;
 		if (ptMsg)
 			ptServer->ptFreeMsgs = ptMsg->ptNext;
@@ -1547,7 +1411,6 @@ BOOL __stdcall QServerInject(QSERVER *ptServer, BYTE *pbData, int nBytes, int nC
 		{
 #line 2478
 			ptMsg = (QSMSG *)D2ALLOC2(sizeof(QSMSG));
-#line 2478
 		}
 		LeaveCriticalSection(&ptServer->tLock);
 	}
@@ -1555,7 +1418,6 @@ BOOL __stdcall QServerInject(QSERVER *ptServer, BYTE *pbData, int nBytes, int nC
 	{
 #line 2487
 		ptMsg = (QSMSG *)D2ALLOC2(sizeof(QSMSG));
-#line 2487
 	}
 	memcpy(ptMsg->abData, pbData + nHeaderSize, nBytes - nHeaderSize);
 	ptMsg->nDataSize = nBytes - nHeaderSize;
@@ -1564,9 +1426,7 @@ BOOL __stdcall QServerInject(QSERVER *ptServer, BYTE *pbData, int nBytes, int nC
 	ptMsg->nClientId = nClientId;
 	if (nMsgType < ptServer->nNumMsgLists)
 	{
-#line 2506
 		FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 2496
 		if (!ptServer->pptMsgTails[nMsgType])
 			ptServer->pptMsgHeads[nMsgType] = ptMsg;
 		else
@@ -1592,9 +1452,7 @@ int __stdcall QServerGetNumMessages(QSERVER *ptServer)
 	nCount = 0;
 	if (!ptServer)
 		return 0;
-#line 2644
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 2522
 	for (i = 0; i < ptServer->nNumMsgLists; i++)
 	{
 		for (ptMsg = ptServer->pptMsgHeads[i]; ptMsg; ptMsg = ptMsg->ptNext)
@@ -1646,9 +1504,7 @@ void __fastcall QServerGetStats(QSERVER *ptServer, QSSTATS *ptStats, int nConnec
 {
 	int i;
 
-#line 3056
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tStatsLock);
-#line 2578
 	memcpy(ptStats, ptServer->atStats, nConnections * sizeof(QSSTATS));
 	LeaveCriticalSection(&ptServer->tStatsLock);
 	for (i = 0; i < nConnections; i++)

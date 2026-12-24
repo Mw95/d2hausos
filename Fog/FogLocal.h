@@ -27,7 +27,7 @@ void __fastcall FogEnterCriticalSection(CRITICAL_SECTION *ptLock, int nLine);
 void __fastcall FogLeaveCriticalSection(CRITICAL_SECTION *ptLock, int nLine);
 #define FOG_ENTER_CRITICAL_SECTION(ptLock) EnterCriticalSection(ptLock)
 #define FOG_LEAVE_CRITICAL_SECTION(ptLock) LeaveCriticalSection(ptLock)
-void __stdcall QServerClose(struct QSERVER *ptServer, SOCKET hSocket, const char *pszFile, int nLine);
+void __stdcall QServerClose(HANDLE hServer, SOCKET hSocket, const char *pszFile, int nLine);
 
 #define FogErrorManagerHalt(pszMessage, pszFile, nLine) \
 	ErrorManagerHalt((const char *)(pszMessage), (const char *)(pszFile), (int)(nLine))

@@ -1,20 +1,19 @@
 LIBRARY Fog
 EXPORTS
     FogOrdinal10021 @10021 NONAME
-    @FogOrdinal10150@0 @10150 NONAME
+    ?SafesockGetFileOption@@YIKXZ @10150 NONAME
     FogOrdinal10026 @10026 NONAME
     gdwBitMasks DATA
     FogOrdinal10020 @10020 NONAME
     @FogOrdinal10033@16 @10033 NONAME
     @FogOrdinal10034@16 @10034 NONAME
-    @FogOrdinal10181@28 @10181 NONAME
+    ?FogGammaBuildRamp@@YIXHPAXNHHH@Z @10181 NONAME
     FogOrdinal10022 @10022 NONAME
     ExcelIndexAddCode
     ExcelIndexCreate
     ExcelIndexFree
     ExcelIndexGetIndexFromCode
     FogStringLower
-    ; 1.05b Fog's four new named exports (names from the 1.05b Fog.dll export table): gdwBitMasks / gdwInvBitMasks hints 10 / 11 -> 14 / 15
     BitBufferByteAlign
     ExcelIndexAddStr
     ExcelIndexGetCodeFromIndex
