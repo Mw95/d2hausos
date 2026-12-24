@@ -264,8 +264,8 @@ BOOL __fastcall ToMCPSendDeleteCharacter(const char *pszName, WORD wToken)
 	gtMCP.wToken = wToken;
 	tMsg.bId = 10;
 	tMsg.wToken = wToken;
-	StormSStrCopy(tMsg.szText, pszName, D2MCP_TEXT_MAX);
-	return D2QSSocketSend(gtMCP.ptSocket, (BYTE *)&tMsg, StormSStrLen(tMsg.szText) + 4);
+	SStrCopy(tMsg.szText, pszName, D2MCP_TEXT_MAX);
+	return D2QSSocketSend(gtMCP.ptSocket, (BYTE *)&tMsg, SStrLen(tMsg.szText) + 4);
 }
 
 BOOL __fastcall ToMCPSendTwoTexts(const char *pszText1, const char *pszText2)

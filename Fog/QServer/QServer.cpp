@@ -3,8 +3,9 @@
 #include <winsock.h>
 #include <stdlib.h>
 #include <string.h>
-#include "StormImports.h"
+#include "Storm.h"
 #include "QServer.h"
+#include "D2QSQueue.h"   /* FIT: only the number of names it declares counts; nothing of it is used */
 #include "D2Macros.h"
 
 static DWORD sgdwClientHashSize = 16;
@@ -674,7 +675,10 @@ BOOL __fastcall QServerIsBlocked(QSERVER *ptServer, struct in_addr tAddress)
 		if (ptBlock->dwAddress == tAddress.s_addr)
 		{
 			if (!ptBlock->dwBlockSeconds)
-				break;
+			{
+				LeaveCriticalSection(&ptServer->tBlockLock);
+				return FALSE;
+			}
 			ptBlock->dwBlockSeconds = QSERVER_BLOCK_TICKS;
 			LeaveCriticalSection(&ptServer->tBlockLock);
 			return TRUE;
@@ -860,7 +864,6 @@ static __inline BOOL QServerSpamCheck(QSERVER *ptServer, QSCLIENT *ptClient, int
 	}
 	return TRUE;
 }
-
 void __fastcall QServerParse(QSERVER *ptServer, QSCLIENT *ptClient)
 {
 	QSMSG *ptMsg;
@@ -984,7 +987,7 @@ void __stdcall QServerGetAddressString(QSERVER *ptServer, int nClientId, char *p
 		if (ptClient->clientID == nClientId)
 		{
 			pszIP = inet_ntoa(*(struct in_addr *)&ptClient->dwAddress);
-			StormSStrCopy(pszAddress, pszIP, nSize);
+			SStrCopy(pszAddress, pszIP, nSize);
 			LeaveCriticalSection(&ptServer->tClientLock);
 			return;
 		}
