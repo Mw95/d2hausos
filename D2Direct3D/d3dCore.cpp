@@ -94,13 +94,13 @@ BOOL WINAPI D3DDetectBoards(void)
 	}
 	FogErrorManagerLog("Detecting boards which support Direct3D...");
 	{ char szKey[] = "Diablo II\\VideoConfig";
-	if (!StormSRegLoadString(szKey, "DeviceName", 0, gtVideoConfig.szDeviceName, sizeof(gtVideoConfig.szDeviceName)))
+	if (!SRegLoadString(szKey, "DeviceName", 0, gtVideoConfig.szDeviceName, sizeof(gtVideoConfig.szDeviceName)))
 		return FALSE;
 	if (!StormSRegLoadValue(szKey, "dwFlags", 0, &gtVideoConfig.dwFlags))
 		return FALSE;
 	if (!(gdwBitMasks[0] & gtVideoConfig.dwFlags)) {
 		dwSize = sizeof(gtVideoConfig.abGuid);
-		if (!StormSRegLoadData(szKey, "GUID", 0, gtVideoConfig.abGuid, sizeof(gtVideoConfig.abGuid), &dwSize) || dwSize != sizeof(gtVideoConfig.abGuid))
+		if (!SRegLoadData(szKey, "GUID", 0, gtVideoConfig.abGuid, sizeof(gtVideoConfig.abGuid), &dwSize) || dwSize != sizeof(gtVideoConfig.abGuid))
 			return FALSE;
 		return TRUE; } }
 	return TRUE;
@@ -505,7 +505,7 @@ static BOOL __fastcall D3DOpenWindow(HWND hWnd, int nResolution)
 		gtMemoryBudget.dwTexture32Bytes = (gatTextureCache[2].nMaxNumItems * gnTexelBytes) << 10;
 	}
 	D3DSpriteOpen();
-	D2CMPTileLibrarySetHardwareFree(D3DTileFreed);
+	TileLibrarySetHardwareFree(D3DTileFreed);
 	D3DBlocksOpen();
 	D3DEngineOpen();
 	FogErrorManagerLog("Opening Direct3D window succeeded.");

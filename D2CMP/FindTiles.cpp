@@ -1,7 +1,6 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Cmp\\SRC\\FindTiles.cpp"
 #include "D2Cmp.h"
 #include "D2Macros.h"
-#line 8
 
 #define FIND_TILE_HASH_SIZE	128
 

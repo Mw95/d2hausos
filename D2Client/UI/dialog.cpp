@@ -564,7 +564,6 @@ DIALOG *__fastcall UIDialogCreateWithBackground(int nX, int nY, PFNUIWIDGET pfnA
 	DIALOG *pDialog;
 	D2CEL *hCel;
 	WORD wKey;
-	int i;
 
 	UIRegisterAutoMapHandlers(FALSE);
 	UIInvSetMouseMoveActive(0);
@@ -601,8 +600,7 @@ DIALOG *__fastcall UIDialogCreateWithBackground(int nX, int nY, PFNUIWIDGET pfnA
 	pDialog->fHasBackground = TRUE;
 	sprintf(szPath, "%s\\ui\\menu\\%s", "DATA\\GLOBAL", sgapszDialog100fa318[nMenu]);
 	pDialog->hBackground = ArchiveLoadCel(szPath, 0);
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = pDialog->hBackground;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = 0;

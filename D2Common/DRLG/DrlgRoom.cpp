@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\DRLG\\DrlgRoom.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "Drlg.h"
 int *__fastcall DrlgLevelGetVis(DRLGLEVEL *ptLevel);
@@ -35,10 +36,10 @@ ROOM *__fastcall DrlgRoomNew(DRLGLEVEL *ptLevel, int nKind)
 	DWORD i;
 
 #line 31
-	ptRoom = (ROOM *)D2ALLOCPOOL(ptLevel->ptAct->pMemPool, sizeof(ROOM));
+	ptRoom = (ROOM *)D2ALLOCPOOL(ptLevel->ptDrlg->pMemPool, sizeof(ROOM));
 	for (i = 0; i < sizeof(ROOM) / sizeof(DWORD); i++)
 		((DWORD *)ptRoom)[i] = 0;
-	ptRoom->ptLevel = ptLevel;
+	ptRoom->ptDrlgLevel = ptLevel;
 	ptRoom->dwKind = nKind;
 	ptRoom->bRing = 4;
 	SeedSet(&ptRoom->tSeed, SeedNext(&ptLevel->tSeed));
@@ -91,14 +92,14 @@ void __fastcall DrlgRoomFree(ROOM *ptRoom)
 	DRLGLEVEL *ptLevel;
 	ROOM *ptPrev;
 
-	pPool = ptRoom->ptLevel->ptAct->pMemPool;
+	pPool = ptRoom->ptDrlgLevel->ptDrlg->pMemPool;
 	DrlgRoomFreeWarps(pPool, ptRoom);
-	if (ptRoom->pptNear)
+	if (ptRoom->pptVisibleRooms)
 	{
 #line 104
-		D2FREEPOOL(pPool, ptRoom->pptNear);
+		D2FREEPOOL(pPool, ptRoom->pptVisibleRooms);
 		ptRoom->nNumNear = 0;
-		ptRoom->pptNear = NULL;
+		ptRoom->pptVisibleRooms = NULL;
 	}
 	switch (ptRoom->dwKind)
 	{
@@ -125,7 +126,7 @@ void __fastcall DrlgRoomFree(ROOM *ptRoom)
 			DrlgRoomUnlink(pPool, ptRoom, ptLink->ptOtherRoom);
 	}
 	DrlgRoomFreeLinks(pPool, ptRoom->ptLinks);
-	ptLevel = ptRoom->ptLevel;
+	ptLevel = ptRoom->ptDrlgLevel;
 	ptPrev = ptLevel->ptRoomFirst;
 	if (ptPrev == ptRoom)
 	{
@@ -177,7 +178,7 @@ void __fastcall DrlgRoomAddLink(ROOM *ptRoom, ROOM *ptOther, int nDirection)
 			return;
 	}
 #line 211
-	ptLink = (PTDRLGROOMLINK)D2ALLOCPOOL(ptRoom->ptLevel->ptAct->pMemPool, sizeof(DRLGROOMLINK));
+	ptLink = (PTDRLGROOMLINK)D2ALLOCPOOL(ptRoom->ptDrlgLevel->ptDrlg->pMemPool, sizeof(DRLGROOMLINK));
 	for (i = 0; i < sizeof(DRLGROOMLINK) / sizeof(DWORD); i++)
 		((DWORD *)ptLink)[i] = 0;
 	ptLink->ptNext = ptRoom->ptLinks;
@@ -239,10 +240,10 @@ void __fastcall DrlgLevelLinkNew(DRLGLEVELLINK **pptList, DRLGLEVEL *ptLevel, in
 	DWORD i;
 
 #line 350
-	ptLink = (DRLGLEVELLINK *)D2ALLOCPOOL(ptLevel->ptAct->pMemPool, sizeof(DRLGLEVELLINK));
+	ptLink = (DRLGLEVELLINK *)D2ALLOCPOOL(ptLevel->ptDrlg->pMemPool, sizeof(DRLGLEVELLINK));
 	for (i = 0; i < sizeof(DRLGLEVELLINK) / sizeof(DWORD); i++)
 		((DWORD *)ptLink)[i] = 0;
-	ptLink->ptLevel = ptLevel;
+	ptLink->ptDrlgLevel = ptLevel;
 	ptLink->nDirection = nDirection;
 	ptLink->nPresetNeighbour = nArg;
 	ptLink->field_0c = 0;
@@ -452,12 +453,12 @@ DWORD __fastcall DrlgRoomGetExitFlags(ROOM *ptRoom)
 
 DWORD __fastcall DrlgRoomGetLevelId(ROOM *ptRoom)
 {
-	return ptRoom->ptLevel->nLevelId;
+	return ptRoom->ptDrlgLevel->eLevelId;
 }
 
 int __fastcall DrlgRoomGetVisLevel(ROOM *ptRoom, int nIndex)
 {
-	return ((PTLEVELSREC)D2CommonLvlTblsGetLevelDef(ptRoom->ptLevel->nLevelId))->Vis[nIndex];
+	return (LvlTblsGetLevelDef(ptRoom->ptDrlgLevel->eLevelId))->Vis[nIndex];
 }
 
 DWORD __fastcall DrlgRoomGetLevelIdChecked(ROOM *ptRoom)
@@ -466,7 +467,7 @@ DWORD __fastcall DrlgRoomGetLevelIdChecked(ROOM *ptRoom)
 	D2WARN(ptRoom);
 	if (ptRoom->dwFlags & 8388608)
 		return 0;
-	return ptRoom->ptLevel->nLevelId;
+	return ptRoom->ptDrlgLevel->eLevelId;
 }
 
 BOOL __fastcall DrlgRoomHasExitFlags(ROOM *ptRoom)
@@ -497,7 +498,7 @@ int __fastcall DrlgRoomGetNearGameRooms(ROOM *ptRoom, DUNGEONROOM **pptOut)
 	nCount = 0;
 	for (i = 0; i < ptRoom->nNumNear; i++)
 	{
-		ptGameRoom = ptRoom->pptNear[i]->ptGameRoom;
+		ptGameRoom = ptRoom->pptVisibleRooms[i]->ptGameRoom;
 		if (ptGameRoom)
 		{
 			pptOut[nCount] = ptGameRoom;
@@ -515,7 +516,7 @@ static void __fastcall sCollectNearRooms(void *pPool, ROOM *ptRoom)
 	ROOM *ptOther;
 	int i;
 
-	ptOther = ptRoom->ptLevel->ptRoomFirst;
+	ptOther = ptRoom->ptDrlgLevel->ptRoomFirst;
 	ptRoom->nNumNear = 0;
 	while (ptOther)
 	{
@@ -530,20 +531,20 @@ static void __fastcall sCollectNearRooms(void *pPool, ROOM *ptRoom)
 	}
 	sSortRooms(aptNear, ptRoom->nNumNear);
 #line 690
-	ptRoom->pptNear = (ROOM **)D2ALLOCPOOL(pPool, ptRoom->nNumNear * sizeof(ROOM *));
+	ptRoom->pptVisibleRooms = (ROOM **)D2ALLOCPOOL(pPool, ptRoom->nNumNear * sizeof(ROOM *));
 	for (i = 0; i < ptRoom->nNumNear; i++)
-		ptRoom->pptNear[i] = aptNear[i];
+		ptRoom->pptVisibleRooms[i] = aptNear[i];
 }
 
 static void __fastcall sFlagNearTown(ROOM *ptRoom)
 {
 	int i;
 
-	if (!DrlgLevelIsTown((int)ptRoom->ptLevel->nLevelId))
+	if (!DrlgLevelIsTown(ptRoom->ptDrlgLevel->eLevelId))
 	{
 		for (i = 0; i < ptRoom->nNumNear; i++)
 		{
-			if (DrlgLevelIsTown((int)ptRoom->pptNear[i]->ptLevel->nLevelId))
+			if (DrlgLevelIsTown(ptRoom->pptVisibleRooms[i]->ptDrlgLevel->eLevelId))
 			{
 				ptRoom->dwFlags |= 8388608;
 				return;
@@ -570,13 +571,13 @@ void __fastcall DrlgRoomBuildNear(void *pPool, ROOM *ptRoom1)
 	sFlagNearTown(ptRoom1);
 }
 
-#pragma auto_inline(off)
 static void __fastcall sSortRooms(ROOM **pptRooms, int nCount)
 {
 	int nPass;
 	int i;
 	ROOM *ptA;
 	ROOM *ptB;
+	ROOM *ptTemp;
 
 	for (nPass = nCount - 1; nPass > 0; nPass--)
 	{
@@ -586,13 +587,13 @@ static void __fastcall sSortRooms(ROOM **pptRooms, int nCount)
 			ptB = pptRooms[i + 1];
 			if (ptA->tCoords.nTileX >= ptB->tCoords.nSizeTileX + ptB->tCoords.nTileX || ptA->tCoords.nTileY >= ptB->tCoords.nSizeTileY + ptB->tCoords.nTileY)
 			{
-				pptRooms[i] = ptB;
-				pptRooms[i + 1] = ptA;
+				ptTemp = pptRooms[i];
+				pptRooms[i] = pptRooms[i + 1];
+				pptRooms[i + 1] = ptTemp;
 			}
 		}
 	}
 }
-#pragma auto_inline(on)
 
 static __inline void sAddNearRoom(void *pPool, ROOM *ptRoom, ROOM *ptOther)
 {
@@ -602,12 +603,12 @@ static __inline void sAddNearRoom(void *pPool, ROOM *ptRoom, ROOM *ptOther)
 #line 757
 	pptNear = (ROOM **)D2ALLOCPOOL(pPool, ptRoom->nNumNear * sizeof(ROOM *));
 	if (ptRoom->nNumNear - 1 > 0)
-		memcpy(pptNear, ptRoom->pptNear, (ptRoom->nNumNear - 1) * sizeof(ROOM *));
+		memcpy(pptNear, ptRoom->pptVisibleRooms, (ptRoom->nNumNear - 1) * sizeof(ROOM *));
 #line 760
-	D2FREEPOOL(pPool, ptRoom->pptNear);
-	ptRoom->pptNear = pptNear;
+	D2FREEPOOL(pPool, ptRoom->pptVisibleRooms);
+	ptRoom->pptVisibleRooms = pptNear;
 	pptNear[ptRoom->nNumNear - 1] = ptOther;
-	sSortRooms(ptRoom->pptNear, ptRoom->nNumNear);
+	sSortRooms(ptRoom->pptVisibleRooms, ptRoom->nNumNear);
 }
 
 static BOOL __fastcall sLinkLevelRooms(void *pPool, ROOM *ptRoom, BYTE bExit, ROOM *ptOther, BYTE bVis, int nWarp)
@@ -627,7 +628,7 @@ static BOOL __fastcall sLinkLevelRooms(void *pPool, ROOM *ptRoom, BYTE bExit, RO
 		{
 			sAddNearRoom(pPool, ptRoom, ptOther);
 #line 777
-			ptWarp = (PTDRLGROOMWARP)D2ALLOCPOOL(ptRoom->ptLevel->ptAct->pMemPool, sizeof(DRLGROOMWARP));
+			ptWarp = (PTDRLGROOMWARP)D2ALLOCPOOL(ptRoom->ptDrlgLevel->ptDrlg->pMemPool, sizeof(DRLGROOMWARP));
 			for (i = 0; i < sizeof(DRLGROOMWARP) / sizeof(DWORD); i++)
 				((DWORD *)ptWarp)[i] = 0;
 			ptWarp->bExit = bExit;
@@ -662,12 +663,12 @@ static void __fastcall sLinkExitRooms(void *pPool, ROOM *ptRoom1, BYTE bExit1)
 
 #line 825
 	D2WARN(ptRoom1 && bExit1 < LEVEL_VIS_MAX);
-	ptLevel1 = ptRoom1->ptLevel;
-	nLevelId = (int)ptLevel1->nLevelId;
-	pnVis1 = DrlgRoomGetVis(ptLevel1->ptAct, nLevelId);
+	ptLevel1 = ptRoom1->ptDrlgLevel;
+	nLevelId = ptLevel1->eLevelId;
+	pnVis1 = DrlgRoomGetVis(ptLevel1->ptDrlg, nLevelId);
 	nVisLevelId = pnVis1[bExit1];
-	ptVisLevel = DrlgGetLevel(ptLevel1->ptAct, (DWORD)nVisLevelId);
-	pnVis2 = DrlgRoomGetVis(ptLevel1->ptAct, nVisLevelId);
+	ptVisLevel = DrlgGetLevel(ptLevel1->ptDrlg, nVisLevelId);
+	pnVis2 = DrlgRoomGetVis(ptLevel1->ptDrlg, nVisLevelId);
 	nWarp = DrlgWarpGetWarp(ptLevel1, bExit1);
 	if (!ptVisLevel->ptRoomFirst)
 		DrlgGenerateLevel(ptVisLevel);
@@ -745,7 +746,7 @@ void __fastcall DrlgRoomGetLight(ROOM *ptRoom, BYTE *pbIntensity, BYTE *pbRed, B
 {
 	PTLEVELSREC ptRecord;
 
-	ptRecord = (PTLEVELSREC)D2CommonLvlTblsGetLevelDef(ptRoom->ptLevel->nLevelId);
+	ptRecord = LvlTblsGetLevelDef(ptRoom->ptDrlgLevel->eLevelId);
 	*pbIntensity = ptRecord->Intensity;
 	*pbRed = ptRecord->Red;
 	*pbGreen = ptRecord->Green;
@@ -754,7 +755,7 @@ void __fastcall DrlgRoomGetLight(ROOM *ptRoom, BYTE *pbIntensity, BYTE *pbRed, B
 
 int __fastcall DrlgRoomGetDrlgType(ROOM *ptRoom)
 {
-	return ((PTLEVELSREC)D2CommonLvlTblsGetLevelDef(ptRoom->ptLevel->nLevelId))->DrlgType;
+	return (LvlTblsGetLevelDef(ptRoom->ptDrlgLevel->eLevelId))->DrlgType;
 }
 
 int *__fastcall DrlgRoomGetVis(DRLGACTCTX *ptAct, int nLevelId)
@@ -768,10 +769,11 @@ int *__fastcall DrlgRoomGetVis(DRLGACTCTX *ptAct, int nLevelId)
 		if (nLevelId == ptVisInfo->eLevelId)
 			return ptVisInfo->anVis;
 	}
-	return ((PTLEVELSREC)D2CommonLvlTblsGetLevelDef(nLevelId))->Vis;
+	return (LvlTblsGetLevelDef(nLevelId))->Vis;
 }
 
 int *__fastcall DrlgLevelGetVis(DRLGLEVEL *ptLevel)
 {
-	return DrlgRoomGetVis(ptLevel->ptAct, (int)ptLevel->nLevelId);
+	return DrlgRoomGetVis(ptLevel->ptDrlg, ptLevel->eLevelId);
 }
+

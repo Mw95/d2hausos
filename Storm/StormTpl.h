@@ -39,7 +39,7 @@ inline void *__cdecl operator new(size_t nBytes)
 	return SMemAlloc(nBytes, "new", -1, 0);
 }
 
-#define STORM_ITERATE(T, tList, ptElement)     \
+#define STORM_ITERATE(T, tList, ptElement) \
 	for (T *ptElement = (tList).Head(), *ptIterateDelete = NULL; (INT_PTR)ptElement > 0; \
 		ptIterateDelete \
 			? (ptElement = (tList).DeleteElement(ptElement), \

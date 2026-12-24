@@ -388,14 +388,12 @@ void __fastcall CursorDraw(void)
 	D2CELCONTEXT tCelContext;
 	DWORD dwOut;
 	DWORD dwHeight;
-	int i;
 
 	if (!sgfCursorShown)
 		return;
 	if (sgptCursorItem && sgptCursorItem->eType == UNIT_ITEM && (int)sgdwCursorState < 6 && (int)sgdwCursorState < 8)
 	{
-		for (i = 0; i < (int)(sizeof tCelContext / sizeof(DWORD)); i++)
-			((DWORD *)&tCelContext)[i] = 0;
+		memset(&tCelContext, 0, sizeof(tCelContext));
 		if (!GFXUTILUnitGetCelContext(&tCelContext, sgptCursorItem, 0, 0, 0, &dwOut, 1, (DWORD)-1))
 			return;
 		if (!D2CMPSpriteCacheGetContextCel(&tCelContext, 0, 1))
@@ -414,14 +412,12 @@ void __fastcall CursorDrawAllPictures(void)
 
 	DWORD dwOut;
 	DWORD dwHeight;
-	int i;
 
 	if (!sgfCursorShown)
 		return;
 	if (sgptCursorItem && sgptCursorItem->eType == UNIT_ITEM)
 	{ D2CELCONTEXT tCelContext;
-		for (i = 0; i < (int)(sizeof tCelContext / sizeof(DWORD)); i++)
-			((DWORD *)&tCelContext)[i] = 0;
+		memset(&tCelContext, 0, sizeof(tCelContext));
 		if (!GFXUTILUnitGetCelContext(&tCelContext, sgptCursorItem, 0, 0, 0, &dwOut, 1, (DWORD)-1))
 			return;
 		if (!D2CMPSpriteCacheGetContextCel(&tCelContext, 0, 1))

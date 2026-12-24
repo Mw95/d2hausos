@@ -14,16 +14,16 @@ EXPORTS
     ?ServerReceiveSystemMessage_a5dl@@YGHPAEK@Z @10011 NONAME
     ?ServerNothing_65@@YGHKK@Z @10012 NONAME
     ?ClientGetLocalAddress_i23m@@YGXPAD@Z @10013 NONAME
-    ?ServerGetAddress_z@@YGKIPAD@Z @10014 NONAME
+    ?ServerGetAddress_aar@@YGXIPAD@Z @10014 NONAME
     ?ServerDisconnect_nj@@YGKK@Z @10015 NONAME
-    ?ServerClose_a@@YGKK@Z @10016 NONAME
-    ?D2NetGetRemoteConnection_yduz@@YAKXZ @10017 NONAME
+    ?ServerClose_ao9@@YGXK@Z @10016 NONAME
+    ?D2NetGetRemoteConnection_bm@@YGKXZ @10017 NONAME
     ?ServerSetBlockCallback_j7@@YGKK@Z @10018 NONAME
     ?ServerSetUnusedHook_w53c@@YGKK@Z @10019 NONAME
-    ?ServerSetValue_9t@@YGKIK@Z @10020 NONAME
+    ?ServerSetValue_c7@@YGXIK@Z @10020 NONAME
     ?ServerGetValue_md2@@YGKI@Z @10021 NONAME
     ?ServerService_bl@@YGKK@Z @10022 NONAME
     ?ServerSetBlocking_yr8@@YGKK@Z @10023 NONAME
     ?D2NetGetLastError_p0@@YGHXZ @10024 NONAME
-    ?ClientPollConnect_w@@YAHXZ @10025 NONAME
-    ?ServerSetMaxConnections_y@@YGKK@Z @10026 NONAME
+    ?ClientPollConnect_i518@@YGHXZ @10025 NONAME
+    ?ServerSetMaxConnections_b0dc@@YGXK@Z @10026 NONAME

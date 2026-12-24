@@ -1636,7 +1636,6 @@ const WORD * __fastcall UnitGetName(UNIT *ptUnit)
 		}
 		return NULL; }
 }
-#line 2274
 
 BOOL __fastcall UnitUpdateDrawColorCount(UNIT *ptUnit)
 {

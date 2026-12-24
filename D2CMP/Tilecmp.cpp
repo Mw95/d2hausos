@@ -1,7 +1,6 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Cmp\\SRC\\Tilecmp.cpp"
 #include "D2Cmp.h"
 #include "D2Macros.h"
-#line 12
 
 typedef struct D2TILELISTTILE D2TILELISTTILE;
 typedef struct D2TILELISTCOMP D2TILELISTCOMP;

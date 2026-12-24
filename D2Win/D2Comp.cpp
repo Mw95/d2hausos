@@ -1264,7 +1264,6 @@ BOOL __stdcall D2CompReset(D2COMPOSITEUNIT *ptUnit, DWORD eClass, DWORD eMode, c
 	}
 	return fResult;
 }
-#line 2047
 
 void __cdecl D2CompFreeAll(void)
 {

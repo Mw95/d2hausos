@@ -92,15 +92,13 @@ SpinnerImplementation::~SpinnerImplementation()
 void SpinnerImplementation::Draw(void)
 {
 	D2CELCONTEXT tCelContext;
-	int i;
 
 	if (dwDownHeld || dwUpHeld)
 	{
 		dwHeldFrames++;
 		pfnCallback();
 	}
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = hSpinner;
 	tCelContext.dwFrame = dwUpHeld * 2;
 	tCelContext.dwDirection = 0;

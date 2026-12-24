@@ -48,11 +48,11 @@ void __fastcall HelpDrawBackground(void)
 #define HELP_TEXT(dwString, nX, nY) \
 	D2WinFontDrawText(D2LangStrGetStringByIndex(dwString), nX, nY, 0, 0)
 
-#define HELP_LINE(nX, nY1, nY2) \
-	{ \
-		D2gfxScaleDrawLine(nX, nY1, nX, nY2, 255, 255); \
-		D2gfxScaleDrawLine((nX) + 1, nY1, (nX) + 1, nY2, 255, 255); \
-	}
+static inline void HelpDrawLine(int nX, int nY1, int nY2)
+{
+	D2gfxScaleDrawLine(nX, nY1, nX, nY2, 255, 255);
+	D2gfxScaleDrawLine(nX + 1, nY1, nX + 1, nY2, 255, 255);
+}
 
 static void __fastcall HelpDrawTexts(void);
 
@@ -67,8 +67,7 @@ void __fastcall HelpDrawScreen(void)
 		UIChangeState(21, 0);
 		sgfHelpMenuWasOpen = TRUE;
 	}
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = sghHelpBorder;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = 0;
@@ -87,14 +86,12 @@ void __fastcall HelpDrawScreen(void)
 	D2gfxScaleDrawCel(&tCelContext, 320, 432, -1, 5, 0);
 	tCelContext.dwFrame = 7;
 	D2gfxScaleDrawCel(&tCelContext, 576, 432, -1, 5, 0);
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = UILoadBuySellFile();
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = (sgfHelpClose != 0) + 10;
 	D2gfxScaleDrawCel(&tCelContext, 525, 56, -1, 5, 0);
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = sghHelpYellowBullet;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = 0;
@@ -104,29 +101,28 @@ void __fastcall HelpDrawScreen(void)
 		D2gfxScaleDrawCel(&tCelContext, 104, nY, -1, 5, 0);
 		nY += 20;
 	}
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = sghHelpWhiteBullet;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = 0;
 	D2gfxScaleDrawCel(&tCelContext, 51, 414, -1, 5, 0);
-	HELP_LINE(54, 365, 411);
+	HelpDrawLine(54, 365, 411);
 	D2gfxScaleDrawCel(&tCelContext, 127, 444, -1, 5, 0);
-	HELP_LINE(130, 325, 441);
+	HelpDrawLine(130, 325, 441);
 	D2gfxScaleDrawCel(&tCelContext, 178, 464, -1, 5, 0);
-	HELP_LINE(181, 405, 461);
+	HelpDrawLine(181, 405, 461);
 	D2gfxScaleDrawCel(&tCelContext, 227, 464, -1, 5, 0);
-	HELP_LINE(230, 365, 461);
+	HelpDrawLine(230, 365, 461);
 	D2gfxScaleDrawCel(&tCelContext, 284, 445, -1, 5, 0);
-	HELP_LINE(287, 405, 442);
+	HelpDrawLine(287, 405, 442);
 	D2gfxScaleDrawCel(&tCelContext, 350, 415, -1, 5, 0);
-	HELP_LINE(353, 325, 411);
+	HelpDrawLine(353, 325, 411);
 	D2gfxScaleDrawCel(&tCelContext, 445, 450, -1, 5, 0);
-	HELP_LINE(448, 405, 446);
+	HelpDrawLine(448, 405, 446);
 	D2gfxScaleDrawCel(&tCelContext, 503, 445, -1, 5, 0);
-	HELP_LINE(506, 325, 441);
+	HelpDrawLine(506, 325, 441);
 	D2gfxScaleDrawCel(&tCelContext, 582, 415, -1, 5, 0);
-	HELP_LINE(585, 365, 411);
+	HelpDrawLine(585, 365, 411);
 	HelpDrawTexts();
 }
 
@@ -257,8 +253,7 @@ void __fastcall HelpDrawHint(void)
 		UIChangeState(34, 1);
 		return;
 	}
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	Unicode wszText[200];
 	Unicode wszKey[30];
 	Unicode::strcpy(wszText, (const WORD *)D2LangStrGetStringByIndex(4177));
@@ -331,7 +326,3 @@ void __stdcall HelpHintOnLButtonUp(_PARAMS *ptMsg)
 	StormSMsgBreakHandlerChain(ptMsg);
 }
 
-static void __fastcall sDeadReferences(void)
-{
-	HelpDrawTexts();
-}

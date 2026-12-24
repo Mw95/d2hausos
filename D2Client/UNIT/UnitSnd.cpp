@@ -1604,7 +1604,6 @@ void __fastcall UnitSndGetHitSounds(UNIT *ptUnit, DWORD dwHitClass, BOOL fHit, D
 		}
 	}
 }
-#line 4128
 
 DWORD __fastcall UnitSndGetHitClassGroup(UNIT *ptUnit, DWORD dwHitClass)
 {

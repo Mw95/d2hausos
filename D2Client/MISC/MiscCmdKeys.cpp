@@ -355,8 +355,7 @@ void __fastcall CmdDrawScreen(void)
 		dwColour = CmdKeyColour(nRow, 0);
 		D2WinFontDrawText(UICmdTblFormatKeyName(sgatCmdRows[nRow].dwCommand, 0), 420, nY, dwColour, 0);
 	}
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.dwFrame = 13;
 	tCelContext.hCelFile = sghCmdSlider;
 	for (nY = 69; nY < 321; nY += 12)

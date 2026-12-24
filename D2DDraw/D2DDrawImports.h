@@ -3,25 +3,27 @@
 
 #include <windows.h>
 
-extern "C" DWORD __stdcall StormOrdinal268(DWORD, DWORD, DWORD, DWORD);
-extern "C" DWORD __stdcall StormOrdinal421(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
-extern "C" DWORD __stdcall StormOrdinal422(DWORD, DWORD, DWORD, DWORD, DWORD);
-extern "C" DWORD __fastcall FogOrdinal10150(void);
-extern "C" DWORD __fastcall D2soundOrdinal10027(DWORD);
+struct D2TILE;
+
+BOOL __stdcall SFileOpenFileEx(HANDLE hArchive, const char *pszName, DWORD dwFlags, HANDLE *phFile);
+BOOL __stdcall SRegLoadData(const char *pszKey, const char *pszValue, DWORD dwFlags, void *pData, DWORD dwBufferSize, DWORD *pdwDataSize);
+BOOL __stdcall SRegLoadString(const char *pszKey, const char *pszValue, DWORD dwFlags, char *pszBuffer, DWORD dwBufferChars);
+DWORD __fastcall SafesockGetFileOption(void);
+void __fastcall D2SoundSmpSetMasterVolume(int nVolume);
+BYTE WINAPI PaletteFindNearest(const BYTE *pbPalette, DWORD dwEntries, int nColor0, int nColor1, int nColor2);
+void WINAPI CelContextDraw(D2CELCONTEXT *pCelContext, int nX, int nY, int nClipLeft, int nClipRight, BYTE *pDestSurface, int nSurfaceHeight, DWORD dwStride, const BYTE *pbColorMap, const BYTE *pbBlend, const BYTE *pbPreMap);
+void WINAPI CelContextDrawRows(D2CELCONTEXT *pCelContext, int nX, int nY, int nClipLeft, int nClipRight, BYTE *pDestSurface, int nSurfaceHeight, DWORD dwStride, const BYTE *pbColorMap, const BYTE *pbBlend, int nFromBottom, int nRows, const BYTE *pbPreMap);
+void WINAPI CelContextDrawShadow(D2CELCONTEXT *pCelContext, int nX, int nY, int nClipLeft, int nClipRight, BYTE *pDestSurface, int nSurfaceHeight, DWORD dwStride, const BYTE *pbTable, DWORD dwColor);
+DWORD WINAPI CelGetWidth(D2CEL *pCel);
+DWORD WINAPI CelGetHeight(D2CEL *pCel);
+int WINAPI CelGetOffsetX(D2CEL *pCel);
+int WINAPI CelGetOffsetY(D2CEL *pCel);
+void WINAPI FastCmpWarp(BYTE *pbSurface, int nPitch);
+BOOL WINAPI SpriteCacheGetContextCel(D2CELCONTEXT *ptCelContext, BOOL fPoll, BOOL fAsyncAhead);
+BOOL WINAPI TileCacheLoadTile(D2TILE *ptTile, DWORD dwUnused);
 
 extern "C"
 {
-	DWORD __stdcall D2CMPOrdinal10004(DWORD, DWORD, DWORD, DWORD, DWORD);
-	DWORD __stdcall D2CMPOrdinal10033(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
-	DWORD __stdcall D2CMPOrdinal10034(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
-	DWORD __stdcall D2CMPOrdinal10035(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, BYTE);
-	DWORD __stdcall D2CMPOrdinal10037(DWORD);
-	DWORD __stdcall D2CMPOrdinal10038(DWORD);
-	DWORD __stdcall D2CMPOrdinal10039(DWORD);
-	DWORD __stdcall D2CMPOrdinal10040(DWORD);
-	DWORD __stdcall D2CMPOrdinal10048(DWORD, DWORD);
-	DWORD __stdcall D2CMPOrdinal10055(DWORD, DWORD, DWORD);
-	DWORD __stdcall D2CMPOrdinal10091(DWORD, DWORD);
 	__declspec(dllimport) DWORD __stdcall SmackClose(DWORD);
 	__declspec(dllimport) DWORD __stdcall SmackDoFrame(DWORD);
 	__declspec(dllimport) DWORD __stdcall SmackNextFrame(DWORD);
@@ -29,39 +31,6 @@ extern "C"
 	__declspec(dllimport) DWORD __stdcall SmackToBuffer(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
 	__declspec(dllimport) DWORD __stdcall SmackWait(DWORD);
 }
-
-#define D2CMPPaletteFindNearest(pbPalette, dwEntries, nColor0, nColor1, nColor2)                  \
-	D2CMPOrdinal10004((DWORD)(pbPalette), (DWORD)(dwEntries), (DWORD)(nColor0), (DWORD)(nColor1), \
-		(DWORD)(nColor2))
-#define D2CMPCelContextDraw(pCelContext, nX, nY, nClipLeft, nClipRight, pDestSurface, nSurfaceHeight, \
-	dwStride, pbColorMap, pbBlend, pbPreMap)                                                          \
-	D2CMPOrdinal10033((DWORD)(pCelContext), (DWORD)(nX), (DWORD)(nY), (DWORD)(nClipLeft),             \
-		(DWORD)(nClipRight), (DWORD)(pDestSurface), (DWORD)(nSurfaceHeight), (DWORD)(dwStride),       \
-		(DWORD)(pbColorMap), (DWORD)(pbBlend), (DWORD)(pbPreMap))
-#define D2CMPCelContextDrawRows(pCelContext, nX, nY, nClipLeft, nClipRight, pDestSurface, nSurfaceHeight, \
-	dwStride, pbColorMap, pbBlend, nFromBottom, nRows, pbPreMap)                                          \
-	D2CMPOrdinal10034((DWORD)(pCelContext), (DWORD)(nX), (DWORD)(nY), (DWORD)(nClipLeft),                 \
-		(DWORD)(nClipRight), (DWORD)(pDestSurface), (DWORD)(nSurfaceHeight), (DWORD)(dwStride),           \
-		(DWORD)(pbColorMap), (DWORD)(pbBlend), (DWORD)(nFromBottom), (DWORD)(nRows), (DWORD)(pbPreMap))
-#define D2CMPCelContextDrawShadow(pCelContext, nX, nY, nClipLeft, nClipRight, pDestSurface, nSurfaceHeight, \
-	dwStride, pbTable, dwColor)                                                                             \
-	D2CMPOrdinal10035((DWORD)(pCelContext), (DWORD)(nX), (DWORD)(nY), (DWORD)(nClipLeft),                   \
-		(DWORD)(nClipRight), (DWORD)(pDestSurface), (DWORD)(nSurfaceHeight), (DWORD)(dwStride),             \
-		(DWORD)(pbTable), (DWORD)(dwColor))
-#define D2CMPCelGetWidth(pCel) \
-	D2CMPOrdinal10037((DWORD)(pCel))
-#define D2CMPCelGetHeight(pCel) \
-	D2CMPOrdinal10038((DWORD)(pCel))
-#define D2CMPCelGetOffsetX(pCel) \
-	((int)D2CMPOrdinal10039((DWORD)(pCel)))
-#define D2CMPCelGetOffsetY(pCel) \
-	((int)D2CMPOrdinal10040((DWORD)(pCel)))
-#define D2CMPFastCmpWarp(pbSurface, nPitch) \
-	D2CMPOrdinal10048((DWORD)(pbSurface), (DWORD)(nPitch))
-#define D2CMPSpriteCacheGetContextCel(ptCelContext, fPoll, fAsyncAhead) \
-	((BOOL)D2CMPOrdinal10055((DWORD)(ptCelContext), (DWORD)(fPoll), (DWORD)(fAsyncAhead)))
-#define D2CMPTileCacheLoadTile(ptTile, dwUnused) \
-	((BOOL)D2CMPOrdinal10091((DWORD)(ptTile), (DWORD)(dwUnused)))
 
 extern "C"
 {
@@ -75,23 +44,6 @@ extern "C"
 	__declspec(dllimport) DWORD __stdcall BinkSetSoundSystem(DWORD, DWORD);
 	__declspec(dllimport) DWORD __stdcall BinkWait(DWORD);
 }
-
-#define StormSFileOpenFileEx(hArchive, pszName, dwFlags, phFile) \
-	((BOOL)StormOrdinal268((DWORD)(hArchive), (DWORD)(pszName), (DWORD)(dwFlags), (DWORD)(phFile)))
-
-#define StormSRegLoadData(pszKey, pszValue, dwFlags, pData, dwBufferSize, pdwDataSize)           \
-	((BOOL)StormOrdinal421((DWORD)(pszKey), (DWORD)(pszValue), (DWORD)(dwFlags), (DWORD)(pData), \
-		(DWORD)(dwBufferSize), (DWORD)(pdwDataSize)))
-
-#define StormSRegLoadString(pszKey, pszValue, dwFlags, pszBuffer, dwBufferChars)                     \
-	((BOOL)StormOrdinal422((DWORD)(pszKey), (DWORD)(pszValue), (DWORD)(dwFlags), (DWORD)(pszBuffer), \
-		(DWORD)(dwBufferChars)))
-
-#define FogSafesockGetFileOption() \
-	FogOrdinal10150()
-
-#define D2SoundSmpSetMasterVolume(nVolume) \
-	D2soundOrdinal10027((DWORD)(nVolume))
 
 struct ERRORMANAGERSYSINFO
 {

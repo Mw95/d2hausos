@@ -139,7 +139,7 @@ char * __fastcall ErrorManagerEscapeString(char *destbuf, const char *src, int d
 	D2ASSERT(destbuf != NULL);
 	if (!src)
 	{
-		StormSStrPrintf(destbuf, destsize, "<NULL>");
+		SStrPrintf(destbuf, destsize, "<NULL>");
 		return destbuf;
 	}
 	bytesleft = destsize - 1;
@@ -466,7 +466,7 @@ static void __cdecl ErrorManagerShutdown(void)
 	AsyncDataTimeShutdown();
 }
 
-static LONG WINAPI ErrorManagerExceptionFilter(EXCEPTION_POINTERS *ptException)
+LONG WINAPI ErrorManagerExceptionFilter(EXCEPTION_POINTERS *ptException)
 {
 	char szName[256];
 	char szTitle[256];
@@ -722,7 +722,7 @@ static void __fastcall ErrorManagerHexDump(const BYTE *pbData, int nBytes)
 		for (i = 0; i < nLine; i++)
 		{
 			c = (char)pbData[i];
-			if (!isprint(c) || StormSStrChr(sgszHexDumpDots, (BYTE)c))
+			if (!isprint(c) || SStrChr(sgszHexDumpDots, (BYTE)c))
 				c = '.';
 			fprintf(pFile, "%c", c);
 		}
@@ -768,7 +768,7 @@ DWORD WINAPI ErrorManagerWatchdog(void *pParam)
 	return 0;
 }
 
-static BOOL __fastcall ErrorManagerStartWatchdog(void)
+BOOL __fastcall ErrorManagerStartWatchdog(void)
 {
 	DWORD dwThreadId;
 

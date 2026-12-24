@@ -58,9 +58,9 @@ BOOL __stdcall D2QSSocketSend(D2QSSOCKET *pSocket, const BYTE *pbData, WORD wByt
 	if (!pbData)
 		wBytes = 0;
 	nTotal = wBytes + sizeof(tMsg.wBytes);
-	StormSMemCopy(abBuffer, &tMsg.wBytes, sizeof(tMsg.wBytes));
+	SMemCopy(abBuffer, &tMsg.wBytes, sizeof(tMsg.wBytes));
 	if (pbData && nTotal < MAXBUFFERSIZE)
-		StormSMemCopy(abBuffer + sizeof(tMsg.wBytes), pbData, wBytes);
+		SMemCopy(abBuffer + sizeof(tMsg.wBytes), pbData, wBytes);
 	SafesockSend(pSocket->ptConnection, (const char *)abBuffer, nTotal);
 	return TRUE;
 }

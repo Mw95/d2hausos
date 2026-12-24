@@ -292,16 +292,11 @@ void __fastcall DLightMapInit(void)
 		sganReciprocals[i] = 65536 / i;
 }
 
-static inline void DLightMapStep(LIGHT *ptLight);
-static inline void DLightMapStatic(LIGHT *ptLight);
 
-void __fastcall DLightMapUpdate(void)
+static inline void DLightMapSetWindow(void)
 {
 	UNIT *ptPlayer;
-	UNIT *hSrcUnit;
 	DWORD hRoom;
-	LIGHT *ptLight;
-	LIGHT *ptNext;
 	int nX, nY;
 
 	ptPlayer = UnitGetPlayer();
@@ -320,30 +315,74 @@ void __fastcall DLightMapUpdate(void)
 				if (D2CommonCollisnTestPoint(hRoom, sgnLightMapX + nX, sgnLightMapY + nY, 34))
 					sgaatLightMap[nY][nX].dwBlocked = 1;
 	}
+}
+
+static inline void DLightMapUpdateLight(LIGHT *ptLight)
+{
+	UNIT *hSrcUnit;
+	int nX, nY;
+	int nSize;
+
+	if (!ptLight->dwEnded && (hSrcUnit = DLightMapUnit(ptLight)) != NULL)
+	{
+		nX = (int)D2CommonUnitGetXFixed(hSrcUnit);
+		nY = (int)D2CommonUnitGetYFixed(hSrcUnit);
+		ptLight->nX = (nX >> 13) + 4;
+		ptLight->nY = (nY >> 13) + 4;
+	}
+	if (ptLight->nTargetRadius != ptLight->nRadius)
+	{
+		if (ptLight->nType == LIGHT_TYPE_STATIC)
+		{
+			ptLight->fStaticValid = FALSE;
+			if (ptLight->pnStaticMap)
+			{
+#line 1070
+				D2FREE2(ptLight->pnStaticMap);
+			}
+			ptLight->pnStaticMap = NULL;
+		}
+		if (ptLight->nTargetRadius > ptLight->nRadius)
+			ptLight->nRadius += 8;
+		else
+			ptLight->nRadius -= 8;
+	}
+	if (ptLight->nRadius >= 256)
+		ptLight->nRadius = 248;
+	if (ptLight->dwEnded && ptLight->nRadius <= 0)
+		DLightMapDestroyLight(ptLight);
+	else if (ptLight->nType == 0)
+		DLightMapSpreadShadowed(ptLight);
+	else if (ptLight->nType == LIGHT_TYPE_STATIC)
+	{
+		if (!ptLight->fStaticValid)
+		{
+			if (!ptLight->pnStaticMap)
+			{
+				nSize = ((ptLight->nRadius >> 2) & ~1) + 1;
+#line 1095
+				ptLight->pnStaticMap = (int *)D2ALLOC2(nSize * nSize * sizeof(int));
+			}
+			DLightMapFillStaticMap(ptLight);
+		}
+		DLightMapSpreadStatic(ptLight);
+	}
+	else
+		DLightMapSpreadOpen(ptLight);
+}
+
+void __fastcall DLightMapUpdate(void)
+{
+	LIGHT *ptLight;
+	LIGHT *ptNext;
+
+	DLightMapSetWindow();
 	sgdw1012c1c0 = 0;
 	for (ptLight = sgptLights; ptLight; ptLight = ptNext)
 	{
 		sgdw1012c1c0++;
 		ptNext = ptLight->ptNext;
-		if (!ptLight->dwEnded && (hSrcUnit = DLightMapUnit(ptLight)) != NULL)
-		{
-			nX = (int)D2CommonUnitGetXFixed(hSrcUnit);
-			nY = (int)D2CommonUnitGetYFixed(hSrcUnit);
-			ptLight->nX = (nX >> 13) + 4;
-			ptLight->nY = (nY >> 13) + 4;
-		}
-		if (ptLight->nTargetRadius != ptLight->nRadius)
-			DLightMapStep(ptLight);
-		if (ptLight->nRadius >= 256)
-			ptLight->nRadius = 248;
-		if (ptLight->dwEnded && ptLight->nRadius <= 0)
-			DLightMapDestroyLight(ptLight);
-		else if (ptLight->nType == 0)
-			DLightMapSpreadShadowed(ptLight);
-		else if (ptLight->nType == LIGHT_TYPE_STATIC)
-			DLightMapStatic(ptLight);
-		else
-			DLightMapSpreadOpen(ptLight);
+		DLightMapUpdateLight(ptLight);
 	}
 }
 
@@ -777,37 +816,7 @@ static void __fastcall DLightMapSpreadStatic(LIGHT *ptLight)
 	sgdwNumTimedCalls++;
 }
 
-static inline void DLightMapStep(LIGHT *ptLight)
-{
-	if (ptLight->nType == LIGHT_TYPE_STATIC)
-	{
-		ptLight->fStaticValid = FALSE;
-		if (ptLight->pnStaticMap)
-		{
-#line 1070
-			D2FREE2(ptLight->pnStaticMap);
-		}
-		ptLight->pnStaticMap = NULL;
-	}
-	if (ptLight->nTargetRadius > ptLight->nRadius)
-		ptLight->nRadius += 8;
-	else
-		ptLight->nRadius -= 8;
-}
 
-static inline void DLightMapStatic(LIGHT *ptLight)
-{
-	if (!ptLight->fStaticValid)
-	{
-		if (!ptLight->pnStaticMap)
-		{
-#line 1095
-			ptLight->pnStaticMap = (int *)D2ALLOC2((((ptLight->nRadius >> 2) & ~1) + 1) * (((ptLight->nRadius >> 2) & ~1) + 1) * 4);
-		}
-		DLightMapFillStaticMap(ptLight);
-	}
-	DLightMapSpreadStatic(ptLight);
-}
 
 void __fastcall DLightMapFreeLights(void)
 {
@@ -914,10 +923,3 @@ void __fastcall DLightMapWriteTimingFile(void)
 	fclose(pFile);
 }
 
-static void __fastcall sDeadReferences(void)
-{
-	DLightMapSpreadOpen(0);
-	DLightMapSpreadShadowed(0);
-	DLightMapFillStaticMap(0);
-	DLightMapSpreadStatic(0);
-}

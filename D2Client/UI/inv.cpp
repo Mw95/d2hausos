@@ -491,7 +491,7 @@ void __stdcall UIInvTrophyCaseOnLButtonUp(_PARAMS *ptMsg);
 
 void __fastcall UIInvCutTextAfterTag(WORD *pwszText, const WORD *pwszTag)
 {
-	WORD wszOpen[4];
+	WORD wszOpen[3];
 	const WORD *pwszFrom;
 	int nLength;
 

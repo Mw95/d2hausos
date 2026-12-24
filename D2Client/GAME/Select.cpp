@@ -65,13 +65,15 @@ UNIT * __fastcall SelectFindSelectedUnit(void)
 {
 	UNIT *ptUnit;
 
-	if (!sgfSelected)
+	if (sgfSelected)
+	{
+		ptUnit = UnitGetFromId(sgdwSelectId, sgdwSelectType);
+		if (ptUnit && UnitTestSelect(ptUnit, 0, 0, FALSE))
+			return ptUnit;
+		sgfSelectHeld = FALSE;
+		sgfSelected = FALSE;
 		return NULL;
-	ptUnit = UnitGetFromId(sgdwSelectId, sgdwSelectType);
-	if (ptUnit && UnitTestSelect(ptUnit, 0, 0, FALSE))
-		return ptUnit;
-	sgfSelectHeld = FALSE;
-	sgfSelected = FALSE;
+	}
 	return NULL;
 }
 
@@ -493,8 +495,7 @@ UNIT * __fastcall SelectFindSkillTarget(DWORD hSkill, UNIT *ptSelected, DWORD *p
 			dwFlags = 32;
 			pfnFind = (void *)SelectOnSearchItem;
 		}
-		for (i = 0; i < (int)(sizeof(tQuery) / sizeof(DWORD)); i++)
-			((DWORD *)&tQuery)[i] = 0;
+		memset(&tQuery, 0, sizeof(tQuery));
 		tQuery.dwFlags = dwFlags;
 		tQuery.hExcluded = UnitGetControlUnit();
 		tQuery.nDistance = 9;

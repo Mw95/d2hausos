@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\DRLG\\DrlgRing.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "Drlg.h"
 #include "FogImports.h"
@@ -28,7 +29,7 @@ static __inline void sRoomLink(ROOM *ptRoom, BYTE bRing)
 {
 	ROOM *ptHead;
 
-	ptHead = &ptRoom->ptLevel->ptAct->atRings[bRing];
+	ptHead = &ptRoom->ptDrlgLevel->ptDrlg->atRings[bRing];
 	ptRoom->ptRingNext = ptHead;
 	ptRoom->ptRingPrev = ptHead->ptRingPrev;
 	ptHead->ptRingPrev->ptRingNext = ptRoom;
@@ -52,7 +53,7 @@ static __inline void sRoomBuildGameRoom(void *pPool, ROOM *ptRoom)
 {
 	DRLGACTCTX *ptAct;
 
-	ptAct = ptRoom->ptLevel->ptAct;
+	ptAct = ptRoom->ptDrlgLevel->ptDrlg;
 	if (!ptRoom->nNumNear)
 		DrlgRoomBuildNear(pPool, ptRoom);
 	RoomTileBuildA(ptRoom);
@@ -77,7 +78,7 @@ static void __fastcall sRoomEnterBuildGameRoom(ROOM *ptRoom)
 
 	if (!(ptRoom->dwFlags & 1048576) && !ptRoom->ptGameRoom)
 	{
-		ptAct = ptRoom->ptLevel->ptAct;
+		ptAct = ptRoom->ptDrlgLevel->ptDrlg;
 		sRoomBuildGameRoom(ptAct->pMemPool, ptRoom);
 		ptAct->bTicksToUpdate = (BYTE)(((~(BYTE)ptAct->dwFlags & 1) << 1) | 5);
 	}
@@ -132,7 +133,7 @@ static void __fastcall sRoomLeaveUnloadIfFree(ROOM *ptRoom)
 	if (!sRoomIsFree(ptRoom, 4))
 		return;
 	sRoomUnlink(ptRoom);
-	if ((BYTE)ptRoom->ptLevel->ptAct->dwFlags & 1)
+	if ((BYTE)ptRoom->ptDrlgLevel->ptDrlg->dwFlags & 1)
 		RoomTileUnload(ptRoom, FALSE);
 }
 
@@ -151,12 +152,12 @@ void __fastcall DrlgRoomEnterClient(DRLGACTCTX *ptAct, DWORD nLevelId, int nX, i
 	ROOM *ptRoom;
 
 	ptLevel = DrlgGetLevel(ptAct, nLevelId);
-	if (ptHint && ptHint->ptLevel->nLevelId != nLevelId)
+	if (ptHint && ptHint->ptDrlgLevel->eLevelId != nLevelId)
 		ptHint = NULL;
 	ptRoom = DrlgActFindRoom(nX, nY, ptAct, ptHint, ptLevel);
 	if (ptRoom->awHoldCounts[1])
 		return;
-	sRoomHoldNear(ptRoom->ptLevel->ptAct->pMemPool, ptRoom, 2);
+	sRoomHoldNear(ptRoom->ptDrlgLevel->ptDrlg->pMemPool, ptRoom, 2);
 	if (ptRoom->bRing >= 1 && sRoomIsFree(ptRoom, 1))
 		sgpfnRoomStates[1](ptRoom);
 	ptRoom->awHoldCounts[1]++;
@@ -171,7 +172,7 @@ static void __fastcall sRoomHoldNear(void *pPool, ROOM *ptRoom, BYTE bDistance)
 		DrlgRoomBuildNear(pPool, ptRoom);
 	for (i = 0; i < ptRoom->nNumNear; i++)
 	{
-		ptNear = ptRoom->pptNear[i];
+		ptNear = ptRoom->pptVisibleRooms[i];
 		if (bDistance < 3)
 			sRoomHoldNear(pPool, ptNear, bDistance + 1);
 		if (ptNear->bRing >= bDistance && sRoomIsFree(ptNear, bDistance))
@@ -186,7 +187,7 @@ void __fastcall DrlgRoomLeaveClient(DRLGACTCTX *ptAct, DWORD nLevelId, int nX, i
 	ROOM *ptRoom;
 
 	ptLevel = DrlgGetLevel(ptAct, nLevelId);
-	if (ptHint && ptHint->ptLevel->nLevelId != nLevelId)
+	if (ptHint && ptHint->ptDrlgLevel->eLevelId != nLevelId)
 		ptHint = NULL;
 	ptRoom = DrlgActFindRoom(nX, nY, ptAct, ptHint, ptLevel);
 	if (!ptRoom || !ptRoom->awHoldCounts[1])
@@ -203,7 +204,7 @@ static void __fastcall sRoomReleaseNear(ROOM *ptRoom, BYTE bDistance)
 
 	for (i = 0; i < ptRoom->nNumNear; i++)
 	{
-		ptNear = ptRoom->pptNear[i];
+		ptNear = ptRoom->pptVisibleRooms[i];
 		if (ptNear)
 		{
 			ptNear->awHoldCounts[bDistance]--;
@@ -226,7 +227,7 @@ void __fastcall DrlgRoomSwitch(ROOM *ptFrom, ROOM *ptTo)
 	}
 	if (!ptTo)
 		return;
-	sRoomHoldNear(ptTo->ptLevel->ptAct->pMemPool, ptTo, 1);
+	sRoomHoldNear(ptTo->ptDrlgLevel->ptDrlg->pMemPool, ptTo, 1);
 	if (sRoomIsFree(ptTo, 0))
 		sgpfnRoomStates[0](ptTo);
 	ptTo->awHoldCounts[0]++;
@@ -239,7 +240,7 @@ DUNGEONROOM *__fastcall DrlgRoomBuild(ROOM *ptRoom)
 	if (!(ptRoom->dwFlags & 33554432) && ptRoom->dwKind == 2)
 		PresetRoomLoadUnits(ptRoom);
 	if (!(ptRoom->dwFlags & 1048576))
-		sRoomBuildGameRoom(ptRoom->ptLevel->ptAct->pMemPool, ptRoom);
+		sRoomBuildGameRoom(ptRoom->ptDrlgLevel->ptDrlg->pMemPool, ptRoom);
 	return ptRoom->ptGameRoom;
 }
 
@@ -354,9 +355,9 @@ BOOL __fastcall DrlgRoomCanRelease(ROOM *ptRoom)
 		return FALSE;
 	if (ptRoom->bRing < 4)
 		return FALSE;
-	if (!(ptRoom->dwFlags & 262144) && DrlgLevelIsTown((int)ptRoom->ptLevel->nLevelId))
+	if (!(ptRoom->dwFlags & 262144) && DrlgLevelIsTown((int)ptRoom->ptDrlgLevel->eLevelId))
 	{
-		for (ptOther = ptRoom->ptLevel->ptRoomFirst; ptOther; ptOther = ptOther->ptLevelNext)
+		for (ptOther = ptRoom->ptDrlgLevel->ptRoomFirst; ptOther; ptOther = ptOther->ptLevelNext)
 		{
 			if (ptOther->bRing < 4)
 				return FALSE;

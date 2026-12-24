@@ -7,7 +7,6 @@
 #include "FogImports.h"
 #pragma inline_depth(2)
 
-#line 19
 
 #define SPRITECACHE_BLOCKS	5120
 

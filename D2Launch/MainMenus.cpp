@@ -525,7 +525,7 @@ BOOL __stdcall MainMenusEventLoop(DWORD dwArg)
 BOOL __stdcall MainMenusMcpLoopCreateCharacter(DWORD dwArg)
 {
 	D2MCPClientD2MCPPoll();
-	if (D2MCPClientD2MCPGetCreateCharacterReply() || !D2MCPClientD2MCPIsConnected() || sgfWaitCancelled)
+	if (D2MCPClientD2MCPGetCreateCharacterReply() || !D2MCPClientD2MCPIsConnected() || MainMenusWaitCancelled())
 	{
 		D2MCPClientD2MCPSetCreateCharacterReply(0);
 		D2WinQuitLoop();
@@ -536,7 +536,7 @@ BOOL __stdcall MainMenusMcpLoopCreateCharacter(DWORD dwArg)
 BOOL __stdcall MainMenusMcpLoopSelectCharacter(DWORD dwArg)
 {
 	D2MCPClientD2MCPPoll();
-	if (D2MCPClientD2MCPGetSelectCharacterReply() || !D2MCPClientD2MCPIsConnected() || sgfWaitCancelled)
+	if (D2MCPClientD2MCPGetSelectCharacterReply() || !D2MCPClientD2MCPIsConnected() || MainMenusWaitCancelled())
 	{
 		D2MCPClientD2MCPSetSelectCharacterReply(0);
 		D2WinQuitLoop();
@@ -547,7 +547,7 @@ BOOL __stdcall MainMenusMcpLoopSelectCharacter(DWORD dwArg)
 BOOL __stdcall MainMenusMcpLoopDeleteCharacter(DWORD dwArg)
 {
 	D2MCPClientD2MCPPoll();
-	if (D2MCPClientD2MCPGetDeleteCharacterReply() || !D2MCPClientD2MCPIsConnected() || sgfWaitCancelled)
+	if (D2MCPClientD2MCPGetDeleteCharacterReply() || !D2MCPClientD2MCPIsConnected() || MainMenusWaitCancelled())
 	{
 		D2MCPClientD2MCPSetDeleteCharacterReply(0);
 		D2WinQuitLoop();
@@ -1037,7 +1037,7 @@ void __fastcall MainMenusOpenLogin(void)
 		D2SoundSmpMusicSetState(1);
 }
 
-static BOOL __stdcall MainMenusAccountFilter(D2WINEDITBOX *ptEdit, int nPos, char *pchKey)
+BOOL __stdcall MainMenusAccountFilter(D2WINEDITBOX *ptEdit, int nPos, char *pchKey)
 {
 	char ch;
 

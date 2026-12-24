@@ -565,7 +565,7 @@ struct GEMSTXT
 	char name[32];
 	DWORD code;
 	WORD wCodeString;
-	BYTE nummods;
+	BYTE bNumProperties;
 	BYTE transform;
 	ITEMMODTXT weaponmod[3];
 	ITEMMODTXT helmmod[3];
@@ -944,8 +944,8 @@ struct INVRECTTXT
 typedef struct INVRECTTXT INVRECTTXT;
 struct INVGRIDTXT
 {
-	BYTE Rows;
-	BYTE Cols;
+	BYTE gridX;
+	BYTE gridY;
 	BYTE unobserved_2[2];
 	int Left;
 	int Right;

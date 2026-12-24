@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\ITEMS\\ItemMods.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "../DATATBLS/DataTbls.h"
 
@@ -56,20 +57,20 @@ static int __fastcall ITEMSModsApplyStat(int eMods, HUNIT hOwner, HUNIT hItem, v
 #line 118
 		D2ASSERT(ptProperty);
 		nValue = ITEMSModsRollSigned(hItem, ptProperty->min, ptProperty->max);
-		ptItemStats = (PTITEMSTXT)D2CommonItemTblsFindItemByCode(D2CommonITEMSGetTypeCode(hItem), &nItemIndex);
+		ptItemStats = ItemTblsFindItemByCode(ITEMSGetTypeCode(hItem), &nItemIndex);
 		switch (nStatId)
 		{
 		case 16:
 		case 31:
-			D2CommonStatsUnitSetValue(hItem, 31, ptItemStats->maxac + 1);
+			StatsUnitSetValue(hItem, 31, ptItemStats->maxac + 1);
 			break;
 		case 17:
 		case 22:
-			D2CommonStatsUnitSetValue(hItem, 22, ptItemStats->maxdam + 1);
+			StatsUnitSetValue(hItem, 22, ptItemStats->maxdam + 1);
 			break;
 		case 18:
 		case 21:
-			D2CommonStatsUnitSetValue(hItem, 21, ptItemStats->mindam + 1);
+			StatsUnitSetValue(hItem, 21, ptItemStats->mindam + 1);
 			break;
 		}
 		break;
@@ -107,21 +108,21 @@ static int __fastcall ITEMSModsApplyStat(int eMods, HUNIT hOwner, HUNIT hItem, v
 	{
 		ITEMSModsScaleValue(nStatId, &nValue);
 		if (hOwner != NULL)
-			hStatsList = (PTSTATLIST)D2CommonStatsFindListByMask(hOwner, 4096);
+			hStatsList = StatsFindListByMask(hOwner, 4096);
 		else
-			hStatsList = (PTSTATLIST)D2CommonStatsFindListByMask(hItem, 64);
+			hStatsList = StatsFindListByMask(hItem, 64);
 #line 233
 		D2ASSERT(hStatsList);
 		if (fRemove)
-			nValue = -(int)D2CommonStatsListGetValueA(hStatsList, nStatId);
-		D2CommonStatsListAddValue(hStatsList, nStatId, nValue);
+			nValue = -(int)StatsListGetValueA(hStatsList, nStatId);
+		StatsListAddValue(hStatsList, nStatId, nValue);
 		switch (nStatId)
 		{
 		case 1:
-			D2CommonStatsListAddValue(hStatsList, 9, nValue << 9);
+			StatsListAddValue(hStatsList, 9, nValue << 9);
 			break;
 		case 3:
-			D2CommonStatsListAddValue(hStatsList, 7, nValue << 9);
+			StatsListAddValue(hStatsList, 7, nValue << 9);
 			break; }
 		return 1; }
 
@@ -131,7 +132,7 @@ static int __fastcall ITEMSModsRollSigned(HUNIT hItem, int nMin, int nMax)
 {
 	BOOL fNegative;
 	int nRange;
-	DWORD dwSeed;
+	D2SEED *ptSeed;
 	int nValue;
 
 	fNegative = FALSE;
@@ -148,9 +149,9 @@ static int __fastcall ITEMSModsRollSigned(HUNIT hItem, int nMin, int nMax)
 #line 52
 	D2ASSERT(nMin <= nMax);
 	nRange = nMax - nMin;
-	dwSeed = (DWORD)D2CommonITEMSGetItemSeed(hItem);
+	ptSeed = ITEMSGetItemSeed(hItem);
 	if (nRange != 0)
-		nValue = (int)D2CommonSeedRand(dwSeed, nRange);
+		nValue = (int)SeedRand(ptSeed, nRange);
 	else
 		nValue = 0;
 	nValue += nMin;
@@ -217,8 +218,8 @@ static int __fastcall ITEMSModsApplyStatAbs(int eMods, HUNIT hOwner, HUNIT hItem
 #line 72
 			D2ASSERT(nMin <= nMax);
 			nRange = nMax - nMin;
-			dwSeed = (DWORD)D2CommonITEMSGetItemSeed(hItem);
-			nValue = (nRange != 0 ? (int)D2CommonSeedRand(dwSeed, nRange) : 0) + nMin;
+			dwSeed = (DWORD)ITEMSGetItemSeed(hItem);
+			nValue = (nRange != 0 ? (int)SeedRand((struct D2SEED *)dwSeed, nRange) : 0) + nMin;
 #line 75
 			D2ASSERT(nValue <= nMax);
 			nRoll = nValue;
@@ -236,41 +237,41 @@ static int __fastcall ITEMSModsApplyStatAbs(int eMods, HUNIT hOwner, HUNIT hItem
 		D2ASSERT(0);
 		return 0;
 	}
-	ptItemStats = (PTITEMSTXT)D2CommonItemTblsFindItemByCode(D2CommonITEMSGetTypeCode(hItem), &nItemIndex);
+	ptItemStats = ItemTblsFindItemByCode(ITEMSGetTypeCode(hItem), &nItemIndex);
 	switch (nStatId)
 	{
 	case 16:
 	case 31:
-		D2CommonStatsUnitSetValue(hItem, 31, ptItemStats->maxac + 1);
+		StatsUnitSetValue(hItem, 31, ptItemStats->maxac + 1);
 		break;
 	case 17:
 	case 22:
-		D2CommonStatsUnitSetValue(hItem, 22, ptItemStats->maxdam + 1);
+		StatsUnitSetValue(hItem, 22, ptItemStats->maxdam + 1);
 		break;
 	case 18:
 	case 21:
-		D2CommonStatsUnitSetValue(hItem, 21, ptItemStats->mindam + 1);
+		StatsUnitSetValue(hItem, 21, ptItemStats->mindam + 1);
 		break;
 	}
 	if (nStatValue == 0)
 		return 0;
 	ITEMSModsScaleValue(nStatId, &nStatValue);
 	if (hOwner != NULL)
-		hStatsList = (PTSTATLIST)D2CommonStatsFindListByMask(hOwner, 4096);
+		hStatsList = StatsFindListByMask(hOwner, 4096);
 	else
-		hStatsList = (PTSTATLIST)D2CommonStatsFindListByMask(hItem, 64);
+		hStatsList = StatsFindListByMask(hItem, 64);
 #line 363
 	D2ASSERT(hStatsList);
 	if (fRemove)
-		nStatValue = -(int)D2CommonStatsListGetValueA(hStatsList, nStatId);
-	D2CommonStatsListAddValue(hStatsList, nStatId, nStatValue);
+		nStatValue = -(int)StatsListGetValueA(hStatsList, nStatId);
+	StatsListAddValue(hStatsList, nStatId, nStatValue);
 	return 1;
 }
 
 static int __fastcall ITEMSModsRollAbs(HUNIT hItem, int nMin, int nMax)
 {
 	int nRange;
-	DWORD dwSeed;
+	D2SEED *ptSeed;
 	int nValue;
 
 	if (nMin < 0)
@@ -282,8 +283,12 @@ static int __fastcall ITEMSModsRollAbs(HUNIT hItem, int nMin, int nMax)
 #line 72
 	D2ASSERT(nMin <= nMax);
 	nRange = nMax - nMin;
-	dwSeed = (DWORD)D2CommonITEMSGetItemSeed(hItem);
-	nValue = (nRange != 0 ? (int)D2CommonSeedRand(dwSeed, nRange) : 0) + nMin;
+	ptSeed = ITEMSGetItemSeed(hItem);
+	if (nRange != 0)
+		nValue = (int)SeedRand(ptSeed, nRange);
+	else
+		nValue = 0;
+	nValue += nMin;
 #line 75
 	D2ASSERT(nValue <= nMax);
 	return nValue;
@@ -426,7 +431,7 @@ void __stdcall ITEMSModsApply(int eMods, HUNIT hItem, void *pMods, DWORD nType, 
 		aptGemProperties[0] = ptGemMods->weaponmod;
 		aptGemProperties[1] = ptGemMods->helmmod;
 		aptGemProperties[2] = ptGemMods->shieldmod;
-		for (i = 0; i < ptGemMods->nummods; i++)
+		for (i = 0; i < ptGemMods->bNumProperties; i++)
 		{
 			ptProperty = &aptGemProperties[nType][i];
 #line 601
@@ -487,7 +492,7 @@ void __stdcall ITEMSModsApplySetProperties(HUNIT hOwner, HUNIT hItem, PTSETITEMS
 	DWORD i;
 	DWORD nCount;
 
-	if (D2CommonITEMSDataGetModType(hItem) != 5)
+	if (ITEMSDataGetModType(hItem) != 5)
 		return;
 #line 651
 	D2ASSERT(ptSetMods);
@@ -553,14 +558,14 @@ BOOL __stdcall ITEMSModsTestMagicFits(DWORD dwItem, PTITEMMODSREC1 ptRec)
 	atTable[9].bFlag = ptRec->ab[74 - 64]; atTable[9].dwId = 10;
 	atTable[10].bFlag = ptRec->ab[75 - 64]; atTable[10].dwId = 12;
 
-	if (D2CommonITEMSGetTypeStackable(dwItem))
+	if (ITEMSGetTypeStackable((HUNIT)dwItem))
 		return FALSE;
-	if (D2CommonITEMSGetTypeThrowable(dwItem))
+	if (ITEMSGetTypeThrowable((HUNIT)dwItem))
 		return FALSE;
-	dwId = D2CommonITEMSGetType(dwItem);
-	if (ptRec->ab[66 - 64] != 0 && D2CommonITEMSIsWeapon(dwItem) && dwId != 26 && dwId != 27 && dwId != 35 && dwId != 24 && dwId != 25)
+	dwId = ITEMSGetType((HUNIT)dwItem);
+	if (ptRec->ab[66 - 64] != 0 && ITEMSIsWeapon((HUNIT)dwItem) && dwId != 26 && dwId != 27 && dwId != 35 && dwId != 24 && dwId != 25)
 		return TRUE;
-	if (ptRec->ab[64 - 64] != 0 && D2CommonITEMSIsArmor(dwItem) && dwId != 2 && dwId != 15 && dwId != 16 && dwId != 19)
+	if (ptRec->ab[64 - 64] != 0 && ITEMSIsArmor((HUNIT)dwItem) && dwId != 2 && dwId != 15 && dwId != 16 && dwId != 19)
 		return TRUE;
 	for (i = 0; i < 11; i++)
 		if (dwId == atTable[i].dwId && atTable[i].bFlag != 0)
@@ -595,12 +600,12 @@ BOOL __stdcall ITEMSModsTestRareFits(DWORD dwItem, PTITEMMODSREC2 ptRec)
 	atTable[18].bFlag = ptRec->ab[14]; atTable[18].dwId = 10;
 	atTable[19].bFlag = ptRec->ab[15]; atTable[19].dwId = 12;
 
-	if (D2CommonITEMSGetTypeStackable(dwItem))
+	if (ITEMSGetTypeStackable((HUNIT)dwItem))
 		return FALSE;
-	if (D2CommonITEMSGetTypeThrowable(dwItem))
+	if (ITEMSGetTypeThrowable((HUNIT)dwItem))
 		return FALSE;
-	dwId = D2CommonITEMSGetType(dwItem);
-	if (ptRec->ab[0] != 0 && D2CommonITEMSIsArmor(dwItem) && dwId != 2 && dwId != 15 && dwId != 16 && dwId != 19 && dwId != 37)
+	dwId = ITEMSGetType((HUNIT)dwItem);
+	if (ptRec->ab[0] != 0 && ITEMSIsArmor((HUNIT)dwItem) && dwId != 2 && dwId != 15 && dwId != 16 && dwId != 19 && dwId != 37)
 		return TRUE;
 	for (i = 0; i < 20; i++)
 		if (dwId == atTable[i].dwId && atTable[i].bFlag != 0)
@@ -624,10 +629,10 @@ BOOL __stdcall ITEMSModsTestQualityFits(DWORD dwItem, PTITEMMODSREC3 ptRec)
 	atTable[7].bFlag = ptRec->ab[8]; atTable[7].dwId = 16;
 	atTable[8].bFlag = ptRec->ab[9]; atTable[8].dwId = 19;
 
-	dwId = D2CommonITEMSGetType(dwItem);
-	if (ptRec->ab[1] != 0 && D2CommonITEMSIsWeapon(dwItem) && dwId != 26 && dwId != 27 && dwId != 35 && dwId != 24 && dwId != 25)
+	dwId = ITEMSGetType((HUNIT)dwItem);
+	if (ptRec->ab[1] != 0 && ITEMSIsWeapon((HUNIT)dwItem) && dwId != 26 && dwId != 27 && dwId != 35 && dwId != 24 && dwId != 25)
 		return TRUE;
-	if (ptRec->ab[0] != 0 && D2CommonITEMSIsArmor(dwItem) && dwId != 2 && dwId != 15 && dwId != 16 && dwId != 19)
+	if (ptRec->ab[0] != 0 && ITEMSIsArmor((HUNIT)dwItem) && dwId != 2 && dwId != 15 && dwId != 16 && dwId != 19)
 		return TRUE;
 	for (i = 0; i < 9; i++)
 		if (dwId == atTable[i].dwId && atTable[i].bFlag != 0)
@@ -635,8 +640,6 @@ BOOL __stdcall ITEMSModsTestQualityFits(DWORD dwItem, PTITEMMODSREC3 ptRec)
 	return FALSE;
 }
 
-DWORD __fastcall SeedNext(D2SEED *ptSeed);
-DWORD __fastcall SeedRand(D2SEED *ptSeed, DWORD nMax);
 
 static DWORD sgcadwItemField24Values[] = { 0, 1, 2, 3, 9, 7 };
 static DWORD sgcnItemField24Values = arrsize(sgcadwItemField24Values);
@@ -646,15 +649,15 @@ void __stdcall ITEMSRollElixirKind(HUNIT hItem)
 	DWORD nIndex;
 	int nValue;
 
-	nIndex = D2CommonSeedRand(D2CommonITEMSGetItemSeed(hItem), sgcnItemField24Values);
-	D2CommonITEMSDataSetUniqueOrSetRow(hItem, sgcadwItemField24Values[nIndex]);
+	nIndex = SeedRand(ITEMSGetItemSeed(hItem), sgcnItemField24Values);
+	ITEMSDataSetUniqueOrSetRow(hItem, sgcadwItemField24Values[nIndex]);
 	if (sgcadwItemField24Values[nIndex] == 9)
-		nValue = ((SeedNext((D2SEED *)D2CommonITEMSGetItemSeed(hItem)) & 3) + 1) << 8;
+		nValue = ((SeedNext(ITEMSGetItemSeed(hItem)) & 3) + 1) << 8;
 	else if (sgcadwItemField24Values[nIndex] == 7)
-		nValue = ((SeedNext((D2SEED *)D2CommonITEMSGetItemSeed(hItem)) & 3) + 1) << 8;
+		nValue = ((SeedNext(ITEMSGetItemSeed(hItem)) & 3) + 1) << 8;
 	else
 		nValue = 1;
-	D2CommonStatsUnitSetValue(hItem, 71, nValue);
+	StatsUnitSetValue(hItem, 71, nValue);
 }
 
 static void __fastcall ITEMSAddRandomSkillStats(HUNIT hItem, int nLevel, int nBase, int nUnused)
@@ -670,7 +673,7 @@ static void __fastcall ITEMSAddRandomSkillStats(HUNIT hItem, int nLevel, int nBa
 	int nRand;
 	int i;
 
-	nRand = (int)D2CommonSeedRand(D2CommonITEMSGetItemSeed(hItem), 100);
+	nRand = (int)SeedRand(ITEMSGetItemSeed(hItem), 100);
 	if (nRand > 90)
 		nCount = 3;
 	else if (nRand > 70)
@@ -691,7 +694,7 @@ static void __fastcall ITEMSAddRandomSkillStats(HUNIT hItem, int nLevel, int nBa
 	anUsed[2] = -1;
 	for (i = 0; i < nCount; i++)
 	{
-		nRand = (int)D2CommonSeedRand(D2CommonITEMSGetItemSeed(hItem), 100);
+		nRand = (int)SeedRand(ITEMSGetItemSeed(hItem), 100);
 		if (nRand > 80)
 			nSkillTier = nTier + 1;
 		else if (nRand > 30)
@@ -705,24 +708,24 @@ static void __fastcall ITEMSAddRandomSkillStats(HUNIT hItem, int nLevel, int nBa
 		nFirst = nBase + nSkillTier * 5 - 5;
 		do
 		{
-			nSkill = (int)SeedRand((D2SEED *)D2CommonITEMSGetItemSeed(hItem), 5) + nFirst;
+			nSkill = (int)SeedRand(ITEMSGetItemSeed(hItem), 5) + nFirst;
 		}
 		while (nSkill == 73 || nSkill == anUsed[0] || nSkill == anUsed[1] || nSkill == anUsed[2]);
 		anUsed[i] = nSkill;
 		nSkillLevel = 1;
-		nRand = (int)SeedRand((D2SEED *)D2CommonITEMSGetItemSeed(hItem), 100);
+		nRand = (int)SeedRand(ITEMSGetItemSeed(hItem), 100);
 		if (nRand >= 90)
 			nSkillLevel = 3;
 		else if (nRand >= 60)
 			nSkillLevel = 2;
-		dwList = D2CommonStatsFindListByMask(hItem, 64);
-		D2CommonStatsListSetValueB(dwList, i + 107, (nSkillLevel << 16) | nSkill);
+		dwList = (DWORD)StatsFindListByMask(hItem, 64);
+		StatsListSetValueB((PTSTATLIST)dwList, i + 107, (nSkillLevel << 16) | nSkill);
 	}
 }
 
 void __stdcall ITEMSAddRandomSkillStatsByType(HUNIT hItem, int nLevel)
 {
-	switch (D2CommonITEMSGetType(hItem))
+	switch (ITEMSGetType(hItem))
 	{
 	case 24:
 		ITEMSAddRandomSkillStats(hItem, nLevel, 96, 30);

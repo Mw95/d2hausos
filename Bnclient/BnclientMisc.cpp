@@ -7,8 +7,8 @@ class BNLOG
 {
 public:
 	DWORD	m_dwLog;
-	BNLOG() { StormSLogCreate(BNETLOG_FILE, 0, &m_dwLog); }
-	~BNLOG() { StormSLogClose(m_dwLog); }
+	BNLOG() { SLogCreate(BNETLOG_FILE, 0, &m_dwLog); }
+	~BNLOG() { SLogClose(m_dwLog); }
 };
 static BNLOG sgtLog;
 static BNLOCK sgtLogLock;
@@ -65,13 +65,13 @@ BOOL __cdecl BnclientLogControl(int nWhat, int nValue)
 	sgtLogLock.Enter();
 	if (nWhat == 1)
 	{
-		StormSLogClose(sgtLog.m_dwLog);
+		SLogClose(sgtLog.m_dwLog);
 		if (&sgtLog.m_dwLog)
-			StormSLogCreate(BNETLOG_FILE, 0, &sgtLog.m_dwLog);
+			SLogCreate(BNETLOG_FILE, 0, &sgtLog.m_dwLog);
 		fResult = TRUE;
 	}
 	else if (nWhat == 2)
-		StormSLogAddIndent(sgtLog.m_dwLog, nValue);
+		SLogAddIndent(sgtLog.m_dwLog, nValue);
 	sgtLogLock.Leave();
 	return fResult;
 }
@@ -86,7 +86,7 @@ void __cdecl BnclientLogPrintf(const char *pszFormat, ...)
 	_vsnprintf(szLine, sizeof(szLine), pszFormat, pArgs);
 	va_end(pArgs);
 	szLine[sizeof(szLine) - 1] = 0;
-	StormSLogWriteRaw(sgtLog.m_dwLog, szLine);
+	SLogWrite(sgtLog.m_dwLog, szLine);
 	sgtLogLock.Leave();
 }
 

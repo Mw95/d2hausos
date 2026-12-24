@@ -82,14 +82,12 @@ BOOL __cdecl DiscIsOk(void)
 BOOL __stdcall DiscPlayOnIdle(DWORD dwCount)
 {
 	D2CELCONTEXT tCelContext;
-	int i;
 
 	MsgSendPing();
 	if (!D2gfxWindowUpdateMinimized() && D2GfxBeginFrame())
 	{
 		D2WinPaletteUpdate();
-		for (i = 0; i < 18; i++)
-			((DWORD *)&tCelContext)[i] = 0;
+		memset(&tCelContext, 0, sizeof(tCelContext));
 		tCelContext.hCelFile = sghPopupOk;
 		tCelContext.dwDirection = 0;
 		tCelContext.dwFrame = 0;
@@ -98,8 +96,7 @@ BOOL __stdcall DiscPlayOnIdle(DWORD dwCount)
 		D2gfxScaleDrawCel(&tCelContext, 444, 328, -1, 5, 0);
 		UICharDrawTextCentered(188, 190, 452, (const WORD *)D2LangStrGetStringByIndex(5168), 0);
 		UICharDrawTextCentered(188, 205, 452, (const WORD *)D2LangStrGetStringByIndex(5169), 0);
-		for (i = 0; i < 18; i++)
-			((DWORD *)&tCelContext)[i] = 0;
+		memset(&tCelContext, 0, sizeof(tCelContext));
 		tCelContext.hCelFile = sghPopupButtons;
 		tCelContext.dwDirection = 0;
 		tCelContext.dwFrame = sgnPopupOkFrame;
@@ -115,13 +112,11 @@ BOOL __stdcall DiscPlayOnIdle(DWORD dwCount)
 void __fastcall DiscPlayDraw(DWORD dwArg)
 {
 	D2CELCONTEXT tCelContext;
-	int i;
 
 	if (!D2gfxWindowUpdateMinimized() && D2GfxBeginFrame())
 	{
 		D2WinPaletteUpdate();
-		for (i = 0; i < 18; i++)
-			((DWORD *)&tCelContext)[i] = 0;
+		memset(&tCelContext, 0, sizeof(tCelContext));
 		tCelContext.hCelFile = sghPopupOk;
 		tCelContext.dwDirection = 0;
 		tCelContext.dwFrame = 0;
@@ -130,8 +125,7 @@ void __fastcall DiscPlayDraw(DWORD dwArg)
 		D2gfxScaleDrawCel(&tCelContext, 444, 328, -1, 5, 0);
 		UICharDrawTextCentered(188, 190, 452, (const WORD *)D2LangStrGetStringByIndex(5168), 0);
 		UICharDrawTextCentered(188, 205, 452, (const WORD *)D2LangStrGetStringByIndex(5169), 0);
-		for (i = 0; i < 18; i++)
-			((DWORD *)&tCelContext)[i] = 0;
+		memset(&tCelContext, 0, sizeof(tCelContext));
 		tCelContext.hCelFile = sghPopupButtons;
 		tCelContext.dwDirection = 0;
 		tCelContext.dwFrame = sgnPopupOkFrame;
@@ -237,14 +231,12 @@ BOOL __stdcall DiscCinematicsOnIdle(DWORD dwCount)
 {
 	D2CELCONTEXT tCelContext;
 	int nNoFrame;
-	int i;
 
 	MsgSendPing();
 	if (!D2gfxWindowUpdateMinimized() && D2GfxBeginFrame())
 	{
 		D2WinPaletteUpdate();
-		for (i = 0; i < 18; i++)
-			((DWORD *)&tCelContext)[i] = 0;
+		memset(&tCelContext, 0, sizeof(tCelContext));
 		tCelContext.hCelFile = sghPopupOkCancel;
 		tCelContext.dwDirection = 0;
 		tCelContext.dwFrame = 0;
@@ -254,8 +246,7 @@ BOOL __stdcall DiscCinematicsOnIdle(DWORD dwCount)
 		UICharDrawTextCentered(188, 190, 452, (const WORD *)D2LangStrGetStringByIndex(5168), 0);
 		UICharDrawTextCentered(188, 205, 452, (const WORD *)D2LangStrGetStringByIndex(5170), 0);
 		nNoFrame = sgnPopupNoFrame;
-		for (i = 0; i < 18; i++)
-			((DWORD *)&tCelContext)[i] = 0;
+		memset(&tCelContext, 0, sizeof(tCelContext));
 		tCelContext.hCelFile = sghPopupButtons;
 		tCelContext.dwDirection = 0;
 		tCelContext.dwFrame = sgnPopupOkFrame;
@@ -277,13 +268,11 @@ void __fastcall DiscCinematicsDraw(DWORD dwArg)
 {
 	D2CELCONTEXT tCelContext;
 	int nNoFrame;
-	int i;
 
 	if (!D2gfxWindowUpdateMinimized() && D2GfxBeginFrame())
 	{
 		D2WinPaletteUpdate();
-		for (i = 0; i < 18; i++)
-			((DWORD *)&tCelContext)[i] = 0;
+		memset(&tCelContext, 0, sizeof(tCelContext));
 		tCelContext.hCelFile = sghPopupOkCancel;
 		tCelContext.dwDirection = 0;
 		tCelContext.dwFrame = 0;
@@ -293,8 +282,7 @@ void __fastcall DiscCinematicsDraw(DWORD dwArg)
 		UICharDrawTextCentered(188, 190, 452, (const WORD *)D2LangStrGetStringByIndex(5168), 0);
 		UICharDrawTextCentered(188, 205, 452, (const WORD *)D2LangStrGetStringByIndex(5170), 0);
 		nNoFrame = sgnPopupNoFrame;
-		for (i = 0; i < 18; i++)
-			((DWORD *)&tCelContext)[i] = 0;
+		memset(&tCelContext, 0, sizeof(tCelContext));
 		tCelContext.hCelFile = sghPopupButtons;
 		tCelContext.dwDirection = 0;
 		tCelContext.dwFrame = sgnPopupOkFrame;

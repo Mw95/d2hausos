@@ -16,12 +16,12 @@
 #define D2NetIsLocalHost D2NetIsLocalHost_zaq5
 #define ClientLocalReceive ClientLocalReceive_tc
 #define ServerSetUnusedHook ServerSetUnusedHook_w53c
-#define ServerClose ServerClose_a
+#define ServerClose ServerClose_ao9
 #define ServerReceiveClientCommand ServerReceiveClientCommand_95
 #define ServerSetBlockCallback ServerSetBlockCallback_j7
-#define ClientPollConnect ClientPollConnect_w
+#define ClientPollConnect ClientPollConnect_i518
 #define ServerService ServerService_bl
-#define ServerGetAddress ServerGetAddress_z
+#define ServerGetAddress ServerGetAddress_aar
 #define D2NetServerAccept D2NetServerAccept_dy5
 #define D2NetGetCltSysMsg D2NetGetCltSysMsg_q6
 #define ServerReceiveSystemMessage ServerReceiveSystemMessage_a5dl
@@ -30,7 +30,7 @@
 #define ServerDisconnect ServerDisconnect_nj
 #define D2NetDequeue D2NetDequeue_d3
 #define D2NetServerClose D2NetServerClose_ll
-#define D2NetGetRemoteConnection D2NetGetRemoteConnection_yduz
+#define D2NetGetRemoteConnection D2NetGetRemoteConnection_bm
 #define D2NetSendToServer D2NetSendToServer_g
 #define ServerWait ServerWait_bne1
 #define ClientGetLocalAddress ClientGetLocalAddress_i23m
@@ -39,8 +39,8 @@
 #define ClientConnectThread ClientConnectThread_h5f
 #define ServerInit ServerInit_c3
 #define ClientReceiveGameMessage ClientReceiveGameMessage_4a
-#define ServerSetMaxConnections ServerSetMaxConnections_y
-#define ServerSetValue ServerSetValue_9t
+#define ServerSetMaxConnections ServerSetMaxConnections_b0dc
+#define ServerSetValue ServerSetValue_c7
 #define ServerSetBlocking ServerSetBlocking_yr8
 #define D2NetSetMode D2NetSetMode_9s
 

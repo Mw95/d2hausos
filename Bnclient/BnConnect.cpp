@@ -58,7 +58,7 @@ BOOL __stdcall sFastestConnect(char *pszServers)
 			D2ASSERT(nServerCount < MAX_SIMULTANEOUS_CONNECTS);
 			BnConnectDebugPrint("  Try to connect to %s", pszToken);
 			strcpy(atServers[nServerCount].szHost, pszToken);
-			atServers[nServerCount].ptSock = (SAFESOCK *)FogSafesockConnectWithFlags(pszToken, BNET_PORT, BnConnectPump, 0, "Client->BNet", 1);
+			atServers[nServerCount].ptSock = SafesockConnectWithFlags(pszToken, BNET_PORT, BnConnectPump, 0, "Client->BNet", 1);
 			nServerCount++;
 		}
 		tTimeout.tv_sec = 1;
@@ -96,7 +96,7 @@ BOOL __stdcall sFastestConnect(char *pszServers)
 					{
 						if (atServers[i].ptSock && atServers[i].ptSock->hSocket == hSocket)
 						{
-							FogSafesockClose(atServers[i].ptSock);
+							SafesockClose(atServers[i].ptSock);
 							atServers[i].ptSock = NULL;
 							break;
 						}
@@ -121,7 +121,7 @@ BOOL __stdcall sFastestConnect(char *pszServers)
 		for (i = 0; i < nServerCount; i++)
 		{
 			if (atServers[i].ptSock && atServers[i].ptSock != sgptConnection)
-				FogSafesockClose(atServers[i].ptSock);
+				SafesockClose(atServers[i].ptSock);
 		}
 		if (!sgptConnection)
 		{
@@ -135,13 +135,13 @@ BOOL __stdcall sFastestConnect(char *pszServers)
 			return FALSE;
 		}
 		nAddressLength = sizeof(tAddress);
-		if (FogSafesockGetPeerName(sgptConnection, &tAddress, &nAddressLength))
+		if (SafesockGetPeerName(sgptConnection, (sockaddr *)&tAddress, &nAddressLength))
 			BnclientLogPrintf("Connected to server %d.%d.%d.%d", tAddress.sin_addr.S_un.S_un_b.s_b1, tAddress.sin_addr.S_un.S_un_b.s_b2, tAddress.sin_addr.S_un.S_un_b.s_b3, tAddress.sin_addr.S_un.S_un_b.s_b4);
 		BnConnectSetStage(3);
 		BnclientLogPrintf("accessing accounts");
-		FogSafesockSetNonBlocking(sgptConnection, 0);
+		SafesockSetNonBlocking(sgptConnection, 0);
 		bSelector = 1;
-		if (FogSafesockSend(sgptConnection, &bSelector, sizeof(bSelector)) <= 0)
+		if (SafesockSend(sgptConnection, (const char *)&bSelector, sizeof(bSelector)) <= 0)
 		{
 			BnConnectDebugPrint("  Failed send.");
 			return FALSE;
@@ -152,7 +152,7 @@ BOOL __stdcall sFastestConnect(char *pszServers)
 		{
 			if (BnConnectIsLost())
 			{
-				FogSafesockClose(sgptConnection);
+				SafesockClose(sgptConnection);
 				sgptConnection = NULL;
 				return FALSE;
 			}
@@ -293,7 +293,7 @@ void __fastcall BnConnectGetGateway(char *pszHost, int nSize)
 	gtGateways.Load();
 	nGateway = gtGateways.nGateway;
 	StormSStrCopy(pszHost, gtGateways.GetHost(nGateway), nSize);
-	if (StormSRegLoadString("Diablo II", "BNETIP", 0, szValue, sizeof(szValue)))
+	if (SRegLoadString("Diablo II", "BNETIP", 0, szValue, sizeof(szValue)))
 		StormSStrCopy(pszHost, szValue, nSize);
 }
 
@@ -310,7 +310,7 @@ DWORD __cdecl BattleConnectFastest(void)
 	BnclientLogControl(2, 4);
 	BnclientLogPrintf("querying gateway %s", sgszGateway);
 	sgszServers[0] = 0;
-	if (FogSafesockStartup())
+	if (SafesockStartup())
 		BnConnectResolve(sgszServers, sgszGateway);
 	if (!sgszServers[0])
 	{
@@ -354,7 +354,7 @@ HANDLE __fastcall BnConnectConnect(void)
 			Sleep(10);
 		if (sgptConnection)
 		{
-			FogSafesockClose(sgptConnection);
+			SafesockClose(sgptConnection);
 			sgptConnection = NULL;
 		}
 	}
@@ -449,7 +449,7 @@ BOOL __fastcall BnConnectDisconnect(void)
 			Sleep(10);
 		if (sgptConnection)
 		{
-			FogSafesockClose(sgptConnection);
+			SafesockClose(sgptConnection);
 			sgptConnection = NULL;
 		}
 	}
@@ -466,8 +466,8 @@ BOOL __fastcall BnConnectDisconnect(void)
 
 BOOL __fastcall BnConnectSendLine(const char *pszLine)
 {
-	FogSafesockSend(sgptConnection, pszLine, strlen(pszLine));
-	FogSafesockSend(sgptConnection, "\n", 1);
+	SafesockSend(sgptConnection, pszLine, strlen(pszLine));
+	SafesockSend(sgptConnection, "\n", 1);
 	return TRUE;
 }
 
@@ -488,10 +488,10 @@ int __fastcall BnConnectSend(BYTE bMessage, const void *pData, DWORD dwLength)
 	if (!pData)
 		dwLength = 0;
 	dwSize = dwLength + sizeof(tHeader);
-	StormSMemCopy(abBuffer, &tHeader, sizeof(tHeader));
+	SMemCopy(abBuffer, &tHeader, sizeof(tHeader));
 	if (pData && dwSize < sizeof(abBuffer))
-		StormSMemCopy(abBuffer + sizeof(tHeader), pData, dwLength);
-	return FogSafesockSend(sgptConnection, abBuffer, dwSize);
+		SMemCopy(abBuffer + sizeof(tHeader), pData, dwLength);
+	return SafesockSend(sgptConnection, (const char *)abBuffer, dwSize);
 }
 
 BOOL __fastcall BnConnectQueueText(const char *pszText)
