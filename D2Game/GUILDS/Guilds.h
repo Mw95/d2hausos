@@ -4,7 +4,7 @@
 #include "../D2game.h"
 
 BOOL __fastcall AiRecordTestFlags(AIRECORDHEAD *ptRecord, WORD wMask);
-void __fastcall AiRecordSetFlags(AIRECORDHEAD *ptRecord, WORD wMask, BOOL bSet);
+void __fastcall MonsterRegionRefSetFlags(AIRECORDHEAD *ptRecord, WORD wMask, BOOL bSet);
 void __fastcall AiSetMonTeleportFlag(UNIT *hUnit, BOOL bSet);
 int __fastcall MonsterGetLifePercent(UNIT *hUnit);
 BOOL __fastcall UnitLineClear(UNIT *hUnit, UNIT *hTarget);

@@ -28,7 +28,7 @@ static void ShaTransform(unsigned long state[5], unsigned char buffer[64])
 	c = state[2];
 	d = state[3];
 	e = state[4];
-	block = (CHAR64LONG16 *)buffer;
+	block = (CHAR64LONG16 *)buffer;   /* after the five loads, as in Reid's code: the spill slots follow it */
 	R0(a,b,c,d,e, 0); R0(e,a,b,c,d, 1); R0(d,e,a,b,c, 2); R0(c,d,e,a,b, 3);
 	R0(b,c,d,e,a, 4); R0(a,b,c,d,e, 5); R0(e,a,b,c,d, 6); R0(d,e,a,b,c, 7);
 	R0(c,d,e,a,b, 8); R0(b,c,d,e,a, 9); R0(a,b,c,d,e,10); R0(e,a,b,c,d,11);
@@ -59,10 +59,10 @@ static void ShaTransform(unsigned long state[5], unsigned char buffer[64])
 
 void __fastcall ShaInit(SHACONTEXT *context)
 {
-	context->adwState[0] = 1732584193;
+	context->adwState[0] = 0x67452301;
 	context->adwState[1] = 0xEFCDAB89;
 	context->adwState[2] = 0x98BADCFE;
-	context->adwState[3] = 271733878;
+	context->adwState[3] = 0x10325476;
 	context->adwState[4] = 0xC3D2E1F0;
 	context->adwCount[0] = context->adwCount[1] = 0;
 }
@@ -123,7 +123,7 @@ BYTE * __fastcall ShaInterleave(BYTE *key, const BYTE *sk, DWORD sklen)
 	}
 	klen = sklen >> 1;
 #line 201
-	hbuf = (BYTE *)StormSMemAlloc(klen, D2_THIS_FILE, __LINE__, 0);
+	hbuf = (BYTE *)SMemAlloc(klen, D2_THIS_FILE, __LINE__, 0);
 	if (!hbuf)
 		return 0;
 	for (i = 0; i < klen; ++i)
@@ -141,6 +141,6 @@ BYTE * __fastcall ShaInterleave(BYTE *key, const BYTE *sk, DWORD sklen)
 	for (i = 0; i < sizeof(hout); ++i)
 		key[i * 2 + 1] = hout[i];
 #line 240
-	StormSMemFree(hbuf, D2_THIS_FILE, __LINE__, 0);
+	SMemFree(hbuf, D2_THIS_FILE, __LINE__, 0);
 	return key;
 }

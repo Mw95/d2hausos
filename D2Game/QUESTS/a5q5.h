@@ -52,7 +52,7 @@ BOOL __fastcall A5Q5SummitClosed(GAME *ptGame, UNIT *hPlayer, int nLevelId);
 void __fastcall A5Q5ObjInitStatueA(OBJINIT *ptInit);
 void __fastcall A5Q5ObjInitStatueB(OBJINIT *ptInit);
 void __fastcall A5Q5ObjInitStatueC(OBJINIT *ptInit);
-BOOL __fastcall A5Q5OperateStatue(OBJOPERATE *pObjectParam);
+BOOL __fastcall A5Q5OperateStatueA(OBJOPERATE *pObjectParam);
 void __fastcall A5Q5ObjInitAltar(OBJINIT *ptInit);
 void __fastcall A5Q5ObjInitDoor(OBJINIT *ptInit);
 BOOL __fastcall A5Q5OperateAltar(OBJOPERATE *pObjectParam);

@@ -3,7 +3,7 @@
 #include <winsock.h>
 #include <stdlib.h>
 #include <string.h>
-#include "StormImports.h"
+#include "Storm.h"
 #define QSERVER_TRACE_LATE
 #include "QServer.h"
 #include "D2Macros.h"
@@ -26,7 +26,7 @@ static __inline void QServerFreeClient(QSCLIENT *ptClient);
 void QServerFreeBlocks(QSERVER *ptServer);
 void QServerAddAddress(QSERVER *ptServer, DWORD *pdwAddress);
 static BOOL __fastcall QServerReleaseAddress(QSERVER *ptServer, DWORD *pdwAddress);
-extern __inline void QServerExpireRates(QSERVER *ptServer, DWORD dwNow);
+extern __inline void QServerExpireRates(QSERVER *ptServer, DWORD dwNow); /* FIT: measured placement */
 void QServerFreeRates(QSERVER *ptServer);
 static void __fastcall QServerKick(QSERVER *ptServer, int nClientId, const char *pszFile, int nLine);
 BOOL __stdcall QServerFlushMessages(QSERVER *ptServer);
@@ -727,7 +727,10 @@ BOOL __fastcall QServerIsBlocked(QSERVER *ptServer, struct in_addr tAddress)
 		if (ptBlock->dwAddress == tAddress.s_addr)
 		{
 			if (!ptBlock->dwBlockSeconds)
-				break;
+			{
+				LeaveCriticalSection(&ptServer->tBlockLock);
+				return FALSE;
+			}
 			ptBlock->dwBlockSeconds = QSERVER_BLOCK_TICKS;
 			LeaveCriticalSection(&ptServer->tBlockLock);
 			return TRUE;
@@ -896,7 +899,7 @@ int __stdcall QServerGetMessage(QSERVER *ptServer, int nMsgType, BYTE *pbBuffer,
 	}
 	return nBytes;
 }
-extern int sgnQServerPad01; extern int sgnQServerPad02; extern int sgnQServerPad03; extern int sgnQServerPad04; extern int sgnQServerPad05; extern int sgnQServerPad06; extern int sgnQServerPad07; extern int sgnQServerPad08; extern int sgnQServerPad09;
+
 BOOL QServerSpamCheck(QSERVER *ptServer, QSCLIENT *ptClient, int nFlood)
 {
 	DWORD dwTick;
@@ -1055,7 +1058,7 @@ void __stdcall QServerGetAddressString(QSERVER *ptServer, int nClientId, char *p
 		if (ptClient->clientID == nClientId)
 		{
 			pszIP = inet_ntoa(*(struct in_addr *)&ptClient->dwAddress);
-			StormSStrCopy(pszAddress, pszIP, nSize);
+			SStrCopy(pszAddress, pszIP, nSize);
 			LeaveCriticalSection(&ptServer->ptClientLocks[dwBucket]);
 			return;
 		}
@@ -1134,7 +1137,7 @@ SOCKET __stdcall QServerGetSocket(QSERVER *ptServer, int nClientId)
 	return 0;
 }
 
-BOOL QServerBlocksAddresses(QSERVER *ptServer)
+BOOL QServerBlocksAddresses(QSERVER *ptServer) /* FIT: measured placement */
 {
 	if (!ptServer->fBlockAddresses)
 		return FALSE;

@@ -1,9 +1,12 @@
 #ifndef D2RE_SRP_H
 #define D2RE_SRP_H
+/* 1.09: Source\SRP (SRP.cpp, SHA.cpp and the Storm big-number wrappers), a static library linked after the C
+   runtime (the original's .text has it behind LIBCMT, its Storm SBig* stubs behind it). Names are ours; the layout
+   of each structure is read from the 1.09 code. */
 #include <windows.h>
 #include <stdlib.h>
 #include <string.h>
-#include "StormImports.h"
+#include "Storm.h"
 
 struct BIGDATA;
 
@@ -24,12 +27,14 @@ void __stdcall SBigToBinaryBuffer(BIGDATA *ptBig, BYTE *pbOut, DWORD dwMax, DWOR
 void __stdcall SMemZero(void *pDest, DWORD dwBytes);
 DWORD __stdcall SStrLen(const char *pszString);
 
+/* Storm's big numbers (Storm.def 601 - 639; prototypes from Storm/SBig.cpp) */
 struct BIGDATA;
 
+/* the library's Storm allocation (Storm's own header form: inline, "delete" / -1 as D2's other modules) */
 inline void __cdecl operator delete(void *pMemory)
 {
 	if (pMemory)
-		StormSMemFree(pMemory, "delete", -1, 0);
+		SMemFree(pMemory, "delete", -1, 0);
 }
 #ifndef __PLACEMENT_NEW_INLINE
 #define __PLACEMENT_NEW_INLINE
@@ -38,8 +43,9 @@ inline void *__cdecl operator new(size_t, void *pMemory)
 	return pMemory;
 }
 #endif
-#define SRP_NEW(type) (new(StormSMemAlloc(sizeof(type), D2_THIS_FILE, __LINE__, 0)) type)
+#define SRP_NEW(type) (new(SMemAlloc(sizeof(type), D2_THIS_FILE, __LINE__, 0)) type)
 
+/* SHA.cpp: SHA-1 (state, bit count, block) */
 struct SHACONTEXT
 {
 	DWORD	adwState[5];
@@ -51,6 +57,7 @@ void __fastcall ShaUpdate(SHACONTEXT *ptContext, const BYTE *pbData, DWORD dwLen
 void __fastcall ShaFinal(BYTE *pbDigest, SHACONTEXT *ptContext);
 BYTE * __fastcall ShaInterleave(BYTE *pbKey, const BYTE *pbSecret, DWORD dwSecretLength);
 
+/* the big-number wrappers */
 BIGDATA * __fastcall SrpBigFromUnsigned(DWORD dwValue);
 BIGDATA * __fastcall SrpBigFromBinary(const BYTE *pbData, DWORD dwBytes);
 DWORD __fastcall SrpBigToBinary(BIGDATA *ptBig, BYTE *pbBuffer, DWORD dwBytes);
@@ -73,6 +80,7 @@ void __fastcall SrpBigMulMod(BIGDATA *ptDest, BIGDATA *ptA, BIGDATA *ptB, BIGDAT
 void __fastcall SrpBigPowModUnsigned(BIGDATA *ptDest, BIGDATA *ptBase, DWORD dwExp, BIGDATA *ptMod);
 BOOL __fastcall SrpBigIsPrime(BIGDATA *ptBig);
 
+/* SRP.cpp: the logon record a client fills (name, password, private a, public A, session key K, proof M) */
 struct SRPLOGON
 {
 	char	szName[32];
@@ -83,6 +91,7 @@ struct SRPLOGON
 	BYTE	abProof[20];
 };
 
+/* the server's side of one logon (salt, verifier v, name, public A, private b, public B, key K, both proofs) */
 struct SRPSERVERLOGON
 {
 	BYTE	abSalt[32];

@@ -52,7 +52,6 @@ int __fastcall MissModeHitFrozenOrb(GAME *ptGame, UNIT *hMissile, UNIT *hTarget)
 int __fastcall MissModeHitGrimWardStart(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);
 int __fastcall MissModeModeBatLightning(GAME *ptGame, UNIT *hMissile);
 int __fastcall MissModeModeMonBlizCenter(GAME *ptGame, UNIT *hMissile);
-UNIT *__fastcall MissModeCreateNearby(GAME *ptGame, UNIT *hMissile, int nRange, int nDelay, int eMissile, DWORD dwPattern);
 int __fastcall MissModeModeBlizzardCenter(GAME *ptGame, UNIT *hMissile);
 int __fastcall MissModeHitGuided(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);
 int __fastcall MissModeHitLightningFury(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);
@@ -71,7 +70,7 @@ int __fastcall MissModeHitCairnStones(GAME *ptGame, UNIT *hMissile, UNIT *hTarge
 int __fastcall MissModeHitTowerChestSpawner(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);
 int __fastcall MissModeModeTowerChestSpawner(GAME *ptGame, UNIT *hMissile);
 int __fastcall MissModeModeRadamentDeath(GAME *ptGame, UNIT *hMissile);
-void __fastcall MissModeRadamentDeathFirst(GAME *ptGame, UNIT *hMissile, UNIT *hUnit, DWORD dwArg, DWORD dwUnused);
+void __fastcall SkillsRedemptionFirst(GAME *ptGame, UNIT *hMissile, UNIT *hUnit, DWORD dwArg, DWORD dwUnused);
 void __fastcall MissModeRadamentDeathLast(GAME *ptGame, UNIT *hMissile, UNIT *hUnit, DWORD dwArg, DWORD dwUnused);
 int __fastcall MissModeHitHellMeteorDown(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);
 int __fastcall MissModeHitOrbMist(GAME *ptGame, UNIT *hMissile, UNIT *hTarget);

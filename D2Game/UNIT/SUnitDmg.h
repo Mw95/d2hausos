@@ -3,12 +3,27 @@
 
 #include "../D2game.h"
 
+/* DAMAGE.wFlags */
+enum DAMAGEFLAG
+{
+	DAMAGE_HIT = 1,
+	DAMAGE_KILL = 2,
+	DAMAGE_GETHIT = 4,
+	DAMAGE_KNOCKBACK = 8,
+	DAMAGE_BLOCK = 16,
+	DAMAGE_SKILLD = 128,
+	DAMAGE_SKILL12 = 256,
+	DAMAGE_SKILL1D = 512,
+	DAMAGE_DOUBLED = 8192,
+	DAMAGE_NOINTERRUPT = 16384,
+	DAMAGE_DODGED = 33664,
+	DAMAGE_8000 = 32768,
+};
+
 BOOL __fastcall SUnitDmgSetFlag(DAMAGE *ptDamage, DWORD dwFlag);
 int __fastcall SUnitDmgRollDamage(UNIT *hUnit, BOOL fOwnDamage, int nMin, int nMax, int nPercent, int nAdd);
 void __fastcall SUnitDmgResist(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, DAMAGE *ptDamage);
 void __fastcall SUnitDmgApply(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, BOOL bResist, DAMAGE *ptDamage);
-void __fastcall SUnitDmgPoison(UNIT *hAttacker, UNIT *hTarget, int nDamage, int nLength);
-void __fastcall SUnitDmgChill(UNIT *hAttacker, UNIT *hTarget, int nLength);
 void __fastcall SUnitDmgLeech(UNIT *hAttacker, UNIT *hTarget, int nLife, DAMAGE *ptDamage);
 void __fastcall SUnitDmgFreeHeld(GAME *ptGame, UNIT *hUnit);
 void __fastcall SUnitDmgFreeHold(GAME *ptGame, UNIT *hUnit, UNIT *hTarget);

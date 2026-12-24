@@ -8,11 +8,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
-#include <time.h>
 #include <process.h>
 #include "Safesock.h"
 #include "BnclientImports.h"
-#include "BnclientLinkNames.h"
 
 void __cdecl SLogWrite(DWORD dwLog, const char *pszFormat, ...);
 

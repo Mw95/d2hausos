@@ -1,5 +1,6 @@
+#include <time.h>
 #include "Bnclient.h"
-#include "StormImports.h"
+#include "Storm.h"
 #include "SRP/SRP.h"
 
 struct BNVERIFIER
@@ -162,18 +163,18 @@ BOOL __fastcall BnAuthSendCheck(void)
 	GridLoadCDKey();
 	if (BnIsExpansion())
 	{
-		pszText = tMessage.tExpansion.szTexts + StormSStrCopy(tMessage.tExpansion.szTexts, szExeInfo, sizeof(tMessage.tExpansion.szTexts)) + 1;
+		pszText = tMessage.tExpansion.szTexts + SStrCopy(tMessage.tExpansion.szTexts, szExeInfo, sizeof(tMessage.tExpansion.szTexts)) + 1;
 		tMessage.dwKeys = 2;
 		BnCDKeyFill(&tMessage.tExpansion.atKeys[0], sgdwClientToken, FALSE);
 		BnCDKeyFill(&tMessage.tExpansion.atKeys[1], sgdwClientToken, TRUE);
-		StormSStrCopy(pszText, GridGetOwner(), tMessage.tExpansion.szTexts + sizeof(tMessage.tExpansion.szTexts) - pszText);
+		SStrCopy(pszText, GridGetOwner(), tMessage.tExpansion.szTexts + sizeof(tMessage.tExpansion.szTexts) - pszText);
 	}
 	else
 	{
-		pszText = tMessage.tClassic.szTexts + StormSStrCopy(tMessage.tClassic.szTexts, szExeInfo, sizeof(tMessage.tClassic.szTexts)) + 1;
+		pszText = tMessage.tClassic.szTexts + SStrCopy(tMessage.tClassic.szTexts, szExeInfo, sizeof(tMessage.tClassic.szTexts)) + 1;
 		tMessage.dwKeys = 1;
 		BnCDKeyFill(&tMessage.tClassic.tKey, sgdwClientToken, FALSE);
-		StormSStrCopy(pszText, GridGetOwner(), tMessage.tClassic.szTexts + sizeof(tMessage.tClassic.szTexts) - pszText);
+		SStrCopy(pszText, GridGetOwner(), tMessage.tClassic.szTexts + sizeof(tMessage.tClassic.szTexts) - pszText);
 	}
 	GridFreeCDKey();
 	BnConnectSend(81, &tMessage, SStrLen(pszText) + (pszText - (char *)&tMessage) + 1);
@@ -187,15 +188,15 @@ BOOL __fastcall BnAuthLogon(const char *pszAccount, const char *pszPassword)
 	BNMSG53 tMessage;
 
 	sgdwUpgrades = 0;
-	StormSStrCopy(sgszAccount, pszAccount, sizeof(sgszAccount));
+	SStrCopy(sgszAccount, pszAccount, sizeof(sgszAccount));
 	SMemZero(&sgtLogon, sizeof(sgtLogon));
-	StormSStrCopy(szAccount, pszAccount, sizeof(szAccount));
+	SStrCopy(szAccount, pszAccount, sizeof(szAccount));
 	SStrUpper(szAccount);
-	StormSStrCopy(szPassword, pszPassword, sizeof(szPassword));
+	SStrCopy(szPassword, pszPassword, sizeof(szPassword));
 	SStrUpper(szPassword);
 	sgtSrp.InitLogon(&sgtLogon, szAccount, szPassword);
 	SMemCopy(tMessage.abPublic, sgtLogon.abPublic, sizeof(tMessage.abPublic));
-	BnConnectSend(83, &tMessage, StormSStrCopy(tMessage.szAccount, pszAccount, sizeof(tMessage.szAccount)) + offsetof(BNMSG53, szAccount) + 1);
+	BnConnectSend(83, &tMessage, SStrCopy(tMessage.szAccount, pszAccount, sizeof(tMessage.szAccount)) + offsetof(BNMSG53, szAccount) + 1);
 	return TRUE;
 }
 
@@ -204,7 +205,7 @@ BOOL __fastcall BnAuthLogonResend(void)
 	BNMSG53 tMessage;
 
 	SMemCopy(tMessage.abPublic, sgtLogon.abPublic, sizeof(tMessage.abPublic));
-	BnConnectSend(83, &tMessage, StormSStrCopy(tMessage.szAccount, sgszAccount, sizeof(tMessage.szAccount)) + offsetof(BNMSG53, szAccount) + 1);
+	BnConnectSend(83, &tMessage, SStrCopy(tMessage.szAccount, sgszAccount, sizeof(tMessage.szAccount)) + offsetof(BNMSG53, szAccount) + 1);
 	return TRUE;
 }
 
@@ -230,12 +231,12 @@ BOOL __fastcall BnAuthCreate(const char *pszAccount, const char *pszPassword)
 	char szPassword[128];
 	BNMSG52 tMessage;
 
-	StormSStrCopy(szAccount, pszAccount, sizeof(szAccount));
+	SStrCopy(szAccount, pszAccount, sizeof(szAccount));
 	SStrUpper(szAccount);
-	StormSStrCopy(szPassword, pszPassword, sizeof(szPassword));
+	SStrCopy(szPassword, pszPassword, sizeof(szPassword));
 	SStrUpper(szPassword);
 	sgtSrp.MakeVerifier(szAccount, szPassword, tMessage.tVerifier.abSalt, tMessage.tVerifier.abVerifier);
-	BnConnectSend(82, &tMessage, StormSStrCopy(tMessage.szAccount, pszAccount, 2147483647) + offsetof(BNMSG52, szAccount) + 1);
+	BnConnectSend(82, &tMessage, SStrCopy(tMessage.szAccount, pszAccount, 2147483647) + offsetof(BNMSG52, szAccount) + 1);
 	return TRUE;
 }
 
@@ -248,16 +249,16 @@ BOOL __fastcall BnAuthChange(const char *pszAccount, const char *pszOldPassword,
 
 	sgdwUpgrades = 0;
 	SMemZero(&sgtLogon, sizeof(sgtLogon));
-	StormSStrCopy(szAccount, pszAccount, sizeof(szAccount));
+	SStrCopy(szAccount, pszAccount, sizeof(szAccount));
 	SStrUpper(szAccount);
-	StormSStrCopy(szOldPassword, pszOldPassword, sizeof(szOldPassword));
+	SStrCopy(szOldPassword, pszOldPassword, sizeof(szOldPassword));
 	SStrUpper(szOldPassword);
-	StormSStrCopy(szNewPassword, pszNewPassword, sizeof(szNewPassword));
+	SStrCopy(szNewPassword, pszNewPassword, sizeof(szNewPassword));
 	SStrUpper(szNewPassword);
 	sgtSrp.MakeVerifier(szAccount, szNewPassword, sgabVerifier, sgabVerifier + 32);
 	sgtSrp.InitLogon(&sgtLogon, szAccount, szOldPassword);
 	SMemCopy(tMessage.abPublic, sgtLogon.abPublic, sizeof(tMessage.abPublic));
-	BnConnectSend(85, &tMessage, StormSStrCopy(tMessage.szAccount, pszAccount, sizeof(tMessage.szAccount)) + offsetof(BNMSG53, szAccount) + 1);
+	BnConnectSend(85, &tMessage, SStrCopy(tMessage.szAccount, pszAccount, sizeof(tMessage.szAccount)) + offsetof(BNMSG53, szAccount) + 1);
 	return FALSE;
 }
 
@@ -296,7 +297,7 @@ BOOL __fastcall BnAuthUpgradeProof(DWORD dwToken)
 
 	tHashed.dwTick = GetTickCount();
 	tHashed.dwToken = dwToken;
-	CharLowerBuffA(szPassword, StormSStrCopy(szPassword, sgtLogon.szPassword, sizeof(szPassword)));
+	CharLowerBuffA(szPassword, SStrCopy(szPassword, sgtLogon.szPassword, sizeof(szPassword)));
 	GridHash(tHashed.abPasswordHash, szPassword, SStrLen(szPassword));
 	tMessage.dwTick = tHashed.dwTick;
 	GridHash(tMessage.abHash, &tHashed, sizeof(tHashed));

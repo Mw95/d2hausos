@@ -92,7 +92,7 @@ static __inline BOOL HoradricCubeParseInput(PTCUBEINPUTTXT ptInput)
 		ptInput->tItem.wFlags |= 1;
 		ptInput->tItem.wClass = 65535;
 	}
-	else if (strlen(pszText) <= 4 && (nIndex = FogExcelIndexGetIndexFromCode(sgtDataTables.ptItemTypesIndex, HoradricCubeTextCode(pszText), 0)) >= 0)
+	else if (strlen(pszText) <= 4 && (nIndex = ExcelIndexGetIndexFromCode(sgtDataTables.ptItemTypesIndex, HoradricCubeTextCode(pszText), 0)) >= 0)
 	{
 		ptInput->tItem.wFlags |= 2;
 		ptInput->tItem.wClass = (WORD)nIndex;
@@ -209,7 +209,7 @@ static __inline BOOL HoradricCubeParseOutput(PTCUBEOUTPUTTXT ptOutput)
 		ptOutput->tItem.wFlags |= 1;
 		ptOutput->tItem.wClass = (WORD)nClass;
 	}
-	else if (strlen(pszText) <= 4 && (nIndex = FogExcelIndexGetIndexFromCode(sgtDataTables.ptItemTypesIndex, HoradricCubeTextCode(pszText), 0)) >= 0)
+	else if (strlen(pszText) <= 4 && (nIndex = ExcelIndexGetIndexFromCode(sgtDataTables.ptItemTypesIndex, HoradricCubeTextCode(pszText), 0)) >= 0)
 	{
 		ptOutput->tItem.wFlags |= 2;
 		ptOutput->tItem.wClass = (WORD)nIndex;

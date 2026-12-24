@@ -1,6 +1,6 @@
 #include "Bnclient.h"
-#include "FogImports.h"
-#include "StormImports.h"
+#include "Fog.h"
+#include "Storm.h"
 #include "BnConnect.h"
 
 static DWORD sgdwLoginResult = 255;
@@ -87,7 +87,7 @@ DWORD WINAPI BnConnectPump(LPVOID pArg)
 BOOL __fastcall BnConnectGetPeerName(SOCKADDR *ptAddress, int *pnLength)
 {
 	if (sgptConnection)
-		return FogSafesockGetPeerName(sgptConnection, ptAddress, pnLength);
+		return SafesockGetPeerName(sgptConnection, ptAddress, pnLength);
 	return FALSE;
 }
 
@@ -381,7 +381,7 @@ BOOL __fastcall BnConnectOnCDKeyReply(BYTE *pbData, DWORD dwLength)
 		break;
 	case 4:
 		BnMessQueueForceReason(6);
-		StormSStrCopy(sgszCDKeyText, pbData + sizeof(DWORD), sizeof(sgszCDKeyText));
+		SStrCopy(sgszCDKeyText, (const char *)pbData + sizeof(DWORD), sizeof(sgszCDKeyText));
 		BnMessQueueSetInfo(sgszCDKeyText);
 		break;
 	}
@@ -556,8 +556,8 @@ BOOL __fastcall BnConnectOnAuthCheck(BYTE *pbData, DWORD dwLength)
 		sgadwResult[81] = TRUE;
 		BnConnectDebugPrint("User has latest version and a valid cdkey");
 		break;
-	case 256:
-		dwList = StormSStrCopy(szList, pszInfo, sizeof(szList) - 2) + 1;
+	case 0x100:
+		dwList = SStrCopy(szList, pszInfo, sizeof(szList) - 2) + 1;
 		szList[dwList++] = 0;
 		BnDownloadSetPatchList((const BYTE *)szList, dwList);
 		SRegSaveData("Patch", "Patches", 130, szList, dwList);
@@ -581,9 +581,9 @@ BOOL __fastcall BnConnectOnAuthCheck(BYTE *pbData, DWORD dwLength)
 		BnMessQueueForceReason((dwResult & 240) ? 7 : 3);
 		BnConnectDebugPrint("User has an invalid cdkey (%d)", dwResult >> 4 & 15);
 		break;
-	case 513:
-		BnMessQueueForceReason((dwResult & 240) ? 10 : 6);
-		StormSStrCopy(sgszCDKeyText, pszInfo, sizeof(sgszCDKeyText));
+	case 0x201:
+		BnMessQueueForceReason((dwResult >> 4 & 0xF) ? 10 : 6);
+		SStrCopy(sgszCDKeyText, pszInfo, sizeof(sgszCDKeyText));
 		BnMessQueueSetInfo(sgszCDKeyText);
 		BnConnectDebugPrint("CD Key is in use by %s (%d)", sgszCDKeyText, dwResult >> 4 & 15);
 		break;

@@ -8,7 +8,7 @@
 #include "StormImports.h"
 extern "C" DWORD __fastcall FogOrdinal10227(void);
 extern "C" int __cdecl StormOrdinal578(char *, DWORD, const char *, ...);
-#define StormSStrPrintf StormOrdinal578
+#define SStrPrintf StormOrdinal578
 
 struct MONITEMPERCENTDATATBLDESC
 {
@@ -78,7 +78,6 @@ static __inline void MonsterTblsInitSpeeds(int nSize)
 	DWORD dwToken;
 	int i;
 
-	D2_OPAQUE(sgptMonsterInitStats);
 #line 53
 	D2ASSERT(sgptMonsterInitStats);
 	dwSpeed = 0;
@@ -366,8 +365,8 @@ void __fastcall MonsterTblsLoadMonStats(HD2ARCHIVE hArchive)
 	{
 		memset(sgptMonsterInitStats[i].awName, 0, 60);
 		memset(sgptMonsterInitStats[i].awDescriptor, 0, 60);
-		(void)D2LangUnicodestrncpy(sgptMonsterInitStats[i].awName, D2LangStrGetStringByKey(sgptMonsterInitStats[i].Class), 60);
-		(void)D2LangUnicodestrncpy(sgptMonsterInitStats[i].awDescriptor, D2LangStrGetStringByKey(sgptMonsterInitStats[i].Descriptor), 60);
+		(void)D2LangUnicodestrncpy(sgptMonsterInitStats[i].awName, StrGetStringByKey(sgptMonsterInitStats[i].Class), 60);
+		(void)D2LangUnicodestrncpy(sgptMonsterInitStats[i].awDescriptor, StrGetStringByKey(sgptMonsterInitStats[i].Descriptor), 60);
 		sgptMonsterInitStats[i].Rarity++;
 	}
 	j = nSize;
@@ -521,7 +520,7 @@ void __fastcall MonsterTblsLoadUniqueNames(HD2ARCHIVE hArchive, char *pszName, i
 		if (strlen((*pptNames)[i].Name))
 		{
 			memset((*pptNames)[i].wszName, 0, 60);
-			(void)D2LangUnicodestrncpy((*pptNames)[i].wszName, D2LangStrGetStringByKey((*pptNames)[i].Name), 59);
+			(void)D2LangUnicodestrncpy((*pptNames)[i].wszName, StrGetStringByKey((*pptNames)[i].Name), 59);
 		}
 	}
 }
@@ -572,11 +571,11 @@ WORD *__fastcall MonsterTblsRollUniqueAppellation(PTUNIT hUnit)
 
 PTTREASURECLASSREC __fastcall MonsterTblsAddTreasureClass(const char *pszName)
 {
-	FogExcelIndexAddStr(sgtDataTables.ptTreasureClassIndex, pszName);
+	ExcelIndexAddStr(sgtDataTables.ptTreasureClassIndex, pszName);
 	if (sgtDataTables.nTreasureClassExTbl % 16 == 0)
 	{
 #line 646
-		sgtDataTables.ptTreasureClasses = (PTTREASURECLASSREC)FogErrorManagerPoolRealloc(NULL, sgtDataTables.ptTreasureClasses, (sgtDataTables.nTreasureClassExTbl + 16) * sizeof(TREASURECLASSREC), D2_THIS_FILE, __LINE__, 0);
+		sgtDataTables.ptTreasureClasses = (PTTREASURECLASSREC)ErrorManagerPoolRealloc(NULL, sgtDataTables.ptTreasureClasses, (sgtDataTables.nTreasureClassExTbl + 16) * sizeof(TREASURECLASSREC), D2_THIS_FILE, __LINE__, 0);
 	}
 	memset(&sgtDataTables.ptTreasureClasses[sgtDataTables.nTreasureClassExTbl], 0, sizeof(TREASURECLASSREC));
 	return &sgtDataTables.ptTreasureClasses[sgtDataTables.nTreasureClassExTbl++];
@@ -587,7 +586,7 @@ void __fastcall MonsterTblsGrowTreasureClass(PTTREASURECLASSREC ptTC, int nNodes
 #line 666
 	D2ASSERT(ptTC->nNumEntries < nNodes);
 #line 669
-	ptTC->ptEntries = (PTTREASURECLASSNODE)FogErrorManagerPoolRealloc(NULL, ptTC->ptEntries, (ptTC->nNumEntries + 16) * sizeof(TREASURECLASSNODE), D2_THIS_FILE, __LINE__, 0);
+	ptTC->ptEntries = (PTTREASURECLASSNODE)ErrorManagerPoolRealloc(NULL, ptTC->ptEntries, (ptTC->nNumEntries + 16) * sizeof(TREASURECLASSNODE), D2_THIS_FILE, __LINE__, 0);
 	memset(&ptTC->ptEntries[ptTC->nNumEntries], 0, (nNodes - ptTC->nNumEntries) * sizeof(TREASURECLASSNODE));
 	ptTC->nNumEntries = nNodes;
 }
@@ -644,7 +643,7 @@ PTTREASURECLASSREC __stdcall MonsterTblsFindTreasureClass(const char *pszName)
 {
 	int nIndex;
 
-	nIndex = FogExcelIndexGetIndexFromStr(sgtDataTables.ptTreasureClassIndex, pszName, 0);
+	nIndex = ExcelIndexGetIndexFromStr(sgtDataTables.ptTreasureClassIndex, pszName, 0);
 	return nIndex >= 0 ? &sgtDataTables.ptTreasureClasses[nIndex] : NULL;
 }
 
@@ -657,7 +656,7 @@ PTTREASURECLASSREC __stdcall MonsterTblsGetTreasureClassRec(int nIndex)
 
 int __stdcall MonsterTblsGetTreasureClassName(int nIndex, char *pszName)
 {
-	return FogExcelIndexGetCodeFromIndex(sgtDataTables.ptTreasureClassIndex, nIndex, pszName);
+	return ExcelIndexGetCodeFromIndex(sgtDataTables.ptTreasureClassIndex, nIndex, pszName);
 }
 
 #define OBJECT_TREASURE_LEVEL_MAX 3
@@ -705,9 +704,9 @@ static void __fastcall MonsterTblsAddItemTreasureClasses(void)
 			continue;
 		for (nLevel = 3; nLevel <= 90; nLevel += 3)
 		{
-			if (!FogExcelIndexGetCodeFromIndex(sgtDataTables.ptItemTypesIndex, nType, szCode))
+			if (!ExcelIndexGetCodeFromIndex(sgtDataTables.ptItemTypesIndex, nType, szCode))
 				continue;
-			StormSStrPrintf(szName, sizeof(szName), "%s%d", szCode, nLevel);
+			SStrPrintf(szName, sizeof(szName), "%s%d", szCode, nLevel);
 			ptTC = MonsterTblsAddTreasureClass(szName);
 			if (!ptTC)
 				continue;
@@ -757,7 +756,7 @@ static __inline void MonsterTblsFindChestTreasureClasses(void)
 		{
 			for (k = 0; k < OBJECT_TREASURE_LEVEL_MAX; k++)
 			{
-				StormSStrPrintf(szChest, sizeof(szChest), "Act %d%s Chest %s", j + 1, sgcszChestDifficulty[i], sgcszChestLevel[k]);
+				SStrPrintf(szChest, sizeof(szChest), "Act %d%s Chest %s", j + 1, sgcszChestDifficulty[i], sgcszChestLevel[k]);
 				sgtDataTables.aptChestTreasureClass[i][j][k] = MonsterTblsFindTreasureClass(szChest);
 			}
 		}
@@ -766,7 +765,7 @@ static __inline void MonsterTblsFindChestTreasureClasses(void)
 
 void __fastcall MonsterTblsLoadTreasureClass(HD2ARCHIVE hArchive)
 {
-	sgtDataTables.ptTreasureClassIndex = FogExcelIndexCreate();
+	sgtDataTables.ptTreasureClassIndex = ExcelIndexCreate();
 	MonsterTblsAddItemTreasureClasses();
 	MonsterTblsLoadTreasureClassEx(hArchive);
 	MonsterTblsFindChestTreasureClasses();
@@ -847,7 +846,7 @@ static void __fastcall MonsterTblsLoadTreasureClassItem(PTTREASURECLASSREC ptTC,
 		}
 		else
 		{
-			nIndex = FogExcelIndexGetIndexFromStr(sgtDataTables.ptTreasureClassIndex, pszItem, 0);
+			nIndex = ExcelIndexGetIndexFromStr(sgtDataTables.ptTreasureClassIndex, pszItem, 0);
 			if (nIndex > 0)
 			{
 				ptNode = MonsterTblsAddTreasureClassNode(ptTC);
@@ -881,7 +880,7 @@ static void __fastcall MonsterTblsLoadTreasureClassItem(PTTREASURECLASSREC ptTC,
 					{
 						for (n = 0; n < 6; n++)
 						{
-							StormSStrCopy(szName, ptSets->ptItemMods[k].items[n].itemsuffix, sizeof(szName));
+							SStrCopy(szName, ptSets->ptItemMods[k].items[n].itemsuffix, sizeof(szName));
 							if (!_strnicmp(szName, pszItem, 32))
 							{
 								ptNode = MonsterTblsAddTreasureClassNode(ptTC);
@@ -1007,7 +1006,7 @@ void __fastcall MonsterTblsFreeTreasureClass(void)
 {
 	int i;
 
-	FogExcelIndexFree(sgtDataTables.ptTreasureClassIndex);
+	ExcelIndexFree(sgtDataTables.ptTreasureClassIndex);
 	for (i = 0; i < sgtDataTables.nTreasureClassExTbl; i++)
 	{
 		if (sgtDataTables.ptTreasureClasses[i].ptEntries)
@@ -1025,14 +1024,14 @@ void __fastcall MonsterTblsFreeTreasureClass(void)
 void *__fastcall MonsterTblsGetTreasureClassDesc(void)
 {
 #line 1437
-	FogErrorManagerWarn("should never call this function in expansion", D2_THIS_FILE, __LINE__);
+	ErrorManagerWarn("should never call this function in expansion", D2_THIS_FILE, __LINE__);
 	return NULL;
 }
 
 void *__stdcall MonsterTblsGetTreasureClass(int nIndex)
 {
 #line 1449
-	FogErrorManagerWarn("should never call this function in expansion", D2_THIS_FILE, __LINE__);
+	ErrorManagerWarn("should never call this function in expansion", D2_THIS_FILE, __LINE__);
 	return NULL;
 }
 
@@ -1101,7 +1100,7 @@ void __fastcall MonsterTblsLoadSuperUniques(HD2ARCHIVE hArchive)
 	for (i = 0; i < nRows; i++)
 	{
 		memset(gptSuperUniquesTxt[i].wszName, 0, 60);
-		(void)D2LangUnicodestrncpy(gptSuperUniquesTxt[i].wszName, D2LangStrGetStringByKey(gptSuperUniquesTxt[i].Name), 60);
+		(void)D2LangUnicodestrncpy(gptSuperUniquesTxt[i].wszName, StrGetStringByKey(gptSuperUniquesTxt[i].Name), 60);
 	}
 	for (i = 0; i <= nRows; i++)
 	{
@@ -1214,8 +1213,8 @@ void __fastcall MonsterTblsLoadHirelings(HD2ARCHIVE hArchive)
 	for (i = 0; i < sgtDataTables.nNumHirelings; i++)
 	{
 		pString = NULL;
-		sgtDataTables.ptHirelingStats[i].wNameFirst = D2LangStrGetStringIndexByKey(sgtDataTables.ptHirelingStats[i].namefirst, &pString);
-		sgtDataTables.ptHirelingStats[i].wNameLast = D2LangStrGetStringIndexByKey(sgtDataTables.ptHirelingStats[i].namelast, &pString);
+		sgtDataTables.ptHirelingStats[i].wNameFirst = StrGetStringIdByKey(sgtDataTables.ptHirelingStats[i].namefirst, &pString);
+		sgtDataTables.ptHirelingStats[i].wNameLast = StrGetStringIdByKey(sgtDataTables.ptHirelingStats[i].namelast, &pString);
 		if (fExpansion)
 		{
 #line 1686
