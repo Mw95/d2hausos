@@ -2,7 +2,6 @@
 #include "D2Cmp.h"
 
 #include "D2Macros.h"
-#line 12
 
 #define MAX_TILEPROJECT 32
 

@@ -5,7 +5,7 @@
 #define GdiEnterAndClear GdiEnterAndClear_qjs
 #define GdiNothingSetPerspOrigin GdiNothingSetPerspOrigin_fx
 #define GdiSmackUpdate GdiSmackUpdate_qaxt
-#define GdiDrawTile GdiDrawTile_0
+#define GdiDrawTile GdiDrawTile_0i
 #define GdiNothingPlayCutscene GdiNothingPlayCutscene_i23m
 #define GdiFillSpanSelect GdiFillSpanSelect_wr34
 #define GdiGetInterface GdiGetInterface_4h0
@@ -16,10 +16,10 @@
 #define GdiDestroyBackBuffer GdiDestroyBackBuffer_o5
 #define GdiHasGamma GdiHasGamma_46
 #define GdiSmackOpen GdiSmackOpen_ens
-#define GdiSpriteDrawWallShaded GdiSpriteDrawWallShaded_d2m
+#define GdiSpriteDrawWallShaded GdiSpriteDrawWallShaded_ae6
 #define GdiSetSuspended GdiSetSuspended_udlv
 #define GdiNothingResetPerspDepth GdiNothingResetPerspDepth_buds
-#define GdiSpriteDrawUnitBlocks GdiSpriteDrawUnitBlocks_md
+#define GdiSpriteDrawUnitBlocks GdiSpriteDrawUnitBlocks_y9
 #define GdiOpenCutscene GdiOpenCutscene_tnn
 #define GdiDrawCelSkip GdiDrawCelSkip_nyyd
 #define GdiDrawCel GdiDrawCel_f1h
@@ -62,4 +62,5 @@
 #define GdiFillRect GdiFillRect_x9jt
 #define GdiLeavePause GdiLeavePause_8hvt3
 
+#define GdiSpriteDrawWallLow GdiSpriteDrawWallLow_hsy
 #endif

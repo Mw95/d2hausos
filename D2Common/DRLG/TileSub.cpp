@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\DRLG\\TileSub.cpp"
 #include "../D2Common.h"
-#include "D2Common.imports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "Drlg.h"
 
@@ -19,105 +20,103 @@ static __inline int sLvlSubGetLayerCell(int nLayers, DRLGGRID *ptGrid, int nX, i
 	return 0;
 }
 
-void __fastcall TileSubRun(PTTILESUBCTX ptCtx)
+static __inline BOOL sLvlSubPlaceClusterAnywhere(PTTILESUBCTX ptCtx, PTLVLSUBTXT ptTileSub, PTPRESETCLUSTER ptCluster)
 {
-	PTLVLSUBTXT ptTileSub;
-	PTPRESETDS1 ptFile;
-	PTPRESETCLUSTER ptCluster;
+	struct { int x; int y; } anCells[256], tSwap;
 	DRLGLEVEL *ptLevel;
 	DRLGCOORDS *ptRect;
-	struct HD2ARCHIVE__ *hArchive;
-	struct { int x; int y; } anCells[256], tSwap;
-	int nClusters;
-	int nStart;
 	int nAdjust;
 	int nWidth;
 	int nHeight;
 	int nCells;
 	int nA;
 	int nB;
-	int nAlternate;
 	BOOL fBorder;
 	BOOL fWild;
 	BOOL fSkipCentre;
 	DWORD dwFlags;
-	int i;
 	int j;
 	int nX;
 	int nY;
-	BOOL fPlaced;
+
+	ptRect = ptCtx->ptCellRect;
+	ptLevel = ptCtx->ptDrlgLevel;
+	fBorder = ptCtx->nType == 1;
+	dwFlags = ptLevel->field_38.pOutdoor->dwFlags & 12;
+	fWild = (int)ptLevel->eLevelId >= 2 && (int)ptLevel->eLevelId <= 7;
+	nAdjust = fBorder && dwFlags ? -1 : 1;
+	nWidth = ptRect->nSizeTileX - ptCluster->nWidth * ptTileSub->GridSize + nAdjust;
+	nHeight = ptRect->nSizeTileY - ptCluster->nHeight * ptTileSub->GridSize + 1;
+	nCells = nHeight * nWidth;
+	if (nCells)
+	{
+		fSkipCentre = fBorder && fWild && nWidth < 6 && nHeight < 6;
+		for (j = 0; j < nCells; j++)
+		{
+			anCells[j].x = j % nWidth;
+			anCells[j].y = j / nWidth;
+		}
+		for (j = 0; j < nCells; j++)
+		{
+			nA = sDrawBelow(&ptLevel->tSeed, nCells);
+			nB = sDrawBelow(&ptLevel->tSeed, nCells);
+			tSwap = anCells[nA];
+			anCells[nA] = anCells[nB];
+			anCells[nB] = tSwap;
+		}
+		for (j = 0; j < nCells; j++)
+		{
+			nX = anCells[j].x;
+			nY = anCells[j].y;
+			if (fSkipCentre && nX == 2 && nY == 2)
+				continue;
+			if (sLvlSubTestClusterFits(nX, nY, ptCtx, ptCluster, ptTileSub))
+			{
+				sLvlSubPlaceCluster(nX, nY, ptCtx, ptCluster, ptTileSub, (ptCluster->nWidth + 1) * (sDrawBelow(&ptLevel->tSeed, ptCluster->nAlternates) + 1));
+				if (ptTileSub->BordType == 0 || ptTileSub->BordType == 1)
+					return TRUE;
+			}
+		}
+	}
+	return FALSE;
+}
+
+static __inline void sLvlSubPlaceClusters(PTTILESUBCTX ptCtx, PTLVLSUBTXT ptTileSub)
+{
+	PTPRESETDS1 ptFile;
+	DRLGLEVEL *ptLevel;
+	int nClusters;
+	int nStart;
+	int i;
+
+	ptFile = ptTileSub->ptFile;
+	ptLevel = ptCtx->ptDrlgLevel;
+	nClusters = ptFile->nClusters;
+	nStart = 0;
+	if (!nClusters)
+		return;
+	if (ptCtx->nWildcardIndex == -1)
+		ptCtx->nWildcardIndex = 62;
+	if (!ptTileSub->BordType)
+		nStart = sDrawBelow(&ptLevel->tSeed, nClusters);
+	for (i = 0; i < nClusters; i++)
+	{
+		if (sLvlSubPlaceClusterAnywhere(ptCtx, ptTileSub, &ptFile->ptClusters[(nStart + i) % nClusters]) && !ptTileSub->BordType)
+			return;
+	}
+}
+
+void __fastcall TileSubRun(PTTILESUBCTX ptCtx)
+{
+	PTLVLSUBTXT ptTileSub;
+	struct HD2ARCHIVE__ *hArchive;
 
 	ptTileSub = LvlTblsGetTileSubs(ptCtx->nType);
-	hArchive = ptCtx->ptLevel->ptAct->hArchive;
+	hArchive = ptCtx->ptDrlgLevel->ptDrlg->hArchive;
 	for (; ptTileSub->Type == ptCtx->nType; ptTileSub++)
 	{
 		TileSubLoadFile(hArchive, ptTileSub);
-		ptFile = ptTileSub->ptFile;
-		ptLevel = ptCtx->ptLevel;
-		nStart = 0;
-		nClusters = ptFile->nClusters;
-		if (!nClusters)
-			continue;
-		if (ptCtx->nWildcardIndex == -1)
-			ptCtx->nWildcardIndex = 62;
-		if (!ptTileSub->BordType)
-			nStart = sDrawBelow(&ptLevel->tSeed, nClusters);
-		for (i = 0; i < nClusters; i++)
-		{
-			ptCluster = &ptFile->ptClusters[(i + nStart) % nClusters];
-			ptRect = ptCtx->ptCellRect;
-			ptLevel = ptCtx->ptLevel;
-			fBorder = ptCtx->nType == 1;
-			dwFlags = ptLevel->field_38.pOutdoor->dwFlags & 12;
-			fWild = (int)ptLevel->nLevelId >= 2 && (int)ptLevel->nLevelId <= 7;
-			if (fBorder && dwFlags)
-				nAdjust = -1;
-			else
-				nAdjust = 1;
-			nWidth = ptRect->nSizeTileX - ptCluster->nWidth * ptTileSub->GridSize + nAdjust;
-			nHeight = ptRect->nSizeTileY - ptCluster->nHeight * ptTileSub->GridSize + 1;
-			nCells = nHeight * nWidth;
-			if (!nCells)
-				continue;
-			fSkipCentre = fBorder && fWild && nWidth < 6 && nHeight < 6;
-			fPlaced = FALSE;
-			for (j = 0; j < nCells; j++)
-			{
-				anCells[j].x = j % nWidth;
-				anCells[j].y = j / nWidth;
-			}
-			for (j = 0; j < nCells; j++)
-			{
-				nA = sDrawBelow(&ptLevel->tSeed, nCells);
-				nB = sDrawBelow(&ptLevel->tSeed, nCells);
-				tSwap = anCells[nA];
-				anCells[nA] = anCells[nB];
-				anCells[nB] = tSwap;
-			}
-			for (j = 0; j < nCells; j++)
-			{
-				nX = anCells[j].x;
-				nY = anCells[j].y;
-				if (fSkipCentre && nX == 2 && nY == 2)
-					continue;
-				if (0)
-				{
-					sLvlSubTestClusterFits(nX, nY, ptCtx, ptCluster, ptTileSub);
-					sLvlSubPlaceCluster(nX, nY, ptCtx, ptCluster, ptTileSub, 0);
-				}
-				if (!sLvlSubTestClusterFits(nX, nY, ptCtx, ptCluster, ptTileSub))
-					continue;
-				nAlternate = sDrawBelow(&ptLevel->tSeed, ptCluster->nAlternates);
-				sLvlSubPlaceCluster(nX, nY, ptCtx, ptCluster, ptTileSub, (ptCluster->nWidth + 1) * (nAlternate + 1));
-				if (ptTileSub->BordType == 0 || ptTileSub->BordType == 1)
-				{
-					fPlaced = TRUE;
-					break;
-				}
-			}
-			if (fPlaced && ptTileSub->BordType == 0)
-				break;
-		}
+		sLvlSubPlaceClusters(ptCtx, ptTileSub);
 	}
 }
 
@@ -145,7 +144,7 @@ static BOOL __fastcall sLvlSubTestClusterFits(int nX, int nY, PTTILESUBCTX ptCtx
 			nDest = DrlgGridGet(ptCtx->ptDefGrid, x, y);
 			if (ptCtx->pfnCheckCell)
 			{
-				if (!ptCtx->pfnCheckCell(ptCtx->ptLevel, x, y, nDest, nMask, nCell))
+				if (!ptCtx->pfnCheckCell(ptCtx->ptDrlgLevel, x, y, nDest, nMask, nCell))
 					return FALSE;
 			}
 			else if (nCell & 1)
@@ -153,12 +152,12 @@ static BOOL __fastcall sLvlSubTestClusterFits(int nX, int nY, PTTILESUBCTX ptCtx
 				nIndex = ((nCell >> 8) & 255) - 1;
 				if (nIndex != ptCtx->nWildcardIndex && ptCtx->nDefBase + nIndex != nDest)
 					return FALSE;
-				if (!ptCtx->pfnCellTestOpen(ptCtx->ptLevel, x, y))
+				if (!ptCtx->pfnCellTestOpen(ptCtx->ptDrlgLevel, x, y))
 					return FALSE;
 			}
 			else if (nMask & 2)
 			{
-				if (!ptCtx->pfnTryPlacePreset(ptCtx->ptLevel, x, y, 0, 0, 0))
+				if (!ptCtx->pfnTryPlacePreset(ptCtx->ptDrlgLevel, x, y, 0, 0, 0))
 					return FALSE;
 			}
 		}
@@ -181,7 +180,7 @@ static void __fastcall sLvlSubPlaceCluster(int nX, int nY, PTTILESUBCTX ptCtx, P
 	int i;
 	int j;
 
-	ptLevel = ptCtx->ptLevel;
+	ptLevel = ptCtx->ptDrlgLevel;
 	nFileX = ptCluster->nX + nOffset;
 	nFileY = ptCluster->nY;
 	nX -= nX % ptTileSub->GridSize;
@@ -218,85 +217,88 @@ static void __fastcall sLvlSubPlaceClusterInRoom(void *pPool, int nX, int nY, PT
 static BOOL __fastcall sLvlSubTestFitsSame(int nX, int nY, PTTILESUBROOM ptCtx, PTPRESETCLUSTER ptCluster, PTLVLSUBTXT ptTileSub);
 static void __fastcall sLvlSubPlaceRandomTrials(PTTILESUBROOM ptCtx, PTLVLSUBTXT ptTileSub);
 
-void __fastcall TileSubRoomRun(PTTILESUBROOM ptCtx)
+static __inline void sLvlSubPlaceEverywhere(PTTILESUBROOM ptCtx, PTLVLSUBTXT ptTileSub)
 {
-	PTLVLSUBTXT ptTileSub;
 	PTPRESETDS1 ptFile;
 	PTPRESETCLUSTER ptCluster;
 	ROOM *ptRoom;
-	struct HD2ARCHIVE__ *hArchive;
 	void *pPool;
-	DWORD dwMask;
 	int nWidth;
 	int nHeight;
-	int nAlternate;
+	int i;
 	int x;
 	int y;
-	int i;
 	int nX;
 	int nY;
+	int nPick;
+	int nRoll;
+	BOOL fFits;
+
+	ptRoom = ptCtx->ptRoom;
+	ptFile = ptTileSub->ptFile;
+	pPool = ptRoom->ptDrlgLevel->ptDrlg->pMemPool;
+	for (i = 0; i < ptFile->nClusters; i++)
+	{
+		ptCluster = &ptFile->ptClusters[i];
+		nWidth = ptRoom->tCoords.nSizeTileX - ptCluster->nWidth + 1;
+		nHeight = ptRoom->tCoords.nSizeTileY - ptCluster->nHeight + 1;
+		if (nWidth <= 0 || nHeight <= 0)
+			continue;
+		switch (ptFile->field_00)
+		{
+		case 1:
+			for (y = 1; y < nHeight; y++)
+			{
+				for (x = 1; x < nWidth; x++)
+				{
+					fFits = sLvlSubTestFitsOpen(x, y, ptCtx, ptCluster, ptTileSub);
+					if (fFits)
+						sLvlSubPlaceClusterInRoom(pPool, x, y, ptCtx, ptCluster, ptTileSub, 0);
+				}
+			}
+			break;
+		case 2:
+			for (nY = 0; nY < nHeight; nY++)
+			{
+				for (nX = 0; nX < nWidth; nX++)
+				{
+					fFits = sLvlSubTestFitsSame(nX, nY, ptCtx, ptCluster, ptTileSub);
+					if (fFits)
+					{
+						nRoll = SeedRand(&ptRoom->tSeed, 100);
+						if (ptTileSub->Prob[ptCtx->nSubTheme] < nRoll)
+						{
+							nPick = sDrawBelow(&ptRoom->tSeed, ptCluster->nAlternates);
+							sLvlSubPlaceClusterInRoom(pPool, nX, nY, ptCtx, ptCluster, ptTileSub, (nPick + 1) * (ptCluster->nWidth + 1));
+						}
+					}
+				}
+			}
+			break;
+		}
+	}
+}
+
+void __fastcall TileSubRoomRun(PTTILESUBROOM ptCtx)
+{
+	PTLVLSUBTXT ptTileSub;
+	struct HD2ARCHIVE__ *hArchive;
+	DWORD dwMask;
 
 	if (ptCtx->nType == -1)
 		return;
 	ptTileSub = LvlTblsGetTileSubs(ptCtx->nType);
 	dwMask = ptCtx->dwPicks;
-	hArchive = ptCtx->ptRoom->ptLevel->ptAct->hArchive;
+	hArchive = ptCtx->ptRoom->ptDrlgLevel->ptDrlg->hArchive;
 	for (; dwMask; dwMask >>= 1, ptTileSub++)
 	{
 		if (!(dwMask & 1))
 			continue;
 		TileSubLoadFile(hArchive, ptTileSub);
 		if (ptTileSub->CheckAll)
-		{
-			ptRoom = ptCtx->ptRoom;
-			ptFile = ptTileSub->ptFile;
-			pPool = ptRoom->ptLevel->ptAct->pMemPool;
-			for (i = 0; i < ptFile->nClusters; i++)
-			{
-				ptCluster = &ptFile->ptClusters[i];
-				nWidth = ptRoom->tCoords.nSizeTileX - ptCluster->nWidth + 1;
-				nHeight = ptRoom->tCoords.nSizeTileY - ptCluster->nHeight + 1;
-				if (nWidth <= 0 || nHeight <= 0)
-					continue;
-				switch (ptFile->field_00)
-				{
-				case 1:
-					for (y = 1; y < nHeight; y++)
-					{
-						for (x = 1; x < nWidth; x++)
-						{
-							if (sLvlSubTestFitsOpen(x, y, ptCtx, ptCluster, ptTileSub))
-								sLvlSubPlaceClusterInRoom(pPool, x, y, ptCtx, ptCluster, ptTileSub, 0);
-						}
-					}
-					break;
-				case 2:
-					for (nY = 0; nY < nHeight; nY++)
-					{
-						for (nX = 0; nX < nWidth; nX++)
-						{
-							if (!sLvlSubTestFitsSame(nX, nY, ptCtx, ptCluster, ptTileSub))
-								continue;
-							if (ptTileSub->Prob[ptCtx->nSubTheme] >= (int)SeedRand(&ptRoom->tSeed, 100))
-								continue;
-							if (ptCluster->nAlternates)
-								nAlternate = (int)SeedRand(&ptRoom->tSeed, ptCluster->nAlternates);
-							else
-								nAlternate = 0;
-							sLvlSubPlaceClusterInRoom(pPool, nX, nY, ptCtx, ptCluster, ptTileSub, (ptCluster->nWidth + 1) * (nAlternate + 1));
-						}
-					}
-					break;
-				}
-			}
-		}
+			sLvlSubPlaceEverywhere(ptCtx, ptTileSub);
 		else
 			sLvlSubPlaceRandomTrials(ptCtx, ptTileSub);
-			if (0)
-			{
-				sLvlSubPlaceRandomTrials(ptCtx, ptTileSub);
-				sLvlSubTestFitsSame(0, 0, ptCtx, 0, ptTileSub);
-			}
 	}
 }
 
@@ -466,7 +468,7 @@ static void __fastcall sLvlSubPlaceRandomTrials(PTTILESUBROOM ptCtx, PTLVLSUBTXT
 	int n;
 
 	ptRoom = ptCtx->ptRoom;
-	pPool = ptRoom->ptLevel->ptAct->pMemPool;
+	pPool = ptRoom->ptDrlgLevel->ptDrlg->pMemPool;
 	ptFile = ptTileSub->ptFile;
 	nMax = ptTileSub->Max[ptCtx->nSubTheme];
 	if (!ptFile->nClusters)

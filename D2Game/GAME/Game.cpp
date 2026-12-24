@@ -1141,7 +1141,7 @@ DWORD __stdcall GameProcessMessages(void)
 		if (nLength == -1)
 			break;
 		bAny = TRUE;
-		ArenaSrvMsgDispatch((SRVMSG *)abMessage, nLength);
+		ProcessCltSysMessage((SRVMSG *)abMessage, nLength);
 	}
 	while (1)
 	{
@@ -1149,7 +1149,7 @@ DWORD __stdcall GameProcessMessages(void)
 		if (nLength == -1)
 			break;
 		bAny = TRUE;
-		CCmdProcess((SRVMSG *)abMessage, nLength);
+		ProcessClientMessage((SRVMSG *)abMessage, nLength);
 	}
 	while (1)
 	{

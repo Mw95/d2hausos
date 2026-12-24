@@ -3,7 +3,7 @@
 
 #define DdFillSquare DdFillSquare_r09f
 #define DdSmackOpen DdSmackOpen_s6
-#define DdSpriteDrawWallLow DdSpriteDrawWallLow_iee
+#define DdSpriteDrawWallLow DdSpriteDrawWallLow_ft
 #define DdDrawCelSkip DdDrawCelSkip_ws5k
 #define DdNothingSetUnreadDword DdNothingSetUnreadDword_8
 #define DdReinit DdReinit_6
@@ -17,7 +17,7 @@
 #define DdDrawCelPreMap DdDrawCelPreMap_bm
 #define DdFillRect DdFillRect_8x7t
 #define DdNothingFlushCaches DdNothingFlushCaches_r0i
-#define DdSpriteDrawUnitBlocks DdSpriteDrawUnitBlocks_k
+#define DdSpriteDrawUnitBlocks DdSpriteDrawUnitBlocks_96
 #define DdSpriteWarp DdSpriteWarp_8p
 #define DdGetFrameOpenQuery DdGetFrameOpenQuery_63
 #define DdUnlockRender DdUnlockRender_nlz
@@ -52,12 +52,12 @@
 #define DdGetDrawCtxFlag DdGetDrawCtxFlag_62g
 #define DdFillSpan DdFillSpan_q
 #define DdPresent DdPresent_moh
-#define DdSpriteDrawWallShaded DdSpriteDrawWallShaded_z
+#define DdSpriteDrawWallShaded DdSpriteDrawWallShaded_hg
 #define DdGetScreenSize DdGetScreenSize_apha
 #define DdSetGamma DdSetGamma_spps
 #define DdLogError DdLogError_hf61
 #define DdSmackUpdate DdSmackUpdate_ssw
 #define DdNothingPerspProjectDepth DdNothingPerspProjectDepth_k
 
-#define DdDrawTile DdDrawTile_g
+#define DdDrawTile DdDrawTile_bja
 #endif

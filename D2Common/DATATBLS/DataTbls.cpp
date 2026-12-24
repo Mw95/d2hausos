@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\DATATBLS\\DataTbls.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "DataTbls.h"
 #include <stddef.h>
@@ -451,14 +452,14 @@ void * __stdcall DataTblsAllocAndTokenize(void *pDescriptors, char *pBuffer, int
 	int nByteSize;
 	void *pRecords;
 
-	ptFile = (EXCELFILE *)D2CommonExcelOpen(pBuffer, nSize);
-	nRows = (int)D2CommonExcelFileGetRowCount(ptFile);
+	ptFile = (EXCELFILE *)ExcelOpen(pBuffer, nSize);
+	nRows = (int)ExcelFileGetRowCount(ptFile);
 	nByteSize = nRows * nStride;
 #line 696
 	pRecords = D2ALLOCPOOL(NULL, nByteSize);
 	memset(pRecords, 0, nByteSize);
-	D2CommonExcelParseRecords(ptFile, pDescriptors, pRecords, nRows, nStride);
-	D2CommonExcelFileFree(ptFile);
+	ExcelParseRecords(ptFile, (struct EXCELCOLDESC *)pDescriptors, (BYTE *)pRecords, nRows, nStride);
+	ExcelFileFree(ptFile);
 	*pnRows = nRows;
 	return pRecords;
 }

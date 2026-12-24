@@ -108,7 +108,7 @@ void __fastcall ClientSetLeaveAfterVideo(void)
 void __fastcall ClientResetVideoState(void)
 {
 	sgbLeaveAfterVideo = 0;
-	sgbFastCpu = FogCpuIsSlow() == 0;
+	sgbFastCpu = CpuIsSlow() == 0;
 }
 
 void __fastcall ClientAppModePush(int nMode)
@@ -208,7 +208,7 @@ void __cdecl ClientDeactivate(void)
 	hWnd = D2gfxWindowGetHandle();
 	if (hWnd)
 		SendMessageA(hWnd, WM_ACTIVATEAPP, 0, 0);
-	D2gfxWindowShowAppBars();
+	WindowShowAppBars();
 }
 
 INIT_PARAMS * __fastcall ClientGetParams(void)
@@ -328,7 +328,7 @@ int __stdcall ClientMain(HINSTANCE hInstance, INIT_PARAMS *ptParams)
 	int nResult;
 
 	sgptParams = ptParams;
-	FogMemPoolSystemCompact(0);
+	MemPoolSystemCompact(0);
 	FogMemPoolSystemDisable(0, 1);
 	sghInst = hInstance;
 	GetModuleFileNameA(hInstance, sgszModuleFile, 260);
@@ -360,7 +360,7 @@ int __stdcall ClientMain(HINSTANCE hInstance, INIT_PARAMS *ptParams)
 	}
 	D2WinCloseParent();
 	D2CommonDataTblsFreeAll();
-	D2LangStrDeleteTable();
+	StrDeleteTable();
 	LngFree();
 	D2CommonProfDump();
 	MsgShutdownLocalServer();

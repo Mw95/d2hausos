@@ -7,7 +7,6 @@
 #include "FogImports.h"
 #pragma inline_depth(2)
 
-#line 22
 
 #define SPRITECACHE_BLOCKS	5120
 
@@ -32,10 +31,10 @@ void __fastcall SpriteCacheGrow(D2SPRITECACHE *ptCache, D2SPRITEBLOCK *ptBlock, 
 static void __fastcall SpriteCacheLink(D2SPRITECACHE *ptCache, D2SPRITEBLOCK *ptBlock, BOOL fLoad);
 static D2SPRITEBLOCK * __fastcall SpriteCachePopHead(D2SPRITECACHE *ptCache, BOOL fLoad);
 static void __fastcall SpriteCacheUnlink(D2SPRITECACHE *ptCache, D2SPRITEBLOCK *ptBlock);
-static D2CELDATA * __fastcall SpriteCacheGetCelData(D2CELCONTEXT *ptCelContext, char *pszPath, char *pszName);
-static void __fastcall SpriteCacheMakePath(D2CELCONTEXT *ptCelContext, char *pszPath, char *pszName);
-static void __fastcall SpriteCacheInitHardwareCelData(D2CELDATA *ptCelData, D2CELCONTEXT *ptCelContext, D2GFXNODE *ptGfxNode);
-static BOOL __fastcall SpriteCacheLoadSynch(D2CELCONTEXT *ptCelContext, D2CELDATA *ptCelData, DWORD dwDirBlock, DWORD dwBlockSize, const char *pszPath);
+static D2CELDATA * __fastcall sValidateCelData(D2CELCONTEXT *ptCelContext, char *pszPath, char *pszName);
+static void __fastcall sCreateItemFileName(D2CELCONTEXT *ptCelContext, char *pszPath, char *pszName);
+static void __fastcall sInitializeHardwareCelData(D2CELDATA *ptCelData, D2CELCONTEXT *ptCelContext, D2GFXNODE *ptGfxNode);
+static BOOL __fastcall sValidateSynchLoadDirectionBlock(D2CELCONTEXT *ptCelContext, D2CELDATA *ptCelData, DWORD dwDirBlock, DWORD dwBlockSize, const char *pszPath);
 static __inline D2CEL * __fastcall SpriteCacheGetCel(D2CELCONTEXT *ptCelContext, D2GFXNODE *ptGfxNode);
 static void __fastcall SpriteCacheLoadAhead(D2CELCONTEXT *ptCelContext, DWORD dwDirBlock, DWORD dwDirBlockSize, D2CELDATA *ptCelData, const char *pszPath, BOOL fAsync);
 static BOOL __fastcall SpriteCacheLoadAsync(D2CELCONTEXT *ptCelContext, D2CELDATA *ptCelData, DWORD dwDirBlock, DWORD dwBlockSize, const char *pszPath);
@@ -181,7 +180,7 @@ BOOL WINAPI SpriteCacheGetContextCel(D2CELCONTEXT *ptCelContext, BOOL fPoll, BOO
 	}
 	char szPath[MAX_PATH] = { 0 };
 	char szName[MAX_PATH] = { 0 };
-	ptCelData = SpriteCacheGetCelData(ptCelContext, szPath, szName);
+	ptCelData = sValidateCelData(ptCelContext, szPath, szName);
 	dwDirBlock = 0;
 	dwDirBlockSize = 0;
 	ptElement = GfxHashFind(&sgtGfxHash, ptCelContext, &dwDirBlock, &dwDirBlockSize, ptCelData);
@@ -218,7 +217,7 @@ BOOL WINAPI SpriteCacheGetContextCel(D2CELCONTEXT *ptCelContext, BOOL fPoll, BOO
 			return FogAsyncDataIsLoaded(ptGfxNode->tGfxBlock.lpAsyncData) != 0;
 		SpriteCacheTouch(&sgtGfxCache, ptElement->ptCacheBlock);
 		if (!ptGfxNode->tGfxBlock.fHardwareCelData)
-			SpriteCacheInitHardwareCelData(ptCelData, ptCelContext, ptGfxNode);
+			sInitializeHardwareCelData(ptCelData, ptCelContext, ptGfxNode);
 		ptCelContext->hCel = SpriteCacheGetCel(ptCelContext, ptGfxNode);
 #line 1550
 		D2ASSERT(ptCelContext->hCel);
@@ -229,14 +228,14 @@ BOOL WINAPI SpriteCacheGetContextCel(D2CELCONTEXT *ptCelContext, BOOL fPoll, BOO
 	{
 		if (fPoll)
 			return FALSE;
-		fResult = SpriteCacheLoadSynch(ptCelContext, ptCelData, dwDirBlock, dwDirBlockSize, szPath);
+		fResult = sValidateSynchLoadDirectionBlock(ptCelContext, ptCelData, dwDirBlock, dwDirBlockSize, szPath);
 		if (fResult)
 			SpriteCacheLoadAhead(ptCelContext, dwDirBlock, dwDirBlockSize, ptCelData, szPath, fAsyncAhead);
 	}
 	return fResult;
 }
 
-static D2CELDATA * __fastcall SpriteCacheGetCelData(D2CELCONTEXT *ptCelContext, char *pszPath, char *pszName)
+static D2CELDATA * __fastcall sValidateCelData(D2CELCONTEXT *ptCelContext, char *pszPath, char *pszName)
 {
 	D2CELDATAELEMENT *ptHashTableElement;
 	D2CELDATA *ptCelData;
@@ -250,7 +249,7 @@ static D2CELDATA * __fastcall SpriteCacheGetCelData(D2CELCONTEXT *ptCelContext, 
 	HANDLE hFile;
 	DWORD i;
 
-	SpriteCacheMakePath(ptCelContext, pszPath, pszName);
+	sCreateItemFileName(ptCelContext, pszPath, pszName);
 	ptHashTableElement = CelDataHashFind(&sgtCelDataHash, pszName);
 	if (ptHashTableElement)
 	{
@@ -379,7 +378,7 @@ static __inline void SpriteCacheMissilePath(D2CELCONTEXT *ptCelContext, char *ps
 		wsprintfA(pszPath, "%s\\%s.dc6", "DATA\\GLOBAL\\MISSILES", pszName);
 }
 
-static void __fastcall SpriteCacheMakePath(D2CELCONTEXT *ptCelContext, char *pszPath, char *pszName)
+static void __fastcall sCreateItemFileName(D2CELCONTEXT *ptCelContext, char *pszPath, char *pszName)
 {
 	char szUnit[4];
 	char szComponent[4];
@@ -458,7 +457,7 @@ static void __fastcall SpriteCacheMakePath(D2CELCONTEXT *ptCelContext, char *psz
 		strcat(pszPath, ".DC6");
 }
 
-static void __fastcall SpriteCacheInitHardwareCelData(D2CELDATA *ptCelData, D2CELCONTEXT *ptCelContext, D2GFXNODE *ptGfxNode)
+static void __fastcall sInitializeHardwareCelData(D2CELDATA *ptCelData, D2CELCONTEXT *ptCelContext, D2GFXNODE *ptGfxNode)
 {
 	char szMessage[256];
 	D2CELSLOT *ptSlot;
@@ -492,7 +491,7 @@ static void __fastcall SpriteCacheInitHardwareCelData(D2CELDATA *ptCelData, D2CE
 			char szPath[MAX_PATH] = { 0 };
 			char szName[MAX_PATH] = { 0 };
 
-			SpriteCacheMakePath(ptCelContext, szPath, szName);
+			sCreateItemFileName(ptCelContext, szPath, szName);
 #line 1197
 			D2FATAL((char *)(INT_PTR)FogDataArraysSprintf((DWORD)szMessage, (DWORD) "[sInitializeHardwareCelData] There offsets are screwed for the Cel File:\n\n%s\n\n" "Please tell Jon Morin!\n", (DWORD)szPath));
 
@@ -556,7 +555,7 @@ static __inline DWORD SpriteCacheDirection(D2CELCONTEXT *ptCelContext, D2GFXBLOC
 static __inline void SpriteCacheSetCel(D2CELCONTEXT *ptCelContext, D2CELDATA *ptCelData, D2GFXNODE *ptGfxNode)
 {
 	if (!ptGfxNode->tGfxBlock.fHardwareCelData)
-		SpriteCacheInitHardwareCelData(ptCelData, ptCelContext, ptGfxNode);
+		sInitializeHardwareCelData(ptCelData, ptCelContext, ptGfxNode);
 	ptCelContext->hCel = SpriteCacheGetCel(ptCelContext, ptGfxNode);
 #line 1284
 	D2ASSERT(ptCelContext->hCel);
@@ -580,7 +579,7 @@ static __inline BOOL SpriteCacheAddSynchNode(D2SPRITEBLOCK *ptBlock, D2GFXNODE *
 	return TRUE;
 }
 
-static BOOL __fastcall SpriteCacheLoadSynch(D2CELCONTEXT *ptCelContext, D2CELDATA *ptCelData, DWORD dwDirBlock, DWORD dwBlockSize, const char *pszPath)
+static BOOL __fastcall sValidateSynchLoadDirectionBlock(D2CELCONTEXT *ptCelContext, D2CELDATA *ptCelData, DWORD dwDirBlock, DWORD dwBlockSize, const char *pszPath)
 {
 	char szMessage[256];
 	D2SPRITEBLOCK *ptBlock;
@@ -639,7 +638,7 @@ static BOOL __fastcall SpriteCacheLoadSynch(D2CELCONTEXT *ptCelContext, D2CELDAT
 			char szPath[MAX_PATH] = { 0 };
 			char szName[MAX_PATH] = { 0 };
 
-			SpriteCacheMakePath(ptCelContext, szPath, szName);
+			sCreateItemFileName(ptCelContext, szPath, szName);
 #line 638
 			D2ASSERTMSG(0, (char *)(INT_PTR)FogDataArraysSprintf((DWORD)szMessage, (DWORD) "[sValidateSynchLoadDirectionBlock] There are differences between the CEL Data and the " "Cel File:\n\n%s", (DWORD)szPath));
 
@@ -741,7 +740,7 @@ static void __fastcall SpriteCacheLoadAhead(D2CELCONTEXT *ptCelContext, DWORD dw
 	if (fAsync)
 		SpriteCacheLoadAsync(ptCelContext, ptCelData, 1, dwDirBlockSize, pszPath);
 	else
-		SpriteCacheLoadSynch(ptCelContext, ptCelData, 1, dwDirBlockSize, pszPath);
+		sValidateSynchLoadDirectionBlock(ptCelContext, ptCelData, 1, dwDirBlockSize, pszPath);
 }
 
 static __inline BOOL SpriteCacheAddAsyncNode(D2SPRITEBLOCK *ptBlock, D2GFXNODE *ptGfxNode, D2CELCONTEXT *ptCelContext, D2CELDATA *ptCelData)
@@ -870,7 +869,7 @@ BOOL WINAPI SpriteCacheLoadContext(D2CELCONTEXT *ptCelContext)
 		char szPath[MAX_PATH] = { 0 };
 		char szName[MAX_PATH] = { 0 };
 
-		ptCelData = SpriteCacheGetCelData(ptCelContext, szPath, szName);
+		ptCelData = sValidateCelData(ptCelContext, szPath, szName);
 		dwDirBlock = 0;
 		dwDirBlockSize = 0;
 		ptHashTableElement = GfxHashFind(&sgtGfxHash, ptCelContext, &dwDirBlock, &dwDirBlockSize, ptCelData);

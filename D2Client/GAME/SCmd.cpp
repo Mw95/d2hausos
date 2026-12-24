@@ -898,18 +898,18 @@ static void __fastcall SCmdReadPlayerStatsAndPos(BYTE *pbCmd, SCMD_18DATA *ptDat
 {
 	BITBUFFER tBits;
 
-	FogBitManipInitBuffer(&tBits, pbCmd, 21);
-	ptData->bCmd = (BYTE)FogBitManipReadUnsigned(&tBits, 8);
-	ptData->dwId = FogBitManipReadUnsigned(&tBits, 16) & 65535;
-	ptData->dwHitpoints = FogBitManipReadUnsigned(&tBits, 21);
-	ptData->dwMana = FogBitManipReadUnsigned(&tBits, 21);
-	ptData->dwStamina = FogBitManipReadUnsigned(&tBits, 21);
-	ptData->bHpRegen = (BYTE)FogBitManipReadUnsigned(&tBits, 7);
-	ptData->bManaRecovery = (BYTE)FogBitManipReadUnsigned(&tBits, 7);
-	ptData->wX = (WORD)FogBitManipReadUnsigned(&tBits, 16);
-	ptData->wY = (WORD)FogBitManipReadUnsigned(&tBits, 16);
-	ptData->wTargetX = (WORD)FogBitManipReadUnsigned(&tBits, 16);
-	ptData->wTargetY = (WORD)FogBitManipReadUnsigned(&tBits, 16);
+	BitManipInitBuffer(&tBits, pbCmd, 21);
+	ptData->bCmd = (BYTE)BitManipReadUnsigned(&tBits, 8);
+	ptData->dwId = BitManipReadUnsigned(&tBits, 16) & 65535;
+	ptData->dwHitpoints = BitManipReadUnsigned(&tBits, 21);
+	ptData->dwMana = BitManipReadUnsigned(&tBits, 21);
+	ptData->dwStamina = BitManipReadUnsigned(&tBits, 21);
+	ptData->bHpRegen = (BYTE)BitManipReadUnsigned(&tBits, 7);
+	ptData->bManaRecovery = (BYTE)BitManipReadUnsigned(&tBits, 7);
+	ptData->wX = (WORD)BitManipReadUnsigned(&tBits, 16);
+	ptData->wY = (WORD)BitManipReadUnsigned(&tBits, 16);
+	ptData->wTargetX = (WORD)BitManipReadUnsigned(&tBits, 16);
+	ptData->wTargetY = (WORD)BitManipReadUnsigned(&tBits, 16);
 }
 
 static void __fastcall SCmdOnSkillLevelBonus(BYTE *pbCmd)
@@ -1308,7 +1308,6 @@ static void __fastcall SCmdOnEnvCycle(BYTE *pbCmd)
 	D2ASSERT(ghAct);
 	D2CommonEnvSetCycle(ghAct, UnitGetControlRoom(), dwCycle, dwAngle, ptCmd->bAlt);
 }
-#line 2848
 
 static void __fastcall SCmdOnQuestMessage(BYTE *pbCmd)
 {
@@ -1534,8 +1533,7 @@ static void __fastcall SCmdOnMissileSpawn(BYTE *pbCmd)
 	DWORD dwLinkedUnitId = ptCmd->dwLinkedUnitId;
 
 	ptOwner = UnitGetControlUnit();
-	for (i = 0; i < (int)(sizeof(tArgs) / sizeof(DWORD)); i++)
-		((DWORD *)&tArgs)[i] = 0;
+	memset(&tArgs, 0, sizeof(tArgs));
 	tArgs.hSource = ptOwner;
 	tArgs.dwFlags = 1073741825;
 	tArgs.nX = nX;

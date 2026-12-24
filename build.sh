@@ -3,11 +3,11 @@
 set -e
 cd "$(dirname "$0")"
 T="sh $(pwd)/tools/msvc.sh"
-# proprietary inputs (the tables compiled into Bnclient, D2CMP and Storm, Storm's key and palette, the icons of D2Server, D2Client, D2VidTst, Game and Diablo II.exe): downloaded fresh from the d2hausos-assets
+# proprietary inputs (the tables compiled into Bnclient, D2CMP and Storm, Storm's key and palette, the icons of D2Client, D2VidTst, Game and Diablo II.exe): downloaded fresh from the d2hausos-assets
 # repository on every build (tools/fetch-assets.sh); PROP=<dir> uses a local copy instead
 if [ -z "$PROP" ]; then sh tools/fetch-assets.sh out/assets; PROP=$(pwd)/out/assets; fi
 case "$PROP" in /*) ;; *) PROP=$(pwd)/$PROP ;; esac
-mkdir -p out/D2Net out/D2Lang out/D2MCPClient out/D2Gdi out/D2DDraw out/D2sound out/D2Launch out/D2Multi out/D2Glide out/D2Direct3D out/D2Game out/D2Common out/D2MultiLAN out/Bnclient out/Fog out/D2gfx out/D2Win out/D2CMP out/Storm out/D2Server out/D2VidTst out/Game out/DiabloII out/D2Client
+mkdir -p out/D2Net out/D2Lang out/D2MCPClient out/D2Gdi out/D2DDraw out/D2sound out/D2Launch out/D2Multi out/D2Glide out/D2Direct3D out/D2Game out/D2Common out/Bnclient out/Fog out/D2gfx out/D2Win out/D2CMP out/Storm out/D2VidTst out/Game out/DiabloII out/D2Client
 
 # D2Net.dll
 cd D2Net
@@ -44,12 +44,12 @@ cd ..
 cd D2MCPClient
 O=../out/D2MCPClient
 $T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /FI D2MCPClientLinkNames.h /I. /I../include /Fo$O/ \
-	D2MCPClientMain.cpp D2MCPClientRecv.cpp D2MCPClientConn.cpp D2MCPClientAccess.cpp ToMCP.cpp
+	D2MCPClientMain.cpp D2MCPClientRecv.cpp D2MCPClientConn.cpp McpConnect.cpp ToMCP.cpp
 for m in Fog Storm; do $T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null; done
 rm -f $O/D2MCPClient.ilk ../out/D2MCPClient.dll
 LINK_TIME="2000-07-07 22:25:43" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
 	/DEF:D2MCPClient.def /OUT:$O/D2MCPClient.dll $O/D2MCPClientMain.obj $O/D2MCPClientRecv.obj \
-	$O/D2MCPClientConn.obj $O/D2MCPClientAccess.obj $O/ToMCP.obj $O/Storm.lib $O/Fog.lib kernel32.lib
+	$O/D2MCPClientConn.obj $O/McpConnect.obj $O/ToMCP.obj $O/Storm.lib $O/Fog.lib kernel32.lib
 cp $O/D2MCPClient.dll ../out/D2MCPClient.dll
 cd ..
 
@@ -227,7 +227,6 @@ LINK_TIME="2000-07-07 22:25:33" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,IC
 cp $O/D2Game.dll ../out/D2Game.dll
 cd ..
 
-
 # D2Common.dll
 cd D2Common
 O=../out/D2Common
@@ -236,10 +235,10 @@ $T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /Fo$O/ \
 	DATATBLS/DataTbls.cpp DATATBLS/FieldTbls.cpp DATATBLS/InvTbls.cpp DATATBLS/ItemTbls.cpp DATATBLS/LvlTbls.cpp \
 	DATATBLS/MissileTbls.cpp DATATBLS/MonsterTbls.cpp DATATBLS/ObjTbls.cpp DATATBLS/OverlayTbls.cpp \
 	DATATBLS/Sequence.cpp DATATBLS/TokTbls.cpp DATATBLS/TransformTbls.cpp DRLG/Activate.cpp DRLG/Drlg.cpp \
-	DRLG/DrlgAnim.cpp DRLG/DrlgGrid.cpp DRLG/DrlgLogic.cpp DRLG/DrlgRoom.cpp DRLG/DrlgVer.cpp DRLG/DrlgWarp.cpp \
+	DRLG/DrlgAnim.cpp DRLG/DrlgGrid.cpp DRLG/DrlgRoom.cpp DRLG/DrlgVer.cpp DRLG/DrlgWarp.cpp \
 	DRLG/Maze.cpp DRLG/OutDesr.cpp DRLG/Outdoors.cpp DRLG/OutRoads.cpp DRLG/OutMesa.cpp DRLG/OutJung.cpp \
 	DRLG/OutEntry.cpp DRLG/OutPlace.cpp DRLG/OutRoom.cpp DRLG/OutWild.cpp DRLG/Preset.cpp DRLG/RoomTile.cpp \
-	DRLG/TileSub.cpp DUNGEON/Dungeon.cpp ENVIRONMENT/Env.cpp EXCEL/Excel.cpp INVENTORY/Inventory.cpp \
+	DRLG/TileSub.cpp DUNGEON/Dungeon.cpp DUNGEON/Coords.cpp ENVIRONMENT/Env.cpp EXCEL/Excel.cpp INVENTORY/Inventory.cpp \
 	INVENTORY/InvList.cpp ITEMS/ItemMods.cpp ITEMS/Items.cpp LOGGING/Logging.cpp LOGGING/ProfCore.cpp \
 	MONSTERS/MonsterKillsLog.cpp MONSTERS/MonsterRand.cpp MONSTERS/MonsterRegion.cpp MONSTERS/MONSTERS.cpp \
 	PATH/AStar.cpp PATH/IDAstar.cpp PATH/Path.cpp PATH/PathMisc.cpp PATH/PathUtil.cpp PATH/PathWF.cpp \
@@ -247,24 +246,25 @@ $T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /Fo$O/ \
 	STATS/Stats.cpp UNITS/Missile.cpp UNITS/UnitFinds.cpp UNITS/UnitRoom.cpp UNITS/Units.cpp UNITS/UnitUtil.cpp \
 	TEXT/Text.cpp CHAT/Chat.cpp WAYPOINT/Waypoint.cpp GUILDS/Guilds.cpp SAVELOAD/saveload.cpp STANDIN/Empty01.cpp \
 	STANDIN/Empty02.cpp STANDIN/Empty03.cpp STANDIN/Empty04.cpp STANDIN/Empty05.cpp STANDIN/Empty06.cpp \
-	STANDIN/Empty07.cpp STANDIN/Empty08.cpp
+	STANDIN/Empty07.cpp
+$T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /Fo$O/ /Ob1 DRLG/DrlgLogic.cpp
 OBJ="$O/Collisn.obj $O/Composit.obj $O/AnimTbls.obj $O/Arena.obj $O/BeltTbls.obj $O/DataTbls.obj
 	$O/FieldTbls.obj $O/InvTbls.obj $O/ItemTbls.obj $O/LvlTbls.obj $O/MissileTbls.obj $O/MonsterTbls.obj
 	$O/ObjTbls.obj $O/OverlayTbls.obj $O/Sequence.obj $O/TokTbls.obj $O/TransformTbls.obj $O/Activate.obj
 	$O/Drlg.obj $O/DrlgAnim.obj $O/DrlgGrid.obj $O/DrlgLogic.obj $O/DrlgRoom.obj $O/DrlgVer.obj
 	$O/DrlgWarp.obj $O/Maze.obj $O/OutDesr.obj $O/Outdoors.obj $O/OutRoads.obj $O/OutMesa.obj
 	$O/OutJung.obj $O/OutEntry.obj $O/OutPlace.obj $O/OutRoom.obj $O/OutWild.obj $O/Preset.obj
-	$O/RoomTile.obj $O/TileSub.obj $O/Dungeon.obj $O/Env.obj $O/Excel.obj $O/Inventory.obj $O/InvList.obj
+	$O/RoomTile.obj $O/TileSub.obj $O/Dungeon.obj $O/Coords.obj $O/Env.obj $O/Excel.obj $O/Inventory.obj $O/InvList.obj
 	$O/ItemMods.obj $O/Items.obj $O/Logging.obj $O/ProfCore.obj $O/MonsterKillsLog.obj $O/MonsterRand.obj
 	$O/MonsterRegion.obj $O/MONSTERS.obj $O/AStar.obj $O/IDAstar.obj $O/Path.obj $O/PathMisc.obj
 	$O/PathUtil.obj $O/PathWF.obj $O/Step.obj $O/QuestRecord.obj $O/Random.obj $O/Skills.obj $O/States.obj
 	$O/Stats.obj $O/Missile.obj $O/UnitFinds.obj $O/UnitRoom.obj $O/Units.obj $O/UnitUtil.obj $O/Text.obj
 	$O/Chat.obj $O/Waypoint.obj $O/Guilds.obj $O/saveload.obj $O/Empty01.obj $O/Empty02.obj $O/Empty03.obj
-	$O/Empty04.obj $O/Empty05.obj $O/Empty06.obj $O/Empty07.obj $O/Empty08.obj"
-$T cl /nologo /c /O1 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /Ihell /I. /I../include /Fo$O/ hell/HellArchive.cpp \
+	$O/Empty04.obj $O/Empty05.obj $O/Empty06.obj $O/Empty07.obj"
+$T cl /nologo /c /O1 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /Ihell /I. /I../include /Fo$O/ hell/Archive.cpp \
 	hell/HellString.cpp
 rm -f $O/D2Hell.lib
-$T lib /nologo /out:$O/D2Hell.lib $O/HellArchive.obj $O/HellString.obj >/dev/null
+$T lib /nologo /out:$O/D2Hell.lib $O/Archive.obj $O/HellString.obj >/dev/null
 for m in Storm D2CMP D2Lang Fog; do $T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null; done
 rm -rf $O/ren
 python3 lib/renobj.py lib/selfnames.txt $O/ren $OBJ
@@ -277,33 +277,6 @@ for try in 1 2 3; do
 	[ "$(sha256sum $O/D2Common.dll | cut -d' ' -f1)" = b08b185df8b95395a214cac2fc64aa3a8758535ea22501d8cfe7c4fc44dc5b9e ] && break
 done
 cp $O/D2Common.dll ../out/D2Common.dll
-cd ..
-
-# D2MultiLAN.dll
-cd D2MultiLAN
-O=../out/D2MultiLAN
-for t in D2MultiLAN1 D2MultiLAN2 D2MultiLAN3; do
-	$T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /Z7 /I. /I../include /Fo$O/ ../D2MultiLAN/../D2MultiLAN/$t.cpp
-done
-python3 lib/coffpad.py $O/D2MultiLAN1.obj -L '?sExit@@YGHPAU_PARAMS@@@Z:0x307e4'
-python3 lib/coffpad.py $O/D2MultiLAN3.obj -s '?sCreateGameNameCallback@@YGHPAXHPAD@Z:48' \
-	-f '?sJoinGameNameCallback@@YGHPAXHPAD@Z' -f '?sCreateGameNameCallback@@YGHPAXHPAD@Z' \
-	-f '?sCreateGameNamePostCallback@@YGHPAU_PARAMS@@@Z' \
-	-L '?sJoinGameNameCallback@@YGHPAXHPAD@Z:0x34359' -l '?sJoinGameNamePostCallback@@YGHPAU_PARAMS@@@Z:0x344a2' \
-	-l '?sCreateGameNameCallback@@YGHPAXHPAD@Z:0x35b34' -l '?sCreateGameNamePostCallback@@YGHPAU_PARAMS@@@Z:0x35d22' \
-	-l '?sPasswordCallback@@YGHPAXHPAD@Z:0x35ded'
-for m in Storm D2Win D2Net D2Lang; do $T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null; done
-W=../toolchain/wineprefix/drive_c/D2/Release
-rm -rf "$W"; mkdir -p "$W/Obj/D2MultiLAN"
-cp $O/D2MultiLAN1.obj $O/D2MultiLAN2.obj $O/D2MultiLAN3.obj D2MultiLAN.def $O/Storm.lib $O/D2Win.lib $O/D2Net.lib \
-	$O/D2Lang.lib "$W/Obj/D2MultiLAN/"
-rm -f ../out/D2MultiLAN.dll
-(cd "$W/Obj/D2MultiLAN" && LINK_TIME="2000-05-18 22:50:12" $T link /nologo /DLL /INCREMENTAL:NO /BASE:0x10000000 \
-	/MACHINE:IX86 /DEF:D2MultiLAN.def /DEBUG /DEBUGTYPE:BOTH /PDB:C:\\D2\\Release\\Obj\\D2MultiLAN\\D2MultiLAN.pdb \
-	/OUT:\\D2\\Release\\D2MultiLAN.dll D2MultiLAN1.obj D2MultiLAN2.obj D2MultiLAN3.obj Storm.lib D2Win.lib D2Net.lib \
-	D2Lang.lib kernel32.lib)
-cp "$W/D2MultiLAN.dll" ../out/D2MultiLAN.dll
-python3 -c 'import sys; f = open(sys.argv[1], "r+b"); f.seek(0x1d005); f.write(b"\\D2")' ../out/D2MultiLAN.dll
 cd ..
 
 # Bnclient.dll
@@ -325,7 +298,6 @@ LINK_TIME="2000-07-07 22:21:21" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10
 	$O/D2Lang.lib $O/Fog.lib kernel32.lib user32.lib $O/Bnclient.res
 cp $O/Bnclient.dll ../out/Bnclient.dll
 cd ..
-
 
 # Fog.dll
 cd Fog
@@ -353,10 +325,11 @@ C="$T cl /nologo /c /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /Fo$O/"
 $C /O2 /Ob2 CmnInfo.cpp CmnSubtile.cpp D2gfxName.cpp D2gfx.cpp ScaleDraw.cpp ScalePalette.cpp ScaleText.cpp \
 	ScaleZoom.cpp Scale.cpp ScaleCel.cpp ScaleWall.cpp Window.cpp
 $C /O1 /Ob2 /GX HellReport.cpp D2gfxMisc.cpp
-$C /O1 /Ob2 HellWindow.cpp
+mkdir -p $O/D2Hell
+$T cl /nologo /c /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /Fo$O/D2Hell/ /O1 /Ob2 D2Hell/SRC/Window.cpp
 for m in Storm Fog; do $T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null; done
 rm -f $O/D2Hell.lib
-$T lib /nologo /out:$O/D2Hell.lib $O/HellReport.obj $O/D2gfxMisc.obj $O/HellWindow.obj >/dev/null
+$T lib /nologo /out:$O/D2Hell.lib $O/HellReport.obj $O/D2gfxMisc.obj $O/D2Hell/Window.obj >/dev/null
 rm -f $O/D2gfx.ilk ../out/D2gfx.dll
 LINK_TIME="2000-07-07 22:20:00" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
 	/DEF:D2gfx.def /OUT:$O/D2gfx.dll $O/CmnInfo.obj $O/CmnSubtile.obj $O/D2gfxName.obj $O/D2gfx.obj \
@@ -373,12 +346,12 @@ C="$T cl /nologo /c /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /Fo$O/"
 $C /O2 /Ob2 D2WinProgressBar.cpp D2WRegister.cpp D2WinTimer.cpp D2WinPopup.cpp D2WinSmack.cpp D2WinAccountList.cpp \
 	D2WinImage.cpp D2WinPalette.cpp D2WinScrollbar.cpp D2WinArchive.cpp D2WinButton.cpp D2WinDll.cpp D2WinList.cpp \
 	D2WinTextBox.cpp D2WinEditBox.cpp D2WinFont.cpp D2WinMain.cpp D2Comp.cpp D2WinAnimImage.cpp
-$C /O1 /Ob2 HellArchive.cpp HellBits.cpp
+$C /O1 /Ob2 Archive.cpp HellBits.cpp
 $T cl /nologo /c /Fo$O/D2gfxSyms.obj lib/D2gfxSyms.c >/dev/null
 $T lib /nologo /def:lib/D2gfx.def /machine:ix86 /out:$O/D2gfx.lib $O/D2gfxSyms.obj >/dev/null
 for m in Storm D2CMP D2Lang Fog D2Sound; do $T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null; done
 rm -f $O/D2Hell.lib
-$T lib /nologo /out:$O/D2Hell.lib $O/HellArchive.obj $O/HellBits.obj >/dev/null
+$T lib /nologo /out:$O/D2Hell.lib $O/Archive.obj $O/HellBits.obj >/dev/null
 rm -f $O/D2Win.ilk ../out/D2Win.dll
 LINK_TIME="2000-07-07 22:21:09" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
 	/DEF:D2Win.def /OUT:$O/D2Win.dll $O/D2Comp.obj $O/D2WinAccountList.obj $O/D2WinAnimImage.obj \
@@ -449,31 +422,6 @@ LINK_TIME="2000-07-07 22:19:10" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF /O
 cp $O/Storm.dll ../out/Storm.dll
 cd ..
 
-# D2Server.dll
-cd D2Server
-O=../out/D2Server
-C="$T cl /nologo /c /O2 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /I. /I../include /Fo$O/"
-$C Archives.cpp Bnet.cpp CharServ.cpp Console.cpp Display.cpp FromMCP.cpp Inifile.cpp Perf.cpp PlayerToken.cpp \
-	ToMCP.cpp Empty.cpp
-$C /GX WinMain.cpp
-$T cl /nologo /c /O1 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /Ihell /I. /I../include /Fo$O/HellArchive.obj hell/HellArchive.cpp
-rm -f $O/D2Hell.lib
-$T lib /nologo /out:$O/D2Hell.lib $O/HellArchive.obj >/dev/null
-for m in Storm D2Net D2Common D2Game D2Lang Fog; do
-	$T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null
-done
-[ -f "$PROP/D2Server/rsrc/IDI_APP.ico" ] || { echo "build.sh: no $PROP/D2Server/rsrc/IDI_APP.ico (PROP: a copy of d2hausos-assets)" >&2; exit 1; }
-cp "$PROP/D2Server/rsrc/IDI_APP.ico" $O/D2ServerApp.ico
-$T rc /i $O /fo $O/D2Server.res D2Server.rc >/dev/null
-rm -f $O/D2Server.ilk ../out/D2Server.dll
-LINK_TIME="2000-05-26 19:15:40" $T link /nologo /DLL /INCREMENTAL:YES /BASE:0x10000000 /MACHINE:IX86 \
-	/DEF:D2Server.def /OUT:$O/D2Server.dll $O/Archives.obj $O/Bnet.obj $O/CharServ.obj $O/Console.obj \
-	$O/Display.obj $O/FromMCP.obj $O/Inifile.obj $O/Perf.obj $O/PlayerToken.obj $O/ToMCP.obj $O/WinMain.obj \
-	$O/Empty.obj $O/Storm.lib $O/D2Hell.lib $O/D2Net.lib $O/D2Common.lib $O/D2Game.lib $O/D2Lang.lib \
-	$O/Fog.lib kernel32.lib user32.lib gdi32.lib wsock32.lib $O/D2Server.res
-cp $O/D2Server.dll ../out/D2Server.dll
-cd ..
-
 # D2VidTst.exe
 cd D2VidTst
 O=../out/D2VidTst
@@ -538,7 +486,7 @@ $C /O2 /Ob2 CORE/ARCHIVE.cpp CORE/Caption.cpp CORE/Lng.cpp CORE/MemoryPartitions
 	GAME/scroll.cpp GAME/Select.cpp GAME/View.cpp GAME/Wall2.cpp MISC/MiscProf.cpp QUEST/Quests.cpp \
 	QUEST/QuestsFX.cpp SKILLS/SkillItem.cpp SKILLS/Skills.cpp SKILLS/SkillsAma.cpp SKILLS/SkillsBar.cpp \
 	SKILLS/SkillsMon.cpp SKILLS/SkillsNec.cpp SKILLS/SkillsPal.cpp SKILLS/SkillsSor.cpp MISC/MiscScreen.cpp \
-	UI/charbutton.cpp UI/char.cpp MISC/MiscChat.cpp UI/CmdTbl.cpp UI/dialog.cpp UI/editbox.cpp UI/GuildStone.cpp \
+	UI/charbutton.cpp UI/char.cpp UI/chat.cpp UI/CmdTbl.cpp UI/dialog.cpp UI/editbox.cpp UI/GuildStone.cpp \
 	MISC/MiscHelp.cpp MISC/MiscParty.cpp MISC/MiscDisc.cpp UI/inv.cpp MISC/MiscLevelUp.cpp UI/LISTBOX.cpp \
 	UI/mods.cpp UI/npcmenu.cpp UI/panel.cpp UI/Party.cpp UI/QuestLog.cpp UI/showitems.cpp UI/SkillDesc.cpp \
 	UI/spellsel.cpp MISC/MiscSpinner.cpp UI/text.cpp UI/trade.cpp UI/ui.cpp UI/useitem.cpp MISC/MiscWaypoint.cpp \
@@ -559,7 +507,7 @@ OBJ="$O/ARCHIVE.obj $O/Caption.obj $O/Lng.obj $O/MemoryPartitions.obj $O/Video.o
 	$O/PalShift.obj $O/Record.obj $O/Roster.obj $O/RosterPets.obj $O/SCmd.obj $O/scroll.obj $O/Select.obj
 	$O/View.obj $O/Wall2.obj $O/MiscProf.obj $O/Quests.obj $O/QuestsFX.obj $O/SkillItem.obj $O/Skills.obj
 	$O/SkillsAma.obj $O/SkillsBar.obj $O/SkillsMon.obj $O/SkillsNec.obj $O/SkillsPal.obj $O/SkillsSor.obj
-	$O/MiscScreen.obj $O/automap.obj $O/charbutton.obj $O/char.obj $O/MiscChat.obj $O/CmdTbl.obj
+	$O/MiscScreen.obj $O/automap.obj $O/charbutton.obj $O/char.obj $O/chat.obj $O/CmdTbl.obj
 	$O/dialog.obj $O/editbox.obj $O/MiscGuildEmblem.obj $O/GuildStone.obj $O/MiscHelp.obj $O/MiscParty.obj
 	$O/MiscDisc.obj $O/inv.obj $O/MiscLevelUp.obj $O/LISTBOX.obj $O/mods.obj $O/npcmenu.obj
 	$O/MiscCmdKeys.obj $O/panel.obj $O/Party.obj $O/QuestLog.obj $O/Restart.obj $O/showitems.obj
@@ -573,10 +521,13 @@ OBJ="$O/ARCHIVE.obj $O/Caption.obj $O/Lng.obj $O/MemoryPartitions.obj $O/Video.o
 	$O/Empty05.obj $O/Empty06.obj $O/Empty07.obj $O/Empty08.obj $O/Empty09.obj $O/Empty10.obj
 	$O/Empty11.obj $O/Empty12.obj $O/Empty13.obj $O/Empty14.obj $O/Empty15.obj $O/Empty16.obj
 	$O/Empty17.obj"
-$C /O1 /Ob2 HellArchive.cpp HellFault.cpp HellReport.cpp HellMem.cpp HellWindow.cpp
+$C /O1 /Ob2 HellFault.cpp HellReport.cpp HellMem.cpp
+mkdir -p $O/D2Hell
+$T cl /nologo /c /Gr /Oy /Gy /Gf /MT /GX /W3 /I. /I../include /Fo$O/D2Hell/ /O1 /Ob2 D2Hell/SRC/Archive.cpp \
+	D2Hell/SRC/Window.cpp
 rm -f $O/D2Hell.lib $O/D2HellWindow.lib
-$T lib /nologo /out:$O/D2Hell.lib $O/HellArchive.obj $O/HellFault.obj $O/HellReport.obj $O/HellMem.obj >/dev/null
-$T lib /nologo /out:$O/D2HellWindow.lib $O/HellWindow.obj >/dev/null
+$T lib /nologo /out:$O/D2Hell.lib $O/D2Hell/Archive.obj $O/HellFault.obj $O/HellReport.obj $O/HellMem.obj >/dev/null
+$T lib /nologo /out:$O/D2HellWindow.lib $O/D2Hell/Window.obj >/dev/null
 for m in Storm D2CMP D2Common D2MCPClient D2Sound D2gfx D2Lang Fog D2Net D2Game; do
 	$T lib /nologo /def:lib/$m.def /machine:ix86 /out:$O/$m.lib >/dev/null
 done
@@ -610,14 +561,12 @@ a572df88f2084b1e531b7262945d2290558e8d2b69f811ea648371162f35fdf7  out/D2Multi.dl
 6721c6d3a4f79b04dc778e23c5805374e07f7744d84b717446eaf5473d4ea423  out/D2Direct3D.dll
 783ff9bf1c1eadb40362f81d43d1ffae7d3bda7f47fc9b2e2db4a3e23a44f1bf  out/D2Game.dll
 b08b185df8b95395a214cac2fc64aa3a8758535ea22501d8cfe7c4fc44dc5b9e  out/D2Common.dll
-45b2a54d4108cba651a0de5fa165cf99e10be110352bff566b4c30d0cf3aa2d6  out/D2MultiLAN.dll
 12286f43a32e7a9cdb57e7e0e9aa57ea5494cabb76b24734be0df28416f9b84d  out/Bnclient.dll
 5899410c9e4c3de561b507c437cae40494683294a70c218e75f3f3afc31159a7  out/Fog.dll
 30c85a08d87b4254e5c9d36a0c378ce58fe2e2d76ed4be042833e5c9a52e974e  out/D2gfx.dll
 5a6c4a00cd12ac273ea0bea916a20908b6b7ff60c6936ee1783f58869b9e6189  out/D2Win.dll
 322e50617cdda495e69e8d8760683d8c84de635c80af825b029015cd45757274  out/D2CMP.dll
 dc408dee5f3d053074b012db02457bfb9f81b0bb88597b695fd8bf9c27dc5ec7  out/Storm.dll
-ccaaeb7800376991482e74f4e0e2c01f16088a197d45d38f39eb16ee50c2513b  out/D2Server.dll
 2c3d08db2d9595a4b2f3462e53be571436a70c9d883abdb008b170e8d95ecc26  out/D2VidTst.exe
 ceae090b253add9f7cc3c9dae0e55e8334b2cf1fcc83c3f785e2c41b21b89541  out/Game.exe
 02cb5b72f4f7e32b3450c26ca59005a4077ac633adb8898e382abb5a31aa71a2  out/Diablo II.exe

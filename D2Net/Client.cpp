@@ -39,7 +39,7 @@ void __fastcall ClientSetState(DWORD dwState)
 	}
 }
 
-DWORD __cdecl D2NetGetRemoteConnection(void)
+DWORD WINAPI D2NetGetRemoteConnection(void)
 {
 	DWORD dwState;
 
@@ -80,7 +80,7 @@ DWORD WINAPI ClientConnectThread(void *pParam)
 	return 1;
 }
 
-int __cdecl ClientPollConnect(void)
+int WINAPI ClientPollConnect(void)
 {
 	if (D2NetIsLocal())
 		return 2;

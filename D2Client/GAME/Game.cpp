@@ -570,7 +570,7 @@ static void __stdcall GameOnSysCommand(_PARAMS *ptMsg)
 	WORD wCommand;
 
 	wCommand = (WORD)ptMsg->dwWParam & 65520;
-	if (wCommand == SC_TASKLIST || wCommand == SC_KEYMENU || (wCommand == SC_MOVE && D2gfxWindowTestFullScreen()))
+	if (wCommand == SC_TASKLIST || wCommand == SC_KEYMENU || (wCommand == SC_MOVE && WindowTestFullScreen()))
 	{
 		ptMsg->dwHandled = 1;
 		ptMsg->dwResult = 0;
@@ -676,7 +676,7 @@ void __fastcall GameCreateAct(BYTE bAct, DWORD dwSeed, DWORD dwObjectSeed, DWORD
 
 void __stdcall GameOnFatalError(DWORD dwFile, DWORD dwLine, DWORD dwExpression)
 {
-	D2gfxWindowDestroy();
+	WindowDestroy();
 	D2GfxRelease();
 }
 
@@ -713,7 +713,7 @@ void __fastcall GameInit(void)
 		MsgSendSavedCharacter(1);
 	FaultSetAssertHook(GameOnFatalError);
 	PalShiftInit();
-	D2CMPPalShiftLoad();
+	PalShiftLoad();
 	MemInitCaches(sgtGame.dwMemPool, TRUE);
 	sgfLeave = MsgTestConnectFailed() != 0;
 	sgdwActLeaveTick = GetTickCount();
@@ -763,7 +763,7 @@ void __fastcall GameShutdown(void)
 	GameFreeAct();
 	PalShiftShutdown();
 	UnitFreeAll();
-	D2CMPSpriteCacheAbandonLoads();
+	SpriteCacheAbandonLoads();
 	MemShutdownCaches(0);
 	D2CommonMonsterRegionFreeLevelPopulation(0, MonRegionGet((BOOL *)&dwArg));
 	ViewDestroy(sgdwView);
@@ -826,7 +826,7 @@ static void __fastcall GameDrawGame(DWORD dwArg)
 	ViewUpdate(sgdwView, 0);
 	EnvUpdateWeather();
 	D2CommonEnvGetColor(ghAct, &dwRed, &dwGreen, &dwBlue);
-	D2gfxScaleSetVertexColor(dwRed & 255, dwGreen & 255, dwBlue & 255);
+	ScaleSetVertexColor(dwRed & 255, dwGreen & 255, dwBlue & 255);
 	if (!D2GfxBeginFrame())
 		return;
 	D2WinPaletteUpdate();
@@ -1093,17 +1093,17 @@ BOOL __stdcall GameFrame(DWORD dwCount)
 	dwServer = 0;
 	if (gnGameType == 0 || gnGameType == 1)
 	{
-		D2gameGameProcessMessages();
-		dwServer = D2gameGameUpdateAll(gnGameType == 0 || gnGameType == 1);
+		GameProcessMessages();
+		dwServer = GameUpdateAll(gnGameType == 0 || gnGameType == 1);
 		if (gnGameType != 1)
 		{
 			if (dwServer)
 			{
-				D2gameGameSendAll(1, 0);
+				GameSendAll(1, 0);
 				sgdw1012ee5c++;
 			}
 			else
-				D2gameGameSendAll(0, 0);
+				GameSendAll(0, 0);
 		}
 	}
 	do
@@ -1115,13 +1115,13 @@ BOOL __stdcall GameFrame(DWORD dwCount)
 	while (nSize != -1);
 	do
 	{
-		nSize = D2NetClientReceiveGameMessage(abBuffer, 512);
+		nSize = ClientReceiveGameMessage(abBuffer, 512);
 		SCmdDispatch(abBuffer, nSize);
 		Sleep(0);
 	}
 	while (nSize != -1);
 	ChatReceiveBattleNetEvent();
-	D2MCPClientD2MCPPoll();
+	D2MCPPoll();
 	if (gnGameType != 0 && gnGameType != 1)
 	{
 		dwTick = GetTickCount();
@@ -1216,7 +1216,7 @@ BOOL __stdcall GameFrame(DWORD dwCount)
 		D2WinPaletteSetAct(0);
 		UICloseOpenPanels(1, 0);
 		if (gnGameType == 0 || gnGameType == 1)
-			D2gameGameCloseAll();
+			GameCloseAll();
 		if (gnGameType == 6 || gnGameType == 8)
 		{
 			EnterCriticalSection(&sgtCrit);
@@ -1280,10 +1280,10 @@ DWORD __stdcall GameOpenServerThread(LPVOID pArg)
 			break;
 		if (fGo)
 		{
-			D2gameGameProcessMessages();
-			fStarted = (BOOL)D2gameGameUpdateAll(fStop);
+			GameProcessMessages();
+			fStarted = (BOOL)GameUpdateAll(fStop);
 			if (fStarted)
-				D2gameGameSendAll(0, 0);
+				GameSendAll(0, 0);
 		}
 		if (fStarted)
 		{
@@ -1310,8 +1310,8 @@ DWORD __stdcall GameOpenServerThread(LPVOID pArg)
 		}
 		else Sleep(10);
 	}
-	D2gameGameCloseAll();
-	D2gameGameSendAll(0, 1);
+	GameCloseAll();
+	GameSendAll(0, 1);
 	DeleteCriticalSection(&sgtCrit);
 	OutputDebugStringA("Open server thread shut down\n");
 	return 1;
@@ -1797,7 +1797,7 @@ int __fastcall ClientCloseMode(void)
 static void __fastcall GameOptionNoSave(INIT_PARAMS *ptParams)
 {
 	if (ptParams->bNoSave)
-		D2gamePlrMsgSetSaveEnabled(0);
+		PlrMsgSetSaveEnabled(0);
 }
 
 static void __fastcall GameOptionAct(INIT_PARAMS *ptParams)
@@ -1808,7 +1808,7 @@ static void __fastcall GameOptionAct(INIT_PARAMS *ptParams)
 		D2ASSERT(ptParams->nAct < NUM_ACTS + 1);
 #line 2955
 		D2ASSERT(ptParams->nAct > 0);
-		D2gameGameSetStartAct(ptParams->nAct - 1);
+		GameSetStartAct(ptParams->nAct - 1);
 	}
 }
 
@@ -1925,7 +1925,7 @@ static void __fastcall GameOptionFrameRate(INIT_PARAMS *ptParams)
 		nMs = 1000 / nRate;
 		sgnFrameRate = nRate;
 		sgdwFrameMs = nMs;
-		D2gameGameSetFps(nRate);
+		GameSetFps(nRate);
 	}
 }
 
@@ -1946,7 +1946,7 @@ static void __fastcall GameOptionLog(INIT_PARAMS *ptParams)
 static void __fastcall GameOptionSeed(INIT_PARAMS *ptParams)
 {
 	if (ptParams->dwSeed)
-		D2gameGameSetSeed(ptParams->dwSeed);
+		GameSetSeed(ptParams->dwSeed);
 }
 
 static void __fastcall GameOptionEmptyH(INIT_PARAMS *ptParams)
@@ -2014,7 +2014,7 @@ static void __fastcall GameOptionEmptyL(INIT_PARAMS *ptParams)
 static void __fastcall GameOptionNoCompress(INIT_PARAMS *ptParams)
 {
 	if (ptParams->bNoCompress)
-		D2CMPSpriteCacheLoadSettings(ptParams->bNoCompress);
+		SpriteCacheLoadSettings(ptParams->bNoCompress);
 }
 
 BOOL __fastcall GameOptionsCopy(INIT_PARAMS *ptParams)

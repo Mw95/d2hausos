@@ -4,15 +4,15 @@ EXPORTS
     D2WinOrdinal10164 @10164 NONAME
     D2WinCutsceneCloseWindow
     D2WinCutsceneCreateWindow
-    D2WinOrdinal10165 @10165 NONAME
-    D2WinOrdinal10166 @10166 NONAME
-    D2WinOrdinal10012 @10012 NONAME
-    D2WinOrdinal10003 @10003 NONAME
-    D2WinOrdinal10010 @10010 NONAME
-    D2WinOrdinal10011 @10011 NONAME
+    ?D2WinArchiveOpenCinematicsDisc@@YIHP6IHXZH@Z @10165 NONAME
+    ?D2WinArchiveCloseDiscs@@YIXXZ @10166 NONAME
+    ?D2WinCloseParent@@YIHXZ @10012 NONAME
+    ?D2WinResizeWindow@@YGHH@Z @10003 NONAME
+    ?D2WinSetWindowProc@@YGHP6GJPAUHWND__@@IIJ@Z@Z @10010 NONAME
+    ?D2WinCreateParent@@YAHXZ @10011 NONAME
     D2WinOrdinal10030 @10030 NONAME
-    D2WinOrdinal10169 @10169 NONAME
-    D2WinOrdinal10015 @10015 NONAME
+    ?D2WinPaletteRefresh@@YIKH@Z @10169 NONAME
+    ?D2WinMainDraw@@YIXXZ @10015 NONAME
     D2WinOrdinal10172 @10172 NONAME
     D2WinOrdinal10118 @10118 NONAME
     D2WinOrdinal10110 @10110 NONAME
@@ -25,17 +25,17 @@ EXPORTS
     D2WinOrdinal10171 @10171 NONAME
     D2WinOrdinal10124 @10124 NONAME
     D2WinOrdinal10122 @10122 NONAME
-    D2WinOrdinal10121 @10121 NONAME
-    D2WinOrdinal10161 @10161 NONAME
+    ?D2WinFontIsValidChar@@YIHD@Z @10121 NONAME
+    ?D2WinScreenshot@@YIXXZ @10161 NONAME
     D2WinOrdinal10111 @10111 NONAME
     D2WinOrdinal10127 @10127 NONAME
     D2WinOrdinal10125 @10125 NONAME
     D2WinOrdinal10116 @10116 NONAME
-    D2WinOrdinal10112 @10112 NONAME
+    ?D2WinFontDrawTextRows@@YIXPBGHHKHH@Z @10112 NONAME
     D2WinOrdinal10109 @10109 NONAME
     D2WinOrdinal10123 @10123 NONAME
     D2WinOrdinal10117 @10117 NONAME
-    D2WinOrdinal10178 @10178 NONAME
+    ?D2WinArchiveNeedPlayDisc@@YIHXZ @10178 NONAME
     D2WinOrdinal10168 @10168 NONAME
     D2WinEditBoxDeselect DATA
     D2WinEditBoxSelectAll DATA

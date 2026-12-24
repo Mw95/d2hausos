@@ -437,8 +437,7 @@ BOOL __fastcall ChatReceiveBattleNetEvent(void)
 			Unicode::win2Unicode(wszText, pszText, 340);
 			wszName[339] = 0;
 			wszText[339] = 0;
-			nLength = Unicode::strlen(wszText);
-			nLength += Unicode::strlen(wszName);
+			nLength = Unicode::strlen(wszText) + Unicode::strlen(wszName);
 			if (nLength >= 340)
 			{
 				nName = Unicode::strlen(wszName);
@@ -449,12 +448,7 @@ BOOL __fastcall ChatReceiveBattleNetEvent(void)
 			}
 			Unicode::strcat(wszName, wszText);
 			wszName[339] = 0;
-			if ((BYTE)nLength > 5)
-				UITextAddGlobalMessage((const WCHAR *)wszName, 3);
-			else if ((BYTE)nLength > 9)
-				UITextAddGlobalMessage((const WCHAR *)wszName, 3);
-			else
-				UITextAddGlobalMessage((const WCHAR *)wszName, 3);
+			UITextAddGlobalMessage((const WCHAR *)wszName, 3);
 			return TRUE;
 		}
 	}

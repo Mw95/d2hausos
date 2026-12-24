@@ -53,7 +53,7 @@ BOOL __fastcall BnMessQueueSendCDKey(void)
 	else
 	{
 		tMessage.dwCDKeyLoadState = dwLoadState;
-		tMessage.dwKeyLength = StormSStrLen(pszKey);
+		tMessage.dwKeyLength = SStrLen(pszKey);
 		tMessage.dwProduct = tHashed.dwProduct;
 		tMessage.dwValue1 = tHashed.dwValue1;
 		tMessage.dwNonce = tHashed.dwNonce;

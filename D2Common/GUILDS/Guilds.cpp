@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\Guilds\\Guilds.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "FogImports.h"
 
@@ -61,7 +62,6 @@ typedef struct GUILDROSTER GUILDROSTER;
 
 #define GUILD_NAME_ALPHABET	"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
 
-void __stdcall GuildsSetAllChanged(PTGUILDDATA hGuildData, BOOL fSet);
 
 void __stdcall GuildNothing(DWORD dwUnused1)
 {
@@ -80,9 +80,9 @@ PTGUILDDATA __stdcall GuildsDataNew(void *pPool)
 		padwZero[i] = 0;
 	pData->pPool = pPool;
 
-	pData->dwVaultInventory = D2CommonINVENTORYCreate(pPool, 0, 2, 338, 0);
+	pData->dwVaultInventory = (DWORD)INVENTORYCreate(pPool, 0, 2, 338, 0);
 	pData->dwVaultUnitId = 0xFFFFFFFF;
-	pData->dwTrophyCaseInventory = D2CommonINVENTORYCreate(pPool, 0, 2, 339, 0);
+	pData->dwTrophyCaseInventory = (DWORD)INVENTORYCreate(pPool, 0, 2, 339, 0);
 	pData->dwTrophyCaseUnitId = 0xFFFFFFFF;
 	pData->dwMessageBoardUnitId = 0xFFFFFFFF;
 	pData->abGuildPostBuffer[0] = 0;
@@ -119,9 +119,9 @@ void __stdcall GuildsDataFree(PTGUILDDATA pData)
 	}
 
 	if (pData->dwVaultInventory != 0)
-		D2CommonINVENTORYDestroy(pData->dwVaultInventory);
+		INVENTORYDestroy((PTINVENTORY)pData->dwVaultInventory);
 	if (pData->dwTrophyCaseInventory != 0)
-		D2CommonINVENTORYDestroy(pData->dwTrophyCaseInventory);
+		INVENTORYDestroy((PTINVENTORY)pData->dwTrophyCaseInventory);
 
 	pNode = pData->ptMemberList;
 	while (pNode != NULL)
@@ -175,12 +175,12 @@ int __stdcall GuildsWriteSave(PTGUILDDATA hGuildData, BYTE *pbBuffer, DWORD dwUn
 	pbBuffer += nSize;
 	if (fItems)
 	{
-		nSize += D2CommonItemSavePackList(hGuildData->dwVaultInventory, pbBuffer, 4096, 0);
+		nSize += ItemSavePackList((PTINVENTORY)hGuildData->dwVaultInventory, pbBuffer, 4096, 0);
 		pbBuffer += nSize;
 	}
 	if (fItems)
 	{
-		nSize += D2CommonItemSavePackList(hGuildData->dwTrophyCaseInventory, pbBuffer, 4096, 0);
+		nSize += ItemSavePackList((PTINVENTORY)hGuildData->dwTrophyCaseInventory, pbBuffer, 4096, 0);
 		GuildsCheckPostSpace(hGuildData, 4096);
 	}
 	ptSave->wSize = (WORD)nSize;
@@ -857,7 +857,6 @@ DWORD __stdcall GuildsPostRead(PTGUILDDATA hGuildData, int nPos, char *pszNameOu
 	strcpy(pszTextOut, (const char *)&hGuildData->abGuildPostBuffer[nPos]);
 	return strlen(pszTextOut) + nPos + 1;
 }
-#line 1363
 
 DWORD __stdcall GuildsCopyPostBuffer(PTGUILDDATA hGuildData, void *pDst)
 {

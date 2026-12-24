@@ -3130,8 +3130,12 @@ static BOOL __fastcall MissileOnHitFrostNova(UNIT *ptMissile, UNIT *ptTarget)
 
 static void __fastcall MissileUpdateDenOfEvilLight(UNIT *ptMissile)
 {
-	if ((int)D2CommonMissileGetRangeLeft(ptMissile) < 100)
+	int nLeft = (int)D2CommonMissileGetRangeLeft(ptMissile);
+	if (nLeft < 100)
+	{
 		D2CommonMissileSetRangeLeft(ptMissile, 500);
+	}
+
 	MissileUpdateDefault(ptMissile);
 }
 
@@ -3332,8 +3336,12 @@ static void __fastcall MissileUpdateHFFragmentThird(UNIT *ptMissile)
 
 static void __fastcall MissileUpdateHFFragmentPair(UNIT *ptMissile)
 {
-	if (UnitFindReferenced(ptMissile))
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	if (ptOwner)
+	{
 		ptMissile->nAnimPos = 0;
+	}
+
 	MissileUpdateDefault(ptMissile);
 }
 

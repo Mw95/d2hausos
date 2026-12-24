@@ -32,7 +32,6 @@ static void __fastcall UIInvUnused23(void);
 static void __fastcall UIInvUnused24(void);
 static void __fastcall UIInvUnused25(void);
 static void __fastcall UIInvUnused26(void);
-#line 8
 static DWORD sgdwInv100fabe0 = 1;
 static DWORD sgdwInv100fabe4 = 1;
 static int sgnInvTextX = -1;
@@ -520,7 +519,7 @@ void __stdcall UIInvTrophyCaseOnLButtonUp(_PARAMS *ptMsg);
 
 void __fastcall UIInvCutTextAfterTag(WORD *pwszText, const WORD *pwszTag)
 {
-	WORD wszOpen[4];
+	WORD wszOpen[3];
 	const WORD *pwszFrom;
 	int nLength;
 
@@ -1562,7 +1561,6 @@ void __fastcall UIInvDrawPanel(void)
 	int nCursorY;
 	int nX;
 	int nY;
-	int k;
 	DWORD dwFrame;
 	BYTE bPage;
 
@@ -1584,8 +1582,7 @@ void __fastcall UIInvDrawPanel(void)
 		UIInvDrawNpcTrade();
 		UIInvDrawGoldButton(2);
 	}
-	for (k = 0; k < 18; k++)
-		((DWORD *)&tPanelContext)[k] = 0;
+	memset(&tPanelContext, 0, sizeof(tPanelContext));
 	tPanelContext.dwDirection = 0;
 	switch (sgInventoryMode)
 	{
@@ -4630,12 +4627,10 @@ DWORD __fastcall UIInvDrawGoldButton(int nKind)
 	DWORD dwColor;
 	const WORD *pwszText;
 	int nTextWidth;
-	int k;
 
 	dwFont = D2WinFontSet(1);
 	Unicode wszText[60];
-	for (k = 0; k < 18; k++)
-		((DWORD *)&tCelContext)[k] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.dwDirection = 0;
 	switch (nKind)
 	{

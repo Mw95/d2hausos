@@ -123,10 +123,12 @@ char * __fastcall D2WinEditBoxGetClipboard(void)
 {
 	HANDLE hText;
 	char *pszText;
+	HWND hWnd;
 
 	if (!IsClipboardFormatAvailable(CF_TEXT))
 		return "";
-	if (!OpenClipboard(D2gfxWindowGetHandle()))
+	hWnd = D2gfxWindowGetHandle();
+	if (!OpenClipboard(hWnd))
 		return "";
 	hText = GetClipboardData(CF_TEXT);
 	if (hText)
@@ -720,7 +722,6 @@ BOOL __fastcall D2WinEditBoxOnKeyDown(D2WINEDITBOX *hChild, char chKey)
 		ptEditData->pfnEditPost(0);
 	return TRUE;
 }
-#line 751
 
 void __fastcall D2WinEditBoxSetMaxLength(D2WINEDITBOX *hChild, int nMaxLength)
 {

@@ -256,10 +256,8 @@ void __fastcall GFXUTILUnitGetTorsoArmor(UNIT *ptUnit, BOOL fNoArmor, BYTE *pbAr
 void __fastcall GFXUTILUnitGetCelSize(UNIT *ptUnit, DWORD dwDirection, DWORD dwFrame, DWORD *pdwWidth, DWORD *pdwHeight)
 {
 	D2CELCONTEXT tCelContext;
-	int i;
 
-	for (i = 0; i < (int)(sizeof(tCelContext) / sizeof(DWORD)); i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = NULL;
 	tCelContext.dwDirection = dwDirection;
 	tCelContext.dwFrame = dwFrame;
@@ -279,15 +277,13 @@ BOOL __fastcall GFXUTILUnitTestCelOnScreen(UNIT *ptUnit, int nX, int nY)
 	DWORD dwFrame, dwFrame2;
 	DWORD dwOut;
 	int nScreenX, nScreenY;
-	int i;
 
 	nScreenX = nX - ScrollGetOffsetX();
 	nScreenY = nY - ScrollGetOffsetY();
 	if (GfxUnitTestOnScreen(ptUnit, nScreenX, nScreenY, 0))
 	{
 		D2CommonUnitGetAnimFrameAndCount(ptUnit, &dwFrame, &dwFrame2);
-		for (i = 0; i < (int)(sizeof(tCelContext) / sizeof(DWORD)); i++)
-			((DWORD *)&tCelContext)[i] = 0;
+		memset(&tCelContext, 0, sizeof(tCelContext));
 		if (GFXUTILUnitGetCelContext(&tCelContext, ptUnit, 0, D2CommonUnitGetPathFlagByte(ptUnit), dwFrame, &dwOut, 1, (DWORD)-1) && D2CMPSpriteCacheGetContextCel(&tCelContext, 0, 1) && tCelContext.hCel)
 			return GFXUTILCelTestOnScreen(tCelContext.hCel, nScreenX, nScreenY, FALSE);
 	}
@@ -316,7 +312,7 @@ BOOL __fastcall GFXUTILCelTestOnScreen(D2CEL *hCel, int nX, int nY, BOOL fWiden)
 	return nBottom + nHeight >= 0;
 }
 
-BOOL __fastcall GfxUtil100d2e70(UNIT *ptUnit, int eComponent)
+BOOL __fastcall GFXUTILDoesUnitUseComponent(UNIT *ptUnit, int eComponent)
 {
 	DWORD dwType, dwClass, i;
 	BYTE *lpbStartByte;
@@ -930,7 +926,7 @@ static void sGFXSnapDirection(DWORD *pnDirection, DWORD nGameDirections, DWORD d
 	DWORD dwIndex;
 
 	dwIndex = *pnDirection * nGameDirections >> 6;
-	*pnDirection = (DWORD)D2CMPCelConvertDirection(dwIndex, nGameDirections, dwDirections, 0) * 64 / nGameDirections;
+	*pnDirection = (DWORD)CelConvertDirection(dwIndex, nGameDirections, dwDirections, 0) * 64 / nGameDirections;
 }
 
 static void sGFXConvertDirection(DWORD *pnDirection, DWORD dwDirections, DWORD dwGameDirections)
@@ -979,7 +975,7 @@ void __fastcall GFXUTILUnitUpdateDirection(UNIT *ptUnit, DWORD dwMode, DWORD *pn
 		sGFXConvertDirection(pnDirection, *pdwArg5, dwDirections);
 		sGFXSetDeathDirection(*pnDirection, fConvertDirection, ptUnit, *pdwArg5, dwDirections);
 	}
-	*pdwArg4 = D2CMPCelGetDirectionIndex(*pnDirection, dwDirections);
+	*pdwArg4 = CelGetDirectionIndex(*pnDirection, dwDirections);
 }
 
 static DWORD __fastcall GFXUTILOverlayGetDirections(DWORD eOverlay)
@@ -1003,8 +999,7 @@ int __fastcall GFXUTILUnitCountComponentCels(UNIT *ptUnit, GFXCOFHEADER *ptCofHe
 		eComponent = lpbCompByte[i];
 #line 1362
 		D2ASSERT(eComponent < NUM_COMPONENTS);
-		for (j = 0; j < (int)(sizeof(tCelContext) / sizeof(DWORD)); j++)
-			((DWORD *)&tCelContext)[j] = 0;
+		memset(&tCelContext, 0, sizeof(tCelContext));
 		tCelContext.hCelFile = NULL;
 		tCelContext.dwDirection = dwDirection;
 		tCelContext.dwFrame = dwFrame;
@@ -1103,17 +1098,14 @@ DWORD __fastcall GFXUTILUnitTestComponentSelect(UNIT *ptUnit, int eComponent)
 	D2ASSERT(lpbCofData);
 	return GFXUTILCofTestLayerSelect(lpbCofData, eComponent);
 }
-#line 1517
 
-DWORD __fastcall GfxUtil100d5060(UNIT *ptUnit, GFXOVERLAY *ptOverlay)
+DWORD __fastcall GFXUTILGetOverlayAnimLength(UNIT *ptUnit, GFXOVERLAY *ptOverlay)
 {
 	D2CELCONTEXT tCelContext;
 	DWORD dwOut;
 	DWORD dwFrame, dwDirection;
-	int i;
 
-	for (i = 0; i < (int)(sizeof(tCelContext) / sizeof(DWORD)); i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.dwOverlayClass = (DWORD)ptOverlay->eClass;
 	dwFrame = (DWORD)ptOverlay->nAnimPos;
 	dwDirection = D2CommonUnitGetPathFlagByte(ptUnit);

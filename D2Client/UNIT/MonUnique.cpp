@@ -518,8 +518,7 @@ static void __fastcall MonUniqueSpawnRingMissiles(UNIT *ptUnit, DWORD dwMissile,
 		dwCount = 1;
 	if (dwMissile == 195 && !((BYTE)MonsterGetUnique(CMonsterData(ptUnit))->wFlags & 2))
 		return;
-	for (i = 0; i < (int)(sizeof(CMISSILEARGS) / sizeof(DWORD)); i++)
-		((DWORD *)&tMissile)[i] = 0;
+	memset(&tMissile, 0, sizeof(tMissile));
 	tMissile.dwFlags = 33;
 	tMissile.hSource = ptUnit;
 	tMissile.nX = D2CommonUnitGetX(ptUnit);

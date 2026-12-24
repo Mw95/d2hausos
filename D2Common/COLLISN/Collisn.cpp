@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\COLLISN\\Collisn.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "StormImports.h"
 #include "D2Macros.h"
 #include "../DRLG/Drlg.h"
@@ -1038,8 +1039,8 @@ void __fastcall CollisnDualUpdate(DWORD dwFromRoom, DWORD dwFromX, DWORD dwFromY
 {
 	if (dwFromRoom == 0)
 		return;
-	D2CommonCollisnClearPattern(dwFromRoom, dwFromX, dwFromY, dwCollisionPattern, dwCollisionMask);
-	D2CommonCollisnSetPattern(dwToRoom, dwToX, dwToY, dwCollisionPattern, dwCollisionMask);
+	CollisnClearPattern((PTGAMEROOM)dwFromRoom, dwFromX, dwFromY, dwCollisionPattern, dwCollisionMask);
+	CollisnSetPattern((PTGAMEROOM)dwToRoom, dwToX, dwToY, dwCollisionPattern, dwCollisionMask);
 }
 
 BOOL __stdcall CollisnTestLine(GAMEROOM *hRoom, PTCOLPOINT ptFrom, PTCOLPOINT ptTo, DWORD dwPattern)

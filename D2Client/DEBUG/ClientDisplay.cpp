@@ -128,12 +128,12 @@ void __fastcall ClientStatsUpdateAndDraw(void)
 	}
 
 	dwSecond = (DWORD)GameGetSkippedFps();
-	D2gfxScaleDrawText(10, 2, "%d FPS  %d Skip", sgdwFramesPerSecond, dwSecond);
-	D2gfxScaleDrawText(160, 2, "Ping: %d", GameGetPing());
+	ScaleDrawText(10, 2, "%d FPS  %d Skip", sgdwFramesPerSecond, dwSecond);
+	ScaleDrawText(160, 2, "Ping: %d", GameGetPing());
 	tMemory.dwLength = sizeof(MEMORYSTATUS);
 	GlobalMemoryStatus(&tMemory);
-	D2gfxScaleDrawText(10, 16, "Phys:%d/%dm", ((tMemory.dwTotalPhys - tMemory.dwAvailPhys) >> 20) + 1, (tMemory.dwTotalPhys >> 20) + 1);
-	D2gfxScaleDrawText(160, 16, "Page:%d/%dm", ((tMemory.dwTotalPageFile - tMemory.dwAvailPageFile) >> 20) + 1, (tMemory.dwTotalPageFile >> 20) + 1);
+	ScaleDrawText(10, 16, "Phys:%d/%dm", ((tMemory.dwTotalPhys - tMemory.dwAvailPhys) >> 20) + 1, (tMemory.dwTotalPhys >> 20) + 1);
+	ScaleDrawText(160, 16, "Page:%d/%dm", ((tMemory.dwTotalPageFile - tMemory.dwAvailPageFile) >> 20) + 1, (tMemory.dwTotalPageFile >> 20) + 1);
 	switch ((DWORD)D2GfxGetDisplayType())
 	{
 	case 1:
@@ -161,15 +161,15 @@ void __fastcall ClientStatsUpdateAndDraw(void)
 		sprintf(szVideo, "Unknown");
 		break;
 	}
-	D2gfxScaleDrawText(500, 2, "Video: %s", szVideo);
+	ScaleDrawText(500, 2, "Video: %s", szVideo);
 	if (sgfStatsBrief)
 		return;
 
-	D2gfxScaleDrawText(10, 70, "GFX Memory->%i", GfxGetMemory());
-	D2gfxScaleDrawText(10, 80, "COF Memory->%i of %i", GfxGetCofMemory(), GfxGetCofMemoryMax());
-	D2gfxScaleDrawText(10, 90, "Sprite Cache Memory->%i of %i", D2CMPSpriteCacheGetAllocated(), D2CMPSpriteCacheGetMax());
-	D2gfxScaleDrawText(10, 130, "Async Files->%i", FogAsyncDataNothing());
-	D2gfxScaleDrawText(10, 150, "CelData Cache Memory->%i of %i", D2CMPSpriteCacheGetCelDataAllocated(), D2CMPSpriteCacheGetCelDataMax());
+	ScaleDrawText(10, 70, "GFX Memory->%i", GfxGetMemory());
+	ScaleDrawText(10, 80, "COF Memory->%i of %i", GfxGetCofMemory(), GfxGetCofMemoryMax());
+	ScaleDrawText(10, 90, "Sprite Cache Memory->%i of %i", SpriteCacheGetAllocated(), SpriteCacheGetMax());
+	ScaleDrawText(10, 130, "Async Files->%i", AsyncDataNothing());
+	ScaleDrawText(10, 150, "CelData Cache Memory->%i of %i", SpriteCacheGetCelDataAllocated(), SpriteCacheGetCelDataMax());
 	SoundHdrNothing();
 	ptCounters = (GFXCOUNTERS *)D2GfxGetMemoryBudget();
 	if (!ptCounters)
@@ -177,27 +177,27 @@ void __fastcall ClientStatsUpdateAndDraw(void)
 	if (ptCounters->dwFloorBytes)
 	{
 		sprintf(szText, "Floor Cache: (%.2fK) Misses: %d\n", (double)((DWORD)ptCounters->dwFloorBytes * 0.0009765625f), ptCounters->dwFloorMisses);
-		D2gfxScaleDrawText(10, 20, szText);
+		ScaleDrawText(10, 20, szText);
 	}
 	if (ptCounters->dwSubtileBytes)
 	{
 		sprintf(szText, "Subtile Cache: (%.2fK) Misses: %d\n", (double)((DWORD)ptCounters->dwSubtileBytes * 0.0009765625f), ptCounters->dwSubtileMisses);
-		D2gfxScaleDrawText(10, 30, szText);
+		ScaleDrawText(10, 30, szText);
 	}
 	if (ptCounters->adwSpriteBytes[0])
 	{
 		sprintf(szText, "Sprite Cache 1: (%.2fK) Misses: %d, Accesses Per Frame: %d\n", (double)((DWORD)ptCounters->adwSpriteBytes[0] * 0.0009765625f), ptCounters->adwSpriteMisses[0], ptCounters->adwSpriteAccesses[0]);
-		D2gfxScaleDrawText(10, 40, szText);
+		ScaleDrawText(10, 40, szText);
 	}
 	if (ptCounters->adwSpriteBytes[1])
 	{
 		sprintf(szText, "Sprite Cache 2: (%.2fK) Misses: %d, Accesses Per Frame: %d\n", (double)((DWORD)ptCounters->adwSpriteBytes[1] * 0.0009765625f), ptCounters->adwSpriteMisses[1], ptCounters->adwSpriteAccesses[1]);
-		D2gfxScaleDrawText(10, 50, szText);
+		ScaleDrawText(10, 50, szText);
 	}
 	if (ptCounters->adwSpriteBytes[2])
 	{
 		sprintf(szText, "Sprite Cache 3: (%.2fK) Misses: %d, Accesses Per Frame: %d\n", (double)((DWORD)ptCounters->adwSpriteBytes[2] * 0.0009765625f), ptCounters->adwSpriteMisses[2], ptCounters->adwSpriteAccesses[2]);
-		D2gfxScaleDrawText(10, 60, szText);
+		ScaleDrawText(10, 60, szText);
 	}
 }
 
@@ -226,7 +226,7 @@ void __fastcall ClientStatsToggle(void)
 			memset(ptCounters->adwSpriteAccesses, 0, sizeof(ptCounters->adwSpriteAccesses));
 			memset(ptCounters->field_60, 0, sizeof(ptCounters->field_60));
 		}
-		D2CMPTileCacheResetStats();
+		TileCacheResetStats();
 	}
 }
 

@@ -981,7 +981,7 @@ void __fastcall UITextInit(void)
 	sgTextState.dwDisplayBeta = dwValue;
 }
 
-static __inline void __fastcall UITextFreeMessageListI(GLOBALMESSAGELIST *pGlobalMessageList)
+static void __fastcall UITextFreeMessageListI(GLOBALMESSAGELIST *pGlobalMessageList)
 {
 	TEXTMSG *ptMsg;
 	TEXTMSG *ptNext;
@@ -1041,10 +1041,10 @@ static void __fastcall UITextFreeMessageList(GLOBALMESSAGELIST *pGlobalMessageLi
 	WORD wCountDeleted;
 
 	wCountDeleted = 0;
-	if (pGlobalMessageList->ptHead)
+	if (pGlobalMessageList->ptHead != NULL)
 	{
 		ptMsg = pGlobalMessageList->ptHead;
-		while (ptMsg)
+		while (ptMsg != NULL)
 		{
 			ptNext = ptMsg;
 			ptMsg = ptMsg->ptNext;
@@ -1578,16 +1578,6 @@ static void UITextSetViewRect(DWORD hView)
 	ViewGetRect(hView, &tRect.left, &tRect.top, &tRect.right, &tRect.bottom);
 	ViewGetPosition(hView, &nX, &nY);
 	SetRect(&sgTextState.rcView, nX, nY, tRect.right - tRect.left + nX, nY - tRect.top + tRect.bottom);
-	if (sgTextState.fScrolling == 1)
-	{
-		sgTextState.nRects = 1;
-		sgatTextRects[0].left = sgnTextBoxX;
-		sgatTextRects[0].right = sgnTextBoxX + 325;
-		sgatTextRects[0].top = sgnTextBoxY;
-		sgatTextRects[0].bottom = sgnTextBoxY + 112;
-	}
-	else
-		sgTextState.nRects = 0;
 }
 
 static void UITextFreePopup(void)
@@ -1609,6 +1599,16 @@ void __fastcall UITextDraw(DWORD hView)
 	sgTextState.dwFrame++;
 	nDrawn = 0;
 	UITextSetViewRect(hView);
+	if (sgTextState.fScrolling == 1)
+	{
+		sgTextState.nRects = 1;
+		sgatTextRects[0].left = sgnTextBoxX;
+		sgatTextRects[0].right = sgnTextBoxX + 325;
+		sgatTextRects[0].top = sgnTextBoxY;
+		sgatTextRects[0].bottom = sgnTextBoxY + 112;
+	}
+	else
+		sgTextState.nRects = 0;
 	UnitWalkPlayers(UITextDrawUnitText);
 	UnitWalkMonsters(UITextDrawObjectText);
 	UnitWalkObjects(UITextDrawObjectText);
@@ -3039,7 +3039,6 @@ static void __fastcall UITextDrawScrollOpen(void)
 	D2CELCONTEXT tCelContext;
 	char szPath[260];
 	HCELFILE hCelFile;
-	int i;
 
 	D2gfxScaleFillSpan(0, 0, 320, 432, 0, 5);
 	hCelFile = sghTextCel1014337c;
@@ -3049,8 +3048,7 @@ static void __fastcall UITextDrawScrollOpen(void)
 		hCelFile = ArchiveLoadCel(szPath, 0);
 		sghTextCel1014337c = hCelFile;
 	}
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = hCelFile;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = 0;
@@ -3078,8 +3076,7 @@ static void __fastcall UITextDrawScrollRunes(BOOL fDraw)
 
 	if (!UnitGetPlayer())
 		return;
-	for (k = 0; k < 18; k++)
-		((DWORD *)&tCelRune)[k] = 0;
+	memset(&tCelRune, 0, sizeof(tCelRune));
 	UITextDrawScrollOpen();
 	if (!sghTextCel10143378)
 	{
@@ -3133,8 +3130,7 @@ static void __fastcall UITextDrawScrollRunes(BOOL fDraw)
 #line 5284
 		D2ASSERT(w < arrsize(sgRunePos));
 		D2gfxScaleDrawCel(&tCelRune, sgRunePos[w].x, sgRunePos[w].y, -1, nMode, 0);
-		for (k = 0; k < 18; k++)
-			((DWORD *)&tCelGlow)[k] = 0;
+		memset(&tCelGlow, 0, sizeof(tCelGlow));
 		tCelGlow.hCelFile = sghTextCel10143374;
 		tCelGlow.dwFrame = nStep >= 21 ? 0 : nStep;
 		D2gfxScaleDrawCel(&tCelGlow, sgatTextRuneGlow[w].x, sgatTextRuneGlow[w].y, -1, 3, 0);
@@ -3274,8 +3270,3 @@ void __fastcall UITextShowSpeechForSound(UNIT *ptUnit, int nSound)
 	}
 }
 
-static void __fastcall sDeadReferences(void)
-{
-	UITextDrawGlobalMessages();
-	UITextDrawQuickMessages();
-}

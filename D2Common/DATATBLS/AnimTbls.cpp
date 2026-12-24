@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\DATATBLS\\AnimTbls.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "../hell/Archive.h"
 #include "DataTbls.h"
@@ -87,7 +88,7 @@ PTANIMDATAREC __fastcall AnimTblsFindSequence(DWORD dwUnit, DWORD dwClass, DWORD
 	dwUnused = 0;
 	memset(dwName, 0, sizeof(dwName));
 
-	D2CommonCOMPOSITGetCofName(dwUnit, dwClass, dwMode, dwUnitType, dwInventory, dwName, &dwUnused, 0, 1);
+	COMPOSITGetCofName((HUNIT)dwUnit, dwClass, dwMode, dwUnitType, dwInventory, (char *)dwName, &dwUnused, 0, 1);
 	for (psz = (char *)dwName; *psz; psz++)
 	{
 		if (*psz >= 'a' && *psz <= 'z')
@@ -119,7 +120,7 @@ void __stdcall AnimTblsSetUnitAnimSpeed(PTUNIT hUnit, DWORD dwSpeed)
 	dwWeaponClass = 0;
 	memset(dwName, 0, sizeof(dwName));
 
-	D2CommonCOMPOSITGetCofNameForUnit(hUnit, dwName, &dwWeaponClass, 0, 1, hUnit->ptInventory, -1);
+	COMPOSITGetCofNameForUnit(hUnit, (DWORD)dwName, (DWORD)&dwWeaponClass, 0, 1, hUnit->ptInventory, -1);
 	for (psz = (char *)dwName; *psz; psz++)
 	{
 		if (*psz >= 'a' && *psz <= 'z')
@@ -182,7 +183,6 @@ void __stdcall AnimTblsGetAnimInfo(char *pszName, DWORD *pdwFrames, DWORD *pdwSp
 		}
 		ptRec++;
 	}
-#line 347
 	if (ptInfo) {
 		*pdwFrames = ptInfo->dwFrames;
 		*pdwSpeed = ptInfo->dwSpeed;
@@ -195,6 +195,5 @@ void __stdcall AnimTblsGetAnimInfo(char *pszName, DWORD *pdwFrames, DWORD *pdwSp
 #line 347
 	D2ASSERT(ptInfo);
 }
-#line 357
 
 extern const char *const gcpszModuleFile = "D2Com.dll";

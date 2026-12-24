@@ -689,43 +689,15 @@ static const MONMODEINFO *MonsterGetModeInfo(UNIT *ptUnit)
 	return &sgatModeInfo[ptUnit->dwMode];
 }
 
-void __fastcall MonsterUpdate(UNIT *ptUnit)
+static inline void MonsterUpdateSkill(UNIT *ptUnit)
 {
-	CMISSILEARGS tMissile;
-	MONSTATS *ptMonStats;
-	const MONMODEINFO *ptInfo;
-	DWORD dwMode;
 	DWORD hSkill;
 	DWORD dwFlags;
 	BOOL fMore;
 	DWORD dwFrame;
 	DWORD dwSkill;
 	int nFrame;
-	BOOL fDone;
-	CMONSTERDATA *ptMonData;
-	PATH *hPath;
 
-	UNIT *ptTarget;
-	UNIT *ptPlayer;
-	DWORD dwX;
-	DWORD dwY;
-	DWORD dwCounted;
-	BOOL fEnd;
-	BOOL fAimed;
-	DWORD dwMissile;
-
-	D2SEED *ptSeed;
-
-	if (!ptUnit || ptUnit->eType != UNIT_MONSTER)
-		return;
-	if (D2CommonStatsGetState(ptUnit, 1) && !UnitIsDead(ptUnit))
-		return;
-	dwMode = ptUnit->dwMode;
-	if ((int)dwMode >= 16)
-		return;
-	ptInfo = MonsterGetModeInfo(ptUnit);
-	if (!ptInfo)
-		return;
 	if (ptUnit->eType == UNIT_MONSTER)
 	{
 		hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
@@ -765,6 +737,94 @@ void __fastcall MonsterUpdate(UNIT *ptUnit)
 			}
 		}
 	}
+}
+
+static inline void MonsterFireMissile(UNIT *ptUnit)
+{
+	CMISSILEARGS tMissile;
+	UNIT *ptTarget;
+	PATH *hPath;
+	BOOL fAimed;
+	DWORD dwMissile;
+
+	if (ptUnit->eType == UNIT_MONSTER)
+	{
+		dwMissile = D2CommonMonsterRegionGetMissileField(ptUnit, 1);
+		if (dwMissile != 65535)
+		{
+			MONSTER_CLEAR(tMissile);
+			tMissile.dwFlags = 32;
+			if ((int)dwMissile >= 63 && (int)dwMissile <= 66)
+			{
+				tMissile.dwFlags = 52;
+				tMissile.nVelocity = 2;
+			}
+			tMissile.hSource = ptUnit;
+			tMissile.hSpawnLocation = ptUnit;
+			tMissile.dwMissile = dwMissile;
+			tMissile.nLevel = 1;
+			fAimed = TRUE;
+			ptTarget = UnitFindPathTarget(ptUnit);
+			if (!ptTarget)
+			{
+				hPath = ptUnit->ptPath;
+				if (!hPath)
+					fAimed = FALSE;
+				else
+				{
+					tMissile.nDX = D2CommonPathGetTargetXRaw((DWORD)hPath);
+					tMissile.nDY = D2CommonPathGetTargetYRaw((DWORD)hPath);
+				}
+			}
+			else
+			{
+				tMissile.nDX = D2CommonUnitGetX(ptTarget);
+				tMissile.nDY = D2CommonUnitGetY(ptTarget);
+			}
+			if (fAimed)
+			{
+				if (dwMissile != 238 && dwMissile != 239)
+					MissileSpawnFromArgs(&tMissile);
+				else if (ptTarget)
+				{ DWORD dwAimY; DWORD dwAimX;
+					SkillsGetAimPosition(ptUnit, &dwAimX, &dwAimY);
+					MissileSpawnWithParticles(ptUnit, dwMissile, dwAimX, dwAimY, 1, 0);
+				}
+				MonsterSpawnExtraMissiles(ptUnit, dwMissile, tMissile.nDX, tMissile.nDY);
+			}
+		}
+	}
+}
+
+void __fastcall MonsterUpdate(UNIT *ptUnit)
+{
+	MONSTATS *ptMonStats;
+	const MONMODEINFO *ptInfo;
+	DWORD dwMode;
+	BOOL fDone;
+	CMONSTERDATA *ptMonData;
+	PATH *hPath;
+
+	UNIT *ptTarget;
+	UNIT *ptPlayer;
+	DWORD dwX;
+	DWORD dwY;
+	DWORD dwCounted;
+	BOOL fEnd;
+
+	D2SEED *ptSeed;
+
+	if (!ptUnit || ptUnit->eType != UNIT_MONSTER)
+		return;
+	if (D2CommonStatsGetState(ptUnit, 1) && !UnitIsDead(ptUnit))
+		return;
+	dwMode = ptUnit->dwMode;
+	if ((int)dwMode >= 16)
+		return;
+	ptInfo = MonsterGetModeInfo(ptUnit);
+	if (!ptInfo)
+		return;
+	MonsterUpdateSkill(ptUnit);
 	fDone = FALSE;
 	switch (ptInfo->dwMoveType)
 	{
@@ -828,53 +888,7 @@ void __fastcall MonsterUpdate(UNIT *ptUnit)
 			fEnd = TRUE;
 		break;
 	}
-	if (ptUnit->eType == UNIT_MONSTER)
-	{
-		dwMissile = D2CommonMonsterRegionGetMissileField(ptUnit, 1);
-		if (dwMissile != 65535)
-		{
-			MONSTER_CLEAR(tMissile);
-			tMissile.dwFlags = 32;
-			if ((int)dwMissile >= 63 && (int)dwMissile <= 66)
-			{
-				tMissile.dwFlags = 52;
-				tMissile.nVelocity = 2;
-			}
-			tMissile.hSource = ptUnit;
-			tMissile.hSpawnLocation = ptUnit;
-			tMissile.dwMissile = dwMissile;
-			tMissile.nLevel = 1;
-			fAimed = TRUE;
-			ptTarget = UnitFindPathTarget(ptUnit);
-			if (!ptTarget)
-			{
-				hPath = ptUnit->ptPath;
-				if (!hPath)
-					fAimed = FALSE;
-				else
-				{
-					tMissile.nDX = D2CommonPathGetTargetXRaw((DWORD)hPath);
-					tMissile.nDY = D2CommonPathGetTargetYRaw((DWORD)hPath);
-				}
-			}
-			else
-			{
-				tMissile.nDX = D2CommonUnitGetX(ptTarget);
-				tMissile.nDY = D2CommonUnitGetY(ptTarget);
-			}
-			if (fAimed)
-			{
-				if (dwMissile != 238 && dwMissile != 239)
-					MissileSpawnFromArgs(&tMissile);
-				else if (ptTarget)
-				{ DWORD dwAimY; DWORD dwAimX;
-					SkillsGetAimPosition(ptUnit, &dwAimX, &dwAimY);
-					MissileSpawnWithParticles(ptUnit, dwMissile, dwAimX, dwAimY, 1, 0);
-				}
-				MonsterSpawnExtraMissiles(ptUnit, dwMissile, tMissile.nDX, tMissile.nDY);
-			}
-		}
-	}
+	MonsterFireMissile(ptUnit);
 	MonUniqueRunModsAtFrame(ptUnit);
 	if (ptUnit->ptPath)
 		D2CommonPathStepFacing(ptUnit->ptPath);
@@ -1657,8 +1671,3 @@ BOOL __fastcall MonsterTestNotUniqueNorSuper(UNIT *ptUnit)
 	return TRUE;
 }
 
-static void __fastcall sDeadReferences(void)
-{
-	MonsterSpawnExtraMissiles(0, 0, 0, 0);
-	MonsterUpdateModeEnd(0);
-}

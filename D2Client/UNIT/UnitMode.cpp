@@ -232,7 +232,6 @@ void __fastcall UnitModeWalkToPoint(UNIT *hUnit, int nX, int nY)
 	D2ASSERT(hUnit);
 	D2CommonPathSetMoving(hUnit->ptPath, 0);
 }
-#line 338
 
 DWORD __fastcall UnitModeFindPathToUnit(UNIT *ptUnit, DWORD eTOU, DWORD dwId)
 {
@@ -311,7 +310,6 @@ void __fastcall UnitModeSendActionOnUnit(WORD wTOU, DWORD dwId)
 	DWORD hItem;
 	DWORD dwTick;
 	int nY;
-	int i;
 
 	hControlUnit = UnitGetPlayer();
 	ptUnit = UnitGetFromId(dwId, wTOU);
@@ -325,8 +323,7 @@ void __fastcall UnitModeSendActionOnUnit(WORD wTOU, DWORD dwId)
 			break;
 		nY = D2CommonUnitGetY(ptUnit);
 		D2CommonUnitPathSetExtra(hControlUnit, D2CommonUnitGetX(ptUnit), nY);
-		for (i = 0; i < 7; i++)
-			((DWORD *)&tArgs)[i] = 0;
+		memset(&tArgs, 0, sizeof(tArgs));
 		tArgs.field_00 = D2CommonSkillsGetNodeType(D2CommonSkillsFindByKey(hControlUnit, 1));
 		if (ptUnit->dwClassId == 404)
 		{
@@ -417,13 +414,11 @@ void __fastcall UnitModeApplyCommand(DWORD dwCmd, UNIT *ptUnit, DWORD dwArg3, DW
 	DWORD hSkill;
 	DWORD dwMode;
 	UNIT *ptItem;
-	int i;
 
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	if (hSkill && !((SKILLSTXT *)D2CommonDataTblsGetSkill(D2CommonSkillsGetNodeType(hSkill)))->Interrupt)
 		return;
-	for (i = 0; i < 7; i++)
-		((DWORD *)&tArgs)[i] = 0;
+	memset(&tArgs, 0, sizeof(tArgs));
 	tArgs.field_00 = dwArg3;
 	tArgs.field_04 = dwArg4;
 	switch (dwCmd)
