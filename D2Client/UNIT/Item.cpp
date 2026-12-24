@@ -259,7 +259,6 @@ void __fastcall ItemRemoveStatsFromUnit(UNIT *hItem, UNIT *hUnit, DWORD dwArg3, 
 			D2CommonINVENTORYFindEquippedMatch(hUnit->ptInventory);
 #line 312
 		if (!D2CommonITEMSDataTestFlags(hItem, 256) || dwArg3)
-#line 233
 			D2CommonStatsUnitRemoveDye(hUnit, hItem);
 	}
 	if (dwClampToMax)
@@ -456,60 +455,10 @@ static void __fastcall ItemChangeModeAndPage(UNIT *ptItem, WORD wX, WORD wY, int
 	D2CommonITEMSDataSetPage(ptItem, bPage);
 }
 
-static UNIT *__fastcall ItemCreateFromMessage(DWORD dwItemId, WORD wClass, WORD wX, WORD wY, DWORD dwMode, SCMD_ITEM *ptCmd, BOOL fOwn)
+static inline void ItemInitStats(UNIT *hItem, SCMD_ITEM *ptCmd)
 {
-	UNIT *hItem;
 	ITEMSTXT *ptItemStats;
-	DWORD dwSeed;
 
-	hItem = UnitCreateById(dwItemId, wClass, wX, wY, UNIT_ITEM, dwMode);
-	if (!hItem)
-	{
-		hItem = ItemOnRemake(ptCmd);
-#line 807
-		D2ASSERTMSG(hItem, "Item already exists on the client AND it could not be recreated!");
-		return hItem;
-	}
-	D2CommonITEMSDataSetVersion(hItem, ptCmd->wVersion);
-	dwSeed = ptCmd->dwInitSeed;
-	hItem->dwInitSeed = dwSeed;
-	D2CommonSeedSet(&hItem->tSeed, dwSeed);
-	D2CommonITEMSDataSetFlags(hItem, 4096, D2CommonITEMSMaskFlags(ptCmd->dwFlags, 4096));
-	D2CommonITEMSDataSetFlags(hItem, 256, D2CommonITEMSMaskFlags(ptCmd->dwFlags, 256));
-	D2CommonITEMSDataSetFlags(hItem, 16384, D2CommonITEMSMaskFlags(ptCmd->dwFlags, 16384));
-	D2CommonITEMSDataSetFlags(hItem, 131072, D2CommonITEMSMaskFlags(ptCmd->dwFlags, 131072));
-	if (!D2CommonITEMSMaskFlags(ptCmd->dwFlags, 16))
-		D2CommonITEMSDataSetFlags(hItem, 16, 0);
-	else
-	{
-		D2CommonITEMSDataSetFlags(hItem, 16, 1);
-		D2CommonITEMSSetItemSeedValue(hItem, ptCmd->dwSeedValue);
-		dwSeed = D2CommonITEMSGetItemSeedValue(hItem);
-		D2CommonSeedSet(D2CommonITEMSGetItemSeed(hItem), dwSeed);
-		D2CommonITEMSDataSetFlags(hItem, 2048, D2CommonITEMSMaskFlags(ptCmd->dwFlags, 2048));
-#line 837
-		D2ASSERT(ptCmd->wLevelId != 0);
-		D2CommonITEMSSetLevelId(hItem, ptCmd->wLevelId);
-	}
-#line 841
-	if (D2CommonITEMSGetType(hItem) == 7)
-#line 996
-	{
-		D2CommonITEMSDataSetUniqueOrSetRow(hItem, ptCmd->wUniqueOrSetRow);
-		D2CommonITEMSSetNameBuffer(hItem, ptCmd->field_32);
-		D2CommonITEMSDataSetEarLevel(hItem, ptCmd->field_07);
-		D2CommonITEMSDataSetFlags(hItem, 32768, D2CommonITEMSMaskFlags(ptCmd->dwFlags, 32768));
-	}
-	if (D2CommonITEMSMaskFlags(ptCmd->dwFlags, 2))
-	{
-		D2CommonITEMSDataSetFlags(hItem, 2, 0);
-#line 853
-		if (fOwn && !D2CommonITEMSDataTestFlags(hItem, 16))
-#line 1006
-			MsgSendCommandDword(55, dwItemId);
-	}
-	D2CommonITEMSDataSetMagicPrefix(hItem, ptCmd->wMagicPrefix);
-	D2CommonITEMSDataSetMagicSuffix(hItem, ptCmd->wMagicSuffix);
 #line 712
 	if (D2CommonITEMSGetType(hItem) == 4)
 	{
@@ -557,7 +506,6 @@ static UNIT *__fastcall ItemCreateFromMessage(DWORD dwItemId, WORD wClass, WORD 
 				D2CommonStatsUnitSetValue(hItem, 70, ptCmd->dwQuantity);
 #line 759
 			if (D2CommonITEMSGetType(hItem) == 11)
-#line 1055
 				D2CommonITEMSRollElixirKind(hItem);
 		}
 	}
@@ -569,6 +517,60 @@ static UNIT *__fastcall ItemCreateFromMessage(DWORD dwItemId, WORD wClass, WORD 
 		D2CommonITEMSDataSetGfxIndex(hItem, ITEM_RANDOM(&hItem->tSeed, nVarInvGfx));
 	}
 	ItemRollQualityMods(hItem, ptCmd);
+}
+
+static UNIT *__fastcall ItemCreateFromMessage(DWORD dwItemId, WORD wClass, WORD wX, WORD wY, DWORD dwMode, SCMD_ITEM *ptCmd, BOOL fOwn)
+{
+	UNIT *hItem;
+	DWORD dwSeed;
+
+	hItem = UnitCreateById(dwItemId, wClass, wX, wY, UNIT_ITEM, dwMode);
+	if (!hItem)
+	{
+		hItem = ItemOnRemake(ptCmd);
+#line 807
+		D2ASSERTMSG(hItem, "Item already exists on the client AND it could not be recreated!");
+		return hItem;
+	}
+	D2CommonITEMSDataSetVersion(hItem, ptCmd->wVersion);
+	dwSeed = ptCmd->dwInitSeed;
+	hItem->dwInitSeed = dwSeed;
+	D2CommonSeedSet(&hItem->tSeed, dwSeed);
+	D2CommonITEMSDataSetFlags(hItem, 4096, D2CommonITEMSMaskFlags(ptCmd->dwFlags, 4096));
+	D2CommonITEMSDataSetFlags(hItem, 256, D2CommonITEMSMaskFlags(ptCmd->dwFlags, 256));
+	D2CommonITEMSDataSetFlags(hItem, 16384, D2CommonITEMSMaskFlags(ptCmd->dwFlags, 16384));
+	D2CommonITEMSDataSetFlags(hItem, 131072, D2CommonITEMSMaskFlags(ptCmd->dwFlags, 131072));
+	if (!D2CommonITEMSMaskFlags(ptCmd->dwFlags, 16))
+		D2CommonITEMSDataSetFlags(hItem, 16, 0);
+	else
+	{
+		D2CommonITEMSDataSetFlags(hItem, 16, 1);
+		D2CommonITEMSSetItemSeedValue(hItem, ptCmd->dwSeedValue);
+		dwSeed = D2CommonITEMSGetItemSeedValue(hItem);
+		D2CommonSeedSet(D2CommonITEMSGetItemSeed(hItem), dwSeed);
+		D2CommonITEMSDataSetFlags(hItem, 2048, D2CommonITEMSMaskFlags(ptCmd->dwFlags, 2048));
+#line 837
+		D2ASSERT(ptCmd->wLevelId != 0);
+		D2CommonITEMSSetLevelId(hItem, ptCmd->wLevelId);
+	}
+#line 841
+	if (D2CommonITEMSGetType(hItem) == 7)
+	{
+		D2CommonITEMSDataSetUniqueOrSetRow(hItem, ptCmd->wUniqueOrSetRow);
+		D2CommonITEMSSetNameBuffer(hItem, ptCmd->field_32);
+		D2CommonITEMSDataSetEarLevel(hItem, ptCmd->field_07);
+		D2CommonITEMSDataSetFlags(hItem, 32768, D2CommonITEMSMaskFlags(ptCmd->dwFlags, 32768));
+	}
+	if (D2CommonITEMSMaskFlags(ptCmd->dwFlags, 2))
+	{
+		D2CommonITEMSDataSetFlags(hItem, 2, 0);
+#line 853
+		if (fOwn && !D2CommonITEMSDataTestFlags(hItem, 16))
+			MsgSendCommandDword(55, dwItemId);
+	}
+	D2CommonITEMSDataSetMagicPrefix(hItem, ptCmd->wMagicPrefix);
+	D2CommonITEMSDataSetMagicSuffix(hItem, ptCmd->wMagicSuffix);
+	ItemInitStats(hItem, ptCmd);
 	return hItem;
 }
 
@@ -673,10 +675,30 @@ static void __fastcall ItemRollMagicMods(UNIT *hItem, int nLevel)
 	D2CommonITEMSAddRandomSkillStatsByType(hItem, nLevel);
 }
 
+static inline void __fastcall ItemMakeNormal(UNIT *hItem, int nLevel)
+{
+#line 507
+	switch (D2CommonITEMSGetType(hItem))
+	{
+	case 18:
+		ItemSetBookSpell(hItem, FALSE);
+		break;
+	case 22:
+		ItemSetBookSpell(hItem, TRUE);
+		break;
+	default:
+		D2CommonITEMSAddRandomSkillStatsByType(hItem, nLevel);
+		if (D2CommonITEMSDataGetVersion(hItem) < 100 && D2CommonITEMSGetTypeHasInv(hItem) && !D2CommonITEMSGetTypeStackable(hItem) && D2CommonITEMSGetTypeGemSockets(hItem))
+		{
+			void *ptSeed = D2CommonITEMSGetItemSeed(hItem);
+			D2CommonSeedRand(ptSeed, 100);
+		}
+	}
+}
+
 static void __fastcall ItemRollQualityMods(UNIT *hItem, SCMD_ITEM *ptCmd)
 {
 	DWORD eModType;
-	int nLevel;
 	DWORD i;
 
 	for (i = 0; i < 3; i++)
@@ -698,24 +720,7 @@ static void __fastcall ItemRollQualityMods(UNIT *hItem, SCMD_ITEM *ptCmd)
 #line 633
 		if (D2CommonITEMSGetType(hItem) == 40)
 			D2CommonITEMSDataSetUniqueOrSetRow(hItem, ptCmd->wUniqueOrSetRow);
-		nLevel = ptCmd->wLevelId;
-#line 507
-		switch (D2CommonITEMSGetType(hItem))
-		{
-		case 18:
-			ItemSetBookSpell(hItem, FALSE);
-			break;
-		case 22:
-			ItemSetBookSpell(hItem, TRUE);
-			break;
-		default:
-			D2CommonITEMSAddRandomSkillStatsByType(hItem, nLevel);
-			if (D2CommonITEMSDataGetVersion(hItem) < 100 && D2CommonITEMSGetTypeHasInv(hItem) && !D2CommonITEMSGetTypeStackable(hItem) && D2CommonITEMSGetTypeGemSockets(hItem))
-			{
-				void *ptSeed = D2CommonITEMSGetItemSeed(hItem);
-				D2CommonSeedRand(ptSeed, 100);
-			}
-		}
+		ItemMakeNormal(hItem, ptCmd->wLevelId);
 		break;
 	case 3:
 		ItemClearUniqueOrSetRow(hItem);
@@ -929,7 +934,6 @@ static void __fastcall ItemAddStatsToUnit(UNIT *hItem, UNIT *hUnit, DWORD dwUnus
 		return;
 #line 221
 	if (D2CommonITEMSGetType(hItem) == 20)
-#line 1110
 	{
 #line 223
 		D2ASSERT(UnitGetType(hUnit) == UNIT_ITEM);
@@ -960,7 +964,6 @@ static void __fastcall ItemAddStatsToUnit(UNIT *hItem, UNIT *hUnit, DWORD dwUnus
 		}
 #line 279
 		else if (!D2CommonITEMSDataTestFlags(hItem, 256) || fForce)
-#line 259
 			D2CommonStatsUnitApplyDye(hUnit, hItem, 1);
 	}
 	ItemSetStatLights(hUnit, (DWORD)hItem);
@@ -2797,7 +2800,3 @@ void __fastcall ItemRemoveWornItems(UNIT *ptUnit)
 	D2CommonINVENTORYSoftReset(hInventory);
 }
 
-static void __fastcall sDeadReferences(void)
-{
-	ItemRollQualityMods(0, 0);
-}

@@ -264,7 +264,6 @@ static void __fastcall SkillsBarOnDoubleThrowUse(UNIT *ptUnit, int nLevel)
 		return;
 #line 271
 	if (D2CommonITEMSGetType(hItem) == 38)
-#line 266
 	{
 		SkillsGetAimPosition(ptUnit, &dwX, &dwY);
 		MissileSpawnWithParticles(ptUnit, dwMissile, dwX, dwY, (DWORD)nLevel, 0);

@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\Waypoint\\Waypoint.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 
 void __stdcall WaypointSetChatNodeMessageByte(BYTE *pRecord, BYTE bVal)
@@ -137,7 +138,7 @@ BOOL __stdcall WaypointFindLevelByIndex(WORD wIndex, DWORD *pdwOutLevelId)
 
 	for (nLevelId = 1; nLevelId < 109; nLevelId++)
 	{
-		ptLevel = (PTLEVELDATAREC)D2CommonLvlTblsGetLevelData(nLevelId);
+		ptLevel = LvlTblsGetLevelData(nLevelId);
 		if ((WORD)ptLevel->Waypoint == wIndex)
 		{
 			*pdwOutLevelId = (DWORD)nLevelId;
@@ -155,7 +156,7 @@ BOOL __stdcall WaypointGetLevelIndex(int nLevelId, WORD *pwOut)
 	*pwOut = 255;
 	if (!(nLevelId >= 109)) {
 
-		ptLevel = (PTLEVELDATAREC)D2CommonLvlTblsGetLevelData(nLevelId);
+		ptLevel = LvlTblsGetLevelData(nLevelId);
 		if (ptLevel == NULL)
 			return FALSE;
 

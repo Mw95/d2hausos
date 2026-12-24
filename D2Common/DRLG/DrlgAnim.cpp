@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\Drlg\\DrlgAnim.cpp"
 #include "../D2Common.h"
-#include "D2Common.imports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "Drlg.h"
 #include "FogImports.h"

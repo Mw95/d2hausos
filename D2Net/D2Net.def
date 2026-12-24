@@ -3,7 +3,7 @@ EXPORTS
     ?D2NetClientInit_4@@YGKHPBD@Z @10000 NONAME
     ?D2NetClientClose_ss0@@YGHXZ @10001 NONAME
     ?ServerWait_bne1@@YGKK@Z @10002 NONAME
-    ?ServerInit_c3@@YGPAEHH@Z @10003 NONAME
+    ?ServerInit_c3@@YGPAUQSERVER@@HH@Z @10003 NONAME
     ?ServerShutdown_a@@YAKXZ @10004 NONAME
     ?D2NetSendToServer_g@@YGHEPBEH@Z @10005 NONAME
     ?ServerSend_h8@@YGKEIPBEH@Z @10006 NONAME
@@ -13,25 +13,25 @@ EXPORTS
     ?ServerReceiveSystemMessage_a5dl@@YGHPAEK@Z @10011 NONAME
     ?ServerReceiveOtherMessage_69b@@YGHPAEK@Z @10012 NONAME
     ?ClientGetLocalAddress_i23m@@YGXPAD@Z @10013 NONAME
-    ?ServerGetAddress_z@@YGKIPADH@Z @10014 NONAME
-    ?ServerHackList_8pz@@YGKIPBDH@Z @10015 NONAME
-    ?ServerClose_a@@YGKK@Z @10016 NONAME
+    ?ServerGetAddress_z@@YGXIPADH@Z @10014 NONAME
+    ?ServerHackList_8pz@@YGXIPBDH@Z @10015 NONAME
+    ?ServerClose_a@@YGXK@Z @10016 NONAME
     ?D2NetGetRemoteConnection_f5g@@YGKXZ @10017 NONAME
-    ?ServerSetBlockCallback_j7@@YGKK@Z @10018 NONAME
-    ?ServerSetUnusedHook_w53c@@YGKK@Z @10019 NONAME
-    ?ServerSetValue_9t@@YGKIK@Z @10020 NONAME
+    ?ServerSetBlockCallback_j7@@YGP6IXKPBDH@ZP6IXK0H@Z@Z @10018 NONAME
+    ?ServerSetUnusedHook_w53c@@YGP6IXKPBDH@ZP6IXK0H@Z@Z @10019 NONAME
+    ?ServerSetValue_9t@@YGXIK@Z @10020 NONAME
     ?ServerGetValue_md2@@YGKI@Z @10021 NONAME
     ?ServerService_bl@@YGKK@Z @10022 NONAME
     ?ServerSetBlocking_yr8@@YGKK@Z @10023 NONAME
     ?D2NetGetLastError_p0@@YGHXZ @10024 NONAME
     ?ClientPollConnect_a1s@@YGHXZ @10025 NONAME
-    ?ServerSetMaxConnections_y@@YGKK@Z @10026 NONAME
+    ?ServerSetMaxConnections_y@@YGXK@Z @10026 NONAME
     ?ServerGetNumClients_0b04@@YAKXZ @10027 NONAME
-    ?ServerNothing_1imq@@YAKXZ @10028 NONAME
-    ?ServerNothing2_1w@@YGKK@Z @10029 NONAME
+    ?ServerNothing_1imq@@YAXXZ @10028 NONAME
+    ?ServerNothing2_1w@@YGXK@Z @10029 NONAME
     ?D2NetGetServerMessageSize_0py@@YIHPBEHPAH@Z @10030 NONAME
     ?D2NetGetClientMessageSize_t3@@YIHPBEHPAH@Z @10031 NONAME
-    ?ServerHackListIP@@YGKKPBDH@Z @10032 NONAME
-    ?ServerHackUnlistIP@@YGKKPBDH@Z @10033 NONAME
-    ?ServerDisconnectIP@@YGKKPBDH@Z @10034 NONAME
+    ?ServerHackListIP@@YGXUin_addr@@PBDH@Z @10032 NONAME
+    ?ServerHackUnlistIP@@YGXUin_addr@@PBDH@Z @10033 NONAME
+    ?ServerDisconnectIP@@YGXUin_addr@@PBDH@Z @10034 NONAME
     ?ServerSetHook@@YGKHK@Z @10035 NONAME

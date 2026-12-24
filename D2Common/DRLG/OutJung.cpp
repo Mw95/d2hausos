@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\DRLG\\OutJung.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "Drlg.h"
 
@@ -39,9 +40,9 @@ void __fastcall sPlaceJungleRows(DRLGLEVEL *ptDrlgLevel)
 	int x;
 	int y;
 
-	if ((int)ptDrlgLevel->nLevelId < 76 || (int)ptDrlgLevel->nLevelId > 78)
+	if ((int)ptDrlgLevel->eLevelId < 76 || (int)ptDrlgLevel->eLevelId > 78)
 		return;
-	ptRecord = (PTLEVELSREC)D2CommonLvlTblsGetLevelDef(76);
+	ptRecord = LvlTblsGetLevelDef(76);
 	nWidth = ptRecord->SizeX / 32;
 	nHeight = ptRecord->SizeY / 32;
 	nIndex = 0;
@@ -51,12 +52,12 @@ void __fastcall sPlaceJungleRows(DRLGLEVEL *ptDrlgLevel)
 	D2WARN(ptDrlgLevel->pnJungleDefs);
 	for (y = 0; y < nHeight; y++)
 	{
-		if (ptDrlgLevel->nLevelId == 76 && y == nHeight - 1)
+		if (ptDrlgLevel->eLevelId == 76 && y == nHeight - 1)
 		{
 			OutdoorsStampPreset(ptDrlgLevel, 0, y * 4, 573, ptDrlgLevel->pnJungleDefs[nHeight * nWidth - 1] == 0, FALSE);
 			nIndex += 2;
 		}
-		else if (ptDrlgLevel->nLevelId == 78 && y == 0)
+		else if (ptDrlgLevel->eLevelId == 78 && y == 0)
 		{
 			OutdoorsStampPreset(ptDrlgLevel, 0, 0, 574, ptDrlgLevel->pnJungleDefs[1] == 0, FALSE);
 			nIndex += 2;
@@ -71,7 +72,7 @@ void __fastcall sPlaceJungleRows(DRLGLEVEL *ptDrlgLevel)
 				{
 #line 67
 					D2WARN(nFileIndex < 3);
-					nDef += sgcnJungleDefOffsets[ptDrlgLevel->nLevelId - 76];
+					nDef += sgcnJungleDefOffsets[ptDrlgLevel->eLevelId - 76];
 					nFile = sgcnJungleFiles[nChoice][nFileIndex++];
 				}
 				if (nDef)
@@ -237,7 +238,7 @@ void __fastcall sLayoutKurast(DRLGLEVEL *ptLevel)
 	int nX;
 	int nY;
 
-	switch (ptLevel->nLevelId)
+	switch (ptLevel->eLevelId)
 	{
 	case 79:
 		sBorderLowerKurast(ptLevel);
@@ -251,7 +252,7 @@ void __fastcall sLayoutKurast(DRLGLEVEL *ptLevel)
 	}
 	nX = ptLevel->tCoords.nSizeTileX / 8 - 4;
 	nY = ptLevel->tCoords.nSizeTileY / 8 - 4;
-	switch (ptLevel->nLevelId)
+	switch (ptLevel->eLevelId)
 	{
 	case 79:
 		OutdoorsPlacePreset(ptLevel, 631, 0, 0, 15);
@@ -287,7 +288,7 @@ void __fastcall sLayoutKurast(DRLGLEVEL *ptLevel)
 
 void __fastcall sStampTravincal(DRLGLEVEL *ptLevel)
 {
-	if (ptLevel->nLevelId != 83)
+	if (ptLevel->eLevelId != 83)
 		return;
 	OutdoorsStampPreset(ptLevel, 0, 0, 653, -1, FALSE);
 	OutdoorsStampPreset(ptLevel, 2, 0, 654, -1, FALSE);

@@ -44,7 +44,7 @@ struct D2CELCONTEXT
 	D2CEL *hCel;
 };
 
-struct D2GDITILEPART
+struct D2TILECOMP
 {
 	short sOffsetX;
 	short sOffsetY;
@@ -52,11 +52,11 @@ struct D2GDITILEPART
 	void *ptData;
 };
 
-struct D2GDITILE
+struct D2TILE
 {
 	BYTE unobserved_00[80];
 	int nCompCount;
-	D2GDITILEPART *ptCompArray;
+	D2TILECOMP *ptCompArray;
 };
 
 extern BYTE *gpbOffscreenBuffer;
@@ -96,7 +96,7 @@ void __fastcall GdiFillSquare(const POINT *ptCenter, BYTE bSize, BYTE bColor);
 void __fastcall GdiClearBackBuffer(BOOL fAbovePanel);
 
 struct GDISMACKVIDEO;
-DWORD __fastcall GdiDrawTile(D2GDITILE *ptTile, DWORD dwVertices, int nX, DWORD dwY, DWORD dwTileX, DWORD dwTileY, DWORD dwAlpha, int nBoundaryMode, DWORD dwFilter);
+DWORD __fastcall GdiDrawTile(D2TILE *ptTile, DWORD dwVertices, int nX, DWORD dwY, DWORD dwTileX, DWORD dwTileY, DWORD dwAlpha, int nBoundaryMode, DWORD dwFilter);
 void __fastcall GdiSmackOpen(const char *pszFileName, GDISMACKVIDEO *ptVideo);
 void __fastcall GdiSmackUpdate(GDISMACKVIDEO *ptVideo);
 void __fastcall GdiSmackClose(GDISMACKVIDEO *ptVideo);
@@ -110,8 +110,8 @@ void __fastcall GdiSpriteDrawRows(D2CELCONTEXT *ptCelContext, int nX, int nY, in
 void __fastcall GdiSpriteDrawShadow(D2CELCONTEXT *ptCelContext, int nX, int nY);
 void WINAPI GdiSpriteStub(DWORD dwY, DWORD dwColor);
 void __fastcall GdiSpriteWarp(int nX, int nY);
-BOOL __fastcall GdiSpriteDrawUnitBlocks(D2GDITILE *ptTile, int nX, int nY, DWORD dwUnused, int nBoundaryMode);
-BOOL __fastcall GdiSpriteDrawWallShaded(D2GDITILE *ptTile, int nX, int nY, const BYTE *pbShadeTable, int nBoundaryMode, DWORD dwAlpha);
-BOOL __fastcall GdiSpriteDrawWallLow(D2GDITILE *ptTile, int nX, int nY, const BYTE *pbShadeTable, int nBoundaryMode);
+BOOL __fastcall GdiSpriteDrawUnitBlocks(D2TILE *ptTile, int nX, int nY, DWORD dwUnused, int nBoundaryMode);
+BOOL __fastcall GdiSpriteDrawWallShaded(D2TILE *ptTile, int nX, int nY, const BYTE *pbShadeTable, int nBoundaryMode, DWORD dwAlpha);
+BOOL __fastcall GdiSpriteDrawWallLow(D2TILE *ptTile, int nX, int nY, const BYTE *pbShadeTable, int nBoundaryMode);
 
 #endif

@@ -421,7 +421,7 @@ BOOL __fastcall BnSendEscape(BYTE *pbData, DWORD dwLength)
 			return FALSE;
 		if (*pb == 0)
 		{
-			StormSMemCopy(pb + 2, pb + 1, 128);
+			SMemCopy(pb + 2, pb + 1, 128);
 			dwLength++;
 			*pb = 255;
 			pb[1] = 1;
@@ -429,7 +429,7 @@ BOOL __fastcall BnSendEscape(BYTE *pbData, DWORD dwLength)
 		}
 		else if (*pb == 255)
 		{
-			StormSMemCopy(pb + 2, pb + 1, 128);
+			SMemCopy(pb + 2, pb + 1, 128);
 			dwLength++;
 			*pb = 255;
 			pb[1] = 255;

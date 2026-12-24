@@ -378,7 +378,6 @@ static __inline BOOL __fastcall PartyDrawPetCount(UNIT *ptPlayer, int nKind, int
 	D2CELCONTEXT tCelContext;
 	int nCount;
 	int nIcon;
-	int i;
 
 	nCount = (int)RosterPetsCalcKindCount(ptPlayer, nKind);
 	if (!nCount)
@@ -400,8 +399,7 @@ static __inline BOOL __fastcall PartyDrawPetCount(UNIT *ptPlayer, int nKind, int
 	PartyDrawCount(nCount, *pnX);
 	PartyDrawPetLabel(nKind, *pnX, *pnY);
 	PartyStepY(pnY, pnStep);
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = sgahPetIcons[nIcon];
 	D2gfxScaleDrawCel(&tCelContext, *pnX, 60, -1, 1, 0);
 	*pnX += 56;

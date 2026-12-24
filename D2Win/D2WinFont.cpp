@@ -322,11 +322,11 @@ int __fastcall D2WinFontGetTextWidthNoCodes(const WORD *pwszText, int nCount)
 {
 	int nWidth;
 	int i;
-	const WORD *pw;
+	const Unicode *pw;
 	D2FONTGLYPH *ptGlyph;
 
 	nWidth = 0;
-	pw = pwszText;
+	pw = (const Unicode *)pwszText;
 	i = 0;
 	while (*pw && i < nCount)
 	{
@@ -365,18 +365,7 @@ int __fastcall D2WinFontGetTextWidthN(const WORD *pwszText, int nCount)
 
 int __fastcall D2WinFontGetTextWidth(const WORD *pwszText)
 {
-	int nWidth;
-	int nCount;
-	int i;
-
-	nCount = Unicode::strlen(pwszText);
-	nWidth = 0;
-	for (i = 0; pwszText[i] && i < nCount; i++)
-	{
-		if (pwszText[i] != 10)
-			nWidth += sgpfnGetGlyph(pwszText[i])->bWidth;
-	}
-	return nWidth;
+	return D2WinFontGetTextWidthN(pwszText, Unicode::strlen(pwszText));
 }
 
 DWORD __fastcall D2WinFontGetHeight(void)

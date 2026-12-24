@@ -112,7 +112,7 @@ static inline BOOL GlideWallOnScreen(const GLVERTEX *ptVertex, float fLeft, int 
 		&& ptVertex->flY >= fTop && ptVertex->flY < fBottom;
 }
 
-BOOL __fastcall GlideWallDrawFlat(GLTILE *pTile, int nX, int nY, BYTE bLight, int nBoundary)
+BOOL __fastcall GlideWallDrawFlat(D2TILE *pTile, int nX, int nY, BYTE bLight, int nBoundary)
 {
 	BOOL fDrawn;
 	int nLeft;
@@ -151,7 +151,7 @@ BOOL __fastcall GlideWallDrawFlat(GLTILE *pTile, int nX, int nY, BYTE bLight, in
 	return fDrawn;
 }
 
-BOOL __fastcall GlideWallDrawFlatPerspective(GLTILE *pTile, int nX, int nY, BYTE bLight, int nBoundary)
+BOOL __fastcall GlideWallDrawFlatPerspective(D2TILE *pTile, int nX, int nY, BYTE bLight, int nBoundary)
 {
 	BOOL fDrawn;
 	float fLeft;
@@ -230,12 +230,12 @@ BOOL __fastcall GlideWallDrawFlatPerspective(GLTILE *pTile, int nX, int nY, BYTE
 	return fDrawn;
 }
 
-BOOL __fastcall GlideDrawWallLight(GLTILE *pTile, int nX, int nY, BYTE bLight, int nBoundary)
+BOOL __fastcall GlideDrawWallLight(D2TILE *pTile, int nX, int nY, BYTE bLight, int nBoundary)
 {
 	BOOL fDrawn;
 
 	fDrawn = FALSE;
-	if (!(!D2CMPTileCacheLoadTile(pTile, 1, 0)))
+	if (!(!TileCacheLoadTile(pTile, 1, 0)))
 	{
 		GlideSetColorCombine(1);
 		if (GlideGetDrawCtxFlag())
@@ -252,7 +252,7 @@ BOOL __fastcall GlideDrawWallLight(GLTILE *pTile, int nX, int nY, BYTE bLight, i
 	return fDrawn;
 }
 
-static inline BOOL GlideWallDrawLit(GLTILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary)
+static inline BOOL GlideWallDrawLit(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary)
 {
 	BOOL fDrawn;
 	DWORD dwLeft;
@@ -295,14 +295,14 @@ static inline BOOL GlideWallDrawLit(GLTILE *pTile, int nX, int nY, const DWORD *
 	return fDrawn;
 }
 
-static BOOL __fastcall GlideWallDrawLitPerspective(GLTILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary);
+static BOOL __fastcall GlideWallDrawLitPerspective(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary);
 
-BOOL __fastcall GlideDrawWallLit(GLTILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary, BYTE bAlpha)
+BOOL __fastcall GlideDrawWallLit(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary, BYTE bAlpha)
 {
 	BOOL fDrawn;
 
 	fDrawn = FALSE;
-	if (D2CMPTileCacheLoadTile(pTile, 1, 0))
+	if (TileCacheLoadTile(pTile, 1, 0))
 	{
 		GlideSetColorCombine(1);
 		if (bAlpha == 255)
@@ -321,12 +321,11 @@ BOOL __fastcall GlideDrawWallLit(GLTILE *pTile, int nX, int nY, const DWORD *pdw
 	return fDrawn;
 }
 
-extern int PLACEHOLDER_SymbolCounterPad00; extern int PLACEHOLDER_SymbolCounterPad01; extern int PLACEHOLDER_SymbolCounterPad02; extern int PLACEHOLDER_SymbolCounterPad03; extern int PLACEHOLDER_SymbolCounterPad04; extern int PLACEHOLDER_SymbolCounterPad05;
 extern int PLACEHOLDER_SymbolCounterPad06; extern int PLACEHOLDER_SymbolCounterPad07; extern int PLACEHOLDER_SymbolCounterPad08; extern int PLACEHOLDER_SymbolCounterPad09; extern int PLACEHOLDER_SymbolCounterPad10; extern int PLACEHOLDER_SymbolCounterPad11;
 extern int PLACEHOLDER_SymbolCounterPad12; extern int PLACEHOLDER_SymbolCounterPad13; extern int PLACEHOLDER_SymbolCounterPad14; extern int PLACEHOLDER_SymbolCounterPad15; extern int PLACEHOLDER_SymbolCounterPad16; extern int PLACEHOLDER_SymbolCounterPad17;
 extern int PLACEHOLDER_SymbolCounterPad18; extern int PLACEHOLDER_SymbolCounterPad19; extern int PLACEHOLDER_SymbolCounterPad20; extern int PLACEHOLDER_SymbolCounterPad21; extern int PLACEHOLDER_SymbolCounterPad22; extern int PLACEHOLDER_SymbolCounterPad23;
 
-static BOOL __fastcall GlideWallDrawLitPerspective(GLTILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary)
+static BOOL __fastcall GlideWallDrawLitPerspective(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary)
 {
 	DWORD adwColor[3];
 	DWORD dwLeft;
@@ -448,12 +447,12 @@ static BOOL __fastcall GlideWallDrawLitPerspective(GLTILE *pTile, int nX, int nY
 	return fDrawn;
 }
 
-BOOL __fastcall GlideDrawWallOpaque(GLTILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary)
+BOOL __fastcall GlideDrawWallOpaque(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary)
 {
 	BOOL fDrawn;
 
 	fDrawn = FALSE;
-	if (D2CMPTileCacheLoadTile(pTile, 1, 0))
+	if (TileCacheLoadTile(pTile, 1, 0))
 	{
 		GlideSetColorCombine(1);
 		GlideSetAlphaMode(1);

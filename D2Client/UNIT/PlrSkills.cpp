@@ -636,13 +636,11 @@ static void __fastcall PlrSkillsOnStateStartThunder(UNIT *ptUnit, DWORD dwValue,
 	int nX;
 	int nY;
 	DWORD dwRandom;
-	int i;
 
 	nX = D2CommonUnitGetX(ptUnit);
 	nY = D2CommonUnitGetY(ptUnit);
 	dwRandom = D2CommonSeedRand(&ptUnit->tSeed, 4) + 166;
-	for (i = 0; i < 21; i++)
-		((DWORD *)&tArgs)[i] = 0;
+	memset(&tArgs, 0, sizeof(tArgs));
 	tArgs.dwFlags = 1;
 	tArgs.hSource = ptUnit;
 	tArgs.nX = nX;
@@ -757,10 +755,8 @@ static void __fastcall PlrSkillsCreateThirds(UNIT *ptUnit, int nValue, int nMax)
 static void __fastcall PlrSkillsOnStateStartRedemption(UNIT *ptUnit, DWORD dwValue, DWORD dwValue2, DWORD nState)
 {
 	CMISSILEARGS tArgs;
-	int i;
 
-	for (i = 0; i < 21; i++)
-		((DWORD *)&tArgs)[i] = 0;
+	memset(&tArgs, 0, sizeof(tArgs));
 	tArgs.hSource = ptUnit;
 	tArgs.hSpawnLocation = ptUnit;
 	tArgs.dwMissile = 173;

@@ -169,7 +169,6 @@ DWORD __fastcall UnitFindRoom(int nX, int nY)
 	StormSStrPrintf(szMessage, sizeof(szMessage), "Unable to find room for unit...  hControlUnit:%8x  hUnitRoom:%8x  ghAct:%8x  nX:%d  nY:%d", hControlUnit, hUnitRoom, ghAct, nX, nY);
 #line 276
 	D2WARNMSG(szMessage);
-#line 277
 	D2ASSERT(hFindRoom);
 	return hFindRoom;
 }
@@ -455,7 +454,6 @@ UNIT * __fastcall UnitCreateObject(DWORD dwId, DWORD dwClass, int nX, int nY, DW
 	UNIT *ptUnit;
 	int i;
 
-#line 525
 	ptUnit = (UNIT *)D2ALLOC2(sizeof(UNIT));
 	for (i = 0; i < (int)(sizeof(UNIT) / sizeof(DWORD)); i++)
 		((DWORD *)ptUnit)[i] = 0;
@@ -636,7 +634,6 @@ UNIT * __fastcall UnitCreateWithClientId(DWORD dwClass, int nX, int nY, DWORD eT
 		tArgs.dwMode = 1;
 		return UnitCreateMonster(&tArgs, NULL, NULL, 0, 1);
 	}
-#line 749
 	ptUnit = (UNIT *)D2ALLOC2(sizeof(UNIT));
 	for (i = 0; i < (int)(sizeof(UNIT) / sizeof(DWORD)); i++)
 		((DWORD *)ptUnit)[i] = 0;
@@ -1380,7 +1377,6 @@ void __fastcall UnitUpdateObjects(void)
 		for (ptUnit = pptRow[i]; ptUnit; ptUnit = ptNext)
 		{
 			ptNext = CUnitNext(ptUnit);
-#line 1976
 			D2ASSERT(ptUnit->eType == UNIT_OBJECT);
 			ObjectUpdateEnvEffect(ptUnit, 0);
 		}
@@ -1636,7 +1632,6 @@ const WORD * __fastcall UnitGetName(UNIT *ptUnit)
 		}
 		return NULL; }
 }
-#line 2308
 
 BOOL __fastcall UnitUpdateDrawColorCount(UNIT *ptUnit)
 {
@@ -1902,7 +1897,7 @@ void __fastcall UnitUpdatePathFromServer(UNIT *ptUnit)
 #line 2766
 	D2ASSERT(gnGameType == GT_SINGLE_PLAYER);
 	eType = ptUnit->eType;
-	ptServerUnit = (UNIT *)D2gameDebugFindUnit(eType, ptUnit->dwId);
+	ptServerUnit = DebugFindUnit(eType, ptUnit->dwId);
 	if (!ptServerUnit)
 		return;
 	ptServerPath = ptServerUnit->ptPath;

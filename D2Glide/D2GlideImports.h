@@ -3,30 +3,36 @@
 
 #include <windows.h>
 
-extern "C" DWORD __stdcall StormOrdinal268(DWORD, DWORD, DWORD, DWORD);
-extern "C" DWORD __stdcall StormOrdinal421(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
-extern "C" DWORD __stdcall StormOrdinal422(DWORD, DWORD, DWORD, DWORD, DWORD);
-extern "C" void __fastcall FogOrdinal10181(int nGamma, void *pTable, double dContrast, int nEntrySize, int nCount, int nMax);
-#define FogGammaBuildRamp FogOrdinal10181
-extern "C" DWORD __fastcall FogOrdinal10150(void);
-extern "C" DWORD __fastcall D2soundOrdinal10027(DWORD);
+struct D2CELCONTEXT;
+struct D2CEL;
+struct D2CELSLOT;
+struct D2TILE;
+
+typedef void (__fastcall *PFNFREEHARDWARE)(D2CELSLOT *ptSlot);
+
+BOOL __stdcall SFileOpenFileEx(HANDLE hArchive, const char *pszName, DWORD dwFlags, HANDLE *phFile);
+BOOL __stdcall SRegLoadData(const char *pszKey, const char *pszValue, DWORD dwFlags, void *pData, DWORD dwBufferSize, DWORD *pdwDataSize);
+BOOL __stdcall SRegLoadString(const char *pszKey, const char *pszValue, DWORD dwFlags, char *pszBuffer, DWORD dwBufferChars);
+void __fastcall FogGammaBuildRamp(int nGammaValue, void *pGammaTable, double flPercentLinear, int nGammaTableEntrySize, int nEntries, int nMaxValue);
+DWORD __fastcall SafesockGetFileOption(void);
+void __fastcall D2SoundSmpSetMasterVolume(int nVolume);
+BYTE WINAPI PaletteFindNearest(const BYTE *pbPalette, DWORD dwEntries, int nColor0, int nColor1, int nColor2);
+void WINAPI CelContextDraw(D2CELCONTEXT *pCelContext, int nX, int nY, int nClipLeft, int nClipRight, BYTE *pDestSurface, int nSurfaceHeight, DWORD dwStride, const BYTE *pbColorMap, const BYTE *pbBlend, const BYTE *pbPreMap);
+void WINAPI CelContextDrawRows(D2CELCONTEXT *pCelContext, int nX, int nY, int nClipLeft, int nClipRight, BYTE *pDestSurface, int nSurfaceHeight, DWORD dwStride, const BYTE *pbColorMap, const BYTE *pbBlend, int nFromBottom, int nRows, const BYTE *pbPreMap);
+void WINAPI CelContextDrawShadow(D2CELCONTEXT *pCelContext, int nX, int nY, int nClipLeft, int nClipRight, BYTE *pDestSurface, int nSurfaceHeight, DWORD dwStride, const BYTE *pbTable, DWORD dwColor);
+DWORD WINAPI CelGetWidth(D2CEL *pCel);
+DWORD WINAPI CelGetHeight(D2CEL *pCel);
+int WINAPI CelGetOffsetX(D2CEL *pCel);
+int WINAPI CelGetOffsetY(D2CEL *pCel);
+D2CELSLOT *WINAPI CelGetSlot(D2CEL *ptCel);
+void WINAPI CelSetHardwareFree(PFNFREEHARDWARE pfnFree);
+void WINAPI FastCmpWarp(BYTE *pbSurface, int nPitch);
+void WINAPI TileLibrarySetHardwareFree(void(__fastcall *pfnFree)(D2TILE *ptTile));
+BOOL WINAPI SpriteCacheGetContextCel(D2CELCONTEXT *ptCelContext, BOOL fPoll, BOOL fAsyncAhead);
+BOOL WINAPI TileCacheLoadTile(D2TILE *ptTile, DWORD dwUnused, DWORD dwUnused2);
 
 extern "C"
 {
-	DWORD __stdcall D2CMPOrdinal10004(DWORD, DWORD, DWORD, DWORD, DWORD);
-	DWORD __stdcall D2CMPOrdinal10033(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
-	DWORD __stdcall D2CMPOrdinal10034(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
-	DWORD __stdcall D2CMPOrdinal10035(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, BYTE);
-	DWORD __stdcall D2CMPOrdinal10037(DWORD);
-	DWORD __stdcall D2CMPOrdinal10038(DWORD);
-	DWORD __stdcall D2CMPOrdinal10039(DWORD);
-	DWORD __stdcall D2CMPOrdinal10040(DWORD);
-	DWORD __stdcall D2CMPOrdinal10043(DWORD);
-	DWORD __stdcall D2CMPOrdinal10044(DWORD);
-	DWORD __stdcall D2CMPOrdinal10048(DWORD, DWORD);
-	DWORD __stdcall D2CMPOrdinal10076(DWORD);
-	DWORD __stdcall D2CMPOrdinal10055(DWORD, DWORD, DWORD);
-	DWORD __stdcall D2CMPOrdinal10091(DWORD, DWORD, DWORD);
 	__declspec(dllimport) DWORD __stdcall SmackClose(DWORD);
 	__declspec(dllimport) DWORD __stdcall SmackDoFrame(DWORD);
 	__declspec(dllimport) DWORD __stdcall SmackNextFrame(DWORD);
@@ -34,45 +40,6 @@ extern "C"
 	__declspec(dllimport) DWORD __stdcall SmackToBuffer(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
 	__declspec(dllimport) DWORD __stdcall SmackWait(DWORD);
 }
-
-#define D2CMPPaletteFindNearest(pbPalette, dwEntries, nColor0, nColor1, nColor2)                  \
-	D2CMPOrdinal10004((DWORD)(pbPalette), (DWORD)(dwEntries), (DWORD)(nColor0), (DWORD)(nColor1), \
-		(DWORD)(nColor2))
-#define D2CMPCelContextDraw(pCelContext, nX, nY, nClipLeft, nClipRight, pDestSurface, nSurfaceHeight, \
-	dwStride, pbColorMap, pbBlend, pbPreMap)                                                          \
-	D2CMPOrdinal10033((DWORD)(pCelContext), (DWORD)(nX), (DWORD)(nY), (DWORD)(nClipLeft),             \
-		(DWORD)(nClipRight), (DWORD)(pDestSurface), (DWORD)(nSurfaceHeight), (DWORD)(dwStride),       \
-		(DWORD)(pbColorMap), (DWORD)(pbBlend), (DWORD)(pbPreMap))
-#define D2CMPCelContextDrawRows(pCelContext, nX, nY, nClipLeft, nClipRight, pDestSurface, nSurfaceHeight, \
-	dwStride, pbColorMap, pbBlend, nFromBottom, nRows, pbPreMap)                                          \
-	D2CMPOrdinal10034((DWORD)(pCelContext), (DWORD)(nX), (DWORD)(nY), (DWORD)(nClipLeft),                 \
-		(DWORD)(nClipRight), (DWORD)(pDestSurface), (DWORD)(nSurfaceHeight), (DWORD)(dwStride),           \
-		(DWORD)(pbColorMap), (DWORD)(pbBlend), (DWORD)(nFromBottom), (DWORD)(nRows), (DWORD)(pbPreMap))
-#define D2CMPCelContextDrawShadow(pCelContext, nX, nY, nClipLeft, nClipRight, pDestSurface, nSurfaceHeight, \
-	dwStride, pbTable, dwColor)                                                                             \
-	D2CMPOrdinal10035((DWORD)(pCelContext), (DWORD)(nX), (DWORD)(nY), (DWORD)(nClipLeft),                   \
-		(DWORD)(nClipRight), (DWORD)(pDestSurface), (DWORD)(nSurfaceHeight), (DWORD)(dwStride),             \
-		(DWORD)(pbTable), (DWORD)(dwColor))
-#define D2CMPCelGetWidth(pCel) \
-	D2CMPOrdinal10037((DWORD)(pCel))
-#define D2CMPCelGetHeight(pCel) \
-	D2CMPOrdinal10038((DWORD)(pCel))
-#define D2CMPCelGetOffsetX(pCel) \
-	((int)D2CMPOrdinal10039((DWORD)(pCel)))
-#define D2CMPCelGetOffsetY(pCel) \
-	((int)D2CMPOrdinal10040((DWORD)(pCel)))
-#define D2CMPCelGetSlot(ptCel) \
-	((void *)D2CMPOrdinal10043((DWORD)(ptCel)))
-#define D2CMPCelSetHardwareFree(pfnFree) \
-	D2CMPOrdinal10044((DWORD)(pfnFree))
-#define D2CMPTileLibrarySetHardwareFree(pfnFree) \
-	D2CMPOrdinal10076((DWORD)(pfnFree))
-#define D2CMPFastCmpWarp(pbSurface, nPitch) \
-	D2CMPOrdinal10048((DWORD)(pbSurface), (DWORD)(nPitch))
-#define D2CMPSpriteCacheGetContextCel(ptCelContext, fPoll, fAsyncAhead) \
-	((BOOL)D2CMPOrdinal10055((DWORD)(ptCelContext), (DWORD)(fPoll), (DWORD)(fAsyncAhead)))
-#define D2CMPTileCacheLoadTile(ptTile, dwUnused, dwUnused2) \
-	((BOOL)D2CMPOrdinal10091((DWORD)(ptTile), (DWORD)(dwUnused), (DWORD)(dwUnused2)))
 
 extern "C"
 {
@@ -86,23 +53,6 @@ extern "C"
 	__declspec(dllimport) DWORD __stdcall BinkSetSoundSystem(DWORD, DWORD);
 	__declspec(dllimport) DWORD __stdcall BinkWait(DWORD);
 }
-
-#define StormSFileOpenFileEx(hArchive, pszName, dwFlags, phFile) \
-	((BOOL)StormOrdinal268((DWORD)(hArchive), (DWORD)(pszName), (DWORD)(dwFlags), (DWORD)(phFile)))
-
-#define StormSRegLoadData(pszKey, pszValue, dwFlags, pData, dwBufferSize, pdwDataSize)           \
-	((BOOL)StormOrdinal421((DWORD)(pszKey), (DWORD)(pszValue), (DWORD)(dwFlags), (DWORD)(pData), \
-		(DWORD)(dwBufferSize), (DWORD)(pdwDataSize)))
-
-#define StormSRegLoadString(pszKey, pszValue, dwFlags, pszBuffer, dwBufferChars)                     \
-	((BOOL)StormOrdinal422((DWORD)(pszKey), (DWORD)(pszValue), (DWORD)(dwFlags), (DWORD)(pszBuffer), \
-		(DWORD)(dwBufferChars)))
-
-#define FogSafesockGetFileOption() \
-	FogOrdinal10150()
-
-#define D2SoundSmpSetMasterVolume(nVolume) \
-	D2soundOrdinal10027((DWORD)(nVolume))
 
 struct ERRORMANAGERSYSINFO
 {

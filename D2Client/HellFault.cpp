@@ -4,8 +4,7 @@
 
 #include "HellFault.h"
 
-#define sgtHellSourceLock sgtHellSourceLock_m37y
-static CRITICAL_SECTION sgtHellSourceLock;
+static CRITICAL_SECTION sgtHellLock;
 static TSExplicitList<TMESSAGESOURCE, 0> sgtHellSources;
 static BOOL sgfHellSourcesInit = 0;
 static PFNHELLFATAL sgpfnHellAssertHook = { 0 };
@@ -33,26 +32,26 @@ void __fastcall FaultAddMessageSource(PFNLNGLOAD pfnLoad)
 {
 	if (!sgfHellSourcesInit)
 		FaultInitSourceLock();
-	EnterCriticalSection(&sgtHellSourceLock);
+	EnterCriticalSection(&sgtHellLock);
 	sgtHellSources.NewNode(LINK_AFTER, 0, 0)->pfnMessageSource = pfnLoad;
-	LeaveCriticalSection(&sgtHellSourceLock);
+	LeaveCriticalSection(&sgtHellLock);
 }
 
 void __cdecl FaultInitSourceLock(void)
 {
 	if (sgfHellSourcesInit)
 		return;
-	InitializeCriticalSection(&sgtHellSourceLock);
+	InitializeCriticalSection(&sgtHellLock);
 	atexit(FaultFreeSourcesAndLock);
 	sgfHellSourcesInit = TRUE;
 }
 
 void __cdecl FaultFreeSourcesAndLock(void)
 {
-	EnterCriticalSection(&sgtHellSourceLock);
+	EnterCriticalSection(&sgtHellLock);
 	sgtHellSources.DeleteAll();
-	LeaveCriticalSection(&sgtHellSourceLock);
-	DeleteCriticalSection(&sgtHellSourceLock);
+	LeaveCriticalSection(&sgtHellLock);
+	DeleteCriticalSection(&sgtHellLock);
 	sgfHellSourcesInit = FALSE;
 }
 
@@ -62,16 +61,16 @@ void __fastcall FaultGetMessage(DWORD dwError, char *pszBuffer, int nSize)
 
 	if (sgfHellSourcesInit)
 	{
-		EnterCriticalSection(&sgtHellSourceLock);
+		EnterCriticalSection(&sgtHellLock);
 		for (ptSource = sgtHellSources.Head(); (INT_PTR)ptSource > 0; ptSource = sgtHellSources.Link(ptSource)->m_next)
 		{
 			if (ptSource->pfnMessageSource(dwError, pszBuffer, nSize))
 			{
-				LeaveCriticalSection(&sgtHellSourceLock);
+				LeaveCriticalSection(&sgtHellLock);
 				return;
 			}
 		}
-		LeaveCriticalSection(&sgtHellSourceLock);
+		LeaveCriticalSection(&sgtHellLock);
 	}
 	lstrcpynA(pszBuffer, sgpszHellDefaultMessage, nSize);
 }

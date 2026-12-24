@@ -238,7 +238,6 @@ void __stdcall ParticleUpdate(UNIT *ptUnit)
 		int nY;
 
 		hSourceUnit = UnitFindReferenced(ptUnit);
-#line 396
 		if (hSourceUnit) {
 		nX = 0;
 		nY = 0;

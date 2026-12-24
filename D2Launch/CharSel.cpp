@@ -530,7 +530,6 @@ static BOOL __fastcall CharSelAdd(const char *pszName, const char *pszRealm, con
 		gfHardcoreAvailable = TRUE;
 	return TRUE;
 }
-#line 880
 
 BOOL __stdcall CharSelWaitLoop(DWORD dwArg)
 {
@@ -1353,7 +1352,7 @@ void __fastcall CharSelOpen(void)
 	D2WinChildSetEnabled(sgptExit, TRUE);
 }
 
-__inline BOOL __fastcall CharSelAddEntry(const Unicode *pwszName, const Unicode *pwszRealm, BYTE bClass)
+BOOL __fastcall CharSelAddEntry(const Unicode *pwszName, const Unicode *pwszRealm, BYTE bClass)
 {
 	D2CHARSELENTRY *ptNode;
 	D2CHARSELENTRY *ptLast;

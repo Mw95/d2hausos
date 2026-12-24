@@ -1,13 +1,14 @@
 #!/bin/sh
 # fetch-assets.sh DIR : download the proprietary build inputs (icons, Storm's key and palette, the data tables)
 # from the d2hausos-assets repository into DIR, fresh on every build. The assets repository has one branch per game
-# version (v1.00, v1.01, v1.02, v1.03, v1.04b; 1.04c reads the v1.04b assets, none differs); BRANCH below defaults to
-# the version this checkout builds, and D2_ASSETS_BRANCH names another one. DIR becomes a shallow copy of that
+# version (v1.00 - v1.09 ...; a version whose files equal an older one's starts as a copy of that branch, so each version
+# can change its own assets without touching another's); BRANCH below defaults to this version's branch, v1.04c, and
+# D2_ASSETS_BRANCH names another one. DIR becomes a shallow copy of that
 # branch's latest commit; a DIR that is already a copy (of any branch) is moved to it, nothing of the old branch left.
 # D2_ASSETS_URL overrides the repository. The build reads DIR/<Module>/<section>/.
 set -e
 URL=${D2_ASSETS_URL:-https://github.com/seperaGG/d2hausos-assets.git}
-BRANCH=${D2_ASSETS_BRANCH:-v1.04b}
+BRANCH=${D2_ASSETS_BRANCH:-v1.04c}
 D=$1
 [ -n "$D" ] || { echo "usage: fetch-assets.sh DIR" >&2; exit 2; }
 if [ ! -d "$D/.git" ]; then

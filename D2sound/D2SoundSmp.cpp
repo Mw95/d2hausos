@@ -39,7 +39,7 @@ void __fastcall D2SoundSmpStartThread(void)
 	D2ASSERT(!sghThreadHandle);
 	sghThreadEvent = CreateEventA(NULL, TRUE, FALSE, NULL);
 	sghThreadHandle = CreateThread(NULL, 0, D2SoundSmpThreadProc, NULL, 0, &dwThreadId);
-	FogThreadNotify(dwThreadId, sghThreadHandle);
+	QServerNoteThread(dwThreadId, sghThreadHandle);
 }
 
 static DWORD WINAPI D2SoundSmpThreadProc(LPVOID pParameter)
@@ -59,7 +59,7 @@ static DWORD WINAPI D2SoundSmpThreadProc(LPVOID pParameter)
 	{
 		EnterCriticalSection(&sgtCriticalSection);
 		fWasIconic = sgfIconic;
-		sgfIconic = IsIconic(D2gfxWindowGetHandle());
+		sgfIconic = IsIconic((HWND)WindowGetHandle());
 		if (D2SoundSmpGetState() && !D2SoundSmpMusicIsPlaying())
 			D2SoundSmpMusicNext();
 		for (ptNode = gptSamples; ptNode; ptNode = ptNode->ptNext)
@@ -85,7 +85,7 @@ static DWORD WINAPI D2SoundSmpThreadProc(LPVOID pParameter)
 			}
 			if (ptSample->hStreamFile)
 			{
-				if (!StormSFileDdaGetPos(ptSample->hStreamFile, &dwStreamPosition, &dwStreamLength))
+				if (!SFileDdaGetPos(ptSample->hStreamFile, &dwStreamPosition, &dwStreamLength))
 					D2SoundSmpStop(ptSample);
 				continue;
 			}
@@ -130,7 +130,7 @@ static DWORD WINAPI D2SoundSmpThreadProc(LPVOID pParameter)
 		}
 		LeaveCriticalSection(&sgtCriticalSection);
 	}
-	FogThreadEnd(0);
+	QServerEndThread(0);
 	return 0;
 }
 
@@ -547,7 +547,7 @@ DWORD __fastcall D2SoundSmpGetStreamPosition(D2SAMPLE *ptSample)
 	EnterCriticalSection(&sgtCriticalSection);
 	if (ptSample->hStreamFile)
 	{
-		if (StormSFileDdaGetPos(ptSample->hStreamFile, &dwStreamPosition, &dwStreamLength))
+		if (SFileDdaGetPos(ptSample->hStreamFile, &dwStreamPosition, &dwStreamLength))
 		{
 			LeaveCriticalSection(&sgtCriticalSection); return dwStreamPosition >> 2;
 		}
@@ -690,7 +690,7 @@ BOOL __fastcall D2SoundSmpPlayStream(D2SAMPLE *ptSample, const char *pszFile, DW
 	if (!FogSafesockOpenStormFile(pszFile, &hFile))
 		return FALSE;
 	EnterCriticalSection(&sgtCriticalSection);
-	if (!StormSFileDdaBeginEx(hFile, ptSample->dwBufferBytes, fFlag40000 ? 262144 : 0, dwPosition * 4, 2147483647, 2147483647, ptSample->ptSoundBuffer))
+	if (!SFileDdaBeginEx(hFile, ptSample->dwBufferBytes, fFlag40000 ? 262144 : 0, dwPosition * 4, 2147483647, 2147483647, ptSample->ptSoundBuffer))
 	{
 		FogSafesockCloseStormFile(hFile);
 		LeaveCriticalSection(&sgtCriticalSection);
@@ -713,7 +713,7 @@ void __fastcall D2SoundSmpStopStream(D2SAMPLE *ptSample)
 		LeaveCriticalSection(&sgtCriticalSection);
 		return;
 	}
-	StormSFileDdaEnd(ptSample->hStreamFile);
+	SFileDdaEnd(ptSample->hStreamFile);
 	ptSample->ptSoundBuffer->Stop();
 	FogSafesockCloseStormFile(ptSample->hStreamFile);
 	ptSample->hStreamFile = NULL;
