@@ -5,42 +5,26 @@
 #include <string.h>
 #include "StormImports.h"
 
-extern "C" DWORD __stdcall StormOrdinal494(DWORD, DWORD);
-extern "C" DWORD __stdcall StormOrdinal506(DWORD);
-#define StormSMemZero(pDest, dwBytes) \
-	StormOrdinal494((DWORD)(pDest), (DWORD)(dwBytes))
-#define StormSStrLen(pszString) \
-	StormOrdinal506((DWORD)(pszString))
+struct BIGDATA;
+
+void __stdcall SBigAdd(BIGDATA *ptDest, BIGDATA *ptA, BIGDATA *ptB);
+int __stdcall SBigCompare(BIGDATA *ptA, BIGDATA *ptB);
+void __stdcall SBigDel(BIGDATA *ptBig);
+void __stdcall SBigDiv(BIGDATA *ptQuot, BIGDATA *ptA, BIGDATA *ptB);
+void __stdcall SBigFromBinary(BIGDATA *ptBig, const BYTE *pbData, DWORD dwBytes);
+void __stdcall SBigFromUnsigned(BIGDATA *ptBig, DWORD dwValue);
+BOOL __stdcall SBigIsPrime(BIGDATA *ptBig);
+void __stdcall SBigMod(BIGDATA *ptRem, BIGDATA *ptA, BIGDATA *ptB);
+void __stdcall SBigMul(BIGDATA *ptDest, BIGDATA *ptA, BIGDATA *ptB);
+void __stdcall SBigNew(BIGDATA **pptBig);
+void __stdcall SBigPowMod(BIGDATA *ptDest, BIGDATA *ptBase, BIGDATA *ptExponent, BIGDATA *ptMod);
+void __stdcall SBigShl(BIGDATA *ptDest, BIGDATA *ptSource, DWORD dwBits);
+void __stdcall SBigSubtract(BIGDATA *ptDest, BIGDATA *ptA, BIGDATA *ptB);
+void __stdcall SBigToBinaryBuffer(BIGDATA *ptBig, BYTE *pbOut, DWORD dwMax, DWORD *pdwBytes);
+void __stdcall SMemZero(void *pDest, DWORD dwBytes);
+DWORD __stdcall SStrLen(const char *pszString);
 
 struct BIGDATA;
-extern "C" void __stdcall StormOrdinal601(BIGDATA *ptDest, BIGDATA *ptA, BIGDATA *ptB);
-extern "C" int __stdcall StormOrdinal603(BIGDATA *ptA, BIGDATA *ptB);
-extern "C" void __stdcall StormOrdinal606(BIGDATA *ptBig);
-extern "C" void __stdcall StormOrdinal607(BIGDATA *ptQuot, BIGDATA *ptA, BIGDATA *ptB);
-extern "C" void __stdcall StormOrdinal609(BIGDATA *ptBig, const BYTE *pbData, DWORD dwBytes);
-extern "C" void __stdcall StormOrdinal612(BIGDATA *ptBig, DWORD dwValue);
-extern "C" BOOL __stdcall StormOrdinal619(BIGDATA *ptBig);
-extern "C" void __stdcall StormOrdinal621(BIGDATA *ptRem, BIGDATA *ptA, BIGDATA *ptB);
-extern "C" void __stdcall StormOrdinal622(BIGDATA *ptDest, BIGDATA *ptA, BIGDATA *ptB);
-extern "C" void __stdcall StormOrdinal624(BIGDATA **pptBig);
-extern "C" void __stdcall StormOrdinal628(BIGDATA *ptDest, BIGDATA *ptBase, BIGDATA *ptExp, BIGDATA *ptMod);
-extern "C" void __stdcall StormOrdinal633(BIGDATA *ptDest, BIGDATA *ptSource, DWORD dwBits);
-extern "C" void __stdcall StormOrdinal636(BIGDATA *ptDest, BIGDATA *ptA, BIGDATA *ptB);
-extern "C" void __stdcall StormOrdinal638(BIGDATA *ptBig, BYTE *pbBuffer, DWORD dwBufferBytes, DWORD *pdwBytes);
-#define StormSBigAdd StormOrdinal601
-#define StormSBigCompare StormOrdinal603
-#define StormSBigDel StormOrdinal606
-#define StormSBigDiv StormOrdinal607
-#define StormSBigFromBinary StormOrdinal609
-#define StormSBigFromUnsigned StormOrdinal612
-#define StormSBigIsPrime StormOrdinal619
-#define StormSBigMod StormOrdinal621
-#define StormSBigMul StormOrdinal622
-#define StormSBigNew StormOrdinal624
-#define StormSBigPowMod StormOrdinal628
-#define StormSBigShl StormOrdinal633
-#define StormSBigSubtract StormOrdinal636
-#define StormSBigToBinaryBuffer StormOrdinal638
 
 inline void __cdecl operator delete(void *pMemory)
 {

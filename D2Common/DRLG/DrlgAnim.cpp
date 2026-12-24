@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\Drlg\\DrlgAnim.cpp"
 #include "../D2Common.h"
-#include "D2Common.imports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "Drlg.h"
 #include "FogImports.h"
@@ -38,7 +39,7 @@ void __fastcall DrlgAnimTiles(ROOM *ptRoom, int nStep, DRLGGRID *ptWalls, int nP
 	ptBlock = ptRoom->ptDrlgTiles;
 	sAnimateTiles(ptRoom, nStep, ptBlock->tTileArrays.ptWalls, ptBlock->nWallCount, ptWalls, nPairs);
 	sAnimateTiles(ptRoom, nStep, ptBlock->tTileArrays.ptFloors, ptBlock->nFloorCount, ptFloors, nFloors);
-	sAnimateTiles(ptRoom, nStep, ptBlock->tTileArrays.ptShadows, (int)ptBlock->dwShadowCount, ptShadows, 1);
+	sAnimateTiles(ptRoom, nStep, ptBlock->tTileArrays.ptShadows, ptBlock->dwShadowCount, ptShadows, 1);
 }
 
 static void __fastcall sAnimateTiles(ROOM *ptRoom, int nStep, PTDRLGTILE ptTiles, int nCount, DRLGGRID *ptGrids, int nGrids)
@@ -59,7 +60,7 @@ static void __fastcall sAnimateTiles(ROOM *ptRoom, int nStep, PTDRLGTILE ptTiles
 	int n;
 	int nGrid;
 
-	pPool = ptRoom->ptLevel->ptAct->pMemPool;
+	pPool = ptRoom->ptDrlgLevel->ptDrlg->pMemPool;
 	if (!ptTiles)
 		return;
 	if (!nStep)

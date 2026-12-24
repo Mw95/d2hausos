@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\Drlg\\OutSiege.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "Drlg.h"
 #include "OutPlaceLocal.h"
@@ -110,7 +111,7 @@ BOOL __fastcall OutSiegePlaceTundra(DRLGCHAINSTATE *ptState)
 	ptState->anSides[ptState->nRow] = nSide;
 	ptState->anFirstSides[ptState->nRow] = nSide;
 	sSetBarricadeSize(&ptState->atCoords[ptState->nRow], nSide);
-	ptLevelDef = (PTLEVELSREC)D2CommonLvlTblsGetLevelDef(ptState->nLevelId);
+	ptLevelDef = LvlTblsGetLevelDef(ptState->nLevelId);
 	ptState->atCoords[ptState->nRow].nTileX = ptLevelDef->OffsetX;
 	ptState->atCoords[ptState->nRow].nTileY = ptLevelDef->OffsetY;
 	return TRUE;
@@ -153,7 +154,7 @@ BOOL __fastcall OutSiegePlaceBarricadeB(DRLGCHAINSTATE *ptState)
 
 int __fastcall OutSiegeGetBorderColumn(DRLGLEVEL *ptLevel)
 {
-	return (ptLevel->nLevelId == 117) + 4;
+	return (ptLevel->eLevelId == 117) + 4;
 }
 
 static void __fastcall sPlaceWarps(DRLGLEVEL *ptLevel)
@@ -167,19 +168,19 @@ static void __fastcall sPlaceWarps(DRLGLEVEL *ptLevel)
 	ptOutdoor = ptLevel->field_38.pOutdoor;
 	for (i = 0; i < scnSiegeWarps; i++)
 	{
-		if ((int)ptLevel->nLevelId != sgcatSiegeWarps[i].nLevelId)
+		if ((int)ptLevel->eLevelId != sgcatSiegeWarps[i].nLevelId)
 			continue;
 		if (ptLevel->tCoords.nSizeTileX > ptLevel->tCoords.nSizeTileY)
 		{
 			nDef = sgcatSiegeWarps[i].nDefWide;
-			D2CommonLvlTblsGetPrest(nDef);
+			LvlTblsGetPrest(nDef);
 			nX = sgcatSiegeWarps[i].fFar ? ptOutdoor->tCellRect.nSizeTileX - 2 : 0;
 			nY = 2;
 		}
 		else
 		{
 			nDef = sgcatSiegeWarps[i].nDefTall;
-			D2CommonLvlTblsGetPrest(nDef);
+			LvlTblsGetPrest(nDef);
 			nX = 2;
 			nY = sgcatSiegeWarps[i].fFar ? ptOutdoor->tCellRect.nSizeTileY - 2 : 0;
 		}
@@ -191,7 +192,7 @@ static __inline BOOL sTryGate(DRLGLEVEL *ptLevel, OUTDOORINFO *ptOutdoor, int nX
 {
 	if (DrlgGridGet(&ptOutdoor->tCellFlagGrid, nX, nY) & 1024)
 	{
-		OutdoorsStampPreset(ptLevel, nX, nY, nDef, ptLevel->nLevelId == 110 ? 1 : -1, FALSE);
+		OutdoorsStampPreset(ptLevel, nX, nY, nDef, ptLevel->eLevelId == 110 ? 1 : -1, FALSE);
 		return TRUE;
 	}
 	return FALSE;
@@ -251,15 +252,13 @@ static int __fastcall sGetTileDef(DRLGLEVEL *ptLevel, int nStyle, int nSequence)
 
 #line 387
 	D2ASSERT((nStyle == 48) || (nStyle == 49));
-	fTundra = ptLevel->nLevelId == 117;
+	fTundra = ptLevel->eLevelId == 117;
 	for (i = 0; i < scnSiegeTiles; i++)
 	{
 		ptTile = &sgcatSiegeTiles[i];
 		if (nStyle == ptTile->nStyle && nSequence >= ptTile->nMin && nSequence <= ptTile->nMax)
 		{
-			if (fTundra)
-				return ptTile->nDefTundra - ptTile->nMin + nSequence;
-			return ptTile->nDef - ptTile->nMin + nSequence;
+			return (fTundra ? ptTile->nDefTundra : ptTile->nDef) - ptTile->nMin + nSequence;
 		}
 	}
 #line 420
@@ -274,7 +273,7 @@ static BOOL __fastcall sTestTile(DRLGLEVEL *ptLevel, int nX, int nY, int nDest, 
 	int nDef;
 
 	nStyle = ((DWORD)nCell >> 20) & 63;
-	nSequence = ((DWORD)nCell >> 8) & 255;
+	nSequence = (nCell >> 8) & 255;
 	nDef = sGetTileDef(ptLevel, nStyle, nSequence);
 	if (nDef == -5)
 		return TRUE;
@@ -289,12 +288,12 @@ static void __fastcall sRunSiegeSub(DRLGLEVEL *ptLevel)
 	OUTDOORINFO *ptOutdoor;
 	DWORD i;
 
-	if (ptLevel->nLevelId == 110)
+	if (ptLevel->eLevelId == 110)
 		return;
 	ptOutdoor = ptLevel->field_38.pOutdoor;
 	for (i = 0; i < sizeof(tCtx) / sizeof(DWORD); i++)
 		((DWORD *)&tCtx)[i] = 0;
-	tCtx.ptLevel = ptLevel;
+	tCtx.ptDrlgLevel = ptLevel;
 	tCtx.ptCellRect = &ptOutdoor->tCellRect;
 	tCtx.ptDefGrid = &ptOutdoor->tDefGrid;
 	tCtx.ptCellFlagGrid = &ptOutdoor->tCellFlagGrid;
@@ -320,7 +319,7 @@ static void __fastcall sPlaceChart(DRLGLEVEL *ptLevel)
 	fTall = ptLevel->tCoords.nSizeTileX < ptLevel->tCoords.nSizeTileY;
 	for (i = 0; i < scnPresetChart; i++)
 	{
-		if ((int)ptLevel->nLevelId != scppnPresetChart[i].nLevelId)
+		if ((int)ptLevel->eLevelId != scppnPresetChart[i].nLevelId)
 			continue;
 		nDef = fTall ? scppnPresetChart[i].nDefTall : scppnPresetChart[i].nDefWide;
 		nFile = scppnPresetChart[i].nFile;
@@ -357,20 +356,20 @@ static void __fastcall sPlacePrisons(DRLGLEVEL *ptLevel)
 	int j;
 	int k;
 
-	if (ptLevel->nLevelId != 111)
+	if (ptLevel->eLevelId != 111)
 		return;
 	ptLevelData = ptLevel->field_38.pOutdoor;
 #line 563
 	D2ASSERT(ptLevelData);
 	for (i = 0, nPlaced = 0; i < 90 && nPlaced < 3; i++)
 	{
-		nX = (int)SeedRand(&ptLevel->tSeed, ptLevelData->tCellRect.nSizeTileX / 2) * 2;
-		nY = (int)SeedRand(&ptLevel->tSeed, ptLevelData->tCellRect.nSizeTileY / 2) * 2;
+		nX = SeedRand(&ptLevel->tSeed, ptLevelData->tCellRect.nSizeTileX / 2) * 2;
+		nY = SeedRand(&ptLevel->tSeed, ptLevelData->tCellRect.nSizeTileY / 2) * 2;
 		if (sTryPrison(ptLevel, nX, nY))
 			nPlaced++;
 	}
-	nStartX = (int)SeedRand(&ptLevel->tSeed, ptLevelData->tCellRect.nSizeTileX / 2) * 2;
-	nStartY = (int)SeedRand(&ptLevel->tSeed, ptLevelData->tCellRect.nSizeTileY / 2) * 2;
+	nStartX = SeedRand(&ptLevel->tSeed, ptLevelData->tCellRect.nSizeTileX / 2) * 2;
+	nStartY = SeedRand(&ptLevel->tSeed, ptLevelData->tCellRect.nSizeTileY / 2) * 2;
 	for (j = 0; j < ptLevelData->tCellRect.nSizeTileY && nPlaced < 3; j++)
 	{
 		for (k = 0; k < ptLevelData->tCellRect.nSizeTileX && nPlaced < 3; k++)
@@ -396,11 +395,11 @@ static void __fastcall sPlaceSiegeEnd(DRLGLEVEL *ptDrlgLevel)
 #line 622
 	D2ASSERT(ptDrlgLevel);
 #line 623
-	D2ASSERTMSG(ptDrlgLevel->nLevelId == LEVEL_ID_ACT5_BARRICADE_1, "ptDrlgLevel->eLevelId == LEVEL_ID_ACT5_BARRICADE_1");
+	D2ASSERTMSG(ptDrlgLevel->eLevelId == LEVEL_ID_ACT5_BARRICADE_1, "ptDrlgLevel->eLevelId == LEVEL_ID_ACT5_BARRICADE_1");
 	ptLevelData = ptDrlgLevel->field_38.pOutdoor;
 #line 626
 	D2ASSERT(ptLevelData);
-	ptPresetDef = (PTLVLPRESTTXT)D2CommonLvlTblsGetPrest(880);
+	ptPresetDef = LvlTblsGetPrest(880);
 #line 630
 	D2ASSERT(ptPresetDef);
 	nX = ptLevelData->tCellRect.nSizeTileX - ptPresetDef->SizeX / 8;
@@ -420,7 +419,7 @@ static __inline void sBuildSiege(DRLGLEVEL *ptDrlgLevel)
 	ptLevelData = ptDrlgLevel->field_38.pOutdoor;
 #line 649
 	D2ASSERT(ptLevelData);
-	ptPresetDef = (PTLVLPRESTTXT)D2CommonLvlTblsGetPrest(865);
+	ptPresetDef = LvlTblsGetPrest(865);
 #line 652
 	D2ASSERT(ptPresetDef);
 	nSize = ptPresetDef->SizeX / 8;
@@ -494,7 +493,7 @@ static __inline void sStampOutline(DRLGLEVEL *ptLevel)
 		ptNext = ptNext->ptNext;
 	}
 	while (ptVertex != ptOutdoor->ptOutline);
-	if (ptLevel->nLevelId == 111)
+	if (ptLevel->eLevelId == 111)
 		sMarkSiegeGate(ptLevel);
 }
 
@@ -515,7 +514,7 @@ static __inline void sStampInnerLine(DRLGLEVEL *ptLevel)
 	nBottom = ptOutdoor->tCellRect.nSizeTileY - 2;
 	x = nRight;
 	y = 0;
-	fTundra = ptLevel->nLevelId == 117;
+	fTundra = ptLevel->eLevelId == 117;
 	nOuterDef = fTundra ? 957 : 881;
 	nInnerDef = fTundra ? 969 : 893;
 	while (x != 0 || y != nBottom)
@@ -531,7 +530,7 @@ static __inline void sStampInnerLine(DRLGLEVEL *ptLevel)
 
 void __fastcall OutSiegeGenerate(DRLGLEVEL *ptLevel)
 {
-	if (ptLevel->nLevelId == 110)
+	if (ptLevel->eLevelId == 110)
 	{
 		sBuildSiege(ptLevel);
 		return;
@@ -541,7 +540,7 @@ void __fastcall OutSiegeGenerate(DRLGLEVEL *ptLevel)
 	sStampInnerLine(ptLevel);
 	sPlaceEdgeGates(ptLevel);
 	sPlaceWarps(ptLevel);
-	if (ptLevel->nLevelId == 111)
+	if (ptLevel->eLevelId == 111)
 		sPlaceSiegeEnd(ptLevel);
 	sRunSiegeSub(ptLevel);
 	sPlacePrisons(ptLevel);

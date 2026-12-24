@@ -14,7 +14,7 @@
 #include "BnclientImports.h"
 #include "BnclientLinkNames.h"
 
-extern "C" DWORD __cdecl StormOrdinal548(DWORD dwLog, const char *pszFormat, ...);
+void __cdecl SLogWrite(DWORD dwLog, const char *pszFormat, ...);
 
 #define NUM_BNMESSAGES		89
 #define MAX_SIMULTANEOUS_CONNECTS	32
@@ -22,8 +22,8 @@ extern "C" DWORD __cdecl StormOrdinal548(DWORD dwLog, const char *pszFormat, ...
 
 #define VALIDATEBEGIN		{ int nValid = -1
 #define VALIDATE(x)		nValid &= (x) ? -1 : 0
-#define VALIDATEEND		if (!nValid) { StormSErrSetLastError(ERROR_INVALID_PARAMETER); return 0; } }
-#define VALIDATEENDVOID		if (!nValid) { StormSErrSetLastError(ERROR_INVALID_PARAMETER); return; } }
+#define VALIDATEEND		if (!nValid) { SErrSetLastError(ERROR_INVALID_PARAMETER); return 0; } }
+#define VALIDATEENDVOID		if (!nValid) { SErrSetLastError(ERROR_INVALID_PARAMETER); return; } }
 
 struct BNHEADER
 {

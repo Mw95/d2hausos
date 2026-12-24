@@ -2,7 +2,6 @@
 #include "D2Cmp.h"
 #include "D2Macros.h"
 #include "FogImports.h"
-#line 67
 
 #define DWORD_BITS			32
 

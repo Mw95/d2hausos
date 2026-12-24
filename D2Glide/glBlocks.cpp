@@ -40,9 +40,9 @@ void __fastcall GlideBlocksClose(void)
 	}
 }
 
-BOOL __fastcall GlideBindTile(GLTILE *pTile)
+BOOL __fastcall GlideBindTile(D2TILE *pTile)
 {
-	GLTILECOMP *ptTileComp;
+	D2TILECOMP *ptTileComp;
 	const BYTE *pbSrc;
 	BYTE *pbRow;
 	BYTE *pbOut;
@@ -57,7 +57,7 @@ BOOL __fastcall GlideBindTile(GLTILE *pTile)
 	BOOL fResult;
 
 	fResult = FALSE;
-	if (D2CMPTileCacheLoadTile(pTile, 1, 0))
+	if (TileCacheLoadTile(pTile, 1, 0))
 	{
 #line 210
 	D2ASSERT(pTile->sCacheIndex >= INVALID_HARDWARE_ADDRESS);
@@ -143,7 +143,7 @@ BOOL __fastcall GlideBindTile(GLTILE *pTile)
 	return fResult;
 }
 
-void __fastcall GlideBindTileComp(GLTILECOMP *ptTileComp)
+void __fastcall GlideBindTileComp(D2TILECOMP *ptTileComp)
 {
 	const BYTE *pbSrc;
 	BYTE *pbRow;
@@ -201,7 +201,7 @@ void __fastcall GlideBindTileComp(GLTILECOMP *ptTileComp)
 	GlideSetTexCombine(sgdwTmu);
 }
 
-void __fastcall GlideTileFreed(GLTILE *pTile)
+void __fastcall GlideTileFreed(D2TILE *pTile)
 {
 	int i;
 

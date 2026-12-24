@@ -28,15 +28,6 @@ void __stdcall ParticleCreateOnUnit(UNIT *ptUnit)
 	GfxUnitSetParticle(ptUnit, ptParticle);
 }
 
-#line 146
-int __stdcall ParticleGetAcross(UNIT *ptUnit)
-{
-	PARTICLE *ptParticle = GfxUnitGetParticle(ptUnit);
-
-	return ptParticle ? ptParticle->nX : 0;
-}
-
-#line 81
 void __stdcall ParticleDestroyOnUnit(UNIT *ptUnit)
 {
 	PARTICLE *ptParticle = GfxUnitGetParticle(ptUnit);
@@ -91,7 +82,19 @@ int __stdcall ParticleGetUpWhole(UNIT *ptUnit)
 	return ptParticle ? ptParticle->nZ >> 11 : 0;
 }
 
-#line 153
+int __stdcall ParticleGetAcross(UNIT *ptUnit)
+{
+	PARTICLE *ptParticle = GfxUnitGetParticle(ptUnit);
+
+	return ptParticle ? ptParticle->nX : 0;
+}
+
+int __stdcall ParticleGetDown(UNIT *ptUnit)
+{
+	PARTICLE *ptParticle = GfxUnitGetParticle(ptUnit);
+
+	return ptParticle ? ptParticle->nY : 0;
+}
 int __stdcall ParticleGetUp(UNIT *ptUnit)
 {
 	PARTICLE *ptParticle = GfxUnitGetParticle(ptUnit);
@@ -249,7 +252,6 @@ void __stdcall ParticleUpdate(UNIT *ptUnit)
 		int nY;
 
 		hSourceUnit = UnitFindReferenced(ptUnit);
-#line 396
 		if (hSourceUnit) {
 		nX = 0;
 		nY = 0;
@@ -340,10 +342,7 @@ void __fastcall ParticleSetFlag16(UNIT *ptUnit, BOOL fSet)
 		ptParticle->dwFlags &= ~16;
 }
 
-#line 520
-void __fastcall ParticleUnusedSortRow(int nA, int nB) { UnitSndChangeMode((UNIT *)(nA * nB + nA / 3 - nB * 5), nA ^ nB); }
 
-#line 504
 void __fastcall ParticleSetOnSourceUnit(UNIT *ptUnit)
 {
 	PARTICLE *ptParticle = GfxUnitGetParticle(ptUnit);
@@ -361,9 +360,15 @@ DWORD __stdcall ParticleSetEnded(UNIT *ptUnit)
 	return (DWORD)ptParticle;
 }
 
-#line 520
+BOOL __stdcall ParticleIsEnded(UNIT *ptUnit)
+{
+	PARTICLE *ptParticle = GfxUnitGetParticle(ptUnit);
 
-#line 530
+	if (ptParticle && (ptParticle->dwFlags & 1))
+		return TRUE;
+	return FALSE;
+}
+
 void __stdcall ParticleSetResumed(UNIT *ptUnit)
 {
 	PARTICLE *ptParticle = GfxUnitGetParticle(ptUnit);
@@ -403,15 +408,5 @@ DWORD __fastcall ParticleTestEndFromBelow(UNIT *ptUnit)
 			return TRUE;
 		return FALSE;
 	}
-	return FALSE;
-}
-
-#line 521
-BOOL __stdcall ParticleIsEnded(UNIT *ptUnit)
-{
-	PARTICLE *ptParticle = GfxUnitGetParticle(ptUnit);
-
-	if (ptParticle && (ptParticle->dwFlags & 1))
-		return TRUE;
 	return FALSE;
 }

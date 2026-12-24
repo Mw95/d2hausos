@@ -79,8 +79,8 @@ struct ENVPARTICLE
 typedef long double ENVX87;
 
 typedef float(__stdcall *PFNENVANGLE)(int nAngle);
-#define FogCosine ((PFNENVANGLE)FogD2QSSocketCosineRaw)
-#define FogSine ((PFNENVANGLE)FogD2QSSocketSineRaw)
+#define FogCosine ((PFNENVANGLE)D2QSSocketCosine)
+#define FogSine ((PFNENVANGLE)D2QSSocketSine)
 
 #define D2ASSERTEXPR(e) ((e) ? (void)0 : (FogErrorManagerAssert(#e, D2_THIS_FILE, __LINE__), exit(-1)))
 #define NUMBER_OF_RAIN_STATES 4
@@ -119,24 +119,18 @@ static __inline int EnvRandRange(D2SEED *ptSeed, int nBase, DWORD dwRange)
 }
 
 int __fastcall EnvStartActWeather(BOOL fForce);
-void __fastcall EnvAddDrop(D2SEED *ptSeed);
+static void __fastcall EnvAddDrop(D2SEED *ptSeed);
 void __fastcall EnvUpdateWind(D2SEED *ptSeed);
 void __fastcall EnvDrawCelArray(DATAARRAY *ptArray, HCELFILE *phCelFiles);
 
-#line 1611
-void __fastcall EnvStubFirst(void)
-{
-}
-
-#line 129
 void __fastcall EnvInit(void)
 {
-	sgptEnvParticles = (DATAARRAY *)FogDataArraysCreate("Environment Particles", 256, sizeof(ENVPARTICLE));
+	sgptEnvParticles = DataArraysCreate("Environment Particles", 256, sizeof(ENVPARTICLE));
 	FogDataArraysInit(sgptEnvParticles);
 	sgnEnvWanted = 0;
-	sgptEnvSplashes = (DATAARRAY *)FogDataArraysCreate("Environment Splashes", 512, sizeof(ENVSPLASH));
+	sgptEnvSplashes = DataArraysCreate("Environment Splashes", 512, sizeof(ENVSPLASH));
 	FogDataArraysInit(sgptEnvSplashes);
-	sgptEnvBubbles = (DATAARRAY *)FogDataArraysCreate("Environment Bubbles", 128, sizeof(ENVSPLASH));
+	sgptEnvBubbles = DataArraysCreate("Environment Bubbles", 128, sizeof(ENVSPLASH));
 	FogDataArraysInit(sgptEnvBubbles);
 	sgfEnvSecondFlash = 0;
 	sgfEnvStorm = 0;
@@ -147,9 +141,9 @@ void __fastcall EnvInit(void)
 
 void __fastcall EnvShutdown(void)
 {
-	FogDataArraysFree(sgptEnvParticles);
-	FogDataArraysFree(sgptEnvSplashes);
-	FogDataArraysFree(sgptEnvBubbles);
+	DataArraysFree(sgptEnvParticles);
+	DataArraysFree(sgptEnvSplashes);
+	DataArraysFree(sgptEnvBubbles);
 }
 
 static __inline void EnvSetLevelSnow(DWORD dwLevel)
@@ -236,13 +230,7 @@ void __fastcall EnvSetRainState(int eState)
 	}
 }
 
-#line 1615
-void __fastcall EnvStubSecond(void)
-{
-}
-
-#line 330
-extern void EnvStopSnow(void);   __inline void EnvStopSnow(void)
+void EnvStopSnow(void)
 {
 	if (sgfEnvBlizzard)
 		sgfEnvBlizzard = FALSE;
@@ -251,7 +239,7 @@ extern void EnvStopSnow(void);   __inline void EnvStopSnow(void)
 	sgfEnvSnow = FALSE;
 }
 
-static __inline void EnvInitWind(void)
+void EnvInitWind(void)
 {
 	UNIT *hCtrlUnit;
 	D2SEED *ptSeed;
@@ -428,12 +416,6 @@ void __fastcall EnvResetSplashesAndBubbles(BOOL fWeather)
 		EnvStartActWeather(fWeather);
 }
 
-#line 1619
-void __fastcall EnvDrawCycleText(void)
-{
-}
-
-#line 558
 void __fastcall EnvStartLightning(BOOL fThunder)
 {
 	if (!sgfEnvStorm)
@@ -445,7 +427,7 @@ void __fastcall EnvStartLightning(BOOL fThunder)
 	}
 }
 
-static __inline void EnvUpdateSplashes(void)
+void EnvUpdateSplashes(void)
 {
 	BOOL fPerspective;
 	ENVSPLASH *tSplash;
@@ -470,12 +452,6 @@ static __inline void EnvUpdateSplashes(void)
 	}
 }
 
-#line 1623
-void __fastcall EnvInitStub(void)
-{
-}
-
-#line 594
 void __fastcall EnvUpdateBubbles(D2SEED *ptSeed)
 {
 	BOOL fPerspective;
@@ -513,7 +489,7 @@ void __fastcall EnvAddSplash(int nX, int nY, int nGameX, int nGameY)
 #line 720
 	D2ASSERT(hCtrlUnit);
 	ptSeed = (D2SEED *)&hCtrlUnit->tSeed;
-	dwHandle = FogDataArraysAlloc(sgptEnvSplashes);
+	dwHandle = DataArraysAlloc(sgptEnvSplashes);
 	if (dwHandle == (DWORD)-1)
 		return;
 	tSplash = (ENVSPLASH *)sgptEnvSplashes->pbElements + (short)((int)dwHandle >> 16);
@@ -552,7 +528,7 @@ void __fastcall EnvAddBubble(int nX, int nY, int nGameX, int nGameY)
 #line 762
 	D2ASSERT(hCtrlUnit);
 	ptSeed = (D2SEED *)&hCtrlUnit->tSeed;
-	dwHandle = FogDataArraysAlloc(sgptEnvBubbles);
+	dwHandle = DataArraysAlloc(sgptEnvBubbles);
 	if (dwHandle == (DWORD)-1)
 		return;
 	tSplash = (ENVSPLASH *)sgptEnvBubbles->pbElements + (short)((int)dwHandle >> 16);
@@ -690,20 +666,6 @@ static __inline void EnvUpdatePhase(D2SEED *ptSeed)
 	EnvUpdateWind(ptSeed);
 }
 
-#line 1623
-
-#line 1619
-
-#line 1615
-
-#line 1611
-
-#line 1607
-void __fastcall EnvOnCommandIgnored(BYTE *pbCmd)
-{
-}
-
-#line 907
 void __fastcall EnvUpdateWeather(void)
 {
 	UNIT *hCtrlUnit;
@@ -795,14 +757,14 @@ static __inline void EnvGetSnowColor(int nSize, BYTE *pbColor, BYTE *pbAlpha)
 	EnvGetSnowColorOf(D2CommonDungeonRoomGetLevelId(UnitGetControlRoom()), EnvTestLightSnow(), nSize, pbColor, pbAlpha);
 }
 
-void __fastcall EnvAddDrop(D2SEED *ptSeed)
+static void __fastcall EnvAddDrop(D2SEED *ptSeed)
 {
 	ENVPARTICLE *tParticle;
 	DWORD dwHandle;
 	DWORD dwColor;
 	float flDepth;
 
-	dwHandle = FogDataArraysAlloc(sgptEnvParticles);
+	dwHandle = DataArraysAlloc(sgptEnvParticles);
 	if (dwHandle == (DWORD)-1)
 		return;
 	tParticle = (ENVPARTICLE *)sgptEnvParticles->pbElements + (short)((int)dwHandle >> 16);
@@ -1026,12 +988,6 @@ void __fastcall EnvDrawWeather(void)
 	}
 }
 
-#line 1627
-void __fastcall EnvShutdownStub(void)
-{
-}
-
-#line 1514
 void __fastcall EnvDrawCelArray(DATAARRAY *ptArray, HCELFILE *phCelFiles)
 {
 	D2CELCONTEXT tContext;
@@ -1058,8 +1014,7 @@ void __fastcall EnvDrawCelArray(DATAARRAY *ptArray, HCELFILE *phCelFiles)
 		nShift = nQuarter;
 		break;
 	}
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tContext)[i] = 0;
+	memset(&tContext, 0, sizeof(tContext));
 	tSplash = (ENVSPLASH *)ptArray->pbElements;
 	for (i = 0; i <= ptArray->nLastUsed; i++, tSplash++)
 	{
@@ -1124,10 +1079,26 @@ void __fastcall EnvSetUnreadValue(DWORD dwValue)
 	sgdw1012eb78 = dwValue;
 }
 
-#line 1611
+void __fastcall EnvOnCommandIgnored(BYTE *pbCmd)
+{
+}
 
-#line 1615
+void __fastcall EnvStubFirst(void)
+{
+}
 
-#line 1619
+void __fastcall EnvStubSecond(void)
+{
+}
 
-#line 1623
+void __fastcall EnvDrawCycleText(void)
+{
+}
+
+void __fastcall EnvInitStub(void)
+{
+}
+
+void __fastcall EnvShutdownStub(void)
+{
+}

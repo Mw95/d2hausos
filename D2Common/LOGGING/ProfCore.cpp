@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\Logging\\ProfCore.cpp"
 #include "../D2Common.h"
-#include "D2Common.imports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 
 PROFZONE sgatProfZones[NUM_PROF_ZONES] =
@@ -90,5 +91,5 @@ struct PROFACCUMARGS *PROFACCUMARGS::ProfZoneStart(DWORD dwZoneIndex)
 
 void __fastcall ProfZoneAccumulateFromStruct(struct PROFACCUMARGS *ptArgs)
 {
-	ProfZoneAccumulate((int)ptArgs->dwZoneIndex, (unsigned __int64)ptArgs->tStart.QuadPart);
+	ProfZoneAccumulate(ptArgs->dwZoneIndex, (unsigned __int64)ptArgs->tStart.QuadPart);
 }

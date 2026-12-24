@@ -56,14 +56,16 @@ BOOL __fastcall GdiDrawCelSkip(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD
 
 BOOL __fastcall GdiDrawCel(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, const BYTE *pbPreMap)
 {
+	D2CEL *ptCel;
 	DWORD dwKind;
 	int nColor;
 	const BYTE *pbColorMap;
 	const BYTE *pbBlend;
 
-	if (!D2CMPSpriteCacheGetContextCel(ptCelContext, 0, 1))
+	if (!SpriteCacheGetContextCel(ptCelContext, 0, 1))
 		return FALSE;
-	if (!GdiCelIsVisible(ptCelContext->hCel, nX, nY, FALSE))
+	ptCel = ptCelContext->hCel;
+	if (!GdiCelIsVisible(ptCel, nX, nY, FALSE))
 		return FALSE;
 	nColor = dwColor & 255;
 	pbColorMap = NULL;
@@ -72,21 +74,23 @@ BOOL __fastcall GdiDrawCel(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwC
 		pbColorMap = gptEnvInfo->apbColorMaps[nColor >> 3];
 	if (nMode == 7)
 		pbColorMap = gptEnvInfo->pbBrightColorMap;
-	D2CMPCelContextDraw(ptCelContext, nX, nY, gnGdiClipLeft, gnGdiClipRight, gpbOffscreenBuffer, gnBufferHeight, gnBufferWidth, pbColorMap, pbBlend, pbPreMap);
+	CelContextDraw(ptCelContext, nX, nY, gnGdiClipLeft, gnGdiClipRight, gpbOffscreenBuffer, gnBufferHeight, gnBufferWidth, pbColorMap, pbBlend, pbPreMap);
 	return TRUE;
 }
 
 BOOL __fastcall GdiDrawCelPreMap(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, int nPreMap)
 {
+	D2CEL *ptCel;
 	DWORD dwKind;
 	int nColor;
 	const BYTE *pbColorMap;
 	const BYTE *pbPreMap;
 	const BYTE *pbBlend;
 
-	if (!D2CMPSpriteCacheGetContextCel(ptCelContext, 0, 1))
+	if (!SpriteCacheGetContextCel(ptCelContext, 0, 1))
 		return FALSE;
-	if (!GdiCelIsVisible(ptCelContext->hCel, nX, nY, FALSE))
+	ptCel = ptCelContext->hCel;
+	if (!GdiCelIsVisible(ptCel, nX, nY, FALSE))
 		return FALSE;
 	pbColorMap = NULL;
 	pbPreMap = NULL;
@@ -98,6 +102,6 @@ BOOL __fastcall GdiDrawCelPreMap(D2CELCONTEXT *ptCelContext, int nX, int nY, DWO
 		pbColorMap = gptEnvInfo->pbBrightColorMap;
 	if (nPreMap)
 		pbPreMap = gptEnvInfo->apbPreMaps[nPreMap];
-	D2CMPCelContextDraw(ptCelContext, nX, nY, gnGdiClipLeft, gnGdiClipRight, gpbOffscreenBuffer, gnBufferHeight, gnBufferWidth, pbColorMap, pbBlend, pbPreMap);
+	CelContextDraw(ptCelContext, nX, nY, gnGdiClipLeft, gnGdiClipRight, gpbOffscreenBuffer, gnBufferHeight, gnBufferWidth, pbColorMap, pbBlend, pbPreMap);
 	return TRUE;
 }

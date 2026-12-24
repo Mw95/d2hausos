@@ -146,7 +146,6 @@ void __fastcall PalShiftLoadClass(int nClass)
 			sgatShiftClass[i].ptShift = ptShift;
 	}
 }
-#line 262
 
 void __fastcall PalShiftReload(void)
 {

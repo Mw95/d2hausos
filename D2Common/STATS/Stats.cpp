@@ -1,8 +1,11 @@
 #define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\Stats\\Stats.cpp"
 #include "../D2Common.h"
-#include "D2Common.imports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "../DATATBLS/DataTbls.h"
+#include "../UNITS/UnitsLocal.h"
+#include "../PATH/PathLocal.h"
 struct STATCONTAINER
 {
  	BYTE	unobserved_0[76];
@@ -14,17 +17,8 @@ static int __fastcall StatsListGetValueIndexed(PTSTATLIST ptList, int eStat, int
 static int __fastcall StatsGetChainValue(STATS_STRUCT *ptStats, int eStat, PTSTATLIST ptList);
 static void __fastcall StatsBuildExportList(HUNIT hOwner, HUNIT hItem, STATS_STRUCT *ptStats, BOOL fNoDamage);
 static void __fastcall StatsListFreeBlocks(PTSTATLIST ptList);
-int __stdcall StatsUnitCalcMaxHp(HUNIT hUnit);
-int __stdcall StatsUnitCalcMaxMana(HUNIT hUnit);
-int __stdcall StatsUnitCalcMaxStamina(HUNIT hUnit);
 
-PTITEMSTATCOSTTXT __stdcall ItemTblsGetItemStatCost(int nStat);
-PTCHARSTATSTXT __stdcall DataTblsGetCharStats(int nClass);
-int __stdcall EnvGetCycleValue(struct ACT *ptAct);
-int __stdcall ITEMSUnpackByTime(int nPacked, int nPeriod, int *pnPeriod, int *pnMin, int *pnMax);
-int __stdcall StatsUnitGetValue(HUNIT hUnit, int eStat);
 
-BOOL __stdcall StatsUnitTestStateKept(HUNIT hUnit, int nShift);
 
 static STATENTRY * __fastcall StatsListFindEntry(PTSTATLIST ptList, int eStat, int nIndex, DWORD dwMask)
 {
@@ -672,7 +666,6 @@ void __stdcall StatsUnitClearFieldEc(HUNIT hUnit)
 	ptStats->dwChangedStatsFlag = 0;
 }
 
-typedef void (__fastcall *PFNSTATCHANGE)(HUNIT hUnit, int eStat, int nValue, DWORD dwArg);
 
 static void StatsCallChangeFunction(HUNIT hUnit, int eStat, int nValue, DWORD dwArg, PFNSTATCHANGE pfnChangeFunction)
 {

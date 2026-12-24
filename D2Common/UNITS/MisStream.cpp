@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\Units\\MisStream.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 
 struct MISSTREAM
@@ -17,17 +18,7 @@ struct MISSTEP
 };
 typedef struct MISSTEP MISSTEP, *PTMISSTEP;
 
-typedef void(__fastcall *PFNMISSTREAMHIT)(HUNIT hMissile, HUNIT hUnit);
-typedef HUNIT(__fastcall *PFNMISSTREAMCREATE)(void *pGame, HUNIT hUnit, int nX, int nY, int nRange, int nKind, BYTE bDirection);
-typedef void(__fastcall *PFNMISSTREAMFREE)(HUNIT hUnit);
 
-void __fastcall MissileSetStream(HUNIT hMissile, PTMISSTREAM ptStream);
-PTMISSTREAM __fastcall MissileGetStream(HUNIT hMissile);
-void __stdcall PathSetType(PTPATH ptPath, DWORD eType);
-DWORD __stdcall PathCompute(PTPATH ptPath, HUNIT hUnit, BOOL fThird);
-DWORD __stdcall PathGetSteps(PTPATH ptPath, DWORD **ppSteps);
-int __stdcall StepGetSquareDirection(DWORD nX1, DWORD nY1, DWORD nX2, DWORD nY2);
-WORD __stdcall CollisnTestSize(GAMEROOM *hRoom, int nX, int nY, int nSize, DWORD dwPattern);
 
 void __stdcall MisStreamCreate(HUNIT hMissile)
 {
@@ -77,14 +68,14 @@ void __stdcall MisStreamHitUnits(HUNIT hMissile, DWORD dwPattern, int nSize, PFN
 	PathSetType(ptPath, 16);
 	PathCompute(ptPath, hMissile, FALSE);
 	nSteps = (int)PathGetSteps(ptPath, (DWORD **)&ptSteps);
-	hRoom = (PTDUNGEONROOM)D2CommonUnitGetPathRoom(hMissile);
+	hRoom = (PTDUNGEONROOM)UnitGetPathRoom(hMissile);
 	for (i = 0; i < nSteps; i++)
 	{
 		nX = ptSteps[i].wX;
 		nY = ptSteps[i].wY;
 		if (CollisnTestSize((GAMEROOM *)hRoom, nX, nY, nSize, dwPattern))
 		{
-			hUnit = (HUNIT)D2CommonUnitUtilFindUnitAtPoint(hRoom, nX, nY, sTestAnyUnit, nSize);
+			hUnit = UnitUtilFindUnitAtPoint(hRoom, nX, nY, sTestAnyUnit, nSize);
 			if (hUnit != NULL)
 			{
 #line 110

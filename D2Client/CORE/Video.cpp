@@ -26,7 +26,6 @@ void __fastcall ChatOnResolutionChange(DWORD dwMode)
 {
 }
 
-#line 65
 void __fastcall VideoRaiseAuxBattleNet(int nVideo)
 {
 	char szValue[100];
@@ -118,7 +117,7 @@ void __fastcall DiscSetExpansion(BOOL fExpansion);
 void __fastcall GameSetVideoLeave(BOOL fValue);
 void __fastcall GameSetLeaveAfterVideo(void);
 
-static BOOL VideoFileExists(char *szPath)
+BOOL VideoFileExists(char *szPath)
 {
 	HANDLE hFile;
 
@@ -180,7 +179,7 @@ void __fastcall VideoPlay(int VideoId)
 		HANDLE hDll;
 
 		fExpansion = TRUE;
-		FogSafesockGetInstallPath(szDll, 260);
+		SafesockGetInstallPath(szDll, 260);
 		strcat(szDll, "d2game.dll");
 		hDll = CreateFileA(szDll, 0, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
 		if (hDll != INVALID_HANDLE_VALUE)
@@ -202,7 +201,7 @@ void __fastcall VideoPlay(int VideoId)
 		{
 			char szLocale[4];
 
-			D2LangStrGetLanguageName(szLocale, 0);
+			StrGetLanguageName(szLocale, 0);
 			sprintf(szPath, "%s\\video\\%s\\%s", "DATA\\LOCAL", szLocale, szName);
 			if (!VideoFileExists(szPath))
 			{
@@ -261,7 +260,7 @@ void __fastcall VideoPlay(int VideoId)
 			{
 				char szLocale[4];
 
-				D2LangStrGetLanguageName(szLocale, 0);
+				StrGetLanguageName(szLocale, 0);
 				sprintf(szPath, "%s\\video\\%s\\%s", "DATA\\LOCAL", szLocale, szName);
 				if (!VideoFileExists(szPath))
 				{
@@ -306,7 +305,7 @@ void __fastcall VideoPlay(int VideoId)
 		GameLeaveNotifyServer();
 	}
 	D2WinArchiveCloseDiscs();
-	D2WinArchiveOpenPlayDisc(DiscAskPlay, DiscAskPlayAgain, FALSE, sgptParams);
+	D2WinArchiveOpenPlayDisc(DiscAskPlay, DiscAskPlayAgain, FALSE, sgptInitParams);
 	sgbVideoBusy = FALSE;
 	FogErrorManagerLog("switch to play cd %d\n", GetTickCount());
 }

@@ -3,23 +3,24 @@
 
 #include <windows.h>
 
+struct Unicode;
+
+void __fastcall StrDeleteTable(void);
+DWORD __stdcall StrHashString(const char *, DWORD);
+void __stdcall StrComputeCRC(WORD *, const BYTE *, DWORD, DWORD);
+void __stdcall StrGetLanguageName(char *, int);
+int __cdecl StrGetSystemLanguage(void);
+void __stdcall StrFormatUnsigned(Unicode *, unsigned int, int);
+void __stdcall StrFormatInt64(Unicode *, __int64, int);
+void __stdcall StrFormatUInt64Suffix(Unicode *, unsigned __int64, int);
+
 extern "C"
 {
 	DWORD __fastcall D2LangOrdinal10000(DWORD, DWORD, DWORD);
-	void __fastcall D2LangOrdinal10001(void);
-	DWORD __stdcall D2LangOrdinal10002(DWORD, DWORD);
-	DWORD __fastcall D2LangOrdinal10003(DWORD);
 	extern int gnD2LangSymbolKeep;
 	DWORD __fastcall D2LangOrdinal10004(WORD);
-	__declspec(dllimport) DWORD __fastcall D2LangOrdinal10005(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
-	void __stdcall D2LangOrdinal10006(DWORD, DWORD);
 	DWORD __fastcall D2LangOrdinal10007(void);
-	DWORD __cdecl D2LangOrdinal10008(...);
 	void __stdcall D2LangOrdinal10009(DWORD, DWORD, DWORD);
-	void __stdcall D2LangOrdinal10010(DWORD, DWORD, DWORD);
-	DWORD __stdcall D2LangOrdinal10011(DWORD, DWORD, DWORD, DWORD);
-	DWORD __stdcall D2LangOrdinal10012(DWORD, DWORD, DWORD, DWORD);
-	__declspec(dllimport) WORD __fastcall D2LangOrdinal10013(DWORD, DWORD, DWORD, DWORD);
 	DWORD __fastcall D2LangOrdinal10014_ThisCall(DWORD, DWORD, DWORD);
 #define D2LangOrdinal10014(p0, p1) D2LangOrdinal10014_ThisCall(p0, 0, p1)
 	DWORD __fastcall D2LangOrdinal10015_ThisCall(DWORD, DWORD, DWORD);

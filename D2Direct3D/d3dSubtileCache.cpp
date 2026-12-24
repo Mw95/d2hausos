@@ -158,7 +158,7 @@ static inline void D3DSubtileCacheEvict(D3DCACHE *tCache)
 	{
 		if (ptItem->pOwner)
 		{
-			((D3DTILECOMP *)ptItem->pOwner)->sCacheIndex = 0;
+			((D2TILECOMP *)ptItem->pOwner)->sCacheIndex = 0;
 			ptItem->pOwner = NULL;
 		}
 		D3DSubtileFreePushBack(tCache, ptItem);
@@ -247,7 +247,7 @@ void __fastcall D3DSubtileCacheFree(D3DCACHE *tCache, int nIndex)
 	{
 		if (ptItem->pOwner)
 		{
-			((D3DTILECOMP *)ptItem->pOwner)->sCacheIndex = 0;
+			((D2TILECOMP *)ptItem->pOwner)->sCacheIndex = 0;
 			ptItem->pOwner = NULL;
 		}
 		D3DSubtileFreePushBack(tCache, ptItem);

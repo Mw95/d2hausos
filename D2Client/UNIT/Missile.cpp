@@ -2,7 +2,7 @@
 #include "D2Client.h"
 #include "D2Macros.h"
 #include "DataTbls.h"
-typedef int MissilePad01; typedef int MissilePad02; typedef int MissilePad03; typedef int MissilePad04; typedef int MissilePad05; typedef int MissilePad06; typedef int MissilePad07; typedef int MissilePad08; typedef int MissilePad09; typedef int MissilePad10; typedef int MissilePad11; typedef int MissilePad12; typedef int MissilePad13; typedef int MissilePad14; typedef int MissilePad15; typedef int MissilePad16; typedef int MissilePad17; typedef int MissilePad18; typedef int MissilePad19; typedef int MissilePad20; typedef int MissilePad21; typedef int MissilePad22; typedef int MissilePad23; typedef int MissilePad24; typedef int MissilePad25; typedef int MissilePad26; typedef int MissilePad27; typedef int MissilePad28; typedef int MissilePad29; typedef int MissilePad30; typedef int MissilePad31; typedef int MissilePad32; typedef int MissilePad33; typedef int MissilePad34; typedef int MissilePad35; typedef int MissilePad36; typedef int MissilePad37; typedef int MissilePad38; typedef int MissilePad39; typedef int MissilePad40; typedef int MissilePad41; typedef int MissilePad42; typedef int MissilePad43; typedef int MissilePad44; typedef int MissilePad45; typedef int MissilePad46; typedef int MissilePad47; typedef int MissilePad48;
+
 typedef DWORD T_sgadwMonRegion[109];
 #define sgadwMonRegion (*(T_sgadwMonRegion *)((BYTE *)&sgtMonRegionBlock + 0))
 typedef DWORD T_sgdwMonRegionSeed;
@@ -39,12 +39,6 @@ struct MISSILESPOT
 #define RATE_EVERY		1
 #define RATE_VALUE		2
 #define NUM_RATE_FIELDS	3
-struct MISSILERATE
-{
- 	int			nAbove;
- 	int			nEvery;
- 	int			nValue;
-};
 
 #define MISSILE_CLEAR(t) \
 	{ int iClear_; for (iClear_ = 0; iClear_ < (int)(sizeof(t) / sizeof(DWORD)); iClear_++) \
@@ -56,7 +50,7 @@ static BOOL __fastcall MissileTestCollideUnitFlag(UNIT *ptUnit);
 static BOOL __fastcall MissileTestCollideCanDestroy(UNIT *ptUnit);
 void __fastcall MissileUpdateDefault(UNIT *ptMissile);
 UNIT * __fastcall ClientKillMissile(UNIT *ptMissile, UNIT *ptTarget, BOOL fExplode);
-void __fastcall ItemOnStatListCallback(UNIT *ptUnit, DWORD dwState);
+static void __fastcall MissileOnStateEnd(UNIT *ptUnit, DWORD dwState);
 void __fastcall MissileSpawnAroundUnit(UNIT *ptUnit, int nRadius, DWORD dwMissile, DWORD dwOneIn);
 void __fastcall MissileSpawnOnDisc(UNIT *ptUnit, int nX, int nY, int nRadius, DWORD dwMissile, DWORD dwOneIn);
 static BOOL __fastcall MissileOnHitExplodingArrow(UNIT *ptMissile, UNIT *ptTarget);
@@ -116,7 +110,6 @@ static void __fastcall MissileSpawnAndyFallingDebris(UNIT *ptOwner, UNIT *ptFrom
 static BOOL __fastcall MissileOnHitAndyFallingDebris(UNIT *ptMissile, UNIT *ptTarget);
 static BOOL __fastcall MissileOnHitMephistoFlyingRocks(UNIT *ptMissile, UNIT *ptTarget);
 static BOOL __fastcall MissileOnHitMephistoNoDraw(UNIT *ptMissile, UNIT *ptTarget);
-#line 120
 static void __fastcall MissileUpdateBlizzardCenter(UNIT *ptMissile);
 static UNIT * __fastcall MissileSpawnNearOnFrames(UNIT *ptMissile, int nSpread, int nFrequency, DWORD dwMissile);
 static void __fastcall MissileUpdateMonBlizCenter(UNIT *ptMissile);
@@ -918,7 +911,11 @@ void __fastcall MissileSetLightSwitch(DWORD dwValue)
 	sgdwMissileLightSwitch = dwValue;
 }
 
-#line 927
+DWORD __fastcall MissileGetLightSwitch(void)
+{
+	return sgdwMissileLightSwitch;
+}
+
 static BOOL __fastcall MissileTestCollideMonsterFlag(UNIT *ptUnit)
 {
 	if (ptUnit->eType != UNIT_MONSTER)
@@ -942,13 +939,6 @@ static BOOL __fastcall MissileTestCollideMonsterPlayer(UNIT *ptUnit)
 	return FALSE;
 }
 
-#line 922
-DWORD __fastcall MissileGetLightSwitch(void)
-{
-	return sgdwMissileLightSwitch;
-}
-
-#line 950
 static BOOL __fastcall MissileTestCollideUnitFlag(UNIT *ptUnit)
 {
 	if (ptUnit->eType != UNIT_PLAYER && ptUnit->eType != UNIT_MONSTER)
@@ -1229,7 +1219,13 @@ static BOOL __fastcall MissileOnHitIceBreak(UNIT *ptMissile, UNIT *ptTarget)
 	return TRUE;
 }
 
-#line 489
+static BOOL __fastcall MissileOnHitOverlayLightningHit(UNIT *ptMissile, UNIT *ptTarget)
+{
+	if (ptTarget)
+		GfxUnitAddOverlay(ptTarget, 1, 2, 0, 0, 0, 0, 0);
+	return TRUE;
+}
+
 static BOOL __fastcall MissileOnHitMeteorCenter(UNIT *ptMissile, UNIT *ptTarget)
 {
 	CMISSILEARGS tCreate;
@@ -1291,9 +1287,6 @@ static BOOL __fastcall MissileOnHitMeteorCenter(UNIT *ptMissile, UNIT *ptTarget)
 	return TRUE;
 }
 
-#line 482
-
-#line 550
 static BOOL __fastcall MissileOnHitBlizzard(UNIT *ptMissile, UNIT *ptTarget)
 {
 	CMISSILEARGS tCreate;
@@ -1356,7 +1349,13 @@ static BOOL __fastcall MissileOnHitMonBliz(UNIT *ptMissile, UNIT *ptTarget)
 	return TRUE;
 }
 
-#line 619
+static BOOL __fastcall MissileOnHitOverlayNova(UNIT *ptMissile, UNIT *ptTarget)
+{
+	if (ptTarget)
+		GfxUnitAddOverlay(ptTarget, 1, 2, 0, 0, 0, 0, 0);
+	return TRUE;
+}
+
 static BOOL __fastcall MissileOnHitLightningFury(UNIT *ptMissile, UNIT *ptTarget)
 {
 	CMISSILEARGS tCreate;
@@ -1376,13 +1375,11 @@ static BOOL __fastcall MissileOnHitLightningFury(UNIT *ptMissile, UNIT *ptTarget
 	ptOwner = UnitFindReferenced(ptMissile);
 	if (ptOwner)
 	{
-		for (i = 0; i < (int)(sizeof(tFound) / sizeof(DWORD)); i++)
-			((DWORD *)&tFound)[i] = 0;
+		memset(&tFound, 0, sizeof(tFound));
 		ptOwnerAgain = UnitFindReferenced(ptMissile);
 		nX = (int)D2CommonUnitGetX(ptMissile);
 		nY = (int)D2CommonUnitGetY(ptMissile);
-		for (i = 0; i < (int)(sizeof(tQuery) / sizeof(DWORD)); i++)
-			((DWORD *)&tQuery)[i] = 0;
+		memset(&tQuery, 0, sizeof(tQuery));
 		tQuery.dwFlags = 8835;
 		tQuery.hExcluded = ptOwnerAgain;
 		tQuery.nX = nX;
@@ -1515,8 +1512,7 @@ static BOOL __fastcall MissileOnHitFistOfHeavensDelay(UNIT *ptMissile, UNIT *ptT
 		return FALSE;
 	nX = (int)D2CommonUnitGetX(ptFrom);
 	nY = (int)D2CommonUnitGetY(ptFrom);
-	for (i = 0; i < (int)(sizeof(tQuery) / sizeof(DWORD)); i++)
-		((DWORD *)&tQuery)[i] = 0;
+	memset(&tQuery, 0, sizeof(tQuery));
 	tQuery.dwFlags = 9859;
 	tQuery.hExcluded = ptOwner;
 	tQuery.nX = nX;
@@ -1732,15 +1728,6 @@ static BOOL __fastcall MissileOnHitExplosivePotion(UNIT *ptMissile, UNIT *ptTarg
 	return TRUE;
 }
 
-#line 612
-static BOOL __fastcall MissileOnHitOverlayNova(UNIT *ptMissile, UNIT *ptTarget)
-{
-	if (ptTarget)
-		GfxUnitAddOverlay(ptTarget, 1, 2, 0, 0, 0, 0, 0);
-	return TRUE;
-}
-
-#line 965
 static BOOL __fastcall MissileOnHitFulminatingPotion(UNIT *ptMissile, UNIT *ptTarget)
 {
 	CMISSILEARGS tCreate;
@@ -1904,7 +1891,6 @@ static void __fastcall MissileUpdateFrozenOrb(UNIT *ptMissile)
 		nDirection = (int)D2CommonMissileGetScratchFirst(ptMissile);
 #line 1070
 		D2ASSERT(nDirection < nDirections);
-#line 1071
 		D2ASSERT(nDirection >= 0);
 		tCreate.nDX = anA[nDirection];
 		tCreate.nDY = anB[nDirection];
@@ -1952,9 +1938,6 @@ static void __fastcall MissileUpdateFrozenOrbNova(UNIT *ptMissile)
 	MissileUpdateDefault(ptMissile);
 }
 
-#line 612
-
-#line 1118
 static BOOL __fastcall MissileOnHitFrozenOrb(UNIT *ptMissile, UNIT *ptTarget)
 {
 	int anA[64] = MISSILE_CIRCLE_A;
@@ -3309,15 +3292,6 @@ static void __fastcall MissileUpdateBlaze(UNIT *ptMissile)
 	MissileUpdateDefault(ptMissile);
 }
 
-#line 482
-static BOOL __fastcall MissileOnHitOverlayLightningHit(UNIT *ptMissile, UNIT *ptTarget)
-{
-	if (ptTarget)
-		GfxUnitAddOverlay(ptTarget, 1, 2, 0, 0, 0, 0, 0);
-	return TRUE;
-}
-
-#line 2860
 static void __fastcall MissileUpdateCurseCenter(UNIT *ptMissile)
 {
 	DWORD dwMissile;
@@ -3524,8 +3498,12 @@ static BOOL __fastcall MissileOnHitFrostNova(UNIT *ptMissile, UNIT *ptTarget)
 
 static void __fastcall MissileUpdateDenOfEvilLight(UNIT *ptMissile)
 {
-	if ((int)D2CommonMissileGetRangeLeft(ptMissile) < 100)
+	int nLeft = (int)D2CommonMissileGetRangeLeft(ptMissile);
+	if (nLeft < 100)
+	{
 		D2CommonMissileSetRangeLeft(ptMissile, 500);
+	}
+
 	MissileUpdateDefault(ptMissile);
 }
 
@@ -3724,13 +3702,14 @@ static void __fastcall MissileUpdateHFFragmentThird(UNIT *ptMissile)
 	MissileUpdateDefault(ptMissile);
 }
 
-#line 7223
-
-#line 3281
 static void __fastcall MissileUpdateHFFragmentPair(UNIT *ptMissile)
 {
-	if (UnitFindReferenced(ptMissile))
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	if (ptOwner)
+	{
 		ptMissile->nAnimPos = 0;
+	}
+
 	MissileUpdateDefault(ptMissile);
 }
 
@@ -6288,7 +6267,7 @@ UNIT * __fastcall ClientKillMissile(UNIT *ptMissile, UNIT *ptTarget, BOOL fExplo
 				if (hList)
 				{
 					D2CommonStatsSetListState(hList, 86);
-					D2CommonStatsSetListRemoveCallback(hList, ItemOnStatListCallback);
+					D2CommonStatsSetListRemoveCallback(hList, MissileOnStateEnd);
 					D2CommonStatsUnitLinkList(ptTarget, hList);
 					D2CommonStatsUnitSetActiveStateBit(ptTarget, 86, 1);
 				}
@@ -6354,7 +6333,6 @@ UNIT * __fastcall ClientKillMissile(UNIT *ptMissile, UNIT *ptTarget, BOOL fExplo
 	return ptNew;
 }
 
-#line 7228
 static void MissileRollPierce(UNIT *ptMissile, UNIT *ptOwner)
 {
 	MISSILESTXT *ptOwn;
@@ -6395,6 +6373,11 @@ static void MissileRollPierce(UNIT *ptMissile, UNIT *ptOwner)
 		nPierce++;
 	}
 	D2CommonMissileSetIndexedByte(ptMissile, 0, nPierce);
+}
+
+static void __fastcall MissileOnStateEnd(UNIT *ptUnit, DWORD dwState)
+{
+	D2CommonStatsUnitSetActiveStateBit(ptUnit, dwState, 0);
 }
 
 UNIT * __fastcall MissileSpawnFromArgs(CMISSILEARGS *ptCreate)

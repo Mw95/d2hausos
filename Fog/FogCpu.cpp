@@ -41,7 +41,7 @@ static __inline int CpuGetVendor(void)
 		return strcmp(szVendorId, "CyrixInstead") ? 0 : 3;
 }
 
-extern __inline DWORD CpuGetCpuid1(void)
+static __inline DWORD CpuGetCpuid1(void)
 {
 	DWORD nCpuid1;
 

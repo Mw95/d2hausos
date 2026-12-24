@@ -187,7 +187,7 @@ BOOL __fastcall BnSendLogin(const char *pszAccount, const char *pszPassword)
 
 	BnConnectClearMessage(58);
 	StormSStrCopy(szPassword, pszPassword, sizeof(szPassword));
-	dwLength = StormSStrLen(szPassword);
+	dwLength = SStrLen(szPassword);
 	CharLowerBuffA(szPassword, dwLength);
 	tHashed.dwTick = GetTickCount();
 	tHashed.dwNonce = gdwNonce;
@@ -206,7 +206,7 @@ BOOL __fastcall BnSendCreateAccount(const char *pszAccount, const char *pszPassw
 	DWORD dwLength;
 
 	StormSStrCopy(szPassword, pszPassword, sizeof(szPassword));
-	dwLength = StormSStrLen(szPassword);
+	dwLength = SStrLen(szPassword);
 	CharLowerBuffA(szPassword, dwLength);
 	GridHash(tMessage.abHash, szPassword, dwLength);
 	BnConnectSend(61, &tMessage, StormSStrCopy(tMessage.szAccount, pszAccount, sizeof(tMessage.szAccount)) + offsetof(BNMSG3D, szAccount) + 1);
@@ -221,13 +221,13 @@ BOOL __fastcall BnSendChangePassword(const char *pszAccount, const char *pszOldP
 	DWORD dwLength;
 
 	StormSStrCopy(szPassword, pszOldPassword, sizeof(szPassword));
-	dwLength = StormSStrLen(szPassword);
+	dwLength = SStrLen(szPassword);
 	CharLowerBuffA(szPassword, dwLength);
 	tHashed.dwTick = GetTickCount();
 	tHashed.dwNonce = gdwNonce;
 	GridHash(tHashed.abPasswordHash, szPassword, dwLength);
 	StormSStrCopy(szPassword, pszNewPassword, sizeof(szPassword));
-	dwLength = StormSStrLen(szPassword);
+	dwLength = SStrLen(szPassword);
 	CharLowerBuffA(szPassword, dwLength);
 	tMessage.dwTick = tHashed.dwTick;
 	tMessage.dwNonce = tHashed.dwNonce;
@@ -425,7 +425,7 @@ BOOL __fastcall BnSendEscape(BYTE *pbData, DWORD dwLength)
 			return FALSE;
 		if (*pb == 0)
 		{
-			StormSMemCopy(pb + 2, pb + 1, 128);
+			SMemCopy(pb + 2, pb + 1, 128);
 			dwLength++;
 			*pb = 255;
 			pb[1] = 1;
@@ -433,7 +433,7 @@ BOOL __fastcall BnSendEscape(BYTE *pbData, DWORD dwLength)
 		}
 		else if (*pb == 255)
 		{
-			StormSMemCopy(pb + 2, pb + 1, 128);
+			SMemCopy(pb + 2, pb + 1, 128);
 			dwLength++;
 			*pb = 255;
 			pb[1] = 255;
@@ -744,11 +744,11 @@ int __fastcall BnSendWriteUserData(const char *pszSubject, DWORD dwCount, const 
 	DWORD i;
 	int nSent;
 
-	dwSize = StormSStrLen(pszSubject) + 1;
+	dwSize = SStrLen(pszSubject) + 1;
 	for (i = 0; i < dwCount; i++)
 	{
-		dwSize += StormSStrLen(ppszKeys[i]) + 1;
-		dwSize += StormSStrLen(ppszValues[i]) + 1;
+		dwSize += SStrLen(ppszKeys[i]) + 1;
+		dwSize += SStrLen(ppszValues[i]) + 1;
 	}
 #line 1188
 	ptMessage = (BNMSG27 *)D2ALLOC2(dwSize + offsetof(BNMSG27, szTexts));
@@ -787,9 +787,9 @@ BOOL __fastcall BnSendReadUserData(const char *pszSubject, DWORD dwCount, DWORD 
 	DWORD i;
 	int nSent;
 
-	dwSize = StormSStrLen(pszSubject) + 1;
+	dwSize = SStrLen(pszSubject) + 1;
 	for (i = 0; i < dwCount; i++)
-		dwSize += StormSStrLen(ppszKeys[i]) + 1;
+		dwSize += SStrLen(ppszKeys[i]) + 1;
 #line 1251
 	ptMessage = (BNMSG26 *)D2ALLOC2(dwSize + offsetof(BNMSG26, szTexts));
 	ptMessage->dwOne = 1;
@@ -830,7 +830,7 @@ BOOL __fastcall BattleReadUserData(DWORD dwCount, DWORD dwId, char **ppszValues,
 		}
 		else
 			ppszValues[i][0] = 0;
-		pszText += StormSStrLen(pszText) + 1;
+		pszText += SStrLen(pszText) + 1;
 	}
 	return TRUE;
 }

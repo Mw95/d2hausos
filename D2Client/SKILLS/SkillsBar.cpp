@@ -85,9 +85,7 @@ static const SKILLCLASS sgatBarbarianSkills[NUM_BARBARIAN_SKILLS] =
 	{ 2493, -1, NULL, 65535, SkillsBarOnBattleCommandUse },
 };
 
-#line 139
 
-#line 89
 static BOOL __fastcall SkillsBarOnBashStart(UNIT *ptUnit, int nLevel)
 {
 	int nDelay;
@@ -97,9 +95,7 @@ static BOOL __fastcall SkillsBarOnBashStart(UNIT *ptUnit, int nLevel)
 	return TRUE;
 }
 
-#line 148
 
-#line 98
 static void __fastcall SkillsBarOnHowlUse(UNIT *ptUnit, int nLevel)
 {
 	DWORD dwValue;
@@ -150,7 +146,6 @@ static BOOL __fastcall SkillsBarOnStunStart(UNIT *ptUnit, int nLevel)
 	return TRUE;
 }
 
-#line 148
 static BOOL __fastcall SkillsBarOnConcentrateStart(UNIT *ptUnit, int nLevel)
 {
 	int nDelay;
@@ -160,7 +155,6 @@ static BOOL __fastcall SkillsBarOnConcentrateStart(UNIT *ptUnit, int nLevel)
 	return TRUE;
 }
 
-#line 157
 static BOOL __fastcall SkillsBarOnFrenzyStart(UNIT *ptUnit, int nLevel)
 {
 	SoundInstCreateOrReuse(UnitSndGetHitClassSound(ptUnit, D2CommonUnitGetStateByte(ptUnit)), ptUnit, 0, 0, 0);
@@ -271,9 +265,7 @@ static void __fastcall SkillsBarOnDoubleThrowUse(UNIT *ptUnit, int nLevel)
 	dwMissile = D2CommonITEMSGetTypeMissileType(hItem);
 	if (dwMissile == 65535)
 		return;
-#line 271
 	if (D2CommonITEMSGetType(hItem) == 38)
-#line 266
 	{
 		SkillsGetAimPosition(ptUnit, &dwX, &dwY);
 		MissileSpawnWithParticles(ptUnit, dwMissile, dwX, dwY, (DWORD)nLevel, 0);
@@ -390,9 +382,7 @@ BOOL __fastcall SkillsBarOnLeapStart(UNIT *ptUnit, int nLevel)
 			return FALSE;
 		if (SkillsBarTestPointInTown(ptUnit, nX, nY))
 			return FALSE;
-#line 520
 		nRange = D2CommonSkillsCalcCurveParamOne(nLevel, D2CommonSkillsGetNodeType(hSkill));
-#line 518
 		nDist = D2CommonUnitUtilGetDistance(ptUnit, nX, nY);
 		if (!nDist)
 			nDist = 1;

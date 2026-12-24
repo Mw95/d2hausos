@@ -116,7 +116,7 @@ static __inline int MemBitLength(unsigned int nValue)
 	return nValue;
 }
 
-extern __inline int MemGetPoolClass(int nSize)
+static __inline int MemGetPoolClass(int nSize)
 {
 	return nSize < 3 ? 1 : MemBitLength(nSize - 1);
 }
@@ -548,7 +548,7 @@ static __inline D2POOLBLOCK *MemPoolTreeFind(D2POOLSYSTEM *ptPoolSystem, BYTE *p
 	return pPoolBlock;
 }
 
-extern __inline void __fastcall MemPoolBlockToHead(D2POOLSYSTEM *ptPoolSystem, D2POOL *pPool, D2POOLBLOCK *pPoolBlock)
+static __inline void __fastcall MemPoolBlockToHead(D2POOLSYSTEM *ptPoolSystem, D2POOL *pPool, D2POOLBLOCK *pPoolBlock)
 {
 	if (pPoolBlock->ptPrev && pPoolBlock->ptPrev->nUsedElements >= pPool->nMemBlocksPerPool)
 	{
@@ -853,7 +853,7 @@ void __cdecl MemPoolSystemDestroy(D2POOLSYSTEM *ptPoolSystem)
 		DeleteCriticalSection(&sgtMemorySystem.tLock);
 	}
 }
-extern int sgnMemPad01; extern int sgnMemPad02; extern int sgnMemPad03; extern int sgnMemPad04; extern int sgnMemPad05; extern int sgnMemPad06; extern int sgnMemPad07; extern int sgnMemPad08; extern int sgnMemPad09; extern int sgnMemPad10; extern int sgnMemPad11; extern int sgnMemPad12; extern int sgnMemPad13; extern int sgnMemPad14; extern int sgnMemPad15; extern int sgnMemPad16; extern int sgnMemPad17;
+
 DWORD __cdecl MemPoolSystemInit(D2POOLSYSTEM **pptPoolSystem, const char *pszName, int nLargestSize, int nMaxPoolBlocks)
 {
 	D2POOLSYSTEM *ptPoolSystem;

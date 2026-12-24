@@ -72,7 +72,7 @@ BOOL __fastcall BnMessQueueSendSecondLogin(const char *pszAccount, const char *p
 
 	BnConnectClearMessage(41);
 	StormSStrCopy(szPassword, pszPassword, sizeof(szPassword));
-	dwLength = StormSStrLen(szPassword);
+	dwLength = SStrLen(szPassword);
 	CharLowerBuffA(szPassword, dwLength);
 	tHashed.dwTick = GetTickCount();
 	tHashed.dwNonce = gdwNonce;
