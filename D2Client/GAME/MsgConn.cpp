@@ -36,7 +36,7 @@ BOOL __stdcall MsgUpdateJoinedGame(DWORD dwCount)
 DWORD __fastcall MsgInitLocalServer(void)
 {
 	sgfLocalServer = TRUE;
-	return D2gameGameServerInit();
+	return GameServerInit();
 }
 
 DWORD __fastcall MsgShutdownLocalServer(void)
@@ -44,7 +44,7 @@ DWORD __fastcall MsgShutdownLocalServer(void)
 	if (!sgfLocalServer)
 		return 0;
 	sgfLocalServer = FALSE;
-	return D2gameGameListFree();
+	return GameListFree();
 }
 
 DWORD __fastcall MsgTestConnectFailed(void)
@@ -58,7 +58,7 @@ BOOL __stdcall MsgUpdateConnect(DWORD dwCount)
 
 	if (!(D2gfxWindowUpdateMinimized()))
 	{
-		dwState = D2NetClientPollConnect();
+		dwState = ClientPollConnect();
 		if (!dwState)
 		{
 			GameLeaveWithReason(6);
@@ -81,23 +81,23 @@ int __fastcall ClientJoinMode(void)
 	sgfServerSessionOpen = FALSE;
 	if (gnGameType == 0)
 	{
-		(void)D2NetServerInit(1, 1);
+		(void)ServerInit(1, 1);
 		D2NetClientInit(1, 0);
 		ClientPump(MsgUpdateConnect);
-		D2NetServerSetBlocking(0);
-		D2gameGameSetDataTable(&sgtGameDataTbl, &sgdwGameList);
+		ServerSetBlocking(0);
+		D2gameGameSetDataTable(&sgtDatTbl, &sgdwGameList);
 		sgfLocalServer = TRUE;
-		D2gameGameServerInit();
+		GameServerInit();
 	}
 	else if (gnGameType == 1)
 	{
-		(void)D2NetServerInit(2, 1);
+		(void)ServerInit(2, 1);
 		D2NetClientInit(2, 0);
 		ClientPump(MsgUpdateConnect);
-		D2NetServerSetBlocking(0);
-		D2gameGameSetDataTable(&sgtGameDataTbl, &sgdwGameList);
+		ServerSetBlocking(0);
+		D2gameGameSetDataTable(&sgtDatTbl, &sgdwGameList);
 		sgfLocalServer = TRUE;
-		D2gameGameServerInit();
+		GameServerInit();
 	}
 	else if (gnGameType == 4)
 	{
@@ -106,14 +106,14 @@ int __fastcall ClientJoinMode(void)
 	}
 	else if (gnGameType == 6)
 	{
-		(void)D2NetServerInit(0, 1);
-		D2NetServerSetMaxConnections(8);
-		D2NetServerSetBlocking(0);
+		(void)ServerInit(0, 1);
+		ServerSetMaxConnections(8);
+		ServerSetBlocking(0);
 		D2NetClientInit(0, sgszServer);
 		ClientPump(MsgUpdateConnect);
-		D2gameGameSetDataTable(&sgtGameDataTbl, &sgdwGameList);
+		D2gameGameSetDataTable(&sgtDatTbl, &sgdwGameList);
 		sgfLocalServer = TRUE;
-		D2gameGameServerInit();
+		GameServerInit();
 	}
 	else
 	{
@@ -132,7 +132,7 @@ BOOL __stdcall MsgConnLeaveIdle(DWORD dwCount)
 
 	D2gfxWindowUpdateMinimized();
 	if (gnGameType == 0 || gnGameType == 1)
-		D2gameGameProcessMessages();
+		GameProcessMessages();
 	SCmdDispatchSysMsg(abBuffer, D2NetGetCltSysMsg(abBuffer, sizeof(abBuffer)));
 	if (GetTickCount() - sgdwLeaveTick > 10000)
 		return TRUE;
@@ -145,6 +145,6 @@ int __fastcall ClientLeaveMode(void)
 	ClientPump(MsgConnLeaveIdle);
 	D2NetClientClose();
 	if (gnGameType == 0 || gnGameType == 1 || gnGameType == 6)
-		D2NetServerShutdown();
+		ServerShutdown();
 	return ClientAppModePop();
 }

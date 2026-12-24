@@ -35,7 +35,7 @@ BOOL __fastcall D2SoundSmpMusicPlay(const char *pszFile, BOOL fFlag40000);
 
 void __fastcall D2SoundSmpStormInit(void)
 {
-	StormSFileDdaInitialize(D2SoundGetDirectSound());
+	SFileDdaInitialize(D2SoundGetDirectSound());
 	sgptMusicSample = D2SoundSmpCreate(SAMPLE_STEREO);
 }
 
@@ -46,7 +46,7 @@ DWORD __fastcall D2SoundSmpStormShutdown(void)
 		D2SoundSmpFree(sgptMusicSample);
 		sgptMusicSample = NULL;
 	}
-	return StormSFileDdaDestroy();
+	return SFileDdaDestroy();
 }
 
 BOOL __fastcall D2SoundSmpMusicPlay(const char *pszFile, BOOL fFlag40000)

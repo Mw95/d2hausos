@@ -231,7 +231,7 @@ UNIT * __fastcall SkillsSpawnMissileTowardAim(UNIT *ptUnit, DWORD dwMissile, DWO
 	if (!nX || !nY)
 	{
 #line 109
-		D2WARNMSG((const char *)FogDataArraysSprintf(szMessage, "Missile %d fired with zero target", dwMissile));
+		D2WARNMSG((const char *)DataArraysSprintf(szMessage, "Missile %d fired with zero target", dwMissile));
 	}
 	if (!nX && !nY)
 		return NULL;
@@ -272,7 +272,7 @@ UNIT * __fastcall SkillsSpawnMissileAtAim(UNIT *ptUnit, DWORD dwMissile, DWORD d
 	if (!nX || !nY)
 	{
 #line 122
-		D2WARNMSG((const char *)FogDataArraysSprintf(szMessage, "Missile %d fired with zero target", dwMissile));
+		D2WARNMSG((const char *)DataArraysSprintf(szMessage, "Missile %d fired with zero target", dwMissile));
 	}
 	if (!nX && !nY)
 		return NULL;
@@ -295,7 +295,6 @@ BOOL __fastcall SkillsTestWeaponUsable(UNIT *ptUnit)
 		return fWeaponOnly;
 #line 140
 	dwKind = D2CommonITEMSGetType(ptWeapon);
-#line 144
 	if (dwKind == 27 || dwKind == 35)
 	{
 		fWeaponOnly = FALSE;
@@ -382,7 +381,6 @@ static BOOL __fastcall SkillsChartOnAttackStart(UNIT *ptUnit, int nLevel)
 		ptWeapon = (UNIT *)D2CommonUnitGetActiveWeapon(ptUnit);
 #line 253
 		if (ptWeapon && D2CommonITEMSGetType(ptWeapon) == 38)
-#line 229
 			return FALSE;
 	}
 	return TRUE;
@@ -436,7 +434,6 @@ static void __fastcall SkillsChartOnThrowUse(UNIT *ptUnit, int nLevel)
 	dwMissile = D2CommonITEMSGetTypeMissileType(ptWeapon);
 #line 331
 	if (D2CommonITEMSGetType(ptWeapon) == 38)
-#line 281
 	{
 		ptTarget = UnitFindPathTarget(ptUnit);
 		if (ptTarget)
@@ -756,12 +753,10 @@ static void __fastcall SkillsSetAttackOrLeftHandSwing(UNIT *ptUnit, UNITMODEARGS
 	ptLeft = (UNIT *)D2CommonINVENTORYGetLocSlot(hInventory, 4);
 #line 793
 	if (ptLeft && (!D2CommonITEMSTestEffectsActive(ptLeft) || D2CommonITEMSGetType(ptLeft) == 38))
-#line 793
 		ptLeft = NULL;
 	ptRight = (UNIT *)D2CommonINVENTORYGetLocSlot(hInventory, 5);
 #line 800
 	if (ptRight && (!D2CommonITEMSTestEffectsActive(ptRight) || D2CommonITEMSGetType(ptRight) == 38))
-#line 796
 		ptRight = NULL;
 	if (!D2CommonITEMSIsWeapon(ptLeft) || !D2CommonITEMSIsWeapon(ptRight))
 		return;

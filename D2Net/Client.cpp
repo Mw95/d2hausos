@@ -70,7 +70,7 @@ DWORD WINAPI ClientConnectThread(void *pParam)
 	memset(&sgtServerAddr, 0, sizeof(sgtServerAddr));
 	sgtServerAddr.sin_family = AF_INET;
 	sgtServerAddr.sin_port = htons(4000);
-	sgtServerAddr.sin_addr.s_addr = inet_addr(FogSafesockResolve(pParam));
+	sgtServerAddr.sin_addr.s_addr = inet_addr(SafesockResolve((const char *)pParam));
 	if (connect(sghSocket, (SOCKADDR *)&sgtServerAddr, sizeof(sgtServerAddr)) == SOCKET_ERROR)
 		sghSocket = 0;
 	return 1;

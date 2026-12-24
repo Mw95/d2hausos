@@ -32,11 +32,11 @@ void WINAPI GdiSmackNoop(void)
 {
 }
 
-DWORD __fastcall GdiDrawTile(D2GDITILE *ptTile, DWORD dwVertices, int nX, DWORD dwY, DWORD dwTileX, DWORD dwTileY, DWORD dwAlpha, int nBoundaryMode, DWORD dwFilter)
+DWORD __fastcall GdiDrawTile(D2TILE *ptTile, DWORD dwVertices, int nX, DWORD dwY, DWORD dwTileX, DWORD dwTileY, DWORD dwAlpha, int nBoundaryMode, DWORD dwFilter)
 {
 	DWORD dwResult;
 
-	dwResult = D2CMPTileCacheLoadTile(ptTile, 1, 0);
+	dwResult = TileCacheLoadTile(ptTile, 1, 0);
 	if (dwResult)
 	{
 		nX -= 80;
@@ -100,7 +100,7 @@ void __fastcall GdiSmackUpdate(GDISMACKVIDEO *ptVideo)
 		if (ptSmack->dwNewPalette)
 		{
 			for (i = 0; i < 256; i++)
-				sgabSmackColorMap[i] = (BYTE)D2CMPPaletteFindNearest(gatPaletteEntries, 256, ptSmack->abPalette[i * 3], ptSmack->abPalette[i * 3 + 1], ptSmack->abPalette[i * 3 + 2]);
+				sgabSmackColorMap[i] = PaletteFindNearest((const BYTE *)gatPaletteEntries, 256, ptSmack->abPalette[i * 3], ptSmack->abPalette[i * 3 + 1], ptSmack->abPalette[i * 3 + 2]);
 			sgfSmackColorMap = TRUE;
 		}
 		SmackDoFrame((DWORD)ptSmack);

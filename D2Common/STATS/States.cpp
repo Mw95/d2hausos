@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\Stats\\States.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "FogImports.h"
 
@@ -22,7 +23,7 @@ void __stdcall StatsUnitSetActiveStateBit(HUNIT hUnit, int nShift, BOOL fSet)
 	else
 		(&ptStats->dwStates0)[nShift >> 5] &= FoggdwInvBitMasks[nShift & 31];
 
-	D2CommonUnitRoomAddToChangedList(hUnit);
+	UnitRoomAddToChangedList(hUnit);
 }
 
 DWORD __stdcall StatsGetState(HUNIT hUnit, DWORD dwShift)
@@ -64,7 +65,7 @@ void __stdcall StatsUnitSetActiveStateValue(HUNIT hUnit, int nShift, BOOL fSet)
 	else
 	{ pdwActive = &ptStats->dwChangedStates0 + (nShift >> 5); *pdwActive &= FoggdwInvBitMasks[nShift & 31]; }
 
-	D2CommonUnitRoomAddToChangedList(hUnit);
+	UnitRoomAddToChangedList(hUnit);
 }
 
 DWORD __stdcall StatsUnitTestActiveStateBit(HUNIT hUnit, int nShift)
@@ -175,7 +176,7 @@ void __stdcall StatsUnitCommitPendingFlags(HUNIT hUnit, DWORD dwBoss)
 		ptStats->dwStates4 = 0;
 	}
 
-	D2CommonUnitRoomAddToChangedList(hUnit);
+	UnitRoomAddToChangedList(hUnit);
 }
 
 DWORD *__stdcall StatsUnitGetPendingFlags(HUNIT hUnit)

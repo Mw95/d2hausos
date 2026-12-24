@@ -1532,7 +1532,6 @@ void __fastcall UnitSndGetHitSounds(UNIT *ptUnit, DWORD dwHitClass, BOOL fHit, D
 		}
 	}
 }
-#line 4312
 
 DWORD __fastcall UnitSndGetHitClassGroup(UNIT *ptUnit, DWORD dwHitClass)
 {
@@ -1908,7 +1907,7 @@ static __inline UNITSNDOBJECT *UnitSndObject(UNIT *ptUnit, int nMode)
 	return sgaptUnitSndObjects[eUnitClass];
 }
 
-extern void UnitSndPlayObjectSound(UNIT *ptUnit, DWORD dwSound);   __inline void UnitSndPlayObjectSound(UNIT *ptUnit, DWORD dwSound)
+void UnitSndPlayObjectSound(UNIT *ptUnit, DWORD dwSound)
 {
 	DWORD hInst;
 	DWORD hNode;
@@ -1937,7 +1936,7 @@ extern void UnitSndPlayObjectSound(UNIT *ptUnit, DWORD dwSound);   __inline void
 		SoundInstCreateOrReuse(dwSound, ptUnit, 0, 0, 0);
 }
 
-extern BOOL UnitSndModeUnchanged(UNIT *ptUnit, int nMode);   __inline BOOL UnitSndModeUnchanged(UNIT *ptUnit, int nMode)
+BOOL UnitSndModeUnchanged(UNIT *ptUnit, int nMode)
 {
 	if (UnitSndModeTaken(ptUnit) && nMode == (int)ptUnit->field_94)
 		return TRUE;

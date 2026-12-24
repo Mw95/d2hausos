@@ -146,8 +146,7 @@ void __fastcall WpDraw(void)
 		}
 	}
 	D2WinFontSet(1);
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = sghWpBackground;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = 0;

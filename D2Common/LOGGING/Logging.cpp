@@ -2,7 +2,8 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include "../D2Common.h"
-#include "D2Common.imports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 
 static CRITICAL_SECTION sgtLogLock;
@@ -20,7 +21,6 @@ void __fastcall LoggingToggle(DWORD fEnable)
 		if (hOld)
 			return;
 		InitializeCriticalSection(&sgtLogLock);
-#line 236
 		EnterCriticalSection(&sgtLogLock);
 		sghLogFile = fopen("d2log.txt", "wt");
 		LeaveCriticalSection(&sgtLogLock);
@@ -34,7 +34,6 @@ void __fastcall LoggingToggle(DWORD fEnable)
 	}
 	if (!hOld)
 		return;
-#line 266
 	EnterCriticalSection(&sgtLogLock);
 	fclose(sghLogFile);
 	LeaveCriticalSection(&sgtLogLock);
@@ -94,7 +93,6 @@ void __cdecl LoggingWrite(int nArg1, int nArg2, int nArg3, DWORD dwFlags, const 
 
 	if (!sghLogFile)
 		return;
-#line 162
 	EnterCriticalSection(&sgtLogLock);
 	pszFmt = pszFormat;
 	pFile = sghLogFile;
@@ -123,7 +121,6 @@ void __cdecl LoggingWriteGameRecord(int nGame, int nFrame, int nClient, int nTyp
 
 	if (!sghLogFile || !sgfLogEnabled)
 		return;
-#line 188
 	EnterCriticalSection(&sgtLogLock);
 	sprintf(szBuf, "Game:%02d\tFrame:%d\tClient:%02d\t", nGame, nFrame, nClient);
 	if (nType == 1)
@@ -147,7 +144,6 @@ DWORD __fastcall LoggingOpenNamed(const char *pszFileName)
 	if (sghLogFile)
 		return 1;
 	InitializeCriticalSection(&sgtLogLock);
-#line 236
 	EnterCriticalSection(&sgtLogLock);
 	sghLogFile = fopen(pszFileName, "wt");
 	LeaveCriticalSection(&sgtLogLock);
@@ -164,7 +160,6 @@ DWORD __fastcall LoggingCloseNamed(void)
 {
 	if (!sghLogFile)
 		return 1;
-#line 266
 	EnterCriticalSection(&sgtLogLock);
 	fclose(sghLogFile);
 	LeaveCriticalSection(&sgtLogLock);

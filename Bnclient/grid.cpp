@@ -171,7 +171,7 @@ void __fastcall GridEncrypt(BYTE *pbSrcDst, DWORD dwSrcBytes, DWORD dwDstBytes, 
 	D2ASSERT(dwDstBytes == calcDstBytes);
 	if (!nValid)
 	{
-		StormSErrSetLastError(ERROR_INVALID_PARAMETER);
+		SErrSetLastError(ERROR_INVALID_PARAMETER);
 		return;
 	}
 	GridInitKeys(TRUE, pszPassword);
@@ -231,13 +231,13 @@ static char *__fastcall GridLoadText(const char *pszFile, DWORD *pdwBytes)
 	BYTE *pbFile;
 
 	*pdwBytes = 1024;
-	StormSFileLoadFile(pszFile, &pbFile, pdwBytes, 1, 0);
+	SFileLoadFile(pszFile, (void **)&pbFile, pdwBytes, 1, 0);
 	if (pbFile && *pdwBytes)
 	{
 		if (GridDecryptText((char *)pbFile, *pdwBytes))
 			return (char *)pbFile;
 		if (pbFile)
-			StormSFileUnloadFile(pbFile);
+			SFileUnloadFile(pbFile);
 	}
 	return NULL;
 }
@@ -289,12 +289,12 @@ void __fastcall GridFreeCDKey(void)
 {
 	if (sgpCDKey)
 	{
-		StormSFileUnloadFile(sgpCDKey);
+		SFileUnloadFile(sgpCDKey);
 		sgpCDKey = NULL;
 	}
 	if (sgpOwner)
 	{
-		StormSFileUnloadFile(sgpOwner);
+		SFileUnloadFile(sgpOwner);
 		sgpOwner = NULL;
 	}
 }

@@ -33,7 +33,7 @@ void __stdcall BNGatewayAccess::Load()
 		BnclientLogPrintf("Obsolete gateway list (%d) - autodeleting", regionListVersion);
 		fChosen = FALSE;
 		Unload();
-		StormSRegDeleteValue("Configuration", "Battle.net gateways", 2);
+		SRegDeleteValue("Configuration", "Battle.net gateways", 2);
 	}
 	if (!regionList)
 		WriteDefaultGatewayList();
@@ -121,7 +121,7 @@ void __stdcall BNGatewayAccess::Unload()
 		pszValue = fOverride ? "Override Battle.net gateways" : "Battle.net gateways";
 #line 171
 		D2ASSERT(regionList[regionListSize-1] == 0 && regionList[regionListSize-2] == 0);
-		StormSRegSaveData("Configuration", pszValue, 130, regionList, regionListSize);
+		SRegSaveData("Configuration", pszValue, 130, regionList, regionListSize);
 	}
 	if (regionList)
 	{
@@ -197,7 +197,7 @@ char * __stdcall BNGatewayAccess::Realm(int nGateway)
 	p = realmsList;
 	while (*p)
 	{
-		if (!StormSStrCmpI(p, pszDns, 2147483647))
+		if (!SStrCmpI(p, pszDns, 2147483647))
 			return p + StormSStrLen(p) + 1;
 		p += StormSStrLen(p) + 1;
 		if (*p)
@@ -264,7 +264,7 @@ void BNGatewayAccess::GetBattlenetRealmsList()
 	BOOL loaded;
 
 	dwSize = 0;
-	loaded = StormSFileLoadFile("Data\\Global\\Realms.bin", &realmsList, &dwSize, 0, NULL);
+	loaded = SFileLoadFile("Data\\Global\\Realms.bin", (void **)&realmsList, &dwSize, 0, NULL);
 #line 378
 	D2ASSERT(loaded);
 }
@@ -277,7 +277,7 @@ void BNGatewayAccess::WriteDefaultGatewayList()
 
 	BnclientLogPrintf("Writing default gateway list");
 	dwSize = 0;
-	loaded = StormSFileLoadFile("DATA\\GLOBAL\\gateways.txt", &pszIni, &dwSize, 0, NULL);
+	loaded = SFileLoadFile("DATA\\GLOBAL\\gateways.txt", (void **)&pszIni, &dwSize, 0, NULL);
 #line 440
 	D2ASSERT(loaded);
 	if (pszIni)

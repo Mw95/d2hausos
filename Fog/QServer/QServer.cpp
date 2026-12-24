@@ -23,7 +23,7 @@ static BOOL sgfReadInThread; static DWORD sgadwQServerUnused[2];
 static __inline void QServerRemoveClient(QSERVER *ptServer, int nClientId);
 static __inline void QServerFreeClient(QSCLIENT *ptClient);
 static __inline void QServerFreeBlocks(QSERVER *ptServer);
-static __inline void QServerAddAddress(QSERVER *ptServer, DWORD *pdwAddress);
+void QServerAddAddress(QSERVER *ptServer, DWORD *pdwAddress);
 static BOOL __fastcall QServerReleaseAddress(QSERVER *ptServer, DWORD *pdwAddress);
 static __inline void QServerExpireRates(QSERVER *ptServer, DWORD dwNow);
 static __inline void QServerFreeRates(QSERVER *ptServer);
@@ -457,10 +457,10 @@ static __inline void QServerRemoveClient(QSERVER *ptServer, int nClientId)
 	LeaveCriticalSection(&ptServer->tClientLock);
 #line 893
 	D2ASSERT(nClientId == ptList->clientID);
+	QServerTrace("QSRV", "[sRemoveClient]  Remove client %d %s refcount=%d life=%d", nClientId, inet_ntoa(*(struct in_addr *)&ptList->dwAddress), ptList->lRefCount, AsyncDataGetTime() - ptList->dwCreateTime);
 	pdwAddress = &ptList->dwAddress;
-	QServerTrace("QSRV", "[sRemoveClient]  Remove client %d %s refcount=%d life=%d", nClientId, inet_ntoa(*(struct in_addr *)pdwAddress), ptList->lRefCount, AsyncDataGetTime() - ptList->dwCreateTime);
 	EnterCriticalSection(&ptServer->tAddressClientLock);
-	dwBucket = *pdwAddress & ptServer->dwClientHashMask;
+	dwBucket = ptServer->dwClientHashMask & ptList->dwAddress;
 	pptHead = &ptServer->pptAddressClients[dwBucket];
 	ptHead = ptServer->pptAddressClients[dwBucket];
 	ptPrev = NULL;
@@ -1060,11 +1060,13 @@ SOCKET __stdcall QServerGetSocket(QSERVER *ptServer, int nClientId)
 	return 0;
 }
 
-void __stdcall QSHackList(QSERVER *ptServer, int nClientId, const char *pszFile, int nLine)
+void __stdcall QSHackList(HANDLE hServer, int nClientId, const char *pszFile, int nLine)
 {
 	QSCLIENT *ptClient;
 	struct in_addr tAddress;
+	QSERVER *ptServer;
 
+	ptServer = (QSERVER *)hServer;
 	if (!ptServer->fBlockAddresses)
 		return;
 	ptClient = QServerFindClient(ptServer, nClientId);
@@ -1079,11 +1081,13 @@ void __stdcall QSHackList(QSERVER *ptServer, int nClientId, const char *pszFile,
 	QServerBlockAddress(ptServer, tAddress, pszFile, nLine);
 }
 
-void __stdcall QSHackListIP(QSERVER *ptServer, struct in_addr tAddress, const char *pszFile, int nLine)
+void __stdcall QSHackListIP(HANDLE hServer, struct in_addr tAddress, const char *pszFile, int nLine)
 {
 	QSCLIENT *ptClient;
 	DWORD dwBucket;
+	QSERVER *ptServer;
 
+	ptServer = (QSERVER *)hServer;
 	if (!ptServer->fBlockAddresses)
 		return;
 	dwBucket = ptServer->dwClientHashMask & tAddress.s_addr;
@@ -1117,8 +1121,11 @@ void __stdcall QSHackListSize(QSERVER *ptServer, const char *pszFile, int nLine)
 	QServerTrace("HACK", "[HACKLIST]  Size:%s  QSHackListSize() from FILE:%s  LINE:%d", ptServer->nNumBlocks, pszFile, nLine);
 }
 
-void __stdcall QServerClose(QSERVER *ptServer, int nClientId, const char *pszFile, int nLine)
+void __stdcall QServerClose(HANDLE hServer, int nClientId, const char *pszFile, int nLine)
 {
+	QSERVER *ptServer;
+
+	ptServer = (QSERVER *)hServer;
 	QServerCloseClient(ptServer, nClientId, pszFile, nLine);
 }
 
@@ -1126,15 +1133,17 @@ void __stdcall QSDisconnectIP(QSERVER *ptServer, struct in_addr tAddress, const 
 {
 	QSCLIENT *ptClient;
 	DWORD dwBucket;
+	CRITICAL_SECTION *ptLock;
 
+	ptLock = &ptServer->tAddressClientLock;
 	dwBucket = ptServer->dwClientHashMask & tAddress.s_addr;
-	EnterCriticalSection(&ptServer->tAddressClientLock);
+	EnterCriticalSection(ptLock);
 	for (ptClient = ptServer->pptAddressClients[dwBucket]; ptClient; ptClient = ptClient->ptNextAddress)
 	{
 		if (ptClient->dwAddress == tAddress.s_addr)
 			break;
 	}
-	LeaveCriticalSection(&ptServer->tAddressClientLock);
+	LeaveCriticalSection(ptLock);
 	if (ptClient)
 		QServerCloseClient(ptServer, ptClient->clientID, pszFile, nLine);
 	else
@@ -1232,7 +1241,7 @@ static __inline void QServerFreeBlocks(QSERVER *ptServer)
 	LeaveCriticalSection(&ptServer->tBlockLock);
 }
 
-static __inline void QServerAddAddress(QSERVER *ptServer, DWORD *pdwAddress)
+void QServerAddAddress(QSERVER *ptServer, DWORD *pdwAddress)
 {
 	QSADDRESS *ptAddress;
 	DWORD dwBucket;

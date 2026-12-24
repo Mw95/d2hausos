@@ -24,7 +24,7 @@ extern BOOL gfTimeCriticalSections;
 extern DWORD gcsCriticalSectionTimer;
 extern DWORD gqwCriticalSectionTimer;
 #define FOG_ENTER_CRITICAL_SECTION(ptLock) EnterCriticalSection(ptLock)
-void __stdcall QServerClose(struct QSERVER *ptServer, SOCKET hSocket, const char *pszFile, int nLine);
+void __stdcall QServerClose(HANDLE hServer, SOCKET hSocket, const char *pszFile, int nLine);
 
 #define FogErrorManagerHalt(pszMessage, pszFile, nLine) \
 	ErrorManagerHalt((const char *)(pszMessage), (const char *)(pszFile), (int)(nLine))

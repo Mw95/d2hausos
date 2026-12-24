@@ -3054,17 +3054,21 @@ static void __fastcall SNetReceiveAll(void)
 				fRecent = FALSE;
 				ConnFree(ptOther);
 			}
-			if (ptHeader->wBytes == sizeof(MSGHEADER) + sizeof(DWORD) && *(DWORD *)(ptHeader + 1) == 1 && !fRecent && (ptOther = ConnFindAddr(pbAddr)) != NULL)
+			if (ptHeader->wBytes == sizeof(MSGHEADER) + sizeof(DWORD) && *(DWORD *)(ptHeader + 1) == 1 && !fRecent)
 			{
-				ptOther->dwJoinPending = 1;
-				ptOther->awReceiveSeqs[0] = 1;
-				ptOther->awAckSeqs[0] = 1;
-				ptOther->awSendSeqs[0] = 1;
+				ptOther = ConnFindAddr(pbAddr);
+				if (ptOther)
 				{
-					DWORD dwFirst = 1;
+					ptOther->dwJoinPending = 1;
+					ptOther->awReceiveSeqs[0] = 1;
+					ptOther->awAckSeqs[0] = 1;
+					ptOther->awSendSeqs[0] = 1;
+					{
+						DWORD dwFirst = 1;
 
-					ptOther->dwContactTick = dwNow;
-					SNetMsgSend(ptOther, 0, 2, &dwFirst, sizeof(dwFirst));
+						ptOther->dwContactTick = dwNow;
+						SNetMsgSend(ptOther, 0, 2, &dwFirst, sizeof(dwFirst));
+					}
 				}
 			}
 			{ sgptSNetSpi->spiFree(pbAddr, ptBuffer, dwBytes); continue; }
