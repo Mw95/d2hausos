@@ -3,6 +3,56 @@
 
 #include <windows.h>
 
+struct BIGDATA;
+struct BIGBYTES;
+
+void __stdcall SBigAdd(BIGDATA *, BIGDATA *, BIGDATA *);
+void __stdcall SBigAnd(BIGDATA *, BIGDATA *, BIGDATA *);
+int __stdcall SBigCompare(BIGDATA *, BIGDATA *);
+void __stdcall SBigCopy(BIGDATA *, BIGDATA *);
+void __stdcall SBigDec(BIGDATA *, BIGDATA *);
+void __stdcall SBigDel(BIGDATA *);
+void __stdcall SBigDiv(BIGDATA *, BIGDATA *, BIGDATA *);
+void __stdcall SBigFindPrime(BIGDATA *, DWORD, BIGDATA *, BIGDATA *);
+void __stdcall SBigFromBinary(BIGDATA *, const BYTE *, DWORD);
+void __stdcall SBigFromStr(BIGDATA *, const char *);
+void __stdcall SBigFromStuffed(BIGDATA *, const BYTE *, DWORD, DWORD *);
+void __stdcall SBigFromUnsigned(BIGDATA *, DWORD);
+void __stdcall SBigGcd(BIGDATA *, BIGDATA *, BIGDATA *);
+void __stdcall SBigInc(BIGDATA *, BIGDATA *);
+void __stdcall SBigInvMod(BIGDATA *, BIGDATA *, BIGDATA *);
+BOOL __stdcall SBigIsEven(BIGDATA *);
+BOOL __stdcall SBigIsOdd(BIGDATA *);
+BOOL __stdcall SBigIsOne(BIGDATA *);
+BOOL __stdcall SBigIsPrime(BIGDATA *);
+BOOL __stdcall SBigIsZero(BIGDATA *);
+void __stdcall SBigMod(BIGDATA *, BIGDATA *, BIGDATA *);
+void __stdcall SBigMul(BIGDATA *, BIGDATA *, BIGDATA *);
+void __stdcall SBigMulMod(BIGDATA *, BIGDATA *, BIGDATA *, BIGDATA *);
+void __stdcall SBigNew(BIGDATA **);
+void __stdcall SBigNot(BIGDATA *, BIGDATA *);
+void __stdcall SBigOr(BIGDATA *, BIGDATA *, BIGDATA *);
+void __stdcall SBigPow(BIGDATA *, BIGDATA *, DWORD);
+void __stdcall SBigPowMod(BIGDATA *, BIGDATA *, BIGDATA *, BIGDATA *);
+void __stdcall SBigRand(BIGDATA *, BIGDATA *, BIGDATA *);
+void __stdcall SBigSetPowerOfTwo(BIGDATA *, DWORD);
+void __stdcall SBigSetOne(BIGDATA *);
+void __stdcall SBigSetZero(BIGDATA *);
+void __stdcall SBigShl(BIGDATA *, BIGDATA *, DWORD);
+void __stdcall SBigShr(BIGDATA *, BIGDATA *, DWORD);
+void __stdcall SBigSquare(BIGDATA *, BIGDATA *);
+void __stdcall SBigSubtract(BIGDATA *, BIGDATA *, BIGDATA *);
+void __stdcall SBigToBinaryArray(BIGDATA *, BIGBYTES *, BOOL);
+void __stdcall SBigToBinaryBuffer(BIGDATA *, BYTE *, DWORD, DWORD *);
+void __stdcall SBigToBinaryPtr(BIGDATA *, BYTE **, DWORD *);
+DWORD __stdcall SBigToStrBuffer(BIGDATA *, char *, DWORD);
+void __stdcall SBigToStrPtr(BIGDATA *, char **);
+void __stdcall SBigToStuffedArray(BIGDATA *, BIGBYTES *, BOOL);
+void __stdcall SBigToStuffedBuffer(BIGDATA *, BYTE *, DWORD, DWORD *);
+void __stdcall SBigToStuffedPtr(BIGDATA *, BYTE **, DWORD *);
+void __stdcall SBigToUnsigned(BIGDATA *, DWORD *);
+void __stdcall SBigXor(BIGDATA *, BIGDATA *, BIGDATA *);
+
 extern "C"
 {
 	DWORD __stdcall StormOrdinal101(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
@@ -295,53 +345,7 @@ extern "C"
 	DWORD __stdcall StormOrdinal576(DWORD);
 	DWORD __stdcall StormOrdinal577(DWORD);
 	DWORD __cdecl StormOrdinal578(...);
-	void __stdcall StormOrdinal601(DWORD, DWORD, DWORD);
-	void __stdcall StormOrdinal602(DWORD, DWORD, DWORD);
-	DWORD __stdcall StormOrdinal603(DWORD, DWORD);
-	void __stdcall StormOrdinal604(DWORD, DWORD);
-	void __stdcall StormOrdinal605(DWORD, DWORD);
-	void __stdcall StormOrdinal606(DWORD);
-	void __stdcall StormOrdinal607(DWORD, DWORD, DWORD);
-	void __stdcall StormOrdinal608(DWORD, DWORD, DWORD, DWORD);
-	void __stdcall StormOrdinal609(DWORD, DWORD, DWORD);
-	void __stdcall StormOrdinal610(DWORD, DWORD);
-	void __stdcall StormOrdinal611(DWORD, DWORD, DWORD, DWORD);
-	void __stdcall StormOrdinal612(DWORD, DWORD);
-	void __stdcall StormOrdinal613(DWORD, DWORD, DWORD);
-	void __stdcall StormOrdinal614(DWORD, DWORD);
-	void __stdcall StormOrdinal615(DWORD, DWORD, DWORD);
-	DWORD __stdcall StormOrdinal616(DWORD);
-	DWORD __stdcall StormOrdinal617(DWORD);
-	DWORD __stdcall StormOrdinal618(DWORD);
-	DWORD __stdcall StormOrdinal619(DWORD);
-	DWORD __stdcall StormOrdinal620(DWORD);
-	void __stdcall StormOrdinal621(DWORD, DWORD, DWORD);
-	void __stdcall StormOrdinal622(DWORD, DWORD, DWORD);
-	void __stdcall StormOrdinal623(DWORD, DWORD, DWORD, DWORD);
-	void __stdcall StormOrdinal624(DWORD);
-	void __stdcall StormOrdinal625(DWORD, DWORD);
-	void __stdcall StormOrdinal626(DWORD, DWORD, DWORD);
-	void __stdcall StormOrdinal627(DWORD, DWORD, DWORD);
-	void __stdcall StormOrdinal628(DWORD, DWORD, DWORD, DWORD);
-	void __stdcall StormOrdinal629(DWORD, DWORD, DWORD);
-	void __stdcall StormOrdinal630(DWORD, DWORD);
-	void __stdcall StormOrdinal631(DWORD);
-	void __stdcall StormOrdinal632(DWORD);
-	void __stdcall StormOrdinal633(DWORD, DWORD, DWORD);
-	void __stdcall StormOrdinal634(DWORD, DWORD, DWORD);
-	void __stdcall StormOrdinal635(DWORD, DWORD);
-	void __stdcall StormOrdinal636(DWORD, DWORD, DWORD);
-	void __stdcall StormOrdinal637(DWORD, DWORD, DWORD);
-	void __stdcall StormOrdinal638(DWORD, DWORD, DWORD, DWORD);
-	void __stdcall StormOrdinal639(DWORD, DWORD, DWORD);
 	void __stdcall StormOrdinal640(DWORD, DWORD, DWORD);
-	DWORD __stdcall StormOrdinal641(DWORD, DWORD, DWORD);
-	void __stdcall StormOrdinal642(DWORD, DWORD);
-	void __stdcall StormOrdinal643(DWORD, DWORD, DWORD);
-	void __stdcall StormOrdinal644(DWORD, DWORD, DWORD, DWORD);
-	void __stdcall StormOrdinal645(DWORD, DWORD, DWORD);
-	void __stdcall StormOrdinal646(DWORD, DWORD);
-	void __stdcall StormOrdinal647(DWORD, DWORD, DWORD);
 }
 
 #endif

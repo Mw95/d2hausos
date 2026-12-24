@@ -306,12 +306,86 @@ BYTE __fastcall ChatTestAnsi(const Unicode *pwszText)
 	return TRUE;
 }
 
+static void ChatSendLine(char *pszLine, const Unicode *pwszLine)
+{
+	CMSG_NAMED tMsg;
+	char *pszText;
+	CLIENTCOMINT *ptComInt;
+	int i;
+
+	memset(tMsg.abText, 0, sizeof(tMsg.abText));
+	tMsg.field_02 = (BYTE)sgnChatLanguage;
+	pszText = pszLine;
+	if (stricmp(pszText, "fps") == 0)
+	{
+		ClientStatsToggleBrief();
+		UIChangeState(5, 1, 0);
+		return;
+	}
+	if (stricmp(pszText, "scrollhack2") == 0)
+	{
+		ScrollSetSplit(0);
+		UIChangeState(5, 1, 0);
+		return;
+	}
+	if (stricmp(pszText, "scrollhack1") == 0)
+	{
+		ScrollSetSplit(1);
+		UIChangeState(5, 1, 0);
+		return;
+	}
+	if (stricmp(pszText, "dumpui") == 0)
+	{
+		FogErrorManagerLog("%d is ScrollGetWindow()\n", ScrollGetSplit());
+		for (i = 0; i < 35; i++)
+		{
+			if (UIGetState((DWORD)i))
+				FogErrorManagerLog("%d is active\n", i);
+			else
+				FogErrorManagerLog("%d is not active\n", i);
+		}
+		UIChangeState(5, 1, 0);
+		return;
+	}
+	if (stricmp(pszText, "soundchaosdebug") == 0)
+	{
+		SoundInstToggleSpeech();
+		UIChangeState(5, 1, 0);
+		return;
+	}
+	tMsg.bKind = 1;
+	tMsg.bCmd = 21;
+	tMsg.field_02 = (BYTE)sgnChatLanguage;
+	if ((!sgbChatIme || ChatTestAnsi(pwszLine)) && ChatFindPrefix(&pszText, &tMsg.bKind, tMsg.szName) && tMsg.bKind == 0)
+		tMsg.bCmd = 20;
+	else if (tMsg.bKind == 3 && (!sgbChatIme || ChatTestAnsi(pwszLine)))
+	{
+		if (!ChatRunWhisperCommand(pszText, "/msg", 1) && !ChatRunWhisperCommand(pszText, "/m", 1) && !ChatRunWhisperCommand(pszText, "/whisper", 1) && !ChatRunWhisperCommand(pszText, "/w", 1) && !ChatRunCommand(pszText, "/help") && !ChatRunCommand(pszText, "/?"))
+		{
+			ptComInt = (CLIENTCOMINT *)ClientGetComInt();
+			if (ptComInt)
+				ptComInt->field_10(pszText);
+		}
+		UIChangeState(5, 1, 0);
+		return;
+	}
+	if (Unicode::strlen(pwszLine) > 0)
+	{
+		memcpy(tMsg.abText, pszText, 255);
+		tMsg.abText[255] = 0;
+		if (tMsg.bKind == 2)
+			MsgSendChat(&tMsg);
+		else
+			MsgSendChat(&tMsg);
+	}
+	UIChangeState(5, 1, 0);
+}
+
 void __stdcall ChatOnChar(_PARAMS *ptMsg)
 {
 	TEXTLINE *ptLines;
 	TEXTLINE *ptLine;
 	TEXTLINE *ptNext;
-	CLIENTCOMINT *ptComInt;
 	int nWidth;
 	int nNewest;
 	int nLength;
@@ -348,8 +422,6 @@ void __stdcall ChatOnChar(_PARAMS *ptMsg)
 		break;
 	case VK_RETURN:
 	{
-		CMSG_NAMED tMsg;
-		char *pszText;
 		char *pszLine;
 
 		i = 0;
@@ -383,73 +455,7 @@ void __stdcall ChatOnChar(_PARAMS *ptMsg)
 		pszLine = &sgszChatLine[i];
 		sgnChatPos = nNewest;
 		memcpy(sgaszChatHistory[nNewest], pszLine, sizeof(sgaszChatHistory[nNewest]));
-		memset(tMsg.abText, 0, sizeof(tMsg.abText));
-		tMsg.field_02 = (BYTE)sgnChatLanguage;
-		pszText = pszLine;
-		if (stricmp(pszText, "fps") == 0)
-			ClientStatsToggleBrief();
-		else
-		{
-			if (stricmp(pszText, "scrollhack2") == 0)
-			{
-				ScrollSetSplit(0);
-				UIChangeState(5, 1, 0);
-				break;
-			}
-			if (stricmp(pszText, "scrollhack1") == 0)
-			{
-				ScrollSetSplit(1);
-				UIChangeState(5, 1, 0);
-				break;
-			}
-			if (stricmp(pszText, "dumpui") == 0)
-			{
-				FogErrorManagerLog("%d is ScrollGetWindow()\n", ScrollGetSplit());
-				for (i = 0; i < 35; i++)
-				{
-					if (UIGetState((DWORD)i))
-						FogErrorManagerLog("%d is active\n", i);
-					else
-						FogErrorManagerLog("%d is not active\n", i);
-				}
-				UIChangeState(5, 1, 0);
-				break;
-			}
-			if (stricmp(pszText, "soundchaosdebug") == 0)
-			{
-				SoundInstToggleSpeech();
-				UIChangeState(5, 1, 0);
-				break;
-			}
-			tMsg.bKind = 1;
-			tMsg.bCmd = 21;
-			tMsg.field_02 = (BYTE)sgnChatLanguage;
-			if ((!sgbChatIme || ChatTestAnsi(wszLine)) && ChatFindPrefix(&pszText, &tMsg.bKind, tMsg.szName) && tMsg.bKind == 0)
-				tMsg.bCmd = 20;
-			else if (tMsg.bKind == 3 && (!sgbChatIme || ChatTestAnsi(wszLine)))
-			{
-				if (!ChatRunWhisperCommand(pszText, "/msg", 1) && !ChatRunWhisperCommand(pszText, "/m", 1) && !ChatRunWhisperCommand(pszText, "/whisper", 1) && !ChatRunWhisperCommand(pszText, "/w", 1) && !ChatRunCommand(pszText, "/help") && !ChatRunCommand(pszText, "/?"))
-				{
-					ptComInt = (CLIENTCOMINT *)ClientGetComInt();
-					if (ptComInt)
-						ptComInt->field_10(pszText);
-				}
-				UIChangeState(5, 1, 0);
-				break;
-			}
-			if (Unicode::strlen(wszLine) > 0)
-			{
-				memcpy(tMsg.abText, pszText, 255);
-				tMsg.abText[255] = 0;
-				if (tMsg.bKind == 2)
-					MsgSendChat(&tMsg);
-				else
-					MsgSendChat(&tMsg);
-			}
-			UIChangeState(5, 1, 0);
-			break;
-		}
-		UIChangeState(5, 1, 0);
+		ChatSendLine(pszLine, wszLine);
 		break;
 	}
 	case VK_ESCAPE:
@@ -613,8 +619,7 @@ BOOL __fastcall ChatReceiveBattleNetEvent(void)
 			Unicode::win2Unicode(wszText, pszText, 340);
 			wszName[339] = 0;
 			wszText[339] = 0;
-			nLength = Unicode::strlen(wszText);
-			nLength += Unicode::strlen(wszName);
+			nLength = Unicode::strlen(wszText) + Unicode::strlen(wszName);
 			if (nLength >= 340)
 			{
 				nName = Unicode::strlen(wszName);
@@ -625,12 +630,7 @@ BOOL __fastcall ChatReceiveBattleNetEvent(void)
 			}
 			Unicode::strcat(wszName, wszText);
 			wszName[339] = 0;
-			if ((BYTE)nLength > 5)
-				UITextAddGlobalMessage((const WCHAR *)wszName, 3);
-			else if ((BYTE)nLength > 9)
-				UITextAddGlobalMessage((const WCHAR *)wszName, 3);
-			else
-				UITextAddGlobalMessage((const WCHAR *)wszName, 3);
+			UITextAddGlobalMessage((const WCHAR *)wszName, 3);
 			return TRUE;
 		}
 	}
@@ -771,7 +771,3 @@ void __fastcall ChatWin2Unicode(Unicode *pwszDest, const char *pszSrc, int nLang
 		Unicode::win2Unicode(pwszDest, pszSrc, 256);
 }
 
-static void __fastcall sDeadReferences(void)
-{
-	ChatFindPrefix(0, 0, 0);
-}

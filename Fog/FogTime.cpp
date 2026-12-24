@@ -19,7 +19,6 @@ void __fastcall AsyncDataTimeShutdown(void)
 {
 #line 33
 	FOG_ENTER_CRITICAL_SECTION(&sgtTimeLock);
-#line 21
 	DeleteCriticalSection(&sgtTimeLock);
 }
 
@@ -41,7 +40,6 @@ DWORD __cdecl AsyncDataGetTime(void)
 		return sgdwTime;
 #line 48
 	FOG_ENTER_CRITICAL_SECTION(&sgtTimeLock);
-#line 41
 	dwTick = GetTickCount();
 	if (dwTick - sgdwTimeTick >= 500)
 	{

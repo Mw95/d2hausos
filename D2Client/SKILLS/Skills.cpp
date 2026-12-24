@@ -231,7 +231,7 @@ UNIT * __fastcall SkillsSpawnMissileTowardAim(UNIT *ptUnit, DWORD dwMissile, DWO
 	if (!nX || !nY)
 	{
 #line 109
-		D2WARNMSG((const char *)FogDataArraysSprintf(szMessage, "Missile %d fired with zero target", dwMissile));
+		D2WARNMSG((const char *)DataArraysSprintf(szMessage, "Missile %d fired with zero target", dwMissile));
 	}
 	if (!nX && !nY)
 		return NULL;
@@ -272,7 +272,7 @@ UNIT * __fastcall SkillsSpawnMissileAtAim(UNIT *ptUnit, DWORD dwMissile, DWORD d
 	if (!nX || !nY)
 	{
 #line 122
-		D2WARNMSG((const char *)FogDataArraysSprintf(szMessage, "Missile %d fired with zero target", dwMissile));
+		D2WARNMSG((const char *)DataArraysSprintf(szMessage, "Missile %d fired with zero target", dwMissile));
 	}
 	if (!nX && !nY)
 		return NULL;

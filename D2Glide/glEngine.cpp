@@ -4,7 +4,7 @@
 #include "D2GlideImports.h"
 #include "D2Macros.h"
 
-struct GLTILE;
+struct D2TILE;
 
 void __fastcall GlideDrawLine(int nX1, int nY1, int nX2, int nY2, BYTE bColor, BYTE bAlpha);
 void __fastcall GlideFillSpan(int nX1, int nY1, int nX2, int nY2, BYTE bColor, int nMode);

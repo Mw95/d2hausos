@@ -2,7 +2,6 @@
 #include "D2Cmp.h"
 
 #include "D2Macros.h"
-#line 18
 
 #define TILECACHE_BLOCKS 4096
 

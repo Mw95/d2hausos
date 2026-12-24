@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\DRLG\\Drlg.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "Drlg.h"
 #include "FogImports.h"
@@ -181,12 +182,12 @@ void __fastcall DrlgLevelAddUnits(DRLGLEVEL *ptLevel, int nDelta)
 
 	ptLevel->nNumClients += nDelta;
 	ptLevel->nFreeCountdown = 10;
-	pnVis = DrlgRoomGetVis(ptLevel->ptAct, (int)ptLevel->nLevelId);
+	pnVis = DrlgRoomGetVis(ptLevel->ptDrlg, (int)ptLevel->eLevelId);
 	for (i = 0; i < 8; i++)
 	{
 		if (pnVis[i])
 		{
-			ptVisLevel = DrlgGetLevel(ptLevel->ptAct, (DWORD)pnVis[i]);
+			ptVisLevel = DrlgGetLevel(ptLevel->ptDrlg, (DWORD)pnVis[i]);
 			ptVisLevel->nFreeCountdown = 10;
 			ptVisLevel->nNumClients += nDelta;
 		}
@@ -201,20 +202,20 @@ void __fastcall DrlgRoomChangeLevel(ROOM *ptFrom, ROOM *ptTo)
 	int *pnVis;
 	int i;
 
-	ptLevelFrom = ptFrom ? ptFrom->ptLevel : NULL;
-	ptLevelTo = ptTo ? ptTo->ptLevel : NULL;
+	ptLevelFrom = ptFrom ? ptFrom->ptDrlgLevel : NULL;
+	ptLevelTo = ptTo ? ptTo->ptDrlgLevel : NULL;
 	if (ptLevelFrom == ptLevelTo)
 		return;
 	if (ptLevelFrom)
 	{
 		ptLevelFrom->nNumClients--;
 		ptLevelFrom->nFreeCountdown = 10;
-		pnVis = DrlgRoomGetVis(ptLevelFrom->ptAct, (int)ptLevelFrom->nLevelId);
+		pnVis = DrlgRoomGetVis(ptLevelFrom->ptDrlg, (int)ptLevelFrom->eLevelId);
 		for (i = 0; i < 8; i++)
 		{
 			if (pnVis[i])
 			{
-				ptLevel = DrlgGetLevel(ptLevelFrom->ptAct, (DWORD)pnVis[i]);
+				ptLevel = DrlgGetLevel(ptLevelFrom->ptDrlg, (DWORD)pnVis[i]);
 				ptLevel->nFreeCountdown = 10;
 				ptLevel->nNumClients--;
 			}
@@ -224,12 +225,12 @@ void __fastcall DrlgRoomChangeLevel(ROOM *ptFrom, ROOM *ptTo)
 	{
 		ptLevelTo->nNumClients++;
 		ptLevelTo->nFreeCountdown = 10;
-		pnVis = DrlgRoomGetVis(ptLevelTo->ptAct, (int)ptLevelTo->nLevelId);
+		pnVis = DrlgRoomGetVis(ptLevelTo->ptDrlg, (int)ptLevelTo->eLevelId);
 		for (i = 0; i < 8; i++)
 		{
 			if (pnVis[i])
 			{
-				ptLevel = DrlgGetLevel(ptLevelTo->ptAct, (DWORD)pnVis[i]);
+				ptLevel = DrlgGetLevel(ptLevelTo->ptDrlg, (DWORD)pnVis[i]);
 				ptLevel->nFreeCountdown = 10;
 				ptLevel->nNumClients++;
 			}
@@ -248,26 +249,26 @@ static __inline BOOL sLevelReleaseVisRooms(DRLGLEVEL *ptLevel)
 	int i;
 	int j;
 
-	pLevelPool = ptLevel->ptAct->pMemPool;
+	pLevelPool = ptLevel->ptDrlg->pMemPool;
 	for (ptRoom = ptLevel->ptRoomFirst; ptRoom; ptRoom = ptRoom->ptLevelNext)
 	{
 		if (ptRoom->bRing <= 3 || (ptRoom->dwFlags & 1048576))
 			return FALSE;
 	}
-	pnVis = DrlgRoomGetVis(ptLevel->ptAct, (int)ptLevel->nLevelId);
+	pnVis = DrlgRoomGetVis(ptLevel->ptDrlg, (int)ptLevel->eLevelId);
 	for (i = 0; i < 8; i++)
 	{
 		if (!pnVis[i])
 			continue;
-		ptVisLevel = DrlgGetLevel(ptLevel->ptAct, (DWORD)pnVis[i]);
+		ptVisLevel = DrlgGetLevel(ptLevel->ptDrlg, (DWORD)pnVis[i]);
 		ptRoom = ptVisLevel->ptRoomFirst;
 		if (!ptRoom)
 			continue;
-		pnVisVis = DrlgRoomGetVis(ptVisLevel->ptAct, (int)ptVisLevel->nLevelId);
+		pnVisVis = DrlgRoomGetVis(ptVisLevel->ptDrlg, (int)ptVisLevel->eLevelId);
 		dwMask = 0;
 		for (j = 0; j < 8; j++)
 		{
-			if (pnVisVis[j] == (int)ptLevel->nLevelId)
+			if (pnVisVis[j] == (int)ptLevel->eLevelId)
 				dwMask |= 1 << (j + 4);
 		}
 		for (; ptRoom; ptRoom = ptRoom->ptLevelNext)
@@ -280,11 +281,11 @@ static __inline BOOL sLevelReleaseVisRooms(DRLGLEVEL *ptLevel)
 			if (ptRoom->dwFlags & dwMask)
 			{
 				DrlgRoomFreeWarps(pLevelPool, ptRoom);
-				if (ptRoom->pptNear)
+				if (ptRoom->pptVisibleRooms)
 				{
 #line 321
-					D2FREEPOOL(pLevelPool, ptRoom->pptNear);
-					ptRoom->pptNear = NULL;
+					D2FREEPOOL(pLevelPool, ptRoom->pptVisibleRooms);
+					ptRoom->pptVisibleRooms = NULL;
 					ptRoom->nNumNear = 0;
 				}
 			}
@@ -321,13 +322,13 @@ DRLGLEVEL *__fastcall DrlgNewLevel(DRLGACTCTX *ptAct, int nLevelId)
 	ptLevel = (DRLGLEVEL *)D2ALLOCPOOL(ptAct->pMemPool, sizeof(DRLGLEVEL));
 	for (i = 0; i < sizeof(DRLGLEVEL) / sizeof(DWORD); i++)
 		((DWORD *)ptLevel)[i] = 0;
-	ptLevel->ptAct = ptAct;
-	ptLevel->nLevelId = nLevelId;
-	ptLevel->dwLevelType = ((PTLEVELSREC)D2CommonLvlTblsGetLevelDef(nLevelId))->LevelType;
-	ptLevel->dwDrlgType = ((PTLEVELSREC)D2CommonLvlTblsGetLevelDef(nLevelId))->DrlgType;
+	ptLevel->ptDrlg = ptAct;
+	ptLevel->eLevelId = nLevelId;
+	ptLevel->dwLevelType = (LvlTblsGetLevelDef(nLevelId))->LevelType;
+	ptLevel->dwDrlgType = (LvlTblsGetLevelDef(nLevelId))->DrlgType;
 	if (DrlgTestClient(ptAct))
 		ptLevel->dwFlags |= 16;
-	SeedSet(&ptLevel->tSeed, ptLevel->ptAct->dwDungeonSeed + ptLevel->nLevelId);
+	SeedSet(&ptLevel->tSeed, ptLevel->ptDrlg->dwDungeonSeed + ptLevel->eLevelId);
 	switch (ptLevel->dwDrlgType)
 	{
 	case 1:
@@ -351,7 +352,7 @@ PTDRLGLEVEL __stdcall DrlgGetLevel(struct DRLGACTCTX *pDrlgAct, DWORD nLevelId)
 
 	for (ptLevel = pDrlgAct->ptFirstLevel; ptLevel; ptLevel = ptLevel->ptNext)
 	{
-		if (ptLevel->nLevelId == nLevelId)
+		if (ptLevel->eLevelId == nLevelId)
 			return ptLevel;
 	}
 	return DrlgNewLevel(pDrlgAct, (int)nLevelId);
@@ -413,7 +414,7 @@ void __fastcall DrlgRoomNewGameRoom(DRLGACTCTX *ptAct, ROOM *ptRoom)
 
 int *__fastcall DrlgRoomGetLevelWarpX(ROOM *ptRoom)
 {
-	return ptRoom->ptLevel->anWarpRoomX;
+	return ptRoom->ptDrlgLevel->anWarpRoomX;
 }
 
 static __inline void sLevelGenerate(DRLGLEVEL *ptLevel)
@@ -427,7 +428,7 @@ static __inline void sLevelGenerate(DRLGLEVEL *ptLevel)
 	int *pnX;
 	int *pnY;
 
-	SeedSet(&ptLevel->tSeed, ptLevel->ptAct->dwDungeonSeed + ptLevel->nLevelId);
+	SeedSet(&ptLevel->tSeed, ptLevel->ptDrlg->dwDungeonSeed + ptLevel->eLevelId);
 	switch (ptLevel->dwDrlgType)
 	{
 	case 1:
@@ -576,7 +577,7 @@ ROOM *__fastcall DrlgActFindRoom(int nX, int nY, DRLGACTCTX *ptAct, ROOM *ptHint
 			return ptHint;
 		for (i = 0; i < ptHint->nNumNear; i++)
 		{
-			ptNear = ptHint->pptNear[i];
+			ptNear = ptHint->pptVisibleRooms[i];
 			if (ptHint != ptNear && DrlgRectContains(&ptNear->tCoords, nX, nY))
 				return ptNear;
 		}
@@ -610,13 +611,13 @@ DWORD __stdcall DrlgGetLevelType(DWORD nLevelId)
 {
 	PTLEVELSREC ptLevel;
 
-	ptLevel = (PTLEVELSREC)D2CommonLvlTblsGetLevelDef(nLevelId);
+	ptLevel = LvlTblsGetLevelDef(nLevelId);
 	return ptLevel->LevelType;
 }
 
 int __fastcall DrlgGetDrlgType(int nLevelId)
 {
-	return ((PTLEVELSREC)D2CommonLvlTblsGetLevelDef(nLevelId))->DrlgType;
+	return (LvlTblsGetLevelDef(nLevelId))->DrlgType;
 }
 
 void __fastcall DrlgLevelSetRect(DRLGACTCTX *ptAct, DRLGLEVEL *ptLevel)
@@ -627,7 +628,7 @@ void __fastcall DrlgLevelSetRect(DRLGACTCTX *ptAct, DRLGLEVEL *ptLevel)
 	int nY;
 	int nDepend;
 
-	ptRecord = (PTLEVELSREC)D2CommonLvlTblsGetLevelDef(ptLevel->nLevelId);
+	ptRecord = LvlTblsGetLevelDef(ptLevel->eLevelId);
 	nX = 0;
 	nY = 0;
 	nDepend = ptRecord->Depend;
@@ -652,7 +653,7 @@ DWORD __fastcall DrlgActGetLevelAt(DRLGACTCTX *ptAct, int nX, int nY)
 	for (ptLevel = ptAct->ptFirstLevel; ptLevel; ptLevel = ptLevel->ptNext)
 	{
 		if (DrlgRectContains(&ptLevel->tCoords, nX, nY))
-			return ptLevel->nLevelId;
+			return ptLevel->eLevelId;
 	}
 	return 0;
 }
@@ -677,7 +678,7 @@ DWORD __stdcall DrlgGetLevelSaveMonsters(DWORD nLevelId)
 {
 	PTLEVELSREC ptLevel;
 
-	ptLevel = (PTLEVELSREC)D2CommonLvlTblsGetLevelDef(nLevelId);
+	ptLevel = LvlTblsGetLevelDef(nLevelId);
 	return ptLevel->SaveMonsters;
 }
 
@@ -685,7 +686,7 @@ DWORD __stdcall DrlgGetLevelLOSDraw(DWORD nLevelId)
 {
 	PTLEVELSREC ptLevel;
 
-	ptLevel = (PTLEVELSREC)D2CommonLvlTblsGetLevelDef(nLevelId);
+	ptLevel = LvlTblsGetLevelDef(nLevelId);
 	return ptLevel->LOSDraw;
 }
 
@@ -700,7 +701,7 @@ PTVISINFO __fastcall DrlgActGetVisInfo(DRLGACTCTX *ptAct, int nLevelId)
 		if (ptVisInfo->eLevelId == nLevelId)
 			return ptVisInfo;
 	}
-	ptLevelDef = (PTLEVELSREC)D2CommonLvlTblsGetLevelDef(nLevelId);
+	ptLevelDef = LvlTblsGetLevelDef(nLevelId);
 #line 938
 	ptVisInfo = (PTVISINFO)D2ALLOCPOOL(ptAct->pMemPool, sizeof(VISINFO));
 	ptVisInfo->eLevelId = nLevelId;
@@ -747,7 +748,7 @@ void __cdecl DrlgAssertReport(void)
 
 BYTE __stdcall DrlgGetLevelTypeAct(int nType)
 {
-	return ((PTLVLTYPESTXT)D2CommonLvlTblsGetLevelTypeDef(nType))->Act;
+	return (LvlTblsGetLevelTypeDef(nType))->Act;
 }
 
 BOOL __fastcall DrlgTestClient(DRLGACTCTX *ptDrlg)

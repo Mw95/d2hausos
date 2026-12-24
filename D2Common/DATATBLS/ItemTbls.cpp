@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\DATATBLS\\ItemTbls.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "DataTbls.h"
 #include <stddef.h>
@@ -1239,7 +1240,7 @@ int __fastcall ItemTblsLoadGems(void *pBuffer, int nBufferSize)
 		{ "name", EXCEL_TYPE_STRING, 31, offsetof(GEMSTXT, name) },
 		{ "code", EXCEL_TYPE_CODE, 0, offsetof(GEMSTXT, code) },
 		{ "transform", EXCEL_TYPE_BYTE, 0, offsetof(GEMSTXT, transform) },
-		{ "nummods", EXCEL_TYPE_BYTE, 0, offsetof(GEMSTXT, nummods) },
+		{ "nummods", EXCEL_TYPE_BYTE, 0, offsetof(GEMSTXT, bNumProperties) },
 		{ "weaponmod1code", EXCEL_TYPE_STRING, 4, offsetof(GEMSTXT, weaponmod[0].code) },
 		{ "weaponmod1offset", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, weaponmod[0].nModOffset) },
 		{ "weaponmod1min", EXCEL_TYPE_DWORD, 0, offsetof(GEMSTXT, weaponmod[0].min) },
@@ -1309,7 +1310,7 @@ int __fastcall ItemTblsLoadGems(void *pBuffer, int nBufferSize)
 		D2ASSERT(ptMods);
 		for (j = 0; j < 3; j++)
 		{
-			for (k = 0; k < ptMods->nummods; k++)
+			for (k = 0; k < ptMods->bNumProperties; k++)
 			{
 				ptMod = &ptModLists[j][k];
 				ptMod->nModOffset = -1;
@@ -1524,7 +1525,7 @@ PTITEMRATIOTXT __stdcall ItemTblsGetItemRatio(DWORD dwItemClassIndex, DWORD dwUn
 	PTITEMRATIOTXT ptRow;
 
 	nRatioIndex = 0;
-	if (D2CommonITEMSTestUbercodeUnsetNoCheck(dwItemClassIndex))
+	if (ITEMSTestUbercodeUnsetNoCheck(dwItemClassIndex))
 		nRatioIndex = 1;
 	D2_OPAQUE(nRatioIndex);
 	if (nRatioIndex < sgtItemRatioDataTblDesc.nSize && nRatioIndex >= 0)

@@ -718,15 +718,11 @@ static void __fastcall MonsterModeDropTreasure(GAME *ptGame, UNIT *hUnit, BOOL b
 
 void __fastcall MonsterModeDropBoss(GAME *ptGame, UNIT *hUnit, MONMODECHANGE *ptReq)
 {
-	BOOL bQuest;
-	DWORD dwTries;
-	BOOL bDone;
+	struct { DWORD dwTries; BOOL bDone; DWORD dwOwnerType; DWORD dwOwnerId; BOOL bQuest; } t;
 	void *ptTreasureClass;
 	DWORD dwCode;
 	UNIT *hPlayer;
 	UNIT *hTarget;
-	DWORD dwOwnerType;
-	DWORD dwOwnerId;
 	void *ptQuest;
 	UNIT *hItem;
 	int nBoss;
@@ -734,10 +730,10 @@ void __fastcall MonsterModeDropBoss(GAME *ptGame, UNIT *hUnit, MONMODECHANGE *pt
 	if (!D2CommonMonsterRegionUnitIsBossRaw(0, (DWORD)hUnit))
 		return;
 	nBoss = (int)MonsterModeGetBossIndex(hUnit->dwClassId);
-	bQuest = QuestsTestQuest(ptGame, sgatBossDrops[nBoss].nQuest);
-	dwTries = 0;
-	bDone = FALSE;
-	while (!bDone)
+	t.bQuest = QuestsTestQuest(ptGame, sgatBossDrops[nBoss].nQuest);
+	t.dwTries = 0;
+	t.bDone = FALSE;
+	while (!t.bDone)
 	{
 		int nQuality;
 
@@ -756,15 +752,15 @@ void __fastcall MonsterModeDropBoss(GAME *ptGame, UNIT *hUnit, MONMODECHANGE *pt
 				hPlayer = hTarget;
 			else if (ptReq->hTarget && ptReq->hTarget->eType == UNIT_MONSTER)
 			{
-				AiGetOwnerId(hTarget, &dwOwnerId, &dwOwnerType);
-				if (dwOwnerType == UNIT_PLAYER)
-					hPlayer = SUnitFind(ptGame, UNIT_PLAYER, dwOwnerId);
+				AiGetOwnerId(hTarget, &t.dwOwnerId, &t.dwOwnerType);
+				if (t.dwOwnerType == UNIT_PLAYER)
+					hPlayer = SUnitFind(ptGame, UNIT_PLAYER, t.dwOwnerId);
 			}
 		}
 		ptQuest = NULL;
 		if (hPlayer)
 			ptQuest = ((PLRINFO *)D2CommonUnitGetPlrInfo(hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
-		if (bQuest && ptQuest)
+		if (t.bQuest && ptQuest)
 		{
 			if (!D2CommonStepTestGridBit(ptQuest, sgatBossDrops[nBoss].nQuestFlag, 0) && !D2CommonStepTestGridBit(ptQuest, sgatBossDrops[nBoss].nQuestFlag, 1))
 				nQuality = sgatBossDrops[nBoss].nQualityQuest;
@@ -775,12 +771,12 @@ void __fastcall MonsterModeDropBoss(GAME *ptGame, UNIT *hUnit, MONMODECHANGE *pt
 		{
 			MonsterModeGoldFind(hItem, ptReq);
 			if ((int)D2CommonITEMSDataGetModType(hItem) == nQuality)
-				*(volatile BOOL *)&bDone = TRUE;
+				t.bDone = TRUE;
 			else
 				ITEMSFree(ptGame, hItem);
 		}
-		dwTries++;
-		if (dwTries > 250)
+		t.dwTries++;
+		if (t.dwTries > 250)
 		{
 #line 651
 			D2WARN("We tried 250 times to create a magic item!\nPlease tell Jon Morin");

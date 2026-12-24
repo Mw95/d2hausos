@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\DRLG\\Preset.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "../hell/Archive.h"
 #include "Drlg.h"
@@ -317,7 +318,7 @@ void __fastcall PresetReadFile(PTPRESETDS1 ptFile, struct HD2ARCHIVE__ *hArchive
 						pbCode[3] = szCode[3];
 						if (!szCode[3])
 							pbCode[3] = ' ';
-						D2CommonItemTblsFindItemByCode(dwCode, &nId);
+						ItemTblsFindItemByCode(dwCode, &nId);
 					}
 					nMode = 3;
 					break;
@@ -706,10 +707,10 @@ void __fastcall PresetRoomLoadUnits(ROOM *ptRoom)
 	void *pPool;
 
 	ptRegion = ptRoom->field_20.ptPreset->pSubInfo;
-	pPool = ptRoom->ptLevel->ptAct->pMemPool;
+	pPool = ptRoom->ptDrlgLevel->ptDrlg->pMemPool;
 	if (!ptRegion->ptFile)
 	{
-		PresetLoadFile(&ptRegion->ptFile, ptRoom->ptLevel->ptAct->hArchive, ptRegion->pRecord->File[ptRegion->nIndex]);
+		PresetLoadFile(&ptRegion->ptFile, ptRoom->ptDrlgLevel->ptDrlg->hArchive, ptRegion->pRecord->File[ptRegion->nIndex]);
 		PresetRegionAttachUnits(pPool, ptRegion, &ptRoom->tSeed);
 	}
 	if (ptRegion->dwDefUnitsPending == 1)
@@ -721,7 +722,7 @@ void __fastcall PresetRoomLoadUnits(ROOM *ptRoom)
 		case 5:
 		case 6:
 		case 7:
-			if (ptRoom->ptLevel->nLevelId == 2 && ptRegion->nIndex == 3)
+			if (ptRoom->ptDrlgLevel->eLevelId == 2 && ptRegion->nIndex == 3)
 				sPlaceNaviUnit(ptRegion, pPool);
 			break;
 		case 1:
@@ -783,7 +784,7 @@ void __fastcall PresetRoomFreeInfo(ROOM *ptRoom)
 	void *pPool;
 
 	ptInfo = ptRoom->field_20.ptPreset;
-	pPool = ptRoom->ptLevel->ptAct->pMemPool;
+	pPool = ptRoom->ptDrlgLevel->ptDrlg->pMemPool;
 	if (ptInfo)
 	{
 		sFreeInfoGrids(pPool, ptRoom);
@@ -829,7 +830,7 @@ static void __fastcall sFreeInfoGrids(void *pPool, ROOM *ptRoom)
 void __fastcall PresetRoomFreeGrids(ROOM *ptRoom)
 {
 	if (ptRoom->field_20.ptPreset)
-		sFreeInfoGrids(ptRoom->ptLevel->ptAct->pMemPool, ptRoom);
+		sFreeInfoGrids(ptRoom->ptDrlgLevel->ptDrlg->pMemPool, ptRoom);
 }
 
 void __fastcall PresetRoomNewInfo(ROOM *ptRoom)
@@ -838,7 +839,7 @@ void __fastcall PresetRoomNewInfo(ROOM *ptRoom)
 	DWORD i;
 
 #line 1831
-	ptInfo = (PTPRESETINFO)D2ALLOCPOOL(ptRoom->ptLevel->ptAct->pMemPool, sizeof(PRESETINFO));
+	ptInfo = (PTPRESETINFO)D2ALLOCPOOL(ptRoom->ptDrlgLevel->ptDrlg->pMemPool, sizeof(PRESETINFO));
 	for (i = 0; i < sizeof(PRESETINFO) / sizeof(DWORD); i++)
 		((DWORD *)ptInfo)[i] = 0;
 	ptRoom->field_20.ptPreset = ptInfo;
@@ -889,7 +890,7 @@ void __fastcall PresetRoomBuildTilesA(ROOM *ptRoom)
 
 	ptInfo = ptRoom->field_20.ptPreset;
 	ptRegion = ptInfo->pSubInfo;
-	pPool = ptRoom->ptLevel->ptAct->pMemPool;
+	pPool = ptRoom->ptDrlgLevel->ptDrlg->pMemPool;
 	ptFile = ptRegion->ptFile;
 	tRect.nTileX = ptRoom->tCoords.nTileX - ptRegion->tCoords.nTileX;
 	tRect.nTileY = ptRoom->tCoords.nTileY - ptRegion->tCoords.nTileY;
@@ -1034,7 +1035,7 @@ void __fastcall PresetRoomBuildTilesB(ROOM *ptRoom)
 	ptInfo = ptRoom->field_20.ptPreset;
 	fRight = FALSE;
 	fBottom = FALSE;
-	pPool = ptRoom->ptLevel->ptAct->pMemPool;
+	pPool = ptRoom->ptDrlgLevel->ptDrlg->pMemPool;
 	ptRegion = ptInfo->pSubInfo;
 	nAnimate = ptRegion->pRecord->Animate;
 	nFillBlanks = ptRegion->pRecord->FillBlanks;
@@ -1100,7 +1101,7 @@ void __fastcall PresetRoomBuildTilesB(ROOM *ptRoom)
 		DrlgGridClear(&tOrient);
 		DrlgGridClear(&tWalls);
 	}
-	if (ptRoom->ptLevel->nLevelId == 17)
+	if (ptRoom->ptDrlgLevel->eLevelId == 17)
 		sPlaceBurialPoints(pPool, ptRoom);
 }
 
@@ -1205,9 +1206,9 @@ static void __fastcall PresetRegionFill(DRLGLEVEL *ptLevel, DRLGGRID *ptGrid, DW
 	int nMaxY;
 	PTPRESETUNIT ptUnit;
 
-	ptAct = ptLevel->ptAct;
+	ptAct = ptLevel->ptDrlg;
 	pPool = ptAct->pMemPool;
-	pnVis = DrlgRoomGetVis(ptAct, (int)ptLevel->nLevelId);
+	pnVis = DrlgRoomGetVis(ptAct, (int)ptLevel->eLevelId);
 	dwBit = 16;
 	for (i = 0; i < LEVEL_VIS_MAX; i++)
 	{
@@ -1341,7 +1342,7 @@ static void __fastcall PresetRegionFill(DRLGLEVEL *ptLevel, DRLGGRID *ptGrid, DW
 	{
 		for (ptUnit = ptFile->ptUnits; ptUnit; ptUnit = ptUnit->ptNext)
 		{
-			if (ptUnit->nUnitType == 2 && (DWORD)ptUnit->nClassId < 410 && ((PTOBJECTSTXT)D2CommonObjTblsGetObject(ptUnit->nClassId))->SubClass & 64)
+			if (ptUnit->nUnitType == 2 && (DWORD)ptUnit->nClassId < 410 && (ObjTblsGetObject(ptUnit->nClassId))->SubClass & 64)
 			{
 				nGridX = fWhole ? 0 : ptUnit->nX / 5 / 8;
 				nGridY = fWhole ? 0 : ptUnit->nY / 5 / 8;
@@ -1367,10 +1368,10 @@ PTPRESETSUBINFO __fastcall PresetRegionNew(DRLGLEVEL *ptLevel, int nDef, DRLGCOO
 	DWORD i;
 
 #line 2500
-	ptRegion = (PTPRESETSUBINFO)D2ALLOCPOOL(ptLevel->ptAct->pMemPool, sizeof(PRESETSUBINFO));
+	ptRegion = (PTPRESETSUBINFO)D2ALLOCPOOL(ptLevel->ptDrlg->pMemPool, sizeof(PRESETSUBINFO));
 	for (i = 0; i < sizeof(PRESETSUBINFO) / sizeof(DWORD); i++)
 		((DWORD *)ptRegion)[i] = 0;
-	ptRecord = (PTLVLPRESTTXT)D2CommonLvlTblsGetPrest(nDef);
+	ptRecord = LvlTblsGetPrest(nDef);
 	ptRegion->pRecord = ptRecord;
 	ptRegion->nDef = nDef;
 	ptRegion->nIndex = ptRecord->Files ? SeedRand(ptSeed, ptRecord->Files) : 0;
@@ -1394,12 +1395,12 @@ PTPRESETSUBINFO __fastcall PresetRegionNew(DRLGLEVEL *ptLevel, int nDef, DRLGCOO
 
 int __fastcall PresetGetSizeX(int nDef)
 {
-	return ((PTLVLPRESTTXT)D2CommonLvlTblsGetPrest(nDef))->SizeX;
+	return (LvlTblsGetPrest(nDef))->SizeX;
 }
 
 int __fastcall PresetGetSizeY(int nDef)
 {
-	return ((PTLVLPRESTTXT)D2CommonLvlTblsGetPrest(nDef))->SizeY;
+	return (LvlTblsGetPrest(nDef))->SizeY;
 }
 
 void __fastcall PresetFreeRegions(void *pPool, PTPRESETSUBINFO ptFirst)
@@ -1495,7 +1496,7 @@ void __fastcall PresetRoomUpdateDoors(ROOM *ptRoom, int nX, int nY, BOOL fReopen
 	}
 	for (i = 0; i < ptRoom->nNumNear; i++)
 	{
-		ptNear = ptRoom->pptNear[i];
+		ptNear = ptRoom->pptVisibleRooms[i];
 		if (ptNear->dwKind != 2 || !ptNear->ptGameRoom)
 			continue;
 		ptNearRegion = ptNear->field_20.ptPreset->pSubInfo;
@@ -1526,7 +1527,7 @@ void __fastcall PresetRoomUpdateDoors(ROOM *ptRoom, int nX, int nY, BOOL fReopen
 		return;
 	for (i = 0; i < ptRoom->nNumNear; i++)
 	{
-		ptNear = ptRoom->pptNear[i];
+		ptNear = ptRoom->pptVisibleRooms[i];
 		if (ptNear->dwKind != 2)
 			continue;
 		ptNearRegion = ptNear->field_20.ptPreset->pSubInfo;
@@ -1619,15 +1620,15 @@ void __fastcall PresetLevelInit(DRLGLEVEL *ptLevel)
 	PTLVLPRESTTXT ptRecord;
 
 #line 2815
-	ptPreset = (PTPRESETLEVEL)D2ALLOCPOOL(ptLevel->ptAct->pMemPool, sizeof(PRESETLEVEL));
-	ptRecord = LvlTblsGetPrestByLevel((int)ptLevel->nLevelId);
+	ptPreset = (PTPRESETLEVEL)D2ALLOCPOOL(ptLevel->ptDrlg->pMemPool, sizeof(PRESETLEVEL));
+	ptRecord = LvlTblsGetPrestByLevel((int)ptLevel->eLevelId);
 	ptLevel->field_38.ptPreset = ptPreset;
 	memset(ptPreset, 0, sizeof(PRESETLEVEL));
 	if (ptRecord->Files)
 		ptPreset->nFile = (int)SeedRand(&ptLevel->tSeed, ptRecord->Files);
 	else
 		ptPreset->nFile = -1;
-	DrlgLevelSetRect(ptLevel->ptAct, ptLevel);
+	DrlgLevelSetRect(ptLevel->ptDrlg, ptLevel);
 }
 
 void __fastcall PresetLevelGenerate(DRLGLEVEL *ptLevel)
@@ -1641,7 +1642,7 @@ void __fastcall PresetLevelGenerate(DRLGLEVEL *ptLevel)
 	ROOM *ptRoom;
 
 	ptPreset = ptLevel->field_38.ptPreset;
-	ptRecord = LvlTblsGetPrestByLevel((int)ptLevel->nLevelId);
+	ptRecord = LvlTblsGetPrestByLevel((int)ptLevel->eLevelId);
 	ptRegion = PresetRegionNew(ptLevel, ptRecord->Def, &ptLevel->tCoords, &ptLevel->tSeed);
 	ptPreset->ptRegion = ptRegion;
 	if (ptPreset->nFile == -1)
@@ -1649,20 +1650,20 @@ void __fastcall PresetLevelGenerate(DRLGLEVEL *ptLevel)
 	else
 		ptRegion->nIndex = (DWORD)ptPreset->nFile;
 	PresetRegionToRooms(ptLevel, ptPreset->ptRegion, 0, FALSE);
-	if (ptLevel->nLevelId == 40 || ptLevel->nLevelId == 103)
+	if (ptLevel->eLevelId == 40 || ptLevel->eLevelId == 103)
 	{
-		if (ptLevel->ptAct->pfnTownPlaced && ptRegion->pRecord->AutoMap)
-			ptLevel->ptAct->pfnTownPlaced((int)ptLevel->nLevelId, (int)ptRegion->nIndex, ptLevel->tCoords.nTileX + ptLevel->tCoords.nSizeTileX / 2, ptLevel->tCoords.nTileY + ptLevel->tCoords.nSizeTileY / 2);
+		if (ptLevel->ptDrlg->pfnTownPlaced && ptRegion->pRecord->AutoMap)
+			ptLevel->ptDrlg->pfnTownPlaced((int)ptLevel->eLevelId, (int)ptRegion->nIndex, ptLevel->tCoords.nTileX + ptLevel->tCoords.nSizeTileX / 2, ptLevel->tCoords.nTileY + ptLevel->tCoords.nSizeTileY / 2);
 		return;
 	}
-	if (!ptLevel->ptAct->pfnRoomBuilt || !ptRegion->pRecord->AutoMap)
+	if (!ptLevel->ptDrlg->pfnRoomBuilt || !ptRegion->pRecord->AutoMap)
 		return;
-	pnVis = DrlgRoomGetVis(ptLevel->ptAct, (int)ptLevel->nLevelId);
+	pnVis = DrlgRoomGetVis(ptLevel->ptDrlg, (int)ptLevel->eLevelId);
 	for (i = LEVEL_VIS_MAX; i; i--)
 	{
 		if (*pnVis)
 		{
-			ptVisLevel = DrlgGetLevel(ptLevel->ptAct, (DWORD)*pnVis);
+			ptVisLevel = DrlgGetLevel(ptLevel->ptDrlg, (DWORD)*pnVis);
 			if (!ptVisLevel->ptRoomFirst)
 				DrlgGenerateLevel(ptVisLevel);
 		}
@@ -1671,7 +1672,7 @@ void __fastcall PresetLevelGenerate(DRLGLEVEL *ptLevel)
 	for (ptRoom = ptLevel->ptRoomFirst; ptRoom; ptRoom = ptRoom->ptLevelNext)
 	{
 		DrlgRoomBuild(ptRoom);
-		ptLevel->ptAct->pfnRoomBuilt(ptRoom->ptGameRoom);
+		ptLevel->ptDrlg->pfnRoomBuilt(ptRoom->ptGameRoom);
 	}
 }
 
@@ -1681,7 +1682,7 @@ void __fastcall PresetLevelFree(DRLGLEVEL *ptLevel, BOOL fKeep)
 	if (!fKeep)
 	{
 #line 2908
-		D2FREEPOOL(ptLevel->ptAct->pMemPool, ptLevel->field_38.ptPreset);
+		D2FREEPOOL(ptLevel->ptDrlg->pMemPool, ptLevel->field_38.ptPreset);
 		ptLevel->field_38.ptPreset = NULL;
 	}
 }

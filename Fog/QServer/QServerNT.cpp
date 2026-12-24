@@ -61,7 +61,6 @@ BOOL __fastcall QServerNTSend(QSERVER *ptServer, QSCLIENT *ptClient, const BYTE 
 
 #line 197
 	FOG_ENTER_CRITICAL_SECTION(&ptClient->tLock);
-#line 84
 	if (ptClient->ptSendQueue)
 	{
 		QServerNTQueue(ptClient, pbData, dwBytes);
@@ -260,7 +259,6 @@ static __inline void QServerNTQueue(QSCLIENT *ptClient, const BYTE *pbData, DWOR
 	ptBuffer->ptNext = NULL;
 #line 467
 	FOG_ENTER_CRITICAL_SECTION(&ptClient->tLock);
-#line 466
 	if (!ptClient->ptSendQueue)
 		ptClient->ptSendQueue = ptBuffer;
 	else
@@ -278,7 +276,6 @@ static __inline void QServerNTWriteDone(QSCLIENT *ptClient)
 
 #line 586
 	FOG_ENTER_CRITICAL_SECTION(&ptClient->tLock);
-#line 482
 	ptBuffer = ptClient->ptSendQueue;
 	ptClient->ptSendQueue = ptBuffer->ptNext;
 	LeaveCriticalSection(&ptClient->tLock);

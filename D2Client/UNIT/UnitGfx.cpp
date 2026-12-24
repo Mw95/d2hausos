@@ -159,7 +159,7 @@ void __fastcall UnitGfxDraw(UNIT *ptUnit, DWORD dwLight, DWORD dwUnused3)
 		break;
 	}
 	if (fPerspective)
-		D2gfxScaleResetPerspectiveDepth();
+		ScaleResetPerspectiveDepth();
 }
 
 BOOL __fastcall GfxUnitDrawShadowCel(UNIT *ptUnit);

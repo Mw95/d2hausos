@@ -213,7 +213,6 @@ void __fastcall PartyDrawIcons(void)
 	const WORD *pwszName;
 	int nState;
 	BOOL fDrawn;
-	int i;
 	WORD wParty;
 	DWORD dwPlayerId;
 
@@ -231,8 +230,7 @@ void __fastcall PartyDrawIcons(void)
 		return;
 	if (sgnPetIconMode == 2)
 		return;
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.dwDirection = 0;
 	wParty = FriendlyGetUnitParty(ptPlayer);
 	dwPlayerId = ptPlayer->dwId;

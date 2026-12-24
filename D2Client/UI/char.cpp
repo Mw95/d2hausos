@@ -295,8 +295,7 @@ void __fastcall UICharDraw(void)
 	int i;
 
 	ptPlayer = UnitGetPlayer();
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	dwColor = 0;
 	tCelContext.hCelFile = sghPanelInvChar;
 	tCelContext.dwDirection = 0;

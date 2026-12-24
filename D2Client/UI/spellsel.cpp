@@ -191,7 +191,6 @@ void __fastcall UISpellselDrawSkillIcon(HCELFILE hCelFile, SKILLSTXT *ptSkill, D
 	DWORD dwFrame;
 	int nCursorX, nCursorY;
 	DWORD dwMode;
-	int i;
 	dwFrame = ptSkill->iconcel;
 	nCursorX = (int)CursorGetX();
 	nCursorY = (int)CursorGetY();
@@ -206,8 +205,7 @@ void __fastcall UISpellselDrawSkillIcon(HCELFILE hCelFile, SKILLSTXT *ptSkill, D
 	}
 	else
 		dwMode = dwIconMode;
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = hCelFile;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = dwFrame;
@@ -296,7 +294,6 @@ void __fastcall UISpellselDrawListSkillIcon(HCELFILE hCelFile, const SKILLSTXT *
 	DWORD dwFrame;
 	int nCursorX, nCursorY;
 	DWORD dwDrawMode;
-	int i;
 
 	dwFrame = ptSkillTxt->iconcel;
 	nCursorX = (int)CursorGetX();
@@ -312,8 +309,7 @@ void __fastcall UISpellselDrawListSkillIcon(HCELFILE hCelFile, const SKILLSTXT *
 	}
 	else
 		dwDrawMode = dwMode;
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = hCelFile;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = dwFrame;

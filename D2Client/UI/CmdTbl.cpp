@@ -575,7 +575,7 @@ static PFNCMDKEY sgKeyLiftFunctions[NUM_CMDS] =
 	NULL,
 	NULL,
 	NULL,
-	(PFNCMDKEY)D2WinScreenshotRaw,
+	(PFNCMDKEY)D2WinScreenshot,
 	NULL,
 	NULL,
 };
@@ -864,14 +864,14 @@ static HANDLE __fastcall UICmdTblOpenKeyFile(DWORD dwDesiredAccess, DWORD dwCrea
 	if (gszPlrRealm[0])
 	{
 		StormSStrPrintf(szRealmDirectory, MAX_PATH, "%s%s\\", szDirectory, gszPlrRealm);
-		FogSafesockCreateDirectories(szRealmDirectory);
+		SafesockCreateDirectories(szRealmDirectory);
 		StormSStrPrintf(szPath, MAX_PATH, "%s%s.key", szRealmDirectory, gszPlrName);
-		hFile = FogSafesockCreateFile(szPath, dwDesiredAccess, 0, 0, dwCreationDisposition, FILE_ATTRIBUTE_NORMAL, 0);
+		hFile = SafesockCreateFile(szPath, dwDesiredAccess, 0, 0, dwCreationDisposition, FILE_ATTRIBUTE_NORMAL, 0);
 		if (hFile != INVALID_HANDLE_VALUE)
 			return hFile;
 	}
 	StormSStrPrintf(szPath, MAX_PATH, "%s%s.key", szDirectory, gszPlrName);
-	return FogSafesockCreateFile(szPath, dwDesiredAccess, 0, 0, dwCreationDisposition, FILE_ATTRIBUTE_NORMAL, 0);
+	return SafesockCreateFile(szPath, dwDesiredAccess, 0, 0, dwCreationDisposition, FILE_ATTRIBUTE_NORMAL, 0);
 }
 
 static void __fastcall UICmdTblWriteKeyFile(void)
@@ -912,7 +912,7 @@ static void __fastcall UICmdTblLoadDefaultKeys(void)
 
 	D2LangStrGetLanguageName(szLanguage, 0);
 	sprintf(szPath, "%s\\CMD\\%s\\default.key", "DATA\\LOCAL", szLanguage);
-	ptFile = (CMDDEFAULTSFILE *)ArchiveAllocBufferAndRead((HD2ARCHIVE)D2WinArchiveGetArchive(),
+	ptFile = (CMDDEFAULTSFILE *)ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(),
 #line 1180
 		szPath, NULL, D2_THIS_FILE, __LINE__);
 	if (!ptFile)

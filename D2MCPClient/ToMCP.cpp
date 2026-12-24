@@ -103,7 +103,7 @@ BOOL __fastcall ToMCPSendHandshake(D2MCPCONNECT *ptConnect)
 	dwSize += offsetof(D2MCPMSG01, szText);
 #line 84
 	D2ASSERT(dwSize < USHRT_MAX);
-	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
+	return D2QSSocketSend(gtMCP.ptSocket, (BYTE *)&tMsg, dwSize);
 }
 
 BOOL __fastcall ToMCPSendCreateCharacter(const char *pszName, DWORD dwClass, WORD wFlags)
@@ -120,7 +120,7 @@ BOOL __fastcall ToMCPSendCreateCharacter(const char *pszName, DWORD dwClass, WOR
 	dwSize += offsetof(D2MCPMSG02, szText);
 #line 117
 	D2ASSERT(dwSize < USHRT_MAX);
-	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
+	return D2QSSocketSend(gtMCP.ptSocket, (BYTE *)&tMsg, dwSize);
 }
 
 BOOL __fastcall ToMCPSendSelectCharacter(const char *pszName)
@@ -135,7 +135,7 @@ BOOL __fastcall ToMCPSendSelectCharacter(const char *pszName)
 	dwSize += offsetof(D2MCPMSGTEXT, szText);
 #line 145
 	D2ASSERT(dwSize < USHRT_MAX);
-	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
+	return D2QSSocketSend(gtMCP.ptSocket, (BYTE *)&tMsg, dwSize);
 }
 
 BOOL __fastcall ToMCPSendCreateGame(D2MCPGAMECREATE *ptGame, WORD wToken)
@@ -160,7 +160,7 @@ BOOL __fastcall ToMCPSendCreateGame(D2MCPGAMECREATE *ptGame, WORD wToken)
 #line 184
 	D2ASSERT(dwSize < USHRT_MAX);
 	gtMCP.dwGameId = 0;
-	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
+	return D2QSSocketSend(gtMCP.ptSocket, (BYTE *)&tMsg, dwSize);
 }
 
 BOOL __fastcall ToMCPSendJoinGame(const char *pszText1, const char *pszText2, WORD wToken)
@@ -179,7 +179,7 @@ BOOL __fastcall ToMCPSendJoinGame(const char *pszText1, const char *pszText2, WO
 	dwSize += offsetof(D2MCPMSGTOKEN, szText);
 #line 224
 	D2ASSERT(dwSize < USHRT_MAX);
-	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
+	return D2QSSocketSend(gtMCP.ptSocket, (BYTE *)&tMsg, dwSize);
 }
 
 BOOL __fastcall ToMCPSendGameListQuery(D2MCPGAMEQUERY *ptQuery, WORD wToken)
@@ -195,7 +195,7 @@ BOOL __fastcall ToMCPSendGameListQuery(D2MCPGAMEQUERY *ptQuery, WORD wToken)
 	dwSize = 0;
 	ToMCPAppendString(tMsg.szText, ptQuery->field_00, &dwSize, D2MCP_TEXT_MAX);
 	dwSize += offsetof(D2MCPMSG05, szText);
-	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
+	return D2QSSocketSend(gtMCP.ptSocket, (BYTE *)&tMsg, dwSize);
 }
 
 BOOL __fastcall ToMCPSendGameDetailsQuery(const char *pszText, WORD wToken)
@@ -210,7 +210,7 @@ BOOL __fastcall ToMCPSendGameDetailsQuery(const char *pszText, WORD wToken)
 	dwSize = 0;
 	ToMCPAppendString(tMsg.szText, pszText, &dwSize, D2MCP_TEXT_MAX);
 	dwSize += offsetof(D2MCPMSGTOKEN, szText);
-	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
+	return D2QSSocketSend(gtMCP.ptSocket, (BYTE *)&tMsg, dwSize);
 }
 
 BOOL __fastcall ToMCPSendTextAndWordFirst(const char *pszText, WORD wToken)
@@ -227,7 +227,7 @@ BOOL __fastcall ToMCPSendTextAndWordFirst(const char *pszText, WORD wToken)
 #line 319
 	D2ASSERT(dwSize < USHRT_MAX);
 	gtMCP.wToken = wToken;
-	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
+	return D2QSSocketSend(gtMCP.ptSocket, (BYTE *)&tMsg, dwSize);
 }
 
 BOOL __fastcall ToMCPSendTextAndWordSecond(const char *pszText, WORD wToken)
@@ -244,7 +244,7 @@ BOOL __fastcall ToMCPSendTextAndWordSecond(const char *pszText, WORD wToken)
 #line 352
 	D2ASSERT(dwSize < USHRT_MAX);
 	gtMCP.wToken = wToken;
-	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
+	return D2QSSocketSend(gtMCP.ptSocket, (BYTE *)&tMsg, dwSize);
 }
 
 BOOL __fastcall ToMCPSendDeleteCharacter(WORD wToken)
@@ -255,7 +255,7 @@ BOOL __fastcall ToMCPSendDeleteCharacter(WORD wToken)
 	tMsg.bId = 10;
 	tMsg.wToken = wToken;
 	gtMCP.wToken = wToken;
-	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, sizeof(tMsg));
+	return D2QSSocketSend(gtMCP.ptSocket, (BYTE *)&tMsg, sizeof(tMsg));
 }
 
 BOOL __fastcall ToMCPSendTwoTexts(const char *pszText1, const char *pszText2)
@@ -272,7 +272,7 @@ BOOL __fastcall ToMCPSendTwoTexts(const char *pszText1, const char *pszText2)
 	dwSize += offsetof(D2MCPMSGTEXT, szText);
 #line 405
 	D2ASSERT(dwSize < USHRT_MAX);
-	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
+	return D2QSSocketSend(gtMCP.ptSocket, (BYTE *)&tMsg, dwSize);
 }
 
 BOOL __fastcall ToMCPSendText(const char *pszText)
@@ -287,7 +287,7 @@ BOOL __fastcall ToMCPSendText(const char *pszText)
 	dwSize += offsetof(D2MCPMSGTEXT, szText);
 #line 433
 	D2ASSERT(dwSize < USHRT_MAX);
-	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, dwSize);
+	return D2QSSocketSend(gtMCP.ptSocket, (BYTE *)&tMsg, dwSize);
 }
 
 BOOL __cdecl ToMCPSendBareFirst(void)
@@ -296,7 +296,7 @@ BOOL __cdecl ToMCPSendBareFirst(void)
 
 	D2MCPSetStatus(0);
 	bId = 13;
-	return FogD2QSSocketSend(gtMCP.ptSocket, &bId, sizeof(bId));
+	return D2QSSocketSend(gtMCP.ptSocket, &bId, sizeof(bId));
 }
 
 BOOL __cdecl ToMCPSendBareSecond(void)
@@ -305,7 +305,7 @@ BOOL __cdecl ToMCPSendBareSecond(void)
 
 	D2MCPSetStatus(0);
 	bId = 15;
-	return FogD2QSSocketSend(gtMCP.ptSocket, &bId, sizeof(bId));
+	return D2QSSocketSend(gtMCP.ptSocket, &bId, sizeof(bId));
 }
 
 BOOL __cdecl ToMCPSendBareThird(void)
@@ -314,7 +314,7 @@ BOOL __cdecl ToMCPSendBareThird(void)
 
 	D2MCPSetStatus(0);
 	bId = 16;
-	return FogD2QSSocketSend(gtMCP.ptSocket, &bId, sizeof(bId));
+	return D2QSSocketSend(gtMCP.ptSocket, &bId, sizeof(bId));
 }
 
 BOOL __fastcall ToMCPSendLadder(BYTE bValue)
@@ -324,7 +324,7 @@ BOOL __fastcall ToMCPSendLadder(BYTE bValue)
 	D2MCPSetStatus(0);
 	tMsg.bId = 17;
 	tMsg.bValue = bValue;
-	return FogD2QSSocketSend(gtMCP.ptSocket, &tMsg, sizeof(tMsg));
+	return D2QSSocketSend(gtMCP.ptSocket, (BYTE *)&tMsg, sizeof(tMsg));
 }
 
 BOOL __cdecl ToMCPSendNewsRequest(void)
@@ -333,7 +333,7 @@ BOOL __cdecl ToMCPSendNewsRequest(void)
 
 	D2MCPSetStatus(0);
 	bId = 18;
-	return FogD2QSSocketSend(gtMCP.ptSocket, &bId, sizeof(bId));
+	return D2QSSocketSend(gtMCP.ptSocket, &bId, sizeof(bId));
 }
 
 BOOL __cdecl ToMCPSendQueueCancel(void)
@@ -342,5 +342,5 @@ BOOL __cdecl ToMCPSendQueueCancel(void)
 
 	D2MCPSetStatus(0);
 	bId = 19;
-	return FogD2QSSocketSend(gtMCP.ptSocket, &bId, sizeof(bId));
+	return D2QSSocketSend(gtMCP.ptSocket, &bId, sizeof(bId));
 }

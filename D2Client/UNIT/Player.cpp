@@ -201,8 +201,6 @@ void __fastcall PlayerUpdate(UNIT *ptUnit)
 	DWORD dwBits;
 	BOOL fTown;
 	UNIT *ptTarget;
-	DWORD dwMask;
-	int i;
 
 	fDone = FALSE;
 	hPath = ptUnit->ptPath;
@@ -272,8 +270,7 @@ void __fastcall PlayerUpdate(UNIT *ptUnit)
 	{
 		if (ptUnit->dwMode == 19)
 		{
-			for (i = 0; i < 7; i++)
-				((DWORD *)&tArgs)[i] = 0;
+			memset(&tArgs, 0, sizeof(tArgs));
 			tArgs.field_00 = D2CommonUnitGetX(ptUnit);
 			tArgs.field_04 = D2CommonUnitGetY(ptUnit);
 			D2CommonStepSnapToSquare(hPath);
@@ -309,8 +306,7 @@ void __fastcall PlayerUpdate(UNIT *ptUnit)
 	D2CommonPathStepFacing(hPath);
 	if (ptUnit->dwMode == 3 && ptUnit == UnitGetControlUnit() && !D2CommonStatsUnitGetValue(ptUnit, 10))
 	{
-		for (i = 0; i < 7; i++)
-			((DWORD *)&tArgs)[i] = 0;
+		memset(&tArgs, 0, sizeof(tArgs));
 		hPath = ptUnit->ptPath;
 		ptTarget = UnitFindPathTarget(ptUnit);
 		if (D2CommonPathGetTarget(hPath))
@@ -670,7 +666,6 @@ BOOL __fastcall PlayerOnMouseButton(DWORD dwButton, DWORD dwX, DWORD dwY, WORD w
 	int nSpeed;
 	BOOL fChange;
 	int nRange;
-	int i;
 
 	if (UIGetState(9))
 		return FALSE;
@@ -678,8 +673,7 @@ BOOL __fastcall PlayerOnMouseButton(DWORD dwButton, DWORD dwX, DWORD dwY, WORD w
 		return FALSE;
 	sgfPlayerButtonDown = TRUE;
 	ScrollCalcGamePosition((int *)&dwX, (int *)&dwY);
-	for (i = 0; i < 8; i++)
-		((DWORD *)&tMouse)[i] = 0;
+	memset(&tMouse, 0, sizeof(tMouse));
 	tMouse.dwFlags = 0;
 	tMouse.hUnit = UnitGetPlayer();
 	tMouse.hSelected = SelectFindSelectedUnit();
@@ -1626,7 +1620,6 @@ DWORD __fastcall PlayerTeleportToPoint(UNIT *ptUnit, DWORD hRoom, int nX, int nY
 	BOOL fGoOn = FALSE;
 	UNIT *ptTarget = NULL;
 	DWORD dwResult;
-	int i;
 
 	if ((int)dwUnitMode >= 2 && ((int)dwUnitMode <= 3 || dwUnitMode == 6))
 	{
@@ -1640,8 +1633,7 @@ DWORD __fastcall PlayerTeleportToPoint(UNIT *ptUnit, DWORD hRoom, int nX, int nY
 	{
 		UNITMODEARGS tArgs;
 
-		for (i = 0; i < 7; i++)
-			((DWORD *)&tArgs)[i] = 0;
+		memset(&tArgs, 0, sizeof(tArgs));
 		if (ptTarget)
 		{
 			tArgs.field_00 = ptTarget->eType;

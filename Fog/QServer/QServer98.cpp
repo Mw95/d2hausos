@@ -45,7 +45,6 @@ void __fastcall QServer98Stop(QSERVER *ptServer)
 {
 #line 77
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 47
 	ptServer->fStopThread = TRUE;
 	LeaveCriticalSection(&ptServer->tLock);
 	WaitForSingleObject(ptServer->hThread, 200);
@@ -110,7 +109,6 @@ static DWORD __stdcall QServer98Thread(void *pContext)
 		tExcept.fd_count = 0;
 #line 136
 		FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 111
 		QSERVER98_FD_SET(ptServer->hListenSocket, &tRead);
 		QSERVER98_FD_SET(ptServer->hListenSocket, &tExcept);
 		nSockets = 1;
@@ -132,7 +130,6 @@ static DWORD __stdcall QServer98Thread(void *pContext)
 			}
 #line 155
 			FOG_ENTER_CRITICAL_SECTION(&ptClient->tLock);
-#line 131
 			QSERVER98_FD_SET(ptClient->hSocket, &tRead);
 			QSERVER98_FD_SET(ptClient->hSocket, &tExcept);
 			ptNext = ptClient->ptNext;
@@ -149,7 +146,6 @@ static DWORD __stdcall QServer98Thread(void *pContext)
 		{
 #line 173
 			FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 146
 			if (ptServer->fStopThread)
 			{
 				ptServer->fStopThread = FALSE;
@@ -179,7 +175,6 @@ static DWORD __stdcall QServer98Thread(void *pContext)
 					WSASetLastError(0);
 #line 210
 					FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 172
 					hAccepted = accept(ptServer->hListenSocket, (SOCKADDR *)&tAddress, &nLength);
 					if (hAccepted != INVALID_SOCKET)
 						break;
@@ -228,12 +223,10 @@ static DWORD __stdcall QServer98Thread(void *pContext)
 			ptClient = QServerFindClient(ptServer, hSocket);
 #line 267
 			FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 238
 			if (ptClient)
 			{
 #line 270
 				FOG_ENTER_CRITICAL_SECTION(&ptClient->tLock);
-#line 241
 				nSize = ptClient->nMsgBuffSize;
 #line 272
 				D2ASSERT(nSize >= 0 && nSize < READ_BUFFER_SIZE);
@@ -249,7 +242,6 @@ static DWORD __stdcall QServer98Thread(void *pContext)
 				{
 #line 283
 					FOG_ENTER_CRITICAL_SECTION(&ptClient->tLock);
-#line 286
 					ptClient->nMsgBuffSize += nResult;
 					LeaveCriticalSection(&ptClient->tLock);
 					QServerParse(ptServer, ptClient);

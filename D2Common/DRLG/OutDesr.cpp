@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\DRLG\\OutDesr.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "Drlg.h"
 
@@ -47,7 +48,7 @@ static void __fastcall sStampTownSide(DRLGLEVEL *ptLevel)
 	ptOutdoor = ptLevel->field_38.pOutdoor;
 	for (ptLink = ptOutdoor->ptLevelLinks; ptLink; ptLink = ptLink->ptNext)
 	{
-		if (ptLink->ptLevel->nLevelId == 40)
+		if (ptLink->ptDrlgLevel->eLevelId == 40)
 		{
 			if (ptLink->nDirection == 3)
 				OutdoorsStampPreset(ptLevel, 0, ptOutdoor->tCellRect.nSizeTileY - 1, 363, -1, FALSE);
@@ -102,7 +103,7 @@ void __fastcall OutDesrGenerate(DRLGLEVEL *ptLevel)
 {
 	OutdoorsMarkOutline(ptLevel);
 	OutdoorsMarkInterior(ptLevel);
-	switch (ptLevel->nLevelId)
+	switch (ptLevel->eLevelId)
 	{
 	case 41:
 		sStampTownSide(ptLevel);
@@ -160,12 +161,12 @@ static void __fastcall sPlaceDefs(DRLGLEVEL *ptLevel, int *pnDefs, int nCount, B
 		nIndex = (int)SeedRand(&ptLevel->tSeed, nCount);
 	else
 		nIndex = 0;
-	D2CommonLvlTblsGetPrest(pnDefs[nIndex]);
+	LvlTblsGetPrest(pnDefs[nIndex]);
 	for (n = nCount; n > 0; n--)
 	{
 		if (fAllFiles)
 		{
-			nFiles = ((PTLVLPRESTTXT)D2CommonLvlTblsGetPrest(pnDefs[nIndex]))->Files;
+			nFiles = (LvlTblsGetPrest(pnDefs[nIndex]))->Files;
 			for (nFile = 0; nFile < nFiles; nFile++)
 				OutdoorsPlacePreset(ptLevel, pnDefs[nIndex], nFile, 0, 15);
 		}
@@ -196,7 +197,7 @@ static void __fastcall sAddTheExitsAndStuff(DRLGLEVEL *ptLevel)
 {
 	BOOL fAdded;
 
-	switch (ptLevel->nLevelId)
+	switch (ptLevel->eLevelId)
 	{
 	case 41:
 	case 42:

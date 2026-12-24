@@ -125,14 +125,12 @@ void __fastcall SkillsSorSpawnInfernoFlame(UNIT *ptUnit, int nLevel, DWORD dwMis
 	UNIT *ptMissile;
 	MISSILESTXT *ptStats;
 	DWORD dwMissileId;
-	int i;
 
 	if (!SkillsGetAimPosition(ptUnit, (DWORD *)&nX, (DWORD *)&nY))
 		return;
 	dwMissileId = D2CommonSeedRand(&ptUnit->tSeed, 2) ? dwMissile : dwMissile2;
 	nRange = D2CommonSkillsCalcParamOneByLevel(SKILL_INFERNO, nLevel);
-	for (i = 0; i < 21; i++)
-		((DWORD *)&tCreate)[i] = 0;
+	memset(&tCreate, 0, sizeof(tCreate));
 	nRange >>= 1;
 	tCreate.dwFlags = 32800;
 	tCreate.dwMissile = dwMissileId;
@@ -192,8 +190,7 @@ static void __fastcall SkillsSorOnChargedBoltUse(UNIT *ptUnit, int nLevel)
 
 	ptUnit->dwFlags0 |= 64;
 	nCount = D2CommonSkillsCalcParamOneByLevel(SKILL_CHARGED_BOLT, nLevel);
-	for (i = 0; i < 21; i++)
-		((DWORD *)&tCreateMissile)[i] = 0;
+	memset(&tCreateMissile, 0, sizeof(tCreateMissile));
 	tCreateMissile.dwFlags = 33;
 	tCreateMissile.hSource = ptUnit;
 	tCreateMissile.nX = (int)D2CommonUnitGetX(ptUnit);
@@ -512,7 +509,6 @@ void __fastcall SkillsSorSpawnReturnFire(UNIT *ptMissile, UNIT *ptTarget)
 	CMISSILEARGS tCreate;
 	UNIT *ptOwner;
 	DWORD hList;
-	int i;
 
 	ptOwner = UnitFindReferenced(ptMissile);
 	hList = D2CommonStatsFindListByState(ptTarget, 20);
@@ -522,8 +518,7 @@ void __fastcall SkillsSorSpawnReturnFire(UNIT *ptMissile, UNIT *ptTarget)
 		return;
 	if (!((MISSILESTXT *)D2CommonMissileTblsGetMissile(ptMissile->dwClassId))->ReturnFire)
 		return;
-	for (i = 0; i < 21; i++)
-		((DWORD *)&tCreate)[i] = 0;
+	memset(&tCreate, 0, sizeof(tCreate));
 	tCreate.dwFlags = 32;
 	tCreate.hSource = ptTarget;
 	tCreate.hSpawnLocation = ptTarget;

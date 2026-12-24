@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\Drlg\\DrlgAnim.cpp"
 #include "../D2Common.h"
-#include "D2Common.imports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "Drlg.h"
 #include "FogImports.h"
@@ -13,7 +14,7 @@ void __fastcall DrlgRoomAnimateNear(ROOM *ptRoom)
 
 	for (i = 0; i < ptRoom->nNumNear; i++)
 	{
-		ptNear = ptRoom->pptNear[i];
+		ptNear = ptRoom->pptVisibleRooms[i];
 		if (!(ptNear->dwFlags & 134217728))
 			continue;
 		if (!ptNear->ptDrlgTiles)
@@ -57,7 +58,7 @@ static void __fastcall sAnimateTiles(ROOM *ptRoom, int nStep, PTDRLGTILE ptTiles
 	int n;
 	int nGrid;
 
-	pPool = ptRoom->ptLevel->ptAct->pMemPool;
+	pPool = ptRoom->ptDrlgLevel->ptDrlg->pMemPool;
 	if (!ptTiles)
 		return;
 	if (!nStep)
@@ -156,20 +157,20 @@ void __fastcall DrlgRoomSyncAnimFrames(ROOM *ptFrom, ROOM *ptTo)
 	if (ptFrom)
 	{
 		nCount = ptFrom->nNumNear;
-		pptNear = ptFrom->pptNear;
+		pptNear = ptFrom->pptVisibleRooms;
 		for (i = 0; i < nCount; i++)
 		{
-			ptTiles = ptFrom->pptNear[i]->ptDrlgTiles;
+			ptTiles = ptFrom->pptVisibleRooms[i]->ptDrlgTiles;
 			if (ptTiles && ptTiles->ptFirstAnim)
 			{
-				nFrame = ptFrom->pptNear[i]->ptDrlgTiles->ptFirstAnim->nAnimPos;
+				nFrame = ptFrom->pptVisibleRooms[i]->ptDrlgTiles->ptFirstAnim->nAnimPos;
 				break;
 			}
 		}
 	}
 	for (i = 0; i < ptTo->nNumNear; i++)
 	{
-		ptTiles = ptTo->pptNear[i]->ptDrlgTiles;
+		ptTiles = ptTo->pptVisibleRooms[i]->ptDrlgTiles;
 		if (!ptTiles)
 			continue;
 		for (ptAnim = ptTiles->ptFirstAnim; ptAnim; ptAnim = ptAnim->ptNext)

@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\DRLG\\OutRoom.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "Drlg.h"
 
@@ -21,12 +22,12 @@ void __fastcall OutRoomBuildTilesA(ROOM *ptRoom)
 	int nY;
 	int i; int nLevelId;
 
-	ptLevel = ptRoom->ptLevel;
-	pPool = ptLevel->ptAct->pMemPool;
-	nLevelId = ptLevel->nLevelId;
+	ptLevel = ptRoom->ptDrlgLevel;
+	pPool = ptLevel->ptDrlg->pMemPool;
+	nLevelId = ptLevel->eLevelId;
 	bAct = DrlgGetActNum(nLevelId);
 	ptInfo = ptRoom->field_20.ptOutdoor;
-	ptRecord = (PTLEVELSREC)D2CommonLvlTblsGetLevelDef(nLevelId);
+	ptRecord = LvlTblsGetLevelDef(nLevelId);
 	nSizeX = ptRoom->tCoords.nSizeTileX + 1;
 	nSizeY = ptRoom->tCoords.nSizeTileY + 1;
 	nWaypoint = (ptRoom->dwFlags >> 16) & 3;
@@ -113,7 +114,7 @@ ROOM *__fastcall OutRoomNew(DRLGLEVEL *ptLevel, int nX, int nY, int nSizeX, int 
 	ptInfo = ptRoom->field_20.ptOutdoor;
 	ptInfo->nCellFlags = (int)dwCellFlags;
 	ptInfo->field_58 = nCellValue;
-	ptRecord = (PTLEVELSREC)D2CommonLvlTblsGetLevelDef(ptLevel->nLevelId);
+	ptRecord = LvlTblsGetLevelDef(ptLevel->eLevelId);
 	ptInfo->nSubType = ptRecord->SubType;
 	ptInfo->nSubTheme = ptRecord->SubTheme;
 	ptInfo->dwSubPicks = TileSubRoomPick(ptRoom, ptRecord->SubType, ptRecord->SubTheme);
@@ -126,7 +127,7 @@ void __fastcall OutRoomFreeInfo(ROOM *ptRoom)
 	void *pPool;
 
 	ptInfo = ptRoom->field_20.ptOutdoor;
-	pPool = ptRoom->ptLevel->ptAct->pMemPool;
+	pPool = ptRoom->ptDrlgLevel->ptDrlg->pMemPool;
 	if (ptInfo)
 	{
 		DrlgGridFree(pPool, &ptInfo->tOrientations);
@@ -148,7 +149,7 @@ void __fastcall OutRoomFreeGrids(ROOM *ptRoom)
 	ptInfo = ptRoom->field_20.ptOutdoor;
 	if (ptInfo)
 	{
-		pPool = ptRoom->ptLevel->ptAct->pMemPool;
+		pPool = ptRoom->ptDrlgLevel->ptDrlg->pMemPool;
 		DrlgGridFree(pPool, &ptInfo->tOrientations);
 		DrlgGridFree(pPool, &ptInfo->tWalls);
 		DrlgGridFree(pPool, &ptInfo->tFloors);
@@ -163,7 +164,7 @@ void __fastcall OutRoomNewInfo(ROOM *ptRoom)
 	DWORD i;
 
 #line 195
-	ptInfo = (OUTROOMINFO *)D2ALLOCPOOL(ptRoom->ptLevel->ptAct->pMemPool, sizeof(OUTROOMINFO));
+	ptInfo = (OUTROOMINFO *)D2ALLOCPOOL(ptRoom->ptDrlgLevel->ptDrlg->pMemPool, sizeof(OUTROOMINFO));
 	for (i = 0; i < sizeof(OUTROOMINFO) / sizeof(DWORD); i++)
 		((DWORD *)ptInfo)[i] = 0;
 	ptRoom->field_20.ptOutdoor = ptInfo;

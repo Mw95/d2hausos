@@ -168,7 +168,7 @@ EXPORTS
     ?PathSetRoom_syk@@YGXPAUPATH@@K@Z @10165 NONAME
     ?PathGetPrevRoom_1j0@@YGKPAUPATH@@@Z @10166 NONAME
     ?PathClearPrevRoom_33a@@YGXPAUPATH@@@Z @10167 NONAME
-    ?PathSetTargetCoord_4dm@@YGXPAUPATH@@GG@Z @10168 NONAME
+    ?PathSetTargetCoord_gx@@YGXPAUPATH@@HH@Z @10168 NONAME
     ?PathGetTargetSnapshot_87@@YGXPAUPATH@@PAK1@Z @10169 NONAME
     ?PathTestLeftRoom_g5q@@YGKPAUPATH@@@Z @10170 NONAME
     ?PathSetLeftRoom_tlf@@YGXPAUPATH@@H@Z @10171 NONAME
@@ -409,7 +409,7 @@ EXPORTS
     ?UnitGetDistanceX_e6l@@YGKPAUUNIT@@0@Z @10406 NONAME
     ?UnitGetDistanceY_f6@@YGKPAUUNIT@@0@Z @10407 NONAME
     ?UnitPathSetExtra_0ak@@YGXPAUUNIT@@KK@Z @10408 NONAME
-    ?UnitSyncPosition_dd0@@YGKPAUUNIT@@@Z @10409 NONAME
+    ?UnitSyncPosition_1xt@@YGEPAUUNIT@@@Z @10409 NONAME
     ?UnitSetLinkedUnit_o@@YGXPAUUNIT@@PAK@Z @10410 NONAME
     ?UnitSetLinkedUnitIds_qzy@@YGXPAUUNIT@@KK@Z @10411 NONAME
     ?UnitSetSecondLinkedUnit_khx@@YGXPAUUNIT@@PAK@Z @10412 NONAME

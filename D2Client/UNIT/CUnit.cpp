@@ -1205,7 +1205,7 @@ static BOOL __fastcall UnitFindComponentBox(UNIT *ptUnit, DWORD dwMode, DWORD dw
 	int nOffsetY;
 	int nSize;
 
-	if (!(!GfxUtil100d2e70(ptUnit, dwComponent)))
+	if (!(!GFXUTILDoesUnitUseComponent(ptUnit, dwComponent)))
 	{
 		memset(&tCelContext, 0, sizeof(tCelContext));
 		if (!GFXUTILUnitGetCelContext(&tCelContext, ptUnit, 0, D2CommonUnitGetPathFlagByte(ptUnit), nAnimFrame, &dwOut, (BYTE)dwComponent, 0xFFFFFFFF))
@@ -1636,7 +1636,6 @@ const WORD * __fastcall UnitGetName(UNIT *ptUnit)
 		}
 		return NULL; }
 }
-#line 2274
 
 BOOL __fastcall UnitUpdateDrawColorCount(UNIT *ptUnit)
 {
@@ -1900,7 +1899,7 @@ void __fastcall UnitUpdatePathFromServer(UNIT *ptUnit)
 	D2ASSERT(gnGameType == GT_SINGLE_PLAYER);
 	eType = ptUnit->eType;
 	dwId = ptUnit->dwId;
-	ptServerUnit = (UNIT *)D2gameDebugFindUnit(eType, dwId);
+	ptServerUnit = DebugFindUnit(eType, dwId);
 	if (!ptServerUnit)
 		return;
 	ptServerPath = ptServerUnit->ptPath;
