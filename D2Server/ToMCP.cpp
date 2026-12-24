@@ -157,7 +157,7 @@ BOOL __fastcall ToMCPSendIdentityRequest(void)
 	BYTE bTag;
 
 	bTag = 1;
-	return FogD2QSSocketSend(gpMcpConnection, &bTag, 1);
+	return D2QSSocketSend(gpMcpConnection, &bTag, 1);
 }
 
 BOOL __fastcall ToMCPSendVersion(void)
@@ -169,7 +169,7 @@ BOOL __fastcall ToMCPSendVersion(void)
 	tRecord.bTag = 2;
 	tRecord.dwId1 = 1230518326;
 	tRecord.dwId2 = 1144144982;
-	return FogD2QSSocketSend(gpMcpConnection, &tRecord, sizeof(TOMCPID));
+	return D2QSSocketSend(gpMcpConnection, &tRecord, sizeof(TOMCPID));
 }
 
 BOOL __fastcall ToMCPSendNoInfo(void)
@@ -180,7 +180,7 @@ BOOL __fastcall ToMCPSendNoInfo(void)
 	tRecord.field_05 = 0;
 	tRecord.field_09 = 0;
 	tRecord.bTag = 3;
-	return FogD2QSSocketSend(gpMcpConnection, &tRecord, 265);
+	return D2QSSocketSend(gpMcpConnection, &tRecord, 265);
 }
 
 BOOL __fastcall ToMCPSendGameInfo(D2SERVERGAMEINFO *ptGame, BOOL fLast)
@@ -198,12 +198,12 @@ BOOL __fastcall ToMCPSendGameInfo(D2SERVERGAMEINFO *ptGame, BOOL fLast)
 	tRecord.field_0c = (BYTE)ptGame->adwStats[2];
 	tRecord.bTag = 4;
 	tRecord.fMore = fLast == 0;
-	nLength = StormSStrCopy(tRecord.szText, ptGame->szName, 512);
+	nLength = SStrCopy(tRecord.szText, ptGame->szName, 512);
 	pszText = tRecord.szText + nLength + 1;
-	nLength = StormSStrCopy(pszText, ptGame->field_74, 512);
+	nLength = SStrCopy(pszText, ptGame->field_74, 512);
 	pszText += nLength + 1;
-	wSize = StormSStrCopy(pszText, gszIniBlank, 512) + (WORD)(pszText - tRecord.szText) + 18;
-	return FogD2QSSocketSend(gpMcpConnection, &tRecord, wSize);
+	wSize = SStrCopy(pszText, gszIniBlank, 512) + (WORD)(pszText - tRecord.szText) + 18;
+	return D2QSSocketSend(gpMcpConnection, &tRecord, wSize);
 }
 
 BOOL __fastcall ToMCPGameList(void)
@@ -226,7 +226,7 @@ BOOL __fastcall ToMCPCloseGame(DWORD dwGameId)
 
 	tRecord.dwValue = dwGameId;
 	tRecord.bTag = 5;
-	return FogD2QSSocketSend(gpMcpConnection, &tRecord, 5);
+	return D2QSSocketSend(gpMcpConnection, &tRecord, 5);
 }
 
 BOOL __stdcall ToMCPCreateGameReply(int nServId, int nMcpId, int nError)
@@ -238,7 +238,7 @@ BOOL __stdcall ToMCPCreateGameReply(int nServId, int nMcpId, int nError)
 	tRecord.dwMcpId = nMcpId;
 	tRecord.dwServId = nServId;
 	tRecord.dwError = nError;
-	return FogD2QSSocketSend(gpMcpConnection, &tRecord, 13);
+	return D2QSSocketSend(gpMcpConnection, &tRecord, 13);
 }
 
 BOOL __fastcall ToMCPJoinGameReply(DWORD dwMcpId, DWORD dwServId, DWORD dwToken, DWORD dwError)
@@ -251,7 +251,7 @@ BOOL __fastcall ToMCPJoinGameReply(DWORD dwMcpId, DWORD dwServId, DWORD dwToken,
 	tRecord.dwServId = dwServId;
 	tRecord.dwToken = dwToken;
 	tRecord.dwError = dwError;
-	return FogD2QSSocketSend(gpMcpConnection, &tRecord, 17);
+	return D2QSSocketSend(gpMcpConnection, &tRecord, 17);
 }
 
 BOOL __fastcall ToMCPPlayerLeft(DWORD dwGameId, DWORD dwClass, DWORD dwLevel, DWORD dwExperience, DWORD dwExperienceHigh, DWORD dwFlags, const char *pszName, const char *pszSummary)
@@ -267,11 +267,11 @@ BOOL __fastcall ToMCPPlayerLeft(DWORD dwGameId, DWORD dwClass, DWORD dwLevel, DW
 	tRecord.bTag = 8;
 	tRecord.wLevel = (WORD)dwLevel;
 	tRecord.field_0f = dwExperienceHigh;
-	nLength = StormSStrCopy(tRecord.szText, pszName, 512);
+	nLength = SStrCopy(tRecord.szText, pszName, 512);
 	pszText = tRecord.szText + nLength + 1;
-	nLength = StormSStrCopy(pszText, pszSummary, 512);
+	nLength = SStrCopy(pszText, pszSummary, 512);
 	nLength += (pszText - tRecord.szText) + 22;
-	return FogD2QSSocketSend(gpMcpConnection, &tRecord, nLength);
+	return D2QSSocketSend(gpMcpConnection, &tRecord, nLength);
 }
 
 BOOL __fastcall ToMCPSendPlayerEntered(DWORD dwArg, const char *pszText, WORD wClass, WORD wLevel, WORD wArg3)
@@ -284,8 +284,8 @@ BOOL __fastcall ToMCPSendPlayerEntered(DWORD dwArg, const char *pszText, WORD wC
 	tRecord.field_07 = wLevel;
 	tRecord.bTag = 10;
 	tRecord.field_09 = wArg3;
-	nLength = StormSStrCopy(tRecord.szText, pszText, 512);
-	return FogD2QSSocketSend(gpMcpConnection, &tRecord, nLength + 12);
+	nLength = SStrCopy(tRecord.szText, pszText, 512);
+	return D2QSSocketSend(gpMcpConnection, &tRecord, nLength + 12);
 }
 
 BOOL __fastcall ToMCPSendDword(DWORD dwArg)
@@ -294,7 +294,7 @@ BOOL __fastcall ToMCPSendDword(DWORD dwArg)
 
 	tRecord.dwValue = dwArg;
 	tRecord.bTag = 9;
-	return FogD2QSSocketSend(gpMcpConnection, &tRecord, 5);
+	return D2QSSocketSend(gpMcpConnection, &tRecord, 5);
 }
 
 BOOL __fastcall ToMCPSendTick(void)
@@ -302,7 +302,7 @@ BOOL __fastcall ToMCPSendTick(void)
 	BYTE bTag;
 
 	bTag = 11;
-	return FogD2QSSocketSend(gpMcpConnection, &bTag, 1);
+	return D2QSSocketSend(gpMcpConnection, &bTag, 1);
 }
 
 BOOL __fastcall ToMCPGuildSave(const char *pszTag, const BYTE *pbData, int nLength)
@@ -322,7 +322,7 @@ BOOL __fastcall ToMCPGuildSave(const char *pszTag, const BYTE *pbData, int nLeng
 		if (nLength <= GUILD_CHUNK)
 			tRecord.wChunk = (WORD)nLength;
 		memcpy(tRecord.abData, pbData + tRecord.wOffset, tRecord.wChunk);
-		fResult = FogD2QSSocketSend(gpMcpConnection, &tRecord, tRecord.wChunk + 11);
+		fResult = D2QSSocketSend(gpMcpConnection, &tRecord, tRecord.wChunk + 11);
 		nLength -= tRecord.wChunk;
 		tRecord.wOffset += tRecord.wChunk;
 	}
@@ -339,7 +339,7 @@ BOOL __fastcall ToMCPSendTwoTexts(const char *pszText1, BYTE bArg, const char *p
 	tRecord.bTag = 14;
 	strcpy(tRecord.szText1, pszText1);
 	strcpy(tRecord.szText2, pszText2);
-	return FogD2QSSocketSend(gpMcpConnection, &tRecord, 26);
+	return D2QSSocketSend(gpMcpConnection, &tRecord, 26);
 }
 
 BOOL __fastcall ToMCPCharInfo(const char *pszName, WORD wClass, DWORD dwLevel, unsigned __int64 qwExperience, DWORD dwFlags)
@@ -363,8 +363,8 @@ BOOL __fastcall ToMCPCharInfo(const char *pszName, WORD wClass, DWORD dwLevel, u
 	tRecord.bTag = 15;
 	tRecord.qwExperience = qwExperience;
 	tRecord.wFlags = (WORD)dwFlags;
-	nLength = StormSStrCopy(tRecord.szName, pszName, 512);
-	return FogD2QSSocketSend(gpMcpConnection, &tRecord, nLength + 16);
+	nLength = SStrCopy(tRecord.szName, pszName, 512);
+	return D2QSSocketSend(gpMcpConnection, &tRecord, nLength + 16);
 }
 BOOL __fastcall ToMCPSendIdClassText(DWORD dwArg, const char *pszText, WORD wClass, BYTE bArg)
 {
@@ -377,8 +377,8 @@ BOOL __fastcall ToMCPSendIdClassText(DWORD dwArg, const char *pszText, WORD wCla
 	tRecord.bClass = (BYTE)wClass;
 	tRecord.bTag = 16;
 	tRecord.field_06 = bArg;
-	nLength = StormSStrCopy(tRecord.szText, pszText, 512);
-	return FogD2QSSocketSend(gpMcpConnection, &tRecord, nLength + 8);
+	nLength = SStrCopy(tRecord.szText, pszText, 512);
+	return D2QSSocketSend(gpMcpConnection, &tRecord, nLength + 8);
 }
 
 BOOL __fastcall ToMCPStatus(const D2SERVERSTATUS *ptStatus)
@@ -392,11 +392,11 @@ BOOL __fastcall ToMCPStatus(const D2SERVERSTATUS *ptStatus)
 	tRecord.field_05 = ptStatus->field_02;
 	tRecord.wMaxPlayers = (WORD)ServerGetMaxPlayers();
 	tRecord.dwUptime = ServerGetUptime();
-	FogAsyncDataGetMemoryStatus(&tRecord.adwMemory[0], &tRecord.adwMemory[1], &tRecord.adwMemory[2], &tRecord.adwMemory[3]);
-	qwDiskFree = ((unsigned __int64 (__cdecl *)(void))FogAsyncDataGetFreeDiskSpaceRaw)() >> 10;
+	AsyncDataGetMemoryStatus(&tRecord.adwMemory[0], &tRecord.adwMemory[1], &tRecord.adwMemory[2], &tRecord.adwMemory[3]);
+	qwDiskFree = ((unsigned __int64 (__cdecl *)(void))AsyncDataGetFreeDiskSpaceRaw)() >> 10;
 	if (qwDiskFree > 0xFFFFFFFF)
 		qwDiskFree = 0xFFFFFFFF;
 	tRecord.dwDiskFree = (DWORD)qwDiskFree;
 	tRecord.field_21 = ptStatus->bFramesPerSecond;
-	return FogD2QSSocketSend(gpMcpConnection, &tRecord, 34);
+	return D2QSSocketSend(gpMcpConnection, &tRecord, 34);
 }

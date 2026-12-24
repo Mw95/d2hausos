@@ -96,7 +96,7 @@ D2SERVERGAMEINFO * __fastcall DisplayGetSelectedGame(void)
 		SendDlgItemMessageA(ghStatusDialog, IDC_GAMELIST, LB_GETTEXT, nSel, (LPARAM)szName);
 		if (strcmp(sgszSelected, szName))
 		{
-			StormSStrCopy(sgszSelected, szName, 2147483647);
+			SStrCopy(sgszSelected, szName, 2147483647);
 			sgfSelChanged = TRUE;
 		}
 		for (ptGame = gptGames; ptGame; ptGame = ptGame->ptNext)

@@ -4,12 +4,12 @@
 inline void __cdecl operator delete(void *pMemory)
 {
 	if (pMemory)
-		StormSMemFree(pMemory, "delete", -1, 0);
+		SMemFree(pMemory, "delete", -1, 0);
 }
 
 inline void *__cdecl operator new(unsigned int nSize)
 {
-	return StormSMemAlloc(nSize, "new", -1, 0);
+	return SMemAlloc(nSize, "new", -1, 0);
 }
 
 #endif

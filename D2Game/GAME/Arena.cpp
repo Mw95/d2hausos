@@ -2,12 +2,11 @@
 #include "../D2game.h"
 #include "../StormNew.h"
 #include "D2Macros.h"
-#include "../D2gameImports.h"
 #include "Arena.h"
 #include "Game.h"
 #include "Clients.h"
 #include "SCmd.h"
-#include "D2NetImports.h"
+#include "D2Net.imports.h"
 
 void __stdcall GameKickClient(DWORD dwClientId);
 
@@ -55,7 +54,7 @@ void __fastcall ArenaUnitNew(GAME *ptGame, UNIT *hUnit)
 	ptArenaUnit = (ARENAUNIT *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(ARENAUNIT));
 	for (i = 0; i < (int)(sizeof(ARENAUNIT) / sizeof(DWORD)); i++)
 		((DWORD *)ptArenaUnit)[i] = 0;
-	ptPlayerInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hUnit);
+	ptPlayerInfo = (PLRINFO *)UnitGetPlrInfo(hUnit);
 #line 78
 	D2ASSERT(ptPlayerInfo);
 	ptPlayerInfo->ptArenaUnit = ptArenaUnit;
@@ -65,7 +64,7 @@ void __fastcall ArenaUnitFree(GAME *ptGame, UNIT *hUnit)
 {
 	PLRINFO *ptPlayerInfo;
 
-	ptPlayerInfo = (PLRINFO *)D2CommonUnitGetPlrInfo(hUnit);
+	ptPlayerInfo = (PLRINFO *)UnitGetPlrInfo(hUnit);
 #line 86
 	D2ASSERT(ptPlayerInfo);
 	if (ptPlayerInfo->ptArenaUnit)
@@ -82,7 +81,7 @@ void __fastcall ArenaUnitClear(GAME *ptGame, UNIT *hUnit)
 
 #line 201
 	D2ASSERT(UnitGetType ( hUnit ) == UNIT_PLAYER);
-	ptArenaUnit = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->ptArenaUnit;
+	ptArenaUnit = ((PLRINFO *)UnitGetPlrInfo(hUnit))->ptArenaUnit;
 #line 205
 	D2ASSERT(ptArenaUnit);
 	ptArenaUnit->field_04 = 0;
@@ -99,7 +98,7 @@ __inline DWORD ArenaUnitGetTagGate(UNIT *hUnit)
 {
 	ARENAUNIT *ptArenaUnit;
 
-	ptArenaUnit = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->ptArenaUnit;
+	ptArenaUnit = ((PLRINFO *)UnitGetPlrInfo(hUnit))->ptArenaUnit;
 #line 223
 	D2ASSERT(ptArenaUnit);
 	return ptArenaUnit->field_04;
@@ -110,7 +109,7 @@ __inline WORD ArenaUnitGetTag(UNIT *hUnit)
 {
 	ARENAUNIT *ptArenaUnit;
 
-	ptArenaUnit = ((PLRINFO *)D2CommonUnitGetPlrInfo(hUnit))->ptArenaUnit;
+	ptArenaUnit = ((PLRINFO *)UnitGetPlrInfo(hUnit))->ptArenaUnit;
 #line 233
 	D2ASSERT(ptArenaUnit);
 	return ptArenaUnit->wSortKey;
@@ -281,7 +280,7 @@ void __fastcall ArenaSrvMsgDispatch(SRVMSG *ptMsg, DWORD dwLength)
 			if (dwError)
 			{
 				SCmdSendJoinError(dwClientId, dwError);
-				D2NetServerDisconnect(dwClientId);
+				ServerDisconnect(dwClientId);
 			}
 		}
 		szName[0] = 0;
@@ -320,7 +319,7 @@ void __fastcall ArenaSrvMsgDispatch(SRVMSG *ptMsg, DWORD dwLength)
 		}
 		break;
 	case 9:
-		D2gameGameKickClient(dwClientId);
+		GameKickClient(dwClientId);
 		return;
 	default:
 		return;

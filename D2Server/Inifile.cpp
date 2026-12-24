@@ -55,8 +55,8 @@ void __fastcall IniGetModuleDir(char *pszPath)
 	GetModuleFileNameA(NULL, pszPath, MAX_PATH);
 	pszPath[MAX_PATH - 1] = 0;
 	pszSlash = pszPath;
-	while (*pszSlash && StormSStrChr(pszSlash + 1, '\\'))
-		pszSlash = StormSStrChr(pszSlash + 1, '\\');
+	while (*pszSlash && SStrChr(pszSlash + 1, '\\'))
+		pszSlash = SStrChr(pszSlash + 1, '\\');
 	*pszSlash = 0;
 }
 
@@ -190,7 +190,7 @@ BOOL __fastcall IniRead(void)
 		ServerLog(TRUE, "[INIFILE]  Unable to open initialization file: %s", szPath);
 		return FALSE;
 	}
-	dwLocalAddress = inet_addr(FogSafesockGetLocalAddress());
+	dwLocalAddress = inet_addr(SafesockGetLocalAddress());
 	if (dwLocalAddress == INADDR_NONE)
 	{
 		ServerLog(TRUE, "[INIFILE]  Unable to get local ip address.");
@@ -242,7 +242,7 @@ BOOL __fastcall IniRead(void)
 				ServerLog(TRUE, "[INIFILE]  Error parsing line (%d)  -- Unable to read realm name.", nLine);
 				break;
 			}
-			StormSStrCopy(sgtRealm.szName, pszToken, 16);
+			SStrCopy(sgtRealm.szName, pszToken, 16);
 			ServerLog(TRUE, "[INIFILE]  KEYWORD:NAME         VALUE:%s", pszToken);
 			break;
 
@@ -253,7 +253,7 @@ BOOL __fastcall IniRead(void)
 				ServerLog(TRUE, "[INIFILE]  Error parsing line (%d)  -- Unable to read realm description.", nLine);
 				break;
 			}
-			StormSStrCopy(sgtRealm.szDesc, pszToken, 128);
+			SStrCopy(sgtRealm.szDesc, pszToken, 128);
 			ServerLog(TRUE, "[INIFILE]  KEYWORD:DESC         VALUE:%s", pszToken);
 			break;
 
@@ -264,7 +264,7 @@ BOOL __fastcall IniRead(void)
 				ServerLog(TRUE, "[INIFILE]  Error parsing line (%d)  -- Unable to read admin password.", nLine);
 				break;
 			}
-			StormSStrCopy(sgtRealm.szAdminPass, pszToken, 16);
+			SStrCopy(sgtRealm.szAdminPass, pszToken, 16);
 			ServerLog(TRUE, "[INIFILE]  KEYWORD:ADMINPASS    VALUE:%s", pszToken);
 			break;
 
@@ -275,7 +275,7 @@ BOOL __fastcall IniRead(void)
 				ServerLog(TRUE, "[INIFILE]  Error parsing line (%d)  -- Unable to read admin password.", nLine);
 				break;
 			}
-			StormSStrCopy(sgtRealm.szPublicPass, pszToken, 16);
+			SStrCopy(sgtRealm.szPublicPass, pszToken, 16);
 			ServerLog(TRUE, "[INIFILE]  KEYWORD:PUBLICPASS   VALUE:%s", pszToken);
 			break;
 
@@ -286,7 +286,7 @@ BOOL __fastcall IniRead(void)
 				ServerLog(TRUE, "[INIFILE]  Error parsing line (%d)  -- Unable to read battle net ip.", nLine);
 				break;
 			}
-			StormSStrCopy(sgtRealm.szBnetIp, pszToken, 1024);
+			SStrCopy(sgtRealm.szBnetIp, pszToken, 1024);
 			ServerLog(TRUE, "[INIFILE]  KEYWORD:BNETIP       VALUE:%s", pszToken);
 			break;
 
@@ -303,7 +303,7 @@ BOOL __fastcall IniRead(void)
 				ServerLog(TRUE, "[INIFILE]  Error parsing line (%d)  -- Unable to read MCP ip.", nLine);
 				break;
 			}
-			StormSStrCopy(sgtRealm.szMcpIp, pszToken, 24);
+			SStrCopy(sgtRealm.szMcpIp, pszToken, 24);
 			sgtRealm.dwMcpIp = dwAddress;
 			tAddress.s_addr = dwAddress;
 			ServerLog(TRUE, "[INIFILE]  KEYWORD:MCPIP        VALUE:%s", inet_ntoa(tAddress));
@@ -407,7 +407,7 @@ BOOL __fastcall IniRead(void)
 				ServerLog(TRUE, "[INIFILE]  Error parsing line (%d)  -- Exceeded maximum # of announcements.", nLine);
 				break;
 			}
-			StormSStrCopy(sgtRealm.aszAnnounce[sgtRealm.nAnnounce++], pszToken, ANNOUNCE_LEN);
+			SStrCopy(sgtRealm.aszAnnounce[sgtRealm.nAnnounce++], pszToken, ANNOUNCE_LEN);
 			ServerLog(TRUE, "[INIFILE]  KEYWORD:ANNOUNCE     VALUE:%s", pszToken);
 			break;
 
@@ -545,7 +545,7 @@ BOOL __fastcall IniSetAnnounce(int nIndex, const char *pszText)
 {
 	if (nIndex < 0 || nIndex >= sgtRealm.nAnnounce)
 		return FALSE;
-	StormSStrCopy(sgtRealm.aszAnnounce[nIndex], pszText, ANNOUNCE_LEN);
+	SStrCopy(sgtRealm.aszAnnounce[nIndex], pszText, ANNOUNCE_LEN);
 	return TRUE;
 }
 
@@ -553,7 +553,7 @@ BOOL __fastcall IniAddAnnounce(const char *pszText)
 {
 	if (sgtRealm.nAnnounce >= MAX_ANNOUNCE)
 		return FALSE;
-	StormSStrCopy(sgtRealm.aszAnnounce[sgtRealm.nAnnounce], pszText, ANNOUNCE_LEN);
+	SStrCopy(sgtRealm.aszAnnounce[sgtRealm.nAnnounce], pszText, ANNOUNCE_LEN);
 	sgtRealm.nAnnounce++;
 	return TRUE;
 }
@@ -564,7 +564,7 @@ BOOL __fastcall IniInsertAnnounce(int nIndex, const char *pszText)
 		return FALSE;
 	if (nIndex < sgtRealm.nAnnounce - 1)
 		memmove(sgtRealm.aszAnnounce[nIndex + 1], sgtRealm.aszAnnounce[nIndex], (sgtRealm.nAnnounce - nIndex) * ANNOUNCE_LEN);
-	StormSStrCopy(sgtRealm.aszAnnounce[nIndex], pszText, ANNOUNCE_LEN);
+	SStrCopy(sgtRealm.aszAnnounce[nIndex], pszText, ANNOUNCE_LEN);
 	sgtRealm.nAnnounce++;
 	return TRUE;
 }

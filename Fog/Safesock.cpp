@@ -30,7 +30,7 @@ void __fastcall SafesockSetFileOptions(DWORD dwOption, DWORD dwOption2)
 
 DWORD __fastcall SafesockOpenStormFile(DWORD dwFileName, DWORD dwFileHandleOut)
 {
-	return StormSFileOpenFile(dwFileName, dwFileHandleOut);
+	return SFileOpenFile(dwFileName, dwFileHandleOut);
 }
 
 DWORD __fastcall SafesockCloseStormFile(DWORD dwArg)
@@ -40,16 +40,16 @@ DWORD __fastcall SafesockCloseStormFile(DWORD dwArg)
 
 DWORD __fastcall SafesockReadStormFile(DWORD dwFile, DWORD dwBuffer, DWORD dwBytes, DWORD dwBytesReadOut, DWORD dwOverlapped, DWORD dwCallback)
 {
-	return StormSFileReadFileEx(dwFile, dwBuffer, dwBytes, dwBytesReadOut, dwOverlapped, dwCallback);
+	return SFileReadFileEx(dwFile, dwBuffer, dwBytes, dwBytesReadOut, dwOverlapped, dwCallback);
 }
 DWORD __fastcall SafesockGetStormFileSize(DWORD dwFile, DWORD dwFileSizeHighOut)
 {
-	return StormSFileGetFileSize(dwFile, dwFileSizeHighOut);
+	return SFileGetFileSize(dwFile, dwFileSizeHighOut);
 }
 
 DWORD __fastcall SafesockSetStormFilePointer(DWORD dwFile, DWORD dwDistance, DWORD dwDistanceHighOut, DWORD dwMethod)
 {
-	return StormSFileSetFilePointer(dwFile, dwDistance, dwDistanceHighOut, dwMethod);
+	return SFileSetFilePointer(dwFile, dwDistance, dwDistanceHighOut, dwMethod);
 }
 HANDLE __fastcall SafesockCreateFile(LPCSTR pszFileName, DWORD dwDesiredAccess, DWORD dwShareMode, LPSECURITY_ATTRIBUTES lpSecurityAttributes, DWORD dwCreationDisposition, DWORD dwFlagsAndAttributes, HANDLE hTemplateFile)
 {
@@ -167,7 +167,7 @@ BOOL __fastcall SafesockGetSavePath(char *pszPath, DWORD dwSize)
 	if (!*pszPath)
 	{
 		SafesockGetInstallPath(pszPath, dwSize);
-		StormSStrAppend(pszPath, "Save\\", dwSize);
+		SStrAppend(pszPath, "Save\\", dwSize);
 		SRegSaveString("Diablo II", "Save Path", 0, pszPath);
 	}
 	SafesockAddBackslash(pszPath, dwSize);
@@ -220,9 +220,9 @@ SAFESOCK *__fastcall SafesockConnectWithFlags(const char *pszHost, u_short nPort
 	for (i = 0; i < (int)(sizeof(SAFESOCK) / sizeof(DWORD)); i++)
 		((DWORD *)ptSock)[i] = 0;
 	if (pszName)
-		StormSStrCopy(ptSock->szName, pszName, sizeof(ptSock->szName));
+		SStrCopy(ptSock->szName, pszName, sizeof(ptSock->szName));
 	else
-		StormSStrCopy(ptSock->szName, "UNKNOWN", sizeof(ptSock->szName));
+		SStrCopy(ptSock->szName, "UNKNOWN", sizeof(ptSock->szName));
 	InitializeCriticalSection(&ptSock->tLock);
 	dwError = WSAStartup(257, &tWsaData);
 	if (dwError)

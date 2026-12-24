@@ -72,28 +72,28 @@ extern "C"
 	DWORD __cdecl StormOrdinal578(...);
 }
 
-#define D2CommonDataTblsFreeAll() \
+#define DataTblsFreeAll_wq35() \
 	D2CommonOrdinal10553()
 
-#define D2CommonDataTblsLoadAll(hArchive, dwLoadFiles, dwLoadSubFiles) \
+#define DataTblsLoadAll_a27(hArchive, dwLoadFiles, dwLoadSubFiles) \
 	D2CommonOrdinal10554((DWORD)(hArchive), (DWORD)(dwLoadFiles), (DWORD)(dwLoadSubFiles))
 
-#define D2CommonLoggingToggle(fEnable) \
+#define LoggingToggle_cdp(fEnable) \
 	D2CommonOrdinal10980((DWORD)(fEnable))
 
-#define D2CommonProfDump() \
+#define ProfDump_czme() \
 	D2CommonOrdinal10983()
 
-#define D2CommonProfDumpAndReset() \
+#define ProfDumpAndReset_tzo() \
 	D2CommonOrdinal10984()
 
-#define D2LangStrDeleteTable() \
+#define StrDeleteTable() \
 	D2LangOrdinal10001()
 
-#define D2LangStrNewTable() \
+#define StrNewTable() \
 	((BOOL)D2LangOrdinal10000())
 
-#define D2LangStrNewTableRaw D2LangOrdinal10000
+#define StrNewTableRaw D2LangOrdinal10000
 
 #define D2NetServerInit(nMode, fForceSelect) \
 	((BYTE *)D2NetOrdinal10003((DWORD)(nMode), (DWORD)(fForceSelect)))
@@ -201,92 +201,92 @@ extern "C"
 #define D2gameTaskProcessGame(nQueue, ptTask) \
 	D2gameOrdinal10045((DWORD)(nQueue), (DWORD)(ptTask))
 
-#define FogAsyncDataGetFreeDiskSpaceRaw FogOrdinal10153
+#define AsyncDataGetFreeDiskSpaceRaw FogOrdinal10153
 
-#define FogAsyncDataGetMemoryStatus(pdwAvailPhys, pdwTotalPhys, pdwAvailPageFile, pdwTotalPageFile) \
+#define AsyncDataGetMemoryStatus(pdwAvailPhys, pdwTotalPhys, pdwAvailPageFile, pdwTotalPageFile) \
 	FogOrdinal10154((DWORD)(pdwAvailPhys), (DWORD)(pdwTotalPhys), (DWORD)(pdwAvailPageFile),        \
 		(DWORD)(pdwTotalPageFile))
 
-#define FogAsyncDataGetTime() \
+#define AsyncDataGetTime() \
 	FogOrdinal10036()
 
-#define FogD2QSSocketCreate(szIpAddr, nPort, pszName) \
+#define D2QSSocketCreate(szIpAddr, nPort, pszName) \
 	((void *)FogOrdinal10047((DWORD)(szIpAddr), (DWORD)(nPort), (DWORD)(pszName)))
 
-#define FogD2QSSocketDestroy(pSocket) \
+#define D2QSSocketDestroy(pSocket) \
 	FogOrdinal10048((DWORD)(pSocket))
 
-#define FogD2QSSocketGetConnection(pSocket) \
+#define D2QSSocketGetConnection(pSocket) \
 	((void *)FogOrdinal10058((DWORD)(pSocket)))
 
-#define FogD2QSSocketReceive(pSocket, pbBuffer, wMax) \
+#define D2QSSocketReceive(pSocket, pbBuffer, wMax) \
 	FogOrdinal10051((DWORD)(pSocket), (DWORD)(pbBuffer), (DWORD)(wMax))
 
-#define FogD2QSSocketSend(pSocket, pbData, nBytes) \
+#define D2QSSocketSend(pSocket, pbData, nBytes) \
 	((BOOL)FogOrdinal10049((DWORD)(pSocket), (DWORD)(pbData), (nBytes)))
 
-#define FogD2QSSocketSendRaw(pSocket, pbData, wBytes) \
+#define D2QSSocketSendRaw(pSocket, pbData, wBytes) \
 	((BOOL)FogOrdinal10050((DWORD)(pSocket), (DWORD)(pbData), (DWORD)(wBytes)))
 
-#define FogD2QSSocketSetDispatcher(pSocket, fpDispatcher, pContext) \
+#define D2QSSocketSetDispatcher(pSocket, fpDispatcher, pContext) \
 	FogOrdinal10056((DWORD)(pSocket), (DWORD)(fpDispatcher), (DWORD)(pContext))
 
-#define FogD2QSSocketStart(pSocket) \
+#define D2QSSocketStart(pSocket) \
 	FogOrdinal10052((DWORD)(pSocket))
 
-#define FogD2QSSocketStartAsync(pSocket) \
+#define D2QSSocketStartAsync(pSocket) \
 	((HANDLE)FogOrdinal10053((DWORD)(pSocket)))
 
-#define FogD2QSSocketWait(pSocket, dwMilliseconds) \
+#define D2QSSocketWait(pSocket, dwMilliseconds) \
 	FogOrdinal10055((DWORD)(pSocket), (DWORD)(dwMilliseconds))
 
-#define FogErrorManagerAlloc(nSize, pszFile, nLine, nUnused) \
+#define ErrorManagerAlloc(nSize, pszFile, nLine, nUnused) \
 	((void *)FogOrdinal10033((DWORD)(nSize), (DWORD)(pszFile), (DWORD)(nLine), (DWORD)(nUnused)))
 
-#define FogErrorManagerGetSysInfo() \
+#define ErrorManagerGetSysInfo() \
 	((void *)FogOrdinal10020())
 
-#define FogErrorManagerLog \
+#define ErrorManagerLog \
 	FogOrdinal10026
 
-#define FogErrorManagerSetLogName(pszName) \
+#define ErrorManagerSetLogName(pszName) \
 	FogOrdinal10019((DWORD)(pszName))
 
-#define FogErrorManagerSetPoolsEnabled(fEnabled) \
+#define ErrorManagerSetPoolsEnabled(fEnabled) \
 	FogOrdinal10139((DWORD)(fEnabled))
 
-#define FogMemGetTickCountRaw FogOrdinal10038
+#define MemGetTickCountRaw FogOrdinal10038
 
-#define FogMemNothing() \
+#define MemNothing() \
 	FogOrdinal10113()
 
-#define FogMemNothingRaw FogOrdinal10113
+#define MemNothingRaw FogOrdinal10113
 
-#define FogMemPerformanceReset() \
+#define MemPerformanceReset() \
 	FogOrdinal10037()
 
-#define FogSafesockAddressToString(dwAddress) \
+#define SafesockAddressToString(dwAddress) \
 	((const char *)FogOrdinal10013((DWORD)(dwAddress)))
 
-#define FogSafesockGetLocalAddress() \
+#define SafesockGetLocalAddress() \
 	((const char *)FogOrdinal10012())
 
-#define StormSMemAlloc(dwBytes, pszFile, nLine, dwFlags) \
+#define SMemAlloc(dwBytes, pszFile, nLine, dwFlags) \
 	((void *)StormOrdinal401((DWORD)(dwBytes), (DWORD)(pszFile), (DWORD)(nLine), (DWORD)(dwFlags)))
 
-#define StormSMemFree(pMemory, pszFile, nLine, dwFlags) \
+#define SMemFree(pMemory, pszFile, nLine, dwFlags) \
 	((BOOL)StormOrdinal403((DWORD)(pMemory), (DWORD)(pszFile), (DWORD)(nLine), (DWORD)(dwFlags)))
 
-#define StormSStrChr(pszString, chFind) \
+#define SStrChr(pszString, chFind) \
 	((char *)StormOrdinal571((DWORD)(pszString), (DWORD)(chFind)))
 
-#define StormSStrCmp(pszString1, pszString2, dwMaxLength) \
+#define SStrCmp(pszString1, pszString2, dwMaxLength) \
 	((int)StormOrdinal508((DWORD)(pszString1), (DWORD)(pszString2), (DWORD)(dwMaxLength)))
 
-#define StormSStrCopy(pszDest, pszSource, dwMaxLength) \
+#define SStrCopy(pszDest, pszSource, dwMaxLength) \
 	StormOrdinal501((DWORD)(pszDest), (DWORD)(pszSource), (DWORD)(dwMaxLength))
 
-#define StormSStrPrintf \
+#define SStrPrintf \
 	StormOrdinal578
 
 #endif

@@ -129,7 +129,7 @@ BOOL __fastcall CharServSend(const BYTE *pbRecord, int nLength)
 	dwServ = sgnCharServ;
 	for (i = 0; i < IniGetNumCharServ(); i++)
 	{
-		if (sgatCharServ[dwServ].pConnection && FogD2QSSocketSend(sgatCharServ[dwServ].pConnection, pbRecord, nLength))
+		if (sgatCharServ[dwServ].pConnection && D2QSSocketSend(sgatCharServ[dwServ].pConnection, pbRecord, nLength))
 			break;
 		dwServ = (dwServ + 1) % IniGetNumCharServ();
 	}
@@ -173,7 +173,7 @@ BOOL __fastcall CharServSaveCharacter(const char *pszName, const char *pszAccoun
 	int i;
 
 	tRecord.bTag = 2;
-	tRecord.dwTime = FogAsyncDataGetTime();
+	tRecord.dwTime = AsyncDataGetTime();
 	tRecord.dwArg = dwArg;
 	nChecksum = 0;
 	for (i = 0; i < nLength; i++)
@@ -256,7 +256,7 @@ DWORD WINAPI CharServThread(LPVOID pvParam)
 	for (i = 0; i < IniGetNumCharServ(); i++)
 	{
 		tAddress.s_addr = IniGetCharServ(i);
-		StormSStrCopy(sgatCharServ[i].szAddress, inet_ntoa(tAddress), 2147483647);
+		SStrCopy(sgatCharServ[i].szAddress, inet_ntoa(tAddress), 2147483647);
 		ServerLog(TRUE, "[CHARACTER SERVER]  Connecting to Character Server at %s", sgatCharServ[i].szAddress);
 	}
 	for (;;)
@@ -266,12 +266,12 @@ DWORD WINAPI CharServThread(LPVOID pvParam)
 			if (sgatCharServ[i].szAddress && sgatCharServ[i].szAddress[0] != '0')
 			{
 				sprintf(szName, "Game Server->Char Server #%d", i);
-				sgatCharServ[i].pConnection = FogD2QSSocketCreate(sgatCharServ[i].szAddress, 6113, szName);
-				FogD2QSSocketSetDispatcher(sgatCharServ[i].pConnection, 0, 0);
-				FogD2QSSocketStart(sgatCharServ[i].pConnection);
+				sgatCharServ[i].pConnection = D2QSSocketCreate(sgatCharServ[i].szAddress, 6113, szName);
+				D2QSSocketSetDispatcher(sgatCharServ[i].pConnection, 0, 0);
+				D2QSSocketStart(sgatCharServ[i].pConnection);
 				bHello = 5;
-				FogD2QSSocketSendRaw(sgatCharServ[i].pConnection, &bHello, 1);
-				if (FogD2QSSocketGetConnection(sgatCharServ[i].pConnection))
+				D2QSSocketSendRaw(sgatCharServ[i].pConnection, &bHello, 1);
+				if (D2QSSocketGetConnection(sgatCharServ[i].pConnection))
 				{
 					ServerLog(TRUE, "[CHARACTER SERVER]  Connected to Character Server at %s", sgatCharServ[i].szAddress);
 					fConnected = TRUE;
@@ -322,7 +322,7 @@ BOOL __fastcall CharServConnect(HWND hDlg)
 	for (i = 0; i < IniGetNumCharServ(); i++)
 	{
 		pszAddress = sgatCharServ[i].szAddress;
-		if (pszAddress && pszAddress[0] != '0' && FogD2QSSocketGetConnection(sgatCharServ[i].pConnection))
+		if (pszAddress && pszAddress[0] != '0' && D2QSSocketGetConnection(sgatCharServ[i].pConnection))
 			fResult = TRUE;
 	}
 	return fResult;
@@ -347,14 +347,14 @@ BOOL __fastcall CharServWatchdog(void)
 	{
 		if (!sgatCharServ[i].szAddress[0] || sgatCharServ[i].szAddress[0] == '0')
 			continue;
-		if (FogD2QSSocketGetConnection(sgatCharServ[i].pConnection))
+		if (D2QSSocketGetConnection(sgatCharServ[i].pConnection))
 		{
 			bTag = 8;
 			CharServSend(&bTag, 1);
 			fResult = TRUE;
 			continue;
 		}
-		FogD2QSSocketDestroy(sgatCharServ[i].pConnection);
+		D2QSSocketDestroy(sgatCharServ[i].pConnection);
 		sgatCharServ[i].pConnection = NULL;
 		bTag = 5;
 		if (sgatCharServ[i].hThread)
@@ -365,22 +365,22 @@ BOOL __fastcall CharServWatchdog(void)
 			sgatCharServ[i].hThread = NULL;
 			if (!sgatCharServ[i].pConnection)
 			{
-				StormSStrPrintf((DWORD)szName, 256, (DWORD)"Game Server->Char Server #%d", i);
-				sgatCharServ[i].pConnection = FogD2QSSocketCreate(sgatCharServ[i].szAddress, 6113, szName);
-				sgatCharServ[i].hThread = FogD2QSSocketStartAsync(sgatCharServ[i].pConnection);
+				SStrPrintf((DWORD)szName, 256, (DWORD)"Game Server->Char Server #%d", i);
+				sgatCharServ[i].pConnection = D2QSSocketCreate(sgatCharServ[i].szAddress, 6113, szName);
+				sgatCharServ[i].hThread = D2QSSocketStartAsync(sgatCharServ[i].pConnection);
 			}
 			else
 			{
-				FogD2QSSocketSendRaw(sgatCharServ[i].pConnection, &bTag, 1);
+				D2QSSocketSendRaw(sgatCharServ[i].pConnection, &bTag, 1);
 				ServerLog(TRUE, "[CHARACTER SERVER]  Connected to Character Server at %s", sgatCharServ[i].szAddress);
 			}
 		}
 		else
 		{
 			ServerLog(TRUE, "[CHARACTER SERVER]  Lost connection with %s", sgatCharServ[i].szAddress);
-			StormSStrPrintf((DWORD)szName, 256, (DWORD)"Game Server->Char Server #%d", i);
-			sgatCharServ[i].pConnection = FogD2QSSocketCreate(sgatCharServ[i].szAddress, 6113, szName);
-			sgatCharServ[i].hThread = FogD2QSSocketStartAsync(sgatCharServ[i].pConnection);
+			SStrPrintf((DWORD)szName, 256, (DWORD)"Game Server->Char Server #%d", i);
+			sgatCharServ[i].pConnection = D2QSSocketCreate(sgatCharServ[i].szAddress, 6113, szName);
+			sgatCharServ[i].hThread = D2QSSocketStartAsync(sgatCharServ[i].pConnection);
 			ServerLog(TRUE, "[CHARACTER SERVER]  Connecting to Character Server at %s", sgatCharServ[i].szAddress);
 		}
 	}
@@ -394,7 +394,7 @@ void __fastcall CharServDisconnect(void)
 	for (i = 0; i < MAX_CHAR_SERV; i++)
 	{
 		if (sgatCharServ[i].pConnection)
-			FogD2QSSocketDestroy(sgatCharServ[i].pConnection);
+			D2QSSocketDestroy(sgatCharServ[i].pConnection);
 		sgatCharServ[i].pConnection = NULL;
 	}
 }
@@ -409,7 +409,7 @@ BOOL __fastcall CharServDrain(void)
 	{
 		if (!sgatCharServ[i].pConnection)
 			continue;
-		wLength = (WORD)FogD2QSSocketReceive(sgatCharServ[i].pConnection, abMsg, sizeof abMsg);
+		wLength = (WORD)D2QSSocketReceive(sgatCharServ[i].pConnection, abMsg, sizeof abMsg);
 		if (wLength)
 			CharServDispatch(0, abMsg, wLength);
 	}

@@ -29,7 +29,7 @@ void __fastcall VideoRaiseAuxBattleNet(int nVideo)
 
 	nId = gatVideos[nVideo].nId;
 	bLast = 34;
-	if (StormSRegLoadString("Diablo II", "Aux Battle.net", 0, szValue, sizeof(szValue)))
+	if (SRegLoadString("Diablo II", "Aux Battle.net", 0, szValue, sizeof(szValue)))
 	{
 		sscanf(szValue, "%d.%d.%d.%d", (int *)&abAddress[3], (int *)&abAddress[2], (int *)&abAddress[1], (int *)&bLast);
 		bHave = bLast;
@@ -87,7 +87,7 @@ void __fastcall VideoRaiseAuxBattleNet(int nVideo)
 			break;
 		}
 		sprintf(szValue, "%d.%d.%d.%d", 216, 148, 246, bLast);
-		StormSRegSaveString("Diablo II", "Aux Battle.net", 0, szValue);
+		SRegSaveString("Diablo II", "Aux Battle.net", 0, szValue);
 	}
 }
 
@@ -127,19 +127,19 @@ void __fastcall VideoPlay(int VideoId)
 	}
 	if (gatVideos[VideoId].fLocal)
 	{
-		D2LangStrGetLanguageName(szLocale, 0);
+		StrGetLanguageName(szLocale, 0);
 		sprintf(szPath, "%s\\video\\%s\\%s", "DATA\\LOCAL", szLocale, szName);
 	}
 	else
 	{
 		sprintf(szPath, "%s\\video\\%s", "DATA\\GLOBAL", szName);
 	}
-	FogErrorManagerLog("video sound prep start %d\n", GetTickCount());
+	ErrorManagerLog("video sound prep start %d\n", GetTickCount());
 	SoundHdrStopAll();
 	SoundSongInit();
-	FogErrorManagerLog("video sound prep end %d\n", GetTickCount());
+	ErrorManagerLog("video sound prep end %d\n", GetTickCount());
 	D2WinArchiveCloseDiscs();
-	FogErrorManagerLog("switch to video cd %d\n", GetTickCount());
+	ErrorManagerLog("switch to video cd %d\n", GetTickCount());
 	if (D2WinArchiveOpenCinematicsDisc(DiscAskCinematics))
 	{
 		sgbVideoPlaying = TRUE;
@@ -148,9 +148,9 @@ void __fastcall VideoPlay(int VideoId)
 		if (D2WinCutsceneCreateWindow())
 		{
 			if (sgbLeaveAfterVideo)
-				D2gfxWindowPlayCutscene(szPath, dwMode, 0);
+				D2GfxWindowPlayCutscene(szPath, dwMode, 0);
 			else
-				D2gfxWindowPlayCutscene(szPath, dwMode, MsgSendPing);
+				D2GfxWindowPlayCutscene(szPath, dwMode, MsgSendPing);
 		}
 		D2WinCutsceneCloseWindow(0);
 		UIChangeState(18, 1);
@@ -164,5 +164,5 @@ void __fastcall VideoPlay(int VideoId)
 	MsgSendCommand(72);
 	D2WinArchiveCloseDiscs();
 	D2WinArchiveOpenPlayDisc(DiscAskPlay);
-	FogErrorManagerLog("switch to play cd %d\n", GetTickCount());
+	ErrorManagerLog("switch to play cd %d\n", GetTickCount());
 }

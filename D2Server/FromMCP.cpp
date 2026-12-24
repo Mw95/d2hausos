@@ -157,7 +157,7 @@ BOOL __fastcall FromMCPBroadcast(const BYTE *pbMsg, int nLength)
 		return FALSE;
 	if (ptMsg->bOpcode != 18)
 		return FALSE;
-	StormSStrPrintf(szText, 256, "Diablo: %s", ptMsg->szText);
+	SStrPrintf(szText, 256, "Diablo: %s", ptMsg->szText);
 	D2gameGameBroadcast(ptMsg->dwSendAsEvent, ptMsg->dwEventArg, szText);
 	return TRUE;
 }

@@ -160,13 +160,13 @@ static void UIPartyDrawBackground(void)
 	tCelContext.hCelFile = sghParty;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = 0;
-	D2gfxScaleDrawCel(&tCelContext, 0, 255, -1, 5, 0);
+	D2GfxScaleDrawCel(&tCelContext, 0, 255, -1, 5, 0);
 	tCelContext.dwFrame = 1;
-	D2gfxScaleDrawCel(&tCelContext, 255, 255, -1, 5, 0);
+	D2GfxScaleDrawCel(&tCelContext, 255, 255, -1, 5, 0);
 	tCelContext.dwFrame = 2;
-	D2gfxScaleDrawCel(&tCelContext, 0, 431, -1, 5, 0);
+	D2GfxScaleDrawCel(&tCelContext, 0, 431, -1, 5, 0);
 	tCelContext.dwFrame = 3;
-	D2gfxScaleDrawCel(&tCelContext, 255, 431, -1, 5, 0);
+	D2GfxScaleDrawCel(&tCelContext, 255, 431, -1, 5, 0);
 }
 
 static void UIPartyDrawOwnName(void)
@@ -271,7 +271,7 @@ static void UIPartyDrawCloseButton(void)
 	tCelContext.hCelFile = UILoadBuySellFile();
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = (sgdwCloseButtonHeld != 0) + 10;
-	D2gfxScaleDrawCel(&tCelContext, 278, 421, -1, 5, 0);
+	D2GfxScaleDrawCel(&tCelContext, 278, 421, -1, 5, 0);
 }
 
 void __fastcall UIPartyDraw(void)
@@ -296,7 +296,7 @@ static void __fastcall UIPartyDrawCelFrame(HCELFILE hCel, int nX, int nY, DWORD 
 	tCelContext.dwDirection = 0;
 	tCelContext.hCelFile = hCel;
 	tCelContext.dwFrame = dwFrame;
-	D2gfxScaleDrawCel(&tCelContext, nX, nY, -1, 5, 0);
+	D2GfxScaleDrawCel(&tCelContext, nX, nY, -1, 5, 0);
 }
 
 static void __fastcall UIPartyDrawRowLevel(int nLevel, int nY, DWORD dwColor)
@@ -457,12 +457,12 @@ static void __fastcall UIPartyDrawRowButtonAndBoxes(PARTYREC *ptRec, int nY)
 				if (f07 < 8 || f07 > 11)
 					tCelContext.dwFrame = 8;
 			}
-			D2gfxScaleDrawCel(&tCelContext, ptButton->nX, nY, -1, 5, 0);
+			D2GfxScaleDrawCel(&tCelContext, ptButton->nX, nY, -1, 5, 0);
 		}
 		if (ptButton->dwButtonIndex != 1)
 			continue;
-		dwRoom = D2CommonUnitGetPathRoom(ptPlayer);
-		if (!dwRoom || !D2CommonDungeonRoomIsTown(dwRoom))
+		dwRoom = UnitGetPathRoom_fpt(ptPlayer);
+		if (!dwRoom || !DungeonRoomIsTown_5b(dwRoom))
 			fRed = TRUE;
 		if (ptRec->nLevel < 9 && !PlayerListGetFlagsMasked(ptPlayer->dwId, ptRec->dwUnitId, 8))
 			fRed = TRUE;
@@ -524,9 +524,9 @@ static void __fastcall UIPartyDrawPartyBars(void)
 		tCelContext.hCelFile = sghPartyBar;
 		tCelContext.dwDirection = 0;
 		tCelContext.dwFrame = 0;
-		D2gfxScaleDrawCel(&tCelContext, 12, nY, -1, 5, 0);
+		D2GfxScaleDrawCel(&tCelContext, 12, nY, -1, 5, 0);
 		tCelContext.dwFrame = 1;
-		D2gfxScaleDrawCel(&tCelContext, 265, nY, -1, 5, 0);
+		D2GfxScaleDrawCel(&tCelContext, 265, nY, -1, 5, 0);
 	}
 }
 
@@ -669,12 +669,12 @@ static void __fastcall UIPartyDrawBoxHints(void)
 				continue;
 			if (ptRec->atButtons[i].dwButtonIndex == 1)
 			{
-				dwRoom = D2CommonUnitGetPathRoom(ptPlayer);
+				dwRoom = UnitGetPathRoom_fpt(ptPlayer);
 				if ((int)RosterGetLevel(RosterGetNext(NULL)) >= 9)
 				{
 					if (ptRec->nLevel >= 9)
 					{
-						if (dwRoom && D2CommonDungeonRoomIsTown(dwRoom))
+						if (dwRoom && DungeonRoomIsTown_5b(dwRoom))
 						{
 							if (RosterTestHostileToEntry(ptRoster))
 							{
@@ -831,7 +831,7 @@ void __stdcall UIPartyOnLButtonDown(_PARAMS *ptMsg)
 		sgdwCloseButtonHeld = 1;
 		ptMsg->dwHandled = 1;
 		ptMsg->dwResult = 0;
-		StormSMsgBreakHandlerChain(ptMsg);
+		SMsgBreakHandlerChain(ptMsg);
 		return;
 	}
 	if (nCursorX < 320)
@@ -855,13 +855,13 @@ void __stdcall UIPartyOnLButtonDown(_PARAMS *ptMsg)
 						{
 							ptMsg->dwHandled = 1;
 							ptMsg->dwResult = 0;
-							StormSMsgBreakHandlerChain(ptMsg);
+							SMsgBreakHandlerChain(ptMsg);
 							return;
 						}
 						if (ptRec->atButtons[i].dwButtonIndex == 1)
 						{
-							dwRoom = D2CommonUnitGetPathRoom(ptPlayer);
-							if (!dwRoom || !D2CommonDungeonRoomIsTown(dwRoom))
+							dwRoom = UnitGetPathRoom_fpt(ptPlayer);
+							if (!dwRoom || !DungeonRoomIsTown_5b(dwRoom))
 								continue;
 						}
 					}
@@ -873,7 +873,7 @@ void __stdcall UIPartyOnLButtonDown(_PARAMS *ptMsg)
 					sgdwRowBoxHeld = 1;
 					ptMsg->dwHandled = 1;
 					ptMsg->dwResult = 0;
-					StormSMsgBreakHandlerChain(ptMsg);
+					SMsgBreakHandlerChain(ptMsg);
 					return;
 				}
 				nX = (int)CursorGetX();
@@ -886,7 +886,7 @@ void __stdcall UIPartyOnLButtonDown(_PARAMS *ptMsg)
 				sgdwRowBoxHeld = 1;
 				ptMsg->dwHandled = 1;
 				ptMsg->dwResult = 0;
-				StormSMsgBreakHandlerChain(ptMsg);
+				SMsgBreakHandlerChain(ptMsg);
 				return;
 			}
 			ptRec = ptRec->ptNext;
@@ -897,7 +897,7 @@ void __stdcall UIPartyOnLButtonDown(_PARAMS *ptMsg)
 		}
 		ptMsg->dwHandled = 1;
 		ptMsg->dwResult = 0;
-		StormSMsgBreakHandlerChain(ptMsg);
+		SMsgBreakHandlerChain(ptMsg);
 		return;
 	}
 	ptMsg->dwHandled = 0;
@@ -930,7 +930,7 @@ void __stdcall UIPartyOnLButtonUp(_PARAMS *ptMsg)
 			GameButtonsClear();
 			ptMsg->dwHandled = 1;
 			ptMsg->dwResult = 0;
-			StormSMsgBreakHandlerChain(ptMsg);
+			SMsgBreakHandlerChain(ptMsg);
 			return;
 		}
 		nX = (int)CursorGetX();
@@ -941,7 +941,7 @@ void __stdcall UIPartyOnLButtonUp(_PARAMS *ptMsg)
 			GameButtonsClear();
 			ptMsg->dwHandled = 1;
 			ptMsg->dwResult = 0;
-			StormSMsgBreakHandlerChain(ptMsg);
+			SMsgBreakHandlerChain(ptMsg);
 			return;
 		}
 		if (sgdwRowBoxHeld)
@@ -966,13 +966,13 @@ void __stdcall UIPartyOnLButtonUp(_PARAMS *ptMsg)
 							{
 								ptMsg->dwHandled = 1;
 								ptMsg->dwResult = 0;
-								StormSMsgBreakHandlerChain(ptMsg);
+								SMsgBreakHandlerChain(ptMsg);
 								return;
 							}
 							if (ptRec->atButtons[i].dwButtonIndex == 1)
 							{
-								dwRoom = D2CommonUnitGetPathRoom(ptPlayer);
-								if (!dwRoom || !D2CommonDungeonRoomIsTown(dwRoom))
+								dwRoom = UnitGetPathRoom_fpt(ptPlayer);
+								if (!dwRoom || !DungeonRoomIsTown_5b(dwRoom))
 									continue;
 							}
 						}
@@ -1022,7 +1022,7 @@ void __stdcall UIPartyOnLButtonUp(_PARAMS *ptMsg)
 					GameButtonsClear();
 					ptMsg->dwHandled = 1;
 					ptMsg->dwResult = 0;
-					StormSMsgBreakHandlerChain(ptMsg);
+					SMsgBreakHandlerChain(ptMsg);
 					return;
 				}
 				ptRec = ptRec->ptNext;
@@ -1046,7 +1046,7 @@ void __stdcall UIPartyOnLButtonUp(_PARAMS *ptMsg)
 		GameButtonsClear();
 		ptMsg->dwHandled = 1;
 		ptMsg->dwResult = 0;
-		StormSMsgBreakHandlerChain(ptMsg);
+		SMsgBreakHandlerChain(ptMsg);
 		return;
 	}
 	ptMsg->dwHandled = 0;

@@ -13,12 +13,12 @@ BOOL __fastcall CharServConnectMCP(void)
 {
 	BYTE bHello;
 
-	StormSStrCopy(gszMcpAddress, IniGetMcpIp(), 2147483647);
-	gpMcpConnection = FogD2QSSocketCreate(gszMcpAddress, 6112, "GameServer->MCP");
-	FogD2QSSocketSetDispatcher(gpMcpConnection, FromMCPDispatchSecondTable, 0);
-	FogD2QSSocketStart(gpMcpConnection);
+	SStrCopy(gszMcpAddress, IniGetMcpIp(), 2147483647);
+	gpMcpConnection = D2QSSocketCreate(gszMcpAddress, 6112, "GameServer->MCP");
+	D2QSSocketSetDispatcher(gpMcpConnection, FromMCPDispatchSecondTable, 0);
+	D2QSSocketStart(gpMcpConnection);
 	bHello = 2;
-	FogD2QSSocketSendRaw(gpMcpConnection, &bHello, 1);
+	D2QSSocketSendRaw(gpMcpConnection, &bHello, 1);
 	ToMCPSendIdentityRequest();
 	D2NetServerSetBlockCallback(CharServHackListing);
 	ServerLog(TRUE, "[SERVER]  Connected to MCP at %s", gszMcpAddress);
@@ -36,20 +36,20 @@ BOOL __fastcall CharServCheckMCP(void)
 	if (dwTick - sgdwMcpCheckTick < 60000)
 		return TRUE;
 	sgdwMcpCheckTick = dwTick;
-	if (FogD2QSSocketGetConnection(gpMcpConnection))
+	if (D2QSSocketGetConnection(gpMcpConnection))
 	{
 		sgfMcpConnected = TRUE;
 		return TRUE;
 	}
 	if (sgfMcpConnected)
 		sgfMcpConnected = FALSE;
-	FogD2QSSocketDestroy(gpMcpConnection);
-	StormSStrCopy(gszMcpAddress, IniGetMcpIp(), 2147483647);
-	gpMcpConnection = FogD2QSSocketCreate(gszMcpAddress, 6112, "GameServer->MCP");
-	FogD2QSSocketSetDispatcher(gpMcpConnection, FromMCPDispatchSecondTable, 0);
-	FogD2QSSocketStart(gpMcpConnection);
+	D2QSSocketDestroy(gpMcpConnection);
+	SStrCopy(gszMcpAddress, IniGetMcpIp(), 2147483647);
+	gpMcpConnection = D2QSSocketCreate(gszMcpAddress, 6112, "GameServer->MCP");
+	D2QSSocketSetDispatcher(gpMcpConnection, FromMCPDispatchSecondTable, 0);
+	D2QSSocketStart(gpMcpConnection);
 	bHello = 2;
-	FogD2QSSocketSendRaw(gpMcpConnection, &bHello, 1);
+	D2QSSocketSendRaw(gpMcpConnection, &bHello, 1);
 	ToMCPSendIdentityRequest();
 	D2NetServerSetBlockCallback(CharServHackListing);
 	ServerLog(TRUE, "[SERVER]  Connected to MCP at %s", gszMcpAddress);
@@ -61,7 +61,7 @@ void __fastcall CharServDisconnectMCP(void)
 	if (gpMcpConnection)
 	{
 		D2NetServerSetBlockCallback(0);
-		FogD2QSSocketDestroy(gpMcpConnection);
+		D2QSSocketDestroy(gpMcpConnection);
 	}
 }
 
@@ -72,7 +72,7 @@ BOOL __fastcall CharServReturnFalse(void)
 
 BOOL __fastcall CharServHackListing(DWORD dwAddress)
 {
-	ServerLog(TRUE, "[SERVER]  Hack listing IP %s", FogSafesockAddressToString(dwAddress));
+	ServerLog(TRUE, "[SERVER]  Hack listing IP %s", SafesockAddressToString(dwAddress));
 	return ToMCPSendDword(dwAddress);
 }
 

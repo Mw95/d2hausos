@@ -2,13 +2,13 @@
 #define FOGLOCALSAFESOCK_H
 #include <windows.h>
 
-#define StormSFileGetFileSize(hFile, pdwFileSizeHigh) \
+#define SFileGetFileSize(hFile, pdwFileSizeHigh) \
 	StormOrdinal265((DWORD)(hFile), (DWORD)(pdwFileSizeHigh))
-#define StormSFileOpenFile(pszName, phFile) \
+#define SFileOpenFile(pszName, phFile) \
 	((BOOL)StormOrdinal267((DWORD)(pszName), (DWORD)(phFile)))
-#define StormSFileSetFilePointer(hFile, lDistance, plDistanceHigh, dwMethod) \
+#define SFileSetFilePointer(hFile, lDistance, plDistanceHigh, dwMethod) \
 	StormOrdinal271((DWORD)(hFile), (DWORD)(lDistance), (DWORD)(plDistanceHigh), (DWORD)(dwMethod))
-#define StormSFileReadFileEx(hFile, pBuffer, dwBytes, pdwRead, ptOverlapped, ptCallback)         \
+#define SFileReadFileEx(hFile, pBuffer, dwBytes, pdwRead, ptOverlapped, ptCallback)         \
 	((BOOL)StormOrdinal287((DWORD)(hFile), (DWORD)(pBuffer), (DWORD)(dwBytes), (DWORD)(pdwRead), \
 		(DWORD)(ptOverlapped), (DWORD)(ptCallback)))
 typedef BOOL (__stdcall *PFNFILERETRY)(const char *pszName, DWORD dwError, DWORD dwRetry);

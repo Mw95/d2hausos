@@ -2483,7 +2483,6 @@ BOOL __stdcall ITEMSTestSetComplete(HUNIT hUnit, HUNIT hItem)
 #line 2983
 	D2ASSERT(ptSetMods);
 	ptSetItemInfo = (PTSETITEMINFO)&ptSetMods->item1;
-	D2_OPAQUE(ptSetItemInfo);
 #line 2985
 	D2ASSERT(ptSetItemInfo);
 	if (hUnit->ptInventory != 0)

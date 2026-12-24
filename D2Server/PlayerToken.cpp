@@ -14,12 +14,12 @@ BOOL __fastcall PlayerTokenAdd(const char *pszName, const char *pszAccount, DWOR
 	PlayerTokenExpire();
 	for (ptToken = sgptTokens; ptToken; ptToken = ptToken->ptNext)
 	{
-		if (!StormSStrCmp(ptToken->szName, pszName, 2147483647))
+		if (!SStrCmp(ptToken->szName, pszName, 2147483647))
 		{
 			ptToken->dwGameId = dwGameId;
 			ptToken->dwToken = dwToken;
 			ptToken->dwTick = GetTickCount();
-			StormSStrCopy(ptToken->szAccount, pszAccount, 16);
+			SStrCopy(ptToken->szAccount, pszAccount, 16);
 			ptToken->dwTokenResult = dwArg;
 			return TRUE;
 		}
@@ -33,8 +33,8 @@ BOOL __fastcall PlayerTokenAdd(const char *pszName, const char *pszAccount, DWOR
 	ptToken->dwGameId = dwGameId;
 	ptToken->dwToken = dwToken;
 	ptToken->dwTick = GetTickCount();
-	StormSStrCopy(ptToken->szName, pszName, 16);
-	StormSStrCopy(ptToken->szAccount, pszAccount, 16);
+	SStrCopy(ptToken->szName, pszName, 16);
+	SStrCopy(ptToken->szAccount, pszAccount, 16);
 	ptToken->dwTokenResult = dwArg;
 	ptToken->ptNext = sgptTokens;
 	sgptTokens = ptToken;
@@ -52,14 +52,14 @@ BOOL __fastcall PlayerTokenFind(const char *pszName, DWORD dwToken, DWORD dwGame
 	pptLink = &sgptTokens;
 	for (ptToken = sgptTokens; ptToken; ptToken = ptToken->ptNext)
 	{
-		if (!StormSStrCmp(ptToken->szName, pszName, 2147483647))
+		if (!SStrCmp(ptToken->szName, pszName, 2147483647))
 		{
 			*pptLink = ptToken->ptNext;
 			if (ptToken->dwToken == dwToken && ptToken->dwGameId == dwGameId && dwNow - ptToken->dwTick <= TOKEN_LIFETIME)
 				fResult = TRUE;
 			else
 				fResult = FALSE;
-			StormSStrCopy(pszAccount, ptToken->szAccount, 16);
+			SStrCopy(pszAccount, ptToken->szAccount, 16);
 			*pdwArg = ptToken->dwTokenResult;
 #line 99
 			D2FREE2(ptToken);
@@ -78,7 +78,7 @@ void __fastcall PlayerTokenRemove(const char *pszName)
 	pptLink = &sgptTokens;
 	for (ptToken = sgptTokens; ptToken; ptToken = ptToken->ptNext)
 	{
-		if (!StormSStrCmp(ptToken->szName, pszName, 2147483647))
+		if (!SStrCmp(ptToken->szName, pszName, 2147483647))
 		{
 			*pptLink = ptToken->ptNext;
 #line 122

@@ -58,7 +58,7 @@ struct SERVERSYSINFO
 };
 
 typedef BOOL (__fastcall *PFNLANGLOAD)(D2ARCHIVE *hArchive);
-#define LangLoad			((PFNLANGLOAD)D2LangStrNewTableRaw)
+#define LangLoad			((PFNLANGLOAD)StrNewTableRaw)
 
 static void __fastcall ServerStartupNothingFirst(INIT_PARAMS *pOptions);
 static void __fastcall ServerStartupNothingSecond(INIT_PARAMS *pOptions);
@@ -151,7 +151,7 @@ static void __fastcall ServerStartupBnetIp(INIT_PARAMS *pOptions)
 static void __fastcall ServerStartupLog(INIT_PARAMS *pOptions)
 {
 	if (pOptions->bLog)
-		D2CommonLoggingToggle(1);
+		LoggingToggle_cdp(1);
 }
 
 BOOL __cdecl ServerLog(BOOL fToFile, char *pszFormat, ...)
@@ -163,10 +163,10 @@ BOOL __cdecl ServerLog(BOOL fToFile, char *pszFormat, ...)
 	va_start(pArgs, pszFormat);
 	vsprintf(szLine, pszFormat, pArgs);
 	if (fToFile)
-		FogErrorManagerLog(szLine);
+		ErrorManagerLog(szLine);
 #line 294
 	pszCopy = (char *)D2ALLOC2(strlen(szLine) + 1);
-	StormSStrCopy(pszCopy, szLine, 2147483647);
+	SStrCopy(pszCopy, szLine, 2147483647);
 	return PostMessageA(ghStatusDialog, WM_SERVERLOG, 0, (LPARAM)pszCopy);
 }
 
@@ -195,7 +195,7 @@ BOOL __fastcall ServerSaveCharacter(const char *pszName, const char *pszAccount,
 {
 	if ((int)*(const WORD *)pbData != nLength)
 	{
-		FogErrorManagerLog("Invalid size of record in SrvDatabaseSaveCharacter for '%s'", pszName);
+		ErrorManagerLog("Invalid size of record in SrvDatabaseSaveCharacter for '%s'", pszName);
 #line 375
 		D2ASSERT(0);
 	}
@@ -383,11 +383,11 @@ DWORD WINAPI ServerHousekeepThread(LPVOID pvParam)
 	while (!sgfShutdown)
 	{
 		CharServDrain();
-		if (!FogD2QSSocketWait(gpMcpConnection, 0))
+		if (!D2QSSocketWait(gpMcpConnection, 0))
 		{
 			while (1)
 			{
-				wLength = (WORD)FogD2QSSocketReceive(gpMcpConnection, abMsg, sizeof abMsg);
+				wLength = (WORD)D2QSSocketReceive(gpMcpConnection, abMsg, sizeof abMsg);
 				if (!wLength)
 					break;
 				FromMCPDispatch(abMsg, wLength);
@@ -415,7 +415,7 @@ DWORD WINAPI ServerHousekeepThread(LPVOID pvParam)
 				PerfCloseDialog();
 			if (ConsoleGetDialog())
 				ConsoleCloseDialog();
-			FogErrorManagerLog("FATAL: Lost connection to character server.  Check character server ip address\n" "in registry or verify that this computer's ip address is listed in the accept\n" "list on the character server in cs.ini.");
+			ErrorManagerLog("FATAL: Lost connection to character server.  Check character server ip address\n" "in registry or verify that this computer's ip address is listed in the accept\n" "list on the character server in cs.ini.");
 			sgfShutdown = TRUE;
 		}
 		Sleep(1);
@@ -425,7 +425,7 @@ DWORD WINAPI ServerHousekeepThread(LPVOID pvParam)
 
 void __fastcall ServerShutdownByMCP(void)
 {
-	FogErrorManagerLog("Shutdown Remotely by MCP");
+	ErrorManagerLog("Shutdown Remotely by MCP");
 	D2gameGameCloseAll();
 	if (PerfGetDialog())
 		PerfCloseDialog();
@@ -475,20 +475,20 @@ int __stdcall ServerWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, INIT_P
 {
 
 	sghServerInstance = hInstance;
-	FogErrorManagerSetPoolsEnabled(TRUE);
+	ErrorManagerSetPoolsEnabled(TRUE);
 	CharServOpenArchives();
 	ServerRunStartup(pOptions);
 	ghStatusDialog = CreateDialogParamA(sghServerInstance, MAKEINTRESOURCE(IDD_STATUS), NULL, ServerDlgProc, 0);
 	ShowWindow(ghStatusDialog, nCmdShow);
 	UpdateWindow(ghStatusDialog);
-	FogErrorManagerSetLogName("D2SDebug");
+	ErrorManagerSetLogName("D2SDebug");
 	if (IniRead())
 	{
 		if (sgfRealm)
 			CharServLoadBnclient();
 		if (LangLoad(CharServGetArchive()))
 		{
-			D2CommonDataTblsLoadAll(CharServGetArchive(), 1, 0);
+			DataTblsLoadAll_a27(CharServGetArchive(), 1, 0);
 			(void)D2NetServerInit(0, 0);
 			D2NetServerSetMaxConnections(IniGetMultiClient());
 			D2NetServerSetBlocking(1);
@@ -513,7 +513,7 @@ int __stdcall ServerWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, INIT_P
 				hThread = CreateThread(NULL, 0, ServerHousekeepThread, NULL, 0, &dwThreadId);
 				CloseHandle(hThread);
 			}
-			pSysInfo = (SERVERSYSINFO *)FogErrorManagerGetSysInfo();
+			pSysInfo = (SERVERSYSINFO *)ErrorManagerGetSysInfo();
 			nThreads = (int)pSysInfo->tSystemInfo.dwNumberOfProcessors;
 			while (nThreads--)
 			{
@@ -572,9 +572,9 @@ int __stdcall ServerWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, INIT_P
 		CharServDisconnect();
 	}
 	D2gameGameListFree();
-	D2CommonDataTblsFreeAll();
-	D2LangStrDeleteTable();
-	D2CommonProfDump();
+	DataTblsFreeAll_wq35();
+	StrDeleteTable();
+	ProfDump_czme();
 	CharServCloseArchives();
 	return 0;
 }

@@ -13,23 +13,23 @@ BOOL __fastcall D2NetServerClose(void *pServer, SOCKET hSocket);
 
 DWORD WINAPI ServerWait(DWORD dwValue)
 {
-	return FogQServerWait(gpD2NetServer, dwValue);
+	return QServerWait(gpD2NetServer, dwValue);
 }
 
 BYTE *WINAPI ServerInit(int nMode, BOOL fForceSelect)
 {
-	gpD2NetServer = (BYTE *)(INT_PTR)FogQServerCreate(nMode, 2, 4000, fForceSelect, D2NetServerParse, D2NetServerAccept, D2NetServerClose, D2NetServerLocalSend);
+	gpD2NetServer = (BYTE *)(INT_PTR)QServerCreate(nMode, 2, 4000, fForceSelect, D2NetServerParse, D2NetServerAccept, D2NetServerClose, D2NetServerLocalSend);
 	return gpD2NetServer;
 }
 
 void WINAPI ServerSetMaxConnections(DWORD dwCount)
 {
-	FogQServerSetAddressLimit(gpD2NetServer, dwCount);
+	QServerSetAddressLimit(gpD2NetServer, dwCount);
 }
 
 DWORD WINAPI ServerSetBlocking(DWORD dwValue)
 {
-	return FogQServerSetBlocking(gpD2NetServer, dwValue);
+	return QServerSetBlocking(gpD2NetServer, dwValue);
 }
 
 DWORD __cdecl ServerShutdown(void)
@@ -40,17 +40,17 @@ DWORD __cdecl ServerShutdown(void)
 	tPkt.tHdr.bQueue = 0;
 	tPkt.abData[0] = 1;
 	tPkt.tHdr.wSize = 5;
-	return FogQServerDestroy(gpD2NetServer, &tPkt, 5);
+	return QServerDestroy(gpD2NetServer, &tPkt, 5);
 }
 
 int WINAPI ServerReceiveClientCommand(BYTE *pbBuffer, DWORD dwSize)
 {
-	return FogQServerGetMessage(gpD2NetServer, 1, pbBuffer, dwSize);
+	return QServerGetMessage(gpD2NetServer, 1, pbBuffer, dwSize);
 }
 
 int WINAPI ServerReceiveSystemMessage(BYTE *pbBuffer, DWORD dwSize)
 {
-	return FogQServerGetMessage(gpD2NetServer, 0, pbBuffer, dwSize);
+	return QServerGetMessage(gpD2NetServer, 0, pbBuffer, dwSize);
 }
 
 int WINAPI ServerNothing(DWORD dwUnused1, DWORD dwUnused2)
@@ -68,38 +68,38 @@ DWORD WINAPI ServerSend(BYTE bQueue, SOCKET hSocket, const BYTE *pbData, int nSi
 #line 283
 	D2ASSERT(tPkt.tHdr.wSize <= MAX_MSG_SIZE);
 	memcpy(tPkt.abData, pbData, nSize);
-	return FogQServerSend(gpD2NetServer, hSocket, &tPkt, nSize + 4);
+	return QServerSend(gpD2NetServer, hSocket, &tPkt, nSize + 4);
 }
 
 void WINAPI ServerGetAddress(SOCKET hSocket, char *pszAddress)
 {
-	FogQServerGetAddressString(gpD2NetServer, hSocket, pszAddress);
+	QServerGetAddressString(gpD2NetServer, hSocket, pszAddress);
 }
 
 DWORD WINAPI ServerDisconnect(DWORD dwValue)
 {
-	return FogQServerDisconnect(gpD2NetServer, dwValue);
+	return QServerDisconnect(gpD2NetServer, dwValue);
 }
 
 void WINAPI ServerClose(DWORD dwValue)
 {
-	FogQServerClose(gpD2NetServer, dwValue);
+	QServerClose(gpD2NetServer, dwValue);
 }
 
 DWORD WINAPI ServerSetBlockCallback(DWORD dwCallback)
 {
-	return FogQServerSetBlockHook(gpD2NetServer, dwCallback);
+	return QServerSetBlockHook(gpD2NetServer, dwCallback);
 }
 
 DWORD WINAPI ServerSetUnusedHook(DWORD dwValue)
 {
-	return FogQServerSetUnusedHook(gpD2NetServer, dwValue);
+	return QServerSetUnusedHook(gpD2NetServer, dwValue);
 }
 
 void WINAPI ServerSetValue(SOCKET hSocket, DWORD dwValue)
 {
 	if (hSocket)
-		FogQServerSetClientValue(gpD2NetServer, hSocket, dwValue);
+		QServerSetClientValue(gpD2NetServer, hSocket, dwValue);
 	else
 		gdwD2NetLocalValue = dwValue;
 }
@@ -107,7 +107,7 @@ void WINAPI ServerSetValue(SOCKET hSocket, DWORD dwValue)
 DWORD WINAPI ServerGetValue(SOCKET hSocket)
 {
 	if (hSocket)
-		return FogQServerGetClientValue(gpD2NetServer, hSocket);
+		return QServerGetClientValue(gpD2NetServer, hSocket);
 	return gdwD2NetLocalValue;
 }
 
@@ -118,7 +118,7 @@ DWORD __fastcall ServerInject(const D2NETPKT *ptPkt, SOCKET hSocket)
 	packetSize = ptPkt->tHdr.wSize;
 #line 367
 	D2ASSERT(packetSize <= MAX_MSG_SIZE);
-	return FogQServerInject(gpD2NetServer, ptPkt, packetSize, hSocket);
+	return QServerInject(gpD2NetServer, ptPkt, packetSize, hSocket);
 }
 
 BOOL __fastcall ServerLocalSend(const D2NETPKT *ptPkt)
@@ -128,10 +128,10 @@ BOOL __fastcall ServerLocalSend(const D2NETPKT *ptPkt)
 	packetSize = ptPkt->tHdr.wSize;
 #line 382
 	D2ASSERT(packetSize <= MAX_MSG_SIZE);
-	return FogQServerInject(gpD2NetServer, ptPkt, packetSize, 0) != 0;
+	return QServerInject(gpD2NetServer, ptPkt, packetSize, 0) != 0;
 }
 
 DWORD WINAPI ServerService(DWORD dwTimeout)
 {
-	return FogQServerPump(gpD2NetServer, dwTimeout);
+	return QServerPump(gpD2NetServer, dwTimeout);
 }

@@ -99,7 +99,7 @@ BOOL CALLBACK ConsoleDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 static BOOL __fastcall ConsoleCmdProfile(HWND hDlg, char *pszArgs)
 {
-	D2CommonProfDumpAndReset();
+	ProfDumpAndReset_tzo();
 	ServerLog(FALSE, "Profiler Restarted");
 	return TRUE;
 }
@@ -139,12 +139,12 @@ static BOOL __fastcall ConsoleCmdPerf(HWND hDlg, char *pszArgs)
 	switch (pszArgs[0])
 	{
 	case 'c':
-		FogMemPerformanceReset();
+		MemPerformanceReset();
 		ServerLog(FALSE, "Clear Performance Accumulators.");
 		return TRUE;
 
 	case 'd':
-		FogMemGetTickCountRaw();
+		MemGetTickCountRaw();
 		ServerLog(FALSE, "Dump Performance Accumulators.");
 		return TRUE;
 	}
@@ -158,19 +158,19 @@ static BOOL __fastcall ConsoleCmdMem(HWND hDlg, char *pszArgs)
 	switch (pszArgs[0])
 	{
 	case 'p':
-		FogMemNothingRaw(NULL, 0);
+		MemNothingRaw(NULL, 0);
 		return TRUE;
 
 	case 'l':
-		FogMemNothingRaw(NULL, 1);
+		MemNothingRaw(NULL, 1);
 		return TRUE;
 
 	case 'c':
-		FogMemNothingRaw(NULL, 2);
+		MemNothingRaw(NULL, 2);
 		return TRUE;
 
 	case 'n':
-		FogMemNothingRaw(NULL, 3);
+		MemNothingRaw(NULL, 3);
 		return TRUE;
 	}
 	ServerLog(FALSE, "ERROR: Invalid memory param, use (p)ool, (l)ine, (c)lear, or (n)um.");
@@ -190,19 +190,19 @@ static BOOL __fastcall ConsoleCmdLocalMem(HWND hDlg, char *pszArgs)
 		switch (pszArgs[0])
 		{
 		case 'p':
-			FogMemNothingRaw(pMemPool, 0);
+			MemNothingRaw(pMemPool, 0);
 			return TRUE;
 
 		case 'l':
-			FogMemNothingRaw(pMemPool, 1);
+			MemNothingRaw(pMemPool, 1);
 			return TRUE;
 
 		case 'c':
-			FogMemNothingRaw(pMemPool, 2);
+			MemNothingRaw(pMemPool, 2);
 			return TRUE;
 
 		case 'n':
-			FogMemNothingRaw(pMemPool, 3);
+			MemNothingRaw(pMemPool, 3);
 			return TRUE;
 		}
 		ServerLog(FALSE, "ERROR: Invalid memory param, use (p)ool, (l)ine, (c)lear, or (n)um.");
