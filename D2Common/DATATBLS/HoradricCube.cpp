@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\Datatbls\\HoradricCube.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "../hell/Archive.h"
 #include "DataTbls.h"

@@ -439,9 +439,7 @@ void __cdecl UICmdTblOnBeltShow(void)
 	if (!ptPlayer)
 		return;
 	hItem = D2CommonINVENTORYGetLocSlot(ptPlayer->ptInventory, 8);
-#line 306
 	if (hItem && D2CommonITEMSIsA(hItem, 19))
-#line 336
 		UIChangeState(31, 2, 0);
 }
 
@@ -661,7 +659,7 @@ static CMDKEYFUNCTIONS sgtKeyFunctions[NUM_CMDS] =
 	{ UICmdTblOnSkillUp, NULL, 0 },
 	{ UICmdTblOnSkillDown, NULL, 0 },
 	{ UICmdTblOnClearMessages, NULL, 1 },
-	{ NULL, (PFNCMDKEY)D2WinScreenshotRaw, 1 },
+	{ NULL, (PFNCMDKEY)D2WinScreenshot, 1 },
 	{ PartyToggleIcons, NULL, 0 },
 	{ UICmdTblOnSwapWeapons, NULL, 1 },
 	{ UICmdTblOnAutoMapLeft, NULL, 1 },
@@ -792,9 +790,9 @@ static __inline void UICmdTblLoadDefaultKeysInline(BOOL fSaved)
 	{
 		DWORD hFile;
 
-		FogSafesockGetInstallPath(szPath, 220);
+		SafesockGetInstallPath(szPath, 220);
 		strcat(szPath, "default.key");
-		hFile = (DWORD)FogSafesockCreateFile(szPath, GENERIC_READ, 0, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+		hFile = (DWORD)SafesockCreateFile(szPath, GENERIC_READ, 0, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
 		if (hFile != (DWORD)-1)
 		{
 			FogSafesockReadFile(hFile, &tFile, sizeof(tFile), &dwRead, 0);
@@ -811,7 +809,7 @@ static __inline void UICmdTblLoadDefaultKeysInline(BOOL fSaved)
 	if (!fRead)
 	{
 		sprintf(szPath, "%s\\CMD\\%s\\default.key", "DATA\\LOCAL", szLanguage);
-		ptFile = (CMDDEFAULTSFILE *)ArchiveAllocBufferAndRead((HD2ARCHIVE)D2WinArchiveGetArchive(),
+		ptFile = (CMDDEFAULTSFILE *)ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(),
 #line 1294
 			szPath, NULL, D2_THIS_FILE, __LINE__);
 	}
@@ -1001,17 +999,17 @@ static HANDLE __fastcall UICmdTblOpenKeyFile(DWORD dwDesiredAccess, DWORD dwCrea
 	HANDLE hFile;
 
 	FogSafesockGetSavePath(szDirectory, MAX_PATH);
-	if (gszPlrRealm[0])
+	if (gszRealm[0])
 	{
-		StormSStrPrintf(szRealmDirectory, MAX_PATH, "%s%s\\", szDirectory, gszPlrRealm);
-		FogSafesockCreateDirectories(szRealmDirectory);
+		StormSStrPrintf(szRealmDirectory, MAX_PATH, "%s%s\\", szDirectory, gszRealm);
+		SafesockCreateDirectories(szRealmDirectory);
 		StormSStrPrintf(szPath, MAX_PATH, "%s%s.key", szRealmDirectory, gszPlrName);
-		hFile = FogSafesockCreateFile(szPath, dwDesiredAccess, 0, 0, dwCreationDisposition, FILE_ATTRIBUTE_NORMAL, 0);
+		hFile = SafesockCreateFile(szPath, dwDesiredAccess, 0, 0, dwCreationDisposition, FILE_ATTRIBUTE_NORMAL, 0);
 		if (hFile != INVALID_HANDLE_VALUE)
 			return hFile;
 	}
 	StormSStrPrintf(szPath, MAX_PATH, "%s%s.key", szDirectory, gszPlrName);
-	return FogSafesockCreateFile(szPath, dwDesiredAccess, 0, 0, dwCreationDisposition, FILE_ATTRIBUTE_NORMAL, 0);
+	return SafesockCreateFile(szPath, dwDesiredAccess, 0, 0, dwCreationDisposition, FILE_ATTRIBUTE_NORMAL, 0);
 }
 
 static void __fastcall UICmdTblWriteKeyFile(void)
@@ -1035,9 +1033,9 @@ static void __fastcall UICmdTblWriteKeyFile(void)
 	{
 		char szPath[MAX_PATH];
 
-		FogSafesockGetInstallPath(szPath, 220);
+		SafesockGetInstallPath(szPath, 220);
 		strcat(szPath, "default.key");
-		hFile = (DWORD)FogSafesockCreateFile(szPath, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+		hFile = (DWORD)SafesockCreateFile(szPath, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
 	}
 	if (hFile == (DWORD)-1)
 		return;
@@ -1074,9 +1072,9 @@ void __fastcall UICmdTblLoadDefaultKeys(BOOL fSaved)
 	{
 		DWORD hFile;
 
-		FogSafesockGetInstallPath(szPath, 220);
+		SafesockGetInstallPath(szPath, 220);
 		strcat(szPath, "default.key");
-		hFile = (DWORD)FogSafesockCreateFile(szPath, GENERIC_READ, 0, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+		hFile = (DWORD)SafesockCreateFile(szPath, GENERIC_READ, 0, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
 		if (hFile != (DWORD)-1)
 		{
 			FogSafesockReadFile(hFile, &tFile, sizeof(tFile), &dwRead, 0);
@@ -1093,7 +1091,7 @@ void __fastcall UICmdTblLoadDefaultKeys(BOOL fSaved)
 	if (!fRead)
 	{
 		sprintf(szPath, "%s\\CMD\\%s\\default.key", "DATA\\LOCAL", szLanguage);
-		ptFile = (CMDDEFAULTSFILE *)ArchiveAllocBufferAndRead((HD2ARCHIVE)D2WinArchiveGetArchive(),
+		ptFile = (CMDDEFAULTSFILE *)ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(),
 #line 1294
 			szPath, NULL, D2_THIS_FILE, __LINE__);
 	}

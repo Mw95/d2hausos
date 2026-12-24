@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DRLG\\DrlgWarp.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "Drlg.h"
 
@@ -80,7 +81,7 @@ static ROOM *__fastcall sFindTownStart(DRLGLEVEL *ptLevel, int *pnX, int *pnY)
 			DrlgRoomBuild(ptRoom);
 			for (ptPresetUnits = ptRoom->ptPresetUnits; ptPresetUnits; ptPresetUnits = ptPresetUnits->ptNext)
 			{
-				if (ptPresetUnits->nUnitType == 2 && (DWORD)ptPresetUnits->nClassId < 573 && (((PTOBJECTSTXT)D2CommonObjTblsGetObject(ptPresetUnits->nClassId))->SubClass & 64))
+				if (ptPresetUnits->nUnitType == 2 && (DWORD)ptPresetUnits->nClassId < 573 && ((ObjTblsGetObject(ptPresetUnits->nClassId))->SubClass & 64))
 				{
 					*pnX = ptPresetUnits->nX / 5 + ptRoom->tCoords.nTileX;
 					*pnY = ptPresetUnits->nY / 5 + ptRoom->tCoords.nTileY;
@@ -107,7 +108,7 @@ static __inline ROOM *sFindWarpRoom(DRLGLEVEL *ptLevel)
 			continue;
 		for (dwBit = 16, bWarp = 0; dwBit & 4080; dwBit <<= 1, bWarp++)
 		{
-			if ((ptRoom->dwFlags & dwBit) && DrlgWarpGetList(ptLevel->ptAct, (int)ptLevel->nLevelId)[bWarp] != -1)
+			if ((ptRoom->dwFlags & dwBit) && DrlgWarpGetList(ptLevel->ptDrlg, ptLevel->eLevelId)[bWarp] != -1)
 				return ptRoom;
 		}
 	}
@@ -125,7 +126,7 @@ DUNGEONROOM *__fastcall DrlgWarpGetRoom(DRLGACTCTX *ptAct, int nLevelId, int nEn
 	int nIndex;
 	int i;
 
-	ptRecord = (PTLEVELSREC)D2CommonLvlTblsGetLevelDef(nLevelId);
+	ptRecord = LvlTblsGetLevelDef(nLevelId);
 	*pnX = -1;
 	*pnY = -1;
 	ptDrlgLevel = DrlgGetLevel(ptAct, nLevelId);
@@ -161,7 +162,7 @@ DUNGEONROOM *__fastcall DrlgWarpGetRoom(DRLGACTCTX *ptAct, int nLevelId, int nEn
 		}
 		*pnX = ptDrlgLevel->atPresetMarks[i].nX;
 		*pnY = ptDrlgLevel->atPresetMarks[i].nY;
-		ptRoom = DrlgActFindRoom(*pnX, *pnY, ptDrlgLevel->ptAct, NULL, ptDrlgLevel);
+		ptRoom = DrlgActFindRoom(*pnX, *pnY, ptDrlgLevel->ptDrlg, NULL, ptDrlgLevel);
 		DrlgRoomBuild(ptRoom);
 		return ptRoom->ptGameRoom;
 	}
@@ -209,17 +210,16 @@ int *__fastcall DrlgWarpGetList(DRLGACTCTX *ptAct, int nLevelId)
 		if (nLevelId == ptVisInfo->eLevelId)
 			return ptVisInfo->anWarp;
 	}
-	return ((PTLEVELSREC)D2CommonLvlTblsGetLevelDef(nLevelId))->Warp;
+	return (LvlTblsGetLevelDef(nLevelId))->Warp;
 }
 
 int *__fastcall DrlgLevelGetWarpList(DRLGLEVEL *ptLevel)
 {
 	PTVISINFO ptVisInfo;
 	int nLevelId;
-	int *pnWarp;
 
-	ptVisInfo = ptLevel->ptAct->ptVisInfo;
-	nLevelId = (int)ptLevel->nLevelId;
+	ptVisInfo = ptLevel->ptDrlg->ptVisInfo;
+	nLevelId = ptLevel->eLevelId;
 	for (; ptVisInfo; ptVisInfo = ptVisInfo->ptNext)
 	{
 #line 413
@@ -227,7 +227,7 @@ int *__fastcall DrlgLevelGetWarpList(DRLGLEVEL *ptLevel)
 		if (nLevelId == ptVisInfo->eLevelId)
 			return ptVisInfo->anWarp;
 	}
-	return ((PTLEVELSREC)D2CommonLvlTblsGetLevelDef(nLevelId))->Warp;
+	return (LvlTblsGetLevelDef(nLevelId))->Warp;
 }
 
 int __fastcall DrlgWarpGetWarp(DRLGLEVEL *ptLevel, BYTE bIndex)
@@ -236,12 +236,12 @@ int __fastcall DrlgWarpGetWarp(DRLGLEVEL *ptLevel, BYTE bIndex)
 	int nLevelId;
 	int *pnWarp;
 
-	ptVisInfo = ptLevel->ptAct->ptVisInfo;
-	nLevelId = (int)ptLevel->nLevelId;
+	ptVisInfo = ptLevel->ptDrlg->ptVisInfo;
+	nLevelId = ptLevel->eLevelId;
 	for (;; ptVisInfo = ptVisInfo->ptNext)
 	{
 		if (!ptVisInfo) {
-			pnWarp = ((PTLEVELSREC)D2CommonLvlTblsGetLevelDef(nLevelId))->Warp;
+			pnWarp = (LvlTblsGetLevelDef(nLevelId))->Warp;
 			break; }
 #line 413
 		D2WARN(ptVisInfo->eLevelId != LEVEL_ID_NONE);
@@ -257,7 +257,7 @@ PTLVLWARPTXT __fastcall DrlgWarpGetWarpDef(DRLGLEVEL *ptLevel, BYTE bExit, char 
 	int *pnWarp;
 	int nWarp;
 
-	pnWarp = DrlgWarpGetList(ptLevel->ptAct, (int)ptLevel->nLevelId);
+	pnWarp = DrlgWarpGetList(ptLevel->ptDrlg, ptLevel->eLevelId);
 	nWarp = pnWarp[bExit];
 	return LvlTblsGetWarpDef(nWarp, cDirection);
 }
@@ -326,10 +326,10 @@ void __fastcall DrlgWarpBuildLinkedRooms(DRLGACTCTX *ptAct, BYTE bAct, int nLeve
 	int n;
 
 	OutdoorsLayoutAct(ptAct, bAct);
-	ptLevelA = DrlgGetLevel(ptAct, (DWORD)nLevelA);
+	ptLevelA = DrlgGetLevel(ptAct, nLevelA);
 	if (!ptLevelA->ptRoomFirst)
 		DrlgGenerateLevel(ptLevelA);
-	ptLevelB = DrlgGetLevel(ptAct, (DWORD)nLevelB);
+	ptLevelB = DrlgGetLevel(ptAct, nLevelB);
 	if (!ptLevelB->ptRoomFirst)
 		DrlgGenerateLevel(ptLevelB);
 	for (n = 0; n < 8; n++)

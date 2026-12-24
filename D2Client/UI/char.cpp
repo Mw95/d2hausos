@@ -241,12 +241,6 @@ static inline int UICharCalcChanceToBeHit(void)
 	return nBeHit;
 }
 
-#line 480
-void __fastcall UICharShutdown(void)
-{
-}
-
-#line 402
 void __fastcall UICharDraw(void)
 {
 	D2CELCONTEXT tCelContext;
@@ -281,7 +275,6 @@ void __fastcall UICharDraw(void)
 	DWORD dwFont;
 	int i;
 
-#line 318
 	ptPlayer = UnitGetPlayer();
 	for (i = 0; i < 18; i++)
 		((DWORD *)&tCelContext)[i] = 0;
@@ -509,7 +502,7 @@ void __fastcall UICharDraw(void)
 			if (dwLevel != (DWORD)D2CommonDataTblsGetMaxLevel(dwClass))
 				dwValue = D2CommonDataTblsGetExperience(dwClass, dwLevel);
 		case 13:
-			D2LangStrFormatUnsigned(wszNumber, dwValue, 128);
+			StrFormatUnsigned(wszNumber, dwValue, 128);
 			UICharDrawTextCentered(CHAR_X(sgatCharStats[i].nLeft), CHAR_Y(sgatCharStats[i].nY), CHAR_X(sgatCharStats[i].nRight), (WORD *)wszNumber, 0);
 			dwColor = 0;
 			fDrawn = TRUE;
@@ -557,9 +550,6 @@ static inline int UICharClassToHit(UNIT *ptPlayer, int nToHit)
 	return nToHit;
 }
 
-#line 480
-
-#line 301
 static int __fastcall UICharCalcChanceToHit(int nToHit)
 {
 	UNIT *ptPlayer;
@@ -668,9 +658,6 @@ void __stdcall UICharOnLButtonDown(_PARAMS *ptMsg)
 	StormSMsgBreakHandlerChain(ptMsg);
 }
 
-#line 480
-
-#line 412
 void __stdcall UICharOnLButtonUp(_PARAMS *ptMsg)
 {
 	UNIT *ptPlayer;
@@ -737,4 +724,8 @@ void __fastcall UICharInit(void)
 
 	for (nLabel = 0; nLabel < 15; nLabel++)
 		sgatCharLabels[nLabel].nLength = Unicode::strlen((const WORD *)D2LangStrGetStringByIndex(sgatCharLabels[nLabel].wString));
+}
+
+void __fastcall UICharShutdown(void)
+{
 }

@@ -346,7 +346,7 @@ static __inline void __fastcall PartyDrawCount(int nCount, int nX)
 	D2WinFontSet(dwFont);
 }
 
-__inline void __fastcall PartyDrawUnitName(UNIT *ptUnit, int nX, int nY)
+void __fastcall PartyDrawUnitName(UNIT *ptUnit, int nX, int nY)
 {
 	int i;
 
@@ -438,7 +438,6 @@ static BOOL __fastcall PartyDrawSinglePet(UNIT *ptPlayer, int nKind, int *pnX, i
 	D2CELCONTEXT tCelContext;
 	DWORD dwPet;
 	int nIcon;
-	int i;
 
 	dwPet = RosterPetsFindFirstOfKind(ptPlayer, nKind, FALSE);
 	if (dwPet == (DWORD)-1)
@@ -460,8 +459,7 @@ static BOOL __fastcall PartyDrawSinglePet(UNIT *ptPlayer, int nKind, int *pnX, i
 	PartyDrawLifeBar(dwPet, *pnX, nKind);
 	PartyDrawPetLabel(nKind, *pnX, *pnY);
 	PartyStepY(pnY, pnStep);
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = sgahPetIcons[nIcon];
 	D2gfxScaleDrawCel(&tCelContext, *pnX, 60, -1, 1, 0);
 	*pnX += 56;
@@ -475,7 +473,6 @@ static BOOL __fastcall PartyDrawPetCount(UNIT *ptPlayer, int nKind, int *pnX, in
 	BOOL fLife;
 	int nCount;
 	int nIcon;
-	int i;
 
 	nCount = (int)RosterPetsCalcKindCount(ptPlayer, nKind);
 	if (!nCount)
@@ -517,8 +514,7 @@ static BOOL __fastcall PartyDrawPetCount(UNIT *ptPlayer, int nKind, int *pnX, in
 	PartyDrawCount(nCount, *pnX);
 	PartyDrawPetLabel(nKind, *pnX, *pnY);
 	PartyStepY(pnY, pnStep);
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = sgahPetIcons[nIcon];
 	D2gfxScaleDrawCel(&tCelContext, *pnX, 60, -1, 1, 0);
 	*pnX += 56;
@@ -530,7 +526,6 @@ static BOOL __fastcall PartyDrawSummon(UNIT *ptPlayer, int nKind, int *pnX, int 
 	D2CELCONTEXT tCelContext;
 	DWORD dwPet;
 	int nIcon;
-	int i;
 
 	dwPet = RosterPetsFindFirstOfKind(ptPlayer, nKind, FALSE);
 	if (dwPet == (DWORD)-1)
@@ -594,8 +589,7 @@ static BOOL __fastcall PartyDrawSummon(UNIT *ptPlayer, int nKind, int *pnX, int 
 	PartyDrawLifeBar(dwPet, *pnX, nKind);
 	PartyDrawPetLabel(nKind, *pnX, *pnY);
 	PartyStepY(pnY, pnStep);
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = sgahPetIcons[nIcon];
 	D2gfxScaleDrawCel(&tCelContext, *pnX, 60, -1, 1, 0);
 	*pnX += 56;

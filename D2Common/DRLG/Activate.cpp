@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DRLG\\Activate.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "Drlg.h"
 #include "FogImports.h"
@@ -27,7 +28,7 @@ static __inline void sRoomLink(ROOM *ptRoom, BYTE bRing)
 {
 	ROOM *ptHead;
 
-	ptHead = &ptRoom->ptLevel->ptAct->atRings[bRing];
+	ptHead = &ptRoom->ptDrlgLevel->ptDrlg->atRings[bRing];
 	ptRoom->ptRingNext = ptHead;
 	ptRoom->ptRingPrev = ptHead->ptRingPrev;
 	ptHead->ptRingPrev->ptRingNext = ptRoom;
@@ -51,7 +52,7 @@ static __inline void sRoomBuildGameRoom(void *pPool, ROOM *ptRoom)
 {
 	DRLGACTCTX *ptAct;
 
-	ptAct = ptRoom->ptLevel->ptAct;
+	ptAct = ptRoom->ptDrlgLevel->ptDrlg;
 	if (!ptRoom->nNumNear)
 		DrlgRoomBuildNear(pPool, ptRoom);
 	RoomTileBuildA(ptRoom);
@@ -76,7 +77,7 @@ static void __fastcall sRoomEnterBuildGameRoom(ROOM *ptRoom)
 
 	if (!(ptRoom->dwFlags & 1048576) && !ptRoom->ptGameRoom)
 	{
-		ptAct = ptRoom->ptLevel->ptAct;
+		ptAct = ptRoom->ptDrlgLevel->ptDrlg;
 		sRoomBuildGameRoom(ptAct->pMemPool, ptRoom);
 		ptAct->bTicksToUpdate = DrlgTestClient(ptAct) ? 5 : 7;
 	}
@@ -154,7 +155,7 @@ static void __fastcall sRoomLeaveUnloadIfFree(ROOM *ptRoom)
 	if (ptRoom->bRing == 4)
 		return;
 	sRoomSettle(ptRoom);
-	if (ptRoom->bRing == 4 && DrlgTestClient(ptRoom->ptLevel->ptAct))
+	if (ptRoom->bRing == 4 && DrlgTestClient(ptRoom->ptDrlgLevel->ptDrlg))
 		RoomTileUnload(ptRoom, FALSE);
 }
 
@@ -173,12 +174,12 @@ void __fastcall DrlgRoomEnterClient(DRLGACTCTX *ptAct, DWORD nLevelId, int nX, i
 	ROOM *ptRoom;
 
 	ptLevel = DrlgGetLevel(ptAct, nLevelId);
-	if (ptHint && ptHint->ptLevel->nLevelId != nLevelId)
+	if (ptHint && ptHint->ptDrlgLevel->eLevelId != nLevelId)
 		ptHint = NULL;
 	ptRoom = DrlgActFindRoom(nX, nY, ptAct, ptHint, ptLevel);
 	if (ptRoom->awHoldCounts[1])
 		return;
-	sRoomHoldNear(ptRoom->ptLevel->ptAct->pMemPool, ptRoom, 2);
+	sRoomHoldNear(ptRoom->ptDrlgLevel->ptDrlg->pMemPool, ptRoom, 2);
 	if (ptRoom->bRing >= 1 && sRoomIsFree(ptRoom, 1))
 		sgpfnRoomStates[1](ptRoom);
 	ptRoom->awHoldCounts[1]++;
@@ -208,7 +209,7 @@ void __fastcall DrlgRoomLeaveClient(DRLGACTCTX *ptAct, DWORD nLevelId, int nX, i
 	ROOM *ptRoom;
 
 	ptLevel = DrlgGetLevel(ptAct, nLevelId);
-	if (ptHint && ptHint->ptLevel->nLevelId != nLevelId)
+	if (ptHint && ptHint->ptDrlgLevel->eLevelId != nLevelId)
 		ptHint = NULL;
 	ptRoom = DrlgActFindRoom(nX, nY, ptAct, ptHint, ptLevel);
 	if (!ptRoom || !ptRoom->awHoldCounts[1])
@@ -242,7 +243,7 @@ void __fastcall DrlgRoomSwitch(ROOM *ptFrom, ROOM *ptTo)
 		return;
 	if (ptTo)
 	{
-		sRoomHoldNear(ptTo->ptLevel->ptAct->pMemPool, ptTo, 1);
+		sRoomHoldNear(ptTo->ptDrlgLevel->ptDrlg->pMemPool, ptTo, 1);
 		if (sRoomIsFree(ptTo, 0))
 			sgpfnRoomStates[0](ptTo);
 		ptTo->awHoldCounts[0]++;
@@ -262,7 +263,7 @@ DUNGEONROOM *__fastcall DrlgRoomBuild(ROOM *ptRoom)
 	if (!(ptRoom->dwFlags & 33554432) && ptRoom->dwKind == 2)
 		PresetRoomLoadUnits(ptRoom);
 	if (!(ptRoom->dwFlags & 1048576))
-		sRoomBuildGameRoom(ptRoom->ptLevel->ptAct->pMemPool, ptRoom);
+		sRoomBuildGameRoom(ptRoom->ptDrlgLevel->ptDrlg->pMemPool, ptRoom);
 	return ptRoom->ptGameRoom;
 }
 
@@ -385,10 +386,10 @@ BOOL __fastcall DrlgRoomCanRelease(ROOM *ptRoom)
 	D2ASSERT(!DrlgTestClient (DrlgRoomGetDrlg (ptRoom)));
 	if (ptRoom->bRing <= 1)
 		return FALSE;
-	nLevelId = (int)ptRoom->ptLevel->nLevelId;
+	nLevelId = ptRoom->ptDrlgLevel->eLevelId;
 	if (DrlgLevelIsTown(nLevelId) || nLevelId == 120)
 	{
-		for (ptOther = ptRoom->ptLevel->ptRoomFirst; ptOther; ptOther = ptOther->ptLevelNext)
+		for (ptOther = ptRoom->ptDrlgLevel->ptRoomFirst; ptOther; ptOther = ptOther->ptLevelNext)
 		{
 			if (ptOther->bRing <= 1)
 				return FALSE;

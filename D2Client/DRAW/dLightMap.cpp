@@ -132,7 +132,11 @@ int __fastcall DLightMapGetRadius(LIGHT *ptLight)
 	return ptLight->nRadius >> 3;
 }
 
-#line 247
+int __fastcall DLightMapGetTableCenter(void)
+{
+	return 32;
+}
+
 void __fastcall DLightMapSetColor(LIGHT *ptLight, BYTE bRed, BYTE bGreen, BYTE bBlue)
 {
 #line 256
@@ -164,10 +168,8 @@ void __fastcall DLightMapDestroyLight(LIGHT *ptLight)
 		sgptLights = ptCurr->ptNext;
 	if (ptLight->pnStaticMap)
 	{
-#line 282
 		D2FREE2(ptLight->pnStaticMap);
 	}
-#line 284
 	D2FREE2(ptLight);
 	sgdw1012c1bc++;
 }
@@ -178,7 +180,6 @@ void __fastcall DLightMapEndLight(LIGHT *ptLight)
 	D2ASSERT(ptLight);
 	ptLight->dwEnded = 1;
 	ptLight->nTargetRadius = 0;
-#line 297
 	D2ASSERT(ptLight->nType != LIGHT_TYPE_STATIC);
 }
 
@@ -214,7 +215,7 @@ void __fastcall DLightMapClear(void)
 	DLightMapFillRoomLight(TRUE);
 }
 
-extern DWORD DLightMapRoom(DWORD hRoom);   __inline DWORD DLightMapRoom(DWORD hRoom)
+static inline DWORD DLightMapRoom(DWORD hRoom)
 {
 	BYTE bRed, bGreen, bBlue;
 	BYTE bLight;
@@ -315,13 +316,6 @@ void __fastcall DLightMapInit(void)
 static inline void DLightMapUpdateLight(LIGHT *ptLight);
 static inline void DLightMapSetWindow(void);
 
-#line 242
-int __fastcall DLightMapGetTableCenter(void)
-{
-	return 32;
-}
-
-#line 434
 void __fastcall DLightMapUpdate(void)
 {
 	LIGHT *ptLight;
@@ -695,7 +689,6 @@ static void __fastcall DLightMapFillStaticMap(LIGHT *ptLight)
 	DLightMapRings(ptLight, nCX, nCY, nRadius);
 #line 956
 	D2ASSERT(!ptLight->fStaticValid);
-#line 957
 	D2ASSERT(ptLight->pnStaticMap);
 	nFirst = 32 - (ptLight->nRadius >> 3);
 	pnMap = ptLight->pnStaticMap;
@@ -731,7 +724,6 @@ static void __fastcall DLightMapSpreadStatic(LIGHT *ptLight)
 		return;
 #line 998
 	D2ASSERT(ptLight->pnStaticMap);
-#line 999
 	D2ASSERT(ptLight->fStaticValid);
 	nScale = ((int)ptLight->bIntensity << 16) / ptLight->nRadius;
 	pnMap = ptLight->pnStaticMap;
@@ -847,7 +839,6 @@ void __fastcall DLightMapFreeLights(void)
 #line 1162
 			D2FREE2(ptLight->pnStaticMap);
 		}
-#line 1164
 		D2FREE2(ptLight);
 	}
 	sgptLights = NULL;
@@ -866,7 +857,6 @@ void __fastcall DLightMapInvalidateForRoom(DWORD hRoom)
 		if (ptLight->nType != LIGHT_TYPE_STATIC)
 			continue;
 		hSrcUnit = DLightMapUnit(ptLight);
-#line 1182
 		D2ASSERT(hSrcUnit);
 		hUnitRoom = D2CommonUnitGetPathRoom(hSrcUnit);
 		if (hUnitRoom == hRoom)

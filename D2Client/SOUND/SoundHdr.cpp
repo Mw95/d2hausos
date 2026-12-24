@@ -195,12 +195,10 @@ static void __fastcall SoundHdrLoadTables(void)
 
 #line 231
 	D2ASSERT(sgptSoundHeaderTable == NULL);
-#line 232
 	D2ASSERT(sgptSoundEnvironTable == NULL);
 
 	wsprintfA(szPath, "%s\\sounds.txt", "DATA\\GLOBAL\\EXCEL");
-	pBuffer = ArchiveAllocBufferAndRead((HD2ARCHIVE)D2WinArchiveGetArchive(),
-#line 236
+	pBuffer = ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(),
 		szPath, &dwSize, D2_THIS_FILE, __LINE__);
 	hFile = D2CommonExcelOpen(pBuffer, dwSize);
 	nSize = (int)D2CommonExcelFileGetRowCount(hFile);
@@ -211,15 +209,13 @@ static void __fastcall SoundHdrLoadTables(void)
 		wsprintfA(szError, "Sounds.txt does not match code: %d in txt %d in code", nSize, NUM_SOUNDS);
 		FogErrorManagerLog(szError);
 	}
-#line 246
 	sgptSoundHeaderTable = (SOUNDHEADER *)D2ALLOC2(nSize * sizeof(SOUNDHEADER));
 	memset(sgptSoundHeaderTable, 0, nSize * sizeof(SOUNDHEADER));
 	D2CommonExcelParseRecords(hFile, atSoundCols, sgptSoundHeaderTable, nSize, sizeof(SOUNDHEADER));
 	D2CommonExcelFileFree(hFile);
 
 	wsprintfA(szPath, "%s\\soundenviron.txt", "DATA\\GLOBAL\\EXCEL");
-	pBuffer = ArchiveAllocBufferAndRead((HD2ARCHIVE)D2WinArchiveGetArchive(),
-#line 253
+	pBuffer = ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(),
 		szPath, &dwSize, D2_THIS_FILE, __LINE__);
 	hFile = D2CommonExcelOpen(pBuffer, dwSize);
 	nSize = (int)D2CommonExcelFileGetRowCount(hFile);
@@ -482,10 +478,9 @@ void __fastcall SoundHdrLoadWave(int eSound, BOOL fWait, BOOL fRecent)
 	{
 
 		pdwSize = &ptHeader->dwWaveSize;
-		ptHeader->pbWaveData = ArchiveAllocBufferAndRead((HD2ARCHIVE)D2WinArchiveGetArchive(),
+		ptHeader->pbWaveData = ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(),
 #line 692
 			szFilename, pdwSize, D2_THIS_FILE, __LINE__);
-#line 693
 		D2ASSERT(ptHeader->pbWaveData && ptHeader->dwWaveSize);
 		sgdwSoundHdrBytes += ptHeader->dwWaveSize;
 		SoundHdrMarkWaveUsed(eSound);
@@ -582,12 +577,6 @@ void __fastcall SoundHdrSetWaveBudget(DWORD dwBytes)
 	sgdwSoundHdrBudget = dwBytes;
 }
 
-#line 873
-void __fastcall SoundHdrNothing(void)
-{
-}
-
-#line 806
 void __fastcall SoundHdrWriteFilename(int eSound, char *szFilename)
 {
 	SOUNDHEADER *ptHeader;
@@ -611,4 +600,8 @@ void __fastcall SoundHdrMarkWaveUsed(int eSound)
 	SoundHdrGet(eSound)->dwLastUseTick = sgdwSoundHdrTick;
 	D2SoundUtilListRemove(&sgptSoundHdrLoaded, eSound);
 	(void)D2SoundUtilListAppend(&sgptSoundHdrLoaded, eSound);
+}
+
+void __fastcall SoundHdrNothing(void)
+{
 }

@@ -1,10 +1,11 @@
 #define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DATATBLS\\TokTbls.cpp"
 #include "../D2Common.h"
-#include "D2Common.imports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "DataTbls.h"
 #include <stddef.h>
-extern int gnTokTblsSymPad0; extern int gnTokTblsSymPad1; extern int gnTokTblsSymPad2; extern int gnTokTblsSymPad3; extern int gnTokTblsSymPad4; extern int gnTokTblsSymPad5; extern int gnTokTblsSymPad6; extern int gnTokTblsSymPad7; extern int gnTokTblsSymPad8; extern int gnTokTblsSymPad9; extern int gnTokTblsSymPad10; extern int gnTokTblsSymPad11; extern int gnTokTblsSymPad12; extern int gnTokTblsSymPad13; extern int gnTokTblsSymPad14; extern int gnTokTblsSymPad15; extern int gnTokTblsSymPad16; extern int gnTokTblsSymPad17;
+typedef int TokTblsPad01; typedef int TokTblsPad02; typedef int TokTblsPad03; typedef int TokTblsPad04; typedef int TokTblsPad05; typedef int TokTblsPad06; typedef int TokTblsPad07; typedef int TokTblsPad08; typedef int TokTblsPad09; typedef int TokTblsPad10; typedef int TokTblsPad11; typedef int TokTblsPad12;
 struct TOKENDATATBLDESC
 {
 	int nSize;

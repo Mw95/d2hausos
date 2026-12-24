@@ -28,9 +28,9 @@ LINKSP3_SHA=9672e578fdfaa43bdb8e9c16071682988665cb90bba2904bf02f6a5576d8ffbc
 IJL11=ijl11.lib
 IJL11_URL=https://raw.githubusercontent.com/seperaGG/d2hausos-tools/45a4e774fd915c280e489db1ea4bbbac18a0e602/intel-ijl-1.1/$IJL11
 IJL11_SHA=ba187eb00a12d0d90593cbcd994686a618ab7839f1599f7ab7d16ddc9c3d16b6
-VC20=msvc20-2.00.4244.7z
-VC20_URL='https://dl.winworldpc.com/Abandonware%20Applications/PC/Microsoft%20Visual%20C++%202.0%20(2.00.4244).7z'
-VC20_SHA=adc2260534258ee84fdbccf46609ba587d4126113f4ddbc30e9b56eff80ca761
+VC20=msvc20-2.00.4244.iso
+VC20_URL='https://archive.org/download/ms-vc20/MSVC20.ISO'
+VC20_SHA=a4f7a2b142b285eb874eb357b8642723694b72544555cbe718bb40b2f75ff3f3
 IMPLODE=IMPLODE.LIB
 IMPLODE_URL=https://raw.githubusercontent.com/seperaGG/d2hausos-tools/45a4e774fd915c280e489db1ea4bbbac18a0e602/pkware-dcl-1.11/$IMPLODE
 IMPLODE_SHA=96f062c932474721b0390b4dd5abd4802e93f3393a60be8b14dd2cf9f7df7490
@@ -181,10 +181,8 @@ cp "$DL/$IJL11" "$TC/ijl11/ijl11.lib"
 # CRTDLL.lib, with its CHKSTK.OBJ and MSVCRT.LIB. PKWARE's Data Compression Library 1.11, Storm's codec.
 echo "unpacking Visual C++ 2.0"
 mkdir -p "$W"
-7z e -so "$DL/$VC20" "Microsoft Visual C++ 2.0 (2.00.4244)/msvc20.iso" >"$W/msvc20.iso"
-7z e -y -bd -o"$TC/vc20" "$W/msvc20.iso" MSVC20/BIN/LIB.EXE MSVC20/BIN/LINK.EXE MSVC20/BIN/LINK.ERR \
+7z e -y -bd -o"$TC/vc20" "$DL/$VC20" MSVC20/BIN/LIB.EXE MSVC20/BIN/LINK.EXE MSVC20/BIN/LINK.ERR \
 	MSVC20/LIB/CHKSTK.OBJ MSVC20/LIB/MSVCRT.LIB >/dev/null
-rm -f "$W/msvc20.iso"
 mkdir -p "$TC/pkware"
 cp "$DL/$IMPLODE" "$TC/pkware/IMPLODE.LIB"
 rm -rf "$W"

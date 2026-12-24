@@ -1809,7 +1809,6 @@ void __stdcall D2CompReset(D2COMPOSITEUNIT *ptUnit, DWORD eClass, DWORD eMode, B
 	if (D2CompLoadCof(ptUnit))
 		D2CompSetMode(ptUnit, eMode);
 }
-#line 3045
 
 void __cdecl D2CompFreeAll(void)
 {

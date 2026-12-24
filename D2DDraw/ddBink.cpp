@@ -38,9 +38,9 @@ void __fastcall DDrawPlayBinkFile(const char *pszFileName, int nMode, void(__std
 	sgdwBinkSurfaceType = BinkDDSurfaceType((DWORD)glpddsPrimary);
 	BinkSetSoundSystem((DWORD)BinkOpenDirectSound, 0);
 	dwQuality = 4;
-	if (FogSafesockGetFileOption())
+	if (SafesockGetFileOption())
 		dwQuality = 5;
-	StormSFileOpenFileEx(0, pszFileName, dwQuality, &hFile);
+	SFileOpenFileEx(0, pszFileName, dwQuality, &hFile);
 	if (!hFile)
 		FogErrorManagerLog("DDrawPlayBinkFile: *** Couldn't load Bink movie '%s'.", pszFileName);
 	else

@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DATATBLS\\FieldTbls.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "DataTbls.h"
 
@@ -45,7 +46,6 @@ void __fastcall FieldTblsLoadFile(HD2ARCHIVE hArchive)
 	FieldTblsLoad(pBuffer, nSize);
 }
 
-#line 36
 BOOL __stdcall FieldTblsLoad(void *pBuffer, int nBufferSize)
 {
 	void *pFile;
@@ -164,18 +164,22 @@ BOOL __stdcall FieldTblsStep(DWORD *tField, int *pnX, int *pnY)
 	*pnX = sgcnFieldStepX[nDir] + *pnX;
 	*pnY = sgcnFieldStepY[nDir] + *pnY;
 	nFieldOffset = ((*pnY - (int)tField[1] + sgnFieldCenterY) << 8) - (int)tField[0] + *pnX + sgnFieldCenterX;
-	return sgpbField[nFieldOffset] != 8;
+	nDir = sgpbField[nFieldOffset];
+	if (nDir == 8)
+		return FALSE;
+	else
+		return TRUE;
 }
 
 BOOL __stdcall FieldTblsFindCandidate(DWORD dwField, DWORD dwCount, DWORD dwA, DWORD dwB, DWORD dwPattern)
 {
 	if (dwCount == 0)
 		return FALSE;
-	if (D2CommonCollisnTestPoint(dwCount, dwA, dwB, dwPattern) != 0)
+	if (CollisnTestPoint((PTGAMEROOM)dwCount, dwA, dwB, dwPattern) != 0)
 		return TRUE;
-	while (D2CommonFieldTblsStep(dwField, &dwA, &dwB))
+	while (FieldTblsStep((DWORD *)dwField, (int *)&dwA, (int *)&dwB))
 	{
-		if (D2CommonCollisnTestPoint(dwCount, dwA, dwB, dwPattern) != 0)
+		if (CollisnTestPoint((PTGAMEROOM)dwCount, dwA, dwB, dwPattern) != 0)
 			return TRUE;
 	}
 	return FALSE;

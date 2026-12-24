@@ -926,15 +926,13 @@ static __inline void UIQuestLogDrawClose(void)
 	UIChangeState(15, 1, 0);
 }
 
-#line 2293
-extern DWORD UIQuestLogMonstersLeft(const QUESTLOGDESC *pQuestLog);   __inline DWORD UIQuestLogMonstersLeft(const QUESTLOGDESC *pQuestLog)
+static inline DWORD UIQuestLogMonstersLeft(const QUESTLOGDESC *pQuestLog)
 {
 	if (pQuestLog->wNameId == 3714)
 		return sgQuestLog.field_01c;
 	return 0;
 }
 
-#line 929
 void __fastcall UIQuestLogDraw(void)
 {
 	D2CELCONTEXT tCelContext;
@@ -955,8 +953,7 @@ void __fastcall UIQuestLogDraw(void)
 	BYTE fDone;
 	BYTE fAllowed;
 
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.dwDirection = 0;
 	if (UnitTestNoControlUnitOrDead())
 	{
@@ -1228,7 +1225,6 @@ void __fastcall UIQuestLogDraw(void)
 #define QUESTLOG_MAX_CHARS	300
 #define strQuestA1Q140		3739
 
-#line 2300
 static void __fastcall UIQuestLogFillRecord(QUESTLOGREC *ptRec)
 {
 	const QUESTLOGDESC *pQuestLog;
@@ -1288,7 +1284,6 @@ lFail:
 		{
 			ptRec->wNameId = pQuestLog->wNameId;
 			bStatus = 7;
-#line 1208
 			D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId), QUESTLOG_MAX_CHARS);
 			ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
 			sgQuestLog.abStatusShown[nIndex] = bStatus;
@@ -1302,7 +1297,6 @@ lFail:
 		{
 			ptRec->wNameId = pQuestLog->wNameId;
 			bStatus = 5;
-#line 1223
 			D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId), QUESTLOG_MAX_CHARS);
 			ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
 			sgQuestLog.abStatusShown[nIndex] = bStatus;
@@ -1316,7 +1310,6 @@ lFail:
 		{
 			ptRec->wNameId = pQuestLog->wNameId;
 			bStatus = 6;
-#line 1237
 			D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId), QUESTLOG_MAX_CHARS);
 			ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
 			sgQuestLog.abStatusShown[nIndex] = bStatus;
@@ -1333,7 +1326,6 @@ lFail:
 		{
 			bStatus = (BYTE)(pQuestLog->field_04 + 1);
 			ptRec->wNameId = pQuestLog->wNameId;
-#line 1256
 			D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId), QUESTLOG_MAX_CHARS);
 			ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
 			ptRec->bStatusChanged = bStatus != sgQuestLog.abStatusShown[nIndex];
@@ -1367,7 +1359,6 @@ lFail:
 			return;
 		}
 		ptRec->wNameId = pQuestLog->wNameId;
-#line 1294
 		D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(wStringId), QUESTLOG_MAX_CHARS);
 		ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
 		ptRec->wSpeechId = pQuestLog->wSpeechId;
@@ -1398,7 +1389,6 @@ lFail:
 			return;
 		}
 		ptRec->wNameId = pQuestLog->wNameId;
-#line 1320
 		D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId), QUESTLOG_MAX_CHARS);
 		ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
 		ptRec->wSpeechId = pQuestLog->QuestStatus[bStatus - 1].wSpeechId;
@@ -1447,7 +1437,6 @@ lShowStatus:
 			}
 			else
 			{
-#line 1285
 				D2LangUnicodestrncpy(ptRec->wszText, pszTemplate, QUESTLOG_MAX_CHARS);
 				ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
 			}
@@ -1477,7 +1466,6 @@ lShowStatus:
 			if (wStringId == 3727 && !gnGameType)
 				wStringId = 3729;
 		}
-#line 1353
 		D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(wStringId), QUESTLOG_MAX_CHARS);
 		if (pQuestLog->wNameId == 22622 && wStringId == 22624)
 		{
@@ -1507,7 +1495,6 @@ lShowStatus:
 		if (ptRec->dwQuestRecordIndex == 21 && !D2CommonStepTestGridBit(hQuest, 21, 0) && D2CommonStepTestGridBit(hQuest, 21, 4) == 1)
 		{
 			wStringId = 989;
-#line 1396
 			D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(wStringId), QUESTLOG_MAX_CHARS);
 			ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
 			ptRec->wSpeechId = 3725;
@@ -1554,7 +1541,7 @@ lShowStatus:
 	ptRec->dwPictureState = 3;
 }
 
-static void __fastcall UIQuestLogSendDoneRecords(void)
+void __fastcall UIQuestLogSendDoneRecords(void)
 {
 	int i;
 
@@ -1597,7 +1584,6 @@ static inline int UIQuestLogTabAt(int nY, int nX)
 	return -1;
 }
 
-#line 2005
 static void __fastcall UIQuestLogBuildActRecords(int nAct, BOOL fReset)
 {
 	char szPath[MAX_PATH];
@@ -1665,7 +1651,6 @@ static void __fastcall UIQuestLogBuildActRecords(int nAct, BOOL fReset)
 			sgQuestLog.anActSelectedSlots[j] = -1;
 }
 
-#line 2212
 static void __fastcall UIQuestLogLoadCels(void)
 {
 	char szPath[MAX_PATH];
@@ -1707,7 +1692,6 @@ static void __fastcall UIQuestLogLoadCels(void)
 	}
 }
 
-#line 1872
 void __stdcall UIQuestLogOnPanelButtonDown(_PARAMS *ptMsg)
 {
 	int nX, nY;
@@ -1841,7 +1825,6 @@ static void __fastcall UIQuestLogSelectAct(int nAct)
 	sgQuestLog.nHeldSlot = -1;
 }
 
-#line 2072
 void __stdcall UIQuestLogOnPanelButtonUp(_PARAMS *ptMsg)
 {
 	int nX, nY;
@@ -1982,7 +1965,6 @@ void __fastcall UIQuestLogTogglePanel(BOOL fMoveCursor)
 	}
 }
 
-#line 2253
 void __fastcall UIQuestLogOnStates(BYTE *pbCmd)
 {
 	sgQuestLog.tMsg = *(QUESTLOGMSG *)pbCmd;
@@ -2006,7 +1988,6 @@ void __fastcall UIQuestLogOnQuestCommandCounts(SCMD_49 *ptCmd)
 	}
 }
 
-#line 2255
 void __fastcall UIQuestLogOnPanelClosed(void)
 {
 	int i;
@@ -2084,7 +2065,7 @@ void __stdcall UIQuestLogOnOpenButtonUp(_PARAMS *ptMsg)
 	ptMsg->dwHandled = 0;
 }
 
-extern BOOL __fastcall UIQuestLogTestPointerOverOpenButton(void);   __inline BOOL __fastcall UIQuestLogTestPointerOverOpenButton(void)
+static __inline BOOL __fastcall UIQuestLogTestPointerOverOpenButton(void)
 {
 	int nCursorX, nCursorY, nScroll, nRect;
 	int nLeft, nTop, nRight, nBottom;
@@ -2110,7 +2091,6 @@ void __fastcall UIQuestLogDrawOpenButton(void)
 	int nScroll;
 	int nRect;
 	int nWidth, nTextWidth, nX, nY;
-	int i;
 
 	if (UnitTestNoControlUnitOrDead())
 	{
@@ -2125,8 +2105,7 @@ void __fastcall UIQuestLogDrawOpenButton(void)
 	nScroll = ScrollGetSplit();
 	if (nScroll == 3 || UIGetState(15))
 		return;
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.dwDirection = 0;
 	tCelContext.hCelFile = sghLevelSocket;
 	tCelContext.dwFrame = 0;
@@ -2134,7 +2113,7 @@ void __fastcall UIQuestLogDrawOpenButton(void)
 		nRect = nScroll == 2 ? (D2GfxGetResolution() == 2 ? 1 : 3) : (D2GfxGetResolution() == 2 ? 0 : 2);
 	else
 		nRect = nScroll == 2 ? (D2GfxGetResolution() == 2 || UIGetState(2) ? 1 : 3) : (D2GfxGetResolution() == 2 ? 0 : 2);
-	nWidth = (int)D2CMPCelGetWidth(D2CMPCelContextGetCel(&tCelContext));
+	nWidth = (int)D2CMPCelGetWidth(CelContextGetCel(&tCelContext));
 	nTextWidth = D2WinFontGetTextWidth(D2LangStrGetStringByIndex(3928));
 	nX = nWidth / 2 - nTextWidth / 2 + sgatCloseButtonRects[nRect].nLeft + 1;
 	nY = sgatCloseButtonRects[nRect].nTextY + gnScreenHeight - 480;
@@ -2161,7 +2140,7 @@ static int UIQuestLogFindQuest(DWORD dwQuest)
 	return -1;
 }
 
-static void __fastcall UIQuestLogSelectQuest(DWORD dwQuest)
+void __fastcall UIQuestLogSelectQuest(DWORD dwQuest)
 {
 	int nIndex;
 

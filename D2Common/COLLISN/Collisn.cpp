@@ -1,10 +1,11 @@
 #define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\COLLISN\\Collisn.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "StormImports.h"
 #include "D2Macros.h"
 #include "../DRLG/Drlg.h"
-extern int gnCollisnSymPad0; extern int gnCollisnSymPad1; extern int gnCollisnSymPad2;
+#include "../PATH/PathLocal.h"
 #define NUM_COLPAT		6
 #define NUM_COLLISION_SIZES	4
 #define COL_NUM_ROOM_RECTS	3
@@ -581,7 +582,6 @@ static BOOL __fastcall CollisnTestCrossFast(GAMEROOM *hRoom, int nX, int nY, DWO
 	WORD *pCenter;
 	int nWidth;
 
-#line 1074
 	if (hRoom == NULL)
 		return 1;
 
@@ -1008,9 +1008,9 @@ WORD __fastcall CollisnMoveSize(GAMEROOM *hRoom, int nX, int nY, int nNewX, int 
 
 static void __fastcall CollisnMakeRect(GAMERECTLTRB *ptRect, int nX, int nY, int nWidth, int nHeight)
 {
-	ptRect->left = nX - (int)((DWORD)nWidth >> 1);
+	ptRect->left = nX - ((DWORD)nWidth >> 1);
 	ptRect->right = ptRect->left + nWidth - 1;
-	ptRect->top = nY - (int)((DWORD)nHeight >> 1);
+	ptRect->top = nY - ((DWORD)nHeight >> 1);
 	ptRect->bottom = ptRect->top + nHeight - 1;
 }
 
@@ -1087,12 +1087,12 @@ DWORD __fastcall CollisnMovePatternRooms(GAMEROOM *hRoom, int nX, int nY, GAMERO
 	return wResult;
 }
 
-void __fastcall CollisnDualUpdate(DWORD dwFromRoom, DWORD dwFromX, DWORD dwFromY, DWORD dwToRoom, DWORD dwToX, DWORD dwToY, DWORD dwCollisionPattern, DWORD dwCollisionMask)
+void __fastcall CollisnDualUpdate(PTGAMEROOM hFromRoom, DWORD dwFromX, DWORD dwFromY, PTGAMEROOM hToRoom, DWORD dwToX, DWORD dwToY, DWORD dwCollisionPattern, DWORD dwCollisionMask)
 {
-	if (dwFromRoom == 0)
+	if (hFromRoom == NULL)
 		return;
-	D2CommonCollisnClearPattern(dwFromRoom, dwFromX, dwFromY, dwCollisionPattern, dwCollisionMask);
-	D2CommonCollisnSetPattern(dwToRoom, dwToX, dwToY, dwCollisionPattern, dwCollisionMask);
+	CollisnClearPattern(hFromRoom, dwFromX, dwFromY, dwCollisionPattern, dwCollisionMask);
+	CollisnSetPattern(hToRoom, dwToX, dwToY, dwCollisionPattern, dwCollisionMask);
 }
 
 BOOL __stdcall CollisnTestLine(GAMEROOM *hRoom, PTCOLPOINT ptFrom, PTCOLPOINT ptTo, DWORD dwPattern)

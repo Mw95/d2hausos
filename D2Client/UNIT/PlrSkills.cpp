@@ -295,8 +295,7 @@ void __fastcall PlrSkillsOnDrawBeforePlayer(UNIT *ptUnit, DWORD dwLight)
 	}
 }
 
-#line 339
-void __fastcall PlrSkillsOnDrawAfterMonster(UNIT *ptUnit, DWORD dwLight)
+void __fastcall PlrSkillsOnDrawBeforeMonster(UNIT *ptUnit, DWORD dwLight)
 {
 	DWORD hSkill;
 
@@ -307,15 +306,14 @@ void __fastcall PlrSkillsOnDrawAfterMonster(UNIT *ptUnit, DWORD dwLight)
 	{
 	case 107:
 		if (D2CommonSkillsGetNodeFlags(hSkill) & 1)
-			SkillsPalDrawChargeTrail(ptUnit, dwLight, 0);
+			SkillsPalDrawChargeTrail(ptUnit, dwLight, 1);
 		break;
 	case 151:
-		SkillsBarDrawWhirlingUnit(ptUnit, dwLight, 0);
+		SkillsBarDrawWhirlingUnit(ptUnit, dwLight, 1);
 		break;
 	}
 }
 
-#line 320
 void __fastcall PlrSkillsOnDrawAfterPlayer(UNIT *ptUnit, DWORD dwLight)
 {
 	DWORD hSkill;
@@ -335,7 +333,25 @@ void __fastcall PlrSkillsOnDrawAfterPlayer(UNIT *ptUnit, DWORD dwLight)
 	}
 }
 
-#line 358
+void __fastcall PlrSkillsOnDrawAfterMonster(UNIT *ptUnit, DWORD dwLight)
+{
+	DWORD hSkill;
+
+	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
+	if (!hSkill || !PlrSkillsTestInSequence(ptUnit))
+		return;
+	switch (D2CommonSkillsGetNodeType(hSkill))
+	{
+	case 107:
+		if (D2CommonSkillsGetNodeFlags(hSkill) & 1)
+			SkillsPalDrawChargeTrail(ptUnit, dwLight, 0);
+		break;
+	case 151:
+		SkillsBarDrawWhirlingUnit(ptUnit, dwLight, 0);
+		break;
+	}
+}
+
 static void __fastcall PlrSkillsOnStateStartNoVelocity(UNIT *ptUnit, DWORD dwValue, DWORD dwValue2, DWORD nState)
 {
 	DWORD hList;
@@ -435,7 +451,6 @@ static void __fastcall PlrSkillsOnStateStartWerewolf(UNIT *ptUnit, DWORD dwValue
 	UNITMODEARGS tArgs;
 	DWORD hList;
 	BOOL fSequence;
-	int i;
 
 #line 278
 	D2ASSERT(nWolfLevel >= 0 && nWolfLevel <= MAX_SKILL_BASE_LEVEL);
@@ -458,8 +473,7 @@ static void __fastcall PlrSkillsOnStateStartWerewolf(UNIT *ptUnit, DWORD dwValue
 	SoundInstCreateOrReuse(2346, ptUnit, 0, 0, 0);
 	if (fSequence)
 	{
-		for (i = 0; i < 7; i++)
-			((DWORD *)&tArgs)[i] = 0;
+		memset(&tArgs, 0, sizeof(tArgs));
 		tArgs.field_00 = D2CommonUnitGetX(ptUnit);
 		tArgs.field_04 = D2CommonUnitGetY(ptUnit);
 		UnitModeDispatchByType(25, ptUnit, &tArgs, 0);
@@ -483,7 +497,6 @@ static void __fastcall PlrSkillsOnStateStartWerebear(UNIT *ptUnit, DWORD dwValue
 	UNITMODEARGS tArgs;
 	DWORD hList;
 	BOOL fSequence;
-	int i;
 
 #line 333
 	D2ASSERT(nBearLevel >= 0 && nBearLevel <= MAX_SKILL_BASE_LEVEL);
@@ -506,8 +519,7 @@ static void __fastcall PlrSkillsOnStateStartWerebear(UNIT *ptUnit, DWORD dwValue
 	SoundInstCreateOrReuse(2346, ptUnit, 0, 0, 0);
 	if (fSequence)
 	{
-		for (i = 0; i < 7; i++)
-			((DWORD *)&tArgs)[i] = 0;
+		memset(&tArgs, 0, sizeof(tArgs));
 		tArgs.field_00 = D2CommonUnitGetX(ptUnit);
 		tArgs.field_04 = D2CommonUnitGetY(ptUnit);
 		UnitModeDispatchByType(25, ptUnit, &tArgs, 0);
@@ -690,7 +702,7 @@ static void __fastcall PlrSkillsOnStateEndTeleport(UNIT *ptUnit, DWORD nState)
 	PlrSkillsOnStateEnd(ptUnit, nState);
 }
 
-extern DWORD PlrSkillsGetListType(DWORD nState);   __inline DWORD PlrSkillsGetListType(DWORD nState)
+DWORD PlrSkillsGetListType(DWORD nState)
 {
 	if (D2CommonStatsTestStateSharedList(nState))
 		return 32;
@@ -744,12 +756,6 @@ static void __fastcall PlrSkillsOnStateStartNotOwn(UNIT *ptUnit, DWORD dwValue, 
 		PlrSkillsOnStateStart(ptUnit, dwValue, dwValue2, nState);
 }
 
-#line 1595
-static void __fastcall PlrSkillsOnStateEndEmpty(UNIT *ptUnit, DWORD nState)
-{
-}
-
-#line 942
 static void __fastcall PlrSkillsOnStateEndNotOwn(UNIT *ptUnit, DWORD nState)
 {
 	if (ptUnit != UnitGetPlayer())
@@ -999,9 +1005,7 @@ static void __fastcall PlrSkillsOnStateEndNest(UNIT *ptUnit, DWORD nState)
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	if (!hSkill)
 		return;
-#line 1049
 	if (D2CommonSkillsGetNodeType(hSkill) != 167)
-#line 619
 		return;
 	nX = D2CommonSkillsGetNodeScratchD(hSkill);
 	nY = D2CommonSkillsGetNodeScratchE(hSkill);
@@ -1180,27 +1184,6 @@ static void __fastcall PlrSkillsOnStateStartCyclone(UNIT *ptUnit, DWORD dwValue,
 	PlrSkillsCreateCyclone(ptUnit, nValue, nMax);
 }
 
-#line 301
-void __fastcall PlrSkillsOnDrawBeforeMonster(UNIT *ptUnit, DWORD dwLight)
-{
-	DWORD hSkill;
-
-	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
-	if (!hSkill || !PlrSkillsTestInSequence(ptUnit))
-		return;
-	switch (D2CommonSkillsGetNodeType(hSkill))
-	{
-	case 107:
-		if (D2CommonSkillsGetNodeFlags(hSkill) & 1)
-			SkillsPalDrawChargeTrail(ptUnit, dwLight, 1);
-		break;
-	case 151:
-		SkillsBarDrawWhirlingUnit(ptUnit, dwLight, 1);
-		break;
-	}
-}
-
-#line 1549
 static void __fastcall PlrSkillsCreateCyclone(UNIT *ptUnit, int nValue, int nMax)
 {
 	DWORD hList;
@@ -1230,10 +1213,8 @@ static void __fastcall PlrSkillsCreateCyclone(UNIT *ptUnit, int nValue, int nMax
 static void __fastcall PlrSkillsOnStateStartRedemption(UNIT *ptUnit, DWORD dwValue, DWORD dwValue2, DWORD nState)
 {
 	CMISSILEARGS tArgs;
-	int i;
 
-	for (i = 0; i < 22; i++)
-		((DWORD *)&tArgs)[i] = 0;
+	memset(&tArgs, 0, sizeof(tArgs));
 	tArgs.hSource = ptUnit;
 	tArgs.hSpawnLocation = ptUnit;
 	tArgs.dwMissile = 173;
@@ -1249,7 +1230,10 @@ static void __fastcall PlrSkillsOnStateStartTwoValues(UNIT *ptUnit, DWORD dwValu
 		D2CommonUnitSetLinkedUnitIds(ptUnit, dwValue, dwValue2);
 }
 
-#line 1599
+static void __fastcall PlrSkillsOnStateEndEmpty(UNIT *ptUnit, DWORD nState)
+{
+}
+
 static void __fastcall PlrSkillsOnStateStartLookA(UNIT *ptUnit, DWORD dwValue, DWORD dwValue2, DWORD nState)
 {
 	PlrSkillsNewLook(ptUnit);

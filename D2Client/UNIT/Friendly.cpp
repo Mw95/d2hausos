@@ -18,31 +18,41 @@ WORD __fastcall FriendlyGetUnitParty(UNIT *ptUnit)
 	return 65535;
 }
 
-#line 25
+BOOL __fastcall FriendlyTestUnitsFriendly(UNIT *ptUnit, UNIT *ptOther)
+{
+	switch (ptUnit->eType)
+	{
+	case UNIT_PLAYER:
+		return !PlayerListGetFlagsMasked(ptUnit->dwId, ptOther->dwId, 8);
+	case UNIT_MONSTER:
+		switch (ptOther->eType)
+		{
+		case UNIT_PLAYER:
+			return !PlayerListGetFlagsMasked(ptOther->dwId, ptUnit->dwId, 8);
+		case UNIT_MONSTER:
+			return D2CommonStatsUnitsTestSameAlignment(ptUnit, ptOther);
+		}
+		break;
+	}
+	return FALSE;
+}
 
-#line 29
-
-#line 21
 void __fastcall FriendlyNothing(void)
 {
 }
 
-#line 33
-void __fastcall FriendlyNothingFourth(DWORD dwUnit, DWORD dwTarget)
-{
-}
-
-#line 29
-void __stdcall FriendlyNothingThird(DWORD dwUnused1)
-{
-}
-
-#line 25
 void __fastcall FriendlyNothingSecond(void)
 {
 }
 
-#line 37
+void __stdcall FriendlyNothingThird(DWORD dwUnused1)
+{
+}
+
+void __fastcall FriendlyNothingFourth(DWORD dwUnit, DWORD dwTarget)
+{
+}
+
 BOOL __fastcall FriendlyAddNeutralPair(UNIT *hPlayer, UNIT *ptUnit)
 {
 	DWORD dwId;
@@ -68,23 +78,4 @@ void __fastcall FriendlyAddHostilePair(UNIT *hPlayer, UNIT *ptUnit)
 	dwUnitId = ptUnit->dwId;
 	PlayerListAddPlayer(dwId, dwUnitId);
 	PlayerListSetFlags(dwId, dwUnitId, 8, 1);
-}
-
-BOOL __fastcall FriendlyTestUnitsFriendly(UNIT *ptUnit, UNIT *ptOther)
-{
-	switch (ptUnit->eType)
-	{
-	case UNIT_PLAYER:
-		return !PlayerListGetFlagsMasked(ptUnit->dwId, ptOther->dwId, 8);
-	case UNIT_MONSTER:
-		switch (ptOther->eType)
-		{
-		case UNIT_PLAYER:
-			return !PlayerListGetFlagsMasked(ptOther->dwId, ptUnit->dwId, 8);
-		case UNIT_MONSTER:
-			return D2CommonStatsUnitsTestSameAlignment(ptUnit, ptOther);
-		}
-		break;
-	}
-	return FALSE;
 }

@@ -1,15 +1,13 @@
 #define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\PATH\\PathMisc.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "PathLocal.h"
 #include "FogImports.h"
 
 #define PATH_DIR_NULL	255
 
-DWORD __fastcall SeedNext(D2SEED *ptSeed);
-int __fastcall PathFindAStar(PTPATHINFO ptPathInfo);
-int __stdcall PathUtilGetDistance(struct TARGETCOORD tFrom, struct TARGETCOORD tTo);
 
 static BOOL __fastcall PathMiscTestDirections(PTPATHINFO ptPathInfo, struct TARGETCOORD tFrom, int *pnTestDir, int *pnDir);
 static BOOL __fastcall PathMiscMoveToward(PTPATH ptPath, struct TARGETCOORD *ptGameCoord);
@@ -35,8 +33,6 @@ static __inline int ABS(int nValue)	{ return nValue < 0 ? -nValue : nValue; }
 static __inline int MAX(int nA, int nB)	{ return nA > nB ? nA : nB; }
 #define GAME_FIXED_SHIFT	16
 
-void __fastcall StepCalcSquareVector(struct TARGETCOORD tFrom, struct TARGETCOORD tTo, int *pnVector, int *pnDir);
-void __fastcall PathUtilClampStep(int *pnX, int *pnY);
 
 int __fastcall PathMiscWalkTurning(PTPATHINFO ptPathInfo)
 {
@@ -113,14 +109,14 @@ static BOOL __fastcall PathMiscTestDirections(PTPATHINFO ptPathInfo, struct TARG
 	dwMask = ptPathInfo->dwCollisionTestMask;
 	nX = (WORD)(tFrom.wX + sgcanPathMiscDirOffsets[pnTestDir[0]].nX);
 	nY = (WORD)(tFrom.wY + sgcanPathMiscDirOffsets[pnTestDir[0]].nY);
-	if (!D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, nX, nY, dwPattern, dwMask))
+	if (!CollisnTestPatternAny(hRoom, nX, nY, dwPattern, dwMask))
 	{
 		*pnDir = pnTestDir[0];
 		return TRUE;
 	}
 	nX = (WORD)(tFrom.wX + sgcanPathMiscDirOffsets[pnTestDir[1]].nX);
 	nY = (WORD)(tFrom.wY + sgcanPathMiscDirOffsets[pnTestDir[1]].nY);
-	if (!D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, nX, nY, dwPattern, dwMask))
+	if (!CollisnTestPatternAny(hRoom, nX, nY, dwPattern, dwMask))
 	{
 		*pnDir = pnTestDir[1];
 		return TRUE;
@@ -129,7 +125,7 @@ static BOOL __fastcall PathMiscTestDirections(PTPATHINFO ptPathInfo, struct TARG
 	D2ASSERT(pnTestDir[2] != PATH_DIR_NULL);
 	nX = (WORD)(tFrom.wX + sgcanPathMiscDirOffsets[pnTestDir[2]].nX);
 	nY = (WORD)(tFrom.wY + sgcanPathMiscDirOffsets[pnTestDir[2]].nY);
-	if (!D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, nX, nY, dwPattern, dwMask))
+	if (!CollisnTestPatternAny(hRoom, nX, nY, dwPattern, dwMask))
 	{
 		*pnDir = pnTestDir[2];
 		return TRUE;
@@ -149,7 +145,7 @@ static __inline BOOL PathMiscVelocityLine(PTPATH ptPath, struct TARGETCOORD tSta
 	struct TARGETCOORD tPrev;
 	struct TARGETCOORD tTest;
 
-	hRoom = (GAMEROOM *)ptPath->dwRoom;
+	hRoom = (GAMEROOM *)ptPath->hRoom;
 	dwPattern = ptPath->dwCollisionPattern;
 	dwMask = ptPath->dwCollisionTestMask;
 	tPrev = tStart;
@@ -174,7 +170,7 @@ static __inline BOOL PathMiscVelocityLine(PTPATH ptPath, struct TARGETCOORD tSta
 				tTest.wY = (WORD)(nNextY >> 16);
 				if (tPrev.wX != tTest.wX || tPrev.wY != tTest.wY)
 				{
-					if (D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tTest.wX, tTest.wY, dwPattern, dwMask))
+					if (CollisnTestPatternAny(hRoom, tTest.wX, tTest.wY, dwPattern, dwMask))
 						return FALSE;
 				}
 				tPrev = tTest;
@@ -195,7 +191,7 @@ static __inline BOOL PathMiscVelocityLine(PTPATH ptPath, struct TARGETCOORD tSta
 				tTest.wY = (WORD)(nNextY >> 16);
 				if (tPrev.wX != tTest.wX || tPrev.wY != tTest.wY)
 				{
-					if (D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tTest.wX, tTest.wY, dwPattern, dwMask))
+					if (CollisnTestPatternAny(hRoom, tTest.wX, tTest.wY, dwPattern, dwMask))
 						return FALSE;
 				}
 				tPrev = tTest;
@@ -241,7 +237,7 @@ int __fastcall PathMiscStraight(PTPATHINFO ptPathInfo)
 			ptPath->dwNumSteps++;
 			return ptPath->dwNumSteps;
 		}
-		if (PathUtilGetDistance(tEnd, ptPathInfo->tTargetCoord) <= (int)ptPathInfo->bTargetRange)
+		if (PathUtilGetDistance(tEnd, ptPathInfo->tTargetCoord) <= ptPathInfo->bTargetRange)
 		{
 			ptPath->adwSteps[ptPath->dwNumSteps + 1] = *(DWORD *)&tEnd;
 			ptPath->dwNumSteps++;
@@ -256,8 +252,8 @@ int __fastcall PathMiscStraight(PTPATHINFO ptPathInfo)
 			tCur = tEnd;
 		}
 	}
-	nSteps = ptPath->dwNumSteps;
 	nPrevDir = PATH_DIR_NULL;
+	nSteps = ptPath->dwNumSteps;
 	nMax = ptPathInfo->dwDistMax;
 	fTurned = FALSE;
 	tEnd = ptPathInfo->tTargetCoord;
@@ -280,8 +276,9 @@ int __fastcall PathMiscStraight(PTPATHINFO ptPathInfo)
 			{
 				if (tPrev.wX != ptPathInfo->tStartCoord.wX || tPrev.wY != ptPathInfo->tStartCoord.wY)
 				{
+					*pdwStep = *(DWORD *)&tPrev;
 					nSteps++;
-					*pdwStep++ = *(DWORD *)&tPrev;
+					pdwStep++;
 				}
 				fTurned = TRUE;
 			}
@@ -341,7 +338,7 @@ static BOOL __fastcall PathMiscLine(PTPATH ptPath, struct TARGETCOORD tStart, st
 	int nStepX, nStepY;
 	int nError;
 
-	hRoom = (GAMEROOM *)ptPath->dwRoom;
+	hRoom = (GAMEROOM *)ptPath->hRoom;
 	dwPattern = ptPath->dwCollisionPattern;
 	dwMask = ptPath->dwCollisionTestMask;
 	tEnd = *ptEnd;
@@ -359,7 +356,7 @@ static BOOL __fastcall PathMiscLine(PTPATH ptPath, struct TARGETCOORD tStart, st
 			while (tCur.wY != tEnd.wY)
 			{
 				tCur.wY += (WORD)nStepY;
-				if (D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tStart.wX, tCur.wY, dwPattern, dwMask))
+				if (CollisnTestPatternAny(hRoom, tStart.wX, tCur.wY, dwPattern, dwMask))
 				{
 					*ptEnd = tFree;
 					return FALSE;
@@ -374,7 +371,7 @@ static BOOL __fastcall PathMiscLine(PTPATH ptPath, struct TARGETCOORD tStart, st
 		while (tCur.wX != tEnd.wX)
 		{
 			tCur.wX += (WORD)nStepX;
-			if (D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tCur.wX, tCur.wY, dwPattern, dwMask))
+			if (CollisnTestPatternAny(hRoom, tCur.wX, tCur.wY, dwPattern, dwMask))
 			{
 				*ptEnd = tFree;
 				return FALSE;
@@ -384,7 +381,7 @@ static BOOL __fastcall PathMiscLine(PTPATH ptPath, struct TARGETCOORD tStart, st
 			{
 				tCur.wY += (WORD)nStepY;
 				nError -= nLenX;
-				if (nError > 0 && D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tCur.wX, tCur.wY, dwPattern, dwMask))
+				if (nError > 0 && CollisnTestPatternAny(hRoom, tCur.wX, tCur.wY, dwPattern, dwMask))
 				{
 					*ptEnd = tFree;
 					return FALSE;
@@ -402,7 +399,7 @@ static BOOL __fastcall PathMiscLine(PTPATH ptPath, struct TARGETCOORD tStart, st
 			while (tCur.wX != tEnd.wX)
 			{
 				tCur.wX += (WORD)nStepX;
-				if (D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tCur.wX, tStart.wY, dwPattern, dwMask))
+				if (CollisnTestPatternAny(hRoom, tCur.wX, tStart.wY, dwPattern, dwMask))
 				{
 					*ptEnd = tFree;
 					return FALSE;
@@ -417,7 +414,7 @@ static BOOL __fastcall PathMiscLine(PTPATH ptPath, struct TARGETCOORD tStart, st
 		while (tCur.wY != tEnd.wY)
 		{
 			tCur.wY += (WORD)nStepY;
-			if (D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tCur.wX, tCur.wY, dwPattern, dwMask))
+			if (CollisnTestPatternAny(hRoom, tCur.wX, tCur.wY, dwPattern, dwMask))
 			{
 				*ptEnd = tFree;
 				return FALSE;
@@ -427,7 +424,7 @@ static BOOL __fastcall PathMiscLine(PTPATH ptPath, struct TARGETCOORD tStart, st
 			{
 				tCur.wX += (WORD)nStepX;
 				nError -= nLenY;
-				if (nError > 0 && D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tCur.wX, tCur.wY, dwPattern, dwMask))
+				if (nError > 0 && CollisnTestPatternAny(hRoom, tCur.wX, tCur.wY, dwPattern, dwMask))
 				{
 					*ptEnd = tFree;
 					return FALSE;
@@ -443,7 +440,7 @@ static BOOL __fastcall PathMiscLine(PTPATH ptPath, struct TARGETCOORD tStart, st
 	{
 		tCur.wX += (WORD)nStepX;
 		tCur.wY += (WORD)nStepY;
-		if (D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tCur.wX, tCur.wY, dwPattern, dwMask))
+		if (CollisnTestPatternAny(hRoom, tCur.wX, tCur.wY, dwPattern, dwMask))
 		{
 			*ptEnd = tFree;
 			return FALSE;
@@ -467,19 +464,19 @@ int __fastcall PathMiscFindWalkTurningRetry(PTPATHINFO ptPathInfo)
 
 	ptPath = ptPathInfo->ptPath;
 	ptPath->dwStepIndex = 0;
-	ptPath->adwSteps[0] = (DWORD)-4;
+	ptPath->adwSteps[0] = -4;
 	nFirst = PathMiscWalkTurning(ptPathInfo);
 	if (nFirst == 0)
 		return 0;
 	ptPath->dwNumSteps = nFirst;
-	ptPath->adwSteps[0] = (DWORD)-2;
+	ptPath->adwSteps[0] = -2;
 	nSteps = PathMiscWalkTurning(ptPathInfo) - nFirst;
 	if (nSteps == 0)
 	{
 		ptPath->adwSteps[0] = 2;
 		nSteps = PathMiscWalkTurning(ptPathInfo) - nFirst;
 	}
-	ptPath->adwSteps[0] = (DWORD)-4;
+	ptPath->adwSteps[0] = -4;
 	return nSteps + nFirst;
 }
 
@@ -498,12 +495,12 @@ int __fastcall PathMiscFindStraightOrSearch(PTPATHINFO ptPathInfo)
 	if (nSteps != 0)
 	{
 		tLast = *(struct TARGETCOORD *)&ptPath->adwSteps[nSteps];
-		if (PathUtilGetDistance(tLast, ptPathInfo->tTargetCoord) <= (int)ptPathInfo->bTargetRange && (tLast.wX != ptPathInfo->tStartCoord.wX || tLast.wY != ptPathInfo->tStartCoord.wY))
+		if (PathUtilGetDistance(tLast, ptPathInfo->tTargetCoord) <= ptPathInfo->bTargetRange && (tLast.wX != ptPathInfo->tStartCoord.wX || tLast.wY != ptPathInfo->tStartCoord.wY))
 			return nSteps;
 	}
-	nT = (int)ptPathInfo->tStartCoord.wX - (int)ptPathInfo->tTargetCoord.wX;
+	nT = ptPathInfo->tStartCoord.wX - ptPathInfo->tTargetCoord.wX;
 	nDX = nT < 0 ? -nT : nT;
-	nT = (int)ptPathInfo->tStartCoord.wY - (int)ptPathInfo->tTargetCoord.wY;
+	nT = ptPathInfo->tStartCoord.wY - ptPathInfo->tTargetCoord.wY;
 	nDY = nT < 0 ? -nT : nT;
 	if (nDY * nDY + nDX * nDX > 324)
 		return nSteps;
@@ -557,8 +554,8 @@ int __fastcall PathMiscOnKnockbackServer(PTPATHINFO ptPathInfo)
 	if (ptPath->hTarget != NULL)
 	{
 		tEnd = ptPathInfo->tStartCoord;
-		nDX = D2CommonUnitGetX(ptPath->hTarget);
-		nDY = D2CommonUnitGetY(ptPath->hTarget);
+		nDX = UnitGetX(ptPath->hTarget);
+		nDY = UnitGetY(ptPath->hTarget);
 		nDX = (int)ptPathInfo->tStartCoord.wX - nDX;
 		nDY = (int)ptPathInfo->tStartCoord.wY - nDY;
 		nMax = nDY < 0 ? -nDY : nDY;
@@ -577,7 +574,7 @@ int __fastcall PathMiscOnKnockbackServer(PTPATHINFO ptPathInfo)
 		tEnd = ptPathInfo->tTargetCoord;
 	ptPath->adwSteps[1] = *(DWORD *)&tEnd;
 	PathMiscLine(ptPath, ptPathInfo->tStartCoord, &tEnd);
-	D2CommonPathSetTargetCoord(ptPath, tEnd.wX, tEnd.wY);
+	PathSetTargetCoord(ptPath, tEnd.wX, tEnd.wY);
 	if (tEnd.wX == ptPathInfo->tStartCoord.wX && tEnd.wY == ptPathInfo->tStartCoord.wY)
 		return 0;
 	ptPath->adwSteps[1] = *(DWORD *)&tEnd;
@@ -681,7 +678,7 @@ BOOL __fastcall PathMiscCheckSteps(PTPATHINFO ptPathInfo)
 	ptPath = ptPathInfo->ptPath;
 	padwSteps = &ptPath->adwSteps[1];
 	tCur = ptPathInfo->tStartCoord;
-	hRoom = (GAMEROOM *)ptPath->dwRoom;
+	hRoom = (GAMEROOM *)ptPath->hRoom;
 	nCount = (int)ptPath->dwNumSteps;
 	dwPattern = ptPath->dwCollisionPattern;
 	dwMask = ptPath->dwCollisionTestMask;
@@ -690,7 +687,7 @@ BOOL __fastcall PathMiscCheckSteps(PTPATHINFO ptPathInfo)
 		tNext = *(struct TARGETCOORD *)&padwSteps[i];
 		if (ABS((int)tNext.wX - (int)tCur.wX) <= 1 && ABS((int)tNext.wY - (int)tCur.wY) <= 1)
 		{
-			if (D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, tNext.wX, tNext.wY, dwPattern, dwMask))
+			if (CollisnTestPatternAny(hRoom, tNext.wX, tNext.wY, dwPattern, dwMask))
 				return FALSE;
 		}
 		else

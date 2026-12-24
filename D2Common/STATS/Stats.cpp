@@ -1,9 +1,11 @@
 #define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\Stats\\Stats.cpp"
 #include "../D2Common.h"
-#include "D2Common.imports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "../DATATBLS/DataTbls.h"
-extern int gnStatsSymPad0; extern int gnStatsSymPad1; extern int gnStatsSymPad2; extern int gnStatsSymPad3; extern int gnStatsSymPad4; extern int gnStatsSymPad5; extern int gnStatsSymPad6; extern int gnStatsSymPad7; extern int gnStatsSymPad8; extern int gnStatsSymPad9; extern int gnStatsSymPad10; extern int gnStatsSymPad11; extern int gnStatsSymPad12; extern int gnStatsSymPad13; extern int gnStatsSymPad14; extern int gnStatsSymPad15; extern int gnStatsSymPad16; extern int gnStatsSymPad17; extern int gnStatsSymPad18; extern int gnStatsSymPad19; extern int gnStatsSymPad20; extern int gnStatsSymPad21; extern int gnStatsSymPad22; extern int gnStatsSymPad23; extern int gnStatsSymPad24; extern int gnStatsSymPad25; extern int gnStatsSymPad26; extern int gnStatsSymPad27; extern int gnStatsSymPad28; extern int gnStatsSymPad29; extern int gnStatsSymPad30; extern int gnStatsSymPad31; extern int gnStatsSymPad32; extern int gnStatsSymPad33; extern int gnStatsSymPad34; extern int gnStatsSymPad35; extern int gnStatsSymPad36; extern int gnStatsSymPad37; extern int gnStatsSymPad38;
+#include "../UNITS/UnitsLocal.h"
+#include "../PATH/PathLocal.h"
 struct STATCONTAINER
 {
  	BYTE	unobserved_0[76];
@@ -15,16 +17,8 @@ static int __fastcall StatsListGetValueIndexed(PTSTATLIST ptList, int eStat, int
 static int __fastcall StatsGetChainValue(STATS_STRUCT *ptStats, int eStat, PTSTATLIST ptList);
 static void __fastcall StatsBuildExportList(HUNIT hOwner, HUNIT hItem, STATS_STRUCT *ptStats, BOOL fNoDamage);
 static void __fastcall StatsListFreeBlocks(PTSTATLIST ptList);
-int __stdcall StatsUnitCalcMaxHp(HUNIT hUnit);
-int __stdcall StatsUnitCalcMaxMana(HUNIT hUnit);
-int __stdcall StatsUnitCalcMaxStamina(HUNIT hUnit);
 
-PTITEMSTATCOSTTXT __stdcall ItemTblsGetItemStatCost(int nStat);
-PTCHARSTATSTXT __stdcall DataTblsGetCharStats(int nClass);
-int __stdcall EnvGetCycleValue(struct ACT *ptAct);
-int __stdcall ITEMSUnpackByTime(int nPacked, int nPeriod, int *pnPeriod, int *pnMin, int *pnMax);
 
-BOOL __stdcall StatsUnitTestStateKept(HUNIT hUnit, int nShift);
 
 void __stdcall StatsListAddValue(PTSTATLIST ptStatsList, int eStat, int nValue)
 {
@@ -565,7 +559,6 @@ void __stdcall StatsUnitClearFieldEc(HUNIT hUnit)
 	ptStats->dwChangedStatsFlag = 0;
 }
 
-typedef void (__fastcall *PFNSTATCHANGE)(HUNIT hUnit, int eStat, int nValue, DWORD dwArg);
 
 static void StatsCallChangeFunction(HUNIT hUnit, int eStat, int nValue, DWORD dwArg, PFNSTATCHANGE pfnChangeFunction)
 {

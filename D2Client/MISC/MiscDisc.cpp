@@ -94,7 +94,6 @@ BOOL __stdcall DiscPlayOnIdle(DWORD dwCount)
 {
 	D2CELCONTEXT tCelContext;
 	int nOkFrame;
-	int i;
 	DWORD dwFont;
 
 	MsgSendPing();
@@ -102,8 +101,7 @@ BOOL __stdcall DiscPlayOnIdle(DWORD dwCount)
 	{
 		D2gfxScaleClearBackBuffer(0);
 		D2WinPaletteUpdate();
-		for (i = 0; i < 18; i++)
-			((DWORD *)&tCelContext)[i] = 0;
+		memset(&tCelContext, 0, sizeof(tCelContext));
 		tCelContext.hCelFile = sghPopupOk;
 		tCelContext.dwDirection = 0;
 		tCelContext.dwFrame = 0;
@@ -118,8 +116,7 @@ BOOL __stdcall DiscPlayOnIdle(DWORD dwCount)
 			UICharDrawTextCentered(gnScreenWidth / 2 - 132, 205 - gnUiPanelY, gnUiPanelX + 452, (const WORD *)D2LangStrGetStringByIndex(5169), 0);
 		D2WinFontSet(dwFont);
 		nOkFrame = sgnPopupOkFrame;
-		for (i = 0; i < 18; i++)
-			((DWORD *)&tCelContext)[i] = 0;
+		memset(&tCelContext, 0, sizeof(tCelContext));
 		tCelContext.hCelFile = sghPopupButtons;
 		tCelContext.dwDirection = 0;
 		tCelContext.dwFrame = nOkFrame;
@@ -138,15 +135,13 @@ void __fastcall DiscPlayDraw(DWORD dwArg)
 {
 	D2CELCONTEXT tCelContext;
 	int nOkFrame;
-	int i;
 	DWORD dwFont;
 
 	if (!D2gfxWindowUpdateMinimized() && D2GfxBeginFrame(TRUE, 0, 0, 0))
 	{
 		D2gfxScaleClearBackBuffer(0);
 		D2WinPaletteUpdate();
-		for (i = 0; i < 18; i++)
-			((DWORD *)&tCelContext)[i] = 0;
+		memset(&tCelContext, 0, sizeof(tCelContext));
 		tCelContext.hCelFile = sghPopupOk;
 		tCelContext.dwDirection = 0;
 		tCelContext.dwFrame = 0;
@@ -161,8 +156,7 @@ void __fastcall DiscPlayDraw(DWORD dwArg)
 			UICharDrawTextCentered(gnScreenWidth / 2 - 132, 205 - gnUiPanelY, gnUiPanelX + 452, (const WORD *)D2LangStrGetStringByIndex(5169), 0);
 		D2WinFontSet(dwFont);
 		nOkFrame = sgnPopupOkFrame;
-		for (i = 0; i < 18; i++)
-			((DWORD *)&tCelContext)[i] = 0;
+		memset(&tCelContext, 0, sizeof(tCelContext));
 		tCelContext.hCelFile = sghPopupButtons;
 		tCelContext.dwDirection = 0;
 		tCelContext.dwFrame = nOkFrame;
@@ -301,13 +295,18 @@ void __stdcall DiscPlayOnEscape(_PARAMS *ptMsg)
 	sgfPopupOk = FALSE;
 }
 
-#line 314
+BOOL __cdecl DiscIsOkOrCancel(void)
+{
+	if (sgfPopupYes || sgfPopupNo)
+		return TRUE;
+	return FALSE;
+}
+
 BOOL __stdcall DiscCinematicsOnIdle(DWORD dwCount)
 {
 	D2CELCONTEXT tCelContext;
 	int nString;
 	int nNoFrame;
-	int i;
 	DWORD dwFont;
 
 	MsgSendPing();
@@ -315,8 +314,7 @@ BOOL __stdcall DiscCinematicsOnIdle(DWORD dwCount)
 	{
 		D2gfxScaleClearBackBuffer(0);
 		D2WinPaletteUpdate();
-		for (i = 0; i < 18; i++)
-			((DWORD *)&tCelContext)[i] = 0;
+		memset(&tCelContext, 0, sizeof(tCelContext));
 		tCelContext.hCelFile = sghPopupOkCancel;
 		tCelContext.dwDirection = 0;
 		tCelContext.dwFrame = 0;
@@ -331,8 +329,7 @@ BOOL __stdcall DiscCinematicsOnIdle(DWORD dwCount)
 		UICharDrawTextCentered(gnScreenWidth / 2 - 132, 205 - gnUiPanelY, gnUiPanelX + 452, (const WORD *)D2LangStrGetStringByIndex(nString), 0);
 		D2WinFontSet(dwFont);
 		nNoFrame = sgnPopupNoFrame;
-		for (i = 0; i < 18; i++)
-			((DWORD *)&tCelContext)[i] = 0;
+		memset(&tCelContext, 0, sizeof(tCelContext));
 		tCelContext.hCelFile = sghPopupButtons;
 		tCelContext.dwDirection = 0;
 		tCelContext.dwFrame = sgnPopupOkFrame;
@@ -357,15 +354,13 @@ void __fastcall DiscCinematicsDraw(DWORD dwArg)
 	D2CELCONTEXT tCelContext;
 	int nString;
 	int nNoFrame;
-	int i;
 	DWORD dwFont;
 
 	if (!D2gfxWindowUpdateMinimized() && D2GfxBeginFrame(TRUE, 0, 0, 0))
 	{
 		D2gfxScaleClearBackBuffer(0);
 		D2WinPaletteUpdate();
-		for (i = 0; i < 18; i++)
-			((DWORD *)&tCelContext)[i] = 0;
+		memset(&tCelContext, 0, sizeof(tCelContext));
 		tCelContext.hCelFile = sghPopupOkCancel;
 		tCelContext.dwDirection = 0;
 		tCelContext.dwFrame = 0;
@@ -380,8 +375,7 @@ void __fastcall DiscCinematicsDraw(DWORD dwArg)
 		UICharDrawTextCentered(gnScreenWidth / 2 - 132, 205 - gnUiPanelY, gnUiPanelX + 452, (const WORD *)D2LangStrGetStringByIndex(nString), 0);
 		D2WinFontSet(dwFont);
 		nNoFrame = sgnPopupNoFrame;
-		for (i = 0; i < 18; i++)
-			((DWORD *)&tCelContext)[i] = 0;
+		memset(&tCelContext, 0, sizeof(tCelContext));
 		tCelContext.hCelFile = sghPopupButtons;
 		tCelContext.dwDirection = 0;
 		tCelContext.dwFrame = sgnPopupOkFrame;
@@ -455,15 +449,6 @@ void __stdcall DiscCinematicsOnLButtonDown(_PARAMS *ptMsg)
 	StormSMsgBreakHandlerChain(ptMsg);
 }
 
-#line 307
-BOOL __cdecl DiscIsOkOrCancel(void)
-{
-	if (sgfPopupYes || sgfPopupNo)
-		return TRUE;
-	return FALSE;
-}
-
-#line 467
 void __stdcall DiscCinematicsOnLButtonUp(_PARAMS *ptMsg)
 {
 	sgnPopupOkFrame = 0;

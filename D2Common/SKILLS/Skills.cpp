@@ -1,27 +1,22 @@
 #define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\SKILLS\\Skills.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "SkillsLocal.h"
 #include <stddef.h>
 #include <string.h>
+extern "C" DWORD __stdcall D2CommonOrdinal10566(DWORD);
+extern "C" DWORD __stdcall D2CommonOrdinal10270(DWORD, DWORD);
+extern "C" DWORD __stdcall D2CommonOrdinal10789(DWORD, DWORD, DWORD, DWORD, DWORD);
+extern "C" DWORD __stdcall D2CommonOrdinal10468(DWORD, DWORD);
+extern "C" DWORD __stdcall D2CommonOrdinal10497(DWORD, DWORD);
 
-DWORD __stdcall SkillsCalcNodeLevel(HUNIT hUnit, HSKILL hSkill, DWORD fCombine);
-int __stdcall SkillsCalcParamOneByLevel(DWORD nSkillId, int nLevel);
-int __stdcall SkillsCalcCurveParamOne(int nLevel, DWORD nSkillId);
-PTSKILL __stdcall SkillsAddSkill(HUNIT hUnit, DWORD nSkillId);
-void __stdcall SkillsSetSkillLevel(HUNIT hUnit, DWORD nSkillId, int nLevel, BOOL fRemove);
 static void __fastcall SkillsRemoveSkill(HUNIT hUnit, DWORD nSkillId, BOOL fDecrement);
-void __stdcall SkillsUpdatePassive(HUNIT hUnit, DWORD nSkillId);
-PTSKILL __fastcall SkillsFindByKey(HUNIT hUnit, DWORD dwKey, int nItemId);
-void __stdcall SkillsCacheLeftSkill(HUNIT hUnit, DWORD nSkillId, int nItemId);
-void __stdcall SkillsCacheRightSkill(HUNIT hUnit, DWORD nSkillId, int nItemId);
 struct SKILLSTHIS
 {
 	void SkillsResetNode(PTSKILL ptSkill);
 };
-DWORD __stdcall SkillsGetTypeParamThree(DWORD nSkillId);
-BOOL __stdcall SkillsAddFieldA(DWORD dwUnitX, DWORD dwUnitY, DWORD dwTargetX, DWORD dwTargetY, DWORD dwRoom, DWORD dwPattern);
 
 static __inline PTSKILL __fastcall SkillsFindNode(HUNIT hUnit, int nSkillId, DWORD dwItemId)
 {
@@ -67,24 +62,24 @@ static void __fastcall SkillsApplyPierce(HUNIT hUnit, DWORD nState)
 
 	ptSkill = SkillsFindByKey(hUnit, 33, -1);
 	nLevel = (int)SkillsCalcNodeLevel(hUnit, ptSkill, TRUE);
-	ptList = (PTSTATLIST)D2CommonStatsFindListByState(hUnit, nState);
+	ptList = StatsFindListByState(hUnit, nState);
 	if (nLevel != 0)
 	{
 		if (ptList == NULL)
 		{
-			ptList = (PTSTATLIST)D2CommonStatsAllocList(hUnit->dwMemPool, 0, 0, hUnit->eType, hUnit->dwId);
-			D2CommonStatsSetListState(ptList, nState);
-			D2CommonStatsUnitLinkList(hUnit, ptList);
+			ptList = StatsAllocList(hUnit->dwMemPool, 0, 0, hUnit->eType, hUnit->dwId);
+			StatsSetListState(ptList, nState);
+			StatsUnitLinkList(hUnit, ptList);
 		}
 	}
 	else if (ptList != NULL)
 	{
-		D2CommonStatsUnitUnlinkList(hUnit, ptList);
-		D2CommonStatsListFree(ptList);
+		StatsUnitUnlinkList(hUnit, ptList);
+		StatsListFree(ptList);
 		ptList = NULL;
 	}
 	if (ptList != NULL)
-		D2CommonStatsListSetValueB(ptList, 166, nLevel);
+		StatsListSetValueB(ptList, 166, nLevel);
 }
 
 static void __fastcall SkillsApplyIncreasedStamina(HUNIT hUnit, DWORD nState)
@@ -95,24 +90,24 @@ static void __fastcall SkillsApplyIncreasedStamina(HUNIT hUnit, DWORD nState)
 
 	ptSkill = SkillsFindByKey(hUnit, 141, -1);
 	nLevel = (int)SkillsCalcNodeLevel(hUnit, ptSkill, TRUE);
-	ptList = (PTSTATLIST)D2CommonStatsFindListByState(hUnit, nState);
+	ptList = StatsFindListByState(hUnit, nState);
 	if (nLevel != 0)
 	{
 		if (ptList == NULL)
 		{
-			ptList = (PTSTATLIST)D2CommonStatsAllocList(hUnit->dwMemPool, 0, 0, hUnit->eType, hUnit->dwId);
-			D2CommonStatsSetListState(ptList, nState);
-			D2CommonStatsUnitLinkList(hUnit, ptList);
+			ptList = StatsAllocList(hUnit->dwMemPool, 0, 0, hUnit->eType, hUnit->dwId);
+			StatsSetListState(ptList, nState);
+			StatsUnitLinkList(hUnit, ptList);
 		}
 	}
 	else if (ptList != NULL)
 	{
-		D2CommonStatsUnitUnlinkList(hUnit, ptList);
-		D2CommonStatsListFree(ptList);
+		StatsUnitUnlinkList(hUnit, ptList);
+		StatsListFree(ptList);
 		ptList = NULL;
 	}
 	if (ptList != NULL)
-		D2CommonStatsListSetValueB(ptList, 163, SkillsCalcParamOneByLevel(SKILL_INCREASED_STAMINA, nLevel));
+		StatsListSetValueB(ptList, 163, SkillsCalcParamOneByLevel(SKILL_INCREASED_STAMINA, nLevel));
 }
 
 static void __fastcall SkillsApplyIronSkin(HUNIT hUnit, DWORD nState)
@@ -123,24 +118,24 @@ static void __fastcall SkillsApplyIronSkin(HUNIT hUnit, DWORD nState)
 
 	ptSkill = SkillsFindByKey(hUnit, 145, -1);
 	nLevel = (int)SkillsCalcNodeLevel(hUnit, ptSkill, TRUE);
-	ptList = (PTSTATLIST)D2CommonStatsFindListByState(hUnit, nState);
+	ptList = StatsFindListByState(hUnit, nState);
 	if (nLevel != 0)
 	{
 		if (ptList == NULL)
 		{
-			ptList = (PTSTATLIST)D2CommonStatsAllocList(hUnit->dwMemPool, 0, 0, hUnit->eType, hUnit->dwId);
-			D2CommonStatsSetListState(ptList, nState);
-			D2CommonStatsUnitLinkList(hUnit, ptList);
+			ptList = StatsAllocList(hUnit->dwMemPool, 0, 0, hUnit->eType, hUnit->dwId);
+			StatsSetListState(ptList, nState);
+			StatsUnitLinkList(hUnit, ptList);
 		}
 	}
 	else if (ptList != NULL)
 	{
-		D2CommonStatsUnitUnlinkList(hUnit, ptList);
-		D2CommonStatsListFree(ptList);
+		StatsUnitUnlinkList(hUnit, ptList);
+		StatsListFree(ptList);
 		ptList = NULL;
 	}
 	if (ptList != NULL)
-		D2CommonStatsListSetValueB(ptList, 171, SkillsCalcParamOneByLevel(SKILL_IRON_SKIN, nLevel));
+		StatsListSetValueB(ptList, 171, SkillsCalcParamOneByLevel(SKILL_IRON_SKIN, nLevel));
 }
 
 static void __fastcall SkillsApplyIncreasedSpeed(HUNIT hUnit, DWORD nState)
@@ -151,24 +146,24 @@ static void __fastcall SkillsApplyIncreasedSpeed(HUNIT hUnit, DWORD nState)
 
 	ptSkill = SkillsFindByKey(hUnit, 148, -1);
 	nLevel = (int)SkillsCalcNodeLevel(hUnit, ptSkill, TRUE);
-	ptList = (PTSTATLIST)D2CommonStatsFindListByState(hUnit, nState);
+	ptList = StatsFindListByState(hUnit, nState);
 	if (nLevel != 0)
 	{
 		if (ptList == NULL)
 		{
-			ptList = (PTSTATLIST)D2CommonStatsAllocList(hUnit->dwMemPool, 0, 0, hUnit->eType, hUnit->dwId);
-			D2CommonStatsSetListState(ptList, nState);
-			D2CommonStatsUnitLinkList(hUnit, ptList);
+			ptList = StatsAllocList(hUnit->dwMemPool, 0, 0, hUnit->eType, hUnit->dwId);
+			StatsSetListState(ptList, nState);
+			StatsUnitLinkList(hUnit, ptList);
 		}
 	}
 	else if (ptList != NULL)
 	{
-		D2CommonStatsUnitUnlinkList(hUnit, ptList);
-		D2CommonStatsListFree(ptList);
+		StatsUnitUnlinkList(hUnit, ptList);
+		StatsListFree(ptList);
 		ptList = NULL;
 	}
 	if (ptList != NULL)
-		D2CommonStatsListSetValueB(ptList, 67, SkillsCalcCurveParamOne(nLevel, SKILL_INCREASED_SPEED));
+		StatsListSetValueB(ptList, 67, SkillsCalcCurveParamOne(nLevel, SKILL_INCREASED_SPEED));
 }
 
 static void __fastcall SkillsApplyNaturalResistance(HUNIT hUnit, DWORD nState)
@@ -180,29 +175,29 @@ static void __fastcall SkillsApplyNaturalResistance(HUNIT hUnit, DWORD nState)
 
 	ptSkill = SkillsFindByKey(hUnit, 153, -1);
 	nLevel = (int)SkillsCalcNodeLevel(hUnit, ptSkill, TRUE);
-	ptList = (PTSTATLIST)D2CommonStatsFindListByState(hUnit, nState);
+	ptList = StatsFindListByState(hUnit, nState);
 	if (nLevel != 0)
 	{
 		if (ptList == NULL)
 		{
-			ptList = (PTSTATLIST)D2CommonStatsAllocList(hUnit->dwMemPool, 0, 0, hUnit->eType, hUnit->dwId);
-			D2CommonStatsSetListState(ptList, nState);
-			D2CommonStatsUnitLinkList(hUnit, ptList);
+			ptList = StatsAllocList(hUnit->dwMemPool, 0, 0, hUnit->eType, hUnit->dwId);
+			StatsSetListState(ptList, nState);
+			StatsUnitLinkList(hUnit, ptList);
 		}
 	}
 	else if (ptList != NULL)
 	{
-		D2CommonStatsUnitUnlinkList(hUnit, ptList);
-		D2CommonStatsListFree(ptList);
+		StatsUnitUnlinkList(hUnit, ptList);
+		StatsListFree(ptList);
 		ptList = NULL;
 	}
 	if (ptList != NULL)
 	{
 		nValue = SkillsCalcCurveParamOne(nLevel, SKILL_NATURAL_RESISTANCE);
-		D2CommonStatsListSetValueB(ptList, 39, nValue);
-		D2CommonStatsListSetValueB(ptList, 41, nValue);
-		D2CommonStatsListSetValueB(ptList, 43, nValue);
-		D2CommonStatsListSetValueB(ptList, 45, nValue);
+		StatsListSetValueB(ptList, 39, nValue);
+		StatsListSetValueB(ptList, 41, nValue);
+		StatsListSetValueB(ptList, 43, nValue);
+		StatsListSetValueB(ptList, 45, nValue);
 	}
 }
 
@@ -214,24 +209,24 @@ static void __fastcall SkillsApplyPenetrate(HUNIT hUnit, DWORD nState)
 
 	ptSkill = SkillsFindByKey(hUnit, 23, -1);
 	nLevel = (int)SkillsCalcNodeLevel(hUnit, ptSkill, TRUE);
-	ptList = (PTSTATLIST)D2CommonStatsFindListByState(hUnit, nState);
+	ptList = StatsFindListByState(hUnit, nState);
 	if (nLevel != 0)
 	{
 		if (ptList == NULL)
 		{
-			ptList = (PTSTATLIST)D2CommonStatsAllocList(hUnit->dwMemPool, 0, 0, hUnit->eType, hUnit->dwId);
-			D2CommonStatsSetListState(ptList, nState);
-			D2CommonStatsUnitLinkList(hUnit, ptList);
+			ptList = StatsAllocList(hUnit->dwMemPool, 0, 0, hUnit->eType, hUnit->dwId);
+			StatsSetListState(ptList, nState);
+			StatsUnitLinkList(hUnit, ptList);
 		}
 	}
 	else if (ptList != NULL)
 	{
-		D2CommonStatsUnitUnlinkList(hUnit, ptList);
-		D2CommonStatsListFree(ptList);
+		StatsUnitUnlinkList(hUnit, ptList);
+		StatsListFree(ptList);
 		ptList = NULL;
 	}
 	if (ptList != NULL)
-		D2CommonStatsListSetValueB(ptList, 119, SkillsCalcParamOneByLevel(SKILL_PENETRATE, nLevel));
+		StatsListSetValueB(ptList, 119, SkillsCalcParamOneByLevel(SKILL_PENETRATE, nLevel));
 }
 
 typedef void (__fastcall *PFNAPPLYPASSIVE)(HUNIT hUnit, DWORD nState);
@@ -304,7 +299,7 @@ void __stdcall SkillsUpdatePassive(HUNIT hUnit, DWORD nSkillId)
 			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgtPassiveSkills[i].pfnApplyPassive), "sgtPassiveSkills[i].pfnApplyPassive");
 
 			sgtPassiveSkills[i].pfnApplyPassive(hUnit, sgtPassiveSkills[i].dwState);
-			D2CommonStatsUnitSetActiveStateValue(hUnit, sgtPassiveSkills[i].dwState, TRUE);
+			StatsUnitSetActiveStateValue(hUnit, sgtPassiveSkills[i].dwState, TRUE);
 			return;
 		}
 	}
@@ -320,13 +315,13 @@ void __stdcall SkillsRefreshPassives(HUNIT hUnit)
 			continue;
 		if (SkillsFindByKey(hUnit, sgtPassiveSkills[i].dwSkillId, -1) == NULL)
 			continue;
-		if (!D2CommonStatsGetState(hUnit, sgtPassiveSkills[i].dwState))
+		if (!StatsGetState(hUnit, sgtPassiveSkills[i].dwState))
 			continue;
 #line 352
 		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgtPassiveSkills[i].pfnApplyPassive),
 			"sgtPassiveSkills[i].pfnApplyPassive");
 		sgtPassiveSkills[i].pfnApplyPassive(hUnit, sgtPassiveSkills[i].dwState);
-		D2CommonStatsUnitSetActiveStateValue(hUnit, sgtPassiveSkills[i].dwState, TRUE);
+		StatsUnitSetActiveStateValue(hUnit, sgtPassiveSkills[i].dwState, TRUE);
 	}
 }
 
@@ -391,9 +386,9 @@ void __stdcall SkillsRebuildCaches(HUNIT hUnit)
 			break;
 		}
 	}
-	if (D2CommonUnitGetLeftSkill(hUnit) == NULL)
+	if (UnitGetLeftSkill(hUnit) == NULL)
 		SkillsCacheLeftSkill(hUnit, SKILL_ATTACK, -1);
-	if (D2CommonUnitGetRightSkill(hUnit) == NULL)
+	if (UnitGetRightSkill(hUnit) == NULL)
 		SkillsCacheRightSkill(hUnit, SKILL_ATTACK, -1);
 }
 
@@ -475,13 +470,12 @@ static void __fastcall SkillsRemoveSkill(HUNIT hUnit, DWORD nSkillId, BOOL fDecr
 
 	nState = SkillsLookupKeyAFromKeyB(nSkillId);
 	if (nState != 0)
-		D2CommonStatsUnitSetActiveStateBit(hUnit, nState, FALSE);
+		StatsUnitSetActiveStateBit(hUnit, nState, FALSE);
 
 	if (ptLeft != NULL && nSkillId == dwId08)
 		SkillsCacheLeftSkill(hUnit, SKILL_ATTACK, -1);
 	if (ptRight != NULL && nSkillId == dwId0c)
 		SkillsCacheRightSkill(hUnit, SKILL_ATTACK, -1);
-#line 559
 	if (ptInfo->ptUsedSkill != NULL && nSkillId == SkillsGetNodeType(ptInfo->ptUsedSkill))
 		ptInfo->ptUsedSkill = NULL;
 
@@ -555,11 +549,11 @@ PTSKILL __stdcall SkillsAddSkill(HUNIT hUnit, DWORD nSkillId)
 
 	nState = SkillsLookupKeyAFromKeyB(nSkillId);
 	if (nState != 0)
-		D2CommonStatsUnitSetActiveStateBit(hUnit, nState, TRUE);
-	ptType = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+		StatsUnitSetActiveStateBit(hUnit, nState, TRUE);
+	ptType = (PTSKILLTYPEINFO)DataTblsGetSkill(nSkillId);
 #line 696
 	D2ASSERTMSG(ptType, "Attempt to add a skill that doesn't exist!");
-	ptSkill = (PTSKILL)D2CommonUnitGetFirstSkill(hUnit);
+	ptSkill = UnitGetFirstSkill(hUnit);
 	while (ptSkill != NULL && !fFound)
 	{
 		if (ptSkill->ptType == ptType && ptSkill->nItemId == -1)
@@ -577,7 +571,7 @@ PTSKILL __stdcall SkillsAddSkill(HUNIT hUnit, DWORD nSkillId)
 		ptSkill->ptType = ptType;
 		if (hUnit->eType == UNIT_MONSTER)
 		{
-			switch (D2CommonMonsterUnitGetTypeLocalIndex(hUnit))
+			switch (MonsterUnitGetTypeLocalIndex(hUnit))
 			{
 			case 360:
 			case 558:
@@ -669,7 +663,7 @@ static void SkillsSetItemSkill(HUNIT hUnit, int nItemId, DWORD nSkillId, int nLe
 
 	if (hUnit->eType != UNIT_PLAYER || nLevel == 0)
 		return;
-	ptType = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+	ptType = (PTSKILLTYPEINFO)DataTblsGetSkill(nSkillId);
 #line 835
 	D2ASSERTMSG(ptType, "Attempt to add a skill that doesn't exist!");
 	ptInfo = hUnit->field_c8;
@@ -741,7 +735,6 @@ static void SkillsSetItemSkill(HUNIT hUnit, int nItemId, DWORD nSkillId, int nLe
 	}
 }
 
-void __stdcall ITEMSUnpackCharges(int nValue, int *pnSkillId, int *pnLevel, int *pnCharges, int *pnMaxCharges);
 
 void __stdcall SkillsUpdateItemSkills(HUNIT hUnit, HUNIT hItem, BOOL fRemove)
 {
@@ -754,7 +747,7 @@ void __stdcall SkillsUpdateItemSkills(HUNIT hUnit, HUNIT hItem, BOOL fRemove)
 
 	for (nStat = 204; nStat <= 213; nStat++)
 	{
-		nValue = D2CommonStatsUnitGetValue(hItem, nStat);
+		nValue = StatsUnitGetValue(hItem, nStat);
 		if (nValue == 0)
 			break;
 		ITEMSUnpackCharges(nValue, &nSkillId, &nLevel, &nCharges, &nMaxCharges);
@@ -802,10 +795,10 @@ void __stdcall SkillsCacheLeftSkill(HUNIT hUnit, DWORD nSkillId, int nItemId)
 	PTSKILLTYPEINFO ptTable;
 	PTSKILL ptNode;
 
-	ptTable = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+	ptTable = (PTSKILLTYPEINFO)DataTblsGetSkill(nSkillId);
 #line 995
 	D2ASSERT(ptTable);
-	ptNode = (PTSKILL)D2CommonUnitGetFirstSkill(hUnit);
+	ptNode = UnitGetFirstSkill(hUnit);
 	fFound = FALSE;
 	while (ptNode != NULL && !fFound)
 	{
@@ -824,10 +817,10 @@ void __stdcall SkillsCacheRightSkill(HUNIT hUnit, DWORD nSkillId, int nItemId)
 	PTSKILLTYPEINFO ptTable;
 	PTSKILL ptNode;
 
-	ptTable = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+	ptTable = (PTSKILLTYPEINFO)DataTblsGetSkill(nSkillId);
 #line 1018
 	D2ASSERT(ptTable);
-	ptNode = (PTSKILL)D2CommonUnitGetFirstSkill(hUnit);
+	ptNode = UnitGetFirstSkill(hUnit);
 	fFound = FALSE;
 	while (ptNode != NULL && !fFound)
 	{
@@ -866,7 +859,7 @@ DWORD __fastcall SkillsGetNodeSlot(HUNIT hUnit, PTSKILL ptSkill)
 	dwKey = ptSkill->ptType->id;
 	if (dwKey == 199)
 		return 0;
-	pbMonStats = (BYTE *)D2CommonMonsterTblsGetStats(dwClassId);
+	pbMonStats = (BYTE *)MonsterTblsGetStats(dwClassId);
 	for (nI = 0; nI < NUM_SKILLS_PER_MONSTER; nI++)
 		if (*(DWORD *)(pbMonStats + offsetof(MONSTATS, Skill1) + nI * 4) == dwKey)
 			return pbMonStats[offsetof(MONSTATS, Skill1Seq) + nI];
@@ -887,12 +880,10 @@ static __inline int SkillsGetTypeCost(HUNIT hUnit, PTSKILL ptSkill, PTSKILLTYPEI
 	return (int)((ptData->mana + ptData->lvlmana * n) << ptData->manashift);
 }
 
-int __stdcall ITEMSGetQuiver(HUNIT hItem);
-BOOL __stdcall UnitIsBarbarian(HUNIT hUnit);
 
 static __inline BOOL SkillsTestThrowPair(HUNIT *phItem, HUNIT hOther)
 {
-	if (!D2CommonITEMSGetTypeThrowable(*phItem) || !D2CommonITEMSGetTypeThrowable(hOther) || !D2CommonITEMSValidateQuantity(*phItem) || !D2CommonITEMSValidateQuantity(hOther))
+	if (!ITEMSGetTypeThrowable(*phItem) || !ITEMSGetTypeThrowable(hOther) || !ITEMSValidateQuantity(*phItem) || !ITEMSValidateQuantity(hOther))
 		return FALSE;
 	return TRUE;
 }
@@ -909,7 +900,6 @@ static int __fastcall SkillsTestWeapon(HUNIT hUnit, HSKILL hSkill)
 	BOOL fPrimaryWeapon;
 	int nResult;
 
-#line 1253
 	nSkillId = SkillsGetNodeType(hSkill);
 	dwClass = hUnit->dwClassId;
 	eType = hUnit->eType;
@@ -926,17 +916,17 @@ static int __fastcall SkillsTestWeapon(HUNIT hUnit, HSKILL hSkill)
 	case 26:
 	case 27:
 	case 31:
-		if (!D2CommonINVENTORYGetWeapon(ptInventory, &hItem, &nLoc, &fPrimaryWeapon))
+		if (!INVENTORYGetWeapon(ptInventory, &hItem, (int *)&nLoc, &fPrimaryWeapon))
 			break;
 		if (nLoc == 5)
-			hOther = (HUNIT)D2CommonINVENTORYGetLocSlot(ptInventory, 4);
+			hOther = INVENTORYGetLocSlot(ptInventory, 4);
 		else
-			hOther = (HUNIT)D2CommonINVENTORYGetLocSlot(ptInventory, 5);
+			hOther = INVENTORYGetLocSlot(ptInventory, 5);
 		if (hOther)
 			break;
 		if (ITEMSIsA(hItem, 27) || ITEMSIsA(hItem, 35))
 		{
-			nResult = (int)D2CommonStatsGetTotalValue(hItem, 157);
+			nResult = StatsGetTotalValue(hItem, 157);
 			if (nResult == 0)
 				return nResult;
 			if (nSkillId == 0 || nSkillId == 12 || nSkillId == 26)
@@ -951,28 +941,28 @@ static int __fastcall SkillsTestWeapon(HUNIT hUnit, HSKILL hSkill)
 		nResult = 0;
 		if (UnitIsBarbarian(hUnit))
 		{
-			if (D2CommonINVENTORYGetWeapon(ptInventory, &hItem, &nLoc, &fPrimaryWeapon))
+			if (INVENTORYGetWeapon(ptInventory, &hItem, (int *)&nLoc, &fPrimaryWeapon))
 			{
 				if (!fPrimaryWeapon)
 				{
 					if (nLoc == 5)
-						hItem = (HUNIT)D2CommonINVENTORYGetLocSlot(ptInventory, 4);
+						hItem = INVENTORYGetLocSlot(ptInventory, 4);
 					else
-						hItem = (HUNIT)D2CommonINVENTORYGetLocSlot(ptInventory, 5);
+						hItem = INVENTORYGetLocSlot(ptInventory, 5);
 				}
 				if (hItem != NULL)
 				{
-					nResult = (int)D2CommonITEMSGetTypeThrowable(hItem);
+					nResult = (int)ITEMSGetTypeThrowable(hItem);
 					if (!nResult)
-						nResult = (int)D2CommonStatsGetTotalValue(hItem, 125);
+						nResult = StatsGetTotalValue(hItem, 125);
 				}
 			}
 		}
-		else if (D2CommonINVENTORYGetWeapon(ptInventory, &hItem, &nLoc, &fPrimaryWeapon) && fPrimaryWeapon)
+		else if (INVENTORYGetWeapon(ptInventory, &hItem, (int *)&nLoc, &fPrimaryWeapon) && fPrimaryWeapon)
 		{
-			nResult = (int)D2CommonITEMSGetTypeThrowable(hItem);
+			nResult = (int)ITEMSGetTypeThrowable(hItem);
 			if (!nResult)
-				nResult = (int)D2CommonStatsGetTotalValue(hItem, 125);
+				nResult = StatsGetTotalValue(hItem, 125);
 		}
 		return nResult;
 
@@ -980,26 +970,26 @@ static int __fastcall SkillsTestWeapon(HUNIT hUnit, HSKILL hSkill)
 		nResult = 0;
 		if (eType != UNIT_PLAYER || dwClass != 4)
 			return FALSE;
-		if (D2CommonINVENTORYGetWeapon(ptInventory, &hItem, &nLoc, &fPrimaryWeapon))
+		if (INVENTORYGetWeapon(ptInventory, &hItem, (int *)&nLoc, &fPrimaryWeapon))
 		{
 			if (fPrimaryWeapon)
 			{
 				if (nLoc == 5)
-					hOther = (HUNIT)D2CommonINVENTORYGetLocSlot(ptInventory, 4);
+					hOther = INVENTORYGetLocSlot(ptInventory, 4);
 				else
-					hOther = (HUNIT)D2CommonINVENTORYGetLocSlot(ptInventory, 5);
+					hOther = INVENTORYGetLocSlot(ptInventory, 5);
 				if (hOther != NULL)
 				{
-					nResult = (int)D2CommonITEMSGetTypeThrowable(hOther);
+					nResult = (int)ITEMSGetTypeThrowable(hOther);
 					if (!nResult)
-						nResult = (int)D2CommonStatsGetTotalValue(hOther, 125);
+						nResult = StatsGetTotalValue(hOther, 125);
 				}
 			}
 			else
 			{
-				nResult = (int)D2CommonITEMSGetTypeThrowable(hItem);
+				nResult = (int)ITEMSGetTypeThrowable(hItem);
 				if (!nResult)
-					nResult = (int)D2CommonStatsGetTotalValue(hItem, 125);
+					nResult = StatsGetTotalValue(hItem, 125);
 			}
 		}
 		return nResult;
@@ -1008,14 +998,14 @@ static int __fastcall SkillsTestWeapon(HUNIT hUnit, HSKILL hSkill)
 		nResult = 0;
 		if (UnitIsBarbarian(hUnit))
 		{
-			if (D2CommonINVENTORYGetWeapon(ptInventory, &hItem, &nLoc, &fPrimaryWeapon))
+			if (INVENTORYGetWeapon(ptInventory, &hItem, (int *)&nLoc, &fPrimaryWeapon))
 			{
 				if (fPrimaryWeapon)
 				{
 					if (nLoc == 5)
-						hOther = (HUNIT)D2CommonINVENTORYGetLocSlot(ptInventory, 4);
+						hOther = INVENTORYGetLocSlot(ptInventory, 4);
 					else
-						hOther = (HUNIT)D2CommonINVENTORYGetLocSlot(ptInventory, 5);
+						hOther = INVENTORYGetLocSlot(ptInventory, 5);
 					if (hOther != NULL)
 						nResult = (int)ITEMSIsA(hOther, 45);
 				}
@@ -1028,7 +1018,7 @@ static int __fastcall SkillsTestWeapon(HUNIT hUnit, HSKILL hSkill)
 
 	case 73:
 		nResult = FALSE;
-		if (eType == UNIT_PLAYER && D2CommonINVENTORYGetWeapon(ptInventory, &hItem, &nLoc, &fPrimaryWeapon) && ITEMSIsA(hItem, 32))
+		if (eType == UNIT_PLAYER && INVENTORYGetWeapon(ptInventory, &hItem, (int *)&nLoc, &fPrimaryWeapon) && ITEMSIsA(hItem, 32))
 			nResult = TRUE;
 		return nResult;
 
@@ -1046,7 +1036,7 @@ static int __fastcall SkillsTestWeapon(HUNIT hUnit, HSKILL hSkill)
 	case 24:
 	case 30:
 	case 34:
-		hItem = (HUNIT)D2CommonINVENTORYFindEquippedMatch(ptInventory);
+		hItem = INVENTORYFindEquippedMatch(ptInventory);
 		if (hItem == NULL)
 			return FALSE;
 		if (ITEMSIsA(hItem, 33) || ITEMSIsA(hItem, 44))
@@ -1057,26 +1047,26 @@ static int __fastcall SkillsTestWeapon(HUNIT hUnit, HSKILL hSkill)
 	case 20:
 	case 25:
 	case 35:
-		hItem = (HUNIT)D2CommonINVENTORYFindEquippedMatch(ptInventory);
+		hItem = INVENTORYFindEquippedMatch(ptInventory);
 		if (hItem == NULL)
 			return FALSE;
 		if (!ITEMSIsA(hItem, 44))
 			return FALSE;
-		if (D2CommonITEMSGetTypeThrowable(hItem))
+		if (ITEMSGetTypeThrowable(hItem))
 			break;
 		return FALSE;
 
 	case 140:
 		if (eType != UNIT_PLAYER || dwClass != 4)
 			return FALSE;
-		if (!D2CommonINVENTORYGetWeapon(ptInventory, &hItem, &nLoc, &fPrimaryWeapon))
+		if (!INVENTORYGetWeapon(ptInventory, &hItem, (int *)&nLoc, &fPrimaryWeapon))
 			return FALSE;
 		if (hItem == NULL)
 			return FALSE;
 		if (nLoc == 5)
-			hOther = (HUNIT)D2CommonINVENTORYGetLocSlot(ptInventory, 4);
+			hOther = INVENTORYGetLocSlot(ptInventory, 4);
 		else
-			hOther = (HUNIT)D2CommonINVENTORYGetLocSlot(ptInventory, 5);
+			hOther = INVENTORYGetLocSlot(ptInventory, 5);
 		if (hOther == NULL)
 			return FALSE;
 		return SkillsTestThrowPair(&hItem, hOther);
@@ -1104,23 +1094,23 @@ static BOOL __fastcall SkillsTestItemCharges(HUNIT hUnit, HSKILL hSkill)
 	ptInventory = hUnit->ptInventory;
 	if (hSkill->nItemId != -1 && ptInventory != NULL)
 	{
-		for (ptNode = D2CommonINVENTORYGetCategoryListHead(ptInventory); ptNode != NULL; ptNode = (void *)D2CommonINVENTORYNodeGetNext(ptNode))
+		for (ptNode = INVENTORYGetCategoryListHead((PTINVENTORY)ptInventory); ptNode != NULL; ptNode = (void *)INVENTORYNodeGetNext((PTINVLISTNODE)ptNode))
 		{
-			if (D2CommonINVENTORYNodeGetCategory(ptNode) != 3)
+			if (INVENTORYNodeGetCategory((PTINVLISTNODE)ptNode) != 3)
 				continue;
-			hItem = (HUNIT)D2CommonINVENTORYNodeGetKeyA(ptNode);
+			hItem = INVENTORYNodeGetKeyA((PTINVLISTNODE)ptNode);
 			if (hItem == NULL || hItem->dwId != hSkill->nItemId)
 				continue;
 			for (nStat = 204; nStat <= 213; nStat++)
 			{
-				nValue = D2CommonStatsUnitGetValue(hItem, nStat);
+				nValue = StatsUnitGetValue(hItem, nStat);
 				if (nValue == 0)
 					return TRUE;
 				ITEMSUnpackCharges(nValue, &nItemSkillId, &nLevel, &nCharges, &nMaxCharges);
 				if (nItemSkillId == nSkillId)
 				{
 #line 1413
-					if (nCharges <= 0 && !D2CommonITEMSDataTestFlags(hItem, 256))
+					if (nCharges <= 0 && !ITEMSDataTestFlagsDebug(hItem, 256, __LINE__, D2_THIS_FILE))
 						return FALSE;
 					return TRUE;
 				}
@@ -1160,10 +1150,10 @@ static __inline BOOL SkillsTestHands(HUNIT hUnit, PTSKILL ptSkill)
 	ptType = ptSkill->ptType;
 	fRestricted = FALSE;
 	if (ptType->dwNeedsShield != 0)
-		return D2CommonINVENTORYFindShieldInHands(hUnit->ptInventory, 0);
+		return ((BOOL)D2CommonOrdinal10270((DWORD)(hUnit->ptInventory), (DWORD)0));
 	else
 	{ DWORD dwOut;
-		dwCode = D2CommonCOMPOSITGetUnitWeaponClass(hUnit, hUnit->ptInventory, &dwOut, (DWORD)-1, 1);
+		dwCode = ((DWORD(__stdcall *)(void *, DWORD, DWORD, DWORD, DWORD))D2CommonOrdinal10789)((void *)hUnit, (DWORD)(hUnit->ptInventory), (DWORD)(&dwOut), (DWORD)((DWORD)-1), (DWORD)1);
 		if (ptSkill->ptType->dwNotBow != 0)
 			return SkillsTestCodeNotBow(dwCode);
 		for (i = 0; i < 6; i++)
@@ -1192,9 +1182,9 @@ static __inline BOOL SkillsTestMana(HUNIT hUnit, PTSKILL ptSkill)
 		return TRUE;
 	}
 	nCost = SkillsGetTypeCost(hUnit, ptSkill, ptSkill->ptType);
-	if (D2CommonStatsGetState(hUnit, 114))
+	if (D2CommonOrdinal10468((DWORD)hUnit, (DWORD)114))
 	{
-		nLife = D2CommonStatsUnitGetValue(hUnit, 6);
+		nLife = ((int)D2CommonOrdinal10497((DWORD)hUnit, (DWORD)6));
 		if (nLife >= nCost)
 			return TRUE;
 		return FALSE;
@@ -1203,11 +1193,11 @@ static __inline BOOL SkillsTestMana(HUNIT hUnit, PTSKILL ptSkill)
 	{
 	case 223:
 	case 228:
-		if (D2CommonStatsGetState(hUnit, 139) || D2CommonStatsGetState(hUnit, 140))
+		if (D2CommonOrdinal10468((DWORD)hUnit, (DWORD)139) || D2CommonOrdinal10468((DWORD)hUnit, (DWORD)140))
 			return TRUE;
 		break;
 	}
-	nMana = D2CommonStatsUnitGetValue(hUnit, 8);
+	nMana = ((int)D2CommonOrdinal10497((DWORD)hUnit, (DWORD)8));
 	if (nMana < nCost)
 		return FALSE;
 	return TRUE;
@@ -1235,19 +1225,19 @@ static BOOL __fastcall SkillsTestThrowPotion(HUNIT hUnit, PTSKILL ptSkill)
 		ptInventory = (PTINVENTORY)hUnit->ptInventory;
 		if (ptInventory == NULL)
 			break;
-		hItem = (HUNIT)D2CommonINVENTORYGetLocSlot(ptInventory, 4);
-		hOther = (HUNIT)D2CommonINVENTORYGetLocSlot(ptInventory, 5);
-		if ((hItem != NULL && D2CommonITEMSGetType(hItem) == 38) || (hOther != NULL && D2CommonITEMSGetType(hOther) == 38))
+		hItem = INVENTORYGetLocSlot(ptInventory, 4);
+		hOther = INVENTORYGetLocSlot(ptInventory, 5);
+		if ((hItem != NULL && ITEMSGetType(hItem) == 38) || (hOther != NULL && ITEMSGetType(hOther) == 38))
 			return FALSE;
 		break;
 	default:
 		dwRange = SkillsGetNodeRange(ptSkill);
 		if (dwRange == 1 || dwRange == 3)
 		{
-			hItem = (HUNIT)D2CommonINVENTORYFindEquippedMatch(ptInventory);
-			if (hItem != NULL && D2CommonITEMSGetType(hItem) == 38)
+			hItem = INVENTORYFindEquippedMatch(ptInventory);
+			if (hItem != NULL && ITEMSGetType(hItem) == 38)
 			{
-				if (((PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(SkillsGetNodeType(ptSkill)))->SelectDead == 0)
+				if (((PTSKILLTYPEINFO)DataTblsGetSkill(SkillsGetNodeType(ptSkill)))->SelectDead == 0)
 					return FALSE;
 			}
 		}
@@ -1279,7 +1269,7 @@ static __inline BOOL SkillsTestStates(HUNIT hUnit, PTSKILLTYPEINFO ptType)
 	{
 		for (i = 0; i < sgnFormStates; i++)
 		{
-			if (D2CommonStatsGetState(hUnit, sgadwFormStates[i]))
+			if (StatsGetState(hUnit, sgadwFormStates[i]))
 			{
 				if (SkillsTypeHasState(ptType, sgadwFormStates[i]))
 					return TRUE;
@@ -1304,30 +1294,30 @@ static BOOL __fastcall SkillsTestInfernoMana(HUNIT hUnit, HSKILL hSkill)
 	switch (SkillsGetNodeType(hSkill))
 	{
 	case 41:
-		if (!D2CommonStatsGetState(hUnit, 12))
+		if (!D2CommonOrdinal10468((DWORD)hUnit, (DWORD)12))
 		{
 			nCost = (int)SkillsGetTypeParamThree(SKILL_INFERNO);
-			nMana = D2CommonStatsUnitGetValue(hUnit, 8);
+			nMana = ((int)D2CommonOrdinal10497((DWORD)hUnit, (DWORD)8));
 			nCost <<= 8;
 			if (nMana < nCost)
 				return FALSE;
 		}
 		break;
 	case 230:
-		if (!D2CommonStatsGetState(hUnit, 12))
+		if (!D2CommonOrdinal10468((DWORD)hUnit, (DWORD)12))
 		{
 			nCost = (int)SkillsGetTypeParamThree(230);
-			nMana = D2CommonStatsUnitGetValue(hUnit, 8);
+			nMana = ((int)D2CommonOrdinal10497((DWORD)hUnit, (DWORD)8));
 			nCost <<= 8;
 			if (nMana < nCost)
 				return FALSE;
 		}
 		break;
 	case 266:
-		if (!D2CommonStatsGetState(hUnit, 12))
+		if (!D2CommonOrdinal10468((DWORD)hUnit, (DWORD)12))
 		{
 			nCost = (int)SkillsGetTypeParamThree(266);
-			nMana = D2CommonStatsUnitGetValue(hUnit, 8);
+			nMana = ((int)D2CommonOrdinal10497((DWORD)hUnit, (DWORD)8));
 			nCost <<= 8;
 			if (nMana < nCost)
 				return FALSE;
@@ -1365,7 +1355,7 @@ int __stdcall SkillsTestUsable(HUNIT hUnit, PTSKILL ptSkill)
 			return 1;
 		if (!SkillsTestItemCharges(hUnit, ptSkill))
 			return 2;
-		if (hUnit->eType == UNIT_PLAYER && D2CommonStatsGetState(hUnit, 121))
+		if (hUnit->eType == UNIT_PLAYER && StatsGetState(hUnit, 121))
 		{
 			ptType = ptSkill->ptType;
 			if (ptType != NULL && ptType->Delay)
@@ -1387,9 +1377,9 @@ DWORD __stdcall SkillsGetComboFlags(HUNIT hUnit)
 {
 	DWORD dwCombo = 0;
 
-	if (D2CommonStatsGetState(hUnit, 51))
+	if (D2CommonOrdinal10468((DWORD)hUnit, (DWORD)51))
 		dwCombo = 1;
-	if (D2CommonStatsGetState(hUnit, 134))
+	if (D2CommonOrdinal10468((DWORD)hUnit, (DWORD)134))
 		dwCombo += 2;
 	return dwCombo;
 }
@@ -1532,7 +1522,7 @@ DWORD __stdcall SkillsGetTypeReqLevel(DWORD nSkillId)
 {
 	PTSKILLTYPEINFO ptType;
 
-	ptType = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+	ptType = (PTSKILLTYPEINFO)DataTblsGetSkill(nSkillId);
 	return ptType->reqlevel;
 }
 
@@ -1542,7 +1532,7 @@ DWORD __stdcall SkillsCalcReqLevel(HUNIT hUnit, DWORD nSkillId)
 	DWORD dwResult;
 	PTSKILL ptNode;
 
-	ptType = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+	ptType = (PTSKILLTYPEINFO)DataTblsGetSkill(nSkillId);
 	dwResult = 0;
 	if (ptType != NULL)
 	{
@@ -1558,7 +1548,7 @@ static __inline BOOL SkillsTestHasSkill(HUNIT hUnit, PTSKILLTYPEINFO ptRequired)
 {
 	PTSKILL ptSkills;
 
-	ptSkills = (PTSKILL)D2CommonUnitGetFirstSkill(hUnit);
+	ptSkills = UnitGetFirstSkill(hUnit);
 #line 1914
 	D2ASSERT(ptSkills);
 	while (ptSkills != NULL)
@@ -1584,7 +1574,7 @@ BOOL __stdcall SkillsTestPrerequisites(HUNIT hUnit, PTSKILLTYPEINFO ptType, DWOR
 {
 	int nLevel;
 
-	nLevel = D2CommonStatsUnitGetValue(hUnit, 12);
+	nLevel = StatsUnitGetValue(hUnit, 12);
 	if ((int)SkillsCalcReqLevel(hUnit, nSkillId) > nLevel)
 		return FALSE;
 	if (ptType->ptReqSkill1 == NULL && (int)SkillsCalcReqLevel(hUnit, nSkillId) > nLevel)
@@ -1602,11 +1592,11 @@ BOOL __stdcall SkillsTestStatRequirements(HUNIT hUnit, PTSKILLTYPEINFO ptType, D
 {
 	int nLevel, nStat0, nStat2, nStat1, nStat3;
 
-	nLevel = D2CommonStatsUnitGetValue(hUnit, 12);
-	nStat0 = D2CommonStatsUnitGetValue(hUnit, 0);
-	nStat2 = D2CommonStatsUnitGetValue(hUnit, 2);
-	nStat1 = D2CommonStatsUnitGetValue(hUnit, 1);
-	nStat3 = D2CommonStatsUnitGetValue(hUnit, 3);
+	nLevel = StatsUnitGetValue(hUnit, 12);
+	nStat0 = StatsUnitGetValue(hUnit, 0);
+	nStat2 = StatsUnitGetValue(hUnit, 2);
+	nStat1 = StatsUnitGetValue(hUnit, 1);
+	nStat3 = StatsUnitGetValue(hUnit, 3);
 	if ((int)SkillsCalcReqLevel(hUnit, nSkillId) > nLevel)
 		return FALSE;
 	if (ptType->reqstr > nStat0)
@@ -1624,7 +1614,7 @@ DWORD __stdcall SkillsGetTypeParamOne(DWORD nSkillId)
 {
 	PTSKILLTYPEINFO ptType;
 
-	ptType = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+	ptType = (PTSKILLTYPEINFO)D2CommonOrdinal10566((DWORD)nSkillId);
 	if (ptType)
 		return ptType->Param1;
 	return 0;
@@ -1634,7 +1624,7 @@ DWORD __stdcall SkillsGetTypeParamTwo(DWORD nSkillId)
 {
 	PTSKILLTYPEINFO ptType;
 
-	ptType = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+	ptType = (PTSKILLTYPEINFO)D2CommonOrdinal10566((DWORD)nSkillId);
 	if (ptType)
 		return ptType->Param2;
 	return 0;
@@ -1644,7 +1634,7 @@ DWORD __stdcall SkillsGetTypeParamThree(DWORD nSkillId)
 {
 	PTSKILLTYPEINFO ptType;
 
-	ptType = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+	ptType = (PTSKILLTYPEINFO)DataTblsGetSkill(nSkillId);
 	if (ptType)
 		return ptType->Param3;
 	return 0;
@@ -1654,7 +1644,7 @@ DWORD __stdcall SkillsGetTypeParamFour(DWORD nSkillId)
 {
 	PTSKILLTYPEINFO ptType;
 
-	ptType = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+	ptType = (PTSKILLTYPEINFO)DataTblsGetSkill(nSkillId);
 	if (ptType)
 		return ptType->Param4;
 	return 0;
@@ -1664,7 +1654,7 @@ DWORD __stdcall SkillsGetTypeParamFive(DWORD nSkillId)
 {
 	PTSKILLTYPEINFO ptType;
 
-	ptType = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+	ptType = (PTSKILLTYPEINFO)DataTblsGetSkill(nSkillId);
 	if (ptType)
 		return ptType->Param5;
 	return 0;
@@ -1674,7 +1664,7 @@ DWORD __stdcall SkillsGetTypeParamSix(DWORD nSkillId)
 {
 	PTSKILLTYPEINFO ptType;
 
-	ptType = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+	ptType = (PTSKILLTYPEINFO)DataTblsGetSkill(nSkillId);
 	if (ptType)
 		return ptType->Param6;
 	return 0;
@@ -1684,7 +1674,7 @@ int __stdcall SkillsCalcParamOneByLevel(DWORD nSkillId, int nLevel)
 {
 	PTSKILLTYPEINFO ptType;
 
-	ptType = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+	ptType = (PTSKILLTYPEINFO)DataTblsGetSkill(nSkillId);
 	if (ptType)
 		return ptType->Param1 + ptType->Param2 * (nLevel - 1);
 	return 0;
@@ -1694,7 +1684,7 @@ int __stdcall SkillsCalcParamThreeByLevel(DWORD nSkillId, int nLevel)
 {
 	PTSKILLTYPEINFO ptType;
 
-	ptType = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+	ptType = (PTSKILLTYPEINFO)DataTblsGetSkill(nSkillId);
 	if (ptType)
 		return ptType->Param3 + ptType->Param4 * (nLevel - 1);
 	return 0;
@@ -1704,7 +1694,7 @@ int __stdcall SkillsCalcParamFiveByLevel(DWORD nSkillId, int nLevel)
 {
 	PTSKILLTYPEINFO ptType;
 
-	ptType = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+	ptType = (PTSKILLTYPEINFO)DataTblsGetSkill(nSkillId);
 	if (ptType)
 		return ptType->Param5 + ptType->Param6 * (nLevel - 1);
 	return 0;
@@ -1714,13 +1704,12 @@ int __stdcall SkillsCalcToHitByLevel(DWORD nSkillId, int nLevel)
 {
 	PTSKILLTYPEINFO ptType;
 
-	ptType = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+	ptType = (PTSKILLTYPEINFO)D2CommonOrdinal10566((DWORD)nSkillId);
 	if (ptType)
 		return ptType->ToHit + ptType->LevToHit * (nLevel - 1);
 	return 0;
 }
 
-#line 526
 DWORD __stdcall SkillsSumNodeBonus(HUNIT hUnit, DWORD dwKey)
 {
 	PTSKILL ptNode;
@@ -1735,9 +1724,9 @@ DWORD __stdcall SkillsSumNodeBonus(HUNIT hUnit, DWORD dwKey)
 		{
 			dwBonus = ptNode->dwSkillLevel;
 			dwCombo = 0;
-			if (D2CommonStatsGetState(hUnit, 51))
+			if (StatsGetState(hUnit, 51))
 				dwCombo = 1;
-			if (D2CommonStatsGetState(hUnit, 134))
+			if (StatsGetState(hUnit, 134))
 				dwCombo += 2;
 			dwBonus += ptNode->dwSkillBonus + dwCombo;
 		}
@@ -1751,7 +1740,7 @@ int __stdcall SkillsCalcManaCost(DWORD nSkillId, int nLevel)
 	PTSKILLTYPEINFO ptType;
 	int n;
 
-	ptType = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+	ptType = (PTSKILLTYPEINFO)DataTblsGetSkill(nSkillId);
 	if (!(ptType == NULL)) {
 		n = ptType->mana + ptType->lvlmana * (nLevel - 1);
 		return n << ptType->manashift; }
@@ -1775,7 +1764,7 @@ int __stdcall SkillsCalcLevDamage(DWORD nSkillId, int nLevel)
 {
 	PTSKILLTYPEINFO ptSkill;
 
-	ptSkill = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+	ptSkill = (PTSKILLTYPEINFO)DataTblsGetSkill(nSkillId);
 	if (ptSkill != NULL)
 		return SkillsCalcLevelBonus(nLevel, ptSkill->LevDam[0], ptSkill->LevDam[1], ptSkill->LevDam[2]);
 	return 0;
@@ -1785,7 +1774,7 @@ int __stdcall SkillsCalcELevDamage(DWORD nSkillId, int nLevel)
 {
 	PTSKILLTYPEINFO ptSkill;
 
-	ptSkill = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+	ptSkill = (PTSKILLTYPEINFO)DataTblsGetSkill(nSkillId);
 	if (ptSkill != NULL)
 		return SkillsCalcLevelBonus(nLevel, ptSkill->ELev[0], ptSkill->ELev[1], ptSkill->ELev[2]);
 	return 0;
@@ -1795,7 +1784,7 @@ int __stdcall SkillsGetELevLen(DWORD nSkillId, int nLevel)
 {
 	PTSKILLTYPEINFO ptSkill;
 
-	ptSkill = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+	ptSkill = (PTSKILLTYPEINFO)DataTblsGetSkill(nSkillId);
 	if (ptSkill != NULL)
 	{
 		if (nLevel >= 16)
@@ -1807,17 +1796,15 @@ int __stdcall SkillsGetELevLen(DWORD nSkillId, int nLevel)
 	return 0;
 }
 
-HUNIT __stdcall UnitGetActiveWeapon(HUNIT hUnit, BOOL fOther);
-int __stdcall StatsUnitCalcMinDamage(HUNIT hUnit, int nOther);
 
 static __inline int SkillsCalcKickStats(HUNIT hUnit)
 {
 	int nStatsSum;
 
 	if (hUnit->eType == UNIT_PLAYER)
-		nStatsSum = D2CommonStatsUnitGetValue(hUnit, 2) + D2CommonStatsUnitGetValue(hUnit, 0) - 20;
+		nStatsSum = StatsUnitGetValue(hUnit, 2) + StatsUnitGetValue(hUnit, 0) - 20;
 	else
-		nStatsSum = D2CommonStatsUnitGetValue(hUnit, 12) * 3;
+		nStatsSum = StatsUnitGetValue(hUnit, 12) * 3;
 #line 2327
 	D2ASSERT(nStatsSum > 0);
 	return nStatsSum;
@@ -1830,7 +1817,7 @@ int __stdcall SkillsCalcValueA(DWORD nSkillId, HUNIT hUnit, int nLevel)
 	int nBonus;
 	int nDamage;
 
-	ptType = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+	ptType = (PTSKILLTYPEINFO)DataTblsGetSkill(nSkillId);
 	nBonus = 0;
 	switch (nSkillId)
 	{
@@ -1843,11 +1830,11 @@ int __stdcall SkillsCalcValueA(DWORD nSkillId, HUNIT hUnit, int nLevel)
 	{
 		hItem = UnitGetActiveWeapon(hUnit, FALSE);
 		if (hItem == NULL)
-			nDamage = D2CommonStatsUnitGetValue(hUnit, 21);
-		else if (D2CommonINVENTORYTestCanEquipSlot(hUnit, hUnit->ptInventory) == 2)
+			nDamage = StatsUnitGetValue(hUnit, 21);
+		else if (INVENTORYTestCanEquipSlot(hUnit, (PTINVENTORY)hUnit->ptInventory) == 2)
 			nDamage = StatsUnitCalcMinDamage(hItem, 1);
 		else
-			nDamage = D2CommonStatsUnitGetValue(hUnit, 21);
+			nDamage = StatsUnitGetValue(hUnit, 21);
 		nBonus = (int)ptType->SrcDam * nDamage / 8;
 	}
 	return ptType->MinDam + SkillsCalcLevDamage(nSkillId, nLevel) + nBonus;
@@ -1860,7 +1847,7 @@ int __stdcall SkillsCalcValueB(DWORD nSkillId, HUNIT hUnit, int nLevel)
 	int nBonus;
 	int nDamage;
 
-	ptType = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+	ptType = (PTSKILLTYPEINFO)DataTblsGetSkill(nSkillId);
 	nBonus = 0;
 	switch (nSkillId)
 	{
@@ -1873,11 +1860,11 @@ int __stdcall SkillsCalcValueB(DWORD nSkillId, HUNIT hUnit, int nLevel)
 	{
 		hItem = UnitGetActiveWeapon(hUnit, FALSE);
 		if (hItem == NULL)
-			nDamage = D2CommonStatsUnitGetValue(hUnit, 22);
-		else if (D2CommonINVENTORYTestCanEquipSlot(hUnit, hUnit->ptInventory) == 2)
+			nDamage = StatsUnitGetValue(hUnit, 22);
+		else if (INVENTORYTestCanEquipSlot(hUnit, (PTINVENTORY)hUnit->ptInventory) == 2)
 			nDamage = StatsUnitCalcMinDamage(hItem, 24);
 		else
-			nDamage = D2CommonStatsUnitGetValue(hUnit, 22);
+			nDamage = StatsUnitGetValue(hUnit, 22);
 		nBonus = (int)ptType->SrcDam * nDamage / 8;
 	}
 	return ptType->MaxDam + SkillsCalcLevDamage(nSkillId, nLevel) + nBonus;
@@ -1887,7 +1874,7 @@ int __stdcall SkillsCalcEMinByLevel(DWORD nSkillId, int nLevel)
 {
 	PTSKILLTYPEINFO ptType;
 
-	ptType = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+	ptType = (PTSKILLTYPEINFO)DataTblsGetSkill(nSkillId);
 	return ptType->EMin + SkillsCalcELevDamage(nSkillId, nLevel);
 }
 
@@ -1895,7 +1882,7 @@ int __stdcall SkillsCalcEMaxByLevel(DWORD nSkillId, int nLevel)
 {
 	PTSKILLTYPEINFO ptType;
 
-	ptType = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+	ptType = (PTSKILLTYPEINFO)DataTblsGetSkill(nSkillId);
 	return ptType->EMax + SkillsCalcELevDamage(nSkillId, nLevel);
 }
 
@@ -1903,7 +1890,7 @@ int __stdcall SkillsCalcELenByLevel(DWORD nSkillId, int nLevel)
 {
 	PTSKILLTYPEINFO ptType;
 
-	ptType = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+	ptType = (PTSKILLTYPEINFO)DataTblsGetSkill(nSkillId);
 	return ptType->ELen + SkillsGetELevLen(nSkillId, nLevel) * (nLevel - 1);
 }
 
@@ -1911,7 +1898,7 @@ DWORD __stdcall SkillsGetTypeHitShift(DWORD nSkillId)
 {
 	PTSKILLTYPEINFO ptType;
 
-	ptType = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+	ptType = (PTSKILLTYPEINFO)DataTblsGetSkill(nSkillId);
 	return ptType->HitShift;
 }
 
@@ -1919,7 +1906,7 @@ int __stdcall SkillsGetTypeCharClass(DWORD nSkillId)
 {
 	PTSKILLTYPEINFO ptSkill;
 
-	ptSkill = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+	ptSkill = (PTSKILLTYPEINFO)DataTblsGetSkill(nSkillId);
 #line 2495
 	D2ASSERT(ptSkill);
 	if (ptSkill->charclass != 255)
@@ -1997,14 +1984,14 @@ void __stdcall SkillsClearFlagIfMatched(HUNIT hUnit, DWORD *pdwFlag, DWORD *pdwO
 {
 	unsigned i;
 
-	if (!D2CommonStatsUnitTestMatchState(hUnit))
+	if (!StatsUnitTestMatchState(hUnit))
 		return;
 	switch (*pdwFlag)
 	{
 	case 0:
 		for (i = 0; i < sgnMonsterForms; i++)
 		{
-			if (D2CommonStatsGetState(hUnit, scatMonsterForms[i].dwState))
+			if (StatsGetState(hUnit, scatMonsterForms[i].dwState))
 			{
 				*pdwIndex = scadwModeTable[*pdwIndex];
 				*pdwFlag = 1;
@@ -2016,7 +2003,7 @@ void __stdcall SkillsClearFlagIfMatched(HUNIT hUnit, DWORD *pdwFlag, DWORD *pdwO
 	case 1:
 		for (i = 0; i < sgnPlayerForms; i++)
 		{
-			if (D2CommonStatsGetState(hUnit, scatPlayerForms[i].dwState))
+			if (StatsGetState(hUnit, scatPlayerForms[i].dwState))
 			{
 				*pdwIndex = SkillsGetPlayerModeOfMode(hUnit->dwClassId, *pdwIndex);
 				*pdwFlag = 0;
@@ -2043,8 +2030,8 @@ void __stdcall SkillsUpdateNodeSeed(HUNIT hUnit, DWORD dwMode, DWORD dwKey)
 	}
 	else
 	{
-		nT1 = D2CommonPathGetTargetXRaw((DWORD)hUnit->ptPath);
-		nT2 = D2CommonPathGetTargetYRaw((DWORD)hUnit->ptPath);
+		nT1 = PathGetTargetX(hUnit->ptPath);
+		nT2 = PathGetTargetY(hUnit->ptPath);
 		dwValue = nT1 + 3 * nT2;
 	}
 
@@ -2060,7 +2047,7 @@ void __stdcall SkillsUpdateNodeSeed(HUNIT hUnit, DWORD dwMode, DWORD dwKey)
 		ptSkill->dwScratchD = dwValue;
 		ptSkill->dwScratchC = dwValue;
 	}
-	D2CommonSeedSet(&hUnit->tSeed, ptSkill->dwScratchD);
+	SeedSet((struct D2SEED *)&hUnit->tSeed, ptSkill->dwScratchD);
 }
 
 DWORD __stdcall SkillsGetNodeRangeForUnit(HUNIT hUnit, HSKILL hSkill)
@@ -2071,8 +2058,8 @@ DWORD __stdcall SkillsGetNodeRangeForUnit(HUNIT hUnit, HSKILL hSkill)
 	dwField = SkillsGetNodeRange(hSkill);
 	if (dwField == 3)
 	{
-		dwRange = D2CommonCOMPOSITIsRangedAttack(hUnit) ? 2 : 1;
-		if (hUnit->eType == UNIT_PLAYER && hUnit->dwClassId == 5 && (D2CommonStatsGetState(hUnit, 139) || D2CommonStatsGetState(hUnit, 140)))
+		dwRange = COMPOSITIsRangedAttack(hUnit) ? 2 : 1;
+		if (hUnit->eType == UNIT_PLAYER && hUnit->dwClassId == 5 && (StatsGetState(hUnit, 139) || StatsGetState(hUnit, 140)))
 			return 1;
 		return dwRange;
 	}
@@ -2085,14 +2072,14 @@ BOOL __stdcall SkillsUnitTestGuardF(HUNIT hUnit, DWORD dwGate)
 	BYTE bGuard;
 
 	bGuard = 0;
-	if (hUnit && hUnit->eType == 1 && (hUnit->dwMode == 12 || (dwGate && hUnit->dwMode == 0)) && !D2CommonStatsUnitTestStateGroupC(hUnit))
+	if (hUnit && hUnit->eType == 1 && (hUnit->dwMode == 12 || (dwGate && hUnit->dwMode == 0)) && !StatsUnitTestStateGroupC(hUnit))
 	{
-		dwRecord = D2CommonMonsterTblsGetStats(hUnit->dwClassId);
+		dwRecord = (DWORD)MonsterTblsGetStats(hUnit->dwClassId);
 		bGuard = *(BYTE *)(dwRecord + 682);
 	}
 	if (!bGuard)
 		return FALSE;
-	dwRecord = D2CommonMonsterTblsGetStats(hUnit->dwClassId);
+	dwRecord = (DWORD)MonsterTblsGetStats(hUnit->dwClassId);
 	return *(DWORD *)(dwRecord + 412) != 0;
 }
 
@@ -2102,9 +2089,9 @@ BOOL __stdcall SkillsUnitTestGuardA(HUNIT hUnit)
 	BYTE bGuard;
 
 	bGuard = 0;
-	if (hUnit && hUnit->eType == 1 && hUnit->dwMode == 12 && !D2CommonStatsUnitTestStateGroupC(hUnit))
+	if (hUnit && hUnit->eType == 1 && hUnit->dwMode == 12 && !StatsUnitTestStateGroupC(hUnit))
 	{
-		dwRecord = D2CommonMonsterTblsGetStats(hUnit->dwClassId);
+		dwRecord = (DWORD)MonsterTblsGetStats(hUnit->dwClassId);
 		bGuard = *(BYTE *)(dwRecord + 682);
 	}
 	if (!bGuard)
@@ -2118,14 +2105,14 @@ BOOL __stdcall SkillsUnitTestGuardD(HUNIT hUnit)
 	BYTE bGuard;
 
 	bGuard = 0;
-	if (hUnit && hUnit->eType == 1 && hUnit->dwMode == 12 && !D2CommonStatsUnitTestStateGroupC(hUnit))
+	if (hUnit && hUnit->eType == 1 && hUnit->dwMode == 12 && !StatsUnitTestStateGroupC(hUnit))
 	{
-		dwRecord = D2CommonMonsterTblsGetStats(hUnit->dwClassId);
+		dwRecord = (DWORD)MonsterTblsGetStats(hUnit->dwClassId);
 		bGuard = *(BYTE *)(dwRecord + 682);
 	}
 	if (!bGuard)
 		return FALSE;
-	return D2CommonUnitTestMonsterSoft(hUnit) != 0;
+	return UnitTestMonsterSoft(hUnit) != 0;
 }
 
 BOOL __stdcall SkillsUnitTestGuardE(HUNIT hUnit)
@@ -2134,14 +2121,14 @@ BOOL __stdcall SkillsUnitTestGuardE(HUNIT hUnit)
 	BYTE bGuard;
 
 	bGuard = 0;
-	if (hUnit && hUnit->eType == 1 && hUnit->dwMode == 12 && !D2CommonStatsUnitTestStateGroupC(hUnit))
+	if (hUnit && hUnit->eType == 1 && hUnit->dwMode == 12 && !StatsUnitTestStateGroupC(hUnit))
 	{
-		dwRecord = D2CommonMonsterTblsGetStats(hUnit->dwClassId);
+		dwRecord = (DWORD)MonsterTblsGetStats(hUnit->dwClassId);
 		bGuard = *(BYTE *)(dwRecord + 682);
 	}
 	if (!bGuard)
 		return FALSE;
-	return D2CommonUnitTestMonsterSoft(hUnit) != 0;
+	return UnitTestMonsterSoft(hUnit) != 0;
 }
 
 BOOL __stdcall SkillsUnitTestGuardB(HUNIT hUnit)
@@ -2150,9 +2137,9 @@ BOOL __stdcall SkillsUnitTestGuardB(HUNIT hUnit)
 	BYTE bGuard;
 
 	bGuard = 0;
-	if (hUnit && hUnit->eType == 1 && hUnit->dwMode == 12 && !D2CommonStatsUnitTestStateGroupC(hUnit))
+	if (hUnit && hUnit->eType == 1 && hUnit->dwMode == 12 && !StatsUnitTestStateGroupC(hUnit))
 	{
-		dwRecord = D2CommonMonsterTblsGetStats(hUnit->dwClassId);
+		dwRecord = (DWORD)MonsterTblsGetStats(hUnit->dwClassId);
 		bGuard = *(BYTE *)(dwRecord + 682);
 	}
 	if (!bGuard)
@@ -2166,9 +2153,9 @@ BOOL __stdcall SkillsUnitTestGuardC(HUNIT hUnit)
 	BYTE bGuard;
 
 	bGuard = 0;
-	if (hUnit && hUnit->eType == 1 && hUnit->dwMode == 12 && !D2CommonStatsUnitTestStateGroupC(hUnit))
+	if (hUnit && hUnit->eType == 1 && hUnit->dwMode == 12 && !StatsUnitTestStateGroupC(hUnit))
 	{
-		dwRecord = D2CommonMonsterTblsGetStats(hUnit->dwClassId);
+		dwRecord = (DWORD)MonsterTblsGetStats(hUnit->dwClassId);
 		bGuard = *(BYTE *)(dwRecord + 682);
 	}
 	if (!bGuard)
@@ -2203,10 +2190,9 @@ int __stdcall SkillsGetItemSkillValue(HUNIT hUnit, int nBonus, HUNIT hItem, HSKI
 	if (ptNode == NULL)
 		return 0;
 	if (hSkill == NULL)
-		hSkill = (HSKILL)D2CommonUnitGetSkillThirdCached(hUnit);
-	if (!D2CommonITEMSGetTypeThrowable(hItem))
+		hSkill = UnitGetSkillThirdCached(hUnit);
+	if (!ITEMSGetTypeThrowable(hItem))
 		return 0;
-#line 2785
 	nId = SkillsGetNodeType(hSkill);
 	switch (nId)
 	{
@@ -2217,7 +2203,7 @@ int __stdcall SkillsGetItemSkillValue(HUNIT hUnit, int nBonus, HUNIT hItem, HSKI
 	default:
 		return 0;
 	}
-	return D2CommonSkillsGetDifficultyTableEntry(nBonus + SkillsCalcNodeLevel(hUnit, ptNode, TRUE), 135, dwToHitColumn);
+	return SkillsGetDifficultyTableEntry(nBonus + SkillsCalcNodeLevel(hUnit, ptNode, TRUE), 135, dwToHitColumn);
 }
 
 int __stdcall SkillsGetClawMasteryValue(int nLevel, BOOL fDamage)
@@ -2241,7 +2227,7 @@ int __stdcall SkillsGetItemSkillValueAny(HUNIT hUnit, int nBonus, HUNIT hItem, i
 	if (hItem == NULL)
 		return 0;
 	if (hSkill == NULL)
-		hSkill = (HSKILL)D2CommonUnitGetSkillThirdCached(hUnit);
+		hSkill = UnitGetSkillThirdCached(hUnit);
 	nValue = SkillsGetItemSkillValue(hUnit, nBonus, hItem, hSkill, dwToHitColumn);
 	if (nValue)
 		return nValue;
@@ -2257,7 +2243,7 @@ int __stdcall SkillsGetItemSkillValueAny(HUNIT hUnit, int nBonus, HUNIT hItem, i
 			nLevel = SkillsCalcNodeLevel(hUnit, ptNode, TRUE) + nBonus;
 			if (pnOut != NULL)
 				*pnOut = nLevel;
-			return D2CommonSkillsGetDifficultyTableEntry(nLevel, sgatDifficultyTable[i].dwKeyA, dwToHitColumn);
+			return SkillsGetDifficultyTableEntry(nLevel, sgatDifficultyTable[i].dwKeyA, dwToHitColumn);
 		}
 	}
 	return 0;
@@ -2270,18 +2256,18 @@ BOOL __stdcall SkillsAddFieldA(DWORD dwUnitX, DWORD dwUnitY, DWORD dwTargetX, DW
 	DWORD dwResult;
 
 	nT = dwTargetX - dwUnitX;
-	if ((nT < 0 ? -nT : nT) >= D2CommonFieldTblsGetWidth())
+	if ((nT < 0 ? -nT : nT) >= FieldTblsGetWidth())
 		return FALSE;
 
 	nT = dwTargetY - dwUnitY;
-	if ((nT < 0 ? -nT : nT) >= D2CommonFieldTblsGetHeight())
+	if ((nT < 0 ? -nT : nT) >= FieldTblsGetHeight())
 		return FALSE;
-	hField = D2CommonFieldTblsAllocPairRaw();
+	hField = (DWORD)FieldTblsAllocPair();
 #line 3041
 	D2ASSERT(hField);
-	D2CommonFieldTblsSetPairRaw(hField, dwUnitX, dwUnitY);
-	dwResult = !D2CommonFieldTblsFindCandidateRaw(hField, dwRoom, dwTargetX, dwTargetY, dwPattern);
-	D2CommonFieldTblsFreePairRaw(hField);
+	FieldTblsSetPair((DWORD *)hField, dwUnitX, dwUnitY);
+	dwResult = !FieldTblsFindCandidate(hField, dwRoom, dwTargetX, dwTargetY, dwPattern);
+	FieldTblsFreePair((DWORD *)hField);
 	return dwResult;
 }
 
@@ -2292,23 +2278,23 @@ BOOL __stdcall SkillsAddFieldB(DWORD dwUnitX, DWORD dwUnitY, DWORD dwTarget, DWO
 	int nDx, nDy, nT;
 	DWORD dwResult;
 
-	dwResult1 = D2CommonUnitGetPathRoom(dwTarget);
-	dwResult2 = D2CommonUnitGetY(dwTarget);
-	dwResult3 = D2CommonUnitGetX(dwTarget);
+	dwResult1 = UnitGetPathRoom((HUNIT)dwTarget);
+	dwResult2 = UnitGetY((HUNIT)dwTarget);
+	dwResult3 = UnitGetX((HUNIT)dwTarget);
 	nT = (int)(dwResult3 - dwUnitX);
 	nDx = nT < 0 ? -nT : nT;
-	if (nDx >= D2CommonFieldTblsGetWidth())
+	if (nDx >= FieldTblsGetWidth())
 		return FALSE;
 	nT = (int)(dwResult2 - dwUnitY);
 	nDy = nT < 0 ? -nT : nT;
-	if (nDy >= D2CommonFieldTblsGetHeight())
+	if (nDy >= FieldTblsGetHeight())
 		return FALSE;
-	hField = (void *)D2CommonFieldTblsAllocPair();
+	hField = (void *)FieldTblsAllocPair();
 #line 3041
 	D2ASSERT(hField);
-	D2CommonFieldTblsSetPair(hField, dwUnitX, dwUnitY);
-	dwResult = D2CommonFieldTblsFindCandidate(hField, dwResult1, dwResult3, dwResult2, dwPattern) == 0;
-	D2CommonFieldTblsFreePair(hField);
+	FieldTblsSetPair((DWORD *)hField, dwUnitX, dwUnitY);
+	dwResult = FieldTblsFindCandidate((DWORD)hField, dwResult1, dwResult3, dwResult2, dwPattern) == 0;
+	FieldTblsFreePair((DWORD *)hField);
 	return dwResult;
 }
 
@@ -2317,7 +2303,7 @@ int __stdcall SkillsCalcManaPoints(DWORD nSkillId, int nLevel)
 	PTSKILLTYPEINFO ptSkill;
 	int n;
 
-	ptSkill = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+	ptSkill = (PTSKILLTYPEINFO)DataTblsGetSkill(nSkillId);
 #line 3076
 	D2ASSERT(ptSkill);
 	n = ptSkill->mana + ptSkill->lvlmana * (nLevel - 1);
@@ -2425,7 +2411,7 @@ int __stdcall SkillsCalcCurveParamOne(int nLevel, DWORD nSkillId)
 {
 	PTSKILLTYPEINFO ptType;
 
-	ptType = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+	ptType = (PTSKILLTYPEINFO)DataTblsGetSkill(nSkillId);
 	if (!(ptType == NULL)) {
 		return SkillsCalcCurveValue(nLevel, ptType->Param1, ptType->Param2); }
 	return 0;
@@ -2435,7 +2421,7 @@ int __stdcall SkillsCalcCurveParamThree(int nLevel, DWORD nSkillId)
 {
 	PTSKILLTYPEINFO ptType;
 
-	ptType = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+	ptType = (PTSKILLTYPEINFO)D2CommonOrdinal10566((DWORD)nSkillId);
 	if (!(ptType == NULL)) {
 		return SkillsCalcCurveValue(nLevel, ptType->Param3, ptType->Param4); }
 	return 0;
@@ -2445,7 +2431,7 @@ int __stdcall SkillsCalcCurveParamFive(int nLevel, DWORD nSkillId)
 {
 	PTSKILLTYPEINFO ptType;
 
-	ptType = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId);
+	ptType = (PTSKILLTYPEINFO)DataTblsGetSkill(nSkillId);
 	if (!(ptType == NULL)) {
 		return SkillsCalcCurveValue(nLevel, ptType->Param5, ptType->Param6); }
 	return 0;
@@ -2462,11 +2448,11 @@ static __inline BOOL SkillsTestSpotOutside(HUNIT hUnit, int nX, int nY)
 {
 	void *hRoom;
 
-	hRoom = (void *)D2CommonUnitGetPathRoom(hUnit);
+	hRoom = (void *)UnitGetPathRoom(hUnit);
 	if (hRoom == NULL)
 		return FALSE;
-	hRoom = D2CommonDungeonFindRoomGame(hRoom, nX, nY);
-	if (hRoom == NULL || D2CommonDungeonRoomIsTown(hRoom))
+	hRoom = DungeonFindRoomGame((PTGAMEROOM)hRoom, nX, nY);
+	if (hRoom == NULL || DungeonRoomIsTown((PTDUNGEONROOM)hRoom))
 		return FALSE;
 	return TRUE;
 }
@@ -2485,41 +2471,41 @@ BOOL __stdcall SkillsGetFieldPastTarget(HUNIT hUnit, HUNIT hTarget, int *pnX, in
 	DWORD dwPattern;
 	void *hRoom;
 
-	if (hTarget != NULL && D2CommonUnitTestPositionClear(hUnit, hTarget, 0))
+	if (hTarget != NULL && UnitTestPositionClear(hUnit, hTarget, 0))
 		return FALSE;
-	nX = (int)D2CommonUnitGetX(hUnit);
-	nY = (int)D2CommonUnitGetY(hUnit);
+	nX = (int)UnitGetX(hUnit);
+	nY = (int)UnitGetY(hUnit);
 	if (hTarget != NULL)
 	{
-		nTargetX = (int)D2CommonUnitGetX(hTarget);
-		nTargetY = (int)D2CommonUnitGetY(hTarget);
+		nTargetX = (int)UnitGetX(hTarget);
+		nTargetY = (int)UnitGetY(hTarget);
 	}
 	else
 	{
-		nTargetX = (int)D2CommonPathGetTargetXRaw((DWORD)hUnit->ptPath);
-		nTargetY = (int)D2CommonPathGetTargetYRaw((DWORD)hUnit->ptPath);
+		nTargetX = (int)PathGetTargetX(hUnit->ptPath);
+		nTargetY = (int)PathGetTargetY(hUnit->ptPath);
 	}
-	nDist = D2CommonUnitUtilGetDistance(hUnit, nTargetX, nTargetY);
+	nDist = UnitUtilGetDistance(hUnit, nTargetX, nTargetY);
 	if (nDist == 0)
 		return FALSE;
 	nSpotX = nTargetX + 2 * (nTargetX - nX) / nDist;
 	nSpotY = nTargetY + 2 * (nTargetY - nY) / nDist;
-	hRoom = (void *)D2CommonUnitGetPathRoom(hUnit);
+	hRoom = (void *)UnitGetPathRoom(hUnit);
 #line 3363
 	D2ASSERT(hRoom);
-	dwPattern = D2CommonPathGetCollisionPatternByUnit(hUnit);
-	if (D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, nSpotX, nSpotY, dwPattern, 7177))
+	dwPattern = PathGetCollisionPatternByUnit(hUnit);
+	if (CollisnTestPatternAny((PTGAMEROOM)hRoom, nSpotX, nSpotY, dwPattern, 7177))
 	{ SKILLCOORD tCoord;
 		tCoord.nX = nTargetX;
 		tCoord.nY = nTargetY;
-		hRoom = D2CommonCollisnFindSpawnPointNear(hRoom, &tCoord, D2CommonUnitGetSizeX(hUnit), 7177, 0);
+		hRoom = CollisnFindSpawnPointNear((PTGAMEROOM)hRoom, (struct COLPOINT *)&tCoord, UnitGetSizeX(hUnit), 7177, 0);
 		if (hRoom == NULL)
 			return FALSE;
 		nSpotX = tCoord.nX;
 		nSpotY = tCoord.nY;
 	}
-	nUnitY = (int)D2CommonUnitGetY(hUnit);
-	nUnitX = (int)D2CommonUnitGetX(hUnit);
+	nUnitY = (int)UnitGetY(hUnit);
+	nUnitX = (int)UnitGetX(hUnit);
 	if (!SkillsAddFieldA(nUnitX, nUnitY, nSpotX, nSpotY, (DWORD)hRoom, 2052))
 		return FALSE;
 	*pnX = nSpotX;
@@ -2541,11 +2527,11 @@ BOOL __stdcall SkillsAddListRange(HUNIT hUnit, int *pnMin, int *pnMax, BOOL fThi
 
 	if (hUnit == NULL)
 		return FALSE;
-	ptList = (PTSTATLIST)D2CommonStatsFindListByState(hUnit, 16);
+	ptList = StatsFindListByState(hUnit, 16);
 	if (ptList == NULL)
 		return FALSE;
-	ptType = (PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(SKILL_ENCHANT);
-	nLevel = (int)D2CommonStatsListGetValueB(ptList, 165);
+	ptType = (PTSKILLTYPEINFO)DataTblsGetSkill(SKILL_ENCHANT);
+	nLevel = (int)StatsListGetValueB(ptList, 165);
 	nBonus = SkillsCalcELevDamage(SKILL_ENCHANT, nLevel);
 	nMin = ptType->EMin + nBonus;
 	nMax = ptType->EMax + nBonus;
@@ -2554,7 +2540,7 @@ BOOL __stdcall SkillsAddListRange(HUNIT hUnit, int *pnMin, int *pnMax, BOOL fThi
 		nMin /= 3;
 		nMax /= 3;
 	}
-	if (hUnit->dwClassId == 1 && D2CommonStatsGetState(hUnit, 71))
+	if (hUnit->dwClassId == 1 && StatsGetState(hUnit, 71))
 	{
 		nPercent = SkillsCalcParamOneByLevel(SKILL_FIRE_MASTERY, SkillsCalcNodeLevel(hUnit, SkillsFindByKey(hUnit, SKILL_FIRE_MASTERY, -1), TRUE));
 		nMin += nPercent * nMin / 100;
@@ -2569,22 +2555,22 @@ DWORD __stdcall SkillsGetRangedAttackCost(HUNIT hUnit)
 {
 	DWORD dwClass;
 
-	dwClass = D2CommonUnitGetItemFlagsWord(hUnit);
+	dwClass = UnitGetItemFlagsWord(hUnit);
 #line 3452
-	D2ASSERTMSG(D2CommonCOMPOSITIsRangedAttack(hUnit), "COMPOSITIsRangedAttack (hUnit)");
+	D2ASSERTMSG(COMPOSITIsRangedAttack(hUnit), "COMPOSITIsRangedAttack (hUnit)");
 	if (dwClass == 1)
 	{
-		if (D2CommonStatsGetTotalValue(hUnit, 157))
+		if (StatsGetTotalValue(hUnit, 157))
 			return 27;
-		if (D2CommonStatsGetTotalValue(hUnit, 158))
+		if (StatsGetTotalValue(hUnit, 158))
 			return 41;
 		return 0;
 	}
 	if (dwClass == 7)
 	{
-		if (D2CommonStatsGetTotalValue(hUnit, 157))
+		if (StatsGetTotalValue(hUnit, 157))
 			return 27;
-		if (D2CommonStatsGetTotalValue(hUnit, 158))
+		if (StatsGetTotalValue(hUnit, 158))
 			return 41;
 		return 31;
 	}
@@ -2593,7 +2579,7 @@ DWORD __stdcall SkillsGetRangedAttackCost(HUNIT hUnit)
 
 BOOL __stdcall SkillsTestIdFlag(DWORD nSkillId)
 {
-	return ((PTSKILLTYPEINFO)D2CommonDataTblsGetSkill(nSkillId))->enhanceable;
+	return ((PTSKILLTYPEINFO)DataTblsGetSkill(nSkillId))->enhanceable;
 }
 
 int __stdcall SkillsGetFormLength(HUNIT hUnit)
@@ -2641,33 +2627,33 @@ void __stdcall SkillsSetWolfForm(HUNIT hUnit, PTSTATLIST ptList, int nLevel)
 	int nValue;
 
 	hSkill = SkillsFindByKey(hUnit, SKILL_WOLF_FORM, -1);
-	D2CommonStatsUnitSetActiveStateBit(hUnit, 139, TRUE);
-	nHp = D2CommonStatsUnitGetValue(hUnit, 6) >> 8;
-	nMaxHp = D2CommonStatsUnitCalcMaxHp(hUnit) >> 8;
-	nStamina = D2CommonStatsUnitGetValue(hUnit, 10) >> 8;
-	nMaxStamina = D2CommonStatsUnitCalcMaxStamina(hUnit) >> 8;
+	StatsUnitSetActiveStateBit(hUnit, 139, TRUE);
+	nHp = StatsUnitGetValue(hUnit, 6) >> 8;
+	nMaxHp = StatsUnitCalcMaxHp(hUnit) >> 8;
+	nStamina = StatsUnitGetValue(hUnit, 10) >> 8;
+	nMaxStamina = StatsUnitCalcMaxStamina(hUnit) >> 8;
 	nParamOne = SkillsGetTypeParamOne(SKILL_WOLF_FORM);
 	nParamTwo = SkillsGetTypeParamTwo(SKILL_WOLF_FORM);
 	nAttackRate = SkillsCalcCurveParamThree(nLevel, SKILL_WOLF_FORM);
 	nValue = SkillsCalcToHitByLevel(SKILL_WOLF_FORM, nLevel);
 	nParamTwo += SkillsGetFormLifePercent(hUnit);
-	D2CommonStatsSetListState(ptList, 139);
-	D2CommonStatsUnitLinkList(hUnit, ptList);
-	D2CommonStatsListSetValueB(ptList, 162, nParamOne);
-	D2CommonStatsListSetValueB(ptList, 68, nAttackRate);
-	D2CommonStatsListSetValueB(ptList, 119, nValue);
-	D2CommonStatsListSetValueB(ptList, 76, nParamTwo);
+	StatsSetListState(ptList, 139);
+	StatsUnitLinkList(hUnit, ptList);
+	StatsListSetValueB(ptList, 162, nParamOne);
+	StatsListSetValueB(ptList, 68, nAttackRate);
+	StatsListSetValueB(ptList, 119, nValue);
+	StatsListSetValueB(ptList, 76, nParamTwo);
 	if (nMaxHp != 0)
 	{
-		nValue = D2CommonStatsUnitCalcMaxHp(hUnit) >> 8;
-		D2CommonStatsUnitSetValue(hUnit, 6, nValue * nHp / nMaxHp << 8);
+		nValue = StatsUnitCalcMaxHp(hUnit) >> 8;
+		StatsUnitSetValue(hUnit, 6, nValue * nHp / nMaxHp << 8);
 		if (hSkill)
 			SkillsSetNodeScratchC(hSkill, nValue);
 	}
 	if (nMaxStamina != 0)
 	{
-		nValue = D2CommonStatsUnitCalcMaxStamina(hUnit) >> 8;
-		D2CommonStatsUnitSetValue(hUnit, 10, nValue * nStamina / nMaxStamina << 8);
+		nValue = StatsUnitCalcMaxStamina(hUnit) >> 8;
+		StatsUnitSetValue(hUnit, 10, nValue * nStamina / nMaxStamina << 8);
 		if (hSkill)
 			SkillsSetNodeScratchD(hSkill, nValue);
 	}
@@ -2687,11 +2673,11 @@ void __stdcall SkillsEndWolfForm(HUNIT hUnit)
 	int nNew;
 	BOOL fSaved;
 
-	ptList = (PTSTATLIST)D2CommonStatsFindListByState(hUnit, 139);
+	ptList = StatsFindListByState(hUnit, 139);
 	hSkill = SkillsFindByKey(hUnit, SKILL_WOLF_FORM, -1);
-	D2CommonStatsUnitSetActiveStateBit(hUnit, 139, FALSE);
-	nHp = D2CommonStatsUnitGetValue(hUnit, 6) >> 8;
-	nStamina = D2CommonStatsUnitGetValue(hUnit, 10) >> 8;
+	StatsUnitSetActiveStateBit(hUnit, 139, FALSE);
+	nHp = StatsUnitGetValue(hUnit, 6) >> 8;
+	nStamina = StatsUnitGetValue(hUnit, 10) >> 8;
 	fSaved = FALSE;
 	if (hSkill)
 	{
@@ -2721,26 +2707,26 @@ void __stdcall SkillsEndWolfForm(HUNIT hUnit)
 	}
 	if (ptList != NULL)
 	{
-		D2CommonStatsUnitUnlinkList(hUnit, ptList);
-		D2CommonStatsListFree(ptList);
+		StatsUnitUnlinkList(hUnit, ptList);
+		StatsListFree(ptList);
 	}
 	if (nMaxHp != 0)
 	{
-		nNew = D2CommonStatsUnitCalcMaxHp(hUnit) >> 8;
+		nNew = StatsUnitCalcMaxHp(hUnit) >> 8;
 		nValue = nNew * nHp / nMaxHp << 8;
 		if (nValue < 256)
 			nValue = 256;
 		if (nValue > nNew << 8)
 			nValue = nNew << 8;
-		D2CommonStatsUnitSetValue(hUnit, 6, nValue);
+		StatsUnitSetValue(hUnit, 6, nValue);
 	}
 	if (nMaxStamina != 0)
 	{
-		nNew = D2CommonStatsUnitCalcMaxStamina(hUnit) >> 8;
+		nNew = StatsUnitCalcMaxStamina(hUnit) >> 8;
 		nValue = nNew * nStamina / nMaxStamina << 8;
 		if (nValue > nNew << 8)
 			nValue = nNew << 8;
-		D2CommonStatsUnitSetValue(hUnit, 10, nValue);
+		StatsUnitSetValue(hUnit, 10, nValue);
 	}
 	if (hSkill)
 		SkillsSetNodeMode(hSkill, 10);
@@ -2756,20 +2742,20 @@ void __stdcall SkillsSetBearForm(HUNIT hUnit, PTSTATLIST ptList, int nLevel)
 	int nBase;
 	int nLife;
 
-	D2CommonStatsUnitSetActiveStateBit(hUnit, 140, TRUE);
-	nHp = D2CommonStatsUnitGetValue(hUnit, 6) >> 8;
-	nMaxHp = D2CommonStatsUnitCalcMaxHp(hUnit) >> 8;
+	StatsUnitSetActiveStateBit(hUnit, 140, TRUE);
+	nHp = StatsUnitGetValue(hUnit, 6) >> 8;
+	nMaxHp = StatsUnitCalcMaxHp(hUnit) >> 8;
 	nDamage = SkillsCalcParamOneByLevel(SKILL_BEAR_FORM, nLevel);
 	nArmor = SkillsCalcParamThreeByLevel(SKILL_BEAR_FORM, nLevel);
 	nBase = SkillsGetTypeParamFive(SKILL_BEAR_FORM);
 	nLife = SkillsGetFormLifePercent(hUnit) + nBase;
-	D2CommonStatsSetListState(ptList, 140);
-	D2CommonStatsUnitLinkList(hUnit, ptList);
-	D2CommonStatsListSetValueB(ptList, 25, nDamage);
-	D2CommonStatsListSetValueB(ptList, 171, nArmor);
-	D2CommonStatsListSetValueB(ptList, 76, nLife);
+	StatsSetListState(ptList, 140);
+	StatsUnitLinkList(hUnit, ptList);
+	StatsListSetValueB(ptList, 25, nDamage);
+	StatsListSetValueB(ptList, 171, nArmor);
+	StatsListSetValueB(ptList, 76, nLife);
 	if (nMaxHp != 0)
-		D2CommonStatsUnitSetValue(hUnit, 6, (D2CommonStatsUnitCalcMaxHp(hUnit) >> 8) * nHp / nMaxHp << 8);
+		StatsUnitSetValue(hUnit, 6, (StatsUnitCalcMaxHp(hUnit) >> 8) * nHp / nMaxHp << 8);
 	hSkill = SkillsFindByKey(hUnit, SKILL_BEAR_FORM, -1);
 	if (hSkill != NULL)
 		SkillsSetNodeMode(hSkill, 18);
@@ -2784,26 +2770,26 @@ void __stdcall SkillsEndBearForm(HUNIT hUnit)
 	int nValue;
 	int nNewMax;
 
-	ptList = (PTSTATLIST)D2CommonStatsFindListByState(hUnit, 140);
-	D2CommonStatsUnitSetActiveStateBit(hUnit, 140, FALSE);
-	nMaxHp = D2CommonStatsUnitCalcMaxHp(hUnit) >> 8;
-	nHp = D2CommonStatsUnitGetValue(hUnit, 6) >> 8;
+	ptList = StatsFindListByState(hUnit, 140);
+	StatsUnitSetActiveStateBit(hUnit, 140, FALSE);
+	nMaxHp = StatsUnitCalcMaxHp(hUnit) >> 8;
+	nHp = StatsUnitGetValue(hUnit, 6) >> 8;
 	if (nHp > nMaxHp)
 		nHp = nMaxHp;
 	if (ptList != NULL)
 	{
-		D2CommonStatsUnitUnlinkList(hUnit, ptList);
-		D2CommonStatsListFree(ptList);
+		StatsUnitUnlinkList(hUnit, ptList);
+		StatsListFree(ptList);
 	}
 	if (nMaxHp != 0)
 	{
-		nNewMax = D2CommonStatsUnitCalcMaxHp(hUnit) >> 8;
+		nNewMax = StatsUnitCalcMaxHp(hUnit) >> 8;
 		nValue = nNewMax * nHp / nMaxHp << 8;
 		if (nValue < 256)
 			nValue = 256;
 		if (nValue > nNewMax << 8)
 			nValue = nNewMax << 8;
-		D2CommonStatsUnitSetValue(hUnit, 6, nValue);
+		StatsUnitSetValue(hUnit, 6, nValue);
 	}
 	hSkill = SkillsFindByKey(hUnit, SKILL_BEAR_FORM, -1);
 	if (hSkill != NULL)
@@ -2815,14 +2801,14 @@ void __stdcall SkillsSetLifeState(HUNIT hUnit, PTSTATLIST ptList, int nPercent)
 	int nHp;
 	int nMaxHp;
 
-	D2CommonStatsUnitSetActiveStateBit(hUnit, 149, TRUE);
-	nHp = D2CommonStatsUnitGetValue(hUnit, 6) >> 8;
-	nMaxHp = D2CommonStatsUnitCalcMaxHp(hUnit) >> 8;
-	D2CommonStatsSetListState(ptList, 149);
-	D2CommonStatsUnitLinkList(hUnit, ptList);
-	D2CommonStatsListSetValueB(ptList, 76, nPercent);
+	StatsUnitSetActiveStateBit(hUnit, 149, TRUE);
+	nHp = StatsUnitGetValue(hUnit, 6) >> 8;
+	nMaxHp = StatsUnitCalcMaxHp(hUnit) >> 8;
+	StatsSetListState(ptList, 149);
+	StatsUnitLinkList(hUnit, ptList);
+	StatsListSetValueB(ptList, 76, nPercent);
 	if (nMaxHp != 0)
-		D2CommonStatsUnitSetValue(hUnit, 6, (D2CommonStatsUnitCalcMaxHp(hUnit) >> 8) * nHp / nMaxHp << 8);
+		StatsUnitSetValue(hUnit, 6, (StatsUnitCalcMaxHp(hUnit) >> 8) * nHp / nMaxHp << 8);
 }
 
 void __stdcall SkillsEndLifeState(HUNIT hUnit)
@@ -2833,24 +2819,24 @@ void __stdcall SkillsEndLifeState(HUNIT hUnit)
 	int nValue;
 	int nNew;
 
-	ptList = (PTSTATLIST)D2CommonStatsFindListByState(hUnit, 149);
-	D2CommonStatsUnitSetActiveStateBit(hUnit, 149, FALSE);
-	nMaxHp = D2CommonStatsUnitCalcMaxHp(hUnit) >> 8;
-	nHp = D2CommonStatsUnitGetValue(hUnit, 6) >> 8;
+	ptList = StatsFindListByState(hUnit, 149);
+	StatsUnitSetActiveStateBit(hUnit, 149, FALSE);
+	nMaxHp = StatsUnitCalcMaxHp(hUnit) >> 8;
+	nHp = StatsUnitGetValue(hUnit, 6) >> 8;
 	if (ptList != NULL)
 	{
-		D2CommonStatsUnitUnlinkList(hUnit, ptList);
-		D2CommonStatsListFree(ptList);
+		StatsUnitUnlinkList(hUnit, ptList);
+		StatsListFree(ptList);
 	}
 	if (nMaxHp != 0)
 	{
-		nNew = D2CommonStatsUnitCalcMaxHp(hUnit) >> 8;
+		nNew = StatsUnitCalcMaxHp(hUnit) >> 8;
 		nValue = nNew * nHp / nMaxHp << 8;
 		if (nValue < 256)
 			nValue = 256;
 		if (nValue > nNew << 8)
 			nValue = nNew << 8;
-		D2CommonStatsUnitSetValue(hUnit, 6, nValue);
+		StatsUnitSetValue(hUnit, 6, nValue);
 	}
 }
 
@@ -2871,7 +2857,6 @@ int __stdcall SkillsGetCountByClass(int eClass)
 	return sganSkillCountByClass[eClass];
 }
 
-int __stdcall ITEMSGetAttackFrames(HUNIT hControlUnit, HUNIT hItem);
 
 int __stdcall SkillsAdjustAttackRateToForm(HUNIT hPlayer)
 {
@@ -2880,7 +2865,7 @@ int __stdcall SkillsAdjustAttackRateToForm(HUNIT hPlayer)
 	int nLength;
 
 #line 3922
-	D2ASSERTMSG(D2CommonStatsUnitTestMatchState(hPlayer), "StatsUnitIsDisguised (hPlayer)");
+	D2ASSERTMSG(StatsUnitTestMatchState(hPlayer), "StatsUnitIsDisguised (hPlayer)");
 	nAttackFrames = 19;
 	if (hPlayer == NULL)
 		return 0;
@@ -2898,12 +2883,12 @@ int __stdcall SkillsCalcStateDamage(HUNIT hUnit)
 	PTSTATLIST ptList;
 	int nPercent;
 
-	if (!D2CommonStatsGetState(hUnit, 42))
+	if (!StatsGetState(hUnit, 42))
 		return 0;
-	ptList = (PTSTATLIST)D2CommonStatsFindListByState(hUnit, 42);
+	ptList = StatsFindListByState(hUnit, 42);
 	if (ptList == NULL)
 		return 0;
-	nPercent = (int)D2CommonStatsListGetValueB(ptList, 25);
+	nPercent = (int)StatsListGetValueB(ptList, 25);
 	return (int)SkillsGetTypeParamOne(112) * nPercent / 8;
 }
 

@@ -199,22 +199,7 @@ static STRTABLEHEADER * __fastcall StrLoadTable(const char *pszPath)
 	pHeader = (STRTABLEHEADER *)
 #line 194
 		ArchiveAllocBufferAndRead(sghD2ArchiveData, pszPath, NULL, D2_THIS_FILE, __LINE__);
-	{
-		DWORD dwIndexEnd = pHeader->dwFileLen;
-		DWORD dwIndexStart = pHeader->dwIndexStart;
-		const BYTE *pbData = (const BYTE *)pHeader;
-		WORD *pusCRC = &usCRC;
-
-#line 998
-		D2ASSERT(dwIndexStart < dwIndexEnd);
-		DWORD i = dwIndexStart;
-		*pusCRC = 65535;
-		do
-		{
-			*pusCRC = (WORD)(sgcwCRCTable[(*pusCRC >> 8) ^ pbData[i]] ^ (*pusCRC << 8));
-			i++;
-		} while (i < dwIndexEnd);
-	}
+	StrComputeCRC(&usCRC, (const BYTE *)pHeader, pHeader->dwIndexStart, pHeader->dwFileLen);
 #line 208
 	D2ASSERT(usCRC == pHeader->usCRC);
 	pNode = (STRTABLENODE *)((WORD *)((BYTE *)pHeader + sizeof(STRTABLEHEADER)) + pHeader->usNumElements);

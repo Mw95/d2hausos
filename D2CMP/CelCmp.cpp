@@ -6,7 +6,6 @@
 #include "CelList.h"
 
 static TSExportTableSync<CELLIST, HCELLIST, HLOCKEDCELLIST, CCritSect, 0> sgtCelLists;
-#line 17
 
 #define NUM_CELFORMATS		2
 
@@ -64,7 +63,6 @@ extern const DWORD sgadwDirectionOrder32[7][32] =
 		1, 24, 12, 25, 6, 26, 13, 27, 3, 28, 14, 29, 7, 30, 15, 31,
 	},
 };
-#line 50
 static const DWORD sgadwNormalDirections[9 * 32] =
 {
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -131,7 +129,6 @@ extern const DWORD sgadwDirectionOrder64[7][64] =
 		3, 56, 28, 57, 14, 58, 29, 59, 7, 60, 30, 61, 15, 62, 31, 63,
 	},
 };
-#line 83
 static const DWORD sgadwGameDirections[8][64] =
 {
 	{

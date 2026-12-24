@@ -62,13 +62,9 @@ void __fastcall ViewInitGouraudTables(void)
 
 #line 202
 	D2ASSERT(!sgpGouraudTblX);
-#line 203
 	D2ASSERT(!sgpGouraudTblY);
-#line 204
 	D2ASSERT(!sgpGouraudTblXVal);
-#line 205
 	D2ASSERT(!gpSubtileGouraudTbl);
-#line 206
 	D2ASSERT(!gpTileGouraudTbl);
 	D2WinPaletteCopyPL2Tables(sgaabDrawLight);
 	ppbTblX = (BYTE **)MemAllocPages(36864);
@@ -97,7 +93,6 @@ void __fastcall ViewInitGouraudTables(void)
 		{
 			nValue = (int)nFrom;
 			nStep = (int)(nTo - nFrom) / 16;
-#line 253
 			for (i = 16; i; i--)
 			{
 				*pbEntry++ = (BYTE)(nValue / 65536);
@@ -126,7 +121,6 @@ void __fastcall ViewInitGouraudTables(void)
 	ppbEntry = ppbSubtile;
 	for (nFrom = 0; nFrom < 2097152; nFrom += 65536)
 	{
-#line 282
 		for (nTo = 0; nTo < 2097152; nTo += 65536)
 		{
 			nValue = (int)nFrom;
@@ -178,11 +172,8 @@ void __fastcall ViewFreeGouraudTables(void)
 		return;
 #line 251
 	D2ASSERT(sgpGouraudTblY);
-#line 252
 	D2ASSERT(sgpGouraudTblXVal);
-#line 253
 	D2ASSERT(gpSubtileGouraudTbl);
-#line 254
 	D2ASSERT(gpTileGouraudTbl);
 	MemFreePages(sgpGouraudTblX);
 	if (sgpGouraudTblY)
@@ -208,9 +199,7 @@ DWORD __fastcall ViewCreate(void)
 
 #line 281
 	D2ASSERT(sgpGouraudTblX);
-#line 282
 	D2ASSERT(sgpGouraudTblY);
-#line 283
 	D2ASSERT(sgpGouraudTblXVal);
 #line 285
 	hView = (CLIENTVIEW *)D2ALLOC2(sizeof(CLIENTVIEW));
@@ -283,9 +272,7 @@ void __fastcall ViewCalcGamePosition(DWORD hView, int nX, int nY, int *plGameX, 
 {
 #line 466
 	D2ASSERT(hView);
-#line 467
 	D2ASSERT(plGameX);
-#line 468
 	D2ASSERT(plGameY);
 	D2CommonEnvComputeTileBoundsPair(((CLIENTVIEW *)hView)->nX + nX, ((CLIENTVIEW *)hView)->nY + nY, plGameX, plGameY);
 }
@@ -546,7 +533,11 @@ void __fastcall ViewDrawSummit(UNIT *ptPlayer)
 	}
 }
 
-#line 735
+void __fastcall ViewToggleDrawSwitch(void)
+{
+	sgfDrawLightMap = !sgfDrawLightMap;
+}
+
 void __fastcall ViewApplyShake(int *pnX, int *pnY)
 {
 	DWORD dwSince, dwNow, dwStart;
@@ -635,13 +626,6 @@ static void __fastcall ViewUpdateShakeSound(int nShake)
 	sgdwScreenShakeSound = 0;
 }
 
-#line 730
-void __fastcall ViewToggleDrawSwitch(void)
-{
-	sgfDrawLightMap = !sgfDrawLightMap;
-}
-
-#line 823
 void __fastcall ViewStartShake(int nShake, DWORD dwRise, DWORD dwLast, DWORD dwEnd)
 {
 	if (!dwLast)

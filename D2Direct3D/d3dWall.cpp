@@ -103,7 +103,7 @@ static inline BOOL D3DWallOnScreen(const D3DTLVERTEX *ptVertex, const RECT *prCl
 
 static void __fastcall D3DWallGetClip(int nBoundary, BOOL fPerspective, RECT *prClip, int *pnXScrollOffset);
 
-BOOL __fastcall D3DWallDrawFlat(D3DTILE *pTile, int nX, int nY, BYTE bLight, BYTE bAlpha, int nBoundary)
+BOOL __fastcall D3DWallDrawFlat(D2TILE *pTile, int nX, int nY, BYTE bLight, BYTE bAlpha, int nBoundary)
 {
 	BOOL fDrawn;
 	RECT tClip;
@@ -181,7 +181,7 @@ static void __fastcall D3DWallGetClip(int nBoundary, BOOL fPerspective, RECT *pr
 	}
 }
 
-BOOL __fastcall D3DWallDrawFlatPerspective(D3DTILE *pTile, int nX, int nY, BYTE bLight, BYTE bAlpha, int nBoundary)
+BOOL __fastcall D3DWallDrawFlatPerspective(D2TILE *pTile, int nX, int nY, BYTE bLight, BYTE bAlpha, int nBoundary)
 {
 	BOOL fDrawn;
 	RECT tClip;
@@ -243,14 +243,14 @@ BOOL __fastcall D3DWallDrawFlatPerspective(D3DTILE *pTile, int nX, int nY, BYTE 
 	return fDrawn;
 }
 
-static inline BOOL D3DWallLoadTile(D3DTILE *pTile)
+static inline BOOL D3DWallLoadTile(D2TILE *pTile)
 {
 	if (D2CMPTileCacheLoadTile(pTile, 1, 0))
 		return TRUE;
 	return FALSE;
 }
 
-BOOL __fastcall D3DDrawWallLight(D3DTILE *pTile, int nX, int nY, BYTE bLight, int nBoundary)
+BOOL __fastcall D3DDrawWallLight(D2TILE *pTile, int nX, int nY, BYTE bLight, int nBoundary)
 {
 	BYTE bAlpha;
 	BOOL fDrawn;
@@ -274,7 +274,7 @@ BOOL __fastcall D3DDrawWallLight(D3DTILE *pTile, int nX, int nY, BYTE bLight, in
 	return fDrawn;
 }
 
-static inline BOOL D3DWallDrawLit(D3DTILE *pTile, int nX, int nY, const DWORD *pdwLight, BYTE bAlpha, int nBoundary)
+static inline BOOL D3DWallDrawLit(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, BYTE bAlpha, int nBoundary)
 {
 	BOOL fDrawn;
 	DWORD dwLeft;
@@ -311,9 +311,9 @@ static inline BOOL D3DWallDrawLit(D3DTILE *pTile, int nX, int nY, const DWORD *p
 	return fDrawn;
 }
 
-static BOOL __fastcall D3DWallDrawLitPerspective(D3DTILE *pTile, int nX, int nY, const DWORD *pdwLight, BYTE bAlpha, int nBoundary);
+static BOOL __fastcall D3DWallDrawLitPerspective(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, BYTE bAlpha, int nBoundary);
 
-BOOL __fastcall D3DDrawWallLit(D3DTILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary, BYTE bAlpha)
+BOOL __fastcall D3DDrawWallLit(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary, BYTE bAlpha)
 {
 	BOOL fDrawn;
 
@@ -335,7 +335,7 @@ extern int PLACEHOLDER_WallCounterPad00; extern int PLACEHOLDER_WallCounterPad01
 extern int PLACEHOLDER_WallCounterPad08; extern int PLACEHOLDER_WallCounterPad09; extern int PLACEHOLDER_WallCounterPad10; extern int PLACEHOLDER_WallCounterPad11; extern int PLACEHOLDER_WallCounterPad12; extern int PLACEHOLDER_WallCounterPad13; extern int PLACEHOLDER_WallCounterPad14; extern int PLACEHOLDER_WallCounterPad15;
 extern int PLACEHOLDER_WallCounterPad16; extern int PLACEHOLDER_WallCounterPad17; extern int PLACEHOLDER_WallCounterPad18; extern int PLACEHOLDER_WallCounterPad19; extern int PLACEHOLDER_WallCounterPad20; extern int PLACEHOLDER_WallCounterPad21; extern int PLACEHOLDER_WallCounterPad22; extern int PLACEHOLDER_WallCounterPad23;
 extern int PLACEHOLDER_WallCounterPad24; extern int PLACEHOLDER_WallCounterPad25; extern int PLACEHOLDER_WallCounterPad26; extern int PLACEHOLDER_WallCounterPad27; extern int PLACEHOLDER_WallCounterPad28; extern int PLACEHOLDER_WallCounterPad29; extern int PLACEHOLDER_WallCounterPad30;
-static BOOL __fastcall D3DWallDrawLitPerspective(D3DTILE *pTile, int nX, int nY, const DWORD *pdwLight, BYTE bAlpha, int nBoundary)
+static BOOL __fastcall D3DWallDrawLitPerspective(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, BYTE bAlpha, int nBoundary)
 {
 	DWORD adwColor[3];
 	DWORD dwLeft;
@@ -345,7 +345,7 @@ static BOOL __fastcall D3DWallDrawLitPerspective(D3DTILE *pTile, int nX, int nY,
 	int nOffsetX;
 	RECT tClip;
 	int nShift;
-	D3DTILECOMP *ptComp;
+	D2TILECOMP *ptComp;
 	int nPartY;
 	const D3DWALLCORNER *ptLeft;
 	const D3DWALLCORNER *ptRight;
@@ -441,7 +441,7 @@ static BOOL __fastcall D3DWallDrawLitPerspective(D3DTILE *pTile, int nX, int nY,
 	return fDrawn;
 }
 
-BOOL __fastcall D3DDrawWallOpaque(D3DTILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary)
+BOOL __fastcall D3DDrawWallOpaque(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary)
 {
 	BOOL fDrawn;
 

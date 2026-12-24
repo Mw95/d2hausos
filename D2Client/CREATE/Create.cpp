@@ -6,13 +6,6 @@ static HWND sghCreateList;
 
 BOOL __stdcall CreateDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
-#line 105
-DWORD __stdcall CreateReturnZero(DWORD dwArg)
-{
-	return 0;
-}
-
-#line 9
 DWORD __fastcall CreateInit(void)
 {
 	return StormSMsgPushRegisterState(D2gfxWindowGetHandle());
@@ -53,4 +46,9 @@ BOOL __stdcall CreateDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 		return TRUE;
 	}
 	return FALSE;
+}
+
+DWORD __stdcall CreateReturnZero(DWORD dwArg)
+{
+	return 0;
 }

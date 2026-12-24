@@ -216,7 +216,7 @@ static void __fastcall CmdUpdatePointer(int nX, int nY);
 static void __fastcall CmdScrollRows(int nRows);
 static int __fastcall CmdFindButtonAt(int nX, int nY);
 
-static __inline BOOL CmdHeldOther(int nPart)
+BOOL CmdHeldOther(int nPart)
 {
 	int i;
 
@@ -347,7 +347,7 @@ static void __fastcall CmdLayoutButtons(void)
 	CmdScrollRows(0);
 }
 
-static __inline int CmdTopLimit(void)
+int CmdTopLimit(void)
 {
 	int nLimit;
 	int i;

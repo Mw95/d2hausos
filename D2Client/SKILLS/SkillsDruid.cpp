@@ -153,12 +153,11 @@ static BOOL __fastcall SkillsDruidOnArcticBlastStart(UNIT *ptUnit, int nLevel)
 	return SkillsSorInfernoStartUnused(ptUnit, 230, nLevel);
 }
 
-#line 228
-void __fastcall SkillsDruidOnVolcanoItemUse(UNIT *ptUnit, int nLevel)
+static BOOL __fastcall SkillsDruidOnHungerStart(UNIT *ptUnit, int nLevel)
 {
+	return TRUE;
 }
 
-#line 150
 static void __fastcall SkillsDruidOnHungerUse(UNIT *ptUnit, int nLevel)
 {
 	ptUnit->dwFlags0 |= 64;
@@ -236,7 +235,10 @@ static void __fastcall SkillsDruidOnShockWaveUse(UNIT *ptUnit, int nLevel)
 	}
 }
 
-#line 232
+void __fastcall SkillsDruidOnVolcanoItemUse(UNIT *ptUnit, int nLevel)
+{
+}
+
 void __fastcall SkillsDruidOnTornadoUse(UNIT *ptUnit, int nLevel)
 {
 	SkillsDruidSpawnMissileFan(ptUnit, 478, 1, nLevel, FALSE, 512, FALSE);
@@ -263,13 +265,6 @@ void __fastcall SkillsDruidOnVolcanoHit(UNIT *ptUnit, UNIT *ptTarget, int nLevel
 
 static void __fastcall SkillsDruidSpawnHurricaneMissile(UNIT *ptUnit, int nLevel);
 
-#line 145
-static BOOL __fastcall SkillsDruidOnHungerStart(UNIT *ptUnit, int nLevel)
-{
-	return TRUE;
-}
-
-#line 258
 void __fastcall SkillsDruidUpdateHurricane(UNIT *ptUnit)
 {
 	DWORD hSkill;

@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\QuestRecord\\QuestRecord.cpp"
 #include "../D2Common.h"
-#include "D2Common.imports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "FogImports.h"
 
@@ -26,49 +27,49 @@ void __stdcall QuestRecordClearMidBits(PTQUESTBITARRAY ptArray, DWORD nWord)
 
 PTQUESTBITARRAY __stdcall QuestRecordNew(void *pPool)
 {
-	PTQUESTBITARRAY ptArray;
+	PTQUESTBITARRAY hQuestRecord;
 	BYTE *pBits;
 
 #line 74
-	ptArray = (PTQUESTBITARRAY)D2ALLOCPOOL(pPool, sizeof(QUESTBITARRAY));
+	hQuestRecord = (PTQUESTBITARRAY)D2ALLOCPOOL(pPool, sizeof(QUESTBITARRAY));
 #line 75
 	pBits = (BYTE *)D2ALLOCPOOL(pPool, 96);
 	memset(pBits, 0, 96);
-	FogBitManipInitBuffer(ptArray, pBits, 96);
-	return ptArray;
+	FogBitManipInitBuffer(hQuestRecord, pBits, 96);
+	return hQuestRecord;
 }
 
-void __stdcall QuestRecordFree(void *pPool, PTQUESTBITARRAY ptArray)
+void __stdcall QuestRecordFree(void *pPool, PTQUESTBITARRAY hQuestRecord)
 {
-	if (ptArray == NULL)
+	if (hQuestRecord == NULL)
 		return;
 #line 90
-	D2FREEPOOL(pPool, ptArray->pBits);
+	D2FREEPOOL(pPool, hQuestRecord->pBits);
 #line 91
-	D2FREEPOOL(pPool, ptArray);
+	D2FREEPOOL(pPool, hQuestRecord);
 }
 
-void __stdcall QuestRecordCopyAndSweep(PTQUESTBITARRAY ptArray, void *pSrc, WORD wBufSize, DWORD fSweep)
+void __stdcall QuestRecordCopyAndSweep(PTQUESTBITARRAY hQuestRecord, void *pSrc, WORD wBufSize, DWORD fSweep)
 {
 	int i;
 
 #line 104
 	D2ASSERT(wBufSize == NUM_QUEST_WORDS*sizeof(WORD));
-	memcpy(ptArray->pBits, pSrc, NUM_QUEST_WORDS * sizeof(WORD));
+	memcpy(hQuestRecord->pBits, pSrc, NUM_QUEST_WORDS * sizeof(WORD));
 	if (!fSweep)
 		return;
-	for (i = 14; i < 670; i += 16)
+	for (i = 0; i < 41; i++)
 	{
-		FogBitManipClearBit(ptArray->pBits, i - 1);
-		FogBitManipClearBit(ptArray->pBits, i);
-		if (FogBitManipTestBit(ptArray->pBits, i - 13) != 0)
-			FogBitManipSetBit(ptArray->pBits, i + 1);
+		FogBitManipClearBit(hQuestRecord->pBits, i * 16 + 13);
+		FogBitManipClearBit(hQuestRecord->pBits, i * 16 + 14);
+		if (FogBitManipTestBit(hQuestRecord->pBits, i * 16 + 1))
+			FogBitManipSetBit(hQuestRecord->pBits, i * 16 + 15);
 	}
 }
 
-void __stdcall QuestRecordCopyOut(PTQUESTBITARRAY ptArray, void *pDst, WORD wBufSize, DWORD dwUnused)
+void __stdcall QuestRecordCopyOut(PTQUESTBITARRAY hQuestRecord, void *pDst, WORD wBufSize, DWORD dwUnused)
 {
 #line 126
 	D2ASSERT(wBufSize == NUM_QUEST_WORDS*sizeof(WORD));
-	memcpy(pDst, ptArray->pBits, NUM_QUEST_WORDS * sizeof(WORD));
+	memcpy(pDst, hQuestRecord->pBits, NUM_QUEST_WORDS * sizeof(WORD));
 }

@@ -273,7 +273,7 @@ void __fastcall AsyncDataSetPriority(ASYNCDATA *ptAsyncData, int nPriority)
 	}
 }
 
-static __inline void AsyncDataClearFlags(ASYNCDATA *ptAsyncData, DWORD dwFlags)
+void AsyncDataClearFlags(ASYNCDATA *ptAsyncData, DWORD dwFlags)
 {
 	ptAsyncData->dwFlags &= ~dwFlags;
 }

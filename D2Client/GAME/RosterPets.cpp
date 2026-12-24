@@ -13,7 +13,7 @@ ROSTERPETARGS * __fastcall RosterPetsFindInfo(DWORD dwId);
 BOOL RosterPetsTestHostile(UNIT *ptUnit, UNIT *ptOther);
 DWORD __fastcall RosterPetsCalcKindCount(UNIT *ptUnit, DWORD dwKind);
 DWORD __fastcall RosterPetsFindFirstOfKind(UNIT *ptUnit, DWORD dwKind, BOOL fAny);
-static ROSTERPET *RosterPetsFindPet(DWORD dwUnitId);
+ROSTERPET *RosterPetsFindPet(DWORD dwUnitId);
 BOOL __fastcall RosterPetsTestHasPet(UNIT *ptUnit);
 void __fastcall RosterPetsUpdateAllFlags(void);
 void __fastcall RosterPetsSetLifeAndWord(DWORD dwId, DWORD dwLife, WORD wLevelId);
@@ -190,7 +190,7 @@ ROSTERPETARGS * __fastcall RosterPetsFindInfo(DWORD dwId)
 	return ptPet ? &ptPet->tInfo : NULL;
 }
 
-static ROSTERPET *RosterPetsFindPet(DWORD dwUnitId)
+ROSTERPET *RosterPetsFindPet(DWORD dwUnitId)
 {
 	ROSTERPET *ptPet;
 
@@ -341,6 +341,32 @@ DWORD __fastcall RosterPetsGetLife(DWORD dwId)
 	return 0;
 }
 
+void __fastcall RosterPetsGetUnsetDwords(DWORD dwId, DWORD *pdwArg2, DWORD *pdwArg3)
+{
+	ROSTERPET *ptPet;
+
+	for (ptPet = sgptRosterPets; ptPet; ptPet = ptPet->ptNext)
+		if (ptPet->dwUnitId == dwId)
+			break;
+	if (ptPet)
+	{
+		*pdwArg2 = ptPet->field_14;
+		*pdwArg3 = ptPet->field_18;
+		return;
+	}
+	*pdwArg2 = 0;
+	*pdwArg3 = 0;
+}
+
+DWORD __fastcall RosterPetsGetWord(DWORD dwId)
+{
+	ROSTERPET *ptPet;
+
+	for (ptPet = sgptRosterPets; ptPet; ptPet = ptPet->ptNext)
+		if (ptPet->dwUnitId == dwId)
+			break;
+	return ptPet ? ptPet->dwLevelId : 0;
+}
 DWORD __fastcall RosterPetsGetClass(DWORD dwId)
 {
 	ROSTERPET *ptPet;

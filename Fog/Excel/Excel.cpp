@@ -97,7 +97,6 @@ EXCELFILE *__stdcall ExcelOpen(char *pData, int nSize)
 	end = pData + nSize;
 #line 71
 	file = (EXCELFILE *)D2ALLOCPOOL(NULL, sizeof(EXCELFILE));
-#line 73
 	file->pData = pData;
 	file->pFirstRow = NULL;
 	file->nRowCount = 0;
@@ -115,7 +114,6 @@ EXCELFILE *__stdcall ExcelOpen(char *pData, int nSize)
 			data[-1] = 0;
 #line 86
 			D2ASSERT(*data == SYM_EOL);
-#line 88
 			data++;
 			file->nCellCount++;
 			break;
@@ -128,7 +126,6 @@ EXCELFILE *__stdcall ExcelOpen(char *pData, int nSize)
 	}
 #line 97
 	D2ASSERT(file->nCellCount <= EXCELMAXCELLS);
-#line 99
 	file->pFirstRow = data;
 	while (data < end)
 	{
@@ -143,7 +140,6 @@ EXCELFILE *__stdcall ExcelOpen(char *pData, int nSize)
 				data[-1] = 0;
 #line 111
 				D2ASSERT(*data == SYM_EOL);
-#line 113
 				data++;
 				file->nRowCount++;
 				break;
@@ -166,7 +162,6 @@ void __stdcall ExcelClose(EXCELFILE *file)
 	D2FREE2(file->pData);
 #line 149
 	D2FREEPOOL(NULL, file);
-#line 151
 }
 
 DWORD __stdcall ExcelGetRowCount(EXCELFILE *file)
@@ -199,7 +194,6 @@ static int __stdcall ExcelMapColumns(WORD *pwColumns, EXCELFILE *file, EXCELFIEL
 				ptData++;
 #line 190
 				D2ASSERT(ptData->nType == EXCEL_TYPE_BYTE_OR);
-#line 192
 			}
 		}
 	}
@@ -208,7 +202,6 @@ static int __stdcall ExcelMapColumns(WORD *pwColumns, EXCELFILE *file, EXCELFIEL
 	{
 #line 198
 		D2ASSERT(nameCount < EXCELMAXCELLS);
-#line 200
 		ptName = &atNames[nameCount++];
 		pszName = ptData->pszName;
 		dwHash = StormSStrHash(pszName, 0, 0);
@@ -271,7 +264,6 @@ void __stdcall ExcelReadRecords(EXCELFILE *file, EXCELFIELD *ptFields, BYTE *pMe
 	D2ASSERT(nMemHgt > 0);
 #line 273
 	D2ASSERT(nMemSpan > 0);
-#line 275
 	nColumns = ExcelMapColumns(awColumns, file, ptFields);
 	fKeys = FALSE;
 	for (col = 0; col < (int)file->nCellCount; col++)
@@ -531,7 +523,6 @@ void __stdcall ExcelReadRecords(EXCELFILE *file, EXCELFIELD *ptFields, BYTE *pMe
 		}
 #line 529
 		D2ASSERT(*data == SYM_EOL);
-#line 531
 		data++;
 		pMem += nMemSpan;
 	}

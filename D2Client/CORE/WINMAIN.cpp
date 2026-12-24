@@ -90,17 +90,13 @@ typedef const char *T_sgpszDefaultGameDescription;
 #define sgpszDefaultGameDescription (*(T_sgpszDefaultGameDescription *)((BYTE *)&sgtAppNameBlock + 0))
 typedef BOOL T_sgfExitOnReturn;
 #define sgfExitOnReturn (*(T_sgfExitOnReturn *)((BYTE *)&sgtAppNameBlock + 4))
-#define sgszModuleFile sgszModuleFile_k1y
-#define sganAppModeStack sganAppModeStack_yz2
-#define sgnResult sgnResult_q8
-#define sgnLastAppmode sgnLastAppmode_k43
-char sgszModuleFile[260];
-int sganAppModeStack[APPMODE_STACK_SIZE];
-INIT_PARAMS *sgptParams;
-HINSTANCE sghInst;
-int sgnResult;
-HACCEL sghAccel;
-BOOL sgfUsageShown;
+char sgszExePath[260];
+int sganModeStack[APPMODE_STACK_SIZE];
+INIT_PARAMS *sgptInitParams;
+HINSTANCE sghDllInst;
+int sgnStatus;
+HACCEL sghAccelTable;
+BOOL sgfUsageTold;
 int sgnLastAppmode;
 
 void __fastcall ClientSetLeaveAfterVideo(void)
@@ -111,7 +107,7 @@ void __fastcall ClientSetLeaveAfterVideo(void)
 void __fastcall ClientResetVideoState(void)
 {
 	sgbLeaveAfterVideo = 0;
-	sgbFastCpu = FogCpuIsSlow() == 0;
+	sgbFastCpu = CpuIsSlow() == 0;
 	sgbPlaySecondVideo = 0;
 	sgbVideoBusy = 0;
 }
@@ -130,7 +126,7 @@ void __fastcall ClientAppModePush(int nMode)
 {
 #line 166
 	D2ASSERT(sgnLastAppmode < APPMODE_STACK_SIZE);
-	sganAppModeStack[sgnLastAppmode] = nMode;
+	sganModeStack[sgnLastAppmode] = nMode;
 	sgnLastAppmode++;
 }
 
@@ -141,9 +137,9 @@ int __fastcall ClientAppModePop(void)
 
 #line 176
 	D2ASSERT(sgnLastAppmode);
-	nMode = sganAppModeStack[0];
+	nMode = sganModeStack[0];
 	for (i = 1; i < APPMODE_STACK_SIZE - 1; i++)
-		sganAppModeStack[i - 1] = sganAppModeStack[i];
+		sganModeStack[i - 1] = sganModeStack[i];
 	sgnLastAppmode--;
 	return nMode;
 }
@@ -153,9 +149,9 @@ static void ClientUsage(void)
 	char szUser[16];
 	DWORD dwSize;
 
-	if (!sgfUsageShown)
+	if (!sgfUsageTold)
 	{
-		sgfUsageShown = TRUE;
+		sgfUsageTold = TRUE;
 		dwSize = 15;
 		GetUserNameA(szUser, &dwSize);
 		if (StormSStrCmp(szUser, "rseis", 2147483647))
@@ -223,26 +219,26 @@ void __cdecl ClientDeactivate(void)
 	hWnd = D2gfxWindowGetHandle();
 	if (hWnd)
 		SendMessageA(hWnd, WM_ACTIVATEAPP, 0, 0);
-	D2gfxWindowShowAppBars();
+	WindowShowAppBars();
 }
 
 INIT_PARAMS * __fastcall ClientGetParams(void)
 {
-	return sgptParams;
+	return sgptInitParams;
 }
 
 DWORD __fastcall ClientGetComInt(void)
 {
-	return sgptParams->dwComInt;
+	return sgptInitParams->dwComInt;
 }
 
 const char * __fastcall ClientGetGameName(void)
 {
 	const char *psz;
 
-	if (sgptParams)
+	if (sgptInitParams)
 	{
-		psz = sgptParams->szGameName;
+		psz = sgptInitParams->szGameName;
 		if (strlen(psz) >= 1)
 			return psz;
 	}
@@ -253,22 +249,28 @@ const char * __fastcall ClientGetGamePassword(void)
 {
 	const char *psz;
 
-	if (sgptParams)
+	if (sgptInitParams)
 	{
-		psz = (const char *)&sgptParams->bGamePassword;
+		psz = (const char *)&sgptInitParams->bGamePassword;
 		if (strlen(psz) >= 1)
 			return psz;
 	}
 	return NULL;
 }
 
+const char * __cdecl ClientGetGameDescription(void)
+{
+	if (sgptInitParams)
+		return (const char *)&sgptInitParams->field_21b[23];
+	return sgpszDefaultGameDescription;
+}
 const char * __fastcall ClientGetServerIp(void)
 {
 	const char *psz;
 
-	if (sgptParams)
+	if (sgptInitParams)
 	{
-		psz = sgptParams->szServerIp;
+		psz = sgptInitParams->szServerIp;
 		if (strlen(psz) >= 1)
 			return psz;
 	}
@@ -277,19 +279,27 @@ const char * __fastcall ClientGetServerIp(void)
 
 int __fastcall ClientTestHardcore(void)
 {
-	return (BYTE)sgptParams->wCharFlags & 4;
+	return (BYTE)sgptInitParams->wCharFlags & 4;
 }
 
 void __fastcall ClientSetCharacterDied(void)
 {
-	sgptParams->wCharFlags |= 8;
+	sgptInitParams->wCharFlags |= 8;
 }
 
+void __cdecl ClientExit(void)
+{
+	gnAppMode = APPMODE_EXIT;
+}
 void __fastcall ClientSetExitOnReturn(BOOL fValue)
 {
 	sgfExitOnReturn = fValue;
 }
 
+BOOL __fastcall ClientGetExitOnReturn(void)
+{
+	return sgfExitOnReturn;
+}
 static BOOL __stdcall ClientCmdLineError(DWORD dwArg);
 static void __stdcall ClientCmdLineUnknown(DWORD dwArg);
 
@@ -325,18 +335,18 @@ int __stdcall ClientMain(HINSTANCE hInstance, INIT_PARAMS *ptParams)
 {
 	int nResult;
 
-	sgptParams = ptParams;
-	FogMemPoolSystemCompact(0);
+	sgptInitParams = ptParams;
+	MemPoolSystemCompact(0);
 	FogMemPoolSystemDisable(0, 1);
-	sghInst = hInstance;
-	GetModuleFileNameA(hInstance, sgszModuleFile, 260);
+	sghDllInst = hInstance;
+	GetModuleFileNameA(hInstance, sgszExePath, 260);
 	if (!ClientReadCmdLine(ptParams))
 		return 0;
 	if (!LngInit())
 		return 0;
 	D2WinCreateParent();
 	D2WinSetWindowProc(ClientWndProc);
-	sghAccel = LoadAcceleratorsA(sghInst, MAKEINTRESOURCEA(101));
+	sghAccelTable = LoadAcceleratorsA(sghDllInst, MAKEINTRESOURCEA(101));
 	if (!D2LangStrNewTableRaw((DWORD)D2WinArchiveGetArchive(), 0, FogIsExpansion()))
 		return 0;
 	{
@@ -357,7 +367,7 @@ int __stdcall ClientMain(HINSTANCE hInstance, INIT_PARAMS *ptParams)
 	}
 	D2WinCloseParent();
 	D2CommonDataTblsFreeAll();
-	D2LangStrDeleteTable();
+	StrDeleteTable();
 	LngFree();
 	D2CommonProfDump();
 	MsgShutdownLocalServer();
@@ -383,7 +393,7 @@ int __stdcall ClientMain(HINSTANCE hInstance, INIT_PARAMS *ptParams)
 			break;
 		}
 	}
-	sgnResult = nResult;
+	sgnStatus = nResult;
 	return nResult;
 }
 

@@ -65,7 +65,7 @@ BOOL __fastcall LevelUpTestSkillsButton(int nScroll, int nX, int nY)
 	return nX > gnScreenWidth - 73 && nX < gnScreenWidth - 40 && nY > gnScreenHeight - 138 && nY < gnScreenHeight - 102;
 }
 
-static __inline BOOL LevelUpTestStatsButtonBar(void)
+BOOL LevelUpTestStatsButtonBar(void)
 {
 	int nX;
 	int nY;
@@ -252,12 +252,10 @@ void __stdcall LevelUpOnSkillsLButtonUp(_PARAMS *ptMsg)
 void __fastcall LevelUpDrawStatsButtonOff(void)
 {
 	D2CELCONTEXT tCelContext;
-	int i;
 
 	if (D2GfxGetResolution() != 2)
 		return;
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.dwDirection = 0;
 	tCelContext.hCelFile = sghLevelButton;
 	tCelContext.dwFrame = 2;
@@ -270,7 +268,6 @@ void __fastcall LevelUpDrawStatsButton(void)
 	int nScroll;
 	int nX;
 	int nWidth, nTextWidth;
-	int i;
 
 	nScroll = ScrollGetSplit();
 	if (D2GfxGetResolution() != 2)
@@ -282,20 +279,18 @@ void __fastcall LevelUpDrawStatsButton(void)
 		}
 	}
 	nX = nScroll == 2 ? gnScreenWidth / 2 + 40 : 40;
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.dwDirection = 0;
 	tCelContext.hCelFile = sghLevelSocket;
 	tCelContext.dwFrame = 0;
-	nWidth = (int)D2CMPCelGetWidth(D2CMPCelContextGetCel(&tCelContext));
+	nWidth = (int)D2CMPCelGetWidth(CelContextGetCel(&tCelContext));
 	nTextWidth = D2WinFontGetTextWidth(D2LangStrGetStringByIndex(3986));
 	if (D2GfxGetResolution() != 2)
 	{
 		D2WinFontDrawText(D2LangStrGetStringByIndex(3986), nWidth / 2 - nTextWidth / 2 + nX + 1, gnScreenHeight - 142, 0, 0);
 		D2gfxScaleDrawCel(&tCelContext, nX, gnScreenHeight - 105, -1, 5, 0);
 	}
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.dwDirection = 0;
 	tCelContext.hCelFile = sghLevelButton;
 	if (D2GfxGetResolution() != 2)
@@ -309,7 +304,7 @@ void __fastcall LevelUpDrawStatsButton(void)
 		tCelContext.dwFrame = 1;
 	else
 		tCelContext.dwFrame = 0;
-	nWidth = (int)D2CMPCelGetWidth(D2CMPCelContextGetCel(&tCelContext));
+	nWidth = (int)D2CMPCelGetWidth(CelContextGetCel(&tCelContext));
 	nTextWidth = D2WinFontGetTextWidth(D2LangStrGetStringByIndex(3986));
 	if (D2GfxGetResolution() != 2)
 		D2gfxScaleDrawCel(&tCelContext, nX + 3, gnScreenHeight - 109, -1, 5, 0);
@@ -320,12 +315,10 @@ void __fastcall LevelUpDrawStatsButton(void)
 void __fastcall LevelUpDrawSkillsButtonOff(void)
 {
 	D2CELCONTEXT tCelContext;
-	int i;
 
 	if (D2GfxGetResolution() != 2)
 		return;
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.dwDirection = 0;
 	tCelContext.hCelFile = sghLevelButton;
 	tCelContext.dwFrame = 2;
@@ -338,7 +331,6 @@ void __fastcall LevelUpDrawSkillsButton(void)
 	int nScroll;
 	int nX;
 	int nWidth, nTextWidth;
-	int i;
 
 	nScroll = ScrollGetSplit();
 	if (D2GfxGetResolution() != 2)
@@ -350,20 +342,18 @@ void __fastcall LevelUpDrawSkillsButton(void)
 		}
 	}
 	nX = nScroll == 1 ? gnScreenWidth - gnScreenWidth / 2 - 73 : gnScreenWidth - 73;
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.dwDirection = 0;
 	tCelContext.hCelFile = sghLevelSocket;
 	tCelContext.dwFrame = 0;
-	nWidth = (int)D2CMPCelGetWidth(D2CMPCelContextGetCel(&tCelContext));
+	nWidth = (int)D2CMPCelGetWidth(CelContextGetCel(&tCelContext));
 	nTextWidth = D2WinFontGetTextWidth(D2LangStrGetStringByIndex(3987));
 	if (D2GfxGetResolution() != 2)
 	{
 		D2WinFontDrawText(D2LangStrGetStringByIndex(3987), nWidth / 2 - nTextWidth / 2 + nX + 1, gnScreenHeight - 142, 0, 0);
 		D2gfxScaleDrawCel(&tCelContext, nX, gnScreenHeight - 105, -1, 5, 0);
 	}
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.dwDirection = 0;
 	tCelContext.hCelFile = sghLevelButton;
 	if (D2GfxGetResolution() != 2)
@@ -377,7 +367,7 @@ void __fastcall LevelUpDrawSkillsButton(void)
 		tCelContext.dwFrame = 1;
 	else
 		tCelContext.dwFrame = 0;
-	nWidth = (int)D2CMPCelGetWidth(D2CMPCelContextGetCel(&tCelContext));
+	nWidth = (int)D2CMPCelGetWidth(CelContextGetCel(&tCelContext));
 	nTextWidth = D2WinFontGetTextWidth(D2LangStrGetStringByIndex(3987));
 	if (D2GfxGetResolution() != 2)
 		D2gfxScaleDrawCel(&tCelContext, nX + 3, gnScreenHeight - 109, -1, 5, 0);

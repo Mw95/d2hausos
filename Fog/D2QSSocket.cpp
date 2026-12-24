@@ -158,7 +158,6 @@ static void D2QSSocketCloseConnection(D2QSSOCKET *pSocket)
 	{
 #line 254
 		FOG_ENTER_CRITICAL_SECTION(&pSocket->ptConnection->tLock);
-#line 214
 		SafesockCloseSocket(pSocket->ptConnection->hSocket);
 		pSocket->ptConnection->hSocket = 0;
 		pSocket->ptConnection->fConnected = FALSE;
@@ -246,7 +245,6 @@ void __stdcall D2QSSocketStop(D2QSSOCKET *pSocket)
 		pSocket->fStop = TRUE;
 #line 236
 		FOG_ENTER_CRITICAL_SECTION(&pSocket->ptConnection->tLock);
-#line 300
 		pSocket->ptConnection->fClosing = TRUE;
 		LeaveCriticalSection(&pSocket->ptConnection->tLock);
 	}
