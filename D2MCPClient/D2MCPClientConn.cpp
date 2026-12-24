@@ -52,31 +52,31 @@ static DWORD D2MCPConnectThread(void)
 {
 	D2QSSOCKET *ptSocket;
 	const char *pszAddress;
-	DWORD dwConnection;
+	SAFESOCK *ptConnection;
 	DWORD dwStep;
 	DWORD dwError;
 	BYTE bSelector;
 
-	pszAddress = FogSafesockAddressToString(gtMCP.tConnect.dwAddress);
+	pszAddress = SafesockAddressToString(gtMCP.tConnect.dwAddress);
 	gtMCP.dwStatus = 0;
-	ptSocket = (D2QSSOCKET *)FogD2QSSocketCreate(pszAddress, gtMCP.tConnect.dwPort, D2MCP_SOCKET_NAME);
+	ptSocket = D2QSSocketCreate(pszAddress, gtMCP.tConnect.dwPort, D2MCP_SOCKET_NAME);
 	gtMCP.ptSocket = ptSocket;
-	FogD2QSSocketSetDispatcher(ptSocket, D2MCPDispatchSocket, 0);
-	FogD2QSSocketStart(ptSocket);
+	D2QSSocketSetDispatcher(ptSocket, D2MCPDispatchSocket, 0);
+	D2QSSocketStart(ptSocket);
 	dwStep = 0;
-	dwConnection = (DWORD)FogD2QSSocketGetConnection(ptSocket);
-	if (dwConnection)
+	ptConnection = D2QSSocketGetConnection(ptSocket);
+	if (ptConnection)
 	{
-		FogSafesockGetError(dwConnection, &dwStep, &dwError);
+		SafesockGetError(ptConnection, &dwStep, &dwError);
 		if (!dwStep)
 		{
 			if (ptSocket != gtMCP.ptSocket)
 			{
-				FogD2QSSocketStop(ptSocket);
+				D2QSSocketStop(ptSocket);
 				return 0;
 			}
 			bSelector = 1;
-			FogD2QSSocketSendRaw(ptSocket, &bSelector, 1);
+			D2QSSocketSendRaw(ptSocket, &bSelector, 1);
 			if (!gtMCP.hReplyEvent)
 				gtMCP.hReplyEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
 			return D2MCPWaitForReply();
@@ -90,7 +90,7 @@ void __cdecl D2MCPClose(void)
 {
 	if (gtMCP.ptSocket)
 	{
-		FogD2QSSocketDestroy(gtMCP.ptSocket);
+		D2QSSocketDestroy(gtMCP.ptSocket);
 		gtMCP.ptSocket = NULL;
 	}
 	if (gtMCP.hThread)
@@ -110,13 +110,13 @@ BOOL __cdecl D2MCPIsConnected(void)
 {
 	SOCKADDR tAddress;
 	int nLength;
-	DWORD dwConnection;
+	SAFESOCK *ptConnection;
 
-	dwConnection = (DWORD)FogD2QSSocketGetConnection(gtMCP.ptSocket);
-	if (!dwConnection)
+	ptConnection = D2QSSocketGetConnection(gtMCP.ptSocket);
+	if (!ptConnection)
 		return FALSE;
 	nLength = sizeof(tAddress);
-	return FogSafesockGetPeerName(dwConnection, &tAddress, &nLength);
+	return SafesockGetPeerName(ptConnection, &tAddress, &nLength);
 }
 
 BOOL __cdecl D2MCPPoll(void)
@@ -126,7 +126,7 @@ BOOL __cdecl D2MCPPoll(void)
 
 	if (!gtMCP.ptSocket)
 		return FALSE;
-	wLength = (WORD)FogD2QSSocketReceive(gtMCP.ptSocket, abMsg, sizeof(abMsg));
+	wLength = (WORD)D2QSSocketReceive(gtMCP.ptSocket, abMsg, sizeof(abMsg));
 	if (wLength)
 		D2MCPDispatchPoll(abMsg, wLength);
 	return TRUE;

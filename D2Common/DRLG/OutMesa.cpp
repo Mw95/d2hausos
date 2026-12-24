@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\DRLG\\OutMesa.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "Drlg.h"
 
@@ -29,18 +30,18 @@ void __fastcall OutJungGenerateMesa(DRLGLEVEL *ptLevel)
 	int i;
 	struct OUTDOORINFO *pOut;
 
-	if (ptLevel->nLevelId == 108)
+	if (ptLevel->eLevelId == 108)
 		OutdoorsMarkOutline(ptLevel);
 	else
 	{
 		OutdoorsMarkOutline(ptLevel);
 		OutdoorsMarkInterior(ptLevel);
 	}
-	if ((int)ptLevel->nLevelId < 104)
+	if ((int)ptLevel->eLevelId < 104)
 		return;
-	if ((int)ptLevel->nLevelId > 106)
+	if ((int)ptLevel->eLevelId > 106)
 	{
-		if (ptLevel->nLevelId == 108)
+		if (ptLevel->eLevelId == 108)
 		{
 			for (i = 0; i < 25; i++)
 				OutdoorsStampPreset(ptLevel, i % 5 * 3, i / 5 * 3, sgcnChaosDefs[i], -1, FALSE);
@@ -56,10 +57,10 @@ void __fastcall OutJungGenerateMesa(DRLGLEVEL *ptLevel)
 		OutdoorsRunLvlSubPass(ptLevel, 1, 799);
 		OutdoorsRunLvlSubPass(ptLevel, 2, 799);
 		OutdoorsRunLvlSubPass(ptLevel, 3, 799);
-		if (ptLevel->nLevelId == 106)
+		if (ptLevel->eLevelId == 106)
 			OutdoorsPlacePreset(ptLevel, 811, -1, 0, 15);
-		nFirst = sgcnMesaFirstDefs[ptLevel->nLevelId - 104];
-		nSecond = sgcnMesaSecondDefs[ptLevel->nLevelId - 104];
+		nFirst = sgcnMesaFirstDefs[ptLevel->eLevelId - 104];
+		nSecond = sgcnMesaSecondDefs[ptLevel->eLevelId - 104];
 		OutdoorsPlacePreset(ptLevel, nFirst, -1, 0, 15);
 		OutdoorsPlacePreset(ptLevel, nFirst + 1, -1, 0, 15);
 		OutdoorsPlacePreset(ptLevel, nFirst + 1, -1, 0, 15);
@@ -67,7 +68,7 @@ void __fastcall OutJungGenerateMesa(DRLGLEVEL *ptLevel)
 		OutdoorsPlacePreset(ptLevel, nFirst + 2, -1, 0, 15);
 		OutdoorsPlacePreset(ptLevel, nFirst + 3, -1, 0, 15);
 		OutdoorsPlacePreset(ptLevel, nFirst + 3, -1, 0, 15);
-		if (ptLevel->nLevelId == 105)
+		if (ptLevel->eLevelId == 105)
 			OutdoorsPlacePreset(ptLevel, 822, -1, 0, 15);
 		OutdoorsPlacePreset(ptLevel, nFirst + 4, -1, 0, 15);
 		OutdoorsPlacePreset(ptLevel, nFirst + 4, -1, 0, 15);

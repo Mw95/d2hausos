@@ -264,7 +264,7 @@ void BNGatewayAccess::GetBattlenetRealmsList()
 	BOOL loaded;
 
 	dwSize = 0;
-	loaded = StormSFileLoadFile("Data\\Global\\Realms.bin", &realmsList, &dwSize, 0, NULL);
+	loaded = StormSFileLoadFile("Data\\Global\\Realms.bin", (void **)&realmsList, &dwSize, 0, NULL);
 #line 378
 	D2ASSERT(loaded);
 }
@@ -277,7 +277,7 @@ void BNGatewayAccess::WriteDefaultGatewayList()
 
 	BnclientLogPrintf("Writing default gateway list");
 	dwSize = 0;
-	loaded = StormSFileLoadFile("DATA\\GLOBAL\\gateways.txt", &pszIni, &dwSize, 0, NULL);
+	loaded = StormSFileLoadFile("DATA\\GLOBAL\\gateways.txt", (void **)&pszIni, &dwSize, 0, NULL);
 #line 440
 	D2ASSERT(loaded);
 	if (pszIni)

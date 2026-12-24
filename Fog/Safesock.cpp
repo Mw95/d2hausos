@@ -135,14 +135,12 @@ void __fastcall SafesockClose(SAFESOCK *ptSock)
 
 #line 335
 	FOG_ENTER_CRITICAL_SECTION(&ptSock->tLock);
-#line 321
 	ptSock->fClosing = TRUE;
 	LeaveCriticalSection(&ptSock->tLock);
 	if (ptSock->hThread)
 		WaitForSingleObject(ptSock->hThread, 5000);
 #line 346
 	FOG_ENTER_CRITICAL_SECTION(&ptSock->tLock);
-#line 326
 	if (ptSock->hThread)
 	{
 		CloseHandle(ptSock->hThread);
@@ -169,7 +167,6 @@ int __fastcall SafesockRecv(SAFESOCK *ptSock, char *pBuffer, int nLength)
 		return 0;
 #line 387
 	FOG_ENTER_CRITICAL_SECTION(&ptSock->tLock);
-#line 381
 	nResult = recv(ptSock->hSocket, pBuffer, nLength, 0);
 	LeaveCriticalSection(&ptSock->tLock);
 	if (nResult <= 0)
@@ -188,7 +185,6 @@ int __fastcall SafesockSend(SAFESOCK *ptSock, const char *pBuffer, int nLength)
 		return 0;
 #line 412
 	FOG_ENTER_CRITICAL_SECTION(&ptSock->tLock);
-#line 398
 	nResult = send(ptSock->hSocket, pBuffer, nLength, 0);
 	if (nResult != nLength)
 	{
@@ -218,7 +214,6 @@ void __fastcall SafesockLock(SAFESOCK *ptSock)
 {
 #line 457
 	FOG_ENTER_CRITICAL_SECTION(&ptSock->tLock);
-#line 425
 }
 
 void __fastcall SafesockUnlock(SAFESOCK *ptSock)
@@ -264,7 +259,6 @@ BOOL __fastcall SafesockGetPeerName(SAFESOCK *ptSock, SOCKADDR *ptAddress, int *
 
 #line 538
 	FOG_ENTER_CRITICAL_SECTION(&ptSock->tLock);
-#line 469
 	nResult = getpeername(ptSock->hSocket, ptAddress, pnLength);
 	LeaveCriticalSection(&ptSock->tLock);
 	return nResult != SOCKET_ERROR;

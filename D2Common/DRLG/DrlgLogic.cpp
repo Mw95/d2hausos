@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\DRLG\\DrlgLogic.cpp"
 #include "../D2Common.h"
-#include "D2Common.imports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "Drlg.h"
 
@@ -19,7 +20,6 @@ void __fastcall DrlgRoomSetTileNode(ROOM *ptRoom, PTDRLGTILE ptTile, int nX, int
 	ptTile->ptLogicNode = (PTDRLGLOGICNODE)DrlgGridGet(&ptLogic->tNodeGrid, nX, nY);
 }
 
-#pragma auto_inline(off)
 
 void __fastcall DrlgLogicFree(ROOM *ptRoom)
 {
@@ -318,7 +318,7 @@ static void __fastcall sLogicMergeCell(ROOM *ptRoom, ROOM *ptNear, int nX, int n
 	nIdRoom = ptNodeRoom->nLogic;
 	if (!nIdRoom)
 		return;
-	if (ptNear->ptLevel->nLevelId != ptRoom->ptLevel->nLevelId)
+	if (ptNear->ptLevel->eLevelId != ptRoom->ptLevel->eLevelId)
 		return;
 	if (!ptNodeNear || !ptNodeRoom || nIdNear == nIdRoom)
 		return;
@@ -350,7 +350,7 @@ static void __fastcall sLogicRenumber(ROOM *ptRoom, int nOld, int nNew, BOOL fFl
 	for (i = 0; i < ptRoom->nNumNear; i++)
 	{
 		ptNear = ptRoom->pptNear[i];
-		if (ptNear != ptRoom && ptNear->ptLevel->nLevelId == ptRoom->ptLevel->nLevelId)
+		if (ptNear != ptRoom && ptNear->ptLevel->eLevelId == ptRoom->ptLevel->eLevelId)
 			sLogicRenumber(ptNear, nOld, nNew, fFlag);
 	}
 }
@@ -507,4 +507,3 @@ int __fastcall DrlgRoomGetLogicValue(ROOM *ptRoom, int nX, int nY)
 	return -1;
 }
 
-#pragma auto_inline(on)

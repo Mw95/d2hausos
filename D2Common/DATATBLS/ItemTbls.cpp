@@ -1,10 +1,12 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\DATATBLS\\ItemTbls.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "DataTbls.h"
 #include <stddef.h>
 #include <stdlib.h>
+#include "../hell/Archive.h"
 
 struct ITEMMODCODE
 {
@@ -717,7 +719,6 @@ PTMAGICAFFIXTXT __stdcall ItemTblsGetMagicAffix(int nIndex)
 	}
 	return NULL;
 }
-typedef int ItemTblsPad01; typedef int ItemTblsPad02; typedef int ItemTblsPad03;
 void __fastcall ItemTblsLoadRareAffixes(HD2ARCHIVE hArchive)
 {
 	EXCELCOLDESC tDesc[] =
@@ -1433,7 +1434,7 @@ PTITEMRATIOTXT __stdcall ItemTblsGetItemRatio(DWORD dwItemClassIndex, DWORD dwUn
 	PTITEMRATIOTXT ptRow;
 
 	nRatioIndex = 0;
-	if (D2CommonITEMSTestUbercodeUnsetNoCheck(dwItemClassIndex))
+	if (ITEMSTestUbercodeUnsetNoCheck(dwItemClassIndex))
 		nRatioIndex = 1;
 	D2_OPAQUE(nRatioIndex);
 	if (nRatioIndex < sgtItemRatioDataTblDesc.nSize && nRatioIndex >= 0)

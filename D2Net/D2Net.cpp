@@ -6,7 +6,7 @@
 extern const char *const gpszD2NetDllName = "D2NET.DLL";
 
 int gnD2NetMode;
-BYTE *gpD2NetServer;
+QSERVER *gpD2NetServer;
 DWORD gdwD2NetLocalValue;
 
 BOOL __cdecl D2NetIsLocal(void)
@@ -137,12 +137,12 @@ int __fastcall D2NetGetServerMessageSize(const BYTE *pbData, int nBytes, int *nM
 			if (nBytes < 10)
 				return 0;
 			pszText = (const char *)&pbData[10];
-			nLen = StormSStrLen(pszText) + 11;
+			nLen = SStrLen(pszText) + 11;
 			if (nBytes < nLen)
 				return 0;
-			nLength = StormSStrLen(pszText);
+			nLength = SStrLen(pszText);
 			pszText += nLength + 1;
-			nLen += StormSStrLen(pszText) + 1;
+			nLen += SStrLen(pszText) + 1;
 			if (nBytes < nLen)
 				return 0;
 			*nMsgSize = nLen;
@@ -210,14 +210,14 @@ int __fastcall D2NetGetClientMessageSize(const BYTE *pbData, int nBytes, int *nM
 			if (nBytes < 3)
 				return 0;
 			pszText = (const char *)&pbData[3];
-			nLen = StormSStrLen(pszText) + 4;
+			nLen = SStrLen(pszText) + 4;
 			if (nBytes < nLen)
 				return 0;
-			pszNext = pszText + StormSStrLen(pszText) + 1;
-			nLen += StormSStrLen(pszNext) + 1;
+			pszNext = pszText + SStrLen(pszText) + 1;
+			nLen += SStrLen(pszNext) + 1;
 			if (nBytes < nLen)
 				return 0;
-			pszText = pszNext + StormSStrLen(pszNext) + 1;
+			pszText = pszNext + SStrLen(pszNext) + 1;
 			nLen += *pszText + 1;
 			if (nBytes < nLen)
 				return 0;
@@ -236,13 +236,13 @@ int __fastcall D2NetGetClientMessageSize(const BYTE *pbData, int nBytes, int *nM
 	return *nMsgSize;
 }
 
-BOOL __fastcall D2NetServerLocalSend(void *pServer, const BYTE *pbData, int nSize)
+BOOL __fastcall D2NetServerLocalSend(QSERVER *ptServer, const BYTE *pbData, int nSize)
 {
 	ClientLocalReceive(pbData, nSize);
 	return TRUE;
 }
 
-int __fastcall D2NetServerParse(const BYTE *pbData, int nBytes, int *pnPacket, int *pnHeader, int *pnType, int *pnFlood, SOCKET hSocket, DWORD dwOwner)
+int __fastcall D2NetServerParse(BYTE *pbData, int nBytes, int *pnPacket, int *pnHeader, int *pnType, int *pnFlood, int hSocket, DWORD dwOwner)
 {
 	BYTE bCmd;
 	int nMsgSize;
@@ -282,7 +282,7 @@ int __fastcall D2NetServerParse(const BYTE *pbData, int nBytes, int *pnPacket, i
 	return 3;
 }
 
-BOOL __fastcall D2NetServerAccept(void *pServer, SOCKET hSocket, DWORD dwUnused1, DWORD dwUnused2)
+BOOL __fastcall D2NetServerAccept(QSERVER *ptServer, int hSocket, const char *pszFile, int nLine)
 {
 	BYTE abCmd[2];
 
@@ -292,12 +292,12 @@ BOOL __fastcall D2NetServerAccept(void *pServer, SOCKET hSocket, DWORD dwUnused1
 	return TRUE;
 }
 
-BOOL __fastcall D2NetServerClose(void *pServer, SOCKET hSocket, const char *pszFile, int nLine)
+BOOL __fastcall D2NetServerClose(QSERVER *ptServer, int hSocket, const char *pszFile, int nLine)
 {
 	BYTE bCmd;
 
 	bCmd = 105;
-	FogQServerInject(gpD2NetServer, &bCmd, 1, hSocket);
+	QServerInject(gpD2NetServer, &bCmd, 1, hSocket);
 	return TRUE;
 }
 

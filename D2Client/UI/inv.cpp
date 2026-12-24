@@ -6,7 +6,6 @@
 #include "D2Lang.imports.h"
 #include "CmnItems.h"
 
-#line 142
 static DWORD sgdwInv100fabe0 = 1;
 static DWORD sgdwInv100fabe4 = 1;
 static int sgnInvTextX = -1;
@@ -681,10 +680,8 @@ void __fastcall UIInvWriteItemName(UNIT *ptItem, WORD *pwszName, int MaxLen)
 	D2ASSERT(ptItemStats);
 #line 1496
 	nType = (int)D2CommonITEMSGetType(ptItem);
-#line 1510
 #line 1508
 	if (D2CommonITEMSDataTestFlags(ptItem, 16))
-#line 1511
 	{
 		switch (D2CommonITEMSDataGetModType(ptItem))
 		{
@@ -751,7 +748,6 @@ void __fastcall UIInvWriteItemName(UNIT *ptItem, WORD *pwszName, int MaxLen)
 				}
 #line 1670
 				if (D2CommonITEMSDataTestFlags(ptItem, 32768))
-#line 1575
 				{
 					D2LangUnicodestrcpy(pwszName, (const WORD *)D2LangStrGetStringByIndex(5126));
 					D2LangUnicodestrcat(pwszName, pwszF9e);
@@ -778,7 +774,6 @@ void __fastcall UIInvWriteItemName(UNIT *ptItem, WORD *pwszName, int MaxLen)
 				dwItem80 = ptItem->ptInventory;
 #line 1695
 				if (D2CommonITEMSDataTestFlags(ptItem, 2048) && D2CommonINVENTORYGetCategoryListCount(dwItem80))
-#line 1600
 				{
 					UIInvFormatText(pwszName, (const WORD *)D2LangStrGetStringByIndex(1715), (const WORD *)D2LangStrGetStringByIndex(1728), ptItemStats->wszName, NULL);
 				}
@@ -2264,7 +2259,6 @@ static void __fastcall UIInvDrawGridItems(UNIT *ptUnit)
 			GfxItemDrawInPanel(ptItem, ptGrid->Left + ptGrid->BoxWidth * nX, ptGrid->Top + ptGrid->BoxHeight * nY);
 #line 1103
 			if (!D2CommonITEMSGetTypeHasInv(ptItem) || D2CommonITEMSGetTypeGemSockets(ptItem) <= 0 || !D2CommonITEMSDataTestFlags(ptItem, 2048))
-#line 1057
 				goto NextNode;
 			UIInvDrawSockets(ptItem, ptGrid, ptGrid->Left + ptGrid->BoxWidth * nX, ptGrid->Top + ptGrid->BoxHeight * nY);
 		}
@@ -2272,11 +2266,9 @@ static void __fastcall UIInvDrawGridItems(UNIT *ptUnit)
 		{
 #line 1134
 			if (D2CommonITEMSTestFitsInventorySpace(ptItem, ptPlayer, 0, 0, 0) && !D2CommonITEMSDataTestFlags(ptItem, 4) && !ItemTestStatListOrPlayerState(ptItem) && D2CommonITEMSTestEffectsActive(ptItem))
-#line 1081
 			{
 #line 1138
 				if (!D2CommonITEMSDataTestFlags(ptItem, 16))
-#line 1083
 					UIInvDrawGridBoxes(ptGrid, (DWORD)nX, (DWORD)nY, bWidth, bHeight, 4);
 				else
 					UIInvDrawGridBoxes(ptGrid, (DWORD)nX, (DWORD)nY, bWidth, bHeight, 2);
@@ -2523,7 +2515,6 @@ static void __fastcall UIInvWriteDamage(UNIT *ptItem, WORD *pwszText, ITEMSTXT *
 	ptPlayer = UnitGetPlayer();
 #line 2167
 	if (D2CommonITEMSGetType(ptItem) == 38)
-#line 1325
 		return;
 	fColored = FALSE;
 	if (D2CommonStatsUnitGetBonusValue(ptItem, 18) || D2CommonStatsUnitGetBonusValue(ptItem, 17) || D2CommonStatsUnitGetBonusValue(ptItem, 21) || D2CommonStatsUnitGetBonusValue(ptItem, 22))
@@ -2775,7 +2766,6 @@ static WORD * __fastcall UIInvWriteAttackSpeed(UNIT *ptItem, WORD *pwszText, ITE
 		ptControl = UnitGetPlayer();
 #line 2484
 		dwType = D2CommonITEMSGetType(ptItem);
-#line 1573
 		fThrown = (dwType == 27 || dwType == 35) ? 1 : 0;
 		nColumn = sgaanInvSpeed[nRate - 10][sgaanInvSpeedColumn[ptControl->dwClassId][fThrown]];
 	}
@@ -3704,7 +3694,6 @@ void __stdcall UIInvOnLButtonDown(_PARAMS *ptMsg)
 #line 5245
 									else if (ITEMSGetType(hCursorItem) == INV_TYPE_16 &&
 										ITEMSGetType(hFound) == ITEMTYPE_BOOK && D2CommonITEMSDataGetMagicSuffixAt(hCursorItem, 0) == D2CommonITEMSDataGetMagicSuffixAt(hFound, 0) && (int)D2CommonStatsUnitGetValue(hFound, 70) < (int)D2CommonITEMSGetTypeMaxStack(hFound))
-#line 5242
 									{
 										if (UIInvThrottleAction())
 										{
@@ -4173,7 +4162,6 @@ void __stdcall UIInvOnMouseMove(_PARAMS *ptMsg)
 						ITEMSGetType(hItem) != 35 &&
 						ITEMSGetType(hHand) != 27 &&
 						ITEMSGetType(hItem) != 27)
-#line 4837
 						hItem = hHand;
 				}
 				if (hItem)

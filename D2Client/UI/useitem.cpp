@@ -349,7 +349,6 @@ void __stdcall UIUseItemOnKeyClose(_PARAMS *ptMsg)
 void __fastcall UIUseItemDrawPanel(void)
 {
 	D2CELCONTEXT tCelContext;
-	DWORD dwInv;
 	USEITEMBUTTON *ptButton;
 	TEXTLINE *ptLine;
 	TEXTLINE *ptNext;
@@ -381,8 +380,7 @@ void __fastcall UIUseItemDrawPanel(void)
 		dwFont = D2WinFontSet(1);
 		if (sgdwUseItemMode == 1 || sgdwUseItemMode == 0)
 		{
-			for (i = 0; i < (int)(sizeof tCelContext / sizeof(DWORD)); i++)
-				((DWORD *)&tCelContext)[i] = 0;
+			memset(&tCelContext, 0, sizeof(tCelContext));
 			tCelContext.dwDirection = 0;
 			if (sgdwUseItemMode == 0)
 				tCelContext.hCelFile = sghUseItemHoradric;
@@ -430,7 +428,6 @@ void __fastcall UIUseItemDrawPanel(void)
 						ptNext = ptLine->ptNext;
 #line 673
 						D2FREE2(ptLine->pwszText);
-#line 674
 						D2FREE2(ptLine);
 						nLineY += 20;
 						ptLine = ptNext;
@@ -449,8 +446,7 @@ void __fastcall UIUseItemDrawPanel(void)
 			hItem = UnitGetFromId(sgdwUseItemItem, 4);
 			if (!hItem)
 				return;
-			for (i = 0; i < (int)(sizeof tCelContext / sizeof(DWORD)); i++)
-				((DWORD *)&tCelContext)[i] = 0;
+			memset(&tCelContext, 0, sizeof(tCelContext));
 			if (!GFXUTILUnitGetCelContext(&tCelContext, hItem, 0, 0, 0, &dwCel, 1, (DWORD)-1))
 				return;
 			if (!D2CMPSpriteCacheGetContextCel(&tCelContext, 0, 1))

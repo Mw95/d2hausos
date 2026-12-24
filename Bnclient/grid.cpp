@@ -231,7 +231,7 @@ static char *__fastcall GridLoadText(const char *pszFile, DWORD *pdwBytes)
 	BYTE *pbFile;
 
 	*pdwBytes = 1024;
-	StormSFileLoadFile(pszFile, &pbFile, pdwBytes, 1, 0);
+	StormSFileLoadFile(pszFile, (void **)&pbFile, pdwBytes, 1, 0);
 	if (pbFile && *pdwBytes)
 	{
 		if (GridDecryptText((char *)pbFile, *pdwBytes))

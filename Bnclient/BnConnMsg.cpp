@@ -57,7 +57,7 @@ static __inline int BnConnectSendInline(BYTE bMessage, const void *pData, DWORD 
 	StormSMemCopy(abBuffer, &tHeader, sizeof(tHeader));
 	if (pData && dwSize < sizeof(abBuffer))
 		StormSMemCopy(abBuffer + sizeof(tHeader), pData, dwLength);
-	return FogSafesockSend(sgptConnection, abBuffer, dwSize);
+	return FogSafesockSend(sgptConnection, (const char *)abBuffer, dwSize);
 }
 
 DWORD WINAPI BnConnectPump(LPVOID pArg)
@@ -87,7 +87,7 @@ DWORD WINAPI BnConnectPump(LPVOID pArg)
 			break;
 		if (fReadable)
 		{
-			nRead = FogSafesockRecv(sgptConnection, abBuffer + nFill, 8192 - nFill);
+			nRead = FogSafesockRecv(sgptConnection, (char *)abBuffer + nFill, 8192 - nFill);
 			if (nRead <= 0)
 			{
 				BnConnectSetCancelled();
@@ -413,7 +413,7 @@ BOOL __fastcall BnConnectOnCDKeyReply(BYTE *pbData, DWORD dwLength)
 
 BOOL __fastcall BnConnectOnServerList(BYTE *pbData, DWORD dwLength)
 {
-	StormSRegSaveString("Configuration", "Server List", 2, pbData + sizeof(DWORD));
+	StormSRegSaveString("Configuration", "Server List", 2, (const char *)pbData + sizeof(DWORD));
 	return TRUE;
 }
 

@@ -1363,9 +1363,7 @@ void __fastcall SFileAudioStreamPump(void)
 			ptStream->ptFile->dwPosition = ptStream->dwDataOffset + ptStream->dwStartOffset;
 			if (sgdwStormOption4)
 			{
-				dwDone = *(volatile DWORD *)&sgdwFileStreamBytes;
-				if (dwDone >= dwTotal)
-					dwDone = dwTotal;
+				dwDone = sgdwFileStreamBytes < dwTotal ? sgdwFileStreamBytes : dwTotal;
 				dwEnd = (ptStream->ptFile->dwPosition + dwDone)
 					& (ptStream->ptFile->ptArchive->dwSectorSize - 1);
 				if (dwEnd && dwEnd < dwDone)
