@@ -120,7 +120,7 @@ static DWORD __stdcall sServeThread(void *pContext)
 		QServerAgeBlocks(ptServer);
 		tRead.fd_count = 0;
 		tExcept.fd_count = 0;
-		EnterCriticalSection(&ptServer->tLock);
+		FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
 		QSERVER98_FD_SET(ptServer->ahListenSockets[0], &tRead);
 		QSERVER98_FD_SET(ptServer->ahListenSockets[0], &tExcept);
 		nSockets = 1;
@@ -140,7 +140,7 @@ static DWORD __stdcall sServeThread(void *pContext)
 					nBucket = (nBucket + 1) % ptServer->dwClientLists;
 				} while (!ptClient);
 			}
-			EnterCriticalSection(&ptClient->tLock);
+			FOG_ENTER_CRITICAL_SECTION(&ptClient->tLock);
 			QSERVER98_FD_SET(ptClient->hSocket, &tRead);
 			QSERVER98_FD_SET(ptClient->hSocket, &tExcept);
 			ptNext = ptClient->ptNextClient;
@@ -155,7 +155,7 @@ static DWORD __stdcall sServeThread(void *pContext)
 		nResult = select(0, &tRead, NULL, &tExcept, &tTimeout);
 		if (!nResult)
 		{
-			EnterCriticalSection(&ptServer->tLock);
+			FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
 			if (ptServer->afStopThread[0])
 			{
 				ptServer->afStopThread[0] = FALSE;
@@ -184,7 +184,7 @@ static DWORD __stdcall sServeThread(void *pContext)
 				while (1)
 				{
 					WSASetLastError(0);
-					EnterCriticalSection(&ptServer->tLock);
+					FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
 					hAccepted = accept(ptServer->ahListenSockets[0], (SOCKADDR *)&tAddress, &nLength);
 					if (hAccepted != INVALID_SOCKET)
 						break;
@@ -228,10 +228,10 @@ static DWORD __stdcall sServeThread(void *pContext)
 				continue;
 			}
 			ptClient = QServerFindSocket(ptServer, hSocket);
-			EnterCriticalSection(&ptServer->tLock);
+			FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
 			if (ptClient)
 			{
-				EnterCriticalSection(&ptClient->tLock);
+				FOG_ENTER_CRITICAL_SECTION(&ptClient->tLock);
 				nSize = ptClient->nMsgBuffSize;
 #line 319
 				D2ASSERT(nSize >= 0 && nSize < READ_BUFFER_SIZE);
@@ -244,7 +244,7 @@ static DWORD __stdcall sServeThread(void *pContext)
 				}
 				else
 				{
-					EnterCriticalSection(&ptClient->tLock);
+					FOG_ENTER_CRITICAL_SECTION(&ptClient->tLock);
 					ptClient->nMsgBuffSize += nResult;
 					LeaveCriticalSection(&ptClient->tLock);
 					QServerParse(ptServer, ptClient);

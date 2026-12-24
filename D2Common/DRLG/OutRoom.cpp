@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\DRLG\\OutRoom.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "Drlg.h"
 
@@ -23,10 +24,10 @@ void __fastcall OutRoomBuildTilesA(ROOM *ptRoom)
 
 	ptLevel = ptRoom->ptLevel;
 	pPool = ptLevel->ptAct->pMemPool;
-	nLevelId = ptLevel->nLevelId;
+	nLevelId = ptLevel->eLevelId;
 	bAct = DrlgGetActNum(nLevelId);
 	ptInfo = ptRoom->field_20.ptOutdoor;
-	ptRecord = (PTLEVELSREC)D2CommonLvlTblsGetLevelDef(nLevelId);
+	ptRecord = LvlTblsGetLevelDef(nLevelId);
 	nSizeX = ptRoom->tCoords.nSizeTileX + 1;
 	nSizeY = ptRoom->tCoords.nSizeTileY + 1;
 	nWaypoint = (ptRoom->dwFlags >> 16) & 3;
@@ -113,7 +114,7 @@ ROOM *__fastcall OutRoomNew(DRLGLEVEL *ptLevel, int nX, int nY, int nSizeX, int 
 	ptInfo = ptRoom->field_20.ptOutdoor;
 	ptInfo->nCellFlags = (int)dwCellFlags;
 	ptInfo->field_58 = nCellValue;
-	ptRecord = (PTLEVELSREC)D2CommonLvlTblsGetLevelDef(ptLevel->nLevelId);
+	ptRecord = LvlTblsGetLevelDef(ptLevel->eLevelId);
 	ptInfo->nSubType = ptRecord->SubType;
 	ptInfo->nSubTheme = ptRecord->SubTheme;
 	ptInfo->dwSubPicks = TileSubRoomPick(ptRoom, ptRecord->SubType, ptRecord->SubTheme);

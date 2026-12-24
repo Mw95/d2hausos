@@ -207,16 +207,16 @@ void __fastcall MsgSendCreateGame(const char *pszGameName, DWORD dwArg)
 		tMsg.bClass = (BYTE)EnvGetClass();
 	else
 		tMsg.bClass = gbPlayerType;
-	if (!sgptParams->dwGameFlags)
-		sgptParams->dwGameFlags = 4;
-	tMsg.wArena = sgptParams->wArena;
-	tMsg.dwFlags = sgptParams->dwGameFlags;
-	tMsg.bArenaType = sgptParams->field_1ea[0];
-	tMsg.field_2b = sgptParams->field_1ea[1];
-	tMsg.field_2c = sgptParams->field_1ea[2];
-	tMsg.bDifficulty = sgptParams->bDifficulty;
+	if (!sgptInitParams->dwGameFlags)
+		sgptInitParams->dwGameFlags = 4;
+	tMsg.wArena = sgptInitParams->wArena;
+	tMsg.dwFlags = sgptInitParams->dwGameFlags;
+	tMsg.bArenaType = sgptInitParams->field_1ea[0];
+	tMsg.field_2b = sgptInitParams->field_1ea[1];
+	tMsg.field_2c = sgptInitParams->field_1ea[2];
+	tMsg.bDifficulty = sgptInitParams->bDifficulty;
 	StormSStrCopy(tMsg.szPlrName, gszPlrName, 2147483647);
-	D2NetSendToServer(0, &tMsg, sizeof(CMSG_00));
+	D2NetSendToServer(0, (const BYTE *)&tMsg, sizeof(CMSG_00));
 	sgdwMsgBytes += sizeof(CMSG_00);
 	sgdwMsgCount++;
 }
@@ -225,7 +225,7 @@ void __fastcall MsgSendJoinAct(BYTE *pbCmd)
 {
 	BYTE bCmd = 100;
 
-	D2NetSendToServer(0, &bCmd, 1);
+	D2NetSendToServer(0, (const BYTE *)&bCmd, 1);
 	sgdwMsgBytes += 1;
 	sgdwMsgCount++;
 }
@@ -241,7 +241,7 @@ void __fastcall MsgSendPing(void)
 	tMsg.bCmd = 102;
 	tMsg.dwTick = GetTickCount();
 	tMsg.dwDelay = GameGetPingMean() >> 1;
-	D2NetSendToServer(0, &tMsg, sizeof(CMSG_06));
+	D2NetSendToServer(0, (const BYTE *)&tMsg, sizeof(CMSG_06));
 	sgdwMsgBytes += sizeof(CMSG_06);
 	sgdwMsgCount++;
 }
@@ -252,7 +252,7 @@ DWORD __fastcall MsgSendEndGameAndLeave(void)
 	CLIENTCOMINT *ptComInt;
 	int nGameType;
 
-	D2NetSendToServer(0, &bCmd, 1);
+	D2NetSendToServer(0, (const BYTE *)&bCmd, 1);
 	sgdwMsgBytes += 1;
 	nGameType = gnGameType;
 	sgdwMsgCount++;
@@ -285,7 +285,7 @@ void __fastcall MsgSendJoinGame(WORD wGameId, DWORD dwToken)
 	else
 		tMsg.bClass = gbPlayerType;
 	StormSStrCopy(tMsg.szPlrName, gszPlrName, 2147483647);
-	D2NetSendToServer(0, &tMsg, sizeof(CMSG_01));
+	D2NetSendToServer(0, (const BYTE *)&tMsg, sizeof(CMSG_01));
 	sgdwMsgBytes += sizeof(CMSG_01);
 	sgdwMsgCount++;
 }
@@ -294,7 +294,7 @@ void __fastcall MsgSendGameList(void)
 {
 	BYTE bCmd = 99;
 
-	D2NetSendToServer(0, &bCmd, 1);
+	D2NetSendToServer(0, (const BYTE *)&bCmd, 1);
 	sgdwMsgBytes += 1;
 	sgdwMsgCount++;
 }
@@ -378,7 +378,7 @@ void __fastcall MsgSendSavedCharacter(BOOL fShow)
 		tMsg.bSize = MSG_SAVEPIECE;
 		for (j = 0; j < MSG_SAVEPIECE; j++)
 			tMsg.abData[j] = *pb++;
-		D2NetSendToServer(0, &tMsg, sizeof(CMSG_05));
+		D2NetSendToServer(0, (const BYTE *)&tMsg, sizeof(CMSG_05));
 		sgdwMsgBytes += sizeof(CMSG_05);
 		sgdwMsgCount++;
 		if (fShow)
@@ -391,7 +391,7 @@ void __fastcall MsgSendSavedCharacter(BOOL fShow)
 	for (j = 0; j < nRest; j++)
 		tMsg.abData[j] = *pb++;
 	nLen = nRest + 7;
-	D2NetSendToServer(0, &tMsg, nLen);
+	D2NetSendToServer(0, (const BYTE *)&tMsg, nLen);
 	sgdwMsgBytes += nLen;
 	sgdwMsgCount++;
 #line 505

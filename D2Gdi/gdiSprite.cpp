@@ -16,7 +16,7 @@ void __fastcall GdiSpriteDrawRows(D2CELCONTEXT *ptCelContext, int nX, int nY, in
 {
 	BYTE *pbBlend;
 
-	if (!D2CMPSpriteCacheGetContextCel(ptCelContext, 0, 1))
+	if (!SpriteCacheGetContextCel(ptCelContext, 0, 1))
 		return;
 	if (!GdiCelIsVisible(ptCelContext->hCel, nX, nY, FALSE))
 		return;
@@ -30,21 +30,21 @@ void __fastcall GdiSpriteDrawRows(D2CELCONTEXT *ptCelContext, int nX, int nY, in
 	case 6: pbBlend = gptEnvInfo->pbBlendMode6; break;
 	default: pbBlend = NULL; break;
 	}
-	D2CMPCelContextDrawRows(ptCelContext, nX, nY, gnGdiClipLeft, gnGdiClipRight, gpbOffscreenBuffer, gnBufferHeight, gnBufferWidth, NULL, pbBlend, nFromBottom, nRows, NULL);
+	CelContextDrawRows(ptCelContext, nX, nY, gnGdiClipLeft, gnGdiClipRight, gpbOffscreenBuffer, gnBufferHeight, gnBufferWidth, NULL, pbBlend, nFromBottom, nRows, NULL);
 }
 
 void __fastcall GdiSpriteDrawShadow(D2CELCONTEXT *ptCelContext, int nX, int nY)
 {
 	BYTE *pbTable;
 
-	if (!D2CMPSpriteCacheGetContextCel(ptCelContext, 0, 1))
+	if (!SpriteCacheGetContextCel(ptCelContext, 0, 1))
 		return;
 	if (!GdiCelIsVisible(ptCelContext->hCel, nX, nY, TRUE))
 		return;
 	pbTable = NULL;
 	if (GdiGetDrawCtxFlag())
 		pbTable = gptEnvInfo->pbBlendMode2;
-	D2CMPCelContextDrawShadow(ptCelContext, nX, nY, gnGdiClipLeft, gnGdiClipRight, gpbOffscreenBuffer, gnBufferHeight, gnBufferWidth, pbTable, 0);
+	CelContextDrawShadow(ptCelContext, nX, nY, gnGdiClipLeft, gnGdiClipRight, gpbOffscreenBuffer, gnBufferHeight, gnBufferWidth, pbTable, 0);
 }
 
 void __stdcall GdiSpriteStub(DWORD dwY, DWORD dwColor)
@@ -57,10 +57,10 @@ void __fastcall GdiSpriteWarp(int nX, int nY)
 	D2ASSERT(nX > 0 && nX < gnBufferWidth - 80);
 #line 336
 	D2ASSERT(nY > 0 && nY < gnBufferHeight - 80);
-	D2CMPFastCmpWarp(gpbOffscreenBuffer + nY * gnBufferWidth + nX, gnBufferWidth);
+	FastCmpWarp(gpbOffscreenBuffer + nY * gnBufferWidth + nX, gnBufferWidth);
 }
 
-BOOL __fastcall GdiSpriteDrawUnitBlocks(D2GDITILE *ptTile, int nX, int nY, DWORD dwUnused, int nBoundaryMode)
+BOOL __fastcall GdiSpriteDrawUnitBlocks(D2TILE *ptTile, int nX, int nY, DWORD dwUnused, int nBoundaryMode)
 {
 	int nRightBound;
 	int nLeftBound;
@@ -71,7 +71,7 @@ BOOL __fastcall GdiSpriteDrawUnitBlocks(D2GDITILE *ptTile, int nX, int nY, DWORD
 	BOOL fFound;
 
 	fFound = FALSE;
-	if (D2CMPTileCacheLoadTile(ptTile, 1, 0))
+	if (TileCacheLoadTile(ptTile, 1, 0))
 	{
 		nRightBound = gnBufferWidth;
 		nLeftBound = -32;
@@ -102,7 +102,7 @@ BOOL __fastcall GdiSpriteDrawUnitBlocks(D2GDITILE *ptTile, int nX, int nY, DWORD
 	return fFound;
 }
 
-BOOL __fastcall GdiSpriteDrawWallShaded(D2GDITILE *ptTile, int nX, int nY, const BYTE *pbShadeTable, int nBoundaryMode, DWORD dwAlpha)
+BOOL __fastcall GdiSpriteDrawWallShaded(D2TILE *ptTile, int nX, int nY, const BYTE *pbShadeTable, int nBoundaryMode, DWORD dwAlpha)
 {
 	int nRightBound;
 	int nLeftBound;
@@ -112,11 +112,11 @@ BOOL __fastcall GdiSpriteDrawWallShaded(D2GDITILE *ptTile, int nX, int nY, const
 	int nPartY;
 	int nColumn;
 	BOOL fFound;
-	D2GDITILEPART *ptPart;
+	D2TILECOMP *ptPart;
 	GDIBLENDPAIR tBlend;
 
 	fFound = FALSE;
-	if (D2CMPTileCacheLoadTile(ptTile, 1, 0))
+	if (TileCacheLoadTile(ptTile, 1, 0))
 	{
 		nRightBound = gnBufferWidth;
 		nLeftBound = -32;
@@ -150,7 +150,7 @@ BOOL __fastcall GdiSpriteDrawWallShaded(D2GDITILE *ptTile, int nX, int nY, const
 	return fFound;
 }
 
-BOOL __fastcall GdiSpriteDrawWallLow(D2GDITILE *ptTile, int nX, int nY, const BYTE *pbShadeTable, int nBoundaryMode)
+BOOL __fastcall GdiSpriteDrawWallLow(D2TILE *ptTile, int nX, int nY, const BYTE *pbShadeTable, int nBoundaryMode)
 {
 	int nRightBound;
 	int nLeftBound;
@@ -160,11 +160,11 @@ BOOL __fastcall GdiSpriteDrawWallLow(D2GDITILE *ptTile, int nX, int nY, const BY
 	int nPartY;
 	int nColumn;
 	BOOL fFound;
-	D2GDITILEPART *ptPart;
+	D2TILECOMP *ptPart;
 	GDIBLENDPAIR tBlend;
 
 	fFound = FALSE;
-	if (D2CMPTileCacheLoadTile(ptTile, 1, 0))
+	if (TileCacheLoadTile(ptTile, 1, 0))
 	{
 		nRightBound = gnBufferWidth;
 		nLeftBound = -32;

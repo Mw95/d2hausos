@@ -1,5 +1,5 @@
 #include "D2Client.h"
-typedef int WpPad01; typedef int WpPad02; typedef int WpPad03; typedef int WpPad04; typedef int WpPad05; typedef int WpPad06; typedef int WpPad07; typedef int WpPad08; typedef int WpPad09; typedef int WpPad10; typedef int WpPad11; typedef int WpPad12; typedef int WpPad13; typedef int WpPad14; typedef int WpPad15; typedef int WpPad16; typedef int WpPad17; typedef int WpPad18; typedef int WpPad19; typedef int WpPad20; typedef int WpPad21; typedef int WpPad22;
+
 static struct
 {
 	WPTAB atWpTab[4];
@@ -146,8 +146,7 @@ void __fastcall WpDraw(void)
 		}
 	}
 	D2WinFontSet(1);
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = sghWpBackground;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = 0;

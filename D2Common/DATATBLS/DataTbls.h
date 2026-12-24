@@ -1166,4 +1166,69 @@ void *__fastcall ArchiveAllocBufferAndRead(HD2ARCHIVE hArchive, const char *pszF
 void *__stdcall DataTblsAllocAndTokenize(HD2ARCHIVE hArchive, char *pszName, void *pDescriptors, int *pnRows, int nStride);
 void __stdcall DataTblsFreeBlock(void *p);
 
+struct CHARTEMPLATETXT * __fastcall ArenaGetCharTemplate(int nTemplate, int nLevel);
+
+void __stdcall BeltTblsGetBelt(int nIndex, struct BELTSTXT *ptBelt);
+void __stdcall BeltTblsGetBox(int nIndex, struct BELTBOXTXT *ptBox, int nBox);
+
+void __stdcall DataTblsLoadAll(struct HD2ARCHIVE__ *hArchive, DWORD dwLoadFiles, DWORD dwLoadSubFiles);
+struct CHARSTATSTXT * __stdcall DataTblsGetCharStats(int nClass);
+struct CHARSTATSTXT * __fastcall DataTblsGetCharStatsTxt(void);
+struct DIFFICULTYLEVELSTXT * __stdcall DataTblsGetDifficultyLevel(int nDifficultyLevel);
+
+void __stdcall InvTblsGetInvRect(DWORD nIndex, struct INVRECTTXT *ptRect);
+void __stdcall InvTblsGetGrid(DWORD nIndex, struct INVGRIDTXT *ptGrid);
+void __stdcall InvTblsGetBodyLoc(DWORD nIndex, struct INVBODYLOCTXT *ptBodyLoc, int nLoc);
+
+struct ITEMSTATSDATATBLDESC * __fastcall ItemTblsGetItemStatsDesc(void);
+struct ITEMSTXT * __stdcall ItemTblsGetItemStats(DWORD nIndex);
+struct MAGICITEMMODSDATATBLDESC * __fastcall ItemTblsGetMagicAffixDesc(void);
+struct MAGICAFFIXTXT * __stdcall ItemTblsGetMagicAffix(int nIndex);
+struct RAREITEMMODSDATATBLDESC * __fastcall ItemTblsGetRareAffixDesc(void);
+struct RAREAFFIXTXT * __stdcall ItemTblsGetRareAffix(int nIndex);
+struct UNIQUEITEMMODSDATATBLDESC * __fastcall ItemTblsGetUniqueItemDesc(void);
+struct UNIQUEITEMSTXT * __stdcall ItemTblsGetUniqueItem(int nIndex);
+struct SETITEMMODSDATATBLDESC * __fastcall ItemTblsGetSetItemDesc(void);
+struct SETITEMSTXT * __stdcall ItemTblsGetSetItem(int nIndex);
+struct HIQUALITYITEMMODSDATATBLDESC * __fastcall ItemTblsGetQualityItemDesc(void);
+struct QUALITYITEMSTXT * __stdcall ItemTblsGetQualityItem(int nIndex);
+struct LOWQUALITYITEMMODSDATATBLDESC * __fastcall ItemTblsGetLowQualityItemDesc(void);
+struct LOWQUALITYITEMSTXT * __stdcall ItemTblsGetLowQualityItem(int nIndex);
+struct GEMITEMMODSDATATBLDESC * __fastcall ItemTblsGetGemDesc(void);
+struct GEMSTXT * __stdcall ItemTblsGetGem(int nIndex);
+struct BOOKITEMMODSDATATBLDESC * __fastcall ItemTblsGetBookDesc(void);
+struct BOOKSTXT * __stdcall ItemTblsGetBook(int nIndex);
+struct ITEMRATIODATATBLDESC * __fastcall ItemTblsGetItemRatioDesc(void);
+struct ITEMRATIOTXT * __stdcall ItemTblsGetItemRatio(DWORD dwItemClassIndex, DWORD dwUnused);
+
+struct TREASURECLASSTXT * __stdcall MonsterTblsGetTreasureClass(int nIndex);
+struct MONITEMPERCENTDATATBLDESC * __fastcall MonsterTblsGetMonItemPercentDesc(void);
+struct MONITEMPERCENTTXT * __stdcall MonsterTblsGetMonItemPercent(int nIndex);
+struct SUPERUNIQUESTXT * __stdcall MonsterTblsGetSuperUnique(int nIndex);
+
+struct SHRINESTXT * __stdcall ObjTblsGetShrine(DWORD nIndex);
+struct OBJGROUPTXT * __stdcall ObjTblsGetObjGroup(DWORD nIndex);
+
+struct OVERLAYTXT * __stdcall OverlayTblsGetOverlay(int eOverlay);
+
+struct TOKENDATATBLDESC * __fastcall TokTblsGetPlayerDesc(void);
+struct TOKENDATATBLDESC * __fastcall TokTblsGetMonsterDesc(void);
+struct TOKENDATATBLDESC * __fastcall TokTblsGetObjectDesc(void);
+struct TOKENTXT * __stdcall TokTblsGetPlayerToken(DWORD nIndex, int nType);
+struct TOKENTXT * __stdcall TokTblsGetMonsterToken(DWORD nIndex, int nType);
+struct TOKENTXT * __stdcall TokTblsGetObjectToken(DWORD nIndex, int nType);
+struct TOKENTXT * __stdcall TokTblsGetComponent(int eComponent);
+struct TOKENTXT * __stdcall TokTblsGetArmor(int nIndex);
+void __stdcall TokTblsGetFrameData(BYTE *pBase, int nFrame, void **ppDataPtr, DWORD *pdwRate, DWORD *pdwField08, DWORD *pdwClass);
+void __stdcall TokTblsGetFrameClass(BYTE *pBase, int nFrame, DWORD *pdwClass);
+
+void __stdcall ITEMSModsApplySetProperties(HUNIT hOwner, HUNIT hItem, struct SETITEMSTXT *ptSetMods);
+BOOL __stdcall ITEMSModsTestMagicFits(DWORD dwItem, struct ITEMMODSREC1 *ptRec);
+BOOL __stdcall ITEMSModsTestRareFits(DWORD dwItem, struct ITEMMODSREC2 *ptRec);
+
+BOOL __stdcall ITEMSTestUbercodeUnsetNoCheck(DWORD dwItemClassIndex);
+struct SETITEMINFO * __stdcall ITEMSGetSetItemInfo(HUNIT hItem);
+
+struct ANIMDATAREC * __stdcall UnitSetAnimRecord(PTUNIT ptUnit, DWORD eType, DWORD nClass, DWORD nMode);
+
 #endif

@@ -218,7 +218,6 @@ static void __fastcall SkillsPalOnChargeUse(UNIT *ptUnit, int nLevel)
 	UNIT *ptTarget;
 	UNIT *ptFound;
 	int nCount;
-	int i;
 
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	dwFlags = D2CommonSkillsGetNodeFlags(hSkill);
@@ -261,8 +260,7 @@ static void __fastcall SkillsPalOnChargeUse(UNIT *ptUnit, int nLevel)
 		}
 		if (dwFlags & 2)
 		{
-			for (i = 0; i < 8; i++)
-				((DWORD *)&tFind)[i] = 0;
+			memset(&tFind, 0, sizeof(tFind));
 			tFind.dwFlags = 3;
 			tFind.hUnit = ptUnit;
 			tFind.dwUnitId = dwId;
@@ -300,8 +298,7 @@ static void __fastcall SkillsPalOnChargeUse(UNIT *ptUnit, int nLevel)
 	ptUnit->nAnimLength = (nFrames - ((int)ptUnit->nSeqPos >> 8)) << 8;
 	if (!ptTarget)
 	{
-		for (i = 0; i < 8; i++)
-			((DWORD *)&tFind)[i] = 0;
+		memset(&tFind, 0, sizeof(tFind));
 		tFind.hUnit = ptUnit;
 		tFind.dwFlags = 3;
 		tFind.dwUnitId = 0xFFFFFFFF;
@@ -393,13 +390,11 @@ static void __fastcall SkillsPalOnBlessedHammerUse(UNIT *ptUnit, int nLevel)
 	int nY;
 	UNIT *hMissile;
 	struct PATH *hPath;
-	int i;
 
 	ptUnit->dwFlags0 |= 64;
 	if (!SkillsGetAimPosition(ptUnit, (DWORD *)&nX, (DWORD *)&nY))
 		return;
-	for (i = 0; i < 21; i++)
-		((DWORD *)&tCreate)[i] = 0;
+	memset(&tCreate, 0, sizeof(tCreate));
 	tCreate.dwFlags = 32;
 	tCreate.nDX = nX;
 	tCreate.hSource = ptUnit;
@@ -420,14 +415,12 @@ static void __fastcall SkillsPalOnFistOfTheHeavensUse(UNIT *ptUnit, int nLevel)
 	CMISSILEARGS tCreate;
 	UNIT *ptTarget;
 	UNIT *ptMissile;
-	int i;
 
 	SoundInstCreateOrReuse(1801, ptUnit, 0, 0, 0);
 	ptTarget = UnitFindPathTarget(ptUnit);
 	if (!ptTarget)
 		return;
-	for (i = 0; i < 21; i++)
-		((DWORD *)&tCreate)[i] = 0;
+	memset(&tCreate, 0, sizeof(tCreate));
 	tCreate.dwFlags = 1;
 	tCreate.hSource = ptUnit;
 	tCreate.nX = (int)D2CommonUnitGetX(ptTarget);
@@ -473,7 +466,6 @@ static BOOL __fastcall SkillsPalOnZealStart(UNIT *ptUnit, int nLevel)
 	D2CommonPathTurnToSquare(ptUnit->ptPath, ((int)D2CommonUnitGetX(ptTarget)), ((int)D2CommonUnitGetY(ptTarget)), 0);
 #line 569
 	D2CommonSkillsSetNodeScratchC(hSkill, D2CommonSkillsCalcParamFiveByLevel(D2CommonSkillsGetNodeType(hSkill), nLevel));
-#line 528
 	D2CommonSkillsSetNodeScratchD(hSkill, ptTarget->eType);
 	D2CommonSkillsSetNodeScratchE(hSkill, ptTarget->dwId);
 	return TRUE;
@@ -509,7 +501,6 @@ static void __fastcall SkillsPalOnZealUse(UNIT *ptUnit, int nLevel)
 	D2CommonSkillsSetNodeScratchE(hSkill, ptTarget->dwId);
 #line 631
 	SkillsSetMissileSlowerByPercent(ptUnit, (int)D2CommonSkillsGetTypeParamTwo(SkillsGetType(hSkill)));
-#line 562
 	UnitSndPlayHitSounds(ptUnit, ptUnit->dwMode, 1);
 }
 
@@ -536,8 +527,7 @@ void __fastcall SkillsPalUpdateSanctuary(UNIT *ptUnit)
 	nParam = (int)D2CommonSkillsGetTypeParamOne(SKILL_SANCTUARY);
 	dwDraw = D2CommonSeedRand(&ptUnit->tSeed, 18) + 1;
 	dwCount = (DWORD)(nSquare / (nParam * nParam)) / dwDraw;
-	for (i = 0; i < 21; i++)
-		((DWORD *)&tCreate)[i] = 0;
+	memset(&tCreate, 0, sizeof(tCreate));
 	tCreate.dwFlags = 8193;
 	tCreate.hSource = ptUnit;
 	tCreate.dwMissile = 57;

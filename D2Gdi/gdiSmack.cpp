@@ -36,11 +36,11 @@ void WINAPI GdiSmackNoop(void)
 {
 }
 
-DWORD __fastcall GdiDrawTile(D2GDITILE *ptTile, DWORD dwVertices, int nX, DWORD dwY, DWORD dwTileX, DWORD dwTileY, DWORD dwAlpha, int nBoundaryMode, DWORD dwFilter)
+DWORD __fastcall GdiDrawTile(D2TILE *ptTile, DWORD dwVertices, int nX, DWORD dwY, DWORD dwTileX, DWORD dwTileY, DWORD dwAlpha, int nBoundaryMode, DWORD dwFilter)
 {
 	DWORD dwResult;
 
-	dwResult = D2CMPTileCacheLoadTile(ptTile, 1, 0);
+	dwResult = TileCacheLoadTile(ptTile, 1, 0);
 	if (dwResult)
 	{
 		nX -= 80;
@@ -58,7 +58,7 @@ void __fastcall GdiSmackClose(GDISMACKVIDEO *ptVideo);
 void __fastcall GdiSmackOpen(const char *pszFileName, GDISMACKVIDEO *ptVideo, BYTE bType)
 {
 	SMACK *ptSmack;
-	void *pData;
+	BYTE *pbData;
 	DWORD dwSize;
 	DWORD dwWidth;
 	DWORD dwHeight;
@@ -89,17 +89,17 @@ void __fastcall GdiSmackOpen(const char *pszFileName, GDISMACKVIDEO *ptVideo, BY
 #line 81
 		sgpbSmackFrame = (BYTE *)D2ALLOC2(GDI_PICTURE_WIDTH * GDI_PICTURE_HEIGHT);
 		memset(sgpbSmackFrame, 0, GDI_PICTURE_WIDTH * GDI_PICTURE_HEIGHT);
-		pData = NULL;
+		pbData = NULL;
 		dwSize = 0;
-		if (StormSFileLoadFileFrom(NULL, pszFileName, &pData, &dwSize, 0, 3, NULL) && pData)
+		if (SFileLoadFileFrom(NULL, pszFileName, (void **)&pbData, &dwSize, 0, 3, NULL) && pbData)
 		{
-			fDecoded = StormSBmpDecodeImage(2, pData, dwSize, atPalette, sgpbSmackFrame, GDI_PICTURE_WIDTH * GDI_PICTURE_HEIGHT, &dwWidth, &dwHeight, &dwBitDepth);
+			fDecoded = SBmpDecodeImage(2, pbData, dwSize, atPalette, sgpbSmackFrame, GDI_PICTURE_WIDTH * GDI_PICTURE_HEIGHT, &dwWidth, &dwHeight, &dwBitDepth);
 #line 120
-			StormSMemFree(pData, D2_THIS_FILE, __LINE__, 0);
+			StormSMemFree(pbData, D2_THIS_FILE, __LINE__, 0);
 			if (fDecoded && dwWidth == GDI_PICTURE_WIDTH && dwHeight == GDI_PICTURE_HEIGHT && dwBitDepth == 8)
 			{
 				for (i = 0; i < 256; i++)
-					sgabSmackColorMap[i] = (BYTE)D2CMPPaletteFindNearest(gatPaletteEntries, 256, atPalette[i].peRed, atPalette[i].peGreen, atPalette[i].peBlue);
+					sgabSmackColorMap[i] = PaletteFindNearest((const BYTE *)gatPaletteEntries, 256, atPalette[i].peRed, atPalette[i].peGreen, atPalette[i].peBlue);
 				return;
 			}
 		}
@@ -152,7 +152,7 @@ void __fastcall GdiSmackUpdate(GDISMACKVIDEO *ptVideo)
 			if (ptSmack->dwNewPalette)
 			{
 				for (i = 0; i < 256; i++)
-					sgabSmackColorMap[i] = (BYTE)D2CMPPaletteFindNearest(gatPaletteEntries, 256, ptSmack->abPalette[i * 3], ptSmack->abPalette[i * 3 + 1], ptSmack->abPalette[i * 3 + 2]);
+					sgabSmackColorMap[i] = PaletteFindNearest((const BYTE *)gatPaletteEntries, 256, ptSmack->abPalette[i * 3], ptSmack->abPalette[i * 3 + 1], ptSmack->abPalette[i * 3 + 2]);
 				sgfSmackColorMap = TRUE;
 			}
 			SmackDoFrame((DWORD)ptSmack);

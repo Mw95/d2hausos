@@ -674,15 +674,63 @@ BYTE __fastcall ChatTestAnsi(const Unicode *pwszText)
 	return TRUE;
 }
 
+static void ChatSendLine(char *pszLine)
+{
+	CMSG_NAMED tMsg;
+	char *pszText;
+	CLIENTCOMINT *ptComInt;
+
+	memset(tMsg.abText, 0, sizeof(tMsg.abText));
+	tMsg.field_02 = (BYTE)sgnChatLanguage;
+	pszText = pszLine;
+	if (_stricmp(pszText, "fps") == 0)
+	{
+		ClientStatsToggleBrief();
+		UIChangeState(5, 1, 0);
+		return;
+	}
+	if (_stricmp(pszText, "soundchaosdebug") == 0)
+	{
+		SoundInstToggleSpeech();
+		UIChangeState(5, 1, 0);
+		return;
+	}
+	tMsg.bKind = 1;
+	tMsg.field_02 = (BYTE)sgnChatLanguage;
+	tMsg.bCmd = 21;
+	if ((!sgbChatIme || ChatTestAnsi(sgwszChatLine)) && ChatFindPrefix(&pszText, &tMsg.bKind, tMsg.szName) && tMsg.bKind == 0)
+		tMsg.bCmd = 20;
+	if (tMsg.bKind != 3 || (sgbChatIme && !ChatTestAnsi(sgwszChatLine)))
+	{
+		if (Unicode::strlen(sgwszChatLine) > 0)
+		{
+			memcpy(tMsg.abText, pszText, 255);
+			tMsg.abText[255] = 0;
+			if (tMsg.bKind == 2)
+				MsgSendChat(&tMsg);
+			else
+				MsgSendChat(&tMsg);
+		}
+		UIChangeState(5, 1, 0);
+		return;
+	}
+	if (!ChatRunWhisperCommand(pszText, "/msg", 1) && !ChatRunWhisperCommand(pszText, "/m", 1) && !ChatRunWhisperCommand(pszText, "/whisper", 1) && !ChatRunWhisperCommand(pszText, "/w", 1))
+	{
+		ptComInt = (CLIENTCOMINT *)ClientGetComInt();
+		if (ptComInt)
+			ptComInt->field_10(pszText);
+	}
+	UIChangeState(5, 1, 0);
+}
+
 void __stdcall ChatOnChar(_PARAMS *ptMsg)
 {
 	TEXTLINE *ptLines;
 	TEXTLINE *ptLine;
 	TEXTLINE *ptNext;
-	CLIENTCOMINT *ptComInt;
 	int nWidth;
-	int nNewest;
 	int nLength;
+	int nNewest;
 	int i;
 
 	if (sgnChat1013c488 >= 1)
@@ -699,9 +747,7 @@ void __stdcall ChatOnChar(_PARAMS *ptMsg)
 		break;
 	case VK_RETURN:
 	{
-		CMSG_NAMED tMsg;
 		char szLine[260];
-		char *pszText;
 
 		i = 0;
 		while (1)
@@ -738,48 +784,7 @@ void __stdcall ChatOnChar(_PARAMS *ptMsg)
 		sgnChatPos = nNewest;
 		memcpy(sgawszChatHistoryTable[nNewest], &sgwszChatLine[i], sizeof(sgawszChatHistoryTable[nNewest]));
 		WideCharToMultiByte(CP_ACP, 592, (WCHAR *)sgwszChatLine, -1, szLine, 256, NULL, NULL);
-		memset(tMsg.abText, 0, sizeof(tMsg.abText));
-		tMsg.field_02 = (BYTE)sgnChatLanguage;
-		pszText = &szLine[i];
-		if (_stricmp(pszText, "fps") == 0)
-			ClientStatsToggleBrief();
-		else if (_stricmp(pszText, "soundchaosdebug") == 0)
-		{
-			SoundInstToggleSpeech();
-			UIChangeState(5, 1, 0);
-			break;
-		}
-		else
-		{
-			tMsg.bKind = 1;
-			tMsg.field_02 = (BYTE)sgnChatLanguage;
-			tMsg.bCmd = 21;
-			if ((!sgbChatIme || ChatTestAnsi(sgwszChatLine)) && ChatFindPrefix(&pszText, &tMsg.bKind, tMsg.szName) && tMsg.bKind == 0)
-				tMsg.bCmd = 20;
-			if (tMsg.bKind != 3 || (sgbChatIme && !ChatTestAnsi(sgwszChatLine)))
-			{
-				if (Unicode::strlen(sgwszChatLine) > 0)
-				{
-					memcpy(tMsg.abText, pszText, 255);
-					tMsg.abText[255] = 0;
-					if (tMsg.bKind == 2)
-						MsgSendChat(&tMsg);
-					else
-						MsgSendChat(&tMsg);
-				}
-				UIChangeState(5, 1, 0);
-				break;
-			}
-			if (!ChatRunWhisperCommand(pszText, "/msg", 1) && !ChatRunWhisperCommand(pszText, "/m", 1) && !ChatRunWhisperCommand(pszText, "/whisper", 1) && !ChatRunWhisperCommand(pszText, "/w", 1))
-			{
-				ptComInt = (CLIENTCOMINT *)ClientGetComInt();
-				if (ptComInt)
-					ptComInt->field_10(pszText);
-			}
-			UIChangeState(5, 1, 0);
-			break;
-		}
-		UIChangeState(5, 1, 0);
+		ChatSendLine(&szLine[i]);
 		break;
 	}
 	case VK_ESCAPE:
@@ -1073,7 +1078,3 @@ void __fastcall ChatWin2Unicode(Unicode *pwszDest, const char *pszSrc, int nLang
 		Unicode::win2Unicode(pwszDest, pszSrc, 256);
 }
 
-static void __fastcall sDeadReferences(void)
-{
-	ChatFindPrefix(0, 0, 0);
-}

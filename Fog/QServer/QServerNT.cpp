@@ -11,7 +11,7 @@ static BOOL __fastcall QServerNTRead(QSERVER *ptServer, QSCLIENT *ptClient);
 static BOOL __fastcall QServerNTWrite(QSERVER *ptServer, QSCLIENT *ptClient);
 static __inline void QServerNTQueue(QSCLIENT *ptClient, const BYTE *pbData, DWORD dwBytes);
 static __inline SOCKET QServerNTAccept(QSERVER *ptServer, int nConnection);
-static __inline void QServerNTWriteDone(QSERVER *ptServer, QSCLIENT *ptClient);
+void QServerNTWriteDone(QSERVER *ptServer, QSCLIENT *ptClient);
 
 BOOL __fastcall QServerNTStart(QSERVER *ptServer, u_short nPort)
 {
@@ -589,7 +589,7 @@ static BOOL __fastcall QServerNTWrite(QSERVER *ptServer, QSCLIENT *ptClient)
 	return TRUE;
 }
 
-static __inline void QServerNTWriteDone(QSERVER *ptServer, QSCLIENT *ptClient)
+void QServerNTWriteDone(QSERVER *ptServer, QSCLIENT *ptClient)
 {
 	QSSENDBUF *ptBuffer;
 

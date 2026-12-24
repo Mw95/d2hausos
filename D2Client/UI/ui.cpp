@@ -29,21 +29,14 @@ struct UIQUESTPIC
 
 static int sgnUiTextX = -1;
 static int sgnUiTextY = -1;
-#define sgpUi10143440 sgpUi10143440_pyx
-#define sgpUi10143444 sgpUi10143444_mzr
-#define sgpUi10143448 sgpUi10143448_had
-#define sgpUi1014344c sgpUi1014344c_se4z
-#define sgpUi10143450 sgpUi10143450_ll2
-#define sgfUi10143454 sgfUi10143454_tcp
-#define sgtUiTitleBlock sgtUiTitleBlock_py57
 static BOOL sgfUi10143438;
 static DWORD sgdwUiUnused1014343c_b5;
-static DIALOG *sgpUi10143440;
-static SpinnerWrapper *sgpUi10143444;
-static EditBoxWrapper *sgpUi10143448;
-static ButtonWrapper *sgpUi1014344c;
-static ButtonWrapper *sgpUi10143450;
-static BOOL sgfUi10143454;
+static DIALOG *sgpUiAskDialog;
+static SpinnerWrapper *sgpUiAskSpin;
+static EditBoxWrapper *sgpUiNumberBoxEditBox;
+static ButtonWrapper *sgpUiAskButtonOk;
+static ButtonWrapper *sgpUiAskCancelBtn;
+static BOOL sgfUiNumberActive;
 static struct UIHOVERBLOCK
 {
 	Unicode awszUiHover[80];
@@ -61,7 +54,7 @@ static struct UITITLEBLOCK
 	ButtonWrapper *pUi101434e4;
 	HCELFILE hUiBoxPieces;
 	HCELFILE hUiActPic;
-} sgtUiTitleBlock;
+} sgtUiTitleData;
 static struct UIMONNAMEBLOCK
 {
 	DWORD dwUiHoverColor;
@@ -71,21 +64,21 @@ static struct UIMONNAMEBLOCK
 	int nUi101436cc;
 } sgtUiMonNameBlock;
 typedef WORD T_sgawszUiTitle[60];
-#define sgawszUiTitle (*(T_sgawszUiTitle *)((BYTE *)&sgtUiTitleBlock + 0))
+#define sgawszUiTitle (*(T_sgawszUiTitle *)((BYTE *)&sgtUiTitleData + 0))
 typedef DWORD T_sgdwUiTitleColor;
-#define sgdwUiTitleColor (*(T_sgdwUiTitleColor *)((BYTE *)&sgtUiTitleBlock + 120))
+#define sgdwUiTitleColor (*(T_sgdwUiTitleColor *)((BYTE *)&sgtUiTitleData + 120))
 typedef DIALOG *T_sgpUi101434d8;
-#define sgpUi101434d8 (*(T_sgpUi101434d8 *)((BYTE *)&sgtUiTitleBlock + 128))
+#define sgpUi101434d8 (*(T_sgpUi101434d8 *)((BYTE *)&sgtUiTitleData + 128))
 typedef EditBoxWrapper *T_sgpUi101434dc;
-#define sgpUi101434dc (*(T_sgpUi101434dc *)((BYTE *)&sgtUiTitleBlock + 132))
+#define sgpUi101434dc (*(T_sgpUi101434dc *)((BYTE *)&sgtUiTitleData + 132))
 typedef ButtonWrapper *T_sgpUi101434e0;
-#define sgpUi101434e0 (*(T_sgpUi101434e0 *)((BYTE *)&sgtUiTitleBlock + 136))
+#define sgpUi101434e0 (*(T_sgpUi101434e0 *)((BYTE *)&sgtUiTitleData + 136))
 typedef ButtonWrapper *T_sgpUi101434e4;
-#define sgpUi101434e4 (*(T_sgpUi101434e4 *)((BYTE *)&sgtUiTitleBlock + 140))
+#define sgpUi101434e4 (*(T_sgpUi101434e4 *)((BYTE *)&sgtUiTitleData + 140))
 typedef HCELFILE T_sghUiBoxPieces;
-#define sghUiBoxPieces (*(T_sghUiBoxPieces *)((BYTE *)&sgtUiTitleBlock + 144))
+#define sghUiBoxPieces (*(T_sghUiBoxPieces *)((BYTE *)&sgtUiTitleData + 144))
 typedef HCELFILE T_sghUiActPic;
-#define sghUiActPic (*(T_sghUiActPic *)((BYTE *)&sgtUiTitleBlock + 148))
+#define sghUiActPic (*(T_sghUiActPic *)((BYTE *)&sgtUiTitleData + 148))
 typedef WORD T_sgawszUiHover[80];
 #define sgawszUiHover (*(T_sgawszUiHover *)((BYTE *)&sgtUiHoverBlock + 0))
 typedef int T_sgnUiHoverX;
@@ -1023,12 +1016,12 @@ void __fastcall UIInit(void)
 	UIAutomapInit();
 	WpInit();
 	UITradeSetStateNone();
-	sgpUi10143440 = NULL;
-	sgpUi10143444 = NULL;
-	sgpUi10143448 = NULL;
-	sgpUi10143450 = NULL;
-	sgpUi1014344c = NULL;
-	sgfUi10143454 = FALSE;
+	sgpUiAskDialog = NULL;
+	sgpUiAskSpin = NULL;
+	sgpUiNumberBoxEditBox = NULL;
+	sgpUiAskCancelBtn = NULL;
+	sgpUiAskButtonOk = NULL;
+	sgfUiNumberActive = FALSE;
 	sgpUi101434d8 = NULL;
 	sgpUi101434dc = NULL;
 	sgpUi101434e0 = NULL;
@@ -1352,7 +1345,6 @@ void __fastcall UIDrawOrFormatItemName(UNIT *ptItem, WORD *pwszOut, int nSize)
 	default:
 #line 1237
 		if (D2CommonITEMSDataTestFlags(ptItem, 2048))
-#line 1018
 			dwColor = 5;
 		break;
 	}
@@ -1362,7 +1354,6 @@ void __fastcall UIDrawOrFormatItemName(UNIT *ptItem, WORD *pwszOut, int nSize)
 	Unicode szString[128] = {0};
 #line 1258
 	if (D2CommonITEMSGetType(ptItem) == 4)
-#line 1026
 	{
 		nAmount = D2CommonStatsUnitGetValue(ptItem, 14);
 		Unicode wszNumber[10];
@@ -2103,8 +2094,8 @@ static void UIDrawPanels(void)
 	if (sganUiState[22])
 		UIPartyDraw();
 	UIPanelDrawHostilePic();
-	if (sgpUi10143440)
-		UIDialogDraw(sgpUi10143440);
+	if (sgpUiAskDialog)
+		UIDialogDraw(sgpUiAskDialog);
 	if (sganUiState[16])
 		UITextDrawScroll();
 	if (sganUiState[20])
@@ -3035,37 +3026,37 @@ void __fastcall UISendCursorItemBack(void)
 
 static void __fastcall UIDestroyNumberBox(void)
 {
-	if (sgfUi10143454)
+	if (sgfUiNumberActive)
 	{
 		UICmdTblRegisterKeyHandlers(1, 1);
-		sgfUi10143454 = FALSE;
+		sgfUiNumberActive = FALSE;
 	}
-	if (sgpUi10143448)
-		sgdwUi10143838 = sgpUi10143448->GetSelection();
-	if (sgpUi10143440)
+	if (sgpUiNumberBoxEditBox)
+		sgdwUi10143838 = sgpUiNumberBoxEditBox->GetSelection();
+	if (sgpUiAskDialog)
 	{
-		UIDialogDestroy(sgpUi10143440);
-		sgpUi10143440 = NULL;
+		UIDialogDestroy(sgpUiAskDialog);
+		sgpUiAskDialog = NULL;
 	}
-	if (sgpUi10143444)
+	if (sgpUiAskSpin)
 	{
-		delete sgpUi10143444;
-		sgpUi10143444 = NULL;
+		delete sgpUiAskSpin;
+		sgpUiAskSpin = NULL;
 	}
-	if (sgpUi10143448)
+	if (sgpUiNumberBoxEditBox)
 	{
-		delete sgpUi10143448;
-		sgpUi10143448 = NULL;
+		delete sgpUiNumberBoxEditBox;
+		sgpUiNumberBoxEditBox = NULL;
 	}
-	if (sgpUi1014344c)
+	if (sgpUiAskButtonOk)
 	{
-		delete sgpUi1014344c;
-		sgpUi1014344c = NULL;
+		delete sgpUiAskButtonOk;
+		sgpUiAskButtonOk = NULL;
 	}
-	if (sgpUi10143450)
+	if (sgpUiAskCancelBtn)
 	{
-		delete sgpUi10143450;
-		sgpUi10143450 = NULL;
+		delete sgpUiAskCancelBtn;
+		sgpUiAskCancelBtn = NULL;
 	}
 	switch ((DWORD)sgnUi101436cc)
 	{
@@ -3116,12 +3107,12 @@ void __fastcall UICreateNumberBox(int nKind)
 		UIDestroyNumberBox();
 		return;
 	}
-	if (sgpUi10143440)
+	if (sgpUiAskDialog)
 		return;
-	if (!sgfUi10143454)
+	if (!sgfUiNumberActive)
 	{
 		UICmdTblRegisterKeyHandlers(0, 1);
-		sgfUi10143454 = TRUE;
+		sgfUiNumberActive = TRUE;
 	}
 	sgdwUi10143838 = 0;
 	switch ((DWORD)nKind)
@@ -3183,8 +3174,8 @@ void __fastcall UICreateNumberBox(int nKind)
 		return;
 	}
 	sgnUi101436cc = nKind;
-	sgpUi10143440 = UIDialogCreateWithBackground(215, 140, UINumberBoxOnDialog, 0, 0, 1);
-	UIDialogSetHighlightMode(sgpUi10143440, 1);
+	sgpUiAskDialog = UIDialogCreateWithBackground(215, 140, UINumberBoxOnDialog, 0, 0, 1);
+	UIDialogSetHighlightMode(sgpUiAskDialog, 1);
 	D2WinFontSet(1);
 	Unicode wszText[256];
 
@@ -3201,7 +3192,7 @@ void __fastcall UICreateNumberBox(int nKind)
 	ptLine = UITextCreateLines((const WCHAR *)wszText, &dwLines, 200);
 	while (ptLine)
 	{
-		UIDialogAddLine(sgpUi10143440, ptLine->pwszText, 24, 0, 4, 1, 0, 0);
+		UIDialogAddLine(sgpUiAskDialog, ptLine->pwszText, 24, 0, 4, 1, 0, 0);
 		ptNext = ptLine->ptNext;
 #line 5524
 		D2FREE2(ptLine->pwszText);
@@ -3209,23 +3200,23 @@ void __fastcall UICreateNumberBox(int nKind)
 		D2FREE2(ptLine);
 		ptLine = ptNext;
 	}
-	sgpUi10143444 = new SpinnerWrapper(223, 219, 0, UINumberBoxOnSpin);
-	UIDialogAddWidget(sgpUi10143440, sgpUi10143444, 0, 0);
-	sgpUi10143448 = new EditBoxWrapper(258, 228, 100, 1, dwMax, 10, UINumberBoxOnEdit, 1);
-	UIDialogAddWidget(sgpUi10143440, sgpUi10143448, 0, 0);
-	if (sgpUi10143448)
-		sgpUi10143448->SetKeyRepeat(1);
-	sgpUi1014344c = new ButtonWrapper(250, 287, 0, UINumberBoxOnAccept);
-	UIDialogAddWidget(sgpUi10143440, sgpUi1014344c, 0, 0);
-	sgpUi1014344c->SetEnterKey(1);
-	sgpUi10143450 = new ButtonWrapper(355, 287, 1, UINumberBoxOnCancel);
-	UIDialogAddWidget(sgpUi10143440, sgpUi10143450, 0, 0);
+	sgpUiAskSpin = new SpinnerWrapper(223, 219, 0, UINumberBoxOnSpin);
+	UIDialogAddWidget(sgpUiAskDialog, sgpUiAskSpin, 0, 0);
+	sgpUiNumberBoxEditBox = new EditBoxWrapper(258, 228, 100, 1, dwMax, 10, UINumberBoxOnEdit, 1);
+	UIDialogAddWidget(sgpUiAskDialog, sgpUiNumberBoxEditBox, 0, 0);
+	if (sgpUiNumberBoxEditBox)
+		sgpUiNumberBoxEditBox->SetKeyRepeat(1);
+	sgpUiAskButtonOk = new ButtonWrapper(250, 287, 0, UINumberBoxOnAccept);
+	UIDialogAddWidget(sgpUiAskDialog, sgpUiAskButtonOk, 0, 0);
+	sgpUiAskButtonOk->SetEnterKey(1);
+	sgpUiAskCancelBtn = new ButtonWrapper(355, 287, 1, UINumberBoxOnCancel);
+	UIDialogAddWidget(sgpUiAskDialog, sgpUiAskCancelBtn, 0, 0);
 	if (nKind == 2)
 		UITradeWithdrawAccept();
 	else if (nKind == 3 || nKind == 7 || nKind == 6)
 	{
-		if (sgpUi10143448)
-			sgpUi10143448->SetValue(dwMax);
+		if (sgpUiNumberBoxEditBox)
+			sgpUiNumberBoxEditBox->SetValue(dwMax);
 	}
 }
 
@@ -3268,10 +3259,10 @@ static BOOL __fastcall UINumberBoxOnSpin(void)
 	DWORD dwValue;
 	DWORD dwMax;
 
-	dwAnswer = sgpUi10143444->GetSelection();
-	dwStep = sgpUi10143444->GetStep(0);
-	if (sgpUi10143448)
-		sgdwUi10143838 = sgpUi10143448->GetSelection();
+	dwAnswer = sgpUiAskSpin->GetSelection();
+	dwStep = sgpUiAskSpin->GetStep(0);
+	if (sgpUiNumberBoxEditBox)
+		sgdwUi10143838 = sgpUiNumberBoxEditBox->GetSelection();
 	dwValue = sgdwUi10143838;
 	if (sgnUi101436cc == 4)
 		dwMax = D2CommonStatsUnitGetValue(UnitGetPlayer(), 15);
@@ -3298,8 +3289,8 @@ static BOOL __fastcall UINumberBoxOnSpin(void)
 			dwValue -= dwStep;
 	}
 	sgdwUi10143838 = dwValue;
-	if (sgpUi10143448)
-		sgpUi10143448->SetValue(dwValue);
+	if (sgpUiNumberBoxEditBox)
+		sgpUiNumberBoxEditBox->SetValue(dwValue);
 	return FALSE;
 }
 
@@ -3356,12 +3347,12 @@ static BOOL __fastcall UINumberBoxOnCancel(void)
 
 void __fastcall UIClearNumberBoxSlots(void)
 {
-	sgpUi10143440 = NULL;
-	sgpUi10143444 = NULL;
-	sgpUi10143448 = NULL;
-	sgpUi10143450 = NULL;
-	sgpUi1014344c = NULL;
-	sgfUi10143454 = FALSE;
+	sgpUiAskDialog = NULL;
+	sgpUiAskSpin = NULL;
+	sgpUiNumberBoxEditBox = NULL;
+	sgpUiAskCancelBtn = NULL;
+	sgpUiAskButtonOk = NULL;
+	sgfUiNumberActive = FALSE;
 }
 
 void __fastcall UICloseNumberBox(void)
@@ -3371,8 +3362,8 @@ void __fastcall UICloseNumberBox(void)
 
 void __fastcall UIDrawNumberBox(void)
 {
-	if (sgpUi10143440)
-		UIDialogDraw(sgpUi10143440);
+	if (sgpUiAskDialog)
+		UIDialogDraw(sgpUiAskDialog);
 }
 
 void __fastcall UIRegisterAutoMapHandlers(BOOL fRegister)
@@ -3380,11 +3371,11 @@ void __fastcall UIRegisterAutoMapHandlers(BOOL fRegister)
 	if (fRegister)
 	{
 		if (sganUiState[10])
-			WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bcb0, 5);
+			WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bcb0, 5);
 		return;
 	}
 	if (sganUiState[10])
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bcb0, 5);
+		WndProcUnregister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bcb0, 5);
 }
 
 HCELFILE __fastcall UILoadBuySellFile(void)

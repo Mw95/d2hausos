@@ -23,7 +23,7 @@ static BOOL sgfReadInThread; static DWORD sgdwHackSizeTick; static DWORD sgadwQS
 
 static __inline void QServerRemoveClient(QSERVER *ptServer, int nClientId);
 static __inline void QServerFreeClient(QSCLIENT *ptClient);
-static __inline void QServerFreeBlocks(QSERVER *ptServer);
+void QServerFreeBlocks(QSERVER *ptServer);
 static __inline void QServerAddAddress(QSERVER *ptServer, DWORD *pdwAddress);
 static BOOL __fastcall QServerReleaseAddress(QSERVER *ptServer, DWORD *pdwAddress);
 static __inline void QServerExpireRates(QSERVER *ptServer, DWORD dwNow);
@@ -479,10 +479,10 @@ static __inline void QServerRemoveClient(QSERVER *ptServer, int nClientId)
 	LeaveCriticalSection(&ptServer->ptClientLocks[dwBucket]);
 #line 960
 	D2ASSERT(nClientId == ptList->clientID);
+	QServerTrace("QSRV", "[sRemoveClient]  Remove client %d %s refcount=%d life=%d", nClientId, inet_ntoa(*(struct in_addr *)&ptList->dwAddress), ptList->lRefCount, AsyncDataGetTime() - ptList->dwCreateTime);
 	pdwAddress = &ptList->dwAddress;
-	QServerTrace("QSRV", "[sRemoveClient]  Remove client %d %s refcount=%d life=%d", nClientId, inet_ntoa(*(struct in_addr *)pdwAddress), ptList->lRefCount, AsyncDataGetTime() - ptList->dwCreateTime);
 	EnterCriticalSection(&ptServer->tAddressClientLock);
-	dwBucket = *pdwAddress & ptServer->dwClientHashMask;
+	dwBucket = ptServer->dwClientHashMask & ptList->dwAddress;
 	pptHead = &ptServer->pptAddressClients[dwBucket];
 	ptHead = ptServer->pptAddressClients[dwBucket];
 	ptEntry = ptServer->pptAddressClients[dwBucket];
@@ -532,7 +532,7 @@ static __inline void QServerFreeClient(QSCLIENT *ptClient)
 	D2FREE2(ptClient);
 }
 
-extern __inline void QServerTraceHackSize(int nSize)
+static __inline void QServerTraceHackSize(int nSize)
 {
 	DWORD dwNow;
 
@@ -1094,20 +1094,15 @@ SOCKET __stdcall QServerGetSocket(QSERVER *ptServer, int nClientId)
 	return 0;
 }
 
-static __inline BOOL QServerBlocksAddresses(QSERVER *ptServer)
-{
-	if (!ptServer->fBlockAddresses)
-		return FALSE;
-	return TRUE;
-}
-
-void __stdcall QSHackList(QSERVER *ptServer, int nClientId, const char *pszFile, int nLine)
+void __stdcall QSHackList(HANDLE hServer, int nClientId, const char *pszFile, int nLine)
 {
 	QSCLIENT *ptClient;
 	struct in_addr tAddress;
 	DWORD dwBucket;
+	QSERVER *ptServer;
 
-	if (!QServerBlocksAddresses(ptServer))
+	ptServer = (QSERVER *)hServer;
+	if (!ptServer->fBlockAddresses)
 		return;
 	dwBucket = ptServer->dwClientHashMask & nClientId;
 	EnterCriticalSection(&ptServer->ptClientLocks[dwBucket]);
@@ -1128,28 +1123,26 @@ void __stdcall QSHackList(QSERVER *ptServer, int nClientId, const char *pszFile,
 	QServerBlockAddress(ptServer, tAddress, pszFile, nLine);
 }
 
-void __stdcall QSHackListIP(QSERVER *ptServer, struct in_addr tAddress, const char *pszFile, int nLine)
+void __stdcall QSHackListIP(HANDLE hServer, struct in_addr tAddress, const char *pszFile, int nLine)
 {
 	QSCLIENT *ptClient;
 	DWORD dwBucket;
-	DWORD dwAddress;
-	int nClientId;
+	QSERVER *ptServer;
 
-	if (!QServerBlocksAddresses(ptServer))
+	ptServer = (QSERVER *)hServer;
+	if (!ptServer->fBlockAddresses)
 		return;
-	dwAddress = tAddress.s_addr;
-	dwBucket = ptServer->dwClientHashMask & dwAddress;
+	dwBucket = ptServer->dwClientHashMask & tAddress.s_addr;
 	EnterCriticalSection(&ptServer->tAddressClientLock);
 	for (ptClient = ptServer->pptAddressClients[dwBucket]; ptClient; ptClient = ptClient->ptNextAddress)
 	{
-		if (ptClient->dwAddress == dwAddress)
+		if (ptClient->dwAddress == tAddress.s_addr)
 			break;
 	}
 	LeaveCriticalSection(&ptServer->tAddressClientLock);
 	if (ptClient)
 	{
-		nClientId = ptClient->clientID;
-		QServerCloseClient(ptServer, nClientId, pszFile, nLine);
+		QServerCloseClient(ptServer, ptClient->clientID, pszFile, nLine);
 	}
 	else
 		QServerTrace("HACK", "[HACKLIST]  Client %s is already closed", inet_ntoa(tAddress));
@@ -1172,12 +1165,12 @@ void __stdcall QSHackListSize(QSERVER *ptServer, const char *pszFile, int nLine)
 	QServerTrace("HACK", "[HACKLIST]  Size:%s  QSHackListSize() from FILE:%s  LINE:%d", ptServer->nNumBlocks, pszFile, nLine);
 }
 
-void __stdcall QServerClose(QSERVER *ptServer, int nClientId, const char *pszFile, int nLine)
+void __stdcall QServerClose(HANDLE hServer, int nClientId, const char *pszFile, int nLine)
 {
-	QSERVER *ptSrv;
+	QSERVER *ptServer;
 
-	ptSrv = ptServer;
-	QServerCloseClient(ptSrv, nClientId, pszFile, nLine);
+	ptServer = (QSERVER *)hServer;
+	QServerCloseClient(ptServer, nClientId, pszFile, nLine);
 }
 
 void __stdcall QSDisconnectIP(QSERVER *ptServer, struct in_addr tAddress, const char *pszFile, int nLine)
@@ -1185,23 +1178,19 @@ void __stdcall QSDisconnectIP(QSERVER *ptServer, struct in_addr tAddress, const 
 	QSCLIENT *ptClient;
 	DWORD dwBucket;
 	CRITICAL_SECTION *ptLock;
-	DWORD dwAddress;
-	int nClientId;
 
-	dwAddress = tAddress.s_addr;
 	ptLock = &ptServer->tAddressClientLock;
-	dwBucket = ptServer->dwClientHashMask & dwAddress;
+	dwBucket = ptServer->dwClientHashMask & tAddress.s_addr;
 	EnterCriticalSection(ptLock);
 	for (ptClient = ptServer->pptAddressClients[dwBucket]; ptClient; ptClient = ptClient->ptNextAddress)
 	{
-		if (ptClient->dwAddress == dwAddress)
+		if (ptClient->dwAddress == tAddress.s_addr)
 			break;
 	}
 	LeaveCriticalSection(ptLock);
 	if (ptClient)
 	{
-		nClientId = ptClient->clientID;
-		QServerCloseClient(ptServer, nClientId, pszFile, nLine);
+		QServerCloseClient(ptServer, ptClient->clientID, pszFile, nLine);
 	}
 	else
 		QServerTrace("HACK", "[HACKLIST]  Client %s is already closed", inet_ntoa(tAddress));
@@ -1275,7 +1264,7 @@ static void __fastcall QServerKick(QSERVER *ptServer, int nClientId, const char 
 		QServerBlockAddress(ptServer, *(struct in_addr *)&dwAddress, pszFile, nLine);
 }
 
-static __inline void QServerFreeBlocks(QSERVER *ptServer)
+void QServerFreeBlocks(QSERVER *ptServer)
 {
 	QSBLOCK *ptBlock;
 	QSBLOCK *ptNext;

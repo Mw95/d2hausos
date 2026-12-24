@@ -941,8 +941,10 @@ BOOL __fastcall ComCallbackEventLeave(DWORD dwFlags, DWORD dwArg, const char *ps
 
 	ptPrev = NULL;
 	for (ptUser = sgptUsers; ptUser; ptPrev = ptUser, ptUser = ptUser->ptNext)
+	{
 		if (!strcmp(ptUser->szName, pszName))
 			break;
+	}
 	if (ptUser)
 		ComCallbackRemoveUser(ptUser, ptPrev);
 	sgnUserCount--;

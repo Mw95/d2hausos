@@ -1,10 +1,12 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\DRLG\\RoomTile.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "Drlg.h"
 #include "RoomTileLocal.h"
-extern int gnRoomTileSymPad0; extern int gnRoomTileSymPad1; extern int gnRoomTileSymPad2; extern int gnRoomTileSymPad3; extern int gnRoomTileSymPad4; extern int gnRoomTileSymPad5; extern int gnRoomTileSymPad6; extern int gnRoomTileSymPad7; extern int gnRoomTileSymPad8; extern int gnRoomTileSymPad9; extern int gnRoomTileSymPad10; extern int gnRoomTileSymPad11; extern int gnRoomTileSymPad12; extern int gnRoomTileSymPad13; extern int gnRoomTileSymPad14; extern int gnRoomTileSymPad15; extern int gnRoomTileSymPad16; extern int gnRoomTileSymPad17; extern int gnRoomTileSymPad18; extern int gnRoomTileSymPad19; extern int gnRoomTileSymPad20; extern int gnRoomTileSymPad21; extern int gnRoomTileSymPad22; extern int gnRoomTileSymPad23; extern int gnRoomTileSymPad24; extern int gnRoomTileSymPad25; extern int gnRoomTileSymPad26; extern int gnRoomTileSymPad27; extern int gnRoomTileSymPad28; extern int gnRoomTileSymPad29; extern int gnRoomTileSymPad30; extern int gnRoomTileSymPad31; extern int gnRoomTileSymPad32; extern int gnRoomTileSymPad33; extern int gnRoomTileSymPad34;
+#include "../UNITS/UnitsLocal.h"
+#include "../PATH/PathLocal.h"
 static const int sgcnPresetOldCells[25] =
 {
 	0, 1, 2, 1, 2, 3, 3, 5, 5, 6, 6, 7, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
@@ -270,7 +272,7 @@ static void __fastcall sAddDoorUnit(ROOM *ptRoom, PTDRLGTILE ptTile, DWORD dwCel
 	}
 	else
 		fOrient9 = nOrient == 9;
-	nIndex = sFindDoorRow((int)ptRoom->ptLevel->nLevelId, dwCell, fOrient9);
+	nIndex = sFindDoorRow((int)ptRoom->ptLevel->eLevelId, dwCell, fOrient9);
 	if (nIndex == -1)
 		return;
 	nUnitX = nX - ptRoom->tCoords.nTileX;
@@ -521,7 +523,7 @@ void __fastcall RoomTileFill(ROOM *ptRoom, DRLGGRID *ptWalls, DRLGGRID *ptOrient
 				DWORD dwFloor;
 
 				dwFloor = (dwCell & ~128) | 0x80000000;
-				if (ptRoom->ptLevel->nLevelId != 74)
+				if (ptRoom->ptLevel->eLevelId != 74)
 					pTileDef = RoomTilePick(ptRoom, 0, 31457280);
 				else
 					pTileDef = RoomTilePick(ptRoom, 0, 31457536);
@@ -993,7 +995,7 @@ DWORD __fastcall RoomTileGetThirdArrayCount(PTDUNGEONROOM ptRoom)
 
 	if (ptRoom == NULL)
 		return 0;
-	ptDrlgRoom = (struct ROOM *)D2CommonDungeonRoomGetDrlgRoom(ptRoom);
+	ptDrlgRoom = DungeonRoomGetDrlgRoom(ptRoom);
 	return ptDrlgRoom->ptDrlgTiles->dwShadowCount;
 }
 
@@ -1065,7 +1067,7 @@ void __fastcall RoomTileUnload(ROOM *ptRoom, BOOL fKeep)
 
 	ptAct = ptRoom->ptLevel->ptAct;
 	if (!fKeep && ptRoom->ptGameRoom)
-		D2CommonDungeonActRemoveRoom(ptAct->ptOwnerAct, ptRoom->ptGameRoom);
+		DungeonActRemoveRoom(ptAct->ptOwnerAct, (PTGAMEROOM)ptRoom->ptGameRoom);
 	ptRoom->ptGameRoom = NULL;
 	DrlgLogicFree(ptRoom);
 	if (!(ptRoom->dwFlags & 1048576))
@@ -1097,7 +1099,7 @@ void __fastcall RoomTileInit(ROOM *ptRoom)
 	DWORD dwMask;
 	DWORD i;
 
-	pszFiles = (char (*)[60])D2CommonLvlTblsGetLevelTypeDef(ptRoom->ptLevel->dwLevelType);
+	pszFiles = (char (*)[60])LvlTblsGetLevelTypeDef(ptRoom->ptLevel->dwLevelType);
 	dwMask = ptRoom->dwDt1Mask;
 	for (i = 0; dwMask && i < 32; i++)
 	{

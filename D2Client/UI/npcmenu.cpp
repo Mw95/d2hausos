@@ -629,7 +629,6 @@ typedef NPCENTRY T_sgatNpcEntries100fcfd8[6];
 typedef NPCRECORD T_sgatNpcRecords[35];
 #define sgatNpcRecords (*(T_sgatNpcRecords *)((BYTE *)&sgtNpcEntryBlock + 3904))
 static int sgnNpcRecords = 35;
-#define sgdwNpcMenu1013de08 sgdwNpcMenu1013de08_hwq
 static DWORD sgdwNpcMenu1013de08;
 static HCELFILE sghNpcMenuGoldBtn;
 struct NPCMENUBLOCK
@@ -1263,7 +1262,7 @@ static BOOL __fastcall UINPCMenuOnTalkTextLine(void)
 	int nFirst;
 	int nText;
 	DWORD hTextList;
-	DWORD dwText;
+	WORD wText;
 
 	nText = UIDialogGetHighlightLine(sgUIState.hDialogTalkMenu);
 	nFirst = sgatNpcRecords[sgUIState.dwRecordIndex].bNoIntroduction ? 2 : 3;
@@ -1273,9 +1272,9 @@ static BOOL __fastcall UINPCMenuOnTalkTextLine(void)
 	hTextList = UITextGetTextList();
 #line 1641
 	D2ASSERT(hTextList != NULL);
-	dwText = D2CommonTextListFindMenuLineIdRaw(hTextList, (DWORD)nText);
-	sgUIState.wChosenText = (WORD)dwText;
-	UITextBeginNpcScroll(UINPCMenuGetActive(), dwText, 0);
+	wText = D2CommonTextListFindMenuLineId(hTextList, nText);
+	sgUIState.wChosenText = wText;
+	UITextBeginNpcScroll(UINPCMenuGetActive(), wText, 0);
 	UINPCMenuSetTalkTextDone();
 	UIDialogDestroy(sgUIState.hDialogTalkMenu);
 	sgUIState.hDialogTalkMenu = NULL;
@@ -1516,108 +1515,111 @@ static BOOL __fastcall UINPCMenuOnWaitingCancel(void)
 	return FALSE;
 }
 
-void __fastcall UINPCMenuOnTransactionResult(SCMD_23 *ptCmd)
+static inline void UINPCMenuOnTradeResult(void)
 {
 	DWORD dwInventory;
 	UNIT *hItem;
 	WORD wString;
 
-	sgUIState.tCmd = *ptCmd;
-	sgUIState.dwPlayerGold = D2CommonStatsUnitGetValue(UnitGetPlayer(), 14);
-	if (sgUIState.CurrentState == 5)
+	dwInventory = UnitGetPlayer()->ptInventory;
+	if (sgUIState.tCmd.bResult <= 6)
 	{
-		dwInventory = UnitGetPlayer()->ptInventory;
-		if (sgUIState.tCmd.bResult <= 6)
+		switch (sgUIState.tCmd.bResult)
 		{
-			switch (sgUIState.tCmd.bResult)
+		case 0:
+			SoundInstCreateOrReuse(sgUIState.dwBoughtItemSound, NULL, 0, 0, 0);
+			sgUIState.dwBoughtItemSound = 0;
+			if (!UnitGetFromId(sgUIState.tCmd.dwItemId, UNIT_ITEM))
 			{
-			case 0:
-				SoundInstCreateOrReuse(sgUIState.dwBoughtItemSound, NULL, 0, 0, 0);
-				sgUIState.dwBoughtItemSound = 0;
-				if (!UnitGetFromId(sgUIState.tCmd.dwItemId, UNIT_ITEM))
-				{
-					sgUIState.dwItemAnswerPending = 1;
-					return;
-				}
-				break;
-			case 1:
-				SoundInstCreateOrReuse(213, NULL, 0, 0, 0);
-				if (UnitGetFromId(sgUIState.tCmd.dwItemId, UNIT_ITEM))
-				{
-					sgUIState.dwItemAnswerPending = 1;
-					return;
-				}
-				break;
-			case 5:
-				PartySetIconsShown();
-				break;
+				sgUIState.dwItemAnswerPending = 1;
+				return;
 			}
-			sgUIState.dwItemAnswerPending = 0;
-			if (sgUIState.hDialogWaiting)
+			break;
+		case 1:
+			SoundInstCreateOrReuse(213, NULL, 0, 0, 0);
+			if (UnitGetFromId(sgUIState.tCmd.dwItemId, UNIT_ITEM))
 			{
-				UIDialogDestroy(sgUIState.hDialogWaiting);
-				sgUIState.hDialogWaiting = NULL;
+				sgUIState.dwItemAnswerPending = 1;
+				return;
 			}
-			SelectClear();
-			sgNpcMenuTrade.bHasItem = 0;
-			sgNpcMenuTrade.dwItemClassId = 0;
-			sgNpcMenuTrade.dwItemId = 0;
-			UINPCMenuEndWaiting();
-			return;
+			break;
+		case 5:
+			PartySetIconsShown();
+			break;
 		}
+		sgUIState.dwItemAnswerPending = 0;
 		if (sgUIState.hDialogWaiting)
 		{
 			UIDialogDestroy(sgUIState.hDialogWaiting);
 			sgUIState.hDialogWaiting = NULL;
 		}
-		switch (sgUIState.tCmd.bResult)
-		{
-		case 15:
-			wString = 3363;
-			break;
-		case 16:
-			wString = 3357;
-			break;
-		case 12:
-			wString = 3362;
-			break;
-		case 10:
-			wString = 3356;
-			break;
-		case 11:
-			wString = 3360;
-			break;
-		case 7:
-		case 8:
-			wString = 3358;
-			break;
-		default:
-			wString = 3361;
-			break;
-		}
-		if (sgUIState.CurrentState == 5)
-		{
-			sgUIState.CurrentState = 6;
-			UIInvSetBuySellDisplaying();
-#line 4434
-			D2ASSERT(sgUIState.hDialogResults == NULL);
-			if (sgUIState.Transaction == 2)
-			{
-				hItem = (UNIT *)D2CommonINVENTORYGetCursorItem(dwInventory);
-				if (sgUIState.dwSoldFromCursor == 1 && hItem && !CursorGetHeldItem())
-					CursorSetHeldItem(hItem);
-			}
-			sgUIState.hDialogResults = UIDialogCreateWithFrame(CursorGetX(), CursorGetY(), UINPCMenuOnResultsContinue, 0, 0, 1, 1, 0, 0, 0, 1);
-			UIDialogSetHighlightMode(sgUIState.hDialogResults, 1);
-			UIDialogAddLine(sgUIState.hDialogResults, (const WCHAR *)D2LangStrGetStringByIndex(wString), 21, 0, 1, 1, NULL, FALSE);
-			UIDialogAddLine(sgUIState.hDialogResults, (const WCHAR *)D2LangStrGetStringByIndex(3403), 15, 0, 0, 1, UINPCMenuOnResultsContinue, TRUE);
-		}
-		else
-		{
-#line 4454
-			D2ASSERT(0);
-		}
+		SelectClear();
+		sgNpcMenuTrade.bHasItem = 0;
+		sgNpcMenuTrade.dwItemClassId = 0;
+		sgNpcMenuTrade.dwItemId = 0;
+		UINPCMenuEndWaiting();
+		return;
 	}
+	if (sgUIState.hDialogWaiting)
+	{
+		UIDialogDestroy(sgUIState.hDialogWaiting);
+		sgUIState.hDialogWaiting = NULL;
+	}
+	switch (sgUIState.tCmd.bResult)
+	{
+	case 15:
+		wString = 3363;
+		break;
+	case 16:
+		wString = 3357;
+		break;
+	case 12:
+		wString = 3362;
+		break;
+	case 10:
+		wString = 3356;
+		break;
+	case 11:
+		wString = 3360;
+		break;
+	case 7:
+	case 8:
+		wString = 3358;
+		break;
+	default:
+		wString = 3361;
+		break;
+	}
+	if (sgUIState.CurrentState == 5)
+	{
+		sgUIState.CurrentState = 6;
+		UIInvSetBuySellDisplaying();
+#line 4434
+		D2ASSERT(sgUIState.hDialogResults == NULL);
+		if (sgUIState.Transaction == 2)
+		{
+			hItem = (UNIT *)D2CommonINVENTORYGetCursorItem(dwInventory);
+			if (sgUIState.dwSoldFromCursor == 1 && hItem && !CursorGetHeldItem())
+				CursorSetHeldItem(hItem);
+		}
+		sgUIState.hDialogResults = UIDialogCreateWithFrame(CursorGetX(), CursorGetY(), UINPCMenuOnResultsContinue, 0, 0, 1, 1, 0, 0, 0, 1);
+		UIDialogSetHighlightMode(sgUIState.hDialogResults, 1);
+		UIDialogAddLine(sgUIState.hDialogResults, (const WCHAR *)D2LangStrGetStringByIndex(wString), 21, 0, 1, 1, NULL, FALSE);
+		UIDialogAddLine(sgUIState.hDialogResults, (const WCHAR *)D2LangStrGetStringByIndex(3403), 15, 0, 0, 1, UINPCMenuOnResultsContinue, TRUE);
+	}
+	else
+	{
+#line 4454
+		D2ASSERT(0);
+	}
+}
+
+void __fastcall UINPCMenuOnTransactionResult(SCMD_23 *ptCmd)
+{
+	sgUIState.tCmd = *ptCmd;
+	sgUIState.dwPlayerGold = D2CommonStatsUnitGetValue(UnitGetPlayer(), 14);
+	if (sgUIState.CurrentState == 5)
+		UINPCMenuOnTradeResult();
 	else if (sgUIState.CurrentState == 10)
 		UINPCMenuOnHireResult();
 }
@@ -3230,7 +3232,6 @@ BOOL __fastcall UINPCMenuFormatItemPrice(UNIT *ptItem, DWORD dwOwn, DWORD *pdwVa
 		return FALSE;
 #line 4604
 	if (D2CommonITEMSGetType(ptItem) == 4)
-#line 4591
 		return FALSE;
 	if (dwOwn)
 	{
@@ -3275,7 +3276,6 @@ BOOL __fastcall UINPCMenuFormatItemPrice(UNIT *ptItem, DWORD dwOwn, DWORD *pdwVa
 			{
 #line 4672
 				if (!D2CommonITEMSDataTestFlags(ptItem, 16))
-#line 4634
 				{
 					D2LangUnicodestrcat(pwszOut, (const WORD *)D2LangStrGetStringByIndex(4022));
 					UIPrependColorCode(pwszOut, 1);
@@ -3499,10 +3499,10 @@ void __fastcall UINPCMenuAddHireListRow(SCMD_47 *ptCmd)
 
 void __fastcall UINPCMenuClearHireListRows(void)
 {
-	int nUsed;
+	int i;
 
-	for (nUsed = (int)&sgUIState.atItems[0].fUsed; nUsed < (int)&sgUIState.atItems[10].fUsed; nUsed += sizeof(UISTATEITEM))
-		*(BOOL *)nUsed = FALSE;
+	for (i = 0; i < 10; i++)
+		sgUIState.atItems[i].fUsed = FALSE;
 }
 
 DWORD __fastcall UINPCMenuGetFirstQuestRecord(void)
@@ -3519,13 +3519,11 @@ void __fastcall UINPCMenuResetState(void)
 {
 	char szPath[MAX_PATH];
 	NPCRECORD *ptRecord;
-	DWORD i;
 	int nRecords;
 
 	UINPCMenuShutdown();
 	sgUIState.dwTradeKind = 0;
-	for (i = 0; i < sizeof(UISTATE) / 4; i++)
-		((DWORD *)&sgUIState)[i] = 0;
+	memset(&sgUIState, 0, sizeof(sgUIState));
 	sgUIState.dwPlayerQuestRecord = D2CommonQuestRecordNew(0);
 	sgUIState.dwGameQuestRecord = D2CommonQuestRecordNew(0);
 	sgUIState.CurrentState = 0;
@@ -3654,7 +3652,3 @@ void __fastcall UINPCMenuOnNpcGreeting(SCMD_84 *ptCmd)
 	}
 }
 
-static void __fastcall sDeadReferences(void)
-{
-	UINPCMenuOnHireResult();
-}

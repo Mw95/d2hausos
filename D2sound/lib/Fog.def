@@ -10,8 +10,8 @@ EXPORTS
     @FogOrdinal10078@8 @10078 NONAME
     @FogOrdinal10079@16 @10079 NONAME
     @FogOrdinal10077@28 @10077 NONAME
-    @FogOrdinal10208@8 @10208 NONAME
-    @FogOrdinal10209@4 @10209 NONAME
+    ?QServerNoteThread@@YIXKPAX@Z @10208 NONAME
+    ?QServerEndThread@@YIXK@Z @10209 NONAME
     gcsCriticalSectionTimer DATA
     gfTimeCriticalSections DATA
     gqwCriticalSectionTimer DATA
