@@ -1379,7 +1379,6 @@ static BOOL __fastcall UISkillDescCalcWeaponPair(int *pnMin, int *pnMax, DWORD *
 	ptSecond = (UNIT *)D2CommonINVENTORYGetLocSlot(dwInventory, 5);
 	if (!D2CommonITEMSTestEffectsActive(ptSecond))
 		ptSecond = NULL;
-#line 1230
 	if (ptFirst && ptSecond && D2CommonITEMSGetType(ptFirst) != 38)
 	{
 		if (D2CommonITEMSGetType(ptSecond) == 38)
@@ -5024,6 +5023,7 @@ void __fastcall UISkillDescDrawTreeHint(int nSkill, int nLevel, int nCharges, in
 	const SKILLDESC *ptDesc;
 	BOOL fBonus;
 	UNIT *ptPlayer;
+	DWORD dwSkill;
 
 	ptDesc = UISkillDescGetRecord(nSkill);
 	if (!ptDesc)
@@ -5033,8 +5033,12 @@ void __fastcall UISkillDescDrawTreeHint(int nSkill, int nLevel, int nCharges, in
 	Unicode wszLevel[32];
 	fBonus = FALSE;
 	ptPlayer = UnitGetPlayer();
-	if (ptPlayer && UISkillDescTestBonus(ptPlayer, nSkill))
-		fBonus = TRUE;
+	if (ptPlayer)
+	{
+		dwSkill = D2CommonSkillsFindByKey(ptPlayer, nSkill);
+		if (dwSkill && D2CommonSkillsCalcNodeLevel(ptPlayer, dwSkill, 1) && !D2CommonSkillsCalcNodeLevel(ptPlayer, dwSkill, 0))
+			fBonus = TRUE;
+	}
 	D2LangUnicodestrcpy(wszText, (const WORD *)D2LangStrGetStringByIndex(4252));
 	if (ptDesc->pfnWriteLevelText)
 	{
@@ -5116,7 +5120,6 @@ extern void UISkillDescWriteButtonText(WORD *pwszText, int nSkill, const SKILLST
 		D2LangUnicodestrcat(pwszText, (const WORD *)D2LangStrGetStringByIndex(22306));
 }
 
-#line 6634
 static BOOL __fastcall UISkillDescHasClassSkill(void)
 {
 	UNIT *ptPlayer;
@@ -5150,7 +5153,6 @@ static BOOL __fastcall UISkillDescHasClassSkill(void)
 	return FALSE;
 }
 
-#line 6522
 void __fastcall UISkillDescDrawButtonHint(int nSkill, DWORD dwColor, int nLevel, int nCharges, int nX, int nY)
 {
 	int nWidth, nHeight;
@@ -5263,7 +5265,6 @@ void __fastcall UISkillDescDrawRequiredHint(int nSkill, int nLevel, int nCharges
 	UISkillDescDrawRequiredText(nSkill, nLevel, nCharges, nX, nY, ptDesc);
 }
 
-#line 6667
 static void UISkillDescDrawSheetNumber(int nValue, DWORD dwColor, int nLeft, int nY, int nRight)
 {
 	char szNumber[32];

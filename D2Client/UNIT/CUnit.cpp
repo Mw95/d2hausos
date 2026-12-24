@@ -82,7 +82,6 @@ static const DWORD sgaeFreeOrder[6] =
 	5,
 };
 
-#line 87
 UNIT * __fastcall UnitGetFromId(DWORD dwId, DWORD eTOU)
 {
 	return UnitListFind(CUnitRow(sgaptUnit, eTOU), dwId & 127, dwId, eTOU);
@@ -109,7 +108,7 @@ UNIT * __fastcall UnitFindReferenced(UNIT *ptUnit)
 	return NULL;
 }
 
-extern UNIT *UnitListUnlink(UNIT **aptTable, DWORD dwId, DWORD eTOU);   __inline UNIT *UnitListUnlink(UNIT **aptTable, DWORD dwId, DWORD eTOU)
+UNIT *UnitListUnlink(UNIT **aptTable, DWORD dwId, DWORD eTOU)
 {
 	DWORD dwList = dwId & 127;
 	UNIT **pptRow = CUnitRow(aptTable, eTOU);
@@ -169,7 +168,6 @@ DWORD __fastcall UnitFindRoom(int nX, int nY)
 	StormSStrPrintf(szMessage, sizeof(szMessage), "Unable to find room for unit...  hControlUnit:%8x  hUnitRoom:%8x  ghAct:%8x  nX:%d  nY:%d", hControlUnit, hUnitRoom, ghAct, nX, nY);
 #line 277
 	D2WARNMSG(szMessage);
-#line 278
 	D2ASSERT(hFindRoom);
 	return hFindRoom;
 }
@@ -478,7 +476,6 @@ UNIT * __fastcall UnitCreateObject(DWORD dwId, DWORD dwClass, int nX, int nY, DW
 	UNIT *ptUnit;
 	int i;
 
-#line 544
 	ptUnit = (UNIT *)D2ALLOC2(sizeof(UNIT));
 	for (i = 0; i < (int)(sizeof(UNIT) / sizeof(DWORD)); i++)
 		((DWORD *)ptUnit)[i] = 0;
@@ -939,12 +936,10 @@ static void __fastcall UnitWalk(UNIT **pptRow, PFNCUNIT pfnUnitFunction)
 	}
 }
 
-#line 2477
 static void __fastcall UnitNothing(UNIT *ptUnit)
 {
 }
 
-#line 1103
 static void __fastcall UnitClearStatsBitmap(UNIT *ptUnit)
 {
 	D2CommonStatsUnitClearFieldEc(ptUnit);
@@ -1025,7 +1020,6 @@ BOOL __fastcall UnitTestPointOnWarpTile(UNIT *ptUnit, int nX, int nY)
 	int nTop;
 	DWORD hRoom;
 
-#line 1323
 	D2ASSERT(ptUnit->eType == UNIT_ROOMTILE);
 	hRoom = D2CommonUnitGetPathRoom(ptUnit);
 	ptWarp = (LVLWARPTXT *)D2CommonDungeonRoomGetUnitWarpDef(hRoom, ptUnit);
@@ -1325,7 +1319,6 @@ static BOOL __fastcall UnitFindComponentBox(UNIT *ptUnit, DWORD dwMode, DWORD dw
 	return FALSE;
 }
 
-#line 1821
 void __fastcall UnitSetTargetFromId(UNIT *ptUnit, DWORD eTOU, DWORD dwId)
 {
 	D2CommonUnitSetTarget(ptUnit, UnitGetFromId(dwId, eTOU));
@@ -1462,7 +1455,6 @@ void __fastcall UnitUpdateObjects(void)
 		for (ptUnit = pptRow[i]; ptUnit; ptUnit = ptNext)
 		{
 			ptNext = CUnitNext(ptUnit);
-#line 2069
 			D2ASSERT(ptUnit->eType == UNIT_OBJECT);
 			ObjectUpdateEnvEffect(ptUnit, 0);
 		}
@@ -1496,7 +1488,6 @@ void __fastcall UnitSetDead(UNIT *ptUnit)
 	ptUnit->dwFlags0 |= CUNITFLAG_DEAD;
 }
 
-#line 1438
 BOOL __fastcall UnitIsPlayerOrMonster(UNIT *ptUnit)
 {
 #line 1815
@@ -1506,7 +1497,6 @@ BOOL __fastcall UnitIsPlayerOrMonster(UNIT *ptUnit)
 	return FALSE;
 }
 
-#line 2111
 BOOL __fastcall UnitIsDead(UNIT *ptUnit)
 {
 	DWORD dwMode;
@@ -1729,7 +1719,6 @@ const WORD * __fastcall UnitGetName(UNIT *ptUnit)
 		}
 		return NULL; }
 }
-#line 2401
 
 BOOL __fastcall UnitUpdateDrawColorCount(UNIT *ptUnit)
 {
@@ -1748,7 +1737,6 @@ void __fastcall UnitSetDrawColorCount(UNIT *ptUnit)
 	ptUnit->dwDrawColorCount = 3;
 }
 
-#line 2481
 void __fastcall UnitSetLightRadius(UNIT *ptUnit, DWORD dwValue)
 {
 #line 2495
@@ -1930,14 +1918,10 @@ BOOL __fastcall UnitTestSelectPet(UNIT *hControlUnit, UNIT *ptUnit)
 	else
 	{
 		hSkill = D2CommonUnitGetLeftSkill(hControlUnit);
-#line 2773
 		if (hSkill && ((SKILLSTXT *)D2CommonDataTblsGetSkill(D2CommonSkillsGetNodeType(hSkill)))->TargetPet)
-#line 2666
 			fTarget = TRUE;
 		hSkill = D2CommonUnitGetRightSkill(hControlUnit);
-#line 2782
 		if (!(hSkill && ((SKILLSTXT *)D2CommonDataTblsGetSkill(D2CommonSkillsGetNodeType(hSkill)))->TargetPet) && !fTarget)
-#line 2669
 			fResult = FALSE;
 		else
 			fResult = RosterPetsGetOwnerId(ptUnit->dwId) == hControlUnit->dwId;
@@ -1956,14 +1940,10 @@ BOOL __fastcall UnitTestSelectAlly(UNIT *hControlUnit, UNIT *ptUnit)
 	if (hControlUnit->eType != UNIT_PLAYER && ptUnit->eType != UNIT_PLAYER && ptUnit->eType != UNIT_MONSTER)
 		return FALSE;
 	hSkill = D2CommonUnitGetLeftSkill(hControlUnit);
-#line 2822
 	if (hSkill && ((SKILLSTXT *)D2CommonDataTblsGetSkill(D2CommonSkillsGetNodeType(hSkill)))->TargetAlly)
-#line 2688
 		fTarget = TRUE;
 	hSkill = D2CommonUnitGetRightSkill(hControlUnit);
-#line 2831
 	if (!(hSkill && ((SKILLSTXT *)D2CommonDataTblsGetSkill(D2CommonSkillsGetNodeType(hSkill)))->TargetAlly) && !fTarget)
-#line 2691
 		return FALSE;
 	dwUnitId = ptUnit->dwId;
 	if (ptUnit->eType == UNIT_MONSTER)
@@ -1993,7 +1973,7 @@ void __fastcall UnitUpdatePathFromServer(UNIT *ptUnit)
 #line 2865
 	D2ASSERT(gnGameType == GT_SINGLE_PLAYER);
 	eType = ptUnit->eType;
-	ptServerUnit = (UNIT *)D2gameDebugFindUnit(eType, ptUnit->dwId);
+	ptServerUnit = DebugFindUnit(eType, ptUnit->dwId);
 	if (!ptServerUnit)
 		return;
 	ptServerPath = ptServerUnit->ptPath;

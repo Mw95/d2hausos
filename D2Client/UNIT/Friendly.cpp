@@ -18,7 +18,10 @@ WORD __fastcall FriendlyGetUnitParty(UNIT *ptUnit)
 	return 65535;
 }
 
-#line 25
+void __fastcall FriendlyNothing(void)
+{
+}
+
 void __fastcall FriendlyNothingSecond(void)
 {
 }
@@ -27,12 +30,6 @@ void __stdcall FriendlyNothingThird(DWORD dwUnused1)
 {
 }
 
-#line 21
-void __fastcall FriendlyNothing(void)
-{
-}
-
-#line 33
 void __fastcall FriendlyNothingFourth(DWORD dwUnit, DWORD dwTarget)
 {
 }

@@ -241,7 +241,6 @@ static BOOL __fastcall UIUseItemReleaseButtons(int nX, int nY)
 	return fActed;
 }
 
-#line 251
 static BOOL __fastcall UIUseItemOnDialogAnswer(void)
 {
 	return FALSE;
@@ -349,10 +348,8 @@ void __stdcall UIUseItemOnKeyClose(_PARAMS *ptMsg)
 void __fastcall UIUseItemDrawPanel(void)
 {
 	D2CELCONTEXT tCelContext;
-	DWORD dwInv;
 	UNIT *hItem;
 	int nTop;
-	int i;
 
 	if (sgdwUseItem1014391c)
 	{
@@ -380,8 +377,7 @@ void __fastcall UIUseItemDrawPanel(void)
 			hItem = UnitGetFromId(sgdwUseItemItem, 4);
 			if (!hItem)
 				return;
-			for (i = 0; i < (int)(sizeof tCelContext / sizeof(DWORD)); i++)
-				((DWORD *)&tCelContext)[i] = 0;
+			memset(&tCelContext, 0, sizeof(tCelContext));
 			if (!GFXUTILUnitGetCelContext(&tCelContext, hItem, 0, 0, 0, &dwCel, 1, (DWORD)-1))
 				return;
 			if (!D2CMPSpriteCacheGetContextCel(&tCelContext, 0, 1))
@@ -418,8 +414,7 @@ void __fastcall UIUseItemDrawContents(void)
 	dwFont = D2WinFontSet(1);
 	if (sgdwUseItemMode == 1 || sgdwUseItemMode == 0)
 	{
-		for (i = 0; i < (int)(sizeof tCelContext / sizeof(DWORD)); i++)
-			((DWORD *)&tCelContext)[i] = 0;
+		memset(&tCelContext, 0, sizeof(tCelContext));
 		tCelContext.dwDirection = 0;
 		if (sgdwUseItemMode == 0)
 			tCelContext.hCelFile = sghUseItemHoradric;
@@ -481,7 +476,6 @@ void __fastcall UIUseItemDrawContents(void)
 					ptNext = ptLine->ptNext;
 #line 705
 					D2FREE2(ptLine->pwszText);
-#line 706
 					D2FREE2(ptLine);
 					nLineY += 20;
 					ptLine = ptNext;
@@ -494,7 +488,7 @@ void __fastcall UIUseItemDrawContents(void)
 	D2WinFontSet(dwFont);
 }
 
-extern void UIUseItemDropDialog(void);   __inline void UIUseItemDropDialog(void)
+void UIUseItemDropDialog(void)
 {
 	if (sghUseItemDialog)
 	{
@@ -559,7 +553,7 @@ void __fastcall UIUseItemOnServerState(SCMD_51 *ptCmd)
 	}
 }
 
-__inline void __fastcall UIUseItemToggleItem(UNIT *hItem)
+void __fastcall UIUseItemToggleItem(UNIT *hItem)
 {
 	if (sgdwUseItem1014391c == 1)
 	{
@@ -582,7 +576,6 @@ __inline void __fastcall UIUseItemToggleItem(UNIT *hItem)
 	}
 }
 
-#line 244
 void __stdcall UIUseItemOnChar(_PARAMS *ptMsg)
 {
 	ptMsg->dwHandled = 1;
@@ -590,7 +583,6 @@ void __stdcall UIUseItemOnChar(_PARAMS *ptMsg)
 	StormSMsgBreakHandlerChain(ptMsg);
 }
 
-#line 874
 void __fastcall UIUseItemOpenPanel(void)
 {
 	RECT tRect;

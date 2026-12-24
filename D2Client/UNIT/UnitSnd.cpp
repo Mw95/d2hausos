@@ -1073,7 +1073,6 @@ static void __fastcall UnitSndSetAmbientTick(UNIT *ptUnit, DWORD dwTick);
 
 #define NUM_LEVEL_IDS			133
 
-#line 1089
 static __inline DWORD UnitSndGetGfxClass(UNIT *ptUnit)
 {
 	DWORD eType = ptUnit->eType;
@@ -1085,7 +1084,6 @@ static __inline DWORD UnitSndGetGfxClass(UNIT *ptUnit)
 	return dwClass;
 }
 
-#line 1078
 static __inline DWORD UnitSndGetGfxType(UNIT *ptUnit)
 {
 	DWORD eType = ptUnit->eType;
@@ -1097,7 +1095,6 @@ static __inline DWORD UnitSndGetGfxType(UNIT *ptUnit)
 	return eType;
 }
 
-#line 1100
 static __inline DWORD UnitSndGetGfxMode(UNIT *ptUnit)
 {
 	DWORD eType = ptUnit->eType;
@@ -1351,7 +1348,6 @@ void __fastcall UnitSndGetHitSounds(UNIT *ptUnit, DWORD dwHitClass, BOOL fHit, D
 		}
 	}
 }
-#line 5166
 
 DWORD __fastcall UnitSndGetHitClassGroup(UNIT *ptUnit, DWORD dwHitClass)
 {
@@ -1591,7 +1587,7 @@ DWORD __fastcall UnitSndGetFootstepSound(UNIT *ptUnit, BOOL fRun)
 	return dwSound;
 }
 
-extern DWORD UnitSndLastStep(UNIT *ptUnit);   __inline DWORD UnitSndLastStep(UNIT *ptUnit)
+DWORD UnitSndLastStep(UNIT *ptUnit)
 {
 #line 5430
 	D2ASSERT(ptUnit);
@@ -1715,7 +1711,7 @@ void __fastcall UnitSndRemoveSkillSounds(UNIT *ptUnit)
 	}
 }
 
-extern BYTE UnitSndModeTaken(UNIT *ptUnit);   __inline BYTE UnitSndModeTaken(UNIT *ptUnit)
+BYTE UnitSndModeTaken(UNIT *ptUnit)
 {
 #line 5342
 	D2ASSERT(ptUnit);
@@ -1739,7 +1735,7 @@ static __inline UNITSNDOBJECT *UnitSndObject(UNIT *ptUnit, int nMode)
 	return sgaptUnitSndObjects[eUnitClass];
 }
 
-extern void UnitSndPlayObjectSound(UNIT *ptUnit, DWORD dwSound);   __inline void UnitSndPlayObjectSound(UNIT *ptUnit, DWORD dwSound)
+void UnitSndPlayObjectSound(UNIT *ptUnit, DWORD dwSound)
 {
 	DWORD hInst;
 	DWORD hNode;
@@ -2125,9 +2121,7 @@ void __fastcall UnitSndPlayModeSounds(UNIT *ptUnit, DWORD dwMode, BOOL fMode)
 	ptRecord = UnitSndGetMonsterRecord(ptUnit);
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	if (hSkill)
-#line 6244
 		dwSkill = D2CommonSkillsGetNodeType(hSkill);
-#line 5535
 	else
 		dwSkill = 319;
 	if (dwMode == 14)
@@ -2226,7 +2220,7 @@ static void __fastcall UnitSndRemoveMonsterSounds(UNIT *ptUnit)
 		ptNode = ptNext;
 	}
 }
-__inline void UnitSndSetLastSoundTick(UNIT *ptUnit, DWORD dwTick)
+void UnitSndSetLastSoundTick(UNIT *ptUnit, DWORD dwTick)
 {
 #line 5397
 	D2ASSERT(ptUnit);
@@ -2253,7 +2247,6 @@ static void __fastcall UnitSndPlayDeathHitSounds(UNIT *ptUnit, DWORD dwMode)
 	UnitSndGetHitSounds(ptUnit, dwHitClass, (BOOL)dwMode, &dwSound, &dwSound2);
 	hInst = SoundInstCreateOrReuse(dwSound, ptUnit, 0, 0, 0);
 	SoundInstCreateOrReuse(dwSound2, ptUnit, 0, 0, 0);
-#line 5386
 	if (hInst && ptUnit == UnitGetPlayer())
 		SoundInstSetVolume(hInst, 255);
 	if (eType == UNIT_MONSTER && dwMode == 0)
@@ -2287,7 +2280,6 @@ static void __fastcall UnitSndPlayDeathHitSounds(UNIT *ptUnit, DWORD dwMode)
 			if (!fSpeaking)
 			{
 				if (dwModeSound)
-#line 5452
 					SoundInstCreateOrReuse(dwModeSound, ptUnit, dwDelay, 0, 0);
 				if (dwModeSound == 745)
 				{
@@ -2624,7 +2616,7 @@ void __fastcall UnitSndPlayEventById(DWORD dwId, BYTE bType, WORD wEvent)
 		UnitSndPlayPlayerEvent(ptUnit, wEvent);
 }
 
-extern DWORD UnitSndPaused(UNIT *ptUnit);   __inline DWORD UnitSndPaused(UNIT *ptUnit)
+DWORD UnitSndPaused(UNIT *ptUnit)
 {
 #line 5452
 	D2ASSERT(ptUnit);

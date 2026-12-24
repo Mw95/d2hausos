@@ -17,7 +17,7 @@ HCELFILE __fastcall ArchiveLoadCel(const char *pszName, DWORD eType)
 
 	strcpy(szPath, pszName);
 	strcat(szPath, D2CMPSpriteCacheGetExtension(eType));
-	pFile = ArchiveAllocBufferAndRead((HD2ARCHIVE)D2WinArchiveGetArchive(),
+	pFile = ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(),
 #line 75
 		szPath, NULL, D2_THIS_FILE, __LINE__);
 	D2CMPCelFileLoadSerialized(pFile, &hCelFile, D2_THIS_FILE, __LINE__, -1, szPath);
@@ -32,7 +32,7 @@ HCELFILE __fastcall ArchiveLoadCelWithSize(const char *pszName, DWORD *pdwSize, 
 
 	strcpy(szPath, pszName);
 	strcat(szPath, D2CMPSpriteCacheGetExtension(eType));
-	pFile = ArchiveAllocBufferAndRead((HD2ARCHIVE)D2WinArchiveGetArchive(),
+	pFile = ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(),
 #line 90
 		szPath, pdwSize, D2_THIS_FILE, __LINE__);
 	D2CMPCelFileLoadSerialized(pFile, &hCelFile, D2_THIS_FILE, __LINE__, -1, szPath);

@@ -148,7 +148,7 @@ static void __fastcall D2SoundCreateDevice(void)
 		D2SoundShutdown();
 		return;
 	}
-	hResult = sglpDirectSound->SetCooperativeLevel(D2gfxWindowGetHandle(), DSSCL_PRIORITY);
+	hResult = sglpDirectSound->SetCooperativeLevel((HWND)WindowGetHandle(), DSSCL_PRIORITY);
 	if (FAILED(hResult))
 	{
 		FogErrorManagerLog("DirectSound error: %s returned on SetCooperativeLevel", D2SoundErrorString(hResult));

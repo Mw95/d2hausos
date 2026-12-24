@@ -2,7 +2,7 @@
 #include "glCore.h"
 #include "D2GlideImports.h"
 
-struct GLTILE;
+struct D2TILE;
 
 struct GLTILEPOINT
 {
@@ -66,8 +66,8 @@ void __fastcall GlideFloorGridInit(void)
 	for (r = 0; r < 5; r++)
 		for (c = 0; c < 6; c++)
 		{
-			sgaptTileStrips[r][c * 2] = &sgatTileGrid[r * 6 + c];
-			sgaptTileStrips[r][c * 2 + 1] = &sgatTileGrid[(r + 1) * 6 + c];
+			sgaptTileStrips[r][c << 1] = &sgatTileGrid[r * 6 + c];
+			sgaptTileStrips[r][(c << 1) + 1] = &sgatTileGrid[(r + 1) * 6 + c];
 		}
 }
 
@@ -80,7 +80,7 @@ DWORD __fastcall GlideTilePointColor(const GLTILEPOINT *ptPoint)
 		| pbRow[ptPoint->bBlue];
 }
 
-void __fastcall GlideDrawTile(GLTILE *pTile, const GLTILEPOINT *ptPoints, DWORD dwX, DWORD dwY, DWORD dwTileX, DWORD dwTileY, BYTE bAlpha, DWORD dwBoundaryMode, int nFilter)
+void __fastcall GlideDrawTile(D2TILE *pTile, const GLTILEPOINT *ptPoints, DWORD dwX, DWORD dwY, DWORD dwTileX, DWORD dwTileY, BYTE bAlpha, DWORD dwBoundaryMode, int nFilter)
 {
 	int i;
 

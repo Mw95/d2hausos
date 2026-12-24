@@ -112,7 +112,7 @@ void WINAPI D3DEngineClose(void)
 	}
 }
 
-void __fastcall D3DDrawTile(D3DTILE *pTile, const D3DTILEPOINT *ptPoints, DWORD dwX, DWORD dwY, DWORD dwTileX, DWORD dwTileY, BYTE bAlpha, DWORD dwBoundaryMode, int nFilter)
+void __fastcall D3DDrawTile(D2TILE *pTile, const D3DTILEPOINT *ptPoints, DWORD dwX, DWORD dwY, DWORD dwTileX, DWORD dwTileY, BYTE bAlpha, DWORD dwBoundaryMode, int nFilter)
 {
 	const BYTE *pbRow;
 	HRESULT hResult;

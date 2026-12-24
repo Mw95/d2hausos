@@ -527,7 +527,7 @@ static inline void SCmdWriteSave(void)
 	D2ASSERT(gszPlrName[0] != '\0');
 	if (sgdwSaveUsed >= 130)
 	{
-		sgptParams->wCharFlags = *(WORD *)(sgpbSave + 24);
+		sgptInitParams->wCharFlags = *(WORD *)(sgpbSave + 24);
 		FogSafesockGetSavePath(szDir, sizeof(szDir));
 		sprintf(szFile, "%s%s.d2s", szDir, gszPlrName);
 		pFile = fopen(szFile, "wb");
@@ -686,7 +686,6 @@ static void __fastcall SCmdOnJoinAct(BYTE *pbCmd)
 	MsgSendJoinAct(pbCmd);
 }
 
-#line 1631
 static __inline int SCmdGetUnitActNum(UNIT *ptUnit)
 {
 	DWORD hRoom;
@@ -979,7 +978,18 @@ static void __fastcall SCmdOnMonsterModeSeven(UNIT *hUnit, BYTE *pbCmd)
 	UnitModeDispatchByType(7, hUnit, &tArgs, 1);
 }
 
-#line 1972
+static void __fastcall SCmdOnUnitMsg6E(UNIT *hUnit, BYTE *pbCmd)
+{
+}
+
+static void __fastcall SCmdOnUnitMsg6F(UNIT *hUnit, BYTE *pbCmd)
+{
+}
+
+static void __fastcall SCmdOnUnitMsg72(UNIT *hUnit, BYTE *pbCmd)
+{
+}
+
 static void __fastcall SCmdOnUnitOverlay(BYTE *pbCmd)
 {
 	SCMD107_OVERLAY *ptCmd = (SCMD107_OVERLAY *)pbCmd;
@@ -1373,17 +1383,17 @@ static __inline void __fastcall SCmdReadPlayerLifeAndPos(BYTE *pbCmd, SCMD_18DAT
 {
 	BITBUFFER tBits;
 
-	FogBitManipInitBuffer(&tBits, pbCmd, 15);
-	ptData->bCmd = (BYTE)FogBitManipReadUnsigned(&tBits, 8);
-	ptData->wHitpoints = (WORD)FogBitManipReadUnsigned(&tBits, 15);
-	ptData->wMana = (WORD)FogBitManipReadUnsigned(&tBits, 15);
-	ptData->wStamina = (WORD)FogBitManipReadUnsigned(&tBits, 15);
-	ptData->bHpRegen = (BYTE)FogBitManipReadUnsigned(&tBits, 7);
-	ptData->bManaRecovery = (BYTE)FogBitManipReadUnsigned(&tBits, 7);
-	ptData->wX = (WORD)FogBitManipReadUnsigned(&tBits, 16);
-	ptData->wY = (WORD)FogBitManipReadUnsigned(&tBits, 16);
-	ptData->bDeltaX = (BYTE)FogBitManipReadUnsigned(&tBits, 8);
-	ptData->bDeltaY = (BYTE)FogBitManipReadUnsigned(&tBits, 8);
+	BitManipInitBuffer(&tBits, pbCmd, 15);
+	ptData->bCmd = (BYTE)BitManipReadUnsigned(&tBits, 8);
+	ptData->wHitpoints = (WORD)BitManipReadUnsigned(&tBits, 15);
+	ptData->wMana = (WORD)BitManipReadUnsigned(&tBits, 15);
+	ptData->wStamina = (WORD)BitManipReadUnsigned(&tBits, 15);
+	ptData->bHpRegen = (BYTE)BitManipReadUnsigned(&tBits, 7);
+	ptData->bManaRecovery = (BYTE)BitManipReadUnsigned(&tBits, 7);
+	ptData->wX = (WORD)BitManipReadUnsigned(&tBits, 16);
+	ptData->wY = (WORD)BitManipReadUnsigned(&tBits, 16);
+	ptData->bDeltaX = (BYTE)BitManipReadUnsigned(&tBits, 8);
+	ptData->bDeltaY = (BYTE)BitManipReadUnsigned(&tBits, 8);
 }
 
 static void __fastcall SCmdOnPlayerLifeAndPos(BYTE *pbCmd)
@@ -1420,27 +1430,17 @@ static __inline void __fastcall SCmdReadPlayerStatsAndPos(BYTE *pbCmd, SCMD_95DA
 {
 	BITBUFFER tBits;
 
-	FogBitManipInitBuffer(&tBits, pbCmd, 13);
-	ptData->bCmd = (BYTE)FogBitManipReadUnsigned(&tBits, 8);
-	ptData->wHitpoints = (WORD)FogBitManipReadUnsigned(&tBits, 15);
-	ptData->wMana = (WORD)FogBitManipReadUnsigned(&tBits, 15);
-	ptData->wStamina = (WORD)FogBitManipReadUnsigned(&tBits, 15);
-	ptData->wX = (WORD)FogBitManipReadUnsigned(&tBits, 16);
-	ptData->wY = (WORD)FogBitManipReadUnsigned(&tBits, 16);
-	ptData->bDeltaX = (BYTE)FogBitManipReadUnsigned(&tBits, 8);
-	ptData->bDeltaY = (BYTE)FogBitManipReadUnsigned(&tBits, 8);
+	BitManipInitBuffer(&tBits, pbCmd, 13);
+	ptData->bCmd = (BYTE)BitManipReadUnsigned(&tBits, 8);
+	ptData->wHitpoints = (WORD)BitManipReadUnsigned(&tBits, 15);
+	ptData->wMana = (WORD)BitManipReadUnsigned(&tBits, 15);
+	ptData->wStamina = (WORD)BitManipReadUnsigned(&tBits, 15);
+	ptData->wX = (WORD)BitManipReadUnsigned(&tBits, 16);
+	ptData->wY = (WORD)BitManipReadUnsigned(&tBits, 16);
+	ptData->bDeltaX = (BYTE)BitManipReadUnsigned(&tBits, 8);
+	ptData->bDeltaY = (BYTE)BitManipReadUnsigned(&tBits, 8);
 }
 
-#line 1952
-static void __fastcall SCmdOnUnitMsg6E(UNIT *hUnit, BYTE *pbCmd)
-{
-}
-
-static void __fastcall SCmdOnUnitMsg6F(UNIT *hUnit, BYTE *pbCmd)
-{
-}
-
-#line 2899
 static void __fastcall SCmdOnPlayerStatsAndPos(BYTE *pbCmd)
 {
 	SCMD_95DATA tData;
@@ -1473,13 +1473,13 @@ static __inline void __fastcall SCmdReadPlayerStaminaAndPos(BYTE *pbCmd, SCMD_96
 {
 	BITBUFFER tBits;
 
-	FogBitManipInitBuffer(&tBits, pbCmd, 9);
-	ptData->bCmd = (BYTE)FogBitManipReadUnsigned(&tBits, 8);
-	ptData->wStamina = (WORD)FogBitManipReadUnsigned(&tBits, 15);
-	ptData->wX = (WORD)FogBitManipReadUnsigned(&tBits, 16);
-	ptData->wY = (WORD)FogBitManipReadUnsigned(&tBits, 16);
-	ptData->bDeltaX = (BYTE)FogBitManipReadUnsigned(&tBits, 8);
-	ptData->bDeltaY = (BYTE)FogBitManipReadUnsigned(&tBits, 8);
+	BitManipInitBuffer(&tBits, pbCmd, 9);
+	ptData->bCmd = (BYTE)BitManipReadUnsigned(&tBits, 8);
+	ptData->wStamina = (WORD)BitManipReadUnsigned(&tBits, 15);
+	ptData->wX = (WORD)BitManipReadUnsigned(&tBits, 16);
+	ptData->wY = (WORD)BitManipReadUnsigned(&tBits, 16);
+	ptData->bDeltaX = (BYTE)BitManipReadUnsigned(&tBits, 8);
+	ptData->bDeltaY = (BYTE)BitManipReadUnsigned(&tBits, 8);
 }
 
 static void __fastcall SCmdOnPlayerStaminaAndPos(BYTE *pbCmd)
@@ -1537,12 +1537,6 @@ static void __fastcall SCmdOnSkillBonusByPage(BYTE *pbCmd)
 		SkillsAdjustBonusByPage(hUnit, nDelta, dwElemType, bSkillPage);
 }
 
-#line 4266
-static void __fastcall SCmdOnNothingThird(BYTE *pbCmd)
-{
-}
-
-#line 2995
 static void __fastcall SCmdOnSkillLevels(BYTE *pbCmd)
 {
 	SCMD_87 *ptCmd = (SCMD_87 *)pbCmd;
@@ -1658,7 +1652,6 @@ static void __fastcall SCmdOnItemToBodyLoc(BYTE *pbCmd)
 	ItemOnToBodyLoc(&tCmd);
 }
 
-#line 195
 int __fastcall SCmdGetPlayerActNum(void)
 {
 	DWORD hRoom;
@@ -1672,7 +1665,6 @@ int __fastcall SCmdGetPlayerActNum(void)
 	return D2CommonDrlgGetActNum(0, D2CommonDungeonRoomGetLevelId(hRoom));
 }
 
-#line 3159
 static void __fastcall SCmdOnItemSwapHands(BYTE *pbCmd)
 {
 	SCMD_ITEM tCmd;
@@ -1721,7 +1713,6 @@ static void __fastcall SCmdOnItemGridCursor(BYTE *pbCmd)
 	ItemOnGridCursor(&tCmd);
 }
 
-#line 1960
 static void __fastcall SCmdOnUnitMsg70(UNIT *hUnit, BYTE *pbCmd)
 {
 }
@@ -1730,7 +1721,6 @@ static void __fastcall SCmdOnUnitMsg71(UNIT *hUnit, BYTE *pbCmd)
 {
 }
 
-#line 3207
 static void __fastcall SCmdOnItemSkillOnUnit(BYTE *pbCmd)
 {
 	SCMD107_ITEMSKILLUNIT *ptCmd = (SCMD107_ITEMSKILLUNIT *)pbCmd;
@@ -1980,7 +1970,6 @@ static void __fastcall SCmdOnEnvCycle(BYTE *pbCmd)
 	UnitUpdateObjects();
 	SCmdRecountWornItems(UnitGetPlayer());
 }
-#line 3672
 
 static void __fastcall SCmdOnQuestMessage(BYTE *pbCmd)
 {
@@ -2000,12 +1989,6 @@ static void __fastcall SCmdOnHireListClear(BYTE *pbCmd)
 	UINPCMenuClearHireListRows();
 }
 
-#line 1968
-static void __fastcall SCmdOnUnitMsg72(UNIT *hUnit, BYTE *pbCmd)
-{
-}
-
-#line 3691
 static void __fastcall SCmdOnItemListRow(BYTE *pbCmd)
 {
 	SCMD_47 tCmd;
@@ -2222,8 +2205,7 @@ static void __fastcall SCmdOnMissileSpawn(BYTE *pbCmd)
 	DWORD dwLinkedUnitId = ptCmd->dwLinkedUnitId;
 
 	ptOwner = UnitGetControlUnit();
-	for (i = 0; i < (int)(sizeof(tArgs) / sizeof(DWORD)); i++)
-		((DWORD *)&tArgs)[i] = 0;
+	memset(&tArgs, 0, sizeof(tArgs));
 	tArgs.hSource = ptOwner;
 	tArgs.dwFlags = 1073741825;
 	tArgs.nX = nX;
@@ -2407,7 +2389,10 @@ static void __fastcall SCmdOnGuildCounter(BYTE *pbCmd)
 		GuildReceiveCounter(ptCmd->bCounter, ptCmd->abData);
 }
 
-#line 4270
+static void __fastcall SCmdOnNothingThird(BYTE *pbCmd)
+{
+}
+
 static void __fastcall SCmdOnGuildPostPiece(BYTE *pbCmd)
 {
 	SCMD_79 *ptCmd = (SCMD_79 *)pbCmd;
@@ -2653,7 +2638,6 @@ static UNITPACKETS *SCmdGrowUnitPackets(UNIT *ptUnit)
 		UnitSetPackets(ptUnit, ptGrown);
 	}
 	nTotal = ptGrown->nTotal + 5;
-#line 5156
 	pbData = (BYTE *)D2ALLOC2(nTotal * sgnMaxUnitPacketDataSize);
 	memset(pbData, 0, nTotal * sgnMaxUnitPacketDataSize);
 	if (ptGrown->pbData)
@@ -2785,7 +2769,6 @@ void __fastcall SCmdFreeUnitPackets(UNIT *ptUnit)
 		return;
 #line 5807
 	D2FREE2(ptPacket->pbData);
-#line 5808
 	D2FREE2(ptPacket);
 	UnitSetPackets(ptUnit, NULL);
 }

@@ -619,12 +619,13 @@ D2WINCONTROL * __fastcall MainMenusCreateChild(int nControl)
 
 #line 1549
 	D2ASSERT(sgnNumChildren < MAX_CHILDREN);
-	sgaptChildren[sgnNumChildren] = ptChild = (D2WINCONTROL *)D2WinCreateChild((void *)&sgatControls[nControl]);
+	ptChild = (D2WINCONTROL *)D2WinCreateChild(&sgatControls[nControl]);
+	sgaptChildren[sgnNumChildren] = ptChild;
 	sgnNumChildren++;
 	return ptChild;
 }
 
-extern void __stdcall MainMenusRestorePalette(void); __inline void __stdcall MainMenusRestorePalette(void)
+void __stdcall MainMenusRestorePalette(void)
 {
 	MainMenusLoadPalette(gszPaletteCharDat, gszPaletteCharPl2);
 	sgfPaletteLoaded = FALSE;
@@ -1108,7 +1109,7 @@ void __fastcall MainMenusOpenLogin(void)
 		D2SoundSmpMusicSetState(1);
 }
 
-static BOOL __stdcall MainMenusAccountFilter(D2WINEDITBOX *ptEdit, int nPos, char *pchKey)
+BOOL __stdcall MainMenusAccountFilter(D2WINEDITBOX *ptEdit, int nPos, char *pchKey)
 {
 	char ch;
 
@@ -3214,7 +3215,7 @@ BOOL __stdcall MainMenusOnCinematics(_PARAMS *ptMsg)
 	return TRUE;
 }
 
-__inline void __fastcall MainMenusFlushInput(void)
+void __fastcall MainMenusFlushInput(void)
 {
 	MSG tMsg;
 
@@ -3523,7 +3524,7 @@ static __inline void __fastcall MainMenusRestart(void)
 	MainMenusOpen();
 }
 
-extern void __fastcall MainMenusPickGateway(void); __inline void __fastcall MainMenusPickGateway(void)
+void __fastcall MainMenusPickGateway(void)
 {
 	BNGatewayAccess *ptGateways;
 	int nLine;

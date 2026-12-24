@@ -113,8 +113,7 @@ void __fastcall GuildEmblemDrawPicker(void)
 	int nX, nY;
 	int i;
 
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = sghGuildEmblemBckg;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = 0;
@@ -218,8 +217,7 @@ void __fastcall GuildEmblemDrawPicker(void)
 		sgatGuildEmblemIcons[1].dwChosen = 1;
 		sgfGuildEmblemSet = TRUE;
 	}
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = sghGuildEmblemHilite;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = 0;
@@ -233,10 +231,8 @@ void __fastcall GuildEmblemDrawPicker(void)
 static void __cdecl GuildEmblemDrawButtons(void)
 {
 	D2CELCONTEXT tCelContext;
-	int i;
 
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = UILoadBuySellFile();
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = (sgdwGuildEmblemButton1 != 0) + 10;
@@ -260,10 +256,8 @@ static void __cdecl GuildEmblemSetHoverTexts(void)
 static void __fastcall GuildEmblemDrawHighlight(int nSwatch)
 {
 	D2CELCONTEXT tCelContext;
-	int i;
 
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = sghGuildEmblemHilite;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = 0;
@@ -289,8 +283,7 @@ static void __cdecl GuildEmblemDrawEmblems(void)
 	int nX, nY;
 	int i;
 
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = 0;
 	for (i = 1; i < 33; i++)
@@ -309,6 +302,10 @@ static void __cdecl GuildEmblemDrawEmblems(void)
 		pbColors[2] = bColor2;
 		D2gfxScaleDrawCel(&tCelContext, nX, nY, -1, 1, pbColors);
 	}
+}
+
+void __stdcall GuildEmblemOnChar(_PARAMS *ptMsg)
+{
 }
 
 void __fastcall GuildEmblemDrawChosen(void)
@@ -519,10 +516,6 @@ void __stdcall GuildEmblemOnKeyClose(_PARAMS *ptMsg)
 	ptMsg->dwHandled = 1;
 	ptMsg->dwResult = 0;
 	StormSMsgBreakHandlerChain(ptMsg);
-}
-
-void __stdcall GuildEmblemOnChar(_PARAMS *ptMsg)
-{
 }
 
 void __cdecl GuildEmblemFreePictures(void)

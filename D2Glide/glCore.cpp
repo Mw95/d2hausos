@@ -372,7 +372,7 @@ static BOOL __fastcall GlideOpenWindow(HWND hWnd, int nResolution)
 				}
 			}
 			GlideSpriteOpen();
-			D2CMPTileLibrarySetHardwareFree(GlideTileFreed);
+			TileLibrarySetHardwareFree(GlideTileFreed);
 			fResult = TRUE;
 			FogErrorManagerLog("Opening Glide window succeeded, context= %d", sgdwGlideContext);
 		}

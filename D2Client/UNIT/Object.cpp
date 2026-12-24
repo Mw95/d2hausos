@@ -14,7 +14,7 @@ static void __fastcall ObjectShrineOnStorm(UNIT *ptUnit, UNIT *ptPlayer, SHRINES
 static void __fastcall ObjectShrineOnExploding(UNIT *ptUnit, UNIT *ptPlayer, SHRINESTXT *ptShrineData);
 static void __fastcall ObjectShrineOnPoison(UNIT *ptUnit, UNIT *ptPlayer, SHRINESTXT *ptShrineData);
 void __fastcall ObjectShrineOnBooster(UNIT *ptUnit, SHRINESTXT *ptShrineData);
-static void __fastcall ObjectChangeDoorMode(UNIT *ptUnit, DWORD dwParam1, int nParam2);
+void __fastcall ObjectChangeDoorMode(UNIT *ptUnit, DWORD dwParam1, int nParam2);
 static BYTE __fastcall ObjectClientOnRipple(UNIT *ptUnit);
 static BYTE __fastcall ObjectClientOnBlinkSound(UNIT *ptUnit);
 static BYTE __fastcall ObjectClientOnDrinker(UNIT *ptUnit);
@@ -493,8 +493,7 @@ static void __fastcall ObjectShrineOnStorm(UNIT *ptUnit, UNIT *ptPlayer, SHRINES
 	{
 		for (j = 1; j < 5; j++)
 		{
-			for (k = 0; k < (int)(sizeof(CMISSILEARGS) / sizeof(DWORD)); k++)
-				((DWORD *)&tArgs)[k] = 0;
+			memset(&tArgs, 0, sizeof(tArgs));
 			tArgs.dwFlags = 3;
 			tArgs.nX = D2CommonUnitGetX(ptUnit);
 			tArgs.nY = D2CommonUnitGetY(ptUnit);
@@ -524,8 +523,7 @@ static inline void ObjectShrineMissiles(UNIT *ptUnit, UNIT *ptPlayer, DWORD dwMi
 
 	for (i = 0; i < 6; i++)
 	{
-		for (k = 0; k < (int)(sizeof(CMISSILEARGS) / sizeof(DWORD)); k++)
-			((DWORD *)&tArgs)[k] = 0;
+		memset(&tArgs, 0, sizeof(tArgs));
 		tArgs.dwFlags = 1312;
 		tArgs.nX = D2CommonUnitGetX(ptUnit);
 		dwY = D2CommonUnitGetY(ptUnit);
@@ -669,7 +667,7 @@ void __fastcall ObjectOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptArgs)
 	}
 }
 
-static void __fastcall ObjectChangeDoorMode(UNIT *ptUnit, DWORD dwParam1, int nParam2)
+void __fastcall ObjectChangeDoorMode(UNIT *ptUnit, DWORD dwParam1, int nParam2)
 {
 	OBJECTSTXT *ptObjectTxt = OBJECT_DATA(ptUnit)->ptObjectTxt;
 	DWORD dwUnitMode;
@@ -1052,7 +1050,3 @@ DWORD __fastcall ObjectSetOwnerName(UNIT *ptUnit, const char *pszName)
 	return StormSStrCopy(OBJECT_DATA(ptUnit)->szName, pszName, 16);
 }
 
-static void __fastcall sDeadReferences(void)
-{
-	ObjectChangeDoorMode(0, 0, 0);
-}

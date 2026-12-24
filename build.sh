@@ -265,17 +265,18 @@ $C COLLISN/Collisn.cpp COMPOSIT/Composit.cpp DATATBLS/AnimTbls.cpp DATATBLS/Aren
 	DATATBLS/DataTbls.cpp DATATBLS/FieldTbls.cpp DATATBLS/HoradricCube.cpp DATATBLS/InvTbls.cpp DATATBLS/ItemTbls.cpp DATATBLS/LvlTbls.cpp \
 	DATATBLS/MissileTbls.cpp DATATBLS/MonsterTbls.cpp DATATBLS/ObjTbls.cpp DATATBLS/OverlayTbls.cpp \
 	DATATBLS/Sequence.cpp DATATBLS/TokTbls.cpp DATATBLS/TransformTbls.cpp DRLG/Activate.cpp DRLG/Drlg.cpp \
-	DRLG/DrlgAnim.cpp DRLG/DrlgGrid.cpp DRLG/DrlgLogic.cpp DRLG/DrlgRoom.cpp DRLG/DrlgVer.cpp DRLG/DrlgWarp.cpp \
+	DRLG/DrlgAnim.cpp DRLG/DrlgGrid.cpp DRLG/DrlgRoom.cpp DRLG/DrlgVer.cpp DRLG/DrlgWarp.cpp \
 	DRLG/Maze.cpp DRLG/OutDesr.cpp DRLG/Outdoors.cpp DRLG/OutRoads.cpp DRLG/OutMesa.cpp DRLG/OutJung.cpp \
 	DRLG/OutEntry.cpp DRLG/OutPlace.cpp DRLG/OutRoom.cpp DRLG/OutSiege.cpp DRLG/OutWild.cpp DRLG/Preset.cpp \
-	DRLG/TileSub.cpp DUNGEON/Dungeon.cpp ENVIRONMENT/Env.cpp EXCEL/Excel.cpp INVENTORY/Inventory.cpp \
+	DRLG/TileSub.cpp DUNGEON/Dungeon.cpp DUNGEON/Coords.cpp ENVIRONMENT/Env.cpp EXCEL/Excel.cpp INVENTORY/Inventory.cpp \
 	INVENTORY/InvList.cpp ITEMS/ItemMods.cpp ITEMS/Items.cpp ITEMS/ItemsMagic.cpp LOGGING/ProfCore.cpp \
 	MONSTERS/MonsterKillsLog.cpp MONSTERS/MonsterRand.cpp MONSTERS/MonsterRegion.cpp MONSTERS/MONSTERS.cpp \
 	PATH/AStar.cpp PATH/IDAstar.cpp PATH/Path.cpp PATH/PathMisc.cpp PATH/PathUtil.cpp PATH/PathWF.cpp \
 	PATH/Step.cpp QUESTRECORD/QuestRecord.cpp RANDOM/Random.cpp SKILLS/Skills.cpp STATS/States.cpp \
 	STATS/Stats.cpp UNITS/Missile.cpp UNITS/MisStream.cpp UNITS/UnitFinds.cpp UNITS/Units.cpp UNITS/UnitUtil.cpp \
 	TEXT/Text.cpp CHAT/Chat.cpp WAYPOINT/Waypoint.cpp GUILDS/Guilds.cpp SAVELOAD/saveload.cpp STANDIN/Empty01.cpp \
-	STANDIN/Empty02.cpp STANDIN/Empty03.cpp STANDIN/Empty04.cpp STANDIN/Empty05.cpp
+	STANDIN/Empty02.cpp STANDIN/Empty03.cpp STANDIN/Empty04.cpp
+$C /Ob1 DRLG/DrlgLogic.cpp
 D2_TOOLSET=sp4 $C DRLG/RoomTile.cpp LOGGING/Logging.cpp UNITS/UnitRoom.cpp
 OBJ="$O/Collisn.obj $O/Composit.obj $O/AnimTbls.obj $O/Arena.obj $O/BeltTbls.obj $O/DataTbls.obj
 	$O/FieldTbls.obj $O/HoradricCube.obj $O/InvTbls.obj $O/ItemTbls.obj $O/LvlTbls.obj $O/MissileTbls.obj $O/MonsterTbls.obj
@@ -283,13 +284,13 @@ OBJ="$O/Collisn.obj $O/Composit.obj $O/AnimTbls.obj $O/Arena.obj $O/BeltTbls.obj
 	$O/Drlg.obj $O/DrlgAnim.obj $O/DrlgGrid.obj $O/DrlgLogic.obj $O/DrlgRoom.obj $O/DrlgVer.obj
 	$O/DrlgWarp.obj $O/Maze.obj $O/OutDesr.obj $O/Outdoors.obj $O/OutRoads.obj $O/OutMesa.obj
 	$O/OutJung.obj $O/OutEntry.obj $O/OutPlace.obj $O/OutRoom.obj $O/OutSiege.obj $O/OutWild.obj $O/Preset.obj
-	$O/RoomTile.obj $O/TileSub.obj $O/Dungeon.obj $O/Env.obj $O/Excel.obj $O/Inventory.obj $O/InvList.obj
+	$O/RoomTile.obj $O/TileSub.obj $O/Dungeon.obj $O/Coords.obj $O/Env.obj $O/Excel.obj $O/Inventory.obj $O/InvList.obj
 	$O/ItemMods.obj $O/Items.obj $O/ItemsMagic.obj $O/Logging.obj $O/ProfCore.obj $O/MonsterKillsLog.obj $O/MonsterRand.obj
 	$O/MonsterRegion.obj $O/MONSTERS.obj $O/AStar.obj $O/IDAstar.obj $O/Path.obj $O/PathMisc.obj
 	$O/PathUtil.obj $O/PathWF.obj $O/Step.obj $O/QuestRecord.obj $O/Random.obj $O/Skills.obj $O/States.obj
 	$O/Stats.obj $O/Missile.obj $O/MisStream.obj $O/UnitFinds.obj $O/UnitRoom.obj $O/Units.obj $O/UnitUtil.obj $O/Text.obj
 	$O/Chat.obj $O/Waypoint.obj $O/Guilds.obj $O/saveload.obj $O/Empty01.obj $O/Empty02.obj $O/Empty03.obj
-	$O/Empty04.obj $O/Empty05.obj"
+	$O/Empty04.obj"
 $T cl /nologo /c /O1 /Ob2 /Gr /Oy /Gy /Gf /MT /W3 /Ihell /I. /I../include /Fo$O/ hell/Archive.cpp hell/HellString.cpp
 rm -f $O/D2Hell.lib
 $T lib /nologo /out:$O/D2Hell.lib $O/Archive.obj $O/HellString.obj >/dev/null
@@ -603,12 +604,9 @@ for m in Storm D2CMP D2Common D2MCPClient D2Sound D2gfx D2Lang D2Win Fog D2Net D
 done
 cp "$PROP/D2Client/rsrc/102.ico" $O/D2Client102.ico
 $T rc /i $O /fo $O/D2Client.res D2Client.rc >/dev/null
-rm -rf $O/ren
-python3 lib/renobj.py lib/objnames.txt $O/ren $OBJ
-REN=$(for o in $OBJ; do printf '%s/ren/%s ' $O ${o#$O/}; done)
 PDB="$($T pdbdir)/D2Client.pdb"; rm -f "$PDB" $O/D2Client.dll
 LINK_TIME="2001-05-15 00:00:23" $T link /nologo /DLL /INCREMENTAL:NO /OPT:REF,ICF /DEBUG /PDB:C:\\Projects\\Diablo2\\Release\\D2Client.pdb /BASE:0x6fad0000 /MACHINE:IX86 \
-	/DEF:D2Client.def /OUT:$O/D2Client.dll $REN \
+	/DEF:D2Client.def /OUT:$O/D2Client.dll $OBJ \
 	$O/D2CMP.lib $O/D2Common.lib $O/D2Game.lib $O/D2gfx.lib $O/D2Hell.lib $O/D2Lang.lib $O/D2MCPClient.lib \
 	$O/D2Net.lib $O/D2Sound.lib $O/D2Win.lib $O/Fog.lib $O/Storm.lib advapi32.lib imm32.lib \
 	kernel32.lib libcmt.lib user32.lib winmm.lib $O/D2Client.res

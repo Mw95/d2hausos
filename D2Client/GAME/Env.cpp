@@ -79,8 +79,8 @@ struct ENVPARTICLE
 typedef long double ENVX87;
 
 typedef float(__stdcall *PFNENVANGLE)(int nAngle);
-#define FogCosine ((PFNENVANGLE)FogD2QSSocketCosineRaw)
-#define FogSine ((PFNENVANGLE)FogD2QSSocketSineRaw)
+#define FogCosine ((PFNENVANGLE)D2QSSocketCosine)
+#define FogSine ((PFNENVANGLE)D2QSSocketSine)
 
 #define D2ASSERTEXPR(e) ((e) ? (void)0 : (FogErrorManagerAssert(#e, D2_THIS_FILE, __LINE__), exit(-1)))
 #define NUMBER_OF_RAIN_STATES 4
@@ -125,12 +125,12 @@ void __fastcall EnvDrawCelArray(DATAARRAY *ptArray, HCELFILE *phCelFiles);
 
 void __fastcall EnvInit(void)
 {
-	sgptEnvParticles = (DATAARRAY *)FogDataArraysCreate("Environment Particles", 256, sizeof(ENVPARTICLE));
+	sgptEnvParticles = DataArraysCreate("Environment Particles", 256, sizeof(ENVPARTICLE));
 	FogDataArraysInit(sgptEnvParticles);
 	sgnEnvWanted = 0;
-	sgptEnvSplashes = (DATAARRAY *)FogDataArraysCreate("Environment Splashes", 512, sizeof(ENVSPLASH));
+	sgptEnvSplashes = DataArraysCreate("Environment Splashes", 512, sizeof(ENVSPLASH));
 	FogDataArraysInit(sgptEnvSplashes);
-	sgptEnvBubbles = (DATAARRAY *)FogDataArraysCreate("Environment Bubbles", 128, sizeof(ENVSPLASH));
+	sgptEnvBubbles = DataArraysCreate("Environment Bubbles", 128, sizeof(ENVSPLASH));
 	FogDataArraysInit(sgptEnvBubbles);
 	sgfEnvSecondFlash = 0;
 	sgfEnvStorm = 0;
@@ -141,9 +141,9 @@ void __fastcall EnvInit(void)
 
 void __fastcall EnvShutdown(void)
 {
-	FogDataArraysFree(sgptEnvParticles);
-	FogDataArraysFree(sgptEnvSplashes);
-	FogDataArraysFree(sgptEnvBubbles);
+	DataArraysFree(sgptEnvParticles);
+	DataArraysFree(sgptEnvSplashes);
+	DataArraysFree(sgptEnvBubbles);
 }
 
 static __inline void EnvSetLevelSnow(DWORD dwLevel)
@@ -230,7 +230,7 @@ void __fastcall EnvSetRainState(int eState)
 	}
 }
 
-extern void EnvStopSnow(void);   __inline void EnvStopSnow(void)
+void EnvStopSnow(void)
 {
 	if (sgfEnvBlizzard)
 		sgfEnvBlizzard = FALSE;
@@ -489,7 +489,7 @@ void __fastcall EnvAddSplash(int nX, int nY, int nGameX, int nGameY)
 #line 720
 	D2ASSERT(hCtrlUnit);
 	ptSeed = (D2SEED *)&hCtrlUnit->tSeed;
-	dwHandle = FogDataArraysAlloc(sgptEnvSplashes);
+	dwHandle = DataArraysAlloc(sgptEnvSplashes);
 	if (dwHandle == (DWORD)-1)
 		return;
 	tSplash = (ENVSPLASH *)sgptEnvSplashes->pbElements + (short)((int)dwHandle >> 16);
@@ -528,7 +528,7 @@ void __fastcall EnvAddBubble(int nX, int nY, int nGameX, int nGameY)
 #line 762
 	D2ASSERT(hCtrlUnit);
 	ptSeed = (D2SEED *)&hCtrlUnit->tSeed;
-	dwHandle = FogDataArraysAlloc(sgptEnvBubbles);
+	dwHandle = DataArraysAlloc(sgptEnvBubbles);
 	if (dwHandle == (DWORD)-1)
 		return;
 	tSplash = (ENVSPLASH *)sgptEnvBubbles->pbElements + (short)((int)dwHandle >> 16);
@@ -666,36 +666,6 @@ static __inline void EnvUpdatePhase(D2SEED *ptSeed)
 	EnvUpdateWind(ptSeed);
 }
 
-#line 1623
-void __fastcall EnvInitStub(void)
-{
-}
-
-void __fastcall EnvShutdownStub(void)
-{
-}
-
-#line 1619
-void __fastcall EnvDrawCycleText(void)
-{
-}
-
-#line 1615
-void __fastcall EnvStubSecond(void)
-{
-}
-
-#line 1611
-void __fastcall EnvStubFirst(void)
-{
-}
-
-#line 1607
-void __fastcall EnvOnCommandIgnored(BYTE *pbCmd)
-{
-}
-
-#line 907
 void __fastcall EnvUpdateWeather(void)
 {
 	UNIT *hCtrlUnit;
@@ -794,7 +764,7 @@ void __fastcall EnvAddDrop(D2SEED *ptSeed)
 	DWORD dwColor;
 	float flDepth;
 
-	dwHandle = FogDataArraysAlloc(sgptEnvParticles);
+	dwHandle = DataArraysAlloc(sgptEnvParticles);
 	if (dwHandle == (DWORD)-1)
 		return;
 	tParticle = (ENVPARTICLE *)sgptEnvParticles->pbElements + (short)((int)dwHandle >> 16);
@@ -1044,8 +1014,7 @@ void __fastcall EnvDrawCelArray(DATAARRAY *ptArray, HCELFILE *phCelFiles)
 		nShift = nQuarter;
 		break;
 	}
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tContext)[i] = 0;
+	memset(&tContext, 0, sizeof(tContext));
 	tSplash = (ENVSPLASH *)ptArray->pbElements;
 	for (i = 0; i <= ptArray->nLastUsed; i++, tSplash++)
 	{
@@ -1110,10 +1079,26 @@ void __fastcall EnvSetUnreadValue(DWORD dwValue)
 	sgdw1012eb78 = dwValue;
 }
 
-#line 1611
+void __fastcall EnvOnCommandIgnored(BYTE *pbCmd)
+{
+}
 
-#line 1615
+void __fastcall EnvStubFirst(void)
+{
+}
 
-#line 1619
+void __fastcall EnvStubSecond(void)
+{
+}
 
-#line 1623
+void __fastcall EnvDrawCycleText(void)
+{
+}
+
+void __fastcall EnvInitStub(void)
+{
+}
+
+void __fastcall EnvShutdownStub(void)
+{
+}

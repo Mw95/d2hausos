@@ -1,10 +1,9 @@
 #define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\PATH\\IDAstar.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 
-DWORD __fastcall SeedNext(D2SEED *ptSeed);
-int __stdcall PathUtilGetSquareDirection(struct TARGETCOORD tFrom, struct TARGETCOORD tTo);
 
 #define MAXPROOM	50000
 #define IDASTAR_MAX_NODES	900
@@ -142,8 +141,8 @@ static int IDAstarBuildSteps(PTIDASTARNODE ptFound, PTPATHINFO ptPathInfo)
 			ptParent = ptNode->ptParent;
 			if (ptParent == NULL)
 				continue;
-			nDX = (int)ptNode->tCoord.wX - (int)ptParent->tCoord.wX;
-			nDY = (int)ptNode->tCoord.wY - (int)ptParent->tCoord.wY;
+			nDX = ptNode->tCoord.wX - ptParent->tCoord.wX;
+			nDY = ptNode->tCoord.wY - ptParent->tCoord.wY;
 			if (nDX != nPrevDX || nDY != nPrevDY)
 			{
 				adwSteps[MAXPATHLEN - 1 - nSteps] = *(DWORD *)&ptNode->tCoord;
@@ -182,11 +181,11 @@ int __fastcall IDAstarFindPath(PTPATHINFO ptPathInfo)
 	int i;
 
 	ptPathInfo->bTargetRange *= 2;
-	D2CommonDungeonRoomCopyRects(ptPathInfo->hRoomStart, &tArea);
+	DungeonRoomCopyRects(ptPathInfo->hRoomStart, &tArea);
 	tRoom = tArea;
 	if (ptPathInfo->hRoomTarget != NULL && ptPathInfo->hRoomStart != ptPathInfo->hRoomTarget)
 	{
-		D2CommonDungeonRoomCopyRects(ptPathInfo->hRoomTarget, &tOther);
+		DungeonRoomCopyRects(ptPathInfo->hRoomTarget, &tOther);
 		if (tOther.nMinX < tRoom.nMinX)
 		{
 			tArea.nMinX = tOther.nMinX;
@@ -350,7 +349,7 @@ static PTIDASTARNODE __fastcall IDAstarSearch(PTIDASTARCONTEXT ptContext, int nT
 		tNext.wY = (WORD)(ptNode->tCoord.wY + sgcanIDAstarDirOffsets[ptNode->nDir][1]);
 		pnCost = &ptContext->anCost[(tNext.wY + ptContext->nOffsetY) * ptContext->nStride +
 			ptContext->nOffsetX + tNext.wX];
-		if (*pnCost == 0 && D2CommonCollisnTestPatternAnyRaw((DWORD)ptPathInfo->hRoomStart, tNext.wX, tNext.wY, ptPathInfo->dwCollisionPattern, ptPathInfo->dwCollisionTestMask))
+		if (*pnCost == 0 && CollisnTestPatternAny(ptPathInfo->hRoomStart, tNext.wX, tNext.wY, ptPathInfo->dwCollisionPattern, ptPathInfo->dwCollisionTestMask))
 		{
 			*pnCost = 1;
 			ptNode = IDAstarNextTry(ptNode, ptContext);
@@ -359,7 +358,7 @@ static PTIDASTARNODE __fastcall IDAstarSearch(PTIDASTARCONTEXT ptContext, int nT
 			continue;
 		}
 		nCost = (short)(ptNode->nCost + IDAstarStepCost(ptNode, tNext));
-		if (*pnCost != 0 && (DWORD)*pnCost < (DWORD)(int)nCost)
+		if (*pnCost != 0 && *pnCost < (DWORD)(int)nCost)
 		{
 			ptNode = IDAstarNextTry(ptNode, ptContext);
 			if (ptNode == NULL)

@@ -769,7 +769,7 @@ void __fastcall RosterLeaveParty(void)
 	MsgSendPartyCommand(9, ptRoster->dwUnitId);
 }
 
-extern ROSTERINFO *RosterOwn(void);   __inline ROSTERINFO *RosterOwn(void)
+ROSTERINFO *RosterOwn(void)
 {
 	ROSTERINFO *ptRoster = RosterFindEntry(UnitGetPlayer()->dwId);
 

@@ -50,8 +50,8 @@ void __fastcall AsyncDataInit(BOOL fEnable)
 
 #line 123
 	D2ASSERT(!sgfAsyncDataEnabled);
-	StormSFileSetAsyncRate(262144);
-	StormSFileSetDataChunkSize(16384);
+	SFileSetAsyncRate(262144);
+	SFileSetDataChunkSize(16384);
 	if (!fEnable)
 		return;
 #line 136
@@ -269,7 +269,7 @@ void __fastcall AsyncDataSetPriority(ASYNCDATA *ptAsyncData, int nPriority)
 	else if (nPriority != ptAsyncData->nPriority)
 	{
 		ptAsyncData->nPriority = nPriority;
-		StormSFilePrioritizeRequest(ptAsyncData->ptBuffer, nPriority);
+		SFilePrioritizeRequest(ptAsyncData->ptBuffer, nPriority);
 	}
 }
 
@@ -296,7 +296,7 @@ void __fastcall AsyncDataPostponePriorityChanges(BOOL fPostpone)
 	{
 		ptNext = ptAsyncData->ptNextPostponed;
 		if (ptAsyncData->nPriority != ptAsyncData->nPostponedPriority)
-			StormSFilePrioritizeRequest(ptAsyncData->ptBuffer, ptAsyncData->nPriority);
+			SFilePrioritizeRequest(ptAsyncData->ptBuffer, ptAsyncData->nPriority);
 		AsyncDataClearFlags(ptAsyncData, ASYNC_DATA_FLAGS_POSTPONED);
 		ptAsyncData->nPostponedPriority = 0;
 		ptAsyncData->ptNextPostponed = NULL;
@@ -315,7 +315,7 @@ void __fastcall AsyncDataWait(ASYNCDATA *ptAsyncData)
 		AsyncDataComplete(ptAsyncData);
 	if (TEST_FLAG(ptAsyncData->dwFlags, ASYNC_DATA_FLAGS_LOADED))
 		return;
-	StormSFilePrioritizeRequest(ptAsyncData->ptBuffer, 1);
+	SFilePrioritizeRequest(ptAsyncData->ptBuffer, 1);
 	dwRet = WaitForSingleObject(ptAsyncData->ptEvent->hEvent, INFINITE);
 #line 582
 	D2ASSERT(dwRet == WAIT_OBJECT_0);
@@ -375,7 +375,7 @@ void __fastcall AsyncDataFree(ASYNCDATA *ptAsyncData)
 	}
 	if (!AsyncDataIsLoaded(ptAsyncData))
 	{
-		StormSFileCancelRequest(ptAsyncData->ptBuffer);
+		SFileCancelRequest(ptAsyncData->ptBuffer);
 		WaitForSingleObject(ptAsyncData->ptEvent->hEvent, INFINITE);
 		AsyncDataComplete(ptAsyncData);
 	}

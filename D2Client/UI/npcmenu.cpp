@@ -807,7 +807,6 @@ typedef NPCENTRY T_sgatNpcEntries6fbb6018[11];
 typedef NPCRECORD T_sgatNpcRecords[46];
 #define sgatNpcRecords (*(T_sgatNpcRecords *)((BYTE *)&sgtNpcEntryBlock + 5048))
 static int sgnNpcRecords = 46;
-#define sgdwNpcMenu1013de08 sgdwNpcMenu1013de08_hwq
 static DWORD sgdwNpcMenu1013de08;
 static HCELFILE sghNpcMenuGoldBtn;
 #define sgUITalk sgtNpcMenuBlock
@@ -881,7 +880,7 @@ static BOOL __fastcall UINPCMenuAddClassLines(DWORD dwClass, DWORD dwRecord, con
 void __fastcall UINPCMenuCancelTalk(void);
 static void __fastcall UINPCMenuSendTransaction(BOOL fArg, DWORD dwKeyFlags);
 DWORD __fastcall UIInvGetUnused6fbf8ac8(void);
-static void __fastcall UINPCMenuOnHireResult(void);
+void __fastcall UINPCMenuOnHireResult(void);
 static void __fastcall UINPCMenuCreateConfirm(void);
 static BOOL __fastcall UINPCMenuOnConfirmYes(void);
 static BOOL __fastcall UINPCMenuOnConfirmNo(void);
@@ -1027,7 +1026,7 @@ static void UINPCMenuStopSound(void)
 	}
 }
 
-extern void UINPCMenuSetTradeKind(DWORD dwKind);   __inline void UINPCMenuSetTradeKind(DWORD dwKind)
+void UINPCMenuSetTradeKind(DWORD dwKind)
 {
 	sgUIState.CurrentState = 3;
 	sgUIState.dwTradeKind = dwKind;
@@ -1230,7 +1229,30 @@ static BOOL __fastcall UINPCMenuOnTalkMenuOutside(void)
 
 static BOOL __fastcall UINPCMenuOnGossip(void)
 {
-	UINPCMenuSayEntry(sgUIState.ptRecord->dwEntry, TRUE);
+	int nEntry = (int)sgUIState.ptRecord->dwEntry;
+	NPCRECORD *ptRecord;
+	UNIT *ptNpc;
+	int i;
+
+	if (!UINPCMenuGetActive())
+	{
+		UINPCMenuEndInteraction();
+		return TRUE;
+	}
+	UINPCMenuSetTalkTextDone();
+	UIDialogDestroy(sgUIState.hDialogTalkMenu);
+	sgUIState.hDialogTalkMenu = NULL;
+	sgUIState.ptRecord->bEntrySaid = 1;
+	if (!sgUIState.bEntriesRolled)
+	{
+		for (i = 0; i < sgnNpcRecords; i++)
+			UINPCMenuRollEntry(&sgatNpcRecords[i]);
+		sgUIState.bEntriesRolled = 1;
+		nEntry = (int)sgUIState.ptRecord->dwEntry;
+	}
+	ptNpc = UINPCMenuGetActive();
+	ptRecord = sgUIState.ptRecord;
+	UITextBeginNpcScroll(ptNpc, ptRecord->ptEntries[nEntry % (int)ptRecord->dwEntries].wText, 0);
 	return TRUE;
 }
 
@@ -1374,7 +1396,7 @@ static BOOL __fastcall UINPCMenuOnTalkTextLine(void)
 	int nFirst;
 	int nText;
 	DWORD hTextList;
-	DWORD dwText;
+	WORD wText;
 
 	nText = UIDialogGetHighlightLine(sgUIState.hDialogTalkMenu);
 	nFirst = sgatNpcRecords[sgUIState.dwRecordIndex].bNoIntroduction ? 2 : 3;
@@ -1384,9 +1406,9 @@ static BOOL __fastcall UINPCMenuOnTalkTextLine(void)
 	hTextList = UITextGetTextList();
 #line 1757
 	D2ASSERT(hTextList != NULL);
-	dwText = D2CommonTextListFindMenuLineIdRaw(hTextList, (DWORD)nText);
-	sgUIState.wChosenText = (WORD)dwText;
-	UITextBeginNpcScroll(UINPCMenuGetActive(), dwText, 0);
+	wText = D2CommonTextListFindMenuLineId(hTextList, nText);
+	sgUIState.wChosenText = wText;
+	UITextBeginNpcScroll(UINPCMenuGetActive(), wText, 0);
 	UINPCMenuSetTalkTextDone();
 	UIDialogDestroy(sgUIState.hDialogTalkMenu);
 	sgUIState.hDialogTalkMenu = NULL;
@@ -1595,12 +1617,6 @@ static BOOL __fastcall UINPCMenuOnHireListSelect(void)
 	return FALSE;
 }
 
-#line 5338
-void __fastcall UINPCMenuNothing(void)
-{
-}
-
-#line 1969
 static void __fastcall UINPCMenuSendHireRequest(void)
 {
 	GAMECOORD tPos;
@@ -1631,6 +1647,10 @@ static void __fastcall UINPCMenuSendHireRequest(void)
 static BOOL __fastcall UINPCMenuOnWaitingCancel(void)
 {
 	return FALSE;
+}
+
+void __fastcall UINPCMenuNothing(void)
+{
 }
 
 void __fastcall UINPCMenuOnTransactionResult(SCMD_23 *ptCmd)
@@ -1978,7 +1998,6 @@ static BOOL __fastcall UINPCMenuAddImbueLine(void)
 	return TRUE;
 }
 
-#line 2717
 static BOOL __fastcall UINPCMenuOnImbue(void)
 {
 	DWORD dwNpc;
@@ -1998,7 +2017,6 @@ static BOOL __fastcall UINPCMenuOnImbue(void)
 	return TRUE;
 }
 
-#line 2682
 static BOOL __fastcall UINPCMenuAddSocketLine(void)
 {
 	sgatNpcMenus[39].nItems = 4;
@@ -2034,7 +2052,6 @@ static BOOL __fastcall UINPCMenuAddGoToAct5Line(void)
 	return TRUE;
 }
 
-#line 2736
 static int UINPCMenuNameLength(const Unicode *wszName)
 {
 	return Unicode::strlen(wszName);
@@ -2217,7 +2234,6 @@ static BOOL __fastcall UINPCMenuOnResultsContinue(void)
 	}
 #line 3278
 	D2ASSERT(sgUIState.Transaction != HealPlayer);
-#line 3279
 	D2ASSERT(sgUIState.CurrentState != UIStateHealPlayer);
 	sgUIState.CurrentState = 3;
 	UIInvEndBuySellDisplaying();
@@ -2344,7 +2360,6 @@ void __fastcall UINPCMenuRemoveNpcOverlay(UNIT *ptUnit)
 		GfxUnitRemoveOverlayClass(ptUnit, 0, 72);
 }
 
-#line 3584
 void __fastcall UINPCMenuCancelTalk(void)
 {
 	DWORD dwNpcId;
@@ -2356,7 +2371,6 @@ void __fastcall UINPCMenuCancelTalk(void)
 	UIChangeState(8, 1, 0);
 }
 
-#line 3405
 void __fastcall UINPCMenuInit(void)
 {
 	char szPath[MAX_PATH];
@@ -2863,7 +2877,7 @@ static DWORD UINPCMenuSeedRand(DWORD *ptSeed, DWORD nMax)
 	return D2CommonSeedRand(ptSeed, nMax);
 }
 
-extern WORD UINPCMenuToLower(WORD wChar);   __inline WORD UINPCMenuToLower(WORD wChar)
+WORD UINPCMenuToLower(WORD wChar)
 {
 	if (wChar < 256)
 		return ((WORD *)D2LangUnicode_toLowerTable)[wChar];
@@ -3125,7 +3139,6 @@ BOOL __fastcall UINPCMenuSetResurrectLine(int nMenu, BOOL fAdd)
 	return TRUE;
 }
 
-#line 3595
 static BOOL __fastcall UINPCMenuAddClassLines(DWORD dwClass, DWORD dwRecord, const NPCMENULINE *ptLines, int nLines)
 {
 	BOOL fResult = TRUE;
@@ -3208,7 +3221,6 @@ static BOOL UINPCMenuTestRepairable(UNIT *hItem)
 
 static BOOL UINPCMenuTestNotIdentifiable(UNIT *hItem)
 {
-#line 2350
 	if (D2CommonITEMSGetType(hItem) == 4)
 		return TRUE;
 #line 2354
@@ -3216,7 +3228,6 @@ static BOOL UINPCMenuTestNotIdentifiable(UNIT *hItem)
 		return TRUE;
 	if (D2CommonITEMSGetTypeQuest(hItem))
 		return TRUE;
-#line 2364
 	return !D2CommonITEMSTestTypeIdentifiable(D2CommonITEMSGetType(hItem));
 }
 
@@ -3536,7 +3547,7 @@ void __fastcall UINPCMenuOnNpcItemRemoved(DWORD dwItemId)
 	UIInvClearDescAndSelection();
 }
 
-static void __fastcall UINPCMenuOnHireResult(void)
+void __fastcall UINPCMenuOnHireResult(void)
 {
 	BYTE bResult;
 	WORD wString;
@@ -3602,7 +3613,7 @@ static void __fastcall UINPCMenuOnHireResult(void)
 	UIDialogAddLine(sgUIState.hDialogResults, (const WCHAR *)D2LangStrGetStringByIndex(3403), 15, 0, 0, 1, UINPCMenuOnResultsContinue, TRUE);
 }
 
-extern DWORD UINPCMenuGetPrice(UNIT *hItem, DWORD dwKind);   __inline DWORD UINPCMenuGetPrice(UNIT *hItem, DWORD dwKind)
+DWORD UINPCMenuGetPrice(UNIT *hItem, DWORD dwKind)
 {
 	int nLevel;
 
@@ -3624,9 +3635,7 @@ BOOL __fastcall UINPCMenuFormatItemPrice(UNIT *ptItem, DWORD dwOwn, DWORD *pdwVa
 	*pdwValue = 0;
 	if (!ptItem)
 		return FALSE;
-#line 5008
 	if (D2CommonITEMSGetType(ptItem) == 4)
-#line 4995
 		return FALSE;
 	if (dwOwn)
 	{
@@ -3675,7 +3684,6 @@ BOOL __fastcall UINPCMenuFormatItemPrice(UNIT *ptItem, DWORD dwOwn, DWORD *pdwVa
 			{
 #line 5079
 				if (!D2CommonITEMSDataTestFlags(ptItem, 16))
-#line 5038
 				{
 					D2LangUnicodestrcat(pwszOut, (const WORD *)D2LangStrGetStringByIndex(4022));
 					UIPrependColorCode(pwszOut, 1);
@@ -3894,10 +3902,10 @@ void __fastcall UINPCMenuAddHireListRow(SCMD_47 *ptCmd)
 
 void __fastcall UINPCMenuClearHireListRows(void)
 {
-	int nUsed;
+	int i;
 
-	for (nUsed = (int)&sgUIState.atItems[0].fUsed; nUsed < (int)&sgUIState.atItems[10].fUsed; nUsed += sizeof(UISTATEITEM))
-		*(BOOL *)nUsed = FALSE;
+	for (i = 0; i < 10; i++)
+		sgUIState.atItems[i].fUsed = FALSE;
 }
 
 DWORD __fastcall UINPCMenuGetFirstQuestRecord(void)
@@ -3914,7 +3922,6 @@ void __fastcall UINPCMenuResetState(void)
 {
 	char szPath[MAX_PATH];
 	NPCRECORD *ptRecord;
-	DWORD i;
 	int nRecords;
 
 	sgwNpcMenuHireName = 65535;
@@ -3923,8 +3930,7 @@ void __fastcall UINPCMenuResetState(void)
 	sgUIState.field_150 = 0;
 	sgUIState.dwUpdateTick = GetTickCount();
 	sgUIState.dwTradeKind = 0;
-	for (i = 0; i < sizeof(UISTATE) / 4; i++)
-		((DWORD *)&sgUIState)[i] = 0;
+	memset(&sgUIState, 0, sizeof(sgUIState));
 	sgUIState.dwPlayerQuestRecord = D2CommonQuestRecordNew(0);
 	sgUIState.dwGameQuestRecord = D2CommonQuestRecordNew(0);
 	sgUIState.CurrentState = 0;
@@ -3951,7 +3957,6 @@ void __fastcall UINPCMenuResetState(void)
 	}
 }
 
-#line 5342
 void __fastcall UINPCMenuOnQuestRowShowParty(WORD wRow)
 {
 	int i;
@@ -4005,9 +4010,6 @@ void __fastcall UINPCMenuOnNpcHail(SCMD_7D *ptCmd)
 	SoundInstCreateOrReuse(3983, ptUnit, 0, 0, 0);
 }
 
-#line 5338
-
-#line 5395
 void __fastcall UINPCMenuOnScrollTextEnd(DWORD dwUnitId)
 {
 	UNIT *ptNpc;
@@ -4089,7 +4091,3 @@ void __fastcall UINPCMenuReopenAfterHireList(void)
 	UINPCMenuCreateMainMenu();
 }
 
-static void __fastcall sDeadReferences(void)
-{
-	UINPCMenuOnHireResult();
-}

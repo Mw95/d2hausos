@@ -709,7 +709,6 @@ static BOOL __fastcall CharSelAdd(const char *pszName, const char *pszRealm, con
 		gfHardcoreAvailable = TRUE;
 	return TRUE;
 }
-#line 924
 
 BOOL __stdcall CharSelWaitLoop(DWORD dwArg)
 {

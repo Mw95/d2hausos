@@ -176,7 +176,7 @@ void __fastcall VideoPlay(int VideoId)
 		HANDLE hDll;
 
 		fExpansion = TRUE;
-		FogSafesockGetInstallPath(szDll, 260);
+		SafesockGetInstallPath(szDll, 260);
 		strcat(szDll, "d2game.dll");
 		hDll = CreateFileA(szDll, 0, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
 		if (hDll != INVALID_HANDLE_VALUE)
@@ -284,7 +284,7 @@ void __fastcall VideoPlay(int VideoId)
 		GameLeaveNotifyServer();
 	}
 	D2WinArchiveCloseDiscs();
-	D2WinArchiveOpenPlayDisc(DiscAskPlay, DiscAskPlayAgain, FALSE, sgptParams);
+	D2WinArchiveOpenPlayDisc(DiscAskPlay, DiscAskPlayAgain, FALSE, sgptInitParams);
 	sgbVideoBusy = FALSE;
 	FogErrorManagerLog("switch to play cd %d\n", GetTickCount());
 }

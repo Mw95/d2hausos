@@ -153,7 +153,6 @@ static BOOL __fastcall SkillsDruidOnArcticBlastStart(UNIT *ptUnit, int nLevel)
 	return SkillsSorInfernoStartUnused(ptUnit, 230, nLevel);
 }
 
-#line 150
 static void __fastcall SkillsDruidOnHungerUse(UNIT *ptUnit, int nLevel)
 {
 	ptUnit->dwFlags0 |= 64;
@@ -259,15 +258,13 @@ void __fastcall SkillsDruidOnVolcanoHit(UNIT *ptUnit, UNIT *ptTarget, int nLevel
 		D2CommonMissileSetScratchFirst(ptMissile, (DWORD)nCharges);
 }
 
-static void __fastcall SkillsDruidSpawnHurricaneMissile(UNIT *ptUnit, int nLevel);
-
-#line 145
 static BOOL __fastcall SkillsDruidOnHungerStart(UNIT *ptUnit, int nLevel)
 {
 	return TRUE;
 }
 
-#line 258
+static void __fastcall SkillsDruidSpawnHurricaneMissile(UNIT *ptUnit, int nLevel);
+
 void __fastcall SkillsDruidUpdateHurricane(UNIT *ptUnit)
 {
 	DWORD hSkill;

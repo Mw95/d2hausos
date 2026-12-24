@@ -5,7 +5,7 @@ float __stdcall ClientCalcLengthSquared(float fX, float fY)
 	return fX * fX + fY * fY;
 }
 
-extern int ClientMathAbs(int n);   __inline int ClientMathAbs(int n)
+int ClientMathAbs(int n)
 {
 	return n < 0 ? -n : n;
 }

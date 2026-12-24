@@ -452,7 +452,6 @@ static void __fastcall PlrSkillsOnStateStartWerewolf(UNIT *ptUnit, DWORD dwValue
 	UNITMODEARGS tArgs;
 	DWORD hList;
 	BOOL fSequence;
-	int i;
 
 #line 276
 	D2ASSERT(nWolfLevel >= 0 && nWolfLevel <= MAX_SKILL_BASE_LEVEL);
@@ -474,8 +473,7 @@ static void __fastcall PlrSkillsOnStateStartWerewolf(UNIT *ptUnit, DWORD dwValue
 	PlrSkillsNewLook(ptUnit);
 	if (fSequence)
 	{
-		for (i = 0; i < 7; i++)
-			((DWORD *)&tArgs)[i] = 0;
+		memset(&tArgs, 0, sizeof(tArgs));
 		tArgs.field_00 = D2CommonUnitGetX(ptUnit);
 		tArgs.field_04 = D2CommonUnitGetY(ptUnit);
 		UnitModeDispatchByType(25, ptUnit, &tArgs, 0);
@@ -498,7 +496,6 @@ static void __fastcall PlrSkillsOnStateStartWerebear(UNIT *ptUnit, DWORD dwValue
 	UNITMODEARGS tArgs;
 	DWORD hList;
 	BOOL fSequence;
-	int i;
 
 #line 329
 	D2ASSERT(nBearLevel >= 0 && nBearLevel <= MAX_SKILL_BASE_LEVEL);
@@ -520,8 +517,7 @@ static void __fastcall PlrSkillsOnStateStartWerebear(UNIT *ptUnit, DWORD dwValue
 	PlrSkillsNewLook(ptUnit);
 	if (fSequence)
 	{
-		for (i = 0; i < 7; i++)
-			((DWORD *)&tArgs)[i] = 0;
+		memset(&tArgs, 0, sizeof(tArgs));
 		tArgs.field_00 = D2CommonUnitGetX(ptUnit);
 		tArgs.field_04 = D2CommonUnitGetY(ptUnit);
 		UnitModeDispatchByType(25, ptUnit, &tArgs, 0);
@@ -703,7 +699,7 @@ static void __fastcall PlrSkillsOnStateEndTeleport(UNIT *ptUnit, DWORD nState)
 	PlrSkillsOnStateEnd(ptUnit, nState);
 }
 
-extern DWORD PlrSkillsGetListType(DWORD nState);   __inline DWORD PlrSkillsGetListType(DWORD nState)
+DWORD PlrSkillsGetListType(DWORD nState)
 {
 	if (D2CommonStatsTestStateSharedList(nState))
 		return 32;
@@ -996,9 +992,7 @@ static void __fastcall PlrSkillsOnStateEndNest(UNIT *ptUnit, DWORD nState)
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	if (!hSkill)
 		return;
-#line 1049
 	if (D2CommonSkillsGetNodeType(hSkill) != 167)
-#line 619
 		return;
 	nX = D2CommonSkillsGetNodeScratchD(hSkill);
 	nY = D2CommonSkillsGetNodeScratchE(hSkill);
@@ -1019,13 +1013,11 @@ static void __fastcall PlrSkillsOnStateStartThunder(UNIT *ptUnit, DWORD dwValue,
 	int nX;
 	int nY;
 	DWORD dwRandom;
-	int i;
 
 	nX = D2CommonUnitGetX(ptUnit);
 	nY = D2CommonUnitGetY(ptUnit);
 	dwRandom = D2CommonSeedRand(&ptUnit->tSeed, 4) + 166;
-	for (i = 0; i < 22; i++)
-		((DWORD *)&tArgs)[i] = 0;
+	memset(&tArgs, 0, sizeof(tArgs));
 	tArgs.dwFlags = 1;
 	tArgs.hSource = ptUnit;
 	tArgs.nX = nX;
@@ -1235,10 +1227,8 @@ static void __fastcall PlrSkillsCreateCyclone(UNIT *ptUnit, int nValue, int nMax
 static void __fastcall PlrSkillsOnStateStartRedemption(UNIT *ptUnit, DWORD dwValue, DWORD dwValue2, DWORD nState)
 {
 	CMISSILEARGS tArgs;
-	int i;
 
-	for (i = 0; i < 22; i++)
-		((DWORD *)&tArgs)[i] = 0;
+	memset(&tArgs, 0, sizeof(tArgs));
 	tArgs.hSource = ptUnit;
 	tArgs.hSpawnLocation = ptUnit;
 	tArgs.dwMissile = 173;

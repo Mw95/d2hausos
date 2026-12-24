@@ -441,7 +441,6 @@ static void __stdcall UIDialogOnDownKey(_PARAMS *ptMsg)
 	pDialog->nHighlightLine = nLine;
 }
 
-#line 1526
 DIALOGLINE *__fastcall UIDialogGetLine(DIALOG *pDialog, int nLine)
 {
 	if (pDialog && nLine >= 0 && nLine < pDialog->NumLines)
@@ -460,7 +459,6 @@ void __fastcall UIDialogGetBox(DIALOG *pDialog, RECT *ptRect)
 	}
 }
 
-#line 668
 static void __stdcall UIDialogOnEnterKey(_PARAMS *ptMsg)
 {
 	DIALOG *pDialog;
@@ -584,7 +582,6 @@ DIALOG *__fastcall UIDialogCreateWithBackground(int nX, int nY, PFNUIWIDGET pfnA
 	DIALOG *pDialog;
 	D2CEL *hCel;
 	WORD wKey;
-	int i;
 
 	UIRegisterAutoMapHandlers(FALSE);
 	UIInvSetMouseMoveActive(0);
@@ -621,12 +618,11 @@ DIALOG *__fastcall UIDialogCreateWithBackground(int nX, int nY, PFNUIWIDGET pfnA
 	pDialog->fHasBackground = TRUE;
 	sprintf(szPath, "%s\\ui\\menu\\%s", "DATA\\GLOBAL", sgapszDialog100fa318[nMenu]);
 	pDialog->hBackground = ArchiveLoadCel(szPath, 0);
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = pDialog->hBackground;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = 0;
-	hCel = (D2CEL *)D2CMPCelContextGetCel(&tCelContext);
+	hCel = CelContextGetCel(&tCelContext);
 #line 948
 	D2ASSERT(hCel);
 	pDialog->nWidth = (int)D2CMPCelGetWidth(hCel);
@@ -1003,7 +999,6 @@ int __fastcall UIDialogGetHighlightLine(DIALOG *pDialog)
 	return -1;
 }
 
-#line 1544
 BOOL __fastcall UIDialogGetCount(void)
 {
 	return sgnDialogs;

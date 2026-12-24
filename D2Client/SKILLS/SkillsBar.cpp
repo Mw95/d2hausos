@@ -264,9 +264,7 @@ static void __fastcall SkillsBarOnDoubleThrowUse(UNIT *ptUnit, int nLevel)
 	dwMissile = D2CommonITEMSGetTypeMissileType(hItem);
 	if (dwMissile == 65535)
 		return;
-#line 271
 	if (D2CommonITEMSGetType(hItem) == 38)
-#line 266
 	{
 		SkillsGetAimPosition(ptUnit, &dwX, &dwY);
 		MissileSpawnWithParticles(ptUnit, dwMissile, dwX, dwY, (DWORD)nLevel, 0);
@@ -382,9 +380,7 @@ BOOL __fastcall SkillsBarOnLeapStart(UNIT *ptUnit, int nLevel)
 			return FALSE;
 		if (SkillsBarTestPointInTown(ptUnit, nX, nY))
 			return FALSE;
-#line 519
 		nRange = D2CommonSkillsCalcCurveParamOne(nLevel, D2CommonSkillsGetNodeType(hSkill));
-#line 517
 		nDist = D2CommonUnitUtilGetDistance(ptUnit, nX, nY);
 		if (!nDist)
 			nDist = 1;

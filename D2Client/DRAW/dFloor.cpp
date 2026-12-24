@@ -54,26 +54,20 @@ void __fastcall DFloorSetCornerLight(TILEVERTEX107 *ptVertex, int nTileX, int nT
 void __fastcall DFloorSetCorners(TILEVERTEX107 *ptVertex, int nX, int nY, int nTileX, int nTileY, DWORD dwHeight, int nSplit, DWORD fFlat);
 void __fastcall DFloorSetCornersPerspective(TILEVERTEX107 *ptVertex, int nTileX, int nTileY, DWORD dwHeight, int nSplit, DWORD fFlat);
 
-#line 62
-
-#line 68
-CFloorDraw::~CFloorDraw(void)
+void __fastcall DFloorResetEnvFrames(void)
 {
 }
 
-#line 62
 CFloorDraw::CFloorDraw(void)
 {
 	dwSplashFrame = 0;
 	dwBubbleFrame = 0;
 }
 
-#line 58
-void __fastcall DFloorResetEnvFrames(void)
+CFloorDraw::~CFloorDraw(void)
 {
 }
 
-#line 72
 void __fastcall DFloorDrawRooms(DWORD dwView)
 {
 	sgtFloorDraw.DrawRooms((CLIENTVIEW *)dwView);

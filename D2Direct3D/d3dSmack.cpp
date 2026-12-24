@@ -4,16 +4,8 @@
 #include "D2Direct3DImports.h"
 #include "D2Macros.h"
 
-extern "C"
-{
-	DWORD __stdcall StormOrdinal281(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
-	DWORD __stdcall StormOrdinal321(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
-}
-
-#define StormSFileLoadFileFrom(hArchive, pszName, ppBuffer, pdwSize, dwExtra, dwFlags, ptOverlapped) \
-	((BOOL)StormOrdinal281((DWORD)(hArchive), (DWORD)(pszName), (DWORD)(ppBuffer), (DWORD)(pdwSize), (DWORD)(dwExtra), (DWORD)(dwFlags), (DWORD)(ptOverlapped)))
-#define StormSBmpDecodeImage(dwType, pbData, dwSize, pPalette, pbDest, dwDestSize, pdwWidth, pdwHeight, pdwBitDepth) \
-	((BOOL)StormOrdinal321((DWORD)(dwType), (DWORD)(pbData), (DWORD)(dwSize), (DWORD)(pPalette), (DWORD)(pbDest), (DWORD)(dwDestSize), (DWORD)(pdwWidth), (DWORD)(pdwHeight), (DWORD)(pdwBitDepth)))
+BOOL __stdcall SFileLoadFileFrom(HANDLE hArchive, const char *pszName, void **ppBuffer, DWORD *pdwSize, DWORD dwExtra, DWORD dwFlags, LPOVERLAPPED ptOverlapped);
+BOOL __stdcall SBmpDecodeImage(DWORD dwType, const BYTE *pbData, DWORD dwSize, PALETTEENTRY *pPalette, BYTE *pbDest, DWORD dwDestSize, DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth);
 
 struct SMACK
 {
@@ -128,7 +120,7 @@ static inline void D3DSmackLoadTextures(void)
 
 void __fastcall D3DSmackOpen(const char *pszFileName, D3DSMACKVIDEO *ptVideo, BYTE bType)
 {
-	void *pData;
+	BYTE *pbData;
 	DWORD dwSize;
 	DWORD dwWidth;
 	DWORD dwHeight;
@@ -162,13 +154,13 @@ void __fastcall D3DSmackOpen(const char *pszFileName, D3DSMACKVIDEO *ptVideo, BY
 		}
 		break;
 	case 'p':
-		pData = NULL;
+		pbData = NULL;
 		dwSize = 0;
-		if (StormSFileLoadFileFrom(NULL, pszFileName, &pData, &dwSize, 0, 3, NULL) && pData)
+		if (SFileLoadFileFrom(NULL, pszFileName, (void **)&pbData, &dwSize, 0, 3, NULL) && pbData)
 		{
-			fDecoded = StormSBmpDecodeImage(2, pData, dwSize, atPalette, abPicture, D3D_PICTURE_WIDTH * D3D_PICTURE_HEIGHT, &dwWidth, &dwHeight, &dwBitDepth);
+			fDecoded = SBmpDecodeImage(2, pbData, dwSize, atPalette, abPicture, D3D_PICTURE_WIDTH * D3D_PICTURE_HEIGHT, &dwWidth, &dwHeight, &dwBitDepth);
 #line 213
-			StormSMemFree(pData, D2_THIS_FILE, __LINE__, 0);
+			StormSMemFree(pbData, D2_THIS_FILE, __LINE__, 0);
 			if (fDecoded && dwWidth == D3D_PICTURE_WIDTH && dwHeight == D3D_PICTURE_HEIGHT && dwBitDepth == 8)
 			{
 				for (y = 0; y < D3D_PICTURE_HEIGHT; y++)

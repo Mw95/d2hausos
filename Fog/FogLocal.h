@@ -31,7 +31,7 @@ extern "C" int __stdcall ExcelIndexGetIndexFromCode(struct EXCELINDEX *hIndex, D
 extern "C" int __stdcall ExcelIndexAddCode(struct EXCELINDEX *hIndex, DWORD dwCode);
 extern "C" int __stdcall ExcelIndexGetIndexFromStr(struct EXCELINDEX *hIndex, const char *pszStr, int nUnused);
 extern "C" int __stdcall ExcelIndexAddStr(struct EXCELINDEX *hIndex, const char *pszStr);
-void __stdcall QServerClose(struct QSERVER *ptServer, SOCKET hSocket, const char *pszFile, int nLine);
+void __stdcall QServerClose(HANDLE hServer, SOCKET hSocket, const char *pszFile, int nLine);
 
 #define FogErrorManagerHalt(pszMessage, pszFile, nLine) \
 	ErrorManagerHalt((const char *)(pszMessage), (const char *)(pszFile), (int)(nLine))

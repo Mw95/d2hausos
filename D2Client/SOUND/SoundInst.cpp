@@ -594,6 +594,17 @@ void __fastcall SoundInstSetPriority(DWORD hInst, BYTE bPriority)
 		ptInst->bPriority = bPriority;
 }
 
+void __fastcall SoundInstCreateRandomSpeech(void)
+{
+	int nSound;
+
+	if (SoundHdrGetTick() % 3 == 0)
+	{
+		nSound = (int)SoundSongRollBetween(ESOUND_FIRST_LOCAL, ESOUND_LAST_LOCAL);
+		SoundInstCreateOrReuse(nSound, NULL, 0, 0, 0);
+	}
+}
+
 typedef struct
 {
 	float afPos[3];
@@ -629,19 +640,6 @@ static __inline SOUNDINST *SoundInstFindOtherSpeech(SOUNDINST *ptInst, UNIT *ptO
 	return NULL;
 }
 
-#line 1174
-void __fastcall SoundInstCreateRandomSpeech(void)
-{
-	int nSound;
-
-	if (SoundHdrGetTick() % 3 == 0)
-	{
-		nSound = (int)SoundSongRollBetween(ESOUND_FIRST_LOCAL, ESOUND_LAST_LOCAL);
-		SoundInstCreateOrReuse(nSound, NULL, 0, 0, 0);
-	}
-}
-
-#line 818
 void __fastcall SoundInstUpdate(DWORD dwTick)
 {
 	SOUNDINSTNODE *ptStop;
@@ -951,7 +949,6 @@ DWORD __fastcall SoundInstGetStreamPosition(DWORD hInst)
 	ptInst = SoundInstFindByHandle(hInst);
 	if (!ptInst)
 		return 0;
-#line 1112
 	D2ASSERT(ptInst->hChannel);
 	return SoundChanGetStreamPosition(ptInst->hChannel);
 }
@@ -1014,7 +1011,6 @@ BOOL __fastcall SoundInstTestUnitSpeechPlaying(UNIT *ptUnit)
 	return SoundInstFindUnitSpeech(ptUnit) != NULL;
 }
 
-#line 1185
 void __fastcall SoundInstToggleSpeech(void)
 {
 	sgfSoundInst1014a4c0 = !sgfSoundInst1014a4c0;

@@ -1,75 +1,10 @@
 #define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\ENVIRONMENT\\Env.cpp"
 #include "../D2Common.h"
-#include "D2Common.imports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include <math.h>
 #include "D2Macros.h"
 #include "../DRLG/Drlg.h"
-
-void __stdcall EnvComputeTileBoundsPair(int nA, int nB, int *pnOutC, int *pnOutD)
-{
-	*pnOutC = 2 * nB + nA;
-	*pnOutD = 2 * nB - nA;
-
-	if (*pnOutC < 0)
-		*pnOutC = *pnOutC / 32 - 1;
-	else
-		*pnOutC = *pnOutC / 32;
-
-	if (*pnOutD < 0)
-		*pnOutD = *pnOutD / 32 - 1;
-	else
-		*pnOutD = *pnOutD / 32;
-}
-
-void __stdcall EnvComputeScreenOriginPair(int nA, int nB, int *pnOutC, int *pnOutD)
-{
-	*pnOutC = (nA - nB) * 16;
-	*pnOutD = (nA + nB) * 8;
-	*pnOutC = *pnOutC - 16;
-	*pnOutD = *pnOutD + 16;
-}
-
-void __stdcall EnvTileToSubtilePair(int nA, int nB, int *pnOutA, int *pnOutB)
-{
-	*pnOutA = nA * 5;
-	*pnOutB = nB * 5;
-}
-
-void __stdcall EnvSubtileToTilePair(int nA, int nB, int *pnOutA, int *pnOutB)
-{
-	*pnOutA = nA / 5;
-	if (nA < 0)
-		*pnOutA -= 1;
-	*pnOutB = nB / 5;
-	if (nB < 0)
-		*pnOutB -= 1;
-}
-
-void __stdcall EnvScreenToTilePair(int *pnA, int *pnB)
-{
-	int nA, nB;
-
-	nA = *pnA;
-	nB = *pnB;
-	*pnA = (2 * nB + nA) >> 5;
-	*pnB = (2 * nB - nA) >> 5;
-}
-
-void __stdcall EnvScreenToTilePairRaw(int *pnA, int *pnB)
-{
-	int nA, nB;
-
-	nA = *pnA;
-	nB = *pnB;
-	*pnA = 2 * nB + nA;
-	*pnB = 2 * nB - nA;
-}
-
-void __stdcall EnvTileToSubtile(int *pnA, int *pnB)
-{
-	*pnA *= 5;
-	*pnB *= 5;
-}
 
 struct ENVCYCLE
 {
@@ -293,7 +228,7 @@ BOOL __stdcall EnvTick(PTACT ptAct, struct DUNGEONROOM *ptRoom)
 	nLevelId = 0;
 	nOld = ptEnv->nCycleValue;
 	if (ptRoom)
-		nLevelId = (int)DungeonRoomGetLevelId(ptRoom);
+		nLevelId = (int)DungeonRoomGetLevelId((PTGAMEROOM)ptRoom);
 	nAct = DrlgGetActNum(nLevelId);
 	sEnvAdvanceAngle(ptEnv, nAct);
 	EnvUpdateIntensity(ptEnv, nLevelId, nAct);
@@ -363,7 +298,7 @@ void __stdcall EnvNextCycle(PTACT ptAct, struct DUNGEONROOM *ptRoom)
 	EnvResetAngle(ptEnv);
 	nLevelId = 0;
 	if (ptRoom)
-		nLevelId = (int)DungeonRoomGetLevelId(ptRoom);
+		nLevelId = (int)DungeonRoomGetLevelId((PTGAMEROOM)ptRoom);
 	nAct = DrlgGetActNum(nLevelId);
 	EnvUpdateIntensity(ptEnv, nLevelId, nAct);
 	EnvUpdateColor(ptEnv, nAct);
@@ -396,7 +331,7 @@ void __stdcall EnvSetCycle(PTACT ptAct, struct DUNGEONROOM *ptRoom, int nIndex, 
 	ptEnv->nCycleValue = ptCycle->field_04;
 	nLevelId = 0;
 	if (ptRoom)
-		nLevelId = (int)DungeonRoomGetLevelId(ptRoom);
+		nLevelId = (int)DungeonRoomGetLevelId((PTGAMEROOM)ptRoom);
 	nAct = DrlgGetActNum(nLevelId);
 	EnvUpdateIntensity(ptEnv, nLevelId, nAct);
 	ptEnv->fAltCycle = fAlt;
@@ -448,7 +383,7 @@ void __stdcall EnvNextCycleTime(PTACT ptAct, struct DUNGEONROOM *ptRoom)
 	EnvResetAngle(ptEnv);
 	nLevelId = 0;
 	if (ptRoom)
-		nLevelId = (int)DungeonRoomGetLevelId(ptRoom);
+		nLevelId = (int)DungeonRoomGetLevelId((PTGAMEROOM)ptRoom);
 	nAct = DrlgGetActNum(nLevelId);
 	EnvUpdateIntensity(ptEnv, nLevelId, nAct);
 	EnvUpdateColor(ptEnv, nAct);

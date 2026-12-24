@@ -12,8 +12,8 @@ void __fastcall MonsterCreateLight(UNIT *ptUnit);
 static void __fastcall MonsterCreateByClass(UNIT *ptUnit, DWORD dwClass);
 static DWORD __fastcall MonsterFindNeighbourFacing(UNIT *ptUnit, UNIT *ptOther, DWORD dwUnused3, DWORD dwUnused4);
 void __fastcall MonsterChangeClass(UNIT *ptUnit, DWORD dwClass);
-static void __fastcall MonsterSpawnExtraMissiles(UNIT *ptUnit, DWORD dwMissile, int nX, int nY);
-static void __fastcall MonsterUpdateModeEnd(UNIT *ptUnit);
+void __fastcall MonsterSpawnExtraMissiles(UNIT *ptUnit, DWORD dwMissile, int nX, int nY);
+void __fastcall MonsterUpdateModeEnd(UNIT *ptUnit);
 void __fastcall MonsterSpawnBleedMissiles(UNIT *ptUnit, BOOL fChance);
 
 #define NUM_SKILLS		319
@@ -79,7 +79,7 @@ struct HIRELINGTXT
 
 void __fastcall ParticleSetFlag16(UNIT *ptUnit, BOOL fSet);
 UNIT * __fastcall ClientKillMissile(UNIT *ptMissile, UNIT *ptTarget, BOOL fExplode);
-void __fastcall MonsterSpawnCatapultMissile(UNIT *ptUnit);
+static void __fastcall MonsterSpawnCatapultMissile(UNIT *ptUnit);
 static void __fastcall MonsterOnFlyMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptParams);
 
 static const DWORD sgadwCatapultMissiles[5] = { 406, 410, 415, 418, 421 };
@@ -308,7 +308,11 @@ int * __fastcall MonsterGetAiWaitCounter(CMONAI *ptAi)
 	return &ptAi->nWaitCounter;
 }
 
-#line 194
+DWORD __fastcall MonsterReturnArgument(DWORD dwArg1)
+{
+	return dwArg1;
+}
+
 DWORD * __fastcall MonsterGetAiIdSlot(CMONAI *ptAi)
 {
 	return &ptAi->dwPlayerId;
@@ -319,7 +323,11 @@ DWORD __fastcall MonsterAiGetField10(CMONAI *ptAi)
 	return ptAi->field_10;
 }
 
-#line 210
+DWORD * __fastcall MonsterGetAiDoneFlag(CMONAI *ptAi)
+{
+	return &ptAi->field_04;
+}
+
 void __fastcall MonsterCreateLight(UNIT *ptUnit)
 {
 	MONSTATS *ptMonStats;
@@ -908,9 +916,7 @@ static void MonsterUpdateSkill(UNIT *ptUnit)
 				SkillsOnSelectedSkillUse(ptUnit);
 			else
 			{
-#line 966
 				dwSkill = D2CommonSkillsGetNodeType(hSkill);
-#line 1272
 				if (dwSkill == 178)
 				{
 					SkillsOnSelectedSkillUse(ptUnit);
@@ -1044,7 +1050,7 @@ void __fastcall MonsterUpdate(UNIT *ptUnit)
 	UnitSndUpdateFootsteps(ptUnit);
 }
 
-void __fastcall MonsterSpawnCatapultMissile(UNIT *ptUnit)
+static void __fastcall MonsterSpawnCatapultMissile(UNIT *ptUnit)
 {
 	int nMissileIndex;
 	DWORD dwMissile;
@@ -1065,14 +1071,7 @@ void __fastcall MonsterSpawnCatapultMissile(UNIT *ptUnit)
 	}
 }
 
-#line 205
-DWORD * __fastcall MonsterGetAiDoneFlag(CMONAI *ptAi)
-{
-	return &ptAi->field_04;
-}
-
-#line 426
-static void __fastcall MonsterSpawnExtraMissiles(UNIT *ptUnit, DWORD dwMissile, int nX, int nY)
+void __fastcall MonsterSpawnExtraMissiles(UNIT *ptUnit, DWORD dwMissile, int nX, int nY)
 {
 	D2SEED tSeed;
 	MONSTATS *ptMonStats;
@@ -1100,7 +1099,7 @@ static void __fastcall MonsterSpawnExtraMissiles(UNIT *ptUnit, DWORD dwMissile, 
 	}
 }
 
-static void __fastcall MonsterUpdateModeEnd(UNIT *ptUnit)
+void __fastcall MonsterUpdateModeEnd(UNIT *ptUnit)
 {
 	DWORD dwBase;
 	PATH *hPath;
@@ -1258,7 +1257,7 @@ void __fastcall MonsterSpawnBleedMissiles(UNIT *ptUnit, BOOL fChance)
 	}
 }
 
-extern int MonsterModeTestMove(MONSTATS *ptMonStats, DWORD dwMode);   __inline int MonsterModeTestMove(MONSTATS *ptMonStats, DWORD dwMode)
+int MonsterModeTestMove(MONSTATS *ptMonStats, DWORD dwMode)
 {
 	DWORD dwOffset = sgatModeCmd[dwMode].dwMoveOffset;
 
@@ -1848,13 +1847,6 @@ BOOL __fastcall MonsterGetAiPlayerId(UNIT *ptUnit, BYTE *pbNone, DWORD *pdwId)
 	return FALSE;
 }
 
-#line 189
-DWORD __fastcall MonsterReturnArgument(DWORD dwArg1)
-{
-	return dwArg1;
-}
-
-#line 2281
 static void __fastcall MonsterOnFlyMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptParams)
 {
 	if (dwMode == 12)
@@ -1925,7 +1917,6 @@ void __fastcall MonsterApplyPetRecord(UNIT *ptUnit, MONUNIQUE100B4080 *ptArg)
 			break;
 #line 2351
 		D2ASSERT(ptHireStats->nSkill[i] < NUM_SKILLS);
-#line 2352
 		D2ASSERT(ptHireStats->bSkillMode[i] < NUM_MONSTERMODES);
 		nSkillLevel = ptHireStats->skilllevel[i] + (ptHireStats->lvlperlvl[i] * nLevels >> 5);
 		if (nSkillLevel >= 32)
@@ -1977,8 +1968,3 @@ void __fastcall MonsterOnAiWord(SCMD107_MONAI *ptCmd)
 		CMonsterData(ptUnit)->ptAi->field_10 = ptCmd->wValue;
 }
 
-static void __fastcall sDeadReferences(void)
-{
-	MonsterSpawnExtraMissiles(0, 0, 0, 0);
-	MonsterUpdateModeEnd(0);
-}

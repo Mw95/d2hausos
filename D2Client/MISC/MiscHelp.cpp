@@ -58,11 +58,11 @@ int __fastcall HelpCalcCenteredX(DWORD dwString, int nX)
 
 void __fastcall HelpDrawBackground(void)
 {
-	DWORD dwColor;
+	BYTE bColor;
 
-	dwColor = UIPartySetHintFrameColorBlack();
-	dwColor = (dwColor & 0xFFFFFF00) | sgbHelp1013d8f4;
-	GfxDrawRect(0, 0, gnScreenWidth, gnScreenHeight - 49, dwColor, 1);
+	bColor = UIPartySetHintFrameColorBlack();
+	bColor = sgbHelp1013d8f4;
+	GfxDrawRect(0, 0, gnScreenWidth, gnScreenHeight - 49, bColor, 1);
 }
 
 #define HELP_TEXT(dwString, nX, nY) \
@@ -469,8 +469,7 @@ void __fastcall HelpDrawHint(void)
 		UIChangeState(34, 1, 0);
 		return;
 	}
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	Unicode wszText[200];
 	Unicode wszKey[30];
 	Unicode::strcpy(wszText, (const WORD *)D2LangStrGetStringByIndex(4177));

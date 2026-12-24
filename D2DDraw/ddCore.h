@@ -52,7 +52,7 @@ struct D2CELCONTEXT
  	D2CEL		*hCel;
 };
 
-struct D2DDTILEPART
+struct D2TILECOMP
 {
  	short		sOffsetX;
  	short		sOffsetY;
@@ -60,11 +60,11 @@ struct D2DDTILEPART
  	void		*ptData;
 };
 
-struct D2DDTILE
+struct D2TILE
 {
  	BYTE		unobserved_00[80];
  	int			nCompCount;
- 	D2DDTILEPART *ptCompArray;
+ 	D2TILECOMP *ptCompArray;
 };
 
 #include <ddraw.h>
@@ -108,7 +108,7 @@ void __fastcall DdFillSquare(const POINT *ptCenter, BYTE bSize, BYTE bColor);
 void __fastcall DdClearRender(BOOL fAbovePanel);
 
 struct DDSMACKVIDEO;
-DWORD __fastcall DdDrawTile(D2DDTILE *ptTile, DWORD dwVertices, int nX, DWORD dwY, DWORD dwTileX, DWORD dwTileY, DWORD dwAlpha, int nBoundaryMode, DWORD dwFilter);
+DWORD __fastcall DdDrawTile(D2TILE *ptTile, DWORD dwVertices, int nX, DWORD dwY, DWORD dwTileX, DWORD dwTileY, DWORD dwAlpha, int nBoundaryMode, DWORD dwFilter);
 void __fastcall DdSmackOpen(const char *pszFileName, DDSMACKVIDEO *ptVideo, BYTE bType);
 void __fastcall DdSmackUpdate(DDSMACKVIDEO *ptVideo);
 void __fastcall DdSmackClose(DDSMACKVIDEO *ptVideo);
@@ -123,10 +123,10 @@ void __fastcall DdSpriteDrawClipped(D2CELCONTEXT *ptCelContext, int nX, int nY, 
 void __fastcall DdSpriteDrawShadow(D2CELCONTEXT *ptCelContext, int nX, int nY);
 void WINAPI DdSpriteStub(DWORD dwY, DWORD dwColor);
 void __fastcall DdSpriteWarp(int nX, int nY);
-BOOL __fastcall DdSpriteDrawUnitBlocks(D2DDTILE *ptTile, int nX, int nY, DWORD dwUnused, int nBoundaryMode);
+BOOL __fastcall DdSpriteDrawUnitBlocks(D2TILE *ptTile, int nX, int nY, DWORD dwUnused, int nBoundaryMode);
 
-BOOL __fastcall DdSpriteDrawWallShaded(D2DDTILE *ptTile, int nX, int nY, const BYTE *pbShadeTable, int nBoundaryMode, DWORD dwAlpha);
+BOOL __fastcall DdSpriteDrawWallShaded(D2TILE *ptTile, int nX, int nY, const BYTE *pbShadeTable, int nBoundaryMode, DWORD dwAlpha);
 
-BOOL __fastcall DdSpriteDrawWallLow(D2DDTILE *ptTile, int nX, int nY, const BYTE *pbShadeTable, int nBoundaryMode);
+BOOL __fastcall DdSpriteDrawWallLow(D2TILE *ptTile, int nX, int nY, const BYTE *pbShadeTable, int nBoundaryMode);
 
 #endif

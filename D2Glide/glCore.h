@@ -5,8 +5,8 @@
 #include <stdarg.h>
 #include "glide3x.h"
 
-struct GLTILE;
-struct GLTILECOMP;
+struct D2TILE;
+struct D2TILECOMP;
 
 struct GLDRAWCTX
 {
@@ -80,9 +80,9 @@ DWORD __fastcall GlidePaletteColor(int nIndex);
 void __fastcall GlidePlayBinkFile(const char *pszFileName, int nMode, void(__stdcall *pfnTick)(void));
 void __fastcall GlideBlocksOpen(void);
 void __fastcall GlideBlocksClose(void);
-BOOL __fastcall GlideBindTile(GLTILE *pTile);
-void __fastcall GlideBindTileComp(GLTILECOMP *ptTileComp);
-void __fastcall GlideTileFreed(GLTILE *pTile);
+BOOL __fastcall GlideBindTile(D2TILE *pTile);
+void __fastcall GlideBindTileComp(D2TILECOMP *ptTileComp);
+void __fastcall GlideTileFreed(D2TILE *pTile);
 DWORD __fastcall GlideDownloadDebugFont(DWORD dwBase, DWORD dwAlign);
 void __fastcall GlideCreateDebugFont(void);
 void __fastcall GlideFreeDebugFont(void);

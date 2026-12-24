@@ -77,8 +77,8 @@ int __fastcall ClientPump(PFNCLIENTIDLE pfnIdle)
 			{
 				if (!sghLngAccel || !TranslateAcceleratorA(D2gfxWindowGetHandle(), sghLngAccel, &tMsg))
 				{
-					if (sghAccel)
-						TranslateAcceleratorA(D2gfxWindowGetHandle(), sghAccel, &tMsg);
+					if (sghAccelTable)
+						TranslateAcceleratorA(D2gfxWindowGetHandle(), sghAccelTable, &tMsg);
 				}
 			}
 			TranslateMessage(&tMsg);

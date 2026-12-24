@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DATATBLS\\MonsterTbls.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "DataTbls.h"
 #include <stddef.h>
@@ -86,7 +87,7 @@ static __inline void MonsterTblsInitSpeeds(int nSize)
 	dwRunSpeed = 0;
 	for (i = 0; i < nSize; i++)
 	{
-		dwToken = ((PTTOKENTXT)D2CommonTokTblsGetMonsterToken(i, 0))->token;
+		dwToken = (TokTblsGetMonsterToken(i, 0))->token;
 		if (dwToken != dwLastToken)
 		{
 			dwLastToken = dwToken;
@@ -528,7 +529,7 @@ WORD *__fastcall MonsterTblsGetRandomUniqueTitle(PTUNIT hUnit)
 	DWORD dwIndex;
 
 	if (gnUniqueTitle)
-		dwIndex = D2CommonSeedRand(&hUnit->tSeed, gnUniqueTitle);
+		dwIndex = SeedRand((struct D2SEED *)&hUnit->tSeed, gnUniqueTitle);
 	else
 		dwIndex = 0;
 	return gptUniqueTitleTxt[dwIndex].wszName;
@@ -539,7 +540,7 @@ WORD *__fastcall MonsterTblsGetRandomUniquePrefix(PTUNIT hUnit)
 	DWORD dwIndex;
 
 	if (gnUniquePrefix)
-		dwIndex = D2CommonSeedRand(&hUnit->tSeed, gnUniquePrefix);
+		dwIndex = SeedRand((struct D2SEED *)&hUnit->tSeed, gnUniquePrefix);
 	else
 		dwIndex = 0;
 	return gptUniquePrefixTxt[dwIndex].wszName;
@@ -550,7 +551,7 @@ WORD *__fastcall MonsterTblsRollUniqueSuffix(PTUNIT hUnit)
 	DWORD dwIndex;
 
 	if (gnUniqueSuffix)
-		dwIndex = D2CommonSeedRand(&hUnit->tSeed, gnUniqueSuffix);
+		dwIndex = SeedRand((struct D2SEED *)&hUnit->tSeed, gnUniqueSuffix);
 	else
 		dwIndex = 0;
 	return gptUniqueSuffixTxt[dwIndex].wszName;
@@ -561,7 +562,7 @@ WORD *__fastcall MonsterTblsRollUniqueAppellation(PTUNIT hUnit)
 	DWORD dwIndex;
 
 	if (gnUniqueAppellation)
-		dwIndex = D2CommonSeedRand(&hUnit->tSeed, gnUniqueAppellation);
+		dwIndex = SeedRand((struct D2SEED *)&hUnit->tSeed, gnUniqueAppellation);
 	else
 		dwIndex = 0;
 	return gptUniqueAppellationTxt[dwIndex].wszName;
@@ -570,13 +571,13 @@ WORD *__fastcall MonsterTblsRollUniqueAppellation(PTUNIT hUnit)
 PTTREASURECLASSREC __fastcall MonsterTblsAddTreasureClass(const char *pszName)
 {
 	FogExcelIndexAddStr(sgtDataTables.ptTreasureClassIndex, pszName);
-	if (sgtDataTables.nNumTreasureClasses % 16 == 0)
+	if (sgtDataTables.nTreasureClassExTbl % 16 == 0)
 	{
 #line 644
-		sgtDataTables.ptTreasureClasses = (PTTREASURECLASSREC)FogErrorManagerPoolRealloc(NULL, sgtDataTables.ptTreasureClasses, (sgtDataTables.nNumTreasureClasses + 16) * sizeof(TREASURECLASSREC), D2_THIS_FILE, __LINE__, 0);
+		sgtDataTables.ptTreasureClasses = (PTTREASURECLASSREC)FogErrorManagerPoolRealloc(NULL, sgtDataTables.ptTreasureClasses, (sgtDataTables.nTreasureClassExTbl + 16) * sizeof(TREASURECLASSREC), D2_THIS_FILE, __LINE__, 0);
 	}
-	memset(&sgtDataTables.ptTreasureClasses[sgtDataTables.nNumTreasureClasses], 0, sizeof(TREASURECLASSREC));
-	return &sgtDataTables.ptTreasureClasses[sgtDataTables.nNumTreasureClasses++];
+	memset(&sgtDataTables.ptTreasureClasses[sgtDataTables.nTreasureClassExTbl], 0, sizeof(TREASURECLASSREC));
+	return &sgtDataTables.ptTreasureClasses[sgtDataTables.nTreasureClassExTbl++];
 }
 
 void __fastcall MonsterTblsGrowTreasureClass(PTTREASURECLASSREC ptTC, int nNodes)
@@ -642,14 +643,12 @@ PTTREASURECLASSREC __stdcall MonsterTblsFindTreasureClass(const char *pszName)
 	int nIndex;
 
 	nIndex = FogExcelIndexGetIndexFromStr(sgtDataTables.ptTreasureClassIndex, pszName, 0);
-	if (nIndex >= 0)
-		return &sgtDataTables.ptTreasureClasses[nIndex];
-	return NULL;
+	return nIndex >= 0 ? &sgtDataTables.ptTreasureClasses[nIndex] : NULL;
 }
 
 PTTREASURECLASSREC __stdcall MonsterTblsGetTreasureClassRec(int nIndex)
 {
-	if (nIndex > 0 && nIndex < sgtDataTables.nNumTreasureClasses)
+	if (nIndex > 0 && nIndex < sgtDataTables.nTreasureClassExTbl)
 		return &sgtDataTables.ptTreasureClasses[nIndex];
 	return NULL;
 }
@@ -774,7 +773,7 @@ static void __fastcall MonsterTblsAddItemTreasureClasses(void)
 	}
 }
 
-static void __fastcall MonsterTblsFindChestTreasureClasses(void)
+static __inline void MonsterTblsFindChestTreasureClasses(void)
 {
 	char szChest[256];
 	int i;
@@ -1039,7 +1038,7 @@ void __fastcall MonsterTblsFreeTreasureClass(void)
 	int i;
 
 	FogExcelIndexFree(sgtDataTables.ptTreasureClassIndex);
-	for (i = 0; i < sgtDataTables.nNumTreasureClasses; i++)
+	for (i = 0; i < sgtDataTables.nTreasureClassExTbl; i++)
 	{
 		if (sgtDataTables.ptTreasureClasses[i].ptEntries)
 		{
@@ -1050,7 +1049,7 @@ void __fastcall MonsterTblsFreeTreasureClass(void)
 #line 1319
 	D2FREEPOOL(NULL, sgtDataTables.ptTreasureClasses);
 	sgtDataTables.ptTreasureClasses = NULL;
-	sgtDataTables.nNumTreasureClasses = 0;
+	sgtDataTables.nTreasureClassExTbl = 0;
 }
 
 void *__fastcall MonsterTblsGetTreasureClassDesc(void)

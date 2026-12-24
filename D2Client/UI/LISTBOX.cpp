@@ -85,6 +85,11 @@ struct ListBoxImplementation : UIWIDGET
 
 static HCELFILE sghListboxSlider;
 
+int ListBoxWrapper::GetSelection(void)
+{
+	return ptInner->GetSelection();
+}
+
 void __fastcall UILISTBOXLoadSlider(void)
 {
 	char szPath[260];
@@ -93,13 +98,6 @@ void __fastcall UILISTBOXLoadSlider(void)
 	sghListboxSlider = ArchiveLoadCel(szPath, 0);
 }
 
-#line 1174
-int ListBoxWrapper::GetSelection(void)
-{
-	return ptInner->GetSelection();
-}
-
-#line 96
 void __fastcall UILISTBOXUnloadSlider(void)
 {
 	if (sghListboxSlider)
@@ -109,33 +107,15 @@ void __fastcall UILISTBOXUnloadSlider(void)
 	}
 }
 
-UIWIDGET::~UIWIDGET()
-{
-}
-
-#line 546
-BOOL ListBoxImplementation::InBox(_PARAMS *ptMsg)
-{
-	int nX = (WORD)ptMsg->dwLParam;
-	int nY = (int)(ptMsg->dwLParam >> 16);
-
-	if (nX > nBoxX && nX < nBoxX + nBoxWidth && nY > nBoxY && nY < nBoxY + nBoxHeight)
-		return TRUE;
-	return FALSE;
-}
-
-#line 682
-int ListBoxImplementation::OnArrowLeft(_PARAMS *ptMsg)
-{
-	return 0;
-}
-
 int ListBoxImplementation::OnArrowRight(_PARAMS *ptMsg)
 {
 	return 0;
 }
 
-#line 109
+UIWIDGET::~UIWIDGET()
+{
+}
+
 ListBoxImplementation::ListBoxImplementation(int nX, int nY, int nWidth, int nHeight, int nGap, DWORD dwColour, DWORD dwFont, PFNUIWIDGET pfnAnswer, BYTE bScaled)
 {
 	int i;
@@ -187,7 +167,6 @@ ListBoxImplementation::ListBoxImplementation(int nX, int nY, int nWidth, int nHe
 ListBoxImplementation::~ListBoxImplementation()
 {
 }
-#line 161
 DWORD ListBoxImplementation::GetNumEntries(void)
 {
 	return mNumEntries;
@@ -272,8 +251,7 @@ void ListBoxImplementation::DrawThumb(void)
 	}
 	nY = nSliderY + 13;
 	nX = nSliderX - 1;
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = sghListboxSlider;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = 16;
@@ -372,8 +350,7 @@ void ListBoxImplementation::Draw(void)
 	tRect.bottom = nBoxHeight + nBoxY - 1;
 	UIDrawBoxFrame(&tRect);
 	dwOldFont = D2WinFontSet(dwListFont);
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = sghListboxSlider;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = dwUpHeld ? 11 : 9;
@@ -492,9 +469,16 @@ void ListBoxImplementation::AddEntry(const WORD *pwszText1, const WORD *pwszText
 	mNumEntries++;
 }
 
-#line 476
+BOOL ListBoxImplementation::OnDownArrow(_PARAMS *ptMsg)
+{
+	int nX = (WORD)ptMsg->dwLParam;
+	int nY = (int)(ptMsg->dwLParam >> 16);
 
-#line 486
+	if (nX > nSliderX && nX < nSliderX + 16 && nY > nSliderY + nTrackPieces * 12 - 12 && nY < nSliderY + nTrackPieces * 12)
+		return TRUE;
+	return FALSE;
+}
+
 BOOL ListBoxImplementation::OnTrack(_PARAMS *ptMsg)
 {
 	int nX = (WORD)ptMsg->dwLParam;
@@ -555,11 +539,16 @@ BOOL ListBoxImplementation::Page(_PARAMS *ptMsg)
 	return FALSE;
 }
 
-#line 682
+BOOL ListBoxImplementation::InBox(_PARAMS *ptMsg)
+{
+	int nX = (WORD)ptMsg->dwLParam;
+	int nY = (int)(ptMsg->dwLParam >> 16);
 
-#line 687
+	if (nX > nBoxX && nX < nBoxX + nBoxWidth && nY > nBoxY && nY < nBoxY + nBoxHeight)
+		return TRUE;
+	return FALSE;
+}
 
-#line 556
 DWORD ListBoxImplementation::OnMouseWheel(_PARAMS *ptMsg)
 {
 	short nDelta = (short)(ptMsg->dwWParam >> 16);
@@ -686,9 +675,11 @@ int ListBoxImplementation::OnArrowDown(_PARAMS *ptMsg)
 	return 1;
 }
 
-#line 687
+int ListBoxImplementation::OnArrowLeft(_PARAMS *ptMsg)
+{
+	return 0;
+}
 
-#line 692
 int ListBoxImplementation::LineAt(_PARAMS *ptMsg)
 {
 	int nX;
@@ -766,9 +757,7 @@ DWORD ListBoxImplementation::GetEntryValue(int Selection)
 		return atLines[Selection].dwValue;
 #line 1117
 	D2ASSERT(mNumEntries < LISTBOX_MAX_ENTRIES);
-#line 1118
 	D2ASSERT(mNumEntries < Selection);
-#line 1119
 	D2ASSERT(Selection >= 0);
 	return 0;
 }
@@ -804,27 +793,13 @@ int ListBoxWrapper::OnArrowLeft(_PARAMS *ptMsg)
 	return ptInner->OnArrowLeft(ptMsg);
 }
 
-#line 476
-BOOL ListBoxImplementation::OnDownArrow(_PARAMS *ptMsg)
-{
-	int nX = (WORD)ptMsg->dwLParam;
-	int nY = (int)(ptMsg->dwLParam >> 16);
-
-	if (nX > nSliderX && nX < nSliderX + 16 && nY > nSliderY + nTrackPieces * 12 - 12 && nY < nSliderY + nTrackPieces * 12)
-		return TRUE;
-	return FALSE;
-}
-
-#line 1154
 int ListBoxWrapper::OnMouseDown(_PARAMS *ptMsg)
 {
 	return ptInner->OnMouseDown(ptMsg);
 }
 
-#line 160
 void __fastcall UILISTBOXNothing(void) { }
 
-#line 1159
 int ListBoxWrapper::OnMouseUp(_PARAMS *ptMsg)
 {
 	return ptInner->OnMouseUp(ptMsg);
@@ -840,10 +815,19 @@ DWORD ListBoxWrapper::OnChar(_PARAMS *ptMsg)
 	return ptInner->OnChar(ptMsg);
 }
 
-#line 1179
 void ListBoxWrapper::Draw(void)
 {
 	ptInner->Draw();
+}
+
+BOOL ListBoxImplementation::OnUpArrow(_PARAMS *ptMsg)
+{
+	int nX = (WORD)ptMsg->dwLParam;
+	int nY = (int)(ptMsg->dwLParam >> 16);
+
+	if (nX > nSliderX && nX < nSliderX + 16 && nY > nSliderY - 12 && nY < nSliderY)
+		return TRUE;
+	return FALSE;
 }
 
 void ListBoxWrapper::AddEntry(const WORD *pwszText1, const WORD *pwszText2, const WORD *pwszText3, const WORD *pwszText4, const WORD *pwszText5, const WORD *pwszText6, DWORD dwValue, DWORD dwColour, BOOL fListColour, DWORD dwFont)
@@ -856,18 +840,6 @@ DWORD ListBoxWrapper::GetEntryValue(DWORD dwLine)
 	return ptInner->GetEntryValue((int)dwLine);
 }
 
-#line 466
-BOOL ListBoxImplementation::OnUpArrow(_PARAMS *ptMsg)
-{
-	int nX = (WORD)ptMsg->dwLParam;
-	int nY = (int)(ptMsg->dwLParam >> 16);
-
-	if (nX > nSliderX && nX < nSliderX + 16 && nY > nSliderY - 12 && nY < nSliderY)
-		return TRUE;
-	return FALSE;
-}
-
-#line 1194
 DWORD ListBoxWrapper::GetNumEntries(void)
 {
 	return ptInner->GetNumEntries();

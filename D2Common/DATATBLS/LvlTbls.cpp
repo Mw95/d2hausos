@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DATATBLS\\LvlTbls.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "DataTbls.h"
 #include <stddef.h>
@@ -642,7 +643,6 @@ PTLVLMAZETXT __fastcall LvlTblsGetMazeDef(int nLevelId)
 #line 744
 	D2ASSERT(ii < sgnMazeDefs);
 }
-#line 736
 
 void __fastcall LvlTblsLoadLvlSub(HD2ARCHIVE hArchive, BOOL fLoadFiles, BOOL fLoadFiles2)
 {
@@ -860,8 +860,8 @@ static __inline int LvlTblsGetBaseTile(const char *pszName)
 
 void __fastcall LvlTblsLoadAutomap(HD2ARCHIVE hArchive)
 {
-	D2CommonSeedInit(sgptAutomapSeed);
-	D2CommonSeedSet(sgptAutomapSeed, 0);
+	SeedInit(sgptAutomapSeed);
+	SeedSet(sgptAutomapSeed, 0);
 	EXCELCOLDESC tDesc[] =
 	{
 		{ "LevelName", EXCEL_TYPE_STRING, 15, offsetof(AUTOMAPTXT, LevelName), NULL },
@@ -950,7 +950,7 @@ int __fastcall LvlTblsGetAutomapCel(int eLevelType, int nTile, int nStyle, int n
 		if (ptSub->nLevelType == eLevelType && ptSub->nTile == nTile && (ptSub->bStyle == 255 || ptSub->bStyle == nStyle) && (ptSub->bStartSequence == 255 || (ptSub->bStartSequence <= nSequence && ptSub->bEndSequence >= nSequence)))
 		{
 			if (sgptAutomapSubs[i].nCelNum)
-				nCel = D2CommonSeedRand(sgptAutomapSeed, sgptAutomapSubs[i].nCelNum);
+				nCel = SeedRand(sgptAutomapSeed, sgptAutomapSubs[i].nCelNum);
 			else
 				nCel = 0;
 			return sgptAutomapSubs[i].anCels[nCel];

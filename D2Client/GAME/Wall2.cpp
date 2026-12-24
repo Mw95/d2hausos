@@ -14,7 +14,7 @@ int sgnPlayerTileX = 0;
 DWORD sgadwWall2Unused101393dc[2] = { 0 };
 RECT sgtViewRect = { 0 };
 
-static BOOL __fastcall Wall2TestWallBeforePlayer(GAMEROOM *hRoom, DRLGTILE *ptTile);
+BOOL __fastcall Wall2TestWallBeforePlayer(GAMEROOM *hRoom, DRLGTILE *ptTile);
 static void __fastcall Wall2AddTileNode(VIEWFRAME *ptFrame, VIEWCELL *ptSquare, DRLGTILE *ptTile, GAMEROOM *hRoom);
 static void __fastcall Wall2AddUnitNode(VIEWFRAME *ptFrame, VIEWCELL *ptSquare, UNIT *hUnit);
 
@@ -449,7 +449,7 @@ static BOOL __stdcall Wall2AddRoom(GAMEROOM *hRoom, WALL2CONTEXT *ptContext)
 	return TRUE;
 }
 
-static BOOL __fastcall Wall2TestWallBeforePlayer(GAMEROOM *hRoom, DRLGTILE *ptTile)
+BOOL __fastcall Wall2TestWallBeforePlayer(GAMEROOM *hRoom, DRLGTILE *ptTile)
 {
 	GAMERECT atCoords[2];
 	DRLGLOGICNODE *ptLogic;
@@ -461,7 +461,6 @@ static BOOL __fastcall Wall2TestWallBeforePlayer(GAMEROOM *hRoom, DRLGTILE *ptTi
 		ptLogic = ptTile->ptLogicNode;
 		if (!ptLogic)
 			return FALSE;
-#line 827
 		if (ptLogic->nLogic == sgnPlayerLogic)
 			return FALSE;
 		if (sgnPlayerTileX < ptLogic->nLeft)
@@ -566,7 +565,3 @@ static void __fastcall Wall2AddUnitNode(VIEWFRAME *ptFrame, VIEWCELL *ptSquare, 
 	ptCurr->ptNext = ptNode;
 }
 
-static void __fastcall sDeadReferences(void)
-{
-	Wall2TestWallBeforePlayer(0, 0);
-}

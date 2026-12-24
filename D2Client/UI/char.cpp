@@ -82,6 +82,10 @@ static const CHARHITHINT sgatCharHitHints[2] =
 	{ 154, 130, 159, 143, 159, 155 },
 };
 
+void __fastcall UICharShutdown(void)
+{
+}
+
 void __fastcall UICharDrawTextCentered(int nLeft, int nY, int nRight, const WORD *pwszText, DWORD dwColor)
 {
 	int nSpan;
@@ -275,7 +279,6 @@ void __fastcall UICharDraw(void)
 	DWORD dwFont;
 	int i;
 
-#line 318
 	ptPlayer = UnitGetPlayer();
 	for (i = 0; i < 18; i++)
 		((DWORD *)&tCelContext)[i] = 0;
@@ -551,12 +554,6 @@ static inline int UICharClassToHit(UNIT *ptPlayer, int nToHit)
 	return nToHit;
 }
 
-#line 480
-void __fastcall UICharShutdown(void)
-{
-}
-
-#line 301
 static int __fastcall UICharCalcChanceToHit(int nToHit)
 {
 	UNIT *ptPlayer;
@@ -665,9 +662,6 @@ void __stdcall UICharOnLButtonDown(_PARAMS *ptMsg)
 	StormSMsgBreakHandlerChain(ptMsg);
 }
 
-#line 480
-
-#line 412
 void __stdcall UICharOnLButtonUp(_PARAMS *ptMsg)
 {
 	UNIT *ptPlayer;

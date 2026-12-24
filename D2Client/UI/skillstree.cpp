@@ -185,7 +185,6 @@ static void __fastcall UISkillstreeDrawSkill(int nSkill, const SKILLSTXT *ptSkil
 	DWORD dwLevel;
 	DWORD dwOther;
 	DWORD dwColor;
-	int i;
 
 	Unicode wszUnused[1024];
 	nY = SKILLSTREE_ROW_Y(ptSkillTxt->skillrow);
@@ -205,8 +204,7 @@ static void __fastcall UISkillstreeDrawSkill(int nSkill, const SKILLSTXT *ptSkil
 	dwOther = D2CommonSkillsGetBonusByKey(ptPlayer, nSkill);
 	if (dwLevel && dwLevel == dwOther)
 		nMode = 3;
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = hCel;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = dwFrame;
@@ -280,7 +278,7 @@ void __fastcall UISkillstreeDrawNoPoints(void)
 
 void __fastcall UISkillstreeSetTabColor(void)
 {
-	sgbSkillstree10142e18 = (BYTE)D2WinPaletteGetColor(0, 0, 0);
+	sgbSkillstree10142e18 = D2WinPaletteGetColor(0, 0, 0);
 }
 
 BOOL __fastcall UISkillstreeUpdateSecondTimer(void)
@@ -396,12 +394,10 @@ void __fastcall UISkillstreeDrawPanel(void)
 	UNIT *ptPlayer;
 	DWORD dwFrame;
 	int nX;
-	int i;
 
 	ptPlayer = UnitGetPlayer();
 	D2WinFontSet(1);
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	dwFrame = sgdwSkillstreePage;
 	sgdwSkillstree10142e14 = 1;
 	tCelContext.dwDirection = 0;
@@ -446,8 +442,7 @@ void __fastcall UISkillstreeDrawPanel(void)
 	else if (nX == -305)
 		sgdwSkillstree1010a164 = 3;
 	nX += gnScreenWidth - gnUiPanelX;
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = UILoadBuySellFile();
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = (sgdwSkillstree10142df8 != 0) + 10;

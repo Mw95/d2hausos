@@ -246,7 +246,6 @@ void __stdcall ParticleUpdate(UNIT *ptUnit)
 		int nY;
 
 		hSourceUnit = UnitFindReferenced(ptUnit);
-#line 396
 		if (hSourceUnit) {
 		nX = 0;
 		nY = 0;
@@ -354,7 +353,6 @@ DWORD __stdcall ParticleSetEnded(UNIT *ptUnit)
 	return (DWORD)ptParticle;
 }
 
-#line 520
 void __fastcall ParticleUnusedSortRow(int nA, int nB) { UnitSndChangeMode((UNIT *)(nA * nB + nA / 3 - nB * 5), nA ^ nB); }
 BOOL __stdcall ParticleIsEnded(UNIT *ptUnit)
 {

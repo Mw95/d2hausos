@@ -513,17 +513,14 @@ UNIT * __fastcall SelectFindSkillTarget(DWORD hSkill, UNIT *ptSelected, DWORD *p
 		if (ptSkill->SelectDead)
 			dwFlags = 12290;
 		pfnFind = NULL;
-#line 735
 		if (D2CommonSkillsGetNodeType(hSkill) == 90)
-#line 670
 		{
 			if (ptSelected && ptSelected->eType == UNIT_ITEM && D2CommonITEMSTestTypeBitfieldSecondBit(ptSelected->dwClassId))
 				return ptSelected;
 			dwFlags = 32;
 			pfnFind = (void *)SelectOnSearchItem;
 		}
-		for (i = 0; i < (int)(sizeof(tQuery) / sizeof(DWORD)); i++)
-			((DWORD *)&tQuery)[i] = 0;
+		memset(&tQuery, 0, sizeof(tQuery));
 		tQuery.dwFlags = dwFlags;
 		tQuery.hExcluded = UnitGetControlUnit();
 		tQuery.nDistance = 9;

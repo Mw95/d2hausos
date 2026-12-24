@@ -97,7 +97,6 @@ void __fastcall ViewInitGouraudTables(void)
 		{
 			nValue = (int)nFrom;
 			nStep = (int)(nTo - nFrom) / 16;
-#line 253
 			for (i = 16; i; i--)
 			{
 				*pbEntry++ = (BYTE)(nValue / 65536);
@@ -126,7 +125,6 @@ void __fastcall ViewInitGouraudTables(void)
 	ppbEntry = ppbSubtile;
 	for (nFrom = 0; nFrom < 2097152; nFrom += 65536)
 	{
-#line 282
 		for (nTo = 0; nTo < 2097152; nTo += 65536)
 		{
 			nValue = (int)nFrom;

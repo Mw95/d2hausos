@@ -218,7 +218,7 @@ void __fastcall DLightMapClear(void)
 	DLightMapFillRoomLight(TRUE);
 }
 
-extern DWORD DLightMapRoom(DWORD hRoom);   __inline DWORD DLightMapRoom(DWORD hRoom)
+DWORD DLightMapRoom(DWORD hRoom)
 {
 	BYTE bRed, bGreen, bBlue;
 	BYTE bLight;

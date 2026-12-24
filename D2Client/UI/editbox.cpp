@@ -52,6 +52,11 @@ struct EditBoxImplementation : UIWIDGET
 
 #pragma pack(pop)
 
+int EditBoxWrapper::OnArrowUp(_PARAMS *ptMsg)
+{
+	return ptInner->OnArrowUp(ptMsg);
+}
+
 EditBoxImplementation::EditBoxImplementation(int nX, int nY, int nWidth, int nLines, DWORD dwMax, DWORD dwMaxLength, PFNUIWIDGET pfnAnswer, DWORD dwFont)
 {
 	char szPath[260];
@@ -70,7 +75,6 @@ EditBoxImplementation::EditBoxImplementation(int nX, int nY, int nWidth, int nLi
 	dwBlinkFrames = 0;
 #line 91
 	pwszText = (WORD *)D2ALLOC2(nSize);
-#line 92
 	pwszCursorText = (WORD *)D2ALLOC2(nSize);
 	memset(pwszText, 0, (size_t)nSize);
 	memset(pwszCursorText, 0, (size_t)nSize);
@@ -115,7 +119,6 @@ EditBoxImplementation::~EditBoxImplementation()
 	}
 	if (pwszCursorText)
 	{
-#line 145
 		D2FREE2(pwszCursorText);
 		pwszCursorText = NULL;
 	}
@@ -126,6 +129,16 @@ DWORD EditBoxImplementation::SetDigitsOnly(DWORD dwArg)
 {
 	dwDigitsOnly = dwArg;
 	return dwArg;
+}
+
+DWORD EditBoxWrapper::OnMouseWheel(_PARAMS *ptMsg)
+{
+	return ptInner->OnMouseWheel(ptMsg);
+}
+
+int EditBoxWrapper::GetSelection(void)
+{
+	return ptInner->GetSelection();
 }
 
 void EditBoxImplementation::Draw(void)
@@ -208,7 +221,6 @@ void EditBoxImplementation::Draw(void)
 		}
 #line 257
 		D2FREE2(ptLine->pwszText);
-#line 258
 		D2FREE2(ptLine);
 		ptLine = ptNext;
 	}
@@ -239,13 +251,6 @@ DWORD EditBoxImplementation::SetText(DWORD dwArg)
 	return (DWORD)nTextLength;
 }
 
-#line 617
-int EditBoxWrapper::OnMouseUp(_PARAMS *ptMsg)
-{
-	return ptInner->OnMouseUp(ptMsg);
-}
-
-#line 288
 int EditBoxImplementation::GetSelection(void)
 {
 	char szText[100];
@@ -270,19 +275,22 @@ DWORD EditBoxImplementation::Nothing(void)
 	return 0;
 }
 
+void EditBoxWrapper::Draw(void)
+{
+	ptInner->Draw();
+}
+
+DWORD EditBoxWrapper::OnMouseMove(_PARAMS *ptMsg)
+{
+	return ptInner->OnMouseMove(ptMsg);
+}
+
 int EditBoxImplementation::OnMouseDown(_PARAMS *ptMsg)
 {
 	dwMouseDown = 1;
 	return 0;
 }
 
-#line 642
-int EditBoxWrapper::OnArrowUp(_PARAMS *ptMsg)
-{
-	return ptInner->OnArrowUp(ptMsg);
-}
-
-#line 318
 DWORD EditBoxImplementation::OnMouseWheel(_PARAMS *ptMsg)
 {
 	return 0;
@@ -298,24 +306,6 @@ int EditBoxImplementation::OnMouseUp(_PARAMS *ptMsg)
 	return 0;
 }
 
-#line 677
-DWORD EditBoxWrapper::GetText(DWORD dwArg)
-{
-	return ptInner->GetText(dwArg);
-}
-
-#line 622
-DWORD EditBoxWrapper::OnMouseMove(_PARAMS *ptMsg)
-{
-	return ptInner->OnMouseMove(ptMsg);
-}
-
-void EditBoxWrapper::Draw(void)
-{
-	ptInner->Draw();
-}
-
-#line 333
 DWORD EditBoxImplementation::OnChar(_PARAMS *ptMsg)
 {
 	DWORD dwLines;
@@ -416,7 +406,6 @@ DWORD EditBoxImplementation::OnChar(_PARAMS *ptMsg)
 				ptNext = ptLine->ptNext;
 #line 513
 				D2FREE2(ptLine->pwszText);
-#line 514
 				D2FREE2(ptLine);
 				ptLine = ptNext;
 			}
@@ -473,19 +462,6 @@ void EditBoxImplementation::SetKeyFilter(PFNEDITBOXKEY pfnFilter)
 	pfnEditKey = pfnFilter;
 }
 
-#line 657
-int EditBoxWrapper::GetSelection(void)
-{
-	return ptInner->GetSelection();
-}
-
-#line 632
-DWORD EditBoxWrapper::OnChar(_PARAMS *ptMsg)
-{
-	return ptInner->OnChar(ptMsg);
-}
-
-#line 570
 DWORD EditBoxImplementation::SetWidth(DWORD dwArg)
 {
 	nBoxWidth = (int)dwArg;
@@ -523,49 +499,36 @@ EditBoxWrapper::EditBoxWrapper(int nX, int nY, int nWidth, int nLines, DWORD dwM
 	ptInner = new EditBoxImplementation(nX, nY, nWidth, nLines, dwMax, dwMaxLength, pfnAnswer, dwFont);
 }
 
-#line 637
-int EditBoxWrapper::OnArrowDown(_PARAMS *ptMsg)
-{
-	return ptInner->OnArrowDown(ptMsg);
-}
-
-#line 607
-DWORD EditBoxWrapper::OnMouseWheel(_PARAMS *ptMsg)
-{
-	return ptInner->OnMouseWheel(ptMsg);
-}
-
-#line 617
-
-#line 652
-int EditBoxWrapper::OnArrowLeft(_PARAMS *ptMsg)
-{
-	return ptInner->OnArrowLeft(ptMsg);
-}
-
-#line 642
-
-#line 622
-
-#line 637
-
-#line 612
 int EditBoxWrapper::OnMouseDown(_PARAMS *ptMsg)
 {
 	return ptInner->OnMouseDown(ptMsg);
 }
 
-#line 647
+int EditBoxWrapper::OnMouseUp(_PARAMS *ptMsg)
+{
+	return ptInner->OnMouseUp(ptMsg);
+}
+
+DWORD EditBoxWrapper::OnChar(_PARAMS *ptMsg)
+{
+	return ptInner->OnChar(ptMsg);
+}
+
+int EditBoxWrapper::OnArrowDown(_PARAMS *ptMsg)
+{
+	return ptInner->OnArrowDown(ptMsg);
+}
+
 int EditBoxWrapper::OnArrowRight(_PARAMS *ptMsg)
 {
 	return ptInner->OnArrowRight(ptMsg);
 }
 
-#line 657
+int EditBoxWrapper::OnArrowLeft(_PARAMS *ptMsg)
+{
+	return ptInner->OnArrowLeft(ptMsg);
+}
 
-#line 632
-
-#line 662
 DWORD EditBoxWrapper::Nothing(DWORD dwArg)
 {
 	return ptInner->Nothing();
@@ -581,7 +544,11 @@ DWORD EditBoxWrapper::SetText(DWORD dwArg)
 	return ptInner->SetText(dwArg);
 }
 
-#line 682
+DWORD EditBoxWrapper::GetText(DWORD dwArg)
+{
+	return ptInner->GetText(dwArg);
+}
+
 void EditBoxWrapper::SetKeyFilter(PFNEDITBOXKEY pfnFilter)
 {
 	ptInner->pfnEditKey = pfnFilter;

@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2Common\\DRLG\\Outdoors.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "Drlg.h"
 
@@ -45,11 +46,11 @@ int __fastcall OutdoorsGetEdgeExits(DRLGLEVEL *ptLevel, DRLGVERTEX *ptVertex)
 	}
 	if (!ptLink || ptLink->field_0c)
 		return 0;
-	ptLinkLevel = ptLink->ptLevel;
-	pnVis = DrlgRoomGetVis(ptLevel->ptAct, (int)ptLevel->nLevelId);
+	ptLinkLevel = ptLink->ptDrlgLevel;
+	pnVis = DrlgRoomGetVis(ptLevel->ptDrlg, ptLevel->eLevelId);
 	for (i = 0; i < 8; i++)
 	{
-		if (pnVis[i] == (int)ptLinkLevel->nLevelId)
+		if (pnVis[i] == (int)ptLinkLevel->eLevelId)
 			break;
 	}
 	if (i == 8)
@@ -114,7 +115,7 @@ BOOL __fastcall OutdoorsTryPlacePreset(DRLGLEVEL *ptLevel, int nX, int nY, int n
 	}
 	else
 	{
-		ptRecord = (PTLVLPRESTTXT)D2CommonLvlTblsGetPrest(nDef);
+		ptRecord = LvlTblsGetPrest(nDef);
 		nSizeX = ptRecord->SizeX / 8;
 		nSizeY = ptRecord->SizeY / 8;
 	}
@@ -164,7 +165,7 @@ void __fastcall OutdoorsStampPreset(DRLGLEVEL *ptLevel, int nX, int nY, int nDef
 	nSizeY = PresetGetSizeY(nDef) / 8;
 	if (nFile == -1)
 	{
-		pPool = ptLevel->ptAct->pMemPool;
+		pPool = ptLevel->ptDrlg->pMemPool;
 		for (ptCycle = ptLevel->ptFileCycleFirst; ptCycle; ptCycle = ptCycle->ptNext)
 		{
 			if (ptCycle->nDef == nDef)
@@ -172,7 +173,7 @@ void __fastcall OutdoorsStampPreset(DRLGLEVEL *ptLevel, int nX, int nY, int nDef
 		}
 		if (!ptCycle)
 		{
-			ptRecord = (PTLVLPRESTTXT)D2CommonLvlTblsGetPrest(nDef);
+			ptRecord = LvlTblsGetPrest(nDef);
 #line 248
 			ptCycle = (PTDRLGFILECYCLE)D2ALLOCPOOL(pPool, sizeof(DRLGFILECYCLE));
 			memset(ptCycle, 0, sizeof(DRLGFILECYCLE));
@@ -327,7 +328,7 @@ BOOL __fastcall OutdoorsPlacePresetNear(DRLGLEVEL *ptLevel, int nDef, int nFile)
 	int nX;
 	int nY;
 
-	D2CommonLvlTblsGetPrest(nDef);
+	LvlTblsGetPrest(nDef);
 	ptOutdoor = ptLevel->field_38.pOutdoor;
 	nWidth = ptOutdoor->tCellRect.nSizeTileX - 2;
 	nCells = (ptOutdoor->tCellRect.nSizeTileY - 2) * nWidth;
@@ -388,11 +389,11 @@ void __fastcall OutdoorsPlaceWaypoint(DRLGLEVEL *ptLevel)
 	int x;
 	int y;
 
-	nLevelId = (int)ptLevel->nLevelId;
+	nLevelId = ptLevel->eLevelId;
 	ptOutdoor = ptLevel->field_38.pOutdoor;
 	if (nLevelId == 3)
 	{
-		pnVis = DrlgRoomGetVis(ptLevel->ptAct, nLevelId);
+		pnVis = DrlgRoomGetVis(ptLevel->ptDrlg, nLevelId);
 		for (i = 0; i < 8; i++)
 		{
 			if (pnVis[i] == 2)
@@ -520,7 +521,7 @@ void __fastcall OutdoorsRunLvlSubPass(DRLGLEVEL *ptLevel, int nType, int nDefBas
 		((DWORD *)&tCtx)[i] = 0;
 	tCtx.ptCellRect = &ptOutdoor->tCellRect;
 	tCtx.ptDefGrid = &ptOutdoor->tDefGrid;
-	tCtx.ptLevel = ptLevel;
+	tCtx.ptDrlgLevel = ptLevel;
 	tCtx.ptCellFlagGrid = &ptOutdoor->tCellFlagGrid;
 	tCtx.nDefBase = nDefBase;
 	tCtx.nWildcardIndex = -1;
@@ -539,7 +540,7 @@ void __fastcall OutdoorsLevelInit(DRLGLEVEL *ptLevel)
 	DWORD i;
 
 #line 839
-	ptOutdoor = (OUTDOORINFO *)D2ALLOCPOOL(ptLevel->ptAct->pMemPool, sizeof(OUTDOORINFO));
+	ptOutdoor = (OUTDOORINFO *)D2ALLOCPOOL(ptLevel->ptDrlg->pMemPool, sizeof(OUTDOORINFO));
 	ptLevel->field_38.pOutdoor = ptOutdoor;
 	for (i = 0; i < sizeof(OUTDOORINFO) / sizeof(DWORD); i++)
 		((DWORD *)ptOutdoor)[i] = 0;
@@ -566,7 +567,7 @@ void __fastcall OutdoorsLevelGenerate(DRLGLEVEL *ptLevel)
 	DRLGCOORDS tCoords;
 	PTPRESETSUBINFO ptRegion;
 
-	pPool = ptLevel->ptAct->pMemPool;
+	pPool = ptLevel->ptDrlg->pMemPool;
 	ptOutdoor = ptLevel->field_38.pOutdoor;
 	ptOutdoor->tCellRect.nTileX = 0;
 	ptOutdoor->tCellRect.nTileY = 0;
@@ -578,7 +579,7 @@ void __fastcall OutdoorsLevelGenerate(DRLGLEVEL *ptLevel)
 	DrlgGridAlloc(pPool, &ptOutdoor->tExitGrid, nSizeX, nSizeY);
 	DrlgGridAlloc(pPool, &ptOutdoor->tCellFlagGrid, nSizeX, nSizeY);
 	DrlgGridAlloc(pPool, &ptOutdoor->field_40, nSizeX, nSizeY);
-	bAct = DrlgGetActNum((int)ptLevel->nLevelId);
+	bAct = DrlgGetActNum(ptLevel->eLevelId);
 	DrlgVerBuildOutline(pPool, &ptOutdoor->ptOutline, &ptLevel->tCoords, 0, ptOutdoor->ptLevelLinks);
 	ptVertex = ptOutdoor->ptOutline;
 	do
@@ -657,8 +658,8 @@ void __fastcall OutdoorsLevelGenerate(DRLGLEVEL *ptLevel)
 		nTileX = ptLevel->tCoords.nTileX;
 		for (nX = 0; nX < ptOutdoor->tCellRect.nSizeTileX; nX++)
 		{
-			dwExits = (DWORD)DrlgGridGet(&ptOutdoor->tExitGrid, nX, nY);
-			dwCellFlags = (DWORD)DrlgGridGet(&ptOutdoor->tCellFlagGrid, nX, nY);
+			dwExits = DrlgGridGet(&ptOutdoor->tExitGrid, nX, nY);
+			dwCellFlags = DrlgGridGet(&ptOutdoor->tCellFlagGrid, nX, nY);
 			if (dwCellFlags & 512)
 			{
 				nDef = DrlgGridGet(&ptOutdoor->tDefGrid, nX, nY);
@@ -690,7 +691,7 @@ void __fastcall OutdoorsLevelFree(DRLGLEVEL *ptLevel, BOOL fKeep)
 	OUTDOORINFO *ptOutdoor;
 	int i;
 
-	pPool = ptLevel->ptAct->pMemPool;
+	pPool = ptLevel->ptDrlg->pMemPool;
 	ptOutdoor = ptLevel->field_38.pOutdoor;
 	if (ptOutdoor->dwFlags & 32)
 		ptOutdoor->dwFlags ^= 32;
